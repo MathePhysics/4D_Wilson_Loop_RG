@@ -103,6 +103,18 @@ theorem nearComponent_subset_bodyDomain : ℓ.nearComponent X ⊆ ℓ.bodyDomain
   rw [dinf_comm] at h₁
   omega
 
+/-- **`X^∼` lies in the closed neighbourhood of `X` of the radius `MR_na_n`** (Core,
+`def:wilson-part`), as `X` consists of cubes of the grid `𝗋_n`. -/
+theorem IsSmallOld.componentNbhd_one_subset_nearComponent {P : OperationParams}
+    (hX : ℓ.IsSmallOld P X) : ℓ.componentNbhd X 1 ⊆ ℓ.nearComponent X := fun x hx ↦ by
+  rw [componentNbhd, CubeGrid.enlargeSites, CubeGrid.mem_unionSites, Cubes.mem_enlargeIter] at hx
+  obtain ⟨c, hc, hcx⟩ := hx
+  obtain ⟨z, hz, rfl⟩ := CubeGrid.mem_meeting_iff_exists_cubeOf_eq.1 hc
+  obtain ⟨y, hy, hxy⟩ := (C.r n ℓ.ord_le).exists_cubeOf_eq_dinf_le hcx.symm
+  refine mem_siteNbhd.2 ⟨y, hX.isUnion_r z hz (CubeGrid.mem_sites.2 hy), hxy.trans ?_⟩
+  rw [CubeSystem.r_side]
+  omega
+
 /-- **The outer bonds of the third link are far from `X`** (Core, the proof of
 `lem:wilson-configurations`): a bond of the sequence of the label localised to `𝖻_X` which is not
 one of a layer of the label has the weighted distance `⅛MR_n` at least from the centres of the

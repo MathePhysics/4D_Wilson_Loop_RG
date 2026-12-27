@@ -126,6 +126,12 @@ theorem IsSmoothLayerMove.congr (h : D.IsSmoothLayerMove G W V t H w U) (hV : Eq
 
 /-! ### The two sizes -/
 
+/-- The bound of the sizes is not negative on `W`. -/
+theorem IsLayerMove.bound_nonneg (h : D.IsLayerMove G W V t H w U) {x : Site S.size}
+    (hx : x ∈ W) : 0 ≤ t x :=
+  (add_nonneg (mul_nonneg (S.spacing_pos _).le (norm_nonneg _)) (norm_nonneg _)).trans
+    (h.size_le x hx)
+
 /-- The size of the form of a move, in the unit of the layer. -/
 theorem IsLayerMove.mul_norm_form_le (h : D.IsLayerMove G W V t H w U) {x : Site S.size}
     (hx : x ∈ W) : S.spacing (D.toDomSeq.sc x) * ‖fun μ ↦ H μ x‖ ≤ t x :=

@@ -2490,6 +2490,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailAtPair
 public import CoreLean.WilsonLoop.Core.WilsonTailAtTerm
 public import CoreLean.WilsonLoop.Core.WilsonTailBox
 public import CoreLean.WilsonLoop.Core.WilsonTailCollar
+public import CoreLean.WilsonLoop.Core.WilsonTailCoupling
 public import CoreLean.WilsonLoop.Core.WilsonTailCubes
 public import CoreLean.WilsonLoop.Core.WilsonTailFree
 public import CoreLean.WilsonLoop.Core.WilsonTailInner

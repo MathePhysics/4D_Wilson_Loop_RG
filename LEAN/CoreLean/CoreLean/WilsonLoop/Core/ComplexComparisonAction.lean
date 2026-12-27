@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ComparisonAction
 public import CoreLean.WilsonLoop.Core.ComplexComparisonRegion
 public import CoreLean.WilsonLoop.Core.LabelDataOrdersAction
+public import CoreLean.WilsonLoop.Core.LayerMove
 public import CoreLean.WilsonLoop.Core.StepWordExpansion
 
 /-!
@@ -23,8 +24,12 @@ real configuration has the bounds of the tests, and the term with the coupling `
 
 * `CoreLean.WilsonLoop.norm_plaquetteActionOn_expMul_add_sub_le`: the change of a weighted action
   under a change of the form, with bounds which depend on the base points.
-* `CoreLean.WilsonLoop.IsComplexComparisonMove.norm_plaquetteActionOn_sub_le`: the change of the
-  action from the base of a complex move to the moved configuration.
+* `CoreLean.WilsonLoop.IsFormMove.norm_plaquetteActionOn_sub_le`: the change of the action along a
+  move with given sizes of its form at the plaquettes.  Its cases are
+  `CoreLean.WilsonLoop.IsComplexComparisonMove.norm_plaquetteActionOn_sub_le`, from the base of a
+  complex move of `prop:comparison` to the moved configuration, and
+  `CoreLean.WilsonLoop.DomainSeq.IsSmoothLayerMove.norm_plaquetteActionOn_sub_le`, for the moves of
+  `lem:wilson-configurations`.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_norm_plaquetteActionOn_one_sub_le`:
   Step A at one stage: the change of the action of the plaquettes in a neighbourhood of a region on
   which the complex rows vanish, with no bound for the plaquettes which meet the region.
@@ -101,6 +106,38 @@ theorem norm_plaquetteActionOn_expMul_add_sub_le [NeZero N] {m : ℕ} [NeZero m]
       mul_nonneg (mul_nonneg (by norm_num) (hw₀ x)) (hM x hx)).trans_eq (sum_congr rfl fun x _ ↦ ?_)
     ring
 
+/-- **The change of the action along a move** (Core, `lem:weighted-action`, `eq:moved-minimiser`):
+let `U' = (e^{iηH}V)^w` on the bonds in `W` (`IsFormMove`) for a gauge field `V`, and let
+`|ζ| ≤ ω_x` be a weight on the plaquettes in `Y ⊆ W` based at `x` which vanishes unless `x` lies in
+`Q`.  Let the plaquettes `p` of nonzero weight have `|V(∂p) - 1| ≤ α_x (η/a_x)²` at the base point
+`x`, and let the form have there the size `ρ_x < 1/4096` in the unit `a_x ≥ η`.  Then
+
+`|A(ζ, U') - A(ζ, V)| ≤ 252 ∑_{x ∈ Q} ω_x ρ_x (√𝗇 α_x + 80 ρ_x)(η/a_x)⁴`.
+
+The size of `w` does not matter, as the action is invariant. -/
+theorem IsFormMove.norm_plaquetteActionOn_sub_le [NeZero N] {m : ℕ} [NeZero m]
+    {W Y : Finset (Site m)} {η : ℝ} {V : GField G m} {H : Form1 N m}
+    {w : Site m → (Matrix (Fin N) (Fin N) ℂ)ˣ} {U' : Config N m}
+    (h : IsFormMove G W η V.toConfig H w U') (hη : 0 < η) (hYW : Y ⊆ W)
+    {ζ : Site m × Fin 4 × Fin 4 → ℝ} {w₀ : Site m → ℝ} (hw₀ : ∀ x, 0 ≤ w₀ x)
+    (hζ : ∀ p ∈ plaquettesIn Y, |ζ p| ≤ w₀ p.1) {Q : Finset (Site m)}
+    (hQ : ∀ p ∈ plaquettesIn Y, ζ p ≠ 0 → p.1 ∈ Q) {a α ρ : Site m → ℝ} (ha : ∀ x ∈ Q, η ≤ a x)
+    (hα : ∀ x ∈ Q, 0 ≤ α x) (hαs : ∀ x ∈ Q, Real.sqrt N * α x ≤ 1 / 512)
+    (hP : ∀ p ∈ plaquettesIn Y, ζ p ≠ 0 → (plaqDev V p : ℝ) ≤ α p.1 * (η / a p.1) ^ 2)
+    (hρ₀ : ∀ x ∈ Q, 0 ≤ ρ x) (hρ : ∀ x ∈ Q, ρ x < 1 / 4096)
+    (hH : ∀ p ∈ plaquettesIn Y, ζ p ≠ 0 →
+      IsPlaquetteFormBound V.toConfig H η (a p.1) (ρ p.1) p.2.1 p.2.2 p.1) :
+    ‖plaquetteActionOn Y ζ U' - plaquetteActionOn Y ζ V.toConfig‖ ≤
+      252 * ∑ x ∈ Q, w₀ x * (ρ x * (Real.sqrt N * α x + 80 * ρ x) * (η / a x) ^ 4) := by
+  have he : plaquetteActionOn Y ζ U' =
+      plaquetteActionOn Y ζ (expMul (η : ℂ) H V.toConfig) :=
+    plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := w) fun c hc ↦ by
+      rw [h.eq_gauge_moveC c (bondsIn_mono hYW hc), RetainedSmallField.SignedPerm.expMul_eq_moveC]
+  have key := norm_plaquetteActionOn_expMul_add_sub_le V.isGField_toConfig hw₀ hζ hQ hη ha hα hαs hP
+    hρ₀ hρ hρ₀ (fun x hx ↦ by linarith [hρ₀ x hx]) (A := 0) (B := H)
+    (fun p hp h0 ↦ .zero (hρ₀ _ (hQ p hp h0)) _ _ _) hH
+  rwa [zero_add, RetainedSmallField.expMul_zero', ← he] at key
+
 /-- **The change of the action from the base of a complex move to the moved configuration** (Core,
 `prop:wilson-local-complex`, by `prop:comparison`(ii) at complex data and `lem:weighted-action`):
 let `U'` be a move of the gauge field `V` on `W` with rows `b` (`IsComplexComparisonMove`), and let
@@ -129,27 +166,77 @@ theorem IsComplexComparisonMove.norm_plaquetteActionOn_sub_le [NeZero N] {S : Sc
     ‖plaquetteActionOn Y ζ U' - plaquetteActionOn Y ζ V.toConfig‖ ≤
       252 * ∑ x ∈ Q, w₀ x * (ρ x * (Real.sqrt N * α x + 80 * ρ x) *
         (S.spacing 0 / S.spacing (D.toDomSeq.sc x)) ^ 4) := by
-  classical
-  have he : plaquetteActionOn Y ζ U' =
-      plaquetteActionOn Y ζ (expMul (S.spacing 0 : ℂ) H V.toConfig) :=
-    plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := w) fun c hc ↦ by
-      rw [h.eq_gauge_moveC c (bondsIn_mono hYW hc), RetainedSmallField.SignedPerm.expMul_eq_moveC]
-  rw [he]
   have hsp (x : Site S.size) := S.spacing_pos (D.toDomSeq.sc x)
   have hle (x : Site S.size) : S.spacing 0 ≤ S.spacing (D.toDomSeq.sc x) :=
     S.spacing_monotone (Nat.zero_le _)
-  have hρ₀ : ∀ x ∈ Q, 0 ≤ ρ x := fun x hx ↦
-    (comparisonFieldSize_nonneg V H (hsp x).le x).trans (hρ x hx)
-  have key := norm_plaquetteActionOn_expMul_add_sub_le V.isGField_toConfig hw₀ hζ hQ
-    (S.spacing_pos 0) (a := fun x ↦ S.spacing (D.toDomSeq.sc x)) (ρ := ρ) (d := ρ)
-    (fun x _ ↦ hle x) hα hαs hP hρ₀ hρs hρ₀ (fun x hx ↦ by linarith [hρ₀ x hx]) (A := 0) (B := H)
-    (fun p hp h0 ↦ .zero (hρ₀ _ (hQ p hp h0)) _ _ _) fun p hp h0 ↦ ?_
-  · rwa [zero_add, RetainedSmallField.expMul_zero'] at key
-  · have hx := hQ p hp h0
-    refine .of_norm_add_le V.isGField_toConfig (S.spacing_pos 0) (hle _) ?_ _ _
-    refine le_trans ?_ (hρ _ hx)
-    have := hsp p.1
-    exact le_add_of_nonneg_right (by positivity)
+  refine h.toIsFormMove.norm_plaquetteActionOn_sub_le (S.spacing_pos 0) hYW hw₀ hζ hQ
+    (a := fun x ↦ S.spacing (D.toDomSeq.sc x)) (fun x _ ↦ hle x) hα hαs hP (fun x hx ↦
+      (comparisonFieldSize_nonneg V H (hsp x).le x).trans (hρ x hx)) hρs fun p hp h0 ↦ ?_
+  refine .of_norm_add_le V.isGField_toConfig (S.spacing_pos 0) (hle _)
+    (le_trans ?_ (hρ _ (hQ p hp h0))) _ _
+  have := hsp p.1
+  exact le_add_of_nonneg_right (by positivity)
+
+namespace DomainSeq.IsSmoothLayerMove
+
+variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R}
+  {W Y : Finset (Site S.size)} {V : GField G S.size} {t : Site S.size → ℝ} {H : Form1 N S.size}
+  {w : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {U' : Config N S.size}
+
+/-- **The form of a smooth move at a plaquette** (Core, `eq:moved-minimiser`): in the unit of the
+layer of the base point `x` it has the size `2t(x)`.  The values at the other corners follow from
+the first differences at `x`, so that nothing is lost where the layer changes. -/
+theorem isPlaquetteFormBound (h : D.IsSmoothLayerMove G W V.toConfig t H w U')
+    {p : Site S.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn W) :
+    IsPlaquetteFormBound V.toConfig H (S.spacing 0) (S.spacing (D.toDomSeq.sc p.1))
+      (2 * t p.1) p.2.1 p.2.2 p.1 := by
+  obtain ⟨-, hc⟩ := mem_plaquettesIn.1 hp
+  have hx := hc (mem_plaqCorners_self _ _ _)
+  have hb : (p.2.1, p.1) ∈ bondsIn W ∧ (p.2.2, p.1) ∈ bondsIn W :=
+    ⟨mem_bondsIn.2 ⟨hx, hc (by simp [plaqCorners])⟩, mem_bondsIn.2 ⟨hx, hc (by simp [plaqCorners])⟩⟩
+  have hsp := S.spacing_pos (D.toDomSeq.sc p.1)
+  have hv (σ : Fin 4) : S.spacing (D.toDomSeq.sc p.1) * ‖H σ p.1‖ ≤ t p.1 :=
+    (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun σ ↦ H σ p.1) σ) hsp.le).trans
+      (h.mul_norm_form_le hx)
+  have ht := h.bound_nonneg hx
+  have hs {τ : Fin 4} (hτ : (τ, p.1) ∈ bondsIn W) (σ : Fin 4) :=
+    (mul_norm_apply_add_unit_le V.isGField_toConfig H τ σ p.1 (S.spacing_pos 0)
+      (S.spacing_monotone (Nat.zero_le (D.toDomSeq.sc p.1)))).trans
+        (add_le_add (hv σ) (h.gradient_le τ σ p.1 hτ))
+  have h₁ := h.gradient_le p.2.1 p.2.2 p.1 hb.1
+  have h₂ := h.gradient_le p.2.2 p.2.1 p.1 hb.2
+  exact ⟨by linarith [hv p.2.1], (hs hb.1 _).trans_eq (by ring), (hs hb.2 _).trans_eq (by ring),
+    by linarith [hv p.2.2], by linarith, by linarith⟩
+
+/-- **The change of the action along a smooth move** (Core, `lem:wilson-tail-complex`,
+`lem:weighted-action`): let `U'` be a smooth move of the gauge field `V` on `W` of the size `t` in
+the units of the layers, and let `|ζ| ≤ ω_x` be a weight on the plaquettes in `Y ⊆ W` based at `x`
+which vanishes unless `x` lies in `Q`.  Let the plaquettes `p` of nonzero weight have
+`|V(∂p) - 1| ≤ α_x (a₀/a_i)²` at the base point `x`, `i` the layer of `x`, and let `t < 1/8192` on
+`Q`.  Then
+
+`|A(ζ, U') - A(ζ, V)| ≤ 504 ∑_{x ∈ Q} ω_x t_x (√𝗇 α_x + 160 t_x)(a₀/a_i)⁴`. -/
+theorem norm_plaquetteActionOn_sub_le [NeZero N]
+    (h : D.IsSmoothLayerMove G W V.toConfig t H w U') (hYW : Y ⊆ W)
+    {ζ : Site S.size × Fin 4 × Fin 4 → ℝ} {w₀ : Site S.size → ℝ} (hw₀ : ∀ x, 0 ≤ w₀ x)
+    (hζ : ∀ p ∈ plaquettesIn Y, |ζ p| ≤ w₀ p.1) {Q : Finset (Site S.size)}
+    (hQ : ∀ p ∈ plaquettesIn Y, ζ p ≠ 0 → p.1 ∈ Q) {α : Site S.size → ℝ}
+    (hα : ∀ x ∈ Q, 0 ≤ α x) (hαs : ∀ x ∈ Q, Real.sqrt N * α x ≤ 1 / 512)
+    (hP : ∀ p ∈ plaquettesIn Y, ζ p ≠ 0 →
+      (plaqDev V p : ℝ) ≤ α p.1 * (S.spacing 0 / S.spacing (D.toDomSeq.sc p.1)) ^ 2)
+    (ht₀ : ∀ x ∈ Q, 0 ≤ t x) (ht : ∀ x ∈ Q, t x < 1 / 8192) :
+    ‖plaquetteActionOn Y ζ U' - plaquetteActionOn Y ζ V.toConfig‖ ≤
+      504 * ∑ x ∈ Q, w₀ x * (t x * (Real.sqrt N * α x + 160 * t x) *
+        (S.spacing 0 / S.spacing (D.toDomSeq.sc x)) ^ 4) := by
+  refine (h.toIsFormMove.norm_plaquetteActionOn_sub_le (S.spacing_pos 0) hYW hw₀ hζ hQ
+    (a := fun x ↦ S.spacing (D.toDomSeq.sc x)) (ρ := fun x ↦ 2 * t x)
+    (fun x _ ↦ S.spacing_monotone (Nat.zero_le _)) hα hαs hP
+    (fun x hx ↦ by linarith [ht₀ x hx]) (fun x hx ↦ by linarith [ht x hx]) fun p hp _ ↦
+      h.isPlaquetteFormBound (plaquettesIn_mono hYW hp)).trans_eq ?_
+  rw [mul_sum, mul_sum]
+  exact sum_congr rfl fun x _ ↦ by ring
+
+end DomainSeq.IsSmoothLayerMove
 
 /-- The action of the plaquettes with a corner in `I` reads the plaquettes in a neighbourhood of `I`
 only. -/
