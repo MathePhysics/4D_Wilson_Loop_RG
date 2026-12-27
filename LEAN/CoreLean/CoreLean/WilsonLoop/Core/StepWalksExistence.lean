@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.USE0
-public import CoreLean.WilsonLoop.Core.StepWalks
+public import CoreLean.WilsonLoop.Core.StepWalksUpstream
 
 @[expose] public section
 
@@ -37,12 +37,9 @@ existence of the coordinate settings of upstream's `Γ_S` (`exists_isStepCoord`)
 `‖Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)‖₂ ≤ ½` of `lem:unit-second-entry`(ii)
 (`exists_dataNorm₂_gammaS_sub_le`).
 
-## Main definitions
-
-* `CoreLean.WilsonLoop.WalkNumbers`, `WalkNumbers.IsSmall`: the numbers of the local domains and of
-  `thm:walks`, and their smallness; `WalkNumbers.qGam`, `WalkNumbers.qGamX`: the local domains
-  `𝔔_Γ`, `𝔔_{ΓX}` with these numbers.
-* `CoreLean.WilsonLoop.IsWalkStep`: the conditions of the Core on a step.
+The numbers of the local domains and of `thm:walks` (`WalkNumbers`, `WalkNumbers.IsSmall`,
+`WalkNumbers.qGam`, `WalkNumbers.qGamX`) and the conditions of the Core on a step (`IsWalkStep`)
+are in `Core/StepWalksUpstream.lean`.
 
 ## Main statements
 
@@ -66,105 +63,6 @@ namespace CoreLean.WilsonLoop
 
 open Lattices SeqDom SequenceAverages SequenceIndex WalkBridge WalkLocal WalkFamilies RetainedUnit
   MultiscaleAverages
-
-/-! ### The numbers of the walk families and the steps -/
-
-/-- **The numbers of the local domains and of `thm:walks`** (Core, `def:unit-walks`,
-`lem:block-extension`, `thm:walks`): `c_cube`, `c_E`, `c_Γ`, `c'_Γ` and `a_w`. -/
-structure WalkNumbers where
-  /-- `c_cube` of the local domains `𝔔_u`. -/
-  ccube : ℝ
-  /-- `c_E` of `𝔔_Y` (`lem:block-extension`). -/
-  cE : ℝ
-  /-- `c_Γ` of `𝔔_Γ` (`def:unit-walks`(i)). -/
-  cGam : ℝ
-  /-- `c'_Γ` of `𝔔'_Γ` (`def:unit-walks`(ii)). -/
-  cGam' : ℝ
-  /-- `a_w` of `thm:walks`. -/
-  aw : ℝ
-
-namespace WalkNumbers
-
-/-- **The numbers are small**: `0 < c'_Γ ≤ c_Γ ≤ c_E ≤ c_cube ≤ c` and `0 < a_w ≤ a`. -/
-structure IsSmall (d : WalkNumbers) (c a : ℝ) : Prop where
-  /-- `0 < c'_Γ`. -/
-  cGam'_pos : 0 < d.cGam'
-  /-- `c'_Γ ≤ c_Γ`. -/
-  cGam'_le : d.cGam' ≤ d.cGam
-  /-- `c_Γ ≤ c_E`. -/
-  cGam_le : d.cGam ≤ d.cE
-  /-- `c_E ≤ c_cube`. -/
-  cE_le : d.cE ≤ d.ccube
-  /-- `c_cube ≤ c`. -/
-  ccube_le : d.ccube ≤ c
-  /-- `0 < a_w`. -/
-  aw_pos : 0 < d.aw
-  /-- `a_w ≤ a`. -/
-  aw_le : d.aw ≤ a
-
-/-- The numbers `c_cube = c_E = c_Γ = c'_Γ = c` and `a_w = a`. -/
-def const (c a : ℝ) : WalkNumbers := ⟨c, c, c, c, a⟩
-
-theorem isSmall_const {c a c' a' : ℝ} (hc : 0 < c) (hcc : c ≤ c') (ha : 0 < a) (haa : a ≤ a') :
-    (const c a).IsSmall c' a' :=
-  ⟨hc, le_rfl, le_rfl, le_rfl, hcc, ha, haa⟩
-
-section Domains
-
-variable {N : ℕ} {T : SeqDom}
-
-/-- **`𝔔_Γ` with the numbers `d`** (upstream's `QGam`, `def:unit-walks`(i)), with `R_X = 50L`. -/
-abbrev qGam (d : WalkNumbers) (G : GaugeGroup N) (hM : 12 ≤ T.L ^ T.mM) (hR : 12 * T.L ≤ T.R) :
-    DomFamily (S := T) (hM := hM) (hR := hR) (N := N) :=
-  QGam G d.ccube d.cE (50 * T.L) d.cGam
-
-/-- **`𝔔_{ΓX}` with the numbers `d`** (upstream's `QGamXT`, `lem:unit-second-entry`), with
-`R_X = 50L`, `R_W = 200L`, the scale `n` of the cubes `𝒟_n` and the numbers `γ`, `β` of
-`𝔔^γ_v`.  The domains `𝔔^γ_v(□)` are upstream's `QvT`, which read the second entry on `□̃⁹` as
-the Core's `lem:vertex-walks` does (upstream's `QGamX` is formed with `Qv`, which does not). -/
-abbrev qGamX (d : WalkNumbers) (G : GaugeGroup N) (hM : 12 ≤ T.L ^ T.mM) (hR : 12 * T.L ≤ T.R)
-    (n : ℕ) (γ β : ℝ) : DomFamily (S := T) (hM := hM) (hR := hR) (N := N) :=
-  QGamXT G d.ccube d.cE (50 * T.L) d.cGam (200 * T.L) n d.cGam' γ β
-
-/-- `𝔔_{ΓX} ⊆ 𝔔'_Γ`: with `IsWalkQuad.pair_qGam_of_subset_qGam'`, a quadruple of `𝔔_{ΓX}` gives
-a pair `(𝐔, 0)` of `𝔔_Γ`. -/
-theorem qGamX_subset_qGam' (d : WalkNumbers) (G : GaugeGroup N) (hM : 12 ≤ T.L ^ T.mM)
-    (hR : 12 * T.L ≤ T.R) (n : ℕ) (γ β : ℝ) (q : Cube T hM hR) (r : ℕ) :
-    d.qGamX G hM hR n γ β q r ⊆
-      QGam' (hM := hM) (hR := hR) G d.ccube d.cE (50 * T.L) d.cGam (200 * T.L) n d.cGam' q r :=
-  Set.inter_subset_left
-
-end Domains
-
-end WalkNumbers
-
-/-- **The conditions of the Core on a step** (`def:step-setting`, `def:parameter-operators`(i),
-`def:unit-walks`), for the walks with the block size `M_w = L^{m_w}`: the new sequence `S` has the
-size `L`, the scale `n` is below `k` and `Ω_{n+2} = ∅`, the separation is `R ≥ 27`, the block size
-`M = L^{m_M}` is at least `(20 + 2R_W)LM_w` with `R_W = 200L` and at least `ϱ`, and the separation
-`27M/M_w` of the sequence of the walks is at least `R_w`.  (The Core's `20 M_w a_k < ℓ_𝕋` follows
-from the bound on `M` and `m_M ≤ m_𝕋`.) -/
-structure IsWalkStep (L mw : ℕ) (ϱ : ℝ) (Rw : ℕ) (S : SeqDom) (n : ℕ) : Prop where
-  /-- The size of the sequence is `L`. -/
-  L_eq : S.L = L
-  /-- The scale is below `k`. -/
-  lt_k : n < S.k
-  /-- `Ω_{n+2} = ∅` (`def:step-setting`). -/
-  Ω_eq_empty : S.Ω (n + 2) = ∅
-  /-- The separation `R ≥ 27` (`def:step-setting`). -/
-  le_R : 27 ≤ S.R
-  /-- `M ≥ (20 + 2R_W)LM_w` (`def:parameter-operators`(i)). -/
-  walkBlock_le : (20 + 2 * (200 * L)) * L * L ^ mw ≤ L ^ S.mM
-  /-- `M ≥ ϱ`. -/
-  le_blockSize : ϱ ≤ ((L ^ S.mM : ℕ) : ℝ)
-  /-- The separation `27M/M_w` of the sequence of the walks is at least `R_w`. -/
-  separation : Rw * L ^ mw ≤ 27 * L ^ S.mM
-
-theorem IsWalkStep.mono {L mw : ℕ} {ϱ ϱ' : ℝ} {Rw Rw' : ℕ} {S : SeqDom} {n : ℕ}
-    (h : IsWalkStep L mw ϱ Rw S n) (hϱ : ϱ' ≤ ϱ) (hRw : Rw' ≤ Rw) : IsWalkStep L mw ϱ' Rw' S n :=
-  { h with
-    le_blockSize := hϱ.trans h.le_blockSize
-    separation := (Nat.mul_le_mul_right _ hRw).trans h.separation }
 
 /-- A choice of a witness of an implication: if `p` gives an `a` with `q a`, there is an `a` which
 has `q a` whenever `p` holds. -/

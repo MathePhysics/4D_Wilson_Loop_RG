@@ -39,10 +39,10 @@ version of a family are definitions here, with the properties the Core proves of
   conjugate `𝒦̄μ = (𝒦μ^*)^*` of an operator, its real part `½(𝒦 + 𝒦̄)`, and the real version
   `𝒦^♯_ι(q) = ½(𝒦_ι(q) + \overline{𝒦_ι(q̄)})` of a family (`lem:real-walk-families`(ii)).
 * `WalkFamilies.ObjKind.IsBlockSeminorm`: block norms which also satisfy the triangle inequality.
-* `CoreLean.WilsonLoop.SameSecondEntryOn`, `WalkTermFamily.IsPairFunction`: two quadruples with
-  the same configuration and the same second entry `𝐉 = D^*_𝐔K + D_𝐔ψ + p` at the bonds of a set
-  all of whose plaquettes lie in it, and the property (i) of `lem:second-entry` of a family whose
-  terms have their values in data, sources or fields.
+* `CoreLean.WilsonLoop.SameSecondEntryOn`: two quadruples with the same configuration and the same
+  second entry `𝐉 = D^*_𝐔K + D_𝐔ψ + p` at the bonds of a set all of whose plaquettes lie in it.
+  The property (i) of `lem:second-entry` of a family, `WalkTermFamily.IsPairFunction`, is in
+  `Core/WalkPairFunction.lean`.
 * `CoreLean.WilsonLoop.ParamWalkTermFamily`: a family depending on a parameter.
 
 ## Main statements
@@ -366,30 +366,6 @@ def SameSecondEntryOn (Φ Φ' : Quad T N) (X : Set (Site (SequenceAverages.N0 T)
   Φ.U = Φ'.U ∧ ∀ μ x, (∀ ν, ν ≠ μ →
     LatticePaths.PlaqIn X μ ν x ∧ LatticePaths.PlaqIn X μ ν (x - CoreLean.unit _ ν)) →
       Φ.J μ x = Φ'.J μ x
-
-namespace WalkTermFamily
-
-variable {hD : GridDirichlet T hM hR ΩD} {RW : ℕ} {E₁ E₂ : Type*} [NormedAddCommGroup E₁]
-  [NormedSpace ℂ E₁] [NormedAddCommGroup E₂] [NormedSpace ℂ E₂]
-
-/-- **The terms depend on the second entry and not on its forms** (Core, `lem:second-entry`(i), for
-a family whose terms have their values in sources, fields or data): at two quadruples on the set
-`X(ω(ι))` of a walk which are admissible for `𝔔` and have the same configuration and the same
-second entry there (`SameSecondEntryOn`), the term is the same. -/
-def IsPairFunction (F : WalkTermFamily hD RW N E₁ E₂)
-    (𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)) : Prop :=
-  ∀ ι Φ Φ', WalkFamilies.Admissible hD RW 𝔔 (F.walk ι).X Φ →
-    WalkFamilies.Admissible hD RW 𝔔 (F.walk ι).X Φ' → SameSecondEntryOn Φ Φ' (F.walk ι).X →
-      F.term ι Φ = F.term ι Φ'
-
-/-- The union of two families whose terms depend on the second entry only depends on the second
-entry only. -/
-theorem IsPairFunction.union {F F' : WalkTermFamily hD RW N E₁ E₂}
-    {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)} (h : F.IsPairFunction 𝔔)
-    (h' : F'.IsPairFunction 𝔔) : (F.union F').IsPairFunction 𝔔 :=
-  Sum.rec h h'
-
-end WalkTermFamily
 
 /-- **A family of walk terms depending on a parameter** `x ∈ X` (Core, `thm:unit-lattice`(v),
 `lem:unit-second-entry`(iii): the families of the resolvents `(x + Γ_S)^{-1}`, "whose constants do

@@ -39,6 +39,7 @@ the forms (`lem:pair-terms`(ii), "the function of the pair").
 * `CoreLean.WilsonLoop.PairOn.gauge_mem_pairConditionsSet` (sorried): the slices of `𝔓_X` are
   invariant under the gauge transformations with values in `G` (the remark after
   `def:pair-space`, for the conditions (i)–(iii)).
+* `CoreLean.WilsonLoop.isCore_pairQuad`: the quadruple is in the class of `lem:second-entry`.
 * `CoreLean.WilsonLoop.WalkTermFamily.IsPairFunction.determinantPolymerTerm_pairQuad_eq`:
   **`lem:pair-terms`(ii), the function of the pair**: `𝖤^d(X)` at `q₁` does not depend on the
   forms, for the quadruples admissible on `X⁻`.
@@ -255,6 +256,22 @@ theorem pairQuad_J_cast [NeZero (SequenceAverages.N0 T)] (h : n = SequenceAverag
   rw [pairQuad, Quad.ofForms_J, SecondEntryForms.secondEntry_cast_apply_cast]
   exact (SecondEntryForms.apply_eq_secondEntry_withConfig hb).symm
 
+/-- **The quadruple of a pair belongs to the class of `lem:second-entry`** (Core,
+`lem:space-admissible`). The configuration is extended by the identity. Replacing the
+remainder by `p″` leaves the antisymmetric two-form unchanged. -/
+theorem isCore_pairQuad {G : GaugeGroup N} (h : n = SequenceAverages.N0 T) {q : PairOn N X}
+    {F : SecondEntryForms N n} (hU : ∀ b, q.U b ∈ G.complexified)
+    (hK : ∀ μ ν x, F.K ν μ x = -F.K μ ν x) : (pairQuad h q F).IsCore G := by
+  refine ⟨?_, SecondEntryForms.cast_K_antisymm h
+    (F := F.withConfig (PairConcrete.aC T) q.toConfig X q.J) hK⟩
+  intro μ y
+  obtain ⟨x, rfl⟩ := Site.cast_surjective h y
+  rw [pairQuad_U, Config.cast_apply_cast]
+  unfold PairOn.toConfig
+  split
+  · exact hU _
+  · exact G.complexified.one_mem
+
 end PairQuad
 
 /-! ### The pairs of `𝔓_X` -/
@@ -307,21 +324,26 @@ theorem CubeGrid.innerSites_cast_subset [NeZero n] {n' : ℕ} [NeZero n'] (g : C
 
 /-- **`lem:pair-terms`(ii), the function of the pair**: for a family whose terms depend on the
 second entry only (`lem:second-entry`(i)), `𝖤^d(X)` takes the same value at the quadruples `q₁` of
-a pair with two choices of the forms of its second entry, if both are admissible on `X⁻`
-(`admissible_pairQuad`) and `X⁻` lies in the pair's set `X` (`CubeGrid.innerSites_cast_subset`). -/
+a pair with configuration in `G^c` and two choices of forms with antisymmetric `K`, if both
+quadruples are admissible on `X⁻` (`admissible_pairQuad`) and `X⁻` lies in the pair's set `X`
+(`CubeGrid.innerSites_cast_subset`). -/
 theorem WalkTermFamily.IsPairFunction.determinantPolymerTerm_pairQuad_eq [NeZero n]
     {G : GaugeGroup N} (hG : G.LieInput) {T : SeqDom} [NeZero (SequenceAverages.N0 T)]
     {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} {hD : GridDirichlet T hM hR Set.univ} {RW : ℕ}
     {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)} {F : DataFamily hD RW N}
-    (hF : F.IsPairFunction 𝔔) {g : CubeGrid (SequenceAverages.N0 T)} {ρ : ℕ} (hρ : 1 ≤ ρ)
+    (hF : F.IsPairFunction G 𝔔) {g : CubeGrid (SequenceAverages.N0 T)} {ρ : ℕ} (hρ : 1 ≤ ρ)
     {Sb : Finset (SequenceIndex.LBond T)} {Xc : Finset g.Idx} (h : n = SequenceAverages.N0 T)
     {X : Finset (Site n)} (hX : g.innerSites Xc ⊆ Site.cast h '' (X : Set (Site n)))
     {q : PairOn N X} {Fm Fm' : SecondEntryForms N n}
+    (hU : ∀ b, q.U b ∈ G.complexified)
+    (hK : ∀ μ ν x, Fm.K ν μ x = -Fm.K μ ν x)
+    (hK' : ∀ μ ν x, Fm'.K ν μ x = -Fm'.K μ ν x)
     (hΦ : WalkFamilies.Admissible hD RW 𝔔 (g.innerSites Xc) (pairQuad h q Fm))
     (hΦ' : WalkFamilies.Admissible hD RW 𝔔 (g.innerSites Xc) (pairQuad h q Fm')) :
     F.determinantPolymerTerm hG (pairQuad h q Fm) g ρ Sb Xc =
       F.determinantPolymerTerm hG (pairQuad h q Fm') g ρ Sb Xc := by
-  refine hF.determinantPolymerTerm_congr hG hρ hΦ hΦ' rfl fun μ y hy ↦ ?_
+  refine hF.determinantPolymerTerm_congr hG hρ (isCore_pairQuad h hU hK) (isCore_pairQuad h hU hK')
+    hΦ hΦ' rfl fun μ y hy ↦ ?_
   obtain ⟨x, rfl⟩ := Site.cast_surjective h y
   have hb : (μ, x) ∈ innerBondsIn X := by
     refine mem_innerBondsIn.2 fun ν hν ↦ ?_

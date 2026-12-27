@@ -630,6 +630,7 @@ public import CoreLean.WilsonLoop.Core.StepUnitFormBridge
 public import CoreLean.WilsonLoop.Core.StepUnitFormSetting
 public import CoreLean.WilsonLoop.Core.StepWalks
 public import CoreLean.WilsonLoop.Core.StepWalksExistence
+public import CoreLean.WilsonLoop.Core.StepWalksUpstream
 public import CoreLean.WilsonLoop.Core.StepWeights
 public import CoreLean.WilsonLoop.Core.StepWordExpansion
 public import CoreLean.WilsonLoop.Core.StraightAverages
@@ -722,6 +723,7 @@ public import CoreLean.WilsonLoop.Core.ValFormL2
 public import CoreLean.WilsonLoop.Core.VanishingTerms
 public import CoreLean.WilsonLoop.Core.Variational
 public import CoreLean.WilsonLoop.Core.VariationalCovariance
+public import CoreLean.WilsonLoop.Core.WalkPairFunction
 public import CoreLean.WilsonLoop.Core.WalkParameterBound
 public import CoreLean.WilsonLoop.Core.WalkParameterCubes
 public import CoreLean.WilsonLoop.Core.WalkParameters
@@ -872,6 +874,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Mul
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NormingFamily
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.OrthonormalEigenbasisOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceCompression
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLog
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLogRestrict

@@ -3,8 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.WalkTermFamily
 public import CoreLean.DataKindBlockNorm
 public import CoreLean.UnitWalksStatement
-
-@[expose] public section
+public import CoreLean.ConcretePairing
 
 /-!
 # The data on the layers: values in `𝔤` and `𝔤^c`, the adjoint, the norm `‖·‖₂` —
@@ -48,6 +47,8 @@ normalised trace of `def:group`(ii).
   `lem:unit-second-entry`.
 -/
 
+@[expose] public section
+
 open scoped Matrix Matrix.Norms.L2Operator
 
 noncomputable section
@@ -84,10 +85,57 @@ theorem lieData_subset_lieCData (hG : G.LieInput) (T : SeqDom) :
     lieData G T ⊆ lieCData hG T :=
   fun _ hμ ↦ mem_lieCData.2 fun c ↦ GaugeGroup.lie_subset_lieC (hμ c)
 
+open Finset in
+/-- **The pairing is positive definite on the data with Hermitian values**: for positive weights
+`r` and data `u ≠ 0` with Hermitian values, `0 < Re Σ_i r_i tr(u(i) u(i))`. -/
+theorem _root_.CoreLean.ConcretePairing.re_wpair_self_pos {N : ℕ} [NeZero N] {ι : Type*}
+    [Fintype ι] (r : ι → ℝ) (hr : ∀ i, 0 < r i) {u : ι → Matrix (Fin N) (Fin N) ℂ}
+    (hu : ∀ i, (u i)ᴴ = u i) (h0 : u ≠ 0) :
+    0 < (ConcretePairing.wpair (fun i ↦ (r i : ℂ)) u u).re := by
+  have key : (ConcretePairing.wpair (fun i ↦ (r i : ℂ)) u u).re =
+      ∑ i, r i * ((N : ℝ)⁻¹ * ∑ a, ∑ b, Complex.normSq (u i b a)) := by
+    simp only [ConcretePairing.wpair_apply, Complex.re_sum]
+    refine sum_congr rfl fun i _ ↦ ?_
+    rw [show u i * u i = u i * (u i)ᴴ by rw [hu i], ConcretePairing.ntr_mul_conj,
+      ← Complex.ofReal_mul, Complex.ofReal_re]
+  obtain ⟨i, hi⟩ := Function.ne_iff.1 h0
+  obtain ⟨a, b, hab⟩ : ∃ a b, u i a b ≠ 0 := by
+    by_contra! h
+    exact hi (Matrix.ext h)
+  have hnn : ∀ j a', 0 ≤ ∑ b', Complex.normSq (u j b' a') :=
+    fun _ _ ↦ sum_nonneg fun _ _ ↦ Complex.normSq_nonneg _
+  rw [key]
+  have hN : (0 : ℝ) < (N : ℝ)⁻¹ := inv_pos.2 (Nat.cast_pos.2 (Nat.pos_of_ne_zero (NeZero.ne N)))
+  refine (mul_pos (hr i) (mul_pos hN ?_)).trans_le
+    (single_le_sum (f := fun j ↦ r j * ((N : ℝ)⁻¹ * ∑ a, ∑ b, Complex.normSq (u j b a)))
+      (fun j _ ↦ mul_nonneg (hr j).le (mul_nonneg hN.le (sum_nonneg fun _ _ ↦ hnn j _)))
+      (mem_univ i))
+  exact (Complex.normSq_pos.2 hab).trans_le
+    ((single_le_sum (f := fun b' ↦ Complex.normSq (u i b' b))
+      (fun _ _ ↦ Complex.normSq_nonneg _) (mem_univ a)).trans
+      (single_le_sum (f := fun a' ↦ ∑ b', Complex.normSq (u i b' a')) (fun _ _ ↦ hnn i _)
+        (mem_univ b)))
+
+/-- **The data with values in `𝔤` are closed under real linear combinations**
+(`lem:lie-algebra`). -/
+theorem real_smul_add_smul_mem_lieData (hG : G.LieInput) {T : SeqDom}
+    {μ ν : LBond T → Matrix (Fin N) (Fin N) ℂ} (hμ : μ ∈ lieData G T) (hν : ν ∈ lieData G T)
+    (a b : ℝ) : (a : ℂ) • μ + (b : ℂ) • ν ∈ lieData G T :=
+  fun c ↦ hG.add_mem _ (G.smul_mem_lie (hμ c) a) _ (G.smul_mem_lie (hν c) b)
+
+/-- **The pairing `⟨μ, ν⟩ = Σ_c tr μ(c)ν(c)` is positive definite on the data with values in
+`𝔤`**, the elements of `𝔤` being Hermitian. -/
+theorem re_wpair_one_pos_of_mem_lieData [NeZero N] {T : SeqDom}
+    {μ : LBond T → Matrix (Fin N) (Fin N) ℂ} (hμ : μ ∈ lieData G T) (h0 : μ ≠ 0) :
+    0 < (ConcretePairing.wpair 1 μ μ).re := by
+  rw [show (1 : LBond T → ℂ) = fun _ ↦ ((1 : ℝ) : ℂ) by ext; simp]
+  exact ConcretePairing.re_wpair_self_pos _ (fun _ ↦ one_pos) (fun c ↦ (hμ c).1) h0
+
 /-- **The block norms of the data are seminorms** (Core, `def:block-bounds`(iii): the block norm
 `[ν]_y = max_{c₋ = y}‖ν(c)‖` is a maximum of norms).  The fields of `ObjKind.IsBlockNorm` are
 upstream's `WalkFamilies.dataKind_isBlockNorm`, which is not reused because it carries a hypothesis
-`S.L ≤ S.R * S.L ^ S.mM` that its proof does not use and that does not hold for every sequence. -/
+`S.L ≤ S.R * S.L ^ S.mM` that its proof does not use and that does not hold for every sequence.
+That is why this theorem is not derived from upstream's `WalkFamilies.dataKind_isSeminormKind`. -/
 theorem dataKind_isBlockSeminorm [NeZero N] (T : SeqDom) :
     (dataKind (N := N) T).IsBlockSeminorm where
   nonneg := dataKind_blk_nonneg T

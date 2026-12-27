@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.StepWalks
 public import CoreLean.WilsonLoop.Core.WalkParametersHolomorphy
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceCompression
 
-@[expose] public section
-
 /-!
 # The determinant terms of a step — `lem:determinant-polymers`, `eq:determinant-term`
 
@@ -109,6 +107,8 @@ terms `determinantTerm` of `Core/DeterminantPolymers.lean` of these functions.
   `lem:logarithm-walks`, `def:parameter-operators`, `eq:parameter-operator`,
   `lem:walk-expansion-parameters` and the remark after it.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator
 
@@ -395,52 +395,7 @@ structure DeterminantSetting (T : SeqDom) (RW m n : ℕ) (g : CubeGrid (Sequence
   /-- `δ L^m ≥ 2¹⁴(κ₁ + 1)`. -/
   rate_large : 2 ^ 14 * (κ₁ + 1) ≤ δ * (T.L : ℝ) ^ m
 
-/-! ### The data with values in `𝔤` and the pairing -/
-
-/-- **The pairing is positive definite on the data with Hermitian values**: for positive weights
-`r` and data `u ≠ 0` with Hermitian values, `0 < Re Σ_i r_i tr(u(i) u(i))`. -/
-theorem _root_.CoreLean.ConcretePairing.re_wpair_self_pos {N : ℕ} [NeZero N] {ι : Type*}
-    [Fintype ι] (r : ι → ℝ) (hr : ∀ i, 0 < r i) {u : ι → Matrix (Fin N) (Fin N) ℂ}
-    (hu : ∀ i, (u i)ᴴ = u i) (h0 : u ≠ 0) :
-    0 < (ConcretePairing.wpair (fun i ↦ (r i : ℂ)) u u).re := by
-  have key : (ConcretePairing.wpair (fun i ↦ (r i : ℂ)) u u).re =
-      ∑ i, r i * ((N : ℝ)⁻¹ * ∑ a, ∑ b, Complex.normSq (u i b a)) := by
-    simp only [ConcretePairing.wpair_apply, Complex.re_sum]
-    refine sum_congr rfl fun i _ ↦ ?_
-    rw [show u i * u i = u i * (u i)ᴴ by rw [hu i], ConcretePairing.ntr_mul_conj,
-      ← Complex.ofReal_mul, Complex.ofReal_re]
-  obtain ⟨i, hi⟩ := Function.ne_iff.1 h0
-  obtain ⟨a, b, hab⟩ : ∃ a b, u i a b ≠ 0 := by
-    by_contra! h
-    exact hi (Matrix.ext h)
-  have hnn : ∀ j a', 0 ≤ ∑ b', Complex.normSq (u j b' a') :=
-    fun _ _ ↦ sum_nonneg fun _ _ ↦ Complex.normSq_nonneg _
-  rw [key]
-  have hN : (0 : ℝ) < (N : ℝ)⁻¹ := inv_pos.2 (Nat.cast_pos.2 (Nat.pos_of_ne_zero (NeZero.ne N)))
-  refine (mul_pos (hr i) (mul_pos hN ?_)).trans_le
-    (single_le_sum (f := fun j ↦ r j * ((N : ℝ)⁻¹ * ∑ a, ∑ b, Complex.normSq (u j b a)))
-      (fun j _ ↦ mul_nonneg (hr j).le (mul_nonneg hN.le (sum_nonneg fun _ _ ↦ hnn j _)))
-      (mem_univ i))
-  exact (Complex.normSq_pos.2 hab).trans_le
-    ((single_le_sum (f := fun b' ↦ Complex.normSq (u i b' b))
-      (fun _ _ ↦ Complex.normSq_nonneg _) (mem_univ a)).trans
-      (single_le_sum (f := fun a' ↦ ∑ b', Complex.normSq (u i b' a')) (fun _ _ ↦ hnn i _)
-        (mem_univ b)))
-
-/-- **The data with values in `𝔤` are closed under real linear combinations**
-(`lem:lie-algebra`). -/
-theorem real_smul_add_smul_mem_lieData {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput) {T : SeqDom}
-    {μ ν : LBond T → Matrix (Fin N) (Fin N) ℂ} (hμ : μ ∈ lieData G T) (hν : ν ∈ lieData G T)
-    (a b : ℝ) : (a : ℂ) • μ + (b : ℂ) • ν ∈ lieData G T :=
-  fun c ↦ hG.add_mem _ (G.smul_mem_lie (hμ c) a) _ (G.smul_mem_lie (hν c) b)
-
-/-- **The pairing `⟨μ, ν⟩ = Σ_c tr μ(c)ν(c)` is positive definite on the data with values in
-`𝔤`**, the elements of `𝔤` being Hermitian. -/
-theorem re_wpair_one_pos_of_mem_lieData {N : ℕ} [NeZero N] {G : GaugeGroup N} {T : SeqDom}
-    {μ : LBond T → Matrix (Fin N) (Fin N) ℂ} (hμ : μ ∈ lieData G T) (h0 : μ ≠ 0) :
-    0 < (ConcretePairing.wpair 1 μ μ).re := by
-  rw [show (1 : LBond T → ℂ) = fun _ ↦ ((1 : ℝ) : ℂ) by ext; simp]
-  exact ConcretePairing.re_wpair_self_pos _ (fun _ ↦ one_pos) (fun c ↦ (hμ c).1) h0
+/-! ### The diagonal traces of the logarithms -/
 
 /-- **Two logarithms of `Γ_S/γ_r` on the data with values in `𝔤` have the same diagonal traces on
 `S`** (Core, the proof of `lem:determinant-polymers`(iii)): for operators `X`, `X'` which are
@@ -467,9 +422,7 @@ theorem entryTrace_eq_of_isLogOn {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G
       split_ifs with h
       · rfl
       · rw [Pi.single_eq_of_ne fun h' ↦ h (by rwa [h'])]
-  exact congrFun (IsLogOn.eqOn (fun μ hμ ν hν a b ↦ real_smul_add_smul_mem_lieData hG hμ hν a b)
-    (fun μ _ ν _ ↦ ConcretePairing.wpair_symm 1 μ ν)
-    (fun μ hμ h0 ↦ re_wpair_one_pos_of_mem_lieData hμ.1 h0) hX hX' hmem) c
+  exact congrFun (IsLogOn.eqOn (isRealFormOn_lieData hG _) hX hX' hmem) c
 
 section LogTrace
 
@@ -682,7 +635,7 @@ for the parameters of the cubes of `π_{n+1}` which meet `X⁺(ω)`, the remark 
 the setting of the lemma (`DeterminantSetting`), for the family of `lem:logarithm-walks` with the
 constants `(C_log, 0, δ)` and every layer bond `c` (the Core takes `c ∈ S`, on local domains;
 neither is needed, the holomorphy in `s` being at a fixed quadruple):
-(a) at a quadruple as in `thm:walks` on the torus, `𝗅_c` is holomorphic on the polydisc
+(a) at a quadruple admissible on the torus, `𝗅_c` is holomorphic on the polydisc
 `|s(Δ)| < e^{κ₁ + 1}`;
 (b) for a union `X ∋ 𝗄_c` of cubes and a quadruple admissible on `X⁻`, `𝗅_c` read on the
 parameters of `σ(X, c)` is holomorphic on that polydisc and bounded there by
@@ -695,7 +648,7 @@ The weight bound is `eq:parameter-walks` for these parameters (`norm_cubeParam_l
 theorem IsLogWalks.logTrace_analytic_bound (hF : IsLogWalks hG Sb 𝔔 aw rM γr B δ F)
     (hset : DeterminantSetting (retainedBaseReblock (oldSeq S n) mw hmw hC) RW m n g ρ κ₁ δ)
     (c : LBond (oldSeq S n)) :
-    (∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ →
+    (∀ Φ, WalkFamilies.Admissible hD RW 𝔔 Set.univ Φ →
       AnalyticOnNhd ℂ (F.logTrace hG Φ g ρ c) (ball 0 (Real.exp (κ₁ + 1)))) ∧
     ∀ (X : Finset g.Idx) Φ, g.cubeOf (cm c) ∈ X →
       WalkFamilies.Admissible hD RW 𝔔 (g.innerSites X) Φ →
@@ -710,24 +663,25 @@ theorem IsLogWalks.logTrace_analytic_bound (hF : IsLogWalks hG Sb 𝔔 aw rM γr
     hF.mapsToOn hset c _ fun s ↦ ⟨hΦ, fun ι h ↦ ?_⟩⟩
   · simpa only [piecewise_univ] using
       (hF.isFamily.logTrace_piecewise_analytic_bound hG hF.mapsToOn hset c univ fun s ↦
-        ⟨hΦ.1, fun _ _ ↦ Set.subset_univ _⟩).1
+        ⟨hΦ, fun _ _ ↦ Set.subset_univ _⟩).1
   · have := (F.walk ι).X_subset_innerSites_of_cubeParam_ne_zero hρ (σ := X.erase _)
       (fun Δ _ hΔ ↦ piecewise_eq_of_notMem _ _ _ hΔ) h
     rwa [← insert_eq, insert_erase hcX] at this
 
 /-- **The functions `𝗅_c` of the family of the logarithm read only the parameters of the component
 of `𝗄_c`** (Core, the proof of `lem:determinant-polymers`(i)): in the setting of the lemma, at a
-quadruple as in `thm:walks` on the torus, for any grid `g` and any distance `ρ` (the step has
+quadruple admissible on the torus, for any grid `g` and any distance `ρ` (the step has
 `g = π_{n+1}` and `ρ = L^n`), for parameters `s` vanishing outside `σ`, a term of
 `ℒ_c(s)` which contributes to `𝗅_c(s)` has the first end of `c` in the first enlarged cube of its
 walk ((W1)), and the cubes of `π_{n+1}` which meet its set `X⁺(ω)` form a connected union which
 contains `𝗄_c` and lies in `𝗄_c ∪ ⋃σ`; so `𝗅_c(s)` depends on `s(Δ)` only for the cubes `Δ` of the
 component of `𝗄_c` in `𝗄_c ∪ ⋃σ` (`IsBondComponentLocal`). -/
 theorem IsLogWalks.isBondComponentLocal_logTrace (hF : IsLogWalks hG Sb 𝔔 aw rM γr B δ F)
-    {Φ : Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N} (hΦ : IsWalkQuad G hD RW 𝔔 aw Φ) :
+    {Φ : Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N}
+    (hΦ : WalkFamilies.Admissible hD RW 𝔔 Set.univ Φ) :
     IsBondComponentLocal (layerBondsOf S n Sb) (fun c ↦ g.cubeOf (cm c))
       (F.logTrace hG Φ g ρ) :=
-  hF.isFamily.isBondComponentLocal_logTrace hG hΦ.1 _
+  hF.isFamily.isBondComponentLocal_logTrace hG hΦ _
 
 /-- **The identity `Tr log(Γ_S/γ_r) = -2 Σ_X 𝖤^d(X)` of the proof of
 `lem:determinant-polymers`(iii)**, summed over all the unions `X` of cubes of `π_{n+1}`: in the
@@ -754,7 +708,7 @@ theorem IsLogWalks.sum_determinantPolymerTerm_of_isLogOn (hF : IsLogWalks hG Sb 
   obtain ⟨X₀, hX₀, hexp⟩ := hF.isExpansion Φ hΦ σ hσ hpos
   rw [hexp.sum_determinantPolymerTerm hG g ρ (layerBondsOf S n Sb) (r := Real.exp (κ₁ + 1))
     (Real.one_lt_exp_iff.2 (by linarith [hset.one_le]))
-    fun c _ ↦ (hF.logTrace_analytic_bound hset c).1 Φ hΦ]
+    fun c _ ↦ (hF.logTrace_analytic_bound hset c).1 Φ hΦ.admissible]
   exact congrArg _ (sum_congr rfl fun c hc ↦ entryTrace_eq_of_isLogOn hG hX₀ hX hc)
 
 /-- **`lem:determinant-polymers`(iii), the sum over the polymers**: in the setting of
@@ -775,9 +729,9 @@ theorem IsLogWalks.sum_domains_determinantPolymerTerm_of_isLogOn
     ∑ Y ∈ Cubes.domains g.num, F.determinantPolymerTerm hG Φ g ρ (layerBondsOf S n Sb) Y =
       -(1 / 2 : ℂ) * ∑ c ∈ layerBondsOf S n Sb, entryTrace hG X c := by
   rw [← hF.sum_determinantPolymerTerm_of_isLogOn hset hΦ hσ hpos hX]
-  exact sum_domains_determinantTerm (hF.isBondComponentLocal_logTrace hΦ)
+  exact sum_domains_determinantTerm (hF.isBondComponentLocal_logTrace hΦ.admissible)
     (Real.one_lt_exp_iff.2 (by linarith [hset.one_le]))
-    fun c _ ↦ (hF.logTrace_analytic_bound hset c).1 Φ hΦ
+    fun c _ ↦ (hF.logTrace_analytic_bound hset c).1 Φ hΦ.admissible
 
 /-- **`lem:determinant-polymers`(ii), the bound `eq:determinant-term-bound`** for the family of the
 logarithm: in the setting of the lemma, if every cube of `π_{n+1}` contains the first ends of at
