@@ -973,6 +973,12 @@ theorem coreAttachments : True := by
   -- (prop:first-configuration, prop:second-configuration)
   have _ := @Label.AreSmallOld.IsFirstConfig.gauge_mem_complexified
   have _ := @Label.AreSmallOld.IsSecondConfig.gauge_mem_complexified
+  -- prop:wilson-local-complex, Step B, and lem:wilson-tail(5): the outer collar of the component,
+  -- uniformly in the scale.
+  have _ := @MinimiserConstants.exists_norm_wilsonCollar_sub_le_pow
+  have _ := @HasSupportMovedMinimiser.exists_norm_action_collar_sub_le
+  -- the plaquettes of `χ_in`, for the count of the inner part in (B1)(ii)
+  have _ := @Label.mem_wilsonInnerSites_of_wilsonInnerWeight_ne_zero
   trivial
 
 end CoreLean.WilsonLoop
