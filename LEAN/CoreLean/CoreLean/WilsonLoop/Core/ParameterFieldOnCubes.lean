@@ -344,7 +344,9 @@ private theorem gridIndex_of_mem {c : Tor (ellT D.toSeqDom.L D.toSeqDom.mT)}
   exact (Scales.gridIndex_emb_centre (S := C.toScales) _ i).symm ▸
     (CubeSystem.mem_parameterCubes.1 hi).1
 
-private theorem IsCubeFieldDefined.isDefinedAt (h : D.IsCubeFieldDefined E A₀ s F B) :
+/-- The parameters and the quadruple of a field on the cubes are those of
+`prop:parameter-field`, on the torus. -/
+theorem IsCubeFieldDefined.isDefinedAt (h : D.IsCubeFieldDefined E A₀ s F B) :
     E.IsDefinedAt (D.torusRegion A₀) (D.torusCubes (CubeSystem.parameterCubes A₀ s))
       (D.torusParameters s) (F.toQuad D) where
   cells := D.torusCubes_subset_paramCubes
@@ -386,7 +388,7 @@ theorem _root_.CoreLean.WilsonLoop.PairFrame.AgreeOn.areFramesOn {X : Finset (Si
 
 /-- The first end of a bond of the layers lies in the cubes of the field, if it lies in its
 region. -/
-private theorem centre_mem_of_mem_region {c : LBond D.toSeqDom}
+theorem centre_mem_of_mem_region {c : LBond D.toSeqDom}
     (hc : c.val.2.1 ∈ ParameterFamilies.region D.toSeqDom C.eM n (D.torusRegion A₀)
       (D.torusCubes (CubeSystem.parameterCubes A₀ s))) :
     (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈

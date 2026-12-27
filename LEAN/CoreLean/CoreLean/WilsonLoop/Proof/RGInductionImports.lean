@@ -100,6 +100,7 @@ public import CoreLean.WilsonLoop.Core.OperationGluing
 public import CoreLean.WilsonLoop.Core.OperationIndex
 public import CoreLean.WilsonLoop.Core.OuterExpansion
 public import CoreLean.WilsonLoop.Core.PairData
+public import CoreLean.WilsonLoop.Core.ParameterFieldDecay
 public import CoreLean.WilsonLoop.Core.PieceClusters
 public import CoreLean.WilsonLoop.Core.PieceDomains
 public import CoreLean.WilsonLoop.Core.PieceExpansion

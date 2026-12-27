@@ -529,17 +529,20 @@ theorem fieldBounds_pairs_of_yNorm (hL : 11 ≤ S.L) (hRM : S.L ≤ S.R * S.L ^ 
 
 /-! ### The field with parameters -/
 
-/-- The sum over the bonds of a layer whose first ends have the weighted distance of at least `D` from
-a point `y` (Core, `eq:step-field-distance`). -/
-theorem step_field_sum_le_of_le_dist (hRM : S.L ≤ S.R * S.L ^ S.mM) {δ₅ : ℝ} (hδ : 0 < δ₅)
-    (hr : S.toContSeq.r1 (1 / 2) δ₅ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)) {ι : Type*} [Fintype ι]
-    (bond : ι → SequenceIndex.LBond S) (hinj : Function.Injective bond) (n : ℕ) (F : Finset ι) (g : ι → ℝ)
-    (hlayer : ∀ i ∈ F, (bond i).scale = n) {Bi : ℝ} (hB0 : 0 ≤ Bi)
-    (hB : ∀ i, (bond i).ac * g i ≤ Bi) (y : Bp S) {D : ℝ}
+open Classical in
+/-- **The sum of `eq:parameter-decay` for data at a distance** (Core `eq:summation`,
+`eq:step-field-distance`, and the proof of `lem:boundary-field-first`, "The bound"): for data of
+size `Bi` in the units at bonds whose first ends have the weighted distance of at least `D` from a
+point `y`, at most `nb` of them at one point, half of the rate gives the factor `e^{-δ₅D/2}` and the
+other half the sum over the bonds. -/
+theorem sum_exp_neg_dB_mul_le_of_card_le {δ₅ : ℝ} (hδ : 0 < δ₅)
+    (hr : S.toContSeq.r1 (1 / 2) δ₅ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)) {ι : Type*}
+    (bond : ι → SequenceIndex.LBond S) (F : Finset ι) (g : ι → ℝ) {nb : ℕ} (y : Bp S)
+    (hnb : ∀ y', (F.filter fun i ↦ layerInitialCenter (bond i) = y').card ≤ nb)
+    {Bi : ℝ} (hB0 : 0 ≤ Bi) (hB : ∀ i ∈ F, (bond i).ac * g i ≤ Bi) {D : ℝ}
     (hD : ∀ i ∈ F, D ≤ dB S (layerInitialCenter (bond i)) y) :
     ∑ i ∈ F, Real.exp (-(δ₅ * dB S (layerInitialCenter (bond i)) y)) * (bond i).ac * g i ≤
-      4 * S.toContSeq.c1 (1 / 2) δ₅ * Bi * Real.exp (-(δ₅ / 2 * D)) := by
-  classical
+      nb * S.toContSeq.c1 (1 / 2) δ₅ * Bi * Real.exp (-(δ₅ / 2 * D)) := by
   have hterm : ∀ i ∈ F, Real.exp (-(δ₅ * dB S (layerInitialCenter (bond i)) y)) * (bond i).ac * g i ≤
       Real.exp (-(δ₅ / 2 * D)) * Bi * Real.exp (-(δ₅ / 2 * dB S y (layerInitialCenter (bond i)))) := by
     intro i hi
@@ -555,20 +558,9 @@ theorem step_field_sum_le_of_le_dist (hRM : S.L ≤ S.R * S.L ^ S.mM) {δ₅ : �
     calc Real.exp (-(δ₅ / 2 * d)) * Real.exp (-(δ₅ / 2 * d)) * (bond i).ac * g i
         = Real.exp (-(δ₅ / 2 * d)) * (Real.exp (-(δ₅ / 2 * d)) * ((bond i).ac * g i)) := by ring
       _ ≤ Real.exp (-(δ₅ / 2 * d)) * (Real.exp (-(δ₅ / 2 * D)) * Bi) :=
-          mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_left (hB i) (Real.exp_pos _).le).trans
+          mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_left (hB i hi) (Real.exp_pos _).le).trans
             (mul_le_mul_of_nonneg_right hω hB0)) (Real.exp_pos _).le
       _ = _ := by ring
-  have hfib : ∀ y' : Bp S, ((F.filter fun i ↦ layerInitialCenter (bond i) = y').card : ℝ) ≤ 4 := by
-    intro y'
-    have hsub : (F.filter fun i ↦ layerInitialCenter (bond i) = y').map ⟨bond, hinj⟩ ⊆
-        Finset.univ.filter fun c : SequenceIndex.LBond S ↦ layerInitialCenter c = y' ∧ c.scale = n := by
-      intro c hc
-      obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hc
-      have hi' := Finset.mem_filter.mp hi
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi'.2, hlayer i hi'.1⟩
-    have := (Finset.card_le_card hsub).trans (fiber_scale_card_le hRM y' n)
-    rw [Finset.card_map] at this
-    exact_mod_cast this
   have hsum := RetainedUnit.block_summation S (δ := δ₅ / 2) (by positivity)
     (by rw [show 2 * (δ₅ / 2) = δ₅ by ring]; exact hr) y
   rw [show 2 * (δ₅ / 2) = δ₅ by ring] at hsum
@@ -586,13 +578,35 @@ theorem step_field_sum_le_of_le_dist (hRM : S.L ≤ S.R * S.L ^ S.mM) {δ₅ : �
         refine Finset.sum_congr rfl fun y' _ ↦ ?_
         rw [Finset.sum_congr rfl (fun i hi ↦ by rw [(Finset.mem_filter.mp hi).2]), Finset.sum_const,
           nsmul_eq_mul]
-    _ ≤ Real.exp (-(δ₅ / 2 * D)) * Bi * ∑ y' : Bp S, 4 * Real.exp (-(δ₅ / 2 * dB S y y')) :=
+    _ ≤ Real.exp (-(δ₅ / 2 * D)) * Bi * ∑ y' : Bp S, nb * Real.exp (-(δ₅ / 2 * dB S y y')) :=
         mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun y' _ ↦
-          mul_le_mul_of_nonneg_right (hfib y') (Real.exp_pos _).le) hω0
-    _ ≤ Real.exp (-(δ₅ / 2 * D)) * Bi * (4 * S.toContSeq.c1 (1 / 2) δ₅) := by
+          mul_le_mul_of_nonneg_right (by exact_mod_cast hnb y') (Real.exp_pos _).le) hω0
+    _ ≤ Real.exp (-(δ₅ / 2 * D)) * Bi * (nb * S.toContSeq.c1 (1 / 2) δ₅) := by
         rw [← Finset.mul_sum]
-        exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsum (by norm_num)) hω0
+        exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsum nb.cast_nonneg) hω0
     _ = _ := by ring
+
+/-- The sum over the bonds of a layer whose first ends have the weighted distance of at least `D` from
+a point `y` (Core, `eq:step-field-distance`). -/
+theorem step_field_sum_le_of_le_dist (hRM : S.L ≤ S.R * S.L ^ S.mM) {δ₅ : ℝ} (hδ : 0 < δ₅)
+    (hr : S.toContSeq.r1 (1 / 2) δ₅ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)) {ι : Type*} [Fintype ι]
+    (bond : ι → SequenceIndex.LBond S) (hinj : Function.Injective bond) (n : ℕ) (F : Finset ι) (g : ι → ℝ)
+    (hlayer : ∀ i ∈ F, (bond i).scale = n) {Bi : ℝ} (hB0 : 0 ≤ Bi)
+    (hB : ∀ i, (bond i).ac * g i ≤ Bi) (y : Bp S) {D : ℝ}
+    (hD : ∀ i ∈ F, D ≤ dB S (layerInitialCenter (bond i)) y) :
+    ∑ i ∈ F, Real.exp (-(δ₅ * dB S (layerInitialCenter (bond i)) y)) * (bond i).ac * g i ≤
+      4 * S.toContSeq.c1 (1 / 2) δ₅ * Bi * Real.exp (-(δ₅ / 2 * D)) := by
+  classical
+  refine mod_cast sum_exp_neg_dB_mul_le_of_card_le hδ hr bond F g (nb := 4) y (fun y' ↦ ?_) hB0
+    (fun i _ ↦ hB i) hD
+  have hsub : (F.filter fun i ↦ layerInitialCenter (bond i) = y').map ⟨bond, hinj⟩ ⊆
+      Finset.univ.filter fun c : SequenceIndex.LBond S ↦ layerInitialCenter c = y' ∧ c.scale = n := by
+    intro c hc
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hc
+    have hi' := Finset.mem_filter.mp hi
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi'.2, hlayer i hi'.1⟩
+  have := (Finset.card_le_card hsub).trans (fiber_scale_card_le hRM y' n)
+  rwa [Finset.card_map] at this
 
 variable [NeZero N] {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} {RW : ℕ}

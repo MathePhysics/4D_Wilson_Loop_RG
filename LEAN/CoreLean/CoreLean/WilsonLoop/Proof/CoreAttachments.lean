@@ -808,6 +808,9 @@ theorem coreAttachments : True := by
   have _ := @Label.exists_chainFamilies
   have _ := @Label.AreSmallOld.exists_areBodyFrames
   have _ := @Label.AreSmallOld.AgreeOnBody.refl
+  -- the decay of the functions with parameters, summed (prop:parameter-field(v), (vii))
+  have _ := @DomainSeq.yNorm_paramCubeField_le
+  have _ := @DomainSeq.yNorm_paramCubeSourceField_le
   trivial
 
 end CoreLean.WilsonLoop
