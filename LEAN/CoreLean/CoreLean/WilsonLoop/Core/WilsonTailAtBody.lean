@@ -74,16 +74,9 @@ theorem Label.LayerPlaquettesLE.plaqDev_le {U : GField G C.size} {β : ℕ → �
   have hj := ℓ.le_sc_iff.2 (mem_inter.1 (hpc hz)).2
   have key := (h _ (ℓ.sc_le z) p.1 p.2.1 p.2.2 hlt.ne (hpc.trans inter_subset_left) hmin
     ⟨z, hz, rfl⟩).trans (hβ _ (ℓ.sc_le z))
-  have hs := C.toScales.spacing_zero_div_sq_mul_pow j
-  have hpow : ((C.L : ℝ) ^ j) ^ 2 ≤ ((C.L : ℝ) ^ ℓ.toDomainSeq.toDomSeq.sc z) ^ 2 :=
-    pow_le_pow_left₀ (by positivity)
-      (pow_le_pow_right₀ (by exact_mod_cast C.L_pos) hj) 2
-  calc (plaqDev U p : ℝ)
-      = (((C.L : ℝ) ^ j) ^ 2 * plaqDev U p) * (C.spacing 0 / C.spacing j) ^ 2 := by
-        linear_combination (-(plaqDev U p : ℝ)) * hs
-    _ ≤ ρ₀ * (C.spacing 0 / C.spacing j) ^ 2 :=
-        mul_le_mul_of_nonneg_right ((mul_le_mul_of_nonneg_right hpow (NNReal.coe_nonneg _)).trans
-          key) (by positivity)
+  exact (C.toScales.le_mul_spacing_zero_div_sq_iff' j).2 ((mul_le_mul_of_nonneg_right
+    (pow_le_pow_left₀ (by positivity) (pow_le_pow_right₀ (by exact_mod_cast C.L_pos) hj) 2)
+      (NNReal.coe_nonneg _)).trans key)
 
 variable [CompactSpace G.carrier] [NeZero N]
 
@@ -118,8 +111,9 @@ local notation "W" => CubeGrid.unionSites (C.pi n ℓ.ord_le) X
 local notation "Y₁" => Label.bodyDomain ℓ X 0
 
 omit [CompactSpace G.carrier] [NeZero N] in
-/-- **The body leaves `W⁺` only deep in the component** (Core, `def:chain-pair`(v)): a site of
-`𝖻_X^{∼k} ∩ (W⁺ ∪ 𝒵)`, `k ≤ 3`, off `W⁺` has the sites within `M R_n a_n` of it in `X^{∼-1}`. -/
+/-- **The body leaves `W⁺` only deep in the component** (Core, `def:treated-components`(v),
+`def:wilson-part`: `𝖻_X^{∼3}` meets no other large component): a site of `𝖻_X^{∼k} ∩ (W⁺ ∪ 𝒵)`,
+`k ≤ 3`, off `W⁺` has the sites within `M R_n a_n` of it in `X^{∼-1}`. -/
 theorem AreSmallOld.mem_componentInterior_of_notMem_supportPlus (h𝒳 : ℓ.AreSmallOld P 𝒳)
     (hX : X ∈ 𝒳) {k : ℕ} (hk : k ≤ 3) {z x : Site C.size}
     (hz : z ∈ ℓ.bodyDomain X k ∩ ℓ.chainNewSupport 𝒳) (hzW : z ∉ ℓ.supportPlus)
