@@ -121,8 +121,8 @@ theorem rev_cast (h : n = n') (b : Bond n) : (b.cast h).rev = b.rev.cast h := by
   subst h
   rfl
 
-/-- A path transported bond by bond along `rfl` is the path. -/
-@[simp]
+/-- A path transported bond by bond along `rfl` is the path (not `@[simp]`: `simp` proves it from
+`Bond.cast_refl`). -/
 theorem map_cast_rfl (l : List (Bond n)) : l.map (Bond.cast rfl) = l :=
   List.map_id l
 
