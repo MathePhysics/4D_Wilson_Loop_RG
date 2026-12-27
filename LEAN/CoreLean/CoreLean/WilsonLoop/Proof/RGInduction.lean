@@ -766,7 +766,6 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- of the bilinear form, read by the lift
   have _ := @SequenceOperators.exists_hasLieValuedBondLift
   have _ := @SequenceOperators.bondLiftAdjoint_eq_of_eq_QseqStar
-  have _ := @Label.RChoice.ChainHyp.retainedSecondProjectedGreen_chainLiftSource
   -- lem:third-link-identity: `U_{1,2}` at the sequence of the label, and the support of the
   -- constraint field `𝔟^{(0)}_{1,2}`
   have _ := @Label.RChoice.ChainHyp.principalConstraintField_label_eq_zero
@@ -832,6 +831,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- background of the term, with the data of lem:label-data-background (prop:chain-real); this uses
   -- lem:third-link-identity, cor:chain-gauged and thm:minimiser on the supports of the chain
   have _ := @Label.RChoice.ChainHyp.exists_chainConfig_eq
+  -- the third field at the new background is that of lem:third-link-identity (the last sentence of
+  -- lem:cut-source), with the source `𝔧` in the fixed point, and the fixed point exists
+  have _ := @Label.RChoice.ChainHyp.thirdLinkForm_eq_solution_chainLiftSource
+  have _ := @Label.RChoice.ChainHyp.exists_isFixedPointPair_chainCutField
   -- the data of the label in the components are those of the recursion of def:label-data
   have _ := @Label.ChainCentre.HasLabelData.exists_arguments
   -- the members of the chain on a domain (prop:chain-domains), the regular data of the links: the
