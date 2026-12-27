@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LayerCongr
+public import CoreLean.WilsonLoop.Core.PlaquetteCells
 public import CoreLean.WilsonLoop.Core.RegularFieldsRestrict
 public import CoreLean.WilsonLoop.Core.SupportedFibreBridge
 public import CoreLean.WilsonLoop.Core.TorusComparison
@@ -128,23 +128,6 @@ theorem DomainSeq.ContainsLayerBlocks.restrict_extend_mem_fieldsWithData
     restrict Y (U.extend V.background) ∈ fieldsWithData hr D Y V :=
   hY.restrict_extend_mem_fieldsWithData_of_forall_mem_Ω_iff hr hYW (fun _ _ _ ↦ Iff.rfl) hU
 
-/-- **The data on the plaquettes of a layer read the domains at the ends of the bond only**: two
-sequences whose domains of order `j` contain an end of `b` together give the same datum
-`dataPlaqField` at `b`. -/
-theorem dataPlaqField_apply_congr_of_iff (V : Data G S) {j : ℕ} (hj : j ≤ S.k)
-    {b : Fin 4 × Site (S.cellNum j)}
-    (h : (S.cells j hj).centre b.2 ∈ D'.Ω j ∨ (S.cells j hj).centre (b.2 + unit _ b.1) ∈ D'.Ω j ↔
-      (S.cells j hj).centre b.2 ∈ D.Ω j ∨ (S.cells j hj).centre (b.2 + unit _ b.1) ∈ D.Ω j) :
-    dataPlaqField hr D' V j hj b.1 b.2 = dataPlaqField hr D V j hj b.1 b.2 := by
-  cases j with
-  | zero => rfl
-  | succ i =>
-    by_cases hc : (S.cells (i + 1) hj).centre b.2 ∈ D.Ω (i + 1) ∨
-        (S.cells (i + 1) hj).centre (b.2 + unit _ b.1) ∈ D.Ω (i + 1)
-    · rw [dataPlaqField_apply_of_mem hr D' V hj (h.2 hc), dataPlaqField_apply_of_mem hr D V hj hc]
-    · rw [dataPlaqField_succ_apply_of_not_mem hr D' V hj (mt h.1 hc),
-        dataPlaqField_succ_apply_of_not_mem hr D V hj hc]
-
 omit hr in
 /-- **Regularity passes to a sequence with the same domains on a smaller set** (Core,
 `def:regular-data`): if the domains of `D'` agree with those of `D` on `Y ⊆ W`, data regular on
@@ -153,18 +136,9 @@ with their corners in `Y` are those of `D`, and the data on them (`dataPlaqField
 domains at their corners only. -/
 theorem IsRegularData.of_forall_mem_Ω_iff {r : ℝ} {hr : G.IsLogRadius r} {ε₁ : ℝ}
     (hΩ : ∀ j, ∀ x ∈ Y, x ∈ D'.Ω j ↔ x ∈ D.Ω j) (hYW : Y ⊆ W)
-    (h : IsRegularData hr D W V ε₁) : IsRegularData hr D' Y V ε₁ := by
-  intro j hj p hp hpY
-  have hp' := DomainSeq.mem_layerPlaquettes_of_forall_mem_Ω_iff hΩ hp hpY
-  have heq : EqOnBondsIn (plaqCorners p.1 p.2.1 p.2.2) (dataPlaqField hr D' V j hj).toConfig
-      (dataPlaqField hr D V j hj).toConfig := by
-    refine eqOnBondsIn_toConfig_iff.2 fun b hb ↦ ?_
-    obtain ⟨hb₁, hb₂⟩ := mem_bondsIn.1 hb
-    exact dataPlaqField_apply_congr_of_iff hr V hj <| or_congr
-      (hΩ j _ (hpY (DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb₁)))
-      (hΩ j _ (hpY (DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb₂)))
-  rw [plaqDev_congr heq]
-  exact h j hj p hp' (hpY.trans hYW)
+    (h : IsRegularData hr D W V ε₁) : IsRegularData hr D' Y V ε₁ :=
+  fun j _ _ hp hpY ↦ h.plaqDev_le_of_eqOn_plaqCells hp (hpY.trans hYW)
+    (fun x hx ↦ hΩ j x (hpY hx)) (fun x hx ↦ (hΩ (j + 1) x (hpY hx)).2) fun _ _ _ _ _ ↦ rfl
 
 end Restrict
 
