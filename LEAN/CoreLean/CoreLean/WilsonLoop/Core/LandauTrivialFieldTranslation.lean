@@ -76,8 +76,9 @@ contained in its complexification.  The Landau gauge (`inLandauGauge_oneC_transl
 criticality (`criticalField_translate`), the relative average (`relativeAverage_translate`) and
 the constraint (`retainedBackgroundConstraint_translate`) commute with the translation. -/
 theorem LandauCriticalField.translate {hG : G.LieInput} (hGc : G.carrier ≤ G.complexified)
-    {Y : LBond S → Mat} {A : Form1 N (SequenceAverages.N0 S)} (h : LandauCriticalField S hG Y A) :
-    LandauCriticalField S hG (Y ∘ (idPerm.lbEquiv S hd).symm) (translateForm t A) where
+    {Y : LBond S → Mat} {A : Form1 N (SequenceAverages.N0 S)}
+    (h : LandauCriticalField S hG 1 oneC Y A) :
+    LandauCriticalField S hG 1 oneC (Y ∘ (idPerm.lbEquiv S hd).symm) (translateForm t A) where
   mem_lie μ x := h.mem_lie μ (x - t)
   inLandauGauge :=
     RetainedGauge.inLandauGauge_oneC_translate hd hG (fun _ ↦ Iff.rfl) h.inLandauGauge

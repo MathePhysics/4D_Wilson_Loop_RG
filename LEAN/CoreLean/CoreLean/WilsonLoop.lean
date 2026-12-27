@@ -42,8 +42,10 @@ public import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 public import CoreLean.WilsonLoop.Core.AxialTransport
 public import CoreLean.WilsonLoop.Core.AxialTree
 public import CoreLean.WilsonLoop.Core.BackgroundConditioning
+public import CoreLean.WilsonLoop.Core.BackgroundField
 public import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
 public import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
+public import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
 public import CoreLean.WilsonLoop.Core.BackgroundOperators
 public import CoreLean.WilsonLoop.Core.BallCubes
 public import CoreLean.WilsonLoop.Core.BareCosetFunctional
@@ -291,6 +293,7 @@ public import CoreLean.WilsonLoop.Core.LabelBoundarySetting
 public import CoreLean.WilsonLoop.Core.LabelBoundaryTerm
 public import CoreLean.WilsonLoop.Core.LabelNoLargeFields
 public import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
+public import CoreLean.WilsonLoop.Core.LandauMoveFamily
 public import CoreLean.WilsonLoop.Core.LandauOperatorsReal
 public import CoreLean.WilsonLoop.Core.LandauTrivialField
 public import CoreLean.WilsonLoop.Core.LandauTrivialFieldTranslation
@@ -399,6 +402,7 @@ public import CoreLean.WilsonLoop.Core.MeanTransportsAverages
 public import CoreLean.WilsonLoop.Core.MeanTransportsGauge
 public import CoreLean.WilsonLoop.Core.MeanTransportsOne
 public import CoreLean.WilsonLoop.Core.MinimalOrbit
+public import CoreLean.WilsonLoop.Core.MinimalOrbitRegular
 public import CoreLean.WilsonLoop.Core.MinimalSequence
 public import CoreLean.WilsonLoop.Core.MinimalSequenceBridge
 public import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
