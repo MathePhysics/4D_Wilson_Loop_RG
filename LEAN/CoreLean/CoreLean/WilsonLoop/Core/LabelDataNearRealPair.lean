@@ -25,6 +25,8 @@ the centre, which is the conclusion of `lem:label-data-complex`.
   `G`, itself with values in `G`, has a small deviation.
 * `CoreLean.WilsonLoop.DomainSeq.complexAxialMinimiser_toLayer_of_isMoveOn`: the minimiser at a
   move with values in `G`.
+* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.pairMinimiser_toComplex_eq`: the minimiser of one
+  stage at real data near the centre.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_pairLabelData_eq_of_isMoveOn`: the recursion
   about a centre at real data near it.
 
@@ -95,6 +97,40 @@ end Move
 variable {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
   {Kd : BackgroundFieldNumbers} {eMc : ℕ}
 
+/-- **The minimiser of a stage at real data near the centre** (Core, the remark after
+`def:chain-pair`): let the data of the centre `Z` be regular with the constant `a`,
+`C'_d a ≤ a^v_1`, and let `W` be data with values in `G`, regular with the constant `a^v_1`, which
+are a move of those of `Z` in the stage `m` by at most `η ≤ C_d a`, `η < ½`.  Then the minimiser of
+the stage about `Z` is at `W`, on the bonds in `X`, the minimal configuration with values in `G`. -/
+theorem HasSupportMovedMinimiser.pairMinimiser_toComplex_eq
+    (hS : HasSupportMovedMinimiser K hr hG Kd) (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) {C : CubeSystem}
+    {𝔫 : StageNumbers C G} (h𝔫 : 𝔫.MinimiserSetting K hr hG eMc) (h𝔱 : 𝔫.UsesMeanTransports)
+    {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    {hX : ℓ.IsSmallOld P X} {hL : 28 ≤ C.L} {a : ℝ} (ha : 0 ≤ a) (hac : Kd.Cd' * a ≤ K.a₁v)
+    {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG} (hZ : hX.IsRegularCentre hL 𝔫 Kd a Z) {m : ℕ}
+    (hm : P.oldOrder n + m ≤ n) {W : Data G C.toScales}
+    (hW : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+      W K.a₁v) {η : ℝ} (hη : 0 ≤ η) (hη₂ : η < 1 / 2) (hηa : η ≤ Kd.Cd * a)
+    (hmove : ∀ i (hi : i ≤ C.k), G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 m).layerBonds i hi)
+      ((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex i) η (W.toComplex i))
+    {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X)) :
+    hX.pairMinimiser hL 𝔫 Z m W.toComplex b.1 b.2 =
+      (hX.localMinimiser hL 𝔫 m W ⟨b, hb⟩ : GLN) := by
+  have H := h𝔫.minimiserHyp_stageLocalSeq hX hL m
+  have ha₁ : a ≤ 𝔫.cubeTest.a₁v := by
+    rw [h𝔫.a₁v_eq]
+    nlinarith [Kd.one_le_Cd, Kd.one_add_four_mul_Cd_le]
+  have hres := hZ.restrict_field m hm
+  rw [realLabelConfig, Label.IsSmallOld.localMinimiser,
+    H.toMinimiserUniquenessHyp.measurableAxialMinimiser_eq, h𝔱.transport_eq] at hres
+  rw [pairMinimiser, complexLocalMinimiser, Label.IsSmallOld.localMinimiser,
+    H.toMinimiserUniquenessHyp.measurableAxialMinimiser_eq, h𝔱.transport_eq,
+    ComplexData.toLayer_toComplex]
+  exact DomainSeq.complexAxialMinimiser_toLayer_of_isMoveOn H.toMinimiserUniquenessHyp
+    H.hasCollar ((hS.isBackgroundCentre hMc h𝔫 ha hac hZ).isBase m hm)
+    ((hZ.isRegularData m hm).mono ha₁) hres (hW.mono h𝔫.a₁v_eq.ge) hη hη₂
+    (by rwa [hZ.radius_eq]) hmove hb
+
 /-- **The recursion about a centre at real data near it** (Core, `def:label-data`,
 `lem:label-data-background`, with the remark after `def:chain-pair`): for the mean transports there
 are `c > 0` and `A ≥ 1`, chosen before the lattice, the label and the fields, with the following
@@ -138,7 +174,6 @@ theorem HasSupportMovedMinimiser.exists_pairLabelData_eq_of_isMoveOn
   obtain ⟨⟨hac₁, hac₂⟩, ⟨hac₃, hac₄⟩, hac₅, hac₆⟩ := hac
   rw [le_div_iff₀' hA₀] at hac₃ hac₄
   rw [le_div_iff₀' hCd] at hac₅
-  have hbase := hS.isBackgroundCentre hMc h𝔫 ha hac₅ hZ
   -- the data of a stage with values in `G` are regular, and the minimiser about `Z` is the real one
   have key (m : ℕ) (hm : P.oldOrder n + m ≤ n)
       (h : hX.pairLabelData hL 𝔫 Z V.toComplex B.toForms m =
@@ -161,21 +196,8 @@ theorem HasSupportMovedMinimiser.exists_pairLabelData_eq_of_isMoveOn
       exact hpert rfl _ H.two_mul_L_le (h𝔫.stageSupport hX hL m)
         (by have := K.two_le_eM₁; omega)
         (by have := K.twentyOne_mul_le_R₂; have := C.L_pos; omega) ha hac₂ hZr hdev
-    refine ⟨hreg, fun b hb ↦ ?_⟩
-    have ha₁ : a ≤ 𝔫.cubeTest.a₁v := by
-      rw [h𝔫.a₁v_eq]
-      nlinarith
-    have hres := hZ.restrict_field m hm
-    rw [realLabelConfig, Label.IsSmallOld.localMinimiser,
-      H.toMinimiserUniquenessHyp.measurableAxialMinimiser_eq, h𝔱.transport_eq] at hres
-    rw [pairMinimiser, complexLocalMinimiser, realLabelConfig, Label.IsSmallOld.localMinimiser,
-      H.toMinimiserUniquenessHyp.measurableAxialMinimiser_eq, h𝔱.transport_eq,
-      ComplexData.toLayer_toComplex]
-    refine DomainSeq.complexAxialMinimiser_toLayer_of_isMoveOn H.toMinimiserUniquenessHyp
-      H.hasCollar (hbase.isBase m hm) (hZr.mono ha₁) hres (hreg.mono (hac₄.trans h𝔫.a₁v_eq.ge)) hη
-      (by linarith) ?_ hmv hb
-    rw [hZ.radius_eq]
-    nlinarith [Kd.one_le_Cd]
+    exact ⟨hreg, fun b hb ↦ hS.pairMinimiser_toComplex_eq hMc h𝔫 h𝔱 ha hac₅ hZ hm
+      (hreg.mono hac₄) hη (by linarith) (by nlinarith [Kd.one_le_Cd]) hmv hb⟩
   have heq := hrec 𝔫 h𝔫 hX hL (Z := Z) (V := V) (B := B)
     (fun m hm h ↦ (key (m + 1) hm h).imp_left fun h ↦ h.mono hac₃) fun m hm ↦ (hB m hm).1.1
   refine fun m ↦ ⟨heq m, fun hm ↦ ?_⟩
