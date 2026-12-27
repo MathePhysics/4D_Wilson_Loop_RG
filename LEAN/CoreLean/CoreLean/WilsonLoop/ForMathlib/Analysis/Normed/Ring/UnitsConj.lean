@@ -12,6 +12,8 @@ most `‖u‖ ‖u⁻¹‖`, a number which is at most `2` for a unit within `1/
 
 * `norm_le_one_add_of_norm_sub_one_le`: `‖a‖ ≤ 1 + δ` if `‖a - 1‖ ≤ δ`.
 * `norm_mul_sub_one_le_of_norm_le_one`: `‖a b - 1‖ ≤ ‖a - 1‖ + ‖b - 1‖` if `‖a‖ ≤ 1`.
+* `norm_mul_mul_sub_one_le`: `‖a b c - 1‖ ≤ (1 + α)(1 + β)(1 + γ) - 1` for factors within `α`, `β`,
+  `γ` of `1`.
 * `Units.norm_inv_sub_one_le_two_mul`: `‖u⁻¹ - 1‖ ≤ 2δ` if `‖u - 1‖ ≤ δ ≤ 1/2`.
 * `Units.norm_conj_sub_one_le`: `‖u a u⁻¹ - 1‖ ≤ K δ` if `‖u‖ ‖u⁻¹‖ ≤ K` and `‖a - 1‖ ≤ δ`.
 * `Units.norm_mul_norm_inv_le_two`: `‖u‖ ‖u⁻¹‖ ≤ 2` if `‖u - 1‖ ≤ 1/4`.
@@ -43,6 +45,16 @@ theorem norm_le_one_add_of_norm_sub_one_le (h1 : ‖(1 : R)‖ ≤ 1) {a : R} {�
     (ha : ‖a - 1‖ ≤ δ) : ‖a‖ ≤ 1 + δ := by
   rw [← add_sub_cancel (1 : R) a]
   exact (norm_add_le _ _).trans (add_le_add h1 ha)
+
+/-- **Three factors near `1`**: `List.norm_prod_sub_one_le` for three factors. -/
+theorem norm_mul_mul_sub_one_le {a b c : R} {α β γ : ℝ} (ha : ‖a - 1‖ ≤ α) (hb : ‖b - 1‖ ≤ β)
+    (hc : ‖c - 1‖ ≤ γ) : ‖a * b * c - 1‖ ≤ (1 + α) * (1 + β) * (1 + γ) - 1 := by
+  have hα := (norm_nonneg _).trans ha
+  have hβ := (norm_nonneg _).trans hb
+  have h := List.norm_prod_sub_one_le [a, b, c]
+  simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
+    ← mul_assoc] at h
+  exact h.trans (by gcongr)
 
 namespace Units
 

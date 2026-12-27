@@ -85,6 +85,13 @@ theorem secondForm_of_mem {Y X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ �
     ℓ.secondForm P 𝒳 Y v y₃ S₀ A μ x = frameForm C.toScales v y₃ S₀ A μ x :=
   ite_eq_left ⟨X, hX, hXY, hx⟩
 
+/-- The form `𝔞` of the boxes vanishes off the boxes of the components in the domain. -/
+theorem secondForm_eq_zero {Y : Finset (C.pi n ℓ.ord_le).Idx}
+    {v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {y₃ S₀ A : Form1 N C.size} {x : Site C.size}
+    (hx : ∀ X ∈ 𝒳, X ⊆ Y → x ∉ ℓ.treatedBox P.toOperationParams X) (μ : Fin 4) :
+    ℓ.secondForm P 𝒳 Y v y₃ S₀ A μ x = 0 :=
+  ite_eq_right fun ⟨X, hX, hXY, h⟩ ↦ hx X hX hXY h
+
 omit [CompactSpace G.carrier] in
 variable (ℓ P 𝒳) in
 /-- **The gauges of the reference field in the boxes** (Core, `prop:second-configuration`(b), and

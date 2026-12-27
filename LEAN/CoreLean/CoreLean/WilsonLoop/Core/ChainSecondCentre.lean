@@ -293,23 +293,7 @@ theorem IsSecondFrame.mul_norm_innerForm_le {𝔟 : BoundaryParams C G}
     exact mul_le_of_le_one_left (norm_nonneg _) (F.isHoleCutoff.mem_Icc x).2
   · rwa [h 𝔞 h𝔞, norm_zero, mul_zero]
 
-/-- Three factors near `1`. -/
-private theorem norm_mul_mul_sub_one_le {a b d : Mat} {η : ℝ} (hη : η ≤ 1 / 4) (ha : ‖a - 1‖ ≤ η)
-    (hb : ‖b - 1‖ ≤ η) (hd : ‖d - 1‖ ≤ 2 * η) : ‖a * b * d - 1‖ ≤ 8 * η := by
-  have hη₀ := (norm_nonneg _).trans ha
-  have h₁ := norm_le_one_add_of_norm_sub_one_le (R := Mat) (by simp) hb
-  have h₂ := norm_le_one_add_of_norm_sub_one_le (R := Mat) (by simp) hd
-  have e : a * b * d - 1 = (a - 1) * b * d + (b - 1) * d + (d - 1) := by noncomm_ring
-  rw [e]
-  have h₃ : ‖(a - 1) * b * d‖ ≤ η * (1 + η) * (1 + 2 * η) :=
-    (norm_mul_le _ _).trans (mul_le_mul ((norm_mul_le _ _).trans (by gcongr)) h₂ (norm_nonneg _)
-      (by positivity))
-  have h₄ : ‖(b - 1) * d‖ ≤ η * (1 + 2 * η) := (norm_mul_le _ _).trans (by gcongr)
-  refine (norm_add₃_le).trans ?_
-  nlinarith [mul_nonneg hη₀ hη₀, mul_nonneg (mul_nonneg hη₀ hη₀) (sub_nonneg.2 hη),
-    mul_nonneg hη₀ (sub_nonneg.2 hη)]
-
-omit [CompactSpace G.carrier] in
+omit [CompactSpace G.carrier] [NeZero N] in
 /-- **Data `h₀(c₋)⁻¹ 𝖣(c) h₀(c₊)` near `V`**, for `𝖣(c) = (wh₀)(c₋) p V (wh₀)(c₊)⁻¹` with `p` and
 the values of `w` in `G^c` and near `1`, and `V` and the values of `h₀` in `G`: the quotient by `V`
 lies in `G^c` and is near `1`. -/
@@ -330,8 +314,11 @@ private theorem quotient_mem_and_norm_sub_one_le {g g' V w w' p d : GLN} {ρ : �
   refine ⟨mul_mem (mul_mem (GaugeGroup.conj_mem_complexified hg₁ hw) hp)
     (GaugeGroup.conj_mem_complexified hg₂ (inv_mem hw')), ?_⟩
   rw [Units.val_mul, Units.val_mul]
-  refine norm_mul_mul_sub_one_le hρ ((hconj hg₁ w).trans_le nw) np ((hconj hg₂ w'⁻¹).trans_le ?_)
-  exact Units.norm_inv_sub_one_le_two_mul _ nw' (by linarith)
+  have hρ₀ := (norm_nonneg _).trans np
+  refine (norm_mul_mul_sub_one_le ((hconj hg₁ w).trans_le nw) np ((hconj hg₂ w'⁻¹).trans_le
+    (Units.norm_inv_sub_one_le_two_mul _ nw' (by linarith)))).trans ?_
+  nlinarith [mul_nonneg hρ₀ hρ₀, mul_nonneg (mul_nonneg hρ₀ hρ₀) (sub_nonneg.2 hρ),
+    mul_nonneg hρ₀ (sub_nonneg.2 hρ)]
 
 /-- **The regular data of the second configuration are those of a link** (Core, the proof of
 `prop:second-configuration`, "The regular data and the link": "the data `𝖣₂^r` are `h₀𝖥^rh₀⁻¹` with

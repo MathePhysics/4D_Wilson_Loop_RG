@@ -21,7 +21,8 @@ sequence; and `thm:minimiser` holds for the sequences localised to a domain of `
 * `Label.AreSmallOld.IsFirstCentre.chainStep_secondSetting_eq_one`: the axial gauge.
 * `MinimiserConstants.IsCollarFlowConstants.hasCollarFlow_secondSetting`,
   `MinimiserConstants.IsChainLinkConstants.hasChainLink_secondSetting`: the two lemmata.
-* `MinimiserConstants.IsMinimalOrbit.minimiserHyp_firstSetting`: `thm:minimiser` on a domain.
+* `MinimiserConstants.IsMinimalOrbit.minimiserHyp_firstSetting`, `minimiserHyp_secondSetting`:
+  `thm:minimiser` in the settings of the two links.
 
 ## References
 
@@ -175,6 +176,27 @@ theorem IsMinimalOrbit.minimiserHyp_firstSetting (hK : K.IsMinimalOrbit hr hG)
     (DomainSeq.localisedSeqSupport (heM₁ := by omega) (heMc_le := by omega) (hR := le_rfl)
       (hu.of_dvd (Scales.grid_side_dvd _ _ (by change K.eM₁ ≤ eMc + 1; omega))) (fun _ ↦ hu)
         K.M₁_pos hMc)
+
+/-- **The hypotheses of `thm:minimiser` hold for the refinement of the old sequence on `Y₂ ∖ 𝒲₂`**
+(Core, `lem:second-sequence`), at the numbers of the tests. -/
+theorem IsMinimalOrbit.minimiserHyp_secondSetting (hK : K.IsMinimalOrbit hr hG)
+    (h𝔫 : 𝔫.UsesMinimiserConstants K hr hG eMc) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc)
+    (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
+    (hYc : Cubes.IsConn Y₂) (hY : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) :
+    (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).D'.MinimiserHyp
+      𝔫.cubeTest.hr
+        (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).Y
+          𝔫.cubeTest.hG K.a₀v K.a₁v K.B₃ := by
+  have H (𝔟 : BoundaryParams C G) := Label.AreSmallOld.isHoleRefinement_secondSetting (h𝒳 := h𝒳)
+    (hL := hL) (𝔟 := 𝔟) h1 hn hYc hY
+  obtain rfl := h𝔫.L_eq
+  have he₁ := K.eM₁_le_of_mul_le hMc
+  refine 𝔫.toBoundaryParams_induction (p := fun 𝔟 ↦ (h𝒳.secondSetting 𝔟 hL
+    ((C.pi n ℓ.ord_le).unionSites Y₂)).D'.MinimiserHyp 𝔟.hr (h𝒳.secondSetting 𝔟 hL
+      ((C.pi n ℓ.ord_le).unionSites Y₂)).Y 𝔟.hG K.a₀v K.a₁v K.B₃) h𝔫 fun hmT 𝔱 h₁ h₂ ↦ ?_
+  exact hK.minimiserHyp (K.fits_of_le rfl hmT hMc (by norm_num) le_rfl _)
+    (Label.AreSmallOld.isSupport_outerSetting (H ⟨K.cubeTestParams hr hG C eMc hmT, 𝔱, h₁, h₂⟩)
+      K.M₁_pos (by omega) hMc).toSupport
 
 end MinimiserConstants
 

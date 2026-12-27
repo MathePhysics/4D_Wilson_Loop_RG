@@ -200,7 +200,6 @@ theorem exists_principalAdmissibleTransformation_chart (G : GaugeGroup N) (hGc :
       (fun q hq ↦ (hAt q hq).2 x) (fun q hq h₀ h₁ ↦ (hAt q hq).1.real h₀ h₁ x) (0, A) hE
       (fun _ _ ↦ G.lie_subset_lieC G.zero_mem_lie) hLie
 
-open scoped Classical in
 open MultiscaleAverages LatticePaths LatticeKappa AverageHolo RetainedGaugedBound
   RetainedInteriorParentChain BlockPaths RegularAverages in
 /-- **Two small complex moves on one block** (Core, `lem:admissible-explicit`, `lem:gauged-bound`),
@@ -229,6 +228,7 @@ theorem exists_move_of_move_chart (G : GaugeGroup N) (hGc : IsClosed G.mats) (h 
         ∀ x, S.ef x ∈ S.Δy p.val →
           ‖(principalAdmissibleTransformation S .mean (moveC U (aC S • A))
             (moveC (moveC U (aC S • A)) (aC S • H)) x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ C * t := by
+  classical
   obtain ⟨δOrder, C₂, hδOrder, hC₂, hOrder⟩ := admissiblePair_order_levels G hGc h hh
   obtain ⟨rMean, hrMean, hMean, -⟩ := G_radius G hGc
   set r := min (min rMean (1 / 131072)) r₀ with hr_def

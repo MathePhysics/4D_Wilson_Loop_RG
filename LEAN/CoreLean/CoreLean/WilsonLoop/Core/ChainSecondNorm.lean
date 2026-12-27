@@ -45,12 +45,6 @@ variable {N : ℕ}
 
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-- `N(c; x)` increases with the unit. -/
-theorem unitNorm_mono {S : Scales} {U : Config N S.size} {c : Form1 N S.size} {a a' : ℝ}
-    {x : Site S.size} (ha : 0 ≤ a) (h : a ≤ a') : unitNorm U c a x ≤ unitNorm U c a' x := by
-  unfold unitNorm
-  gcongr
-
 namespace LocalisedSetting
 
 variable {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R']
@@ -200,7 +194,7 @@ theorem unitNorm_secondSetting_le
     (SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₂).X Z.base 1).trans
       ((SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₃).X Z.base 1).mono hX).symm
   rw [unitNorm_congr hU (mem_inter.1 hx).1 (add_unit_mem_secondSetting_X hx)]
-  exact unitNorm_mono (DomainSeq.spacingAt_pos _ _).le
+  exact unitNorm_mono_unit (DomainSeq.spacingAt_pos _ _).le
     (DomainSeq.spacingAt_le_of_Ω_subset (fun i ↦ chainOldΩ_subset_chainNewΩ i) x)
 
 /-- **The fourth fact about the first configuration** (Core, the proof of

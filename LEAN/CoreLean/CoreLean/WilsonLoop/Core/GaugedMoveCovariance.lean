@@ -224,6 +224,16 @@ theorem principalAdmissibleTransformation_gauge
 
 end CoreLean.RetainedVariational
 
+namespace CoreLean.WilsonLoop
+
+open AverageHolo in
+/-- The configuration `e^{iaA}` at a bond. -/
+theorem moveC_one_smul_apply {N m : ℕ} (a : ℂ) (A : Form1 N m) (μ : Fin 4) (x : Site m) :
+    moveC 1 (a • A) μ x = expU ((Complex.I * a) • A μ x) := by
+  rw [moveC, Pi.one_apply, Pi.one_apply, mul_one, Pi.smul_apply, Pi.smul_apply, smul_smul]
+
+end CoreLean.WilsonLoop
+
 namespace CoreLean.WilsonLoop.DomainSeq
 
 open Finset Lattices SeqDom SequenceAverages SequenceIndex RetainedGauge RetainedVariational

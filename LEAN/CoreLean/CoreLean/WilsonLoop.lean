@@ -3172,6 +3172,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.QuadraticFo
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Field
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Mul
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Star.Unitary
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Star.UnitaryRange
 public import CoreLean.WilsonLoop.ForMathlib.Topology.ClosedGraph
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
 public import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin

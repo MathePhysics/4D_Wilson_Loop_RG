@@ -200,14 +200,6 @@ theorem exists_isSecondFrame_of_isFirstOutput {r : ℝ} (hr : G.IsLogRadius r) (
     have h₄ := mul_le_mul_of_nonneg_right h₃ hς₀
     nlinarith [mul_nonneg hK₀.le hς₀, mul_nonneg (sq_nonneg K₁) hς₀]
 
-omit [CompactSpace G.carrier] [NeZero N] in
-/-- The form `𝔞` of the boxes vanishes off the boxes of the components in the domain. -/
-theorem _root_.CoreLean.WilsonLoop.Label.secondForm_eq_zero {Y₂ : Finset (C.pi n ℓ.ord_le).Idx}
-    {v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {y₃ S₀ A₀ : Form1 N C.size} {x : Site C.size}
-    (hx : ∀ X ∈ 𝒳, X ⊆ Y₂ → x ∉ ℓ.treatedBox P.toOperationParams X) (μ : Fin 4) :
-    ℓ.secondForm P 𝒳 Y₂ v y₃ S₀ A₀ μ x = 0 :=
-  ite_eq_right fun ⟨X, hX, hXY, h⟩ ↦ hx X hX hXY h
-
 section First
 
 variable {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
@@ -394,7 +386,7 @@ theorem exists_isSecondSource {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     (by positivity) (by linarith) (by positivity) (by linarith) (i := i) (hi := hi)
   have hfr := hF.isFirstFrame
   have h𝔞 (x) (hx : ∀ X ∈ 𝒳, X ⊆ Y₂ → x ∉ ℓ.treatedBox P.toOperationParams X) :=
-    secondForm_eq_zero (v := v) (y₃ := y₃) (S₀ := B.form) (A₀ := A₀) hx
+    secondForm_eq_zero (v := v) (y₃ := y₃) (S₀ := B.form) (A := A₀) hx
   -- (i)
   have hsum : K₁ * ς + τ₀ + tΛ ≤ (K₁ + 2) * ς := by linarith
   have hsum₀ : 0 ≤ K₁ * ς + τ₀ + tΛ := by positivity

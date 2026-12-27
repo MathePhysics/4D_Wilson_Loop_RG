@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BoxPairFormNear
 public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsConj
 
 /-!
 # The box at a pair — `prop:box-pair`
@@ -63,15 +64,10 @@ theorem norm_mul_mul_inv_sub_one_le {u v w : GLN} {δ : ℝ} (hδ : δ ≤ 1 / 1
   have hδ₀ := (norm_nonneg _).trans hu
   have hw' : ‖((w⁻¹ : GLN) : Mat) - 1‖ ≤ 2 * δ :=
     w.norm_inv_sub_one_le_two_mul hw (by linarith)
-  have := List.norm_prod_sub_one_le_pow (l := [(u : Mat), v, ((w⁻¹ : GLN) : Mat)]) (t := 2 * δ) (by
-    simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq]
-    exact ⟨by linarith, by linarith, hw'⟩)
-  refine (le_of_eq (by simp only [List.prod_cons, List.prod_nil, mul_one, Units.val_mul,
-    mul_assoc])).trans (this.trans ?_)
-  have h₂ : δ * δ ≤ δ / 16 := by nlinarith
-  have h₃ : δ * (δ * δ) ≤ δ / 256 := by nlinarith
-  calc (1 + 2 * δ) ^ 3 - 1 = 6 * δ + 12 * (δ * δ) + 8 * (δ * (δ * δ)) := by ring
-    _ ≤ 8 * δ := by linarith
+  rw [Units.val_mul, Units.val_mul]
+  refine (norm_mul_mul_sub_one_le hu hv hw').trans ?_
+  nlinarith [mul_nonneg hδ₀ hδ₀, mul_nonneg (mul_nonneg hδ₀ hδ₀) (sub_nonneg.2 hδ),
+    mul_nonneg hδ₀ (sub_nonneg.2 hδ)]
 
 omit [NeZero N] [CompactSpace G.carrier] in
 /-- **The quotient of two gauge transforms** `u v w⁻¹` and `u₀ v₀ w₀⁻¹`, with `v₀` in the gauge

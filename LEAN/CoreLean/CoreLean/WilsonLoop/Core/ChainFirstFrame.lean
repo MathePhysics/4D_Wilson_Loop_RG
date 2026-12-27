@@ -55,25 +55,6 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-- The complexified group is normalised by the group. -/
-theorem _root_.CoreLean.GaugeGroup.conj_mem_complexified {G : GaugeGroup N} {g x : GLN}
-    (hg : g ∈ G.carrier)
-    (hx : x ∈ G.complexified) : g * x * g⁻¹ ∈ G.complexified := by
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨A, hA, rfl⟩ := hx
-    exact Subgroup.subset_closure ⟨Ad g A, GaugeGroup.Ad_mem_lieC_of_mem hg hA, by
-      rw [← Ad_smul, ← expU_conj]⟩
-  | one => simp
-  | mul x y _ _ hx hy => simpa [mul_assoc] using mul_mem hx hy
-  | inv x _ hx => simpa [mul_assoc] using inv_mem hx
-
-theorem LocalisedSetting.IsFormBoundAt.mono {S : Scales} {e e' : ℕ} {he : e ≤ S.mT}
-    {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R'] {𝔖 : LocalisedSetting he R he' R'} {βd : ℝ}
-    {U : Config N S.size} {c : Form1 N S.size} {x x' : Site S.size} {τ τ' : ℝ}
-    (h : 𝔖.IsFormBoundAt βd U c x x' τ) (hτ : τ ≤ τ') : 𝔖.IsFormBoundAt βd U c x x' τ' :=
-  ⟨h.1.trans hτ, fun z hz γ hγ hd ↦ (h.2 z hz γ hγ hd).trans (by gcongr)⟩
-
 variable {G : GaugeGroup N} [CompactSpace G.carrier]
 
 namespace Label.AreSmallOld

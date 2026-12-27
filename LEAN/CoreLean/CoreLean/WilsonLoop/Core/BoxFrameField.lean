@@ -121,7 +121,7 @@ theorem unitNorm_frameForm_le (hU : IsGField G U) (hv : ∀ x, v x ∈ G.carrier
     unitNorm (U.gauge v) (frameForm S v Y B A) a x ≤
       4 * (unitNorm U Y a x + unitNorm U B a x + 2 * t) := by
   have ha' := (S.spacing_pos 0).trans_le ha
-  have hV := hU.gauge_of_mem hv
+  have hV : IsGField G (U.gauge v) := Config.gauge_mem hU hv
   have nY : 0 ≤ unitNorm U Y a x := unitNorm_nonneg ha'.le
   have nB : 0 ≤ unitNorm U B a x := unitNorm_nonneg ha'.le
   have nA : 0 ≤ unitNorm 1 A a x := unitNorm_nonneg ha'.le
@@ -153,7 +153,7 @@ theorem sq_mul_gradIncrement_frameForm_le (hU : IsGField G U) (hv : ∀ x, v x �
       (400 * (HY + HB + HA) + 200 * m) * ω := by
   have h₀ := S.spacing_pos 0
   have ha' := h₀.trans_le ha
-  have hV := hU.gauge_of_mem hv
+  have hV : IsGField G (U.gauge v) := Config.gauge_mem hU hv
   have hx₀ : d1 x x ≤ d1 x z := by simp [d1, cd_zero]
   have hu (p : Site S.size) : (v p : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ := G.unitary _ (hv p)
   have ht₀ : 0 ≤ t := (unitNorm_nonneg ha'.le).trans (hA x hx₀)
@@ -434,7 +434,7 @@ theorem sq_mul_gradIncrement_innerForm_le (hU : IsGField G U) (hv : ∀ x, v x �
     S.spacing h ^ 2 * gradIncrement U (innerForm θ v 𝔞) x z γ ≤
       S.spacing h / a * (a ^ 2 * gradIncrement (U.gauge v) 𝔞 x z γ +
         3 * m * (S.spacing 0 * d1 x z / S.spacing h)) := by
-  refine Eq.trans_le ?_ (sq_mul_gradIncrement_scaleForm_le (hU.gauge_of_mem hv) H ha hγ hm)
+  refine Eq.trans_le ?_ (sq_mul_gradIncrement_scaleForm_le (Config.gauge_mem hU hv) H ha hγ hm)
   rw [← gradIncrement_gauge (G.unitary _ (hv x)) hγ, AdF1_innerForm, gradIncrement_neg]
 
 end CoreLean.WilsonLoop

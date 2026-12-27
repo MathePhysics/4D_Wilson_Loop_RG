@@ -187,6 +187,15 @@ theorem weightedUnitNorm_le_iff (hr : 0 ≤ r) : 𝔖.weightedUnitNorm δ U c x 
     ∀ y ∈ 𝔖.plusSites, Real.exp (-δ * 𝔖.D'.siteDist x y) * unitNorm U c (𝔖.D.spacingAt y) y ≤ r :=
   RetainedSmallField.supOn_le_iff hr
 
+/-- The supremum `n_c(x)` is at most a bound of `N(c; ·)` at the sites of `Y'^+`. -/
+theorem weightedUnitNorm_le_of_unitNorm_le {m : ℝ} (hδ : 0 ≤ δ) (hm : 0 ≤ m)
+    (h : ∀ y ∈ 𝔖.plusSites, unitNorm U c (𝔖.D.spacingAt y) y ≤ m) (x : Site S.size) :
+    𝔖.weightedUnitNorm δ U c x ≤ m := by
+  refine (weightedUnitNorm_le_iff hm).2 fun y hy ↦ (mul_le_of_le_one_left
+    (unitNorm_nonneg (DomainSeq.spacingAt_pos _ _).le) (Real.exp_le_one_iff.2 ?_)).trans (h y hy)
+  have := mul_nonneg hδ (𝔖.D'.siteDist_nonneg x y)
+  linarith
+
 /-- The terms of the supremum `n_c(x)`. -/
 theorem le_weightedUnitNorm {y : Site S.size} (hy : y ∈ 𝔖.plusSites) :
     Real.exp (-δ * 𝔖.D'.siteDist x y) * unitNorm U c (𝔖.D.spacingAt y) y ≤

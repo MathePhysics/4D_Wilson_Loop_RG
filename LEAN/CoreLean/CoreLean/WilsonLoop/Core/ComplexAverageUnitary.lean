@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ComplexAverage
 public import CoreLean.WilsonLoop.Core.MeanTransportNearOne
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Star.UnitaryRange
 public import CoreLean.WilsonLoop.GaugeGroup.UnitaryComplexified
 
 /-!
@@ -45,8 +46,8 @@ theorem RelativeAverage.avgM_mem_unitaryGroup {m : ℕ} [NeZero m] {V : Config N
     {μ : Fin 4} {h : ℕ} (hV : ∀ ν z, (V ν z : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
     (hL : LoopsGood V y μ h) : (avgM V y μ h : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ := by
   have hhol (γ) : (V.hol γ : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ :=
-    mem_range_toUnits_iff.1 (Config.hol_mem_subgroup (S := fun _ ↦ True)
-      (fun ν z _ _ ↦ mem_range_toUnits_iff.2 (hV ν z)) fun _ _ ↦ ⟨trivial, trivial⟩)
+    Unitary.mem_range_toUnits_iff.1 (Config.hol_mem_subgroup (S := fun _ ↦ True)
+      (fun ν z _ _ ↦ Unitary.mem_range_toUnits_iff.2 (hV ν z)) fun _ _ ↦ ⟨trivial, trivial⟩)
   have hβ : IsSelfAdjoint (betaLog V y μ (2 * h + 1) (offP h) (ordG h)) := by
     refine isSelfAdjoint_sum _ fun x _ ↦ isSelfAdjoint_sum _ fun Γ _ ↦ isSelfAdjoint_sum _
       fun Γ' _ ↦ ?_

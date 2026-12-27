@@ -15,7 +15,8 @@ read as a point of the fine lattice, the centre of its cell.  For gauge fields t
 
 * `CoreLean.WilsonLoop.Scales.ups_cast`: upstream's inclusion `SFCov.ups` of `T^{(n)}` in the fine
   lattice is the centre of the cell.
-* `CoreLean.WilsonLoop.Scales.complexAverage_gauge`: the covariance.
+* `CoreLean.WilsonLoop.Scales.complexAverage_gauge`: the covariance;
+  `CoreLean.WilsonLoop.Scales.complexAverage_eq_of_gauge_eq`: the average in a gauge.
 
 ## References
 
@@ -76,5 +77,15 @@ theorem complexAverage_gauge (hn : n ≤ S.k) (U : Config N S.size) (u : Site S.
   refine h.trans ?_
   simp only [Config.gauge, Function.comp_apply, ups_cast hn, hy, Site.cast_cast, Site.cast_rfl]
   rfl
+
+/-- **The average of a configuration in a gauge** (Core, `lem:average`(iii)): if `W^v = F` on the
+blocks of a bond `c` of `T^{(n)}`, then `M^n(W)(c) = v(c₋)⁻¹M^n(F)(c)v(c₊)`. -/
+theorem complexAverage_eq_of_gauge_eq {hn : n ≤ S.k} {b : Fin 4 × Site (S.cellNum n)}
+    {W F : Config N S.size} {v : Site S.size → GLN}
+    (h : EqOnBondsIn (S.bondCells hn b) (W.gauge v) F) :
+    S.complexAverage n hn W b.1 b.2 = (v ((S.cells n hn).centre b.2))⁻¹ *
+      S.complexAverage n hn F b.1 b.2 * v ((S.cells n hn).centre (b.2 + unit _ b.1)) := by
+  rw [← complexAverage_congr h, complexAverage_gauge]
+  exact (fun x y z ↦ by group : ∀ x y z : GLN, y = x⁻¹ * (x * y * z⁻¹) * z) _ _ _
 
 end CoreLean.WilsonLoop.Scales

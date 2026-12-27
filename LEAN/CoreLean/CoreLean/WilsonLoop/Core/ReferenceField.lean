@@ -212,6 +212,12 @@ variable {U U' : Config N S.size} {c : Form1 N S.size} {x z : Site S.size} {a : 
 theorem unitNorm_nonneg (ha : 0 ≤ a) : 0 ≤ unitNorm U c a x := by
   unfold unitNorm; positivity
 
+/-- `N(c; x)` increases with the unit. -/
+theorem unitNorm_mono_unit {a' : ℝ} (ha : 0 ≤ a) (h : a ≤ a') :
+    unitNorm U c a x ≤ unitNorm U c a' x := by
+  unfold unitNorm
+  gcongr
+
 /-- `N(0; x) = 0`. -/
 @[simp]
 theorem unitNorm_zero : unitNorm U (0 : Form1 N S.size) a x = 0 := by

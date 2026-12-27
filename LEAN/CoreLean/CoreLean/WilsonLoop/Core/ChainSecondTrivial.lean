@@ -16,8 +16,6 @@ the trivial field, together with those of `prop:first-configuration`.
 ## Main statements
 
 * `isBoxFrame_one`: the trivial frame of a box.
-* `MinimiserConstants.IsMinimalOrbit.minimiserHyp_secondSetting`: `thm:minimiser` for the refinement
-  of the old sequence on `Y₂ ∖ 𝒲₂`.
 * `Label.AreSmallOld.boxPairReferenceAt_one`: the reference data of the box at the centre `1`.
 * `Label.AreSmallOld.exists_isSecondCentre_isSecondArgument_one`.
 
@@ -60,27 +58,6 @@ variable {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L}
   {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {C : CubeSystem} {𝔫 : StageNumbers C G} {n : ℕ}
   {ℓ : Label C n} {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
   {Y₂ : Finset (C.pi n ℓ.ord_le).Idx}
-
-/-- **The hypotheses of `thm:minimiser` hold for the refinement of the old sequence on `Y₂ ∖ 𝒲₂`**
-(Core, `lem:second-sequence`), at the numbers of the tests. -/
-theorem IsMinimalOrbit.minimiserHyp_secondSetting (hK : K.IsMinimalOrbit hr hG)
-    (h𝔫 : 𝔫.UsesMinimiserConstants K hr hG eMc) (hMc : K.R₂ * K.M₁ ≤ L ^ eMc)
-    (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
-    (hYc : Cubes.IsConn Y₂) (hY : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) :
-    (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).D'.MinimiserHyp
-      𝔫.cubeTest.hr
-        (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).Y
-          𝔫.cubeTest.hG K.a₀v K.a₁v K.B₃ := by
-  have H (𝔟 : BoundaryParams C G) := Label.AreSmallOld.isHoleRefinement_secondSetting (h𝒳 := h𝒳)
-    (hL := hL) (𝔟 := 𝔟) h1 hn hYc hY
-  obtain rfl := h𝔫.L_eq
-  have he₁ := K.eM₁_le_of_mul_le hMc
-  refine 𝔫.toBoundaryParams_induction (p := fun 𝔟 ↦ (h𝒳.secondSetting 𝔟 hL
-    ((C.pi n ℓ.ord_le).unionSites Y₂)).D'.MinimiserHyp 𝔟.hr (h𝒳.secondSetting 𝔟 hL
-      ((C.pi n ℓ.ord_le).unionSites Y₂)).Y 𝔟.hG K.a₀v K.a₁v K.B₃) h𝔫 fun hmT 𝔱 h₁ h₂ ↦ ?_
-  exact hK.minimiserHyp (K.fits_of_le rfl hmT hMc (by norm_num) le_rfl _)
-    (Label.AreSmallOld.isSupport_outerSetting (H ⟨K.cubeTestParams hr hG C eMc hmT, 𝔱, h₁, h₂⟩)
-      K.M₁_pos (by omega) hMc).toSupport
 
 end MinimiserConstants
 

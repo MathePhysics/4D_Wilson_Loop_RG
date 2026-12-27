@@ -195,6 +195,14 @@ def IsFormBoundAt (βd : ℝ) (U : Config N S.size) (c : Form1 N S.size) (x x' :
       𝔖.D.spacingAt x * 𝔖.D'.spacingAt x * gradIncrement U c x' z γ ≤
         τ * ((d1 x' z : ℝ) / S.L ^ 𝔖.D'.toDomSeq.sc x) ^ ((1 + βd) / 2)
 
+variable {𝔖} in
+omit [NeZero R'] in
+/-- The conditions with a larger constant `τ`. -/
+theorem IsFormBoundAt.mono {βd : ℝ} {U : Config N S.size} {c : Form1 N S.size} {x x' : Site S.size}
+    {τ τ' : ℝ} (h : 𝔖.IsFormBoundAt βd U c x x' τ) (hτ : τ ≤ τ') :
+    𝔖.IsFormBoundAt βd U c x x' τ' :=
+  ⟨h.1.trans hτ, fun z hz γ hγ hd ↦ (h.2 z hz γ hγ hd).trans (by gcongr)⟩
+
 section Norms
 
 variable {𝔖} {δ r : ℝ} {U : Config N S.size} {c : Form1 N S.size} {x : Site S.size}

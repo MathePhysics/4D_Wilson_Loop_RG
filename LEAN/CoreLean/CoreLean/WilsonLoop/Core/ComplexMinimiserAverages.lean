@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.CollarFlow
 public import CoreLean.WilsonLoop.Core.ComplexMinimiserDefined
+public import CoreLean.WilsonLoop.Core.LayerMatRows
 
 /-!
 # The averages of the minimiser at complex data are its data

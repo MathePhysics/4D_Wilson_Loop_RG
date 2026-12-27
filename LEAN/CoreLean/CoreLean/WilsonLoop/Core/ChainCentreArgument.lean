@@ -62,18 +62,6 @@ theorem LocalisedSetting.IsFlowBase.congr {S : Scales} {e e' : ℕ} {he : e ≤ 
     exact (hW.mono hYX).symm.trans h
 
 omit [NeZero N] in
-/-- The supremum `n_c(x)` is at most a bound of `N(c; ·)` at the sites of `Y'^+`. -/
-theorem LocalisedSetting.weightedUnitNorm_le_of_unitNorm_le {S : Scales} {e e' : ℕ} {he : e ≤ S.mT}
-    {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R'] {𝔖 : LocalisedSetting he R he' R'} {δ m : ℝ}
-    {U : Config N S.size} {c : Form1 N S.size} (hδ : 0 ≤ δ) (hm : 0 ≤ m)
-    (h : ∀ y ∈ 𝔖.plusSites, unitNorm U c (𝔖.D.spacingAt y) y ≤ m) (x : Site S.size) :
-    𝔖.weightedUnitNorm δ U c x ≤ m := by
-  refine (weightedUnitNorm_le_iff hm).2 fun y hy ↦ (mul_le_of_le_one_left
-    (unitNorm_nonneg (DomainSeq.spacingAt_pos _ _).le) (Real.exp_le_one_iff.2 ?_)).trans (h y hy)
-  have := mul_nonneg hδ (𝔖.D'.siteDist_nonneg x y)
-  linarith
-
-omit [NeZero N] in
 /-- `e^{-ia₀𝐒}e^{ia₀𝐒}U = U`. -/
 theorem expMul_neg_expMul {n : ℕ} (a : ℂ) (A : Form1 N n) (U : Config N n) :
     expMul a (-A) (expMul a A U) = U := by

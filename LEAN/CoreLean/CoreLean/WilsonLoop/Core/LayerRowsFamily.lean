@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiser
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Star.UnitaryRange
 public import CoreLean.WilsonLoop.GaugeGroup.UnitaryComplexified
 
 /-!
@@ -49,8 +50,8 @@ theorem layerRows_mem_lie {G : GaugeGroup N} {V V₀ : ι → GLN} {c : ι}
     (hV : (V c : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
     (hV₀ : (V₀ c : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ) : layerRows V V₀ c ∈ G.lie := by
   have hu : ((V c * (V₀ c)⁻¹ : GLN) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ :=
-    mem_range_toUnits_iff.1 (mul_mem (mem_range_toUnits_iff.2 hV)
-      (inv_mem (mem_range_toUnits_iff.2 hV₀)))
+    Unitary.mem_range_toUnits_iff.1 (mul_mem (Unitary.mem_range_toUnits_iff.2 hV)
+      (inv_mem (Unitary.mem_range_toUnits_iff.2 hV₀)))
   refine GaugeGroup.mem_lie_of_mem_lieC_of_conjTranspose_eq hmem ?_
   rw [layerRows, Average.logU]
   exact isSelfAdjoint_neg_I_smul_logM hu h
