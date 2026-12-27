@@ -857,24 +857,13 @@ theorem coreAttachments : True := by
   -- prop:wilson-local-complex, for prop:component-integral-complex, and the size of its bound `η_c`
   have _ := @HasSupportMovedMinimiser.exists_norm_localWilsonFamily_sub_le
   have _ := @AdmissibleConstants.exists_wilsonComplexBound_le
-  -- lem:wilson-configurations, whose consumer lem:wilson-tail-complex is not stated yet
+  -- lem:wilson-configurations, for the numbers of the construction
   have _ := @MinimiserConstants.eventually_exists_hasSupportMovedMinimiser_isWilsonMoveConstants
   -- the centres of its hypotheses exist
   have _ := @HasSupportMovedMinimiser.exists_isWilsonCentreAt
   have _ := @Label.AreSmallOld.IsWilsonCentreAt.exists_isWilsonPartCentreAt
-  -- lem:wilson-tail-complex, the term with the change of the coupling
-  have _ := @Label.AreSmallOld.HasWilsonPartMoves.norm_wilsonOuterCoupling_sub_le
-  -- its five brackets
-  have _ := @HasSupportMovedMinimiser.exists_norm_wilsonInner_centred_sub_le
-  have _ := @HasSupportMovedMinimiser.exists_norm_wilsonFree_centred_sub_le
-  have _ := @HasSupportMovedMinimiser.exists_norm_wilsonBox_centred_sub_le
-  have _ := @HasSupportMovedMinimiser.exists_norm_wilsonOuter_centred_sub_le
-  have _ := @HasSupportMovedMinimiser.exists_norm_wilsonCollar_centred_sub_le
-  -- the hypotheses of `lem:wilson-tail` at its centres: the data agree and are regular
-  have _ := @Label.AreSmallOld.IsWilsonPartCentreAt.wilsonTailDataAgree
-  have _ := @MinimiserConstants.IsBoxGeneralConstants.exists_wilsonTailRegular
-  -- at a complex pair the data agree without a hypothesis
-  have _ := @Label.AreSmallOld.wilsonTailPairAgree
+  -- lem:wilson-tail-complex, for prop:component-integral-complex
+  have _ := @HasSupportMovedMinimiser.exists_norm_wilsonTail_sub_le
   -- its right side tends to zero with the coupling
   have _ := @AdmissibleConstants.exists_wilsonTailComplexBound_le
   -- two of its steps at a regular centre, where the proposition uses the forms at a base in the

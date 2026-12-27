@@ -2504,6 +2504,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailAtPair
 public import CoreLean.WilsonLoop.Core.WilsonTailAtTerm
 public import CoreLean.WilsonLoop.Core.WilsonTailBox
 public import CoreLean.WilsonLoop.Core.WilsonTailCollar
+public import CoreLean.WilsonLoop.Core.WilsonTailComplex
 public import CoreLean.WilsonLoop.Core.WilsonTailComplexBound
 public import CoreLean.WilsonLoop.Core.WilsonTailComplexLayers
 public import CoreLean.WilsonLoop.Core.WilsonTailComplexTop
