@@ -3,7 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BallCubes
 public import CoreLean.WilsonLoop.Core.CellCentreBall
 public import CoreLean.WilsonLoop.Core.GaugeFixingTermLocality
-public import CoreLean.WilsonLoop.Core.StepGaugeFixingSetting
+public import CoreLean.WilsonLoop.Core.StepGaugeFixingAnalytic
 public import CoreLean.WilsonLoop.Core.StepLocalTerms
 
 /-!
@@ -56,11 +56,10 @@ proves `DomainSeq.exists_stepGaugeFixing_eq_sum`.
   `(M - 1)/2` of `L y` lie in `Y_y`.
 * `DomainSeq.dependsOn_stepGaugeFixingPointTerm`: for `M ≥ 15 L` the function of a point at every
   setting depends on the values of `A` in `Y_y` only (`RetainedUnit.gaugeYW_congr_of_dinf_le`).
-* `DomainSeq.exists_analyticOnNhd_and_norm_le_stepGaugeFixingPointTerm`: the functions of the
-  points at a setting of the step are holomorphic and bounded on a polydisc of a radius uniform in
-  `M` (stated, not proved; upstream's `gaugeY_Y` is to discharge it).
 * `DomainSeq.exists_stepGaugeFixingPointTerms`: the functions of the points exist, from these
-  statements and the sum of `Core/StepGaugeFixingSetting.lean`.
+  statements, the sum of `Core/StepGaugeFixingSetting.lean` and their holomorphy and bound
+  (`DomainSeq.exists_analyticOnNhd_and_norm_le_stepGaugeFixingPointTerm`,
+  `Core/StepGaugeFixingAnalytic.lean`).
 * `DomainSeq.exists_stepGaugeFixing_eq_sum`: the gauge fixing as a sum of local functions of the
   domains.
 
@@ -369,63 +368,6 @@ end IsStepGaugeFixingPointTerms
 
 end Points
 
-open RetainedUnit SequenceAverages Lattices in
-/-- **The functions of the points are holomorphic and bounded on a polydisc** (Balaban Core, the
-proof of `lem:remainder-local`, "The gauge fixing and the Jacobian": `G_y` is holomorphic in `A` on
-`‖A‖_∞ < r_*` with `|G_y| ≤ C L⁴ ‖B'‖²_∞`): for a connected `G` and `L ≥ 28` there is a block size
-`M_c` such that for the logarithm radius `r_G` there is a radius `ρ > 0`, depending on `G`, `L` and
-`r_G` only, with the following property, for all numbers `a^v_0, a^v_1, B₃` of `thm:minimiser` and
-every block size `M = L^e ≥ M_c`, with a bound `ε₀ > 0` on `ε₁`.  In the setting of a step of the
-order `n` with `ε₁ ≤ ε₀`, at every setting `σ` of upstream's coordinates of the radius
-`r_0(r_G/(16L))` which is the setting of the step at the background `U_{n+1}` of the mean rule, the
-function `G_y = stepGaugeFixingPointTerm σ 1 y` of every point `y` is holomorphic on the polydisc
-`‖A‖_∞ < ρ` and bounded there by `3 L⁴`.
-
-The order of the binders records that `ρ` does not depend on `a^v_0, a^v_1, B₃` nor on the block
-size.  Stated, not proved.
-
-**The route.**  Off `Γ_{n+1}` the function is `0`.  On `Γ_{n+1}` it is upstream's
-`CoreLean.RetainedUnit.gaugeY_Y` (`RemGaugeY.lean`, sorry-free): holomorphy and the bound
-`3 (2h + 1)⁴ = 3 L⁴` of `gaugeY` at `(1 + 2L³C_b) ‖gA‖ < a_7` and
-`(1 + 2L³C_b) ‖gA‖ + 2L³ C_ul ((1 + 2L³C_b) ‖gA‖)² ≤ c'`, at a configuration whose quadruple is
-admissible for a family `𝔔` of the walk sequence with `𝔔 q 0 ⊆ QSmall G c 9 q`, on a set `Ys`
-containing the ball of the radius `(M/L) a_n / 2` about `y`.  Its constants `c, C_b, c'` are chosen
-before the sequence, from `G`, `h = (L - 1)/2` and `r_M = r_G/(16L)` only, so that `ρ`, chosen
-from them, `a_7` and `C_ul`, is uniform in `M`; `‖lieCForm A‖ = ‖A‖` transfers the polydisc.
-* *The admissibility.*  That of the background of the step for the walks of the sequence regarded
-  with the block size `M/L` (`IsStepSetting.walkConfig_admissible_stepBackground_reblock`, for
-  constants `W` of the walks with `LocalisationWalkConstants.AdmitsBackground`), on `Ys = univ`,
-  so that the ball condition is void.
-* *The order of the constants.*  The threshold `c` of `gaugeY_Y` depends on `r_M`, hence on `r`,
-  while the constants `W` of the walks enter `M_c` (through `L·M_walk ≤ M`) and are chosen before
-  `r`.  So fix `W` with `w ≥ max(w₀, 3)` before `r` (`w₀` of `exists_admitsBackground`), and after
-  `r` shrink `W.cE` to `min(W.cE, c)`: `walkBlock` does not read `cE`, and the cutoff of
-  `exists_admitsBackground` for the shrunk constants goes into `ε₀`.  Alternatively use the family
-  with `𝔔 q 0 = QSmall G c 9 q` directly, since `gaugeY_Y` reads only `Φ ∈ 𝔔 q 0` on one cube.
-* *The sign of `B₃`.*  The reblocked admissibility asks `0 ≤ B₃` and `ε₁ ≤ a^v_1`, while the
-  statement is for all `B₃`: for `B₃ < 0` use the regularity with `max(B₃, 0) ε₁`
-  (`IsStepSetting.mem_regularFields_max_stepBackgroundField`), which the reblocked lemma does not
-  take yet; `ε₁ ≤ ε₀` gives `ε₁ ≤ a^v_1`.
-
-Upstream's unions `yUnion` are not used: their cells `StepCubes.ballCells` are always `2⁴`, in
-general more than the cubes of `Y_y`. -/
-theorem exists_analyticOnNhd_and_norm_le_stepGaugeFixingPointTerm [ConnectedSpace G.carrier]
-    (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
-    ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r), ∃ ρ > (0 : ℝ), ∀ (a₀v a₁v B₃ : ℝ), 0 < a₁v →
-      ∀ e : ℕ, Mc ≤ L ^ e → ∃ ε₀ > (0 : ℝ),
-      ∀ {S : Scales}, S.L = L → ∀ {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
-        {n : ℕ} (hn : n + 1 ≤ S.k) {V : Data G S} {ε₁ : ℝ},
-        D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ → ε₁ ≤ ε₀ →
-        ∀ σ : CoordSetting G (r0 (hS D.toSeqDom) (avgHoloRadius r D.toSeqDom.L)) (hS D.toSeqDom)
-          D.toSeqDom.mT D.toSeqDom.k n,
-        σ.IsStepAt D.toSeqDom
-          ((D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V).cast D.size_eq_N0) →
-        ∀ y, AnalyticOnNhd ℂ (D.stepGaugeFixingPointTerm hG hn σ 1 y) (Metric.ball 0 ρ) ∧
-          ∀ A ∈ Metric.ball 0 ρ, ‖D.stepGaugeFixingPointTerm hG hn σ 1 y A‖ ≤ 3 * (L : ℝ) ^ 4 := by
-  -- the background is admissible for the walks, and `gaugeY_Y` applies (see the route)
-  have _ := @DomainSeq.IsStepSetting.walkConfig_admissible_stepBackground_reblock
-  sorry
-
 omit [CompactSpace G.carrier] in
 open RetainedUnit SequenceAverages MultiscaleAverages in
 /-- **The function of a point depends on the values of `A` in `Y_y` only** (Balaban Core, the proof
@@ -497,8 +439,8 @@ the polydisc of the radius `ρ = min(ρ_h, r_*)`.  Their sum is the gauge fixing
 `gaugeFix_eq_gaugeFixingFunction_of_trans_eq_one`, the transports of `σ.Vref` from the points of
 `Γ_{n+1}` being `1` and the moved field being `Ψ` on their blocks.  Their locality in `Y_y` is
 `dependsOn_stepGaugeFixingPointTerm`, for `M ≥ 15 L`.  Their holomorphy and the bound `3 L⁴` on the
-polydisc of the radius `ρ_h` is `exists_analyticOnNhd_and_norm_le_stepGaugeFixingPointTerm`, which
-upstream's `gaugeY_Y` is to discharge (see its docstring for the route).  The bound `ε₀` makes
+polydisc of the radius `ρ_h` is `exists_analyticOnNhd_and_norm_le_stepGaugeFixingPointTerm`, from
+upstream's `gaugeY_Y` at the admissible background.  The bound `ε₀` makes
 `max(B₃, 0) ε₁` small for the settings and `ε₁ ≤ a^v_1`.
 
 Upstream's `CoreLean.WalkFamilies.remainder_local` (`RemLocalWrap.lean`) does not give this
@@ -524,7 +466,7 @@ theorem exists_stepGaugeFixingPointTerms [ConnectedSpace G.carrier] (hG : G.LieI
     lt_min hρ₁ (stepGaugeFixingRadius_pos hr.pos (by omega)), 3 * (L : ℝ) ^ 4, by positivity,
     fun e he ↦ ?_⟩
   obtain ⟨ε₂, hε₂, h₁⟩ :=
-    h₁ a₀v a₁v B₃ ha₁ e ((le_max_left _ _).trans he)
+    h₁ a₀v a₁v B₃ e ((le_max_left _ _).trans he)
   -- the smallness of `max(B₃, 0) ε₁` asked by the settings, and `ε₁ ≤ a^v_1`
   set m := min a₁v (min β (min a (regAvgSmallConst G r L / 2))) with hm_def
   have hm : 0 < m := lt_min ha₁ (lt_min hβ (lt_min ha (half_pos hc₂)))

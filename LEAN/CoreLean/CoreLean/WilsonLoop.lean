@@ -2013,6 +2013,7 @@ public import CoreLean.WilsonLoop.Core.StepG1RealForm
 public import CoreLean.WilsonLoop.Core.StepGammaAnalytic
 public import CoreLean.WilsonLoop.Core.StepGammaCosets
 public import CoreLean.WilsonLoop.Core.StepGaugeFixing
+public import CoreLean.WilsonLoop.Core.StepGaugeFixingAnalytic
 public import CoreLean.WilsonLoop.Core.StepGaugeFixingLocal
 public import CoreLean.WilsonLoop.Core.StepGaugeFixingPoints
 public import CoreLean.WilsonLoop.Core.StepGaugeFixingSetting
