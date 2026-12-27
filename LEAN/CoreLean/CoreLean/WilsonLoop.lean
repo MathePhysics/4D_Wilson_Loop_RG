@@ -882,6 +882,7 @@ public import CoreLean.WilsonLoop.Core.GaugeTree
 public import CoreLean.WilsonLoop.Core.GaugeTreeBound
 public import CoreLean.WilsonLoop.Core.GaugeWard
 public import CoreLean.WilsonLoop.Core.GaugedMove
+public import CoreLean.WilsonLoop.Core.GaugedMoveCovariance
 public import CoreLean.WilsonLoop.Core.GaussianConditioning
 public import CoreLean.WilsonLoop.Core.GaussianConditioningPi
 public import CoreLean.WilsonLoop.Core.GaussianFormBridge

@@ -28,6 +28,8 @@ block, if the plaquettes of `U` in the block are small.
 * `CoreLean.WilsonLoop.DomainSeq.exists_moveGauge_chart` (`lem:admissible-explicit`): the gauged
   move of a field of `𝔘_W(α)` by a small complex form is defined, and for a form with values in
   `𝔤^c` its gauge transformation has values in `G^c`.
+* `CoreLean.RetainedVariational.exists_move_of_move_chart`: the same on one block for a move of a
+  small complex move of a regular field, with charts of any size.
 * `CoreLean.RetainedVariational.exists_norm_principalAdmissibleTransformation_sub_one_le`,
   `CoreLean.WilsonLoop.DomainSeq.exists_norm_moveGauge_sub_one_le`: **`lem:gauged-bound`**, on
   upstream's lattice and on ours.
@@ -198,6 +200,139 @@ theorem exists_principalAdmissibleTransformation_chart (G : GaugeGroup N) (hGc :
       (fun q hq ↦ (hAt q hq).2 x) (fun q hq h₀ h₁ ↦ (hAt q hq).1.real h₀ h₁ x) (0, A) hE
       (fun _ _ ↦ G.lie_subset_lieC G.zero_mem_lie) hLie
 
+open scoped Classical in
+open MultiscaleAverages LatticePaths LatticeKappa AverageHolo RetainedGaugedBound
+  RetainedInteriorParentChain BlockPaths RegularAverages in
+/-- **Two small complex moves on one block** (Core, `lem:admissible-explicit`, `lem:gauged-bound`),
+on a sequence of domains: for every `r > 0` there are numbers `ρ > 0` and `C > 0`, depending on `r`,
+`G` and the block size only, with the following property.  Let `Δ` be the block of a point of the
+determining set, of the scale `a_j`, `U` a gauge field with `|U(∂p) - 1| ≤ α (a₀/a_j)²`, `α ≤ ρ`, at
+the plaquettes with corners in `Δ`, and `A` and `H` forms with values in `𝔤^c` and with
+`a_j |A| ≤ t' ≤ ρ` and `a_j |H| ≤ t ≤ ρ` on the bonds of `Δ`.  Then at the base `V = e^{ia₀A}U` the
+averages, the transports and the site factors of the move of `V` by `H` are within `r` of `1` on
+`Δ`, and the transformation of `e^{ia₀H}V` relative to `V` is within `C t` of `1` at every point of
+`Δ`. -/
+theorem exists_move_of_move_chart (G : GaugeGroup N) (hGc : IsClosed G.mats) (h : ℕ) (hh : 1 ≤ h)
+    {r₀ : ℝ} (hr₀ : 0 < r₀) :
+    ∃ ρ C : ℝ, 0 < ρ ∧ 0 < C ∧ ∀ S : SeqDom, hS S = h → ∀ (p : BPt S)
+      (U : Config N (SequenceAverages.N0 S)) (A H : Form1 N (SequenceAverages.N0 S)) (α t' t : ℝ),
+      IsGField G U → 0 ≤ α → α ≤ ρ → 0 ≤ t' → t' ≤ ρ → 0 ≤ t → t ≤ ρ →
+      (∀ μ ν x, μ ≠ ν → PlaqIn (S.ef ⁻¹' S.Δy p.val) μ ν x →
+        hs ((plaq U μ ν x : Matrix (Fin N) (Fin N) ℂ) - 1) ≤
+          α * (a0 S / sp S.L S.k p.val.1) ^ 2) →
+      (∀ μ x, S.ef x ∈ S.Δy p.val → S.ef (x + unit _ μ) ∈ S.Δy p.val →
+        A μ x ∈ G.lieC ∧ sp S.L S.k p.val.1 * ‖A μ x‖ ≤ t') →
+      (∀ μ x, S.ef x ∈ S.Δy p.val → S.ef (x + unit _ μ) ∈ S.Δy p.val →
+        sp S.L S.k p.val.1 * ‖H μ x‖ ≤ t) →
+      AdmissibleTransformationGroupChart S .mean (moveC U (aC S • A))
+          (moveC (moveC U (aC S • A)) (aC S • H)) p r₀ ∧
+        ∀ x, S.ef x ∈ S.Δy p.val →
+          ‖(principalAdmissibleTransformation S .mean (moveC U (aC S • A))
+            (moveC (moveC U (aC S • A)) (aC S • H)) x : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ C * t := by
+  obtain ⟨δOrder, C₂, hδOrder, hC₂, hOrder⟩ := admissiblePair_order_levels G hGc h hh
+  obtain ⟨rMean, hrMean, hMean, -⟩ := G_radius G hGc
+  set r := min (min rMean (1 / 131072)) r₀ with hr_def
+  have hr : 0 < r := by positivity
+  have hr₁ : r ≤ 1 / 131072 := (min_le_left _ _).trans (min_le_right _ _)
+  obtain ⟨δChart, hδChart, hGroupChart⟩ := pair_group_chart_of_order_levels G hGc h hr hC₂
+  set L : ℝ := ((2 * h + 1 : ℕ) : ℝ) with hL_def
+  have hL : 0 ≤ L := by positivity
+  set C₁ := 384 * L + 192 * L * (4 * (2 * C₂ + 5)) + 1 with hC₁_def
+  have hC₁ : 0 < C₁ := by positivity
+  -- one constant which dominates all the smallness conditions
+  set K := 12 * (h : ℝ) ^ 2 * Real.sqrt N + 2 ^ 10 * L + C₂ + 56 * C₁ + 768 * L +
+    pairSizeConstant 1 C₁ C₂ + 2 ^ 9 * L * (4 * (2 * C₂ + 5)) + 1 with hK_def
+  have hP : 0 ≤ 12 * (h : ℝ) ^ 2 * Real.sqrt N := by positivity
+  have hCb : 0 ≤ pairSizeConstant 1 C₁ C₂ :=
+    (by positivity : 0 ≤ 32 * C₁ + 4 * C₂).trans (le_max_left _ _)
+  have hK' : 0 ≤ 2 ^ 9 * L * (4 * (2 * C₂ + 5)) := by positivity
+  have hK : 0 < K := by positivity
+  refine ⟨min (min δOrder δChart) (r / K), 28 * C₁, by positivity, by positivity, ?_⟩
+  intro S hS p U A H α t' t hU hα hαρ ht' ht'ρ ht htρ hPla hA hH
+  subst hS
+  obtain ⟨⟨hα₁, hα₂⟩, hα₃⟩ := by simpa only [le_min_iff] using hαρ
+  obtain ⟨⟨ht₁, ht₂⟩, ht₃⟩ := by simpa only [le_min_iff] using htρ
+  obtain ⟨⟨ht₁', ht₂'⟩, ht₃'⟩ := by simpa only [le_min_iff] using ht'ρ
+  have hbudget {s E : ℝ} (hs : 0 ≤ s) (hs' : s ≤ r / K) (hE : E ≤ K) : E * s ≤ r :=
+    (mul_le_mul_of_nonneg_right hE hs).trans (by rwa [mul_comm, ← le_div_iff₀ hK])
+  have hSL : (S.L : ℝ) = L := by rw [hL_def]; exact_mod_cast L_eq S
+  have hSize (j : ℕ) (hj : j < p.val.1) : 4 * hS S + 4 ≤ nn (hS S) S.mT S.k j :=
+    RetainedInteriorAveragesStep.level_size S (hj.trans_le p.property.1)
+  have hSize' (j : ℕ) (hj : j < p.val.1) : 4 * hS S + 2 ≤ nn (hS S) S.mT S.k j :=
+    (by omega : 4 * hS S + 2 ≤ 4 * hS S + 4).trans (hSize j hj)
+  -- the fields, extended from the block to its neighbour in the chart
+  obtain ⟨c, hc⟩ := exists_determiningChart_centre S p
+  have ha₀ : 0 < a0 S := a0_pos S
+  have hsp : 0 < sp S.L S.k p.val.1 := Lattices.sp_pos S.Lpos _
+  have hratio : a0 S / sp S.L S.k p.val.1 = (L ^ p.val.1)⁻¹ := by
+    change a0 S / ((S.L : ℝ) ^ p.val.1 * a0 S) = _
+    have : (0 : ℝ) < S.L := by exact_mod_cast S.Lpos
+    rw [← hSL]
+    field_simp
+  obtain ⟨U', A', hU', hUU', hWW', hA', hP'⟩ := exists_move_chart_extension G S p U (aC S • A) c hU
+    hc (β := α * ((L ^ 2)⁻¹) ^ p.val.1) (η := t' * (L ^ p.val.1)⁻¹) (by positivity) (by positivity)
+    (fun μ ν z hne hz ↦ (hPla μ ν z hne hz).trans_eq (by
+      rw [hratio, ← inv_pow, ← inv_pow, ← pow_mul, ← pow_mul, Nat.mul_comm]))
+    (fun μ z hz hz' ↦ by
+      obtain ⟨hLie, hn⟩ := hA μ z hz hz'
+      refine ⟨?_, ?_⟩
+      · obtain ⟨X, hX, Y, hY, he⟩ := hLie
+        refine ⟨aC S • X, G.smul_mem_lie hX (a0 S), aC S • Y, G.smul_mem_lie hY (a0 S), ?_⟩
+        change aC S • A μ z = (aC S • X) + Complex.I • (aC S • Y)
+        rw [he, smul_add, smul_comm (aC S) Complex.I]
+      · change ‖aC S • A μ z‖ ≤ _
+        rw [norm_smul, aC, Complex.norm_real, Real.norm_of_nonneg ha₀.le, ← hratio]
+        rw [← le_div_iff₀' hsp] at hn
+        exact (mul_le_mul_of_nonneg_left hn ha₀.le).trans_eq (by ring))
+  set H' : Form1 N (SequenceAverages.N0 S) := fun μ z ↦
+    if S.ef z ∈ S.Δy p.val ∧ S.ef (z + unit _ μ) ∈ S.Δy p.val then aC S • H μ z else 0 with hH'_def
+  have hH' (μ) (z) : ‖H' μ z‖ ≤ t * (L ^ p.val.1)⁻¹ := by
+    rw [hH'_def]
+    beta_reduce
+    split_ifs with hz
+    · have hn := hH μ z hz.1 hz.2
+      rw [norm_smul, aC, Complex.norm_real, Real.norm_of_nonneg ha₀.le, ← hratio]
+      rw [← le_div_iff₀' hsp] at hn
+      exact (mul_le_mul_of_nonneg_left hn ha₀.le).trans_eq (by ring)
+    · rw [norm_zero]
+      positivity
+  have hWW'' : AgreesOnDeterminingBlock S p 0 (moveC (moveC U (aC S • A)) (aC S • H))
+      (moveC (moveC U' A') H') := fun μ y hy hy' ↦ by
+    refine congrArg₂ (· * ·) (congrArg expU (congrArg _ ?_)) (hWW' μ y hy hy')
+    exact (ite_eq_left ⟨hy, hy'⟩).symm
+  -- the averages of all the orders and the charts on the block
+  have hLevels := hOrder S rfl U' hU' p.val.1 p.property.1 0 c α t' t hSize hα hα₁ ht' ht₁' ht ht₁
+    (fun μ ν z _ ↦ hP' μ ν z) A' H' (fun μ z _ ↦ hA' μ _) fun μ z _ ↦ hH' μ _
+  obtain ⟨hStep, hR⟩ := pairChainStepData_of_order_levels G hGc S p U' A' H' c (C₁ := C₁) (r := r)
+    hU' hα ht' ht hC₂ hc hLevels (fun hV hQ ↦ hMean hV fun i ↦
+      (hQ i).trans ((min_le_left _ _).trans (min_le_left _ _)))
+    (by
+      refine le_trans ?_ (le_min le_rfl hr₁)
+      exact (hbudget hα hα₃ (E := 12 * (hS S : ℝ) ^ 2 * Real.sqrt N) (by linarith)).trans' (by
+        linarith))
+    (by rw [hSL]; linarith [hbudget ht' ht₃' (E := 2 ^ 9 * L * (4 * (2 * C₂ + 5))) (by linarith)])
+    (by rw [hSL]; linarith [hbudget ht ht₃ (E := 2 ^ 10 * L) (by linarith)])
+    (by linarith [hbudget ht ht₃ (E := C₂) (by linarith)])
+    (by rw [hSL]; have : 0 ≤ 192 * L * (4 * (2 * C₂ + 5)) := by positivity
+        linarith)
+    (by rw [hSL]; linarith)
+    (by linarith [hbudget ht ht₃ (E := 56 * C₁) (by linarith), log_two_gt_eighth])
+    (by rw [hSL]; linarith [hbudget ht ht₃ (E := 768 * L) (by linarith)])
+    (by linarith)
+  have hchart := hGroupChart S rfl p U' A' H' c α t' t hU' hα hα₂ ht' ht₂' ht ht₂ hc hLevels hR
+  have hchart' := admissiblePair_groupChart_of_agreement S p _ (moveC U (aC S • A)) _
+    (moveC (moveC U (aC S • A)) (aC S • H)) (fun μ y hy hy' ↦ (hWW' μ y hy hy').symm)
+      (fun μ y hy hy' ↦ (hWW'' μ y hy hy').symm) hchart
+  refine ⟨admissiblePair_groupChart_mono S p _ _ (min_le_right _ _) hchart', fun x hx ↦ ?_⟩
+  have hsize := (admissible_pair_size_of_chain_data_ge_three S p (moveC U' A')
+    (moveC (moveC U' A') H') hC₁.le hC₂ ht' ht (c₄ := 1)
+    (by linarith [hbudget ht ht₃ (E := pairSizeConstant 1 C₁ C₂) (by linarith)])
+    (by linarith [hbudget ht' ht₃' (E := pairSizeConstant 1 C₁ C₂) (by linarith)]) hStep x hx).1
+  rw [principalAdmissibleTransformation_eq_series_on_block S .mean _ _ p hSize' (r := r)
+      (by linarith) hchart' x hx,
+    admissibleTransformation_congr_on_determining_block S .mean p hSize' hWW' hWW'' x hx]
+  exact hsize
+
 open MultiscaleAverages LatticePaths LatticeKappa AverageHolo RetainedGaugedBound
   RetainedInteriorParentChain BlockPaths RegularAverages in
 /-- **The transformation of a small complex move on one block** (Core, `lem:gauged-bound`), on a
@@ -221,89 +356,12 @@ theorem exists_norm_principalAdmissibleTransformation_sub_one_le (G : GaugeGroup
       ∀ x, S.ef x ∈ S.Δy p.val →
         ‖(principalAdmissibleTransformation S .mean U (moveC U (aC S • A)) x :
           Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ C * t := by
-  obtain ⟨δOrder, C₂, hδOrder, hC₂, hOrder⟩ := admissiblePair_order_levels G hGc h hh
-  obtain ⟨rMean, hrMean, hMean, -⟩ := G_radius G hGc
-  set r := min rMean (1 / 131072) with hr_def
-  have hr : 0 < r := by positivity
-  have hr₁ : r ≤ 1 / 131072 := min_le_right _ _
-  obtain ⟨δChart, hδChart, hGroupChart⟩ := pair_group_chart_of_order_levels G hGc h hr hC₂
-  set L : ℝ := ((2 * h + 1 : ℕ) : ℝ) with hL_def
-  have hL : 0 ≤ L := by positivity
-  set C₁ := 384 * L + 192 * L * (4 * (2 * C₂ + 5)) + 1 with hC₁_def
-  have hC₁ : 0 < C₁ := by positivity
-  -- one constant which dominates all the smallness conditions
-  set K := 12 * (h : ℝ) ^ 2 * Real.sqrt N + 2 ^ 10 * L + C₂ + 56 * C₁ + 768 * L +
-    pairSizeConstant 1 C₁ C₂ + 1 with hK_def
-  have hP : 0 ≤ 12 * (h : ℝ) ^ 2 * Real.sqrt N := by positivity
-  have hCb : 0 ≤ pairSizeConstant 1 C₁ C₂ :=
-    (by positivity : 0 ≤ 32 * C₁ + 4 * C₂).trans (le_max_left _ _)
-  have hK : 0 < K := by positivity
-  refine ⟨min (min δOrder δChart) (r / K), 28 * C₁, by positivity, by positivity, ?_⟩
-  intro S hS p U A α t hU hα hαρ ht htρ hPla hA x hx
-  subst hS
-  obtain ⟨⟨hα₁, hα₂⟩, hα₃⟩ := by simpa only [le_min_iff] using hαρ
-  obtain ⟨⟨ht₁, ht₂⟩, ht₃⟩ := by simpa only [le_min_iff] using htρ
-  have hbudget {s E : ℝ} (hs : 0 ≤ s) (hs' : s ≤ r / K) (hE : E ≤ K) : E * s ≤ r :=
-    (mul_le_mul_of_nonneg_right hE hs).trans (by rwa [mul_comm, ← le_div_iff₀ hK])
-  have hSL : (S.L : ℝ) = L := by rw [hL_def]; exact_mod_cast L_eq S
-  have hSize (j : ℕ) (hj : j < p.val.1) : 4 * hS S + 4 ≤ nn (hS S) S.mT S.k j :=
-    RetainedInteriorAveragesStep.level_size S (hj.trans_le p.property.1)
-  have hSize' (j : ℕ) (hj : j < p.val.1) : 4 * hS S + 2 ≤ nn (hS S) S.mT S.k j :=
-    (by omega : 4 * hS S + 2 ≤ 4 * hS S + 4).trans (hSize j hj)
-  -- the fields, extended from the block to its neighbour in the chart
-  obtain ⟨c, hc⟩ := exists_determiningChart_centre S p
-  have ha₀ : 0 < a0 S := a0_pos S
-  have hsp : 0 < sp S.L S.k p.val.1 := Lattices.sp_pos S.Lpos _
-  have hratio : a0 S / sp S.L S.k p.val.1 = (L ^ p.val.1)⁻¹ := by
-    change a0 S / ((S.L : ℝ) ^ p.val.1 * a0 S) = _
-    have : (0 : ℝ) < S.L := by exact_mod_cast S.Lpos
-    rw [← hSL]
-    field_simp
-  obtain ⟨U', A', hU', hUU', hWW', hA', hP'⟩ := exists_move_chart_extension G S p U (aC S • A) c hU
-    hc (β := α * ((L ^ 2)⁻¹) ^ p.val.1) (η := t * (L ^ p.val.1)⁻¹) (by positivity) (by positivity)
-    (fun μ ν z hne hz ↦ (hPla μ ν z hne hz).trans_eq (by
-      rw [hratio, ← inv_pow, ← inv_pow, ← pow_mul, ← pow_mul, Nat.mul_comm]))
-    (fun μ z hz hz' ↦ by
-      obtain ⟨hLie, hn⟩ := hA μ z hz hz'
-      refine ⟨?_, ?_⟩
-      · obtain ⟨X, hX, Y, hY, he⟩ := hLie
-        refine ⟨aC S • X, G.smul_mem_lie hX (a0 S), aC S • Y, G.smul_mem_lie hY (a0 S), ?_⟩
-        change aC S • A μ z = (aC S • X) + Complex.I • (aC S • Y)
-        rw [he, smul_add, smul_comm (aC S) Complex.I]
-      · change ‖aC S • A μ z‖ ≤ _
-        rw [norm_smul, aC, Complex.norm_real, Real.norm_of_nonneg ha₀.le, ← hratio]
-        rw [← le_div_iff₀' hsp] at hn
-        exact (mul_le_mul_of_nonneg_left hn ha₀.le).trans_eq (by ring))
-  -- the averages of all the orders and the charts on the block
-  have hLevels := hOrder S rfl U' hU' p.val.1 p.property.1 0 c α 0 t hSize hα hα₁ le_rfl
-    hδOrder.le ht ht₁ (fun μ ν z _ ↦ hP' μ ν z) 0 A' (fun μ z _ ↦ by simp) fun μ z _ ↦ hA' μ _
-  obtain ⟨hStep, hR⟩ := pairChainStepData_of_order_levels G hGc S p U' 0 A' c (C₁ := C₁) (r := r)
-    hU' hα le_rfl ht hC₂ hc hLevels (fun hV hQ ↦ hMean hV fun i ↦ (hQ i).trans (min_le_left _ _))
-    (by
-      refine le_trans ?_ (le_min le_rfl hr₁)
-      exact (hbudget hα hα₃ (E := 12 * (hS S : ℝ) ^ 2 * Real.sqrt N) (by linarith)).trans' (by
-        linarith))
-    (by norm_num)
-    (by rw [hSL]; linarith [hbudget ht ht₃ (E := 2 ^ 10 * L) (by linarith)])
-    (by linarith [hbudget ht ht₃ (E := C₂) (by linarith)])
-    (by rw [hSL]; have : 0 ≤ 192 * L * (4 * (2 * C₂ + 5)) := by positivity
-        linarith)
-    (by rw [hSL]; linarith)
-    (by linarith [hbudget ht ht₃ (E := 56 * C₁) (by linarith), log_two_gt_eighth])
-    (by rw [hSL]; linarith [hbudget ht ht₃ (E := 768 * L) (by linarith)])
-    (by linarith)
-  have hchart := hGroupChart S rfl p U' 0 A' c α 0 t hU' hα hα₂ le_rfl hδChart.le ht ht₂ hc hLevels
-    hR
-  simp only [moveC_zero] at hStep hchart
-  have hsize := (admissible_pair_size_of_chain_data_ge_three S p U' (moveC U' A') hC₁.le hC₂ le_rfl
-    ht (c₄ := 1) (by linarith [hbudget ht ht₃ (E := pairSizeConstant 1 C₁ C₂) (by linarith)])
-    (by simp) hStep x hx).1
-  rw [principalAdmissibleTransformation_eq_series_on_block S .mean U _ p hSize' (r := r)
-      (by linarith) (admissiblePair_groupChart_of_agreement S p U' U (moveC U' A') _
-        (fun μ y hy hy' ↦ (hUU' μ y hy hy').symm) (fun μ y hy hy' ↦ (hWW' μ y hy hy').symm) hchart)
-      x hx,
-    admissibleTransformation_congr_on_determining_block S .mean p hSize' hUU' hWW' x hx]
-  exact hsize
+  obtain ⟨ρ, C, hρ, hC, H⟩ := exists_move_of_move_chart G hGc h hh one_pos
+  refine ⟨ρ, C, hρ, hC, fun S hS p U A α t hU hα hαρ ht htρ hPla hA x hx ↦ ?_⟩
+  have key := (H S hS p U 0 A α 0 t hU hα hαρ le_rfl hρ.le ht htρ hPla
+    (fun μ x _ _ ↦ ⟨by simpa using G.lie_subset_lieC G.zero_mem_lie, by simp⟩)
+      fun μ x h₁ h₂ ↦ (hA μ x h₁ h₂).2).2 x hx
+  simpa only [smul_zero, moveC_zero] using key
 
 end CoreLean.RetainedVariational
 
@@ -425,6 +483,43 @@ theorem HasCollar.plaqDev_le_of_mem_regularFields [CompactSpace G.carrier] {S : 
       (ρ := q.2.2) (hq.trans (subset_inter ((hΩ.trans (D.Ω_anti hj0)).trans hW.Ω_one_subset) hΩ))
     rwa [SupportField.extend_restrict] at h
 
+omit [NeZero N] in
+/-- The bonds of the block of a point of the determining set, on upstream's lattice: a property of
+the values of a form on the bonds of the cell of the point holds for the form carried over. -/
+theorem forall_cast_of_forall_mem_bondsIn {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+    {D : DomainSeq S e he R} {p : BPt D.toSeqDom} {A : Form1 N S.size}
+    {P : Matrix (Fin N) (Fin N) ℂ → Prop}
+    (hA : ∀ b ∈ bondsIn ((S.cells p.val.1 p.2.1).sites (D.bptSite p)), P (A b.1 b.2)) (μ : Fin 4)
+    (z : Site (SequenceAverages.N0 D.toSeqDom)) (hz : D.toSeqDom.ef z ∈ D.toSeqDom.Δy p.val)
+    (hz' : D.toSeqDom.ef (z + unit _ μ) ∈ D.toSeqDom.Δy p.val) :
+    P (Form1.cast D.size_eq_N0 A μ z) := by
+  obtain ⟨z, rfl⟩ := Site.cast_surjective D.size_eq_N0 z
+  rw [← Site.cast_add_unit] at hz'
+  rw [Form1.cast_apply_cast]
+  exact hA (μ, z) (mem_bondsIn.2 ⟨(D.ef_mem_Δy_iff p).1 hz, (D.ef_mem_Δy_iff p).1 hz'⟩)
+
+omit [NeZero N] in
+/-- The plaquettes of the block of a point of the determining set, on upstream's lattice. -/
+theorem hs_plaq_cast_le_of_forall_mem_plaquettesIn {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+    [NeZero R] {D : DomainSeq S e he R} {p : BPt D.toSeqDom} {U : GField G S.size} {α : ℝ}
+    (hα : 0 ≤ α) (hU : ∀ q ∈ plaquettesIn ((S.cells p.val.1 p.2.1).sites (D.bptSite p)),
+      (plaqDev U q : ℝ) ≤ α * (S.spacing 0 / S.spacing p.val.1) ^ 2) (μ ν : Fin 4)
+    (z : Site (SequenceAverages.N0 D.toSeqDom))
+    (hz : PlaqIn (D.toSeqDom.ef ⁻¹' D.toSeqDom.Δy p.val) μ ν z) :
+    hs ((plaq (U.toConfig.cast D.size_eq_N0) μ ν z : Matrix (Fin N) (Fin N) ℂ) - 1) ≤
+      α * (a0 D.toSeqDom / sp D.toSeqDom.L D.toSeqDom.k p.val.1) ^ 2 := by
+  obtain ⟨z, rfl⟩ := Site.cast_surjective D.size_eq_N0 z
+  have hq : plaqCorners z μ ν ⊆ (S.cells p.val.1 p.2.1).sites (D.bptSite p) := by
+    obtain ⟨h₀, h₁, h₂, h₃⟩ := hz
+    simp only [← Site.cast_add_unit] at h₁ h₂ h₃
+    simp only [plaqCorners, insert_subset_iff, singleton_subset_iff]
+    exact ⟨(D.ef_mem_Δy_iff p).1 h₀, (D.ef_mem_Δy_iff p).1 h₁, (D.ef_mem_Δy_iff p).1 h₂,
+      (D.ef_mem_Δy_iff p).1 h₃⟩
+  have h := plaqDev_le_of_forall_mem_plaquettesIn (by positivity) hU hq
+  rw [← plaqDev_cast_apply_cast D.size_eq_N0] at h
+  rw [D.a0_toSeqDom, D.sp_toSeqDom, ← GField.toConfig_cast]
+  exact h
+
 /-- **`lem:gauged-bound`** (Core): there are numbers `ρ > 0` and `C > 0`, depending on `G` and `L`
 only, with the following property. Let `Δ` be a block of the scale `a_j` of a sequence of domains
 and `x` a point of `Δ` in the layer `j`, so that `Δ = Δ(y)` with `y ∈ Γ_j`. Let `U` be a gauge field
@@ -455,24 +550,11 @@ theorem exists_norm_moveGauge_sub_one_le (G : GaugeGroup N) [CompactSpace G.carr
     obtain rfl : p.val.1 = j := hs.symm.trans hxj
     obtain rfl : D.bptSite p = y := (CubeGrid.mem_sites.1 hxp').symm.trans (CubeGrid.mem_sites.1 hx)
     refine H D.toSeqDom rfl p (U.toConfig.cast D.size_eq_N0) (Form1.cast D.size_eq_N0 A) α t ?_
-      hα hαρ ht htρ (fun μ ν z hne hz ↦ ?_) (fun μ z hz hz' ↦ ?_) (x.cast D.size_eq_N0) hxp
-    · rw [← GField.toConfig_cast]
-      exact GField.isGField_toConfig _
-    · obtain ⟨z, rfl⟩ := Site.cast_surjective D.size_eq_N0 z
-      have hq : plaqCorners z μ ν ⊆ (S.cells p.val.1 hj).sites (D.bptSite p) := by
-        obtain ⟨h₀, h₁, h₂, h₃⟩ := hz
-        simp only [← Site.cast_add_unit] at h₁ h₂ h₃
-        simp only [plaqCorners, insert_subset_iff, singleton_subset_iff]
-        exact ⟨(D.ef_mem_Δy_iff p).1 h₀, (D.ef_mem_Δy_iff p).1 h₁, (D.ef_mem_Δy_iff p).1 h₂,
-          (D.ef_mem_Δy_iff p).1 h₃⟩
-      have h := plaqDev_le_of_forall_mem_plaquettesIn (by positivity) hP hq
-      rw [← plaqDev_cast_apply_cast D.size_eq_N0] at h
-      rw [D.a0_toSeqDom, D.sp_toSeqDom, ← GField.toConfig_cast]
-      exact h
-    · obtain ⟨z, rfl⟩ := Site.cast_surjective D.size_eq_N0 z
-      rw [← Site.cast_add_unit] at hz'
-      rw [Form1.cast_apply_cast, D.sp_toSeqDom]
-      exact hA (μ, z) (mem_bondsIn.2 ⟨(D.ef_mem_Δy_iff p).1 hz, (D.ef_mem_Δy_iff p).1 hz'⟩)
+      hα hαρ ht htρ (fun μ ν z _ ↦ hs_plaq_cast_le_of_forall_mem_plaquettesIn hα hP μ ν z)
+        (D.sp_toSeqDom p.val.1 ▸ forall_cast_of_forall_mem_bondsIn
+          (P := fun X ↦ X ∈ G.lieC ∧ S.spacing p.val.1 * ‖X‖ ≤ t) hA) (x.cast D.size_eq_N0) hxp
+    rw [← GField.toConfig_cast]
+    exact GField.isGField_toConfig _
   · exact ⟨1, 1, one_pos, one_pos, fun {S} hS ↦ absurd S.three_le_L (by omega)⟩
 
 end CoreLean.WilsonLoop.DomainSeq

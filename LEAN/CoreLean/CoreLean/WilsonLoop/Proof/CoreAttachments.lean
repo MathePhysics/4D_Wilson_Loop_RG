@@ -984,6 +984,8 @@ theorem coreAttachments : True := by
   have _ := @CubeSystem.IsFreeDataRegion.exists_boxGauges_close
   -- the averages of a minimiser at complex data (prop:second-configuration)
   have _ := @DomainSeq.exists_complexAverages_minimiserAt_eq
+  -- the gauged move of a transform (lem:gauged-covariance)
+  have _ := @DomainSeq.exists_gaugedMove_gauge
   trivial
 
 end CoreLean.WilsonLoop
