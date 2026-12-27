@@ -1847,6 +1847,7 @@ public import CoreLean.WilsonLoop.Core.StepDataMeasurability
 public import CoreLean.WilsonLoop.Core.StepDataMonoClass
 public import CoreLean.WilsonLoop.Core.StepDataRadius
 public import CoreLean.WilsonLoop.Core.StepFactorsRegular
+public import CoreLean.WilsonLoop.Core.StepFactorsTreated
 public import CoreLean.WilsonLoop.Core.StepFibre
 public import CoreLean.WilsonLoop.Core.StepFibreFactors
 public import CoreLean.WilsonLoop.Core.StepField
