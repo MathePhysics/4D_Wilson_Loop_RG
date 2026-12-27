@@ -802,6 +802,7 @@ public import CoreLean.WilsonLoop.Core.HistoryRegularStep
 public import CoreLean.WilsonLoop.Core.HistoryStepLayers
 public import CoreLean.WilsonLoop.Core.HolomorphicFamily
 public import CoreLean.WilsonLoop.Core.HolomorphicOnPairs
+public import CoreLean.WilsonLoop.Core.HolomorphicRemainder
 public import CoreLean.WilsonLoop.Core.InactiveOperation
 public import CoreLean.WilsonLoop.Core.InfiniteVolume
 public import CoreLean.WilsonLoop.Core.InfiniteVolumeAtMomentum
