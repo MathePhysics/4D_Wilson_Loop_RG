@@ -9,9 +9,8 @@ public import CoreLean.WilsonLoop.Core.BoxPairLabel
 public import CoreLean.WilsonLoop.Core.BoxPairNear
 public import CoreLean.WilsonLoop.Core.CascadeComponents
 public import CoreLean.WilsonLoop.Core.ChainAtGaugedBackground
-public import CoreLean.WilsonLoop.Core.ChainAtNewBackground
 public import CoreLean.WilsonLoop.Core.ChainAtPair
-public import CoreLean.WilsonLoop.Core.ChainCentres
+public import CoreLean.WilsonLoop.Core.ChainCentreExists
 public import CoreLean.WilsonLoop.Core.ChainCutRegular
 public import CoreLean.WilsonLoop.Core.ChainCutTrivial
 public import CoreLean.WilsonLoop.Core.ChainDomains
@@ -54,7 +53,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataBackground
 public import CoreLean.WilsonLoop.Core.LabelDataComplexAnalytic
 public import CoreLean.WilsonLoop.Core.LabelDataNewBackground
-public import CoreLean.WilsonLoop.Core.LabelDataRegular
+public import CoreLean.WilsonLoop.Core.LabelDataReal
 public import CoreLean.WilsonLoop.Core.LabelNumbers
 public import CoreLean.WilsonLoop.Core.LandauFamilyGauge
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors

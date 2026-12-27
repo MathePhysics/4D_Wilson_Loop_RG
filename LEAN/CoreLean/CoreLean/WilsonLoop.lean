@@ -305,6 +305,7 @@ public import CoreLean.WilsonLoop.Core.ChainAtMomentum
 public import CoreLean.WilsonLoop.Core.ChainAtNewBackground
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainAverageStencil
+public import CoreLean.WilsonLoop.Core.ChainCentreExists
 public import CoreLean.WilsonLoop.Core.ChainCentres
 public import CoreLean.WilsonLoop.Core.ChainCollars
 public import CoreLean.WilsonLoop.Core.ChainCutRegular
@@ -338,6 +339,7 @@ public import CoreLean.WilsonLoop.Core.ChainRegularPairs
 public import CoreLean.WilsonLoop.Core.ChainSeqOperatorsOne
 public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.ChainSupports
+public import CoreLean.WilsonLoop.Core.ChainThirdCentre
 public import CoreLean.WilsonLoop.Core.ChainThirdField
 public import CoreLean.WilsonLoop.Core.ChainTorusSides
 public import CoreLean.WilsonLoop.Core.ChangeTerms
@@ -856,6 +858,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataComplexStep
 public import CoreLean.WilsonLoop.Core.LabelDataGauge
 public import CoreLean.WilsonLoop.Core.LabelDataLastStage
 public import CoreLean.WilsonLoop.Core.LabelDataNewBackground
+public import CoreLean.WilsonLoop.Core.LabelDataReal
 public import CoreLean.WilsonLoop.Core.LabelDataRegular
 public import CoreLean.WilsonLoop.Core.LabelExtension
 public import CoreLean.WilsonLoop.Core.LabelGaugeCut

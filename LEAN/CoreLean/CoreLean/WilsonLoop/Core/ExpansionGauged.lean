@@ -18,6 +18,8 @@ be critical or in the axial gauge.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.HasCriticalExpansion.expansionFormOn_bounds`: the expansion field has its
+  values in `𝔤` and is at most `B₂(C_pf α₀ + α₁)`.
 * `CoreLean.WilsonLoop.HasCriticalExpansion.gaugedMove_expansionFormOn_eq`: the gauged
   move of the base by the expansion field is the minimal configuration in the axial gauge of the
   base.
@@ -61,23 +63,23 @@ variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {r : ℝ}
   {W : D.Support K.eM₁ heM₁ K.R₂} {W₁ : Finset (Site S.size)} {a₀v a₁v B₃ α₀ α₁ : ℝ} {Mc : ℕ}
   {U₀ : GField G S.size} {V : Data G S} {U₁ : SupportField G W₁}
 
-/-- **The gauged move of a regular base by the expansion field is the minimal configuration in the
-axial gauge of the base** (Core, `lem:critical-expansion` with `lem:admissible-explicit`(iv), the
-proof of `lem:third-link-identity`), at numbers with the property `IsMoveSmall` and with
-`C_pf, B₂ ≥ 0`.  The right side is
-the minimal configuration `U₁`, continued by the base `U₀` and carried to its axial gauge; the
-equality is on all bonds of the lattice. -/
-theorem HasCriticalExpansion.gaugedMove_expansionFormOn_eq (h : HasCriticalExpansion K hr hG P Kc)
+/-- **The bound of the expansion field at a minimal configuration** (Core,
+`lem:critical-expansion`, `eq:landau-bounds`): the field `𝓗(𝔟)` of the expansion of a minimal
+configuration about a regular base has its values in `𝔤` and is at most `B₂(C_pf α₀ + α₁)` in the
+units of the layers, at numbers with the property `IsMoveSmall` and with `C_pf, B₂ ≥ 0`. -/
+theorem HasCriticalExpansion.expansionFormOn_bounds (h : HasCriticalExpansion K hr hG P Kc)
     (hKm : Kc.IsMoveSmall G L) (hCpf : 0 ≤ Kc.Cpf) (hB₂ : 0 ≤ Kc.B₂)
-    (hX : IsExpansionSetting hr hG P Kc W W₁ a₀v a₁v B₃ α₀ α₁ Mc U₀ V U₁) :
-    D.gaugedMove (D.expansionFormOn hr hG W.sites W₁ U₀ (2 * α₁) Kc.a₅ V) U₀.toConfig =
-      (D.axialExtend hr hG U₀ U₁).toConfig := by
-  obtain ⟨u, A, -, -, hadm, -, -, hb, hA, hUu⟩ := h.hasExpansionAt_axialExtend hX
+    (hX : IsExpansionSetting hr hG P Kc W W₁ a₀v a₁v B₃ α₀ α₁ Mc U₀ V U₁) (μ : Fin 4)
+    (x : Site S.size) :
+    D.expansionFormOn hr hG W.sites W₁ U₀ (2 * α₁) Kc.a₅ V μ x ∈ G.lie ∧
+      vectorBlockSpacing D.toSeqDom (x.cast D.size_eq_N0) *
+        ‖D.expansionFormOn hr hG W.sites W₁ U₀ (2 * α₁) Kc.a₅ V μ x‖ ≤
+          Kc.B₂ * (Kc.Cpf * α₀ + α₁) := by
+  obtain ⟨u, A, -, -, -, hAG, -, hb, hA, -⟩ := h.hasExpansionAt_axialExtend hX
   have hα₀ := hX.α₀_pos.le
   have hα₁ := hX.α₁_nonneg
   have hs := hX.isSmall
   have hdev := hX.norm_averages_axialExtend_le
-  have hform := hX.cast_expansionFormOn.trans hA.symm
   -- the rows lie in the real polydisc, so that the field is one of the family
   have hα₁c := hs.α₁_le_c₅ hCpf hα₀
   have hB := D.dataRows_mem_rowPolydisc (V := Data.averages hr (D.axialExtend hr hG U₀ U₁))
@@ -88,20 +90,37 @@ theorem HasCriticalExpansion.gaugedMove_expansionFormOn_eq (h : HasCriticalExpan
   have hpi := ((h.isExpansionFamilyOn hX.toIsExpansionBase).complex _
     (rowPolydisc_subset_rowPolydiscC hB)).1
   rw [← hA] at hpi
-  have hSL : S.L = L := hX.fitsBlock.L_eq
   have hGF : LatticeKappa.IsGField G (U₀.toConfig.cast D.size_eq_N0) := by
     rw [← GField.toConfig_cast]
     exact GField.isGField_toConfig _
   have hM : 0 ≤ Kc.B₂ * (Kc.Cpf * α₀ + α₁) := by positivity
   have hnorm := landauFieldNorm_le_of_landauBoundsOn hM hGF
     (W.isWide (by have := P.collar_add_six_le_R₂; omega)) hpi hb
+  rw [← Form1.cast_apply_cast D.size_eq_N0 (D.expansionFormOn hr hG W.sites W₁ U₀ (2 * α₁) Kc.a₅ V),
+    hX.cast_expansionFormOn, ← hA]
+  exact ⟨hAG _ _, (vectorBlockSpacing_mul_norm_le_landauFieldNorm _ A μ _).trans hnorm⟩
+
+/-- **The gauged move of a regular base by the expansion field is the minimal configuration in the
+axial gauge of the base** (Core, `lem:critical-expansion` with `lem:admissible-explicit`(iv), the
+proof of `lem:third-link-identity`), at numbers with the property `IsMoveSmall` and with
+`C_pf, B₂ ≥ 0`.  The right side is the minimal configuration `U₁`, continued by the base `U₀` and
+carried to its axial gauge; the equality is on all bonds of the lattice. -/
+theorem HasCriticalExpansion.gaugedMove_expansionFormOn_eq (h : HasCriticalExpansion K hr hG P Kc)
+    (hKm : Kc.IsMoveSmall G L) (hCpf : 0 ≤ Kc.Cpf) (hB₂ : 0 ≤ Kc.B₂)
+    (hX : IsExpansionSetting hr hG P Kc W W₁ a₀v a₁v B₃ α₀ α₁ Mc U₀ V U₁) :
+    D.gaugedMove (D.expansionFormOn hr hG W.sites W₁ U₀ (2 * α₁) Kc.a₅ V) U₀.toConfig =
+      (D.axialExtend hr hG U₀ U₁).toConfig := by
+  obtain ⟨u, A, -, -, hadm, -, -, -, hA, hUu⟩ := h.hasExpansionAt_axialExtend hX
+  have hSL : S.L = L := hX.fitsBlock.L_eq
   refine DomainSeq.gaugedMove_eq_of_admissible hX.minimiserHyp.two_mul_L_le
-    hX.minimiserHyp.hasCollar hα₀ (hSL ▸ hs.le_moveGaugeConst hKm (hSL ▸ S.L_pos)) hX.base_mem
-    hX.axialExtend_mem_regularFields (fun μ x ↦ ?_) (hform.symm ▸ hUu) hX.inAxialGauge_axialExtend
-    hadm
-  rw [hform, hSL]
-  exact ((vectorBlockSpacing_mul_norm_le_landauFieldNorm _ A μ x).trans hnorm).trans
-    (hs.bound_le_moveGaugeConst hKm hCpf hB₂ hα₀)
+    hX.minimiserHyp.hasCollar hX.α₀_pos.le
+    (hSL ▸ hX.isSmall.le_moveGaugeConst hKm (hSL ▸ S.L_pos)) hX.base_mem
+    hX.axialExtend_mem_regularFields (fun μ x ↦ ?_) (hX.cast_expansionFormOn.trans hA.symm ▸ hUu)
+    hX.inAxialGauge_axialExtend hadm
+  have hb := (h.expansionFormOn_bounds hKm hCpf hB₂ hX μ (x.cast D.size_eq_N0.symm)).2
+  rw [Site.cast_cast_symm] at hb
+  rw [Form1.cast_apply_eq]
+  exact hb.trans (hSL ▸ hX.isSmall.bound_le_moveGaugeConst hKm hCpf hB₂ hX.α₀_pos.le)
 
 /-- **The minimiser in the axial gauge is a gauged move of a regular base** (Core, the proof of
 `lem:third-link-identity`), put in the axial gauge by the transformation of

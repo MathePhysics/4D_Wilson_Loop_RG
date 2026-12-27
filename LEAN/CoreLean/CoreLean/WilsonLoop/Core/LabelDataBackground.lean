@@ -28,6 +28,8 @@ values at the new background are the remark after that definition.
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.stageLocalData_stageNext_apply`: on the bonds common to two
   successive sequences localised to `X` the data of `U^{(m)}_{n,X}` and `U^{(m+1)}_{n,X}` agree.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.mem_stageFineBonds_or_realStageStep_apply`: on these bonds
+  the step from `m + 1` to `m` does not change the data; the others are the bonds of `𝖻(D_j)`.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageFieldConstant.realStageStep_eqOnLayers`: the step
   from `m + 1` to `m` gives the data of `U^{(m)}_{n,X}`.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageFieldConstant.realLabelData_eqOnLayers`,
@@ -124,6 +126,18 @@ theorem IsSmallOld.mem_layerBonds_stageSeq_succ_iff (hL : 28 ≤ C.L) (m : ℕ) 
   rw [DomainSeq.layerBonds_eq_sdiff, DomainSeq.layerBonds_eq_sdiff, mem_sdiff, mem_sdiff,
     stageSeq_Ω, stageSeq_Ω, key i (by omega), key (i + 1) (by omega)]
 
+/-- **The domains of the sequence `𝒮^X_m` lie in those of `𝒮^X_{m+1}`** (Core, the proof of
+`lem:label-data-real`(ii), `def:successive-sequences`). -/
+theorem IsSmallOld.stageLocalSeq_Ω_subset_succ (hL : 28 ≤ C.L) {G : GaugeGroup N}
+    (𝔫 : StageNumbers C G) (m i : ℕ) :
+    (hX.stageLocalSeq hL 𝔫 m).Ω i ⊆ (hX.stageLocalSeq hL 𝔫 (m + 1)).Ω i := by
+  simp only [stageLocalSeq, DomainSeq.localisedSeq_Ω, stageSeq_Ω]
+  refine inter_subset_inter ?_ subset_rfl
+  rcases eq_or_ne i (P.oldOrder n + m + 1) with rfl | hi
+  · rw [stageΩ_succ_self, stageΩ_of_gt (Nat.lt_succ_self _)]
+    exact hX.Ω_subset_reducedΩ _
+  · rw [stageΩ_succ_of_ne hi]
+
 /-- **The bonds of the layers of the sequence of a stage which are not bonds of `𝖻(D_j)` are bonds
 of the layers of the next sequence** (Core, `def:label-data`(iii)), for the sequences localised to
 `X`.  A bond of the layer `j` with an end in `D_j` which meets `Ω_{j+1}` would have an end outside
@@ -135,14 +149,10 @@ theorem IsSmallOld.mem_layerBonds_stageLocalSeq_succ (hL : 28 ≤ C.L) {G : Gaug
         b ∈ C.bondsMeeting i hi (ℓ.Ω (P.oldOrder n + m + 1))) :
     b ∈ (hX.stageLocalSeq hL 𝔫 (m + 1)).layerBonds i hi := by
   rw [DomainSeq.mem_layerBonds] at hb ⊢
-  simp only [stageLocalSeq, DomainSeq.localisedSeq_Ω, stageSeq_Ω, mem_inter] at hb ⊢
   obtain ⟨h₀, h₁, h₂⟩ := hb
-  have hsub (l : ℕ) : ℓ.stageΩ P X m l ⊆ ℓ.stageΩ P X (m + 1) l := by
-    rcases eq_or_ne l (P.oldOrder n + m + 1) with rfl | hl
-    · rw [stageΩ_succ_self, stageΩ_of_gt (Nat.lt_succ_self _)]
-      exact hX.Ω_subset_reducedΩ _
-    · rw [stageΩ_succ_of_ne hl]
-  refine ⟨h₀.imp (fun h ↦ ⟨hsub i h.1, h.2⟩) fun h ↦ ⟨hsub i h.1, h.2⟩, ?_⟩
+  have hsub := hX.stageLocalSeq_Ω_subset_succ hL 𝔫 m i
+  refine ⟨h₀.imp (@hsub _) (@hsub _), ?_⟩
+  simp only [stageLocalSeq, DomainSeq.localisedSeq_Ω, stageSeq_Ω, mem_inter] at h₁ h₂ ⊢
   rcases ne_or_eq (i + 1) (P.oldOrder n + m + 1) with hij | hij
   · rw [stageΩ_succ_of_ne hij]
     exact ⟨h₁, h₂⟩
@@ -271,6 +281,38 @@ theorem localMinimiser_congr {P : OperationParams} {X : Finset (C.pi n ℓ.ord_l
     ((CubeGrid.isUnion_unionSites X).of_dvd (C.cells_side_dvd_pi ℓ.ord_le))
     (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) DomainSeq.localisedSeq_Ω_one_subset
 
+/-- **The data of a stage on the common bonds** (Core, `def:label-data`(iii)): a bond of a layer of
+`𝒮^X_m` is a bond of `𝖻(D_j)`, `j = h + m`, or it is a bond of the same layer of `𝒮^X_{m+1}`, on
+which the step from `m + 1` to `m` does not change the data.  In the second case it meets `Ω_{j+1}`
+if it is a bond of `T^{(j)}` which meets `D_j`. -/
+theorem mem_stageFineBonds_or_realStageStep_apply {P : OperationParams}
+    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
+    (𝔫 : StageNumbers C G)
+    {m : ℕ} (hm : P.oldOrder n + m < n)
+    (B : (ℓ.stageCoordinateSets P X (P.oldOrder n + m) hm).starBonds →
+      GaugeGroup.LieSpace 𝔫.cubeTest.hG)
+    (V : Data G C.toScales) {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)}
+    (hb : b ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds i hi) :
+    (∃ h : i = P.oldOrder n + m, (h ▸ b) ∈ ℓ.stageFineBonds P X (P.oldOrder n + m) hm) ∨
+      (i = P.oldOrder n + m →
+        b ∈ C.bondsMeeting i hi (ℓ.stageDomain P X (P.oldOrder n + m)) →
+          b ∈ C.bondsMeeting i hi (ℓ.Ω (P.oldOrder n + m + 1))) ∧
+      b ∈ (hX.stageLocalSeq hL 𝔫 (m + 1)).layerBonds i hi ∧
+        hX.realStageStep hL 𝔫 m hm B V i b.1 b.2 = V i b.1 b.2 := by
+  by_cases h : i = P.oldOrder n + m →
+      b ∈ C.bondsMeeting i hi (ℓ.stageDomain P X (P.oldOrder n + m)) →
+        b ∈ C.bondsMeeting i hi (ℓ.Ω (P.oldOrder n + m + 1))
+  · refine .inr ⟨h, hX.mem_layerBonds_stageLocalSeq_succ hL 𝔫 hm hi hb h, ?_⟩
+    rcases eq_or_ne i (P.oldOrder n + m) with rfl | hij
+    · refine stageFieldData_apply_of_notMem fun hmem ↦ ?_
+      rw [hX.fine_stageCoordinateSets] at hmem
+      have h' := mem_stageFineBonds.1 ((mem_map' _).1 hmem)
+      exact h'.2 (h rfl h'.1)
+    · exact congrFun₂ (stageFieldData_of_ne hij) _ _
+  · simp only [Classical.not_imp] at h
+    obtain ⟨rfl, h⟩ := h
+    exact .inl ⟨rfl, mem_stageFineBonds.2 h⟩
+
 variable {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
   (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
 
@@ -356,23 +398,9 @@ theorem realStageStep_eqOnLayers {m : ℕ} (hm : P.oldOrder n + m < n) (V : Data
       rw [stageNext_eq_stageNewData]
       exact stageLocalData_stageNewData_apply_of_mem_fixedBonds hS hX hL hm V _ hb
   refine ⟨fun i hi b hb hb₁ hb₂ ↦ ?_⟩
-  by_cases hbf : i = P.oldOrder n + m →
-      b ∈ C.bondsMeeting i hi (ℓ.stageDomain P.toOperationParams X (P.oldOrder n + m)) →
-        b ∈ C.bondsMeeting i hi (ℓ.Ω (P.oldOrder n + m + 1))
-  · -- the common bonds
-    rw [← hX.stageLocalData_stageNext_apply hL 𝔫 hm V hi hb hbf]
-    refine Eq.trans ?_ (hW.layer i hi b (hX.mem_layerBonds_stageLocalSeq_succ hL 𝔫 hm hi hb hbf)
-      hb₁ hb₂)
-    rcases eq_or_ne i (P.oldOrder n + m) with rfl | hij
-    · refine stageFieldData_apply_of_notMem fun hmem ↦ ?_
-      rw [hX.fine_stageCoordinateSets] at hmem
-      have h := mem_stageFineBonds.1 ((mem_map' _).1 hmem)
-      exact h.2 (hbf rfl h.1)
-    · exact congrFun₂ (stageFieldData_of_ne hij) _ _
+  rcases hX.mem_stageFineBonds_or_realStageStep_apply hL 𝔫 hm
+      (hX.stageScaledCoordinate hL 𝔫 m hm V) W hi hb with ⟨rfl, hbf'⟩ | ⟨hbf, hb', heq⟩
   · -- the bonds of `𝖻(D_j)`
-    simp only [Classical.not_imp] at hbf
-    obtain ⟨rfl, hbf⟩ := hbf
-    have hbf' := (mem_stageFineBonds (hj := hm)).2 hbf
     have hfine : (b.1, b.2.cast (ℓ.cellNum_eq_of_lt hm)) ∈
         (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).fine := by
       rw [hX.fine_stageCoordinateSets]
@@ -381,6 +409,9 @@ theorem realStageStep_eqOnLayers {m : ℕ} (hm : P.oldOrder n + m < n) (V : Data
     refine (stageFieldData_apply_of_mem hfine).trans ((congrFun hcoord _).trans ?_)
     refine (GField.cast_apply_cast (ℓ.cellNum_eq_of_lt hm) _ b.1 b.2).trans ?_
     exact (hX.stageLocalData_of_mem hL 𝔫 hi (mem_sdiff.1 hbf').1).symm
+  · -- the common bonds
+    exact heq.trans ((hW.layer i hi b hb' hb₁ hb₂).trans
+      (hX.stageLocalData_stageNext_apply hL 𝔫 hm V hi hb hbf))
 
 variable (V : Data G C.toScales) (hP : 2 * P.aStar ≤ c)
   (hδ : ∀ j, P.oldOrder n ≤ j → j < n → P.δ' j ≤ c)

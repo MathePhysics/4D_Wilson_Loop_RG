@@ -30,6 +30,8 @@ of the gauged move of the configuration before it on the outer ones.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.firstConfig_centre`, `.secondConfig_centre`,
   `.thirdConfig_centre`: at the real part of the pair, at vanishing forms and at the fields of the
   centre, the three configurations are the minimal configurations of the regular data.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.gluedLabelData_eq`: the data `𝖵^{(0)}` have a value at a
+  bond if the parts of which they are formed have it.
 
 ## Implementation notes
 
@@ -169,6 +171,23 @@ theorem gluedLabelData_of_notMem
   rw [gluedLabelData, ite_eq_right fun h' ↦ hF h'.2, dite_eq_right]
   rintro ⟨X, hX, _, h⟩
   exact hb X hX h
+
+/-- **The data of the label are `t` at a bond**, if the field of the label, the data of the
+component and the averages are, each where the data of the label are given by it (Core,
+`def:chain-pair`(i)). -/
+theorem AreSmallOld.gluedLabelData_eq (h𝒳 : ℓ.AreSmallOld P 𝒳) {t : α}
+    (h₁ : b ∈ C.bondsMeeting i hi (ℓ.chainNbhd P (ℓ.componentsIn 𝒳 Y₁) 1) → F i b.1 b.2 = t)
+    (h₂ : ∀ X ∈ ℓ.componentsIn 𝒳 Y₁, b ∈ C.bondsWithin i hi (ℓ.componentInterior X) →
+      VX X i b.1 b.2 = t)
+    (h₃ : (∀ X ∈ ℓ.componentsIn 𝒳 Y₁, b ∉ C.bondsWithin i hi (ℓ.componentInterior X)) →
+      A i b.1 b.2 = t) : ℓ.gluedLabelData P 𝒳 Y₁ F VX A i b.1 b.2 = t := by
+  by_cases hF : b ∈ C.bondsMeeting i hi (ℓ.chainNbhd P (ℓ.componentsIn 𝒳 Y₁) 1)
+  · rw [gluedLabelData_of_mem_chainNbhd hF, h₁ hF]
+  by_cases h : ∃ X ∈ ℓ.componentsIn 𝒳 Y₁, b ∈ C.bondsWithin i hi (ℓ.componentInterior X)
+  · obtain ⟨X, hX, hb⟩ := h
+    rw [h𝒳.gluedLabelData_of_mem_componentInterior hX hF hb, h₂ X hX hb]
+  push Not at h
+  rw [gluedLabelData_of_notMem hF h, h₃ h]
 
 /-- The data of the label commute with a map of the values, such as the embedding of `G`. -/
 theorem map_gluedLabelData {β : Type*} (f : α → β) (μ : Fin 4) (y : Site (C.cellNum i)) :

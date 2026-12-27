@@ -20,8 +20,10 @@ of the averages of `U_n`, which are the data of the label there, the two labels 
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.exists_labelData_apply_eq`: under them the data of the
-  label in the component are the data of the label at the pair of the new background.
+* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.exists_complexAverages_eq_stageData`: the averages of
+  `U_n` on the outer bonds of a component are the field of the last stage.
+* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.exists_labelData_apply_eq`: the data of the label in a
+  component are the data of the label at the pair of the new background.
 * `CoreLean.WilsonLoop.Label.RChoice.ThirdLinkHyp.pairLabelData_eq`: `𝖵^{(0)}[U_n]` is the data of
   the label on all inner bonds.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.gaugedMove_eq_backgroundField`: the gauged move of
@@ -79,6 +81,42 @@ section Component
 
 variable [NeZero N] {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
 
+/-- **The averages of the new background on the outer bonds of a component** (Core, the proof of
+`prop:chain-real`, for `lem:label-data-background`): there is `c > 0`, depending on `G`, `r` and
+`L`, such that under (H1)-(H3) and `thm:minimiser` on `W⁺ ∪ 𝒵`, for `B₃ε₁ ≤ c` and a continuation
+`U` of the new background, the averages of `U_n` at the bonds of `T^{(n)}` in `X` with no end in
+`Λ_X` are the field `V^{(N)}` of the last stage, if this is the datum `V` of the term there. -/
+theorem RChoice.ChainHyp.exists_complexAverages_eq_stageData {r : ℝ} (hr : G.IsLogRadius r)
+    (L : ℕ) :
+    ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+      {𝔟 : BoundaryParams C G}, 𝔟.r = r → ∀ {hL : 28 ≤ C.L} {ρ : ℓ.RChoice}
+      {hρ : ρ.TreatsSmallOld P.toOperationParams} {K' : MinimiserConstants G 𝔟.r C.L}
+      {Kd : BackgroundFieldNumbers} {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ}
+      {V W₀ V₀ : Data G C.toScales} {VΛ Vn : GField G (C.cellNum n)}
+      (_ : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn), K'.IsMinimalOrbit 𝔟.hr 𝔟.hG →
+      K'.B₃ * ε₁ ≤ c → ∀ {U : GField G C.size},
+      restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔟 hL hρ V Vn →
+      ∀ {X : Finset (C.pi n ℓ.ord_le).Idx}, X ∈ ρ.treated →
+      (∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.treatedBox P.toOperationParams X),
+          ℓ.stageData P.toOperationParams X 𝔟.hr V₀ P.depth n b.1 b.2 = V n b.1 b.2) →
+      ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.treatedBox P.toOperationParams X), C.complexAverages U.toConfig n b.1 b.2 =
+          ℓ.stageData P.toOperationParams X 𝔟.hr V₀ P.depth n b.1 b.2 := by
+  obtain ⟨c, hc, havg⟩ := exists_hasChainBoxAverages hr L
+  refine ⟨c, hc, fun {C} hCL {n ℓ P 𝔟} h𝔟 {hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ V₀ VΛ Vn} H hK hεc {U} hU
+    {X} hX hV b hb ↦ ?_⟩
+  have hin : b ∈ C.bondsWithin n ℓ.ord_le (ℓ.treatedRegion ρ.treated) :=
+    Scales.bondsWithin_mono (unionSites_subset_treatedRegion hX) (Scales.mem_outerBonds.1 hb).1
+  have hΛ := hρ.notMem_bondsMeeting_treatedBoxRegion hX hb
+  have hbZ := Scales.mem_bondsWithin.1 hin
+  have hbn : b ∈ (hρ.chainNewSeq hL).layerBonds n ℓ.ord_le := by
+    rw [DomainSeq.mem_layerBonds]
+    simp [AreSmallOld.chainNewSeq_Ω, chainNewΩ, hbZ.1]
+  rw [hV b hb, havg hCL h𝔟 H hK hεc hU n ℓ.ord_le b hbn
+    (Scales.bondsWithin_mono subset_union_right hin) fun h ↦ hΛ (mem_chainBoxBonds.1 h).2,
+      chainBoxData_of_notMem ℓ.ord_le hΛ]
+
 /-- **The data of the label in a component at the new background** (Core,
 `lem:label-data-background` in the proof of `prop:chain-real`): under (H1)-(H3) and `thm:minimiser`
 on `W⁺ ∪ 𝒵`, at a continuation `U` of the new background, the data `𝖵^{(0)}_X[U_n]` are `V₀` on the
@@ -86,9 +124,9 @@ bonds of the layers of the label with both ends in `X^{∼-1}`.  Here `V₀` are
 `V` those of the term, equal to the field `V^{(N)}` of the last stage on the bonds of `T^{(n)}` in
 `X` with no end in `Λ_X` (`def:successive-sequences`(ii); `CoreTerm.HasStageField` for a term), and
 the reference field of the box is `V_0[U_n]`.  The averages of `U_n` on these bonds are its data
-(`exists_hasChainBoxAverages`), which is `V` there.  The centre `z` of the box is free: any `z` at
-whose reference field the hypotheses `LabelDataHyp` hold will do, as `Z` is formed with the same
-field. -/
+(`exists_complexAverages_eq_stageData`), which is `V` there.  The centre `z` of the box is free: any
+`z` at whose reference field the hypotheses `LabelDataHyp` hold will do, as `Z` is formed with the
+same field. -/
 theorem RChoice.ChainHyp.exists_labelData_apply_eq {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
       {𝔫 : StageNumbers C G}, 𝔫.cubeTest.r = r → ∀ {hL : 28 ≤ C.L} {ρ : ℓ.RChoice}
@@ -119,26 +157,11 @@ theorem RChoice.ChainHyp.exists_labelData_apply_eq {r : ℝ} (hr : G.IsLogRadius
         b ∈ C.bondsWithin i hi (ℓ.componentInterior X) →
           (hρ X hX).pairLabelData hL 𝔫 Z Z.data.toComplex Z.coord.toForms 0 i b.1 b.2 =
             (V₀ i b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
-  obtain ⟨c, hc, havg⟩ := exists_hasChainBoxAverages hr L
+  obtain ⟨c, hc, havg⟩ := exists_complexAverages_eq_stageData hr L
   refine ⟨c, hc, fun {C} hCL {n ℓ P 𝔫} h𝔫 {hL ρ hρ K' Kd K ε₁ α₀ α₁ c' V W₀ V₀ F VΛ Vn eMc}
     H hc' hp hS h𝔱 hκ hκ' hP hδ hεc {U} hU {X} hX {R s z A Z} hV hD hZ i hi b hb hbX ↦ ?_⟩
-  have hin : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-      (ℓ.treatedBox P.toOperationParams X),
-        b ∈ C.bondsWithin n ℓ.ord_le (ℓ.treatedRegion ρ.treated) ∧
-          b ∉ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P.toOperationParams ρ.treated) :=
-    fun b hb ↦ ⟨Scales.bondsWithin_mono (unionSites_subset_treatedRegion hX)
-      (Scales.mem_outerBonds.1 hb).1, hρ.notMem_bondsMeeting_treatedBoxRegion hX hb⟩
-  have hVn : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-      (ℓ.treatedBox P.toOperationParams X), C.complexAverages U.toConfig n b.1 b.2 =
-        ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V₀ P.depth n b.1 b.2 := fun b hb ↦ by
-    have hbZ := Scales.mem_bondsWithin.1 (hin b hb).1
-    have hbn : b ∈ (hρ.chainNewSeq hL).layerBonds n ℓ.ord_le := by
-      rw [DomainSeq.mem_layerBonds]
-      simp [AreSmallOld.chainNewSeq_Ω, chainNewΩ, hbZ.1]
-    rw [hV b hb, havg hCL h𝔫 H hS.isMinimalOrbit hεc hU n ℓ.ord_le b hbn
-      (Scales.bondsWithin_mono subset_union_right (hin b hb).1) fun h ↦
-        (hin b hb).2 (mem_chainBoxBonds.1 h).2, chainBoxData_of_notMem ℓ.ord_le (hin b hb).2]
-  exact hp.pairLabelData_newBackground (hρ X hX) hL hc' hS h𝔱 hκ hκ' hP hδ hVn hD hZ hi hb hbX
+  exact hp.pairLabelData_newBackground (hρ X hX) hL hc' hS h𝔱 hκ hκ' hP hδ
+    (havg hCL h𝔫 H hS.isMinimalOrbit hεc hU hX hV) hD hZ hi hb hbX
 
 end Component
 
@@ -171,46 +194,12 @@ theorem RChoice.ThirdLinkHyp.pairLabelData_eq (H₀ : ThirdLinkHyp hρ 𝔟 hL �
     (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi)
     (hbY : b ∈ C.bondsWithin i hi (Y₁ ∩ ℓ.chainNewSupport ρ.treated)) :
     Z.pairLabelData P ρ.treated A Y₁ i b.1 b.2 = V₀ i b.1 b.2 := by
-  rw [ChainCentre.pairLabelData]
-  by_cases h₁ : b ∈ C.bondsMeeting i hi (ℓ.chainNbhd P (ℓ.componentsIn ρ.treated Y₁) 1)
-  · rw [gluedLabelData_of_mem_chainNbhd h₁, Data.toComplex_apply, hF i hi b hb h₁]
-  by_cases h₂ : ∃ X ∈ ℓ.componentsIn ρ.treated Y₁, b ∈ C.bondsWithin i hi (ℓ.componentInterior X)
-  · obtain ⟨X, hX, hbX⟩ := h₂
-    rw [hρ.gluedLabelData_of_mem_componentInterior hX h₁ hbX]
-    exact hlabel X hX i hi b hb hbX
-  push Not at h₂
-  rw [gluedLabelData_of_notMem h₁ h₂, hconf]
-  have hbY' := Scales.mem_bondsWithin.1 hbY
-  have hends : ∀ y, (y = b.2 ∨ y = b.2 + unit _ b.1) →
-      (C.cells i hi).centre y ∈ Y₁ ∩ ℓ.chainNewSupport ρ.treated := by
-    rintro y (rfl | rfl)
-    exacts [hbY'.1, hbY'.2]
-  have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds (D := ℓ.toDomainSeq)
-    (ℓ.Ω_of_lt (n + 1) n.lt_succ_self) hb
-  -- the ends in the components lie in `Ω_n`
-  have hΩ : ∀ y, (y = b.2 ∨ y = b.2 + unit _ b.1) →
-      (C.cells i hi).centre y ∈ ℓ.treatedRegion ρ.treated → (C.cells i hi).centre y ∈ ℓ.Ω n := by
-    intro y hy hyZ
-    obtain ⟨X, hX, hyX⟩ := mem_treatedRegion.1 hyZ
-    exact (hρ X hX).mem_Ω_of_notMem_bondsWithin_componentInterior hin
-      (h₂ X (mem_componentsIn.2 ⟨hX, hY X hX ⟨_, mem_inter.2 ⟨hyX, (mem_inter.1 (hends y hy)).1⟩⟩⟩))
-      hy hyX
-  have hplus : ∀ y, (y = b.2 ∨ y = b.2 + unit _ b.1) →
-      (C.cells i hi).centre y ∈ ℓ.supportPlus := by
-    intro y hy
-    rcases mem_union.1 (mem_inter.1 (hends y hy)).2 with h | h
-    · exact h
-    · have h1 : 1 ≤ n := by
-        obtain ⟨X, hX, -⟩ := mem_treatedRegion.1 h
-        exact (Nat.zero_le _).trans_lt (hρ X hX).oldOrder_lt
-      exact ℓ.hasCollar_supportPlus.Ω_one_subset (ℓ.toDomainSeq.Ω_anti h1 (hΩ y hy h))
-  have hold := hρ.mem_layerBonds_chainOldSeq_of_mem_Ω hL hb hΩ
-  have hnew := hρ.mem_layerBonds_chainNewSeq_of_mem_Ω hL hb hΩ
-  have hΛ := hρ.notMem_bondsMeeting_treatedBoxRegion_of_mem_Ω hΩ
-  rw [hU i hi b hnew (Scales.bondsWithin_mono inter_subset_right hbY) fun h ↦
-      hΛ (mem_chainBoxBonds.1 h).2, chainBoxData_of_notMem hi hΛ,
-    H₀.data_eq i hi b hb hold (Scales.mem_bondsWithin.2 ⟨hplus _ (Or.inl rfl),
-      hplus _ (Or.inr rfl)⟩)]
+  refine hρ.gluedLabelData_eq (hi := hi) (fun h₁ ↦ ?_) (fun X hX hbX ↦ hlabel X hX i hi b hb hbX)
+    fun h ↦ ?_
+  · rw [Data.toComplex_apply, hF i hi b hb h₁]
+  obtain ⟨hold, hnew, hΛ, hplus⟩ := hρ.mem_layerBonds_of_notMem_componentInterior hL hY hb hbY h
+  rw [hconf, hU i hi b hnew (Scales.bondsWithin_mono inter_subset_right hbY) fun h ↦
+      hΛ (mem_chainBoxBonds.1 h).2, chainBoxData_of_notMem hi hΛ, H₀.data_eq i hi b hb hold hplus]
 
 /-- **On a domain the gauged move of the third link is the background of the label** (Core, the
 proof of `prop:chain-real`: "on the outer bonds of `Y₁`, which do not meet `𝒲₂`, `𝒢(𝐇₁; c₂) =

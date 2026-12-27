@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ChainCollars
 public import CoreLean.WilsonLoop.Core.ChainLabelData
 public import CoreLean.WilsonLoop.Core.ChainNumbers
 public import CoreLean.WilsonLoop.Core.ChainRealThird
@@ -18,13 +19,16 @@ third, and the data of the label in the components are those of `def:label-data`
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.Label.IsChainDomains`: the domains `Y₁, Y₂, Y₃` of `def:chain-pair`.
 * `CoreLean.WilsonLoop.Label.RChoice.IsNewBackgroundArguments`: the arguments of the chain at the
   pair of the new background, with the forms of the identities.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.exists_chainConfig_eq`: `prop:chain-real`.
+* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.exists_chainConfig_eq_of_isCentreFor`:
+  `prop:chain-real`, for given regular centres of the links.  Such centres exist, and the statement
+  without them is `RChoice.ChainHyp.exists_chainConfig_eq` in `Core/ChainCentreExists.lean`.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.oldField_eq_of_labelDataHyp`: the field `F` of the label is
+  `V₀` near the components in `Y₁`.
 
 ## Implementation notes
 
@@ -42,9 +46,8 @@ third, and the data of the label in the components are those of `def:label-data`
   carry over to the transformed fields: those on `U_n`, `U_{n,Λ}` and `B_1`
   (`RChoice.ChainInvariantHyp`), and those of `lem:third-link-identity` but for the bound `α₁`.
   What is not shown is asked at the transformed fields: the regularity of `𝖵^c` and
-  `U_{1,2} ∈ 𝔘(α₀)` (`RChoice.ChainCutHyp`), the bound `α₁`, which is not gauge invariant, and the
-  regular centres of the second and the third link.  `Core/ChainAtGaugedBackground.lean` applies the
-  proposition there.
+  `U_{1,2} ∈ 𝔘(α₀)` (`RChoice.ChainCutHyp`) and the bound `α₁`, which is not gauge invariant.
+  `Core/ChainAtGaugedBackground.lean` applies the proposition there.
 * **The numbers.**  The theorems which the chain uses hold at the numbers
   (`MinimiserConstants.IsChainNumbers`); there are such numbers, chosen together
   (`MinimiserConstants.eventually_isChainNumbers`).  Among their properties is `B₃ a^v_1 ≤ c`, by
@@ -69,28 +72,6 @@ namespace CoreLean.WilsonLoop.Label
 open SupportField
 
 variable {N : ℕ} {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : GaugeGroup N}
-
-/-- **The domains of the chain at a pair** (Core, `def:chain-pair`) for the treated components `𝒳`:
-`Y₂` and `Y₃` are unions of cubes of `π_n`, and `Y₁` is a union of cubes of the grid of the side
-`L M_c a_n`.  The Core's `Y₁` is a union of cubes of `π_n`, whose side is `M a_n`, or of the side
-`(M/L)a_n`; by `M ≥ L² M_c` such a set is a union of cubes of the side `L M_c a_n`.  `Y₁` contains
-the components which it meets.  Of the conditions `Y₁^∼ ⊂ Y₂`, `Y₂^∼ ⊂ Y₃` the inclusions are enough
-here, and the connectedness is not used. -/
-structure IsChainDomains (ℓ : Label C n) (𝔟 : BoundaryParams C G)
-    (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (Y₁ Y₂ Y₃ : Finset (Site C.size)) : Prop where
-  /-- `Y₁` is a union of cubes of the side `L M_c a_n`. -/
-  isUnion₁ : (C.grid (𝔟.eMc + 1 + n) (𝔟.eMc_add_one_add_le ℓ.ord_le)).IsUnion Y₁
-  /-- `Y₂` is a union of cubes of `π_n`. -/
-  isUnion₂ : (C.pi n ℓ.ord_le).IsUnion Y₂
-  /-- `Y₃` is a union of cubes of `π_n`. -/
-  isUnion₃ : (C.pi n ℓ.ord_le).IsUnion Y₃
-  /-- `Y₁` contains the treated components which it meets. -/
-  unionSites_subset : ∀ X ∈ 𝒳, ((C.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty →
-    (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁
-  /-- `Y₁ ⊆ Y₂`. -/
-  subset₁₂ : Y₁ ⊆ Y₂
-  /-- `Y₂ ⊆ Y₃`. -/
-  subset₂₃ : Y₂ ⊆ Y₃
 
 variable [CompactSpace G.carrier] [NeZero N]
 
@@ -120,18 +101,40 @@ structure RChoice.IsNewBackgroundArguments {P : OperationParams} (ρ : ℓ.RChoi
   /-- `𝐇₁ = 𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2})`. -/
   form₁_eq : A.form₁ = ℓ.thirdLinkForm 𝔟 V₀ (hρ.chainCutField 𝔟 hL V W₀) (2 * α₁) K.a₅
 
-/-- **The chain at the new background** (Core, `prop:chain-real`): there is `c > 0`, depending on
-`G`, `r` and `L`, with the following property.  Let the hypotheses of `lem:third-link-identity` hold
-(`ChainHyp`, `ThirdLinkHyp`), let the numbers be those of the chain (`IsChainNumbers`, with
-`B₃ a^v_1 ≤ c`) and those of the operation (`IsStageSetting`, with `thm:minimiser`), let the domains
-be as in `def:chain-pair`, and let `Π^Θ_X` not vanish in the components `X ⊆ Y₁`, with the
-hypotheses of `lem:label-data-background` (`LabelDataHyp`).  Let the averages of `U_{n,Λ}`, `U_1`
+omit [NeZero N] in
+/-- **The field of the label is `V₀`** on the bonds of the layers of the label with an end in
+`W_h^{∼1}` for a component `X ⊆ Y₁` (Core, `def:chain-pair`(i)), if it is so in every component
+(`IsSmallOld.LabelDataHyp`). -/
+theorem AreSmallOld.oldField_eq_of_labelDataHyp {P : ROperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
+    {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {R : SignedPerm (Fin 4)} {s : ℝ}
+    {V₀ F : Data G C.toScales} {Θ : Finset (C.pi n ℓ.ord_le).Idx → (j : ℕ) → Form1 N (C.cellNum j)}
+    {B : Finset (C.pi n ℓ.ord_le).Idx → ComplexData N C.toScales} {Y₁ : Finset (Site C.size)}
+    (hD : ∀ X (hX : X ∈ ℓ.componentsIn 𝒳 Y₁),
+      (h𝒳 X (mem_componentsIn.1 hX).1).LabelDataHyp hL 𝔫 R s V₀ F (Θ X) (B X)) :
+    ∀ i hi, ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
+      b ∈ C.bondsMeeting i hi (ℓ.chainNbhd P.toOperationParams (ℓ.componentsIn 𝒳 Y₁) 1) →
+        F i b.1 b.2 = V₀ i b.1 b.2 := fun i hi b hb hbW ↦ by
+  rcases Scales.mem_bondsMeeting.1 hbW with h | h <;>
+    obtain ⟨X, hX, hx⟩ := mem_chainNbhd.1 h
+  · exact (hD X hX).oldField_eq i hi b hb (Scales.mem_bondsMeeting.2 (.inl hx))
+  · exact (hD X hX).oldField_eq i hi b hb (Scales.mem_bondsMeeting.2 (.inr hx))
+
+/-- **The chain at the new background, for given centres** (Core, `prop:chain-real`, which "holds
+for every regular centre of the links in whose polydiscs" the averages lie; for the centres which
+exist see `exists_chainConfig_eq`): there is `c > 0`, depending on `G`, `r` and `L`, with the
+following property.  Let the hypotheses of `lem:third-link-identity` hold (`ChainHyp`,
+`ThirdLinkHyp`), let the numbers be those of the chain (`IsChainNumbers`, with `B₃ a^v_1 ≤ c`) and
+those of the operation (`IsStageSetting`, with `thm:minimiser`), let the domains be as in
+`def:chain-pair`, and let `Π^Θ_X` not vanish in the components `X ⊆ Y₁`, with the hypotheses of
+`lem:label-data-background` (`LabelDataHyp`).  Let the averages of `U_{n,Λ}`, `U_1`
 and `U^{(0)}_n` on the layers of the localised sequences be regular with constants `ε₃, ε₂, ε`, at
 regular centres of the links in whose polydiscs they lie (`DomainSeq.IsCentreFor`); the constants
 are then at most `a^v_1`.  At the arguments of the new background, with the data of `def:label-data`
 in the components, `c₃`, `c₂` and `c₁` are the restrictions of `U_{n,Λ}`, `U_1` and `U^{(0)}_n`, to
 `Y₃ ∩ (W⁺ ∪ 𝒵)`, `Y₂ ∩ (𝒴 ∩ W⁺)` and `Y₁ ∩ (W⁺ ∪ 𝒵)`. -/
-theorem RChoice.ChainHyp.exists_chainConfig_eq {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
+theorem RChoice.ChainHyp.exists_chainConfig_eq_of_isCentreFor {r : ℝ} (hr : G.IsLogRadius r)
+    (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
       {𝔫 : StageNumbers C G}, 𝔫.cubeTest.r = r → ∀ {hL : 28 ≤ C.L} {ρ : ℓ.RChoice}
       {hρ : ρ.TreatsSmallOld P.toOperationParams}
@@ -146,8 +149,8 @@ theorem RChoice.ChainHyp.exists_chainConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
       K'.IsChainNumbers 𝔫.cubeTest.hr 𝔫.cubeTest.hG PN Kd K c c' →
       K'.IsStageSetting 𝔫.cubeTest.hr 𝔫.cubeTest.hG eMc c' 𝔫 P n →
       -- the domains, and the averages of the members
-      ∀ {Y₁ Y₂ Y₃ : Finset (Site C.size)},
-      ℓ.IsChainDomains 𝔫.toBoundaryParams ρ.treated Y₁ Y₂ Y₃ →
+      ∀ {Y₁ Y₂ Y₃ Y : Finset (Site C.size)},
+      ℓ.IsChainDomains 𝔫.toBoundaryParams ρ.treated Y₁ Y₂ Y₃ Y →
       ∀ {ε ε₂ ε₃ : ℝ} {Z : ℓ.ChainCentre G},
       (hρ.newSeqOn 𝔫.toBoundaryParams hL Y₃).IsCentreFor 𝔫.cubeTest.hr 𝔫.cubeTest.hG
         (Y₃ ∩ ℓ.chainNewSupport ρ.treated) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
@@ -198,7 +201,7 @@ theorem RChoice.ChainHyp.exists_chainConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
   obtain ⟨c₄, hc₄, h₄⟩ := RChoice.ChainHyp.exists_labelData_apply_eq hr L
   refine ⟨min (min c₁ c₂) (min c₃ c₄), lt_min (lt_min hc₁ hc₂) (lt_min hc₃ hc₄),
     fun {C} hCL {n ℓ P 𝔫} h𝔫 {hL ρ hρ K' Kd K ε₁ α₀ α₁ c' V W₀ V₀ VΛ Vn eMc} H H₀ hα₀ hα₁ hn
-      {PN} hN hO {Y₁ Y₂ Y₃} hY {ε ε₂ ε₃ Z} hZ₃ hZ₂ hZ₁ {U} hU {R s z Θ ZX} hV hD hZX {A} hA hAX ↦
+      {PN} hN hO {Y₁ Y₂ Y₃ Y} hY {ε ε₂ ε₃ Z} hZ₃ hZ₂ hZ₁ {U} hU {R s z Θ ZX} hV hD hZX {A} hA hAX ↦
       ?_⟩
   -- the constants of the data are at most `a^v_1`, hence small
   have hsmall {ε : ℝ} (hε : ε ≤ 𝔫.cubeTest.a₁v) :
@@ -214,13 +217,7 @@ theorem RChoice.ChainHyp.exists_chainConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
   have h𝔱 := hO.usesMeanTransports
   have hsec := h₂ hCL h𝔫 H hK' hS h𝔱 hY.isUnion₂ hY.isUnion₃ hY.subset₂₃ hε₁c.1.2 hε₃c.1.2 hε₂c.1.2
     hU hZ₃ hZ₂ hA.config_eq hA.boxField_eq hA.cutReference_eq hA.form₃_eq hA.form₂_eq
-  have hF : ∀ i hi, ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
-      b ∈ C.bondsMeeting i hi (ℓ.chainNbhd P.toOperationParams (ℓ.componentsIn ρ.treated Y₁) 1) →
-        Z.oldField i b.1 b.2 = V₀ i b.1 b.2 := fun i hi b hb hbW ↦ by
-    rcases Scales.mem_bondsMeeting.1 hbW with h | h <;>
-      obtain ⟨X, hX, hx⟩ := mem_chainNbhd.1 h
-    · exact (hD X hX).oldField_eq i hi b hb (Scales.mem_bondsMeeting.2 (.inl hx))
-    · exact (hD X hX).oldField_eq i hi b hb (Scales.mem_bondsMeeting.2 (.inr hx))
+  have hF := hρ.oldField_eq_of_labelDataHyp hD
   refine ⟨h₁ hCL h𝔫 H hK' hS h𝔱 hY.isUnion₃ hε₁c.1.1 hε₃c.1.1 hU hZ₃ hA.config_eq hA.boxField_eq
     hA.form₃_eq, hsec, h₃ hCL h𝔫 H H₀ hα₀ hα₁ hn hK'
     hN.toIsExpansionNumbers h𝔱 hY.isUnion₁ hY.unionSites_subset hY.subset₁₂ hε₁c.2.1 hεc.2.1 hU hZ₁

@@ -10,13 +10,15 @@ The regular data of a link of the chain are, on the outer bonds, the averages of
 from which the link starts (`def:chain-pair`(iii)–(v) of the Core,
 `Continuum Limit Drafts/BALABAN_CORE.tex`).  The next configuration is the gauged move of that one.
 Here the averages of the two are compared, by `eq:background-bounds`, `lem:gauged-bound` and
-`prop:relative-average-order`(vi) in the form of `DomainSeq.exists_complexAxialMinimiser_near`.
+`prop:relative-average-order`(vi) in the form of `DomainSeq.exists_gaugedMove_near`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.DomainSeq.exists_bondDeviation_averages_le`: a gauge field which is, on the
-  blocks of a bond, the minimiser in the axial gauge at data near those of a base has there an
-  average near that of the base.
+* `CoreLean.WilsonLoop.DomainSeq.exists_bondDeviation_averages_gaugedMove_le`: a gauge field which
+  is, on the blocks of a bond, the gauged move of a base by a small form has there an average near
+  that of the base.
+* `CoreLean.WilsonLoop.DomainSeq.exists_bondDeviation_averages_le`: the case of the minimiser in the
+  axial gauge at data near those of a base.
 * `CoreLean.WilsonLoop.DomainSeq.exists_bondDeviation_averages_field_le`: at a regular centre for
   `F`, the averages of the field of the centre are near those of `F`.
 * `CoreLean.WilsonLoop.DomainSeq.realLinkData_deviationOnLayersLe`: the regular data of a link are
@@ -36,29 +38,35 @@ open scoped Matrix.Norms.L2Operator
 
 namespace CoreLean.WilsonLoop.DomainSeq
 
-open RetainedVariational SequenceIndex SupportField
+open RetainedVariational SequenceIndex SupportField WalkLocal
 
 variable {N : ℕ} {G : GaugeGroup N} {r : ℝ} {S : Scales} {e e' : ℕ} {he : e ≤ S.mT}
   {he' : e' ≤ S.mT} {R R' : ℕ} {D : DomainSeq S e he R} {D' : DomainSeq S e' he' R'}
 
-/-- **The blocks of a bond of `T^{(j)}` with an end in `Ω_{j+1}` lie in `Ω_j`** (Core, a case of
-`lem:layer-bonds`(i)), for a sequence with `2L ≤ RM`: they are within `2a_j` of that end, less than
-the distance `R M a_j` of `Ω_{j+1}` from the complement of `Ω_j` (`eq:separation`). -/
-theorem bondCells_subset_Ω_of_mem_bondsMeeting_succ (hRM : 2 * S.L ≤ R * S.L ^ e) {j : ℕ}
-    (hj : j < S.k) {b : Fin 4 × Site (S.cellNum j)}
-    (hb : b ∈ S.bondsMeeting j hj.le (D.Ω (j + 1))) : S.bondCells hj.le b ⊆ D.Ω j := by
+/-- **The blocks of a bond of `T^{(i)}`, `i ≤ l + 1`, with an end in `Ω_{l+1}` lie in `Ω_l`** (Core,
+`lem:layer-bonds`(i)), for a sequence with `2L ≤ RM`: they are within `2a_i ≤ 2La_l` of that end,
+less than the distance `R M a_l` of `Ω_{l+1}` from the complement of `Ω_l` (`eq:separation`).  The
+case `i = l + 1` is `bondCells_subset_Ω_pred_of_mem_bondsMeeting`. -/
+theorem bondCells_subset_Ω_of_mem_bondsMeeting (hRM : 2 * S.L ≤ R * S.L ^ e) {i l : ℕ}
+    (hi : i ≤ S.k) (hil : i ≤ l + 1) {b : Fin 4 × Site (S.cellNum i)}
+    (hb : b ∈ S.bondsMeeting i hi (D.Ω (l + 1))) : S.bondCells hi b ⊆ D.Ω l := by
   intro x hx
-  rcases Nat.eq_zero_or_pos j with rfl | hj0
+  rcases Nat.eq_zero_or_pos l with rfl | hl0
   · rw [D.Ω_zero]; exact mem_univ x
   by_contra hxΩ
   obtain ⟨y, hy, hyΩ⟩ : ∃ y, (y = b.2 ∨ y = b.2 + unit _ b.1) ∧
-      (S.cells j hj.le).centre y ∈ D.Ω (j + 1) := by
+      (S.cells i hi).centre y ∈ D.Ω (l + 1) := by
     rcases Scales.mem_bondsMeeting.1 hb with h | h
     exacts [⟨_, Or.inl rfl, h⟩, ⟨_, Or.inr rfl, h⟩]
-  have hsep := D.sep j hj0 hj x (mem_compl.2 hxΩ) _ hyΩ
+  have hl : l < S.k := by
+    by_contra hl
+    simp [D.Ω_eq_empty (l + 1) (by omega)] at hyΩ
+  have hsep := D.sep l hl0 hl x (mem_compl.2 hxΩ) _ hyΩ
   have hdist := S.dinf_centre_le_of_mem_bondCells hx hy
-  have hle : 2 * S.L ^ j ≤ R * S.L ^ e * S.L ^ j :=
-    Nat.mul_le_mul_right _ (by have := S.L_pos; omega)
+  have hle : 2 * S.L ^ i ≤ R * S.L ^ e * S.L ^ l :=
+    calc 2 * S.L ^ i ≤ 2 * S.L ^ (l + 1) := by gcongr; exact S.L_pos
+      _ = 2 * S.L * S.L ^ l := by ring
+      _ ≤ R * S.L ^ e * S.L ^ l := Nat.mul_le_mul_right _ hRM
   omega
 
 /-- **The blocks of an outer bond lie in the domain of its layer, and in every set with the collar**
@@ -77,7 +85,7 @@ theorem bondCells_subset_of_notMem_layerBonds (hRM : 2 * S.L ≤ R * S.L ^ e)
     rcases hy with rfl | rfl
     exacts [Or.inl hyΩ, Or.inr hyΩ]
   exact ⟨hW.bondCells_subset hRM hj (Nat.succ_pos j) (Nat.le_succ j) hbm,
-    bondCells_subset_Ω_of_mem_bondsMeeting_succ hRM (hjn.trans_le hn) hbm⟩
+    bondCells_subset_Ω_of_mem_bondsMeeting hRM hj j.le_succ hbm⟩
 
 variable [CompactSpace G.carrier]
 
@@ -105,6 +113,46 @@ theorem realLinkData_deviationOnLayersLe {hr : G.IsLogRadius r} {W : Finset (Sit
 
 variable [NeZero N] [NeZero R]
 
+/-- **The averages of a gauged move near its base** (Core, `lem:gauged-bound` and
+`prop:relative-average-order`(vi)): there are `c > 0` and `C ≥ 1`, depending on `G`, `r_G` and `L`
+only, with the following property.  Let `U₀` and `F` be gauge fields in `𝔘_W(α)`, `α ≤ c`, and let
+`A` be a form with values in `𝔤^c` which is at most `t ≤ c` in the units of the layers.  If `F` is
+the gauged move `𝒢(A; U₀)` on the two blocks of a bond of `T^{(j)}`, which lie in `Ω_j` and in `W`,
+then the averages of `F` and `U₀` at the bond are within `C t` of each other.
+
+It is `exists_gaugedMove_near` for the averages with values in `G`. -/
+theorem exists_bondDeviation_averages_gaugedMove_le (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (L : ℕ) :
+    ∃ c C : ℝ, 0 < c ∧ 1 ≤ C ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {e : ℕ} {he : e ≤ S.mT}
+      {R : ℕ} [NeZero R] {D : DomainSeq S e he R}, 2 * S.L ≤ R * S.L ^ e →
+      ∀ {W : Finset (Site S.size)}, D.HasCollar W → ∀ {U₀ F : GField G S.size} {α : ℝ}, 0 ≤ α →
+      α ≤ c → restrict W U₀ ∈ regularFields D W hG α → restrict W F ∈ regularFields D W hG α →
+      ∀ {A : Form1 N S.size} {t : ℝ}, 0 ≤ t → t ≤ c → (∀ μ x, A μ x ∈ G.lieC) →
+      (∀ μ x, vectorBlockSpacing D.toSeqDom (x.cast D.size_eq_N0) * ‖A μ x‖ ≤ t) →
+      ∀ {j : ℕ} {hj : j ≤ S.k} {b : Fin 4 × Site (S.cellNum j)}, S.bondCells hj b ⊆ W →
+        S.bondCells hj b ⊆ D.Ω j →
+        (∀ b' ∈ bondsIn (S.bondCells hj b), (F b'.1 b'.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) =
+          D.gaugedMove A U₀.toConfig b'.1 b'.2) →
+        bondDeviation (Data.averages hr F j) (Data.averages hr U₀ j) b ≤
+          ENNReal.ofReal (C * t) := by
+  obtain ⟨c₁, C, hc₁, hC, hnear⟩ := exists_gaugedMove_near hG L
+  obtain ⟨c₂, hc₂, havg⟩ := exists_fieldAverage_extend_eq_complexAverage hr L
+  refine ⟨min c₁ c₂, C, lt_min hc₁ hc₂, hC, ?_⟩
+  intro S hS hmT e he R _ D hRM W hW U₀ F α hα hαc hU₀ hF A t ht htc hAC hAn j hj b hbW hbΩ hFA
+  have hbm : b ∈ S.bondsMeeting j hj (D.Ω j) :=
+    Scales.mem_bondsMeeting.2 (.inl (hbΩ (S.centre_mem_bondCells_left hj b)))
+  have hav {U : GField G S.size} (hU : restrict W U ∈ regularFields D W hG α) :
+      ((Data.averages hr U j b.1 b.2 : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ) =
+        S.complexAverage j hj U.toConfig b.1 b.2 := by
+    rw [Data.averages_apply_of_le _ _ hj,
+      ← havg hS D hRM hG hα (hαc.trans (min_le_right _ _)) hU rfl U hj b hbm hbW, extend_restrict]
+  rw [bondDeviation_le_ofReal_iff_norm_sub_le (mul_nonneg (by linarith) ht), hav hF, hav hU₀,
+    Scales.complexAverage_congr fun b' hb' ↦ (GField.toConfig_apply ..).trans (hFA b' hb')]
+  refine (hnear hS hmT D hRM W hW U₀ α hα (hαc.trans (min_le_left _ _)) hU₀ A t ht
+    (htc.trans (min_le_left _ _)) hAC hAn).2 j hj b hbW hbΩ ?_
+  rw [← hav hU₀]
+  exact (CStarRing.norm_of_mem_unitary (G.unitary _ (Subtype.prop _))).le
+
 /-- **The averages of a minimiser near a base** (Core, `eq:background-bounds`, `lem:gauged-bound`
 and `prop:relative-average-order`(vi)): there are `c > 0` and `C ≥ 1`, depending on `G`, `r_G` and
 `L` only, with the following property.  Let `(V₀, U₀)` be a base of the background field on `W` with
@@ -113,7 +161,7 @@ field, and let `t ≤ c` be at least `B₆` times their norm.  Let `F` be a gaug
 `U^{ax}(V)` on the two blocks of a bond of `T^{(j)}`, which lie in `Ω_j` and in `W`.  If `U₀` and
 `F` are in `𝔘_W(α)`, `α ≤ c`, then their averages at the bond are within `C t` of each other.
 
-It is `exists_complexAxialMinimiser_near` for data with values in `G`. -/
+It is `exists_bondDeviation_averages_gaugedMove_le` for the form of the background field. -/
 theorem exists_bondDeviation_averages_le (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ c C : ℝ, 0 < c ∧ 1 ≤ C ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {e : ℕ} {he : e ≤ S.mT}
       {R : ℕ} [NeZero R] {D : DomainSeq S e he R}, 2 * S.L ≤ R * S.L ^ e →
@@ -129,26 +177,16 @@ theorem exists_bondDeviation_averages_le (hr : G.IsLogRadius r) (hG : G.LieInput
           D.complexAxialMinimiser hG W V₀ U₀ ρ B₆ (V.toLayer D) b'.1 b'.2) →
         bondDeviation (Data.averages hr F j) (Data.averages hr U₀ j) b ≤
           ENNReal.ofReal (C * t) := by
-  obtain ⟨c₁, C, hc₁, hC, hnear⟩ := exists_complexAxialMinimiser_near hG L
-  obtain ⟨c₂, hc₂, havg⟩ := exists_fieldAverage_extend_eq_complexAverage hr L
-  refine ⟨min c₁ c₂, C, lt_min hc₁ hc₂, hC, ?_⟩
+  obtain ⟨c, C, hc, hC, hdev⟩ := exists_bondDeviation_averages_gaugedMove_le hr hG L
+  refine ⟨c, C, hc, hC, ?_⟩
   intro S hS hmT e he R _ D hRM W hW a₀v ρ B₆ V₀ U₀ hbase α hα hαc hU₀ V hV t htB htc F hF j hj b
     hbW hbΩ hFV
-  have ht : 0 ≤ t := (backgroundFieldNorm_nonneg _ _).trans
-    ((hbase.backgroundFieldNorm_complexAxialForm_le (rowPolydisc_subset_rowPolydiscC hV)).trans htB)
-  have hbm : b ∈ S.bondsMeeting j hj (D.Ω j) :=
-    Scales.mem_bondsMeeting.2 (.inl (hbΩ (S.centre_mem_bondCells_left hj b)))
-  have hav {U : GField G S.size} (hU : restrict W U ∈ regularFields D W hG α) :
-      ((Data.averages hr U j b.1 b.2 : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ) =
-        S.complexAverage j hj U.toConfig b.1 b.2 := by
-    rw [Data.averages_apply_of_le _ _ hj,
-      ← havg hS D hRM hG hα (hαc.trans (min_le_right _ _)) hU rfl U hj b hbm hbW, extend_restrict]
-  rw [bondDeviation_le_ofReal_iff_norm_sub_le (mul_nonneg (by linarith) ht), hav hF, hav hU₀,
-    Scales.complexAverage_congr fun b' hb' ↦ (GField.toConfig_apply ..).trans (hFV b' hb')]
-  refine (hnear hS hmT D hRM W hW _ _ _ _ _ hbase α hα (hαc.trans (min_le_left _ _)) hU₀ _
-    (rowPolydisc_subset_rowPolydiscC hV) t htB (htc.trans (min_le_left _ _))).2 j hj b hbW hbΩ ?_
-  rw [← hav hU₀]
-  exact (CStarRing.norm_of_mem_unitary (G.unitary _ (Subtype.prop _))).le
+  have hV' := rowPolydisc_subset_rowPolydiscC hV
+  exact hdev hS hmT hRM hW hα hαc hU₀ hF (A := D.complexAxialForm hG W V₀ U₀ ρ B₆ (V.toLayer D))
+    ((backgroundFieldNorm_nonneg _ _).trans
+      ((hbase.backgroundFieldNorm_complexAxialForm_le hV').trans htB)) htc
+    (hbase.complexAxialForm_mem_lieC hV')
+    (fun μ x ↦ hbase.mul_norm_complexAxialForm_le hV' htB le_rfl μ) hbW hbΩ hFV
 
 /-- **The averages of the field of a centre are near those of `F`** (Core, `def:chain-pair`(ii),
 (iv), (v), `prop:chain-real`): there are `c > 0` and `C ≥ 1`, depending on `G`, `r_G` and `L` only,

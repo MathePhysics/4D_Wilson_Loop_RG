@@ -27,8 +27,9 @@ the box.
   `eq:background-bounds`.
 * `CoreLean.WilsonLoop.IsAverageExponent.norm_complexAverage_gauge_sub_le`: the averages of a gauge
   transform of a move.
-* `CoreLean.WilsonLoop.DomainSeq.exists_complexAxialMinimiser_near`: the bounds of `g` and of the
-  averages of the minimiser.
+* `CoreLean.WilsonLoop.DomainSeq.exists_gaugedMove_near`: the bounds of the gauge transformation and
+  of the averages of a gauged move, for any small form.
+* `CoreLean.WilsonLoop.DomainSeq.exists_complexAxialMinimiser_near`: those of the minimiser.
 
 ## References
 
@@ -195,6 +196,80 @@ theorem complexAxialMinimiser_eq_gauge :
         (D.moveGauge (D.complexAxialForm hG W V₀ U₀ ρ B₆ V) U₀.toConfig) :=
   gaugedMove_eq_gauge _ _
 
+/-- **A gauged move near its base** (Core, `lem:gauged-bound` and
+`prop:relative-average-order`(vi)): there are numbers `c > 0` and `C ≥ 1`, depending on `G` and `L`
+only, with the following property. Let `U₀ ∈ 𝔘_W(α)`, `α ≤ c`, and let `A` be a form with values in
+`𝔤^c` which is at most `t ≤ c` in the units of the layers. Then the gauge transformation `g` of the
+gauged move `𝒢(A; U₀) = (e^{ia₀A}U₀)^g` has its values in the complexified group and within `C t` of
+`1`, and at a bond of `T^{(n)}` whose blocks lie in `Ω_n` and in `W`, and where the average
+`M^n(U₀)` has a norm of at most `1`, the average `M^n` of the gauged move is within `C t` of
+`M^n(U₀)`. -/
+theorem exists_gaugedMove_near [CompactSpace G.carrier] (hG : G.LieInput) (L : ℕ) :
+    ∃ c C : ℝ, 0 < c ∧ 1 ≤ C ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {e : ℕ} {he : e ≤ S.mT}
+      {R : ℕ} [NeZero R] (D : DomainSeq S e he R), 2 * S.L ≤ R * S.L ^ e →
+      ∀ (W : Finset (Site S.size)), D.HasCollar W → ∀ (U₀ : GField G S.size) (α : ℝ), 0 ≤ α →
+      α ≤ c → SupportField.restrict W U₀ ∈ regularFields D W hG α →
+      ∀ (A : Form1 N S.size) (t : ℝ), 0 ≤ t → t ≤ c → (∀ μ x, A μ x ∈ G.lieC) →
+      (∀ μ x, vectorBlockSpacing D.toSeqDom (x.cast D.size_eq_N0) * ‖A μ x‖ ≤ t) →
+      (∀ x, D.moveGauge A U₀.toConfig x ∈ G.complexified ∧
+        ‖((D.moveGauge A U₀.toConfig x : GLN) : Mat) - 1‖ ≤ C * t) ∧
+      ∀ (n : ℕ) (hn : n ≤ S.k) (b : Fin 4 × Site (S.cellNum n)), S.bondCells hn b ⊆ W →
+        S.bondCells hn b ⊆ D.Ω n →
+        ‖((S.complexAverage n hn U₀.toConfig b.1 b.2 : GLN) : Mat)‖ ≤ 1 →
+        ‖((S.complexAverage n hn (D.gaugedMove A U₀.toConfig) b.1 b.2 : GLN) : Mat) -
+          ((S.complexAverage n hn U₀.toConfig b.1 b.2 : GLN) : Mat)‖ ≤ C * t := by
+  rcases Nat.eq_zero_or_pos (L / 2) with hL0 | hL0
+  · refine ⟨1, 1, one_pos, le_rfl, fun {S} hS ↦ absurd S.three_le_L ?_⟩
+    omega
+  obtain ⟨c₁, C₁, hc₁, hC₁, hgauge⟩ := exists_norm_moveGauge_sub_one_le G L
+  obtain ⟨c₀, hc₀, hchart⟩ := exists_moveGauge_chart (G := G) hG L
+  obtain ⟨c₂, hc₂, K, hK, hexp⟩ := exists_isAverageExponent (N := N) G.isClosed_mats hL0
+  have hL : (0 : ℝ) < (L : ℝ) ^ 2 := by
+    have : 0 < L := by omega
+    positivity
+  set C := C₁ + 2 * K + 1 with hC
+  have hC0 : 0 < C := by positivity
+  refine ⟨min (min c₁ (min c₂ (min c₀ (c₂ / (L : ℝ) ^ 2)))) (1 / (4 * C)), 6 * C, by positivity,
+    by linarith, ?_⟩
+  intro S hS hmT e he R _ D hRM W hW U₀ α hα hαc hU A t ht htc hAC hAn
+  subst hS
+  simp only [le_min_iff] at hαc htc
+  obtain ⟨⟨hα₁, -, hα₀, hα₂⟩, -⟩ := hαc
+  obtain ⟨⟨ht₁, ht₂, ht₀, -⟩, ht₄⟩ := htc
+  rw [le_div_iff₀ hL] at hα₂
+  rw [le_div_iff₀ (by positivity)] at ht₄
+  -- the bound in the units of a layer `j`, at the sites of `Ω_j`
+  have hAj {j : ℕ} (hj : j ≤ S.k) {x : Site S.size} (hx : x ∈ D.Ω j) (μ : Fin 4) :
+      S.spacing j * ‖A μ x‖ ≤ t :=
+    (mul_le_mul_of_nonneg_right (D.spacing_le_vectorBlockSpacing hj (by simpa using hx))
+      (norm_nonneg _)).trans (hAn μ x)
+  have hg (x) := hgauge rfl D U₀ A α t hα hα₁ ht ht₁ (D.toDomSeq.sc x) (D.toDomSeq.sc_le x) _ x
+    (CubeGrid.mem_sites.2 rfl) rfl
+    (hW.plaqDev_le_of_mem_regularFields hα hU _ (CubeGrid.mem_sites.2 rfl) rfl) fun b hb ↦
+      ⟨hAC _ _, hAj (D.toDomSeq.sc_le x) (D.isUnion_cells (D.toDomSeq.sc_le x) x
+        (D.toDomSeq.mem_sc x) (mem_bondsIn.1 hb).1) _⟩
+  have hgC := (hchart rfl D hRM W hW U₀ α hα hα₀ hU A fun μ x ↦ (hAn μ x).trans ht₀).2 hAC
+  have hCt : C₁ * t ≤ C * t := by gcongr; linarith
+  refine ⟨fun x ↦ ⟨hgC x, (hg x).trans (hCt.trans (by nlinarith))⟩, fun n hn b hbW hbΩ hav ↦ ?_⟩
+  have hb : b ∈ S.bondsMeeting n hn (D.Ω n) :=
+    Scales.mem_bondsMeeting.2 (.inl (hbΩ (S.centre_mem_bondCells_left hn b)))
+  have hplaq : S.PlaqLeOnBlocks hn b U₀ ((S.L : ℝ) ^ 2 * α) := by
+    have := D.plaqLeOnBlocks_extend_of_mem_regularFields hRM hα hU U₀ hn hb hbW
+    rwa [SupportField.extend_restrict] at this
+  have hE := hexp (S := S) (by have := S.L_eq_two_mul_blockRadius_add_one; omega) hmT (hn := hn)
+    (U := U₀) (X := ((S.spacing 0 : ℝ) : ℂ) • A) (b := b) (t := t) (by positivity)
+    (by linarith) ht₂ hplaq (fun c _ ↦ (G.lieCSubmodule hG).smul_mem _ (hAC _ _))
+    fun ν x hx _ ↦ by
+      rw [Pi.smul_apply, Pi.smul_apply, norm_smul, Complex.norm_real, Real.norm_of_nonneg
+        (S.spacing_pos 0).le, ← mul_assoc, ← S.spacing_eq_pow_mul]
+      exact hAj hn (hbΩ hx) ν
+  rw [gaugedMove_eq_gauge]
+  refine (hE.norm_complexAverage_gauge_sub_le (δ := C * t) hav
+    ((hg _).trans hCt)
+    ((hg _).trans hCt) ?_ (by linarith)).trans_eq
+      (mul_assoc _ _ _).symm
+  nlinarith
+
 /-- **The minimiser at complex data near a base** (Core, the proof of `prop:box-pair`(ii); by
 `eq:background-bounds`, `lem:gauged-bound` and `prop:relative-average-order`(vi)): there are numbers
 `c > 0` and `C ≥ 1`, depending on `G` and `L` only, with the following property. Let `(V₀, U₀)` be a
@@ -221,57 +296,13 @@ theorem exists_complexAxialMinimiser_near [CompactSpace G.carrier] (hG : G.LieIn
         ‖((S.complexAverage n hn U₀.toConfig b.1 b.2 : GLN) : Mat)‖ ≤ 1 →
         ‖((S.complexAverage n hn (D.complexAxialMinimiser hG W V₀ U₀ ρ B₆ V) b.1 b.2 : GLN) : Mat) -
           ((S.complexAverage n hn U₀.toConfig b.1 b.2 : GLN) : Mat)‖ ≤ C * t := by
-  rcases Nat.eq_zero_or_pos (L / 2) with hL0 | hL0
-  · refine ⟨1, 1, one_pos, le_rfl, fun {S} hS ↦ absurd S.three_le_L ?_⟩
-    omega
-  obtain ⟨c₁, C₁, hc₁, hC₁, hgauge⟩ := exists_norm_moveGauge_sub_one_le G L
-  obtain ⟨c₀, hc₀, hchart⟩ := exists_moveGauge_chart (G := G) hG L
-  obtain ⟨c₂, hc₂, K, hK, hexp⟩ := exists_isAverageExponent (N := N) G.isClosed_mats hL0
-  have hL : (0 : ℝ) < (L : ℝ) ^ 2 := by
-    have : 0 < L := by omega
-    positivity
-  set C := C₁ + 2 * K + 1 with hC
-  have hC0 : 0 < C := by positivity
-  refine ⟨min (min c₁ (min c₂ (min c₀ (c₂ / (L : ℝ) ^ 2)))) (1 / (4 * C)), 6 * C, by positivity,
-    by linarith, ?_⟩
+  obtain ⟨c, C, hc, hC, hnear⟩ := exists_gaugedMove_near hG L
+  refine ⟨c, C, hc, hC, ?_⟩
   intro S hS hmT e he R _ D hRM W hW a₀v ρ B₆ V₀ U₀ h α hα hαc hU V hV t htB htc
-  subst hS
-  simp only [le_min_iff] at hαc htc
-  obtain ⟨⟨hα₁, -, hα₀, hα₂⟩, -⟩ := hαc
-  obtain ⟨⟨ht₁, ht₂, ht₀, -⟩, ht₄⟩ := htc
-  rw [le_div_iff₀ hL] at hα₂
-  rw [le_div_iff₀ (by positivity)] at ht₄
-  set H := D.complexAxialForm hG W V₀ U₀ ρ B₆ V with hH
-  have ht : 0 ≤ t := (backgroundFieldNorm_nonneg _ _).trans
-    ((h.backgroundFieldNorm_complexAxialForm_le hV).trans htB)
-  have hHn (μ) (x : Site S.size) := h.mul_norm_complexAxialForm_le hV htB (x := x) le_rfl μ
-  have hg (x) := hgauge rfl D U₀ H α t hα hα₁ ht ht₁ (D.toDomSeq.sc x) (D.toDomSeq.sc_le x) _ x
-    (CubeGrid.mem_sites.2 rfl) rfl
-    (hW.plaqDev_le_of_mem_regularFields hα hU _ (CubeGrid.mem_sites.2 rfl) rfl) fun b hb ↦
-      ⟨h.complexAxialForm_mem_lieC hV _ _, h.mul_norm_complexAxialForm_le hV htB
-        (D.spacing_le_vectorBlockSpacing (D.toDomSeq.sc_le x) (by
-          simpa using D.isUnion_cells (D.toDomSeq.sc_le x) x (D.toDomSeq.mem_sc x)
-            (mem_bondsIn.1 hb).1)) _⟩
-  have hgC := (hchart rfl D hRM W hW U₀ α hα hα₀ hU H fun μ x ↦ (hHn μ x).trans ht₀).2
-    (h.complexAxialForm_mem_lieC hV)
-  have hCt : C₁ * t ≤ C * t := by gcongr; linarith
-  refine ⟨fun x ↦ ⟨hgC x, (hg x).trans (hCt.trans (by nlinarith))⟩, fun n hn b hbW hbΩ hav ↦ ?_⟩
-  have hb : b ∈ S.bondsMeeting n hn (D.Ω n) :=
-    Scales.mem_bondsMeeting.2 (.inl (hbΩ (S.centre_mem_bondCells_left hn b)))
-  have hplaq : S.PlaqLeOnBlocks hn b U₀ ((S.L : ℝ) ^ 2 * α) := by
-    have := D.plaqLeOnBlocks_extend_of_mem_regularFields hRM hα hU U₀ hn hb hbW
-    rwa [SupportField.extend_restrict] at this
-  have hE := hexp (S := S) (by have := S.L_eq_two_mul_blockRadius_add_one; omega) hmT (hn := hn)
-    (U := U₀) (X := ((S.spacing 0 : ℝ) : ℂ) • H) (b := b) (t := t) (by positivity)
-    (by linarith) ht₂ hplaq
-    (fun c _ ↦ (G.lieCSubmodule hG).smul_mem _ (h.complexAxialForm_mem_lieC hV _ _))
-    (h.normLeOnBlocks_complexAxialForm hV htB hn hbΩ)
-  rw [complexAxialMinimiser_eq_gauge]
-  refine (hE.norm_complexAverage_gauge_sub_le (δ := C * t) hav
-    ((hg _).trans hCt)
-    ((hg _).trans hCt) ?_ (by linarith)).trans_eq
-      (mul_assoc _ _ _).symm
-  nlinarith
+  exact hnear hS hmT D hRM W hW U₀ α hα hαc hU (D.complexAxialForm hG W V₀ U₀ ρ B₆ V) t
+    ((backgroundFieldNorm_nonneg _ _).trans
+      ((h.backgroundFieldNorm_complexAxialForm_le hV).trans htB)) htc
+    (h.complexAxialForm_mem_lieC hV) fun μ x ↦ h.mul_norm_complexAxialForm_le hV htB le_rfl μ
 
 end DomainSeq
 

@@ -35,7 +35,8 @@ data near regular data are regular (`exists_isRegularData_of_deviationOnLayersLe
   There the step loses a factor `A B₃` at each stage, and the number of the stages is the depth `N`
   of the operation, which is not bounded as the coupling decreases.  The Core avoids the loss by the
   plaquettes of the configurations, part (ii) of the lemma, whose proof uses `lem:join-plaquettes`
-  and `lem:two-minimisers`(ii).
+  and `lem:two-minimisers`(ii).  The statement for these fields is
+  `HasSupportMovedMinimiser.exists_isRegularData_realLabelData`, in `Core/LabelDataReal.lean`.
 * **The test `χ^{(0)}_X`** does not enter: it bounds the plaquettes of the data of the label away
   from the old region only.
 
@@ -57,52 +58,6 @@ open GaugeGroup SupportField
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ}
   {ℓ : Label C n}
-
-/-! ### The bonds of a stage -/
-
-section Stage
-
-variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
-  (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
-include hX
-
-omit [CompactSpace G.carrier] in
-/-- **The domains of the sequence `𝒮^X_m` lie in those of `𝒮^X_{m+1}`** (Core, the proof of
-`lem:label-data-real`(ii), `def:successive-sequences`). -/
-theorem stageLocalSeq_Ω_subset_succ (m i : ℕ) :
-    (hX.stageLocalSeq hL 𝔫 m).Ω i ⊆ (hX.stageLocalSeq hL 𝔫 (m + 1)).Ω i := by
-  simp only [stageLocalSeq, DomainSeq.localisedSeq_Ω, stageSeq_Ω]
-  refine inter_subset_inter ?_ subset_rfl
-  rcases eq_or_ne i (P.oldOrder n + m + 1) with rfl | hi
-  · rw [stageΩ_succ_self, stageΩ_of_gt (Nat.lt_succ_self _)]
-    exact hX.Ω_subset_reducedΩ _
-  · rw [stageΩ_succ_of_ne hi]
-
-/-- **The data of a stage on the common bonds** (Core, `def:label-data`(iii)): a bond of a layer of
-`𝒮^X_m` is a bond of `𝖻(D_j)`, `j = h + m`, or it is a bond of the same layer of `𝒮^X_{m+1}`, on
-which the step from `m + 1` to `m` does not change the data. -/
-theorem mem_stageFineBonds_or_realStageStep_apply {m : ℕ} (hm : P.oldOrder n + m < n)
-    (B : (ℓ.stageCoordinateSets P X (P.oldOrder n + m) hm).starBonds → LieSpace 𝔫.cubeTest.hG)
-    (V : Data G C.toScales) {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)}
-    (hb : b ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds i hi) :
-    (∃ h : i = P.oldOrder n + m, (h ▸ b) ∈ ℓ.stageFineBonds P X (P.oldOrder n + m) hm) ∨
-      b ∈ (hX.stageLocalSeq hL 𝔫 (m + 1)).layerBonds i hi ∧
-        hX.realStageStep hL 𝔫 m hm B V i b.1 b.2 = V i b.1 b.2 := by
-  by_cases h : i = P.oldOrder n + m →
-      b ∈ C.bondsMeeting i hi (ℓ.stageDomain P X (P.oldOrder n + m)) →
-        b ∈ C.bondsMeeting i hi (ℓ.Ω (P.oldOrder n + m + 1))
-  · refine .inr ⟨hX.mem_layerBonds_stageLocalSeq_succ hL 𝔫 hm hi hb h, ?_⟩
-    rcases eq_or_ne i (P.oldOrder n + m) with rfl | hij
-    · refine stageFieldData_apply_of_notMem fun hmem ↦ ?_
-      rw [hX.fine_stageCoordinateSets] at hmem
-      have h' := mem_stageFineBonds.1 ((mem_map' _).1 hmem)
-      exact h'.2 (h rfl h'.1)
-    · exact congrFun₂ (stageFieldData_of_ne hij) _ _
-  · simp only [Classical.not_imp] at h
-    obtain ⟨rfl, h⟩ := h
-    exact .inl ⟨rfl, mem_stageFineBonds.2 h⟩
-
-end Stage
 
 /-! ### One step -/
 
@@ -183,7 +138,7 @@ theorem exists_isRegularData_realStageStep (hr : G.IsLogRadius r) (hG : G.LieInp
         ((hX.localMinimiser hL 𝔫 (m + 1) V).extend V.background)) (7 / 6 * Q * δ) := by
     intro i hi b hb hb₁ hb₂
     rcases hX.mem_stageFineBonds_or_realStageStep_apply hL 𝔫 hm B V hi hb with
-      ⟨rfl, hfine⟩ | ⟨hb', heq⟩
+      ⟨rfl, hfine⟩ | ⟨-, hb', heq⟩
     · have hfine' : (b.1, b.2.cast (ℓ.cellNum_eq_of_lt hm)) ∈
           (ℓ.stageCoordinateSets P X (P.oldOrder n + m) hm).fine := by
         rw [hX.fine_stageCoordinateSets]

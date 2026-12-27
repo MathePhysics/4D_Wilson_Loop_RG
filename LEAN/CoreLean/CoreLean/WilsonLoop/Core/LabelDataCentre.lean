@@ -22,6 +22,8 @@ configuration `c^{(m)}_X[𝐔]` is defined and is a gauged move of that of the c
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.exists_isRegularCentre`: a centre exists wherever the data
   of the stages are regular.
+* `CoreLean.WilsonLoop.HistoryTests.MinimiserSetting.realLabelConfig_mem_regularFields`: where the
+  data of a stage are regular, its configuration lies in `𝔘_X(B₃a)`.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.isBackgroundCentre`: it consists of bases of the
   background field.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isMovedConfig_pairMinimiser`: the
@@ -92,6 +94,22 @@ variable {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius 
 
 open Label.IsSmallOld
 
+/-- **The configurations of the stages at a real pair are regular** (Core, `lem:label-data-real`(i),
+second half, by `thm:minimiser`(i) with `thm:support`): if the data `𝖵^{(m)}_X[U]` are regular with
+a constant `0 ≤ a ≤ a^v_1`, then `c^{(m)}_X[U] ∈ 𝔘_X(B₃a)`. -/
+theorem HistoryTests.MinimiserSetting.realLabelConfig_mem_regularFields {C : CubeSystem}
+    {𝔫 : StageNumbers C G} (h𝔫 : 𝔫.MinimiserSetting K hr hG eMc) {n : ℕ} {ℓ : Label C n}
+    {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : ℓ.IsSmallOld P X}
+    {hL : 28 ≤ C.L} {a : ℝ} (ha : 0 ≤ a) (haK : a ≤ K.a₁v) {W : Data G C.toScales}
+    {B : ℓ.StageCoordinates P X 𝔫.cubeTest.hG} {m : ℕ}
+    (h : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+      (hX.realLabelData hL 𝔫 W B m) a) :
+    hX.realLabelConfig hL 𝔫 W B m ∈ regularFields (hX.stageLocalSeq hL 𝔫 m)
+      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG (K.B₃ * a) := by
+  have H := h𝔫.minimiserHyp_stageLocalSeq hX hL m
+  have hU := H.axialMinimiser_mem_regularFields 𝔫.𝔱 ha (haK.trans h𝔫.a₁v_eq.ge) h
+  rwa [← H.toMinimiserUniquenessHyp.measurableAxialMinimiser_eq] at hU
+
 /-- **The real centre consists of bases of the background field** (Core,
 `lem:support-moved-minimiser`, `thm:background-field`, for the localised sequences of the stages on
 `X`), if the constant of the regular data has `C'_d a ≤ a^v_1`. -/
@@ -148,11 +166,8 @@ theorem HasSupportMovedMinimiser.exists_isMovedConfig_pairMinimiser
   refine ⟨c, Cgm, hc, hCgm, ?_⟩
   intro C 𝔫 h𝔫 n ℓ P X hX hL a ha haK hac Z hZ m hm V b hb hbr hbc hBb hV
   have H := h𝔫.minimiserHyp_stageLocalSeq hX hL m
-  have ha₁ : a ≤ 𝔫.cubeTest.a₁v := by
-    rw [h𝔫.a₁v_eq]
-    nlinarith [Kd.one_le_Cd, Kd.one_add_four_mul_Cd_le]
-  have hreg := H.axialMinimiser_mem_regularFields 𝔫.𝔱 ha ha₁ (hZ.isRegularData m hm)
-  rw [← H.toMinimiserUniquenessHyp.measurableAxialMinimiser_eq] at hreg
+  have ha₁ : a ≤ K.a₁v := by nlinarith [Kd.one_le_Cd, Kd.one_add_four_mul_Cd_le]
+  have hreg := h𝔫.realLabelConfig_mem_regularFields ha ha₁ (hZ.isRegularData m hm)
   have hbase := (hS.isBackgroundCentre hMc h𝔫 ha haK hZ).isBase m hm
   have key := H₁ h𝔫.L_eq (by have := C.eM₂_add_two_le; have := C.eM_le_mT; omega) _ H.two_mul_L_le _
     H.hasCollar _ _ _ _ _ hbase (hZ.bound_eq ▸ Kd.B₆_nonneg) _ (mul_nonneg K.B₃_nonneg ha) hac
