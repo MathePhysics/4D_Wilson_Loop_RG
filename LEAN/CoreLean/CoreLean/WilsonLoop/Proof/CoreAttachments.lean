@@ -542,9 +542,7 @@ theorem coreAttachments : True := by
   have _ := @Label.RChoice.ChainHyp.exists_isCentreFor_firstLink_secondLink
   -- the averages of the stages of a label at the new background (lem:label-data-real), third link
   have _ := @Label.IsSmallOld.exists_bondDeviation_averages_lastStage_le
-  have _ := @exists_bondDeviation_averages_minimisers_le
-  have _ := @exists_bondDeviation_averages_straightExt_le_of_bondDeviation_le
-  have _ := @exists_norm_averages_sub_one_le_of_layerBonds
+  have _ := @Label.AreSmallOld.exists_bondDeviation_averages_chainCutField_le
   -- the numbers of the chain, small enough for one regular centre of its three links, and those of
   -- the run at the same numbers of thm:minimiser, and the run data with both (eq:chain-constants)
   have _ := @ZeroCouplingSetting.exists_eventually_chainRunConstants
