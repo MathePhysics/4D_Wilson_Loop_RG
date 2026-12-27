@@ -652,6 +652,7 @@ public import CoreLean.WilsonLoop.Core.FixedPointPairExists
 public import CoreLean.WilsonLoop.Core.FlatNumbers
 public import CoreLean.WilsonLoop.Core.FluctCoordRadius
 public import CoreLean.WilsonLoop.Core.FluctIntegralCoupling
+public import CoreLean.WilsonLoop.Core.FluctMomentContinuity
 public import CoreLean.WilsonLoop.Core.FluctuationActivities
 public import CoreLean.WilsonLoop.Core.FluctuationChart
 public import CoreLean.WilsonLoop.Core.FluctuationConstants
@@ -1361,6 +1362,7 @@ public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
 public import CoreLean.WilsonLoop.Core.Polarisation
 public import CoreLean.WilsonLoop.Core.PolarisationComp
 public import CoreLean.WilsonLoop.Core.PolarisationConstants
+public import CoreLean.WilsonLoop.Core.PolarisationContinuity
 public import CoreLean.WilsonLoop.Core.PolarisationDictionary
 public import CoreLean.WilsonLoop.Core.PolarisationFourier
 public import CoreLean.WilsonLoop.Core.PolarisationHolomorphic

@@ -1,7 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.Core.FluctMomentContinuity
 public import CoreLean.WilsonLoop.Core.StepBeta
-public import CoreLean.WilsonLoop.Core.TorusOldActionCoupling
 public import CoreLean.WilsonLoop.Core.WLRegime
 public import CoreLean.WilsonLoop.Proof.CouplingFlow
 public import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
@@ -54,8 +54,7 @@ theorem ZeroCouplingSetting.eventually_continuousOn_historyStepBeta
           ContinuousOn (P.historyStepBeta
             (fun j ↦ C.A₁ / C.A₀ * couplingThreshold C.A₀ C.p₀ (tube.ref (K - j))) k)
             (tube.histories K k) := by
-  have _ := @analyticAt_log_fluctIntegral_coupling.{0, 0}
-  have _ := @IsOldActionAnalyticChain.analyticAt_torusOldAction_coupling.{0}
+  have _ := @ZeroCouplingSetting.eventually_continuousOn_fluctMoment.{0}
   sorry
 
 end CoreLean.WilsonLoop
