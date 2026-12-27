@@ -28,6 +28,7 @@ fields `A` to the fields `B'` of `H` (in the Core `𝔟(A) = PΛB'(A)`).
 
 ## Main statements
 
+* `readsCubes_iff_dependsOn`: `ReadsCubes` is `DependsOn` of the uncurried function.
 * `LocalisationField.IsLocal.dependsOnTouching_comp`: `s ↦ Φ(H(s, B'))` reads the parameters of
   the components touching `D` only.
 * `LocalisationField.isLocalisedFamily_cubeTerm`: the terms form a family localised about the
@@ -91,6 +92,16 @@ theorem apply_cubeIndicator (h : ReadsCubes Δ D Φ) (A : Fin 4 → Site n → M
   h fun _ _ hx ↦ cubeIndicator_of_mem hx
 
 end ReadsCubes
+
+/-- **`ReadsCubes` is `DependsOn`** for the uncurried field: `Φ` reads the field on the cubes of
+`D` if and only if `A ↦ Φ(curry A)` depends on the bonds `(μ, x)` with `Δ μ x ∈ D` only. -/
+theorem readsCubes_iff_dependsOn {Δ : Fin 4 → Site n → ι} {D : Set ι}
+    {Φ : (Fin 4 → Site n → Mat) → E} :
+    ReadsCubes Δ D Φ ↔
+      DependsOn (fun A : Fin 4 × Site n → Mat ↦ Φ (Function.curry A)) {p | Δ p.1 p.2 ∈ D} :=
+  ⟨fun h _ _ hA ↦ h fun μ x hx ↦ hA (μ, x) hx,
+    fun h A A' hA ↦ h (x := Function.uncurry A) (y := Function.uncurry A')
+      fun p hp ↦ hA p.1 p.2 hp⟩
 
 /-! ### The terms of the cubes -/
 
