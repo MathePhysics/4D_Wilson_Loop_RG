@@ -286,9 +286,9 @@ theorem exists_eventually_hasStoppingTermEstimates_of_hasDensities (G : GaugeGro
   have _ := @ParameterConstants.TubeSetting.crossTotal_le_of_one_le
   -- lem:cross-total for a dressed loop of the class with bounds of the form of eq:cross-bound
   have _ := @DressedLoopForm.IsDressed.tsum_cross_le_of_crossBound_le.{0}
-  have _ := @DressedLoopForm.IsDressed.norm_value_le.{0} -- eq:family-sum
   -- eq:family-sum, the first inequality: |∏f + Σ Q w| ≤ ∏_W (1 + e^{θ(W)} ‖Y_W‖)
   have _ := @DressedLoopForm.IsDressed.norm_leadingWord_add_familySum_le_tprod.{0}
+  have _ := @DressedLoopForm.IsDressed.norm_value_le_of_noLargeFields.{0} -- lem:term-bound, ℓ₀
   -- Item 7: the history volumes and the attached weights of the components are defined from the
   -- labels of the terms, and `1 ≤ ω_A(X) ≤ e^{C_w P(X)}` follows from `C_{A,n} ≤ C_w L⁴ (M R_n)⁴`
   -- (eq:attached-weight, the end of the proof of lem:term-bound), so that `TermBound` keeps only
