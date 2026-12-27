@@ -3256,6 +3256,7 @@ public import CoreLean.WilsonLoop.Proof.StepDensity
 public import CoreLean.WilsonLoop.Proof.StepFactor
 public import CoreLean.WilsonLoop.Proof.StepFactorNumbers
 public import CoreLean.WilsonLoop.Proof.StepLoops
+public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.StepNeighbourhood
 public import CoreLean.WilsonLoop.Proof.StepNumbers
 public import CoreLean.WilsonLoop.Proof.StepRemainder

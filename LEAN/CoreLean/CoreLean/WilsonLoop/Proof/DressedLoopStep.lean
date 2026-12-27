@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedCon
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
 public import CoreLean.WilsonLoop.Proof.RootedSums
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
+public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -19,6 +20,8 @@ that form.
 ## Main statements
 
 * `ParameterConstants.ChainRunSetting.IsInductiveStepSetting`: the setting of the inductive step.
+* `ParameterConstants.ChainRunSetting.IsInductiveStepSetting.isStepLoops`: the loops of the ensemble
+  read at a step `n + 1 ≤ k` (`IsStepLoops`, [WL] `lem:stopping-index`).
 * `ParameterConstants.TubeSetting.exists_isEnsembleDressedNext_recoveredStepFactor`: **[WL]
   `thm:inductive-step`**, structural part, on the terms of `𝐑 F_{n+1} T ϱ^h_n`, with the step
   factors recovered from the words of the run (`sorry`).
@@ -123,6 +126,41 @@ theorem IsInductiveStepSetting.lt_sub_stoppingIndex {Z : PC.ChainRunSetting G P 
     n < Z.K - rg.stoppingIndex Z.tube.gbar q := by
   rw [← Z.setting_K, ← Z.setting_tube]
   exact Nat.lt_of_succ_le (h.trans hZ.k_le)
+
+omit [NeZero L] in
+/-- In the setting of the inductive step, the run reaches no further than the lattice `𝕋_q` of the
+loops: `k ≤ K - j_q ≤ K - q`, since `q ≤ j_q` (`StoppingData.level_le_stoppingIndex`). -/
+theorem IsInductiveStepSetting.k_le_sub_level {Z : PC.ChainRunSetting G P eMc O Hc}
+    {Λstar : ℝ} {γs : StoppingCouplingBound} {rg : RGConstruction G L} {q : ℕ}
+    {E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G}
+    (hZ : Z.IsInductiveStepSetting Λstar γs rg q E) : Z.k ≤ Z.setting.K - q := by
+  have h := hZ.k_le
+  have hq := StoppingData.level_le_stoppingIndex (D := PC.stoppingDataOf Z.setting.tube)
+    Z.setting.tube.gbar_pos Z.setting.gbar_lt_one.le q
+  rw [hZ.stoppingIndex_eq, ChainRunSetting.gbar] at h
+  omega
+
+/-- **The loops at a step of the inductive step** ([WL] `lem:stopping-index`, `eq:lengths-at-step`,
+as `sec:count` uses them): in the setting of the inductive step, at a step `n + 1 ≤ k`, the loops
+of the ensemble on the fine lattice (`TubeSetting.loopPath`) are the loops refined `L^r` times
+(`n + 1 + r = K - q`, for instance `r = K - q - (n + 1)` by `k_le_sub_level`) read on the
+lattice of the step `n + 1`, with chord–arc constants at most `Λ_*`, and segments and distances of
+at least `L² M` bonds of that lattice
+(`TubeSetting.isStepLoops_loopPath_of_add_stoppingIndex_le`: `n + 1 ≤ k ≤ K - j_q`). -/
+theorem IsInductiveStepSetting.isStepLoops {Z : PC.ChainRunSetting G P eMc O Hc}
+    {Λstar : ℝ} {γs : StoppingCouplingBound} {rg : RGConstruction G L} {q : ℕ}
+    {E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G}
+    (hZ : Z.IsInductiveStepSetting Λstar γs rg q E) {n r : ℕ} (h : n + 1 ≤ Z.k)
+    (hr : n + 1 + r = Z.setting.K - q) :
+    IsStepLoops (Z.setting.loopPath hZ.isLevel.le E) (L ^ (n + 1))
+      (L ^ r * Z.setting.cubeSystem.cellNum (Z.setting.K - q))
+      (Z.setting.pow_mul_pow_mul_cellNum_eq_size hZ.isLevel.le hr)
+      (fun c ↦ E.loops[c].1.refine (L ^ r) (pow_pos (NeZero.pos L) r)) Λstar
+      (Z.setting.cubeSystem.L ^ 2 * Z.setting.cubeSystem.M) := by
+  refine Z.setting.isStepLoops_loopPath_of_add_stoppingIndex_le hZ.isLevel.le hZ.admissible ?_ hr
+  have := hZ.k_le
+  rw [hZ.stoppingIndex_eq, ChainRunSetting.gbar] at this
+  omega
 
 end ParameterConstants.ChainRunSetting
 
@@ -275,10 +313,11 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   have _ := @TermGroup.reach_le_size.{0}
   have _ := @TermGroup.cubeSize_le.{0}
   have _ := @TermGroup.exists_traversal_near_of_mem_cubeSet.{0}
-  -- `eq:lengths-at-step`: the loops read at the step `n + 1` (`IsStepLoops`) are, refined, the
-  -- loops read at the step `n`.
+  -- `lem:stopping-index`, `eq:lengths-at-step`: the loops of the ensemble, read at the step
+  -- `n + 1`, are loops at a step (`IsStepLoops`), which the counts of `sec:count` use; refined,
+  -- they are the loops read at the step `n`.
+  have _ := @ChainRunSetting.IsInductiveStepSetting.isStepLoops
   have _ := @IsStepLoops.refine.{0}
-  have _ := @IsStepLoops.mono.{0}
   -- `prop:rooted-sums`(i)–(ii): the member vertices at a cube of `π_{n+1}`, from the old sum
   -- `𝖤_n` (`eq:old-sum`) and the production clause.
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_cubeSet_le.{0}

@@ -22,6 +22,8 @@ would be a common site of the two loops.
 * `CoreLean.WilsonLoop.Loop.le_dist_refine`: the distance between two loops without a common
   site, read on the finer lattice.
 * `CoreLean.WilsonLoop.Ensemble.le_dist_refine`: the same for two loops of an ensemble.
+* `CoreLean.WilsonLoop.Ensemble.disjoint_getElem`: two loops of an ensemble at distinct indices
+  have no site in common.
 * `CoreLean.WilsonLoop.Ensemble.refine`: an ensemble read on a finer lattice.
 -/
 
@@ -219,6 +221,16 @@ theorem Ensemble.mem_loops_refine {N : ℕ} {G : GaugeGroup N} [NeZero n] {E : E
     {r : ℕ} {hr : 0 < r} {q : Loop (r * n) × Irrep G} :
     q ∈ (E.refine r hr).loops ↔ ∃ p ∈ E.loops, (p.1.refine r hr, p.2) = q :=
   List.mem_map
+
+/-- **Two loops of an ensemble at distinct places have no site in common** ([WL]
+`def:loop-ensemble`(iii)): the pairwise disjointness of the loops of the list, read at two indices
+in either order. -/
+theorem Ensemble.disjoint_getElem {N : ℕ} {G : GaugeGroup N} (E : Ensemble n G)
+    {i i' : Fin E.loops.length} (h : i ≠ i') :
+    ∀ x ∈ E.loops[i].1.sites, x ∉ E.loops[i'].1.sites := by
+  rcases lt_or_gt_of_ne h with h | h
+  · exact List.pairwise_iff_get.1 E.disjoint i i' h
+  · exact fun x hx hx' ↦ List.pairwise_iff_get.1 E.disjoint i' i h x hx' hx
 
 /-- **[WL] `lem:stopping-index`, last assertion**: two distinct loops of an ensemble, read on the
 lattice with `r` times as many sites per side, are at `ℓ^∞`-distance at least `r` on the
