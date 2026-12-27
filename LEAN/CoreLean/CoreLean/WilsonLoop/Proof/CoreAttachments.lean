@@ -882,6 +882,11 @@ theorem coreAttachments : True := by
   -- Step A of prop:wilson-local-complex at one stage: the action of the plaquettes in a
   -- neighbourhood of the region
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_norm_plaquetteActionOn_one_sub_le
+  -- the first stage of the label near the old region: its layers, and the bonds far from it
+  -- (Step A of prop:wilson-local-complex)
+  have _ := @Label.IsSmallOld.eq_oldOrder_of_mem_layerBonds_stageLocalSeq_zero
+  have _ := @Label.IsSmallOld.card_oldCollarBonds_le
+  have _ := @Label.IsSmallOld.exists_distance_sum_exp_le
   trivial
 
 end CoreLean.WilsonLoop
