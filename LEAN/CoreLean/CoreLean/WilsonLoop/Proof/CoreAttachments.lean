@@ -1004,6 +1004,9 @@ theorem coreAttachments : True := by
   -- the gauges of the reference field in the boxes (prop:second-configuration (b))
   have _ := @IsBoxFrame.gauge_frameForm
   have _ := @Label.AreSmallOld.exists_boxFrames
+  -- the frame of the second link (prop:second-configuration)
+  have _ := @Label.AreSmallOld.exists_isSecondBoxes
+  have _ := @Label.AreSmallOld.exists_isSecondFrame
   trivial
 
 end CoreLean.WilsonLoop
