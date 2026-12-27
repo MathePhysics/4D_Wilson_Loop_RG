@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.StepDensity
-public import CoreLean.WilsonLoop.Proof.StepNumbers
+public import CoreLean.WilsonLoop.Proof.ConstantConditions
 
 /-!
 # Thresholds on the constants of the construction — [WL] `app:constants`
@@ -31,11 +30,17 @@ explicit in the constants are the predicate `WLConstantConditions`
   regular terms which decays exponentially in `M`, and thresholds of stage 6: `A₁ ≤ ρ⁰ A₀`,
   `A₀ ≥ A₀⁰`, `A₁ ≥ A₁⁰`, `C^α_0 ≥ C^{α,0}_0`.
 * `WLThresholds.Admits`: the constants are beyond the threshold.
+* `WLThresholds.ofBlockExponent m₀`: the threshold `m ≥ m₀` of the block size alone.
 
 ## Main statements
 
 * `WLThresholds.admits_sup`: the constants are beyond the supremum of two thresholds iff they are
   beyond both.
+* `WLThresholds.exists_forall_ᾱ_le`: the radii of Core `thm:small-field-step` are beyond the
+  threshold of the radii for all large block sizes.
+* `WLConstantConditions.exists_wlThresholds_mul_ᾱ₀_le`: a bound `c M ᾱ₀ ≤ θ` of the radius `ᾱ₀`
+  by the block size, as `C_ct M ᾱ₀ ≤ θ_Δ / 4` of Supplement `lem:scale-constituents`, holds
+  beyond a threshold of the block size.
 
 ## Implementation notes
 
@@ -57,11 +62,20 @@ explicit in the constants are the predicate `WLConstantConditions`
   depend on `L`, `G` and the Hölder exponent only.  In the sources this is a lower bound of the
   block size in terms of the computed radii, `M ≥ M(κ, 𝗆)` ([WL] `app:conditions`, stage 3:
   "Impose … on `M`"), and it can be met because the values of the radii decrease as a power of `M`
-  only (Core, the proof of `thm:small-field-step`: `γ^f(M) ≥ c_γ M⁻⁵`).  The values are not
-  definitions in Lean, and the radii are constants of the terms, so the condition is stated on
-  them: a threshold holds a lower bound `ᾱ⁰(M)` of `𝗆`, at most `c e^{-δ M}`
+  only (Core, the proof of `thm:small-field-step`: `γ^f(M) ≥ c_γ M⁻⁵`;
+  `SmallFieldStepNumbers.div_pow_le_ᾱ₀`).  The radii are constants of the terms, and their
+  values are formed with numbers of the Core which are not tied to a construction
+  (`WLConstantConditions.exists_isSmallFieldStepValues`), so the condition is stated on them: a
+  threshold holds a lower bound `ᾱ⁰(M)` of `𝗆`, at most `c e^{-δ M}`
   (`WLThresholds.exists_ᾱ_le`).  Without this bound on the threshold the construction would not
-  exist beyond every threshold; with it the Core's radii are beyond the threshold for `M` large.
+  exist beyond every threshold; with it the Core's radii are beyond the threshold for `M` large
+  (`WLThresholds.exists_forall_ᾱ_le`).
+* **Upper bounds of the radii.**  A bound `c M ᾱ₀ ≤ θ` of the radius `ᾱ₀` of the regular terms
+  by the block size, with numbers which do not depend on the rate, holds beyond a threshold of
+  the block size, since `M ᾱ₀ ≤ 1 / (80 M)` for the values of Core `thm:small-field-step`
+  (`WLConstantConditions.exists_wlThresholds_mul_ᾱ₀_le`); for `ᾱ₁` the values give
+  `M ᾱ₁ ≤ 1/16` only.  There is no upper threshold of the radii: the bounds to which [WL]
+  reduces the radii at stage 4 are a debt listed in `Proof/ConstantConditions.lean`.
 * **The growth of the threshold of the block size.**  The condition `e^{-2κ} S' ≤ 1/2` of the
   recursion of two runs (`WLConstantConditions.exp_mul_twoRunSum_le`) bounds the radius `ᾱ₀` of
   the regular terms from below in terms of `κ`, and the value of `ᾱ₀` decreases as a power of `M`
@@ -83,7 +97,7 @@ explicit in the constants are the predicate `WLConstantConditions`
 
 * [WL] `app:constants`, `app:conditions`.
 * Core `sec:constants`, `def:block-size`, `prop:near-derivatives`, `prop:localised-action`,
-  `thm:small-field-step`, `def:admissible`.
+  `eq:localised-radii`, `thm:small-field-step`, `def:admissible`.
 * Supplement `sec:age-weights`, `lem:difference-near-function`, `lem:scale-constituents`,
   `lem:two-run-recursion`, `prop:two-run-step`.
 -/
@@ -316,7 +330,74 @@ theorem Admits.of_sup_right {L : ℕ} {C : PreCouplingConstants L} {eMc : ℕ}
     (h : (Θ ⊔ Θ').Admits C eMc O K) : Θ'.Admits C eMc O K :=
   (admits_sup.1 h).2
 
+/-! ### Thresholds of the block size, and the radii of Core `thm:small-field-step` -/
+
+/-- **The threshold `m ≥ m₀` of the block size alone** (with `κ ≥ 0` and `A₁ ≤ A₀`, as the
+threshold without conditions): the lower bounds of the block size by numbers which do not depend
+on the rate are thresholds of this form. -/
+def ofBlockExponent (m₀ : ℕ) : WLThresholds :=
+  { (default : WLThresholds) with
+    m := fun _ ↦ m₀
+    exists_m_le := ⟨m₀, fun κ hκ ↦
+      le_mul_of_one_le_right (Nat.cast_nonneg _) (by linarith [Real.log_nonneg hκ])⟩ }
+
+@[simp] theorem ofBlockExponent_m (m₀ : ℕ) (κ : ℝ) : (ofBlockExponent m₀).m κ = m₀ := rfl
+
+/-- The constants beyond the threshold `m ≥ m₀` have `m ≥ m₀`. -/
+theorem Admits.le_m_of_ofBlockExponent {m₀ L : ℕ} {C : PreCouplingConstants L} {eMc : ℕ}
+    {O : OldTestsConstants} {K : DensityConstructionConstants}
+    (h : (ofBlockExponent m₀).Admits C eMc O K) : m₀ ≤ C.m :=
+  h.m_le
+
+/-- **The radii of Core `thm:small-field-step` are beyond the threshold of the radii for all
+large block sizes** (Core `thm:small-field-step`: the power `M''(κ, B_r)` of `L`;
+`prop:localised-action`: `M ≥ M(κ, 𝗆)`): the threshold decays exponentially in the block size
+(`exists_ᾱ_le`), and the radii decrease as a power of it only. -/
+theorem exists_forall_ᾱ_le (Θ : WLThresholds) (N : SmallFieldStepNumbers) {L : ℕ} (hL : 2 ≤ L) :
+    ∃ m₀ : ℕ, ∀ m : ℕ, m₀ ≤ m →
+      Θ.ᾱ (L ^ m) ≤ min (N.ᾱ₀ L ((L : ℝ) ^ m)) (N.ᾱ₁ L ((L : ℝ) ^ m)) := by
+  obtain ⟨c, δ, hδ, hc⟩ := Θ.exists_ᾱ_le
+  obtain ⟨m₀, h⟩ := N.exists_forall_mul_exp_le_ᾱ₀ hL c hδ
+  have hL' : (1 : ℝ) < L := by exact_mod_cast (show 1 < L by omega)
+  refine ⟨m₀, fun m hm ↦ ?_⟩
+  rw [N.min_ᾱ₀_ᾱ₁ (one_pos.trans hL') (one_le_pow₀ hL'.le)]
+  have h' := hc (L ^ m)
+  rw [Nat.cast_pow] at h'
+  exact h'.trans (h m hm)
+
 end WLThresholds
+
+/-- **A bound of the radius `ᾱ₀` of the regular terms by the block size holds beyond a threshold
+of the block size**: for every number `c` and every `θ > 0` there is a threshold such that
+`c M ᾱ₀ ≤ θ` for the constants beyond it which satisfy the conditions of [WL], with `M = L^m`.
+For `c = 2 C_ct` and `θ = θ_Δ / 4` it is the condition `C_ct M ᾱ₀ ≤ θ_Δ / 4` of Supplement
+`lem:scale-constituents` ([WL] `app:conditions`, stage 3), on the radius `2 ᾱ₀` of the
+representatives on the cubes at the pairs of the new terms, which strengthens the last condition
+of Core `eq:localised-radii`.  It follows from `M ᾱ₀ ≤ 1 / (80 M)`
+(`WLConstantConditions.pow_mul_ᾱ₀_le`). -/
+theorem WLConstantConditions.exists_wlThresholds_mul_ᾱ₀_le (c : ℝ) {θ : ℝ} (hθ : 0 < θ) :
+    ∃ Θ : WLThresholds, ∀ {L : ℕ} {T : TermConstants} {C : PreCouplingConstants L} {eMc : ℕ}
+      {O : OldTestsConstants} {K : DensityConstructionConstants},
+      WLConstantConditions T C eMc O K → Θ.Admits C eMc O K →
+        c * ((L : ℝ) ^ C.m * T.ᾱ₀) ≤ θ := by
+  obtain ⟨m₀, hm₀⟩ := pow_unbounded_of_one_lt (c / (80 * θ)) (one_lt_two : (1 : ℝ) < 2)
+  refine ⟨.ofBlockExponent m₀, fun {L T C eMc O K} h hΘ ↦ ?_⟩
+  have hL := C.one_lt_cast_L
+  have hL2 : (2 : ℝ) ≤ L := by exact_mod_cast (show 2 ≤ L by have := C.three_le_L; omega)
+  have hM0 : 0 < (L : ℝ) ^ C.m := pow_pos (one_pos.trans hL) _
+  have hM : (2 : ℝ) ^ m₀ ≤ (L : ℝ) ^ C.m :=
+    (pow_le_pow_left₀ (by norm_num) hL2 m₀).trans
+      (pow_le_pow_right₀ hL.le hΘ.le_m_of_ofBlockExponent)
+  rcases le_or_gt c 0 with hc0 | hc0
+  · exact (mul_nonpos_of_nonpos_of_nonneg hc0 (mul_nonneg hM0.le T.ᾱ₀_pos.le)).trans hθ.le
+  · have hc : c ≤ 80 * θ * (L : ℝ) ^ C.m := by
+      have h' := (div_lt_iff₀ (by positivity)).1 hm₀
+      nlinarith
+    calc c * ((L : ℝ) ^ C.m * T.ᾱ₀) ≤ c * (1 / (80 * (L : ℝ) ^ C.m)) :=
+          mul_le_mul_of_nonneg_left h.pow_mul_ᾱ₀_le hc0.le
+      _ ≤ θ := by
+          rw [mul_one_div, div_le_iff₀ (by positivity)]
+          linarith
 
 end WilsonLoop
 

@@ -44,8 +44,11 @@ among them the constant `E^c_0` of its bounds `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}` (
     (`ZeroCouplingSetting.ExistsWLConstruction`).
   * The Core's lower bound `2^{11} (2^{6 · 2^{10}} + 1) e^{24κ} C_D⁴ ≤ E^c_0`
     (`eq:collected-constant`), which reads the constant `C_D` of `lem:collection-depth`.
-  * The lower bounds of `E₀`, `ᾱ₀`, `ᾱ₁`, `B₀` which Core `thm:small-field-step` gives, and the
-    factor `f_R > 1` of the stage, which the run data do not yet read.
+  * The values of `E₀`, `ᾱ₀`, `ᾱ₁` which Core `thm:small-field-step` gives are not fields: they
+    are a condition on the constants of a construction (`TermConstants.IsSmallFieldStepValues`,
+    `WLConstantConditions.exists_isSmallFieldStepValues`, `Proof/ConstantConditions.lean`).  The
+    lower bound of `B₀` and the factor `f_R > 1` of the stage, which the run data do not yet
+    read, are not carried.
 * **The order of the choices.**  [WL] `app:constants` places the numbers of the second family at
   stage 4; the Core (`sec:labels`, `sec:constants`) chooses `E^c_0` after the constant `C^α_0` of
   the radii, which [WL] places at stage 6, since `C_D` reads `C^α_0`.  Both choose it before `γ`.

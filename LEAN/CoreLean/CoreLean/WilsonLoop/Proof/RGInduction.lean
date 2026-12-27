@@ -89,8 +89,11 @@ the estimates for constants chosen in the order and with the conditions of `app:
 `app:conditions`.  The statements assume the stage 0 inequalities
 (`ConstructionExponents.IsStageZero`), the conditions of `WLConstantConditions`, which holds those
 of the conditions that are explicit in the constants as Lean has them, and a threshold of their
-choice for the lower bounds by numbers not yet defined.  The conditions which are neither (on the
-values of the constants of the terms; they are listed in the docstring of
+choice for the lower bounds by numbers not yet defined.  The constants `E₀`, `ᾱ₀`, `ᾱ₁` of the
+terms are values of Core `thm:small-field-step`, for numbers of the Core with their signs only
+(`WLConstantConditions.exists_isSmallFieldStepValues`).  The conditions which are neither (the
+upper bounds by numbers of the Supplement to which [WL] reduces the radii at stage 4, the value
+of the number of the coefficients; they are listed in the docstring of
 `Proof/ConstantConditions.lean`) are not assumed, and the statements are for all constants
 without them.  And `HasDensities` does not yet state all of `thm:densities` (its module
 docstring): the values of the regular sums (iii), which `prop:large-field-weight` uses in the
@@ -179,7 +182,7 @@ which are not yet defined in Lean; all the constants before `γ` are given beyon
 chosen after them (`sec:cauchy-proof`: `γ_♯(c)` is the least of the
 requirements on the representations).  Why the statement can be made of every construction with the
 two properties, and where it asserts more than [WL], is in the module docstring: the conditions on
-the values of the constants of the terms which are debts of `WLConstantConditions` are not assumed,
+the constants of the terms which are debts of `WLConstantConditions` are not assumed,
 and `HasDensities` does not state the values of the regular sums (`thm:densities`(iii),
 `eq:balaban-theorem-two`), which `prop:large-field-weight` uses: the proof has to derive them from
 the run, until they are a clause of `HasDensities`.
@@ -305,6 +308,13 @@ theorem exists_eventually_hasStoppingTermEstimates_of_hasDensities (G : GaugeGro
   have _ := @WLConstantConditions.fitsStepConstants
   have _ := @WLConstantConditions.A_add_δ_add_CW_le
   have _ := @ZeroCouplingSetting.WLConstruction.HasConstants.toPreCouplingConstants_eq
+  -- The constants of the regular terms are values of Core `thm:small-field-step`
+  -- (`WLConstantConditions.exists_isSmallFieldStepValues`): the relation of the two radii, their
+  -- bounds by the block size and the lower bound of `E₀`.
+  have _ := @WLConstantConditions.five_mul_pow_mul_ᾱ₀_le
+  have _ := @WLConstantConditions.pow_mul_ᾱ₁_le
+  have _ := @WLConstantConditions.pow_mul_ᾱ₀_le
+  have _ := @WLConstantConditions.sixty_six_mul_le_E₀
   sorry
 
 /-- **A construction of [WL] with the densities of the Core has the bounds on two runs** ([WL]
@@ -333,7 +343,10 @@ bound of the radii `𝗆 = min {ᾱ₀, ᾱ₁}` in terms of the block size; (T1
 which is met by the coupling.  The condition `C_ct M ᾱ₀ ≤ θ_Δ / 4` there is an upper bound of
 the radius `ᾱ₀` of the terms in terms of the block size (the radius of the cubes of Core
 `eq:localised-radii` is `2 ᾱ₀` at the pairs of the new terms, Core `thm:small-field-step`), by
-numbers which are not defined in Lean; it is not yet stated and not assumed (a debt of
+numbers which are not defined in Lean; it holds beyond a threshold of the block size, since the
+radii are values of Core `thm:small-field-step`
+(`WLConstantConditions.exists_wlThresholds_mul_ᾱ₀_le`), and belongs to the threshold.  The upper
+bounds to which [WL] reduces the radii at stage 4 are not yet stated and not assumed (a debt of
 `WLConstantConditions`).  `HasDensities` does not state
 that the regular terms are independent of the torus (`thm:densities`(ii),
 `lem:infinite-volume`(ii)), which the matching of the two runs uses: the proof has to derive it from
@@ -404,6 +417,12 @@ theorem exists_eventually_hasTwoRunTermBounds_of_hasDensities (G : GaugeGroup N)
   -- `lem:two-run-recursion`).
   have _ := @WLConstantConditions.exp_mul_twoRunDepth_le
   have _ := @inv_pow_twoRunDepth_le
+  -- The radii of the regular terms are values of Core `thm:small-field-step`: the radius of the
+  -- conditions of the Supplement is `𝗆 = ᾱ₀`, and `C_ct M ᾱ₀ ≤ θ_Δ / 4` (Supplement
+  -- `lem:scale-constituents`) holds beyond a threshold of the block size, which is a part of `Θ`.
+  have _ := @WLConstantConditions.min_ᾱ₀_ᾱ₁
+  have _ := @WLConstantConditions.exp_mul_twoRunSum_ᾱ₀_le
+  have _ := @WLConstantConditions.exists_wlThresholds_mul_ᾱ₀_le
   sorry
 
 /-- **The construction of [WL] with its labelled terms at the stopping step and its two runs.** For
