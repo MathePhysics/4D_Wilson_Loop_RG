@@ -31,6 +31,8 @@ fields of the chain, if the block size is large (`eq:boundary-room`).
   the block size as in `eq:boundary-room`, for the admissible radii.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsFreeDataConstants.exists_firstField_boundary`:
   **`lem:boundary-field-first`**.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.firstField_boundary_hypotheses_one`: its hypotheses hold at
+  the trivial pair.
 
 ## References
 
@@ -224,15 +226,11 @@ theorem CubeSystem.siteNbhd_subset_of_enlargeSites_subset (C : CubeSystem) (hL :
     siteNbhd W (9 * (C.L ^ eMc * C.L ^ n) + 1) ⊆ V := by
   refine (siteNbhd_mono subset_rfl ?_).trans
     (((C.pi n hn).siteNbhd_subset_enlargeSites 1 _).trans h)
-  have h₁ : C.L ^ 2 * C.L ^ eMc ≤ C.M := by
-    rw [← pow_add, add_comm]
-    exact Nat.pow_le_pow_right C.L_pos heMc
-  have h₂ : 28 ^ 2 ≤ C.L ^ 2 := Nat.pow_le_pow_left hL 2
-  have h₃ : 0 < C.L ^ eMc * C.L ^ n := Nat.mul_pos (Nat.pow_pos C.L_pos) (Nat.pow_pos C.L_pos)
+  have h₁ := Nat.mul_le_mul_right (C.L ^ n) (C.pow_eMc_le_M hL heMc)
+  have h₂ : 0 < C.L ^ eMc * C.L ^ n := Nat.mul_pos (Nat.pow_pos C.L_pos) (Nat.pow_pos C.L_pos)
   rw [C.pi_side hn, mul_one]
-  calc _ ≤ C.L ^ 2 * (C.L ^ eMc * C.L ^ n) := by nlinarith
-    _ = C.L ^ 2 * C.L ^ eMc * C.L ^ n := (mul_assoc _ _ _).symm
-    _ ≤ _ := Nat.mul_le_mul_right _ h₁
+  rw [mul_assoc] at h₁
+  omega
 
 namespace Label.AreSmallOld
 
@@ -370,9 +368,12 @@ which is `lem:argument-admissible`, and `6400 B₈ e^{112κ₁} M^p ε ≤ c₁�
 As in `MinimiserConstants.IsFreeDataConstants.exists_firstFieldRows_le`, `p = 6` as in the Core if
 the boxes in `Y` have the given coordinates, and `p = 7` in general.  The field is that of the frame
 `(𝐔, K, ψ, p)` with the transformation `1`.  By `Label.AreSmallOld.firstField_congr` it is the same
-for every frame of the pair in which it is defined.  The hypotheses hold at the trivial pair, for
-small `ε > 0` (`Label.AreSmallOld.isArgumentOver_one`, `Label.isBoxArgument_one`,
-`DomainSeq.isCubeFieldDefined_one`). -/
+for every frame of the pair in which it is defined.  The hypotheses hold together at the trivial
+pair, for small `ε > 0` (`Label.AreSmallOld.firstField_boundary_hypotheses_one`).
+
+That `p` may be `7` costs nothing: `ε` is chosen after the block size, and in `eq:boundary-room` the
+factor `e^{112κ₁ - δ₅M}` beats every fixed power of `M`, so that only the choice of the block size
+in `def:block-size` has to allow it. -/
 theorem MinimiserConstants.IsFreeDataConstants.exists_firstField_boundary
     (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈) :
     ∃ c > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ), ∀ C₁₉ θ : ℝ, 0 ≤ C₁₉ → ∃ C₃₆ ≥ (0 : ℝ),
@@ -485,6 +486,38 @@ theorem Label.isBoxArgument_one {C : CubeSystem} {n : ℕ} (ℓ : Label C n) (P 
     exact (congrArg NNReal.toReal (plaqDev_one p)).trans_le hε
   norm_le X _ _ b _ := by simpa using hε
   centre_eq _ _ _ := rfl
+
+/-- **The hypotheses of `lem:boundary-field-first` can be met** (Core `lem:boundary-field-first`):
+they hold together at the trivial pair `(1, 0)` with the frame of transformation `1`, over the gauge
+field `1`, for all parameters which live on the cubes of `Y⁻` and all small `ε > 0`, if the radii of
+the families are positive. -/
+theorem Label.AreSmallOld.firstField_boundary_hypotheses_one {C : CubeSystem} {n : ℕ}
+    {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+    (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+    (hr : G.IsLogRadius r) (Y₃ Y : Finset (C.pi n ℓ.ord_le).Idx) {eW : ℕ} {hw : eW ≤ C.eM} {κ : ℝ}
+    {E : ParameterFamilies newWalkSeq[h𝒳, hL, hw].toSeqDom hG C.eM n κ}
+    (hcu : 0 < E.ccube) (hE : 0 < E.cE) (hγ : 0 < E.γ) (hc₁₂ : 0 < E.c₁₂)
+    {s₃ : (C.pi n ℓ.ord_le).Idx → ℂ}
+    (hs : CubeSystem.IsCubeParameters κ (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y)
+      (Cubes.shrink 1 Y) s₃) (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4))
+    {c t n' : ℝ} (hc : 0 < c) (ht : 0 ≤ t) (hn' : 0 ≤ n') (c₉ B₈ ρ B₆ C₃ a : ℝ) (p : ℕ) :
+    h𝒳.IsArgumentOver hL hG eMc Y₃ Y 1 t n' 0 (.ofPair 1 0) ∧
+      newWalkSeq[h𝒳, hL, hw].IsCubeFieldDefined E (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) s₃
+        (.ofPair 1 0) (Cubes.shrink 1 Y) ∧
+      ∃ ε > (0 : ℝ), (C.M : ℝ) ^ 16 * ε ≤ c ∧ (C.M : ℝ) ^ 5 * C.R n * ε ≤ c ∧
+        a * Real.exp (112 * κ) * (6400 * B₈ * (C.M : ℝ) ^ p * ε) ≤ E.c₁₂ ∧
+        ∃ z, ℓ.IsBoxArgument P 𝒳 𝔫 R hr c₉ B₈ ρ B₆ C₃ ε Y 1 0 z := by
+  refine ⟨h𝒳.isArgumentOver_one hL hG eMc Y₃ Y ht hn',
+    DomainSeq.isCubeFieldDefined_one _ _ hs hcu hE hγ, ?_⟩
+  have key (b : ℝ) {d : ℝ} (hd : 0 < d) : ∀ᶠ ε : ℝ in nhdsWithin 0 (Set.Ioi 0), b * ε ≤ d := by
+    have h : Filter.Tendsto (fun ε : ℝ ↦ b * ε) (nhds 0) (nhds (b * 0)) :=
+      (continuous_const_mul b).tendsto 0
+    rw [mul_zero] at h
+    exact (h.eventually_le_const hd).filter_mono nhdsWithin_le_nhds
+  obtain ⟨ε, h₁, h₂, h₃, hε⟩ := ((key _ hc).and ((key _ hc).and ((key
+    (a * Real.exp (112 * κ) * (6400 * B₈ * (C.M : ℝ) ^ p)) hc₁₂).and self_mem_nhdsWithin))).exists
+  exact ⟨ε, hε, h₁, h₂, (mul_assoc _ _ _).symm.trans_le h₃, _,
+    ℓ.isBoxArgument_one P 𝒳 𝔫 R hr c₉ B₈ ρ B₆ C₃ (le_of_lt hε) Y⟩
 
 end FirstField
 

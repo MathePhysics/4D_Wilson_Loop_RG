@@ -10,23 +10,32 @@ public import CoreLean.WilsonLoop.Core.MinimalSequenceCollar
 public import CoreLean.WilsonLoop.Core.SequenceSpacingDistance
 
 /-!
-# The first field of the chain near the boundary of its domain
+# The fields of the chain near the boundary of their domains
 
-Core `lem:boundary-field-first`: the constraint field of a field of the chain lives on the bonds
-with an end in a box, and a box is far from the boundary of the domain `Y₃` and lies in the layer
-`n`. So the field is small near the boundary of `Y₃`, by the decay of the functions with parameters
-(`prop:parameter-field`(v)), and the smaller the finer the layer is.
+The field of the chain with the domain `Y` is small near the boundary of `Y` (Core
+`lem:boundary-field-first`, `lem:boundary-field-second`, `lem:boundary-field-third`): its constraint
+field lives on the bonds in a region of every treated component, which is far from the complement of
+the component and hence from the boundary of `Y`, and which is surrounded by the layer `n`.  So the
+field decays, by the decay of the functions with parameters (`prop:parameter-field`(v), (vii)), and
+is the smaller the finer the layer is.  The file has this for a field of any of the three sequences
+of the chain, and the bound of the first field.
+
+## Main definitions
+
+* `Label.AreSmallOld.IsSourceRegion`: the regions in the components in which the sources of a field
+  of the chain lie, for the sequence of the field.
+* `DomainSeq.DecaysFrom`: the decay of a form from a set (`eq:cut-source-supposition`).
 
 ## Main statements
 
-* `Label.AreSmallOld.le_dB_of_mem_bondsMeeting`: "The distance" of the proof: a bond with an end in
-  a box is at the weighted distance `5M`, and `27M(n - m - 1)`, from a site of the layer `m` near
-  the boundary of `Y₃`.
-* `Label.AreSmallOld.yNorm_paramCubeField_le`: "The bound" of the proof, in the norms of the blocks,
-  for every field with parameters of a sequence whose constraint field lives on the bonds of the
-  boxes.
-* `Label.AreSmallOld.unit_paramCubeField_le`: this bound in the norm `N(𝐇; y) + [𝐇]_β(y)` of
-  `eq:unit-norms`, formed with the gauge field of a base.
+* `Label.AreSmallOld.IsSourceRegion.le_siteDist`: "The distance" of the three proofs: a point next
+  to a source is at the weighted distance `5M`, and `27M(n - m - 1)`, from a site of the layer `m`
+  near the boundary of the domain.
+* `Label.AreSmallOld.IsSourceRegion.yNorm_paramCubeField_le`, `.yNorm_paramCubeSourceField_le`: "The
+  bound" of the proofs, in the norms of the blocks, for a field with parameters whose constraint
+  field lives on the bonds of the regions, without and with a source.
+* `LocalisedSetting.unit_le_of_yNorm`: a bound in the norms of the blocks is one in the norm
+  `N(𝐇; y) + [𝐇]_β(y)` of `eq:unit-norms`, formed with the gauge field of a base.
 * `Label.AreSmallOld.unit_firstField_le`: **`eq:boundary-field-first`** for the field `𝐇₃` of
   `eq:chain-fields`, from a bound `r₀` of its constraint field.  With `r₀ = 4B₈M⁶ε` it is that of
   the Core.
@@ -46,7 +55,8 @@ with an end in a box, and a box is far from the boundary of the domain `Y₃` an
 
 ## References
 
-* Core `lem:boundary-field-first`, `def:chain-fields`, `def:chain-pair`, `prop:parameter-field`,
+* Core `lem:boundary-field-first`, `lem:boundary-field-second`, `lem:boundary-field-third`,
+  `def:chain-fields`, `def:chain-pair`, `prop:parameter-field`,
   `eq:unit-norms`, `def:block-size`.
 -/
 
@@ -61,7 +71,7 @@ namespace CoreLean.WilsonLoop
 
 open Blocks Lattices SeqDom SequenceAverages SequenceIndex Transports WalkFamilies WalkLocal
 
-/-! ### The distance -/
+/-! ### The numbers -/
 
 /-- **The numbers of `lem:boundary-field-first`** (Core, "The distance"): the exponential of the
 weighted distance `d ≥ 5M`, `d ≥ 27M(k - 1)`, with `k = n - m`. -/
@@ -94,99 +104,184 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
   {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {Y : Finset (C.pi n ℓ.ord_le).Idx}
   {y : Site C.size} {r : ℕ}
 
-/-- A bond with an end in a box of `𝒳` has an end in the box of one component, and lies in it. -/
-private theorem Label.AreSmallOld.exists_mem_of_mem_bondsMeeting (h𝒳 : ℓ.AreSmallOld P 𝒳) {i : ℕ}
-    {hi : i ≤ C.k} (hin : i ≤ n) {b : Fin 4 × Site (C.cellNum i)}
-    (hb : b ∈ C.bondsMeeting i hi (ℓ.treatedBoxRegion P 𝒳)) :
-    ∃ X ∈ 𝒳, b ∈ C.bondsMeeting i hi (ℓ.treatedBox P X) ∧
-      b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) := by
-  rw [treatedBoxRegion, Scales.bondsMeeting_biUnion, mem_biUnion] at hb
-  obtain ⟨X, hX, hbX⟩ := hb
-  exact ⟨X, hX, hbX, (h𝒳 X hX).bondsMeeting_treatedBox_subset_bondsWithin hi hin hbX⟩
+/-! ### The distance -/
 
-/-- **The boxes are far from the boundary of the domain** (Core `lem:boundary-field-first`, "The
-distance"), also the boxes of the components which do not meet the domain: a point near `y` is
-outside the component of the box. -/
-theorem Label.AreSmallOld.le_dinf_of_mem_bondsMeeting (h𝒳 : ℓ.AreSmallOld P 𝒳)
-    (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) {i : ℕ} {hi : i ≤ C.k} (hin : i ≤ n)
-    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ C.bondsMeeting i hi (ℓ.treatedBoxRegion P 𝒳))
-    (hy : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y) r)
+variable {e R : ℕ} {he : e ≤ C.mT} [NeZero R]
+
+/-- **The regions of the sources of a field of the chain** (Core, "The distance" in the proofs of
+`lem:boundary-field-first`, `lem:boundary-field-second`, `lem:boundary-field-third`), for the
+sequence `D` of the field: a region `Λ X` in every component `X` of `𝒳`, at the distance `7 M a_n`
+from the complement of `X`, off which `D` is the new sequence of the chain, while in it the domains
+of `D` are smaller.  For the first two fields `Λ X` is the box `Λ_X`, and for the third one the set
+`X^{∼-1}` with the operation of `𝗋_n`.
+
+The Core follows a path from a site near the boundary of the domain to a source through a point next
+to the region, which lies in the layer `n`.  We compare with the new sequence instead, whose layer
+`n` contains all of `X`: its weighted distance is the smaller one
+(`DomainSeq.siteDist_le_of_Ω_subset`). -/
+structure Label.AreSmallOld.IsSourceRegion (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
+    (Λ : Finset (C.pi n ℓ.ord_le).Idx → Finset (Site C.size)) (D : DomainSeq C.toScales e he R) :
+    Prop where
+  /-- The regions are far from the complements of the components. -/
+  distGE : ∀ X ∈ 𝒳, DistGE (7 * (C.M * C.L ^ n)) (Λ X) ((C.pi n ℓ.ord_le).unionSites X)ᶜ
+  /-- The domains lie in those of the new sequence. -/
+  subset : ∀ i, D.Ω i ⊆ (h𝒳.chainNewSeq hL).Ω i
+  /-- Off the regions the domains are those of the new sequence. -/
+  mem_Ω : ∀ i, ∀ x ∈ (h𝒳.chainNewSeq hL).Ω i, (∀ X ∈ 𝒳, x ∉ Λ X) → x ∈ D.Ω i
+
+namespace Label.AreSmallOld.IsSourceRegion
+
+variable {h𝒳 : ℓ.AreSmallOld P 𝒳} {hL : 28 ≤ C.L}
+  {Λ : Finset (C.pi n ℓ.ord_le).Idx → Finset (Site C.size)} {D : DomainSeq C.toScales e he R}
+  {X : Finset (C.pi n ℓ.ord_le).Idx} {w x z : Site C.size}
+
+omit [NeZero R] in
+/-- The sequence of the field has the order `n`. -/
+theorem Ω_succ (hS : h𝒳.IsSourceRegion hL Λ D) : D.Ω (n + 1) = ∅ :=
+  subset_empty.1 ((hS.subset _).trans (chainNewSeq_Ω_succ (h𝒳 := h𝒳) (hL := hL)).subset)
+
+omit [NeZero R] in
+/-- The layers of the sequence of the field are at most `n`. -/
+theorem sc_le (hS : h𝒳.IsSourceRegion hL Λ D) (x : Site C.size) : D.toDomSeq.sc x ≤ n :=
+  D.sc_le_of_notMem (by simp [hS.Ω_succ])
+
+omit [NeZero R] in
+/-- **The sources are far from the boundary of the domain** (Core `lem:boundary-field-first`, "The
+distance"), also those in the components which do not meet the domain: a point near `y` is outside
+the component of the source. -/
+theorem le_dinf (hS : h𝒳.IsSourceRegion hL Λ D) (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+    (hX : X ∈ 𝒳) (hw : w ∈ Λ X) (hy : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y) r)
     (hy' : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y)ᶜ r) :
-    10 * (C.M * C.L ^ n) ≤ dinf ((C.cells i hi).centre b.2) y + r + C.L ^ n := by
-  obtain ⟨X, hX, hbX, -⟩ := h𝒳.exists_mem_of_mem_bondsMeeting hin hb
+    7 * (C.M * C.L ^ n) ≤ dinf w y + r := by
   obtain ⟨p, hp, hyp⟩ := mem_siteNbhd.1 hy
   obtain ⟨q, hq, hyq⟩ := mem_siteNbhd.1 hy'
-  obtain ⟨w, hw, hyw⟩ : ∃ w ∉ (C.pi n ℓ.ord_le).unionSites X, dinf y w ≤ r := by
+  obtain ⟨v, hv, hyv⟩ : ∃ v ∉ (C.pi n ℓ.ord_le).unionSites X, dinf y v ≤ r := by
     by_cases h : (X ∩ Y).Nonempty
     · exact ⟨q, fun h' ↦ mem_compl.1 hq (CubeGrid.unionSites_mono (hY X hX h) h'), hyq⟩
     · exact ⟨p, fun h' ↦ h ⟨_, mem_inter.2
         ⟨CubeGrid.mem_unionSites.1 h', CubeGrid.mem_unionSites.1 hp⟩⟩, hyp⟩
-  obtain ⟨x, hx, hbx⟩ : ∃ x ∈ ℓ.treatedBox P X, dinf x ((C.cells i hi).centre b.2) ≤ C.L ^ n := by
-    rcases Scales.mem_bondsMeeting.1 hbX with h | h
-    · exact ⟨_, h, by simp⟩
-    · refine ⟨_, h, (dinf_comm _ _).trans_le ?_⟩
-      exact ((C.cells i hi).dinf_centre_add_unit_le b.2 b.1).trans
-        (Nat.pow_le_pow_right C.L_pos hin)
-  have h₁ := (h𝒳 X hX).distGE_treatedBox_compl x hx w (mem_compl.2 hw)
-  have h₂ := (dinf_triangle x ((C.cells i hi).centre b.2) w).trans
-    (Nat.add_le_add_left (dinf_triangle _ y w) _)
-  have h₃ : C.M * C.L ^ n ≤ C.M * C.R n * C.L ^ n :=
-    Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _))
+  have h₁ := hS.distGE X hX w hw v (mem_compl.2 hv)
+  have h₂ := dinf_triangle w y v
   omega
 
-variable {e R : ℕ} {he : e ≤ C.mT} [NeZero R]
-
-/-- **The weighted distance of the boxes from the boundary of the domain** (Core
-`lem:boundary-field-first`, "The distance"), for a sequence whose layer `n` contains the components:
-it is at least `5M`, and at least `RM_w(n - m - 1)` by `lem:distance`(ii), for a site `y` of the
-layer `m`. -/
-theorem Label.AreSmallOld.le_dB_of_mem_bondsMeeting (h𝒳 : ℓ.AreSmallOld P 𝒳)
-    (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) {D : DomainSeq C.toScales e he R}
-    (hΩ : D.Ω (n + 1) = ∅) (h𝒳Ω : ∀ X ∈ 𝒳, (C.pi n ℓ.ord_le).unionSites X ⊆ D.Ω n)
-    (hRM : C.L ≤ R * C.L ^ e) {c : LBond D.toSeqDom}
-    (hc : (c.1.2.2, D.lbondSite c) ∈ C.bondsMeeting c.scale c.2.1 (ℓ.treatedBoxRegion P 𝒳))
+/-- **The weighted distance of the sources from the boundary of the domain** (Core
+`lem:boundary-field-first`, `lem:boundary-field-second`, `lem:boundary-field-third`, "The
+distance"): the weighted distance of a point within `a_n` of a source from the point `bc(y)` of the
+determining set at a site `y` near the boundary, in the layer `m`, is at least `5M`, and at least
+`27M(n - m - 1)` by `lem:distance`(ii). -/
+theorem le_siteDist (hS : h𝒳.IsSourceRegion hL Λ D) (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+    (hX : X ∈ 𝒳) (hw : w ∈ Λ X) (hwz : dinf w z ≤ C.L ^ n)
     (hy : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y) r)
     (hy' : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y)ᶜ r)
-    (hr : r + 2 * C.L ^ n ≤ 5 * (C.M * C.L ^ n)) :
-    5 * C.M ≤ dB D.toSeqDom (layerInitialCenter c) (blkPt (y.cast D.size_eq_N0)) ∧
-      R * C.L ^ e * ((n - D.toDomSeq.sc y : ℕ) - 1 : ℝ) ≤
-        dB D.toSeqDom (layerInitialCenter c) (blkPt (y.cast D.size_eq_N0)) := by
-  have hin := DomainSeq.le_of_mem_layerBonds hΩ (D.mem_layerBonds_lbondSite c)
-  set z := (C.cells c.scale c.2.1).centre (D.lbondSite c)
+    (hr : r + 2 * C.L ^ n ≤ 2 * (C.M * C.L ^ n)) :
+    max (5 * C.M : ℝ) (27 * C.M * ((n - D.toDomSeq.sc y : ℕ) - 1)) ≤
+      D.siteDist z (SmallFieldBlocks.bc D.toDomSeq y) := by
   set y' := SmallFieldBlocks.bc D.toDomSeq y
-  have hd : dB D.toSeqDom (layerInitialCenter c) (blkPt (y.cast D.size_eq_N0)) =
-      D.siteDist z y' := by
-    exact congrArg₂ D.toSeqDom.dF ((layerInitialCenter_val _ hRM c).trans
-      (D.initialFine_eq_cast_levelEmbedding c)) (D.bc_toSeqDom_cast y)
-  have hn : D.toDomSeq.sc y ≤ n := D.sc_le_of_notMem (by simp [hΩ])
+  set D' := h𝒳.chainNewSeq hL
+  have hn := hS.sc_le y
   have hyy' : dinf y y' ≤ C.L ^ n := by
     have := (dinf_bc_lt (S := D.toSeqDom) (y.cast D.size_eq_N0)).le
     rw [D.bc_toSeqDom_cast, dinf_cast, D.sc_toSeqDom_cast] at this
     exact this.trans (Nat.pow_le_pow_right C.L_pos hn)
-  have hL : (0 : ℝ) < (C.L : ℝ) ^ n := pow_pos (by exact_mod_cast C.L_pos) _
-  rw [hd]
-  constructor
-  · refine le_trans ?_ (D.dinf_div_pow_le_siteDist hΩ z y')
-    rw [le_div_iff₀ hL]
-    have h₁ : 10 * (C.M * C.L ^ n) ≤ dinf z y + r + C.L ^ n :=
-      h𝒳.le_dinf_of_mem_bondsMeeting (b := (c.1.2.2, D.lbondSite c)) hY hin hc hy hy'
-    have h₂ := dinf_triangle z y' y
-    rw [dinf_comm y' y] at h₂
+  have hL₀ : (0 : ℝ) < (C.L : ℝ) ^ n := pow_pos (by exact_mod_cast C.L_pos) _
+  have hp : 0 < C.L ^ n := Nat.pow_pos C.L_pos
+  refine le_trans ?_ (D'.siteDist_le_of_Ω_subset hS.subset z y')
+  refine max_le ?_ ?_
+  · refine le_trans ?_ (D'.dinf_div_pow_le_siteDist (chainNewSeq_Ω_succ (h𝒳 := h𝒳) (hL := hL)) z y')
+    rw [le_div_iff₀ hL₀]
+    have h₁ := hS.le_dinf hY hX hw hy hy'
+    have h₂ := dinf_triangle w z y
+    have h₃ := dinf_triangle z y' y
+    rw [dinf_comm y' y] at h₃
     have : 5 * (C.M * C.L ^ n) ≤ dinf z y' := by omega
     calc (5 * C.M * C.L ^ n : ℝ) = (5 * (C.M * C.L ^ n) : ℕ) := by push_cast; ring
       _ ≤ _ := by exact_mod_cast this
-  · have hzn : n ≤ D.toDomSeq.sc z := by
-      obtain ⟨X, hX, -, hcX⟩ := h𝒳.exists_mem_of_mem_bondsMeeting hin hc
-      have h₁ : z ∈ (C.pi n ℓ.ord_le).unionSites X := (Scales.mem_bondsWithin.1 hcX).1
-      exact (D.toDomSeq.mem_iff z n).1 (D.mem_toDomSeq_Ω.2 (h𝒳Ω X hX h₁))
-    have h₁ := (abs_le.1 (D.abs_sc_sub_sc_le z y')).2
-    have h₂ : D.toDomSeq.sc y' = D.toDomSeq.sc y := SmallFieldBlocks.sc_bc D.toDomSeq y
-    have hR : (0 : ℝ) < R * (C.L : ℝ) ^ e := mul_pos (by exact_mod_cast NeZero.pos R)
-      (pow_pos (by exact_mod_cast C.L_pos) _)
-    rw [h₂] at h₁
+  · have hzn : n ≤ D'.toDomSeq.sc z := by
+      refine (D'.toDomSeq.mem_iff z n).1 (D'.mem_toDomSeq_Ω.2
+        (h𝒳.unionSites_subset_chainNewSeq_Ω hL hX (by_contra fun hz ↦ ?_)))
+      have h₁ := hS.distGE X hX w hw z (mem_compl.2 hz)
+      have h₂ : C.L ^ n ≤ C.M * C.L ^ n := Nat.le_mul_of_pos_left _ (Nat.pow_pos C.L_pos)
+      omega
+    have hy'n : D'.toDomSeq.sc y' ≤ D.toDomSeq.sc y := by
+      rw [← (SmallFieldBlocks.sc_bc D.toDomSeq y : D.toDomSeq.sc y' = _)]
+      refine (D.toDomSeq.mem_iff y' _).1 (D.mem_toDomSeq_Ω.2 (hS.mem_Ω _ y'
+        (D'.mem_toDomSeq_Ω.1 ((D'.toDomSeq.mem_iff y' _).2 le_rfl)) fun X' hX' hy₀ ↦ ?_))
+      have h₁ := hS.le_dinf hY hX' hy₀ hy hy'
+      rw [dinf_comm] at h₁
+      omega
+    have h₁ := (abs_le.1 (D'.abs_sc_sub_sc_le z y')).2
+    have hR : (0 : ℝ) < 27 * C.M := by
+      have : (0 : ℝ) < C.M := by exact_mod_cast Nat.pow_pos C.L_pos
+      positivity
+    rw [show ((27 : ℕ) : ℝ) * (C.L : ℝ) ^ C.eM = 27 * C.M by simp [CubeSystem.M]] at h₁
     rw [← le_div_iff₀' hR, Nat.cast_sub hn]
-    have : (n : ℝ) ≤ D.toDomSeq.sc z := by exact_mod_cast hzn
+    have h₂ : (n : ℝ) ≤ D'.toDomSeq.sc z := by exact_mod_cast hzn
+    have h₃ : (D'.toDomSeq.sc y' : ℝ) ≤ D.toDomSeq.sc y := by exact_mod_cast hy'n
     linarith
+
+/-- **The decay between the sources and the sites near a site `y` at the boundary of the domain**
+(Core, "The distance" in the proofs of the three lemmas), at the sites `x` within `a_m + 1` of `y`,
+where the scale is at most `m + 1`. -/
+theorem exists_exp_le (hS : h𝒳.IsSourceRegion hL Λ D) (hR : 2 ≤ R)
+    (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+    (hy : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y) r)
+    (hy' : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y)ᶜ r)
+    (hr : r + 4 * C.L ^ n ≤ 2 * (C.M * C.L ^ n)) {δ : ℝ} (hδ : 0 ≤ δ) (hδM : 2 ≤ δ * C.M)
+    (hx : dinf y x ≤ C.L ^ D.toDomSeq.sc y + 1) :
+    ∃ d : ℝ, (∀ X ∈ 𝒳, ∀ w ∈ Λ X, ∀ z, dinf w z ≤ C.L ^ n →
+        d ≤ D.siteDist z (SmallFieldBlocks.bc D.toDomSeq x)) ∧
+      Real.exp (-(δ / 2 * d)) ≤ 16 * Real.exp (-(δ * C.M)) * (1 / 4) ^ (n - D.toDomSeq.sc y) := by
+  have hp₀ := Nat.pow_pos (n := D.toDomSeq.sc y) C.L_pos
+  have hp := Nat.pow_le_pow_right C.L_pos (hS.sc_le y)
+  have hmem {A : Finset (Site C.size)} (h : y ∈ siteNbhd A r) :
+      x ∈ siteNbhd A (r + 2 * C.L ^ n) := by
+    obtain ⟨p, hp', hyp⟩ := mem_siteNbhd.1 h
+    refine mem_siteNbhd.2 ⟨p, hp', ?_⟩
+    have := dinf_triangle x y p
+    rw [dinf_comm x y] at this
+    omega
+  have hsc : D.toDomSeq.sc x ≤ D.toDomSeq.sc y + 1 := by
+    refine D.toDomSeq.sc_le_succ_of_dinf_le (Nat.cast_nonneg _) ?_
+    change (dinf y x : ℝ) ≤ ((R * C.L ^ e : ℕ) : ℝ) * (C.L : ℝ) ^ D.toDomSeq.sc y
+    have h₂ : C.L ^ D.toDomSeq.sc y + 1 ≤ R * C.L ^ e * C.L ^ D.toDomSeq.sc y :=
+      (by omega : _ ≤ 2 * C.L ^ D.toDomSeq.sc y).trans (Nat.mul_le_mul_right _
+        (hR.trans (Nat.le_mul_of_pos_right _ (Nat.pow_pos C.L_pos))))
+    exact_mod_cast hx.trans h₂
+  have h₂ : (1 / 4 : ℝ) ^ (n - D.toDomSeq.sc x) ≤ 4 * (1 / 4) ^ (n - D.toDomSeq.sc y) := by
+    have h₃ : n - D.toDomSeq.sc y ≤ n - D.toDomSeq.sc x + 1 := by omega
+    have h₄ := pow_le_pow_of_le_one (by norm_num : (0 : ℝ) ≤ 1 / 4) (by norm_num) h₃
+    rw [pow_succ] at h₄
+    linarith
+  refine ⟨_, fun X hX w hw z hwz ↦ hS.le_siteDist hY hX hw hwz (hmem hy) (hmem hy') (by omega),
+    (exp_neg_le_four_mul_four_pow hδ hδM (le_max_left _ _) (le_max_right _ _)).trans ?_⟩
+  calc _ ≤ 4 * Real.exp (-(δ * C.M)) * (4 * (1 / 4) ^ (n - D.toDomSeq.sc y)) := by gcongr
+    _ = _ := by ring
+
+end Label.AreSmallOld.IsSourceRegion
+
+omit [NeZero R] in
+/-- **The boxes are regions of sources for the new sequence** (Core `lem:boundary-field-first`, "The
+distance"), and for every sequence which lies in it and agrees with it off the boxes. -/
+theorem Label.AreSmallOld.isSourceRegion_treatedBox (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
+    {D : DomainSeq C.toScales e he R} (hD : ∀ i, D.Ω i ⊆ (h𝒳.chainNewSeq hL).Ω i)
+    (hD' : ∀ x ∉ ℓ.treatedBoxRegion P 𝒳, ∀ i, x ∈ (h𝒳.chainNewSeq hL).Ω i → x ∈ D.Ω i) :
+    h𝒳.IsSourceRegion hL (ℓ.treatedBox P) D where
+  distGE X hX := (h𝒳 X hX).distGE_treatedBox_compl.mono (by
+    have : C.M * C.L ^ n ≤ C.M * C.R n * C.L ^ n :=
+      Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (Nat.pow_pos C.L_pos))
+    omega) Subset.rfl Subset.rfl
+  subset := hD
+  mem_Ω i x hx h := hD' x (fun h' ↦ by
+    obtain ⟨X, hX, hxX⟩ := mem_treatedBoxRegion.1 h'
+    exact h X hX hxX) i hx
+
+/-- A bond with an end in `Λ_𝒳` has an end in the box of a component. -/
+theorem Label.exists_mem_bondsMeeting_treatedBox {i : ℕ} {hi : i ≤ C.k}
+    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ C.bondsMeeting i hi (ℓ.treatedBoxRegion P 𝒳)) :
+    ∃ X ∈ 𝒳, b ∈ C.bondsMeeting i hi (ℓ.treatedBox P X) := by
+  rwa [treatedBoxRegion, Scales.bondsMeeting_biUnion, mem_biUnion] at hb
+
+/-! ### The field near the boundary of the domain -/
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {κ : ℝ}
   {A₀ B : Finset (C.pi n ℓ.ord_le).Idx} {s : (C.pi n ℓ.ord_le).Idx → ℂ} {F : PairFrame N C.size}
@@ -202,129 +297,42 @@ theorem PairFrame.cast_AdF1_gauge_inv (D : DomainSeq C.toScales e he R) (F : Pai
   obtain ⟨x, rfl⟩ := Site.cast_surjective D.size_eq_N0 x
   simp [Form1.cast_apply_cast, AdF1, PairFrame.toGauge]
 
-/-! ### The field near the boundary of the domain -/
+/-- **A decay from a set in the weighted distance of a sequence** (Core,
+`eq:cut-source-supposition`): `‖f‖_{y,β} ≤ ρ e^{-δ d(y, 𝒩)}` at every point `y` of the determining
+set, for the weighted distance `d(y, 𝒩)` of `y` from the set `𝒩`, the largest number `t` with
+`t ≤ d(y, v)` for every `v ∈ 𝒩`. -/
+def DomainSeq.DecaysFrom (D : DomainSeq C.toScales e he R) (𝒩 : Finset (Site C.size))
+    (U : Config N (SequenceAverages.N0 D.toSeqDom)) (β δ ρ : ℝ)
+    (f : Form1 N (SequenceAverages.N0 D.toSeqDom)) : Prop :=
+  ∀ (y : Bp D.toSeqDom) (t : ℝ),
+    (∀ v ∈ 𝒩, t ≤ D.toSeqDom.dF y.1 (v.cast D.size_eq_N0)) →
+      yNorm U β f y ≤ ρ * Real.exp (-(δ * t))
 
-section Field
-
-variable (h𝒳 : ℓ.AreSmallOld P 𝒳)
-  (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) {D : DomainSeq C.toScales e he R}
-  (hΩ : D.Ω (n + 1) = ∅) (h𝒳Ω : ∀ X ∈ 𝒳, (C.pi n ℓ.ord_le).unionSites X ⊆ D.Ω n)
-  (hRM : 27 * C.M ≤ R * C.L ^ e) {E : ParameterFamilies D.toSeqDom hG C.eM n κ}
-  (hθ : 2 ≤ E.θ / 2 * C.M) {𝔟 : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ}
-  (h : D.IsCubeFieldDefined E A₀ s F B) (h𝔟 : D.IsSmallCubeData E A₀ s F 1 𝔟) (hr₀ : 0 ≤ r₀)
-  (h𝔟r : ∀ c : LBond D.toSeqDom, (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈
-    (C.pi n ℓ.ord_le).unionSites (CubeSystem.fieldCubes A₀ s) →
-      c.ac * ‖ParameterFamilies.gaugeRow (F.toGauge D)⁻¹ 𝔟 c‖ ≤ r₀)
-  (h𝔟₀ : ∀ c, 𝔟 c ≠ 0 →
-    (c.1.2.2, D.lbondSite c) ∈ C.bondsMeeting c.scale c.2.1 (ℓ.treatedBoxRegion P 𝒳))
-  (hy : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y) r)
-  (hy' : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y)ᶜ r)
-include h𝒳 hY hΩ h𝒳Ω hRM hθ h h𝔟 hr₀ h𝔟r h𝔟₀ hy hy'
-
-/-- **The field near the boundary of the domain, in the norms of the blocks** (Core
-`lem:boundary-field-first`, "The bound"): the norm of the block of a site `y` near the boundary, in
-the layer `m`, of a field with parameters whose constraint field lives on the bonds with an end in a
-box and is at most `r₀` in the units, is at most `32 C₁₉ c₁(½, δ₅) e^{112κ - δ₅M} 4^{-(n-m)} r₀`,
-with `δ₅ = θ/2`. -/
-theorem Label.AreSmallOld.yNorm_paramCubeField_le
-    (hr : r + 2 * C.L ^ n ≤ 5 * (C.M * C.L ^ n)) :
-    yNorm (F.config.cast D.size_eq_N0) E.β
-      (AdF1 (F.toGauge D)⁻¹ (Form1.cast D.size_eq_N0 (D.paramCubeField E A₀ s F 𝔟)))
-      (blkPt (y.cast D.size_eq_N0)) ≤
-      32 * E.C₁₉ * summationC1 C.L (1 / 2) (E.θ / 2) * Real.exp (112 * κ - E.θ / 2 * C.M) *
-        (1 / 4) ^ (n - D.toDomSeq.sc y) * r₀ := by
-  set k := n - D.toDomSeq.sc y
-  have hRM' : C.L ≤ R * C.L ^ e := by
-    have h₁ : C.L ≤ C.M := Nat.le_self_pow (by have := C.eM₂_add_two_le; omega) _
-    exact h₁.trans ((Nat.le_mul_of_pos_left _ (by norm_num)).trans hRM)
-  set d : ℝ := max (5 * C.M) (27 * C.M * (k - 1))
-  have hd := D.yNorm_paramCubeField_le (d := d) h h𝔟 hr₀ h𝔟r (y := blkPt (y.cast D.size_eq_N0))
-    fun c _ hc ↦ by
-      obtain ⟨h₁, h₂⟩ := h𝒳.le_dB_of_mem_bondsMeeting hY hΩ h𝒳Ω hRM' (h𝔟₀ c hc) hy hy' hr
-      refine max_le h₁ ?_
-      rcases Nat.eq_zero_or_pos k with hk | hk
-      · rw [hk, Nat.cast_zero]
-        nlinarith [C.M.cast_nonneg (α := ℝ)]
-      · refine (mul_le_mul_of_nonneg_right ?_ (sub_nonneg.2 (by exact_mod_cast hk))).trans h₂
-        exact_mod_cast hRM
-  have he := exp_neg_le_four_mul_four_pow (k := k) (half_pos E.hθ).le hθ (le_max_left _ _)
-    (le_max_right _ _ : _ ≤ d)
-  rw [div_div, show (2 * 2 : ℝ) = 4 by norm_num] at he
-  have hc := summationC1_nonneg C.L (1 / 2) (E.θ / 2)
-  have hC := E.hC
-  refine hd.trans ?_
-  calc _ ≤ E.C₁₉ * Real.exp (112 * κ) * (8 * summationC1 C.L (1 / 2) (E.θ / 2) * r₀ *
-        (4 * Real.exp (-(E.θ / 2 * C.M)) * (1 / 4) ^ k)) := by gcongr
-    _ = _ := by rw [sub_eq_add_neg, Real.exp_add]; ring
-
-/-- The same at a site `x` within `a_m + 1` of `y`, where the scale is at most `m + 1`. -/
-theorem Label.AreSmallOld.yNorm_paramCubeField_le_of_dinf_le
-    (hr : r + 4 * C.L ^ n ≤ 5 * (C.M * C.L ^ n)) {x : Site C.size}
-    (hx : dinf y x ≤ C.L ^ D.toDomSeq.sc y + 1) :
-    yNorm (F.config.cast D.size_eq_N0) E.β
-      (AdF1 (F.toGauge D)⁻¹ (Form1.cast D.size_eq_N0 (D.paramCubeField E A₀ s F 𝔟)))
-      (blkPt (x.cast D.size_eq_N0)) ≤
-      128 * E.C₁₉ * summationC1 C.L (1 / 2) (E.θ / 2) * Real.exp (112 * κ - E.θ / 2 * C.M) *
-        (1 / 4) ^ (n - D.toDomSeq.sc y) * r₀ := by
-  have hLM : C.L ≤ C.M := Nat.le_self_pow (by have := C.eM₂_add_two_le; omega) _
-  have hn (x) : D.toDomSeq.sc x ≤ n := D.sc_le_of_notMem (by simp [hΩ])
-  have hp₀ := Nat.pow_pos (n := D.toDomSeq.sc y) C.L_pos
-  have hp := Nat.pow_le_pow_right C.L_pos (hn y)
-  have hmem {A : Finset (Site C.size)} (h : y ∈ siteNbhd A r) :
-      x ∈ siteNbhd A (r + 2 * C.L ^ n) := by
-    obtain ⟨p, hp', hyp⟩ := mem_siteNbhd.1 h
-    refine mem_siteNbhd.2 ⟨p, hp', ?_⟩
-    have := dinf_triangle x y p
-    rw [dinf_comm x y] at this
-    omega
-  have hsc : D.toDomSeq.sc x ≤ D.toDomSeq.sc y + 1 := by
-    refine D.toDomSeq.sc_le_succ_of_dinf_le (Nat.cast_nonneg _) ?_
-    change (dinf y x : ℝ) ≤ ((R * C.L ^ e : ℕ) : ℝ) * (C.L : ℝ) ^ D.toDomSeq.sc y
-    have h₂ : C.L ^ D.toDomSeq.sc y + 1 ≤ R * C.L ^ e * C.L ^ D.toDomSeq.sc y :=
-      (by omega : _ ≤ 2 * C.L ^ D.toDomSeq.sc y).trans (Nat.mul_le_mul_right _ (by
-        have := C.L_pos
-        omega))
-    exact_mod_cast hx.trans h₂
-  have h₂ : (1 / 4 : ℝ) ^ (n - D.toDomSeq.sc x) ≤ 4 * (1 / 4) ^ (n - D.toDomSeq.sc y) := by
-    have h₃ : n - D.toDomSeq.sc y ≤ n - D.toDomSeq.sc x + 1 := by omega
-    have h₄ := pow_le_pow_of_le_one (by norm_num : (0 : ℝ) ≤ 1 / 4) (by norm_num) h₃
-    rw [pow_succ] at h₄
-    linarith
-  have hC := E.hC
-  have hc := summationC1_nonneg C.L (1 / 2) (E.θ / 2)
-  refine (h𝒳.yNorm_paramCubeField_le hY hΩ h𝒳Ω hRM hθ h h𝔟 hr₀ h𝔟r h𝔟₀ (hmem hy) (hmem hy')
-    (by omega)).trans ?_
-  calc _ ≤ 32 * E.C₁₉ * summationC1 C.L (1 / 2) (E.θ / 2) * Real.exp (112 * κ - E.θ / 2 * C.M) *
-        (4 * (1 / 4) ^ (n - D.toDomSeq.sc y)) * r₀ := by gcongr
-    _ = _ := by ring
-
-/-- **The field near the boundary of the domain, in the norms of `eq:unit-norms`** (Core
-`lem:boundary-field-first`, "The bound"), formed with the gauge field `U` of a base, for the
+omit [NeZero N] in
+/-- **From the norms of the blocks to those of `eq:unit-norms`** (Core, "The comparison of the two
+norms" in the proof of `lem:boundary-field-first`): if the block norms of the transform of `H` into
+the frame `F`, formed with the configuration of the frame, are at most `b` near `y`, then
+`N(Ad_k⁻¹H; y) + [Ad_k⁻¹H]_β(y) ≤ (3 + 10L⁴) b`, formed with the gauge field `U` of a base, for the
 configuration `e^{ia₀A'}U` of the frame, with `a‖A'‖` and `a²‖∇_U A'‖` at most `α ≤ 1/(6L³)` near
 `y`. -/
-theorem Label.AreSmallOld.unit_paramCubeField_le
-    (hr : r + 4 * C.L ^ n ≤ 5 * (C.M * C.L ^ n))
-    {e' R' : ℕ} {he' : e' ≤ C.mT} (𝔖 : LocalisedSetting he R he' R') (h𝔖 : 𝔖.D = D)
-    (hL : 11 ≤ C.L) {U : Config N C.size} {A' : Form1 N C.size} (hU : U.IsGaugeField)
-    (hβ : E.β ≤ 1) {α : ℝ} (hα : 6 * (C.L : ℝ) ^ 3 * α ≤ 1)
+theorem LocalisedSetting.unit_le_of_yNorm {e' R' : ℕ} {he' : e' ≤ C.mT}
+    (𝔖 : LocalisedSetting he R he' R') {D : DomainSeq C.toScales e he R} (h𝔖 : 𝔖.D = D)
+    (hL : 11 ≤ C.L) (hR : 2 * C.L ≤ R) {U : Config N C.size} {A' H : Form1 N C.size}
+    (hU : U.IsGaugeField) {β : ℝ} (hβ₀ : 0 ≤ β) (hβ : β ≤ 1) {α : ℝ}
+    (hα : 6 * (C.L : ℝ) ^ 3 * α ≤ 1)
     (hV : ∀ μ x, dinf y x ≤ C.L ^ D.toDomSeq.sc y + 1 →
       F.config μ x = expMul (C.spacing 0 : ℂ) A' U μ x)
     (hA : ∀ μ x, dinf y x ≤ C.L ^ D.toDomSeq.sc y + 1 → D.spacingAt x * ‖A' μ x‖ ≤ α)
     (hA' : ∀ i x, dinf y x ≤ C.L ^ D.toDomSeq.sc y + 1 →
-      D.spacingAt x ^ 2 * ‖gradU (C.spacing 0 : ℂ) U A' i x‖ ≤ α) :
-    unitNorm U (AdF1 F.gauge⁻¹ (D.paramCubeField E A₀ s F 𝔟)) (D.spacingAt y) y +
-        𝔖.unitHolder E.β U (AdF1 F.gauge⁻¹ (D.paramCubeField E A₀ s F 𝔟)) y ≤
-      (3 + 10 * C.L ^ 4) * (128 * E.C₁₉ * summationC1 C.L (1 / 2) (E.θ / 2) *
-        Real.exp (112 * κ - E.θ / 2 * C.M) * (1 / 4) ^ (n - D.toDomSeq.sc y) * r₀) := by
+      D.spacingAt x ^ 2 * ‖gradU (C.spacing 0 : ℂ) U A' i x‖ ≤ α) {b : ℝ} (hb : 0 ≤ b)
+    (hH : ∀ x : Site C.size, dinf y x ≤ C.L ^ D.toDomSeq.sc y + 1 →
+      yNorm (F.config.cast D.size_eq_N0) β
+        (AdF1 (F.toGauge D)⁻¹ (Form1.cast D.size_eq_N0 H)) (blkPt (x.cast D.size_eq_N0)) ≤ b) :
+    unitNorm U (AdF1 F.gauge⁻¹ H) (D.spacingAt y) y +
+      𝔖.unitHolder β U (AdF1 F.gauge⁻¹ H) y ≤ (3 + 10 * C.L ^ 4) * b := by
   subst h𝔖
-  have hRL : 2 * C.L ≤ R * C.L ^ e := by
-    have : C.L ≤ C.M := Nat.le_self_pow (by have := C.eM₂_add_two_le; omega) _
-    omega
-  have hC := E.hC
-  have hc := summationC1_nonneg C.L (1 / 2) (E.θ / 2)
-  have key (x : Site C.size) (hx : dinf y x ≤ C.L ^ 𝔖.D.toDomSeq.sc y + 1) :=
-    h𝒳.yNorm_paramCubeField_le_of_dinf_le hY hΩ h𝒳Ω hRM hθ h h𝔟 hr₀ h𝔟r h𝔟₀ hy hy' hr hx
-  simp only [← PairFrame.cast_AdF1_gauge_inv] at key
+  have hRL : 2 * C.L ≤ R * C.L ^ e := hR.trans (Nat.le_mul_of_pos_right _ (Nat.pow_pos C.L_pos))
+  simp only [← PairFrame.cast_AdF1_gauge_inv] at hH
   have hself : dinf y y ≤ C.L ^ 𝔖.D.toDomSeq.sc y + 1 := by simp
   have hL3 : (1 : ℝ) ≤ (C.L : ℝ) ^ 3 := one_le_pow₀ (by exact_mod_cast C.L_pos)
   have hα0 : 0 ≤ α := (mul_nonneg (𝔖.D.spacingAt_pos y).le (norm_nonneg _)).trans (hA 0 y hself)
@@ -333,11 +341,149 @@ theorem Label.AreSmallOld.unit_paramCubeField_le
     have : (11 : ℝ) ^ 3 ≤ (C.L : ℝ) ^ 3 := by gcongr
     nlinarith
   rw [add_mul]
-  refine add_le_add (𝔖.D.unitNorm_le_of_yNorm hα' (fun μ ↦ hV μ y hself) (fun μ ↦ hA μ y hself)
-    (key y hself)) (𝔖.unitHolder_le_of_yNorm hL hRL hU E.hβ hβ hα0 hα (by positivity) hV hA hA'
-      key)
+  exact add_le_add (𝔖.D.unitNorm_le_of_yNorm hα' (fun μ ↦ hV μ y hself) (fun μ ↦ hA μ y hself)
+    (hH y hself)) (𝔖.unitHolder_le_of_yNorm hL hRL hU hβ₀ hβ hα0 hα hb hV hA hA' hH)
+
+namespace Label.AreSmallOld.IsSourceRegion
+
+variable {h𝒳 : ℓ.AreSmallOld P 𝒳} {hL : 28 ≤ C.L}
+  {Λ : Finset (C.pi n ℓ.ord_le).Idx → Finset (Site C.size)} {D : DomainSeq C.toScales e he R}
+  {E : ParameterFamilies D.toSeqDom hG C.eM n κ} {𝔧 : Form1 N C.size}
+  {𝔟 : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ} {𝒩 : Finset (Site C.size)} {x : Site C.size}
+
+omit [NeZero N] in
+/-- The weighted distance of the bonds of a constraint field on the regions of the sources. -/
+private theorem le_dB (hRM : C.L ≤ R * C.L ^ e) {d : ℝ}
+    (hd : ∀ X ∈ 𝒳, ∀ w ∈ Λ X, ∀ z, dinf w z ≤ C.L ^ n →
+      d ≤ D.siteDist z (SmallFieldBlocks.bc D.toDomSeq x)) (hS : h𝒳.IsSourceRegion hL Λ D)
+    {c : LBond D.toSeqDom}
+    (hc : ∃ X ∈ 𝒳, (c.1.2.2, D.lbondSite c) ∈ C.bondsMeeting c.scale c.2.1 (Λ X)) :
+    d ≤ dB D.toSeqDom (layerInitialCenter c) (blkPt (x.cast D.size_eq_N0)) := by
+  have hin := DomainSeq.le_of_mem_layerBonds hS.Ω_succ (D.mem_layerBonds_lbondSite c)
+  have h : dB D.toSeqDom (layerInitialCenter c) (blkPt (x.cast D.size_eq_N0)) =
+      D.siteDist ((C.cells c.scale c.2.1).centre (D.lbondSite c))
+        (SmallFieldBlocks.bc D.toDomSeq x) :=
+    congrArg₂ D.toSeqDom.dF ((layerInitialCenter_val _ hRM c).trans
+      (D.initialFine_eq_cast_levelEmbedding c)) (D.bc_toSeqDom_cast x)
+  obtain ⟨X, hX, hcX⟩ := hc
+  rw [h]
+  rcases Scales.mem_bondsMeeting.1 hcX with h | h
+  · exact hd X hX _ h _ (by simp)
+  · exact hd X hX _ h _ ((dinf_comm _ _).trans_le (((C.cells c.scale c.2.1).dinf_centre_add_unit_le
+      (D.lbondSite c) c.1.2.2).trans (Nat.pow_le_pow_right C.L_pos hin)))
+
+section Field
+
+variable (hS : h𝒳.IsSourceRegion hL Λ D) (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+  (hθ : 2 ≤ E.θ / 2 * C.M) (h : D.IsCubeFieldDefined E A₀ s F B) (hr₀ : 0 ≤ r₀)
+  (h𝔟r : ∀ c : LBond D.toSeqDom, (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈
+    (C.pi n ℓ.ord_le).unionSites (CubeSystem.fieldCubes A₀ s) →
+      c.ac * ‖ParameterFamilies.gaugeRow (F.toGauge D)⁻¹ 𝔟 c‖ ≤ r₀)
+  (h𝔟₀ : ∀ c, 𝔟 c ≠ 0 →
+    ∃ X ∈ 𝒳, (c.1.2.2, D.lbondSite c) ∈ C.bondsMeeting c.scale c.2.1 (Λ X))
+  (hy : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y) r)
+  (hy' : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y)ᶜ r)
+  (hr : r + 4 * C.L ^ n ≤ 2 * (C.M * C.L ^ n))
+include hS hY hθ h hr₀ h𝔟r h𝔟₀ hy hy' hr
+
+/-- **The field near the boundary of the domain, in the norms of the blocks** (Core
+`lem:boundary-field-first`, `lem:boundary-field-second`, "The bound"): near a site `y` at the
+boundary, in the layer `m`, the block norms of a field with parameters whose constraint field lives
+on the bonds with an end in a region of sources and is at most `r₀` in the units, are at most
+`128 C₁₉ c₁(½, δ₅) e^{112κ - δ₅M} 4^{-(n-m)} r₀`, with `δ₅ = θ/2`. -/
+theorem yNorm_paramCubeField_le (h𝔟 : D.IsSmallCubeData E A₀ s F 1 𝔟)
+    (hx : dinf y x ≤ C.L ^ D.toDomSeq.sc y + 1) :
+    yNorm (F.config.cast D.size_eq_N0) E.β
+      (AdF1 (F.toGauge D)⁻¹ (Form1.cast D.size_eq_N0 (D.paramCubeField E A₀ s F 𝔟)))
+      (blkPt (x.cast D.size_eq_N0)) ≤
+      Real.exp (112 * κ - E.θ / 2 * C.M) * (1 / 4) ^ (n - D.toDomSeq.sc y) *
+        (128 * E.C₁₉ * summationC1 C.L (1 / 2) (E.θ / 2) * r₀) := by
+  have hR : 12 * C.L ≤ R := E.hR
+  have hL₀ := C.L_pos
+  obtain ⟨d, hd, he⟩ := hS.exists_exp_le (by omega) hY hy hy' hr (half_pos E.hθ).le hθ hx
+  rw [div_div, show (2 * 2 : ℝ) = 4 by norm_num] at he
+  have hc := summationC1_nonneg C.L (1 / 2) (E.θ / 2)
+  have hC := E.hC
+  refine (D.yNorm_paramCubeField_le h h𝔟 hr₀ h𝔟r fun c _ hc ↦
+    le_dB (by nlinarith [Nat.pow_pos (n := e) hL₀]) hd hS (h𝔟₀ c hc)).trans ?_
+  calc _ ≤ E.C₁₉ * Real.exp (112 * κ) * (8 * summationC1 C.L (1 / 2) (E.θ / 2) * r₀ *
+        (16 * Real.exp (-(E.θ / 2 * C.M)) * (1 / 4) ^ (n - D.toDomSeq.sc y))) := by gcongr
+    _ = _ := by rw [sub_eq_add_neg, Real.exp_add]; ring
+
+/-- **The field with a source near the boundary of the domain, in the norms of the blocks** (Core
+`lem:boundary-field-third`, "The bound"): as `yNorm_paramCubeField_le`, with a source term which
+decays from a set `𝒩` in the regions of the sources (`eq:cut-source-supposition`), of the weighted
+distance `q` from the sites near `y`. -/
+theorem yNorm_paramCubeSourceField_le (h𝔟 : D.IsSmallCubeSource E A₀ s F 1 𝔧 𝔟) {ρ q : ℝ}
+    (hρ : 0 ≤ ρ)
+    (h𝔧 : D.DecaysFrom 𝒩 (F.config.cast D.size_eq_N0) E.β (E.θ / 2) ρ (D.cubeForce E A₀ s F 𝔧))
+    (h𝒩 : ∀ v ∈ 𝒩, ∃ X ∈ 𝒳, v ∈ Λ X)
+    (hx : dinf y x ≤ C.L ^ D.toDomSeq.sc y + 1)
+    (hq : ∀ v ∈ 𝒩, q ≤ D.siteDist v (SmallFieldBlocks.bc D.toDomSeq x)) :
+    yNorm (F.config.cast D.size_eq_N0) E.β
+      (AdF1 (F.toGauge D)⁻¹ (Form1.cast D.size_eq_N0 (D.paramCubeSourceField E A₀ s F 𝔧 𝔟)))
+      (blkPt (x.cast D.size_eq_N0)) ≤
+      Real.exp (112 * κ - E.θ / 2 * C.M) * (1 / 4) ^ (n - D.toDomSeq.sc y) *
+        (128 * E.C₁₉ * summationC1 C.L (1 / 2) (E.θ / 2) * r₀ +
+          16 * E.C₁₉ * Real.exp (-(E.θ / 4 * q)) * ρ) := by
+  have hR : 12 * C.L ≤ R := E.hR
+  have hL₀ := C.L_pos
+  have hθ₀ := E.hθ
+  obtain ⟨d, hd, he⟩ := hS.exists_exp_le (by omega) hY hy hy' hr (half_pos E.hθ).le hθ hx
+  rw [div_div, show (2 * 2 : ℝ) = 4 by norm_num] at he
+  have hc := summationC1_nonneg C.L (1 / 2) (E.θ / 2)
+  have hC := E.hC
+  set yb : Bp D.toSeqDom := blkPt (x.cast D.size_eq_N0)
+  have hself : dB D.toSeqDom yb yb = 0 := D.toSeqDom.dF_self _
+  have key := D.yNorm_paramCubeSourceField_le (y := yb)
+    (δ := fun y' ↦ (d + q) / 2 - dB D.toSeqDom y' yb) h h𝔟 hr₀ h𝔟r (fun c _ hc ↦
+      le_dB (by nlinarith [Nat.pow_pos (n := e) hL₀]) hd hS (h𝔟₀ c hc)) hρ
+    (fun y' ↦ by rw [hself]; linarith) fun y' ↦ h𝔧 y' _ fun v hv ↦ by
+      obtain ⟨X, hX, hvX⟩ := h𝒩 v hv
+      have h₁ := hd X hX v hvX v (by simp)
+      have h₂ := hq v hv
+      have h₃ : D.siteDist v (SmallFieldBlocks.bc D.toDomSeq x) =
+          D.toSeqDom.dF (v.cast D.size_eq_N0) yb.1 :=
+        congrArg (D.toSeqDom.dF (v.cast D.size_eq_N0)) (D.bc_toSeqDom_cast x).symm
+      have h₄ := D.toSeqDom.dF_triangle yb.1 y'.1 (v.cast D.size_eq_N0)
+      rw [h₃, SeqDom.dF_comm] at h₁ h₂
+      have h₅ : dB D.toSeqDom y' yb = D.toSeqDom.dF yb.1 y'.1 := D.toSeqDom.dF_comm _ _
+      rw [h₅]
+      linarith
+  refine key.trans ?_
+  have he' : Real.exp (-(E.θ / 2 * ((d + q) / 2 - dB D.toSeqDom yb yb))) =
+      Real.exp (-(E.θ / 4 * d)) * Real.exp (-(E.θ / 4 * q)) := by
+    rw [hself, ← Real.exp_add]
+    ring_nf
+  rw [he']
+  calc _ ≤ E.C₁₉ * Real.exp (112 * κ) * (8 * summationC1 C.L (1 / 2) (E.θ / 2) * r₀ *
+        (16 * Real.exp (-(E.θ / 2 * C.M)) * (1 / 4) ^ (n - D.toDomSeq.sc y)) +
+        ρ * (16 * Real.exp (-(E.θ / 2 * C.M)) * (1 / 4) ^ (n - D.toDomSeq.sc y) *
+          Real.exp (-(E.θ / 4 * q)))) := by gcongr
+    _ = _ := by rw [sub_eq_add_neg, Real.exp_add]; ring
 
 end Field
+
+end Label.AreSmallOld.IsSourceRegion
+
+/-- `28²M_c ≤ M`, as `M ≥ L²M_c` and `L ≥ 28` (Core `def:block-size`). -/
+theorem CubeSystem.pow_eMc_le_M (C : CubeSystem) (hL : 28 ≤ C.L) {eMc : ℕ}
+    (heMc : eMc + 2 ≤ C.eM) : 28 ^ 2 * C.L ^ eMc ≤ C.M :=
+  (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hL 2)).trans (by
+    rw [← pow_add, add_comm]
+    exact Nat.pow_le_pow_right C.L_pos heMc)
+
+/-- The radius `7M_c a_n` of the neighbourhood of the boundary of a domain is small against `M a_n`,
+as `M ≥ L²M_c`. -/
+theorem CubeSystem.seven_mul_add_le (C : CubeSystem) (hL : 28 ≤ C.L) {eMc : ℕ}
+    (heMc : eMc + 2 ≤ C.eM) (n : ℕ) :
+    7 * (C.L ^ eMc * C.L ^ n) + 4 * C.L ^ n ≤ 2 * (C.M * C.L ^ n) := by
+  have h₁ := C.pow_eMc_le_M hL heMc
+  have h₂ := Nat.pow_pos (n := eMc) C.L_pos
+  have h₄ : 7 * C.L ^ eMc + 4 ≤ 2 * C.M := by omega
+  calc _ = (7 * C.L ^ eMc + 4) * C.L ^ n := by ring
+    _ ≤ 2 * C.M * C.L ^ n := Nat.mul_le_mul_right _ h₄
+    _ = _ := by ring
 
 /-! ### The first field of the chain -/
 
@@ -401,23 +547,18 @@ theorem unit_firstField_le (hY : ∀ X ∈ 𝒳, (X ∩ Y₃).Nonempty → X ⊆
       (3 + 10 * C.L ^ 4) * (128 * E.C₁₉ * summationC1 C.L (1 / 2) (E.θ / 2) *
         Real.exp (112 * κ - E.θ / 2 * C.M) *
           (1 / 4) ^ (n - newWalkSeq[h𝒳, hL, hw].toDomSeq.sc y) * r₀) := by
-  refine h𝒳.unit_paramCubeField_le (D := newWalkSeq[h𝒳, hL, hw]) hY
-    (chainNewSeq_Ω_succ (h𝒳 := h𝒳) (hL := hL))
-    (fun X hX ↦ h𝒳.unionSites_subset_chainNewSeq_Ω hL hX)
-    (DomainSeq.reblock_mul_pow C.toScales hw 27).ge hθ h
-    (DomainSeq.IsSmallCubeData.of_le zero_le_one hr₀ hmem h𝔟r (by rwa [one_mul])) hr₀ h𝔟r
-    (fun c hc ↦ ?_) hy hy' ?_ 𝔖 h𝔖 (by omega) hU hβ hα hV hA hA'
+  have hS := h𝒳.isSourceRegion_treatedBox hL (D := newWalkSeq[h𝒳, hL, hw]) (fun _ ↦ Subset.rfl)
+    fun _ _ _ hx ↦ hx
+  have hR : 12 * C.L ≤ 27 * C.L ^ (C.eM - eW) := E.hR
+  have hC := E.hC
+  have hc := summationC1_nonneg C.L (1 / 2) (E.θ / 2)
+  refine (𝔖.unit_le_of_yNorm h𝔖 (by omega) (by omega) hU E.hβ hβ hα hV hA hA' (by positivity)
+    fun x hx ↦ hS.yNorm_paramCubeField_le hY hθ h hr₀ h𝔟r (fun c hc ↦ ?_) hy hy' ?_
+      (DomainSeq.IsSmallCubeData.of_le zero_le_one hr₀ hmem h𝔟r (by rwa [one_mul])) hx).trans_eq
+        (by ring)
   · by_contra h'
-    exact hc (firstFieldRows_eq_zero h')
-  · have h₁ : C.L ^ 2 * C.L ^ 𝔫.cubeTest.eMc ≤ C.M := by
-      rw [← pow_add, add_comm]
-      exact Nat.pow_le_pow_right C.L_pos 𝔫.eMc_add_two_le
-    have h₂ : 28 ^ 2 ≤ C.L ^ 2 := Nat.pow_le_pow_left hL 2
-    have h₃ := Nat.pow_pos (n := 𝔫.cubeTest.eMc) C.L_pos
-    have h₄ : 7 * C.L ^ 𝔫.cubeTest.eMc + 4 ≤ 5 * C.M := by nlinarith
-    calc _ = (7 * C.L ^ 𝔫.cubeTest.eMc + 4) * C.L ^ n := by ring
-      _ ≤ 5 * C.M * C.L ^ n := Nat.mul_le_mul_right _ h₄
-      _ = _ := by ring
+    exact hc (firstFieldRows_eq_zero fun hb ↦ h' (exists_mem_bondsMeeting_treatedBox hb))
+  · exact C.seven_mul_add_le hL 𝔫.eMc_add_two_le n
 
 end Label.AreSmallOld
 
