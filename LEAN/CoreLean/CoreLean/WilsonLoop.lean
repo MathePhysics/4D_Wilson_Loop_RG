@@ -2910,6 +2910,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.GlueOn
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Image
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Lattice.Fold
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.PiFinsetUnion
+public import CoreLean.WilsonLoop.ForMathlib.Data.Finsupp.Graph
 public import CoreLean.WilsonLoop.ForMathlib.Data.Fintype.BigOperators
 public import CoreLean.WilsonLoop.ForMathlib.Data.Int.Box
 public import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div

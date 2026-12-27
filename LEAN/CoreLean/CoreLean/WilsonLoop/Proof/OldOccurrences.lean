@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Cluster.Expansion
 public import CoreLean.WilsonLoop.Proof.DressedLoopClass
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ExponentialFinsupp
+public import CoreLean.WilsonLoop.ForMathlib.Data.Finsupp.Graph
 
 /-!
 # The old occurrences — [WL] `eq:old-occurrences`

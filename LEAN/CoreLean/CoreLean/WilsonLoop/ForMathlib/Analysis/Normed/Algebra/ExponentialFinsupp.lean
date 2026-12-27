@@ -34,9 +34,9 @@ exponential of a cluster expansion (the old occurrences of [WL] `eq:old-occurren
   `HasSum (fun μ ↦ ∏ i ∈ μ.support, x i ^ μ i / (μ i)!) (exp (∑' i, x i))`;
   `Complex.hasSum_subtype_finsupp_prod_pow_div_factorial` over the multiplicities supported in a
   set.
-* `norm_finsupp_prod_pow_div_factorial`: the norm of a term is the term of the norms;
-  `Finsupp.prod_graph`: a product over the support is a product over the graph, the occurrences
-  `(i, μ(i))`.
+* `norm_finsupp_prod_pow_div_factorial`: the norm of a term is the term of the norms.  As a
+  product over the graph of `μ` (`Finsupp.prod_graph`), it is the product of the weights of the
+  occurrences `(i, μ(i))`.
 
 ## Implementation notes
 
@@ -300,14 +300,6 @@ theorem hasSum_subtype_finsupp_prod_pow_div_factorial {S : Set ι} {x : ι → �
     hasSum_subtype_finsupp_prod_inv_factorial_smul_pow hx
 
 end NormedSpace
-
-/-- **A product over the support is a product over the graph**:
-`f.prod g = ∏_{(a, m) ∈ f.graph} g a m`.  For multiplicities `μ`, the pairs `(i, μ(i))` of the
-graph are the occurrences of the indices. -/
-theorem Finsupp.prod_graph {α M N : Type*} [Zero M] [CommMonoid N] (f : α →₀ M) (g : α → M → N) :
-    ∏ p ∈ f.graph, g p.1 p.2 = f.prod g := by
-  rw [Finsupp.graph, prod_map]
-  rfl
 
 /-- **The norm of a term is the term of the norms**:
 `‖∏_{i ∈ supp μ} x iᵐ⁽ⁱ⁾ / μ(i)!‖ = ∏_{i ∈ supp μ} ‖x i‖ᵐ⁽ⁱ⁾ / μ(i)!`.  In the cluster expansion
