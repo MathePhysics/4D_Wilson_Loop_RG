@@ -74,7 +74,7 @@ localised sequence of the stage `m` (Core, `lem:preparatory-geometry`(iv)). -/
 theorem stageShell_subset_stageLocalSeq_Ω {i m : ℕ} (hi : P.oldOrder n ≤ i)
     (him : i ≤ P.oldOrder n + m) (hin : i < n) :
     ℓ.stageShell P X i ⊆ (hX.stageLocalSeq hL 𝔫 m).Ω i := fun x hx ↦ by
-  rw [hX.mem_stageLocalSeq_Ω_iff hL 𝔫 m hin.le (hX.stageShell_subset_cascadeInterior hi hin hx),
+  rw [hX.mem_stageLocalSeq_Ω_iff hL 𝔫 m hin.le (hX.stageShell_subset_componentInterior hin hx),
     stageΩ_of_le him]
   exact hX.stageShell_subset_reducedΩ hi hin.le hx
 
@@ -109,7 +109,7 @@ theorem mem_layerBonds_of_mem_bondsWithin {m : ℕ} (hm : P.oldOrder n + m < n)
   refine hX.mem_layerBonds_of_subset_stageLocalSeq_Ω hL 𝔫 _ (fun x hx ↦ ?_)
     (fun x hx ↦ (mem_sdiff.1 (hY hx)).2) hb
   rw [hX.mem_stageLocalSeq_Ω_iff hL 𝔫 m hm.le
-    (hX.unionSites_sdiff_Ω_subset_cascadeInterior (Nat.le_add_right _ _) hm (hY hx)),
+    (hX.unionSites_sdiff_Ω_subset_componentInterior hm (hY hx)),
     stageΩ_of_le le_rfl]
   exact hY' hx
 
@@ -135,7 +135,7 @@ variable [CompactSpace G.carrier] {P : ROperationParams} {X : Finset (C.pi n ℓ
 `κ_c = κ_s/(N + 1)`. -/
 theorem plaqDev_le_exp_mul_cascadeThreshold {W : Data G C.toScales} (hκ : 0 < 𝔫.κs)
     (hm : P.oldOrder n + m ≤ n) (h : hX.cascadeFunction hL 𝔫 m W ≠ 0)
-    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn (ℓ.cascadeInterior X)) :
+    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn (ℓ.componentInterior X)) :
     (plaqDev ((hX.stageMinimiser hL 𝔫 m W).extend 1) p : ℝ≥0∞) ≤
       ENNReal.ofReal (Real.exp 𝔫.κs) * ℓ.cascadeThreshold P X 𝔫.ε m p := by
   by_cases hT : ℓ.cascadeThreshold P X 𝔫.ε m p = ⊤
@@ -273,7 +273,7 @@ theorem StageNewBackground.test_le_of_subset_stageShell
     (T := ENNReal.ofReal (c₀ + P.β / 4) * 𝔫.ε i) fun p hp ↦ ?_).trans ?_
   · have hpY := (mem_plaquettesIn.1 hp).2.trans (h₁.trans hY)
     have h₂ := hX.plaqDev_le_exp_mul_cascadeThreshold (hL := hL) hκ (by omega) hχ
-      (plaquettesIn_mono (h₁.trans (hY.trans (hX.stageShell_subset_cascadeInterior hi hin))) hp)
+      (plaquettesIn_mono (h₁.trans (hY.trans (hX.stageShell_subset_componentInterior hin))) hp)
     rw [stageNewField, SupportField.plaqDev_extend_congr _ 1 _
       (plaquettesIn_mono (h₁.trans hYX) hp)]
     refine (h₂.trans (mul_le_mul_right (hT p hpY) _)).trans ?_

@@ -30,8 +30,6 @@ meets, as in `def:chain-pair`.
   `.mem_layerBonds_chainNewSeq_of_mem_Ω`, `.notMem_bondsMeeting_treatedBoxRegion_of_mem_Ω`: a bond
   of a layer of the label whose ends in the components lie in `Ω_n` is one of the same layer of the
   old and of the new sequence, with no end in `Λ_𝒳`.
-* `CoreLean.WilsonLoop.Label.IsSmallOld.mem_componentInterior_of_dinf_lt`: the sites nearer than
-  `M a_n` to a site of a component `X` off `Ω_n` lie in `X^{∼-1}`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.mem_layerBonds_of_notMem_componentInterior`: the inner
   bonds of `Y₁` in no `X^{∼-1}` are bonds of the old and of the new sequence off `Λ_𝒳`, in `W⁺`.
 
@@ -93,34 +91,6 @@ theorem IsSmallOld.notMem_oldNbhd_three_of_mem_bondCells {X : Finset (C.pi n ℓ
     rw [← hX.sdiff_Ω _ le_rfl hh] at h8
     exact (mem_sdiff.1 h8).2 (ℓ.toDomainSeq.Ω_anti (Nat.succ_le_of_lt hih) hzi)
 
-/-- **The points within `M a_n` of `X \ Ω_n` lie in `X^{∼-1}`** (Core, `def:label-data`,
-`def:successive-sequences`): `X \ Ω_n = W_{n-1}^{∼8}`, and two layers of cubes of `𝗋_n` separate it
-from the complement of `X = W_{n-1}^{∼10}`. -/
-theorem IsSmallOld.mem_componentInterior_of_dinf_lt {X : Finset (C.pi n ℓ.ord_le).Idx}
-    (hX : ℓ.IsSmallOld P X) {x y : Site C.size} (hy : y ∈ (C.pi n ℓ.ord_le).unionSites X)
-    (hyΩ : y ∉ ℓ.Ω n) (hxy : Blocks.dinf y x < C.M * C.L ^ n) : x ∈ ℓ.componentInterior X := by
-  have hh := hX.oldOrder_lt
-  have hy8 : y ∈ ℓ.oldNbhd X (n - 1) 8 := by
-    rw [← hX.unionSites_sdiff_Ω_eq_oldNbhd]
-    exact mem_sdiff.2 ⟨hy, hyΩ⟩
-  have key := distGE_oldNbhd (ℓ := ℓ) (X := X) (show n - 1 < n by omega) 8 2
-  rw [← hX.unionSites_eq_oldNbhd, show n - 1 + 1 = n by omega] at key
-  have hside : (C.pi n ℓ.ord_le).side = C.M * C.L ^ n := C.pi_side ℓ.ord_le
-  have hMR : C.M * C.L ^ n ≤ C.M * C.R n * C.L ^ n :=
-    Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _))
-  have hd : DistGE ((C.pi n ℓ.ord_le).side + 1) ((C.pi n ℓ.ord_le).unionSites X)ᶜ {x} := by
-    intro w hw x' hx'
-    rw [mem_singleton.1 hx', hside]
-    have h1 := key _ hy8 w hw
-    have h2 := Blocks.dinf_triangle y x w
-    rw [Blocks.dinf_comm x w] at h2
-    omega
-  have h := hd.compl_unionSites_shrink_inner (CubeGrid.isUnion_unionSites X)
-  rw [CubeGrid.inner_unionSites] at h
-  by_contra hx'
-  have := h x (mem_compl.2 hx') x (mem_singleton_self x)
-  simp at this
-
 /-- **An end in a treated component of a bond with an end off `X^{∼-1}` lies in `Ω_n`** (Core,
 `def:label-data`, `def:chain-pair`(i)): `X \ Ω_n = W_{n-1}^{∼8}`, and two layers of cubes of `𝗋_n`
 separate it from the complement of `X = W_{n-1}^{∼10}`. -/
@@ -131,11 +101,13 @@ theorem IsSmallOld.mem_Ω_of_notMem_bondsWithin_componentInterior
     (hyX : (C.cells i hi).centre y ∈ (C.pi n ℓ.ord_le).unionSites X) :
     (C.cells i hi).centre y ∈ ℓ.Ω n := by
   by_contra hyΩ
-  have hML : C.L ^ n < C.M * C.L ^ n := by
+  have hML : C.L ^ n < C.M * C.R n * C.L ^ n := by
     have h1 := pow_pos C.L_pos n
     have h2 : 2 * C.L ^ n ≤ C.M * C.L ^ n := Nat.mul_le_mul_right _
       ((show 2 ≤ C.L by have := C.three_le_L; omega).trans
         (Nat.le_self_pow (by have := C.eM₂_add_two_le; omega) _))
+    have h3 : C.M * C.L ^ n ≤ C.M * C.R n * C.L ^ n :=
+      Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _))
     omega
   have hsi : (C.cells i hi).side ≤ C.L ^ n := Nat.pow_le_pow_right C.L_pos hin
   -- the points within `a_n` of `y` lie in `X^{∼-1}`

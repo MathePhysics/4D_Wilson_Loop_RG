@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BoxWeightLocality
 public import CoreLean.WilsonLoop.Core.ChainLink
 public import CoreLean.WilsonLoop.Core.ChainMembers
+public import CoreLean.WilsonLoop.Core.ComponentInterior
 
 /-!
 # The chain at a pair
@@ -108,15 +109,11 @@ def pairCutData (W₀ : ComplexData N C.toScales) (U : Config N C.size) : Comple
 def componentsIn (Y₁ : Finset (Site C.size)) : Finset (Finset (C.pi n ℓ.ord_le).Idx) :=
   𝒳.filter fun X ↦ (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁
 
-/-- **The set `X^{∼-1}`** of a component, a union of cubes of `π_n`, as a set of sites (Core,
-`def:label-data`). -/
-def componentInterior (X : Finset (C.pi n ℓ.ord_le).Idx) : Finset (Site C.size) :=
-  (C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 X)
-
 open Classical in
 /-- **The data of the label on `Y₁`** (Core, `def:chain-pair`(i)), for values in any type: the field
 `F` of the label on the bonds with an end in `W_h^{∼1}` for a component `X ⊂ Y₁` of `𝒳`; the data
-`VX X` on the other bonds with both ends in `X^{∼-1}`; and the averages `A` on the other bonds. -/
+`VX X` on the other bonds with both ends in `X^{∼-1}` (`componentInterior`, with the cubes of
+`𝗋_n`); and the averages `A` on the other bonds. -/
 def gluedLabelData {α : Type*} (Y₁ : Finset (Site C.size))
     (F : ∀ i, Fin 4 → Site (C.cellNum i) → α)
     (VX : Finset (C.pi n ℓ.ord_le).Idx → ∀ i, Fin 4 → Site (C.cellNum i) → α)
@@ -130,10 +127,6 @@ variable {ℓ P 𝒳}
 theorem mem_componentsIn {Y₁ : Finset (Site C.size)} {X : Finset (C.pi n ℓ.ord_le).Idx} :
     X ∈ ℓ.componentsIn 𝒳 Y₁ ↔ X ∈ 𝒳 ∧ (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁ :=
   mem_filter
-
-theorem componentInterior_subset (X : Finset (C.pi n ℓ.ord_le).Idx) :
-    ℓ.componentInterior X ⊆ (C.pi n ℓ.ord_le).unionSites X :=
-  CubeGrid.unionSites_mono (Cubes.shrink_subset 1 X)
 
 section Glued
 

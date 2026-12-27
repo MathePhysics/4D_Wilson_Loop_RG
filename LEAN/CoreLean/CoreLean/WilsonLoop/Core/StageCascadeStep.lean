@@ -21,8 +21,7 @@ exceed those of the second by a number which decays by `L^{-16}` from a layer to
 
 ## Main statements
 
-* `Label.cascadeInterior_subset_minimalDomain`,
-  `Label.IsSmallOld.mem_stageLocalSeq_Ω_iff`: in `X^{∼-1}` the localised sequence of a stage has the
+* `Label.IsSmallOld.mem_stageLocalSeq_Ω_iff`: in `X^{∼-1}` the localised sequence of a stage has the
   domains of the sequence of the stage.
 * `Label.IsSmallOld.le_sc_of_mem_stageFineBonds`: the ends of the bonds of `𝖻(D_j)` lie in
   the domain `j` of the localised sequence.
@@ -136,32 +135,6 @@ section Geometry
 
 variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
 
-/-- **`X^{∼-1}` lies in the domains of the minimal sequence of `X`** (Core, the remark after
-`def:minimal-sequence`): its points are at a distance of more than `M R_n a_n` from the complement
-of `X`. -/
-theorem cascadeInterior_subset_minimalDomain (hL : 28 ≤ C.L)
-    {eMc M₁ : ℕ} (hM₁ : M₁ ≤ C.L ^ eMc) (heMc : eMc + 2 ≤ C.eM) {i : ℕ} (hi : i ≤ n) :
-    ℓ.cascadeInterior X ⊆
-      minimalDomain C.toScales eMc M₁ ((C.pi n ℓ.ord_le).unionSites X) i := by
-  intro x hx
-  refine C.mem_minimalDomain_of_le_dinf (by omega) hM₁ heMc ℓ.ord_le (fun z hz ↦ ?_)
-    (y := x) (by simp) hi
-  have h := CubeGrid.distGE_unionSites_shrink (C.r n ℓ.ord_le)
-    ((C.r n ℓ.ord_le).inner ((C.pi n ℓ.ord_le).unionSites X)) 1 x hx z
-      (mem_compl.2 fun h ↦ hz (CubeGrid.unionSites_inner_subset _ h))
-  have hM : C.M * C.L ^ n ≤ (C.r n ℓ.ord_le).side := by
-    rw [← C.pi_side ℓ.ord_le]
-    exact Nat.le_of_dvd (C.r n ℓ.ord_le).side_pos (C.pi_side_dvd_r _)
-  have hM' : 4 * C.L ^ eMc + 2 ≤ C.M := by
-    refine le_trans ?_ (Nat.pow_le_pow_right C.L_pos heMc)
-    have : 1 ≤ C.L ^ eMc := Nat.one_le_pow _ _ C.L_pos
-    rw [pow_add]
-    nlinarith [Nat.mul_le_mul hL hL]
-  have hpos : 0 < (C.r n ℓ.ord_le).side := (C.r n ℓ.ord_le).side_pos
-  have := Nat.mul_le_mul_right (C.L ^ n) hM'
-  rw [dinf_comm]
-  omega
-
 namespace IsSmallOld
 
 variable (hX : ℓ.IsSmallOld P X)
@@ -170,10 +143,10 @@ include hX in
 /-- **In `X^{∼-1}` the localised sequence of the stage `m` has the domains of the `m`-th sequence**
 (Core, the proof of `prop:preparatory-tests`, "The new background"). -/
 theorem mem_stageLocalSeq_Ω_iff (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) (m : ℕ) {i : ℕ} (hi : i ≤ n)
-    {x : Site C.size} (hx : x ∈ ℓ.cascadeInterior X) :
+    {x : Site C.size} (hx : x ∈ ℓ.componentInterior X) :
     x ∈ (hX.stageLocalSeq hL 𝔫 m).Ω i ↔ x ∈ ℓ.stageΩ P X m i := by
   simp only [stageLocalSeq, DomainSeq.localisedSeq_Ω, stageSeq_Ω, minimalΩ_of_le hi, mem_inter,
-    ℓ.cascadeInterior_subset_minimalDomain hL 𝔫.M₁_le 𝔫.eMc_add_two_le hi hx, and_true]
+    ℓ.componentInterior_subset_minimalDomain hL 𝔫.M₁_le 𝔫.eMc_add_two_le hi hx, and_true]
 
 /-- **The ends of the bonds of `𝖻(D_j)` lie in the domain of the index `j`** of the localised
 sequence of the stage `m`, `j = h + m` (Core, `lem:reduced-regions`(iii),

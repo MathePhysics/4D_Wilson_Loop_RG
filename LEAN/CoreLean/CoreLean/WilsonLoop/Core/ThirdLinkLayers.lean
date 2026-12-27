@@ -684,7 +684,7 @@ theorem exists_bondDeviation_averages_chainCutField_le {r : ℝ} (hr : G.IsLogRa
       by_contra hxs
       exact hxc (mem_inter.2 ⟨mem_chainCutΩ_of_notMem_chainStrip 𝔫.M₁_le 𝔫.eMc_le_eM
         (h𝒳.Ω_subset_chainOldΩ i hxΩ) le_rfl hxs, (minimalΩ_of_le hin).ge
-          (IsSmallOld.componentInterior_subset_minimalDomain hL 𝔫.M₁_le 𝔫.eMc_add_two_le hin hxI)⟩)
+          (componentInterior_subset_minimalDomain hL 𝔫.M₁_le 𝔫.eMc_add_two_le hin hxI)⟩)
     have hbc' := not_or.1 (mt Scales.mem_bondsMeeting.2 hbc)
     obtain ⟨hih, hbY⟩ := h𝒳.le_oldOrder_and_mem_bondsWithin_chainCollar hL 𝔫.eMc_add_two_le
       (Scales.mem_bondsMeeting.2 (hbΩ.imp (h𝒳.Ω_subset_chainOldΩ i ·) (h𝒳.Ω_subset_chainOldΩ i ·)))

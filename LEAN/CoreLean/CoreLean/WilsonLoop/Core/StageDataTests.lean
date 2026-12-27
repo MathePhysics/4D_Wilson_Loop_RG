@@ -84,7 +84,7 @@ theorem plaqDev_stageNewField_le (hκ : 0 < 𝔫.κs)
   have hpL := (mem_plaquettesIn.1 hp).2
   have h₁ := hX.plaqDev_le_exp_mul_cascadeThreshold (hL := hL) hκ (by omega) hχ
     (plaquettesIn_mono (sdiff_subset.trans
-      (hX.unionSites_sdiff_Ω_subset_cascadeInterior (Nat.le_add_right _ _) hm)) hp)
+      (hX.unionSites_sdiff_Ω_subset_componentInterior hm)) hp)
   have h₂ := h₁.trans (mul_le_mul_right
     (hX.cascadeThreshold_succ_le_of_subset_cascadeLayer hL hm hε hpL) _)
   rw [stageNewField, SupportField.plaqDev_extend_congr _ 1 _
@@ -115,7 +115,7 @@ theorem StageNewBackground.axialCutoff_eq_one (hU : hX.StageNewBackground hL �
       (hX.stageLocalSeq hL 𝔫 (m + 1)).Ω (P.oldOrder n + m + 1) := fun x hx ↦ by
     obtain ⟨hxX, hxΩ⟩ := mem_inter.1 hx
     refine (hX.mem_stageLocalSeq_Ω_iff hL 𝔫 (m + 1) hm
-      (hX.unionSites_sdiff_Ω_subset_cascadeInterior (Nat.le_add_right _ _) hm
+      (hX.unionSites_sdiff_Ω_subset_componentInterior hm
         (mem_sdiff.2 ⟨hxX, (mem_sdiff.1 hxΩ).2⟩))).2 ?_
     rw [stageΩ_of_le (by omega)]
     exact (mem_sdiff.1 hxΩ).1

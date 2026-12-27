@@ -464,7 +464,7 @@ variable (hL : 28 ≤ C.L) {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
 /-- The first corner of a plaquette of `X^{∼-1}` lies in a cube of `𝗌_i` in `X`, for `i ≤ n`: the
 cubes of the cascade test all these plaquettes. -/
 theorem cubeOf_mem_inner_of_mem_plaquettesIn {p : Site C.size × Fin 4 × Fin 4}
-    (hp : p ∈ plaquettesIn (ℓ.cascadeInterior X)) {i : ℕ} (hi : i ≤ n) :
+    (hp : p ∈ plaquettesIn (ℓ.componentInterior X)) {i : ℕ} (hi : i ≤ n) :
     (C.s i (hi.trans ℓ.ord_le)).cubeOf p.1 ∈
       (C.s i (hi.trans ℓ.ord_le)).inner ((C.pi n ℓ.ord_le).unionSites X) :=
   CubeGrid.mem_inner.2 (hX.isUnion_r.of_dvd
@@ -476,7 +476,7 @@ theorem cubeOf_mem_inner_of_mem_plaquettesIn {p : Site C.size × Fin 4 × Fin 4}
 `X^{∼-1}` with a finite threshold are at most `(1 + κ_c)^{N-m+1} T_m(p)`. -/
 theorem plaqDev_le_of_cascadeFunction_ne_zero (hκ : 0 < 𝔫.κs) (hm : P.oldOrder n + m ≤ n)
     (h : hX.cascadeFunction hL 𝔫 m W ≠ 0)
-    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn (ℓ.cascadeInterior X))
+    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn (ℓ.componentInterior X))
     (hT : ℓ.cascadeThreshold P X 𝔫.ε m p ≠ ⊤) :
     (plaqDev ((hX.stageMinimiser hL 𝔫 m W).extend 1) p : ℝ≥0∞) ≤
       ENNReal.ofReal ((1 + P.cascadeSoftness 𝔫.κs) ^ (P.depth - m + 1)) *
@@ -508,7 +508,7 @@ theorem plaqDev_le_of_cascadeFunction_ne_zero (hκ : 0 < 𝔫.κs) (hm : P.oldOr
 /-- **`χ^{(m)}_X = 1`** (Core, `def:cascade`, the remark after it) where `U^{(m)}_{n,X}` is defined
 and its plaquettes in `X^{∼-1}` with a finite threshold are at most `(1 + κ_c)^{N-m} T_m(p)`. -/
 theorem cascadeFunction_eq_one (hκ : 0 < 𝔫.κs) (hreg : hX.IsStageRegular hL 𝔫 m W)
-    (h : ∀ p ∈ plaquettesIn (ℓ.cascadeInterior X), ℓ.cascadeThreshold P X 𝔫.ε m p ≠ ⊤ →
+    (h : ∀ p ∈ plaquettesIn (ℓ.componentInterior X), ℓ.cascadeThreshold P X 𝔫.ε m p ≠ ⊤ →
       (plaqDev ((hX.stageMinimiser hL 𝔫 m W).extend 1) p : ℝ≥0∞) ≤
         ENNReal.ofReal ((1 + P.cascadeSoftness 𝔫.κs) ^ (P.depth - m)) *
           ℓ.cascadeThreshold P X 𝔫.ε m p) :
@@ -532,7 +532,7 @@ finite threshold exceed those of `U^{(m+1)}_{n,X}(W')` by at most the room
 theorem cascadeFunction_eq_one_of_succ_ne_zero (hκ : 0 < 𝔫.κs) (hm : P.oldOrder n + m < n)
     (hε : 𝔫.ε (P.oldOrder n + m + 1) ≤ 2 * 𝔫.ε (P.oldOrder n + m))
     (h : hX.cascadeFunction hL 𝔫 (m + 1) W' ≠ 0) (hreg : hX.IsStageRegular hL 𝔫 m W)
-    (hle : ∀ p ∈ plaquettesIn (ℓ.cascadeInterior X), ℓ.cascadeThreshold P X 𝔫.ε m p ≠ ⊤ →
+    (hle : ∀ p ∈ plaquettesIn (ℓ.componentInterior X), ℓ.cascadeThreshold P X 𝔫.ε m p ≠ ⊤ →
       ∀ x ∈ plaqCorners p.1 p.2.1 p.2.2, ∀ l, P.oldOrder n ≤ l →
       l ≤ P.oldOrder n + m → x ∈ ℓ.stageΩ P.toOperationParams X m l →
       x ∉ ℓ.stageΩ P.toOperationParams X m (l + 1) →

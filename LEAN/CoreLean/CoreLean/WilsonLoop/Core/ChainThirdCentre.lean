@@ -172,12 +172,13 @@ theorem RChoice.ThirdLinkHyp.restrict_backgroundField_mem_regularFields
   obtain ⟨X, hX, hzX⟩ := mem_treatedRegion.1 ((mem_union.1 (hY hzE)).resolve_left hzW)
   have hzn : z ∉ ℓ.Ω n := fun h ↦
     hoff z hz (ℓ.toDomainSeq.Ω_anti (Nat.one_le_iff_ne_zero.2 hn) h)
-  have hM : 2 * C.L ^ 𝔟.eMc < C.M * C.L ^ n := by
+  have hM : 2 * C.L ^ 𝔟.eMc < C.M * C.R n * C.L ^ n := by
     have h₁ : 2 * C.L ^ 𝔟.eMc < C.L ^ (𝔟.eMc + 2) := by
       rw [pow_add, mul_comm]
       exact Nat.mul_lt_mul_of_pos_left (by nlinarith) (pow_pos C.L_pos _)
     exact h₁.trans_le ((Nat.pow_le_pow_right C.L_pos 𝔟.eMc_add_two_le).trans
-      (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _)))
+      ((Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _)).trans
+        (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _))))
   have hmem {x : Site C.size} (hx : Blocks.dinf z x ≤ 2 * C.L ^ 𝔟.eMc) :
       x ∈ ℓ.componentInterior X :=
     (hρ X hX).mem_componentInterior_of_dinf_lt hzX hzn (hx.trans_lt hM)
