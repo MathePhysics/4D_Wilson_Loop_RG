@@ -202,15 +202,26 @@ theorem bondCubes_getElem_mod (q : ℕ) :
   rw [CubeGrid.bondCubes, site_getElem_mod, plus_getElem_mod]
 
 omit [NeZero n] in
+/-- **A set which contains an end of a bond of a loop contains the site of the loop at an end of
+the bond**: the site at the index `p` or `p + 1`. -/
+theorem exists_siteAt_mem_of_ends_mem {p : ℕ} (hp : p < C.bonds.length) {S : Finset (Site n)}
+    (hS : C.bonds[p].site ∈ S ∨ C.bonds[p].plus ∈ S) :
+    ∃ j, p ≤ j ∧ j ≤ p + 1 ∧ C.siteAt j ∈ S := by
+  rw [C.getElem_congr hp (Nat.mod_eq_of_lt hp).symm, site_getElem_mod, plus_getElem_mod] at hS
+  rcases hS with h | h
+  · exact ⟨p, le_rfl, Nat.le_succ p, h⟩
+  · exact ⟨p + 1, Nat.le_succ p, le_rfl, h⟩
+
 /-- **A cube which meets a bond of a loop contains the site of the loop at an end of the
 bond**: the site at the index `p` or `p + 1`. -/
 theorem exists_cubeOf_siteAt_eq_of_mem_bondCubes {p : ℕ} (hp : p < C.bonds.length)
     {Δ : g.Idx} (hΔ : Δ ∈ g.bondCubes C.bonds[p]) :
     ∃ j, p ≤ j ∧ j ≤ p + 1 ∧ g.cubeOf (C.siteAt j) = Δ := by
-  rw [C.getElem_congr hp (Nat.mod_eq_of_lt hp).symm, bondCubes_getElem_mod] at hΔ
-  rcases mem_insert.1 hΔ with rfl | hΔ
-  · exact ⟨p, le_rfl, Nat.le_succ p, rfl⟩
-  · exact ⟨p + 1, Nat.le_succ p, le_rfl, (mem_singleton.1 hΔ).symm⟩
+  obtain ⟨j, hj1, hj2, hj⟩ := C.exists_siteAt_mem_of_ends_mem hp (S := g.sites Δ) <| by
+    rcases CubeGrid.mem_bondCubes.1 hΔ with h | h
+    · exact .inl (CubeGrid.mem_sites.2 h.symm)
+    · exact .inr (CubeGrid.mem_sites.2 h.symm)
+  exact ⟨j, hj1, hj2, CubeGrid.mem_sites.1 hj⟩
 
 /-- **[WL] `lem:cubes-along-arc`**, for the cubes of a grid of side `M'`: an arc of `N` bonds of a
 loop meets at most `N / M' + 2 N / s(C) + 4` cubes.  This is sharper than [WL]'s

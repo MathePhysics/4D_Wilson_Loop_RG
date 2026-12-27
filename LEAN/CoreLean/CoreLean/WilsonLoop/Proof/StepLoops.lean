@@ -9,6 +9,7 @@ public import CoreLean.WilsonLoop.Proof.RefineLift
 public import CoreLean.WilsonLoop.Proof.RefineMul
 public import CoreLean.WilsonLoop.Proof.SquareProperties
 public import CoreLean.WilsonLoop.Proof.TorusDist
+public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.PiSeparated
 
 /-!
 # The loops of a term read at a step
@@ -23,7 +24,10 @@ of fine bonds: the loops of the lattice of the step refined `s` times, `s = L^{k
 This file records these properties (`CoreLean.WilsonLoop.IsStepLoops`) and states the two counts
 of the preamble of `sec:count` which follow from them: an arc of `n` fine bonds meets at most
 `8 n / G + 16 n / (a s) + 32` cubes of side `G` (`lem:cubes-along-arc`), and a cube of side `M s`
-meets at most `4 Λ̄ M` traversals (`lem:stopping-index` and `lem:square-properties`(i)).
+meets at most `4 Λ̄ M` traversals (`lem:stopping-index` and `lem:square-properties`(i)).  It also
+counts the traversals which meet a set of sites of diameter `D s`, the count of the proof of
+`prop:rooted-sums`(i): at most `(⌊2 D / a⌋ + 1)⁴` loops meet the set, each in at most
+`2 Λ̄ (D + 1)` traversals.
 
 ## Main definitions
 
@@ -33,6 +37,7 @@ meets at most `4 Λ̄ M` traversals (`lem:stopping-index` and `lem:square-proper
 * `CoreLean.WilsonLoop.placeCubes`, `CoreLean.WilsonLoop.placeTraversals`,
   `CoreLean.WilsonLoop.traversalsMeeting`: the cubes of a grid which meet a fine bond at a set of
   places, the traversals at a set of places, and the traversals which meet a cube.
+* `CoreLean.WilsonLoop.traversalsMeetingSites`: the traversals which meet a set of sites.
 
 ## Main statements
 
@@ -44,6 +49,11 @@ meets at most `4 Λ̄ M` traversals (`lem:stopping-index` and `lem:square-proper
   the window of an arc lies within `e` of the arc.
 * `CoreLean.WilsonLoop.IsStepLoops.card_traversalsMeeting_le`: a cube meets at most `4 Λ̄ M`
   traversals ([WL] `sec:count`, the preamble).
+* `CoreLean.WilsonLoop.IsStepLoops.card_filter_traversalsMeetingSites_le`,
+  `CoreLean.WilsonLoop.IsStepLoops.card_image_fst_traversalsMeetingSites_le`,
+  `CoreLean.WilsonLoop.IsStepLoops.card_traversalsMeetingSites_le`: a set of diameter `D s` meets
+  at most `2 Λ̄ (D + 1)` traversals of a loop, at most `(⌊2 D / a⌋ + 1)⁴` loops, and at most
+  `(⌊2 D / a⌋ + 1)⁴ 2 Λ̄ (D + 1)` traversals ([WL] `prop:rooted-sums`(i), its proof).
 * `CoreLean.WilsonLoop.CyclicArc.card_image_div_le`,
   `CoreLean.WilsonLoop.IsStepLoops.card_placeTraversals_arc_le`: an arc of `N` fine bonds meets
   at most `N / s + 2` traversals.
@@ -56,7 +66,7 @@ meets at most `4 Λ̄ M` traversals (`lem:stopping-index` and `lem:square-proper
 ## References
 
 * [WL] `sec:count`, `lem:stopping-index`, `eq:lengths-at-step`, `lem:square-properties`,
-  `lem:cubes-along-arc`.
+  `lem:cubes-along-arc`, `prop:rooted-sums`.
 -/
 
 @[expose] public section
@@ -144,6 +154,13 @@ which meets the cube. -/
 def traversalsMeeting [Fintype κ] (s : ℕ) (Δ : g.Idx) : Finset (κ × ℕ) :=
   placeTraversals γ s (univ.filter fun p ↦ Δ ∈ g.bondCubes ((γ p.1).get p.2))
 
+/-- **The traversals which meet a set of sites**, of `s` fine bonds: those with a fine bond an end
+of which lies in the set.  `traversalsMeeting` is the case of the sites of a cube
+(`traversalsMeeting_eq_traversalsMeetingSites`). -/
+def traversalsMeetingSites [Fintype κ] (s : ℕ) (S : Finset (Site n)) : Finset (κ × ℕ) :=
+  placeTraversals γ s
+    (univ.filter fun p ↦ ((γ p.1).get p.2).site ∈ S ∨ ((γ p.1).get p.2).plus ∈ S)
+
 theorem InsertionGroup.traversals_eq_placeTraversals (W : InsertionGroup g γ) (M : ℕ) :
     W.traversals M = placeTraversals γ (g.side / M) W.places :=
   rfl
@@ -185,6 +202,19 @@ theorem placeTraversals_subset_biUnion [Fintype κ] {s : ℕ} {S : Finset (Σ c,
   exact mem_biUnion.2 ⟨Δ, hS (mem_biUnion.2 ⟨p, hp, hΔ⟩),
     mem_image_of_mem _ (mem_filter.2 ⟨mem_univ _, hΔ⟩)⟩
 
+/-- The traversals which meet a cube are those which meet its sites. -/
+theorem traversalsMeeting_eq_traversalsMeetingSites [NeZero n] [Fintype κ] (s : ℕ) (Δ : g.Idx) :
+    traversalsMeeting g γ s Δ = traversalsMeetingSites γ s (g.sites Δ) := by
+  simp only [traversalsMeeting, traversalsMeetingSites, CubeGrid.mem_bondCubes,
+    CubeGrid.mem_sites, eq_comm]
+
+/-- The traversals which meet a set grow with the set. -/
+theorem traversalsMeetingSites_mono [Fintype κ] {s : ℕ} {S T : Finset (Site n)} (h : S ⊆ T) :
+    traversalsMeetingSites γ s S ⊆ traversalsMeetingSites γ s T :=
+  image_subset_image fun p hp ↦ by
+    simp only [mem_filter, mem_univ, true_and] at hp ⊢
+    exact hp.imp (fun h' ↦ h h') fun h' ↦ h h'
+
 end Places
 
 /-! ### The loops at a step -/
@@ -223,6 +253,19 @@ end IsStepLoops
 
 /-! ### Sites of the loops and their points -/
 
+/-- **Two sites of refined loops within `E` fine bonds have points within `E / s`**: the loops
+refined `s` times are the loops scaled by `s`, so that the sites at the arc lengths `j` and `j'`
+lie over the points of the loops at `j / s` and `j' / s`. -/
+theorem Loop.mul_torusDist_point_div_le {m s : ℕ} [NeZero m] (hs : 0 < s) {C C' : Loop m}
+    {j j' : ℕ} {E : ℝ}
+    (h : (Blocks.dinf ((C.refine s hs).siteAt j) ((C'.refine s hs).siteAt j') : ℝ) ≤ E) :
+    s * torusDist m (C.point (j / s)) (C'.point (j' / s)) ≤ E := by
+  have : NeZero (s * m) := ⟨(Nat.mul_pos hs (NeZero.pos m)).ne'⟩
+  have e := Loop.torusDist_point_natCast (C.refine s hs) (C'.refine s hs) j j'
+  rw [Loop.point_refine_eq C s hs (Nat.cast_nonneg j), Loop.point_refine_eq C' s hs
+    (Nat.cast_nonneg j'), torusDist_smul hs] at e
+  rwa [e]
+
 /-- **Two sites of a cube of side `M s` on refined loops are at most `M` apart** on the torus of
 the coarse lattice: the loops refined `s` times are the loops scaled by `s`. -/
 theorem Loop.torusDist_point_div_le_of_cubeOf_eq {m s : ℕ} [NeZero m] (hs : 0 < s)
@@ -231,14 +274,37 @@ theorem Loop.torusDist_point_div_le_of_cubeOf_eq {m s : ℕ} [NeZero m] (hs : 0 
     torusDist m (C.point (j / s)) (C'.point (j' / s)) ≤ M := by
   have : NeZero (s * m) := ⟨(Nat.mul_pos hs (NeZero.pos m)).ne'⟩
   have hsR : (0 : ℝ) < s := by exact_mod_cast hs
-  have e := Loop.torusDist_point_natCast (C.refine s hs) (C'.refine s hs) j j'
-  rw [Loop.point_refine_eq C s hs (Nat.cast_nonneg j), Loop.point_refine_eq C' s hs
-    (Nat.cast_nonneg j'), torusDist_smul hs] at e
-  have hd : (s : ℝ) * torusDist m (C.point (j / s)) (C'.point (j' / s)) ≤ M * s := by
-    rw [e]
-    calc _ ≤ ((g.side - 1 : ℕ) : ℝ) := by exact_mod_cast g.dinf_le_side_sub_one hj
-      _ ≤ M * s := by rw [hg]; exact_mod_cast Nat.sub_le _ _
-  exact le_of_mul_le_mul_left (by linarith) hsR
+  refine le_of_mul_le_mul_left ?_ hsR
+  refine (Loop.mul_torusDist_point_div_le hs ?_).trans_eq (mul_comm _ _)
+  calc _ ≤ ((g.side - 1 : ℕ) : ℝ) := by exact_mod_cast g.dinf_le_side_sub_one hj
+    _ ≤ M * s := by rw [hg]; exact_mod_cast Nat.sub_le _ _
+
+/-- **A traversal which meets a set of sites has a site in the set**: for the loops of a step
+refined `s ≥ 1` times, a traversal `(c, t)` of `s` fine bonds which meets the set `S` is a bond of
+the loop of the step, `t < P(ℓ_c)`, and `S` contains the site of the refined loop at an arc length
+`j ∈ [t s, t s + s]`. -/
+theorem IsStepLoops.exists_siteAt_mem_of_mem_traversalsMeetingSites [DecidableEq κ] [Fintype κ]
+    {m s : ℕ} [NeZero m] {γ : κ → List (Bond (s * m))} {ℓ : κ → Loop m} {Λ : ℝ} {a : ℕ}
+    (hγ : IsStepLoops γ s m rfl ℓ Λ a) (hs : 0 < s) {S : Finset (Site (s * m))} {t : κ × ℕ}
+    (ht : t ∈ traversalsMeetingSites γ s S) :
+    t.2 < (ℓ t.1).perimeter ∧ ∃ j, t.2 * s ≤ j ∧ j ≤ t.2 * s + s ∧
+      ((ℓ t.1).refine s hs).siteAt j ∈ S := by
+  have : NeZero (s * m) := ⟨(Nat.mul_pos hs (NeZero.pos m)).ne'⟩
+  obtain ⟨⟨c, p⟩, hp, rfl⟩ := mem_image.1 ht
+  have hS := (mem_filter.1 hp).2
+  dsimp only at hS
+  clear hp ht
+  have hpl : (p : ℕ) < s * (ℓ c).perimeter := hγ.length_eq c ▸ p.isLt
+  refine ⟨Nat.div_lt_of_lt_mul hpl, ?_⟩
+  dsimp only
+  clear hpl
+  revert p
+  rw [hγ.eq_bonds_refine hs c]
+  intro p hS
+  obtain ⟨j, hj1, hj2, hj⟩ := ((ℓ c).refine s hs).exists_siteAt_mem_of_ends_mem p.isLt hS
+  have h1 := Nat.div_add_mod (p : ℕ) s
+  have h2 := Nat.mod_lt (p : ℕ) hs
+  refine ⟨j, ?_, ?_, hj⟩ <;> rw [mul_comm] <;> omega
 
 /-- **A traversal which meets a cube has a site in the cube**: for the loops of a step refined
 `s ≥ 1` times, a traversal `(c, t)` of `s` fine bonds which meets the cube `Δ` is a bond of the
@@ -251,21 +317,9 @@ theorem IsStepLoops.exists_cubeOf_siteAt_eq_of_mem_traversalsMeeting [DecidableE
     t.2 < (ℓ t.1).perimeter ∧ ∃ j, t.2 * s ≤ j ∧ j ≤ t.2 * s + s ∧
       g.cubeOf (((ℓ t.1).refine s hs).siteAt j) = Δ := by
   have : NeZero (s * m) := ⟨(Nat.mul_pos hs (NeZero.pos m)).ne'⟩
-  obtain ⟨⟨c, p⟩, hp, rfl⟩ := mem_image.1 ht
-  have hΔ : Δ ∈ g.bondCubes ((γ c).get p) := (mem_filter.1 hp).2
-  clear hp ht
-  have hpl : (p : ℕ) < s * (ℓ c).perimeter := hγ.length_eq c ▸ p.isLt
-  refine ⟨Nat.div_lt_of_lt_mul hpl, ?_⟩
-  dsimp only
-  clear hpl
-  revert p
-  rw [hγ.eq_bonds_refine hs c]
-  intro p hΔ
-  obtain ⟨j, hj1, hj2, hj⟩ :=
-    ((ℓ c).refine s hs).exists_cubeOf_siteAt_eq_of_mem_bondCubes g p.isLt hΔ
-  have h1 := Nat.div_add_mod (p : ℕ) s
-  have h2 := Nat.mod_lt (p : ℕ) hs
-  refine ⟨j, ?_, ?_, hj⟩ <;> rw [mul_comm] <;> omega
+  rw [traversalsMeeting_eq_traversalsMeetingSites] at ht
+  obtain ⟨h1, j, hj1, hj2, hj⟩ := hγ.exists_siteAt_mem_of_mem_traversalsMeetingSites hs ht
+  exact ⟨h1, j, hj1, hj2, CubeGrid.mem_sites.1 hj⟩
 
 namespace IsStepLoops
 
@@ -345,12 +399,146 @@ theorem exists_dinf_le_of_mem_placeCubes_extend [NeZero n] (hγ : IsStepLoops γ
   intro A hA q hΔ hq
   exact ((ℓ c).refine s hs).exists_dinf_le_of_mem_bondCubes_extend g hA e hq hΔ
 
+/-- **The traversals of a loop which meet a set of diameter `D s` are at most `2 Λ (D + 1)`**
+([WL] `lem:square-properties`(i), `Loop.ChordArcLE.card_bonds_le`): a traversal of `s` fine bonds
+which meets the set is a bond of the loop of the step with a point in the set scaled down by `s`
+(`exists_siteAt_mem_of_mem_traversalsMeetingSites`), and these points are within `D` of each other
+on the torus of the step. -/
+theorem card_filter_traversalsMeetingSites_le [DecidableEq κ] [Fintype κ]
+    (hγ : IsStepLoops γ s m h ℓ Λ a) {S : Finset (Site n)} {D : ℝ} (hD0 : 0 ≤ D)
+    (hD : ∀ x ∈ S, ∀ y ∈ S, (Blocks.dinf x y : ℝ) ≤ D * s) (c : κ) :
+    (#((traversalsMeetingSites γ s S).filter (·.1 = c)) : ℝ) ≤ 2 * Λ * (D + 1) := by
+  classical
+  have hΛ := (hγ.chordArcLE c).1
+  subst h
+  set T := (traversalsMeetingSites γ s S).filter (·.1 = c)
+  rcases Nat.eq_zero_or_pos s with rfl | hs
+  · -- without fine bonds there is no traversal
+    have hT : T = ∅ := by
+      refine eq_empty_of_forall_notMem fun t ht ↦ ?_
+      obtain ⟨⟨c', p⟩, -, -⟩ := mem_image.1 (mem_filter.1 ht).1
+      have h1 := p.isLt
+      have h2 := hγ.length_eq c'
+      omega
+    rw [hT, card_empty, Nat.cast_zero]
+    positivity
+  have key := fun t (ht : t ∈ T) ↦
+    hγ.exists_siteAt_mem_of_mem_traversalsMeetingSites hs (mem_filter.1 ht).1
+  have hone : ∀ t ∈ T, t.1 = c := fun t ht ↦ (mem_filter.1 ht).2
+  -- the traversals are bonds of the loop `ℓ c` with a point in the set, scaled down by `s`
+  set I := T.image Prod.snd
+  have hTI : T ⊆ I.image (Prod.mk c) := fun t ht ↦
+    mem_image.2 ⟨t.2, mem_image_of_mem _ ht, by rw [← hone t ht]⟩
+  have hmem : ∀ i ∈ I, (c, i) ∈ T := by
+    intro i hi
+    obtain ⟨t, ht, rfl⟩ := mem_image.1 hi
+    rwa [← hone t ht]
+  let τ : ℕ → ℝ := fun i ↦ if hi : (c, i) ∈ T then ((key _ hi).2.choose : ℝ) / s else 0
+  have hsR : (0 : ℝ) < s := by exact_mod_cast hs
+  have hτ : ∀ i ∈ I, (i : ℝ) ≤ τ i ∧ τ i ≤ i + 1 := by
+    intro i hi
+    have hi' := hmem i hi
+    simp only [τ, hi', ↓reduceDIte]
+    obtain ⟨h1, h2, -⟩ := (key _ hi').2.choose_spec
+    refine ⟨?_, ?_⟩
+    · rw [le_div_iff₀ hsR]
+      exact_mod_cast h1
+    · rw [div_le_iff₀ hsR]
+      have : (((key _ hi').2.choose : ℕ) : ℝ) ≤ i * s + s := by exact_mod_cast h2
+      linarith
+  have hd : ∀ i ∈ I, ∀ i' ∈ I, torusDist m ((ℓ c).point (τ i)) ((ℓ c).point (τ i')) ≤ D := by
+    intro i hi i' hi'
+    simp only [τ, hmem i hi, hmem i' hi', ↓reduceDIte]
+    refine le_of_mul_le_mul_left ?_ hsR
+    rw [mul_comm (s : ℝ) D]
+    exact Loop.mul_torusDist_point_div_le hs (hD _ (key _ (hmem i hi)).2.choose_spec.2.2 _
+      (key _ (hmem i' hi')).2.choose_spec.2.2)
+  have hI : ∀ i ∈ I, i < (ℓ c).perimeter := fun i hi ↦ (key _ (hmem i hi)).1
+  calc (#T : ℝ) ≤ #I := by exact_mod_cast (card_le_card hTI).trans card_image_le
+    _ ≤ 2 * Λ * (D + 1) := (hγ.chordArcLE c).card_bonds_le hD0 I hI τ hτ hd
+
+/-- **The loops which meet a set of diameter `D s` are at most `(⌊2 D / a⌋ + 1)⁴`** ([WL]
+`prop:rooted-sums`(i), its proof): their points in the set, scaled down by `s`, lie on the torus of
+the step within `D` of one of them, so that translates of them by periods lie within `D` of it in
+`ℝ⁴`, at distances of at least `a` from each other (`IsStepLoops.le_dist`); a separated family of
+diameter `2 D` in `ℝ⁴` has at most `(⌊2 D / a⌋ + 1)⁴` members
+(`Finset.card_le_of_dist_le_of_le_dist`). -/
+theorem card_image_fst_traversalsMeetingSites_le [DecidableEq κ] [Fintype κ]
+    (hγ : IsStepLoops γ s m h ℓ Λ a) (ha : 0 < a) {S : Finset (Site n)} {D : ℝ}
+    (hD : ∀ x ∈ S, ∀ y ∈ S, (Blocks.dinf x y : ℝ) ≤ D * s) :
+    #((traversalsMeetingSites γ s S).image Prod.fst) ≤ (⌊2 * D / a⌋₊ + 1) ^ 4 := by
+  classical
+  subst h
+  set I := (traversalsMeetingSites γ s S).image Prod.fst
+  rcases Nat.eq_zero_or_pos s with rfl | hs
+  · -- without fine bonds there is no traversal
+    have hI : I = ∅ := by
+      refine eq_empty_of_forall_notMem fun c hc ↦ ?_
+      obtain ⟨t, ht, -⟩ := mem_image.1 hc
+      obtain ⟨⟨c', p⟩, -, -⟩ := mem_image.1 ht
+      have h1 := p.isLt
+      have h2 := hγ.length_eq c'
+      omega
+    simp [hI]
+  rcases I.eq_empty_or_nonempty with hI | ⟨c₀, hc₀⟩
+  · simp [hI]
+  have hsR : (0 : ℝ) < s := by exact_mod_cast hs
+  -- a site of each loop in the set, and its point
+  have hex : ∀ c ∈ I, ∃ j, ((ℓ c).refine s hs).siteAt j ∈ S := by
+    intro c hc
+    obtain ⟨t, ht, rfl⟩ := mem_image.1 hc
+    obtain ⟨-, j, -, -, hj⟩ := hγ.exists_siteAt_mem_of_mem_traversalsMeetingSites hs ht
+    exact ⟨j, hj⟩
+  let J : κ → ℕ := fun c ↦ if hc : ∃ j, ((ℓ c).refine s hs).siteAt j ∈ S then hc.choose else 0
+  have hJ : ∀ c ∈ I, ((ℓ c).refine s hs).siteAt (J c) ∈ S := by
+    intro c hc
+    simp only [J, hex c hc, ↓reduceDIte]
+    exact (hex c hc).choose_spec
+  set P : κ → Fin 4 → ℝ := fun c ↦ (ℓ c).point ((J c : ℝ) / s)
+  have hP : ∀ c ∈ I, ∀ c' ∈ I, torusDist m (P c) (P c') ≤ D := by
+    intro c hc c' hc'
+    refine le_of_mul_le_mul_left ?_ hsR
+    rw [mul_comm (s : ℝ) D]
+    exact Loop.mul_torusDist_point_div_le hs (hD _ (hJ c hc) _ (hJ c' hc'))
+  -- the translates nearest to the point of `c₀`
+  let z : κ → Fin 4 → ℤ := fun c ↦ (exists_dist_le_torusDist (n := m) (P c₀) (P c)).choose
+  set Q : κ → Fin 4 → ℝ := fun c ↦ P c + periodShift m (z c)
+  have hQ : ∀ c ∈ I, dist (P c₀) (Q c) ≤ D := fun c hc ↦
+    (exists_dist_le_torusDist (n := m) (P c₀) (P c)).choose_spec.trans (hP c₀ hc₀ c hc)
+  refine card_le_of_dist_le_of_le_dist (ι := Fin 4) (f := Q) (by exact_mod_cast ha)
+    (fun c hc c' hc' ↦ ?_) fun c _ c' _ hcc' ↦
+      hγ.le_dist c c' hcc' _ _ (by positivity) (by positivity) _ _
+  calc dist (Q c) (Q c') ≤ dist (Q c) (P c₀) + dist (P c₀) (Q c') := dist_triangle _ _ _
+    _ ≤ D + D := add_le_add ((dist_comm _ _).trans_le (hQ c hc)) (hQ c' hc')
+    _ = 2 * D := (two_mul D).symm
+
+/-- **The traversals which meet a set of diameter `D s`** ([WL] `prop:rooted-sums`(i), its
+proof): at most `(⌊2 D / a⌋ + 1)⁴` loops meet the set
+(`card_image_fst_traversalsMeetingSites_le`), each in at most `2 Λ (D + 1)` traversals
+(`card_filter_traversalsMeetingSites_le`). -/
+theorem card_traversalsMeetingSites_le [DecidableEq κ] [Fintype κ] [Nonempty κ]
+    (hγ : IsStepLoops γ s m h ℓ Λ a) (ha : 0 < a) {S : Finset (Site n)} {D : ℝ} (hD0 : 0 ≤ D)
+    (hD : ∀ x ∈ S, ∀ y ∈ S, (Blocks.dinf x y : ℝ) ≤ D * s) :
+    (#(traversalsMeetingSites γ s S) : ℝ) ≤ (⌊2 * D / a⌋₊ + 1) ^ 4 * (2 * Λ * (D + 1)) := by
+  classical
+  have hΛ := hγ.two_le
+  set T := traversalsMeetingSites γ s S
+  rw [card_eq_sum_card_image Prod.fst T]
+  push_cast
+  calc ∑ c ∈ T.image Prod.fst, (#{t ∈ T | t.1 = c} : ℝ)
+      ≤ ∑ _c ∈ T.image Prod.fst, 2 * Λ * (D + 1) :=
+        sum_le_sum fun c _ ↦ hγ.card_filter_traversalsMeetingSites_le hD0 hD c
+    _ = #(T.image Prod.fst) * (2 * Λ * (D + 1)) := by rw [sum_const, nsmul_eq_mul]
+    _ ≤ _ := by
+        gcongr
+        exact_mod_cast hγ.card_image_fst_traversalsMeetingSites_le ha hD
+
 /-- **A cube meets at most `4 Λ M` traversals** ([WL] `sec:count`, the preamble, from
 `lem:stopping-index` and `lem:square-properties`(i)): for cubes of `M ≥ 1` bonds of the lattice of
 the step, `M + 2 ≤ a`, a cube meets at most one loop, since two loops are `a` apart, and at most
-`2 Λ (M + 1) ≤ 4 Λ M` of its bonds (`Loop.ChordArcLE.card_bonds_le`), the traversals of `s` fine
-bonds.  There is a loop (`Nonempty κ`): without loops the hypotheses hold for every `Λ`, and the
-bound fails for `Λ < 0`, a degenerate case. -/
+`2 Λ (M + 1) ≤ 4 Λ M` of its bonds (`card_filter_traversalsMeetingSites_le`), the traversals of
+`s` fine bonds.  There is a loop (`Nonempty κ`): without loops the hypotheses hold for every `Λ`,
+and the bound fails for `Λ < 0`, a degenerate case. -/
 theorem card_traversalsMeeting_le [DecidableEq κ] [Fintype κ] [Nonempty κ]
     (hγ : IsStepLoops γ s m h ℓ Λ a) (g : CubeGrid n) {M : ℕ} (hg : g.side = M * s) (hM : 1 ≤ M)
     (hMa : M + 2 ≤ a) (Δ : g.Idx) :
@@ -380,37 +568,18 @@ theorem card_traversalsMeeting_le [DecidableEq κ] [Fintype κ] [Nonempty κ]
     have : (a : ℝ) ≤ M := this.trans (hk.trans hd)
     have : (M + 2 : ℝ) ≤ a := by exact_mod_cast hMa
     linarith
-  -- and they are bonds of that loop which meet a set of diameter `M`
-  set c₀ := t₀.1
-  set S := T.image Prod.snd
-  have hTS : T ⊆ S.image (Prod.mk c₀) := fun t ht ↦
-    mem_image.2 ⟨t.2, mem_image_of_mem _ ht, by rw [← hone t ht]⟩
-  have hmem : ∀ i ∈ S, (c₀, i) ∈ T := by
-    intro i hi
-    obtain ⟨t, ht, rfl⟩ := mem_image.1 hi
-    rwa [← hone t ht]
-  let τ : ℕ → ℝ := fun i ↦ if hi : (c₀, i) ∈ T then ((key _ hi).2.choose : ℝ) / s else 0
-  have hsR : (0 : ℝ) < s := by exact_mod_cast hs
-  have hτ : ∀ i ∈ S, (i : ℝ) ≤ τ i ∧ τ i ≤ i + 1 := by
-    intro i hi
-    have hi' := hmem i hi
-    simp only [τ, hi', ↓reduceDIte]
-    obtain ⟨h1, h2, -⟩ := (key _ hi').2.choose_spec
-    refine ⟨?_, ?_⟩
-    · rw [le_div_iff₀ hsR]
-      exact_mod_cast h1
-    · rw [div_le_iff₀ hsR]
-      have : (((key _ hi').2.choose : ℕ) : ℝ) ≤ i * s + s := by exact_mod_cast h2
-      linarith
-  have hd : ∀ i ∈ S, ∀ i' ∈ S,
-      torusDist m ((ℓ c₀).point (τ i)) ((ℓ c₀).point (τ i')) ≤ M := by
-    intro i hi i' hi'
-    simp only [τ, hmem i hi, hmem i' hi', ↓reduceDIte]
-    exact Loop.torusDist_point_div_le_of_cubeOf_eq hs g hg
-      ((key _ (hmem i hi)).2.choose_spec.2.2.trans (key _ (hmem i' hi')).2.choose_spec.2.2.symm)
-  have hS : ∀ i ∈ S, i < (ℓ c₀).perimeter := fun i hi ↦ (key _ (hmem i hi)).1
-  calc (#T : ℝ) ≤ #S := by exact_mod_cast (card_le_card hTS).trans card_image_le
-    _ ≤ 2 * Λ * (M + 1) := (hγ.chordArcLE c₀).card_bonds_le (by positivity) S hS τ hτ hd
+  -- and they meet a set of diameter at most `M s`
+  have : NeZero (s * m) := ⟨(Nat.mul_pos hs (NeZero.pos m)).ne'⟩
+  have hdiam : ∀ x ∈ g.sites Δ, ∀ y ∈ g.sites Δ, (Blocks.dinf x y : ℝ) ≤ M * s := by
+    intro x hx y hy
+    calc (Blocks.dinf x y : ℝ) ≤ ((g.side - 1 : ℕ) : ℝ) := by
+          exact_mod_cast g.dinf_le_side_sub_one_of_mem_sites hx hy
+      _ ≤ M * s := by rw [hg]; exact_mod_cast Nat.sub_le _ _
+  have hTsub : T ⊆ (traversalsMeetingSites γ s (g.sites Δ)).filter (·.1 = t₀.1) := fun t ht ↦
+    mem_filter.2 ⟨traversalsMeeting_eq_traversalsMeetingSites (g := g) (γ := γ) s Δ ▸ ht, hone t ht⟩
+  calc (#T : ℝ) ≤ #((traversalsMeetingSites γ s (g.sites Δ)).filter (·.1 = t₀.1)) := by
+        exact_mod_cast card_le_card hTsub
+    _ ≤ 2 * Λ * (M + 1) := hγ.card_filter_traversalsMeetingSites_le (by positivity) hdiam _
     _ ≤ 4 * Λ * M := by nlinarith
 
 /-- **An arc meets at most `N / s + 2` traversals** of `s` fine bonds: `s` divides the

@@ -3100,6 +3100,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.ContinuousMonoidHo
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Group.Connected
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.ByParts
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Comparison
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.ENNRealFiberwise
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Multiset
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
@@ -3126,6 +3127,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.Annihilat
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.ContinuousOn
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Lipschitz
+public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.PiSeparated
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.SSupImage
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Polish
