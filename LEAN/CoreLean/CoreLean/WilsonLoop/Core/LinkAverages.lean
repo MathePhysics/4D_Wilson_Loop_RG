@@ -43,24 +43,30 @@ open RetainedVariational SequenceIndex SupportField WalkLocal
 variable {N : ℕ} {G : GaugeGroup N} {r : ℝ} {S : Scales} {e e' : ℕ} {he : e ≤ S.mT}
   {he' : e' ≤ S.mT} {R R' : ℕ} {D : DomainSeq S e he R} {D' : DomainSeq S e' he' R'}
 
-/-- **The blocks of a bond of `T^{(j)}` with an end in `Ω_{j+1}` lie in `Ω_j`** (Core, a case of
-`lem:layer-bonds`(i)), for a sequence with `2L ≤ RM`: they are within `2a_j` of that end, less than
-the distance `R M a_j` of `Ω_{j+1}` from the complement of `Ω_j` (`eq:separation`). -/
-theorem bondCells_subset_Ω_of_mem_bondsMeeting_succ (hRM : 2 * S.L ≤ R * S.L ^ e) {j : ℕ}
-    (hj : j < S.k) {b : Fin 4 × Site (S.cellNum j)}
-    (hb : b ∈ S.bondsMeeting j hj.le (D.Ω (j + 1))) : S.bondCells hj.le b ⊆ D.Ω j := by
+/-- **The blocks of a bond of `T^{(i)}`, `i ≤ l + 1`, with an end in `Ω_{l+1}` lie in `Ω_l`** (Core,
+`lem:layer-bonds`(i)), for a sequence with `2L ≤ RM`: they are within `2a_i ≤ 2La_l` of that end,
+less than the distance `R M a_l` of `Ω_{l+1}` from the complement of `Ω_l` (`eq:separation`).  The
+case `i = l + 1` is `bondCells_subset_Ω_pred_of_mem_bondsMeeting`. -/
+theorem bondCells_subset_Ω_of_mem_bondsMeeting (hRM : 2 * S.L ≤ R * S.L ^ e) {i l : ℕ}
+    (hi : i ≤ S.k) (hil : i ≤ l + 1) {b : Fin 4 × Site (S.cellNum i)}
+    (hb : b ∈ S.bondsMeeting i hi (D.Ω (l + 1))) : S.bondCells hi b ⊆ D.Ω l := by
   intro x hx
-  rcases Nat.eq_zero_or_pos j with rfl | hj0
+  rcases Nat.eq_zero_or_pos l with rfl | hl0
   · rw [D.Ω_zero]; exact mem_univ x
   by_contra hxΩ
   obtain ⟨y, hy, hyΩ⟩ : ∃ y, (y = b.2 ∨ y = b.2 + unit _ b.1) ∧
-      (S.cells j hj.le).centre y ∈ D.Ω (j + 1) := by
+      (S.cells i hi).centre y ∈ D.Ω (l + 1) := by
     rcases Scales.mem_bondsMeeting.1 hb with h | h
     exacts [⟨_, Or.inl rfl, h⟩, ⟨_, Or.inr rfl, h⟩]
-  have hsep := D.sep j hj0 hj x (mem_compl.2 hxΩ) _ hyΩ
+  have hl : l < S.k := by
+    by_contra hl
+    simp [D.Ω_eq_empty (l + 1) (by omega)] at hyΩ
+  have hsep := D.sep l hl0 hl x (mem_compl.2 hxΩ) _ hyΩ
   have hdist := S.dinf_centre_le_of_mem_bondCells hx hy
-  have hle : 2 * S.L ^ j ≤ R * S.L ^ e * S.L ^ j :=
-    Nat.mul_le_mul_right _ (by have := S.L_pos; omega)
+  have hle : 2 * S.L ^ i ≤ R * S.L ^ e * S.L ^ l :=
+    calc 2 * S.L ^ i ≤ 2 * S.L ^ (l + 1) := by gcongr; exact S.L_pos
+      _ = 2 * S.L * S.L ^ l := by ring
+      _ ≤ R * S.L ^ e * S.L ^ l := Nat.mul_le_mul_right _ hRM
   omega
 
 /-- **The blocks of an outer bond lie in the domain of its layer, and in every set with the collar**
@@ -79,7 +85,7 @@ theorem bondCells_subset_of_notMem_layerBonds (hRM : 2 * S.L ≤ R * S.L ^ e)
     rcases hy with rfl | rfl
     exacts [Or.inl hyΩ, Or.inr hyΩ]
   exact ⟨hW.bondCells_subset hRM hj (Nat.succ_pos j) (Nat.le_succ j) hbm,
-    bondCells_subset_Ω_of_mem_bondsMeeting_succ hRM (hjn.trans_le hn) hbm⟩
+    bondCells_subset_Ω_of_mem_bondsMeeting hRM hj j.le_succ hbm⟩
 
 variable [CompactSpace G.carrier]
 
