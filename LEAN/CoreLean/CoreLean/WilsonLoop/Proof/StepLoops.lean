@@ -4,7 +4,7 @@ public import CoreLean.WilsonLoop.Geometry
 public import CoreLean.WilsonLoop.Core.InsertionGroups
 public import CoreLean.WilsonLoop.Proof.Refine
 public import CoreLean.WilsonLoop.Core.SiteSets
-public import CoreLean.WilsonLoop.Proof.Lift
+public import CoreLean.WilsonLoop.Proof.CubesAlongArc
 public import CoreLean.WilsonLoop.Proof.RefineLift
 public import CoreLean.WilsonLoop.Proof.SquareProperties
 public import CoreLean.WilsonLoop.Proof.TorusDist
@@ -32,16 +32,13 @@ meets at most `4 Λ̄ M` traversals (`lem:stopping-index` and `lem:square-proper
 * `CoreLean.WilsonLoop.placeCubes`, `CoreLean.WilsonLoop.placeTraversals`,
   `CoreLean.WilsonLoop.traversalsMeeting`: the cubes of a grid which meet a fine bond at a set of
   places, the traversals at a set of places, and the traversals which meet a cube.
-* `CoreLean.WilsonLoop.Loop.siteAt`: the site `x_i` of a loop, the index read modulo the
-  perimeter.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.card_le_mul_card_placeTraversals`: a traversal of `s` fine bonds holds
   at most `s` places.
 * `CoreLean.WilsonLoop.IsStepLoops.two_le`: the chord–arc bound is at least `2`.
-* `CoreLean.WilsonLoop.IsStepLoops.card_placeCubes_arc_le`: [WL] `lem:cubes-along-arc`
-  (`sorry`).
+* `CoreLean.WilsonLoop.IsStepLoops.card_placeCubes_arc_le`: [WL] `lem:cubes-along-arc`.
 * `CoreLean.WilsonLoop.IsStepLoops.card_traversalsMeeting_le`: a cube meets at most `4 Λ̄ M`
   traversals ([WL] `sec:count`, the preamble).
 * `CoreLean.WilsonLoop.Loop.torusDist_point_natCast`: at integer arc lengths the periodic
@@ -200,16 +197,6 @@ structure IsStepLoops (γ : κ → List (Bond n)) (s m : ℕ) [NeZero m] (h : s 
 
 /-! ### Sites of the loops and their points -/
 
-/-- **The site of a loop at an index** `x_i`: the initial site of its bond `i`, the index read
-modulo the perimeter. -/
-def Loop.siteAt (C : Loop n) (i : ℕ) : Site n :=
-  (C.bonds[i % C.bonds.length]'(Nat.mod_lt _ C.perimeter_pos)).site
-
-/-- The lifted site `x̃_i` lies over the site `x_i`. -/
-theorem Loop.cast_liftSite_eq_siteAt [NeZero n] (C : Loop n) (i : ℕ) :
-    (fun μ ↦ ((C.liftSite i μ : ℤ) : ZMod n)) = C.siteAt i :=
-  funext fun μ ↦ C.liftSite_cast i μ
-
 /-- **At integer arc lengths the periodic distance of the points of two loops is the distance of
 their sites**: the points `x̃_i` and `x̃'_j` lie over the sites `x_i` and `x'_j`. -/
 theorem Loop.torusDist_point_natCast [NeZero n] (C C' : Loop n) (i j : ℕ) :
@@ -217,15 +204,6 @@ theorem Loop.torusDist_point_natCast [NeZero n] (C C' : Loop n) (i j : ℕ) :
   have hp : ∀ (D : Loop n) (k : ℕ), D.point k = fun μ ↦ ((D.liftSite k μ : ℤ) : ℝ) :=
     fun D k ↦ funext fun μ ↦ by simp [Loop.point]
   rw [hp, hp, torusDist_intCast_eq_dinf, C.cast_liftSite_eq_siteAt, C'.cast_liftSite_eq_siteAt]
-
-/-- **A cube which meets a bond of a loop contains the site of the loop at an end of the
-bond**: the site at the index `p` or `p + 1`. -/
-theorem Loop.exists_cubeOf_siteAt_eq_of_mem_bondCubes [NeZero n] (C : Loop n) (g : CubeGrid n)
-    {p : ℕ} (hp : p < C.bonds.length) {Δ : g.Idx} (hΔ : Δ ∈ g.bondCubes C.bonds[p]) :
-    ∃ j, p ≤ j ∧ j ≤ p + 1 ∧ g.cubeOf (C.siteAt j) = Δ := by
-  rcases CubeGrid.mem_bondCubes.1 hΔ with rfl | rfl
-  · exact ⟨p, le_rfl, Nat.le_succ p, by rw [Loop.siteAt, C.getElem_congr _ (Nat.mod_eq_of_lt hp)]⟩
-  · exact ⟨p + 1, Nat.le_succ p, le_rfl, by rw [Loop.siteAt, C.plus_getElem p hp]⟩
 
 /-- **Two sites of a cube of side `M s` on refined loops are at most `M` apart** on the torus of
 the coarse lattice: the loops refined `s` times are the loops scaled by `s`. -/
@@ -282,14 +260,46 @@ there is a loop. -/
 theorem two_le [Nonempty κ] (hγ : IsStepLoops γ s m h ℓ Λ a) : 2 ≤ Λ :=
   (hγ.chordArcLE (Classical.arbitrary κ)).1
 
-/-- **[WL] `lem:cubes-along-arc`**, on the fine lattice (`sorry`): an arc of `N` fine bonds of a
-loop meets at most `8 N / G + 16 N / (a s) + 32` cubes of a grid of side `G`, the segments having
-at least `a s` fine bonds. -/
+/-- **[WL] `lem:cubes-along-arc`**, on the fine lattice: an arc of `N` fine bonds of a loop meets
+at most `8 N / G + 16 N / (a s) + 32` cubes of a grid of side `G`, the segments of the refined
+loop having at least `a s` fine bonds (`Loop.card_biUnion_bondCubes_le` gives the sharper
+`N / G + 2 N / (a s) + 4`). -/
 theorem card_placeCubes_arc_le (hγ : IsStepLoops γ s m h ℓ Λ a) (ha : 0 < a) (g : CubeGrid n)
     (c : κ) (A : CyclicArc (γ c).length) :
     (#(placeCubes g γ (CyclicArc.places ⟨c, A⟩)) : ℝ) ≤
       8 * A.len / g.side + 16 * A.len / (a * s) + 32 := by
-  sorry
+  classical
+  subst h
+  have hN : (0 : ℝ) ≤ A.len := Nat.cast_nonneg _
+  rcases Nat.eq_zero_or_pos s with rfl | hs
+  · have hl : (γ c).length = 0 := by rw [hγ.eq_refinePath c, length_refinePath, zero_mul]
+    have : A.len = 0 := Nat.le_zero.1 (A.len_le.trans_eq hl)
+    simp [placeCubes, CyclicArc.places, CyclicArc.positions, this]
+  have : NeZero (s * m) := ⟨(Nat.mul_pos hs (NeZero.pos m)).ne'⟩
+  have he : placeCubes g γ (CyclicArc.places ⟨c, A⟩) =
+      A.positions.biUnion fun p ↦ g.bondCubes ((γ c).get p) := by
+    ext Δ
+    simp [placeCubes, CyclicArc.places]
+  -- the loop `γ c` is the loop `ℓ c` refined `s` times
+  have key : ∀ (l : List (Bond (s * m))) (hl : l = ((ℓ c).refine s hs).bonds)
+      (A : CyclicArc l.length), (#(A.positions.biUnion fun p ↦ g.bondCubes (l.get p)) : ℝ) ≤
+        A.len / g.side + 2 * A.len / (a * s) + 4 := by
+    rintro l rfl A
+    refine (((ℓ c).refine s hs).card_biUnion_bondCubes_le g A).trans ?_
+    have has : (0 : ℝ) < a * s := by positivity
+    have hle : (a * s : ℝ) ≤ ((ℓ c).refine s hs).shortestSegment := by
+      rw [Loop.shortestSegment_refine]
+      exact_mod_cast (by nlinarith [hγ.le_shortestSegment c] : a * s ≤ s * (ℓ c).shortestSegment)
+    gcongr
+  rw [he]
+  refine (key (γ c) (hγ.eq_refinePath c) A).trans ?_
+  have hG : (0 : ℝ) < g.side := by exact_mod_cast g.side_pos
+  have hs' : (0 : ℝ) ≤ a * s := by positivity
+  have h1 : (A.len : ℝ) / g.side ≤ 8 * A.len / g.side := by
+    rw [mul_div_assoc]; nlinarith [div_nonneg hN hG.le]
+  have h2 : 2 * (A.len : ℝ) / (a * s) ≤ 16 * A.len / (a * s) :=
+    div_le_div_of_nonneg_right (by linarith) hs'
+  linarith
 
 /-- **A cube meets at most `4 Λ M` traversals** ([WL] `sec:count`, the preamble, from
 `lem:stopping-index` and `lem:square-properties`(i)): for cubes of `M ≥ 1` bonds of the lattice of
@@ -372,8 +382,8 @@ theorem card_placeTraversals_arc_le [DecidableEq κ] (hγ : IsStepLoops γ s m h
   refine le_trans ?_ (A.card_image_div_le hdvd)
   have he : placeTraversals γ s (CyclicArc.places ⟨c, A⟩) =
       (A.positions.image fun p : Fin _ ↦ (p : ℕ) / s).image (Prod.mk c) := by
-    simp [placeTraversals, CyclicArc.places, map_eq_image, image_image, Function.comp_def]
-    rfl
+    ext t
+    simp [placeTraversals, CyclicArc.places]
   rw [he]
   exact_mod_cast card_image_le
 
