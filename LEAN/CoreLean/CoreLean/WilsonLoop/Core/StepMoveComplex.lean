@@ -44,9 +44,15 @@ fluctuations.
   [WL]'s `𝐇(s, B')`, which is taken in these units (`LocalisationField`).  Off `𝖻(𝒪)` the move is
   `0`, so that `B'(A)` is `𝔟` in the units of the step.
 * **The locality.**  The Core says that `𝔟` reads `A` "within the distance `2La_n` of the bond";
-  `stepMoveReads` is the exact set read (`linearisedFormC_apply_congr`), which lies within that
-  distance.  The users state their own locality through this set, so that no distance on the
-  bonds of two lattices is needed.
+  `stepMoveReads` is the set of the bonds which the construction reads at a bond
+  (`linearisedFormC_apply_congr`), an upper bound of the set on which the move depends, and it lies
+  within that distance.  The users state their own locality through this set, so that no distance
+  on the bonds of two lattices is needed.
+* **The constant.**  The Core bounds `‖B'‖_∞ ≤ 2‖CA‖_∞ ≤ 2(1 + 2L³C_um)‖A‖_∞` with the constant
+  `C_um = max{16/r_0², 2/c_um} ≥ 16/r_0²` of `lem:unit-maps`.  The bound of `C` here is that of
+  `prop:unit-linearising`(i), with the constant `C_ul = 16/r_0²` of `lem:unit-average-bond`
+  (`unitConst`), so that `C_ul ≤ C_um` and the constant `2(1 + 2L³C_ul)` of the bound
+  (`coordMoveConst`) is at most the Core's.
 
 ## References
 
@@ -141,8 +147,9 @@ theorem analyticOnNhd_stepMoveC :
   exact (Form1.castL (S.L_mul_cellNum_succ (by omega))).analyticAt _ |>.comp h
 
 /-- **The bound of the move** (Core, the proof of `lem:remainder-local`, "The fluctuation":
-`‖B'‖_∞ ≤ 2‖B‖_∞ ≤ 2(1 + 2L³C_um)‖A‖_∞`): on the polydisc `‖A‖_∞ ≤ a_7 / (1 + 2L³C_ul)`,
-`‖B'(A)‖_∞ ≤ 2(1 + 2L³C_ul)‖A‖_∞` (`IsCoordinateSetting.norm_linearisedFormC_le`). -/
+`‖B'‖_∞ ≤ 2‖B‖_∞`, with `C_ul ≤ C_um`, see the module docstring): on the polydisc
+`‖A‖_∞ ≤ a_7 / (1 + 2L³C_ul)`, `‖B'(A)‖_∞ ≤ 2(1 + 2L³C_ul)‖A‖_∞`
+(`IsCoordinateSetting.norm_linearisedFormC_le`). -/
 theorem norm_stepMoveC_le {A : (D.stepCoordinateSets n hn).starBonds → G.lieCSubmodule hG}
     (hA : ‖A‖ ≤ coordMoveRadius r S.L) :
     ‖D.stepMoveC hr hG 𝔱 a₀v a₁v n hn V A‖ ≤ coordMoveConst r S.L * ‖A‖ := by

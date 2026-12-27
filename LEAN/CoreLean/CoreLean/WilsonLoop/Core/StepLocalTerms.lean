@@ -17,10 +17,13 @@ terms:
 
 * **The cubes** ("The action as a sum over the cubes", "The parameters"): for each cube `□` of
   the step, `Φ_□(𝐀) = Σ_p ζ_□(x_p)(a(e^{ia₀𝐀}U(∂p)) - a(U(∂p)))` (`DirectAction.phiBox`, with
-  `Σ_□ Φ_□ = A(e^{ia₀𝐀}U) - A(U)` by `eq:cube-partition`, `DirectAction.phiBox_sum`), and the
-  function `f_□(s; A) = Φ_□(𝓗_n(s; 𝔟(A))|_□)` of the field with the parameters of
-  `prop:parameter-field`, centred at the union `Y_c(□)` of the `4⁴` cubes of `π_n` near `□`, which
-  is local about `Y_c(□)` by `prop:parameter-field`(iv): `exists_stepCubeTerms`.
+  `Σ_□ Φ_□ = A(e^{ia₀𝐀}U) - A(U)` by `eq:cube-partition`, `DirectAction.phiBox_sum`).  Here the
+  cubes are those of `π_n` with their indicators as weights, and the function of a cube `Δ` is
+  `f_Δ(A; s) = Φ_Δ(H(s', B'(A)))`, with [WL]'s centred field `H` of the fluctuation with parameters
+  (`DomainSeq.IsStepParamField`), the move `B'(A)` of the fluctuation (`DomainSeq.stepMoveC`), and
+  `s'` equal to `1` on the centre `Y_c(Δ)`, the union of the `3⁴` cubes of `π_n` which touch `Δ`,
+  and to `s` off it; it is local about `Y_c(Δ)` by `prop:parameter-field`(iv):
+  `exists_stepCubeTerms`.
 * **The blocks** ("The gauge fixing and the Jacobian"): the gauge fixing is the sum of the
   functions `G_y(A)` of the points `y ∈ Γ_{n+1}`, each local in the union `Y_y` of at most `2⁴`
   cubes; collected by domains: `DomainSeq.IsStepGaugeFixingTerms`, and
@@ -234,8 +237,10 @@ fluctuation (`DomainSeq.stepMoveC`), which is defined, not a datum:
 (`LocalisationField.cubeTerm`), the cubes `Δ` of `π_n` with their indicators as weights
 (`CubeGrid.cubeWeight`), and the centres `Y_c(Δ)` the cubes which touch `Δ` (`Cubes.enlarge`).
 The Core centres its terms, `Φ_□(𝓗_n(s; 𝔟(A))|_□) - Φ_□(𝓗_n(s; 0)|_□)`, for the uniform bound
-`C' M⁴`; [WL]'s field is centred itself (`H(s, 0) = 0` by `LocalisationField.norm_le`), so no
-term is subtracted.
+`C' M⁴`; here the field is centred instead (`H(s, 0) = 0` by `LocalisationField.norm_le`), and
+the term is `Φ_□` at the centred field.  The two terms differ for `s ≠ 1`, `Φ_□` being nonlinear,
+and agree at `s = 1`, where `𝓗_n(1; 0) = 0`; both families are terms of the cubes, and only their
+values at `s = 1` enter the identity `apply_one`.
 
 **The identity at `s = 1` is per cube.**  It is stated for the given field `𝓗` of the moves, and
 it holds for each cube and not only for the sum: at real moves the configurations

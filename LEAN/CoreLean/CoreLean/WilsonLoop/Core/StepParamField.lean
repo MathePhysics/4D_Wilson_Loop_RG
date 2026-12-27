@@ -60,14 +60,16 @@ of such a field in the setting of a step (`DomainSeq.exists_stepParamField`, not
   move at a bond reads `A` within `2La_n` of it, so `H(s, B'(A))` reads `A` beyond `Y(𝔖)` unless the
   field reads `B'` well inside `Y(𝔖)`.  It does: it reads `𝔟` in `Z(𝔖)`, at a distance `5M_w a_n`
   from the complement of `Y(𝔖)` (the proof of `lem:remainder-local`, "The parameters").  The field
-  `toFun_congr` states this through the exact read set of the move, `DomainSeq.stepMoveReads`,
-  which the source's margin implies; the composite property is then a theorem.
-* **The bound.**  The bound `norm_phiBox_le` of the action of the cubes is the estimate of the proof
-  of `lem:remainder-local` ("each summand costs at most `Ce^{112κ₁}r_*(a₀/a_n)⁴`"), from the bounds
-  of the field in the units of the layers (`prop:parameter-field`(vii), (viii)) and the Lipschitz
-  bound of the plaquettes (`DirectAction.phiBox_lipschitz`); the structure records the estimate
-  itself, for every weight with values in `[0, 1]` supported in a union `Y` of cubes of `π_n` and
-  every complex `B'` in the ball of radius `ε`.
+  `toFun_congr` states this through the set of the bonds which the construction of the move reads,
+  `DomainSeq.stepMoveReads` (an upper bound of the dependence), which the source's margin implies;
+  the composite property is then a theorem.
+* **The bound.**  The bound `norm_phiBox_le` of the action of the cubes holds on the whole ball of
+  `prop:parameter-field`(iii), `e^{112κ₁}‖𝔟‖_{∞,(-1)} ≤ c₁₂`: by `lem:step-field`(i) the field in
+  the units of the layers is bounded by `η₀ ≤ Ce^{112κ₁}‖𝔟‖_{∞,(-1)}`, so by `Cc` on the ball, and
+  with the Lipschitz bound of the plaquettes (`DirectAction.phiBox_lipschitz`) the sum over the
+  `6(Ma_n/a₀)⁴` plaquettes of a cube of `π_n` is at most `C'M⁴`.  The structure records the
+  estimate itself, for every weight with values in `[0, 1]` supported in a union `Y` of cubes of
+  `π_n` and every complex `B'` in the ball of radius `ε`.
 
 ## References
 
@@ -174,11 +176,14 @@ the fine lattice, of the parameters `s` on the cubes of `π_n` and of a `1`-form
   lies in `Z(σ)`, at a distance `5M_w a_n` from the complement of `Y(σ)` (the end of "The
   parameters"), and the move reads the fluctuation within `2La_n` of the bond ("The fluctuation");
 * `H(1, ·)` is a field of the moves of `prop:action-fluctuation` (`IsStepMoveField`) on the ball
-  (Core `lem:step-field`: at `s = 1` the field is the background field `𝓗(𝔟)`);
+  (the proof of `lem:remainder-local`(i): at `s = 1` the field is `𝓗_n(𝔟)`, and
+  `𝓗_n(0) = 0` since `U_{n+1}` is critical, `thm:critical`);
 * for every weight `ζ` with values in `[0, 1]` which vanishes outside a union `Y` of cubes of `π_n`,
   the action `Φ(ζ)` (`DirectAction.phiBox`) of the moved configuration `e^{ia₀H(s, B')}U` is
-  bounded by `C #(Y)` ("The parameters": "each summand costs at most `Ce^{112κ₁}r_*(a₀/a_n)⁴`",
-  from `prop:parameter-field`(vii), (viii), with `‖𝔟‖ ≤ r_*`).
+  bounded by `C #(Y)`: the increment of the field is at most `Ce^{112κ₁}‖𝔟‖_{∞,(-1)}`
+  (`lem:step-field`(i), the number `η₀`), so at most `Cc` on the ball of
+  `prop:parameter-field`(iii), and the sum over the `6(Ma_n/a₀)⁴` plaquettes of a cube of `π_n`
+  is at most `C'M⁴` ("The parameters", with the Lipschitz bound of the plaquettes).
 
 The move of the fluctuation is the defined map `stepMoveC`, not a datum of the structure: the
 properties of the field at the moves `H(s, B'(A))` are derived
@@ -201,8 +206,8 @@ structure IsStepParamField (a₀v a₁v : ℝ) (hn : n + 1 ≤ S.k) (V : Data G 
     ∀ B₁ B₂ : Form1 N (S.cellNum n), ‖B₁‖ < ε → ‖B₂‖ < ε →
     (∀ c, D.stepMoveReads n hn c ⊆ ((D.stepFluctGeometry n hn).bondsIn Y : Set _) →
       B₁ c.1 c.2 = B₂ c.1 c.2) → H s B₁ = H s B₂
-  /-- `H(1, ·)` is a field of the moves (`prop:action-fluctuation`, `lem:step-field`) on the
-  ball. -/
+  /-- `H(1, ·)` is a field of the moves (`prop:action-fluctuation`; the proof of
+  `lem:remainder-local`(i)) on the ball. -/
   exists_isStepMoveField : ∃ B₆ δ : ℝ,
     D.IsStepMoveField hr hG a₀v a₁v n (by omega) V
       (stepBackgroundField hr D univ hG (TransportRule.mean S hr hG) a₀v a₁v V) ε B₆ δ
@@ -271,11 +276,13 @@ property, for every `κ₁ ≥ 1` and every block size `M = L^e ≥ M_*(κ₁)`,
 the old sequence, for the mean rule, there is a field `H` with the properties of
 `DomainSeq.IsStepParamField` on the ball `‖B'‖_∞ < c e^{-112κ₁}`, with `C = C'M⁴`.
 
-In the Core: the ball is that of `prop:parameter-field`(iii), `γ ≤ c₁₂e^{-112κ₁}`, intersected with
-the polydisc of `prop:action-fluctuation`; the locality is `prop:parameter-field`(iv) with the
-margin `Z(σ)`; at `s = 1` the field is `𝓗(𝔟)` (`lem:step-field`), the field of the moves of
-`prop:action-fluctuation`; and the bound is that of "The parameters", from
-`prop:parameter-field`(vii), (viii) and `DirectAction.phiBox_lipschitz`, at `‖𝔟‖ ≤ c e^{-112κ₁}`.
+In the Core: the ball is that of `prop:parameter-field`(iii), `e^{112κ₁}‖𝔟‖_{∞,(-1)} ≤ c₁₂`, with
+`‖𝔟‖_{∞,(-1)} = ‖B'‖_∞` in the units of the layer `n`, intersected with the polydisc of
+`prop:action-fluctuation`; the locality is `prop:parameter-field`(iv) with the margin `Z(σ)`; at
+`s = 1` the field is `𝓗_n(𝔟)` (the proof of `lem:remainder-local`(i), with `𝓗_n(0) = 0` by
+`thm:critical`), the field of the moves of `prop:action-fluctuation`; and the bound is that of
+"The parameters", from `lem:step-field`(i) (`η₀ ≤ Ce^{112κ₁}‖𝔟‖_{∞,(-1)}`) and
+`DirectAction.phiBox_lipschitz`, on the whole ball.
 The move of the fluctuation, "The fluctuation" of that proof, is `stepMoveC`, with its holomorphy,
 its bound and its locality (`Core/StepMoveComplex.lean`); the parts of `lem:remainder-local` which
 combine the two are `IsStepParamField.toFun_stepMoveC_congr` and
