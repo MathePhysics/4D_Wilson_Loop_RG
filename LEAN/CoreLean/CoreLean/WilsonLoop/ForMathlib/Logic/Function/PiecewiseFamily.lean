@@ -29,7 +29,14 @@ there are several, and `g` where no `p i` holds. -/
 noncomputable def piecewiseFamily (p : ι → α → Prop) (f : ι → α → β) (g : α → β) (a : α) : β :=
   if h : ∃ i, p i a then f h.choose a else g a
 
-variable {p : ι → α → Prop} {f : ι → α → β} {g : α → β} {a : α} {i : ι}
+variable {p : ι → α → Prop} {f f' : ι → α → β} {g g' : α → β} {a : α} {i : ι}
+
+/-- Its value at `a` reads the `f i` with `p i a`, and `g` if there is none. -/
+theorem piecewiseFamily_congr (hf : ∀ i, p i a → f i a = f' i a)
+    (hg : (∀ i, ¬ p i a) → g a = g' a) : piecewiseFamily p f g a = piecewiseFamily p f' g' a := by
+  by_cases h : ∃ i, p i a
+  · rw [piecewiseFamily, piecewiseFamily, dite_eq_left h, dite_eq_left h, hf _ h.choose_spec]
+  · rw [piecewiseFamily, piecewiseFamily, dite_eq_right h, dite_eq_right h, hg (not_exists.1 h)]
 
 /-- Where no `p i` holds it is `g`. -/
 theorem piecewiseFamily_of_forall_not (h : ∀ i, ¬ p i a) : piecewiseFamily p f g a = g a :=

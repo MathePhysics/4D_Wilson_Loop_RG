@@ -69,6 +69,7 @@ def firstBoxGauge (V : GField G (C.cellNum n)) : GaugeTransform G.carrier (C.cel
   .ofFun <| Function.piecewiseFamily (fun X y ↦ X ∈ ρ.first ∧ y ∈ ℓ.treatedBoxPoints P X)
     (fun X y ↦ ℓ.boxGauge P X (R X) V y) 1
 
+/-- The values of `firstBoxGauge`, as a function defined piecewise by the family of the boxes. -/
 theorem firstBoxGauge_eq (y : Site (C.cellNum n)) : ρ.firstBoxGauge P R V y =
     Function.piecewiseFamily (fun X y ↦ X ∈ ρ.first ∧ y ∈ ℓ.treatedBoxPoints P X)
       (fun X y ↦ ℓ.boxGauge P X (R X) V y) 1 y :=

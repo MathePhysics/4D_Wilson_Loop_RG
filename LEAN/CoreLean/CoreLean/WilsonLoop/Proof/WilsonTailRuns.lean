@@ -33,9 +33,8 @@ integrand of the term does not vanish.
   numbers of the box only.
 * `ZeroCouplingSetting.eventually_exists_hasWilsonTailRuns`: all the choices of the constants
   can be made together, with the block size of the setting.
-
-* `ParameterConstants.TubeSetting.HasWilsonPartTerms.exists_hasWilsonTailsAt`, `…_smul`: with
-  `lem:wilson-part`, in one statement which gives the centres, at the tested fields after an
+* `ParameterConstants.TubeSetting.HasWilsonPartTerms.exists_hasWilsonTailAtComponents`, `…_smul`:
+  with `lem:wilson-part`, in one statement which gives the centres, at the tested fields after an
   operation, and at the fields of the new term.
 
 ## Implementation notes
@@ -69,17 +68,6 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {L : ℕ}
-
-/-- If the constants of the densities are those of a system of parameters `P`, so are the numbers of
-their stages at its couplings, at every order `n ≤ k` (Core, `def:parameters`). -/
-theorem DensityConstants.IsSystemConstants.hasSystemNumbers {P : ParameterSystem}
-    {c : DensityConstants P.toCubeSystem G} {a : AdmissibleConstants} {ĝ : ℕ → ℝ}
-    (h : c.IsSystemConstants P a ĝ) {n : ℕ} (hn : n ≤ P.k) :
-    (c.stageNumbers P.coupling).HasSystemNumbers n where
-  κs_eq := h.κs_eq
-  g_eq _ _ := rfl
-  ε_eq i hi := h.ε_eq i (hi.trans hn)
-  ϑ_eq i hi := h.ϑ_eq i (hi.trans hn)
 
 namespace ParameterConstants.TubeSetting
 
@@ -210,8 +198,8 @@ and every field `y` at which the integrand of `τ_{t,𝒳}` does not vanish, the
 the boxes, a transformation `v` into their gauge and reference data `W₀`, such that at every field
 `V_n` after the operation at which its tests pass and in every treated component there is a centre
 of the body, at which the configurations have their values and the hypotheses of `lem:wilson-tail`
-hold, for the forms of `prop:chain-real` (`Label.RChoice.HasWilsonTailsAt`). -/
-theorem HasWilsonPartTerms.exists_hasWilsonTailsAt
+hold, for the forms of `prop:chain-real` (`Label.RChoice.HasWilsonTailAtComponents`). -/
+theorem HasWilsonPartTerms.exists_hasWilsonTailAtComponents
     (H : S.HasWilsonPartTerms 𝔇 Kd Kc B₃ Cϑ Cp Cα C₀ α₁)
     (H' : S.HasWilsonTailTerms 𝔇 Kd B₃ Cϑ Cp Cα C₀) (β : ℕ → (ℕ → ℝ) → ℝ) {x : ℕ → ℝ}
     (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n < S.k)
@@ -227,23 +215,25 @@ theorem HasWilsonPartTerms.exists_hasWilsonTailsAt
       Kd.Cd' * ε ≤ 𝔇.c.minimiser.a₁v ∧ Kd.Cd' * ε' ≤ 𝔇.c.minimiser.a₁v ∧
       ∀ Vn, ρ.IsTestedOperationField 𝔇.c (𝔇.c.stageNumbers (S.parameterSystem x).coupling) R 𝔇.s
         (t.data y) Vn →
-      Label.RChoice.HasWilsonTailsAt hρ 𝔇.hL (𝔇.c.stageNumbers (S.parameterSystem x).coupling) R
-        𝔇.s z (t.toBlock y) (t.data y) Kd Kc 𝔇.c.minimiser.B₃ (C₀ * (𝔇.op (n + 1)).aStar)
+      Label.RChoice.HasWilsonTailAtComponents hρ 𝔇.hL
+        (𝔇.c.stageNumbers (S.parameterSystem x).coupling) R 𝔇.s z (t.toBlock y) (t.data y) Kd
+        Kc 𝔇.c.minimiser.B₃ (C₀ * (𝔇.op (n + 1)).aStar)
         (α₁ (n + 1)) ε ε' v W₀ Vn := by
   obtain ⟨z, v, W₀, h, ε, ε', hε, hε', -, hpart⟩ := H β x hx hn t ht hρ hy
   exact ⟨z, v, W₀, ε, ε', hε, hε', fun Vn hVn ↦
-    Label.RChoice.IsWilsonPartTerm.hasWilsonTailsAt (hpart 0) (H' β x hx hn t ht hρ hy h) hVn⟩
+    Label.RChoice.IsWilsonPartTerm.hasWilsonTailAtComponents (hpart 0)
+      (H' β x hx hn t ht hρ hy h) hVn⟩
 
 /-- **The Wilson part and the hypotheses of its tail at the fields of the new term** (Core,
 `lem:component-hypotheses`(ii): "the restriction of the new background to `Y` at fields at which the
 factors `Π^Θ_X` do not vanish"; `eq:r-term`).  Let `y` be a field of the term which the operation
 makes of `t`, and `b` coordinates of the integrals over the components of the first class, at which
 the integrand of `t`, the factors of the operation and the densities do not vanish.  Then the
-conclusion of `HasWilsonPartTerms.exists_hasWilsonTailsAt` holds for the data of the old field at
-`y` and `b` and for the field `u • V_n`, where `V_n` is the block field of `y` and `u` the
+conclusion of `HasWilsonPartTerms.exists_hasWilsonTailAtComponents` holds for the data of the old
+field at `y` and `b` and for the field `u • V_n`, where `V_n` is the block field of `y` and `u` the
 transformation into the gauges of the boxes of the first class
 (`DensityTerm.ComponentForm.ROperationData.isTestedOperationField_smul`). -/
-theorem HasWilsonPartTerms.exists_hasWilsonTailsAt_smul
+theorem HasWilsonPartTerms.exists_hasWilsonTailAtComponents_smul
     (H : S.HasWilsonPartTerms 𝔇 Kd Kc B₃ Cϑ Cp Cα C₀ α₁)
     (H' : S.HasWilsonTailTerms 𝔇 Kd B₃ Cϑ Cp Cα C₀) (β : ℕ → (ℕ → ℝ) → ℝ) {x : ℕ → ℝ}
     (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n < S.k)
@@ -260,8 +250,9 @@ theorem HasWilsonPartTerms.exists_hasWilsonTailsAt_smul
         BoxPairCentre S.cubeSystem (n + 1) G) (v : Site S.cubeSystem.size → G.carrier)
       (W₀ : Data G S.cubeSystem.toScales) (ε ε' : ℝ),
       Kd.Cd' * ε ≤ 𝔇.c.minimiser.a₁v ∧ Kd.Cd' * ε' ≤ 𝔇.c.minimiser.a₁v ∧
-      Label.RChoice.HasWilsonTailsAt hρ 𝔇.hL (𝔇.c.stageNumbers (S.parameterSystem x).coupling) R
-        𝔇.s z (t.toBlock (D.oldPoint y b)) (t.data (D.oldPoint y b)) Kd Kc 𝔇.c.minimiser.B₃
+      Label.RChoice.HasWilsonTailAtComponents hρ 𝔇.hL
+        (𝔇.c.stageNumbers (S.parameterSystem x).coupling) R 𝔇.s z (t.toBlock (D.oldPoint y b))
+        (t.data (D.oldPoint y b)) Kd Kc 𝔇.c.minimiser.B₃
         (C₀ * (𝔇.op (n + 1)).aStar) (α₁ (n + 1)) ε ε' v W₀
         (ρ.firstBoxGauge (𝔇.op (n + 1)) R (D.rBlock y) • D.rBlock y) := by
   have hint : (t.rDecompositionTerm (𝔇.op (n + 1)) 𝔇.hL
@@ -269,7 +260,7 @@ theorem HasWilsonPartTerms.exists_hasWilsonTailsAt_smul
         (D.oldPoint y b) ≠ 0 := by
     rw [CoreTerm.integrand_rDecompositionTerm]
     exact mul_ne_zero ht₀ (Complex.ofReal_ne_zero.2 (right_ne_zero_of_mul hy))
-  obtain ⟨z, v, W₀, ε, ε', hε, hε', h⟩ := H.exists_hasWilsonTailsAt H' β hx hn ht hρ hint
+  obtain ⟨z, v, W₀, ε, ε', hε, hε', h⟩ := H.exists_hasWilsonTailAtComponents H' β hx hn ht hρ hint
   refine ⟨z, v, W₀, ε, ε', hε, hε', h _ ?_⟩
   obtain ⟨i, rfl⟩ := ht
   exact DensityTerm.ComponentForm.ROperationData.isTestedOperationField_smul rfl hρ hD

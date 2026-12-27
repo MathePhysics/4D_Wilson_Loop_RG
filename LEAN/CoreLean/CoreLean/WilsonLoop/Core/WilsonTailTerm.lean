@@ -21,16 +21,17 @@ satisfy them.
   operation and those of the components of the first class pass.
 * `Label.RChoice.IsWilsonTailTerm`: the hypotheses of `lem:wilson-tail` hold at the new background,
   at the fields of a term, for given centres.
-* `Label.RChoice.HasWilsonTailsAt`: in every treated component there is a centre at which the
-  configurations have their values and the hypotheses hold, at a field `V_n` after the operation.
+* `Label.RChoice.HasWilsonTailAtComponents`: in every treated component there is a centre at which
+  the configurations have their values and the hypotheses hold, at a field `V_n` after the
+  operation.
 
 ## Main statements
 
 * `CoreTerm.labelTest_newData_ne_zero`: `χ_n(Ω'_n) ≠ 0` at the new data.
 * `DensityTerm.ComponentForm.ROperationData.isTestedOperationField_smul`: the field `u • V_n` of the
   new term is a tested field after the operation, where the factors of its integrand do not vanish.
-* `Label.RChoice.IsWilsonPartTerm.hasWilsonTailsAt`: `lem:wilson-part` gives the centres, so the
-  hypotheses of `lem:wilson-tail` hold at them.
+* `Label.RChoice.IsWilsonPartTerm.hasWilsonTailAtComponents`: `lem:wilson-part` gives the centres,
+  so the hypotheses of `lem:wilson-tail` hold at them.
 
 ## References
 
@@ -178,8 +179,12 @@ of the term in `X` and the forms of `prop:chain-real` (`IsNewBackgroundArguments
 * the configurations of `def:wilson-part` have their values, and with them the Wilson part for all
   cutoffs (`HasNewBackgroundConfigs`, `HasNewBackgroundConfigs.wilsonPart_eq`);
 * the hypotheses of `lem:wilson-tail` hold at the gauge field `U`, with `b = 0` and
-  `t = 2L²B₃a_⋆` (`AreSmallOld.HasWilsonTailAt`). -/
-def HasWilsonTailsAt {P : ROperationParams} {ρ : ℓ.RChoice}
+  `t = 2L²B₃a_⋆` (`AreSmallOld.HasWilsonTailAt`).
+
+The Core has `t = 2B₃a_⋆`.  The factor `L²` is that of `IsChainRegularTerm.exists_isWilsonTailAt`: a
+corner of a plaquette can lie in the layer below that of its base point
+(`AreSmallOld.WilsonTailRegular.isWilsonTailAt`). -/
+def HasWilsonTailAtComponents {P : ROperationParams} {ρ : ℓ.RChoice}
     (hρ : ρ.TreatsSmallOld P.toOperationParams) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
     (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
     (z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G) (Vt : GField G (C.cellNum n))
@@ -207,7 +212,7 @@ def HasWilsonTailsAt {P : ROperationParams} {ρ : ℓ.RChoice}
 
 /-- **`lem:wilson-part` gives the centres at which the hypotheses of `lem:wilson-tail` hold** (Core,
 `lem:component-hypotheses`(ii)), at a field after the operation at which its tests pass. -/
-theorem IsWilsonPartTerm.hasWilsonTailsAt {c : DensityConstants C G} {ρ : ℓ.RChoice}
+theorem IsWilsonPartTerm.hasWilsonTailAtComponents {c : DensityConstants C G} {ρ : ℓ.RChoice}
     {hρ : ρ.TreatsSmallOld (c.op n).toOperationParams} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
     {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
     {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G} {Vt : GField G (C.cellNum n)}
@@ -216,7 +221,7 @@ theorem IsWilsonPartTerm.hasWilsonTailsAt {c : DensityConstants C G} {ρ : ℓ.R
     {W₀ : Data G C.toScales} (H : IsWilsonPartTerm hρ hL 𝔫 R s z Vt V φ Kd Kc ε₁ α₁ ε ε' v W₀)
     (H' : IsWilsonTailTerm c hρ hL 𝔫 R s z Vt V Kd B₃ v W₀) {Vn : GField G (C.cellNum n)}
     (hVn : ρ.IsTestedOperationField c 𝔫 R s V Vn) :
-    HasWilsonTailsAt hρ hL 𝔫 R s z Vt V Kd Kc B₃ ε₁ α₁ ε ε' v W₀ Vn := by
+    HasWilsonTailAtComponents hρ hL 𝔫 R s z Vt V Kd Kc B₃ ε₁ α₁ ε ε' v W₀ Vn := by
   intro X hX U hU
   obtain ⟨𝒵, h𝒵, h⟩ := H hVn.toIsOperationField hX hU
   refine ⟨𝒵, h𝒵, fun hf hA ↦ ?_⟩

@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.LabelValue
 public import CoreLean.WilsonLoop.Core.LocalDensity
 public import CoreLean.WilsonLoop.Core.PolarisationConstants
 public import CoreLean.WilsonLoop.Core.PolarisationReal
+public import CoreLean.WilsonLoop.Core.PreparatoryTests
 public import CoreLean.WilsonLoop.Core.StepMoment
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
 public import CoreLean.WilsonLoop.Proof.RunMarks
@@ -243,6 +244,17 @@ structure IsSystemConstants (c : DensityConstants C G) (P : ParameterSystem)
   depth_eq : ∀ j, (c.op j).depth = C.depth a ĝ j
   /-- The thresholds `δ'_j` of the operations (`def:admissible`). -/
   δ'_eq : ∀ j, (c.op j).δ' = a.opThreshold ĝ
+
+/-- If the constants of the densities are those of a system of parameters `P`, so are the numbers of
+their stages at its couplings, at every order `n ≤ k` (Core, `def:parameters`). -/
+theorem IsSystemConstants.hasSystemNumbers {P : ParameterSystem}
+    {c : DensityConstants P.toCubeSystem G} {a : AdmissibleConstants} {ĝ : ℕ → ℝ}
+    (h : c.IsSystemConstants P a ĝ) {n : ℕ} (hn : n ≤ P.k) :
+    (c.stageNumbers P.coupling).HasSystemNumbers n where
+  κs_eq := h.κs_eq
+  g_eq _ _ := rfl
+  ε_eq i hi := h.ε_eq i (hi.trans hn)
+  ϑ_eq i hi := h.ϑ_eq i (hi.trans hn)
 
 /-- **The constants of the densities are those of the constants of the construction** `K` at the
 reference couplings `ĝ` (Core `sec:labels`, `thm:collected-step`, `def:collection`): the rate

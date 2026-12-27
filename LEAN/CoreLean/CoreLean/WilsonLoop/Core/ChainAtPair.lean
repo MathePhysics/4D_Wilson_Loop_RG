@@ -195,7 +195,9 @@ theorem map_gluedLabelData {β : Type*} (f : α → β) (μ : Fin 4) (y : Site (
 theorem gluedLabelData_congr {A' : ∀ i, Fin 4 → Site (C.cellNum i) → α}
     (h : A i b.1 b.2 = A' i b.1 b.2) :
     ℓ.gluedLabelData P 𝒳 Y₁ F VX A i b.1 b.2 = ℓ.gluedLabelData P 𝒳 Y₁ F VX A' i b.1 b.2 := by
-  simp only [gluedLabelData, Function.piecewiseFamily, h]
+  unfold gluedLabelData
+  split_ifs
+  exacts [rfl, Function.piecewiseFamily_congr (fun _ _ ↦ rfl) fun _ ↦ h]
 
 end Glued
 

@@ -777,7 +777,7 @@ theorem coreAttachments : True := by
   -- after the operation, and the new background has the bound (E1) of its plaquettes there
   -- (prop:history-regular(ii))
   have _ :=
-    @ParameterConstants.TubeSetting.HasWilsonPartTerms.exists_hasWilsonTailsAt_smul
+    @ParameterConstants.TubeSetting.HasWilsonPartTerms.exists_hasWilsonTailAtComponents_smul
   have _ := @DensityTerm.ComponentForm.ROperationData.layerPlaquettesLE_of_chainNewMember
   -- the regularity of the data of the label at the real pairs, by lem:label-data-real(i)
   have _ := @HasSupportMovedMinimiser.exists_isRegularData_labelSeqOn
