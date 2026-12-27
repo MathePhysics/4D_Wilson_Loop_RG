@@ -596,6 +596,7 @@ public import CoreLean.WilsonLoop.Core.CurrentWindowLimit
 public import CoreLean.WilsonLoop.Core.CurvaturePairing
 public import CoreLean.WilsonLoop.Core.CutSequence
 public import CoreLean.WilsonLoop.Core.CutSource
+public import CoreLean.WilsonLoop.Core.CutStationaryTest
 public import CoreLean.WilsonLoop.Core.CutTrivialField
 public import CoreLean.WilsonLoop.Core.CutoffIntegral
 public import CoreLean.WilsonLoop.Core.CutoffIntegralBound
@@ -1867,6 +1868,7 @@ public import CoreLean.WilsonLoop.Core.StageOuterVariables
 public import CoreLean.WilsonLoop.Core.StageTests
 public import CoreLean.WilsonLoop.Core.StarFormOperator
 public import CoreLean.WilsonLoop.Core.StarGammaFactor
+public import CoreLean.WilsonLoop.Core.StationaryTest
 public import CoreLean.WilsonLoop.Core.StdGaussianExp
 public import CoreLean.WilsonLoop.Core.StencilBlochBounds
 public import CoreLean.WilsonLoop.Core.StencilBlochVertices

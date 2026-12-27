@@ -864,6 +864,9 @@ theorem coreAttachments : True := by
   have _ := @SequenceOperators.exists_isFaceCorrection
   have _ := @SequenceOperators.IsFaceCorrection.average_eq_zero
   have _ := @SequenceOperators.IsFaceCorrection.norm_fderiv_plaquetteActionOn_le
+  -- Step A of prop:wilson-local-complex: the first variation of a part of the action of a
+  -- stationary field, by the plaquettes away from the part
+  have _ := @RetainedVariational.exists_norm_fderiv_plaquetteActionOn_le_of_critical_of_cut
   trivial
 
 end CoreLean.WilsonLoop
