@@ -770,6 +770,7 @@ public import CoreLean.WilsonLoop.Core.FamilyInsertions
 public import CoreLean.WilsonLoop.Core.FamilyPlaces
 public import CoreLean.WilsonLoop.Core.FamilyWord
 public import CoreLean.WilsonLoop.Core.FamilyWordExpansion
+public import CoreLean.WilsonLoop.Core.FarPlaquetteReal
 public import CoreLean.WilsonLoop.Core.FeynmanGaugeAffinePart
 public import CoreLean.WilsonLoop.Core.FeynmanGaugeCosetFunctional
 public import CoreLean.WilsonLoop.Core.FeynmanGaugeExpansion
