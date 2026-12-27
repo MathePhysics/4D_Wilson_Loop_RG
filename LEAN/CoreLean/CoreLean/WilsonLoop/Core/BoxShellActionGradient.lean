@@ -159,7 +159,7 @@ theorem card_boxBondEnds_le : (#(hX.boxBondEnds hL) : ℝ) ≤
   have hxy : dinf x (SmallFieldBlocks.bc D.toDomSeq x) < C.L ^ D.toDomSeq.sc x :=
     SmallFieldBlocks.dinf_bc_lt _ x
   set y := SmallFieldBlocks.bc D.toDomSeq x
-  refine mem_sdiff.2 ⟨?_, fun hxW ↦ ?_⟩
+  refine mem_sdiff.2 ⟨componentInterior_subset_wilsonInnerSites ?_, fun hxW ↦ ?_⟩
   · -- the distance of `Λ_X` from the complement of `X` is `10 M R_n a_n`
     rw [componentInterior, hX.isUnion_r.shrinkSites_one_eq_deep]
     refine CubeGrid.subset_deep_of_distGE (D := (C.r n ℓ.ord_le).side) (by omega)

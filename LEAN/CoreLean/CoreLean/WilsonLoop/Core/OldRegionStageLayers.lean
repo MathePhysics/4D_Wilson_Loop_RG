@@ -16,7 +16,6 @@ for the response to the fields `B_j` of the stages.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Label.IsSmallOld.stageLocalSeq_Ω_mono`: the domains increase with the stage.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.sc_stageLocalSeq_le`,
   `CoreLean.WilsonLoop.Label.IsSmallOld.le_sc_stageLocalSeq`: the layers of a stage in `W_h^{∼3}`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.div_three_le_siteDist`: the weighted distance of
@@ -51,13 +50,6 @@ namespace Label.IsSmallOld
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
   {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
-
-/-- **The domains of the localised sequences increase with the stage** (Core, `def:label-data`). -/
-theorem stageLocalSeq_Ω_mono {m m' : ℕ} (hm : m ≤ m') (i : ℕ) :
-    (hX.stageLocalSeq hL 𝔫 m).Ω i ⊆ (hX.stageLocalSeq hL 𝔫 m').Ω i := by
-  induction m', hm using Nat.le_induction with
-  | base => exact subset_rfl
-  | succ l _ ih => exact ih.trans (hX.stageLocalSeq_Ω_subset_succ hL 𝔫 l i)
 
 variable {m : ℕ} (hm : m ≤ P.depth)
 include hm
