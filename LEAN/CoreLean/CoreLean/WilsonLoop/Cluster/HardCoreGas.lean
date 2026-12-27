@@ -102,6 +102,10 @@ namespace HardCoreGas
 
 variable {Q Q' : Type*} (G : HardCoreGas Q)
 
+/-- The incompatibility of a gas is symmetric. -/
+instance : Std.Symm G.Incompatible :=
+  ⟨G.incompatible_symm⟩
+
 /-! ### Operations on gases -/
 
 /-- The gas pulled back along a map `f : Q' → Q` of the polymers: `𝒢 ≁ 𝒢'` if `f 𝒢 ≁ f 𝒢'`, and
@@ -393,7 +397,6 @@ of distinct polymers, which the tree bound uses
 (`SimpleGraph.tsum_prod_erase_le_exp_of_tree_condition`). -/
 theorem isKP_fromRel (h : G.KP w a) (hw : ∀ q, 0 ≤ w q) :
     (SimpleGraph.fromRel G.Incompatible).IsKP w a :=
-  haveI : Std.Symm G.Incompatible := ⟨G.incompatible_symm⟩
   SimpleGraph.isKP_fromRel fun q _ hs ↦ h.sum_le hw q hs
 
 end KP

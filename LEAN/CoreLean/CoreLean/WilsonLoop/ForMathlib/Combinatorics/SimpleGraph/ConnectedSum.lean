@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetBiUnion
 public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 public import Mathlib.Analysis.SpecialFunctions.Exp
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Group.FinsetCover
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
@@ -438,14 +439,6 @@ theorem sum_connected_le_of_forall_finset (f : Finset ι → ℝ) {B : ℝ} (hf 
   refine mem_filter.2 ⟨mem_powerset.2 ((subset_biUnion_of_mem Subtype.val hC𝒮).trans
     (subset_insert _ _)), ?_⟩
   exact C.2
-
-/-- `x e^{x/2} ≤ e^{2x}` for `x ≥ 0`. -/
-theorem _root_.Real.mul_exp_half_le_exp_two_mul {x : ℝ} (hx : 0 ≤ x) :
-    x * Real.exp (x / 2) ≤ Real.exp (2 * x) :=
-  calc x * Real.exp (x / 2) ≤ Real.exp x * Real.exp (x / 2) :=
-        mul_le_mul_of_nonneg_right (by linarith [Real.add_one_le_exp x]) (Real.exp_pos _).le
-    _ = Real.exp (x + x / 2) := (Real.exp_add ..).symm
-    _ ≤ Real.exp (2 * x) := Real.exp_le_exp.2 (by linarith)
 
 omit [DecidableEq ι] in
 /-- **The condition of the tree bound** ([WL] `eq:tree-condition`),

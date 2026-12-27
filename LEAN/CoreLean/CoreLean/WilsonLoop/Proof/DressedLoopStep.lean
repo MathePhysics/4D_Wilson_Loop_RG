@@ -69,30 +69,6 @@ namespace WilsonLoop
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
 
-namespace RGConstruction
-
-variable {L : ℕ} [NeZero L] {PC : ParameterConstants L} {tube : Tube PC.toTubeClass} {K : ℕ}
-
-/-- **The normalisation of the step `n + 1` with the recovered step factors** ([WL]
-`eq:recover-step`, `sec:normalisation`): if the step factors of `rg` are those recovered from the
-words of the run `R` on the loops of an ensemble on the tori of the chain
-(`HasRunRecoveredStepFactorsAt`), then at a step `n + 1 ≤ K - j_q`,
-`κ^{(n+1)} = κ^{(n)} Π_i κ_{n+1}(C_i, χ_i)` with the recovered factors
-(`ParameterConstants.ChainRun.recoveredStepFactor`). -/
-theorem ensembleStepFactor_succ_of_hasRunRecoveredStepFactorsAt {rg : RGConstruction G L}
-    {R : PC.ChainRun G tube K} {q m n : ℕ} [NeZero m] {E : Ensemble m G}
-    (hC : rg.IsChainLoopAt tube K q m)
-    (hκ : ∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt R q p.1 p.2)
-    (hn : n < K - rg.stoppingIndex tube.gbar q) :
-    rg.ensembleStepFactor K q tube.gbar E (n + 1) =
-      rg.ensembleStepFactor K q tube.gbar E n *
-        (E.loops.map fun p ↦ R.recoveredStepFactor q n p.1 p.2).prod := by
-  rw [ensembleStepFactor_succ]
-  congr 2
-  exact List.map_congr_left fun p hp ↦ (hκ p hp).stepFactor_eq hC hn
-
-end RGConstruction
-
 namespace ParameterConstants.ChainRunSetting
 
 variable {L : ℕ} [NeZero L] {PC : ParameterConstants L} {P : ZeroCouplingSetting G L} {eMc : ℕ}
@@ -127,6 +103,16 @@ structure IsInductiveStepSetting (Z : PC.ChainRunSetting G P eMc O Hc) (Λstar :
     rg.IsChainLoopAt Z.tube Z.K q (Z.setting.cubeSystem.cellNum (Z.setting.K - q))
 
 omit [NeZero L] in
+/-- **The normalisation on the torus of a chain run** is that of the tube and the cutoff of its
+run (`ChainRunSetting.setting_K`, `ChainRunSetting.setting_tube`). -/
+@[simp] theorem ensembleStepFactor_setting (Z : PC.ChainRunSetting G P eMc O Hc)
+    (rg : RGConstruction G L) (q : ℕ) {m : ℕ} (E : Ensemble m G) (j : ℕ) :
+    rg.ensembleStepFactor Z.setting.K q Z.setting.tube.gbar E j =
+      rg.ensembleStepFactor Z.K q Z.tube.gbar E j :=
+  congrArg₂ (fun K' g ↦ rg.ensembleStepFactor K' q g E j) Z.setting_K
+    (congrArg Tube.gbar Z.setting_tube)
+
+omit [NeZero L] in
 /-- At a step `n + 1 ≤ k` of the setting of the inductive step, `n < K - j_q`. -/
 theorem IsInductiveStepSetting.lt_sub_stoppingIndex {Z : PC.ChainRunSetting G P eMc O Hc}
     {Λstar : ℝ} {γs : StoppingCouplingBound} {rg : RGConstruction G L} {q : ℕ}
@@ -141,7 +127,6 @@ end ParameterConstants.ChainRunSetting
 namespace ParameterConstants.TubeSetting
 
 variable {L : ℕ}
-
 
 /-- **[WL] `thm:inductive-step`, term by term on `𝐑 F_{n+1} T ϱ^h_n`, with the step factors
 recovered from the words** (`sorry`): in the setting of the inductive step
@@ -161,8 +146,8 @@ the ensemble satisfies `IsEnsembleDressedNext` with that normalisation.
 claim: the limit converges, to the step factor `κ_{n+1}(C, χ)` of `def:step-factor` with the
 coefficients of the step and of the operation (`thm:flat-part`, `prop:r-flat-part`,
 `LoopFunctional.IsFlatFactorisation.recoveredStepFactor_eq`).  Were the limit not to exist, the
-`limUnder` would be a junk value and the statement false; the statement is no weaker for not
-naming the coefficients.
+`limUnder` would be a junk value, and the statement would no longer be [WL]'s (not that it would
+be provably false); the statement is no weaker for not naming the coefficients.
 
 **The normalisation.**  [WL] `def:step-factor` defines `κ_{n+1}(C, χ) = exp(Σ_v N_v(C) m_v +
 Σ_c z_{v_c,w_c})` with coefficients per traversal and per corner which depend on neither the loop,
@@ -348,10 +333,7 @@ theorem exists_isEnsembleDressedAt_succ [NeZero L] (C : PreCouplingConstants L)
     exists_isEnsembleDressedNext_recoveredStepFactor C hC P eMc O Hc Λstar hΛ hL
   refine ⟨γs, c, hmono, ?_⟩
   filter_upwards [hc] with γ hc hγ rg Z q E hZ hκ hG n h hn
-  have e : ∀ j, rg.ensembleStepFactor Z.setting.K q Z.setting.tube.gbar E j =
-      rg.ensembleStepFactor Z.K q Z.tube.gbar E j := fun j ↦
-    congrArg₂ (fun K' g ↦ rg.ensembleStepFactor K' q g E j) Z.setting_K
-      (congrArg Tube.gbar Z.setting_tube)
+  have e := Z.ensembleStepFactor_setting rg q E
   have hκ' : rg.ensembleStepFactor Z.setting.K q Z.setting.tube.gbar E (n + 1) =
       rg.ensembleStepFactor Z.setting.K q Z.setting.tube.gbar E n *
         (E.loops.map fun p ↦ Z.run.recoveredStepFactor q n p.1 p.2).prod :=

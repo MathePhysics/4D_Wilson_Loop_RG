@@ -216,6 +216,26 @@ theorem RGConstruction.ensembleStepFactor_stop {L : ℕ} (rg : RGConstruction G 
       (E.loops.map fun p ↦ rg.normalisation K q gbar p.1 p.2).prod :=
   rfl
 
+/-- **The normalisation of the step `n + 1` with the recovered step factors** ([WL]
+`eq:recover-step`, `sec:normalisation`): if the step factors of `rg` are those recovered from the
+words of the run `R` on the loops of an ensemble on the tori of the chain
+(`HasRunRecoveredStepFactorsAt`), then at a step `n + 1 ≤ K - j_q`,
+`κ^{(n+1)} = κ^{(n)} Π_i κ_{n+1}(C_i, χ_i)` with the recovered factors
+(`ParameterConstants.ChainRun.recoveredStepFactor`). -/
+theorem RGConstruction.ensembleStepFactor_succ_of_hasRunRecoveredStepFactorsAt
+    [CompactSpace G.carrier] [NeZero N] {L : ℕ} [NeZero L] {PC : ParameterConstants L}
+    {tube : Tube PC.toTubeClass} {K : ℕ} {rg : RGConstruction G L}
+    {R : PC.ChainRun G tube K} {q m n : ℕ} [NeZero m] {E : Ensemble m G}
+    (hC : rg.IsChainLoopAt tube K q m)
+    (hκ : ∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt R q p.1 p.2)
+    (hn : n < K - rg.stoppingIndex tube.gbar q) :
+    rg.ensembleStepFactor K q tube.gbar E (n + 1) =
+      rg.ensembleStepFactor K q tube.gbar E n *
+        (E.loops.map fun p ↦ R.recoveredStepFactor q n p.1 p.2).prod := by
+  rw [RGConstruction.ensembleStepFactor_succ]
+  congr 2
+  exact List.map_congr_left fun p hp ↦ (hκ p hp).stepFactor_eq hC hn
+
 /-- **The constants of the class along the run** ([WL] `def:dressed-loop`(v), Appendix
 `app:constants`), for the bound `Λ = Λ_*` of the chord–arc constants: those of the clauses
 (`DressedLoopConstants`), the constants of the small parameters of the steps
@@ -738,9 +758,10 @@ theorem isEnsembleDressedAt_zero (rg : RGConstruction G L) (R : PC.ChainRun G tu
 /-- **The ensemble is dressed at the step `n + 1` with the normalisation `κ`, term by term on
 `𝐑 F_{n+1} T ϱ^h_n`**: on every term of the density `𝐑 F_{n+1} T ϱ^h_n` of the run, the factor
 which the step and the operation carry from the loop of the step `n`
-(`Density.rCoreMeanFactorOn` of `Density.stepOptFactor`) is a dressed loop of the step `n + 1` with
-the bounds of the run and the normalisation `κ`.  With `κ = κ^{(n+1)}` it is `IsEnsembleDressedAt`
-at the step `n + 1` (`isEnsembleDressedAt_succ_iff`). -/
+(`Density.rCoreMeanFactorOn` of `Density.stepOptFactor`; [WL] `eq:carried-step`) is a dressed loop
+of the step `n + 1` with the bounds of the run and the normalisation `κ`: the conclusion of [WL]
+`thm:inductive-step`.  With `κ = κ^{(n+1)}` it is `IsEnsembleDressedAt` at the step `n + 1`
+(`isEnsembleDressedAt_succ_iff`). -/
 def IsEnsembleDressedNext (R : PC.ChainRun G tube K) (hS : S.tube = tube ∧ S.K = K) {Λ : ℝ}
     (c : DressedRunConstants Λ PC.A₁ PC.p₀) (q : ℕ) (hq : S.K - q ≤ S.mT + S.k)
     (E : Ensemble (S.cubeSystem.cellNum (S.K - q)) G) (hG : G.LieInput) (n : ℕ)
