@@ -981,6 +981,10 @@ theorem coreAttachments : True := by
   -- the order `n` (`lem:wilson-tail`, `cor:label-data-orders`), for which the collar is separate
   have _ := @Label.IsSmallOld.pow_three_le_wilsonCount
   have _ := @Label.IsSmallOld.exists_forall_lt_scaledSiteCount
+  -- lem:wilson-tail for the local part with the inner coupling, with a bound uniform in `n`, for
+  -- prop:wilson-local-complex and prop:lumped-real
+  have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_localInner_le
+  have _ := @Label.IsSmallOld.wilsonCount_bodyDomain_le
   -- the plaquettes of `χ_in`, for the count of the inner part in (B1)(ii)
   have _ := @Label.mem_wilsonInnerSites_of_wilsonInnerWeight_ne_zero
   trivial
