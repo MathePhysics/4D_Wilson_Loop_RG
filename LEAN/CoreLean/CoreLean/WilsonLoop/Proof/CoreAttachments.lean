@@ -961,78 +961,12 @@ theorem coreAttachments : True := by
   have _ := @MinimiserConstants.CollarFlow
   have _ := @MinimiserConstants.ChainLink
   have _ := @LocalisedSetting.exists_isBoundaryCutoff
-  -- the first configuration of the chain over a base (prop:first-configuration)
-  have _ := @MinimiserConstants.IsFreeDataConstants.exists_isFirstConfig
+  -- the hypotheses of prop:first-configuration at the trivial field
   have _ := @Label.AreSmallOld.exists_isFirstCentre_isFirstArgument_one
-  -- the sequences of the second and of the third link (lem:second-sequence, lem:third-sequence)
-  have _ := @Label.AreSmallOld.isRefinement_secondSetting
-  have _ := @Label.AreSmallOld.isSupport_outerSetting
-  have _ := @Label.AreSmallOld.exists_end_or_mem_bondsWithin_secondSetting
+  -- the sequence of the third link (lem:third-sequence)
   have _ := @Label.AreSmallOld.isHoleRefinement_thirdSetting
-  -- the function `θ_∂` of the second link (prop:second-configuration(iv))
-  have _ := @exists_isHoleCutoff
-  -- the field in a box and the form `𝒜°` (prop:second-configuration(i), (iv))
-  have _ := @gauge_eq_expU_frameForm
-  have _ := @unitNorm_frameForm_le
-  have _ := @sq_mul_gradIncrement_frameForm_le
-  have _ := @gauge_expMul_innerForm
-  have _ := @innerForm_mem
-  have _ := @innerForm_eq_zero
-  have _ := @unitNorm_innerForm_le
-  have _ := @sq_mul_gradIncrement_innerForm_le
-  -- the two gauges of a box (eq:box-gauges-close)
-  have _ := @CubeSystem.IsFreeDataRegion.exists_boxGauges_close
-  -- the averages of a minimiser at complex data (prop:second-configuration)
-  have _ := @DomainSeq.exists_complexAverages_minimiserAt_eq
-  -- the gauged move of a transform (lem:gauged-covariance)
-  have _ := @DomainSeq.exists_gaugedMove_gauge
-  -- the bonds of the second link and the blocks of a sequence (prop:second-configuration)
-  have _ := @Label.AreSmallOld.notMem_siteNbhd_of_notMem_bondsWithin_chainReducedRegion
-  have _ := @Label.AreSmallOld.exists_bondCells_subset_treatedBox
-  have _ := @Label.AreSmallOld.mem_bondsWithin_chainReducedRegion_of_lt
-  have _ := @Label.AreSmallOld.notMem_bondsWithin_chainReducedRegion_self
-  have _ := @Label.AreSmallOld.mem_layerBonds_newSeqOn_of_chainOuterSeq
-  have _ := @CubeSystem.bondCells_subset_siteNbhd_six
-  have _ := @Label.AreSmallOld.notMem_bondsMeeting_treatedBoxRegion_of_mem_boundaryBonds
-  have _ := @Label.AreSmallOld.sc_chainOuterSeq_eq_of_mem_boundaryBonds
-  have _ := @DomainSeq.gaugedMove_congr_seq
-  -- the data of the second configuration as those of a link (prop:second-configuration)
-  have _ := @Label.AreSmallOld.IsSecondFrame.exists_secondExponent
-  have _ := @Label.AreSmallOld.IsSecondFrame.linkData_eq_transform
-  -- the first configuration in the domain of the second (prop:second-configuration)
-  have _ := @Label.AreSmallOld.IsFirstArgument.isFirstFrame
-  -- the gauges of the reference field in the boxes (prop:second-configuration (b))
-  have _ := @IsBoxFrame.gauge_frameForm
-  have _ := @Label.AreSmallOld.exists_boxFrames
-  -- the frame of the second link (prop:second-configuration)
-  have _ := @Label.AreSmallOld.exists_isSecondBoxes
-  have _ := @Label.AreSmallOld.exists_isSecondFrame
-  -- the bounds (i) of the second link, and the field of the first link in its norms
-  have _ := @Label.AreSmallOld.IsFirstFrame.innerForm_le
-  have _ := @Label.AreSmallOld.IsFirstConfig.weightedUnitNorm_le
-  -- the transformations into the axial gauge (lem:collar-flow, prop:second-configuration)
-  have _ := @CoreLean.WilsonLoop.LocalisedSetting.exists_norm_gauge_sub_one_le
-  -- the outer bonds of the second link (prop:second-configuration)
-  have _ := @CoreLean.WilsonLoop.Label.AreSmallOld.exists_gaugedMove_eq_gauge_of_mem_boundaryBonds
-  -- the transformation (iii) and the hypotheses of the second link (prop:second-configuration)
-  have _ := @Label.AreSmallOld.IsFirstFrame.exists_secondTransform_eq
-  have _ := @Label.AreSmallOld.secondReference_mem
-  have _ := @Label.AreSmallOld.IsFirstFrame.norm_Ad_le
-  have _ := @Label.AreSmallOld.IsSecondFrame.isLinkArgument
-  -- the hypotheses of the first proposition at the centre (prop:second-configuration)
-  have _ := @CoreLean.WilsonLoop.LocalisedSetting.IsFlowBase.congr
-  have _ := @Label.AreSmallOld.exists_isFirstArgument_arguments
-  -- the regular data of the second link (prop:second-configuration)
-  have _ := @Label.AreSmallOld.exists_isLinkCentre_secondLink
-  -- the second configuration of the chain in one setting (`prop:second-configuration`)
-  have _ := @WilsonLoop.Label.AreSmallOld.IsFirstConfig.isSecondConfig
-  -- the data of the second link at a pair (`prop:second-configuration`)
-  have _ := @WilsonLoop.Label.AreSmallOld.exists_isSecondSource
-  -- what the second link uses of the first configuration (`prop:second-configuration`)
-  have _ := @WilsonLoop.MinimiserConstants.exists_isFirstOutput
-  have _ := @WilsonLoop.MinimiserConstants.IsCollarFlowConstants.hasCollarFlow_secondSetting
-  have _ := @WilsonLoop.MinimiserConstants.IsChainLinkConstants.hasChainLink_secondSetting
-  have _ := @WilsonLoop.Label.AreSmallOld.IsFirstCentre.chainStep_secondSetting_eq_one
+  -- the second configuration of the chain over a base (prop:second-configuration)
+  have _ := @MinimiserConstants.exists_isSecondConfig
   trivial
 
 end CoreLean.WilsonLoop
