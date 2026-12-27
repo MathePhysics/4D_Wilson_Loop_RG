@@ -1,6 +1,8 @@
 module
 
 public import CoreLean.StepNumbers
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpPolynomial
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.PosLog
 
 /-!
 # The values of the constants of the regular terms — Core `thm:small-field-step`
@@ -44,6 +46,8 @@ one structure, and proves the relations between the values which the proof of th
   a power of the block size only.
 * `SmallFieldStepNumbers.exists_forall_mul_exp_le_ᾱ₀`: `c e^{-δ M} ≤ ᾱ₀` for all large powers `M`
   of `L` (the number `M''(κ, B_r)` of the theorem), from upstream's `WalkFamilies.step_numbers`.
+* `SmallFieldStepNumbers.exists_mul_exp_le_ᾱ₀`: `c e^{-δ M} ≤ ᾱ₀` for `M ≥ K (1 + log⁺ c_ᾱ⁻¹)`,
+  with `K` independent of the numbers.
 * `SmallFieldStepNumbers.E₀_eq_stepE₀`: `E₀` is upstream's `WalkFamilies.stepE₀`.
 * `SmallFieldStepNumbers.exists_isValues_iff`: numbers whose values are `E₀`, `ᾱ₀`, `ᾱ₁` exist iff
   `ᾱ₀ > 0`, `5 M ᾱ₀ ≤ ᾱ₁`, `M ᾱ₁ ≤ 1/16`, `E₀ ≥ 1` and `E₀ ≥ 66 (M + 1)⁴ e^{15κ}`.
@@ -551,6 +555,25 @@ theorem exists_forall_mul_exp_le_ᾱ₀ {L : ℕ} (hL : 2 ≤ L) (c : ℝ) {δ :
   have h' := h m hm
   rw [mul_div_cancel_left₀ _ (two_ne_zero)] at h'
   exact (mul_le_mul_of_nonneg_right (le_max_left c 1) (Real.exp_pos _).le).trans h'
+
+open scoped Real in
+/-- **`c e^{-δ M} ≤ ᾱ₀` beyond a threshold linear in `log⁺ c_ᾱ⁻¹`** (Core, the proof of
+`thm:small-field-step`, "The numbers", condition (b): `C₂₀ e^{-δ₆ M / 2} ≤ ᾱ₀`): there is `K > 0`,
+which depends on `c` and `δ` only, such that for all numbers `N`, `L > 0` and
+`M ≥ max {1, K (1 + log⁺ c_ᾱ⁻¹)}`, `c e^{-δ M} ≤ ᾱ₀`.  It is the quantitative form of
+`exists_forall_mul_exp_le_ᾱ₀`: with `ᾱ₀ ≥ c_ᾱ M⁻⁶` (`div_pow_le_ᾱ₀`) the condition becomes
+`c M⁶ e^{-δ M} ≤ c_ᾱ` (`Real.exists_mul_pow_mul_exp_neg_le_exp_neg`). -/
+theorem exists_mul_exp_le_ᾱ₀ (c : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ K : ℝ, 0 < K ∧ ∀ (N : SmallFieldStepNumbers) {L M : ℝ}, 0 < L → 1 ≤ M →
+      K * (1 + log⁺ (N.cᾱ L)⁻¹) ≤ M → c * Real.exp (-δ * M) ≤ N.ᾱ₀ L M := by
+  obtain ⟨K, hK, h⟩ := Real.exists_mul_pow_mul_exp_neg_le_exp_neg c 6 hδ
+  refine ⟨K, hK, fun N L M hL hM hKM ↦ ?_⟩
+  have hM0 : 0 < M := one_pos.trans_le hM
+  have h₁ := (h Real.posLog_nonneg hM0.le hKM).trans (Real.exp_neg_posLog_inv_le (N.cᾱ_pos hL))
+  refine le_trans ?_ (N.div_pow_le_ᾱ₀ hL hM)
+  rw [le_div_iff₀ (by positivity), neg_mul]
+  calc c * Real.exp (-(δ * M)) * M ^ 6 = c * M ^ 6 * Real.exp (-(δ * M)) := by ring
+    _ ≤ _ := h₁
 
 /-! ### The bound `E₀` -/
 

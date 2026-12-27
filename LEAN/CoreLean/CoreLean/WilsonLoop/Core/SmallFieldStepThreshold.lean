@@ -136,11 +136,17 @@ theorem small_field_step_threshold (G : GaugeGroup N) (hG : G.LieInput) (hGc : I
       CM * (1 + κ + Real.log Br + log⁺ γ⁻¹) ≤ (R₀.L : ℝ) ^ mM →
       SmallFieldStepAt hG R₀ P₀ ρ ν F rM cA CA a₆ b C₁₈ aV0 aV1 B₃ εBF cΓ cs q κ γ Br mM := by
   -- The proof is upstream's proof of `small_field_step` with the threshold `m₀` bounded: the
-  -- conditions on `M` from `step_numbers` (the lower bound `ᾱ₀ ≥ c M⁻⁶`), `M_*(2¹⁰ κ)` and the
-  -- number `M'(κ)` of `exists_fluctStep`.
+  -- conditions on `M` from `step_numbers` (`C₂₀ e^{-δ₆ M / 2} ≤ ᾱ₀` for
+  -- `M ≥ K (1 + log⁺ c_ᾱ⁻¹)`: `exists_mul_exp_le_ᾱ₀`, with `ᾱ₀ ≥ c_ᾱ M⁻⁶`), `M_*(2¹⁰ κ)`
+  -- (`Mstar_le_affine`) and the number `M'(κ)` of `exists_fluctStep`, whose part depending on `κ`
+  -- is that of `exists_blockThr` (`exists_blockThr_affine`).  Missing: `exists_fluctStep` and
+  -- `small_field_step` with these thresholds exposed, and
+  -- `log⁺ c_ᾱ⁻¹ ≤ K (1 + log B_r + log⁺ γ⁻¹)`.
   have _ := @small_field_step
   have _ := @RetainedSmallField.BlockSizeData.Mstar_le_affine
   have _ := @SmallFieldStepNumbers.div_pow_le_ᾱ₀
+  have _ := @SmallFieldStepNumbers.exists_mul_exp_le_ᾱ₀
+  have _ := @exists_blockThr_affine
   sorry
 
 end CoreLean.WilsonLoop
