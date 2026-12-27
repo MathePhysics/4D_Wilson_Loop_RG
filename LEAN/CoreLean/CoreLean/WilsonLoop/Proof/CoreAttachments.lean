@@ -841,7 +841,7 @@ theorem coreAttachments : True := by
   have _ := @eventually_summationR1_le_mul_pow
   have _ := @Label.IsSmallOld.wilsonTerms_split
   -- the steps of its proof: the expansion of the action at the base
-  have _ := @DomainSeq.IsSupportBackgroundBase.norm_plaquetteActionOn_minimiser_sub_le
+  have _ := @HasSupportMovedMinimiser.exists_norm_boxShellAction_expansion_le
   have _ := @norm_fderiv_actionTerm_expMul_le_of_small
   -- the count of the plaquettes of the weight by the layers
   have _ := @DomainSeq.plaqCorners_subset_Ω_plaqMinLayer

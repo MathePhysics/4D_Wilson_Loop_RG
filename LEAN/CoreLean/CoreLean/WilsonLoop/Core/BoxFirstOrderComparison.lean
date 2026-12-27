@@ -86,6 +86,31 @@ theorem DomainSeq.supportBackgroundDeriv_smul (c : ℂ) (B : LBond D.toSeqDom �
   rw [supportBackgroundDeriv, map_smul]
   exact (Form1.castₗ (N := N) D.size_eq_N0.symm).map_smul c _
 
+/-- **The part `K` of the first order does not depend on the radius and the bound** of the polydisc
+of the base, at real rows: the background fields agree near `0`
+(`IsSupportBackgroundBase.supportBackgroundField_eq`). -/
+theorem DomainSeq.IsSupportBackgroundBase.supportBackgroundDeriv_eq {r' B₆' : ℝ}
+    (h : D.IsSupportBackgroundBase hG W a₀v V₀ U₀ r B₆)
+    (h' : D.IsSupportBackgroundBase hG W a₀v V₀ U₀ r' B₆') (hr : 0 < r) (hr' : 0 < r')
+    {B : LBond D.toSeqDom → Mat} (hB : ∀ c, B c ∈ G.lie) :
+    D.supportBackgroundDeriv hG W V₀ U₀ r B₆ B = D.supportBackgroundDeriv hG W V₀ U₀ r' B₆' B := by
+  have hd {ρ b : ℝ} (hρ : 0 < ρ) (H : D.IsSupportBackgroundBase hG W a₀v V₀ U₀ ρ b) :
+      HasDerivAt (fun t : ℝ ↦ D.supportBackgroundField hG W V₀ U₀ ρ b (t • B))
+        (fderiv ℂ (D.supportBackgroundField hG W V₀ U₀ ρ b) 0 B) 0 := by
+    have hf := (H.isLandauFamilyOn_supportBackgroundField.analyticOnNhd 0
+      (zero_mem_rowPolydiscC hρ.le)).differentiableAt.hasFDerivAt.restrictScalars ℝ
+    have hl : HasDerivAt (fun t : ℝ ↦ t • B) B 0 := by
+      simpa using (hasDerivAt_id (0 : ℝ)).smul_const B
+    exact HasFDerivAt.comp_hasDerivAt_of_eq 0 hf hl (zero_smul ℝ B).symm
+  have hev {ρ : ℝ} (hρ : 0 < ρ) :
+      ∀ᶠ t : ℝ in 𝓝 0, t • B ∈ rowPolydisc G (LBond D.toSeqDom) ρ := by
+    have hc : ContinuousAt (fun t : ℝ ↦ ‖t • B‖) 0 := by fun_prop
+    filter_upwards [hc.eventually_lt continuousAt_const (by simpa using hρ)] with t ht
+    exact ⟨fun c ↦ G.smul_mem_lie (hB c) t, ht.le⟩
+  have := (hd hr h).unique ((hd hr' h').congr_of_eventuallyEq
+    (by filter_upwards [hev hr, hev hr'] with t h₁ h₂ using h.supportBackgroundField_eq h' h₁ h₂))
+  rw [supportBackgroundDeriv, supportBackgroundDeriv, this]
+
 /-- **The quadratic form of a form at a plaquette** (Core, `eq:hessian-form`): `a₀²|(D_U A)(p)|` is
 at most `2ρ (a₀/a)²` for a form with `a²‖∇_U A‖ ≤ ρ` at `p`. -/
 theorem IsPlaquetteFormBound.sq_mul_hs_D1_le {m : ℕ} {U : Config N m} {A : Form1 N m}
@@ -165,6 +190,51 @@ theorem plaquetteActionOn_eq_localMinimiser (hS : 𝔫.MinimiserSetting K hr hG 
   refine (plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := fun x ↦ (u x : Matˣ)) fun b hb ↦ ?_).symm
   rw [GField.toConfig_apply, SupportField.extend_of_mem 1 _ hb, hu, Config.gauge, ← hF b hb]
   rfl
+
+/-- **The action of the minimal configuration for moved data at a base** (Core,
+`eq:moved-minimiser`, `lem:action`(ii)): let `(V, U)` be a base of the background field on `X` with
+the radius `ρ`, and `β` a field on the bonds with values in `𝔤` and `‖β‖ ≤ s ≤ min {ρ, ¼}` on the
+layers, such that `e^{iβ}V` is regular.  Then the rows of `e^{iβ}V` against `V` are those of `β`,
+and the moved configuration at the base has the action of the minimal configuration for `e^{iβ}V`.
+-/
+theorem plaquetteActionOn_localMinimiser_expMul (hS : 𝔫.MinimiserSetting K hr hG eMc)
+    (ha : a ≤ K.a₁v) {V : Data G C.toScales} {U : GField G C.size} {ρ B₆ s : ℝ}
+    (hbase : (hX.stageLocalSeq hL 𝔫 P.depth).IsSupportBackgroundBase 𝔫.cubeTest.hG
+      ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.a₀v V U ρ B₆)
+    {β : ∀ i, Fin 4 × Site (C.cellNum i) → LieSpace 𝔫.cubeTest.hG}
+    (hβ : ‖(hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β‖ ≤ s) (hsρ : s ≤ ρ)
+    (hs₄ : s ≤ 1 / 4)
+    (hreg : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
+      ((C.pi n ℓ.ord_le).unionSites X) (Data.expMul 𝔫.cubeTest.hG β V) a)
+    (ζ : Site C.size × Fin 4 × Fin 4 → ℝ) :
+    WilsonLoop.layerRows ((Data.expMul 𝔫.cubeTest.hG β V).toLayer (hX.stageLocalSeq hL 𝔫 P.depth))
+        (V.toLayer (hX.stageLocalSeq hL 𝔫 P.depth)) =
+      (hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β ∧
+    plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ
+        ((hX.stageLocalSeq hL 𝔫 P.depth).complexAxialMinimiser 𝔫.cubeTest.hG
+          ((C.pi n ℓ.ord_le).unionSites X) V U ρ B₆
+          ((Data.expMul 𝔫.cubeTest.hG β V).toLayer (hX.stageLocalSeq hL 𝔫 P.depth))) =
+      plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ
+        ((hX.localMinimiser hL 𝔫 P.depth (Data.expMul 𝔫.cubeTest.hG β V)).extend 1).toConfig := by
+  have H := hS.minimiserHyp_stageLocalSeq hX hL P.depth
+  set D := hX.stageLocalSeq hL 𝔫 P.depth with hD
+  have hlay : (Data.expMul 𝔫.cubeTest.hG β V).toLayer D =
+      retainedBackgroundMovedData (V.toLayer D) (D.lieRows 𝔫.cubeTest.hG β) := by
+    rw [DomainSeq.toLayer_expMul]
+  have hrow : WilsonLoop.layerRows ((Data.expMul 𝔫.cubeTest.hG β V).toLayer D) (V.toLayer D) =
+      D.lieRows 𝔫.cubeTest.hG β := by
+    rw [hlay, DomainSeq.layerRows_retainedBackgroundMovedData]
+    linarith [Real.log_two_gt_d9]
+  obtain ⟨U', hU', hU'val, -⟩ := hbase.exists_isMinimal_complexAxialMinimiser 𝔫.cubeTest.hr
+    (V := Data.expMul 𝔫.cubeTest.hG β V) H.two_mul_L_le H.a₀v_nonneg H.a₀v_le H.hasCollar
+    (by
+      rw [← DomainSeq.layerRows_toLayer, hrow]
+      exact ⟨DomainSeq.lieRows_mem_lie _, hβ.trans hsρ⟩)
+    fun c ↦ by
+      have hc := (norm_le_pi_norm (D.lieRows 𝔫.cubeTest.hG β) c).trans hβ
+      rw [hlay, retainedBackgroundMovedData, mul_inv_cancel_right]
+      linarith [norm_expU_I_smul_sub_one_le_two_mul (hc.trans (by linarith))]
+  exact ⟨hrow, plaquetteActionOn_eq_localMinimiser hS ha hreg hU' hU'val ζ⟩
 
 end Label.IsSmallOld
 
@@ -341,34 +411,17 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_sub_le
         MinimiserConstants.plaqDev_extend_le_of_le_sc (Z := h𝔫.stageSupport hX hL P.depth)
         (by positivity) hmem hp (fun z hz ↦ D.plaqMinLayer_le_sc hz) U
       rwa [SupportField.extend_restrict] at this
-    have hlog : ‖(t : ℂ) • D.lieRows 𝔫.cubeTest.hG β‖ < Real.log 2 := by
-      rw [← htrows]
-      linarith [Real.log_two_gt_d9]
-    have hlay : (Data.expMul 𝔫.cubeTest.hG (t • β) V).toLayer D =
-        retainedBackgroundMovedData (V.toLayer D) ((t : ℂ) • D.lieRows 𝔫.cubeTest.hG β) := by
-      rw [DomainSeq.toLayer_expMul, htrows]
-    have hrow : WilsonLoop.layerRows ((Data.expMul 𝔫.cubeTest.hG (t • β) V).toLayer D)
-        (V.toLayer D) = (t : ℂ) • D.lieRows 𝔫.cubeTest.hG β := by
-      rw [hlay, DomainSeq.layerRows_retainedBackgroundMovedData hlog]
     have hsr : s < Kd.Cd * ε := hsε.trans_le (le_mul_of_one_le_left hε.le hCd)
-    obtain ⟨U', hU', hU'val, -⟩ := hbase.exists_isMinimal_complexAxialMinimiser 𝔫.cubeTest.hr
-      (V := Data.expMul 𝔫.cubeTest.hG (t • β) V) H.two_mul_L_le H.a₀v_nonneg H.a₀v_le H.hasCollar
-      (by
-        rw [← DomainSeq.layerRows_toLayer, hrow, ← htrows]
-        exact ⟨DomainSeq.lieRows_mem_lie _, htn.trans hsr.le⟩)
-      fun c ↦ by
-        have hc := (norm_le_pi_norm ((t : ℂ) • D.lieRows 𝔫.cubeTest.hG β) c).trans
-          ((congrArg _ htrows).ge.trans htn)
-        rw [hlay, retainedBackgroundMovedData, mul_inv_cancel_right]
-        linarith [norm_expU_I_smul_sub_one_le_two_mul (hc.trans (by linarith))]
+    obtain ⟨hrow, hact⟩ := Label.IsSmallOld.plaquetteActionOn_localMinimiser_expMul h𝔫 hsm.a_le
+      hbase htn hsr.le hs₄ hreg ζ
+    rw [htrows] at hrow
     have hexp := hbase.norm_plaquetteActionOn_minimiser_sub_fderiv_le hrow
       (fun c ↦ htrows ▸ DomainSeq.lieRows_mem_lie (hG := 𝔫.cubeTest.hG) (t • β) c)
       (htrows ▸ htn) hsr hB₆ (ρ := b * s) (α := K.B₃ * ε) (by positivity)
       (mul_le_mul_of_nonneg_right (by linarith) hs₁.le)
       ((mul_le_mul_of_nonneg_left hsε.le hb₀.le).trans h₅) (by positivity)
       (by rw [← mul_assoc]; exact h₆) hP
-    rw [DomainSeq.supportBackgroundDeriv_smul, map_smul, smul_eq_mul,
-      Label.IsSmallOld.plaquetteActionOn_eq_localMinimiser h𝔫 hsm.a_le hreg hU' hU'val] at hexp
+    rw [DomainSeq.supportBackgroundDeriv_smul, map_smul, smul_eq_mul, hact] at hexp
     refine hexp.trans (mul_le_mul ?_ (hX.sum_boxShellActionWeight_mul_le hL 𝔫 Z)
       (sum_nonneg fun _ _ ↦ by positivity) (by positivity))
     -- the constant of the second order
