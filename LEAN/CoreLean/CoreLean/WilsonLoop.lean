@@ -2673,6 +2673,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Connected
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.DominatingIndepSet
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.IntermediateValue
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Linkings
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.GlueOn
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Image

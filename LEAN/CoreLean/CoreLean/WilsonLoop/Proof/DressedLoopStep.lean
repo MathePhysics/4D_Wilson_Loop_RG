@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CoarseCubes
-public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ConnectedSum
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 
@@ -250,6 +250,9 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- (`lem:tree-bound`).
   have _ := @SimpleGraph.tsum_prod_erase_le_exp_of_tree_condition.{0}
   have _ := @SimpleGraph.tsum_marked_le_mul_exp_of_tree_condition.{0}
+  -- `thm:size-bound`, its count: the rooted sums of the vertices at the cubes give the tree
+  -- condition, and bound the sum over the connected vertex sets which meet a cube.
+  have _ := @SimpleGraph.tsum_prod_le_of_rooted.{0, 0}
   -- `def:groups-of-step`, `prop:regrouping`: the groups of the step `n + 1` on a term of
   -- `eq:pre-grouping` are the merge classes of its constituents (ties, arc sets which share a
   -- bond, absorption of a member), and a sum over the pairwise admissible sets of constituents is
