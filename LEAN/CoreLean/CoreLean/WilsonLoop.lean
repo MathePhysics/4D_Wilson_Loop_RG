@@ -300,6 +300,7 @@ public import CoreLean.WilsonLoop.Core.BoxNormaliserChart
 public import CoreLean.WilsonLoop.Core.BoxOldAction
 public import CoreLean.WilsonLoop.Core.BoxPair
 public import CoreLean.WilsonLoop.Core.BoxPairBackgroundNear
+public import CoreLean.WilsonLoop.Core.BoxPairBase
 public import CoreLean.WilsonLoop.Core.BoxPairCentreExists
 public import CoreLean.WilsonLoop.Core.BoxPairConfigNear
 public import CoreLean.WilsonLoop.Core.BoxPairFormNear
@@ -1642,6 +1643,7 @@ public import CoreLean.WilsonLoop.Core.OuterVariables
 public import CoreLean.WilsonLoop.Core.PairAction
 public import CoreLean.WilsonLoop.Core.PairAnalytic
 public import CoreLean.WilsonLoop.Core.PairBoxHull
+public import CoreLean.WilsonLoop.Core.PairBoxRealSlice
 public import CoreLean.WilsonLoop.Core.PairConcreteBridge
 public import CoreLean.WilsonLoop.Core.PairConcreteCongr
 public import CoreLean.WilsonLoop.Core.PairConeAverages
