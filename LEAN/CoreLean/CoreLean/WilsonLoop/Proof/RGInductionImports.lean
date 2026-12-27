@@ -25,6 +25,7 @@ public import CoreLean.WilsonLoop.Core.ChainGauged
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
 public import CoreLean.WilsonLoop.Core.ChainIdentities
 public import CoreLean.WilsonLoop.Core.ChainLabelData
+public import CoreLean.WilsonLoop.Core.ChainLabelField
 public import CoreLean.WilsonLoop.Core.ChainLink
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting

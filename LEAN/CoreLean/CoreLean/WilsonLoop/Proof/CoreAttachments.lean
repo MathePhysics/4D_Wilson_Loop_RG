@@ -800,6 +800,11 @@ theorem coreAttachments : True := by
   have _ := @Label.AreSmallOld.cast_pairSource_chainCutField
   have _ := @Label.AreSmallOld.pairSource_apply_eq_zero_of_notMem
   have _ := @Label.AreSmallOld.pairSource_congr
+  -- the third field of the chain with parameters (def:chain-fields)
+  have _ := @Label.isChainCut_chainCutoff
+  have _ := @PairFrame.pairEntry_eq_cast
+  have _ := @Label.AreSmallOld.thirdField_eq_of_cutPair
+  have _ := @Label.AreSmallOld.thirdField_congr
   trivial
 
 end CoreLean.WilsonLoop
