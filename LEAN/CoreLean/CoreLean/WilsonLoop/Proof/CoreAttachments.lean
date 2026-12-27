@@ -768,10 +768,10 @@ theorem coreAttachments : True := by
   have _ := @responseRemainder_two_cut
   have _ := @RsD_Gp_cut
   -- lem:wilson-tail at a real pair, for prop:lumped-real.
-  have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_local_le
+  have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds
   -- Core prop:wilson-local-complex applies lem:holomorphic-estimates(v) twice in Step B,
   -- to the action difference in (B0) and to the first order in the fields in (B1)(ii).
-  have _ := @CoreLean.WilsonLoop.norm_le_of_real_bonds.{0, 0}
+  have _ := @norm_le_of_real_bonds.{0, 0}
   -- the tests of the box imply the last tests (prop:last-tests), whose conditions hold at small
   -- couplings (lem:last-tests-conditions)
   have _ := @MinimiserConstants.eventually_exists_isLastTestsConstants

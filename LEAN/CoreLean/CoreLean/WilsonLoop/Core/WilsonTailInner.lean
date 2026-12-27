@@ -36,7 +36,9 @@ open Blocks SupportField _root_.CoreLean.GaugeGroup
 variable {C : CubeSystem} {s : StepNumbers} {T : ThresholdData} {n : ℕ} {β : ℝ}
 
 /-- **Small coupling outside the old region** (Core, `lem:wilson-tail`(1)). Use
-`eq:cascade-factor-bounds` at order `n` and the cubic term of the exponential. -/
+`eq:cascade-factor-bounds` at order `n` and the cubic term of the exponential. The
+hypothesis `hdepth` is the field `AdmissibleConstants.CascadeFactorBounds.sqrt_depth_le` at
+`l = n`. The other two bounds of the structure are not needed. -/
 theorem StepNumbers.IsAdmissible.depth_mul_le_inv_sq (hs : s.IsAdmissible T C)
     (hn : n ≤ C.k) {d : ℕ} (hd : 1 ≤ d)
     (hdepth : (1 + T.β₀) * Real.sqrt d ≤ Real.log (s.ĝ n ^ (-2 : ℤ)))

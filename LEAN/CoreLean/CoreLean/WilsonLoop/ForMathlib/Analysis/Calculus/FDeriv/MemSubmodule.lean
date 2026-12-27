@@ -1,12 +1,11 @@
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Comp
-public import Mathlib.Analysis.Calculus.Deriv.Mul
-public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.Calculus.FDeriv.CompCLM
+public import Mathlib.Analysis.Calculus.LineDeriv.Basic
+public import Mathlib.Analysis.Complex.Basic
 
 /-!
-# Derivatives of functions with values in a closed submodule
+# Derivatives of functions with values in a closed submodule, or slopes in a closed set
 
 If a function `f` takes its values in a closed submodule `K` along the line `x + 𝕜u` near `x`, its
 derivative at `x` in the direction `u` lies in `K`: it is the limit of the slopes
@@ -20,8 +19,15 @@ The typical application is to an identity `Λ (f y) = 0` for a continuous linear
 kernel is closed: the derivatives of `f` lie in the kernel of `Λ`
 (`ContinuousLinearMap.comp_fderiv_eq_zero`, `ContinuousLinearMap.map_fderiv_fderiv_apply_eq_zero`).
 
+For a closed set `C` instead of a submodule the slopes themselves have to lie in `C`, for some
+arbitrarily small `t` (`HasLineDerivAt.mem_of_isClosed`).
+
 ## Main statements
 
+* `HasLineDerivAt.mem_of_isClosed`: a line derivative lies in every closed set which contains the
+  slopes `t⁻¹ (f(x + tu) - f x)` for arbitrarily small `t ≠ 0`.
+* `fderiv_apply_mem_of_isClosed`: `Df(0)[u] ∈ C` for a complex function with `f 0 = 0` if
+  `t⁻¹ f(tu) ∈ C` for small real `t > 0`.
 * `fderiv_apply_mem_of_eventually_add_smul_mem`: `Df(x)[u] ∈ K` if `f(x + tu) ∈ K` for small `t`.
 * `fderiv_apply_mem_of_forall_add_smul_mem`, `fderiv_apply_mem_of_eventually_mem`: the cases of
   the whole line and of a neighbourhood of `x`.
@@ -41,22 +47,36 @@ open scoped Topology
 variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   [NormedAddCommGroup F] [NormedSpace 𝕜 F] {K : Submodule 𝕜 F} {f : E → F} {x u v : E}
 
+/-- **A line derivative lies in every closed set which contains the slopes**
+`t⁻¹ (f(x + tu) - f x)` for arbitrarily small `t ≠ 0`. -/
+theorem HasLineDerivAt.mem_of_isClosed {f' : F} (h : HasLineDerivAt 𝕜 f f' x u) {C : Set F}
+    (hC : IsClosed C) (hf : ∃ᶠ t : 𝕜 in 𝓝[≠] 0, t⁻¹ • (f (x + t • u) - f x) ∈ C) : f' ∈ C :=
+  hC.mem_of_frequently_of_tendsto hf h.tendsto_slope_zero
+
+/-- **The derivative at `0` as a limit in a closed set**: if `f 0 = 0` and the quotients
+`t⁻¹ f(tu)` lie in a closed set for small real `t > 0`, so does the complex derivative of `f` at
+`0` in the direction `u`. -/
+theorem fderiv_apply_mem_of_isClosed {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [NormedAddCommGroup F] [NormedSpace ℂ F] {f : E → F} (hf : DifferentiableAt ℂ f 0)
+    (h0 : f 0 = 0) {C : Set F} (hC : IsClosed C) {u : E}
+    (hu : ∀ᶠ t : ℝ in 𝓝[>] 0, (t⁻¹ : ℂ) • f ((t : ℂ) • u) ∈ C) : fderiv ℂ f 0 u ∈ C := by
+  have h : Tendsto (fun t : ℝ ↦ (t : ℂ)) (𝓝[>] 0) (𝓝[≠] 0) :=
+    tendsto_nhdsWithin_iff.2 ⟨(Complex.continuous_ofReal.tendsto' 0 0 rfl).mono_left
+      nhdsWithin_le_nhds, by
+        filter_upwards [self_mem_nhdsWithin] with t ht
+        exact Complex.ofReal_ne_zero.2 (ne_of_gt ht)⟩
+  refine (hf.hasFDerivAt.hasLineDerivAt u).mem_of_isClosed hC (h.frequently ?_)
+  exact (hu.mono fun t ht ↦ by simpa [h0] using ht).frequently
+
 /-- **The derivative of a function with values in a closed submodule along a line lies in it**: if
 `f(x + tu) ∈ K` for small `t`, then `Df(x)[u] ∈ K`, the limit of the slopes
 `t⁻¹ (f(x + tu) - f x) ∈ K`. -/
 theorem fderiv_apply_mem_of_eventually_add_smul_mem (hK : IsClosed (K : Set F))
     (hf : ∀ᶠ t : 𝕜 in 𝓝 0, f (x + t • u) ∈ K) : fderiv 𝕜 f x u ∈ K := by
   by_cases hd : DifferentiableAt 𝕜 f x
-  · have hline : HasDerivAt (fun t : 𝕜 ↦ f (x + t • u)) (fderiv 𝕜 f x u) 0 := by
-      have hl : HasDerivAt (fun t : 𝕜 ↦ x + t • u) u 0 := by
-        simpa using ((hasDerivAt_id (0 : 𝕜)).smul_const u).const_add x
-      have hd' : HasFDerivAt f (fderiv 𝕜 f x) (x + (0 : 𝕜) • u) := by
-        simpa using hd.hasFDerivAt
-      exact hd'.comp_hasDerivAt (0 : 𝕜) hl
-    have hx : f x ∈ K := by simpa using hf.self_of_nhds
-    refine hK.mem_of_tendsto hline.tendsto_slope_zero
-      (Eventually.filter_mono nhdsWithin_le_nhds (hf.mono fun t ht ↦ ?_))
-    simpa using K.smul_mem t⁻¹ (K.sub_mem ht hx)
+  · have hx : f x ∈ K := by simpa using hf.self_of_nhds
+    exact (hd.hasFDerivAt.hasLineDerivAt u).mem_of_isClosed hK (Eventually.filter_mono
+      nhdsWithin_le_nhds (hf.mono fun t ht ↦ K.smul_mem t⁻¹ (K.sub_mem ht hx))).frequently
   · rw [fderiv_zero_of_not_differentiableAt hd]
     exact K.zero_mem
 

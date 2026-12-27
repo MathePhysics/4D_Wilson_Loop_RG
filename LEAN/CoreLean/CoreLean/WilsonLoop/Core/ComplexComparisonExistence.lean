@@ -63,15 +63,15 @@ theorem DomainSeq.ContainsLayerBlocks.eqOnLayers_averages_extend {S : Scales} {e
     (hW.averages_extend_eqOnLayers hr subset_rfl U V.background B)
 
 /-- **The family of the comparison at a minimiser, at complex data** (Core, `prop:comparison`(ii),
-(iii)): there are numbers `Q` of `prop:comparison`, depending on the numbers `K` of `thm:minimiser`
-only, and `ϱ`, `c₀ > 0`, depending on `K` and the numbers `Kd` of `thm:background-field` only, with
-the following property.  Let `D` be a sequence of domains which fits `K`, with `RM ≥ ϱ`, and `W` a
-support of it.  Let `Z` be a regular centre with the radius `C_d a₁`, `a₁ ≤ a ≤ c₀`, let its data
-and the data `V'` be regular on `W` with the constant `a`, and on the bonds of the layers let
-`‖V' (𝖣^r)⁻¹ - 1‖ ≤ t`, with `2t + 9s ≤ a₁`.  Let `U'` be the minimiser of `V'` in the axial gauge,
-continued by `1`.  Then `prop:comparison` gives a family of moves `(φ, w)` over `U'`, and for all
-rows `b` of `𝔤^c` with `‖b‖_∞ ≤ s` the minimiser `U^{ax}(e^{ib}V')`, formed at `Z`, is
-`(e^{ia₀φ(b)}U')^{w(b)}` on `W`, with the bounds of `IsComplexComparisonMove`. -/
+(iii)): there are numbers `Q` of `prop:comparison`, `ϱ` and `c₀ > 0`, depending on the numbers `K`
+of `thm:minimiser` and `Kd` of `thm:background-field` only, with the following property.  Let `D` be
+a sequence of domains which fits `K`, with `RM ≥ ϱ`, and `W` a support of it.  Let `Z` be a regular
+centre with the radius `C_d a₁`, `a₁ ≤ a ≤ c₀`, let its data and the data `V'` be regular on `W`
+with the constant `a`, and on the bonds of the layers let `‖V' (𝖣^r)⁻¹ - 1‖ ≤ t`, with
+`2t + 9s ≤ a₁`.  Let `U'` be the minimiser of `V'` in the axial gauge, continued by `1`.  Then
+`prop:comparison` gives a family of moves `(φ, w)` over `U'`, and for all rows `b` of `𝔤^c` with
+`‖b‖_∞ ≤ s` the minimiser `U^{ax}(e^{ib}V')`, formed at `Z`, is `(e^{ia₀φ(b)}U')^{w(b)}` on `W`,
+with the bounds of `IsComplexComparisonMove`. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_comparisonFamily [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) (Kd : BackgroundFieldNumbers) :
     ∃ (Q : ComparisonConstants) (ϱ c₀ : ℝ), 0 < c₀ ∧ c₀ ≤ Q.ρ ∧
@@ -199,14 +199,13 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_comparisonFamily [ConnectedSpac
 
 /-- **Comparison of two minimisers at complex data, on the supports** (Core,
 `prop:comparison`(ii), (iii)): there are numbers `δ > 0`, `C ≥ 0`, `C' ≥ 0`, `ϱ` and `c₀ > 0`,
-depending on the numbers `K` of `thm:minimiser` and `Kd` of `thm:background-field` only (`δ`, `C`
-and `C'` on `K` only), with the following property.  Let `D` be a sequence of domains which fits
-`K`, with `RM ≥ ϱ`, and `W` a support of it.  Let `Z` be a regular centre with the radius `C_d a₁`,
-`a₁ ≤ a ≤ c₀`, let its data and the data `V'` be regular on `W` with the constant `a`, and on the
-bonds of the layers let `‖V' (𝖣^r)⁻¹ - 1‖ ≤ t`, with `2t + 9s ≤ a₁`.  Then for all rows `b` of `𝔤^c`
-with `‖b‖_∞ ≤ s` the minimiser `U^{ax}(e^{ib}V')`, formed at `Z`, is `(e^{ia₀H}U')^w` on `W`, `U'`
-the minimiser of `V'` in the axial gauge, continued by `1`, with the bounds of
-`IsComplexComparisonMove`. -/
+depending on the numbers `K` of `thm:minimiser` and `Kd` of `thm:background-field` only, with the
+following property.  Let `D` be a sequence of domains which fits `K`, with `RM ≥ ϱ`, and `W` a
+support of it.  Let `Z` be a regular centre with the radius `C_d a₁`, `a₁ ≤ a ≤ c₀`, let its data
+and the data `V'` be regular on `W` with the constant `a`, and on the bonds of the layers let
+`‖V' (𝖣^r)⁻¹ - 1‖ ≤ t`, with `2t + 9s ≤ a₁`.  Then for all rows `b` of `𝔤^c` with `‖b‖_∞ ≤ s` the
+minimiser `U^{ax}(e^{ib}V')`, formed at `Z`, is `(e^{ia₀H}U')^w` on `W`, `U'` the minimiser of `V'`
+in the axial gauge, continued by `1`, with the bounds of `IsComplexComparisonMove`. -/
 theorem MinimiserConstants.IsMinimalOrbit.exists_isComplexComparisonMove [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) (Kd : BackgroundFieldNumbers) :
     ∃ δ C C' ϱ c₀ : ℝ, 0 < δ ∧ 0 ≤ C ∧ 0 ≤ C' ∧ 0 < c₀ ∧

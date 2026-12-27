@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.ComparisonAverages
 public import CoreLean.WilsonLoop.Core.ComparisonNumbers
 public import CoreLean.WilsonLoop.Core.PlaquetteActionExpansion
 public import CoreLean.WilsonLoop.Core.WeightedActionGradient
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MemSubmodule
 
 /-!
 # The linearised move of the comparison of two minimisers
@@ -16,8 +17,6 @@ averages vanish where `b` vanishes (`Core/ComparisonAverages.lean`).
 
 ## Main statements
 
-* `CoreLean.fderiv_apply_mem_of_isClosed`: the derivative of `φ`, `φ(0) = 0`, in the direction `b`
-  lies in every closed set which contains `t⁻¹φ(tb)` for small `t > 0`.
 * `CoreLean.RetainedVariational.IsSupportedComparisonOn.fderiv_mem_lie`,
   `….fderiv_size_le`: the values and the bound of the first order of the moves.
 * `CoreLean.WilsonLoop.IsPlaquetteFormBound.of_norm_add_le`,
@@ -37,27 +36,6 @@ open scoped Topology Matrix.Norms.L2Operator
 noncomputable section
 
 namespace CoreLean
-
-/-- **The derivative as a limit in a closed set**: if `φ(0) = 0` and the quotients `t⁻¹φ(tb)` lie in
-a closed set for the small numbers `t > 0`, so does the derivative of `φ` at `0` in the direction
-`b`. -/
-theorem fderiv_apply_mem_of_isClosed {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    [NormedAddCommGroup F] [NormedSpace ℂ F] {φ : E → F} (hφ : DifferentiableAt ℂ φ 0)
-    (h0 : φ 0 = 0) {C : Set F} (hC : IsClosed C) {b : E}
-    (hb : ∀ᶠ t : ℝ in 𝓝[>] 0, (t⁻¹ : ℂ) • φ ((t : ℂ) • b) ∈ C) : fderiv ℂ φ 0 b ∈ C := by
-  have h1 : HasDerivAt (fun t : ℂ ↦ φ (t • b)) (fderiv ℂ φ 0 b) 0 := by
-    have h2 : HasDerivAt (fun t : ℂ ↦ t • b) b 0 := by
-      simpa using (hasDerivAt_id (0 : ℂ)).smul_const b
-    exact HasFDerivAt.comp_hasDerivAt (l := φ) (l' := fderiv ℂ φ 0) (0 : ℂ)
-      (by rw [zero_smul]; exact hφ.hasFDerivAt) h2
-  have h3 : Tendsto (fun t : ℝ ↦ (t : ℂ)) (𝓝[>] 0) (𝓝[≠] 0) :=
-    tendsto_nhdsWithin_iff.2 ⟨(Complex.continuous_ofReal.tendsto' 0 0 rfl).mono_left
-      nhdsWithin_le_nhds, by
-        filter_upwards [self_mem_nhdsWithin] with t ht
-        exact Complex.ofReal_ne_zero.2 (ne_of_gt ht)⟩
-  refine hC.mem_of_tendsto ((hasDerivAt_iff_tendsto_slope_zero.1 h1).comp h3) ?_
-  filter_upwards [hb] with t ht
-  simpa [h0] using ht
 
 /-- **The bounds of a form at a plaquette from its size at the base point**: the first two terms of
 `eq:comparison` at `x`, `a‖A(x)‖ + a²‖(∇_U A)(x)‖`, bound the values of the form at the bonds of the

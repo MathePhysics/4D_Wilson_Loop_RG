@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AdmissibleStepNumbers
 public import CoreLean.WilsonLoop.Core.WilsonPartReal
 public import CoreLean.WilsonLoop.Core.WilsonTailInner
 public import CoreLean.WilsonLoop.Core.WilsonTailOuter
@@ -12,6 +13,8 @@ public import CoreLean.WilsonLoop.Core.WilsonTailOuter
 * `Label.AreSmallOld.IsWilsonTailAt` collects the real configurations and data of one component.
 * `Label.wilsonLayer` gives the units of the common site count.
 * `MinimiserConstants.exists_norm_wilsonPart_sub_local_le` bounds the tail at the given forms.
+* `MinimiserConstants.exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds` is the same
+  estimate with the depth bounded by `eq:cascade-factor-bounds`.
 
 ## Implementation notes
 
@@ -22,7 +25,7 @@ is input. The comparison on the five pairs needs no identity at truncated parame
 ## References
 
 Core, `lem:wilson-tail`, `def:wilson-part`, `def:chain-pair`, `def:label-data`, `def:box-pair`,
-`prop:chain-real`.
+`prop:chain-real`, `eq:cascade-factor-bounds`.
 -/
 
 @[expose] public section
@@ -86,7 +89,13 @@ The four configuration arguments are the values in `def:wilson-part` at the give
 Their identification on the supports at parameters one is a hypothesis. The fifth
 minimiser, `c₀` of `def:label-data`, enters only the local part. Each `IsWilsonTailData`
 records regularity with `2a_⋆` and discrepancy at most `b` on the common layer bonds in
-the shell on the grid `𝗋_n`. Only the five pairs used by the proof are needed. -/
+the shell on the grid `𝗋_n`. Only the five pairs used by the proof are needed.
+
+The bound `t` of the plaquettes asks less than the Core, which has it for all plaquettes of
+the two configurations outside `W_h`. It is needed only where the weights `χ_𝖻 - χ_in` and
+`χ_X - χ_in` of the coupling error do not vanish, near the complement of `X`. So nothing is
+asked near the old region, where the test function `f_{h,1/2}` does not bound the plaquettes
+with a corner in `W_h^{∼1}`. -/
 structure AreSmallOld.IsWilsonTailAt (aStar b t : ℝ)
     (F c₁ c₃ c₀ U₀ Uₙ : GField G C.size) (V₁ V₀ : Data G C.toScales)
     (V : GField G (C.cellNum n)) (body full box free : Config N C.size) : Prop where
@@ -155,11 +164,15 @@ structure AreSmallOld.IsWilsonTailAt (aStar b t : ℝ)
   /-- Axial gauge of the free minimiser. -/
   free_ax : ∃ τ, (S).IsAxialGaugeOn W (TransportRule.ofRetained C.toScales 𝔟.hr 𝔟.hG τ)
     𝔟.hr (cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n)) (restrict W Uₙ)
-  /-- Plaquettes of `c₁` outside the old region, in the layer of the base point. -/
+  /-- Plaquettes of `c₁` outside the old region, in the layer of the base point, where the
+  weight `χ_𝖻 - χ_in` does not vanish. -/
   body_plaq : ∀ p ∈ plaquettesIn Y₁, p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
+    ℓ.wilsonOuterWeight X p ≠ 0 →
     (plaqDev c₁ p : ℝ) ≤ t * (C.spacing 0 / C.spacing ((B).toDomSeq.sc p.1)) ^ 2
-  /-- Plaquettes of `c_X^{(0)}` outside the old region, in its own layer units. -/
+  /-- Plaquettes of `c_X^{(0)}` outside the old region, in its own layer units, where the
+  weight `χ_X - χ_in` does not vanish. -/
   label_plaq : ∀ p ∈ plaquettesIn W, p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
+    ℓ.wilsonCollarWeight X p ≠ 0 →
     (plaqDev c₀ p : ℝ) ≤ t * (C.spacing 0 / C.spacing ((D).toDomSeq.sc p.1)) ^ 2
 
 /-- **The trivial field** (Core, `lem:wilson-tail`). For any positive regularity
@@ -242,9 +255,9 @@ theorem norm_couplingError_le (hsep : ℓ.Separated) {φ : ℕ → Site C.size �
       6 * (P.depth + 1) * β * ℓ.wilsonCount P X (ℓ.wilsonLayer 𝔟 X) * t ^ 2 := by
   have hX := h𝒳 X h.mem
   refine hX.norm_wilsonCouplingError_le hsep hφ hβ (ℓ.wilsonLayer 𝔟 X) c₁ c₀ ?_ ?_
-  · intro p hp hx _
+  · intro p hp hx hw
     have ht := h.body_plaq p (mem_plaquettesIn.2 ⟨hp,
-      plaqCorners_subset_bodyDomain (mem_sdiff.1 hx).1 hp.ne⟩) (mem_sdiff.1 hx).2
+      plaqCorners_subset_bodyDomain (mem_sdiff.1 hx).1 hp.ne⟩) (mem_sdiff.1 hx).2 hw
     have hs := C.spacing_pos
     have ht₀ := nonneg_of_mul_nonneg_left ((plaqDev c₁ p).coe_nonneg.trans ht)
       (pow_pos (div_pos (hs _) (hs _)) _)
@@ -254,7 +267,7 @@ theorem norm_couplingError_le (hsep : ℓ.Separated) {φ : ℕ → Site C.size �
   · intro p hp hx hw
     have hc := (hX.mem_sdiff_of_indicator_sub_wilsonInnerWeight_ne_zero (p := p) id hp hw).1
     rw [wilsonLayer, ite_eq_left (mem_sdiff.1 hx).1]
-    exact h.label_plaq p (mem_plaquettesIn.2 ⟨hp, hc⟩) (mem_sdiff.1 hx).2
+    exact h.label_plaq p (mem_plaquettesIn.2 ⟨hp, hc⟩) (mem_sdiff.1 hx).2 hw
 
 end AreSmallOld.IsWilsonTailAt
 
@@ -297,7 +310,9 @@ theorem IsWilsonTailNumbers.mono {K : MinimiserConstants G r L} {Q : LocalisedBa
 The forms in `def:wilson-part` are given. The real minimisers at parameters one are
 identified on their supports by `IsWilsonTailAt` (`prop:chain-real` at the new background).
 The count uses the layer of the local label in `X` and that of the body elsewhere.
-The constant and the two comparison thresholds precede the lattice and the fields. -/
+The constant and the two comparison thresholds precede the lattice and the fields.
+The depth enters through the third bound of `eq:cascade-factor-bounds` at the order `n` only;
+`exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds` takes it from the structure. -/
 theorem exists_norm_wilsonPart_sub_local_le (hr : G.IsLogRadius r) (hG : G.LieInput)
     (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) :
     ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
@@ -384,6 +399,50 @@ theorem exists_norm_wilsonPart_sub_local_le (hr : G.IsLogRadius r) (hG : G.LieIn
       m₃ m₁ ax₃ ax₁ j hjn (s.g n)
   · exact H₅ 𝔟 hK hcomp (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff]))
       hX h.label h.outer h.collarData m₀ mB ax₀ axB j (fun x hx ↦ ((hj x).2.2 hx).2) (s.g n)
+
+/-- **The tail of the Wilson part at a real pair, at the depth of the Core** (Core,
+`lem:wilson-tail`, `eq:cascade-factor-bounds`): `exists_norm_wilsonPart_sub_local_le` for the
+constants `a` of `def:admissible`, where the bounds of `lem:cascade-factor`(ii) hold at the
+order `n` for the depth of the operation. For small `γ` they hold at all orders at which a
+component can be small and old (`ParameterSystem.IsAdmissible.cascadeFactorBounds`). -/
+theorem exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (K : MinimiserConstants G r L)
+    (Q : LocalisedBackgroundConstants) :
+    ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
+    ∀ {C : CubeSystem} (𝔫 : StageNumbers C G) {eMc : ℕ} {Kd : BackgroundFieldNumbers},
+      𝔫.MinimiserSetting K hr hG eMc → K.TwoMinimisersComparison hr hG eMc Kd Q →
+    ∀ {P : ROperationParams} {b : ℝ}
+      (hnum : K.IsWilsonTailNumbers Q Kd C eMc 𝔫.cubeTest.M₁ Cs cs P.aStar b),
+      32 * Real.log C.L ≤ 27 * Q.δ₂ * (C.L : ℝ) ^ eMc →
+    ∀ {n : ℕ} {ℓ : Label C n} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+      (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
+      {s : StepNumbers} {a : AdmissibleConstants} {β κs : ℝ} {N₀ : ℕ}
+      {φ : ℕ → Site C.size → ℝ},
+      ℓ.Separated → ℓ.AreCutoffs φ → s.IsAdmissible a.thresholdData C → 𝔫.g = s.g →
+      (∀ i, P.oldOrder n ≤ i → i ≤ n → |(s.g (i - 1) ^ 2)⁻¹ - (s.g i ^ 2)⁻¹| ≤ β) →
+      a.CascadeFactorBounds C.L s.ĝ κs P.depth N₀ n →
+      a.γ ≤ Real.exp (-(9 * β)) →
+    ∀ {X : Finset (C.pi n ℓ.ord_le).Idx} {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+      {s₀ t : ℝ} {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
+      {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
+      {H₁ H₂ H₃ : Form1 N C.size} {F c₁ c₃ c₀ U₀ Uₙ : GField G C.size}
+      {V₁ V₀ : Data G C.toScales} {V : GField G (C.cellNum n)},
+      h𝒳.IsWilsonTailAt hnum.le_L 𝔫.toBoundaryParams X P.aStar b t F c₁ c₃ c₀ U₀ Uₙ V₁ V₀ V
+        (h𝒳.bodyConfig hnum.le_L 𝔫 R s₀ X 𝒵 F.toConfig f H₁ H₂ H₃)
+        (h𝒳.fullConfig hnum.le_L 𝔫 X 𝒵 F.toConfig)
+        (𝒵.boxConfig 𝔫 R s₀ X F.toConfig) (𝒵.freeConfig 𝔫 X F.toConfig) →
+      ‖h𝒳.wilsonPart hnum.le_L 𝔫 R s₀ X φ 𝒵 F.toConfig f H₁ H₂ H₃ -
+        ℓ.localWilsonPart X 𝔫.g φ c₀.toConfig (𝒵.boxConfig 𝔫 R s₀ X F.toConfig)‖ ≤
+      A * ((𝔫.g n ^ 2)⁻¹ * ℓ.wilsonCount P.toOperationParams X
+          (ℓ.wilsonLayer 𝔫.toBoundaryParams X) +
+        P.depth * (𝔫.g n ^ 2)⁻¹ * (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4) *
+        (P.aStar + b) ^ 2 * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) +
+      6 * (P.depth + 1) * β * ℓ.wilsonCount P.toOperationParams X
+        (ℓ.wilsonLayer 𝔫.toBoundaryParams X) * t ^ 2 := by
+  obtain ⟨A, hA, Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonPart_sub_local_le hr hG K Q
+  refine ⟨A, hA, Cs, hCs, cs, hcs, ?_⟩
+  intro C 𝔫 eMc Kd hS hcomp P b hnum hδ n ℓ 𝒳 h𝒳 s a β κs N₀ φ hsep hφ hs hg hβ hF hγ
+  exact H 𝔫 hS hcomp hnum hδ h𝒳 hsep hφ hs hg hβ (hF.sqrt_depth_le n (Nat.sub_le _ _) le_rfl) hγ
 
 end MinimiserConstants
 

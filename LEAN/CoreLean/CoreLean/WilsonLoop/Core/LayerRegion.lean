@@ -109,7 +109,8 @@ theorem mem_collarSites {j : ℕ} {I : Set Fine} {r : ℝ} {y : Fine} :
   simp [collarSites]
 
 /-- The function which is `1` within the distance `3 a_j` of the set `I`, vanishes outside the
-distance `6 a_j`, and is linear in the distance between. -/
+distance `6 a_j`, and is linear in the distance between.  For `I = ∅` it is `1` everywhere, as
+`Metric.infDist` is `0` there. -/
 def regionCutoff (S : SeqDom) (j : ℕ) (I : Set (Site (SequenceAverages.N0 S)))
     (y : Site (SequenceAverages.N0 S)) : ℝ :=
   max 0 (min 1 (2 - Metric.infDist (S.ef y) (S.ef '' I) / (3 * sp S.L S.k j)))

@@ -125,7 +125,11 @@ Then the change of the action with the weight `w` on the plaquettes in `W_h^{∼
 
 with the bound `τ` of Step 1 at the layer `h` (`labelRowBound` at `θ = L^{-N}`), that `σ` at the
 layer `n` (`θ = 1`), and the size `s` of the fields for `L^{-N}ε` in the place of `ε`. So `β + s` is
-a `β_h` of the Core. -/
+a `β_h` of the Core.
+
+The term `γ T⁴ e^{-δT} σ` has the bound `b_+` of the rows at the layer `n`, without the factor
+`L^{-N}`. The Core has `ω b_+` there, with `b_+` at the layer `h`. With the factor `e^{-δT}` it is
+still one of the exponentially small terms `ω'` of `η_c`. -/
 theorem HasSupportMovedMinimiser.exists_norm_action_labelConfigFamily_sub_le
     [ConnectedSpace G.carrier] (hL28 : 28 ≤ L) (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hK : K.IsMinimalOrbit hr hG) :

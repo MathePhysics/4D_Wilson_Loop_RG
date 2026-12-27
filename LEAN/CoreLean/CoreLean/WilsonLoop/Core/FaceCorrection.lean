@@ -136,9 +136,10 @@ theorem Qat_oneC_AdF1_faceField (hc : 1 ≤ c.1.1) :
       _ = _ := by field_simp
 
 /-- **Every value in `𝔤` is the average of a correction** (route of Step A of
-`prop:wilson-local-complex`), at a gauge field whose plaquettes near `c` are at most `δ` in the unit
-of the layer, for a bond `c` of a layer `j ≥ 1`.  The numbers `δ > 0` and `C` depend on `L` and
-`G` only.
+`prop:wilson-local-complex`), for a bond `c` of a layer `j ≥ 1`, at a gauge field whose plaquettes
+in `rowBox S c`, the box of the sites within `3a_j/2` of the midpoint of `c`, are at most
+`δ (a₀/a_{j-1})²`.  This is the unit of the layer below, and the box is larger than the two blocks
+of `c`.  The numbers `δ > 0` and `C` depend on `L` and `G` only.
 
 The field over the face has the size `L^j‖v‖`, but it is smooth along the face and vanishes at its
 edges, so that its covariant exterior derivative has the size `‖v‖/a₀`, on `L^{3j}` plaquettes. -/

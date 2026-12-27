@@ -219,7 +219,9 @@ structure IsWilsonTailNumbers [NeZero N] {L : ℕ} (K : MinimiserConstants G r L
   operationClass : K.IsOperationClass Kd eMc (2 * K.B₃ * aStar)
   /-- The shell discrepancy fits in the range of `lem:two-minimisers`(ii). -/
   le_aCirc : b + 4 * Q.Cs * K.B₃ * aStar ≤ 4 * Q.Cs * K.B₃ * Q.aCirc
-  /-- The discrepancy is within the logarithm radius (`lem:logarithm`). -/
+  /-- The discrepancy is within the logarithm radius (`lem:logarithm`). This follows from
+  `le_aCirc` for `a_∘` so small that `4 C_s B₃ a_∘ ≤ r`. `TwoMinimisersComparison.mono` allows
+  a smaller `a_∘`. -/
   le_radius : 4 * Q.Cs * K.B₃ * aStar + b ≤ r
 
 /-- **The common bound for a Wilson bracket** (Core, end of the proof of `lem:wilson-tail`).

@@ -82,8 +82,9 @@ theorem norm_plaquetteActionOn_sub_le_sum {W : Finset (Site m)}
 
 variable [NeZero N]
 
-/-- The disc estimate of Core `lem:weighted-action` at `t = 0`, `τ = 1`, `ζ = 1`.
-This uses separate bounds on the form at the corners and its gradient at the base. -/
+/-- **The change of the action of one plaquette along a complex move** (Core,
+`lem:weighted-action`, the disc estimate at `t = 0`, `τ = 1`, `ζ = 1`), with separate bounds on
+the form at the corners and its gradient at the base. -/
 theorem norm_actionTerm_moveC_sub_le (V : GField G m) (H : Form1 N m)
     {η a h α : ℝ} (hη : 0 < η) (ha : η ≤ a) (hh : 0 ≤ h) (hα : 0 ≤ α)
     (hsm : Real.sqrt N * α ≤ 1 / 512) (hρ : 2 * h ≤ 1 / 512)

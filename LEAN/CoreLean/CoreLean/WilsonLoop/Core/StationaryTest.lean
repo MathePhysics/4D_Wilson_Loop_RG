@@ -49,9 +49,11 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 local notation "logM" => fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ ↦ LogM (W : Matrix (Fin N) (Fin N) ℂ)
 
-/-- **The linearised average at one bond** `c` of a layer `j ≥ 1` with small plaquettes near it
-(Core, `eq:average-kernels`, at one bond): for a form `A` with values in `𝔤` it lies in `𝔤`, and it
-is at most `3 L^{-4j}` times the sum of `‖A‖` over the fine bonds in and between the blocks of `c`.
+/-- **The linearised average at one bond** `c` of a layer `j ≥ 1` (Core, `eq:average-kernels`, at
+one bond), at a gauge field whose plaquettes in `rowBox S c`, the box of the sites within `3a_j/2`
+of the midpoint of `c`, are at most `δ (a₀/a_{j-1})²`, in the unit of the layer below: for a form
+`A` with values in `𝔤` it lies in `𝔤`, and it is at most `3 L^{-4j}` times the sum of `‖A‖` over the
+fine bonds in and between the blocks of `c`.
 The number `δ` depends on `L` and `G` only. -/
 theorem SequenceOperators.exists_Qseq_mem_lie_and_norm_le_of_rowBox (hGc : IsClosed G.mats)
     (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) : ∃ δ > 0, ∀ S : SeqDom, S.L = L →

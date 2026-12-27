@@ -109,7 +109,14 @@ most `ε (a₀/a_j)²`, and `a_j‖K‖`, `a_j²‖∇_U K‖` are at most `κ` 
 `|D A_{W,ζ}(U)[K]| ≤ C ε κ (|s| + (a₀/a_j)⁴ |T|)`.
 
 Neither the plaquettes with `ζ = 1` nor `K` there enter.  The numbers `δ > 0` and `C` depend on `L`
-and `G` only. -/
+and `G` only.
+
+In Step A the bound `ε` comes from the test function `f_{h,1/2}`, which reads the plaquettes of
+`W_h^{∼2}` with no corner in `W_h^{∼1}`.  So the user has to choose `s` and `T` such that the blocks
+of the bonds of `s`, and the plaquettes based in `T` with `ζ ≠ 1` where `θ ≠ 0`, have no corner in
+`W_h^{∼1}`.  This holds in `exists_norm_fderiv_plaquetteActionOn_meetWeight_le`, which asks for `ε`
+only at the plaquettes within `10 a_j` of the region `I` with no corner in `I`, at `I = W_h^{∼1}`.
+-/
 theorem exists_norm_fderiv_plaquetteActionOn_le_of_critical_of_cut [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
     ∃ δ > 0, ∃ C ≥ 0, ∀ S : SeqDom, S.L = L →
