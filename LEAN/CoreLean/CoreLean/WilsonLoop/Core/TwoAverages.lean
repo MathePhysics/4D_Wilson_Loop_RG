@@ -18,7 +18,8 @@ The proof is that of the Core.  By the uniqueness of `thm:minimiser`(ii) and of 
 configurations are the minimisers of their data, and `prop:comparison`(ii), (iii) gives a form `𝓗`
 and a gauge transformation `w` with `U₂ = (e^{ia₀𝓗} U₁)^w`, small at the points at the distance `d`
 from `S₂`; the average of `e^{ia₀𝓗} U₁` is near that of `U₁` by `prop:relative-average-order`(vi),
-and the transformation `w` changes it by its values at the two ends of the bond.
+and the transformation `w` changes it by its values at the two ends of the bond
+(`bondDeviation_fieldAverage_le_of_eq_spacingMove` in `SmallerSupport`).
 
 ## Main definitions
 
@@ -28,8 +29,6 @@ and the transformation `w` changes it by its values at the two ends of the bond.
 
 ## Main statements
 
-* `bondDeviation_fieldAverage_le_of_eq_spacingMove`: the average of `(e^{ia₀𝓗} U)^w` against that of
-  `U`, the last step of `lem:two-averages` and of `lem:localised-background`(iii).
 * `MinimiserConstants.IsMinimalOrbit.exists_twoAveragesComparison`: **`lem:two-averages`**, at
   numbers which do not depend on the block size `M_c`, for every large `M_c`.
 * `MinimiserConstants.IsMinimalOrbit.exists_forall_twoAveragesComparison`: numbers which serve
@@ -65,37 +64,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {N : ℕ}
-
-local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-! ### The average of a moved field -/
-
-/-- **The average of `(e^{ia₀𝓗} U)^w` against that of `U`** (Core, the last step of the proofs of
-`lem:two-averages` and `lem:localised-background`(iii)): if a field `F` is `(e^{ia₀𝓗} U)^w` on the
-bonds of the blocks `B^n(b)` of a bond `b` of `T^{(n)}`, `‖w - 1‖ ≤ g` at the two ends of `b`, and
-`‖M^n(e^{ia₀𝓗} U)(b) M^n(U)(b)⁻¹ - 1‖ ≤ δ`, then `‖M^n(F)(b) M^n(U)(b)⁻¹ - 1‖ ≤ 2 g + δ`: by
-`lem:average`(iii) `M^n(F)(b) = w(b₋) M^n(e^{ia₀𝓗} U)(b) w(b₊)⁻¹`, and the matrices are unitary. -/
-theorem bondDeviation_fieldAverage_le_of_eq_spacingMove [NeZero N] {G : GaugeGroup N}
-    [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {S : Scales} {n : ℕ} {hn : n ≤ S.k}
-    {F U : GField G S.size} {H : Form1 N S.size} {hH : ∀ μ x, H μ x ∈ G.lie}
-    {w : Site S.size → G.carrier} {b : Fin 4 × Site (S.cellNum n)}
-    (hF : ∀ μ x, x ∈ S.bondCells hn b → x + unit _ μ ∈ S.bondCells hn b →
-      F μ x = U.spacingMove hH w μ x) {g δ : ℝ} (hδ : 0 ≤ δ)
-    (hw : ∀ z ∈ bondEnds b, ‖((w ((S.cells n hn).centre z) : GLN) : Mat) - 1‖ ≤ g)
-    (h : bondDeviation
-      (fieldAverage S hr n hn (U.move ((S.spacing 0 : ℂ) • H) (smul_mem_lie_of_forall hH _)))
-      (fieldAverage S hr n hn U) b ≤ ENNReal.ofReal δ) :
-    bondDeviation (fieldAverage S hr n hn F) (fieldAverage S hr n hn U) b ≤
-      ENNReal.ofReal (2 * g + δ) := by
-  have havg := fieldAverage_apply_congr_of_bondCells S hr hn b hF
-  rw [GField.spacingMove, fieldAverage_gauge] at havg
-  rw [bondDeviation_congr havg rfl]
-  refine (bondDeviation_le_add _ _ _ b).trans ((add_le_add (bondDeviation_gauge_self_le _
-    (fun y ↦ w ((S.cells n hn).centre y)) b) h).trans ?_)
-  rw [← ENNReal.ofReal_add (add_nonneg (norm_nonneg _) (norm_nonneg _)) hδ, two_mul]
-  exact ENNReal.ofReal_le_ofReal (add_le_add
-    (add_le_add (hw _ (Sym2.mem_mk_left _ _)) (hw _ (Sym2.mem_mk_right _ _))) le_rfl)
 
 namespace MinimiserConstants
 

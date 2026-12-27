@@ -149,6 +149,32 @@ theorem bondDeviation_gauge_self_le {m : ℕ} (V : GField G m) (u : Site m → G
 
 end Deviation
 
+/-- **The average of `(e^{ia₀𝓗} U)^w` against that of `U`** (Core, the last step of the proofs of
+`lem:two-averages` and `lem:localised-background`(iii)): if a field `F` is `(e^{ia₀𝓗} U)^w` on the
+bonds of the blocks `B^n(b)` of a bond `b` of `T^{(n)}`, `‖w - 1‖ ≤ g` at the two ends of `b`, and
+`‖M^n(e^{ia₀𝓗} U)(b) M^n(U)(b)⁻¹ - 1‖ ≤ δ`, then `‖M^n(F)(b) M^n(U)(b)⁻¹ - 1‖ ≤ 2 g + δ`: by
+`lem:average`(iii) `M^n(F)(b) = w(b₋) M^n(e^{ia₀𝓗} U)(b) w(b₊)⁻¹`, and the matrices are unitary. -/
+theorem bondDeviation_fieldAverage_le_of_eq_spacingMove [NeZero N] {G : GaugeGroup N}
+    [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {S : Scales} {n : ℕ} {hn : n ≤ S.k}
+    {F U : GField G S.size} {H : Form1 N S.size} {hH : ∀ μ x, H μ x ∈ G.lie}
+    {w : Site S.size → G.carrier} {b : Fin 4 × Site (S.cellNum n)}
+    (hF : ∀ μ x, x ∈ S.bondCells hn b → x + unit _ μ ∈ S.bondCells hn b →
+      F μ x = U.spacingMove hH w μ x) {g δ : ℝ} (hδ : 0 ≤ δ)
+    (hw : ∀ z ∈ bondEnds b, ‖((w ((S.cells n hn).centre z) : GLN) : Mat) - 1‖ ≤ g)
+    (h : bondDeviation
+      (fieldAverage S hr n hn (U.move ((S.spacing 0 : ℂ) • H) (smul_mem_lie_of_forall hH _)))
+      (fieldAverage S hr n hn U) b ≤ ENNReal.ofReal δ) :
+    bondDeviation (fieldAverage S hr n hn F) (fieldAverage S hr n hn U) b ≤
+      ENNReal.ofReal (2 * g + δ) := by
+  have havg := fieldAverage_apply_congr_of_bondCells S hr hn b hF
+  rw [GField.spacingMove, fieldAverage_gauge] at havg
+  rw [bondDeviation_congr havg rfl]
+  refine (bondDeviation_le_add _ _ _ b).trans ((add_le_add (bondDeviation_gauge_self_le _
+    (fun y ↦ w ((S.cells n hn).centre y)) b) h).trans ?_)
+  rw [← ENNReal.ofReal_add (add_nonneg (norm_nonneg _) (norm_nonneg _)) hδ, two_mul]
+  exact ENNReal.ofReal_le_ofReal (add_le_add
+    (add_le_add (hw _ (Sym2.mem_mk_left _ _)) (hw _ (Sym2.mem_mk_right _ _))) le_rfl)
+
 /-! ### Cells and blocks -/
 
 /-- The centre of the cell of scale `0` of a site is the site (`Scales.centre_cubeOf_zero`), for a
@@ -843,37 +869,23 @@ theorem IsLocalisedBackgroundConstants.bondDeviation_fieldAverage_le
     rcases Scales.mem_bondCells.1 hx with h | h
     · exact ((hb _ (Sym2.mem_mk_left _ _)).of_cubeOf_eq hnk Y.Ω_one_subset h).max_zero
     · exact ((hb _ (Sym2.mem_mk_right _ _)).of_cubeOf_eq hnk Y.Ω_one_subset h).max_zero
-  have hl := hdeep _ (S.centre_mem_bondCells_left hnk b)
-  have hr' := hdeep _ (S.centre_mem_bondCells_right hnk b)
   -- the bound `ρ(max d 0)` is at most `ρ(d)` and at most `ρ(0)` at `ε' = a_∘`
   have hp : 0 ≤ K.B₃ * ε := mul_nonneg K.B₃_nonneg hX.ε_nonneg
   have hρd : Q.ρ (K.B₃ * ε) (max d 0) ≤ Q.ρ (K.B₃ * ε) d := Q.ρ_anti hp (le_max_left _ _)
   have hρa : Q.ρ (K.B₃ * ε) (max d 0) ≤ Q.ρ (K.B₃ * Q.aCirc) 0 :=
     (Q.ρ_anti hp (le_max_right _ _)).trans
       (Q.ρ_mono_left (mul_le_mul_of_nonneg_left hε K.B₃_nonneg) 0)
-  -- the average of `F` at `b` is that of `(e^{ia₀𝓗'}U_{n+1})^w`
-  have havg := fieldAverage_apply_congr_of_bondCells S hr hnk b (V := F)
-    fun μ x hx hx' ↦ congrFun (hF.trans hU)
-      ⟨(μ, x), mem_bondsIn.2 ⟨(hdeep x hx).mem, (hdeep _ hx').mem⟩⟩
-  rw [GField.spacingMove, fieldAverage_gauge] at havg
-  -- the three deviations
-  have h₁ := bondDeviation_gauge_self_le
-    (fieldAverage S hr n hnk ((stepBackgroundField hr D W.sites hG 𝔱 K.a₀v K.a₁v V).move
-      ((S.spacing 0 : ℂ) • H) (smul_mem_lie_of_forall hH _)))
-    (fun y ↦ w ((S.cells n hnk).centre y)) b
-  have h₂ := hQ.movedAverage 𝔱 hX hε b (fun x hx ↦ (hdeep x hx).mem) H hH
+  have hmoved := hQ.movedAverage 𝔱 hX hε b (fun x hx ↦ (hdeep x hx).mem) H hH
     (fun μ x hx _ ↦ (mul_norm_le_localisedFieldSize _ H (S.spacing_pos _).le x μ 0 0 0).trans
       ((hbd _ _ (hdeep x hx)).1 μ 0 0 0)) hρa
-  rw [bondDeviation_congr havg rfl]
-  refine (bondDeviation_le_add _ _ _ b).trans ((add_le_add h₁ h₂).trans ?_)
-  rw [← ENNReal.ofReal_add (add_nonneg (norm_nonneg _) (norm_nonneg _))
-    (mul_nonneg Q.C₃'_nonneg (Q.ρ_nonneg hp _))]
-  refine ENNReal.ofReal_le_ofReal ?_
-  calc _ ≤ Q.Cgm * Q.ρ (K.B₃ * ε) (max d 0) + Q.Cgm * Q.ρ (K.B₃ * ε) (max d 0) +
-        Q.C₃' * Q.ρ (K.B₃ * ε) (max d 0) :=
-      add_le_add (add_le_add (hbd _ _ hl).2 (hbd _ _ hr').2) le_rfl
-    _ = Q.K₃ * Q.ρ (K.B₃ * ε) (max d 0) := by rw [LocalisedBackgroundConstants.K₃]; ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left hρd Q.K₃_nonneg
+  refine (bondDeviation_fieldAverage_le_of_eq_spacingMove (hH := hH) (w := w)
+    (g := Q.Cgm * Q.ρ (K.B₃ * ε) (max d 0))
+    (fun μ x hx hx' ↦ congrFun (hF.trans hU)
+      ⟨(μ, x), mem_bondsIn.2 ⟨(hdeep x hx).mem, (hdeep _ hx').mem⟩⟩)
+    (mul_nonneg Q.C₃'_nonneg (Q.ρ_nonneg hp _)) (fun z hz ↦ (hbd _ _ (hb z hz).max_zero).2)
+    hmoved).trans (ENNReal.ofReal_le_ofReal ?_)
+  rw [← mul_assoc, ← add_mul]
+  exact mul_le_mul_of_nonneg_left hρd Q.K₃_nonneg
 
 end Setting
 
