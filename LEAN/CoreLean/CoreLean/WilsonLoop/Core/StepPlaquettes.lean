@@ -31,6 +31,10 @@ distance.
 
 * `MinimiserConstants.TwoMinimisersComparison.plaqDev_le_of_bondDeviation_le`:
   `lem:two-minimisers`(ii) for data which agree off a set of bonds and deviate by at most `β` on it.
+* `MinimiserConstants.TwoMinimisersComparison.plaqDev_le_of_bondDeviation`: `lem:two-minimisers`(ii)
+  with the data of two critical configurations which differ on a set `𝒪` of bonds by at most `c`
+  in the deviation: the plaquettes at a weighted distance `d` from `𝒪` change by at most
+  `20 C_c e^{-δ₂ d/2} c`.  It serves `lem:step-plaquettes` and `lem:join-plaquettes`.
 * `MinimiserConstants.TwoMinimisersComparison.stepPlaquettes`: **`lem:step-plaquettes`** for two
   critical configurations of one sequence whose data differ on a set `𝒪` of bonds of the layers
   with their ends in `Ω_n`, by at most `C₁₂ ε` in the deviation.
@@ -199,6 +203,77 @@ theorem TwoMinimisersComparison.plaqDev_le_of_bondDeviation_le
   simpa only [zero_add] using h W hD heMc hR hU₁ hU₂ hV₁ B O' 0 (4 * β) le_rfl (by positivity) hEq
     hB₁ hB₂ (by linarith) j x μ ν d hW hj hp
     fun z hz i hi b hb ⟨_, hbO, hb₁, hb₂⟩ ↦ hd z hz i hi b hb hbO hb₁ hb₂
+
+/-- **`lem:two-minimisers`(ii) for data which differ on a set of bonds by a small deviation**
+(Core, the step of the proofs of `lem:step-plaquettes` and `lem:join-plaquettes` which forms the
+function `B`).  Let `D` be a sequence with a block size `M ≥ M_c` and a separation `R ≥ 27` which
+fits the numbers `K`, `W` a support of it, and `U₁`, `U₂` configurations on `W` critical in
+`𝔘_W(a^v_0)` for data `V₁`, `V₂`, with `V₁` regular with the constant `ε_⋆`.  Let the data agree on
+the bonds of the layers in `W` off a set `𝒪` of bonds, and let `‖V₁(b) V₂(b)⁻¹ - 1‖ ≤ c` on `𝒪`,
+with `c ≤ r_G` and `2 c ≤ 8 C_s B₃ a_∘`.  Then `V₂ = e^{iB} V₁` with `B = (1/i) log(V₂ V₁⁻¹)` on
+`𝒪` and `B = 0` elsewhere, `‖B‖ ≤ (π/2) c ≤ 2 c` (`lem:logarithm`(iii)), and for a plaquette `p` of
+`W` with corners in the layers of indices at least `j`, `(a_j/a_0)² |U₁(∂p) - 1| ≤ c_p`, and a
+number `d` at most the weighted distance from the corners to the ends of the bonds of `𝒪`,
+
+`(a_j/a_0)² |U₂(∂p) - 1| ≤ (a_j/a_0)² |U₁(∂p) - 1| + 2 C_p C_c e^{-½ δ₂ d} c`
+
+(`eq:two-minimisers` with `S₂ = 𝒪`, `b₁ = 0` and `b₂ = 2 c`; `C_p = 10`). -/
+theorem TwoMinimisersComparison.plaqDev_le_of_bondDeviation
+    (h : K.TwoMinimisersComparison hr hG eMc Kd Q) {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+    [NeZero R] {D : DomainSeq S e he R} {heM₁ : K.eM₁ ≤ S.mT + S.k}
+    (W : D.Support K.eM₁ heM₁ K.R₂) (hD : K.Fits D) (heMc : eMc ≤ e) (hR : 27 ≤ R)
+    {V₁ V₂ : Data G S} {U₁ U₂ : SupportField G W.sites}
+    (hU₁ : IsCritical hr D W.sites hG K.a₀v V₁ U₁) (hU₂ : IsCritical hr D W.sites hG K.a₀v V₂ U₂)
+    (hV₁ : IsRegularData hr D W.sites V₁ (K.εStar Kd eMc))
+    (O : (i : ℕ) → Set (Fin 4 × Site (S.cellNum i)))
+    (hV : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∉ O i →
+      (S.cells i hi).centre b.2 ∈ W.sites → (S.cells i hi).centre (b.2 + unit _ b.1) ∈ W.sites →
+        V₂ i b.1 b.2 = V₁ i b.1 b.2)
+    {c : ℝ} (hc : 0 ≤ c)
+    (hdev : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ O i →
+      bondDeviation (V₁ i) (V₂ i) b ≤ ENNReal.ofReal c)
+    (hr' : c ≤ r) (hsmall : 2 * c ≤ 8 * Q.Cs * K.B₃ * Q.aCirc) {j : ℕ}
+    {x : Site S.size} {μ ν : Fin 4} (hW : plaqCorners x μ ν ⊆ W.sites)
+    (hj : ∀ z ∈ plaqCorners x μ ν, j ≤ D.toDomSeq.sc z)
+    (hp : ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₁.extend V₁.background) (x, μ, ν) ≤
+      twoMinimisersThreshold N) {d : ℝ}
+    (hd : ∀ z ∈ plaqCorners x μ ν, ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ O i →
+      ∀ y ∈ bondEnds b,
+        d ≤ D.siteDist (SmallFieldBlocks.bc D.toDomSeq z) ((S.cells i hi).centre y)) :
+    ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₂.extend V₂.background) (x, μ, ν) ≤
+      ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₁.extend V₁.background) (x, μ, ν) +
+        20 * Q.Cc * Real.exp (-(Q.δ₂ / 2 * d)) * c := by
+  -- the deviation `‖V₂(b) V₁(b)⁻¹ - 1‖ ≤ c` on `𝒪`
+  have hdev' : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ O i →
+      ‖(((V₂ i b.1 b.2 * (V₁ i b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ c :=
+    fun i hi b hb hbO ↦ by
+      have := hdev i hi b hb hbO
+      rwa [bondDeviation_comm, bondDeviation_le_ofReal_iff hc] at this
+  -- the function `B = (1/i) log(V₂ V₁⁻¹)` on `𝒪`, `0` elsewhere
+  classical
+  set B : (i : ℕ) → Fin 4 × Site (S.cellNum i) → LieSpace hG := fun i b ↦
+    if b ∈ O i then LieSpace.logChart hG (V₂ i b.1 b.2 * (V₁ i b.1 b.2)⁻¹) else 0 with hB
+  have hEq : V₂.EqOnLayers D W.sites (Data.expMul hG B V₁) := by
+    refine ⟨fun i hi b hb hb₁ hb₂ ↦ ?_⟩
+    rw [Data.expMul_apply, hB]
+    by_cases hbO : b ∈ O i
+    · simp only [Prod.mk.eta, hbO, ↓reduceIte]
+      rw [LieSpace.expChart_logChart hG hr ((hdev' i hi b hb hbO).trans hr'), inv_mul_cancel_right]
+    · simp only [Prod.mk.eta, hbO, ↓reduceIte, LieSpace.expChart_zero, one_mul]
+      exact hV i hi b hb hbO hb₁ hb₂
+  have hB₁ : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∉ O i →
+      ‖LieSpace.val (B i b)‖ ≤ 0 := fun i hi b hb hbO ↦ by
+    simp [hB, hbO]
+  have hB₂ : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ O i →
+      ‖LieSpace.val (B i b)‖ ≤ 2 * c := fun i hi b hb hbO ↦ by
+    have hd := hdev' i hi b hb hbO
+    simp only [hB, hbO, ↓reduceIte]
+    refine (LieSpace.norm_val_logChart_le hG hr (hd.trans hr')).trans ?_
+    have hπ : Real.pi / 2 ≤ 2 := by linarith [Real.pi_le_four]
+    nlinarith [norm_nonneg ((((V₂ i b.1 b.2 * (V₁ i b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1)]
+  refine (h W hD heMc hR hU₁ hU₂ hV₁ B O 0 (2 * c) le_rfl (by positivity) hEq hB₁ hB₂
+    (by linarith) j x μ ν d hW hj hp hd).trans_eq ?_
+  ring
 
 /-- **`lem:step-plaquettes` from `lem:two-minimisers`(ii)** (Core, `eq:step-plaquettes`).  Let `D`
 be a sequence with a block size `M ≥ M_c` and a separation `R ≥ 27` which fits the numbers `K`, `W`
