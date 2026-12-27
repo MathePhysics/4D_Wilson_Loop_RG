@@ -237,22 +237,13 @@ theorem boxHoleSeq_Ω_subset (i : ℕ) :
     (hX.boxHoleSeq hL 𝔫).Ω i ⊆ (hX.stageLocalSeq hL 𝔫 P.depth).Ω i :=
   cutΩ_subset i
 
-/-- **`Ω^Y_i = Ω^X_i ∩ Ω_{min(i,h)}(Y')`** (Core, `eq:hole-sequence`). -/
+/-- **`Ω^Y_i = Ω^X_i ∩ Ω_{min(i,h)}(Y')`** (Core, `eq:hole-sequence`;
+`DomainSeq.cutSeq_empty_Ω`). -/
 theorem boxHoleSeq_Ω (i : ℕ) :
     (hX.boxHoleSeq hL 𝔫).Ω i = (hX.stageLocalSeq hL 𝔫 P.depth).Ω i ∩
       minimalDomain C.toScales 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ
-        (min i (P.oldOrder n)) := by
-  rcases le_or_gt i (P.oldOrder n) with hi | hi
-  · rw [min_eq_left hi]
-    refine (cutΩ_of_le hi).trans (congrArg _ ?_)
-    obtain _ | i := i
-    · simp
-    · rw [minimalDomain_empty (Nat.succ_pos i), union_empty]
-  · rw [min_eq_right hi.le, hX.boxHoleSeq_Ω_of_gt hL 𝔫 hi, eq_comm, inter_eq_left]
-    refine (DomainSeq.Ω_anti _ hi).trans (subset_minimalDomain_of_distGE_two_mul 𝔫.M₁_le
-      (add_le_add 𝔫.cubeTest.heMc ((P.oldOrder_le n).trans ℓ.ord_le))
-      ((hX.distGE_compl_compl_oldNbhd_stageLocalSeq_depth_Ω hL 𝔫).mono ?_ Subset.rfl Subset.rfl))
-    exact Nat.le_add_right _ _
+        (min i (P.oldOrder n)) :=
+  DomainSeq.cutSeq_empty_Ω _ _ _ _ _ _ i
 
 /-- **`Ω^h_i ⊂ Ω^X_i`** (Core, `lem:last-tests-supports`(i)). -/
 theorem boxHalfSeq_Ω_subset (i : ℕ) :

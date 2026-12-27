@@ -25,6 +25,8 @@ size `M_c` and the separation `27` when the domains above `p` lie deep in `A` (t
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.cutΩ_empty`, `CoreLean.WilsonLoop.DomainSeq.cutSeq_empty_Ω`: made minimal on
+  one set `A`, the domains are `Ω_i ∩ Ω_{min(i,p)}(A)`.
 * `CoreLean.WilsonLoop.mem_cutΩ_of_distGE`: a point of `Ω_i`, `i ≤ p`, at the distance
   `ρ_p = 2 (27 + L) M_c a_{p-1}` (`Scales.minimalDepthBound`) from `Aᶜ` or from `Bᶜ` lies in the
   cut domain (the remark after `def:minimal-sequence`; `lem:chain-sequences`(ii)).
@@ -191,6 +193,19 @@ theorem cutΩ_inter_right (hAB : Disjoint A B) {i : ℕ} (hi : 1 ≤ i) :
     cutΩ S eMc M₁ Ω A B p i ∩ B = cutΩ S eMc M₁ Ω ∅ B p i ∩ B := by
   rw [cutΩ_comm, cutΩ_inter_left hAB.symm hi, cutΩ_comm]
 
+/-- **The domains made minimal on one set** (Core, `eq:hole-sequence`; the sequence of
+`lem:join-plaquettes`): with `B = ∅`, if the domains above `p` lie in `Ω_p(A)`, the cut domains
+are `Ω_i ∩ Ω_{min(i,p)}(A)` (`DomainSeq.joinSeq`). -/
+theorem cutΩ_empty (h : ∀ i, p < i → Ω i ⊆ minimalDomain S eMc M₁ A p) (i : ℕ) :
+    cutΩ S eMc M₁ Ω A ∅ p i = Ω i ∩ minimalDomain S eMc M₁ A (min i p) := by
+  rcases le_or_gt i p with hi | hi
+  · rw [cutΩ_of_le hi, min_eq_left hi]
+    obtain _ | i := i
+    · simp
+    · rw [minimalDomain_empty (Nat.succ_pos i), union_empty]
+  · rw [cutΩ_of_gt hi, min_eq_right hi.le, eq_comm, inter_eq_left]
+    exact h i hi
+
 /-- The domains made minimal on `A` alone lie in `A` from the order `1` on, if the domains
 above `p` do. -/
 theorem cutΩ_empty_subset (h : ∀ i, p < i → Ω i ⊆ A) {i : ℕ} (hi : 1 ≤ i) :
@@ -294,6 +309,17 @@ theorem cutSeq_Ω (hR : 27 * S.L ^ eMc ≤ R * S.L ^ e) (hM₁ : M₁ ≤ S.L ^ 
     (hA : DistGE (S.minimalDepthBound eMc p + (27 * S.L ^ eMc * S.L ^ p + 1)) Aᶜ (D.Ω (p + 1))) :
     (D.cutSeq M₁ A B p hR hM₁ heMc hp hA).Ω = cutΩ S eMc M₁ D.Ω A B p :=
   rfl
+
+/-- **The cut sequence on one set** (Core, `eq:hole-sequence`): made minimal on `A` alone, the
+domains are `Ω_i ∩ Ω_{min(i,p)}(A)`, `Ω_{p+1}` lying in `Ω_p(A)` (`subset_cutΩ_self`).  For
+`p ≥ 1` it is the sequence of `lem:join-plaquettes` (`DomainSeq.cutSeq_empty_eq_joinSeq`). -/
+theorem cutSeq_empty_Ω (hR : 27 * S.L ^ eMc ≤ R * S.L ^ e) (hM₁ : M₁ ≤ S.L ^ eMc)
+    (heMc : eMc ≤ e) (hp : p ≤ S.k)
+    (hA : DistGE (S.minimalDepthBound eMc p + (27 * S.L ^ eMc * S.L ^ p + 1)) Aᶜ (D.Ω (p + 1)))
+    (i : ℕ) :
+    (D.cutSeq M₁ A ∅ p hR hM₁ heMc hp hA).Ω i = D.Ω i ∩ minimalDomain S eMc M₁ A (min i p) :=
+  cutΩ_empty (fun _ hi ↦ (D.Ω_anti hi).trans (subset_minimalDomain_of_distGE_two_mul hM₁
+    (by omega) (hA.mono (Nat.le_add_right _ _) Subset.rfl Subset.rfl))) i
 
 end DomainSeq
 

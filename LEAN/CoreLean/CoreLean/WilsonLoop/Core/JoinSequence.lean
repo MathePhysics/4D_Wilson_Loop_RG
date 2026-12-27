@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CutSequence
 public import CoreLean.WilsonLoop.Core.LocalisedSequence
 public import CoreLean.WilsonLoop.Core.OuterLayerBonds
 public import CoreLean.WilsonLoop.Core.SiteGraph
@@ -36,6 +37,9 @@ block size `M_c` and the separation `27` when the points of `𝖸` near its comp
   `Ω_{i₀}(𝖸)` the domains are those of the given sequence.
 * `CoreLean.WilsonLoop.DomainSeq.mem_joinSeq_Ω_iff_of_distGE`: at the points of `𝖸` deep enough in
   `𝖸` (outside the collar), the domains, hence the layers, are those of the given sequence.
+* `CoreLean.WilsonLoop.DomainSeq.cutSeq_empty_eq_joinSeq`: the sequence is the cut sequence
+  made minimal on `𝖸` alone (`DomainSeq.cutSeq`), under the hypothesis of the latter
+  (`CoreLean.WilsonLoop.DomainSeq.joinCollar_of_distGE`).
 * `CoreLean.WilsonLoop.DomainSeq.joinCollar_of_forall_notMem`,
   `CoreLean.WilsonLoop.DomainSeq.joinCollar_of_collarIn`: the hypothesis on the collar
   follows from that of the Core (`CoreLean.WilsonLoop.DomainSeq.CollarIn`).
@@ -126,6 +130,18 @@ theorem joinCollar_of_collarIn (hL : 11 ≤ S.L) (hM₁ : M₁ ≤ S.L ^ eMc) {D
   have := minimalDepth_le_four_mul hL hM₁ i₀
   have := Nat.mul_le_mul_right (S.L ^ i₀) hDc
   nlinarith
+
+/-- **The collar hypothesis from that of the cut sequence** (`DomainSeq.cutSeq`): if `Ω_{i₀+1}`
+lies at the distance `ρ_{i₀} + 27 M_c a_{i₀} + 1` from `𝖸ᶜ`, `M₁ ≤ M_c`, then `JoinCollar` holds,
+the depth `t_{i₀}` being at most `ρ_{i₀}` (`minimalDepth_le_two_mul`). -/
+theorem joinCollar_of_distGE (hM₁ : M₁ ≤ S.L ^ eMc)
+    (h : DistGE (S.minimalDepthBound eMc i₀ + (27 * S.L ^ eMc * S.L ^ i₀ + 1)) Yᶜ
+      (D.Ω (i₀ + 1))) :
+    D.JoinCollar eMc M₁ Y i₀ := by
+  refine h.mono ?_ Subset.rfl inter_subset_right
+  have := minimalDepth_le_two_mul (S := S) (eMc := eMc) hM₁ i₀
+  unfold Scales.minimalDepthBound
+  omega
 
 /-- The points of `𝖸 ∩ Ω_{i₀+1}` lie in `Ω_{i₀}(𝖸)`: they are deeper in `𝖸` than its depth. -/
 theorem JoinCollar.mem_minimalDomain (hK : D.JoinCollar eMc M₁ Y i₀) (heMc : eMc ≤ S.mT)
@@ -306,6 +322,18 @@ theorem mem_joinSeq_Ω_iff_of_distGE (hi₀k : i₀ ≤ S.k) {x : Site S.size}
   mem_joinSeq_Ω_iff_of_mem_minimalDomain (mem_minimalDomain_of_distGE (by omega) hx) i
 
 end Join
+
+/-- **The sequence of `lem:join-plaquettes` is the cut sequence made minimal on `𝖸` alone**
+(`DomainSeq.cutSeq` with `B = ∅`; Core, `eq:hole-sequence`): under the hypothesis of the cut
+sequence, for `i₀ ≥ 1`, both are `Ω_i ∩ Ω_{min(i,i₀)}(𝖸)`. -/
+theorem cutSeq_empty_eq_joinSeq (D : DomainSeq S e he R) {eMc M₁ : ℕ} {Y : Finset (Site S.size)}
+    {i₀ : ℕ} (hR : 27 * S.L ^ eMc ≤ R * S.L ^ e) (hM₁ : M₁ ≤ S.L ^ eMc) (heMc_le : eMc ≤ e)
+    (hi₀k : i₀ ≤ S.k)
+    (h : DistGE (S.minimalDepthBound eMc i₀ + (27 * S.L ^ eMc * S.L ^ i₀ + 1)) Yᶜ
+      (D.Ω (i₀ + 1))) (hi₀ : 1 ≤ i₀) :
+    D.cutSeq M₁ Y ∅ i₀ hR hM₁ heMc_le hi₀k h =
+      D.joinSeq eMc M₁ Y i₀ (heMc_le.trans he) heMc_le hR hi₀ (joinCollar_of_distGE hM₁ h) :=
+  DomainSeq.ext (funext fun i ↦ by rw [cutSeq_empty_Ω, joinSeq_Ω])
 
 end DomainSeq
 
