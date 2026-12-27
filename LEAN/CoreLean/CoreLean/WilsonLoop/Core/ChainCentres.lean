@@ -30,7 +30,7 @@ regular near the domains.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.exists_deviationOnLayersLe_firstLink_secondLink`: the
   data of the two links are near the averages of the members.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.exists_isCentreFor_firstLink_secondLink`: one `Z` is
-  a centre of the first link for `U_{n,Λ}` and of the second link for `U_1`.
+  a centre of the first link for `U_{n,Λ}` and of the second link for `U_{1,2}`.
 
 ## Implementation notes
 
@@ -41,9 +41,11 @@ regular near the domains.
 * **The domains.**  The layers of `def:chain-pair` are used for `Y₂` and `Y₃`: the continuation of
   the first configuration is regular near `Y₃` as `Y_3^∼ ⊂ Y ⊂ W⁺ ∪ 𝒵`, and the averages of the
   outer bonds of the second link are taken in the domains of the first one as `Y_2^∼ ⊂ Y_3`.
-* **The regularity of `U_1` near its domain** is that of `U_{1,2}`, which is in `𝔘(B₃ε₁)` of the cut
-  sequence on all of `W⁺` by `thm:minimiser`(i), its data `𝖵^c` being regular there (H1).  So
-  nothing is asked at the boundary of `𝒴`.
+* **`U_1` and `U_{1,2}`.**  The member of the second link is the restriction `U_1` of `U_{1,2}` to
+  the outer region `𝒴`.  The statements are for its continuation `U_{1,2}`
+  (`AreSmallOld.chainCutField`), which is in `𝔘(B₃ε₁)` of the cut sequence on all of `W⁺` by
+  `thm:minimiser`(i), its data `𝖵^c` being regular there (H1).  So nothing is asked at the boundary
+  of `𝒴`.
 * **The numbers.**  `15 N ≤ C'_d` is not in the Core.  It gives `30 N B₃ε ≤ a^v_0`
   (`MinimiserConstants.thirty_mul_B₃_mul_le_a₀v`), and there are such numbers
   (`MinimiserConstants.exists_isChainNumbers_le_Cd'`).
@@ -71,7 +73,7 @@ variable {N : ℕ} [NeZero N] {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : 
 `prop:chain-real`): the field is a continuation of `U_n`, the fields of the boxes are `V^r_Λ`, the
 reference data are `V_0`, and the configurations of the two links are the minimal configurations in
 the axial gauge for the data of the link at `Z`, continued off their supports by the members
-`U_{n,Λ}` and `U_1`.  The radius is `C_dε` and the bound `B₆`. -/
+`U_{n,Λ}` and `U_{1,2}`.  The radius is `C_dε` and the bound `B₆`. -/
 structure RChoice.IsNewBackgroundCentre (ρ : ℓ.RChoice) (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L)
     (hρ : ρ.TreatsSmallOld P) (Kd : BackgroundFieldNumbers) (ε : ℝ) (V W₀ : Data G C.toScales)
     (VΛ Vn : GField G (C.cellNum n)) (Y₂ Y₃ : Finset (Site C.size)) (Z : ℓ.ChainCentre G) :
@@ -160,9 +162,9 @@ theorem chainBoxData_averages_eq (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α�
   · rw [chainBoxData, Data.piecewise_apply_of_notMem hi h₁, Data.averages_apply_of_le _ _ hi,
       H.averages_eq_chainBoxData_of_notMem hK hU hi hb hbW h₁]
 
-/-- **On the inner bonds the data of the second link are the averages of `U_1`** (Core, the proof of
-`prop:chain-real`), for the averages of a continuation of `U_n`: where `𝖵^c` is not given anew, they
-are `𝖵^Λ = V''` (`averages_eq_chainBoxData_of_notMem`).  It is
+/-- **On the inner bonds the data of the second link are the averages of `U_{1,2}`** (Core, the
+proof of `prop:chain-real`), for the averages of a continuation of `U_n`: where `𝖵^c` is not given
+anew, they are `𝖵^Λ = V''` (`averages_eq_chainBoxData_of_notMem`).  It is
 `pairCutData_eq_averages_chainCutField` for the averages with values in `G`. -/
 theorem chainCutData_averages_eq (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG) {U : GField G C.size}
@@ -233,7 +235,7 @@ theorem exists_bondDeviation_averages_chainBoxField_le {r : ℝ} (hr : G.IsLogRa
   rw [← H.chainBoxMember_eq_complexAxialMinimiser hK hS h𝔱 hU hbS]
   exact congrArg _ (extend_of_mem _ _ hbS)
 
-/-- **On the outer bonds of the second link the averages of `U_1` are near those of `U_{n,Λ}`**
+/-- **On the outer bonds of the second link the averages of `U_{1,2}` are near those of `U_{n,Λ}`**
 (Core, `cor:chain-gauged`, `prop:chain-domains`(iii), `eq:member-on-boundary`): there are `c > 0`
 and `A ≥ 1`, depending on `G`, `r_G` and `L` only, such that for `B₃ε₁ ≤ c` and `B₆C_dε₁ ≤ t ≤ c`
 they are within `A t`. -/
@@ -320,7 +322,7 @@ theorem bondCells_subset_newSeqOn_of_notMem_layerBonds
 `Y_2^∼ ⊂ Y_3`, let `B₆C_dε₁ ≤ T` with `A(1 + B₆)T ≤ c`, and let `Z` be formed at the new background
 (`IsNewBackgroundCentre`).  Then the data of the first link deviate from the averages of `U_{n,Λ}`
 by at most `A T`; and if this link is a centre for `U_{n,Λ}`, the data of the second one deviate
-from the averages of `U_1` by at most `A(1 + B₆)T`. -/
+from the averages of `U_{1,2}` by at most `A(1 + B₆)T`. -/
 theorem exists_deviationOnLayersLe_firstLink_secondLink {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n}
       {P : OperationParams} {𝔟 : BoundaryParams C G}, 𝔟.r = r → ∀ {hL : 28 ≤ C.L} {ρ : ℓ.RChoice}
@@ -417,7 +419,7 @@ with `B₃a^v_1 ≤ c` and `15 N ≤ C'_d`.  Let `Y₂, Y₃` be unions of cubes
 the restriction of that of `U_n`, which is given on `W⁺ ∪ 𝒵`.  Let
 `A (B₃ + B₆C_d(1 + B₆))ε₁ ≤ ε` and `C'_dε ≤ a^v_1`, and let `Z` be formed at the new background with
 the radius `C_dε` (`IsNewBackgroundCentre`).  Then the first link of `Z` is a centre for `U_{n,Λ}`
-and the second one for `U_1` (`DomainSeq.IsCentreFor`), whose averages are regular with
+and the second one for `U_{1,2}` (`DomainSeq.IsCentreFor`), whose averages are regular with
 `2L²B₃ε₁`. -/
 theorem exists_isCentreFor_firstLink_secondLink {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n}

@@ -835,9 +835,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.AreSmallOld.firstConfig_univ
   have _ := @Label.AreSmallOld.secondConfig_univ
   have _ := @Label.AreSmallOld.thirdConfig_univ
-  -- the first two configurations at the new background are the members, and the third is the
-  -- background of the term, with the data of lem:label-data-background (prop:chain-real); this uses
-  -- lem:third-link-identity, cor:chain-gauged and thm:minimiser on the supports of the chain
+  -- there is one regular centre of the three links, at which the first two configurations at the
+  -- new background are the members, and the third is the background of the term, with the data of
+  -- lem:label-data-background (prop:chain-real); this uses lem:third-link-identity,
+  -- cor:chain-gauged and thm:minimiser on the supports of the chain
   have _ := @Label.RChoice.ChainHyp.exists_chainConfig_eq
   -- the same with the hypotheses of the chain at the fields in the gauge of the boxes, as far as
   -- they depend on it, and the conclusion at the fields of the term
@@ -846,12 +847,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- lem:cut-source), with the source `𝔧` in the fixed point, and the fixed point exists
   have _ := @Label.RChoice.ChainHyp.thirdLinkForm_eq_solution_chainLiftSource
   have _ := @Label.RChoice.ChainHyp.exists_isFixedPointPair_chainCutField
-  -- the centres of the links of the chain at the new background (def:chain-pair(ii), (v),
-  -- prop:chain-real): the third link, by the centre of the first two and the regular data of the
-  -- label in the components, at numbers with a large `C'_d` and the others small after it
-  have _ := @Label.RChoice.ChainHyp.exists_isCentreFor_thirdLink
-  have _ := @MinimiserConstants.exists_isChainNumbers_le_Cd'
-  have _ := @MinimiserConstants.IsChainNumbers.exists_le
+  -- the numbers of the chain, small enough for one regular centre of its three links
+  have _ := @MinimiserConstants.exists_isChainNumbers_centre
   -- the data of the label in the components are those of the recursion of def:label-data
   have _ := @Label.ChainCentre.HasLabelData.exists_arguments
   -- the members of the chain on a domain (prop:chain-domains), the regular data of the links: the

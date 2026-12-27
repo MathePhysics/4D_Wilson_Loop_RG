@@ -305,6 +305,7 @@ public import CoreLean.WilsonLoop.Core.ChainAtMomentum
 public import CoreLean.WilsonLoop.Core.ChainAtNewBackground
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainAverageStencil
+public import CoreLean.WilsonLoop.Core.ChainCentreExists
 public import CoreLean.WilsonLoop.Core.ChainCentres
 public import CoreLean.WilsonLoop.Core.ChainCollars
 public import CoreLean.WilsonLoop.Core.ChainCutRegular

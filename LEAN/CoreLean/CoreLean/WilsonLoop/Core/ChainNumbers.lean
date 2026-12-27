@@ -28,6 +28,7 @@ of the numbers; here they are chosen together.
   `ε` of regular data with `C'_dε ≤ a^v_1` satisfies `30 N B₃ε ≤ a^v_0`.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsChainNumbers.exists_le`: the numbers chosen last can be
   so small that the links have centres of one radius `C_dε`.
+* `CoreLean.WilsonLoop.MinimiserConstants.exists_isChainNumbers_centre`: the two together.
 
 ## Implementation notes
 
@@ -101,8 +102,9 @@ tests (`HistoryTests.MinimiserSetting`) and not repeated.  Such numbers exist
 structure IsChainNumbers (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput)
     (P : PropagatorNumbers L K.R₂) (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers)
     (c₀ c : ℝ) : Prop extends K.IsExpansionNumbers hr hG P Kc where
-  /-- `thm:background-field` holds on the supports. -/
-  hasSupportBackgroundField : HasSupportBackgroundField K hr hG P Kd
+  /-- `lem:support-moved-minimiser` holds, and with it `thm:background-field` on the supports
+  (`IsChainNumbers.hasSupportBackgroundField`). -/
+  hasSupportMovedMinimiser : HasSupportMovedMinimiser K hr hG Kd
   /-- `B₃ a^v_1 ≤ c₀`. -/
   B₃_mul_a₁v_le : K.B₃ * K.a₁v ≤ c₀
   /-- `c > 0`. -/
@@ -111,6 +113,20 @@ structure IsChainNumbers (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (
   isStageFieldConstant : K.IsStageFieldConstant hr hG c
   /-- `c` is a number for the data of the label at a real pair. -/
   isLabelPairConstant : K.IsLabelPairConstant hr hG c
+
+/-- `thm:background-field` holds on the supports at the numbers of the chain. -/
+theorem IsChainNumbers.hasSupportBackgroundField {K : MinimiserConstants G r L}
+    {hr : G.IsLogRadius r} {hG : G.LieInput} {P : PropagatorNumbers L K.R₂}
+    {Kd : BackgroundFieldNumbers} {Kc : CriticalExpansionNumbers} {c₀ c : ℝ}
+    (h : K.IsChainNumbers hr hG P Kd Kc c₀ c) : HasSupportBackgroundField K hr hG P Kd :=
+  h.hasSupportMovedMinimiser.hasSupportBackgroundField P
+
+/-- The numbers of the chain for one `c₀` are numbers for every other with `B₃ a^v_1 ≤ c₀`. -/
+theorem IsChainNumbers.of_B₃_mul_a₁v_le {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
+    {hG : G.LieInput} {P : PropagatorNumbers L K.R₂} {Kd : BackgroundFieldNumbers}
+    {Kc : CriticalExpansionNumbers} {c₀ c₀' c : ℝ} (h : K.IsChainNumbers hr hG P Kd Kc c₀ c)
+    (hc : K.B₃ * K.a₁v ≤ c₀') : K.IsChainNumbers hr hG P Kd Kc c₀' c :=
+  { h with B₃_mul_a₁v_le := hc }
 
 /-- **The joint choice of the numbers of the chain** (Core, `prop:chain-real`, `sec:constants`), for
 a connected `G` and `L ≥ 3`.  There are a range `R₁`, numbers `Kc` of `lem:critical-expansion`, for
@@ -142,7 +158,7 @@ theorem eventually_isChainNumbers [ConnectedSpace G.carrier] (hr : G.IsLogRadius
             K.IsChainNumbers hr hG P Kd Kc c₀ c := by
   obtain ⟨T, R₁, Kc, a, ha, hpos, hc₄', hmove, hexp⟩ :=
     exists_hasCriticalExpansion_hasExpansionFixedPoint hr hG hL
-  obtain ⟨B₀, hbg⟩ := eventually_hasSupportBackgroundField hr hG hL
+  obtain ⟨B₀, hbg⟩ := eventually_hasSupportMovedMinimiser hr hG hL
   refine ⟨R₁, Kc, a, B₀, ha, hpos.exists_isSmall (by omega), fun c₀ hc₀ ↦ ?_⟩
   filter_upwards [hbg, eventually_holds T,
     eventually_holds ⟨0, 0, fun _ _ ↦ 2 * c₀, fun _ _ ↦ by positivity⟩] with K hK hT hK₀
@@ -150,7 +166,7 @@ theorem eventually_isChainNumbers [ConnectedSpace G.carrier] (hr : G.IsLogRadius
   refine ⟨(hexp K hT).1, fun P hP ↦ ((hexp K hT).2 P hP).2, c₁, hc₁, fun Cd B ↦
     (hK Cd B).imp fun _ h Kd h₁ h₂ h₃ h₄ P hP c hcp hc ↦ ?_⟩
   exact {
-    hasSupportBackgroundField := h Kd h₁ h₂ h₃ h₄ P
+    hasSupportMovedMinimiser := h Kd h₁ h₂ h₃ h₄
     isPos := hpos
     hasCriticalExpansion := ((hexp K hT).2 P hP).1
     c₄'_le := hc₄'
@@ -260,6 +276,38 @@ theorem IsChainNumbers.exists_le {K : MinimiserConstants G r L} {hr : G.IsLogRad
   calc q * ε₁ + α₀ + Kc.B₂ * (Kc.Cpf * α₀ + α₁) + (K.B₃ * (2 * aStar) + 4 * δ)
       ≤ q * c₁ + c₁ + Kc.B₂ * (Kc.Cpf * c₁ + c₁) + (K.B₃ * c₁ + 4 * c₁) := by gcongr
     _ = Q * c₁ := by rw [hQ]; ring
+
+/-- **The numbers of the chain, small enough for its centres** (Core, `prop:chain-real`,
+`sec:constants`, `eq:a-star`), for a connected `G` and `L ≥ 3`: for all `c₀ > 0`, `A > 0` and `t`
+there are numbers at which `thm:minimiser` and the theorems of the chain hold, with `C'_d ≥ t`, a
+radius `a > 0` with `HasExpansionFixedPoint`, and a number `c > 0` of the stages such that for all
+`ε₁, α₀, α₁ ≤ c` there is an `ε` with
+`A ((B₃ + B₆C_d(1 + B₆)²)ε₁ + α₀ + B₂(C_pf α₀ + α₁) + (B₃ + 4)c) ≤ ε` and `C'_dε ≤ a^v_1`.
+It is the condition on `ε` of `Label.RChoice.ChainHyp.exists_chainConfig_eq`.
+
+**What is left for a run.**  The numbers of the operation have to satisfy
+`MinimiserConstants.IsStageSetting` at this `c`: `2a_⋆ ≤ c`, a choice, and `δ'_j ≤ c` at the stages,
+which holds along a run for small couplings
+(`PreCouplingConstants.exists_eventually_isOperationNumbers`, which gives it for a number of
+`lem:stage-coordinates` at most `c`).  That theorem has hypotheses of its own on `K`, so that for a
+run `K` is chosen beyond the thresholds of both, in the form of `eventually_isChainNumbers`.  This
+is not done here.  The bounds of (H1) and (H3) on `ε₁`, `α₀` and `α₁` are upper bounds, which
+positive numbers satisfy (`MinimiserConstants.εStar_pos`,
+`MinimiserConstants.IsExpansionNumbers.exists_isSmall`). -/
+theorem exists_isChainNumbers_centre [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (hL : 3 ≤ L) {c₀ A : ℝ} (hc₀ : 0 < c₀) (hA : 0 < A) (t : ℝ) :
+    ∃ (K : MinimiserConstants G r L) (P : PropagatorNumbers L K.R₂) (Kd : BackgroundFieldNumbers)
+      (Kc : CriticalExpansionNumbers) (c a : ℝ), K.IsMinimalOrbit hr hG ∧
+      K.IsChainNumbers hr hG P Kd Kc c₀ c ∧ 0 < a ∧ HasExpansionFixedPoint K hr hG P Kc a ∧
+      t ≤ Kd.Cd' ∧ ∀ {ε₁ α₀ α₁ : ℝ}, ε₁ ≤ c → α₀ ≤ c → α₁ ≤ c →
+        ∃ ε, A * ((K.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆) ^ 2) * ε₁ + α₀ + Kc.B₂ * (Kc.Cpf * α₀ + α₁) +
+          (K.B₃ + 4) * c) ≤ ε ∧ Kd.Cd' * ε ≤ K.a₁v := by
+  obtain ⟨K, P, Kd, Kc, c, a, hK, hN, ha, hfix, ht⟩ := exists_isChainNumbers_le_Cd' hr hG hL hc₀ t
+  obtain ⟨c₁, -, -, hN₁, h⟩ := hN.exists_le hA
+  refine ⟨K, P, Kd, Kc, c₁, a, hK, hN₁, ha, hfix, ht, fun h₁ h₂ h₃ ↦ ?_⟩
+  obtain ⟨ε, hε, hεa⟩ := h h₁ h₂ h₃ (mul_div_cancel₀ c₁ two_ne_zero).le le_rfl
+  refine ⟨ε, le_of_eq_of_le ?_ hε, hεa⟩
+  ring
 
 end MinimiserConstants
 

@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ChainAtNewBackground
+public import CoreLean.WilsonLoop.Core.ChainCentreExists
 public import CoreLean.WilsonLoop.Core.ChainRegularGauge
 
 /-!
@@ -21,10 +21,12 @@ is transformed by it.
 ## Implementation notes
 
 * **What is asked in the gauge of the boxes** is what depends on it: the regularity of `𝖵^c` and
-  `U_{1,2} ∈ 𝔘(α₀)` (`RChoice.ChainCutHyp`), the bound `α₁` of `lem:third-link-identity`, the
-  centres of the second and the third link, and the data of the label.  For the data of the label
-  the transformation of `MinimiserConstants.IsStageFieldConstant.exists_gauge_boxes` gives
-  `LabelDataHyp`.
+  `U_{1,2} ∈ 𝔘(α₀)` (`RChoice.ChainCutHyp`), the bound `α₁` of `lem:third-link-identity`, and the
+  data of the label.  For the data of the label the transformation of
+  `MinimiserConstants.IsStageFieldConstant.exists_gauge_boxes` gives `LabelDataHyp`.
+* **The centre** is the one of the transformed data.  It exists by the same theorem as for the
+  data of the term (`RChoice.ChainHyp.exists_isCentreFor_links`), which is for any fields with the
+  hypotheses.
 * **The member `U_1`** stays that of the transformed data: it is not the transform of `U_1` for the
   data of the term.  It is a configuration inside the chain; the first and the last one do not
   mention it.
@@ -49,18 +51,19 @@ open SupportField
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
 /-- **The chain at the new background, in the gauge of the boxes** (Core, `prop:chain-real` with the
-gauge of `prop:chain-regular`): there is `c > 0`, depending on `G`, `r` and `L`, with the following
-property.  Let `v` be a gauge transformation which is trivial off the boxes `Λ_𝒳`.  Let the
-hypotheses on `U_n`, `U_{n,Λ}` and `B_1` (`ChainInvariantHyp`) and those of
+gauge of `prop:chain-regular`): there are `c > 0` and `A ≥ 1`, depending on `G`, `r_G` and `L`, with
+the following property.  Let `v` be a gauge transformation which is trivial off the boxes `Λ_𝒳`.
+Let the hypotheses on `U_n`, `U_{n,Λ}` and `B_1` (`ChainInvariantHyp`) and those of
 `lem:third-link-identity` but for the bound `α₁` hold at the data `V''`, `𝖵^{(0)}` of the term, and
 those on `U_{1,2}` (`ChainCutHyp`) and the bound `α₁` at `V''^v`, `𝖵^{(0)v}`.  Under the other
-hypotheses of `ChainHyp.exists_chainConfig_eq` at the transformed data, `c₃` is the restriction of
-`U_{n,Λ}`, the member of the term itself, `c₂` that of `U_1` for `V''^v`, and `c₁` that of the
-transform of the background `U^{(0)}_n` of the term by `v` at the centres of the blocks. -/
+hypotheses of `ChainHyp.exists_chainConfig_eq` at the transformed data there is a centre of the
+chain, formed at the new background of these data, at which `c₃` is the restriction of `U_{n,Λ}`,
+the member of the term itself, `c₂` that of `U_1` for `V''^v`, and `c₁` that of the transform of the
+background `U^{(0)}_n` of the term by `v` at the centres of the blocks. -/
 theorem RChoice.exists_chainConfig_gauge_eq {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
-    ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
-      {𝔫 : StageNumbers C G}, 𝔫.cubeTest.r = r → ∀ {hL : 28 ≤ C.L} {ρ : ℓ.RChoice}
-      {hρ : ρ.TreatsSmallOld P.toOperationParams}
+    ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n}
+      {P : ROperationParams} {𝔫 : StageNumbers C G}, 𝔫.cubeTest.r = r → ∀ {hL : 28 ≤ C.L}
+      {ρ : ℓ.RChoice} {hρ : ρ.TreatsSmallOld P.toOperationParams}
       {K' : MinimiserConstants G 𝔫.toBoundaryParams.r C.L} {Kd : BackgroundFieldNumbers}
       {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ α₁' c' : ℝ} {V W₀ V₀ : Data G C.toScales}
       {VΛ Vn : GField G (C.cellNum n)} {eMc : ℕ} {v : Site C.size → G.carrier},
@@ -79,70 +82,60 @@ theorem RChoice.exists_chainConfig_gauge_eq {r : ℝ} (hr : G.IsLogRadius r) (L 
       0 < α₀ → 0 ≤ α₁ → n ≠ 0 →
       -- the theorems at the numbers, and the numbers of the operation
       ∀ {PN : PropagatorNumbers C.L K'.R₂},
-      K'.IsChainNumbers 𝔫.cubeTest.hr 𝔫.cubeTest.hG PN Kd K c c' →
+      K'.IsChainNumbers 𝔫.cubeTest.hr 𝔫.cubeTest.hG PN Kd K c c' → 15 * N ≤ Kd.Cd' →
       K'.IsStageSetting 𝔫.cubeTest.hr 𝔫.cubeTest.hG eMc c' 𝔫 P n →
-      -- the domains, and the averages of the members
-      ∀ {Y₁ Y₂ Y₃ : Finset (Site C.size)},
-      ℓ.IsChainDomains 𝔫.toBoundaryParams ρ.treated Y₁ Y₂ Y₃ →
-      ∀ {ε ε₂ ε₃ : ℝ} {Z : ℓ.ChainCentre G},
-      (hρ.newSeqOn 𝔫.toBoundaryParams hL Y₃).IsCentreFor 𝔫.cubeTest.hr 𝔫.cubeTest.hG
-        (Y₃ ∩ ℓ.chainNewSupport ρ.treated) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
-        (hρ.firstLink 𝔫.toBoundaryParams hL Z) (hρ.chainBoxField 𝔫.toBoundaryParams hL V VΛ) ε₃ →
-      (hρ.outerSeqOn 𝔫.toBoundaryParams hL Y₂).IsCentreFor 𝔫.cubeTest.hr 𝔫.cubeTest.hG
-        (Y₂ ∩ (ℓ.chainOuterRegion P.toOperationParams ρ.treated ∩ ℓ.supportPlus))
-        𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v (hρ.secondLink 𝔫.toBoundaryParams hL Z)
-        (hρ.chainCutField 𝔫.toBoundaryParams hL (V.gauge v) W₀) ε₂ →
-      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreFor 𝔫.cubeTest.hr 𝔫.cubeTest.hG
-        (Y₁ ∩ ℓ.chainNewSupport ρ.treated) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
-        (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams Y₁ Z)
-        (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 (V₀.gauge v)) ε →
+      -- the domains, and the size of the data
+      ∀ {Y₁ Y₂ Y₃ Y : Finset (Site C.size)},
+      ℓ.IsChainDomains 𝔫.toBoundaryParams ρ.treated Y₁ Y₂ Y₃ Y → Y ⊆ ℓ.chainNewSupport ρ.treated →
+      ∀ {ε : ℝ}, A * ((K'.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆) ^ 2) * ε₁ + α₀ +
+        K.B₂ * (K.Cpf * α₀ + α₁) + (K'.B₃ + 4) * c') ≤ ε → Kd.Cd' * ε ≤ 𝔫.cubeTest.a₁v →
       -- the fields of the term in the components
       ∀ {U : GField G C.size},
       restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔫.toBoundaryParams hL hρ V Vn →
       ∀ {R : SignedPerm (Fin 4)} {s : ℝ} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
         {Θ : Finset (C.pi n ℓ.ord_le).Idx → (j : ℕ) → Form1 N (C.cellNum j)}
-        {ZX : ∀ X, ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG},
+        {F : Data G C.toScales},
       (∀ X ∈ ℓ.componentsIn ρ.treated Y₁,
         ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
           (ℓ.treatedBox P.toOperationParams X),
             ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V₀ P.depth n b.1 b.2 =
               V n b.1 b.2) →
       (∀ X (hX : X ∈ ℓ.componentsIn ρ.treated Y₁),
-        (hρ X (mem_componentsIn.1 hX).1).LabelDataHyp hL 𝔫 R s (V₀.gauge v) Z.oldField (Θ X)
+        (hρ X (mem_componentsIn.1 hX).1).LabelDataHyp hL 𝔫 R s (V₀.gauge v) F (Θ X)
           (ℓ.boxPairReferenceAt P X 𝔫 R s (z X) (C.complexAverages U.toConfig n))) →
-      (∀ X (hX : X ∈ ℓ.componentsIn ρ.treated Y₁),
-        (hρ X (mem_componentsIn.1 hX).1).IsLabelDataCentre hL 𝔫 (V₀.gauge v) Z.oldField
-          (C.complexAverages U.toConfig n)
-          (ℓ.boxPairReferenceAt P X 𝔫 R s (z X) (C.complexAverages U.toConfig n)) (ZX X)) →
-      -- the arguments
-      ∀ {A : ℓ.ChainArguments N},
-      ρ.IsNewBackgroundArguments 𝔫.toBoundaryParams hL hρ Kd K ε₁ α₁ (V.gauge v) W₀ (V₀.gauge v)
-        VΛ Vn U A →
-      A.HasLabelData (𝒳 := ℓ.componentsIn ρ.treated Y₁) (fun X hX ↦ hρ X (mem_componentsIn.1 hX).1)
-        hL 𝔫 ZX (fun X ↦ (ZX X).data.toComplex) (fun X ↦ (ZX X).coord.toForms) →
-      (∀ b ∈ bondsIn (Y₃ ∩ ℓ.chainNewSupport ρ.treated),
-        hρ.firstConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₃ Z A b.1 b.2 =
-          hρ.chainBoxField 𝔫.toBoundaryParams hL V VΛ b.1 b.2) ∧
-      (∀ b ∈ bondsIn (Y₂ ∩ (ℓ.chainOuterRegion P.toOperationParams ρ.treated ∩ ℓ.supportPlus)),
-        hρ.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A b.1 b.2 =
-          hρ.chainCutField 𝔫.toBoundaryParams hL (V.gauge v) W₀ b.1 b.2) ∧
-      ∀ b ∈ bondsIn (Y₁ ∩ ℓ.chainNewSupport ρ.treated),
-        hρ.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z A b.1 b.2 =
-          (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V₀).gauge (ℓ.toDomainSeq.cellGauge v) b.1 b.2 := by
-  obtain ⟨c, hc, h⟩ := ChainHyp.exists_chainConfig_eq hr L
-  refine ⟨c, hc, fun {C} hCL {n ℓ P 𝔫} h𝔫 {hL ρ hρ K' Kd K ε₁ α₀ α₁ α₁' c' V W₀ V₀ VΛ Vn eMc v} hv
-    H H₀ Hc hα hK hα₀ hα₁ hn {PN} hN hO {Y₁ Y₂ Y₃} hY {ε ε₂ ε₃ Z} hZ₃ hZ₂ hZ₁ {U} hU
-    {R s z Θ ZX} hV hD hZX {A} hA hAX ↦ ?_⟩
+      -- the centre and the arguments
+      ∃ (ZX : ∀ X, ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG) (Z : ℓ.ChainCentre G),
+        ρ.IsNewBackgroundChainCentre 𝔫 hL hρ Kd ε (V.gauge v) W₀ (V₀.gauge v) F VΛ Vn U R s z Y₁ Y₂
+          Y₃ ZX Z ∧
+        ∀ {A : ℓ.ChainArguments N},
+        ρ.IsNewBackgroundArguments 𝔫.toBoundaryParams hL hρ Kd K ε₁ α₁ (V.gauge v) W₀ (V₀.gauge v)
+          VΛ Vn U A →
+        A.HasLabelData (𝒳 := ℓ.componentsIn ρ.treated Y₁)
+          (fun X hX ↦ hρ X (mem_componentsIn.1 hX).1) hL 𝔫 ZX (fun X ↦ (ZX X).data.toComplex)
+            (fun X ↦ (ZX X).coord.toForms) →
+        (∀ b ∈ bondsIn (Y₃ ∩ ℓ.chainNewSupport ρ.treated),
+          hρ.firstConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₃ Z A b.1 b.2 =
+            hρ.chainBoxField 𝔫.toBoundaryParams hL V VΛ b.1 b.2) ∧
+        (∀ b ∈ bondsIn (Y₂ ∩ (ℓ.chainOuterRegion P.toOperationParams ρ.treated ∩ ℓ.supportPlus)),
+          hρ.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A b.1 b.2 =
+            hρ.chainCutField 𝔫.toBoundaryParams hL (V.gauge v) W₀ b.1 b.2) ∧
+        ∀ b ∈ bondsIn (Y₁ ∩ ℓ.chainNewSupport ρ.treated),
+          hρ.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z A b.1 b.2 =
+            (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V₀).gauge (ℓ.toDomainSeq.cellGauge v) b.1 b.2 := by
+  obtain ⟨c, A, hc, hA, h⟩ := ChainHyp.exists_chainConfig_eq hr L
+  refine ⟨c, A, hc, hA, fun {C} hCL {n ℓ P 𝔫} h𝔫 {hL ρ hρ K' Kd K ε₁ α₀ α₁ α₁' c' V W₀ V₀ VΛ Vn eMc
+    v} hv H H₀ Hc hα hK hα₀ hα₁ hn {PN} hN hCd hO {Y₁ Y₂ Y₃ Y} hY hYW {ε} hAε hε {U} hU
+    {R s z Θ F} hV hD ↦ ?_⟩
   have H' := (H.gauge hv).chainHyp Hc hK
   have hε₁ := H'.ε₁_le_a₁v
   obtain ⟨W, hW⟩ := H.isOfMinimiser.exists_support_toDomainSeq_eq_supportPlus ℓ
   have HU := (hW ▸ H.isOfMinimiser.minimiserHyp hO.minimiserSetting.isMinimalOrbit
     𝔫.toBoundaryParams.eMc_le_eM _ W).toMinimiserUniquenessHyp
   have hbox := hρ.chainBoxField_gauge 𝔫.toBoundaryParams hL hv V VΛ
-  have h' := h hCL h𝔫 H' (H₀.gauge HU hε₁ v hα) hα₀ hα₁ hn hN hO hY (hbox ▸ hZ₃) hZ₂ hZ₁
+  have h' := h hCL h𝔫 H' (H₀.gauge HU hε₁ v hα) hα₀ hα₁ hn hN hCd hO hY hYW hAε hε
     (hU.trans (chainNewMember_gauge 𝔫.toBoundaryParams hL hρ (fun x hx ↦ hv x fun hx' ↦
       hx (hρ.treatedBoxRegion_subset_treatedRegion hx')) V Vn).symm)
-    (fun X hX b hb ↦ ?_) hD hZX hA hAX
+    (fun X hX b hb ↦ ?_) hD
   · have hbg : ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 (V₀.gauge v) =
         (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V₀).gauge (ℓ.toDomainSeq.cellGauge v) :=
       backgroundField_gauge HU (H₀.isRegularData.mono hε₁) v

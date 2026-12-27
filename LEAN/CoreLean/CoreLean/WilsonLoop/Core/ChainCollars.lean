@@ -8,14 +8,15 @@ public import CoreLean.WilsonLoop.Core.ChainDomains
 
 The domains `Y₁, Y₂, Y₃, Y` of `def:chain-pair` of the Core
 (`Continuum Limit Drafts/BALABAN_CORE.tex`) lie in each other with a layer of cubes to spare.  The
-statements on the values of the chain (`Core/ChainAtNewBackground.lean`) use the inclusions only
-(`Label.IsChainDomains`).  The layers are what the regular centres of its links need: the minimal
-configuration of a link is continued to a neighbourhood of its support, and the averages on the
-outer bonds of a link are taken where the next configuration is given.
+statements on the values of the chain (`Core/ChainAtNewBackground.lean`) use the inclusions only.
+The layers are what the regular centres of its links need: the minimal configuration of a link is
+continued to a neighbourhood of its support, and the averages on the outer bonds of a link are taken
+where the next configuration is given.
 
 ## Main definitions
 
 * `CoreLean.WilsonLoop.Label.HasChainCollars`: the condition of `def:chain-pair` on the layers.
+* `CoreLean.WilsonLoop.Label.IsChainDomains`: the domains `Y₁, Y₂, Y₃, Y` of `def:chain-pair`.
 
 ## Main statements
 
@@ -114,6 +115,44 @@ structure HasChainCollars (ℓ : Label C n) (𝔟 : BoundaryParams C G)
   second : (C.pi n ℓ.ord_le).enlargeSites 1 Y₂ ⊆ Y₃
   /-- `Y_3^∼ ⊂ Y`. -/
   third : (C.pi n ℓ.ord_le).enlargeSites 1 Y₃ ⊆ Y
+
+namespace HasChainCollars
+
+variable {ℓ : Label C n} {𝔟 : BoundaryParams C G} {Y₁ Y₂ Y₃ Y : Finset (Site C.size)}
+
+/-- `Y₁ ⊆ Y₂`. -/
+theorem subset₁₂ (h : ℓ.HasChainCollars 𝔟 Y₁ Y₂ Y₃ Y) : Y₁ ⊆ Y₂ :=
+  h.first.elim (fun h ↦ (CubeGrid.subset_enlargeSites _ 1 _).trans h.2)
+    fun h ↦ (CubeGrid.subset_enlargeSites _ 1 _).trans h.2.1
+
+/-- `Y₂ ⊆ Y₃`. -/
+theorem subset₂₃ (h : ℓ.HasChainCollars 𝔟 Y₁ Y₂ Y₃ Y) : Y₂ ⊆ Y₃ :=
+  (CubeGrid.subset_enlargeSites _ 1 _).trans h.second
+
+/-- `Y₁` is a union of cubes of the side `L M_c a_n`, for either grid, as `M ≥ L² M_c`. -/
+theorem isUnion₁ (h : ℓ.HasChainCollars 𝔟 Y₁ Y₂ Y₃ Y) :
+    (C.grid (𝔟.eMc + 1 + n) (𝔟.eMc_add_one_add_le ℓ.ord_le)).IsUnion Y₁ := by
+  have := 𝔟.eMc_add_two_le
+  exact h.first.elim (fun h ↦ h.1.of_dvd (Scales.grid_side_dvd _ _ (by omega)))
+    fun h ↦ h.1.of_dvd (Scales.grid_side_dvd _ _ (by omega))
+
+end HasChainCollars
+
+/-- **The domains of the chain at a pair** (Core, `def:chain-pair`) for the treated components `𝒳`:
+`Y₁` is a union of cubes of `π_n` or of the finer grid, `Y₂` and `Y₃` are unions of cubes of `π_n`,
+there are layers of cubes between them and `Y` (`HasChainCollars`), and `Y₁` contains the components
+which it meets.  The Core asks that `Y₁` be connected and that all domains have the last property.
+Neither is needed. -/
+structure IsChainDomains (ℓ : Label C n) (𝔟 : BoundaryParams C G)
+    (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (Y₁ Y₂ Y₃ Y : Finset (Site C.size)) : Prop extends
+    ℓ.HasChainCollars 𝔟 Y₁ Y₂ Y₃ Y where
+  /-- `Y₂` is a union of cubes of `π_n`. -/
+  isUnion₂ : (C.pi n ℓ.ord_le).IsUnion Y₂
+  /-- `Y₃` is a union of cubes of `π_n`. -/
+  isUnion₃ : (C.pi n ℓ.ord_le).IsUnion Y₃
+  /-- `Y₁` contains the treated components which it meets. -/
+  unionSites_subset : ∀ X ∈ 𝒳, ((C.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty →
+    (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁
 
 /-- **The sites near `Y₁` lie in the domains of the minimal sequence of `Y₂`** (Core,
 `def:chain-pair`), for the orders `m ≤ n` and the sites within `2a_n` of `Y₁`: by the layer of cubes

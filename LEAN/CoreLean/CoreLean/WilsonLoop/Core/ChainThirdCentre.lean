@@ -19,9 +19,9 @@ By `exists_isCentreFor_localisedSeq` two things are needed.
 
 * **The regular data of the link are near the averages of `U^{(0)}_n`.**  On the inner bonds they
   are the data `𝖵^{(0)}` of the label, which are these averages.  On the outer bonds they are the
-  averages of the field `U_1^c` of the second centre.  This field is near `U_1`, which is `U_{1,2}`
-  there, and `U^{(0)}_n = 𝒢(𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2}); U_{1,2})` by `lem:third-link-identity`,
-  with a form of at most `B₂(C_pf α₀ + α₁)`.
+  averages of the field `U_1^c` of the second centre.  This field is near `U_{1,2}`, and
+  `U^{(0)}_n = 𝒢(𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2}); U_{1,2})` by `lem:third-link-identity`, with a form
+  of at most `B₂(C_pf α₀ + α₁)`.
 * **`U^{(0)}_n` is regular near the domain.**  On `W⁺` it is in `𝔘(B₃ε₁)` by `thm:minimiser`(i).  In
   a treated component off `W⁺` it is the datum `V₀` of the layer `0`, which is regular by
   `lem:label-data-real`(i) at the new background (`Core/LabelDataRegular.lean`).
@@ -31,7 +31,7 @@ By `exists_isCentreFor_localisedSeq` two things are needed.
 * `CoreLean.WilsonLoop.Label.RChoice.ThirdLinkHyp.restrict_backgroundField_mem_regularFields`: the
   second point.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.exists_bondDeviation_averages_backgroundField_le`:
-  the averages of `U^{(0)}_n` and of `U_1` on the outer bonds.
+  the averages of `U^{(0)}_n` and of `U_{1,2}` on the outer bonds.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.exists_isCentreFor_thirdLink_of_plaqDev_le`: the
   centre, if the datum of the label is regular in the components.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.exists_isCentreFor_thirdLink`: the centre, for the
@@ -238,7 +238,7 @@ theorem RChoice.ChainHyp.thirdLinkForm_bounds
   exact hN.hasCriticalExpansion.expansionFormOn_bounds hN.isMoveSmall hN.isPos.Cpf_nonneg
     hN.isPos.B₂_nonneg hX μ x
 
-/-- **On the outer bonds of the third link the averages of `U_1` are near those of `U^{(0)}_n`**
+/-- **On the outer bonds of the third link the averages of `U^{(0)}_n` are near those of `U_{1,2}`**
 (Core, `lem:third-link-identity`, `lem:gauged-bound`, `def:chain-pair`(v)): there are `c > 0` and
 `A ≥ 1`, depending on `G`, `r_G` and `L` only, such that for `B₃ε₁ ≤ c`, `α₀ ≤ c` and
 `B₂(C_pf α₀ + α₁) ≤ t ≤ c` they are within `A t`, at the bonds of the sequence of the label
@@ -351,8 +351,8 @@ theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink_of_plaqDev_le {r : ℝ} (h
       0 < α₀ → 0 ≤ α₁ → n ≠ 0 → K'.IsMinimalOrbit 𝔟.hr 𝔟.hG →
       K'.IsExpansionNumbers 𝔟.hr 𝔟.hG PN K → HasSupportBackgroundField K' 𝔟.hr 𝔟.hG PN Kd →
       𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG → K'.B₃ * 𝔟.a₁v ≤ c → 15 * N ≤ Kd.Cd' →
-      ∀ {Y₁ Y₂ Y₃ Y : Finset (Site C.size)}, ℓ.IsChainDomains 𝔟 ρ.treated Y₁ Y₂ Y₃ →
-      ℓ.HasChainCollars 𝔟 Y₁ Y₂ Y₃ Y → Y ⊆ ℓ.chainNewSupport ρ.treated → ∀ {ε η : ℝ}, 0 ≤ η →
+      ∀ {Y₁ Y₂ Y₃ Y : Finset (Site C.size)}, ℓ.IsChainDomains 𝔟 ρ.treated Y₁ Y₂ Y₃ Y →
+      Y ⊆ ℓ.chainNewSupport ρ.treated → ∀ {ε η : ℝ}, 0 ≤ η →
       A * ((K'.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆) ^ 2) * ε₁ + α₀ + K.B₂ * (K.Cpf * α₀ + α₁) + η) ≤ ε →
       Kd.Cd' * ε ≤ 𝔟.a₁v →
       ∀ {Z : ℓ.ChainCentre G}, ρ.IsNewBackgroundCentre 𝔟 hL hρ Kd ε V W₀ VΛ Vn Y₂ Y₃ Z →
@@ -391,8 +391,9 @@ theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink_of_plaqDev_le {r : ℝ} (h
       linarith, by linarith⟩
   refine ⟨min (min c₀ c₁) (min (min c₂ c₃) (min c₄ (1 / 2))), A, by positivity, hA₁.trans hA₁A, ?_⟩
   intro C hCL n ℓ P 𝔟 h𝔟 hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ V₀ VΛ Vn H H₀ PN hα₀ hα₁ hn hK hN hS h𝔱 hBc
-    hCd Y₁ Y₂ Y₃ Y hD hY hYW ε η hη hAε hε Z hZ hZ₁ hF hlabel hreg
+    hCd Y₁ Y₂ Y₃ Y hD hYW ε η hη hAε hε Z hZ hZ₁ hF hlabel hreg
   subst h𝔟
+  have hY := hD.toHasChainCollars
   have hO := H.isOfMinimiser
   simp only [le_min_iff] at hBc
   obtain ⟨⟨hBc₀, hBc₁⟩, ⟨hBc₂, hBc₃⟩, hBc₄, hBc₅⟩ := hBc
@@ -535,8 +536,7 @@ theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink {r : ℝ} (hr : G.IsLogRad
       K'.IsStageSetting 𝔫.cubeTest.hr 𝔫.cubeTest.hG eMc c' 𝔫 P n →
       -- the domains
       ∀ {Y₁ Y₂ Y₃ Y : Finset (Site C.size)},
-      ℓ.IsChainDomains 𝔫.toBoundaryParams ρ.treated Y₁ Y₂ Y₃ →
-      ℓ.HasChainCollars 𝔫.toBoundaryParams Y₁ Y₂ Y₃ Y → Y ⊆ ℓ.chainNewSupport ρ.treated →
+      ℓ.IsChainDomains 𝔫.toBoundaryParams ρ.treated Y₁ Y₂ Y₃ Y → Y ⊆ ℓ.chainNewSupport ρ.treated →
       ∀ {ε : ℝ}, A * ((K'.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆) ^ 2) * ε₁ + α₀ +
         K.B₂ * (K.Cpf * α₀ + α₁) + (K'.B₃ * (2 * P.aStar) + 4 * P.δ' (P.oldOrder n))) ≤ ε →
       Kd.Cd' * ε ≤ 𝔫.cubeTest.a₁v →
@@ -581,7 +581,7 @@ theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink {r : ℝ} (hr : G.IsLogRad
   refine ⟨min c₁ (min c₂ c₃), A₁ * A₂, A₂, by positivity, one_le_mul_of_one_le_of_one_le hA₁ hA₂,
     hA₂, ?_⟩
   intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd K ε₁ α₀ α₁ c' V W₀ V₀ VΛ Vn eMc H H₀ hα₀ hα₁ hn PN hN hCd hO
-    Y₁ Y₂ Y₃ Y hD hY hYW ε hAε hε Z hZ hZ₁ R s z Θ ZX hV hDX hZX hZl
+    Y₁ Y₂ Y₃ Y hD hYW ε hAε hε Z hZ hZ₁ R s z Θ ZX hV hDX hZX hZl
   subst h𝔫 hCL
   have hK := hO.minimiserSetting.isMinimalOrbit
   have h𝔱 := hO.usesMeanTransports
@@ -634,7 +634,7 @@ theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink {r : ℝ} (hr : G.IsLogRad
     exact hstage
   rw [← hw]
   refine hcentre rfl rfl H H₀ hα₀ hα₁ hn hK hN.toIsExpansionNumbers hN.hasSupportBackgroundField h𝔱
-    hBc.1 hCd hD hY hYW (η := A₂ * w) (mul_nonneg (by linarith) hw₀) (hx ▸ hxw) hε hZ hZ₁
+    hBc.1 hCd hD hYW (η := A₂ * w) (mul_nonneg (by linarith) hw₀) (hx ▸ hxw) hε hZ hZ₁
     (hρ.oldField_eq_of_labelDataHyp hDX) (fun X hX i hi b hb hbX ↦ ?_) fun X hX p hp hpΩ ↦ ?_
   · rw [hZl X hX, (hZX X hX).coord_eq, (hrec X hX).data_zero_eq i hi b hb hbX]
   · exact (hrec X hX).plaqDev_background_le (hw ▸ hlabel hO.minimiserSetting hO.κs_pos hO.κs_le hac
