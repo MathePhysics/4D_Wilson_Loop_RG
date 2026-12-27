@@ -1632,6 +1632,7 @@ public import CoreLean.WilsonLoop.Core.StageCubes
 public import CoreLean.WilsonLoop.Core.StageData
 public import CoreLean.WilsonLoop.Core.StageDataTests
 public import CoreLean.WilsonLoop.Core.StageDeviation
+public import CoreLean.WilsonLoop.Core.StageEarlierTests
 public import CoreLean.WilsonLoop.Core.StageGaugeAction
 public import CoreLean.WilsonLoop.Core.StageGaugeActionOfLabel
 public import CoreLean.WilsonLoop.Core.StageGaugeGroups

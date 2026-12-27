@@ -20,7 +20,8 @@ scales `j` and `j + 1` in the part of `X` which the stage treats.  Its condition
 `eq:preparatory-conditions`, hold at small couplings, and `prop:preparatory` is the proposition for
 such couplings.
 
-This file states the first and proves the second from it.
+This file forms the statement of the first (`MinimiserConstants.IsPreparatoryConstants`), proved in
+`Core/StageEarlierTests.lean`, and proves the second from it.
 
 ## Main definitions
 
@@ -33,8 +34,6 @@ This file states the first and proves the second from it.
 
 ## Main statements
 
-* `MinimiserConstants.eventually_exists_isPreparatoryConstants`: `prop:preparatory-tests`, without
-  proof.
 * `AdmissibleConstants.exists_isPreparatorySmall`: `eq:preparatory-conditions` at small couplings.
 * `MinimiserConstants.IsPreparatoryConstants.exists_earlierTestsPass`: `prop:preparatory`.
 
@@ -235,22 +234,6 @@ def MinimiserConstants.IsPreparatoryConstants (K : MinimiserConstants G r L)
       hX.stageFactor hL 𝔫 m hm W ≠ 0 → hX.stageDeviationTest hL 𝔫 m hm W ≠ 0 →
       ℓ.stageOuterTest X 𝔫 (P.oldOrder n + m) hm (fun μ y ↦ val (A' (μ, y))) ≠ 0 →
       hX.EarlierTestsPass hL 𝔫 (a.cascadeThreshold S.L ĝ (P.oldOrder n + m)) m hm W A'
-
-/-- **The tests of a stage imply the earlier ones** (Core, `prop:preparatory-tests`): for a compact
-connected group and `L ≥ 28`, the numbers `K` of `thm:minimiser` beyond some thresholds have a rate
-`δ > 0` such that for every large block size `M_c = L^{eMc}` there are a bound `a₀ > 0` of `a_⋆`
-(the Core's `a_∘`) and a constant `A ≥ 1`, and for every `a_⋆ ≤ a₀` a number `c > 0`, with which the
-proposition holds (`IsPreparatoryConstants`).
-
-`sorry`: statement only.  The Core's proof compares `U^{(m)}_{n,X}` and the minimisers of the cubes
-with `U^{(m+1)}_{n,X}` by `lem:two-minimisers`, `lem:cube-comparison` and `lem:two-averages`; the
-data differ by the field of the stage, which the test `χ'_j` bounds. -/
-theorem MinimiserConstants.eventually_exists_isPreparatoryConstants [ConnectedSpace G.carrier]
-    (hr : G.IsLogRadius r) (hG : G.LieInput) (hL : 28 ≤ L) :
-    ∀ᶠ K in orbitRegime L hr hG, ∃ δ > (0 : ℝ), ∀ᶠ eMc in atTop, ∃ a₀ > (0 : ℝ), ∃ A ≥ (1 : ℝ),
-      ∀ aStar : ℝ, 0 < aStar → aStar ≤ a₀ → ∃ c > (0 : ℝ),
-        K.IsPreparatoryConstants hr hG eMc aStar A δ c := by
-  sorry
 
 /-! ### Small couplings -/
 

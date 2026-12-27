@@ -687,16 +687,7 @@ theorem coreAttachments : True := by
   have _ := @MinimiserConstants.eventually_exists_isBoxPairConstants
   -- the four objects of the box at a pair are holomorphic
   have _ := @CubeTestParams.IsBoxPairDefined.analyticAt_boxPairReference.{0}
-  -- lem:cube-comparison, lem:two-averages, with their numbers, for prop:preparatory-tests
-  have _ := @MinimiserConstants.TwoMinimisersComparison.cubeComparison
-  have _ := @MinimiserConstants.exists_forall_isCubeComparisonSmall
-  have _ := @MinimiserConstants.IsMinimalOrbit.exists_forall_twoAveragesComparison
-  have _ := @MinimiserConstants.exists_forall_isTwoAveragesSmall
-  -- the tests of a stage imply the earlier ones (prop:preparatory)
-  have _ := @MinimiserConstants.exists_stageNewBackground
-  have _ := @Label.IsSmallOld.StageNewBackground.cascadeFunction_eq_one
-  have _ := @Label.IsSmallOld.StageNewBackground.test_le
-  have _ := @Label.IsSmallOld.StageNewBackground.test_succ_le
+  -- the tests of a stage imply the earlier ones (prop:preparatory-tests, prop:preparatory)
   have _ := @MinimiserConstants.eventually_exists_isPreparatoryConstants
   have _ := @MinimiserConstants.IsPreparatoryConstants.exists_earlierTestsPass
   trivial
