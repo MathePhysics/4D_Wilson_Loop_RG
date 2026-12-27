@@ -180,13 +180,12 @@ variable [Fintype κ] {F} {c : DressedLoopConstants Λ} {b : DressedLoopBounds} 
 
 /-- **[WL] `prop:rooted-sums`(i), the old sum** (`sorry`): at a cube `Δ` of `π_{k+1}`,
 `Σ_{W at Δ} ‖Y_W‖_{(k)} e^{(ν/16) σ(W)} ≤ K_box 𝖤_k`, the sum over the groups of the term whose
-cube set contains `Δ`.  The loops are read at the steps `k` and `k + 1` (`IsStepLoops`, from
-`lem:stopping-index`), with the chord–arc bound `Λ` of the class and `L ≥ 81 Λ`. -/
+cube set contains `Δ`.  The loops are read at the step `k + 1` (`IsStepLoops`, from
+`lem:stopping-index`), with the chord–arc bound `Λ` of the class and `L ≥ 81 Λ`; read at the step
+`k`, they are the same loops refined `L` times (`IsStepLoops.refine`). -/
 theorem tsum_stepNorm_cubeSet_le (h : F.IsDressed π c b a hG) (hk' : k + 1 ≤ C.k)
     {m : ℕ} [NeZero m] {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m}
     (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M))
-    {m' : ℕ} [NeZero m'] {hm' : C.L ^ k * m' = C.size} {ℓ' : κ → Loop m'}
-    (hγ' : IsStepLoops γ (C.L ^ k) m' hm' ℓ' Λ (C.L ^ 2 * C.M))
     (hL : 81 * Λ ≤ C.L) (Δ : (C.pi (k + 1) hk').Idx) :
     ∑' W, {W | W ∈ F.groups ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}.indicator
       (fun W ↦ ENNReal.ofReal (Real.exp (c.ν / 16 * W.2.size C.M)) * F.stepNorm W) W ≤
@@ -201,8 +200,6 @@ theorem tsum_productionSize_cubeSet_le (h : F.IsDressed π c b a hG)
     (hZ : t.label.NoLargeFields) (hk' : k + 1 ≤ C.k)
     {m : ℕ} [NeZero m] {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m}
     (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M))
-    {m' : ℕ} [NeZero m'] {hm' : C.L ^ k * m' = C.size} {ℓ' : κ → Loop m'}
-    (hγ' : IsStepLoops γ (C.L ^ k) m' hm' ℓ' Λ (C.L ^ 2 * C.M))
     (hL : 81 * Λ ≤ C.L) (Δ : (C.pi (k + 1) hk').Idx) :
     ∑' W, {W | W ∈ F.groups ∧ (W.1 : ℕ) + 1 = k ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}.indicator
       (fun W ↦ ENNReal.ofReal (Real.exp (c.ν / 16 * W.2.size C.M)) * F.productionSize W) W ≤
@@ -237,8 +234,6 @@ theorem memberWeight_mul_le (h : F.IsDressed π c b a hG) (hk' : k + 1 ≤ C.k)
 theorem tsum_memberWeight_cubeSet_le (h : F.IsDressed π c b a hG) (hk' : k + 1 ≤ C.k)
     {m : ℕ} [NeZero m] {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m}
     (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M))
-    {m' : ℕ} [NeZero m'] {hm' : C.L ^ k * m' = C.size} {ℓ' : κ → Loop m'}
-    (hγ' : IsStepLoops γ (C.L ^ k) m' hm' ℓ' Λ (C.L ^ 2 * C.M))
     (hν : c.ν ≤ 1 / (1.2 * 10 ^ 6 * Λ)) (hL : 6 * 10 ^ 6 * Λ ≤ C.L)
     (Δ : (C.pi (k + 1) hk').Idx) :
     ∑' W, {W | W ∈ F.groups ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}.indicator
@@ -268,7 +263,7 @@ theorem tsum_memberWeight_cubeSet_le (h : F.IsDressed π c b a hG) (hk' : k + 1 
           have : 1 / (1.2 * 10 ^ 6 * Λ) ≤ 0 :=
             div_nonpos_of_nonneg_of_nonpos zero_le_one (by nlinarith)
           linarith [c.ν_pos]
-        exact h.tsum_stepNorm_cubeSet_le hk' hγ hγ' (by linarith) Δ
+        exact h.tsum_stepNorm_cubeSet_le hk' hγ (by linarith) Δ
 
 end IsDressed
 

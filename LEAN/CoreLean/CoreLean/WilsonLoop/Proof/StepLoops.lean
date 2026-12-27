@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Proof.Refine
 public import CoreLean.WilsonLoop.Core.SiteSets
 public import CoreLean.WilsonLoop.Proof.CubesAlongArc
 public import CoreLean.WilsonLoop.Proof.RefineLift
+public import CoreLean.WilsonLoop.Proof.RefineMul
 public import CoreLean.WilsonLoop.Proof.SquareProperties
 public import CoreLean.WilsonLoop.Proof.TorusDist
 
@@ -46,10 +47,13 @@ meets at most `4 Λ̄ M` traversals (`lem:stopping-index` and `lem:square-proper
 * `CoreLean.WilsonLoop.CyclicArc.card_image_div_le`,
   `CoreLean.WilsonLoop.IsStepLoops.card_placeTraversals_arc_le`: an arc of `N` fine bonds meets
   at most `N / s + 2` traversals.
+* `CoreLean.WilsonLoop.IsStepLoops.refine`: the loops at a step, read on the lattice of an
+  earlier step, with the lengths of [WL] `eq:lengths-at-step`.
 
 ## References
 
-* [WL] `sec:count`, `lem:stopping-index`, `lem:square-properties`, `lem:cubes-along-arc`.
+* [WL] `sec:count`, `lem:stopping-index`, `eq:lengths-at-step`, `lem:square-properties`,
+  `lem:cubes-along-arc`.
 -/
 
 @[expose] public section
@@ -405,6 +409,45 @@ theorem card_placeTraversals_arc_le [DecidableEq κ] (hγ : IsStepLoops γ s m h
     simp [placeTraversals, CyclicArc.places]
   rw [he]
   exact_mod_cast card_image_le
+
+/-! ### Weaker lengths and finer lattices -/
+
+/-- **A lower bound on the lengths can be weakened**: the loops at a step whose segments and
+distances are at least `a` have them at least `a' ≤ a`. -/
+theorem mono_length {a' : ℕ} (hγ : IsStepLoops γ s m h ℓ Λ a) (ha : a' ≤ a) :
+    IsStepLoops γ s m h ℓ Λ a' where
+  eq_refinePath := hγ.eq_refinePath
+  chordArcLE := hγ.chordArcLE
+  le_shortestSegment c := ha.trans (hγ.le_shortestSegment c)
+  le_dist c c' hc t t' ht ht' z z' :=
+    (Nat.cast_le.2 ha).trans (hγ.le_dist c c' hc t t' ht ht' z z')
+
+/-- **The loops at a step, read on a finer lattice**: if the fine loops are the loops `ℓ c` of a
+lattice with `m` sites per side refined `t = s r` times, they are the loops `ℓ c` refined `r`
+times, on the lattice with `r m` sites per side, refined `s` times; the chord–arc bound is the
+same, and the lengths `a` are `r` times as large ([WL] `eq:lengths-at-step`).  In [WL] the loops
+at the step `k + 1` give those at a step `k' ≤ k + 1`, with `t = L^{k + 1}`, `s = L^{k'}` and
+`r = L^{k + 1 - k'}`. -/
+theorem refine {r t : ℕ} {h : t * m = n} (hγ : IsStepLoops γ t m h ℓ Λ a) (hst : s * r = t)
+    (hr : 0 < r) [NeZero (r * m)] :
+    IsStepLoops γ s (r * m) (by rw [← Nat.mul_assoc, hst, h]) (fun c ↦ (ℓ c).refine r hr) Λ
+      (r * a) where
+  eq_refinePath c := by
+    subst hst h
+    rw [hγ.eq_refinePath c]
+    change _ = (Nat.mul_assoc s r m).symm ▸ refinePath s (refinePath r (ℓ c).bonds)
+    rw [refinePath_refinePath]
+    simp only [eqRec_eq_cast, cast_cast, cast_eq]
+  chordArcLE c := (Loop.chordArcLE_refine_iff _ r hr).2 (hγ.chordArcLE c)
+  le_shortestSegment c := by
+    rw [Loop.shortestSegment_refine]
+    exact Nat.mul_le_mul_left r (hγ.le_shortestSegment c)
+  le_dist c c' hc t t' ht ht' z z' := by
+    have hrR : (0 : ℝ) < r := by exact_mod_cast hr
+    rw [Loop.point_refine_eq _ r hr ht, Loop.point_refine_eq _ r hr ht', periodShift_mul,
+      periodShift_mul, ← smul_add, ← smul_add, dist_smul₀, Real.norm_natCast, Nat.cast_mul]
+    exact mul_le_mul_of_nonneg_left (hγ.le_dist c c' hc _ _ (div_nonneg ht hrR.le)
+      (div_nonneg ht' hrR.le) z z') hrR.le
 
 end IsStepLoops
 
