@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.LumpedActionCollar
 public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrderSum
 public import CoreLean.WilsonLoop.Core.PreparatoryTests
+public import CoreLean.WilsonLoop.Core.WilsonComplexFarRegion
 public import CoreLean.WilsonLoop.Core.WilsonComplexOldRegion
 public import CoreLean.WilsonLoop.Core.WilsonComplexSplit
 public import CoreLean.WilsonLoop.Core.WilsonLocalComplex
@@ -150,9 +151,14 @@ theorem HasSupportMovedMinimiser.exists_norm_localWilsonFamily_sub_le
   have _ := @IsWilsonComplexSmall.quadratic_le
   have _ := @IsWilsonComplexSmall.collar_le
   have _ := @mul_wilsonComplexBound_one_le
-  -- Step A in this form, and the sum of the terms
+  -- the terms of the Steps A and B in this form, and their sum
   have _ := @HasSupportMovedMinimiser.isWilsonComplexTerm_label
   have _ := @HasSupportMovedMinimiser.isWilsonComplexTerm_box
+  have _ := @HasSupportMovedMinimiser.isWilsonComplexTerm_quadraticTail
+  have _ := @HasSupportMovedMinimiser.isWilsonComplexTerm_fderiv
+  have _ := @HasSupportMovedMinimiser.isWilsonComplexTerm_far
+  have _ := @HasSupportMovedMinimiser.isWilsonComplexTerm_decrement
+  have _ := @HasSupportMovedMinimiser.isWilsonComplexTerm_collar
   have _ := @IsWilsonComplexTerm.add
   have _ := @IsWilsonComplexTerm.mono
   sorry
