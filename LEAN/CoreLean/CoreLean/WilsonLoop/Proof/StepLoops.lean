@@ -47,6 +47,9 @@ meets at most `4 Λ̄ M` traversals (`lem:stopping-index` and `lem:square-proper
 * `CoreLean.WilsonLoop.CyclicArc.card_image_div_le`,
   `CoreLean.WilsonLoop.IsStepLoops.card_placeTraversals_arc_le`: an arc of `N` fine bonds meets
   at most `N / s + 2` traversals.
+* `CoreLean.WilsonLoop.IsStepLoops.length_eq`, `CoreLean.WilsonLoop.IsStepLoops.eq_bonds_refine`:
+  the fine loops are the loops of the step refined `s` times.
+* `CoreLean.WilsonLoop.IsStepLoops.mono`: a lower bound on the lengths can be weakened.
 * `CoreLean.WilsonLoop.IsStepLoops.refine`: the loops at a step, read on the lattice of an
   earlier step, with the lengths of [WL] `eq:lengths-at-step`.
 
@@ -188,16 +191,35 @@ end Places
 
 /-- **The loops of a term read at a step** ([WL] `sec:count`, the preamble; `lem:stopping-index`):
 the fine loops `γ c` are the loops `ℓ c` of the lattice of the step, with `m` sites per side,
-read on the lattice `s` times finer (`refinePath`); their chord–arc constants are at most `Λ`,
-their segments have at least `a` bonds, and two of them are at `ℓ^∞`-distance at least `a` on the
-torus.  In [WL] the step is `k + 1`, `s = L^{k+1}`, `Λ = Λ̄` and `a = L² M`. -/
+read on the lattice `s` times finer (`refinePath`, the bonds transported along `h : s m = n` by
+`Bond.cast`); their chord–arc constants are at most `Λ`, their segments have at least `a` bonds,
+and two of them are at `ℓ^∞`-distance at least `a` on the torus.  In [WL] the step is `k + 1`,
+`s = L^{k+1}`, `Λ = Λ̄` and `a = L² M`. -/
 structure IsStepLoops (γ : κ → List (Bond n)) (s m : ℕ) [NeZero m] (h : s * m = n)
     (ℓ : κ → Loop m) (Λ : ℝ) (a : ℕ) : Prop where
-  eq_refinePath : ∀ c, γ c = h ▸ refinePath s (ℓ c).bonds
+  eq_refinePath : ∀ c, γ c = (refinePath s (ℓ c).bonds).map (Bond.cast h)
   chordArcLE : ∀ c, (ℓ c).ChordArcLE Λ
   le_shortestSegment : ∀ c, a ≤ (ℓ c).shortestSegment
   le_dist : ∀ c c', c ≠ c' → ∀ t t' : ℝ, 0 ≤ t → 0 ≤ t' → ∀ z z' : Fin 4 → ℤ,
     (a : ℝ) ≤ dist ((ℓ c).point t + periodShift m z) ((ℓ c').point t' + periodShift m z')
+
+namespace IsStepLoops
+
+variable {m s : ℕ} [NeZero m] {γ : κ → List (Bond n)} {h : s * m = n} {ℓ : κ → Loop m} {Λ : ℝ}
+  {a : ℕ}
+
+/-- **A fine loop has `s` fine bonds per bond of the loop of the step.** -/
+theorem length_eq (hγ : IsStepLoops γ s m h ℓ Λ a) (c : κ) :
+    (γ c).length = s * (ℓ c).perimeter := by
+  rw [hγ.eq_refinePath c, List.length_map, length_refinePath, Loop.perimeter]
+
+/-- **The fine loops are the loops of the step refined `s` times**, when the fine lattice is the
+lattice `s m` itself (`h = rfl`). -/
+theorem eq_bonds_refine {γ : κ → List (Bond (s * m))} (hγ : IsStepLoops γ s m rfl ℓ Λ a)
+    (hs : 0 < s) (c : κ) : γ c = ((ℓ c).refine s hs).bonds :=
+  (hγ.eq_refinePath c).trans (Bond.map_cast_rfl _)
+
+end IsStepLoops
 
 /-! ### Sites of the loops and their points -/
 
@@ -230,21 +252,20 @@ theorem IsStepLoops.exists_cubeOf_siteAt_eq_of_mem_traversalsMeeting [DecidableE
       g.cubeOf (((ℓ t.1).refine s hs).siteAt j) = Δ := by
   have : NeZero (s * m) := ⟨(Nat.mul_pos hs (NeZero.pos m)).ne'⟩
   obtain ⟨⟨c, p⟩, hp, rfl⟩ := mem_image.1 ht
-  have hΔ := (mem_filter.1 hp).2
-  have aux : ∀ (l : List (Bond (s * m))) (hl : l = ((ℓ c).refine s hs).bonds) (p : Fin l.length),
-      Δ ∈ g.bondCubes (l.get p) → (p : ℕ) / s < (ℓ c).perimeter ∧ ∃ j, (p : ℕ) / s * s ≤ j ∧
-        j ≤ (p : ℕ) / s * s + s ∧ g.cubeOf (((ℓ c).refine s hs).siteAt j) = Δ := by
-    rintro l rfl p hΔ
-    have hpl : (p : ℕ) < s * (ℓ c).perimeter := by
-      rw [← Loop.perimeter_refine (ℓ c) s hs]
-      exact p.isLt
-    refine ⟨Nat.div_lt_of_lt_mul hpl, ?_⟩
-    obtain ⟨j, hj1, hj2, hj⟩ :=
-      ((ℓ c).refine s hs).exists_cubeOf_siteAt_eq_of_mem_bondCubes g p.isLt hΔ
-    have h1 := Nat.div_add_mod (p : ℕ) s
-    have h2 := Nat.mod_lt (p : ℕ) hs
-    refine ⟨j, ?_, ?_, hj⟩ <;> rw [mul_comm] <;> omega
-  exact aux (γ c) (hγ.eq_refinePath c) p hΔ
+  have hΔ : Δ ∈ g.bondCubes ((γ c).get p) := (mem_filter.1 hp).2
+  clear hp ht
+  have hpl : (p : ℕ) < s * (ℓ c).perimeter := hγ.length_eq c ▸ p.isLt
+  refine ⟨Nat.div_lt_of_lt_mul hpl, ?_⟩
+  dsimp only
+  clear hpl
+  revert p
+  rw [hγ.eq_bonds_refine hs c]
+  intro p hΔ
+  obtain ⟨j, hj1, hj2, hj⟩ :=
+    ((ℓ c).refine s hs).exists_cubeOf_siteAt_eq_of_mem_bondCubes g p.isLt hΔ
+  have h1 := Nat.div_add_mod (p : ℕ) s
+  have h2 := Nat.mod_lt (p : ℕ) hs
+  refine ⟨j, ?_, ?_, hj⟩ <;> rw [mul_comm] <;> omega
 
 namespace IsStepLoops
 
@@ -268,19 +289,20 @@ theorem card_placeCubes_arc_le (hγ : IsStepLoops γ s m h ℓ Λ a) (ha : 0 < a
   subst h
   have hN : (0 : ℝ) ≤ A.len := Nat.cast_nonneg _
   rcases Nat.eq_zero_or_pos s with rfl | hs
-  · have hl : (γ c).length = 0 := by rw [hγ.eq_refinePath c, length_refinePath, zero_mul]
-    have : A.len = 0 := Nat.le_zero.1 (A.len_le.trans_eq hl)
+  · have : A.len = 0 := Nat.le_zero.1 (A.len_le.trans_eq ((hγ.length_eq c).trans (zero_mul _)))
     simp [placeCubes, CyclicArc.places, CyclicArc.positions, this]
   have : NeZero (s * m) := ⟨(Nat.mul_pos hs (NeZero.pos m)).ne'⟩
   have he : placeCubes g γ (CyclicArc.places ⟨c, A⟩) =
       A.positions.biUnion fun p ↦ g.bondCubes ((γ c).get p) := by
     ext Δ
     simp [placeCubes, CyclicArc.places]
-  -- the loop `γ c` is the loop `ℓ c` refined `s` times
-  have key : ∀ (l : List (Bond (s * m))) (hl : l = ((ℓ c).refine s hs).bonds)
-      (A : CyclicArc l.length), (#(A.positions.biUnion fun p ↦ g.bondCubes (l.get p)) : ℝ) ≤
-        A.len / g.side + 2 * A.len / (a * s) + 4 := by
-    rintro l rfl A
+  have key : (#(A.positions.biUnion fun p ↦ g.bondCubes ((γ c).get p)) : ℝ) ≤
+      A.len / g.side + 2 * A.len / (a * s) + 4 := by
+    -- the loop `γ c` is the loop `ℓ c` refined `s` times
+    clear he hN
+    revert A
+    rw [hγ.eq_bonds_refine hs c]
+    intro A
     refine (((ℓ c).refine s hs).card_biUnion_bondCubes_le g A).trans ?_
     have has : (0 : ℝ) < a * s := by positivity
     have hle : (a * s : ℝ) ≤ ((ℓ c).refine s hs).shortestSegment := by
@@ -288,7 +310,7 @@ theorem card_placeCubes_arc_le (hγ : IsStepLoops γ s m h ℓ Λ a) (ha : 0 < a
       exact_mod_cast (by nlinarith [hγ.le_shortestSegment c] : a * s ≤ s * (ℓ c).shortestSegment)
     gcongr
   rw [he]
-  refine (key (γ c) (hγ.eq_refinePath c) A).trans ?_
+  refine key.trans ?_
   have hG : (0 : ℝ) < g.side := by exact_mod_cast g.side_pos
   have hs' : (0 : ℝ) ≤ a * s := by positivity
   have h1 : (A.len : ℝ) / g.side ≤ 8 * A.len / g.side := by
@@ -310,19 +332,18 @@ theorem exists_dinf_le_of_mem_placeCubes_extend [NeZero n] (hγ : IsStepLoops γ
   classical
   subst h
   rcases Nat.eq_zero_or_pos s with rfl | hs
-  · have hl : (γ c).length = 0 := by rw [hγ.eq_refinePath c, length_refinePath, zero_mul]
-    exact absurd (A.len_le.trans_eq hl) (by omega)
-  obtain ⟨q, hq, hΔ⟩ := mem_biUnion.1 hΔ
+  · exact absurd (A.len_le.trans_eq ((hγ.length_eq c).trans (zero_mul _))) (by omega)
+  obtain ⟨q, hq, hΔq⟩ := mem_biUnion.1 hΔ
   obtain ⟨q, hq', rfl⟩ := mem_map.1 hq
+  change Fin (γ c).length at q
+  change Δ ∈ g.bondCubes ((γ c).get q) at hΔq
+  change q ∈ (A.extend e).positions at hq'
+  clear hq hΔ
   -- the loop `γ c` is the loop `ℓ c` refined `s` times
-  have key : ∀ (l : List (Bond (s * m))) (hl : l = ((ℓ c).refine s hs).bonds)
-      (A : CyclicArc l.length), 0 < A.len → ∀ q ∈ (A.extend e).positions,
-        Δ ∈ g.bondCubes (l.get q) → ∃ p ∈ A.positions, ∃ x ∈ g.sites Δ,
-          ∃ y ∈ ({(l.get p).site, (l.get p).plus} : Finset (Site (s * m))),
-            Blocks.dinf x y ≤ e := by
-    rintro l rfl A hA q hq hΔ
-    exact ((ℓ c).refine s hs).exists_dinf_le_of_mem_bondCubes_extend g hA e hq hΔ
-  exact key (γ c) (hγ.eq_refinePath c) A hA q hq' hΔ
+  revert A q
+  rw [hγ.eq_bonds_refine hs c]
+  intro A hA q hΔ hq
+  exact ((ℓ c).refine s hs).exists_dinf_le_of_mem_bondCubes_extend g hA e hq hΔ
 
 /-- **A cube meets at most `4 Λ M` traversals** ([WL] `sec:count`, the preamble, from
 `lem:stopping-index` and `lem:square-properties`(i)): for cubes of `M ≥ 1` bonds of the lattice of
@@ -398,10 +419,7 @@ so that the traversals do not straddle the end of the loop. -/
 theorem card_placeTraversals_arc_le [DecidableEq κ] (hγ : IsStepLoops γ s m h ℓ Λ a) (c : κ)
     (A : CyclicArc (γ c).length) :
     (#(placeTraversals γ s (CyclicArc.places ⟨c, A⟩)) : ℝ) ≤ A.len / s + 2 := by
-  have hdvd : s ∣ (γ c).length := by
-    subst h
-    rw [hγ.eq_refinePath c, length_refinePath]
-    exact dvd_mul_right _ _
+  have hdvd : s ∣ (γ c).length := hγ.length_eq c ▸ dvd_mul_right _ _
   refine le_trans ?_ (A.card_image_div_le hdvd)
   have he : placeTraversals γ s (CyclicArc.places ⟨c, A⟩) =
       (A.positions.image fun p : Fin _ ↦ (p : ℕ) / s).image (Prod.mk c) := by
@@ -414,7 +432,7 @@ theorem card_placeTraversals_arc_le [DecidableEq κ] (hγ : IsStepLoops γ s m h
 
 /-- **A lower bound on the lengths can be weakened**: the loops at a step whose segments and
 distances are at least `a` have them at least `a' ≤ a`. -/
-theorem mono_length {a' : ℕ} (hγ : IsStepLoops γ s m h ℓ Λ a) (ha : a' ≤ a) :
+theorem mono {a' : ℕ} (hγ : IsStepLoops γ s m h ℓ Λ a) (ha : a' ≤ a) :
     IsStepLoops γ s m h ℓ Λ a' where
   eq_refinePath := hγ.eq_refinePath
   chordArcLE := hγ.chordArcLE
@@ -432,12 +450,8 @@ theorem refine {r t : ℕ} {h : t * m = n} (hγ : IsStepLoops γ t m h ℓ Λ a)
     (hr : 0 < r) [NeZero (r * m)] :
     IsStepLoops γ s (r * m) (by rw [← Nat.mul_assoc, hst, h]) (fun c ↦ (ℓ c).refine r hr) Λ
       (r * a) where
-  eq_refinePath c := by
-    subst hst h
-    rw [hγ.eq_refinePath c]
-    change _ = (Nat.mul_assoc s r m).symm ▸ refinePath s (refinePath r (ℓ c).bonds)
-    rw [refinePath_refinePath]
-    simp only [eqRec_eq_cast, cast_cast, cast_eq]
+  eq_refinePath c :=
+    (hγ.eq_refinePath c).trans (map_cast_refinePath_refinePath hst _ h _).symm
   chordArcLE c := (Loop.chordArcLE_refine_iff _ r hr).2 (hγ.chordArcLE c)
   le_shortestSegment c := by
     rw [Loop.shortestSegment_refine]

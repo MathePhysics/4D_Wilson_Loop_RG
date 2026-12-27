@@ -190,6 +190,10 @@ theorem tsum_stepNorm_cubeSet_le (h : F.IsDressed π c b a hG) (hk' : k + 1 ≤ 
     ∑' W, {W | W ∈ F.groups ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}.indicator
       (fun W ↦ ENNReal.ofReal (Real.exp (c.ν / 16 * W.2.size C.M)) * F.stepNorm W) W ≤
         ENNReal.ofReal (boxCount c.ν Λ C.L C.M) * F.oldSum c := by
+  -- the loops read at the step `k`: the loops of the step `k + 1` refined `L` times, with segments
+  -- and distances of at least `L³ M` bonds (`eq:lengths-at-step`)
+  have : NeZero C.L := ⟨C.L_pos.ne'⟩
+  have _ := hγ.refine (s := C.L ^ k) (pow_succ C.L k).symm C.L_pos
   sorry
 
 /-- **[WL] `prop:rooted-sums`(i), the production** (`sorry`): on the term without large-field
@@ -204,6 +208,9 @@ theorem tsum_productionSize_cubeSet_le (h : F.IsDressed π c b a hG)
     ∑' W, {W | W ∈ F.groups ∧ (W.1 : ℕ) + 1 = k ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}.indicator
       (fun W ↦ ENNReal.ofReal (Real.exp (c.ν / 16 * W.2.size C.M)) * F.productionSize W) W ≤
         ENNReal.ofReal (boxCount c.ν Λ C.L C.M * b.productionBound) := by
+  -- the loops read at the step `k` (`eq:lengths-at-step`), as in `tsum_stepNorm_cubeSet_le`
+  have : NeZero C.L := ⟨C.L_pos.ne'⟩
+  have _ := hγ.refine (s := C.L ^ k) (pow_succ C.L k).symm C.L_pos
   sorry
 
 /-- **The weight of a member vertex at its cubes** ([WL] `prop:rooted-sums`(ii), its proof):

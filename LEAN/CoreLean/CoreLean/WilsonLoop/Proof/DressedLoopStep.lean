@@ -278,7 +278,7 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- `eq:lengths-at-step`: the loops read at the step `n + 1` (`IsStepLoops`) are, refined, the
   -- loops read at the step `n`.
   have _ := @IsStepLoops.refine.{0}
-  have _ := @IsStepLoops.mono_length.{0}
+  have _ := @IsStepLoops.mono.{0}
   -- `prop:rooted-sums`(i)–(ii): the member vertices at a cube of `π_{n+1}`, from the old sum
   -- `𝖤_n` (`eq:old-sum`) and the production clause.
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_cubeSet_le.{0}

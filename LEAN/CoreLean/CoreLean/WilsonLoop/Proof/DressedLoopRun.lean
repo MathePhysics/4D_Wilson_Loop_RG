@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.DressedLoopTail
+public import CoreLean.WilsonLoop.Lattice.BondCast
 public import CoreLean.WilsonLoop.Proof.RunBackgroundPair
 public import CoreLean.WilsonLoop.Proof.StepRemainder
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
@@ -172,9 +173,9 @@ theorem Density.backgroundField_initialTerm {C : CubeSystem} [CompactSpace G.car
 of the paths `γ_c` at `V` is that of the transported paths at the transported field. -/
 theorem GField.leadingWord_cast {κ : Type*} [Fintype κ] {d : κ → ℕ} (π : ∀ c, UnitaryRep G (d c))
     {m m' : ℕ} (h : m = m') (V : GField G m) (γ : κ → List (Bond m)) :
-    (V.cast h).leadingWord π (fun c ↦ h ▸ γ c) = V.leadingWord π γ := by
+    (V.cast h).leadingWord π (fun c ↦ (γ c).map (Bond.cast h)) = V.leadingWord π γ := by
   subst h
-  rfl
+  simp only [Bond.map_cast_rfl, GField.cast_rfl]
 
 /-- **The observable is the product of the leading words** of the loops refined to the lattice of
 the field ([WL] `sec:dressed-loops`(c) and `eq:ensemble-observable`). -/
@@ -407,9 +408,10 @@ theorem pow_mul_cellNum_eq_size (hj : j₀ ≤ S.mT + S.k) :
   (S.cellNum_zero_eq_pow_mul hj).symm.trans S.cubeSystem.cellNum_zero
 
 /-- **The loops of an ensemble on the fine lattice**: the loop `C_c` of the lattice of the order
-`j₀`, as the path of the fine lattice which runs through its bonds (`refinePath`). -/
+`j₀`, as the path of the fine lattice which runs through its bonds (`refinePath`, the bonds
+transported to the lattice of `S.cubeSystem.size` sites per side by `Bond.cast`). -/
 def loopPath (c : Fin E.loops.length) : List (Bond S.cubeSystem.size) :=
-  S.pow_mul_cellNum_eq_size hj ▸ refinePath (L ^ j₀) E.loops[c].1.bonds
+  (refinePath (L ^ j₀) E.loops[c].1.bonds).map (Bond.cast (S.pow_mul_cellNum_eq_size hj))
 
 /-- **The observable of an ensemble on the lattice of the order `j₀`** ([WL]
 `eq:ensemble-observable`): `W_𝒞(V₀) = Π_i χ_i(V₀(C_i))`, the loops read on the fine lattice,
