@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ActivitySumBounds
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpPolynomial
 
 /-!
 # The numbers of the fluctuation integral — `C_H`, `C₁₁`, `eq:step-activity-constant`
@@ -28,8 +28,13 @@ cubes for every large `M` (the Core's `M ≥ M'(κ)`).
   **`eq:step-activity-constant`**.
 * `IsFluctuationThreshold.two_mul_mul_pow_le`: the third condition of `eq:activity-conditions`,
   `2 ε_V M⁸ ≤ c_A`.
+* `exists_activityConditions_side_affine`: **the number `M'(κ)` is linear in `κ`**: the first two
+  conditions of `eq:activity-conditions` hold for every `M ≥ K (1 + κ₁)`, `K ≥ 1` chosen before
+  `κ₁`.
 * `eventually_activityConditions_side`, `exists_activityConditions_side`: **the number
   `M'(κ)`**: the first two conditions of `eq:activity-conditions` hold for every large `M`.
+* `WalkFamilies.exists_blockThr_affine`: the same in the form of upstream's
+  `WalkFamilies.exists_blockThr`, `κ₁ = 4κ`.
 * `ActivityConditions.of_isFluctuationThreshold`: the conditions of `lem:activity-term` from those
   on `M`, the setting of `lem:activity-sum` and the conditions on the threshold.
 
@@ -44,7 +49,9 @@ cubes for every large `M` (the Core's `M ≥ M'(κ)`).
   condition is `e^{-t²/C₁₁} ≤ ε^f` in the threshold `t` of the data, which for `t = ε^f/g` is the
   Core's.
 * **`M'(κ)`.**  The Core takes the least power of `L` above `4/c_A` with the two conditions; here
-  the side `M` is real, and the conditions hold eventually (`Filter.atTop`).
+  the side `M` is real, and the conditions hold for every `M ≥ K (1 + κ₁)`, with `K` chosen before
+  `κ₁`.  The condition `M ≥ 4/c_A` only serves the Core's choice of the least power; it is not
+  needed for the conditions on every larger `M`.
 
 ## References
 
@@ -274,27 +281,51 @@ theorem IsActivitySumSetting.one_le_ratio {T ι 𝔊 : Type*} {n : ℕ} [NeZero 
     (1 : ℝ) ≤ ((G.side / g.side : ℕ) : ℝ) := by
   exact_mod_cast (by have := hA.le_ratio; omega : 1 ≤ G.side / g.side)
 
+/-- **The number `M'(κ)` grows linearly in `κ`** (Core, the proof of `thm:fluctuation-integral`,
+"The numbers": `M'(κ)` is the least power of `L` with `M ≥ 4 / c_A`, `δ_I M ≥ 2¹⁷ (4κ + 1)` and
+`C_A e^{32 (4κ + 1)} e^{-c_A M} ≤ c_A M⁻⁴`): for `δ_I, c_A > 0` and every `C_A` there is `K ≥ 1`
+such that every `M ≥ K (1 + κ₁)`, `κ₁ ≥ 0`, has `M ≥ 1`, `δ_I M ≥ 2¹⁷ (κ₁ + 1)` and
+`C_A e^{32 (κ₁ + 1)} e^{-c_A M} ≤ c_A M⁻⁴`, by `Real.exists_mul_pow_mul_exp_neg_le_exp_neg`. -/
+theorem exists_activityConditions_side_affine {δI cA : ℝ} (hδI : 0 < δI) (hcA : 0 < cA)
+    (CA : ℝ) :
+    ∃ K : ℝ, 1 ≤ K ∧ ∀ ⦃κ₁ : ℝ⦄, 0 ≤ κ₁ → ∀ ⦃M : ℝ⦄, K * (1 + κ₁) ≤ M →
+      1 ≤ M ∧ 2 ^ 17 * (κ₁ + 1) ≤ δI * M ∧
+        CA * Real.exp (32 * (κ₁ + 1)) * Real.exp (-(cA * M)) ≤ cA / M ^ 4 := by
+  obtain ⟨K, hK, h⟩ := Real.exists_mul_pow_mul_exp_neg_le_exp_neg (CA / cA) 4 hcA
+  refine ⟨max (max (33 * K) (2 ^ 17 / δI)) 1, le_max_right _ _, fun κ₁ hκ₁ M hM ↦ ?_⟩
+  have hle {x : ℝ} (hx : x ≤ max (max (33 * K) (2 ^ 17 / δI)) 1) : x * (1 + κ₁) ≤ M :=
+    (mul_le_mul_of_nonneg_right hx (by linarith)).trans hM
+  have hM1 : 1 ≤ M := (le_mul_of_one_le_right zero_le_one (by linarith)).trans
+    (hle (le_max_right _ _))
+  refine ⟨hM1, ?_, ?_⟩
+  · have h₁ := hle ((le_max_right _ _).trans (le_max_left _ _))
+    rw [div_mul_eq_mul_div, div_le_iff₀ hδI] at h₁
+    linarith
+  · have h₂ := h (by positivity : (0 : ℝ) ≤ 32 * (κ₁ + 1))
+      (by nlinarith [hle ((le_max_left _ _).trans (le_max_left _ _))])
+    rw [le_div_iff₀ (by positivity)]
+    have e : CA * Real.exp (32 * (κ₁ + 1)) * Real.exp (-(cA * M)) * M ^ 4 =
+        cA * Real.exp (32 * (κ₁ + 1)) * (CA / cA * M ^ 4 * Real.exp (-(cA * M))) := by
+      field_simp
+    rw [e]
+    calc _ ≤ cA * Real.exp (32 * (κ₁ + 1)) * Real.exp (-(32 * (κ₁ + 1))) := by gcongr
+      _ = cA := by rw [mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
+
 /-- **The number `M'(κ)`, eventually** (Core, the proof of `thm:fluctuation-integral`, "The
 numbers": "the first two conditions of `eq:activity-conditions` hold for every `M ≥ M'`"): for
 `δ_I, c_A > 0` and any `κ₁`, `C_A`, every large `M` has `M ≥ 1`, `δ_I M ≥ 2¹⁷(κ₁ + 1)` and
-`C_A e^{32(κ₁+1)} e^{-c_A M} ≤ c_A M⁻⁴`, since `M⁴ e^{-c_A M} → 0`. -/
+`C_A e^{32(κ₁+1)} e^{-c_A M} ≤ c_A M⁻⁴` (`exists_activityConditions_side_affine` at
+`max {κ₁, 0}` and `max {C_A, 0}`). -/
 theorem eventually_activityConditions_side {δI cA CA κ₁ : ℝ} (hδI : 0 < δI) (hcA : 0 < cA) :
     ∀ᶠ M in atTop, 1 ≤ M ∧ 2 ^ 17 * (κ₁ + 1) ≤ δI * M ∧
       CA * Real.exp (32 * (κ₁ + 1)) * Real.exp (-(cA * M)) ≤ cA / M ^ 4 := by
-  have h3 : ∀ᶠ M : ℝ in atTop,
-      CA * Real.exp (32 * (κ₁ + 1)) * (M ^ ((4 : ℕ) : ℝ) * Real.exp (-cA * M)) < cA := by
-    have := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero ((4 : ℕ) : ℝ) cA hcA).const_mul
-      (CA * Real.exp (32 * (κ₁ + 1)))
-    rw [mul_zero] at this
-    exact this.eventually (gt_mem_nhds hcA)
-  filter_upwards [eventually_ge_atTop 1,
-    (tendsto_id.const_mul_atTop hδI).eventually_ge_atTop (2 ^ 17 * (κ₁ + 1)), h3]
-    with M hM hδ h3
-  refine ⟨hM, hδ, ?_⟩
-  have hM4 : 0 < M ^ 4 := by positivity
-  rw [Real.rpow_natCast, neg_mul] at h3
-  rw [le_div_iff₀ hM4]
-  linarith
+  obtain ⟨K, -, h⟩ := exists_activityConditions_side_affine hδI hcA (max CA 0)
+  filter_upwards [eventually_ge_atTop (K * (1 + max κ₁ 0))] with M hM
+  obtain ⟨hM1, h₁, h₂⟩ := h (le_max_right κ₁ 0) hM
+  have hκ := le_max_left κ₁ 0
+  refine ⟨hM1, by linarith, le_trans ?_ h₂⟩
+  gcongr
+  exact le_max_left CA 0
 
 /-- **The number `M'(κ)`** (Core, the proof of `thm:fluctuation-integral`, "The numbers"): for
 `δ_I, c_A > 0` and any `κ₁`, `C_A` there is `M'` such that every `M ≥ M'` has `M ≥ 1` and the
@@ -328,3 +359,21 @@ theorem ActivityConditions.of_isFluctuationThreshold {T ι 𝔊 : Type*} {n : �
   εV_le := hT.two_mul_mul_pow_le hA.one_le_ratio hM hcA hA.kappa_nonneg hE₀
 
 end CoreLean.WilsonLoop
+
+namespace CoreLean.WalkFamilies
+
+/-- **The block size `M'(κ)` grows linearly in `κ`**, in the form of upstream's `exists_blockThr`
+(Core, the proof of `thm:fluctuation-integral`, "The numbers"): for `c_A, δ > 0` and every `C_A`
+there is `K ≥ 1` such that every `M ≥ K (1 + κ)`, `κ ≥ 0`, satisfies `2¹⁷ (4κ + 1) ≤ δ M` and
+`C_A e^{32 (4κ + 1)} e^{-c_A M} ≤ c_A M⁻⁴`: `WilsonLoop.exists_activityConditions_side_affine` at
+`κ₁ = 4κ`. -/
+theorem exists_blockThr_affine {cA δ : ℝ} (hcA : 0 < cA) (hδ : 0 < δ) (CA : ℝ) :
+    ∃ K : ℝ, 1 ≤ K ∧ ∀ ⦃κ : ℝ⦄, 0 ≤ κ → ∀ ⦃M : ℝ⦄, K * (1 + κ) ≤ M →
+      2 ^ 17 * (4 * κ + 1) ≤ δ * M ∧
+        CA * Real.exp (32 * (4 * κ + 1)) * Real.exp (-cA * M) ≤ cA * (M ^ (4 : ℕ))⁻¹ := by
+  obtain ⟨K, hK, h⟩ := WilsonLoop.exists_activityConditions_side_affine hδ hcA CA
+  refine ⟨4 * K, by linarith, fun κ hκ M hM ↦ ?_⟩
+  obtain ⟨-, h₁, h₂⟩ := h (by positivity : 0 ≤ 4 * κ) (by nlinarith)
+  exact ⟨h₁, by rwa [neg_mul, ← div_eq_mul_inv]⟩
+
+end CoreLean.WalkFamilies

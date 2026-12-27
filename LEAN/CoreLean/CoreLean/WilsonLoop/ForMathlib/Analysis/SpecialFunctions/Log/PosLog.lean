@@ -11,6 +11,8 @@ which is chosen as a minimum of several smallness conditions.
 
 ## Main statements
 
+* `Real.exp_posLog`: `exp (log⁺ x) = max 1 |x|`.
+* `Real.posLog_inv_le_posLog_inv`: `x ↦ log⁺ x⁻¹` is antitone on the positive numbers.
 * `Real.posLog_inv_min_le`: `log⁺ (min a b)⁻¹ ≤ log⁺ a⁻¹ + log⁺ b⁻¹`.
 * `Real.posLog_inv_mul_exp_neg_le`: `log⁺ (c e^{-x})⁻¹ ≤ log⁺ c⁻¹ + x` for `x ≥ 0`.
 * `Real.exp_neg_posLog_inv_le`: `e^{-log⁺ x⁻¹} ≤ x` for `x > 0`.
@@ -19,6 +21,17 @@ which is chosen as a minimum of several smallness conditions.
 @[expose] public section
 
 namespace Real
+
+/-- **`exp (log⁺ x) = max 1 |x|`.** -/
+@[simp]
+theorem exp_posLog (x : ℝ) : exp (log⁺ x) = max 1 |x| := by
+  rw [← posLog_abs, posLog_eq_log_max_one (abs_nonneg x),
+    exp_log (one_pos.trans_le (le_max_left _ _))]
+
+/-- **`log⁺ y⁻¹ ≤ log⁺ x⁻¹` for `0 < x ≤ y`**: the size `log⁺ x⁻¹` of the logarithm of a small
+number decreases with the number. -/
+theorem posLog_inv_le_posLog_inv {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) : log⁺ y⁻¹ ≤ log⁺ x⁻¹ :=
+  posLog_le_posLog (by linarith [inv_pos.2 (hx.trans_le hxy)]) (inv_anti₀ hx hxy)
 
 /-- **`log⁺ (min a b)⁻¹ ≤ log⁺ a⁻¹ + log⁺ b⁻¹`**. -/
 theorem posLog_inv_min_le (a b : ℝ) :
@@ -39,11 +52,7 @@ theorem posLog_inv_mul_exp_neg_le (c : ℝ) {x : ℝ} (hx : 0 ≤ x) :
 /-- **`e^{-log⁺ x⁻¹} ≤ x`** for `x > 0`, with equality for `x ≤ 1`: a bound `y ≤ e^{-t}` with
 `t ≥ log⁺ x⁻¹` gives `y ≤ x`. -/
 theorem exp_neg_posLog_inv_le {x : ℝ} (hx : 0 < x) : exp (-log⁺ x⁻¹) ≤ x := by
-  rcases le_total x 1 with h | h
-  · rw [posLog_eq_log (by rw [abs_of_pos (inv_pos.2 hx)]; exact one_le_inv_iff₀.2 ⟨hx, h⟩),
-      log_inv, neg_neg, exp_log hx]
-  · rw [(posLog_eq_zero_iff _).2 (by rw [abs_of_pos (inv_pos.2 hx)]; exact inv_le_one_of_one_le₀ h),
-      neg_zero, exp_zero]
-    exact h
+  rw [exp_neg, exp_posLog, abs_of_pos (inv_pos.2 hx)]
+  exact (inv_anti₀ (inv_pos.2 hx) (le_max_right _ _)).trans_eq (inv_inv x)
 
 end Real

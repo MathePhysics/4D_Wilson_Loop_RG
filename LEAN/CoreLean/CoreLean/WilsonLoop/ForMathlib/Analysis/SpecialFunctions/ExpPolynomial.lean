@@ -32,16 +32,17 @@ theorem one_add_pow_mul_exp_neg_le (p : ℕ) {ε s : ℝ} (hε : 0 < ε) (hs : 0
         ring_nf
 
 /-- **A power times a decaying exponential is below `e^{-t}` beyond a threshold linear in `t`**:
-for `a > 0` there is `K > 0` with `A M^n e^{-aM} ≤ e^{-t}` whenever `t ≥ 0`, `M ≥ 0` and
-`M ≥ K (1 + t)`.  It is the quantitative form of `Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero`
-which bounds the least `M` with `A M^n e^{-aM} ≤ x` by `K (1 + log x⁻¹)`. -/
+for `a > 0` there is `K > 0` with `A M^n e^{-aM} ≤ e^{-t}` whenever `t ≥ 0` and `M ≥ K (1 + t)`.
+It is the quantitative form of `Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero` which bounds the
+least `M` with `A M^n e^{-aM} ≤ x` by `K (1 + log x⁻¹)`. -/
 theorem exists_mul_pow_mul_exp_neg_le_exp_neg (A : ℝ) (n : ℕ) {a : ℝ} (ha : 0 < a) :
-    ∃ K : ℝ, 0 < K ∧ ∀ ⦃t M : ℝ⦄, 0 ≤ t → 0 ≤ M → K * (1 + t) ≤ M →
+    ∃ K : ℝ, 0 < K ∧ ∀ ⦃t M : ℝ⦄, 0 ≤ t → K * (1 + t) ≤ M →
       A * M ^ n * exp (-(a * M)) ≤ exp (-t) := by
   set B := max 1 (max A 0 * (n.factorial / (a / 2) ^ n * exp (a / 2))) with hB
   have hB1 : 1 ≤ B := le_max_left _ _
-  refine ⟨2 / a * B, by positivity, fun t M ht hM hKM ↦ ?_⟩
+  refine ⟨2 / a * B, by positivity, fun t M ht hKM ↦ ?_⟩
   have ha2 : 0 < a / 2 := half_pos ha
+  have hM : 0 ≤ M := (by positivity : (0 : ℝ) ≤ 2 / a * B * (1 + t)).trans hKM
   -- `M^n e^{-aM/2} ≤ n! (a/2)^{-n} e^{a/2}`
   have h₁ : M ^ n * exp (-(a / 2 * M)) ≤ n.factorial / (a / 2) ^ n * exp (a / 2) :=
     (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hM (le_add_of_nonneg_left zero_le_one) n)

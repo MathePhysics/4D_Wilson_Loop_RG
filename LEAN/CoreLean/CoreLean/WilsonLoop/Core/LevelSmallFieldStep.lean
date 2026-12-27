@@ -27,7 +27,6 @@ before the regime, and the constants in it.
 ## Main statements
 
 * `posLog_inv_levelStepGamma_le`: `log⁺ γ⁻¹ ≤ K₀ + 2¹⁷ κ + log⁺ c⁻¹` for that number.
-
 * `ZeroCouplingSetting.exists_isLevelStep_of_smallFieldStepAt`: the theorem at the levels of a
   setting follows from the conclusions of upstream's theorem at its block size.
 * `ZeroCouplingSetting.exists_levelStepNumbers`: there are such numbers for every rate `κ ≥ 2¹⁵`,
@@ -127,7 +126,7 @@ structure LevelStepNumbers where
 `thm:small-field-step`, the number `γ_κ`): `γ = min {γ₀, c_rl e^{-128 · 2¹⁰ κ}, c, 1, γ_J}`, below
 the bounds `γ₀` and `c_rl e^{-128 · 2¹⁰ κ}` of upstream's `WalkFamilies.small_field_step`, a
 smallness `c` of `M (ᾱ₀ + ᾱ₁)`, `1`, and the bound `γ_J` of the families of order zero.  The Core
-takes `γ_κ`, with `log γ_κ⁻¹ = 2¹⁷ κ + O(1)`; so is `log⁺ γ⁻¹`, up to `log⁺ c⁻¹`
+takes `γ_κ`, with `log γ_κ⁻¹ = 2¹⁷ κ + O(1)`; here `log⁺ γ⁻¹ ≤ 2¹⁷ κ + O(1) + log⁺ c⁻¹`
 (`posLog_inv_levelStepGamma_le`). -/
 def levelStepGamma (γ₀ crl c γJ κ : ℝ) : ℝ :=
   min (min γ₀ (crl * Real.exp (-128 * (2 ^ (10 : ℕ) * κ)))) (min (min c 1) γJ)

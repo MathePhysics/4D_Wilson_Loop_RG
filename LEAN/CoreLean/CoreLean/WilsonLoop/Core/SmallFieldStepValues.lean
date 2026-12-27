@@ -558,18 +558,20 @@ theorem exists_forall_mul_exp_le_ᾱ₀ {L : ℕ} (hL : 2 ≤ L) (c : ℝ) {δ :
 
 open scoped Real in
 /-- **`c e^{-δ M} ≤ ᾱ₀` beyond a threshold linear in `log⁺ c_ᾱ⁻¹`** (Core, the proof of
-`thm:small-field-step`, "The numbers", condition (b): `C₂₀ e^{-δ₆ M / 2} ≤ ᾱ₀`): there is `K > 0`,
+`thm:small-field-step`, "The numbers", condition (b): `C₂₀ e^{-δ₆ M / 2} ≤ ᾱ₀`): there is `K ≥ 1`,
 which depends on `c` and `δ` only, such that for all numbers `N`, `L > 0` and
-`M ≥ max {1, K (1 + log⁺ c_ᾱ⁻¹)}`, `c e^{-δ M} ≤ ᾱ₀`.  It is the quantitative form of
+`M ≥ K (1 + log⁺ c_ᾱ⁻¹)`, `c e^{-δ M} ≤ ᾱ₀`.  It is the quantitative form of
 `exists_forall_mul_exp_le_ᾱ₀`: with `ᾱ₀ ≥ c_ᾱ M⁻⁶` (`div_pow_le_ᾱ₀`) the condition becomes
 `c M⁶ e^{-δ M} ≤ c_ᾱ` (`Real.exists_mul_pow_mul_exp_neg_le_exp_neg`). -/
 theorem exists_mul_exp_le_ᾱ₀ (c : ℝ) {δ : ℝ} (hδ : 0 < δ) :
-    ∃ K : ℝ, 0 < K ∧ ∀ (N : SmallFieldStepNumbers) {L M : ℝ}, 0 < L → 1 ≤ M →
+    ∃ K : ℝ, 1 ≤ K ∧ ∀ (N : SmallFieldStepNumbers) {L M : ℝ}, 0 < L →
       K * (1 + log⁺ (N.cᾱ L)⁻¹) ≤ M → c * Real.exp (-δ * M) ≤ N.ᾱ₀ L M := by
-  obtain ⟨K, hK, h⟩ := Real.exists_mul_pow_mul_exp_neg_le_exp_neg c 6 hδ
-  refine ⟨K, hK, fun N L M hL hM hKM ↦ ?_⟩
-  have hM0 : 0 < M := one_pos.trans_le hM
-  have h₁ := (h Real.posLog_nonneg hM0.le hKM).trans (Real.exp_neg_posLog_inv_le (N.cᾱ_pos hL))
+  obtain ⟨K, -, h⟩ := Real.exists_mul_pow_mul_exp_neg_le_exp_neg c 6 hδ
+  refine ⟨max K 1, le_max_right _ _, fun N L M hL hKM ↦ ?_⟩
+  have hp : 0 ≤ log⁺ (N.cᾱ L)⁻¹ := Real.posLog_nonneg
+  have hM : 1 ≤ M := (one_le_mul_of_one_le_of_one_le (le_max_right _ _) (by linarith)).trans hKM
+  have h₁ := (h hp ((mul_le_mul_of_nonneg_right (le_max_left _ _) (by linarith)).trans hKM)).trans
+    (Real.exp_neg_posLog_inv_le (N.cᾱ_pos hL))
   refine le_trans ?_ (N.div_pow_le_ᾱ₀ hL hM)
   rw [le_div_iff₀ (by positivity), neg_mul]
   calc c * Real.exp (-(δ * M)) * M ^ 6 = c * M ^ 6 * Real.exp (-(δ * M)) := by ring

@@ -2,6 +2,7 @@ module
 
 public import CoreLean.SmallFieldStep
 public import CoreLean.WilsonLoop.Core.BlockSizeGrowth
+public import CoreLean.WilsonLoop.Core.FluctuationConstants
 public import CoreLean.WilsonLoop.Core.SmallFieldStepValues
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.PosLog
 
