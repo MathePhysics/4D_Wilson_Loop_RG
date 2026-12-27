@@ -3,6 +3,7 @@ module
 public import CoreLean.P3B28a
 public import CoreLean.P3B4
 public import CoreLean.WilsonLoop.Core.BoxPairReal
+public import CoreLean.WilsonLoop.Core.SupportMovedBase
 
 /-!
 # The trivial configuration as a base of the background field
@@ -14,7 +15,7 @@ domains and every support.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.HasSupportBackgroundField.isSupportBackgroundBase_one`: the trivial
+* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.isSupportBackgroundBase_one`: the trivial
   configuration is a base of the background field on every support.
 * `CoreLean.WilsonLoop.DomainSeq.exists_moveGauge_one_mem`: the gauge transformation of the gauged
   move of the trivial configuration by a small form with values in `𝔤` has its values in `G`.
@@ -96,27 +97,16 @@ theorem exists_moveGauge_one_mem [CompactSpace G.carrier] (hG : G.LieInput) (L :
 /-- **The trivial configuration is a base of the background field** (Core, `thm:background-field`,
 `thm:support`, `def:pair-setting`) on every support of a sequence, on the polydiscs of radius
 `C_dε`, `C'_dε ≤ a^v_1`: it is minimal for the trivial data. -/
-theorem _root_.CoreLean.WilsonLoop.HasSupportBackgroundField.isSupportBackgroundBase_one
+theorem _root_.CoreLean.WilsonLoop.HasSupportMovedMinimiser.isSupportBackgroundBase_one
     [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
     {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
-    {P : PropagatorNumbers L K.R₂} {Kd : BackgroundFieldNumbers}
-    (h : HasSupportBackgroundField K hr hG P Kd)
+    {Kd : BackgroundFieldNumbers} (h : HasSupportMovedMinimiser K hr hG Kd)
     (hD : D.FitsBlock L K.eM₁ K.R₂) (hM : L * K.R₂ * K.M₁ ≤ S.L ^ e)
     (hR : 27 ≤ R) {heM₁ : K.eM₁ ≤ S.mT + S.k} (W : D.Support K.eM₁ heM₁ K.R₂)
     {ε : ℝ} (hε : 0 ≤ ε) (hCd' : Kd.Cd' * ε ≤ K.a₁v) :
-    D.IsSupportBackgroundBase hG W.sites K.a₀v 1 1 (Kd.Cd * ε) Kd.B₆ := by
-  refine h.isSupportBackgroundBase hD hM hR W hε hCd' ((isRegularData_one hr D W.sites).mono hε)
-    (isMinimal_one hr D W.sites hG K.a₀v_pos.le) (𝒩 := Set.univ)
-    (fun _ _ _ _ _ _ _ _ ↦ Set.mem_univ _) ?_
-  have hb := (supportedRegularField_toSupported_iff (D := D) (W := univ) hG K.a₀v 1
-    K.a₀v_pos.le).2 (one_mem_regularFields K.a₀v_pos.le)
-  rw [SupportedRegularField, SupportField.supportedConfigValue_toSupported,
-    SupportField.extend_one_one] at hb
-  have hu : Site.cast D.size_eq_N0 '' ((univ : Finset (Site S.size)) : Set (Site S.size)) =
-      Set.univ := by
-    rw [coe_univ, Set.image_univ, Set.range_eq_univ]
-    exact fun y ↦ ⟨y.cast D.size_eq_N0.symm, by simp⟩
-  exact hu ▸ hb.2
+    D.IsSupportBackgroundBase hG W.sites K.a₀v 1 1 (Kd.Cd * ε) Kd.B₆ :=
+  h D hD heM₁ W hM hR 1 _ ε hε hCd' ((isRegularData_one hr D W.sites).mono hε)
+    (isMinimal_one hr D W.sites hG K.a₀v_pos.le) 1 rfl
 
 end DomainSeq
 

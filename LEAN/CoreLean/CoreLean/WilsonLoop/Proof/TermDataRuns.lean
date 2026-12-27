@@ -179,7 +179,7 @@ The hypotheses on the term and on the numbers of
 `HasSupportMovedMinimiser.exists_isInGaugeOfBoxes_rDecompositionTerm` are proved for the runs. -/
 theorem exists_eventually_isInGaugeOfBoxes {rG : ℝ} {hrG : G.IsLogRadius rG} {hG : G.LieInput}
     (hL : 28 ≤ L) {K : MinimiserConstants G rG L} (hK : K.IsMinimalOrbit hrG hG)
-    (Pn : PropagatorNumbers L K.R₂) {Kd : BackgroundFieldNumbers}
+    {Kd : BackgroundFieldNumbers}
     (hS : HasSupportMovedMinimiser K hrG hG Kd) {eMc : ℕ} (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
     (b : K.BoxConstants hrG hG eMc) :
     ∃ C₂₄ : ℝ, 1 ≤ C₂₄ ∧ ∀ (C : PreCouplingConstants L) (O : OldTestsConstants) {aStar : ℝ},
@@ -205,7 +205,7 @@ theorem exists_eventually_isInGaugeOfBoxes {rG : ℝ} {hrG : G.IsLogRadius rG} {
           (b.C₁₄ * (S.cubeSystem.M : ℝ) ^ 7 * (S.parameterSystem x).ε (n + 1))
           (5 * K.B₃ * b.B₈ * (S.cubeSystem.M : ℝ) ^ 6 * (S.parameterSystem x).ε (n + 1)) z
           (t.toBlock y) ((t.data y).gauge v) (2 * aStar) := by
-  obtain ⟨C₂₄, hC₂₄, H⟩ := hS.exists_isInGaugeOfBoxes_rDecompositionTerm hL hK Pn hMc
+  obtain ⟨C₂₄, hC₂₄, H⟩ := hS.exists_isInGaugeOfBoxes_rDecompositionTerm hL hK hMc
     b.isFreeDataConstants b.isBoxGeneralConstants
   refine ⟨C₂₄, hC₂₄, fun C O aStar ha ↦ ?_⟩
   by_cases hex : ∃ γ₁, C.IsSmallCoupling γ₁

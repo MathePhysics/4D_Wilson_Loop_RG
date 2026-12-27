@@ -105,7 +105,7 @@ of `U_{1,2}`.  There are `C₂₄ ≥ 1`, a factor `C₀ ≥ 2B₃`, a bound `a�
   for run data with these numbers which satisfy the hypotheses of the steps, of the operation and of
   `prop:history-regular`(i) on the numbers. -/
 theorem exists_eventually_hasChainRegularTerms (hL : 28 ≤ L) (hK : K.IsMinimalOrbit hrG hG)
-    (Pn : PropagatorNumbers L K.R₂) {Kd : BackgroundFieldNumbers}
+    {Kd : BackgroundFieldNumbers}
     (hS : HasSupportMovedMinimiser K hrG hG Kd) {eMc : ℕ} (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
     (b : K.BoxConstants hrG hG eMc) {Cu a₂ : ℝ} (ha₂ : 0 < a₂)
     (hCu : K.IsCutConstant hrG hG Cu a₂ eMc) {Kc : CriticalExpansionNumbers} (hKc : Kc.IsPos) :
@@ -120,7 +120,7 @@ theorem exists_eventually_hasChainRegularTerms (hL : 28 ≤ L) (hK : K.IsMinimal
         𝔇.s = b.smallness S.cubeSystem.M →
           S.HasChainRegularTerms 𝔇 Kd K.B₃ (5 * C₂₄ * (S.cubeSystem.M : ℝ) ^ 7)
             (5 * b.B₈ * (S.cubeSystem.M : ℝ) ^ 6) (b.C₁₄ * (S.cubeSystem.M : ℝ) ^ 7) C₀ := by
-  obtain ⟨C₂₄, hC₂₄, Hbox⟩ := exists_eventually_isInGaugeOfBoxes hL hK Pn hS hMc b
+  obtain ⟨C₂₄, hC₂₄, Hbox⟩ := exists_eventually_isInGaugeOfBoxes hL hK hS hMc b
   obtain ⟨Cs, -, cs, hcs, Hterm⟩ := exists_isChainRegularTerm hrG hG
   obtain ⟨C₀, hC₀, a₁, ha₁, b₁, hb₁, Hsmall⟩ :=
     K.exists_isChainRegularSmall (Kd := Kd) (eMc := eMc) hrG hKc Cs Cu hcs ha₂
@@ -219,7 +219,7 @@ theorem eventually_exists_isWLRun_hasChainRegularTerms [ConnectedSpace G.carrier
     exact (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.le_succ _))).trans
       hQ.L_mul_R₂_add_one_mul_M₁_le
   obtain ⟨C₂₄, hC₂₄, C₀, hC₀, hB₃, a₁, ha₁, -, -, -, hterms⟩ :=
-    exists_eventually_hasChainRegularTerms P.twentyEight_le_L P.isMinimalOrbit PN
+    exists_eventually_hasChainRegularTerms P.twentyEight_le_L P.isMinimalOrbit
       hN.hasSupportMovedMinimiser hMc b ha₂ hCu hN.isPos
   refine ⟨C₂₄, hC₂₄, C₀, hC₀, hB₃, fun C₁ ↦ ?_⟩
   obtain ⟨a₀, ha₀, Mmin, hrun⟩ := eventually_exists_isWLRun_hasChainNumbers P hN hH hbox C₁

@@ -129,14 +129,14 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : �
   {Kd Kd' : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants}
 
 /-- **`prop:last-tests` for given numbers of the lemmas** (Core).  Let `K` be numbers of
-`thm:minimiser`, `Kd'` numbers of `lem:support-moved-minimiser`, `Pn` of `thm:propagators`, and let
+`thm:minimiser`, `Kd'` numbers of `lem:support-moved-minimiser`, and let
 `lem:two-minimisers`(ii) hold with the numbers `Kd` and `Q` for the block size `M_c = L^{eMc}`,
 `M_c ≥ L R₂ M₁`.  There is a bound `a₀ > 0` of `a_⋆`, and for all numbers of `prop:free-data` and
 `prop:box-general` a constant `A ≥ 1`, and for every `a_⋆ ≤ a₀` a number `c > 0`, with which the
 proposition holds with the rate `¼ δ₂`. -/
 theorem MinimiserConstants.TwoMinimisersComparison.exists_isLastTestsConstants (hL28 : 28 ≤ L)
     (htwo : K.TwoMinimisersComparison hr hG eMc Kd Q) (hK : K.IsMinimalOrbit hr hG)
-    (Pn : PropagatorNumbers L K.R₂) (hS : HasSupportMovedMinimiser K hr hG Kd')
+    (hS : HasSupportMovedMinimiser K hr hG Kd')
     (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) :
     ∃ a₀ > (0 : ℝ), ∀ c₉ B₈ c₁₀ C₁₄ : ℝ, K.IsFreeDataConstants hr hG eMc c₉ B₈ →
       K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄ → ∃ A ≥ (1 : ℝ),
@@ -151,7 +151,7 @@ theorem MinimiserConstants.TwoMinimisersComparison.exists_isLastTestsConstants (
   have hδ₂ := Q.δ₂_pos
   refine ⟨a₀, ha₀, fun c₉ B₈ c₁₀ C₁₄ hf hb ↦ ?_⟩
   have hB₈ : 0 < B₈ := zero_lt_one.trans_le hf.one_le
-  obtain ⟨C₀, hC₀, hstage⟩ := hS.exists_lastStage_of_boxFactor_ne_zero hL28 hK Pn hMc hf hb
+  obtain ⟨C₀, hC₀, hstage⟩ := hS.exists_lastStage_of_boxFactor_ne_zero hL28 hK hMc hf hb
   obtain ⟨C, -, hplaq⟩ := htwo.exists_isBoxPlaquetteConstants hL28 hK
     ((Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ (by omega))).trans hMc) hf hb
   -- the constant `A`
@@ -276,14 +276,13 @@ theorem MinimiserConstants.eventually_exists_isLastTestsConstants [ConnectedSpac
       ∀ aStar : ℝ, 0 < aStar → aStar ≤ a₀ → ∃ c > (0 : ℝ),
         K.IsLastTestsConstants hr hG eMc c₉ aStar A δ c := by
   filter_upwards [eventually_isMinimalOrbit, eventually_exists_twoMinimisersComparison hr hG,
-    eventually_exists_hasSupportMovedMinimiser hr hG (by omega) le_rfl,
-    eventually_holds ⟨0, L * (20 + 5 * (21 * L)) + 6, 1, fun _ _ ↦ one_pos⟩]
-    with K hK ⟨Kd, δ₂, h⟩ ⟨Kd', _, hS⟩ hR₂
+    eventually_exists_hasSupportMovedMinimiser hr hG (by omega) le_rfl]
+    with K hK ⟨Kd, δ₂, h⟩ ⟨Kd', _, hS⟩
   have hδ₂ : 0 < δ₂ := by
     obtain ⟨_, Q, rfl, -⟩ := h.exists
     exact Q.δ₂_pos
   refine ⟨δ₂ / 4, by positivity, ?_⟩
   filter_upwards [h, K.eventually_le_blockSize _] with eMc ⟨Q, hQ, _, htwo⟩ hMc
-  exact hQ ▸ htwo.exists_isLastTestsConstants hL hK ⟨21 * L, le_rfl, hR₂.R₀_le⟩ hS hMc
+  exact hQ ▸ htwo.exists_isLastTestsConstants hL hK hS hMc
 
 end CoreLean.WilsonLoop

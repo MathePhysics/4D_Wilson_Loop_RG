@@ -196,8 +196,8 @@ variable {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ} {K : Minim
 
 /-- **`U^♮_0 = (U^r_0)^{u₀}` is a reference field for the data of the last stage** (Core, the proof
 of `prop:last-tests`, "Away from the old region", with `prop:box-general` and
-`prop:box-pair`).  Let `K`, `Kd` and `Pn` be numbers of `thm:minimiser`,
-`lem:support-moved-minimiser` and `thm:propagators`, `M_c ≥ L R₂ M₁`, and `c₉`, `B₈`, `c₁₀` numbers
+`prop:box-pair`).  Let `K` and `Kd` be numbers of `thm:minimiser` and
+`lem:support-moved-minimiser`, `M_c ≥ L R₂ M₁`, and `c₉`, `B₈`, `c₁₀` numbers
 of `prop:free-data` and `prop:box-general`.  There are `0 < c₁₀' ≤ c₁₀` and `C₀ ≥ 0`, which depend
 on none of `M`, the lattice, the label and the fields, with the following property.  Let `X` be
 small and old, let `ε` satisfy `eq:box-general-smallness` with `c₁₀'`, and let the plaquettes of `V`
@@ -211,7 +211,7 @@ in `X` be at most `ε`.
   properties of `Label.IsSmallOld.LastStageFields`, with `α = B₃ B₈ M⁶ ε` and
   `ϑ = C₀ M⁷ L^{-N} ε` (`eq:reference-averages`). -/
 theorem HasSupportMovedMinimiser.exists_lastStageFields (hL28 : 28 ≤ L)
-    (hK : K.IsMinimalOrbit hr hG) (Pn : PropagatorNumbers L K.R₂)
+    (hK : K.IsMinimalOrbit hr hG)
     (hS : HasSupportMovedMinimiser K hr hG Kd) (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
     (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) :
@@ -241,11 +241,10 @@ theorem HasSupportMovedMinimiser.exists_lastStageFields (hL28 : 28 ≤ L)
       hX.LastStageFields hL 𝔫 (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε) δ
         (C₀ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε)) B' W
         (ℓ.boxReferenceField P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V) := by
-  obtain ⟨c, C', hcle, -, hb', hl⟩ :=
-    (hS.hasSupportBackgroundField Pn).exists_isBoxLandauConstants hL28 hK hMc hc.one_le hb
-  obtain ⟨a₀, ha₀, ha₀', H₀⟩ := hS.exists_isBoxPairCentreAt hL28 hK Pn hMc hc hb'
-  obtain ⟨a₁, ha₁, -, H₁⟩ := hS.exists_isBoxGaugeAt hL28 hK Pn hMc hc hb' hl
-  obtain ⟨a₂, b₂, C₂, ha₂, -, hb₂, hC₂, H₂⟩ := hS.exists_boxPairProperty hL28 hK Pn hMc hc hb'
+  obtain ⟨c, C', hcle, -, hb', hl⟩ := hS.exists_isBoxLandauConstants hL28 hK hMc hc.one_le hb
+  obtain ⟨a₀, ha₀, ha₀', H₀⟩ := hS.exists_isBoxPairCentreAt hL28 hK hMc hc hb'
+  obtain ⟨a₁, ha₁, -, H₁⟩ := hS.exists_isBoxGaugeAt hL28 hK hMc hc hb' hl
+  obtain ⟨a₂, b₂, C₂, ha₂, -, hb₂, hC₂, H₂⟩ := hS.exists_boxPairProperty hL28 hK hMc hc hb'
   obtain ⟨c₃, C₃, hc₃, hC₃, H₃⟩ :=
     Label.IsSmallOld.BoxPairProperty.exists_norm_reference_sub_one_le G hG L
   have hC₂₀ : 0 < C₂ := zero_lt_one.trans_le hC₂
@@ -329,8 +328,8 @@ theorem HasSupportMovedMinimiser.exists_lastStageFields (hL28 : 28 ≤ L)
 
 /-- **`U^♮_0 = (U^r_0)^{u₀}` is a reference field for the configuration of the last stage** (Core,
 the proof of `prop:last-tests`, "Away from the old region", with `prop:box-general` and
-`prop:box-pair`).  Let `K`, `Kd` and `Pn` be numbers of `thm:minimiser`,
-`lem:support-moved-minimiser` and `thm:propagators`, `M_c ≥ L R₂ M₁`, and `c₉`, `B₈`, `c₁₀` numbers
+`prop:box-pair`).  Let `K` and `Kd` be numbers of `thm:minimiser` and
+`lem:support-moved-minimiser`, `M_c ≥ L R₂ M₁`, and `c₉`, `B₈`, `c₁₀` numbers
 of `prop:free-data` and `prop:box-general`.  There are `0 < c₁₀' ≤ c₁₀` and `C₀ ≥ 0`, which depend
 on none of `M`, the lattice, the label and the fields, with the following property.  Let `X` be
 small and old, let `ε` satisfy `eq:box-general-smallness` with `c₁₀'`, and let the plaquettes of `V`
@@ -339,7 +338,7 @@ in `X` be at most `ε`.  Let `W` be the data of the last stage formed with `V`, 
 regular with the constant `a`.  Then `U^♮_0` (`Label.boxReferenceField`) has the properties of
 `Label.IsSmallOld.LastStageReference`, with `α = B₃ B₈ M⁶ ε` and `ϑ = C₀ M⁷ ε`. -/
 theorem HasSupportMovedMinimiser.exists_lastStageReference (hL28 : 28 ≤ L)
-    (hK : K.IsMinimalOrbit hr hG) (Pn : PropagatorNumbers L K.R₂)
+    (hK : K.IsMinimalOrbit hr hG)
     (hS : HasSupportMovedMinimiser K hr hG Kd) (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
     (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) :
@@ -363,7 +362,7 @@ theorem HasSupportMovedMinimiser.exists_lastStageReference (hL28 : 28 ≤ L)
         ((C.pi n ℓ.ord_le).unionSites X) W a →
       hX.LastStageReference hL 𝔫 (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε) a δ (C₀ * ((C.M : ℝ) ^ 7 * ε)) B' W
         (ℓ.boxReferenceField P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V) := by
-  obtain ⟨c₁₀', C₀, h₁, h₂, h₃, H⟩ := hS.exists_lastStageFields hL28 hK Pn hMc hc hb
+  obtain ⟨c₁₀', C₀, h₁, h₂, h₃, H⟩ := hS.exists_lastStageFields hL28 hK hMc hc hb
   refine ⟨c₁₀', C₀, h₁, h₂, h₃, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX ε hε h16 h5 V hV R B' δ hδ hB' V' W hW a ha hreg
   obtain ⟨href, H⟩ := H C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX ε hε h16 h5 V hV R
@@ -402,7 +401,7 @@ constant `ε_⋆`, and those of `c^{(N)}_X` are `e^{iB_Y}` times them, where `B_
 `prop:last-tests` those which `χ'` admits. -/
 theorem HasSupportMovedMinimiser.exists_isTwoMinimisersSetting_realLabelConfig
     [ConnectedSpace G.carrier] (hL28 : 28 ≤ L) (hK : K.IsMinimalOrbit hr hG)
-    (Pn : PropagatorNumbers L K.R₂) (hS : HasSupportMovedMinimiser K hr hG Kd)
+    (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) {Cs cs : ℝ}
     (hs : IsAxialStraightConstants hr hG Cs cs) :
@@ -447,7 +446,7 @@ theorem HasSupportMovedMinimiser.exists_isTwoMinimisersSetting_realLabelConfig
                 (ℓ.boxHoleRim P.toOperationParams X 𝔫.cubeTest.eMc) hi b →
                   BY i b = hX.boxLieField hL hG B' i b := by
   obtain ⟨a₀, δ, ha₀, hδ, H⟩ := hS.exists_isRegularData_realLabelData hK hMc hc hb
-  obtain ⟨c', C₀, hc', -, hC₀, Href⟩ := hS.exists_lastStageReference hL28 hK Pn hMc hc hb
+  obtain ⟨c', C₀, hc', -, hC₀, Href⟩ := hS.exists_lastStageReference hL28 hK hMc hc hb
   have hr₀ := hr.pos
   have hB₃ := K.B₃_pos
   have hB₈ : 0 < B₈ := zero_lt_one.trans_le hc.one_le

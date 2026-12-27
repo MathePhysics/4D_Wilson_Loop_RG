@@ -83,7 +83,7 @@ at `c` and `5 C₂₄ M⁷ ε_n ≤ c`, for every isometry there is a centre `z`
 `C₁₄ M⁷ ε_n` and `5 B₃ B₈ M⁶ ε_n` of `prop:box-background`(i). -/
 theorem HasSupportMovedMinimiser.exists_isBoxAt {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
     {L : ℕ} (hL28 : 28 ≤ L) {K : MinimiserConstants G r L} (hK : K.IsMinimalOrbit hr hG)
-    (Pn : PropagatorNumbers L K.R₂) {Kd : BackgroundFieldNumbers}
+    {Kd : BackgroundFieldNumbers}
     (hS : HasSupportMovedMinimiser K hr hG Kd) {eMc : ℕ} (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
     {c₉ B₈ c₁₀ C₁₄ : ℝ} (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) :
@@ -96,8 +96,8 @@ theorem HasSupportMovedMinimiser.exists_isBoxAt {r : ℝ} {hr : G.IsLogRadius r}
       ∃ z, h.isSmallOld.IsBoxAt hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) K.B₃
         (5 * C₂₄ * (S.M : ℝ) ^ 7 * S.ε n) (5 * B₈ * (S.M : ℝ) ^ 6 * S.ε n)
         (C₁₄ * (S.M : ℝ) ^ 7 * S.ε n) (5 * K.B₃ * B₈ * (S.M : ℝ) ^ 6 * S.ε n) z V := by
-  obtain ⟨c₁, hc₁, hc₁', H₁⟩ := hS.exists_isBoxPairCentreAt hL28 hK Pn hMc hc hb
-  obtain ⟨c₂, c₁₄, C₂₄, hc₂, -, hc₁₄, hC₂₄, H₂⟩ := hS.exists_boxPairProperty hL28 hK Pn hMc hc hb
+  obtain ⟨c₁, hc₁, hc₁', H₁⟩ := hS.exists_isBoxPairCentreAt hL28 hK hMc hc hb
+  obtain ⟨c₂, c₁₄, C₂₄, hc₂, -, hc₁₄, hC₂₄, H₂⟩ := hS.exists_boxPairProperty hL28 hK hMc hc hb
   obtain ⟨c₃, hc₃, H₃⟩ := Label.IsSmallOld.BoxPairProperty.exists_isBoxGaugeAt hG L
   have hB₆ := Kd.B₆_nonneg
   have hr₀ := hr.pos
@@ -167,7 +167,7 @@ regular with `2 a_⋆` as well (`IsInGaugeOfBoxes.isRegularData_chainBoxData`).
 `γ₀` depends on `M` and `a_⋆`, which the Core fixes before the couplings (`sec:constants`). -/
 theorem HasSupportMovedMinimiser.exists_isInGaugeOfBoxes {r : ℝ} {hr : G.IsLogRadius r}
     {hG : G.LieInput} {L : ℕ} (hL28 : 28 ≤ L) {K : MinimiserConstants G r L}
-    (hK : K.IsMinimalOrbit hr hG) (Pn : PropagatorNumbers L K.R₂) {Kd : BackgroundFieldNumbers}
+    (hK : K.IsMinimalOrbit hr hG) {Kd : BackgroundFieldNumbers}
     (hS : HasSupportMovedMinimiser K hr hG Kd) {eMc : ℕ} (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
     {c₉ B₈ c₁₀ C₁₄ : ℝ} (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) :
@@ -199,7 +199,7 @@ theorem HasSupportMovedMinimiser.exists_isInGaugeOfBoxes {r : ℝ} {hr : G.IsLog
           (5 * C₂₄ * (S.M : ℝ) ^ 7 * S.ε n) (5 * B₈ * (S.M : ℝ) ^ 6 * S.ε n)
           (C₁₄ * (S.M : ℝ) ^ 7 * S.ε n) (5 * K.B₃ * B₈ * (S.M : ℝ) ^ 6 * S.ε n) z Vt
           (V.gauge v) (2 * aStar) := by
-  obtain ⟨c₁, C₂₄, hc₁, hC₂₄, H₁⟩ := hS.exists_isBoxAt hL28 hK Pn hMc hc hb
+  obtain ⟨c₁, C₂₄, hc₁, hC₂₄, H₁⟩ := hS.exists_isBoxAt hL28 hK hMc hc hb
   refine ⟨C₂₄, hC₂₄, fun a M aStar ha ↦ ?_⟩
   obtain ⟨γ₁, hγ₁, G₁⟩ := a.exists_isBoxSmall_and_mul_le L M hc₁ (5 * C₂₄ * (M : ℝ) ^ 7)
     (b := c₁) hc₁
@@ -253,7 +253,7 @@ by the history set (`CoreTerm.HasHistorySupport`), its data are regular with a c
 by `CoreTerm.HasAveragedData.hasStageField`). -/
 theorem HasSupportMovedMinimiser.exists_isInGaugeOfBoxes_rDecompositionTerm {r : ℝ}
     {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ} (hL28 : 28 ≤ L) {K : MinimiserConstants G r L}
-    (hK : K.IsMinimalOrbit hr hG) (Pn : PropagatorNumbers L K.R₂) {Kd : BackgroundFieldNumbers}
+    (hK : K.IsMinimalOrbit hr hG) {Kd : BackgroundFieldNumbers}
     (hS : HasSupportMovedMinimiser K hr hG Kd) {eMc : ℕ} (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
     {c₉ B₈ c₁₀ C₁₄ : ℝ} (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) :
@@ -279,7 +279,7 @@ theorem HasSupportMovedMinimiser.exists_isInGaugeOfBoxes_rDecompositionTerm {r :
           (5 * C₂₄ * (S.M : ℝ) ^ 7 * S.ε n) (5 * B₈ * (S.M : ℝ) ^ 6 * S.ε n)
           (C₁₄ * (S.M : ℝ) ^ 7 * S.ε n) (5 * K.B₃ * B₈ * (S.M : ℝ) ^ 6 * S.ε n) z (t.toBlock x)
           ((t.data x).gauge v) (2 * aStar) := by
-  obtain ⟨C₂₄, hC₂₄, H⟩ := hS.exists_isInGaugeOfBoxes hL28 hK Pn hMc hc hb
+  obtain ⟨C₂₄, hC₂₄, H⟩ := hS.exists_isInGaugeOfBoxes hL28 hK hMc hc hb
   refine ⟨C₂₄, hC₂₄, fun a M aStar ha ↦ ?_⟩
   obtain ⟨γ₀, hγ₀, H⟩ := H a M ha
   refine ⟨γ₀, hγ₀, ?_⟩

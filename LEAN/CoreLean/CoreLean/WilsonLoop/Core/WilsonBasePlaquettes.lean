@@ -146,7 +146,7 @@ the conclusions of `Core/AwayFromOldPlaquettes.lean` hold, for `prop:last-tests`
 and for `prop:wilson-terms` with `δB = 0`. -/
 theorem HasSupportMovedMinimiser.exists_lastStageReference_realLabelConfig
     [ConnectedSpace G.carrier] (hL28 : 28 ≤ L) (hK : K.IsMinimalOrbit hr hG)
-    (Pn : PropagatorNumbers L K.R₂) (hS : HasSupportMovedMinimiser K hr hG Kd)
+    (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) {Cs cs : ℝ}
     (hs : IsAxialStraightConstants hr hG Cs cs) (Q : LocalisedBackgroundConstants) :
@@ -176,7 +176,7 @@ theorem HasSupportMovedMinimiser.exists_lastStageReference_realLabelConfig
               (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε) (2 * P.aStar) δB (C₀ * ((C.M : ℝ) ^ 7 * ε)) ∧
             2 * (C₀ * ((C.M : ℝ) ^ 7 * ε)) ≤ Cs * (K.B₃ * P.aStar) := by
   obtain ⟨a₀, δ, C₀, ha₀, hδ, hC₀, H⟩ :=
-    hS.exists_isTwoMinimisersSetting_realLabelConfig hL28 hK Pn hMc hc hb hs
+    hS.exists_isTwoMinimisersSetting_realLabelConfig hL28 hK hMc hc hb hs
   obtain ⟨a₁, s, ha₁, hs₀, hsmall⟩ := K.exists_forall_isLastStageSmall hs Kd Q eMc
   have hB₃ := K.B₃_pos
   have hB₈ : 0 < B₈ := zero_lt_one.trans_le hc.one_le
@@ -228,7 +228,7 @@ The numbers `C_c` and `δ₂` are those of `lem:two-minimisers`(ii), a hypothesi
 (0) of the Core's proof. -/
 theorem HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_zero_le
     [ConnectedSpace G.carrier] (hL28 : 28 ≤ L) (hK : K.IsMinimalOrbit hr hG)
-    (Pn : PropagatorNumbers L K.R₂) (hS : HasSupportMovedMinimiser K hr hG Kd)
+    (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) {Cs cs : ℝ}
     (hs : IsAxialStraightConstants hr hG Cs cs) {Q : LocalisedBackgroundConstants}
@@ -278,7 +278,7 @@ theorem HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_zero_le
                   Q.lastStageComparisonBound C Cs (K.B₃ * P.aStar) (P.oldOrder n) *
                 ∑ p ∈ Pl, |ζ p| * (C.spacing 0 / C.spacing (j p)) ^ 4 := by
   obtain ⟨a₀, δ, C₀, ha₀, hδ, hC₀, H⟩ :=
-    hS.exists_lastStageReference_realLabelConfig hL28 hK Pn hMc hc hb hs Q
+    hS.exists_lastStageReference_realLabelConfig hL28 hK hMc hc hb hs Q
   refine ⟨a₀, δ, ha₀, hδ, fun a ha haa ↦ ?_⟩
   obtain ⟨c₁₀', cX, hc₁₀', hle, hcX, H⟩ := H a ha haa
   refine ⟨c₁₀', cX, hc₁₀', hle, hcX, ?_⟩

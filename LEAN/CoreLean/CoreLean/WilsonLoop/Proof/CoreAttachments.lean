@@ -678,7 +678,7 @@ theorem coreAttachments : True := by
   have _ := @CubeTestParams.IsFreeDataFamily.eq
   -- the background of the box in the Landau gauge (prop:box-general(iii)): for the
   -- numbers of the box, and the values in G of the gauge transformation of the move
-  have _ := @HasSupportBackgroundField.exists_isBoxLandauConstants
+  have _ := @HasSupportMovedMinimiser.exists_isBoxLandauConstants
   have _ := @CubeTestParams.IsLandauSetting.moveGauge_boxForm_mem
   have _ := @CubeTestParams.boxPairBackground_of_rows_eq
   have _ := @CubeTestParams.IsBoxPairCentre.boxPairConfig_eq

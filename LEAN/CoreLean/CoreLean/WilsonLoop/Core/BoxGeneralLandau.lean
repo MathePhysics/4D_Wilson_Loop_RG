@@ -18,7 +18,7 @@ to `e^{ia₀𝔸_0}` there, with the bounds `eq:box-landau` of `𝔸_0` on `Z''_
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.HasSupportBackgroundField.exists_isBoxLandauConstants`:
+* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isBoxLandauConstants`:
   **`prop:box-general`(iii)**, with the numbers `c₁₀`, `C₁₄` for which the part (i) holds.
 
 ## Implementation notes
@@ -26,10 +26,10 @@ to `e^{ia₀𝔸_0}` there, with the bounds `eq:box-landau` of `𝔸_0` on `Z''_
 * **The numbers.**  The numbers of the part (i) (`MinimiserConstants.IsBoxGeneralConstants`) remain
   such when `c₁₀` is made smaller and `C₁₄` larger (`IsBoxGeneralConstants.mono`), so that one pair
   serves both parts, as in the Core.
-* **The background field on a support** enters as `HasSupportBackgroundField`
-  (`thm:background-field` with `thm:support`) at the given numbers, as in the other uses of the
-  theorem.  It is proved for the numbers of `thm:minimiser` beyond thresholds
-  (`MinimiserConstants.eventually_hasSupportBackgroundField` in `SupportMovedMinimiserExists`).
+* **The background field on a support** enters as `HasSupportMovedMinimiser`
+  (`lem:support-moved-minimiser`) at the given numbers, which needs no numbers of
+  `thm:propagators`.  It is proved for the numbers of `thm:minimiser` beyond thresholds
+  (`MinimiserConstants.eventually_hasSupportMovedMinimiser` in `SupportMovedMinimiserExists`).
 * **The continuation.**  `U^r_0` is a field on `X`.  The statement is about every field of the torus
   which continues it: the averages on the bonds in `Λ_X`, the gauge transformation and `𝔸_0` read
   `U^r_0` in `Λ_X` only.
@@ -170,7 +170,7 @@ end MinimiserConstants
 
 /-- **`prop:box-general`(iii)** (Core, the background of the box at a regular outer field).  Let `K`
 be numbers of `thm:minimiser` at which its conclusion holds, `Kd` numbers at which
-`thm:background-field` holds on the supports, `M_c ≥ L R₂ M₁` a block size of the minimal sequences,
+`lem:support-moved-minimiser` holds, `M_c ≥ L R₂ M₁` a block size of the minimal sequences,
 and `c₁₀`, `C₁₄` numbers of `prop:box-general`(i).  Then there are a smaller `c₁₀' > 0` and a larger
 `C₁₄'` with which both (i) and (iii) hold.  The hypothesis `1 ≤ B₈` is harmless: (i) holds
 with every larger `B₈`, which is a factor of upper bounds there, so that `B₈` can be taken at least
@@ -180,10 +180,10 @@ The Core's proof: `α = B₃B₈M⁶ε` is the constant of the regularity of `U^
 `ϑ = C_sα + C₁₄M⁷ε/5` bounds the averages (`cor:axial-straight`); the restriction of `U^r_0` to
 `Λ_X` is minimal for its averages, and so is the transform of `e^{ia₀𝔸_0}`; the three quantities
 are at most `2B₆ϑ`. -/
-theorem HasSupportBackgroundField.exists_isBoxLandauConstants {hr : G.IsLogRadius r}
+theorem HasSupportMovedMinimiser.exists_isBoxLandauConstants {hr : G.IsLogRadius r}
     {hG : G.LieInput} (hL28 : 28 ≤ L) {K : MinimiserConstants G r L}
-    (hK : K.IsMinimalOrbit hr hG) {Pn : PropagatorNumbers L K.R₂} {Kd : BackgroundFieldNumbers}
-    (hS : HasSupportBackgroundField K hr hG Pn Kd) {eMc : ℕ}
+    (hK : K.IsMinimalOrbit hr hG) {Kd : BackgroundFieldNumbers}
+    (hS : HasSupportMovedMinimiser K hr hG Kd) {eMc : ℕ}
     (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) {c₉ B₈ c₁₀ C₁₄ : ℝ} (hB₈ : 1 ≤ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) :
     ∃ c₁₀' C₁₄' : ℝ, c₁₀' ≤ c₁₀ ∧ C₁₄ ≤ C₁₄' ∧

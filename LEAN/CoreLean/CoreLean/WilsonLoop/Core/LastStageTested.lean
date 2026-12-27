@@ -217,8 +217,8 @@ theorem Label.IsBoxTested.exists_plaqSmallOn {C : CubeSystem} {𝔫 : StageNumbe
   exact ⟨V', fun b hb ↦ hV' b (mem_sdiff.1 hb).2, hsm⟩
 
 /-- **The data of the last stage where the tests of the box do not vanish** (Core, the proof of
-`prop:last-tests`, "The gauge", "The reference field", "The data is regular").  Let `K`, `Kd` and
-`Pn` be numbers of `thm:minimiser`, `lem:support-moved-minimiser` and `thm:propagators`,
+`prop:last-tests`, "The gauge", "The reference field", "The data is regular").  Let `K` and
+`Kd` be numbers of `thm:minimiser` and `lem:support-moved-minimiser`,
 `M_c ≥ L R₂ M₁`, and `c₉`, `B₈`, `c₁₀` numbers of `prop:free-data` and `prop:box-general`.  There is
 `C₀ ≥ 0`, and for every `a > 0` a number `0 < c ≤ c₁₀`, which do not depend on `M`, the lattice, the
 label and the fields, with the following property.  Let `X` be small and old, `a_⋆ = a`, `κ_s ≤ ¼`,
@@ -232,7 +232,7 @@ data in the gauge of the box, and `B'` the field of `def:box-fluctuation`(i).  T
 * the data `D_h` of `V'` are regular with the constant `a_⋆`, and the hypotheses `LastStageNear` of
   the comparison near the old region hold, with `ϖ = δ + ϑ`. -/
 theorem HasSupportMovedMinimiser.exists_lastStage_of_boxFactor_ne_zero (hL28 : 28 ≤ L)
-    (hK : K.IsMinimalOrbit hr hG) (Pn : PropagatorNumbers L K.R₂)
+    (hK : K.IsMinimalOrbit hr hG)
     (hS : HasSupportMovedMinimiser K hr hG Kd) (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
     (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) :
@@ -257,7 +257,7 @@ theorem HasSupportMovedMinimiser.exists_lastStage_of_boxFactor_ne_zero (hL28 : 2
           hX.LastStageNear hL 𝔫 (2 * P.aStar) P.aStar
             (P.δ' n + C₀ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε)) V'
             (hX.stageLocalData hL 𝔫 P.depth V') := by
-  obtain ⟨c₁, C₁, hc₁, hc₁', hC₁, H₁⟩ := hS.exists_lastStageFields hL28 hK Pn hMc hc hb
+  obtain ⟨c₁, C₁, hc₁, hc₁', hC₁, H₁⟩ := hS.exists_lastStageFields hL28 hK hMc hc hb
   obtain ⟨c₂, A, hc₂, hA, H₂⟩ := Label.IsSmallOld.LastStageFields.exists_isRegularData hr hG L
   have hB₃ := K.B₃_pos
   have hB₈ : 0 < B₈ := zero_lt_one.trans_le hc.one_le

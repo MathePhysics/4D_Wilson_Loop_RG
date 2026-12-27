@@ -163,7 +163,7 @@ takes `F` to `e^{ia₀𝔸_0}` on the bonds in `Λ_X`, and is the site factor at
 in `Λ_X` (`CubeTestParams.IsBoxGauge`). -/
 theorem HasSupportMovedMinimiser.exists_isBoxGaugeAt {r : ℝ} {hr : G.IsLogRadius r}
     {hG : G.LieInput} {L : ℕ} (hL28 : 28 ≤ L) {K : MinimiserConstants G r L}
-    (hK : K.IsMinimalOrbit hr hG) (Pn : PropagatorNumbers L K.R₂) {Kd : BackgroundFieldNumbers}
+    (hK : K.IsMinimalOrbit hr hG) {Kd : BackgroundFieldNumbers}
     (hS : HasSupportMovedMinimiser K hr hG Kd) {eMc : ℕ} (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
     {c₉ B₈ c₁₀ C₁₄ : ℝ} (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄)
@@ -183,7 +183,7 @@ theorem HasSupportMovedMinimiser.exists_isBoxGaugeAt {r : ℝ} {hr : G.IsLogRadi
         (Kd.trivialRadius K.a₁v) Kd.B₆
         (𝔫.cubeTest.boxGauge n ℓ.ord_le (ℓ.treatedBox P.toOperationParams X) F) := by
   obtain ⟨c, hc₀, H⟩ := CubeTestParams.exists_isBoxGauge (G := G) hG L
-  obtain ⟨a, ha, ha', Hz⟩ := hS.exists_isBoxPairCentreAt hL28 hK Pn hMc hc hb
+  obtain ⟨a, ha, ha', Hz⟩ := hS.exists_isBoxPairCentreAt hL28 hK hMc hc hb
   have hr₀ := hr.pos
   have hB₆ := Kd.B₆_nonneg
   set D := max C₁₄ 1 with hD
