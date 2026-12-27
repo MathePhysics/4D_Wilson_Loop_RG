@@ -705,6 +705,10 @@ theorem coreAttachments : True := by
   -- eq:wilson-base-plaquettes)
   have _ := @HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_zero_le
   have _ := @Label.DenominatorHyp.plaqDev_boxMinimiserAt_le
+  -- the last stage against the test `χ_{h,1/2}` near the old region (prop:last-tests,
+  -- eq:last-tests-near)
+  have _ := @Label.IsSmallOld.LastStageReference.lastStageNear
+  have _ := @Label.IsSmallOld.LastStageNear.plaqDev_le_three_quarters
   trivial
 
 end CoreLean.WilsonLoop
