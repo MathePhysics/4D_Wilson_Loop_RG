@@ -350,6 +350,7 @@ public import CoreLean.WilsonLoop.Core.CentralBondLatticeSymm
 public import CoreLean.WilsonLoop.Core.CentralBondPlaquettes
 public import CoreLean.WilsonLoop.Core.CentralFactorAnalytic
 public import CoreLean.WilsonLoop.Core.CentralJacobian
+public import CoreLean.WilsonLoop.Core.CentreComparison
 public import CoreLean.WilsonLoop.Core.ChainAtGaugedBackground
 public import CoreLean.WilsonLoop.Core.ChainAtMomentum
 public import CoreLean.WilsonLoop.Core.ChainAtNewBackground
@@ -1101,6 +1102,7 @@ public import CoreLean.WilsonLoop.Core.LayerLift
 public import CoreLean.WilsonLoop.Core.LayerLiftTrivial
 public import CoreLean.WilsonLoop.Core.LayerLocality
 public import CoreLean.WilsonLoop.Core.LayerMatRows
+public import CoreLean.WilsonLoop.Core.LayerMove
 public import CoreLean.WilsonLoop.Core.LayerPairSpace
 public import CoreLean.WilsonLoop.Core.LayerPotentials
 public import CoreLean.WilsonLoop.Core.LayerRegion

@@ -859,6 +859,11 @@ theorem coreAttachments : True := by
   have _ := @HasComparisonBounds.size_le_of_rowGrowthLE
   have _ := @HasComparisonBounds.norm_gauge_sub_one_le_of_rowGrowthLE
   have _ := @DomainSeq.rowGrowthLE_of_le_spacing
+  -- lem:wilson-configurations, for lem:wilson-tail-complex: a configuration at complex data against
+  -- its centre, and two configurations which are moves of one centre
+  have _ := @HasSupportMovedMinimiser.exists_isSmoothLayerMove_centre
+  have _ := @DomainSeq.IsMovedConfig.exists_isSmoothLayerMove
+  have _ := @DomainSeq.IsLayerMove.exists_relative
   -- the configurations of the stages at zero coordinates are the minimiser of the last stage
   have _ := @HasSupportMovedMinimiser.exists_pairLabelConfig_zero_eq
   -- the data of the stages at the averages `e^{i𝔠}V` against those at `V`
