@@ -5,9 +5,8 @@ public import CoreLean.WilsonLoop.Core.DataBondsLocality
 public import CoreLean.WilsonLoop.Core.DensityAxialBackground
 public import CoreLean.WilsonLoop.Core.HistoryFactor
 public import CoreLean.WilsonLoop.Core.LabelGaugeGroup
-public import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
-public import CoreLean.WilsonLoop.Core.StepSupport
 public import CoreLean.WilsonLoop.Core.MinimiserSupport
+public import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
 public import CoreLean.WilsonLoop.Core.WeightedActionCongr
 
 /-!

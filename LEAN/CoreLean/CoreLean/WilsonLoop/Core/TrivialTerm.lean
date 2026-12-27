@@ -31,6 +31,10 @@ the order `0` the value is `1`.
 * `HistoryTests.BoundaryChangeStep.change_eq_id`, `regionOuterFactor_univ`,
   `regionInnerIntegral_univ_pos`: at `Λ_{n+1} = 𝕋` the change of variables is the identity, the
   outer factor is `1` and the inner integral is positive.
+* `Label.StepChoice.integral_innerOuterFluct_of_isEmpty`,
+  `HistoryTests.BoundaryChangeStep.regionInnerIntegral_eq_integral_of_isEmpty`,
+  `regionInnerIntegral_univ_eq_integral`: with no outer bond (as at `Λ_{n+1} = 𝕋`) the inner
+  integral is the integral over the whole fluctuation.
 * `Label.stepOutBonds_univ`, `Label.isEmpty_stepOutBonds_univRegion`: at `Ω_{n+1} = 𝕋` no bond
   of the order `n` lies outside the step.
 * `HistoryTests.StepIdentitySetting.fibreField_one`: the field `eq:step-field` at `A = 0` over
@@ -449,6 +453,55 @@ theorem mem_outerPreDomain_univ (hΩ : σ.region.1 = univ) (hR : σ.R = ∅)
   change S.g * ‖val (0 : LieSpace S.P.hG)‖ < 1 / 64
   rw [map_zero, norm_zero, mul_zero]
   norm_num
+
+omit [CompactSpace G.carrier] in
+/-- **Without outer bonds the inner variable is the whole fluctuation** (Core, the proof of
+`lem:step-term`, "The change of variables"): when `𝖡^out` is empty, `A^in ↦ A^in + A'^out` preserves
+the volume and is onto (`measurePreserving_innerOuterEquiv`, the volume on the outer variable being
+the Dirac mass at its only point), so that `∫ g(A^in + A'^out) dA^in = ∫ g(A) dA` for every `g`. -/
+theorem _root_.CoreLean.WilsonLoop.Label.StepChoice.integral_innerOuterFluct_of_isEmpty
+    {hG : G.LieInput} (σ : ℓ.StepChoice hk) {Λ : Finset (C.r (n + 1) hk).Idx}
+    [IsEmpty (σ.outerBonds Λ)] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (g : (ℓ.stepUnitBonds σ → LieSpace hG) → E) (Aout : σ.outerBonds Λ → LieSpace hG) :
+    ∫ Ain, g (σ.innerOuterFluct hG Λ Ain Aout) = ∫ A, g A := by
+  have hd : (volume : Measure (σ.outerBonds Λ → LieSpace hG)) = Measure.dirac Aout := by
+    rw [volume_pi, Measure.pi_of_empty (x := Aout)]
+  have hemb : MeasurableEmbedding (Prod.mk Aout : (σ.innerBonds Λ → LieSpace hG) → _) :=
+    MeasurableEmbedding.prodMk_left Aout MeasurableEmbedding.id
+  have hmk : MeasurePreserving (Prod.mk Aout : (σ.innerBonds Λ → LieSpace hG) → _) volume
+      volume := ⟨hemb.measurable, by rw [Measure.volume_eq_prod, hd, Measure.dirac_prod]⟩
+  have he := σ.measurePreserving_innerOuterEquiv (hG := hG) (Λ := Λ)
+  rw [← (he.comp hmk).integral_comp
+    ((σ.innerOuterEquiv hG Λ).toHomeomorph.measurableEmbedding.comp hemb)]
+  simp only [Function.comp_apply, Label.StepChoice.innerOuterEquiv_apply]
+
+/-- **Without outer bonds the integral over the inner variable is over the whole fluctuation**
+(Core, `def:step-operation`, the proof of `lem:step-term`): when `𝖡^out` is empty,
+`∫ χ^{(n)}_t(Λ)(A^in + A'^out) f(A^in + A^out) dA^in = ∫ χ^{(n)}_t(Λ)(A) f(A) dA`
+(`Label.StepChoice.integral_innerOuterFluct_of_isEmpty`). -/
+theorem regionInnerIntegral_eq_integral_of_isEmpty {Λ : Finset (C.r (n + 1) hk).Idx}
+    [IsEmpty (σ.outerBonds Λ)] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (t : ℝ≥0∞) (f : (S.unitBonds → LieSpace S.P.hG) → E)
+    (Aout : σ.outerBonds Λ → LieSpace S.P.hG) :
+    S.regionInnerIntegral Λ t f Aout =
+      ∫ A, fluctPassProduct hk t (fluctMagnitude S.g (S.fluct A))
+        (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) • f A := by
+  rw [regionInnerIntegral, Subsingleton.elim (S.outerField Λ Aout) Aout]
+  exact σ.integral_innerOuterFluct_of_isEmpty (fun A ↦ fluctPassProduct hk t
+    (fluctMagnitude S.g (S.fluct A)) (refine (C.s (n + 1) hk) (C.r (n + 1) hk) Λ) • f A) Aout
+
+/-- **At `Λ_{n+1} = 𝕋` the integral over the inner variable is over the whole fluctuation** (Core,
+`def:step-operation`): there are no outer bonds (`Label.StepChoice.isEmpty_outerBonds_univ`), and
+`∫ χ^{(n)}_t(𝕋)(A^in) f(A^in) dA^in = ∫ χ^{(n)}_t(𝕋)(A) f(A) dA`
+(`regionInnerIntegral_eq_integral_of_isEmpty`). -/
+theorem regionInnerIntegral_univ_eq_integral {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] (t : ℝ≥0∞) (f : (S.unitBonds → LieSpace S.P.hG) → E)
+    (Aout : σ.outerBonds univ → LieSpace S.P.hG) :
+    S.regionInnerIntegral univ t f Aout =
+      ∫ A, fluctPassProduct hk t (fluctMagnitude S.g (S.fluct A))
+        (refine (C.s (n + 1) hk) (C.r (n + 1) hk) univ) • f A :=
+  have := σ.isEmpty_outerBonds_univ
+  S.regionInnerIntegral_eq_integral_of_isEmpty t f Aout
 
 /-- **The integral over the inner variable is positive at `Λ_{n+1} = 𝕋`** for a bounded Borel
 function `f ≥ 0` which is positive near `A = 0` (Core, `def:step-operation`, `lem:inner-mean`), for

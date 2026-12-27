@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.HistoryBlockLayers
-public import CoreLean.WilsonLoop.Core.StepTopLayer
+public import CoreLean.WilsonLoop.Core.MinimiserSupport
 
 /-!
 # The background of regular data in the layers — `thm:minimiser`(i), `prop:history-regular`(ii)

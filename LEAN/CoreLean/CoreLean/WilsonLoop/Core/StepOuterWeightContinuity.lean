@@ -13,8 +13,8 @@ function of the field `W` on the coarse bonds `𝖼(Ω_{n+1})`.  Its last factor
 `z = ∏_{c ∈ 𝖼'} |det(L q_c)|⁻¹` of the central bonds (`centralFactor`) at the reference field
 `V^{ref}_W`, is continuous on the set `𝒲` of the step: `det(L q_c)` is continuous where the loops
 of `c` lie strictly inside the ball (`continuousAt_det_unitQcLie`) and does not vanish in a real
-invertible average (`IsRealUnitAverage.det_unitQcLie_ne_zero`); a setting of the coordinates is
-both (`IsCoordinateSetting.avgLoopsLtAt`, `IsRealCoordinateSetting.isRealUnitAverage`), and
+invertible average (`IsRealUnitAverage.det_unitQcLie_ne_zero`); a real setting of the coordinates
+is both (`IsCoordinateSetting.avgLoopsLtAt`, `IsRealCoordinateSetting.isRealUnitAverage`), and
 `V^{ref}_W` is one, continuous in `W ∈ 𝒲` (`IsReferenceFamily`, the hypotheses of
 `thm:fluctuation-coordinates`; `thm:background-field`(iii)).  The first factor, the test function
 `χ_{n+1}(Ω_{n+1})`, is a product of `χ̄(f_□/ε_{n+1})` (`softProduct`), continuous wherever its
@@ -78,9 +78,9 @@ namespace HistoryTests
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (H : HistoryTests C G)
 
 /-- **The test function `χ_j(X)` is continuous where its plaquette tests are** (Core,
-`def:step-weights`(ii)): for `κ_s > 0` and `ε_j ≠ 0`, along a family `V` of gauge fields of
-`T^{(j)}`, `x ↦ χ_j(X)(V(x))` is continuous at `x₀` if the tests `f_□(V(x))` of the cubes `□` of
-`𝗌_j` in `X` are (`continuousAt_softProduct`). -/
+`def:soft-test`; [WL] `eq:test-function`): for `κ_s > 0` and `ε_j ≠ 0`, along a family `V` of
+gauge fields of `T^{(j)}`, `x ↦ χ_j(X)(V(x))` is continuous at `x₀` if the tests `f_□(V(x))` of the
+cubes `□` of `𝗌_j` in `X` are (`continuousAt_softProduct`). -/
 theorem continuousAt_regionTest {X : Type*} [TopologicalSpace X] {j : ℕ} {hj : j ≤ C.k}
     (hκ : 0 < H.κs) (hε : H.ε j ≠ 0) {Y : Finset (Site C.size)} {V : X → GField G (C.cellNum j)}
     {x₀ : X}

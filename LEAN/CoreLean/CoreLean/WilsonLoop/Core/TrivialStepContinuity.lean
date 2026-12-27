@@ -45,6 +45,8 @@ field only.
 * `HistoryTests.StepIdentitySetting.continuousOn_regionTest_univ`,
   `HistoryTests.StepIdentitySetting.continuousOn_stepOuterWeight_univ`: at `Ω_{n+1} = 𝕋` the test
   function `χ_{n+1}(𝕋)` and the outer weight `χ_{n+1}(𝕋) e^{E₀} z^{(n)}` are continuous on `𝒲`.
+* `HistoryTests.StepIdentitySetting.continuousAt_regionInnerIntegral_univ`: at `Λ_{n+1} = 𝕋` the
+  integral over the fluctuation is continuous in `W` where its factors are, almost everywhere.
 * `CoreTerm.integrand_newStepTerm_univ_eventuallyEq_zero`: off the closure of `𝒲` the new term of
   `(𝕋, ∅, 𝕋)` vanishes near the block field.
 * `CoreTerm.data_newStepTerm_univ_blockEquiv_symm_succ`, `CoreTerm.data_newStepTerm_univ_of_le`:
@@ -74,6 +76,8 @@ noncomputable section
 namespace CoreLean
 
 namespace WilsonLoop
+
+open Cubes CubeGrid GaugeGroup GaugeGroup.LieSpace
 
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier]
 
@@ -302,7 +306,7 @@ theorem continuousAt_test_of_restrict_mem_regularSet_univ {Ω : ℓ.newRegions h
     T.newDataConstant_lt_a₁v
 
 /-- **The test function of the step is continuous on `𝒲` at `Ω_{n+1} = 𝕋`** (Core,
-`def:step-weights`(ii), `def:step-operation`; the proof of `lem:step-term`):
+`def:soft-test`, [WL] `eq:test-function`; `def:step-operation`; the proof of `lem:step-term`):
 `W ↦ χ_{n+1}(𝕋)(W, M(V^{out}_n))` is continuous on `𝒲`, since its plaquette tests are there
 (`continuousAt_test_of_restrict_mem_regularSet_univ`, `HistoryTests.continuousAt_regionTest`), with
 `κ_s > 0` and `ε_{n+1} ≠ 0`. -/
@@ -329,6 +333,64 @@ theorem continuousOn_stepOuterWeight_univ {Ω : ℓ.newRegions hk}
       (T.regularSet Ω Vout) :=
   H.continuousOn_stepOuterWeight (T.isStepReferenceFamily Ω Vout) T.g
     (T.continuousOn_regionTest_univ hΩ Vout)
+
+/-- **The integral over the fluctuation at `Λ_{n+1} = 𝕋` is continuous in `W`** (Core,
+`def:step-operation`, the proof of `lem:step-term`): for a bounded strongly measurable `Φ`, if at
+almost every fluctuation `A` of the domain `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n` the factors `F(A; W)` of the
+integrand over `A` (`fluctFactor`) are continuous in `W` at `W₀`, and `𝒲` is a neighbourhood of
+`W₀`, then `W ↦ ∫ χ^{(n)}_t(𝕋)(A) 𝟏_{domain}(A) F(A; W) dA` is continuous at `W₀`.  At `Λ_{n+1} = 𝕋`
+the inner variable is the whole fluctuation
+(`BoundaryChangeStep.regionInnerIntegral_univ_eq_integral`), the tests `χ^{(n)}_t(𝕋)` do not read
+`W`, and dominated convergence applies with the bound of `F` on `𝒲` (`exists_norm_fluctFactor_le`)
+on the compact domain. -/
+theorem continuousAt_regionInnerIntegral_univ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {Ω : ℓ.newRegions hk} {Φ : GField G (C.cellNum n) → E} (hΦ : StronglyMeasurable Φ)
+    (hΦb : ∃ c, ∀ V, ‖Φ V‖ ≤ c) {Vout : ℓ.stepOutBonds Ω → G.carrier}
+    {w₀ : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier} (hw₀ : T.regularSet Ω Vout ∈ 𝓝 w₀)
+    (hc : ∀ᵐ A ∂(volume.restrict (fluctDomain H.cubeTest.hG T.g (H.stepRadius O n))),
+      ContinuousAt (fun w ↦ T.fluctFactor Ω Φ A w (T.outField Ω Vout)) w₀)
+    (t : ℝ≥0∞)
+    (Aout : (Label.StepChoice.ofCascade Ω ∅ univ).outerBonds univ → LieSpace H.cubeTest.hG) :
+    ContinuousAt (fun w ↦ (T.fibreStep (.ofCascade Ω ∅ univ) w Vout).regionInnerIntegral univ t
+      ((fluctDomain H.cubeTest.hG T.g (H.stepRadius O n)).indicator fun A ↦
+        T.fluctFactor Ω Φ A w (T.outField Ω Vout)) Aout) w₀ := by
+  obtain ⟨c, hcb⟩ := T.exists_norm_fluctFactor_le hΦb Ω
+  set D := fluctDomain (β := ℓ.regionUnitBonds Ω) H.cubeTest.hG T.g (H.stepRadius O n)
+  have hD : MeasurableSet D := measurableSet_fluctDomain _ _
+  set F := fun w A ↦ T.fluctFactor Ω Φ A w (T.outField Ω Vout)
+  -- the tests of the fluctuation, which do not read `W`
+  set χ : (ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG) → ℝ := fun A ↦ fluctPassProduct hk t
+    (fluctMagnitude T.g (ℓ.stepFluct (.ofCascade Ω ∅ univ) A))
+    (refine (C.s (n + 1) hk) (C.r (n + 1) hk) univ)
+  have hχm : Measurable χ := measurable_fluctPassProduct (fun b ↦
+    ((continuous_fluctMagnitude_apply T.g b).comp
+      (continuous_pi fun b' ↦ Scales.continuous_fluctOnBonds_apply b')).measurable) t _
+  have hrw : (fun w ↦ (T.fibreStep (.ofCascade Ω ∅ univ) w Vout).regionInnerIntegral univ t
+      (D.indicator (F w)) Aout) = fun w ↦ ∫ A, χ A • D.indicator (F w) A :=
+    funext fun w ↦ (T.fibreStep _ w Vout).regionInnerIntegral_univ_eq_integral t _ Aout
+  change ContinuousAt (fun w ↦ (T.fibreStep (.ofCascade Ω ∅ univ) w Vout).regionInnerIntegral univ
+    t (D.indicator (F w)) Aout) w₀
+  rw [hrw]
+  refine continuousAt_of_dominated (bound := D.indicator fun _ ↦ c) ?_ ?_ ?_ ?_
+  · filter_upwards [hw₀] with w hw
+    exact hχm.aestronglyMeasurable.smul
+      (T.stronglyMeasurable_indicator_fluctFactor hΦ Ω Vout hw).aestronglyMeasurable
+  · filter_upwards [hw₀] with w hw
+    refine Eventually.of_forall fun A ↦ ?_
+    rw [norm_smul, Real.norm_of_nonneg (fluctPassProduct_mem_Icc ..).1]
+    by_cases hA : A ∈ D
+    · rw [Set.indicator_of_mem hA, Set.indicator_of_mem hA]
+      exact (mul_le_of_le_one_left (norm_nonneg _) (fluctPassProduct_mem_Icc ..).2).trans
+        (hcb Vout w hw A hA)
+    · rw [Set.indicator_of_notMem hA, Set.indicator_of_notMem hA, norm_zero, mul_zero]
+  · exact (integrableOn_const (isCompact_fluctDomain T.hyp.g_pos _).measure_lt_top.ne
+      ).integrable_indicator hD
+  · filter_upwards [(ae_restrict_iff' hD).1 hc] with A hA
+    by_cases hAD : A ∈ D
+    · simp only [Set.indicator_of_mem hAD]
+      exact continuousAt_const.smul (hA hAD)
+    · simp only [Set.indicator_of_notMem hAD, smul_zero]
+      exact continuousAt_const
 
 end HistoryTests.StepIdentitySetting
 
