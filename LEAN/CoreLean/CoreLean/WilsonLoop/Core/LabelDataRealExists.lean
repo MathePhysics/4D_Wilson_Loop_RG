@@ -98,6 +98,24 @@ theorem Label.IsSmallOld.exists_toComplex_eq_lastStageData {C : CubeSystem} {n :
     · exact (h V.toConfig) ▸ (V b'.1 b'.2).2
   exact ⟨fun i μ y ↦ ⟨_, h i μ y⟩, rfl⟩
 
+omit [CompactSpace G.carrier] in
+/-- **The data of the last stage on the bonds with an end in `W_h^{∼1}`** are those of the field
+`F` of the label (Core, `def:label-data`(i)). -/
+theorem Label.IsSmallOld.eq_of_toComplex_eq_lastStageData {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
+    {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
+    {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {V : GField G (C.cellNum n)}
+    {V₀ : ComplexData N C.toScales}
+    {B' : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ} {F W : Data G C.toScales}
+    (hW : W.toComplex = hX.lastStageData hL 𝔫 V.toConfig V₀ B' F.toComplex) {i : ℕ} {hi : i ≤ C.k}
+    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi)
+    (hbW : b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)) :
+    W i b.1 b.2 = F i b.1 b.2 := by
+  have h : (W i b.1 b.2 : GLN) = _ := congrFun₂ (congrFun hW i) b.1 b.2
+  rw [Label.IsSmallOld.lastStageData, ComplexData.piecewise_apply_of_mem hi hb,
+    ComplexData.piecewise_apply_of_notMem hi fun h ↦ ((hX.mem_boxBonds hL).1 h).2.2 hbW,
+    ComplexData.piecewise_apply_of_mem hi hbW] at h
+  exact Subtype.ext h
+
 section Main
 
 variable [NeZero N] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ}
@@ -175,11 +193,7 @@ theorem HasSupportMovedMinimiser.exists_lastStageReference_of_isRealFields (hL28
     rw [mul_assoc]
     exact mul_le_mul_of_nonneg_left h6 (by positivity)
   have hreg := hreg h𝔫 hfields (hα.trans h₁) (hδ.trans (by linarith)) hF.isRegularData
-    fun i hi b hb hbW ↦ Subtype.ext <| by
-      rw [hdata, Label.IsSmallOld.lastStageData, ComplexData.piecewise_apply_of_mem hi hb,
-        ComplexData.piecewise_apply_of_notMem hi fun h ↦ ((hX.mem_boxBonds hL).1 h).2.2 hbW,
-        ComplexData.piecewise_apply_of_mem hi hbW]
-      rfl
+    fun i hi b hb hbW ↦ hX.eq_of_toComplex_eq_lastStageData hW hb hbW
   refine ⟨W, hW, { toLastStageFields := hfields
                    a_nonneg := by linarith
                    isRegularData := hreg.mono (max_le ?_ ?_) }⟩

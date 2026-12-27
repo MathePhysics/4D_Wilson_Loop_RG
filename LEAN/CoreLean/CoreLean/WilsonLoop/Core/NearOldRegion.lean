@@ -199,19 +199,29 @@ theorem LastStageReference.lastStageNear [NeZero N]
   ϖ_nonneg := add_nonneg h.δ_nonneg h.ϑ_nonneg
   norm_data_sub_one_le _ _ hb := h.norm_data_sub_one_le hb
 
-/-- **The bound of the test `χ_{h,1/2}`** (Core, the proof of `prop:last-tests`, "Near the old
-region"): `f_{h,1/2} ≤ ½ (1 + κ_s) ε_h ≤ ⅝ ε_h` where `χ̄(2 f_{h,1/2}/ε_h)` does not vanish. -/
-theorem _root_.CoreLean.WilsonLoop.Label.boxHalfTest_le_of_softChi_ne_zero (hκ₀ : 0 < 𝔫.κs)
-    (hκ : 𝔫.κs ≤ 1 / 4) {εh : ℝ} (hε₀ : 0 < εh) (hε : 𝔫.ε (P.oldOrder n) = ENNReal.ofReal εh)
+/-- **The bound of the test `χ_{h,1/2}`** (Core, the proofs of `prop:last-tests`, "Near the old
+region", and of `prop:wilson-local-complex`, Step 0): `f_{h,1/2} ≤ ½ (1 + κ_s) ε_h` where
+`χ̄(2 f_{h,1/2}/ε_h)` does not vanish. -/
+theorem _root_.CoreLean.WilsonLoop.Label.boxHalfTest_le_half_of_softChi_ne_zero (hκ₀ : 0 < 𝔫.κs)
+    {εh : ℝ} (hε₀ : 0 < εh) (hε : 𝔫.ε (P.oldOrder n) = ENNReal.ofReal εh)
     (h : softChi 𝔫.κs (2 * ℓ.boxHalfTest P X 𝔫 V / 𝔫.ε (P.oldOrder n)) ≠ 0) :
-    ℓ.boxHalfTest P X 𝔫 V ≤ ENNReal.ofReal (5 / 8 * εh) := by
+    ℓ.boxHalfTest P X 𝔫 V ≤ ENNReal.ofReal ((1 + 𝔫.κs) / 2 * εh) := by
   rw [hε, softChi_div_ne_zero_iff hκ₀ (ENNReal.ofReal_pos.2 hε₀).ne' ENNReal.ofReal_ne_top,
     ← ENNReal.ofReal_one, ← ENNReal.ofReal_add zero_le_one hκ₀.le,
     ← ENNReal.ofReal_mul (by positivity)] at h
-  have h₂ : 2 * ℓ.boxHalfTest P X 𝔫 V ≤ 2 * ENNReal.ofReal (5 / 8 * εh) := by
+  have h₂ : 2 * ℓ.boxHalfTest P X 𝔫 V ≤ 2 * ENNReal.ofReal ((1 + 𝔫.κs) / 2 * εh) := by
     rw [← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_ofNat]
-    exact h.le.trans (ENNReal.ofReal_le_ofReal (by nlinarith))
+    exact h.le.trans (ENNReal.ofReal_le_ofReal (by linarith))
   exact (ENNReal.mul_le_mul_iff_right two_ne_zero ENNReal.ofNat_ne_top).1 h₂
+
+/-- **The bound of the test `χ_{h,1/2}` for `κ_s ≤ ¼`** (Core, the proof of `prop:last-tests`,
+"Near the old region"): `f_{h,1/2} ≤ ½ (1 + κ_s) ε_h ≤ ⅝ ε_h`. -/
+theorem _root_.CoreLean.WilsonLoop.Label.boxHalfTest_le_of_softChi_ne_zero (hκ₀ : 0 < 𝔫.κs)
+    (hκ : 𝔫.κs ≤ 1 / 4) {εh : ℝ} (hε₀ : 0 < εh) (hε : 𝔫.ε (P.oldOrder n) = ENNReal.ofReal εh)
+    (h : softChi 𝔫.κs (2 * ℓ.boxHalfTest P X 𝔫 V / 𝔫.ε (P.oldOrder n)) ≠ 0) :
+    ℓ.boxHalfTest P X 𝔫 V ≤ ENNReal.ofReal (5 / 8 * εh) :=
+  (Label.boxHalfTest_le_half_of_softChi_ne_zero hκ₀ hε₀ hε h).trans
+    (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right (by linarith) hε₀.le))
 
 namespace LastStageNear
 
