@@ -765,7 +765,6 @@ theorem coreAttachments : True := by
   have _ := @responseRemainder_two_cut
   have _ := @RsD_Gp_cut
   -- lem:wilson-tail at a real pair, for prop:lumped-real.
-  have _ := @Label.AreSmallOld.isWilsonTailAt_one
   have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_local_le
   -- the tests of the box imply the last tests (prop:last-tests), whose conditions hold at small
   -- couplings (lem:last-tests-conditions)

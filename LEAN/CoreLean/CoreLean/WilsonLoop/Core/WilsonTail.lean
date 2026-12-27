@@ -103,7 +103,8 @@ variable (g : ℕ → ℝ) (φ : ℕ → Site C.size → ℝ)
 
 /-- **The local Wilson part** (Core, `lem:wilson-tail`, `def:support`(iii)). Since `c_X^{(0)}`
 and `U^r_0` are configurations on the support `X`, both sums run over `plaquettesIn X`, so
-their values are independent of continuation across the boundary. -/
+their values are independent of continuation across the boundary. In `prop:lumped-real`
+and `prop:wilson-terms` the same `χ_X` selects plaquettes with all four corners in `X`. -/
 def localWilsonPart (c₀ U₀ : Config N C.size) : ℂ :=
   -plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) (fun p ↦ invCouplingSq g φ n p.1) c₀ +
     ((g n ^ 2)⁻¹ : ℝ) * plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) 1 U₀
@@ -273,6 +274,11 @@ theorem IsSmallOld.abs_invCouplingSq_sub_le_of_mem_componentNbhd (hX : ℓ.IsSma
   rw [Set.uIcc_comm] at hm
   exact (Set.abs_sub_left_of_mem_uIcc hm).trans hn
 
+/-- **The count `𝒩_𝖻`** (Core, `lem:wilson-tail`), in the units of the layers of the sites. -/
+def wilsonCount (ℓ : Label C n) (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
+    (j : Site C.size → ℕ) : ℝ :=
+  ∑ x ∈ ℓ.componentNbhd X 1 \ ℓ.oldNbhd X (P.oldOrder n) 0, (C.spacing 0 / C.spacing (j x)) ^ 4
+
 /-- **The two coupling terms cost at most `6 (N+1) β_max 𝒩_𝖻 t²`** (Core, `lem:wilson-tail`).
 Here `j` records the layer units at the base points. Only the plaquettes in the respective
 outer sets need the bound, and both counts fit in `X^∼` outside `W_h`. -/
@@ -287,9 +293,8 @@ theorem IsSmallOld.norm_wilsonCouplingError_le [NeZero N] {G : GaugeGroup N}
       p.1 ∈ (C.pi n ℓ.ord_le).unionSites X \ ℓ.oldNbhd X (P.oldOrder n) 0 →
       ℓ.wilsonCollarWeight X p ≠ 0 →
       (plaqDev c₀ p : ℝ) ≤ t * (C.spacing 0 / C.spacing (j p.1)) ^ 2) :
-    ‖ℓ.wilsonCouplingError X g φ c₁.toConfig c₀.toConfig‖ ≤ 6 * (P.depth + 1) * β *
-      (∑ x ∈ ℓ.componentNbhd X 1 \ ℓ.oldNbhd X (P.oldOrder n) 0,
-        (C.spacing 0 / C.spacing (j x)) ^ 4) * t ^ 2 := by
+    ‖ℓ.wilsonCouplingError X g φ c₁.toConfig c₀.toConfig‖ ≤
+      6 * (P.depth + 1) * β * ℓ.wilsonCount P X j * t ^ 2 := by
   let Y := ℓ.componentNbhd X 1 \ ℓ.oldNbhd X (P.oldOrder n) 0
   let e : Site C.size × Fin 4 × Fin 4 → ℝ := fun p ↦ invCouplingSq g φ n p.1 - (g n ^ 2)⁻¹
   let f := fun x ↦ t * (C.spacing 0 / C.spacing (j x)) ^ 2
@@ -326,7 +331,7 @@ theorem IsSmallOld.norm_wilsonCouplingError_le [NeZero N] {G : GaugeGroup N}
     rw [mul_sum]
     exact sum_congr rfl fun _ _ ↦ by unfold f; ring
   rw [hsum]
-  unfold Y
+  unfold Y wilsonCount
   ring
 
 end Label

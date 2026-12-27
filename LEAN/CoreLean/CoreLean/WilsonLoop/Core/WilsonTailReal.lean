@@ -84,7 +84,7 @@ variable [CompactSpace G.carrier] [NeZero N]
 /-- **The five real minimisers of a component** (Core, `lem:wilson-tail`).
 The four configuration arguments are the values in `def:wilson-part` at the given forms.
 Their identification on the supports at parameters one is a hypothesis. The fifth
-minimiser, `c₀` of `def:label-data`, enters only the local part. Each `IsWilsonData`
+minimiser, `c₀` of `def:label-data`, enters only the local part. Each `IsWilsonTailData`
 records regularity with `2a_⋆` and discrepancy at most `b` on the common layer bonds in
 the shell on the grid `𝗋_n`. Only the five pairs used by the proof are needed. -/
 structure AreSmallOld.IsWilsonTailAt (aStar b t : ℝ)
@@ -113,18 +113,18 @@ structure AreSmallOld.IsWilsonTailAt (aStar b t : ℝ)
   outer : ∀ c ∈ C.outerBonds n ℓ.ord_le W (ℓ.treatedBox P X),
     V c.1 c.2 = Data.averages 𝔟.hr F n c.1 c.2
   /-- Data of (1) on the two localisations of the label. -/
-  innerData : ℓ.IsWilsonData X 𝔟.hr 𝔟.hG aStar b B D (Y₁ ∩ ℓ.chainNewSupport 𝒳) W V₁ V₀
+  innerData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b B D (Y₁ ∩ ℓ.chainNewSupport 𝒳) W V₁ V₀
   /-- Data of (2) for the full and free minimisers. -/
-  freeData : ℓ.IsWilsonData X 𝔟.hr 𝔟.hG aStar b E S (Y₃ ∩ ℓ.chainNewSupport 𝒳) W
+  freeData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b E S (Y₃ ∩ ℓ.chainNewSupport 𝒳) W
     (Data.averages 𝔟.hr F) (cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n))
   /-- Data of (3) on the minimal sequence of the component. -/
-  boxData : ℓ.IsWilsonData X 𝔟.hr 𝔟.hG aStar b S S W W (cubeData C 𝔟.hr n ℓ.ord_le V)
+  boxData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b S S W W (cubeData C 𝔟.hr n ℓ.ord_le V)
     (cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n))
   /-- Data of (4) on the two body supports. -/
-  outerData : ℓ.IsWilsonData X 𝔟.hr 𝔟.hG aStar b E B (Y₃ ∩ ℓ.chainNewSupport 𝒳)
+  outerData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b E B (Y₃ ∩ ℓ.chainNewSupport 𝒳)
     (Y₁ ∩ ℓ.chainNewSupport 𝒳) (Data.averages 𝔟.hr F) V₁
   /-- Data of (5) on the component. -/
-  collarData : ℓ.IsWilsonData X 𝔟.hr 𝔟.hG aStar b D S W W V₀ (cubeData C 𝔟.hr n ℓ.ord_le V)
+  collarData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b D S W W V₀ (cubeData C 𝔟.hr n ℓ.ord_le V)
   /-- Minimality of the third link. -/
   body_min : IsMinimal 𝔟.hr B (Y₁ ∩ ℓ.chainNewSupport 𝒳) 𝔟.hG 𝔟.a₀v V₁
     (restrict (Y₁ ∩ ℓ.chainNewSupport 𝒳) c₁)
@@ -179,7 +179,7 @@ theorem AreSmallOld.isWilsonTailAt_one (hX : X ∈ 𝒳) {aStar : ℝ} (ha : 0 <
       (1 : GField G (C.cellNum n)) from rfl, cubeData_one, ite_self, plaqDev_one, zero_mul]
   all_goals first
     | exact hX
-    | exact ℓ.isWilsonData_one X 𝔟.hr 𝔟.hG ha.le _ _ _ _
+    | exact ℓ.isWilsonTailData_one X 𝔟.hr 𝔟.hG ha.le _ _ _ _
     | exact isMinimal_one 𝔟.hr _ _ 𝔟.hG hv
     | exact ⟨τ, ax _ _⟩
     | intros; exact le_rfl
@@ -301,14 +301,11 @@ The constant and the two comparison thresholds precede the lattice and the field
 theorem exists_norm_wilsonPart_sub_local_le (hr : G.IsLogRadius r) (hG : G.LieInput)
     (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) :
     ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
-    ∀ {C : CubeSystem} (𝔫 : StageNumbers C G) {Kd : BackgroundFieldNumbers},
-      K.IsMinimalOrbit hr hG → K.TwoMinimisersComparison hr hG 𝔫.cubeTest.eMc Kd Q →
+    ∀ {C : CubeSystem} (𝔫 : StageNumbers C G) {eMc : ℕ} {Kd : BackgroundFieldNumbers},
+      𝔫.MinimiserSetting K hr hG eMc → K.TwoMinimisersComparison hr hG eMc Kd Q →
     ∀ {P : ROperationParams} {b : ℝ}
-      (hnum : K.IsWilsonTailNumbers Q Kd C 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁ Cs cs P.aStar b)
-      (hr' : 𝔫.cubeTest.r = r),
-      𝔫.toBoundaryParams.IsOfMinimiser (cast (congrArg₂ (MinimiserConstants G)
-        hr'.symm hnum.L_eq.symm) K) →
-      32 * Real.log C.L ≤ 27 * Q.δ₂ * (C.L : ℝ) ^ 𝔫.cubeTest.eMc →
+      (hnum : K.IsWilsonTailNumbers Q Kd C eMc 𝔫.cubeTest.M₁ Cs cs P.aStar b),
+      32 * Real.log C.L ≤ 27 * Q.δ₂ * (C.L : ℝ) ^ eMc →
     ∀ {n : ℕ} {ℓ : Label C n} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
       (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
       {s : StepNumbers} {T : ThresholdData} {β : ℝ} {φ : ℕ → Site C.size → ℝ},
@@ -341,11 +338,12 @@ theorem exists_norm_wilsonPart_sub_local_le (hr : G.IsLogRadius r) (hG : G.LieIn
   refine ⟨A₁ + A₂ + A₃ + A₄ + A₅, by positivity,
     max B₁ (max B₂ (max B₃ (max B₄ B₅))), hb₁.trans (le_max_left ..),
     min d₁ (min d₂ (min d₃ (min d₄ d₅))), by positivity, ?_⟩
-  intro C 𝔫 Kd hK hcomp P b hnum hr' h𝔟 hδ n ℓ 𝒳 h𝒳 s T β φ hsep hφ hs hg hβ hdepth hγ
+  intro C 𝔫 eMc Kd hS hcomp P b hnum hδ n ℓ 𝒳 h𝒳 s T β φ hsep hφ hs hg hβ hdepth hγ
     X R s₀ t 𝒵 f J₁ J₂ J₃ F c₁ c₃ c₀ U₀ Uₙ V₁ V₀ V h
-  obtain rfl := hnum.L_eq
-  subst r
-  change 𝔫.toBoundaryParams.IsOfMinimiser K at h𝔟
+  obtain rfl := hS.L_eq
+  obtain rfl := hS.r_eq
+  obtain rfl := hS.eMc_eq
+  have hK := hS.isMinimalOrbit
   let 𝔟 := 𝔫.toBoundaryParams
   let j := ℓ.wilsonLayer 𝔟 X
   have hj := wilsonLayer_le (ℓ := ℓ) 𝔟 X
@@ -356,7 +354,8 @@ theorem exists_norm_wilsonPart_sub_local_le (hr : G.IsLogRadius r) (hG : G.LieIn
   have m₀ := h.label_min
   have mB := h.box_min
   have mF := h.free_min
-  rw [h𝔟.a₀v_eq] at m₁ m₃ m₀ mB mF
+  have ha₀ : 𝔫.toBoundaryParams.a₀v = K.a₀v := hS.a₀v_eq
+  rw [ha₀] at m₁ m₃ m₀ mB mF
   obtain ⟨_, ax₁⟩ := h.body_ax
   obtain ⟨_, ax₃⟩ := h.full_ax
   obtain ⟨_, ax₀⟩ := h.label_ax
@@ -374,7 +373,7 @@ theorem exists_norm_wilsonPart_sub_local_le (hr : G.IsLogRadius r) (hG : G.LieIn
       m₁ m₀ ax₁ ax₀ j (fun x hx ↦ ((hj x).2.2 hx).1)
   · exact H₂ 𝔟 hK hcomp (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff]))
       h𝒳 h.mem h.freeData m₃ mF ax₃ axF j hjn (s.g n)
-  · have hm : 𝔫.cubeTest.M₁ = K.M₁ := h𝔟.M₁_eq
+  · have hm : 𝔫.cubeTest.M₁ = K.M₁ := hS.M₁_eq
     specialize H₃ hK hcomp (C := C) (he := 𝔫.cubeTest.heMc) (aStar := P.aStar) (b := b)
     rw [← hm] at H₃
     exact H₃ (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff])) hX h.outer h.boxData

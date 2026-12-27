@@ -225,7 +225,7 @@ theorem exists_norm_wilsonInner_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
         c ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) →
         c ∉ C.bondsMeeting i hi (ℓ.componentInterior X 2) →
         V' i c.1 c.2 = cubeData C hr n ℓ.ord_le (Data.averages hr F n) i c.1 c.2) →
-      ℓ.IsWilsonData X hr hG aStar b (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0))
+      ℓ.IsWilsonTailData X hr hG aStar b (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0))
         (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
         (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) ((C.pi n ℓ.ord_le).unionSites X) V V' →
     ∀ {U U' : GField G C.size} {t t' : RetainedGauge.TransportRule},
@@ -250,7 +250,7 @@ theorem exists_norm_wilsonInner_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
           (aStar + b) ^ 2 * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) := by
   classical
   obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_abs_action_sub_le_of_restrict hr hG
-  obtain ⟨A, hA, hbr⟩ := exists_norm_wilsonBracket_le K Q
+  obtain ⟨A, hA, hbr⟩ := exists_wilsonBracket_le K Q
   refine ⟨A * (L : ℝ) ^ 4 * (2 + treatedCouplingConst L), by
     unfold treatedCouplingConst
     positivity, Cs, hCs, cs, hcs, ?_⟩
@@ -307,11 +307,11 @@ theorem exists_norm_wilsonInner_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
           (P.oldOrder n - l - 2)
     have hcount := mul_le_mul (sum_spacing_pred_le (C := C) k hsub) hdec
       (Real.exp_pos _).le (by positivity)
-    have hbound := hbr (m := C.M) (R := C.R n) (w := w) (U := U) (U' := U')
-      hnum.aStar_nonneg hdata.nonneg (by positivity)
-      (mul_le_mul_of_nonneg_right hcount hw₀) 1 (hle.trans_eq (by ring))
-    simp only [one_pow, inv_one, Complex.ofReal_one, one_mul, mul_one] at hbound
-    exact hbound.trans_eq (by ring)
+    have hbound := hbr (m := C.M) (R := C.R n) hnum.aStar_nonneg hdata.nonneg
+      (by positivity) (mul_le_mul_of_nonneg_right hcount hw₀) 1
+    have hact := norm_inv_sq_mul_plaquetteAction_sub_le 1 hle
+    simp only [one_pow, inv_one, Complex.ofReal_one, one_mul, mul_one] at hbound hact
+    refine (hact.trans_eq ?_).trans (hbound.trans_eq ?_) <;> ring
   · rcases hX.wilsonInner_bond 𝔟 hnum.le_L hr hchain hlabel hc hz with
       ⟨hb, heq⟩ | ⟨-, -, href, heq⟩
     · refine ⟨_, _, .datum hb, .datum hc, ?_⟩

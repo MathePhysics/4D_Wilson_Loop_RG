@@ -193,7 +193,7 @@ theorem exists_norm_wilsonTop_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
     ∀ {w : Site C.size × Fin 4 × Fin 4 → ℝ},
       (∀ p, p.2.1 < p.2.2 → w p ≠ 0 → p.1 ∈ ℓ.componentNbhd X 1 ∧ w p = 1 ∧
         ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2, ∀ y ∈ Zᶜ, C.M * C.R n * C.L ^ n ≤ 2 * dinf z y) →
-      ℓ.IsWilsonData X hr hG aStar b (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2)) D
+      ℓ.IsWilsonTailData X hr hG aStar b (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2)) D
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) W
         (Data.averages hr F) V →
     ∀ {U U' : GField G C.size} {t t' : RetainedGauge.TransportRule},
@@ -214,7 +214,7 @@ theorem exists_norm_wilsonTop_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
           Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) := by
   classical
   obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_abs_action_sub_le_of_restrict hr hG
-  obtain ⟨A, hA, hbr⟩ := exists_norm_wilsonBracket_le K Q
+  obtain ⟨A, hA, hbr⟩ := exists_wilsonBracket_le K Q
   refine ⟨A * (100 ^ 4 + 1), by positivity, Cs, hCs, cs, hcs, ?_⟩
   intro C 𝔟 Kd hK hcomp a b hnum
     n ℓ P X 𝒳 h𝒳 hX F V D W Z hg hW hZ hD ht hY hZW htop hcase heq w hw
@@ -265,8 +265,9 @@ theorem exists_norm_wilsonTop_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
       intro x hx
       obtain ⟨p, h, rfl⟩ := mem_image.1 hx
       exact (hp p h).1
-    refine (hbr hnum.aStar_nonneg hdata.nonneg (by positivity)
-      ((h𝒳 X hX).sum_le_mul_wilsonCount hsub hj) g hle).trans_eq ?_
+    refine (norm_inv_sq_mul_plaquetteAction_sub_le g hle).trans ?_
+    refine (hbr (m := C.M) (R := C.R n) hnum.aStar_nonneg hdata.nonneg (by positivity)
+      ((h𝒳 X hX).sum_le_mul_wilsonCount hsub hj) g).trans_eq ?_
     ring
   · have hin := DomainSeq.le_of_mem_layerBonds minimalSeq_Ω_succ hc
     have h₁ : Z ⊆ B.Ω n \ B.Ω (n + 1) := by rw [hBt, sdiff_empty]; exact htop
@@ -316,7 +317,7 @@ theorem exists_norm_wilsonFree_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.
     ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
       {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳), X ∈ 𝒳 →
     ∀ {F : GField G C.size},
-      ℓ.IsWilsonData X hr hG aStar b (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2))
+      ℓ.IsWilsonTailData X hr hG aStar b (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2))
         (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) ((C.pi n ℓ.ord_le).unionSites X)
         (Data.averages hr F) (cubeData C hr n ℓ.ord_le (Data.averages hr F n)) →

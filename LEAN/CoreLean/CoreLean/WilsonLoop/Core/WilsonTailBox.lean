@@ -10,7 +10,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailRestriction
 
 ## Main definitions and statements
 
-* `Label.IsWilsonData` states the regularity and shell comparison for a pair of data.
+* `Label.IsWilsonTailData` states the regularity and shell comparison for a pair of data.
 * `MinimiserConstants.IsWilsonTailNumbers` collects the scale and smallness bounds.
 * `MinimiserConstants.exists_norm_wilsonBox_sub_le` bounds the third bracket, with its coupling.
 
@@ -47,13 +47,18 @@ variable {e₁ e₂ R₁ R₂ : ℕ} {he₁ : e₁ ≤ C.mT} {he₂ : e₂ ≤ C
 /-- **The data of a pair in the Wilson tail** (Core, `lem:wilson-tail`). On a common layer
 bond in the shell `X^{∼1} ∖ X^{∼-2}` of the grid `𝖗_n`, the data differ by a factor `exp(iB)`
 with `‖B‖ ≤ b`. Only bonds on the respective supports are read. -/
-structure IsWilsonData (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx)
+structure IsWilsonTailData (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx)
     (hr : G.IsLogRadius r) (hG : G.LieInput) (aStar b : ℝ)
     (D₁ : DomainSeq C.toScales e₁ he₁ R₁) (D₂ : DomainSeq C.toScales e₂ he₂ R₂)
     (W₁ W₂ : Finset (Site C.size)) (V₁ V₂ : Data G C.toScales) : Prop where
+  /-- Regularity with constant `2 a_⋆` on the first sequence and its support. -/
   regular_left : IsRegularData hr D₁ W₁ V₁ (2 * aStar)
+  /-- Regularity with constant `2 a_⋆` on the second sequence and its support. -/
   regular_right : IsRegularData hr D₂ W₂ V₂ (2 * aStar)
+  /-- The bound on the discrepancy is nonnegative. -/
   nonneg : 0 ≤ b
+  /-- The data on each common layer bond in the shell differ by a factor `exp(iB)`
+  with `‖B‖ ≤ b`. -/
   close : ∀ i (hi : i ≤ C.k), ∀ c ∈ D₁.layerBonds i hi, c ∈ D₂.layerBonds i hi →
     c ∈ C.bondsWithin i hi W₁ → c ∈ C.bondsWithin i hi W₂ →
     c ∈ C.bondsWithin i hi (ℓ.componentNbhd X 1 \ ℓ.componentInterior X 2) →
@@ -61,10 +66,10 @@ structure IsWilsonData (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx)
 
 /-- **Trivial data satisfy the shell condition with `b = 0`** (Core, `lem:wilson-tail`),
 including on different sequences and supports. -/
-theorem isWilsonData_one (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx)
+theorem isWilsonTailData_one (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx)
     (hr : G.IsLogRadius r) (hG : G.LieInput) {aStar : ℝ} (ha : 0 ≤ aStar)
     (D₁ : DomainSeq C.toScales e₁ he₁ R₁) (D₂ : DomainSeq C.toScales e₂ he₂ R₂)
-    (W₁ W₂ : Finset (Site C.size)) : ℓ.IsWilsonData X hr hG aStar 0 D₁ D₂ W₁ W₂ 1 1 where
+    (W₁ W₂ : Finset (Site C.size)) : ℓ.IsWilsonTailData X hr hG aStar 0 D₁ D₂ W₁ W₂ 1 1 where
   regular_left := (isRegularData_one hr D₁ W₁).mono (by positivity)
   regular_right := (isRegularData_one hr D₂ W₂).mono (by positivity)
   nonneg := le_rfl
@@ -111,11 +116,6 @@ theorem isLayerReference_cubeData_wilsonRegion (hr : G.IsLogRadius r) (hL : 28 �
     (D := DX) ℓ.ord_le h.le hs
   rw [cubeData_self] at href
   exact href
-
-/-- **The count `𝒩_𝖻`** (Core, `lem:wilson-tail`), in the units of the layers of the sites. -/
-def wilsonCount (ℓ : Label C n) (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
-    (j : Site C.size → ℕ) : ℝ :=
-  ∑ x ∈ ℓ.componentNbhd X 1 \ ℓ.oldNbhd X (P.oldOrder n) 0, (C.spacing 0 / C.spacing (j x)) ^ 4
 
 /-- **Counting the third bracket** (Core, `lem:wilson-tail`(3)). The plaquettes of `W_h`
 are excluded by separation from the box. The top spacing is at least every layer spacing. -/
@@ -171,6 +171,22 @@ theorem plaquetteAction_ite_of_mem {m : ℕ} [NeZero m] {Pl : Finset (Site m × 
   · simp [hn]
   simp [h (x, μ, ν) hp hn]
 
+omit [CompactSpace G.carrier] in
+/-- **Coupling a real action difference** (Core, `lem:action`(i), `lem:wilson-tail`).
+The actions of gauge fields are real, so a bound on their real parts gives the same
+bound on the norm of the difference, multiplied by the inverse squared coupling. -/
+theorem norm_inv_sq_mul_plaquetteAction_sub_le {m : ℕ} [NeZero m]
+    {w : Site m × Fin 4 × Fin 4 → ℝ} {U U' : GField G m} (g : ℝ) {t : ℝ}
+    (h : |(plaquetteAction w U.toConfig).re - (plaquetteAction w U'.toConfig).re| ≤ t) :
+    ‖((g ^ 2)⁻¹ : ℝ) * (plaquetteAction w U.toConfig - plaquetteAction w U'.toConfig)‖ ≤
+      (g ^ 2)⁻¹ * t := by
+  rw [norm_mul, Complex.norm_of_nonneg (by positivity)]
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
+  rw [Complex.sub_re, Complex.sub_im, im_plaquetteAction_eq_zero _ U.isGaugeField_toConfig,
+    im_plaquetteAction_eq_zero _ U'.isGaugeField_toConfig, sub_zero, abs_zero, add_zero]
+  exact h
+
 namespace MinimiserConstants
 
 open Label
@@ -206,17 +222,15 @@ structure IsWilsonTailNumbers [NeZero N] {L : ℕ} (K : MinimiserConstants G r L
   /-- The discrepancy is within the logarithm radius (`lem:logarithm`). -/
   le_radius : 4 * Q.Cs * K.B₃ * aStar + b ≤ r
 
-/-- **The common constant for a bracket of weight at most one** (Core, end of the proof
-of `lem:wilson-tail`). The estimate of `lem:two-minimisers-near` at distance `m R / 4`
-and count `s` gives the coupled bound for any larger count. -/
-theorem exists_norm_wilsonBracket_le [NeZero N] {L : ℕ} (K : MinimiserConstants G r L)
+/-- **The common bound for a Wilson bracket** (Core, end of the proof of `lem:wilson-tail`).
+At distance `m R / 4`, the right side of `lem:two-minimisers-near` with weighted count `s`,
+multiplied by `g⁻²`, is bounded by the tail with any larger count. -/
+theorem exists_wilsonBracket_le [NeZero N] {L : ℕ} (K : MinimiserConstants G r L)
     (Q : LocalisedBackgroundConstants) :
     ∃ A : ℝ, 0 ≤ A ∧ ∀ {a b s count m R : ℝ}, 0 ≤ a → 0 ≤ b → 0 ≤ s → s ≤ count →
-      ∀ (g : ℝ) {l : ℕ} [NeZero l] {w : Site l × Fin 4 × Fin 4 → ℝ} {U U' : GField G l},
-      |(plaquetteAction w U.toConfig).re - (plaquetteAction w U'.toConfig).re| ≤
-        6 * (10 * Q.Cc) * (2 * K.B₃ * a + 10 * Q.Cc * (2 * (4 * Q.Cs * K.B₃ * a + b))) * s *
-          (2 * (4 * Q.Cs * K.B₃ * a + b)) * Real.exp (-(Q.δ₂ / 2 * (m * R / 4))) →
-      ‖((g ^ 2)⁻¹ : ℝ) * (plaquetteAction w U.toConfig - plaquetteAction w U'.toConfig)‖ ≤
+      ∀ g : ℝ, (g ^ 2)⁻¹ *
+        (6 * (10 * Q.Cc) * (2 * K.B₃ * a + 10 * Q.Cc * (2 * (4 * Q.Cs * K.B₃ * a + b))) * s *
+          (2 * (4 * Q.Cs * K.B₃ * a + b)) * Real.exp (-(Q.δ₂ / 2 * (m * R / 4)))) ≤
         A * (g ^ 2)⁻¹ * count * (a + b) ^ 2 * Real.exp (-(Q.δ₂ * m * R / 8)) := by
   let F := 2 * (4 * Q.Cs * K.B₃ + 1)
   have hB := K.B₃_nonneg
@@ -224,17 +238,11 @@ theorem exists_norm_wilsonBracket_le [NeZero N] {L : ℕ} (K : MinimiserConstant
   have hCc := Q.Cc_nonneg
   have hF : 0 ≤ F := by unfold F; positivity
   refine ⟨6 * (10 * Q.Cc) * (2 * K.B₃ + 10 * Q.Cc * F) * F, by positivity, ?_⟩
-  intro a b s count m R ha hb hs hsum g l _ w U U' hle
+  intro a b s count m R ha hb hs hsum g
   have hc := hs.trans hsum
   have hb₂ : 2 * (4 * Q.Cs * K.B₃ * a + b) ≤ F * (a + b) := by
     unfold F
     linear_combination 2 * ha + 8 * mul_nonneg (mul_nonneg hQ hB) hb
-  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-  refine le_trans (mul_le_mul_of_nonneg_left (Complex.norm_le_abs_re_add_abs_im _)
-    (by positivity)) ?_
-  rw [Complex.sub_re, Complex.sub_im, im_plaquetteAction_eq_zero _ U.isGaugeField_toConfig,
-    im_plaquetteAction_eq_zero _ U'.isGaugeField_toConfig, sub_zero, abs_zero, add_zero]
-  refine (mul_le_mul_of_nonneg_left hle (by positivity)).trans ?_
   calc
     _ ≤ (g ^ 2)⁻¹ * (6 * (10 * Q.Cc) * (2 * K.B₃ * (a + b) + 10 * Q.Cc * (F * (a + b))) *
         count * (F * (a + b)) *
@@ -245,7 +253,7 @@ theorem exists_norm_wilsonBracket_le [NeZero N] {L : ℕ} (K : MinimiserConstant
 
 /-- **The third bracket of the Wilson tail** (Core, `lem:wilson-tail`(3)). The axial
 minimisers on `X` have the straight data of the two top fields in `def:box-pair` and
-`def:wilson-part`, which agree on the outer bonds. The shell comparison of `IsWilsonData`
+`def:wilson-part`, which agree on the outer bonds. The shell comparison of `IsWilsonTailData`
 is automatic here where the data agree. The constant `A` depends only on `K` and `Q`,
 before the lattice, shell width, fields and smallness parameters are chosen. -/
 theorem exists_norm_wilsonBox_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieInput)
@@ -259,7 +267,7 @@ theorem exists_norm_wilsonBox_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
       ℓ.IsSmallOld P X → ∀ {V V' : GField G (C.cellNum n)},
       (∀ c ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P X),
         V c.1 c.2 = V' c.1 c.2) →
-      ℓ.IsWilsonData X hr hG aStar b
+      ℓ.IsWilsonTailData X hr hG aStar b
         (minimalSeq C.toScales eMc K.M₁ ((C.pi n ℓ.ord_le).unionSites X) he n ℓ.ord_le)
         (minimalSeq C.toScales eMc K.M₁ ((C.pi n ℓ.ord_le).unionSites X) he n ℓ.ord_le)
         ((C.pi n ℓ.ord_le).unionSites X) ((C.pi n ℓ.ord_le).unionSites X)
@@ -284,7 +292,7 @@ theorem exists_norm_wilsonBox_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
           Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) := by
   classical
   obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_abs_action_sub_le_of_restrict hr hG
-  obtain ⟨A, hA, hbr⟩ := exists_norm_wilsonBracket_le K Q
+  obtain ⟨A, hA, hbr⟩ := exists_wilsonBracket_le K Q
   refine ⟨A, hA, Cs, hCs, cs, hcs, ?_⟩
   intro eMc Kd hK hcomp C he a b hnum
     n ℓ P X hX V V' hout hdata U U' t t' hU hU' hax hax' j hj g
@@ -339,8 +347,9 @@ theorem exists_norm_wilsonBox_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
           (hinner.symm.trans (wilsonInnerWeight_eq_zero_of_notMem hz h))
       · exact fun h ↦ hn (sub_eq_zero.2 (hinner.trans h.symm))
     rw [cut, cut, mul_one] at hle
-    exact hbr hnum.aStar_nonneg hdata.nonneg (by positivity)
-      (hX.sum_le_wilsonCount (filter_subset _ _) hj) g hle
+    exact (norm_inv_sq_mul_plaquetteAction_sub_le g hle).trans
+      (hbr hnum.aStar_nonneg hdata.nonneg (by positivity)
+        (hX.sum_le_wilsonCount (filter_subset _ _) hj) g)
   · have h := heq i hi (DomainSeq.le_of_mem_layerBonds minimalSeq_Ω_succ hc) c
       (Scales.mem_bondsWithin_iff_mem_bondsIn.1 hz)
     rw [bondDeviation_congr h.symm rfl, bondDeviation_self]

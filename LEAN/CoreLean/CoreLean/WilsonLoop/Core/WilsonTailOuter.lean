@@ -123,7 +123,7 @@ theorem MinimiserConstants.exists_norm_wilsonOuter_sub_le [NeZero N] (hr : G.IsL
         c ∈ C.bondsWithin n ℓ.ord_le (ℓ.componentInterior X) →
         c ∉ C.bondsMeeting n ℓ.ord_le (ℓ.componentInterior X 2) →
         V₀ c.1 c.2 = Data.averages hr F n c.1 c.2) →
-      ℓ.IsWilsonData X hr hG aStar b (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2))
+      ℓ.IsWilsonTailData X hr hG aStar b (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2))
         (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0))
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳)
         (Data.averages hr F) V →

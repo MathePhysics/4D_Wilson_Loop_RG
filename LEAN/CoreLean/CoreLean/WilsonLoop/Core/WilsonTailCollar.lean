@@ -169,7 +169,7 @@ theorem exists_norm_wilsonCollar_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : 
         V i c.1 c.2 = cubeData C hr n ℓ.ord_le (Data.averages hr F n) i c.1 c.2) →
       (∀ c ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P X),
         V' c.1 c.2 = Data.averages hr F n c.1 c.2) →
-      ℓ.IsWilsonData X hr hG aStar b (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
+      ℓ.IsWilsonTailData X hr hG aStar b (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
         (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
         ((C.pi n ℓ.ord_le).unionSites X) ((C.pi n ℓ.ord_le).unionSites X)
         V (cubeData C hr n ℓ.ord_le V') →
@@ -195,7 +195,7 @@ theorem exists_norm_wilsonCollar_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : 
           Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) := by
   classical
   obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_abs_action_sub_le_of_restrict hr hG
-  obtain ⟨A, hA, hbr⟩ := exists_norm_wilsonBracket_le K Q
+  obtain ⟨A, hA, hbr⟩ := exists_wilsonBracket_le K Q
   refine ⟨A * (L : ℝ) ^ 4, by positivity, Cs, hCs, cs, hcs, ?_⟩
   intro C 𝔟 Kd hK hcomp a b hnum n ℓ P X hX F V V'
     hlabel hout hdata U U' t t' hU hU' hax hax' j hj g
@@ -290,8 +290,9 @@ theorem exists_norm_wilsonCollar_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : 
       obtain ⟨p, h, rfl⟩ := mem_image.1 hx
       exact mem_sdiff.2 ⟨ℓ.unionSites_subset_componentNbhd X (hZ
         (((hp p h).2.2 _ (mem_plaqCorners_self ..)).1)), (hp p h).2.1⟩
-    refine (hbr hnum.aStar_nonneg hdata.nonneg (by positivity)
-      (sum_spacing_pred_le (C := C) j hsub) g hle).trans_eq ?_
+    refine (norm_inv_sq_mul_plaquetteAction_sub_le g hle).trans ?_
+    refine (hbr (m := C.M) (R := C.R n) hnum.aStar_nonneg hdata.nonneg (by positivity)
+      (sum_spacing_pred_le (C := C) j hsub) g).trans_eq ?_
     unfold wilsonCount
     ring
   · by_cases hcD : c ∈ D.layerBonds i hi
