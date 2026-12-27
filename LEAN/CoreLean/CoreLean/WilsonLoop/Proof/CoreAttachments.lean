@@ -813,7 +813,7 @@ theorem coreAttachments : True := by
   -- the hypotheses of `wilsonPartOf_congr` hold together at the trivial pair (lem:wilson-part)
   have _ := @Label.AreSmallOld.exists_isBodyDefined_areBodyFrames
   -- the first field of the chain near the boundary of its domain (lem:boundary-field-first)
-  have _ := @Label.AreSmallOld.unit_firstField_le
+  have _ := @MinimiserConstants.IsFreeDataConstants.exists_firstField_boundary
   trivial
 
 end CoreLean.WilsonLoop

@@ -360,7 +360,10 @@ of its complement, in the layer `m` of the new sequence, the field `𝐇₃` sat
   of the parameters, which lie in `Y`.  By the proof of `prop:first-configuration` it is `4B₈M⁶ε`.
   The bound is asked in `Y` and not in `Y₃` only, as the centre contains the boxes in `Y` of
   components which do not meet `Y₃`.
-* `𝐔 = e^{ia₀A'}U` is asked near `y`, with `a‖A'‖` and `a²‖∇_U A'‖` at most `α ≤ 1/(6L³)`. -/
+* `𝐔 = e^{ia₀A'}U` is asked near `y`, with `a‖A'‖` and `a²‖∇_U A'‖` at most `α ≤ 1/(6L³)`.  The
+  Core asks `L²n' < c_E` in `eq:argument-admissible`, with the number `c_E` of the local domains,
+  for the numbers `n' = α` of `A'`.  This gives `α ≤ 1/(6L³)` if `c_E ≤ 1/(6L)`, which
+  `ParameterFamilies` does not record. -/
 theorem unit_firstField_le (hY : ∀ X ∈ 𝒳, (X ∩ Y₃).Nonempty → X ⊆ Y₃)
     (hθ : 2 ≤ E.θ / 2 * C.M)
     (h : newWalkSeq[h𝒳, hL, hw].IsCubeFieldDefined E

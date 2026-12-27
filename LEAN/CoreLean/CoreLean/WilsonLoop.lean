@@ -215,6 +215,7 @@ public import CoreLean.WilsonLoop.Core.BoundaryCounts
 public import CoreLean.WilsonLoop.Core.BoundaryDataCovariance
 public import CoreLean.WilsonLoop.Core.BoundaryField
 public import CoreLean.WilsonLoop.Core.BoundaryFieldDecay
+public import CoreLean.WilsonLoop.Core.BoundaryFieldFirst
 public import CoreLean.WilsonLoop.Core.BoundaryGeometry
 public import CoreLean.WilsonLoop.Core.BoundaryIdentity
 public import CoreLean.WilsonLoop.Core.BoundaryInvariance
