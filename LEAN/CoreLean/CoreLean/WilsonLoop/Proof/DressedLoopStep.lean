@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
+public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OldOccurrences
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
@@ -331,16 +332,21 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- `eq:old-occurrences`; it is the bound of the dependent vertices of the tree bound
   -- (`SimpleGraph.tsum_prod_le_of_rootedSumLE`).
   have _ := @DressedLoopForm.IsDressed.rootedSumLE_occurrenceWeight.{0}
-  -- `eq:old-occurrences`: on the terms without large-field regions, `Q_n(𝔅)` is the absolutely
+  -- `eq:old-occurrences`: on every term of the class, `Q_n(𝔅)` is the absolutely
   -- convergent sum over the multiplicities `μ` of the old clusters (the clusters of the reference
   -- gas incompatible with a member of `𝔅`) of `Π_Γ (-φ_n(Γ))^{μ(Γ)} / μ(Γ)!`, and the norm of a
   -- term is the product of the activities of its occurrence vertices `(Γ, μ(Γ))`, the graph of
   -- `μ`.  Still to do: insert it into `eq:pre-grouping`, distributing the occurrences over the
   -- groups of the step (the multiplicities of a term are the sum of those of its groups, which
-  -- replaces the factor `m! / ∏ m_𝒢!` of the sequences), and the terms with large-field regions.
+  -- replaces the factor `m! / ∏ m_𝒢!` of the sequences; the copies of one cluster lie in one
+  -- group, by the arc-set rule of `def:groups-of-step`, to be stated as its own lemma).
   have _ := @DressedLoopForm.IsDressed.hasSum_interaction.{0}
   have _ := @DressedLoopForm.summable_norm_oldOccurrence.{0}
   have _ := @DressedLoopForm.norm_oldOccurrence_eq_prod_graph.{0}
+  -- The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss
+  -- for the reference gas of the step `n + 1` (as `IsDressed.kp_referenceGas` gives it at the step
+  -- `n` on the terms without large-field regions) makes `Σ_Γ |φ_{n+1}(Γ)|` finite.
+  have _ := @DressedLoopForm.summable_norm_clusterNumber_of_kp.{0}
   sorry
 
 /-- **[WL] `thm:inductive-step`, the inductive step, structural part**: for the constants

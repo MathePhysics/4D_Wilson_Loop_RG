@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
+public import CoreLean.WilsonLoop.Cluster.Expansion
+public import CoreLean.WilsonLoop.Proof.DressedLoopClass
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ExponentialFinsupp
 
 /-!
@@ -30,10 +31,11 @@ The occurrences of `μ` are the pairs `(Γ, μ(Γ))` of its graph, the occurrenc
   the expansion converges absolutely, and the norm of the term of the multiplicities `μ` is the
   product over the occurrence vertices `(Γ, μ(Γ))` of `|φ_k(Γ)|^{μ(Γ)} / μ(Γ)!` ([WL] `sec:count`,
   the proof of `thm:size-bound`).
-* `DressedLoopForm.IsDressed.summable_norm_clusterNumber`,
-  `DressedLoopForm.IsDressed.hasSum_interaction`: in the class, on the terms without large-field
-  regions and under the condition of `prop:rooted-sums`(iii) on `ρ_k`, `Σ_Γ |φ_k(Γ)| < ∞`, so that
-  `eq:old-occurrences` holds for every family.
+* `DressedLoopForm.IsDressed.hasSum_interaction`: in the class, whose clause
+  `summable_clusterNumber` gives `Σ_Γ |φ_k(Γ)| < ∞`, `eq:old-occurrences` holds for every family, on
+  every term.
+* `DressedLoopForm.summable_norm_clusterNumber_of_kp`: the condition of Kotecký and Preiss for the
+  reference gas gives `Σ_Γ |φ_k(Γ)| < ∞`, discharging that clause where it holds.
 * `InsertionGroup.instFinite`: on finitely many loops, a grid carries finitely many groups.
 
 ## Implementation notes
@@ -43,10 +45,12 @@ and passes to the multiplicities when it counts (`sec:count`: "the old occurrenc
 multiplicities, to which there correspond `m! / Π n!` sequences").  The sum over the multiplicities
 is the same series with the `m! / Π n!` sequences of given multiplicities grouped, and it is the
 form which the occurrence vertices use; it is stated here.  The absolute convergence of
-`Σ_Γ |φ_k(Γ)|`, which [WL] takes from `lem:root-bound` at the step `k`, is the hypothesis of
-`hasSum_interaction`; in the class it holds (`IsDressed.summable_norm_clusterNumber`) because the
-groups of a term are finite in number, so that the condition of Kotecký and Preiss
-(`IsDressed.kp_referenceGas`) bounds all the clusters at once.
+`Σ_Γ |φ_k(Γ)|`, which [WL] takes from `lem:root-bound` at the step `k` ("on every labelled term"),
+is the hypothesis of `hasSum_interaction`; in the class it is the clause
+`IsDressed.summable_clusterNumber`.  Where the reference gas satisfies the condition of Kotecký and
+Preiss (on the terms without large-field regions, `IsDressed.kp_referenceGas`), that clause follows
+(`summable_norm_clusterNumber_of_kp`), because the groups of a term are finite in number, so that
+the rooted bound at the set of all of them bounds every cluster.
 
 ## References
 
@@ -151,30 +155,22 @@ theorem norm_oldOccurrence_eq_prod_graph (μ : Multiset (TermGroup C γ t.label.
   rw [norm_finsupp_prod_pow_div_factorial, ← Finsupp.prod_graph]
   simp only [norm_neg]
 
-/-! ### The convergence of the old occurrences in the class -/
+/-! ### The convergence of the old occurrences -/
 
-namespace IsDressed
-
-variable [Fintype κ] {π : ∀ c, UnitaryRep G (d c)} {Λ : ℝ} {F} {c : DressedLoopConstants Λ}
-  {b : DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
-
-/-- **The clusters of the reference gas have summable numbers** ([WL] `eq:old-occurrences`, the
-convergence; `lem:root-bound`): on the term without large-field regions, if
-`5184 e^{1/60} · 2 C_{S'} ρ_k ≤ ν`, `Σ_Γ |φ_k(Γ)| < ∞` over all the multisets of groups of the
-term.  The groups are finite in number, and the condition of Kotecký and Preiss for the reference
-gas (`kp_referenceGas`) bounds the clusters which contain one of them
-(`HardCoreGas.summable_norm_clusterWeight_mul_exp`). -/
-theorem summable_norm_clusterNumber (h : F.IsDressed π c b a hG) (hZ : t.label.NoLargeFields)
-    (hρ : 5184 * Real.exp (1 / 60) * b.productionBound ≤ c.ν) :
+/-- **The condition of Kotecký and Preiss makes the numbers of the clusters summable** ([WL]
+`lem:root-bound`, `eq:kp-condition`): on finitely many loops, if the reference gas of the step `k`
+satisfies the condition of Kotecký and Preiss with the weights `|c_W| e^{d(W)}`, `d ≥ 0`, and `a`,
+then `Σ_Γ |φ_k(Γ)| < ∞` over all the multisets of groups of the term.  The groups are finite in
+number, so that the rooted bound (`HardCoreGas.summable_norm_clusterWeight_mul_exp`) at the set of
+all of them bounds every cluster.  This discharges the clause `IsDressed.summable_clusterNumber` of
+the class wherever the condition holds, as on the terms without large-field regions
+(`IsDressed.kp_referenceGas`). -/
+theorem summable_norm_clusterNumber_of_kp [Finite κ] {d a : F.madeGroups → ℝ} (hd : ∀ W, 0 ≤ d W)
+    (hKP : F.referenceGas.KP (fun W ↦ ‖F.subtracted W‖ * Real.exp (d W)) a) :
     Summable fun Γ : Multiset (TermGroup C γ t.label.ord_le) ↦ ‖F.clusterNumber Γ‖ := by
-  set d : F.madeGroups → ℝ := fun W ↦ 1 / 60 + c.ν / 32 * W.1.2.size C.M
-  have hd : ∀ W, 0 ≤ d W := fun W ↦ by
-    have := W.1.2.one_le_size C.M
-    have := c.ν_pos
-    positivity
   -- the clusters of the reference gas, which contain a polymer of the finite set of all of them
   have hgas := F.referenceGas.summable_norm_clusterWeight_mul_exp (hbar := fun W ↦ ‖F.subtracted W‖)
-    (fun _ ↦ le_rfl) (h.kp_referenceGas hZ hρ) (N := Set.univ) Summable.of_finite
+    (fun _ ↦ le_rfl) hKP (N := Set.univ) Summable.of_finite
   have hw : Summable fun Γ : Multiset F.madeGroups ↦ ‖F.referenceGas.clusterWeight Γ‖ := by
     refine hgas.of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun Γ ↦ ?_
     rcases Multiset.empty_or_exists_mem Γ with rfl | ⟨W, hW⟩
@@ -194,25 +190,28 @@ theorem summable_norm_clusterNumber (h : F.IsDressed π c b a hG) (hZ : t.label.
     exact ⟨Γ', rfl⟩
   · simpa only [Function.comp_def, F.clusterNumber_map_val] using hw
 
-/-- **The old clusters have summable numbers**: under the hypotheses of
-`summable_norm_clusterNumber`, `Σ_{Γ old} |φ_k(Γ)| < ∞` for every family `𝔅`, the hypothesis of
+namespace IsDressed
+
+variable [Fintype κ] {π : ∀ c, UnitaryRep G (d c)} {Λ : ℝ} {F} {c : DressedLoopConstants Λ}
+  {b : DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
+
+/-- **The old clusters have summable numbers** in the class: `Σ_{Γ old} |φ_k(Γ)| < ∞` for every
+family `𝔅`, by the clause `summable_clusterNumber`; the hypothesis of
 `DressedLoopForm.hasSum_interaction`. -/
 theorem summable_norm_clusterNumber_oldClusters (h : F.IsDressed π c b a hG)
-    (hZ : t.label.NoLargeFields) (hρ : 5184 * Real.exp (1 / 60) * b.productionBound ≤ c.ν)
     (𝔅 : Finset (TermGroup C γ t.label.ord_le)) :
     Summable fun Γ : F.oldClusters 𝔅 ↦ ‖F.clusterNumber Γ‖ :=
-  (h.summable_norm_clusterNumber hZ hρ).subtype _
+  h.summable_clusterNumber.subtype _
 
-/-- **[WL] `eq:old-occurrences` in the class**: on the term without large-field regions, if
-`5184 e^{1/60} · 2 C_{S'} ρ_k ≤ ν`, the interaction of every family is the absolutely convergent
-sum of its old occurrences, over their multiplicities (`DressedLoopForm.hasSum_interaction`). -/
-theorem hasSum_interaction (h : F.IsDressed π c b a hG) (hZ : t.label.NoLargeFields)
-    (hρ : 5184 * Real.exp (1 / 60) * b.productionBound ≤ c.ν)
+/-- **[WL] `eq:old-occurrences` in the class**: the interaction of every family is the absolutely
+convergent sum of its old occurrences, over their multiplicities
+(`DressedLoopForm.hasSum_interaction`), on every term of the class. -/
+theorem hasSum_interaction (h : F.IsDressed π c b a hG)
     (𝔅 : Finset (TermGroup C γ t.label.ord_le)) :
     HasSum (fun μ : {μ : Multiset (TermGroup C γ t.label.ord_le) →₀ ℕ //
         ↑μ.support ⊆ F.oldClusters 𝔅} ↦ μ.1.prod fun Γ n ↦ (-F.clusterNumber Γ) ^ n / n !)
       (F.interaction 𝔅) :=
-  F.hasSum_interaction (h.summable_norm_clusterNumber_oldClusters hZ hρ 𝔅)
+  F.hasSum_interaction (h.summable_norm_clusterNumber_oldClusters 𝔅)
 
 end IsDressed
 
