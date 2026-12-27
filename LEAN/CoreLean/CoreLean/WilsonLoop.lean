@@ -168,6 +168,7 @@ public import CoreLean.WilsonLoop.Core.BondCurvatureStokes
 public import CoreLean.WilsonLoop.Core.BondDeviationNorm
 public import CoreLean.WilsonLoop.Core.BondDivergence
 public import CoreLean.WilsonLoop.Core.BondDivergenceBridge
+public import CoreLean.WilsonLoop.Core.BondLiftAdjoint
 public import CoreLean.WilsonLoop.Core.BondLocalMap
 public import CoreLean.WilsonLoop.Core.BondLocalMapComp
 public import CoreLean.WilsonLoop.Core.BondLocalMapFibre
@@ -1177,6 +1178,7 @@ public import CoreLean.WilsonLoop.Core.MovedAverageBond
 public import CoreLean.WilsonLoop.Core.MovedAverageDeviation
 public import CoreLean.WilsonLoop.Core.MovedAverageLevels
 public import CoreLean.WilsonLoop.Core.MovedAverageLoops
+public import CoreLean.WilsonLoop.Core.MovedLevelsLieValued
 public import CoreLean.WilsonLoop.Core.MovedLevelsOnBlocks
 public import CoreLean.WilsonLoop.Core.MovedMinimiserBridge
 public import CoreLean.WilsonLoop.Core.MovedPairAnalytic
