@@ -3,7 +3,7 @@ module
 public import CoreLean.HolomorphicEstimates
 public import CoreLean.WilsonLoop.Core.LabelDataComplexFamily
 public import CoreLean.WilsonLoop.Core.LabelDataOrders
-public import CoreLean.WilsonLoop.Core.WilsonLocalComplexRows
+public import CoreLean.WilsonLoop.Core.OldRegionRowGrowth
 
 /-!
 # The data of a component at the averages `e^{i𝔠}V` — `prop:wilson-local-complex`, Step 1
@@ -102,40 +102,21 @@ theorem oldNbhd_oldOrder_one_subset_treatedBox :
     hX.isActive.oldOrder_lt_baseOrder (by have := hX.isActive.baseOrder_add_one_lt; omega)
       (k := 1) (by norm_num) |>.trans (oldNbhd_mono (by norm_num)))
 
-include hX hL in
-/-- **The bonds of `𝖻(D_j)` have no end in `W_h^{∼1}`** (Core, `def:reduced-regions`, for
-`prop:wilson-local-complex`, Step 1: "`B_+ = 0` on the bonds with an end in `W_h^{∼1}`"). -/
-theorem notMem_bondsMeeting_oldNbhd_of_mem_stageFineBonds {j : ℕ} (hhj : P.oldOrder n ≤ j)
-    (hj : j < n) {b : Fin 4 × Site (C.cellNum j)} (hb : b ∈ ℓ.stageFineBonds P X j hj) :
-    b ∉ C.bondsMeeting j (hj.trans_le ℓ.ord_le).le (ℓ.oldNbhd X (P.oldOrder n) 1) := by
-  have h1 := hX.isActive.oldOrder_lt_baseOrder
-  -- `W_h^{∼1}` is at a distance of more than `a_j` from the complement of `Z''_{j+1}`
-  obtain ⟨D, hD, hdist⟩ : ∃ D, C.L ^ j < D ∧ DistGE D (ℓ.oldNbhd X (P.oldOrder n) 1)
-      (ℓ.reducedRegion P X (j + 1))ᶜ := by
-    have hM : 1 ≤ C.M := pow_pos C.L_pos _
-    have hR : 1 ≤ C.R (j + 1) := pow_pos C.L_pos _
-    have hLj : 0 < C.L ^ j := pow_pos C.L_pos _
-    rcases hhj.eq_or_lt with rfl | hhj
-    · refine ⟨2 * (C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1)), ?_, by
-        rw [reducedRegion_of_le_baseOrder (j := P.oldOrder n + 1) (by omega) h1 (by omega),
-          Nat.add_sub_cancel]
-        exact distGE_oldNbhd hj 1 2⟩
-      have h₁ : 1 ≤ C.M * C.R (P.oldOrder n + 1) := Nat.mul_pos hM hR
-      have h₂ : C.L ^ P.oldOrder n ≤ C.L ^ (P.oldOrder n + 1) :=
-        Nat.pow_le_pow_right C.L_pos (P.oldOrder n).le_succ
-      nlinarith [Nat.mul_le_mul h₁ h₂]
-    · refine ⟨_, ?_, (hX.distGE_reducedRegion_succ hL hhj hj).mono le_rfl ?_ subset_rfl⟩
-      · nlinarith [Nat.mul_le_mul hM (le_refl (C.L ^ j))]
-      · refine Subset.trans ?_ (hX.reducedRegion_mono (i := P.oldOrder n + 1) (by omega) (by omega))
-        rw [reducedRegion_of_le_baseOrder (j := P.oldOrder n + 1) (by omega) h1 (by omega),
-          Nat.add_sub_cancel]
-        exact oldNbhd_mono (by norm_num)
+omit hX in
+/-- **The bonds of `𝖻(D_j)` have no end in a set at a distance of more than `a_j` from the
+complement of `Z''_{j+1}`** (Core, `def:reduced-regions`): they meet `D_j`, which lies in this
+complement. -/
+theorem notMem_bondsMeeting_of_mem_stageFineBonds_of_distGE {j : ℕ} (hhj : P.oldOrder n ≤ j)
+    (hj : j < n) {b : Fin 4 × Site (C.cellNum j)} (hb : b ∈ ℓ.stageFineBonds P X j hj)
+    {A : Finset (Site C.size)} {D : ℕ} (hD : C.L ^ j < D)
+    (hdist : DistGE D A (ℓ.reducedRegion P X (j + 1))ᶜ) :
+    b ∉ C.bondsMeeting j (hj.trans_le ℓ.ord_le).le A := by
   have hout {x : Site C.size} (hx : x ∈ ℓ.stageDomain P X j) :
       x ∈ (ℓ.reducedRegion P X (j + 1))ᶜ := by
     obtain ⟨hxX, hxD⟩ := mem_inter.1 hx
     exact mem_compl.2 ((mem_reducedΩ_iff_of_mem_unionSites (by omega) hxX).1 (mem_sdiff.1 hxD).1)
   have hnot {x y : Site C.size} (hx : x ∈ ℓ.stageDomain P X j) (hxy : dinf y x ≤ C.L ^ j) :
-      y ∉ ℓ.oldNbhd X (P.oldOrder n) 1 :=
+      y ∉ A :=
     hdist.notMem_of_dinf_le (hout hx) (fun h ↦ disjoint_left.1 (hdist.disjoint (by omega)) h
       (hout hx)) (hxy.trans hD.le)
   have hd := (C.cells _ (hj.trans_le ℓ.ord_le).le).dinf_centre_add_unit_le b.2 b.1
@@ -149,6 +130,74 @@ theorem notMem_bondsMeeting_oldNbhd_of_mem_stageFineBonds {j : ℕ} (hhj : P.old
   · exact hnot h hd
   · exact hnot h (by simp)
 
+include hX hL in
+/-- **The bonds of `𝖻(D_j)`, `j > h`, have no end in `W_h^{∼7}`** (Core, `def:reduced-regions`):
+`W_h^{∼7} ⊂ W_{h+1}`, and `W_{h+1}^{∼1} ⊂ Z''_{h+2}`. -/
+theorem notMem_bondsMeeting_oldNbhd_seven_of_mem_stageFineBonds {j : ℕ} (hhj : P.oldOrder n < j)
+    (hj : j < n) {b : Fin 4 × Site (C.cellNum j)} (hb : b ∈ ℓ.stageFineBonds P X j hj) :
+    b ∉ C.bondsMeeting j (hj.trans_le ℓ.ord_le).le (ℓ.oldNbhd X (P.oldOrder n) 7) := by
+  have h1 := hX.isActive.oldOrder_lt_baseOrder
+  have h2 := hX.isActive.baseOrder_add_one_lt
+  have hM : 1 ≤ C.M := pow_pos C.L_pos _
+  have hsub : ℓ.oldNbhd X (P.oldOrder n) 7 ⊆ ℓ.oldNbhd X (P.oldOrder n + 1) 0 :=
+    hX.oldNbhd_subset_oldNbhd_succ le_rfl (by omega) (by norm_num)
+  obtain ⟨D, hD, hdist⟩ : ∃ D, C.L ^ j < D ∧ DistGE D (ℓ.oldNbhd X (P.oldOrder n) 7)
+      (ℓ.reducedRegion P X (j + 1))ᶜ := by
+    rcases (Nat.succ_le_of_lt hhj).eq_or_lt with rfl | hhj
+    · refine ⟨_, ?_, (hX.distGE_oldNbhd_reducedRegion_succ (by omega) (by omega)).mono le_rfl hsub
+        subset_rfl⟩
+      exact (Nat.pow_lt_pow_right (by omega) (Nat.lt_succ_self _)).trans_le
+        ((Nat.le_mul_of_pos_left _ (by norm_num : 0 < 28)).trans
+          (C.mul_pow_le_M_mul_R_mul_pow hL _))
+    · refine ⟨_, ?_, (hX.distGE_reducedRegion_succ hL (by omega) hj).mono le_rfl ?_ subset_rfl⟩
+      · rw [mul_assoc]
+        have := Nat.le_mul_of_pos_left (C.L ^ j) hM
+        omega
+      · exact (hsub.trans (oldNbhd_mono (Nat.zero_le _))).trans
+          ((hX.oldNbhd_one_subset_reducedRegion_succ (by omega) (by omega)).trans
+            (hX.reducedRegion_mono (by omega) hhj))
+  exact notMem_bondsMeeting_of_mem_stageFineBonds_of_distGE hhj.le hj hb hD hdist
+
+include hX hL in
+/-- **The bonds of `𝖻(D_j)` have no end in `W_h^{∼1}`** (Core, `def:reduced-regions`, for
+`prop:wilson-local-complex`, Step 1: "`B_+ = 0` on the bonds with an end in `W_h^{∼1}`"). -/
+theorem notMem_bondsMeeting_oldNbhd_of_mem_stageFineBonds {j : ℕ} (hhj : P.oldOrder n ≤ j)
+    (hj : j < n) {b : Fin 4 × Site (C.cellNum j)} (hb : b ∈ ℓ.stageFineBonds P X j hj) :
+    b ∉ C.bondsMeeting j (hj.trans_le ℓ.ord_le).le (ℓ.oldNbhd X (P.oldOrder n) 1) := by
+  rcases hhj.eq_or_lt with rfl | hlt
+  · have h1 := hX.isActive.oldOrder_lt_baseOrder
+    refine notMem_bondsMeeting_of_mem_stageFineBonds_of_distGE le_rfl hj hb
+      (D := 2 * (C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1))) ?_ (by
+        rw [reducedRegion_of_le_baseOrder (j := P.oldOrder n + 1) (by omega) h1 (by omega),
+          Nat.add_sub_cancel]
+        exact distGE_oldNbhd hj 1 2)
+    have h₂ : C.L ^ P.oldOrder n < C.L ^ (P.oldOrder n + 1) :=
+      Nat.pow_lt_pow_right (by omega) (Nat.lt_succ_self _)
+    have h₃ := C.mul_pow_le_M_mul_R_mul_pow hL (P.oldOrder n + 1)
+    omega
+  · exact fun h ↦ hX.notMem_bondsMeeting_oldNbhd_seven_of_mem_stageFineBonds hL hlt hj hb
+      (Scales.bondsMeeting_mono (oldNbhd_mono (by norm_num)) h)
+
+/-- **The recursion leaves the data at a bond which belongs to no `𝖻(D_j)`** (Core,
+`def:label-data`(iii)): if a bond of a layer of the stage `m` is in none of the sets `𝖻(D_j)`,
+`j ≥ h + m`, it is a bond of the same layer of the last stage, and the datum there is that of the
+last stage. -/
+theorem pairLabelData_apply_of_forall_notMem [NeZero N] [CompactSpace G.carrier]
+    (Z : ℓ.RealCentre P X 𝔫.cubeTest.hG) (W : ComplexData N C.toScales) (A : StageForms N C n P)
+    {m : ℕ} (hm : m ≤ P.depth) {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)}
+    (hb : b ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds i hi)
+    (hbf : ∀ m' (hm' : P.oldOrder n + m' < n) (e : i = P.oldOrder n + m'),
+      (b.1, b.2.cast (congrArg C.cellNum e)) ∉ ℓ.stageFineBonds P X (P.oldOrder n + m') hm') :
+    b ∈ (hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi ∧
+      hX.pairLabelData hL 𝔫 Z W A m i b.1 b.2 = W i b.1 b.2 := by
+  have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
+  induction hm using Nat.decreasingInduction with
+  | self => exact ⟨hb, by rw [hX.pairLabelData_of_not_lt hL 𝔫 Z (by omega)]⟩
+  | of_succ m hm ih =>
+    obtain ⟨hb', e⟩ := hX.pairLabelData_apply_of_notMem hL Z W A (by omega : _ < n) hb
+      (hbf m (by omega))
+    exact ⟨(ih hb').1, e.trans (ih hb').2⟩
+
 /-- **The data of every stage at the bonds with an end in `W_h^{∼1}` are those of the last stage**
 (Core, `prop:wilson-local-complex`, Step 1). -/
 theorem pairLabelData_apply_of_mem_oldNbhd [NeZero N] [CompactSpace G.carrier]
@@ -157,17 +206,66 @@ theorem pairLabelData_apply_of_mem_oldNbhd [NeZero N] [CompactSpace G.carrier]
     (hb : b ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds i hi)
     (hbW : b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)) :
     b ∈ (hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi ∧
-      hX.pairLabelData hL 𝔫 Z W A m i b.1 b.2 = W i b.1 b.2 := by
-  have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
-  induction hm using Nat.decreasingInduction with
-  | self => exact ⟨hb, by rw [hX.pairLabelData_of_not_lt hL 𝔫 Z (by omega)]⟩
-  | of_succ m hm ih =>
-    obtain ⟨hb', e⟩ := hX.pairLabelData_apply_of_notMem hL Z W A (by omega : _ < n) hb
-      fun e hbf ↦ by
-        subst e
-        exact hX.notMem_bondsMeeting_oldNbhd_of_mem_stageFineBonds hL (Nat.le_add_right _ _) _ hbf
-          hbW
-    exact ⟨(ih hb').1, e.trans (ih hb').2⟩
+      hX.pairLabelData hL 𝔫 Z W A m i b.1 b.2 = W i b.1 b.2 :=
+  hX.pairLabelData_apply_of_forall_notMem hL 𝔫 Z W A hm hi hb fun m' hm' e hbf ↦ by
+    subst e
+    exact hX.notMem_bondsMeeting_oldNbhd_of_mem_stageFineBonds hL (Nat.le_add_right _ _) hm' hbf hbW
+
+/-- **The data of every stage at the bonds of the layers above `h` with an end in `W_h^{∼7}` are
+those of the last stage** (Core, `prop:wilson-local-complex`, Step 1). -/
+theorem pairLabelData_apply_of_mem_oldNbhd_seven [NeZero N] [CompactSpace G.carrier]
+    (Z : ℓ.RealCentre P X 𝔫.cubeTest.hG) (W : ComplexData N C.toScales) (A : StageForms N C n P)
+    {m : ℕ} (hm : m ≤ P.depth) {i : ℕ} (hi : i ≤ C.k) (hhi : P.oldOrder n < i)
+    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds i hi)
+    (hbW : b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 7)) :
+    b ∈ (hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi ∧
+      hX.pairLabelData hL 𝔫 Z W A m i b.1 b.2 = W i b.1 b.2 :=
+  hX.pairLabelData_apply_of_forall_notMem hL 𝔫 Z W A hm hi hb fun m' hm' e hbf ↦ by
+    subst e
+    exact hX.notMem_bondsMeeting_oldNbhd_seven_of_mem_stageFineBonds hL hhi hm' hbf hbW
+
+include hX hL in
+/-- **The bonds of `𝖻(D_j)` start at a distance of at least `½σ` from `W_h^{∼2}`**, `σ` the side
+of the cubes of `𝗋_{h+1}` (Core, `prop:wilson-local-complex`, Step B, (B1)(iv)): they meet the
+complement of `Z''_{j+1} ⊃ W_h^{∼3}`. -/
+theorem le_two_mul_dinf_centre_of_mem_stageFineBonds {j : ℕ} (hhj : P.oldOrder n ≤ j) (hj : j < n)
+    {b : Fin 4 × Site (C.cellNum j)} (hb : b ∈ ℓ.stageFineBonds P X j hj) {w : Site C.size}
+    (hw : w ∈ ℓ.oldNbhd X (P.oldOrder n) 2) :
+    C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1) ≤
+      2 * dinf w ((C.cells j (hj.trans_le ℓ.ord_le).le).centre b.2) := by
+  have h1 := hX.isActive.oldOrder_lt_baseOrder
+  have h₃ := C.mul_pow_le_M_mul_R_mul_pow hL (P.oldOrder n + 1)
+  obtain ⟨σ, hσ⟩ : ∃ σ, σ = C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1) := ⟨_, rfl⟩
+  rw [← hσ] at h₃ ⊢
+  have hpos : 0 < C.L ^ (P.oldOrder n + 1) := pow_pos C.L_pos _
+  rcases hhj.eq_or_lt with rfl | hlt
+  · -- the sites within `½σ` of `W_h^{∼2}` are at a distance of more than `a_h` from `Z''_{h+1}ᶜ`
+    by_contra hlt
+    have hd : DistGE (σ / 2) (siteNbhd (ℓ.oldNbhd X (P.oldOrder n) 2) (σ / 2))
+        (ℓ.reducedRegion P X (P.oldOrder n + 1))ᶜ := by
+      intro x hx y hy
+      obtain ⟨v, hv, hxv⟩ := mem_siteNbhd.1 hx
+      have h := distGE_oldNbhd (ℓ := ℓ) (X := X) hj 2 1 v hv y (by
+        rwa [reducedRegion_of_le_baseOrder (j := P.oldOrder n + 1) (by omega) h1 (by omega),
+          Nat.add_sub_cancel] at hy)
+      rw [one_mul, ← hσ] at h
+      have := dinf_triangle v x y
+      rw [dinf_comm v x] at this
+      omega
+    have h₂ := Nat.pow_succ (n := C.L) (m := P.oldOrder n)
+    have h₄ : 28 * C.L ^ P.oldOrder n ≤ C.L ^ (P.oldOrder n + 1) := by
+      rw [h₂, mul_comm]
+      exact Nat.mul_le_mul_left _ hL
+    refine notMem_bondsMeeting_of_mem_stageFineBonds_of_distGE le_rfl hj hb (by omega) hd
+      (Scales.mem_bondsMeeting.2 (.inl (mem_siteNbhd.2 ⟨w, hw, ?_⟩)))
+    rw [dinf_comm]
+    omega
+  · -- the bond starts outside `W_h^{∼7}`
+    have hd := distGE_oldNbhd (ℓ := ℓ) (X := X) hX.oldOrder_lt 2 5 w hw _ (mem_compl.2 fun h ↦
+      hX.notMem_bondsMeeting_oldNbhd_seven_of_mem_stageFineBonds hL hlt hj hb
+        (Scales.mem_bondsMeeting.2 (.inl h)))
+    rw [← hσ] at hd
+    omega
 
 end Geometry
 

@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LastTestsSmall
-public import CoreLean.WilsonLoop.Core.OldRegionCollar
+public import CoreLean.WilsonLoop.Core.OldRegionStageLayers
 public import CoreLean.WilsonLoop.Core.WilsonLocalComplexRows
 
 /-!
@@ -20,8 +20,11 @@ distance `3 L M R_{h+1}` from `W_h^{∼4}`; the first distance gives `L^{n₀-j}
 
 * `CoreLean.WilsonLoop.DomainSeq.RowGrowthLE.of_le_siteDist`: the gain for rows which vanish at the
   bonds near the site.
-* `CoreLean.WilsonLoop.Label.IsSmallOld.rowGrowthLE_stageLocalSeq_zero`: the growth of the rows seen
-  from `W_h^{∼3}`.
+* `CoreLean.WilsonLoop.DomainSeq.rowGrowthLE_of_layer_gain`: the growth of rows which vanish near
+  the site and below a layer.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.rowGrowthLE_stageLocalSeq`,
+  `CoreLean.WilsonLoop.Label.IsSmallOld.rowGrowthLE_stageLocalSeq_zero`: the growth of the rows of a
+  stage, and of the first one, seen from `W_h^{∼3}`.
 
 ## References
 
@@ -68,6 +71,61 @@ theorem DomainSeq.bc_notMem_Ω_sc_succ {S : Scales} {e : ℕ} {he : e ≤ S.mT} 
   have := (mem_sdiff.1 (D.mem_sdiff_sc (SmallFieldBlocks.bc D.toDomSeq x))).2
   rw [SmallFieldBlocks.sc_bc] at this
   exact this h
+
+/-- **The growth of rows which vanish near a site and below a layer** (Core, `lem:distance`(ii), as
+in `prop:wilson-local-complex`, Step B, (B1)(iv)): let `‖b(c)‖ ≤ κ`, and let every bond `c` with
+`b(c) ≠ 0` be at a distance of at least `ρ` and of at least `RM (J - 2 - i)` from the centre of the
+block of a site of the layer `i`.  Then, seen from there, `b` has the growth `δ` with the number
+`κ L⁸ (a_i/a_J)⁴ e^{-½δρ}`, for `8 log L ≤ δ RM`. -/
+theorem DomainSeq.rowGrowthLE_of_layer_gain {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+    [NeZero R] {D : DomainSeq S e he R} {b : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ}
+    {δ κ ρ : ℝ} (hδ : 0 ≤ δ) (hlog : 8 * Real.log S.L ≤ δ * ((R * S.L ^ e : ℕ) : ℝ)) (hκ : 0 ≤ κ)
+    {J : ℕ} {x : Site S.size} (hb : ∀ c, b c ≠ 0 → ‖b c‖ ≤ κ ∧
+      ρ ≤ D.siteDist (SmallFieldBlocks.bc D.toDomSeq x) (D.lbondCentre c) ∧
+      ((R * S.L ^ e : ℕ) : ℝ) * ((J - 2 - D.toDomSeq.sc x : ℕ) : ℝ) ≤
+        D.siteDist (SmallFieldBlocks.bc D.toDomSeq x) (D.lbondCentre c)) :
+    D.RowGrowthLE b δ (κ * (S.L ^ 8 * (S.spacing (D.toDomSeq.sc x) / S.spacing J) ^ 4 *
+      Real.exp (-(δ / 2 * ρ)))) (SmallFieldBlocks.bc D.toDomSeq x) := fun c ↦ by
+  have hsJ := S.spacing_pos J
+  have hsi := S.spacing_pos (D.toDomSeq.sc x)
+  obtain hc | hc := eq_or_ne (b c) 0
+  · rw [hc, norm_zero]
+    positivity
+  obtain ⟨hn, hρ, hJ⟩ := hb c hc
+  set i := D.toDomSeq.sc x
+  set d := D.siteDist (SmallFieldBlocks.bc D.toDomSeq x) (D.lbondCentre c)
+  change ‖b c‖ ≤ _ * Real.exp (δ * d)
+  have hL₁ : (1 : ℝ) ≤ S.L := by exact_mod_cast S.L_pos
+  have h₁ : (S.L : ℝ) ^ (4 * (J - 2 - i)) ≤ Real.exp (δ / 2 * d) := by
+    rw [← Real.exp_log (by positivity : (0 : ℝ) < (S.L : ℝ) ^ (4 * (J - 2 - i))), Real.log_pow]
+    refine Real.exp_le_exp.2 ?_
+    have h := mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg (α := ℝ) (J - 2 - i))
+    have h' := mul_le_mul_of_nonneg_left hJ hδ
+    push_cast at h h' ⊢
+    linarith
+  have h₂ : 1 ≤ (S.L : ℝ) ^ 8 * (S.spacing i / S.spacing J) ^ 4 * Real.exp (δ / 2 * d) := by
+    have h₃ : S.spacing J / S.spacing i ≤ (S.L : ℝ) ^ (2 + (J - 2 - i)) := by
+      rw [Scales.spacing_div_spacing, ← zpow_natCast]
+      exact zpow_le_zpow_right₀ hL₁ (by omega)
+    have h₄ : (S.spacing J / S.spacing i) ^ 4 ≤ (S.L : ℝ) ^ 8 * Real.exp (δ / 2 * d) := by
+      refine (pow_le_pow_left₀ (by positivity) h₃ 4).trans ?_
+      rw [← pow_mul, show (2 + (J - 2 - i)) * 4 = 8 + 4 * (J - 2 - i) by ring, pow_add]
+      gcongr
+    calc (1 : ℝ) = (S.spacing i / S.spacing J) ^ 4 * (S.spacing J / S.spacing i) ^ 4 := by
+          rw [← mul_pow, div_mul_div_cancel₀ hsJ.ne', div_self hsi.ne', one_pow]
+      _ ≤ (S.spacing i / S.spacing J) ^ 4 * ((S.L : ℝ) ^ 8 * Real.exp (δ / 2 * d)) := by gcongr
+      _ = _ := by ring
+  have h₅ : 1 ≤ Real.exp (-(δ / 2 * ρ)) * Real.exp (δ / 2 * d) := by
+    rw [← Real.exp_add]
+    refine Real.one_le_exp ?_
+    have := mul_le_mul_of_nonneg_left hρ hδ
+    linarith
+  have h₆ : Real.exp (δ * d) = Real.exp (δ / 2 * d) * Real.exp (δ / 2 * d) := by
+    rw [← Real.exp_add]
+    ring_nf
+  refine hn.trans ((le_mul_of_one_le_right hκ (one_le_mul_of_one_le_of_one_le h₂ h₅)).trans_eq ?_)
+  rw [h₆]
+  ring
 
 namespace Label.IsSmallOld
 
@@ -132,6 +190,126 @@ theorem spacing_le_mul_of_le_oldOrder {j : ℕ} (hj : j ≤ P.oldOrder n) :
         rw [hR]
         gcongr
 
+/-- The localised sequence of the stage `m`. -/
+local notation "𝒮" => stageLocalSeq hX hL 𝔫
+
+/-- **The rows of a stage seen from the old region** (Core, `prop:wilson-local-complex`, the display
+in Step 1).  Let `b` be rows on the bonds of the layers of the stage `m` with
+
+* `‖b(c)‖ ≤ β a_i + β₂` at the bonds of a layer `i` which start in `W_h^{∼7}`, and at those of a
+  layer `i < n₀` with an end in `Λ_X`;
+* `‖b(c)‖ ≤ β a_n + β₂` at every bond of the layers.
+
+Then, seen from the centre of the block of a site of `W_h^{∼3}` in the layer `j`, they have the
+growth `δ` with the number `L³ β a_j + β₂`, for `2 log L ≤ δ RM_c`. -/
+theorem rowGrowthLE_stageLocalSeq {m : ℕ} (hm : m ≤ P.depth) {δ : ℝ} (hδ : 0 ≤ δ)
+    (hlog : 2 * Real.log C.L ≤ δ * ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ))
+    {b : LBond (hX.stageLocalSeq hL 𝔫 m).toSeqDom → Matrix (Fin N) (Fin N) ℂ} {β β₂ : ℝ}
+    (hβ : 0 ≤ β) (hβ₂ : 0 ≤ β₂)
+    (hbΛ : ∀ c, (hX.stageLocalSeq hL 𝔫 m).lbondCentre c ∈ ℓ.oldNbhd X (P.oldOrder n) 7 ∨
+      c.scale < P.baseOrder C n ∧ (c.1.2.2, (hX.stageLocalSeq hL 𝔫 m).lbondSite c) ∈
+        C.bondsMeeting c.scale c.2.1 (ℓ.treatedBox P X) → ‖b c‖ ≤ β * C.spacing c.scale + β₂)
+    (hbn : ∀ c, ‖b c‖ ≤ β * C.spacing n + β₂) {x : Site C.size}
+    (hx : x ∈ ℓ.oldNbhd X (P.oldOrder n) 3) :
+    (hX.stageLocalSeq hL 𝔫 m).RowGrowthLE b δ
+      (C.L ^ 3 * β * C.spacing ((hX.stageLocalSeq hL 𝔫 m).toDomSeq.sc x) + β₂)
+      (SmallFieldBlocks.bc (hX.stageLocalSeq hL 𝔫 m).toDomSeq x) := by
+  classical
+  have h𝔫 : 2 * C.L ≤ 27 * C.L ^ 𝔫.cubeTest.eMc := 𝔫.two_mul_L_le_mul_pow_eMc
+  have h₁ := hX.isActive.oldOrder_lt_baseOrder
+  have h₂ := hX.isActive.baseOrder_add_one_lt
+  have hL₁ : (1 : ℝ) ≤ C.L := by exact_mod_cast C.L_pos
+  have hlog₀ : 0 ≤ Real.log C.L := Real.log_nonneg hL₁
+  set j := (𝒮 m).toDomSeq.sc x with hj
+  set y := SmallFieldBlocks.bc (𝒮 m).toDomSeq x with hy
+  have hjh : j ≤ P.oldOrder n := hX.sc_stageLocalSeq_le hL 𝔫 hm hx
+  have hy₄ : y ∈ ℓ.oldNbhd X (P.oldOrder n) 4 :=
+    hX.bc_stageLocalSeq_mem_oldNbhd hL 𝔫 hm (by norm_num) hx
+  have hsj := C.spacing_pos j
+  intro c
+  have hd₀ := (𝒮 m).siteDist_nonneg y ((𝒮 m).lbondCentre c)
+  change ‖b c‖ ≤ _ * Real.exp (δ * (𝒮 m).siteDist y ((𝒮 m).lbondCentre c))
+  have hexp : 1 ≤ Real.exp (δ * (𝒮 m).siteDist y ((𝒮 m).lbondCentre c)) :=
+    Real.one_le_exp (mul_nonneg hδ hd₀)
+  by_cases hc : (𝒮 m).lbondCentre c ∈ ℓ.oldNbhd X (P.oldOrder n) 7 ∨ c.scale < P.baseOrder C n ∧
+      (c.1.2.2, (𝒮 m).lbondSite c) ∈ C.bondsMeeting c.scale c.2.1 (ℓ.treatedBox P X)
+  · -- the bonds near the old region and those of the layers `i < n₀` of the box
+    have h := DomainSeq.rowGrowthLE_of_le_spacing (D := 𝒮 m) h𝔫 hδ (by linarith) hβ hβ₂
+      (b := fun c ↦ if (𝒮 m).lbondCentre c ∈ ℓ.oldNbhd X (P.oldOrder n) 7 ∨
+        c.scale < P.baseOrder C n ∧ (c.1.2.2, (𝒮 m).lbondSite c) ∈
+          C.bondsMeeting c.scale c.2.1 (ℓ.treatedBox P X) then b c else 0) (fun c ↦ by
+        split_ifs with h
+        · exact hbΛ c h
+        · rw [norm_zero]
+          have := C.spacing_pos c.scale
+          positivity) x c
+    simp only [ite_eq_left hc] at h
+    refine h.trans (mul_le_mul_of_nonneg_right (add_le_add_left ?_ _) (Real.exp_nonneg _))
+    have := pow_le_pow_right₀ hL₁ (by norm_num : 2 ≤ 3)
+    gcongr
+  -- the bond starts outside `W_h^{∼7}`, and the way to it meets the layer `n₀ - 1`
+  obtain ⟨hc₇, hc⟩ := not_or.1 hc
+  have hdR := hX.three_mul_le_siteDist_of_notMem_oldNbhd hL 𝔫 hm hy₄ hc₇
+  have hyj : y ∉ (𝒮 m).Ω (j + 1) := (𝒮 m).bc_notMem_Ω_sc_succ x
+  have hdj : ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ) * ((P.baseOrder C n - 2 - j : ℕ) : ℝ) ≤
+      (𝒮 m).siteDist y ((𝒮 m).lbondCentre c) := by
+    obtain ⟨i, hi, hmeet⟩ : ∃ i, P.baseOrder C n - 1 ≤ i ∧
+        (𝒮 m).PathsMeet i y ((𝒮 m).lbondCentre c) := by
+      by_cases hs : c.scale < P.baseOrder C n
+      · exact ⟨_, le_rfl, (hX.pathsMeet_stageLocalSeq_zero_of_notMem_treatedBox hL 𝔫
+          (oldNbhd_mono (by norm_num) hy₄) fun h ↦ hc ⟨hs, Scales.mem_bondsMeeting.2 (.inl h)⟩).mono
+            (hX.stageLocalSeq_Ω_mono hL 𝔫 (Nat.zero_le m) _)⟩
+      · exact ⟨c.scale - 1, by omega, (𝒮 m).pathsMeet_lbondSite h𝔫 _ c⟩
+    obtain h | h := le_or_gt (P.baseOrder C n) (2 + j)
+    · rw [show P.baseOrder C n - 2 - j = 0 by omega, Nat.cast_zero, mul_zero]
+      exact hd₀
+    · refine le_trans (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)) (hmeet.le_siteDist hyj)
+      have : (P.baseOrder C n - 2 - j : ℕ) + j + 1 ≤ i := by omega
+      have : ((P.baseOrder C n - 2 - j : ℕ) : ℝ) + j + 1 ≤ i := by exact_mod_cast this
+      linarith
+  -- the two factors
+  have hexp₁ : (C.L : ℝ) ^ (P.baseOrder C n - 2 - j) ≤
+      Real.exp (δ / 2 * (𝒮 m).siteDist y ((𝒮 m).lbondCentre c)) := by
+    rw [← Real.exp_log (by positivity : (0 : ℝ) < (C.L : ℝ) ^ (P.baseOrder C n - 2 - j)),
+      Real.log_pow]
+    refine Real.exp_le_exp.2 ?_
+    have h := mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg (α := ℝ) (P.baseOrder C n - 2 - j))
+    have h' := mul_le_mul_of_nonneg_left hdj hδ
+    linarith
+  have hexp₂ : (C.R (P.oldOrder n + 1) : ℝ) ≤
+      Real.exp (δ / 2 * (𝒮 m).siteDist y ((𝒮 m).lbondCentre c)) := by
+    have hLM : ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ) ≤ C.M := by
+      have h : C.L * C.L ^ 𝔫.cubeTest.eMc ≤ C.M :=
+        (pow_succ' C.L _).symm.trans_le (Nat.pow_le_pow_right C.L_pos
+          (by have := 𝔫.eMc_add_two_le; omega))
+      exact_mod_cast (Nat.mul_le_mul_right _ (by omega : 27 ≤ C.L)).trans h
+    have hlog₁ : 1 ≤ Real.log C.L := by
+      rw [Real.le_log_iff_exp_le (by linarith)]
+      have : (28 : ℝ) ≤ C.L := by exact_mod_cast hL
+      linarith [Real.exp_one_lt_three]
+    have h := (by linarith : (2 : ℝ) ≤ _).trans (hlog.trans (mul_le_mul_of_nonneg_left hLM hδ))
+    refine (by linarith [Real.add_one_le_exp (C.R (P.oldOrder n + 1) : ℝ)] :
+      (C.R (P.oldOrder n + 1) : ℝ) ≤ Real.exp (C.R (P.oldOrder n + 1))).trans
+        (Real.exp_le_exp.2 ?_)
+    have h₃ := mul_le_mul_of_nonneg_right h (Nat.cast_nonneg (α := ℝ) (C.R (P.oldOrder n + 1)))
+    have h₄ := mul_le_mul_of_nonneg_left hdR hδ
+    linarith [Nat.cast_nonneg (α := ℝ) (C.R (P.oldOrder n + 1))]
+  have hn := hX.spacing_le_mul_of_le_oldOrder hjh
+  have hexp₃ : Real.exp (δ / 2 * (𝒮 m).siteDist y ((𝒮 m).lbondCentre c)) *
+      Real.exp (δ / 2 * (𝒮 m).siteDist y ((𝒮 m).lbondCentre c)) =
+        Real.exp (δ * (𝒮 m).siteDist y ((𝒮 m).lbondCentre c)) := by
+    rw [← Real.exp_add]
+    ring_nf
+  calc ‖b c‖ ≤ β * C.spacing n + β₂ := hbn c
+    _ ≤ β * (C.spacing j * (C.L ^ 3 * Real.exp (δ / 2 * (𝒮 m).siteDist y ((𝒮 m).lbondCentre c)) *
+          Real.exp (δ / 2 * (𝒮 m).siteDist y ((𝒮 m).lbondCentre c)))) +
+        β₂ * Real.exp (δ * (𝒮 m).siteDist y ((𝒮 m).lbondCentre c)) :=
+      add_le_add (mul_le_mul_of_nonneg_left (hn.trans (by gcongr)) hβ)
+        (le_mul_of_one_le_right hβ₂ hexp)
+    _ = _ := by
+      rw [mul_assoc (_ ^ 3), hexp₃]
+      ring
+
 /-- The localised sequence of the stage `0`. -/
 local notation "𝒟" => stageLocalSeq hX hL 𝔫 0
 
@@ -157,109 +335,21 @@ theorem rowGrowthLE_stageLocalSeq_zero {δ : ℝ} (hδ : 0 ≤ δ)
     (𝒟).RowGrowthLE b δ
       (C.L ^ 3 * β * C.spacing ((𝒟).toDomSeq.sc x) + β₂)
       (SmallFieldBlocks.bc (𝒟).toDomSeq x) := by
-  classical
-  have h𝔫 : 2 * C.L ≤ 27 * C.L ^ 𝔫.cubeTest.eMc := 𝔫.two_mul_L_le_mul_pow_eMc
   have h₁ := hX.isActive.oldOrder_lt_baseOrder
   have h₂ := hX.isActive.baseOrder_add_one_lt
-  have hL₁ : (1 : ℝ) ≤ C.L := by exact_mod_cast C.L_pos
-  have hlog₀ : 0 ≤ Real.log C.L := Real.log_nonneg hL₁
-  set j := (𝒟).toDomSeq.sc x with hj
-  set y := SmallFieldBlocks.bc (𝒟).toDomSeq x with hy
-  have hjh : j ≤ P.oldOrder n := hX.sc_stageLocalSeq_zero_le hL 𝔫 (oldNbhd_mono (by norm_num) hx)
-  have hy₄ : y ∈ ℓ.oldNbhd X (P.oldOrder n) 4 :=
-    hX.bc_stageLocalSeq_zero_mem_oldNbhd hL 𝔫 (by norm_num) hx
-  have hsj := C.spacing_pos j
-  intro c
-  have hd₀ := (𝒟).siteDist_nonneg y ((𝒟).lbondCentre c)
-  change ‖b c‖ ≤ _ * Real.exp (δ * (𝒟).siteDist y ((𝒟).lbondCentre c))
-  have hexp : 1 ≤ Real.exp (δ * (𝒟).siteDist y ((𝒟).lbondCentre c)) :=
-    Real.one_le_exp (mul_nonneg hδ hd₀)
-  by_cases hc : c.scale < P.baseOrder C n ∧ (c.1.2.2, (𝒟).lbondSite c) ∈
-      C.bondsMeeting c.scale c.2.1 (ℓ.treatedBox P X)
-  · -- the bonds of the layers `i < n₀` of the box
-    have h := DomainSeq.rowGrowthLE_of_le_spacing (D := 𝒟) h𝔫 hδ (by linarith) hβ hβ₂
-      (b := fun c ↦ if c.scale < P.baseOrder C n ∧ (c.1.2.2, (𝒟).lbondSite c) ∈
-        C.bondsMeeting c.scale c.2.1 (ℓ.treatedBox P X) then b c else 0) (fun c ↦ by
-        split_ifs with h
-        · exact hbΛ c h.1 h.2
-        · rw [norm_zero]
-          have := C.spacing_pos c.scale
-          positivity) x c
-    simp only [ite_eq_left hc] at h
-    refine h.trans (mul_le_mul_of_nonneg_right (add_le_add_left ?_ _) (Real.exp_nonneg _))
-    have := pow_le_pow_right₀ hL₁ (by norm_num : 2 ≤ 3)
-    gcongr
-  obtain hbc | hbc := eq_or_ne (b c) 0
-  · rw [hbc, norm_zero]
+  refine hX.rowGrowthLE_stageLocalSeq hL 𝔫 (Nat.zero_le _) hδ hlog hβ hβ₂ (fun c hc ↦ ?_) hbn hx
+  obtain hc | hc := hc
+  swap
+  · exact hbΛ c hc.1 hc.2
+  by_cases hc₁ : (c.1.2.2, (𝒟).lbondSite c) ∈
+      C.bondsMeeting c.scale c.2.1 (ℓ.oldNbhd X (P.oldOrder n) 1)
+  · rw [hb₀ c hc₁, norm_zero]
+    have := C.spacing_pos c.scale
     positivity
-  have hc₁ : (c.1.2.2, (𝒟).lbondSite c) ∉
-      C.bondsMeeting c.scale c.2.1 (ℓ.oldNbhd X (P.oldOrder n) 1) := fun h ↦ hbc (hb₀ c h)
-  have hΛ : ℓ.oldNbhd X (P.oldOrder n) 7 ⊆ ℓ.treatedBox P X :=
-    (hX.oldNbhd_subset_oldNbhd le_rfl h₁ (by omega) (by norm_num)).trans
-      (oldNbhd_mono (Nat.zero_le _))
-  -- the bond starts outside `W_h^{∼7}`, and the way to it meets the layer `n₀ - 1`
-  have hc₇ : (𝒟).lbondCentre c ∉ ℓ.oldNbhd X (P.oldOrder n) 7 := fun h ↦ hc
-    ⟨(hX.eq_oldOrder_of_mem_layerBonds_stageLocalSeq_zero hL 𝔫 ((𝒟).mem_layerBonds_lbondSite c) h
-      hc₁).trans_lt h₁, Scales.mem_bondsMeeting.2 (.inl (hΛ h))⟩
-  have hdR : (3 * (C.L * C.M * C.R (P.oldOrder n + 1)) : ℝ) ≤
-      (𝒟).siteDist y ((𝒟).lbondCentre c) := by
-    exact_mod_cast hX.mul_le_siteDist_of_notMem_oldNbhd hL 𝔫 (k := 4) (r := 3) (by norm_num) hy₄ hc₇
-  have hyj : y ∉ (𝒟).Ω (j + 1) := (𝒟).bc_notMem_Ω_sc_succ x
-  have hdj : ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ) * ((P.baseOrder C n - 2 - j : ℕ) : ℝ) ≤
-      (𝒟).siteDist y ((𝒟).lbondCentre c) := by
-    obtain ⟨m, hm, hmeet⟩ : ∃ m, P.baseOrder C n - 1 ≤ m ∧
-        (𝒟).PathsMeet m y ((𝒟).lbondCentre c) := by
-      by_cases hs : c.scale < P.baseOrder C n
-      · refine ⟨_, le_rfl, hX.pathsMeet_stageLocalSeq_zero_of_notMem_treatedBox hL 𝔫
-          (oldNbhd_mono (by norm_num) hy₄) fun h ↦ hc ⟨hs, Scales.mem_bondsMeeting.2 (.inl h)⟩⟩
-      · exact ⟨c.scale - 1, by omega, (𝒟).pathsMeet_lbondSite h𝔫 _ c⟩
-    obtain h | h := le_or_gt (P.baseOrder C n) (2 + j)
-    · rw [show P.baseOrder C n - 2 - j = 0 by omega, Nat.cast_zero, mul_zero]
-      exact hd₀
-    · refine le_trans (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)) (hmeet.le_siteDist hyj)
-      have : (P.baseOrder C n - 2 - j : ℕ) + j + 1 ≤ m := by omega
-      have : ((P.baseOrder C n - 2 - j : ℕ) : ℝ) + j + 1 ≤ m := by exact_mod_cast this
-      linarith
-  -- the two factors
-  have hexp₁ : (C.L : ℝ) ^ (P.baseOrder C n - 2 - j) ≤
-      Real.exp (δ / 2 * (𝒟).siteDist y ((𝒟).lbondCentre c)) := by
-    rw [← Real.exp_log (by positivity : (0 : ℝ) < (C.L : ℝ) ^ (P.baseOrder C n - 2 - j)),
-      Real.log_pow]
-    refine Real.exp_le_exp.2 ?_
-    have h := mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg (α := ℝ) (P.baseOrder C n - 2 - j))
-    have h' := mul_le_mul_of_nonneg_left hdj hδ
-    linarith
-  have hexp₂ : (C.R (P.oldOrder n + 1) : ℝ) ≤
-      Real.exp (δ / 2 * (𝒟).siteDist y ((𝒟).lbondCentre c)) := by
-    have hLM : ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ) ≤ C.L * C.M := by
-      exact_mod_cast Nat.mul_le_mul (by omega : 27 ≤ C.L)
-        (Nat.pow_le_pow_right C.L_pos 𝔫.eMc_le_eM)
-    have hlog₁ : 1 ≤ Real.log C.L := by
-      rw [Real.le_log_iff_exp_le (by linarith)]
-      have : (28 : ℝ) ≤ C.L := by exact_mod_cast hL
-      linarith [Real.exp_one_lt_three]
-    have h := (by linarith : (2 : ℝ) ≤ _).trans (hlog.trans (mul_le_mul_of_nonneg_left hLM hδ))
-    refine (by linarith [Real.add_one_le_exp (C.R (P.oldOrder n + 1) : ℝ)] :
-      (C.R (P.oldOrder n + 1) : ℝ) ≤ Real.exp (C.R (P.oldOrder n + 1))).trans
-        (Real.exp_le_exp.2 ?_)
-    have h₃ := mul_le_mul_of_nonneg_right h (Nat.cast_nonneg (α := ℝ) (C.R (P.oldOrder n + 1)))
-    have h₄ := mul_le_mul_of_nonneg_left hdR hδ
-    linarith [Nat.cast_nonneg (α := ℝ) (C.R (P.oldOrder n + 1))]
-  have hn := hX.spacing_le_mul_of_le_oldOrder hjh
-  have hexp₃ : Real.exp (δ / 2 * (𝒟).siteDist y ((𝒟).lbondCentre c)) *
-      Real.exp (δ / 2 * (𝒟).siteDist y ((𝒟).lbondCentre c)) =
-        Real.exp (δ * (𝒟).siteDist y ((𝒟).lbondCentre c)) := by
-    rw [← Real.exp_add]
-    ring_nf
-  calc ‖b c‖ ≤ β * C.spacing n + β₂ := hbn c
-    _ ≤ β * (C.spacing j * (C.L ^ 3 * Real.exp (δ / 2 * (𝒟).siteDist y ((𝒟).lbondCentre c)) *
-          Real.exp (δ / 2 * (𝒟).siteDist y ((𝒟).lbondCentre c)))) +
-        β₂ * Real.exp (δ * (𝒟).siteDist y ((𝒟).lbondCentre c)) :=
-      add_le_add (mul_le_mul_of_nonneg_left (hn.trans (by gcongr)) hβ)
-        (le_mul_of_one_le_right hβ₂ hexp)
-    _ = _ := by
-      rw [mul_assoc (_ ^ 3), hexp₃]
-      ring
+  · exact hbΛ c ((hX.eq_oldOrder_of_mem_layerBonds_stageLocalSeq_zero hL 𝔫
+      ((𝒟).mem_layerBonds_lbondSite c) hc hc₁).trans_lt h₁) (Scales.mem_bondsMeeting.2 (.inl
+        (oldNbhd_mono (Nat.zero_le _) (hX.oldNbhd_subset_oldNbhd le_rfl h₁ (by omega)
+          (by norm_num) hc))))
 
 end Label.IsSmallOld
 

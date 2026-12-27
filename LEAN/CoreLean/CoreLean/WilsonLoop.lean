@@ -1484,6 +1484,7 @@ public import CoreLean.WilsonLoop.Core.OldRegionFields
 public import CoreLean.WilsonLoop.Core.OldRegionLabelAction
 public import CoreLean.WilsonLoop.Core.OldRegionLabelData
 public import CoreLean.WilsonLoop.Core.OldRegionRowGrowth
+public import CoreLean.WilsonLoop.Core.OldRegionStageLayers
 public import CoreLean.WilsonLoop.Core.OldRegionStages
 public import CoreLean.WilsonLoop.Core.OldRegionStepA
 public import CoreLean.WilsonLoop.Core.OldRegionWeight
