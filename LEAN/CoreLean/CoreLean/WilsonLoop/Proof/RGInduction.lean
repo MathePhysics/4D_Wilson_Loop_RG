@@ -293,6 +293,7 @@ theorem exists_eventually_hasStoppingTermEstimates_of_hasDensities (G : GaugeGro
   -- (eq:family-sum, eq:insertion-bound), whose number is at most `Σ_c ⌈|γ_c| / s⌉`
   have _ := @DressedLoopForm.IsDressed.summable_and_tsum_regular_le.{0}
   have _ := @card_loopTraversals_le.{0}
+  have _ := @DressedLoopForm.IsDressed.norm_familySum_le_of_plaqDev_le.{0}
   -- Item 7: the history volumes and the attached weights of the components are defined from the
   -- labels of the terms, and `1 ≤ ω_A(X) ≤ e^{C_w P(X)}` follows from `C_{A,n} ≤ C_w L⁴ (M R_n)⁴`
   -- (eq:attached-weight, the end of the proof of lem:term-bound), so that `TermBound` keeps only

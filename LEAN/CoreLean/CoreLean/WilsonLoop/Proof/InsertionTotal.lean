@@ -15,7 +15,9 @@ background satisfy `|∂U_{K'} - 1| ≤ 2 c_h (1 + 2κ_s) B_3 ε_{K'} L^{-2K'}` 
 traversals of the step, with the cross species, this is the exponent of `eq:family-sum` on `ℓ₀`.
 
 This file proves these steps for a dressed loop of the class, with the bound of the plaquettes of
-the background as a hypothesis.
+the background as a hypothesis.  On the chain of a run the hypothesis is supplied by
+`ParameterConstants.ChainRunSetting.TermField.plaq_backgroundConfig_le` (Core
+`prop:history-regular`(ii)), with `δ = K_b ε̄_n (a₀/a_n)²`.
 
 ## Main statements
 
@@ -25,7 +27,8 @@ the background as a hypothesis.
   regions the right side of `eq:insertion-bound` is at most `C_χ ρ̃_k L^{2k} S_w δ` plus the
   wrapping term, at a traversal and summed over the traversals of the step.
 * `DressedLoopForm.IsDressed.norm_familySum_le_of_plaqDev_le`,
-  `DressedLoopForm.IsDressed.norm_value_le_of_plaqDev_le`: **[WL] `lem:term-bound` on `ℓ₀`** for a
+  `DressedLoopForm.IsDressed.norm_value_le_of_plaqDev_le`: the class-level form of
+  **[WL] `lem:term-bound` on `ℓ₀`** (before `eq:insertion-total`) for a
   dressed loop of the class, with the exponent
   `P [C_χ ρ̃_k L^{2k} S_w δ + (wrapping term)] + Σ_{j ≤ k} A^×_j`, `P` the number of the
   traversals of the step.
@@ -68,7 +71,10 @@ variable [NeZero n]
 
 /-- **[WL] `eq:deviation-scaling`**, second part: for a field whose plaquettes which meet `Ω` have
 deviation at most `δ`, `δ*_𝔫(U) ≤ s² S_w δ`, with `S_w = Σ_{t ≥ 1} w_t` (`tailSum η 1`); in
-[WL], `s = L^k` and `δ = 2 B_3 ε_k L^{-2k}` up to the constant of the norms. -/
+[WL], `s = L^k` and `δ = 2 B_3 ε_k L^{-2k}` up to the constant of the norms.  For the background
+of a term of a chain run the hypothesis `hU` is
+`ParameterConstants.ChainRunSetting.TermField.plaq_backgroundConfig_le`, with
+`δ = K_b ε̄_n (a₀/a_n)²`. -/
 theorem deviationQuantity_le_of_plaqDev_le {η : ℝ} (hη : 0 < η) (Ω S : Finset (Site n))
     (s R₀ : ℕ) {U : GField G n} {δ : ℝ} (hδ : 0 ≤ δ)
     (hU : ∀ p ∈ plaquettesMeeting Ω, (plaqDev U p : ℝ) ≤ δ) :
@@ -98,7 +104,7 @@ small plaquettes** ([WL], the proof of `lem:term-bound`, "The term `ℓ₀`"): i
 `U` which meet `Ω_k` have deviation at most `δ`, it is at most `C_χ ρ̃_k L^{2k} S_w δ` plus the
 wrapping term. -/
 theorem insertionBound_le_of_plaqDev_le (c : DressedLoopConstants Λ) (hΛ : 0 < Λ)
-    {b : DressedLoopBounds} (hb : 0 ≤ b.devCoeff) {k : ℕ} {ℓ : Label C k}
+    {b : DressedLoopBounds} (hb : b.Nonneg) {k : ℕ} {ℓ : Label C k}
     (hZ : ℓ.NoLargeFields) {κ : Type*} (γ : κ → List (Bond C.size)) {U : GField G C.size}
     {δ : ℝ} (hδ : 0 ≤ δ) (hU : ∀ p ∈ plaquettesMeeting (ℓ.Ω k), (plaqDev U p : ℝ) ≤ δ)
     (𝔫 : κ × ℕ) :
@@ -106,7 +112,7 @@ theorem insertionBound_le_of_plaqDev_le (c : DressedLoopConstants Λ) (hΛ : 0 <
       b.devCoeff * (((C.L ^ k : ℕ) : ℝ) ^ 2 * (tailSum c.tailRate 1 * δ)) + b.wrapBound := by
   rw [insertionBound_of_Z_eq_empty c b (Label.noLargeFields_iff_Z_eq_empty.1 hZ)]
   exact add_le_add_left (mul_le_mul_of_nonneg_left
-    (deviationQuantity_le_of_plaqDev_le (c.tailRate_pos hΛ) _ _ _ _ hδ hU) hb) _
+    (deviationQuantity_le_of_plaqDev_le (c.tailRate_pos hΛ) _ _ _ _ hδ hU) hb.devCoeff) _
 
 /-- **The exponent of `eq:family-sum` on the term without large-field regions** ([WL], the proof
 of `lem:term-bound`: "summing over the traversals"): if the plaquettes of `U` which meet `Ω_k`
@@ -114,7 +120,7 @@ have deviation at most `δ`, the sum of the right sides of `eq:insertion-bound` 
 of the step is at most `P [C_χ ρ̃_k L^{2k} S_w δ + (wrapping term)]`, with `P` the number of the
 traversals. -/
 theorem sum_insertionBound_le_of_plaqDev_le (c : DressedLoopConstants Λ) (hΛ : 0 < Λ)
-    {b : DressedLoopBounds} (hb : 0 ≤ b.devCoeff) {k : ℕ} {ℓ : Label C k}
+    {b : DressedLoopBounds} (hb : b.Nonneg) {k : ℕ} {ℓ : Label C k}
     (hZ : ℓ.NoLargeFields) {κ : Type*} [DecidableEq κ] [Fintype κ] (γ : κ → List (Bond C.size))
     {U : GField G C.size} {δ : ℝ} (hδ : 0 ≤ δ)
     (hU : ∀ p ∈ plaquettesMeeting (ℓ.Ω k), (plaqDev U p : ℝ) ≤ δ) :
@@ -132,13 +138,14 @@ namespace DressedLoopForm.IsDressed
 variable {F : DressedLoopForm t γ (d := d)} {c : DressedLoopConstants Λ} {b : DressedLoopBounds}
   {a : ℂ} {hG : G.LieInput}
 
-/-- **[WL] `lem:term-bound`, the sum over the families on `ℓ₀`**, for a dressed loop of the class
+/-- **The class-level form of [WL] `lem:term-bound`, the sum over the families on `ℓ₀`** (before
+`eq:insertion-total`), for a dressed loop of the class
 on the term without large-field regions whose background has plaquettes of deviation at most `δ`
 at a field `y` of the support: `|Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)| ≤ e^I - 1`, with
 `I = P [C_χ ρ̃_k L^{2k} S_w δ + (wrapping term)] + Σ_{1 ≤ j ≤ k} A^×_j` and `P` the number of the
 traversals of the step. -/
 theorem norm_familySum_le_of_plaqDev_le (h : F.IsDressed π c b a hG) (hΛ : 0 < Λ)
-    (hb : 0 ≤ b.devCoeff) (hZ : t.label.NoLargeFields) {y : t.Field} (hy : t.integrand y ≠ 0)
+    (hb : b.Nonneg) (hZ : t.label.NoLargeFields) {y : t.Field} (hy : t.integrand y ≠ 0)
     {δ : ℝ} (hδ : 0 ≤ δ)
     (hU : ∀ p ∈ plaquettesMeeting (t.label.Ω k), (plaqDev (t.backgroundField y) p : ℝ) ≤ δ) :
     ‖F.familySum π a hG y‖ ≤ Real.exp ((loopTraversals γ (C.L ^ k)).card *
@@ -147,13 +154,14 @@ theorem norm_familySum_le_of_plaqDev_le (h : F.IsDressed π c b a hG) (hΛ : 0 <
   (h.norm_familySum_le_of_noLargeFields hZ hy).trans (sub_le_sub_right (Real.exp_le_exp.2
     (add_le_add_left (sum_insertionBound_le_of_plaqDev_le c hΛ hb hZ γ hδ hU) _)) 1)
 
-/-- **[WL] `lem:term-bound` on `ℓ₀`**, for a dressed loop of the class on the term without
+/-- **The class-level form of [WL] `lem:term-bound` on `ℓ₀`** (before `eq:insertion-total`), for
+a dressed loop of the class on the term without
 large-field regions whose background has plaquettes of deviation at most `δ` at a field `y` of
 the support: `|𝒲_k| ≤ |κ| e^{Σ_{j ≤ k} ε_j} e^I` (`eq:term-bound`), with
 `I = P [C_χ ρ̃_k L^{2k} S_w δ + (wrapping term)] + Σ_{1 ≤ j ≤ k} A^×_j` and `P` the number of the
 traversals of the step. -/
 theorem norm_value_le_of_plaqDev_le (h : F.IsDressed π c b a hG) (hΛ : 0 < Λ)
-    (hb : 0 ≤ b.devCoeff) (hZ : t.label.NoLargeFields) {y : t.Field} (hy : t.integrand y ≠ 0)
+    (hb : b.Nonneg) (hZ : t.label.NoLargeFields) {y : t.Field} (hy : t.integrand y ≠ 0)
     {δ : ℝ} (hδ : 0 ≤ δ)
     (hU : ∀ p ∈ plaquettesMeeting (t.label.Ω k), (plaqDev (t.backgroundField y) p : ℝ) ≤ δ)
     (κ₀ : ℂ) :
