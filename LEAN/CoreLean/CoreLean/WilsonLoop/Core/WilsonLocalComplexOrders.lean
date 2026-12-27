@@ -20,18 +20,25 @@ order at least two in `x` changes little with `𝔠`: this is (B2) of that proof
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.lumpedAction`: the action of `c^{(0)}_X` as a function of
   `(𝔠, x)`.
-* `CoreLean.WilsonLoop.Label.IsSmallOld.lumpedActionBound`: the number `S`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.lumpedActionBoundOn`: the number `S` with the count of the
+  sites of a set `T`; `CoreLean.WilsonLoop.Label.IsSmallOld.lumpedActionBound` is that of `T = X`.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_analyticOnNhd_lumpedAction`: the lumped
   action is holomorphic, for every weight.
-* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_quadraticTail_action_sub_le`.
+* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_quadraticTail_action_sub_le_of_base_mem`, and
+  `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_quadraticTail_action_sub_le`, its case
+  `T = X`.
 
 ## Implementation notes
 
 The background of the box does not depend on `x`, so that the part of the order at least two of the
 function `Ψ` of the Core is that of the action of `c^{(0)}_X` alone, with the sign changed.
+
+The number `𝒩ˢ_X` counts all the sites of `X`, also those of the fine layers of the localised
+sequence next to the complement of `X`, and grows with the order `n`.  For a weight which vanishes
+there only the sites of a set `T` which contains the base points of its plaquettes enter.
 
 ## References
 
@@ -62,6 +69,22 @@ def Label.IsSmallOld.lumpedAction {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {
     (w : Site C.size × Fin 4 × Fin 4 → ℝ)
     (p : ℓ.OuterCoordinates P X hG × hX.OrderCoordinates hL hG) : ℂ :=
   plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w (hX.labelConfigFamily hL 𝔫 Z V V₀ F 0 p)
+
+/-- **The number `S` of (B2) with the count of the sites of `T`** (Core,
+`prop:wilson-local-complex`, `cor:label-data-orders`(i)):
+`180 w₀ 𝒩ˢ(T) ρ_⋄ (√N L² C_X s + 10 ρ_⋄)`, with `𝒩ˢ(T)` the number of the sites of `T` in the units
+of the layers of the first stage (`DomainSeq.scaledSiteCount`),
+`ρ_⋄ = 2L²B₆K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄`, for a weight of at most `w₀` and the size `s`
+(`Label.labelDataSize`) of the real fields for `ε = r_⋄`. -/
+def Label.IsSmallOld.lumpedActionBoundOn {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
+    {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+    (T : Finset (Site C.size)) (B₆ C₂₄ Kc CX δ rd w₀ : ℝ) : ℝ :=
+  180 * w₀ * (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount T *
+    (2 * ((C.L : ℝ) ^ 2 * (B₆ * (Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd))))) *
+    (Real.sqrt N * ((C.L : ℝ) ^ 2 * (CX * Label.labelDataSize C P n δ rd)) +
+      10 * (2 * ((C.L : ℝ) ^ 2 *
+        (B₆ * (Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd))))))
 
 /-- **The number `S` of (B2)** (Core, `prop:wilson-local-complex`, `cor:label-data-orders`(i)):
 `180 w₀ 𝒩ˢ_X ρ_⋄ (√N L² C_X s + 10 ρ_⋄)`, with `ρ_⋄ = 2L²B₆K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄`, for a weight of
@@ -136,8 +159,125 @@ lattice, the label and the fields, with the following property.  Let `r_⋄` sat
 the bounds of `lem:label-data-real` with `ε = r_⋄`, of a size of at most `c_X`, and let `Z` be the
 real centre with the averages `V` and vanishing fields, with regular data.  Let `0 ≤ w ≤ w₀` be a
 weight on the plaquettes of `X` which vanishes at those with a corner outside `𝖷_⋆`
+(`Label.oldFarSites`), let `T` be a set of sites which contains the base points of the plaquettes
+of `X` with `w ≠ 0`, and let `Φ(𝔠, x)` be the action of `c^{(0)}_X` with the weight `w` at the
+averages `e^{i𝔠}V` and the fields `x` (`Label.IsSmallOld.lumpedAction`).  Then with `S` the number
+`Label.IsSmallOld.lumpedActionBoundOn`
+
+* `Φ` is holomorphic for `‖𝔠‖_∞, ‖x‖_∞ < r_⋄`;
+* `Φ(0, 0) = A(w, c^{(0)}_X[Z])`, the action at the centre, and `|Φ(𝔠, x) - Φ(0, 0)| ≤ S` there;
+* if `δ'_j ≤ δ'_n ≤ ½ r_⋄` for `h ≤ j ≤ n`, then
+  `|Φ_{≥2}(𝔠; x) - Φ_{≥2}(0; x)| ≤ 24 S (δ'_n/r_⋄)² ρ/r_⋄` for `‖𝔠‖_∞ ≤ ρ ≤ ¼ r_⋄` and all
+  (complex) fields `x` with `‖B'‖_∞ ≤ δ'_n` and `g_j‖B_j‖_∞ ≤ δ'_j`. -/
+theorem HasSupportMovedMinimiser.exists_quadraticTail_action_sub_le_of_base_mem
+    (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG)
+    (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
+    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) (hc₁₀' : 0 < c₁₀') (hc₁₄ : 0 < c₁₄)
+    (hC₂₄ : 1 ≤ C₂₄) (hbox : K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄)
+    (hQ : K.TwoMinimisersComparison hr hG eMc Kd' Q) :
+    ∃ Kc CX a₀ δ : ℝ, 1 ≤ Kc ∧ 1 ≤ CX ∧ 0 < a₀ ∧ 0 < δ ∧ ∀ a : ℝ, 0 < a → a ≤ a₀ →
+      ∃ c₁₀'' cX c : ℝ, 0 < c₁₀'' ∧ c₁₀'' ≤ c₁₀ ∧ c₁₀'' ≤ c₁₀' ∧ 0 < cX ∧ 0 < c ∧
+      ∀ {C : CubeSystem} (hL : 28 ≤ C.L) {𝔫 : StageNumbers C G},
+      𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
+      ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+        (hX : ℓ.IsSmallOld P.toOperationParams X), P.aStar = a →
+      ∀ {rd : ℝ}, 0 < rd → (C.M : ℝ) ^ 16 * rd ≤ 5 * c₁₀'' →
+      (C.M : ℝ) ^ 5 * C.R n * rd ≤ 5 * c₁₀'' → Label.labelDataSize C P n δ rd ≤ cX →
+      Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd) ≤ c →
+      ∀ {R : SignedPerm (Fin 4)} {V : GField G (C.cellNum n)} {F : Data G C.toScales}
+        {Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG},
+      hX.IsRealFields hL 𝔫 rd V F 0 (fun _ _ ↦ 0) →
+      Z.data.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ rd R V V.toConfig 0 F.toComplex →
+      Z.coord = (fun _ _ ↦ 0) → hX.IsRegularCentre hL 𝔫 Kd (2 * a) Z →
+      ∀ {w : Site C.size × Fin 4 × Fin 4 → ℝ} {w₀ : ℝ}, 0 ≤ w₀ →
+      (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), 0 ≤ w p ∧ w p ≤ w₀) →
+      (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X),
+        p ∉ plaquettesIn (ℓ.oldFarSites P.toOperationParams X) → w p = 0) →
+      ∀ {T : Finset (Site C.size)},
+      (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), w p ≠ 0 → p.1 ∈ T) →
+      ∀ Φ : ℓ.OuterCoordinates P.toOperationParams X hG × hX.OrderCoordinates hL hG → ℂ,
+      Φ = hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F.toComplex w →
+      AnalyticOnNhd ℂ Φ (ball 0 rd ×ˢ ball 0 rd) ∧
+      Φ 0 = plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w (Z.field 0).toConfig ∧
+      (∀ p ∈ ball 0 rd ×ˢ ball 0 rd,
+        ‖Φ p - Φ 0‖ ≤ hX.lumpedActionBoundOn hL 𝔫 T Kd.B₆ C₂₄ Kc CX δ rd w₀) ∧
+      ((∀ j, P.oldOrder n ≤ j → j ≤ n → P.δ' j ≤ P.δ' n) → P.δ' n ≤ rd / 2 →
+        ∀ {𝔠 : ℓ.OuterCoordinates P.toOperationParams X hG} {ρ : ℝ}, ‖𝔠‖ ≤ ρ → ρ ≤ rd / 4 →
+        ∀ {x : hX.OrderCoordinates hL hG}, ‖x.1‖ ≤ P.δ' n → (∀ j, ‖x.2 j‖ ≤ P.δ' j) →
+        ‖quadraticTail Φ 𝔠 x - quadraticTail Φ 0 x‖ ≤
+          24 * hX.lumpedActionBoundOn hL 𝔫 T Kd.B₆ C₂₄ Kc CX δ rd w₀ * (P.δ' n / rd) ^ 2 * ρ /
+            rd) := by
+  obtain ⟨Kc₁, CX, a₁, δ, hKc₁, hCX, ha₁, hδ, haction⟩ :=
+    hS.exists_norm_plaquetteActionOn_lumped_sub_le_of_isRegularCentre hK hMc hc hb hc₁₀' hc₁₄ hC₂₄
+      hbox hQ
+  obtain ⟨Kc₂, c₀, hKc₂, hc₀, hdata⟩ :=
+    hS.exists_analyticOnNhd_lumpedAction hK hMc hc₁₄ hC₂₄ hbox
+  have hB₆ := Kd.B₆_nonneg
+  refine ⟨max Kc₁ Kc₂, CX, min a₁ (c₀ / 2), δ, hKc₁.trans (le_max_left _ _), hCX, by positivity, hδ,
+    fun a ha haa ↦ ?_⟩
+  obtain ⟨haa₁, haa₂⟩ := le_min_iff.1 haa
+  obtain ⟨c₁, cX, c, hc₁, hc₁le, hc₁le', hcX, hc', haction⟩ := haction a ha haa₁
+  obtain ⟨c₂, hc₂, hdata⟩ := hdata a ha (by linarith)
+  refine ⟨c₁, cX, min c c₂, hc₁, hc₁le, hc₁le', by positivity, by positivity, ?_⟩
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa rd hrd h16 h5 hsize hsm R V F Z hF hZd hZc hZ w w₀ hw₀ hw hwX T
+    hT Φ hΦ
+  obtain ⟨hsm₁, hsm₂⟩ := le_min_iff.1 hsm
+  have hκ {K' : ℝ} (h1 : 1 ≤ K') (hK' : K' ≤ max Kc₁ Kc₂) :
+      K' ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd) ≤
+        max Kc₁ Kc₂ ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd) := by gcongr
+  have hana : AnalyticOnNhd ℂ Φ (ball 0 rd ×ˢ ball 0 rd) := by
+    subst hΦ
+    exact hdata hL h𝔫 h𝔱 hX hrd (h16.trans (by linarith)) (h5.trans (by linarith))
+      ((hκ hKc₂ (le_max_right _ _)).trans hsm₂) hF.plaqSmallOn hZd hZc hZ w
+  -- the estimate on the polydisc of any radius `rc ≤ r_⋄`
+  have hrc {rc : ℝ} (hrc₀ : 0 < rc) (hrc : rc ≤ rd) := haction C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa rd hrd
+    h16 h5 hsize R V F _ _ hF Z hZd hZc hZ rc hrc₀ hrc (le_trans (by gcongr)
+      ((hκ hKc₁ (le_max_left _ _)).trans hsm₁))
+  -- with `rc → 0`, the value at the origin is the action at the centre
+  have hzero : Φ 0 = plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w (Z.field 0).toConfig := by
+    refine sub_eq_zero.1 (norm_le_zero_iff.1 ?_)
+    refine ge_of_tendsto (x := 𝓝[>] (0 : ℝ)) (f := fun rc ↦
+      180 * w₀ * (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount T *
+        (2 * ((C.L : ℝ) ^ 2 *
+          (Kd.B₆ * (Kc₁ ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc))))) *
+        (Real.sqrt N * ((C.L : ℝ) ^ 2 * (CX * Label.labelDataSize C P n δ rd)) +
+          10 * (2 * ((C.L : ℝ) ^ 2 *
+            (Kd.B₆ * (Kc₁ ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc))))))) ?_ ?_
+    · refine (Continuous.tendsto' ?_ 0 0 (by simp)).mono_left nhdsWithin_le_nhds
+      fun_prop
+    · filter_upwards [Ioc_mem_nhdsGT hrd] with rc hr
+      subst hΦ
+      exact hrc hr.1 hr.2 _ _ _ (Label.IsSmallOld.isNearRealFields_zero V
+        (by rw [Prod.fst_zero, norm_zero]; exact hr.1.le)
+        (by rw [Prod.snd_zero, norm_zero]; exact hr.1.le)) w w₀ hw₀ hw hwX T hT
+  have hbd (p) (hp : p ∈ ball 0 rd ×ˢ ball 0 rd) :
+      ‖Φ p - Φ 0‖ ≤ hX.lumpedActionBoundOn hL 𝔫 T Kd.B₆ C₂₄ (max Kc₁ Kc₂) CX δ rd w₀ := by
+    rw [hzero]
+    subst hΦ
+    refine (hrc hrd le_rfl _ _ _
+      (Label.IsSmallOld.isNearRealFields_zero V (mem_ball_zero_iff.1 hp.1).le
+        (mem_ball_zero_iff.1 hp.2).le) w w₀ hw₀ hw hwX T hT).trans ?_
+    have hSs := (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount_nonneg T
+    have hs₀ := Label.labelDataSize_nonneg (C := C) (P := P) (n := n) (δ := δ) hrd.le
+    unfold Label.IsSmallOld.lumpedActionBoundOn
+    gcongr
+    · exact le_max_left _ _
+    · exact le_max_left _ _
+  exact ⟨hana, hzero, hbd, fun hδ' hδr 𝔠 ρ h𝔠 hρ x hx₁ hx₂ ↦
+    Label.IsSmallOld.norm_quadraticTail_sub_zero_le hrd hana hbd hδ' hδr h𝔠 hρ hx₁ hx₂⟩
+
+/-- **The lumped action on the polydisc of the data** (Core, `prop:wilson-local-complex`, Step B,
+(B2); `cor:label-data-orders`), with the count of all the sites of `X`: the case `T = X` of
+`HasSupportMovedMinimiser.exists_quadraticTail_action_sub_le_of_base_mem`. There are `K_⋄, C_X ≥ 1`,
+`a₀ > 0` and `δ > 0`, and for every `a_⋆ ≤ a₀` numbers `0 < c₁₀'' ≤ min (c₁₀, c₁₀')`, `c_X > 0` and
+`c_⋄ > 0`, chosen before the lattice, the label and the fields, with the following property. Let
+`r_⋄` satisfy `eq:box-general-smallness` with `c₁₀''` and `K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄ ≤ c_⋄`, let `V`
+and `F` have the bounds of `lem:label-data-real` with `ε = r_⋄`, of a size of at most `c_X`, and let
+`Z` be the real centre with the averages `V` and vanishing fields, with regular data. Let `0 ≤ w ≤
+w₀` be a weight on the plaquettes of `X` which vanishes at those with a corner outside `𝖷_⋆`
 (`Label.oldFarSites`), and `Φ(𝔠, x)` the action of `c^{(0)}_X` with the weight `w` at the averages
-`e^{i𝔠}V` and the fields `x` (`Label.IsSmallOld.lumpedAction`).  Then with `S` the number
+`e^{i𝔠}V` and the fields `x` (`Label.IsSmallOld.lumpedAction`).
+Then with `S` the number
 `Label.IsSmallOld.lumpedActionBound`
 
 * `Φ` is holomorphic for `‖𝔠‖_∞, ‖x‖_∞ < r_⋄`;
@@ -181,63 +321,13 @@ theorem HasSupportMovedMinimiser.exists_quadraticTail_action_sub_le
         ‖quadraticTail Φ 𝔠 x - quadraticTail Φ 0 x‖ ≤
           24 * hX.lumpedActionBound hL 𝔫 Kd.B₆ C₂₄ Kc CX δ rd w₀ * (P.δ' n / rd) ^ 2 * ρ /
             rd) := by
-  obtain ⟨Kc₁, CX, a₁, δ, hKc₁, hCX, ha₁, hδ, haction⟩ :=
-    hS.exists_norm_plaquetteActionOn_lumped_sub_le_of_isRegularCentre hK hMc hc hb hc₁₀' hc₁₄ hC₂₄
-      hbox hQ
-  obtain ⟨Kc₂, c₀, hKc₂, hc₀, hdata⟩ :=
-    hS.exists_analyticOnNhd_lumpedAction hK hMc hc₁₄ hC₂₄ hbox
-  have hB₆ := Kd.B₆_nonneg
-  refine ⟨max Kc₁ Kc₂, CX, min a₁ (c₀ / 2), δ, hKc₁.trans (le_max_left _ _), hCX, by positivity, hδ,
-    fun a ha haa ↦ ?_⟩
-  obtain ⟨haa₁, haa₂⟩ := le_min_iff.1 haa
-  obtain ⟨c₁, cX, c, hc₁, hc₁le, hc₁le', hcX, hc', haction⟩ := haction a ha haa₁
-  obtain ⟨c₂, hc₂, hdata⟩ := hdata a ha (by linarith)
-  refine ⟨c₁, cX, min c c₂, hc₁, hc₁le, hc₁le', by positivity, by positivity, ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa rd hrd h16 h5 hsize hsm R V F Z hF hZd hZc hZ w w₀ hw₀ hw hwX Φ
-    hΦ
-  obtain ⟨hsm₁, hsm₂⟩ := le_min_iff.1 hsm
-  have hκ {K' : ℝ} (h1 : 1 ≤ K') (hK' : K' ≤ max Kc₁ Kc₂) :
-      K' ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd) ≤
-        max Kc₁ Kc₂ ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd) := by gcongr
-  have hana : AnalyticOnNhd ℂ Φ (ball 0 rd ×ˢ ball 0 rd) := by
-    subst hΦ
-    exact hdata hL h𝔫 h𝔱 hX hrd (h16.trans (by linarith)) (h5.trans (by linarith))
-      ((hκ hKc₂ (le_max_right _ _)).trans hsm₂) hF.plaqSmallOn hZd hZc hZ w
-  -- the estimate on the polydisc of any radius `rc ≤ r_⋄`
-  have hrc {rc : ℝ} (hrc₀ : 0 < rc) (hrc : rc ≤ rd) := haction C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa rd hrd
-    h16 h5 hsize R V F _ _ hF Z hZd hZc hZ rc hrc₀ hrc (le_trans (by gcongr)
-      ((hκ hKc₁ (le_max_left _ _)).trans hsm₁))
-  -- with `rc → 0`, the value at the origin is the action at the centre
-  have hzero : Φ 0 = plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w (Z.field 0).toConfig := by
-    refine sub_eq_zero.1 (norm_le_zero_iff.1 ?_)
-    refine ge_of_tendsto (x := 𝓝[>] (0 : ℝ)) (f := fun rc ↦
-      180 * w₀ * (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount ((C.pi n ℓ.ord_le).unionSites X) *
-        (2 * ((C.L : ℝ) ^ 2 *
-          (Kd.B₆ * (Kc₁ ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc))))) *
-        (Real.sqrt N * ((C.L : ℝ) ^ 2 * (CX * Label.labelDataSize C P n δ rd)) +
-          10 * (2 * ((C.L : ℝ) ^ 2 *
-            (Kd.B₆ * (Kc₁ ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc))))))) ?_ ?_
-    · refine (Continuous.tendsto' ?_ 0 0 (by simp)).mono_left nhdsWithin_le_nhds
-      fun_prop
-    · filter_upwards [Ioc_mem_nhdsGT hrd] with rc hr
-      subst hΦ
-      exact hrc hr.1 hr.2 _ _ _ (Label.IsSmallOld.isNearRealFields_zero V
-        (by rw [Prod.fst_zero, norm_zero]; exact hr.1.le)
-        (by rw [Prod.snd_zero, norm_zero]; exact hr.1.le)) w w₀ hw₀ hw hwX
-  have hbd (p) (hp : p ∈ ball 0 rd ×ˢ ball 0 rd) :
-      ‖Φ p - Φ 0‖ ≤ hX.lumpedActionBound hL 𝔫 Kd.B₆ C₂₄ (max Kc₁ Kc₂) CX δ rd w₀ := by
-    rw [hzero]
-    subst hΦ
-    refine (hrc hrd le_rfl _ _ _
-      (Label.IsSmallOld.isNearRealFields_zero V (mem_ball_zero_iff.1 hp.1).le
-        (mem_ball_zero_iff.1 hp.2).le) w w₀ hw₀ hw hwX).trans ?_
-    have hSs := (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount_nonneg ((C.pi n ℓ.ord_le).unionSites X)
-    have hs₀ := Label.labelDataSize_nonneg (C := C) (P := P) (n := n) (δ := δ) hrd.le
-    unfold Label.IsSmallOld.lumpedActionBound
-    gcongr
-    · exact le_max_left _ _
-    · exact le_max_left _ _
-  exact ⟨hana, hzero, hbd, fun hδ' hδr 𝔠 ρ h𝔠 hρ x hx₁ hx₂ ↦
-    Label.IsSmallOld.norm_quadraticTail_sub_zero_le hrd hana hbd hδ' hδr h𝔠 hρ hx₁ hx₂⟩
+  obtain ⟨Kc, CX, a₀, δ, hKc, hCX, ha₀, hδ, H⟩ :=
+    hS.exists_quadraticTail_action_sub_le_of_base_mem hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
+  refine ⟨Kc, CX, a₀, δ, hKc, hCX, ha₀, hδ, fun a ha haa ↦ ?_⟩
+  obtain ⟨c₁, cX, c, hc₁, hc₁', hc₁'', hcX, hc₀, H⟩ := H a ha haa
+  refine ⟨c₁, cX, c, hc₁, hc₁', hc₁'', hcX, hc₀, ?_⟩
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa rd hrd h16 h5 hsize hsm R V F Z hF hZd hZc hZ w w₀ hw₀ hw hwX
+  exact H hL h𝔫 h𝔱 hX hPa hrd h16 h5 hsize hsm hF hZd hZc hZ hw₀ hw hwX
+    fun p hp _ ↦ (mem_plaquettesIn.1 hp).2 (mem_plaqCorners_self ..)
 
 end CoreLean.WilsonLoop

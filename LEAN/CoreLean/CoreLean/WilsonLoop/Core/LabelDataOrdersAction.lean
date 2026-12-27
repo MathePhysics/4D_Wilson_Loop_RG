@@ -181,18 +181,20 @@ variable [NeZero R] {D}
 
 /-- The change of the action in Core `cor:label-data-orders`(i) for a moved configuration on
 any sequence. The weight may have either sign. The centre estimate at the least corner layer
-is needed only on its support. The two smallness assumptions are those of `lem:weighted-action`
+is needed only on its support, and only the sites of a set `T` which contains the base points of the
+support are counted. The two smallness assumptions are those of `lem:weighted-action`
 at `α = L²t_X` and `ρ = 2L²t`. -/
 theorem IsMovedConfig.norm_plaquetteActionOn_sub_le {V : GField G S.size} {t s : ℝ}
     {U : Config N S.size} (hm : D.IsMovedConfig V t s U)
-    {W : Finset (Site S.size)} {w : Site S.size × Fin 4 × Fin 4 → ℝ} {w₀ tX : ℝ}
-    (hw₀ : 0 ≤ w₀) (hw : ∀ p ∈ plaquettesIn W, |w p| ≤ w₀) (htX : 0 ≤ tX)
+    {W T : Finset (Site S.size)} {w : Site S.size × Fin 4 × Fin 4 → ℝ} {w₀ tX : ℝ}
+    (hw₀ : 0 ≤ w₀) (hw : ∀ p ∈ plaquettesIn W, |w p| ≤ w₀)
+    (hT : ∀ p ∈ plaquettesIn W, w p ≠ 0 → p.1 ∈ T) (htX : 0 ≤ tX)
     (hP : ∀ p ∈ plaquettesIn W, w p ≠ 0 →
       (plaqDev V p : ℝ) ≤ tX * (S.spacing 0 / S.spacing (D.plaqMinLayer p)) ^ 2)
     (hsm : Real.sqrt N * ((S.L : ℝ) ^ 2 * tX) ≤ 1 / 512)
     (hρ : 2 * ((S.L : ℝ) ^ 2 * t) ≤ 1 / 512) :
     ‖plaquetteActionOn W w U - plaquetteActionOn W w V.toConfig‖ ≤
-      180 * w₀ * D.scaledSiteCount W * (2 * ((S.L : ℝ) ^ 2 * t)) *
+      180 * w₀ * D.scaledSiteCount T * (2 * ((S.L : ℝ) ^ 2 * t)) *
         (Real.sqrt N * ((S.L : ℝ) ^ 2 * tX) + 10 * (2 * ((S.L : ℝ) ^ 2 * t))) := by
   obtain ⟨H, u, hform, hH, hD, -⟩ := hm.exists_form
   obtain rfl := hform.eq_of_univ
@@ -201,15 +203,15 @@ theorem IsMovedConfig.norm_plaquetteActionOn_sub_le {V : GField G S.size} {t s :
   have hL : 1 ≤ (S.L : ℝ) := by exact_mod_cast S.L_pos
   set ρ := 2 * ((S.L : ℝ) ^ 2 * t)
   set α := (S.L : ℝ) ^ 2 * tX
-  let M (x : Site S.size) := 21 * ρ * (Real.sqrt N * α + 10 * ρ) *
-    (S.spacing 0 / S.spacing (D.toDomSeq.sc x)) ^ 4
+  let M (x : Site S.size) := if x ∈ T then 21 * ρ * (Real.sqrt N * α + 10 * ρ) *
+    (S.spacing 0 / S.spacing (D.toDomSeq.sc x)) ^ 4 else 0
   have hM (x) (_ : x ∈ W) : 0 ≤ M x := by unfold M; positivity
   refine (norm_plaquetteActionOn_sub_le_sum (w₀ := fun _ ↦ w₀) (fun _ _ ↦ hw₀) hw hM ?_).trans ?_
   · intro p hp hwp
     have hi := D.sc_le_plaqMinLayer_add_one (p := p) (mem_plaquettesIn.1 hp).1.ne
-    refine norm_actionTerm_moveC_sub_le V H (S.spacing_pos 0)
+    refine (norm_actionTerm_moveC_sub_le V H (S.spacing_pos 0)
       (S.spacing_monotone (Nat.zero_le (D.toDomSeq.sc p.1))) (by positivity) (by positivity)
-      hsm hρ p.1 p.2.1 p.2.2 ?_ ?_ ?_
+      hsm hρ p.1 p.2.1 p.2.2 ?_ ?_ ?_).trans_eq (ite_eq_left (hT p hp hwp)).symm
     · -- Replace the least corner layer by the layer at the base, at cost L².
       refine (hP p hp hwp).trans ?_
       rw [← S.spacing_zero_div_succ_sq_mul]
@@ -233,10 +235,12 @@ theorem IsMovedConfig.norm_plaquetteActionOn_sub_le {V : GField G S.size} {t s :
     · intro σ τ
       exact (hD σ τ p.1).trans (le_mul_of_one_le_left ht (one_le_pow₀ hL))
   · rw [D.scaledSiteCount_eq_sum, mul_sum, sum_mul, sum_mul]
-    refine sum_le_sum fun x _ ↦ ?_
+    simp only [M, mul_ite, mul_zero, sum_ite_mem]
+    refine (sum_le_sum_of_subset_of_nonneg inter_subset_right
+      fun _ _ _ ↦ by positivity).trans (sum_le_sum fun x _ ↦ ?_)
     calc
       _ = 126 * (w₀ * (S.spacing 0 / S.spacing (D.toDomSeq.sc x)) ^ 4 * ρ *
-          (Real.sqrt N * α + 10 * ρ)) := by unfold M; ring
+          (Real.sqrt N * α + 10 * ρ)) := by ring
       _ ≤ 180 * _ := by gcongr; norm_num
       _ = _ := by ring
 
@@ -245,7 +249,8 @@ end DomainSeq
 /-- **The action of the lumped configuration** (Core `cor:label-data-orders`(i)).
 At stage zero of `lem:label-data-complex`, take `ρ_⋄ = 2L²B₆b₀` and the two smallness conditions
 for small `γ` explicitly. We assume `lem:label-data-real`(ii) at the centre wherever the weight
-is nonzero. For plaquettes in `𝖷_⋆`, see
+is nonzero, and count the sites of a set `T` which contains the base points of these plaquettes
+(`𝒩ˢ_X` for `T = X`). For plaquettes in `𝖷_⋆`, see
 `HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le` in
 `Core/LumpedActionReal.lean`, which discharges this hypothesis by `lem:label-data-real`(ii). -/
 theorem Label.IsSmallOld.IsMovedStage.norm_plaquetteActionOn_sub_le
@@ -256,6 +261,8 @@ theorem Label.IsSmallOld.IsMovedStage.norm_plaquetteActionOn_sub_le
     (hm : hX.IsMovedStage hL 𝔫 Z W A B₆ Cgm 0 b₀)
     {w : Site C.size × Fin 4 × Fin 4 → ℝ} (hw₀ : 0 ≤ w₀)
     (hw : ∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), 0 ≤ w p ∧ w p ≤ w₀)
+    {T : Finset (Site C.size)}
+    (hT : ∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), w p ≠ 0 → p.1 ∈ T)
     (htX : 0 ≤ tX)
     (hP : ∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), w p ≠ 0 →
       (plaqDev (Z.field 0) p : ℝ) ≤ tX *
@@ -264,10 +271,10 @@ theorem Label.IsSmallOld.IsMovedStage.norm_plaquetteActionOn_sub_le
     (hρ : 2 * ((C.L : ℝ) ^ 2 * (B₆ * b₀)) ≤ 1 / 512) :
     ‖plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w (hX.pairLabelConfig hL 𝔫 Z W A 0) -
       plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w (Z.field 0).toConfig‖ ≤
-      180 * w₀ * (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount ((C.pi n ℓ.ord_le).unionSites X) *
+      180 * w₀ * (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount T *
         (2 * ((C.L : ℝ) ^ 2 * (B₆ * b₀))) *
         (Real.sqrt N * ((C.L : ℝ) ^ 2 * tX) + 10 * (2 * ((C.L : ℝ) ^ 2 * (B₆ * b₀)))) := by
   exact hm.isMovedConfig.norm_plaquetteActionOn_sub_le hw₀
-    (fun p hp ↦ by rw [abs_of_nonneg (hw p hp).1]; exact (hw p hp).2) htX hP hsm hρ
+    (fun p hp ↦ by rw [abs_of_nonneg (hw p hp).1]; exact (hw p hp).2) hT htX hP hsm hρ
 
 end CoreLean.WilsonLoop

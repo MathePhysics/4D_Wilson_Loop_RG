@@ -63,9 +63,13 @@ depending on the numbers `K` and `Kd` only, with the following property.  Let `M
 data at the real centre `Z` be regular with the constant `a ≤ c₀`, and let `W₁` and `W₂ = e^{iY}W₁`,
 `‖Y‖ ≤ κ`, be data of the stage `m` near those of the centre (`Label.IsSmallOld.IsStageMovePair`)
 which differ only at bonds within `½σ` of `W_h^{∼2}`, `σ` the side of the cubes of `𝗋_{h+1}`.  Let
-`|ζ| ≤ w₀` be a weight which vanishes at the plaquettes in `Y_h = W_h^{∼3}`.  Then
+`|ζ| ≤ w₀` be a weight which vanishes at the plaquettes in `Y_h = W_h^{∼3}`, and `A` a set of sites
+which contains the base points of the plaquettes of `X` with `ζ ≠ 0`.  Then
 
-`|A(ζ, U^{ax}_X(W₂)) - A(ζ, U^{ax}_X(W₁))| ≤ C₁ w₀ κ 𝒩ˢ_X e^{-δ L M R_{h+1}}`. -/
+`|A(ζ, U^{ax}_X(W₂)) - A(ζ, U^{ax}_X(W₁))| ≤ C₁ w₀ κ 𝒩ˢ(A) e^{-δ L M R_{h+1}}`,
+
+with the number `𝒩ˢ(A)` of the sites of `A` in the units of the layers of the first stage, which is
+`𝒩ˢ_X` for `A = X`. -/
 theorem HasSupportMovedMinimiser.exists_norm_action_away_sub_le
     [ConnectedSpace G.carrier] (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hK : K.IsMinimalOrbit hr hG) :
@@ -85,9 +89,11 @@ theorem HasSupportMovedMinimiser.exists_norm_action_away_sub_le
       (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), |ζ p| ≤ w₀) →
       (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), ζ p ≠ 0 →
         p ∉ plaquettesIn (ℓ.oldNbhd X (P.oldOrder n) 3)) →
+      ∀ {A : Finset (Site C.size)},
+      (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), ζ p ≠ 0 → p.1 ∈ A) →
       ‖plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ (hX.pairMinimiser hL 𝔫 Z m W₂) -
           plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ (hX.pairMinimiser hL 𝔫 Z m W₁)‖ ≤
-        C₁ * w₀ * κ * (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount ((C.pi n ℓ.ord_le).unionSites X) *
+        C₁ * w₀ * κ * (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount A *
           Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1)))) := by
   classical
   obtain ⟨δ, C₂, ϱ, c₁, hδ, hC₂, hc₁, H₁⟩ := hS.exists_norm_action_pairMinimiser_sub_le hK
@@ -99,7 +105,7 @@ theorem HasSupportMovedMinimiser.exists_norm_action_away_sub_le
     min (min c₁ K.a₁v) (min (1 / 16) (min (1 / 512 / (Real.sqrt N * (L ^ 2 * K.B₃ + 1)))
       (1 / 8192 / (C₂ + 1)))), by positivity, by positivity, by positivity, ?_⟩
   intro eMc hMc hϱ C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX Z a ha hac hZ m hm W₁ W₂ s κ hs hsa h hκc hdiff ζ w₀ hw₀
-    hζ hζY
+    hζ hζY A hA
   have hκ := h.nonneg
   have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
   simp only [le_min_iff] at hac hκc
@@ -133,7 +139,7 @@ theorem HasSupportMovedMinimiser.exists_norm_action_away_sub_le
         ((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex i) s (W i))
       (c) : ‖hX.stageRows hL 𝔫 Z m W c‖ ≤ s :=
     (norm_le_pi_norm _ c).trans (ComplexData.layerRows_toLayer_mem_rowPolydiscC hs hlog2 hW).2
-  obtain ⟨Q, hQ⟩ : ∃ Q : Finset (Site C.size), Q = {x ∈ (C.pi n ℓ.ord_le).unionSites X |
+  obtain ⟨Q, hQ⟩ : ∃ Q : Finset (Site C.size), Q = {x ∈ A |
       ∀ w ∈ ℓ.oldNbhd X (P.oldOrder n) 2,
         C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1) ≤ dinf w x + 1} := ⟨_, rfl⟩
   have hrow (x) (hx : x ∈ Q) : (hX.stageLocalSeq hL 𝔫 m).RowGrowthLE
@@ -180,7 +186,7 @@ theorem HasSupportMovedMinimiser.exists_norm_action_away_sub_le
     rw [← hT, hEe]
     have hcount : ∑ x ∈ Q, (C.spacing 0 /
         C.spacing ((hX.stageLocalSeq hL 𝔫 m).toDomSeq.sc x)) ^ 4 ≤
-        (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount ((C.pi n ℓ.ord_le).unionSites X) := by
+        (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount A := by
       refine le_trans ?_ (hX.scaledSiteCount_stageLocalSeq_le hL 𝔫 m _)
       rw [DomainSeq.scaledSiteCount_eq_sum]
       exact sum_le_sum_of_subset_of_nonneg (hQ ▸ filter_subset _ _) fun _ _ _ ↦ by positivity
@@ -199,7 +205,7 @@ theorem HasSupportMovedMinimiser.exists_norm_action_away_sub_le
     obtain ⟨hlt, hpX⟩ := mem_plaquettesIn.1 hp
     obtain ⟨y, hy, hy₃⟩ := not_subset.1 fun h' ↦ hζY p hp h0 (mem_plaquettesIn.2 ⟨hlt, h'⟩)
     rw [hQ, mem_filter]
-    refine ⟨hpX (mem_plaqCorners_self ..), fun w hw ↦ ?_⟩
+    refine ⟨hA p hp h0, fun w hw ↦ ?_⟩
     have h₁ := Label.distGE_oldNbhd (ℓ := ℓ) (X := X) hX.oldOrder_lt 2 1 w hw y (mem_compl.2 hy₃)
     obtain ⟨z, hz, hyz⟩ := mem_siteNbhd.1
       (plaqCorners_subset_siteNbhd hlt.ne (mem_singleton_self p.1) (mem_plaqCorners_self ..) hy)

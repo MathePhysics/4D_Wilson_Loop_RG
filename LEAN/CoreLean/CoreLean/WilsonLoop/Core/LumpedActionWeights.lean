@@ -20,8 +20,10 @@ are stated together for these weights, at real fields of the size of `lem:label-
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.mem_plaquettesIn_oldFarSites`: the plaquettes of `X` which
   are not in `Y_h` lie in `𝖷_⋆`.
-* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_le`: (B1)(v), the
-  estimate of the derivative for any weight on the plaquettes of `𝖷_⋆`.
+* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_le_of_base_mem`:
+  (B1)(v), the estimate of the derivative for any weight on the plaquettes of `𝖷_⋆`, with the count
+  of the sites of a set which contains their base points.  The case of all the sites of `X` is
+  `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_le`.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_weight_le`:
   (B1)(iii)–(v).
 
@@ -165,9 +167,93 @@ theorem Label.IsSmallOld.lumpedAction_sub_weight {C : CubeSystem} {n : ℕ} {ℓ
       hX.lumpedAction hL 𝔫 Z V V₀ F ζ - hX.lumpedAction hL 𝔫 Z V V₀ F ζ' :=
   funext fun _ ↦ plaquetteActionOn_sub_weight _ _ _ _
 
-/-- **The first order of the action of the plaquettes of `𝖷_⋆`** (Core,
-`prop:wilson-local-complex`, Step B, (B1)(v), with `cor:label-data-orders`(i)): in the setting of
-`HasSupportMovedMinimiser.exists_quadraticTail_action_sub_le`, for a weight `ζ` of any sign with
+/-- **The first order of the action of the plaquettes of `𝖷_⋆`** (Core, `prop:wilson-local-complex`,
+Step B, (B1)(v), with `cor:label-data-orders`(i)): in the setting of
+`HasSupportMovedMinimiser.exists_quadraticTail_action_sub_le_of_base_mem`, for a weight `ζ` of any
+sign with `|ζ| ≤ w₀` on the plaquettes of `X`, which vanishes at those with a corner outside `𝖷_⋆`,
+and a set `T` of sites which contains the base points of the plaquettes of `X` with `ζ ≠ 0`, the
+derivative at `x = 0` of the lumped action at the averages `e^{i𝔠}V`, `‖𝔠‖_∞ < r_⋄`, is at most
+`2S/r_⋄`, with the number `S` for `w₀` (`Label.IsSmallOld.lumpedActionBoundOn`). -/
+theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_le_of_base_mem
+    (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG)
+    (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
+    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) (hc₁₀' : 0 < c₁₀') (hc₁₄ : 0 < c₁₄)
+    (hC₂₄ : 1 ≤ C₂₄) (hbox : K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄)
+    (hQ : K.TwoMinimisersComparison hr hG eMc Kd' Q) :
+    ∃ Kc CX a₀ δ : ℝ, 1 ≤ Kc ∧ 1 ≤ CX ∧ 0 < a₀ ∧ 0 < δ ∧ ∀ a : ℝ, 0 < a → a ≤ a₀ →
+      ∃ c₁₀'' cX c : ℝ, 0 < c₁₀'' ∧ c₁₀'' ≤ c₁₀ ∧ c₁₀'' ≤ c₁₀' ∧ 0 < cX ∧ 0 < c ∧
+      ∀ {C : CubeSystem} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G},
+      𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
+      ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+        {hX : ℓ.IsSmallOld P.toOperationParams X}, P.aStar = a →
+      ∀ {R : SignedPerm (Fin 4)} {rd : ℝ} {V : GField G (C.cellNum n)} {F : Data G C.toScales}
+        {Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG},
+      hX.IsPairCentre hL 𝔫 K Kd R c₉ B₈ c₁₀'' rd (2 * a) V F.toComplex Z →
+      hX.IsRealFields hL 𝔫 rd V F 0 (fun _ _ ↦ 0) → Label.labelDataSize C P n δ rd ≤ cX →
+      Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd) ≤ c →
+      ∀ {𝔠 : ℓ.OuterCoordinates P.toOperationParams X hG}, ‖𝔠‖ < rd →
+      ∀ {ζ : Site C.size × Fin 4 × Fin 4 → ℝ} {w₀ : ℝ}, 0 ≤ w₀ →
+      (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), |ζ p| ≤ w₀) →
+      (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X),
+        p ∉ plaquettesIn (ℓ.oldFarSites P.toOperationParams X) → ζ p = 0) →
+      ∀ {T : Finset (Site C.size)},
+      (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), ζ p ≠ 0 → p.1 ∈ T) →
+      ‖fderiv ℂ (fun x ↦ hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V)
+          F.toComplex ζ (𝔠, x)) 0‖ ≤
+        2 * hX.lumpedActionBoundOn hL 𝔫 T Kd.B₆ C₂₄ Kc CX δ rd w₀ / rd := by
+  obtain ⟨Kc, CX, a₀, δ, hKc, hCX, ha₀, hδ, H⟩ :=
+    hS.exists_quadraticTail_action_sub_le_of_base_mem hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
+  refine ⟨Kc, CX, a₀, δ, hKc, hCX, ha₀, hδ, fun a ha haa ↦ ?_⟩
+  obtain ⟨c₁, cX, c, hc₁, hc₁', hc₁'', hcX, hc₀, H⟩ := H a ha haa
+  refine ⟨c₁, cX, c, hc₁, hc₁', hc₁'', hcX, hc₀, ?_⟩
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa R rd V F Z hZ hF hsize hsm 𝔠 h𝔠 ζ w₀ hw₀ hζ hζX T hT
+  have hrd := hZ.pos
+  obtain ⟨S, hS'⟩ : ∃ S, S = hX.lumpedActionBoundOn hL 𝔫 T Kd.B₆ C₂₄ Kc CX δ rd w₀ := ⟨_, rfl⟩
+  rw [← hS']
+  -- a weight which is not negative
+  have key {w : Site C.size × Fin 4 × Fin 4 → ℝ}
+      (hw : ∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), 0 ≤ w p ∧ w p ≤ w₀)
+      (hwX : ∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X),
+        p ∉ plaquettesIn (ℓ.oldFarSites P.toOperationParams X) → w p = 0)
+      (hwT : ∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), w p ≠ 0 → p.1 ∈ T) :
+      DifferentiableAt ℂ (fun x ↦ hX.lumpedAction hL 𝔫 Z V
+        (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F.toComplex w (𝔠, x)) 0 ∧
+      ‖fderiv ℂ (fun x ↦ hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V)
+        F.toComplex w (𝔠, x)) 0‖ ≤ S / rd := by
+    obtain ⟨hana, -, hbd, -⟩ := H hL h𝔫 h𝔱 hX hPa hrd hZ.pow_sixteen hZ.pow_five hsize hsm hF
+      hZ.data_eq hZ.coord_eq hZ.isRegularCentre hw₀ hw hwX hwT _ rfl
+    rw [← hS'] at hbd
+    have hmem {x : hX.OrderCoordinates hL hG} (hx : x ∈ ball 0 rd) :
+        ((𝔠, x) : ℓ.OuterCoordinates P.toOperationParams X hG × hX.OrderCoordinates hL hG) ∈
+          ball 0 rd ×ˢ ball 0 rd := ⟨mem_ball_zero_iff.2 h𝔠, hx⟩
+    have hd (x) (hx : x ∈ ball 0 rd) : DifferentiableAt ℂ (fun x ↦ hX.lumpedAction hL 𝔫 Z V
+        (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F.toComplex w (𝔠, x)) x :=
+      (hana _ (hmem hx)).differentiableAt.comp x
+        ((differentiableAt_const 𝔠).prodMk differentiableAt_id)
+    refine ⟨hd 0 (mem_ball_self hrd), ?_⟩
+    rw [← fderiv_sub_const (hX.lumpedAction (hG := hG) hL 𝔫 Z V
+      (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F.toComplex w 0)]
+    exact norm_fderiv_le_of_forall_mem_ball_norm_le hrd
+      (fun x hx ↦ ((hd x hx).sub_const _).differentiableWithinAt) fun x hx ↦ hbd _ (hmem hx)
+  obtain ⟨hd₁, h₁⟩ := key (w := fun p ↦ max (ζ p) 0)
+    (fun p hp ↦ ⟨le_max_right _ _, max_le ((le_abs_self _).trans (hζ p hp)) hw₀⟩)
+    (fun p hp h ↦ by simp [hζX p hp h])
+    (fun p hp h ↦ hT p hp fun h0 ↦ h (by simp [h0]))
+  obtain ⟨hd₂, h₂⟩ := key (w := fun p ↦ max (-ζ p) 0)
+    (fun p hp ↦ ⟨le_max_right _ _, max_le ((neg_le_abs _).trans (hζ p hp)) hw₀⟩)
+    (fun p hp h ↦ by simp [hζX p hp h])
+    (fun p hp h ↦ hT p hp fun h0 ↦ h (by simp [h0]))
+  have hsplit : ζ = (fun p ↦ max (ζ p) 0) - fun p ↦ max (-ζ p) 0 :=
+    funext fun p ↦ (max_zero_sub_eq_self (ζ p)).symm
+  rw [hsplit, hX.lumpedAction_sub_weight]
+  refine ((congrArg norm (fderiv_sub hd₁ hd₂)).trans_le (norm_sub_le _ _)).trans ?_
+  rw [mul_div_assoc, two_mul]
+  exact add_le_add h₁ h₂
+
+/-- **The first order of the action of the plaquettes of `𝖷_⋆`** (Core, `prop:wilson-local-complex`,
+Step B, (B1)(v), with `cor:label-data-orders`(i)), with the count of all the sites of `X`: the case
+`T = X` of `HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_le_of_base_mem`. In the setting
+of `HasSupportMovedMinimiser.exists_quadraticTail_action_sub_le`, for a weight `ζ` of any sign with
 `|ζ| ≤ w₀` on the plaquettes of `X`, which vanishes at those with a corner outside `𝖷_⋆`, the
 derivative at `x = 0` of the lumped action at the averages `e^{i𝔠}V`, `‖𝔠‖_∞ < r_⋄`, is at most
 `2S/r_⋄`, with the number `S` for `w₀` (`Label.IsSmallOld.lumpedActionBound`). -/
@@ -197,50 +283,13 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_le
           F.toComplex ζ (𝔠, x)) 0‖ ≤
         2 * hX.lumpedActionBound hL 𝔫 Kd.B₆ C₂₄ Kc CX δ rd w₀ / rd := by
   obtain ⟨Kc, CX, a₀, δ, hKc, hCX, ha₀, hδ, H⟩ :=
-    hS.exists_quadraticTail_action_sub_le hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
+    hS.exists_norm_fderiv_lumpedAction_le_of_base_mem hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
   refine ⟨Kc, CX, a₀, δ, hKc, hCX, ha₀, hδ, fun a ha haa ↦ ?_⟩
   obtain ⟨c₁, cX, c, hc₁, hc₁', hc₁'', hcX, hc₀, H⟩ := H a ha haa
   refine ⟨c₁, cX, c, hc₁, hc₁', hc₁'', hcX, hc₀, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa R rd V F Z hZ hF hsize hsm 𝔠 h𝔠 ζ w₀ hw₀ hζ hζX
-  have hrd := hZ.pos
-  obtain ⟨S, hS'⟩ : ∃ S, S = hX.lumpedActionBound hL 𝔫 Kd.B₆ C₂₄ Kc CX δ rd w₀ := ⟨_, rfl⟩
-  rw [← hS']
-  -- a weight which is not negative
-  have key {w : Site C.size × Fin 4 × Fin 4 → ℝ}
-      (hw : ∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), 0 ≤ w p ∧ w p ≤ w₀)
-      (hwX : ∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X),
-        p ∉ plaquettesIn (ℓ.oldFarSites P.toOperationParams X) → w p = 0) :
-      DifferentiableAt ℂ (fun x ↦ hX.lumpedAction hL 𝔫 Z V
-        (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F.toComplex w (𝔠, x)) 0 ∧
-      ‖fderiv ℂ (fun x ↦ hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V)
-        F.toComplex w (𝔠, x)) 0‖ ≤ S / rd := by
-    obtain ⟨hana, -, hbd, -⟩ := H hL h𝔫 h𝔱 hX hPa hrd hZ.pow_sixteen hZ.pow_five hsize hsm hF
-      hZ.data_eq hZ.coord_eq hZ.isRegularCentre hw₀ hw hwX _ rfl
-    rw [← hS'] at hbd
-    have hmem {x : hX.OrderCoordinates hL hG} (hx : x ∈ ball 0 rd) :
-        ((𝔠, x) : ℓ.OuterCoordinates P.toOperationParams X hG × hX.OrderCoordinates hL hG) ∈
-          ball 0 rd ×ˢ ball 0 rd := ⟨mem_ball_zero_iff.2 h𝔠, hx⟩
-    have hd (x) (hx : x ∈ ball 0 rd) : DifferentiableAt ℂ (fun x ↦ hX.lumpedAction hL 𝔫 Z V
-        (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F.toComplex w (𝔠, x)) x :=
-      (hana _ (hmem hx)).differentiableAt.comp x
-        ((differentiableAt_const 𝔠).prodMk differentiableAt_id)
-    refine ⟨hd 0 (mem_ball_self hrd), ?_⟩
-    rw [← fderiv_sub_const (hX.lumpedAction (hG := hG) hL 𝔫 Z V
-      (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F.toComplex w 0)]
-    exact norm_fderiv_le_of_forall_mem_ball_norm_le hrd
-      (fun x hx ↦ ((hd x hx).sub_const _).differentiableWithinAt) fun x hx ↦ hbd _ (hmem hx)
-  obtain ⟨hd₁, h₁⟩ := key (w := fun p ↦ max (ζ p) 0)
-    (fun p hp ↦ ⟨le_max_right _ _, max_le ((le_abs_self _).trans (hζ p hp)) hw₀⟩)
-    (fun p hp h ↦ by simp [hζX p hp h])
-  obtain ⟨hd₂, h₂⟩ := key (w := fun p ↦ max (-ζ p) 0)
-    (fun p hp ↦ ⟨le_max_right _ _, max_le ((neg_le_abs _).trans (hζ p hp)) hw₀⟩)
-    (fun p hp h ↦ by simp [hζX p hp h])
-  have hsplit : ζ = (fun p ↦ max (ζ p) 0) - fun p ↦ max (-ζ p) 0 :=
-    funext fun p ↦ (max_zero_sub_eq_self (ζ p)).symm
-  rw [hsplit, hX.lumpedAction_sub_weight]
-  refine ((congrArg norm (fderiv_sub hd₁ hd₂)).trans_le (norm_sub_le _ _)).trans ?_
-  rw [mul_div_assoc, two_mul]
-  exact add_le_add h₁ h₂
+  exact H h𝔫 h𝔱 hPa hZ hF hsize hsm h𝔠 hw₀ hζ hζX
+    fun p hp _ ↦ (mem_plaquettesIn.1 hp).2 (mem_plaqCorners_self ..)
 
 /-- The condition on the radius for a larger constant `c₁₀`. -/
 theorem Label.IsSmallOld.IsPairCentre.mono {C : CubeSystem} {n : ℕ} {ℓ : Label C n}

@@ -19,7 +19,8 @@ In the namespace `CoreLean.WilsonLoop`:
 
 * `HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le`: the corollary.
 * `HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le_of_isRegularCentre`: the
-  estimate about any real centre with regular data.
+  estimate about any real centre with regular data, with the count of the sites of a set which
+  contains the base points of the plaquettes of the weight.
 
 ## Implementation notes
 
@@ -73,7 +74,8 @@ variable [NeZero N] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
 `cor:label-data-orders`(i)): the estimate of
 `HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le` for every real centre `Z` of
 the fields `V`, `F`, `B'_r` and `(g_jB_{j,r})_j` whose data are regular with the constant `2a_⋆` at
-every stage. -/
+every stage, with the count of the sites of any set `T` which contains the base points of the
+plaquettes of the support of the weight. -/
 theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le_of_isRegularCentre
     (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
@@ -103,12 +105,13 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le_of_
           (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), 0 ≤ w p ∧ w p ≤ w₀) →
           (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X),
             p ∉ plaquettesIn (ℓ.oldFarSites P.toOperationParams X) → w p = 0) →
+          ∀ T : Finset (Site C.size),
+          (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), w p ≠ 0 → p.1 ∈ T) →
           ‖plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w
               (hX.pairLabelConfig hL 𝔫 Z (hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V Vn B
                     F.toComplex) A 0) -
             plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w (Z.field 0).toConfig‖ ≤
-            180 * w₀ *
-              (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount ((C.pi n ℓ.ord_le).unionSites X) *
+            180 * w₀ * (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount T *
               (2 * ((C.L : ℝ) ^ 2 *
                 (Kd.B₆ * (Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc))))) *
               (Real.sqrt N * ((C.L : ℝ) ^ 2 * (CX * Label.labelDataSize C P n δ ε)) +
@@ -130,7 +133,7 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le_of_
     min c (1 / 512 / (2 * (L : ℝ) ^ 2 * (Kd.B₆ + 1))), lt_min hc₂ hc₁₀',
     (min_le_left _ _).trans hc₂le, min_le_right _ _, by positivity, by positivity, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε h16 h5 hsize R V F Br Ar hF Z hZd hZc hZ rc hrc hrcε hb₀
-    Vn B A hF' w w₀ hw₀ hw hwX
+    Vn B A hF' w w₀ hw₀ hw hwX T hT
   simp only [le_min_iff] at hsize
   obtain ⟨⟨⟨hs₀, hs₂₄⟩, hs₂⟩, hs₃⟩ := hsize
   obtain ⟨-, hδn, hδj⟩ := Label.le_of_labelDataSize_le hε.le hs₀
@@ -158,7 +161,7 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le_of_
     have := P.aStar_pos
     exact add_nonneg (add_nonneg (add_nonneg (by positivity) (P.δ'_pos n).le) (by positivity))
       (sum_nonneg fun j _ ↦ (P.δ'_pos j).le)
-  refine hm.norm_plaquetteActionOn_sub_le hw₀ hw (by positivity)
+  refine hm.norm_plaquetteActionOn_sub_le hw₀ hw hT (by positivity)
     (fun p hp hwp ↦ ?_) ?_ ?_
   · have hfar : p ∈ plaquettesIn (ℓ.oldFarSites P.toOperationParams X) :=
       by_contra fun h ↦ hwp (hwX p hp h)
@@ -246,7 +249,8 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le
   refine (haction C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX rfl ε hε (h16.trans (by linarith [min_le_left c₁ c₂]))
     (h5.trans (by linarith [min_le_left c₁ c₂]))
     ((Label.labelDataSize_antitone (min_le_left _ _)).trans hs₁) R V F Br Ar hF Z hW hZc hZ rc hrc
-    hrcε hb₀ Vn B A hF' w w₀ hw₀ hw hwX).trans ?_
+    hrcε hb₀ Vn B A hF' w w₀ hw₀ hw hwX _
+    fun p hp _ ↦ (mem_plaquettesIn.1 hp).2 (mem_plaqCorners_self ..)).trans ?_
   have hB₆ := Kd.B₆_nonneg
   have hC₀ : 0 ≤ C₂₄ := zero_le_one.trans hC₂₄
   have hSs := (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount_nonneg ((C.pi n ℓ.ord_le).unionSites X)
