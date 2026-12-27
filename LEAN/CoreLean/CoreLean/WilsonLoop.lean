@@ -2979,6 +2979,7 @@ public import CoreLean.WilsonLoop.Lattice.ActionAnalytic
 public import CoreLean.WilsonLoop.Lattice.ActionBound
 public import CoreLean.WilsonLoop.Lattice.AxialGauge
 public import CoreLean.WilsonLoop.Lattice.BondEnds
+public import CoreLean.WilsonLoop.Lattice.BondLoopBound
 public import CoreLean.WilsonLoop.Lattice.ChartExtension
 public import CoreLean.WilsonLoop.Lattice.ClosedForms
 public import CoreLean.WilsonLoop.Lattice.ComplexTransport
