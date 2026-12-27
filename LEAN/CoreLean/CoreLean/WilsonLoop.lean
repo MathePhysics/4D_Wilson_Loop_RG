@@ -1961,6 +1961,7 @@ public import CoreLean.WilsonLoop.Core.StageLayer
 public import CoreLean.WilsonLoop.Core.StageLocality
 public import CoreLean.WilsonLoop.Core.StageMapMeasurability
 public import CoreLean.WilsonLoop.Core.StageNewBackground
+public import CoreLean.WilsonLoop.Core.StageNumbersMinimiser
 public import CoreLean.WilsonLoop.Core.StageOuterVariables
 public import CoreLean.WilsonLoop.Core.StageTests
 public import CoreLean.WilsonLoop.Core.StarFormOperator

@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.AverageOrderMoved
 public import CoreLean.WilsonLoop.Core.ChainFirstLink
 public import CoreLean.WilsonLoop.Core.StageCellGauge
+public import CoreLean.WilsonLoop.Core.StageNumbersMinimiser
 
 /-!
 # The first configuration of the chain over a base
@@ -399,12 +400,10 @@ theorem IsCollarFlowConstants.hasCollarFlow_firstSetting
     (hn : 1 ≤ n) {Y₃ : Finset (Site C.size)} (hY₃ : Y₃ ∈ (C.pi n ℓ.ord_le).domainSites) :
     (h𝒳.firstSetting 𝔫.toBoundaryParams hL Y₃).HasCollarFlow 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑ Cfl cg
       Cβ := by
-  obtain ⟨⟨T, _, _, _, _, _, _⟩, h₁, h₂, _, _⟩ := 𝔫
-  obtain ⟨hCL, hmT, hT⟩ := h𝔫
-  dsimp only at hT
-  subst hT
-  exact h.localised hCL (h𝒳.chainNewSeq hL) hmT _ le_rfl n ℓ.ord_le hn _ C.eM _
-    (by change eMc + 2 ≤ C.eM at h₁; omega) _ Y₃ hY₃
+  refine 𝔫.toBoundaryParams_induction (p := fun 𝔟 ↦ (h𝒳.firstSetting 𝔟 hL Y₃).HasCollarFlow
+    𝔟.hr 𝔟.hG ν ϑ Cfl cg Cβ) h𝔫 fun hmT _ heM _ ↦ ?_
+  exact h.localised h𝔫.L_eq (h𝒳.chainNewSeq hL) hmT _ le_rfl n ℓ.ord_le hn _ C.eM _ (by omega) _ Y₃
+    hY₃
 
 /-- `lem:chain-link` (Core) for the new sequence and a domain `Y₃` of `𝐃_n`, at the numbers of the
 tests. -/
@@ -417,11 +416,10 @@ theorem IsChainLinkConstants.hasChainLink_firstSetting
   have hside := 𝔫.toBoundaryParams.sq_mul_le_pi_side hL ℓ.ord_le
   rw [CubeSystem.pi_side] at hside
   have hside := Nat.le_of_mul_le_mul_right hside (pow_pos C.L_pos n)
-  obtain ⟨⟨T, _, _, _, _, _, _⟩, h₁, h₂, _, _⟩ := 𝔫
-  obtain ⟨hCL, hmT, hT⟩ := h𝔫
-  dsimp only at hT
-  subst hT
-  exact h.localised hCL (h𝒳.chainNewSeq hL) hmT _ le_rfl n ℓ.ord_le hn _ C.eM _ h₁
+  rw [show 𝔫.toBoundaryParams.eMc = eMc from h𝔫.eMc_eq] at hside
+  refine 𝔫.toBoundaryParams_induction (p := fun 𝔟 ↦ (h𝒳.firstSetting 𝔟 hL Y₃).HasChainLink 𝔟.M₁ n Y₃
+    𝔟.hr 𝔟.hG ν ϑcol ϑf ϑ Cl) h𝔫 fun hmT _ heM _ ↦ ?_
+  exact h.localised h𝔫.L_eq (h𝒳.chainNewSeq hL) hmT _ le_rfl n ℓ.ord_le hn _ C.eM _ heM
     (le_trans (Nat.mul_le_mul_right _ (by norm_num)) hside) _ Y₃ hY₃
 
 /-- **The first configuration over a base** (Core, `prop:first-configuration`): let `c₉`, `B₈` be

@@ -121,18 +121,15 @@ theorem IsCollarFlowConstants.hasCollarFlow_secondSetting
     (hYc : Cubes.IsConn Y₂) (hY : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) :
     (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).HasCollarFlow
       𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑ Cfl cg Cβ := by
-  have H := Label.AreSmallOld.isHoleRefinement_secondSetting (h𝒳 := h𝒳) (hL := hL)
-    (𝔟 := 𝔫.toBoundaryParams) h1 hn hYc hY
-  obtain ⟨⟨T, _, _, _, _, _, _⟩, h₁, h₂, _, _⟩ := 𝔫
-  obtain ⟨hCL, hmT, hT⟩ := h𝔫
-  dsimp only at hT
-  subst hT
-  subst hCL
+  have H (𝔟 : BoundaryParams C G) := Label.AreSmallOld.isHoleRefinement_secondSetting (h𝒳 := h𝒳)
+    (hL := hL) (𝔟 := 𝔟) h1 hn hYc hY
+  obtain rfl := h𝔫.L_eq
   have he₁ := K.eM₁_le_of_mul_le hMc
-  change eMc + 2 ≤ C.eM at h₁
+  refine 𝔫.toBoundaryParams_induction (p := fun 𝔟 ↦ (h𝒳.secondSetting 𝔟 hL
+    ((C.pi n ℓ.ord_le).unionSites Y₂)).HasCollarFlow 𝔟.hr 𝔟.hG ν ϑ Cfl cg Cβ) h𝔫 fun hmT _ h₁ _ ↦ ?_
   exact h.refinement rfl _ (by omega) le_rfl n ℓ.ord_le (by omega) C.eM _ h₁ _
     (Label.AreSmallOld.isRefinement_secondSetting h1 hn hYc hY)
-    ⟨_, Label.AreSmallOld.isSupport_outerSetting H K.M₁_pos (by omega) hMc⟩
+    ⟨_, Label.AreSmallOld.isSupport_outerSetting (H _) K.M₁_pos (by omega) hMc⟩
 
 /-- `lem:chain-link` (Core) for the refinement of the old sequence on `Y₂ ∖ 𝒲₂`, at the numbers of
 the tests. -/
@@ -144,20 +141,19 @@ theorem IsChainLinkConstants.hasChainLink_secondSetting
     (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).HasChainLink
       𝔫.cubeTest.M₁ n ((C.pi n ℓ.ord_le).unionSites Y₂) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ
         Cl := by
-  have H := Label.AreSmallOld.isHoleRefinement_secondSetting (h𝒳 := h𝒳) (hL := hL)
-    (𝔟 := 𝔫.toBoundaryParams) h1 hn hYc hY
   have hside := 𝔫.toBoundaryParams.twelve_mul_le_pi_side hL ℓ.ord_le
   rw [CubeSystem.pi_side] at hside
   have hside := Nat.le_of_mul_le_mul_right hside (pow_pos C.L_pos n)
-  obtain ⟨⟨T, _, _, _, _, _, _⟩, h₁, h₂, _, _⟩ := 𝔫
-  obtain ⟨hCL, hmT, hT⟩ := h𝔫
-  dsimp only at hT
-  subst hT
-  subst hCL
+  rw [show 𝔫.toBoundaryParams.eMc = eMc from h𝔫.eMc_eq] at hside
+  have H (𝔟 : BoundaryParams C G) := Label.AreSmallOld.isHoleRefinement_secondSetting (h𝒳 := h𝒳)
+    (hL := hL) (𝔟 := 𝔟) h1 hn hYc hY
+  obtain rfl := h𝔫.L_eq
   have he₁ := K.eM₁_le_of_mul_le hMc
-  change eMc + 2 ≤ C.eM at h₁
-  exact h.hole rfl _ (by omega) le_rfl n ℓ.ord_le (by omega) C.eM _ h₁ hside _ _ _ H
-    ⟨_, Label.AreSmallOld.isSupport_outerSetting H K.M₁_pos (by omega) hMc⟩
+  refine 𝔫.toBoundaryParams_induction (p := fun 𝔟 ↦ (h𝒳.secondSetting 𝔟 hL
+    ((C.pi n ℓ.ord_le).unionSites Y₂)).HasChainLink 𝔟.M₁ n ((C.pi n ℓ.ord_le).unionSites Y₂) 𝔟.hr
+      𝔟.hG ν ϑcol ϑf ϑ Cl) h𝔫 fun hmT _ h₁ _ ↦ ?_
+  exact h.hole rfl _ (by omega) le_rfl n ℓ.ord_le (by omega) C.eM _ h₁ hside _ _ _ (H _)
+    ⟨_, Label.AreSmallOld.isSupport_outerSetting (H _) K.M₁_pos (by omega) hMc⟩
 
 /-- **The hypotheses of `thm:minimiser` hold for the new sequence localised to a domain `Y₃` of
 `𝐃_n`, on `Y₃`** (Core, `thm:minimiser`, the remark after `def:localised-sequence`), at the numbers
@@ -167,15 +163,14 @@ theorem IsMinimalOrbit.minimiserHyp_firstSetting (hK : K.IsMinimalOrbit hr hG)
     (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) (Y : Finset (C.pi n ℓ.ord_le).Idx) :
     (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).D'.MinimiserHyp
       𝔫.cubeTest.hr ((C.pi n ℓ.ord_le).unionSites Y) 𝔫.cubeTest.hG K.a₀v K.a₁v K.B₃ := by
-  have hu := 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi
-    (CubeGrid.isUnion_unionSites (g := C.pi n ℓ.ord_le) Y)
-  obtain ⟨⟨T, _, _, _, _, _, _⟩, h₁, h₂, _, _⟩ := 𝔫
-  obtain ⟨hCL, hmT, hT⟩ := h𝔫
-  dsimp only at hT
-  subst hT
-  subst hCL
+  obtain rfl := h𝔫.L_eq
   have he₁ := K.eM₁_le_of_mul_le hMc
-  change eMc + 2 ≤ C.eM at h₁
+  refine 𝔫.toBoundaryParams_induction (p := fun 𝔟 ↦ (h𝒳.firstSetting 𝔟 hL
+    ((C.pi n ℓ.ord_le).unionSites Y)).D'.MinimiserHyp 𝔟.hr ((C.pi n ℓ.ord_le).unionSites Y) 𝔟.hG
+      K.a₀v K.a₁v K.B₃) h𝔫 fun hmT 𝔱 h₁ h₂ ↦ ?_
+  have hu := BoundaryParams.isUnion_grid_of_isUnion_pi
+    ⟨K.cubeTestParams hr hG C eMc hmT, 𝔱, h₁, h₂⟩
+    (CubeGrid.isUnion_unionSites (g := C.pi n ℓ.ord_le) Y)
   exact hK.minimiserHyp (K.fits_of_le rfl hmT hMc (by norm_num) le_rfl _)
     (DomainSeq.localisedSeqSupport (heM₁ := by omega) (heMc_le := by omega) (hR := le_rfl)
       (hu.of_dvd (Scales.grid_side_dvd _ _ (by change K.eM₁ ≤ eMc + 1; omega))) (fun _ ↦ hu)

@@ -71,17 +71,16 @@ theorem IsMinimalOrbit.minimiserHyp_secondSetting (hK : K.IsMinimalOrbit hr hG)
       𝔫.cubeTest.hr
         (h𝒳.secondSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂)).Y
           𝔫.cubeTest.hG K.a₀v K.a₁v K.B₃ := by
-  have H := Label.AreSmallOld.isHoleRefinement_secondSetting (h𝒳 := h𝒳) (hL := hL)
-    (𝔟 := 𝔫.toBoundaryParams) h1 hn hYc hY
-  obtain ⟨⟨T, _, _, _, _, _, _⟩, h₁, h₂, _, _⟩ := 𝔫
-  obtain ⟨hCL, hmT, hT⟩ := h𝔫
-  dsimp only at hT
-  subst hT
-  subst hCL
+  have H (𝔟 : BoundaryParams C G) := Label.AreSmallOld.isHoleRefinement_secondSetting (h𝒳 := h𝒳)
+    (hL := hL) (𝔟 := 𝔟) h1 hn hYc hY
+  obtain rfl := h𝔫.L_eq
   have he₁ := K.eM₁_le_of_mul_le hMc
-  change eMc + 2 ≤ C.eM at h₁
+  refine 𝔫.toBoundaryParams_induction (p := fun 𝔟 ↦ (h𝒳.secondSetting 𝔟 hL
+    ((C.pi n ℓ.ord_le).unionSites Y₂)).D'.MinimiserHyp 𝔟.hr (h𝒳.secondSetting 𝔟 hL
+      ((C.pi n ℓ.ord_le).unionSites Y₂)).Y 𝔟.hG K.a₀v K.a₁v K.B₃) h𝔫 fun hmT 𝔱 h₁ h₂ ↦ ?_
   exact hK.minimiserHyp (K.fits_of_le rfl hmT hMc (by norm_num) le_rfl _)
-    (Label.AreSmallOld.isSupport_outerSetting H K.M₁_pos (by omega) hMc).toSupport
+    (Label.AreSmallOld.isSupport_outerSetting (H ⟨K.cubeTestParams hr hG C eMc hmT, 𝔱, h₁, h₂⟩)
+      K.M₁_pos (by omega) hMc).toSupport
 
 end MinimiserConstants
 
