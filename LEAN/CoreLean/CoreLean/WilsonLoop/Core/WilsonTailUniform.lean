@@ -76,9 +76,10 @@ theorem IsSmallOld.card_componentNbhd_one_le (hX : ℓ.IsSmallOld P X) :
 /-- **The number `𝒩_𝖻` in the layers of the body** (Core, `lem:wilson-tail`): the sum of
 `(a₀/a_{j(x)})⁴` over the sites `x` of `X^∼` outside `W_h`, `j(x)` the layer of the sequence of the
 label localised to the body of `X`, is at most `3 N (100 L M R_{h+1})⁴`.  The Core has
-`(N + 1)(103 L² M R_n)⁴`; for admissible parameters and small couplings `R_{h+1} ≤ L R_n`, as at
-most one of the steps from `h + 1` to `n` is rare (`lem:component-sizes`(i)), and the two numbers
-are the same up to a factor which depends on `L` only. -/
+`(N + 1)(103 L² M R_n)⁴`; for admissible parameters and small couplings `R_{h+1} ≤ L R_n`
+(`AdmissibleConstants.eventually_R_oldOrder_succ_le_mul`), as at most one of the steps from `h + 1`
+to `n` is rare (`lem:component-sizes`(i)), and the two numbers are the same up to a factor which
+depends on `L` only. -/
 theorem IsSmallOld.wilsonCount_bodyDomain_le (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
     (𝔟 : BoundaryParams C G) :
     ℓ.wilsonCount P X (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)).toDomSeq.sc ≤

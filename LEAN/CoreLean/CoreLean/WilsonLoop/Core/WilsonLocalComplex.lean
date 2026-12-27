@@ -2,11 +2,13 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoxFirstOrderComparison
 public import CoreLean.WilsonLoop.Core.CollarStageAction
+public import CoreLean.WilsonLoop.Core.CriticalActionComparison
 public import CoreLean.WilsonLoop.Core.HolomorphicRealSlice
 public import CoreLean.WilsonLoop.Core.LabelDataRealExists
 public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrderSum
 public import CoreLean.WilsonLoop.Core.NearOldRegion
 public import CoreLean.WilsonLoop.Core.OldRegionBoxAction
+public import CoreLean.WilsonLoop.Core.PairBoxRealSlice
 public import CoreLean.WilsonLoop.Core.PreparatoryTests
 public import CoreLean.WilsonLoop.Core.WilsonComplexBound
 public import CoreLean.WilsonLoop.Core.WilsonTail
@@ -42,8 +44,10 @@ In the namespace `CoreLean.WilsonLoop.HasSupportMovedMinimiser`:
 The Core uses the estimate on the real slice (`norm_le_of_real_bonds`) in (B0) and (B1)(ii) for the
 sum over all the plaquettes of `X`.  The number of the sites of `X` in the units of their layers is
 not bounded in the order `n` (`Label.IsSmallOld.exists_forall_lt_scaledSiteCount`), and it would
-enter with the power ¾.  The slice is used for the inner plaquettes only, and the outer collar is
-estimated at complex data (`HasSupportMovedMinimiser.exists_norm_action_collar_sub_le`).
+enter with the power ¾.  So the slice is to be used for the term of one plaquette at a time, whose
+bound on the real slice has the exponential of the weighted distance of this plaquette from the
+bonds where the data differ.  In the outer collar this distance contains the gain of the layers,
+which beats the number of the sites (`Label.le_siteDist_of_collar`).
 
 ## References
 
@@ -107,8 +111,7 @@ of the pair at vanishing fields, `0 < r_⋄ ≤ ε` with `K_⋄^{N+1}(1 + C₂�
 `C₀(T⁴Ne^{-δT} + (LMR_n)⁴e^{-δMR_n})`, `T = LMR_{h+1}`.
 
 The Core bounds this difference by the real slice over all the sites of `X`, whose number in the
-units of the layers is not bounded in `n`.  The second summand is the part of the outer collar,
-which is estimated at complex data directly.
+units of the layers is not bounded in `n`.  The second summand is the part of the outer collar.
 
 `sorry`: open, issue #339. -/
 theorem HasSupportMovedMinimiser.exists_norm_lumpedAction_sub_pairBoxConfig_le
@@ -143,7 +146,11 @@ theorem HasSupportMovedMinimiser.exists_norm_lumpedAction_sub_pairBoxConfig_le
   -- the two configurations at a real pair (the step (2) of `prop:wilson-terms`)
   have _ := @HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_zero_le
   have _ := @Label.plaquetteAction_boxReferenceField
-  -- the outer collar at complex data; the real slice on the inner plaquettes and their number
+  -- the real slice: the averages `e^{i𝔠}V` are a gauge field, and there the box is the box of it
+  have _ := @HasSupportMovedMinimiser.exists_pairBoxConfig_move_eq
+  -- the two configurations are critical away from `W_h^{∼1}`
+  have _ := @HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_critical_sub_le
+  -- the outer collar; the real slice, and the number of the inner plaquettes
   have _ := @HasSupportMovedMinimiser.exists_norm_action_collar_sub_le
   have _ := @norm_le_of_real_bonds.{0, 0}
   have _ := @Label.IsSmallOld.scaledSiteCount_sdiff_oldNbhd_le
@@ -156,6 +163,9 @@ theorem HasSupportMovedMinimiser.exists_norm_lumpedAction_sub_pairBoxConfig_le
 field on `𝐁_0` which vanishes at the bonds within less than `½σ` of `W_h^{∼2}`.  The derivative of
 the action of `c^{(0)}_X[e^{i𝔠}V; ·]` on all the plaquettes of `X`, at vanishing fields and in the
 direction `(B', 0)`, is at most `C₀(T⁴Ne^{-δT} + (LMR_n)⁴e^{-δMR_n})‖B'‖/r_⋄`.
+
+Here `‖B'‖` is the sup norm.  The Core's bound on the real slice is for the derivative at one bond
+of `𝐁_0`; the sum over these bonds is in the count `T⁴N`.
 
 `sorry`: open, issue #339. -/
 theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_one_le
