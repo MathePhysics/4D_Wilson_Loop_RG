@@ -1014,6 +1014,11 @@ theorem coreAttachments : True := by
   have _ := @CoreLean.WilsonLoop.LocalisedSetting.exists_norm_gauge_sub_one_le
   -- the outer bonds of the second link (prop:second-configuration)
   have _ := @CoreLean.WilsonLoop.Label.AreSmallOld.exists_gaugedMove_eq_gauge_of_mem_boundaryBonds
+  -- the transformation (iii) and the hypotheses of the second link (prop:second-configuration)
+  have _ := @Label.AreSmallOld.IsFirstFrame.exists_secondTransform_eq
+  have _ := @Label.AreSmallOld.secondReference_mem
+  have _ := @Label.AreSmallOld.IsFirstFrame.norm_Ad_le
+  have _ := @Label.AreSmallOld.IsSecondFrame.isLinkArgument
   trivial
 
 end CoreLean.WilsonLoop

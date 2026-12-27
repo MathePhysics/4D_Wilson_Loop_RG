@@ -52,6 +52,7 @@ public import CoreLean.WilsonLoop.Core.ChainNumbers
 public import CoreLean.WilsonLoop.Core.ChainPairSource
 public import CoreLean.WilsonLoop.Core.ChainReal
 public import CoreLean.WilsonLoop.Core.ChainRegular
+public import CoreLean.WilsonLoop.Core.ChainSecondArgument
 public import CoreLean.WilsonLoop.Core.ChainSecondBonds
 public import CoreLean.WilsonLoop.Core.ChainSecondFrame
 public import CoreLean.WilsonLoop.Core.ChainSecondLink
@@ -59,6 +60,7 @@ public import CoreLean.WilsonLoop.Core.ChainSecondMove
 public import CoreLean.WilsonLoop.Core.ChainSecondNorm
 public import CoreLean.WilsonLoop.Core.ChainSecondOuter
 public import CoreLean.WilsonLoop.Core.ChainSecondSetting
+public import CoreLean.WilsonLoop.Core.ChainSecondTransform
 public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.ChainThirdField
 public import CoreLean.WilsonLoop.Core.CoarseLoop
