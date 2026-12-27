@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoxWeightSupport
 public import CoreLean.WilsonLoop.Core.NormalisedWeight
-public import CoreLean.WilsonLoop.Core.OperationFactors
+public import CoreLean.WilsonLoop.Core.BoxLastTest
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOn
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniformAverage
 public import CoreLean.WilsonLoop.Lattice.GaugeHaar

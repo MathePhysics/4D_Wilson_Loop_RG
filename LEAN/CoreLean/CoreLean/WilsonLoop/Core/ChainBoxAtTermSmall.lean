@@ -98,7 +98,10 @@ theorem HasSupportMovedMinimiser.exists_isBoxAt {r : ℝ} {hr : G.IsLogRadius r}
         (C₁₄ * (S.M : ℝ) ^ 7 * S.ε n) (5 * K.B₃ * B₈ * (S.M : ℝ) ^ 6 * S.ε n) z V := by
   obtain ⟨c₁, hc₁, hc₁', H₁⟩ := hS.exists_isBoxPairCentreAt hL28 hK Pn hMc hc hb
   obtain ⟨c₂, c₁₄, C₂₄, hc₂, -, hc₁₄, hC₂₄, H₂⟩ := hS.exists_boxPairProperty hL28 hK Pn hMc hc hb
-  refine ⟨min (min c₁ c₂) c₁₄, C₂₄, by positivity, hC₂₄, ?_⟩
+  obtain ⟨c₃, hc₃, H₃⟩ := Label.IsSmallOld.BoxPairProperty.exists_isBoxGaugeAt hG L
+  have hB₆ := Kd.B₆_nonneg
+  have hr₀ := hr.pos
+  refine ⟨min (min c₁ c₂) (min c₁₄ (min r (c₃ / (Kd.B₆ + 1)))), C₂₄, by positivity, hC₂₄, ?_⟩
   intro a γ₀ S ĝ 𝔫 n ℓ P X V h hL t ht hsm hsm' R
   have hε := S.ε_pos n ℓ.ord_le
   have hS' := h.minimiserSetting
@@ -106,7 +109,8 @@ theorem HasSupportMovedMinimiser.exists_isBoxAt {r : ℝ} {hr : G.IsLogRadius r}
   have hs₁ : S.IsBoxSmall c₁ n := hsm.mono ((min_le_left _ _).trans (min_le_left _ _))
   have hs₂ : S.IsBoxSmall c₂ n := hsm.mono ((min_le_left _ _).trans (min_le_right _ _))
   have hϑ : C₂₄ * (S.M : ℝ) ^ 7 * (5 * S.ε n) = 5 * C₂₄ * (S.M : ℝ) ^ 7 * S.ε n := by ring
-  have h₁₄ : C₂₄ * (S.M : ℝ) ^ 7 * (5 * S.ε n) ≤ c₁₄ := hϑ.trans_le (hsm'.trans (min_le_right _ _))
+  have h₁₄ : C₂₄ * (S.M : ℝ) ^ 7 * (5 * S.ε n) ≤ c₁₄ :=
+    hϑ.trans_le (hsm'.trans ((min_le_right _ _).trans (min_le_left _ _)))
   -- the conditions of the two theorems at `5 ε_n`
   have h16 {c : ℝ} (h : S.IsBoxSmall c n) : (S.M : ℝ) ^ 16 * (5 * S.ε n) ≤ 5 * c := by
     linarith [h.pow_sixteen_mul_ε_le]
@@ -118,11 +122,19 @@ theorem HasSupportMovedMinimiser.exists_isBoxAt {r : ℝ} {hr : G.IsLogRadius r}
   have hpair {W : GField G (S.cellNum n)} (hW : Ve ∈ GField.extensions (ℓ.treatedBoxBonds P X) W) :=
     H₂.boxPairProperty_of_mem_extensions hL hu hS'.eMc_le_eM₂ ht h.isSmallOld (ε := 5 * S.ε n)
       (by positivity) (h16 hs₂) (h5 hs₂) h₁₄ hW hVe R
+  obtain ⟨hsr, hs₃⟩ := le_min_iff.1 (hsm'.trans ((min_le_right _ _).trans (min_le_right _ _)))
+  have hout := hpair (GField.self_mem_extensions _ Ve)
+  rw [hϑ] at hout
+  rw [le_div_iff₀ (by positivity)] at hs₃
   exact ⟨_, {
     isBoxPairCentreAt := hz
+    isBoxGaugeAt := H₃ hS'.L_eq hz hout hB₆ (by rw [hu.cubeTest_eq]; exact hsr) (by
+      have : 0 ≤ 5 * C₂₄ * (S.M : ℝ) ^ 7 * S.ε n := by positivity
+      change Kd.B₆ * _ ≤ c₃
+      nlinarith)
     isMoveGaugeReal := hzG
     outer_mem := he
-    boxPairProperty_outer := hϑ ▸ hpair (GField.self_mem_extensions _ Ve)
+    boxPairProperty_outer := hout
     boxPairProperty := hϑ ▸ hpair he
     boxBackgroundProperty := hbg }⟩
 
@@ -188,11 +200,9 @@ theorem HasSupportMovedMinimiser.exists_isInGaugeOfBoxes {r : ℝ} {hr : G.IsLog
           (C₁₄ * (S.M : ℝ) ^ 7 * S.ε n) (5 * K.B₃ * B₈ * (S.M : ℝ) ^ 6 * S.ε n) z Vt
           (V.gauge v) (2 * aStar) := by
   obtain ⟨c₁, C₂₄, hc₁, hC₂₄, H₁⟩ := hS.exists_isBoxAt hL28 hK Pn hMc hc hb
-  obtain ⟨c₂, C', hc₂, hC', H₂⟩ := RChoice.exists_isInGaugeOfBoxes hr hG L
   refine ⟨C₂₄, hC₂₄, fun a M aStar ha ↦ ?_⟩
-  have hC'₀ : 0 < C' := zero_lt_one.trans_le hC'
   obtain ⟨γ₁, hγ₁, G₁⟩ := a.exists_isBoxSmall_and_mul_le L M hc₁ (5 * C₂₄ * (M : ℝ) ^ 7)
-    (b := min (min c₁ c₂) (aStar / C')) (by positivity)
+    (b := c₁) hc₁
   obtain ⟨γ₂, hγ₂, G₂⟩ := a.exists_isBoxSmall_and_mul_le L M hc₁ (5 * B₈ * (M : ℝ) ^ 6)
     (b := 2 * aStar) (by positivity)
   refine ⟨min γ₁ γ₂, lt_min hγ₁ hγ₂, ?_⟩
@@ -212,12 +222,8 @@ theorem HasSupportMovedMinimiser.exists_isInGaugeOfBoxes {r : ℝ} {hr : G.IsLog
       testProduct_ne_zero := htest X hX }
   have : Nonempty (BoxPairCentre S.toCubeSystem n G) := ⟨⟨1, 0, 0, 1, 0, 0, 0⟩⟩
   choose! z hz using fun X (hX : X ∈ ρ.treated) ↦
-    H₁ (hbox X hX) hL hset.transport_eq_ofRetained_mean hsm
-      (hϑ.trans ((min_le_left _ _).trans (min_le_left _ _))) (R X)
-  refine ⟨z, H₂ hcs hρ hL hset hε hz (hϑ.trans ((min_le_left _ _).trans (min_le_right _ _))) ?_ hVt
-    hΘ hV⟩
-  have := (le_div_iff₀' hC'₀).1 (hϑ.trans (min_le_right _ _))
-  linarith
+    H₁ (hbox X hX) hL hset.transport_eq_ofRetained_mean hsm hϑ (R X)
+  exact ⟨z, RChoice.exists_isInGaugeOfBoxes hcs hset hε hz (by linarith) hVt hΘ hV⟩
 
 /-! ### At the fields of a term -/
 

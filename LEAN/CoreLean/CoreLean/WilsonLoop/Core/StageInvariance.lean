@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
-public import CoreLean.WilsonLoop.Core.OperationFactors
+public import CoreLean.WilsonLoop.Core.BoxLastTest
 public import CoreLean.WilsonLoop.Core.StageCellGauge
 
 /-!
