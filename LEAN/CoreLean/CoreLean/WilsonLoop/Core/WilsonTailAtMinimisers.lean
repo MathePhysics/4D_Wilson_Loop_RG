@@ -26,6 +26,7 @@ plaquettes of two gauge fields.
 
 ## Main definitions and statements
 
+* `DomainSeq.MinimiserUniquenessHyp.plaqDev_le_of_isMinimal`: the plaquettes of a minimal field.
 * `Label.AreSmallOld.WilsonTailRegular`: the five data are regular with a constant `a`.
 * `Label.AreSmallOld.WilsonTailRegular.isWilsonTailAt`: the hypotheses of `lem:wilson-tail`, with
   `b = 0` and `t = 2L²B₃a_⋆`, from the agreement of the data, the minimality and the regularity with
@@ -81,6 +82,22 @@ theorem DomainSeq.MinimiserUniquenessHyp.isMinimal_and_isAxialGaugeOn [NeZero N]
       ∃ τ, D.IsAxialGaugeOn W (TransportRule.ofRetained S hr hG τ) hr V (restrict W F) := by
   rw [hF]
   exact ⟨H.isMinimal_axialMinimiser 𝔱 hV, τ, h𝔱 ▸ H.isAxialGaugeOn_axialMinimiser 𝔱 hV⟩
+
+/-- **The plaquettes of a minimal field** (Core, `thm:minimiser`(i)): for data regular with a
+constant `0 ≤ ε ≤ a^v_1` they are at most `L²B₃ε (a₀/a_i)²`, `i` the layer of the base point.  The
+factor `L²` is there because a corner can lie in the layer below. -/
+theorem DomainSeq.MinimiserUniquenessHyp.plaqDev_le_of_isMinimal [NeZero N] {S : Scales}
+    {e R : ℕ} [NeZero R] {he : e ≤ S.mT} {D : DomainSeq S e he R} {r : ℝ} {hr : G.IsLogRadius r}
+    {hG : G.LieInput} {Y : Finset (Site S.size)} {a₀v a₁v B₃ : ℝ}
+    (H : D.MinimiserUniquenessHyp hr Y hG a₀v a₁v B₃) (hB₃ : 0 ≤ B₃) {ε : ℝ} (hε : 0 ≤ ε)
+    (hεa : ε ≤ a₁v) {V : Data G S}
+    (hV : IsRegularData hr D Y V ε) {c : GField G S.size}
+    (hc : IsMinimal hr D Y hG a₀v V (restrict Y c)) (p) (hp : p ∈ plaquettesIn Y) :
+    (plaqDev c p : ℝ) ≤
+      (S.L : ℝ) ^ 2 * (B₃ * ε) * (S.spacing 0 / S.spacing (D.toDomSeq.sc p.1)) ^ 2 := by
+  have hreg := H.minimalOrbit.mem_regularFields_of_isMinimal hε hεa hV hc
+  have h := D.plaqDev_extend_le_of_mem_regularFields_sc hG (mul_nonneg hB₃ hε) hreg c hp
+  rwa [extend_restrict] at h
 
 namespace Label
 
@@ -153,11 +170,8 @@ theorem AreSmallOld.WilsonTailRegular.isWilsonTailAt [NeZero N] {K : MinimiserCo
       (hV : IsRegularData 𝔟.hr D Y V' (2 * aStar)) {c : GField G C.size}
       (hc : IsMinimal 𝔟.hr D Y 𝔟.hG 𝔟.a₀v V' (restrict Y c)) (p) (hp : p ∈ plaquettesIn Y) :
       (plaqDev c p : ℝ) ≤ 2 * (C.L : ℝ) ^ 2 * K.B₃ * aStar *
-        (C.spacing 0 / C.spacing (D.toDomSeq.sc p.1)) ^ 2 := by
-    have hreg := HD.minimalOrbit.mem_regularFields_of_isMinimal (by positivity) ha hV hc
-    have h := D.plaqDev_extend_le_of_mem_regularFields_sc 𝔟.hG (by positivity) hreg c hp
-    rw [extend_restrict] at h
-    exact h.trans_eq (by ring)
+        (C.spacing 0 / C.spacing (D.toDomSeq.sc p.1)) ^ 2 :=
+    (HD.plaqDev_le_of_isMinimal hB₃ (by positivity) ha hV hc p hp).trans_eq (by ring)
   have hY₁ : Y₁ ⊆ ℓ.chainNewSupport 𝒳 := h𝒳.bodyDomain_subset_chainNewSupport hX (Nat.zero_le 3)
   have H₁ := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK h𝒳 hL
     (𝔟.isUnion_grid_of_isUnion_pi (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 0)))

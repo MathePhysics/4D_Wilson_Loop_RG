@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CascadeFactor
 public import CoreLean.WilsonLoop.Core.WilsonPartNumbers
 public import CoreLean.WilsonLoop.Core.WilsonTermsSmall
 
@@ -18,6 +19,8 @@ configurations.  With `r_⋄ = ĝ_n^{1/2}` both tend to zero with the coupling.
 ## Main statements
 
 * `CoreLean.WilsonLoop.AdmissibleConstants.exists_wilsonTailComplexBound_le`: it tends to zero.
+* `CoreLean.WilsonLoop.AdmissibleConstants.eventually_wilsonTail_couplings`: the conditions on the
+  couplings of the bracket with the position-dependent coupling.
 
 ## References
 
@@ -157,6 +160,23 @@ theorem exists_wilsonTailComplexBound_le (a : AdmissibleConstants) {L : ℕ}
     refine le_of_eq_of_le ?_ hη'
     rw [Real.rpow_add hx₀, show (4 * a.r) = a.r * (4 : ℕ) by push_cast; ring,
       Real.rpow_mul_natCast hx₀.le, Real.rpow_two]
+
+/-- **The conditions of the first bracket on the couplings, for `γ` small** (Core,
+`eq:cascade-factor-bounds`, the third bound, `lem:wilson-tail`), for the depth of `def:admissible`
+and decrements of `g_i⁻²` of at most `b`. -/
+theorem eventually_wilsonTail_couplings (a : AdmissibleConstants) {L : ℕ}
+    (hL : 1 < L) (b : ℝ) :
+    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
+      ĝ S.k ≤ γ → S.L = L → ∀ n ≤ S.k,
+        (1 + a.β₀) * √(S.depth a ĝ n : ℝ) ≤ Real.log (ĝ n ^ (-2 : ℤ)) ∧
+          ĝ S.k ≤ Real.exp (-(9 * b)) := by
+  filter_upwards [a.eventually_mul_depth_le_rpow hL 2 two_pos,
+    a.eventually_forall_log_ref (eventually_ge_atTop (0 : ℝ)),
+    nhdsWithin_le_nhds (eventually_le_nhds (Real.exp_pos (-(9 * b))))] with γ h₁ h₂ h₃ S ĝ hS hg hSL
+    n hn
+  refine ⟨hS.one_add_mul_sqrt_le_log_ref le_rfl hn (h₂ hS hg n hn) ?_, hg.trans h₃⟩
+  rw [← Real.rpow_two]
+  exact h₁ hS hg hSL n hn
 
 end AdmissibleConstants
 

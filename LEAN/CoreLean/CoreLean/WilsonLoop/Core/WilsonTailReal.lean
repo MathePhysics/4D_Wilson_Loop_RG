@@ -427,6 +427,55 @@ theorem IsWilsonTailNumbers.of_le {K : MinimiserConstants G r L} {Q : LocalisedB
     le_aCirc := by linarith [h.le_aCirc]
     le_radius := by linarith [h.le_radius] }
 
+open Filter Topology in
+/-- **The numbers of the Wilson tail for small regularity parameters** (Core, `lem:wilson-tail`,
+`eq:a-star`, `eq:operation-class`): for `C_s` below that of `lem:two-minimisers` and every `c_s > 0`
+there is a bound of `a_⋆` and `b`, for every lattice whose block sizes fit. -/
+theorem exists_isWilsonTailNumbers (hr : G.IsLogRadius r) (K : MinimiserConstants G r L)
+    (Q : LocalisedBackgroundConstants) (Kd : BackgroundFieldNumbers) (eMc : ℕ) {Cs cs : ℝ}
+    (hCs : Cs ≤ Q.Cs) (hcs : 0 < cs) :
+    ∃ a₀ > (0 : ℝ), ∀ {C : CubeSystem} {M₁ : ℕ} {a : ℝ}, C.L = L → 28 ≤ C.L →
+      K.R₂ * K.M₁ ≤ C.L ^ eMc → 0 < M₁ → eMc ≤ C.eM₂ → 0 ≤ a → a ≤ a₀ →
+      K.IsWilsonTailNumbers Q Kd C eMc M₁ Cs cs a a := by
+  have ev (B : ℝ) {d : ℝ} (hd : 0 < d) : ∀ᶠ a in 𝓝[>] (0 : ℝ), B * a ≤ d := by
+    have : Tendsto (fun a : ℝ ↦ B * a) (𝓝[>] 0) (𝓝 (B * 0)) :=
+      (tendsto_id.const_mul B).mono_left nhdsWithin_le_nhds
+    rw [mul_zero] at this
+    exact this.eventually (ge_mem_nhds hd)
+  have hB := K.B₃_pos
+  have hQ := Q.Cs_pos
+  have hQa := Q.aCirc_pos
+  obtain ⟨a₀, h₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ := (eventually_mem_nhdsWithin.and
+    ((ev 2 K.a₁v_pos).and ((ev (2 * K.B₃) hcs).and
+    ((ev (2 * K.B₃) (twoMinimisersThreshold_pos (N := N))).and
+    ((ev ((L : ℝ) ^ 2 * (2 * K.B₃)) (regAvgSmallConst_pos (G := G) hr.pos K.L_pos)).and
+    ((ev (2 * ((L : ℝ) ^ 2 * (2 * K.B₃))) (K.εStar_pos Kd eMc)).and
+    ((ev (1 + 4 * Q.Cs * K.B₃) (by positivity : 0 < 4 * Q.Cs * K.B₃ * Q.aCirc)).and
+      (ev (4 * Q.Cs * K.B₃ + 1) hr.pos)))))))).exists
+  refine ⟨a₀, h₀, fun {C M₁ a} hL hL28 hR hM₁ heM ha₀ ha ↦ ?_⟩
+  have mono {B d : ℝ} (hB : 0 ≤ B) (h : B * a₀ ≤ d) : B * a ≤ d :=
+    (mul_le_mul_of_nonneg_left ha hB).trans h
+  replace h₁ := mono (by positivity) h₁
+  replace h₂ := mono (by positivity) h₂
+  replace h₃ := mono (by positivity) h₃
+  replace h₄ := mono (by positivity) h₄
+  replace h₅ := mono (by positivity) h₅
+  replace h₆ := mono (by positivity) h₆
+  replace h₇ := mono (by positivity) h₇
+  exact {
+    L_eq := hL
+    le_L := hL28
+    R₂_mul_M₁_le := hR
+    M₁_pos := hM₁
+    eMc_le_eM₂ := heM
+    Cs_le := hCs
+    aStar_nonneg := ha₀
+    two_mul_le_a₁v := h₁
+    two_mul_B₃_mul_le := h₂
+    operationClass := ⟨by positivity, h₃, by linarith, by linarith⟩
+    le_aCirc := by linarith
+    le_radius := by linarith }
+
 /-- **The tail of the Wilson part at a real pair** (Core, `lem:wilson-tail`).
 The forms in `def:wilson-part` are given. The real minimisers at parameters one are
 identified on their supports by `IsWilsonTailAt` (`prop:chain-real` at the new background).

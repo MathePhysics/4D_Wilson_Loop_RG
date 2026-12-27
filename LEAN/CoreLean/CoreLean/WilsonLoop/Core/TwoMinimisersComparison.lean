@@ -37,6 +37,8 @@ theorem.  The part (i) is `isRegularData_averages` (`Core/AveragesRegularData.le
 ## Main statements
 
 * `MinimiserConstants.TwoMinimisersComparison.mono`: the lemma at weaker numbers.
+* `MinimiserConstants.TwoMinimisersComparison.withCs`: the lemma at a larger number `C_s`, with the
+  threshold `a_∘` lowered (`LocalisedBackgroundConstants.withCs`).
 * `MinimiserConstants.eventually_exists_twoMinimisersComparison`: the numbers of the lemma exist
   (`sorry`: the maintainers' area).
 
@@ -96,6 +98,17 @@ theorem twoMinimisersThreshold_pos [NeZero N] : 0 < twoMinimisersThreshold N := 
   positivity
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
+
+/-- **The numbers of `lem:two-minimisers`(ii) with a larger `C_s`** (Core): the threshold `a_∘`
+decreases so that `C_s a_∘` stays, as the comparison allows
+(`MinimiserConstants.TwoMinimisersComparison.withCs`).  The rate does not change. -/
+def LocalisedBackgroundConstants.withCs (Q : LocalisedBackgroundConstants) (c : ℝ) :
+    LocalisedBackgroundConstants :=
+  { Q with
+    Cs := max Q.Cs c
+    aCirc := Q.Cs * Q.aCirc / max Q.Cs c
+    aCirc_pos := div_pos (mul_pos Q.Cs_pos Q.aCirc_pos) (Q.Cs_pos.trans_le (le_max_left _ _))
+    one_le_Cs := Q.one_le_Cs.trans (le_max_left _ _) }
 
 namespace MinimiserConstants
 
@@ -169,6 +182,13 @@ theorem TwoMinimisersComparison.mono {K : MinimiserConstants G r L} {hr : G.IsLo
       10 * Q'.Cc * (b₁ + Real.exp (-(Q'.δ₂ / 2 * d)) * b₂) :=
     mul_le_mul (by linarith) (by gcongr) hb (by linarith [Q.Cc_nonneg])
   linarith
+
+/-- `lem:two-minimisers`(ii) at the numbers with a larger `C_s`. -/
+theorem TwoMinimisersComparison.withCs {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
+    {hG : G.LieInput} {eMc : ℕ} {Kd : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants}
+    (h : K.TwoMinimisersComparison hr hG eMc Kd Q) (c : ℝ) :
+    K.TwoMinimisersComparison hr hG eMc Kd (Q.withCs c) :=
+  h.mono le_rfl (mul_div_cancel₀ _ (Q.Cs_pos.trans_le (le_max_left _ _)).ne').le le_rfl
 
 /-- **The numbers of `lem:two-minimisers`(ii)** (Core): for a compact connected group, the numbers
 `K` of `thm:minimiser` beyond some thresholds have numbers `Kd` of `thm:background-field` and a

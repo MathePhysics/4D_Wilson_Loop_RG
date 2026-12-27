@@ -21,6 +21,8 @@ second form.  This file reads an admissible system in the first form as one in t
 ## Main statements
 
 * `logInv_eq_log_zpow`: `log x⁻²` in the two forms of the library.
+* `StepNumbers.IsAdmissible.of_ref_le`: admissible numbers are so for every bound `γ` of the
+  reference couplings.
 * `ParameterSystem.IsAdmissible.stepNumbers`: an admissible system has admissible numbers.
 
 ## References
@@ -65,6 +67,13 @@ theorem logInv_eq_log_zpow (x : ℝ) :
     logInv x = Real.log (x ^ (-2 : ℤ)) := by
   rw [logInv, inv_pow, zpow_neg]
   norm_cast
+
+/-- **Admissible numbers for another bound of the reference couplings** (Core, `def:admissible`):
+only `ĝ_j ≤ γ` contains `γ`. -/
+theorem StepNumbers.IsAdmissible.of_ref_le {s : StepNumbers} {T : ThresholdData} {C : CubeSystem}
+    (h : s.IsAdmissible T C) {γ : ℝ} (hγ : 0 < γ) (hle : ∀ j ≤ C.k, s.ĝ j ≤ γ) :
+    s.IsAdmissible { T with γ := γ, γ_pos := hγ } C :=
+  { h with ĝ_le := hle }
 
 namespace ParameterSystem
 
