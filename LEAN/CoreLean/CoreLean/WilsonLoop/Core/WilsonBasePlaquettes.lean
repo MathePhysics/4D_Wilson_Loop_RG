@@ -28,6 +28,8 @@ a gauge field `V` with plaquettes of at most `ε` and fields with the bounds of
   `B'` which may be smaller than `δ'_n`.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_zero_le`:
   **`eq:wilson-base-plaquettes` and the comparison of the actions** at `B' = 0`.
+* `CoreLean.WilsonLoop.Label.IsBoxTested.plaqDev_boxMinimiserAt_le`: `eq:box-background-plaquettes`
+  for `U^r_0`, with the decay in the distance from the box.
 * `CoreLean.WilsonLoop.Label.DenominatorHyp.plaqDev_boxMinimiserAt_le`: at a field of the label
   where the tests do not vanish, `|U^r_0(∂p) - 1| ≤ (3 + C₁₄ M⁶) ε_n (a₀/a_n)²`.
 
@@ -345,6 +347,51 @@ theorem HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_zero_le
     rw [mul_right_comm (10 * Q.Cc), mul_comm _ (2 * K.B₃ * P.aStar)]
     gcongr
 
+/-- **`eq:box-background-plaquettes` for `U^r_0`** (Core, `prop:box-background`(ii)): at a field
+`V_n` at which `χ_{n,Λ}` and the test function `χ_n` of the label do not vanish
+(`Label.IsBoxTested`), for `κ_s ≤ ¼`, the plaquettes of `U^r_0` in `X^{∼-1}` are at most
+`(5/2 + C₁₄ M⁶ e^{-½ δ₂ dist(p, Λ_X)/a_n}) ε_n (a₀/a_n)²`. -/
+theorem Label.IsBoxTested.plaqDev_boxMinimiserAt_le {C : CubeSystem} {𝔫 : StageNumbers C G} {n : ℕ}
+    {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    {V : GField G (C.cellNum n)} (h : ℓ.IsBoxTested P X 𝔫 V)
+    (hX : ℓ.IsSmallOld P.toOperationParams X) (hS : 𝔫.MinimiserSetting K hr hG eMc)
+    (h𝔱 : 𝔫.UsesMeanTransports) {Q : LocalisedBackgroundConstants} {aStar : ℝ}
+    (hb : K.IsBoxPlaquetteConstants hr hG Q eMc aStar c₉ c₁₀ C₁₄) (hκ₀ : 0 < 𝔫.κs)
+    (hκ : 𝔫.κs ≤ 1 / 4) (hR : 7 ≤ C.R n) {ε : ℝ} (hε₀ : 0 < ε) (hε : 𝔫.ε n = ENNReal.ofReal ε)
+    (h16 : (C.M : ℝ) ^ 16 * ε ≤ c₁₀) (h5 : (C.M : ℝ) ^ 5 * C.R n * ε ≤ c₁₀)
+    (hexp : 10 * Q.Cc * Q.Cs * aStar * Real.exp (-(Q.δ₂ * C.M₂ * C.R n)) ≤ ε)
+    (R : SignedPerm (Fin 4)) {F₀ : GField G C.size}
+    (hF₀ : SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) F₀ =
+      ℓ.boxMinimiserAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V) {p : Site C.size × Fin 4 × Fin 4}
+    (hp : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X))
+    (hpX : plaqCorners p.1 p.2.1 p.2.2 ⊆
+      (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 1) :
+    (plaqDev F₀ p : ℝ) ≤
+      (5 / 2 + C₁₄ * (C.M : ℝ) ^ 6 * Real.exp (-(Q.δ₂ / 2 *
+        ((plaqInfDinf p (ℓ.treatedBox P.toOperationParams X)).toNat / (C.L : ℝ) ^ n)))) * ε *
+          (C.spacing 0 / C.spacing n) ^ 2 := by
+  have h1 := h.boxTestFactorAt_ne_zero
+  have h2 := h.testProduct_ne_zero
+  have ht : 𝔫.𝔱 = TransportRule.ofRetained C.toScales hr hG .mean := by
+    rw [TransportRule.ofRetained_mean, h𝔱.transport_eq, hS.mean_eq]
+  rw [Label.boxTestFactorAt, hε, ENNReal.toReal_ofReal hε₀.le, hS.cubeTest_eq, ht] at h1
+  rw [hε, hS.cubeTest_eq] at h2
+  rw [Label.boxMinimiserAt, hS.cubeTest_eq, ht] at hF₀
+  have key := hb C hS.L_eq hS.eMc_le_mT hS.eMc_le_eM₂ .mean n ℓ P.toOperationParams X hX 𝔫.κs hκ₀ hκ
+    hR ε hε₀ h16 h5 hexp V h1 h2 R.perm (fun μ ↦ decide (R.sign μ = 1)) p.1 p.2.1 p.2.2 hpX
+  have e : (plaqDev F₀ p : ℝ) = plaqDev ((SupportField.restrict
+      ((C.pi n ℓ.ord_le).unionSites X) F₀).extend 1) p := by
+    rw [SupportField.plaqDev_extend_congr 1 F₀ _ hp, SupportField.extend_restrict]
+  rw [e, hF₀]
+  have hs := C.spacing_zero_div_sq_mul_pow n
+  have hle := key.trans (mul_le_mul_of_nonneg_right (add_le_add_left (by linarith :
+    2 * (1 + 𝔫.κs) ≤ 5 / 2) _) hε₀.le)
+  rw [← pow_mul, mul_comm n 2, pow_mul] at hle
+  have := mul_le_mul_of_nonneg_left hle (sq_nonneg (C.spacing 0 / C.spacing n))
+  refine le_trans (le_of_eq ?_) (this.trans_eq (mul_comm _ _))
+  rw [← mul_assoc, hs, one_mul]
+  rfl
+
 /-- **`eq:box-background-plaquettes` in the form of `eq:wilson-base-plaquettes`** (Core,
 `prop:box-background`(ii)): at a field `V_n` at which `χ_{n,Λ}` and the test function `χ_n` of the
 label do not vanish (`Label.DenominatorHyp`), the plaquettes of `U^r_0` in `X^{∼-1}` are at most
@@ -365,35 +412,15 @@ theorem Label.DenominatorHyp.plaqDev_boxMinimiserAt_le {a : AdmissibleConstants}
       (S.r n ℓ.ord_le).shrinkSites ((S.pi n ℓ.ord_le).unionSites X) 1) :
     (plaqDev F₀ p : ℝ) ≤
       (3 + C₁₄ * (S.M : ℝ) ^ 6) * S.ε n * (S.spacing 0 / S.spacing n) ^ 2 := by
-  have hS := h.minimiserSetting
   have hε := S.ε_pos n ℓ.ord_le
-  have h1 := h.boxTestFactorAt_ne_zero
-  have h2 := h.testProduct_ne_zero
-  have ht : 𝔫.𝔱 = TransportRule.ofRetained S.toScales hr hG .mean := by
-    rw [TransportRule.ofRetained_mean, h𝔱.transport_eq, hS.mean_eq]
-  rw [Label.boxTestFactorAt, h.κs_eq, h.ε_eq, ENNReal.toReal_ofReal hε.le, hS.cubeTest_eq, ht] at h1
-  rw [h.κs_eq, h.ε_eq, hS.cubeTest_eq] at h2
-  rw [Label.boxMinimiserAt, hS.cubeTest_eq, ht] at hF₀
-  have key := hb S.toCubeSystem hS.L_eq hS.eMc_le_mT hS.eMc_le_eM₂ .mean n ℓ P.toOperationParams X
-    h.isSmallOld S.κs S.κs_pos h.κs_le hsmall.seven_le_R (S.ε n) hε hsmall.pow_sixteen_mul_ε_le
-    hsmall.pow_five_mul_R_mul_ε_le hexp V h1 h2 R.perm (fun μ ↦ decide (R.sign μ = 1)) p.1 p.2.1
-    p.2.2 hpX
-  have e : (plaqDev F₀ p : ℝ) = plaqDev ((SupportField.restrict
-      ((S.pi n ℓ.ord_le).unionSites X) F₀).extend 1) p := by
-    rw [SupportField.plaqDev_extend_congr 1 F₀ _ hp, SupportField.extend_restrict]
-  rw [e, hF₀]
-  have hs := S.spacing_zero_div_sq_mul_pow n
+  refine (h.toIsBoxTested.plaqDev_boxMinimiserAt_le h.isSmallOld h.minimiserSetting h𝔱 hb
+    (h.κs_eq ▸ S.κs_pos) (h.κs_eq ▸ h.κs_le) hsmall.seven_le_R hε h.ε_eq
+    hsmall.pow_sixteen_mul_ε_le hsmall.pow_five_mul_R_mul_ε_le hexp R hF₀ hp hpX).trans ?_
   have hexp1 : Real.exp (-(Q.δ₂ / 2 * ((plaqInfDinf p (ℓ.treatedBox P.toOperationParams X)).toNat /
       (S.L : ℝ) ^ n))) ≤ 1 := by
     have := Q.δ₂_pos
     exact Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity))
-  have hκ := h.κs_le
-  have hle := key.trans (mul_le_mul_of_nonneg_right (add_le_add (by linarith :
-    2 * (1 + S.κs) ≤ 3) (mul_le_of_le_one_right (by positivity) hexp1)) hε.le)
-  rw [← pow_mul, mul_comm n 2, pow_mul] at hle
-  have := mul_le_mul_of_nonneg_left hle (sq_nonneg (S.spacing 0 / S.spacing n))
-  refine le_trans (le_of_eq ?_) (this.trans_eq (mul_comm _ _))
-  rw [← mul_assoc, hs, one_mul]
-  rfl
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (add_le_add (by norm_num)
+    (mul_le_of_le_one_right (by positivity) hexp1)) hε.le) (sq_nonneg _)
 
 end CoreLean.WilsonLoop
