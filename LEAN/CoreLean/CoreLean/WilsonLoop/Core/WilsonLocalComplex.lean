@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoxFirstOrderComparison
 public import CoreLean.WilsonLoop.Core.CollarStageAction
-public import CoreLean.WilsonLoop.Core.FarPlaquetteFirstOrder
+public import CoreLean.WilsonLoop.Core.FarFieldFirstOrder
 public import CoreLean.WilsonLoop.Core.FarPlaquetteSlice
 public import CoreLean.WilsonLoop.Core.HolomorphicRealSlice
 public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrderSum
@@ -159,30 +159,20 @@ theorem HasSupportMovedMinimiser.exists_norm_lumpedAction_sub_pairBoxConfig_le
   unfold Label.labelDataSize at hsize
   obtain ⟨hact, hterm⟩ := H h𝔫 h𝔱 hPa hZ hrd hrdε hF (by linarith) (by linarith) hs h𝔠
   rw [hact, plaquetteActionOn, plaquetteActionOn, ← sum_sub_distrib]
-  obtain ⟨g, hg⟩ : ∃ g : Site C.size → ℝ, g = fun x ↦
-    (C.spacing 0 / C.spacing ((hX.boxHoleSeq hL 𝔫).toDomSeq.sc x)) ^ 4 *
-      Real.exp (-(δ * hX.boxHoleDist hL 𝔫 x)) := ⟨_, rfl⟩
-  have hg₀ (x) : 0 ≤ g x := by
-    rw [hg]
-    have := C.spacing_pos 0
-    have := C.spacing_pos ((hX.boxHoleSeq hL 𝔫).toDomSeq.sc x)
-    positivity
-  -- the far plaquettes and their base points
-  obtain ⟨Pl, hPl⟩ : ∃ Pl, Pl = {p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X) |
+  -- the far plaquettes
+  obtain ⟨Q, hQ⟩ : ∃ Q, Q = {p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X) |
     ℓ.farWeight P.toOperationParams X 1 p ≠ 0} := ⟨_, rfl⟩
-  have hsum := hX.sum_spacing_pow_mul_exp_boxHoleDist_le hL 𝔫 (δ := δ) (by
+  have hsum := hX.sum_plaquettes_mul_exp_boxHoleDist_le hL 𝔫 (δ := δ) hδ.le (by
     rw [h𝔫.L_eq, h𝔫.eMc_eq]
     rw [div_le_iff₀ (by positivity)] at hϱ₂
     push_cast
-    linarith) (T := Pl.image Prod.fst) fun x hx ↦ by
-      obtain ⟨p, hp, rfl⟩ := mem_image.1 hx
-      rw [hPl] at hp
-      obtain ⟨hp, hfar⟩ := mem_filter.1 hp
-      obtain ⟨hlt, hpX⟩ := mem_plaquettesIn.1 hp
-      exact mem_inter.2 ⟨hpX (mem_plaqCorners_self ..),
-        Label.plaqCorners_subset_of_farWeight_ne_zero hlt hfar (mem_plaqCorners_self ..)⟩
-  calc _ ≤ ∑ p ∈ Pl, C₁ * g p.1 := by
-        rw [hPl, sum_filter]
+    linarith) (Q := Q) (hQ ▸ filter_subset _ _) fun p hp ↦ by
+      rw [hQ] at hp
+      exact Label.plaqCorners_subset_of_farWeight_ne_zero (mem_plaquettesIn.1 (mem_filter.1 hp).1).1
+        (mem_filter.1 hp).2 (mem_plaqCorners_self ..)
+  calc _ ≤ ∑ p ∈ Q, C₁ * ((C.spacing 0 / C.spacing ((hX.boxHoleSeq hL 𝔫).toDomSeq.sc p.1)) ^ 4 *
+        Real.exp (-(δ * hX.boxHoleDist hL 𝔫 p.1))) := by
+        rw [hQ, sum_filter]
         refine norm_sum_le_of_le _ fun p hp ↦ ?_
         split_ifs with hfar
         · have hw : ℓ.farWeight P.toOperationParams X 1 p = 1 := by
@@ -190,39 +180,14 @@ theorem HasSupportMovedMinimiser.exists_norm_lumpedAction_sub_pairBoxConfig_le
             split_ifs at hfar ⊢ with h
             · exact (hfar rfl).elim
             · rfl
-          rw [hw, Complex.ofReal_one, one_mul, one_mul, hg, ← mul_assoc]
+          rw [hw, Complex.ofReal_one, one_mul, one_mul, ← mul_assoc]
           exact hterm hp hfar
         · rw [not_not.1 hfar, Complex.ofReal_zero, zero_mul, zero_mul, sub_zero, norm_zero]
-    _ ≤ C₁ * (6 * ∑ x ∈ Pl.image Prod.fst, g x) := by
+    _ ≤ _ := by
         rw [← mul_sum]
-        refine mul_le_mul_of_nonneg_left (sum_le_six_mul_sum_image_fst (fun p hp ↦ ?_) hg₀) hC₁
-        rw [hPl] at hp
-        exact (mem_plaquettesIn.1 (mem_filter.1 hp).1).1
-    _ ≤ _ := ?_
-  rw [hg]
-  refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsum (by norm_num)) hC₁).trans ?_
-  unfold wilsonFarBound
-  rw [h𝔫.L_eq]
-  obtain ⟨T, hT⟩ : ∃ T : ℝ, T = L * C.M * C.R (P.oldOrder n + 1) := ⟨_, rfl⟩
-  obtain ⟨S, hS'⟩ : ∃ S : ℝ, S = L * C.M * C.R n := ⟨_, rfl⟩
-  rw [← hT, ← hS']
-  have hT₀ : 0 ≤ T := by rw [hT]; positivity
-  have he₁ : Real.exp (-(δ * (T / 2))) ≤ Real.exp (-(δ / 4 * T)) :=
-    Real.exp_le_exp.2 (by nlinarith)
-  have he₂ : δ * (C.M * C.R n / 4) = δ / 4 * (C.M * C.R n) := by ring
-  have hL₈ : 0 ≤ (L : ℝ) ^ 8 := by positivity
-  rw [he₂]
-  obtain ⟨E, hE⟩ : ∃ E, E = Real.exp (-(δ / 4 * (C.M * C.R n))) := ⟨_, rfl⟩
-  have hE₀ : 0 ≤ E := by rw [hE]; exact (Real.exp_pos _).le
-  rw [← hE]
-  calc _ ≤ C₁ * (6 * (2 * P.depth * (100 * T) ^ 4 * Real.exp (-(δ / 4 * T)) +
-        (L : ℝ) ^ 8 * (100 * S) ^ 4 * E)) := by gcongr
-    _ = 6 * C₁ * (100 ^ 4 * 2) * (T ^ 4 * P.depth * Real.exp (-(δ / 4 * T))) +
-        6 * C₁ * (100 ^ 4 * (L : ℝ) ^ 8) * (S ^ 4 * E) := by ring
-    _ ≤ 6 * C₁ * (100 ^ 4 * (2 + (L : ℝ) ^ 8)) * (T ^ 4 * P.depth * Real.exp (-(δ / 4 * T))) +
-        6 * C₁ * (100 ^ 4 * (2 + (L : ℝ) ^ 8)) * (S ^ 4 * E) := by
-        gcongr <;> linarith
-    _ = _ := by ring
+        refine (mul_le_mul_of_nonneg_left hsum hC₁).trans_eq ?_
+        rw [wilsonFarBound, h𝔫.L_eq]
+        ring
 
 /-- **The first order of the whole action in the directions `B'` away from the old region** (Core,
 `prop:wilson-local-complex`, Step B, (B1)(ii)), in the setting of
@@ -263,9 +228,9 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_one_le
           F.toComplex 1 (𝔠, x)) 0 (B', 0)‖ ≤
         wilsonFarBound C P.toOperationParams n C₀ δ * (‖B'‖ / rd) := by
   -- the first order at a real pair against that at the background of the box, where it vanishes
-  have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_reference_sub_le
-  have _ := @HasSupportMovedMinimiser.exists_norm_actionFirstOrder_single_le
-  have _ := @HasSupportMovedMinimiser.exists_norm_actionFirstOrder_single_sub_le
+  have _ := @HasSupportMovedMinimiser.exists_norm_actionFirstOrder_sub_le_of_far
+  have _ := @HasSupportMovedMinimiser.exists_fderiv_action_boxFieldRows_eq_zero
+  have _ := @HasSupportMovedMinimiser.exists_norm_actionTerm_expMul_sub_le
   -- the outer collar at complex data; the real slice on the inner plaquettes and their number
   have _ := @HasSupportMovedMinimiser.exists_norm_action_collar_sub_le
   have _ := @norm_le_of_real_bonds.{0, 0}
