@@ -198,7 +198,7 @@ least `27 M_c m + D/2`, then
 `(a_j/a_0)² |U₂(∂p) - 1| ≤ (a_j/a_0)² |U₁(∂p) - 1| + C₃₅ e^{-¼ δ₂ D} L^{-16 m} σ`,
 
 `C₃₅ = 2 C_p C_c C_s = 20 C_c C_s`, if `32 log L ≤ 27 δ₂ M_c`
-(`TwoMinimisersComparison.plaqDev_le_of_bondDeviation`).  In the Core,
+(`TwoMinimisersComparison.plaqDev_le_of_bondDeviation_le`).  In the Core,
 `m = max {|i₀ - j| - 2, 0}`. -/
 theorem TwoMinimisersComparison.joinPlaquettes_of_le_siteDist
     (h : K.TwoMinimisersComparison hr hG eMc Kd Q)
@@ -229,8 +229,9 @@ theorem TwoMinimisersComparison.joinPlaquettes_of_le_siteDist
   have hCs := Q.Cs_pos
   have hCc := Q.Cc_nonneg
   have hsm : 2 * (Q.Cs * σ) ≤ 8 * Q.Cs * K.B₃ * Q.aCirc := by nlinarith
-  have h₂ := h.plaqDev_le_of_bondDeviation W hD heMc hR hU₁ hU₂ hV₁ O hV
-    (mul_nonneg hCs.le hσ) hdev (by linarith [hr.pos]) hsm hW hj hp hd
+  have h₂ := h.plaqDev_le_of_bondDeviation_le W hD heMc hR hU₁ hU₂ hV₁ O hV
+    (mul_nonneg hCs.le hσ) (fun i hi b hb hbO _ _ ↦ hdev i hi b hb hbO) (by linarith [hr.pos])
+    hsm hW hj hp fun z hz i hi b hb hbO _ _ ↦ hd z hz i hi b hb hbO
   have hexp := S.exp_neg_half_mul_le_inv_pow (R := 27) le_rfl le_rfl Q.δ₂_pos (hSL ▸ hδ) m
   push_cast at hexp
   have hsplit : Real.exp (-(Q.δ₂ / 2 * (27 * (S.L : ℝ) ^ eMc * m + Dc / 2))) =

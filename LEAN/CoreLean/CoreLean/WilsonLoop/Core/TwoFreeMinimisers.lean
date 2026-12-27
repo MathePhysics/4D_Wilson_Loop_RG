@@ -221,9 +221,12 @@ theorem TwoMinimisersComparison.plaqDev_freeMinimiser_le
     hfit le_rfl le_rfl (hcrit hd) (hcrit hd') ((P.isRegularData_cubeData_freeSeq hV hε
       (hZ.of_dvd (C.cells_side_dvd_pi hn))).mono hεs)
     (fun i ↦ {b | ∃ hi : i ≤ C.k, b ∈ C.bondsMeeting i hi Λ}) (fun i hi b hb hbO _ _ ↦ ?_) hβ
-    (fun i hi b hb hbO _ _ ↦ ?_) hβr hsmall (j := n) (d := d / (C.L : ℝ) ^ n - 2) hxZ
+    (fun i hi b hb hbO _ _ ↦ ?_) hβr (by linarith) (j := n) (d := d / (C.L : ℝ) ^ n - 2) hxZ
     (fun z hz ↦ (hsc hz).ge) ((e V).trans_le hp) fun z hz i hi b hb hbO _ _ y hy ↦ ?_
-  · exact (e V').symm.trans_le (key.trans (add_le_add (e V).le le_rfl))
+  · refine (e V').symm.trans_le (key.trans (add_le_add (e V).le ?_))
+    have := mul_nonneg (mul_nonneg Q.Cc_nonneg
+      (Real.exp_pos (-(Q.δ₂ / 2 * (d / (C.L : ℝ) ^ n - 2)))).le) hβ
+    linarith
   · -- off the bonds with an end in `Λ` the data agree
     have hin := DomainSeq.le_of_mem_layerBonds hΩs hb
     have hbΛ : (C.cells i hi).centre b.2 ∈ Λᶜ ∧ (C.cells i hi).centre (b.2 + unit _ b.1) ∈ Λᶜ := by
@@ -407,7 +410,7 @@ theorem TwoMinimisersComparison.plaqDev_freeMinimiser_le_of_cube
     (cubeSeqSupport C (heM₁ := DomainSeq.FitsBlock.eM₁_le_add hfit') K.R₂_pos hMc hM₂)
     hfit' le_rfl le_rfl hU hcrit' ((hV.isRegularData_cubeData hr _ hε hcells hΩs).mono hεs)
     (fun i ↦ {b | i < n}) (fun i hi b hb hbO hb₁ hb₂ ↦ ?_) hβ
-    (fun i hi b hb hbO hb₁ hb₂ ↦ ?_) hβr hsmall (j := n) (d := 2 * (C.M₂ * C.R n))
+    (fun i hi b hb hbO hb₁ hb₂ ↦ ?_) hβr (by linarith) (j := n) (d := 2 * (C.M₂ * C.R n))
     (hx.trans h14) hsc (hUp.trans hap) fun z hz i hi b hb hbO hb₁ hb₂ y hy ↦
       two_mul_le_siteDist_of_mem_layerBonds_cubeSeq hM₁ hM₂ hR hbO hb hy (hx hz)
   · have h₁ := SupportField.plaqDev_extend_restrict_extend (hcZ.trans inter_subset_left)
@@ -416,8 +419,10 @@ theorem TwoMinimisersComparison.plaqDev_freeMinimiser_le_of_cube
         (((K.cubeTestParams hr hG C eMc heMc).freeMinimiser 𝔱 n hn Z V').extend
           (cubeData C hr n hn V').background)).background 1 (p := (x, μ, ν)) (hx.trans h14)
     rw [← h₁]
-    refine key.trans (add_le_add hUp (le_of_eq ?_))
+    refine key.trans (add_le_add hUp ?_)
     rw [show Q.δ₂ / 2 * (2 * (C.M₂ * C.R n)) = Q.δ₂ * (C.M₂ * C.R n) by ring]
+    have := mul_nonneg (mul_nonneg Q.Cc_nonneg (Real.exp_pos (-(Q.δ₂ * (C.M₂ * C.R n)))).le) hβ
+    linarith
   · -- on the layer `n` both sets of data are `V`
     obtain rfl := (DomainSeq.le_of_mem_layerBonds hΩs hb).antisymm (not_lt.1 hbO)
     rw [Data.averages_apply_of_le _ _ hi, cubeData_self]
