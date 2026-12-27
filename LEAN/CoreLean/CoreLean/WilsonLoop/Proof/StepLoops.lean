@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Geometry
 public import CoreLean.WilsonLoop.Core.InsertionGroups
+public import CoreLean.WilsonLoop.Proof.Refine
 
 /-!
 # The loops of a term read at a step
@@ -36,8 +37,9 @@ meets at most `4 Λ̄ M` traversals (`lem:stopping-index` and `lem:square-proper
   (`sorry`).
 * `CoreLean.WilsonLoop.IsStepLoops.card_traversalsMeeting_le`: a cube meets at most `4 Λ̄ M`
   traversals ([WL] `sec:count`, the preamble; `sorry`).
-* `CoreLean.WilsonLoop.IsStepLoops.card_placeTraversals_arc_le`: an arc of `N` fine bonds meets
-  at most `N / s + 2` traversals (`sorry`).
+* `CoreLean.WilsonLoop.CyclicArc.card_image_div_le`,
+  `CoreLean.WilsonLoop.IsStepLoops.card_placeTraversals_arc_le`: an arc of `N` fine bonds meets
+  at most `N / s + 2` traversals.
 
 ## References
 
@@ -55,6 +57,47 @@ namespace CoreLean.WilsonLoop
 variable {n : ℕ} {κ : Type*}
 
 /-! ### Cubes and traversals at places of the loops -/
+
+/-- **An arc meets at most `N / s + 2` blocks of `s` positions**, if `s` divides the number `P`
+of the positions: the blocks of the positions `(start + i) mod P`, `i < N`, are the blocks of
+the positions `start + i` read modulo `P / s`, and these meet at most `(N - 1) / s + 2` blocks. -/
+theorem CyclicArc.card_image_div_le {P s : ℕ} (hs : s ∣ P) (A : CyclicArc P) :
+    (#(A.positions.image fun p : Fin P ↦ (p : ℕ) / s) : ℝ) ≤ A.len / s + 2 := by
+  obtain ⟨Q, rfl⟩ := hs
+  rcases Nat.eq_zero_or_pos A.len with h0 | hlen
+  · simp [CyclicArc.positions, h0]
+  rcases Nat.eq_zero_or_pos s with rfl | hs0
+  · exact absurd A.start.pos (by simp)
+  set u := (A.start : ℕ) / s
+  set v := ((A.start : ℕ) + A.len - 1) / s
+  have hsub : A.positions.image (fun p : Fin _ ↦ (p : ℕ) / s) ⊆ (Icc u v).image (· % Q) := by
+    intro x hx
+    obtain ⟨p, hp, rfl⟩ := mem_image.1 hx
+    obtain ⟨i, hi, rfl⟩ := CyclicArc.mem_positions.1 hp
+    refine mem_image.2 ⟨((A.start : ℕ) + i) / s, mem_Icc.2 ⟨Nat.div_le_div_right (by omega),
+      Nat.div_le_div_right (by omega)⟩, ?_⟩
+    simp [CyclicArc.pos, Nat.mod_mul_right_div_self]
+  have huv : u ≤ v := Nat.div_le_div_right (by omega)
+  have hcard : #(A.positions.image fun p : Fin _ ↦ (p : ℕ) / s) ≤ v + 1 - u :=
+    ((card_le_card hsub).trans card_image_le).trans (by simp)
+  have hs' : (0 : ℝ) < s := by exact_mod_cast hs0
+  have hv : (v : ℝ) ≤ ((A.start : ℕ) + A.len - 1 : ℕ) / s := Nat.cast_div_le
+  have hu : ((A.start : ℕ) : ℝ) / s < u + 1 := by
+    rw [div_lt_iff₀ hs']
+    exact_mod_cast (by simpa [mul_comm] using Nat.lt_mul_div_succ (A.start : ℕ) hs0)
+  have h1 : (((A.start : ℕ) + A.len - 1 : ℕ) : ℝ) = (A.start : ℕ) + A.len - 1 := by
+    rw [Nat.cast_sub (by omega)]
+    push_cast
+    ring
+  rw [h1] at hv
+  calc (#(A.positions.image fun p : Fin _ ↦ (p : ℕ) / s) : ℝ) ≤ ((v + 1 - u : ℕ) : ℝ) := by
+        exact_mod_cast hcard
+    _ = v + 1 - u := by rw [Nat.cast_sub (by omega)]; push_cast; ring
+    _ ≤ A.len / s + 2 := by
+        have : ((A.start : ℕ) + A.len - 1 : ℝ) / s = (A.start : ℕ) / s + A.len / s - 1 / s := by
+          field_simp
+        have : (0 : ℝ) ≤ 1 / s := by positivity
+        linarith
 
 section Places
 
@@ -174,13 +217,23 @@ theorem card_traversalsMeeting_le [DecidableEq κ] [Fintype κ] (hγ : IsStepLoo
     (#(traversalsMeeting g γ s Δ) : ℝ) ≤ 4 * Λ * M := by
   sorry
 
-/-- **An arc meets at most `N / s + 2` traversals** of `s` fine bonds (`sorry`): `s` divides the
+/-- **An arc meets at most `N / s + 2` traversals** of `s` fine bonds: `s` divides the
 length of the loop, which is the loop of the step refined `s` times (`IsStepLoops.eq_refinePath`),
 so that the traversals do not straddle the end of the loop. -/
 theorem card_placeTraversals_arc_le [DecidableEq κ] (hγ : IsStepLoops γ s m h ℓ Λ a) (c : κ)
     (A : CyclicArc (γ c).length) :
     (#(placeTraversals γ s (CyclicArc.places ⟨c, A⟩)) : ℝ) ≤ A.len / s + 2 := by
-  sorry
+  have hdvd : s ∣ (γ c).length := by
+    subst h
+    rw [hγ.eq_refinePath c, length_refinePath]
+    exact dvd_mul_right _ _
+  refine le_trans ?_ (A.card_image_div_le hdvd)
+  have he : placeTraversals γ s (CyclicArc.places ⟨c, A⟩) =
+      (A.positions.image fun p : Fin _ ↦ (p : ℕ) / s).image (Prod.mk c) := by
+    simp [placeTraversals, CyclicArc.places, map_eq_image, image_image, Function.comp_def]
+    rfl
+  rw [he]
+  exact_mod_cast card_image_le
 
 end IsStepLoops
 
