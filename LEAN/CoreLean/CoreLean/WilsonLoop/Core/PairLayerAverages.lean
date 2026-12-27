@@ -23,8 +23,8 @@ a factor `L²`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.exists_isMoveOn_fieldAverage_bondCells`: `M^n(e^{ia₀A}U)` is a move of `M^n(U)`, for a
-  form and plaquettes which are small on the blocks of the bonds.
+* `CoreLean.WilsonLoop.exists_isMoveOn_fieldAverage_bondCells`: `M^n(e^{ia₀A}U)` is a move of
+  `M^n(U)`, for a form and plaquettes which are small on the blocks of the bonds.
 * `CoreLean.WilsonLoop.IsLayerPairRep.exists_isMoveOn_averages`: the averages of a pair on the
   layers.
 * `CoreLean.WilsonLoop.IsLayerPairRep.isRegularData_averages`: the averages of its gauge field are
