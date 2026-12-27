@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.StepBetaContinuity
 public import CoreLean.WilsonLoop.Proof.CouplingFlow
-public import CoreLean.WilsonLoop.Proof.FirstFamilyCoefficients
+public import CoreLean.WilsonLoop.Proof.HistoryStepRegime
 public import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
 
 /-!

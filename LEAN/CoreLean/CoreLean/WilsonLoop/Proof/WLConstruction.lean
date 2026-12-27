@@ -888,7 +888,7 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
   -- by `eq:beta-definition`, with `eq:beta-split` as its decomposition. Stage 0 gives `1/2 < p₀`.
   filter_upwards [(ZeroCouplingSetting.eventually_continuousOn_historyStepBeta hsimple).filter_mono
     (ZeroCouplingSetting.wlRegime_le_regime G L)] with P hβ
-  have hfirst (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero) :=
+  have _ := fun (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero) ↦
     hβ C (lt_trans (by norm_num : (1 : ℝ) / 2 < 37 / 2) hC.thirtySeven_div_two_lt_p₀)
   -- The densities `ϱ^h_n` of the histories are densities (Core `thm:inductive`, [WL]
   -- `thm:densities`), from the step (`thm:step-density`) and the `𝐑`-operation
