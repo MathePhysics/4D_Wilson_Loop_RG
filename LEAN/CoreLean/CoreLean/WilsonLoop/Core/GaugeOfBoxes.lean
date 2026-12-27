@@ -93,14 +93,6 @@ theorem AreSmallOld.eqOnLayers_chainNewSeq {P : OperationParams}
           (DomainSeq.notMem_layerBonds_of_lt AreSmallOld.chainNewSeq_Ω_succ hj hjn b)
     · exact hoff j hj b h
 
-/-- A gauge transformation trivial off `Y` fixes the data on the bonds with no end in `Y`. -/
-theorem _root_.CoreLean.WilsonLoop.Data.gauge_apply_of_notMem_bondsMeeting {S : Scales}
-    {Y : Finset (Site S.size)} {v : Site S.size → G.carrier} (hv : ∀ x ∉ Y, v x = 1) (V : Data G S)
-    {j : ℕ} {hj : j ≤ S.k} {b : Fin 4 × Site (S.cellNum j)} (hb : b ∉ S.bondsMeeting j hj Y) :
-    V.gauge v j b.1 b.2 = V j b.1 b.2 :=
-  let ⟨h₁, h₂⟩ := not_or.1 (mt Scales.mem_bondsMeeting.2 hb)
-  Data.gauge_apply_eq_self V hj (hv _ h₁) (hv _ h₂)
-
 /-- **A gauge transformation trivial off `𝒵` changes the new data on no bond of the layers of the
 new sequence** (Core, `def:chain-members`(iii)): on the bonds of `T^{(n)}` with an end in `𝒵` they
 are `V_n`. -/

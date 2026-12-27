@@ -161,8 +161,8 @@ theorem ChainHyp.chainCutField_eq_complexAxialMinimiser
     H.norm_dataRows_chainCutData_chainOuterAverages_le
   by_cases hbW : b ∈ bondsIn (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support)
   · -- on the Dirichlet domain both are the minimiser in the axial gauge
-    have hV₀ := (H.isRegularData_outer.mono_set (Finset.inter_subset_inter subset_rfl
-      ℓ.support_subset_supportPlus)).mono H.ε₁_le_a₁v
+    have hV₀ := (H.isRegularData_chainOuterAverages.mono_set
+      (Finset.inter_subset_inter subset_rfl ℓ.support_subset_supportPlus)).mono H.ε₁_le_a₁v
     have hV := H.isRegularData_chainCutData_chainOuter.mono H.ε₁_le_a₁v
     have hc := HUc.restrict_eq_axialMinimiser_of_restrict_eq (𝔱 := 𝔟.𝔱) HU
       (hρ.chainOuterSeq_Ω_subset_chainCutSeq_Ω hL 𝔟.M₁_le 𝔟.eMc_add_two_le)

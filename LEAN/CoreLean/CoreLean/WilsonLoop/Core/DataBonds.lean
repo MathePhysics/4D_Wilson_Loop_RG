@@ -50,6 +50,8 @@ Core are of this kind: the measure of the box of a component reads the field in 
   (`Data.piecewise`) are the first data on the pieced bonds and the second elsewhere.
 * `Data.gauge_apply_eq_self`, `Data.eqOn_gauge_of_forall`, `Data.eqOn_gauge_bondsUpTo`: a gauge
   transformation fixes the data on the bonds at both of whose end-centres it is `1`;
+  `Data.gauge_apply_of_notMem_bondsMeeting`: one which is `1` off `Y` fixes them on the bonds with
+  no end in `Y`;
   `Data.eqOn_gauge_iff`: agreement on any set of bonds survives a common gauge transformation.
 
 ## Implementation notes
@@ -413,6 +415,15 @@ theorem gauge_apply_eq_self {w : Site S.size → G.carrier} (V : Data G S) {i : 
   change w _ * V i μ y * (w _)⁻¹ = _
   rw [h₁, one_mul]
   exact (congrArg (fun g ↦ V i μ y * g⁻¹) h₂).trans (by rw [inv_one, mul_one])
+
+/-- **A gauge transformation which is `1` off `Y` fixes the data on the bonds with no end in
+`Y`.** -/
+theorem gauge_apply_of_notMem_bondsMeeting {Y : Finset (Site S.size)}
+    {w : Site S.size → G.carrier} (hw : ∀ x ∉ Y, w x = 1) (V : Data G S) {i : ℕ} {hi : i ≤ S.k}
+    {b : Fin 4 × Site (S.cellNum i)} (hb : b ∉ S.bondsMeeting i hi Y) :
+    V.gauge w i b.1 b.2 = V i b.1 b.2 :=
+  let ⟨h₁, h₂⟩ := not_or.1 (mt Scales.mem_bondsMeeting.2 hb)
+  V.gauge_apply_eq_self hi (hw _ h₁) (hw _ h₂)
 
 /-- **The transforms of two data at a bond of `T^{(i)}` agree** if the data agree there and the
 transformations at its ends. -/

@@ -30,9 +30,6 @@ These are the data of a link of the chain at a pair (`DomainSeq.linkData`), at r
 ## Main definitions
 
 * `CoreLean.WilsonLoop.DomainSeq.supportMovedGauge`: the configuration `(e^{ia₀𝓗(𝔟)}U₀)^w`.
-* `CoreLean.WilsonLoop.Label.AreSmallOld.chainCutField`,
-  `CoreLean.WilsonLoop.Label.AreSmallOld.chainBoxField`: the members `U_{1,2}` and `U_{n,Λ}`,
-  continued to the torus by their data.
 
 ## Main statements
 
@@ -252,30 +249,8 @@ variable {N : ℕ} {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationPa
 
 namespace AreSmallOld
 
-variable (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L)
-
-/-- **The member `U_{1,2}`, continued off `W⁺` by its datum**; its restriction to `𝒴` is the member
-`U_1` (`chainOuterMember`; Core, `def:chain-members`(i)). -/
-def chainCutField (V W₀ : Data G C.toScales) : GField G C.size :=
-  (h𝒳.chainCutMember 𝔟 hL V W₀).extend (ℓ.chainCutData P 𝒳 V W₀).background
-
-/-- **The member `U_{n,Λ}`, continued off `W⁺ ∪ 𝒵` by its datum** (Core,
-`def:chain-members`(ii)). -/
-def chainBoxField (V : Data G C.toScales) (VΛ : GField G (C.cellNum n)) : GField G C.size :=
-  (h𝒳.chainBoxMember 𝔟 hL V VΛ).extend (ℓ.chainBoxData P 𝒳 V VΛ).background
-
-variable {h𝒳 𝔟 hL} {V W₀ : Data G C.toScales} {VΛ : GField G (C.cellNum n)}
-
-/-- The restriction of the continued `U_{1,2}` to `W⁺` is the member. -/
-theorem restrict_chainCutField :
-    restrict ℓ.supportPlus (h𝒳.chainCutField 𝔟 hL V W₀) = h𝒳.chainCutMember 𝔟 hL V W₀ :=
-  restrict_extend _ _
-
-/-- The restriction of the continued `U_{n,Λ}` to `W⁺ ∪ 𝒵` is the member. -/
-theorem restrict_chainBoxField :
-    restrict (ℓ.chainNewSupport 𝒳) (h𝒳.chainBoxField 𝔟 hL V VΛ) =
-      h𝒳.chainBoxMember 𝔟 hL V VΛ :=
-  restrict_extend _ _
+variable {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔟 : BoundaryParams C G} {hL : 28 ≤ C.L}
+  {V W₀ : Data G C.toScales} {VΛ : GField G (C.cellNum n)}
 
 /-- The outer part of the cut sequence is of the order `n` (Core, `def:chain-sequences`(iii)). -/
 theorem chainOuterSeq_Ω_succ {eMc M₁ : ℕ} (hM₁ : M₁ ≤ C.L ^ eMc) (heMc : eMc + 2 ≤ C.eM) :
