@@ -1739,6 +1739,7 @@ public import CoreLean.WilsonLoop.Core.SitesWithBlocksIn
 public import CoreLean.WilsonLoop.Core.SmallCubeAverages
 public import CoreLean.WilsonLoop.Core.SmallDomainAgreement
 public import CoreLean.WilsonLoop.Core.SmallFieldNormGauge
+public import CoreLean.WilsonLoop.Core.SmallFieldStepValues
 public import CoreLean.WilsonLoop.Core.SmallOldAgreement
 public import CoreLean.WilsonLoop.Core.SmallOldComponents
 public import CoreLean.WilsonLoop.Core.SmallOldLocality
