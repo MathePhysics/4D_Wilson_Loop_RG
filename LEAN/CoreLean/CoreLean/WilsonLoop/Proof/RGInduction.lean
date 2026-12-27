@@ -786,8 +786,11 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- the lemma, wherever the field `B'` is defined, and `B'` in the gauge of the box
   have _ := @Label.IsSmallOld.norm_bondRows_boxPairReferenceAt_lt
   have _ := @MinimiserConstants.IsStageFieldConstant.exists_labelData_newBackground
-  -- the gauge of the box, reached by a transformation which does not change the factor `Π^Θ_X`
-  have _ := @MinimiserConstants.IsStageFieldConstant.exists_gauge_labelData_newBackground
+  -- the gauge of the boxes, reached in all components by a transformation which does not change the
+  -- factors `Π^Θ_X` nor `U_n`, and moves the background of the term (prop:chain-regular, proof)
+  have _ := @MinimiserConstants.IsStageFieldConstant.exists_gauge_boxes
+  have _ := @Label.RChoice.chainNewMember_gauge
+  have _ := @Label.backgroundField_gauge
   -- lem:label-data-background, which the chain at the new background uses, holds for small numbers
   have _ := @MinimiserConstants.exists_isLabelPairConstant
   -- a link of the chain at a pair (def:chain-pair(iii)-(v)): its value at the centre, and at the

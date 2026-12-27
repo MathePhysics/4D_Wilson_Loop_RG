@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.ChainHypotheses
 public import CoreLean.WilsonLoop.Core.ChainSupports
 public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
 public import CoreLean.WilsonLoop.Core.HistoryRegular
+public import CoreLean.WilsonLoop.Core.LabelBackgroundLocality
 public import CoreLean.WilsonLoop.Core.RegularFieldsRestrict
 public import CoreLean.WilsonLoop.Core.SupportBackgroundBase
 public import CoreLean.WilsonLoop.Core.SupportComparisonCritical
@@ -38,6 +39,8 @@ Here (ii) is formed with the Dirichlet domain `W ∪ 𝒵` (a support of the new
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.Label.AreSmallOld.hasCollar_chainNewSupport`: `W⁺ ∪ 𝒵` has the collar of
+  `def:support` for the new sequence, with no condition on the numbers.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.retainedBaseNeighbourhood_chainNewSeq_chainNewSupport`:
   `W⁺ ∪ 𝒵` is a set `𝒩` for the new sequence with the Dirichlet domain `W ∪ 𝒵`.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.hasCollar_chainNewUnion`,
@@ -76,6 +79,25 @@ namespace AreSmallOld
 
 variable (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
 include h𝒳
+
+/-- **`W⁺ ∪ 𝒵` has the collar of `def:support` for the new sequence** (Core, `def:chain-members`),
+with no condition on the numbers: `Ω^n_1 ⊆ Ω_1 ∪ 𝒵`, the sites near `Ω_1` lie in `W⁺`
+(`hasCollar_supportPlus`), and those near `𝒵` in `𝒵` or in `Λ_n ⊆ Ω_1`. -/
+theorem hasCollar_chainNewSupport : (h𝒳.chainNewSeq hL).HasCollar (ℓ.chainNewSupport 𝒳) := by
+  intro x y hy hxy
+  rcases mem_union.1 (h𝒳.chainNewSeq_Ω_one_subset hL hy) with h | h
+  · exact mem_union_left _ (ℓ.hasCollar_supportPlus x y h hxy)
+  · have hM : 2 ≤ C.M := by
+      have h : C.L ^ 1 ≤ C.M := Nat.pow_le_pow_right C.L_pos (by have := C.eM₂_add_two_le; omega)
+      rw [pow_one] at h
+      omega
+    obtain ⟨X, hX, -⟩ := mem_treatedRegion.1 h
+    have hn : 1 ≤ n := Nat.one_le_of_lt (h𝒳 X hX).oldOrder_lt
+    rcases h𝒳.mem_treatedRegion_or_mem_Λ_of_le h (hxy.trans (Nat.mul_le_mul_right _ hM))
+      with h' | h'
+    · exact mem_union_right _ h'
+    · exact mem_union_left _ (ℓ.support_subset_supportPlus
+        (ℓ.Ω_one_subset_support hn (ℓ.toDomainSeq.Ω_anti hn (ℓ.Λ_subset_Ω n h'))))
 
 /-- **`W⁺ ∪ 𝒵` is a set `𝒩` as in `lem:base-setting` for the new sequence with the Dirichlet domain
 `W ∪ 𝒵`** (Core, `prop:chain-identities`(ii) with `thm:support`), for the numbers `M₁ = L^{eM₁}`,
@@ -186,11 +208,11 @@ theorem hasCollar_chainNewUnion (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀
       K'.two_le_R₂_mul_M₁
   rwa [hW] at hc
 
-/-- **`W⁺ ∪ 𝒵` has the collar of `def:support` for the new sequence**: it contains `W ∪ 𝒵`
-(`hasCollar_chainNewUnion`). -/
-theorem hasCollar_chainNewSupport (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) :
+/-- **`W⁺ ∪ 𝒵` has the collar of `def:support` for the new sequence**: the case of
+the hypotheses of the chain of `Label.AreSmallOld.hasCollar_chainNewSupport`. -/
+theorem hasCollar_chainNewSupport (_ : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) :
     (hρ.chainNewSeq hL).HasCollar (ℓ.chainNewSupport ρ.treated) :=
-  H.hasCollar_chainNewUnion.mono (union_subset_union_left ℓ.support_subset_supportPlus)
+  hρ.hasCollar_chainNewSupport hL
 
 /-- **A continuation of `U_n` has the bounds `eq:base-setting` on `W⁺ ∪ 𝒵`** (Core, `thm:support`
 for the new sequence): `U_n` lies in `𝔘_{W⁺ ∪ 𝒵}(a^v_0)` (`isMinimal_chainNewMember`); these are
