@@ -45,6 +45,9 @@ for the run of a tube on the tori of the chain `𝔗_∞` and pins the ratios an
 * `RGConstruction.IsChainLoopAt`: the loops whose torus is a torus of the chain at every step.
 * `RGConstruction.HasRunRecoveredStepFactorsAt`: on the loops of the chain,
   `HasRecoveredStepFactorsAt` with the ratios and the units of the run.
+* `ParameterConstants.ChainRun.recoveredStepFactor`: the step factor recovered from the words of
+  the run (`eq:recover-step`), which the predicate makes the step factor of the construction
+  (`RGConstruction.HasRunRecoveredStepFactorsAt.stepFactor_eq`).
 
 ## Main statements
 
@@ -422,6 +425,28 @@ theorem squareUnit_pos (tube : Tube PC.toTubeClass) (K j : ℕ) : 0 < PC.squareU
 
 end ParameterConstants
 
+namespace ParameterConstants.ChainRun
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {L : ℕ} [NeZero L]
+  {PC : ParameterConstants L} {tube : Tube PC.toTubeClass} {K : ℕ}
+
+/-- **The step factor recovered from the words of the run** ([WL] `eq:recover-step` and the
+paragraph before it): for a loop `C` read at the level `q` and the step `j + 1`, the factor
+`e^{A(C)} lim_m D(L^m C, L^m T) (e^{A(C)})^{-L^m}` recovered (`LoopFunctional.recoveredStepFactor`)
+from the ratios `D` of the words of the run of the orders `j + 1` and `j` (`wordRatio`), on the
+loop read on the lattice of the step `j` (`L^{K-q-j}` times finer than that of the level `q`), with
+the squares of the unit `d = L⁴ M R_j` (`ParameterConstants.squareUnit`).  It depends on the loop,
+the representation and the run, and not on a torus or a term.  The step factors of an RG
+construction are these on the loops of the tori of the chain when
+`RGConstruction.HasRunRecoveredStepFactorsAt` holds
+(`RGConstruction.HasRunRecoveredStepFactorsAt.stepFactor_eq`). -/
+def recoveredStepFactor (R : PC.ChainRun G tube K) (q j : ℕ) {n : ℕ} [NeZero n] (C : Loop n)
+    (π : Irrep G) : ℂ :=
+  (R.wordRatio π j).recoveredStepFactor L (PC.squareUnit tube K (j + 1)) (L ^ (K - q - j) * n)
+    (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))
+
+end ParameterConstants.ChainRun
+
 /-! ### The step factors recovered from the words of the run -/
 
 namespace RGConstruction
@@ -459,6 +484,16 @@ def HasRunRecoveredStepFactorsAt (rg : RGConstruction G L) (R : PC.ChainRun G tu
   rg.IsChainLoopAt tube K q n →
     rg.HasRecoveredStepFactorsAt (fun _ _ π j ↦ R.wordRatio π j)
       (fun _ _ j ↦ PC.squareUnit tube K j) K q tube.gbar C π
+
+/-- **The step factors are those recovered from the words of the run**
+(`ParameterConstants.ChainRun.recoveredStepFactor`) at the steps `j + 1 ≤ K - j_q`, on a loop of
+the tori of the chain. -/
+theorem HasRunRecoveredStepFactorsAt.stepFactor_eq {rg : RGConstruction G L}
+    {R : PC.ChainRun G tube K} {q n : ℕ} [NeZero n] {C : Loop n} {π : Irrep G}
+    (h : rg.HasRunRecoveredStepFactorsAt R q C π) (hC : rg.IsChainLoopAt tube K q n) {j : ℕ}
+    (hj : j < K - rg.stoppingIndex tube.gbar q) :
+    rg.stepFactor K q tube.gbar j C π = R.recoveredStepFactor q j C π :=
+  h hC j hj
 
 end RGConstruction
 

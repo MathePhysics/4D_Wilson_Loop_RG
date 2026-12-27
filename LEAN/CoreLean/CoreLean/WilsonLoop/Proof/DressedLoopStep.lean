@@ -15,8 +15,13 @@ that form.
 
 ## Main statements
 
-* `ParameterConstants.TubeSetting.exists_isDressedLoop_nextFactor`: **[WL] `thm:inductive-step`**,
-  structural part, on the terms of `𝐑 F_{n+1} T ϱ^h_n` (`sorry`).
+* `ParameterConstants.TubeSetting.exists_isDressedLoop_nextFactor_recoveredStepFactor`: **[WL]
+  `thm:inductive-step`**, structural part, on the terms of `𝐑 F_{n+1} T ϱ^h_n`, with the step
+  factors recovered from the words of the run (`sorry`).
+* `ParameterConstants.TubeSetting.ensembleStepFactor_succ_eq_recovered`: the step factors of the
+  construction are the recovered ones (`eq:recover-step`).
+* `ParameterConstants.TubeSetting.exists_isDressedLoop_nextFactor`: the same with the step factors
+  of the construction.
 * `ParameterConstants.TubeSetting.exists_isEnsembleDressedAt_succ`: **[WL] `thm:inductive-step`**,
   structural part, from the above.
 * `ParameterConstants.TubeSetting.exists_isEnsembleDressedAt`: **[WL] `cor:dressed-every-step`**,
@@ -32,11 +37,21 @@ that form.
   normalisation of the step alone, which the step factors of a general RG construction do not
   determine; the bounds before the operation are
   `ParameterConstants.TubeSetting.runBoundsBeforeOperation`.
+* **The normalisation is recovered.**  The inductive step is stated with the step factor
+  `κ_{n+1}(C, χ)` recovered from the words of the run
+  (`ParameterConstants.ChainRun.recoveredStepFactor`, [WL] `eq:recover-step`), a number which the
+  run determines, and not with coefficients per traversal and per corner quantified existentially
+  ([WL] `def:step-factor`): by `thm:flat-part` and `prop:r-flat-part` the recovered factor is the
+  exponential of the flat exponent of those coefficients
+  (`LoopFunctional.IsFlatFactorisation.recoveredStepFactor_eq`).  The step factors of an RG
+  construction whose factors are recovered from the run are then those of the statement, with no
+  further hypothesis (`RGConstruction.HasRunRecoveredStepFactorsAt.stepFactor_eq`).
 
 ## References
 
 * [WL] `thm:inductive-step`, `cor:dressed-every-step`, `eq:carried-step`, `def:step-factor`,
-  `prop:r-flat-part`, `sec:large-field-step`, `sec:assembly`.
+  `eq:recover-step`, `sec:normalisation`, `prop:r-flat-part`, `sec:large-field-step`,
+  `sec:assembly`.
 * Supplement `S-prop:ensemble-operation`, `S-prop:operation-groups`.
 -/
 
@@ -58,13 +73,45 @@ namespace ParameterConstants.TubeSetting
 
 variable {L : ℕ}
 
-/-- **[WL] `thm:inductive-step`, term by term on `𝐑 F_{n+1} T ϱ^h_n`** (`sorry`): the statement
-of `exists_isEnsembleDressedAt_succ` (see there for the constants, the order of the choices and
-the hypotheses), with its conclusion read on the terms of the density `𝐑 F_{n+1} T ϱ^h_n` of the
-run (`isEnsembleDressedAt_succ_iff`): on every term `(j, r, ρ)`, the factor which the
-`𝐑`-operation of the step `n + 1` carries (`Density.rCoreMeanFactorOn`) from the factor which the
-step carries (`Density.stepOptFactor`) from the loop of the step `n` is a dressed loop of the step
-`n + 1` with the bounds of the run and the normalisation `κ^{(n)} Π_i κ_{n+1}(C_i, χ_i)`.
+/-- **The normalisation of the step `n + 1` with the recovered step factors** ([WL]
+`eq:recover-step`, `sec:normalisation`): if the step factors of `rg` are those recovered from the
+words of the run on the loops of an ensemble on the tori of the chain
+(`RGConstruction.HasRunRecoveredStepFactorsAt`), then at a step `n + 1 ≤ K - j_q`,
+`κ^{(n+1)} = κ^{(n)} Π_i κ_{n+1}(C_i, χ_i)` with the recovered factors
+(`ParameterConstants.ChainRun.recoveredStepFactor`). -/
+theorem ensembleStepFactor_succ_eq_recovered {PC : ParameterConstants L} (S : PC.TubeSetting)
+    [NeZero L] {tube : Tube PC.toTubeClass} {K : ℕ} (rg : RGConstruction G L)
+    (R : PC.ChainRun G tube K) (hS : S.tube = tube ∧ S.K = K) {q : ℕ}
+    (E : Ensemble (S.cubeSystem.cellNum (S.K - q)) G)
+    (hC : rg.IsChainLoopAt tube K q (S.cubeSystem.cellNum (S.K - q)))
+    (hκ : ∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt R q p.1 p.2) {n : ℕ}
+    (hn : n < K - rg.stoppingIndex tube.gbar q) :
+    rg.ensembleStepFactor S.K q S.tube.gbar E (n + 1) =
+      rg.ensembleStepFactor S.K q S.tube.gbar E n *
+        (E.loops.map fun p ↦ R.recoveredStepFactor q n p.1 p.2).prod := by
+  obtain ⟨rfl, rfl⟩ := hS
+  rw [RGConstruction.ensembleStepFactor_succ]
+  congr 2
+  exact List.map_congr_left fun p hp ↦ (hκ p hp).stepFactor_eq hC hn
+
+/-- **[WL] `thm:inductive-step`, term by term on `𝐑 F_{n+1} T ϱ^h_n`, with the step factors
+recovered from the words** (`sorry`): under the hypotheses of `exists_isEnsembleDressedAt_succ`
+(see there for the constants, the order of the choices and the hypotheses) except the recovery of
+the step factors of `rg`, on every term `(j, r, ρ)` of the density `𝐑 F_{n+1} T ϱ^h_n` of the run,
+the factor which the `𝐑`-operation of the step `n + 1` carries (`Density.rCoreMeanFactorOn`) from
+the factor which the step carries (`Density.stepOptFactor`) from the loop of the step `n` is a
+dressed loop of the step `n + 1` with the bounds of the run and the normalisation
+`κ^{(n)} Π_i κ_{n+1}(C_i, χ_i)`, where `κ_{n+1}(C_i, χ_i)` is the step factor recovered from the
+words of the run (`ParameterConstants.ChainRun.recoveredStepFactor`, [WL] `eq:recover-step`).
+
+**The normalisation.**  [WL] `def:step-factor` defines `κ_{n+1}(C, χ) = exp(Σ_v N_v(C) m_v +
+Σ_c z_{v_c,w_c})` with coefficients per traversal and per corner which depend on neither the loop,
+the term nor the torus (`StepCoefficients`), and the paragraph before `eq:recover-step` reads it off
+the words of the run (`thm:flat-part`, `prop:r-flat-part`: the ratios of the words factorise with
+these coefficients, `LoopFunctional.IsFlatFactorisation.recoveredStepFactor_eq`).  The recovered
+factor is that number, determined by the run, so that no coefficients are quantified here; the
+identification with the step factors of an RG construction is
+`RGConstruction.HasRunRecoveredStepFactorsAt.stepFactor_eq` (`sec:normalisation`).
 
 [WL] proves it in `sec:inductive-class`, through the step of the Core (`thm:step-identity`,
 `thm:step-density`; [WL] `sec:evaluation-point` to `sec:assembly`) and the operation
@@ -80,7 +127,7 @@ the constant `C_𝐑` of Supplement `S-prop:operation-groups`(iv), and `eq:cross
 the constants `C^R_E`, `C^{𝐑×}_E` of the remainders of the operation.  The Supplement lets `C_𝐑`
 depend "on the constants of the construction, of the class, and on `Λ_*`", and [WL]
 `app:constants` does not place `C^𝐑_cr` in the order (`DressedRunConstants.CRcr`). -/
-theorem exists_isDressedLoop_nextFactor [NeZero L] (C : PreCouplingConstants L)
+theorem exists_isDressedLoop_nextFactor_recoveredStepFactor [NeZero L] (C : PreCouplingConstants L)
     (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λstar : ℝ) (hΛ : 2 ≤ Λstar)
     (hL : blockingThreshold Λstar ≤ L) :
@@ -96,7 +143,6 @@ theorem exists_isDressedLoop_nextFactor [NeZero L] (C : PreCouplingConstants L)
       γs E.repConst ^ (-2 : ℤ) ≤
         Z.setting.tube.stoppingCouplingInvSq (rg.stoppingIndex Z.gbar q) →
       rg.IsChainLoopAt Z.tube Z.K q (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) →
-      (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
       ∀ (hG : G.LieInput) (n : ℕ) (h : n + 1 ≤ Z.k),
         Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q hq.le E hG n
             (Nat.le_of_succ_le h) →
@@ -110,7 +156,7 @@ theorem exists_isDressedLoop_nextFactor [NeZero L] (C : PreCouplingConstants L)
             (Z.setting.runBounds (c E.repConst) Z.run.x E (n + 1))
             (Z.setting.cubeSystem.toScales.spacing 0 : ℂ) hG
             (rg.ensembleStepFactor Z.setting.K q Z.setting.tube.gbar E n *
-              (E.loops.map fun p ↦ rg.stepFactor Z.setting.K q Z.setting.tube.gbar n p.1 p.2).prod)
+              (E.loops.map fun p ↦ Z.run.recoveredStepFactor q n p.1 p.2).prod)
             ((Z.run.runData ⟨Z.setting, Z.setting_eq⟩).nextFactor
               (Z.setting.historyForm (Z.run.runData ⟨Z.setting, Z.setting_eq⟩) Z.run.β Z.run.x n
                 (Nat.le_of_succ_le h))
@@ -175,6 +221,65 @@ theorem exists_isDressedLoop_nextFactor [NeZero L] (C : PreCouplingConstants L)
   -- (`eq:cross-bound`, `prop:r-flat-part`).
   have _ := @runBoundsBeforeOperation
   sorry
+
+/-- **[WL] `thm:inductive-step`, term by term on `𝐑 F_{n+1} T ϱ^h_n`**: the statement of
+`exists_isEnsembleDressedAt_succ`, with its conclusion read on the terms of the density
+`𝐑 F_{n+1} T ϱ^h_n` of the run (`isEnsembleDressedAt_succ_iff`): on every term `(j, r, ρ)`, the
+factor which the `𝐑`-operation of the step `n + 1` carries from the factor which the step carries
+from the loop of the step `n` is a dressed loop of the step `n + 1` with the bounds of the run and
+the normalisation `κ^{(n)} Π_i κ_{n+1}(C_i, χ_i)` of the step factors of `rg`.  It is
+`exists_isDressedLoop_nextFactor_recoveredStepFactor`, whose normalisation is that of the step
+factors recovered from the words of the run, which are those of `rg`
+(`ensembleStepFactor_succ_eq_recovered`, [WL] `eq:recover-step`). -/
+theorem exists_isDressedLoop_nextFactor [NeZero L] (C : PreCouplingConstants L)
+    (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
+    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λstar : ℝ) (hΛ : 2 ≤ Λstar)
+    (hL : blockingThreshold Λstar ≤ L) :
+    ∃ (γs : StoppingCouplingBound) (c : ℝ → DressedRunConstants Λstar C.A₁ C.p₀),
+      MonotoneOn c (Set.Ici 0) ∧
+      ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (rg : RGConstruction G L)
+        (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc), Z.IsFlow →
+      ∀ (q : ℕ) (hq : Z.setting.IsLevel q),
+      rg.stoppingIndex Z.gbar q =
+        ((C.toParameterConstants γ hγ).stoppingDataOf Z.setting.tube).stoppingIndex Z.gbar q →
+      Z.k ≤ Z.setting.K - rg.stoppingIndex Z.gbar q →
+      ∀ E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G, E.Admissible Λstar →
+      γs E.repConst ^ (-2 : ℤ) ≤
+        Z.setting.tube.stoppingCouplingInvSq (rg.stoppingIndex Z.gbar q) →
+      rg.IsChainLoopAt Z.tube Z.K q (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) →
+      (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
+      ∀ (hG : G.LieInput) (n : ℕ) (h : n + 1 ≤ Z.k),
+        Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q hq.le E hG n
+            (Nat.le_of_succ_le h) →
+          ∀ p, IsDressedLoop (((Z.run.runData ⟨Z.setting, Z.setting_eq⟩).next
+              (Z.setting.historyForm (Z.run.runData ⟨Z.setting, Z.setting_eq⟩) Z.run.β Z.run.x n
+                (Nat.le_of_succ_le h)) h
+              (Z.setting.historyMarks (Z.run.runData ⟨Z.setting, Z.setting_eq⟩) Z.run.β Z.run.x n
+                (Nat.le_of_succ_le h)) (historyCoeff Z.run.β Z.run.x n)).term p)
+            (fun c ↦ E.loops[c].2.toUnitaryRep) (Z.setting.loopPath hq.le E)
+            (c E.repConst).toDressedLoopConstants
+            (Z.setting.runBounds (c E.repConst) Z.run.x E (n + 1))
+            (Z.setting.cubeSystem.toScales.spacing 0 : ℂ) hG
+            (rg.ensembleStepFactor Z.setting.K q Z.setting.tube.gbar E n *
+              (E.loops.map fun p ↦ rg.stepFactor Z.setting.K q Z.setting.tube.gbar n p.1 p.2).prod)
+            ((Z.run.runData ⟨Z.setting, Z.setting_eq⟩).nextFactor
+              (Z.setting.historyForm (Z.run.runData ⟨Z.setting, Z.setting_eq⟩) Z.run.β Z.run.x n
+                (Nat.le_of_succ_le h))
+              (Z.setting.carriedLoop (Z.run.runData ⟨Z.setting, Z.setting_eq⟩) Z.run.β Z.run.x
+                (Z.setting.ensembleObservable hq.le E)
+                (Z.setting.measurable_ensembleObservable hq.le E) n (Nat.le_of_succ_le h)) h
+              (Z.setting.historyMarks (Z.run.runData ⟨Z.setting, Z.setting_eq⟩) Z.run.β Z.run.x n
+                (Nat.le_of_succ_le h)) (historyCoeff Z.run.β Z.run.x n) p) := by
+  obtain ⟨γs, c, hmono, hc⟩ :=
+    exists_isDressedLoop_nextFactor_recoveredStepFactor C hC P eMc O Hc Λstar hΛ hL
+  refine ⟨γs, c, hmono, ?_⟩
+  filter_upwards [hc] with γ hc hγ rg Z hflow q hq hjq hk E hE hγq hloop hκ hG n h hn
+  have hn' : n < Z.K - rg.stoppingIndex Z.tube.gbar q := by
+    rw [← Z.setting_K, ← Z.setting_tube]
+    exact Nat.lt_of_succ_le (h.trans hk)
+  rw [← RGConstruction.ensembleStepFactor_succ,
+    Z.setting.ensembleStepFactor_succ_eq_recovered rg Z.run Z.setting_eq E hloop hκ hn']
+  exact hc hγ rg Z hflow q hq hjq hk E hE hγq hloop hG n h hn
 
 /-- **[WL] `thm:inductive-step`, the inductive step, structural part** (`sorry`): for the constants
 `C` of the construction chosen before `γ` whose exponents satisfy the conditions of stage 0 of [WL]
