@@ -27,6 +27,7 @@ public import CoreLean.WilsonLoop.Core.BoxPlaquettes
 public import CoreLean.WilsonLoop.Core.BoxShellActionGradient
 public import CoreLean.WilsonLoop.Core.CascadeComponents
 public import CoreLean.WilsonLoop.Core.CentreComparison
+public import CoreLean.WilsonLoop.Core.CentredMinimiserPairBound
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
 public import CoreLean.WilsonLoop.Core.ChainCentreArgument
