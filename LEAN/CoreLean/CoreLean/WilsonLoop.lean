@@ -65,6 +65,7 @@ public import CoreLean.WilsonLoop.Core.AveragesRegularData
 public import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
 public import CoreLean.WilsonLoop.Core.AwayFromOldPlaquettes
 public import CoreLean.WilsonLoop.Core.AwayFromOldRegion
+public import CoreLean.WilsonLoop.Core.AwayFromOldStageAction
 public import CoreLean.WilsonLoop.Core.AxialAveragesCompare
 public import CoreLean.WilsonLoop.Core.AxialGauge
 public import CoreLean.WilsonLoop.Core.AxialGaugeClosed
@@ -1484,6 +1485,7 @@ public import CoreLean.WilsonLoop.Core.OldRegionFields
 public import CoreLean.WilsonLoop.Core.OldRegionLabelAction
 public import CoreLean.WilsonLoop.Core.OldRegionLabelData
 public import CoreLean.WilsonLoop.Core.OldRegionRowGrowth
+public import CoreLean.WilsonLoop.Core.OldRegionStageAction
 public import CoreLean.WilsonLoop.Core.OldRegionStageLayers
 public import CoreLean.WilsonLoop.Core.OldRegionStages
 public import CoreLean.WilsonLoop.Core.OldRegionStepA
