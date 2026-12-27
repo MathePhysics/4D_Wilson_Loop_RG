@@ -2121,6 +2121,7 @@ public import CoreLean.WilsonLoop.Core.StepMoment
 public import CoreLean.WilsonLoop.Core.StepMomentContinuity
 public import CoreLean.WilsonLoop.Core.StepMomentDilation
 public import CoreLean.WilsonLoop.Core.StepMomentRate
+public import CoreLean.WilsonLoop.Core.StepMoveBprime
 public import CoreLean.WilsonLoop.Core.StepMoveComplex
 public import CoreLean.WilsonLoop.Core.StepMoveField
 public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
