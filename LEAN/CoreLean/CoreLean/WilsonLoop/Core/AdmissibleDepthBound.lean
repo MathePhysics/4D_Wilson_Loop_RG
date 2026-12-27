@@ -16,8 +16,12 @@ with `L^{N'} ≥ x^ν`.  So `N(n) ≤ C (1 + log x)` at small couplings (the pro
 
 * `ParameterSystem.IsAdmissible.log_ref_le_add`: `log ĝ_l⁻² ≤ log ĝ_n⁻² + log (2 (n - l))`.
 * `AdmissibleConstants.eventually_pow_depth_le`: `L^{N(n)} ≤ 2^r L³ x^{r + |ν|}` at small couplings.
+* `AdmissibleConstants.exists_eventually_pow_depth_succ_le` bounds `K^{N(n)+1}` by a power of
+  `x` for each fixed `K ≥ 1`.
 * `AdmissibleConstants.eventually_mul_depth_le_rpow`: `c N(n) ≤ x^q` at small couplings, for every
   `c` and every `q > 0`.
+* `AdmissibleConstants.eventually_R_oldOrder_succ_le_mul` gives `R_{h+1} ≤ L R_n` for the old
+  order `h = n - N(n) < n` at small couplings.
 
 ## Implementation notes
 
@@ -27,7 +31,8 @@ depth of the stopping data.  Here it is proved for every admissible system.
 ## References
 
 * Core `def:admissible` (the remark after it), `lem:last-tests-conditions`,
-  `lem:component-sizes`(iv).  [WL] `lem:depth`(ii).
+  `lem:component-sizes`(i), (iv), `cor:label-data-orders`(iii), `prop:wilson-local-complex`.
+  [WL] `lem:depth`(ii).
 -/
 
 @[expose] public section
@@ -175,6 +180,40 @@ theorem eventually_pow_depth_le (hL : 1 < L) :
       _ = 1 * S.L ^ 3 * (1 * x ^ |a.depthExponent|) := by ring
       _ ≤ _ := by gcongr
 
+/-- The factor from the complex moves grows at most as a power of the logarithm
+(Core, `prop:wilson-local-complex`). Choose the exponent large enough to bound the powers
+in the depth and the volume as well. -/
+theorem exists_eventually_pow_depth_succ_le (hL : 1 < L) {K : ℝ} (hK : 1 ≤ K) :
+    ∃ s ≥ a.depthExponent, ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄,
+      S.IsAdmissible a ĝ → ĝ S.k ≤ γ → S.L = L → ∀ n ≤ S.k,
+        K ^ (S.depth a ĝ n + 1) ≤ (Real.log (ĝ n ^ (-2 : ℤ)) ^ s) ^ 2 := by
+  obtain ⟨m, hm⟩ := pow_unbounded_of_one_lt K (Nat.one_lt_cast.mpr hL : (1 : ℝ) < L)
+  have hr := a.two_le_r
+  set s := (a.r + |a.depthExponent| + 1) * (m + 1 : ℕ) with hs
+  have hs' : a.r + |a.depthExponent| + 1 ≤ s := by
+    rw [hs]
+    exact le_mul_of_one_le_right (by positivity) (by exact_mod_cast Nat.succ_pos m)
+  refine ⟨s, by linarith [le_abs_self a.depthExponent], ?_⟩
+  filter_upwards [a.eventually_pow_depth_le hL, a.eventually_forall_log_ref
+    ((eventually_ge_atTop K).and (eventually_ge_atTop (2 ^ a.r * (L : ℝ) ^ 3)))]
+    with γ hpow hlog S ĝ hS hg hSL n hn
+  obtain ⟨hKx, hLx⟩ := hlog hS hg n hn
+  set x := Real.log (ĝ n ^ (-2 : ℤ))
+  have hx := hK.trans hKx
+  have hx₀ := one_pos.trans_le hx
+  have hbase : (L : ℝ) ^ S.depth a ĝ n ≤ x ^ (a.r + |a.depthExponent| + 1) := by
+    rw [Real.rpow_add_one hx₀.ne', mul_comm]
+    exact (hpow hS hg hSL n hn).trans (mul_le_mul_of_nonneg_right hLx (by positivity))
+  rw [pow_succ, sq]
+  have hxy := Real.self_le_rpow_of_one_le hx (show 1 ≤ s by linarith [abs_nonneg a.depthExponent])
+  refine mul_le_mul ?_ (hKx.trans hxy) (by positivity) (by positivity)
+  calc K ^ S.depth a ĝ n ≤ ((L : ℝ) ^ m) ^ S.depth a ĝ n := by gcongr
+    _ = ((L : ℝ) ^ S.depth a ĝ n) ^ m := by rw [← pow_mul, ← pow_mul, mul_comm]
+    _ ≤ (x ^ (a.r + |a.depthExponent| + 1)) ^ (m + 1) := by
+      exact (pow_le_pow_right₀ (one_le_pow₀ (by exact_mod_cast hL.le)) (Nat.le_succ m)).trans
+        (pow_le_pow_left₀ (by positivity) hbase _)
+    _ = _ := by rw [hs, Real.rpow_mul_natCast hx₀.le]
+
 /-- **`c N(n) ≤ (log ĝ_n⁻²)^q` at small couplings**, for every real `c` and every `q > 0`: the depth
 of the operation is at most a logarithm of `log ĝ_n⁻²` (Core, the proof of
 `lem:last-tests-conditions`). -/
@@ -193,6 +232,49 @@ theorem eventually_mul_depth_le_rpow (hL : 1 < L) (c : ℝ) {q : ℝ} (hq : 0 < 
   exact mul_le_mul (le_abs_self c)
     (Real.natCast_le_logb_add_mul_logb hL' (by positivity) hx (hγ h hg hSL n hn))
     (Nat.cast_nonneg _) (abs_nonneg c)
+
+/-- **`R_{h+1} ≤ L R_n`** for the old order `h = n - N(n) < n` at small couplings (Core,
+`cor:label-data-orders`(iii), "`R_j ≤ LR_n` by rounding the radii to powers of `L`";
+`lem:component-sizes`(i)). -/
+theorem eventually_R_oldOrder_succ_le_mul (hL : 1 < L) :
+    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
+      ĝ S.k ≤ γ → S.L = L → ∀ n ≤ S.k, n - S.depth a ĝ n < n →
+        S.R (n - S.depth a ĝ n + 1) ≤ S.L * S.R n := by
+  have hr : 0 < a.r := two_pos.trans_le a.two_le_r
+  have hL' : (1 : ℝ) < L := by exact_mod_cast hL
+  obtain ⟨η, hη⟩ : ∃ η, η = (L : ℝ) ^ a.r⁻¹ - 1 := ⟨_, rfl⟩
+  have hη₀ : 0 < η := hη ▸ sub_pos.2 (Real.one_lt_rpow hL' (inv_pos.2 hr))
+  have hηr : (1 + η) ^ a.r = L := by
+    rw [hη, add_sub_cancel, ← Real.rpow_mul (by linarith), inv_mul_cancel₀ hr.ne', Real.rpow_one]
+  filter_upwards [a.eventually_mul_depth_le_rpow hL (2 / η) one_pos,
+    a.eventually_forall_log_ref (eventually_ge_atTop 1)] with γ hN hx S ĝ h hg hSL n hn hold
+  have hN := hN h hg hSL n hn
+  have hx := hx h hg n hn
+  rw [Real.rpow_one, div_mul_eq_mul_div, div_le_iff₀ hη₀] at hN
+  obtain ⟨l, hl⟩ : ∃ l, l = n - S.depth a ĝ n + 1 := ⟨_, rfl⟩
+  have hln : l ≤ n := by omega
+  rw [← hl]
+  have hlog : Real.log (ĝ l ^ (-2 : ℤ)) ≤ (1 + η) * Real.log (ĝ n ^ (-2 : ℤ)) := by
+    obtain rfl | hlt := hln.eq_or_lt
+    · nlinarith
+    · have h₁ := h.log_ref_le_add hlt hn
+      have h₂ : (0 : ℝ) < (n - l : ℕ) := by exact_mod_cast Nat.sub_pos_of_lt hlt
+      have h₃ := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < 2 * (n - l : ℕ))
+      have h₄ : ((n - l : ℕ) : ℝ) ≤ S.depth a ĝ n := by
+        exact_mod_cast (by omega : n - l ≤ S.depth a ĝ n)
+      linarith
+  have hR : (S.R n : ℝ) = (S.L : ℝ) ^ S.eR n := by simp [CubeSystem.R]
+  have key : (S.R l : ℝ) ≤ (S.L : ℝ) ^ (S.eR n + 1) := by
+    refine h.R_le_pow (hln.trans hn) ?_
+    calc Real.log (ĝ l ^ (-2 : ℤ)) ^ a.r ≤ ((1 + η) * Real.log (ĝ n ^ (-2 : ℤ))) ^ a.r := by
+          have := hx.trans (h.log_ref_anti hln hn)
+          gcongr
+      _ = S.L * Real.log (ĝ n ^ (-2 : ℤ)) ^ a.r := by
+          rw [Real.mul_rpow (by linarith) (by linarith), hηr, hSL]
+      _ ≤ S.L * S.R n := by gcongr; exact h.log_rpow_le_R hn
+      _ = _ := by rw [hR, pow_succ']
+  rw [pow_succ', ← hR] at key
+  exact_mod_cast key
 
 end AdmissibleConstants
 
