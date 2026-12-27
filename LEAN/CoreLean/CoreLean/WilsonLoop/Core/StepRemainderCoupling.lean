@@ -12,8 +12,9 @@ of the coupling. Its constant term is the logarithm of the Jacobian ratio.
 
 ## Main statements
 
-* `inv_smul_mem_fluctDomain_iff` identifies the closed domains of physical fields for
-  different positive couplings.
+* `smul_mem_fluctDomain_iff` gives the effect of scaling on the closed fluctuation
+  domain. In particular `inv_smul_mem_fluctDomain_iff` identifies the domains of
+  physical fields for different positive couplings.
 * `torusMovedField_inv_smul`, `torusGaugeFixing_inv_smul` and `torusJacobianRatio_inv_smul`
   reduce the geometric quantities at `(g, g⁻¹ • a)` to those at `(1, a)`.
 * `torusRemainder_inv_smul` separates the Jacobian term from the terms carrying the weight
@@ -53,13 +54,19 @@ variable {N : ℕ} {G : GaugeGroup N}
 
 /-! ### Physical fields -/
 
+/-- Scaling a fluctuation by `c` multiplies the coupling in the closed domain of Core
+`prop:coupling-continuity` by `|c|`, as in `fluctCutoff_smul` for the cut-off itself. -/
+theorem smul_mem_fluctDomain_iff {hG : G.LieInput} {ι : Type*} {g t c : ℝ}
+    {a : ι → LieSpace hG} :
+    c • a ∈ fluctDomain hG g t ↔ a ∈ fluctDomain hG (g * |c|) t := by
+  simp only [mem_fluctDomain, Pi.smul_apply, map_smul, norm_smul, Real.norm_eq_abs, mul_assoc]
+
 /-- The physical domain in Core `prop:coupling-continuity` is common to all positive couplings.
 In particular the boundary of the domain at the threshold `t` is included at each coupling. -/
 theorem inv_smul_mem_fluctDomain_iff {hG : G.LieInput} {ι : Type*} {g t : ℝ} (hg : 0 < g)
     {a : ι → LieSpace hG} :
     g⁻¹ • a ∈ fluctDomain hG g t ↔ a ∈ fluctDomain hG 1 t := by
-  simp only [mem_fluctDomain, Pi.smul_apply, map_smul, norm_smul, Real.norm_of_nonneg
-    (inv_nonneg.mpr hg.le), mul_inv_cancel_left₀ hg.ne', one_mul]
+  rw [smul_mem_fluctDomain_iff, abs_of_pos (inv_pos.mpr hg), mul_inv_cancel₀ hg.ne']
 
 variable [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
   {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {a₀v a₁v : ℝ}
