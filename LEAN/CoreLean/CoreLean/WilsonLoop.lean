@@ -1470,6 +1470,7 @@ public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains
 public import CoreLean.WilsonLoop.Core.LumpedActionBoxCount
 public import CoreLean.WilsonLoop.Core.LumpedActionCentre
+public import CoreLean.WilsonLoop.Core.LumpedActionCollar
 public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrder
 public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrderSum
 public import CoreLean.WilsonLoop.Core.LumpedActionPair
