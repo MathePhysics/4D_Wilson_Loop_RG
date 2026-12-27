@@ -770,6 +770,7 @@ theorem coreAttachments : True := by
   have _ := @Label.isWilsonData_one
   have _ := @MinimiserConstants.exists_norm_wilsonBox_sub_le
   have _ := @MinimiserConstants.exists_norm_wilsonFree_sub_le
+  have _ := @MinimiserConstants.exists_norm_wilsonOuter_sub_le
   -- the tests of the box imply the last tests (prop:last-tests), whose conditions hold at small
   -- couplings (lem:last-tests-conditions)
   have _ := @MinimiserConstants.eventually_exists_isLastTestsConstants
