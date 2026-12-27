@@ -1007,6 +1007,9 @@ theorem coreAttachments : True := by
   -- the frame of the second link (prop:second-configuration)
   have _ := @Label.AreSmallOld.exists_isSecondBoxes
   have _ := @Label.AreSmallOld.exists_isSecondFrame
+  -- the bounds (i) of the second link, and the field of the first link in its norms
+  have _ := @Label.AreSmallOld.IsFirstFrame.innerForm_le
+  have _ := @Label.AreSmallOld.IsFirstConfig.weightedUnitNorm_le
   trivial
 
 end CoreLean.WilsonLoop

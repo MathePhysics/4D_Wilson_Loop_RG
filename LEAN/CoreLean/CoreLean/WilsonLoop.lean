@@ -427,6 +427,8 @@ public import CoreLean.WilsonLoop.Core.ChainRegularPairs
 public import CoreLean.WilsonLoop.Core.ChainSecondBonds
 public import CoreLean.WilsonLoop.Core.ChainSecondFrame
 public import CoreLean.WilsonLoop.Core.ChainSecondLink
+public import CoreLean.WilsonLoop.Core.ChainSecondMove
+public import CoreLean.WilsonLoop.Core.ChainSecondNorm
 public import CoreLean.WilsonLoop.Core.ChainSecondSetting
 public import CoreLean.WilsonLoop.Core.ChainSeqOperatorsOne
 public import CoreLean.WilsonLoop.Core.ChainSequences

@@ -54,6 +54,29 @@ def IsInnerSite {m : ℕ} [NeZero m] (Λ : Finset (Site m)) (x : Site m) : Prop 
 variable {S : Scales} {G : GaugeGroup N} {n : ℕ} {β t : ℝ} {Λ : Finset (Site S.size)}
   {U : Config N S.size} {v : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {A : Form1 N S.size}
 
+section Congr
+
+variable {A' : Form1 N S.size} (hA : ∀ b ∈ bondsIn Λ, A' b.1 b.2 = A b.1 b.2) {x z : Site S.size}
+include hA
+
+private theorem gradU_congr_of_isInnerSite (hx : IsInnerSite Λ x) (i : Fin 4 × Fin 4) :
+    gradU (S.spacing 0 : ℂ) U A' i x = gradU (S.spacing 0 : ℂ) U A i x := by
+  simp only [gradU, Dfw]
+  rw [hA _ (hx i.2).1, hA _ ((hx i.2).2 i.1)]
+
+/-- `N(A; x)` reads the form `A` in `Λ` at an inner site `x`. -/
+theorem unitNorm_congr_of_isInnerSite (hx : IsInnerSite Λ x) (a : ℝ) :
+    unitNorm U A' a x = unitNorm U A a x := by
+  simp only [unitNorm, gradU_congr_of_isInnerSite hA hx]
+  rw [show (fun μ ↦ A' μ x) = fun μ ↦ A μ x from funext fun μ ↦ hA (μ, x) (hx μ).1]
+
+/-- The increment of the first differences reads the form in `Λ` at inner sites. -/
+theorem gradIncrement_congr_of_isInnerSite (hx : IsInnerSite Λ x) (hz : IsInnerSite Λ z)
+    (γ : List (Bond S.size)) : gradIncrement U A' x z γ = gradIncrement U A x z γ := by
+  simp only [gradIncrement, gradU_congr_of_isInnerSite hA hx, gradU_congr_of_isInnerSite hA hz]
+
+end Congr
+
 /-- **A gauge of a box in which the field is small** (Core, `prop:second-configuration`(b)), for the
 field `U` in the box `Λ`, in the unit `a_n`: `v` has its values in `G`, `U^v = e^{ia₀A}` on the
 bonds of `Λ` with a form `A` with values in `𝔤`, `a_n‖A‖` and `a_n‖A‖ + a_n²‖∇A‖` are at most `t`,
@@ -97,20 +120,14 @@ theorem const_mul (h : IsBoxFrame S G n β t Λ U v A) {g : GLN} (hg : g ∈ G.c
 theorem congr (h : IsBoxFrame S G n β t Λ U v A) {v' : Site S.size → GLN} {A' : Form1 N S.size}
     (hv : ∀ x ∈ Λ, v' x = v x) (hA : ∀ b ∈ bondsIn Λ, A' b.1 b.2 = A b.1 b.2) :
     IsBoxFrame S G n β t Λ U v' A' := by
-  have hgrad (x) (hx : IsInnerSite Λ x) (i : Fin 4 × Fin 4) :
-      gradU (S.spacing 0 : ℂ) 1 A' i x = gradU (S.spacing 0 : ℂ) 1 A i x := by
-    simp only [gradU, Dfw]
-    rw [hA _ (hx i.2).1, hA _ ((hx i.2).2 i.1)]
   refine ⟨fun x hx ↦ hv x hx ▸ h.gauge_mem x hx, fun b hb ↦ hA b hb ▸ h.form_mem b hb,
-    fun b hb ↦ ?_, fun b hb ↦ hA b hb ▸ h.norm_le b hb, fun x hx ↦ ?_,
+    fun b hb ↦ ?_, fun b hb ↦ hA b hb ▸ h.norm_le b hb,
+    fun x hx ↦ (unitNorm_congr_of_isInnerSite hA hx _).trans_le (h.unitNorm_le x hx),
     fun x z γ hx hz hγ hd ↦ ?_⟩
   · rw [hA b hb, ← h.gauge_eq b hb, Config.gauge, Config.gauge, hv _ (mem_bondsIn.1 hb).1,
       hv _ (mem_bondsIn.1 hb).2]
-  · refine Eq.trans_le ?_ (h.unitNorm_le x hx)
-    simp only [unitNorm, hgrad x hx]
-    rw [show (fun μ ↦ A' μ x) = fun μ ↦ A μ x from funext fun μ ↦ hA (μ, x) (hx μ).1]
-  · refine Eq.trans_le ?_ (h.gradIncrement_le x z γ hx hz hγ hd)
-    simp only [gradIncrement, hgrad x hx, hgrad z hz]
+  · rw [gradIncrement_congr_of_isInnerSite hA hx hz]
+    exact h.gradIncrement_le x z γ hx hz hγ hd
 
 variable [NeZero N] {Y B : Form1 N S.size} {p q : ℝ}
 
