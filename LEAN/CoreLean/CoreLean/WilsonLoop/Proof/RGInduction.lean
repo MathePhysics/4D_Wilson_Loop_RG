@@ -810,6 +810,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- third field of the chain (lem:cut-source), and lem:label-data-background hold at them
   have _ := @MinimiserConstants.exists_isChainNumbers
   have _ := @MinimiserConstants.IsExpansionNumbers.exists_isSmall
+  -- lem:label-data-complex for the last stage: its data at a complex pair move with the pair
+  have _ := @MinimiserConstants.IsBoxPairConstants.exists_isMoveOn_lastStageData
   -- the gauge of the boxes, reached in all components by a transformation which does not change the
   -- factors `Π^Θ_X` nor `U_n`, and moves the background of the term (prop:chain-regular, proof)
   have _ := @MinimiserConstants.IsStageFieldConstant.exists_gauge_boxes
