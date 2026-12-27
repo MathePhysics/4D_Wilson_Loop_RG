@@ -496,17 +496,15 @@ theorem coreAttachments : True := by
   -- lem:critical-expansion has the smallness of lem:admissible-explicit(iv) at these numbers
   have _ := @MinimiserConstants.IsExpansionNumbers.exists_isSmall
   -- lem:label-data-complex, with lem:label-data-real(i) for its real centre: the data and the
-  -- configurations of the label at a complex pair near a real one; and their holomorphy
+  -- configurations of the label at a complex pair near a real one
   have _ := @HasSupportMovedMinimiser.exists_labelData_complex_of_isRealFields
-  have _ := @HasSupportMovedMinimiser.exists_labelData_complex_analytic.{0}
   have _ := @Label.IsSmallOld.isNearRealFields_and_analyticAt
   -- cor:label-data-orders(i), with lem:label-data-real(ii) for the plaquettes of the real centre
   have _ := @HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le
   have _ := @Label.IsSmallOld.norm_quadraticTail_sub_zero_le  -- cor:label-data-orders(ii)
   have _ := @Scales.complexGaugeFixing_toConfig
-  -- cor:label-data-orders(iii), the move on layer j = h + m and the mean axial gauge at the centre
-  have _ := @Label.IsSmallOld.IsMovedStage.isStageDataMove
-  have _ := @Label.IsSmallOld.IsGaugeFixingCentre.of_isAxialGauge
+  -- cor:label-data-orders(iii), both real-centre bounds and the analytic family at each stage
+  have _ := @HasSupportMovedMinimiser.exists_isBoundedAnalyticStageFamily
   have _ := @Label.IsSmallOld.norm_complexGaugeFixing_pairLabelData_sub_le.{0}
   have _ := @Label.IsSmallOld.log_fluctJacobian_eq_realStageStep -- def:left-behind(K6)
   have _ := @Label.IsSmallOld.differentiableOn_logFluctJacobianAt.{0}

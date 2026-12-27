@@ -237,10 +237,9 @@ variable {hX hL 𝔫 Z B} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {W : E → ComplexData N C.toScales} {R ρ : ℝ} {b : ℕ → ℝ}
 
 /-- **One stage at fixed real coordinates** (Core, `cor:label-data-orders`(iii)).
-We assume the two bounds at the real centre. Their derivation from the plaquettes of
-`lem:label-data-real`(ii) remains open. The internal bond bound in `gaugeFixing` should follow
-using the axial gauge, and `nearTrivial` using `prop:unit-linearising`(iv). The mean transport
-identity follows from the mean axial gauge and mean chains (`IsGaugeFixingCentre.of_isAxialGauge`).
+`exists_isGaugeFixingCentre_isRealNearTrivial` derives both centre bounds from the plaquettes
+of `lem:label-data-real`(ii) at the next stage and the size of the coordinates. It uses the
+mean axial gauge for `gaugeFixing` and `prop:unit-linearising`(iv) for `nearTrivial`.
 The remaining fields express definedness, the move bound and holomorphy on the outer ball
 from `lem:label-data-complex`. -/
 structure IsBoundedAnalyticStageFamily (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
@@ -297,10 +296,9 @@ end IsBoundedAnalyticStageFamily
 /-- **Core `cor:label-data-orders`(iii), summed over the stages.** The terms in
 `def:left-behind`(K6) which vary with the outer field are the logarithm of the Jacobian
 and the negative gauge action. Here `B` denotes the real scaled coordinates `g_j B_j`.
-The real-centre bounds are assumed at each stage (`IsBoundedAnalyticStageFamily`).
-The remaining family hypotheses come from
-`HasSupportMovedMinimiser.exists_labelData_complex_analytic`. We make the smallness
-conditions on `γ`, the moves and the cutoffs explicit. -/
+At a real pair, `HasSupportMovedMinimiser.exists_isBoundedAnalyticStageFamily` supplies the
+family hypotheses at every stage. We make the smallness conditions on `γ`, the moves and
+the cutoffs explicit. -/
 theorem norm_sum_pairStage_sub_le
     (hs : s.IsAdmissible D C) (hγ : D.stageLogThreshold ≤ logInv D.γ)
     (hk : s.IsDepth D C n N₀ P.depth) (hg : ∀ j, P.oldOrder n ≤ j → j < n → 𝔫.g j = s.g j)

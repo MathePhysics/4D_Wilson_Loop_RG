@@ -61,6 +61,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataNewBackground
 public import CoreLean.WilsonLoop.Core.LabelDataReal
 public import CoreLean.WilsonLoop.Core.LabelDataOrders
 public import CoreLean.WilsonLoop.Core.LabelDataOrdersAction
+public import CoreLean.WilsonLoop.Core.LabelDataOrdersFamily
 public import CoreLean.WilsonLoop.Core.LabelDataOrdersGaugeFixing
 public import CoreLean.WilsonLoop.Core.LabelDataOrdersJacobian
 public import CoreLean.WilsonLoop.Core.LabelDataOrdersSum

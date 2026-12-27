@@ -452,8 +452,9 @@ private theorem norm_aTerm_pairLabelData_le {hm : P.oldOrder n + m < n}
 
 /-- The two local conclusions needed at the real centre for `cor:label-data-orders`(iii).
 `IsGaugeFixingCentre.of_isAxialGauge` proves `meanTrans_eq_one` from the axial gauge and
-the mean chains. It takes `norm_sub_one_le` as a hypothesis. Deriving this internal bond bound
-from the plaquettes of `lem:label-data-real`(ii) and the axial gauge remains open. -/
+the mean chains. `exists_isGaugeFixingCentre_isRealNearTrivial` supplies the internal bond
+bound `norm_sub_one_le` from the plaquettes of `lem:label-data-real`(ii) at the next stage,
+the axial gauge and the size of the stage coordinates. -/
 structure IsGaugeFixingCentre (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
     (Z : ℓ.RealCentre P X 𝔫.cubeTest.hG) (hm : P.oldOrder n + m < n) : Prop where
   /-- The average of the next configuration has trivial mean transports. -/
