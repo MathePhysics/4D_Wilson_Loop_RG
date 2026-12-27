@@ -260,6 +260,11 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- carriers) into the data of its constituents; `thm:size-bound` gives the convergence.
   have _ := @Finset.tsum_pairwise_eq_tsum_isCompatibleMergeFamily.{0, 0}
   have _ := @Finset.summable_pairwise_iff_isCompatibleMergeFamily.{0, 0}
+  -- `lem:coarse-cubes`: the domain of a group made at a step `j ≤ n`, a touch-connected union of
+  -- `N` cubes of `π_j`, has a diameter of at most `N M / L` and meets at most `625 (1 + N / L)`
+  -- cubes of `π_{n+1}`; this bounds the cube sets of the constituents (`lem:cube-set-sizes`(i)).
+  have _ := @CubeSystem.mul_dinf_le_of_isTouchConn
+  have _ := @CubeSystem.mul_card_meet_le_of_isTouchConn
   sorry
 
 /-- **[WL] `thm:inductive-step`, the inductive step, structural part**: for the constants

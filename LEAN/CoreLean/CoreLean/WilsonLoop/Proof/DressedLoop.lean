@@ -5,7 +5,7 @@ public import CoreLean.WilsonLoop.Core.CovariantInsertion
 public import CoreLean.WilsonLoop.Core.FamilyInsertions
 public import CoreLean.WilsonLoop.Core.LabelNoLargeFields
 public import CoreLean.WilsonLoop.Core.OuterVariables
-public import CoreLean.WilsonLoop.Core.TouchComponents
+public import CoreLean.WilsonLoop.Core.TouchConnected
 public import CoreLean.WilsonLoop.Proof.DressedLoopBounds
 
 /-!
@@ -29,7 +29,6 @@ species of the groups and the class are in `Proof/DressedLoopClass.lean`.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.Cubes.IsTouchConn`: a union of cubes connected through cubes which touch.
 * `CoreLean.WilsonLoop.CubeSystem.groupGrid`, `CoreLean.WilsonLoop.TermGroup`: the grid `π_{j+1}`
   of the step `j + 1 ≤ k`, and a group made at one of the steps `1, …, k` (`InsertionGroup`).
 * `CoreLean.WilsonLoop.GField.leadingWord`: the product `Π_c χ_c(U(γ_c))` of the leading words at
@@ -98,24 +97,6 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {Λ : ℝ}
-
-/-! ### Unions of cubes connected through touching cubes -/
-
-namespace Cubes
-
-variable {m : ℕ}
-
-/-- **A union of cubes connected through touching cubes** ([WL] `def:dressed-loop`(vii)): any two
-of its cubes are joined by a chain of its cubes in which consecutive ones have a point in common;
-in particular it is nonempty. -/
-def IsTouchConn (X : Finset (Fin 4 → ZMod m)) : Prop :=
-  ((touchGraph m).induce (X : Set (Fin 4 → ZMod m))).Connected
-
-theorem IsTouchConn.nonempty {X : Finset (Fin 4 → ZMod m)} (h : IsTouchConn X) : X.Nonempty := by
-  obtain ⟨c⟩ := SimpleGraph.Connected.nonempty h
-  exact ⟨c.1, c.2⟩
-
-end Cubes
 
 /-! ### The groups of a term -/
 
