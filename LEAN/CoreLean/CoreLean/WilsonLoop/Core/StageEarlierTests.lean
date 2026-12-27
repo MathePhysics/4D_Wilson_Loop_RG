@@ -26,12 +26,13 @@ from `lem:two-minimisers`(ii).  The statement is formed in `Core/PreparatoryTest
 * **What it rests on.**  The proof uses one statement without proof,
   `MinimiserConstants.eventually_exists_twoMinimisersComparison` (`lem:two-minimisers`(ii)).
   `lem:two-averages` and `lem:cube-comparison` are derived.
-* **The constants.**  With the numbers `K` of `thm:minimiser`: the rate `δ₂` of
-  `lem:localised-background`, decreased to that of `lem:two-averages`, is chosen before the block
-  size `M_c`; the rate of the proposition is `½ δ₂`.  After `M_c` come the numbers `Q` of
+* **The constants.**  For numbers `K` of `thm:minimiser`, the rates `δ₂` of
+  `lem:localised-background` and `δ'` of `lem:two-averages` are chosen before the block
+  size `M_c`. The proposition uses `½ min(δ₂, δ')`. After `M_c` come the numbers `Q` of
   `lem:localised-background`, the bound `a₀` of `a_⋆`, `K_pr` and `c_pr`.  They depend on these
   numbers and on `G`, `r_G` and `L`, and none of them on `a_⋆`, on which the Core lets `c_pr`
-  depend.
+  depend. The Core chooses `K_pr` before `M_c`. Here `Q.preparatoryConstant` uses `Q.Cc` and
+  `Q.K₃`, for which `eventually_exists_twoMinimisersComparison` gives no uniform bound in `M_c`.
 
 ## References
 

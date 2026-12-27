@@ -20,8 +20,9 @@ scales `j` and `j + 1` in the part of `X` which the stage treats.  Its condition
 `eq:preparatory-conditions`, hold at small couplings, and `prop:preparatory` is the proposition for
 such couplings.
 
-This file forms the statement of the first (`MinimiserConstants.IsPreparatoryConstants`), proved in
-`Core/StageEarlierTests.lean`, and proves the second from it.
+This file states the first proposition (`MinimiserConstants.IsPreparatoryConstants`), proved in
+`Core/StageEarlierTests.lean`, and deduces its conclusions at small couplings. Identifying the
+factors carried by the label with these tests at their stage fields remains to be done.
 
 ## Main definitions
 
@@ -35,7 +36,8 @@ This file forms the statement of the first (`MinimiserConstants.IsPreparatoryCon
 ## Main statements
 
 * `AdmissibleConstants.exists_isPreparatorySmall`: `eq:preparatory-conditions` at small couplings.
-* `MinimiserConstants.IsPreparatoryConstants.exists_earlierTestsPass`: `prop:preparatory`.
+* `MinimiserConstants.IsPreparatoryConstants.exists_earlierTestsPass`: `prop:preparatory` in the
+  form of the conclusions of `prop:preparatory-tests`.
 
 ## Implementation notes
 
@@ -283,9 +285,9 @@ theorem AdmissibleConstants.exists_isPreparatorySmall (a : AdmissibleConstants) 
     rw [AdmissibleConstants.cascadeBackgroundThreshold_eq_couplingThreshold hg₁.1 hg₁.2, hL]
     exact h₀
 
-/-- **The factors which a stage removes** (Core, `prop:preparatory`): `prop:preparatory-tests` with
-the conditions on the numbers replaced by the smallness of the couplings.  For numbers at which that
-proposition holds (`IsPreparatoryConstants`), constants `a` of `def:admissible` with `p₀ ≥ 0` and
+/-- **Core `prop:preparatory` in the form of the conclusions of `prop:preparatory-tests`.**
+Small couplings ensure `eq:preparatory-conditions`. For numbers satisfying
+`IsPreparatoryConstants`, constants `a` of `def:admissible` with `p₀ ≥ 0` and
 `β > 0` there is `γ₀ > 0`, which does not depend on the block size `M`, such that for `ĝ_k ≤ γ₀`,
 an admissible system with `κ_s ≤ ¼ β`, and the operation with the thresholds `δ'_i` and the depth of
 `def:admissible`, the conclusions `EarlierTestsPass` hold at all data and outer variables at which
