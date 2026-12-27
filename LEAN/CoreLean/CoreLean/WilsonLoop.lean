@@ -1314,6 +1314,7 @@ public import CoreLean.WilsonLoop.Core.LocalisationAdmissible
 public import CoreLean.WilsonLoop.Core.LocalisationExpansion
 public import CoreLean.WilsonLoop.Core.LocalisationFamilies
 public import CoreLean.WilsonLoop.Core.LocalisationField
+public import CoreLean.WilsonLoop.Core.LocalisationFieldCubeTerms
 public import CoreLean.WilsonLoop.Core.LocalisationGrid
 public import CoreLean.WilsonLoop.Core.LocalisationGroups
 public import CoreLean.WilsonLoop.Core.LocalisationLocality
