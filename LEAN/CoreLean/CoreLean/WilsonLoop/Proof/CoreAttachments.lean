@@ -770,8 +770,9 @@ theorem coreAttachments : True := by
   -- lem:wilson-tail at a real pair, for prop:lumped-real.
   have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds
   -- its hypotheses hold at the new background of the terms of the runs, for small couplings
-  -- (lem:component-hypotheses(ii)), with the value of the Wilson part (lem:wilson-part)
-  have _ := @ZeroCouplingSetting.exists_eventually_exists_isWLRun_hasWilsonTailTerms
+  -- (lem:component-hypotheses(ii)), with the value of the Wilson part (lem:wilson-part), and all
+  -- the constants can be chosen together (sec:constants)
+  have _ := @ZeroCouplingSetting.eventually_exists_hasWilsonTailRuns
   -- the fields of the new term satisfy the tests which it asks of the field after the operation,
   -- and the new background has the bound (E1) of its plaquettes there (prop:history-regular(ii))
   have _ := @DensityTerm.ComponentForm.ROperationData.isTestedOperationField_smul
