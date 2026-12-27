@@ -69,12 +69,15 @@ open Blocks
 
 variable {N : ℕ}
 
-/-- **`(4 M_c + 3) a_h + ½ M R_h a_h ≤ M R_{h+1} a_{h+1}`**, twice, for `M ≥ L² M_c` and `L ≥ 28`
-(Core, the proof of `lem:last-tests-supports`(iii)). -/
-theorem CubeSystem.two_mul_four_mul_add_le (C : CubeSystem) {eMc : ℕ} (hL : 28 ≤ C.L)
-    (heMc : eMc + 2 ≤ C.eM) {h : ℕ} (hh : h + 1 ≤ C.k) :
-    2 * ((4 * C.L ^ eMc + 3) * C.L ^ h) + C.M * C.R h * C.L ^ h ≤
+/-- The distance bound `(4 M_c + 2) a_h` for a boundary bond, one spacing `a_h` and
+half a side `½ M R_h a_h` fit in `M R_{h+1} a_{h+1}` (Core, `lem:last-tests-supports`(iii)).
+In units of half the fine spacing `a₀ / 2`, one spacing is `2 L^h` and half a side is
+`M R_h L^h`. -/
+theorem CubeSystem.two_mul_add_M_mul_R_mul_pow_le_two_mul_succ (C : CubeSystem) {eMc : ℕ}
+    (hL : 28 ≤ C.L) (heMc : eMc + 2 ≤ C.eM) {h : ℕ} (hh : h + 1 ≤ C.k) :
+    2 * ((4 * C.L ^ eMc + 2) * C.L ^ h + C.L ^ h) + C.M * C.R h * C.L ^ h ≤
       2 * (C.M * C.R (h + 1) * C.L ^ (h + 1)) := by
+  rw [← Nat.succ_mul]
   have h₁ := C.M_mul_R_mul_pow_le (Nat.le_succ h) hh
   have hR : 1 ≤ C.R (h + 1) * C.L := Nat.mul_pos (Nat.one_le_pow _ _ C.L_pos) C.L_pos
   have hc : 1 ≤ C.L ^ eMc := Nat.one_le_pow _ _ C.L_pos
@@ -86,17 +89,7 @@ theorem CubeSystem.two_mul_four_mul_add_le (C : CubeSystem) {eMc : ℕ} (hL : 28
     calc 2 * ((4 * C.L ^ eMc + 3) * C.L ^ h) = 2 * (4 * C.L ^ eMc + 3) * 1 * C.L ^ h := by ring
       _ ≤ C.M * (C.R (h + 1) * C.L) * C.L ^ h := by gcongr; omega
       _ = C.M * C.R (h + 1) * C.L ^ (h + 1) := by ring
-  rw [Nat.succ_eq_add_one] at h₁
-  omega
-
-/-- The boundary rim and one spacing leave half the required separation
-(Core, `lem:last-tests-supports`(iii)), in units of half the fine spacing. -/
-theorem CubeSystem.boundaryRim_add_le (C : CubeSystem) {eMc : ℕ} (hL : 28 ≤ C.L)
-    (heMc : eMc + 2 ≤ C.eM) {h : ℕ} (hh : h + 1 ≤ C.k) :
-    2 * ((4 * C.L ^ eMc + 2) * C.L ^ h + C.L ^ h) + C.M * C.R h * C.L ^ h ≤
-      2 * (C.M * C.R (h + 1) * C.L ^ (h + 1)) := by
-  rw [← Nat.succ_mul]
-  exact C.two_mul_four_mul_add_le hL heMc hh
+  exact (Nat.add_le_add h₂ h₁).trans_eq (two_mul _).symm
 
 /-- The cubes of `𝗋_{h+1}` have at least three times the side of the blocks `B^h`. -/
 theorem CubeSystem.three_mul_pow_le_r_side {C : CubeSystem} (hL : 28 ≤ C.L) {h : ℕ}
@@ -381,7 +374,8 @@ theorem mem_layerBonds_or_isBoundaryBond_boxHalfSeq
     refine mem_inter.2 ⟨mem_sdiff.2 ⟨hx₃, fun hx₂ ↦ ?_⟩, hx'⟩
     obtain ⟨w, hw, hxw⟩ := mem_siteNbhd.1 hx'
     have h₁ := distGE_oldNbhd (ℓ := ℓ) (X := X) hn 2 1 x hx₂ w hw
-    have h₂ := C.boundaryRim_add_le hL 𝔫.eMc_add_two_le (hn.trans_le ℓ.ord_le)
+    have h₂ := C.two_mul_add_M_mul_R_mul_pow_le_two_mul_succ hL 𝔫.eMc_add_two_le
+      (hn.trans_le ℓ.ord_le)
     have h₃ := pow_pos C.L_pos (P.oldOrder n)
     omega
   · rw [boxHalfSeq, DomainSeq.localisedSeq_Ω_of_le hj]
@@ -418,7 +412,8 @@ theorem mem_layerBonds_or_isBoundaryBond_boxHoleSeq
   refine mem_inter.2 ⟨mem_sdiff.2 ⟨by_contra fun hx₂ ↦ ?_, mem_compl.1 (mem_inter.1 hxY).2⟩, hx'⟩
   obtain ⟨w, hw, hxw⟩ := mem_siteNbhd.1 hx'
   have h₁ := distGE_oldNbhd (ℓ := ℓ) (X := X) hn 1 1 w hw x (mem_compl.2 hx₂)
-  have h₂ := C.boundaryRim_add_le hL 𝔫.eMc_add_two_le (hn.trans_le ℓ.ord_le)
+  have h₂ := C.two_mul_add_M_mul_R_mul_pow_le_two_mul_succ hL 𝔫.eMc_add_two_le
+    (hn.trans_le ℓ.ord_le)
   have h₃ := pow_pos C.L_pos (P.oldOrder n)
   rw [dinf_comm] at h₁
   omega
@@ -442,7 +437,8 @@ theorem le_siteDist_boxHalfSeq (hx : x ∈ ℓ.oldNbhd X (P.oldOrder n) 2)
   have hn := hX.oldOrder_lt
   obtain ⟨w, hw, hyw⟩ := mem_siteNbhd.1 (mem_inter.1 hy).2
   have h₁ := distGE_oldNbhd (ℓ := ℓ) (X := X) hn 2 1 x hx w hw
-  have h₂ := C.boundaryRim_add_le hL 𝔫.eMc_add_two_le (hn.trans_le ℓ.ord_le)
+  have h₂ := C.two_mul_add_M_mul_R_mul_pow_le_two_mul_succ hL 𝔫.eMc_add_two_le
+    (hn.trans_le ℓ.ord_le)
   have h₃ := dinf_triangle x y w
   have h₄ := pow_pos C.L_pos (P.oldOrder n)
   have h₅ : C.M * C.R (P.oldOrder n) * C.L ^ P.oldOrder n ≤ 2 * dinf x y := by omega
@@ -463,7 +459,8 @@ theorem le_siteDist_boxHoleSeq
   have hn := hX.oldOrder_lt
   obtain ⟨w, hw, hyw⟩ := mem_siteNbhd.1 (mem_inter.1 hy).2
   obtain ⟨v, hv, hxv⟩ := mem_siteNbhd.1 hx
-  have h₂ := C.boundaryRim_add_le hL 𝔫.eMc_add_two_le (hn.trans_le ℓ.ord_le)
+  have h₂ := C.two_mul_add_M_mul_R_mul_pow_le_two_mul_succ hL 𝔫.eMc_add_two_le
+    (hn.trans_le ℓ.ord_le)
   have h₄ := pow_pos C.L_pos (P.oldOrder n)
   have hfar : ∀ z ∈ (ℓ.oldNbhd X (P.oldOrder n) 2)ᶜ, C.M * C.R (P.oldOrder n + 1) *
       C.L ^ (P.oldOrder n + 1) < (4 * C.L ^ 𝔫.cubeTest.eMc + 2) * C.L ^ P.oldOrder n + dinf y z :=
@@ -514,7 +511,8 @@ theorem mem_boxHoleSeq_Ω_iff_mem_reducedΩ {i : ℕ} (hi : i ≤ n) {x : Site C
   rw [mem_singleton.1 hz]
   obtain ⟨v, hv, hxv⟩ := mem_siteNbhd.1 hx
   have h₁ := distGE_oldNbhd (ℓ := ℓ) (X := X) hn 1 1 w hw v hv
-  have h₂ := C.boundaryRim_add_le hL 𝔫.eMc_add_two_le (hn.trans_le ℓ.ord_le)
+  have h₂ := C.two_mul_add_M_mul_R_mul_pow_le_two_mul_succ hL 𝔫.eMc_add_two_le
+    (hn.trans_le ℓ.ord_le)
   have h₃ := dinf_triangle w x v
   have h₄ := minimalDepth_add_le hL 𝔫 (P.oldOrder n)
   have h₅ := pow_pos C.L_pos (P.oldOrder n)
