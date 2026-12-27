@@ -167,15 +167,11 @@ theorem HasSupportMovedMinimiser.exists_isMoveOn_pairLabelData_of_lt
   have hmv := (hconf h𝔫 ha haK haB.1 hZ (m := m + 1) hm hb.le hbr (hbqb.trans hbq.1)
     (hB₆q.trans hbq.1) hV).2
   have H := h𝔫.minimiserHyp_stageLocalSeq hX hL (m + 1)
-  have ha₁ : a ≤ 𝔫.cubeTest.a₁v := by
-    rw [h𝔫.a₁v_eq]
-    nlinarith [Kd.one_le_Cd, Kd.one_add_four_mul_Cd_le]
-  have hreg := H.axialMinimiser_mem_regularFields 𝔫.𝔱 ha ha₁ (hZ.isRegularData (m + 1) hm)
-  rw [← H.toMinimiserUniquenessHyp.measurableAxialMinimiser_eq] at hreg
-  replace hreg : SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) (Z.field (m + 1)) ∈
+  have ha₁ : a ≤ K.a₁v := by nlinarith [Kd.one_le_Cd, Kd.one_add_four_mul_Cd_le]
+  have hreg : SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) (Z.field (m + 1)) ∈
       regularFields (hX.stageLocalSeq hL 𝔫 (m + 1)) _ hG (K.B₃ * a) := by
     rw [hZ.restrict_field (m + 1) hm]
-    exact hreg
+    exact h𝔫.realLabelConfig_mem_regularFields ha ha₁ (hZ.isRegularData (m + 1) hm)
   -- the averages
   have hj := hm.trans_le ℓ.ord_le
   have hpart := hX.isPartOfStep_stageLocalSeq hL 𝔫 hm

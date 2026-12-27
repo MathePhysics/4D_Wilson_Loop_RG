@@ -35,7 +35,8 @@ data near regular data are regular (`exists_isRegularData_of_deviationOnLayersLe
   There the step loses a factor `A B₃` at each stage, and the number of the stages is the depth `N`
   of the operation, which is not bounded as the coupling decreases.  The Core avoids the loss by the
   plaquettes of the configurations, part (ii) of the lemma, whose proof uses `lem:join-plaquettes`
-  and `lem:two-minimisers`(ii).
+  and `lem:two-minimisers`(ii).  The statement for these fields is
+  `HasSupportMovedMinimiser.exists_isRegularData_realLabelData`, in `Core/LabelDataReal.lean`.
 * **The test `χ^{(0)}_X`** does not enter: it bounds the plaquettes of the data of the label away
   from the old region only.
 
