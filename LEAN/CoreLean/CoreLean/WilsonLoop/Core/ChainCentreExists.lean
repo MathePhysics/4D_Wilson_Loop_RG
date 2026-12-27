@@ -39,7 +39,7 @@ one before it gives.  The data of the label come from centres `ZX X` of the recu
 * **The numbers.**  One `ε` serves the three links.  It is at least a constant times the bounds of
   the data, and at most `a^v_1/C'_d`.  The numbers `2a_⋆` and `δ'_j` enter through the number `c'`
   of the stages, which bounds them (`MinimiserConstants.IsStageSetting`).  For numbers with such an
-  `ε` see `MinimiserConstants.exists_isChainNumbers_centre`.
+  `ε` see `MinimiserConstants.eventually_exists_isChainCentreNumbers`.
 
 ## References
 
@@ -117,11 +117,13 @@ objects of the boxes and the configurations of the first two links are those of
 the data `𝖵^{(0)}_X[U]` of `def:label-data` from the centres `ZX X`, formed with the field `V₀` of
 the label and the reference fields `V_0[U]` of the boxes at `z X`.  The configuration of the third
 link is minimal for the data of the link at `Z`, continued by `U^{(0)}_n`.  The radius of all the
-links is `C_dε`. -/
+links is `C_dε`.  The isometry `R X` is one for each component; a constant family gives the
+statement with one. -/
 structure RChoice.IsNewBackgroundChainCentre (ρ : ℓ.RChoice) (𝔫 : StageNumbers C G)
     (hL : 28 ≤ C.L) (hρ : ρ.TreatsSmallOld P.toOperationParams) (Kd : BackgroundFieldNumbers)
     (ε : ℝ) (V W₀ V₀ F : Data G C.toScales) (VΛ Vn : GField G (C.cellNum n)) (U : GField G C.size)
-    (R : SignedPerm (Fin 4)) (s : ℝ) (z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G)
+    (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
+    (z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G)
     (Y₁ Y₂ Y₃ : Finset (Site C.size))
     (ZX : ∀ X, ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG) (Z : ℓ.ChainCentre G) : Prop
     extends ρ.IsNewBackgroundCentre 𝔫.toBoundaryParams hL hρ Kd ε V W₀ VΛ Vn Y₂ Y₃ Z where
@@ -132,7 +134,7 @@ structure RChoice.IsNewBackgroundChainCentre (ρ : ℓ.RChoice) (𝔫 : StageNum
   /-- The `ZX X` are the centres of the recursion of `def:label-data`. -/
   isLabelDataCentre : ∀ X (hX : X ∈ ℓ.componentsIn ρ.treated Y₁),
     (hρ X (mem_componentsIn.1 hX).1).IsLabelDataCentre hL 𝔫 V₀ F (C.complexAverages U.toConfig n)
-      (ℓ.boxPairReferenceAt P X 𝔫 R s (z X) (C.complexAverages U.toConfig n)) (ZX X)
+      (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) (C.complexAverages U.toConfig n)) (ZX X)
   /-- The data in the components are `𝖵^{(0)}_X[U]`. -/
   hasLabelData : Z.HasLabelData (𝒳 := ℓ.componentsIn ρ.treated Y₁)
     (fun X hX ↦ hρ X (mem_componentsIn.1 hX).1) hL 𝔫 ZX
@@ -146,19 +148,21 @@ structure RChoice.IsNewBackgroundChainCentre (ρ : ℓ.RChoice) (𝔫 : StageNum
 /-- **The centre of the chain at the new background exists** (Core, the last sentence of
 `def:chain-pair`), for all centres `ZX X` of the recursion of `def:label-data`: the configurations
 of the three links are formed one after the other, and the data of a link do not read its own
-configuration and those of the later links. -/
+configuration and those of the later links.  The isometry `R X` is one for each component; a
+constant family gives the statement with one. -/
 theorem RChoice.exists_isNewBackgroundChainCentre {𝔫 : StageNumbers C G} {hL : 28 ≤ C.L}
     {ρ : ℓ.RChoice} {hρ : ρ.TreatsSmallOld P.toOperationParams} (Kd : BackgroundFieldNumbers)
     (ε : ℝ) {V : Data G C.toScales} (W₀ : Data G C.toScales) {V₀ F : Data G C.toScales}
     (VΛ : GField G (C.cellNum n)) {Vn : GField G (C.cellNum n)} {U : GField G C.size}
     (hU : restrict (ℓ.chainNewSupport ρ.treated) U =
       ρ.chainNewMember 𝔫.toBoundaryParams hL hρ V Vn)
-    {R : SignedPerm (Fin 4)} {s : ℝ} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
+    {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
+    {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
     {Y₁ : Finset (Site C.size)} (Y₂ Y₃ : Finset (Site C.size))
     {ZX : ∀ X, ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG}
     (hZX : ∀ X (hX : X ∈ ℓ.componentsIn ρ.treated Y₁),
       (hρ X (mem_componentsIn.1 hX).1).IsLabelDataCentre hL 𝔫 V₀ F (C.complexAverages U.toConfig n)
-        (ℓ.boxPairReferenceAt P X 𝔫 R s (z X) (C.complexAverages U.toConfig n)) (ZX X)) :
+        (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) (C.complexAverages U.toConfig n)) (ZX X)) :
     ∃ Z : ℓ.ChainCentre G,
       ρ.IsNewBackgroundChainCentre 𝔫 hL hρ Kd ε V W₀ V₀ F VΛ Vn U R s z Y₁ Y₂ Y₃ ZX Z := by
   classical
@@ -214,7 +218,8 @@ following property.  Let the hypotheses of `exists_chainConfig_eq` hold, among t
 `A ((B₃ + B₆C_d(1 + B₆)²)ε₁ + α₀ + B₂(C_pf α₀ + α₁) + (B₃ + 4)c') ≤ ε` and `C'_dε ≤ a^v_1`.  Then
 there are centres `ZX X` of the data of the label and a `Z`, formed at the new background with the
 radius `C_dε` (`IsNewBackgroundChainCentre`), whose three links are centres for `U_{n,Λ}`, `U_{1,2}`
-and `U^{(0)}_n` (`DomainSeq.IsCentreFor`), with some constants of their averages. -/
+and `U^{(0)}_n` (`DomainSeq.IsCentreFor`), with some constants of their averages.  The isometry
+`R X` is one for each component; a constant family gives the statement with one. -/
 theorem RChoice.ChainHyp.exists_isCentreFor_links {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n}
       {P : ROperationParams} {𝔫 : StageNumbers C G}, 𝔫.cubeTest.r = r → ∀ {hL : 28 ≤ C.L}
@@ -233,7 +238,8 @@ theorem RChoice.ChainHyp.exists_isCentreFor_links {r : ℝ} (hr : G.IsLogRadius 
         K.B₂ * (K.Cpf * α₀ + α₁) + (K'.B₃ + 4) * c') ≤ ε → Kd.Cd' * ε ≤ 𝔫.cubeTest.a₁v →
       ∀ {U : GField G C.size},
       restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔫.toBoundaryParams hL hρ V Vn →
-      ∀ {R : SignedPerm (Fin 4)} {s : ℝ} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
+      ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
+        {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
         {Θ : Finset (C.pi n ℓ.ord_le).Idx → (j : ℕ) → Form1 N (C.cellNum j)}
         {F : Data G C.toScales},
       (∀ X ∈ ℓ.componentsIn ρ.treated Y₁,
@@ -242,8 +248,8 @@ theorem RChoice.ChainHyp.exists_isCentreFor_links {r : ℝ} (hr : G.IsLogRadius 
             ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V₀ P.depth n b.1 b.2 =
               V n b.1 b.2) →
       (∀ X (hX : X ∈ ℓ.componentsIn ρ.treated Y₁),
-        (hρ X (mem_componentsIn.1 hX).1).LabelDataHyp hL 𝔫 R s V₀ F (Θ X)
-          (ℓ.boxPairReferenceAt P X 𝔫 R s (z X) (C.complexAverages U.toConfig n))) →
+        (hρ X (mem_componentsIn.1 hX).1).LabelDataHyp hL 𝔫 (R X) s V₀ F (Θ X)
+          (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) (C.complexAverages U.toConfig n))) →
       ∃ (ZX : ∀ X, ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG) (Z : ℓ.ChainCentre G),
         ρ.IsNewBackgroundChainCentre 𝔫 hL hρ Kd ε V W₀ V₀ F VΛ Vn U R s z Y₁ Y₂ Y₃ ZX Z ∧
         (∃ ε₃, (hρ.newSeqOn 𝔫.toBoundaryParams hL Y₃).IsCentreFor 𝔫.cubeTest.hr 𝔫.cubeTest.hG
@@ -311,7 +317,7 @@ theorem RChoice.ChainHyp.exists_isCentreFor_links {r : ℝ} (hr : G.IsLogRadius 
       ∀ hX : X ∈ ℓ.componentsIn ρ.treated Y₁,
         (hρ X (mem_componentsIn.1 hX).1).IsLabelDataCentre hL 𝔫 V₀ F
           (C.complexAverages U.toConfig n)
-          (ℓ.boxPairReferenceAt P X 𝔫 R s (z X) (C.complexAverages U.toConfig n)) Z' := by
+          (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) (C.complexAverages U.toConfig n)) Z' := by
     by_cases hX : X ∈ ℓ.componentsIn ρ.treated Y₁
     swap
     · exact ⟨⟨V₀, fun _ _ ↦ 0, fun _ ↦ 1, 0, 0⟩, fun h ↦ absurd h hX⟩
@@ -340,8 +346,8 @@ theorem RChoice.ChainHyp.exists_isCentreFor_links {r : ℝ} (hr : G.IsLogRadius 
   refine ⟨ZX, Z, hZ, ⟨_, h₁₂.1⟩, ⟨_, h₁₂.2⟩, ?_⟩
   -- the third link, with the data in the components if there are any
   have hDZ : ∀ X (hX : X ∈ ℓ.componentsIn ρ.treated Y₁),
-      (hρ X (mem_componentsIn.1 hX).1).LabelDataHyp hL 𝔫 R s V₀ Z.oldField (Θ X)
-        (ℓ.boxPairReferenceAt P X 𝔫 R s (z X) (C.complexAverages Z.base.toConfig n)) := by
+      (hρ X (mem_componentsIn.1 hX).1).LabelDataHyp hL 𝔫 (R X) s V₀ Z.oldField (Θ X)
+        (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) (C.complexAverages Z.base.toConfig n)) := by
     rw [hZ.oldField_eq, hZ.base_eq]
     exact hDX
   by_cases hh : P.oldOrder n < n
@@ -374,8 +380,10 @@ Then there is a centre `Z` of the chain, formed at the new background with the r
 `def:label-data` in the components, `c₃`, `c₂` and `c₁` are the restrictions of `U_{n,Λ}`, `U_1` and
 `U^{(0)}_n`, to `Y₃ ∩ (W⁺ ∪ 𝒵)`, `Y₂ ∩ (𝒴 ∩ W⁺)` and `Y₁ ∩ (W⁺ ∪ 𝒵)`.
 
-There is such an `ε` at the numbers of `MinimiserConstants.exists_isChainNumbers_centre`.  For
-given centres of the links see `exists_chainConfig_eq_of_isCentreFor`. -/
+There is such an `ε` at the numbers of
+`MinimiserConstants.eventually_exists_isChainCentreNumbers`.  For
+given centres of the links see `exists_chainConfig_eq_of_isCentreFor`.  The isometry `R X` is one
+for each component; a constant family gives the statement with one. -/
 theorem RChoice.ChainHyp.exists_chainConfig_eq {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n}
       {P : ROperationParams} {𝔫 : StageNumbers C G}, 𝔫.cubeTest.r = r → ∀ {hL : 28 ≤ C.L}
@@ -398,7 +406,8 @@ theorem RChoice.ChainHyp.exists_chainConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
       -- the fields of the term in the components
       ∀ {U : GField G C.size},
       restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔫.toBoundaryParams hL hρ V Vn →
-      ∀ {R : SignedPerm (Fin 4)} {s : ℝ} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
+      ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
+        {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
         {Θ : Finset (C.pi n ℓ.ord_le).Idx → (j : ℕ) → Form1 N (C.cellNum j)}
         {F : Data G C.toScales},
       (∀ X ∈ ℓ.componentsIn ρ.treated Y₁,
@@ -407,8 +416,8 @@ theorem RChoice.ChainHyp.exists_chainConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
             ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V₀ P.depth n b.1 b.2 =
               V n b.1 b.2) →
       (∀ X (hX : X ∈ ℓ.componentsIn ρ.treated Y₁),
-        (hρ X (mem_componentsIn.1 hX).1).LabelDataHyp hL 𝔫 R s V₀ F (Θ X)
-          (ℓ.boxPairReferenceAt P X 𝔫 R s (z X) (C.complexAverages U.toConfig n))) →
+        (hρ X (mem_componentsIn.1 hX).1).LabelDataHyp hL 𝔫 (R X) s V₀ F (Θ X)
+          (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) (C.complexAverages U.toConfig n))) →
       -- the centre and the arguments
       ∃ (ZX : ∀ X, ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG) (Z : ℓ.ChainCentre G),
         ρ.IsNewBackgroundChainCentre 𝔫 hL hρ Kd ε V W₀ V₀ F VΛ Vn U R s z Y₁ Y₂ Y₃ ZX Z ∧

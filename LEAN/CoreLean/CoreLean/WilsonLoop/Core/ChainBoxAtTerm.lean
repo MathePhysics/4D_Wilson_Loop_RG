@@ -63,7 +63,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 /-- The tests of the setting use the rule of the mean transports. -/
-theorem MinimiserConstants.IsStageSetting.eq_ofRetained_mean {r : ℝ} {L : ℕ}
+theorem MinimiserConstants.IsStageSetting.transport_eq_ofRetained_mean {r : ℝ} {L : ℕ}
     {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {c : ℝ}
     {C : CubeSystem} {𝔫 : StageNumbers C G} {P : ROperationParams} {n : ℕ}
     (h : K.IsStageSetting hr hG eMc c 𝔫 P n) :
@@ -71,6 +71,10 @@ theorem MinimiserConstants.IsStageSetting.eq_ofRetained_mean {r : ℝ} {L : ℕ}
   rw [h.usesMeanTransports.transport_eq, h.minimiserSetting.cubeTest_eq,
     TransportRule.ofRetained_mean]
   rfl
+
+@[deprecated (since := "2026-12-27")]
+alias MinimiserConstants.IsStageSetting.eq_ofRetained_mean :=
+  MinimiserConstants.IsStageSetting.transport_eq_ofRetained_mean
 
 namespace Label
 
@@ -300,7 +304,7 @@ theorem exists_isInGaugeOfBoxes {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInpu
   · rw [chainOldData_gauge]
     exact (isRegularData_gauge_iff ..).2 hV
   · rw [AreSmallOld.boxHalfData_chainOldData hρ hX]
-    refine (H hCL hS.eq_ofRetained_mean (hρ X hX) hL hε (hbox X hX).isBoxPairCentreAt
+    refine (H hCL hS.transport_eq_ofRetained_mean (hρ X hX) hL hε (hbox X hX).isBoxPairCentreAt
       (hbox X hX).isMoveGaugeReal (hbox X hX).boxPairProperty_outer hϑ (fun b hb ↦ ?_)
         (htree hX fun b hb ↦ (hbox X hX).outer_eq hb) (Θ := Θ X) ?_).mono ha
     · exact ((hbox X hX).outer_eq hb).trans ((hVt X hX b hb).trans (hout hX hb).symm)

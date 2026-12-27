@@ -93,7 +93,8 @@ theorem plaqSmallOn_chainBoxData_of_bondDeviation_le {X : Finset (C.pi n ℓ.ord
 `prop:chain-regular`, "The four sets of data"), with `max a (η + 4t)`: here `V''` is regular with
 `a` for the old sequence (`lem:term-data`), the plaquettes of `𝖵^Λ` in the components are at most
 `η` (`prop:box-background`(i)), and `V_n` is within `t` of `V^r_Λ` on the bonds with an end in a
-box.  In the Core `a = 2a_⋆`, `η = 5B₈M⁶ε_n`, and `t = 2(1 + κ_s)M₀ε_n` from the bound of `B_Λ`. -/
+box.  In the Core `a = 2a_⋆`, `η = 5B₈M⁶ε_n`, and `t = (1 + κ_s)M₀ε_n`, the bound of `B_Λ`, as
+`|V_n(V^r_Λ)⁻¹ - 1| ≤ |B_Λ|`. -/
 theorem RChoice.isRegularData_newData {ρ : ℓ.RChoice} (hρ : ρ.TreatsSmallOld P) (hL : 28 ≤ C.L)
     {r : ℝ} {hr : G.IsLogRadius r} {a η t : ℝ} (ht : 0 ≤ t)
     (hV : IsRegularData hr (hρ.chainOldSeq hL) ℓ.supportPlus V a)

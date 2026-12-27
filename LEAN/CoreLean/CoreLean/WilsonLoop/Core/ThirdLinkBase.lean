@@ -30,6 +30,8 @@ expansion is in `Core/ThirdLinkIdentity.lean`.
 ## Main statements
 
 * `Label.RChoice.ChainHyp.chainCutMember_mem_label`: `U_{1,2} ∈ 𝔘(α₀)` of the sequence of the label.
+* `Label.AreSmallOld.averages_chainCutField_eq_of_notMem`: its averages are `V''` at the bonds of
+  the layers of the old sequence which do not meet the boxes.
 * `Label.RChoice.ChainHyp.averages_chainCutField_eq_label`: its averages are `𝖵^{(0)}` at the
   bonds of the layers of the label which do not meet the boxes and the sets `D_i`.
 * `Label.RChoice.ChainHyp.principalConstraintField_label_eq_zero`: the support of `𝔟^{(0)}_{1,2}`.
@@ -119,6 +121,24 @@ end AreSmallOld
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {𝔟 : BoundaryParams C G} {hL : 28 ≤ C.L}
 
+/-- **The averages of `U_{1,2}` are the data `V''`** at the bonds of the layers of the old sequence
+which have no end in `Λ_𝒳` (Core, the proof of `lem:third-link-identity`), for data `𝖵^c` which are
+regular: there the old sequence and the cut sequence have the same layers, and `𝖵^c = V''`. -/
+theorem AreSmallOld.averages_chainCutField_eq_of_notMem [NeZero N]
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳)
+    {V W₀ : Data G C.toScales} {B₃ : ℝ}
+    (HU : cutSeq[h𝒳, hL, 𝔟].MinimiserUniquenessHyp 𝔟.hr ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
+    (hV : IsRegularData 𝔟.hr cutSeq[h𝒳, hL, 𝔟] ℓ.supportPlus (ℓ.chainCutData P 𝒳 V W₀) 𝔟.a₁v)
+    {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)}
+    (hb : b ∈ (h𝒳.chainOldSeq hL).layerBonds i hi) (hbW : b ∈ C.bondsWithin i hi ℓ.supportPlus)
+    (hΛ : b ∉ C.bondsMeeting i hi (ℓ.treatedBoxRegion P 𝒳)) :
+    Data.averages 𝔟.hr (h𝒳.chainCutField 𝔟 hL V W₀) i b.1 b.2 = V i b.1 b.2 := by
+  have hcut := (h𝒳.mem_layerBonds_chainCutSeq_iff_of_notMem hL 𝔟.M₁_le 𝔟.eMc_add_two_le
+    fun h ↦ hΛ (Scales.bondsMeeting_mono (h𝒳.chainNbhd_three_subset_chainReducedRegion.trans
+      h𝒳.chainReducedRegion_subset_treatedBoxRegion) h)).2 hb
+  rw [h𝒳.averages_chainCutField_of_isRegularData HU hV hi hcut hbW,
+    h𝒳.chainCutData_of_notMem hi hΛ]
+
 /-- **The hypotheses of `lem:third-link-identity`** on the data `V₀ = 𝖵^{(0)}` of the label, beyond
 (H1)–(H3). -/
 structure RChoice.ThirdLinkHyp [NeZero N] {ρ : ℓ.RChoice} (hρ : ρ.TreatsSmallOld P)
@@ -166,11 +186,8 @@ theorem RChoice.ChainHyp.averages_chainCutField_eq_label
     (hD : ∀ X ∈ ρ.treated, b ∉ C.bondsMeeting i hi (ℓ.stageDomain P X i)) :
     V₀ i b.1 b.2 = Data.averages 𝔟.hr (hρ.chainCutField 𝔟 hL V W₀) i b.1 b.2 := by
   have hold := hρ.mem_layerBonds_chainOldSeq_of_label hL hb hD
-  have hcut := (hρ.mem_layerBonds_chainCutSeq_iff_of_notMem hL 𝔟.M₁_le 𝔟.eMc_add_two_le
-    fun h ↦ hΛ (Scales.bondsMeeting_mono (hρ.chainNbhd_three_subset_chainReducedRegion.trans
-      hρ.chainReducedRegion_subset_treatedBoxRegion) h)).2 hold
-  rw [H.averages_chainCutField_of_mem_chainCutSeq HUc hi hcut hbW, hρ.chainCutData_of_notMem hi hΛ,
-    H₀.data_eq i hi b hb hold hbW]
+  rw [hρ.averages_chainCutField_eq_of_notMem HUc (H.isRegularData_cut.mono H.ε₁_le_a₁v) hi hold hbW
+    hΛ, H₀.data_eq i hi b hb hold hbW]
 
 /-- **`lem:third-link-identity`**, the last statement (Core): `𝔟^{(0)}_{1,2} = 𝖻(𝖵^{(0)},
 𝖵^{(0)}_{1,2})` vanishes at the bonds of the layers of the label which have no end in `Λ_𝒳` and are

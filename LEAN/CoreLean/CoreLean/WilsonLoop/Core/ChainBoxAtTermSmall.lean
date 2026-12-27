@@ -20,7 +20,6 @@ there, for admissible systems with small couplings, and gives the four sets of d
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isInGaugeOfBoxes`: for small couplings the
   data of the label at which `Π^Θ_X` and the tests do not vanish are brought into the gauge of the
   boxes, with the constant `2 a_⋆`.
-
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isInGaugeOfBoxes_rDecompositionTerm`: the
   same at the fields at which the integrand of `τ_{t,𝒳}` does not vanish.
 
@@ -67,15 +66,10 @@ theorem AdmissibleConstants.exists_isBoxSmall_and_mul_le (a : AdmissibleConstant
     {c b : ℝ} (hc : 0 < c) (A : ℝ) (hb : 0 < b) :
     ∃ γ₀ > (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ → S.L = L → S.M = M →
       ĝ S.k ≤ γ₀ → ∀ n ≤ S.k, S.IsBoxSmall c n ∧ A * S.ε n ≤ b := by
-  have h := (tendsto_couplingThreshold a.A₀ a.p₀).const_mul A
-  rw [mul_zero] at h
   obtain ⟨γ₁, hγ₁, H₁⟩ := a.exists_box_smallness L M hc
-  obtain ⟨γ₂, hγ₂, H₂⟩ := (eventually_mem_nhdsWithin.and
-    (a.eventually_forall_ref (h.eventually (ge_mem_nhds hb)))).exists
-  refine ⟨min γ₁ γ₂, lt_min hγ₁ hγ₂, fun S ĝ hS hL hM hγ n hn ↦
-    ⟨H₁ hS hL hM (hγ.trans (min_le_left _ _)) n hn, ?_⟩⟩
-  rw [hS.ε_eq n hn]
-  exact H₂ hS (hγ.trans (min_le_right _ _)) n hn
+  obtain ⟨γ₂, hγ₂, H₂⟩ := a.exists_mul_ε_le A hb
+  exact ⟨min γ₁ γ₂, lt_min hγ₁ hγ₂, fun S ĝ hS hL hM hγ n hn ↦
+    ⟨H₁ hS hL hM (hγ.trans (min_le_left _ _)) n hn, H₂ hS (hγ.trans (min_le_right _ _)) n hn⟩⟩
 
 /-! ### The box of a component -/
 
@@ -217,8 +211,9 @@ theorem HasSupportMovedMinimiser.exists_isInGaugeOfBoxes {r : ℝ} {hr : G.IsLog
           (IsSmallOld.boxFactor_ne_zero_of_operationProduct_ne_zero (hΘ X hX))
       testProduct_ne_zero := htest X hX }
   have : Nonempty (BoxPairCentre S.toCubeSystem n G) := ⟨⟨1, 0, 0, 1, 0, 0, 0⟩⟩
-  choose! z hz using fun X (hX : X ∈ ρ.treated) ↦ H₁ (hbox X hX) hL hset.eq_ofRetained_mean hsm
-    (hϑ.trans ((min_le_left _ _).trans (min_le_left _ _))) (R X)
+  choose! z hz using fun X (hX : X ∈ ρ.treated) ↦
+    H₁ (hbox X hX) hL hset.transport_eq_ofRetained_mean hsm
+      (hϑ.trans ((min_le_left _ _).trans (min_le_left _ _))) (R X)
   refine ⟨z, H₂ hcs hρ hL hset hε hz (hϑ.trans ((min_le_left _ _).trans (min_le_right _ _))) ?_ hVt
     hΘ hV⟩
   have := (le_div_iff₀' hC'₀).1 (hϑ.trans (min_le_right _ _))

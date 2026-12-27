@@ -48,7 +48,7 @@ regular near the domains.
   of `𝒴`.
 * **The numbers.**  `15 N ≤ C'_d` is not in the Core.  It gives `30 N B₃ε ≤ a^v_0`
   (`MinimiserConstants.thirty_mul_B₃_mul_le_a₀v`), and there are such numbers
-  (`MinimiserConstants.exists_isChainNumbers_le_Cd'`).
+  (`MinimiserConstants.eventually_exists_isChainCentreNumbers`).
 
 ## References
 

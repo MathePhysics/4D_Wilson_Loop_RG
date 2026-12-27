@@ -18,6 +18,8 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 
 * `CoreLean.WilsonLoop.AdmissibleConstants.eventually_forall_ref` transfers a condition at small
   coupling to the reference couplings at every order of every admissible system.
+* `CoreLean.WilsonLoop.AdmissibleConstants.exists_mul_ε_le` makes a given multiple of `ε_n` small at
+  every order.
 * `CoreLean.WilsonLoop.AdmissibleConstants.exists_box_chart_radius` puts the cut-offs of
   `prop:box-denominator` inside any prescribed positive radius at every order.
 * `CoreLean.WilsonLoop.AdmissibleConstants.exists_box_background_conditions` proves the box part of
@@ -174,6 +176,19 @@ theorem eventually_forall_ref {Q : ℝ → Prop} (hQ : ∀ᶠ g in 𝓝[>] (0 : 
   filter_upwards [eventually_nhdsGT_forall_le.mpr hQ] with γ hγ S ĝ h hg n hn
   exact hγ _ (h.ref_pos hn) ((h.ref_mono hn le_rfl).trans hg)
 
+/-- **Every multiple of `ε_n` is small for small couplings** (Core, `def:admissible`,
+`lem:last-tests-conditions`): `A ε_n ≤ b`, for numbers `A` and `b > 0`, at every order of every
+admissible system with a last coupling of at most `γ₀`, which depends on the constants `a`, on `A`
+and on `b` only. -/
+theorem exists_mul_ε_le (A : ℝ) {b : ℝ} (hb : 0 < b) :
+    ∃ γ₀ > (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ → ĝ S.k ≤ γ₀ →
+      ∀ n ≤ S.k, A * S.ε n ≤ b := by
+  have h := (tendsto_couplingThreshold a.A₀ a.p₀).const_mul A
+  rw [mul_zero] at h
+  obtain ⟨γ₀, hγ₀, H⟩ := (eventually_mem_nhdsWithin.and
+    (a.eventually_forall_ref (h.eventually (ge_mem_nhds hb)))).exists
+  exact ⟨γ₀, hγ₀, fun S ĝ hS hγ n hn ↦ hS.ε_eq n hn ▸ H hS hγ n hn⟩
+
 /-- **The smallness conditions of Core `prop:box-background`(i)** from
 `lem:last-tests-conditions`. The bound on the couplings is independent of the system and
 the order, including orders with no small and old component. -/
@@ -229,16 +244,12 @@ theorem exists_box_chart_radius {M₀ ρ : ℝ}
     (hM₀ : 0 < M₀) (hρ : 0 < ρ) :
     ∃ γ > (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
       S.κs ≤ 1 / 4 → ĝ S.k ≤ γ → ∀ n ≤ S.k, (1 + S.κs) * (M₀ * S.ε n) ≤ ρ := by
-  have ht := ((tendsto_couplingThreshold a.A₀ a.p₀).const_mul M₀).const_mul (1 + 1 / 4 : ℝ)
-  rw [mul_zero, mul_zero] at ht
-  obtain ⟨γ, hγ, hsmall⟩ := eventually_nhdsGT_iff_exists_forall_le.mp
-    (ht.eventually (ge_mem_nhds hρ))
-  refine ⟨γ, hγ, ?_⟩
-  intro S ĝ h hκ hg n hn
+  obtain ⟨γ, hγ, hsmall⟩ := a.exists_mul_ε_le ((1 + 1 / 4) * M₀) hρ
+  refine ⟨γ, hγ, fun S ĝ h hκ hg n hn ↦ ?_⟩
   refine (mul_le_mul_of_nonneg_right (add_le_add_right hκ 1)
     (mul_pos hM₀ (S.ε_pos n hn)).le).trans ?_
-  rw [h.ε_eq n hn]
-  exact hsmall (ĝ n) (h.ref_pos hn) ((h.ref_mono hn le_rfl).trans hg)
+  rw [← mul_assoc]
+  exact hsmall h hg n hn
 
 /-- **The box conditions of Core `lem:last-tests-conditions`**, including the additional
 condition of `prop:box-background`(ii). The Core uses `C = C_p C_c C_s a_⋆` and `δ = δ₂ M₂`.

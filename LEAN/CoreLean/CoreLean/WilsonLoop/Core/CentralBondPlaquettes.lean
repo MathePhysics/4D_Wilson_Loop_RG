@@ -19,6 +19,8 @@ Two facts used for the plaquettes of `V_n` near a tested cube (Core, the proof o
 
 * `CoreLean.WilsonLoop.GField.plaqDev_le_add_sum_bondDeviation`:
   `|V(∂p) - 1| ≤ |R(∂p) - 1| + ∑_b ‖V(b) R(b)⁻¹ - 1‖`.
+* `CoreLean.WilsonLoop.GField.plaqDev_le_add_of_bondDeviation_le`: so `|V(∂p) - 1|` is at most
+  `|R(∂p) - 1| + 4 t` if the four deviations are at most `t`.
 * `CoreLean.WilsonLoop.Scales.castHom_centralBondAt_snd`: the first end of a central bond, modulo
   `L`.
 * `CoreLean.WilsonLoop.Scales.sum_plaquette_le_of_centralBondAt`: a sum over the bonds of a
@@ -78,6 +80,24 @@ theorem GField.plaqDev_le_add_sum_bondDeviation [NeZero N] {G : GaugeGroup N} {m
     ring
   rw [hsum] at hhol
   exact (GField.plaqDev_le_add_norm_plaq_sub V R (x, μ, ν)).trans (add_le_add le_rfl hhol)
+
+/-- **The plaquettes of two fields which are near each other** on the bonds of the plaquette:
+`|V(∂p) - 1| ≤ |R(∂p) - 1| + 4 t`, if `‖V(b) R(b)⁻¹ - 1‖ ≤ t` for the bonds `b` of `p`. -/
+theorem GField.plaqDev_le_add_of_bondDeviation_le [NeZero N] {G : GaugeGroup N} {m : ℕ} [NeZero m]
+    {V R : GField G m} {t : ℝ} (ht : 0 ≤ t) {p : Site m × Fin 4 × Fin 4}
+    (h : ∀ b ∈ bondsIn (plaqCorners p.1 p.2.1 p.2.2), bondDeviation V R b ≤ ENNReal.ofReal t) :
+    (plaqDev V p : ℝ) ≤ plaqDev R p + 4 * t := by
+  obtain ⟨x, μ, ν⟩ := p
+  have h' (b : Fin 4 × Site m) (h₁ : b.2 ∈ plaqCorners x μ ν)
+      (h₂ : b.2 + unit m b.1 ∈ plaqCorners x μ ν) : (bondDeviation V R b).toReal ≤ t :=
+    (ENNReal.toReal_mono ENNReal.ofReal_ne_top (h b (mem_bondsIn.2 ⟨h₁, h₂⟩))).trans_eq
+      (ENNReal.toReal_ofReal ht)
+  have h₁ := h' (μ, x) (by simp [plaqCorners]) (by simp [plaqCorners])
+  have h₂ := h' (ν, x + unit m μ) (by simp [plaqCorners]) (by simp [plaqCorners])
+  have h₃ := h' (μ, x + unit m ν) (by simp [plaqCorners])
+    (by simp [plaqCorners, add_right_comm x])
+  have h₄ := h' (ν, x) (by simp [plaqCorners]) (by simp [plaqCorners])
+  linarith [GField.plaqDev_le_add_sum_bondDeviation V R x μ ν]
 
 namespace Scales
 

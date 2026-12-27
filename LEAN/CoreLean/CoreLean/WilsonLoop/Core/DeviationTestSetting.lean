@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComponentFactor
+public import CoreLean.WilsonLoop.Core.CubeSystemMargins
 public import CoreLean.WilsonLoop.Core.DeviationActionConstants
 public import CoreLean.WilsonLoop.Core.L1Dist
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
@@ -47,7 +48,7 @@ and data agree with those of the term near the cube.
   points of `T^{(n+1)}` next to it (`mem_deviationCubes_of_dinf_le`), and lie in `H`
   (`deviationCubes_subset_deviationHull`) and in `D₂ \ Ω_{n+1}` (`deviationCubes_subset_D₂`,
   `disjoint_deviationCubes_newΩ`).
-* The sides of the grids: `CubeSystem.L_sq_mul_M₂_le_M`, `CubeSystem.nine_mul_m_side_le_r_side`,
+* The sides of the grids: `CubeSystem.nine_mul_m_side_le_r_side`,
   `CubeSystem.eight_mul_pi_side_le_r_side`.
 * `CoreLean.WilsonLoop.HistoryTests.DeviationTestSetting.cubeGaugePoints_subset`: `𝖯_𝒪 ⊂ 𝖯_N`.
 
@@ -251,18 +252,6 @@ theorem gaugeFixingFunction_mono {P P' : Finset (S.cells (n + 1) hn).Idx} (h : P
 end TransportRule
 
 namespace CubeSystem
-
--- The home of these lemmas is `Core/CubeSystemSides.lean`, next to `mul_s_side_le_r_side`; they are
--- here to spare the dependents of that file (about 330 modules) a rebuild.
-/-- `L² M₂ ≤ M` (Core, `def:parameters`: `eM₂ + 2 ≤ eM`). -/
-theorem L_sq_mul_M₂_le_M (C : CubeSystem) : C.L ^ 2 * C.M₂ ≤ C.M := by
-  rw [CubeSystem.M, CubeSystem.M₂, ← pow_add]
-  exact Nat.pow_le_pow_right C.L_pos (by have := C.eM₂_add_two_le; omega)
-
-/-- `9 M₂ ≤ M`: `L² M₂ ≤ M` and `L ≥ 3`. -/
-theorem nine_mul_M₂_le_M (C : CubeSystem) : 9 * C.M₂ ≤ C.M := by
-  have hL := C.three_le_L
-  exact le_trans (Nat.mul_le_mul_right _ (by nlinarith)) C.L_sq_mul_M₂_le_M
 
 /-- `9 M₂ R_j a_j ≤ M R_j a_j`: nine sides of `𝗆_j` make at most one side of `𝗋_j`, by
 `L² ≥ 9` sides of `𝗆_j` in `L` sides of `𝗌_j` (`s_side_eq_mul_m_side`, `mul_s_side_le_r_side`). -/

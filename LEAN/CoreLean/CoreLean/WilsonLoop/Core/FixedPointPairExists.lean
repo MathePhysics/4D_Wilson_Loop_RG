@@ -22,16 +22,18 @@ pair of a chart exists for all small sources (`IsFixedPointPair`), and the solut
   `‖f‖_{∞,*} ≤ a / 4`.
 * `retainedDivergenceFixedSolution_eq_retainedNestedDirichletSolution`: the solution of the chart is
   the function `𝓗` at the source `G̃J`.
-* `RetainedCriticalSupportedBackgroundAt.landauFieldNorm_operators_le`: the bounds of `H₀`, `G̃J`
-  and `G̃Δ''` which the two theorems ask for.
+* `RetainedCriticalSupportedBackgroundAt.landauFieldNorm_dirichletH0_le`,
+  `RetainedCriticalSupportedBackgroundAt.landauFieldNorm_projectedGreen_current_le`,
+  `RetainedCriticalSupportedBackgroundAt.landauFieldNorm_projectedGreen_delta2_le`:
+  the bounds of `H₀`, `G̃J` and `G̃Δ''` which the two theorems ask for.
 
 ## Implementation notes
 
 * **The proof.**  The Core bounds `∇𝖵` by `prop:potential`.  Here the bound of `G̃∇𝖵` is read off
   the chart: for `B = 0` its map contracts by `1/2` on a ball, so `G̃∇𝖵` is bounded there, and with
   `G̃∇𝖵(0) = 0` and `D(G̃∇𝖵)(0) = 0` it is of the second order by the estimate of the Taylor
-  remainder (`landauFieldNorm_greenGradient_le`).  Upstream's fixed point theorem for such a map
-  (`retainedDivergence_fixed_on_field_ball`) then has the source as a parameter.
+  remainder (`landauFieldNorm_greenPotentialGradient_le`).  Upstream's fixed point theorem for such
+  a map (`retainedDivergence_fixed_on_field_ball`) then has the source as a parameter.
 * **Upstream's fixed point with a source.**  Upstream proves `prop:triple-fixed-points` for a triple
   of operators (`WalkLocal.retained_triple_fixed_points`), and
   `WalkLocal.retained_nested_fixed_point_data_from_point25` reads from it the fixed point for all
@@ -75,19 +77,22 @@ local notation "J₀" => current (aC S) hG U
 variable (hG Ω U J) in
 /-- **The nonlinear term** `G̃∇𝖵` of the second map `Φ₀` (Core, `eq:fixed-point-maps`), on the forms
 with values in `𝔤ᶜ`. -/
-def greenGradient (C : Forms → retainedLayerBonds S Ω → Mat) (A : Lie) : Lie :=
+def greenPotentialGradient (C : Forms → retainedLayerBonds S Ω → Mat) (A : Lie) : Lie :=
   ⟨retainedSecondProjectedGreen hG Ω U J (retainedPotentialGradient hG
     (fun X : Lie ↦ retainedPotential hG Ω U J C X.val) A), by
     rw [← (retainedDivergence_projected_green_support hG Ω U J _).1]
     exact QLieC.piF1_mem hG _ _⟩
+
+@[deprecated (since := "2026-12-27")]
+alias greenGradient := greenPotentialGradient
 
 /-- The map `Φ₀` of a pair, for any source `f` (Core, `eq:fixed-point-maps`). -/
 theorem retainedNestedDirichletFixedMap_eq (C : Forms → retainedLayerBonds S Ω → Mat) (A B : Lie)
     (f : Forms) :
     retainedNestedDirichletFixedMap hG Ω U J C B.val f A.val =
       -f + retainedSecondProjectedGreen hG Ω U J (dirichletDelta2 hG Ω U J B.val) -
-        (greenGradient hG Ω U J C (A + B)).val := by
-  unfold retainedNestedDirichletFixedMap retainedNestedDirichletGradient greenGradient
+        (greenPotentialGradient hG Ω U J C (A + B)).val := by
+  unfold retainedNestedDirichletFixedMap retainedNestedDirichletGradient greenPotentialGradient
   dsimp only
   rw [(retainedDivergence_projected_green_support hG Ω U J _).2.1]
   exact congrArg (fun X : Lie ↦ -f + retainedSecondProjectedGreen hG Ω U J
@@ -103,30 +108,33 @@ theorem retainedNestedDirichletFixedMap_eq_fixedMapZero
   retainedNestedDirichletFixedMap_eq C A B _
 
 /-- The nonlinear term is analytic where the gradient of the potential is. -/
-theorem analyticAt_greenGradient {C : Forms → retainedLayerBonds S Ω → Mat} {A : Lie}
+theorem analyticAt_greenPotentialGradient {C : Forms → retainedLayerBonds S Ω → Mat} {A : Lie}
     (h : AnalyticAt ℂ (retainedPotentialGradient hG
       fun X : Lie ↦ retainedPotential hG Ω U J C X.val) A) :
-    AnalyticAt ℂ (greenGradient hG Ω U J C) A := by
-  have h₀ : greenGradient hG Ω U J C = fun A ↦ retainedLieProjection hG
+    AnalyticAt ℂ (greenPotentialGradient hG Ω U J C) A := by
+  have h₀ : greenPotentialGradient hG Ω U J C = fun A ↦ retainedLieProjection hG
       (LinearMap.toContinuousLinearMap (retainedSecondProjectedGreen hG Ω U J)
         (retainedPotentialGradient hG (fun X : Lie ↦ retainedPotential hG Ω U J C X.val) A)) :=
-    funext fun A ↦ (retainedLieProjection_self hG (greenGradient hG Ω U J C A)).symm
+    funext fun A ↦ (retainedLieProjection_self hG (greenPotentialGradient hG Ω U J C A)).symm
   rw [h₀]
   exact ((retainedLieProjection hG).analyticAt _).comp
     ((ContinuousLinearMap.analyticAt _ _).comp h)
+
+@[deprecated (since := "2026-12-27")]
+alias analyticAt_greenGradient := analyticAt_greenPotentialGradient
 
 /-- **The nonlinear term is of the second order** (Core, `prop:potential`, the proof of
 `prop:fixed-points`), with a constant from the contraction of the second map on a ball: if `Φ₀`
 with the source `G̃J` contracts by `1/2` on `‖A‖_{∞,*} ≤ a₄`, then `‖G̃∇𝖵(A)‖ ≤ ‖A‖² / ρ` for
 `‖A‖ ≤ ρ / 2`, where `ρ` is at most `a₄` and the radius of `𝖵`. -/
-theorem landauFieldNorm_greenGradient_le {C : Forms → retainedLayerBonds S Ω → Mat}
+theorem landauFieldNorm_greenPotentialGradient_le {C : Forms → retainedLayerBonds S Ω → Mat}
     {a₄ r ρ : ℝ} {W : Forms} (hρ : 0 < ρ) (hρ₄ : ρ ≤ a₄) (hr : ρ ≤ r)
     (hP : RetainedPotentialProperties hG r fun X : Lie ↦ retainedPotential hG Ω U J C X.val)
     (hΦ : RetainedDivergenceFixedOnBall hG U a₄ (retainedDivergenceFixedMapZero hG Ω U J C 0) W)
     {A : Lie} (hA : landauFieldNorm U (fun _ ↦ 1) A.val ≤ ρ / 2) :
-    landauFieldNorm U (fun _ ↦ 1) (greenGradient hG Ω U J C A).val ≤
+    landauFieldNorm U (fun _ ↦ 1) (greenPotentialGradient hG Ω U J C A).val ≤
       1 / ρ * landauFieldNorm U (fun _ ↦ 1) A.val ^ 2 := by
-  set g := greenGradient hG Ω U J C with hg
+  set g := greenPotentialGradient hG Ω U J C with hg
   let T := retainedDivergenceFixedFieldEquiv hG U
   have hT (X : Lie) : ‖T X‖ = landauFieldNorm U (fun _ ↦ 1) X.val :=
     retainedDivergenceFixedFieldEquiv_norm hG U X
@@ -135,11 +143,11 @@ theorem landauFieldNorm_greenGradient_le {C : Forms → retainedLayerBonds S Ω 
   have hball {X : Lie} (hX : landauFieldNorm U (fun _ ↦ 1) X.val < ρ) :
       landauValueNorm (fun _ ↦ 1) (-1) X.val < r := (le_max_left _ _).trans_lt (hX.trans_le hr)
   have hgA {X : Lie} (hX : landauFieldNorm U (fun _ ↦ 1) X.val < ρ) : AnalyticAt ℂ g X :=
-    analyticAt_greenGradient (hP.2.1 X (hball hX))
+    analyticAt_greenPotentialGradient (hP.2.1 X (hball hX))
   have h0 : landauFieldNorm U (fun _ ↦ 1) (0 : Lie).val = 0 := by
     rw [← hT, map_zero, norm_zero]
   have hg0 : g 0 = 0 := Subtype.ext (by
-    simp only [hg, greenGradient, hP.2.2.2.1, map_zero, ZeroMemClass.coe_zero])
+    simp only [hg, greenPotentialGradient, hP.2.2.2.1, map_zero, ZeroMemClass.coe_zero])
   have hgM {X : Lie} (hX : landauFieldNorm U (fun _ ↦ 1) X.val < ρ) :
       landauFieldNorm U (fun _ ↦ 1) (g X).val ≤ ρ / 2 := by
     have h := hΦ.2.1 0 X (h0.trans_le (hρ.le.trans hρ₄)) (hX.le.trans hρ₄)
@@ -184,62 +192,87 @@ theorem landauFieldNorm_greenGradient_le {C : Forms → retainedLayerBonds S Ω 
   refine h.trans_eq ?_
   field_simp
 
+@[deprecated (since := "2026-12-27")]
+alias landauFieldNorm_greenGradient_le := landauFieldNorm_greenPotentialGradient_le
+
 /-! ### The bounds of the operators -/
 
-/-- **The bounds of the operators at the background** (Core, `prop:divergence-operators`): the lift
-`H₀` is bounded, the source `G̃J` is at most a constant times the size `L³α` of the current, and the
-map `G̃Δ''` is small with it.  `α` is the bound of the rows of the background and
-`J` its current. -/
-theorem RetainedCriticalSupportedBackgroundAt.landauFieldNorm_operators_le {L : ℕ}
-    {P : RetainedPropagatorCorollaryParameters L}
-    {α α' β θ Bd c₄ κ κ' a₄ a₅ B₅ t : ℝ}
+section Operators
+
+variable {L : ℕ} {P : RetainedPropagatorCorollaryParameters L}
+  {α α' β θ Bd c₄ κ κ' a₄ a₅ B₅ t : ℝ}
+
+/-- **The lift `H₀` is bounded at the background** (Core, `prop:divergence-operators`), for the
+constant `Bd` of the critical background. -/
+theorem RetainedCriticalSupportedBackgroundAt.landauFieldNorm_dirichletH0_le
+    (h : RetainedCriticalSupportedBackgroundAt hG P Ω U α α' β θ Bd c₄ κ κ' a₄ a₅ B₅ t)
+    (hΩ : S.IsWide Ω) (hm : 2 ≤ S.mM) (hsep : 2 * S.L ≤ S.R * S.L ^ S.mM) (hθ : 0 ≤ θ)
+    (hBd : 1 ≤ Bd) (ν : LBond S → Mat) :
+    landauFieldNorm U (fun _ ↦ 1) (dirichletH0 hG Ω U ν) ≤
+      Bd * retainedLinearisingLayerNorm Ω (fun _ ↦ 1) (retainedLayerRestrictL Ω ν) := by
+  obtain ⟨_, _, _, _, hOp⟩ := h.operators
+  rw [← dirichletH0_extend_restrict]
+  exact ((retained_critical_supported_lift_bounds hG Ω U _
+    (retainedFluctuation_wideDom_of_isWide hΩ) hm (by exact_mod_cast hsep)
+    (fun μ x hx ↦ (truncD_of_mem hx).symm) hθ hBd hOp).2 _).1
+
+/-- Replacing the current `J` by its truncation to the points near `Ω` does not change `G̃` and
+`Δ''`. -/
+private theorem green_eq_truncD (hΩ : S.IsWide Ω) (hm : 2 ≤ S.mM)
+    (hsep : 2 * S.L ≤ S.R * S.L ^ S.mM) :
+    retainedSecondProjectedGreen hG Ω U J₀ =
+        retainedSecondProjectedGreen hG Ω U (truncD S (S.ef ⁻¹' Ω) J₀) ∧
+      dirichletDelta2 hG Ω U J₀ = dirichletDelta2 hG Ω U (truncD S (S.ef ⁻¹' Ω) J₀) := by
+  have hloc := retained_pair_operator_locality hG Ω U U J₀ (truncD S (S.ef ⁻¹' Ω) J₀)
+    (retainedFluctuation_wideDom_of_isWide hΩ) hm (by exact_mod_cast hsep) (fun _ _ _ ↦ rfl)
+      fun μ x hx ↦ (truncD_of_mem hx).symm
+  exact ⟨hloc.2.2.2.2.2.2.2.2.2.2.2.2, hloc.2.2.2.2.2.2.1⟩
+
+/-- **The source `G̃J` at the background** (Core, `prop:divergence-operators`) is at most a constant
+times the size `L³α` of the current, where `α` is the bound of the rows of the background and `J`
+its current. -/
+theorem RetainedCriticalSupportedBackgroundAt.landauFieldNorm_projectedGreen_current_le
+    (h : RetainedCriticalSupportedBackgroundAt hG P Ω U α α' β θ Bd c₄ κ κ' a₄ a₅ B₅ t)
+    (hΩ : S.IsWide Ω) (hm : 2 ≤ S.mM) (hsep : 2 * S.L ≤ S.R * S.L ^ S.mM) :
+    landauFieldNorm U (fun _ ↦ 1) (retainedSecondProjectedGreen hG Ω U J₀ J₀) ≤
+      6 * Bd * ((S.L : ℝ) ^ 3 * α) := by
+  obtain ⟨_, _, _, _, hOp⟩ := h.operators
+  have h := hOp.2.2.2.1.2.1
+  simp only [retained_critical_supported_moved_zero,
+    retained_divergence_value_only_current] at h
+  rw [← (retainedDivergence_projected_green_support hG Ω U J₀ J₀).2.1,
+    piF1_congr_of_nearD fun μ x hx ↦ (truncD_of_mem (X := J₀) hx).symm,
+    (green_eq_truncD hΩ hm hsep).1, (retainedDivergence_projected_green_support hG Ω U _ _).2.1]
+  exact (le_add_of_nonneg_right (landauFieldNorm_nonneg U _ (fun _ ↦ zero_le_one) _)).trans h
+
+/-- **The map `G̃Δ''` at the background** (Core, `prop:divergence-operators`) is small with the size
+`L³α` of the current. -/
+theorem RetainedCriticalSupportedBackgroundAt.landauFieldNorm_projectedGreen_delta2_le
     (h : RetainedCriticalSupportedBackgroundAt hG P Ω U α α' β θ Bd c₄ κ κ' a₄ a₅ B₅ t)
     (hΩ : S.IsWide Ω) (hm : 2 ≤ S.mM) (hsep : 2 * S.L ≤ S.R * S.L ^ S.mM) (hα : 0 ≤ α)
-    (hrate : 0 ≤ P.rate) (hθ : 0 ≤ θ) (hBd : 1 ≤ Bd) :
-    (∀ ν : LBond S → Mat, landauFieldNorm U (fun _ ↦ 1) (dirichletH0 hG Ω U ν) ≤
-      Bd * retainedLinearisingLayerNorm Ω (fun _ ↦ 1) (retainedLayerRestrictL Ω ν)) ∧
-    landauFieldNorm U (fun _ ↦ 1) (retainedSecondProjectedGreen hG Ω U J₀ J₀) ≤
-      6 * Bd * ((S.L : ℝ) ^ 3 * α) ∧
-    ∀ B : Forms, landauFieldNorm U (fun _ ↦ 1)
+    (hrate : 0 ≤ P.rate) (hθ : 0 ≤ θ) (hBd : 0 ≤ Bd) (B : Forms) :
+    landauFieldNorm U (fun _ ↦ 1)
         (retainedSecondProjectedGreen hG Ω U J₀ (dirichletDelta2 hG Ω U J₀ B)) ≤
       Bd * (Bd * retainedAverageWeightLoss S P.rate ^ 2 * ((S.L : ℝ) ^ 3 * α) *
         landauFieldNorm U (fun _ ↦ 1) B) := by
-  obtain ⟨κRef, γb, CT₀, CQ, hOp⟩ := h.operators
-  have hWide := retainedFluctuation_wideDom_of_isWide hΩ
-  have hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by exact_mod_cast hsep
-  set p := truncD S (S.ef ⁻¹' Ω) J₀ with hp
-  have hJ (μ x) (hx : x ∈ nearD S (S.ef ⁻¹' Ω)) : J₀ μ x = p μ x := (truncD_of_mem hx).symm
-  have hloc := retained_pair_operator_locality hG Ω U U J₀ p hWide hm hRM (fun _ _ _ ↦ rfl) hJ
-  have hΔ : dirichletDelta2 hG Ω U J₀ = dirichletDelta2 hG Ω U p := hloc.2.2.2.2.2.2.1
-  have hF : retainedSecondProjectedGreen hG Ω U J₀ = retainedSecondProjectedGreen hG Ω U p :=
-    hloc.2.2.2.2.2.2.2.2.2.2.2.2
-  have hP : piF1 hG (S.ef ⁻¹' Ω) J₀ = piF1 hG (S.ef ⁻¹' Ω) p := piF1_congr_of_nearD hJ
-  have hn (A : Forms) : 0 ≤ landauFieldNorm U (fun _ ↦ 1) A :=
-    landauFieldNorm_nonneg U _ (fun _ ↦ zero_le_one) A
-  have hBd0 : 0 ≤ Bd := zero_le_one.trans hBd
-  refine ⟨fun ν ↦ ?_, ?_, fun B ↦ ?_⟩
-  · rw [← dirichletH0_extend_restrict]
-    exact ((retained_critical_supported_lift_bounds hG Ω U p hWide hm hRM hJ hθ hBd hOp).2 _).1
-  · have h := hOp.2.2.2.1.2.1
-    simp only [retained_critical_supported_moved_zero,
-      retained_divergence_value_only_current] at h
-    rw [← (retainedDivergence_projected_green_support hG Ω U J₀ J₀).2.1, hP, hF,
-      (retainedDivergence_projected_green_support hG Ω U p p).2.1]
-    exact (le_add_of_nonneg_right (hn _)).trans h
-  · have h₁ := hOp.1.1.2.2.2.2 (fun _ ↦ 1) (retainedLinearisingWeight_one _ (by positivity)) B
-    have h₂ := hOp.2.2.2.1.1 _ (.head _) (fun _ ↦ 1) (θ / 2) (by positivity) le_rfl
-      (retainedLinearisingWeight_one _ (by positivity)) 0 0 (dirichletDelta2 hG Ω U p B)
-    simp only [retained_critical_supported_moved_zero,
-      retained_divergence_value_only_current] at h₁ h₂
-    rw [hF, hΔ]
-    refine (le_add_of_nonneg_right ?_).trans (h₂.trans (mul_le_mul_of_nonneg_left ?_ hBd0))
-    · exact solution_holder_local_norm_nonneg U _ (fun _ ↦ zero_lt_one) β (-2) _
-        ⟨SmallFieldBlocks.bc S.toDomSeq 0, SFBounds.bc_mem_detB S 0⟩
-    · refine le_trans (le_of_eq ?_) (h₁.trans (mul_le_mul_of_nonneg_left (le_max_left _ _) ?_))
-      · change landauLocalHolderNorm U _ β (-2) (0 : Fin 4 × Fin 4 → _) +
-          landauLocalHolderNorm U _ β (-2) (0 : Unit → _) + _ = _
-        rw [retainedFixed_holder_zero, retainedFixed_holder_zero, zero_add, zero_add]
-      · positivity
+  obtain ⟨_, _, _, _, hOp⟩ := h.operators
+  set p := truncD S (S.ef ⁻¹' Ω) J₀
+  have h₁ := hOp.1.1.2.2.2.2 (fun _ ↦ 1) (retainedLinearisingWeight_one _ (by positivity)) B
+  have h₂ := hOp.2.2.2.1.1 _ (.head _) (fun _ ↦ 1) (θ / 2) (by positivity) le_rfl
+    (retainedLinearisingWeight_one _ (by positivity)) 0 0 (dirichletDelta2 hG Ω U p B)
+  simp only [retained_critical_supported_moved_zero,
+    retained_divergence_value_only_current] at h₁ h₂
+  rw [(green_eq_truncD hΩ hm hsep).1, (green_eq_truncD hΩ hm hsep).2]
+  refine (le_add_of_nonneg_right ?_).trans (h₂.trans (mul_le_mul_of_nonneg_left ?_ hBd))
+  · exact solution_holder_local_norm_nonneg U _ (fun _ ↦ zero_lt_one) β (-2) _
+      ⟨SmallFieldBlocks.bc S.toDomSeq 0, SFBounds.bc_mem_detB S 0⟩
+  · refine le_trans (le_of_eq ?_) (h₁.trans (mul_le_mul_of_nonneg_left (le_max_left _ _) ?_))
+    · change landauLocalHolderNorm U _ β (-2) (0 : Fin 4 × Fin 4 → _) +
+        landauLocalHolderNorm U _ β (-2) (0 : Unit → _) + _ = _
+      rw [retainedFixed_holder_zero, retainedFixed_holder_zero, zero_add, zero_add]
+    · positivity
+
+end Operators
 
 /-! ### The fixed point and the function `𝓗` -/
 
@@ -279,17 +312,18 @@ theorem RetainedSupportedBackgroundFixedChart.exists_isFixedPointPair
       refine (landauFieldNorm_add_le U _ h1 _ _).trans (add_le_add ?_ ((hΔ B hB).trans ?_))
       · rwa [landauFieldNorm_neg]
       · linarith
-    obtain ⟨W, hW, hWn⟩ := retainedDivergence_fixed_on_field_ball hG U (greenGradient hG Ω U J₀ C)
-      ⟨R, hlie hRs⟩ ⟨B, hlie hB⟩ (a := 2 * a) (C := 1 / (32 * a)) (by positivity) (by positivity)
+    obtain ⟨W, hW, hWn⟩ := retainedDivergence_fixed_on_field_ball hG U
+      (greenPotentialGradient hG Ω U J₀ C) ⟨R, hlie hRs⟩ ⟨B, hlie hB⟩
+      (a := 2 * a) (C := 1 / (32 * a)) (by positivity) (by positivity)
       (by rw [mul_one_div, div_mul_eq_mul_div, div_le_one (by positivity)]; linarith)
-      (fun A hA ↦ analyticAt_greenGradient (hP.2.1 A ((le_max_left _ _).trans_lt
+      (fun A hA ↦ analyticAt_greenPotentialGradient (hP.2.1 A ((le_max_left _ _).trans_lt
         ((show landauFieldNorm U (fun _ ↦ 1) A.val ≤ 4 * (2 * a) from hA).trans_lt
           (by linarith)))))
-      (fun A hA ↦ landauFieldNorm_greenGradient_le (by positivity) haa har hP hΦ
+      (fun A hA ↦ landauFieldNorm_greenPotentialGradient_le (by positivity) haa har hP hΦ
         (hA.trans (by linarith)))
       (hRa.trans (by linarith)) (hBa.trans (by linarith))
     have hmap (A : Lie) : retainedNestedDirichletFixedMap hG Ω U J₀ C B f A.val =
-        ((⟨R, hlie hRs⟩ : Lie) - greenGradient hG Ω U J₀ C (A + ⟨B, hlie hB⟩)).val :=
+        ((⟨R, hlie hRs⟩ : Lie) - greenPotentialGradient hG Ω U J₀ C (A + ⟨B, hlie hB⟩)).val :=
       retainedNestedDirichletFixedMap_eq C A ⟨B, hlie hB⟩ f
     have hWfix : retainedNestedDirichletFixedMap hG Ω U J₀ C B f W.val = W.val := by
       rw [hmap]

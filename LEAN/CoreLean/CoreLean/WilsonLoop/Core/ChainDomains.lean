@@ -313,6 +313,21 @@ theorem notMem_bondsMeeting_treatedBoxRegion_of_chainOuterSeq {eMc M₁ : ℕ}
   rcases Scales.mem_bondsMeeting.1 hΛ with h | h
   · exact hold'.2.1 (key _ h h2.1)
   · exact hold'.2.2 (key _ h h2.2)
+
+/-- **The averages of `U_{1,2}` on the layers of the cut sequence are its data `𝖵^c`** (Core,
+`def:chain-members`(i)), on every bond of a layer with both ends in `W⁺`, where `𝖵^c` is regular
+with the constant `a^v_1` of `thm:minimiser`. -/
+theorem averages_chainCutField_of_isRegularData [NeZero N] {B₃ : ℝ}
+    (HU : cutSeq[h𝒳, hL, 𝔟].MinimiserUniquenessHyp 𝔟.hr ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
+    (hV : IsRegularData 𝔟.hr cutSeq[h𝒳, hL, 𝔟] ℓ.supportPlus (ℓ.chainCutData P 𝒳 V W₀) 𝔟.a₁v)
+    {j : ℕ} (hj : j ≤ C.k) {b : Fin 4 × Site (C.cellNum j)}
+    (hb : b ∈ cutSeq[h𝒳, hL, 𝔟].layerBonds j hj) (hbW : b ∈ C.bondsWithin j hj ℓ.supportPlus) :
+    Data.averages 𝔟.hr (h𝒳.chainCutField 𝔟 hL V W₀) j b.1 b.2 =
+      ℓ.chainCutData P 𝒳 V W₀ j b.1 b.2 := by
+  have hbW := Scales.mem_bondsWithin.1 hbW
+  rw [Data.averages_apply_of_le _ _ hj]
+  exact (HU.isMinimal_measurableAxialMinimiser 𝔟.𝔱 hV).1.2 j hj b hb hbW.1 hbW.2
+
 end AreSmallOld
 
 namespace RChoice.ChainHyp
@@ -388,10 +403,9 @@ theorem averages_chainCutField_of_mem_chainCutSeq
     (hb : b ∈ cutSeq[hρ, hL, 𝔟].layerBonds j hj)
     (hbW : b ∈ C.bondsWithin j hj ℓ.supportPlus) :
     Data.averages 𝔟.hr (hρ.chainCutField 𝔟 hL V W₀) j b.1 b.2 =
-      ℓ.chainCutData P ρ.treated V W₀ j b.1 b.2 := by
-  have hbW := Scales.mem_bondsWithin.1 hbW
-  rw [Data.averages_apply_of_le _ _ hj]
-  exact (H.isMinimal_chainCutMember HU).1.2 j hj b hb hbW.1 hbW.2
+      ℓ.chainCutData P ρ.treated V W₀ j b.1 b.2 :=
+  AreSmallOld.averages_chainCutField_of_isRegularData HU
+    (H.isRegularData_cut.mono H.ε₁_le_a₁v) hj hb hbW
 
 /-- **On the inner bonds the averages of `U_1` are the data `𝖵^c`** (Core,
 `prop:chain-domains`(ii)): on every bond of a layer of the outer part of the cut sequence with both

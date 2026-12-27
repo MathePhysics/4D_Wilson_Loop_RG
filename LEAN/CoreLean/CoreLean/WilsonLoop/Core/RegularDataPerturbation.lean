@@ -4,6 +4,8 @@ public import CoreLean.RetainedBackgroundMovedDataRegular
 public import CoreLean.WilsonLoop.Core.AveragesRegularData
 public import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
 public import CoreLean.WilsonLoop.Core.BondDeviationNorm
+public import CoreLean.WilsonLoop.Core.CentralBondPlaquettes
+public import CoreLean.WilsonLoop.Core.PlaquetteCells
 public import CoreLean.WilsonLoop.Core.RegularDataLayers
 public import CoreLean.WilsonLoop.Core.SupportBridge
 public import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
@@ -49,6 +51,8 @@ data on the bonds of the layers with both ends in the support only
 * `CoreLean.WilsonLoop.Data.EqOnLayers.expMul_mask`: `B` may be taken `0` where the data agree.
 * `CoreLean.WilsonLoop.exists_isRegularData_of_deviationOnLayersLe`: data near regular data are
   regular.
+* `CoreLean.WilsonLoop.IsRegularData.add_four_mul_of_bondDeviation_le`: regular data, moved by at
+  most `t` on the bonds of the last layer, are regular with `a + 4 t`.
 
 ## Implementation notes
 
@@ -382,5 +386,59 @@ theorem exists_isRegularData_of_deviationOnLayersLe (hr : G.IsLogRadius r) (hG :
     fun j _ b _ _ _ ↦ (hB j b).trans (by nlinarith [Real.pi_le_four])
   have := hεc.trans (min_le_left _ _)
   linarith
+
+/-! ### Data moved on the last layer -/
+
+/-- **Regular data moved on the last layer** (Core, `def:regular-data`): let `V` be regular on `W`
+with the constant `a`, and let `V'` agree with `V` on the bonds of the layers below `m` with both
+ends in `W` and deviate from it by at most `t` on those of the layer `m`, the last one.  Then `V'`
+is regular on `W` with `a + 4 t`.
+
+A plaquette of a layer reads the data at its four bonds, and the averages of the data of the scale
+below, which is not `m`.  For data which deviate on all layers the averages contribute as well, and
+the constant is not explicit (`exists_isRegularData_of_deviationOnLayersLe`). -/
+theorem IsRegularData.add_four_mul_of_bondDeviation_le {hr : G.IsLogRadius r} [NeZero R]
+    {D : DomainSeq S e he R} {W : Finset (Site S.size)} {V V' : Data G S} {a t : ℝ}
+    (h : IsRegularData hr D W V a) (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hW : D.ContainsPlaquetteBlocks W) {m : ℕ} (hm : D.Ω (m + 1) = ∅) (ht : 0 ≤ t)
+    (hlt : ∀ i (hi : i ≤ S.k), i < m → ∀ b ∈ D.layerBonds i hi, (S.cells i hi).centre b.2 ∈ W →
+      (S.cells i hi).centre (b.2 + unit _ b.1) ∈ W → V' i b.1 b.2 = V i b.1 b.2)
+    (hself : ∀ hi : m ≤ S.k, ∀ b ∈ D.layerBonds m hi, (S.cells m hi).centre b.2 ∈ W →
+      (S.cells m hi).centre (b.2 + unit _ b.1) ∈ W →
+        bondDeviation (V' m) (V m) b ≤ ENNReal.ofReal t) :
+    IsRegularData hr D W V' (a + 4 * t) := by
+  classical
+  -- the data `V'` with the layer `m` replaced by that of `V`
+  set V₁ : Data G S := Function.update V' m (V m) with hV₁
+  have hne {i : ℕ} (hi : i ≠ m) : V₁ i = V' i := Function.update_of_ne hi _ _
+  have hV₁m : V₁ m = V m := Function.update_self _ _ _
+  have h₁ : IsRegularData hr D W V₁ a := by
+    refine (Data.EqOnLayers.isRegularData_iff_of_containsPlaquetteBlocks
+      ⟨fun i hi b hb hb₁ hb₂ ↦ ?_⟩ hRM hW).1 h
+    have him : i ≤ m := (D.mem_layerBonds.1 hb).1.elim (D.le_of_mem_Ω hm) (D.le_of_mem_Ω hm)
+    rcases him.lt_or_eq with him | rfl
+    · rw [hne him.ne, hlt i hi him b hb hb₁ hb₂]
+    · rw [hV₁m]
+  intro j hj p hp hpW
+  obtain ⟨-, ⟨x, -, hxΩ⟩, hno⟩ := D.mem_layerPlaquettes.1 hp
+  have hjm : j ≤ m := D.le_of_mem_Ω hm hxΩ
+  refine (GField.plaqDev_le_add_of_bondDeviation_le ht fun b hb ↦ ?_).trans
+    (add_le_add_left (h₁ j hj p hp hpW) _)
+  obtain ⟨hb₁, hb₂⟩ := mem_bondsIn.1 hb
+  have hc₁ := DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb₁
+  have hc₂ := DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb₂
+  by_cases hbΩ : (S.cells j hj).centre b.2 ∈ D.Ω j ∨
+      (S.cells j hj).centre (b.2 + unit _ b.1) ∈ D.Ω j
+  · rw [bondDeviation_congr (dataPlaqField_apply_of_mem hr D V' hj hbΩ)
+      (dataPlaqField_apply_of_mem hr D V₁ hj hbΩ)]
+    rcases hjm.lt_or_eq with hjm | rfl
+    · rw [hne hjm.ne, bondDeviation_self]
+      exact zero_le
+    · rw [hV₁m]
+      exact hself hj b (D.mem_layerBonds.2 ⟨hbΩ, hno _ hc₁, hno _ hc₂⟩) (hpW hc₁) (hpW hc₂)
+  · rw [bondDeviation_congr (dataPlaqField_apply_congr_of_eqOn_bondCells
+      (fun h ↦ absurd h hbΩ)
+      fun i _ hij c _ ↦ (congrFun₂ (hne (hij.trans_le hjm).ne) _ _).symm) rfl, bondDeviation_self]
+    exact zero_le
 
 end CoreLean.WilsonLoop

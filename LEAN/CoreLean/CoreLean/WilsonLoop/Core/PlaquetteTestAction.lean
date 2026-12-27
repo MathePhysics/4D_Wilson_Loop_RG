@@ -25,6 +25,8 @@ are small and whose average of the order `n + 1` is `V_{n+1}` on `p'` is at leas
   `φ ≤ α`, where `□^∼` lies in the top domain of the minimal sequence of the cube.
 * `CoreLean.WilsonLoop.HistoryTests.MinimiserSetting.test_le_of_plaqSmallOn`: **the plaquette test
   of a cube is at most `B₃ ε` where the plaquettes of `V_j` in `□^{∼4}` are at most `ε ≤ a^v_1`**.
+* `CoreLean.WilsonLoop.re_plaquetteAction_ite_eq_sum`: the action of a set of plaquettes with a
+  weight is the sum of `ζ(p) |U(∂p) - 1|² / 2` (`lem:action`(i)).
 * `CoreLean.WilsonLoop.regionAction_plaquettesIn_eq_half_sum_sq`: the action of the plaquettes in
   a set is half the sum of the squares `|U(∂p) - 1|²` (`lem:action`(i)).
 * `CoreLean.WilsonLoop.Scales.quarter_sq_sub_le_regionAction_of_le_plaqDev`: the action above a
@@ -168,17 +170,19 @@ section Action
 
 variable {G : GaugeGroup N} [NeZero N] {n : ℕ} [NeZero n]
 
-/-- **The action of a set of positive plaquettes** (Core, `lem:action`(i)): for a gauge field,
-`A(w χ_Q, U) = Σ_{p ∈ Q} w(x_p) |U(∂p) - 1|² / 2`, `x_p` the base point of `p`. -/
-theorem regionAction_eq_sum (w : Site n → ℝ) {Q : Finset (Site n × Fin 4 × Fin 4)}
-    (hQ : ∀ p ∈ Q, p.2.1 < p.2.2) (U : GField G n) :
-    regionAction w Q U.toConfig = ∑ p ∈ Q, w p.1 * ((plaqDev U p : ℝ) ^ 2 / 2) := by
+/-- **The action of a set of positive plaquettes with a weight** (Core, `lem:action`(i)): for a
+gauge field, `A(ζ χ_Q, U) = Σ_{p ∈ Q} ζ(p) |U(∂p) - 1|² / 2`, with a weight `ζ` of the
+plaquettes. -/
+theorem re_plaquetteAction_ite_eq_sum (ζ : Site n × Fin 4 × Fin 4 → ℝ)
+    {Q : Finset (Site n × Fin 4 × Fin 4)} (hQ : ∀ p ∈ Q, p.2.1 < p.2.2) (U : GField G n) :
+    (plaquetteAction (fun p ↦ if p ∈ Q then ζ p else 0) U.toConfig).re =
+      ∑ p ∈ Q, ζ p * ((plaqDev U p : ℝ) ^ 2 / 2) := by
   have hU := (GField.isGField_toConfig U).gauge
-  have h : plaquetteAction (fun p ↦ if p ∈ Q then w p.1 else 0) U.toConfig =
-      ∑ p ∈ Q, (w p.1 : ℂ) * actionTerm U.toConfig p.2.1 p.2.2 p.1 := by
+  have h : plaquetteAction (fun p ↦ if p ∈ Q then ζ p else 0) U.toConfig =
+      ∑ p ∈ Q, (ζ p : ℂ) * actionTerm U.toConfig p.2.1 p.2.2 p.1 := by
     rw [plaquetteAction]
     calc _ = ∑ p : Site n × Fin 4 × Fin 4,
-          if p ∈ Q then (w p.1 : ℂ) * actionTerm U.toConfig p.2.1 p.2.2 p.1 else 0 := by
+          if p ∈ Q then (ζ p : ℂ) * actionTerm U.toConfig p.2.1 p.2.2 p.1 else 0 := by
           rw [Fintype.sum_prod_type]
           refine Fintype.sum_congr _ _ fun x ↦ ?_
           rw [Fintype.sum_prod_type]
@@ -187,11 +191,18 @@ theorem regionAction_eq_sum (w : Site n → ℝ) {Q : Finset (Site n × Fin 4 ×
           · simp [hp, hQ _ hp]
           · simp [hp]
       _ = _ := by rw [Finset.sum_ite_mem, univ_inter]
-  rw [regionAction, h, Complex.re_sum]
+  rw [h, Complex.re_sum]
   refine sum_congr rfl fun p _ ↦ ?_
   rw [Complex.re_ofReal_mul, re_actionTerm_eq_half_mul_hs_sq (plaq_mem_unitary hU _ _ _),
     coe_plaqDev]
   ring
+
+/-- **The action of a set of positive plaquettes** (Core, `lem:action`(i)): for a gauge field,
+`A(w χ_Q, U) = Σ_{p ∈ Q} w(x_p) |U(∂p) - 1|² / 2`, `x_p` the base point of `p`. -/
+theorem regionAction_eq_sum (w : Site n → ℝ) {Q : Finset (Site n × Fin 4 × Fin 4)}
+    (hQ : ∀ p ∈ Q, p.2.1 < p.2.2) (U : GField G n) :
+    regionAction w Q U.toConfig = ∑ p ∈ Q, w p.1 * ((plaqDev U p : ℝ) ^ 2 / 2) :=
+  re_plaquetteAction_ite_eq_sum (fun p ↦ w p.1) hQ U
 
 /-- The action of the plaquettes in a set of sites, with the coupling function `1`, is half the sum
 of the squares `|U(∂p) - 1|²` (Core, `lem:action`(i)). -/

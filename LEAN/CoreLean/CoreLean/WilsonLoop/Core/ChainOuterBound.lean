@@ -58,16 +58,6 @@ variable {N : ℕ} {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-- **The logarithm at a bond of deviation at most `s < 1`** has the norm at most `s/(1 - s)` (Core,
-`lem:logarithm`(i), (iii)). -/
-theorem norm_bondLog_le_div_of_bondDeviation_le [CompactSpace G.carrier] {m : ℕ} {V W : GField G m}
-    {b : Fin 4 × Site m} {s : ℝ} (hs₀ : 0 ≤ s) (hs₁ : s < 1)
-    (h : bondDeviation V W b ≤ ENNReal.ofReal s) : ‖bondLog V W b‖ ≤ s / (1 - s) := by
-  rw [bondDeviation_le_ofReal_iff hs₀] at h
-  rw [norm_bondLog_eq_norm_logM]
-  refine (norm_logM_le_div (h.trans_lt hs₁)).trans ?_
-  gcongr
-
 namespace Label
 
 namespace AreSmallOld
@@ -324,9 +314,6 @@ theorem RChoice.exists_outerField_bounds {r : ℝ} (hr : G.IsLogRadius r) (hG : 
   intro C n ℓ P ρ hρ 𝔟 hbr hL K hb hK t ht Kd V W₀ VΛ a ε₁ ha ha₁ hacs hε hV hN
   exact ⟨fun j hj b hbl hbY ↦ (H hρ hbr hL hb hK ht ha ha₁ hacs hV hN j hj b hbl hbY).1,
     fun j hj b hbl hbY ↦ (H hρ hbr hL hb hK ht ha ha₁ hacs hV hN j hj b hbl hbY).2.trans hε⟩
-
-@[deprecated (since := "2026-12-26")]
-alias RChoice.exists_chainRegular_outerField := RChoice.exists_outerField_bounds
 
 end Label
 

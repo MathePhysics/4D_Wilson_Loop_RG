@@ -58,25 +58,6 @@ namespace CoreLean.WilsonLoop
 
 variable {N : ℕ} {G : GaugeGroup N}
 
--- TODO(move): next to `GField.plaqDev_le_add_sum_bondDeviation`, in `CentralBondPlaquettes.lean`.
-/-- **The plaquettes of two fields which are near each other** on the bonds of the plaquette:
-`|V(∂p) - 1| ≤ |R(∂p) - 1| + 4 t`, if `‖V(b) R(b)⁻¹ - 1‖ ≤ t` for the bonds `b` of `p`. -/
-theorem GField.plaqDev_le_add_of_bondDeviation_le [NeZero N] {m : ℕ} [NeZero m] {V R : GField G m}
-    {t : ℝ} (ht : 0 ≤ t) {p : Site m × Fin 4 × Fin 4}
-    (h : ∀ b ∈ bondsIn (plaqCorners p.1 p.2.1 p.2.2), bondDeviation V R b ≤ ENNReal.ofReal t) :
-    (plaqDev V p : ℝ) ≤ plaqDev R p + 4 * t := by
-  obtain ⟨x, μ, ν⟩ := p
-  have h' (b : Fin 4 × Site m) (h₁ : b.2 ∈ plaqCorners x μ ν)
-      (h₂ : b.2 + unit m b.1 ∈ plaqCorners x μ ν) : (bondDeviation V R b).toReal ≤ t :=
-    (ENNReal.toReal_mono ENNReal.ofReal_ne_top (h b (mem_bondsIn.2 ⟨h₁, h₂⟩))).trans_eq
-      (ENNReal.toReal_ofReal ht)
-  have h₁ := h' (μ, x) (by simp [plaqCorners]) (by simp [plaqCorners])
-  have h₂ := h' (ν, x + unit m μ) (by simp [plaqCorners]) (by simp [plaqCorners])
-  have h₃ := h' (μ, x + unit m ν) (by simp [plaqCorners])
-    (by simp [plaqCorners, add_right_comm x])
-  have h₄ := h' (ν, x) (by simp [plaqCorners]) (by simp [plaqCorners])
-  linarith [GField.plaqDev_le_add_sum_bondDeviation V R x μ ν]
-
 namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n}

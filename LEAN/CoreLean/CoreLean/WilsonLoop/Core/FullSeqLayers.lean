@@ -5,6 +5,7 @@ public import CoreLean.RetainedRegularTerms
 public import CoreLean.RetainedUnitForm
 public import CoreLean.SequenceOperators
 public import CoreLean.WilsonLoop.Core.SequenceTruncate
+public import CoreLean.WilsonLoop.Core.TopLayerScale
 
 /-!
 # The layers of the full sequence of an order `p`
@@ -119,15 +120,12 @@ theorem scale_eq (c : LBond S) : c.scale = p :=
 
 /-- All fine sites are in the top layer of the full sequence (Core `eq:layers`). -/
 theorem sc_eq (x : Site (SequenceAverages.N0 S)) : S.toDomSeq.sc x = p := by
-  apply le_antisymm
-  · by_contra! hlt
-    have hx : S.ef x ∈ S.Ω (S.toDomSeq.sc x) := S.toDomSeq.mem_sc x
-    rw [h.Ω_eq_empty_of_lt hlt] at hx
-    exact hx
-  · apply (S.toDomSeq.mem_iff x p).mp
-    change S.ef x ∈ S.Ω p
+  apply S.toDomSeq.sc_eq_of_mem_of_succ_eq_empty
+  · change S.ef x ∈ S.Ω p
     rw [h.Ω_eq_univ_of_le le_rfl]
     exact Set.mem_univ _
+  · change {y | S.ef y ∈ S.Ω (p + 1)} = ∅
+    simp [h.Ω_eq_empty_of_lt (Nat.lt_succ_self p)]
 
 /-- **The bonds of the layers of a full sequence have the spacing `a_p`.** -/
 theorem ac_eq (c : LBond S) : c.ac = sp S.L S.k p := by

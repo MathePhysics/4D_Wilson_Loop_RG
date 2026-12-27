@@ -13,6 +13,11 @@ hypotheses which carry over (`Core/ChainRegularGauge.lean`) are asked at the fie
 the conclusion is carried back to them: `U_{n,Λ}` does not see `v`, and the background `U^{(0)}_n`
 is transformed by it.
 
+## Main definitions
+
+* `CoreLean.WilsonLoop.Label.RChoice.HasThirdLinkBound`: the bound `α₁` of
+  `lem:third-link-identity` on the data of the label against the averages of `U_{1,2}`.
+
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.RChoice.exists_chainConfig_gauge_eq`: `prop:chain-real` in the gauge of
@@ -48,7 +53,19 @@ namespace CoreLean.WilsonLoop.Label
 
 open SupportField
 
-variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ}
+  {ℓ : Label C n}
+
+/-- **The bound `α₁` of the third link** (Core, `lem:third-link-identity`, (H3)): on the bonds of
+the layers of the label in `W⁺` the data `V₀` of the label are within `α₁` of the averages of
+`U_{1,2}`, the configuration of the cut sequence for the data `V` and `W₀`.  It is the field
+`norm_sub_one_le` of `RChoice.ThirdLinkHyp`, as a property of its own: it depends on the gauge, and
+it is the one hypothesis of `prop:chain-real` which `prop:chain-regular` does not give. -/
+def RChoice.HasThirdLinkBound {P : OperationParams} {ρ : ℓ.RChoice} (hρ : ρ.TreatsSmallOld P)
+    (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L) (V W₀ V₀ : Data G C.toScales) (α₁ : ℝ) : Prop :=
+  ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi, b ∈ C.bondsWithin i hi ℓ.supportPlus →
+    ‖(((V₀ i b.1 b.2 * (Data.averages 𝔟.hr (hρ.chainCutField 𝔟 hL V W₀) i b.1 b.2)⁻¹ :
+      G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ α₁
 
 /-- **The chain at the new background, in the gauge of the boxes** (Core, `prop:chain-real` with the
 gauge of `prop:chain-regular`): there are `c > 0` and `A ≥ 1`, depending on `G`, `r_G` and `L`, with
@@ -59,7 +76,8 @@ those on `U_{1,2}` (`ChainCutHyp`) and the bound `α₁` at `V''^v`, `𝖵^{(0)v
 hypotheses of `ChainHyp.exists_chainConfig_eq` at the transformed data there is a centre of the
 chain, formed at the new background of these data, at which `c₃` is the restriction of `U_{n,Λ}`,
 the member of the term itself, `c₂` that of `U_1` for `V''^v`, and `c₁` that of the transform of the
-background `U^{(0)}_n` of the term by `v` at the centres of the blocks. -/
+background `U^{(0)}_n` of the term by `v` at the centres of the blocks.  The
+isometry `R X` is one for each component; a constant family gives the statement with one. -/
 theorem RChoice.exists_chainConfig_gauge_eq {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n}
       {P : ROperationParams} {𝔫 : StageNumbers C G}, 𝔫.cubeTest.r = r → ∀ {hL : 28 ≤ C.L}
@@ -73,11 +91,7 @@ theorem RChoice.exists_chainConfig_gauge_eq {r : ℝ} (hr : G.IsLogRadius r) (L 
       ThirdLinkHyp hρ 𝔫.toBoundaryParams hL ε₁ α₀ α₁' V W₀ V₀ →
       -- those which do, at the transformed data
       ChainCutHyp hρ 𝔫.toBoundaryParams hL ε₁ α₀ (V.gauge v) W₀ →
-      (∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
-        b ∈ C.bondsWithin i hi ℓ.supportPlus →
-          ‖(((V₀.gauge v i b.1 b.2 * (Data.averages 𝔫.toBoundaryParams.hr
-            (hρ.chainCutField 𝔫.toBoundaryParams hL (V.gauge v) W₀) i b.1 b.2)⁻¹ : G.carrier) :
-              (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ α₁) →
+      HasThirdLinkBound hρ 𝔫.toBoundaryParams hL (V.gauge v) W₀ (V₀.gauge v) α₁ →
       K.IsSmall C.L (C.L ^ 𝔫.toBoundaryParams.eMc) 𝔫.toBoundaryParams.M₁ α₀ α₁ →
       0 < α₀ → 0 ≤ α₁ → n ≠ 0 →
       -- the theorems at the numbers, and the numbers of the operation
@@ -92,7 +106,8 @@ theorem RChoice.exists_chainConfig_gauge_eq {r : ℝ} (hr : G.IsLogRadius r) (L 
       -- the fields of the term in the components
       ∀ {U : GField G C.size},
       restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔫.toBoundaryParams hL hρ V Vn →
-      ∀ {R : SignedPerm (Fin 4)} {s : ℝ} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
+      ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
+        {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
         {Θ : Finset (C.pi n ℓ.ord_le).Idx → (j : ℕ) → Form1 N (C.cellNum j)}
         {F : Data G C.toScales},
       (∀ X ∈ ℓ.componentsIn ρ.treated Y₁,
@@ -101,8 +116,8 @@ theorem RChoice.exists_chainConfig_gauge_eq {r : ℝ} (hr : G.IsLogRadius r) (L 
             ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V₀ P.depth n b.1 b.2 =
               V n b.1 b.2) →
       (∀ X (hX : X ∈ ℓ.componentsIn ρ.treated Y₁),
-        (hρ X (mem_componentsIn.1 hX).1).LabelDataHyp hL 𝔫 R s (V₀.gauge v) F (Θ X)
-          (ℓ.boxPairReferenceAt P X 𝔫 R s (z X) (C.complexAverages U.toConfig n))) →
+        (hρ X (mem_componentsIn.1 hX).1).LabelDataHyp hL 𝔫 (R X) s (V₀.gauge v) F (Θ X)
+          (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) (C.complexAverages U.toConfig n))) →
       -- the centre and the arguments
       ∃ (ZX : ∀ X, ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG) (Z : ℓ.ChainCentre G),
         ρ.IsNewBackgroundChainCentre 𝔫 hL hρ Kd ε (V.gauge v) W₀ (V₀.gauge v) F VΛ Vn U R s z Y₁ Y₂

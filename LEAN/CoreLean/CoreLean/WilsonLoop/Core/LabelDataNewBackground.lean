@@ -38,7 +38,8 @@ the box.
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.boxMinimiserAt_congr_of_outerBonds`: the background `U^r_0`
-  of the box reads the field on the bonds in `X` with no end in `Λ_X` only.
+  of the box reads the field on the bonds in `X` with no end in `Λ_X` only;
+  `boxBackgroundAt_congr_of_outerBonds`: so does `V^r_Λ`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.norm_bondRows_boxPairReferenceAt_lt`: `B'` is defined and
   `‖B'‖ < δ'_n` in the gauge of the box.
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_isLabelPairConstant`: the numbers exist, together
@@ -93,6 +94,23 @@ abbrev Label.boxPairReferenceAt [NeZero N] {G : GaugeGroup N} [CompactSpace G.ca
   𝔫.cubeTest.boxPairReference 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
     (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) z Vn
 
+/-- A field which is `V` on the bonds in `X` with no end in `Λ_X` agrees on the bonds in `X` with a
+field which is `V` on all the bonds with no end in `Λ_X`. -/
+theorem Label.exists_mem_extensions_eqOnBondsIn {G : GaugeGroup N} {C : CubeSystem} {n : ℕ}
+    {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    {V V' : GField G (C.cellNum n)}
+    (h : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X), V' b.1 b.2 = V b.1 b.2) :
+    ∃ W ∈ GField.extensions (ℓ.treatedBoxBonds P X) V, EqOnBondsIn (n := C.cellNum n)
+      ((C.cells n ℓ.ord_le).pointsIn ((C.pi n ℓ.ord_le).unionSites X)) V' W := by
+  refine ⟨_, GField.glue_mem_extensions (C.bondsMeeting n ℓ.ord_le
+    (ℓ.treatedBox P.toOperationParams X)) (GField.restrict _ V') V, fun b hb ↦ ?_⟩
+  by_cases hbΛ : b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBox P.toOperationParams X)
+  · exact (GField.glue_of_mem (v := GField.restrict _ V') hbΛ).symm
+  · refine (h b (mem_sdiff.2 ⟨Scales.mem_bondsWithin.2 ?_, hbΛ⟩)).trans
+      (GField.glue_of_notMem hbΛ).symm
+    exact (mem_bondsIn.1 hb).imp CubeGrid.mem_pointsIn.1 CubeGrid.mem_pointsIn.1
+
 namespace Label.IsSmallOld
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ}
@@ -109,17 +127,27 @@ theorem boxMinimiserAt_congr_of_outerBonds {V V' : GField G (C.cellNum n)}
     (h : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
       (ℓ.treatedBox P.toOperationParams X), V' b.1 b.2 = V b.1 b.2) :
     ℓ.boxMinimiserAt P X 𝔫 R s V' = ℓ.boxMinimiserAt P X 𝔫 R s V := by
-  -- the field `V` with the values of `V'` on the bonds with an end in `Λ_X`
-  have h₁ := GField.glue_mem_extensions (C.bondsMeeting n ℓ.ord_le
-    (ℓ.treatedBox P.toOperationParams X)) (GField.restrict _ V') V
-  refine Eq.trans ?_ (CubeTestParams.boxMinimiser_eq_of_mem_extensions hV.1 h₁)
-  refine (hX.isFreeLocal 𝔫.cubeTest 𝔫.𝔱).boxMinimiser_congr
-    hX.treatedBoxBonds_subset_bondsWithin fun b hb ↦ ?_
-  by_cases hbΛ : b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBox P.toOperationParams X)
-  · exact (GField.glue_of_mem (v := GField.restrict _ V') hbΛ).symm
-  · refine (h b (mem_sdiff.2 ⟨Scales.mem_bondsWithin.2 ?_, hbΛ⟩)).trans
-      (GField.glue_of_notMem hbΛ).symm
-    exact (mem_bondsIn.1 hb).imp CubeGrid.mem_pointsIn.1 CubeGrid.mem_pointsIn.1
+  obtain ⟨W, hW, hV'⟩ := exists_mem_extensions_eqOnBondsIn h
+  exact ((hX.isFreeLocal 𝔫.cubeTest 𝔫.𝔱).boxMinimiser_congr
+    hX.treatedBoxBonds_subset_bondsWithin hV').trans
+      (CubeTestParams.boxMinimiser_eq_of_mem_extensions hV.1 hW)
+
+include hX in
+omit [NeZero N] in
+/-- **The background `V^r_Λ` of the box reads the field on the bonds in `X` with no end in `Λ_X`
+only** (Core, `def:box-background`(iii)), on the bonds with an end in `Λ_X` and where it is
+defined. -/
+theorem boxBackgroundAt_congr_of_outerBonds {V V' : GField G (C.cellNum n)}
+    (hV : 𝔫.cubeTest.HasBoxBackground 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) V)
+    (h : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X), V' b.1 b.2 = V b.1 b.2)
+    {b : Fin 4 × Site (C.cellNum n)} (hb : b ∈ ℓ.treatedBoxBonds P X) :
+    ℓ.boxBackgroundAt P X 𝔫 R s V' b.1 b.2 = ℓ.boxBackgroundAt P X 𝔫 R s V b.1 b.2 := by
+  obtain ⟨W, hW, hV'⟩ := exists_mem_extensions_eqOnBondsIn h
+  exact ((hX.isFreeLocal 𝔫.cubeTest 𝔫.𝔱).boxBackground_congr
+    hX.treatedBoxBonds_subset_bondsWithin hV' hb).trans
+      (congrFun₂ (CubeTestParams.boxBackground_eq_of_mem_extensions hV hW) b.1 b.2)
 
 /-- **The reference field `V_0[𝐔]` of the box of `X` reads `M^n(𝐔)` on the bonds of `T^{(n)}` in `X`
 with no end in `Λ_X` only** (Core, `def:box-pair`(iv)), on the tree `T^r_0` and on `𝐁_0`. -/
@@ -185,6 +213,27 @@ theorem norm_bondRows_boxPairReferenceAt_lt (H : ℓ.IsBoxPairCentreAt P X 𝔫 
   rw [bondDeviation_eq_ofReal, ENNReal.ofReal_lt_one] at hdev
   exact ⟨hdev, hlog⟩
 
+omit [NeZero N] [CompactSpace G.carrier] hX in
+/-- **`X^{∼-1}` lies in the domains `Ω_i(X)`, `i ≤ n`, of the minimal sequence of `X`** (Core, the
+last sentence of the proof of `lem:label-data-background`, the remark after `def:minimal-sequence`),
+for `M₁ ≤ M_c` and `M ≥ L² M_c`: its points are at the distance `M a_n` from the complement of
+`X`. -/
+theorem componentInterior_subset_minimalDomain (hL : 28 ≤ C.L) {eMc M₁ : ℕ}
+    (hM₁ : M₁ ≤ C.L ^ eMc) (heMc : eMc + 2 ≤ C.eM) {i : ℕ} (hin : i ≤ n) :
+    ℓ.componentInterior X ⊆
+      minimalDomain C.toScales eMc M₁ ((C.pi n ℓ.ord_le).unionSites X) i := fun x hx ↦ by
+  have hmT := C.eM_le_mT
+  have hnk := ℓ.ord_le
+  refine mem_minimalDomain_of_distGE (by omega) ?_
+  have hd := CubeGrid.distGE_unionSites_shrink (g := C.pi n ℓ.ord_le) X 1
+  rw [C.pi_side, one_mul] at hd
+  refine hd.symm.mono ((minimalDepth_le_two_mul hM₁ i).trans ?_) Subset.rfl
+    (singleton_subset_iff.2 hx)
+  refine Nat.mul_le_mul ?_ (Nat.pow_le_pow_right C.L_pos (by omega))
+  calc 2 * (27 + C.L) * C.L ^ eMc ≤ C.L ^ 2 * C.L ^ eMc := Nat.mul_le_mul_right _ (by nlinarith)
+    _ = C.L ^ (eMc + 2) := by ring
+    _ ≤ C.M := Nat.pow_le_pow_right C.L_pos heMc
+
 variable (𝔫) in
 omit [NeZero N] [CompactSpace G.carrier] in
 /-- **The layers of `𝒮^X_0` are those of the label on `X^{∼-1}`** (Core, the last sentence of the
@@ -204,20 +253,8 @@ theorem mem_layerBonds_stageLocalSeq_zero {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 
   have hcell (x : Site C.size) (hx : x ∈ ℓ.componentInterior X) :
       x ∈ minimalΩ C.toScales 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁
         ((C.pi n ℓ.ord_le).unionSites X) n i := by
-    have he := 𝔫.eMc_add_two_le
-    have hmT := C.eM_le_mT
-    have hnk := ℓ.ord_le
     rw [minimalΩ_of_le hin]
-    refine mem_minimalDomain_of_distGE (by omega) ?_
-    have hd := CubeGrid.distGE_unionSites_shrink (g := C.pi n ℓ.ord_le) X 1
-    rw [C.pi_side, one_mul] at hd
-    refine hd.symm.mono ((minimalDepth_le_two_mul 𝔫.M₁_le i).trans ?_) Subset.rfl
-      (singleton_subset_iff.2 hx)
-    refine Nat.mul_le_mul ?_ (Nat.pow_le_pow_right C.L_pos (by omega))
-    calc 2 * (27 + C.L) * C.L ^ 𝔫.cubeTest.eMc ≤ C.L ^ 2 * C.L ^ 𝔫.cubeTest.eMc :=
-          Nat.mul_le_mul_right _ (by nlinarith)
-      _ = C.L ^ (𝔫.cubeTest.eMc + 2) := by ring
-      _ ≤ C.M := Nat.pow_le_pow_right C.L_pos he
+    exact componentInterior_subset_minimalDomain hL 𝔫.M₁_le 𝔫.eMc_add_two_le hin hx
   obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbX
   exact ⟨hb.1.imp (⟨·, hcell _ h₁⟩) (⟨·, hcell _ h₂⟩), fun h ↦ hb.2.1 h.1, fun h ↦ hb.2.2 h.1⟩
 

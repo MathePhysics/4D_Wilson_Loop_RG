@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AdmissibleDepthBound
 public import CoreLean.WilsonLoop.Core.CascadeFactor
 public import CoreLean.WilsonLoop.Proof.TubeSmallness
 
@@ -100,22 +101,21 @@ variable {L : ℕ} (C : PreCouplingConstants L)
 
 /-- **`a N_j ≤ (log ĝ_j⁻²)^q` for small `γ`**, for every real `a`, every `q > 0` and the depth of
 the operation at all orders `j ≤ k` of all tube settings of constants chosen before `γ` (Core, the
-proof of `lem:cascade-factor`(ii)): `N_j` is at most a logarithm of `log ĝ_j⁻²`
-(`ParameterConstants.TubeSetting.pow_depth_cubeSystem_le`). -/
+proof of `lem:cascade-factor`(ii)). Apply `AdmissibleConstants.eventually_mul_depth_le_rpow`
+to the admissible system of the upper history, whose depth is the depth of the tube system. -/
 theorem eventually_mul_depth_le_rpow (a : ℝ) {q : ℝ} (hq : 0 < q) :
     C.EventuallyForallTubeSettings fun PC S ↦ ∀ j ≤ S.k,
       a * (S.cubeSystem.depth PC.admissibleConstants S.ref j : ℝ) ≤
         Real.log (S.ref j ^ (-2 : ℤ)) ^ q := by
-  refine ((eventually_forall_log_ref (Real.eventually_add_mul_logb_le_rpow
-    (|a| * Real.logb L (4 * (L : ℝ) ^ 4 * ((L : ℝ) + 1) ^ 2)) L
-    (|a| * (C.p₀ + C.q₁ + 7 * C.r + 1)) hq)).atConstants C).mono ?_
-  intro γ hγ S h j hj
-  have hL : (1 : ℝ) < L := by exact_mod_cast (show 1 < L by have := C.three_le_L; omega)
-  have hle := Real.natCast_le_logb_add_mul_logb hL (by positivity)
-    (two_pos.trans_le (S.two_le_log_ref j)) (S.pow_depth_cubeSystem_le hj)
-  refine le_trans ?_ (h j)
-  rw [mul_assoc |a| (C.p₀ + C.q₁ + 7 * C.r + 1), ← mul_add]
-  exact mul_le_mul (le_abs_self a) hle (Nat.cast_nonneg _) (abs_nonneg a)
+  obtain ⟨γ₀, h₀⟩ := C.eventually_isSmallCoupling.exists
+  let A := (C.toParameterConstants γ₀ h₀).admissibleConstants
+  have hL : 1 < L := by have := C.three_le_L; omega
+  filter_upwards [A.eventually_mul_depth_le_rpow hL a hq,
+    eventually_nhdsWithin_of_eventually_nhds (eventually_le_nhds h₀.γ_pos)] with γ h hle hγ S
+  -- Only the upper bound on the reference coupling varies with γ.
+  have hadm : (S.parameterSystem fun j ↦ S.tube.upper (S.K - j)).IsAdmissible A S.ref :=
+    { S.isAdmissible_upper with ref_k_le_gamma := S.isAdmissible_upper.ref_k_le_gamma.trans hle }
+  exact h hadm S.isAdmissible_upper.ref_k_le_gamma rfl
 
 /-- **Core `lem:cascade-factor`(ii) along the tubes for small `γ`**: the bounds
 `eq:cascade-factor-bounds` hold for all small `γ`, for all tube settings of constants chosen before

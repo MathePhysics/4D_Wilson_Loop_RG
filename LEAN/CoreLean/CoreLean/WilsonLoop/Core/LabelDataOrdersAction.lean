@@ -19,7 +19,9 @@ public import CoreLean.WilsonLoop.Core.StepLayerIncrement
   action on any set of sites under a move controlled separately in value and gradient.
 * `Label.IsSmallOld.IsMovedStage.norm_plaquetteActionOn_sub_le` applies this to stage zero at a
   point of the polydisc. It assumes the estimate of `lem:label-data-real`(ii) on the plaquettes
-  of nonzero weight, without specifying the regular region `𝖷_⋆`.
+  of nonzero weight. For weights supported in `𝖷_⋆`,
+  `HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le` in
+  `Core/LumpedActionReal.lean` derives the estimate from `lem:label-data-real`(ii).
 
 ## Implementation notes
 
@@ -214,7 +216,9 @@ end DomainSeq
 /-- **The action of the lumped configuration** (Core `cor:label-data-orders`(i)).
 At stage zero of `lem:label-data-complex`, take `ρ_⋄ = 2L²B₆b₀` and the two smallness conditions
 for small `γ` explicitly. We assume `lem:label-data-real`(ii) at the centre wherever the weight
-is nonzero. This suffices for any such support, in particular for plaquettes in `𝖷_⋆`. -/
+is nonzero. For plaquettes in `𝖷_⋆`, see
+`HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le` in
+`Core/LumpedActionReal.lean`, which discharges this hypothesis by `lem:label-data-real`(ii). -/
 theorem Label.IsSmallOld.IsMovedStage.norm_plaquetteActionOn_sub_le
     {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
     {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : ℓ.IsSmallOld P X} {hL : 28 ≤ C.L}

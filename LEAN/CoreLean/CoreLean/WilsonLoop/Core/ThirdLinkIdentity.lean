@@ -30,7 +30,7 @@ label at the base `U_{1,2}`, which is not critical for this sequence.
   sequence of the label and the cut sequence; and `lem:critical-expansion` at the numbers, with the
   bound `c'₄ ≤ c₂` on its number.  `exists_isMinimalOrbit` proves the first at some numbers,
   `exists_hasCriticalExpansion` the second with the bound, and
-  `MinimiserConstants.exists_isChainNumbers` all of them at the same numbers.
+  `MinimiserConstants.eventually_isChainNumbers` all of them at the same numbers.
 * **The base** is any continuation `U` of `U_{1,2}` off `W⁺`.  The rows of `𝓗` are read at all bonds
   of the layers of the label, and the source gives `𝖵^{(0)}` on `W⁺` only: off these bonds the data
   are the averages of `U` (`DomainSeq.expansionFormOn`), so that the rows of `𝔟^{(0)}_{1,2}` vanish

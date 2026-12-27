@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.HistoryLayerPlaquettes
 public import CoreLean.WilsonLoop.Core.LabelNoLargeFields
 public import CoreLean.WilsonLoop.Core.StepLayerIncrement
 public import CoreLean.WilsonLoop.Core.TermFibre
+public import CoreLean.WilsonLoop.Core.TopLayerScale
 
 /-!
 # The plaquettes of the background of a term in the layers of its label
@@ -52,11 +53,12 @@ variable {ℓ : Label C n}
 `Ω_n` is the torus (`NoLargeFields.Ω_eq_univ`) and `Ω_{n+1}` is empty (`Label.sc_le`). -/
 theorem NoLargeFields.sc_eq (h : ℓ.NoLargeFields) (z : Site C.size) :
     ℓ.toDomainSeq.toDomSeq.sc z = n := by
-  refine le_antisymm (ℓ.sc_le z) ((Blocks.DomSeq.mem_iff _ z n).1 ?_)
-  rw [DomainSeq.mem_toDomSeq_Ω]
-  change z ∈ ℓ.Ω n
-  rw [h.Ω_eq_univ le_rfl]
-  exact Finset.mem_univ z
+  apply ℓ.toDomainSeq.toDomSeq.sc_eq_of_mem_of_succ_eq_empty
+  · change z ∈ ℓ.Ω n
+    rw [h.Ω_eq_univ le_rfl]
+    exact Finset.mem_univ z
+  · change (ℓ.Ω (n + 1) : Set (Site C.size)) = ∅
+    rw [ℓ.Ω_of_lt _ n.lt_succ_self, Finset.coe_empty]
 
 /-- **Without large-field regions the bound of the layer `n` holds at every plaquette** (Core,
 `prop:history-regular`(ii)): every plaquette of the torus lies in `W⁺`, which is the torus

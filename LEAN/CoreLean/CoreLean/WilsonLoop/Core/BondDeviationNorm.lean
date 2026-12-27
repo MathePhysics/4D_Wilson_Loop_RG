@@ -22,6 +22,8 @@ Core passes between the two freely: `lem:axial-smallness` and `lem:localised-bac
   the logarithm series.
 * `CoreLean.WilsonLoop.exp_I_smul_bondLog`: below the deviation `1` the logarithm at a bond is a
   logarithm, `e^{i B(b)} = V(b) W(b)⁻¹`.
+* `CoreLean.WilsonLoop.norm_bondLog_le_div_of_bondDeviation_le`: at a deviation at most `s < 1` the
+  logarithm at a bond has the norm at most `s / (1 - s)`.
 * `CoreLean.WilsonLoop.norm_bondLog_le_of_bondDeviation_le`: at a deviation at most `t / 2 ≤ 1/2`
   the logarithm at a bond has the norm at most `t`.
 
@@ -90,18 +92,25 @@ theorem exp_I_smul_bondLog {V W : GField G m} {b : Fin 4 × Site m} (h : bondDev
   rw [bondLog, smul_smul, mul_neg, Complex.I_mul_I, neg_neg, one_smul, Average.logU]
   exact exp_LogM h
 
+/-- **The logarithm at a bond of deviation at most `s < 1`** has the norm at most `s / (1 - s)`
+(Core, `lem:logarithm`(i), (iii)): `‖log(1 + X)‖ ≤ ‖X‖ / (1 - ‖X‖)` for `‖X‖ < 1`.  At such a bond
+the series `bondLog` is a genuine logarithm (`exp_I_smul_bondLog`). -/
+theorem norm_bondLog_le_div_of_bondDeviation_le {V W : GField G m} {b : Fin 4 × Site m} {s : ℝ}
+    (hs₀ : 0 ≤ s) (hs₁ : s < 1) (h : bondDeviation V W b ≤ ENNReal.ofReal s) :
+    ‖bondLog V W b‖ ≤ s / (1 - s) := by
+  rw [bondDeviation_le_ofReal_iff hs₀] at h
+  rw [norm_bondLog_eq_norm_logM]
+  refine (norm_logM_le_div (h.trans_lt hs₁)).trans ?_
+  gcongr
+
 /-- **The logarithm at a bond of deviation at most `t / 2`** has the norm at most `t`, for
-`0 ≤ t ≤ 1` (Core, `lem:logarithm`): `‖log(1 + X)‖ ≤ ‖X‖ / (1 - ‖X‖)` for `‖X‖ < 1`.  At such a
-bond the series `bondLog` is a genuine logarithm (`exp_I_smul_bondLog`). -/
+`0 ≤ t ≤ 1` (Core, `lem:logarithm`). -/
 theorem norm_bondLog_le_of_bondDeviation_le {V W : GField G m} {b : Fin 4 × Site m} {t : ℝ}
     (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) (h : bondDeviation V W b ≤ ENNReal.ofReal (t / 2)) :
     ‖bondLog V W b‖ ≤ t := by
-  rw [bondDeviation_le_ofReal_iff (by positivity)] at h
-  have h₁ : ‖(((V b.1 b.2 * (W b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ < 1 := by linarith
-  rw [norm_bondLog_eq_norm_logM]
-  refine (norm_logM_le_div h₁).trans ?_
+  refine (norm_bondLog_le_div_of_bondDeviation_le (by positivity) (by linarith) h).trans ?_
   rw [div_le_iff₀ (by linarith)]
-  nlinarith [norm_nonneg ((((V b.1 b.2 * (W b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1)]
+  nlinarith
 
 end WilsonLoop
 

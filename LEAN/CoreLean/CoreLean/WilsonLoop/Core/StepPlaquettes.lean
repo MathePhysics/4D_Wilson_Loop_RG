@@ -29,6 +29,8 @@ distance.
 
 ## Main statements
 
+* `MinimiserConstants.TwoMinimisersComparison.plaqDev_le_of_bondDeviation_le`:
+  `lem:two-minimisers`(ii) for data which agree off a set of bonds and deviate by at most `β` on it.
 * `MinimiserConstants.TwoMinimisersComparison.stepPlaquettes`: **`lem:step-plaquettes`** for two
   critical configurations of one sequence whose data differ on a set `𝒪` of bonds of the layers
   with their ends in `Ω_n`, by at most `C₁₂ ε` in the deviation.
@@ -129,6 +131,75 @@ namespace MinimiserConstants
 variable {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
   {Kd : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants}
 
+/-- **`lem:two-minimisers`(ii) for data which agree off a set of bonds** (Core): `U₁`, `U₂` as in
+the lemma, whose data agree on the bonds of the layers in `W` off a set `𝒪` of bonds and deviate by
+at most `β ≤ r_G`, `4 β ≤ 8 C_s B₃ a_∘`, on those in `𝒪`. Then `V₂ = e^{iB} V₁` with `B = 0` off `𝒪`
+and `‖B‖_∞ ≤ 4 β` on it (`lem:logarithm`(iii)), and for a plaquette `p` at the weighted distance at
+least `d` from the ends of these bonds
+
+`(a_j/a_0)² |U₂(∂p) - 1| ≤ (a_j/a_0)² |U₁(∂p) - 1| + 10 C_c e^{-½ δ₂ d} 4 β`. -/
+theorem TwoMinimisersComparison.plaqDev_le_of_bondDeviation_le
+    (h : K.TwoMinimisersComparison hr hG eMc Kd Q) {S : Scales} {e : ℕ}
+    {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {heM₁ : K.eM₁ ≤ S.mT + S.k}
+    (W : D.Support K.eM₁ heM₁ K.R₂) (hD : K.Fits D) (heMc : eMc ≤ e) (hR : 27 ≤ R)
+    {V₁ V₂ : Data G S} {U₁ U₂ : SupportField G W.sites}
+    (hU₁ : IsCritical hr D W.sites hG K.a₀v V₁ U₁) (hU₂ : IsCritical hr D W.sites hG K.a₀v V₂ U₂)
+    (hV₁ : IsRegularData hr D W.sites V₁ (K.εStar Kd eMc))
+    (O : (i : ℕ) → Set (Fin 4 × Site (S.cellNum i)))
+    (hV : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∉ O i →
+      (S.cells i hi).centre b.2 ∈ W.sites → (S.cells i hi).centre (b.2 + unit _ b.1) ∈ W.sites →
+        V₂ i b.1 b.2 = V₁ i b.1 b.2)
+    {β : ℝ} (hβ : 0 ≤ β)
+    (hdev : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ O i →
+      (S.cells i hi).centre b.2 ∈ W.sites → (S.cells i hi).centre (b.2 + unit _ b.1) ∈ W.sites →
+        bondDeviation (V₁ i) (V₂ i) b ≤ ENNReal.ofReal β)
+    (hβr : β ≤ r) (hsmall : 4 * β ≤ 8 * Q.Cs * K.B₃ * Q.aCirc) {j : ℕ}
+    {x : Site S.size} {μ ν : Fin 4} {d : ℝ} (hW : plaqCorners x μ ν ⊆ W.sites)
+    (hj : ∀ z ∈ plaqCorners x μ ν, j ≤ D.toDomSeq.sc z)
+    (hp : ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₁.extend V₁.background) (x, μ, ν) ≤
+      twoMinimisersThreshold N)
+    (hd : ∀ z ∈ plaqCorners x μ ν, ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ O i →
+      (S.cells i hi).centre b.2 ∈ W.sites → (S.cells i hi).centre (b.2 + unit _ b.1) ∈ W.sites →
+        ∀ y ∈ bondEnds b,
+          d ≤ D.siteDist (SmallFieldBlocks.bc D.toDomSeq z) ((S.cells i hi).centre y)) :
+    ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₂.extend V₂.background) (x, μ, ν) ≤
+      ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₁.extend V₁.background) (x, μ, ν) +
+        10 * Q.Cc * (Real.exp (-(Q.δ₂ / 2 * d)) * (4 * β)) := by
+  -- the bonds of `𝒪` in `W`, and the deviation `‖V₂(b) V₁(b)⁻¹ - 1‖ ≤ β` on them
+  set O' : (i : ℕ) → Set (Fin 4 × Site (S.cellNum i)) := fun i ↦ {b | ∃ hi : i ≤ S.k, b ∈ O i ∧
+    (S.cells i hi).centre b.2 ∈ W.sites ∧ (S.cells i hi).centre (b.2 + unit _ b.1) ∈ W.sites}
+    with hO'
+  have hdev' : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ O' i →
+      ‖(((V₂ i b.1 b.2 * (V₁ i b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ β :=
+    fun i hi b hb ⟨_, hbO, hb₁, hb₂⟩ ↦ by
+      have := hdev i hi b hb hbO hb₁ hb₂
+      rwa [bondDeviation_comm, bondDeviation_le_ofReal_iff hβ] at this
+  -- the function `B = (1/i) log(V₂ V₁⁻¹)` on these bonds, `0` elsewhere
+  classical
+  set B : (i : ℕ) → Fin 4 × Site (S.cellNum i) → LieSpace hG := fun i b ↦
+    if b ∈ O' i then LieSpace.logChart hG (V₂ i b.1 b.2 * (V₁ i b.1 b.2)⁻¹) else 0 with hB
+  have hEq : V₂.EqOnLayers D W.sites (Data.expMul hG B V₁) := by
+    refine ⟨fun i hi b hb hb₁ hb₂ ↦ ?_⟩
+    rw [Data.expMul_apply, hB]
+    by_cases hbO : b ∈ O' i
+    · simp only [Prod.mk.eta, hbO, ↓reduceIte]
+      rw [LieSpace.expChart_logChart hG hr ((hdev' i hi b hb hbO).trans hβr), inv_mul_cancel_right]
+    · simp only [Prod.mk.eta, hbO, ↓reduceIte, LieSpace.expChart_zero, one_mul]
+      exact hV i hi b hb (fun h ↦ hbO ⟨hi, h, hb₁, hb₂⟩) hb₁ hb₂
+  have hB₁ : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∉ O' i →
+      ‖LieSpace.val (B i b)‖ ≤ 0 := fun i hi b hb hbO ↦ by
+    simp [hB, hbO]
+  have hB₂ : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ O' i →
+      ‖LieSpace.val (B i b)‖ ≤ 4 * β := fun i hi b hb hbO ↦ by
+    have hd := hdev' i hi b hb hbO
+    simp only [hB, hbO, ↓reduceIte]
+    refine (LieSpace.norm_val_logChart_le hG hr (hd.trans hβr)).trans ?_
+    have hπ : Real.pi / 2 ≤ 4 := by linarith [Real.pi_le_four]
+    nlinarith [norm_nonneg ((((V₂ i b.1 b.2 * (V₁ i b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1)]
+  simpa only [zero_add] using h W hD heMc hR hU₁ hU₂ hV₁ B O' 0 (4 * β) le_rfl (by positivity) hEq
+    hB₁ hB₂ (by linarith) j x μ ν d hW hj hp
+    fun z hz i hi b hb ⟨_, hbO, hb₁, hb₂⟩ ↦ hd z hz i hi b hb hbO hb₁ hb₂
+
 /-- **`lem:step-plaquettes` from `lem:two-minimisers`(ii)** (Core, `eq:step-plaquettes`).  Let `D`
 be a sequence with a block size `M ≥ M_c` and a separation `R ≥ 27` which fits the numbers `K`, `W`
 a support of it, and `U₁`, `U₂` configurations on `W` critical in `𝔘_W(a^v_0)` for data `V₁`, `V₂`
@@ -167,34 +238,6 @@ theorem TwoMinimisersComparison.stepPlaquettes (h : K.TwoMinimisersComparison hr
     ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₂.extend V₂.background) (x, μ, ν) ≤
       ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₁.extend V₁.background) (x, μ, ν) +
         40 * Q.Cc * C₁₂ * oldLayerDecay S.L n j * ε := by
-  -- the deviation `‖V₂(b) V₁(b)⁻¹ - 1‖ ≤ C₁₂ ε` on `𝒪`
-  have hdev' : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ O i →
-      ‖(((V₂ i b.1 b.2 * (V₁ i b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ C₁₂ * ε :=
-    fun i hi b hb hbO ↦ by
-      have := hdev i hi b hb hbO
-      rwa [bondDeviation_comm, bondDeviation_le_ofReal_iff hC₁₂ε] at this
-  -- the function `B = (1/i) log(V₂ V₁⁻¹)` on `𝒪`, `0` elsewhere
-  classical
-  set B : (i : ℕ) → Fin 4 × Site (S.cellNum i) → LieSpace hG := fun i b ↦
-    if b ∈ O i then LieSpace.logChart hG (V₂ i b.1 b.2 * (V₁ i b.1 b.2)⁻¹) else 0 with hB
-  have hEq : V₂.EqOnLayers D W.sites (Data.expMul hG B V₁) := by
-    refine ⟨fun i hi b hb hb₁ hb₂ ↦ ?_⟩
-    rw [Data.expMul_apply, hB]
-    by_cases hbO : b ∈ O i
-    · simp only [Prod.mk.eta, hbO, ↓reduceIte]
-      rw [LieSpace.expChart_logChart hG hr ((hdev' i hi b hb hbO).trans hr'), inv_mul_cancel_right]
-    · simp only [Prod.mk.eta, hbO, ↓reduceIte, LieSpace.expChart_zero, one_mul]
-      exact hV i hi b hb hbO hb₁ hb₂
-  have hB₁ : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∉ O i →
-      ‖LieSpace.val (B i b)‖ ≤ 0 := fun i hi b hb hbO ↦ by
-    simp [hB, hbO]
-  have hB₂ : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ O i →
-      ‖LieSpace.val (B i b)‖ ≤ 4 * (C₁₂ * ε) := fun i hi b hb hbO ↦ by
-    have hd := hdev' i hi b hb hbO
-    simp only [hB, hbO, ↓reduceIte]
-    refine (LieSpace.norm_val_logChart_le hG hr (hd.trans hr')).trans ?_
-    have hπ : Real.pi / 2 ≤ 4 := by linarith [Real.pi_le_four]
-    nlinarith [norm_nonneg ((((V₂ i b.1 b.2 * (V₁ i b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1)]
   -- the distance from the corners of `p` to the ends of the bonds of `𝒪`
   set m := n - j - 2
   have hdist : ∀ z ∈ plaqCorners x μ ν, ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ O i →
@@ -204,14 +247,15 @@ theorem TwoMinimisersComparison.stepPlaquettes (h : K.TwoMinimisersComparison hr
       refine D.mul_sub_le_siteDist ?_ (hO i hi b hb hbO y hy)
       rw [D.bc_toDomSeq_eq_centre_cubeOf, D.sc_centre_cubeOf le_rfl]
       exact (hj z hz).2
-  have h₂ := h W hD heMc hR hU₁ hU₂ hV₁ B O 0 (4 * (C₁₂ * ε)) le_rfl (by positivity) hEq hB₁ hB₂
-    (by linarith) j x μ ν _ hW (fun z hz ↦ (hj z hz).1) hp hdist
+  have h₂ := h.plaqDev_le_of_bondDeviation_le W hD heMc hR hU₁ hU₂ hV₁ O hV hC₁₂ε
+    (fun i hi b hb hbO _ _ ↦ hdev i hi b hb hbO) hr' hsmall hW (fun z hz ↦ (hj z hz).1) hp
+    fun z hz i hi b hb hbO _ _ ↦ hdist z hz i hi b hb hbO
   have hexp := S.exp_neg_half_mul_le_inv_pow hR heMc Q.δ₂_pos (hSL ▸ hδ) m
   have hCc := Q.Cc_nonneg
   have hpow : (0 : ℝ) ≤ ((S.L : ℝ) ^ (16 * m))⁻¹ := by positivity
   calc _ ≤ _ := h₂
     _ ≤ ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₁.extend V₁.background) (x, μ, ν) +
-        10 * Q.Cc * (0 + ((S.L : ℝ) ^ (16 * m))⁻¹ * (4 * (C₁₂ * ε))) := by
+        10 * Q.Cc * (((S.L : ℝ) ^ (16 * m))⁻¹ * (4 * (C₁₂ * ε))) := by
       gcongr
     _ = _ := by rw [oldLayerDecay]; ring
 

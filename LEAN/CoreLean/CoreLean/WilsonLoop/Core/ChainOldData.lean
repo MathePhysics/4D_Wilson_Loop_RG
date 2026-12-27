@@ -246,9 +246,7 @@ theorem AreSmallOld.isRegularData_chainOldData (h𝒳 : ℓ.AreSmallOld P 𝒳) 
       have h₁ := distGE_oldNbhd (ℓ := ℓ) (X := X) (j := n - 1) (by omega) 8 1 z hzX x
         (mem_compl.2 hx')
       have h₂ := Scales.dinf_le_two_mul_of_mem_plaqCells hlt.ne hz hx
-      have h₃ : 2 * C.L ^ n ≤ C.M * C.R n * C.L ^ n :=
-        Nat.mul_le_mul_right _ (((show 2 ≤ C.L by omega).trans C.L_le_M).trans
-          (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _)))
+      have h₃ := C.two_mul_pow_le_M_mul_R_mul_pow n n
       have h₄ := Nat.pow_le_pow_right C.L_pos hjn
       have h₅ := pow_pos C.L_pos n
       rw [Nat.sub_add_cancel hn] at h₁

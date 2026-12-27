@@ -47,12 +47,7 @@ theorem le_dinf_of_boxActionWeight_ne_one {P : OperationParams} (hX : ℓ.IsSmal
     (hc : c ∈ plaqCorners p.1 p.2.1 p.2.2) {z : Site C.size}
     (hz : z ∈ siteNbhd (ℓ.treatedBox P X) (C.L ^ n)) :
     7 * (C.M * C.R n * C.L ^ n) ≤ dinf c z := by
-  have hside : 2 * C.L ^ n ≤ C.M * C.R n * C.L ^ n := by
-    refine le_trans ?_ ((C.mul_s_side_le_r_side ℓ.ord_le).trans_eq (C.r_side ℓ.ord_le))
-    apply Nat.mul_le_mul (le_trans (by decide : 2 ≤ 3) C.three_le_L)
-    rw [C.s_side]
-    have := C.L_pos
-    exact Nat.le_mul_of_pos_left _ (by unfold CubeSystem.M₂ CubeSystem.R; positivity)
+  have hside := C.two_mul_pow_le_M_mul_R_mul_pow n n
   obtain ⟨x, hx, hzx⟩ := mem_siteNbhd.mp hz
   by_contra! hnear
   apply hζ

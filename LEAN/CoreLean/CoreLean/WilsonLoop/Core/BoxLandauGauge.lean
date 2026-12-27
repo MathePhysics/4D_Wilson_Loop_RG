@@ -355,7 +355,7 @@ theorem HasSupportBackgroundField.exists_boxLandauProperty {r : ℝ} {hr : G.IsL
       ∀ T : Finset (Site C.size), DistGE (C.M * C.L ^ n) T Λᶜ →
       (K.cubeTestParams hr hG C eMc heMc).BoxLandauProperty n hn Λ T F
         (Kd.trivialRadius K.a₁v) Kd.B₆ (C' * (α + εb)) := by
-  obtain ⟨Cs, hCs, cs, hcs, hav⟩ := exists_norm_fieldAverage_freeMinimiser_sub_one_le hr hG L
+  obtain ⟨Cs, hCs, cs, hcs, hav⟩ := exists_norm_fieldAverage_freeMinimiser_sub_one_le hr hG
   obtain ⟨ρ', hρ', hgauge⟩ := DomainSeq.exists_moveGauge_one_mem (N := N) hG L
   have hCs₀ : 0 < Cs := zero_lt_one.trans_le hCs
   have hL₀ : (0 : ℝ) < L := by exact_mod_cast K.L_pos
@@ -401,7 +401,7 @@ theorem HasSupportBackgroundField.exists_boxLandauProperty {r : ℝ} {hr : G.IsL
   have hmin := (CubeTestParams.freeMinimiser_spec hdef).1
   have hav' : ∀ (i : ℕ) (hi : i ≤ C.k), i ≤ n → ∀ b ∈ C.bondsWithin i hi Λ,
       ‖((fieldAverage C.toScales hr i hi F b.1 b.2 : GLN) : Mat) - 1‖ ≤ Cs * (α + εb) :=
-    fun i hi hin b hb ↦ (hav K C hL28 eMc heMc hM₂ hM₁ t n hn Z Λ hR _ hdef F hF α εb hα h₁ hεb
+    fun i hi hin b hb ↦ (hav C.L K C hL28 eMc heMc hM₂ hM₁ t n hn Z Λ hR _ hdef F hF α εb hα h₁ hεb
       hregF (H.norm_sub_one_le σ η) i hi hin b hb).trans hle
   have hset := hS.isLandauSetting hK rfl hMc hM₂ hR (F := F) hα (by nlinarith) (by nlinarith)
     hregF hdef.1 (hF ▸ hmin) (ε := K.a₁v / Kd.Cd') (by positivity)

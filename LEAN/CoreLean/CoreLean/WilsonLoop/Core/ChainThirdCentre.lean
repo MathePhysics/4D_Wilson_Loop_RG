@@ -521,7 +521,9 @@ averages are regular with `12 N L²(B₃ε₁ + A'(2B₃a_⋆ + 4δ'_h))`.
 * **The numbers.**  `ε₁`, `α₀`, `α₁`, `a_⋆` and `δ'_h` are chosen after `C'_d`, so that
   `ε = a^v_1/C'_d` is possible (`MinimiserConstants.IsChainNumbers.exists_le`).
 * **The gauge.**  `V₀` is any field with these hypotheses.  Where the chain is formed at the
-  transformed fields, the theorem is used for `V₀.gauge v`. -/
+  transformed fields, the theorem is used for `V₀.gauge v`.
+* **The isometry** `R X` is one for each component; a constant family gives the statement with one.
+-/
 theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c A A' : ℝ, 0 < c ∧ 1 ≤ A ∧ 1 ≤ A' ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n}
       {P : ROperationParams} {𝔫 : StageNumbers C G}, 𝔫.cubeTest.r = r → ∀ {hL : 28 ≤ C.L}
@@ -549,7 +551,8 @@ theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink {r : ℝ} (hr : G.IsLogRad
             (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams Y₁ Z).data).extend
               (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V₀) →
       -- the fields of the term in the components
-      ∀ {R : SignedPerm (Fin 4)} {s : ℝ} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
+      ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
+        {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
         {Θ : Finset (C.pi n ℓ.ord_le).Idx → (j : ℕ) → Form1 N (C.cellNum j)}
         {ZX : ∀ X, ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG},
       (∀ X ∈ ℓ.componentsIn ρ.treated Y₁,
@@ -558,12 +561,12 @@ theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink {r : ℝ} (hr : G.IsLogRad
             ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V₀ P.depth n b.1 b.2 =
               V n b.1 b.2) →
       (∀ X (hX : X ∈ ℓ.componentsIn ρ.treated Y₁),
-        (hρ X (mem_componentsIn.1 hX).1).LabelDataHyp hL 𝔫 R s V₀ Z.oldField (Θ X)
-          (ℓ.boxPairReferenceAt P X 𝔫 R s (z X) (C.complexAverages Z.base.toConfig n))) →
+        (hρ X (mem_componentsIn.1 hX).1).LabelDataHyp hL 𝔫 (R X) s V₀ Z.oldField (Θ X)
+          (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) (C.complexAverages Z.base.toConfig n))) →
       (∀ X (hX : X ∈ ℓ.componentsIn ρ.treated Y₁),
         (hρ X (mem_componentsIn.1 hX).1).IsLabelDataCentre hL 𝔫 V₀ Z.oldField
           (C.complexAverages Z.base.toConfig n)
-          (ℓ.boxPairReferenceAt P X 𝔫 R s (z X) (C.complexAverages Z.base.toConfig n)) (ZX X)) →
+          (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) (C.complexAverages Z.base.toConfig n)) (ZX X)) →
       Z.HasLabelData (𝒳 := ℓ.componentsIn ρ.treated Y₁)
         (fun X hX ↦ hρ X (mem_componentsIn.1 hX).1) hL 𝔫 ZX →
       (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreFor 𝔫.cubeTest.hr 𝔫.cubeTest.hG
