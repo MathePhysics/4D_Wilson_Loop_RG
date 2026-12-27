@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.AxialTransformUnique
 public import CoreLean.WilsonLoop.Core.BasePlaquettes
 public import CoreLean.WilsonLoop.Core.BodyDataNear
 public import CoreLean.WilsonLoop.Core.BodyDataRegular
+public import CoreLean.WilsonLoop.Core.BodySecondConfig
 public import CoreLean.WilsonLoop.Core.BoundaryFieldDecay
 public import CoreLean.WilsonLoop.Core.BoundaryFieldFirst
 public import CoreLean.WilsonLoop.Core.BoxActionCritical
@@ -197,6 +198,7 @@ public import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
 public import CoreLean.WilsonLoop.Core.RegionStationaryTest
 public import CoreLean.WilsonLoop.Core.RegularCentre
 public import CoreLean.WilsonLoop.Core.ResponseOperator
+public import CoreLean.WilsonLoop.Core.SecondConfigReal
 public import CoreLean.WilsonLoop.Core.SeedData
 public import CoreLean.WilsonLoop.Core.SeedExponentiation
 public import CoreLean.WilsonLoop.Core.SiteCutoff
