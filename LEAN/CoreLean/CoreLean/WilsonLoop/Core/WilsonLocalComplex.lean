@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BoxFirstOrderComparison
 public import CoreLean.WilsonLoop.Core.CollarStageAction
 public import CoreLean.WilsonLoop.Core.CriticalActionComparison
+public import CoreLean.WilsonLoop.Core.FarPlaquetteBound
 public import CoreLean.WilsonLoop.Core.FarPlaquetteDistance
 public import CoreLean.WilsonLoop.Core.FarPlaquetteReal
 public import CoreLean.WilsonLoop.Core.HolomorphicRealSlice
@@ -152,8 +153,11 @@ theorem HasSupportMovedMinimiser.exists_norm_lumpedAction_sub_pairBoxConfig_le
   have _ := @HasSupportMovedMinimiser.exists_pairBoxConfig_move_eq
   -- the two configurations are critical away from `W_h^{∼1}`
   have _ := @HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_critical_sub_le
-  -- one plaquette at real fields, and the sum over the plaquettes, the outer collar included
+  -- one plaquette at real fields and on the polydisc, and the sum over the plaquettes, the outer
+  -- collar included
   have _ := @HasSupportMovedMinimiser.exists_norm_actionTerm_lastStage_sub_le
+  have _ := @HasSupportMovedMinimiser.exists_lumpedAction_zero_eq_and_norm_le
+  have _ := @HasSupportMovedMinimiser.exists_norm_actionTerm_pairBoxConfig_le
   have _ := @Label.plaqCorners_subset_of_farWeight_ne_zero
   have _ := @Label.IsSmallOld.boxHoleDist_le_siteDist
   have _ := @Label.IsSmallOld.sum_spacing_pow_mul_exp_boxHoleDist_le

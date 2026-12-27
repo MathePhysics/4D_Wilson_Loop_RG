@@ -770,6 +770,7 @@ public import CoreLean.WilsonLoop.Core.FamilyInsertions
 public import CoreLean.WilsonLoop.Core.FamilyPlaces
 public import CoreLean.WilsonLoop.Core.FamilyWord
 public import CoreLean.WilsonLoop.Core.FamilyWordExpansion
+public import CoreLean.WilsonLoop.Core.FarPlaquetteBound
 public import CoreLean.WilsonLoop.Core.FarPlaquetteDistance
 public import CoreLean.WilsonLoop.Core.FarPlaquetteReal
 public import CoreLean.WilsonLoop.Core.FeynmanGaugeAffinePart
@@ -1537,6 +1538,7 @@ public import CoreLean.WilsonLoop.Core.MovedPairAnalytic
 public import CoreLean.WilsonLoop.Core.MovedPairConfig
 public import CoreLean.WilsonLoop.Core.MovedPairForms
 public import CoreLean.WilsonLoop.Core.MovedPairs
+public import CoreLean.WilsonLoop.Core.MovedPlaquetteTerm
 public import CoreLean.WilsonLoop.Core.MultiscaleBridge
 public import CoreLean.WilsonLoop.Core.NearOldRegion
 public import CoreLean.WilsonLoop.Core.NearTrivialOpen
