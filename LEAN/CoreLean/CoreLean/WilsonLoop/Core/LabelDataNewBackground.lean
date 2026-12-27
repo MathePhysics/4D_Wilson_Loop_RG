@@ -298,7 +298,7 @@ theorem norm_lieForm_labelCoordinates_le {hX : ℓ.IsSmallOld P.toOperationParam
     (h : hX.stageDeviationTest hL 𝔫 m hm
       (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m) ≠ 0) :
     ‖(hX.labelCoordinates hL 𝔫 V).toForms m hm‖ ≤ 4 * P.δ' (P.oldOrder n + m) :=
-  (norm_lieForm_stageScaledCoordinate_le_mul hκ hκ' hδ h).trans
+  (norm_lieForm_stageScaledCoordinate_le_δ' hκ hκ' hδ h).trans
     (mul_le_mul_of_nonneg_right (by linarith [Real.pi_lt_d2]) (P.δ'_pos _).le)
 
 end Label.IsSmallOld

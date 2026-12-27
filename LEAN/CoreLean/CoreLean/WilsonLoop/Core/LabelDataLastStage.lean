@@ -16,7 +16,6 @@ data are the parts of data `V` with values in `G`, they are the data of `U^{(N)}
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.ComplexData.bondRows`: `(1/i) log(V V₀⁻¹)` for complex data.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.stageDataBonds`: the bonds of the layers of `𝒮^X_m` in `X`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.lastStageData`: the data `𝖵^{(N)}_X[𝐔]`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.supportStageData`: the data of `U^{(m)}_{n,X}` on these
@@ -26,6 +25,8 @@ data are the parts of data `V` with values in `G`, they are the data of `U^{(N)}
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.le_oldOrder_and_mem_layerBonds_of_mem_oldNbhd`: the bonds of
   the layers of `𝐁^{(N)}` with an end in `W_h^{∼1}` are bonds of the layers `i ≤ h` of the label.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.complexStraightData_eq_one_or_of_mem_stageDataBonds`: which
+  values of `M^n(𝐔)` the data of the last stage read.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.lastStageData_eq_toComplex`: the case `m = N`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.lastStageData_bondRows_eq_toComplex`: the same with
   `B' = (1/i) log(V V₀⁻¹)`, wherever `B'` is defined.
@@ -59,21 +60,6 @@ namespace WilsonLoop
 variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-/-- **The field `(1/i) log(V V₀⁻¹)` of two complex data** at the bonds of the lattices (Core,
-`def:box-fluctuation`(i): `B' = (1/i) log V'`, `V' = V^{(N)} V₀⁻¹`), as a field on the bonds of
-each scale (`bondRows`). -/
-def ComplexData.bondRows {S : Scales} (V V₀ : ComplexData N S) (i : ℕ) :
-    Fin 4 × Site (S.cellNum i) → Mat :=
-  WilsonLoop.bondRows (V i) (V₀ i)
-
-/-- At values in `G` the field `bondRows` is the logarithm `bondLog` of the deviation. -/
-theorem ComplexData.bondRows_toComplex {S : Scales} {G : GaugeGroup N} {V W : Data G S}
-    {V₀ : ComplexData N S} {i : ℕ} {b : Fin 4 × Site (S.cellNum i)}
-    (h : V₀ i b.1 b.2 = W i b.1 b.2) :
-    ComplexData.bondRows V.toComplex V₀ i b = bondLog (V i) (W i) b := by
-  simp only [bondRows, WilsonLoop.bondRows, layerRows, h]
-  rfl
 
 namespace Label.IsSmallOld
 
@@ -210,6 +196,52 @@ theorem supportStageData_eqOnLayers (m : ℕ) (W : Data G C.toScales) :
   ⟨fun _ hi _ hb hb₁ hb₂ ↦ Data.piecewise_apply_of_mem hi
     (mem_inter.2 ⟨hb, Scales.mem_bondsWithin.2 ⟨hb₁, hb₂⟩⟩)⟩
 
+omit [CompactSpace G.carrier] in
+/-- **The bonds of the layers of `𝒮^X_N` in `X` outside `𝐁_0`, with no end in `W_h^{∼1}`, have no
+end in `Λ_X`** (Core, `def:label-data`(i)). -/
+theorem notMem_bondsMeeting_treatedBox_of_mem_stageDataBonds {i : ℕ} {hi : i ≤ C.k}
+    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi)
+    (hB : b ∉ hX.boxBonds hL i hi)
+    (hW : b ∉ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)) :
+    b ∉ C.bondsMeeting i hi (ℓ.treatedBox P X) := fun h ↦ hB <|
+  (hX.mem_boxBonds hL).2
+    ⟨hX.mem_layerBonds_stageSeq_of_mem_treatedBox hL 𝔫 (mem_inter.1 hb).1 h,
+      (Scales.mem_bondsMeeting.1 h).elim
+        (fun h ↦ Scales.mem_bondsMeeting.2 (.inl (mem_sdiff.2
+          ⟨h, fun h' ↦ hW (Scales.mem_bondsMeeting.2 (.inl h'))⟩)))
+        fun h ↦ Scales.mem_bondsMeeting.2 (.inr (mem_sdiff.2
+          ⟨h, fun h' ↦ hW (Scales.mem_bondsMeeting.2 (.inr h'))⟩)), hW⟩
+
+omit [CompactSpace G.carrier] in
+/-- **The data `M^i(Q^{s*}_n V)` of the last stage read `V` at one bond of `T^{(n)}` in `X` with no
+end in `Λ_X`, or are `1`** (Core, `lem:chain-transport`(iii), `def:label-data`(i)), at a bond of the
+layers of `𝒮^X_N` in `X` outside `𝐁_0`, with no end in `W_h^{∼1}`. -/
+theorem complexStraightData_eq_one_or_of_mem_stageDataBonds {i : ℕ} {hi : i ≤ C.k}
+    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi)
+    (hB : b ∉ hX.boxBonds hL i hi)
+    (hW : b ∉ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)) :
+    (∀ V : Config N (C.cellNum n), C.complexStraightData n ℓ.ord_le V i b.1 b.2 = 1) ∨
+      ∃ b' ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P X),
+        ∀ V : Config N (C.cellNum n),
+          C.complexStraightData n ℓ.ord_le V i b.1 b.2 = V b'.1 b'.2 := by
+  obtain ⟨hl, hbX⟩ := mem_inter.1 hb
+  have hin := DomainSeq.le_of_mem_layerBonds (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hl
+  have hend := not_or.1 (mt Scales.mem_bondsMeeting.2
+    (hX.notMem_bondsMeeting_treatedBox_of_mem_stageDataBonds hL 𝔫 hb hB hW))
+  have hZ : (C.cells n ℓ.ord_le).IsUnion ((C.pi n ℓ.ord_le).unionSites X \ ℓ.treatedBox P X) :=
+    ((CubeGrid.isUnion_unionSites X).sdiff hX.isUnion_treatedBox).of_dvd
+      (C.cells_side_dvd_pi ℓ.ord_le)
+  have hbX' := Scales.mem_bondsWithin.1 hbX
+  simp only [Scales.complexStraightData_apply _ hin]
+  split_ifs with hc
+  · exact .inl fun _ ↦ rfl
+  have hr := Scales.mem_bondsWithin.1 (Scales.mem_bondsWithin_of_cubeOf_ne ℓ.ord_le hZ hin
+    (Scales.mem_bondsWithin.2
+      ⟨mem_sdiff.2 ⟨hbX'.1, hend.1⟩, mem_sdiff.2 ⟨hbX'.2, hend.2⟩⟩) hc)
+  exact .inr ⟨_, mem_sdiff.2 ⟨Scales.mem_bondsWithin.2
+    ⟨(mem_sdiff.1 hr.1).1, (mem_sdiff.1 hr.2).1⟩, fun h ↦ (Scales.mem_bondsMeeting.1 h).elim
+      (mem_sdiff.1 hr.1).2 (mem_sdiff.1 hr.2).2⟩, fun _ ↦ rfl⟩
+
 /-- **The case `m = N` of `lem:label-data-background`** (Core), for data `V = V^{(N)}` with values
 in `G`: if `M^n(𝐔) = V_n` on the bonds of `T^{(n)}` in `X` with no end in `Λ_X`, `e^{iB'} V_0 = V`
 on `𝐁_0`, and `F = V` on the bonds of the layers of the label with an end in `W_h^{∼1}`, then
@@ -254,30 +286,15 @@ theorem lastStageData_eq_toComplex {Vn : Config N (C.cellNum n)} {V₀ : Complex
     exact congrArg _ (hF i hi hih _ hlℓ hW)
   rw [ComplexData.piecewise_apply_of_notMem hi hW]
   -- a bond with an end in `Λ_X` is one of the two kinds before
-  have hbΛ : (μ, y) ∉ C.bondsMeeting i hi (ℓ.treatedBox P X) := fun h ↦ hB₀ <|
-    (hX.mem_boxBonds hL).2 ⟨hX.mem_layerBonds_stageSeq_of_mem_treatedBox hL 𝔫 hl h,
-      (Scales.mem_bondsMeeting.1 h).elim
-        (fun h ↦ Scales.mem_bondsMeeting.2 (.inl (mem_sdiff.2
-          ⟨h, fun h' ↦ hW (Scales.mem_bondsMeeting.2 (.inl h'))⟩)))
-        fun h ↦ Scales.mem_bondsMeeting.2 (.inr (mem_sdiff.2
-          ⟨h, fun h' ↦ hW (Scales.mem_bondsMeeting.2 (.inr h'))⟩)), hW⟩
-  have hend := not_or.1 (mt Scales.mem_bondsMeeting.2 hbΛ)
+  have hend := not_or.1 (mt Scales.mem_bondsMeeting.2
+    (hX.notMem_bondsMeeting_treatedBox_of_mem_stageDataBonds hL 𝔫 hb hB₀ hW))
   -- the data `M^i(Q^{s*}_n V)` read `V` on the bonds in `X` with no end in `Λ_X`
-  have hZ : (C.cells n ℓ.ord_le).IsUnion ((C.pi n ℓ.ord_le).unionSites X \ ℓ.treatedBox P X) :=
-    ((CubeGrid.isUnion_unionSites X).sdiff hX.isUnion_treatedBox).of_dvd
-      (C.cells_side_dvd_pi ℓ.ord_le)
-  have hbX' := Scales.mem_bondsWithin.1 hbX
   have hread : C.complexStraightData n ℓ.ord_le Vn i μ y =
       C.complexStraightData n ℓ.ord_le (V n).toConfig i μ y := by
-    rw [Scales.complexStraightData_apply _ hin, Scales.complexStraightData_apply _ hin]
-    split_ifs with hc
-    · rfl
-    have hr := Scales.mem_bondsWithin.1 (Scales.mem_bondsWithin_of_cubeOf_ne ℓ.ord_le hZ hin
-      (b := (μ, y)) (Scales.mem_bondsWithin.2
-        ⟨mem_sdiff.2 ⟨hbX'.1, hend.1⟩, mem_sdiff.2 ⟨hbX'.2, hend.2⟩⟩) hc)
-    exact hVn (μ, _) (mem_sdiff.2 ⟨Scales.mem_bondsWithin.2
-      ⟨(mem_sdiff.1 hr.1).1, (mem_sdiff.1 hr.2).1⟩, fun h ↦ (Scales.mem_bondsMeeting.1 h).elim
-        (mem_sdiff.1 hr.1).2 (mem_sdiff.1 hr.2).2⟩)
+    obtain h | ⟨b', hb', h⟩ :=
+      hX.complexStraightData_eq_one_or_of_mem_stageDataBonds hL 𝔫 hb hB₀ hW
+    · exact (h _).trans (h _).symm
+    · exact (h _).trans ((hVn b' hb').trans (h (V n).toConfig).symm)
   refine (hread.trans
     (congrFun₂ (toComplex_cubeData_apply 𝔫.cubeTest.hr C ℓ.ord_le (V n) hin) μ y).symm).trans
       (congrArg (Subtype.val : G.carrier → Matˣ) ?_)
@@ -305,7 +322,7 @@ theorem lastStageData_bondRows_eq_toComplex {Vn : Config N (C.cellNum n)}
     hX.lastStageData hL 𝔫 Vn V₀ (V.toComplex.bondRows V₀) F.toComplex =
       (hX.supportStageData hL 𝔫 P.depth V).toComplex :=
   hX.lastStageData_eq_toComplex hL 𝔫 hVn
-    (fun i hi b hb ↦ expU_I_smul_layerRows_mul (hB i hi b hb)) hF
+    (fun i hi b hb ↦ expU_I_smul_bondRows_mul (hB i hi b hb)) hF
 
 end Data
 

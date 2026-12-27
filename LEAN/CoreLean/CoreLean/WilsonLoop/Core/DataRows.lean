@@ -30,6 +30,8 @@ layers and proves their basic properties.
 
 * `CoreLean.WilsonLoop.layerRows_eq_of_eq_expU_mul`: the rows of `e^{iB}V₀` against `V₀` are `B`.
 * `CoreLean.WilsonLoop.expU_I_smul_layerRows_mul`: near `1`, `e^{iB}V₀ = V` for the rows `B`.
+* `CoreLean.WilsonLoop.bondRows_congr`, `CoreLean.WilsonLoop.bondRows_eq_of_eq_expU_mul`,
+  `CoreLean.WilsonLoop.expU_I_smul_bondRows_mul`: the same for `bondRows`.
 * `CoreLean.WilsonLoop.bondLog_swap`: near `1`, the logarithm of the deviation is antisymmetric.
 * `CoreLean.WilsonLoop.DomainSeq.dataRows_apply`, `dataRows_toLBond`: at a bond of a layer they are
   the field `bondLog` of the two data.
@@ -92,6 +94,33 @@ theorem expU_I_smul_layerRows_mul {ι : Type*} {V V₀ : ι → Matˣ} {c : ι}
 as the field `B'` of `def:box-fluctuation`(i) and of the text before `def:box-pair` of the Core. -/
 def bondRows {m : ℕ} (V V₀ : Config N m) : Fin 4 × Site m → Mat :=
   layerRows (fun b ↦ V b.1 b.2) fun b ↦ V₀ b.1 b.2
+
+section BondRows
+
+variable {m : ℕ} {V V' V₀ V₀' : Config N m} {b : Fin 4 × Site m}
+
+/-- `bondRows` at a bond reads the two configurations there. -/
+theorem bondRows_congr (h : V b.1 b.2 = V' b.1 b.2) (h₀ : V₀ b.1 b.2 = V₀' b.1 b.2) :
+    bondRows V V₀ b = bondRows V' V₀' b := by
+  simp only [bondRows, layerRows, h, h₀]
+
+/-- The rows of `e^{iB}V₀` against `V₀` are `B` at a bond where `‖B‖ < log 2`
+(`layerRows_eq_of_eq_expU_mul`). -/
+theorem bondRows_eq_of_eq_expU_mul {B : Mat} (hB : ‖B‖ < Real.log 2)
+    (hV : V b.1 b.2 = expU (Complex.I • B) * V₀ b.1 b.2) : bondRows V V₀ b = B := by
+  rw [bondRows]
+  exact layerRows_eq_of_eq_expU_mul hB hV
+
+/-- `e^{iB}V₀ = V` for the rows `B` of `V` against `V₀`, at a bond where they are defined
+(`expU_I_smul_layerRows_mul`). -/
+theorem expU_I_smul_bondRows_mul
+    (h : ‖((V b.1 b.2 * (V₀ b.1 b.2)⁻¹ : Matˣ) : Mat) - 1‖ < 1) :
+    expU (Complex.I • bondRows V V₀ b) * V₀ b.1 b.2 = V b.1 b.2 := by
+  rw [bondRows]
+  exact expU_I_smul_layerRows_mul (V := fun b : Fin 4 × Site m ↦ V b.1 b.2)
+    (V₀ := fun b ↦ V₀ b.1 b.2) h
+
+end BondRows
 
 /-- **The logarithm of the deviation is antisymmetric near `1`** (Core, `lem:logarithm`(i)): if
 `V(b)W(b)⁻¹` lies in the ball of radius `r_G` about `1`, then

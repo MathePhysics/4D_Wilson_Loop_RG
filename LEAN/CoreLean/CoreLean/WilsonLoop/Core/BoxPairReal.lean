@@ -201,7 +201,7 @@ theorem boxPairRows_of_eq_expU {W : Config N (C.cellNum n)}
     P.boxPairRows n hn Z Λ z W = B' := by
   funext c
   have e : bondRows W z.outer.toConfig c = (B' c : Mat) :=
-    layerRows_eq_of_eq_expU_mul (hB' c) (hW c)
+    bondRows_eq_of_eq_expU_mul (hB' c) (hW c)
   rw [boxPairRows, e]
   exact Subtype.ext (RetainedSmallField.lieCProj_coe P.hG (B' c).2)
 

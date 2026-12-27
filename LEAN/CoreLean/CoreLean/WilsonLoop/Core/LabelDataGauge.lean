@@ -54,8 +54,6 @@ namespace CoreLean.WilsonLoop
 
 variable {N : ℕ}
 
-local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
 namespace Label.IsSmallOld
 
 variable {G : GaugeGroup N} {C : CubeSystem} {n : ℕ} {ℓ : Label C n}

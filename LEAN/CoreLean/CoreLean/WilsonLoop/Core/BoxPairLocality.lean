@@ -65,7 +65,7 @@ theorem boxPairField_apply_congr (hW : ∀ b ∈ C.outerBonds n hn Z Λ, W b.1 b
     P.boxPairField 𝔱 n hn Z Λ s z W b.1 b.2 = P.boxPairField 𝔱 n hn Z Λ s z W' b.1 b.2 := by
   have hrows : P.boxPairRows n hn Z Λ z W = P.boxPairRows n hn Z Λ z W' := by
     funext c
-    simp only [boxPairRows, bondRows, layerRows, hW c.1 c.2]
+    rw [boxPairRows, boxPairRows, bondRows_congr (hW c.1 c.2) rfl]
   unfold boxPairField
   split_ifs with hbΛ
   · rw [hrows]
