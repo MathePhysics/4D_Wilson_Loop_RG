@@ -749,6 +749,7 @@ public import CoreLean.WilsonLoop.Core.FluctuationChart
 public import CoreLean.WilsonLoop.Core.FluctuationConstants
 public import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
 public import CoreLean.WilsonLoop.Core.FluctuationCoordinates
+public import CoreLean.WilsonLoop.Core.FluctuationCoordinatesAnalytic
 public import CoreLean.WilsonLoop.Core.FluctuationDomain
 public import CoreLean.WilsonLoop.Core.FluctuationFactor
 public import CoreLean.WilsonLoop.Core.FluctuationFamilyChain
@@ -1876,6 +1877,7 @@ public import CoreLean.WilsonLoop.Core.StepFactorsTreated
 public import CoreLean.WilsonLoop.Core.StepFibre
 public import CoreLean.WilsonLoop.Core.StepFibreFactors
 public import CoreLean.WilsonLoop.Core.StepField
+public import CoreLean.WilsonLoop.Core.StepFieldAnalytic
 public import CoreLean.WilsonLoop.Core.StepFieldLocality
 public import CoreLean.WilsonLoop.Core.StepFieldMeasurability
 public import CoreLean.WilsonLoop.Core.StepFieldPairs
@@ -3201,6 +3203,7 @@ public import CoreLean.WilsonLoop.Proof.Parameters
 public import CoreLean.WilsonLoop.Proof.PhysicalQuotient
 public import CoreLean.WilsonLoop.Proof.PlaquetteHistories
 public import CoreLean.WilsonLoop.Proof.PlaquetteTest
+public import CoreLean.WilsonLoop.Proof.PlaquetteTestAnalytic
 public import CoreLean.WilsonLoop.Proof.ProductMeasure
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.RGInduction

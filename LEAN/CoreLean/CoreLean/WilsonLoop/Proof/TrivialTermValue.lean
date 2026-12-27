@@ -38,7 +38,8 @@ that one of them, the term of the trivial term, is itself continuous and positiv
   continuous on a region and positive at a block field.
 * `TubeSetting.ae_stepField_mem_topReach`: the fibres of a step at `Ω_{n+1} = 𝕋` land in the
   region almost surely, once the fibres meet the level sets of the plaquettes in null sets
-  (`HistoryTests.StepIdentitySetting.ae_plaqDev_stepField_ne`, `sorry`).
+  (`HistoryTests.StepIdentitySetting.ae_plaqDev_stepField_ne`, which rests on the `sorry`
+  `HistoryTests.StepIdentitySetting.exists_plaqDev_stepField_ne`).
 * `TubeSetting.one_mem_topReach`: the trivial field lies in the region.
 * `TubeSetting.hasContinuousPositiveTopTerm_historyFresh`: the step carries the continuity on the
   region and the positivity at the trivial field.
@@ -356,7 +357,8 @@ continuity can be asked pointwise.  The proof is an induction on the order: at t
 the term of `ϱ₀`, continuous everywhere (`Density.hasContinuousPositiveTopTerm_initial`); the step
 gives a term of the fresh density (`hasContinuousPositiveTopTerm_historyFresh`, with the continuity
 `sorry`, at the trivial field of the region, `one_mem_topReach`, which rests on the null level
-sets `StepIdentitySetting.ae_plaqDev_stepField_ne`, `sorry`), and the operation, which
+sets `StepIdentitySetting.ae_plaqDev_stepField_ne`, which rests on the `sorry`
+`StepIdentitySetting.exists_plaqDev_stepField_ne`), and the operation, which
 treats no component of a term without large fields, keeps it (its weight `384^0 = 1`,
 `RunData.hasContinuousPositiveTopTerm_next`). -/
 theorem hasContinuousPositiveTopTerm_historyDensity [ConnectedSpace G.carrier] (hR : S.IsRunData 𝔇)
