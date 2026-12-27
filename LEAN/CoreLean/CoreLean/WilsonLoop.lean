@@ -184,6 +184,7 @@ public import CoreLean.WilsonLoop.Core.BondDeviationNorm
 public import CoreLean.WilsonLoop.Core.BondDivergence
 public import CoreLean.WilsonLoop.Core.BondDivergenceBridge
 public import CoreLean.WilsonLoop.Core.BondLiftAdjoint
+public import CoreLean.WilsonLoop.Core.BondLiftLocality
 public import CoreLean.WilsonLoop.Core.BondLocalMap
 public import CoreLean.WilsonLoop.Core.BondLocalMapComp
 public import CoreLean.WilsonLoop.Core.BondLocalMapFibre
@@ -376,6 +377,7 @@ public import CoreLean.WilsonLoop.Core.ChainOperationField
 public import CoreLean.WilsonLoop.Core.ChainOuterBase
 public import CoreLean.WilsonLoop.Core.ChainOuterBound
 public import CoreLean.WilsonLoop.Core.ChainPairSetting
+public import CoreLean.WilsonLoop.Core.ChainPairSource
 public import CoreLean.WilsonLoop.Core.ChainRate
 public import CoreLean.WilsonLoop.Core.ChainReal
 public import CoreLean.WilsonLoop.Core.ChainRealTerm

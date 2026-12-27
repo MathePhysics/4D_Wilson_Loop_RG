@@ -23,8 +23,8 @@ The source of the third field of the chain (Core, `eq:cut-source`) is `θJ + (1 
 ## Main statements
 
 In the namespace `CoreLean.WilsonLoop.Label`:
-* `AreSmallOld.siteNbhd_chainNbhd_subset_treatedRegion`: the sites within `9M_c a_h` of `𝒲₂` lie in
-  the treated components.
+* `AreSmallOld.siteNbhd_chainNbhd_subset_chainNbhd`, `.siteNbhd_chainNbhd_subset_treatedRegion`:
+  the sites within `9M_c a_h` of `𝒲₂` lie in `𝒲₃`, and in the treated components.
 * `AreSmallOld.eq_oldOrder_of_mem_layerBonds`: between the distances `4M_c a_h` and `9M_c a_h` of
   `𝒲₂` the bonds of the layers of the outer part belong to the layer `h`.
 * `AreSmallOld.mem_and_notMem_siteNbhd_of_mem_liftBonds`, `.bondCells_subset_of_mem_liftBonds`:
@@ -93,17 +93,15 @@ variable (h𝒳 : ℓ.AreSmallOld P 𝒳) {eMc M₁ : ℕ} (hL : 28 ≤ C.L) (hM
 include h𝒳
 
 include hL heMc in
-/-- **The sites within `9M_c a_h` of `𝒲₂` lie in the treated components** (Core, `def:chain-fields`:
-the source `eq:cut-source` is supported in the boxes): `𝒲₂ = W_h^{∼2}`, and `W_h^{∼3}` lies in the
-components (`def:treated-components`(iii)). -/
-theorem siteNbhd_chainNbhd_subset_treatedRegion :
-    siteNbhd (ℓ.chainNbhd P 𝒳 2) (9 * (C.L ^ eMc * C.L ^ P.oldOrder n)) ⊆ ℓ.treatedRegion 𝒳 :=
+/-- **The sites within `9M_c a_h` of `𝒲₂` lie in `𝒲₃`** (Core, `def:chain-fields`): `𝒲₃` contains
+the cubes of `𝗋_{h+1}` which touch `𝒲₂`. -/
+theorem siteNbhd_chainNbhd_subset_chainNbhd :
+    siteNbhd (ℓ.chainNbhd P 𝒳 2) (9 * (C.L ^ eMc * C.L ^ P.oldOrder n)) ⊆ ℓ.chainNbhd P 𝒳 3 :=
   fun x hx ↦ by
     obtain ⟨w, hw, hxw⟩ := mem_siteNbhd.1 hx
     obtain ⟨X, hX, hwX⟩ := mem_chainNbhd.1 hw
     have hhn := (h𝒳 X hX).oldOrder_lt
-    refine mem_treatedRegion.2 ⟨X, hX, (h𝒳 X hX).oldNbhd_subset_unionSites le_rfl hhn
-      (k := 3) (by norm_num) (by_contra fun h ↦ ?_)⟩
+    refine mem_chainNbhd.2 ⟨X, hX, by_contra fun h ↦ ?_⟩
     have hd := distGE_oldNbhd (ℓ := ℓ) (X := X) hhn 2 1 w hwX x (mem_compl.2 h)
     rw [Blocks.dinf_comm] at hxw
     have hL₀ := C.L_pos
@@ -122,6 +120,18 @@ theorem siteNbhd_chainNbhd_subset_treatedRegion :
         _ = _ := by ring
     have h₅ : 0 < C.L ^ eMc * C.L ^ P.oldOrder n := by positivity
     omega
+
+include hL heMc in
+/-- **The sites within `9M_c a_h` of `𝒲₂` lie in the treated components** (Core, `def:chain-fields`:
+the source `eq:cut-source` is supported in the boxes): `𝒲₂ = W_h^{∼2}`, and `W_h^{∼3}` lies in the
+components (`def:treated-components`(iii)). -/
+theorem siteNbhd_chainNbhd_subset_treatedRegion :
+    siteNbhd (ℓ.chainNbhd P 𝒳 2) (9 * (C.L ^ eMc * C.L ^ P.oldOrder n)) ⊆ ℓ.treatedRegion 𝒳 :=
+  fun x hx ↦ by
+    obtain ⟨X, hX, hxX⟩ :=
+      mem_chainNbhd.1 (h𝒳.siteNbhd_chainNbhd_subset_chainNbhd hL heMc hx)
+    exact mem_treatedRegion.2 ⟨X, hX, (h𝒳 X hX).oldNbhd_subset_unionSites le_rfl
+      (h𝒳 X hX).oldOrder_lt (by norm_num) hxX⟩
 
 include hL in
 /-- **The bonds of the layers near `𝒲₂` belong to the layer `h`** (Core, `def:chain-fields`: "only

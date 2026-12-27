@@ -23,7 +23,8 @@ parameters live.
 ## Main statements
 
 * `Label.AreSmallOld.chainFieldCentre_subset`: the centre of the third field contains that of the
-  first two ("which contains the boxes").
+  first two ("which contains the boxes"); `Label.AreSmallOld.exists_mem_componentInterior_two`: the
+  sites of `𝒲₃` lie in the sets `X^{∼-2}`.
 * `Label.IsChainParameters.fieldCubes₃_subset`, `.fieldCubes₂_subset`, `.fieldCubes₁_subset`: the
   cubes of the fields lie in `Y⁻`, `Y₃⁻`, `Y₂⁻`, so that a field reads its pair with a margin of one
   cube of `π_n`.
@@ -109,6 +110,14 @@ theorem IsSmallOld.treatedBox_subset_componentInterior_two {X : Finset (C.pi n �
   have h := hX.oldOrder_lt
   exact hX.treatedBox_subset_oldNbhd.trans
     (hX.oldNbhd_subset_componentInterior_two (by omega) (by omega) (Nat.zero_le _))
+
+/-- **A site of `𝒲₃` lies in a set `X^{∼-2}`** (Core `def:chain-fields`: these sets contain "the
+boxes and the sets `D_j` of the stages"). -/
+theorem AreSmallOld.exists_mem_componentInterior_two (h𝒳 : ℓ.AreSmallOld P 𝒳) {x : Site C.size}
+    (hx : x ∈ ℓ.chainNbhd P 𝒳 3) : ∃ X ∈ 𝒳, x ∈ ℓ.componentInterior X 2 := by
+  obtain ⟨X, hX, hxX⟩ := mem_chainNbhd.1 hx
+  exact ⟨X, hX, (h𝒳 X hX).oldNbhd_subset_componentInterior_two le_rfl (h𝒳 X hX).oldOrder_lt
+    (by norm_num) hxX⟩
 
 /-- **The centre of the third field contains that of the first two** (Core `def:chain-fields`: "the
 cubes of `π_n` in `Y` which have a point in common with a set `X^{∼-2}`, which contains the

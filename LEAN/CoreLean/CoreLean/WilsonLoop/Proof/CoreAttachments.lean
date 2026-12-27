@@ -795,6 +795,11 @@ theorem coreAttachments : True := by
   have _ := @CubeTestParams.boxPairMatchedField_apply_of_mem_entryLines
   have _ := @CubeTestParams.boxPairMatchedField_apply_of_notMem_bondsMeeting
   have _ := @CubeTestParams.boxPairMatch_apply_of_notMem
+  -- the pair and the source of the third field of the chain (def:chain-fields)
+  have _ := @Label.cutPairEntry_apply_eq_current
+  have _ := @Label.AreSmallOld.cast_pairSource_chainCutField
+  have _ := @Label.AreSmallOld.pairSource_apply_eq_zero_of_notMem
+  have _ := @Label.AreSmallOld.pairSource_congr
   trivial
 
 end CoreLean.WilsonLoop
