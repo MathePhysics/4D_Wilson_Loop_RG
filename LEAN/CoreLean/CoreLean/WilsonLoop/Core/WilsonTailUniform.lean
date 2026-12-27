@@ -21,6 +21,7 @@ as in the Core.
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.wilsonCount_bodyDomain_le`: the bound of `𝒩_𝖻`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.norm_wilsonBrackets_le`: the five brackets together.
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_norm_wilsonPart_sub_localInner_le`: the tail.
 
 ## Implementation notes
@@ -180,9 +181,7 @@ end Label
 
 /-! ### The tail -/
 
-namespace MinimiserConstants
-
-open Label
+namespace Label
 
 /-- The five differences with their signs, each at most a multiple of one number. -/
 private theorem norm_five_le_mul {u v w z q : ℂ} {A₁ A₂ A₃ A₄ A₅ s : ℝ} (hu : ‖u‖ ≤ A₁ * s)
@@ -194,6 +193,67 @@ private theorem norm_five_le_mul {u v w z q : ℂ} {A₁ A₂ A₃ A₄ A₅ s :
   have h₄ := norm_add_le (-u) v
   rw [norm_neg] at h₄
   linarith
+
+/-- **The five brackets together** (Core, the end of the proof of `lem:wilson-tail`): if each of the
+five brackets has its bound, with the common factors `e` and `f`, then their sum with the signs is
+at most `A(g_n⁻²𝒩_𝖻 + N g_n⁻²T⁴)ef`, `T = L M R_{h+1}`.  The bracket (1) has this form, the
+brackets (2)–(4) have the first term only, and (5) has `g_n⁻²(L M R_n)⁴` with `R_n ≤ R_{h+1}`. -/
+theorem IsSmallOld.norm_wilsonBrackets_le [NeZero N] {P : OperationParams}
+    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X) {g : ℕ → ℝ}
+    {φ : ℕ → Site C.size → ℝ} {c₁ c₃ c₀ U₀ V : Config N C.size} (j : Site C.size → ℕ)
+    {A₁ A₂ A₃ A₄ A₅ e f : ℝ} (h₂ : 0 ≤ A₂) (h₃ : 0 ≤ A₃) (h₄ : 0 ≤ A₄) (h₅ : 0 ≤ A₅) (he : 0 ≤ e)
+    (hf : 0 ≤ f)
+    (H₁ : ‖plaquetteAction ((fun p ↦ invCouplingSq g φ n p.1) * ℓ.wilsonInnerWeight X) c₁ -
+        plaquetteAction ((fun p ↦ invCouplingSq g φ n p.1) * ℓ.wilsonInnerWeight X) c₀‖ ≤
+      A₁ * ((g n ^ 2)⁻¹ * ℓ.wilsonCount P X j +
+        P.depth * (g n ^ 2)⁻¹ * (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4) * e * f)
+    (H₂ : ‖((g n ^ 2)⁻¹ : ℝ) * (plaquetteAction (ℓ.wilsonInnerWeight X) c₃ -
+        plaquetteAction (ℓ.wilsonInnerWeight X) V)‖ ≤
+      A₂ * (g n ^ 2)⁻¹ * ℓ.wilsonCount P X j * e * f)
+    (H₃ : ‖((g n ^ 2)⁻¹ : ℝ) *
+        (plaquetteAction (ℓ.wilsonInnerWeight X - ℓ.boxActionWeight X) U₀ -
+          plaquetteAction (ℓ.wilsonInnerWeight X - ℓ.boxActionWeight X) V)‖ ≤
+      A₃ * (g n ^ 2)⁻¹ * ℓ.wilsonCount P X j * e * f)
+    (H₄ : ‖((g n ^ 2)⁻¹ : ℝ) * (plaquetteAction (ℓ.wilsonOuterWeight X) c₃ -
+        plaquetteAction (ℓ.wilsonOuterWeight X) c₁)‖ ≤
+      A₄ * (g n ^ 2)⁻¹ * ℓ.wilsonCount P X j * e * f)
+    (H₅ : ‖((g n ^ 2)⁻¹ : ℝ) * (plaquetteAction (ℓ.wilsonCollarWeight X) c₀ -
+        plaquetteAction (ℓ.wilsonCollarWeight X) U₀)‖ ≤
+      A₅ * (g n ^ 2)⁻¹ * (C.L * C.M * C.R n : ℝ) ^ 4 * e * f) :
+    ‖ℓ.wilsonBrackets X g φ c₁ c₃ c₀ U₀ V‖ ≤
+      (A₁ + A₂ + A₃ + A₄ + A₅) * ((g n ^ 2)⁻¹ * ℓ.wilsonCount P X j +
+        P.depth * (g n ^ 2)⁻¹ * (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4) * e * f := by
+  set y : ℝ := P.depth * (g n ^ 2)⁻¹ * (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4 with hy
+  have hy₀ : 0 ≤ y := by positivity
+  have hg : 0 ≤ (g n ^ 2)⁻¹ := by positivity
+  have hc₀ : 0 ≤ ℓ.wilsonCount P X j := by unfold wilsonCount; positivity
+  have lift {A t : ℝ} (hA : 0 ≤ A) (ht : t ≤ (g n ^ 2)⁻¹ * ℓ.wilsonCount P X j + y) :
+      A * t * e * f ≤ A * (((g n ^ 2)⁻¹ * ℓ.wilsonCount P X j + y) * e * f) := by
+    rw [mul_assoc A, mul_assoc A]
+    gcongr
+  have hc := le_add_of_nonneg_right hy₀ (a := (g n ^ 2)⁻¹ * ℓ.wilsonCount P X j)
+  have h₅' : (g n ^ 2)⁻¹ * (C.L * C.M * C.R n : ℝ) ^ 4 ≤
+      (g n ^ 2)⁻¹ * ℓ.wilsonCount P X j + y := by
+    refine le_add_of_nonneg_of_le (mul_nonneg hg hc₀) ?_
+    have hR : (C.R n : ℝ) ≤ C.R (P.oldOrder n + 1) := by
+      exact_mod_cast C.R_le_R hX.oldOrder_lt ℓ.ord_le
+    have hN : (1 : ℝ) ≤ P.depth := by exact_mod_cast P.one_le_depth
+    rw [hy, mul_assoc (P.depth : ℝ)]
+    refine le_trans ?_ (le_mul_of_one_le_left (by positivity) hN)
+    gcongr
+  rw [mul_assoc A₂] at H₂
+  rw [mul_assoc A₃] at H₃
+  rw [mul_assoc A₄] at H₄
+  rw [mul_assoc A₅] at H₅
+  rw [mul_assoc (A₁ + A₂ + A₃ + A₄ + A₅), mul_assoc (A₁ + A₂ + A₃ + A₄ + A₅)]
+  exact norm_five_le_mul (H₁.trans_eq (by rw [mul_assoc A₁, mul_assoc A₁])) (H₂.trans (lift h₂ hc))
+    (H₃.trans (lift h₃ hc)) (H₄.trans (lift h₄ hc)) (H₅.trans (lift h₅ h₅'))
+
+end Label
+
+namespace MinimiserConstants
+
+open Label
 
 variable [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
 
@@ -282,25 +342,12 @@ theorem exists_norm_wilsonPart_sub_localInner_le (hr : G.IsLogRadius r) (hG : G.
   obtain ⟨_, axF⟩ := h.free_ax
   rw [AreSmallOld.wilsonPart_sub_localInner_eq, h.brackets_sub_outerCoupling_eq, hg]
   refine (norm_sub_le _ _).trans (add_le_add ?_ (h.norm_outerCoupling_le hsep hφ hβ))
-  -- the common number of the five differences
-  set y : ℝ := P.depth * (s.g n ^ 2)⁻¹ * (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4 with hy
-  have hy₀ : 0 ≤ y := by positivity
-  have hc₀ : 0 ≤ ℓ.wilsonCount P.toOperationParams X j := by unfold wilsonCount; positivity
-  have lift {A : ℝ} (hA : 0 ≤ A) : A * (s.g n ^ 2)⁻¹ * ℓ.wilsonCount P.toOperationParams X j *
-      (P.aStar + b) ^ 2 * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) ≤
-      A * (((s.g n ^ 2)⁻¹ * ℓ.wilsonCount P.toOperationParams X j + y) *
-        (P.aStar + b) ^ 2 * Real.exp (-(Q.δ₂ * C.M * C.R n / 8))) := by
-    rw [mul_assoc A, mul_assoc A, mul_assoc A]
-    gcongr
-    exact le_add_of_nonneg_right hy₀
-  rw [mul_assoc (A₁ + A₂ + A₃ + A₄ + A₅), mul_assoc (A₁ + A₂ + A₃ + A₄ + A₅)]
-  unfold wilsonBrackets
-  refine norm_five_le_mul ?_ ((?_ : _ ≤ _).trans (lift ha₂)) ((?_ : _ ≤ _).trans (lift ha₃))
-    ((?_ : _ ≤ _).trans (lift ha₄)) ?_
-  · refine le_of_le_of_eq (H₁ 𝔟 hK hcomp (hnum.mono (by simp) (by simp))
+  refine hX.norm_wilsonBrackets_le j ha₂ ha₃ ha₄ ha₅ (by positivity) (by positivity)
+    ?_ ?_ ?_ ?_ ?_
+  · exact H₁ 𝔟 hK hcomp (hnum.mono (by simp) (by simp))
       hδ h𝒳 h.mem hsep hφ hs hβ hdepth hγ (V := V₁) (V' := V₀)
       (h.innerBonds hX hnum.le_L b).1 (h.innerBonds hX hnum.le_L b).2 h.innerData
-      m₁ m₀ ax₁ ax₀ j fun x _ ↦ hjℓ x) (by rw [mul_assoc A₁, mul_assoc A₁])
+      m₁ m₀ ax₁ ax₀ j fun x _ ↦ hjℓ x
   · exact H₂ 𝔟 hK hcomp (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff]))
       h𝒳 h.mem (fun _ _ _ ↦ by rw [cubeData_self])
       (fun _ _ _ _ _ ↦ (bondDeviation_self _ _).trans_le zero_le) h.freeData
@@ -315,20 +362,8 @@ theorem exists_norm_wilsonPart_sub_localInner_le (hr : G.IsLogRadius r) (hG : G.
         have hc := hX.mem_layerBonds_of_mem_outerRegion 𝔟 hc
         h.body_top hnum.le_L c hc.1 hc.2.1 hc.2.2) h.outerData
       m₃ m₁ ax₃ ax₁ j hjn (s.g n)
-  · refine (H₅ 𝔟 hK hcomp (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff])) hδ
-      hX (h.collarBonds hX) h.collarData m₀ mB ax₀ axB (s.g n)).trans ?_
-    have hR : (C.R n : ℝ) ≤ C.R (P.oldOrder n + 1) := by
-      exact_mod_cast C.R_le_R hX.oldOrder_lt ℓ.ord_le
-    have hN : (1 : ℝ) ≤ P.depth := by exact_mod_cast P.one_le_depth
-    have hg₀ : 0 ≤ (s.g n ^ 2)⁻¹ := by positivity
-    have h₅ : (s.g n ^ 2)⁻¹ * (C.L * C.M * C.R n : ℝ) ^ 4 ≤
-        (s.g n ^ 2)⁻¹ * ℓ.wilsonCount P.toOperationParams X j + y := by
-      refine le_add_of_nonneg_of_le (mul_nonneg hg₀ hc₀) ?_
-      rw [hy, mul_assoc (P.depth : ℝ)]
-      refine le_trans ?_ (le_mul_of_one_le_left (by positivity) hN)
-      gcongr
-    rw [mul_assoc A₅, mul_assoc A₅, mul_assoc A₅]
-    gcongr
+  · exact H₅ 𝔟 hK hcomp (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff])) hδ
+      hX (h.collarBonds hX) h.collarData m₀ mB ax₀ axB (s.g n)
 
 end MinimiserConstants
 

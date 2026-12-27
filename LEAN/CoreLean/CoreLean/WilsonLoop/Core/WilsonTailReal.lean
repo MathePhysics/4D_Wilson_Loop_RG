@@ -403,6 +403,30 @@ theorem IsWilsonTailNumbers.mono {K : MinimiserConstants G r L} {Q : LocalisedBa
     K.IsWilsonTailNumbers Q Kd C eMc M₁ Cs' cs' a b :=
   { h with Cs_le := hC.trans h.Cs_le, two_mul_B₃_mul_le := h.two_mul_B₃_mul_le.trans hc }
 
+/-- **The thresholds at smaller regularity parameters** (Core, `lem:wilson-tail`): they hold at
+`0 ≤ a' ≤ a` and `b' ≤ b` if they hold at `a` and `b`. -/
+theorem IsWilsonTailNumbers.of_le {K : MinimiserConstants G r L} {Q : LocalisedBackgroundConstants}
+    {Kd : BackgroundFieldNumbers} {eMc M₁ : ℕ} {Cs cs a b a' b' : ℝ}
+    (h : K.IsWilsonTailNumbers Q Kd C eMc M₁ Cs cs a b) (ha₀ : 0 ≤ a') (ha : a' ≤ a) (hb : b' ≤ b) :
+    K.IsWilsonTailNumbers Q Kd C eMc M₁ Cs cs a' b' := by
+  have hB := K.B₃_nonneg
+  have hQ := Q.Cs_nonneg
+  have h₁ : 2 * K.B₃ * a' ≤ 2 * K.B₃ * a := by gcongr
+  have h₂ : 4 * Q.Cs * K.B₃ * a' ≤ 4 * Q.Cs * K.B₃ * a := by gcongr
+  exact { h with
+    aStar_nonneg := ha₀
+    two_mul_le_a₁v := by linarith [h.two_mul_le_a₁v]
+    two_mul_B₃_mul_le := h₁.trans h.two_mul_B₃_mul_le
+    operationClass := {
+      nonneg := by positivity
+      le_twoMinimisersThreshold := h₁.trans h.operationClass.le_twoMinimisersThreshold
+      le_regAvgSmallConst := (by gcongr : (L : ℝ) ^ 2 * (2 * K.B₃ * a') ≤ _).trans
+        h.operationClass.le_regAvgSmallConst
+      le_εStar := (by gcongr : 2 * ((L : ℝ) ^ 2 * (2 * K.B₃ * a')) ≤ _).trans
+        h.operationClass.le_εStar }
+    le_aCirc := by linarith [h.le_aCirc]
+    le_radius := by linarith [h.le_radius] }
+
 /-- **The tail of the Wilson part at a real pair** (Core, `lem:wilson-tail`).
 The forms in `def:wilson-part` are given. The real minimisers at parameters one are
 identified on their supports by `IsWilsonTailAt` (`prop:chain-real` at the new background).

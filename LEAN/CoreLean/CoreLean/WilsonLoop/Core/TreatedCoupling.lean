@@ -24,6 +24,7 @@ integral over `X` uses (Core, `sec:component-integral`).
 ## Main statements
 
 * `Label.Separated.Ω_succ_subset_innerΛ`: `Ω_{j+1} ⊂ Λ_j^{∼-1}` for a separated label.
+* `invCouplingSq_congr`: the coupling function of the order `n` depends on `g_0, …, g_n` only.
 * `invCouplingSq_eq_of_forall_eq_zero`, `Label.AreCutoffs.invCouplingSq_eq_of_notMem_Ω`: off
   `Ω_{m+1}` the coupling function of the order `n` is that of the order `m ≤ n`.
 * `Label.Separated.invCouplingSq_nonneg`: the coupling function is nonnegative.
@@ -133,6 +134,15 @@ private theorem sum_succ_mul_half_pow_le (h : ℕ) :
   have key := hasSum_choose_mul_geometric_of_norm_lt_one 1 (r := (1 / 2 : ℝ)) (by norm_num)
   norm_num at key
   simpa using sum_le_hasSum (range (h + 1)) (fun d _ ↦ by positivity) key
+
+/-- **The position-dependent coupling reads the couplings up to its order** ([WL]
+`eq:position-coupling`). -/
+theorem invCouplingSq_congr {N n : ℕ} {g g' : ℕ → ℝ} (h : ∀ i ≤ n, g i = g' i)
+    (φ : ℕ → Site N → ℝ) (x : Site N) : invCouplingSq g φ n x = invCouplingSq g' φ n x := by
+  rw [invCouplingSq_eq, invCouplingSq_eq, h n le_rfl]
+  refine congrArg _ (sum_congr rfl fun j hj ↦ ?_)
+  have := mem_range.1 hj
+  rw [h j (by omega), h (j + 1) (by omega)]
 
 /-- **The coupling function of the order `n` is that of the order `m ≤ n`** at a site at which the
 cut-off functions `φ_i`, `m < i ≤ n`, vanish (Core, `eq:coupling-function`, `def:density`(i)). -/

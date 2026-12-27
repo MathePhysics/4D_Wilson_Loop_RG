@@ -164,6 +164,13 @@ def wilsonCollarCoupling (c₀ : Config N C.size) : ℂ :=
 def wilsonCouplingError (c₁ c₀ : Config N C.size) : ℂ :=
   -ℓ.wilsonOuterCoupling X g φ c₁ + ℓ.wilsonCollarCoupling X g φ c₀
 
+variable {g} in
+/-- The five differences read the couplings up to the order `n` only. -/
+theorem wilsonBrackets_congr {g' : ℕ → ℝ} (h : ∀ i ≤ n, g i = g' i)
+    (c₁ c₃ c₀ U₀ V : Config N C.size) :
+    ℓ.wilsonBrackets X g φ c₁ c₃ c₀ U₀ V = ℓ.wilsonBrackets X g' φ c₁ c₃ c₀ U₀ V := by
+  simp only [wilsonBrackets, invCouplingSq_congr h, h n le_rfl]
+
 /-- **Splitting off a constant coupling away from an inner weight** (Core, `lem:wilson-tail`). -/
 private theorem plaquetteAction_weight_split {m : ℕ} [NeZero m]
     (w θ χ : Site m × Fin 4 × Fin 4 → ℝ) (γ : ℝ) (U : Config N m) :
