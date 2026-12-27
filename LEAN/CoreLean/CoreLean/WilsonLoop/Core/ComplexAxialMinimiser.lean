@@ -1,8 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AxialMinimiserBase
 public import CoreLean.WilsonLoop.Core.GaugedMove
-public import CoreLean.WilsonLoop.Core.MeanChainsRegular
-public import CoreLean.WilsonLoop.Core.MinimiserLocality
 public import CoreLean.WilsonLoop.Core.SupportBackgroundBase
 public import CoreLean.WilsonLoop.Core.SupportFieldRestrict
 public import CoreLean.WilsonLoop.Core.SupportMovedMinimiser
@@ -203,7 +202,8 @@ theorem IsSupportBackgroundBase.exists_isMinimal_complexAxialMinimiser [CompactS
 /-- **At data with values in `G` it is the minimiser in the axial gauge** (Core, the remark after
 `def:chain-pair`: "for data with values in `G` the configuration of (ii) is the minimal
 configuration for `𝖣` which is in the axial gauge, … and it does not depend on `𝖣^r`"; the argument
-of `cor:chain-gauged`).  The regular data `V₀` have the minimal configuration `U₀` in the axial
+of `cor:chain-gauged`).  It is `MinimiserUniquenessHyp.axialMinimiser_apply_eq_gauge_axialRep` at a
+base in the axial gauge.  The regular data `V₀` have the minimal configuration `U₀` in the axial
 gauge on `W`, and the rows of `V` lie in the real polydisc of the background field.
 
 This is the case of data in `G` and of the frame `g = id` of `eq:complex-minimisers`. -/
@@ -221,40 +221,21 @@ theorem complexAxialMinimiser_toLayer [CompactSpace G.carrier] {r : ℝ} {hr : G
   have hΩ : D.Ω 1 ⊆ W := hW.Ω_one_subset
   obtain ⟨U, hminU, hUK, hax⟩ :=
     h.exists_isMinimal_complexAxialMinimiser hr H.two_mul_L_le H.a₀v_nonneg H.a₀v_le hW hB hVV₀
-  rw [← hUK b hb]
-  -- the base is in the axial gauge
+  -- the continuation of `U` by the base is minimal, in the axial gauge of the base
+  have hres : SupportField.restrict W (U.extend U₀) = U := SupportField.restrict_extend _ _
   have hmin₀ := H.isMinimal_axialMinimiser (TransportRule.mean S hr hG) hV₀
+  have hF := isAxialGaugeOf_of_inAxialGauge (hr := hr) (hG := hG) (F := U.extend U₀) hΩ
+    (meanChains_of_restrict_mem_regularFields hΩ H.a₀v_nonneg H.a₀v_le (hU₀ ▸ hmin₀.1.1))
+    (meanChains_of_restrict_mem_regularFields hΩ H.a₀v_nonneg H.a₀v_le (hres.symm ▸ hminU.1.1))
+    hax fun c hc ↦ (congrArg Subtype.val (SupportField.extend_of_mem U₀ U hc)).trans (hUK c hc)
+  -- the base is in the axial gauge
   have hax₀ : D.IsAxialGauge (TransportRule.mean S hr hG) hr U₀ :=
     (isAxialGauge_congr hΩ (show EqOnBondsIn W
         ((SupportField.restrict W U₀).extend V₀.background) U₀ from fun c hc ↦
           SupportField.extend_of_mem _ _ hc)).1
       (hU₀ ▸ H.isAxialGaugeOn_axialMinimiser (TransportRule.mean S hr hG) hV₀)
-  -- so the continuation of `U` by the base, which is in the axial gauge of the base, is in the
-  -- axial gauge
-  have hF : D.IsAxialGauge (TransportRule.mean S hr hG) hr (U.extend U₀) := by
-    refine hax₀.isAxialGaugeOf_iff.1 ((MeanChains.isAxialGaugeOf_iff_inAxialGauge
-      (meanChains_of_restrict_mem_regularFields hΩ H.a₀v_nonneg H.a₀v_le (hU₀ ▸ hmin₀.1.1))
-      (meanChains_of_restrict_mem_regularFields hΩ H.a₀v_nonneg H.a₀v_le
-        (by rw [SupportField.restrict_extend]; exact hminU.1.1))).2 ?_)
-    rw [inAxialGauge_iff_transportFromParent] at hax ⊢
-    intro p j hj x hx
-    refine (transportFromParent_congr_on_determining_block D.toSeqDom .mean p
-      (fun i hi ↦ (by omega : 4 * SequenceAverages.hS D.toSeqDom + 2 ≤
-          4 * SequenceAverages.hS D.toSeqDom + 4).trans
-        (RetainedInteriorAveragesStep.level_size _ (hi.trans_le p.property.1)))
-      ?_ hj x hx).trans (hax p j hj x hx)
-    intro μ y hy hy'
-    obtain ⟨y, rfl⟩ := Site.cast_surjective D.size_eq_N0 y
-    have hmem : ∀ z : Site S.size, D.toSeqDom.ef (z.cast D.size_eq_N0) ∈ D.toSeqDom.Δy p.val →
-        z ∈ W := fun z hz ↦ hΩ (D.Ω_anti (show 1 ≤ D.toDomSeq.sc z by
-      rw [(D.sc_eq_and_mem_sites_of_ef_mem_Δy p hz).1]; omega) (D.toDomSeq.mem_sc z))
-    have hyW : (μ, y) ∈ bondsIn W := mem_bondsIn.2 ⟨hmem y hy, hmem _ (by
-      rw [Site.cast_add_unit]; exact hy')⟩
-    rw [Config.cast_apply_cast, Config.cast_apply_cast, ← hUK (μ, y) hyW]
-    exact congrArg Subtype.val (SupportField.extend_of_mem U₀ U hyW)
-  exact congrArg (fun U : SupportField G W ↦ (U ⟨b, hb⟩ : GLN))
-    (H.eq_axialMinimiser _ hV hminU
-      ((isAxialGauge_congr hΩ fun c hc ↦ SupportField.extend_congr _ _ U hc).1 hF))
+  rw [H.axialMinimiser_apply_eq_gauge_axialRep hV (hres.symm ▸ hminU) hF hb, axialRep_eq_one hax₀,
+    GaugeTransform.coe_one, GField.gauge_one, SupportField.extend_of_mem U₀ U hb, hUK b hb]
 
 /-- **On a bond with no end in `Ω₁` the gauged move is the move** (Core, `def:gauged-move`): there
 the gauge transformation is trivial (`admissibleTransformationWith_eq_one_of_not_mem`), so that

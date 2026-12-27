@@ -59,6 +59,7 @@ public import CoreLean.WilsonLoop.Core.AxialAveragesCompare
 public import CoreLean.WilsonLoop.Core.AxialGauge
 public import CoreLean.WilsonLoop.Core.AxialGaugeClosed
 public import CoreLean.WilsonLoop.Core.AxialMinimiser
+public import CoreLean.WilsonLoop.Core.AxialMinimiserBase
 public import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 public import CoreLean.WilsonLoop.Core.AxialMinimiserPlaquettes
 public import CoreLean.WilsonLoop.Core.AxialSmallTransports
@@ -296,6 +297,7 @@ public import CoreLean.WilsonLoop.Core.CentralBondPlaquettes
 public import CoreLean.WilsonLoop.Core.CentralFactorAnalytic
 public import CoreLean.WilsonLoop.Core.CentralJacobian
 public import CoreLean.WilsonLoop.Core.ChainAtMomentum
+public import CoreLean.WilsonLoop.Core.ChainAtNewBackground
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainAverageStencil
 public import CoreLean.WilsonLoop.Core.ChainCutSource
@@ -316,6 +318,7 @@ public import CoreLean.WilsonLoop.Core.ChainOuterBase
 public import CoreLean.WilsonLoop.Core.ChainPairSetting
 public import CoreLean.WilsonLoop.Core.ChainRate
 public import CoreLean.WilsonLoop.Core.ChainReal
+public import CoreLean.WilsonLoop.Core.ChainRealThird
 public import CoreLean.WilsonLoop.Core.ChainReferenceStencil
 public import CoreLean.WilsonLoop.Core.ChainRegularLevel
 public import CoreLean.WilsonLoop.Core.ChainRegularPairs
@@ -564,6 +567,8 @@ public import CoreLean.WilsonLoop.Core.ExpFieldTranslation
 public import CoreLean.WilsonLoop.Core.ExpansionFamily
 public import CoreLean.WilsonLoop.Core.ExpansionFamilyGrid
 public import CoreLean.WilsonLoop.Core.ExpansionFamilyLocality
+public import CoreLean.WilsonLoop.Core.ExpansionGauged
+public import CoreLean.WilsonLoop.Core.ExpansionMoveSmall
 public import CoreLean.WilsonLoop.Core.ExpansionOfMinimiser
 public import CoreLean.WilsonLoop.Core.ExplicitConditions
 public import CoreLean.WilsonLoop.Core.ExplicitConditionsBridge
@@ -813,6 +818,7 @@ public import CoreLean.WilsonLoop.Core.LabelBoundarySetting
 public import CoreLean.WilsonLoop.Core.LabelBoundaryTerm
 public import CoreLean.WilsonLoop.Core.LabelComponents
 public import CoreLean.WilsonLoop.Core.LabelCutoff
+public import CoreLean.WilsonLoop.Core.LabelDataAtNewBackground
 public import CoreLean.WilsonLoop.Core.LabelDataAtPair
 public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataBackground
@@ -1067,6 +1073,7 @@ public import CoreLean.WilsonLoop.Core.LinearSizeCard
 public import CoreLean.WilsonLoop.Core.LinearSizeDiameter
 public import CoreLean.WilsonLoop.Core.LinearisedFormBridge
 public import CoreLean.WilsonLoop.Core.LinfDist
+public import CoreLean.WilsonLoop.Core.LinkExtension
 public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LinkedClasses
 public import CoreLean.WilsonLoop.Core.LocDomainGrid
@@ -1175,6 +1182,7 @@ public import CoreLean.WilsonLoop.Core.MomentumSigma
 public import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 public import CoreLean.WilsonLoop.Core.MoveExcess
 public import CoreLean.WilsonLoop.Core.MoveGaugeBound
+public import CoreLean.WilsonLoop.Core.MoveGaugeUnique
 public import CoreLean.WilsonLoop.Core.MovedAverageBond
 public import CoreLean.WilsonLoop.Core.MovedAverageDeviation
 public import CoreLean.WilsonLoop.Core.MovedAverageLevels
@@ -1745,7 +1753,9 @@ public import CoreLean.WilsonLoop.Core.TermState
 public import CoreLean.WilsonLoop.Core.TermStepIdentity
 public import CoreLean.WilsonLoop.Core.TestFactorisation
 public import CoreLean.WilsonLoop.Core.TestsAtMinimiserConstants
+public import CoreLean.WilsonLoop.Core.ThirdConfigDomains
 public import CoreLean.WilsonLoop.Core.ThirdLinkBase
+public import CoreLean.WilsonLoop.Core.ThirdLinkGauged
 public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
 public import CoreLean.WilsonLoop.Core.TopAnalyticVertices
 public import CoreLean.WilsonLoop.Core.TopAverageLog

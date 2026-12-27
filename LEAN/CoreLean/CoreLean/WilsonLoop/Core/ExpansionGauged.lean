@@ -1,0 +1,125 @@
+module
+
+public import CoreLean.WilsonLoop.Core.AxialMinimiserBase
+public import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
+public import CoreLean.WilsonLoop.Core.ExpansionMoveSmall
+public import CoreLean.WilsonLoop.Core.ExpansionOfMinimiser
+public import CoreLean.WilsonLoop.Core.LandauBoundsOn
+public import CoreLean.WilsonLoop.Core.RegularDataPerturbation
+
+/-!
+# The minimiser is a gauged move of a regular base
+
+`HasCriticalExpansion.exists_axialExtend_eq_gauge` writes a minimal configuration as
+`(e^{ia₀𝓗(𝔟)}U₀)^u` with an admissible `u`, up to a transformation of the determining set.  By
+`lem:admissible-explicit`(iv) (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`) this `u` is that of
+the gauged move, so that the configuration is `𝒢(𝓗(𝔟); U₀)`.  Neither statement asks that the base
+be critical or in the axial gauge.
+
+## Main statements
+
+* `CoreLean.WilsonLoop.HasCriticalExpansion.gaugedMove_expansionFormOn_eq`: the gauged
+  move of the base by the expansion field is the minimal configuration in the axial gauge of the
+  base.
+* `CoreLean.WilsonLoop.HasCriticalExpansion.axialMinimiser_apply_eq_gauge_gaugedMove`: the minimiser
+  in the axial gauge is this gauged move, put in the axial gauge.
+
+## Implementation notes
+
+* **The normalisation of the gauged move.**  The gauged move of the Core (`def:gauged-move`) has
+  trivial transports along the chains of the determining set.  `DomainSeq.gaugedMove`, upstream's,
+  has those of its base.  The two agree at a base in the axial gauge; at any other base the Core's
+  is the transform of `DomainSeq.gaugedMove` by `DomainSeq.axialRep U₀`, by the uniqueness of
+  `lem:axial-representative`.
+
+## References
+
+* Core, `lem:critical-expansion`, `lem:admissible-explicit`(iv), `def:gauged-move`,
+  `lem:axial-representative`, `lem:third-link-identity`.
+-/
+
+@[expose] public section
+
+open Finset
+
+open scoped Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+open RetainedVariational RetainedGauge SequenceIndex PairConcrete WalkLocal
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {r : ℝ} {hr : G.IsLogRadius r}
+  {hG : G.LieInput} {L : ℕ} {K : MinimiserConstants G r L} {P : PropagatorNumbers L K.R₂}
+  {Kc : CriticalExpansionNumbers} {D : DomainSeq S e he R} {heM₁ : K.eM₁ ≤ S.mT + S.k}
+  {W : D.Support K.eM₁ heM₁ K.R₂} {W₁ : Finset (Site S.size)} {a₀v a₁v B₃ α₀ α₁ : ℝ} {Mc : ℕ}
+  {U₀ : GField G S.size} {V : Data G S} {U₁ : SupportField G W₁}
+
+/-- **The gauged move of a regular base by the expansion field is the minimal configuration in the
+axial gauge of the base** (Core, `lem:critical-expansion` with `lem:admissible-explicit`(iv), the
+proof of `lem:third-link-identity`), at numbers with the property `IsMoveSmall`.  The right side is
+the minimal configuration `U₁`, continued by the base `U₀` and carried to its axial gauge; the
+equality is on all bonds of the lattice. -/
+theorem HasCriticalExpansion.gaugedMove_expansionFormOn_eq (h : HasCriticalExpansion K hr hG P Kc)
+    (hKm : Kc.IsMoveSmall G L)
+    (hX : IsExpansionSetting hr hG P Kc W W₁ a₀v a₁v B₃ α₀ α₁ Mc U₀ V U₁) :
+    D.gaugedMove (D.expansionFormOn hr hG W.sites W₁ U₀ (2 * α₁) Kc.a₅ V) U₀.toConfig =
+      (D.axialExtend U₀ hr hG U₁).toConfig := by
+  obtain ⟨u, A, -, -, hadm, -, -, hb, hA, hUu⟩ := h.hasExpansionAt_axialExtend hX
+  have hα₀ := hX.α₀_pos.le
+  have hα₁ := hX.α₁_nonneg
+  have hs := hX.isSmall
+  have hdev := hX.norm_averages_axialExtend_le
+  have hform := hX.cast_expansionFormOn.trans hA.symm
+  -- the rows lie in the real polydisc, so that the field is one of the family
+  have hα₁c := hs.α₁_le_c₅ hKm hα₀
+  have hB := D.dataRows_mem_rowPolydisc (V := Data.averages hr (D.axialExtend U₀ hr hG U₁))
+    (V₀ := Data.averages hr U₀) G.isLogRadius_logRadius (by positivity : 0 ≤ 2 * α₁)
+    (fun c ↦ (hdev c).trans (hα₁c.trans hKm.c₅_le_logRadius)) fun c ↦
+      (DomainSeq.norm_dataRows_le ((hdev c).trans (hα₁c.trans hKm.c₅_le_half))).trans
+        (by linarith [hdev c])
+  have hpi := ((h.isExpansionFamilyOn hX).complex _ (rowPolydisc_subset_rowPolydiscC hB)).1
+  rw [← hA] at hpi
+  have hSL : S.L = L := hX.fitsBlock.L_eq
+  have hGF : LatticeKappa.IsGField G (U₀.toConfig.cast D.size_eq_N0) := by
+    rw [← GField.toConfig_cast]
+    exact GField.isGField_toConfig _
+  have hM : 0 ≤ Kc.B₂ * (Kc.Cpf * α₀ + α₁) := by
+    have := hKm.Cpf_nonneg; have := hKm.B₂_nonneg; positivity
+  have hnorm := landauFieldNorm_le_of_landauBoundsOn hM hGF
+    (W.isWide (by have := P.collar_add_six_le_R₂; omega)) hpi hb
+  refine DomainSeq.gaugedMove_eq_of_admissible hX.minimiserHyp.two_mul_L_le
+    hX.minimiserHyp.hasCollar hα₀ (hSL ▸ hs.le_moveGaugeConst hKm (hSL ▸ S.L_pos)) hX.base_mem
+    hX.axialExtend_mem_regularFields (fun μ x ↦ ?_) (hform.symm ▸ hUu) hX.inAxialGauge_axialExtend
+    hadm
+  rw [hform, hSL]
+  exact ((vectorBlockSpacing_mul_norm_le_landauFieldNorm _ A μ x).trans hnorm).trans
+    (hs.bound_le_moveGaugeConst hKm hα₀)
+
+/-- **The minimiser in the axial gauge is a gauged move of a regular base** (Core, the proof of
+`lem:third-link-identity`), put in the axial gauge by the transformation of
+`lem:axial-representative`: on the bonds of `W₁`
+`U^{ax}(V) = 𝒢(𝓗(𝔟); U₀)^a`, `𝔟 = 𝖻(V, V₀)`, `a = axialRep U₀`,
+with `a = 1` on the determining set, and `a = 1` if `U₀` is in the axial gauge.  The gauged move of
+`def:gauged-move`, whose transports are trivial, is identified with the right side:
+`DomainSeq.gaugedMove` has the transports of its base.  The setting is that of any minimal
+configuration `U₁` for the data, for instance the minimiser itself. -/
+theorem HasCriticalExpansion.axialMinimiser_apply_eq_gauge_gaugedMove
+    (h : HasCriticalExpansion K hr hG P Kc) (hKm : Kc.IsMoveSmall G L)
+    (hX : IsExpansionSetting hr hG P Kc W W₁ a₀v a₁v B₃ α₀ α₁ Mc U₀ V U₁)
+    {b : Fin 4 × Site S.size} (hb : b ∈ bondsIn W₁) :
+    (axialMinimiser hr D W₁ hG (TransportRule.mean S hr hG) a₀v a₁v V ⟨b, hb⟩ : GLN) =
+      ((D.gaugedMove (D.expansionFormOn hr hG W.sites W₁ U₀ (2 * α₁) Kc.a₅ V) U₀.toConfig).gauge
+        fun x ↦ (D.axialRep (TransportRule.mean S hr hG) hr U₀ x : GLN)) b.1 b.2 := by
+  rw [h.gaugedMove_expansionFormOn_eq hKm hX,
+    hX.minimiserHyp.axialMinimiser_apply_eq_gauge_axialRep hX.isRegularData hX.isMinimal_axialExtend
+      DomainSeq.isAxialGaugeOf_axialExtend hb]
+  rfl
+
+end CoreLean.WilsonLoop

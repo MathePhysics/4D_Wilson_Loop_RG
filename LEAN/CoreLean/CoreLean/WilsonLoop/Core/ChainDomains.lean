@@ -36,12 +36,16 @@ These are the data of a link of the chain at a pair (`DomainSeq.linkData`), at r
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.DomainSeq.exists_end_mem_Ω_succ_of_notMem_layerBonds`: an outer bond of a
+  localised sequence has an end where the localisation has cut a domain.
 * `CoreLean.WilsonLoop.DomainSeq.mem_layerBonds_of_localisedSeq`: a bond of a layer of the localised
   sequence with both ends in `Ω_n(Y)` is inner.
 * `CoreLean.WilsonLoop.DomainSeq.bondsWithin_siteNbhd_of_notMem_layerBonds`,
   `CoreLean.WilsonLoop.DomainSeq.bondCells_subset_siteNbhd_of_notMem_layerBonds`: both ends of an
   outer bond lie within `(4M_c + 1)a_n` of the complement of `Y`, and its blocks within
   `(4M_c + 2)a_n`.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.notMem_bondsMeeting_treatedBoxRegion_of_chainOuterSeq`: on
+  `𝒴`, a bond of a layer of the outer part on which `𝖵^c` is not given anew has no end in `Λ_𝒳`.
 * In the namespace `CoreLean.WilsonLoop.Label.RChoice.ChainHyp`, for `U_1` and `U_{n,Λ}`:
   `isMinimal_restrict_chainCutField`, `isMinimal_restrict_chainBoxField` (i);
   `averages_chainCutField_of_mem`, `averages_chainBoxField_of_mem` (ii);
@@ -125,6 +129,27 @@ theorem mem_layerBonds_of_localisedSeq (hΩ : D.Ω (n + 1) = ∅)
   · obtain rfl : i = n + 1 := by omega
     rw [localisedSeq_Ω_of_lt hin, hΩ]
   · rw [localisedSeq_Ω_of_le hin, mem_inter, and_iff_left (minimalDomain_anti hin hxn)]
+
+/-- **An outer bond of a localised sequence has an end in `Ω_{j+1}` which is not in `Ω_{j+1}(Y)`**
+(Core, the paragraph before `prop:chain-domains`), for a bond of the layer `j` of the sequence
+localised to `Y` and a sequence of the order `n`; so `j < n`. -/
+theorem exists_end_mem_Ω_succ_of_notMem_layerBonds (hΩ : D.Ω (n + 1) = ∅)
+    (hb : b ∈ (D.localisedSeq eMc M₁ Y heMc heMc_le hR n hn).layerBonds j hj)
+    (hbD : b ∉ D.layerBonds j hj) :
+    j < n ∧ ∃ y, (y = b.2 ∨ y = b.2 + unit _ b.1) ∧ (S.cells j hj).centre y ∈ D.Ω (j + 1) ∧
+      (S.cells j hj).centre y ∉ minimalDomain S eMc M₁ Y (j + 1) := by
+  rw [mem_layerBonds] at hb hbD
+  obtain ⟨y, hy, hyΩ⟩ : ∃ y, (y = b.2 ∨ y = b.2 + unit _ b.1) ∧
+      (S.cells j hj).centre y ∈ D.Ω (j + 1) := by
+    by_contra! h
+    exact hbD ⟨hb.1.imp (localisedSeq_Ω_subset j ·) (localisedSeq_Ω_subset j ·),
+      h _ (Or.inl rfl), h _ (Or.inr rfl)⟩
+  have hjn : j < n := le_of_mem_Ω hΩ hyΩ
+  refine ⟨hjn, y, hy, hyΩ, fun h ↦ ?_⟩
+  have hy' := mem_inter.2 ⟨hyΩ, h⟩
+  rw [← localisedSeq_Ω_of_le (heMc := heMc) (heMc_le := heMc_le) (hR := hR) (hp := hn) hjn] at hy'
+  rcases hy with rfl | rfl
+  exacts [hb.2.1 hy', hb.2.2 hy']
 
 /-- **An end of an outer bond is close to the complement of `Y`** (Core, the paragraph before
 `prop:chain-domains`): an end is not in `Ω_n(Y)`, hence within `4M_c a_n` of the complement. -/
@@ -275,6 +300,44 @@ theorem mem_layerBonds_chainCutSeq_of_chainOuterSeq {eMc M₁ : ℕ} (hM₁ : M�
   rcases hx with rfl | rfl
   exacts [(Scales.mem_bondsWithin.1 hY).1, (Scales.mem_bondsWithin.1 hY).2]
 
+/-- **On `𝒴` the bonds of the layers on which `𝖵^c` is not given anew have no end in `Λ_𝒳`**
+(Core, `def:chain-pair`(i)): let a bond of a layer of the outer part have both ends in `𝒴`, and let
+it be neither a bond of the boxes nor one on which `𝖵^c` is trivial.  If it had an end in `Λ_𝒳`, its
+layer would be below `n`; as it has no end in `𝒲₁`, it has none in `𝒵''`; so this end lies in
+`Ω''_n`, but the bond is one of a layer below `n` of the old sequence.  So the two descriptions of
+the bonds on which `𝖵^c` is `V''`, or the average of the pair, agree. -/
+theorem notMem_bondsMeeting_treatedBoxRegion_of_chainOuterSeq {eMc M₁ : ℕ}
+    (hM₁ : M₁ ≤ C.L ^ eMc) (heMc : eMc + 2 ≤ C.eM) {i : ℕ} {hi : i ≤ C.k}
+    {b : Fin 4 × Site (C.cellNum i)}
+    (hb : b ∈ (h𝒳.chainOuterSeq hL M₁ hM₁ heMc).layerBonds i hi)
+    (hY : b ∈ C.bondsWithin i hi (ℓ.chainOuterRegion P 𝒳)) (h₁ : b ∉ ℓ.chainBoxBonds P 𝒳 i hi)
+    (h₂ : b ∉ ℓ.chainCutTrivialBonds P 𝒳 i hi) :
+    b ∉ C.bondsMeeting i hi (ℓ.treatedBoxRegion P 𝒳) := by
+  intro hΛ
+  have hold := h𝒳.mem_layerBonds_chainOldSeq_of_chainCutSeq hL hM₁ heMc hi
+    (h𝒳.mem_layerBonds_chainCutSeq_of_chainOuterSeq hM₁ heMc hb hY) h₂
+  have hin : i < n := lt_of_le_of_ne
+    (DomainSeq.le_of_mem_layerBonds (D := h𝒳.chainOldSeq hL)
+      (chainOldΩ_of_gt n.lt_succ_self) hold)
+    fun h ↦ h₁ (mem_chainBoxBonds.2 ⟨h, hΛ⟩)
+  have h1 : b ∉ C.bondsMeeting i hi (ℓ.chainNbhd P 𝒳 1) := by
+    have hY' := Scales.mem_bondsWithin.1 hY
+    rw [Scales.mem_bondsMeeting]
+    rintro (h | h)
+    exacts [mem_compl.1 hY'.1 (chainNbhd_mono one_le_two h),
+      mem_compl.1 hY'.2 (chainNbhd_mono one_le_two h)]
+  have h2 : b ∉ C.bondsMeeting i hi (ℓ.chainReducedRegion P 𝒳) := fun h ↦
+    h₂ (mem_chainCutTrivialBonds.2 ⟨hin, h, h1⟩)
+  rw [Scales.mem_bondsMeeting, not_or] at h2
+  have key : ∀ x ∈ ℓ.treatedBoxRegion P 𝒳, x ∉ ℓ.chainReducedRegion P 𝒳 →
+      x ∈ ℓ.chainOldΩ P 𝒳 (i + 1) := fun x hx hx' ↦
+    antitone_nat_of_succ_le h𝒳.chainOldΩ_succ_subset hin
+      (h𝒳.treatedRegion_sdiff_chainReducedRegion_subset_chainOldΩ
+        (mem_sdiff.2 ⟨h𝒳.treatedBoxRegion_subset_treatedRegion hx, hx'⟩))
+  have hold' := (DomainSeq.mem_layerBonds _).1 hold
+  rcases Scales.mem_bondsMeeting.1 hΛ with h | h
+  · exact hold'.2.1 (key _ h h2.1)
+  · exact hold'.2.2 (key _ h h2.2)
 end AreSmallOld
 
 namespace RChoice.ChainHyp

@@ -25,8 +25,6 @@ expansion is in `Core/ThirdLinkIdentity.lean`.
 
 ## Main definitions
 
-* `Label.AreSmallOld.labelDataOn`: the data `𝖵^{(0)}` on `W⁺`, continued by the averages of
-  `U_{1,2}`.
 * `Label.RChoice.ThirdLinkHyp`: the hypotheses of the lemma on the data `𝖵^{(0)}`.
 
 ## Main statements
@@ -147,15 +145,6 @@ end AreSmallOld
 /-! ### The configuration `U_{1,2}` at the sequence of the label -/
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {𝔟 : BoundaryParams C G} {hL : 28 ≤ C.L}
-
-/-- **The data `𝖵^{(0)}` on `W⁺`**, continued by the averages of `U_{1,2}`.  The rows of the
-expansion field are read at all bonds of the layers, and the source gives `𝖵^{(0)}` on `W⁺` only:
-off the bonds of `W⁺` these data are the averages of the base `U_{1,2}`, so that the rows of
-`𝔟^{(0)}_{1,2}` vanish there. -/
-def AreSmallOld.labelDataOn {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳)
-    (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L) (V W₀ V₀ : Data G C.toScales) : Data G C.toScales :=
-  Data.piecewise (fun i hi ↦ C.bondsWithin i hi ℓ.supportPlus) V₀
-    (Data.averages 𝔟.hr (h𝒳.chainCutField 𝔟 hL V W₀))
 
 /-- **The hypotheses of `lem:third-link-identity`** on the data `V₀ = 𝖵^{(0)}` of the label, beyond
 (H1)–(H3). -/
