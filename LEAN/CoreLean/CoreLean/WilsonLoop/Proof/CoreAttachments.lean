@@ -967,6 +967,8 @@ theorem coreAttachments : True := by
   have _ := @Label.AreSmallOld.isHoleRefinement_thirdSetting
   -- the second configuration of the chain over a base (prop:second-configuration)
   have _ := @MinimiserConstants.exists_isSecondConfig
+  -- the hypotheses of prop:second-configuration at the trivial field
+  have _ := @Label.AreSmallOld.exists_isSecondCentre_isSecondArgument_one
   trivial
 
 end CoreLean.WilsonLoop
