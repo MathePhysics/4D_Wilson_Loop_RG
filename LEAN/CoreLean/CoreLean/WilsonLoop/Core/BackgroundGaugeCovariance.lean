@@ -157,10 +157,10 @@ theorem eventually_principalAdmissibleTransformation_AdF1 (hG : G.LieInput) (hGc
     ∀ᶠ A in 𝓝 (0 : Form1 N (SequenceAverages.N0 S)), (∀ μ x, A μ x ∈ G.lieC) → ∀ x,
       principalAdmissibleTransformation S .mean oneC (moveC oneC (aC S • AdF1 (fun _ ↦ c) A)) x =
         c * principalAdmissibleTransformation S .mean oneC (moveC oneC (aC S • A)) x * c⁻¹ := by
-  obtain ⟨c₄, _, cS, C₁, C₂, h⟩ :=
+  obtain ⟨c₄, _, cS, C₁, C₂, -, -, hpos, -, -, -, -, -, h⟩ :=
     retained_admissible_pair G hGc (hS S) (one_le_hS S S.three_le_L)
-  have hcS : 0 < cS := h.2.2.1
-  have hPair := h.2.2.2.2.2.2.2.2 S rfl hL (by exact_mod_cast hRM)
+  have hcS : 0 < cS := hpos
+  have hPair := h S rfl hL (by exact_mod_cast hRM)
   obtain ⟨K, hK, hKx⟩ := exists_spacing_bound S
   filter_upwards [Metric.ball_mem_nhds 0 (show 0 < cS / 4 / K by positivity)] with A hA hAl x
   rw [mem_ball_zero_iff] at hA
