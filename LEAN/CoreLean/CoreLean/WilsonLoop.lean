@@ -903,6 +903,7 @@ public import CoreLean.WilsonLoop.Core.JacobianTermHolomorphy
 public import CoreLean.WilsonLoop.Core.JoinPlaquettes
 public import CoreLean.WilsonLoop.Core.JoinSequence
 public import CoreLean.WilsonLoop.Core.JoinSequenceBonds
+public import CoreLean.WilsonLoop.Core.JoinSequenceData
 public import CoreLean.WilsonLoop.Core.KernelSymbol
 public import CoreLean.WilsonLoop.Core.L1Dist
 public import CoreLean.WilsonLoop.Core.Label
