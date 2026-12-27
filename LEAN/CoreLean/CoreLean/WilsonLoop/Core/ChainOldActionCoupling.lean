@@ -48,10 +48,7 @@ on each bond, apply the exponential chart to the coordinate projection. -/
 theorem GField.analyticFamilyAt_expChart {hG : G.LieInput} {n : ℕ} [NeZero n]
     (B : Fin 4 × Site n → LieSpace hG) :
     GField.AnalyticFamilyAt GField.expChart B := by
-  have he : GField.expChart = expField hG (1 : GField G n) := by
-    funext A μ x
-    simp only [GField.expChart_apply, expField_apply, Pi.one_apply, mul_one]
-  rw [he]
+  rw [GField.expChart_eq_expField_one]
   exact analyticFamilyAt_expField hG 1 B
 
 namespace ZeroCouplingSetting

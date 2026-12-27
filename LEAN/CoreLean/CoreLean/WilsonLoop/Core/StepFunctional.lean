@@ -198,6 +198,13 @@ end Torus
 
 /-! ### The step functional on the tori of the chain -/
 
+/-- The data `e^{iB}` of Core `def:polarisation` are the exponential chart of the
+gauge fields centred at the trivial field. -/
+theorem GField.expChart_eq_expField_one {G : GaugeGroup N} {hG : G.LieInput} {n : ℕ} :
+    GField.expChart = expField hG (1 : GField G n) := by
+  funext B μ x
+  simp only [GField.expChart_apply, expField_apply, Pi.one_apply, mul_one]
+
 namespace ZeroCouplingSetting
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}

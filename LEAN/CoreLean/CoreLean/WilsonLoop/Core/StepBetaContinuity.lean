@@ -27,8 +27,6 @@ coefficients is needed at the first step.
 
 @[expose] public section
 
-universe u
-
 open Filter
 
 namespace CoreLean.WilsonLoop.ZeroCouplingSetting
@@ -44,12 +42,12 @@ and the step. The parameter space can in particular be the space of sequences
 of inverse squared couplings with its product topology. -/
 theorem eventually_continuousOn_stepBeta (hsimple : G.IsSimple) :
     ∀ᶠ P in regime G L, ∃ γ > (0 : ℝ), ∃ C > (0 : ℝ),
-      ∀ {X : Type u} [TopologicalSpace X] (s : Set X) (ϑ : ℕ → ℝ) (g : X → ℕ → ℝ),
+      ∀ {X : Type*} [TopologicalSpace X] (s : Set X) (ϑ : ℕ → ℝ) (g : X → ℕ → ℝ),
         (∀ x ∈ s, IsStepRegime γ C ϑ (g x)) →
         ∀ n : ℕ, (∀ i ≤ n, ContinuousOn (fun x ↦ g x i) s) →
           ContinuousOn (fun x ↦ P.stepBeta ϑ (g x) (n + 1)) s := by
-  filter_upwards [eventually_continuousOn_stepMoment.{u},
-    eventually_tendstoUniformlyOn_stepMoment_stepBeta.{u} hsimple]
+  filter_upwards [eventually_continuousOn_stepMoment,
+    eventually_tendstoUniformlyOn_stepMoment_stepBeta hsimple]
     with P ⟨ε, hε, hm⟩ ⟨γ, hγ, C, hC, hlim⟩
   refine ⟨min γ ε, lt_min hγ hε, C, hC, ?_⟩
   intro X _ s ϑ g hs n
