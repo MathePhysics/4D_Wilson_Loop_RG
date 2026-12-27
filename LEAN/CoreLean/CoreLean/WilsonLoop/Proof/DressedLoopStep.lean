@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ConnectedSum
+public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.MergeClasses
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 
 /-!
@@ -248,6 +249,12 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- (`lem:tree-bound`).
   have _ := @SimpleGraph.tsum_prod_erase_le_exp_of_tree_condition.{0}
   have _ := @SimpleGraph.tsum_marked_le_mul_exp_of_tree_condition.{0}
+  -- `def:groups-of-step`, `prop:regrouping`: the groups of the step `n + 1` on a term of
+  -- `eq:pre-grouping` are the merge classes of its constituents (ties, arc sets which share a
+  -- bond, absorption of a member), and the sum over the terms is the sum over the sets of
+  -- pairwise compatible groups, under the convergence which `thm:size-bound` gives.
+  have _ := @Finset.tsum_pairwise_eq_tsum_isCompatibleMergeFamily.{0, 0}
+  have _ := @Finset.summable_pairwise_iff_isCompatibleMergeFamily.{0, 0}
   sorry
 
 /-- **[WL] `thm:inductive-step`, the inductive step, structural part**: for the constants
