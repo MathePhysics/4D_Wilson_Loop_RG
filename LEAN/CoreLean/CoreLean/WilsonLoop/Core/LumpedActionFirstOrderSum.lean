@@ -53,8 +53,13 @@ in the direction `(B'_1 + B'_2, (g_jB_j)_j)` is at most the sum of
 * `C₀gT⁴(M⁷L^{-2N}ε₀ + C₂₄M⁷ρ_cL^{-N} + e^{-δT})‖(B'_2, (g_jB_j)_j)‖`;
 * `(2S/r_⋄)‖(B'_1 + B'_2, (g_jB_j)_j)‖`, with the number `S` for `w₁`.
 
-In the Core `γ = g''(·)⁻²`, `g = g_n⁻²` and `w₁ = (N + 1)β_max`; the first term is estimated in
-part (ii) of (B1). -/
+In the Core `γ = g''(·)⁻²`, `g = g_n⁻²` and `w₁ = (N + 1)β_max`; the first term is estimated in part
+(ii) of (B1).  The number `𝒩ˢ_X`, also in `S`, counts all the sites of `X` and is at least
+`(M L^n)³` (`Label.IsSmallOld.pow_three_le_scaledSiteCount`).  A bound uniform in `n` needs the
+count over the inner sites outside of `W_h` only
+(`Label.IsSmallOld.scaledSiteCount_sdiff_oldNbhd_le`, with the set `T` of
+`HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_le_of_base_mem`), and the estimate
+`HasSupportMovedMinimiser.exists_norm_action_collar_sub_le` for the outer collar. -/
 theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_farWeight_le
     [ConnectedSpace G.carrier] (hL28 : 28 ≤ L) (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hK : K.IsMinimalOrbit hr hG) :

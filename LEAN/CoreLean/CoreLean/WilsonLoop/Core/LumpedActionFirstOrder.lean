@@ -168,6 +168,12 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_box_le_of_base_
   · rw [hnorm]
     ring
 
+/-- `C₂₄M⁷r_⋄ ≤ K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄` in the conditions on the radius `r_⋄`. -/
+private theorem mul_le_of_pow_mul_one_add_mul_le {Kc x rd c : ℝ} (hKc : 1 ≤ Kc) (hx : 0 ≤ x)
+    (hrd : 0 ≤ rd) {k : ℕ} (h : Kc ^ k * ((1 + x) * rd) ≤ c) : x * rd ≤ c := by
+  refine le_trans ?_ ((le_mul_of_one_le_left (by positivity) (one_le_pow₀ hKc)).trans h)
+  linarith
+
 /-- **The first order in `B'` near the old region, on the other plaquettes** (Core,
 `prop:wilson-local-complex`, Step B, (B1)(iii)), with the count of all the sites of `X` and `ε =
 r_⋄`: the case `T = X` of

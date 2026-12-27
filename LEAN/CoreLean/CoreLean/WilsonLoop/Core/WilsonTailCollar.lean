@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.StepPlaquettesArith
 public import CoreLean.WilsonLoop.Core.BoxTests
 public import CoreLean.WilsonLoop.Core.CollarLayers
 public import CoreLean.WilsonLoop.Core.LabelDataOrdersAction
@@ -23,8 +24,9 @@ localisation. Both localisations retain the lower layers at the outer edge of `X
 only new bonds of the restriction lie near the *inner* edge of the two shells.
 
 The form of the Core has the factor `𝒩_𝖻 e^{-δ₂MR_n/8}`.  When the layers are those of the sequences
-localised to `X`, the count `𝒩_𝖻` contains the fine layers next to the complement of `X` and is not
-bounded in `n`, so that the factor is not small.  The first theorem therefore keeps the gain of the
+localised to `X`, the count `𝒩_𝖻` contains the fine layers next to the complement of `X` and is at
+least `(M L^n)³` (`Label.IsSmallOld.pow_three_le_wilsonCount`, `Core/CollarCount.lean`), so that the
+factor is not small uniformly in `n`.  The first theorem therefore keeps the gain of the
 weighted distance across the layers (`Core/CollarLayers.lean`), and the second one sums it.
 
 ## References
@@ -180,17 +182,21 @@ private theorem collar_distance (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L)
     have := dinf_triangle u ((C.cells i hi).centre y) w
     omega
 
-/-- A decay of the rate `27 δ₂ M_c / 4` over `m` layers beats `L^{4m}`, if `M_c` is large. -/
+/-- A decay of the rate `27 δ₂ M_c / 4` over `m` layers beats `L^{4m}` under the condition on `M_c`
+of `def:minimal-sequence`: the square root of upstream's `StepPlaquettesArith.rate`. -/
 private theorem exp_neg_quarter_mul_le_inv_pow {L : ℕ} (hL : 0 < L) {δ₂ : ℝ} {e : ℕ}
     (hδ : 32 * Real.log L ≤ 27 * δ₂ * (L : ℝ) ^ e) (m : ℕ) :
     Real.exp (-(δ₂ / 4 * (27 * (L : ℝ) ^ e * m))) ≤ ((L : ℝ) ^ (4 * m))⁻¹ := by
-  have hl : (0 : ℝ) < L := by exact_mod_cast hL
-  have hlog := Real.log_nonneg (show (1 : ℝ) ≤ L by exact_mod_cast hL)
-  rw [← Real.exp_log (pow_pos hl (4 * m)), ← Real.exp_neg, Real.log_pow, Real.exp_le_exp,
-    neg_le_neg_iff]
-  push_cast
-  nlinarith [mul_le_mul_of_nonneg_right hδ (Nat.cast_nonneg (α := ℝ) m),
-    mul_nonneg hlog (Nat.cast_nonneg (α := ℝ) m)]
+  have hl : (1 : ℝ) ≤ L := by exact_mod_cast hL
+  have h := StepPlaquettesArith.rate (δ₂ := δ₂) (δs := δ₂ / 4) (Mc := (L : ℝ) ^ e) m hl
+    (by linarith) (by positivity) (by linarith)
+  refine le_of_sq_le_sq ?_ (by positivity)
+  calc _ = Real.exp (-(1 / 2) * δ₂ * (27 * (L : ℝ) ^ e * m)) := by
+        rw [← Real.exp_nat_mul]
+        ring_nf
+    _ ≤ ((L : ℝ) ^ (16 * m))⁻¹ := h
+    _ ≤ ((L : ℝ) ^ (4 * m * 2))⁻¹ := inv_anti₀ (by positivity) (pow_le_pow_right₀ hl (by omega))
+    _ = _ := by rw [inv_pow, ← pow_mul]
 
 variable [CompactSpace G.carrier] {r : ℝ}
 
@@ -500,10 +506,11 @@ theorem exists_norm_wilsonCollar_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : 
     fun _ _ _ ↦ by positivity
 
 /-- **The fifth bracket of the Wilson tail, uniformly in the scale** (Core, `lem:wilson-tail`(5)):
-if the decay rate beats the growth `L⁴` of the count from one layer to the next, the sum over the
-fine layers next to the complement of `X` is at most `C (L M R_n)⁴`. So the bracket is at most
-`A g⁻² (L M R_n)⁴ (a_⋆ + b)² e^{-δ₂ M R_n / 8}`, with a constant which depends only on those of the
-minimisers and of their comparison, not on `n`. -/
+the sum over the fine layers next to the complement of `X` is at most `C (L M R_n)⁴`, as the decay
+rate beats the growth `L⁴` of the count from one layer to the next.  The condition for this,
+`32 log L ≤ 27 δ₂ M_c`, is `27 δ_⋆ M_c ≥ 8 log L` of `def:minimal-sequence` with `δ_⋆ = δ₂/4`.  So
+the bracket is at most `A g⁻² (L M R_n)⁴ (a_⋆ + b)² e^{-δ₂ M R_n / 8}`, with a constant which
+depends only on those of the minimisers and of their comparison, not on `n`. -/
 theorem exists_norm_wilsonCollar_sub_le_pow [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieInput)
     {L : ℕ} (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) :
     ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧

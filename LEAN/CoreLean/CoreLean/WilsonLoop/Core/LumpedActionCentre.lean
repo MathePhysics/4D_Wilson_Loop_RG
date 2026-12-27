@@ -66,12 +66,6 @@ structure Label.IsSmallOld.IsPairCentre {C : CubeSystem} {n : ℕ} {ℓ : Label 
   /-- The data are regular with the constant `a` at every stage. -/
   isRegularCentre : hX.IsRegularCentre hL 𝔫 Kd a Z
 
-/-- `C₂₄M⁷r_⋄ ≤ K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄` in the conditions on the radius `r_⋄`. -/
-theorem mul_le_of_pow_mul_one_add_mul_le {Kc x rd c : ℝ} (hKc : 1 ≤ Kc) (hx : 0 ≤ x)
-    (hrd : 0 ≤ rd) {k : ℕ} (h : Kc ^ k * ((1 + x) * rd) ≤ c) : x * rd ≤ c := by
-  refine le_trans ?_ ((le_mul_of_one_le_left (by positivity) (one_le_pow₀ hKc)).trans h)
-  linarith
-
 /-- **The data of the last stage about the real centre** (Core, `prop:wilson-local-complex`, Step 1;
 `lem:label-data-complex`): there is `c > 0`, depending on the numbers of `prop:box-pair` only, with
 the following property.  Let `Z` be the real centre of the pair at vanishing fields with

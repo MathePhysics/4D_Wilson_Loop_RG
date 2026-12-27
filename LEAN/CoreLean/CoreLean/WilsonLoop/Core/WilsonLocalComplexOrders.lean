@@ -40,8 +40,13 @@ As in `lem:label-data-complex`, the size `ε` of the real fields is at least the
 polydisc.
 
 The number `𝒩ˢ_X` counts all the sites of `X`, also those of the fine layers of the localised
-sequence next to the complement of `X`, and grows with the order `n`.  For a weight which vanishes
-there only the sites of a set `T` which contains the base points of its plaquettes enter.
+sequence next to the complement of `X`; it is at least `(M L^n)³`
+(`Label.IsSmallOld.pow_three_le_scaledSiteCount`, `Core/CollarCount.lean`).  For a weight which
+vanishes there only the sites of a set `T` which contains the base points of its plaquettes enter.
+The set `T` to be used is that of the inner sites of `X` outside of `W_h`, with the uniform count
+`Label.IsSmallOld.scaledSiteCount_sdiff_oldNbhd_le`; the plaquettes with other base points in
+`X \ W_h` are those of the outer collar, where
+`HasSupportMovedMinimiser.exists_norm_action_collar_sub_le` applies.
 
 ## References
 
@@ -90,17 +95,22 @@ def Label.IsSmallOld.lumpedActionBoundOn {C : CubeSystem} {n : ℕ} {ℓ : Label
         (B₆ * (Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd))))))
 
 /-- **The number `S` of (B2)** (Core, `prop:wilson-local-complex`, `cor:label-data-orders`(i)):
-`180 w₀ 𝒩ˢ_X ρ_⋄ (√N L² C_X s + 10 ρ_⋄)`, with `ρ_⋄ = 2L²B₆K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄`, for a weight of
-at most `w₀` and the size `s` (`Label.labelDataSize`) of the real fields for `ε = r_⋄`. -/
+the number `Label.IsSmallOld.lumpedActionBoundOn` with the count of all the sites of `X` and the
+size of the real fields for `ε = r_⋄`. -/
 def Label.IsSmallOld.lumpedActionBound {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
     {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
     (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
     (B₆ C₂₄ Kc CX δ rd w₀ : ℝ) : ℝ :=
-  180 * w₀ * (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount ((C.pi n ℓ.ord_le).unionSites X) *
-    (2 * ((C.L : ℝ) ^ 2 * (B₆ * (Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd))))) *
-    (Real.sqrt N * ((C.L : ℝ) ^ 2 * (CX * Label.labelDataSize C P n δ rd)) +
-      10 * (2 * ((C.L : ℝ) ^ 2 *
-        (B₆ * (Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd))))))
+  hX.lumpedActionBoundOn hL 𝔫 ((C.pi n ℓ.ord_le).unionSites X) B₆ C₂₄ Kc CX δ rd rd w₀
+
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- The number `S` is that of the set `T` of all the sites of `X`, for `ε = r_⋄`. -/
+theorem Label.IsSmallOld.lumpedActionBound_eq_lumpedActionBoundOn {C : CubeSystem} {n : ℕ}
+    {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+    (B₆ C₂₄ Kc CX δ rd w₀ : ℝ) :
+    hX.lumpedActionBound hL 𝔫 B₆ C₂₄ Kc CX δ rd w₀ = hX.lumpedActionBoundOn hL 𝔫
+      ((C.pi n ℓ.ord_le).unionSites X) B₆ C₂₄ Kc CX δ rd rd w₀ := rfl
 
 variable {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
   {L : ℕ} {K : MinimiserConstants G r L} {Kd Kd' : BackgroundFieldNumbers} {eMc : ℕ}
