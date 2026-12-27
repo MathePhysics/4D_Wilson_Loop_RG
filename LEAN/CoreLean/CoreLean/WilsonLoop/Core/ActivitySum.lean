@@ -357,25 +357,6 @@ theorem ActivityConditions.norm_activity_pairSum_le_mul_weight_mul_exp_weight [I
 
 end Coefficient
 
-namespace IsActivitySetting
-
-variable {T F P ι 𝔊 E' Q : Type*} {E : 𝔊 → Type*} [Fintype T] [Fintype ι] [Fintype 𝔊]
-  [DecidableEq Q] [NormedAddCommGroup F] [NormedSpace ℝ F] [MeasurableSpace F]
-  [NormedAddCommGroup P] [NormedSpace ℂ P] [∀ G, NormedAddCommGroup (E G)]
-  [∀ G, NormedSpace ℂ (E G)] [∀ G, MeasurableSpace (E G)] [NormedAddCommGroup E']
-  [NormedSpace ℂ E'] {K : FluctuationGeometry T ι 𝔊 Q} {D : FluctuationData T F P ι 𝔊 E}
-  {m : ContinuousMultilinearMap ℂ E E'} {ν : Seminorm ℝ F} {𝓛 : Set P}
-  {κ E₀ εV t κ₁ δI M Xsup cA CA : ℝ}
-  (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
-include hS
-
-/-- `X_sup ≥ 0`: it bounds the norm of the marked factors at the field `0`, which lies below the
-threshold `t > 0`. -/
-theorem Xsup_nonneg {l : P} (hl : l ∈ 𝓛) : 0 ≤ Xsup :=
-  (norm_nonneg _).trans (hS.norm_marked_le l hl 0 fun _ _ _ ↦ by simpa using hS.t_pos)
-
-end IsActivitySetting
-
 /-! ### The summation of `lem:activity-sum` -/
 
 namespace IsActivitySetting
