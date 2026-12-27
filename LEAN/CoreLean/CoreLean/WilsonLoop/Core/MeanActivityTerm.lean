@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.ActivitySumFactors
 public import CoreLean.WilsonLoop.Core.DataMean
 public import CoreLean.WilsonLoop.Core.FluctuationPolymers
 
-@[expose] public section
-
 /-!
 # The terms of the activities with a mean — `lem:data-mean`(ii), (iii)
 
@@ -30,8 +28,6 @@ identifies the activities with a real mean with those of the shifted data, and t
 
 ## Main statements
 
-* `exists_isMeanTermConstants`: **`lem:data-mean`(iii)**: there is `C_m`, and for every small `c_A`
-  and every `C_A ≥ 2` the property holds (sorried, beside `exists_isActivityTermConstants`).
 * `IsMeanTermConstants.isFactorTermBoundedOn_pair`: `eq:activity-term` for the terms `f_{𝐃,P}` with
   the mean; `IsMeanTermConstants.isBoundedActivityTermFamily_pairParamTerm`: they form a family of
   terms of `lem:activity-sum`(iii) with `θ = C_m η_m² M⁴`, which is the form in which
@@ -45,6 +41,10 @@ identifies the activities with a real mean with those of the shifted data, and t
   statement: the activities with a real mean `μ` are those of the data shifted by `μ`;
   `IsActivityTermConstants.integral_shift_eq_polymerSum`: at the background the quotient
   `eq:data-mean-integral` is the polymer sum `eq:fluctuation-polymers` of these activities.
+
+The bound of the terms, that is `lem:data-mean`(iii) (`exists_isMeanTermConstants`: there is `C_m`,
+and for every small `c_A` and every `C_A ≥ 2` the property holds), is proved together with that of
+`lem:activity-term` in `Core/ActivityTermConstants.lean`.
 
 ## Implementation notes
 
@@ -72,12 +72,12 @@ identifies the activities with a real mean with those of the shifted data, and t
   (`FibrePairing.pair_apply`; a pairing which is only real bilinear can make it antiholomorphic).
   The step E of the mean uses `‖Q‖₂ ≤ C` (the Core: "the step B and the bounds of the families"),
   a clause of the bounds of the operators
-  (`ConditioningOperators.IsWalkBoundedOn.norm_condForm_le`).
+  (`ConditioningOperators.IsWalkBounded.norm_condForm_le`).
 * **`C_m` comes before `c_A`**: the Core's `C_m` depends on `L` and `G` only, so
   `exists_isMeanTermConstants` gives one `C_m` for all the small `c_A`.
-* **One proof, two sorries.**  `exists_isActivityTermConstants` and `exists_isMeanTermConstants`
-  rest on one proof of the Core (the steps A–E of `lem:activity-term`, with the source
-  `B(s)X + iQ(s)ν₀` in the step E for the mean).
+* **One proof.**  `exists_isActivityTermConstants` and `exists_isMeanTermConstants` rest on one
+  proof (`IsActivitySetting.isFactorTermBoundedOn_of_shift`), as in the Core: the steps D–E of
+  `lem:activity-term`, with the source `B(s)X + iQ(s)ν₀` in the step E for the mean.
 
 ## References
 
@@ -85,6 +85,8 @@ identifies the activities with a real mean with those of the shifted data, and t
   `eq:activity-term`, `eq:activity-term-general`, `lem:activity-sum`, `prop:mean-integral`,
   `lem:fluctuation-identity`, `eq:fluctuation-polymers`.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Finset
 
@@ -232,22 +234,6 @@ structure IsMeanTermConstants (c : FibrePairing F W) (γf CB Cν cA CA Cm : ℝ)
       K.IsActivityFactor ν 𝒟 Z₀ (4 / 3 * t) (cA / M ^ 4) K𝔠 fun A ↦ 𝔠 (A - μ)) →
     D.IsFactorTermBoundedOn K m c O a 𝔠 𝒟 Z₀ (CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛)
       (Real.exp (Cm * ηm ^ 2 * M ^ 4 * #Z₀) * activityBound K 𝒟 Z₀ κ E₀ εV M Xsup K𝔠 cA)
-
-/-- **`lem:data-mean`(iii)** (Core): for every fibre, every `γ_f > 0`, every `C_B` and every `C_ν`
-there are `C_m ≥ 0` and `c_{A,0} ∈ (0, 1]` such that every `c_A ∈ (0, c_{A,0}]` and every
-`C_A ≥ 2` have the property of the lemma (`IsMeanTermConstants`); `C_m` does not depend on `c_A`
-(the Core: "`C_m` depends on `L` and `G` only").  The Core's proof follows that of
-`lem:activity-term` for the shifted data, whose steps A–D are unchanged, with the source
-`w = B(s)X + iQ(s)ν₀` in the step E: `‖iQν₀‖₂² ≤ C' η_m² M⁴ #(Z₀)` gives the factor
-`e^{C_m η_m² M⁴ #(Z₀)}`.  It rests on the same proof as `exists_isActivityTermConstants`, whose
-statement is its case `ã = 0` in substance, and its numbers have that property too
-(`IsMeanTermConstants` extends `IsActivityTermConstants`: the mean setting asks for the data
-shifted by all the small real `μ`, so that the case `ã = 0` of `bound_mean` does not give the
-property of `lem:activity-term`); the numbers enter as there. -/
-theorem exists_isMeanTermConstants (c : FibrePairing F W) {γf : ℝ} (hγ : 0 < γf) (CB Cν : ℝ) :
-    ∃ cA₀ Cm, 0 < cA₀ ∧ cA₀ ≤ 1 ∧ ∀ cA, 0 < cA → cA ≤ cA₀ → ∀ CA, 2 ≤ CA →
-      IsMeanTermConstants.{u} c γf CB Cν cA CA Cm := by
-  sorry
 
 namespace IsMeanTermConstants
 

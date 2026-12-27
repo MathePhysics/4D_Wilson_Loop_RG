@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.MarkedPolymerSum
 public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianNeg
 
-@[expose] public section
-
 /-!
 # The parity of the activities — `lem:activity-parameters`(i)
 
@@ -71,6 +69,8 @@ coefficients of these functions and sums of them, follow.
 * Core, `lem:activity-parameters`(i) and its proof, `def:fluctuation-activities`,
   `eq:conditioned-term`, `eq:mayer-resummed`, `eq:data-integral`.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory ContinuousLinearMap Finset
 
@@ -275,7 +275,7 @@ theorem IsParityCompatible.map_marked_neg [Fintype 𝔊] {E' : Type*} [NormedAdd
 
 section Resummed
 
-variable [Fintype T] [Fintype 𝔊] [DecidableEq Q] (K : FluctuationGeometry T ι 𝔊 Q)
+variable {Q : Type*} [Fintype T] [Fintype 𝔊] [DecidableEq Q] (K : FluctuationGeometry T ι 𝔊 Q)
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℂ E'] (m : ContinuousMultilinearMap ℂ E E')
 
 omit [∀ G, NormedAddCommGroup (E G)] [∀ G, NormedSpace ℂ (E G)] in

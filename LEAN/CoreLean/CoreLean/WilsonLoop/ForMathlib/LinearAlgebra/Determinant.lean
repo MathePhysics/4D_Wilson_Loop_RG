@@ -6,8 +6,6 @@ public import Mathlib.LinearAlgebra.Isomorphisms
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
-@[expose] public section
-
 /-!
 # Block-triangular determinants, descent along a surjection, and Sylvester's identity
 
@@ -33,6 +31,7 @@ on `ker q` and of `f` (`LinearMap.det_eq_det_mul_det_of_surjective`), Mathlib's
 * `LinearMap.det_eq_of_fst_comp_eq_fst`, `LinearMap.det_eq_of_snd_comp_eq_snd`.
 * `LinearMap.det_eq_det_mul_det_of_surjective`: the determinant of a map which descends along a
   surjection.
+* `LinearMap.det_ofIsCompl`: `det (f ⊕ g) = det f * det g` for a module `M = p ⊕ q`.
 * `LinearMap.det_eq_of_semiconj`: `det B' = det B` when a linear equivalence carries `B` to `B'`.
 * `LinearMap.det_one_add_comp_comm`, `LinearMap.det_one_sub_comp_comm`: Sylvester's identity
   `det (1 + f g) = det (1 + g f)` for `f : M → N`, `g : N → M`.
@@ -45,6 +44,8 @@ next bump.  The determinant lemmas are Mathlib candidates for
 `Mathlib/LinearAlgebra/Matrix/Block.lean`, and `det_eq_det_mul_det_of_surjective` for
 `Mathlib/LinearAlgebra/Determinant.lean`, next to `LinearMap.det_eq_det_mul_det`.
 -/
+
+@[expose] public section
 
 open Module
 
@@ -119,6 +120,26 @@ theorem det_eq_of_snd_comp_eq_snd (T : Module.End R (M₁ × M₂))
     LinearMap.det T = LinearMap.det (fst R M₁ M₂ ∘ₗ T ∘ₗ inl R M₁ M₂) := by
   rw [det_eq_mul_of_snd_comp_comp_inl_eq_zero T (by rw [← comp_assoc, hT, snd_comp_inl]),
     ← comp_assoc (inr R M₁ M₂), hT, snd_comp_inr, det_id, mul_one]
+
+section IsCompl
+
+variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {p q : Submodule R M}
+  [Module.Free R p] [Module.Finite R p] [Module.Free R q] [Module.Finite R q]
+
+/-- **The determinant of a map given on two complementary submodules**: if `M = p ⊕ q`, the map
+which is `f` on `p` and `g` on `q` (`LinearMap.ofIsCompl`) has the determinant `det f * det g`.  For
+a given map which preserves `p` and `q` this is Mathlib's
+`LinearMap.det_eq_det_restrict_mul_of_isCompl`. -/
+theorem det_ofIsCompl (h : IsCompl p q) (f : p →ₗ[R] p) (g : q →ₗ[R] q) :
+    LinearMap.det (ofIsCompl h (p.subtype ∘ₗ f) (q.subtype ∘ₗ g)) =
+      LinearMap.det f * LinearMap.det g := by
+  set e := Submodule.prodEquivOfIsCompl p q h
+  have : ofIsCompl h (p.subtype ∘ₗ f) (q.subtype ∘ₗ g) =
+      (e : p × q →ₗ[R] M) ∘ₗ f.prodMap g ∘ₗ (e.symm : M →ₗ[R] p × q) :=
+    ofIsCompl_eq h (fun u ↦ by simp [e]) (fun u ↦ by simp [e])
+  rw [this, det_conj, det_prodMap]
+
+end IsCompl
 
 section Surjective
 

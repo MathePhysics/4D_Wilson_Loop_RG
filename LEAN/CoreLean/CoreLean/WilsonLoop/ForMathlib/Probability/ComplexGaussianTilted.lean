@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianProd
 
-@[expose] public section
-
 /-!
 # The complex Gaussian integral tilted by a linear functional
 
@@ -56,6 +54,8 @@ Core's `lem:complex-gaussian`.
 * Core, `eq:complex-gaussian`, `eq:conditioned-term`, `lem:gaussian-conditioning`,
   `lem:data-mean`(ii), `lem:fluctuation-identity`(iii).
 -/
+
+@[expose] public section
 
 open MeasureTheory Complex ContinuousLinearMap
 
@@ -133,19 +133,19 @@ theorem _root_.ContinuousLinearMap.complexGaussianTiltedIntegral_comp_comm [Comp
     ← L.complexGaussianIntegral_comp_comm hF]
   simp_rw [map_smul]
 
-/-- **The tilted integral is measurable in the functional**: for a continuous linear family
-`y ↦ W y` of functionals and an a.e. strongly measurable `F`,
+/-- **The tilted integral is measurable in the functional**: for a continuous family `y ↦ W y` of
+functionals and an a.e. strongly measurable `F`,
 `y ↦ ∫ F d(ν_Q tilted by W y)` is a.e. strongly measurable, for s-finite measures `μ` and `ν`. -/
 theorem aestronglyMeasurable_complexGaussianTiltedIntegral [OpensMeasurableSpace E]
-    [SecondCountableTopology E] (μ : Measure E) [SFinite μ] [CompleteSpace G] {Y : Type*}
-    [NormedAddCommGroup Y] [NormedSpace ℝ Y] [MeasurableSpace Y] [OpensMeasurableSpace Y]
-    (ν : Measure Y) [SFinite ν] (Q : E →L[ℝ] E →L[ℝ] ℂ) (W : Y →L[ℝ] E →L[ℝ] ℂ) {F : E → G}
+    [SecondCountableTopology E] (μ : Measure E) [SFinite μ] {Y : Type*} [TopologicalSpace Y]
+    [MeasurableSpace Y] [OpensMeasurableSpace Y] (ν : Measure Y) [SFinite ν]
+    (Q : E →L[ℝ] E →L[ℝ] ℂ) {W : Y → E →L[ℝ] ℂ} (hW : Continuous W) {F : E → G}
     (hF : AEStronglyMeasurable F μ) :
     AEStronglyMeasurable (fun y ↦ complexGaussianTiltedIntegral μ Q (W y) F) ν := by
   simp only [complexGaussianTiltedIntegral, complexGaussianIntegral]
   refine .smul (Continuous.aestronglyMeasurable ?_) (.const_smul ?_ _)
   · exact Complex.continuous_exp.comp
-      (((Q.continuous_complexInvForm.comp W.continuous).neg).div_const 2)
+      (((Q.continuous_complexInvForm.comp hW).neg).div_const 2)
   · refine AEStronglyMeasurable.integral_prod_right'
       (f := fun p : Y × E ↦ cexp (-Q p.2 p.2 / 2) • cexp (-W p.1 p.2) • F p.2) ?_
     exact .smul (Continuous.aestronglyMeasurable (by fun_prop))

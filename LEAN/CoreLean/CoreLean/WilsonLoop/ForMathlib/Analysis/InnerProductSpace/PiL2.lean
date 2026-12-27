@@ -10,7 +10,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 For an orthonormal basis `b` of a real inner product space, `‖x‖²` is the sum of the squares of
 the coordinates of `x`, written as the dot product of the coordinate vector `b.toBasis.equivFun x`
 with itself.  This is the form in which a Euclidean norm enters the statements on Gaussian
-integrals in coordinates (`ProbabilityTheory.complexGaussian_bound`).
+integrals in coordinates (`ProbabilityTheory.differentiableAt_complexGaussianIntegral`).
 
 ## Main statements
 
