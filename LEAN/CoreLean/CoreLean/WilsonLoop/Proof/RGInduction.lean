@@ -662,6 +662,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.chainOldData_of_mem_layerBonds
   have _ := @Label.chainOldData_gauge
   have _ := @AdmissibleConstants.exists_isRegularData_chainOldData
+  have _ := @PreCouplingConstants.eventually_isRegularData_chainOldData
   have _ := @Label.RChoice.IsInGaugeOfBoxes.isRegularData_chainBoxData
   have _ := @Label.newData_self_eq_chainBoxData_self
   have _ := @Label.RChoice.treatedBoxBonds_eq_chainBoxBonds
@@ -814,8 +815,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @HasSupportMovedMinimiser.exists_labelData_complex_analytic.{0}
   -- the gauge of the boxes, reached in all components by a transformation which does not change the
   -- factors `Π^Θ_X` nor `U_n`, and moves the background of the term; the four sets of data are
-  -- regular in it, at the fields of `τ_{t,𝒳}` for small couplings (prop:chain-regular, proof)
-  have _ := @HasSupportMovedMinimiser.exists_isInGaugeOfBoxes_rDecompositionTerm
+  -- regular in it, at the fields of `τ_{t,𝒳}` along the runs (prop:chain-regular, proof)
+  have _ := @PreCouplingConstants.exists_eventually_isInGaugeOfBoxes
   have _ := @Label.RChoice.chainNewMember_gauge
   have _ := @Label.backgroundField_gauge
   -- the hypotheses of the chain on `U_n`, `U_{n,Λ}` and `B_1` do not see this transformation
