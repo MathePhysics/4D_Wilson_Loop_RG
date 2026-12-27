@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
+public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # The subsets of a disjoint union, and sums over them
@@ -20,6 +21,9 @@ A Mathlib candidate, for `Mathlib/Algebra/BigOperators/Ring/Finset.lean`.
 * `Finset.prod_sum_eq_sum_powerset_biUnion`: the product of the sums.
 * `Finset.powersetWeight_biUnion`: the term `P` of the partition of unity of a powerset is a product
   over a division of the set.
+* `Finset.sum_mul_prod_erase_biUnion`, `Finset.sum_powerset_sum_mul_prod_erase`: sums with a marked
+  element over a disjoint union and over the subsets of a set, for the sums over connected sets with
+  a marked vertex (`SimpleGraph.markedConnectedSum`).
 -/
 
 @[expose] public section
@@ -99,5 +103,68 @@ theorem powersetWeight_biUnion [CommRing R] (hr : (S : Set α).PairwiseDisjoint 
     (P : Finset ι) :
     (S.biUnion r).powersetWeight a P = ∏ x ∈ S, (r x).powersetWeight a P :=
   prod_biUnion hr
+
+/-! ### Sums with a marked element -/
+
+/-- **A sum with a marked element over a disjoint union**: over the union of disjoint sets `C ∈ S`,
+the sum of `m(v)` times the product of `w` over the others is the sum over the set `C` of the
+marked element of its marked sum times the products of `w` over the other sets. -/
+theorem sum_mul_prod_erase_biUnion [CommSemiring R] {S : Finset (Finset ι)}
+    (hS : (S : Set (Finset ι)).PairwiseDisjoint id) (m w : ι → R) :
+    ∑ v ∈ S.biUnion id, m v * ∏ i ∈ (S.biUnion id).erase v, w i =
+      ∑ C ∈ S, (∑ v ∈ C, m v * ∏ i ∈ C.erase v, w i) * ∏ C' ∈ S.erase C, ∏ i ∈ C', w i := by
+  induction S using Finset.induction_on with
+  | empty => simp
+  | insert C₀ S hC₀ ih =>
+    have hS' : (S : Set (Finset ι)).PairwiseDisjoint id :=
+      hS.subset (by simp [Set.subset_insert])
+    have hdisj : Disjoint C₀ (S.biUnion id) := by
+      rw [disjoint_biUnion_right]
+      exact fun C hC ↦ hS (by simp) (by simp [hC]) (fun h ↦ hC₀ (h ▸ hC))
+    have hB : ∏ i ∈ S.biUnion id, w i = ∏ C ∈ S, ∏ i ∈ C, w i := prod_biUnion hS'
+    rw [biUnion_insert, id, sum_union hdisj, sum_insert hC₀, erase_insert hC₀]
+    congr 1
+    · rw [← hB, sum_mul]
+      refine sum_congr rfl fun v hv ↦ ?_
+      rw [erase_union_distrib, erase_eq_of_notMem (disjoint_left.1 hdisj hv),
+        prod_union (disjoint_of_subset_left (erase_subset v C₀) hdisj), mul_assoc]
+    · have h : ∀ v ∈ S.biUnion id, m v * ∏ i ∈ (C₀ ∪ S.biUnion id).erase v, w i =
+          (∏ i ∈ C₀, w i) * (m v * ∏ i ∈ (S.biUnion id).erase v, w i) := fun v hv ↦ by
+        rw [erase_union_distrib, erase_eq_of_notMem (disjoint_right.1 hdisj hv),
+          prod_union (disjoint_of_subset_right (erase_subset v _) hdisj)]
+        ring
+      rw [sum_congr rfl h, ← mul_sum, ih hS', mul_sum]
+      refine sum_congr rfl fun C hC ↦ ?_
+      rw [erase_insert_of_ne (ne_of_mem_of_not_mem hC hC₀).symm,
+        prod_insert fun h ↦ hC₀ (mem_of_mem_erase h)]
+      ring
+
+/-- **The sum over the subsets with a marked member**: `Σ_{S ⊆ 𝒞} Σ_{C ∈ S} M(C) Π_{S \ {C}} W`
+is `Σ_{C ∈ 𝒞} M(C) Π_{𝒞 \ {C}} (1 + W)`. -/
+theorem sum_powerset_sum_mul_prod_erase [CommSemiring R] [DecidableEq α] (𝒞 : Finset α)
+    (M W : α → R) :
+    ∑ S ∈ 𝒞.powerset, ∑ C ∈ S, M C * ∏ C' ∈ S.erase C, W C' =
+      ∑ C ∈ 𝒞, M C * ∏ C' ∈ 𝒞.erase C, (1 + W C') := by
+  induction 𝒞 using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    have h₁ : ∀ S ∈ s.powerset, ∑ C ∈ insert a S, M C * ∏ C' ∈ (insert a S).erase C, W C' =
+        M a * ∏ C' ∈ S, W C' + W a * ∑ C ∈ S, M C * ∏ C' ∈ S.erase C, W C' := fun S hS ↦ by
+      have haS : a ∉ S := fun h ↦ ha (mem_powerset.1 hS h)
+      rw [sum_insert haS, erase_insert haS, mul_sum]
+      congr 1
+      refine sum_congr rfl fun C hC ↦ ?_
+      rw [erase_insert_of_ne (ne_of_mem_of_not_mem hC haS).symm,
+        prod_insert fun h ↦ haS (mem_of_mem_erase h)]
+      ring
+    have h₂ : ∀ C ∈ s, M C * ∏ C' ∈ (insert a s).erase C, (1 + W C') =
+        M C * ∏ C' ∈ s.erase C, (1 + W C') + W a * (M C * ∏ C' ∈ s.erase C, (1 + W C')) :=
+      fun C hC ↦ by
+        rw [erase_insert_of_ne (ne_of_mem_of_not_mem hC ha).symm,
+          prod_insert fun h ↦ ha (mem_of_mem_erase h)]
+        ring
+    rw [sum_powerset_insert ha, sum_insert ha, erase_insert ha, sum_congr rfl h₁, sum_add_distrib,
+      ← mul_sum, ← mul_sum, ih, ← prod_one_add, sum_congr rfl h₂, sum_add_distrib, ← mul_sum]
+    ring
 
 end Finset
