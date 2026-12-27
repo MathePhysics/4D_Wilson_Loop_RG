@@ -155,6 +155,7 @@ public import CoreLean.WilsonLoop.Core.WilsonLocalComplexData
 public import CoreLean.WilsonLoop.Core.WilsonLocalComplexReal
 public import CoreLean.WilsonLoop.Core.WilsonTail
 public import CoreLean.WilsonLoop.Core.WilsonTailBox
+public import CoreLean.WilsonLoop.Core.WilsonTailFree
 public import CoreLean.WilsonLoop.Core.WilsonTailRestriction
 public import CoreLean.WilsonLoop.Core.WilsonBasePlaquettes
 public import CoreLean.WilsonLoop.Core.WilsonPartLocality
