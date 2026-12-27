@@ -21,6 +21,8 @@ and `prop:history-regular` of the Core compare the data of two sequences of doma
   corners of a plaquette (`Scales.plaqCells`) are within `2 a_j` of each other.
 * `CoreLean.WilsonLoop.dataPlaqField_apply_congr_of_iff`: the data on a plaquette are the same for
   two sequences with the same domain at its corners.
+* `CoreLean.WilsonLoop.dataPlaqField_apply_congr_of_eqOn_bondCells`: the datum of a bond on the
+  plaquettes of a layer reads the data in the blocks of the bond.
 * `CoreLean.WilsonLoop.IsRegularData.plaqDev_le_of_eqOn_plaqCells`: the bound of a plaquette of one
   sequence and its data by the regularity of the data of another.
 
@@ -99,6 +101,27 @@ theorem dataPlaqField_apply_congr_of_iff (V : Data G S) {j : ℕ} (hj : j ≤ S.
     · rw [dataPlaqField_succ_apply_of_not_mem hr D' V hj (mt h.1 hc),
         dataPlaqField_succ_apply_of_not_mem hr D V hj hc]
 
+/-- **The datum of a bond on the plaquettes of a layer reads the data in the blocks of the bond**
+(Core, `def:regular-data`, `lem:average`(ii)): the datum at the bond itself if one of its ends lies
+in `Ω_j`, and otherwise the data of the scale `j - 1` in the blocks of its ends. -/
+theorem dataPlaqField_apply_congr_of_eqOn_bondCells {b : Fin 4 × Site (S.cellNum j)}
+    (h : (S.cells j hj).centre b.2 ∈ D.Ω j ∨ (S.cells j hj).centre (b.2 + unit _ b.1) ∈ D.Ω j →
+      V j b.1 b.2 = V' j b.1 b.2)
+    (hV : ∀ i (hi : i ≤ S.k), i < j → ∀ c ∈ S.bondsWithin i hi (S.bondCells hj b),
+      V i c.1 c.2 = V' i c.1 c.2) :
+    dataPlaqField hr D V j hj b.1 b.2 = dataPlaqField hr D V' j hj b.1 b.2 := by
+  by_cases hbΩ : (S.cells j hj).centre b.2 ∈ D.Ω j ∨
+      (S.cells j hj).centre (b.2 + unit _ b.1) ∈ D.Ω j
+  · rw [dataPlaqField_apply_of_mem hr D V hj hbΩ, dataPlaqField_apply_of_mem hr D V' hj hbΩ, h hbΩ]
+  · cases j with
+    | zero => simp [D.Ω_zero] at hbΩ
+    | succ i =>
+      refine dataPlaqField_succ_apply_congr_of_notMem hr D hj (S.isUnion_bondCells hj b) hbΩ
+        (S.centre_mem_bondCells_left hj b) (S.centre_mem_bondCells_right hj b)
+        (eqOnBondsIn_toConfig_iff.2 fun c hc ↦ hV i (by omega) i.lt_succ_self c ?_)
+      obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hc
+      exact Scales.mem_bondsWithin.2 ⟨CubeGrid.mem_pointsIn.1 h₁, CubeGrid.mem_pointsIn.1 h₂⟩
+
 /-- **The data on a plaquette of a layer read the data in its blocks** (Core, `def:regular-data`,
 `lem:average`(ii)), of the scale `j` and of the scale `j - 1`. -/
 theorem eqOnBondsIn_dataPlaqField_of_eqOn_plaqCells
@@ -106,20 +129,12 @@ theorem eqOnBondsIn_dataPlaqField_of_eqOn_plaqCells
       V i b.1 b.2 = V' i b.1 b.2) :
     EqOnBondsIn (plaqCorners p.1 p.2.1 p.2.2) (dataPlaqField hr D V j hj)
       (dataPlaqField hr D V' j hj) := fun b hb ↦ by
-  obtain ⟨hb₁, hb₂⟩ := mem_bondsIn.1 hb
-  have hc₁ := Scales.centre_mem_plaqCells (hj := hj) hb₁
-  have hc₂ := Scales.centre_mem_plaqCells (hj := hj) hb₂
-  by_cases hbΩ : (S.cells j hj).centre b.2 ∈ D.Ω j ∨
-      (S.cells j hj).centre (b.2 + unit _ b.1) ∈ D.Ω j
-  · rw [dataPlaqField_apply_of_mem hr D V hj hbΩ, dataPlaqField_apply_of_mem hr D V' hj hbΩ]
-    exact hV j hj le_rfl b (Scales.mem_bondsWithin.2 ⟨hc₁, hc₂⟩)
-  · cases j with
-    | zero => simp [D.Ω_zero] at hbΩ
-    | succ i =>
-      refine dataPlaqField_succ_apply_congr_of_notMem hr D hj (S.isUnion_plaqCells hj p) hbΩ hc₁ hc₂
-        (eqOnBondsIn_toConfig_iff.2 fun c hc ↦ hV i (by omega) i.le_succ c ?_)
-      obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hc
-      exact Scales.mem_bondsWithin.2 ⟨CubeGrid.mem_pointsIn.1 h₁, CubeGrid.mem_pointsIn.1 h₂⟩
+  have hc₁ := Scales.centre_mem_plaqCells (hj := hj) (mem_bondsIn.1 hb).1
+  have hc₂ := Scales.centre_mem_plaqCells (hj := hj) (mem_bondsIn.1 hb).2
+  exact dataPlaqField_apply_congr_of_eqOn_bondCells
+    (fun _ ↦ hV j hj le_rfl b (Scales.mem_bondsWithin.2 ⟨hc₁, hc₂⟩)) fun i hi hij c hc ↦
+      hV i hi hij.le c (Scales.bondsWithin_mono
+        (S.bondCells_subset hj (S.isUnion_plaqCells hj p) hc₁ hc₂) hc)
 
 /-- **A plaquette of the data of one sequence is bounded by the regularity of the data of another**
 (Core, the proof of `prop:chain-regular`, "The four sets of data"): let `p'` be a plaquette of the

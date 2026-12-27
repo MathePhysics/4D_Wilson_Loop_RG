@@ -15,6 +15,7 @@ public import CoreLean.WilsonLoop.Core.ChainBoxFields
 public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
 public import CoreLean.WilsonLoop.Core.ChainCentres
 public import CoreLean.WilsonLoop.Core.ChainCutRegular
+public import CoreLean.WilsonLoop.Core.ChainCutRegularData
 public import CoreLean.WilsonLoop.Core.ChainCutTrivial
 public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.ChainGauged

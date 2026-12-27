@@ -655,12 +655,13 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- def:chain-members: the data `𝖵^c`, `𝖵^Λ` and the members `U_{1,2}`, `U_1`, `U_2`, `U_{n,Λ}`,
   -- `U_n` of the chain, and the remark after it: the data are meaningful (the other bonds are of
   -- the layers of the old sequence, and carry `V''`); `𝖵^Λ`, `V''` (lem:term-data) are regular
+  -- the layers of the old sequence, and carry `V''`); `𝖵^c`, `𝖵^Λ` are regular (prop:chain-regular)
   have _ := @Label.AreSmallOld.chainCutMember
   have _ := @Label.AreSmallOld.chainOuterMember
   have _ := @Label.AreSmallOld.chainInnerMember
   have _ := @Label.AreSmallOld.chainBoxMember
   have _ := @Label.RChoice.chainNewMember
-  have _ := @Label.AreSmallOld.chainCutData_of_notMem
+  have _ := @Label.AreSmallOld.isRegularData_chainCutData
   have _ := @Label.AreSmallOld.isRegularData_chainBoxData
   have _ := @Label.chainOldData_of_mem_layerBonds
   have _ := @Label.chainOldData_gauge

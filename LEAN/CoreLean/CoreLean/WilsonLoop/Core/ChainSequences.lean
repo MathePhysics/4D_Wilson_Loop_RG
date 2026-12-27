@@ -65,7 +65,7 @@ The set `𝒵` is `Label.treatedRegion` (`Core/RLabel.lean`) and the predicate t
   `Label.AreSmallOld.mem_chainCutΩ_of_dinf_le`,
   `Label.AreSmallOld.mem_chainCutΩ_of_mem_chainNbhd_one`,
   `Label.AreSmallOld.mem_chainCutΩ_of_notMem_chainNbhd_three` (the particular case, and the
-  points within `a_h` of `𝒲₁`), `Label.AreSmallOld.mem_chainCutΩ_iff` (there the cut sequence and
+  points within `2 a_h` of `𝒲₁`), `Label.AreSmallOld.mem_chainCutΩ_iff` (there the cut sequence and
   the old one agree), and `Label.AreSmallOld.distGE_of_mem_chainCutΩ_one` (no point of `Ω^c_1`
   within `M_c a_1` of `∂𝒲₂`).
 * `lem:chain-sequences`(iii): `Label.AreSmallOld.chainOuterSeq_Ω`,
@@ -540,12 +540,12 @@ theorem isUnion_chainNbhd {e : ℕ} (he : e ≤ C.eM) (q : ℕ) :
     (isUnion_oldNbhd (h𝒳 X hX).oldOrder_lt q).of_dvd (Scales.grid_side_dvd _ _ (by omega))
 
 /-- **The points of `Ω''_i` near `𝒲₁` lie in the cut sequence** (Core, `lem:chain-sequences`(ii)
-and the remark after `def:chain-members`): for `i ≤ h`, a point of `Ω''_i` within the distance
-`a_h` of `𝒲₁` is at a distance of at least `M R_{h+1} a_{h+1} - a_h ≥ ρ_h` from the complement of
-`𝒲₂`. -/
+and the remark after `def:chain-members`, and the proof of `prop:chain-regular`): for `i ≤ h`, a
+point of `Ω''_i` within the distance `2 a_h` of `𝒲₁` is at a distance of at least
+`M R_{h+1} a_{h+1} - 2 a_h ≥ ρ_h` from the complement of `𝒲₂`. -/
 theorem mem_chainCutΩ_of_dinf_le (hL : 28 ≤ C.L) (hM₁ : M₁ ≤ C.L ^ eMc) (heMc : eMc + 2 ≤ C.eM)
     {j : ℕ} (hj : j ≤ P.oldOrder n) {x y : Site C.size} (hx : x ∈ ℓ.chainOldΩ P 𝒳 j)
-    (hy : y ∈ ℓ.chainNbhd P 𝒳 1) (hxy : Blocks.dinf x y ≤ C.L ^ P.oldOrder n) :
+    (hy : y ∈ ℓ.chainNbhd P 𝒳 1) (hxy : Blocks.dinf x y ≤ 2 * C.L ^ P.oldOrder n) :
     x ∈ ℓ.chainCutΩ P 𝒳 eMc M₁ j := by
   refine mem_chainCutΩ_of_distGE hM₁ (by omega) hj hx (Or.inr ?_)
   obtain ⟨X, hX, hyX⟩ := mem_chainNbhd.1 hy
@@ -558,8 +558,8 @@ theorem mem_chainCutΩ_of_dinf_le (hL : 28 ≤ C.L) (hM₁ : M₁ ≤ C.L ^ eMc)
   have h1 := key y hyX z hz'
   have h2 := Blocks.dinf_triangle z x y
   have h3 := C.minimalDepthBound_add_le hL heMc (P.oldOrder n)
-  have h4 : C.L ^ P.oldOrder n ≤ 27 * C.L ^ eMc * C.L ^ P.oldOrder n :=
-    Nat.le_mul_of_pos_left _ (by positivity)
+  have h4 : 2 * C.L ^ P.oldOrder n ≤ 27 * C.L ^ eMc * C.L ^ P.oldOrder n :=
+    Nat.mul_le_mul_right _ (by have := pow_pos C.L_pos eMc; omega)
   rw [Blocks.dinf_comm y z] at h1
   omega
 
@@ -590,10 +590,10 @@ theorem mem_chainCutΩ_of_notMem_chainNbhd_three (hL : 28 ≤ C.L) (hM₁ : M₁
 
 /-- **The cut sequence and the old one agree near `𝒲₁` and outside `𝒲₃`** (Core,
 `lem:chain-sequences`(ii) and the remark after `def:chain-members`): at a point within the
-distance `a_h` of `𝒲₁`, or outside `𝒲₃`, `Ω^c_j` and `Ω''_j` agree for every `j`. -/
+distance `2 a_h` of `𝒲₁`, or outside `𝒲₃`, `Ω^c_j` and `Ω''_j` agree for every `j`. -/
 theorem mem_chainCutΩ_iff (hL : 28 ≤ C.L) (hM₁ : M₁ ≤ C.L ^ eMc) (heMc : eMc + 2 ≤ C.eM)
     {x : Site C.size}
-    (hx : (∃ y ∈ ℓ.chainNbhd P 𝒳 1, Blocks.dinf x y ≤ C.L ^ P.oldOrder n) ∨
+    (hx : (∃ y ∈ ℓ.chainNbhd P 𝒳 1, Blocks.dinf x y ≤ 2 * C.L ^ P.oldOrder n) ∨
       x ∉ ℓ.chainNbhd P 𝒳 3) (j : ℕ) :
     x ∈ ℓ.chainCutΩ P 𝒳 eMc M₁ j ↔ x ∈ ℓ.chainOldΩ P 𝒳 j := by
   refine ⟨fun h ↦ chainCutΩ_subset_chainOldΩ j h, fun h ↦ ?_⟩

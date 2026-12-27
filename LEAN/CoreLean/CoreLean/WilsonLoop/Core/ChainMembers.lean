@@ -427,9 +427,9 @@ theorem mem_layerBonds_chainOldSeq_of_chainCutSeq {i : ℕ}
         by_contra hW
         exact h₂ (mem_chainCutTrivialBonds.2 ⟨hih.trans_lt hn, hZ, hW⟩)
       have hside : Blocks.dinf ((C.cells i hi).centre b.2)
-          ((C.cells i hi).centre (b.2 + unit _ b.1)) ≤ C.L ^ P.oldOrder n :=
+          ((C.cells i hi).centre (b.2 + unit _ b.1)) ≤ 2 * C.L ^ P.oldOrder n :=
         ((C.cells i hi).dinf_centre_add_unit_le b.2 b.1).trans
-          (Nat.pow_le_pow_right C.L_pos hih)
+          ((Nat.pow_le_pow_right C.L_pos hih).trans (Nat.le_mul_of_pos_left _ two_pos))
       rcases Scales.mem_bondsMeeting.1 hW with hy | hy
       · refine Or.inl ⟨_, hy, ?_⟩
         rcases hx with rfl | rfl
