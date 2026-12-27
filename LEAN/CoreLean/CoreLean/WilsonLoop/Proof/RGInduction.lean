@@ -834,6 +834,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- the centres of the links of the chain (def:chain-pair(ii), prop:chain-real): data near the
   -- averages of a regular field and their minimal configuration, on a localised sequence
   have _ := @exists_isCentreFor_localisedSeq
+  -- one centre for the first two links at the new background, at numbers with a large `C'_d`
+  have _ := @Label.RChoice.ChainHyp.exists_isCentreFor_firstLink_secondLink
+  have _ := @MinimiserConstants.exists_isChainNumbers_le_Cd'
   -- the data of the label in the components are those of the recursion of def:label-data
   have _ := @Label.ChainCentre.HasLabelData.exists_arguments
   -- the members of the chain on a domain (prop:chain-domains), the regular data of the links: the
