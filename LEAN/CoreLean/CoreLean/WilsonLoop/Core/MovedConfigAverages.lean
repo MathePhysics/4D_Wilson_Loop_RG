@@ -18,6 +18,8 @@ a reference field of the setting of the coordinates of a step.
 * `CoreLean.WilsonLoop.DomainSeq.exists_isNearTrivialWith_complexAverage`: `M^n(U₀)` has the
   property of `def:coordinate-setting`(iii) with every given radius, if `U₀` is regular enough
   (`prop:unit-linearising`(iv), the first part).
+* `CoreLean.WilsonLoop.DomainSeq.exists_complexAverage_gauge_moveC_eq`: the average of the move at
+  one bond, from the bounds on its blocks.
 * `CoreLean.WilsonLoop.DomainSeq.exists_isMoveOn_complexAverage`: the averages of the move.
 
 ## Implementation notes
@@ -141,6 +143,86 @@ theorem normLeOnBlocks_of_mem_bondsMeeting (hRM : 2 * S.L ≤ R * S.L ^ e) {H : 
         rw [mul_assoc]
         exact mul_le_mul_of_nonneg_left (hH ν x) (Nat.cast_nonneg _)
 
+/-- **The average of a gauged move of a regular field at one bond** (Core, the step in the proof of
+`lem:label-data-complex`, by `prop:relative-average-order`(vi) and `lem:average-domain`(ii)): there
+are `c > 0` and `K ≥ 1`, depending on `G` and `L` only, with the following property.  Let `U₀` be
+regular on `W` with a constant `α ≤ c`, and `b` a bond of `T^{(n)}` which meets `Ω_n` and whose
+blocks lie in `W`.  Let `H` have values in `𝔤^c` and `w` in `G^c`, with `a_n‖H‖ ≤ t` and
+`‖w - 1‖ ≤ s` on the blocks of `b`, `t + s ≤ c`.  Then the average `M^n` of `(e^{ia₀H}U₀)^w` is
+defined at `b`, and it is `e^{iY}M^n(U₀)` there with `Y` in `𝔤^c` and `‖Y‖ ≤ K(t + s)`. -/
+theorem exists_complexAverage_gauge_moveC_eq (hG : G.LieInput) (L : ℕ) :
+    ∃ c K : ℝ, 0 < c ∧ 1 ≤ K ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {e : ℕ} {he : e ≤ S.mT}
+      {R : ℕ} (D : DomainSeq S e he R), 2 * S.L ≤ R * S.L ^ e → ∀ {W : Finset (Site S.size)}
+      {U₀ : GField G S.size} {α : ℝ}, 0 ≤ α → α ≤ c →
+      SupportField.restrict W U₀ ∈ regularFields D W hG α → ∀ {H : Form1 N S.size}
+      {w : Site S.size → GLN} {t s : ℝ}, 0 ≤ t → 0 ≤ s → t + s ≤ c → (∀ μ x, H μ x ∈ G.lieC) →
+      (∀ x, w x ∈ G.complexified) → ∀ {n : ℕ} (hn : n ≤ S.k) {b : Fin 4 × Site (S.cellNum n)},
+      b ∈ S.bondsMeeting n hn (D.Ω n) → S.bondCells hn b ⊆ W →
+      S.NormLeOnBlocks hn b (((S.spacing 0 : ℝ) : ℂ) • H) t →
+      (∀ x ∈ S.bondCells hn b, ‖((w x : GLN) : Mat) - 1‖ ≤ s) →
+        S.IsAverageDefined n hn ((moveC U₀.toConfig (((S.spacing 0 : ℝ) : ℂ) • H)).gauge w) b ∧
+        ∃ Y ∈ G.lieC, ‖Y‖ ≤ K * (t + s) ∧ S.complexAverage n hn
+            ((moveC U₀.toConfig (((S.spacing 0 : ℝ) : ℂ) • H)).gauge w) b.1 b.2 =
+          expU (Complex.I • Y) * S.complexAverage n hn U₀.toConfig b.1 b.2 := by
+  rcases Nat.eq_zero_or_pos (L / 2) with hL0 | hL0
+  · refine ⟨1, 1, one_pos, le_rfl, fun {S} hS ↦ absurd S.three_le_L ?_⟩
+    omega
+  obtain ⟨r, hr⟩ := G.exists_isLogRadius
+  obtain ⟨c₁, hc₁, havg⟩ := exists_fieldAverage_extend_eq_complexAverage hr L
+  obtain ⟨c₂, hc₂, hdef⟩ := exists_isAverageDefined_gauge_moveC (G := G) hL0
+  obtain ⟨c₃, hc₃, K, hK, hexp⟩ := exists_isAverageExponent (N := N) G.isClosed_mats hL0
+  obtain ⟨r₀, hr₀, -, hmove⟩ := G.exists_isMoveOn_of_mem_sup
+  have hL : (1 : ℝ) ≤ L := by exact_mod_cast (by omega : 1 ≤ L)
+  obtain ⟨A, hA⟩ : ∃ A : ℝ, A = 2 * K + 1 := ⟨_, rfl⟩
+  have hA₁ : 1 ≤ A := by rw [hA]; exact le_add_of_nonneg_left (by positivity)
+  refine ⟨min (min c₁ (min c₂ c₃ / (L : ℝ) ^ 2)) (min (1 / (4 * A)) (r₀ / (6 * A))), 12 * A,
+    by positivity, by linarith, ?_⟩
+  intro S hS hmT e he R D hRM W U₀ α hα hαc hU H w t s ht hs hts hHm hwC n hn b hbΩ hbW hHn hw
+  subst hS
+  simp only [le_min_iff] at hαc hts
+  obtain ⟨⟨hα₁, hα₂⟩, -⟩ := hαc
+  obtain ⟨⟨-, ht₂⟩, ht₃, ht₄⟩ := hts
+  rw [le_div_iff₀ (by positivity)] at hα₂ ht₂ ht₃ ht₄
+  replace hα₂ := le_min_iff.1 hα₂
+  replace ht₂ : t ≤ min c₂ c₃ := by
+    refine le_trans ?_ ht₂
+    nlinarith [one_le_pow₀ hL (n := 2), mul_nonneg hs (sq_nonneg (S.L : ℝ))]
+  rw [le_min_iff] at ht₂
+  have hrad : S.blockRadius = S.L / 2 := by have := S.L_eq_two_mul_blockRadius_add_one; omega
+  have hα' : 0 ≤ (S.L : ℝ) ^ 2 * α := by positivity
+  have hθ : K * t ≤ A * (t + s) := by rw [hA]; nlinarith [mul_nonneg hK hs, mul_nonneg hK ht]
+  have hsA : s ≤ A * (t + s) := by nlinarith
+  have hM : S.complexAverage n hn U₀.toConfig b.1 b.2 ∈ G.carrier := by
+    rw [← havg rfl D hRM hG hα hα₁ hU rfl U₀ hn b hbΩ hbW]
+    exact Subtype.property _
+  have hplaq : S.PlaqLeOnBlocks hn b U₀ ((S.L : ℝ) ^ 2 * α) := by
+    have := D.plaqLeOnBlocks_extend_of_mem_regularFields hRM hα hU U₀ hn hbΩ hbW
+    rwa [SupportField.extend_restrict] at this
+  have hlie (c) (_ : c ∈ bondsIn (S.bondCells hn b)) :
+      (((S.spacing 0 : ℝ) : ℂ) • H) c.1 c.2 ∈ G.lieC := (G.lieCSubmodule hG).smul_mem _ (hHm _ _)
+  have hE := hexp hrad hmT (hn := hn) hα' (by linarith [hα₂.2]) ht₂.2 hplaq hlie hHn
+  refine ⟨hdef hrad hmT hα' (by linarith [hα₂.1]) ht₂.1 hplaq hlie hHn w fun x hx ↦
+    (hw x hx).trans (by nlinarith), ?_⟩
+  have key := hmove (T := {b}) (V := S.complexAverage n hn U₀.toConfig)
+    (W := S.complexAverage n hn ((moveC U₀.toConfig (((S.spacing 0 : ℝ) : ℂ) • H)).gauge w))
+    (by positivity : 0 ≤ 6 * (A * (t + s))) (by linarith) (fun b' hb' ↦ ?_) fun b' hb' ↦ ?_
+  · obtain ⟨Y, hY, hYn, hYe⟩ := key b (mem_singleton_self b)
+    exact ⟨Y, hY, hYn.trans (by linarith), hYe⟩
+  · obtain rfl := mem_singleton.1 hb'
+    rw [Scales.complexAverage_gauge, Config.gauge, hE.complexAverage_eq]
+    have hwC (x) := Subgroup.mem_sup_left (T := G.carrier) (hwC x)
+    have hM' := Subgroup.mem_sup_right (S := G.complexified) hM
+    exact mul_mem (mul_mem (mul_mem (hwC _) (mul_mem (Subgroup.mem_sup_left
+      (Subgroup.subset_closure ⟨_, hE.mem_lieC, rfl⟩)) hM')) (inv_mem (hwC _))) (inv_mem hM')
+  · obtain rfl := mem_singleton.1 hb'
+    have hMu := G.unitary _ hM
+    rw [LatticeKappa.norm_mul_inv_sub_one'' hMu]
+    refine hE.norm_complexAverage_gauge_sub_le (CStarRing.norm_of_mem_unitary hMu).le
+      ((hw _ (S.centre_mem_bondCells_left hn _)).trans hsA)
+      ((hw _ (S.centre_mem_bondCells_right hn _)).trans hsA) ?_ (by linarith)
+    rw [hA]
+    nlinarith [mul_nonneg hK hs]
+
 /-- **The averages of a gauged move of a regular field** (Core, the step in the proof of
 `lem:label-data-complex`, by `prop:relative-average-order`(vi) and `lem:average-domain`(ii)): there
 are `c > 0` and `K ≥ 1`, depending on `G` and `L` only, such that for `U₀` regular on `W` with a
@@ -158,71 +240,22 @@ theorem exists_isMoveOn_complexAverage (hG : G.LieInput) (L : ℕ) :
       (∀ b ∈ T, S.IsAverageDefined n hn U b) ∧
         G.IsMoveOn T (S.complexAverage n hn U₀.toConfig) (K * (t + s))
           (S.complexAverage n hn U) := by
-  rcases Nat.eq_zero_or_pos (L / 2) with hL0 | hL0
-  · refine ⟨1, 1, one_pos, le_rfl, fun {S} hS ↦ absurd S.three_le_L ?_⟩
-    omega
-  obtain ⟨r, hr⟩ := G.exists_isLogRadius
-  obtain ⟨c₁, hc₁, havg⟩ := exists_fieldAverage_extend_eq_complexAverage hr L
-  obtain ⟨c₂, hc₂, hdef⟩ := exists_isAverageDefined_gauge_moveC (G := G) hL0
-  obtain ⟨c₃, hc₃, K, hK, hexp⟩ := exists_isAverageExponent (N := N) G.isClosed_mats hL0
-  obtain ⟨r₀, hr₀, -, hmove⟩ := G.exists_isMoveOn_of_mem_sup
-  have hL : (1 : ℝ) ≤ L := by exact_mod_cast (by omega : 1 ≤ L)
-  obtain ⟨A, hA⟩ : ∃ A : ℝ, A = 2 * (K * L) + 1 := ⟨_, rfl⟩
-  have hA₁ : 1 ≤ A := by rw [hA]; exact le_add_of_nonneg_left (by positivity)
-  refine ⟨min (min c₁ (min c₂ c₃ / (L : ℝ) ^ 2)) (min (1 / (4 * A)) (r₀ / (6 * A))), 12 * A,
-    by positivity, by linarith, ?_⟩
+  obtain ⟨c, K, hc, hK, H⟩ := exists_complexAverage_gauge_moveC_eq (N := N) hG L
+  rcases Nat.eq_zero_or_pos L with hL0 | hL0
+  · exact ⟨1, 1, one_pos, le_rfl, fun {S} hS ↦ absurd S.L_pos (by omega)⟩
+  have hL : (1 : ℝ) ≤ L := by exact_mod_cast hL0
+  refine ⟨c / L, K * L, by positivity, one_le_mul_of_one_le_of_one_le hK hL, ?_⟩
   intro S hS hmT e he R D hRM W U₀ α hα hαc hU U t s ht hs hts hmc n hn T hT
   subst hS
-  simp only [le_min_iff] at hαc hts
-  obtain ⟨⟨hα₁, hα₂⟩, -⟩ := hαc
-  obtain ⟨⟨-, ht₂⟩, ht₃, ht₄⟩ := hts
-  rw [le_div_iff₀ (by positivity)] at hα₂ ht₂ ht₃ ht₄
-  replace hα₂ := le_min_iff.1 hα₂
-  replace ht₂ : S.L * t ≤ min c₂ c₃ := by
-    refine le_trans ?_ ht₂
-    nlinarith [mul_nonneg ht (sub_nonneg.2 hL), mul_nonneg hs (sq_nonneg (S.L : ℝ)),
-      mul_nonneg (mul_nonneg ht (sub_nonneg.2 hL)) (zero_le_one.trans hL)]
-  rw [le_min_iff] at ht₂
-  have hrad : S.blockRadius = S.L / 2 := by have := S.L_eq_two_mul_blockRadius_add_one; omega
-  have hα' : 0 ≤ (S.L : ℝ) ^ 2 * α := by positivity
-  obtain ⟨H, w, rfl, hHm, hHn, -, hw⟩ := hmc.exists_form
-  -- the average at one bond
-  have key (b) (hb : b ∈ T) : S.complexAverage n hn U₀.toConfig b.1 b.2 ∈ G.carrier ∧
-      IsAverageExponent G S n hn U₀.toConfig (((S.spacing 0 : ℝ) : ℂ) • H) b (K * (S.L * t)) ∧
-      S.IsAverageDefined n hn ((moveC U₀.toConfig (((S.spacing 0 : ℝ) : ℂ) • H)).gauge w) b := by
-    obtain ⟨hbΩ, hbW⟩ := hT b hb
-    have hplaq : S.PlaqLeOnBlocks hn b U₀ ((S.L : ℝ) ^ 2 * α) := by
-      have := D.plaqLeOnBlocks_extend_of_mem_regularFields hRM hα hU U₀ hn hbΩ hbW
-      rwa [SupportField.extend_restrict] at this
-    have hlie (c) (_ : c ∈ bondsIn (S.bondCells hn b)) :
-        (((S.spacing 0 : ℝ) : ℂ) • H) c.1 c.2 ∈ G.lieC := (G.lieCSubmodule hG).smul_mem _ (hHm _ _)
-    have hX := D.normLeOnBlocks_of_mem_bondsMeeting hRM hHn hn hbΩ
-    refine ⟨?_, hexp hrad hmT hα' (by linarith [hα₂.2]) ht₂.2 hplaq hlie hX,
-      hdef hrad hmT hα' (by linarith [hα₂.1]) ht₂.1 hplaq hlie hX w fun x _ ↦ (hw x).2.trans ?_⟩
-    · rw [← havg rfl D hRM hG hα hα₁ hU rfl U₀ hn b hbΩ hbW]
-      exact Subtype.property _
-    · nlinarith
-  refine ⟨fun b hb ↦ (key b hb).2.2, ?_⟩
-  have hθ : K * (S.L * t) ≤ A * (t + s) := by
-    rw [hA]
-    nlinarith [mul_nonneg hK (mul_nonneg (zero_le_one.trans hL) hs),
-      mul_nonneg hK (mul_nonneg (zero_le_one.trans hL) ht)]
-  refine (hmove (by positivity : 0 ≤ 6 * (A * (t + s))) (by linarith) (fun b hb ↦ ?_)
-    fun b hb ↦ ?_).mono subset_rfl (by linarith)
-  · obtain ⟨hM, hE, -⟩ := key b hb
-    rw [Scales.complexAverage_gauge, Config.gauge, hE.complexAverage_eq]
-    have hwC (x) := Subgroup.mem_sup_left (T := G.carrier) (hw x).1
-    have hM' := Subgroup.mem_sup_right (S := G.complexified) hM
-    exact mul_mem (mul_mem (mul_mem (hwC _) (mul_mem (Subgroup.mem_sup_left
-      (Subgroup.subset_closure ⟨_, hE.mem_lieC, rfl⟩)) hM')) (inv_mem (hwC _))) (inv_mem hM')
-  · obtain ⟨hM, hE, -⟩ := key b hb
-    have hMu := G.unitary _ hM
-    have hsA : s ≤ A * (t + s) := by nlinarith
-    rw [LatticeKappa.norm_mul_inv_sub_one'' hMu]
-    refine hE.norm_complexAverage_gauge_sub_le (CStarRing.norm_of_mem_unitary hMu).le
-      ((hw _).2.trans hsA) ((hw _).2.trans hsA) ?_ (by linarith)
-    rw [hA]
-    nlinarith [mul_nonneg hK (mul_nonneg (zero_le_one.trans hL) hs)]
+  rw [le_div_iff₀ (by positivity)] at hαc hts
+  obtain ⟨F, w, rfl, hFm, hFn, -, hw⟩ := hmc.exists_form
+  have hts' : S.L * t + s ≤ (t + s) * S.L := by nlinarith
+  have key (b) (hb : b ∈ T) := H rfl hmT D hRM hα ((le_mul_of_one_le_right hα hL).trans hαc) hU
+    (by positivity : 0 ≤ S.L * t) hs (hts'.trans hts) hFm (fun x ↦ (hw x).1) hn (hT b hb).1
+    (hT b hb).2 (D.normLeOnBlocks_of_mem_bondsMeeting hRM hFn hn (hT b hb).1) fun x _ ↦ (hw x).2
+  refine ⟨fun b hb ↦ (key b hb).1, fun b hb ↦ ?_⟩
+  obtain ⟨Y, hY, hYn, hYe⟩ := (key b hb).2
+  exact ⟨Y, hY, hYn.trans (by nlinarith), hYe⟩
 
 end DomainSeq
 
