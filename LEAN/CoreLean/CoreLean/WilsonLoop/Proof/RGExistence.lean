@@ -110,8 +110,12 @@ rate `κ`, through `γ_κ ≤ c_rl e^{-2¹⁷ κ}`, and the rate grows with the 
 (`e^{-2κ} S' ≤ 1/2` with `N_t ≥ 6 m`), so the two lemmas for fixed numbers do not give the choice
 by themselves: it needs the lower bound `ᾱ₀ ≥ c M⁻⁶` with `c ≥ c' e^{-C κ}`, uniformly in `κ`.
 The values at the steps of the chain come from `ZeroCouplingSetting.exists_levelStepNumbers`,
-which fixes the rate before the setting, with a threshold of the block size which depends on the
-rate and is not bounded in terms of it.
+which fixes the rate before the setting.  The Core bounds the threshold of the block size by
+`C (1 + κ + log B_r + log γ_κ⁻¹)` (`thm:small-field-step`, the number `M''(κ, B_r)`;
+`thm:fluctuation-integral`, `M'(κ)`; `eq:block-size`), which upstream's statement of the theorem
+loses (upstream issue MathePhysics#69); with that bound the threshold is
+`L^e ≥ C (1 + κ + log B_r + log⁺ c⁻¹)` (`ZeroCouplingSetting.exists_levelStepNumbers_threshold`,
+from the sorried `small_field_step_threshold`).
 
 The settings are those of `wlRegime`, not of `ZeroCouplingSetting.regime`: the construction forces
 the layer condition `L³ (R₂ + 1) M₁ ≤ M` on `P` (`RGConstruction.IsWLConstruction.layerCondition`),
@@ -216,6 +220,9 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- size; the numbers depend on `κ` through `γ_κ`, and `e^{-2κ} S' ≤ 1/2` needs these bounds
   -- uniformly in `κ`, with a threshold of the block size which grows polynomially in `κ`.
   have _ := @ZeroCouplingSetting.exists_levelStepNumbers
+  -- The threshold of the block size grows linearly in `κ` (Core `thm:small-field-step`, the number
+  -- `M''(κ, B_r)`), so the rate can be chosen after the block size, as [WL] chooses it.
+  have _ := @ZeroCouplingSetting.exists_levelStepNumbers_threshold
   have _ := @SmallFieldStepNumbers.E₀_eq_stepE₀
   have _ := @SmallFieldStepNumbers.space_admissible
   have _ := @SmallFieldStepNumbers.five_mul_C₁₈_mul_ᾱ₀_le

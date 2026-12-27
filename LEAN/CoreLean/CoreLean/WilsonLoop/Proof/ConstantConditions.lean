@@ -99,11 +99,11 @@ thresholds (`WLThresholds`, `Proof/ConstantThresholds.lean`).
     of these numbers depend on the rate `κ₁` of the localisation parameters, so the bounds hold
     beyond a threshold of the block size only if that threshold grows polynomially in `κ`
     (`WLThresholds.exists_m_le`); in general they need an upper threshold of the radii in terms of
-    `κ` and `M`, which is not stated.  The numbers of the values are existential and are not tied
-    to the statements of the Core which give them (see the values of the constants of the regular
-    terms below).  Also the lower bound of `E^c_0` (Core `eq:collected-constant`) and the value
-    `C_* M⁶ C₉` of the number of the coefficients (Core `def:reference-coefficient`; only its sign
-    is stated).
+    `κ` and `M`, which needs these numbers of the Supplement.  The numbers of the values are
+    existential and are not tied to the statements of the Core which give them (see the values of
+    the constants of the regular terms below).  Also the lower bound of `E^c_0` (Core
+    `eq:collected-constant`) and the value `C_* M⁶ C₉` of the number of the coefficients (Core
+    `def:reference-coefficient`; only its sign is stated).
   * Stage 5: the bounds `ε₁` and `ε^f` are not constants of the Lean structures; their conditions
     (among them [WL] `eq:t-one`) are conditions on the coupling.
   * After the constants of the Core: `f_𝔈 ≤ 8 B_♯` ([WL] `eq:core-pairs-constants`); `B_♯` is not
@@ -115,9 +115,10 @@ thresholds (`WLThresholds`, `Proof/ConstantThresholds.lean`).
   (`app:constants`, stage 4).  The field `exists_isSmallFieldStepValues` states it: they are the
   values of the theorem at the block size `M = L^m` and the rate `κ`
   (`SmallFieldStepNumbers.IsValues`, `Core/SmallFieldStepValues.lean`), for numbers of the Core
-  (`SmallFieldStepNumbers`: `C_A`, `c'_Γ`, `γ_κ`, `c'_loc`, `a₆`, `b`, `C₁₈`, `B_r`, `dim 𝔤`,
-  `N_𝒟 C_log`) which are existential and have their signs and `γ_κ ≤ 1` only: the statements of
-  the Core which give these numbers are not yet tied to the constants of a construction.  So the
+  (`SmallFieldStepNumbers`: `C_A`, `c'_Γ` (twice), `γ_κ`, `c'_loc`, `a₆`, `b`, `C₁₈`, `B_r`,
+  `dim 𝔤`, `N_𝒟 C_log`) which are existential and have their signs and `γ_κ ≤ 1` only: the
+  statements of the Core which give these numbers are not yet tied to the constants of a
+  construction.  So the
   field holds what is common to all choices of the numbers, and no more
   (`TermConstants.exists_isSmallFieldStepValues_iff`): `5 M ᾱ₀ ≤ ᾱ₁`, hence `𝗆 = ᾱ₀`;
   `M ᾱ₁ ≤ 1/16`, hence `M ᾱ₀ ≤ 1 / (80 M)`; and `E₀ ≥ 66 (M + 1)⁴ e^{15κ}`.  A reduction of the

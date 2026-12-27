@@ -610,7 +610,7 @@ structure SmallFieldStepNumbers.IsValues (N : SmallFieldStepNumbers) (L M κ E�
 
 namespace SmallFieldStepNumbers
 
-/-- The values of the theorem are its values. -/
+/-- **The numbers `N` give their own values**: `E₀`, `ᾱ₀`, `ᾱ₁` of `N` at `M` and `κ` are values. -/
 theorem isValues (N : SmallFieldStepNumbers) (L M κ : ℝ) :
     N.IsValues L M κ (N.E₀ L M κ) (N.ᾱ₀ L M) (N.ᾱ₁ L M) :=
   ⟨rfl, rfl, rfl⟩

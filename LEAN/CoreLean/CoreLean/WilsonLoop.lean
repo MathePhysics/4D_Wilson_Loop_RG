@@ -172,6 +172,7 @@ public import CoreLean.WilsonLoop.Core.BlockPoint
 public import CoreLean.WilsonLoop.Core.BlockRotation
 public import CoreLean.WilsonLoop.Core.BlockSeminorm
 public import CoreLean.WilsonLoop.Core.BlockSeminormKinds
+public import CoreLean.WilsonLoop.Core.BlockSizeGrowth
 public import CoreLean.WilsonLoop.Core.BlockStepSymbol
 public import CoreLean.WilsonLoop.Core.BlockWeightedAction
 public import CoreLean.WilsonLoop.Core.BlocksPatches
@@ -1787,6 +1788,7 @@ public import CoreLean.WilsonLoop.Core.SitesWithBlocksIn
 public import CoreLean.WilsonLoop.Core.SmallCubeAverages
 public import CoreLean.WilsonLoop.Core.SmallDomainAgreement
 public import CoreLean.WilsonLoop.Core.SmallFieldNormGauge
+public import CoreLean.WilsonLoop.Core.SmallFieldStepThreshold
 public import CoreLean.WilsonLoop.Core.SmallFieldStepValues
 public import CoreLean.WilsonLoop.Core.SmallOldAgreement
 public import CoreLean.WilsonLoop.Core.SmallOldComponents
@@ -2379,6 +2381,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.SpecialLinear
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.Indicator
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.RestrictScalars
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.SignedPerm
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Archimedean
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Group.FinsetCover
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Group.StepSum
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -2649,6 +2652,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.IsBig
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.NormAsymptotics
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.PolynomialBounds
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.Summable
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.PosLog
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.ZPowAsymptotics
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MayerExpansion
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MeanExp
