@@ -8,7 +8,7 @@ public import CoreLean.WilsonLoop.Core.LumpedActionSlice
 public import CoreLean.WilsonLoop.Core.NearOldRegion
 public import CoreLean.WilsonLoop.Core.OldRegionBoxAction
 public import CoreLean.WilsonLoop.Core.PreparatoryTests
-public import CoreLean.WilsonLoop.Core.WilsonComplexBound
+public import CoreLean.WilsonLoop.Core.WilsonComplexSmall
 public import CoreLean.WilsonLoop.Core.WilsonComplexSplit
 public import CoreLean.WilsonLoop.Core.WilsonTail
 
@@ -351,7 +351,7 @@ theorem HasSupportMovedMinimiser.exists_norm_localWilsonFamily_sub_le
   -- the outer collar, the number of the inner sites in the units of the layers, and the radii
   have _ := @HasSupportMovedMinimiser.exists_norm_lumpedAction_collar_sub_le
   have _ := @Label.IsSmallOld.scaledSiteCount_sdiff_oldNbhd_le
-  have _ := @AdmissibleConstants.eventually_R_oldOrder_succ_le_mul
+  have _ := @AdmissibleConstants.exists_isWilsonComplexSmall
   sorry
 
 end CoreLean.WilsonLoop
