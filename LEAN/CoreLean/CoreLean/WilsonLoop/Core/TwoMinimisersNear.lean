@@ -100,7 +100,7 @@ theorem abs_re_plaquetteAction_sub_le {n : ℕ} [NeZero n] {Q : Finset (Site n �
 omit [NeZero N] in
 /-- **Each base point carries six plaquettes** (Core, the proof of `lem:two-minimisers-near`): a sum
 over a set of positive plaquettes of a nonnegative function of the base point. -/
-theorem sum_comp_fst_le {n : ℕ} {Q : Finset (Site n × Fin 4 × Fin 4)}
+theorem sum_le_six_mul_sum_image_fst {n : ℕ} {Q : Finset (Site n × Fin 4 × Fin 4)}
     (hQ : ∀ p ∈ Q, p.2.1 < p.2.2) {f : Site n → ℝ} (hf : ∀ x, 0 ≤ f x) :
     ∑ p ∈ Q, f p.1 ≤ 6 * ∑ x ∈ Q.image Prod.fst, f x := by
   rw [sum_comp f Prod.fst, mul_sum]
@@ -318,7 +318,7 @@ theorem TwoMinimisersComparison.abs_action_sub_le (hK : K.TwoMinimisersCompariso
   have hα₀ := hα.nonneg
   refine (hK.abs_action_sub_le_sum h (by rwa [zero_add]) hα hU₁ hU₂ hPl w (j := fun p ↦ j p.1) hj
     (d := fun _ ↦ d) hd E₁ E₂).trans ?_
-  have hN := sum_comp_fst_le (fun p hp ↦ (mem_plaquettesIn.1 (hPl hp)).1)
+  have hN := sum_le_six_mul_sum_image_fst (fun p hp ↦ (mem_plaquettesIn.1 (hPl hp)).1)
     (f := fun x ↦ (S.spacing 0 / S.spacing (j x)) ^ 4) fun x ↦ by positivity
   obtain rfl | ⟨p₀, hp₀⟩ := Pl.eq_empty_or_nonempty
   · simp
