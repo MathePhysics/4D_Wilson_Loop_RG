@@ -852,6 +852,11 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @LocalisedSetting.exists_bondPathIn_pathBound
   have _ := @LocalisedSetting.exists_bondPathIn_plusSites
   have _ := @LocalisedSetting.exp_neg_siteDist_le
+  -- the gain across the layers (lem:layer-gain), for the comparison of the members next to the
+  -- surface (eq:cut-trivial) and near the boundary of a domain, with the criteria for its paths
+  have _ := @IsRestrictionComparison.exists_isComparisonMove_layerGain
+  have _ := @DomainSeq.PathsMeet.of_mem
+  have _ := @DomainSeq.PathsMeet.of_neighbours
   -- def:component-measure: the measure of a treated component, the masses of its factors, its
   -- support, the integral over the disjoint union of the signed permutations, the integrals over
   -- the old fields which are formed with it, its outer variables in the new terms of a step, and
