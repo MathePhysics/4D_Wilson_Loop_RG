@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
-public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
+public import CoreLean.WilsonLoop.Proof.OldOccurrences
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 
@@ -295,11 +295,12 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- `eq:pre-grouping` are the merge classes of its constituents (ties, arc sets which share a
   -- bond, absorption of a member), and a sum over the pairwise admissible sets of constituents is
   -- a sum over the families of compatible groups (`R` the admissibility of two constituents in
-  -- one term, not the compatibility of their domains).  The instantiation still has to pass from
-  -- the sequences of old occurrences to labelled sets (the factor `m! / ∏ m_𝒢!` of
-  -- `eq:old-occurrences`), to make the conditions of validity which are not pairwise (`T ⊆ 𝔐`,
-  -- `s(𝒞)`) a summand vanishing off the valid terms, and to put the choices of a term (gaps,
-  -- carriers) into the data of its constituents; `thm:size-bound` gives the convergence.
+  -- one term, not the compatibility of their domains).  The instantiation still has to split
+  -- the multiplicities of the old occurrences of a term (`hasSum_interaction` below, in place of
+  -- the factor `m! / ∏ m_𝒢!` of the sequences of `eq:old-occurrences`) over its groups, to make
+  -- the conditions of validity which are not pairwise (`T ⊆ 𝔐`, `s(𝒞)`) a summand vanishing off
+  -- the valid terms, and to put the choices of a term (gaps, carriers) into the data of its
+  -- constituents; `thm:size-bound` gives the convergence.
   have _ := @Finset.tsum_pairwise_eq_tsum_isCompatibleMergeFamily.{0, 0}
   have _ := @Finset.summable_pairwise_iff_isCompatibleMergeFamily.{0, 0}
   -- `lem:coarse-cubes`: the domain of a group made at a step `j ≤ n`, a touch-connected union of
@@ -328,9 +329,18 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- Preiss and the production clause.  The numbers `φ_n(Γ)` are those of the interactions of the
   -- form (`DressedLoopForm.clusterNumber`), so that (iii) bounds the old occurrences of
   -- `eq:old-occurrences`; it is the bound of the dependent vertices of the tree bound
-  -- (`SimpleGraph.tsum_prod_le_of_rootedSumLE`).  Still to do: the expansion `eq:old-occurrences`
-  -- of `Q_n(𝔅)` and its regrouping by multiplicities into occurrence vertices.
+  -- (`SimpleGraph.tsum_prod_le_of_rootedSumLE`).
   have _ := @DressedLoopForm.IsDressed.rootedSumLE_occurrenceWeight.{0}
+  -- `eq:old-occurrences`: on the terms without large-field regions, `Q_n(𝔅)` is the absolutely
+  -- convergent sum over the multiplicities `μ` of the old clusters (the clusters of the reference
+  -- gas incompatible with a member of `𝔅`) of `Π_Γ (-φ_n(Γ))^{μ(Γ)} / μ(Γ)!`, and the norm of a
+  -- term is the product of the activities of its occurrence vertices `(Γ, μ(Γ))`, the graph of
+  -- `μ`.  Still to do: insert it into `eq:pre-grouping`, distributing the occurrences over the
+  -- groups of the step (the multiplicities of a term are the sum of those of its groups, which
+  -- replaces the factor `m! / ∏ m_𝒢!` of the sequences), and the terms with large-field regions.
+  have _ := @DressedLoopForm.IsDressed.hasSum_interaction.{0}
+  have _ := @DressedLoopForm.summable_norm_oldOccurrence.{0}
+  have _ := @DressedLoopForm.norm_oldOccurrence_eq_prod_graph.{0}
   sorry
 
 /-- **[WL] `thm:inductive-step`, the inductive step, structural part**: for the constants
