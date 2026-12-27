@@ -971,6 +971,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataComplexLast
 public import CoreLean.WilsonLoop.Core.LabelDataComplexStep
 public import CoreLean.WilsonLoop.Core.LabelDataGauge
 public import CoreLean.WilsonLoop.Core.LabelDataLastStage
+public import CoreLean.WilsonLoop.Core.LabelDataNearRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataNewBackground
 public import CoreLean.WilsonLoop.Core.LabelDataOrders
 public import CoreLean.WilsonLoop.Core.LabelDataOrdersAction
@@ -986,6 +987,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataRegular
 public import CoreLean.WilsonLoop.Core.LabelDataStages
 public import CoreLean.WilsonLoop.Core.LabelDataStep
 public import CoreLean.WilsonLoop.Core.LabelDataTrivial
+public import CoreLean.WilsonLoop.Core.LabelDataZeroCoordinates
 public import CoreLean.WilsonLoop.Core.LabelExtension
 public import CoreLean.WilsonLoop.Core.LabelGaugeCut
 public import CoreLean.WilsonLoop.Core.LabelGaugeGroup

@@ -853,6 +853,8 @@ theorem coreAttachments : True := by
   -- prop:wilson-local-complex, Step 1: the comparison at complex data (prop:comparison)
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_isComplexComparisonMove
   have _ := @IsComplexComparisonMove.bounds_of_le_spacing
+  -- the configurations of the stages at zero coordinates are the minimiser of the last stage
+  have _ := @HasSupportMovedMinimiser.exists_pairLabelConfig_zero_eq
   trivial
 
 end CoreLean.WilsonLoop
