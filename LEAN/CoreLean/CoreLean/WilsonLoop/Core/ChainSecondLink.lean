@@ -134,15 +134,13 @@ theorem secondExponent_of_mem (hb : b ∈ C.bondsMeeting i hi (ℓ.chainReducedR
 
 end Exponent
 
-namespace AreSmallOld
-
-variable {G : GaugeGroup N} [CompactSpace G.carrier]
+/-! ### The first configuration in a box -/
 
 /-- **The first configuration in the box of a component** (Core, the proof of
 `prop:second-configuration`, "The gauge of the base in a box" and "The two gauges of a box"), for
 the configuration `W = W₃` before the link, the transformations `u₀ = u₀[𝐔]` and `k₃`, a gauge `v`
 of the box `Λ_X` and a form `𝔞`. -/
-structure _root_.CoreLean.WilsonLoop.Label.IsFirstConfigInBox (ℓ : Label C n) (G : GaugeGroup N)
+structure IsFirstConfigInBox (ℓ : Label C n) (G : GaugeGroup N)
     (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx) (W : Config N C.size)
     (u₀ k₃ v : Site C.size → GLN) (𝔞 : Form1 N C.size) (t δ : ℝ) : Prop where
   /-- The gauge `v` has its values in `G`. -/
@@ -158,6 +156,35 @@ structure _root_.CoreLean.WilsonLoop.Label.IsFirstConfigInBox (ℓ : Label C n) 
         (v ((C.cells n ℓ.ord_le).centre y))⁻¹ ∈ G.complexified ⊔ G.carrier ∧
       ‖((u₀ ((C.cells n ℓ.ord_le).centre y) * k₃ ((C.cells n ℓ.ord_le).centre y) *
         (v ((C.cells n ℓ.ord_le).centre y))⁻¹ : GLN) : Mat) - 1‖ ≤ δ
+
+section InBox
+
+variable {G : GaugeGroup N} {X : Finset (C.pi n ℓ.ord_le).Idx} {W : Config N C.size}
+  {u₀ k₃ v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {𝔞 𝔞' : Form1 N C.size} {t δ t' δ' : ℝ}
+
+/-- The first configuration in a box with larger constants. -/
+theorem IsFirstConfigInBox.mono
+    (h : ℓ.IsFirstConfigInBox G P X W u₀ k₃ v 𝔞 t δ) (ht : t ≤ t') (hδ : δ ≤ δ') :
+    ℓ.IsFirstConfigInBox G P X W u₀ k₃ v 𝔞 t' δ' :=
+  { h with
+    form_le := fun b hb ↦ (h.form_le b hb).imp_right (·.trans ht)
+    close := fun y hy ↦ (h.close y hy).imp_right (·.trans hδ) }
+
+/-- Only the values of the form `𝔞` on the bonds of the box are used. -/
+theorem IsFirstConfigInBox.congr_form
+    (h : ℓ.IsFirstConfigInBox G P X W u₀ k₃ v 𝔞 t δ)
+    (h𝔞 : ∀ b ∈ bondsIn (ℓ.treatedBox P X), 𝔞' b.1 b.2 = 𝔞 b.1 b.2) :
+    ℓ.IsFirstConfigInBox G P X W u₀ k₃ v 𝔞' t δ :=
+  { h with
+    gauge_eq := fun b hb ↦ (h.gauge_eq b hb).trans
+      (by simp only [moveC, Pi.smul_apply, h𝔞 b hb])
+    form_le := fun b hb ↦ h𝔞 b hb ▸ h.form_le b hb }
+
+end InBox
+
+namespace AreSmallOld
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier]
 
 /-- **What the second link uses of the first configuration and of the boxes** (Core, the proof of
 `prop:second-configuration`): the four facts about the first configuration on `Y₂`, "The gauge of
@@ -204,33 +231,6 @@ theorem _root_.CoreLean.WilsonLoop.Label.pairCutData_of_mem_chainCutTrivialBonds
   rfl
 
 end CutData
-
-section InBox
-
-omit [CompactSpace G.carrier]
-
-variable {X Y : Finset (C.pi n ℓ.ord_le).Idx} {W : Config N C.size}
-  {u₀ k₃ v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {𝔞 𝔞' : Form1 N C.size} {t δ t' δ' : ℝ}
-
-/-- The first configuration in a box with larger constants. -/
-theorem _root_.CoreLean.WilsonLoop.Label.IsFirstConfigInBox.mono
-    (h : ℓ.IsFirstConfigInBox G P X W u₀ k₃ v 𝔞 t δ) (ht : t ≤ t') (hδ : δ ≤ δ') :
-    ℓ.IsFirstConfigInBox G P X W u₀ k₃ v 𝔞 t' δ' :=
-  { h with
-    form_le := fun b hb ↦ (h.form_le b hb).imp_right (·.trans ht)
-    close := fun y hy ↦ (h.close y hy).imp_right (·.trans hδ) }
-
-/-- Only the values of the form `𝔞` on the bonds of the box are used. -/
-theorem _root_.CoreLean.WilsonLoop.Label.IsFirstConfigInBox.congr_form
-    (h : ℓ.IsFirstConfigInBox G P X W u₀ k₃ v 𝔞 t δ)
-    (h𝔞 : ∀ b ∈ bondsIn (ℓ.treatedBox P X), 𝔞' b.1 b.2 = 𝔞 b.1 b.2) :
-    ℓ.IsFirstConfigInBox G P X W u₀ k₃ v 𝔞' t δ :=
-  { h with
-    gauge_eq := fun b hb ↦ (h.gauge_eq b hb).trans
-      (by simp only [moveC, Pi.smul_apply, h𝔞 b hb])
-    form_le := fun b hb ↦ h𝔞 b hb ▸ h.form_le b hb }
-
-end InBox
 
 namespace IsSecondFrame
 

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Star.UnitaryRange
 public import Mathlib.Topology.Algebra.Group.Units
 public import Mathlib.Topology.Algebra.Star.Unitary
 
@@ -10,7 +11,6 @@ public import Mathlib.Topology.Algebra.Star.Unitary
 
 * `Unitary.continuous_toUnits`: the inclusion `Unitary.toUnits : unitary R → Rˣ` is continuous
   for the topology of the units.
-* `Unitary.range_toUnits`: its range is the set of the units with a unitary value.
 * `Unitary.isCompact_setOf_val_mem`, `Unitary.isCompact_of_isClosed`: if `unitary R` is compact,
   the units with a unitary value form a compact subset of `Rˣ`, and so does every closed set of
   such units.  For `R = M_n(ℝ)` or `M_n(ℂ)`: a closed subgroup of `GL_n` of unitary matrices is
@@ -29,11 +29,6 @@ variable {R : Type*} [Monoid R] [StarMul R] [TopologicalSpace R]
 @[continuity, fun_prop]
 theorem continuous_toUnits [ContinuousStar R] : Continuous (toUnits : unitary R → Rˣ) :=
   Units.continuous_iff.2 ⟨continuous_subtype_val, continuous_star.comp continuous_subtype_val⟩
-
-omit [TopologicalSpace R] in
-/-- The range of `Unitary.toUnits` is the set of the units with a unitary value. -/
-theorem range_toUnits : Set.range (toUnits : unitary R → Rˣ) = {u : Rˣ | (u : R) ∈ unitary R} :=
-  Set.ext fun u ↦ ⟨by rintro ⟨v, rfl⟩; exact v.2, fun hu ↦ ⟨⟨u, hu⟩, Units.ext rfl⟩⟩
 
 /-- If the unitary elements form a compact space, the units with a unitary value form a compact
 subset of the units. -/

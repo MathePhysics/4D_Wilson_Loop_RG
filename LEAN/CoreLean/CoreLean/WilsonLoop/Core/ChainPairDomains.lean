@@ -23,8 +23,6 @@ The structure `Label.ChainCentre.HasSmallPolydisc` is this condition on the cent
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.CubeGrid.enlargeSites_unionSites_subset_iff`: `X^{∼k} ⊆ Y` iff the cubes of
-  `X` lie in `Y^{∼-k}`.
 * `CoreLean.WilsonLoop.Label.AreConfigDomains.subset_shrink`: the cubes of `Y₂` touch no cube
   outside `Y₃`.
 
@@ -46,13 +44,6 @@ connected unions of cubes, and `Y₂` and `Y₃` too contain the components whic
 open Finset
 
 namespace CoreLean.WilsonLoop
-
-/-- `X^{∼k} ⊆ Y`, for unions of cubes, says that the cubes of `X` lie in `Y^{∼-k}`. -/
-theorem CubeGrid.enlargeSites_unionSites_subset_iff {n : ℕ} [NeZero n] {g : CubeGrid n} {k : ℕ}
-    {X Y : Finset g.Idx} :
-    g.enlargeSites k (g.unionSites X) ⊆ g.unionSites Y ↔ X ⊆ Cubes.shrink k Y := by
-  rw [CubeGrid.enlargeSites_unionSites, CubeGrid.unionSites_subset_unionSites,
-    Cubes.enlargeIter_subset_iff]
 
 namespace Label
 

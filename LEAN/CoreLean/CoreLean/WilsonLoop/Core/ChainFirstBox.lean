@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.BoxPairNear
 public import CoreLean.WilsonLoop.Core.ChainFirstFrame
 public import CoreLean.WilsonLoop.Core.ChainSecondLink
 public import CoreLean.WilsonLoop.Core.ComplexMinimiserAverages
+public import CoreLean.WilsonLoop.Core.ComponentInterior
 
 /-!
 # The first configuration in one box
@@ -82,6 +83,17 @@ theorem referenceTransform_centre [NeZero N] (h𝒳 : ℓ.AreSmallOld P.toOperat
           (C.complexAverages U n) y := by
   rw [referenceTransform, h𝒳.glueTransform_of_mem hX hy]
   exact congrArg _ (CubeGrid.cubeOf_centre (g := C.cells n ℓ.ord_le) y)
+
+omit [CompactSpace G.carrier] in
+/-- The cubes of `Y` which touch no cube outside `Y` contain the boxes of all the components in `Y`
+(Core, the proof of `lem:boundary-field-second`: "a box of a component `X ⊂ Y₃` lies at a distance
+of at least `6Ma_n` from the complement of `X`, hence of `Y₃`"). -/
+theorem treatedBox_subset_unionSites_shrink (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
+    {X Y : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳) (hXY : X ⊆ Y) :
+    ℓ.treatedBox P.toOperationParams X ⊆ (C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y) :=
+  ((h𝒳 X hX).treatedBox_subset_componentInterior_two.trans
+    (componentInterior_subset_unionSites_shrink X)).trans (CubeGrid.unionSites_mono
+      ((Cubes.shrink_anti_left one_le_two X).trans (Cubes.shrink_mono hXY 1)))
 
 /-! ### The scale in a box -/
 
@@ -209,7 +221,8 @@ field in the box, with the constant `t_Λ`, and `v = h₀₃` at one point of `T
 `‖u₀[𝐔]k₃v⁻¹ - 1‖ ≤ K₅M(ϑ + Ks + τ₀ + t_Λ)` at the points of `T^{(n)}` in the box.
 
 `Y₂` can be the domain of the second configuration, or the set of all the cubes of `Y₃` which touch
-no cube outside `Y₃`, which contains the boxes of all the components in `Y₃`. -/
+no cube outside `Y₃`, which contains the boxes of all the components in `Y₃`
+(`treatedBox_subset_unionSites_shrink`). -/
 theorem exists_isFirstConfigInBox {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ c > (0 : ℝ), ∃ K₅ ≥ (1 : ℝ), ∀ {C : CubeSystem}, C.L = L → 2 ≤ C.mT → ∀ {n : ℕ}
       {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}

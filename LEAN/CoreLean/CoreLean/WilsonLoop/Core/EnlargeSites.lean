@@ -21,6 +21,8 @@ not recorded as unions of cubes of the grid in which they are enlarged.
 
 * `CoreLean.WilsonLoop.CubeGrid.enlargeSites_unionSites`: on a union of cubes of the grid it is the
   enlargement of the set of cubes.
+* `CoreLean.WilsonLoop.CubeGrid.enlargeSites_unionSites_subset_iff`: `X^{∼k} ⊆ Y` iff the cubes of
+  `X` lie in `Y^{∼-k}`.
 * `CoreLean.WilsonLoop.CubeGrid.distGE_enlargeSites_compl`: `X` is at the distance of `k` sides of
   the cubes from the complement of `X^{∼k}`.
 
@@ -68,6 +70,12 @@ def enlargeSites (k : ℕ) (X : Finset (Site n)) : Finset (Site n) :=
 theorem enlargeSites_unionSites (k : ℕ) (Y : Finset g.Idx) :
     g.enlargeSites k (g.unionSites Y) = g.unionSites (Cubes.enlargeIter k Y) := by
   rw [enlargeSites, meeting_unionSites]
+
+variable {g} in
+/-- `X^{∼k} ⊆ Y`, for unions of cubes, says that the cubes of `X` lie in `Y^{∼-k}`. -/
+theorem enlargeSites_unionSites_subset_iff {k : ℕ} {X Y : Finset g.Idx} :
+    g.enlargeSites k (g.unionSites X) ⊆ g.unionSites Y ↔ X ⊆ Cubes.shrink k Y := by
+  rw [enlargeSites_unionSites, unionSites_subset_unionSites, Cubes.enlargeIter_subset_iff]
 
 theorem subset_enlargeSites (k : ℕ) (X : Finset (Site n)) : X ⊆ g.enlargeSites k X :=
   (subset_unionSites_meeting X).trans (unionSites_mono (Cubes.subset_enlargeIter k _))
