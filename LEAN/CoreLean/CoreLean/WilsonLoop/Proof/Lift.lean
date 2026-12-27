@@ -105,6 +105,18 @@ def siteAt (i : ℕ) : Site n :=
 theorem siteAt_mod (i : ℕ) : C.siteAt (i % C.bonds.length) = C.siteAt i := by
   simp only [siteAt, Nat.mod_mod]
 
+/-- The initial site of the bond `q` (the index read modulo the perimeter) is `x_q`. -/
+theorem site_getElem_mod (q : ℕ) :
+    (C.bonds[q % C.bonds.length]'(Nat.mod_lt _ C.perimeter_pos)).site = C.siteAt q :=
+  rfl
+
+/-- The final site of the bond `q` (the index read modulo the perimeter) is `x_{q+1}`. -/
+theorem plus_getElem_mod (q : ℕ) :
+    (C.bonds[q % C.bonds.length]'(Nat.mod_lt _ C.perimeter_pos)).plus = C.siteAt (q + 1) := by
+  rw [C.plus_getElem _ (Nat.mod_lt _ C.perimeter_pos),
+    C.getElem_congr _ (Nat.mod_add_mod _ _ _)]
+  rfl
+
 /-- The lifted site `x̃_i` lies over the site `x_i`. -/
 theorem cast_liftSite_eq_siteAt [NeZero n] (i : ℕ) :
     (fun μ ↦ ((C.liftSite i μ : ℤ) : ZMod n)) = C.siteAt i :=

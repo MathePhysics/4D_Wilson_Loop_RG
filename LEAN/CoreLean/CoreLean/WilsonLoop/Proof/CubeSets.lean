@@ -45,8 +45,7 @@ scale `k + 1`, the body meets at most `625 (1 + #X_W / L)` cubes of `π_{k+1}`, 
 * `CoreLean.WilsonLoop.TermGroup.cubeSize_le`: [WL] `eq:member-cube-set`, the second bound
   `s(W) ≤ 3000 Λ̄ + 3 · 10⁴ Λ̄ σ(W) / L`.
 * `CoreLean.WilsonLoop.TermGroup.exists_traversal_near_of_mem_cubeSet`: the last statement of
-  [WL] `lem:cube-set-sizes`(i), the distance of the cube set from the traversals of the group
-  (`sorry`).
+  [WL] `lem:cube-set-sizes`(i), the distance of the cube set from the traversals of the group.
 
 ## Implementation notes
 
@@ -362,7 +361,13 @@ theorem cubeSize_le [Finite κ] (hk' : k + 1 ≤ C.k) {m : ℕ} [NeZero m]
 /-- **[WL] `lem:cube-set-sizes`(i), the last statement**: every cube of the cube set of a group of
 the step `k` lies within `max(ext(W) M + 1, 2 Λ (σ(W) + 1) M)` of a traversal of the step `k` in an
 interval of the group, in the units of the scale `k` (`L^k` fine bonds), under the hypotheses of
-`cubeSize_le` (`sorry`). -/
+`cubeSize_le`.  The distance is that of a site of the cube and a site of the traversal, which is
+at least the distance of the closed sets of [WL].  A cube which meets the body lies within
+`ext(W) M L^j` of every traversal of the step `j` of `W`, because the comparison regions contain
+the body (`InsertionGroup.dependenceSet_subset_comparisonRegion`); a cube which meets the window
+of a group on a loop lies within `⌊2 Λ d(W)⌋` fine bonds of an end of a bond of its arc
+(`IsStepLoops.exists_dinf_le_of_mem_placeCubes_extend`); and a cube which meets a bond of a cross
+group contains an end of the bond. -/
 theorem exists_traversal_near_of_mem_cubeSet [Finite κ] (hk' : k + 1 ≤ C.k) {m : ℕ} [NeZero m]
     {h : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m} {Λ : ℝ}
     (hγ : IsStepLoops γ (C.L ^ (k + 1)) m h ℓ Λ (C.L ^ 2 * C.M)) (hX : IsTouchConn W.2.domain)
@@ -372,7 +377,85 @@ theorem exists_traversal_near_of_mem_cubeSet [Finite κ] (hk' : k + 1 ≤ C.k) {
       ∃ y ∈ traversalSites γ (C.L ^ k) 𝔫,
         (dinf x y : ℝ) ≤
           max (W.extent * C.M + 1) (2 * Λ * (W.2.size C.M + 1) * C.M) * C.L ^ k := by
-  sorry
+  classical
+  have : Nonempty κ := ⟨W.2.loops_nonempty.choose⟩
+  have hΛ := hγ.two_le
+  set D := max (W.extent * C.M + 1) (2 * Λ * (W.2.size C.M + 1) * C.M) * C.L ^ k
+  have hLk : (0 : ℝ) < C.L ^ k := by have := C.L_pos; positivity
+  have hext : 0 ≤ W.extent := InsertionGroup.extent_nonneg _ _ _
+  have hD : (W.extent * C.M + 1) * C.L ^ k ≤ D :=
+    mul_le_mul_of_nonneg_right (le_max_left _ _) hLk.le
+  -- the ends of a bond at a place of the group are sites of a traversal of the step `k`
+  have hplace : ∀ p ∈ W.2.places,
+      ∀ y ∈ ({((γ p.1).get p.2).site, ((γ p.1).get p.2).plus} : Finset (Site C.size)),
+        (p.1, (p.2 : ℕ) / C.L ^ k) ∈ W.2.traversalsAt (C.L ^ k) ∧
+          y ∈ traversalSites γ (C.L ^ k) (p.1, (p.2 : ℕ) / C.L ^ k) :=
+    fun p hp y hy ↦ ⟨mem_image_of_mem _ hp, mem_biUnion.2 ⟨p.2, mem_filter.2 ⟨mem_univ _, rfl⟩, hy⟩⟩
+  rcases mem_union.1 hΔ with hB | hw
+  · -- a cube which meets the body: the body lies in the comparison regions
+    obtain ⟨x, hx, rfl⟩ := mem_meeting_iff_exists_cubeOf_eq.1 hB
+    obtain ⟨p, hp⟩ := W.2.places_nonempty
+    set s₀ := (C.groupGrid hk W.1).side / C.M
+    have hs₀ : s₀ = C.L ^ ((W.1 : ℕ) + 1) := (termGroupScale_eq_side_div W).symm
+    have hs₀0 : 0 < s₀ := hs₀ ▸ pow_pos C.L_pos _
+    have hM0 : 0 < C.M := pow_pos C.L_pos _
+    have hdvd : s₀ ∣ C.L ^ k := hs₀ ▸ pow_dvd_pow _ W.1.isLt
+    set 𝔪 := (p.1, (p.2 : ℕ) / s₀)
+    have h𝔪 : 𝔪 ∈ W.2.traversals C.M := mem_image_of_mem _ hp
+    have hbody : W.body ⊆ W.2.comparisonRegion C.M (boxConstant * C.M) 𝔪 :=
+      W.2.dependenceSet_subset_comparisonRegion h𝔪 (by unfold boxConstant; positivity)
+        (calc 8 * C.M ≤ 2916 * C.M * 1 := by omega
+          _ ≤ boxConstant * C.M * s₀ := Nat.mul_le_mul_left _ hs₀0)
+    obtain ⟨y, hy, hxy⟩ := mem_siteNbhd.1 (W.2.extentRadius_spec h𝔪
+      (mem_union_right _ (mem_biUnion.2 ⟨𝔪, h𝔪, hbody hx⟩)))
+    have hlies : TraversalLiesIn s₀ (C.L ^ k) 𝔪 (𝔪.1, 𝔪.2 * s₀ / C.L ^ k) := ⟨rfl, rfl⟩
+    refine ⟨_, W.2.mem_traversalsAt_of_liesIn hs₀0 hdvd h𝔪 hlies, x, mem_sites_cubeOf x, y,
+      traversalSites_subset_of_liesIn γ hs₀0 hdvd hlies hy, ?_⟩
+    -- the extent radius is `ext(W) M L^j ≤ ext(W) M L^k`
+    have hρ : (W.2.extentRadius C.M (boxConstant * C.M) : ℝ) = W.extent * C.M * s₀ := by
+      have h0 : ((C.M * s₀ : ℕ) : ℝ) ≠ 0 := by
+        have := Nat.mul_pos hM0 hs₀0
+        positivity
+      rw [extent, InsertionGroup.extent, mul_assoc, show (C.M : ℝ) * s₀ = (C.M * s₀ : ℕ) by
+        push_cast; ring, div_mul_cancel₀ _ h0]
+    have hs₀k : (s₀ : ℝ) ≤ C.L ^ k := by
+      rw [hs₀]; exact_mod_cast Nat.pow_le_pow_right C.L_pos W.1.isLt
+    calc (dinf x y : ℝ) ≤ W.2.extentRadius C.M (boxConstant * C.M) := by exact_mod_cast hxy
+      _ = W.extent * C.M * s₀ := hρ
+      _ ≤ W.extent * C.M * C.L ^ k := by gcongr
+      _ ≤ (W.extent * C.M + 1) * C.L ^ k := by nlinarith
+      _ ≤ D := hD
+  · by_cases hW : W.2.IsCross
+    · -- a cross group: the cube contains an end of a bond of an interval
+      rw [window, windowPlaces_of_isCross W hW] at hw
+      obtain ⟨q, hq, hΔ⟩ := mem_biUnion.1 hw
+      obtain ⟨y, hy, rfl⟩ : ∃ y ∈ ({((γ q.1).get q.2).site, ((γ q.1).get q.2).plus} :
+          Finset (Site C.size)), (C.pi (k + 1) hk').cubeOf y = Δ := by
+        rcases mem_bondCubes.1 hΔ with h | h
+        · exact ⟨_, mem_insert_self _ _, h.symm⟩
+        · exact ⟨_, mem_insert_of_mem (mem_singleton_self _), h.symm⟩
+      refine ⟨_, (hplace q hq y hy).1, y, mem_sites_cubeOf y, y, (hplace q hq y hy).2, ?_⟩
+      rw [dinf_self, Nat.cast_zero]
+      exact (by positivity : (0 : ℝ) ≤ (W.extent * C.M + 1) * C.L ^ k).trans hD
+    · -- a group on a loop: the cube lies within `2 Λ d(W)` of the arc
+      obtain ⟨I, hI⟩ := W.2.exists_intervals_eq_singleton hW
+      have hIm : I ∈ W.2.intervals := hI ▸ mem_singleton_self I
+      rw [window, windowPlaces_of_intervals_eq_singleton W hW hI] at hw
+      obtain ⟨p, hp, x, hx, y, hy, hxy⟩ :=
+        hγ.exists_dinf_le_of_mem_placeCubes_extend _ I.1 (W.2.len_pos I hIm) _ hw
+      have hp' : (⟨I.1, p⟩ : Σ c, Fin (γ c).length) ∈ W.2.places :=
+        W.2.places_subset_of_mem hIm (CyclicArc.mem_places_mk.2 hp)
+      refine ⟨_, (hplace _ hp' y hy).1, x, hx, y, (hplace _ hp' y hy).2, ?_⟩
+      have hL16 : 16 ≤ C.L := by
+        have : (16 : ℝ) ≤ C.L := by linarith
+        exact_mod_cast this
+      calc (dinf x y : ℝ) ≤ ⌊2 * Λ * W.reach⌋₊ := by exact_mod_cast hxy
+        _ ≤ 2 * Λ * W.reach := Nat.floor_le (by positivity)
+        _ ≤ 2 * Λ * ((W.2.size C.M + 1) * C.M * C.L ^ k) := by
+            gcongr
+            exact W.reach_le_size hX hL16
+        _ = 2 * Λ * (W.2.size C.M + 1) * C.M * C.L ^ k := by ring
+        _ ≤ D := mul_le_mul_of_nonneg_right (le_max_right _ _) hLk.le
 
 end TermGroup
 

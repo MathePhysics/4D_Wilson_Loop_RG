@@ -31,6 +31,7 @@ with the radii `R_t = R₀ (t + 1)` in the units of the scale (`R₀ = C_box M`)
 * `InsertionGroup.reachIndex_spec`, `InsertionGroup.stepReachIndex_spec`,
   `InsertionGroup.extentRadius_spec`: the least numbers have their defining properties.
 * `InsertionGroup.unionSites_domain_subset_comparisonRegion`: `X_W` lies in each comparison region.
+* `InsertionGroup.dependenceSet_subset_comparisonRegion`: so does its dependence set.
 * `InsertionGroup.exists_stepReachIndex_le`: **[WL] `prop:carried-real`(ii)**, "a group `W` of
   the sum has a traversal `𝔫 ⊂ 𝔫'` of the step `k` in its interval … and
   `t^{(k)}_𝔫(W) ≥ t^{(k+1)}_{𝔫'}(W)`", the form of the remark of [WL] `def:dressed-loop`(ii)
@@ -162,6 +163,19 @@ theorem reachIndex_spec {𝔫 : κ × ℕ} (h𝔫 : 𝔫 ∈ W.traversals M) (hR
 theorem unionSites_domain_subset_comparisonRegion {𝔫 : κ × ℕ} (h𝔫 : 𝔫 ∈ W.traversals M)
     (hR : 0 < R₀ * (g.side / M)) : g.unionSites W.domain ⊆ W.comparisonRegion M R₀ 𝔫 :=
   (reachIndex_spec h𝔫 hR).2.trans (siteNbhd_mono le_rfl (by gcongr; omega))
+
+/-- **The dependence set lies in each comparison region** ([WL] `lem:cube-set-sizes`(i): "the
+comparison region at that traversal already contains the whole dependence set",
+`R_{t+1} - R_t ≥ 8 M L^{-j}`): the `ρ`-neighbourhood of the domain lies in the comparison region at
+a traversal of the step in an interval, if `ρ ≤ R₀ (side / M)`. -/
+theorem dependenceSet_subset_comparisonRegion {𝔫 : κ × ℕ} (h𝔫 : 𝔫 ∈ W.traversals M)
+    (hR : 0 < R₀ * (g.side / M)) {ρ : ℕ} (hρ : ρ ≤ R₀ * (g.side / M)) :
+    W.dependenceSet ρ ⊆ W.comparisonRegion M R₀ 𝔫 := by
+  refine (siteNbhd_mono (reachIndex_spec h𝔫 hR).2 le_rfl).trans
+    ((siteNbhd_siteNbhd_subset _ _ _).trans (siteNbhd_mono le_rfl ?_))
+  calc R₀ * (W.reachIndex M R₀ 𝔫 + 1) * (g.side / M) + ρ
+      ≤ R₀ * (W.reachIndex M R₀ 𝔫 + 1) * (g.side / M) + R₀ * (g.side / M) := by omega
+    _ = R₀ * (W.reachIndex M R₀ 𝔫 + 2) * (g.side / M) := by ring
 
 /-- **The reach of a group at a later step**: if the traversal `𝔫` of the later step has sites and
 `R₀ s' > 0`, then `t^{(k)}_𝔫(W) ≥ 1` and the comparison regions of `W` at the traversals of its

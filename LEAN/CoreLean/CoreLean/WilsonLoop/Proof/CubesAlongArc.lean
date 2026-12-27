@@ -1,9 +1,9 @@
 module
 
-public import CoreLean.WilsonLoop.Core.InsertionGroups
+public import CoreLean.WilsonLoop.Core.CyclicArcExtend
 public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 public import CoreLean.WilsonLoop.Proof.CornerCount
-public import CoreLean.WilsonLoop.Proof.Lift
+public import CoreLean.WilsonLoop.Proof.ChordBelowArc
 
 /-!
 # The cubes along an arc of a loop
@@ -29,10 +29,13 @@ of `n` bonds at most `n / M' + 2 n / s(C) + 4`.
   with `K` corners lie in at most `N / M' + 2 (K + 1)` cubes.
 * `CoreLean.WilsonLoop.Loop.card_biUnion_bondCubes_le`: [WL] `lem:cubes-along-arc`, an arc of `N`
   bonds meets at most `N / M' + 2 N / s(C) + 4` cubes.
+* `CoreLean.WilsonLoop.Loop.exists_dinf_le_of_mem_bondCubes_extend`: a cube which meets a bond of
+  an arc extended by `e` positions at each end lies within `e` of an end site of a bond of the arc
+  ([WL] `lem:cube-set-sizes`(i), the window).
 
 ## References
 
-* [WL] `lem:cubes-along-arc`, `prop:loops-on-torus`(v).
+* [WL] `lem:cubes-along-arc`, `prop:loops-on-torus`(v), `lem:cube-set-sizes`.
 -/
 
 @[expose] public section
@@ -196,9 +199,7 @@ index read modulo the perimeter. -/
 theorem bondCubes_getElem_mod (q : ℕ) :
     g.bondCubes (C.bonds[q % C.bonds.length]'(Nat.mod_lt _ C.perimeter_pos)) =
       {g.cubeOf (C.siteAt q), g.cubeOf (C.siteAt (q + 1))} := by
-  have hq := Nat.mod_lt q C.perimeter_pos
-  rw [CubeGrid.bondCubes, C.plus_getElem _ hq, C.getElem_congr _ (Nat.mod_add_mod _ _ _)]
-  rfl
+  rw [CubeGrid.bondCubes, site_getElem_mod, plus_getElem_mod]
 
 omit [NeZero n] in
 /-- **A cube which meets a bond of a loop contains the site of the loop at an end of the
@@ -253,6 +254,49 @@ theorem card_biUnion_bondCubes_le (A : CyclicArc C.bonds.length) :
         push_cast
         rw [mul_div_assoc]
         linarith
+
+/-- **A cube which meets a bond of an extended arc lies near the arc** ([WL]
+`lem:cube-set-sizes`(i), the window): if the arc `A` has a bond, a cube which meets a bond of its
+extension `A.extend e` by `e` positions at each end contains a site within `e` of an end site of a
+bond of `A`. -/
+theorem exists_dinf_le_of_mem_bondCubes_extend {A : CyclicArc C.bonds.length} (hA : 0 < A.len)
+    (e : ℕ) {q : Fin C.bonds.length} (hq : q ∈ (A.extend e).positions) {Δ : g.Idx}
+    (hΔ : Δ ∈ g.bondCubes (C.bonds.get q)) :
+    ∃ p ∈ A.positions, ∃ x ∈ g.sites Δ,
+      ∃ y ∈ ({(C.bonds.get p).site, (C.bonds.get p).plus} : Finset (Site n)),
+        Blocks.dinf x y ≤ e := by
+  set B := A.extend e
+  obtain ⟨i, hi, rfl⟩ := CyclicArc.mem_positions.1 hq
+  -- the cube contains the site `x_{b + i + δ}`, `b` the start of the extension
+  have e1 : C.bonds.get (B.pos i) =
+      C.bonds[((B.start : ℕ) + i) % C.bonds.length]'(Nat.mod_lt _ C.perimeter_pos) := rfl
+  rw [e1, bondCubes_getElem_mod] at hΔ
+  obtain ⟨δ, hδ, hx⟩ : ∃ δ ≤ 1, g.cubeOf (C.siteAt (B.start + i + δ)) = Δ := by
+    rcases mem_insert.1 hΔ with h | h
+    · exact ⟨0, zero_le_one, h.symm⟩
+    · exact ⟨1, le_rfl, (mem_singleton.1 h).symm⟩
+  -- an end `δ'` of a bond `j` of the arc within `e` positions of it
+  have hB : B.len ≤ A.len + 2 * e := A.len_extend_le e
+  obtain ⟨j, hj, δ', hδ', hd⟩ : ∃ j < A.len, ∃ δ' ≤ 1,
+      (i + δ ≤ j + e + δ' ∧ j + e + δ' ≤ i + δ + e) ∨
+        (j + e + δ' ≤ i + δ ∧ i + δ ≤ j + e + δ' + e) := by
+    by_cases h1 : i + δ ≤ e
+    · exact ⟨0, hA, 0, zero_le_one, Or.inl ⟨by omega, by omega⟩⟩
+    by_cases h2 : i + δ < e + A.len
+    · exact ⟨i + δ - e, by omega, 0, zero_le_one, Or.inl ⟨by omega, by omega⟩⟩
+    · exact ⟨A.len - 1, by omega, 1, le_rfl, Or.inr ⟨by omega, by omega⟩⟩
+  have e2 : C.bonds.get (A.pos j) =
+      C.bonds[((B.start : ℕ) + (j + e)) % C.bonds.length]'(Nat.mod_lt _ C.perimeter_pos) := by
+    rw [← A.pos_extend_add e j]
+    rfl
+  refine ⟨A.pos j, CyclicArc.pos_mem_positions hj, _, CubeGrid.mem_sites.2 hx,
+    C.siteAt (B.start + (j + e) + δ'), ?_, ?_⟩
+  · rw [e2, site_getElem_mod, plus_getElem_mod]
+    interval_cases δ' <;> simp
+  · rcases hd with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · exact (C.dinf_siteAt_le (by omega)).trans (by omega)
+    · rw [Blocks.dinf_comm]
+      exact (C.dinf_siteAt_le (by omega)).trans (by omega)
 
 end Loop
 
