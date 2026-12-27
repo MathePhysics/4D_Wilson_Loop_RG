@@ -38,13 +38,6 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-/-- `2 a_i ≤ M R_j a_i`: a layer of cubes of `𝗋_j` is thicker than the blocks of a plaquette. -/
-theorem CubeSystem.two_mul_pow_le_M_mul_R_mul_pow (C : CubeSystem) (i j : ℕ) :
-    2 * C.L ^ i ≤ C.M * C.R j * C.L ^ i :=
-  Nat.mul_le_mul_right _ (C.one_lt_L.trans_le
-    ((Nat.le_self_pow (by have := C.eM₂_add_two_le; omega) _).trans
-      (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _))))
-
 namespace Label
 
 variable {N : ℕ} {G : GaugeGroup N} {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}

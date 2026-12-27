@@ -18,6 +18,9 @@ them, for the margins of the steps: `L` cubes of `𝗌_j` fit in the side of a c
 * `CoreLean.WilsonLoop.CubeSystem.mul_s_side_le_r_side`: `L s ≤ M R_j a_j`.
 * `CoreLean.WilsonLoop.CubeSystem.mul_pow_mul_pow_le_m_side`: `c M_c a_j ≤ m` for `M_c ≤ M₂`
   and `c ≤ R_j`.
+* `CoreLean.WilsonLoop.CubeSystem.two_mul_pow_mul_pow_le_M_mul_R_mul_pow`,
+  `CoreLean.WilsonLoop.CubeSystem.two_mul_pow_le_M_mul_R_mul_pow`: `2 M_c a_i ≤ M R_j a_i` for
+  `M_c < M`, and `2 a_i ≤ M R_j a_i`.
 * `CoreLean.WilsonLoop.CubeSystem.margin_add_s_side_add_m_side_le_r_side`: the margin of a step,
   `(2 M₂ R_j + 21 M_c + 3) a_j + (s - 1)/2 + 2 m ≤ M R_j a_j`.
 * `CoreLean.WilsonLoop.CubeSystem.minimalDepth_le_r_side`: the depth `t_j` of the domain `Ω_j(X)`
@@ -64,6 +67,20 @@ theorem mul_pow_mul_pow_le_m_side (hj : j ≤ C.k) {e c : ℕ} (he : e ≤ C.eM�
   calc c * (C.L ^ e * C.L ^ j) = C.L ^ e * c * C.L ^ j := by ring
     _ ≤ C.L ^ C.eM₂ * C.R j * C.L ^ j :=
       Nat.mul_le_mul_right _ (Nat.mul_le_mul (Nat.pow_le_pow_right C.L_pos he) hc)
+
+/-- `2 M_c a_i ≤ M R_j a_i` for `M_c = L^e < M`: a layer of cubes of `𝗋_j` is thicker than two
+blocks of the size `M_c` of the scale `i`. -/
+theorem two_mul_pow_mul_pow_le_M_mul_R_mul_pow {e : ℕ} (he : e < C.eM) (i j : ℕ) :
+    2 * C.L ^ e * C.L ^ i ≤ C.M * C.R j * C.L ^ i := by
+  refine Nat.mul_le_mul_right _ (le_trans ?_ (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _)))
+  refine le_trans ?_ (Nat.pow_le_pow_right C.L_pos he)
+  rw [Nat.pow_succ']
+  exact Nat.mul_le_mul_right _ C.one_lt_L
+
+/-- `2 a_i ≤ M R_j a_i`: a layer of cubes of `𝗋_j` is thicker than the blocks of a plaquette. -/
+theorem two_mul_pow_le_M_mul_R_mul_pow (i j : ℕ) : 2 * C.L ^ i ≤ C.M * C.R j * C.L ^ i := by
+  simpa using C.two_mul_pow_mul_pow_le_M_mul_R_mul_pow (e := 0)
+    (by have := C.eM₂_add_two_le; omega) i j
 
 /-- **The margin of a step** (Core, the proof of `prop:boundary-change`(i), `def:parameters`):
 for `M_c = L^e ≤ M₂` and `R_j ≥ 50`,

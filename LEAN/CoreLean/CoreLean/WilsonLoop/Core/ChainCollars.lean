@@ -213,16 +213,9 @@ theorem AreSmallOld.enlargeSites_inter_chainOuterRegion_subset {ℓ : Label C n}
   by_contra hyX
   have hhn := (h𝒳 X hX).oldOrder_lt
   have hd := distGE_oldNbhd (ℓ := ℓ) (X := X) hhn 0 1 x hxX y (mem_compl.2 (by simpa using hyX))
-  have hside : 2 * C.L ^ eMc ≤ C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1) := by
-    have h₁ : C.L ^ (eMc + 1) ≤ C.M := Nat.pow_le_pow_right C.L_pos (by omega)
-    have h₂ : 0 < C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1) := by
-      unfold CubeSystem.R; have := C.L_pos; positivity
-    have h₃ := C.three_le_L
-    rw [mul_assoc]
-    refine le_trans ?_ (Nat.le_mul_of_pos_right _ h₂)
-    refine le_trans ?_ h₁
-    rw [pow_succ, mul_comm]
-    exact Nat.mul_le_mul_left _ (by omega)
+  have hside : 2 * C.L ^ eMc ≤ C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1) :=
+    (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _)).trans
+      (C.two_mul_pow_mul_pow_le_M_mul_R_mul_pow (by omega) _ _)
   have hpos := pow_pos C.L_pos eMc
   rw [Scales.grid_side] at hxy
   omega
