@@ -321,8 +321,8 @@ def MinimiserConstants.IsBoxPairConstants {r : ℝ} {L : ℕ} (K : MinimiserCons
 
 /-- **`prop:box-pair`** (Core, the box at a pair): let `K` be numbers of `thm:minimiser` at which
 its conclusion holds, `Kd` numbers at which `lem:support-moved-minimiser` holds
-(`HasSupportMovedMinimiser`), `Pn` numbers of `thm:propagators`, `M_c ≥ L R₂ M₁`, `c₉`, `B₈` numbers
-of `prop:free-data`, and `c₁₀`, `C₁₄` numbers of `prop:box-general`(i). There are `0 < c₁₀' ≤ c₁₀`,
+(`HasSupportMovedMinimiser`), `M_c ≥ L R₂ M₁`, `c₉`, `B₈` numbers of
+`prop:free-data`, and `c₁₀`, `C₁₄` numbers of `prop:box-general`(i). There are `0 < c₁₀' ≤ c₁₀`,
 `c₁₄ > 0` and `C₂₄ ≥ 1` with the conclusion of the proposition
 (`MinimiserConstants.IsBoxPairConstants`).
 
@@ -334,15 +334,14 @@ of `prop:free-data`, and `c₁₀`, `C₁₄` numbers of `prop:box-general`(i). 
   here, have a smaller `c₁₀` too. -/
 theorem HasSupportMovedMinimiser.exists_boxPairProperty {r : ℝ} {hr : G.IsLogRadius r}
     {hG : G.LieInput} {L : ℕ} (hL28 : 28 ≤ L) {K : MinimiserConstants G r L}
-    (hK : K.IsMinimalOrbit hr hG) (Pn : PropagatorNumbers L K.R₂) {Kd : BackgroundFieldNumbers}
+    (hK : K.IsMinimalOrbit hr hG) {Kd : BackgroundFieldNumbers}
     (hS : HasSupportMovedMinimiser K hr hG Kd) {eMc : ℕ} (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
     {c₉ B₈ c₁₀ C₁₄ : ℝ} (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) :
     ∃ c₁₀' c₁₄ C₂₄ : ℝ, 0 < c₁₀' ∧ c₁₀' ≤ c₁₀ ∧ 0 < c₁₄ ∧ 1 ≤ C₂₄ ∧
       K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄ := by
-  obtain ⟨c, C', hcle, -, hb', hl⟩ :=
-    (hS.hasSupportBackgroundField Pn).exists_isBoxLandauConstants hL28 hK hMc hc.one_le hb
-  obtain ⟨a₀, ha₀, ha₀', H₀⟩ := hS.exists_isBoxPairCentreAt hL28 hK Pn hMc hc hb'
+  obtain ⟨c, C', hcle, -, hb', hl⟩ := hS.exists_isBoxLandauConstants hL28 hK hMc hc.one_le hb
+  obtain ⟨a₀, ha₀, ha₀', H₀⟩ := hS.exists_isBoxPairCentreAt hL28 hK hMc hc hb'
   obtain ⟨a₁, b₁, D₁, ha₁, -, hb₁, hD₁, H₁⟩ := hb'.exists_boxPairBackground_near hc
   obtain ⟨a₂, b₂, D₂, ha₂, -, hb₂, hD₂, H₂⟩ := hl.exists_boxPairConfig_near hMc hb' hc
   obtain ⟨a₃, b₃, D₃, ha₃, -, hb₃, hD₃, H₃⟩ := hl.exists_boxPairForm_near hMc hb' hc

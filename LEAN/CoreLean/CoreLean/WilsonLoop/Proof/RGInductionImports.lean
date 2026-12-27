@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.AverageChainRule
 public import CoreLean.WilsonLoop.Core.BoxDenominatorExtension
 public import CoreLean.WilsonLoop.Core.BoxGaugeCovariance
+public import CoreLean.WilsonLoop.Core.BoxGaugeAt
 public import CoreLean.WilsonLoop.Core.BoxGeneralLandau
 public import CoreLean.WilsonLoop.Core.BoxPairCentreExists
 public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
@@ -69,6 +70,8 @@ public import CoreLean.WilsonLoop.Core.LabelNumbers
 public import CoreLean.WilsonLoop.Core.LandauFamilyGauge
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
 public import CoreLean.WilsonLoop.Core.LastTestsSupports
+public import CoreLean.WilsonLoop.Core.LastTestsExists
+public import CoreLean.WilsonLoop.Core.LastTestsSmall
 public import CoreLean.WilsonLoop.Core.LayerGain
 public import CoreLean.WilsonLoop.Core.LayerLiftTrivial
 public import CoreLean.WilsonLoop.Core.LinkRestriction
@@ -76,6 +79,7 @@ public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains
 public import CoreLean.WilsonLoop.Core.LumpedActionReal
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
+public import CoreLean.WilsonLoop.Core.NearOldRegion
 public import CoreLean.WilsonLoop.Core.OldOperationComponents
 public import CoreLean.WilsonLoop.Core.OldOperationMarks
 public import CoreLean.WilsonLoop.Core.OldRegionField
@@ -124,6 +128,7 @@ public import CoreLean.WilsonLoop.Core.WeightedDistancePaths
 public import CoreLean.WilsonLoop.Core.WilsonTail
 public import CoreLean.WilsonLoop.Core.WilsonTailBox
 public import CoreLean.WilsonLoop.Core.WilsonTailRestriction
+public import CoreLean.WilsonLoop.Core.WilsonBasePlaquettes
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Linkings
 public import CoreLean.WilsonLoop.Proof.BoxPairNumbers

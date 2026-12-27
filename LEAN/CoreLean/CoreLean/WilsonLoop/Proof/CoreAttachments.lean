@@ -679,7 +679,7 @@ theorem coreAttachments : True := by
   have _ := @CubeTestParams.IsFreeDataFamily.eq
   -- the background of the box in the Landau gauge (prop:box-general(iii)): for the
   -- numbers of the box, and the values in G of the gauge transformation of the move
-  have _ := @HasSupportBackgroundField.exists_isBoxLandauConstants
+  have _ := @HasSupportMovedMinimiser.exists_isBoxLandauConstants
   have _ := @CubeTestParams.IsLandauSetting.moveGauge_boxForm_mem
   have _ := @CubeTestParams.boxPairBackground_of_rows_eq
   have _ := @CubeTestParams.IsBoxPairCentre.boxPairConfig_eq
@@ -726,6 +726,16 @@ theorem coreAttachments : True := by
   have _ := @Label.IsSmallOld.norm_wilsonCouplingError_le
   have _ := @Label.isWilsonData_one
   have _ := @MinimiserConstants.exists_norm_wilsonBox_sub_le
+  -- the tests of the box imply the last tests (prop:last-tests), whose conditions hold at small
+  -- couplings (lem:last-tests-conditions)
+  have _ := @MinimiserConstants.eventually_exists_isLastTestsConstants
+  have _ := @MinimiserConstants.IsLastTestsConstants.exists_cascadeFunction_eq_one
+  -- on `T^r_0` and `𝐁_0` the reference field of the box at a pair, at the centre, is `V_0`
+  have _ := @Label.IsBoxPairCentreAt.boxPairReferenceAt_eq_boxReferenceData
+  -- the last stage against the background of the box away from the old region (prop:last-tests,
+  -- eq:wilson-base-plaquettes)
+  have _ := @HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_zero_le
+  have _ := @Label.DenominatorHyp.plaqDev_boxMinimiserAt_le
   trivial
 
 end CoreLean.WilsonLoop

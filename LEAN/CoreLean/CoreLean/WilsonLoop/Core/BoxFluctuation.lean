@@ -85,11 +85,12 @@ off `Λ_X`, the class of `u₀`.
 
 * **The reference data and `u₀`.**  The objects are functions of the data `W = V^{(N)}` and of
   reference data `W₀`, of which only the values on `T^r_0` and `𝐁₀` are read
-  (`IsSmallOld.boxFluctuationTest_congr`); the Core's are `W₀ = (M^i(U^♮_0))_i`.  The gauge
-  transformation `u₀` of `prop:box-background`(iv) is not formalised: `χ'` does not change when
-  the field is transformed by a gauge transformation trivial off `Λ_X` before the averages are
-  taken (`IsSmallOld.boxFluctuationTest_averages_gauge`, in `Core/BoxFluctuationEnds.lean`), so
-  that it can be formed with `W₀ = (M^i(U^r_0))_i` (`Data.averages`).
+  (`IsSmallOld.boxFluctuationTest_congr`); the Core's are `W₀ = (M^i(U^♮_0))_i`,
+  `Label.boxReferenceData` in `Core/OperationFactors.lean`, with the gauge transformation `u₀` of
+  `prop:box-background`(iv).  `χ'` does not depend on `u₀`: it does not change when the field is
+  transformed by a gauge transformation trivial off `Λ_X` before the averages are taken
+  (`IsSmallOld.boxFluctuationTest_averages_gauge`, in `Core/BoxFluctuationEnds.lean`).  The test
+  `χ_{h,1/2}` does.
 * **The gauge of (iv)** is defined by its characterisation (`IsBoxTreeGauge`): the transformation
   which is trivial off the points of the layers in `P_0 \ P_{N+1}` and after which the data equal
   the reference data on `T^r_0`; where it is not unique the junk value is `1`.  It exists and is

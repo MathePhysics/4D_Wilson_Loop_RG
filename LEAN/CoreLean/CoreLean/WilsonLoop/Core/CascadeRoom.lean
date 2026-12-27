@@ -268,6 +268,20 @@ theorem cascadeMarks_nonempty_iff :
         exact hX.cascadeMarks_of_baseOrder_lt hj h₁ h₂ hxX h₃ h₄ h ▸ singleton_nonempty _
     · exact hX.cascadeMarks_of_mem_reducedRegion h₁ h₂ h₃ h₄ ▸ singleton_nonempty _
 
+/-- **A site of `X` outside the set below the regions of the index `l`** lies in the domain `Ω''_l`
+of the `m`-th sequence, `h ≤ l ≤ h + m`. -/
+theorem mem_stageΩ_of_notMem_cascadeInner {l : ℕ} (hl : P.oldOrder n ≤ l)
+    (hlj : l ≤ P.oldOrder n + m) (hxX : x ∈ (C.pi n ℓ.ord_le).unionSites X)
+    (hxW : x ∉ ℓ.oldNbhd X (P.oldOrder n) 1) (h : x ∉ ℓ.cascadeInner P X l) :
+    x ∈ ℓ.stageΩ P.toOperationParams X m l := by
+  rw [stageΩ_of_le hlj]
+  rcases hl.eq_or_lt with rfl | hl
+  · rw [reducedΩ_of_le_oldOrder le_rfl]
+    by_contra hxh
+    exact hxW (oldNbhd_mono zero_le_one (hX.sdiff_Ω_oldOrder_subset (mem_sdiff.2 ⟨hxX, hxh⟩)))
+  · rw [cascadeInner_of_oldOrder_lt hl] at h
+    exact (mem_reducedΩ_iff_of_mem_unionSites hl hxX).2 h
+
 /-! ### The room of the thresholds -/
 
 /-- **The room at a site** (Core, the proof of `prop:preparatory-tests`, "The numbers of the
@@ -285,20 +299,10 @@ theorem exists_cascadeMarks_succ_add_le (hL : 28 ≤ C.L) (hm : P.oldOrder n + m
   have hβ := P.β_pos
   have hβ' := P.β_le
   obtain ⟨hxX, hxΩ, hxW⟩ := hX.cascadeMarks_nonempty_iff.1 hx
-  -- the layer: a site of `X \ Z''_l` lies in `Ω''_l`
-  have hΩ {l : ℕ} (hl : P.oldOrder n ≤ l) (hlj : l ≤ P.oldOrder n + m)
-      (h : x ∉ ℓ.cascadeInner P X l) : x ∈ ℓ.stageΩ P.toOperationParams X m l := by
-    rw [stageΩ_of_le hlj]
-    rcases hl.eq_or_lt with rfl | hl
-    · rw [reducedΩ_of_le_oldOrder le_rfl]
-      by_contra hxh
-      exact hxW (oldNbhd_mono zero_le_one (hX.sdiff_Ω_oldOrder_subset (mem_sdiff.2 ⟨hxX, hxh⟩)))
-    · rw [cascadeInner_of_oldOrder_lt hl] at h
-      exact (mem_reducedΩ_iff_of_mem_unionSites hl hxX).2 h
   rcases notMem_cascadeInner_or_exists (m := m) hxW with hxj | ⟨i, hi, hij, hxi, hxi'⟩
   swap
   · -- the layers `i < j`
-    refine ⟨i, hi, hij.le, hΩ hi hij.le hxi', ?_, ?_⟩
+    refine ⟨i, hi, hij.le, hX.mem_stageΩ_of_notMem_cascadeInner hi hij.le hxX hxW hxi', ?_, ?_⟩
     · rw [stageΩ_of_le hij, mem_reducedΩ_iff_of_mem_unionSites (by omega) hxX, not_not]
       exact hxi
     rw [hX.cascadeMarks_of_mem_reducedRegion hi hij hxi hxi',
@@ -318,7 +322,9 @@ theorem exists_cascadeMarks_succ_add_le (hL : 28 ≤ C.L) (hm : P.oldOrder n + m
       rw [pow_succ _ (k + 1), pow_succ]
       linarith
   -- the layer `j`
-  refine ⟨_, le_self_add, le_rfl, hΩ le_self_add le_rfl hxj, by rwa [stageΩ_of_gt (by omega)], ?_⟩
+  refine ⟨_, le_self_add, le_rfl,
+    hX.mem_stageΩ_of_notMem_cascadeInner le_self_add le_rfl hxX hxW hxj,
+    by rwa [stageΩ_of_gt (by omega)], ?_⟩
   rw [Nat.sub_self, pow_zero, mul_one]
   have hn₀ := hX.isActive.baseOrder_add_one_lt
   by_cases hxZ : x ∈ ℓ.reducedRegion P.toOperationParams X (P.oldOrder n + m + 1)

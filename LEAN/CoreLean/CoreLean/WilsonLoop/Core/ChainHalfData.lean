@@ -3,7 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.BoxBackground
 public import CoreLean.WilsonLoop.Core.BoxTreeGauge
 public import CoreLean.WilsonLoop.Core.ChainCutRegularData
-public import CoreLean.WilsonLoop.Core.RegularDataPerturbation
 public import CoreLean.WilsonLoop.Core.SmallerSupport
 public import CoreLean.WilsonLoop.Core.ThirdConfigDomains
 
@@ -23,14 +22,9 @@ operation, which this file derives from the function under the operation and fro
   others has small plaquettes in `X`.
 
 **The data `D_h`.**  The test `f_{h,1/2}` is finite only if the data `D_h` are regular with `a_⋆`,
-and the Core reads the hypothesis off this condition.  In the library the test is formed with the
-reference data `W₀ = M(U^r_0)` without the gauge transformation `u₀` of `prop:box-pair`(i), while in
-the chain the data `V` are equal to `W₀^{u₀}` on the tree `T^r_0`.  So `V` is the transform of the
-data in the test by `u₀` at the points of the layers of the box, and by `1` elsewhere
-(`IsSmallOld.boxGaugedData_gauge_boxVerticesGauge`).  The points of the layers do not lie in
-`W_h^{∼1}`; hence the two sets of data `D_h` differ only on the bonds of `T^{(h)}` with one end in
-`W_h^{∼1}` and the other in `W_h^{∼2} \ W_h^{∼1}`, by at most `ϑ` if `u₀` is within `ϑ` of `1` at
-these points, and the data of the chain are regular with `a_⋆ + 4 ϑ`.
+and the hypothesis is this condition: the test is formed with the reference data `V_0`, and in the
+chain the data are equal to `V_0` on the tree `T^r_0`, so that they are in the gauge of
+`def:box-fluctuation`(iv) already (`IsSmallOld.boxGaugedData_eq_self`).
 
 ## Main statements
 
@@ -72,88 +66,24 @@ variable {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} {𝔫 : Sta
   (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
 include hX hL
 
-/-- **The data `D_h` under a gauge transformation equal to `1` on `W_h^{∼1}`** (Core,
-`def:box-fluctuation`(v)): if `t` is within `ϑ` of `1` at the points of `T^{(h)}` in
-`W_h^{∼2} \ W_h^{∼1}`, and the data `D_h` of `W` are regular on `W_h^{∼3}` with the constant `a`,
-then those of `W^t` are regular with `a + 4 ϑ`.  A bond of the layers which leaves `W_h^{∼1}` is a
-bond of `T^{(h)}` (`eq_oldOrder_of_mem_layerBonds_boxHalfSeq`), the last scale of the sequence. -/
-theorem isRegularData_boxHalfData_gauge {W : Data G C.toScales} {t : Site C.size → G.carrier}
-    {a ϑ : ℝ} (hϑ : 0 ≤ ϑ) (ht : ∀ x ∈ ℓ.oldNbhd X (P.oldOrder n) 1, t x = 1)
-    (htϑ : ∀ (hh : P.oldOrder n ≤ C.k) (y : Site (C.cellNum (P.oldOrder n))),
-      (C.cells _ hh).centre y ∈ ℓ.oldNbhd X (P.oldOrder n) 2 \ ℓ.oldNbhd X (P.oldOrder n) 1 →
-        ‖(((t ((C.cells _ hh).centre y) : G.carrier) : GLN) : Mat) - 1‖ ≤ ϑ)
-    (h : IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
-      (ℓ.boxHalfData P X W) a) :
-    IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
-      (ℓ.boxHalfData P X (W.gauge t)) (a + 4 * ϑ) := by
-  have hΩ : (ℓ.boxHalfSeq P X 𝔫).Ω (P.oldOrder n + 1) = ∅ :=
-    DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self _)
-  refine h.add_four_mul_of_bondDeviation_le 𝔫.two_mul_L_le_mul_pow_eMc
-    (DomainSeq.containsPlaquetteBlocks_of_isUnion _
-      (isUnion_cells_oldNbhd_oldOrder P.toOperationParams 3) hΩ) hΩ hϑ
-    (fun i hi hih b hb _ _ ↦ ?_) fun hi b _ _ _ ↦ ?_
-  · by_cases hm : b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)
-    · have key (z) (hz : z ∈ bondEnds b) : t ((C.cells i hi).centre z) = 1 :=
-        ht _ (not_not.1 fun hzW ↦
-          hih.ne (hX.eq_oldOrder_of_mem_layerBonds_boxHalfSeq hL hi hb hm hz hzW).1)
-      rw [boxHalfData_of_mem hi hm, boxHalfData_of_mem hi hm, Data.gauge_apply_of_le _ _ hi]
-      simp only [GField.gauge, key _ (Sym2.mem_mk_left _ _), key _ (Sym2.mem_mk_right _ _),
-        one_mul, inv_one, mul_one]
-    · rw [boxHalfData_of_notMem hi hm, boxHalfData_of_notMem hi hm]
-  · by_cases hm : b ∈ C.bondsMeeting _ hi (ℓ.oldNbhd X (P.oldOrder n) 1)
-    swap
-    · rw [bondDeviation_congr (V' := 1) (W' := 1) (boxHalfData_of_notMem hi hm)
-        (boxHalfData_of_notMem hi hm), bondDeviation_self]
-      exact zero_le
-    obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1
-      (bondsMeeting_oldNbhd_subset_bondsWithin hi (Nat.le_succ _) 1 hm)
-    have h1 (x) (hx : x ∈ ℓ.oldNbhd X (P.oldOrder n) 1) :
-        ‖(((t x : G.carrier) : GLN) : Mat) - 1‖ = 0 := by simp [ht x hx]
-    have key (z : Site (C.cellNum (P.oldOrder n)))
-        (hz : (C.cells _ hi).centre z ∈ ℓ.oldNbhd X (P.oldOrder n) 2) :
-        ‖(((t ((C.cells _ hi).centre z) : G.carrier) : GLN) : Mat) - 1‖ ≤ ϑ := by
-      by_cases hz₁ : (C.cells _ hi).centre z ∈ ℓ.oldNbhd X (P.oldOrder n) 1
-      · exact (h1 _ hz₁).trans_le hϑ
-      · exact htϑ hi z (mem_sdiff.2 ⟨hz, hz₁⟩)
-    rw [bondDeviation_congr ((boxHalfData_of_mem hi hm).trans
-      (congrFun₂ (Data.gauge_apply_of_le W t hi) _ _)) (boxHalfData_of_mem hi hm)]
-    refine (bondDeviation_gauge_self_le _ _ b).trans (ENNReal.ofReal_le_ofReal ?_)
-    rcases Scales.mem_bondsMeeting.1 hm with h' | h'
-    · exact (add_le_add (h1 _ h').le (key _ h₂)).trans_eq (zero_add _)
-    · exact (add_le_add (key _ h₁) (h1 _ h').le).trans_eq (add_zero _)
-
-/-- **The data `D_h` of the data in the gauge of the boxes are regular where the test `χ_{h,1/2}`
-does not vanish** (Core, the proof of `prop:chain-regular`, "The four sets of data", with
-`def:box-fluctuation`(iv), (v)).  Let `W₀` be the reference data of the box, `u` a gauge
-transformation equal to `1` off `Λ_X`, and `W` data equal to `W₀^u` on `T^r_0`; let `u` be within
-`ϑ` of `1` at the points of `T^{(h)}` in `W_h^{∼2} \ W_h^{∼1}`.  Then the data `D_h` of `W` are
-regular on `W_h^{∼3}` with the constant `a_⋆ + 4 ϑ`: the hypothesis `hh` of
-`AreSmallOld.isRegularData_chainCutData`.
-
-In the Core the test is formed with `W` itself and the constant is `a_⋆`.  In the library it is
-formed with the data in the gauge of (iv) for `W₀`, which are `W` transformed by `u⁻¹` at the points
-of the layers of the box. -/
+omit [NeZero N] in
+/-- **The data `D_h` of data in the gauge of the boxes are regular where the test `χ_{h,1/2}` does
+not vanish** (Core, the proof of `prop:chain-regular`, "The four sets of data", with
+`def:box-fluctuation`(iv), (v)).  Let `W₀` be the reference data of the box, and `W` data equal to
+`W₀` on `T^r_0`.  Then the test is formed with `W` itself, and the data `D_h` of `W` are regular on
+`W_h^{∼3}` with the constant `a_⋆`: the hypothesis `hh` of `AreSmallOld.isRegularData_chainCutData`.
+-/
 theorem isRegularData_boxHalfData_of_boxHalfFactor_ne_zero (hε : 𝔫.ε (P.oldOrder n) ≠ ⊤)
-    {R : SignedPerm (Fin 4)} {W₀ W : Data G C.toScales} {u : Site C.size → G.carrier} {ϑ : ℝ}
-    (hϑ : 0 ≤ ϑ) (hu : ∀ x ∉ ℓ.treatedBox P.toOperationParams X, u x = 1)
+    {R : SignedPerm (Fin 4)} {W₀ W : Data G C.toScales}
     (hW : ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.boxTree P.toOperationParams X R i hi,
-      W i b.1 b.2 = W₀.gauge u i b.1 b.2)
-    (huϑ : ∀ (hh : P.oldOrder n ≤ C.k) (y : Site (C.cellNum (P.oldOrder n))),
-      (C.cells _ hh).centre y ∈ ℓ.oldNbhd X (P.oldOrder n) 2 \ ℓ.oldNbhd X (P.oldOrder n) 1 →
-        ‖(((u ((C.cells _ hh).centre y) : G.carrier) : GLN) : Mat) - 1‖ ≤ ϑ)
+      W i b.1 b.2 = W₀ i b.1 b.2)
     (h : ℓ.boxHalfFactor P X 𝔫 R W₀ W ≠ 0) :
     IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
-      (ℓ.boxHalfData P X W) (P.aStar + 4 * ϑ) := by
+      (ℓ.boxHalfData P X W) P.aStar := by
   have hreg : ℓ.IsBoxHalfRegular P X 𝔫 (ℓ.boxGaugedData P.toOperationParams X R W₀ W) :=
     not_not.1 fun h' ↦ h (boxHalfFactor_of_not_isBoxHalfRegular hε h')
-  rw [← hX.boxGaugedData_gauge_boxVerticesGauge hL hu hW]
-  refine hX.isRegularData_boxHalfData_gauge hL hϑ
-    (fun x hx ↦ boxVerticesGauge_of_notMem fun hx' ↦
-      (mem_sdiff.1 (hX.boxVertices_subset hx')).2 hx) (fun hh y hy ↦ ?_) hreg.1
-  by_cases hyV : (C.cells _ hh).centre y ∈ ℓ.boxVertices P.toOperationParams X
-  · rw [boxVerticesGauge_of_mem hyV]
-    exact huϑ hh y hy
-  · simpa [boxVerticesGauge_of_notMem hyV] using hϑ
+  rw [hX.boxGaugedData_eq_self hL hW] at hreg
+  exact hreg.1
 
 end IsSmallOld
 

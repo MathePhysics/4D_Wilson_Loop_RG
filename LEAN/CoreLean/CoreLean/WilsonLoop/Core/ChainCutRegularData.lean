@@ -37,9 +37,8 @@ others lie in one component `X`, and there are the three cases of the Core.
 
 The bound of the data `D_h` is a hypothesis (`hh` of `isRegularData_chainCutData`), at the data `V`
 of the statement.  The Core has these data in the gauge of `def:box-fluctuation`(iv), and reads the
-bound off the test of `def:box-fluctuation`(v).  In the library this test is formed with the
-reference field of the box without the gauge transformation `u₀`, so that for `V` in the gauge of
-the boxes the bound is not literally the condition of the test.
+bound off the test of `def:box-fluctuation`(v); so does
+`IsSmallOld.isRegularData_boxHalfData_of_boxHalfFactor_ne_zero`.
 
 ## References
 

@@ -93,6 +93,8 @@ structure IsSmallOld.IsBoxAt {X : Finset (C.pi n ℓ.ord_le).Idx}
   isBoxPairCentreAt : ℓ.IsBoxPairCentreAt P X 𝔫 R s z B₃
   /-- The gauge transformation of the gauged move of `1` by the form of `z` has values in `G`. -/
   isMoveGaugeReal : 𝔫.cubeTest.IsMoveGaugeReal n ℓ.ord_le (ℓ.treatedBox P.toOperationParams X) z
+  /-- The gauge transformation of the reference data `V_0` is the Core's `u₀` at `z`. -/
+  isBoxGaugeAt : ℓ.IsBoxGaugeAt P X 𝔫 z
   /-- The outer field of `z` is `Vt` on the bonds with no end in the box. -/
   outer_mem : z.outer ∈ GField.extensions (ℓ.treatedBoxBonds P X) Vt
   /-- The bounds of `prop:box-pair` at the outer field of `z`. -/
@@ -234,38 +236,25 @@ end IsInGaugeOfBoxes
 /-! ### The transformation into the gauge of the boxes -/
 
 /-- **The data of a term are brought into the gauge of the boxes** (Core, the proof of
-`prop:chain-regular`, "The four sets of data" and "The gauge"): there are `c > 0` and `C' ≥ 1`,
-which depend on `G` and `L` only, with the following property.  Let every treated component have a
-box at the field `Vt` with `ϑ ≤ c`, and let `V` be a field of the label for which `V^{(N)}` is `Vt`
-on the bonds in the component with no end in the box and `Π^Θ_X` does not vanish, and `V''` is
-regular with a constant `a ≥ a_⋆ + C' ϑ`.  Then there is a transformation `v` into the gauge of the
-boxes, which does not change `Π^Θ_X` (`IsGaugeOfBoxes`), and the data `V^v` are in this gauge, with
-the same boxes, and regular with `a` (`IsInGaugeOfBoxes`). -/
-theorem exists_isInGaugeOfBoxes {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
-    ∃ c C' : ℝ, 0 < c ∧ 1 ≤ C' ∧ ∀ {K : MinimiserConstants G r L} {c₀ : ℝ},
-      K.IsStageFieldConstant hr hG c₀ → ∀ {eMc : ℕ} {C : CubeSystem} {𝔫 : StageNumbers C G} {n : ℕ}
-      {ℓ : Label C n} {P : ROperationParams} {ρ : ℓ.RChoice}
-      (hρ : ρ.TreatsSmallOld P.toOperationParams) (hL : 28 ≤ C.L),
-      K.IsStageSetting hr hG eMc c₀ 𝔫 P n → 𝔫.ε (P.oldOrder n) ≠ ⊤ →
-      ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s B₃ ϑ εp εb α a : ℝ}
-        {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G} {Vt : GField G (C.cellNum n)},
-      (∀ X (hX : X ∈ ρ.treated),
-        (hρ X hX).IsBoxAt hL 𝔫 (R X) s B₃ ϑ εp εb α (z X) Vt) → ϑ ≤ c → P.aStar + C' * ϑ ≤ a →
-      ∀ {V : Data G C.toScales}
-        {Θ : Finset (C.pi n ℓ.ord_le).Idx → (j : ℕ) → Form1 N (C.cellNum j)},
-      (∀ X ∈ ρ.treated, ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-        (ℓ.treatedBox P.toOperationParams X), Vt b.1 b.2 =
-          ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth n b.1 b.2) →
-      (∀ X (hX : X ∈ ρ.treated),
-        (hρ X hX).operationGaugeProduct hL 𝔫 (R X) s V (Θ X) ≠ 0) →
-      IsRegularData 𝔫.cubeTest.hr (AreSmallOld.chainOldSeq hρ hL) ℓ.supportPlus
-        (ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V) a →
-      ∃ v : Site C.size → G.carrier, IsGaugeOfBoxes hρ hL 𝔫 R s z V Θ v ∧
-        IsInGaugeOfBoxes hρ hL 𝔫 R s B₃ ϑ εp εb α z Vt (V.gauge v) a := by
-  obtain ⟨c, C', hc, hC', H⟩ := IsSmallOld.exists_isRegularData_boxHalfData_stageData hr hG L
-  refine ⟨c, C', hc, hC', ?_⟩
-  intro K c₀ hc₀ eMc C 𝔫 n ℓ P ρ hρ hL hS hε R s B₃ ϑ εp εb α a z Vt hbox hϑ ha V Θ hVt hΘ hV
-  have hCL := hS.minimiserSetting.L_eq
+`prop:chain-regular`, "The four sets of data" and "The gauge").  Let every treated component have a
+box at the field `Vt`, and let `V` be a field of the label for which `V^{(N)}` is `Vt` on the bonds
+in the component with no end in the box and `Π^Θ_X` does not vanish, and `V''` is regular with a
+constant `a ≥ a_⋆`.  Then there is a transformation `v` into the gauge of the boxes, which does not
+change `Π^Θ_X` (`IsGaugeOfBoxes`), and the data `V^v` are in this gauge, with the same boxes, and
+regular with `a` (`IsInGaugeOfBoxes`). -/
+theorem exists_isInGaugeOfBoxes {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ}
+    {K : MinimiserConstants G r L} {c₀ : ℝ} (hc₀ : K.IsStageFieldConstant hr hG c₀) {eMc : ℕ}
+    (hS : K.IsStageSetting hr hG eMc c₀ 𝔫 P n) (hε : 𝔫.ε (P.oldOrder n) ≠ ⊤)
+    (hbox : ∀ X (hX : X ∈ ρ.treated), (hρ X hX).IsBoxAt hL 𝔫 (R X) s B₃ ϑ εp εb α (z X) Vt)
+    (ha : P.aStar ≤ a) {Θ : Finset (C.pi n ℓ.ord_le).Idx → (j : ℕ) → Form1 N (C.cellNum j)}
+    (hVt : ∀ X ∈ ρ.treated, ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X), Vt b.1 b.2 =
+        ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth n b.1 b.2)
+    (hΘ : ∀ X (hX : X ∈ ρ.treated), (hρ X hX).operationGaugeProduct hL 𝔫 (R X) s V (Θ X) ≠ 0)
+    (hV : IsRegularData 𝔫.cubeTest.hr (AreSmallOld.chainOldSeq hρ hL) ℓ.supportPlus
+      (ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V) a) :
+    ∃ v : Site C.size → G.carrier, IsGaugeOfBoxes hρ hL 𝔫 R s z V Θ v ∧
+      IsInGaugeOfBoxes hρ hL 𝔫 R s B₃ ϑ εp εb α z Vt (V.gauge v) a := by
   obtain ⟨v, hv⟩ := hc₀.exists_gauge_boxes hS.minimiserSetting hS.usesMeanTransports hS.κs_pos
     hS.κs_le hρ hL hS.two_mul_aStar_le (fun j h₁ h₂ ↦ by
       obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le h₁
@@ -304,9 +293,9 @@ theorem exists_isInGaugeOfBoxes {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInpu
   · rw [chainOldData_gauge]
     exact (isRegularData_gauge_iff ..).2 hV
   · rw [AreSmallOld.boxHalfData_chainOldData hρ hX]
-    refine (H hCL hS.transport_eq_ofRetained_mean (hρ X hX) hL hε (hbox X hX).isBoxPairCentreAt
-      (hbox X hX).isMoveGaugeReal (hbox X hX).boxPairProperty_outer hϑ (fun b hb ↦ ?_)
-        (htree hX fun b hb ↦ (hbox X hX).outer_eq hb) (Θ := Θ X) ?_).mono ha
+    refine ((hρ X hX).isRegularData_boxHalfData_stageData hL hε (hbox X hX).isBoxPairCentreAt
+      (hbox X hX).isBoxGaugeAt (fun b hb ↦ ?_) (htree hX fun b hb ↦ (hbox X hX).outer_eq hb)
+        (Θ := Θ X) ?_).mono ha
     · exact ((hbox X hX).outer_eq hb).trans ((hVt X hX b hb).trans (hout hX hb).symm)
     · rw [hv.operationGaugeProduct_eq X hX _ fun _ _ _ ↦ rfl]
       exact hΘ X hX

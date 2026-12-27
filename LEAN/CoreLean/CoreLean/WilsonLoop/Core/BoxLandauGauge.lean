@@ -28,18 +28,18 @@ with `(U^r_0)^{u_0} = e^{ia₀𝔸_0}` on the bonds in `Λ` (`thm:minimiser`(ii)
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.HasSupportBackgroundField.isLandauSetting`: the hypotheses under which the
+* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.isLandauSetting`: the hypotheses under which the
   form `𝔸_0` and its gauge exist (`CubeTestParams.IsLandauSetting`) hold for `U^r_0`.
 * `CoreLean.WilsonLoop.CubeTestParams.IsLandauSetting.moveGauge_boxForm_mem`: the hypothesis
   under which the `u_0` of `IsLandauSetting.exists_gauge` has its values in `G`.
 * `CoreLean.WilsonLoop.CubeTestParams.IsLandauSetting.boxLandauProperty`: the bounds of
   `eq:box-landau`.
-* `CoreLean.WilsonLoop.HasSupportBackgroundField.exists_boxLandauProperty`: `prop:box-general`(iii)
+* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_boxLandauProperty`: `prop:box-general`(iii)
   for a pair of regions.
 
-Both are about numbers at which `HasSupportBackgroundField` holds.  It is proved for the numbers of
-`thm:minimiser` beyond thresholds (`MinimiserConstants.eventually_hasSupportBackgroundField` in
-`SupportMovedMinimiserExists`).
+Both are about numbers at which `lem:support-moved-minimiser` holds (`HasSupportMovedMinimiser`).
+It is proved for the numbers of `thm:minimiser` beyond thresholds
+(`MinimiserConstants.eventually_hasSupportMovedMinimiser` in `SupportMovedMinimiserExists`).
 
 ## References
 
@@ -115,10 +115,10 @@ averages at most `ϑ` from `1` on the bonds in `Λ`, for a pair of regions `Z �
 `prop:free-data`.  Then the restriction of `F` to `Λ` is minimal for its averages
 (`prop:comparison`(i)), these are regular with the constant `2L²α` (`lem:two-minimisers`(i)), and
 the trivial configuration is a base of the background field on `Λ`. -/
-theorem _root_.CoreLean.WilsonLoop.HasSupportBackgroundField.isLandauSetting {r : ℝ} {L : ℕ}
+theorem _root_.CoreLean.WilsonLoop.HasSupportMovedMinimiser.isLandauSetting {r : ℝ} {L : ℕ}
     {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
-    {Pn : PropagatorNumbers L K.R₂} {Kd : BackgroundFieldNumbers}
-    (h : HasSupportBackgroundField K hr hG Pn Kd) (hK : K.IsMinimalOrbit hr hG) (hL : C.L = L)
+    {Kd : BackgroundFieldNumbers} (h : HasSupportMovedMinimiser K hr hG Kd)
+    (hK : K.IsMinimalOrbit hr hG) (hL : C.L = L)
     {eMc : ℕ} {heMc : eMc ≤ C.mT} (hMc : L * K.R₂ * K.M₁ ≤ C.L ^ eMc) (hM₂ : eMc ≤ C.eM₂)
     (hR : C.IsFreeDataRegion n hn Z Λ) {α : ℝ} (hα : 0 ≤ α) (hα₁ : 2 * ((C.L : ℝ) ^ 2 * α) ≤ K.a₁v)
     (hc : (C.L : ℝ) ^ 2 * α ≤ regAvgSmallConst G r C.L)
@@ -338,10 +338,10 @@ the following holds for every pair of regions `Z ⊃ Λ` of `prop:free-data`.  I
 `U^r_0` in the axial gauge of the transports `ax` or `m`, every continuation `F` of `U^r_0` to the
 torus, and every set `T` at the distance `M a_n` from the complement of `Λ`, the conclusion of
 `prop:box-general`(iii) holds with the bound `C(α + ε_b)`. -/
-theorem HasSupportBackgroundField.exists_boxLandauProperty {r : ℝ} {hr : G.IsLogRadius r}
+theorem HasSupportMovedMinimiser.exists_boxLandauProperty {r : ℝ} {hr : G.IsLogRadius r}
     {hG : G.LieInput} {L : ℕ} (hL28 : 28 ≤ L) {K : MinimiserConstants G r L}
-    (hK : K.IsMinimalOrbit hr hG) {Pn : PropagatorNumbers L K.R₂} {Kd : BackgroundFieldNumbers}
-    (hS : HasSupportBackgroundField K hr hG Pn Kd) :
+    (hK : K.IsMinimalOrbit hr hG) {Kd : BackgroundFieldNumbers}
+    (hS : HasSupportMovedMinimiser K hr hG Kd) :
     ∃ C' : ℝ, 1 ≤ C' ∧ ∃ c : ℝ, 0 < c ∧ ∀ (C : CubeSystem), C.L = L → ∀ (eMc : ℕ)
       (heMc : eMc ≤ C.mT), eMc ≤ C.eM₂ → L * K.R₂ * K.M₁ ≤ L ^ eMc →
       ∀ (t : RetainedGauge.TransportRule) (n : ℕ) (hn : n ≤ C.k) (Z Λ : Finset (Site C.size)),

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoxDensityCovariance
+public import CoreLean.WilsonLoop.Core.BoxGaugeCovariance
 public import CoreLean.WilsonLoop.Core.BoxStageInvariance
 public import CoreLean.WilsonLoop.Core.BoxWeightLocality
 
@@ -16,8 +17,10 @@ tree `G_r` (`Label.IsSmallOld.exists_isSliceCorrection`), and `v` its extension 
 constant on the cells of `T^{(n)}`.
 
 * `χ_{n,Λ}` is invariant (`CubeTestParams.boxTestFactor_smul`), and `U^r_0` is transformed by `v`
-  (`CubeTestParams.boxMinimiser_smul`); so are its averages, the reference data, on the bonds in
-  `X`.
+  (`CubeTestParams.boxMinimiser_smul`).  As `v = k` is constant on `Λ_X`, the gauge transformation
+  `u₀` becomes `k u₀ k⁻¹` there (`CubeTestParams.gauge_gauge_boxGauge`), so that
+  `U^♮_0 = (U^r_0)^{u₀}` is transformed by `v` too; so are its averages, the reference data, on the
+  bonds in `X` (`Label.IsSmallOld.boxReferenceData_smul_apply`).
 * **The gauge of `def:box-fluctuation`(iv).**  The reference data are transformed by `v` and the
   data by `w`, and these agree at the ends outside `Λ_X` of the bonds of `T^r_0` and `𝐁₀`: only the
   bonds of the scale `n` have such ends (`Label.IsSmallOld.centre_mem_treatedBox_of_mem`), and `u'`
@@ -379,13 +382,53 @@ theorem averages_extend_gauge_apply (U : SupportField G ((C.pi n ℓ.ord_le).uni
   exact (h.eqOnBondsUpTo_averages 𝔫.cubeTest.hr
     (hX.isUnion_r.of_dvd (C.cells_side_dvd_r _))).apply_eq hin hb
 
+include hX hL H in
+/-- **The reference data `V_0` of the box under the gauge transformations** (Core,
+`def:box-fluctuation`(i), `prop:box-background`(iv)).  Let `u'` be the correction of a gauge
+transformation `u` of `T^{(n)}` which preserves the slice of the box, and `v` its extension to the
+fine lattice, constant on the cells of `T^{(n)}`, with `v = k` on `Λ_X`.  Then `U^r_0` is
+transformed by `v` and `u₀` becomes `k u₀ k⁻¹` on `Λ_X`, so that `U^♮_0 = (U^r_0)^{u₀}` is
+transformed by `v`, and so are its averages on the bonds in `X` of the scales `≤ n`. -/
+theorem boxReferenceData_smul_apply (hM₁ : 1 ≤ 𝔫.cubeTest.M₁) {R : SignedPerm (Fin 4)} {s : ℝ}
+    {V : GField G (C.cellNum n)} {u u' : GaugeTransform G.carrier (C.cellNum n)}
+    (hu : GaugeTransform.IsSliceCorrection (ℓ.treatedBoxPoints P X : Set (Site (C.cellNum n)))
+      (ℓ.boxGaugeTreeAt P X R : Set (Fin 4 × Site (C.cellNum n))) u u')
+    (hd : ℓ.IsBoxDefinedAt P X 𝔫 R s V) {k : G.carrier}
+    (hk : ∀ x ∈ ℓ.treatedBox P.toOperationParams X, (C.cells n ℓ.ord_le).blockConst u' x = k)
+    {i : ℕ} (hi : i ≤ C.k) (hin : i ≤ n) {b : Fin 4 × Site (C.cellNum i)}
+    (hb : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X)) :
+    ℓ.boxReferenceData P X 𝔫 R s (u • V) i b.1 b.2 =
+      (ℓ.boxReferenceData P X 𝔫 R s V).gauge ((C.cells n ℓ.ord_le).blockConst u') i b.1 b.2 := by
+  set v := (C.cells n ℓ.ord_le).blockConst u'
+  have hΛ := hX.isUnion_treatedBox
+  have hΛ' := hΛ.of_dvd (C.cells_side_dvd_pi ℓ.ord_le)
+  set U := (ℓ.boxMinimiserAt P X 𝔫 R s V).extend 1
+  -- in `X` the continued configuration is transformed by `v`
+  have hU : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites X)
+      ((ℓ.boxMinimiserAt P X 𝔫 R s (u • V)).extend 1) (U.gauge v) := by
+    rw [boxMinimiserAt, CubeTestParams.boxMinimiser_smul H hu hd, ← SupportField.extend_gauge]
+    exact fun _ hb ↦ SupportField.extend_congr _ _ _ hb
+  have he := 𝔫.eMc_add_two_le
+  have key : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites X) (ℓ.boxReferenceField P X 𝔫 R s (u • V))
+      ((ℓ.boxReferenceField P X 𝔫 R s V).gauge v) := by
+    rw [boxReferenceField, boxReferenceField, boxGaugeAt_eq, boxGaugeAt_eq,
+      ← CubeTestParams.gauge_gauge_boxGauge hΛ' (CubeTestParams.hasCollar_freeSeq (by omega)
+        𝔫.one_le_eMc hM₁ (by omega) hΛ) 𝔫.two_mul_L_le_mul_pow_eMc (by omega) hk,
+      CubeTestParams.boxGauge_congr hΛ' fun b hb ↦
+        hU b (bondsIn_mono hX.treatedBox_subset_unionSites hb)]
+    exact fun b hb ↦ by simp only [GField.gauge, hU b hb]; rfl
+  rw [boxReferenceData, boxReferenceData, ← Data.averages_gauge]
+  exact (key.eqOnBondsUpTo_averages 𝔫.cubeTest.hr
+    (hX.isUnion_r.of_dvd (C.cells_side_dvd_r _))).apply_eq hin hb
+
 include H in
 /-- **The factor `φ_Λ = χ_{n,Λ} χ' χ_{h,1/2}` of the box is gauge invariant** (Core,
 `def:r-operation`(i), `def:box-fluctuation`, `lem:problem-covariance`), under every gauge
 transformation `w` of the fine lattice, acting on the data of all scales, under the uniqueness
-hypotheses of `thm:minimiser` for the sequences of `U_{n,X}` and of `U_{h,1/2}`. -/
-theorem boxFactor_gauge (H' : ℓ.BoxHalfMinimal P X 𝔫 B₃') (R : SignedPerm (Fin 4)) (s : ℝ)
-    (W : Data G C.toScales) (w : Site C.size → G.carrier) :
+hypotheses of `thm:minimiser` for the sequences of `U_{n,X}` and of `U_{h,1/2}`, and for
+`M₁ ≥ 1`. -/
+theorem boxFactor_gauge (H' : ℓ.BoxHalfMinimal P X 𝔫 B₃') (hM₁ : 1 ≤ 𝔫.cubeTest.M₁)
+    (R : SignedPerm (Fin 4)) (s : ℝ) (W : Data G C.toScales) (w : Site C.size → G.carrier) :
     hX.boxFactor hL 𝔫 R s (W.gauge w) = hX.boxFactor hL 𝔫 R s W := by
   set u : GaugeTransform G.carrier (C.cellNum n) :=
     .ofFun fun y ↦ w ((C.cells n ℓ.ord_le).centre y)
@@ -416,9 +459,8 @@ theorem boxFactor_gauge (H' : ℓ.BoxHalfMinimal P X 𝔫 B₃') (R : SignedPerm
       ℓ.boxReferenceData P X 𝔫 R s (W.gauge w n) i b.1 b.2 =
         (ℓ.boxReferenceData P X 𝔫 R s (W n)).gauge v i b.1 b.2 := fun i hi b hb ↦ by
     obtain ⟨hin, hbX⟩ := hX.le_and_mem_bondsWithin_of_mem hL hb
-    rw [boxReferenceData, boxReferenceData, hWn, boxMinimiserAt, boxMinimiserAt,
-      CubeTestParams.boxMinimiser_smul H hu hd]
-    exact hX.averages_extend_gauge_apply _ v hi hin hbX
+    rw [hWn]
+    exact hX.boxReferenceData_smul_apply hL H hM₁ hu hd hvk hi hin hbX
   -- the three factors
   have h1 : ℓ.boxTestFactorAt P X 𝔫 (W.gauge w n) = ℓ.boxTestFactorAt P X 𝔫 (W n) := by
     rw [hWn]
@@ -461,7 +503,7 @@ theorem boxFactor_gauge_of_minimiserSetting {ρ : ℝ} {L : ℕ} {K : MinimiserC
     hX.boxFactor hL 𝔫 R s (W.gauge w) = hX.boxFactor hL 𝔫 R s W :=
   hX.boxFactor_gauge hL (hS.minimiserHyp_freeSeq ℓ.ord_le
     (hX.isUnion_r.of_dvd (C.pi_side_dvd_r _))).toMinimiserUniquenessHyp (hS.boxHalfMinimal hX)
-    R s W w
+    (hS.cubeTest_eq ▸ (by norm_num : 1 ≤ 10).trans K.ten_le_M₁) R s W w
 
 end Factor
 

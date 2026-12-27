@@ -3,7 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ChainLink
 public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiser
 public import CoreLean.WilsonLoop.Core.FreeDataFamily
-public import CoreLean.WilsonLoop.Core.OperationFactors
+public import CoreLean.WilsonLoop.Core.BoxLastTest
 
 /-!
 # The box at a pair

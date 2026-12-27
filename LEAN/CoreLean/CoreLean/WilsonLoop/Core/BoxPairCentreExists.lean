@@ -93,10 +93,10 @@ the function `B(B')` of `prop:free-data`(iii) exist at `V` on the polydisc of th
 `boxPairCentre` is the centre of a box at a pair, and the gauge transformation of the gauged move of
 `1` by `𝔸_0` has its values in `G` (`IsMoveGaugeReal`).  The base on `Z` is that of
 `lem:support-moved-minimiser` (`HasSupportMovedMinimiser`), so that nothing is asked of `V` beyond
-`Z`; `Pn` are the numbers of `thm:propagators`, for the trivial base on `Λ`. -/
+`Z`. -/
 theorem HasSupportMovedMinimiser.exists_isBoxPairCentre {r : ℝ} {hr : G.IsLogRadius r}
     {hG : G.LieInput} {L : ℕ} (hL28 : 28 ≤ L) {K : MinimiserConstants G r L}
-    (hK : K.IsMinimalOrbit hr hG) (Pn : PropagatorNumbers L K.R₂) {Kd : BackgroundFieldNumbers}
+    (hK : K.IsMinimalOrbit hr hG) {Kd : BackgroundFieldNumbers}
     (hS : HasSupportMovedMinimiser K hr hG Kd) :
     ∃ c : ℝ, 0 < c ∧ ∀ (C : CubeSystem), C.L = L → ∀ (eMc : ℕ) (heMc : eMc ≤ C.mT), eMc ≤ C.eM₂ →
       L * K.R₂ * K.M₁ ≤ L ^ eMc → ∀ (t : RetainedGauge.TransportRule) (n : ℕ) (hn : n ≤ C.k)
@@ -115,8 +115,7 @@ theorem HasSupportMovedMinimiser.exists_isBoxPairCentre {r : ℝ} {hr : G.IsLogR
         (TransportRule.ofRetained C.toScales hr hG t) n hn Z Λ s (LatticeSymm.signedPerm σ η) z
           K.B₃ ∧
       (K.cubeTestParams hr hG C eMc heMc).IsMoveGaugeReal n hn Λ z := by
-  have hSb := hS.hasSupportBackgroundField Pn
-  obtain ⟨C', hC', c₁, hc₁, hlan⟩ := hSb.exists_boxLandauProperty hL28 hK
+  obtain ⟨C', hC', c₁, hc₁, hlan⟩ := hS.exists_boxLandauProperty hL28 hK
   obtain ⟨ρ', hρ', hgauge⟩ := DomainSeq.exists_moveGauge_one_mem (N := N) hG L
   obtain ⟨c₂, hc₂, hav⟩ := exists_fieldAverage_extend_eq_complexAverage (N := N) hr L
   have hC₀ : 0 < C' := zero_lt_one.trans_le hC'
@@ -170,7 +169,7 @@ theorem HasSupportMovedMinimiser.exists_isBoxPairCentre {r : ℝ} {hr : G.IsLogR
     hF ∅ (fun _ h ↦ absurd h (notMem_empty _))).norm_fieldAverage_sub_one_le
   have hϑ : 0 ≤ C' * (α + εb) := by positivity
   have hϑr : C' * (α + εb) ≤ r := by linarith
-  have hset := hSb.isLandauSetting hK rfl hMc hM₂ hR (F := z.field) hα (by nlinarith) (by nlinarith)
+  have hset := hS.isLandauSetting hK rfl hMc hM₂ hR (F := z.field) hα (by nlinarith) (by nlinarith)
     hregF' hdef.1 (hF ▸ hmin) (ε := K.a₁v / Kd.Cd') (by positivity)
     (mul_div_cancel₀ _ hCd'.ne').le hϑ hϑr (by
       change _ ≤ Kd.trivialRadius K.a₁v
@@ -240,7 +239,7 @@ has its values in `G` (`CubeTestParams.IsMoveGaugeReal`).  These are the two hyp
 at a gauge field. -/
 theorem HasSupportMovedMinimiser.exists_isBoxPairCentreAt {r : ℝ} {hr : G.IsLogRadius r}
     {hG : G.LieInput} {L : ℕ} (hL28 : 28 ≤ L) {K : MinimiserConstants G r L}
-    (hK : K.IsMinimalOrbit hr hG) (Pn : PropagatorNumbers L K.R₂) {Kd : BackgroundFieldNumbers}
+    (hK : K.IsMinimalOrbit hr hG) {Kd : BackgroundFieldNumbers}
     (hS : HasSupportMovedMinimiser K hr hG Kd) {eMc : ℕ} (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
     {c₉ B₈ c₁₀ C₁₄ : ℝ} (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) :
@@ -257,7 +256,7 @@ theorem HasSupportMovedMinimiser.exists_isBoxPairCentreAt {r : ℝ} {hr : G.IsLo
         (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) K.B₃ ∧
       𝔫.cubeTest.IsMoveGaugeReal n ℓ.ord_le (ℓ.treatedBox P.toOperationParams X)
         (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) := by
-  obtain ⟨c, hc₀, H⟩ := hS.exists_isBoxPairCentre hL28 hK Pn
+  obtain ⟨c, hc₀, H⟩ := hS.exists_isBoxPairCentre hL28 hK
   obtain ⟨c', D, hc'₀, hle, hsmall⟩ := hb.exists_small hc.one_le hc₀
   have hc₉ := hc.pos
   have hB₈ : 0 < B₈ := zero_lt_one.trans_le hc.one_le
