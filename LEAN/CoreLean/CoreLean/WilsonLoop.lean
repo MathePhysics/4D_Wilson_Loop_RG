@@ -3030,6 +3030,7 @@ public import CoreLean.WilsonLoop.Lattice.SitePeriodic
 public import CoreLean.WilsonLoop.Lattice.Slice
 public import CoreLean.WilsonLoop.Lattice.SliceGauge
 public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
+public import CoreLean.WilsonLoop.Lattice.StraightTransport
 public import CoreLean.WilsonLoop.Lattice.TrivialGradient
 public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 public import CoreLean.WilsonLoop.Lattice.WeightedAction
