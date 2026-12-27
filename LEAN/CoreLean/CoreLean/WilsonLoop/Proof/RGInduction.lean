@@ -820,6 +820,11 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @MinimiserConstants.IsStageFieldConstant.exists_gauge_boxes
   have _ := @Label.RChoice.chainNewMember_gauge
   have _ := @Label.backgroundField_gauge
+  -- the hypotheses of the chain on `U_n`, `U_{n,Λ}` and `B_1` do not see this transformation, and
+  -- the others are asked in the gauge of the boxes (prop:chain-regular)
+  have _ := @Label.RChoice.chainInvariantHyp_gauge_iff
+  have _ := @Label.RChoice.ChainInvariantHyp.chainHyp
+  have _ := @Label.RChoice.ThirdLinkHyp.gauge
   -- lem:label-data-background, which the chain at the new background uses, holds for small numbers
   have _ := @MinimiserConstants.exists_isLabelPairConstant
   -- a link of the chain at a pair (def:chain-pair(iii)-(v)): its value at the centre, and at the

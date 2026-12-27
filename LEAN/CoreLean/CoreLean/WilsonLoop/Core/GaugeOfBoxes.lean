@@ -24,6 +24,8 @@ transformation `v`, and what `v` does to the two backgrounds of the chain is com
   `lem:label-data-background` at `V^v`.
 * `CoreLean.WilsonLoop.Label.RChoice.chainNewMember_gauge`: the new background `U_n` does not see a
   gauge transformation of the data of the term which is trivial off `𝒵`.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.chainBoxMember_gauge`: nor does the member `U_{n,Λ}` see
+  one which is trivial off the boxes.
 * `CoreLean.WilsonLoop.Label.backgroundField_gauge`: the background `U^{(0)}_n` of the label for the
   data `V^v` is the transform of that for `V`, for every gauge transformation `v`.
 
@@ -33,12 +35,14 @@ transformation `v`, and what `v` does to the two backgrounds of the chain is com
   the bonds of `T^{(n)}` with an end in `𝒵` (`def:chain-members`(iii)), is a variable of its own.
   A bond with one end in a box is such a bond, or, on a layer `j < n`, not a bond of the new
   sequence, whose domains `Ω^n_{j+1}` contain `𝒵`.
-* **The other members move.**  The members `U_{1,2}`, `U_1` and `U_{n,Λ}` are formed from the data
-  `V''` too.  The cut sequence has bonds of the layers `i < n` with both ends in the boxes away from
-  `𝒲₁`, on which its data are `1` whatever `V''` is, so `U_{1,2}` for `V''^v` is not in general the
-  transform of `U_{1,2}` by `v`.  (This is an observation about `def:chain-members`, not proved
-  here.)  The hypotheses of `prop:chain-real` at the transformed fields are therefore not deduced
-  from those at the fields of the term; `prop:chain-regular` proves them in this gauge.
+* **`U_{n,Λ}` does not move** under a transformation which is trivial off the boxes `Λ_𝒳`: on the
+  bonds of `T^{(n)}` with an end in a box its data are `V^r_Λ` (`def:chain-members`(ii)).
+* **`U_{1,2}` and `U_1` move, and are not transformed by `v`.**  The cut sequence has bonds of the
+  layers `i < n` with both ends in the boxes away from `𝒲₁`, on which its data are `1` whatever
+  `V''` is, and it reads `V''` on those with an end in `𝒲₁`.  (This is an observation about
+  `def:chain-members`, not proved here.)  What `prop:chain-regular` says of these two members at
+  the transformed fields is therefore not deduced from the same at the fields of the term; the Core
+  proves it in this gauge.  The other hypotheses carry over (`Core/ChainRegularGauge.lean`).
 
 ## References
 
@@ -63,33 +67,57 @@ namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
 
-/-! ### The new background -/
+/-! ### The members of the new sequence -/
+
+/-- **What the problems of the new sequence read in `𝒵`** (Core, `def:chain-members`(ii), (iii)):
+the bonds of `T^{(n)}`, as a bond of a layer `j < n` of the new sequence has no end in
+`𝒵 ⊆ Ω^n_{j+1}`.  Data which agree on the bonds of `T^{(n)}` with an end in `𝒵`, and at every scale
+on the bonds with no end in `𝒵`, agree on the bonds of its layers. -/
+theorem AreSmallOld.eqOnLayers_chainNewSeq {P : OperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
+    (W : Finset (Site C.size)) {A A' : Data G C.toScales}
+    (hself : ∀ b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedRegion 𝒳), A n b.1 b.2 = A' n b.1 b.2)
+    (hoff : ∀ j (hj : j ≤ C.k), ∀ b ∉ C.bondsMeeting j hj (ℓ.treatedRegion 𝒳),
+      A j b.1 b.2 = A' j b.1 b.2) :
+    A.EqOnLayers (h𝒳.chainNewSeq hL) W A' where
+  layer j hj b hb _ _ := by
+    by_cases h : b ∈ C.bondsMeeting j hj (ℓ.treatedRegion 𝒳)
+    · rcases lt_trichotomy j n with hjn | rfl | hjn
+      · have hsub : ℓ.treatedRegion 𝒳 ⊆ (h𝒳.chainNewSeq hL).Ω (j + 1) := by
+          rw [AreSmallOld.chainNewSeq_Ω, chainNewΩ, ite_eq_left (Nat.succ_le_of_lt hjn)]
+          exact subset_union_right
+        obtain ⟨-, h₁, h₂⟩ := (DomainSeq.mem_layerBonds _).1 hb
+        exact ((Scales.mem_bondsMeeting.1 h).elim (h₁ <| hsub ·) (h₂ <| hsub ·)).elim
+      · exact hself b h
+      · exact absurd hb
+          (DomainSeq.notMem_layerBonds_of_lt AreSmallOld.chainNewSeq_Ω_succ hj hjn b)
+    · exact hoff j hj b h
+
+/-- A gauge transformation trivial off `Y` fixes the data on the bonds with no end in `Y`. -/
+theorem _root_.CoreLean.WilsonLoop.Data.gauge_apply_of_notMem_bondsMeeting {S : Scales}
+    {Y : Finset (Site S.size)} {v : Site S.size → G.carrier} (hv : ∀ x ∉ Y, v x = 1) (V : Data G S)
+    {j : ℕ} {hj : j ≤ S.k} {b : Fin 4 × Site (S.cellNum j)} (hb : b ∉ S.bondsMeeting j hj Y) :
+    V.gauge v j b.1 b.2 = V j b.1 b.2 :=
+  let ⟨h₁, h₂⟩ := not_or.1 (mt Scales.mem_bondsMeeting.2 hb)
+  Data.gauge_apply_eq_self V hj (hv _ h₁) (hv _ h₂)
 
 /-- **A gauge transformation trivial off `𝒵` changes the new data on no bond of the layers of the
-new sequence** (Core, `def:chain-members`(iii)).  On `T^{(n)}` a bond with an end in
-`𝒵` carries `V_n`; on a layer `j < n` it is not a bond of the new sequence, as `𝒵 ⊆ Ω^n_{j+1}`. -/
+new sequence** (Core, `def:chain-members`(iii)): on the bonds of `T^{(n)}` with an end in `𝒵` they
+are `V_n`. -/
 theorem RChoice.eqOnLayers_newData_gauge {P : OperationParams} {ρ : ℓ.RChoice}
     (hρ : ρ.TreatsSmallOld P) (hL : 28 ≤ C.L) {v : Site C.size → G.carrier}
     (hv : ∀ x ∉ ρ.region, v x = 1) (W : Finset (Site C.size)) (V : Data G C.toScales)
     (Vn : GField G (C.cellNum n)) :
-    (ρ.newData (V.gauge v) Vn).EqOnLayers (hρ.chainNewSeq hL) W (ρ.newData V Vn) where
-  layer j hj b hb _ _ := by
-    have hgauge (h : b ∉ C.bondsMeeting j hj ρ.region) : V.gauge v j b.1 b.2 = V j b.1 b.2 :=
-      let ⟨h₁, h₂⟩ := not_or.1 (mt Scales.mem_bondsMeeting.2 h)
-      Data.gauge_apply_eq_self V hj (hv _ h₁) (hv _ h₂)
-    rcases lt_trichotomy j n with hjn | rfl | hjn
-    · rw [RChoice.newData_of_ne hjn.ne, RChoice.newData_of_ne hjn.ne]
-      have hsub : ρ.region ⊆ (hρ.chainNewSeq hL).Ω (j + 1) := by
-        rw [AreSmallOld.chainNewSeq_Ω, chainNewΩ, ite_eq_left (Nat.succ_le_of_lt hjn)]
-        exact subset_union_right
-      obtain ⟨-, h₁, h₂⟩ := (DomainSeq.mem_layerBonds _).1 hb
-      exact hgauge fun h ↦ (Scales.mem_bondsMeeting.1 h).elim (h₁ <| hsub ·) (h₂ <| hsub ·)
-    · by_cases h : b ∈ C.bondsMeeting j hj ρ.region
-      · exact (RChoice.newData_self_of_mem h).trans (RChoice.newData_self_of_mem h).symm
-      · exact (RChoice.newData_self_of_notMem h).trans
-          ((hgauge h).trans (RChoice.newData_self_of_notMem h).symm)
-    · exact absurd hb
-        (DomainSeq.notMem_layerBonds_of_lt AreSmallOld.chainNewSeq_Ω_succ hj hjn b)
+    (ρ.newData (V.gauge v) Vn).EqOnLayers (hρ.chainNewSeq hL) W (ρ.newData V Vn) := by
+  refine hρ.eqOnLayers_chainNewSeq hL W (fun b hb ↦
+    (RChoice.newData_self_of_mem hb).trans (RChoice.newData_self_of_mem hb).symm)
+    fun j hj b hb ↦ ?_
+  have hgauge := V.gauge_apply_of_notMem_bondsMeeting hv hb
+  by_cases hjn : j = n
+  · subst hjn
+    exact (RChoice.newData_self_of_notMem hb).trans
+      (hgauge.trans (RChoice.newData_self_of_notMem hb).symm)
+  · rwa [RChoice.newData_of_ne hjn, RChoice.newData_of_ne hjn]
 
 /-- **The new background `U_n` does not see a gauge transformation of the data of the term which is
 trivial off `𝒵`** (Core, `def:chain-members`(iii)), the field `V_n` after the operation being the
@@ -104,6 +132,59 @@ theorem RChoice.chainNewMember_gauge [CompactSpace G.carrier] {P : OperationPara
   measurableOrConst_apply_congr <|
     (eqOnLayers_newData_gauge hρ hL hv _ V Vn).axialMinimiser_eq C.two_mul_L_le_mul_pow_eM
       (hρ.hasCollar_chainNewSupport hL) _ _ _ _
+
+/-- **A gauge transformation trivial off the boxes changes the data `𝖵^Λ` on no bond which the
+problem of `U_{n,Λ}` reads** (Core, `def:chain-members`(ii)): on the bonds of `T^{(n)}` with an end
+in `Λ_𝒳` they are `V^r_Λ`, and a bond which is not a bond of `W⁺ ∪ 𝒵` has no end in `𝒵`. -/
+theorem AreSmallOld.eqOnProblem_chainBoxData_gauge {P : OperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
+    {v : Site C.size → G.carrier} (hv : ∀ x ∉ ℓ.treatedBoxRegion P 𝒳, v x = 1)
+    (V : Data G C.toScales) (VΛ : GField G (C.cellNum n)) :
+    (ℓ.chainBoxData P 𝒳 (V.gauge v) VΛ).EqOnProblem (h𝒳.chainNewSeq hL) (ℓ.chainNewSupport 𝒳)
+      (ℓ.chainBoxData P 𝒳 V VΛ) := by
+  have hoff {j : ℕ} (hj : j ≤ C.k) {b : Fin 4 × Site (C.cellNum j)}
+      (hb : b ∉ C.bondsMeeting j hj (ℓ.treatedBoxRegion P 𝒳)) :
+      ℓ.chainBoxData P 𝒳 (V.gauge v) VΛ j b.1 b.2 = ℓ.chainBoxData P 𝒳 V VΛ j b.1 b.2 := by
+    rw [chainBoxData_of_notMem hj hb, chainBoxData_of_notMem hj hb,
+      V.gauge_apply_of_notMem_bondsMeeting hv hb]
+  have hsub := h𝒳.treatedBoxRegion_subset_treatedRegion
+  refine ⟨h𝒳.eqOnLayers_chainNewSeq hL _ (fun b _ ↦ ?_) fun j hj b hb ↦
+    hoff hj (mt (Scales.bondsMeeting_mono hsub ·) hb), fun b hb ↦ ?_⟩
+  · by_cases hb : b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P 𝒳)
+    · rw [chainBoxData_self_of_mem hb, chainBoxData_self_of_mem hb]
+    · exact hoff _ hb
+  · rw [Data.background_apply, Data.background_apply]
+    refine hoff (b := (b.1, b.2.cast C.cellNum_zero.symm)) C.k.zero_le fun h ↦ hb ?_
+    have hc := h𝒳.hasCollar_chainNewSupport hL
+    have hZ {x : Site C.size} (hx : x ∈ ℓ.treatedBoxRegion P 𝒳) : x ∈ (h𝒳.chainNewSeq hL).Ω 1 := by
+      obtain ⟨X, hX, -⟩ := mem_treatedBoxRegion.1 hx
+      rw [h𝒳.chainNewSeq_Ω_one hL (Nat.one_le_of_lt (h𝒳 X hX).oldOrder_lt)]
+      exact mem_union_right _ (hsub hx)
+    by_contra hb'
+    have h' := hc.notMem_Ω_one_of_notMem_bondsIn hb'
+    exact (Scales.mem_bondsMeeting_zero_cast_iff.1 h).elim (h'.1 <| hZ ·) (h'.2 <| hZ ·)
+
+/-- **The member `U_{n,Λ}` does not see a gauge transformation of the data of the term which is
+trivial off the boxes** (Core, `def:chain-members`(ii)), the background `V^r_Λ` of the boxes being
+the same. -/
+theorem AreSmallOld.chainBoxMember_gauge [CompactSpace G.carrier] {P : OperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : BoundaryParams C G)
+    (hL : 28 ≤ C.L) {v : Site C.size → G.carrier} (hv : ∀ x ∉ ℓ.treatedBoxRegion P 𝒳, v x = 1)
+    (V : Data G C.toScales) (VΛ : GField G (C.cellNum n)) :
+    h𝒳.chainBoxMember 𝔟 hL (V.gauge v) VΛ = h𝒳.chainBoxMember 𝔟 hL V VΛ :=
+  measurableOrConst_apply_congr <|
+    (h𝒳.eqOnProblem_chainBoxData_gauge hL hv V VΛ).axialMinimiser_eq C.two_mul_L_le_mul_pow_eM
+      (h𝒳.hasCollar_chainNewSupport hL) _ _ _ _
+
+/-- The continuation of `U_{n,Λ}` by its datum off `W⁺ ∪ 𝒵` does not see it either. -/
+theorem AreSmallOld.chainBoxField_gauge [CompactSpace G.carrier] {P : OperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : BoundaryParams C G)
+    (hL : 28 ≤ C.L) {v : Site C.size → G.carrier} (hv : ∀ x ∉ ℓ.treatedBoxRegion P 𝒳, v x = 1)
+    (V : Data G C.toScales) (VΛ : GField G (C.cellNum n)) :
+    h𝒳.chainBoxField 𝔟 hL (V.gauge v) VΛ = h𝒳.chainBoxField 𝔟 hL V VΛ := by
+  rw [chainBoxField, h𝒳.chainBoxMember_gauge 𝔟 hL hv]
+  exact SupportField.extend_congr_background
+    (h𝒳.eqOnProblem_chainBoxData_gauge hL hv V VΛ).background _
 
 /-! ### The background of the label -/
 
