@@ -1530,6 +1530,7 @@ public import CoreLean.WilsonLoop.Core.RelativeAverageContinuous
 public import CoreLean.WilsonLoop.Core.RelativeAverageReference
 public import CoreLean.WilsonLoop.Core.RelicCount
 public import CoreLean.WilsonLoop.Core.RelicDensity
+public import CoreLean.WilsonLoop.Core.ResponseOperator
 public import CoreLean.WilsonLoop.Core.ResummedTermUnion
 public import CoreLean.WilsonLoop.Core.RetainedDerivedCharts
 public import CoreLean.WilsonLoop.Core.RetainedLayerInverse
