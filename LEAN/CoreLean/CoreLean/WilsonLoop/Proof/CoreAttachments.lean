@@ -769,24 +769,17 @@ theorem coreAttachments : True := by
   have _ := @RsD_Gp_cut
   -- lem:wilson-tail at a real pair, for prop:lumped-real.
   have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds
-  -- its data at the new background agree on the shell (lem:component-hypotheses(ii)), for the
-  -- instance of its hypotheses there
-  have _ := @Label.RChoice.ChainHyp.exists_wilsonTailDataAgree
-  -- lem:component-hypotheses(ii): the five configurations are minimisers for regular data
-  have _ := @Label.RChoice.ChainHyp.wilsonTailMinimisers
-  have _ := @Label.AreSmallOld.wilsonTailRegular
-  -- the bound of the plaquettes of `c₁` there, at the terms of a run (prop:history-regular(ii))
+  -- its hypotheses hold at the new background of a term (lem:component-hypotheses(ii))
+  have _ := @Label.RChoice.IsChainRegularTerm.exists_isWilsonTailAt
+  -- for it, the bound of the plaquettes of the background of the term and of the new background,
+  -- (E1), at the terms of a run (prop:history-regular(ii))
   have _ := @ParameterConstants.TubeSetting.layerPlaquettesLE_backgroundField_fresh
-  -- the same bound for the new background, (E1), in every gauge
   have _ := @ParameterConstants.TubeSetting.layerPlaquettesLE_of_chainNewMember_fresh
   have _ := @DensityTerm.ComponentForm.ROperationData.layerPlaquettesLE_of_chainNewMember
-  have _ := @Label.LayerPlaquettesLE.gauge
-  have _ := @Label.LayerPlaquettesLE.plaqDev_le
-  have _ := @Label.AreSmallOld.WilsonTailRegular.isWilsonTailAt
-  have _ := @HasSupportMovedMinimiser.exists_isRegularData_labelSeqOn
-  -- at the fields of a term: the agreement of the data, and the regularity of those of the label
-  have _ := @Label.RChoice.IsChainRegularTerm.exists_wilsonTailDataAgree
+  -- and the regularity of the data of the label, by lem:operation-tests at the fields of the term
+  -- and by lem:label-data-real(i) at the real pairs
   have _ := @MinimiserConstants.IsOperationTestsConstants.isRegularData_labelSeqOn
+  have _ := @HasSupportMovedMinimiser.exists_isRegularData_labelSeqOn
   -- Core prop:wilson-local-complex applies lem:holomorphic-estimates(v) twice in Step B,
   -- to the action difference in (B0) and to the first order in the fields in (B1)(ii).
   have _ := @norm_le_of_real_bonds.{0, 0}
