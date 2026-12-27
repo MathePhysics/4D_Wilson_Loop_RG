@@ -27,6 +27,10 @@ In the namespace `CoreLean.WilsonLoop.Label.IsSmallOld`:
 
 * `isRegularData_stageLocalData_boxGaugedData_iff`, `cascadeFunction_boxGaugedData`: the regularity
   of the data of the last stage and `χ^{(N)}_X` do not change under the gauge of the box.
+* `boxFluctuation_mem_lie_and_norm_lt`, `isRegularData_boxHalfData_boxGaugedData`: the field `B'`
+  and the data `D_h` where the tests of the box do not vanish.
+* `lastStageData_boxFluctuation_eq_toComplex`: the data `𝖵^{(N)}_X` of `def:label-data` at the
+  fields of the box are the data of the last stage in its gauge.
 * `stageLocalData_boxGaugedData_eq`: the data of the last stage in the gauge of the box, on `𝐁_0`,
   on the bonds with an end in `W_h^{∼1}`, and on the other bonds.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_lastStage_of_boxFactor_ne_zero`: **the data
@@ -134,6 +138,52 @@ section Data
 
 variable [CompactSpace G.carrier] {W₀ W : Data G C.toScales}
 
+omit [CompactSpace G.carrier] in
+/-- **The field `B'` of the box where `χ' = 1`** (Core, `def:box-fluctuation`(i), (iv)): on `𝐁_0` it
+has values in `𝔤` and is smaller than `δ'_n`, if `δ'_n ≤ r_G`. -/
+theorem boxFluctuation_mem_lie_and_norm_lt {r : ℝ} (hr : G.IsLogRadius r) (hδ : P.δ' n ≤ r)
+    (h : hX.boxFluctuationTest hL R W₀ W = 1) {i : ℕ} (hi : i ≤ C.k)
+    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ hX.boxBonds hL i hi) :
+    ℓ.boxFluctuation P.toOperationParams X R W₀ W i b ∈ G.lie ∧
+      ‖ℓ.boxFluctuation P.toOperationParams X R W₀ W i b‖ < P.δ' n := by
+  obtain ⟨h₁, h₂⟩ := (hX.boxFluctuationTest_eq_one_iff hL).1 h i hi b hb
+  exact ⟨bondLog_mem_lie hr ((bondDeviation_le_of_norm_bondLog_le h₁ h₂.le).trans
+    (ENNReal.ofReal_le_ofReal hδ)), h₂⟩
+
+/-- **The data `D_h` where `φ_Λ` does not vanish** (Core, `def:box-fluctuation`(v)): formed with
+`V^{(N)}` in the gauge of the box they are regular with the constant `a_⋆`. -/
+theorem isRegularData_boxHalfData_boxGaugedData {s : ℝ} (hε : 𝔫.ε (P.oldOrder n) ≠ ⊤)
+    (h : hX.boxFactor hL 𝔫 R s W ≠ 0) :
+    IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+      (ℓ.boxHalfData P X (ℓ.boxGaugedData P.toOperationParams X R
+        (ℓ.boxReferenceData P X 𝔫 R s (W n)) W)) P.aStar :=
+  (not_not.1 fun h' ↦ boxHalfFactor_ne_zero_of_boxFactor_ne_zero h
+    (boxHalfFactor_of_not_isBoxHalfRegular hε h')).1
+
+/-- **The data of the last stage in the gauge of the box are the data `𝖵^{(N)}_X` of a real pair**
+(Core, `lem:label-data-background`, the case `m = N`), where `χ' = 1` at the reference data `W₀`:
+for the field `B'` of the box, `F = V^{(N)}` in this gauge, a field `V` which is `V_n` on the bonds
+in `X` with no end in `Λ_X`, and a reference field `V₀` which is `W₀` on `𝐁_0`. -/
+theorem lastStageData_boxFluctuation_eq_toComplex (h : hX.boxFluctuationTest hL R W₀ W = 1)
+    {V : GField G (C.cellNum n)}
+    (hV : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X), V b.1 b.2 = W n b.1 b.2)
+    {V₀ : ComplexData N C.toScales}
+    (hV₀ : ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, V₀ i b.1 b.2 = W₀ i b.1 b.2) :
+    hX.lastStageData hL 𝔫 V.toConfig V₀ (ℓ.boxFluctuation P.toOperationParams X R W₀ W)
+        (ℓ.boxGaugedData P.toOperationParams X R W₀ W).toComplex =
+      (hX.supportStageData hL 𝔫 P.depth
+        (ℓ.boxGaugedData P.toOperationParams X R W₀ W)).toComplex := by
+  refine hX.lastStageData_eq_toComplex hL 𝔫 (fun b hb ↦ congrArg Subtype.val ((hV b hb).trans
+    (hX.boxGaugedData_apply_of_notMem hL W₀ W (mem_sdiff.1 hb).2).symm))
+    (fun i hi b hb ↦ ?_) fun _ _ _ _ _ _ ↦ rfl
+  have e : expU (Complex.I • ℓ.boxFluctuation P.toOperationParams X R W₀ W i b) =
+      ((ℓ.boxGaugedData P.toOperationParams X R W₀ W i b.1 b.2 * (W₀ i b.1 b.2)⁻¹ : G.carrier) :
+        GLN) := Units.ext (by
+    rw [expU_val]
+    exact exp_I_smul_bondLog ((hX.boxFluctuationTest_eq_one_iff hL).1 h i hi b hb).1)
+  rw [e, hV₀ i hi b hb, ← Subgroup.coe_mul, inv_mul_cancel_right]
+
 /-- **The data of the last stage in the gauge of the box** (Core, the proof of `prop:last-tests`,
 "The gauge"; `def:label-data`(i), `lem:label-data-background`), where `χ' = 1` at the reference data
 `W₀`: with `V' = V^{(N)}` in the gauge of the box and `B' = (1/i) log(V' W₀⁻¹)`, they are
@@ -156,29 +206,19 @@ theorem stageLocalData_boxGaugedData_eq (h : hX.boxFluctuationTest hL R W₀ W =
     (b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) →
       hX.stageLocalData hL 𝔫 P.depth (ℓ.boxGaugedData P.toOperationParams X R W₀ W) i b.1 b.2 =
         ℓ.boxGaugedData P.toOperationParams X R W₀ W i b.1 b.2) := by
-  have hsmall := (hX.boxFluctuationTest_eq_one_iff hL).1 h
-  have key := congrFun₂ (congrFun (hX.lastStageData_eq_toComplex hL 𝔫 (Vn := V.toConfig)
-    (V₀ := W₀.toComplex) (B := ℓ.boxFluctuation P.toOperationParams X R W₀ W)
-    (F := ℓ.boxGaugedData P.toOperationParams X R W₀ W)
-    (V := ℓ.boxGaugedData P.toOperationParams X R W₀ W)
-    (fun b hb ↦ congrArg Subtype.val ((hV b hb).trans
-      (hX.boxGaugedData_apply_of_notMem hL W₀ W (mem_sdiff.1 hb).2).symm))
-    (fun i hi b hb ↦ ?_) fun _ _ _ _ _ _ ↦ rfl) i) b.1 b.2
-  · rw [supportStageData, Data.toComplex_piecewise, ComplexData.piecewise_apply_of_mem hi hb,
-      lastStageData, ComplexData.piecewise_apply_of_mem hi hb] at key
-    refine ⟨fun hB ↦ ?_, fun hB hW ↦ ?_, fun hW ↦ Subtype.ext ?_⟩
-    · rw [ComplexData.piecewise_apply_of_mem hi hB] at key
-      exact key.symm
-    · rw [ComplexData.piecewise_apply_of_notMem hi hB,
-        ComplexData.piecewise_apply_of_notMem hi hW] at key
-      exact key.symm
-    · rw [ComplexData.piecewise_apply_of_notMem hi fun hB ↦ ((hX.mem_boxBonds hL).1 hB).2.2 hW,
-        ComplexData.piecewise_apply_of_mem hi hW] at key
-      exact key.symm
-  · have e : expU (Complex.I • ℓ.boxFluctuation P.toOperationParams X R W₀ W i b) =
-        ((ℓ.boxGaugedData P.toOperationParams X R W₀ W i b.1 b.2 * (W₀ i b.1 b.2)⁻¹ : G.carrier) :
-          GLN) := Units.ext (by rw [expU_val]; exact exp_I_smul_bondLog (hsmall i hi b hb).1)
-    rw [e, Data.toComplex_apply, ← Subgroup.coe_mul, inv_mul_cancel_right]
+  have key := congrFun₂ (congrFun (hX.lastStageData_boxFluctuation_eq_toComplex hL (𝔫 := 𝔫) h hV
+    (V₀ := W₀.toComplex) fun _ _ _ _ ↦ rfl) i) b.1 b.2
+  rw [supportStageData, Data.toComplex_piecewise, ComplexData.piecewise_apply_of_mem hi hb,
+    lastStageData, ComplexData.piecewise_apply_of_mem hi hb] at key
+  refine ⟨fun hB ↦ ?_, fun hB hW ↦ ?_, fun hW ↦ Subtype.ext ?_⟩
+  · rw [ComplexData.piecewise_apply_of_mem hi hB] at key
+    exact key.symm
+  · rw [ComplexData.piecewise_apply_of_notMem hi hB,
+      ComplexData.piecewise_apply_of_notMem hi hW] at key
+    exact key.symm
+  · rw [ComplexData.piecewise_apply_of_notMem hi fun hB ↦ ((hX.mem_boxBonds hL).1 hB).2.2 hW,
+      ComplexData.piecewise_apply_of_mem hi hW] at key
+    exact key.symm
 
 end Data
 
@@ -290,7 +330,6 @@ theorem HasSupportMovedMinimiser.exists_lastStage_of_boxFactor_ne_zero (hL28 : 2
   rw [Label.boxReferenceData, hU] at H₁
   -- the fields in the gauge of the box
   have htest := Label.IsSmallOld.boxFluctuationTest_eq_one_of_boxFactor_ne_zero hφ
-  have hsmall := (hX.boxFluctuationTest_eq_one_iff hL).1 htest
   have hD {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)}
       (hb : b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi) :=
     hX.stageLocalData_boxGaugedData_eq hL htest hV hi hb
@@ -300,17 +339,15 @@ theorem HasSupportMovedMinimiser.exists_lastStage_of_boxFactor_ne_zero (hL28 : 2
   have hδ₀ : 0 ≤ P.δ' n := (P.δ'_pos n).le
   have hF := H₁ (ℓ.boxFluctuation P.toOperationParams X R
       (ℓ.boxReferenceData P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) (W n)) W) hδ₀
-    (fun i hi b hb ↦ ⟨bondLog_mem_lie hr ((bondDeviation_le_of_norm_bondLog_le
-      (hsmall i hi b hb).1 (hsmall i hi b hb).2.le).trans
-        (ENNReal.ofReal_le_ofReal (hδ.trans h₂))), (hsmall i hi b hb).2.le⟩)
+    (fun i hi b hb ↦
+      (hX.boxFluctuation_mem_lie_and_norm_lt hL hr (hδ.trans h₂) htest hi hb).imp_right le_of_lt)
     (hX.stageLocalData hL 𝔫 P.depth V') (fun i hi b hb ↦ (hD hi hb).1)
     (fun i hi b hb ↦ (hD hi hb).2.1)
   -- the data `D_h`
   have hDh : IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
       (ℓ.boxHalfData P X V') P.aStar := by
     rw [hV']
-    exact (not_not.1 fun h' ↦ Label.IsSmallOld.boxHalfFactor_ne_zero_of_boxFactor_ne_zero hφ
-      (Label.boxHalfFactor_of_not_isBoxHalfRegular hεh h')).1
+    exact hX.isRegularData_boxHalfData_boxGaugedData hL hεh hφ
   have hVW : ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi,
       b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) →
         hX.stageLocalData hL 𝔫 P.depth V' i b.1 b.2 = V' i b.1 b.2 :=

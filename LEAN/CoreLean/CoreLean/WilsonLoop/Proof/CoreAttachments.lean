@@ -838,11 +838,12 @@ theorem coreAttachments : True := by
   -- prop:wilson-terms at a general real field, whose consumer prop:lumped-real is not stated; its
   -- hypotheses on the numbers hold together, and those on the fields hold at the trivial fields
   have _ := @HasSupportMovedMinimiser.exists_wilsonTerms
+  -- prop:wilson-terms at the fields of the term, by the case of a general real field, whose
+  -- consumer prop:lumped-real is not stated; its hypotheses on the numbers hold together
+  have _ := @HasSupportMovedMinimiser.exists_wilsonTerms_of_boxFactor_ne_zero
   have _ := @MinimiserConstants.eventually_exists_wilsonTermsNumbers
-  have _ := @Label.IsSmallOld.isRealFields_one_one
   -- and its bound tends to zero with the coupling
   have _ := @AdmissibleConstants.exists_wilsonTermsBound_le
-  have _ := @Label.IsSmallOld.wilsonTerms_split
   -- the bound (P2) of its proof, which the proof here does not use
   have _ := @norm_fderiv_actionTerm_expMul_le_of_small
   trivial

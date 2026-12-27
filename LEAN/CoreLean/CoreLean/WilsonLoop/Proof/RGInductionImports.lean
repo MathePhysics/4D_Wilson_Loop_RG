@@ -159,6 +159,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTerms
 public import CoreLean.WilsonLoop.Core.WilsonTermsExpansion
 public import CoreLean.WilsonLoop.Core.WilsonTermsExists
 public import CoreLean.WilsonLoop.Core.WilsonTermsNumbers
+public import CoreLean.WilsonLoop.Core.WilsonTermsOfTerm
 public import CoreLean.WilsonLoop.Core.WilsonTermsSmall
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Linkings
