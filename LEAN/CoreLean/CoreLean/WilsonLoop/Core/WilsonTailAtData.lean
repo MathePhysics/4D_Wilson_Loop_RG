@@ -19,8 +19,8 @@ three minimisers on `X` have the straight extension of `M^n(U)` as data.
 
 ## Main statements
 
-* `Label.IsSmallOld.bodyDomain_sdiff_subset_Ω`, `Label.componentNbhd_one_subset_minimalDomain`: the
-  shell lies in `Ω_n` and in the last domain of the localisations to the body.
+* `Label.componentNbhd_one_subset_minimalDomain`: the shell lies in the last domain of the
+  localisations to the body.
 * `Label.IsWilsonTailData.of_eq`: data which agree on the shell satisfy the condition with `b = 0`.
 * `Label.WilsonTailDataAgree.inner`, `….box`, `….body`, `….collar` and
   `Label.AreSmallOld.isWilsonTailData_free`: the five pairs of the lemma, for regular data.
@@ -65,23 +65,6 @@ local notation "I₂" => Label.componentInterior ℓ X 2
 local notation "shell" => Label.componentNbhd ℓ X 1 \ Label.componentInterior ℓ X 2
 
 /-! ### The shell -/
-
-/-- **The body of a component without its second shrink lies in `Ω_n`** (Core, the proofs of
-`lem:wilson-tail`(4) and `lem:component-hypotheses`(ii)): `X ∖ Ω_n = X^{∼-2}`, and near `X` the
-complement of `X` lies in `Λ_n`. -/
-theorem IsSmallOld.bodyDomain_sdiff_subset_Ω (hX : ℓ.IsSmallOld P X) {k : ℕ} (hk : k ≤ 3) :
-    ℓ.bodyDomain X k \ I₂ ⊆ ℓ.Ω n := by
-  intro x hx
-  obtain ⟨hxY, hxI⟩ := mem_sdiff.1 hx
-  by_cases hxX : x ∈ W
-  · by_contra h
-    exact hxI (hX.unionSites_sdiff_Ω_eq_componentInterior_two ▸ mem_sdiff.2 ⟨hxX, h⟩)
-  apply ℓ.Λ_subset_Ω
-  have hxZ : x ∉ ℓ.Z n := by
-    intro h
-    obtain ⟨X', hX', hx'⟩ := ℓ.exists_mem_largeComponents_of_mem_Z h
-    exact disjoint_left.1 (hX.disjoint_bodyDomain hX' (fun he ↦ hxX (he ▸ hx')) hk) hxY hx'
-  simpa [Label.Z] using hxZ
 
 /-- **The localisations to the body keep the layer `n` on `X^∼`** (Core, the proof of
 `lem:component-hypotheses`(ii)): `X^∼` lies in the last domain of the minimal sequence of the

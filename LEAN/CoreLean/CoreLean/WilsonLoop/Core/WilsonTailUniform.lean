@@ -58,21 +58,26 @@ section Count
 
 variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
 
-/-- **The number of the sites of `X^∼`** (Core, `def:treated-components`(i)): at most
-`(300 M R_n a_n)⁴` in units of `a₀`. -/
-theorem IsSmallOld.card_componentNbhd_one_le (hX : ℓ.IsSmallOld P X) :
-    #(ℓ.componentNbhd X 1) ≤ (300 * (C.M * C.R n * C.L ^ n)) ^ 4 := by
+/-- **The number of the sites of `X^{∼k}`** (Core, `def:treated-components`(i)): at most
+`(100 (2k + 1) M R_n a_n)⁴` in units of `a₀`. -/
+theorem IsSmallOld.card_componentNbhd_le (hX : ℓ.IsSmallOld P X) (k : ℕ) :
+    #(ℓ.componentNbhd X k) ≤ (100 * (2 * k + 1) * (C.M * C.R n * C.L ^ n)) ^ 4 := by
   have hW := hX.inCube.card_le
   rw [componentNbhd, ← hX.isUnion_r.unionSites_inner, CubeGrid.enlargeSites_unionSites,
     CubeGrid.card_unionSites]
   rw [← hX.isUnion_r.unionSites_inner, CubeGrid.card_unionSites] at hW
-  calc _ ≤ (2 * 1 + 1) ^ 4 * #((C.r n ℓ.ord_le).inner ((C.pi n ℓ.ord_le).unionSites X)) *
+  calc _ ≤ (2 * k + 1) ^ 4 * #((C.r n ℓ.ord_le).inner ((C.pi n ℓ.ord_le).unionSites X)) *
         (C.r n ℓ.ord_le).side ^ 4 :=
-        Nat.mul_le_mul_right _ (Cubes.card_enlargeIter_le_two_mul_add_one 1 _)
-    _ ≤ (2 * 1 + 1) ^ 4 * (100 * (C.M * C.R n * C.L ^ n)) ^ 4 := by
+        Nat.mul_le_mul_right _ (Cubes.card_enlargeIter_le_two_mul_add_one k _)
+    _ ≤ (2 * k + 1) ^ 4 * (100 * (C.M * C.R n * C.L ^ n)) ^ 4 := by
         rw [mul_assoc]
         exact Nat.mul_le_mul_left _ hW
     _ = _ := by ring
+
+/-- The number of the sites of `X^∼` is at most `(300 M R_n a_n)⁴` in units of `a₀`. -/
+theorem IsSmallOld.card_componentNbhd_one_le (hX : ℓ.IsSmallOld P X) :
+    #(ℓ.componentNbhd X 1) ≤ (300 * (C.M * C.R n * C.L ^ n)) ^ 4 :=
+  hX.card_componentNbhd_le 1
 
 /-- **The number `𝒩_𝖻` in the layers of the body** (Core, `lem:wilson-tail`): the sum of
 `(a₀/a_{j(x)})⁴` over the sites `x` of `X^∼` outside `W_h`, `j(x)` the layer of the sequence of the

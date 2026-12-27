@@ -27,7 +27,9 @@ lumped term is a sum of such comparisons (`lem:wilson-tail`, `prop:lumped-real`)
   directions.
 * `MinimiserConstants.TwoMinimisersComparison.abs_action_sub_le_sum`: the comparison of the actions
   with a weight, an index of the layer and a distance for every plaquette.
-* `MinimiserConstants.TwoMinimisersComparison.abs_action_sub_le`: **`lem:two-minimisers-near`**.
+* `MinimiserConstants.TwoMinimisersComparison.abs_action_sub_le`: **`lem:two-minimisers-near`**;
+  `MinimiserConstants.TwoMinimisersComparison.abs_action_sub_le_add`: the same, with a part of the
+  difference of the data near the plaquettes.
 
 ## Implementation notes
 
@@ -281,6 +283,57 @@ theorem TwoMinimisersComparison.abs_action_sub_le_sum
   rw [mul_sum, mul_sum]
   exact sum_congr rfl fun p _ ↦ by ring
 
+/-- **`lem:two-minimisers-near` with two sizes of the difference of the data** (Core): as
+`abs_action_sub_le`, for data `V₂ = e^{iB} V₁` with `‖B‖ ≤ b₁` on the bonds of the layers off `S₂`
+and `‖B‖ ≤ b₂` on those of `S₂`, `b₁ + b₂ ≤ 8 C_s B₃ a_∘`.  Only the bonds of `S₂` have to be far
+from `Π`:
+
+`|A(w χ_Π, U₁) - A(w χ_Π, U₂)| ≤ 6 C_p C_c · 2 B₃ a_⋆ · w₀ 𝒩_Π (b₁ + b₂ e^{-½ δ₂ d})`,
+
+`C_p = 10`. -/
+theorem TwoMinimisersComparison.abs_action_sub_le_add
+    (hK : K.TwoMinimisersComparison hr hG eMc Kd Q)
+    (h : K.IsTwoMinimisersSetting hr hG eMc Kd Z V₁ V₂ U₁ U₂ B S₂ b₁ b₂)
+    (hb : b₁ + b₂ ≤ 8 * Q.Cs * K.B₃ * Q.aCirc) {aStar : ℝ}
+    (hα : K.IsOperationClass Kd eMc (2 * K.B₃ * aStar))
+    (hU₁ : U₁ ∈ regularFields D Z.sites hG (2 * K.B₃ * aStar))
+    (hU₂ : U₂ ∈ regularFields D Z.sites hG (2 * K.B₃ * aStar))
+    {Pl : Finset (Site S.size × Fin 4 × Fin 4)} (hPl : Pl ⊆ plaquettesIn Z.sites)
+    {w : Site S.size × Fin 4 × Fin 4 → ℝ} {w₀ : ℝ} (hw : ∀ p ∈ Pl, 0 ≤ w p)
+    (hw₀ : ∀ p ∈ Pl, w p ≤ w₀) {j : Site S.size → ℕ}
+    (hj : ∀ p ∈ Pl, ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2, j p.1 ≤ D.toDomSeq.sc z) {d : ℝ}
+    (hd : ∀ p ∈ Pl, ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2, ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi,
+      b ∈ S₂ i → ∀ y ∈ bondEnds b,
+        d ≤ D.siteDist (SmallFieldBlocks.bc D.toDomSeq z) ((S.cells i hi).centre y))
+    (E₁ E₂ : GField G S.size) :
+    |(plaquetteAction (fun p ↦ if p ∈ Pl then w p else 0) (U₁.extend E₁).toConfig).re -
+        (plaquetteAction (fun p ↦ if p ∈ Pl then w p else 0) (U₂.extend E₂).toConfig).re| ≤
+      6 * (10 * Q.Cc) * (2 * K.B₃ * aStar) * w₀ *
+        (∑ x ∈ Pl.image Prod.fst, (S.spacing 0 / S.spacing (j x)) ^ 4) *
+          (b₁ + b₂ * Real.exp (-(Q.δ₂ / 2 * d))) := by
+  have hb₁ := h.b₁_nonneg
+  have hb₂ := h.b₂_nonneg
+  have hCc := Q.Cc_nonneg
+  have hα₀ := hα.nonneg
+  refine (hK.abs_action_sub_le_sum h hb hα hU₁ hU₂ hPl w (j := fun p ↦ j p.1) hj
+    (d := fun _ ↦ d) hd E₁ E₂).trans ?_
+  have hN := sum_le_six_mul_sum_image_fst (fun p hp ↦ (mem_plaquettesIn.1 (hPl hp)).1)
+    (f := fun x ↦ (S.spacing 0 / S.spacing (j x)) ^ 4) fun x ↦ by positivity
+  obtain rfl | ⟨p₀, hp₀⟩ := Pl.eq_empty_or_nonempty
+  · simp
+  have hw₀' : 0 ≤ w₀ := (hw p₀ hp₀).trans (hw₀ p₀ hp₀)
+  calc _ ≤ 10 * Q.Cc * (2 * K.B₃ * aStar) *
+          ∑ p ∈ Pl, w₀ * (b₁ + Real.exp (-(Q.δ₂ / 2 * d)) * b₂) *
+            (S.spacing 0 / S.spacing (j p.1)) ^ 4 := by
+        gcongr with p hp
+        rw [abs_of_nonneg (hw p hp)]
+        exact hw₀ p hp
+    _ = 10 * Q.Cc * (2 * K.B₃ * aStar) * (w₀ * (b₁ + Real.exp (-(Q.δ₂ / 2 * d)) * b₂)) *
+          ∑ p ∈ Pl, (S.spacing 0 / S.spacing (j p.1)) ^ 4 := by rw [← mul_sum]; ring
+    _ ≤ 10 * Q.Cc * (2 * K.B₃ * aStar) * (w₀ * (b₁ + Real.exp (-(Q.δ₂ / 2 * d)) * b₂)) *
+          (6 * ∑ x ∈ Pl.image Prod.fst, (S.spacing 0 / S.spacing (j x)) ^ 4) := by gcongr
+    _ = _ := by ring
+
 /-- **`lem:two-minimisers-near`** (Core).  Let `U₁`, `U₂` in `𝔘_Z(2 B₃ a_⋆)` be critical on the
 support `Z` of a sequence of domains, for data `V₁`, regular with `ε_⋆`, and `V₂ = e^{iB} V₁`, with
 `B = 0` on the bonds of the layers off `S₂` and `‖B‖ ≤ b₂ ≤ 8 C_s B₃ a_∘` on those of `S₂`
@@ -316,27 +369,14 @@ theorem TwoMinimisersComparison.abs_action_sub_le (hK : K.TwoMinimisersCompariso
   have hb₂ := h.b₂_nonneg
   have hCc := Q.Cc_nonneg
   have hα₀ := hα.nonneg
-  refine (hK.abs_action_sub_le_sum h (by rwa [zero_add]) hα hU₁ hU₂ hPl w (j := fun p ↦ j p.1) hj
-    (d := fun _ ↦ d) hd E₁ E₂).trans ?_
-  have hN := sum_le_six_mul_sum_image_fst (fun p hp ↦ (mem_plaquettesIn.1 (hPl hp)).1)
-    (f := fun x ↦ (S.spacing 0 / S.spacing (j x)) ^ 4) fun x ↦ by positivity
+  refine (hK.abs_action_sub_le_add h (by rwa [zero_add]) hα hU₁ hU₂ hPl hw hw₀ hj hd
+    E₁ E₂).trans ?_
   obtain rfl | ⟨p₀, hp₀⟩ := Pl.eq_empty_or_nonempty
   · simp
   have hw₀' : 0 ≤ w₀ := (hw p₀ hp₀).trans (hw₀ p₀ hp₀)
-  calc _ ≤ 10 * Q.Cc * (2 * K.B₃ * aStar) * ∑ p ∈ Pl, w₀ * (Real.exp (-(Q.δ₂ / 2 * d)) * b₂) *
-          (S.spacing 0 / S.spacing (j p.1)) ^ 4 := by
-        gcongr with p hp
-        · rw [abs_of_nonneg (hw p hp)]
-          exact hw₀ p hp
-        · rw [zero_add]
-    _ = 10 * Q.Cc * (2 * K.B₃ * aStar) * (w₀ * (Real.exp (-(Q.δ₂ / 2 * d)) * b₂)) *
-          ∑ p ∈ Pl, (S.spacing 0 / S.spacing (j p.1)) ^ 4 := by rw [← mul_sum]; ring
-    _ ≤ 10 * Q.Cc * (2 * K.B₃ * aStar + 10 * Q.Cc * b₂) *
-          (w₀ * (Real.exp (-(Q.δ₂ / 2 * d)) * b₂)) *
-          (6 * ∑ x ∈ Pl.image Prod.fst, (S.spacing 0 / S.spacing (j x)) ^ 4) := by
-        gcongr
-        exact le_add_of_nonneg_right (by positivity)
-    _ = _ := by ring
+  rw [zero_add, ← mul_assoc]
+  gcongr
+  exact le_add_of_nonneg_right (by positivity)
 
 end MinimiserConstants
 

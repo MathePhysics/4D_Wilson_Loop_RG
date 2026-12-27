@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailFree
 
 ## Main statements
 
+* `Label.IsSmallOld.bodyDomain_sdiff_subset_Ω`: the body off the second shrink has the layer `n`.
 * `MinimiserConstants.exists_norm_wilsonOuter_sub_le` compares the full and body configurations.
 
 ## Implementation notes
@@ -58,12 +59,7 @@ theorem Label.IsSmallOld.wilsonOuter_margin (hX : ℓ.IsSmallOld P X)
   rw [one_mul, CubeSystem.r_side, componentNbhd, CubeGrid.enlargeSites_enlargeSites] at hb
   have hsh := Label.distGE_componentInterior (ℓ := ℓ) X 1
   rw [one_mul] at hsh
-  have hm : 32 * C.L ^ 𝔟.eMc * C.L ^ n ≤ width := by
-    refine le_trans ?_ (C.two_mul_pow_mul_pow_le_M_mul_R_mul_pow
-      (show 𝔟.eMc + 1 < C.eM from 𝔟.eMc_add_two_le) n n)
-    rw [pow_succ', ← mul_assoc 2]
-    exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
-  rw [mul_assoc] at hm
+  have hm := 𝔟.thirtyTwo_mul_le_width hL n
   have hpos := Nat.mul_pos (pow_pos C.L_pos 𝔟.eMc) (pow_pos C.L_pos n)
   have near (u) (hu : u ∈ plaqCorners p.1 p.2.1 p.2.2) : dinf p.1 u ≤ 1 :=
     dinf_le_iff.2 (Cubes.near_iff.1 (touch_of_corners hp.ne (.inl rfl)
@@ -98,25 +94,46 @@ theorem Label.IsSmallOld.wilsonOuter_margin (hX : ℓ.IsSmallOld P X)
 
 open Label
 
-/-- **The region of the fourth bracket** (Core, `lem:wilson-tail`(4)): the last domain `Ω_n(𝖻_X)` of
-the localisation to the body, without the second shrink of `X`, consists of sites of the layer `n`
-of the label. -/
-theorem Label.IsSmallOld.outerRegion_subset_Ω (hX : ℓ.IsSmallOld P X)
-    (𝔟 : BoundaryParams C G) :
-    minimalDomain C.toScales 𝔟.eMc 𝔟.M₁ (ℓ.bodyDomain X 0) n \ ℓ.componentInterior X 2 ⊆ ℓ.Ω n := by
-  have hn := hX.oldOrder_lt
+/-- **The body of a component without its second shrink lies in `Ω_n`** (Core, the proofs of
+`lem:wilson-tail`(4) and `lem:component-hypotheses`(ii)): `X ∖ Ω_n = X^{∼-2}`, and near `X` the
+complement of `X` lies in `Λ_n`. -/
+theorem Label.IsSmallOld.bodyDomain_sdiff_subset_Ω (hX : ℓ.IsSmallOld P X)
+    {k : ℕ} (hk : k ≤ 3) : ℓ.bodyDomain X k \ ℓ.componentInterior X 2 ⊆ ℓ.Ω n := by
   intro x hx
   obtain ⟨hxB, hxI⟩ := mem_sdiff.1 hx
   by_cases hxX : x ∈ W
   · exact by_contra fun h ↦ hxI
       (hX.unionSites_sdiff_Ω_eq_componentInterior_two.subset (mem_sdiff.2 ⟨hxX, h⟩))
-  apply ℓ.Λ_subset_Ω
-  have hxZ : x ∉ ℓ.Z n := by
-    intro h
-    obtain ⟨X', hX', hx'⟩ := ℓ.exists_mem_largeComponents_of_mem_Z h
-    exact disjoint_left.1 (hX.disjoint_bodyDomain hX' (fun he ↦ hxX (he ▸ hx'))
-      (by norm_num : 0 ≤ 3)) (minimalDomain_subset (by omega) hxB) hx'
-  simpa [Label.Z] using hxZ
+  · exact hX.mem_Ω_of_mem_bodyDomain_of_notMem hk hxB hxX
+
+/-- The last domain `Ω_n(𝖻_X)` of the localisation to the body lies in the body. -/
+theorem Label.minimalDomain_sdiff_componentInterior_subset (hn : 1 ≤ n)
+    (𝔟 : BoundaryParams C G) :
+    minimalDomain C.toScales 𝔟.eMc 𝔟.M₁ (ℓ.bodyDomain X 0) n \ ℓ.componentInterior X 2 ⊆
+      ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2 :=
+  sdiff_subset_sdiff (minimalDomain_subset hn) subset_rfl
+
+/-- **The region of the fourth bracket** (Core, `lem:wilson-tail`(4)): the last domain `Ω_n(𝖻_X)` of
+the localisation to the body, without the second shrink of `X`, consists of sites of the layer `n`
+of the label. -/
+theorem Label.IsSmallOld.outerRegion_subset_Ω (hX : ℓ.IsSmallOld P X)
+    (𝔟 : BoundaryParams C G) :
+    minimalDomain C.toScales 𝔟.eMc 𝔟.M₁ (ℓ.bodyDomain X 0) n \ ℓ.componentInterior X 2 ⊆ ℓ.Ω n :=
+  (Label.minimalDomain_sdiff_componentInterior_subset (Nat.one_le_of_lt hX.oldOrder_lt) 𝔟).trans
+    (hX.bodyDomain_sdiff_subset_Ω (Nat.zero_le 3))
+
+/-- **The bonds of `T^{(n)}` in the body off the second shrink of `X`** (Core,
+`lem:wilson-tail`(4)) are bonds of the layer `n` of the label, in the body, with no end in the
+second shrink. -/
+theorem Label.IsSmallOld.mem_layerBonds_of_mem_bodyDomain_sdiff (hX : ℓ.IsSmallOld P X)
+    {c : Fin 4 × Site (C.cellNum n)}
+    (hc : c ∈ C.bondsWithin n ℓ.ord_le (ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2)) :
+    c ∈ ℓ.toDomainSeq.layerBonds n ℓ.ord_le ∧ c ∈ C.bondsWithin n ℓ.ord_le (ℓ.bodyDomain X 0) ∧
+      c ∉ C.bondsMeeting n ℓ.ord_le (ℓ.componentInterior X 2) :=
+  ⟨DomainSeq.mem_layerBonds_of_mem_bondsWithin_Ω (ℓ.Ω_of_lt _ (Nat.lt_succ_self n))
+      (Scales.bondsWithin_mono (hX.bodyDomain_sdiff_subset_Ω (Nat.zero_le 3)) hc),
+    Scales.bondsWithin_mono sdiff_subset hc,
+    disjoint_right.1 (Scales.disjoint_bondsMeeting_bondsWithin disjoint_sdiff) hc⟩
 
 /-- **The bonds of `T^{(n)}` in the region of the fourth bracket** (Core, `lem:wilson-tail`(4)) are
 bonds of the layer `n` of the label, in the body, with no end in the second shrink of `X`. -/
@@ -125,12 +142,9 @@ theorem Label.IsSmallOld.mem_layerBonds_of_mem_outerRegion (hX : ℓ.IsSmallOld 
     (hc : c ∈ C.bondsWithin n ℓ.ord_le
       (minimalDomain C.toScales 𝔟.eMc 𝔟.M₁ (ℓ.bodyDomain X 0) n \ ℓ.componentInterior X 2)) :
     c ∈ ℓ.toDomainSeq.layerBonds n ℓ.ord_le ∧ c ∈ C.bondsWithin n ℓ.ord_le (ℓ.bodyDomain X 0) ∧
-      c ∉ C.bondsMeeting n ℓ.ord_le (ℓ.componentInterior X 2) := by
-  have hn := hX.oldOrder_lt
-  refine ⟨?_, Scales.bondsWithin_mono (sdiff_subset.trans (minimalDomain_subset (by omega))) hc,
-    disjoint_right.1 (Scales.disjoint_bondsMeeting_bondsWithin disjoint_sdiff) hc⟩
-  exact DomainSeq.mem_layerBonds_of_mem_bondsWithin_Ω (ℓ.Ω_of_lt _ (Nat.lt_succ_self n))
-    (Scales.bondsWithin_mono (hX.outerRegion_subset_Ω 𝔟) hc)
+      c ∉ C.bondsMeeting n ℓ.ord_le (ℓ.componentInterior X 2) :=
+  hX.mem_layerBonds_of_mem_bodyDomain_sdiff (Scales.bondsWithin_mono
+    (Label.minimalDomain_sdiff_componentInterior_subset (Nat.one_le_of_lt hX.oldOrder_lt) 𝔟) hc)
 
 /-- The region of the fourth bracket lies in the last domain of the label localised to the body
 (Core, `lem:wilson-tail`(4)). -/

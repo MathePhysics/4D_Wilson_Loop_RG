@@ -361,20 +361,36 @@ theorem IsSmallOld.mem_sdiff_of_indicator_sub_wilsonInnerWeight_ne_zero (hX : �
   unfold wilsonInnerWeight at hχ ⊢
   exact ite_eq_right fun h ↦ hχ (ite_eq_left h)
 
-/-- **The sites of `X^∼` outside `X` have the layer `n` of the label** (Core, proof of
+/-- **The sites of `𝖻_X^{∼3}` outside `X` have the layer `n` of the label** (Core, proof of
 `lem:wilson-tail`): they do not belong to another component of `Z_n`, so they lie in
 `Λ_n ⊆ Ω_n`. -/
-theorem IsSmallOld.mem_Ω_of_mem_componentNbhd_of_notMem (hX : ℓ.IsSmallOld P X)
-    {x : Site C.size} (hx : x ∈ ℓ.componentNbhd X 1)
+theorem IsSmallOld.mem_Ω_of_mem_bodyDomain_of_notMem (hX : ℓ.IsSmallOld P X) {k : ℕ} (hk : k ≤ 3)
+    {x : Site C.size} (hx : x ∈ ℓ.bodyDomain X k)
     (hxX : x ∉ (C.pi n ℓ.ord_le).unionSites X) : x ∈ ℓ.Ω n := by
   have hxZ : x ∉ ℓ.Z n := by
     intro hZ
     obtain ⟨X', hX', hx'⟩ := ℓ.exists_mem_largeComponents_of_mem_Z hZ
-    have hxB : x ∈ ℓ.bodyDomain X 0 := componentNbhd_two_subset_bodyDomain
-      ((C.r n ℓ.ord_le).enlargeSites_mono_left (by norm_num : 1 ≤ 2) _ hx)
-    exact disjoint_left.1 (hX.disjoint_bodyDomain hX' (fun heq ↦ hxX (heq ▸ hx'))
-      (by norm_num : 0 ≤ 3)) hxB hx'
+    exact disjoint_left.1 (hX.disjoint_bodyDomain hX' (fun heq ↦ hxX (heq ▸ hx')) hk) hx hx'
   exact ℓ.Λ_subset_Ω n (by simpa [Z] using hxZ)
+
+/-- The sites of `X^∼` outside `X` have the layer `n` of the label
+(`IsSmallOld.mem_Ω_of_mem_bodyDomain_of_notMem`). -/
+theorem IsSmallOld.mem_Ω_of_mem_componentNbhd_of_notMem (hX : ℓ.IsSmallOld P X)
+    {x : Site C.size} (hx : x ∈ ℓ.componentNbhd X 1)
+    (hxX : x ∉ (C.pi n ℓ.ord_le).unionSites X) : x ∈ ℓ.Ω n :=
+  hX.mem_Ω_of_mem_bodyDomain_of_notMem (Nat.zero_le 3) (componentNbhd_two_subset_bodyDomain
+    ((C.r n ℓ.ord_le).enlargeSites_mono_left (by norm_num : 1 ≤ 2) _ hx)) hxX
+
+/-- **`lem:treated-coupling`(iii) in the last domain** (Core, `eq:coupling-function`): at the sites
+of the layer `n` of the label the coupling `g''(x)⁻²` lies between `g_{n-1}⁻²` and `g_n⁻²`, so that
+only the last decrement enters. -/
+theorem abs_invCouplingSq_sub_le_of_mem_Ω (h : ℓ.Separated) (hφ : ℓ.AreCutoffs φ)
+    {x : Site C.size} (hx : x ∈ ℓ.Ω n) :
+    |invCouplingSq g φ n x - (g n ^ 2)⁻¹| ≤ |(g (n - 1) ^ 2)⁻¹ - (g n ^ 2)⁻¹| := by
+  have hm := invCouplingSq_mem_uIcc_of_mem_layer h hφ g le_rfl hx
+    (by rw [ℓ.Ω_of_lt _ (Nat.lt_succ_self n)]; simp)
+  rw [Set.uIcc_comm] at hm
+  exact Set.abs_sub_left_of_mem_uIcc hm
 
 /-- **`lem:treated-coupling`(iii) throughout `X^∼` outside `W_h`** (Core, proof of
 `lem:wilson-tail`). A site of `X^∼` outside `X` cannot belong to another component, so it is
@@ -386,19 +402,36 @@ theorem IsSmallOld.abs_invCouplingSq_sub_le_of_mem_componentNbhd (hX : ℓ.IsSma
     |invCouplingSq g φ n x - (g n ^ 2)⁻¹| ≤ (P.depth + 1) * β := by
   by_cases hxX : x ∈ (C.pi n ℓ.ord_le).unionSites X
   · exact hX.abs_invCouplingSq_sub_le h hφ hβ hxX hxW
-  have hxΩ := hX.mem_Ω_of_mem_componentNbhd_of_notMem hx hxX
-  have hm := invCouplingSq_mem_uIcc_of_mem_layer h hφ g le_rfl hxΩ
-    (by rw [ℓ.Ω_of_lt _ (Nat.lt_succ_self n)]; simp)
   have hn := hβ n hX.oldOrder_lt.le le_rfl
-  have hβ₀ := (abs_nonneg _).trans hn
-  refine le_trans (b := β) ?_ (le_mul_of_one_le_left hβ₀ (by simp))
-  rw [Set.uIcc_comm] at hm
-  exact (Set.abs_sub_left_of_mem_uIcc hm).trans hn
+  exact ((abs_invCouplingSq_sub_le_of_mem_Ω h hφ
+    (hX.mem_Ω_of_mem_componentNbhd_of_notMem hx hxX)).trans hn).trans
+      (le_mul_of_one_le_left ((abs_nonneg _).trans hn) (by simp))
 
 /-- **The count `𝒩_𝖻`** (Core, `lem:wilson-tail`), in the units of the layers of the sites. -/
 def wilsonCount (ℓ : Label C n) (P : OperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
     (j : Site C.size → ℕ) : ℝ :=
   ∑ x ∈ ℓ.componentNbhd X 1 \ ℓ.oldNbhd X (P.oldOrder n) 0, (C.spacing 0 / C.spacing (j x)) ^ 4
+
+/-- **A coupling term on a set of sites** (Core, `lem:wilson-tail`, the last two terms): let `ψ` be
+a weight with `|ψ| ≤ 1` of plaquettes based in `E`, where `|g''(x)⁻² - g_n⁻²| ≤ β` and the
+plaquettes of `U` are at most `t (a₀/a_{j(x)})²`.  Then the term is at most
+`3 β t² ∑_{x ∈ E} (a₀/a_{j(x)})⁴`. -/
+theorem norm_plaquetteAction_coupling_le_of_forall [NeZero N] {G : GaugeGroup N}
+    {E : Finset (Site C.size)} {β t : ℝ} (hβ₀ : 0 ≤ β)
+    (hβ : ∀ x ∈ E, |invCouplingSq g φ n x - (g n ^ 2)⁻¹| ≤ β)
+    (j : Site C.size → ℕ) (ψ : Site C.size × Fin 4 × Fin 4 → ℝ) (U : GField G C.size)
+    (hU : ∀ p, p.2.1 < p.2.2 → ψ p ≠ 0 → p.1 ∈ E ∧ |ψ p| ≤ 1 ∧
+      (plaqDev U p : ℝ) ≤ t * (C.spacing 0 / C.spacing (j p.1)) ^ 2) :
+    ‖plaquetteAction ((fun p ↦ invCouplingSq g φ n p.1 - (g n ^ 2)⁻¹) * ψ) U.toConfig‖ ≤
+      3 * β * (∑ x ∈ E, (C.spacing 0 / C.spacing (j x)) ^ 4) * t ^ 2 := by
+  refine (norm_plaquetteAction_le_of_plaqDev_le _ _ E
+    (fun x ↦ t * (C.spacing 0 / C.spacing (j x)) ^ 2) hβ₀ fun p hp hne ↦ ?_).trans_eq ?_
+  · obtain ⟨hx, hi, hu⟩ := hU p hp (right_ne_zero_of_mul hne)
+    refine ⟨hx, ?_, hu⟩
+    rw [Pi.mul_apply, abs_mul]
+    exact (mul_le_mul (hβ _ hx) hi (abs_nonneg _) hβ₀).trans_eq (mul_one β)
+  · rw [mul_assoc (3 * β), sum_mul]
+    exact congrArg _ (sum_congr rfl fun _ _ ↦ by ring)
 
 /-- **A coupling term costs at most `3 (N+1) β_max 𝒩_𝖻 t²`** (Core, `lem:wilson-tail`,
 `lem:treated-coupling`(iii)).  The indicator `ψ` selects plaquettes based in `X^∼` outside `W_h`,
@@ -414,20 +447,12 @@ theorem IsSmallOld.norm_plaquetteAction_coupling_le [NeZero N] {G : GaugeGroup N
     ‖plaquetteAction ((fun p ↦ invCouplingSq g φ n p.1 - (g n ^ 2)⁻¹) * ψ) U.toConfig‖ ≤
       3 * (P.depth + 1) * β * ℓ.wilsonCount P X j * t ^ 2 := by
   have hβ₀ := (abs_nonneg _).trans (hβ n hX.oldOrder_lt.le le_rfl)
-  refine (norm_plaquetteAction_le_of_plaqDev_le _ _
-    (ℓ.componentNbhd X 1 \ ℓ.oldNbhd X (P.oldOrder n) 0)
-    (fun x ↦ t * (C.spacing 0 / C.spacing (j x)) ^ 2)
-    (by positivity : 0 ≤ (P.depth + 1) * β) fun p hp hne ↦ ?_).trans_eq ?_
-  · obtain ⟨hx, hi, hu⟩ := hU p hp (right_ne_zero_of_mul hne)
-    obtain ⟨hs, hw⟩ := mem_sdiff.1 hx
-    refine ⟨hx, ?_, hu⟩
-    simpa [hi] using hX.abs_invCouplingSq_sub_le_of_mem_componentNbhd h hφ hβ hs hw
-  · have hsum : (∑ x ∈ ℓ.componentNbhd X 1 \ ℓ.oldNbhd X (P.oldOrder n) 0,
-        (t * (C.spacing 0 / C.spacing (j x)) ^ 2) ^ 2) = t ^ 2 * ℓ.wilsonCount P X j := by
-      rw [wilsonCount, mul_sum]
-      exact sum_congr rfl fun _ _ ↦ by ring
-    rw [hsum]
-    ring
+  refine (norm_plaquetteAction_coupling_le_of_forall (t := t)
+    (by positivity : 0 ≤ (P.depth + 1) * β)
+    (fun x hx ↦ hX.abs_invCouplingSq_sub_le_of_mem_componentNbhd h hφ hβ (mem_sdiff.1 hx).1
+      (mem_sdiff.1 hx).2) j ψ U fun p hp hn ↦ ?_).trans_eq (by rw [wilsonCount]; ring)
+  obtain ⟨hx, hi, hu⟩ := hU p hp hn
+  exact ⟨hx, by simp [hi], hu⟩
 
 /-- **The coupling term of the outer plaquettes** (Core, `lem:wilson-tail`): `|A(eχ_out, c₁)|` is at
 most `3 (N+1) β_max 𝒩_𝖻 t²`. -/
