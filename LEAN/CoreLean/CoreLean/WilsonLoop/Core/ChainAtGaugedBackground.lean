@@ -113,15 +113,10 @@ theorem RChoice.exists_chainConfig_gauge_eq {r : ℝ} (hr : G.IsLogRadius r) (L 
         A.HasLabelData (𝒳 := ℓ.componentsIn ρ.treated Y₁)
           (fun X hX ↦ hρ X (mem_componentsIn.1 hX).1) hL 𝔫 ZX (fun X ↦ (ZX X).data.toComplex)
             (fun X ↦ (ZX X).coord.toForms) →
-        (∀ b ∈ bondsIn (Y₃ ∩ ℓ.chainNewSupport ρ.treated),
-          hρ.firstConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₃ Z A b.1 b.2 =
-            hρ.chainBoxField 𝔫.toBoundaryParams hL V VΛ b.1 b.2) ∧
-        (∀ b ∈ bondsIn (Y₂ ∩ (ℓ.chainOuterRegion P.toOperationParams ρ.treated ∩ ℓ.supportPlus)),
-          hρ.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A b.1 b.2 =
-            hρ.chainCutField 𝔫.toBoundaryParams hL (V.gauge v) W₀ b.1 b.2) ∧
-        ∀ b ∈ bondsIn (Y₁ ∩ ℓ.chainNewSupport ρ.treated),
-          hρ.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z A b.1 b.2 =
-            (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V₀).gauge (ℓ.toDomainSeq.cellGauge v) b.1 b.2 := by
+        hρ.IsChainOf 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z A
+          (hρ.chainBoxField 𝔫.toBoundaryParams hL V VΛ)
+          (hρ.chainCutField 𝔫.toBoundaryParams hL (V.gauge v) W₀)
+          ((ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V₀).gauge (ℓ.toDomainSeq.cellGauge v)) := by
   obtain ⟨c, A, hc, hA, h⟩ := ChainHyp.exists_chainConfig_eq hr L
   refine ⟨c, A, hc, hA, fun {C} hCL {n ℓ P 𝔫} h𝔫 {hL ρ hρ K' Kd K ε₁ α₀ α₁ α₁' c' V W₀ V₀ VΛ Vn eMc
     v} hv H H₀ Hc hα hK hα₀ hα₁ hn {PN} hN hCd hO {Y₁ Y₂ Y₃ Y} hY hYW {ε} hAε hε {U} hU

@@ -24,6 +24,8 @@ of the gauged move of the configuration before it on the outer ones.
 * `CoreLean.WilsonLoop.Label.ChainCentre`: the values at the real part of the pair.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.firstConfig`, `.secondConfig`, `.thirdConfig`: the
   configurations `c₃`, `c₂`, `c₁`.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.IsChainOf`: these are the restrictions of three
+  gauge fields.
 
 ## Main statements
 
@@ -418,6 +420,22 @@ theorem thirdConfig_univ : h𝒳.thirdConfig 𝔟 hL univ Y₁ Y₂ Y₃ Z A =
     ℓ.toDomainSeq.linkMinimiser (ℓ.labelSeqOn 𝔟 Y₁) 𝔟.hG Y₁ (ℓ.thirdLink P 𝒳 𝔟 Y₁ Z)
       (Z.pairLabelData P 𝒳 A Y₁) A.form₁ (h𝒳.secondConfig 𝔟 hL univ Y₂ Y₃ Z A) := by
   simp [thirdConfig]
+
+/-- **The three configurations of the chain are the restrictions of gauge fields** `U₃`, `U₂`, `U₁`
+to their domains (Core, the conclusion of `prop:chain-real`, for `U_{n,Λ}`, `U_1`, `U^{(0)}_n`).
+The domains are `Y₃`, `Y₂ ∩ 𝒴` and `Y₁` of the Core, cut with the supports: `Y₃ ∩ (W⁺ ∪ 𝒵)`,
+`Y₂ ∩ (𝒴 ∩ W⁺)` and `Y₁ ∩ (W⁺ ∪ 𝒵)`, for the set `Wp` (`W⁺`) of the pair.  In the use `U₂` is
+`U_{1,2}` (`AreSmallOld.chainCutField`), whose restriction to `𝒴` is the `U_1` of the Core. -/
+structure IsChainOf (U₃ U₂ U₁ : GField G C.size) : Prop where
+  /-- `c₃` is the restriction of `U₃`. -/
+  firstConfig_eq : EqOnBondsIn (Y₃ ∩ (Wp ∪ ℓ.treatedRegion 𝒳))
+    (h𝒳.firstConfig 𝔟 hL Wp Y₃ Z A) U₃.toConfig
+  /-- `c₂` is the restriction of `U₂`. -/
+  secondConfig_eq : EqOnBondsIn (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ Wp))
+    (h𝒳.secondConfig 𝔟 hL Wp Y₂ Y₃ Z A) U₂.toConfig
+  /-- `c₁` is the restriction of `U₁`. -/
+  thirdConfig_eq : EqOnBondsIn (Y₁ ∩ (Wp ∪ ℓ.treatedRegion 𝒳))
+    (h𝒳.thirdConfig 𝔟 hL Wp Y₁ Y₂ Y₃ Z A) U₁.toConfig
 
 /-! ### The chain at its centre -/
 

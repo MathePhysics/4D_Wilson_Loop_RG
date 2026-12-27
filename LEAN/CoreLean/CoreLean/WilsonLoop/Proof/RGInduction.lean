@@ -837,11 +837,13 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- there is one regular centre of the three links, at which the first two configurations at the
   -- new background are the members, and the third is the background of the term, with the data of
   -- lem:label-data-background (prop:chain-real); this uses lem:third-link-identity,
-  -- cor:chain-gauged and thm:minimiser on the supports of the chain
-  have _ := @Label.RChoice.ChainHyp.exists_chainConfig_eq
-  -- the same with the hypotheses of the chain at the fields in the gauge of the boxes, as far as
-  -- they depend on it, and the conclusion at the fields of the term
+  -- cor:chain-gauged and thm:minimiser on the supports of the chain.  The hypotheses are asked in
+  -- the gauge of the boxes, as far as they depend on it; the conclusion is on the term's fields
   have _ := @Label.RChoice.exists_chainConfig_gauge_eq
+  -- the pairs of the chain are then those of the members with their currents (prop:chain-entries),
+  -- and the current of a configuration in a frame (def:chain-entries(i), (iii))
+  have _ := @Label.AreSmallOld.IsChainOf.eqOnInterior
+  have _ := @IsFrame.current_eq
   -- the third field at the new background is that of lem:third-link-identity (the last sentence of
   -- lem:cut-source), with the source `𝔧` in the fixed point, and the fixed point exists
   have _ := @Label.RChoice.ChainHyp.thirdLinkForm_eq_solution_chainLiftSource
