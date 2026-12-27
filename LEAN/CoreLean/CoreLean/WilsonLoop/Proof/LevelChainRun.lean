@@ -175,9 +175,9 @@ theorem exists_isEnsembleDressedAt_levelChainRunSetting (C : PreCouplingConstant
   filter_upwards [hc] with γ hc hγ T βc 𝔇 rg h γs' hγs' hO hHc gbar hg hle K q mT k hk hmq
   intro Z E hE hγq hloop hκ hG n hn
   let w : P.WLConstruction T := ⟨_, βc, 𝔇, rg, h, γs', hγs', eMc, O, hO, Hc, hHc⟩
-  exact hc hγ rg Z isFlow_levelChainRunSetting q isLevel_levelChainRunSetting
-    (stoppingIndex_levelChainRunSetting (w := w) (hg := hg) (hle := hle) (hk := hk) (hmq := hmq))
-    levelChainRunSetting_k_le_sub_stoppingIndex E hE hγq hloop hκ hG n hn
+  exact hc hγ rg Z q E ⟨isFlow_levelChainRunSetting, isLevel_levelChainRunSetting,
+    stoppingIndex_levelChainRunSetting (w := w) (hg := hg) (hle := hle) (hk := hk) (hmq := hmq),
+    levelChainRunSetting_k_le_sub_stoppingIndex, hE, hγq, hloop⟩ hκ hG n hn
 
 end ZeroCouplingSetting.WLConstruction
 

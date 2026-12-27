@@ -613,19 +613,22 @@ def stepRemainderDataBefore {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p�
     {j₀ : ℕ} (E : Ensemble (S.cubeSystem.cellNum j₀) G) (n j : ℕ) : StepRemainderData :=
   if j = n then (S.stepRemainderData c x E j).withoutOperation else S.stepRemainderData c x E j
 
-/-- **The bounds of the step `n` of the run before its `𝐑`-operation** ([WL] `eq:cross-bound`,
-`eq:step-remainder`, `prop:r-flat-part`; `sec:assembly`, "The cross species on the other terms"):
-those of `runBounds` except that
-* the scalar bound `Σ_{1 ≤ j ≤ n} ε_j(𝒞, T)` has, at `j = n`, only the first line of
-  `eq:step-remainder`: the two lines with `𝟏_𝐑(n)` are the remainder `E^{∘,𝐑}_n` and the cross part
-  `E^{𝐑×}_n` of the flat part which the operation contributes (`prop:r-flat-part`);
-* the bound `A^×_n` of the cross species made at the step `n` has no term `𝟏_𝐑(n) C^𝐑_cr …`, the
-  bound of the cross groups which the operation makes (Supplement `S-prop:operation-groups`(iv));
-* the masses of the cross species made at the step `j` have grown by `2^{n-j}` only: the operation
-  of the step `n` multiplies them by at most `1 + C_𝐑 𝔢_n ≤ 2` (`sec:assembly`).
+/-- **The proposed bounds of the class at the step `n` before its `𝐑`-operation**: [WL] states the
+class after the operation only (`sec:assembly`), and these are the bounds which the dressed loops of
+the fresh density `F_n T ϱ^h_{n-1}`, on which the operation acts, are proposed to satisfy.  They are
+those of `runBounds` except in the fields to which the operation contributes, the terms with
+`𝟏_𝐑(n)` of [WL]:
+* `constBound`: at `j = n` only the first line of `eq:step-remainder`; its two lines with `𝟏_𝐑(n)`
+  are the remainder `E^{∘,𝐑}_n` and the cross part `E^{𝐑×}_n` of the flat part which the operation
+  contributes (`prop:r-flat-part`);
+* `crossBound`: the bound `A^×_n` of `eq:cross-bound` without its term
+  `𝟏_𝐑(n) C^𝐑_cr 𝔢̄(g_n) e^{-ν d_n/(2u_⋆M)}`, the bound of the cross groups which the operation
+  makes (Supplement `S-prop:operation-groups`(iv));
+* `crossGrowth`: `2^{n-j}` in the place of the `2^{n-j+1}` of `eq:cross-bound`: the operation of
+  the step `n` multiplies the masses of the cross species by at most `1 + C_𝐑 𝔢_n ≤ 2`
+  (`sec:assembly`).
 On the term without large-field regions the cross bound is `A^×_j` before and after the
-operation.  These are the bounds of the dressed loops of the fresh density `F_n T ϱ^h_{n-1}` at
-the step `n`, on which the operation acts. -/
+operation. -/
 def runBoundsBeforeOperation {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ → ℝ)
     {j₀ : ℕ} (E : Ensemble (S.cubeSystem.cellNum j₀) G) (n : ℕ) : DressedLoopBounds :=
   { S.runBounds c x E n with
@@ -732,32 +735,42 @@ theorem isEnsembleDressedAt_zero (rg : RGConstruction G L) (R : PC.ChainRun G tu
   exact S.isDressedAt_zero _ _ _ _ (S.ensembleObservable_eq_leadingWord hq E) _
     (S.runBounds_nonneg c R.x E h) _ hG h
 
+/-- **The ensemble is dressed at the step `n + 1` with the normalisation `κ`, term by term on
+`𝐑 F_{n+1} T ϱ^h_n`**: on every term of the density `𝐑 F_{n+1} T ϱ^h_n` of the run, the factor
+which the step and the operation carry from the loop of the step `n`
+(`Density.rCoreMeanFactorOn` of `Density.stepOptFactor`) is a dressed loop of the step `n + 1` with
+the bounds of the run and the normalisation `κ`.  With `κ = κ^{(n+1)}` it is `IsEnsembleDressedAt`
+at the step `n + 1` (`isEnsembleDressedAt_succ_iff`). -/
+def IsEnsembleDressedNext (R : PC.ChainRun G tube K) (hS : S.tube = tube ∧ S.K = K) {Λ : ℝ}
+    (c : DressedRunConstants Λ PC.A₁ PC.p₀) (q : ℕ) (hq : S.K - q ≤ S.mT + S.k)
+    (E : Ensemble (S.cubeSystem.cellNum (S.K - q)) G) (hG : G.LieInput) (n : ℕ)
+    (h : n + 1 ≤ S.k) (κ : ℂ) : Prop :=
+  ∀ p, IsDressedLoop (((R.runData ⟨S, hS⟩).next
+      (S.historyForm (R.runData ⟨S, hS⟩) R.β R.x n (Nat.le_of_succ_le h)) h
+      (S.historyMarks (R.runData ⟨S, hS⟩) R.β R.x n (Nat.le_of_succ_le h))
+      (historyCoeff R.β R.x n)).term p)
+    (fun c ↦ E.loops[c].2.toUnitaryRep) (S.loopPath hq E) c.toDressedLoopConstants
+    (S.runBounds c R.x E (n + 1)) (S.cubeSystem.toScales.spacing 0 : ℂ) hG κ
+    ((R.runData ⟨S, hS⟩).nextFactor
+      (S.historyForm (R.runData ⟨S, hS⟩) R.β R.x n (Nat.le_of_succ_le h))
+      (S.carriedLoop (R.runData ⟨S, hS⟩) R.β R.x (S.ensembleObservable hq E)
+        (S.measurable_ensembleObservable hq E) n (Nat.le_of_succ_le h)) h
+      (S.historyMarks (R.runData ⟨S, hS⟩) R.β R.x n (Nat.le_of_succ_le h))
+      (historyCoeff R.β R.x n) p)
+
 /-- **The ensemble is dressed at the step `n + 1`, term by term on `𝐑 F_{n+1} T ϱ^h_n`**
 (`isDressedAt_succ_iff`): on every term of the density `𝐑 F_{n+1} T ϱ^h_n` of the run, the factor
 which the step and the operation carry from the loop of the step `n` is a dressed loop of the
-step `n + 1` with the bounds of the run and the normalisation `κ^{(n+1)} = κ^{(n)} Π_i κ_{n+1}(C_i,
-χ_i)` (`RGConstruction.ensembleStepFactor_succ`). -/
-theorem isEnsembleDressedAt_succ_iff (rg : RGConstruction G L) (R : PC.ChainRun G tube K)
-    (hS : S.tube = tube ∧ S.K = K) {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (q : ℕ)
-    (hq : S.K - q ≤ S.mT + S.k) (E : Ensemble (S.cubeSystem.cellNum (S.K - q)) G)
-    (hG : G.LieInput) (n : ℕ) (h : n + 1 ≤ S.k) :
+step `n + 1` with the bounds of the run and the normalisation
+`κ^{(n+1)} = κ^{(n)} Π_i κ_{n+1}(C_i, χ_i)` (`RGConstruction.ensembleStepFactor_succ`). -/
+theorem isEnsembleDressedAt_succ_iff {rg : RGConstruction G L} {R : PC.ChainRun G tube K}
+    {hS : S.tube = tube ∧ S.K = K} {Λ : ℝ} {c : DressedRunConstants Λ PC.A₁ PC.p₀} {q : ℕ}
+    {hq : S.K - q ≤ S.mT + S.k} {E : Ensemble (S.cubeSystem.cellNum (S.K - q)) G}
+    {hG : G.LieInput} {n : ℕ} {h : n + 1 ≤ S.k} :
     S.IsEnsembleDressedAt rg R hS c q hq E hG (n + 1) h ↔
-      ∀ p, IsDressedLoop (((R.runData ⟨S, hS⟩).next
-          (S.historyForm (R.runData ⟨S, hS⟩) R.β R.x n (Nat.le_of_succ_le h)) h
-          (S.historyMarks (R.runData ⟨S, hS⟩) R.β R.x n (Nat.le_of_succ_le h))
-          (historyCoeff R.β R.x n)).term p)
-        (fun c ↦ E.loops[c].2.toUnitaryRep) (S.loopPath hq E) c.toDressedLoopConstants
-        (S.runBounds c R.x E (n + 1)) (S.cubeSystem.toScales.spacing 0 : ℂ) hG
-        (rg.ensembleStepFactor S.K q S.tube.gbar E n *
-          (E.loops.map fun p ↦ rg.stepFactor S.K q S.tube.gbar n p.1 p.2).prod)
-        ((R.runData ⟨S, hS⟩).nextFactor
-          (S.historyForm (R.runData ⟨S, hS⟩) R.β R.x n (Nat.le_of_succ_le h))
-          (S.carriedLoop (R.runData ⟨S, hS⟩) R.β R.x (S.ensembleObservable hq E)
-            (S.measurable_ensembleObservable hq E) n (Nat.le_of_succ_le h)) h
-          (S.historyMarks (R.runData ⟨S, hS⟩) R.β R.x n (Nat.le_of_succ_le h))
-          (historyCoeff R.β R.x n) p) := by
-  rw [← RGConstruction.ensembleStepFactor_succ]
-  exact S.isDressedAt_succ_iff ..
+      S.IsEnsembleDressedNext R hS c q hq E hG n h
+        (rg.ensembleStepFactor S.K q S.tube.gbar E (n + 1)) :=
+  S.isDressedAt_succ_iff ..
 
 end ParameterConstants.TubeSetting
 

@@ -487,13 +487,22 @@ def HasRunRecoveredStepFactorsAt (rg : RGConstruction G L) (R : PC.ChainRun G tu
 
 /-- **The step factors are those recovered from the words of the run**
 (`ParameterConstants.ChainRun.recoveredStepFactor`) at the steps `j + 1 ≤ K - j_q`, on a loop of
-the tori of the chain. -/
+the tori of the chain: `HasRunRecoveredStepFactorsAt` through `recoveredStepFactor`. -/
+theorem hasRunRecoveredStepFactorsAt_iff {rg : RGConstruction G L} {R : PC.ChainRun G tube K}
+    {q n : ℕ} [NeZero n] {C : Loop n} {π : Irrep G} :
+    rg.HasRunRecoveredStepFactorsAt R q C π ↔ (rg.IsChainLoopAt tube K q n →
+      ∀ j < K - rg.stoppingIndex tube.gbar q,
+        rg.stepFactor K q tube.gbar j C π = R.recoveredStepFactor q j C π) :=
+  Iff.rfl
+
+/-- **The step factors are those recovered from the words of the run** at a step
+`j + 1 ≤ K - j_q`, on a loop of the tori of the chain. -/
 theorem HasRunRecoveredStepFactorsAt.stepFactor_eq {rg : RGConstruction G L}
     {R : PC.ChainRun G tube K} {q n : ℕ} [NeZero n] {C : Loop n} {π : Irrep G}
     (h : rg.HasRunRecoveredStepFactorsAt R q C π) (hC : rg.IsChainLoopAt tube K q n) {j : ℕ}
     (hj : j < K - rg.stoppingIndex tube.gbar q) :
     rg.stepFactor K q tube.gbar j C π = R.recoveredStepFactor q j C π :=
-  h hC j hj
+  hasRunRecoveredStepFactorsAt_iff.1 h hC j hj
 
 end RGConstruction
 
