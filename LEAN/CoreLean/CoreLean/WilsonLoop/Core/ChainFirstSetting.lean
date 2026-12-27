@@ -22,7 +22,8 @@ bonds of a localised sequence, the cut-off function, and the position of the box
   `LocalisedSetting.dataNorm_le_mul_bondDecay`.
 * `DomainSeq.mem_boundaryBonds_localisedSetting`: the boundary bonds of `lem:chain-link` are the
   outer bonds of the localised sequence.
-* `DomainSeq.exists_isBoundaryCutoff`: there is a cut-off `χ` as in `lem:chain-link`.
+* `LocalisedSetting.exists_isBoundaryCutoff`: there is a cut-off `χ` as in `lem:chain-link`, for
+  every setting.
 * `Label.AreSmallOld.firstSetting`: the setting of the new sequence and the domain `Y₃`.
 * `Label.AreSmallOld.mem_layerBonds_of_mem_bondsMeeting_box`: the bonds with an end in a box are
   inner bonds of the layer `n`.
@@ -129,46 +130,20 @@ theorem dataNorm_le_mul_bondDecay {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) 
 
 end Decay
 
-end LocalisedSetting
+/-! ### The cut-off at the boundary -/
 
-/-! ### The boundary of a localised sequence -/
+section Cutoff
 
-namespace DomainSeq
-
-variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {eMc M₁ : ℕ}
-  {Y : Finset (Site S.size)} {heMc : eMc ≤ S.mT} {heMc_le : eMc ≤ e} {hR : 27 ≤ R} {n : ℕ}
-  {hn : n ≤ S.k} {hD : D.Ω (n + 1) = ∅} {g : CubeGrid S.size} {hg : 2 * S.L ^ n ≤ g.side}
-
-/-- **The boundary bonds are the outer bonds** (Core, before `prop:chain-domains` and
-`lem:chain-link`): a bond of a layer of the localised sequence in `Y` which is not a bond of the
-same layer of the given sequence has an end in `S_∂`. -/
-theorem mem_boundaryBonds_localisedSetting (hL : 11 ≤ S.L) (hM₁ : M₁ ≤ S.L ^ eMc) {i : ℕ}
-    {hi : i ≤ S.k} {b : Fin 4 × Site (S.cellNum i)}
-    (hb : b ∈ (D.localisedSeq eMc M₁ Y heMc heMc_le hR n hn).layerBonds i hi)
-    (hbY : b ∈ S.bondsWithin i hi Y) :
-    b ∈ (D.localisedSetting eMc M₁ Y heMc heMc_le hR n hn hD g hg).boundaryBonds n Y i hi ↔
-      b ∉ D.layerBonds i hi := by
-  refine ⟨fun h ↦ (mem_sdiff.1 (mem_inter.1 h).1).2, fun h ↦ mem_inter.2
-    ⟨mem_sdiff.2 ⟨hb, h⟩, ?_⟩⟩
-  obtain ⟨y, hy, -, hyY⟩ := exists_end_mem_siteNbhd_of_notMem_layerBonds hL hM₁ hD hb h
-  have hbY := Scales.mem_bondsWithin.1 hbY
-  have hyY' : (S.cells i hi).centre y ∈ Y := by
-    rcases hy with rfl | rfl
-    exacts [hbY.1, hbY.2]
-  have key : (S.cells i hi).centre y ∈
-      (D.localisedSetting eMc M₁ Y heMc heMc_le hR n hn hD g hg).boundarySites n Y :=
-    mem_inter.2 ⟨mem_inter.2 ⟨g.subset_enlargeSites 1 Y hyY', subset_siteNbhd Y 1 hyY'⟩,
-      siteNbhd_mono subset_rfl (by gcongr; norm_num) hyY⟩
-  rcases hy with rfl | rfl
-  exacts [Scales.mem_bondsMeeting.2 (.inl key), Scales.mem_bondsMeeting.2 (.inr key)]
+variable {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ}
+  (𝔖 : LocalisedSetting he R he' R') {M₁ n : ℕ}
 
 /-- **There is a cut-off as in `lem:chain-link`** (Core; `χ₃` of `def:chain-entries` is one, as the
 proof of `prop:first-configuration` says), for `L ≥ 11` and `M_c ≥ L`: the function which decreases
 from one to zero between the distances `2a_n` and `3a_n` from the boundary layer. -/
-theorem exists_isBoundaryCutoff (hL : 11 ≤ S.L) (hM₁ : M₁ ≤ S.L ^ eMc) (h1 : 1 ≤ eMc) :
-    ∃ χ, (D.localisedSetting eMc M₁ Y heMc heMc_le hR n hn hD g hg).IsBoundaryCutoff M₁ n Y χ := by
+theorem exists_isBoundaryCutoff (hL : 11 ≤ S.L) (hM₁ : M₁ ≤ S.L ^ e') (h1 : 1 ≤ e')
+    (hn : n ≤ S.k) (Y : Finset (Site S.size)) : ∃ χ, 𝔖.IsBoundaryCutoff M₁ n Y χ := by
   have hLn : (0 : ℝ) < (S.L : ℝ) ^ n := by have := S.L_pos; positivity
-  set T := Y \ minimalΩ S eMc M₁ Y n n with hT
+  set T := Y \ minimalΩ S e' M₁ Y n n with hT
   set f : Site S.size → Site S.size → ℝ≥0 := fun y x ↦
     (min 1 (3 - (dinf x y : ℝ) / (S.L : ℝ) ^ n)).toNNReal with hf
   have hmono : ∀ {x x'}, dinf x x' ≤ 1 → (T.sup fun y ↦ f y x : ℝ≥0) ≤
@@ -214,13 +189,13 @@ theorem exists_isBoundaryCutoff (hL : 11 ≤ S.L) (hM₁ : M₁ ≤ S.L ^ eMc) (
     refine hx (mem_siteNbhd.2 ⟨z, hz, (dinf_triangle x y z).trans ?_⟩)
     rw [dinf_comm] at hzy
     have h₁ := hzy.trans (minimalDepth_le_four_mul hL hM₁ n)
-    have h₂ : 3 * S.L ^ n ≤ 2 * S.L ^ eMc * S.L ^ n := by
-      have : S.L ≤ S.L ^ eMc := Nat.le_self_pow (by omega) _
+    have h₂ : 3 * S.L ^ n ≤ 2 * S.L ^ e' * S.L ^ n := by
+      have : S.L ≤ S.L ^ e' := Nat.le_self_pow (by omega) _
       gcongr
       omega
-    have h₃ : 6 * S.L ^ eMc * S.L ^ n = 4 * S.L ^ eMc * S.L ^ n + 2 * S.L ^ eMc * S.L ^ n := by
+    have h₃ : 6 * S.L ^ e' * S.L ^ n = 4 * S.L ^ e' * S.L ^ n + 2 * S.L ^ e' * S.L ^ n := by
       ring
-    change _ ≤ 6 * S.L ^ eMc * S.L ^ n
+    change _ ≤ 6 * S.L ^ e' * S.L ^ n
     omega
   · have h₁ := hmono (dinf_add_unit b.2 b.1)
     have h₂ := hmono ((dinf_comm _ _).trans_le (dinf_add_unit b.2 b.1))
@@ -230,6 +205,41 @@ theorem exists_isBoundaryCutoff (hL : 11 ≤ S.L) (hM₁ : M₁ ≤ S.L ^ eMc) (
       exact mul_one_div_cancel hLn.ne'
     rw [← h₃]
     exact mul_le_mul_of_nonneg_left (abs_le.2 ⟨by linarith, by linarith⟩) hLn.le
+
+end Cutoff
+
+end LocalisedSetting
+
+/-! ### The boundary of a localised sequence -/
+
+namespace DomainSeq
+
+variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {eMc M₁ : ℕ}
+  {Y : Finset (Site S.size)} {heMc : eMc ≤ S.mT} {heMc_le : eMc ≤ e} {hR : 27 ≤ R} {n : ℕ}
+  {hn : n ≤ S.k} {hD : D.Ω (n + 1) = ∅} {g : CubeGrid S.size} {hg : 2 * S.L ^ n ≤ g.side}
+
+/-- **The boundary bonds are the outer bonds** (Core, before `prop:chain-domains` and
+`lem:chain-link`): a bond of a layer of the localised sequence in `Y` which is not a bond of the
+same layer of the given sequence has an end in `S_∂`. -/
+theorem mem_boundaryBonds_localisedSetting (hL : 11 ≤ S.L) (hM₁ : M₁ ≤ S.L ^ eMc) {i : ℕ}
+    {hi : i ≤ S.k} {b : Fin 4 × Site (S.cellNum i)}
+    (hb : b ∈ (D.localisedSeq eMc M₁ Y heMc heMc_le hR n hn).layerBonds i hi)
+    (hbY : b ∈ S.bondsWithin i hi Y) :
+    b ∈ (D.localisedSetting eMc M₁ Y heMc heMc_le hR n hn hD g hg).boundaryBonds n Y i hi ↔
+      b ∉ D.layerBonds i hi := by
+  refine ⟨fun h ↦ (mem_sdiff.1 (mem_inter.1 h).1).2, fun h ↦ mem_inter.2
+    ⟨mem_sdiff.2 ⟨hb, h⟩, ?_⟩⟩
+  obtain ⟨y, hy, -, hyY⟩ := exists_end_mem_siteNbhd_of_notMem_layerBonds hL hM₁ hD hb h
+  have hbY := Scales.mem_bondsWithin.1 hbY
+  have hyY' : (S.cells i hi).centre y ∈ Y := by
+    rcases hy with rfl | rfl
+    exacts [hbY.1, hbY.2]
+  have key : (S.cells i hi).centre y ∈
+      (D.localisedSetting eMc M₁ Y heMc heMc_le hR n hn hD g hg).boundarySites n Y :=
+    mem_inter.2 ⟨mem_inter.2 ⟨g.subset_enlargeSites 1 Y hyY', subset_siteNbhd Y 1 hyY'⟩,
+      siteNbhd_mono subset_rfl (by gcongr; norm_num) hyY⟩
+  rcases hy with rfl | rfl
+  exacts [Scales.mem_bondsMeeting.2 (.inl key), Scales.mem_bondsMeeting.2 (.inr key)]
 
 end DomainSeq
 

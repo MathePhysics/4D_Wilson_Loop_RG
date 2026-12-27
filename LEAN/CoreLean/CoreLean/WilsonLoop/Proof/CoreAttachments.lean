@@ -960,10 +960,15 @@ theorem coreAttachments : True := by
   -- the statements on a link of a chain (lem:collar-flow, lem:chain-link)
   have _ := @MinimiserConstants.CollarFlow
   have _ := @MinimiserConstants.ChainLink
-  have _ := @DomainSeq.exists_isBoundaryCutoff
+  have _ := @LocalisedSetting.exists_isBoundaryCutoff
   -- the first configuration of the chain over a base (prop:first-configuration)
   have _ := @MinimiserConstants.IsFreeDataConstants.exists_isFirstConfig
   have _ := @Label.AreSmallOld.exists_isFirstCentre_isFirstArgument_one
+  -- the sequences of the second and of the third link (lem:second-sequence, lem:third-sequence)
+  have _ := @Label.AreSmallOld.isRefinement_secondSetting
+  have _ := @Label.AreSmallOld.isSupport_outerSetting
+  have _ := @Label.AreSmallOld.exists_end_or_mem_bondsWithin_secondSetting
+  have _ := @Label.AreSmallOld.isHoleRefinement_thirdSetting
   trivial
 
 end CoreLean.WilsonLoop
