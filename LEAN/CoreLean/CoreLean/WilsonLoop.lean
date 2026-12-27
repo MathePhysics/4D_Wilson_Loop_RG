@@ -2820,6 +2820,7 @@ public import CoreLean.WilsonLoop.Proof.BoxPairNumbers
 public import CoreLean.WilsonLoop.Proof.CascadeSmallness
 public import CoreLean.WilsonLoop.Proof.CentreSymmetry
 public import CoreLean.WilsonLoop.Proof.ChainCoefficients
+public import CoreLean.WilsonLoop.Proof.ChainRunNumbers
 public import CoreLean.WilsonLoop.Proof.ChainRunSetting
 public import CoreLean.WilsonLoop.Proof.ChordArc
 public import CoreLean.WilsonLoop.Proof.ChordArcBound

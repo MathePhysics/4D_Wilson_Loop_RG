@@ -848,8 +848,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- lem:cut-source), with the source `𝔧` in the fixed point, and the fixed point exists
   have _ := @Label.RChoice.ChainHyp.thirdLinkForm_eq_solution_chainLiftSource
   have _ := @Label.RChoice.ChainHyp.exists_isFixedPointPair_chainCutField
-  -- the numbers of the chain, small enough for one regular centre of its three links
-  have _ := @MinimiserConstants.exists_isChainNumbers_centre
+  -- the numbers of the chain, small enough for one regular centre of its three links, and those of
+  -- the run at the same numbers of thm:minimiser, and the run data with both (eq:chain-constants)
+  have _ := @ZeroCouplingSetting.exists_eventually_chainRunConstants
+  have _ := @PreCouplingConstants.eventually_exists_isWLRun_hasChainNumbers
   -- the data of the label in the components are those of the recursion of def:label-data
   have _ := @Label.ChainCentre.HasLabelData.exists_arguments
   -- the members of the chain on a domain (prop:chain-domains), the regular data of the links: the

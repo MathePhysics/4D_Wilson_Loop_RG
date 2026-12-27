@@ -22,6 +22,8 @@ step `k` (`ParameterConstants.TubeSetting.Admits`), for all small `γ`.
 
 * `ParameterConstants.TubeSetting.IsOperationNumbers.hasBoxDensityBounds`: with them the densities
   of the boxes are bounded along every history (`prop:box-denominator`).
+* `PreCouplingConstants.eventually_isStageNumbers`: the numbers of the stages along a run, for every
+  number `c` chosen before `γ`.
 * `PreCouplingConstants.exists_eventually_isOperationNumbers`: the run data of the construction have
   the hypotheses.
 * `ZeroCouplingSetting.exists_eventually_runConstants`: the numbers of the box and of
@@ -136,6 +138,43 @@ namespace PreCouplingConstants
 variable {L : ℕ} {rG : ℝ} {K : MinimiserConstants G rG L}
   {hrG : G.IsLogRadius rG} {hG : G.LieInput} {eMc : ℕ}
 
+open ParameterConstants.TubeSetting in
+/-- **The numbers of the stages along a run** (Core, `lem:stage-coordinates`, `eq:a-star`,
+`def:admissible`): let `thm:minimiser` hold at `K`, let `c > 0`, and let `2a_⋆ ≤ c`.  Then for all
+small `γ` the run data of the tubes with these numbers have the hypotheses of
+`lem:stage-coordinates` on the numbers (`MinimiserConstants.IsStageNumbers`) at `c`, at every step
+of every history: `δ'_j ≤ c`, as the thresholds are small with `γ`.  The number `c` is any one
+which is chosen before `γ`, for instance that of the chain at the new background
+(`MinimiserConstants.IsChainNumbers`). -/
+theorem eventually_isStageNumbers (hK : K.IsMinimalOrbit hrG hG) {Q : StepConstants}
+    {C : PreCouplingConstants L} (hC : C.FitsStepConstants eMc Q) {c aStar : ℝ} (hc : 0 < c)
+    (ha : 2 * aStar ≤ c) (M₀ : ℝ) :
+    C.EventuallyForallTubeSettings fun _ S ↦ ∀ 𝔇 : RunData S.cubeSystem G,
+      S.IsRunData 𝔇 → 𝔇.HasPreCouplingNumbers K eMc Q.O → 𝔇.c.HasOperationNumbers M₀ aStar →
+        ∀ x, S.tube.IsHistory S.K S.k x → ∀ n ≤ S.k,
+          𝔇.c.minimiser.IsStageNumbers 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc c
+            (𝔇.c.stageNumbers (S.parameterSystem x).coupling) (𝔇.op n) n := by
+  have hr₈ : 0 < fluctCoordRadius rG L / (5 * Real.pi) :=
+    div_pos (fluctCoordRadius_pos hrG.pos C.odd_L.pos) (by positivity)
+  filter_upwards [(eventually_couplingThreshold_ref C.A₁ C.p₁
+      (eventually_le_nhds (lt_min hc hr₈))).atConstants C] with γ hδ hγ S 𝔇 h𝔇 hnum hop x hx n hn
+  exact
+    { minimiserSetting := 𝔇.c.minimiserSetting
+        (hnum.transport (p := fun _ hr K _ _ ↦ K.IsMinimalOrbit hr hG) hK)
+        (hnum.eMc_eq.trans_le hC.eMc_le)
+      usesMeanTransports := hnum.usesMeanTransports
+      κs_pos := C.κs_pos.trans_eq h𝔇.κs_eq.symm
+      κs_le := h𝔇.κs_eq.trans_le hC.κs_le
+      two_mul_aStar_le := (hop n).2.symm ▸ ha
+      δ'_le := fun {m} _ ↦ by
+        rw [h𝔇.δ'_eq]
+        exact (hδ hγ S _).trans (min_le_left _ _)
+      δ'_le_radius := fun {m} _ ↦ by
+        rw [h𝔇.δ'_eq]
+        refine (hδ hγ S _).trans ((min_le_right _ _).trans_eq ?_)
+        exact congrArg (fluctCoordRadius · L / (5 * Real.pi)) hnum.r_eq.symm
+      g_pos := fun {m} hm ↦ inv_pos.2 (Real.sqrt_pos.2 (hx.pos (hm.le.trans hn))) }
+
 open ParameterConstants.TubeSetting MinimiserConstants in
 /-- **The run data of the construction have the hypotheses of `thm:r-operation` on the numbers, on
 the tori which admit the step `k`, for all small `γ`** (Core `thm:r-operation`, `eq:a-star`,
@@ -170,16 +209,10 @@ theorem exists_eventually_isOperationNumbers (hL : 49 ≤ L) (hK : K.IsMinimalOr
     b.cutoffScale_pos (Nat.pos_of_neZero N) (by exact_mod_cast pow_pos C.odd_L.pos _)
   obtain ⟨γ₀, hγ₀, hγ₀box⟩ := h (L ^ C.m) hM _ hM₀
     (C.toParameterConstants γ₁ hγ₁).admissibleConstants (.inl hp)
-  have hr₈ : 0 < fluctCoordRadius rG L / (5 * Real.pi) :=
-    div_pos (fluctCoordRadius_pos hrG.pos C.odd_L.pos) (by positivity)
-  filter_upwards [(eventually_couplingThreshold_ref C.A₁ C.p₁
-      (eventually_le_nhds (lt_min hc₀ hr₈))).atConstants C,
+  filter_upwards [eventually_isStageNumbers hK hC hc₀ ha (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)),
     eventually_nhdsWithin_of_eventually_nhds (eventually_le_nhds (lt_min hγ₀
       (C.toParameterConstants γ₁ hγ₁).isSmallCoupling.γ_pos))]
-    with γ hδ hγle hγ S 𝔇 h𝔇 hnum hop hcore hs hadm
-  have hR : (𝔇.c.eMc : ℕ) ≤ C.eM₂ := hnum.eMc_eq.trans_le hC.eMc_le
-  have hK' : 𝔇.c.minimiser.IsMinimalOrbit 𝔇.c.hr 𝔇.c.hG :=
-    hnum.transport (p := fun _ hr K _ _ ↦ K.IsMinimalOrbit hr hG) hK
+    with γ hstage hγle hγ S 𝔇 h𝔇 hnum hop hcore hs hadm
   have hsize := fun i (hi : i ≤ S.k) ↦ hadm.mul_pow_le_size hi
   have hL₄ : 516 ≤ 2 * L ^ 4 :=
     (by norm_num : 516 ≤ 2 * 49 ^ 4).trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hL 4))
@@ -195,23 +228,9 @@ theorem exists_eventually_isOperationNumbers (hL : 49 ≤ L) (hK : K.IsMinimalOr
         nlinarith
       fiveHundredSixteen_mul_le_size := fun i hi ↦ (Nat.mul_le_mul_right _ hL₄).trans (hsize i hi)
       hasCoreNumbers := hcore
-      exists_isStageConstant := by
-        refine ⟨c, hnum.transport (p := fun _ hr K _ _ ↦ K.IsStageConstant hr hG c) hc,
-          fun x hx n hn ↦ ?_⟩
-        exact
-          { minimiserSetting := 𝔇.c.minimiserSetting hK' hR
-            usesMeanTransports := hnum.usesMeanTransports
-            κs_pos := C.κs_pos.trans_eq h𝔇.κs_eq.symm
-            κs_le := h𝔇.κs_eq.trans_le hC.κs_le
-            two_mul_aStar_le := (hop n).2.symm ▸ ha
-            δ'_le := fun {m} _ ↦ by
-              rw [h𝔇.δ'_eq]
-              exact (hδ hγ S _).trans (min_le_left _ _)
-            δ'_le_radius := fun {m} _ ↦ by
-              rw [h𝔇.δ'_eq]
-              refine (hδ hγ S _).trans ((min_le_right _ _).trans_eq ?_)
-              exact congrArg (fluctCoordRadius · L / (5 * Real.pi)) hnum.r_eq.symm
-            g_pos := fun {m} hm ↦ inv_pos.2 (Real.sqrt_pos.2 (hx.pos (hm.le.trans hn))) }
+      exists_isStageConstant :=
+        ⟨c, hnum.transport (p := fun _ hr K _ _ ↦ K.IsStageConstant hr hG c) hc,
+          hstage hγ S 𝔇 h𝔇 hnum hop⟩
       gamma_le_boxDensityThreshold := fun n _ ↦ by
         refine ⟨γ₀, hγle.trans (min_le_left _ _), ?_⟩
         rw [hs, (hop n).1]
