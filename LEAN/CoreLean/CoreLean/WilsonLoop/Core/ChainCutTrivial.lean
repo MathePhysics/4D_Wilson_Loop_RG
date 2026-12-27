@@ -31,7 +31,8 @@ form `H` is small in the unit `a_h` of the old order `h` (`P.oldOrder n`).
 
 * The Core treats `Y_+ = 𝒲₃ \ 𝒲₂` and `Y_- = 𝒲₂ \ 𝒲₁` one after the other, compares there with the
   members `U_1` and `U_2`, and joins the two forms, which vanish near the surface.  We localise the
-  cut sequence to the union `𝒲₃ \ 𝒲₁`, so that one form serves both sides.
+  cut sequence to the union `𝒲₃ \ 𝒲₁`, so that one form serves both sides.  That the form vanishes
+  on the bonds with no end in `Ω^c₁`, and the gauge transformation is `1` there, is stated as well.
 * The bound holds within half the width of the surface; the set `K` of the Core has a quarter.
 * The constant `a` of the regularity of `𝖵^c` is a variable; the Core has `a = 2 a_⋆`.
 
@@ -265,7 +266,8 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] (h𝒳
 `0 ≤ a ≤ a₁`, the numbers `C_s`, `a₁` being those of `HasTrivialDataBound`.
 
 There are a form `H` with values in `𝔤` and a gauge transformation `w` with `U_{1,2} = (e^{ia₀H})^w`
-on the bonds in `(𝒲₃ \ 𝒲₁) ∩ W⁺`, and
+on the bonds in `(𝒲₃ \ 𝒲₁) ∩ W⁺`, `w = 1` at the sites off the first domain `Ω^c₁` of the cut
+sequence, `H = 0` on the bonds in `(𝒲₃ \ 𝒲₁) ∩ W⁺` with no end in `Ω^c₁`, and
 `a_h‖H(x)‖ + a_h²‖(∇H)(x)‖ + a_h³‖(D^*DH)(x)‖ + a_h³‖(ΔH)(x)‖ ≤ L⁸ C_c · 4 C_s B₃ a`
 at every site `x` within half the width `M R_{h+1} a_{h+1}` of the surface.  The Core's constant is
 the case `a = 2 a_⋆`. -/
@@ -278,6 +280,9 @@ theorem exists_chainCutMember_eq_spacingMove_one (h : 𝔟.IsOfMinimiser K)
           ((h𝒳.chainCutMember 𝔟 hL V W₀).extend 1) =
         SupportField.restrict (ℓ.chainCollar P 𝒳 ∩ ℓ.supportPlus)
           ((1 : GField G C.size).spacingMove hH w) ∧
+      (∀ x ∉ ℓ.chainCutΩ P 𝒳 𝔟.eMc 𝔟.M₁ 1, w x = 1) ∧
+      (∀ b ∈ bondsIn (ℓ.chainCollar P 𝒳 ∩ ℓ.supportPlus), b.2 ∉ ℓ.chainCutΩ P 𝒳 𝔟.eMc 𝔟.M₁ 1 →
+        b.2 + unit _ b.1 ∉ ℓ.chainCutΩ P 𝒳 𝔟.eMc 𝔟.M₁ 1 → H b.1 b.2 = 0) ∧
       ∀ x ∈ ℓ.chainStrip P 𝒳 (chainWidth C n P / 2),
         comparisonFieldSize (1 : GField G C.size) H (C.spacing (P.oldOrder n)) x ≤
           (C.L : ℝ) ^ 8 * Q.Cc C.L * (4 * Cs * K.B₃ * a) := by
@@ -313,7 +318,7 @@ theorem exists_chainCutMember_eq_spacingMove_one (h : 𝔟.IsOfMinimiser K)
     obtain ⟨z, hz, hxz⟩ := mem_siteNbhd.1 hxY
     have := h𝒳.chainWidth_lt_dinf_add hs (mem_compl.1 hz)
     omega
-  obtain ⟨H, hH, w, heq, hsize⟩ := hT cutSeq[h𝒳, hL, 𝔟]
+  obtain ⟨H, hH, w, heq, hw, hH₀, hsize⟩ := hT cutSeq[h𝒳, hL, 𝔟]
     hfit
     (h𝒳.chainCutSupport hL 𝔟.M₁_le hc W) ha₀ ha hV hU
     𝔟.heMc le_rfl le_rfl hh (hg := by omega) (by omega) hM₁ 𝔟.M₁_le
@@ -323,7 +328,7 @@ theorem exists_chainCutMember_eq_spacingMove_one (h : 𝔟.IsOfMinimiser K)
     hnear
     (fun j hj b hb hbY ↦ h𝒳.chainCutData_eq_one hL hj ((DomainSeq.mem_layerBonds _).1 hb).1
       (Scales.bondsWithin_mono inter_subset_left hbY))
-  refine ⟨H, hH, w, heq, fun x hx ↦
+  refine ⟨H, hH, w, heq, hw, hH₀, fun x hx ↦
     hsize (ℓ.chainStrip P 𝒳 (C.L ^ P.oldOrder n + chainWidth C n P / 2)) x
       (fun u hu v hv huv ↦ ?_) (disjoint_left.2 fun u hu hu' ↦ ?_)
       (mem_chainStrip_of_dinf_le hx ?_)⟩

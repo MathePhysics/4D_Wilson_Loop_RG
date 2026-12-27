@@ -161,7 +161,7 @@ theorem chainCutMember_mem_regularFields (h : 𝔟.IsOfMinimiser K)
     (hV : IsRegularData 𝔟.hr cutSeq[h𝒳, hL, 𝔟] ℓ.supportPlus (ℓ.chainCutData P 𝒳 V W₀) a) :
     h𝒳.chainCutMember 𝔟 hL V W₀ ∈
       regularFields (h𝒳.chainOldSeq hL) ℓ.supportPlus 𝔟.hG (K.cutFactor Q Cs * a) := by
-  obtain ⟨H, hH, w, heq, hsize⟩ :=
+  obtain ⟨H, hH, w, heq, -, -, hsize⟩ :=
     h𝒳.exists_chainCutMember_eq_spacingMove_one hL h hK hT ha₁ hQ ha₀ ha hV
   set θ := (C.L : ℝ) ^ 8 * Q.Cc C.L * (4 * Cs * K.B₃ * a) with hθdef
   have hB₃ := K.B₃_nonneg
