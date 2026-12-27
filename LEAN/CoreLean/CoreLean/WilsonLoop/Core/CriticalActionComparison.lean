@@ -42,7 +42,6 @@ open RetainedVariational SequenceIndex _root_.CoreLean.GaugeGroup
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
   {hr : G.IsLogRadius r} {hG : G.LieInput}
 
-local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 omit [NeZero N] in
