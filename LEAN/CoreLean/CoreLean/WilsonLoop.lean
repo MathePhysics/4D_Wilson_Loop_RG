@@ -943,6 +943,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataOrdersJacobian
 public import CoreLean.WilsonLoop.Core.LabelDataOrdersSum
 public import CoreLean.WilsonLoop.Core.LabelDataReal
 public import CoreLean.WilsonLoop.Core.LabelDataRegular
+public import CoreLean.WilsonLoop.Core.LabelDataStages
 public import CoreLean.WilsonLoop.Core.LabelDataStep
 public import CoreLean.WilsonLoop.Core.LabelExtension
 public import CoreLean.WilsonLoop.Core.LabelGaugeCut
