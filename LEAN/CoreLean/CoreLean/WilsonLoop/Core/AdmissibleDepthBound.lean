@@ -164,12 +164,10 @@ theorem eventually_pow_depth_le (hL : 1 < L) :
         _ = 1 * S.L ^ 3 * (1 * 1) := by ring
         _ ≤ _ := by gcongr
   · have hle : (S.L : ℝ) ^ S.depthPrime a ĝ n ≤ S.L * x ^ |a.depthExponent| := by
-      obtain ⟨m, hm, hm'⟩ := exists_nat_pow_near hxν (by exact_mod_cast hL : (1 : ℝ) < S.L)
-      refine (pow_le_pow_right₀ hL1 (CubeSystem.depthPrime_le (N := m + 1)
-        ((CubeSystem.zpow_neg_le_rpow_neg_iff hx0).2 (le_trans ?_ hm'.le)))).trans ?_
-      · exact Real.rpow_le_rpow_of_exponent_le hx (le_abs_self _)
-      · rw [pow_succ']
-        gcongr
+      obtain ⟨m, hm, hm'⟩ := exists_le_pow_le_mul hxν (by exact_mod_cast hL : (1 : ℝ) < S.L)
+      refine (pow_le_pow_right₀ hL1 (CubeSystem.depthPrime_le (N := m)
+        ((CubeSystem.zpow_neg_le_rpow_neg_iff hx0).2 (le_trans ?_ hm)))).trans hm'
+      exact Real.rpow_le_rpow_of_exponent_le hx (le_abs_self _)
     refine hle.trans ?_
     calc S.L * x ^ |a.depthExponent| ≤ S.L ^ 3 * x ^ |a.depthExponent| := by
           gcongr

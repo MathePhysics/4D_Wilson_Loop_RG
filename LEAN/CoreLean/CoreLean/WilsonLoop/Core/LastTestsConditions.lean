@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.AdmissibleParams
 public import CoreLean.WilsonLoop.Core.AdmissibleSystem
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Archimedean
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.ZPowAsymptotics
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 
@@ -148,10 +149,8 @@ theorem L_le_R_of_one_lt_log (hn : n ≤ S.k) (hx : 1 < Real.log (ĝ n ^ (-2 : �
 theorem R_le_mul_log_rpow (hn : n ≤ S.k) (hx : 1 ≤ Real.log (ĝ n ^ (-2 : ℤ)) ^ a.r) :
     (S.R n : ℝ) ≤ S.L * Real.log (ĝ n ^ (-2 : ℤ)) ^ a.r := by
   have hL : (1 : ℝ) < S.L := by exact_mod_cast S.one_lt_L
-  obtain ⟨m, hm, hm'⟩ := exists_nat_pow_near hx hL
-  refine (h.R_le_pow hn hm'.le).trans ?_
-  rw [pow_succ']
-  exact mul_le_mul_of_nonneg_left hm (Nat.cast_nonneg _)
+  obtain ⟨m, hm, hm'⟩ := exists_le_pow_le_mul hx hL
+  exact (h.R_le_pow hn hm).trans hm'
 
 end ParameterSystem.IsAdmissible
 
