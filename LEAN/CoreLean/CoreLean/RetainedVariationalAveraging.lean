@@ -164,17 +164,18 @@ theorem variationalRowCharts_of_plaquettes (G : GaugeGroup N) (hGc : IsClosed G.
   exact ⟨δ, hδ, fun S hS hRM U α hα hSmall hU hP ↦
     hCharts S hS hRM U α hα hSmall hU (LayerConstraintRowPlaquettes.of_layers S U α hP)⟩
 
+omit [NeZero N] in
 /-- **The critical condition is gauge covariant under the cone condition** (Core,
 `lem:problem-covariance`, the critical clause): if `SFCov.QGood1` holds at every layer bond of `U`,
 then `Q(U^u) Ad_u = Ad_u Q(U)` (`SFCov.Qseq_gauge_loc_active`), and a critical field `U` has a
 critical transform `U^u` for every `G`-valued `u` (`CriticalField.gauge_of_rows`). -/
 theorem CriticalField.gauge_of_qGood1 {S : SeqDom} {G : GaugeGroup N} {hG : G.LieInput}
-    {U : Cfg[S]} (h : CriticalField S hG U) (hComplex : G.carrier ≤ G.complexified)
+    {U : Cfg[S]} (h : CriticalField S hG U)
     (hg : ∀ c : LBond S, SFCov.QGood1 (hS S) S.mT S.k U c.scale c.val.2.2
       (crd S c.scale c.val.2.1))
     (u : Fine[S] → GLN) (hu : ∀ x, u x ∈ G.carrier) :
     CriticalField S hG (U.gauge u) := by
-  refine h.gauge_of_rows hComplex u hu fun A c => ?_
+  refine h.gauge_of_rows u hu fun A c => ?_
   refine SFCov.Qseq_gauge_loc_active S U u (fun x X => ?_)
     (fun l hl => RetainedInteriorAveragesStep.level_size S hl) hg A c
   rw [GaugeGroup.opNorm_Ad (hu x)]
@@ -208,7 +209,7 @@ theorem retained_problem_covariance (G : GaugeGroup N) (hG : G.LieInput)
   have hCrit (U : Cfg[S]) (hU : U ∈ F) (hC : CriticalField S hG U) :
       CriticalField S hG (U.gauge u) := by
     have hReg : RegularField S hG U α := hU.2
-    exact hC.gauge_of_qGood1 hComplex
+    exact hC.gauge_of_qGood1
       (hCharts S hS hRM U α hα hSmall hReg.1 fun j hj => (hReg.2 j hj).1) u hu
   have hMin (U : Cfg[S]) (hU : MinimalField S hG α V U) :
       MinimalField S hG α V' (U.gauge u) := hU.gauge hComplex u hu

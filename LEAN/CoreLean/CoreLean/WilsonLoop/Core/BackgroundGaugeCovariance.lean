@@ -143,7 +143,7 @@ theorem eventually_landauCriticalFieldOn_AdF1 (hGc : IsClosed G.mats)
     ?_, ?_⟩
   · rw [moveC_oneC_smul_AdF1]
     refine (retained_support_critical_iff S hG _ hW hRM _).1
-      (CriticalField.gauge_of_qGood1_of_mem_carrier ?_ (hA h.mem_lie) fun _ ↦ hc)
+      (CriticalField.gauge_of_qGood1 ?_ (hA h.mem_lie) (fun _ ↦ c) fun _ ↦ hc)
     exact (retained_support_critical_iff S hG _ hW hRM _).2 h.supportedCriticalField
   · rw [hX, h.constraint_eq, AdRowsCLE_apply]
     exact (congrArg (retainedLayerRestrictL ΩD) hB).symm

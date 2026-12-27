@@ -188,7 +188,7 @@ def HasCriticalExpansion {L : ℕ} (K : MinimiserConstants G r L) (hr : G.IsLogR
 proof of the lemma): `lem:plaquette-fields` with `thm:landau-gauge`, and `thm:critical` at a regular
 base, give numbers at which the lemma holds, for all `K` with `eM₁ ≥ m₁` and large `R₂`. -/
 theorem exists_hasCriticalExpansion_of_grid (hr : G.IsLogRadius r) (hG : G.LieInput)
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) {L m₁ R₁ : ℕ}
+    (hGc : IsClosed G.mats) {L m₁ R₁ : ℕ}
     {ϱF cBox BBox β : ℝ} (hL : 3 ≤ L) (hm₂ : 2 ≤ m₁) (hcBox : 0 < cBox)
     (hF : RetainedPlaquetteFieldsTheorem hG L m₁ R₁ ϱF cBox BBox)
     (hB : RetainedSupportedCriticalBackgroundOnGrid hG L m₁ R₁ β) :
@@ -196,7 +196,7 @@ theorem exists_hasCriticalExpansion_of_grid (hr : G.IsLogRadius r) (hG : G.LieIn
       ∀ K : MinimiserConstants G r L, m₁ ≤ K.eM₁ → ϱ ≤ (K.R₂ : ℝ) →
         ∀ P : PropagatorNumbers L K.R₂, R₁ ≤ P.R₁ → HasCriticalExpansion K hr hG P Kc := by
   obtain ⟨ϱ, c, a, B₂, Cpf, hc, ha, hB₂, hCpf, hgrid⟩ :=
-    exists_criticalExpansion_onGrid hG hGc hconn hL hm₂ hcBox hF hB
+    exists_criticalExpansion_onGrid hG hGc hL hm₂ hcBox hF hB
   have hL0 : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
   have hc₂ : 0 < regAvgSmallConst G r L := regAvgSmallConst_pos G hr.pos (by omega)
   refine ⟨ϱ, ⟨a, regAvgSmallConst G r L, min (c / 2) (min r (1 / 2)), Cpf, B₂⟩, {
@@ -310,7 +310,7 @@ theorem exists_hasCriticalExpansion [ConnectedSpace G.carrier] (hr : G.IsLogRadi
     exists_retainedVariationalProblemOnSupportAt_with_grid (SeqDom.torus L hodd hL) hG
       G.isClosed_mats G.isConnected_carrier (βb := 3 / 4) (by norm_num) (by norm_num) 0
   obtain ⟨ϱ, Kc, hpos, hc₄', h⟩ := exists_hasCriticalExpansion_of_grid hr hG
-    G.isClosed_mats G.isConnected_carrier hL hm₂ hcBox hF hB
+    G.isClosed_mats hL hm₂ hcBox hF hB
   refine ⟨⟨m₁, max ⌈ϱ⌉₊ (L * (20 + 5 * R₁) + 6), 1, fun _ _ ↦ one_pos⟩, R₁, Kc, hpos,
     hc₄', fun K hK ↦ ⟨⟨⟨R₁, hR₁, (le_max_right _ _).trans hK.R₀_le⟩, le_rfl⟩,
       h K hK.e₀_le ?_⟩⟩

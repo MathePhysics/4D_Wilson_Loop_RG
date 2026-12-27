@@ -64,17 +64,17 @@ masked current and the collar), so is its gauge transform (`CriticalField.gauge_
 the restriction of that transform to `W` is `gaugeSupportedConfig S W u U`. -/
 theorem SupportedCriticalField.gauge_of_qGood1 {S : SeqDom} {W : Set (Site (SequenceAverages.N0 S))}
     (hW : SupportCollar S W) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM) {U : SupportedConfig S W N}
-    (h : SupportedCriticalField S hG W U) (hComplex : G.carrier ≤ G.complexified)
+    (h : SupportedCriticalField S hG W U)
     (hg : ∀ c : LBond S, SFCov.QGood1 (hS S) S.mT S.k (supportedConfigValue S W U) c.scale
       c.val.2.2 (crd S c.scale c.val.2.1))
     (u : Site (SequenceAverages.N0 S) → GLN) (hu : ∀ x, u x ∈ G.carrier) :
     SupportedCriticalField S hG W (gaugeSupportedConfig S W u U) := by
   rw [← support_config_restrict S W U] at h
   exact (retained_support_critical_iff S hG W hW hRM _).1
-    (((retained_support_critical_iff S hG W hW hRM _).2 h).gauge_of_qGood1 hComplex hg u hu)
+    (((retained_support_critical_iff S hG W hW hRM _).2 h).gauge_of_qGood1 hg u hu)
 
 /-- **The critical condition on a support is gauge covariant** (Core, `lem:problem-covariance`,
-the critical clause, on a support by `thm:support`): for a closed connected gauge group with a Lie
+the critical clause, on a support by `thm:support`): for a closed gauge group with a Lie
 input and `L ≥ 3` there is `δ > 0` such that, for every sequence with the scale factor `L` and
 `2L ≤ RM`, every set `W` of fine sites with the collar of the constraints, every `0 ≤ α ≤ δ` and
 every `G`-valued `u`, the gauge transform `gaugeSupportedConfig S W u U` of a critical
@@ -87,7 +87,7 @@ which read only the plaquettes of the support with the collar
 `δ = δ_rows / L²` stands for `L⁻² c'₄`.  No data fibre enters.  It gives the critical clause of
 `retained_support_problem_covariance`. -/
 theorem exists_supportedCriticalField_gaugeSupportedConfig (hG : G.LieInput)
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) {L : ℕ} (hL : 3 ≤ L) :
+    (hGc : IsClosed G.mats) {L : ℕ} (hL : 3 ≤ L) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ ⦃S : SeqDom⦄, S.L = L → 2 * S.L ≤ S.R * S.L ^ S.mM →
       ∀ ⦃W : Set (Site (SequenceAverages.N0 S))⦄, SupportCollar S W → ∀ ⦃α : ℝ⦄, 0 ≤ α → α ≤ δ →
       ∀ ⦃U : SupportedConfig S W N⦄, SupportedRegularField S hG W U α →
@@ -102,7 +102,7 @@ theorem exists_supportedCriticalField_gaugeSupportedConfig (hG : G.LieInput)
   have hSmall : (S.L : ℝ) ^ 2 * α ≤ δ := by
     rw [hSL, mul_comm]
     exact (le_div_iff₀ hL2).1 hαδ
-  exact h.gauge_of_qGood1 hW hRM (AverageHolo.carrier_le_complexified G hGc hconn)
+  exact h.gauge_of_qGood1 hW hRM
     (hCharts S (by rw [hS, hSL]) hRM _ α hα hSmall (supportedConfigValue_isGField S G W U hU.1)
       (retained_support_nearby_chart_row_plaquettes hG S W hW hRM _ α hU.2)) u hu
 

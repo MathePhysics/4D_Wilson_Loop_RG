@@ -108,7 +108,7 @@ critical, in the axial gauge of `U₀`, whose averages `V` differ from those of 
 with `B₂(C_pf α₀ + α₁) ≤ a`, has the expansion `HasExpansionAt` at the rows `B` with
 `e^{iB}V₀ = V`. -/
 theorem exists_criticalExpansion_onGrid (hG : G.LieInput) (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set GLN)) {L m₁ R₁ : ℕ} {ϱF cBox BBox β : ℝ} (hL : 3 ≤ L)
+    {L m₁ R₁ : ℕ} {ϱF cBox BBox β : ℝ} (hL : 3 ≤ L)
     (hm₂ : 2 ≤ m₁) (hcBox : 0 < cBox) (hF : RetainedPlaquetteFieldsTheorem hG L m₁ R₁ ϱF cBox BBox)
     (hB : RetainedSupportedCriticalBackgroundOnGrid hG L m₁ R₁ β) :
     ∃ ϱ c a B₂ Cpf : ℝ, 0 < c ∧ 0 < a ∧ 0 ≤ B₂ ∧ 1 ≤ Cpf ∧ ∀ S : SeqDom, S.L = L → S.mM = m₁ →
@@ -135,7 +135,7 @@ theorem exists_criticalExpansion_onGrid (hG : G.LieInput) (hGc : IsClosed G.mats
             HasExpansionAt S hG ΩD (layerData S U₀) U₀ U ρ a (B₂ * (Cpf * α₀ + α₁)) B := by
   obtain ⟨c₅, B₂, a₄', B_H, C₆, a₅', B₅', hc₅, hB₂, -, -, -, -, -, hF⟩ := hF
   obtain ⟨ϱB, cB, a, hcB, ha, hfam⟩ := exists_isExpansionFamilyOn_onGrid hG hGc hL hm₂ hB
-  obtain ⟨δ, hδ, hcov⟩ := exists_supportedCriticalField_gaugeSupportedConfig hG hGc hconn hL
+  obtain ⟨δ, hδ, hcov⟩ := exists_supportedCriticalField_gaugeSupportedConfig hG hGc hL
   set Cpf := retainedPlaquetteCoefficient L R₁ BBox with hCpf
   have hCpf1 : 1 ≤ Cpf := le_max_left _ _
   have hCpf0 : 0 ≤ Cpf := zero_le_one.trans hCpf1

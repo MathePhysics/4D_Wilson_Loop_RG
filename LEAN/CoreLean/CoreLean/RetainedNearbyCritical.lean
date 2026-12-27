@@ -201,7 +201,7 @@ theorem retained_nearby_critical_of_solution (G : GaugeGroup N) (hGc : IsClosed 
     hP j hj i k x
       ⟨S.mem_toDomSeq_Ω.mpr hx.1, S.mem_toDomSeq_Ω.mpr hx.2.1, S.mem_toDomSeq_Ω.mpr hx.2.2.1,
         S.mem_toDomSeq_Ω.mpr hx.2.2.2⟩)
-  have hNewCrit : CriticalField S hG (W.gauge u) := hCritical.gauge_of_qGood1 hComplex hGood u hu
+  have hNewCrit : CriticalField S hG (W.gauge u) := hCritical.gauge_of_qGood1 hGood u hu
   have hGauged := hRW.gauge hComplex u hu
   change RetainedNearbyCriticalConclusion hG S U V s B₅ CJ H H₁
   refine ⟨hSame, hLie, hNorm, hu, hRepAt, hNewCrit, ⟨hGauged.1, hData⟩, ?_⟩

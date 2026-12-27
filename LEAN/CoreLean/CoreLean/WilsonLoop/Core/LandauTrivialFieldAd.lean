@@ -129,31 +129,6 @@ theorem moveC_oneC_smul_AdF1 (a : ℂ) (c : GLN) (A : Form1 N (SequenceAverages.
   simp only [AdF, AdF1, Pi.smul_apply]
   rw [Ad_smul]
 
-/-- **The critical condition is covariant under the gauge transformations with values in `G`**
-(Core, `lem:problem-covariance`, the critical clause), at a configuration with the cone conditions
-of the averages.  Upstream's `CriticalField.gauge_of_qGood1` has the hypothesis `G ⊆ G^c`, which
-holds for a connected group and is not needed: the current is covariant for every `G`
-(`current_gauge_of_mem_carrier`). -/
-theorem CriticalField.gauge_of_qGood1_of_mem_carrier {U : Config N (SequenceAverages.N0 S)}
-    (h : CriticalField S hG U)
-    (hg : ∀ b : LBond S, SFCov.QGood1 (hS S) S.mT S.k U b.scale b.val.2.2
-      (crd S b.scale b.val.2.1))
-    {u : Site (SequenceAverages.N0 S) → GLN} (hu : ∀ x, u x ∈ G.carrier) :
-    CriticalField S hG (U.gauge u) := by
-  intro A hA hQ
-  have hAu : AdF1 u (AdF1 (fun x ↦ (u x)⁻¹) A) = A := by
-    funext μ x
-    have h := Ad_inv_Ad (u x)⁻¹ (A μ x)
-    rwa [inv_inv] at h
-  rw [current_gauge_of_mem_carrier _ hG U hu, ← hAu, pairForm1_gauge S]
-  refine h _ (fun μ x ↦ GaugeGroup.Ad_mem_lie (G.carrier.inv_mem (hu x)) (hA μ x))
-    (funext fun b ↦ ?_)
-  have hb := SFCov.Qseq_gauge_loc_active S U u (fun x ↦ Ad_le_two_of_mem (hu x))
-    (fun l hl ↦ RetainedInteriorAveragesStep.level_size S hl) hg (AdF1 (fun x ↦ (u x)⁻¹) A) b
-  rw [hAu] at hb
-  rw [← Ad_inv_Ad (SFCov.uC S u b) (Qseq S _ _ U _ b)]
-  exact (congrArg _ (hb.symm.trans (congrFun hQ b))).trans (map_zero (adEquiv _))
-
 /-- **Near `0` the averages of `e^{ia₀A}` are in their charts**: the cone conditions hold for the
 forms `A` with values in `𝔤` near `0` (`qGood1_moveC_small`). -/
 theorem eventually_qGood1_moveC_smul (hG : G.LieInput) (hGc : IsClosed G.mats)
@@ -174,7 +149,7 @@ theorem eventually_qGood1_moveC_smul (hG : G.LieInput) (hGc : IsClosed G.mats)
 /-- **Near `0`, `Ad_c` preserves the criticality of `e^{ia₀A}`** (Core `lem:problem-covariance`,
 the critical clause, at a constant `c ∈ G`): for the forms `A` with values in `𝔤` near `0`, the
 cone conditions hold at `e^{ia₀A}` (`eventually_qGood1_moveC_smul`), where the criticality is gauge
-covariant (`CriticalField.gauge_of_qGood1_of_mem_carrier`), and `e^{ia₀ Ad_c A} = (e^{ia₀A})^c`. -/
+covariant (`CriticalField.gauge_of_qGood1`), and `e^{ia₀ Ad_c A} = (e^{ia₀A})^c`. -/
 theorem eventually_criticalField_AdF1 (hGc : IsClosed G.mats)
     (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) (hc : c ∈ G.carrier) :
     ∀ᶠ A in 𝓝 (0 : Form1 N (SequenceAverages.N0 S)), (∀ μ x, A μ x ∈ G.lie) →
@@ -182,7 +157,7 @@ theorem eventually_criticalField_AdF1 (hGc : IsClosed G.mats)
         CriticalField S hG (moveC oneC (aC S • AdF1 (fun _ ↦ c) A)) := by
   filter_upwards [eventually_qGood1_moveC_smul hG hGc hn] with A hA hlie hcrit
   rw [moveC_oneC_smul_AdF1]
-  exact hcrit.gauge_of_qGood1_of_mem_carrier (hA hlie) fun _ ↦ hc
+  exact hcrit.gauge_of_qGood1 (hA hlie) (fun _ ↦ c) fun _ ↦ hc
 
 /-- **Near `0`, the relative average of `Ad_c A` at the trivial configuration is `Ad_c` of that
 of `A`** (Core, proof of `prop:cube-gauge`(iii); `lem:average`(iii),
