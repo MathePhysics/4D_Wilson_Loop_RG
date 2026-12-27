@@ -72,6 +72,7 @@ public import CoreLean.WilsonLoop.Core.FluctuationFactor
 public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
 public import CoreLean.WilsonLoop.Core.GaugeOfBoxes
 public import CoreLean.WilsonLoop.Core.GaugedMove
+public import CoreLean.WilsonLoop.Core.HolomorphicRealSlice
 public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
 public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataBackground

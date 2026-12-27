@@ -14,7 +14,7 @@ import Mathlib.Analysis.Normed.Module.HahnBanach
 
 ## Implementation notes
 
-Translate the centre to zero and evaluate a norming functional on the map. The product
+Centre the square at zero and evaluate a norming functional on the map. The product
 over the four quarter turns is rotation invariant, so the bottom side suffices to bound
 it on the boundary. Taking a fourth root also covers a zero bound on any side.
 
@@ -30,20 +30,20 @@ open Set Metric
 namespace Complex
 
 /-- **Interpolation at the centre of a square** (Core, `lem:holomorphic-estimates`(v)).
-In coordinates relative to `c`, assume a bound `ε` on the lower side and `M` on the upper
-and vertical sides. The map need only be continuous up to the boundary. -/
+On the square of half side `a` centred at zero, assume a bound `ε` on the lower side and
+`M` on the upper and vertical sides. The map need only be continuous up to the boundary. -/
 theorem norm_le_at_center_of_square {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    {φ : ℂ → E} {c : ℂ} {a M ε : ℝ} (ha : 0 < a)
-    (hφ : DiffContOnCl ℂ (fun z ↦ φ (c + z)) (Ioo (-a) a ×ℂ Ioo (-a) a))
-    (hε : ∀ z : ℂ, |z.re| ≤ a → z.im = -a → ‖φ (c + z)‖ ≤ ε)
+    {φ : ℂ → E} {a M ε : ℝ} (ha : 0 < a)
+    (hφ : DiffContOnCl ℂ φ (Ioo (-a) a ×ℂ Ioo (-a) a))
+    (hε : ∀ z : ℂ, |z.re| ≤ a → z.im = -a → ‖φ z‖ ≤ ε)
     (hM : ∀ z : ℂ, (|z.re| ≤ a ∧ z.im = a) ∨ (|z.re| = a ∧ |z.im| ≤ a) →
-      ‖φ (c + z)‖ ≤ M) :
-    ‖φ c‖ ≤ M ^ (3 / 4 : ℝ) * ε ^ (1 / 4 : ℝ) := by
+      ‖φ z‖ ≤ M) :
+    ‖φ 0‖ ≤ M ^ (3 / 4 : ℝ) * ε ^ (1 / 4 : ℝ) := by
   let Q := Ioo (-a) a ×ℂ Ioo (-a) a
-  obtain ⟨L, hL, hLc⟩ := exists_dual_vector'' ℂ (φ c)
-  let f (z : ℂ) := L (φ (c + z))
+  obtain ⟨L, hL, hL₀⟩ := exists_dual_vector'' ℂ (φ 0)
+  let f (z : ℂ) := L (φ z)
   have hf : DiffContOnCl ℂ f Q := L.differentiable.comp_diffContOnCl hφ
-  have hf_le (z : ℂ) : ‖f z‖ ≤ ‖φ (c + z)‖ :=
+  have hf_le (z : ℂ) : ‖f z‖ ≤ ‖φ z‖ :=
     (L.le_opNorm _).trans (mul_le_of_le_one_left (norm_nonneg _) hL)
   let F (z : ℂ) := f z * f (-z)
   let P (z : ℂ) := F z * F (z * I)
@@ -93,6 +93,6 @@ theorem norm_le_at_center_of_square {E : Type*} [NormedAddCommGroup E] [NormedSp
   refine le_of_pow_le_pow_left₀ (n := 4) (by norm_num) (by positivity) ?_
   rw [mul_pow, ← Real.rpow_mul_natCast hM₀, ← Real.rpow_mul_natCast hε₀]
   norm_num
-  simpa [P, F, f, norm_mul, hLc, pow_succ, mul_assoc] using bound
+  simpa [P, F, f, norm_mul, hL₀, pow_succ, mul_assoc] using bound
 
 end Complex
