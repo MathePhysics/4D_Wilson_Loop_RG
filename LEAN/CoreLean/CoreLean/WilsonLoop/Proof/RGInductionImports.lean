@@ -57,6 +57,7 @@ public import CoreLean.WilsonLoop.Core.ChainSecondFrame
 public import CoreLean.WilsonLoop.Core.ChainSecondLink
 public import CoreLean.WilsonLoop.Core.ChainSecondMove
 public import CoreLean.WilsonLoop.Core.ChainSecondNorm
+public import CoreLean.WilsonLoop.Core.ChainSecondOuter
 public import CoreLean.WilsonLoop.Core.ChainSecondSetting
 public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.ChainThirdField
