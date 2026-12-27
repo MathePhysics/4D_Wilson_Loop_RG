@@ -905,6 +905,10 @@ theorem coreAttachments : True := by
   -- the first order of the action on X in the fields of the stages vanishes, at every average
   -- (`prop:wilson-local-complex`, (B1)(i))
   have _ := @HasSupportMovedMinimiser.exists_hasFDerivAt_lumpedAction_stage
+  -- the first order of the action in B' near W_h^{~2} on the plaquettes outside W_h^{~3}, and in
+  -- B' away from it and B_j on those inside (`prop:wilson-local-complex`, (B1)(iii), (iv))
+  have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_box_le
+  have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_oldNbhd_le
   trivial
 
 end CoreLean.WilsonLoop
