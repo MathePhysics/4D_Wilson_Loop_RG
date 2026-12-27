@@ -289,8 +289,8 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonFree_centred_sub_le
       (fun c hc hw ↦ ?_) (fun i hi c hc hw ↦ ?_) hdata' hU₁ hU₂ (t := .mean) (t' := .mean) hax₁
       hax₂ j hj g
   · have h := of_not_not (fun hn ↦ h0 (ite_eq_right hn))
-    have hc (z) (hz : z ∈ plaqCorners p.1 p.2.1 p.2.2) := freeSeq_distance 𝔟 hnum.le_L
-      (hn := ℓ.ord_le) (h z hz)
+    have hc (z) (hz : z ∈ plaqCorners p.1 p.2.1 p.2.2) :=
+      mem_and_sc_freeSeq_eq_and_le_siteDist 𝔟 hnum.le_L (hn := ℓ.ord_le) (h z hz)
     have hz := hc p.1 (mem_plaqCorners_self _ _ _)
     exact ⟨by unfold wilsonInnerWeight; split <;> norm_num,
       ℓ.unionSites_subset_componentNbhd X hz.1, fun z hz ↦ hWB (hc z hz).1, fun z hz ↦ (hc z hz).1,

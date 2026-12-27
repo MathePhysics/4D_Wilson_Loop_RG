@@ -2,6 +2,7 @@ module
 
 public import CoreLean.LatticeKappa
 public import CoreLean.WilsonLoop.Core.LocalDeviationTest
+public import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 
 /-!
 # The deviation at a bond as the norm of a difference
@@ -26,6 +27,8 @@ Core passes between the two freely: `lem:axial-smallness` and `lem:localised-bac
   logarithm at a bond has the norm at most `s / (1 - s)`.
 * `CoreLean.WilsonLoop.norm_bondLog_le_of_bondDeviation_le`: at a deviation at most `t / 2 ≤ 1/2`
   the logarithm at a bond has the norm at most `t`.
+* `CoreLean.WilsonLoop.exists_eq_expChart_mul_of_bondDeviation_le`: at a small deviation
+  `V(b) = e^{iB}W(b)` with `B` in `𝔤`.
 
 ## Implementation notes
 
@@ -111,6 +114,19 @@ theorem norm_bondLog_le_of_bondDeviation_le {V W : GField G m} {b : Fin 4 × Sit
   refine (norm_bondLog_le_div_of_bondDeviation_le (by positivity) (by linarith) h).trans ?_
   rw [div_le_iff₀ (by linarith)]
   nlinarith
+
+open GaugeGroup in
+/-- **A bond value from the deviation** (Core, `lem:logarithm`): if `‖V'(b)V(b)⁻¹ - 1‖ ≤ t` with `t`
+at most the radius of the logarithm, then `V'(b) = exp(iB)V(b)` with `B ∈ 𝔤`, `‖B‖ ≤ 2t`. -/
+theorem exists_eq_expChart_mul_of_bondDeviation_le {r : ℝ} (hr : G.IsLogRadius r)
+    (hG : G.LieInput) {V V' : GField G m} {b : Fin 4 × Site m} {t : ℝ} (ht : 0 ≤ t) (htr : t ≤ r)
+    (h : bondDeviation V' V b ≤ ENNReal.ofReal t) :
+    ∃ B : LieSpace hG, ‖LieSpace.val B‖ ≤ 2 * t ∧ V' b.1 b.2 = LieSpace.expChart B * V b.1 b.2 := by
+  replace h := (bondDeviation_le_ofReal_iff ht).1 h
+  refine ⟨LieSpace.logChart hG (V' b.1 b.2 * (V b.1 b.2)⁻¹), ?_, ?_⟩
+  · refine (LieSpace.norm_val_logChart_le hG hr (h.trans htr)).trans ?_
+    exact mul_le_mul (by linarith [Real.pi_lt_four]) h (norm_nonneg _) (by norm_num)
+  · rw [LieSpace.expChart_logChart hG hr (h.trans htr), inv_mul_cancel_right]
 
 end WilsonLoop
 

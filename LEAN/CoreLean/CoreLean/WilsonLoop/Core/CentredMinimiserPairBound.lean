@@ -70,7 +70,9 @@ structure DomainSeq.IsCentredMinimiserNear (K : MinimiserConstants G r L)
   layerBonds_subset : ∀ i (hi : i ≤ S.k), D.layerBonds i hi ∩ S.bondsWithin i hi W ⊆ T i hi
   /-- The complex data are near `V₀`. -/
   move : ∀ i (hi : i ≤ S.k), G.IsMoveOn (T i hi) (V₀.toComplex i) (Kd.Cd * ε) (V i)
-  /-- The minimiser about `Z` is defined at `V`. -/
+  /-- The minimiser about `Z` is defined at `V`.  This does not follow from `move`: the centre may
+  be formed with a radius other than `C_dε`, on which the value does not depend
+  (`DomainSeq.centredMinimiser_eq_of_radius`), but the domain does. -/
   defined : D.IsCentredMinimiserDefined hG W K.a₀v Z V
 
 /-- **The actions of two minimisers at complex data near regular data** (Core,

@@ -43,19 +43,9 @@ open _root_.CoreLean.GaugeGroup
 
 variable {N : ℕ} {G : GaugeGroup N}
 
-/-- **The deviation of a small real move** (Core, `lem:logarithm`): if the field `V'` is a move of
-the field `V` by at most `ε ≤ 1`, then `‖V'(b)V(b)⁻¹ - 1‖ ≤ 2ε`. -/
-theorem _root_.CoreLean.GaugeGroup.IsMoveOn.bondDeviation_le {n : ℕ}
-    {T : Finset (Fin 4 × Site n)} {V V' : GField G n} {ε : ℝ}
-    (h : G.IsMoveOn T V.toConfig ε V'.toConfig) (hε : ε ≤ 1) {b : Fin 4 × Site n} (hb : b ∈ T) :
-    bondDeviation V' V b ≤ ENNReal.ofReal (2 * ε) := by
-  rw [bondDeviation_eq_ofReal]
-  exact ENNReal.ofReal_le_ofReal (h.norm_mul_inv_sub_one_le hε hb)
-
 /-- A site of the layer `n` lies in `Ω_n` (Core, `eq:layers`). -/
-theorem _root_.CoreLean.WilsonLoop.DomainSeq.mem_Ω_of_sc_eq {S : Scales} {e : ℕ}
-    {he : e ≤ S.mT} {R n : ℕ} {D : DomainSeq S e he R} {x : Site S.size}
-    (h : D.toDomSeq.sc x = n) : x ∈ D.Ω n :=
+theorem DomainSeq.mem_Ω_of_sc_eq {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R n : ℕ}
+    {D : DomainSeq S e he R} {x : Site S.size} (h : D.toDomSeq.sc x = n) : x ∈ D.Ω n :=
   D.mem_toDomSeq_Ω.1 ((D.toDomSeq.mem_iff _ _).2 h.ge)
 
 /-- **The straight continuation of a small move** (Core, `lem:chain-transport`(iii)): if the field
@@ -73,18 +63,6 @@ theorem _root_.CoreLean.GaugeGroup.IsMoveOn.bondDeviation_cubeData_le {N : ℕ} 
   refine GaugeGroup.IsMoveOn.bondDeviation_le (T := C.bondsWithin i (hi.trans hn) Z) ?_ hη₁ hc
   have := h.complexStraightData hG hη hZ hi
   rwa [← toComplex_cubeData_apply hr C hn _ hi, ← toComplex_cubeData_apply hr C hn _ hi] at this
-
-/-- **A bond value from the deviation** (Core, `lem:logarithm`): if `‖V'(b)V(b)⁻¹ - 1‖ ≤ t` with `t`
-at most the radius of the logarithm, then `V'(b) = exp(iB)V(b)` with `B ∈ 𝔤`, `‖B‖ ≤ 2t`. -/
-theorem exists_eq_expChart_mul_of_bondDeviation_le {n : ℕ} {r : ℝ} (hr : G.IsLogRadius r)
-    (hG : G.LieInput) {V V' : GField G n} {b : Fin 4 × Site n} {t : ℝ} (ht : 0 ≤ t) (htr : t ≤ r)
-    (h : bondDeviation V' V b ≤ ENNReal.ofReal t) :
-    ∃ B : LieSpace hG, ‖LieSpace.val B‖ ≤ 2 * t ∧ V' b.1 b.2 = LieSpace.expChart B * V b.1 b.2 := by
-  replace h := (bondDeviation_le_ofReal_iff ht).1 h
-  refine ⟨LieSpace.logChart hG (V' b.1 b.2 * (V b.1 b.2)⁻¹), ?_, ?_⟩
-  · refine (LieSpace.norm_val_logChart_le hG hr (h.trans htr)).trans ?_
-    exact mul_le_mul (by linarith [Real.pi_lt_four]) h (norm_nonneg _) (by norm_num)
-  · rw [LieSpace.expChart_logChart hG hr (h.trans htr), inv_mul_cancel_right]
 
 namespace Label
 

@@ -127,8 +127,8 @@ omit [CompactSpace G.carrier] in
 /-- **The half-width margin on a general restriction** (Core, `lem:wilson-tail`(2),(4)).
 As in `Label.wilsonRegion_distance`, deduct the depth of the lower layers and one spacing
 for the centre. Here the restriction need only be a union on the support grid. -/
-theorem freeSeq_distance (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L) {hn : n ≤ C.k}
-    {Z : Finset (Site C.size)} {z : Site C.size}
+theorem mem_and_sc_freeSeq_eq_and_le_siteDist (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L)
+    {hn : n ≤ C.k} {Z : Finset (Site C.size)} {z : Site C.size}
     (hd : ∀ y ∈ Zᶜ, width ≤ 2 * dinf z y) :
     z ∈ Z ∧ (𝔟.toCubeTestParams.freeSeq n hn Z).toDomSeq.sc z = n ∧
     ∀ i (hi : i ≤ C.k), i ≠ n → ∀ c ∈ (𝔟.toCubeTestParams.freeSeq n hn Z).layerBonds i hi,
@@ -258,7 +258,7 @@ theorem exists_norm_wilsonTop_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
   let Pl := univ.filter fun p : Site C.size × Fin 4 × Fin 4 ↦ p.2.1 < p.2.2 ∧ w p ≠ 0
   have hp (p) (h : p ∈ Pl) := hw p (mem_filter.1 h).2.1 (mem_filter.1 h).2.2
   have hd (p) (h : p ∈ Pl) (z) (hz : z ∈ plaqCorners p.1 p.2.1 p.2.2) :=
-    freeSeq_distance 𝔟 hnum.le_L (hn := ℓ.ord_le) ((hp p h).2.2 z hz)
+    mem_and_sc_freeSeq_eq_and_le_siteDist 𝔟 hnum.le_L (hn := ℓ.ord_le) ((hp p h).2.2 z hz)
   have hPl : Pl ⊆ plaquettesIn Z := fun p h ↦
     mem_plaquettesIn.2 ⟨(mem_filter.1 h).2.1, fun z hz ↦ (hd p h z hz).1⟩
   have hle := H hK hcomp hnum.Cs_le hnum.aStar_nonneg hnum.two_mul_le_a₁v

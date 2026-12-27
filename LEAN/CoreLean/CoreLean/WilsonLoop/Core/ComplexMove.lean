@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.AverageOrderMoved
 public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiser
+public import CoreLean.WilsonLoop.Core.LocalDeviationTest
 
 /-!
 # A small complex move of a configuration on a set of bonds
@@ -19,6 +20,7 @@ with a form `B` with values in `𝔤^c` which is at most `ε`.  Here this relati
 
 * `CoreLean.GaugeGroup.IsMoveOn.exists_form`: the matrices `B` as one field on `T`.
 * `CoreLean.GaugeGroup.IsMoveOn.norm_mul_inv_sub_one_le`: `‖W V⁻¹ - 1‖ ≤ 2 ε` for `ε ≤ 1`.
+* `CoreLean.GaugeGroup.IsMoveOn.bondDeviation_le`: the deviation of a small move of a gauge field.
 * `CoreLean.GaugeGroup.IsMoveOn.norm_sub_one_le`: `‖W - 1‖ ≤ 2 ε + ‖V - 1‖` for a unitary `V`.
 * `CoreLean.GaugeGroup.IsMoveOn.exists_path`: a move `e^{iB}V` is the end of the holomorphic path
   `t ↦ e^{itB}V`.
@@ -79,6 +81,14 @@ theorem norm_mul_inv_sub_one_le (h : G.IsMoveOn T V ε W) (hε : ε ≤ 1) {b : 
   rw [hW, mul_inv_cancel_right]
   exact (norm_expU_I_smul_sub_one_le_two_mul (hB.trans hε)).trans
     (mul_le_mul_of_nonneg_left hB zero_le_two)
+
+/-- **The deviation of a small real move** (Core, `lem:logarithm`): if the field `V'` is a move of
+the field `V` by at most `ε ≤ 1`, then `‖V'(b)V(b)⁻¹ - 1‖ ≤ 2ε`. -/
+theorem bondDeviation_le {V V' : GField G n} (h : G.IsMoveOn T V.toConfig ε V'.toConfig)
+    (hε : ε ≤ 1) {b : Fin 4 × Site n} (hb : b ∈ T) :
+    bondDeviation V' V b ≤ ENNReal.ofReal (2 * ε) := by
+  rw [bondDeviation_eq_ofReal]
+  exact ENNReal.ofReal_le_ofReal (h.norm_mul_inv_sub_one_le hε hb)
 
 /-- A small move of a unitary matrix near `1` is near `1`. -/
 theorem norm_sub_one_le (h : G.IsMoveOn T V ε W) (hε : ε ≤ 1) {b : Fin 4 × Site n} (hb : b ∈ T)

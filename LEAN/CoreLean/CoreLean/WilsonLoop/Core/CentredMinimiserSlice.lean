@@ -137,7 +137,9 @@ end Variables
 /-- **Two real data in the polydiscs of two complex data** (Core, `lem:wilson-tail-complex`): the
 real data `V₁'`, `V₂'` are moves of those of the centres `Z₁`, `Z₂` by at most `ρ` on the bonds of
 `T₁` and `T₂`, and they agree at every bond of both sets where the data of the centres agree and the
-complex data `V₁`, `V₂` do. -/
+complex data `V₁`, `V₂` do.  Elsewhere they may differ: where the data of the centres or the complex
+data differ, the rows of the two problems are independent variables of the holomorphic function
+which is estimated, and its real points are all the pairs of real values there. -/
 structure IsRealPairNear (T₁ T₂ : ∀ i, i ≤ S.k → Finset (Fin 4 × Site (S.cellNum i)))
     (Z₁ Z₂ : Data G S) (V₁ V₂ : ComplexData N S) (ρ : ℝ) (V₁' V₂' : Data G S) : Prop where
   /-- The first data are in their polydisc. -/
