@@ -1001,6 +1001,9 @@ theorem coreAttachments : True := by
   have _ := @Label.AreSmallOld.IsSecondFrame.linkData_eq_transform
   -- the first configuration in the domain of the second (prop:second-configuration)
   have _ := @Label.AreSmallOld.IsFirstArgument.isFirstFrame
+  -- the gauges of the reference field in the boxes (prop:second-configuration (b))
+  have _ := @IsBoxFrame.gauge_frameForm
+  have _ := @Label.AreSmallOld.exists_boxFrames
   trivial
 
 end CoreLean.WilsonLoop
