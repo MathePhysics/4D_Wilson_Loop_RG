@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.InsertionGroups
+public import CoreLean.WilsonLoop.Proof.EnsembleDistance
 public import CoreLean.WilsonLoop.Proof.PlaquetteTest
 public import Mathlib.Algebra.Order.Floor.Div
 
@@ -350,10 +351,8 @@ theorem Ensemble.one_le_loopDist {G : GaugeGroup N} (E : Ensemble n G) : 1 ≤ E
   have hdisj {p q : Loop n × Irrep G} (h : ∀ x ∈ p.1.sites, x ∉ q.1.sites) :
       Disjoint p.1.sites.toFinset q.1.sites.toFinset :=
     Finset.disjoint_left.2 fun x hx hx' ↦ h x (List.mem_toFinset.1 hx) (List.mem_toFinset.1 hx')
-  refine le_iInf fun i ↦ le_iInf fun i' ↦ le_iInf fun hii' ↦ one_le_setDist ?_
-  rcases lt_or_gt_of_ne hii' with h | h
-  · exact hdisj (List.pairwise_iff_get.1 E.disjoint i i' h)
-  · exact (hdisj (List.pairwise_iff_get.1 E.disjoint i' i h)).symm
+  exact le_iInf fun i ↦ le_iInf fun i' ↦ le_iInf fun hii' ↦
+    one_le_setDist (hdisj (E.disjoint_getElem hii'))
 
 omit [NeZero n] in
 /-- **A single loop is at the distance `⊤`** from the others. -/

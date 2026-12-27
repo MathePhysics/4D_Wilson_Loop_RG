@@ -28,6 +28,8 @@ at most `6 Λ L M (t + 3)⁵` (`IsStepLoops.card_traversalsMeetingSites_le` of
   `e^{θ(W) + λ_c ν σ(W) + ν_e ext(W)} ‖Y_W‖_{(k)}` and `𝖤_k` (`eq:old-sum`).
 * `CoreLean.WilsonLoop.rootRate`, `CoreLean.WilsonLoop.boxCount`: the constants `c_r` and
   `K_box` of `eq:count-constants`.
+* `CoreLean.WilsonLoop.traversalsNear`, `CoreLean.WilsonLoop.nearShell`: the traversals of the
+  step `k` within `(r + 1) M` of a cube of `π_{k+1}`, and the shell of a traversal about the cube.
 * `DressedLoopForm.memberWeight`: the weight `w(W) = ‖Y_W‖_{(k)} e^{4 ν s(W)}` of a member vertex
   (`eq:vertex-weights`); its second weight is `b(W) = ν |K(W)|`.
 
@@ -38,6 +40,10 @@ at most `6 Λ L M (t + 3)⁵` (`IsStepLoops.card_traversalsMeetingSites_le` of
   distance of a group from a cube.
 * `CoreLean.WilsonLoop.IsStepLoops.card_traversalsMeetingSites_siteNbhd_le`: at most
   `6 Λ L M (t + 3)⁵` traversals of the step `k` within `(t + 1) M` of a cube of `π_{k+1}`.
+* `CoreLean.WilsonLoop.IsStepLoops.sum_nearShell_le_boxCount`: the traversals near a cube, weighted
+  by their shells, sum to at most `K_box`.
+* `CoreLean.WilsonLoop.TermGroup.exists_mem_traversalsNear_exp_le`: a group at a cube is charged
+  to a traversal near the cube.
 * `CoreLean.WilsonLoop.TermGroup.tsum_cubeSet_le`: [WL] `prop:rooted-sums`(i) for any set of groups
   and weights bounded at the traversals.
 * `DressedLoopForm.IsDressed.tsum_stepNorm_cubeSet_le`,
@@ -266,9 +272,116 @@ theorem IsStepLoops.card_traversalsMeetingSites_siteNbhd_le [Fintype κ] [Nonemp
         gcongr
     _ = _ := by ring
 
+variable (γ) in
+/-- **The traversals of the step `k` near a cube** `Δ` of `π_{k+1}` ([WL] `prop:rooted-sums`(i),
+its proof): those which meet the sites within `(r + 1) M L^k - 1` fine bonds of `Δ`, the
+traversals at a distance less than `(r + 1) M` from `Δ` in the units of the scale `k`.  At
+`r = C.size` they are all the traversals near `Δ`. -/
+def traversalsNear [Fintype κ] (hk' : k + 1 ≤ C.k) (Δ : (C.pi (k + 1) hk').Idx) (r : ℕ) :
+    Finset (κ × ℕ) :=
+  traversalsMeetingSites γ (C.L ^ k)
+    (siteNbhd ((C.pi (k + 1) hk').sites Δ) ((r + 1) * (C.M * C.L ^ k) - 1))
+
+variable (γ) in
+/-- **The shell of a traversal about a cube** `Δ` of `π_{k+1}`: the least `r` at which it is near
+`Δ` (`traversalsNear`), so that its distance from `Δ` lies in `[r M, (r + 1) M)` in the units of the
+scale `k`. -/
+def nearShell [Fintype κ] (hk' : k + 1 ≤ C.k) (Δ : (C.pi (k + 1) hk').Idx) (𝔫 : κ × ℕ) : ℕ :=
+  sInf {r | 𝔫 ∈ traversalsNear γ hk' Δ r}
+
+/-- **The shells about a cube sum to `K_box`** ([WL] `prop:rooted-sums`(i), its proof): the
+traversals of the step `k` near a cube of `π_{k+1}`, each with the weight `e^{-c_r (t - 2Λ)_+}` of
+its shell `t`, sum to at most `K_box`, since the shell `t` holds at most `6 Λ L M (t + 3)⁵` of them
+(`IsStepLoops.card_traversalsMeetingSites_siteNbhd_le`). -/
+theorem IsStepLoops.sum_nearShell_le_boxCount [Fintype κ] [Nonempty κ] (hk' : k + 1 ≤ C.k)
+    {m : ℕ} [NeZero m] {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m}
+    (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M)) (hL : 2 ≤ C.L) {ν : ℝ}
+    (hν : 0 < ν) (Δ : (C.pi (k + 1) hk').Idx) (R : ℕ) :
+    ∑ 𝔫 ∈ traversalsNear γ hk' Δ R, ENNReal.ofReal (Real.exp
+      (-(rootRate ν Λ * max ((nearShell γ hk' Δ 𝔫 : ℝ) - 2 * Λ) 0))) ≤
+        ENNReal.ofReal (boxCount ν Λ C.L C.M) := by
+  have hΛ := hγ.two_le
+  set φ : ℕ → ℝ≥0∞ := fun t ↦
+    ENNReal.ofReal (Real.exp (-(rootRate ν Λ * max ((t : ℝ) - 2 * Λ) 0)))
+  refine (sum_comp_le_tsum _ (nearShell γ hk' Δ) φ
+    (fun t ↦ #(traversalsNear γ hk' Δ t)) fun t ↦ ?_).trans ?_
+  · refine Nat.cast_le.2 (card_le_card fun 𝔫 h𝔫 ↦ ?_)
+    obtain ⟨h𝔫R, rfl⟩ := mem_filter.1 h𝔫
+    exact Nat.sInf_mem (s := {t | 𝔫 ∈ traversalsNear γ hk' Δ t}) ⟨R, h𝔫R⟩
+  have hsum := summable_boxCount hν (by linarith : (0 : ℝ) < Λ)
+  rw [boxCount, ENNReal.ofReal_mul (by positivity),
+    ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ by positivity) hsum, ← ENNReal.tsum_mul_left]
+  refine tsum_le_tsum fun r ↦ ?_
+  rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (by positivity),
+    ← ENNReal.ofReal_mul (by positivity)]
+  refine ENNReal.ofReal_le_ofReal ?_
+  have hb := IsStepLoops.card_traversalsMeetingSites_siteNbhd_le hk' hγ hL Δ r
+  have he : 0 ≤ Real.exp (-(rootRate ν Λ * max ((r : ℝ) - 2 * Λ) 0)) := (Real.exp_pos _).le
+  calc (#(traversalsNear γ hk' Δ r) : ℝ) * Real.exp (-(rootRate ν Λ * max ((r : ℝ) - 2 * Λ) 0))
+      ≤ 6 * Λ * C.L * C.M * ((r : ℝ) + 3) ^ 5 *
+          Real.exp (-(rootRate ν Λ * max ((r : ℝ) - 2 * Λ) 0)) :=
+        mul_le_mul_of_nonneg_right hb he
+    _ = _ := by ring
+
 namespace TermGroup
 
 open scoped ENNReal
+
+/-- **A group at a cube is charged to a traversal near the cube** ([WL] `prop:rooted-sums`(i), its
+proof): a group `W` of the step `k` at a cube `Δ` of `π_{k+1}`, with a touch-connected domain, has a
+traversal `𝔫` of the step `k` in an interval, near `Δ`, such that the weight of its size and its
+extent pays for the shell `t` of `𝔫`:
+`e^{(ν/16) σ(W)} ≤ e^{-c_r (t - 2 Λ)_+} e^{λ_c ν σ(W) + ν_e ext(W)}`.  The traversal is that of
+`exists_traversal_near_of_mem_cubeSet`, within `max(ext(W) M + 1, 2 Λ (σ(W) + 1) M)` of `Δ`, and the
+inequality is `rootRate_mul_add_le`. -/
+theorem exists_mem_traversalsNear_exp_le [Fintype κ] {hk : k ≤ C.k} (hk' : k + 1 ≤ C.k)
+    {m : ℕ} [NeZero m] {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m}
+    (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M)) (hL : 81 * Λ ≤ C.L)
+    {ν : ℝ} (hν : 0 < ν) {W : TermGroup C γ hk} (hX : Cubes.IsTouchConn W.2.domain)
+    {Δ : (C.pi (k + 1) hk').Idx} (hΔ : Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ) :
+    ∃ 𝔫 ∈ traversalsNear γ hk' Δ C.size, 𝔫 ∈ W.2.traversalsAt (C.L ^ k) ∧
+      Real.exp (ν / 16 * W.2.size C.M) ≤
+        Real.exp (-(rootRate ν Λ * max ((nearShell γ hk' Δ 𝔫 : ℝ) - 2 * Λ) 0)) *
+          Real.exp (supSizeRate * ν * W.2.size C.M + extentRate ν Λ * W.extent) := by
+  have : Nonempty κ := ⟨W.2.loops_nonempty.choose⟩
+  have hΛ := hγ.two_le
+  set U := C.M * C.L ^ k
+  have hU : 0 < U := Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)
+  obtain ⟨𝔫, h𝔫, x, hx, y, hy, hxy⟩ := W.exists_traversal_near_of_mem_cubeSet hk' hγ hX hL hΔ
+  set d := Blocks.dinf x y
+  have hball : 𝔫 ∈ traversalsNear γ hk' Δ (d / U) := by
+    refine mem_traversalsMeetingSites_of_mem_traversalSites hy (mem_siteNbhd.2 ⟨x, hx, ?_⟩)
+    have := Nat.lt_mul_div_succ d hU
+    rw [Blocks.dinf_comm]
+    rw [mul_comm] at this
+    change d ≤ (d / U + 1) * U - 1
+    omega
+  refine ⟨𝔫, traversalsMeetingSites_mono (siteNbhd_mono subset_rfl ?_) hball, h𝔫, ?_⟩
+  · have : d / U ≤ C.size := (Nat.div_le_self _ _).trans
+      ((Blocks.dinf_le_half x y).trans (Nat.div_le_self _ _))
+    exact Nat.sub_le_sub_right (Nat.mul_le_mul_right _ (by omega)) _
+  rw [← Real.exp_add]
+  refine Real.exp_le_exp.2 ?_
+  -- the shell of `𝔫` is at most `max(ext(W) + 1, 2 Λ (σ(W) + 1))`
+  have hσ := W.2.one_le_size C.M
+  have hext : 0 ≤ W.extent := InsertionGroup.extent_nonneg _ _ _
+  have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne'
+  have hUR : (0 : ℝ) < U := by exact_mod_cast hU
+  have hshell : ((nearShell γ hk' Δ 𝔫 : ℕ) : ℝ) ≤
+      max (W.extent + 1) (2 * Λ * (W.2.size C.M + 1)) := by
+    have h1 : ((nearShell γ hk' Δ 𝔫 : ℕ) : ℝ) ≤ ((d / U : ℕ) : ℝ) := by
+      exact_mod_cast Nat.sInf_le hball
+    refine h1.trans (Nat.cast_div_le.trans ?_)
+    rw [div_le_iff₀ hUR]
+    refine hxy.trans ?_
+    have hmax : max (W.extent * C.M + 1) (2 * Λ * (W.2.size C.M + 1) * C.M) ≤
+        C.M * max (W.extent + 1) (2 * Λ * (W.2.size C.M + 1)) := by
+      rw [mul_max_of_nonneg _ _ (by positivity)]
+      exact max_le_max (by nlinarith) (by linarith)
+    calc max (W.extent * C.M + 1) (2 * Λ * (W.2.size C.M + 1) * C.M) * C.L ^ k
+        ≤ C.M * max (W.extent + 1) (2 * Λ * (W.2.size C.M + 1)) * C.L ^ k := by gcongr
+      _ = _ := by simp only [U]; push_cast; ring
+  linarith [rootRate_mul_add_le hν (by linarith) (by linarith) hext hshell]
 
 /-- **[WL] `prop:rooted-sums`(i), from the traversals to the cubes**: for a set `S` of groups of
 the step `k` with touch-connected domains, the loops of the step `k + 1` (`IsStepLoops`, with
@@ -276,12 +389,10 @@ the step `k` with touch-connected domains, the loops of the step `k + 1` (`IsSte
 `S` with `𝔫` in an interval satisfy `Σ_{W ∋ 𝔫} e^{λ_c ν σ(W) + ν_e ext(W)} u(W) ≤ B`, then at every
 cube `Δ` of `π_{k+1}` the groups of `S` at `Δ` satisfy `Σ_{W at Δ} e^{(ν/16) σ(W)} u(W) ≤ K_box B`.
 
-A group at `Δ` has a traversal `𝔫` of the step `k` in an interval within
-`max(ext(W) M + 1, 2 Λ (σ(W) + 1) M)` of `Δ` in the units of the scale `k`
-(`exists_traversal_near_of_mem_cubeSet`); it is charged to `𝔫`, in the shell `t` of the
-traversals at a distance in `[t M, (t + 1) M)`, with the weight `e^{-c_r (t - 2 Λ)_+}`
-(`rootRate_mul_add_le`).  The shell `t` holds at most `6 Λ L M (t + 3)⁵` traversals
-(`IsStepLoops.card_traversalsMeetingSites_siteNbhd_le`), and the sum over the shells is `K_box`. -/
+A group at `Δ` is charged to a traversal `𝔫` of the step `k` in one of its intervals, near `Δ`,
+with the weight `e^{-c_r (t - 2 Λ)_+}` of the shell `t` of `𝔫`
+(`exists_mem_traversalsNear_exp_le`), and the sum of these weights is at most `K_box`
+(`IsStepLoops.sum_nearShell_le_boxCount`). -/
 theorem tsum_cubeSet_le [Finite κ] {hk : k ≤ C.k} (hk' : k + 1 ≤ C.k) {m : ℕ} [NeZero m]
     {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m}
     (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M)) (hL : 81 * Λ ≤ C.L)
@@ -300,19 +411,12 @@ theorem tsum_cubeSet_le [Finite κ] {hk : k ≤ C.k} (hk' : k + 1 ≤ C.k) {m : 
   rcases isEmpty_or_nonempty κ with hκ | hκ
   · have : IsEmpty (TermGroup C γ hk) := ⟨fun W ↦ hκ.false W.2.loops_nonempty.choose⟩
     simp
-  have hΛ := hγ.two_le
   have hL2 : 2 ≤ C.L := by
-    have : (2 : ℝ) ≤ C.L := by linarith
+    have : (2 : ℝ) ≤ C.L := by linarith [hγ.two_le]
     exact_mod_cast this
-  set U := C.M * C.L ^ k
-  have hU : 0 < U := Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)
-  -- the traversals within `(t + 1) U - 1` fine bonds of `Δ`, and the shell of a traversal
-  set ball : ℕ → Finset (κ × ℕ) := fun t ↦
-    traversalsMeetingSites γ (C.L ^ k) (siteNbhd ((C.pi (k + 1) hk').sites Δ) ((t + 1) * U - 1))
-  set shell : κ × ℕ → ℕ := fun 𝔫 ↦ sInf {t | 𝔫 ∈ ball t}
-  set V := ball C.size
-  set φ : ℕ → ℝ≥0∞ := fun t ↦
-    ENNReal.ofReal (Real.exp (-(rootRate ν Λ * max ((t : ℝ) - 2 * Λ) 0)))
+  set V := traversalsNear γ hk' Δ C.size
+  set φ : κ × ℕ → ℝ≥0∞ := fun 𝔫 ↦ ENNReal.ofReal (Real.exp
+    (-(rootRate ν Λ * max ((nearShell γ hk' Δ 𝔫 : ℝ) - 2 * Λ) 0)))
   set w : TermGroup C γ hk → ℝ≥0∞ := fun W ↦ ENNReal.ofReal (Real.exp (supSizeRate * ν *
     W.2.size C.M + extentRate ν Λ * W.extent)) * u W
   set A : κ × ℕ → Set (TermGroup C γ hk) := fun 𝔫 ↦
@@ -320,78 +424,27 @@ theorem tsum_cubeSet_le [Finite κ] {hk : k ≤ C.k} (hk' : k + 1 ≤ C.k) {m : 
   -- each group at `Δ` is charged to a traversal of one of its intervals near `Δ`
   have hpt : ∀ W, {W | W ∈ S ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}.indicator
       (fun W ↦ ENNReal.ofReal (Real.exp (ν / 16 * W.2.size C.M)) * u W) W ≤
-        ∑ 𝔫 ∈ V, φ (shell 𝔫) * (A 𝔫).indicator w W := by
+        ∑ 𝔫 ∈ V, φ 𝔫 * (A 𝔫).indicator w W := by
     intro W
     by_cases hW : W ∈ {W | W ∈ S ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}
     swap
     · rw [Set.indicator_of_notMem hW]
       exact zero_le
     rw [Set.indicator_of_mem hW]
-    obtain ⟨𝔫, h𝔫, x, hx, y, hy, hxy⟩ :=
-      W.exists_traversal_near_of_mem_cubeSet hk' hγ (hS W hW.1) hL hW.2
-    set d := Blocks.dinf x y
-    have hball : 𝔫 ∈ ball (d / U) := by
-      refine mem_traversalsMeetingSites_of_mem_traversalSites hy (mem_siteNbhd.2 ⟨x, hx, ?_⟩)
-      have := Nat.lt_mul_div_succ d hU
-      rw [Blocks.dinf_comm]
-      rw [mul_comm] at this
-      omega
-    have hV : 𝔫 ∈ V := by
-      refine traversalsMeetingSites_mono (siteNbhd_mono subset_rfl ?_) hball
-      have : d / U ≤ C.size := (Nat.div_le_self _ _).trans
-        ((Blocks.dinf_le_half x y).trans (Nat.div_le_self _ _))
-      exact Nat.sub_le_sub_right (Nat.mul_le_mul_right _ (by omega)) _
-    refine le_trans ?_ (single_le_sum (f := fun 𝔫 ↦ φ (shell 𝔫) * (A 𝔫).indicator w W)
+    obtain ⟨𝔫, hV, h𝔫, hle⟩ := exists_mem_traversalsNear_exp_le hk' hγ hL hν (hS W hW.1) hW.2
+    refine le_trans ?_ (single_le_sum (f := fun 𝔫 ↦ φ 𝔫 * (A 𝔫).indicator w W)
       (fun _ _ ↦ zero_le) hV)
     rw [Set.indicator_of_mem (show W ∈ A 𝔫 from ⟨hW.1, h𝔫⟩)]
     simp only [φ, w]
-    rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity), ← Real.exp_add]
-    refine mul_le_mul_left (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 ?_)) _
-    -- the shell of `𝔫` is at most `max(ext(W) + 1, 2 Λ (σ(W) + 1))`
-    have hσ := W.2.one_le_size C.M
-    have hext : 0 ≤ W.extent := InsertionGroup.extent_nonneg _ _ _
-    have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne'
-    have hUR : (0 : ℝ) < U := by exact_mod_cast hU
-    have hshell : ((shell 𝔫 : ℕ) : ℝ) ≤ max (W.extent + 1) (2 * Λ * (W.2.size C.M + 1)) := by
-      have h1 : ((shell 𝔫 : ℕ) : ℝ) ≤ ((d / U : ℕ) : ℝ) := by exact_mod_cast Nat.sInf_le hball
-      refine h1.trans (Nat.cast_div_le.trans ?_)
-      rw [div_le_iff₀ hUR]
-      refine hxy.trans ?_
-      have hmax : max (W.extent * C.M + 1) (2 * Λ * (W.2.size C.M + 1) * C.M) ≤
-          C.M * max (W.extent + 1) (2 * Λ * (W.2.size C.M + 1)) := by
-        rw [mul_max_of_nonneg _ _ (by positivity)]
-        exact max_le_max (by nlinarith) (by linarith)
-      calc max (W.extent * C.M + 1) (2 * Λ * (W.2.size C.M + 1) * C.M) * C.L ^ k
-          ≤ C.M * max (W.extent + 1) (2 * Λ * (W.2.size C.M + 1)) * C.L ^ k := by gcongr
-        _ = _ := by simp only [U]; push_cast; ring
-    linarith [rootRate_mul_add_le hν (by linarith) (by linarith) hext hshell]
-  -- the count of the traversals by shells
-  have hcount : ∑ 𝔫 ∈ V, φ (shell 𝔫) ≤ ENNReal.ofReal (boxCount ν Λ C.L C.M) := by
-    refine (sum_comp_le_tsum V shell φ (fun t ↦ #(ball t)) fun t ↦ ?_).trans ?_
-    · refine Nat.cast_le.2 (card_le_card fun 𝔫 h𝔫 ↦ ?_)
-      obtain ⟨h𝔫V, rfl⟩ := mem_filter.1 h𝔫
-      exact Nat.sInf_mem (s := {t | 𝔫 ∈ ball t}) ⟨C.size, h𝔫V⟩
-    have hsum := summable_boxCount hν (by linarith : (0 : ℝ) < Λ)
-    rw [boxCount, ENNReal.ofReal_mul (by positivity),
-      ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ by positivity) hsum, ← ENNReal.tsum_mul_left]
-    refine tsum_le_tsum fun r ↦ ?_
-    rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (by positivity),
-      ← ENNReal.ofReal_mul (by positivity)]
-    refine ENNReal.ofReal_le_ofReal ?_
-    have hb := IsStepLoops.card_traversalsMeetingSites_siteNbhd_le hk' hγ hL2 Δ r
-    have he : 0 ≤ Real.exp (-(rootRate ν Λ * max ((r : ℝ) - 2 * Λ) 0)) := (Real.exp_pos _).le
-    calc (#(ball r) : ℝ) * Real.exp (-(rootRate ν Λ * max ((r : ℝ) - 2 * Λ) 0))
-        ≤ 6 * Λ * C.L * C.M * ((r : ℝ) + 3) ^ 5 *
-            Real.exp (-(rootRate ν Λ * max ((r : ℝ) - 2 * Λ) 0)) :=
-          mul_le_mul_of_nonneg_right hb he
-      _ = _ := by ring
-  calc ∑' W, _ ≤ ∑' W, ∑ 𝔫 ∈ V, φ (shell 𝔫) * (A 𝔫).indicator w W := tsum_le_tsum hpt
-    _ = ∑ 𝔫 ∈ V, φ (shell 𝔫) * ∑' W, (A 𝔫).indicator w W := by
+    rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
+    exact mul_le_mul_left (ENNReal.ofReal_le_ofReal hle) _
+  calc ∑' W, _ ≤ ∑' W, ∑ 𝔫 ∈ V, φ 𝔫 * (A 𝔫).indicator w W := tsum_le_tsum hpt
+    _ = ∑ 𝔫 ∈ V, φ 𝔫 * ∑' W, (A 𝔫).indicator w W := by
         rw [Summable.tsum_finsetSum fun _ _ ↦ CompleteLattice.summable]
         simp_rw [ENNReal.tsum_mul_left]
-    _ ≤ ∑ 𝔫 ∈ V, φ (shell 𝔫) * B := sum_le_sum fun 𝔫 _ ↦ mul_le_mul' le_rfl (hB 𝔫)
-    _ = (∑ 𝔫 ∈ V, φ (shell 𝔫)) * B := (sum_mul _ _ _).symm
-    _ ≤ _ := mul_le_mul' hcount le_rfl
+    _ ≤ ∑ 𝔫 ∈ V, φ 𝔫 * B := sum_le_sum fun 𝔫 _ ↦ mul_le_mul' le_rfl (hB 𝔫)
+    _ = (∑ 𝔫 ∈ V, φ 𝔫) * B := (sum_mul _ _ _).symm
+    _ ≤ _ := mul_le_mul' (hγ.sum_nearShell_le_boxCount hk' hL2 hν Δ C.size) le_rfl
 
 end TermGroup
 
