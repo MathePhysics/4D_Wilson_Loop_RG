@@ -95,19 +95,21 @@ variable [CompactSpace G.carrier] [NeZero N]
 
 /-- **The fields of the boxes at a pair are near each other** (Core, `prop:box-pair` in the proof of
 `prop:chain-regular`): let every component `X` of `𝒳` have the property of `prop:box-pair` with the
-bound `ϑ`, at the centre `z X` and one configuration `Vn` of `T^{(n)}`, and let `VΛ` and the layer
-`n` of `W₀` be the background and the reference field of the box at the pair, on the bonds of
-`T^{(n)}` with an end in `Λ_X`.  Then the bounds of `Label.IsNearBoxFields` hold with `2ϑ`. -/
+bound `ϑ`, for its isometry `R X`, at its centre `z X` and one configuration `Vn` of `T^{(n)}`, and
+let `VΛ` and the layer `n` of `W₀` be the background and the reference field of the box at the pair,
+on the bonds of `T^{(n)}` with an end in `Λ_X`.  Then the bounds of `Label.IsNearBoxFields` hold
+with `2ϑ`. -/
 theorem AreSmallOld.isNearBoxFields_of_boxPairProperty {P : ROperationParams}
     {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
-    (hL : 28 ≤ C.L) {𝔫 : StageNumbers C G} {R : SignedPerm (Fin 4)} {s ϑ : ℝ}
+    (hL : 28 ≤ C.L) {𝔫 : StageNumbers C G} {s ϑ : ℝ}
+    {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
     {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G} {Vn : Config N (C.cellNum n)}
     {W₀ : Data G C.toScales} {VΛ : GField G (C.cellNum n)}
-    (h : ∀ X (hX : X ∈ 𝒳), (h𝒳 X hX).BoxPairProperty hL 𝔫 R s (z X) Vn ϑ)
+    (h : ∀ X (hX : X ∈ 𝒳), (h𝒳 X hX).BoxPairProperty hL 𝔫 (R X) s (z X) Vn ϑ)
     (hVΛ : ∀ X ∈ 𝒳, ∀ b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBox P.toOperationParams X),
-      (VΛ b.1 b.2 : GLN) = ℓ.boxPairBackgroundAt P X 𝔫 R s (z X) Vn b.1 b.2)
+      (VΛ b.1 b.2 : GLN) = ℓ.boxPairBackgroundAt P X 𝔫 (R X) s (z X) Vn b.1 b.2)
     (hW₀ : ∀ X ∈ 𝒳, ∀ b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBox P.toOperationParams X),
-      (W₀ n b.1 b.2 : GLN) = ℓ.boxPairReferenceAt P X 𝔫 R s (z X) Vn n b.1 b.2) :
+      (W₀ n b.1 b.2 : GLN) = ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) Vn n b.1 b.2) :
     ℓ.IsNearBoxFields P.toOperationParams 𝒳 W₀ VΛ (2 * ϑ) where
   norm_background_sub_one_le b hb := by
     obtain ⟨X, hX, hbX⟩ := h𝒳.exists_mem_bondsWithin_treatedBox le_rfl hb
@@ -118,7 +120,7 @@ theorem AreSmallOld.isNearBoxFields_of_boxPairProperty {P : ROperationParams}
     rw [treatedBoxRegion, Scales.bondsMeeting_biUnion, mem_biUnion] at hb
     obtain ⟨X, hX, hbX⟩ := hb
     set g := 𝔫.cubeTest.boxPairGauge 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-      (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) (z X) Vn with hg
+      (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm (R X)) (z X) Vn with hg
     have h₁ : ‖(g b.2 : Mat) - 1‖ ≤ ϑ := (h X hX).norm_gauge_sub_one_le _
     have h₂ : ‖(g (b.2 + unit _ b.1) : Mat) - 1‖ ≤ ϑ := (h X hX).norm_gauge_sub_one_le _
     have hW : (W₀ n b.1 b.2 : GLN) = g b.2 * (VΛ b.1 b.2 : GLN) * (g (b.2 + unit _ b.1))⁻¹ := by

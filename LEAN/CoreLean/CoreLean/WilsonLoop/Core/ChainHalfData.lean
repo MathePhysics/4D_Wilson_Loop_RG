@@ -250,11 +250,12 @@ omit [NeZero N] in
 `prop:chain-regular`, "The four sets of data", with `prop:box-background`(i)): let the data
 `V = V''` of the term be regular on `W⁺` for the old sequence with `a`, and let `V^r_Λ` be, on the
 bonds with an end in the box of a component `X`, the box background of an outer field `Vo X` equal
-to `V''` on the outer bonds of `X`, with plaquettes at most `ε_p`.  Then `𝖵^Λ` is regular on
-`W⁺ ∪ 𝒵` for the new sequence with `max a ε_p`. -/
+to `V''` on the outer bonds of `X`, for the isometry `R X`, with plaquettes at most `ε_p`.  Then
+`𝖵^Λ` is regular on `W⁺ ∪ 𝒵` for the new sequence with `max a ε_p`. -/
 theorem isRegularData_chainBoxData_of_boxBackgroundProperty (h𝒳 : ℓ.AreSmallOld P 𝒳)
     (hL : 28 ≤ C.L) {r : ℝ} {hr : G.IsLogRadius r} {V : Data G C.toScales}
     {VΛ : GField G (C.cellNum n)} {Vo : Finset (C.pi n ℓ.ord_le).Idx → GField G (C.cellNum n)}
+    {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
     {a εp εb α : ℝ} (hV : IsRegularData hr (h𝒳.chainOldSeq hL) ℓ.supportPlus V a)
     (H : ∀ X ∈ 𝒳, 𝔠.BoxBackgroundProperty 𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
       (ℓ.treatedBox P X) s (Vo X) εp εb α)
@@ -262,7 +263,7 @@ theorem isRegularData_chainBoxData_of_boxBackgroundProperty (h𝒳 : ℓ.AreSmal
       (ℓ.treatedBox P X), Vo X b.1 b.2 = V n b.1 b.2)
     (hVΛ : ∀ X ∈ 𝒳, ∀ b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBox P X),
       VΛ b.1 b.2 = 𝔠.boxBackground 𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-        (ℓ.treatedBox P X) s (LatticeSymm.ofSignedPerm R) (Vo X) b.1 b.2) :
+        (ℓ.treatedBox P X) s (LatticeSymm.ofSignedPerm (R X)) (Vo X) b.1 b.2) :
     IsRegularData hr (h𝒳.chainNewSeq hL) (ℓ.chainNewSupport 𝒳) (ℓ.chainBoxData P 𝒳 V VΛ)
       (max a εp) :=
   h𝒳.isRegularData_chainBoxData hL hV fun X hX ↦
