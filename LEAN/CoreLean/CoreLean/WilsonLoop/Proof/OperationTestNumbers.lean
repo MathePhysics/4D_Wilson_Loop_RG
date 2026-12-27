@@ -53,7 +53,7 @@ theorem eventually_exists_isOperationTestsConstants (hr : G.IsLogRadius r) (hG :
     eventually_exists_twoMinimisersComparison hr hG]
     with K ⟨hK, hb⟩ ⟨Kd, hS, _⟩ ⟨δ₁, hδ₁, h₁⟩ ⟨δ₂, hδ₂, h₂⟩ ⟨_, _, hQ⟩
   filter_upwards [hb, h₁, h₂, hQ] with eMc ⟨hMc, hb⟩ ⟨a₁, ha₁, A₁, hA₁, h₁⟩ ⟨a₂, ha₂, h₂⟩
-    ⟨_, _, _, hQ⟩
+    ⟨_, _, _, _, hQ⟩
   refine ⟨hb, fun b ↦ ?_⟩
   obtain ⟨A₂, hA₂, h₂⟩ := h₂ _ _ _ _ b.isFreeDataConstants b.isBoxGeneralConstants
   obtain ⟨a₃, ha₃, h₃⟩ := hS.exists_isOperationTestsConstants hL hK hMc b.isFreeDataConstants
