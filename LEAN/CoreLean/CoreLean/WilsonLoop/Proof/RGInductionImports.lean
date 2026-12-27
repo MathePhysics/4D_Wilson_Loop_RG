@@ -39,6 +39,7 @@ public import CoreLean.WilsonLoop.Core.ChainLink
 public import CoreLean.WilsonLoop.Core.ChainMatchedRegular
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
+public import CoreLean.WilsonLoop.Core.ChainNewLabelBackground
 public import CoreLean.WilsonLoop.Core.ChainNumbers
 public import CoreLean.WilsonLoop.Core.ChainPairSource
 public import CoreLean.WilsonLoop.Core.ChainReal
