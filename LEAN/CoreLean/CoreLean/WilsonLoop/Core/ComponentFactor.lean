@@ -25,7 +25,7 @@ with the label near `Z`, for regular data which equal the data of the fields of 
   coupling function `w`.
 * `CoreLean.WilsonLoop.infRegionAction`: its infimum over a set of fields, in `[0, ∞]`.
 * `CoreLean.WilsonLoop.DomainSeq.AgreeIn`: two sequences of domains agree in a set.
-* `CoreLean.WilsonLoop.Label.componentNbhd`: `Z^{∼1}`, with the cubes of `𝗋_j`.
+* `CoreLean.WilsonLoop.Label.componentNbhd`: `Z^{∼k}`, with the cubes of `𝗋_j`.
 * `CoreLean.WilsonLoop.Label.IsComponentData`: data equal given data on the bonds of the fields
   of `Z`.
 * `CoreLean.WilsonLoop.Label.componentConfigs`: the set `𝒦_Z`.
@@ -283,14 +283,15 @@ namespace Label
 variable {C : CubeSystem} {G : GaugeGroup N} {j : ℕ} (ℓ : Label C j)
   (Z : Finset (C.pi j ℓ.ord_le).Idx)
 
-/-- **The set `Z^{∼1}`** (Core, `def:component-factor`): the union `Z` of cubes of `π_j` enlarged
-by one layer of cubes of `𝗋_j` (`CubeGrid.enlargeSites`). -/
-def componentNbhd : Finset (Site C.size) :=
-  (C.r j ℓ.ord_le).enlargeSites 1 ((C.pi j ℓ.ord_le).unionSites Z)
+/-- **The set `Z^{∼k}`** (Core, `def:component-factor` for `k = 1`; `def:wilson-part` for `k = 1`,
+the inner part of a component, and `k = 2`, its body): the union `Z` of cubes of `π_j` enlarged by
+`k` layers of cubes of `𝗋_j` (`CubeGrid.enlargeSites`). -/
+def componentNbhd (k : ℕ) : Finset (Site C.size) :=
+  (C.r j ℓ.ord_le).enlargeSites k ((C.pi j ℓ.ord_le).unionSites Z)
 
-/-- `Z ⊆ Z^{∼1}`. -/
-theorem unionSites_subset_componentNbhd :
-    (C.pi j ℓ.ord_le).unionSites Z ⊆ ℓ.componentNbhd Z :=
+/-- `Z ⊆ Z^{∼k}`. -/
+theorem unionSites_subset_componentNbhd {k : ℕ} :
+    (C.pi j ℓ.ord_le).unionSites Z ⊆ ℓ.componentNbhd Z k :=
   CubeGrid.subset_enlargeSites _ _ _
 
 /-- **Data equal given data on the bonds of the fields of `Z`** (Core, `def:component-factor`:
@@ -320,7 +321,7 @@ def componentConfigs (V : Data G C.toScales) : Set (GField G C.size) :=
   {U | ∃ (D : DomainSeq C.toScales C.eM C.eM_le_mT 27)
     (W : D.Support c.minimiser.eM₁ heM₁ c.minimiser.R₂) (V' : Data G C.toScales)
     (U' : SupportField G W.sites),
-    ℓ.componentNbhd Z ⊆ W.sites ∧ D.AgreeIn ℓ.toDomainSeq (ℓ.componentNbhd Z) ∧
+    ℓ.componentNbhd Z 1 ⊆ W.sites ∧ D.AgreeIn ℓ.toDomainSeq (ℓ.componentNbhd Z 1) ∧
       IsRegularData c.hr D W.sites V' a ∧ ℓ.IsComponentData Z V V' ∧
       IsMinimal c.hr D W.sites c.hG c.a₀v V' U' ∧ D.IsAxialGaugeOn W.sites c.𝔱 c.hr V' U' ∧
       U'.extend V'.background = U}
@@ -345,8 +346,8 @@ theorem componentFactorExponent_le {w : Site C.size → ℝ} {V : Data G C.toSca
 equal to `V` on the bonds of the fields of `Z`, for a sequence which agrees with the label on
 `Z^{∼1}`, continued by its datum `V'_0`, is a configuration of `𝒦_Z`. -/
 theorem mem_componentConfigs {D : DomainSeq C.toScales C.eM C.eM_le_mT 27}
-    (W : D.Support c.minimiser.eM₁ heM₁ c.minimiser.R₂) (hW : ℓ.componentNbhd Z ⊆ W.sites)
-    (hD : D.AgreeIn ℓ.toDomainSeq (ℓ.componentNbhd Z)) {V V' : Data G C.toScales}
+    (W : D.Support c.minimiser.eM₁ heM₁ c.minimiser.R₂) (hW : ℓ.componentNbhd Z 1 ⊆ W.sites)
+    (hD : D.AgreeIn ℓ.toDomainSeq (ℓ.componentNbhd Z 1)) {V V' : Data G C.toScales}
     (hV' : IsRegularData c.hr D W.sites V' a) (hVV' : ℓ.IsComponentData Z V V')
     {U : SupportField G W.sites} (hU : IsMinimal c.hr D W.sites c.hG c.a₀v V' U)
     (hax : D.IsAxialGaugeOn W.sites c.𝔱 c.hr V' U) :
@@ -371,10 +372,10 @@ an order `n` whose sets `Ω_k`, `Λ_k`, `k ≤ j`, agree with those of `ℓ` on 
 `Z ⊆ Z_j` of cubes, the domains `Ω_k` of `ℓ'` of the indices `k > j` lie in `Ω_{j+1}`, at the
 distance `8 M R_{j+1} a_{j+1}` from `Z_j ⊇ Z` (`eq:new-omega`), and do not meet `Z^{∼1}`. -/
 theorem agreeIn_componentNbhd_of_separated {n : ℕ} {ℓ' : Label C n} (hsep : ℓ'.Separated)
-    (hagree : ∀ k ≤ j, ℓ'.Ω k ∩ ℓ.componentNbhd Z = ℓ.Ω k ∩ ℓ.componentNbhd Z ∧
-      ℓ'.Λ k ∩ ℓ.componentNbhd Z = ℓ.Λ k ∩ ℓ.componentNbhd Z)
+    (hagree : ∀ k ≤ j, ℓ'.Ω k ∩ ℓ.componentNbhd Z 1 = ℓ.Ω k ∩ ℓ.componentNbhd Z 1 ∧
+      ℓ'.Λ k ∩ ℓ.componentNbhd Z 1 = ℓ.Λ k ∩ ℓ.componentNbhd Z 1)
     (hZ : (C.pi j ℓ.ord_le).unionSites Z ⊆ ℓ.Z j) :
-    ℓ'.toDomainSeq.AgreeIn ℓ.toDomainSeq (ℓ.componentNbhd Z) := by
+    ℓ'.toDomainSeq.AgreeIn ℓ.toDomainSeq (ℓ.componentNbhd Z 1) := by
   intro k
   rcases le_or_gt k j with hk | hk
   · exact (hagree k hk).1
@@ -383,7 +384,7 @@ theorem agreeIn_componentNbhd_of_separated {n : ℕ} {ℓ' : Label C n} (hsep : 
   rcases le_or_gt n j with hn | hn
   · rw [ℓ'.Ω_of_lt k (by omega), empty_inter]
   have hZ' : (C.pi j ℓ.ord_le).unionSites Z ⊆ ℓ'.Z j := fun x hx ↦ mem_compl.2 fun hx' ↦ by
-    have h : x ∈ ℓ'.Λ j ∩ ℓ.componentNbhd Z :=
+    have h : x ∈ ℓ'.Λ j ∩ ℓ.componentNbhd Z 1 :=
       mem_inter.2 ⟨hx', ℓ.unionSites_subset_componentNbhd Z hx⟩
     rw [(hagree j le_rfl).2] at h
     exact mem_compl.1 (hZ hx) (mem_inter.1 h).1
@@ -403,11 +404,11 @@ of the fields of `Z` on their bonds (fields with a history equal to the given on
 regularity is `prop:history-regular`(i)).  Then `U ∈ 𝒦_Z`, and `A(w' χ_Z, U) ≥ a_Z` when the
 coupling functions `w`, `w'` agree on `Z`. -/
 theorem componentFactorExponent_le_of_separated {n : ℕ} {ℓ' : Label C n} (hsep : ℓ'.Separated)
-    (hagree : ∀ k ≤ j, ℓ'.Ω k ∩ ℓ.componentNbhd Z = ℓ.Ω k ∩ ℓ.componentNbhd Z ∧
-      ℓ'.Λ k ∩ ℓ.componentNbhd Z = ℓ.Λ k ∩ ℓ.componentNbhd Z)
+    (hagree : ∀ k ≤ j, ℓ'.Ω k ∩ ℓ.componentNbhd Z 1 = ℓ.Ω k ∩ ℓ.componentNbhd Z 1 ∧
+      ℓ'.Λ k ∩ ℓ.componentNbhd Z 1 = ℓ.Λ k ∩ ℓ.componentNbhd Z 1)
     (hZ : (C.pi j ℓ.ord_le).unionSites Z ⊆ ℓ.Z j)
     (W : ℓ'.toDomainSeq.Support c.minimiser.eM₁ heM₁ c.minimiser.R₂)
-    (hW : ℓ.componentNbhd Z ⊆ W.sites) {V V' : Data G C.toScales}
+    (hW : ℓ.componentNbhd Z 1 ⊆ W.sites) {V V' : Data G C.toScales}
     (hV' : IsRegularData c.hr ℓ'.toDomainSeq W.sites V' a) (hVV' : ℓ.IsComponentData Z V V')
     {U : SupportField G W.sites} (hU : IsMinimal c.hr ℓ'.toDomainSeq W.sites c.hG c.a₀v V' U)
     (hax : ℓ'.toDomainSeq.IsAxialGaugeOn W.sites c.𝔱 c.hr V' U) {w w' : Site C.size → ℝ}
@@ -432,7 +433,7 @@ variable {C : CubeSystem} {G : GaugeGroup N} {n : ℕ} {ℓ : Label C n} {hk : n
 /-- **The new domain of a step does not meet `Z^{∼1}`** for a union `Z ⊆ Z_n` of cubes: it lies at
 the distance `8 M R_{n+1} a_{n+1}` from `Z_n` (Core, `eq:new-omega`). -/
 theorem disjoint_step_Ω_succ_componentNbhd (hZ : (C.pi n ℓ.ord_le).unionSites Z ⊆ ℓ.Z n) :
-    Disjoint ((ℓ.step σ hLR).Ω (n + 1)) (ℓ.componentNbhd Z) := by
+    Disjoint ((ℓ.step σ hLR).Ω (n + 1)) (ℓ.componentNbhd Z 1) := by
   have h := ℓ.distGE_Z_of_mem_newRegions σ.region.2
   rw [← step_Ω_succ σ hLR] at h
   exact CubeGrid.disjoint_enlargeSites_of_distGE (h.mono le_rfl Subset.rfl hZ)
@@ -442,7 +443,7 @@ theorem disjoint_step_Ω_succ_componentNbhd (hZ : (C.pi n ℓ.ord_le).unionSites
 union `Z ⊆ Z_n` of cubes: a step changes the domain of its new order only, and that does not meet
 `Z^{∼1}`. -/
 theorem step_agreeIn_componentNbhd (hZ : (C.pi n ℓ.ord_le).unionSites Z ⊆ ℓ.Z n) :
-    (ℓ.step σ hLR).toDomainSeq.AgreeIn ℓ.toDomainSeq (ℓ.componentNbhd Z) := fun k ↦ by
+    (ℓ.step σ hLR).toDomainSeq.AgreeIn ℓ.toDomainSeq (ℓ.componentNbhd Z 1) := fun k ↦ by
   change (ℓ.step σ hLR).Ω k ∩ _ = ℓ.Ω k ∩ _
   rcases eq_or_ne k (n + 1) with rfl | hk'
   · rw [ℓ.Ω_of_lt _ n.lt_succ_self, empty_inter,
@@ -453,7 +454,7 @@ theorem step_agreeIn_componentNbhd (hZ : (C.pi n ℓ.ord_le).unionSites Z ⊆ �
 the grid `𝗋_{n+1}` is coarser than `𝗋_n` (`CubeSystem.r_side_dvd_r_of_le`). -/
 theorem componentNbhd_subset_step {𝒳 : Finset (C.pi (n + 1) hk).Idx}
     (hZX : (C.pi n ℓ.ord_le).unionSites Z ⊆ (C.pi (n + 1) hk).unionSites 𝒳) :
-    ℓ.componentNbhd Z ⊆ (ℓ.step σ hLR).componentNbhd 𝒳 :=
+    ℓ.componentNbhd Z 1 ⊆ (ℓ.step σ hLR).componentNbhd 𝒳 1 :=
   (CubeGrid.enlargeSites_mono _ 1 hZX).trans
     (CubeGrid.enlargeSites_subset_of_dvd (C.r_side_dvd_r_of_le n.le_succ hk) le_rfl _)
 
