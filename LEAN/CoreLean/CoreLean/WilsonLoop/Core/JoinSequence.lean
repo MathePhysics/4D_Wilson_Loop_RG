@@ -92,8 +92,8 @@ abbrev JoinCollar (eMc M₁ : ℕ) (Y : Finset (Site S.size)) (i₀ : ℕ) : Pro
   DistGE (minimalDepth S eMc M₁ i₀ + 27 * S.L ^ eMc * S.L ^ i₀ + 1) Yᶜ (Y ∩ D.Ω (i₀ + 1))
 
 /-- **The collar condition of `lem:join-plaquettes`**: the sites of `𝖸` within the distance `d`
-of `𝖸ᶜ` lie in the layer `Ω_{i₀} \ Ω_{i₀+1}`.  For `d = D a_{i₀}` it is the Core's hypothesis on
-the collar `𝖪` of `𝖸`. -/
+of `𝖸ᶜ` lie in the layer `Ω_{i₀} \ Ω_{i₀+1}`: the Core's hypothesis on the collar `𝖪` of `𝖸`,
+stated on sites rather than points (see `joinCollar_of_collarIn` for the translation). -/
 def CollarIn (Y : Finset (Site S.size)) (i₀ d : ℕ) : Prop :=
   ∀ x ∈ Y, x ∈ siteNbhd Yᶜ d → x ∈ D.Ω i₀ \ D.Ω (i₀ + 1)
 

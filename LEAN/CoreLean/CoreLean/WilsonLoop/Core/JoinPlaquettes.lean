@@ -188,12 +188,13 @@ comparison").  Let `D` be a sequence with a block size `M ≥ M_c` and a separat
 fits the numbers `K` (at an operation, the sequence `{Ω^𝖸_i}`), `W` a support of it, and `U₁`,
 `U₂` configurations on `W` critical in `𝔘_W(a^v_0)` for data `V₁`, `V₂`, with `V₁` regular with
 the constant `ε_⋆`.  Let the data agree on the bonds of the layers in `W` off a set `𝒪` of bonds
-(the set `S₂` of the Core), and let `‖V₁(b) V₂(b)⁻¹ - 1‖ ≤ C_s σ` on `𝒪` (`cor:axial-straight`),
+(the set `S₂` of the Core), and let `‖V₁(b) V₂(b)⁻¹ - 1‖ ≤ C_s σ` on the bonds of `𝒪` in `W`
+(`cor:axial-straight`),
 with `σ ≤ 4 B₃ a_∘` (`eq:join-smallness`) and `8 C_s B₃ a_∘ ≤ r_G` (`eq:a-star`), so that
 `C_s σ ≤ r_G` and `‖B‖ ≤ (π/2) C_s σ ≤ 2 C_s σ`.  If the weighted distance from the centres of the
 blocks of the corners (`SmallFieldBlocks.bc`) of a plaquette `p` of `W` with corners in the layers
-of indices at least `j` and `(a_j/a_0)² |U₁(∂p) - 1| ≤ c_p` to the ends of the bonds of `𝒪` is at
-least `27 M_c m + D/2`, then
+of indices at least `j` and `(a_j/a_0)² |U₁(∂p) - 1| ≤ c_p` to the ends of the bonds of `𝒪` in `W`
+is at least `27 M_c m + D/2`, then
 
 `(a_j/a_0)² |U₂(∂p) - 1| ≤ (a_j/a_0)² |U₁(∂p) - 1| + C₃₅ e^{-¼ δ₂ D} L^{-16 m} σ`,
 
@@ -214,15 +215,17 @@ theorem TwoMinimisersComparison.joinPlaquettes_of_le_siteDist
         V₂ i b.1 b.2 = V₁ i b.1 b.2)
     {σ : ℝ} (hσ : 0 ≤ σ)
     (hdev : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ O i →
-      bondDeviation (V₁ i) (V₂ i) b ≤ ENNReal.ofReal (Q.Cs * σ))
+      (S.cells i hi).centre b.2 ∈ W.sites → (S.cells i hi).centre (b.2 + unit _ b.1) ∈ W.sites →
+        bondDeviation (V₁ i) (V₂ i) b ≤ ENNReal.ofReal (Q.Cs * σ))
     (hQr : 8 * Q.Cs * K.B₃ * Q.aCirc ≤ r) (hsmall : σ ≤ 4 * K.B₃ * Q.aCirc) {j : ℕ}
     {x : Site S.size} {μ ν : Fin 4} (hW : plaqCorners x μ ν ⊆ W.sites)
     (hj : ∀ z ∈ plaqCorners x μ ν, j ≤ D.toDomSeq.sc z)
     (hp : ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₁.extend V₁.background) (x, μ, ν) ≤
       twoMinimisersThreshold N) {m : ℕ} {Dc : ℝ}
     (hd : ∀ z ∈ plaqCorners x μ ν, ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ O i →
-      ∀ y ∈ bondEnds b, 27 * (S.L : ℝ) ^ eMc * m + Dc / 2 ≤
-        D.siteDist (SmallFieldBlocks.bc D.toDomSeq z) ((S.cells i hi).centre y)) :
+      (S.cells i hi).centre b.2 ∈ W.sites → (S.cells i hi).centre (b.2 + unit _ b.1) ∈ W.sites →
+        ∀ y ∈ bondEnds b, 27 * (S.L : ℝ) ^ eMc * m + Dc / 2 ≤
+          D.siteDist (SmallFieldBlocks.bc D.toDomSeq z) ((S.cells i hi).centre y)) :
     ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₂.extend V₂.background) (x, μ, ν) ≤
       ((S.L : ℝ) ^ j) ^ 2 * plaqDev (U₁.extend V₁.background) (x, μ, ν) +
         20 * Q.Cc * Q.Cs * Real.exp (-(Q.δ₂ / 4 * Dc)) * ((S.L : ℝ) ^ (16 * m))⁻¹ * σ := by
@@ -230,8 +233,7 @@ theorem TwoMinimisersComparison.joinPlaquettes_of_le_siteDist
   have hCc := Q.Cc_nonneg
   have hsm : 2 * (Q.Cs * σ) ≤ 8 * Q.Cs * K.B₃ * Q.aCirc := by nlinarith
   have h₂ := h.plaqDev_le_of_bondDeviation_le W hD heMc hR hU₁ hU₂ hV₁ O hV
-    (mul_nonneg hCs.le hσ) (fun i hi b hb hbO _ _ ↦ hdev i hi b hb hbO) (by linarith [hr.pos])
-    hsm hW hj hp fun z hz i hi b hb hbO _ _ ↦ hd z hz i hi b hb hbO
+    (mul_nonneg hCs.le hσ) hdev (by linarith [hr.pos]) hsm hW hj hp hd
   have hexp := S.exp_neg_half_mul_le_inv_pow (R := 27) le_rfl le_rfl Q.δ₂_pos (hSL ▸ hδ) m
   push_cast at hexp
   have hsplit : Real.exp (-(Q.δ₂ / 2 * (27 * (S.L : ℝ) ^ eMc * m + Dc / 2))) =
