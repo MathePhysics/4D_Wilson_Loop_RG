@@ -95,15 +95,20 @@ structure OperationTestsHold (R : SignedPerm (Fin 4)) (s : ℝ) (V : Data G C.to
     (A (P.oldOrder n + m)) ≠ 0
 
 /-- **The conclusions of `lem:operation-tests`** (Core) at the data `V` of the label and the outer
-variables `A'`: the configurations of the box and of all stages are defined, the functions of the
-stages other than `χ_{n,Λ}`, `χ'`, `χ_{h,1/2}` and `χ^{(j)}_cpl` equal one, and `Π^Θ_X` is the
-product `eq:operation-tests`.  `T j` is the number `δ̄_j` of the cascade. -/
+variables `A'`: the configurations of the box and of all stages are defined, the latter for data
+regular with `2a_⋆`, the functions of the stages other than `χ_{n,Λ}`, `χ'`, `χ_{h,1/2}` and
+`χ^{(j)}_cpl` equal one, and `Π^Θ_X` is the product `eq:operation-tests`.  `T j` is the number
+`δ̄_j` of the cascade. -/
 structure OperationFactorsEqOne [NeZero N] (T : ℕ → ℝ) (R : SignedPerm (Fin 4)) (s : ℝ)
     (V : Data G C.toScales) (A' : (j : ℕ) → Fin 4 × Site (C.cellNum j) → LieSpace 𝔫.cubeTest.hG) :
     Prop where
   /-- `U^r_0` is defined. -/
   isBoxDefinedAt : ℓ.IsBoxDefinedAt P X 𝔫 R s
     (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth n)
+  /-- The data of `U^{(m)}_{n,X}` are regular with the constant `2a_⋆` for `m ≤ N`. -/
+  isRegularData : ∀ m ≤ P.depth, IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m)
+    ((C.pi n ℓ.ord_le).unionSites X)
+      (hX.stageLocalData hL 𝔫 m (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m)) (2 * P.aStar)
   /-- `U^{(m)}_{n,X}` is defined for `m ≤ N`. -/
   isStageRegular : ∀ m ≤ P.depth, hX.IsStageRegular hL 𝔫 m
     (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m)
@@ -253,6 +258,7 @@ theorem operationFactorsEqOne [NeZero N] {T : ℕ → ℝ}
       Scales.offCentrePoints_mono (CubeGrid.pointsIn_mono inter_subset_left) hz
   exact {
     isBoxDefinedAt := hdef
+    isRegularData := fun m hm ↦ hreg m (hle hm)
     isStageRegular := fun m hm ↦ (hreg m (hle hm)).mono ha
     cascadeFunction_eq_one := hcasc
     stageRegularIndicator_eq_one := hind

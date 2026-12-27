@@ -811,6 +811,9 @@ theorem coreAttachments : True := by
   -- functions of the factor of a component equal one, by prop:preparatory-tests, prop:last-tests
   -- and the regularity of the data of the stages (lem:label-data-real(i))
   have _ := @MinimiserConstants.eventually_exists_isOperationTestsConstants
+  -- so the data of the stages are regular with `2a_⋆` at the fields of the label at which the
+  -- factor `Π^Θ_X` of the operation does not vanish
+  have _ := @MinimiserConstants.IsOperationTestsConstants.isRegularData_stageLocalData
   -- lem:step-factors-component: the factors of the steps in a component which read a field outside
   -- `W_h^{∼1}` are one or functions of the outer variable, but for those which prop:preparatory
   -- excepts
