@@ -119,7 +119,7 @@ theorem TwoMinimisersComparison.norm_fderiv_plaquetteActionOn_le [ConnectedSpace
   refine (hder.norm_le_of_norm_sub_le_add_sq
     (A := ∑ p ∈ plaquettesIn Z.sites, |w p| * (10 * Q.Cc * b * s p) * plaqDev U₀ p)
     (B := ∑ p ∈ plaquettesIn Z.sites, |w p| * ((10 * Q.Cc * b * s p) ^ 2 / 2))
-    (sum_nonneg fun _ _ ↦ by positivity) ?_).trans_eq ?_
+    ?_).trans_eq ?_
   · filter_upwards [hcrit, hreg, hsmall] with t ht hreg_t hts
     have hset : K.IsTwoMinimisersSetting hr hG eMc Kd Z V₀ (Data.expMul hG (t • B) V₀)
         (SupportField.restrict Z.sites (F 0)) (SupportField.restrict Z.sites (F t)) (t • B) S₂ 0

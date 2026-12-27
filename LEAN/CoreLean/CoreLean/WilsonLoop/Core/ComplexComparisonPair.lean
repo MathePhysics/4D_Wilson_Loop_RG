@@ -134,7 +134,6 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_norm_plaquetteActionOn_pair_sub
     hrad hbd hV' hdev
   rw [← hU'] at hφ hmove
   set C := 16 * Qc.B₆ * summationC1 S.L (1 / 2) (Qc.δ₂ / 2) with hC
-  have hC' : C = 16 * Qc.B₆ * D.toSeqDom.toContSeq.c1 (1 / 2) (Qc.δ₂ / 2) := hC
   have hsρ : s ≤ Qc.ρ := by linarith [hac.trans (min_le_left c₀ K.a₁v)]
   have hd := D.size_eq_N0
   have hsp (x : Site S.size) := S.spacing_pos (D.toDomSeq.sc x)
@@ -154,7 +153,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_norm_plaquetteActionOn_pair_sub
       2 * Qc.B₆ * retainedComparisonMoment D.toSeqDom Qc.δ₂ univ b (blockPoint (x.cast hd)) ≤
         C * β' :=
     (mul_le_mul_of_nonneg_left (DomainSeq.retainedComparisonMoment_le_of_rowGrowthLE Qc.δ₂_pos
-      (by have := hM.two_mul_L_le; omega) hϱ₂ hβ' hx) (by positivity)).trans_eq (by rw [hC']; ring)
+      (by have := hM.two_mul_L_le; omega) hϱ₂ hβ' hx) (by positivity)).trans_eq (by rw [hC]; ring)
   have hsize {b : LBond D.toSeqDom → Mat} (hb : b ∈ rowPolydiscC G (LBond D.toSeqDom) s)
       (x : Site S.size) (hx : x ∈ Q)
       (hg : D.RowGrowthLE b (Qc.δ₂ / 2) (β x) (SmallFieldBlocks.bc D.toDomSeq x)) (μ ν : Fin 4) :

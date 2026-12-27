@@ -118,6 +118,14 @@ theorem Scales.mul_inv_pow_mul_le (S : Scales) {x y : ℝ} (hx : 0 ≤ x) (hy : 
 
 namespace Label.IsSmallOld
 
+/-- `W_h^{∼3} ⊂ Λ_X`. -/
+theorem oldNbhd_oldOrder_three_subset_treatedBox {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
+    {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X) :
+    ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ ℓ.treatedBox P X :=
+  (hX.oldNbhd_subset_oldNbhd le_rfl hX.isActive.oldOrder_lt_baseOrder
+    (by have := hX.isActive.baseOrder_add_one_lt; omega) (by norm_num)).trans
+      (oldNbhd_mono (Nat.zero_le 4))
+
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
   (𝔫 : StageNumbers C G)
@@ -139,13 +147,6 @@ theorem oldNbhd_sdiff_subset_stageLocalSeq_depth_Ω :
   by_contra h
   exact hx₁ (oldNbhd_mono (Nat.zero_le 1) (hX.sdiff_Ω_oldOrder_subset (mem_sdiff.2
     ⟨hX.oldNbhd_subset_unionSites le_rfl hX.oldOrder_lt (by norm_num) hx₃, h⟩)))
-
-/-- `W_h^{∼3} ⊂ Λ_X`. -/
-theorem oldNbhd_oldOrder_three_subset_treatedBox {P : OperationParams} (hX : ℓ.IsSmallOld P X) :
-    ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ ℓ.treatedBox P X :=
-  (hX.oldNbhd_subset_oldNbhd le_rfl hX.isActive.oldOrder_lt_baseOrder
-    (by have := hX.isActive.baseOrder_add_one_lt; omega) (by norm_num)).trans
-      (oldNbhd_mono (Nat.zero_le 4))
 
 /-- **The bonds of `T^{(h)}` between `W_h^{∼1}` and `W_h^{∼3}` are bonds of the layer `h` and of
 `𝐁_0`** (Core, the proof of `prop:last-tests`, "Near the old region", "Away from the old

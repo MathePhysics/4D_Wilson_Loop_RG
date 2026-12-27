@@ -14,8 +14,10 @@ transformation `w`, for rows `B` with values in `𝔤^c`.  The first line of `eq
 form at a site `x` by `2B₆ ∑_{c'} e^{-δ₂ d'(y, c'_-)}‖B(c')‖`, `y` the centre of the block of `x`.
 Here this line is a structure, `HasComparisonBounds`, for the form and the gauge transformation in
 our sequences of domains, and it holds for the family of the proposition at every row, real or
-complex.  The second line sums the exponentials (`eq:summation`): it is a consequence for rows which
-grow with the distance, for `RM` beyond a bound.
+complex.  The second line sums the exponentials (`eq:summation`), for `RM` beyond a bound.  The Core
+writes it for the supremum of the rows, with `c₁(½, δ₂)`: this follows from `size_le` and upstream's
+`RetainedVariational.retained_comparison_moment_bound`.  Here it is stated for rows which grow with
+the distance at the rate `δ₂/2`, which leaves half of the rate for the sum: `c₁(½, δ₂/2)`.
 
 ## Main definitions
 
@@ -72,11 +74,11 @@ block of `x`, `‖b(c')‖ ≤ β e^{(δ/2) d(y, c'_-)}`, then
 `Σ_{c'} e^{-δ d(y, c'_-)}‖b(c')‖ ≤ 8 c₁(½, δ/2) β`. -/
 theorem retainedComparisonMoment_le_of_rowGrowthLE {δ : ℝ} (hδ : 0 < δ)
     (hRM : S.L ≤ R * S.L ^ e)
-    (hr1 : D.toSeqDom.toContSeq.r1 (1 / 2) (δ / 2) ≤ ((R * S.L ^ e : ℕ) : ℝ))
+    (hr1 : summationR1 S.L (1 / 2) (δ / 2) ≤ ((R * S.L ^ e : ℕ) : ℝ))
     {b : LBond D.toSeqDom → Mat} {x : Site S.size} {β : ℝ} (hβ : 0 ≤ β)
     (hb : D.RowGrowthLE b (δ / 2) β (SmallFieldBlocks.bc D.toDomSeq x)) :
     retainedComparisonMoment D.toSeqDom δ univ b (blockPoint (x.cast D.size_eq_N0)) ≤
-      8 * D.toSeqDom.toContSeq.c1 (1 / 2) (δ / 2) * β := by
+      8 * summationC1 S.L (1 / 2) (δ / 2) * β := by
   set y : Bp D.toSeqDom := blockPoint (x.cast D.size_eq_N0) with hy
   have hc (c : LBond D.toSeqDom) :
       ‖b c‖ ≤ β * Real.exp (δ / 2 * D.toSeqDom.dF y.val (initialFine D.toSeqDom c)) := by
@@ -86,17 +88,17 @@ theorem retainedComparisonMoment_le_of_rowGrowthLE {δ : ℝ} (hδ : 0 < δ)
   have hsum := retained_background_bond_summation D.toSeqDom (half_pos hδ) hRM hr1 univ y
   have hdist : 0 ≤ retainedDirectionDistance D.toSeqDom univ y.val :=
     Real.sInf_nonneg (by rintro _ ⟨c, -, rfl⟩; exact D.toSeqDom.dF_nonneg _ _)
-  have hc1 := c1_nonneg (S := D.toSeqDom) (1 / 2) (δ / 2)
+  have hc1 := summationC1_nonneg S.L (1 / 2) (δ / 2)
   calc retainedComparisonMoment D.toSeqDom δ univ b y
       ≤ ∑ c, Real.exp (-(δ / 2) * D.toSeqDom.dF y.val (initialFine D.toSeqDom c)) * β := by
         refine sum_le_sum fun c _ ↦
           (mul_le_mul_of_nonneg_left (hc c) (Real.exp_nonneg _)).trans_eq ?_
         rw [mul_left_comm, ← Real.exp_add, mul_comm β]
         ring_nf
-    _ ≤ 8 * D.toSeqDom.toContSeq.c1 (1 / 2) (δ / 2) * β := by
+    _ ≤ 8 * summationC1 S.L (1 / 2) (δ / 2) * β := by
         rw [← sum_mul]
         refine mul_le_mul_of_nonneg_right
-          (hsum.trans (mul_le_of_le_one_right (by positivity) ?_)) hβ
+          (hsum.trans (mul_le_of_le_one_right (mul_nonneg (by norm_num) hc1) ?_)) hβ
         exact Real.exp_le_one_iff.2 (by nlinarith)
 
 end DomainSeq
@@ -113,7 +115,7 @@ structure HasComparisonBounds (D : DomainSeq S e he R) (V : GField G S.size) (δ
   /-- The first line of `eq:comparison`. -/
   size_le : ∀ x : Site S.size, comparisonFieldSize V H (S.spacing (D.toDomSeq.sc x)) x ≤
     C * retainedComparisonMoment D.toSeqDom δ univ b (blockPoint (x.cast D.size_eq_N0))
-  /-- The bound of `w - id` (`lem:gauged-bound`). -/
+  /-- The bound of `w - id` (`lem:gauged-bound`): `C'` times the right side of the first line. -/
   norm_gauge_sub_one_le : ∀ x : Site S.size, ‖(w x : Mat) - 1‖ ≤
     C' * (C * retainedComparisonMoment D.toSeqDom δ univ b (blockPoint (x.cast D.size_eq_N0)))
 
@@ -133,9 +135,7 @@ theorem size_le_of_rowGrowthLE (h : HasComparisonBounds D V δ C C' b H w) (hδ 
     comparisonFieldSize V H (S.spacing (D.toDomSeq.sc x)) x ≤
       8 * C * summationC1 S.L (1 / 2) (δ / 2) * β :=
   (h.size_le x).trans ((mul_le_mul_of_nonneg_left
-    (DomainSeq.retainedComparisonMoment_le_of_rowGrowthLE hδ hRM hr1 hβ hb) hC).trans_eq (by
-      rw [show D.toSeqDom.toContSeq.c1 (1 / 2) (δ / 2) = summationC1 S.L (1 / 2) (δ / 2) from rfl]
-      ring))
+    (DomainSeq.retainedComparisonMoment_le_of_rowGrowthLE hδ hRM hr1 hβ hb) hC).trans_eq (by ring))
 
 /-- The bound of `w - id` where `size_le_of_rowGrowthLE` bounds `H` (`lem:gauged-bound`). -/
 theorem norm_gauge_sub_one_le_of_rowGrowthLE (h : HasComparisonBounds D V δ C C' b H w)
@@ -144,9 +144,8 @@ theorem norm_gauge_sub_one_le_of_rowGrowthLE (h : HasComparisonBounds D V δ C C
     (hβ : 0 ≤ β) (hb : D.RowGrowthLE b (δ / 2) β (SmallFieldBlocks.bc D.toDomSeq x)) :
     ‖(w x : Mat) - 1‖ ≤ C' * (8 * C * summationC1 S.L (1 / 2) (δ / 2) * β) :=
   (h.norm_gauge_sub_one_le x).trans (mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_left
-    (DomainSeq.retainedComparisonMoment_le_of_rowGrowthLE hδ hRM hr1 hβ hb) hC).trans_eq (by
-      rw [show D.toSeqDom.toContSeq.c1 (1 / 2) (δ / 2) = summationC1 S.L (1 / 2) (δ / 2) from rfl]
-      ring)) hC')
+    (DomainSeq.retainedComparisonMoment_le_of_rowGrowthLE hδ hRM hr1 hβ hb) hC).trans_eq
+      (by ring)) hC')
 
 end HasComparisonBounds
 

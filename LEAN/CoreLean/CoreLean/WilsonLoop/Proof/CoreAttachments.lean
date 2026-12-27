@@ -538,6 +538,7 @@ theorem coreAttachments : True := by
   -- cor:label-data-orders(iii) at a real pair, for the sum over the stages
   have _ := @HasSupportMovedMinimiser.exists_norm_sum_pairStage_sub_le
   -- and that the logarithm of def:left-behind(K6) is holomorphic in the pair, one of its statements
+  -- (the universe of the parameter space is given, as nothing in `have _` determines it)
   have _ := @Label.IsSmallOld.differentiableOn_logFluctJacobianAt.{0}
   have _ := @Label.IsSmallOld.log_fluctJacobian_eq_realStageStep -- def:left-behind(K6)
   -- the gauge of the boxes, in which the data are regular at the fields of `τ_{t,𝒳}` along the runs
