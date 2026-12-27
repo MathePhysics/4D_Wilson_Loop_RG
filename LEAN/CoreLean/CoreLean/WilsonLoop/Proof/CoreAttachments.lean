@@ -980,6 +980,8 @@ theorem coreAttachments : True := by
   have _ := @innerForm_eq_zero
   have _ := @unitNorm_innerForm_le
   have _ := @sq_mul_gradIncrement_innerForm_le
+  -- the two gauges of a box (eq:box-gauges-close)
+  have _ := @CubeSystem.IsFreeDataRegion.exists_boxGauges_close
   trivial
 
 end CoreLean.WilsonLoop
