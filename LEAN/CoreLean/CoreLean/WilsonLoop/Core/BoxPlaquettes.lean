@@ -62,7 +62,7 @@ variable {N : ℕ} {G : GaugeGroup N}
 /-! ### The cubes of the tests near a small and old component -/
 
 /-- The points of `□^{∼4}` are within `(L + 4) M₂ R_n a_n` of each point `z` of the cube `□`. -/
-theorem dinf_le_of_mem_cubeSupport_four {C : CubeSystem} {n : ℕ} {hn : n ≤ C.k}
+theorem CubeSystem.dinf_le_of_mem_cubeSupport_four {C : CubeSystem} {n : ℕ} {hn : n ≤ C.k}
     {z y : Site C.size} (hy : y ∈ cubeSupport C n hn ((C.s n hn).cubeOf z) 4) :
     Blocks.dinf y z ≤ (C.L + 4) * (C.M₂ * C.R n * C.L ^ n) := by
   rw [CubeSystem.mem_cubeSupport_iff] at hy
@@ -113,7 +113,7 @@ theorem cubeSupport_four_subset {eMc M₁ : ℕ} {heMc : eMc ≤ C.mT} (hM₁ : 
       (hy : y ∈ cubeSupport C n ℓ.ord_le ((C.s n ℓ.ord_le).cubeOf z) 4)
       (hw : w ∈ ((C.pi n ℓ.ord_le).unionSites X)ᶜ) : m + 1 ≤ Blocks.dinf w y := by
     have h₁ := hd z hz w hw
-    have h₂ := dinf_le_of_mem_cubeSupport_four hy
+    have h₂ := CubeSystem.dinf_le_of_mem_cubeSupport_four hy
     have h₃ := Blocks.dinf_triangle z y w
     rw [Blocks.dinf_comm z y, Blocks.dinf_comm y w] at h₃
     have h₄ : (C.L + 5) * m = (C.L + 4) * m + m := by ring
@@ -138,7 +138,7 @@ theorem disjoint_cubeSupport_four_treatedBox {z : Site C.size}
   have hd := distGE_oldNbhd (ℓ := ℓ) (X := X) (j := n - 1) (by have := hX.one_le; omega) 0 8 y
     (hX.treatedBox_subset_oldNbhd hyΛ) z (mem_compl.2 fun h ↦ ?_)
   · rw [Nat.sub_add_cancel hX.one_le] at hd
-    have h₂ := dinf_le_of_mem_cubeSupport_four hy
+    have h₂ := CubeSystem.dinf_le_of_mem_cubeSupport_four hy
     have h₁ := C.L_sq_mul_M₂_le_M
     have h3 := C.three_le_L
     have h₃ : (C.L + 4) * (C.M₂ * C.R n * C.L ^ n) ≤ C.M * C.R n * C.L ^ n := by
@@ -174,38 +174,44 @@ The `10` is the number `C_p` of `lem:two-minimisers`(ii) in `TwoMinimisersCompar
 transports of the axial gauge are the rules `ax` or `m`; `7 ≤ R_n` is the Core's `R_n ≥ L`, as `R_n`
 is a power of `L`; the distance is the least `ℓ^∞`-distance `plaqInfDinf` of a corner of `p` from a
 site of `Λ_X`, which is nonempty by `Label.IsSmallOld.treatedBox_nonempty`. -/
-def IsBoxPlaquetteConstants (Q : LocalisedBackgroundConstants) (eMc : ℕ) (aStar c₉ c₁₀ C₁₄ : ℝ) :
-    Prop :=
-  ∀ (C : CubeSystem), C.L = L → ∀ (heMc : eMc ≤ C.mT), eMc ≤ C.eM₂ →
+structure IsBoxPlaquetteConstants (Q : LocalisedBackgroundConstants) (eMc : ℕ)
+    (aStar c₉ c₁₀ C₁₄ : ℝ) : Prop where
+  /-- The smallness threshold of `prop:box-background` is positive. -/
+  pos : 0 < c₁₀
+  /-- The plaquette estimate `eq:box-background-plaquettes` on `X^{∼-1}`. -/
+  property : ∀ (C : CubeSystem), C.L = L → ∀ (heMc : eMc ≤ C.mT), eMc ≤ C.eM₂ →
     ∀ (t : RetainedGauge.TransportRule) (n : ℕ) (ℓ : Label C n) (O : OperationParams)
       (X : Finset (C.pi n ℓ.ord_le).Idx), ℓ.IsSmallOld O X →
       ∀ κ : ℝ, 0 < κ → κ ≤ 1 / 4 → 7 ≤ C.R n → ∀ ε : ℝ, 0 < ε →
       (C.M : ℝ) ^ 16 * ε ≤ c₁₀ → (C.M : ℝ) ^ 5 * C.R n * ε ≤ c₁₀ →
       10 * Q.Cc * Q.Cs * aStar * Real.exp (-(Q.δ₂ * C.M₂ * C.R n)) ≤ ε →
       ∀ V : GField G (C.cellNum n),
-      let P := K.cubeTestParams hr hG C eMc heMc
-      let 𝔱 := TransportRule.ofRetained C.toScales hr hG t
-      let XZ := (C.pi n ℓ.ord_le).unionSites X
-      P.boxTestFactor 𝔱 n ℓ.ord_le XZ (ℓ.treatedBox O X) κ ε (XZ \ ℓ.Ω n) V ≠ 0 →
-      P.testProduct n ℓ.ord_le κ (ENNReal.ofReal ε) (XZ ∩ (C.r n ℓ.ord_le).unionSites
-        (Cubes.enlargeIter 4 ((C.r n ℓ.ord_le).inner (ℓ.Ω n)))) V ≠ 0 →
+      (K.cubeTestParams hr hG C eMc heMc).boxTestFactor
+        (TransportRule.ofRetained C.toScales hr hG t) n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.treatedBox O X) κ ε ((C.pi n ℓ.ord_le).unionSites X \ ℓ.Ω n) V ≠ 0 →
+      (K.cubeTestParams hr hG C eMc heMc).testProduct n ℓ.ord_le κ (ENNReal.ofReal ε)
+        ((C.pi n ℓ.ord_le).unionSites X ∩ (C.r n ℓ.ord_le).unionSites
+          (Cubes.enlargeIter 4 ((C.r n ℓ.ord_le).inner (ℓ.Ω n)))) V ≠ 0 →
       ∀ (σ : Equiv.Perm (Fin 4)) (η : Fin 4 → Bool) (x : Site C.size) (μ ν : Fin 4),
-      plaqCorners x μ ν ⊆ (C.r n ℓ.ord_le).shrinkSites XZ 1 →
-      ((C.L : ℝ) ^ n) ^ 2 * plaqDev ((P.boxMinimiser 𝔱 n ℓ.ord_le XZ (ℓ.treatedBox O X)
-          (c₉ * (C.M : ℝ)⁻¹ ^ 10) (LatticeSymm.signedPerm σ η) V).extend 1) (x, μ, ν) ≤
+      plaqCorners x μ ν ⊆ (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 1 →
+      ((C.L : ℝ) ^ n) ^ 2 * plaqDev (((K.cubeTestParams hr hG C eMc heMc).boxMinimiser
+          (TransportRule.ofRetained C.toScales hr hG t) n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+          (ℓ.treatedBox O X) (c₉ * (C.M : ℝ)⁻¹ ^ 10) (LatticeSymm.signedPerm σ η) V).extend 1)
+          (x, μ, ν) ≤
         (2 * (1 + κ) + C₁₄ * (C.M : ℝ) ^ 6 * Real.exp (-(Q.δ₂ / 2 *
           ((plaqInfDinf (x, μ, ν) (ℓ.treatedBox O X)).toNat / (C.L : ℝ) ^ n)))) * ε
 
 variable {K hr hG}
 
-/-- The numbers of part (ii) remain such for a smaller `c₁₀` and a larger `C₁₄`. -/
+/-- The numbers of part (ii) remain such for a smaller positive `c₁₀` and a larger `C₁₄`. -/
 theorem IsBoxPlaquetteConstants.mono {Q : LocalisedBackgroundConstants} {eMc : ℕ}
     {aStar c₉ c₁₀ c₁₀' C₁₄ C₁₄' : ℝ} (h : K.IsBoxPlaquetteConstants hr hG Q eMc aStar c₉ c₁₀ C₁₄)
-    (hc : c₁₀' ≤ c₁₀) (hC : C₁₄ ≤ C₁₄') :
+    (hc₀ : 0 < c₁₀') (hc : c₁₀' ≤ c₁₀) (hC : C₁₄ ≤ C₁₄') :
     K.IsBoxPlaquetteConstants hr hG Q eMc aStar c₉ c₁₀' C₁₄' := by
-  intro C hL heMc hM₂ t n ℓ O X hX κ hκ hκ' hR ε hε h16 h5 hexp V P 𝔱 XZ hbox htest σ η x μ ν hx
-  refine (h C hL heMc hM₂ t n ℓ O X hX κ hκ hκ' hR ε hε (h16.trans hc) (h5.trans hc) hexp V hbox
-    htest σ η x μ ν hx).trans ?_
+  refine ⟨hc₀, ?_⟩
+  intro C hL heMc hM₂ t n ℓ O X hX κ hκ hκ' hR ε hε h16 h5 hexp V hbox htest σ η x μ ν hx
+  refine (h.property C hL heMc hM₂ t n ℓ O X hX κ hκ hκ' hR ε hε (h16.trans hc) (h5.trans hc)
+    hexp V hbox htest σ η x μ ν hx).trans ?_
   gcongr
 
 /-- **`prop:box-background`(ii), `lem:box-plaquettes`** (Core): the plaquettes of the background of
@@ -258,8 +264,11 @@ theorem TwoMinimisersComparison.exists_isBoxPlaquetteConstants {eMc : ℕ}
         (ev (4 * (Ca * (5 * K.B₃ * B₈))) (mul_pos Q.Cs_pos ha))).exists
     exact ⟨c, h₀, by linarith, h₂, h₃, h₄, h₅, by linarith, by linarith, h₈, by linarith,
       by linarith⟩
-  refine ⟨c, hc₁₀, hb.mono hc hc₁₀ (le_max_left _ _), ?_⟩
-  intro C hL heMc hM₂ t n ℓ O X hX κ hκ hκ' hR ε hε h16 h5 hexp V P 𝔱 XZ hbox htest σ η x μ ν hx
+  refine ⟨c, hc₁₀, hb.mono hc hc₁₀ (le_max_left _ _), hc, ?_⟩
+  intro C hL heMc hM₂ t n ℓ O X hX κ hκ hκ' hR ε hε h16 h5 hexp V hbox htest σ η x μ ν hx
+  set P := K.cubeTestParams hr hG C eMc heMc
+  set 𝔱 := TransportRule.ofRetained C.toScales hr hG t
+  set XZ := (C.pi n ℓ.ord_le).unionSites X
   obtain ⟨⟨Ve, he, hVe, hdefe, hte⟩, hprop⟩ := box_background hr hG K eMc hMc hb C hL heMc hM₂ 𝔱 n
     ℓ O X hX κ hκ hκ' hR ε hε (h16.trans hc₁₀) (h5.trans hc₁₀) V hbox htest
   have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
