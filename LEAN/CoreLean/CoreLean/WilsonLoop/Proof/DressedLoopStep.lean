@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ConnectedSum
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 
 /-!
@@ -220,6 +221,11 @@ theorem exists_isDressedLoop_nextFactor_recoveredStepFactor [NeZero L] (C : PreC
   -- The bounds of the dressed loops of `F_{n+1} T ϱ^h_n`, before the operation of the step `n + 1`
   -- (`eq:cross-bound`, `prop:r-flat-part`).
   have _ := @runBoundsBeforeOperation
+  -- Clause (vii), `eq:production-clause` for the groups made at the step (`cor:production-bound`):
+  -- the count of `sec:count` sums over the groups as connected sets of vertices by the tree bound
+  -- (`lem:tree-bound`).
+  have _ := @SimpleGraph.tsum_prod_erase_le_exp_of_tree_condition.{0}
+  have _ := @SimpleGraph.tsum_marked_le_mul_exp_of_tree_condition.{0}
   sorry
 
 /-- **[WL] `thm:inductive-step`, term by term on `𝐑 F_{n+1} T ϱ^h_n`**: the statement of
