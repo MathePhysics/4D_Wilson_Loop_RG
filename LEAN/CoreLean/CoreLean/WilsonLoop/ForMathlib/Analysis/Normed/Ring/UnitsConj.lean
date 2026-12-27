@@ -11,6 +11,7 @@ most `‖u‖ ‖u⁻¹‖`, a number which is at most `2` for a unit within `1/
 ## Main results
 
 * `norm_le_one_add_of_norm_sub_one_le`: `‖a‖ ≤ 1 + δ` if `‖a - 1‖ ≤ δ`.
+* `norm_mul_sub_one_le_of_norm_le_one`: `‖a b - 1‖ ≤ ‖a - 1‖ + ‖b - 1‖` if `‖a‖ ≤ 1`.
 * `Units.norm_inv_sub_one_le_two_mul`: `‖u⁻¹ - 1‖ ≤ 2δ` if `‖u - 1‖ ≤ δ ≤ 1/2`.
 * `Units.norm_conj_sub_one_le`: `‖u a u⁻¹ - 1‖ ≤ K δ` if `‖u‖ ‖u⁻¹‖ ≤ K` and `‖a - 1‖ ≤ δ`.
 * `Units.norm_mul_norm_inv_le_two`: `‖u‖ ‖u⁻¹‖ ≤ 2` if `‖u - 1‖ ≤ 1/4`.
@@ -26,6 +27,16 @@ A Mathlib candidate, for `Mathlib/Analysis/Normed/Ring/Basic.lean`.
 @[expose] public section
 
 variable {R : Type*} [SeminormedRing R]
+
+/-- **`‖a b - 1‖ ≤ ‖a - 1‖ + ‖b - 1‖` for `‖a‖ ≤ 1`**, as `a b - 1 = (a - 1) + a (b - 1)`: the
+distances from `1` add along a product of elements of norm at most one (unitary matrices, the
+values of a unitary representation). -/
+theorem norm_mul_sub_one_le_of_norm_le_one {a b : R} (ha : ‖a‖ ≤ 1) :
+    ‖a * b - 1‖ ≤ ‖a - 1‖ + ‖b - 1‖ := by
+  have e : a * b - 1 = (a - 1) + a * (b - 1) := by noncomm_ring
+  rw [e]
+  exact (norm_add_le _ _).trans (add_le_add le_rfl ((norm_mul_le _ _).trans
+    (mul_le_of_le_one_left (norm_nonneg _) ha)))
 
 /-- An element within `δ` of `1` has a norm of at most `1 + δ`, if `‖1‖ ≤ 1`. -/
 theorem norm_le_one_add_of_norm_sub_one_le (h1 : ‖(1 : R)‖ ≤ 1) {a : R} {δ : ℝ}

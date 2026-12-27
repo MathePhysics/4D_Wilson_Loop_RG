@@ -4,6 +4,7 @@ public import CoreLean.CloseTransports
 public import CoreLean.RetainedDataExtension
 public import CoreLean.WilsonLoop.Core.BlockAverageLocality
 public import CoreLean.WilsonLoop.Core.BlockAverageNearOne
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsConj
 public import CoreLean.WilsonLoop.GaugeGroup.ExpUnitary
 public import CoreLean.WilsonLoop.GaugeGroup.Representation
 public import CoreLean.WilsonLoop.Lattice.BondLoopBound
@@ -256,21 +257,13 @@ open Config
 namespace Irrep
 
 /-- `‖π(g h) - 1‖ ≤ ‖π(g) - 1‖ + ‖π(h) - 1‖` for a unitary representation `π`
-(`π(gh) - 1 = (π(g) - 1) + π(g)(π(h) - 1)` and `‖π(g)‖ = 1`). -/
+(`norm_mul_sub_one_le_of_norm_le_one`, as `‖π(g)‖ = 1`). -/
 theorem norm_toHom_mul_sub_one_le (π : Irrep G) (g h : G.carrier) :
     ‖(π.toHom (g * h) : Matrix (Fin π.dim) (Fin π.dim) ℂ) - 1‖ ≤
       ‖(π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ) - 1‖ +
         ‖(π.toHom h : Matrix (Fin π.dim) (Fin π.dim) ℂ) - 1‖ := by
-  have e : (π.toHom (g * h) : Matrix (Fin π.dim) (Fin π.dim) ℂ) - 1 =
-      ((π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ) - 1) +
-        (π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ) *
-          ((π.toHom h : Matrix (Fin π.dim) (Fin π.dim) ℂ) - 1) := by
-    rw [map_mul, Submonoid.coe_mul]
-    noncomm_ring
-  rw [e]
-  refine (norm_add_le _ _).trans (add_le_add le_rfl ?_)
-  refine (norm_mul_le _ _).trans ?_
-  rw [π.norm_toHom, one_mul]
+  rw [map_mul, Submonoid.coe_mul]
+  exact norm_mul_sub_one_le_of_norm_le_one (π.norm_toHom g).le
 
 end Irrep
 

@@ -21,22 +21,29 @@ whose plaquettes are within `β` of `1` around the loop is within `3L²β` of `1
 * `CoreLean.LatticePaths.norm_hol_strip_sub_one_le`: for the translate of a path `γ` by `k` bonds
   `d = ±e_ρ`, `‖U([z, z + kd]) U(γ + kd) (U(γ) U([z', z' + kd]))⁻¹ - 1‖ ≤ k m β`, with `m` the
   number of the bonds of `γ` which are not in the direction `ρ`.
-* `CoreLean.LatticePaths.norm_hol_bondLoop_sub_one_le`: `‖U(ℓ_c(x, Γ, Γ')) - 1‖ ≤ (3Lh + 6h²) β`.
-* `CoreLean.Config.norm_hol_lpathZ_sub_one_le`: for the blocks of the Core, with `L / 2` points
+* `CoreLean.LatticePaths.norm_hol_bondLoop_sub_one_le_of_boxR`,
+  `CoreLean.LatticePaths.norm_hol_bondLoop_sub_one_le`: `‖U(ℓ_c(x, Γ, Γ')) - 1‖ ≤ (3Lh + 6h²) β`,
+  for a field with small plaquettes on a box which contains the loop, and on the whole lattice.
+* `CoreLean.Config.norm_hol_lpathZ_sub_one_le_of_boxR`,
+  `CoreLean.Config.norm_hol_lpathZ_sub_one_le`: for the blocks of the Core, with `L / 2` points
   on each side of the centre, `‖U(ℓ_c(x, Γ, Γ')) - 1‖ ≤ 3L²β`.
 
 ## Implementation notes
 
 * Upstream's `CoreLean.LatticePaths.iterated_ladder` counts `k |γ|` plaquettes for the strip, and
-  `CoreLean.LatticePaths.loop_bound` hence `(4Lh + 6h²) β`, which is `7L²β/2` for `L = 2h + 1`
+  `CoreLean.LatticePaths.loop_bound` hence `(4Lh + 6h²) β`, which is at most `7L²β/2` for
+  `L = 2h + 1`
   (the Core's `lem:block-holonomies`(ii) states `4L²`).  The count of [WL] is the one here; the
   constant `a₄ = 7.2 = 2.4 · 3` of [WL] `lem:coarse-loop` rests on it.
 * The bounds are additive, `m β` for `m` plaquettes, where [WL] writes `(1 + β)^m - 1`: the
   transports of a gauge field are unitary, and `‖gh - 1‖ ≤ ‖g - 1‖ + ‖h - 1‖` for a unitary `g`
   (upstream's `CoreLean.LatticePaths.norm_mul_sub_one_le`).
 * The strip is stated for the plaquettes with corners in a set `R`, as upstream's.  The loops are
-  stated for a field all of whose plaquettes are within `β` of `1`
-  (`PlaqBound U Set.univ β`), the hypothesis of [WL] `lem:coarse-loop`.
+  stated for a field whose plaquettes with corners in a box which contains the loop are within
+  `β` of `1` (the hypotheses of upstream's `loop_bound`), and for a field all of whose plaquettes
+  are (`PlaqBound U Set.univ β`), the hypothesis of [WL] `lem:coarse-loop`.
+* `ladderIn_boxR_map_shift_stair` is a step of the proof of upstream's `loop_bound`, where it is
+  not a separate statement; that proof could use it.
 
 ## References
 
@@ -196,18 +203,64 @@ theorem countP_dir_ne_stair_le (y : Site n) {m : Fin 4 → ℤ} {h : ℕ}
       rw [length_segZ]
       simpa [hσ] using hm σ
 
-/-- **The loops of a coarse bond** ([WL] `eq:loop-area`).  For the bond `c` from `y` to
-`y + L e_μ`, a point `x = y + Σ m_σ e_σ` with `|m_σ| ≤ h`, and paths `Γ ∈ 𝐆(c₋, x)`,
-`Γ' ∈ 𝐆(c₊, x + c)` (the orders `l`, `l'` of the coordinates), the loop
-`ℓ_c(x, Γ, Γ') = Γ [x, x + c] Γ'⁻¹ [c]⁻¹` of a gauge field whose plaquettes are within `β` of `1`
-has `‖U(ℓ) - 1‖ ≤ (3Lh + 6h²) β`: the exchange of the orders sweeps at most `6h²` plaquettes
-(upstream's `paths_pair_bound`), and moving `[x, x + c]` back along `Γ` sweeps `L` for each of the
-at most `3h` bonds of `Γ` which are not in the direction `μ`.  Upstream's `loop_bound` has `4Lh`
-in the place of `3Lh`. -/
-theorem norm_hol_bondLoop_sub_one_le (hU : U.IsGaugeField) {β : ℝ} (hβ : 0 ≤ β)
-    (hP : PlaqBound U Set.univ β) (y : Site n) (μ : Fin 4) (L : ℕ) {m : Fin 4 → ℤ} {h : ℕ}
-    (hm : ∀ σ, (m σ).natAbs ≤ h) {l l' : List (Fin 4)} (hl : l.Perm [0, 1, 2, 3])
-    (hl' : l'.Perm [0, 1, 2, 3]) :
+/-- **The squares swept by a staircase path moved along a coarse bond lie in the box**: if the box
+`[lo, hi]` at `y` contains the offsets `0`, `m`, `L e_μ` and `L e_μ + m`, the squares between the
+translates by `j` and `j + 1` bonds `e_μ`, `j < L`, of a staircase path from `y` to `y + m` have
+their corners in the box (the step of upstream's `loop_bound`). -/
+theorem ladderIn_boxR_map_shift_stair {y : Site n} {lo hi : Fin 4 → ℤ} (μ : Fin 4) (L : ℕ)
+    {m : Fin 4 → ℤ} (h0 : InBox lo hi 0) (hm : InBox lo hi m)
+    (hL : InBox lo hi (Pi.single μ (L : ℤ))) (hmL : InBox lo hi (Pi.single μ (L : ℤ) + m))
+    {l : List (Fin 4)} (hl : l.Perm [0, 1, 2, 3]) {j : ℕ} (hj : j < L) :
+    LadderIn (boxR y lo hi) (dvec μ true)
+      ((stair y m l 0).map (Bond.shift · (j • dvec μ true))) := by
+  have hd : dvec μ true = (unit n μ : Site n) := by simp [dvec]
+  have hnd : l.Nodup := hl.nodup_iff.2 (by decide)
+  have hmem : ∀ σ, σ ∈ l := fun σ ↦ hl.mem_iff.2 (by fin_cases σ <;> simp)
+  intro t ht
+  obtain ⟨t₀, ht₀, rfl⟩ := List.mem_map.1 ht
+  obtain ⟨v, v', hv, hv', hs, hp⟩ := mem_stair y m l 0 hnd t₀ ht₀
+  have inb : ∀ w, Partial 0 m l w → ∀ j' : ℕ, j' ≤ L →
+      ofs y w + j' • dvec μ true ∈ boxR y lo hi := by
+    intro w hw j' hj'
+    refine ⟨w + Pi.single μ (j' : ℤ), fun σ ↦ ?_, by rw [ofs_add_single, hd, natCast_zsmul]⟩
+    have hb : Btw (w σ) (m σ) := by simpa using (hw σ).2 (hmem σ)
+    obtain ⟨a1, a2⟩ := h0 σ
+    obtain ⟨b1, b2⟩ := hm σ
+    simp only [Pi.zero_apply] at a1 a2
+    unfold Btw at hb
+    by_cases hσ : σ = μ
+    · rw [hσ] at hb a1 a2 b1 b2 ⊢
+      obtain ⟨c1, c2⟩ := hL μ
+      obtain ⟨d1, d2⟩ := hmL μ
+      simp only [Pi.add_apply, Pi.single_eq_same] at c1 c2 d1 d2 ⊢
+      constructor <;> omega
+    · simp only [Pi.add_apply, Pi.single_eq_of_ne hσ, add_zero]
+      constructor <;> omega
+  simp only [Bond.shift_plus]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · change t₀.site + j • dvec μ true ∈ _
+    rw [hs]; exact inb v hv j hj.le
+  · rw [hp]; exact inb v' hv' j hj.le
+  · change t₀.site + j • dvec μ true + dvec μ true ∈ _
+    rw [hs, add_assoc, ← succ_nsmul]; exact inb v hv (j + 1) hj
+  · rw [hp, add_assoc, ← succ_nsmul]; exact inb v' hv' (j + 1) hj
+
+/-- **The loops of a coarse bond, for a field with small plaquettes on a box** ([WL]
+`eq:loop-area`).  For the bond `c` from `y` to `y + L e_μ`, a point `x = y + Σ m_σ e_σ` with
+`|m_σ| ≤ h`, and paths `Γ ∈ 𝐆(c₋, x)`, `Γ' ∈ 𝐆(c₊, x + c)` (the orders `l`, `l'` of the
+coordinates), the loop `ℓ_c(x, Γ, Γ') = Γ [x, x + c] Γ'⁻¹ [c]⁻¹` of a gauge field has
+`‖U(ℓ) - 1‖ ≤ (3Lh + 6h²) β`, if the plaquettes with corners in a box at `y` which contains the
+offsets `0`, `m`, `L e_μ` and `L e_μ + m` are within `β` of `1` (the hypotheses of upstream's
+`loop_bound`): the exchange of the orders sweeps at most `6h²` plaquettes (upstream's
+`paths_pair_bound`), and moving `[x, x + c]` back along `Γ` sweeps `L` for each of the at most
+`3h` bonds of `Γ` which are not in the direction `μ`.  Upstream's `loop_bound` has `4Lh` in the
+place of `3Lh`. -/
+theorem norm_hol_bondLoop_sub_one_le_of_boxR (hU : U.IsGaugeField) {y : Site n}
+    {lo hi : Fin 4 → ℤ} {β : ℝ} (hβ : 0 ≤ β) (hP : PlaqBound U (boxR y lo hi) β) (μ : Fin 4)
+    (L : ℕ) {m : Fin 4 → ℤ} {h : ℕ} (hm : ∀ σ, (m σ).natAbs ≤ h) (h0 : InBox lo hi 0)
+    (hmB : InBox lo hi m) (hL : InBox lo hi (Pi.single μ (L : ℤ)))
+    (hmL : InBox lo hi (Pi.single μ (L : ℤ) + m)) {l l' : List (Fin 4)}
+    (hl : l.Perm [0, 1, 2, 3]) (hl' : l'.Perm [0, 1, 2, 3]) :
     ‖((U.hol (stair y m l 0) * U.hol (segZ μ (ofs y m) L) *
         (U.hol (stair (ofs y (Pi.single μ (L : ℤ))) m l' 0))⁻¹ * (U.hol (segZ μ y L))⁻¹ : GLN) :
         Mat) - 1‖ ≤ (3 * L * h + 6 * (h : ℝ) ^ 2) * β := by
@@ -222,7 +275,7 @@ theorem norm_hol_bondLoop_sub_one_le (hU : U.IsGaugeField) {β : ℝ} (hβ : 0 �
       stair (ofs y (Pi.single μ (L : ℤ))) m l 0 := by
     rw [stair_base, add_zero, hd, ← stair_shift_nat y m μ l 0 L, zero_add]
   have hstrip := norm_hol_strip_sub_one_le hU hβ hP μ true L (stair y m l 0) y hc
-    fun _ _ _ _ ↦ ⟨trivial, trivial, trivial, trivial⟩
+    fun _ hj ↦ ladderIn_boxR_map_shift_stair μ L h0 hmB hL hmL hl hj
   rw [hsh, he, ← hseg, ← hseg] at hstrip
   have hcount : (((stair y m l 0).countP fun t ↦ t.dir ≠ μ : ℕ) : ℝ) ≤ 3 * h := by
     have key : ∀ ν : Fin 4, (([0, 1, 2, 3] : List (Fin 4)).countP fun σ ↦ σ ≠ ν) = 3 := by
@@ -232,12 +285,9 @@ theorem norm_hol_bondLoop_sub_one_le (hU : U.IsGaugeField) {β : ℝ} (hβ : 0 �
     rw [h3] at this
     exact_mod_cast this
   -- the two paths of `𝐆(c₊, x + c)`
-  have hbox : InBox (fun _ ↦ -(h : ℤ)) (fun _ ↦ (h : ℤ)) m := fun σ ↦ by
-    have := hm σ
-    change -(h : ℤ) ≤ m σ ∧ m σ ≤ h
-    constructor <;> omega
-  have hpair := paths_pair_bound hU hβ (y := ofs y (Pi.single μ (L : ℤ)))
-    (plaqBound_mono (Set.subset_univ _) hP) m (fun σ ↦ by simp) hbox (h := (h : ℝ))
+  have hpair := paths_pair_bound hU hβ
+    (plaqBound_mono (boxR_shift_subset y (Pi.single μ (L : ℤ)) lo hi) hP) m
+    (inBox_shift (by simpa using hL)) (inBox_shift hmL) (h := (h : ℝ))
     (fun σ ↦ by exact_mod_cast hm σ) l l' hl hl'
   rw [norm_sub_one_eq_of_eq (Y := (U.hol (segZ μ y L) *
       U.hol (stair (ofs y (Pi.single μ (L : ℤ))) m l 0) *
@@ -253,7 +303,70 @@ theorem norm_hol_bondLoop_sub_one_le (hU : U.IsGaugeField) {β : ℝ} (hβ : 0 �
     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcount (Nat.cast_nonneg _)) hβ
   linarith [hstrip, hpair, h1]
 
+/-- The box `[-h, L + h]⁴` contains the offsets of a loop of a coarse bond. -/
+theorem inBox_bondLoop (μ : Fin 4) (L : ℕ) {m : Fin 4 → ℤ} {h : ℕ}
+    (hm : ∀ σ, (m σ).natAbs ≤ h) :
+    InBox (fun _ ↦ -(h : ℤ)) (fun _ ↦ (L + h : ℤ)) 0 ∧
+      InBox (fun _ ↦ -(h : ℤ)) (fun _ ↦ (L + h : ℤ)) m ∧
+      InBox (fun _ ↦ -(h : ℤ)) (fun _ ↦ (L + h : ℤ)) (Pi.single μ (L : ℤ)) ∧
+      InBox (fun _ ↦ -(h : ℤ)) (fun _ ↦ (L + h : ℤ)) (Pi.single μ (L : ℤ) + m) := by
+  refine ⟨fun σ ↦ ?_, fun σ ↦ ?_, fun σ ↦ ?_, fun σ ↦ ?_⟩
+  · change -(h : ℤ) ≤ 0 ∧ (0 : ℤ) ≤ L + h
+    constructor <;> omega
+  · have := hm σ
+    change -(h : ℤ) ≤ m σ ∧ m σ ≤ L + h
+    constructor <;> omega
+  · change -(h : ℤ) ≤ (Pi.single μ (L : ℤ) : Fin 4 → ℤ) σ ∧ _ ≤ (L + h : ℤ)
+    by_cases hσ : σ = μ
+    · subst hσ; simp only [Pi.single_eq_same]; constructor <;> omega
+    · simp only [Pi.single_eq_of_ne hσ]; constructor <;> omega
+  · have := hm σ
+    change -(h : ℤ) ≤ (Pi.single μ (L : ℤ) + m : Fin 4 → ℤ) σ ∧
+      (Pi.single μ (L : ℤ) + m : Fin 4 → ℤ) σ ≤ (L + h : ℤ)
+    by_cases hσ : σ = μ
+    · subst hσ; simp only [Pi.add_apply, Pi.single_eq_same]; constructor <;> omega
+    · simp only [Pi.add_apply, Pi.single_eq_of_ne hσ]; constructor <;> omega
+
+/-- **The loops of a coarse bond** ([WL] `eq:loop-area`), for a gauge field all of whose plaquettes
+are within `β` of `1`: `‖U(ℓ_c(x, Γ, Γ')) - 1‖ ≤ (3Lh + 6h²) β`
+(`norm_hol_bondLoop_sub_one_le_of_boxR`, with the box `[-h, L + h]⁴`). -/
+theorem norm_hol_bondLoop_sub_one_le (hU : U.IsGaugeField) {β : ℝ} (hβ : 0 ≤ β)
+    (hP : PlaqBound U Set.univ β) (y : Site n) (μ : Fin 4) (L : ℕ) {m : Fin 4 → ℤ} {h : ℕ}
+    (hm : ∀ σ, (m σ).natAbs ≤ h) {l l' : List (Fin 4)} (hl : l.Perm [0, 1, 2, 3])
+    (hl' : l'.Perm [0, 1, 2, 3]) :
+    ‖((U.hol (stair y m l 0) * U.hol (segZ μ (ofs y m) L) *
+        (U.hol (stair (ofs y (Pi.single μ (L : ℤ))) m l' 0))⁻¹ * (U.hol (segZ μ y L))⁻¹ : GLN) :
+        Mat) - 1‖ ≤ (3 * L * h + 6 * (h : ℝ) ^ 2) * β :=
+  have hb := inBox_bondLoop μ L hm
+  norm_hol_bondLoop_sub_one_le_of_boxR hU hβ (plaqBound_mono (Set.subset_univ _) hP) μ L hm
+    hb.1 hb.2.1 hb.2.2.1 hb.2.2.2 hl hl'
+
 end LatticePaths
+
+open LatticePaths BlockPaths AverageHolo in
+/-- **The loops of a bond of the average are within `3L²β` of `1`, for a field with small
+plaquettes near the bond** ([WL] `eq:loop-area`, with `d = 4`): for a gauge field `U`, and the
+bond `c` of the coarse lattice from the fine site `c₋` in the direction `μ`, every loop
+`ℓ_c(x, Γ, Γ')` of Core, `def:block-paths`, has `‖U(ℓ) - 1‖ ≤ 3L²β`, if the plaquettes with
+corners in the box `c₋ + [-⌊L/2⌋, L + ⌊L/2⌋]⁴`, which contains the blocks of the two ends of `c`,
+are within `β` of `1`. -/
+theorem Config.norm_hol_lpathZ_sub_one_le_of_boxR {n L : ℕ} [NeZero n] {U : Config N n}
+    (hU : U.IsGaugeField) {β : ℝ} (hβ : 0 ≤ β) (c : Site n)
+    (hP : PlaqBound U (boxR c (fun _ ↦ -((L / 2 : ℕ) : ℤ)) fun _ ↦ (L + (L / 2 : ℕ) : ℤ)) β)
+    (μ : Fin 4) (x : Pts (L / 2)) (Γ Γ' : Ords (offP (L / 2) x)) :
+    ‖((U.hol (lpathZ c μ (L : ℤ) (offP (L / 2)) (ordG (L / 2)) x Γ Γ') : GLN) : Mat) - 1‖ ≤
+      3 * (L : ℝ) ^ 2 * β := by
+  have hm : ∀ σ, (offP (L / 2) x σ).natAbs ≤ L / 2 := fun σ ↦ by
+    have := offP_inM (L / 2) x σ
+    omega
+  have hb := inBox_bondLoop μ L hm
+  rw [hol_lpathZ]
+  refine (norm_hol_bondLoop_sub_one_le_of_boxR hU hβ hP μ L hm hb.1 hb.2.1 hb.2.2.1 hb.2.2.2
+    (ordG_perm _ x Γ) (ordG_perm _ x Γ')).trans ?_
+  have h2 : 2 * ((L / 2 : ℕ) : ℝ) ≤ L := by exact_mod_cast Nat.mul_div_le L 2
+  have h0 : (0 : ℝ) ≤ ((L / 2 : ℕ) : ℝ) := Nat.cast_nonneg _
+  refine mul_le_mul_of_nonneg_right ?_ hβ
+  nlinarith
 
 open LatticePaths BlockPaths AverageHolo in
 /-- **The loops of a bond of the average are within `3L²β` of `1`** ([WL] `eq:loop-area`, with
@@ -264,15 +377,8 @@ theorem Config.norm_hol_lpathZ_sub_one_le {n L : ℕ} [NeZero n] {U : Config N n
     (hU : U.IsGaugeField) {β : ℝ} (hβ : 0 ≤ β) (hP : PlaqBound U Set.univ β) (c : Site n)
     (μ : Fin 4) (x : Pts (L / 2)) (Γ Γ' : Ords (offP (L / 2) x)) :
     ‖((U.hol (lpathZ c μ (L : ℤ) (offP (L / 2)) (ordG (L / 2)) x Γ Γ') : GLN) : Mat) - 1‖ ≤
-      3 * (L : ℝ) ^ 2 * β := by
-  rw [hol_lpathZ]
-  refine (norm_hol_bondLoop_sub_one_le hU hβ hP c μ L (h := L / 2) (fun σ ↦ ?_)
-    (ordG_perm _ x Γ) (ordG_perm _ x Γ')).trans ?_
-  · have := offP_inM (L / 2) x σ
-    omega
-  · have h2 : 2 * ((L / 2 : ℕ) : ℝ) ≤ L := by exact_mod_cast Nat.mul_div_le L 2
-    have h0 : (0 : ℝ) ≤ ((L / 2 : ℕ) : ℝ) := Nat.cast_nonneg _
-    refine mul_le_mul_of_nonneg_right ?_ hβ
-    nlinarith
+      3 * (L : ℝ) ^ 2 * β :=
+  Config.norm_hol_lpathZ_sub_one_le_of_boxR hU hβ c (plaqBound_mono (Set.subset_univ _) hP) μ x
+    Γ Γ'
 
 end CoreLean
