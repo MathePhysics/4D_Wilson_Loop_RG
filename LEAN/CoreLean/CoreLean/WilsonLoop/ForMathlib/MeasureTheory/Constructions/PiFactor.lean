@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.Pi
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Prod
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiComp
 
@@ -32,8 +33,7 @@ coordinates (`Measure.PiFactor.empty`).
 
 * `MeasureTheory.Measure.PiFactor.sigmaFinite_restMeasure`: the rest of a factor of a σ-finite
   measure for a σ-finite measure which is not zero is σ-finite
-  (`MeasureTheory.Measure.sigmaFinite_right_of_prod`).
-* `MeasureTheory.Measure.pi.neZero`: a finite product of measures which are not zero is not zero.
+  (`MeasureTheory.Measure.sigmaFinite_right_of_prod`, `MeasureTheory.Measure.pi.neZero`).
 
 ## Implementation notes
 
@@ -58,15 +58,6 @@ namespace MeasureTheory
 namespace Measure
 
 universe w u v x
-
-/-- A finite product of measures which are not zero is not zero. -/
-instance pi.neZero {ι : Type*} [Fintype ι] {X : ι → Type*} [∀ i, MeasurableSpace (X i)]
-    (μ : ∀ i, Measure (X i)) [∀ i, SigmaFinite (μ i)] [∀ i, NeZero (μ i)] :
-    NeZero (Measure.pi μ) := by
-  refine ⟨fun h ↦ ?_⟩
-  obtain ⟨i, hi⟩ : ∃ i, μ i = 0 := by
-    simpa [Measure.pi_univ, Finset.prod_eq_zero_iff] using congrArg (· Set.univ) h
-  exact NeZero.ne (μ i) hi
 
 /-- **A product factor of a measure** `μ` on `α`, indexed by a finite type `κ`, for a measure `ν`
 on `β`: a measurable equivalence of `α` with `(κ → β) × R` which carries `μ` to `(∏ ν) ⊗ ρ`, for
