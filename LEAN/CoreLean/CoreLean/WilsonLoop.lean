@@ -779,8 +779,11 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.Curl
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.HilbertSchmidt
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.IsBigO
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.SpecialUnitaryTrace
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.Submatrix
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.ArgBound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.ArgSelfAdjoint
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.Connected
