@@ -100,7 +100,9 @@ structure IsSupplied (W : LocalisationWalkConstants L) (γ : ℝ)
   c₁₂_eq : E.c₁₂ = W.c₁₂
   /-- The field bound. -/
   C₁₉_eq : E.C₁₉ = W.C₁₉
-  /-- The expansions of the operators. -/
+  /-- The expansions of the operators, at the quadruples which are admissible on the whole torus.
+  This gives the operators of the Core at the parameters `(1, …, 1)`, at the new background.  The
+  pairs of the chain are admissible on `Y(σ)` only, and nothing is said there. -/
   expandsAt : ∀ Φ : Quad T N, WalkFamilies.Admissible E.hD E.RW
       (QXT (hM := E.hM) (hR := E.hR) G E.ccube E.cE E.RX E.γ E.β) Set.univ Φ →
     WalkConfig G T Set.univ W.aw Φ.U → (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) →

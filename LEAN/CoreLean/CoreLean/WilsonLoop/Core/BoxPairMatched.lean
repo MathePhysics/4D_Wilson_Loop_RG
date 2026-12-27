@@ -177,7 +177,10 @@ variable [NeZero N] {B₃ : ℝ}
 
 /-- **`d = 1` at the new background** (Core `def:chain-fields`): where the averages of the pair are
 the field `V` of the centre on the bonds in `X` with no end in the box and on `𝗀_Λ`, and `𝗀_Λ` is
-formed in the coordinates of `prop:free-data`.  There `B(B')` vanishes on `𝗀_Λ`, and so `F = V`. -/
+formed in the coordinates of `prop:free-data`.  There `B(B')` vanishes on `𝗀_Λ`, and so `F = V`.
+The condition `hT` on `𝗀_Λ` holds for the `V` of `def:box-pair`, which is `M^n(U)` on all bonds of
+`T^{(n)}` in `X`; the centres which the library constructs fix `outer` only on the bonds with no end
+in the box, and so it is a hypothesis. -/
 theorem IsBoxPairCentre.boxPairMatch_eq_one (H : P.IsBoxPairCentre 𝔱 n hn Z Λ s 1 z B₃)
     (hW : ∀ b ∈ C.outerBonds n hn Z Λ, W b.1 b.2 = z.outer b.1 b.2)
     (hT : ∀ b ∈ C.entryBonds n hn Λ, W b.1 b.2 = z.outer b.1 b.2) :
@@ -198,7 +201,8 @@ theorem IsBoxPairCentre.boxPairMatch_eq_one (H : P.IsBoxPairCentre 𝔱 n hn Z �
 (Core `def:chain-fields`: "`d = 1` at the new background.  Thus `prop:chain-real` applies to this
 representative"; `prop:free-data`(ii)), in the coordinates of every symmetry `h`: the averages `W`
 of the pair are the field `V` of the centre on the bonds in `X` with no end in the box and on
-`𝗀_Λ`. -/
+`𝗀_Λ`.  The latter is the hypothesis `hT`, as in
+`CubeTestParams.IsBoxPairCentre.boxPairMatch_eq_one`: it holds for the `V` of `def:box-pair`. -/
 theorem IsBoxPairCentre.exists_boxPairMatchedField_eq (H : P.IsBoxPairCentre 𝔱 n hn Z Λ s h z B₃)
     (hW : ∀ b ∈ C.outerBonds n hn Z Λ, W b.1 b.2 = z.outer b.1 b.2)
     (hT : ∀ b ∈ entryLines h ((C.cells n hn).pointsIn Λ), W b.1 b.2 = z.outer b.1 b.2) :

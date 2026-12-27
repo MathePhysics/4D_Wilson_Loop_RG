@@ -46,7 +46,7 @@ variable {N L : ℕ} {G : GaugeGroup N} {hG : G.LieInput}
 
 namespace LocalisationWalkConstants
 
-variable {W : LocalisationWalkConstants L} {S : Scales} {e m n : ℕ} {he : e ≤ S.mT} {κ κ' : ℝ}
+variable {W : LocalisationWalkConstants L} {S : Scales} {e m n : ℕ} {he : e ≤ S.mT} {κ κ' γ : ℝ}
 
 section
 
@@ -95,13 +95,16 @@ end
 (Core `def:parameter-operators`(i), (ii), `prop:parameter-field`): for a sequence `D` with the block
 size `M = L^e`, the separation `27` and `Ω_{n+1} = ∅`, and the cubes of side `L^m a_n`, `e ≤ m`,
 where `M` is a block size of `def:block-size` for the numbers of the walks at some `κ' ≥ 1`, and
-`L^m` is one at `κ`. -/
+`L^m` is one at `κ`.  The size `γ` of the second entry in the local domains is that of the caller,
+as in the Core: any `γ > 0` with `γ ≤ W.γ₀` and `γe^{112κ} ≤ c₁₂`.  The pairs ask it to be large in
+comparison with the size of their second entries, which is the `γ₀` of `eq:argument-admissible`:
+`16L³γ₀ < γ`. -/
 theorem SuppliesFamilies.exists_reblock [NeZero N] (hf : W.SuppliesFamilies hG)
     (D : DomainSeq S e he 27) (hL : S.L = L) (hw : W.w ≤ e) (hΩ : D.Ω (n + 1) = ∅)
     {eMc eMc' : ℕ} (hκ' : 1 ≤ κ') (hb : (W.data eMc).IsBlockSize κ' (L ^ e)) (hem : e ≤ m)
-    (hκ : 1 ≤ κ) (hm : (W.data eMc').IsBlockSize κ (L ^ m)) (hmn : m + n ≤ S.mT + S.k) :
-    ∃ (γ : ℝ) (E : ParameterFamilies (D.reblock W.w hw).toSeqDom hG m n κ),
-      0 < γ ∧ W.IsSupplied γ E := by
+    (hκ : 1 ≤ κ) (hm : (W.data eMc').IsBlockSize κ (L ^ m)) (hmn : m + n ≤ S.mT + S.k)
+    (hγ : 0 < γ) (hγ₀ : γ ≤ W.γ₀) (hγκ : γ * Real.exp (112 * κ) ≤ W.c₁₂) :
+    ∃ E : ParameterFamilies (D.reblock W.w hw).toSeqDom hG m n κ, W.IsSupplied γ E := by
   have h28 := W.hL
   have hwM := W.walkBlock_mul_le hb
   have hwe : W.w ≤ e - 1 := W.w_le_sub_one_of_walkBlock_mul_le hwM
@@ -111,21 +114,14 @@ theorem SuppliesFamilies.exists_reblock [NeZero N] (hf : W.SuppliesFamilies hG)
     have := Nat.le_mul_of_pos_left L W.walkBlock_pos
     rw [pow_zero] at hwM
     omega
-  let γ := min W.γ₀ (W.c₁₂ * Real.exp (-(112 * κ)))
-  have hγ : 0 < γ := lt_min W.γ₀_pos (mul_pos W.c₁₂_pos (Real.exp_pos _))
   have hb' : W.walkBlock ≤ L ^ e := (Nat.le_mul_of_pos_right _ (by omega)).trans hwM
   have hΩ' : (D.reblock W.w hw).toSeqDom.Ω (n + 1) = ∅ := by
     change S.toTorus (D.Ω (n + 1)) = ∅
     rw [hΩ, Scales.toTorus_empty]
-  have hsmall : γ * Real.exp (112 * κ) ≤ W.c₁₂ := by
-    refine (mul_le_mul_of_nonneg_right (min_le_right _ _) (Real.exp_pos _).le).trans_eq ?_
-    rw [mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
-  obtain ⟨E, hE⟩ := hf hL rfl hΩ'
+  exact hf hL rfl hΩ'
     ((Nat.mul_le_mul_left _ (le_max_left _ _)).trans (W.max_le_reblock_R D hL hw hb'))
     (SeqDom.ten_mul_pow_lt_pow_mT_of_lt _ (show 10 < S.L by omega) (show W.w < S.mT by omega))
-    (W.estimates_reblock D hL hw hκ' hb hem hκ hm) hmn (zero_le_one.trans hκ) hγ
-    (min_le_left _ _) hsmall
-  exact ⟨γ, E, hγ, hE⟩
+    (W.estimates_reblock D hL hw hκ' hb hem hκ hm) hmn (zero_le_one.trans hκ) hγ hγ₀ hγκ
 
 end LocalisationWalkConstants
 

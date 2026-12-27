@@ -48,7 +48,9 @@ local notation "Fine" T:max => Form1 N (SequenceAverages.N0 T)
 `prop:parameter-field`) of a sequence of domains `T`, for the parameters of the cubes of side
 `L^m a_n` with the radius `exp κ`: walk families for `H`, `H₀` and `G̃`, the numbers of the
 estimates, and the conclusions of `prop:parameter-field` (`PFConclusions`) and the restriction
-property (`PFMono`) for every centre. -/
+property (`PFMono`) for every centre.  The structure does not ask that the families expand the three
+operators.  This is `ParameterFamilies.ExpandsAt`, which the families of the walks satisfy
+(`LocalisationWalkConstants.IsSupplied`, `Core/LocalisationFamilies.lean`). -/
 structure ParameterFamilies (T : SeqDom) (hG : G.LieInput) (m n : ℕ) (κ : ℝ) where
   /-- The block size of the walks is `M_w ≥ 12`. -/
   hM : 12 ≤ T.L ^ T.mM

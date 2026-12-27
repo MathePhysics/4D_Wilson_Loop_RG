@@ -88,13 +88,13 @@ theorem framedField_one : E.framedField Yc σ s Φ 1 𝔟 = E.field Yc σ s Φ �
 
 /-- The function in a frame vanishes off `Y(σ)` (Core `prop:parameter-field`(iii)). -/
 theorem framedField_apply_eq_zero {x : Site (SequenceAverages.N0 T)}
-    (hx : T.ef x ∉ E.region Yc σ) (μ : Fin 4) : E.framedField Yc σ s Φ k 𝔟 μ x = 0 := by
+    (hx : T.ef x ∉ region T m n Yc σ) (μ : Fin 4) : E.framedField Yc σ s Φ k 𝔟 μ x = 0 := by
   change Ad (k x) (E.field Yc σ s Φ _ μ x) = 0
   rw [field_apply_eq_zero hx, Ad, mul_zero, zero_mul]
 
 /-- The function with a source in a frame vanishes off `Y(σ)` (Core `prop:parameter-field`(iii)). -/
 theorem framedSourceSolution_apply_eq_zero {x : Site (SequenceAverages.N0 T)}
-    (hx : T.ef x ∉ E.region Yc σ) (μ : Fin 4) :
+    (hx : T.ef x ∉ region T m n Yc σ) (μ : Fin 4) :
     E.framedSourceSolution Yc σ s Φ k 𝔧 𝔟 μ x = 0 := by
   change Ad (k x) ((E.sourceSolution Yc σ s Φ _ _).val μ x) = 0
   rw [sourceSolution_apply_eq_zero hx, Ad, mul_zero, zero_mul]
@@ -190,9 +190,9 @@ end AreFramesOn
 
 open AreFramesOn
 
-private theorem initialFine_mem {c : LBond T} (hc : c.val.2.1 ∈ E.region Yc σ) :
+private theorem initialFine_mem {c : LBond T} (hc : c.val.2.1 ∈ region T m n Yc σ) :
     BlockFormDirichlet.LayerBump.initialFine T c ∈ YSigma (S := T) m n Yc σ := by
-  change T.ef _ ∈ E.region Yc σ
+  change T.ef _ ∈ region T m n Yc σ
   rwa [BlockFormDirichlet.LayerBump.ef_initialFine]
 
 private theorem isDefinedAt_transition (h : E.IsDefinedAt Yc σ s Φ)
@@ -206,7 +206,7 @@ private theorem isDefinedAt_transition (h : E.IsDefinedAt Yc σ s Φ)
 pair on `Y(σ)`, for the same parameters on `σ` and the same data at the bonds which begin there. -/
 theorem framedField_eq (h : E.IsDefinedAt Yc σ s Φ) (h' : E.IsDefinedAt Yc σ s' Φ')
     (hF : AreFramesOn G (YSigma (S := T) m n Yc σ) Φ k Φ' k') (hs : ∀ c ∈ σ, s c = s' c)
-    (hbb : ∀ c : LBond T, c.val.2.1 ∈ E.region Yc σ → 𝔟 c = 𝔟' c)
+    (hbb : ∀ c : LBond T, c.val.2.1 ∈ region T m n Yc σ → 𝔟 c = 𝔟' c)
     (h𝔟 : E.IsSmallData Yc σ 16 (gaugeRow k⁻¹ 𝔟))
     (h𝔟' : E.IsSmallData Yc σ 1 (gaugeRow k'⁻¹ 𝔟')) :
     E.framedField Yc σ s Φ k 𝔟 = E.framedField Yc σ s' Φ' k' 𝔟' := by
@@ -222,8 +222,8 @@ theorem framedField_eq (h : E.IsDefinedAt Yc σ s Φ) (h' : E.IsDefinedAt Yc σ 
 pair on `Y(σ)`, for the same parameters on `σ` and the same data and source there. -/
 theorem framedSourceSolution_eq (h : E.IsDefinedAt Yc σ s Φ) (h' : E.IsDefinedAt Yc σ s' Φ')
     (hF : AreFramesOn G (YSigma (S := T) m n Yc σ) Φ k Φ' k') (hs : ∀ c ∈ σ, s c = s' c)
-    (hj : ∀ μ x, T.ef x ∈ E.region Yc σ → 𝔧 μ x = 𝔧' μ x)
-    (hbb : ∀ c : LBond T, c.val.2.1 ∈ E.region Yc σ → 𝔟 c = 𝔟' c)
+    (hj : ∀ μ x, T.ef x ∈ region T m n Yc σ → 𝔧 μ x = 𝔧' μ x)
+    (hbb : ∀ c : LBond T, c.val.2.1 ∈ region T m n Yc σ → 𝔟 c = 𝔟' c)
     (h𝔟 : E.IsSmallSource Yc σ s Φ 16 (AdF1 k⁻¹ 𝔧) (gaugeRow k⁻¹ 𝔟))
     (h𝔟' : E.IsSmallSource Yc σ s' Φ' 1 (AdF1 k'⁻¹ 𝔧') (gaugeRow k'⁻¹ 𝔟')) :
     E.framedSourceSolution Yc σ s Φ k 𝔧 𝔟 = E.framedSourceSolution Yc σ s' Φ' k' 𝔧' 𝔟' := by

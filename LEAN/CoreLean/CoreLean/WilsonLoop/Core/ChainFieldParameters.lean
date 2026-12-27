@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoxTests
 public import CoreLean.WilsonLoop.Core.ChainAtPair
+public import CoreLean.WilsonLoop.Core.ComponentInterior
 public import CoreLean.WilsonLoop.Core.ParameterFieldOnCubes
 
 /-!
@@ -71,10 +72,9 @@ def chainFieldCentre : Finset (C.pi n ℓ.ord_le).Idx :=
 
 /-- **The centre of the third field of the chain** (Core `def:chain-fields`): the cubes of `π_n` in
 the domain `Y` which have a point in common with a set `X^{∼-2}`, `X ∈ 𝒳`, the operation being that
-of `𝗋_n`. -/
+of `𝗋_n` (`Label.componentInterior`). -/
 def labelFieldCentre : Finset (C.pi n ℓ.ord_le).Idx :=
-  Y ∩ 𝒳.biUnion fun X ↦ (C.pi n ℓ.ord_le).meeting
-    (siteNbhd ((C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 2) 1)
+  Y ∩ 𝒳.biUnion fun X ↦ (C.pi n ℓ.ord_le).meeting (siteNbhd (ℓ.componentInterior X 2) 1)
 
 /-- **The parameters of the fields of the chain** (Core `def:chain-fields`): `s₃`, `s₂`, `s₁` vanish
 on the cubes outside `Y⁻`, `Y₃⁻` and `Y₂⁻`, "so that each field is formed from its pair on a set
@@ -94,9 +94,9 @@ variable {ℓ P 𝒳 κ Y Y₃ Y₂} {s₃ s₂ s₁ : (C.pi n ℓ.ord_le).Idx �
 
 /-- **`W_j^{∼k} ⊂ X^{∼-2}`** for `h ≤ j < n` and `k ≤ 8` (Core, `lem:reduced-regions`(ii)), with the
 operation of `𝗋_n`, as `W_{n-1}^{∼8} ⊂ X^{∼-2}`. -/
-theorem IsSmallOld.oldNbhd_subset_shrinkSites_two {X : Finset (C.pi n ℓ.ord_le).Idx}
+theorem IsSmallOld.oldNbhd_subset_componentInterior_two {X : Finset (C.pi n ℓ.ord_le).Idx}
     (hX : ℓ.IsSmallOld P X) {j k : ℕ} (hj : P.oldOrder n ≤ j) (hjn : j < n) (hk : k ≤ 8) :
-    ℓ.oldNbhd X j k ⊆ (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 2 := by
+    ℓ.oldNbhd X j k ⊆ ℓ.componentInterior X 2 := by
   refine Subset.trans ?_ (hX.oldNbhd_subset_shrinkSites_of_add_eq (k := 8) (by norm_num))
   rcases (Nat.le_sub_one_of_lt hjn).eq_or_lt with h | h
   · exact h ▸ oldNbhd_mono hk
@@ -104,12 +104,11 @@ theorem IsSmallOld.oldNbhd_subset_shrinkSites_two {X : Finset (C.pi n ℓ.ord_le
       (oldNbhd_mono (Nat.zero_le _))
 
 /-- **The box `Λ_X` lies in `X^{∼-2}`** (Core, `def:chain-fields`: "which contains the boxes"). -/
-theorem IsSmallOld.treatedBox_subset_shrinkSites_two {X : Finset (C.pi n ℓ.ord_le).Idx}
-    (hX : ℓ.IsSmallOld P X) :
-    ℓ.treatedBox P X ⊆ (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 2 := by
+theorem IsSmallOld.treatedBox_subset_componentInterior_two {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : ℓ.IsSmallOld P X) : ℓ.treatedBox P X ⊆ ℓ.componentInterior X 2 := by
   have h := hX.oldOrder_lt
   exact hX.treatedBox_subset_oldNbhd.trans
-    (hX.oldNbhd_subset_shrinkSites_two (by omega) (by omega) (Nat.zero_le _))
+    (hX.oldNbhd_subset_componentInterior_two (by omega) (by omega) (Nat.zero_le _))
 
 /-- **The centre of the third field contains that of the first two** (Core `def:chain-fields`: "the
 cubes of `π_n` in `Y` which have a point in common with a set `X^{∼-2}`, which contains the
@@ -121,7 +120,7 @@ theorem AreSmallOld.chainFieldCentre_subset (h𝒳 : ℓ.AreSmallOld P 𝒳) :
     obtain ⟨x, hx, hyx⟩ := mem_siteNbhd.1 hy
     obtain ⟨X, hX, hxX⟩ := mem_treatedBoxRegion.1 hx
     exact mem_biUnion.2 ⟨X, hX, CubeGrid.mem_meeting_iff_exists_cubeOf_eq.2 ⟨y,
-      mem_siteNbhd.2 ⟨x, (h𝒳 X hX).treatedBox_subset_shrinkSites_two hxX, hyx⟩, rfl⟩⟩
+      mem_siteNbhd.2 ⟨x, (h𝒳 X hX).treatedBox_subset_componentInterior_two hxX, hyx⟩, rfl⟩⟩
 
 /-- **The centre of a field lies in `Y⁻`**, for a domain `Y` which contains every component of `𝒳`
 with which it shares a cube (Core `def:chain-pair`). -/
@@ -135,14 +134,12 @@ theorem labelFieldCentre_subset_shrink (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty 
   -- cube of `y` lie in `X`
   have h : (C.pi n ℓ.ord_le).cubeOf y ∈ Cubes.shrink 1 X := Cubes.mem_shrink.2 fun c hc ↦ by
     by_contra hcX
-    have h₁ := (C.r n ℓ.ord_le).distGE_unionSites_shrink _ 2 x hx ((C.pi n ℓ.ord_le).centre c)
-      (mem_compl.2 fun h ↦ hcX (by
-        simpa using CubeGrid.mem_unionSites.1 ((C.r n ℓ.ord_le).unionSites_inner_subset _ h)))
+    have h₁ := distGE_componentInterior X 2 x hx ((C.pi n ℓ.ord_le).centre c) (mem_compl.2
+      fun h ↦ hcX (by simpa using CubeGrid.mem_unionSites.1 h))
     have h₂ := CubeGrid.near_cubeOf_iff_dinf_centre_le.1 hc
     have h₃ := Blocks.dinf_triangle x y ((C.pi n ℓ.ord_le).centre c)
     rw [Blocks.dinf_comm x y] at h₃
     rw [C.pi_side ℓ.ord_le] at h₂
-    rw [C.r_side] at h₁
     have h₄ : C.M * C.L ^ n ≤ C.M * C.R n * C.L ^ n :=
       Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _))
     have h₅ : 0 < C.M * C.L ^ n := Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)

@@ -22,17 +22,18 @@ fine lattice of the scales, and the value is a `1`-form on this lattice.
   in the chain.
 * `CubeSystem.fieldCubes`: the cubes of the centre and those on which the parameters do not
   vanish.
-* `DomainSeq.cubeField`: `𝓗°(s; 𝔟)` (Core `eq:chain-field`), formed in a frame.
-* `DomainSeq.cubeSourceField`: `𝓗_𝔧(s; 𝔟)`, the function with the source `𝔧`, formed in a frame.
+* `DomainSeq.paramCubeField`: `𝓗°(s; 𝔟)` (Core `eq:chain-field`), formed in a frame.
+* `DomainSeq.paramCubeSourceField`: `𝓗_𝔧(s; 𝔟)`, the function with the source `𝔧`, formed in a
+  frame.
 * `DomainSeq.IsCubeFieldDefined`: the hypotheses of `prop:parameter-field` on the parameters and
   the frame.
 
 ## Main statements
 
-* `DomainSeq.cubeField_eq`, `DomainSeq.cubeSourceField_eq`: the fields depend on the pair on the
-  cubes of `fieldCubes` only, and not on its frame.
-* `DomainSeq.cubeField_apply_eq_zero`, `DomainSeq.cubeSourceField_apply_eq_zero`: they vanish off
-  these cubes.
+* `DomainSeq.paramCubeField_eq`, `DomainSeq.paramCubeSourceField_eq`: the fields depend on the pair
+  on the cubes of `fieldCubes` only, and not on its frame.
+* `DomainSeq.paramCubeField_apply_eq_zero`, `DomainSeq.paramCubeSourceField_apply_eq_zero`: they
+  vanish off these cubes.
 
 ## References
 
@@ -235,14 +236,14 @@ variable (E : ParameterFamilies D.toSeqDom hG C.eM n κ) (A₀ : Finset (C.pi n 
 `1`-form on the fine lattice: the function of the fluctuation with parameters of the sequence `D`,
 less its value at `𝔟 = 0`, with the centre `A₀` and the parameters `s`, at the pair of the frame
 `F`, and formed in this frame. -/
-def cubeField (𝔟 : LBond D.toSeqDom → Mat) : Form1 N C.size :=
+def paramCubeField (𝔟 : LBond D.toSeqDom → Mat) : Form1 N C.size :=
   Form1.cast D.size_eq_N0.symm (E.framedField (D.torusRegion A₀)
     (D.torusCubes (CubeSystem.parameterCubes A₀ s))
     (D.torusParameters s) (F.toQuad D) (F.toGauge D) 𝔟)
 
 /-- **The function `𝓗_𝔧(s; 𝔟)` with the source `𝔧` on the cubes of `π_n`** (Core
 `def:chain-fields`, the third field), as a `1`-form on the fine lattice: no value is subtracted. -/
-def cubeSourceField (𝔧 : Form1 N C.size) (𝔟 : LBond D.toSeqDom → Mat) : Form1 N C.size :=
+def paramCubeSourceField (𝔧 : Form1 N C.size) (𝔟 : LBond D.toSeqDom → Mat) : Form1 N C.size :=
   Form1.cast D.size_eq_N0.symm (E.framedSourceSolution (D.torusRegion A₀)
     (D.torusCubes (CubeSystem.parameterCubes A₀ s))
     (D.torusParameters s) (F.toQuad D) (F.toGauge D)
@@ -250,8 +251,14 @@ def cubeSourceField (𝔧 : Form1 N C.size) (𝔟 : LBond D.toSeqDom → Mat) : 
 
 /-- **The parameters and the frame are those of Core `prop:parameter-field`**, for parameters which
 live on the cubes of `B`: `|s| < exp κ` off the centre, the entries of the frame have values in
-`𝔤ᶜ`, and the quadruple of the frame is admissible on the cubes of the field.  That the frames of
-the chain have admissible quadruples is `lem:frame-admissible`, `lem:glued-admissible`. -/
+`𝔤ᶜ`, and the quadruple of the frame is admissible on the cubes of the field.
+
+* **The admissibility** `adm` is a hypothesis on the frames of the chain.  For the first field,
+  whose frame is the argument `(𝐔, 𝐉)` itself, it is `lem:argument-admissible`(i) with `Y^♯ = Y⁻`;
+  for the second and the third it is `lem:frame-admissible` and `lem:glued-admissible`.
+* **The values off the cubes.**  The conditions on the values of `K`, `ψ` and `p` are on the whole
+  lattice, but the field reads the frame on its cubes only (`DomainSeq.paramCubeField_eq`).  A frame
+  which is given on a domain is extended off it by any entries of this kind, for example by zero. -/
 structure IsCubeFieldDefined (B : Finset (C.pi n hn).Idx) : Prop where
   /-- The parameters live on the cubes of `B`, and are bounded by `exp κ`. -/
   parameters : CubeSystem.IsCubeParameters κ A₀ B s
@@ -291,25 +298,25 @@ variable {D} {E : ParameterFamilies D.toSeqDom hG C.eM n κ} {A₀ B B' : Finset
   {s s' : (C.pi n hn).Idx → ℂ} {F F' : PairFrame N C.size} {𝔧 𝔧' : Form1 N C.size}
   {𝔟 𝔟' : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ}
 
-private theorem region_eq (E : ParameterFamilies D.toSeqDom hG C.eM n κ) :
-    E.region (D.torusRegion A₀) (D.torusCubes (CubeSystem.parameterCubes A₀ s)) =
+private theorem region_eq : ParameterFamilies.region D.toSeqDom C.eM n (D.torusRegion A₀)
+      (D.torusCubes (CubeSystem.parameterCubes A₀ s)) =
       D.torusRegion (CubeSystem.fieldCubes A₀ s) :=
   D.torusRegion_fieldCubes.symm
 
 /-- **The field vanishes off its cubes** (Core `prop:parameter-field`(iii)). -/
-theorem cubeField_apply_eq_zero {x : Site C.size}
+theorem paramCubeField_apply_eq_zero {x : Site C.size}
     (hx : x ∉ (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s)) (μ : Fin 4) :
-    D.cubeField E A₀ s F 𝔟 μ x = 0 := by
-  rw [cubeField, Form1.cast_apply_eq]
+    D.paramCubeField E A₀ s F 𝔟 μ x = 0 := by
+  rw [paramCubeField, Form1.cast_apply_eq]
   refine ParameterFamilies.framedField_apply_eq_zero (fun h ↦ hx ?_) μ
   rw [region_eq, D.ef_mem_torusRegion] at h
   simpa using h
 
 /-- **The function with a source vanishes off its cubes** (Core `prop:parameter-field`(iii)). -/
-theorem cubeSourceField_apply_eq_zero {x : Site C.size}
+theorem paramCubeSourceField_apply_eq_zero {x : Site C.size}
     (hx : x ∉ (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s)) (μ : Fin 4) :
-    D.cubeSourceField E A₀ s F 𝔧 𝔟 μ x = 0 := by
-  rw [cubeSourceField, Form1.cast_apply_eq]
+    D.paramCubeSourceField E A₀ s F 𝔧 𝔟 μ x = 0 := by
+  rw [paramCubeSourceField, Form1.cast_apply_eq]
   refine ParameterFamilies.framedSourceSolution_apply_eq_zero (fun h ↦ hx ?_) μ
   rw [region_eq, D.ef_mem_torusRegion] at h
   simpa using h
@@ -319,7 +326,7 @@ private theorem ySigma_eq :
         (D.torusCubes (CubeSystem.parameterCubes A₀ s)) =
       {x | x.cast D.size_eq_N0.symm ∈ (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s)} := by
   ext x
-  rw [YSigma, ← D.torusRegion_fieldCubes]
+  rw [ParameterFamilies.ySigma_eq, region_eq]
   exact D.ef_mem_torusRegion
 
 private theorem gridIndex_of_mem {c : Tor (ellT D.toSeqDom.L D.toSeqDom.mT)}
@@ -372,7 +379,7 @@ theorem _root_.CoreLean.WilsonLoop.PairFrame.AgreeOn.areFramesOn {X : Finset (Si
 /-- The first end of a bond of the layers lies in the cubes of the field, if it lies in its
 region. -/
 private theorem centre_mem_of_mem_region {c : LBond D.toSeqDom}
-    (hc : c.val.2.1 ∈ E.region (D.torusRegion A₀)
+    (hc : c.val.2.1 ∈ ParameterFamilies.region D.toSeqDom C.eM n (D.torusRegion A₀)
       (D.torusCubes (CubeSystem.parameterCubes A₀ s))) :
     (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈
       (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s) := by
@@ -384,18 +391,18 @@ after `def:chain-fields`: it "depends on the pair in the union of `σ` and of th
 `prop:parameter-field`(iv), (vi)): it is the same for two frames of one pair on the cubes of the
 centre and of the parameters, for the same parameters and the same data at the bonds of the layers
 which begin in these cubes. -/
-theorem cubeField_eq (h : D.IsCubeFieldDefined E A₀ s F B) (h' : D.IsCubeFieldDefined E A₀ s' F' B')
-    (hs : ∀ i ∉ A₀, s i = s' i)
+theorem paramCubeField_eq (h : D.IsCubeFieldDefined E A₀ s F B)
+    (h' : D.IsCubeFieldDefined E A₀ s' F' B') (hs : ∀ i ∉ A₀, s i = s' i)
     (hF : PairFrame.AgreeOn G ((C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s)) F F')
     (hbb : ∀ c : LBond D.toSeqDom, (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈
       (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s) → 𝔟 c = 𝔟' c)
     (h𝔟 : D.IsSmallCubeData E A₀ s F 16 𝔟) (h𝔟' : D.IsSmallCubeData E A₀ s' F' 1 𝔟') :
-    D.cubeField E A₀ s F 𝔟 = D.cubeField E A₀ s' F' 𝔟' := by
+    D.paramCubeField E A₀ s F 𝔟 = D.paramCubeField E A₀ s' F' 𝔟' := by
   have hc := CubeSystem.parameterCubes_congr hs
   have h₁ := h'.isDefinedAt
   unfold IsSmallCubeData at h𝔟 h𝔟'
   rw [← hc] at h₁ h𝔟'
-  rw [cubeField, cubeField, ← hc]
+  rw [paramCubeField, paramCubeField, ← hc]
   refine congrArg _ (ParameterFamilies.framedField_eq h.isDefinedAt h₁ ?_
     (fun c hc ↦ hs _ (gridIndex_of_mem hc)) (fun c hc ↦ hbb c ?_) h𝔟 h𝔟')
   · rw [ySigma_eq]
@@ -406,19 +413,19 @@ theorem cubeField_eq (h : D.IsCubeFieldDefined E A₀ s F B) (h' : D.IsCubeField
 `def:chain-fields` with `prop:parameter-field`(iv), (vii)): it is the same for two frames of one
 pair on the cubes of the centre and of the parameters, for the same parameters, and the same data
 and source there. -/
-theorem cubeSourceField_eq (h : D.IsCubeFieldDefined E A₀ s F B)
+theorem paramCubeSourceField_eq (h : D.IsCubeFieldDefined E A₀ s F B)
     (h' : D.IsCubeFieldDefined E A₀ s' F' B') (hs : ∀ i ∉ A₀, s i = s' i)
     (hF : PairFrame.AgreeOn G ((C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s)) F F')
     (hj : ∀ μ, ∀ x ∈ (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s), 𝔧 μ x = 𝔧' μ x)
     (hbb : ∀ c : LBond D.toSeqDom, (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈
       (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s) → 𝔟 c = 𝔟' c)
     (h𝔟 : D.IsSmallCubeSource E A₀ s F 16 𝔧 𝔟) (h𝔟' : D.IsSmallCubeSource E A₀ s' F' 1 𝔧' 𝔟') :
-    D.cubeSourceField E A₀ s F 𝔧 𝔟 = D.cubeSourceField E A₀ s' F' 𝔧' 𝔟' := by
+    D.paramCubeSourceField E A₀ s F 𝔧 𝔟 = D.paramCubeSourceField E A₀ s' F' 𝔧' 𝔟' := by
   have hc := CubeSystem.parameterCubes_congr hs
   have h₁ := h'.isDefinedAt
   unfold IsSmallCubeSource at h𝔟 h𝔟'
   rw [← hc] at h₁ h𝔟'
-  rw [cubeSourceField, cubeSourceField, ← hc]
+  rw [paramCubeSourceField, paramCubeSourceField, ← hc]
   refine congrArg _ (ParameterFamilies.framedSourceSolution_eq h.isDefinedAt h₁ ?_
     (fun c hc ↦ hs _ (gridIndex_of_mem hc)) (fun μ x hx ↦ ?_)
     (fun c hc ↦ hbb c (centre_mem_of_mem_region hc)) h𝔟 h𝔟')

@@ -221,7 +221,12 @@ fields `f` of the term and three forms, for the cutoffs `φ` of the coupling fun
 the label (`invCouplingSq`):
 `-A(g''_n(·)⁻²χ_𝖻, c₁) + g_n⁻² A(χ_𝖻, c₃^full) + g_n⁻² A(ζ_X, U^r_0[𝐔]) - g_n⁻² A(ζ_X, U_{n,X})`,
 `χ_𝖻` the indicator of the plaquettes based in the inner part of `X`.  It has the meaning of the
-text where the four configurations have it (see the module docstring). -/
+text where the four configurations have it (see the module docstring).
+
+It depends on the centre `𝒵`.  The Core fixes the centres (`def:chain-pair`, the last paragraph):
+the regular data of each minimiser is that of the same configuration at the real part `(U, J(U))` of
+the pair, at `𝐇₁ = 𝐇₂ = 𝐇₃ = 0` and the same fields of the term.  Here `𝒵` is any centre; that the
+value is the same for two centres whose polydiscs contain the data is not proved. -/
 def AreSmallOld.wilsonPart (U : Config N C.size)
     (f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G)
     (H₁ H₂ H₃ : Form1 N C.size) : ℂ :=

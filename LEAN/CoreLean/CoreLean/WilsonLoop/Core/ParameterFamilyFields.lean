@@ -71,15 +71,20 @@ local notation "Row" => LBond T → Mat
 
 /-! ### The functions -/
 
+variable (T m n) in
+/-- **The set `Y_c ∪ ⋃σ`** of the centre and of the cubes of `σ` (Core
+`def:parameter-operators`(i)): its sites are `Y(σ)` (`ParameterFamilies.ySigma_eq`). -/
+def region (Yc : Set Torus) (σ : Finset Torus) : Set Torus :=
+  Yc ∪ ⋃ c ∈ (σ : Set Torus), cell (piSide (S := T) m n) c
+
+/-- The sites of the set `Y_c ∪ ⋃σ` are `Y(σ)`. -/
+theorem ySigma_eq (Yc : Set Torus) (σ : Finset Torus) :
+    YSigma (S := T) m n Yc σ = T.ef ⁻¹' region T m n Yc σ := rfl
+
 section Defs
 
 variable (E : ParameterFamilies T hG m n κ) (Yc : Set (Tor (ellT T.L T.mT)))
   (σ : Finset (Tor (ellT T.L T.mT))) (s : Tor (ellT T.L T.mT) → ℂ) (Φ : Quad T N)
-
-/-- **The set `Y_c ∪ ⋃σ`** of the centre and of the cubes of `σ` (Core
-`def:parameter-operators`(i)): its sites are `Y(σ)`. -/
-def region (_ : ParameterFamilies T hG m n κ) (Yc : Set Torus) (σ : Finset Torus) : Set Torus :=
-  Yc ∪ ⋃ c ∈ (σ : Set Torus), cell (piSide (S := T) m n) c
 
 /-- **The triple of the operators with parameters** `(H(s), H₀(s), G̃(s))` on `Z(σ)` (Core
 `def:parameter-operators`(ii)), for the parameters `s` on `σ`, zero on the other cubes. -/
@@ -100,7 +105,9 @@ def sourceSolution (𝔧 : Fine) (𝔟 : Row) :
     (extendParam σ fun c ↦ s c) Φ (rowsOf _ 𝔟) (E.force Yc σ s Φ 𝔧)
 
 /-- **The function of the fluctuation with parameters** `𝓗(s; 𝔟)` (Core
-`def:parameter-operators`(ii)). -/
+`def:parameter-operators`(ii)).  It is the function of the families `E`; it is that of the Core,
+with the operators `H(s)`, `H₀(s)`, `G̃(s)`, for families with
+`LocalisationWalkConstants.IsSupplied`. -/
 def solution (𝔟 : Row) : retainedTripleFineSpace hG (ZSigma E.hD m n Yc σ) :=
   E.sourceSolution Yc σ s Φ Φ.J 𝔟
 
@@ -157,20 +164,23 @@ theorem _root_.CoreLean.WalkFamilies.Quad.move_zero_eq (Φ : Quad T N) :
 
 /-! ### The support -/
 
+variable {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} {Ω : Set (Tor (ellT T.L T.mT))}
+  {hD : GridDirichlet T hM hR Ω}
+
 /-- The points of `Z(σ)` lie in `Y_c ∪ ⋃σ`. -/
-theorem zSigma_subset_region : ZSigma E.hD m n Yc σ ⊆ E.region Yc σ := by
+theorem zSigma_subset_region : ZSigma hD m n Yc σ ⊆ region T m n Yc σ := by
   rintro _ ⟨q, -, hq, x, hx, rfl⟩
   exact hq (enl_mono q (by norm_num) hx)
 
 /-- A form on `Z(σ)` vanishes on the bonds which begin off `Y(σ)`. -/
 theorem apply_eq_zero_of_notMem_region
-    (A : retainedTripleFineSpace hG (ZSigma E.hD m n Yc σ)) {x : Site (SequenceAverages.N0 T)}
-    (hx : T.ef x ∉ E.region Yc σ) (μ : Fin 4) : A.val μ x = 0 := by
+    (A : retainedTripleFineSpace hG (ZSigma hD m n Yc σ)) {x : Site (SequenceAverages.N0 T)}
+    (hx : T.ef x ∉ region T m n Yc σ) (μ : Fin 4) : A.val μ x = 0 := by
   by_contra h
   exact hx (zSigma_subset_region (space_ne_zero_mem A h))
 
-private theorem formP_region (A : retainedTripleFineSpace hG (ZSigma E.hD m n Yc σ)) :
-    formP (E.region Yc σ) A.val = A.val := by
+private theorem formP_region (A : retainedTripleFineSpace hG (ZSigma hD m n Yc σ)) :
+    formP (region T m n Yc σ) A.val = A.val := by
   funext μ x
   unfold formP
   split
@@ -179,11 +189,11 @@ private theorem formP_region (A : retainedTripleFineSpace hG (ZSigma E.hD m n Yc
 
 /-- **The function `𝓗_𝔧(s; 𝔟)` vanishes off `Y(σ)`** (Core `prop:parameter-field`(iii)). -/
 theorem sourceSolution_apply_eq_zero {x : Site (SequenceAverages.N0 T)}
-    (hx : T.ef x ∉ E.region Yc σ) (μ : Fin 4) : (E.sourceSolution Yc σ s Φ 𝔧 𝔟).val μ x = 0 :=
+    (hx : T.ef x ∉ region T m n Yc σ) (μ : Fin 4) : (E.sourceSolution Yc σ s Φ 𝔧 𝔟).val μ x = 0 :=
   apply_eq_zero_of_notMem_region _ hx μ
 
 /-- **The function `𝓗°(s; 𝔟)` vanishes off `Y(σ)`** (Core `prop:parameter-field`(iii)). -/
-theorem field_apply_eq_zero {x : Site (SequenceAverages.N0 T)} (hx : T.ef x ∉ E.region Yc σ)
+theorem field_apply_eq_zero {x : Site (SequenceAverages.N0 T)} (hx : T.ef x ∉ region T m n Yc σ)
     (μ : Fin 4) : E.field Yc σ s Φ 𝔟 μ x = 0 := by
   rw [field, Pi.sub_apply, Pi.sub_apply, apply_eq_zero_of_notMem_region _ hx,
     apply_eq_zero_of_notMem_region _ hx, sub_zero]
@@ -211,11 +221,12 @@ theorem IsSmallData.zero {a : ℝ} (ha : 0 ≤ a) (h : E.IsSmallData Yc σ a �
     refine le_trans (mul_le_mul_of_nonneg_left ?_ (by positivity)) h.le
     exact norm_zero_le _ 𝔟
 
-private theorem splitBy_region : SplitBy (hD := E.hD) (RW := E.RW) (YSigma (S := T) m n Yc σ)
-    (T.ef ⁻¹' E.region Yc σ) := fun _ _ _ _ h ↦ Or.inl h
+private theorem splitBy_region {RW : ℕ} : SplitBy (hD := hD) (RW := RW) (YSigma (S := T) m n Yc σ)
+    (T.ef ⁻¹' region T m n Yc σ) := fun _ _ _ _ h ↦ Or.inl h
 
-private theorem rowsOf_congr (h : ∀ c : LBond T, c.val.2.1 ∈ E.region Yc σ → 𝔟 c = 𝔟' c) :
-    rowsOf (ZSigma E.hD m n Yc σ) 𝔟 = rowsOf (ZSigma E.hD m n Yc σ) 𝔟' :=
+omit [NeZero N] in
+private theorem rowsOf_congr (h : ∀ c : LBond T, c.val.2.1 ∈ region T m n Yc σ → 𝔟 c = 𝔟' c) :
+    rowsOf (ZSigma hD m n Yc σ) 𝔟 = rowsOf (ZSigma hD m n Yc σ) 𝔟' :=
   funext fun c ↦ h _ (zSigma_subset_region c.prop)
 
 /-- **The function `𝓗(s; 𝔟)` depends on the quadruple on `Y(σ)` only**, on the parameters of `σ`,
@@ -223,11 +234,11 @@ and on the data at the bonds which begin in `Y(σ)` (Core `prop:parameter-field`
 theorem solution_congr (h : E.IsDefinedAt Yc σ s Φ) (h' : E.IsDefinedAt Yc σ s' Φ')
     (hΦ : Φ.EqOn Φ' (YSigma (S := T) m n Yc σ)) (hs : ∀ c ∈ σ, s c = s' c)
     (h𝔟 : E.IsSmallData Yc σ 1 𝔟) (h𝔟' : E.IsSmallData Yc σ 1 𝔟')
-    (hbb : ∀ c : LBond T, c.val.2.1 ∈ E.region Yc σ → 𝔟 c = 𝔟' c) :
+    (hbb : ∀ c : LBond T, c.val.2.1 ∈ region T m n Yc σ → 𝔟 c = 𝔟' c) :
     (E.solution Yc σ s Φ 𝔟).val = (E.solution Yc σ s' Φ' 𝔟').val := by
   have hc := E.pf Yc σ h.cells Φ.U (fun c ↦ s c) _ h.lie h.skew
   rw [Quad.move_zero_eq] at hc
-  have h4 := (hc h.adm fun c ↦ h.norm_lt c c.prop).2.2.2.1 (E.region Yc σ) Φ'.U (fun c ↦ s' c) _
+  have h4 := (hc h.adm fun c ↦ h.norm_lt c c.prop).2.2.2.1 (region T m n Yc σ) Φ'.U (fun c ↦ s' c) _
     h'.lie h'.skew
   rw [Quad.move_zero_eq] at h4
   have h5 := h4 h'.adm (fun c ↦ h'.norm_lt c c.prop) splitBy_region hΦ
@@ -241,7 +252,7 @@ theorem solution_congr (h : E.IsDefinedAt Yc σ s Φ) (h' : E.IsDefinedAt Yc σ 
 theorem field_congr (h : E.IsDefinedAt Yc σ s Φ) (h' : E.IsDefinedAt Yc σ s' Φ')
     (hΦ : Φ.EqOn Φ' (YSigma (S := T) m n Yc σ)) (hs : ∀ c ∈ σ, s c = s' c)
     (h𝔟 : E.IsSmallData Yc σ 1 𝔟) (h𝔟' : E.IsSmallData Yc σ 1 𝔟')
-    (hbb : ∀ c : LBond T, c.val.2.1 ∈ E.region Yc σ → 𝔟 c = 𝔟' c) :
+    (hbb : ∀ c : LBond T, c.val.2.1 ∈ region T m n Yc σ → 𝔟 c = 𝔟' c) :
     E.field Yc σ s Φ 𝔟 = E.field Yc σ s' Φ' 𝔟' := by
   rw [field, field, solution_congr h h' hΦ hs h𝔟 h𝔟' hbb,
     solution_congr h h' hΦ hs (h𝔟.zero zero_le_one) (h𝔟'.zero zero_le_one) fun _ _ ↦ rfl]
@@ -264,12 +275,12 @@ private theorem IsDefinedAt.green_apply (h : E.IsDefinedAt Yc σ s Φ)
 `lem:walk-expansion-parameters`, `prop:parameter-field`(iv)). -/
 theorem force_congr (h : E.IsDefinedAt Yc σ s Φ) (h' : E.IsDefinedAt Yc σ s' Φ')
     (hΦ : Φ.EqOn Φ' (YSigma (S := T) m n Yc σ)) (hs : ∀ c ∈ σ, s c = s' c)
-    (hj : ∀ μ x, T.ef x ∈ E.region Yc σ → 𝔧 μ x = 𝔧' μ x) :
+    (hj : ∀ μ x, T.ef x ∈ region T m n Yc σ → 𝔧 μ x = 𝔧' μ x) :
     E.force Yc σ s Φ 𝔧 = E.force Yc σ s' Φ' 𝔧' := by
   have hg : retainedTripleCompress hG (ZSigma E.hD m n Yc σ) 𝔧 =
       retainedTripleCompress hG (ZSigma E.hD m n Yc σ) 𝔧' := by
     refine Subtype.ext (funext fun μ ↦ funext fun x ↦ ?_)
-    by_cases hx : T.ef x ∈ E.region Yc σ
+    by_cases hx : T.ef x ∈ region T m n Yc σ
     · change (SequenceOperators.bondsOf _ μ).indicator (fun y ↦ piProj hG (𝔧 μ y)) x =
         (SequenceOperators.bondsOf _ μ).indicator (fun y ↦ piProj hG (𝔧' μ y)) x
       simp only [Set.indicator, hj μ x hx]
@@ -285,13 +296,13 @@ theorem force_congr (h : E.IsDefinedAt Yc σ s Φ) (h' : E.IsDefinedAt Yc σ s' 
 and on the data and the source there (Core `prop:parameter-field`(iv), (vii)). -/
 theorem sourceSolution_congr (h : E.IsDefinedAt Yc σ s Φ) (h' : E.IsDefinedAt Yc σ s' Φ')
     (hΦ : Φ.EqOn Φ' (YSigma (S := T) m n Yc σ)) (hs : ∀ c ∈ σ, s c = s' c)
-    (hj : ∀ μ x, T.ef x ∈ E.region Yc σ → 𝔧 μ x = 𝔧' μ x)
+    (hj : ∀ μ x, T.ef x ∈ region T m n Yc σ → 𝔧 μ x = 𝔧' μ x)
     (h𝔟 : E.IsSmallSource Yc σ s Φ 1 𝔧 𝔟) (h𝔟' : E.IsSmallSource Yc σ s' Φ' 1 𝔧' 𝔟')
-    (hbb : ∀ c : LBond T, c.val.2.1 ∈ E.region Yc σ → 𝔟 c = 𝔟' c) :
+    (hbb : ∀ c : LBond T, c.val.2.1 ∈ region T m n Yc σ → 𝔟 c = 𝔟' c) :
     (E.sourceSolution Yc σ s Φ 𝔧 𝔟).val = (E.sourceSolution Yc σ s' Φ' 𝔧' 𝔟').val := by
   have hc := E.pf Yc σ h.cells Φ.U (fun c ↦ s c) _ h.lie h.skew
   rw [Quad.move_zero_eq] at hc
-  have h4 := (hc h.adm fun c ↦ h.norm_lt c c.prop).2.2.2.2.2.2.1.2.2.2.1 (E.region Yc σ) Φ'.U
+  have h4 := (hc h.adm fun c ↦ h.norm_lt c c.prop).2.2.2.2.2.2.1.2.2.2.1 (region T m n Yc σ) Φ'.U
     (fun c ↦ s' c) _ h'.lie h'.skew
   rw [Quad.move_zero_eq] at h4
   have h5 := h4 h'.adm (fun c ↦ h'.norm_lt c c.prop) splitBy_region hΦ
