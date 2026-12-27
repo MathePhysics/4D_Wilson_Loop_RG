@@ -138,7 +138,8 @@ with the following property.  In the setting of `prop:box-pair` at `ε`, with `C
 
 `prop:box-pair`(iv) at `ε` bounds the quotient by `C₂₄M⁷ε`; the factor `r_⋄/ε` is the lemma of
 Schwarz along `t ↦ e^{it𝔠}V`, `|t| < ε/r_⋄`.  The proposition cannot be applied at `r_⋄` in place of
-`ε`, since the plaquettes of `V` are at most `ε` only. -/
+`ε`, since the plaquettes of `V` are at most `ε` only.  This repairs the step `m = N` in the proof
+of `lem:label-data-complex`, where the Core applies (iv) at `r_⋄` outside its hypothesis. -/
 theorem MinimiserConstants.IsBoxPairConstants.exists_isMoveOn_boxPairReferenceAt
     (hbox : K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀ c₁₄ C₂₄) (hC₂₄ : 0 ≤ C₂₄) :
     ∃ c : ℝ, 0 < c ∧ ∀ (C : CubeSystem) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G),

@@ -327,6 +327,9 @@ theorem norm_lieForm_stageScaledCoordinate_le_δ' (hκ : 0 < 𝔫.κs) (hκ' : �
   refine (mul_le_mul_of_nonneg_left (norm_sub_one_le_of_stageDeviationTest_ne_zero hκ hκ' h hb)
     (by positivity)).trans_eq (by ring)
 
+@[deprecated norm_lieForm_stageScaledCoordinate_le_δ' (since := "2026-12-26")]
+alias norm_lieForm_stageScaledCoordinate_le_mul := norm_lieForm_stageScaledCoordinate_le_δ'
+
 /-- **`g_j ‖B_j‖_∞ ≤ a_8/4`** (Core, the proof of `lem:stage-coordinates`(ii)), where
 `χ'_j ≠ 0`, for `δ'_j ≤ a_8/(5π)` (`norm_lieForm_stageScaledCoordinate_le_δ'`). -/
 theorem norm_lieForm_stageScaledCoordinate_le (hκ : 0 < 𝔫.κs) (hκ' : 𝔫.κs ≤ 1 / 4)

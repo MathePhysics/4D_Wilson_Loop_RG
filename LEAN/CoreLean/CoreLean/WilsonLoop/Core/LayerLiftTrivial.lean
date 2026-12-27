@@ -12,10 +12,10 @@ composite spread, and the lift `I_c` of a datum on a bond `c` of the layers is
 `SequenceAverages.layerLift`.  So the averages of `I_c Z` at `U = 1` are those of
 `Core/SequenceBondAverageOnto.lean`.
 
-With this we show that the sentence "The composition `I_c` thus satisfies `Q_c I_c Z = 1_c Z`" of
-Core `def:chain-fields` needs a condition on `c`.  Let `Ω_{j+1}` be neither empty nor the whole
-torus.  Then there is a bond `c'` of `T^{(j+1)}` with one end in `Ω_{j+1}` and one outside.  By the
-separation `eq:separation` it has no end in `Ω_{j+2}`, so that it is a bond of the layer `j + 1`,
+This shows why Core `def:chain-fields` restricts `Q I_c Z = 1_c Z` to the contributing bonds
+of layer `h`, whose blocks miss those of all coarser bonds.  Indeed, let `Ω_{j+1}` be neither empty
+nor the whole torus.  Then there is a bond `c'` of `T^{(j+1)}` with one end in `Ω_{j+1}` and one
+outside.  By `eq:separation` it has no end in `Ω_{j+2}`, so it is a bond of the layer `j + 1`,
 and the centre of the block of its outer end lies in `Ω_j`.  The bond `c` of `T^{(j)}` from this
 centre in the direction of `c'` is then a bond of the layer `j` in the blocks of `c'`, and the
 average of `I_c Z` at `c'` is not `0`.  The outer part of the cut sequence (Core
@@ -182,9 +182,9 @@ theorem bondLift_one (c : LBond S) : bondLift (N := N) S 1 c = layerLift S c := 
 /-! ### The condition on the coarser bonds -/
 
 /-- **`Q I_c Z = 1_c Z` fails for a bond `c` in the blocks of a bond `c'` of the next layer** (Core,
-`def:chain-fields`, where it is stated for every bond `c`): at `U = 1` the average at a bond `c'` in
-the direction of `c` does not vanish on `I_c Z`, `Z ≠ 0`.  Such pairs occur at the
-boundary of every domain (`exists_inBlocks_of_nonempty_compl`). -/
+`def:chain-fields` excludes such pairs).  At `U = 1` the average at a bond `c'` in the direction of
+`c` does not vanish on `I_c Z`, `Z ≠ 0`.  Such pairs occur at the boundary of a nonempty proper
+domain (`exists_inBlocks_of_nonempty_compl`). -/
 theorem Qseq_one_bondLift_ne_zero {c c' : LBond S} (hj : c'.1.1 = c.1.1 + 1)
     (hμ : c'.1.2.2 = c.1.2.2) (hcc' : InBlocks S c c') {Z : Mat} (hZ : Z ≠ 0) :
     Qseq S (fun _ ↦ True) logM 1 (bondLift S 1 c Z) c' ≠ 0 := by
@@ -289,9 +289,9 @@ theorem exists_inBlocks_of_nonempty_compl (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) {
   exact h1.1
 
 /-- **`Q I_c Z = 1_c Z` fails for some bond `c` in every sequence with a domain `Ω_{j+1}` which is
-neither empty nor the whole torus** (Core, `def:chain-fields`, "The composition `I_c` thus
-satisfies `Q_c I_c Z = 1_c Z`"), at `U = 1`: the average of `I_c Z` is not `0` at a bond of the
-layer `j + 1`.  The sequences of the construction have `RM ≥ 4L`, since `M_c ≥ L`. -/
+neither empty nor the whole torus**, if we drop the restriction on `c` in Core `def:chain-fields`.
+At `U = 1` the average of `I_c Z` for `Z ≠ 0` is nonzero at a bond of layer `j + 1`.  The
+sequences of the construction have `RM ≥ 4L`, since `M_c ≥ L`. -/
 theorem exists_Qseq_one_bondLift_ne_zero (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) {j : ℕ}
     (hj : j < S.k) (hΩ : (S.Ω (j + 1)).Nonempty) (hΩ' : (S.Ω (j + 1))ᶜ.Nonempty) :
     ∃ c c' : LBond S, c.1.1 = j ∧ c'.1.1 = j + 1 ∧ ∀ Z : Mat, Z ≠ 0 →
