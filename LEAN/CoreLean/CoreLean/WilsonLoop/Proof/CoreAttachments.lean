@@ -709,6 +709,10 @@ theorem coreAttachments : True := by
   -- eq:last-tests-near)
   have _ := @Label.IsSmallOld.LastStageReference.lastStageNear
   have _ := @Label.IsSmallOld.LastStageNear.plaqDev_le_three_quarters
+  -- the last stage against the thresholds of the cascade (prop:last-tests, "The thresholds")
+  have _ := @Label.IsBoxTested.plaqDev_boxMinimiserAt_le
+  have _ := @Label.IsSmallOld.LastStageReference.lastStagePlaquettes
+  have _ := @Label.IsSmallOld.LastStagePlaquettes.cascadeFunction_eq_one
   trivial
 
 end CoreLean.WilsonLoop
