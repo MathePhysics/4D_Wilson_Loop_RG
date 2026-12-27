@@ -167,16 +167,16 @@ variable [CompactSpace G.carrier] [NeZero N] {hX hL 𝔫} {a : ℝ} {W : Data G 
   {F : GField G C.size} {r : ℝ} {L eMc : ℕ} {K : MinimiserConstants G r L}
   {hr : G.IsLogRadius r} {hG : G.LieInput} {Cs cs : ℝ}
 
-/-- The configuration `U''` of the last stage is critical on `X` for its data, and in the axial
-gauge (Core, `thm:minimiser`, `lem:label-data-real`). -/
-theorem isCritical_localMinimiser (hS : 𝔫.MinimiserSetting K hr hG eMc)
-    (ha : a ≤ K.a₁v) (hW : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
+/-- The local minimal configuration of a stage is critical on `X` for its data, and in the axial
+gauge (Core, `thm:minimiser`, `lem:label-data-real`); for the last stage it is `U''`. -/
+theorem isCritical_localMinimiser {m : ℕ} (hS : 𝔫.MinimiserSetting K hr hG eMc)
+    (ha : a ≤ K.a₁v) (hW : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m)
       ((C.pi n ℓ.ord_le).unionSites X) W a) :
-    IsCritical 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
-        𝔫.cubeTest.hG 𝔫.cubeTest.a₀v W (hX.localMinimiser hL 𝔫 P.depth W) ∧
-      (hX.stageLocalSeq hL 𝔫 P.depth).IsAxialGaugeOn ((C.pi n ℓ.ord_le).unionSites X) 𝔫.𝔱
-        𝔫.cubeTest.hr W (hX.localMinimiser hL 𝔫 P.depth W) := by
-  have H := hS.minimiserHyp_stageLocalSeq hX hL P.depth
+    IsCritical 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+        𝔫.cubeTest.hG 𝔫.cubeTest.a₀v W (hX.localMinimiser hL 𝔫 m W) ∧
+      (hX.stageLocalSeq hL 𝔫 m).IsAxialGaugeOn ((C.pi n ℓ.ord_le).unionSites X) 𝔫.𝔱
+        𝔫.cubeTest.hr W (hX.localMinimiser hL 𝔫 m W) := by
+  have H := hS.minimiserHyp_stageLocalSeq hX hL m
   have hreg := hW.mono (ha.trans hS.a₁v_eq.ge)
   rw [localMinimiser, H.toMinimiserUniquenessHyp.measurableAxialMinimiser_eq]
   exact ⟨H.minimalOrbit.isCritical_of_isMinimal H.a₁v_nonneg le_rfl hreg

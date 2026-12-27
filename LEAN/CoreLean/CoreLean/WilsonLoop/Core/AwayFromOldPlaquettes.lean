@@ -35,6 +35,8 @@ In the namespace `CoreLean.WilsonLoop.Label.IsSmallOld`:
   `eq:last-tests-away` before the exponential is bounded.
 * `LastStageReference.plaqDev_le`: the bound of the plaquettes of `U''` from one of those of
   `U^♮_0`, as in `eq:wilson-base-plaquettes`.
+* `LastStageReference.plaqDev_le_of_subset_stageLocalSeq_Ω`: the same bound up to the complement of
+  `X`, `lem:label-data-real`(ii) for the last stage.
 * `LastStageReference.abs_action_sub_le`: **the comparison of the actions** with a weight, the step
   (2) of the proof of `prop:wilson-terms`.
 
@@ -125,9 +127,25 @@ theorem bc_boxHoleSeq_mem_siteNbhd {x : Site C.size}
       ((isUnion_oldNbhd hX.oldOrder_lt 2).of_dvd ((C.cells_side_dvd_cells _ hhk
         (Nat.le_succ _)).trans (C.cells_side_dvd_r _))) hsc).1 h
 
+/-- **The distance of a plaquette from the boundary bonds** (Core, the proof of
+`lem:last-tests-supports`(iii)): at least `½ L M R_{h+1}` from the centre of the block of a point
+within the distance `1` of the complement of `W_h^{∼2}` to the ends of a boundary bond in
+`boxHoleRim`. -/
+theorem half_mul_le_siteDist_bc_boxHoleSeq {x : Site C.size}
+    (hx : x ∈ siteNbhd (ℓ.oldNbhd X (P.oldOrder n) 2)ᶜ 1) {i : ℕ} {hi : i ≤ C.k}
+    {b : Fin 4 × Site (C.cellNum i)}
+    (hb : C.IsBoundaryBond ((P.oldOrder_le n).trans ℓ.ord_le)
+      (ℓ.boxHoleRim P.toOperationParams X 𝔫.cubeTest.eMc) hi b) {y : Site (C.cellNum i)}
+    (hy : y ∈ bondEnds b) :
+    (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) / 2 ≤ (hX.boxHoleSeq hL 𝔫).siteDist
+      (SmallFieldBlocks.bc (hX.boxHoleSeq hL 𝔫).toDomSeq x) ((C.cells i hi).centre y) := by
+  refine hX.half_mul_le_siteDist_boxHoleSeq hL 𝔫 (hX.bc_boxHoleSeq_mem_siteNbhd hL 𝔫 hx) ?_
+  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb.mem_bondsWithin
+  rcases mem_bondEnds.1 hy with rfl | rfl
+  exacts [h₁, h₂]
+
 /-- **The distance of a plaquette from the boundary bonds** (Core, `lem:last-tests-supports`(iii)):
-at least `½ M R_h` from the centre of the block of a point within the distance `1` of the complement
-of `W_h^{∼2}` to the ends of a boundary bond in `boxHoleRim`. -/
+at least `½ M R_h`, as in `half_mul_le_siteDist_bc_boxHoleSeq`. -/
 theorem le_siteDist_bc_boxHoleSeq {x : Site C.size}
     (hx : x ∈ siteNbhd (ℓ.oldNbhd X (P.oldOrder n) 2)ᶜ 1) {i : ℕ} {hi : i ≤ C.k}
     {b : Fin 4 × Site (C.cellNum i)}
@@ -136,10 +154,7 @@ theorem le_siteDist_bc_boxHoleSeq {x : Site C.size}
     (hy : y ∈ bondEnds b) :
     (C.M * C.R (P.oldOrder n) : ℝ) / 2 ≤ (hX.boxHoleSeq hL 𝔫).siteDist
       (SmallFieldBlocks.bc (hX.boxHoleSeq hL 𝔫).toDomSeq x) ((C.cells i hi).centre y) := by
-  refine hX.le_siteDist_boxHoleSeq hL 𝔫 (hX.bc_boxHoleSeq_mem_siteNbhd hL 𝔫 hx) ?_
-  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb.mem_bondsWithin
-  rcases mem_bondEnds.1 hy with rfl | rfl
-  exacts [h₁, h₂]
+  linarith [hX.half_mul_le_siteDist_bc_boxHoleSeq hL 𝔫 hx hb hy, hX.mul_R_oldOrder_le]
 
 /-- **The layers of a plaquette away from `W_h^{∼1}`** (Core, `lem:last-tests-supports`(iv)): if the
 corners of a plaquette in `X^{∼-1}` with a corner outside `W_h^{∼2}` lie in `Ω^X_j`, `j ≤ n`, then
@@ -299,6 +314,37 @@ theorem exists_isTwoMinimisersSetting_and_mem (h : hX.LastStageReference hL 𝔫
     regularFields_mono hsm.B₃_mul_le (h.restrict_lastStage_mem_regularFields hS hsm.a_le hF)⟩
 
 /-- **The plaquettes of `U''` and `U^♮_0` away from the old region** (Core, `eq:last-tests-away`
+with the distance `d ≤ ½ L M R_{h+1}` of the plaquettes from the boundary bonds): let `p` be a
+plaquette of `X` with a corner outside `W_h^{∼2}` and with its corners in `Ω^Y_j`.  Then
+
+`| |U''(∂p) - 1| - |U^♮_0(∂p) - 1| | ≤
+  10 C_c (δ + 2 e^{-½ δ₂ d} (C_s B₃ a + δ + 2ϑ)) (a₀/a_j)²`. -/
+theorem abs_plaqDev_sub_le_of_le (h : hX.LastStageReference hL 𝔫 α a δ ϑ B' W U₀)
+    (hS : 𝔫.MinimiserSetting K hr hG eMc) (h𝔱 : 𝔫.UsesMeanTransports)
+    (hK : K.TwoMinimisersComparison hr hG eMc Kd Q) (hs : IsAxialStraightConstants hr hG Cs cs)
+    (hsm : K.IsLastStageSmall Kd Q eMc Cs cs α' α a δ ϑ)
+    (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W)
+    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X))
+    (hp₂ : ¬ plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.oldNbhd X (P.oldOrder n) 2) {j : ℕ}
+    (hpj : plaqCorners p.1 p.2.1 p.2.2 ⊆ (hX.boxHoleSeq hL 𝔫).Ω j) {d : ℝ}
+    (hd : d ≤ C.L * C.M * C.R (P.oldOrder n + 1) / 2) :
+    |(plaqDev F p : ℝ) - plaqDev U₀ p| ≤
+      10 * Q.Cc * (δ + Real.exp (-(Q.δ₂ / 2 * d)) *
+        (2 * (Cs * (K.B₃ * a) + δ + 2 * ϑ))) * (C.spacing 0 / C.spacing j) ^ 2 := by
+  obtain ⟨B, hB, h₁, h₂⟩ := h.exists_isTwoMinimisersSetting_and_mem hS h𝔱 hs hsm hF
+  obtain ⟨hp', hpX⟩ := mem_plaquettesIn.1 hp
+  have hc := plaqCorners_subset_siteNbhd_compl_oldNbhd hp'.ne hp₂
+  have key := hK.abs_plaqDev_sub_le hB hsm.room hsm.isOperationClass h₁ h₂ (p := p) (j := j)
+    (d := d)
+    (mem_plaquettesIn.2 ⟨hp', subset_inter hpX (hc.trans hX.siteNbhd_compl_oldNbhd_two_subset)⟩)
+    (fun z hz ↦ ((hX.boxHoleSeq hL 𝔫).toDomSeq.mem_iff z j).1
+      ((DomainSeq.mem_toDomSeq_Ω _).2 (hpj hz)))
+    (fun z hz i hi b _ ⟨_, hb⟩ y hy ↦ hd.trans
+      (hX.half_mul_le_siteDist_bc_boxHoleSeq hL 𝔫 (hc hz) hb hy)) U₀ F
+  rw [SupportField.extend_restrict, SupportField.extend_restrict, abs_sub_comm] at key
+  exact key
+
+/-- **The plaquettes of `U''` and `U^♮_0` away from the old region** (Core, `eq:last-tests-away`
 without the bound of the exponential): let `p` be a plaquette of `X` with a corner outside
 `W_h^{∼2}` and with its corners in `Ω^Y_j`.  Then
 
@@ -315,17 +361,8 @@ theorem abs_plaqDev_sub_le (h : hX.LastStageReference hL 𝔫 α a δ ϑ B' W U�
     |(plaqDev F p : ℝ) - plaqDev U₀ p| ≤
       10 * Q.Cc * (δ + Real.exp (-(Q.δ₂ / 4 * (C.M * C.R (P.oldOrder n)))) *
         (2 * (Cs * (K.B₃ * a) + δ + 2 * ϑ))) * (C.spacing 0 / C.spacing j) ^ 2 := by
-  obtain ⟨B, hB, h₁, h₂⟩ := h.exists_isTwoMinimisersSetting_and_mem hS h𝔱 hs hsm hF
-  obtain ⟨hp', hpX⟩ := mem_plaquettesIn.1 hp
-  have hc := plaqCorners_subset_siteNbhd_compl_oldNbhd hp'.ne hp₂
-  have key := hK.abs_plaqDev_sub_le hB hsm.room hsm.isOperationClass h₁ h₂ (p := p) (j := j)
-    (d := C.M * C.R (P.oldOrder n) / 2)
-    (mem_plaquettesIn.2 ⟨hp', subset_inter hpX (hc.trans hX.siteNbhd_compl_oldNbhd_two_subset)⟩)
-    (fun z hz ↦ ((hX.boxHoleSeq hL 𝔫).toDomSeq.mem_iff z j).1
-      ((DomainSeq.mem_toDomSeq_Ω _).2 (hpj hz)))
-    (fun z hz i hi b _ ⟨_, hb⟩ y hy ↦ hX.le_siteDist_bc_boxHoleSeq hL 𝔫 (hc hz) hb hy) U₀ F
-  rw [SupportField.extend_restrict, SupportField.extend_restrict, abs_sub_comm] at key
-  refine key.trans_eq ?_
+  refine (h.abs_plaqDev_sub_le_of_le hS h𝔱 hK hs hsm hF hp hp₂ hpj
+    (div_le_div_of_nonneg_right hX.mul_R_oldOrder_le zero_le_two)).trans_eq ?_
   ring_nf
 
 /-- **The plaquettes of `U''` away from the old region** (Core, the last step of
@@ -356,6 +393,46 @@ theorem plaqDev_le (h : hX.LastStageReference hL 𝔫 α a δ ϑ B' W U₀)
     have := C.spacing_monotone hj
     gcongr
   linarith [hU₀.trans (mul_le_mul_of_nonneg_left hsp hβ)]
+
+/-- **The plaquettes of `U''` in all of `X` away from the old region** (Core,
+`lem:label-data-real`(ii) for `m = N`): if a plaquette `p` of `X` with a corner outside `W_h^{∼2}`
+has its corners in `Ω^X_j`, then
+
+`|U''(∂p) - 1| ≤ (α + 10 C_c (δ + 2 e^{-¼ δ₂ L M R_{h+1}} (C_s B₃ a + δ + 2ϑ))) (a₀/a_j)²`.
+
+In contrast to `plaqDev_le` the plaquette may lie near the complement of `X`, where `U^♮_0` has the
+bound `α (a₀/a_j)²` only.  The Core compares `U''` with the minimiser for the data `1` in `W_h^{∼2}`
+(`lem:join-plaquettes`), here it is compared with `U^♮_0`. -/
+theorem plaqDev_le_of_subset_stageLocalSeq_Ω (h : hX.LastStageReference hL 𝔫 α a δ ϑ B' W U₀)
+    (hS : 𝔫.MinimiserSetting K hr hG eMc) (h𝔱 : 𝔫.UsesMeanTransports)
+    (hK : K.TwoMinimisersComparison hr hG eMc Kd Q) (hs : IsAxialStraightConstants hr hG Cs cs)
+    (hsm : K.IsLastStageSmall Kd Q eMc Cs cs α' α a δ ϑ)
+    (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W)
+    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X))
+    (hp₂ : ¬ plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.oldNbhd X (P.oldOrder n) 2) {j : ℕ}
+    (hpj : plaqCorners p.1 p.2.1 p.2.2 ⊆ (hX.stageLocalSeq hL 𝔫 P.depth).Ω j) :
+    (plaqDev F p : ℝ) ≤
+      (α + 10 * Q.Cc * (δ + Real.exp (-(Q.δ₂ / 4 * (C.L * C.M * C.R (P.oldOrder n + 1)))) *
+        (2 * (Cs * (K.B₃ * a) + δ + 2 * ϑ)))) * (C.spacing 0 / C.spacing j) ^ 2 := by
+  obtain ⟨hp', hpX⟩ := mem_plaquettesIn.1 hp
+  have hc := plaqCorners_subset_siteNbhd_compl_oldNbhd hp'.ne hp₂
+  have hpY : plaqCorners p.1 p.2.1 p.2.2 ⊆ (hX.boxHoleSeq hL 𝔫).Ω j := fun z hz ↦
+    (hX.mem_boxHoleSeq_Ω_iff hL 𝔫 (siteNbhd_mono Subset.rfl (Nat.one_le_pow _ _ C.L_pos)
+      (hc hz))).2 (hpj hz)
+  have key := (abs_sub_le_iff.1 (h.abs_plaqDev_sub_le_of_le hS h𝔱 hK hs hsm hF hp hp₂ hpY le_rfl)).1
+  have hU₀ : (plaqDev ((SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X ∩
+      (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ) U₀).extend U₀) p : ℝ) ≤
+        α * (C.spacing 0 / C.spacing j) ^ 2 :=
+    MinimiserConstants.plaqDev_extend_le_of_le_sc (Z := hS.boxHoleSupport hX hL) h.α_nonneg
+      h.restrict_mem_regularFields (mem_plaquettesIn.2 ⟨hp', subset_inter hpX
+        (hc.trans hX.siteNbhd_compl_oldNbhd_two_subset)⟩)
+      (fun z hz ↦ ((hX.boxHoleSeq hL 𝔫).toDomSeq.mem_iff z j).1
+        ((DomainSeq.mem_toDomSeq_Ω _).2 (hpY hz))) U₀
+  rw [SupportField.extend_restrict] at hU₀
+  have e : Q.δ₂ / 2 * (C.L * C.M * C.R (P.oldOrder n + 1) / 2) =
+      Q.δ₂ / 4 * (C.L * C.M * C.R (P.oldOrder n + 1)) := by ring
+  rw [e] at key
+  linarith
 
 omit [NeZero N] in
 /-- **The plaquettes of `U^♮_0` in `X^{∼-1}`** (Core, `eq:box-background-class`): at most

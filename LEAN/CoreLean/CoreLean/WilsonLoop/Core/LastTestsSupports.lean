@@ -39,7 +39,8 @@ These are the four parts of `lem:last-tests-supports`, in the namespace
   `eq:hole-sequence`; the supports are `boxHalfSupport` and `boxHoleSupport`; the inclusions are
   `boxHalfSeq_Ω_subset`, `boxHoleSeq_Ω_subset` and `stageLocalSeq_depth_Ω_subset`.
 * (ii) `mem_layerBonds_or_isBoundaryBond_boxHalfSeq`, `mem_layerBonds_or_isBoundaryBond_boxHoleSeq`.
-* (iii) `le_siteDist_boxHalfSeq`, `le_siteDist_boxHoleSeq`, with the constant `½ M R_h`.
+* (iii) `le_siteDist_boxHalfSeq`, `le_siteDist_boxHoleSeq`, with the constant `½ M R_h`;
+  `half_mul_le_siteDist_boxHoleSeq`, with `½ L M R_{h+1}`.
 * (iv) `mem_boxHalfSeq_Ω_iff_mem_reducedΩ` (`Core/ChainCutRegularData.lean`) for the first sequence,
   `mem_boxHoleSeq_Ω_iff_mem_reducedΩ` for the second.
 
@@ -69,6 +70,23 @@ open Blocks
 
 variable {N : ℕ}
 
+/-- Twice the width of a boundary layer, `(4 M_c + 2) a_h` for a boundary bond and one spacing
+`a_h`, is at most the side `M R_{h+1} a_{h+1}` of the cubes of `𝗋_{h+1}`, for the block size
+`M ≥ L² M_c`. -/
+theorem CubeSystem.two_mul_four_mul_add_le_r_side (C : CubeSystem) {eMc : ℕ} (hL : 28 ≤ C.L)
+    (heMc : eMc + 2 ≤ C.eM) (h : ℕ) :
+    2 * ((4 * C.L ^ eMc + 2) * C.L ^ h + C.L ^ h) ≤ C.M * C.R (h + 1) * C.L ^ (h + 1) := by
+  have hR : 1 ≤ C.R (h + 1) * C.L := Nat.mul_pos (Nat.one_le_pow _ _ C.L_pos) C.L_pos
+  have hc : 1 ≤ C.L ^ eMc := Nat.one_le_pow _ _ C.L_pos
+  have hM : 28 * 28 * C.L ^ eMc ≤ C.M := by
+    calc 28 * 28 * C.L ^ eMc ≤ C.L * C.L * C.L ^ eMc := by gcongr
+      _ = C.L ^ (eMc + 2) := by ring
+      _ ≤ C.M := Nat.pow_le_pow_right C.L_pos heMc
+  calc 2 * ((4 * C.L ^ eMc + 2) * C.L ^ h + C.L ^ h)
+      = 2 * (4 * C.L ^ eMc + 3) * 1 * C.L ^ h := by ring
+    _ ≤ C.M * (C.R (h + 1) * C.L) * C.L ^ h := by gcongr; omega
+    _ = C.M * C.R (h + 1) * C.L ^ (h + 1) := by ring
+
 /-- The distance bound `(4 M_c + 2) a_h` for a boundary bond, one spacing `a_h` and
 half a side `½ M R_h a_h` fit in `M R_{h+1} a_{h+1}` (Core, `lem:last-tests-supports`(iii)).
 In units of half the fine spacing `a₀ / 2`, one spacing is `2 L^h` and half a side is
@@ -76,20 +94,9 @@ In units of half the fine spacing `a₀ / 2`, one spacing is `2 L^h` and half a 
 theorem CubeSystem.two_mul_add_M_mul_R_mul_pow_le_two_mul_succ (C : CubeSystem) {eMc : ℕ}
     (hL : 28 ≤ C.L) (heMc : eMc + 2 ≤ C.eM) {h : ℕ} (hh : h + 1 ≤ C.k) :
     2 * ((4 * C.L ^ eMc + 2) * C.L ^ h + C.L ^ h) + C.M * C.R h * C.L ^ h ≤
-      2 * (C.M * C.R (h + 1) * C.L ^ (h + 1)) := by
-  rw [← Nat.succ_mul]
-  have h₁ := C.M_mul_R_mul_pow_le (Nat.le_succ h) hh
-  have hR : 1 ≤ C.R (h + 1) * C.L := Nat.mul_pos (Nat.one_le_pow _ _ C.L_pos) C.L_pos
-  have hc : 1 ≤ C.L ^ eMc := Nat.one_le_pow _ _ C.L_pos
-  have hM : 28 * 28 * C.L ^ eMc ≤ C.M := by
-    calc 28 * 28 * C.L ^ eMc ≤ C.L * C.L * C.L ^ eMc := by gcongr
-      _ = C.L ^ (eMc + 2) := by ring
-      _ ≤ C.M := Nat.pow_le_pow_right C.L_pos heMc
-  have h₂ : 2 * ((4 * C.L ^ eMc + 3) * C.L ^ h) ≤ C.M * C.R (h + 1) * C.L ^ (h + 1) := by
-    calc 2 * ((4 * C.L ^ eMc + 3) * C.L ^ h) = 2 * (4 * C.L ^ eMc + 3) * 1 * C.L ^ h := by ring
-      _ ≤ C.M * (C.R (h + 1) * C.L) * C.L ^ h := by gcongr; omega
-      _ = C.M * C.R (h + 1) * C.L ^ (h + 1) := by ring
-  exact (Nat.add_le_add h₂ h₁).trans_eq (two_mul _).symm
+      2 * (C.M * C.R (h + 1) * C.L ^ (h + 1)) :=
+  (Nat.add_le_add (C.two_mul_four_mul_add_le_r_side hL heMc h)
+    (C.M_mul_R_mul_pow_le (Nat.le_succ h) hh)).trans_eq (two_mul _).symm
 
 /-- The cubes of `𝗋_{h+1}` have at least three times the side of the blocks `B^h`. -/
 theorem CubeSystem.three_mul_pow_le_r_side {C : CubeSystem} (hL : 28 ≤ C.L) {h : ℕ}
@@ -421,20 +428,20 @@ theorem le_siteDist_boxHalfSeq (hx : x ∈ ℓ.oldNbhd X (P.oldOrder n) 2)
   rw [le_div_iff₀ (by exact_mod_cast h₄)]
   linarith
 
-/-- **The weighted distance to the boundary bonds of the second sequence is at least `½ M R_h`**
-from every point outside of `W_h^{∼2}` or within the distance `a_h` of its complement (Core,
-`lem:last-tests-supports`(iii)); the ends of these bonds lie in `boxHoleRim`.  A path from such a
-point leaves the ball of the radius `M R_{h+1} a_{h+1} - (4 M_c + 3) a_h` about the end of the bond,
-and this ball lies in `W_h^{∼2}`, which `Ω^Y_{h+1}` does not meet. -/
-theorem le_siteDist_boxHoleSeq
+/-- **The weighted distance to the boundary bonds of the second sequence is at least
+`½ L M R_{h+1}`** from every point outside of `W_h^{∼2}` or within the distance `a_h` of its
+complement (Core, the proof of `lem:last-tests-supports`(iii)); the ends of these bonds lie in
+`boxHoleRim`.  A path from such a point leaves the ball of the radius
+`M R_{h+1} a_{h+1} - (4 M_c + 3) a_h` about the end of the bond, and this ball lies in `W_h^{∼2}`,
+which `Ω^Y_{h+1}` does not meet. -/
+theorem half_mul_le_siteDist_boxHoleSeq
     (hx : x ∈ siteNbhd (ℓ.oldNbhd X (P.oldOrder n) 2)ᶜ (C.L ^ P.oldOrder n))
     (hy : y ∈ ℓ.boxHoleRim P.toOperationParams X 𝔫.cubeTest.eMc) :
-    (C.M * C.R (P.oldOrder n) : ℝ) / 2 ≤ (hX.boxHoleSeq hL 𝔫).siteDist x y := by
+    (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) / 2 ≤ (hX.boxHoleSeq hL 𝔫).siteDist x y := by
   have hn := hX.oldOrder_lt
   obtain ⟨w, hw, hyw⟩ := mem_siteNbhd.1 (mem_inter.1 hy).2
   obtain ⟨v, hv, hxv⟩ := mem_siteNbhd.1 hx
-  have h₂ := C.two_mul_add_M_mul_R_mul_pow_le_two_mul_succ hL 𝔫.eMc_add_two_le
-    (hn.trans_le ℓ.ord_le)
+  have h₂ := C.two_mul_four_mul_add_le_r_side hL 𝔫.eMc_add_two_le (P.oldOrder n)
   have h₄ := pow_pos C.L_pos (P.oldOrder n)
   have hfar : ∀ z ∈ (ℓ.oldNbhd X (P.oldOrder n) 2)ᶜ, C.M * C.R (P.oldOrder n + 1) *
       C.L ^ (P.oldOrder n + 1) < (4 * C.L ^ 𝔫.cubeTest.eMc + 2) * C.L ^ P.oldOrder n + dinf y z :=
@@ -447,10 +454,11 @@ theorem le_siteDist_boxHoleSeq
     ((4 * C.L ^ 𝔫.cubeTest.eMc + 2) * C.L ^ P.oldOrder n + C.L ^ P.oldOrder n) with hr
   refine le_trans ?_ ((hX.boxHoleSeq hL 𝔫).div_pow_le_siteDist_of_ball (m := P.oldOrder n) (r := r)
     (fun z hz hzΩ ↦ ?_) ?_)
-  · have h₅ : C.M * C.R (P.oldOrder n) * C.L ^ P.oldOrder n ≤ 2 * r := by omega
-    have h₅' : (C.M * C.R (P.oldOrder n) : ℝ) * (C.L : ℝ) ^ P.oldOrder n ≤ 2 * r := by
+  · have h₅ : C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1) ≤ 2 * r := by omega
+    have h₅' : (C.M * C.R (P.oldOrder n + 1) : ℝ) * (C.L : ℝ) ^ (P.oldOrder n + 1) ≤ 2 * r := by
       exact_mod_cast h₅
     rw [le_div_iff₀ (by exact_mod_cast h₄)]
+    rw [pow_succ] at h₅'
     linarith
   · refine disjoint_left.1 (hX.disjoint_oldNbhd_stageLocalSeq_depth_Ω hL 𝔫)
       (oldNbhd_mono (k := 2) (by norm_num) (by_contra fun h ↦ ?_))
@@ -462,25 +470,39 @@ theorem le_siteDist_boxHoleSeq
     rw [dinf_comm y x] at h₃
     omega
 
+include hX in
+/-- `M R_h ≤ L M R_{h+1}`, by the rounding of the radii. -/
+theorem mul_R_oldOrder_le :
+    (C.M * C.R (P.oldOrder n) : ℝ) ≤ C.L * C.M * C.R (P.oldOrder n + 1) := by
+  have h := C.M_mul_R_mul_pow_le (Nat.le_succ (P.oldOrder n)) (hX.oldOrder_lt.trans_le ℓ.ord_le)
+  rw [Nat.succ_eq_add_one, pow_succ', ← mul_assoc] at h
+  have := Nat.le_of_mul_le_mul_right h (pow_pos C.L_pos _)
+  calc (C.M * C.R (P.oldOrder n) : ℝ) ≤ C.M * C.R (P.oldOrder n + 1) * C.L := by exact_mod_cast this
+    _ = _ := by ring
+
+/-- **The weighted distance to the boundary bonds of the second sequence is at least `½ M R_h`**
+from every point outside of `W_h^{∼2}` or within the distance `a_h` of its complement (Core,
+`lem:last-tests-supports`(iii)). -/
+theorem le_siteDist_boxHoleSeq
+    (hx : x ∈ siteNbhd (ℓ.oldNbhd X (P.oldOrder n) 2)ᶜ (C.L ^ P.oldOrder n))
+    (hy : y ∈ ℓ.boxHoleRim P.toOperationParams X 𝔫.cubeTest.eMc) :
+    (C.M * C.R (P.oldOrder n) : ℝ) / 2 ≤ (hX.boxHoleSeq hL 𝔫).siteDist x y := by
+  linarith [hX.half_mul_le_siteDist_boxHoleSeq hL 𝔫 hx hy, hX.mul_R_oldOrder_le]
+
 end Distance
 
 /-! ### (iv) The domains away from the boundary -/
 
-/-- **Away from `W_h^{∼1}` the second sequence is the old sequence `Ω''_i`** (Core,
-`lem:last-tests-supports`(iv)): a point of `X^{∼-1}`, the operation of `𝗋_n`, which lies outside of
-`W_h^{∼2}` or within the distance `a_h` of its complement, lies in `Ω^Y_i` if and only if it lies in
-`Ω''_i`, for `i ≤ n`.  The statement for the first sequence is
-`mem_boxHalfSeq_Ω_iff_mem_reducedΩ`. -/
-theorem mem_boxHoleSeq_Ω_iff_mem_reducedΩ {i : ℕ} (hi : i ≤ n) {x : Site C.size}
-    (hxX : x ∈ (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 1)
+/-- **Away from `W_h^{∼1}` the second sequence is the last sequence `Ω^X_i`** (Core,
+`lem:last-tests-supports`(iv)), at the points outside of `W_h^{∼2}` or within the distance `a_h` of
+its complement. -/
+theorem mem_boxHoleSeq_Ω_iff {i : ℕ} {x : Site C.size}
     (hx : x ∈ siteNbhd (ℓ.oldNbhd X (P.oldOrder n) 2)ᶜ (C.L ^ P.oldOrder n)) :
-    x ∈ (hX.boxHoleSeq hL 𝔫).Ω i ↔ x ∈ ℓ.reducedΩ P.toOperationParams X i := by
+    x ∈ (hX.boxHoleSeq hL 𝔫).Ω i ↔ x ∈ (hX.stageLocalSeq hL 𝔫 P.depth).Ω i := by
   have hn := hX.oldOrder_lt
-  rw [hX.boxHoleSeq_Ω hL 𝔫, hX.stageLocalSeq_depth_Ω hL 𝔫 hi, inter_assoc, mem_inter, and_iff_left]
-  refine mem_inter.2 ⟨componentInterior_subset_minimalDomain (ℓ := ℓ) hL 𝔫.M₁_le
-      𝔫.eMc_add_two_le hi hxX,
-    minimalDomain_anti (min_le_right i (P.oldOrder n)) (mem_minimalDomain_of_distGE
-      (add_le_add 𝔫.cubeTest.heMc ((P.oldOrder_le n).trans ℓ.ord_le)) ?_)⟩
+  rw [hX.boxHoleSeq_Ω hL 𝔫, mem_inter, and_iff_left]
+  refine minimalDomain_anti (min_le_right i (P.oldOrder n)) (mem_minimalDomain_of_distGE
+    (add_le_add 𝔫.cubeTest.heMc ((P.oldOrder_le n).trans ℓ.ord_le)) ?_)
   rw [compl_compl]
   intro w hw z hz
   rw [mem_singleton.1 hz]
@@ -492,6 +514,18 @@ theorem mem_boxHoleSeq_Ω_iff_mem_reducedΩ {i : ℕ} (hi : i ≤ n) {x : Site C
   have h₄ := minimalDepth_add_le hL 𝔫 (P.oldOrder n)
   have h₅ := pow_pos C.L_pos (P.oldOrder n)
   omega
+
+/-- **Away from `W_h^{∼1}` the second sequence is the old sequence `Ω''_i`** (Core,
+`lem:last-tests-supports`(iv)): a point of `X^{∼-1}`, the operation of `𝗋_n`, which lies outside of
+`W_h^{∼2}` or within the distance `a_h` of its complement, lies in `Ω^Y_i` if and only if it lies in
+`Ω''_i`, for `i ≤ n`.  The statement for the first sequence is
+`mem_boxHalfSeq_Ω_iff_mem_reducedΩ`. -/
+theorem mem_boxHoleSeq_Ω_iff_mem_reducedΩ {i : ℕ} (hi : i ≤ n) {x : Site C.size}
+    (hxX : x ∈ (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 1)
+    (hx : x ∈ siteNbhd (ℓ.oldNbhd X (P.oldOrder n) 2)ᶜ (C.L ^ P.oldOrder n)) :
+    x ∈ (hX.boxHoleSeq hL 𝔫).Ω i ↔ x ∈ ℓ.reducedΩ P.toOperationParams X i := by
+  rw [hX.mem_boxHoleSeq_Ω_iff hL 𝔫 hx, hX.stageLocalSeq_depth_Ω hL 𝔫 hi, mem_inter, and_iff_left]
+  exact componentInterior_subset_minimalDomain (ℓ := ℓ) hL 𝔫.M₁_le 𝔫.eMc_add_two_le hi hxX
 
 end IsSmallOld
 
