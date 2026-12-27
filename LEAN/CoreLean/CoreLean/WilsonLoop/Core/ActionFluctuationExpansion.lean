@@ -1,8 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepActionChange
 public import CoreLean.WilsonLoop.Core.ActionFluctuationChart
-public import CoreLean.WilsonLoop.Core.UnitFormCurrentPairing
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.TaylorTwo
 
 /-!
@@ -154,7 +152,7 @@ configuration of the chart (`eventually_action_expMul_eq_action_moveC`), which i
 chart (`RetainedUnit.ChartFacts.action_moveC_eq`); its linear and quadratic terms are those of the
 unit lattice (`exists_linPart_stepChartRows_eq`, `exists_quadPart_stepChartRows_eq`), and `𝖶` is
 upstream's remainder of the chart at the constraint field `stepChartRows`, which is `O(‖𝔟‖³)`
-(`RetainedUnit.ChartFacts.Wfun_isBigO`). -/
+(`RetainedUnit.ChartFacts.isBigO_Wfun`). -/
 theorem exists_action_expMul_moveField_expansion [ConnectedSpace G.carrier] (hG : G.LieInput)
     {L : ℕ} (hL : 28 ≤ L) :
     ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
@@ -219,7 +217,7 @@ theorem exists_action_expMul_moveField_expansion [ConnectedSpace G.carrier] (hG 
     (hαε.trans hsa.le) (TransportRule.mean S hr hG)
   -- the minimiser, and the linear and the quadratic terms
   have hmin := eventually_action_expMul_eq_action_moveC hG D hn hr hset₀ hLMc hε₁a hold ha₈ h𝓗
-    hm hV (by rw [hL]; exact (mul_le_mul_of_nonneg_left hs (by positivity)).trans_lt hs₁)
+    hm hV K.a₅_pos (by rw [hL]; exact (mul_le_mul_of_nonneg_left hs (by positivity)).trans_lt hs₁)
     ((mul_le_mul_of_nonneg_left hs (by positivity)).trans_lt hs₂)
     ((mul_le_mul_of_nonneg_left hs (mul_nonneg (by norm_num) (add_nonneg hB₅
       (mul_nonneg (Real.sqrt_nonneg _) (zero_le_one.trans K.one_le_Cpf))))).trans_lt hs₃)
@@ -238,7 +236,7 @@ theorem exists_action_expMul_moveField_expansion [ConnectedSpace G.carrier] (hG 
       rw [map_zero]; exact (hd.analyticAt_Wfun K.a₄_pos).restrictScalars
     exact Complex.reCLM.analyticAt _ |>.comp (hW.comp (ρ.analyticAt 0))
   · -- `𝖶(𝔟) = O(‖B'‖³)`
-    have h1 := ((hd.Wfun_isBigO K.a₄_pos).comp_tendsto hρ0)
+    have h1 := ((hd.isBigO_Wfun K.a₄_pos).comp_tendsto hρ0)
     have h2 : (fun Y ↦ ‖ρ Y‖ ^ 3) =O[𝓝 0] fun Y ↦ ‖Y‖ ^ 3 :=
       (ρ.isBigO_id _).norm_norm.pow 3
     refine IsBigO.trans (IsBigO.of_bound 1 (Eventually.of_forall fun Y ↦ ?_)) (h1.trans h2)
@@ -257,15 +255,12 @@ theorem exists_action_expMul_moveField_expansion [ConnectedSpace G.carrier] (hG 
     have hb₄ := hb.trans (hY'.le.trans (min_le_right _ _))
     rw [le_div_iff₀' K.B_H_pos] at hb₄
     refine hY.trans <| (congrArg Complex.re (hd.action_moveC_eq (b := D.stepChartRows hG hn hm Y)
-      (fun c ↦ RetainedUnit.constraintRow_mem_lie _ _
-        (Form1.cast_apply_mem _ fun μ x ↦ lieForm_apply_mem _ μ x) c)
+      (RetainedUnit.constraintRow_mem_lie _ _ (D.stepLayerForm_apply_mem hG hn Y))
       (hb.trans (hY'.le.trans (min_le_left _ _))) hb₄)).trans ?_
     rw [hl, hq]
-    have key : ∀ a a' b c w : ℂ, a = a' →
-        (a + b + c / 2 + w).re = a'.re + b.re + c.re / 2 + w.re := by
-      rintro a a' b c w rfl
-      simp [Complex.div_ofNat_re]
-    exact key _ _ _ _ _ (CoreLean.action_cast _ _)
+    simp only [Complex.add_re, Complex.div_ofNat_re]
+    congr 3
+    exact congrArg Complex.re (CoreLean.action_cast _ _)
 
 /-- **The expansion of the moved action** (Core, `prop:action-fluctuation`,
 `eq:action-fluctuation`): for a connected `G` and `L ≥ 28` there is a block size `M_c` such that

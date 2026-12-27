@@ -33,12 +33,16 @@ background.
   bonds of the layers of the old sequence regarded with the block size `L^m`
   (`RetainedUnit.constraintRowL`).
 
+Their API: `stepLayerForm_apply`, `cast_stepLayerForm` (read on the unit lattice it is
+`lieForm B'`), `stepLayerForm_eq_cast_stepFineMove` (it is the move `stepFineMove` of the field of
+the layer `n`), `stepLayerForm_apply_of_notMem`, `stepLayerForm_apply_mem`, `stepChartRows_apply`.
+
 ## Main statements
 
 * `CoreLean.RetainedUnit.ChartFacts.action_moveC_eq`: **`eq:action-fluctuation` at a chart**, from
   upstream's `WalkLocal.action_fluctuation_at`.
 * `CoreLean.RetainedUnit.ChartFacts.analyticAt_Wfun`,
-  `CoreLean.RetainedUnit.ChartFacts.Wfun_isBigO`: `𝖶` is holomorphic and `O(‖𝔟‖³)`
+  `CoreLean.RetainedUnit.ChartFacts.isBigO_Wfun`: `𝖶` is holomorphic and `O(‖𝔟‖³)`
   (`eq:fluctuation-potential`).
 * `CoreLean.WilsonLoop.DomainSeq.eventually_action_expMul_eq_action_moveC` (stated, not proved):
   the moved configuration of a field of the moves has the action of the moved configuration of the
@@ -118,7 +122,7 @@ theorem vanishesToOrder_Wfun (hd : ChartFacts d a₅ B₅) (ha₄ : 0 < a₄) :
 
 /-- **`𝖶(𝔟) = O(‖𝔟‖³)`** (Core, `eq:fluctuation-potential`): a holomorphic function vanishing to
 the third order (`AnalyticAt.isBigO_norm_sub_pow`). -/
-theorem Wfun_isBigO (hd : ChartFacts d a₅ B₅) (ha₄ : 0 < a₄) :
+theorem isBigO_Wfun (hd : ChartFacts d a₅ B₅) (ha₄ : 0 < a₄) :
     Wfun hG d =O[𝓝 0] fun b ↦ ‖b‖ ^ 3 := by
   simpa using (hd.analyticAt_Wfun ha₄).isBigO_norm_sub_pow (hd.vanishesToOrder_Wfun ha₄)
 
@@ -156,6 +160,70 @@ def stepChartRows {m : ℕ} (hm : m ≤ D.toSeqDom.mM) :
   (constraintRowL (reblockOf D.toSeqDom m hm) n).toLinearMap.restrictScalars ℝ ∘ₗ
     D.stepLayerForm hG hn
 
+omit [NeZero N] in
+/-- The move `B'` as a form of `T^{(n)}` at a bond is `B'` at the bond read on the unit lattice of
+`T^{(n+1)}`. -/
+theorem stepLayerForm_apply (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG) (μ : Fin 4)
+    (x : Site (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)) :
+    D.stepLayerForm hG hn Y μ x =
+      lieForm hG _ Y μ (x.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn)) := by
+  conv_lhs => rw [← Site.cast_symm_cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) x]
+  exact Form1.cast_apply_cast _ _ _ _
+
+omit [NeZero N] in
+/-- The move `B'` as a form of `T^{(n)}`, read on the unit lattice of `T^{(n+1)}`, is `B'`. -/
+theorem cast_stepLayerForm (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG) :
+    Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) (D.stepLayerForm hG hn Y) =
+      lieForm hG _ Y := by
+  rw [stepLayerForm, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
+    LinearEquiv.coe_coe, Form1.castₗ_apply, Form1.cast_cast, Form1.cast_rfl]
+
+omit [NeZero N] in
+/-- The move `B'` as a form of `T^{(n)}` vanishes off `𝖻(𝒪)`
+(`cast_mem_fine_stepCoordinateSets_iff`). -/
+theorem stepLayerForm_apply_of_notMem (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG)
+    {μ : Fin 4} {x : Site (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)}
+    (hb : (μ, x) ∉ bO D.toSeqDom n) : D.stepLayerForm hG hn Y μ x = 0 := by
+  rw [stepLayerForm_apply]
+  exact lieForm_apply_of_notMem Y ((D.cast_mem_fine_stepCoordinateSets_iff hn (μ, x)).not.2 hb)
+
+omit [NeZero N] in
+/-- The move `B'` as a form of `T^{(n)}` takes values in `𝔤`. -/
+theorem stepLayerForm_apply_mem (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG) (μ : Fin 4)
+    (x : Site (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)) :
+    D.stepLayerForm hG hn Y μ x ∈ G.lie := by
+  rw [stepLayerForm_apply]
+  exact lieForm_apply_mem _ μ _
+
+omit [NeZero N] in
+/-- **The move `B'` as a form of `T^{(n)}` is the move `stepFineMove` of the field of the layer
+`n`**, read on the lattice `T^{(n)}` of upstream's sequence: both extend `B'` by `0` off `𝖻(𝒪)`. -/
+theorem stepLayerForm_eq_cast_stepFineMove (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG) :
+    D.stepLayerForm hG hn Y =
+      Form1.cast ((D.nn_toSeqDom_eq_L_mul_cellNum hn).trans (S.L_mul_cellNum_succ (by omega))).symm
+        fun μ x ↦ LieSpace.val (D.stepFineMove hG n hn Y (μ, x)) := by
+  funext μ x
+  conv_rhs => rw [← Site.cast_symm_cast
+    ((D.nn_toSeqDom_eq_L_mul_cellNum hn).trans (S.L_mul_cellNum_succ (by omega))) x]
+  rw [Form1.cast_apply_cast, stepLayerForm_apply, stepFineMove_apply, Site.cast_cast]
+  split_ifs with h
+  · exact lieForm_apply_of_mem Y h
+  · rw [lieForm_apply_of_notMem Y h]
+    rfl
+
+omit [NeZero N] in
+/-- The rows of the constraint field `𝔟 = a_n⁻¹ B'` of a move: `a_c⁻¹ B'` at the bonds of the
+layer `n` (upstream's `constraintRowL_apply`). -/
+theorem stepChartRows_apply {m : ℕ} (hm : m ≤ D.toSeqDom.mM)
+    (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG)
+    (c : retainedLayerBonds (oldSeq (reblockOf D.toSeqDom m hm) n) Set.univ) :
+    D.stepChartRows hG hn hm Y c =
+      if c.val.scale = n then
+        (((c.val.ac : ℝ) : ℂ))⁻¹ • D.stepLayerForm hG hn Y c.val.val.2.2
+          (crd (reblockOf D.toSeqDom m hm) n c.val.val.2.1)
+      else 0 :=
+  constraintRowL_apply _ n _ c
+
 /-! ### The three identifications -/
 
 variable [CompactSpace G.carrier]
@@ -176,7 +244,11 @@ classes, then for real `B'` near `0`
 
 `𝔟 = a_n⁻¹ B'` the constraint field of the move (`stepChartRows`) and `𝓗_d` the critical solution
 of the chart (`retainedCriticalSolution`): both configurations are minimal for the moved data, up
-to a gauge transformation.  The action is read through its real part. -/
+to a gauge transformation.  The action is read through its real part.  The constant `a₅` of the
+chart is positive, as the Core's constants are: `NearbyClause` assumes `n_b(𝔟) ≤ a₅` and is
+vacuous for `a₅ < 0`, and then nothing pins down the chart.  Upstream's
+`RetainedUnit.action_fluctuation` (with `step_min_at` and `row_moved`) carries out this argument
+with its own numbers. -/
 theorem eventually_action_expMul_eq_action_moveC [ConnectedSpace G.carrier] {r : ℝ}
     (hr : G.IsLogRadius r) {a₀v a₁v B₃ ε₁ : ℝ} {Mc : ℕ} {V : Data G S}
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hε₁ : ε₁ ≤ a₁v)
@@ -188,7 +260,7 @@ theorem eventually_action_expMul_eq_action_moveC [ConnectedSpace G.carrier] {r :
     {d : RetainedCriticalSolutionData (S := oldSeq (reblockOf D.toSeqDom m hm) n) hG
       ((D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V).cast D.size_eq_N0)
       (Cpf * (max B₃ 0 * ε₁)) a₄ B_H C₆}
-    (hV : NearbyClause hG _ d (max B₃ 0 * ε₁) Cpf a₅ B₅ c₄ cb CJ)
+    (hV : NearbyClause hG _ d (max B₃ 0 * ε₁) Cpf a₅ B₅ c₄ cb CJ) (ha₅ : 0 < a₅)
     (hs₁ : (S.L : ℝ) * B₅ * (Cpf * (max B₃ 0 * ε₁)) < c₄)
     (hs₂ : (1 + 10 * B₅) * (Cpf * (max B₃ 0 * ε₁)) < cb)
     (hs₃ : 512 * (B₅ + Real.sqrt N * Cpf) * (Cpf * (max B₃ 0 * ε₁)) < 1)
@@ -221,8 +293,9 @@ the left side with upstream's operator `H₁` of the old sequence regarded with 
 and the constraint field `𝔟 = a_n⁻¹ B'` (`stepChartRows`), the right side the pairing with the
 current of the data of the step at the background (`UnitFormData.currentPairing`).  The operators
 of the two sides agree (the Core's averages are upstream's holomorphic ones on the cones,
-`stepBackgroundData_pair_agreesWithHolomorphic`; the block size does not enter,
-`Core/ReblockInvariance.lean`), and `𝔟` is `embed(B')` on the bonds of the layers. -/
+`PairConcrete.Data.AgreesWithHolomorphic`; the block size does not enter, upstream's
+`RetainedUnit.liftOne_reblock` and `RetainedUnit.current_reblock`), and `𝔟` is `embed(B')` on the
+bonds of the layers (`RetainedUnit.embB_eq_extend`). -/
 theorem exists_linPart_stepChartRows_eq [ConnectedSpace G.carrier] (L : ℕ) :
     ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
       ∃ ε₀ > (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
@@ -250,7 +323,8 @@ the Dirichlet domain the torus at the background `U_{n+1}` of the mean rule and 
 field `𝔟 = a_n⁻¹ B'` (`quadPart`), the right side half the first term of the form of the unit
 lattice at the data of the step at the background (`unitFormBlock`).  By `eq:unit-first-term` the
 left side is `½ (⟨𝔟, ((QG₁Q^*)⁻¹ - 𝖺) 𝔟⟩ - ⟨RD^*H₁𝔟, RD^*H₁𝔟⟩)`, and `RD^*H₁ = 0` at the
-background (`thm:landau-operators`(iv)). -/
+background (`thm:landau-operators`(iv)): upstream's `RetainedUnit.firstForm_eq_gamma`.  The block
+size does not enter (upstream's `RetainedUnit.gammaOp_reblock`, `RetainedUnit.firstOp_reblock`). -/
 theorem exists_quadPart_stepChartRows_eq [ConnectedSpace G.carrier] (L : ℕ) :
     ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
       ∃ ε₀ > (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
