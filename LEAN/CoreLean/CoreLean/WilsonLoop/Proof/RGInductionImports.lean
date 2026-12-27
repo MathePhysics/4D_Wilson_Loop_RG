@@ -111,6 +111,7 @@ public import CoreLean.WilsonLoop.Core.PieceExpansion
 public import CoreLean.WilsonLoop.Core.PieceIdentity
 public import CoreLean.WilsonLoop.Core.PieceLinking
 public import CoreLean.WilsonLoop.Core.PieceSymmetry
+public import CoreLean.WilsonLoop.Core.PlaquetteActionExpansion
 public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
 public import CoreLean.WilsonLoop.Core.PreparatoryTests
 public import CoreLean.WilsonLoop.Core.ROperationMean

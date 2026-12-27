@@ -833,6 +833,9 @@ theorem coreAttachments : True := by
   have _ := @Label.AreSmallOld.exists_isBodyDefined_areBodyFrames
   -- the first field of the chain near the boundary of its domain (lem:boundary-field-first)
   have _ := @MinimiserConstants.IsFreeDataConstants.exists_firstField_boundary
+  -- the steps of the proof of prop:wilson-terms: the expansion of the action of a moved plaquette
+  have _ := @norm_plaquetteActionOn_expMul_sub_le
+  have _ := @norm_fderiv_actionTerm_expMul_le_of_small
   trivial
 
 end CoreLean.WilsonLoop
