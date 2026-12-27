@@ -105,11 +105,17 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {p₀ : E}
 
 include hχ hg hg₀ hQ hQ₀ hX
 
-/-- The fluctuation integral is analytic in a parameter of the coupling, the form and the
-exponent (Core `prop:coupling-continuity`, physical variables). We require joint analyticity
-of the exponent in the parameter and the physical field at each point over `p₀` of the
+/-- The fluctuation integral is analytic in a parameter of the coupling, form and exponent.
+The exponent must be jointly analytic in the parameter and physical field over `p₀` on the
 closed cut-off domain. Positivity of the coupling and positive definiteness of the form
-are required only at `p₀`. -/
+are required only at `p₀`.
+
+This is an analytic tool for the proof of Core `prop:coupling-continuity`. The proposition
+asserts continuity over a metric space of systems with continuous `g` and `β_j`
+(`thm:small-field-step`(v), tools T1 and T2). For [WL] `prop:coefficients`(ii) the old action
+is analytic in the finite parameter `(g₀,…,gₙ, β₁,…,βₙ)`. We compose with the continuous map
+from histories to this parameter, since the earlier coefficients are only continuous in
+the history. -/
 theorem analyticAt_fluctIntegral_coupling :
     AnalyticAt ℝ (fun p ↦ fluctIntegral (Q p) χ (g p) (X p)) p₀ := by
   have hscaled (a : β → LieSpace hG) :
@@ -125,8 +131,14 @@ theorem analyticAt_fluctIntegral_coupling :
   exact (fluctIntegral_eq_fluctIntegral_one (Q p) χ hp (X p)).symm
 
 /-- The logarithm of the fluctuation integral, the fluctuation part of the step functional
-in Core `eq:step-torus-identity`, is analytic under the same hypotheses. This is the form
-used for the moments of the first family in [WL] `prop:coefficients`(ii). -/
+in Core `eq:step-torus-identity`, is analytic under the same hypotheses.
+
+This analytic tool gives more regularity in the finite parameter `(g₀,…,gₙ, β₁,…,βₙ)`
+than the continuity asserted by Core `prop:coupling-continuity` over a metric space of
+systems with continuous `g` and `β_j` (`thm:small-field-step`(v), tools T1 and T2).
+For [WL] `prop:coefficients`(ii), analyticity of the old action in these coordinates
+allows us to take field derivatives before composing with the continuous map from
+histories. The functions `β_j` of the history need only be continuous. -/
 theorem analyticAt_log_fluctIntegral_coupling :
     AnalyticAt ℝ (fun p ↦ Real.log (fluctIntegral (Q p) χ (g p) (X p))) p₀ := by
   have hcont : ContinuousOn (fun a ↦ X p₀ ((g p₀)⁻¹ • a)) (fluctDomain hG 1 t) :=

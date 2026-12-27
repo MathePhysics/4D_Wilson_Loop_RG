@@ -147,8 +147,13 @@ theorem analyticAt_torusFluctFunctional_coupling (hχ : IsStepCutoff (χ j) (t j
     (h₁.analyticAt_torusGaussForm hj hW hW₀) (h₁.posDef_torusGaussForm hj hW₀) hX
 
 /-- The full step functional at level `j + 1` is analytic along the family of data
-(Core `thm:small-field-step`(iii), `prop:coupling-continuity`). The remaining summand
-is the logarithm of the separate Gaussian normalisation at the background. -/
+(Core `thm:small-field-step`(iii)). The remaining summand is the logarithm of the
+separate Gaussian normalisation at the background.
+
+This is an analytic tool for the proof of Core `prop:coupling-continuity`, which asserts
+continuity over a metric space of systems with continuous `g` and `β_j`
+(`thm:small-field-step`(v), tools T1 and T2). We work in the finite coordinates
+`(g₀,…,gₙ, β₁,…,βₙ)` and then compose with the continuous map from histories. -/
 theorem analyticAt_torusLevelFunctional_coupling (hχ : IsStepCutoff (χ j) (t j)) :
     AnalyticAt ℝ (fun p ↦
       torusLevelFunctional hr hG S e he R a₀v a₁v j (hj.trans hnk) (g p) (β p) χ (W p)) p₀ := by
@@ -164,9 +169,20 @@ end Step
 include h₁ h₂
 
 /-- Joint analyticity of the old action along families of configurations, couplings
-and coefficients (Core `def:old-terms`, `prop:coupling-continuity`, [WL] `prop:coefficients`(ii)).
+and coefficients (Core `def:old-terms`, [WL] `prop:coefficients`(ii)).
 The cut-offs are fixed. Only the entries used by the first `j` steps need be analytic,
 and the couplings need be positive only at the base point.
+
+The chains `h₁` and `h₂` at constant couplings one and two use the same thresholds and
+regular sets. This lets us interpolate the remainder on a common physical domain.
+`ZeroCouplingSetting.eventually_isOldActionAnalyticChain_chainRegularData` supplies both
+chains because it chooses the threshold bound before the positive coupling sequence.
+
+This is an analytic tool for the proof of Core `prop:coupling-continuity`, which asserts
+continuity over a metric space of systems with continuous `g` and `β_j`
+(`thm:small-field-step`(v), tools T1 and T2). The old action is analytic in the finite
+parameter `(g₀,…,gₙ, β₁,…,βₙ)`. We then compose with the continuous map from histories
+to this parameter. The earlier coefficients need only be continuous in the history.
 
 At the induction step the new level functional is read at the average of the configuration.
 The previous old action is read at the configuration itself, which lies in the preceding

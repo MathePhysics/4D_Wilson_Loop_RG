@@ -123,8 +123,13 @@ theorem torusRemainder_inv_smul_eq_interpolate {g : ℝ} (hg : g ≠ 0)
   ring
 
 /-- Analyticity of the remainder along a family of couplings, data and physical fields
-(Core `prop:coupling-continuity`). It suffices to know analyticity along the same family
-of data and physical fields for the two fixed couplings one and two. -/
+follows from analyticity along the same data and fields at couplings one and two.
+
+This interpolation is an analytic tool for the proof of Core `prop:coupling-continuity`,
+which asserts continuity over a metric space of systems with continuous `g` and `β_j`
+(`thm:small-field-step`(v), tools T1 and T2). Interpolation in `g⁻²` gives analyticity
+in the finite parameter `(g₀,…,gₙ, β₁,…,βₙ)` before composition with the continuous
+map from histories. -/
 theorem analyticAt_torusRemainder_inv_smul_of_one_two
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {p₀ : E} {g : E → ℝ}
     {W : E → GField G (S.cellNum (j + 1))} {a : E → TorusFluct hG S e he R j hj}
@@ -151,9 +156,14 @@ variable [NeZero N] [NeZero R] {n : ℕ} {hnk : n ≤ S.k} {t : ℕ → ℝ}
   {𝒰 : ℕ → Set (GField G S.size)} {𝒲 : (i : ℕ) → Set (GField G (S.cellNum i))}
 
 /-- At a fixed positive coupling the chain gives joint analyticity in the parameter of
-the data and the physical field (Core `eq:fluctuation-weight`, `prop:coupling-continuity`).
-The second coordinate is scaled by the inverse coupling before applying the chain's
-remainder theorem. -/
+the data and the physical field (Core `eq:fluctuation-weight`). We scale the second
+coordinate by the inverse coupling before applying the chain's remainder theorem.
+
+This is an analytic tool for Core `prop:coupling-continuity`, whose conclusion is
+continuity over a metric space of systems with continuous `g` and `β_j`
+(`thm:small-field-step`(v), tools T1 and T2). We use it at the two fixed couplings
+to obtain analyticity in `(g₀,…,gₙ, β₁,…,βₙ)`, then compose with the continuous map
+from histories to this finite list. -/
 theorem analyticAt_torusRemainder_inv_smul {c : ℕ → ℝ}
     (hC : IsOldActionAnalyticChain.{u} hr hG S e he R a₀v a₁v n hnk c t 𝒰 𝒲)
     {j : ℕ} (hj : j + 1 ≤ n) (hc : 0 < c j)
@@ -173,9 +183,14 @@ theorem analyticAt_torusRemainder_inv_smul {c : ℕ → ℝ}
   exact (h.comp_of_eq hscale rfl).congr (.of_forall fun _ ↦ by simp only [Function.comp_apply])
 
 /-- The remainder of the fluctuation is jointly analytic in the parameter of the coupling
-and the datum, and in the physical field (Core `prop:coupling-continuity`). The two
-fixed-coupling chains have common thresholds, so the interpolation holds throughout
-the same closed domain of physical fields. Only positivity at the base point is needed. -/
+and the datum, and in the physical field. The two fixed-coupling chains have common
+thresholds, so interpolation holds throughout the same closed domain of physical fields.
+Only positivity at the base point is needed.
+
+This analytic tool for the proof of Core `prop:coupling-continuity` applies to the finite
+parameter `(g₀,…,gₙ, β₁,…,βₙ)`. The proposition asserts continuity over a metric space of
+systems with continuous `g` and `β_j` (`thm:small-field-step`(v), tools T1 and T2).
+The passage to histories is by composition with their continuous map to the parameter. -/
 theorem analyticAt_torusRemainder_coupling
     (h₁ : IsOldActionAnalyticChain.{u} hr hG S e he R a₀v a₁v n hnk (fun _ ↦ 1) t 𝒰 𝒲)
     (h₂ : IsOldActionAnalyticChain.{u} hr hG S e he R a₀v a₁v n hnk (fun _ ↦ 2) t 𝒰 𝒲)
