@@ -184,15 +184,18 @@ theorem Formation.HasHistory.operation {H : HistoryNumbers C G} {F : ℓ.Formati
     · rw [RChoice.newData_self_of_notMem hZ]
   · rw [RChoice.newData_of_ne hin]
 
+end Label
+
 /-- **The plaquettes of the new background in the layers of the new label** (Core,
 `prop:history-regular`(ii), `eq:layer-plaquettes-all`, as used in `lem:component-hypotheses`(ii)):
 let the data `V` of the label have a history with `χ_n(Ω_n) ≠ 0`, let `V_n` be `V''` off the boxes,
 and let the tests of the operation pass at `V_n`, with `χ_n(Ω'_n) ≠ 0` for the new label.  Then
 every gauge field `U` which continues the new background `U_n` satisfies `A_j(U) ≤ β_j`, for the
 numbers `β` of `prop:history-regular`(ii). -/
-theorem _root_.CoreLean.WilsonLoop.HistoryNumbers.HistoryLayerPlaquettes.of_chainNewMember
+theorem HistoryNumbers.HistoryLayerPlaquettes.of_chainNewMember [CompactSpace G.carrier]
+    {ρ : ℓ.RChoice} {V : Data G C.toScales} {Vn : GField G (C.cellNum n)}
     {𝔫 : StageNumbers C G} {H : HistoryNumbers C G} {β : ℕ → ℝ} (hH : H.HistoryLayerPlaquettes β)
-    (h𝔫 : 𝔫.toHistoryTests = H.toHistoryTests) (hL : 28 ≤ C.L) (hn : 1 ≤ n) {F : ℓ.Formation}
+    (h𝔫 : 𝔫.toHistoryTests = H.toHistoryTests) (hL : 28 ≤ C.L) (hn : n ≠ 0) {F : ℓ.Formation}
     (hV : F.HasHistory H V) (hχ : H.labelTest ℓ (V n) ≠ 0)
     (hρ : ρ.TreatsSmallOld (H.op n).toOperationParams)
     (hVn : ℓ.EqOffTreatedBoxes (H.op n).toOperationParams ρ.treated
@@ -204,10 +207,9 @@ theorem _root_.CoreLean.WilsonLoop.HistoryNumbers.HistoryLayerPlaquettes.of_chai
         (ℓ.chainOldData (H.op n).toOperationParams ρ.treated 𝔫.cubeTest.hr V) Vn) :
     (ℓ.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)).LayerPlaquettesLE U β := by
   have hLR := C.lt_L_mul_R_of_le_L hL n
-  refine (hH _ (F.operation ρ hLR) _ hn (hV.operation hχ hLR hρ (h𝔫 ▸ hVn) hT) hχ').congr ?_
+  refine (hH _ (F.operation ρ hLR) _ (Nat.one_le_iff_ne_zero.2 hn)
+    (hV.operation hχ hLR hρ (h𝔫 ▸ hVn) hT) hχ').congr ?_
   rw [hρ.supportPlus_rLabel, hU, ← h𝔫]
-  exact hρ.restrict_backgroundField_rLabel (𝔟 := 𝔫.toBoundaryParams) hL (Nat.ne_of_gt hn)
-
-end Label
+  exact hρ.restrict_backgroundField_rLabel (𝔟 := 𝔫.toBoundaryParams) hL hn
 
 end CoreLean.WilsonLoop

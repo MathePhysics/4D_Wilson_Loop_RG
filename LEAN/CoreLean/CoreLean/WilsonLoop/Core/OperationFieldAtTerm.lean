@@ -227,7 +227,7 @@ background `U_n` for the data of the old field and the new field `u • V_n` sat
 theorem layerPlaquettesLE_of_chainNewMember [NeZero N] {c : DensityConstants C G} {β' : ℕ → ℝ}
     (hH : c.historyNumbers.HistoryLayerPlaquettes β')
     (h𝔫 : 𝔫.toHistoryTests = c.historyTests) (hP : c.op n = P) (hs : c.boxSmallness = s)
-    (hn : 1 ≤ n) (hρ : ρ.TreatsSmallOld P.toOperationParams)
+    (hn : n ≠ 0) (hρ : ρ.TreatsSmallOld P.toOperationParams)
     (hD : ∀ X : ρ.first, (D.firstIntegral X.2).IsOverSlab)
     (ht : t.HasAveragedData 𝔫.cubeTest.hr) (hhist : t.HasHistories c)
     (hsupp : t.HasHistorySupport c) (hx : t.integrand (D.oldPoint y β) ≠ 0)

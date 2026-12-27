@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.OperationFieldAtTerm
+public import CoreLean.WilsonLoop.Core.ChainNewLabelBackground
 public import CoreLean.WilsonLoop.Proof.PlaquetteHistories
 public import CoreLean.WilsonLoop.Proof.TermDataRuns
 
@@ -87,11 +87,11 @@ theorem layerPlaquettesLE_backgroundField_fresh (hR : S.IsRunData 𝔇) (hop : S
 /-- **The plaquettes of the new background at a term before the operation** (Core,
 `eq:layer-plaquettes-all`, as used in `lem:component-hypotheses`(ii)): along the run of a history of
 the tube, let `y` be a field of a term `t` of `F_{n+1} T ϱ^h_n` at which the integrand of `τ_{t,𝒳}`
-does not vanish, let `V_n` be a field after the operation for the data of `t` at `y`, let the tests
-of the operation pass at `V_n`, and let the test function of the new label not vanish at the new
-data.  Then every gauge field `U` which continues the new background `U_n` satisfies
-`A_j(U) ≤ K_b ε̄_j` in every layer `j ≤ n + 1` of the new label.  The integrals over the old fields
-give such fields `V_n` (`DensityTerm.ComponentForm.ROperationData.isOperationField_smul`). -/
+does not vanish, let `V_n` be `V''` off the boxes for the data of `t` at `y`, let the tests of the
+operation pass at `V_n`, and let the test function of the new label not vanish at the new data.
+Then every gauge field `U` which continues the new background `U_n` satisfies `A_j(U) ≤ K_b ε̄_j` in
+every layer `j ≤ n + 1` of the new label.  The integrals over the old fields give such fields `V_n`
+(`DensityTerm.ComponentForm.ROperationData.isOperationField_smul`). -/
 theorem layerPlaquettesLE_of_chainNewMember_fresh (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hP : S.HasPlaquetteHistories 𝔇 Hc) {β : ℕ → (ℕ → ℝ) → ℝ}
     {x : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n < S.k)
@@ -103,8 +103,9 @@ theorem layerPlaquettesLE_of_chainNewMember_fresh (hR : S.IsRunData 𝔇)
       (𝔇.c.stageNumbers (S.parameterSystem x).coupling) R 𝔇.s T 𝒳).integrand y ≠ 0)
     {ρ : t.label.RChoice} (hρ : ρ.TreatsSmallOld (𝔇.op (n + 1)).toOperationParams)
     {Vn : GField G (S.cubeSystem.cellNum (n + 1))}
-    (hVn : ρ.IsOperationField (P := 𝔇.op (n + 1))
-      (𝔇.c.stageNumbers (S.parameterSystem x).coupling) R 𝔇.s (t.data y) Vn)
+    (hVn : t.label.EqOffTreatedBoxes (𝔇.op (n + 1)).toOperationParams ρ.treated
+      (t.label.chainOldData (𝔇.op (n + 1)).toOperationParams ρ.treated
+        (𝔇.c.stageNumbers (S.parameterSystem x).coupling).cubeTest.hr (t.data y)) Vn)
     (hT : 𝔇.c.historyNumbers.OperationTestsPass ρ Vn)
     (hχ : 𝔇.c.historyTests.labelTest
       (t.label.rLabel ρ (S.cubeSystem.lt_L_mul_R_of_le_L 𝔇.hL (n + 1)))
@@ -119,8 +120,8 @@ theorem layerPlaquettesLE_of_chainNewMember_fresh (hR : S.IsRunData 𝔇)
         PC.admissibleConstants.cascadeBackgroundThreshold L S.ref j := by
   rw [CoreTerm.integrand_rDecompositionTerm] at hy
   obtain ⟨hV, hχt⟩ := hasHistory_data_fresh hR hop hx hn hnum ht (left_ne_zero_of_mul hy)
-  exact (hP.historyLayerPlaquettes hR).of_chainNewMember rfl 𝔇.hL n.succ_pos hV hχt hρ
-    hVn.eqOffTreatedBoxes hT hχ hU
+  exact (hP.historyLayerPlaquettes hR).of_chainNewMember rfl 𝔇.hL n.succ_ne_zero hV hχt hρ hVn hT
+    hχ hU
 
 end ParameterConstants.TubeSetting
 
