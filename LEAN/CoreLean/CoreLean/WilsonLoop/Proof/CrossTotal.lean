@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.UnionBound
 public import CoreLean.WilsonLoop.Proof.DoublingSum
 public import CoreLean.WilsonLoop.Proof.DressedLoopClass
 
@@ -121,16 +122,8 @@ theorem summable_and_tsum_cross_le_sum (h : F.IsDressed π c b a hG) {y : t.Fiel
         Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) ∧
       ∑' W, {W | F.IsCrossSpecies W}.indicator
         (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) W ≤ ∑ j ∈ Icc 1 k, B j := by
-  set f : TermGroup C γ t.label.ord_le → ℝ :=
-    fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖ with hf
-  set g : ℕ → TermGroup C γ t.label.ord_le → ℝ :=
-    fun j ↦ (F.crossGroups j).indicator (F.crossWeight c a hG y) with hg
-  have hf0 : ∀ W, 0 ≤ {W | F.IsCrossSpecies W}.indicator f W := fun W ↦
-    Set.indicator_nonneg (fun W _ ↦ mul_nonneg (Real.exp_pos _).le (norm_nonneg _)) W
-  have hw0 : ∀ W, 0 ≤ F.crossWeight c a hG y W := fun W ↦
-    mul_nonneg (Real.exp_pos _).le (norm_nonneg _)
-  have hg0 : ∀ j W, 0 ≤ g j W := fun j W ↦ Set.indicator_nonneg (fun W _ ↦ hw0 W) W
-  have hfw : ∀ W, f W ≤ F.crossWeight c a hG y W := fun W ↦ by
+  have hfw : ∀ W, Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖ ≤ F.crossWeight c a hG y W := by
+    intro W
     refine mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) (norm_nonneg _)
     have hν := c.ν_pos
     have hσ : 0 ≤ W.2.size C.M := by
@@ -140,22 +133,13 @@ theorem summable_and_tsum_cross_le_sum (h : F.IsDressed π c b a hG) {y : t.Fiel
       unfold crossSizeRate
       positivity
     linarith
-  have hle : ∀ W, {W | F.IsCrossSpecies W}.indicator f W ≤ ∑ j ∈ Icc 1 k, g j W := fun W ↦ by
-    by_cases hW : F.IsCrossSpecies W
-    · have hj : (W.1 : ℕ) + 1 ∈ Icc 1 k := mem_Icc.2 ⟨Nat.le_add_left _ _, W.1.2⟩
-      rw [Set.indicator_of_mem (show W ∈ {W | F.IsCrossSpecies W} from hW)]
-      refine (hfw W).trans ((le_of_eq ?_).trans (single_le_sum (fun j _ ↦ hg0 j W) hj))
-      exact (Set.indicator_of_mem (show W ∈ F.crossGroups ((W.1 : ℕ) + 1) from ⟨hW, rfl⟩) _).symm
-    · rw [Set.indicator_of_notMem (show W ∉ {W | F.IsCrossSpecies W} from hW)]
-      exact sum_nonneg fun j _ ↦ hg0 j W
-  have hgs : ∀ j ∈ Icc 1 k, Summable (g j) := fun j _ ↦ h.summable_crossWeight y hy j
-  have hS : Summable fun W ↦ ∑ j ∈ Icc 1 k, g j W := summable_sum hgs
-  have hfS := Summable.of_nonneg_of_le hf0 hle hS
-  refine ⟨hfS, ?_⟩
-  calc ∑' W, {W | F.IsCrossSpecies W}.indicator f W
-      ≤ ∑' W, ∑ j ∈ Icc 1 k, g j W := hfS.tsum_le_tsum hle hS
-    _ = ∑ j ∈ Icc 1 k, ∑' W, g j W := Summable.tsum_finsetSum hgs
-    _ ≤ ∑ j ∈ Icc 1 k, B j := sum_le_sum hB
+  have := summable_and_tsum_indicator_le_sum (s := Icc 1 k) (A := {W | F.IsCrossSpecies W})
+    (u := F.crossGroups) (g := fun _ ↦ F.crossWeight c a hG y)
+    (fun _ _ ↦ mul_nonneg (Real.exp_pos _).le (norm_nonneg _))
+    (fun _ _ _ _ ↦ mul_nonneg (Real.exp_pos _).le (norm_nonneg _))
+    (fun W hW ↦ ⟨(W.1 : ℕ) + 1, mem_Icc.2 ⟨Nat.le_add_left _ _, W.1.2⟩, ⟨hW, rfl⟩, hfw W⟩)
+    fun j _ ↦ h.summable_crossWeight y hy j
+  exact ⟨this.1, this.2.trans (sum_le_sum hB)⟩
 
 /-- **The groups of the cross species present at a step** ([WL], the proof of `lem:cross-total`:
 "by `eq:cross-bound`, summed over `j ≤ k`"): on every term of the class, at a field of its

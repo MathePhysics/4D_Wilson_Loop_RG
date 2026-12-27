@@ -2875,6 +2875,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Compar
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Multiset
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Real
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.UnionBound
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.InvertibleRestrictScalars
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
