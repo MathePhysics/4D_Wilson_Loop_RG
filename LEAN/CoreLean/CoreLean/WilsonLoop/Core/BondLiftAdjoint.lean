@@ -2,6 +2,8 @@ module
 
 public import CoreLean.WilsonLoop.Core.LayerLift
 public import CoreLean.WilsonLoop.Core.MovedLevelsLieValued
+public import CoreLean.WilsonLoop.Core.SupportInnerDomain
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.RingInverse
 public import CoreLean.WilsonLoop.GaugeGroup.Connected
 public import CoreLean.WilsonLoop.GaugeGroup.PreservesLie
 
@@ -28,6 +30,8 @@ proves the step `I_c^*J = (H_c^*J₁)(c)` of `lem:cut-source`.
 * `CoreLean.SequenceOperators.exists_hasLieValuedBondLift`: `HasLieValuedBondLift` holds for some
   `a > 0`.
 * `CoreLean.SequenceOperators.pairForm1_bondLift`: `⟨J, I_c Z⟩ = ⟨I_c^*J, Z⟩` for `Z` in `𝔤ᶜ`.
+* `CoreLean.SequenceOperators.bondLiftAdjoint_eq_of_eq_QseqStar`: `I_c^*J = ν(c)` for a form `J`
+  which is `Q^*ν` in and between the blocks of `c`.
 * `CoreLean.SequenceOperators.bondLiftAdjoint_eq_transpose_dirichletH0`: `I_c^*J = (H₀^*J₁)(c)`.
 
 ## Implementation notes
@@ -40,6 +44,9 @@ proves the step `I_c^*J = (H_c^*J₁)(c)` of `lem:cut-source`.
   followed by the projection onto `𝔤ᶜ`.  That is the adjoint of the Core.
 * **No Lagrange multiplier.**  The Core writes `J₁ = Q^*λ` and concludes with `I_c^*Q^* = 1_c` and
   `H₀^*Q^* = I`.  Here the form `I_c Z - H₀1_cZ`, which has zero averages, is paired with `J₁`.
+* **The support.**  `J₁` is the current on a support, and critical for the forms on this support
+  only.  So `J₁` is asked to annihilate the forms on the bonds of a set `E` of sites, which contains
+  the Dirichlet domain and the blocks of `c`; the form `I_c Z - H₀1_cZ` is one of these.
 
 ## References
 
@@ -65,18 +72,6 @@ open scoped Matrix.Norms.L2Operator
 
 namespace RelativeAverage
 
-/-- The inverse of an invertible endomorphism of a finite-dimensional space preserves the subspaces
-which the endomorphism preserves. -/
-theorem _root_.Module.End.ringInverse_apply_mem {K V : Type*} [DivisionRing K] [AddCommGroup V]
-    [Module K V] [FiniteDimensional K V] {f : Module.End K V} (hf : IsUnit f) {p : Submodule K V}
-    (hp : ∀ x ∈ p, f x ∈ p) {x : V} (hx : x ∈ p) : Ring.inverse f x ∈ p := by
-  have hinv (z : V) : Ring.inverse f (f z) = z :=
-    congrFun (congrArg DFunLike.coe (Ring.inverse_mul_cancel f hf)) z
-  have hinj : Function.Injective (f.restrict hp) := fun a b hab ↦
-    Subtype.ext ((hinv a).symm.trans ((congrArg _ (congrArg Subtype.val hab)).trans (hinv b)))
-  obtain ⟨z, hz⟩ := LinearMap.surjective_of_injective hinj ⟨x, hx⟩
-  rw [← show f z = x from congrArg Subtype.val hz, hinv]
-  exact z.2
 /-- **The lift `𝓛 = 𝓛⁰(Q^{pl}𝓛⁰)⁻¹` of one bond maps `𝔤ᶜ` to the forms with values in `𝔤ᶜ`** (Core,
 `def:chain-fields`), at a field `V = e^{iA'}U`, where on the two blocks of the bond `U` is
 `G`-valued with plaquettes at most `ε`, and `A'` has values in `𝔤ᶜ` and norm at most `ε`; `ε`
@@ -111,12 +106,13 @@ theorem exists_faceLift_mem_lieC (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
   -- the two fields continued off the two blocks
   obtain ⟨W, hVW, hW, hPW⟩ := exists_config_eq_on_boxBond hn2 (p := (· ∈ G.carrier))
     G.carrier.one_mem hV hP
-  obtain ⟨B, hAB, hB, hBn⟩ : ∃ B : Form1 N n, (∀ ν z, BoxBond y h μ ν z → A' ν z = B ν z) ∧
-      (∀ ν z, B ν z ∈ G.lieC) ∧ ∀ ν z, ‖B ν z‖ ≤ ε := by
-    refine ⟨fun ν z ↦ if BoxBond y h μ ν z then A' ν z else 0,
-      fun _ _ hz ↦ (ite_eq_left hz).symm, fun ν z ↦ ?_, fun ν z ↦ ?_⟩ <;> beta_reduce <;>
-      split_ifs with hz
-    exacts [(hA ν z hz).1, (hS 0).2 (Submodule.zero_mem _), (hA ν z hz).2, by simpa using hε0.le]
+  set B := Form1.cutOff (BoxBond y h μ) A'
+  have hAB (ν z) (hz : BoxBond y h μ ν z) : A' ν z = B ν z := (Form1.cutOff_of_pos hz).symm
+  have hB : ∀ ν z, B ν z ∈ G.lieC := Form1.cutOff_mem (p := (· ∈ G.lieC))
+    ((hS 0).2 (Submodule.zero_mem _)) fun ν z hz ↦ (hA ν z hz).1
+  have hBn' : ‖B‖ ≤ ε := Form1.norm_cutOff_le hε0.le fun ν z hz ↦ (hA ν z hz).2
+  have hBn (ν z) : ‖B ν z‖ ≤ ε :=
+    (norm_le_pi_norm (B ν) z).trans ((norm_le_pi_norm B ν).trans hBn')
   rw [faceLift_congr (V' := moveC W B) hn2 fun ν z hz ↦ by
     simp only [moveC, hVW ν z hz, hAB ν z hz]]
   have h1 := (hε μ).trans (min_le_left _ _)
@@ -129,9 +125,7 @@ theorem exists_faceLift_mem_lieC (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
     (fun μ' ν' z hz ↦ (hPW μ' ν' z hz).trans hεu) fun ν z _ ↦ (hBn ν z).trans hεu
   have ht (x : Pts h) : trans (moveC W B) y h x ∈ G.complexified := by
     refine htrans W hW y h x B hB ?_ (fun i ↦ ?_) hle
-    · have hBn' : ‖B‖ ≤ ε := (pi_norm_le_iff_of_nonneg hε0.le).2 fun ν ↦
-        (pi_norm_le_iff_of_nonneg hε0.le).2 (hBn ν)
-      calc 8 * (h : ℝ) * ‖B‖ ≤ (8 * h + 1) * (cB / (8 * h + 1)) := by
+    · calc 8 * (h : ℝ) * ‖B‖ ≤ (8 * h + 1) * (cB / (8 * h + 1)) := by
             gcongr
             · linarith
             · exact hBn'.trans hεB
@@ -271,6 +265,24 @@ theorem bondLiftAdjoint_mem_lieC (J : Form1 N (SequenceAverages.N0 S)) (c : LBon
     bondLiftAdjoint hG U J c ∈ G.lieC :=
   proj_mem hG _
 
+omit [NeZero N] in
+/-- **The adjoint on `𝔤ᶜ` is the projection of the transpose** for the pairings on all matrices. -/
+theorem bondLiftAdjoint_apply (J : Form1 N (SequenceAverages.N0 S)) (c : LBond S) :
+    bondLiftAdjoint hG U J c = piProj hG (retainedNestedLayerTranspose (bondLiftSum S U) J c) :=
+  rfl
+
+/-- **`I_c^*Q^*ν = ν(c)` for the adjoint on `𝔤ᶜ`** (Core, the proof of `lem:cut-source`), for `ν(c)`
+in `𝔤ᶜ`: there the transpose of `transpose_bondLiftSum_apply_eq` has its value in `𝔤ᶜ`, and the
+projection does nothing. -/
+theorem bondLiftAdjoint_eq_of_eq_QseqStar {c : LBond S}
+    (hc : ∀ Z, Qseq S (fun _ ↦ True) logM U (bondLift S U c Z) c = Z ∧
+      ∀ c' ≠ c, Qseq S (fun _ ↦ True) logM U (bondLift S U c Z) c' = 0)
+    {J : Form1 N (SequenceAverages.N0 S)} {ν : LBond S → Mat} (hν : ν c ∈ G.lieC)
+    (hJ : ∀ i x, (S.ef x, i) ∈ S.Bc c.1.1 c.1.2.1 c.1.2.2 →
+      J i x = QseqStar S (fun _ ↦ True) logM U ν i x) : bondLiftAdjoint hG U J c = ν c := by
+  rw [bondLiftAdjoint_apply, transpose_bondLiftSum_apply_eq hc hJ,
+    RelativeAverage.piProj_self hG hν]
+
 /-- **`⟨I_c^*J, Z⟩ = ⟨J, I_c Z⟩` for `Z` in `𝔤ᶜ`**: `bondLiftAdjoint` is the adjoint for the
 pairings of the functions with values in `𝔤ᶜ`. -/
 theorem pairForm1_bondLift (J : Form1 N (SequenceAverages.N0 S)) (c : LBond S) {Z : Mat}
@@ -284,15 +296,19 @@ theorem pairForm1_bondLift (J : Form1 N (SequenceAverages.N0 S)) (c : LBond S) {
   rfl
 
 /-- **`I_c^*J = (H₀^*J₁)(c)`** (Core, the proof of `lem:cut-source`:
-`I_c^*J = I_c^*Q^*λ = λ(c) = (H₀^*J₁)(c)`), for a form `J₁` which annihilates the forms with values
-in `𝔤ᶜ` and zero averages, and a form `J` which is `J₁` in and between the blocks of `c`.  Here the
-adjoint `λ` does not occur: `I_c Z - H₀1_cZ` has zero averages. -/
+`I_c^*J = I_c^*Q^*λ = λ(c) = (H₀^*J₁)(c)`), for a form `J` which is `J₁` in and between the blocks
+of `c`.  The form `J₁` annihilates the forms with values in `𝔤ᶜ` and zero averages which vanish off
+the bonds of a set `E` of sites.  The set contains the Dirichlet domain `Ω` and the blocks of `c`.
+In the Core it is the support `𝒴`, on which `J₁` is the current of a critical configuration.  The
+adjoint `λ` does not occur here: `I_c Z - H₀1_cZ` has zero averages and lives on the bonds of `E`.
+-/
 theorem bondLiftAdjoint_eq_transpose_dirichletH0 {Ω : Set (Tor (ellT S.L S.mT))}
     {J' : Form1 N (SequenceAverages.N0 S)} (hU : RetainedNestedDirichletPairData hG Ω U J')
     (hWide : S.IsWide Ω) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM) {J J₁ : Form1 N (SequenceAverages.N0 S)}
-    (hJ₁ : ∀ A : Form1 N (SequenceAverages.N0 S), (∀ i x, A i x ∈ G.lieC) →
+    {E : Set (Site (SequenceAverages.N0 S))} (hΩE : S.ef ⁻¹' Ω ⊆ E)
+    (hJ₁ : ∀ A : Form1 N (SequenceAverages.N0 S), piF1 hG E A = A →
       Qseq S (fun _ ↦ True) logM U A = 0 → pairForm1 (aC S) J₁ A = 0) {c : LBond S}
-    (hcΩ : c ∈ retainedLayerBonds S Ω)
+    (hcE : S.ef ⁻¹' S.blocks c.1.1 c.1.2.1 c.1.2.2 ⊆ E) (hcΩ : c ∈ retainedLayerBonds S Ω)
     (hc : ∀ Z, Qseq S (fun _ ↦ True) logM U (bondLift S U c Z) c = Z ∧
       ∀ c' ≠ c, Qseq S (fun _ ↦ True) logM U (bondLift S U c Z) c' = 0)
     (hcG : ∀ Z ∈ G.lieC, ∀ i x, bondLift S U c Z i x ∈ G.lieC)
@@ -306,12 +322,19 @@ theorem bondLiftAdjoint_eq_transpose_dirichletH0 {Ω : Set (Tor (ellT S.L S.mT))
     refine mul_left_cancel₀ hac ?_
     have hH := piF1_dirichletH0 hU.base hU.baseLayer hU.vectorAverage (Pi.single c X)
     have hPX : piProj hG X ∈ G.lieC := proj_mem hG X
-    -- `I_c πX - H₀1_cX` has zero averages
+    have hHE : piF1 hG E (dirichletH0 hG Ω U (Pi.single c X)) =
+        dirichletH0 hG Ω U (Pi.single c X) := by
+      rw [← hH]
+      exact congrArg (fun T : Module.End ℂ (Form1 N _) ↦ T _) (piF1_nested hG hΩE).1
+    -- `I_c πX - H₀1_cX` has zero averages and lives on the bonds of `E`
     have h0 := hJ₁ (bondLift S U c (piProj hG X) - dirichletH0 hG Ω U (Pi.single c X))
-      (fun i x ↦ by
-        rw [← GaugeGroup.mem_lieCSubmodule hG]
-        exact Submodule.sub_mem _ ((GaugeGroup.mem_lieCSubmodule hG).2 (hcG _ hPX i x))
-          ((GaugeGroup.mem_lieCSubmodule hG).2 (hH ▸ QLieC.piF1_mem hG _ _ i x))) <| by
+      (by
+        rw [map_sub, hHE, RetainedVariational.piF1_eq_self_of_forall_notMem (hcG _ hPX)
+          fun i x hx ↦ ?_]
+        by_contra h0
+        obtain ⟨-, h1, h2⟩ := bondLift_apply_ne_zero h0
+        rw [← SFBounds.ef_add_unit] at h2
+        exact hx ⟨hcE (.inl h1), hcE (.inr h2)⟩) <| by
       funext b
       rw [map_sub, Pi.sub_apply, Pi.zero_apply, sub_eq_zero]
       have hQH : Qseq S (fun _ ↦ True) logM U (dirichletH0 hG Ω U (Pi.single c X)) b =

@@ -14,6 +14,10 @@ The forms `A'_l` of the averages `M^l(e^{iX}U) = e^{iA'_l}U_l` of Core `prop:rel
 This file reads this on the two blocks of the level `l` of a bond of `T^{(l+1)}`, for a form `X`
 which is small with values in `𝔤ᶜ` in the blocks of the fine lattice below the bond only.
 
+## Main definitions
+
+* `CoreLean.Form1.cutOff`: the cut-off of a form to a set of bonds.
+
 ## Main statements
 
 * `CoreLean.MultiscaleAverages.exists_Mpow_moveC_eq_lieC`: `M^l(e^{iX}U)(c) = e^{iB}M^l(U)(c)`
@@ -47,6 +51,35 @@ open LatticePaths BlockPaths RelativeAverage RegularAverages LatticeKappa Straig
   BoxGeometry AxialStraightLattice AverageHolo LevelsBridge RetainedRegionalRegularAverages
 open RetainedUnit (cOf)
 open scoped Matrix.Norms.L2Operator
+
+/-! ### The cut-off of a form -/
+
+namespace Form1
+
+variable {n : ℕ} {P : Fin 4 → Site n → Prop} {A : Form1 N n}
+
+open Classical in
+/-- **The cut-off of a form** to a set of bonds: `A` on the bonds of `P`, and `0` off them. -/
+def cutOff (P : Fin 4 → Site n → Prop) (A : Form1 N n) : Form1 N n :=
+  fun ν z ↦ if P ν z then A ν z else 0
+
+theorem cutOff_of_pos {ν : Fin 4} {z : Site n} (h : P ν z) : cutOff P A ν z = A ν z :=
+  ite_eq_left h
+
+/-- The cut-off of a form has the property `p` of its values on `P` everywhere, if `0` has it. -/
+theorem cutOff_mem {p : Matrix (Fin N) (Fin N) ℂ → Prop} (h0 : p 0)
+    (hA : ∀ ν z, P ν z → p (A ν z)) (ν : Fin 4) (z : Site n) : p (cutOff P A ν z) := by
+  unfold cutOff
+  split_ifs with h
+  exacts [hA ν z h, h0]
+
+/-- The cut-off of a form is bounded by the bound of the form on `P`. -/
+theorem norm_cutOff_le [NeZero n] {t : ℝ} (ht : 0 ≤ t) (hA : ∀ ν z, P ν z → ‖A ν z‖ ≤ t) :
+    ‖cutOff P A‖ ≤ t :=
+  (pi_norm_le_iff_of_nonneg ht).2 fun ν ↦ (pi_norm_le_iff_of_nonneg ht).2
+    (cutOff_mem (p := (‖·‖ ≤ t)) (by simpa using ht) hA ν)
+
+end Form1
 
 namespace MultiscaleAverages
 
@@ -100,26 +133,15 @@ private theorem exists_Mpow_moveC_eq_lieC_of_forall [NeZero N] (G : GaugeGroup N
   -- the form cut off at the region
   let P (ρ : Fin 4) (w : Site (nn h m k 0)) : Prop := ∃ x, Rg h l ν 0 x ∧
     Rg h l ν 0 (x + Pi.single ρ 1) ∧ img h (baseOf h m k (cOf h m k z) l 0) 0 x = w
-  obtain ⟨Y, hYX, hY0⟩ : ∃ Y : Form1 N (nn h m k 0), (∀ ρ w, P ρ w → Y ρ w = X ρ w) ∧
-      ∀ ρ w, ¬ P ρ w → Y ρ w = 0 :=
-    ⟨fun ρ w ↦ if P ρ w then X ρ w else 0, fun _ _ hw ↦ ite_eq_left hw,
-      fun _ _ hw ↦ ite_eq_right hw⟩
-  have hYl (ρ w) : Y ρ w ∈ G.lieC := by
-    by_cases hw : P ρ w
-    · obtain ⟨x, h0, h1, rfl⟩ := id hw
-      exact hYX ρ _ hw ▸ hXl ρ x h0 h1
-    · rw [hY0 ρ w hw]
-      exact (GaugeGroup.mem_lieCSubmodule (GaugeGroup.lieInput_of_isClosed hG)).1
-        (Submodule.zero_mem _)
+  let Y := Form1.cutOff P X
+  have hYX (ρ w) (hw : P ρ w) : Y ρ w = X ρ w := Form1.cutOff_of_pos hw
+  have hYl : ∀ ρ w, Y ρ w ∈ G.lieC := Form1.cutOff_mem (p := (· ∈ G.lieC))
+    ((GaugeGroup.mem_lieCSubmodule (GaugeGroup.lieInput_of_isClosed hG)).1
+      (Submodule.zero_mem _)) fun ρ w ⟨x, h0, h1, hx⟩ ↦ hx ▸ hXl ρ x h0 h1
   have hYn : ‖Y‖ < 2 * ε * (((2 * h + 1 : ℕ) : ℝ) ^ l)⁻¹ := by
     have h0 : 0 < ε * (((2 * h + 1 : ℕ) : ℝ) ^ l)⁻¹ := by positivity
-    refine lt_of_le_of_lt ((pi_norm_le_iff_of_nonneg h0.le).2 fun ρ ↦
-      (pi_norm_le_iff_of_nonneg h0.le).2 fun w ↦ ?_) (by linarith)
-    by_cases hw : P ρ w
-    · obtain ⟨x, h0, h1, rfl⟩ := id hw
-      exact hYX ρ _ hw ▸ hX ρ x h0 h1
-    · rw [hY0 ρ w hw, norm_zero]
-      exact h0.le
+    refine (Form1.norm_cutOff_le h0.le fun ρ w ⟨x, h0, h1, hx⟩ ↦ hx ▸ hX ρ x h0 h1).trans_lt ?_
+    linarith
   obtain ⟨B, hBl, hB, hBn⟩ := hdev m k l ν hl hn (cOf h m k z) U Y ε (2 * ε) hU hε.le
     (by positivity) (by linarith) (by linarith) (fun ν' κ x _ ↦ hP ν' κ x) hYl hYn
   have hcone := coneB_region_all h m k l ν hl hn (cOf h m k z)
@@ -260,15 +282,11 @@ theorem exists_Mpow_moveC_eq_on_boxBond_lieC [NeZero N] (G : GaugeGroup N)
     · rw [hi]
       exact hXl ρ (x + x') (hR h0) (by simpa only [add_assoc] using hR h1)
   choose! B hBl hBn hB using key
-  refine ⟨fun ν z ↦ if BoxBond (up h m k l y) h κ ν z then B ν z else 0, fun ν z ↦ ?_,
-    fun ν z hz ↦ ?_⟩
-  · beta_reduce
-    split_ifs with hz
-    · exact hBl ν z hz
-    · exact (GaugeGroup.mem_lieCSubmodule (GaugeGroup.lieInput_of_isClosed hG)).1
-        (Submodule.zero_mem _)
-  · simp only [moveC, hz, ite_true]
-    exact ⟨by rw [hB ν z hz, hchart ν z hz], hBn ν z hz⟩
+  refine ⟨Form1.cutOff (BoxBond (up h m k l y) h κ) B, Form1.cutOff_mem (p := (· ∈ G.lieC))
+    ((GaugeGroup.mem_lieCSubmodule (GaugeGroup.lieInput_of_isClosed hG)).1
+      (Submodule.zero_mem _)) hBl, fun ν z hz ↦ ?_⟩
+  rw [moveC, Form1.cutOff_of_pos hz, hB ν z hz, hchart ν z hz]
+  exact ⟨rfl, hBn ν z hz⟩
 
 end MultiscaleAverages
 

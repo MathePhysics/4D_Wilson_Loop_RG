@@ -2376,6 +2376,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.ExtendByZeroSplitting
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiberChart
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Ker
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.RingInverse
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.GraphParametrisation
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Intertwine
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates
