@@ -28,8 +28,9 @@ the weight of the box.
   domain.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.restrict_eq_axialMinimiser_averages`: the new
   background is on a domain the minimiser for its averages, where these are regular.
-* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.isRegularCentre_averages`: the centre of the averages
-  of the new background, for the new sequence localised to a domain.
+* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.isRegularCentre_averages_of_support`: the centre of
+  the averages of the new background, for a sequence with smaller domains and a support;
+  `isRegularCentre_averages` for the new sequence localised to a domain.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.plaqSmallOn_newField`,
   `ChainHyp.exists_complexAverages_eq_newField`: in a treated component the plaquettes of `V_n` are
   at most `ε₁`, and `M^n(U_n) = V_n`.
@@ -149,29 +150,31 @@ theorem restrict_eq_axialMinimiser_averages (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K
     (fun j ↦ DomainSeq.localisedSeq_Ω_subset j) (H.isRegularData_new.mono H.ε₁_le_a₁v)
     (hU.trans (by rw [RChoice.chainNewMember, HU.measurableAxialMinimiser_eq])) hreg
 
-/-- **The new background is on a domain the minimiser for its own averages, at a regular centre**
-(Core, the proof of `lem:wilson-part`: "the averages of `U_n` on the layers of the new sequence
-localised to `Y₃` are its data, and `U_n` is minimal for them and in the axial gauge").  The
-averages of `U_n ∈ 𝔘(B₃ε₁)` are regular with `2L²B₃ε₁` (`lem:two-minimisers`(i)); `ε` is a number
-with `2L²B₃ε₁ ≤ ε` and `C'_dε ≤ a^v_1`. -/
-theorem isRegularCentre_averages (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+/-- **The new background is on the support of a sequence with smaller domains the minimiser for its
+own averages, at a regular centre** (Core, `lem:reference-field`(ii) at `B = 0` and the proof of
+`lem:wilson-part`), for a sequence `D'` with a block size `≥ M_c`, a separation `≥ 27` and a support
+in `W⁺ ∪ 𝒵`, whose domains lie in those of the new one.  The averages of `U_n ∈ 𝔘(B₃ε₁)` are regular
+with `2L²B₃ε₁` (`lem:two-minimisers`(i)); `ε` is a number with `2L²B₃ε₁ ≤ ε` and `C'_dε ≤ a^v_1`. -/
+theorem isRegularCentre_averages_of_support
+    (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG) (hS : HasSupportMovedMinimiser K' 𝔟.hr 𝔟.hG Kd)
     (h𝔱 : 𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG) {ε : ℝ}
     (hε : 2 * ((C.L : ℝ) ^ 2 * (K'.B₃ * ε₁)) ≤ ε) (hCd' : Kd.Cd' * ε ≤ 𝔟.a₁v) {U : GField G C.size}
     (hU : restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔟 hL hρ V Vn)
-    {Y : Finset (Site C.size)} (hY : (C.pi n ℓ.ord_le).IsUnion Y) :
-    (hρ.newSeqOn 𝔟 hL Y).IsRegularCentre 𝔟.hr 𝔟.hG (Y ∩ ℓ.chainNewSupport ρ.treated) 𝔟.a₀v 𝔟.a₁v
+    {e' : ℕ} {he' : e' ≤ C.mT} {R' : ℕ} [NeZero R'] {D' : DomainSeq C.toScales e' he' R'}
+    (hle : 𝔟.eMc ≤ e') (hR' : 27 ≤ R') {heM₁ : K'.eM₁ ≤ C.mT + C.k}
+    (W' : D'.Support K'.eM₁ heM₁ K'.R₂) (hW' : W'.sites ⊆ ℓ.chainNewSupport ρ.treated)
+    (hΩ : ∀ j, D'.Ω j ⊆ (hρ.chainNewSeq hL).Ω j) :
+    D'.IsRegularCentre 𝔟.hr 𝔟.hG W'.sites 𝔟.a₀v 𝔟.a₁v
       ⟨Data.averages 𝔟.hr U, U, Kd.Cd * ε, Kd.B₆⟩ := by
   have HU := (H.isOfMinimiser.minimiserHyp_chainNewSeq hK hρ hL).toMinimiserUniquenessHyp
-  have HY := H.isOfMinimiser.minimiserHyp_newSeqOn hK hρ hL hY
+  have HY := H.isOfMinimiser.minimiserHyp hK hle D' W'
   have hα : 0 ≤ K'.B₃ * ε₁ := mul_nonneg K'.B₃_nonneg H.ε₁_pos.le
   have hε₀ : 0 ≤ ε := le_trans (by positivity) hε
   have hεa := Kd.le_of_Cd'_mul_le hε₀ hCd'
-  have hreg : IsRegularData 𝔟.hr (hρ.newSeqOn 𝔟 hL Y) (Y ∩ ℓ.chainNewSupport ρ.treated)
-      (Data.averages 𝔟.hr U) ε := by
-    have h := isRegularData_averages_extend_of_mem_regularFields 𝔟.hr (hρ.newSeqOn 𝔟 hL Y)
-      HY.two_mul_L_le HY.hasCollar (hρ.chainNewSeq hL)
-      (fun j ↦ DomainSeq.localisedSeq_Ω_subset j) inter_subset_right 𝔟.hG hα ?_
+  have hreg : IsRegularData 𝔟.hr D' W'.sites (Data.averages 𝔟.hr U) ε := by
+    have h := isRegularData_averages_extend_of_mem_regularFields 𝔟.hr D'
+      HY.two_mul_L_le HY.hasCollar (hρ.chainNewSeq hL) hΩ hW' 𝔟.hG hα ?_
       (H.restrict_mem_regularFields_of_eq_chainNewMember hK hU) U
     · rw [extend_restrict] at h
       exact h.mono hε
@@ -180,17 +183,34 @@ theorem isRegularCentre_averages (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α�
       rw [H.isOfMinimiser.a₀v_eq] at h₂
       rw [H.isOfMinimiser.a₁v_eq] at hεa
       nlinarith [K'.one_le_B₃, K'.a₁v_pos]
-  have hmin := H.restrict_eq_axialMinimiser_averages hK hU hY (hreg.mono hεa)
-  obtain ⟨W, hW⟩ := H.isOfMinimiser.exists_support_chainNewSeq_eq_chainNewSupport hρ hL
+  have hmin := HU.restrict_eq_axialMinimiser_averages (hρ.hasCollar_chainNewSupport hL)
+    HY.toMinimiserUniquenessHyp HY.hasCollar hW' hΩ (H.isRegularData_new.mono H.ε₁_le_a₁v)
+    (hU.trans (by rw [RChoice.chainNewMember, HU.measurableAxialMinimiser_eq])) (hreg.mono hεa)
   rw [h𝔱] at hmin
   rw [H.isOfMinimiser.a₀v_eq, H.isOfMinimiser.a₁v_eq] at *
-  rw [← hW] at hreg hmin ⊢
-  exact hS.isRegularCentre hK (K'.fits_of_le rfl 𝔟.heMc H.isOfMinimiser.R₂_mul_M₁_le (by norm_num)
-    le_rfl _) H.isOfMinimiser.L_mul_R₂_mul_M₁_le le_rfl
+  exact hS.isRegularCentre hK (K'.fits_of_le rfl 𝔟.heMc H.isOfMinimiser.R₂_mul_M₁_le (by omega)
+    hle _) (H.isOfMinimiser.L_mul_R₂_mul_M₁_le.trans (Nat.pow_le_pow_right C.L_pos hle)) hR' W'
+      hε₀ hCd' hreg hmin rfl rfl
+
+/-- **The new background is on a domain the minimiser for its own averages, at a regular centre**
+(Core, the proof of `lem:wilson-part`: "the averages of `U_n` on the layers of the new sequence
+localised to `Y₃` are its data, and `U_n` is minimal for them and in the axial gauge"):
+`isRegularCentre_averages_of_support` for the new sequence localised to a domain. -/
+theorem isRegularCentre_averages (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+    (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG) (hS : HasSupportMovedMinimiser K' 𝔟.hr 𝔟.hG Kd)
+    (h𝔱 : 𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG) {ε : ℝ}
+    (hε : 2 * ((C.L : ℝ) ^ 2 * (K'.B₃ * ε₁)) ≤ ε) (hCd' : Kd.Cd' * ε ≤ 𝔟.a₁v) {U : GField G C.size}
+    (hU : restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔟 hL hρ V Vn)
+    {Y : Finset (Site C.size)} (hY : (C.pi n ℓ.ord_le).IsUnion Y) :
+    (hρ.newSeqOn 𝔟 hL Y).IsRegularCentre 𝔟.hr 𝔟.hG (Y ∩ ℓ.chainNewSupport ρ.treated) 𝔟.a₀v 𝔟.a₁v
+      ⟨Data.averages 𝔟.hr U, U, Kd.Cd * ε, Kd.B₆⟩ := by
+  obtain ⟨W, hW⟩ := H.isOfMinimiser.exists_support_chainNewSeq_eq_chainNewSupport hρ hL
+  rw [← hW]
+  exact H.isRegularCentre_averages_of_support hK hS h𝔱 hε hCd' hU le_rfl le_rfl
     (W.localisedInter (𝔟.isUnion_grid_of_isUnion_pi hY)
       (H.isOfMinimiser.eM₁_le_eMc.trans (Nat.le_succ _))
-      (H.isOfMinimiser.M₁_eq.symm ▸ K'.M₁_pos) H.isOfMinimiser.R₂_mul_M₁_le) hε₀ hCd' hreg hmin
-    rfl rfl
+      (H.isOfMinimiser.M₁_eq.symm ▸ K'.M₁_pos) H.isOfMinimiser.R₂_mul_M₁_le)
+    (hW ▸ inter_subset_right) fun j ↦ DomainSeq.localisedSeq_Ω_subset j
 
 omit [NeZero N] in
 /-- A treated component lies in the last domain of the new sequence. -/

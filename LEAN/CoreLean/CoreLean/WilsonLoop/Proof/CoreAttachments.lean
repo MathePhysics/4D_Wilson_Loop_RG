@@ -803,6 +803,11 @@ theorem coreAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_hasWilsonTailAt
   -- the condition on the data of `c₁` follows from the hypotheses of prop:second-configuration
   have _ := @MinimiserConstants.exists_hasWilsonTailAt_of_isSecondArgument
+  -- its reference field, the new background, is one by lem:local-reference(i)
+  -- (lem:reference-field(i)), and its averages are a regular centre on the smaller sequences
+  have _ := @MinimiserConstants.IsLocalReferenceConstants.isReferenceField_axialMinimiser
+  have _ := @LocalisedSetting.IsRefinement.siteNbhd_subset_X
+  have _ := @Label.RChoice.ChainHyp.isRegularCentre_averages_of_support
   -- they hold at the fields of the new term, which satisfy the tests which are asked of the field
   -- after the operation, and the new background has the bound (E1) of its plaquettes there
   -- (prop:history-regular(ii))
