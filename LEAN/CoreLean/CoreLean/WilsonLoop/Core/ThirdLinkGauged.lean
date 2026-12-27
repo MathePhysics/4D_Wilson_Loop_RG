@@ -12,10 +12,6 @@ the transformation of the gauged move:
 label.  The proof is that of `cor:chain-gauged`, with `lem:critical-expansion` in the place of
 `thm:background-field`, as `U_{1,2}` is not critical for the sequence of the label.
 
-## Main definitions
-
-* `Label.thirdLinkForm`: the form `𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2})` about a continuation of `U_{1,2}`.
-
 ## Main statements
 
 * `Label.RChoice.ChainHyp.background_eq_gauge_gaugedMove`: the identity on the bonds of `W⁺`.
@@ -38,9 +34,7 @@ label.  The proof is that of `cor:chain-gauged`, with `lem:critical-expansion` i
   than the label, and there nothing is known of the transports of `U_{1,2}` along the last steps of
   the chains of the label.
 * **The continuation.**  The members are given on `W⁺`.  The statements hold at every continuation
-  `U` of `U_{1,2}`, as those of `Core/ChainGauged.lean`; at `Label.AreSmallOld.chainCutField` the
-  data of the form are `Label.AreSmallOld.labelDataOn`, and the form is that of
-  `Label.RChoice.ChainHyp.exists_background_eq_gauge`.
+  `U` of `U_{1,2}`, as those of `Core/ChainGauged.lean`.
 * **The numbers.**  `hKm` is the condition `CriticalExpansionNumbers.IsMoveSmall` on the numbers of
   `lem:critical-expansion`, which hold at such numbers (`exists_hasCriticalExpansion_isMoveSmall`).
 
@@ -66,17 +60,6 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams} {G : GaugeGroup N}
   [CompactSpace G.carrier] {𝔟 : BoundaryParams C G} {hL : 28 ≤ C.L}
-
-variable (ℓ) in
-/-- **The form `𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2})` of the third link** (Core, `lem:third-link-identity`):
-the expansion field of the sequence of the label (`DomainSeq.expansionForm`) about a continuation
-`U` of `U_{1,2}`, with the averages `𝖵^{(0)}_{1,2}` of `U` as the reference data, at the data
-`V₀ = 𝖵^{(0)}` of the label, given on `W⁺` and continued by these averages. -/
-def thirdLinkForm (𝔟 : BoundaryParams C G) (V₀ : Data G C.toScales) (U : GField G C.size)
-    (r a : ℝ) : Form1 N C.size :=
-  ℓ.toDomainSeq.expansionForm 𝔟.hG ℓ.support (Data.averages 𝔟.hr U) U r a
-    ((Data.piecewise (fun i hi ↦ C.bondsWithin i hi ℓ.supportPlus) V₀
-      (Data.averages 𝔟.hr U)).toLayer ℓ.toDomainSeq)
 
 /-! ### The axial gauge of `U_{1,2}` for the sequence of the label -/
 
@@ -107,60 +90,34 @@ theorem AreSmallOld.axialRep_label_apply_eq_one {𝒳 : Finset (Finset (C.pi n �
 
 variable {ρ : ℓ.RChoice} {hρ : ρ.TreatsSmallOld P} {K' : MinimiserConstants G 𝔟.r C.L}
   {Kd : BackgroundFieldNumbers} {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ}
-  {V W₀ V₀ : Data G C.toScales} {VΛ Vn : GField G (C.cellNum n)} {B₃ B₃' : ℝ}
-  {PN : PropagatorNumbers C.L K'.R₂} {heM₁ : K'.eM₁ ≤ C.mT + C.k}
+  {V W₀ V₀ : Data G C.toScales} {VΛ Vn : GField G (C.cellNum n)}
+  {PN : PropagatorNumbers C.L K'.R₂} {U : GField G C.size}
 
 /-- **The background of the term is the gauged move of `U_{1,2}`** (Core, `lem:third-link-identity`:
 `U^{(0)}_n = 𝒢(𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2}); U_{1,2})`), on every bond of `W⁺` and at every
 continuation `U` of `U_{1,2}` off `W⁺`.
 
-The right side is the gauged move of `def:gauged-move`, which makes the transports along the chains
-of the determining set trivial.  `DomainSeq.gaugedMove` gives them the values which they have for
-its base, so that the Core's move is its transform by `a = axialRep U`, the transformation of
-`lem:axial-representative` which puts the base in the axial gauge of the label; `a = 1` on the
-determining set.  As `U_{1,2}` is in the axial gauge of the cut sequence, `a` can differ from `1`
-only near `∂𝒲₂`, at sites of `𝒲₃ \ 𝒲₁`, where the layers of the cut sequence are finer than those of
-the label (`AreSmallOld.axialRep_label_apply_eq_one`). -/
+The gauged move of `def:gauged-move`, which makes the transports along the chains of the determining
+set trivial, is identified with the right side.  `DomainSeq.gaugedMove` gives them the values which
+they have for its base, so that the Core's move is its transform by `a = axialRep U`, the
+transformation of `lem:axial-representative` which puts the base in the axial gauge of the label;
+`a = 1` on the determining set.  As `U_{1,2}` is in the axial gauge of the cut sequence, `a` can
+differ from `1` only near `∂𝒲₂`, at sites of `𝒲₃ \ 𝒲₁`, where the layers of the cut sequence are
+finer than those of the label (`AreSmallOld.axialRep_label_apply_eq_one`). -/
 theorem RChoice.ChainHyp.background_eq_gauge_gaugedMove
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
-    (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) (hα₀ : 0 < α₀) (hα₁ : 0 ≤ α₁) (hn : n ≠ 0)
-    (hK : K.c₄' ≤ regAvgSmallConst G 𝔟.r C.L) (hKm : K.IsMoveSmall G C.L)
-    (h𝔱 : 𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG)
-    (hE : HasCriticalExpansion K' 𝔟.hr 𝔟.hG PN K) (W : ℓ.toDomainSeq.Support K'.eM₁ heM₁ K'.R₂)
-    (hW : W.sites = ℓ.support)
-    (HU : ℓ.toDomainSeq.MinimiserHyp 𝔟.hr ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
-    (HUc : (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
-      ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃')
-    {U : GField G C.size}
+    (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) (hS : IsThirdLinkSetting n 𝔟 K' PN K α₀ α₁)
+    (hKm : K.IsMoveSmall G C.L) (h𝔱 : 𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG)
     (hU : SupportField.restrict ℓ.supportPlus U = hρ.chainCutMember 𝔟 hL V W₀)
     {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn ℓ.supportPlus) :
     (ℓ.background 𝔟.toCubeTestParams 𝔟.𝔱 V₀ ⟨b, hb⟩ : GLN) =
       ((ℓ.toDomainSeq.gaugedMove (ℓ.thirdLinkForm 𝔟 V₀ U (2 * α₁) K.a₅) U.toConfig).gauge
         fun x ↦ (ℓ.toDomainSeq.axialRep 𝔟.𝔱 𝔟.hr U x : GLN)) b.1 b.2 := by
-  have hV := H₀.isRegularData.mono H.ε₁_le_a₁v
-  have hres : SupportField.restrict ℓ.supportPlus U =
-      SupportField.restrict ℓ.supportPlus (hρ.chainCutField 𝔟 hL V W₀) :=
-    hU.trans AreSmallOld.restrict_chainCutField.symm
-  have hbg : ℓ.background 𝔟.toCubeTestParams 𝔟.𝔱 V₀ = axialMinimiser 𝔟.hr ℓ.toDomainSeq
-      ℓ.supportPlus 𝔟.hG (TransportRule.mean C.toScales 𝔟.hr 𝔟.hG) 𝔟.a₀v 𝔟.a₁v V₀ := by
-    rw [background_of_ord_ne_zero _ _ hn, HU.measurableAxialMinimiser_eq, h𝔱]
-  have hmin := HU.isMinimal_axialMinimiser (TransportRule.mean C.toScales 𝔟.hr 𝔟.hG) hV
-  rw [hbg, thirdLinkForm, h𝔱, ← hW]
-  refine hE.axialMinimiser_apply_eq_gauge_gaugedMove hK hKm
-    (ℓ.fitsBlock_toDomainSeq_of_isOfMinimiser H.isOfMinimiser) W (hW ▸ ℓ.support_subset_supportPlus)
-    (ℓ.retainedBaseNeighbourhood_supportPlus le_rfl ℓ.toDomainSeq (fun _ ↦ Subset.rfl) PN
-      (H.isOfMinimiser.L_mul_R₂_mul_M₁_le.trans (Nat.pow_le_pow_right C.L_pos 𝔟.eMc_le_eM))
-      hW.subset)
-    HU hα₀ hα₁ (H.isOfMinimiser.M₁_eq ▸ H.isSmall) (hU.symm ▸ H.chainCutMember_mem_label) hV
-    (hbg ▸ H₀.background_mem) (fun b hb h₀ h₁ ↦ ?_) (fun i hi b hb hbW ↦ ?_) hb
-  · exact (H₀.apply_eq_chainCutField hn HUc H hmin.1.2 hb h₀ h₁).trans
-      (congrFun hres ⟨b, hb⟩).symm
-  · obtain ⟨h₀, h₁⟩ := Scales.mem_bondsWithin.1 hbW
-    have h := (ℓ.containsLayerBlocks_supportPlus.averages_extend_eqOnLayers 𝔟.hr Subset.rfl
-      (SupportField.restrict ℓ.supportPlus U) U (hρ.chainCutField 𝔟 hL V W₀)).layer i hi b hb h₀ h₁
-    rw [SupportField.extend_restrict, hres, SupportField.extend_restrict] at h
-    rw [h]
-    exact H₀.norm_sub_one_le i hi b hb hbW
+  obtain ⟨W, hW⟩ := H.isOfMinimiser.exists_support_toDomainSeq_eq_support ℓ
+  have hX := H.isExpansionSetting_background H₀ hS hW hU
+  rw [background_of_ord_ne_zero _ _ hS.ord_ne_zero, hX.minimiserHyp.measurableAxialMinimiser_eq, h𝔱,
+    thirdLinkForm, ← hW]
+  exact hS.hasCriticalExpansion.axialMinimiser_apply_eq_gauge_gaugedMove hKm hX hb
 
 /-- **The background of the term is `DomainSeq.gaugedMove` of `U_{1,2}` away from `∂𝒲₂`** (Core,
 `lem:third-link-identity`, as it is used in the proof of `prop:chain-real`): on the bonds of `W⁺`
@@ -169,15 +126,8 @@ transformation to the axial gauge, which is trivial at the two ends
 (`AreSmallOld.axialRep_label_apply_eq_one`). -/
 theorem RChoice.ChainHyp.background_eq_gaugedMove
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
-    (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) (hα₀ : 0 < α₀) (hα₁ : 0 ≤ α₁) (hn : n ≠ 0)
-    (hK : K.c₄' ≤ regAvgSmallConst G 𝔟.r C.L) (hKm : K.IsMoveSmall G C.L)
-    (h𝔱 : 𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG)
-    (hE : HasCriticalExpansion K' 𝔟.hr 𝔟.hG PN K) (W : ℓ.toDomainSeq.Support K'.eM₁ heM₁ K'.R₂)
-    (hW : W.sites = ℓ.support)
-    (HU : ℓ.toDomainSeq.MinimiserHyp 𝔟.hr ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
-    (HUc : (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
-      ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃')
-    {U : GField G C.size}
+    (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) (hS : IsThirdLinkSetting n 𝔟 K' PN K α₀ α₁)
+    (hKm : K.IsMoveSmall G C.L) (h𝔱 : 𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG)
     (hU : SupportField.restrict ℓ.supportPlus U = hρ.chainCutMember 𝔟 hL V W₀)
     {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn ℓ.supportPlus)
     (hb₀ : b.2 ∈ ℓ.chainNbhd P ρ.treated 1 ∨ b.2 ∉ ℓ.chainNbhd P ρ.treated 3)
@@ -185,8 +135,10 @@ theorem RChoice.ChainHyp.background_eq_gaugedMove
       b.2 + unit _ b.1 ∉ ℓ.chainNbhd P ρ.treated 3) :
     (ℓ.background 𝔟.toCubeTestParams 𝔟.𝔱 V₀ ⟨b, hb⟩ : GLN) =
       ℓ.toDomainSeq.gaugedMove (ℓ.thirdLinkForm 𝔟 V₀ U (2 * α₁) K.a₅) U.toConfig b.1 b.2 := by
+  have HUc := (H.isOfMinimiser.minimiserHyp_chainCutSeq hS.isMinimalOrbit hρ
+    hL).toMinimiserUniquenessHyp
   have hV := H.isRegularData_cut.mono H.ε₁_le_a₁v
-  rw [H.background_eq_gauge_gaugedMove H₀ hα₀ hα₁ hn hK hKm h𝔱 hE W hW HU HUc hU hb, Config.gauge,
+  rw [H.background_eq_gauge_gaugedMove H₀ hS hKm h𝔱 hU hb, Config.gauge,
     AreSmallOld.axialRep_label_apply_eq_one hρ HUc hV hU hb₀,
     AreSmallOld.axialRep_label_apply_eq_one hρ HUc hV hU hb₁]
   simp

@@ -180,9 +180,9 @@ theorem RChoice.ChainHyp.exists_chainConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
   have hsec := h₂ hCL h𝔫 H hK' hS h𝔱 hY.isUnion₂ hY.isUnion₃ hY.subset₂₃ hε₁c.1.2 hε₃c.1.2 hε₂c.1.2
     hU hZ₃ hZ₂ hA.config_eq hA.boxField_eq hA.cutReference_eq hA.form₃_eq hA.form₂_eq
   refine ⟨h₁ hCL h𝔫 H hK' hS h𝔱 hY.isUnion₃ hε₁c.1.1 hε₃c.1.1 hU hZ₃ hA.config_eq hA.boxField_eq
-    hA.form₃_eq, hsec, h₃ hCL h𝔫 H H₀ hα₀ hα₁ hn hK' hK hKm h𝔱 hE hY.isUnion₁ hY.unionSites_subset
-    hY.subset₁₂ hε₁c.2.1 hεc.2.1 hU hZ₁ hF hA.config_eq (fun X hXY i hi b hb hbX ↦ ?_) hsec
-    hA.form₁_eq⟩
+    hA.form₃_eq, hsec, h₃ hCL h𝔫 H H₀ ⟨hn, hα₀, hα₁, hK', hE, hK⟩ hKm h𝔱 hY.isUnion₁
+    hY.unionSites_subset hY.subset₁₂ hε₁c.2.1 hεc.2.1 hU hZ₁ hF hA.config_eq
+    (fun X hXY i hi b hb hbX ↦ ?_) hsec hA.form₁_eq⟩
   -- the data of the label in a component
   rw [hAX X hXY]
   exact h₄ hCL h𝔫 H hc' hp hM h𝔱 hκ hκ' hP hδ hε₁c.2.2 hU (mem_componentsIn.1 hXY).1
