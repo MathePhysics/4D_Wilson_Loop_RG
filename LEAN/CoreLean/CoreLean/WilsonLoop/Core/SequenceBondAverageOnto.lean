@@ -50,6 +50,8 @@ domains, with any number of layers.  `Q(1)` commutes with the real projection on
 * `CoreLean.SequenceAverages.carriedByBondsMeeting_Qcomp_one_spreadComp`: the spread of a form at
   the bonds of `T^{(j)}` with an end in `Ω_j`, read on `T^{(i)}`, `i < j`, lies on the bonds with
   an end in `Ω_{i+1}`.
+* `CoreLean.SequenceAverages.Qseq_apply_of_Qcomp_eq_bondSingle`: the average of a form, at any
+  configuration, from its averages on the levels up to that of a bond.
 * `CoreLean.SequenceAverages.Qseq_one_layerLift`: `(Q(1) E_c X)(b) = δ_{bc}X` for `j(b) ≤ j(c)`.
 * `CoreLean.SequenceAverages.surjective_Qseq_one`: **`Q(1)` is onto.**
 * `CoreLean.SequenceAverages.exists_Qseq_one_eq_of_forall_mem_lie`: **`Q(1)` maps the `𝔤`-valued
@@ -210,32 +212,32 @@ form of `T^{(j)}` with the value `X` at the bond `c` of the layer `Γ_j` (`bondS
 def layerLift (c : LBond S) : Mat →ₗ[ℂ] Form1 N (N0 S) :=
   spreadComp (hS S) S.mT S.k c.1.1 ∘ₗ bondSingle S c
 
-/-- **`Q(1)` of the spread of a value at a bond `c` of the layers is that value at `c`, and `0` at
-the other bonds of the layers of scales at most that of `c`** (Core `def:operators`(i),
-`eq:layers`), for a logarithm with `log 1 = 0`: on `Γ_{j(c)}`, `Q_{j(c)}(1)` inverts the spread
-(`Qcomp_one_spreadComp`) and the points of `T^{(j)}` have distinct coordinates; on `Γ_i`,
-`i < j(c)`, the spread is carried by the bonds with an end in `Ω_{i+1}`
-(`carriedByBondsMeeting_Qcomp_one_spreadComp`), and the bonds of `Γ_i` have no end there. -/
-theorem Qseq_one_layerLift [DecidableEq (LBond S)] (hlog : log 1 = 0) (b c : LBond S) (X : Mat)
+/-- **The average of a form whose average on the level of a bond `c` is a value at `c`** (Core
+`def:operators`(i), `eq:layers`), at any configuration `U`: if `Q_{j(c)}(U)A` is the form with the
+value `X` at `c`, and `Q_i(U)A`, `i < j(c)`, is carried by the bonds with an end in `Ω_{i+1}`, then
+`QA` is `X` at `c` and `0` at the other bonds of the layers of scales at most that of `c`.  The
+points of `T^{(j)}` have distinct coordinates, and the bonds of `Γ_i` have no end in `Ω_{i+1}`. -/
+theorem Qseq_apply_of_Qcomp_eq_bondSingle [DecidableEq (LBond S)] {U : Config N (N0 S)}
+    {A : Form1 N (N0 S)} {b c : LBond S} {X : Mat}
+    (hA : Qcomp (hS S) S.mT S.k inN log U c.1.1 A = bondSingle S c X)
+    (hA' : ∀ i < c.1.1, CarriedByBondsMeeting S i (S.Ω (i + 1))
+      (Qcomp (hS S) S.mT S.k inN log U i A))
     (hbc : b.scale ≤ c.scale) :
-    Qseq S inN log 1 (layerLift S c X) b = (Pi.single c X : LBond S → Mat) b := by
-  rw [Qseq_apply, layerLift, LinearMap.comp_apply]
+    Qseq S inN log U A b = (Pi.single c X : LBond S → Mat) b := by
+  rw [Qseq_apply]
   rcases hbc.lt_or_eq with hlt | heq
   · rw [Pi.single_eq_of_ne (fun e ↦ hlt.ne (by rw [e]))]
     by_contra hne
     have hlt' : b.1.1 < c.1.1 := hlt
-    rcases carriedByBondsMeeting_Qcomp_one_spreadComp hlog c.1.1 c.2.1 _
-      (carriedByBondsMeeting_bondSingle c X) _
-      hlt' _ _ hne with h | h
+    rcases hA' _ hlt' _ _ hne with h | h
     · rw [levelPoint_crd S b.2.1 b.2.2.1] at h
       exact b.2.2.2.2.1 h
     · rw [levelPoint_step S b.2.1, levelPoint_crd S b.2.1 b.2.2.1] at h
       exact b.2.2.2.2.2 h
-  · have key : ∀ i, i = c.1.1 → ∀ μ y, Qcomp (hS S) S.mT S.k inN log 1 i
-        (spreadComp (hS S) S.mT S.k c.1.1 (bondSingle S c X)) μ (crd S i y) =
-          bondSingle S c X μ (crd S c.1.1 y) := by
+  · have key : ∀ i, i = c.1.1 → ∀ μ y, Qcomp (hS S) S.mT S.k inN log U i A μ (crd S i y) =
+        bondSingle S c X μ (crd S c.1.1 y) := by
       rintro i rfl μ y
-      rw [Qcomp_one_spreadComp hlog _ c.2.1]
+      rw [hA]
     have heq' : b.1.1 = c.1.1 := heq
     rw [key _ heq', bondSingle_apply]
     by_cases e : b = c
@@ -249,6 +251,18 @@ theorem Qseq_one_layerLift [DecidableEq (LBond S)] (hlog : log 1 = 0) (b c : LBo
       rw [levelPoint_crd S c.2.1 hb, levelPoint_crd S c.2.1 c.2.2.1] at this
       exact e (Subtype.ext (Prod.ext heq' (Prod.ext this hμ)))
     · rw [Pi.single_eq_of_ne hμ, Pi.zero_apply]
+
+/-- **`Q(1)` of the spread of a value at a bond `c` of the layers is that value at `c`, and `0` at
+the other bonds of the layers of scales at most that of `c`** (Core `def:operators`(i),
+`eq:layers`), for a logarithm with `log 1 = 0`: `Q_{j(c)}(1)` inverts the spread
+(`Qcomp_one_spreadComp`), and on `T^{(i)}`, `i < j(c)`, the spread is carried by the bonds with an
+end in `Ω_{i+1}` (`carriedByBondsMeeting_Qcomp_one_spreadComp`). -/
+theorem Qseq_one_layerLift [DecidableEq (LBond S)] (hlog : log 1 = 0) (b c : LBond S) (X : Mat)
+    (hbc : b.scale ≤ c.scale) :
+    Qseq S inN log 1 (layerLift S c X) b = (Pi.single c X : LBond S → Mat) b :=
+  Qseq_apply_of_Qcomp_eq_bondSingle (Qcomp_one_spreadComp hlog _ c.2.1 _)
+    (carriedByBondsMeeting_Qcomp_one_spreadComp hlog _ c.2.1 _
+      (carriedByBondsMeeting_bondSingle c X)) hbc
 
 variable (S) in
 /-- **`Q(1)` of a sequence is onto** (Core `def:operators`(i); the definiteness of `QG(1)Q^*` in
