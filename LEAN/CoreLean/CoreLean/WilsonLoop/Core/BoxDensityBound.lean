@@ -167,6 +167,16 @@ namespace CoreTerm
 variable {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {t : CoreTerm C G n}
   {P : ROperationParams} {X : Finset (C.pi n t.label.ord_le).Idx} {𝔫 : StageNumbers C G}
 
+/-- **`Π^Θ_X ≠ 0` at the data and the outer variables of a term** (Core, `eq:operation-factors`)
+where the function `Π^Θ_X` of its fields does not vanish. -/
+theorem operationGaugeProduct_ne_zero_of_operationGaugeFactor_ne_zero {hL : 28 ≤ C.L}
+    (hX : t.label.IsSmallOld P.toOperationParams X) {R : SignedPerm (Fin 4)} {s : ℝ} {x : t.Field}
+    (h : t.operationGaugeFactor P hL 𝔫 X R s x ≠ 0) :
+    hX.operationGaugeProduct hL 𝔫 R s (t.data x) (t.outerVariables x) ≠ 0 := by
+  rw [operationGaugeFactor, t.operationFactor_of_isSmallOld P hL 𝔫 _ hX, labelFunction] at h
+  have h' := apply_ne_of_measurableOrConst_ne h
+  exact h'
+
 /-- **`χ_{n,Λ}(V^{(N)}_n) ≠ 0` where `Π^Θ_X ≠ 0`** (Core, `eq:operation-factors`): the factor `φ_Λ`
 of the product contains `χ_{n,Λ}`, read at the field `V^{(N)}_n` of the last stage. -/
 theorem boxTestFactorAt_ne_zero_of_operationGaugeFactor_ne_zero {hL : 28 ≤ C.L}
@@ -175,10 +185,9 @@ theorem boxTestFactorAt_ne_zero_of_operationGaugeFactor_ne_zero {hL : 28 ≤ C.L
     t.label.boxTestFactorAt P X 𝔫
       (t.label.stageData P.toOperationParams X 𝔫.cubeTest.hr (t.data x) P.depth n) ≠ 0 := by
   by_cases hX : t.label.IsSmallOld P.toOperationParams X
-  · rw [operationGaugeFactor, t.operationFactor_of_isSmallOld P hL 𝔫 _ hX, labelFunction] at h
-    have h' := apply_ne_of_measurableOrConst_ne h
-    exact Label.IsSmallOld.boxTestFactor_ne_zero_of_boxFactor_ne_zero
-      (Label.IsSmallOld.boxFactor_ne_zero_of_operationProduct_ne_zero h')
+  · exact Label.IsSmallOld.boxTestFactor_ne_zero_of_boxFactor_ne_zero
+      (Label.IsSmallOld.boxFactor_ne_zero_of_operationProduct_ne_zero
+        (operationGaugeProduct_ne_zero_of_operationGaugeFactor_ne_zero hX h))
   · exact absurd (congrFun (t.operationFactor_of_not_isSmallOld P hL 𝔫 _ hX) x) h
 
 variable (t P 𝔫) in

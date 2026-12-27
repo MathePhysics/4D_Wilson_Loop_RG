@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.HistoryRegularStep
+public import CoreLean.WilsonLoop.Core.PlaquetteCells
 
 /-!
 # The data of an operation are regular in the layers — `prop:history-regular`(i), the operations
@@ -179,11 +180,10 @@ of an order `n`: the data"). -/
 theorem mem_layerPlaquettes_of_rLabel (hjn : j ≤ n)
     (hp : p ∈ (ℓ.rLabel ρ hLR).toDomainSeq.layerPlaquettes j hj)
     (hpS : Disjoint (DomainSeq.plaqCornerSites j hj p) ρ.shrunkRegion) :
-    p ∈ ℓ.toDomainSeq.layerPlaquettes j hj := by
-  obtain ⟨hlt, ⟨x, hx, hxΩ⟩, hnot⟩ := DomainSeq.mem_layerPlaquettes _ |>.1 hp
-  refine ℓ.toDomainSeq.mem_layerPlaquettes.2 ⟨hlt, ⟨x, hx, ?_⟩, fun y hy hyΩ ↦ hnot y hy ?_⟩
-  · exact (hρ.mem_rLabel_Ω_iff hLR hjn (disjoint_left.1 hpS hx)).1 hxΩ
-  · exact Ω_subset_rLabel_Ω ρ hLR _ hyΩ
+    p ∈ ℓ.toDomainSeq.layerPlaquettes j hj :=
+  DomainSeq.mem_layerPlaquettes_of_iff hp
+    (fun _ hx ↦ hρ.mem_rLabel_Ω_iff hLR hjn (disjoint_left.1 hpS hx))
+    fun _ _ h ↦ Ω_subset_rLabel_Ω ρ hLR _ h
 
 /-- **The plaquettes of the data of the new label with no corner in `𝒵^{∼-2}` are those of the old
 label** (Core, the proof of `prop:history-regular`, "An operation of an order `n`: the data": "with
@@ -208,15 +208,11 @@ theorem plaqDev_dataPlaqField_rLabel
     fun x hx ↦ mem_compl.2 (disjoint_left.1 hpS hx)
   refine plaqDev_congr (eqOnBondsIn_toConfig_iff.2 fun b hb ↦ (h₁ b hb).trans ?_)
   obtain ⟨hb₁, hb₂⟩ := mem_bondsIn.1 hb
-  have hc₁ := disjoint_left.1 hpS (DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb₁)
-  have hc₂ := disjoint_left.1 hpS (DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb₂)
-  cases j with
-  | zero => rfl
-  | succ i =>
-    have e₁ := hρ.mem_rLabel_Ω_iff hLR hjn hc₁
-    have e₂ := hρ.mem_rLabel_Ω_iff hLR hjn hc₂
-    simp only [dataPlaqField]
-    exact if_congr (or_congr e₁ e₂) rfl rfl
+  exact dataPlaqField_apply_congr_of_iff _ _ hj <| or_congr
+    (hρ.mem_rLabel_Ω_iff hLR hjn
+      (disjoint_left.1 hpS (DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb₁)))
+    (hρ.mem_rLabel_Ω_iff hLR hjn
+      (disjoint_left.1 hpS (DomainSeq.centre_mem_plaqCornerSites_of_mem hj hb₂)))
 
 /-- **The cubes of `𝒵` without a factor of the test function of the new label** (Core, the proof of
 `prop:history-regular`: "there remain the plaquettes all of whose corners lie in cubes of the set

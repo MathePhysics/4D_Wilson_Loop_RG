@@ -642,8 +642,6 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- cut sequence, made minimal on the two sides of `∂𝒲₂`, and its outer and inner parts with
   -- their supports `𝒴` and `𝒲₂`, on which the members `U_{1,2}`, `U_1`, `U_2` of
   -- def:chain-members are to be formed; the layer `0` next to `∂𝒲₂` separates the two parts
-  have _ := @Label.AreSmallOld.chainCutSeq
-  have _ := @Label.AreSmallOld.chainOuterSupport
   have _ := @Label.AreSmallOld.chainInnerSupport
   have _ := @Label.AreSmallOld.chainOuterSeq_Ω
   have _ := @Label.AreSmallOld.chainInnerSeq_Ω
@@ -651,20 +649,22 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.AreSmallOld.mem_chainCutΩ_of_notMem_chainNbhd_three
   have _ := @Label.AreSmallOld.notMem_chainCutΩ_one_of_dinf_le
   have _ := @Label.AreSmallOld.mem_layerBonds_zero_chainCutSeq
-  -- the inclusions `Ω ⊂ Ω''` (the old sequence contains the label's) and `Ω^c ⊂ Ω'' ⊂ Ω^n`
-  have _ := @Label.AreSmallOld.Ω_subset_chainOldΩ
+  -- the inclusions `Ω^c ⊂ Ω'' ⊂ Ω^n`; `Ω ⊂ Ω''` is used in the regularity of `V''` below
   have _ := @Label.chainCutΩ_subset_chainOldΩ
   have _ := @Label.chainOldΩ_subset_chainNewΩ
   -- def:chain-members: the data `𝖵^c`, `𝖵^Λ` and the members `U_{1,2}`, `U_1`, `U_2`, `U_{n,Λ}`,
-  -- `U_n` of the chain, and the remark after it: the data are meaningful (the bonds on which they
-  -- are not given anew are bonds of the layers of the old sequence, which carry `V''`)
+  -- `U_n` of the chain, and the remark after it: the data are meaningful (the other bonds are of
+  -- the layers of the old sequence, and carry `V''`); `𝖵^Λ`, `V''` (lem:term-data) are regular
   have _ := @Label.AreSmallOld.chainCutMember
   have _ := @Label.AreSmallOld.chainOuterMember
   have _ := @Label.AreSmallOld.chainInnerMember
   have _ := @Label.AreSmallOld.chainBoxMember
   have _ := @Label.RChoice.chainNewMember
   have _ := @Label.AreSmallOld.chainCutData_of_notMem
-  have _ := @Label.chainBoxData_of_notMem
+  have _ := @Label.AreSmallOld.isRegularData_chainBoxData
+  have _ := @Label.chainOldData_of_mem_layerBonds
+  have _ := @Label.chainOldData_gauge
+  have _ := @AdmissibleConstants.exists_isRegularData_chainOldData
   have _ := @Label.newData_self_eq_chainBoxData_self
   have _ := @Label.RChoice.treatedBoxBonds_eq_chainBoxBonds
   have _ := @Label.AreSmallOld.mem_layerBonds_chainOldSeq_of_chainCutSeq

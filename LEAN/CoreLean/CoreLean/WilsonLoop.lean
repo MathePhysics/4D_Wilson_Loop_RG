@@ -306,6 +306,7 @@ public import CoreLean.WilsonLoop.Core.ChainAtNewBackground
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainAverageStencil
 public import CoreLean.WilsonLoop.Core.ChainBoxFields
+public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
 public import CoreLean.WilsonLoop.Core.ChainCentreExists
 public import CoreLean.WilsonLoop.Core.ChainCentres
 public import CoreLean.WilsonLoop.Core.ChainCollars
@@ -328,6 +329,7 @@ public import CoreLean.WilsonLoop.Core.ChainNumbers
 public import CoreLean.WilsonLoop.Core.ChainOldActionAnalytic
 public import CoreLean.WilsonLoop.Core.ChainOldActionCoupling
 public import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
+public import CoreLean.WilsonLoop.Core.ChainOldData
 public import CoreLean.WilsonLoop.Core.ChainOuterBase
 public import CoreLean.WilsonLoop.Core.ChainOuterBound
 public import CoreLean.WilsonLoop.Core.ChainPairSetting
@@ -1382,6 +1384,7 @@ public import CoreLean.WilsonLoop.Core.PlaneWaveTaylorBounds
 public import CoreLean.WilsonLoop.Core.PlaquetteActionOn
 public import CoreLean.WilsonLoop.Core.PlaquetteBonds
 public import CoreLean.WilsonLoop.Core.PlaquetteBound
+public import CoreLean.WilsonLoop.Core.PlaquetteCells
 public import CoreLean.WilsonLoop.Core.PlaquetteComparison
 public import CoreLean.WilsonLoop.Core.PlaquetteSites
 public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
@@ -1801,6 +1804,7 @@ public import CoreLean.WilsonLoop.Core.TaylorFibreSymbol
 public import CoreLean.WilsonLoop.Core.TaylorSymbolComp
 public import CoreLean.WilsonLoop.Core.TaylorSymbolEquation
 public import CoreLean.WilsonLoop.Core.TermConstruction
+public import CoreLean.WilsonLoop.Core.TermDataRegular
 public import CoreLean.WilsonLoop.Core.TermExpansion
 public import CoreLean.WilsonLoop.Core.TermExponent
 public import CoreLean.WilsonLoop.Core.TermFibre
