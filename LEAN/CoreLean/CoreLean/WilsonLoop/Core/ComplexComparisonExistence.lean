@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.ChartTranslation
 public import CoreLean.WilsonLoop.Core.ComplexComparison
 public import CoreLean.WilsonLoop.Core.ComplexMinimiserDefined
 public import CoreLean.WilsonLoop.Core.SmallerSupportExistence
+public import CoreLean.WilsonLoop.Core.SummationNumbers
 
 /-!
 # The comparison at complex data, on the supports — `prop:comparison`(ii), (iii)
@@ -18,6 +19,9 @@ minimiser at the complex data `e^{ib}V'` is a move of the minimiser of `V'`, wit
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_comparisonFamily`: the family of
+  moves of `prop:comparison` over the minimiser of the data `V'`, which gives the minimisers at the
+  complex data near `V'`.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_isComplexComparisonMove`:
   **`prop:comparison`(ii), (iii) at complex data**, at the centres and supports of the text.
 
@@ -59,19 +63,19 @@ theorem DomainSeq.ContainsLayerBlocks.eqOnLayers_averages_extend {S : Scales} {e
     exact (hU j hj b hb h₁ h₂).symm⟩
     (hW.averages_extend_eqOnLayers hr subset_rfl U V.background B)
 
-/-- **Comparison of two minimisers at complex data, on the supports** (Core,
-`prop:comparison`(ii), (iii)): there are numbers `δ > 0`, `C ≥ 0`, `C' ≥ 0`, `ϱ` and `c₀ > 0`,
-depending on the numbers `K` of `thm:minimiser` and `Kd` of `thm:background-field` only (`δ`, `C`
-and `C'` on `K` only), with the following property.  Let `D` be a sequence of domains which fits
-`K`, with `RM ≥ ϱ`, and `W` a support of it.  Let `Z` be a regular centre with the radius `C_d a₁`,
-`a₁ ≤ a ≤ c₀`, let its data and the data `V'` be regular on `W` with the constant `a`, and on the
-bonds of the layers let `‖V' (𝖣^r)⁻¹ - 1‖ ≤ t`, with `2t + 9s ≤ a₁`.  Then for all rows `b` of `𝔤^c`
-with `‖b‖_∞ ≤ s` the minimiser `U^{ax}(e^{ib}V')`, formed at `Z`, is `(e^{ia₀H}U')^w` on `W`, `U'`
-the minimiser of `V'` in the axial gauge, continued by `1`, with the bounds of
-`IsComplexComparisonMove`. -/
-theorem MinimiserConstants.IsMinimalOrbit.exists_isComplexComparisonMove [ConnectedSpace G.carrier]
+/-- **The family of the comparison at a minimiser, at complex data** (Core, `prop:comparison`(ii),
+(iii)): there are numbers `Q` of `prop:comparison`, depending on the numbers `K` of `thm:minimiser`
+only, and `ϱ`, `c₀ > 0`, depending on `K` and the numbers `Kd` of `thm:background-field` only, with
+the following property.  Let `D` be a sequence of domains which fits `K`, with `RM ≥ ϱ`, and `W` a
+support of it.  Let `Z` be a regular centre with the radius `C_d a₁`, `a₁ ≤ a ≤ c₀`, let its data
+and the data `V'` be regular on `W` with the constant `a`, and on the bonds of the layers let
+`‖V' (𝖣^r)⁻¹ - 1‖ ≤ t`, with `2t + 9s ≤ a₁`.  Let `U'` be the minimiser of `V'` in the axial gauge,
+continued by `1`.  Then `prop:comparison` gives a family of moves `(φ, w)` over `U'`, and for all
+rows `b` of `𝔤^c` with `‖b‖_∞ ≤ s` the minimiser `U^{ax}(e^{ib}V')`, formed at `Z`, is
+`(e^{ia₀φ(b)}U')^{w(b)}` on `W`, with the bounds of `IsComplexComparisonMove`. -/
+theorem MinimiserConstants.IsMinimalOrbit.exists_comparisonFamily [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) (Kd : BackgroundFieldNumbers) :
-    ∃ δ C C' ϱ c₀ : ℝ, 0 < δ ∧ 0 ≤ C ∧ 0 ≤ C' ∧ 0 < c₀ ∧
+    ∃ (Q : ComparisonConstants) (ϱ c₀ : ℝ), 0 < c₀ ∧ c₀ ≤ Q.ρ ∧
       ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃D : DomainSeq S e he R⦄,
       K.Fits D → ϱ ≤ ((R * S.L ^ e : ℕ) : ℝ) →
       ∀ ⦃heM₁ : K.eM₁ ≤ S.mT + S.k⦄ (W : D.Support K.eM₁ heM₁ K.R₂) ⦃a a₁ t s : ℝ⦄, a ≤ c₀ →
@@ -80,11 +84,22 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isComplexComparisonMove [Connec
       Z.radius = Kd.Cd * a₁ → Z.bound = Kd.B₆ →
       ∀ ⦃V' : Data G S⦄, IsRegularData hr D W.sites V' a →
       (∀ c, ‖((V'.toLayer D c * (Z.data.toLayer D c)⁻¹ : GLN) : Mat) - 1‖ ≤ t) →
-      ∀ b ∈ rowPolydiscC G (LBond D.toSeqDom) s,
-        ∃ H w, IsComplexComparisonMove D W.sites
-          ((axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG) K.a₀v K.a₁v V').extend 1)
-          δ C C' b (D.complexAxialMinimiser hG W.sites Z.data Z.field Z.radius Z.bound
-            (retainedBackgroundMovedData (V'.toLayer D) b)) H w := by
+      ∃ (Ω : Set (Tor (ellT S.L S.mT)))
+        (φ : (LBond D.toSeqDom → Mat) → Form1 N (SequenceAverages.N0 D.toSeqDom))
+        (w : (LBond D.toSeqDom → Mat) → Site (SequenceAverages.N0 D.toSeqDom) → GLN),
+        IsSupportedComparisonOn D.toSeqDom hG
+          (Site.cast D.size_eq_N0 '' (W.sites : Set (Site S.size))) Ω
+          ((Data.averages hr ((axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG)
+            K.a₀v K.a₁v V').extend 1)).toLayer D)
+          (((axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG) K.a₀v K.a₁v V').extend
+            1).toConfig.cast D.size_eq_N0) Q φ w ∧
+        ∀ b ∈ rowPolydiscC G (LBond D.toSeqDom) s,
+          IsComplexComparisonMove D W.sites
+            ((axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG) K.a₀v K.a₁v V').extend 1)
+            Q.δ₂ (16 * Q.B₆ * summationC1 L (1 / 2) (Q.δ₂ / 2)) Q.Ctm b
+            (D.complexAxialMinimiser hG W.sites Z.data Z.field Z.radius Z.bound
+              (retainedBackgroundMovedData (V'.toLayer D) b))
+            (Form1.cast D.size_eq_N0.symm (φ b)) fun x ↦ w b (x.cast D.size_eq_N0) := by
   classical
   have hL := K.one_lt_L
   have hR₂ := K.twentyOne_mul_le_R₂
@@ -93,11 +108,9 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isComplexComparisonMove [Connec
   by_cases hodd : Odd L ∧ 3 ≤ L
   swap
   · -- there are no sequences of such a scale factor
-    exact ⟨1, 0, 0, 0, 1, one_pos, le_rfl, le_rfl, one_pos, fun S _ _ _ _ _ hD ↦
+    exact ⟨Qc, 0, Qc.ρ, Qc.ρ_pos, le_rfl, fun S _ _ _ _ _ hD ↦
       absurd ⟨hD.L_eq ▸ S.odd_L, hD.L_eq ▸ S.three_le_L⟩ hodd⟩
   set T := SeqDom.torus L hodd.1 hodd.2 with hT
-  have hc1 : 0 ≤ T.toContSeq.c1 (1 / 2) (Qc.δ₂ / 2) := c1_nonneg _ _
-  have hB₆ := Qc.B₆_nonneg
   obtain ⟨cA, CA, hcA, hCA, hA⟩ := exists_isRegularData_expMul hr hG L
   obtain ⟨cd, hcd, hdefined⟩ := DomainSeq.exists_isComplexAxialMinimiserDefined (G := G) hG L
   obtain ⟨c₀, hc₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀⟩ : ∃ c₀ > (0 : ℝ), c₀ ≤ cA ∧
@@ -119,10 +132,10 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isComplexComparisonMove [Connec
       (hsmall Kd.B₆ hcd))))))))))).exists
     rw [one_mul] at h₁ h₂ h₇ h₈
     exact ⟨ε, h₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀⟩
-  refine ⟨Qc.δ₂, 16 * Qc.B₆ * T.toContSeq.c1 (1 / 2) (Qc.δ₂ / 2), Qc.Ctm,
+  refine ⟨Qc,
     max Qc.ϱ (max (T.toContSeq.r1 (1 / 2) Qc.δ₂) (T.toContSeq.r1 (1 / 2) (Qc.δ₂ / 2))), c₀,
-    Qc.δ₂_pos, by positivity, Qc.Ctm_pos.le, hc₀, ?_⟩
-  intro S e he R _ D hD hϱ heM₁ W a a₁ t s hac ha₁a ht hs hts Z hZ hZa hrad hbd V' hV' hdev b hb
+    hc₀, h₂, ?_⟩
+  intro S e he R _ D hD hϱ heM₁ W a a₁ t s hac ha₁a ht hs hts Z hZ hZa hrad hbd V' hV' hdev
   obtain rfl : S.L = L := hD.L_eq
   simp only [max_le_iff] at hϱ
   have ha : 0 ≤ a := by linarith
@@ -178,11 +191,46 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isComplexComparisonMove [Connec
   have hax : D.IsAxialGauge (TransportRule.mean S hr hG) hr (U.extend 1) :=
     (DomainSeq.isAxialGauge_congr W.Ω_one_subset fun _ hb ↦ SupportField.extend_congr _ _ _ hb).1
       (hM.isAxialGaugeOn_axialMinimiser (TransportRule.mean S hr hG) (hV'.mono haa))
-  exact ⟨_, _, hφ.isComplexComparisonMove hmin hax hQc.a₀_le hϱ.2.1 hϱ.2.2 hM
+  exact ⟨Ω, φ, w, hφ, fun b hb ↦ hφ.isComplexComparisonMove hmin hax hQc.a₀_le hϱ.2.1 hϱ.2.2 hM
     (ε₁ := CA * a) (by positivity) hCAa (by nlinarith) (by linarith)
     (hM.containsLayerBlocks.eqOnLayers_averages_extend hUmin.1.2 1)
     (fun B hB ↦ hA rfl D hD.two_mul_L_le W (one_le_two.trans K.two_le_eM₁) (by omega) ha
       (hac.trans h₁) hV' B fun j _ b _ _ _ ↦ (hB j b).trans (by linarith))
     hZ.isRegularData hZ.restrict_field hdef hb⟩
+
+/-- **Comparison of two minimisers at complex data, on the supports** (Core,
+`prop:comparison`(ii), (iii)): there are numbers `δ > 0`, `C ≥ 0`, `C' ≥ 0`, `ϱ` and `c₀ > 0`,
+depending on the numbers `K` of `thm:minimiser` and `Kd` of `thm:background-field` only (`δ`, `C`
+and `C'` on `K` only), with the following property.  Let `D` be a sequence of domains which fits
+`K`, with `RM ≥ ϱ`, and `W` a support of it.  Let `Z` be a regular centre with the radius `C_d a₁`,
+`a₁ ≤ a ≤ c₀`, let its data and the data `V'` be regular on `W` with the constant `a`, and on the
+bonds of the layers let `‖V' (𝖣^r)⁻¹ - 1‖ ≤ t`, with `2t + 9s ≤ a₁`.  Then for all rows `b` of `𝔤^c`
+with `‖b‖_∞ ≤ s` the minimiser `U^{ax}(e^{ib}V')`, formed at `Z`, is `(e^{ia₀H}U')^w` on `W`, `U'`
+the minimiser of `V'` in the axial gauge, continued by `1`, with the bounds of
+`IsComplexComparisonMove`. -/
+theorem MinimiserConstants.IsMinimalOrbit.exists_isComplexComparisonMove [ConnectedSpace G.carrier]
+    (hK : K.IsMinimalOrbit hr hG) (Kd : BackgroundFieldNumbers) :
+    ∃ δ C C' ϱ c₀ : ℝ, 0 < δ ∧ 0 ≤ C ∧ 0 ≤ C' ∧ 0 < c₀ ∧
+      ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃D : DomainSeq S e he R⦄,
+      K.Fits D → ϱ ≤ ((R * S.L ^ e : ℕ) : ℝ) →
+      ∀ ⦃heM₁ : K.eM₁ ≤ S.mT + S.k⦄ (W : D.Support K.eM₁ heM₁ K.R₂) ⦃a a₁ t s : ℝ⦄, a ≤ c₀ →
+      a₁ ≤ a → 0 ≤ t → 0 ≤ s → 2 * t + 9 * s ≤ a₁ → ∀ ⦃Z : MinimiserCentre G S⦄,
+      D.IsRegularCentre hr hG W.sites K.a₀v K.a₁v Z → IsRegularData hr D W.sites Z.data a →
+      Z.radius = Kd.Cd * a₁ → Z.bound = Kd.B₆ →
+      ∀ ⦃V' : Data G S⦄, IsRegularData hr D W.sites V' a →
+      (∀ c, ‖((V'.toLayer D c * (Z.data.toLayer D c)⁻¹ : GLN) : Mat) - 1‖ ≤ t) →
+      ∀ b ∈ rowPolydiscC G (LBond D.toSeqDom) s,
+        ∃ H w, IsComplexComparisonMove D W.sites
+          ((axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG) K.a₀v K.a₁v V').extend 1)
+          δ C C' b (D.complexAxialMinimiser hG W.sites Z.data Z.field Z.radius Z.bound
+            (retainedBackgroundMovedData (V'.toLayer D) b)) H w := by
+  obtain ⟨Q, ϱ, c₀, hc₀, -, h⟩ := hK.exists_comparisonFamily Kd
+  have hB₆ := Q.B₆_nonneg
+  have hc := summationC1_nonneg L (1 / 2) (Q.δ₂ / 2)
+  refine ⟨Q.δ₂, 16 * Q.B₆ * summationC1 L (1 / 2) (Q.δ₂ / 2), Q.Ctm, ϱ, c₀, Q.δ₂_pos,
+    by positivity, Q.Ctm_pos.le, hc₀, ?_⟩
+  intro S e he R _ D hD hϱ heM₁ W a a₁ t s hac ha₁a ht hs hts Z hZ hZa hrad hbd V' hV' hdev b hb
+  obtain ⟨-, φ, w, -, hφ⟩ := h hD hϱ W hac ha₁a ht hs hts hZ hZa hrad hbd hV' hdev
+  exact ⟨_, _, hφ b hb⟩
 
 end CoreLean.WilsonLoop

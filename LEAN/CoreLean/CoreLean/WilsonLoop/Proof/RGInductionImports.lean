@@ -49,6 +49,7 @@ public import CoreLean.WilsonLoop.Core.ComparisonAction
 public import CoreLean.WilsonLoop.Core.ComparisonAverages
 public import CoreLean.WilsonLoop.Core.ComparisonLinear
 public import CoreLean.WilsonLoop.Core.ComplexComparisonExistence
+public import CoreLean.WilsonLoop.Core.ComplexComparisonRegion
 public import CoreLean.WilsonLoop.Core.ComplexStageData
 public import CoreLean.WilsonLoop.Core.ComponentCubes
 public import CoreLean.WilsonLoop.Core.ComponentFactor

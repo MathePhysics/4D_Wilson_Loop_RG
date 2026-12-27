@@ -876,6 +876,9 @@ theorem coreAttachments : True := by
   have _ := @RetainedVariational.IsSupportedComparisonOn.norm_plaquetteActionOn_sub_fderiv_le
   -- Step A of prop:wilson-local-complex: the first variation of the plaquettes which meet a region
   have _ := @RetainedVariational.exists_norm_fderiv_plaquetteActionOn_meetWeight_le
+  -- Step A of prop:wilson-local-complex at one stage: the action of the plaquettes which meet a
+  -- region where the complex rows vanish
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_norm_plaquetteActionOn_meetWeight_sub_le
   trivial
 
 end CoreLean.WilsonLoop
