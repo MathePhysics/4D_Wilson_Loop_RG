@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Proof.RootedSums
 public import CoreLean.WilsonLoop.Cluster.Occurrences
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Indicator
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 
 /-!
 # The rooted sums of the occurrence vertices
@@ -24,11 +25,10 @@ expansion with the external polymer `Δ` (`HardCoreGas.tsum_occurrence_le`) and
 
 ## Main definitions
 
-* `DressedLoopForm.madeGroups`: the groups of the term made at the step `k`.
-* `DressedLoopForm.referenceGas`: the reference gas of the step `k`.
 * `CoreLean.WilsonLoop.TermGroup.clusterCubeSet`, `CoreLean.WilsonLoop.TermGroup.clusterCubeSize`:
   the cube set `K(Γ)` and the number `s(Γ)` of a multiset of groups.
-* `DressedLoopForm.occurrenceWeight`: the weight `w(Γ, n)` of an occurrence vertex.
+* `DressedLoopForm.occurrenceWeight`: the weight `w(Γ, n)` of an occurrence vertex, with the
+  number `φ_k(Γ)` of the form (`DressedLoopForm.clusterNumber`).
 
 ## Main statements
 
@@ -44,17 +44,25 @@ expansion with the external polymer `Δ` (`HardCoreGas.tsum_occurrence_le`) and
   reference gas.
 * `CoreLean.WilsonLoop.TermGroup.four_mul_clusterCubeSize_add_le`: `eq:member-share` for a
   multiset of groups.
-* `DressedLoopForm.IsDressed.tsum_occurrenceWeight_cubeSet_le`: [WL] `prop:rooted-sums`(iii).
+* `DressedLoopForm.IsDressed.tsum_occurrenceWeight_map_val_cubeSet_le`: (iii) for the clusters of
+  the reference gas `DressedLoopForm.referenceGas`.
+* `DressedLoopForm.IsDressed.tsum_occurrenceWeight_cubeSet_le`: [WL] `prop:rooted-sums`(iii), for
+  the clusters of the reference gas as multisets of groups of the term.
+* `DressedLoopForm.IsDressed.rootedSumLE_occurrenceWeight`: (iii) as the bound of the rooted sums
+  of the occurrence vertices which the tree bound of the count asks for
+  (`SimpleGraph.RootedSumLE`, `thm:size-bound`).
 
 ## Implementation notes
 
 As in `Proof/RootedSums.lean`, `Λ̄ = Λ_* = Λ` and `u_⋆ = 1`, so that the hypothesis of (iii),
 `10368 u_⋆ e^{1/60} C_{S'} ρ_k ≤ ν`, reads `5184 e^{1/60} b.productionBound ≤ ν` with
 `b.productionBound = 2 C_{S'} ρ_k`, and the bound `6 K_box C_{S'} ρ_k` reads
-`3 K_box b.productionBound`.  The numbers `φ_k(Γ)` of the occurrence vertices are the cluster
-weights of the reference gas (`HardCoreGas.clusterWeight`), which is [WL]'s definition of them; the
-data `DressedLoopForm.clusterNumber` of the interactions is not yet tied to them (see its
-docstring).
+`3 K_box b.productionBound`.  The numbers `φ_k(Γ)` of the occurrence vertices are those of the
+interactions of the form, `DressedLoopForm.clusterNumber`, the cluster weights of the reference gas
+of the step (`DressedLoopForm.clusterNumber_map_val`), as in [WL], where one `φ_k` enters `Q_k`
+(`eq:old-occurrences`) and the occurrence vertices.  The proof works in the reference gas, whose
+polymers are the groups made at the step `k`; the clusters of the gas and their numbers are those of
+the form (`DressedLoopForm.isReferenceCluster_map_val_iff`), which vanish off them.
 
 ## References
 
@@ -103,6 +111,8 @@ theorem InsertionGroup.card_domain_le_size {n : ℕ} [NeZero n] {g : CubeGrid n}
     {γ : κ → List (Bond n)} (W : InsertionGroup g γ) (M : ℕ) : (#W.domain : ℝ) ≤ W.size M :=
   le_add_of_nonneg_right (by positivity)
 
+-- The home of this lemma is next to `CubeSystem.pi` (`Core/Scales.lean`); it is here to spare
+-- the many dependents of that file a rebuild.
 /-- The grids `π_j` of the cube system depend only on `j`. -/
 theorem CubeSystem.pi_congr (C : CubeSystem) {j j' : ℕ} (h : j = j')
     (hj : j ≤ C.k) (hj' : j' ≤ C.k) : C.pi j hj = C.pi j' hj' := by
@@ -209,29 +219,7 @@ namespace DressedLoopForm
 
 variable (F : DressedLoopForm t γ (d := d))
 
-/-! ### The reference gas of the step -/
-
-/-- **The groups made at the step `k`** ([WL] `def:dressed-loop`(vii)): the groups of the term made
-at the step `k`, the polymers of the reference gas of the step. -/
-def madeGroups : Set (TermGroup C γ t.label.ord_le) :=
-  {W | W ∈ F.groups ∧ (W.1 : ℕ) + 1 = k}
-
-/-- **The reference gas of the step `k`** ([WL] `sec:reference-gas`, `prop:rooted-sums`(iii)): the
-hard-core gas of the groups made at the step `k`, with the incompatibility of the groups and the
-activities `c_W` (`DressedLoopForm.subtracted`).  Its cluster weights are the numbers `φ_k(Γ)` of
-the occurrence vertices; the data `clusterNumber` of the interactions is not yet required to be
-them (a debt, see `DressedLoopForm.subtracted`). -/
-def referenceGas : HardCoreGas F.madeGroups :=
-  (F.incompatibilityGas.comap Subtype.val).withActivity fun W ↦ F.subtracted W
-
-@[simp]
-theorem referenceGas_activity (W : F.madeGroups) : F.referenceGas.activity W = F.subtracted W :=
-  rfl
-
-@[simp]
-theorem referenceGas_incompatible (W W' : F.madeGroups) :
-    F.referenceGas.Incompatible W W' ↔ F.Incompatible W W' :=
-  Iff.rfl
+/-! ### The occurrence vertices -/
 
 /-- **The number subtracted at the production of a group is bounded by its size**: the weighted
 `|c_W|` is at most the weighted size `e^{θ(W) + ν σ(W) + ν_e ext(W)} S_W ℓ_W`, as `|c_W| ≤ S_W`
@@ -249,16 +237,11 @@ theorem enorm_subtracted_le_productionWeight {Λ : ℝ} (c : DressedLoopConstant
 cluster `Γ` of the reference gas of the step `k`, `φ_k(Γ)` its cluster weight, and the number
 `s(Γ)` of its distinct groups (`TermGroup.clusterCubeSize`) on `π_{k+1}`.  Its second weight is
 `b(Γ) = ν |K(Γ)|` (`TermGroup.clusterCubeSet`). -/
-def occurrenceWeight (c : DressedLoopConstants Λ) (hk' : k + 1 ≤ C.k) (Γ : Multiset F.madeGroups)
-    (n : ℕ) : ℝ≥0∞ :=
-  ENNReal.ofReal (Real.exp (4 * c.ν * TermGroup.clusterCubeSize (Γ.map Subtype.val)
+def occurrenceWeight (c : DressedLoopConstants Λ) (hk' : k + 1 ≤ C.k)
+    (Γ : Multiset (TermGroup C γ t.label.ord_le)) (n : ℕ) : ℝ≥0∞ :=
+  ENNReal.ofReal (Real.exp (4 * c.ν * TermGroup.clusterCubeSize Γ
       (C.pi (k + 1) hk') (C.L ^ (k + 1)) Λ)) *
-    ENNReal.ofReal (‖F.referenceGas.clusterWeight Γ‖ ^ n / n !)
-
-/-- The extent rate of the constants of the class is positive (`0 < c_att ≤ ν_e / 8`). -/
-theorem _root_.CoreLean.WilsonLoop.DressedLoopConstants.extentRate_pos
-    (c : DressedLoopConstants Λ) : 0 < extentRate c.ν Λ := by
-  linarith [c.catt_pos, c.catt_le]
+    ENNReal.ofReal (‖F.clusterNumber Γ‖ ^ n / n !)
 
 /-- **The weighted number subtracted at the production of a group**:
 `|c_W| e^{a(W) + d(W)} = e^{1/60} e^{(3/64) ν σ(W)} |c_W|` with the weights `a(W) = (ν/64) σ(W)` and
@@ -358,8 +341,11 @@ theorem kp_referenceGas (h : F.IsDressed π c b a hG) (hZ : t.label.NoLargeField
     simp only [f, mul_assoc, ← Real.exp_add, add_comm (c.ν / 64 * _)]
   simp only [hf]
   have hσ := W.1.2.one_le_size C.M
-  refine ENNReal.summable_and_tsum_le_of_tsum_ofReal_le (fun _ ↦ by positivity)
-    (by have := c.ν_pos; positivity) ?_
+  have hf0 : ∀ W', 0 ≤ f W' := fun _ ↦ by positivity
+  suffices hle : ∑' W' : {W' // F.referenceGas.Incompatible W' W}, ENNReal.ofReal (f W'.1) ≤
+      ENNReal.ofReal (c.ν / 64 * W.1.2.size C.M) from
+    ⟨ENNReal.summable_of_tsum_ofReal_ne_top (fun _ ↦ hf0 _) (hle.trans_lt ENNReal.ofReal_lt_top).ne,
+      ENNReal.tsum_le_of_tsum_ofReal_le (fun _ ↦ hf0 _) (by have := c.ν_pos; positivity) hle⟩
   have hsub := tsum_subtype_subtype F.madeGroups (fun W' ↦ F.Incompatible W' W)
     (fun W' ↦ ENNReal.ofReal (f W'))
   calc ∑' W' : {W' // F.referenceGas.Incompatible W' W}, ENNReal.ofReal (f W'.1)
@@ -377,9 +363,6 @@ theorem kp_referenceGas (h : F.IsDressed π c b a hG) (hZ : t.label.NoLargeField
         rw [ENNReal.tsum_mul_left]
         exact mul_le_mul_right (h.tsum_incompatible_productionWeight_le hZ W.2) _
     _ ≤ ENNReal.ofReal (c.ν / 64 * W.1.2.size C.M) := by
-        rcases le_or_gt b.productionBound 0 with hP | hP
-        · rw [ENNReal.ofReal_of_nonpos hP, mul_zero, mul_zero]
-          exact zero_le
         have h81 : (81 * (#W.1.2.domain : ℝ≥0∞)) = ENNReal.ofReal (81 * (#W.1.2.domain : ℕ)) := by
           rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_natCast, ENNReal.ofReal_ofNat]
         rw [h81, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
@@ -388,10 +371,10 @@ theorem kp_referenceGas (h : F.IsDressed π c b a hG) (hZ : t.label.NoLargeField
         have h1 : Real.exp (1 / 60) * b.productionBound ≤ c.ν / 5184 := by
           rw [le_div_iff₀ (by norm_num)]
           linarith
-        have h0 : 0 ≤ Real.exp (1 / 60) * b.productionBound := by positivity
         calc Real.exp (1 / 60) * (81 * (#W.1.2.domain : ℕ) * b.productionBound)
             = 81 * (#W.1.2.domain : ℕ) * (Real.exp (1 / 60) * b.productionBound) := by ring
-          _ ≤ 81 * W.1.2.size C.M * (c.ν / 5184) := by gcongr
+          _ ≤ 81 * (#W.1.2.domain : ℕ) * (c.ν / 5184) := by gcongr
+          _ ≤ 81 * W.1.2.size C.M * (c.ν / 5184) := by have := c.ν_pos; gcongr
           _ = c.ν / 64 * W.1.2.size C.M := by ring
 
 /-- **The clusters of the reference gas are small** ([WL] `prop:rooted-sums`(iii), its proof): on
@@ -451,12 +434,10 @@ theorem tsum_subtracted_cubeSet_le (h : F.IsDressed π c b a hG) (hZ : t.label.N
   · rw [Set.indicator_of_notMem hW]
     exact zero_le
 
-/-- **[WL] `prop:rooted-sums`(iii)**: on the term without large-field regions, under the first
-two conditions of `eq:count-conditions`, `ν ≤ 1 / (1.2 · 10⁶ Λ̄)` and `L ≥ 6 · 10⁶ Λ̄ u_⋆`, and the
-hypothesis of (iii), `10368 u_⋆ e^{1/60} C_{S'} ρ_k ≤ ν` (here `5184 e^{1/60} · 2 C_{S'} ρ_k ≤ ν`),
-the occurrence vertices `(Γ, n)` at a cube `Δ` of `π_{k+1}`, `Γ` a cluster of the reference gas of
-the step `k` and `n ≥ 1`, satisfy `Σ_{(Γ, n) at Δ} w(Γ, n) e^{2 b(Γ)} ≤ 6 K_box C_{S'} ρ_k`
-(here `3 K_box · 2 C_{S'} ρ_k`).
+/-- **[WL] `prop:rooted-sums`(iii) in the reference gas**: under the hypotheses of
+`tsum_occurrenceWeight_cubeSet_le`, the occurrence vertices `(Γ, n)` at a cube `Δ` of `π_{k+1}`, `Γ`
+a cluster of the reference gas of the step `k` (`DressedLoopForm.referenceGas`) and `n ≥ 1`, satisfy
+`Σ_{(Γ, n) at Δ} w(Γ, n) e^{2 b(Γ)} ≤ 3 K_box · 2 C_{S'} ρ_k`.
 
 The weights `a(W) = (ν/64) σ(W)` and `d(W) = 1/60 + (ν/32) σ(W)` satisfy the condition of Kotecký
 and Preiss (`kp_referenceGas`); `eq:member-share` gives `4 ν s(Γ) + 2 b(Γ) ≤ d(Γ)`
@@ -465,7 +446,7 @@ and Preiss (`kp_referenceGas`); `eq:member-share` gives `4 ν s(Γ) + 2 b(Γ) �
 which contain a group at `Δ` is at most `e Σ_{W at Δ} |c_W| e^{a(W) + d(W)}`
 (`HardCoreGas.tsum_occurrence_le`), and (i) bounds this by `e^{1 + 1/60} K_box · 2 C_{S'} ρ_k`
 (`tsum_subtracted_cubeSet_le`). -/
-theorem tsum_occurrenceWeight_cubeSet_le (h : F.IsDressed π c b a hG)
+theorem tsum_occurrenceWeight_map_val_cubeSet_le (h : F.IsDressed π c b a hG)
     (hZ : t.label.NoLargeFields) (hk' : k + 1 ≤ C.k) {m : ℕ} [NeZero m]
     {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m}
     (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M))
@@ -474,8 +455,8 @@ theorem tsum_occurrenceWeight_cubeSet_le (h : F.IsDressed π c b a hG)
     ∑' v : Multiset F.madeGroups × ℕ, {v : Multiset F.madeGroups × ℕ |
         F.referenceGas.IsCluster v.1 ∧ 1 ≤ v.2 ∧
           Δ ∈ TermGroup.clusterCubeSet (v.1.map Subtype.val) (C.pi (k + 1) hk') Λ}.indicator
-      (fun v ↦ F.occurrenceWeight c hk' v.1 v.2 * ENNReal.ofReal (Real.exp (2 * (c.ν *
-        #(TermGroup.clusterCubeSet (v.1.map Subtype.val) (C.pi (k + 1) hk') Λ))))) v ≤
+      (fun v ↦ F.occurrenceWeight c hk' (v.1.map Subtype.val) v.2 * ENNReal.ofReal (Real.exp
+        (2 * (c.ν * #(TermGroup.clusterCubeSet (v.1.map Subtype.val) (C.pi (k + 1) hk') Λ))))) v ≤
       3 * ENNReal.ofReal (boxCount c.ν Λ C.L C.M * b.productionBound) := by
   set ν := c.ν
   set P := b.productionBound
@@ -496,25 +477,15 @@ theorem tsum_occurrenceWeight_cubeSet_le (h : F.IsDressed π c b a hG)
   have hc : ∀ W, ‖F.referenceGas.activity W‖ ≤ hbar W := fun _ ↦ le_rfl
   have hKP : F.referenceGas.KP (fun W ↦ hbar W * Real.exp (dW W)) aW := h.kp_referenceGas hZ hρ
   -- the groups made at the step at `Δ`, by (i)
+  have hf0 : ∀ W : S, 0 ≤ hbar W * Real.exp (aW W + dW W) := fun _ ↦ by positivity
   have hS : ∑' W : S, ENNReal.ofReal (hbar W * Real.exp (aW W + dW W)) ≤
-      ENNReal.ofReal (Real.exp (1 / 60) * (boxCount ν Λ C.L C.M * max P 0)) := by
-    refine (tsum_subtype_subtype F.madeGroups (fun W ↦ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ)
+      ENNReal.ofReal (Real.exp (1 / 60)) * ENNReal.ofReal (boxCount ν Λ C.L C.M * P) :=
+    (tsum_subtype_subtype F.madeGroups (fun W ↦ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ)
       (fun W ↦ ENNReal.ofReal (‖F.subtracted W‖ * Real.exp (ν / 64 * W.2.size C.M +
         (1 / 60 + ν / 32 * W.2.size C.M))))).trans_le
-      ((h.tsum_subtracted_cubeSet_le hZ hk' hγ (by linarith) Δ).trans ?_)
-    rw [← ENNReal.ofReal_mul (Real.exp_pos _).le]
-    refine ENNReal.ofReal_le_ofReal_iff'.2 ?_
-    rcases le_or_gt P 0 with hP | hP
-    · right
-      exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le
-        (mul_nonpos_of_nonneg_of_nonpos (boxCount_nonneg _ (by linarith) _ _) hP)
-    · left
-      rw [max_eq_left hP.le]
-  have hB : 0 ≤ Real.exp (1 / 60) * (boxCount ν Λ C.L C.M * max P 0) :=
-    mul_nonneg (Real.exp_pos _).le
-      (mul_nonneg (boxCount_nonneg _ (by linarith) _ _) (le_max_right _ _))
-  obtain ⟨hNs, hNle⟩ := ENNReal.summable_and_tsum_le_of_tsum_ofReal_le
-    (fun _ ↦ by positivity) hB hS
+      (h.tsum_subtracted_cubeSet_le hZ hk' hγ (by linarith) Δ)
+  have hNs : Summable fun W : S ↦ hbar W * Real.exp (aW W + dW W) :=
+    ENNReal.summable_of_tsum_ofReal_ne_top hf0 (hS.trans_lt (by finiteness)).ne
   -- the clusters which meet `S` have `|φ_k(Γ)| ≤ 1`
   have hX : ∀ Γ : Multiset F.madeGroups, (∃ W ∈ Γ, W ∈ S) →
       ‖F.referenceGas.clusterWeight Γ‖ ≤ 1 := by
@@ -525,6 +496,12 @@ theorem tsum_occurrenceWeight_cubeSet_le (h : F.IsDressed π c b a hG)
     rcases (ENNReal.ofReal_le_ofReal_iff').1 (h1.trans (ENNReal.ofReal_le_ofReal h2)) with h3 | h3
     · exact h3
     · linarith
+  have he : Real.exp 1 * Real.exp (1 / 60) ≤ 3 := by
+    rw [← Real.exp_add]
+    have := Real.exp_one_lt_d9
+    have h60 := Real.exp_bound_div_one_sub_of_interval (x := 1 / 60) (by norm_num) (by norm_num)
+    rw [Real.exp_add]
+    nlinarith [Real.exp_pos 1, Real.exp_pos (1 / 60)]
   -- the occurrences at `Δ` are occurrences of clusters which meet `S`
   calc ∑' v : Multiset F.madeGroups × ℕ, _
       ≤ ∑' v : Multiset F.madeGroups × ℕ, {v : Multiset F.madeGroups × ℕ |
@@ -542,8 +519,9 @@ theorem tsum_occurrenceWeight_cubeSet_le (h : F.IsDressed π c b a hG)
         obtain ⟨W, hW, rfl⟩ := Multiset.mem_map.1 hWΓ
         rw [Set.indicator_of_mem hv, Set.indicator_of_mem
           (show v ∈ {v : Multiset F.madeGroups × ℕ | (∃ W ∈ v.1, W ∈ S) ∧ 1 ≤ v.2} from
-            ⟨⟨W, hW, hWΔ⟩, hn⟩), occurrenceWeight, mul_comm (ENNReal.ofReal (Real.exp _)),
-          mul_assoc, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add]
+            ⟨⟨W, hW, hWΔ⟩, hn⟩), occurrenceWeight, F.clusterNumber_map_val,
+          mul_comm (ENNReal.ofReal (Real.exp _)), mul_assoc,
+          ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add]
         refine mul_le_mul_right (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 ?_)) _
         have hshare := TermGroup.four_mul_clusterCubeSize_add_le hk' hγ
           (Γ := v.1.map Subtype.val) (fun W hW ↦ by
@@ -552,25 +530,87 @@ theorem tsum_occurrenceWeight_cubeSet_le (h : F.IsDressed π c b a hG)
         rwa [Multiset.map_map] at hshare
     _ ≤ ENNReal.ofReal (Real.exp 1 * ∑' W : S, hbar W * Real.exp (aW W + dW W)) :=
         F.referenceGas.tsum_occurrence_le hc hKP hNs hX
-    _ ≤ ENNReal.ofReal (Real.exp 1 * (Real.exp (1 / 60) * (boxCount ν Λ C.L C.M * max P 0))) :=
-        ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left hNle (Real.exp_pos _).le)
+    _ = ENNReal.ofReal (Real.exp 1) *
+          ∑' W : S, ENNReal.ofReal (hbar W * Real.exp (aW W + dW W)) := by
+        rw [ENNReal.ofReal_mul (Real.exp_pos _).le, ENNReal.ofReal_tsum_of_nonneg hf0 hNs]
+    _ ≤ ENNReal.ofReal (Real.exp 1) *
+          (ENNReal.ofReal (Real.exp (1 / 60)) * ENNReal.ofReal (boxCount ν Λ C.L C.M * P)) := by
+        gcongr
     _ ≤ 3 * ENNReal.ofReal (boxCount ν Λ C.L C.M * P) := by
-        rcases le_or_gt P 0 with hP | hP
-        · rw [max_eq_right hP, mul_zero, mul_zero, mul_zero, ENNReal.ofReal_zero]
-          exact zero_le
-        rw [max_eq_left hP.le, ← ENNReal.ofReal_ofNat 3, ← ENNReal.ofReal_mul (by norm_num)]
-        refine ENNReal.ofReal_le_ofReal ?_
-        have hK := boxCount_nonneg ν (by linarith : (0 : ℝ) ≤ Λ) C.L C.M
-        have he : Real.exp 1 * Real.exp (1 / 60) ≤ 3 := by
-          rw [← Real.exp_add]
-          have := Real.exp_one_lt_d9
-          have h60 := Real.exp_bound_div_one_sub_of_interval (x := 1 / 60) (by norm_num)
-            (by norm_num)
-          rw [Real.exp_add]
-          nlinarith [Real.exp_pos 1, Real.exp_pos (1 / 60)]
-        calc Real.exp 1 * (Real.exp (1 / 60) * (boxCount ν Λ C.L C.M * P))
-            = Real.exp 1 * Real.exp (1 / 60) * (boxCount ν Λ C.L C.M * P) := by ring
-          _ ≤ 3 * (boxCount ν Λ C.L C.M * P) := by gcongr
+        rw [← mul_assoc, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← ENNReal.ofReal_ofNat 3]
+        gcongr
+
+/-- **[WL] `prop:rooted-sums`(iii)**: on the term without large-field regions, under the first
+two conditions of `eq:count-conditions`, `ν ≤ 1 / (1.2 · 10⁶ Λ̄)` and `L ≥ 6 · 10⁶ Λ̄ u_⋆`, and the
+hypothesis of (iii), `10368 u_⋆ e^{1/60} C_{S'} ρ_k ≤ ν` (here `5184 e^{1/60} · 2 C_{S'} ρ_k ≤ ν`),
+the occurrence vertices `(Γ, n)` at a cube `Δ` of `π_{k+1}`, `Γ` a cluster of the reference gas of
+the step `k` (`DressedLoopForm.IsReferenceCluster`) and `n ≥ 1`, with the numbers `φ_k(Γ)` of the
+interactions of the form (`DressedLoopForm.clusterNumber`), satisfy
+`Σ_{(Γ, n) at Δ} w(Γ, n) e^{2 b(Γ)} ≤ 6 K_box C_{S'} ρ_k` (here `3 K_box · 2 C_{S'} ρ_k`).
+
+The clusters of the reference gas, as multisets of groups of the term, are the images of the
+clusters of the gas `DressedLoopForm.referenceGas` (`DressedLoopForm.exists_map_val_eq`,
+`DressedLoopForm.isReferenceCluster_map_val_iff`), with the same numbers
+(`DressedLoopForm.clusterNumber_map_val`), and the claim is
+`tsum_occurrenceWeight_map_val_cubeSet_le`. -/
+theorem tsum_occurrenceWeight_cubeSet_le (h : F.IsDressed π c b a hG)
+    (hZ : t.label.NoLargeFields) (hk' : k + 1 ≤ C.k) {m : ℕ} [NeZero m]
+    {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m}
+    (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M))
+    (hν : c.ν ≤ 1 / (1.2 * 10 ^ 6 * Λ)) (hL : 6 * 10 ^ 6 * Λ ≤ C.L)
+    (hρ : 5184 * Real.exp (1 / 60) * b.productionBound ≤ c.ν) (Δ : (C.pi (k + 1) hk').Idx) :
+    ∑' v : Multiset (TermGroup C γ t.label.ord_le) × ℕ,
+      {v : Multiset (TermGroup C γ t.label.ord_le) × ℕ | F.IsReferenceCluster v.1 ∧ 1 ≤ v.2 ∧
+          Δ ∈ TermGroup.clusterCubeSet v.1 (C.pi (k + 1) hk') Λ}.indicator
+        (fun v ↦ F.occurrenceWeight c hk' v.1 v.2 * ENNReal.ofReal (Real.exp
+          (2 * (c.ν * #(TermGroup.clusterCubeSet v.1 (C.pi (k + 1) hk') Λ))))) v ≤
+      3 * ENNReal.ofReal (boxCount c.ν Λ C.L C.M * b.productionBound) := by
+  have he : Function.Injective
+      (Prod.map (Multiset.map Subtype.val) id : Multiset F.madeGroups × ℕ → _) :=
+    (Multiset.map_injective Subtype.val_injective).prodMap Function.injective_id
+  rw [← he.tsum_eq fun v hv ↦ ?_]
+  · refine le_of_eq_of_le (tsum_congr fun v ↦ ?_)
+      (h.tsum_occurrenceWeight_map_val_cubeSet_le hZ hk' hγ hν hL hρ Δ)
+    rw [← Set.indicator_comp_right]
+    congr 1
+    ext v
+    exact and_congr_left' (F.isReferenceCluster_map_val_iff v.1)
+  · obtain ⟨Γ', hΓ'⟩ := F.exists_map_val_eq (Set.mem_of_indicator_ne_zero hv).1.2
+    exact ⟨(Γ', v.2), Prod.ext hΓ' rfl⟩
+
+/-- **The occurrence vertices in the count** ([WL] `prop:rooted-sums`(iii), as it enters the proof
+of `thm:size-bound`): under the hypotheses of (iii), and `2 C_{S'} ρ_k ≥ 0`, the rooted sums at the
+cubes of `π_{k+1}` of the occurrence vertices, with their cube sets `K(Γ)` and their real weights
+`w(Γ, n) e^{2 b(Γ)}`, are at most `3 K_box · 2 C_{S'} ρ_k` (`SimpleGraph.RootedSumLE`): the bound
+of the dependent vertices which the tree bound `SimpleGraph.tsum_prod_le_of_rootedSumLE` asks for,
+read from `tsum_occurrenceWeight_cubeSet_le`. -/
+theorem rootedSumLE_occurrenceWeight (h : F.IsDressed π c b a hG)
+    (hZ : t.label.NoLargeFields) (hk' : k + 1 ≤ C.k) {m : ℕ} [NeZero m]
+    {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m}
+    (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M))
+    (hν : c.ν ≤ 1 / (1.2 * 10 ^ 6 * Λ)) (hL : 6 * 10 ^ 6 * Λ ≤ C.L)
+    (hρ : 5184 * Real.exp (1 / 60) * b.productionBound ≤ c.ν) (hP : 0 ≤ b.productionBound) :
+    SimpleGraph.RootedSumLE
+      (fun v : Multiset (TermGroup C γ t.label.ord_le) × ℕ ↦
+        TermGroup.clusterCubeSet v.1 (C.pi (k + 1) hk') Λ)
+      (fun v ↦ F.IsReferenceCluster v.1 ∧ 1 ≤ v.2)
+      (fun v ↦ (F.occurrenceWeight c hk' v.1 v.2).toReal *
+        Real.exp (2 * (c.ν * #(TermGroup.clusterCubeSet v.1 (C.pi (k + 1) hk') Λ))))
+      (3 * (boxCount c.ν Λ C.L C.M * b.productionBound)) := by
+  intro Δ s hs
+  have hΛ : 0 ≤ Λ := by linarith [one_div_pos.1 (c.ν_pos.trans_le hν)]
+  have hK := boxCount_nonneg c.ν hΛ C.L C.M
+  have hle := (sum_le_tsum s).trans (h.tsum_occurrenceWeight_cubeSet_le hZ hk' hγ hν hL hρ Δ)
+  rw [sum_congr rfl fun v hv ↦ Set.indicator_of_mem
+      (show v ∈ {v : Multiset (TermGroup C γ t.label.ord_le) × ℕ | F.IsReferenceCluster v.1 ∧
+        1 ≤ v.2 ∧ Δ ∈ TermGroup.clusterCubeSet v.1 (C.pi (k + 1) hk') Λ} from
+        ⟨(hs v hv).2.1, (hs v hv).2.2, (hs v hv).1⟩) _,
+    sum_congr rfl fun v _ ↦ (congrArg (· * _) (ENNReal.ofReal_toReal (by
+      simp [occurrenceWeight, ENNReal.mul_ne_top]))).symm.trans
+      (ENNReal.ofReal_mul ENNReal.toReal_nonneg).symm,
+    ← ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ by positivity, ← ENNReal.ofReal_ofNat 3,
+    ← ENNReal.ofReal_mul (by norm_num)] at hle
+  exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 hle
 
 end IsDressed
 

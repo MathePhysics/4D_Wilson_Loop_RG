@@ -120,6 +120,10 @@ theorem tailRate_pos (hΛ : 0 < Λ) : 0 < c.tailRate := by
   unfold tailRate
   positivity
 
+/-- The extent rate of the constants is positive (`0 < c_att ≤ ν_e / 8`). -/
+theorem extentRate_pos : 0 < extentRate c.ν Λ := by
+  linarith [c.catt_pos, c.catt_le]
+
 end DressedLoopConstants
 
 /-- **The numbers of the bounds of the class at a step** ([WL] `def:dressed-loop`), which depend on

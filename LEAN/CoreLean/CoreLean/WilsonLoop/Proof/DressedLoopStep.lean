@@ -325,8 +325,12 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   have _ := @DressedLoopForm.IsDressed.tsum_memberWeight_cubeSet_le.{0}
   -- `prop:rooted-sums`(iii): the occurrence vertices at a cube of `π_{n+1}`, the clusters of the
   -- reference gas of the step `n` with their multiplicities, by the rooted bound of Kotecký and
-  -- Preiss and the production clause.
-  have _ := @DressedLoopForm.IsDressed.tsum_occurrenceWeight_cubeSet_le.{0}
+  -- Preiss and the production clause.  The numbers `φ_n(Γ)` are those of the interactions of the
+  -- form (`DressedLoopForm.clusterNumber`), so that (iii) bounds the old occurrences of
+  -- `eq:old-occurrences`; it is the bound of the dependent vertices of the tree bound
+  -- (`SimpleGraph.tsum_prod_le_of_rootedSumLE`).  Still to do: the expansion `eq:old-occurrences`
+  -- of `Q_n(𝔅)` and its regrouping by multiplicities into occurrence vertices.
+  have _ := @DressedLoopForm.IsDressed.rootedSumLE_occurrenceWeight.{0}
   sorry
 
 /-- **[WL] `thm:inductive-step`, the inductive step, structural part**: for the constants

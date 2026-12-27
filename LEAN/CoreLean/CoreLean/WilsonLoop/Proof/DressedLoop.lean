@@ -36,9 +36,13 @@ species of the groups and the class are in `Proof/DressedLoopClass.lean`.
 * `CoreTerm.loopTransport`, `CoreTerm.leadingWord`: the transports `π_c(U_k(b))` of the background
   of a term along the fine bonds of the loops, and the leading words `Π_i f^{(i)}_k`.
 * `CoreLean.WilsonLoop.DressedLoopForm`: the objects (a)–(e) on a term `t` of the order `k`
-  (`CoreTerm`): the groups with their compatibility, insertions and domains, the numbers of the
-  clusters of the reference gas and the weights `θ(W)`, the constant `E_const,k` and the local
-  terms.
+  (`CoreTerm`): the groups with their compatibility, insertions and domains, the weights `θ(W)`,
+  the constant `E_const,k`, the local terms and the numbers `c_W` subtracted at the production.
+* `DressedLoopForm.madeGroups`, `DressedLoopForm.referenceGas`: the groups made at the step `k`,
+  and the reference gas of the step, their hard-core gas with the activities `c_W`.
+* `DressedLoopForm.clusterNumber`, `DressedLoopForm.IsReferenceCluster`: the numbers `φ_k(Γ)` of
+  the multisets of groups of the term, the cluster weights of the reference gas (`0` on the
+  multisets which are not clusters of it), and its clusters.
 * `DressedLoopForm.insertionAt`: the insertions at the pair of the background and the outer
   variables at a field of the term.
 * `DressedLoopForm.boundGroups`, `DressedLoopForm.insertionWeight`: the regular groups which are not
@@ -55,6 +59,9 @@ species of the groups and the class are in `Proof/DressedLoopClass.lean`.
 * `DressedLoopForm.interaction_empty`, `DressedLoopForm.word_empty`: `Q_k(∅) = 1`, and the word of
   the empty family is the product of the leading words (`w_k(∅) = Π_i f^{(i)}_k`).
 * `DressedLoopForm.value_eq_tsum`: the value is the sum over all the families.
+* `DressedLoopForm.clusterNumber_map_val`, `DressedLoopForm.isReferenceCluster_map_val_iff`,
+  `DressedLoopForm.clusterNumber_eq_zero_of_not_isReferenceCluster`: `φ_k` is the cluster weight of
+  the reference gas on its clusters, and vanishes on the other multisets.
 
 ## Implementation notes
 
@@ -65,10 +72,15 @@ species of the groups and the class are in `Proof/DressedLoopClass.lean`.
   `X^+_W`, the closed `ℓ^∞`-neighbourhood of radius `8M` of the domain (`dependenceSet`), and the
   size `σ(W)` that of the step at which `W` was made (`InsertionGroup.size` on the grid of that
   step, with the block size `M`).
-* **The reference gas.**  The interactions read numbers `φ_k(Γ)` of the multisets `Γ` of groups of
-  the term which vanish off the clusters (`HardCoreGas.IsCluster` for the incompatibility of the
-  groups): [WL] gives the clusters "with numbers `φ_k(Γ)`".  The local terms `e^{(j)}_X` are numbers
-  of the multisets of groups of the step `j` (the clusters of the reference gas of that step).
+* **The reference gas.**  The interactions read the numbers `φ_k(Γ)` of the multisets `Γ` of
+  groups of the term.  As in [WL] (`sec:reference-gas`, `eq:interaction-ratio`:
+  `Q_k(D) = S^{∘,[D]}/S^∘ = exp(-Σ_{Γ ≁ D} Φ^∘(Γ))`), they are the cluster weights
+  `Φ^∘(Γ) = φ^U(Γ) Π_{W ∈ Γ} c_W` of the reference gas of the step `k`, the hard-core gas of the
+  groups made at the step `k` with the activities `c_W` (`DressedLoopForm.referenceGas`), with the
+  same sign.  On a multiset with a group not made at the step `k` the number is `0`: it is the
+  cluster weight of the gas of all the groups in which these have the activity `0`.  The local
+  terms `e^{(j)}_X` are numbers of the multisets of groups of the step `j` (the clusters of the
+  reference gas of that step), not yet tied to that gas.
 * **Insertions.**  The insertion `Y_W` is a function of the pair on `X^+_W` and of the outer
   variables of the term (`CoreTerm.outerVariables`; [WL] (b): "a function of the block field `V_k`
   and of the outer variables of the term"), evaluated at the background of the term
@@ -162,8 +174,10 @@ of the order `k` and the loops `γ_c` (on the fine lattice) with the representat
 groups of the term, their compatibility (a symmetric relation under which groups whose intervals
 share a bond are incompatible), the insertions `Y_W` as functions of the pair on the dependence set
 `X^+_W` and of the outer variables of the term, the sets `𝒟_W` of pairs on which they are given,
-the numbers `φ_k(Γ)` of the clusters of the reference gas of the step, the weights `θ(W)` of
-clause (i), the constant `E_const,k` and the local terms `e^{(j)}_X` of the scalar exponent.
+the weights `θ(W)` of clause (i), the constant `E_const,k`, the local terms `e^{(j)}_X` of the
+scalar exponent, and the numbers `c_W` subtracted at the production of the groups.  The numbers
+`φ_k(Γ)` of the clusters of the reference gas are not data: they are the cluster weights of the
+gas of the groups made at the step `k` with the activities `c_W` (`DressedLoopForm.clusterNumber`).
 
 The clauses which the objects of a dressed loop satisfy are `DressedLoopForm.IsDressed`. -/
 structure DressedLoopForm where
@@ -184,8 +198,6 @@ structure DressedLoopForm where
   /-- The set `𝒟_W` of the pairs on `X^+_W` on which the insertion is given ([WL] (iii),
   `eq:production-space`). -/
   domain : ∀ W : TermGroup C γ t.label.ord_le, Set (PairOn N (W.2.dependenceSet (8 * C.M)))
-  /-- The numbers `φ_k(Γ)` of the clusters of the reference gas of the step ([WL] (d)). -/
-  clusterNumber : Multiset (TermGroup C γ t.label.ord_le) → ℂ
   /-- The weights `θ(W)` of the groups ([WL] (i)). -/
   θ : TermGroup C γ t.label.ord_le → ℝ
   /-- The constant `E_const,k` of the scalar exponent ([WL] (e)). -/
@@ -211,12 +223,10 @@ structure DressedLoopForm where
   /-- The number `c_W` subtracted from the insertion of a group at its production ([WL]
   `def:dressed-loop`(vii), `sec:small-field-map`; `0` if nothing was subtracted), which enters the
   bounds `eq:production-clause`.  [WL] defines it by the construction of the step at which `W` was
-  made; here it is data of the form, constrained only by the clauses of `IsDressed` (a debt).  It
-  is not yet tied to the reference gas: [WL] takes the numbers `c_W` as the activities of the
-  reference gas, whose cluster numbers are `clusterNumber`, and reads `|c_W| ≤ S_W` with
-  `eq:production-clause` to check its Kotecký–Preiss condition (`sec:reference-gas`, (i) and
-  (iii)).  Since the clauses only get harder as `|c_W|` grows, a form may take `c_W = 0` until
-  that tie is a clause. -/
+  made; here it is data of the form, constrained only by the clauses of `IsDressed` (a debt).  As
+  in [WL] (`sec:reference-gas`), the numbers `c_W` of the groups made at the step `k` are the
+  activities of the reference gas of the step (`DressedLoopForm.referenceGas`), whose cluster
+  weights are the numbers `φ_k(Γ)` of the interactions (`DressedLoopForm.clusterNumber`). -/
   subtracted : TermGroup C γ t.label.ord_le → ℂ
   /-- The space of the step `k` ([WL] (vii), (iii)): the pairs `(𝐔, 𝐉)` on the whole torus, with
   the outer variables, at which the insertions are bounded in `eq:sup-clause`.  [WL] defines it
@@ -225,6 +235,13 @@ structure DressedLoopForm where
   `𝒮_k(U)` of `eq:space-of-step` about the real configurations of the step
   (`CoreTerm.stepNbhdPoints`); its definition is a debt. -/
   stepSpace : Set (PairOn N (univ : Finset (Site C.size)) × ((j : ℕ) → Form1 N (C.cellNum j)))
+
+-- The home of this lemma is next to `HardCoreGas.clusterWeight` (`Cluster/Ursell.lean`); it is
+-- here to spare the dependents of that file a rebuild.
+/-- **A multiset with a polymer of activity `0` has the weight `0`**: `Φ(Γ) = φ^U(Γ) Π c_𝒢`. -/
+theorem HardCoreGas.clusterWeight_eq_zero_of_mem {Q : Type*} (G : HardCoreGas Q)
+    {Γ : Multiset Q} {q : Q} (hq : q ∈ Γ) (h : G.activity q = 0) : G.clusterWeight Γ = 0 :=
+  mul_eq_zero_of_right _ (Multiset.prod_eq_zero (h ▸ Multiset.mem_map_of_mem _ hq))
 
 namespace DressedLoopForm
 
@@ -243,6 +260,84 @@ def incompatibilityGas : HardCoreGas (TermGroup C γ t.label.ord_le) where
 /-- A group is incompatible with itself ([WL] (a): its intervals share a bond with themselves). -/
 theorem incompatible_refl (W : TermGroup C γ t.label.ord_le) : F.Incompatible W W :=
   F.incompatibilityGas.incompatible_refl W
+
+/-! ### The reference gas of the step -/
+
+/-- **The groups made at the step `k`** ([WL] `def:dressed-loop`(vii)): the groups of the term made
+at the step `k`, the polymers of the reference gas of the step. -/
+def madeGroups : Set (TermGroup C γ t.label.ord_le) :=
+  {W | W ∈ F.groups ∧ (W.1 : ℕ) + 1 = k}
+
+@[simp]
+theorem mem_madeGroups {W : TermGroup C γ t.label.ord_le} :
+    W ∈ F.madeGroups ↔ W ∈ F.groups ∧ (W.1 : ℕ) + 1 = k :=
+  Iff.rfl
+
+theorem madeGroups_subset : F.madeGroups ⊆ F.groups := fun _ h ↦ h.1
+
+/-- **The reference gas of the step `k`** ([WL] `sec:reference-gas`, `prop:rooted-sums`(iii)): the
+hard-core gas of the groups made at the step `k`, with the incompatibility of the groups and the
+activities `c_W` (`DressedLoopForm.subtracted`).  Its cluster weights are the numbers `φ_k(Γ)` of
+the interactions (`clusterNumber_map_val`). -/
+def referenceGas : HardCoreGas F.madeGroups :=
+  (F.incompatibilityGas.comap Subtype.val).withActivity fun W ↦ F.subtracted W
+
+@[simp]
+theorem referenceGas_activity (W : F.madeGroups) : F.referenceGas.activity W = F.subtracted W :=
+  rfl
+
+@[simp]
+theorem referenceGas_incompatible (W W' : F.madeGroups) :
+    F.referenceGas.Incompatible W W' ↔ F.Incompatible W W' :=
+  Iff.rfl
+
+/-- **The numbers of the clusters of the reference gas** `φ_k(Γ)` ([WL] `def:dressed-loop`(d),
+`sec:reference-gas`, `eq:interaction-ratio`): the cluster weight `φ^U(Γ) Π_{W ∈ Γ} c_W` of a
+multiset of groups of the term, for the activities `c_W` of the groups made at the step `k` and `0`
+of the others.  On the multisets of groups made at the step `k` it is the cluster weight of the
+reference gas (`clusterNumber_map_val`), and it vanishes on the multisets which are not clusters of
+the reference gas (`clusterNumber_eq_zero_of_not_isReferenceCluster`). -/
+def clusterNumber (Γ : Multiset (TermGroup C γ t.label.ord_le)) : ℂ :=
+  (F.incompatibilityGas.withActivity (F.madeGroups.indicator F.subtracted)).clusterWeight Γ
+
+/-- **A cluster of the reference gas** ([WL] `sec:reference-gas`), as a multiset of groups of the
+term: a cluster for the incompatibility of the groups, all of whose members are made at the step
+`k`. -/
+def IsReferenceCluster (Γ : Multiset (TermGroup C γ t.label.ord_le)) : Prop :=
+  F.incompatibilityGas.IsCluster Γ ∧ ∀ W ∈ Γ, W ∈ F.madeGroups
+
+/-- **`φ_k` is the cluster weight of the reference gas** on the multisets of groups made at the
+step `k`. -/
+theorem clusterNumber_map_val (Γ : Multiset F.madeGroups) :
+    F.clusterNumber (Γ.map Subtype.val) = F.referenceGas.clusterWeight Γ :=
+  F.referenceGas.clusterWeight_map _ Subtype.val Subtype.val_injective.injOn
+    (fun _ _ _ _ ↦ Iff.rfl) fun W _ ↦ Set.indicator_of_mem W.2 _
+
+/-- The clusters of the reference gas, as multisets of groups of the term, are its clusters. -/
+theorem isReferenceCluster_map_val_iff (Γ : Multiset F.madeGroups) :
+    F.IsReferenceCluster (Γ.map Subtype.val) ↔ F.referenceGas.IsCluster Γ := by
+  rw [IsReferenceCluster, F.referenceGas.isCluster_map_iff _ Subtype.val fun _ _ _ _ ↦ Iff.rfl,
+    and_iff_left_iff_imp]
+  intro _ W hW
+  obtain ⟨W, -, rfl⟩ := Multiset.mem_map.1 hW
+  exact W.2
+
+/-- A multiset of groups made at the step `k` is a multiset of the reference gas. -/
+theorem exists_map_val_eq {Γ : Multiset (TermGroup C γ t.label.ord_le)}
+    (h : ∀ W ∈ Γ, W ∈ F.madeGroups) : ∃ Γ' : Multiset F.madeGroups, Γ'.map Subtype.val = Γ := by
+  lift Γ to Multiset F.madeGroups using h
+  exact ⟨Γ, rfl⟩
+
+/-- **`φ_k` vanishes off the clusters of the reference gas**: on a multiset with a group not made
+at the step `k` one factor `c_W` is `0`, and on the other multisets which are not clusters the
+Ursell function vanishes. -/
+theorem clusterNumber_eq_zero_of_not_isReferenceCluster
+    {Γ : Multiset (TermGroup C γ t.label.ord_le)} (h : ¬F.IsReferenceCluster Γ) :
+    F.clusterNumber Γ = 0 := by
+  by_cases hm : ∀ W ∈ Γ, W ∈ F.madeGroups
+  · exact HardCoreGas.clusterWeight_eq_zero_of_not_isCluster _ fun hc ↦ h ⟨hc, hm⟩
+  · obtain ⟨W, hW, hWm⟩ := not_forall₂.1 hm
+    exact HardCoreGas.clusterWeight_eq_zero_of_mem _ hW (Set.indicator_of_notMem hWm _)
 
 /-- **A family of groups of the term** ([WL] (a)): a finite set of groups of the term, pairwise
 compatible, whose intervals are pairwise disjoint. -/

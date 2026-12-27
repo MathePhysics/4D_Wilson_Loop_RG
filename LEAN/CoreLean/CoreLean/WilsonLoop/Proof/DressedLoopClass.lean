@@ -372,8 +372,9 @@ numbers `b` of the bounds at the step and the spacing `a` of the current (see th
 for the clauses not yet formalised):
 
 * the sum over the families converges absolutely at the fields of the support of the term;
-* (i) the weights satisfy `0 ≤ θ(W) ≤ ν σ(W)/16`, the numbers of the multisets which are not
-  clusters vanish, and `Σ_{Γ ≁ W} |φ_k(Γ)| ≤ θ(W)` for every group `W`, the sum converging;
+* (i) the weights satisfy `0 ≤ θ(W) ≤ ν σ(W)/16`, and `Σ_{Γ ≁ W} |φ_k(Γ)| ≤ θ(W)` for every group
+  `W`, the sum converging, for the cluster weights `φ_k(Γ)` of the reference gas of the step
+  (`DressedLoopForm.clusterNumber`);
 * (ii) `eq:insertion-bound` for the regular groups which are not cross groups and the atoms first
   attached in the ordinary step `k`: at every field of the support and every traversal `𝔫` of the
   step, `ν^{(k)}_𝔫 = Σ_{W ∋ 𝔫} e^{θ(W)} ‖Y_W‖` converges and is at most `insertionBound` at the
@@ -423,8 +424,6 @@ structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : �
   summable_familyTerm : ∀ x, t.integrand x ≠ 0 → Summable fun 𝔅 ↦ ‖F.familyTerm π a hG x 𝔅‖
   θ_nonneg : ∀ W ∈ F.groups, 0 ≤ F.θ W
   θ_le : ∀ W ∈ F.groups, F.θ W ≤ c.ν * W.2.size C.M / 16
-  clusterNumber_eq_zero : ∀ Γ, ¬(F.incompatibilityGas.IsCluster Γ ∧ ∀ q ∈ Γ, q ∈ F.groups) →
-    F.clusterNumber Γ = 0
   summable_clusterNumber : Summable fun Γ ↦ ‖F.clusterNumber Γ‖
   tsum_incompatible_le : ∀ W ∈ F.groups,
     ∑' Γ, {Γ : Multiset _ | ∃ q ∈ Γ, F.Incompatible q W}.indicator
@@ -629,7 +628,6 @@ def leading : DressedLoopForm t γ (d := d) where
   incompatible_of_not_disjoint _ _ _ := trivial
   insertion _ _ _ := 0
   domain _ := Set.univ
-  clusterNumber _ := 0
   θ _ := 0
   constant := 0
   localTerm _ _ := 0
@@ -638,6 +636,14 @@ def leading : DressedLoopForm t γ (d := d) where
   perInsertionCoeff _ := 0
   subtracted _ := 0
   stepSpace := Set.univ
+
+variable {t γ} in
+/-- The form without groups has no clusters: `φ_0 = 0`. -/
+@[simp]
+theorem clusterNumber_leading : (leading t γ (d := d)).clusterNumber = 0 :=
+  funext fun _ ↦ clusterNumber_eq_zero_of_not_isReferenceCluster _ fun h ↦
+    have ⟨W, hW⟩ := Multiset.exists_mem_of_ne_zero h.1.ne_zero
+    (h.2 W hW).1
 
 variable {t γ} [Fintype κ] {c : DressedLoopConstants Λ} {b : DressedLoopBounds} {a : ℂ}
   {hG : G.LieInput}
@@ -679,8 +685,7 @@ theorem isDressed_leading (hb : b.Nonneg)
       (Finset.notMem_singleton.1 h𝔅)), norm_zero]
   θ_nonneg _ h := (Set.notMem_empty _ h).elim
   θ_le _ h := (Set.notMem_empty _ h).elim
-  clusterNumber_eq_zero _ _ := rfl
-  summable_clusterNumber := by simp [leading]
+  summable_clusterNumber := by simp
   tsum_incompatible_le _ h := (Set.notMem_empty _ h).elim
   summable_insertionWeight _ _ _ := by simp [boundGroups, leading]
   insertionWeight_le x hx 𝔫 := by

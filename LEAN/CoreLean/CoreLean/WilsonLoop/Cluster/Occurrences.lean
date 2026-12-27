@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Cluster.Expansion
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSeriesTail
 
 /-!
 # The occurrences of the clusters of a hard-core gas
@@ -14,7 +15,6 @@ rooted bound of Kotecký and Preiss (`HardCoreGas.tsum_norm_clusterWeight_mul_ex
 
 ## Main statements
 
-* `ENNReal.tsum_indicator_pow_div_factorial_le`: `Σ_{n ≥ 1} xⁿ / n! ≤ x eˣ` for `x ≥ 0`.
 * `HardCoreGas.norm_clusterWeight_mul_exp_le_of_mem`: a single cluster which contains a polymer
   `q` has `|Φ(Γ)| e^{d(Γ)} ≤ h̄(q) e^{a(q) + d(q)}`.
 * `HardCoreGas.tsum_occurrence_le`: the occurrences of the clusters which meet `N` satisfy
@@ -34,27 +34,6 @@ open Finset
 open scoped ENNReal Nat
 
 noncomputable section
-
-/-- **The exponential series without its constant term** is at most `x eˣ`:
-`Σ_{n ≥ 1} xⁿ / n! ≤ x eˣ` for `x ≥ 0`, termwise from `xⁿ⁺¹ / (n + 1)! ≤ x · xⁿ / n!`. -/
-theorem ENNReal.tsum_indicator_pow_div_factorial_le {x : ℝ} (hx : 0 ≤ x) :
-    ∑' n : ℕ, {n : ℕ | 1 ≤ n}.indicator (fun n ↦ ENNReal.ofReal (x ^ n / n !)) n ≤
-      ENNReal.ofReal (x * Real.exp x) := by
-  refine ENNReal.tsum_le_of_sum_range_le fun N ↦ ?_
-  rcases N with _ | N
-  · simp
-  rw [sum_range_succ', Set.indicator_of_notMem (by simp), add_zero]
-  rw [sum_congr rfl fun i _ ↦
-    Set.indicator_of_mem (show i + 1 ∈ {n : ℕ | 1 ≤ n} from Nat.le_add_left 1 i) _]
-  rw [← ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ by positivity]
-  refine ENNReal.ofReal_le_ofReal ?_
-  calc ∑ i ∈ range N, x ^ (i + 1) / (i + 1)! ≤ ∑ i ∈ range N, x * (x ^ i / i !) := by
-        refine sum_le_sum fun i _ ↦ ?_
-        rw [pow_succ', Nat.factorial_succ, Nat.cast_mul, mul_div_assoc, div_mul_eq_div_div_swap]
-        exact mul_le_mul_of_nonneg_left (div_le_self (by positivity)
-          (by exact_mod_cast Nat.le_add_left 1 i)) hx
-    _ = x * ∑ i ∈ range N, x ^ i / i ! := (mul_sum _ _ _).symm
-    _ ≤ x * Real.exp x := mul_le_mul_of_nonneg_left (Real.sum_le_exp_of_nonneg hx N) hx
 
 namespace CoreLean.WilsonLoop
 

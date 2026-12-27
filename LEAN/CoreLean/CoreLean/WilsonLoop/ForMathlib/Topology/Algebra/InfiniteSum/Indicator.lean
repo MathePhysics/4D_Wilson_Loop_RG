@@ -8,8 +8,9 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 * `tsum_subtype_subtype`: a series over the elements of a subtype of `s` with a property `p` is
   the series of the indicator of `{x | x ∈ s ∧ p x}` (`tsum_subtype` twice).
-* `ENNReal.summable_and_tsum_le_of_tsum_ofReal_le`: a nonnegative real series whose series of
-  `ENNReal.ofReal` is at most `ENNReal.ofReal B`, `B ≥ 0`, converges, with sum at most `B`.  Sums of
+* `ENNReal.summable_of_tsum_ofReal_ne_top`, `ENNReal.tsum_le_of_tsum_ofReal_le`: a nonnegative
+  real series whose series of `ENNReal.ofReal` is finite converges, and if that series is at most
+  `ENNReal.ofReal B`, `B ≥ 0`, its sum is at most `B`.  Sums of
   weights are bounded in `ℝ≥0∞`, where no summability is needed, and read in `ℝ` where a statement
   (the condition of Kotecký and Preiss) asks for a convergent real series.
 
@@ -29,12 +30,15 @@ theorem tsum_subtype_subtype {α β : Type*} [AddCommMonoid α] [TopologicalSpac
   rw [← tsum_subtype]
   exact (Equiv.subtypeSubtypeEquivSubtypeInter (· ∈ s) p).tsum_eq (fun x ↦ f x)
 
+/-- **A nonnegative real series whose series of `ENNReal.ofReal` is finite converges.** -/
+theorem ENNReal.summable_of_tsum_ofReal_ne_top {α : Type*} {f : α → ℝ} (hf : ∀ a, 0 ≤ f a)
+    (h : ∑' a, ENNReal.ofReal (f a) ≠ ∞) : Summable f :=
+  (ENNReal.summable_toReal h).congr fun a ↦ ENNReal.toReal_ofReal (hf a)
+
 /-- **A real series bounded in `ℝ≥0∞`**: if `f ≥ 0` and `Σ' ENNReal.ofReal (f a) ≤ ENNReal.ofReal B`
-with `B ≥ 0`, then `f` is summable and `Σ' f ≤ B`. -/
-theorem ENNReal.summable_and_tsum_le_of_tsum_ofReal_le {α : Type*} {f : α → ℝ} (hf : ∀ a, 0 ≤ f a)
-    {B : ℝ} (hB : 0 ≤ B) (h : ∑' a, ENNReal.ofReal (f a) ≤ ENNReal.ofReal B) :
-    Summable f ∧ ∑' a, f a ≤ B := by
-  have hs : Summable f := (ENNReal.summable_toReal (h.trans_lt ENNReal.ofReal_lt_top).ne).congr
-    fun a ↦ ENNReal.toReal_ofReal (hf a)
-  refine ⟨hs, (ENNReal.ofReal_le_ofReal_iff hB).1 ?_⟩
-  rwa [ENNReal.ofReal_tsum_of_nonneg hf hs]
+with `B ≥ 0`, then `Σ' f ≤ B` (and `f` is summable, `ENNReal.summable_of_tsum_ofReal_ne_top`). -/
+theorem ENNReal.tsum_le_of_tsum_ofReal_le {α : Type*} {f : α → ℝ} (hf : ∀ a, 0 ≤ f a) {B : ℝ}
+    (hB : 0 ≤ B) (h : ∑' a, ENNReal.ofReal (f a) ≤ ENNReal.ofReal B) : ∑' a, f a ≤ B := by
+  refine (ENNReal.ofReal_le_ofReal_iff hB).1 ?_
+  rwa [ENNReal.ofReal_tsum_of_nonneg hf
+    (summable_of_tsum_ofReal_ne_top hf (h.trans_lt ENNReal.ofReal_lt_top).ne)]
