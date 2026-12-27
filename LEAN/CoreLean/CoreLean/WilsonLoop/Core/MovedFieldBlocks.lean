@@ -32,6 +32,10 @@ which the two reference configurations do, in particular on the blocks `B(L y)` 
   which agrees with `σ.Vref` on the blocks `B¹(c)` of the coarse bonds of `σ`.
 * `CoreLean.RetainedUnit.CoordSetting.cast_toConfig_glue_fluctCoord_apply_eq_Psi`: our moved field
   is upstream's `Psi σ X` at every bond at which `W` and `σ.Vref` agree.
+* `CoreLean.WilsonLoop.DomainSeq.toConfig_stepReference`,
+  `CoreLean.WilsonLoop.DomainSeq.cast_toConfig_evaluationField`: the field `V^{(n)}` of a step,
+  read on the unit lattice of `T^{(n+1)}` or on upstream's lattice `T^{(n)}`, is the average
+  `M^n(U_{n+1})` with the logarithm on the ball.
 * `CoreLean.WilsonLoop.DomainSeq.IsStepCoordinateSetting.cast_Bprime_eq_linearisedForm`,
   `CoreLean.WilsonLoop.DomainSeq.IsStepCoordinateSetting.stepMovedField_cast_apply_eq_Psi`: at the
   background of a step of any sequence of domains and a setting `σ` of upstream which is a
@@ -228,6 +232,21 @@ theorem toConfig_stepReference :
         ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast (D.size_eq_N0_oldSeq n)) n).cast
         (D.nn_toSeqDom_eq_L_mul_cellNum hn) :=
   (D.config_stepData_stepBackground hr hG 𝔱 a₀v a₁v n hn V 0).symm
+
+variable (hr D hG 𝔱 a₀v a₁v hn V) in
+omit [NeZero N] in
+/-- **`V^{(n)}` of a step on upstream's lattice** (Core, `def:step-setting`(iii),
+`eq:evaluation-field`): the field `V^{(n)}` of a step, read on upstream's lattice `T^{(n)}`, is the
+iterated average `M^n(U_{n+1})` with the logarithm on the ball (`toConfig_stepReference`). -/
+theorem cast_toConfig_evaluationField :
+    (evaluationField hr D Finset.univ hG 𝔱 a₀v a₁v n hn V).toConfig.cast
+        (D.cellNum_eq_nn (by omega)) =
+      Mpow (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k (Average.InBall r) Average.logU
+        ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast (D.size_eq_N0_oldSeq n)) n := by
+  have h := congrArg (Config.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn).symm)
+    (D.toConfig_stepReference hr hG 𝔱 a₀v a₁v hn V)
+  rwa [stepReference, GField.toConfig_cast, Config.cast_cast, Config.cast_cast, Config.cast_rfl]
+    at h
 
 variable {rM : ℝ}
   {σ : CoordSetting G (r0 (hS D.toSeqDom) rM) (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n}

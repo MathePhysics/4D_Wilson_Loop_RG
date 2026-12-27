@@ -22,16 +22,16 @@ gauge fixing of the step (`DomainSeq.stepGaugeFixing`).
 
 * `CoreLean.WilsonLoop.DomainSeq.stepGaugeFixingPointTerm σ g y A`: upstream's `gaugeY` at the
   point of `y ∈ T^{(n+1)}` and the form `X` of upstream's lattice equal to `A` on `𝖻^*` and to zero
-  elsewhere (`lieCForm`).
+  elsewhere (`lieCForm`); it is zero off `Γ_{n+1}` (`stepGaugeFixingPointTerm_of_notMem`) and
+  upstream's `gaugeY` at the form `lieForm A` at real `A` (`stepGaugeFixingPointTerm_toLieC`).
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.DomainSeq.layer_eq_pointsIn_of_eq_empty`: the layer `Γ_j` is `Ω_j ∩ T^{(j)}`
   when `Ω_{j+1}` is empty.
-* `CoreLean.WilsonLoop.DomainSeq.sum_layer_cast`: a sum over the layer `Γ_j` is the sum over
-  upstream's layer.
-* `CoreLean.WilsonLoop.DomainSeq.cast_toConfig_evaluationField`: `V^{(n)}` of a step, read on
-  upstream's lattice, is the average `M^n(U_{n+1})` with the logarithm on the ball.
+* `CoreLean.WilsonLoop.DomainSeq.map_layer_eq_filter`,
+  `CoreLean.WilsonLoop.DomainSeq.sum_layer_cast`: the layer `Γ_j` is upstream's layer, and a sum
+  over it is the sum over upstream's layer.
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.trans_Vref_eq_one`: the transports of upstream's
   reference configuration from the points of `Γ_{n+1}` are `1`, at a setting of upstream which is
   a coordinate setting of the data of the step (the axial gauge of `U_{n+1}`).
@@ -72,23 +72,29 @@ theorem layer_eq_pointsIn_of_eq_empty {j : ℕ} {hj : j ≤ S.k} (h : D.Ω (j + 
 
 variable [NeZero R]
 
+open Classical in
+/-- **The layer `Γ_j` of `D` is upstream's layer `Γ_j`** (`eq:layers`), read along
+`cellNum = nn`: the sites of `T^{(j)}` whose point lies in upstream's `Γ_j`
+(`levelPoint_cast_mem_Γ_iff`).  At `j = n + 1` it is `map_layer_eq_stepLayerSites`. -/
+theorem map_layer_eq_filter {j : ℕ} (hj : j ≤ S.k) :
+    (D.layer j hj).map (Site.castEquiv (D.cellNum_eq_nn hj)).toEmbedding =
+      univ.filter fun y ↦ levelPoint D.toSeqDom j y ∈ D.toSeqDom.Γ j := by
+  ext y
+  obtain ⟨y, rfl⟩ := (Site.castEquiv (D.cellNum_eq_nn hj)).surjective y
+  exact (mem_map' _).trans ((D.levelPoint_cast_mem_Γ_iff hj y).symm.trans
+    (by rw [mem_filter, Site.castEquiv_apply]; exact (and_iff_right (mem_univ _)).symm))
+
 /-- **A sum over a layer in upstream's coordinates**: a sum over the points `y` of the layer `Γ_j`
 of a function of upstream's sites is the sum over the sites of upstream's layer `Γ_j`
-(`levelPoint_cast_mem_Γ_iff`). -/
+(`map_layer_eq_filter`). -/
 theorem sum_layer_cast {M : Type*} [AddCommMonoid M] {j : ℕ} (hj : j ≤ S.k)
     (f : Site (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k j) → M) :
     open Classical in
     ∑ y ∈ D.layer j hj, f (Site.cast (D.cellNum_eq_nn hj) y) =
       ∑ y ∈ univ.filter (fun y ↦ levelPoint D.toSeqDom j y ∈ D.toSeqDom.Γ j), f y := by
   classical
-  refine sum_nbij' (fun y ↦ Site.cast (D.cellNum_eq_nn hj) y)
-    (fun y ↦ Site.cast (D.cellNum_eq_nn hj).symm y)
-    (fun y hy ↦ ?_) (fun y hy ↦ ?_) (fun y _ ↦ ?_) (fun y _ ↦ ?_) fun _ _ ↦ rfl
-  · exact mem_filter.2 ⟨mem_univ _, (D.levelPoint_cast_mem_Γ_iff hj y).2 hy⟩
-  · refine (D.levelPoint_cast_mem_Γ_iff hj _).1 ?_
-    exact (Site.cast_cast_symm (D.cellNum_eq_nn hj) y).symm ▸ (mem_filter.1 (mem_coe.1 hy)).2
-  · exact Site.cast_symm_cast (D.cellNum_eq_nn hj) y
-  · exact Site.cast_cast_symm (D.cellNum_eq_nn hj) y
+  rw [← D.map_layer_eq_filter hj]
+  exact (sum_map (D.layer j hj) (Site.castEquiv (D.cellNum_eq_nn hj)).toEmbedding f).symm
 
 end Layer
 
@@ -99,20 +105,6 @@ section Reference
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r}
   {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} [NeZero R]
   {hG : G.LieInput} {a₀v a₁v B₃ ε₁ : ℝ} {Mc n : ℕ} {hn : n + 1 ≤ S.k} {V : Data G S}
-
-variable (hr D hG a₀v a₁v hn V) in
-omit [NeZero N] in
-/-- **`V^{(n)}` of a step on upstream's lattice** (Core, `def:step-setting`(iii),
-`eq:evaluation-field`): the field `V^{(n)}` of a step, read on upstream's lattice `T^{(n)}`, is the
-iterated average `M^n(U_{n+1})` with the logarithm on the ball (`toConfig_stepReference`). -/
-theorem cast_toConfig_evaluationField (𝔱 : TransportRule G S) :
-    (evaluationField hr D univ hG 𝔱 a₀v a₁v n hn V).toConfig.cast (D.cellNum_eq_nn (by omega)) =
-      Mpow (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k (Average.InBall r) Average.logU
-        ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast (D.size_eq_N0_oldSeq n)) n := by
-  have h := congrArg (Config.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn).symm)
-    (D.toConfig_stepReference hr hG 𝔱 a₀v a₁v hn V)
-  rwa [stepReference, GField.toConfig_cast, Config.cast_cast, Config.cast_cast, Config.cast_rfl]
-    at h
 
 /-- **The transports of upstream's reference configuration of a step are trivial** (Core,
 `def:axial-gauge`, `def:step-setting`(iii), the proof of `lem:remainder-local`: "the transports of
@@ -134,8 +126,7 @@ theorem IsStepSetting.trans_Vref_eq_one (hset : D.IsStepSetting hr hG a₀v a₁
     (hy : levelPoint D.toSeqDom (n + 1) y ∈ D.toSeqDom.Γ (n + 1)) {x : Pts (hS D.toSeqDom)}
     (hx : offP (hS D.toSeqDom) x ≠ 0) :
     trans σ.Vref (up (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n y) (hS D.toSeqDom) x = 1 := by
-  have hroom : 4 * hS D.toSeqDom + 2 ≤ nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n :=
-    (Nat.le_add_right _ 2).trans (four_mul_hS_add_four_le_nn D.toSeqDom hn)
+  have hroom := four_mul_hS_add_two_le_nn D.toSeqDom hn
   set W := evaluationField hr D univ hG (TransportRule.mean S hr hG) a₀v a₁v n hn V
   -- the point `z` of `T^{(n)}` with the parent `y` and the coordinate `x`
   set z : Site (S.cellNum n) := (ofs (up (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n y)
@@ -149,21 +140,17 @@ theorem IsStepSetting.trans_Vref_eq_one (hset : D.IsStepSetting hr hG a₀v a₁
   have hzP := Scales.mem_offCentrePoints.1
     ((D.mem_offCentrePoints_layer_iff hn z).2 ⟨hpz ▸ hy, hcz ▸ hx⟩)
   have hpΩ := (mem_sdiff.1 (D.mem_layer.1 hzP.1)).1
-  have hzΩ : (S.cells n (by omega)).centre z ∈ D.Ω (n + 1) :=
-    ((D.isUnion_cells hn).centre_mem_iff_centre_parent_mem
-      (S.cells_side_dvd_cells _ hn n.le_succ) z).2 hpΩ
   -- `σ.Vref` is `V^{(n)}` on the block of `y`
   rw [trans_local hroom (V' := W.toConfig.cast (D.cellNum_eq_nn (by omega))) (fun μ w h₁ h₂ ↦
     (hσ.Vref_eqOn_layer y (mem_stepLayerSites.2 hy) (μ, w) ⟨h₁, h₂⟩).trans
-      (by rw [D.cast_toConfig_evaluationField hr hG a₀v a₁v hn V]; rfl)) x]
+      (by rw [D.cast_toConfig_evaluationField hr hG _ a₀v a₁v hn V]; rfl)) x]
   have h := D.meanTrans_eq_blockTransport_parent hn W.toConfig z
   rw [hpz, hcz] at h
   refine h.symm.trans ?_
   rw [← TransportRule.mean_transport_of_meanDomain hr hG hn
       ((hset.meanDomain_evaluationField hLMc hsmall _ hpΩ).mono
         (half_le_self (meanRadiusOf_pos hr.pos).le)),
-    evaluationField_eq_fieldAverage,
-    (hset.isAxialGauge_stepBackgroundField hLMc hε₁ _).transport_fieldAverage_eq_one hn hzΩ]
+    hset.transport_evaluationField_eq_one hLMc hε₁ hpΩ]
   rfl
 
 end Reference
@@ -181,7 +168,7 @@ coordinates of the order `n`, a number `g` and a point `y` of `T^{(n+1)}`, the f
 `G_y(A) = Σ_{x ∈ B¹(y) \ {y}} a((e^{iB'(gX)} σ.Vref)(y, x) σ.Vref(y, x)^{-1})` of the
 `𝔤^c`-valued functions `A` on `𝖻^*(𝒪)`, with `X` the form of upstream's lattice equal to `A` on
 `𝖻^*` and to zero elsewhere (`lieCForm`): upstream's `RetainedUnit.gaugeY` at the point of `y`.
-It is `0` unless `y ∈ Γ_{n+1}`. -/
+It is `0` unless `y ∈ Γ_{n+1}` (`stepGaugeFixingPointTerm_of_notMem`). -/
 def stepGaugeFixingPointTerm
     (σ : CoordSetting G (r0 (hS D.toSeqDom) rM) (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)
     (g : ℝ) (y : (S.cells (n + 1) hn).Idx)
@@ -190,9 +177,31 @@ def stepGaugeFixingPointTerm
     (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn).symm
       (lieCForm hG (D.stepCoordinateSets n hn).starBonds A))
 
-variable {D hG hn} [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r}
-  {a₀v a₁v B₃ ε₁ : ℝ} {Mc : ℕ} {V : Data G S}
+variable {D hG hn}
   {σ : CoordSetting G (r0 (hS D.toSeqDom) rM) (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n}
+
+omit [NeZero N] in
+/-- **The function of a point off the layer `Γ_{n+1}` is zero.** -/
+theorem stepGaugeFixingPointTerm_of_notMem (g : ℝ) {y : (S.cells (n + 1) hn).Idx}
+    (hy : y ∉ D.layer (n + 1) hn)
+    (A : (D.stepCoordinateSets n hn).starBonds → G.lieCSubmodule hG) :
+    D.stepGaugeFixingPointTerm hG hn σ g y A = 0 := by
+  classical
+  rw [stepGaugeFixingPointTerm, gaugeY, ite_eq_right (mt (D.levelPoint_cast_mem_Γ_iff hn y).1 hy)]
+
+omit [NeZero N] in
+/-- **At a real fluctuation the function of a point is upstream's `gaugeY` at its form**: at
+`A` with values in `𝔤`, the form `X` is `lieForm` of `A` (`lieCForm_toLieC`). -/
+theorem stepGaugeFixingPointTerm_toLieC (g : ℝ) (y : (S.cells (n + 1) hn).Idx)
+    (A : D.StepFluct hG n hn) :
+    D.stepGaugeFixingPointTerm hG hn σ g y (fun b ↦ LieSpace.toLieC hG (A b)) =
+      gaugeY D.toSeqDom n σ g (Site.cast (D.cellNum_eq_nn hn) y)
+        (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn).symm
+          (lieForm hG (D.stepCoordinateSets n hn).starBonds A)) := by
+  rw [stepGaugeFixingPointTerm, lieCForm_toLieC]
+
+variable [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r}
+  {a₀v a₁v B₃ ε₁ : ℝ} {Mc : ℕ} {V : Data G S}
 
 /-- **The functions of the points of `Γ_{n+1}` sum to the gauge fixing of a step** (Core, the proof
 of `lem:remainder-local`, "The gauge fixing and the Jacobian": at the background
@@ -208,7 +217,7 @@ the mean at the points of the blocks of `Γ_{n+1}` but the centres, the function
 
 The proof: upstream's `sum_gaugeY` sums them to upstream's `gaugeFix`
 (`Ω_{n+2} = ∅` making `Γ_{n+1}` the points of `Ω_{n+1}`), which is our gauge-fixing function
-(`gaugeFix_eq_gaugeFixingFunction_of_eqOn`): the transports of `σ.Vref` from the points of
+(`gaugeFix_eq_gaugeFixingFunction_of_trans_eq_one`): the transports of `σ.Vref` from the points of
 `Γ_{n+1}` are `1` (`IsStepSetting.trans_Vref_eq_one`), and the moved field of the step is
 upstream's `Ψ` on the blocks of `Γ_{n+1}`
 (`IsStepCoordinateSetting.stepMovedField_cast_apply_eq_Psi`). -/
@@ -240,10 +249,10 @@ theorem IsStepSetting.sum_stepGaugeFixingPointTerm
         (lieForm hG (D.stepCoordinateSets n hn).starBonds A)) =
       lieForm hG (D.stepCoordinateSets n hn).starBonds A := by
     rw [Form1.cast_cast, Form1.cast_rfl]
-  simp only [stepGaugeFixingPointTerm, lieCForm_toLieC]
+  simp only [stepGaugeFixingPointTerm_toLieC]
   rw [stepGaugeFixing, ← hlayer,
     D.sum_layer_cast hn (fun y ↦ gaugeY D.toSeqDom n σ g y _), sum_gaugeY]
-  refine D.gaugeFix_eq_gaugeFixingFunction_of_eqOn hn hr hG
+  refine D.gaugeFix_eq_gaugeFixingFunction_of_trans_eq_one hn hr hG
     (fun y hy x hx ↦ hset.trans_Vref_eq_one hLMc hε₁ hsmall hσ hy hx)
     (fun y hy b hbB ↦ hcs.stepMovedField_cast_apply_eq_Psi hσ hb hrM hXA hX hX'
       (mem_stepLayerSites.2 hy) hbB) (hlayer ▸ hD)

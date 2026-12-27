@@ -26,6 +26,8 @@ average `V^{(n)} = M^n(U_{n+1})` in the blocks of the points `y` of `Γ_{n+1}` a
 
 ## Main statements
 
+* `CoreLean.SequenceAverages.four_mul_hS_add_two_le_nn`: the room for the blocks of the relative
+  transports below the top level.
 * `CoreLean.RetainedGaugedBound.trans_averaged_eq_one`: **the transports of `V^{(n)}` in the blocks
   of `Γ_{n+1}` are `1`** for a configuration in upstream's axial gauge.
 * `CoreLean.RetainedUnit.gaugeFix_eq_sum_of_trans_eq_one`: where the transports of the reference
@@ -33,9 +35,10 @@ average `V^{(n)} = M^n(U_{n+1})` in the blocks of the points `y` of `Γ_{n+1}` a
   itself; `CoreLean.RetainedUnit.gaugeFix_averaged`: the case of the axial gauge.
 * `CoreLean.WilsonLoop.DomainSeq.sum_offCentrePoints_layer`: a sum over the points of the blocks of
   `Γ_{n+1}` but the centres, in upstream's coordinates of the blocks.
-* `CoreLean.WilsonLoop.DomainSeq.gaugeFix_eq_gaugeFixingFunction_of_eqOn`: **upstream's `gaugeFix`
-  is our `gaugeFixingFunction`** at `𝖯 = Γ_{n+1}`, for every sequence of domains, for a field which
-  is the moved configuration on the blocks of `Γ_{n+1}` only;
+* `CoreLean.WilsonLoop.DomainSeq.gaugeFix_eq_gaugeFixingFunction_of_trans_eq_one`: **upstream's
+  `gaugeFix` is our `gaugeFixingFunction`** at `𝖯 = Γ_{n+1}`, for every sequence of domains, where
+  the transports of the reference are `1`, for a field which is the moved configuration on the
+  blocks of `Γ_{n+1}` only;
   `CoreLean.WilsonLoop.DomainSeq.gaugeFix_averaged_eq_gaugeFixingFunction`: the case of the axial
   gauge;
   `CoreLean.WilsonLoop.gaugeFix_averaged_eq_torusGaugeFixing`: on the torus it is
@@ -66,6 +69,13 @@ open Lattices SeqDom SequenceIndex SequenceAverages MultiscaleAverages RelativeA
   LatticePaths RetainedGauge RetainedGaugedBound RetainedInteriorParentChain
 
 variable {N : ℕ}
+
+/-- **The lattices of a sequence below its top level hold the blocks of the relative transports**:
+`4h + 2 ≤ nn_l` for `l < k` (`four_mul_hS_add_four_le_nn`), the room condition of upstream's
+locality of the transports in a block (`RelativeAverage.trans_local`). -/
+theorem SequenceAverages.four_mul_hS_add_two_le_nn (S : SeqDom) {l : ℕ} (hl : l < S.k) :
+    4 * hS S + 2 ≤ nn (hS S) S.mT S.k l :=
+  (Nat.le_add_right _ 2).trans (four_mul_hS_add_four_le_nn S hl)
 
 /-! ### The relative transports in the axial gauge -/
 
@@ -205,7 +215,7 @@ are `1`, and `W` a gauge field of `T^{(n)}` which, read on upstream's lattice, i
 `y` read, `RelativeAverage.trans_local`).  If `W` lies in the domain of the mean at the points of
 the blocks of `Γ_{n+1}` but the centres, upstream's `gaugeFix S n V B` is the gauge-fixing function
 `𝐆(Γ_{n+1}, W)` of the mean rule. -/
-theorem gaugeFix_eq_gaugeFixingFunction_of_eqOn (hr : G.IsLogRadius r) (hG : G.LieInput)
+theorem gaugeFix_eq_gaugeFixingFunction_of_trans_eq_one (hr : G.IsLogRadius r) (hG : G.LieInput)
     {V : Config N (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)}
     (hV : ∀ y, levelPoint D.toSeqDom (n + 1) y ∈ D.toSeqDom.Γ (n + 1) →
       ∀ x : Pts (hS D.toSeqDom), offP (hS D.toSeqDom) x ≠ 0 →
@@ -220,8 +230,7 @@ theorem gaugeFix_eq_gaugeFixingFunction_of_eqOn (hr : G.IsLogRadius r) (hG : G.L
     RetainedUnit.gaugeFix D.toSeqDom n V B =
       ((TransportRule.mean S hr hG).gaugeFixingFunction n hn (D.layer (n + 1) hn) W : ℝ) := by
   classical
-  have hroom : 4 * hS D.toSeqDom + 2 ≤ nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n :=
-    (Nat.le_add_right _ 2).trans (SequenceAverages.four_mul_hS_add_four_le_nn D.toSeqDom hn)
+  have hroom := SequenceAverages.four_mul_hS_add_two_le_nn D.toSeqDom hn
   rw [RetainedUnit.gaugeFix_eq_sum_of_trans_eq_one hV]
   refine (Finset.sum_congr rfl fun y hy ↦ Finset.sum_congr rfl fun x _ ↦ congrArg aTerm
     (RelativeAverage.trans_local hroom (fun μ z h₁ h₂ ↦
@@ -247,7 +256,7 @@ axial gauge of the mean transports, `V^{(n)} = M^n(U)` its average, and `W` a ga
 `T^{(n)}` which is the move `e^{iB} V^{(n)}` of it, read on upstream's lattice.  If `W` lies in the
 domain of the mean at the points of the blocks of `Γ_{n+1}` but the centres, upstream's
 `gaugeFix S n V^{(n)} B` is the gauge-fixing function `𝐆(Γ_{n+1}, W)` of the mean rule
-(`gaugeFix_eq_gaugeFixingFunction_of_eqOn`). -/
+(`gaugeFix_eq_gaugeFixingFunction_of_trans_eq_one`). -/
 theorem gaugeFix_averaged_eq_gaugeFixingFunction (hr : G.IsLogRadius r) (hG : G.LieInput)
     {U : Config N (SequenceAverages.N0 D.toSeqDom)} (hU : ∀ p, AxialOnBlock D.toSeqDom p U)
     {W : GField G (S.cellNum n)} {B : Form1 N (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)}
@@ -257,7 +266,7 @@ theorem gaugeFix_averaged_eq_gaugeFixingFunction (hr : G.IsLogRadius r) (hG : G.
       S.MeanDomain hn (GaugeGroup.meanRadiusOf r) W.toConfig z) :
     RetainedUnit.gaugeFix D.toSeqDom n (averaged D.toSeqDom U n) B =
       ((TransportRule.mean S hr hG).gaugeFixingFunction n hn (D.layer (n + 1) hn) W : ℝ) :=
-  D.gaugeFix_eq_gaugeFixingFunction_of_eqOn hn hr hG
+  D.gaugeFix_eq_gaugeFixingFunction_of_trans_eq_one hn hr hG
     (fun _ hy x _ ↦ trans_averaged_eq_one hU hn hy x) (fun _ _ b _ ↦ by rw [hW]) hD
 
 end DomainSeq

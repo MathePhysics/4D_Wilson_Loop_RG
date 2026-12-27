@@ -2,8 +2,8 @@ module
 
 public import CoreLean.WilsonLoop.Core.FieldAverageLinear
 public import CoreLean.WilsonLoop.Core.FreeDataAction
+public import CoreLean.WilsonLoop.Core.LieCForm
 public import CoreLean.WilsonLoop.Core.PolarisationDictionary
-public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero
 
 /-!
 # The least action near a field, for the variations on a set of bonds
@@ -11,12 +11,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZer
 Core `prop:box-denominator`, "The exponent", uses the function `Φ` of `prop:free-data`
 (`CubeTestParams.IsFreeDataAction`) for the variations `B` on the free bonds of the box, continued
 by zero.  This file composes `Φ` with the extension by zero from a set `s` of bonds which meet the
-box, and restates its properties for the fields `s → 𝔤^c`.
-
-## Main definitions
-
-* `CoreLean.GaugeGroup.extendLieC`: the extension by zero of a field `s → 𝔤^c`, as a field of
-  matrices.
+box (`GaugeGroup.extendLieC`), and restates its properties for the fields `s → 𝔤^c`.
 
 ## Main statements
 
@@ -49,50 +44,7 @@ namespace GaugeGroup
 
 section Extend
 
-variable {ι : Type*} (hG : G.LieInput) (s : Finset ι)
-
-/-- **The extension by zero of a field `s → 𝔤^c`**, as a field of matrices on all bonds (Core
-`prop:box-denominator`, "The exponent"), a continuous complex linear map. -/
-def extendLieC : (↥s → G.lieCSubmodule hG) →L[ℂ] (ι → Matrix (Fin N) (Fin N) ℂ) :=
-  (ContinuousLinearMap.piMap fun _ : ι ↦ (G.lieCSubmodule hG).subtypeL).comp
-    (ContinuousLinearMap.extendByZero ℂ (G.lieCSubmodule hG) Subtype.val)
-
-variable {hG s}
-
-theorem extendLieC_apply (A : ↥s → G.lieCSubmodule hG) (i : ι) :
-    extendLieC hG s A i = (Function.extend Subtype.val A 0 i : G.lieCSubmodule hG) :=
-  rfl
-
-theorem extendLieC_apply_of_mem (A : ↥s → G.lieCSubmodule hG) {i : ι} (hi : i ∈ s) :
-    extendLieC hG s A i = A ⟨i, hi⟩ := by
-  rw [extendLieC_apply, Function.extend_val_apply hi]
-
-theorem extendLieC_apply_of_notMem (A : ↥s → G.lieCSubmodule hG) {i : ι} (hi : i ∉ s) :
-    extendLieC hG s A i = 0 := by
-  rw [extendLieC_apply, Function.extend_val_apply' hi]
-  rfl
-
-theorem extendLieC_mem_lieC (A : ↥s → G.lieCSubmodule hG) (i : ι) :
-    extendLieC hG s A i ∈ G.lieC :=
-  Subtype.prop _
-
-/-- On the fields with values in `𝔤` it is the extension by zero of these. -/
-theorem extendLieC_toLieC (B : ↥s → LieSpace hG) (i : ι) :
-    extendLieC hG s (fun b ↦ LieSpace.toLieC hG (B b)) i =
-      LieSpace.val (Function.extend Subtype.val B 0 i) := by
-  by_cases hi : i ∈ s
-  · rw [extendLieC_apply_of_mem _ hi, Function.extend_val_apply hi]
-    rfl
-  · rw [extendLieC_apply_of_notMem _ hi, Function.extend_val_apply' hi, Pi.zero_apply, map_zero]
-
-theorem norm_extendLieC_le [Fintype ι] (A : ↥s → G.lieCSubmodule hG) :
-    ‖extendLieC hG s A‖ ≤ ‖A‖ := by
-  refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun i ↦ ?_
-  by_cases hi : i ∈ s
-  · rw [extendLieC_apply_of_mem _ hi]
-    exact norm_le_pi_norm A ⟨i, hi⟩
-  · rw [extendLieC_apply_of_notMem _ hi, norm_zero]
-    exact norm_nonneg _
+variable {ι : Type*} {hG : G.LieInput} {s : Finset ι}
 
 theorem extendLieC_mem_rowPolydiscC [Fintype ι] {A : ↥s → G.lieCSubmodule hG} {r : ℝ}
     (hA : ‖A‖ ≤ r) : extendLieC hG s A ∈ RetainedVariational.rowPolydiscC G ι r :=

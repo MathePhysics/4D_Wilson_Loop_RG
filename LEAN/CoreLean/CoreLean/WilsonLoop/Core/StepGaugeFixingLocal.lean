@@ -380,8 +380,13 @@ in `M`.
 5. *The gauge fixing.*  The functions `G_y = DomainSeq.stepGaugeFixingPointTerm σ 1 y` (upstream's
    `gaugeY` at `X = A` on `𝖻^*`, zero elsewhere) sum at real `A` to the gauge fixing of the step
    (`DomainSeq.IsStepSetting.sum_stepGaugeFixingPointTerm`), through
-   `gaugeFix_eq_gaugeFixingFunction_of_eqOn` (`GaugeFixingBridge.lean`): the transports of
+   `gaugeFix_eq_gaugeFixingFunction_of_trans_eq_one` (`GaugeFixingBridge.lean`): the transports of
    `σ.Vref` from the points of `Γ_{n+1}` are `1` and the moved field is `Ψ` on their blocks.
+   What remains for the identity of `IsStepGaugeFixingPointTerms` are the hypotheses of that
+   lemma at `‖A‖ < ρ`: a bound on the operator norm of `σ.Cmap` uniform in `M`, so that
+   `‖C(gX)‖_∞` is at most `a_7` and `unitFixedRadius r L` for `ρ` small (`hX`, `hX'`), and the
+   moved field `e^{iB'(gA)}V^{(n)}` in the domain of the mean at the points of the blocks of
+   `Γ_{n+1}` but the centres, from `‖A‖ < ρ` (`hD`).
 
 Upstream's `CoreLean.WalkFamilies.remainder_local` (`RemLocalWrap.lean`) does not give this
 statement: it concludes the post-`T₂` functions of the walk sequences and assumes the reality of
