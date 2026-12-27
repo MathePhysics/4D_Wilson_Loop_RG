@@ -1401,6 +1401,7 @@ public import CoreLean.WilsonLoop.Core.ParameterCoefficientSchwarz
 public import CoreLean.WilsonLoop.Core.ParameterExpansion
 public import CoreLean.WilsonLoop.Core.ParameterFamilies
 public import CoreLean.WilsonLoop.Core.ParameterFamilyFields
+public import CoreLean.WilsonLoop.Core.ParameterFamilyFrames
 public import CoreLean.WilsonLoop.Core.ParameterLocalisation
 public import CoreLean.WilsonLoop.Core.ParentGrid
 public import CoreLean.WilsonLoop.Core.PathFlatten
