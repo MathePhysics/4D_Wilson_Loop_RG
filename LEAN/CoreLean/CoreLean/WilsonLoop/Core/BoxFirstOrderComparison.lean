@@ -21,6 +21,8 @@ In the namespace `CoreLean.WilsonLoop`:
 
 * `DomainSeq.IsSupportBackgroundBase.norm_plaquetteActionOn_minimiser_sub_fderiv_le`: the action of
   the minimiser at moved data to the first order.
+* `HasSupportMovedMinimiser.exists_norm_action_expMul_sub_fderiv_le`: the same at a base of the last
+  stage, for every weight.
 * `HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_sub_le`: the comparison of the first
   orders at two bases.
 * `HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_reference_sub_le`: the comparison at
@@ -242,6 +244,139 @@ variable [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieIn
   {L : ℕ} {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers} {eMc : ℕ}
   {Q : LocalisedBackgroundConstants}
 
+/-- **The first order of the action at one base of the last stage** (Core, the proof of
+`prop:wilson-terms`, steps (3)--(5)).  Let `K` and `Kd` be numbers of `thm:minimiser` and
+`lem:support-moved-minimiser`.  There are `ε₀ > 0`, `C_r ≥ 1` and `C₁ ≥ 0`, which depend on none of
+`M`, the lattice, the label and the fields, with the following property.  Let the data `V` on the
+bonds of `{Ω^X_i}` be regular on `X` with the constant `ε ≤ ε₀`, let `U` be minimal on `X` for them,
+and let `β` be a field on the bonds with values in `𝔤` and `‖β‖ ≤ s < ε`.  Then the data `e^{iβ}V`
+are regular with the constant `C_r ε`; and for every weight `ζ` the field `U` has the action of the
+minimal configuration for `V` in the axial gauge, and that for `e^{iβ}V` has the action
+`A(ζ, U) + d/dt A(ζ, e^{ia₀tK}U)|_{t=0}` up to `C₁ s² Σ_p |ζ(p)| (a₀/a_{j(p)})⁴`, where `K` is the
+part of the first order in `β` at the base, with the radius `C_d ε`. -/
+theorem HasSupportMovedMinimiser.exists_norm_action_expMul_sub_fderiv_le
+    (hS : HasSupportMovedMinimiser K hr hG Kd) (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) :
+    ∃ ε₀ Cr C₁ : ℝ, 0 < ε₀ ∧ 1 ≤ Cr ∧ 0 ≤ C₁ ∧
+      ∀ (C : CubeSystem) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G),
+      𝔫.MinimiserSetting K hr hG eMc →
+      ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
+        (hX : ℓ.IsSmallOld P.toOperationParams X),
+      ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ → ∀ (V : Data G C.toScales) (U : GField G C.size),
+      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
+        ((C.pi n ℓ.ord_le).unionSites X) V ε →
+      IsMinimal 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+        𝔫.cubeTest.hG 𝔫.cubeTest.a₀v V (SupportField.restrict _ U) →
+      ∀ (β : ∀ i, Fin 4 × Site (C.cellNum i) → LieSpace 𝔫.cubeTest.hG) (s : ℝ), 0 < s → s < ε →
+      (∀ i b, ‖LieSpace.val (β i b)‖ ≤ s) →
+      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
+        ((C.pi n ℓ.ord_le).unionSites X) (Data.expMul 𝔫.cubeTest.hG β V) (Cr * ε) ∧
+      ∀ ζ : Site C.size × Fin 4 × Fin 4 → ℝ,
+      plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ U.toConfig =
+        plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ
+          ((hX.localMinimiser hL 𝔫 P.depth V).extend 1).toConfig ∧
+      ‖plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ ((hX.localMinimiser hL 𝔫 P.depth
+            (Data.expMul 𝔫.cubeTest.hG β V)).extend 1).toConfig -
+          plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ U.toConfig -
+          fderiv ℂ (fun A ↦ plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ
+            (expMul ((C.spacing 0 : ℝ) : ℂ) A U.toConfig)) 0
+            ((hX.stageLocalSeq hL 𝔫 P.depth).supportBackgroundDeriv 𝔫.cubeTest.hG
+              ((C.pi n ℓ.ord_le).unionSites X) V U (Kd.Cd * ε) Kd.B₆
+              ((hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β))‖ ≤
+        C₁ * s ^ 2 * ∑ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), |ζ p| *
+          (C.spacing 0 / C.spacing ((hX.stageLocalSeq hL 𝔫 P.depth).plaqMinLayer p)) ^ 4 := by
+  obtain ⟨c₁, Cr, hc₁, hCr, hdata⟩ := exists_isRegularData_expMul hr hG L
+  have hB₃ := K.B₃_pos
+  have hB₆ := Kd.B₆_nonneg
+  have hCd := Kd.one_le_Cd
+  have hCd' : 0 < Kd.Cd' := by linarith [Kd.one_add_four_mul_Cd_le]
+  have hCr₀ : 0 < Cr := by linarith
+  have ha₁ := K.a₁v_pos
+  set b := Kd.B₆ + 1 with hb
+  have hb₀ : 0 < b := by positivity
+  -- the constant of the second order, and the smallness of `ε`
+  set C₁ := 262162 * b ^ 2 + 4 * b * K.B₃ with hC₁
+  have hC₁₀ : 0 ≤ C₁ := by positivity
+  have ev (c : ℝ) {x : ℝ} (hx : 0 < x) := eventually_const_mul_le_nhdsGT_zero c hx
+  obtain ⟨ε₀, hε₀, h₁, h₂, h₄, h₅, h₆, h₇, h₈⟩ :=
+    ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <|
+      (ev 1 hc₁).and <| (ev Cr ha₁).and <|
+      (ev Kd.Cd' ha₁).and <| (ev b (by norm_num : (0 : ℝ) < 1 / 1024)).and <|
+      (ev (Real.sqrt N * K.B₃) (by norm_num : (0 : ℝ) < 1 / 512)).and <|
+      (ev K.B₃ one_pos).and (ev 1 (by norm_num : (0 : ℝ) < 1 / 4))).exists
+  refine ⟨ε₀, Cr, C₁, hε₀, by linarith, hC₁₀, ?_⟩
+  intro C hL 𝔫 h𝔫 n ℓ P X hX ε hε hεε₀ V U hV hU β s hs₁ hsε hβ
+  have mono {c x : ℝ} (hc : 0 ≤ c) (h : c * ε₀ ≤ x) : c * ε ≤ x :=
+    (mul_le_mul_of_nonneg_left hεε₀ hc).trans h
+  replace h₁ := mono zero_le_one h₁
+  replace h₂ := mono hCr₀.le h₂
+  replace h₄ := mono hCd'.le h₄
+  replace h₅ := mono hb₀.le h₅
+  replace h₆ := mono (by positivity) h₆
+  replace h₇ := mono hB₃.le h₇
+  replace h₈ := mono zero_le_one h₈
+  rw [one_mul] at h₁ h₈
+  have hεCr : ε ≤ Cr * ε := le_mul_of_one_le_left hε.le (by linarith)
+  obtain rfl := h𝔫.L_eq
+  obtain rfl := h𝔫.r_eq
+  have H := h𝔫.minimiserHyp_stageLocalSeq hX hL P.depth
+  set D := hX.stageLocalSeq hL 𝔫 P.depth with hD
+  set Z := (C.pi n ℓ.ord_le).unionSites X with hZ
+  have hβn : ‖D.lieRows 𝔫.cubeTest.hG β‖ ≤ s := (pi_norm_le_iff_of_nonneg hs₁.le).2 fun c ↦ hβ _ _
+  have hreg : IsRegularData 𝔫.cubeTest.hr D Z (Data.expMul 𝔫.cubeTest.hG β V) (Cr * ε) :=
+    hdata rfl D H.two_mul_L_le (h𝔫.stageSupport hX hL P.depth) (by linarith [K.two_le_eM₁])
+      (by have := K.twentyOne_mul_le_R₂; omega) hε.le h₁ hV β fun i _ b _ _ _ ↦
+        (hβ i b).trans hsε.le
+  have hbase : D.IsSupportBackgroundBase 𝔫.cubeTest.hG Z 𝔫.cubeTest.a₀v V U (Kd.Cd * ε)
+      Kd.B₆ := hS.isSupportBackgroundBase_of_isMinimal hMc h𝔫 h𝔫.eMc_eq.ge le_rfl
+    (h𝔫.stageSupport hX hL P.depth) hε.le h₄ hV hU
+  refine ⟨hreg, fun ζ ↦ ⟨Label.IsSmallOld.plaquetteActionOn_eq_localMinimiser h𝔫
+    (hεCr.trans h₂) hV hU (fun _ _ ↦ rfl) ζ, ?_⟩⟩
+  -- the plaquettes of the base
+  have hP (p) (hp : p ∈ plaquettesIn Z) (_ : ζ p ≠ 0) : (plaqDev U p : ℝ) ≤
+      K.B₃ * ε * (C.spacing 0 / C.spacing (D.plaqMinLayer p)) ^ 2 := by
+    obtain ⟨u, hu⟩ :=
+      Label.IsSmallOld.exists_gauge_eq_localMinimiser h𝔫 (hεCr.trans h₂) hV hU
+    have hmem := (Label.IsSmallOld.localMinimiser_mem_regularFields_inter_fieldsWithData h𝔫 hX
+      hL hε.le (hεCr.trans h₂) hV).1
+    rw [hu, gauge_mem_regularFields_iff] at hmem
+    have : (plaqDev ((SupportField.restrict Z U).extend U) p : ℝ) ≤ _ :=
+      MinimiserConstants.plaqDev_extend_le_of_le_sc (Z := h𝔫.stageSupport hX hL P.depth)
+      (by positivity) hmem hp (fun z hz ↦ D.plaqMinLayer_le_sc hz) U
+    rwa [SupportField.extend_restrict] at this
+  have hsr : s < Kd.Cd * ε := hsε.trans_le (le_mul_of_one_le_left hε.le hCd)
+  obtain ⟨hrow, hact⟩ := Label.IsSmallOld.plaquetteActionOn_localMinimiser_expMul h𝔫 h₂
+    hbase hβn hsr.le (hsε.le.trans h₈) hreg ζ
+  have hexp := hbase.norm_plaquetteActionOn_minimiser_sub_fderiv_le hrow
+    (fun c ↦ DomainSeq.lieRows_mem_lie (hG := 𝔫.cubeTest.hG) β c)
+    hβn hsr hB₆ (ρ := b * s) (α := K.B₃ * ε) (by positivity)
+    (mul_le_mul_of_nonneg_right (by linarith) hs₁.le)
+    ((mul_le_mul_of_nonneg_left hsε.le hb₀.le).trans h₅) (by positivity)
+    (by rw [← mul_assoc]; exact h₆) hP
+  rw [hact] at hexp
+  refine hexp.trans (mul_le_mul_of_nonneg_right ?_ (sum_nonneg fun _ _ ↦ by positivity))
+  -- the constant of the second order
+  have hbs : b * s ≤ 1 / 1024 := (mul_le_mul_of_nonneg_left hsε.le hb₀.le).trans h₅
+  have hB₆b : Kd.B₆ ≤ b := by linarith
+  have hr₀ : 0 < Kd.Cd * ε := by positivity
+  have e₁ : 2 * (512 * (b * s)) ^ 3 ≤ 262144 * b ^ 2 * s ^ 2 := by
+    have := mul_le_mul_of_nonneg_left hbs (by positivity : 0 ≤ 2 * 512 ^ 3 * (b * s) ^ 2)
+    linarith
+  have e₂ : 8 * (b * s) ^ 2 * (K.B₃ * ε) ≤ 8 * b ^ 2 * s ^ 2 := by
+    have := mul_le_mul_of_nonneg_left h₇ (by positivity : 0 ≤ 8 * (b * s) ^ 2)
+    linarith
+  have e₃ : 4 * Kd.B₆ * s ^ 2 * (K.B₃ * ε) / (Kd.Cd * ε) ≤ 4 * b * K.B₃ * s ^ 2 := by
+    rw [div_le_iff₀ hr₀]
+    calc 4 * Kd.B₆ * s ^ 2 * (K.B₃ * ε) ≤ 4 * b * s ^ 2 * (K.B₃ * (Kd.Cd * ε)) := by
+          gcongr
+          exact le_mul_of_one_le_left hε.le hCd
+      _ = _ := by ring
+  have e₄ : 8 * (b * s) * Kd.B₆ * s ^ 2 / (Kd.Cd * ε) ≤ 8 * b ^ 2 * s ^ 2 := by
+    rw [div_le_iff₀ hr₀]
+    calc 8 * (b * s) * Kd.B₆ * s ^ 2 ≤ 8 * (b * (Kd.Cd * ε)) * b * s ^ 2 := by gcongr
+      _ = _ := by ring
+  rw [hC₁]
+  linarith
+
 /-- **The comparison of the first orders on `Y`** (Core, the proof of `prop:wilson-terms`, step
 (5b)).  Let `K` and `Kd` be numbers of `thm:minimiser` and `lem:support-moved-minimiser`, and let
 `lem:two-minimisers`(ii) hold with the numbers `Q`.  There are `ε₀ > 0` and `C₀ ≥ 0`, which depend
@@ -288,29 +423,17 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_sub_le
         C₀ * (C.M * C.R (P.oldOrder n + 1)) ^ 4 * P.depth * ε * δ *
           Real.exp (-(Q.δ₂ / 8 * (C.M * C.R (P.oldOrder n)))) := by
   obtain ⟨Cs, cs, hs⟩ := exists_isAxialStraightConstants hr hG
-  obtain ⟨c₁, Cr, hc₁, hCr, hdata⟩ := exists_isRegularData_expMul hr hG L
+  obtain ⟨c₁, Cr, C₁, hc₁, hCr, hC₁₀, Hbase⟩ := hS.exists_norm_action_expMul_sub_fderiv_le hMc
   obtain ⟨a₀, s₀, ha₀, hs₀, hsmall⟩ := K.exists_forall_isLastStageSmall hs Kd Q eMc
   have hB₃ := K.B₃_pos
-  have hB₆ := Kd.B₆_nonneg
-  have hCd := Kd.one_le_Cd
-  have hCd' : 0 < Kd.Cd' := by linarith [Kd.one_add_four_mul_Cd_le]
   have hCs : 0 < Cs := zero_lt_one.trans_le hs.one_le
   have hCc := Q.Cc_nonneg
   have hδ₂ := Q.δ₂_pos
   have hCr₀ : 0 < Cr := by linarith
-  have ha₁ := K.a₁v_pos
-  set b := Kd.B₆ + 1 with hb
-  have hb₀ : 0 < b := by positivity
-  -- the constant of the second order, and the smallness of `ε`
-  set C₁ := 262162 * b ^ 2 + 4 * b * K.B₃ with hC₁
-  have hC₁₀ : 0 ≤ C₁ := by positivity
   have ev (c : ℝ) {x : ℝ} (hx : 0 < x) := eventually_const_mul_le_nhdsGT_zero c hx
-  obtain ⟨ε₀, hε₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩ :=
+  obtain ⟨ε₀, hε₀, h₁, h₂, h₃⟩ :=
     ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <|
-      (ev 1 hc₁).and <| (ev (Cr / 2) ha₀).and <| (ev (Cs * (K.B₃ * Cr) / 2) hs₀).and <|
-      (ev Kd.Cd' ha₁).and <| (ev b (by norm_num : (0 : ℝ) < 1 / 1024)).and <|
-      (ev (Real.sqrt N * K.B₃) (by norm_num : (0 : ℝ) < 1 / 512)).and <|
-      (ev K.B₃ one_pos).and (ev 1 (by norm_num : (0 : ℝ) < 1 / 4))).exists
+      (ev 1 hc₁).and <| (ev (Cr / 2) ha₀).and <| ev (Cs * (K.B₃ * Cr) / 2) hs₀).exists
   refine ⟨ε₀, (80 * Q.Cc * Cs * (K.B₃ * Cr) ^ 2 + 2 * C₁) * (12 * (100 * (L : ℝ) ^ 2) ^ 4), hε₀,
     by positivity, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX ε hε hεε₀ V₁ V₂ U₁ U₂ hV₁ hV₂ hV hU₁ hU₂ B' δ hδ hB'
@@ -319,12 +442,7 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_sub_le
   replace h₁ := mono zero_le_one h₁
   replace h₂ := mono (by positivity) h₂
   replace h₃ := mono (by positivity) h₃
-  replace h₄ := mono hCd'.le h₄
-  replace h₅ := mono hb₀.le h₅
-  replace h₆ := mono (by positivity) h₆
-  replace h₇ := mono hB₃.le h₇
-  replace h₈ := mono zero_le_one h₈
-  rw [one_mul] at h₁ h₈
+  rw [one_mul] at h₁
   have hεCr : ε ≤ Cr * ε := le_mul_of_one_le_left hε.le (by linarith)
   have hsm : K.IsLastStageSmall Kd Q eMc Cs cs (K.B₃ * (Cr * ε)) (K.B₃ * (Cr * ε)) (Cr * ε) 0
       (Cs * (K.B₃ * (Cr * ε)) / 2) := by
@@ -367,10 +485,6 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_sub_le
   have htδ : t * δ = s := div_mul_cancel₀ _ hδ₀.ne'
   have htrows : D.lieRows 𝔫.cubeTest.hG (t • β) = (t : ℂ) • D.lieRows 𝔫.cubeTest.hG β := by
     rw [map_smul, Complex.coe_smul]
-  have htn : ‖D.lieRows 𝔫.cubeTest.hG (t • β)‖ ≤ s := by
-    rw [map_smul, norm_smul, Real.norm_of_nonneg ht₀.le, ← htδ]
-    exact mul_le_mul_of_nonneg_left hβn ht₀.le
-  have hs₄ : s ≤ 1 / 4 := hsε.le.trans h₈
   -- one base
   have key (V : Data G C.toScales) (U : GField G C.size) (hV : IsRegularData 𝔫.cubeTest.hr D Z V ε)
       (hU : IsMinimal 𝔫.cubeTest.hr D Z 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v V
@@ -385,66 +499,15 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_sub_le
             (expMul ((C.spacing 0 : ℝ) : ℂ) A U.toConfig)) 0
             (D.supportBackgroundDeriv 𝔫.cubeTest.hG Z V U (Kd.Cd * ε) Kd.B₆
               (D.lieRows 𝔫.cubeTest.hG β))‖ ≤ C₁ * s ^ 2 * S := by
-    have hreg : IsRegularData 𝔫.cubeTest.hr D Z (Data.expMul 𝔫.cubeTest.hG (t • β) V) (Cr * ε) :=
-      hdata rfl D H.two_mul_L_le (h𝔫.stageSupport hX hL P.depth) (by linarith [K.two_le_eM₁])
-        (by have := K.twentyOne_mul_le_R₂; omega) hε.le h₁ hV (t • β) fun i _ b _ _ _ ↦ by
-          rw [Pi.smul_apply, Pi.smul_apply, map_smul, norm_smul, Real.norm_of_nonneg ht₀.le]
-          exact ((mul_le_mul_of_nonneg_left (hβδ i b) ht₀.le).trans_eq htδ).trans hsε.le
-    have hbase : D.IsSupportBackgroundBase 𝔫.cubeTest.hG Z 𝔫.cubeTest.a₀v V U (Kd.Cd * ε)
-        Kd.B₆ := hS.isSupportBackgroundBase_of_isMinimal hMc h𝔫 h𝔫.eMc_eq.ge le_rfl
-      (h𝔫.stageSupport hX hL P.depth) hε.le h₄ hV hU
-    have hU₀ (b) (hb : b ∈ bondsIn Z) : (SupportField.restrict Z U ⟨b, hb⟩ : Matˣ) =
-        U.toConfig b.1 b.2 := rfl
-    have hact₀ := Label.IsSmallOld.plaquetteActionOn_eq_localMinimiser h𝔫
-      (hεCr.trans hsm.a_le) hV hU hU₀ ζ
-    refine ⟨hreg, hact₀, ?_⟩
-    -- the plaquettes of the base
-    have hP (p) (hp : p ∈ plaquettesIn Z) (_ : ζ p ≠ 0) : (plaqDev U p : ℝ) ≤
-        K.B₃ * ε * (C.spacing 0 / C.spacing (D.plaqMinLayer p)) ^ 2 := by
-      obtain ⟨u, hu⟩ :=
-        Label.IsSmallOld.exists_gauge_eq_localMinimiser h𝔫 (hεCr.trans hsm.a_le) hV hU
-      have hmem := (Label.IsSmallOld.localMinimiser_mem_regularFields_inter_fieldsWithData h𝔫 hX
-        hL hε.le (hεCr.trans hsm.a_le) hV).1
-      rw [hu, gauge_mem_regularFields_iff] at hmem
-      have : (plaqDev ((SupportField.restrict Z U).extend U) p : ℝ) ≤ _ :=
-        MinimiserConstants.plaqDev_extend_le_of_le_sc (Z := h𝔫.stageSupport hX hL P.depth)
-        (by positivity) hmem hp (fun z hz ↦ D.plaqMinLayer_le_sc hz) U
-      rwa [SupportField.extend_restrict] at this
-    have hsr : s < Kd.Cd * ε := hsε.trans_le (le_mul_of_one_le_left hε.le hCd)
-    obtain ⟨hrow, hact⟩ := Label.IsSmallOld.plaquetteActionOn_localMinimiser_expMul h𝔫 hsm.a_le
-      hbase htn hsr.le hs₄ hreg ζ
-    rw [htrows] at hrow
-    have hexp := hbase.norm_plaquetteActionOn_minimiser_sub_fderiv_le hrow
-      (fun c ↦ htrows ▸ DomainSeq.lieRows_mem_lie (hG := 𝔫.cubeTest.hG) (t • β) c)
-      (htrows ▸ htn) hsr hB₆ (ρ := b * s) (α := K.B₃ * ε) (by positivity)
-      (mul_le_mul_of_nonneg_right (by linarith) hs₁.le)
-      ((mul_le_mul_of_nonneg_left hsε.le hb₀.le).trans h₅) (by positivity)
-      (by rw [← mul_assoc]; exact h₆) hP
-    rw [DomainSeq.supportBackgroundDeriv_smul, map_smul, smul_eq_mul, hact] at hexp
-    refine hexp.trans (mul_le_mul ?_ (hX.sum_boxShellActionWeight_mul_le hL 𝔫 Z)
-      (sum_nonneg fun _ _ ↦ by positivity) (by positivity))
-    -- the constant of the second order
-    have hbs : b * s ≤ 1 / 1024 := (mul_le_mul_of_nonneg_left hsε.le hb₀.le).trans h₅
-    have hB₆b : Kd.B₆ ≤ b := by linarith
-    have hr₀ : 0 < Kd.Cd * ε := by positivity
-    have e₁ : 2 * (512 * (b * s)) ^ 3 ≤ 262144 * b ^ 2 * s ^ 2 := by
-      have := mul_le_mul_of_nonneg_left hbs (by positivity : 0 ≤ 2 * 512 ^ 3 * (b * s) ^ 2)
-      linarith
-    have e₂ : 8 * (b * s) ^ 2 * (K.B₃ * ε) ≤ 8 * b ^ 2 * s ^ 2 := by
-      have := mul_le_mul_of_nonneg_left h₇ (by positivity : 0 ≤ 8 * (b * s) ^ 2)
-      linarith
-    have e₃ : 4 * Kd.B₆ * s ^ 2 * (K.B₃ * ε) / (Kd.Cd * ε) ≤ 4 * b * K.B₃ * s ^ 2 := by
-      rw [div_le_iff₀ hr₀]
-      calc 4 * Kd.B₆ * s ^ 2 * (K.B₃ * ε) ≤ 4 * b * s ^ 2 * (K.B₃ * (Kd.Cd * ε)) := by
-            gcongr
-            exact le_mul_of_one_le_left hε.le hCd
-        _ = _ := by ring
-    have e₄ : 8 * (b * s) * Kd.B₆ * s ^ 2 / (Kd.Cd * ε) ≤ 8 * b ^ 2 * s ^ 2 := by
-      rw [div_le_iff₀ hr₀]
-      calc 8 * (b * s) * Kd.B₆ * s ^ 2 ≤ 8 * (b * (Kd.Cd * ε)) * b * s ^ 2 := by gcongr
-        _ = _ := by ring
-    rw [hC₁]
-    linarith
+    obtain ⟨hreg, hexp⟩ := Hbase C hL 𝔫 h𝔫 n ℓ P X hX ε hε h₁ V U hV hU (t • β) s hs₁ hsε
+      fun i b ↦ by
+        rw [Pi.smul_apply, Pi.smul_apply, map_smul, norm_smul, Real.norm_of_nonneg ht₀.le, ← htδ]
+        exact mul_le_mul_of_nonneg_left (hβδ i b) ht₀.le
+    refine ⟨hreg, (hexp ζ).1, ?_⟩
+    have := (hexp ζ).2
+    rw [htrows, DomainSeq.supportBackgroundDeriv_smul, map_smul, smul_eq_mul] at this
+    exact this.trans (mul_le_mul_of_nonneg_left (hX.sum_boxShellActionWeight_mul_le hL 𝔫 Z)
+      (by positivity))
   obtain ⟨hreg₁, hact₁, hexp₁⟩ := key V₁ U₁ hV₁ hU₁
   obtain ⟨hreg₂, hact₂, hexp₂⟩ := key V₂ U₂ hV₂ hU₂
   -- the comparison of the configurations, at `tB'` and at `0`
