@@ -307,7 +307,9 @@ public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainAverageStencil
 public import CoreLean.WilsonLoop.Core.ChainCentres
 public import CoreLean.WilsonLoop.Core.ChainCollars
+public import CoreLean.WilsonLoop.Core.ChainCutRegular
 public import CoreLean.WilsonLoop.Core.ChainCutSource
+public import CoreLean.WilsonLoop.Core.ChainCutTrivial
 public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.ChainGaugeParameter
 public import CoreLean.WilsonLoop.Core.ChainGauged
@@ -501,6 +503,7 @@ public import CoreLean.WilsonLoop.Core.CurrentWindowLimit
 public import CoreLean.WilsonLoop.Core.CurvaturePairing
 public import CoreLean.WilsonLoop.Core.CutSequence
 public import CoreLean.WilsonLoop.Core.CutSource
+public import CoreLean.WilsonLoop.Core.CutTrivialField
 public import CoreLean.WilsonLoop.Core.CutoffIntegral
 public import CoreLean.WilsonLoop.Core.CutoffIntegralBound
 public import CoreLean.WilsonLoop.Core.DataAction
@@ -929,6 +932,7 @@ public import CoreLean.WilsonLoop.Core.LayerCongr
 public import CoreLean.WilsonLoop.Core.LayerCubes
 public import CoreLean.WilsonLoop.Core.LayerDistance
 public import CoreLean.WilsonLoop.Core.LayerForest
+public import CoreLean.WilsonLoop.Core.LayerGain
 public import CoreLean.WilsonLoop.Core.LayerLift
 public import CoreLean.WilsonLoop.Core.LayerLiftTrivial
 public import CoreLean.WilsonLoop.Core.LayerLocality
