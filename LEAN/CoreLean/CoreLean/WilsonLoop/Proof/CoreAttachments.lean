@@ -1022,6 +1022,8 @@ theorem coreAttachments : True := by
   -- the hypotheses of the first proposition at the centre (prop:second-configuration)
   have _ := @CoreLean.WilsonLoop.LocalisedSetting.IsFlowBase.congr
   have _ := @Label.AreSmallOld.exists_isFirstArgument_arguments
+  -- the regular data of the second link (prop:second-configuration)
+  have _ := @Label.AreSmallOld.exists_isLinkCentre_secondLink
   trivial
 
 end CoreLean.WilsonLoop
