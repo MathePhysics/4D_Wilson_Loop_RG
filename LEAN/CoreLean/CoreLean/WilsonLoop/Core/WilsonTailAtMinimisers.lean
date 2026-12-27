@@ -1,0 +1,268 @@
+module
+
+public import CoreLean.WilsonLoop.Core.LabelDataRealExists
+public import CoreLean.WilsonLoop.Core.WilsonTailAtData
+
+/-!
+# The configurations of the Wilson tail are minimisers — `lem:component-hypotheses`(ii)
+
+`lem:wilson-tail` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) compares five minimisers
+near a small and old component `X`: `c₁`, `c₃^full`, `c^{(0)}_X`, `U^r_0` and `U_{n,X}`.  It asks
+that each is minimal and in the axial gauge for its data, and that the data are regular with the
+constant `2a_⋆`.  This file proves the first at the new background, and the second for four of the
+five data.
+
+* The regularity of the data gives the minimality: `thm:minimiser` holds on each support, and each
+  configuration is the minimiser in the axial gauge for its data.
+* The averages of a gauge field with plaquettes at most `ρ₀(a₀/a_j)²` on the layers are regular with
+  `2L²ρ₀` (`lem:two-minimisers`(i)); so are the straight extensions of `M^n(F)` on `X`, a subset of
+  the last layer.  The condition on the numbers is `L²ρ₀ ≤ a_⋆`.
+* The data of the label are regular by `lem:label-data-real`(i), and those of the box by the bound
+  of the plaquettes of `V^r_Λ` in `prop:box-general`(i).
+
+## Main definitions and statements
+
+* `Label.AreSmallOld.WilsonTailRegular`: the five data are regular with a constant `a`.
+* `Label.RChoice.ChainHyp.wilsonTailMinimisers`: at the new background the five configurations are
+  minimisers in the axial gauge, if the data are regular with a constant `a ≤ a^v_1`.
+* `Label.AreSmallOld.wilsonTailRegular`: the regularity with `2a_⋆`, from that of the data of the
+  body and of the label and the bounds of the plaquettes.
+* `HasSupportMovedMinimiser.exists_isRegularData_labelSeqOn`: that of the label.
+
+## Implementation notes
+
+* **The bound of the plaquettes is a hypothesis of its own.**  (H1) of the chain gives plaquettes at
+  most `B₃ε₁(a₀/a_j)²`, but the smallness of the chain also asks that `ε₁` is larger than `B₃a_⋆`
+  times a number `≥ L²`.  So `L²B₃ε₁ ≤ a_⋆` is impossible, and the regularity with `2a_⋆` cannot be
+  had from (H1).  The Core uses the bound (E1) of the gauge field of a pair, `ρ_{0,j}(a₀/a_j)²`,
+  with `ρ_{0,j} ≤ ρ_{0,n}` for the lower layers; `ρ₀` stands for `ρ_{0,n}`, which is small with the
+  coupling at a fixed `a_⋆`.
+* **The data of the body.**  Their regularity with `2a_⋆` is a hypothesis of
+  `Label.AreSmallOld.wilsonTailRegular`.  For the minimality `a^v_1` is enough, and the centre of
+  the third link gives that (`DomainSeq.IsCentreFor`).
+
+## References
+
+* Core, `lem:component-hypotheses`(ii), `lem:wilson-tail`, `thm:minimiser`, `prop:chain-real`,
+  `lem:two-minimisers`(i), `lem:label-data-real`(i), `prop:box-general`(i).
+-/
+
+@[expose] public section
+
+open Finset
+
+open scoped Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+open Blocks SupportField _root_.CoreLean.GaugeGroup
+
+variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
+
+/-- **A field which is the minimiser in the axial gauge on a set is minimal and in the axial gauge**
+(Core, `thm:minimiser`(i), `lem:axial-representative`), for data regular with `a^v_1` and one of the
+Core's transport rules. -/
+theorem DomainSeq.MinimiserUniquenessHyp.isMinimal_and_isAxialGaugeOn [NeZero N] {S : Scales}
+    {e R : ℕ} [NeZero R] {he : e ≤ S.mT} {D : DomainSeq S e he R} {r : ℝ} {hr : G.IsLogRadius r}
+    {hG : G.LieInput} {W : Finset (Site S.size)} {a₀v a₁v B₃ : ℝ}
+    (H : D.MinimiserUniquenessHyp hr W hG a₀v a₁v B₃) {𝔱 : TransportRule G S}
+    {τ : RetainedGauge.TransportRule} (h𝔱 : 𝔱 = TransportRule.ofRetained S hr hG τ) {V : Data G S}
+    (hV : IsRegularData hr D W V a₁v) {F : GField G S.size}
+    (hF : restrict W F = axialMinimiser hr D W hG 𝔱 a₀v a₁v V) :
+    IsMinimal hr D W hG a₀v V (restrict W F) ∧
+      ∃ τ, D.IsAxialGaugeOn W (TransportRule.ofRetained S hr hG τ) hr V (restrict W F) := by
+  rw [hF]
+  exact ⟨H.isMinimal_axialMinimiser 𝔱 hV, τ, h𝔱 ▸ H.isAxialGaugeOn_axialMinimiser 𝔱 hV⟩
+
+namespace Label
+
+variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
+
+section Regular
+
+variable {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+  (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) (𝔟 : BoundaryParams C G)
+  (X : Finset (C.pi n ℓ.ord_le).Idx)
+
+local notation "W" => CubeGrid.unionSites (C.pi n ℓ.ord_le) X
+local notation "Y₁" => Label.bodyDomain ℓ X 0
+local notation "Y₃" => Label.bodyDomain ℓ X 2
+local notation "S" => 𝔟.toCubeTestParams.freeSeq n ℓ.ord_le W
+local notation "E" => h𝒳.newSeqOn 𝔟 hL Y₃
+
+/-- **The five data of the Wilson tail are regular with the constant `a`** (Core, `lem:wilson-tail`,
+`lem:component-hypotheses`(ii)), each for its sequence and on its support: the data `V₁` of the
+body, the averages of `F`, the data `V₀` of the component, and the straight extensions of the field
+`V` of the box and of `M^n(F)`. -/
+structure AreSmallOld.WilsonTailRegular (a : ℝ) (F : GField G C.size) (V₁ V₀ : Data G C.toScales)
+    (V : GField G (C.cellNum n)) : Prop where
+  /-- The data of the body. -/
+  body : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 Y₁) (Y₁ ∩ ℓ.chainNewSupport 𝒳) V₁ a
+  /-- The averages of `F` for the new sequence. -/
+  full : IsRegularData 𝔟.hr E (Y₃ ∩ ℓ.chainNewSupport 𝒳) (Data.averages 𝔟.hr F) a
+  /-- The data of the label in the component. -/
+  label : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 W) W V₀ a
+  /-- The straight extension of the field of the box. -/
+  box : IsRegularData 𝔟.hr S W (cubeData C 𝔟.hr n ℓ.ord_le V) a
+  /-- The straight extension of `M^n(F)`. -/
+  free : IsRegularData 𝔟.hr S W (cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n)) a
+
+variable {h𝒳 hL 𝔟 X} {a : ℝ} {F : GField G C.size} {V₁ V₀ : Data G C.toScales}
+  {V : GField G (C.cellNum n)}
+
+/-- Regularity with a constant gives it with every larger one. -/
+theorem AreSmallOld.WilsonTailRegular.mono {a' : ℝ}
+    (h : h𝒳.WilsonTailRegular hL 𝔟 X a F V₁ V₀ V) (ha : a ≤ a') :
+    h𝒳.WilsonTailRegular hL 𝔟 X a' F V₁ V₀ V :=
+  ⟨h.body.mono ha, h.full.mono ha, h.label.mono ha, h.box.mono ha, h.free.mono ha⟩
+
+/-- **The data of the Wilson tail are regular with the constant `2a_⋆`** (Core, the proof of
+`lem:component-hypotheses`(ii)): let `thm:minimiser` hold at the numbers of `𝔟`, let `X ∈ 𝒳`, and
+let the data of the body and of the label be regular with `2a_⋆`.  If the plaquettes of `F` are at
+most `ρ₀(a₀/a_j)²` on the layers of the new sequence localised to `Y₃` (`hF`, the bound (E1) of a
+pair), and those of the field `V` of the box at most `ε_p` in `X`, with `L²ρ₀ ≤ a_⋆` and
+`ε_p ≤ 2a_⋆ ≤ a^v_1`, then all five data are regular with `2a_⋆`. -/
+theorem AreSmallOld.wilsonTailRegular [NeZero N] {K : MinimiserConstants G 𝔟.r C.L}
+    (h𝔟 : 𝔟.IsOfMinimiser K) (hK : K.IsMinimalOrbit 𝔟.hr 𝔟.hG) (hX : X ∈ 𝒳) {aStar ρ₀ εp : ℝ}
+    (hbody : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 Y₁) (Y₁ ∩ ℓ.chainNewSupport 𝒳) V₁ (2 * aStar))
+    (hlabel : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 W) W V₀ (2 * aStar)) (hρ₀ : 0 ≤ ρ₀)
+    (hF : ∀ j ≤ C.k, ∀ x ν κ, plaqCorners x ν κ ⊆ (Y₃ ∩ ℓ.chainNewSupport 𝒳) ∩ (E).Ω j →
+      (plaqDev F (x, ν, κ) : ℝ) ≤ ρ₀ * (C.spacing 0 / C.spacing j) ^ 2)
+    (hρa : (C.L : ℝ) ^ 2 * ρ₀ ≤ aStar) (ha : 2 * aStar ≤ 𝔟.a₁v)
+    (hV : C.PlaqSmallOn n ℓ.ord_le (W) εp V) (hεp : εp ≤ 2 * aStar) :
+    h𝒳.WilsonTailRegular hL 𝔟 X (2 * aStar) F V₁ V₀ V := by
+  have HY := h𝔟.minimiserHyp_newSeqOn hK h𝒳 hL (Y := Y₃) isUnion_bodyDomain
+  have ha₀ : 0 ≤ aStar := le_trans (by positivity) hρa
+  have hc : (C.L : ℝ) ^ 2 * ρ₀ ≤ regAvgSmallConst G 𝔟.r C.L := by
+    refine le_trans ?_ HY.a₀v_le
+    have h₁ := K.two_mul_B₃_mul_a₁v_le
+    rw [h𝔟.a₀v_eq]
+    rw [h𝔟.a₁v_eq] at ha
+    nlinarith [K.one_le_B₃, K.a₁v_pos]
+  have hfull : IsRegularData 𝔟.hr E (Y₃ ∩ ℓ.chainNewSupport 𝒳) (Data.averages 𝔟.hr F)
+      (2 * aStar) :=
+    (isRegularData_averages 𝔟.hr E HY.two_mul_L_le HY.hasCollar hρ₀ hc hF).mono (by linarith)
+  have hW : (C.cells n ℓ.ord_le).IsUnion W :=
+    (CubeGrid.isUnion_unionSites X).of_dvd (C.cells_side_dvd_pi ℓ.ord_le)
+  have hfree : C.PlaqSmallOn n ℓ.ord_le (W) (2 * aStar) (Data.averages 𝔟.hr F n) :=
+    hfull.plaqSmallOn (h𝒳.unionSites_subset_newSeqOn_Ω hX 𝔟 hL)
+      (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self)
+      (subset_inter unionSites_subset_bodyDomain
+        ((unionSites_subset_treatedRegion hX).trans subset_union_right))
+  exact ⟨hbody, hfull, hlabel,
+    CubeTestParams.isRegularData_cubeData_freeSeq _ (hV.mono hεp) (by positivity) hW,
+    CubeTestParams.isRegularData_cubeData_freeSeq _ hfree (by positivity) hW⟩
+
+end Regular
+
+/-! ### The new background -/
+
+variable [NeZero N] {P : ROperationParams} {𝔫 : StageNumbers C G} {hL : 28 ≤ C.L} {ρ : ℓ.RChoice}
+  {hρ : ρ.TreatsSmallOld P.toOperationParams} {K' : MinimiserConstants G 𝔫.toBoundaryParams.r C.L}
+  {Kd : BackgroundFieldNumbers} {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ}
+  {V W₀ V' : Data G C.toScales} {VΛ Vn : GField G (C.cellNum n)}
+  {X : Finset (C.pi n ℓ.ord_le).Idx}
+
+/-- **At the new background the five configurations of the Wilson tail are minimisers in the axial
+gauge** (Core, `lem:component-hypotheses`(ii), `lem:wilson-tail`): let (H1)-(H3) hold, let `U`
+continue the new background `U_n`, and let the tests be formed with the numbers of `thm:minimiser`
+and the mean transports.  If the five data are regular with a constant `a ≤ a^v_1`, then for
+regular data `V'` of the label and every treated component `X`
+
+* `c₁ = U^{(0)}_n` is minimal and in the axial gauge for its averages on `Y₁`,
+* `c₃^full = U_n` for its averages on `Y₃`,
+* `c^{(0)}_X` for the data `𝖵^{(0)}_X`, whatever the data `Z` and the coordinates `B` are,
+* `U^r_0` and `U_{n,X}` for the straight extensions of `V^r_Λ` and of `M^n(U)`. -/
+theorem RChoice.ChainHyp.wilsonTailMinimisers
+    (H : ρ.ChainHyp 𝔫.toBoundaryParams hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) {eMc : ℕ}
+    (hS : 𝔫.MinimiserSetting K' 𝔫.cubeTest.hr 𝔫.cubeTest.hG eMc) (h𝔱 : 𝔫.UsesMeanTransports)
+    (hn : n ≠ 0)
+    (hV' : IsRegularData 𝔫.cubeTest.hr ℓ.toDomainSeq ℓ.supportPlus V' 𝔫.cubeTest.a₁v)
+    {U : GField G C.size}
+    (hU : restrict (ℓ.chainNewSupport ρ.treated) U =
+      ρ.chainNewMember 𝔫.toBoundaryParams hL hρ V Vn)
+    (hX : X ∈ ρ.treated) {Z : Data G C.toScales}
+    {B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG} {R : SignedPerm (Fin 4)} {s : ℝ}
+    {Vb : GField G (C.cellNum n)} {a : ℝ} (ha : a ≤ 𝔫.cubeTest.a₁v)
+    (h : hρ.WilsonTailRegular hL 𝔫.toBoundaryParams X a U
+      (Data.averages 𝔫.cubeTest.hr (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V'))
+      ((hρ X hX).realLabelData hL 𝔫 Z B 0) (ℓ.boxBackgroundAt P X 𝔫 R s Vb)) :
+    hρ.WilsonTailMinimisers hL 𝔫.toBoundaryParams X U (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V') U
+      (((hρ X hX).realLabelConfig hL 𝔫 Z B 0).extend 1) ((ℓ.boxMinimiserAt P X 𝔫 R s Vb).extend 1)
+      ((𝔫.cubeTest.freeMinimiser 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+        (Data.averages 𝔫.cubeTest.hr U n)).extend 1)
+      (Data.averages 𝔫.cubeTest.hr (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V'))
+      ((hρ X hX).realLabelData hL 𝔫 Z B 0) (ℓ.boxBackgroundAt P X 𝔫 R s Vb) := by
+  replace h := h.mono ha
+  have h𝔟 := H.isOfMinimiser
+  have hK := hS.isMinimalOrbit
+  have hτ : 𝔫.𝔱 = TransportRule.ofRetained C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG .mean := by
+    rw [h𝔱.transport_eq, TransportRule.ofRetained_mean]
+  have hY₁ := 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi (isUnion_bodyDomain (ℓ := ℓ) (X := X)
+    (k := 0))
+  obtain ⟨b₁, b₂⟩ := (h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK hρ hL
+    hY₁).isMinimal_and_isAxialGaugeOn hτ h.body
+      (restrict_backgroundField_eq_axialMinimiser h𝔟 hK hρ hL hn hY₁ hV' h.body)
+  obtain ⟨f₁, f₂⟩ := (h𝔟.minimiserHyp_newSeqOn hK hρ hL
+    isUnion_bodyDomain).isMinimal_and_isAxialGaugeOn hτ h.full
+      (H.restrict_eq_axialMinimiser_averages hK hU isUnion_bodyDomain h.full)
+  have HD := hS.minimiserHyp_stageLocalSeq (hρ X hX) hL 0
+  have hc : restrict ((C.pi n ℓ.ord_le).unionSites X)
+      (((hρ X hX).realLabelConfig hL 𝔫 Z B 0).extend 1) =
+        axialMinimiser 𝔫.cubeTest.hr ((hρ X hX).stageLocalSeq hL 𝔫 0) _ 𝔫.cubeTest.hG 𝔫.𝔱
+          𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v ((hρ X hX).realLabelData hL 𝔫 Z B 0) := by
+    rw [restrict_extend, IsSmallOld.realLabelConfig, IsSmallOld.localMinimiser,
+      HD.measurableAxialMinimiser_eq]
+  rw [(hρ X hX).stageLocalSeq_zero hL 𝔫] at HD hc
+  obtain ⟨l₁, l₂⟩ := HD.isMinimal_and_isAxialGaugeOn hτ h.label hc
+  have hMc : K'.R₂ * C.L ^ K'.eM₁ ≤ C.L ^ 𝔫.cubeTest.eMc := h𝔟.R₂_mul_M₁_le
+  have HS := hS.minimiserHyp hS.eMc_eq.ge (𝔫.cubeTest.freeSeq n ℓ.ord_le _)
+    (𝔫.cubeTest.freeSeqSupport (heM₁ := hS.eM₁_le) K'.R₂_pos hS.cubeTest_M₁_pos hMc
+      (hS.eMc_eq.trans_le hS.eMc_le_eM₂) (CubeGrid.isUnion_unionSites X))
+  obtain ⟨x₁, x₂⟩ := HS.isMinimal_and_isAxialGaugeOn hτ h.box (restrict_extend _ _)
+  obtain ⟨e₁, e₂⟩ := HS.isMinimal_and_isAxialGaugeOn hτ h.free (restrict_extend _ _)
+  exact {
+    body_min := b₁, full_min := f₁, label_min := l₁, box_min := x₁, free_min := e₁
+    body_ax := b₂, full_ax := f₂, label_ax := l₂, box_ax := x₂, free_ax := e₂ }
+
+end Label
+
+/-- **The data of the label in a component are regular with `2a_⋆`** (Core,
+`lem:label-data-real`(i), as used in `lem:component-hypotheses`(ii)), for the sequence of the label
+localised to `X`: `exists_isRegularData_realLabelData` at the stage `0`, for all data `W` of the
+last stage at the real pair. -/
+theorem HasSupportMovedMinimiser.exists_isRegularData_labelSeqOn [NeZero N] {r : ℝ}
+    {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ} {K : MinimiserConstants G r L}
+    {Kd Kd' : BackgroundFieldNumbers} {eMc : ℕ} {Q : LocalisedBackgroundConstants}
+    {c₉ B₈ c₁₀ C₁₄ : ℝ} (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd)
+    (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
+    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄)
+    (hQ : K.TwoMinimisersComparison hr hG eMc Kd' Q) :
+    ∃ a₀ δ : ℝ, 0 < a₀ ∧ 0 < δ ∧ ∀ a : ℝ, 0 < a → a ≤ a₀ → ∃ c₁₀' cX : ℝ, 0 < c₁₀' ∧ c₁₀' ≤ c₁₀ ∧
+      0 < cX ∧ ∀ (C : CubeSystem) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G),
+      𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
+      ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
+        (hX : ℓ.IsSmallOld P.toOperationParams X), P.aStar = a →
+      ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ 5 * c₁₀' → (C.M : ℝ) ^ 5 * C.R n * ε ≤ 5 * c₁₀' →
+      Label.labelDataSize C P n δ ε ≤ cX →
+      ∀ (R : SignedPerm (Fin 4)) (V : GField G (C.cellNum n)) (F : Data G C.toScales)
+        (B' : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ)
+        (B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG),
+      hX.IsRealFields hL 𝔫 ε V F B' B →
+      ∀ W : Data G C.toScales,
+        W.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig B' F.toComplex →
+        IsRegularData 𝔫.cubeTest.hr
+          (ℓ.labelSeqOn 𝔫.toBoundaryParams ((C.pi n ℓ.ord_le).unionSites X))
+          ((C.pi n ℓ.ord_le).unionSites X) (hX.realLabelData hL 𝔫 W B 0) (2 * P.aStar) := by
+  obtain ⟨a₀, δ, ha₀, hδ, h⟩ := hS.exists_isRegularData_realLabelData hK hMc hc hb hQ
+  refine ⟨a₀, δ, ha₀, hδ, fun a ha haa ↦ ?_⟩
+  obtain ⟨c₁, cX, hc₁, hc₁le, hcX, h⟩ := h a ha haa
+  refine ⟨c₁, cX, hc₁, hc₁le, hcX, fun C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε h16 h5 hs R V F B'
+    B hF W hW ↦ ?_⟩
+  obtain ⟨W', hW', h⟩ := h C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε h16 h5 hs R V F B' B hF
+  obtain rfl := Data.toComplex_injective (hW.trans hW'.symm)
+  exact hX.stageLocalSeq_zero hL 𝔫 ▸ h 0 (P.oldOrder_le n)
+
+end CoreLean.WilsonLoop

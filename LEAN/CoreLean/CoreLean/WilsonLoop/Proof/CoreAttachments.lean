@@ -777,6 +777,10 @@ theorem coreAttachments : True := by
   have _ := @Label.WilsonTailDataAgree.box
   have _ := @Label.WilsonTailDataAgree.body
   have _ := @Label.WilsonTailDataAgree.collar
+  -- lem:component-hypotheses(ii): the five configurations are minimisers for regular data
+  have _ := @Label.RChoice.ChainHyp.wilsonTailMinimisers
+  have _ := @Label.AreSmallOld.wilsonTailRegular
+  have _ := @HasSupportMovedMinimiser.exists_isRegularData_labelSeqOn
   -- Core prop:wilson-local-complex applies lem:holomorphic-estimates(v) twice in Step B,
   -- to the action difference in (B0) and to the first order in the fields in (B1)(ii).
   have _ := @norm_le_of_real_bonds.{0, 0}
