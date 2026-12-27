@@ -902,6 +902,9 @@ theorem coreAttachments : True := by
   -- the lumped action on the polydisc of the data, and its part of the order at least two
   -- (`prop:wilson-local-complex`, (B2))
   have _ := @HasSupportMovedMinimiser.exists_quadraticTail_action_sub_le
+  -- the first order of the action on X in the fields of the stages vanishes, at every average
+  -- (`prop:wilson-local-complex`, (B1)(i))
+  have _ := @HasSupportMovedMinimiser.exists_hasFDerivAt_lumpedAction_stage
   trivial
 
 end CoreLean.WilsonLoop
