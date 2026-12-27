@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.CriticalCurrent
 public import CoreLean.WilsonLoop.Core.TermLayerPlaquettes
+public import CoreLean.WilsonLoop.Core.TorusProblemBridge
 public import CoreLean.WilsonLoop.Proof.ChainRunSetting
 public import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
 public import CoreLean.WilsonLoop.Proof.RunBackgroundCritical
@@ -346,7 +347,7 @@ theorem exists_current_backgroundConfig_le [NeZero L] (C : PreCouplingConstants 
   have hcol : RetainedVariational.SupportCollar D.toSeqDom
       (Site.cast D.size_eq_N0 '' (t.label.supportPlus : Set (Site Sc.size))) := by
     rw [hW]
-    exact D.supportCollar_univ
+    exact DomainSeq.supportCollar_univ
   have hRM : 4 * Sc.L ≤ 27 * Sc.L ^ Z.setting.cubeSystem.eM := by
     have hL : Sc.L ≤ Sc.L ^ Z.setting.cubeSystem.eM :=
       Nat.le_self_pow (by have := Z.setting.cubeSystem.eM₂_add_two_le; omega) _
