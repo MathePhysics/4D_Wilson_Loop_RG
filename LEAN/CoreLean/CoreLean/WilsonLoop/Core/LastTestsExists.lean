@@ -282,7 +282,7 @@ theorem MinimiserConstants.eventually_exists_isLastTestsConstants [ConnectedSpac
     obtain ⟨_, Q, rfl, -⟩ := h.exists
     exact Q.δ₂_pos
   refine ⟨δ₂ / 4, by positivity, ?_⟩
-  filter_upwards [h, K.eventually_le_blockSize _] with eMc ⟨Q, hQ, _, htwo⟩ hMc
+  filter_upwards [h, K.eventually_le_blockSize _] with eMc ⟨Q, hQ, _, _, htwo⟩ hMc
   exact hQ ▸ htwo.exists_isLastTestsConstants hL hK hS hMc
 
 end CoreLean.WilsonLoop
