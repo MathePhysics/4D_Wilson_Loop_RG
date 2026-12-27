@@ -343,8 +343,9 @@ theorem Label.IsBoxTested.plaqDev_boxMinimiserAt_le {C : CubeSystem} {𝔫 : Sta
   rw [Label.boxTestFactorAt, hε, ENNReal.toReal_ofReal hε₀.le, hS.cubeTest_eq, ht] at h1
   rw [hε, hS.cubeTest_eq] at h2
   rw [Label.boxMinimiserAt, hS.cubeTest_eq, ht] at hF₀
-  have key := hb C hS.L_eq hS.eMc_le_mT hS.eMc_le_eM₂ .mean n ℓ P.toOperationParams X hX 𝔫.κs hκ₀ hκ
-    hR ε hε₀ h16 h5 hexp V h1 h2 R.perm (fun μ ↦ decide (R.sign μ = 1)) p.1 p.2.1 p.2.2 hpX
+  have key := hb.property C hS.L_eq hS.eMc_le_mT hS.eMc_le_eM₂ .mean n ℓ P.toOperationParams X hX
+    𝔫.κs hκ₀ hκ hR ε hε₀ h16 h5 hexp V h1 h2 R.perm (fun μ ↦ decide (R.sign μ = 1)) p.1 p.2.1
+    p.2.2 hpX
   have e : (plaqDev F₀ p : ℝ) = plaqDev ((SupportField.restrict
       ((C.pi n ℓ.ord_le).unionSites X) F₀).extend 1) p := by
     rw [SupportField.plaqDev_extend_congr 1 F₀ _ hp, SupportField.extend_restrict]
