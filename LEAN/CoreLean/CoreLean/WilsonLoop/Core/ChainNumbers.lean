@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ExpansionMoveSmall
+public import CoreLean.WilsonLoop.Core.ExpansionFixedPoint
 public import CoreLean.WilsonLoop.Core.LabelDataNewBackground
 public import CoreLean.WilsonLoop.Core.StageChangeOfVariables
 public import CoreLean.WilsonLoop.Core.SupportMovedMinimiserExists
@@ -31,8 +31,8 @@ theorems in its second stage, in the order of the text and depending on `L` and 
 (`cor:propagators`), `c₅` and `B₂` (`thm:landau-gauge`), `R₂`, `a^v_0`, `a^v_1`, `B₃`
 (`thm:minimiser`), `a₅` (`thm:critical`), `C_d`, `C'_d`, `B₆` (`thm:background-field`), then `M_c`,
 and `a_8` of `lem:stage-coordinates`.  Here
-* the range `R₁`, the numbers of `lem:critical-expansion` and the lower bound `B₀` of `B₆` come
-  first;
+* the range `R₁`, the numbers of `lem:critical-expansion` with the radius `a` of its fixed point,
+  and the lower bound `B₀` of `B₆` come first;
 * then the numbers `K` of `thm:minimiser`, with `R₂` large depending on `R₁` and `a^v_0` small
   depending on a number `c₀`, which is to be the constant of `prop:chain-real`;
 * then the number `c₁` of `lem:stage-coordinates` and `lem:label-data-background`;
@@ -109,42 +109,46 @@ structure IsChainNumbers (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (
 
 /-- **The joint choice of the numbers of the chain** (Core, `prop:chain-real`, `sec:constants`), for
 a connected `G` and `L ≥ 3`.  There are a range `R₁`, numbers `Kc` of `lem:critical-expansion`, for
-which `eq:critical-expansion-smallness` can be met at all block sizes, and a number `B₀`, which
-depend on `G`, `r` and `L` only.  For every `c₀ > 0` and the numbers `K` of `thm:minimiser` beyond
-thresholds there is `c₁ > 0`, and `MinimiserConstants.IsChainNumbers` holds with every positive
-`c ≤ c₁`, at all numbers `Kd` of `thm:background-field` with bounded `C_d`, with `B₀ ≤ B₆ ≤ B` and
-with a large enough `C'_d`, and at all ranges `P.R₁ ≥ R₁` of `thm:propagators`; there are such
-ranges.  See the implementation notes for the order of the choices.
+which `eq:critical-expansion-smallness` can be met at all block sizes, a radius `a > 0`, and a
+number `B₀`, which depend on `G`, `r` and `L` only.  For every `c₀ > 0` and the numbers `K` of
+`thm:minimiser` beyond thresholds
+* there are ranges `P.R₁ ≥ R₁` of `thm:propagators`, and at them the field of
+  `lem:critical-expansion` is the function of a fixed point in the ball of radius `a`
+  (`HasExpansionFixedPoint`), which `lem:cut-source` uses for the third field of the chain;
+* there is `c₁ > 0`, and `MinimiserConstants.IsChainNumbers` holds with every positive `c ≤ c₁`, at
+  all numbers `Kd` of `thm:background-field` with bounded `C_d`, with `B₀ ≤ B₆ ≤ B` and with a large
+  enough `C'_d`, and at all these ranges.
+
+See the implementation notes for the order of the choices.
 
 That the smallness can be met follows from `MinimiserConstants.IsChainNumbers` as well
 (`MinimiserConstants.IsExpansionNumbers.exists_isSmall`).  Here it is a statement on `Kc`, before
 `c₀` and `K` are chosen. -/
 theorem eventually_isChainNumbers [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
     (hG : G.LieInput) (hL : 3 ≤ L) :
-    ∃ (R₁ : ℕ) (Kc : CriticalExpansionNumbers) (B₀ : ℝ),
+    ∃ (R₁ : ℕ) (Kc : CriticalExpansionNumbers) (a B₀ : ℝ), 0 < a ∧
       (∀ Mc M₁ : ℕ, ∃ α > 0, ∀ α₀ α₁ : ℝ, α₀ ≤ α → α₁ ≤ α → Kc.IsSmall L Mc M₁ α₀ α₁) ∧
       ∀ c₀ > 0, ∀ᶠ K in orbitRegime L hr hG,
         (∃ P : PropagatorNumbers L K.R₂, R₁ ≤ P.R₁) ∧
+        (∀ P : PropagatorNumbers L K.R₂, R₁ ≤ P.R₁ → HasExpansionFixedPoint K hr hG P Kc a) ∧
         ∃ c₁ > 0, ∀ Cd B : ℝ, ∃ Cd' : ℝ, ∀ Kd : BackgroundFieldNumbers,
           Kd.Cd ≤ Cd → B₀ ≤ Kd.B₆ → Kd.B₆ ≤ B → Cd' ≤ Kd.Cd' →
           ∀ P : PropagatorNumbers L K.R₂, R₁ ≤ P.R₁ → ∀ c, 0 < c → c ≤ c₁ →
             K.IsChainNumbers hr hG P Kd Kc c₀ c := by
-  obtain ⟨T, R₁, Kc, ha₅, hc₄', hc₄'le, hc₅, hCpf, hB₂, hmove, hexp⟩ :=
-    exists_hasCriticalExpansion_isMoveSmall hr hG hL
+  obtain ⟨T, R₁, Kc, a, ha, hpos, hc₄', hmove, hexp⟩ :=
+    exists_hasCriticalExpansion_hasExpansionFixedPoint hr hG hL
   obtain ⟨B₀, hbg⟩ := eventually_hasSupportBackgroundField hr hG hL
-  have hpos : Kc.IsPos :=
-    { a₅_pos := ha₅, c₄'_pos := hc₄', c₅_pos := hc₅, one_le_Cpf := hCpf, B₂_nonneg := hB₂ }
-  refine ⟨R₁, Kc, B₀, CriticalExpansionNumbers.exists_isSmall hpos (by omega), fun c₀ hc₀ ↦ ?_⟩
+  refine ⟨R₁, Kc, a, B₀, ha, hpos.exists_isSmall (by omega), fun c₀ hc₀ ↦ ?_⟩
   filter_upwards [hbg, eventually_holds T,
     eventually_holds ⟨0, 0, fun _ _ ↦ 2 * c₀, fun _ _ ↦ by positivity⟩] with K hK hT hK₀
   obtain ⟨c₁, hc₁, hstage, hlabel⟩ := K.exists_isLabelPairConstant hr hG (by omega)
-  refine ⟨(hexp K hT).1, c₁, hc₁, fun Cd B ↦ (hK Cd B).imp fun _ h Kd h₁ h₂ h₃ h₄ P hP c hcp hc ↦
-    ?_⟩
+  refine ⟨(hexp K hT).1, fun P hP ↦ ((hexp K hT).2 P hP).2, c₁, hc₁, fun Cd B ↦
+    (hK Cd B).imp fun _ h Kd h₁ h₂ h₃ h₄ P hP c hcp hc ↦ ?_⟩
   exact {
     hasSupportBackgroundField := h Kd h₁ h₂ h₃ h₄ P
     isPos := hpos
-    hasCriticalExpansion := (hexp K hT).2 P hP
-    c₄'_le := hc₄'le
+    hasCriticalExpansion := ((hexp K hT).2 P hP).1
+    c₄'_le := hc₄'
     isMoveSmall := hmove
     B₃_mul_a₁v_le := by linarith [K.two_mul_B₃_mul_a₁v_le, hK₀.a₀v_le]
     c_pos := hcp
@@ -153,9 +157,9 @@ theorem eventually_isChainNumbers [ConnectedSpace G.carrier] (hr : G.IsLogRadius
 
 /-- **The numbers of the chain exist** (Core, `prop:chain-real`): for a connected `G`, `L ≥ 3` and
 every `c₀ > 0` there are numbers at which `thm:minimiser` and all the theorems of
-`MinimiserConstants.IsChainNumbers` hold, with the signs without which these theorems would be
-empty.  Where the numbers are shared
-with other results, use `MinimiserConstants.eventually_isChainNumbers`.
+`MinimiserConstants.IsChainNumbers` hold, with the signs without which these theorems could be
+empty, and a radius `a > 0` with `HasExpansionFixedPoint`.  Where the numbers are shared with other
+results, use `MinimiserConstants.eventually_isChainNumbers`.
 
 **What this shows.**  The conditions on the numbers can be met together.  The setting of
 `thm:minimiser` for the tests then holds for every large block size `M_c`
@@ -166,16 +170,16 @@ That there are fields with the hypotheses of the chain (`Label.RChoice.ChainHyp`
 theorem exists_isChainNumbers [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
     (hG : G.LieInput) (hL : 3 ≤ L) {c₀ : ℝ} (hc₀ : 0 < c₀) :
     ∃ (K : MinimiserConstants G r L) (P : PropagatorNumbers L K.R₂) (Kd : BackgroundFieldNumbers)
-      (Kc : CriticalExpansionNumbers) (c : ℝ), K.IsMinimalOrbit hr hG ∧
-      K.IsChainNumbers hr hG P Kd Kc c₀ c := by
-  obtain ⟨R₁, Kc, B₀, -, h⟩ := eventually_isChainNumbers (G := G) hr hG hL
+      (Kc : CriticalExpansionNumbers) (c a : ℝ), K.IsMinimalOrbit hr hG ∧
+      K.IsChainNumbers hr hG P Kd Kc c₀ c ∧ 0 < a ∧ HasExpansionFixedPoint K hr hG P Kc a := by
+  obtain ⟨R₁, Kc, a, B₀, ha, -, h⟩ := eventually_isChainNumbers (G := G) hr hG hL
   have := orbitRegime_neBot hr hG hL
-  obtain ⟨K, ⟨⟨P, hP⟩, c, hc, hK⟩, hKo⟩ := ((h c₀ hc₀).and eventually_isMinimalOrbit).exists
+  obtain ⟨K, ⟨⟨P, hP⟩, hfix, c, hc, hK⟩, hKo⟩ := ((h c₀ hc₀).and eventually_isMinimalOrbit).exists
   obtain ⟨Cd', hCd'⟩ := hK 1 (max B₀ 0)
   obtain ⟨Kd, h₁, h₂, -, h₃⟩ :=
     BackgroundFieldNumbers.exists_le_Cd' le_rfl (le_max_right B₀ 0) one_pos Cd'
-  exact ⟨K, P, Kd, Kc, c, hKo,
-    hCd' Kd h₁.le (h₂ ▸ le_max_left _ _) h₂.le h₃ P hP c hc le_rfl⟩
+  exact ⟨K, P, Kd, Kc, c, a, hKo,
+    hCd' Kd h₁.le (h₂ ▸ le_max_left _ _) h₂.le h₃ P hP c hc le_rfl, ha, hfix P hP⟩
 
 end MinimiserConstants
 

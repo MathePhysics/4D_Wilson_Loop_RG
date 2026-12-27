@@ -48,10 +48,6 @@ A condition on the numbers only.  The Core has it from the choice of its constan
 `lem:admissible-explicit`), and such numbers exist (`exists_hasCriticalExpansion_isMoveSmall`). -/
 structure CriticalExpansionNumbers.IsMoveSmall (K : CriticalExpansionNumbers) (G : GaugeGroup N)
     [CompactSpace G.carrier] (L : ℕ) : Prop where
-  /-- `C_pf ≥ 0`; the Core has `C_pf ≥ 1`. -/
-  Cpf_nonneg : 0 ≤ K.Cpf
-  /-- `B₂ ≥ 0`. -/
-  B₂_nonneg : 0 ≤ K.B₂
   /-- `c'₄` is at most the number of `lem:admissible-explicit`(iv). -/
   c₄'_le : K.c₄' ≤ DomainSeq.moveGaugeConst G L
   /-- `B₂c₅`, a bound of the field, is at most this number. -/
@@ -77,15 +73,16 @@ theorem IsSmall.le_moveGaugeConst (hs : K.IsSmall L Mc M₁ α₀ α₁) (hK : K
 /-- The bound `B₂(C_pf α₀ + α₁)` of the field of `lem:critical-expansion` is at most the bound of
 `lem:admissible-explicit`(iv), as `C_pf α₀ + α₁ ≤ c₅`. -/
 theorem IsSmall.bound_le_moveGaugeConst (hs : K.IsSmall L Mc M₁ α₀ α₁) (hK : K.IsMoveSmall G L)
-    (hα₀ : 0 ≤ α₀) : K.B₂ * (K.Cpf * α₀ + α₁) ≤ DomainSeq.moveGaugeConst G L := by
-  refine (mul_le_mul_of_nonneg_left (le_trans ?_ hs.2.2.1) hK.B₂_nonneg).trans hK.B₂_mul_c₅_le
-  have : 0 ≤ (M₁ : ℝ) * (K.Cpf * α₀) := by have := hK.Cpf_nonneg; positivity
+    (hCpf : 0 ≤ K.Cpf) (hB₂ : 0 ≤ K.B₂) (hα₀ : 0 ≤ α₀) :
+    K.B₂ * (K.Cpf * α₀ + α₁) ≤ DomainSeq.moveGaugeConst G L := by
+  refine (mul_le_mul_of_nonneg_left (le_trans ?_ hs.2.2.1) hB₂).trans hK.B₂_mul_c₅_le
+  have : 0 ≤ (M₁ : ℝ) * (K.Cpf * α₀) := by positivity
   linarith
 
 /-- `α₁ ≤ c₅`, a part of `eq:critical-expansion-smallness`. -/
-theorem IsSmall.α₁_le_c₅ (hs : K.IsSmall L Mc M₁ α₀ α₁) (hK : K.IsMoveSmall G L) (hα₀ : 0 ≤ α₀) :
+theorem IsSmall.α₁_le_c₅ (hs : K.IsSmall L Mc M₁ α₀ α₁) (hCpf : 0 ≤ K.Cpf) (hα₀ : 0 ≤ α₀) :
     α₁ ≤ K.c₅ := by
-  have : 0 ≤ ((M₁ : ℝ) + 1) * K.Cpf * α₀ := by have := hK.Cpf_nonneg; positivity
+  have : 0 ≤ ((M₁ : ℝ) + 1) * K.Cpf * α₀ := by positivity
   linarith [hs.2.2.1]
 
 /-- The numbers with `c'₄` and `c₅` replaced by smaller ones satisfy fewer smallness conditions. -/
@@ -123,12 +120,12 @@ structure MinimiserConstants.IsExpansionNumbers {L : ℕ} (K : MinimiserConstant
 
 /-- **`eq:critical-expansion-smallness` can be met at the numbers of the expansion** (Core), at all
 block sizes `M_c` and `M₁`, for all `α₀` and `α₁` up to a positive number, which depends on the
-numbers `Kc`, `L`, `M_c` and `M₁` (`CriticalExpansionNumbers.exists_isSmall`). -/
+numbers `Kc`, `L`, `M_c` and `M₁` (`CriticalExpansionNumbers.IsPos.exists_isSmall`). -/
 theorem MinimiserConstants.IsExpansionNumbers.exists_isSmall {L : ℕ} {K : MinimiserConstants G r L}
     {hr : G.IsLogRadius r} {hG : G.LieInput} {P : PropagatorNumbers L K.R₂}
     {Kc : CriticalExpansionNumbers} (h : K.IsExpansionNumbers hr hG P Kc) (Mc M₁ : ℕ) :
     ∃ α > 0, ∀ α₀ α₁ : ℝ, α₀ ≤ α → α₁ ≤ α → Kc.IsSmall L Mc M₁ α₀ α₁ :=
-  CriticalExpansionNumbers.exists_isSmall h.isPos K.L_pos Mc M₁
+  h.isPos.exists_isSmall K.L_pos Mc M₁
 
 /-- **A critical configuration about a field of a set `𝔘(α₀)`, at numbers for which its
 transformation is that of the gauged move** (Core, `lem:critical-expansion` with
@@ -138,20 +135,27 @@ transformation is that of the gauged move** (Core, `lem:critical-expansion` with
 theorem exists_hasCriticalExpansion_isMoveSmall [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
     (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
     ∃ (T : MinimiserThresholds) (R₁ : ℕ) (Kc : CriticalExpansionNumbers),
-      0 < Kc.a₅ ∧ 0 < Kc.c₄' ∧ Kc.c₄' ≤ regAvgSmallConst G r L ∧ 0 < Kc.c₅ ∧
-        1 ≤ Kc.Cpf ∧ 0 ≤ Kc.B₂ ∧ Kc.IsMoveSmall G L ∧ ∀ K : MinimiserConstants G r L, T.Holds K →
+      Kc.IsPos ∧ Kc.c₄' ≤ regAvgSmallConst G r L ∧ Kc.IsMoveSmall G L ∧
+        ∀ K : MinimiserConstants G r L, T.Holds K →
           (∃ P : PropagatorNumbers L K.R₂, R₁ ≤ P.R₁) ∧
             ∀ P : PropagatorNumbers L K.R₂, R₁ ≤ P.R₁ → HasCriticalExpansion K hr hG P Kc := by
-  obtain ⟨T, R₁, Kc, ha₅, hc₄, hc₄', hc₅, hCpf, hB₂, h⟩ := exists_hasCriticalExpansion hr hG hL
+  obtain ⟨T, R₁, Kc, hpos, hc₄', h⟩ := exists_hasCriticalExpansion hr hG hL
   have hc := DomainSeq.moveGaugeConst_pos G L
+  have hB₂ := hpos.B₂_nonneg
   refine ⟨T, R₁, { Kc with
       c₄' := min Kc.c₄' (DomainSeq.moveGaugeConst G L)
       c₅ := min (min Kc.c₅ (DomainSeq.moveGaugeConst G L / (Kc.B₂ + 1)))
         (min G.logRadius (1 / 2)) },
-    ha₅, lt_min hc₄ hc, (min_le_left _ _).trans hc₄',
-    lt_min (lt_min hc₅ (by positivity)) (lt_min G.isLogRadius_logRadius.pos (by norm_num)), hCpf,
-    hB₂, ⟨zero_le_one.trans hCpf, hB₂, min_le_right _ _, ?_,
-      (min_le_right _ _).trans (min_le_left _ _), (min_le_right _ _).trans (min_le_right _ _)⟩,
+    { a₅_pos := hpos.a₅_pos
+      c₄'_pos := lt_min hpos.c₄'_pos hc
+      c₅_pos := lt_min (lt_min hpos.c₅_pos (by positivity))
+        (lt_min G.isLogRadius_logRadius.pos (by norm_num))
+      one_le_Cpf := hpos.one_le_Cpf
+      B₂_nonneg := hB₂ }, (min_le_left _ _).trans hc₄',
+    { c₄'_le := min_le_right _ _
+      B₂_mul_c₅_le := ?_
+      c₅_le_logRadius := (min_le_right _ _).trans (min_le_left _ _)
+      c₅_le_half := (min_le_right _ _).trans (min_le_right _ _) },
     fun K hK ↦ ⟨(h K hK).1, fun P hP ↦ ((h K hK).2 P hP).mono (min_le_left _ _)
       ((min_le_left _ _).trans (min_le_left _ _))⟩⟩
   calc Kc.B₂ * min (min Kc.c₅ (DomainSeq.moveGaugeConst G L / (Kc.B₂ + 1)))

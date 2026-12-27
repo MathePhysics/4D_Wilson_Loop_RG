@@ -63,11 +63,12 @@ variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {r : ℝ}
 
 /-- **The gauged move of a regular base by the expansion field is the minimal configuration in the
 axial gauge of the base** (Core, `lem:critical-expansion` with `lem:admissible-explicit`(iv), the
-proof of `lem:third-link-identity`), at numbers with the property `IsMoveSmall`.  The right side is
+proof of `lem:third-link-identity`), at numbers with the property `IsMoveSmall` and with
+`C_pf, B₂ ≥ 0`.  The right side is
 the minimal configuration `U₁`, continued by the base `U₀` and carried to its axial gauge; the
 equality is on all bonds of the lattice. -/
 theorem HasCriticalExpansion.gaugedMove_expansionFormOn_eq (h : HasCriticalExpansion K hr hG P Kc)
-    (hKm : Kc.IsMoveSmall G L)
+    (hKm : Kc.IsMoveSmall G L) (hCpf : 0 ≤ Kc.Cpf) (hB₂ : 0 ≤ Kc.B₂)
     (hX : IsExpansionSetting hr hG P Kc W W₁ a₀v a₁v B₃ α₀ α₁ Mc U₀ V U₁) :
     D.gaugedMove (D.expansionFormOn hr hG W.sites W₁ U₀ (2 * α₁) Kc.a₅ V) U₀.toConfig =
       (D.axialExtend hr hG U₀ U₁).toConfig := by
@@ -78,7 +79,7 @@ theorem HasCriticalExpansion.gaugedMove_expansionFormOn_eq (h : HasCriticalExpan
   have hdev := hX.norm_averages_axialExtend_le
   have hform := hX.cast_expansionFormOn.trans hA.symm
   -- the rows lie in the real polydisc, so that the field is one of the family
-  have hα₁c := hs.α₁_le_c₅ hKm hα₀
+  have hα₁c := hs.α₁_le_c₅ hCpf hα₀
   have hB := D.dataRows_mem_rowPolydisc (V := Data.averages hr (D.axialExtend hr hG U₀ U₁))
     (V₀ := Data.averages hr U₀) G.isLogRadius_logRadius (by positivity : 0 ≤ 2 * α₁)
     (fun c ↦ (hdev c).trans (hα₁c.trans hKm.c₅_le_logRadius)) fun c ↦
@@ -91,8 +92,7 @@ theorem HasCriticalExpansion.gaugedMove_expansionFormOn_eq (h : HasCriticalExpan
   have hGF : LatticeKappa.IsGField G (U₀.toConfig.cast D.size_eq_N0) := by
     rw [← GField.toConfig_cast]
     exact GField.isGField_toConfig _
-  have hM : 0 ≤ Kc.B₂ * (Kc.Cpf * α₀ + α₁) := by
-    have := hKm.Cpf_nonneg; have := hKm.B₂_nonneg; positivity
+  have hM : 0 ≤ Kc.B₂ * (Kc.Cpf * α₀ + α₁) := by positivity
   have hnorm := landauFieldNorm_le_of_landauBoundsOn hM hGF
     (W.isWide (by have := P.collar_add_six_le_R₂; omega)) hpi hb
   refine DomainSeq.gaugedMove_eq_of_admissible hX.minimiserHyp.two_mul_L_le
@@ -101,7 +101,7 @@ theorem HasCriticalExpansion.gaugedMove_expansionFormOn_eq (h : HasCriticalExpan
     hadm
   rw [hform, hSL]
   exact ((vectorBlockSpacing_mul_norm_le_landauFieldNorm _ A μ x).trans hnorm).trans
-    (hs.bound_le_moveGaugeConst hKm hα₀)
+    (hs.bound_le_moveGaugeConst hKm hCpf hB₂ hα₀)
 
 /-- **The minimiser in the axial gauge is a gauged move of a regular base** (Core, the proof of
 `lem:third-link-identity`), put in the axial gauge by the transformation of
@@ -113,12 +113,13 @@ with `a = 1` on the determining set, and `a = 1` if `U₀` is in the axial gauge
 configuration `U₁` for the data, for instance the minimiser itself. -/
 theorem HasCriticalExpansion.axialMinimiser_apply_eq_gauge_gaugedMove
     (h : HasCriticalExpansion K hr hG P Kc) (hKm : Kc.IsMoveSmall G L)
+    (hCpf : 0 ≤ Kc.Cpf) (hB₂ : 0 ≤ Kc.B₂)
     (hX : IsExpansionSetting hr hG P Kc W W₁ a₀v a₁v B₃ α₀ α₁ Mc U₀ V U₁)
     {b : Fin 4 × Site S.size} (hb : b ∈ bondsIn W₁) :
     (axialMinimiser hr D W₁ hG (TransportRule.mean S hr hG) a₀v a₁v V ⟨b, hb⟩ : GLN) =
       ((D.gaugedMove (D.expansionFormOn hr hG W.sites W₁ U₀ (2 * α₁) Kc.a₅ V) U₀.toConfig).gauge
         fun x ↦ (D.axialRep (TransportRule.mean S hr hG) hr U₀ x : GLN)) b.1 b.2 := by
-  rw [h.gaugedMove_expansionFormOn_eq hKm hX,
+  rw [h.gaugedMove_expansionFormOn_eq hKm hCpf hB₂ hX,
     hX.minimiserHyp.axialMinimiser_apply_eq_gauge_axialRep hX.isRegularData hX.isMinimal_axialExtend
       DomainSeq.isAxialGaugeOf_axialExtend hb]
   rfl

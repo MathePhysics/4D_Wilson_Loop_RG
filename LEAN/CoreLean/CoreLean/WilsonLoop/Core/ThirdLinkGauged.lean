@@ -119,7 +119,8 @@ theorem RChoice.ChainHyp.background_eq_gauge_gaugedMove
   have hX := H.isExpansionSetting_background (PN := PN) H₀ hα₀ hα₁ hn hK hN.c₄'_le hW hU
   rw [background_of_ord_ne_zero _ _ hn, hX.minimiserHyp.measurableAxialMinimiser_eq, h𝔱,
     thirdLinkForm, ← hW]
-  exact hN.hasCriticalExpansion.axialMinimiser_apply_eq_gauge_gaugedMove hN.isMoveSmall hX hb
+  exact hN.hasCriticalExpansion.axialMinimiser_apply_eq_gauge_gaugedMove hN.isMoveSmall
+    hN.isPos.Cpf_nonneg hN.isPos.B₂_nonneg hX hb
 
 /-- **The background of the term is `DomainSeq.gaugedMove` of `U_{1,2}` away from `∂𝒲₂`** (Core,
 `lem:third-link-identity`, as it is used in the proof of `prop:chain-real`): on the bonds of `W⁺`

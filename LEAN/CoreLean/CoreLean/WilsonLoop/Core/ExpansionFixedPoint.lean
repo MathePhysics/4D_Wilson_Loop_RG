@@ -163,11 +163,10 @@ theorem exists_hasExpansionFixedPoint_of_grid (hr : G.IsLogRadius r) (hG : G.Lie
 
 /-- A smaller `c₅` keeps the property `IsMoveSmall` of the numbers. -/
 theorem CriticalExpansionNumbers.IsMoveSmall.of_le {K : CriticalExpansionNumbers} {L : ℕ}
-    (h : K.IsMoveSmall G L) {c₅ : ℝ} (h₅ : c₅ ≤ K.c₅) : { K with c₅ := c₅ }.IsMoveSmall G L where
-  Cpf_nonneg := h.Cpf_nonneg
-  B₂_nonneg := h.B₂_nonneg
+    (h : K.IsMoveSmall G L) (hB₂ : 0 ≤ K.B₂) {c₅ : ℝ} (h₅ : c₅ ≤ K.c₅) :
+    { K with c₅ := c₅ }.IsMoveSmall G L where
   c₄'_le := h.c₄'_le
-  B₂_mul_c₅_le := (mul_le_mul_of_nonneg_left h₅ h.B₂_nonneg).trans h.B₂_mul_c₅_le
+  B₂_mul_c₅_le := (mul_le_mul_of_nonneg_left h₅ hB₂).trans h.B₂_mul_c₅_le
   c₅_le_logRadius := h₅.trans h.c₅_le_logRadius
   c₅_le_half := h₅.trans h.c₅_le_half
 
@@ -179,16 +178,16 @@ base. -/
 theorem exists_hasCriticalExpansion_hasExpansionFixedPoint [ConnectedSpace G.carrier]
     (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
     ∃ (T : MinimiserThresholds) (R₁ : ℕ) (Kc : CriticalExpansionNumbers) (a : ℝ),
-      0 < a ∧ 0 < Kc.a₅ ∧ 0 < Kc.c₄' ∧ Kc.c₄' ≤ regAvgSmallConst G r L ∧ 0 < Kc.c₅ ∧
-        1 ≤ Kc.Cpf ∧ 0 ≤ Kc.B₂ ∧ Kc.IsMoveSmall G L ∧ ∀ K : MinimiserConstants G r L, T.Holds K →
+      0 < a ∧ Kc.IsPos ∧ Kc.c₄' ≤ regAvgSmallConst G r L ∧ Kc.IsMoveSmall G L ∧
+        ∀ K : MinimiserConstants G r L, T.Holds K →
           (∃ P : PropagatorNumbers L K.R₂, R₁ ≤ P.R₁) ∧
             ∀ P : PropagatorNumbers L K.R₂, R₁ ≤ P.R₁ →
               HasCriticalExpansion K hr hG P Kc ∧ HasExpansionFixedPoint K hr hG P Kc a := by
-  obtain ⟨T, R₁, Kc, ha₅, hc₄, hc₄', hc₅, hCpf, hB₂, hmove, h⟩ :=
+  obtain ⟨T, R₁, Kc, hpos, hc₄', hmove, h⟩ :=
     exists_hasCriticalExpansion_isMoveSmall hr hG hL
   by_cases hodd : Odd L
   swap
-  · exact ⟨T, R₁, Kc, 1, one_pos, ha₅, hc₄, hc₄', hc₅, hCpf, hB₂, hmove, fun K hK ↦
+  · exact ⟨T, R₁, Kc, 1, one_pos, hpos, hc₄', hmove, fun K hK ↦
       ⟨(h K hK).1, fun P hP ↦ ⟨(h K hK).2 P hP,
         fun S e he R _ D hD ↦ absurd (hD.L_eq ▸ S.odd_L) hodd⟩⟩⟩
   obtain ⟨m, hgrid⟩ := exists_hasExpansionFixedPoint_of_grid hr hG G.isClosed_mats
@@ -197,11 +196,15 @@ theorem exists_hasCriticalExpansion_hasExpansionFixedPoint [ConnectedSpace G.car
     exists_retainedVariationalProblemOnSupportAt_with_grid (SeqDom.torus L hodd hL) hG
       G.isClosed_mats G.isConnected_carrier (βb := 3 / 4) (by norm_num) (by norm_num) m
   obtain ⟨ϱ, a, ha, hgrid⟩ := hgrid m₁ R₁' _ cBox BBox _ hm₁ hcBox hF hB
-  obtain ⟨c, hc, hgrid⟩ := hgrid Kc.a₅ ha₅
+  obtain ⟨c, hc, hgrid⟩ := hgrid Kc.a₅ hpos.a₅_pos
   have hle : min Kc.c₅ c ≤ Kc.c₅ := min_le_left _ _
   refine ⟨T ⊔ ⟨m₁, max ⌈ϱ⌉₊ (L * (20 + 5 * max R₁ R₁') + 6), 1, fun _ _ ↦ one_pos⟩, max R₁ R₁',
-    { Kc with c₅ := min Kc.c₅ c }, a, ha, ha₅, hc₄, hc₄', lt_min hc₅ hc, hCpf, hB₂,
-    hmove.of_le hle, fun K hK ↦ ?_⟩
+    { Kc with c₅ := min Kc.c₅ c }, a, ha, {
+      a₅_pos := hpos.a₅_pos
+      c₄'_pos := hpos.c₄'_pos
+      c₅_pos := lt_min hpos.c₅_pos hc
+      one_le_Cpf := hpos.one_le_Cpf
+      B₂_nonneg := hpos.B₂_nonneg }, hc₄', hmove.of_le hpos.B₂_nonneg hle, fun K hK ↦ ?_⟩
   obtain ⟨hK, hK'⟩ := MinimiserThresholds.holds_sup.1 hK
   refine ⟨⟨⟨max R₁ R₁', hR₁'.trans (le_max_right _ _), (le_max_right _ _).trans hK'.R₀_le⟩,
     le_rfl⟩, fun P hP ↦ ?_⟩
@@ -209,7 +212,7 @@ theorem exists_hasCriticalExpansion_hasExpansionFixedPoint [ConnectedSpace G.car
     ((h K hK).2 P ((le_max_left _ _).trans hP)).mono le_rfl hle
   have hϱ : ϱ ≤ (K.R₂ : ℝ) :=
     (Nat.le_ceil ϱ).trans (by exact_mod_cast (le_max_left _ _).trans hK'.R₀_le)
-  exact ⟨hexp, hgrid K hK'.e₀_le hϱ P ((le_max_right _ _).trans hP) _ rfl hc₄' hCpf
+  exact ⟨hexp, hgrid K hK'.e₀_le hϱ P ((le_max_right _ _).trans hP) _ rfl hc₄' hpos.one_le_Cpf
     (min_le_right _ _) hexp⟩
 
 end CoreLean.WilsonLoop

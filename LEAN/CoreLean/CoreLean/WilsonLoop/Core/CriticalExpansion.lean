@@ -192,16 +192,19 @@ theorem exists_hasCriticalExpansion_of_grid (hr : G.IsLogRadius r) (hG : G.LieIn
     {ϱF cBox BBox β : ℝ} (hL : 3 ≤ L) (hm₂ : 2 ≤ m₁) (hcBox : 0 < cBox)
     (hF : RetainedPlaquetteFieldsTheorem hG L m₁ R₁ ϱF cBox BBox)
     (hB : RetainedSupportedCriticalBackgroundOnGrid hG L m₁ R₁ β) :
-    ∃ (ϱ : ℝ) (Kc : CriticalExpansionNumbers), 0 < Kc.a₅ ∧ 0 < Kc.c₄' ∧
-      Kc.c₄' ≤ regAvgSmallConst G r L ∧ 0 < Kc.c₅ ∧ 1 ≤ Kc.Cpf ∧ 0 ≤ Kc.B₂ ∧
+    ∃ (ϱ : ℝ) (Kc : CriticalExpansionNumbers), Kc.IsPos ∧ Kc.c₄' ≤ regAvgSmallConst G r L ∧
       ∀ K : MinimiserConstants G r L, m₁ ≤ K.eM₁ → ϱ ≤ (K.R₂ : ℝ) →
         ∀ P : PropagatorNumbers L K.R₂, R₁ ≤ P.R₁ → HasCriticalExpansion K hr hG P Kc := by
   obtain ⟨ϱ, c, a, B₂, Cpf, hc, ha, hB₂, hCpf, hgrid⟩ :=
     exists_criticalExpansion_onGrid hG hGc hconn hL hm₂ hcBox hF hB
   have hL0 : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
   have hc₂ : 0 < regAvgSmallConst G r L := regAvgSmallConst_pos G hr.pos (by omega)
-  refine ⟨ϱ, ⟨a, regAvgSmallConst G r L, min (c / 2) (min r (1 / 2)), Cpf, B₂⟩, ha,
-    hc₂, le_rfl, lt_min (by positivity) (lt_min hr.pos (by norm_num)), hCpf, hB₂, ?_⟩
+  refine ⟨ϱ, ⟨a, regAvgSmallConst G r L, min (c / 2) (min r (1 / 2)), Cpf, B₂⟩, {
+    a₅_pos := ha
+    c₄'_pos := hc₂
+    c₅_pos := lt_min (by positivity) (lt_min hr.pos (by norm_num))
+    one_le_Cpf := hCpf
+    B₂_nonneg := hB₂ }, le_rfl, ?_⟩
   rintro K hKm hKϱ P hP S e he R _ D hDK heM₁K WK Mc α₀ α₁ hα₀ hα₁ hs U₀ 𝒩 h𝒩 hU₀
   -- the sequence and the support for the block size `L^{m₁}` of the grid
   have hD := hDK.mono hKm le_rfl
@@ -280,32 +283,36 @@ theorem exists_hasCriticalExpansion_of_grid (hr : G.IsLogRadius r) (hG : G.LieIn
       (by rw [← hdat hU₀, ← hdat hU] at hmv; exact hmv))
 
 /-- **A critical configuration about a field of a set `𝔘(α₀)`** (Core, `lem:critical-expansion`):
-for `L ≥ 3` there are numbers `a₅, c'₄, c₅ > 0`, `C_pf ≥ 1`, `B₂ ≥ 0`, which depend on `L` and `G`
-only, with `c'₄ ≤ c₂` as in `prop:relative-average-order` (`regAvgSmallConst`), thresholds `T` on
-the numbers of `thm:minimiser` and a range `R₁` such that `HasCriticalExpansion` holds for all
-numbers `K` beyond `T` and every range `P.R₁ ≥ R₁` of `thm:propagators`; such ranges exist for every
-such `K`. -/
+for `L ≥ 3` there are numbers `a₅, c'₄, c₅ > 0`, `C_pf ≥ 1`, `B₂ ≥ 0`
+(`CriticalExpansionNumbers.IsPos`), which depend on `L` and `G` only, with `c'₄ ≤ c₂` as in
+`prop:relative-average-order` (`regAvgSmallConst`), thresholds `T` on the numbers of `thm:minimiser`
+and a range `R₁` such that `HasCriticalExpansion` holds for all numbers `K` beyond `T` and every
+range `P.R₁ ≥ R₁` of `thm:propagators`; such ranges exist for every such `K`. -/
 theorem exists_hasCriticalExpansion [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
     (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
     ∃ (T : MinimiserThresholds) (R₁ : ℕ) (Kc : CriticalExpansionNumbers),
-      0 < Kc.a₅ ∧ 0 < Kc.c₄' ∧ Kc.c₄' ≤ regAvgSmallConst G r L ∧ 0 < Kc.c₅ ∧
-        1 ≤ Kc.Cpf ∧ 0 ≤ Kc.B₂ ∧ ∀ K : MinimiserConstants G r L, T.Holds K →
+      Kc.IsPos ∧ Kc.c₄' ≤ regAvgSmallConst G r L ∧
+        ∀ K : MinimiserConstants G r L, T.Holds K →
           (∃ P : PropagatorNumbers L K.R₂, R₁ ≤ P.R₁) ∧
             ∀ P : PropagatorNumbers L K.R₂, R₁ ≤ P.R₁ → HasCriticalExpansion K hr hG P Kc := by
   have hc₂ : 0 < regAvgSmallConst G r L := regAvgSmallConst_pos G hr.pos (by omega)
   by_cases hodd : Odd L
   swap
   · refine ⟨⟨0, L * (20 + 5 * (21 * L)) + 6, 1, fun _ _ ↦ one_pos⟩, 21 * L,
-      ⟨1, regAvgSmallConst G r L, 1, 1, 0⟩, one_pos, hc₂, le_rfl, one_pos,
-      le_rfl, le_rfl, fun K hK ↦ ⟨⟨⟨_, le_rfl, hK.R₀_le⟩, le_rfl⟩,
+      ⟨1, regAvgSmallConst G r L, 1, 1, 0⟩, {
+        a₅_pos := one_pos
+        c₄'_pos := hc₂
+        c₅_pos := one_pos
+        one_le_Cpf := le_rfl
+        B₂_nonneg := le_rfl }, le_rfl, fun K hK ↦ ⟨⟨⟨_, le_rfl, hK.R₀_le⟩, le_rfl⟩,
         fun P _ S e he R _ D hD ↦ absurd (hD.L_eq ▸ S.odd_L) hodd⟩⟩
   obtain ⟨m₁, R₁, -, _, cBox, BBox, -, -, -, -, hm₂, hR₁, -, -, -, -, -, -, hcBox, hF, hB, -⟩ :=
     exists_retainedVariationalProblemOnSupportAt_with_grid (SeqDom.torus L hodd hL) hG
       G.isClosed_mats G.isConnected_carrier (βb := 3 / 4) (by norm_num) (by norm_num) 0
-  obtain ⟨ϱ, Kc, h₁, h₂, h₂', h₃, h₄, h₅, h⟩ := exists_hasCriticalExpansion_of_grid hr hG
+  obtain ⟨ϱ, Kc, hpos, hc₄', h⟩ := exists_hasCriticalExpansion_of_grid hr hG
     G.isClosed_mats G.isConnected_carrier hL hm₂ hcBox hF hB
-  refine ⟨⟨m₁, max ⌈ϱ⌉₊ (L * (20 + 5 * R₁) + 6), 1, fun _ _ ↦ one_pos⟩, R₁, Kc, h₁, h₂, h₂',
-    h₃, h₄, h₅, fun K hK ↦ ⟨⟨⟨R₁, hR₁, (le_max_right _ _).trans hK.R₀_le⟩, le_rfl⟩,
+  refine ⟨⟨m₁, max ⌈ϱ⌉₊ (L * (20 + 5 * R₁) + 6), 1, fun _ _ ↦ one_pos⟩, R₁, Kc, hpos,
+    hc₄', fun K hK ↦ ⟨⟨⟨R₁, hR₁, (le_max_right _ _).trans hK.R₀_le⟩, le_rfl⟩,
       h K hK.e₀_le ?_⟩⟩
   exact (Nat.le_ceil ϱ).trans (by exact_mod_cast (le_max_left _ _).trans hK.R₀_le)
 

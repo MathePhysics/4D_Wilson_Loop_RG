@@ -744,18 +744,6 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.RChoice.ChainHyp.exists_restrict_chainCutMember_eq_of_restrict_eq
   have _ := @Label.RChoice.ChainHyp.exists_chainBoxMember_eq_of_hasSupportBackgroundField
   have _ := @Label.RChoice.ChainHyp.exists_chainBoxMember_eq
-  -- lem:critical-expansion: a critical configuration about a base which is regular and not
-  -- critical, for the identity of the third link, whose base `U_{1,2}` is not critical for the
-  -- sequence of the label (lem:third-link-identity)
-  have _ := @exists_hasCriticalExpansion
-  -- and at numbers for which its transformation is that of the gauged move
-  -- (lem:admissible-explicit(iv)), about a base which is neither critical nor in the axial gauge
-  have _ := @exists_hasCriticalExpansion_isMoveSmall
-  -- and the field is the function of def:background-field, for the third field of the chain
-  -- (lem:cut-source)
-  have _ := @exists_hasCriticalExpansion_hasExpansionFixedPoint
-  have _ := @DomainSeq.gaugedMove_eq_of_admissible
-  have _ := @DomainSeq.MinimiserUniquenessHyp.axialMinimiser_apply_eq_gauge_axialRep
   -- def:background-field: at a critical base the background field is the expansion field
   have _ := @RetainedVariational.backgroundFieldOn_eqOn_expansionFieldOn
   -- lem:cut-source in the chain (with lem:average-chain-rule), with functions of def:chain-fields;
@@ -818,7 +806,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @MinimiserConstants.IsStageFieldConstant.exists_gauge_labelData_newBackground
   -- the numbers of the chain at the new background, chosen together: thm:minimiser,
   -- thm:background-field on the supports, lem:critical-expansion with the smallness of
-  -- lem:admissible-explicit(iv), and lem:label-data-background hold at them
+  -- lem:admissible-explicit(iv) and with its field as the function of def:background-field for the
+  -- third field of the chain (lem:cut-source), and lem:label-data-background hold at them
   have _ := @MinimiserConstants.exists_isChainNumbers
   have _ := @MinimiserConstants.IsExpansionNumbers.exists_isSmall
   -- the gauge of the boxes, reached in all components by a transformation which does not change the

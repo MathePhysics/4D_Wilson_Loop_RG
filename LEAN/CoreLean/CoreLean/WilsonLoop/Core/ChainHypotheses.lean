@@ -139,11 +139,11 @@ def CriticalExpansionNumbers.IsSmall (K : CriticalExpansionNumbers) (L Mc M₁ :
   ((Mc : ℝ) + 1) * α₀ ≤ K.a₅ ∧ α₀ ≤ ((L : ℝ) ^ 2)⁻¹ * K.c₄' ∧
     ((M₁ : ℝ) + 1) * K.Cpf * α₀ + α₁ ≤ K.c₅ ∧ K.B₂ * (K.Cpf * α₀ + α₁) ≤ K.a₅
 
-/-- **The signs of the numbers of `lem:critical-expansion`** (Core): `a₅`, `c'₄`, `c₅ > 0`,
-`C_pf ≥ 1` and `B₂ ≥ 0`, as in `thm:critical`, `prop:relative-average-order`, `thm:landau-gauge` and
-`lem:plaquette-fields`, where `C_pf` is a maximum of `1` and another number.  Without the first
-three the lemma can be empty, as no `α₀ > 0`, `α₁ ≥ 0` need satisfy
-`eq:critical-expansion-smallness`. -/
+/-- **The signs of the numbers of `lem:critical-expansion`** (Core): `a₅`, `c'₄`, `c₅` are positive,
+and also `C_pf ≥ 1` and `B₂ ≥ 0`.  They are so in `thm:critical`, `prop:relative-average-order`,
+`thm:landau-gauge` and `lem:plaquette-fields`, where `C_pf` is a maximum of `1` and another number.
+For `a₅ ≤ 0`, `c'₄ ≤ 0`, or `c₅ ≤ 0` with `C_pf > 0`, no `α₀ > 0`, `α₁ ≥ 0` satisfy
+`eq:critical-expansion-smallness`, and the lemma says nothing. -/
 structure CriticalExpansionNumbers.IsPos (K : CriticalExpansionNumbers) : Prop where
   /-- `a₅ > 0`. -/
   a₅_pos : 0 < K.a₅
@@ -156,14 +156,18 @@ structure CriticalExpansionNumbers.IsPos (K : CriticalExpansionNumbers) : Prop w
   /-- `B₂ ≥ 0`. -/
   B₂_nonneg : 0 ≤ K.B₂
 
-/-- **`eq:critical-expansion-smallness` can be met** (Core): for numbers with their signs, a block
-side `L > 0` and all block sizes `M_c` and `M₁` it holds for all `α₀` and `α₁` up to a positive
-number, which depends on the numbers, `L`, `M_c` and `M₁`. -/
-theorem CriticalExpansionNumbers.exists_isSmall {K : CriticalExpansionNumbers} (hK : K.IsPos)
-    {L : ℕ} (hL : 0 < L) (Mc M₁ : ℕ) :
+/-- `C_pf ≥ 0`. -/
+theorem CriticalExpansionNumbers.IsPos.Cpf_nonneg {K : CriticalExpansionNumbers} (h : K.IsPos) :
+    0 ≤ K.Cpf :=
+  zero_le_one.trans h.one_le_Cpf
+
+/-- **`eq:critical-expansion-smallness` can be met** (Core): for `a₅`, `c'₄`, `c₅ > 0`, `C_pf ≥ 0`,
+`B₂ ≥ 0`, a block side `L > 0` and all block sizes `M_c` and `M₁` it holds for all `α₀` and `α₁` up
+to a positive number, which depends on the numbers, `L`, `M_c` and `M₁`. -/
+theorem CriticalExpansionNumbers.exists_isSmall {K : CriticalExpansionNumbers} {L : ℕ}
+    (ha₅ : 0 < K.a₅) (hc₄' : 0 < K.c₄') (hc₅ : 0 < K.c₅) (hCpf : 0 ≤ K.Cpf) (hB₂ : 0 ≤ K.B₂)
+    (hL : 0 < L) (Mc M₁ : ℕ) :
     ∃ α > 0, ∀ α₀ α₁ : ℝ, α₀ ≤ α → α₁ ≤ α → K.IsSmall L Mc M₁ α₀ α₁ := by
-  obtain ⟨ha₅, hc₄', hc₅, hCpf1, hB₂⟩ := hK
-  have hCpf : 0 ≤ K.Cpf := zero_le_one.trans hCpf1
   have hL' : (0 : ℝ) < L := Nat.cast_pos.2 hL
   obtain ⟨α, hα, hle⟩ : ∃ α > 0, α ≤ min (min (K.a₅ / (Mc + 1)) (((L : ℝ) ^ 2)⁻¹ * K.c₄'))
       (min (K.c₅ / ((M₁ + 1) * K.Cpf + 1)) (K.a₅ / (K.B₂ * (K.Cpf + 1) + 1))) :=
@@ -176,6 +180,13 @@ theorem CriticalExpansionNumbers.exists_isSmall {K : CriticalExpansionNumbers} (
   · linarith [mul_le_mul_of_nonneg_left h₀ (by positivity : (0 : ℝ) ≤ (M₁ + 1) * K.Cpf)]
   · have := mul_le_mul_of_nonneg_left (add_le_add (mul_le_mul_of_nonneg_left h₀ hCpf) h₁) hB₂
     linarith
+
+/-- `CriticalExpansionNumbers.exists_isSmall` for numbers with their signs. -/
+theorem CriticalExpansionNumbers.IsPos.exists_isSmall {K : CriticalExpansionNumbers}
+    (h : K.IsPos) {L : ℕ} (hL : 0 < L) (Mc M₁ : ℕ) :
+    ∃ α > 0, ∀ α₀ α₁ : ℝ, α₀ ≤ α → α₁ ≤ α → K.IsSmall L Mc M₁ α₀ α₁ :=
+  CriticalExpansionNumbers.exists_isSmall h.a₅_pos h.c₄'_pos h.c₅_pos h.Cpf_nonneg h.B₂_nonneg hL
+    Mc M₁
 
 namespace Label
 
