@@ -131,6 +131,33 @@ theorem _root_.CoreLean.GaugeGroup.exists_isMoveOn_expU_mul (G : GaugeGroup N)
 
 variable {G : GaugeGroup N} {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
 
+/-- **What the data of the last stage read at a bond** (Core, `def:label-data`(i)): a datum which
+does not depend on `M^n(𝐔)`, `V_0[𝐔]` and `B'`; on `𝐁_0` the value of `e^{iB'}V_0[𝐔]`; or the
+value of `M^n(𝐔)` at one bond of `T^{(n)}` in `X` with no end in `Λ_X`. -/
+theorem Label.IsSmallOld.lastStageData_apply_cases {P : OperationParams}
+    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
+    (𝔫 : StageNumbers C G) (F : ComplexData N C.toScales) {i : ℕ} (hi : i ≤ C.k)
+    (b : Fin 4 × Site (C.cellNum i)) :
+    (∃ v : GLN, ∀ Vn V₀ B, hX.lastStageData hL 𝔫 Vn V₀ B F i b.1 b.2 = v) ∨
+      (b ∈ hX.boxBonds hL i hi ∧ ∀ Vn V₀ B, hX.lastStageData hL 𝔫 Vn V₀ B F i b.1 b.2 =
+        expU (Complex.I • B i b) * V₀ i b.1 b.2) ∨
+      ∃ b' ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P X),
+        ∀ Vn V₀ B, hX.lastStageData hL 𝔫 Vn V₀ B F i b.1 b.2 = Vn b'.1 b'.2 := by
+  unfold lastStageData
+  by_cases hb : b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi
+  swap
+  · exact .inl ⟨_, fun Vn V₀ B ↦ ComplexData.piecewise_apply_of_notMem hi hb⟩
+  simp only [ComplexData.piecewise_apply_of_mem hi hb]
+  by_cases hB₀ : b ∈ hX.boxBonds hL i hi
+  · exact .inr (.inl ⟨hB₀, fun Vn V₀ B ↦ ComplexData.piecewise_apply_of_mem hi hB₀⟩)
+  simp only [ComplexData.piecewise_apply_of_notMem hi hB₀]
+  by_cases hW : b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)
+  · exact .inl ⟨_, fun Vn V₀ B ↦ ComplexData.piecewise_apply_of_mem hi hW⟩
+  obtain h | ⟨b', hb', h⟩ := hX.complexStraightData_eq_one_or_of_mem_stageDataBonds hL 𝔫 hb hB₀ hW
+  · exact .inl ⟨1, fun Vn V₀ B ↦ (ComplexData.piecewise_apply_of_notMem hi hW).trans (h Vn)⟩
+  · exact .inr (.inr ⟨b', hb', fun Vn V₀ B ↦
+      (ComplexData.piecewise_apply_of_notMem hi hW).trans (h Vn)⟩)
+
 /-- **The data of the last stage move with their parts** (Core, `def:label-data`(i), the proof of
 `lem:label-data-complex`): if `M^n(𝐔)` is a move of `V_n` by at most `η` on the bonds of `T^{(n)}`
 in `X` with no end in `Λ_X`, and `e^{iB'}V_0'` one of `e^{iB}V_0` on `𝐁_0`, then `𝖵^{(N)}_X` formed
@@ -152,22 +179,10 @@ theorem Label.IsSmallOld.isMoveOn_lastStageData {P : OperationParams}
   have hself {u v : GLN} (h : v = u) :
       ∃ A ∈ G.lieC, ‖A‖ ≤ η ∧ v = expU (Complex.I • A) * u :=
     ⟨0, (G.lieCSubmodule hG).zero_mem, norm_zero.trans_le hη, by simp [h]⟩
-  unfold lastStageData
-  by_cases hb : b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi
-  swap
-  · rw [ComplexData.piecewise_apply_of_notMem hi hb, ComplexData.piecewise_apply_of_notMem hi hb]
-    exact hself rfl
-  rw [ComplexData.piecewise_apply_of_mem hi hb, ComplexData.piecewise_apply_of_mem hi hb]
-  by_cases hB₀ : b ∈ hX.boxBonds hL i hi
-  · rw [ComplexData.piecewise_apply_of_mem hi hB₀, ComplexData.piecewise_apply_of_mem hi hB₀]
-    exact hB i hi b hB₀
-  rw [ComplexData.piecewise_apply_of_notMem hi hB₀, ComplexData.piecewise_apply_of_notMem hi hB₀]
-  by_cases hW : b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)
-  · rw [ComplexData.piecewise_apply_of_mem hi hW, ComplexData.piecewise_apply_of_mem hi hW]
-    exact hself rfl
-  rw [ComplexData.piecewise_apply_of_notMem hi hW, ComplexData.piecewise_apply_of_notMem hi hW]
-  obtain h | ⟨b', hb', h⟩ := hX.complexStraightData_eq_one_or_of_mem_stageDataBonds hL 𝔫 hb hB₀ hW
-  · exact hself ((h _).trans (h _).symm)
+  obtain ⟨v, h⟩ | ⟨hb, h⟩ | ⟨b', hb', h⟩ := hX.lastStageData_apply_cases hL 𝔫 F hi b
+  · exact hself ((h _ _ _).trans (h _ _ _).symm)
+  · rw [h, h]
+    exact hB i hi b hb
   · rw [h, h]
     exact hVn b' hb'
 

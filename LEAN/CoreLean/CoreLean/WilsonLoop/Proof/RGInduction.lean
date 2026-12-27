@@ -811,9 +811,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @MinimiserConstants.exists_isChainNumbers
   have _ := @MinimiserConstants.IsExpansionNumbers.exists_isSmall
   -- lem:label-data-complex: the data and the configurations of the label at a complex pair near a
-  -- real centre, which exists wherever the data are regular
+  -- real centre, which exists wherever the data are regular; and their holomorphy
   have _ := @Label.IsSmallOld.exists_isRegularCentre
   have _ := @HasSupportMovedMinimiser.exists_labelData_complex
+  have _ := @Label.IsSmallOld.IsLabelDataDefined.analyticAt.{0}
   -- the gauge of the boxes, reached in all components by a transformation which does not change the
   -- factors `Π^Θ_X` nor `U_n`, and moves the background of the term (prop:chain-regular, proof)
   have _ := @MinimiserConstants.IsStageFieldConstant.exists_gauge_boxes
