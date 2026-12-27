@@ -119,8 +119,6 @@ theorem HasSupportMovedMinimiser.exists_norm_lumpedAction_sub_pairBoxConfig_le
       ϱ ≤ (L : ℝ) ^ eMc → K.IsFreeDataConstants hr hG eMc c₉ B₈ →
       K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄ → 0 < c₁₀' → 0 < c₁₄ → 1 ≤ C₂₄ →
       K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄ →
-      ∀ {Kd' : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants},
-      K.TwoMinimisersComparison hr hG eMc Kd' Q →
       ∃ Kc C₀ a₀ δ : ℝ, 1 ≤ Kc ∧ 0 ≤ C₀ ∧ 0 < a₀ ∧ 0 < δ ∧ ∀ a : ℝ, 0 < a → a ≤ a₀ →
       ∃ c₁₀'' cX c : ℝ, 0 < c₁₀'' ∧ c₁₀'' ≤ c₁₀ ∧ c₁₀'' ≤ c₁₀' ∧ 0 < cX ∧ 0 < c ∧
       ∀ {C : CubeSystem} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G},
@@ -142,7 +140,7 @@ theorem HasSupportMovedMinimiser.exists_norm_lumpedAction_sub_pairBoxConfig_le
   obtain ⟨δ, C₁, ϱ, hδ, hC₁, H⟩ :=
     hS.exists_norm_actionTerm_pairMinimiser_sub_le_complex hL28 hK
   refine ⟨max ϱ (8 * Real.log L / (27 * δ)), ?_⟩
-  intro eMc c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ hMc hϱ hc hb hc₁₀' hc₁₄ hC₂₄ hbox Kd' Q _
+  intro eMc c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ hMc hϱ hc hb hc₁₀' hc₁₄ hC₂₄ hbox
   obtain ⟨hϱ₁, hϱ₂⟩ := max_le_iff.1 hϱ
   obtain ⟨Kc, c₀, hKc, hc₀, H⟩ := H hMc hϱ₁ hc hb hc₁₀' hc₁₄ hC₂₄ hbox
   have hL₁ : 1 ≤ (L : ℝ) := by exact_mod_cast (by omega : 1 ≤ L)
