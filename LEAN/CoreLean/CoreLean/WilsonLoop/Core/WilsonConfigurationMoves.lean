@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BoxPairReferenceMove
 public import CoreLean.WilsonLoop.Core.CentredMinimiserMove
+public import CoreLean.WilsonLoop.Core.OldRegionBoxAction
 public import CoreLean.WilsonLoop.Core.PairLayerAverages
 
 /-!
@@ -22,8 +22,9 @@ the same `c^r`, and so of each other (`DomainSeq.IsLayerMove.exists_relative`).
   at averages of the order `n` near a field `V` with small plaquettes in `X`.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isMovedConfig_fullConfig`: `c₃^full`, at
   averages near regular data on the layers of the localised new sequence.
-* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isMovedConfig_boxConfig`:
-  `U^r_0[𝐔]`, with the factor `M⁷` of `prop:box-pair`(i).
+* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isMovedConfig_pairBoxConfig`,
+  `…exists_isMovedConfig_boxConfig`: `U^r_0[𝐔]` of a component of a label, and for a centre of the
+  body, with the factor `M⁷` of `prop:box-pair`(i).
 
 ## References
 
@@ -162,9 +163,115 @@ theorem HasSupportMovedMinimiser.exists_isMovedConfig_fullConfig
       (h𝔟.eM₁_le_eMc.trans (Nat.le_succ _)) h𝔫.cubeTest_M₁_pos h𝔟.R₂_mul_M₁_le)
     hε hCd' hBε hV₀ hZ hη hηε hηc hBη hU
 
+/-- **`U^r_0[𝐔]` of a component of a label is a move of its centre** (Core,
+`lem:wilson-configurations`, `prop:box-pair`(i), (ii)): let `c₉`, `B₈` be numbers of
+`prop:free-data`, `c₁₀` a number of `prop:box-general`, and `c₁₀'`, `c₁₄`, `C₂₄` numbers of
+`prop:box-pair`.  For every `α₀ > 0` there are `0 < c₁₀'' ≤ min (c₁₀, c₁₀')`, `c > 0` and `C ≥ 1`
+with the following property.  Let `ε` satisfy `eq:box-general-smallness` with `c₁₀''` and
+`C₂₄M⁷ε ≤ c`, and let `V` be a gauge field of `T^{(n)}` whose plaquettes in `X` are at most `ε`.  If
+`W = e^{i𝔠}V` on the bonds in `X` with no end in `Λ_X`, `𝔠` in `𝔤^c`, `‖𝔠‖ ≤ r_⋄ ≤ ε`, then the
+objects of the box at the averages `W` are defined about the centre of `V`; the field `U^r_0` of
+the centre is regular in `X` with a number `α ≤ α₀`; and `U^r_0[𝐔]` is a move of it, of the size
+`2B₆C₂₄M⁷r_⋄`, at all the sites.  `prop:box-pair`(ii) has the bounds in `Λ_X` only. -/
+theorem HasSupportMovedMinimiser.exists_isMovedConfig_pairBoxConfig
+    (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) (hL28 : 28 ≤ L)
+    (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) {c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ : ℝ}
+    (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
+    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) (hc₁₀' : 0 < c₁₀') (hc₁₄ : 0 < c₁₄)
+    (hC₂₄ : 1 ≤ C₂₄) (hbox : K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄) {α₀ : ℝ}
+    (hα₀ : 0 < α₀) :
+    ∃ c₁₀'' c Cg : ℝ, 0 < c₁₀'' ∧ c₁₀'' ≤ c₁₀ ∧ c₁₀'' ≤ c₁₀' ∧ 0 < c ∧ 1 ≤ Cg ∧
+      ∀ {C : CubeSystem} {𝔫 : StageNumbers C G}, 𝔫.MinimiserSetting K hr hG eMc →
+      𝔫.UsesAxialOrMeanTransports → ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+      {X : Finset (C.pi n ℓ.ord_le).Idx}, ℓ.IsSmallOld P.toOperationParams X →
+      ∀ {ε rc : ℝ}, 0 < rc → rc ≤ ε →
+      (C.M : ℝ) ^ 16 * ε ≤ 5 * c₁₀'' → (C.M : ℝ) ^ 5 * C.R n * ε ≤ 5 * c₁₀'' →
+      C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ c → ∀ {V : GField G (C.cellNum n)},
+      C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) ε V →
+      ∀ (R : SignedPerm (Fin 4)) {W : Config N (C.cellNum n)}, G.IsMoveOn (C.outerBonds n ℓ.ord_le
+        ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P.toOperationParams X)) V.toConfig rc W →
+      𝔫.cubeTest.IsBoxPairDefined 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.treatedBox P.toOperationParams X) (c₉ * (C.M : ℝ)⁻¹ ^ 10) (LatticeSymm.ofSignedPerm R)
+          (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) W ∧
+      (∃ α : ℝ, 0 ≤ α ∧ α ≤ α₀ ∧ SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V).field ∈
+          regularFields (𝔫.cubeTest.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
+            ((C.pi n ℓ.ord_le).unionSites X) 𝔫.cubeTest.hG α) ∧
+      (𝔫.cubeTest.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).IsMovedConfig
+        (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V).field
+          (Kd.B₆ * (2 * (C₂₄ * (C.M : ℝ) ^ 7 * rc)))
+          (Cg * (Kd.B₆ * (2 * (C₂₄ * (C.M : ℝ) ^ 7 * rc))))
+            (ℓ.pairBoxConfig P X 𝔫 K Kd R c₉ B₈ ε V W) := by
+  obtain ⟨c₁, Cg, hc₁, hCg, H⟩ := DomainSeq.exists_isMovedConfig_centredMinimiser (N := N) hG L
+  obtain ⟨a₁, b₁, D, ha₁, ha₁', hb₁, -, H₁⟩ :=
+    hb.exists_boxPairData Kd hMc hc (lt_min hc₁ hα₀)
+  obtain ⟨a₂, ha₂, ha₂', H₂⟩ := hS.exists_isBoxPairCentreAt hL28 hK hMc hc hb
+  obtain ⟨b₂, hb₂, H₃⟩ := hbox.exists_isMoveOn_boxPairBackgroundAt (zero_le_one.trans hC₂₄)
+  have hB₆ := Kd.B₆_nonneg
+  have hrad : 0 < Kd.trivialRadius K.a₁v := mul_pos (zero_lt_one.trans_le Kd.one_le_Cd)
+    (div_pos K.a₁v_pos (by linarith [Kd.one_add_four_mul_Cd_le, Kd.one_le_Cd]))
+  refine ⟨min (min a₁ a₂) c₁₀', min (min b₁ b₂) (min c₁₄
+    (min (Kd.trivialRadius K.a₁v) c₁ / (2 * (Kd.B₆ + 1)))), Cg, by positivity,
+    (min_le_left _ _).trans ((min_le_left _ _).trans ha₁'), min_le_right _ _, by positivity, hCg,
+    ?_⟩
+  intro C 𝔫 h𝔫 h𝔱 n ℓ P X hX ε rc hrc hrcε h16 h5 hsm V hV R W hU
+  have hε := hrc.trans_le hrcε
+  obtain ⟨t, ht⟩ := h𝔫.exists_ofRetained_eq h𝔱
+  simp only [le_min_iff] at hsm
+  obtain ⟨⟨hs₁, hs₂⟩, hs₃, hs₄⟩ := hsm
+  rw [le_div_iff₀ (by positivity)] at hs₄
+  obtain ⟨hs₄, hs₅⟩ := le_min_iff.1 hs₄
+  have hx₀ : 0 ≤ (C.M : ℝ) ^ 7 * ε := by positivity
+  have hs₁' : (C.M : ℝ) ^ 7 * ε ≤ b₁ :=
+    (le_mul_of_one_le_left hx₀ hC₂₄).trans ((mul_assoc _ _ _).symm.trans_le hs₁)
+  have hle₁ : min (min a₁ a₂) c₁₀' ≤ a₁ := (min_le_left _ _).trans (min_le_left _ _)
+  have hle₂ : min (min a₁ a₂) c₁₀' ≤ a₂ := (min_le_left _ _).trans (min_le_right _ _)
+  have hle₃ : min (min a₁ a₂) c₁₀' ≤ c₁₀' := min_le_right _ _
+  have h28 : 28 ≤ C.L := h𝔫.L_eq ▸ hL28
+  have hzc := (H₂ C 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ t ht.symm n ℓ P X hX ε hε
+    (h16.trans (by linarith)) (h5.trans (by linarith)) V hV R).1
+  obtain ⟨hcol, ⟨α, hα, hαc, hreg⟩, -⟩ := H₁ C 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ n ℓ P X
+    hX ε hε (h16.trans (by linarith)) (h5.trans (by linarith)) hs₁' V hV R hzc _
+      (hU.mono subset_rfl hrcε)
+  have hBr := H₃ C h28 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ t ht.symm n ℓ P X hX ε rc hrc
+    hrcε (h16.trans (by linarith)) (h5.trans (by linarith)) hs₃ hs₂ V hV R _ hU
+  have hdef := (hbox C h28 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ t ht.symm n ℓ P X hX ε hε
+    (h16.trans (by linarith)) (h5.trans (by linarith)) hs₃ V hV R _
+      (hU.mono subset_rfl hrcε)).isBoxPairDefined
+  obtain ⟨z, hz⟩ : ∃ z, z = ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V :=
+    ⟨_, rfl⟩
+  rw [← hz] at hzc hreg hBr hdef
+  have hη₀ : 0 ≤ C₂₄ * (C.M : ℝ) ^ 7 * rc := by positivity
+  have hηε : C₂₄ * (C.M : ℝ) ^ 7 * rc ≤ C₂₄ * (C.M : ℝ) ^ 7 * ε := by gcongr
+  have hBη : 0 ≤ Kd.B₆ * (C₂₄ * (C.M : ℝ) ^ 7 * rc) := mul_nonneg hB₆ hη₀
+  have hBη' := mul_le_mul_of_nonneg_left hηε hB₆
+  have hrad' : z.radius = Kd.trivialRadius K.a₁v := by rw [hz]; rfl
+  have hbd : z.bound = Kd.B₆ := by rw [hz]; rfl
+  have hout : z.outer = V := by rw [hz]; rfl
+  rw [boxPairBackgroundAt, ← hout, hzc.boxPairBackground_eq] at hBr
+  have key := (H h𝔫.L_eq C.two_le_mT hzc.toIsLandauSetting.uniqueness.two_mul_L_le hcol
+    (Z := z.minimiserCentre 𝔫.cubeTest 𝔫.𝔱 ℓ.ord_le _ _ _ _) hzc.isBase
+    (hB₆.trans_eq hbd.symm) hα (hαc.trans (min_le_left _ _)) hreg
+    (V := C.complexStraightData n ℓ.ord_le (ℓ.boxPairBackgroundAt P X 𝔫 R
+      (c₉ * (C.M : ℝ)⁻¹ ^ 10) z W))
+    (η := 2 * (C₂₄ * (C.M : ℝ) ^ 7 * rc)) (by positivity)
+    (le_trans (by nlinarith) hrad'.ge) (by nlinarith)
+    ((congrArg (· * _) hbd).trans_le (by nlinarith)) fun i hi b hb ↦ by
+      obtain ⟨hb, hbX⟩ := mem_inter.1 hb
+      have hin := CubeTestParams.le_of_mem_layerBonds_freeSeq hb
+      rw [BoxPairCentre.minimiserCentre, toComplex_cubeData_apply 𝔫.cubeTest.hr C _ _ hin]
+      exact hBr.complexStraightData hG (by positivity) (isUnion_cells_unionSites ℓ X) hin b hbX).2
+  rw [Label.pairBoxConfig, ← hz]
+  refine ⟨hdef, ⟨α, hα, hαc.trans (min_le_right _ _), hreg⟩, ?_⟩
+  rw [show (z.minimiserCentre 𝔫.cubeTest 𝔫.𝔱 ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+    (ℓ.treatedBox P.toOperationParams X) (c₉ * (C.M : ℝ)⁻¹ ^ 10)
+      (LatticeSymm.ofSignedPerm R)).bound = Kd.B₆ from hbd] at key
+  exact key
+
 /-- **`U^r_0[𝐔]` is a move of its centre on `X`** (Core, `lem:wilson-configurations`,
-`prop:box-pair`(i), (ii)): let `c₉`, `B₈` be numbers of `prop:free-data`, `c₁₀` a number of
-`prop:box-general`, and `c₁₀'`, `c₁₄`, `C₂₄` numbers of `prop:box-pair`.  There are
+`prop:box-pair`(i), (ii)), the preceding statement for a centre of the body: let
+`c₉`, `B₈` be numbers of `prop:free-data`, `c₁₀` a number of `prop:box-general`, and `c₁₀'`, `c₁₄`,
+`C₂₄` numbers of `prop:box-pair`.  There are
 `0 < c₁₀'' ≤ min (c₁₀, c₁₀')`, `c > 0` and `C ≥ 1` with the following property.  Let `ε` satisfy
 `eq:box-general-smallness` with `c₁₀''` and `C₂₄M⁷ε ≤ c`, let `V` be a gauge field of `T^{(n)}`
 whose plaquettes in `X` are at most `ε`, and let the centre of the box be that of `V`.  If
@@ -197,66 +304,12 @@ theorem HasSupportMovedMinimiser.exists_isMovedConfig_boxConfig
         (𝒵.box X).field (Kd.B₆ * (2 * (C₂₄ * (C.M : ℝ) ^ 7 * rc)))
           (Cg * (Kd.B₆ * (2 * (C₂₄ * (C.M : ℝ) ^ 7 * rc))))
             (𝒵.boxConfig 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X U) := by
-  obtain ⟨c₁, Cg, hc₁, hCg, H⟩ := DomainSeq.exists_isMovedConfig_centredMinimiser (N := N) hG L
-  obtain ⟨a₁, b₁, D, ha₁, ha₁', hb₁, -, H₁⟩ := hb.exists_boxPairData Kd hMc hc hc₁
-  obtain ⟨a₂, ha₂, ha₂', H₂⟩ := hS.exists_isBoxPairCentreAt hL28 hK hMc hc hb
-  obtain ⟨b₂, hb₂, H₃⟩ := hbox.exists_isMoveOn_boxPairBackgroundAt (zero_le_one.trans hC₂₄)
-  have hB₆ := Kd.B₆_nonneg
-  have hrad : 0 < Kd.trivialRadius K.a₁v := mul_pos (zero_lt_one.trans_le Kd.one_le_Cd)
-    (div_pos K.a₁v_pos (by linarith [Kd.one_add_four_mul_Cd_le, Kd.one_le_Cd]))
-  refine ⟨min (min a₁ a₂) c₁₀', min (min b₁ b₂) (min c₁₄
-    (min (Kd.trivialRadius K.a₁v) c₁ / (2 * (Kd.B₆ + 1)))), Cg, by positivity,
-    (min_le_left _ _).trans ((min_le_left _ _).trans ha₁'), min_le_right _ _, by positivity, hCg,
-    ?_⟩
+  obtain ⟨c₁₀'', c, Cg, h₁, h₂, h₃, h₄, h₅, H⟩ :=
+    hS.exists_isMovedConfig_pairBoxConfig hK hL28 hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox one_pos
+  refine ⟨c₁₀'', c, Cg, h₁, h₂, h₃, h₄, h₅, ?_⟩
   intro C 𝔫 h𝔫 h𝔱 n ℓ P X hX 𝒵 ε rc hrc hrcε h16 h5 hsm V hV R hz U hU
-  have hε := hrc.trans_le hrcε
-  obtain ⟨t, ht⟩ := h𝔫.exists_ofRetained_eq h𝔱
-  simp only [le_min_iff] at hsm
-  obtain ⟨⟨hs₁, hs₂⟩, hs₃, hs₄⟩ := hsm
-  rw [le_div_iff₀ (by positivity)] at hs₄
-  obtain ⟨hs₄, hs₅⟩ := le_min_iff.1 hs₄
-  have hx₀ : 0 ≤ (C.M : ℝ) ^ 7 * ε := by positivity
-  have hs₁' : (C.M : ℝ) ^ 7 * ε ≤ b₁ :=
-    (le_mul_of_one_le_left hx₀ hC₂₄).trans ((mul_assoc _ _ _).symm.trans_le hs₁)
-  have hle₁ : min (min a₁ a₂) c₁₀' ≤ a₁ := (min_le_left _ _).trans (min_le_left _ _)
-  have hle₂ : min (min a₁ a₂) c₁₀' ≤ a₂ := (min_le_left _ _).trans (min_le_right _ _)
-  have hle₃ : min (min a₁ a₂) c₁₀' ≤ c₁₀' := min_le_right _ _
-  have h28 : 28 ≤ C.L := h𝔫.L_eq ▸ hL28
-  have hzc := (H₂ C 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ t ht.symm n ℓ P X hX ε hε
-    (h16.trans (by linarith)) (h5.trans (by linarith)) V hV (R X)).1
-  obtain ⟨hcol, ⟨α, hα, hαc, hreg⟩, -⟩ := H₁ C 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ n ℓ P X
-    hX ε hε (h16.trans (by linarith)) (h5.trans (by linarith)) hs₁' V hV (R X) hzc _
-      (hU.mono subset_rfl hrcε)
-  have hBr := H₃ C h28 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ t ht.symm n ℓ P X hX ε rc hrc
-    hrcε (h16.trans (by linarith)) (h5.trans (by linarith)) hs₃ hs₂ V hV (R X) _ hU
-  have hdef := (hbox C h28 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ t ht.symm n ℓ P X hX ε hε
-    (h16.trans (by linarith)) (h5.trans (by linarith)) hs₃ V hV (R X) _
-      (hU.mono subset_rfl hrcε)).isBoxPairDefined
-  rw [← hz] at hzc hreg hBr hdef
-  have hη₀ : 0 ≤ C₂₄ * (C.M : ℝ) ^ 7 * rc := by positivity
-  have hηε : C₂₄ * (C.M : ℝ) ^ 7 * rc ≤ C₂₄ * (C.M : ℝ) ^ 7 * ε := by gcongr
-  have hBη : 0 ≤ Kd.B₆ * (C₂₄ * (C.M : ℝ) ^ 7 * rc) := mul_nonneg hB₆ hη₀
-  have hBη' := mul_le_mul_of_nonneg_left hηε hB₆
-  have hrad' : (𝒵.box X).radius = Kd.trivialRadius K.a₁v := by rw [hz]; rfl
-  have hbd : (𝒵.box X).bound = Kd.B₆ := by rw [hz]; rfl
-  have hout : (𝒵.box X).outer = V := by rw [hz]; rfl
-  rw [boxPairBackgroundAt, ← hout, hzc.boxPairBackground_eq] at hBr
-  have key := (H h𝔫.L_eq C.two_le_mT hzc.toIsLandauSetting.uniqueness.two_mul_L_le hcol
-    (Z := (𝒵.box X).minimiserCentre 𝔫.cubeTest 𝔫.𝔱 ℓ.ord_le _ _ _ _) hzc.isBase
-    (hB₆.trans_eq hbd.symm) hα hαc hreg
-    (V := C.complexStraightData n ℓ.ord_le (ℓ.boxPairBackgroundAt P X 𝔫 (R X)
-      (c₉ * (C.M : ℝ)⁻¹ ^ 10) (𝒵.box X) (C.complexAverages U n)))
-    (η := 2 * (C₂₄ * (C.M : ℝ) ^ 7 * rc)) (by positivity)
-    (le_trans (by nlinarith) hrad'.ge) (by nlinarith)
-    ((congrArg (· * _) hbd).trans_le (by nlinarith)) fun i hi b hb ↦ by
-      obtain ⟨hb, hbX⟩ := mem_inter.1 hb
-      have hin := CubeTestParams.le_of_mem_layerBonds_freeSeq hb
-      rw [BoxPairCentre.minimiserCentre, toComplex_cubeData_apply 𝔫.cubeTest.hr C _ _ hin]
-      exact hBr.complexStraightData hG (by positivity) (isUnion_cells_unionSites ℓ X) hin b hbX).2
-  refine ⟨hdef, ?_⟩
-  rw [show ((𝒵.box X).minimiserCentre 𝔫.cubeTest 𝔫.𝔱 ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-    (ℓ.treatedBox P.toOperationParams X) (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-      (LatticeSymm.ofSignedPerm (R X))).bound = Kd.B₆ from hbd] at key
-  exact key
+  obtain ⟨hdef, -, hm⟩ := H h𝔫 h𝔱 hX hrc hrcε h16 h5 hsm hV (R X) hU
+  rw [BodyCentre.boxConfig, hz]
+  exact ⟨hdef, hm⟩
 
 end CoreLean.WilsonLoop
