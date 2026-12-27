@@ -19,8 +19,11 @@ most doubling on the block, and for the principal logarithm, of which `gaugedMov
 
 * `CoreLean.RetainedVariational.principalAdmissibleTransformation_gauge`: the gauge transformation
   of a move is covariant, on a block on which the transports are in their charts.
-* `CoreLean.WilsonLoop.DomainSeq.exists_gaugedMove_gauge`: **`lem:gauged-covariance`** for small
-  moves of regular fields.
+* `CoreLean.WilsonLoop.DomainSeq.gaugedMove_gauge`: **`lem:gauged-covariance`** for every
+  configuration and every form at which the transports are defined
+  (`CoreLean.WilsonLoop.DomainSeq.MoveChartAt`).
+* `CoreLean.WilsonLoop.DomainSeq.exists_moveChartAt`, `exists_gaugedMove_gauge`: the transports are
+  defined for small moves of regular fields, and the lemma for these.
 
 ## Implementation notes
 
@@ -256,17 +259,74 @@ theorem moveC_cast_aC_smul {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [N
   rw [moveC_cast, aC, D.a0_toSeqDom]
   exact congrArg _ (map_smul (Form1.castₗ (N := N) D.size_eq_N0) _ B).symm
 
-/-- **The gauge transformation of the gauged move is covariant** (Core, `lem:gauged-covariance`):
-there is `ρ > 0`, depending on `G` and `L` only, with the following property.  Let `Δ` be a block of
-the scale `a_j` of a sequence of domains and `x` a point of `Δ` in the layer `j`.  Let `U` be a
-gauge field with `|U(∂p) - 1| ≤ ρ (a₀/a_j)²` at the plaquettes in `Δ`, `A` a form with values in
-`𝔤^c` and `a_j |A| ≤ ρ` on the bonds of `Δ`, and `H` a form with `a_j |H| ≤ ρ` there.  If the
-adjoint action of `k` is at most doubling on `Δ`, the gauge transformation of `𝒢(Ad_k H; V^k)`,
-`V = e^{ia₀A}U`, is `k(x) g(x) k(x)⁻¹` at `x`, `g` that of `𝒢(H; V)`. -/
-theorem exists_moveGauge_gauge (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) :
+/-- **The transports which enter the gauged move `𝒢(H; W)` at a site are defined** (Core,
+`def:gauged-move`): on the block of the determining set which contains `x`, the averages of `W`, of
+`e^{ia₀H}W` and of its normalisations, and their transports, are in their charts. -/
+def MoveChartAt {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R)
+    (H : Form1 N S.size) (W : Config N S.size) (x : Site S.size) : Prop :=
+  AdmissibleTransformationAnalyticChart D.toSeqDom .mean (W.cast D.size_eq_N0)
+    ((moveC W (((S.spacing 0 : ℝ) : ℂ) • H)).cast D.size_eq_N0)
+      (determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0))
+
+section Covariance
+
+variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
+  {H : Form1 N S.size} {W : Config N S.size} {k : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+
+/-- **The gauge transformation of the gauged move is covariant** (Core, `lem:gauged-covariance`),
+for every configuration `W` and every form `H` for which the transports are defined: if the adjoint
+action of `k` is at most doubling on the block of `x`, the transformation of `𝒢(Ad_k H; W^k)` is
+`k(x) g(x) k(x)⁻¹` at `x`, `g` that of `𝒢(H; W)`. -/
+theorem MoveChartAt.moveGauge_gauge {x : Site S.size} (h : D.MoveChartAt H W x)
+    (hk : ∀ z ∈ (S.cells _ (D.toDomSeq.sc_le x)).sites ((S.cells _ (D.toDomSeq.sc_le x)).cubeOf x),
+      ∀ X, ‖Ad (k z) X‖ ≤ 2 * ‖X‖) :
+    D.moveGauge (AdF1 k H) (W.gauge k) x = k x * D.moveGauge H W x * (k x)⁻¹ := by
+  have hxp := mem_determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0)
+  rw [MoveChartAt] at h
+  generalize determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0) = p at h hxp
+  obtain ⟨hs, hxp'⟩ := D.sc_eq_and_mem_sites_of_ef_mem_Δy p hxp
+  have key := principalAdmissibleTransformation_gauge (k := fun z ↦ k (z.cast D.size_eq_N0.symm)) h
+    (fun z hz ↦ hk _ ?_) hxp
+  · simp only [← Config.cast_gauge] at key
+    simp only [moveGauge, moveC_cast_aC_smul, moveC_gauge_smul_adF1]
+    simpa only [Site.cast_symm_cast] using key
+  · have hz' := (D.ef_mem_Δy_iff p).1 (by simpa using hz :
+      D.toSeqDom.ef ((z.cast D.size_eq_N0.symm).cast D.size_eq_N0) ∈ D.toSeqDom.Δy p.val)
+    have hcell {i j : ℕ} (hij : i = j) (hi : i ≤ S.k) (hj : j ≤ S.k) {u w : Site S.size}
+        (hu : u ∈ (S.cells i hi).sites ((S.cells i hi).cubeOf w)) :
+        u ∈ (S.cells j hj).sites ((S.cells j hj).cubeOf w) := by
+      subst hij
+      exact hu
+    exact hcell hs.symm p.2.1 (D.toDomSeq.sc_le x) ((CubeGrid.mem_sites.1 hxp').symm ▸ hz')
+
+/-- **The gauged move of a transform** (Core, `lem:gauged-covariance`), for every configuration `W`
+and every form `H` for which the transports are defined at the sites of `Y`, and a transformation
+`k` whose adjoint action is at most doubling on the blocks of these sites:
+`𝒢(Ad_k H; W^k) = 𝒢(H; W)^k` on the bonds of `Y`. -/
+theorem gaugedMove_gauge {Y : Finset (Site S.size)} (h : ∀ x ∈ Y, D.MoveChartAt H W x)
+    (hk : ∀ x ∈ Y,
+      ∀ z ∈ (S.cells _ (D.toDomSeq.sc_le x)).sites ((S.cells _ (D.toDomSeq.sc_le x)).cubeOf x),
+        ∀ X, ‖Ad (k z) X‖ ≤ 2 * ‖X‖) :
+    EqOnBondsIn Y (D.gaugedMove (AdF1 k H) (W.gauge k)) ((D.gaugedMove H W).gauge k) := by
+  intro b hb
+  obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
+  rw [gaugedMove_eq_gauge, gaugedMove_eq_gauge, Config.gauge, (h _ h₁).moveGauge_gauge (hk _ h₁),
+    (h _ h₂).moveGauge_gauge (hk _ h₂)]
+  simp only [Config.gauge]
+  rw [moveC_gauge_smul_adF1, Config.gauge]
+  group
+
+end Covariance
+
+/-- **The transports are defined for small moves of regular fields** (Core, `def:gauged-move`,
+`lem:admissible-explicit`): there is `ρ > 0`, depending on `G` and `L` only, with the following
+property.  Let `x` be a site and `Δ` its block, of the scale `a_j`.  Let `U` be a gauge field with
+`|U(∂p) - 1| ≤ ρ (a₀/a_j)²` at the plaquettes in `Δ`, `A` a form with values in `𝔤^c` and
+`a_j |A| ≤ ρ` on the bonds of `Δ`, and `H` a form with `a_j |H| ≤ ρ` there.  Then the transports of
+`𝒢(H; e^{ia₀A}U)` at `x` are defined. -/
+theorem exists_moveChartAt (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) :
     ∃ ρ : ℝ, 0 < ρ ∧ ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
       [NeZero R] (D : DomainSeq S e he R) (U : GField G S.size) (A H : Form1 N S.size)
-      (k : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ)
       (j : ℕ) (hj : j ≤ S.k) (y : (S.cells j hj).Idx),
       ∀ x ∈ (S.cells j hj).sites y, D.toDomSeq.sc x = j →
       (∀ q ∈ plaquettesIn ((S.cells j hj).sites y),
@@ -274,15 +334,12 @@ theorem exists_moveGauge_gauge (G : GaugeGroup N) [CompactSpace G.carrier] (L : 
       (∀ b ∈ bondsIn ((S.cells j hj).sites y),
         A b.1 b.2 ∈ G.lieC ∧ S.spacing j * ‖A b.1 b.2‖ ≤ ρ) →
       (∀ b ∈ bondsIn ((S.cells j hj).sites y), S.spacing j * ‖H b.1 b.2‖ ≤ ρ) →
-      (∀ z ∈ (S.cells j hj).sites y, ∀ X, ‖Ad (k z) X‖ ≤ 2 * ‖X‖) →
-      D.moveGauge (AdF1 k H)
-          ((moveC U.toConfig (((S.spacing 0 : ℝ) : ℂ) • A)).gauge k) x =
-        k x * D.moveGauge H (moveC U.toConfig (((S.spacing 0 : ℝ) : ℂ) • A)) x * (k x)⁻¹ := by
+      D.MoveChartAt H (moveC U.toConfig (((S.spacing 0 : ℝ) : ℂ) • A)) x := by
   by_cases hL : 1 ≤ (L - 1) / 2
   · obtain ⟨ρ, C, hρ, -, h⟩ := exists_move_of_move_chart G G.isClosed_mats ((L - 1) / 2) hL
       (r₀ := 1 / 4096) (by norm_num)
     refine ⟨ρ, hρ, ?_⟩
-    intro S hS e he R _ D U A H k j hj y x hx hxj hU hA hH hk
+    intro S hS e he R _ D U A H j hj y x hx hxj hU hA hH
     subst hS
     set p := determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0) with hp_def
     have hxp := mem_determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0)
@@ -299,17 +356,13 @@ theorem exists_moveGauge_gauge (G : GaugeGroup N) [CompactSpace G.carrier] (L : 
         (P := fun X ↦ X ∈ G.lieC ∧ S.spacing p.val.1 * ‖X‖ ≤ ρ) hA)
       (D.sp_toSeqDom p.val.1 ▸ forall_cast_of_forall_mem_bondsIn
         (P := fun X ↦ S.spacing p.val.1 * ‖X‖ ≤ ρ) hH)).1
-    have key := principalAdmissibleTransformation_gauge
-      (k := fun z ↦ k (z.cast D.size_eq_N0.symm))
-      (admissiblePair_analyticChart_of_groupChart D.toSeqDom p _ _ (by norm_num) le_rfl hchart)
-      (fun z hz ↦ hk _ ((D.ef_mem_Δy_iff p).1 (by simpa using hz))) hxp
-    simp only [moveC_cast_aC_smul, ← Config.cast_gauge] at key
-    simp only [moveGauge, moveC_cast_aC_smul, moveC_gauge_smul_adF1]
-    simpa only [Site.cast_symm_cast] using key
+    have key := admissiblePair_analyticChart_of_groupChart D.toSeqDom p _ _ (by norm_num) le_rfl
+      hchart
+    simpa only [MoveChartAt, moveC_cast_aC_smul] using key
   · exact ⟨1, one_pos, fun {S} hS ↦ absurd S.three_le_L (by omega)⟩
 
 /-- **`lem:gauged-covariance`** (Core) for small moves of regular fields: on a union `Y` of blocks
-on which the hypotheses of `exists_moveGauge_gauge` hold, `𝒢(Ad_k H; V^k) = 𝒢(H; V)^k` for
+on which the hypotheses of `exists_moveChartAt` hold, `𝒢(Ad_k H; V^k) = 𝒢(H; V)^k` for
 `V = e^{ia₀A}U`. -/
 theorem exists_gaugedMove_gauge (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) :
     ∃ ρ : ℝ, 0 < ρ ∧ ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
@@ -326,18 +379,10 @@ theorem exists_gaugedMove_gauge (G : GaugeGroup N) [CompactSpace G.carrier] (L :
       EqOnBondsIn Y (D.gaugedMove (AdF1 k H)
           ((moveC U.toConfig (((S.spacing 0 : ℝ) : ℂ) • A)).gauge k))
         ((D.gaugedMove H (moveC U.toConfig (((S.spacing 0 : ℝ) : ℂ) • A))).gauge k) := by
-  obtain ⟨ρ, hρ, h⟩ := exists_moveGauge_gauge G L
-  refine ⟨ρ, hρ, ?_⟩
-  intro S hS e he R _ D U A H k Y hY b hb
-  obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
-  have key (x) (hx : x ∈ Y) := by
-    have hj := D.toDomSeq.sc_le x
-    have hc := CubeGrid.mem_sites.2 (rfl : (S.cells _ hj).cubeOf x = _)
-    obtain ⟨hU, hA, hH, hk⟩ := hY _ hj _ x hc hx rfl
-    exact h hS D U A H k _ hj _ x hc rfl hU hA hH hk
-  rw [gaugedMove_eq_gauge, gaugedMove_eq_gauge, Config.gauge, key _ h₁, key _ h₂]
-  simp only [Config.gauge]
-  rw [moveC_gauge_smul_adF1, Config.gauge]
-  group
+  obtain ⟨ρ, hρ, h⟩ := exists_moveChartAt G L
+  refine ⟨ρ, hρ, fun {S} hS {e he R} _ D U A H k Y hY ↦ ?_⟩
+  have hY' (x) (hx : x ∈ Y) := hY _ (D.toDomSeq.sc_le x) _ x (CubeGrid.mem_sites.2 rfl) hx rfl
+  exact gaugedMove_gauge (fun x hx ↦ h hS D U A H _ _ _ x (CubeGrid.mem_sites.2 rfl) rfl
+    (hY' x hx).1 (hY' x hx).2.1 (hY' x hx).2.2.1) fun x hx ↦ (hY' x hx).2.2.2
 
 end CoreLean.WilsonLoop.DomainSeq
