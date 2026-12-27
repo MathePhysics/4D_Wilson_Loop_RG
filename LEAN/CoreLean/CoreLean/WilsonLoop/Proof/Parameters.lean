@@ -15,7 +15,7 @@ running couplings and step coefficients.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.StoppingCouplingBound`: a positive nonincreasing bound `γ_♯(c)` on the
-  coupling of the stopping scale.
+  coupling of the stopping scale, with the pointwise order, minimum and maximum.
 * `CoreLean.WilsonLoop.Parameters`: the constants `M = L^m`, `r`, `b ≤ b'`, `C_W`, `γ₀`, and
   the bound `γ_♯` on the coupling of the stopping scale.
 * `CoreLean.WilsonLoop.Parameters.constants`: the constants of Theorem 1.5.
@@ -88,6 +88,55 @@ theorem antitoneOn : AntitoneOn γs (Set.Ici 0) :=
 /-- `γ_♯(c') ≤ γ_♯(c)` for `0 ≤ c ≤ c'`. -/
 theorem anti {c c' : ℝ} (hc : 0 ≤ c) (hcc' : c ≤ c') : γs c' ≤ γs c :=
   γs.antitoneOn hc (Set.mem_Ici.2 (hc.trans hcc')) hcc'
+
+/-! ### The pointwise order
+
+The requirements which [WL] collects in `γ_♯` are upper bounds on the coupling `γ_q` of the stopping
+scale (`sec:cauchy-proof`), so every bound below one which meets them meets them too, and the least
+of two bounds meets the requirements of both.  The bounds are ordered pointwise, and form a lattice
+with the pointwise minimum and maximum. -/
+
+/-- The pointwise minimum of two bounds on the coupling of the stopping scale is one. -/
+instance : Min StoppingCouplingBound where
+  min γs γs' :=
+    ⟨fun c ↦ min (γs c) (γs' c), fun _ hc ↦ lt_min (γs.pos hc) (γs'.pos hc),
+      fun _ hc _ hc' h ↦ min_le_min (γs.antitoneOn hc hc' h) (γs'.antitoneOn hc hc' h)⟩
+
+/-- The pointwise maximum of two bounds on the coupling of the stopping scale is one. -/
+instance : Max StoppingCouplingBound where
+  max γs γs' :=
+    ⟨fun c ↦ max (γs c) (γs' c), fun _ hc ↦ lt_max_of_lt_left (γs.pos hc),
+      fun _ hc _ hc' h ↦ max_le_max (γs.antitoneOn hc hc' h) (γs'.antitoneOn hc hc' h)⟩
+
+/-- The bounds on the coupling of the stopping scale are ordered pointwise. -/
+instance : PartialOrder StoppingCouplingBound :=
+  PartialOrder.lift (⇑) DFunLike.coe_injective
+
+/-- The bounds on the coupling of the stopping scale form a lattice, with the pointwise minimum
+and maximum. -/
+instance : Lattice StoppingCouplingBound :=
+  DFunLike.coe_injective.lattice _ Iff.rfl Iff.rfl (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
+theorem le_def {γs γs' : StoppingCouplingBound} : γs ≤ γs' ↔ ∀ c, γs c ≤ γs' c :=
+  Iff.rfl
+
+@[simp, norm_cast]
+theorem coe_le_coe {γs γs' : StoppingCouplingBound} : (⇑γs : ℝ → ℝ) ≤ ⇑γs' ↔ γs ≤ γs' :=
+  Iff.rfl
+
+@[simp, norm_cast]
+theorem coe_inf (γs γs' : StoppingCouplingBound) : ⇑(γs ⊓ γs') = ⇑γs ⊓ ⇑γs' :=
+  rfl
+
+@[simp, norm_cast]
+theorem coe_sup (γs γs' : StoppingCouplingBound) : ⇑(γs ⊔ γs') = ⇑γs ⊔ ⇑γs' :=
+  rfl
+
+theorem inf_apply (γs γs' : StoppingCouplingBound) (c : ℝ) : (γs ⊓ γs') c = γs c ⊓ γs' c :=
+  rfl
+
+theorem sup_apply (γs γs' : StoppingCouplingBound) (c : ℝ) : (γs ⊔ γs') c = γs c ⊔ γs' c :=
+  rfl
 
 end StoppingCouplingBound
 

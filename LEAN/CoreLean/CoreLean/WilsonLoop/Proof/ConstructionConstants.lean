@@ -329,6 +329,13 @@ theorem toParameters_stoppingCouplingBound (γs : StoppingCouplingBound) :
     (C.toParameters γs).stoppingCouplingBound = γs :=
   rfl
 
+/-- **A smaller bound `γ_♯` gives a larger level threshold** ([WL] `eq:level-threshold`): for
+`c ≥ 0` the threshold `q_♯(c, ḡ)` is antitone in the bound `γ_♯`.  So the levels `q ≥ q_♯(c, ḡ)` of
+a bound are levels of every larger bound. -/
+theorem antitone_qsharp_toParameters {c : ℝ} (hc : 0 ≤ c) (gbar : ℝ) :
+    Antitone fun γs : StoppingCouplingBound ↦ (C.toParameters γs).constants.qsharp c gbar :=
+  fun γs _ h ↦ levelThreshold_le_levelThreshold (C.toParameters γs).b_pos gbar (γs.pos hc) (h c)
+
 /-- **The constants of the window are those of the one-loop rate** when the decrease per step at
 zero coupling is `A = 2 c₁ ln L`: `b = A - δ' = 2 c₁ ln L - δ'` and `b' = A + δ' = 2 c₁ ln L + δ'`,
 with `0 ≤ δ' ≤ A / 5 = (2/5) c₁ ln L` ([WL] `thm:coupling-flow`, `eq:flow-gamma`,
