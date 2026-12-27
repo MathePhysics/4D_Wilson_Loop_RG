@@ -533,6 +533,7 @@ public import CoreLean.WilsonLoop.Core.CriticalMinimality
 public import CoreLean.WilsonLoop.Core.CriticalOrbitGauge
 public import CoreLean.WilsonLoop.Core.CriticalPathLinear
 public import CoreLean.WilsonLoop.Core.CriticalRegular
+public import CoreLean.WilsonLoop.Core.CubeAction
 public import CoreLean.WilsonLoop.Core.CubeAverages
 public import CoreLean.WilsonLoop.Core.CubeBoxCard
 public import CoreLean.WilsonLoop.Core.CubeCollar
@@ -646,6 +647,7 @@ public import CoreLean.WilsonLoop.Core.DomainTerms
 public import CoreLean.WilsonLoop.Core.EffectiveAction
 public import CoreLean.WilsonLoop.Core.EffectiveActionBound
 public import CoreLean.WilsonLoop.Core.EffectiveTerms
+public import CoreLean.WilsonLoop.Core.EnlargeCount
 public import CoreLean.WilsonLoop.Core.EnlargeSites
 public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
 public import CoreLean.WilsonLoop.Core.EntryLines

@@ -154,7 +154,7 @@ are holomorphic on a ball containing the values of the field, and a map `b` holo
 in the parameters on the polydisc of every radius `r ≤ R`, and holomorphic in `A` on `U`
 (`ParamExp.IsLocalisedFamily`). -/
 theorem isLocalisedFamily_cubeTerm [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
-    [NormedAddCommGroup X] [NormedSpace ℂ X] [Fintype K] (hH : H.IsLocal Γ Δ Δ')
+    [NormedAddCommGroup X] [NormedSpace ℂ X] (hH : H.IsLocal Γ Δ Δ')
     (hΦ : ∀ k, ReadsCubes Δ (D k : Set ι) (Φ k)) {ρ : ℝ}
     (hρ : H.normConst * H.fieldRadius < ρ) (hΦd : ∀ k, DifferentiableOn ℂ (Φ k) (ball 0 ρ))
     {U : Set X} (hb : AnalyticOnNhd ℂ b U) (hbU : ∀ A ∈ U, ‖b A‖ < H.fieldRadius) {r : ℝ}
@@ -199,23 +199,35 @@ theorem norm_cubeTerm_le [SeminormedAddCommGroup E] {ρ : ℝ}
     (mul_le_mul_of_nonneg_left ?_ hΛ)
   exact H.norm_le _ _ (H.mem_domain.1 hq).1 hA
 
+/-- **On the unit box of `Y \ D_k` the term of a cube reads the field at the parameters supported
+in `Y` only** (Balaban Core `prop:parameter-field`(iv), the end of "The parameters"): for `Y ⊇ D_k`
+and parameters `s` of the unit box of `Y \ D_k`, the parameters `s'` of the term vanish outside
+`Y`, so two fields `A`, `A'` at which `H(s', b(A)) = H(s', b(A'))` for all such `s'` of the polydisc
+have the same term.  In the Core this holds when `A` and `A'` agree on the bonds of `Y`: the field
+with parameters supported in `Y` reads `𝔟` well inside `Y` only, where `𝔟(A)` reads `A` in `Y`. -/
+theorem cubeTerm_congr {k : K} {Y : Finset ι} (hY : D k ⊆ Y) {s : ι → ℂ}
+    (hs : s ∈ ParamExp.unitBox (Y \ D k) 0) {A A' : X}
+    (hAA' : ∀ s' : ι → ℂ, ‖s'‖ < H.paramRadius → (∀ i ∉ Y, s' i = 0) → H s' (b A) = H s' (b A')) :
+    H.cubeTerm D Φ b k A s = H.cubeTerm D Φ b k A' s := by
+  have hsR : ‖s‖ < H.paramRadius :=
+    mem_ball_zero_iff.1 (ParamExp.unitBox_zero_subset_ball H.one_lt_paramRadius hs)
+  refine congrArg (Φ k) (hAA' _ ?_ fun i hi ↦ ?_)
+  · exact mem_ball_zero_iff.1 (ParamExp.piecewise_mem_ball
+      (ParamExp.one_mem_ball H.one_lt_paramRadius) (mem_ball_zero_iff.2 hsR))
+  · rw [piecewise_eq_of_notMem _ _ _ fun h ↦ hi (hY h)]
+    exact hs.2 i fun h ↦ hi (mem_sdiff.1 h).1
+
 /-- **On the unit box of `Y \ D_k` the term of a cube reads `b(A)` on `Y` only** (Balaban Core
-`prop:parameter-field`(iv), the end of "The parameters"): for `Y ⊇ D_k` and parameters `s` of the
-unit box of `Y \ D_k`, the parameters `s'` of the term vanish outside `Y`, so that the field reads
-`b(A)` at the bonds whose cube `Δ'` lies in `Y` only (`IsLocal.toFun_congr_right`). -/
+`prop:parameter-field`(iv)): for a local field and `Y ⊇ D_k`, the parameters `s'` of the term
+vanish outside `Y` on the unit box of `Y \ D_k`, so that the field reads `b(A)` at the bonds whose
+cube `Δ'` lies in `Y` only (`IsLocal.toFun_congr_right`). -/
 theorem IsLocal.cubeTerm_congr (hH : H.IsLocal Γ Δ Δ') {k : K} {Y : Finset ι} (hY : D k ⊆ Y)
     {s : ι → ℂ} (hs : s ∈ ParamExp.unitBox (Y \ D k) 0) {A A' : X}
     (hA : ‖b A‖ < H.fieldRadius) (hA' : ‖b A'‖ < H.fieldRadius)
     (hbb : ∀ μ x, Δ' μ x ∈ Y → b A μ x = b A' μ x) :
-    H.cubeTerm D Φ b k A s = H.cubeTerm D Φ b k A' s := by
-  have hsR : ‖s‖ < H.paramRadius :=
-    mem_ball_zero_iff.1 (ParamExp.unitBox_zero_subset_ball H.one_lt_paramRadius hs)
-  have hq := H.piecewise_one_mem_domain (D k) (H.mem_domain.2 ⟨hsR, hA⟩)
-  have hq' := H.piecewise_one_mem_domain (D k) (H.mem_domain.2 ⟨hsR, hA'⟩)
-  have hvan : ∀ i ∉ Y, (D k).piecewise (1 : ι → ℂ) s i = 0 := fun i hi ↦ by
-    rw [piecewise_eq_of_notMem _ _ _ fun h ↦ hi (hY h)]
-    exact hs.2 i fun h ↦ hi (mem_sdiff.1 h).1
-  exact congrArg (Φ k) (hH.toFun_congr_right hq hq' hvan hbb)
+    H.cubeTerm D Φ b k A s = H.cubeTerm D Φ b k A' s :=
+  LocalisationField.cubeTerm_congr hY hs fun _ hs' hvan ↦
+    hH.toFun_congr_right (H.mem_domain.2 ⟨hs', hA⟩) (H.mem_domain.2 ⟨hs', hA'⟩) hvan hbb
 
 end LocalisationField
 
