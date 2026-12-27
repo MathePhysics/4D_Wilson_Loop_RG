@@ -186,15 +186,9 @@ theorem RChoice.ChainHyp.exists_chainConfig_eq_of_isCentreFor {r : ℝ} (hr : G.
       ρ.IsNewBackgroundArguments 𝔫.toBoundaryParams hL hρ Kd K ε₁ α₁ V W₀ V₀ VΛ Vn U A →
       A.HasLabelData (𝒳 := ℓ.componentsIn ρ.treated Y₁) (fun X hX ↦ hρ X (mem_componentsIn.1 hX).1)
         hL 𝔫 ZX (fun X ↦ (ZX X).data.toComplex) (fun X ↦ (ZX X).coord.toForms) →
-      (∀ b ∈ bondsIn (Y₃ ∩ ℓ.chainNewSupport ρ.treated),
-        hρ.firstConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₃ Z A b.1 b.2 =
-          hρ.chainBoxField 𝔫.toBoundaryParams hL V VΛ b.1 b.2) ∧
-      (∀ b ∈ bondsIn (Y₂ ∩ (ℓ.chainOuterRegion P.toOperationParams ρ.treated ∩ ℓ.supportPlus)),
-        hρ.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A b.1 b.2 =
-          hρ.chainCutField 𝔫.toBoundaryParams hL V W₀ b.1 b.2) ∧
-      ∀ b ∈ bondsIn (Y₁ ∩ ℓ.chainNewSupport ρ.treated),
-        hρ.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z A b.1 b.2 =
-          ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V₀ b.1 b.2 := by
+      hρ.IsChainOf 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z A
+        (hρ.chainBoxField 𝔫.toBoundaryParams hL V VΛ) (hρ.chainCutField 𝔫.toBoundaryParams hL V W₀)
+        (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V₀) := by
   obtain ⟨c₁, hc₁, h₁⟩ := RChoice.ChainHyp.exists_firstConfig_eq hr L
   obtain ⟨c₂, hc₂, h₂⟩ := RChoice.ChainHyp.exists_secondConfig_eq hr L
   obtain ⟨c₃, hc₃, h₃⟩ := RChoice.ChainHyp.exists_thirdConfig_eq hr L

@@ -835,11 +835,13 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- there is one regular centre of the three links, at which the first two configurations at the
   -- new background are the members, and the third is the background of the term, with the data of
   -- lem:label-data-background (prop:chain-real); this uses lem:third-link-identity,
-  -- cor:chain-gauged and thm:minimiser on the supports of the chain
-  have _ := @Label.RChoice.ChainHyp.exists_chainConfig_eq
-  -- the same with the hypotheses of the chain at the fields in the gauge of the boxes, as far as
-  -- they depend on it, and the conclusion at the fields of the term
+  -- cor:chain-gauged and thm:minimiser on the supports of the chain.  The hypotheses are asked in
+  -- the gauge of the boxes, as far as they depend on it; the conclusion is on the term's fields
   have _ := @Label.RChoice.exists_chainConfig_gauge_eq
+  -- the pairs of the chain are then those of the members with their currents (prop:chain-entries),
+  -- and the current of a configuration in a frame (def:chain-entries(i), (iii))
+  have _ := @Label.AreSmallOld.IsChainOf.eqOnInterior
+  have _ := @IsFrame.current_eq
   -- the third field at the new background is that of lem:third-link-identity (the last sentence of
   -- lem:cut-source), with the source `𝔧` in the fixed point, and the fixed point exists
   have _ := @Label.RChoice.ChainHyp.thirdLinkForm_eq_solution_chainLiftSource
@@ -854,6 +856,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @MinimiserConstants.exists_isChainNumbers_le_Cd'
   -- the data of the label at the new background are regular (lem:label-data-real(i)), third link
   have _ := @Label.IsSmallOld.exists_isRegularData_realLabelData
+  -- the numbers of the chain, small enough for one regular centre of its three links, and those of
+  -- the run at the same numbers of thm:minimiser, and the run data with both (eq:chain-constants)
+  have _ := @ZeroCouplingSetting.exists_eventually_chainRunConstants
+  have _ := @PreCouplingConstants.eventually_exists_isWLRun_hasChainNumbers
   -- the data of the label in the components are those of the recursion of def:label-data
   have _ := @Label.ChainCentre.HasLabelData.exists_arguments
   -- the members of the chain on a domain (prop:chain-domains): minimal for their averages, the data
