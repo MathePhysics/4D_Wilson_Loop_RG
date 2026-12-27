@@ -703,7 +703,7 @@ theorem coreAttachments : True := by
   have _ := @Label.IsBoxPairCentreAt.boxPairReferenceAt_eq_boxReferenceData
   -- the last stage and `U^♮_0` away from the old region are a pair of lem:two-minimisers(ii)
   -- (prop:last-tests, prop:wilson-terms)
-  have _ := @Label.IsSmallOld.LastStageReference.exists_isTwoMinimisersSetting
+  have _ := @HasSupportMovedMinimiser.exists_isTwoMinimisersSetting_realLabelConfig
   trivial
 
 end CoreLean.WilsonLoop
