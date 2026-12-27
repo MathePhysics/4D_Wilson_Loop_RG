@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
 
 /-!
 # The Taylor remainder of an analytic function
@@ -18,6 +19,8 @@ the iterated derivatives (`HasFPowerSeriesOnBall.factorial_smul`).
   `O(‖y‖ ^ n)`.
 * `AnalyticAt.isBigO_sub_taylor_two`: the case `n = 3`,
   `f (x + y) - f x - Df(x) y - ½ D²f(x)(y, y) = O(‖y‖³)`.
+* `AnalyticAt.isBigO_norm_sub_pow`: an analytic function vanishing to the order `n` at `x`
+  (`VanishesToOrder`) is `O(‖y - x‖ ^ n)`.
 
 ## Implementation notes
 
@@ -71,3 +74,17 @@ theorem AnalyticAt.isBigO_sub_taylor_two (hf : AnalyticAt 𝕜 f x) :
     iteratedFDeriv_zero_apply, iteratedFDeriv_one_apply, iteratedFDeriv_two_apply,
     Nat.cast_ofNat]
   abel
+
+/-- **An analytic function vanishing to the order `n` is `O(‖y - x‖ ^ n)`**: if `f` is analytic at
+`x` and its derivatives of order less than `n` vanish at `x`, then `f y = O(‖y - x‖ ^ n)` as
+`y → x`; its Taylor polynomial of degree `n - 1` vanishes
+(`AnalyticAt.isBigO_sub_sum_iteratedFDeriv`). -/
+theorem AnalyticAt.isBigO_norm_sub_pow (hf : AnalyticAt 𝕜 f x) {n : ℕ}
+    (h : VanishesToOrder 𝕜 f x n) : f =O[𝓝 x] fun y ↦ ‖y - x‖ ^ n := by
+  have h0 : (fun y ↦ f (x + y)) =O[𝓝 0] fun y ↦ ‖y‖ ^ n := by
+    refine (hf.isBigO_sub_sum_iteratedFDeriv n).congr_left fun y ↦ ?_
+    rw [sum_eq_zero fun k hk ↦ by rw [h.iteratedFDeriv_eq_zero (mem_range.1 hk)]; simp, sub_zero]
+  have ht : Tendsto (fun y ↦ y - x) (𝓝 x) (𝓝 0) := by
+    simpa using (tendsto_id (x := 𝓝 x)).sub_const x
+  refine (h0.comp_tendsto ht).congr_left fun y ↦ ?_
+  simp

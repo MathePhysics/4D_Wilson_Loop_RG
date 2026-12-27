@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Cluster.LimitGas
 public import CoreLean.WilsonLoop.Cluster.TreeGraph
 public import CoreLean.WilsonLoop.Cluster.Ursell
 public import CoreLean.WilsonLoop.Core.ActionFluctuation
+public import CoreLean.WilsonLoop.Core.ActionFluctuationChart
 public import CoreLean.WilsonLoop.Core.ActionFluctuationExpansion
 public import CoreLean.WilsonLoop.Core.ActionFluctuationField
 public import CoreLean.WilsonLoop.Core.ActivityAnalytic

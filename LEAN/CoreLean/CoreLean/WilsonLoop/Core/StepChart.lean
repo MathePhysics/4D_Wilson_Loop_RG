@@ -288,7 +288,7 @@ theorem IsUniform.exists_chartAt_of_isMinimal (hK : K.IsUniform hG L) (hSL : S.L
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ (K.stepBlockSize L) n V ε₁) (hn : n + 1 ≤ S.k)
     (hε₁ : ε₁ ≤ a₁v) (ha : max B₃ 0 * ε₁ ≤ K.a) {U : GField G S.size}
     (hU : IsMinimal hr D Finset.univ hG a₀v V (SupportField.restrict Finset.univ U)) :
-    ∃ hm : K.m ≤ e, K.ChartAt hG (oldSeq (reblockOf D.toSeqDom K.m hm) n)
+    ∃ hm : K.m ≤ D.toSeqDom.mM, K.ChartAt hG (oldSeq (reblockOf D.toSeqDom K.m hm) n)
       (U.toConfig.cast D.size_eq_N0) (max B₃ 0 * ε₁) := by
   have hα : 0 ≤ max B₃ 0 * ε₁ := hset.max_mul_nonneg
   have hreg := (restrict_univ_mem_regularFields_iff hG hα U).1
@@ -304,7 +304,7 @@ rule, which is minimal (`IsStepSetting.isMinimal_stepBackgroundField`). -/
 theorem IsUniform.exists_chartAt_stepBackground (hK : K.IsUniform hG L) (hSL : S.L = L)
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ (K.stepBlockSize L) n V ε₁) (hn : n + 1 ≤ S.k)
     (hε₁ : ε₁ ≤ a₁v) (ha : max B₃ 0 * ε₁ ≤ K.a) (𝔱 : TransportRule G S) :
-    ∃ hm : K.m ≤ e, K.ChartAt hG (oldSeq (reblockOf D.toSeqDom K.m hm) n)
+    ∃ hm : K.m ≤ D.toSeqDom.mM, K.ChartAt hG (oldSeq (reblockOf D.toSeqDom K.m hm) n)
       ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast D.size_eq_N0) (max B₃ 0 * ε₁) :=
   hK.exists_chartAt_of_isMinimal hSL hset hn hε₁ ha
     (hset.isMinimal_stepBackgroundField (hSL ▸ K.le_stepBlockSize L) hε₁ 𝔱)
