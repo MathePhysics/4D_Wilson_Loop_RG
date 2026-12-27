@@ -14,16 +14,17 @@ step, with no sign condition on `B₃`, and shows that the functions do not depe
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.CoordSetting.IsStepAt.stepGaugeFixingPointTerm_eq`: the functions of the
+* `CoreLean.RetainedUnit.CoordSetting.IsStepAt.stepGaugeFixingPointTerm_eq`: the functions of the
   points are the same at all the settings of the step at a field, of the same radius
   (upstream's `gaugeY_eq_W`).
 * `CoreLean.WilsonLoop.DomainSeq.exists_isStepAt_stepBackground`: there is a number `a > 0`,
   depending on `L`, `G` and `r` only, such that in the setting of a step with `L ≤ M_c` and
   `max(B₃, 0) ε₁ ≤ a` there is a setting of the step at the background, of the radius
   `r_0(r_G/(16L))`.
-* `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isUnitFormSetting_of_isStepAt`: such a setting is
-  a setting of our coordinates of the unit lattice (`IsStepSetting.isUnitFormSetting` with
-  `max(B₃, 0)` in place of `B₃ ≥ 0`).
+* `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isUnitFormSetting_of_max_mul_le`: a setting with
+  the coarse bonds `𝖼(𝒪)` and the reference configuration `V^{(n)} = M^n(U_{n+1})` is a setting of
+  our coordinates of the unit lattice (`IsStepSetting.isUnitFormSetting` with `max(B₃, 0)` in
+  place of `B₃ ≥ 0`, and no `ε₁ ≤ a^v_1`).
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.sum_stepGaugeFixingPointTerm_of_isStepAt`: at such
   a setting the functions of the points sum to the gauge fixing below the radius `r_*`.
 
@@ -45,15 +46,16 @@ namespace CoreLean.WilsonLoop
 
 variable {N : ℕ}
 
-open _root_.CoreLean.GaugeGroup RetainedUnit SequenceAverages Lattices
+open _root_.CoreLean.GaugeGroup RetainedUnit RetainedGauge SequenceAverages Lattices
 
 /-- **The functions of the points are the same at all the settings of the step at a field**:
 upstream's `gaugeY` reads a setting through its bonds, its radius and its reference configuration
 only (`gaugeY_eq_W`), and these are the same at two settings of the step at the same field
-(`CoordSetting.IsStepAt`). -/
-theorem CoordSetting.IsStepAt.stepGaugeFixingPointTerm_eq [NeZero N] {G : GaugeGroup N}
-    {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} [NeZero R]
-    {hG : G.LieInput} {n : ℕ} {hn : n + 1 ≤ S.k} {rM : ℝ}
+(`CoordSetting.IsStepAt`).  So `G_y` of `lem:remainder-local` does not depend on the setting
+chosen by `DomainSeq.exists_isStepAt_stepBackground`. -/
+theorem _root_.CoreLean.RetainedUnit.CoordSetting.IsStepAt.stepGaugeFixingPointTerm_eq [NeZero N]
+    {G : GaugeGroup N} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R}
+    [NeZero R] {hG : G.LieInput} {n : ℕ} {hn : n + 1 ≤ S.k} {rM : ℝ}
     {U : Config N (SequenceAverages.N0 D.toSeqDom)}
     {σ σ' : CoordSetting G (r0 (hS D.toSeqDom) rM) (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n}
     (hσ : σ.IsStepAt D.toSeqDom U) (hσ' : σ'.IsStepAt D.toSeqDom U) :
@@ -70,26 +72,32 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : 
   {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
   {hG : G.LieInput} {a₀v a₁v B₃ ε₁ : ℝ} {Mc n : ℕ} {hn : n + 1 ≤ S.k} {V : Data G S}
 
-/-- **A setting of upstream's coordinates at the background of a step is one of ours** (Core,
-`def:unit-form`, `prop:unit-linearising`(iv)): in the setting of a step with `L ≤ M_c` and
-`max(B₃, 0) ε₁ ≤ c₂`, a setting `σ` of the step at the background `U_{n+1}`, of the radius
-`r_0(r_G/(16L))`, is a setting of our coordinates of the unit lattice.  The background lies in
-`𝔘(max(B₃, 0) ε₁)` (`IsStepSetting.mem_regularFields_max_stepBackgroundField`), so this is
-`isUnitFormSetting_of_hasSmallPlaquettes`; `IsStepSetting.isUnitFormSetting` is the case
-`B₃ ≥ 0`. -/
-theorem IsStepSetting.isUnitFormSetting_of_isStepAt
+/-- **A setting of upstream's coordinates at the background of a step is one of ours, for all
+`B₃`** (Core, `def:unit-form`, `def:coordinate-setting`, `prop:unit-linearising`(iv)): in the
+setting of a step with `L ≤ M_c` and `max(B₃, 0) ε₁ ≤ c₂`, for every transport rule, a setting
+`σ` of upstream's coordinates of the radius `r_0(r_G/(16L))` whose coarse bonds are `𝖼(𝒪)` and
+whose reference configuration is upstream's `V^{(n)} = M^n(U_{n+1})` (`averaged`) is a setting of
+our coordinates of the unit lattice; the settings of the step at the background
+(`CoordSetting.IsStepAt`) are such.  The background lies in `𝔘(max(B₃, 0) ε₁)`
+(`IsStepSetting.mem_regularFields_max_stepBackgroundField`), so this is
+`isUnitFormSetting_of_hasSmallPlaquettes`.  `IsStepSetting.isUnitFormSetting` is the case
+`B₃ ≥ 0`, `ε₁ ≤ a^v_1`. -/
+theorem IsStepSetting.isUnitFormSetting_of_max_mul_le
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc)
     (hc : max B₃ 0 * ε₁ ≤ regAvgSmallConst G r S.L) (𝔱 : TransportRule G S)
-    {σ : CoordSetting G (r0 (hS D.toSeqDom) (avgHoloRadius r D.toSeqDom.L)) (hS D.toSeqDom)
-      D.toSeqDom.mT D.toSeqDom.k n}
-    (hσ : σ.IsStepAt D.toSeqDom ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast D.size_eq_N0)) :
+    (hn : n + 1 ≤ S.k)
+    (σ : CoordSetting G (r0 (hS D.toSeqDom) (avgHoloRadius r D.toSeqDom.L)) (hS D.toSeqDom)
+      D.toSeqDom.mT D.toSeqDom.k n)
+    (hcset : ∀ c, c ∈ σ.cset ↔ c ∈ cO D.toSeqDom n)
+    (hVref : σ.Vref =
+      averaged D.toSeqDom ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast D.size_eq_N0) n) :
     σ.IsUnitFormSetting hn r
       ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast (D.size_eq_N0_oldSeq n))
       ((D.stepCoordinateSets n hn).cast D.toSeqDom_L.symm (D.cellNum_eq_nn hn)) :=
   D.isUnitFormSetting_of_hasSmallPlaquettes hr (hset.two_mul_L_le hLMc) hset.max_mul_nonneg hc
     (.of_restrict_mem_regularFields_univ hG hset.max_mul_nonneg
       (hset.mem_regularFields_max_stepBackgroundField hLMc 𝔱) (by omega))
-    hn σ hσ.mem_cset_iff hσ.Vref_eq
+    hn σ hcset hVref
 
 variable (G) in
 /-- **The setting of the step at the background** (Core, `prop:unit-linearising`(iv), the step;
@@ -137,8 +145,8 @@ theorem IsStepSetting.sum_stepGaugeFixingPointTerm_of_isStepAt
         D.stepGaugeFixingPointTerm hG hn σ g y (fun b ↦ LieSpace.toLieC hG (A b)) =
       (D.stepGaugeFixing hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V g A : ℂ) :=
   hset.sum_stepGaugeFixingPointTerm_of_le_radius hLMc hε₁ hsmall hcs
-    (hset.isUnitFormSetting_of_isStepAt hLMc
-      (by linarith [hset.max_mul_nonneg]) _ hσ) hσ.mem_bset_iff hg A hA
+    (hset.isUnitFormSetting_of_max_mul_le hLMc (by linarith [hset.max_mul_nonneg]) _ hn σ
+      hσ.mem_cset_iff hσ.Vref_eq) hσ.mem_bset_iff hg A hA
 
 end DomainSeq
 

@@ -382,17 +382,31 @@ function `G_y = stepGaugeFixingPointTerm σ 1 y` of every point `y` is holomorph
 `‖A‖_∞ < ρ` and bounded there by `3 L⁴`.
 
 The order of the binders records that `ρ` does not depend on `a^v_0, a^v_1, B₃` nor on the block
-size.  Stated, not proved.  It is to be discharged by upstream's `CoreLean.RetainedUnit.gaugeY_Y`
-(`RemGaugeY.lean`, sorry-free): holomorphy and the bound `3 (2h + 1)⁴ = 3 L⁴` of `gaugeY` at
-`(1 + 2L³C_b) ‖gA‖ < a_7` and `(1 + 2L³C_b) ‖gA‖ + 2L³ C_ul ((1 + 2L³C_b) ‖gA‖)² ≤ c'`, at a
-background admissible on a set containing the ball about `y`; its constants `c, C_b, c'` are
-chosen before the sequence, from `G`, `h = (L - 1)/2` and `r_M = r_G/(16L)` only, so that `ρ` is
-uniform in `M`.  The admissibility is that of the background of the step on the walk sequence
-(`IsStepSetting.walkConfig_admissible_stepBackground_reblock`, the sequence `D.toSeqDom` regarded
-with the block size `M/L`, once `M_c ≥ L·M_walk` for constants of the walks with
-`LocalisationWalkConstants.AdmitsBackground`, `exists_admitsBackground`), with `ε₁ ≤ ε₀` for its
-smallness.  The ball of `gaugeY_Y` is the open ball of the radius `(M/L) a_n / 2` about the point of
-`y` at the walk sequence, which lies in `Y_y` (`mem_unionSites_gaugeFixingCubes_of_dist_lt`).
+size.  Stated, not proved.
+
+**The route.**  Off `Γ_{n+1}` the function is `0`.  On `Γ_{n+1}` it is upstream's
+`CoreLean.RetainedUnit.gaugeY_Y` (`RemGaugeY.lean`, sorry-free): holomorphy and the bound
+`3 (2h + 1)⁴ = 3 L⁴` of `gaugeY` at `(1 + 2L³C_b) ‖gA‖ < a_7` and
+`(1 + 2L³C_b) ‖gA‖ + 2L³ C_ul ((1 + 2L³C_b) ‖gA‖)² ≤ c'`, at a configuration whose quadruple is
+admissible for a family `𝔔` of the walk sequence with `𝔔 q 0 ⊆ QSmall G c 9 q`, on a set `Ys`
+containing the ball of the radius `(M/L) a_n / 2` about `y`.  Its constants `c, C_b, c'` are chosen
+before the sequence, from `G`, `h = (L - 1)/2` and `r_M = r_G/(16L)` only, so that `ρ`, chosen
+from them, `a_7` and `C_ul`, is uniform in `M`; `‖lieCForm A‖ = ‖A‖` transfers the polydisc.
+* *The admissibility.*  That of the background of the step for the walks of the sequence regarded
+  with the block size `M/L` (`IsStepSetting.walkConfig_admissible_stepBackground_reblock`, for
+  constants `W` of the walks with `LocalisationWalkConstants.AdmitsBackground`), on `Ys = univ`,
+  so that the ball condition is void.
+* *The order of the constants.*  The threshold `c` of `gaugeY_Y` depends on `r_M`, hence on `r`,
+  while the constants `W` of the walks enter `M_c` (through `L·M_walk ≤ M`) and are chosen before
+  `r`.  So fix `W` with `w ≥ max(w₀, 3)` before `r` (`w₀` of `exists_admitsBackground`), and after
+  `r` shrink `W.cE` to `min(W.cE, c)`: `walkBlock` does not read `cE`, and the cutoff of
+  `exists_admitsBackground` for the shrunk constants goes into `ε₀`.  Alternatively use the family
+  with `𝔔 q 0 = QSmall G c 9 q` directly, since `gaugeY_Y` reads only `Φ ∈ 𝔔 q 0` on one cube.
+* *The sign of `B₃`.*  The reblocked admissibility asks `0 ≤ B₃` and `ε₁ ≤ a^v_1`, while the
+  statement is for all `B₃`: for `B₃ < 0` use the regularity with `max(B₃, 0) ε₁`
+  (`IsStepSetting.mem_regularFields_max_stepBackgroundField`), which the reblocked lemma does not
+  take yet; `ε₁ ≤ ε₀` gives `ε₁ ≤ a^v_1`.
+
 Upstream's unions `yUnion` are not used: their cells `StepCubes.ballCells` are always `2⁴`, in
 general more than the cubes of `Y_y`. -/
 theorem exists_analyticOnNhd_and_norm_le_stepGaugeFixingPointTerm [ConnectedSpace G.carrier]
@@ -408,8 +422,7 @@ theorem exists_analyticOnNhd_and_norm_le_stepGaugeFixingPointTerm [ConnectedSpac
           ((D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V).cast D.size_eq_N0) →
         ∀ y, AnalyticOnNhd ℂ (D.stepGaugeFixingPointTerm hG hn σ 1 y) (Metric.ball 0 ρ) ∧
           ∀ A ∈ Metric.ball 0 ρ, ‖D.stepGaugeFixingPointTerm hG hn σ 1 y A‖ ≤ 3 * (L : ℝ) ^ 4 := by
-  -- the ball about the point of `y` lies in `Y_y`, and the background is admissible on the walks
-  have _ := @DomainSeq.mem_unionSites_gaugeFixingCubes_of_dist_lt
+  -- the background is admissible for the walks, and `gaugeY_Y` applies (see the route)
   have _ := @DomainSeq.IsStepSetting.walkConfig_admissible_stepBackground_reblock
   sorry
 
@@ -445,7 +458,8 @@ theorem dependsOn_stepGaugeFixingPointTerm {S : Scales} {e : ℕ} {he : e ≤ S.
       have : S.L = 2 * hS D.toSeqDom + 1 := hL
       omega)
   simp only [stepGaugeFixingPointTerm, gaugeY_eq_W]
-  refine gaugeYW_congr_of_dinf_le D.toSeqDom (by simp; omega) _ _ _ _ _ _ fun ν z h₁ h₂ ↦ ?_
+  refine gaugeYW_congr_of_dinf_le D.toSeqDom (by simp; omega) _ _ _ _ _ (fun _ _ _ _ ↦ rfl)
+    fun ν z h₁ h₂ ↦ ?_
   rw [Form1.cast_apply_eq, Form1.cast_apply_eq]
   by_cases hb : (ν, Site.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) z) ∈
       (D.stepCoordinateSets n hn).starBonds
