@@ -170,15 +170,8 @@ the fields `B' = 0`, `B = 0` satisfy them, for every bound `ε ≥ 0` of the pla
 test does not vanish the data `D_h` formed with `F` are regular with the constant `a_⋆`. -/
 theorem isRealFields_one {ε : ℝ} (hε : 0 ≤ ε) (hεh : 𝔫.ε (P.oldOrder n) ≠ ⊤) {F : Data G C.toScales}
     (hF : ℓ.boxHalfFactorAt P X 𝔫 F ≠ 0) :
-    hX.IsRealFields hL 𝔫 ε 1 F 0 fun _ _ _ ↦ 0 where
-  plaqSmallOn p _ := (congrArg NNReal.toReal (plaqDev_one p)).trans_le hε
-  box _ _ _ _ := ⟨G.zero_mem_lie, norm_zero.trans_le (P.δ'_pos n).le⟩
-  norm_coord_le m hm := by
-    have : (StageCoordinates.toForms (fun _ _ _ ↦ 0 :
-        ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG)) m hm = 0 := map_zero _
-    rw [this]
-    exact norm_zero.trans_le (P.δ'_pos _).le
-  isRegularData := by
+    hX.IsRealFields hL 𝔫 ε 1 F 0 fun _ _ _ ↦ 0 :=
+  hX.isRealFields_one_of_isRegularData hL 𝔫 hε <| by
     refine hX.isRegularData_boxHalfData_of_boxHalfFactor_ne_zero hL hεh (R := 1) (W₀ := F)
       (fun _ _ _ _ ↦ rfl) ?_
     rwa [boxHalfFactor_eq_boxHalfFactorAt, hX.boxGaugedData_eq_self hL fun _ _ _ _ ↦ rfl]

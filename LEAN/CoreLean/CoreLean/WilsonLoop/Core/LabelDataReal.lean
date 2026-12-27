@@ -23,6 +23,11 @@ proved with another constant in `Core/LabelDataRegular.lean`.
 * `CoreLean.WilsonLoop.Label.oldFarSites`: the set `𝖷_⋆` of (ii).
 * `CoreLean.WilsonLoop.Label.IsSmallOld.IsRealFields`: the hypotheses of the lemma on the fields.
 
+## Main statements
+
+* `CoreLean.WilsonLoop.Label.IsSmallOld.isRealFields_one_of_isRegularData`: they hold at `V = 1`,
+  `B' = 0`, `B = 0` and a field `F` whose data `D_h` are regular.
+
 ## Implementation notes
 
 * **The numbers.**  The Core gives `t_X` explicitly, with constants which depend on `L` and `G`.
@@ -148,6 +153,20 @@ structure IsRealFields (ε : ℝ) (V : GField G (C.cellNum n)) (F : Data G C.toS
   `a_⋆`. -/
   isRegularData : IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
     (ℓ.boxHalfData P X F) P.aStar
+
+/-- **The fields `V = 1`, `B' = 0`, `B = 0`** and a field `F` of the label whose data `D_h` are
+regular have the bounds of `lem:label-data-real` (Core), for every bound `ε ≥ 0` of the plaquettes.
+The proof of `lem:old-region-factor` takes them at `χ_{h,1/2}(F) ≠ 0`. -/
+theorem isRealFields_one_of_isRegularData {ε : ℝ} (hε : 0 ≤ ε) {F : Data G C.toScales}
+    (hF : IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+      (ℓ.boxHalfData P X F) P.aStar) :
+    hX.IsRealFields hL 𝔫 ε 1 F (fun _ _ ↦ 0) (fun _ _ ↦ 0) where
+  plaqSmallOn p _ := (congrArg NNReal.toReal (plaqDev_one p)).trans_le hε
+  box _ _ _ _ := ⟨G.zero_mem_lie, norm_zero.trans_le (P.δ'_pos n).le⟩
+  norm_coord_le m hm := by
+    rw [show StageCoordinates.toForms (fun _ _ ↦ 0) m hm = 0 from map_zero _, norm_zero]
+    exact (P.δ'_pos _).le
+  isRegularData := hF
 
 end IsSmallOld
 
