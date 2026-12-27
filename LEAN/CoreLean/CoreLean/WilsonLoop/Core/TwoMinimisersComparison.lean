@@ -101,7 +101,8 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : �
 
 /-- **The numbers of `lem:two-minimisers`(ii) with a larger `C_s`** (Core): the threshold `a_∘`
 decreases so that `C_s a_∘` stays, as the comparison allows
-(`MinimiserConstants.TwoMinimisersComparison.withCs`).  The rate does not change. -/
+(`MinimiserConstants.TwoMinimisersComparison.withCs`).  So `(Q.withCs c).Cs` is a number at least
+the `C_s` of the Core, with the same room `C_s a_∘`.  The rate and `C_c` do not change. -/
 def LocalisedBackgroundConstants.withCs (Q : LocalisedBackgroundConstants) (c : ℝ) :
     LocalisedBackgroundConstants :=
   { Q with
@@ -109,6 +110,28 @@ def LocalisedBackgroundConstants.withCs (Q : LocalisedBackgroundConstants) (c : 
     aCirc := Q.Cs * Q.aCirc / max Q.Cs c
     aCirc_pos := div_pos (mul_pos Q.Cs_pos Q.aCirc_pos) (Q.Cs_pos.trans_le (le_max_left _ _))
     one_le_Cs := Q.one_le_Cs.trans (le_max_left _ _) }
+
+namespace LocalisedBackgroundConstants
+
+variable (Q : LocalisedBackgroundConstants) (c : ℝ)
+
+@[simp]
+theorem withCs_Cs : (Q.withCs c).Cs = max Q.Cs c :=
+  rfl
+
+@[simp]
+theorem withCs_Cc : (Q.withCs c).Cc = Q.Cc :=
+  rfl
+
+@[simp]
+theorem withCs_δ₂ : (Q.withCs c).δ₂ = Q.δ₂ :=
+  rfl
+
+/-- The room `C_s a_∘` of `lem:two-minimisers`(ii) (Core) stays. -/
+theorem Cs_mul_aCirc_withCs : (Q.withCs c).Cs * (Q.withCs c).aCirc = Q.Cs * Q.aCirc :=
+  mul_div_cancel₀ _ (Q.Cs_pos.trans_le (le_max_left _ _)).ne'
+
+end LocalisedBackgroundConstants
 
 namespace MinimiserConstants
 
@@ -188,7 +211,7 @@ theorem TwoMinimisersComparison.withCs {K : MinimiserConstants G r L} {hr : G.Is
     {hG : G.LieInput} {eMc : ℕ} {Kd : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants}
     (h : K.TwoMinimisersComparison hr hG eMc Kd Q) (c : ℝ) :
     K.TwoMinimisersComparison hr hG eMc Kd (Q.withCs c) :=
-  h.mono le_rfl (mul_div_cancel₀ _ (Q.Cs_pos.trans_le (le_max_left _ _)).ne').le le_rfl
+  h.mono le_rfl (Q.Cs_mul_aCirc_withCs c).le le_rfl
 
 /-- **The numbers of `lem:two-minimisers`(ii)** (Core): for a compact connected group, the numbers
 `K` of `thm:minimiser` beyond some thresholds have numbers `Kd` of `thm:background-field` and a

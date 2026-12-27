@@ -125,8 +125,9 @@ theorem HasSupportMovedMinimiser.exists_isWilsonPartNear [ConnectedSpace G.carri
   have h16 := hsm.pow_mul_le
   have h5 := hsm.pow_mul_R_le
   have hεM : ε ≤ (C.M : ℝ) ^ 16 * ε := le_mul_of_one_le_left hε.le (one_le_pow₀ hM)
-  obtain ⟨h₁, h₂, h₃, h₄⟩ := by
-    simpa only [le_min_iff] using le_refl (min c₁₀'' (min c₂ (min cR (2 * a / 5))))
+  obtain ⟨h₁, h₂₃₄⟩ := le_min_iff.1 (le_refl (min c₁₀'' (min c₂ (min cR (2 * a / 5)))))
+  obtain ⟨h₂, h₃₄⟩ := le_min_iff.1 h₂₃₄
+  obtain ⟨h₃, h₄⟩ := le_min_iff.1 h₃₄
   obtain ⟨k₁, k₂, k₃, k₄⟩ := by simpa only [le_min_iff] using hsm.box_le
   have hεa : ε ≤ 2 * a := by linarith
   have hεbox : ε ≤ C₂₄ * (C.M : ℝ) ^ 7 * ε :=

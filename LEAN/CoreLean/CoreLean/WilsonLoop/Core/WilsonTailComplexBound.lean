@@ -162,8 +162,9 @@ theorem exists_wilsonTailComplexBound_le (a : AdmissibleConstants) {L : ℕ}
       Real.rpow_mul_natCast hx₀.le, Real.rpow_two]
 
 /-- **The conditions of the first bracket on the couplings, for `γ` small** (Core,
-`eq:cascade-factor-bounds`, the third bound, `lem:wilson-tail`), for the depth of `def:admissible`
-and decrements of `g_i⁻²` of at most `b`. -/
+`eq:cascade-factor-bounds`, `lem:wilson-tail`), for the depth of `def:admissible` and decrements of
+`g_i⁻²` of at most `b`.  The first is the third bound of `eq:cascade-factor-bounds` at `l = n`, for
+every `n ≤ k`. -/
 theorem eventually_wilsonTail_couplings (a : AdmissibleConstants) {L : ℕ}
     (hL : 1 < L) (b : ℝ) :
     ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →

@@ -28,6 +28,8 @@ a factor `L²`.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.exists_isLayerPairOver_of_mem_layerPairSpace`: a pair of the space
+  `𝔘̃^c_j(X; α̃₀, α̃₁)` is a pair over a gauge field.
 * `CoreLean.WilsonLoop.exists_isMoveOn_fieldAverage_bondCells`: `M^n(e^{ia₀A}U)` is a move of
   `M^n(U)`, for a form and plaquettes which are small on the blocks of the bonds.
 * `CoreLean.WilsonLoop.DomainSeq.plaqDev_le_of_forall_mem_layerOf`,
@@ -43,7 +45,8 @@ a factor `L²`.
 
 ## References
 
-* Core, `def:evaluation-pairs`, `lem:real-point`, `prop:relative-average-order`(vi),
+* Core, `def:evaluation-pairs`, `def:pair-space-layers`, `lem:real-point`,
+  `prop:relative-average-order`(vi),
   `prop:regular-averages`(ii), `lem:layer-bonds`, `lem:two-minimisers`(i),
   `lem:wilson-configurations`.
 -/
@@ -77,6 +80,26 @@ def IsLayerPairOver (C : CubeSystem) (G : GaugeGroup N) (Ω : ℕ → Finset (Si
   ∃ (βd Br : ℝ) (bd : LayerBounds) (A' : Form1 N C.size) (F : SecondEntryForms N C.size),
     IsLayerPairRep C G βd Br Ω n bd q U A' F ∧ (∀ m ≤ n, bd.plaq m ≤ α m) ∧
       ∀ m ≤ n, bd.form m ≤ τ m
+
+/-- **The gauge field of a representation** (Core, `def:evaluation-pairs`): a pair with a
+representation with the real part `U` and the bounds `bd` is a pair over `U`, with these bounds. -/
+theorem IsLayerPairRep.isLayerPairOver {C : CubeSystem} {Ω : ℕ → Finset (Site C.size)} {n : ℕ}
+    {βd Br : ℝ} {bd : LayerBounds} {X : Finset (Site C.size)} {U : SupportField G X}
+    {q : PairOn N X} {A' : Form1 N C.size} {F : SecondEntryForms N C.size}
+    (h : IsLayerPairRep C G βd Br Ω n bd q U A' F) :
+    IsLayerPairOver C G Ω n bd.plaq bd.form U q :=
+  ⟨βd, Br, bd, A', F, h, fun _ _ ↦ le_rfl, fun _ _ ↦ le_rfl⟩
+
+/-- **A pair of the space of several scales lies over a gauge field** (Core,
+`def:pair-space-layers`), with the bounds `c_{j,m} α_{0,m}` of its plaquettes and `c_{j,m} α_{1,m}`
+of its form. -/
+theorem exists_isLayerPairOver_of_mem_layerPairSpace [NeZero N] {C : CubeSystem}
+    {P : PairSpaceParams N C G} {Ω : ℕ → Finset (Site C.size)} {j : ℕ} {X : Finset (Site C.size)}
+    {α₀ α₁ : ℕ → ℝ} {q : PairOn N X} (hq : q ∈ layerPairSpace P Ω j X α₀ α₁) :
+    ∃ U : SupportField G X, IsLayerPairOver C G Ω j (fun m ↦ layerFactor P.β j m * α₀ m)
+      (fun m ↦ layerFactor P.β j m * α₁ m) U q := by
+  obtain ⟨U, A', F, h⟩ := hq
+  exact ⟨U, h.isLayerPairOver⟩
 
 /-- Larger bounds of the plaquettes and of the form. -/
 theorem IsLayerPairOver.mono {C : CubeSystem} {Ω : ℕ → Finset (Site C.size)} {n : ℕ}

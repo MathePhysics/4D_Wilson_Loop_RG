@@ -404,7 +404,8 @@ theorem IsWilsonTailNumbers.mono {K : MinimiserConstants G r L} {Q : LocalisedBa
   { h with Cs_le := hC.trans h.Cs_le, two_mul_B₃_mul_le := h.two_mul_B₃_mul_le.trans hc }
 
 /-- **The thresholds at smaller regularity parameters** (Core, `lem:wilson-tail`): they hold at
-`0 ≤ a' ≤ a` and `b' ≤ b` if they hold at `a` and `b`. -/
+`0 ≤ a' ≤ a` and `b' ≤ b` if they hold at `a` and `b`. Both the regularity `a_⋆` and the size `b₀`
+of the difference of the data become smaller. -/
 theorem IsWilsonTailNumbers.mono_aStar {K : MinimiserConstants G r L}
     {Q : LocalisedBackgroundConstants} {Kd : BackgroundFieldNumbers} {eMc M₁ : ℕ}
     {Cs cs a b a' b' : ℝ} (h : K.IsWilsonTailNumbers Q Kd C eMc M₁ Cs cs a b) (ha₀ : 0 ≤ a')
