@@ -1615,6 +1615,7 @@ public import CoreLean.WilsonLoop.Core.SpaceStabilityII
 public import CoreLean.WilsonLoop.Core.SpacingRatio
 public import CoreLean.WilsonLoop.Core.SpacingsWeightedDistance
 public import CoreLean.WilsonLoop.Core.StageAverageGauge
+public import CoreLean.WilsonLoop.Core.StageBoundaryRegion
 public import CoreLean.WilsonLoop.Core.StageCascade
 public import CoreLean.WilsonLoop.Core.StageCascadeStep
 public import CoreLean.WilsonLoop.Core.StageCellGauge
