@@ -408,6 +408,7 @@ public import CoreLean.WilsonLoop.Core.ComplexMinimiserNear
 public import CoreLean.WilsonLoop.Core.ComplexMove
 public import CoreLean.WilsonLoop.Core.ComplexSecondOrderForm
 public import CoreLean.WilsonLoop.Core.ComplexStageData
+public import CoreLean.WilsonLoop.Core.ComponentBody
 public import CoreLean.WilsonLoop.Core.ComponentCubes
 public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.ComponentField
@@ -2106,6 +2107,7 @@ public import CoreLean.WilsonLoop.Core.WeightedActionGradient
 public import CoreLean.WilsonLoop.Core.WeightedDistancePaths
 public import CoreLean.WilsonLoop.Core.WeightedPairingStar
 public import CoreLean.WilsonLoop.Core.WeightedPotentials
+public import CoreLean.WilsonLoop.Core.WilsonPart
 public import CoreLean.WilsonLoop.Core.WindowCosetTerm
 public import CoreLean.WilsonLoop.Core.WindowIdentity
 public import CoreLean.WilsonLoop.Core.WindowLevelLift
