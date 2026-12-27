@@ -2,14 +2,11 @@ module
 
 public import CoreLean.WilsonLoop.Core.AxialMinimiser
 public import CoreLean.WilsonLoop.Core.BackgroundBaseBridge
-public import CoreLean.WilsonLoop.Core.ComparisonNumbers
+public import CoreLean.WilsonLoop.Core.ComparisonBounds
 public import CoreLean.WilsonLoop.Core.DeterminingSetBridge
-public import CoreLean.WilsonLoop.Core.LinearAverageOne
 public import CoreLean.WilsonLoop.Core.MeanChainsRegular
 public import CoreLean.WilsonLoop.Core.MinimiserComparison
 public import CoreLean.WilsonLoop.Core.MinimiserLocality
-public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
-public import CoreLean.WilsonLoop.Core.SmallerSupport
 
 /-!
 # The second minimiser at real data — `prop:comparison`(ii), (iii)
@@ -27,7 +24,7 @@ decay away from the bonds on which `B` does not vanish.
 
 * `CoreLean.WilsonLoop.IsComparisonMove hr hG D W V a₀ δ C C' B H hH w`: the form `H` and the
   gauge transformation `w` move `V` to the minimal configuration of the data `e^{iB}M^j(V)` on `W`
-  in the axial gauge of `V`, with the bounds of `eq:comparison`.
+  in the axial gauge of `V`, with the second line of `eq:comparison`.
 * `CoreLean.WilsonLoop.DomainSeq.RowSplitLE`: seen from a site, `B` is at most `β₁` on the bonds
   nearer than `d`, and at most `β₂` on the others.
 
@@ -38,6 +35,10 @@ decay away from the bonds on which `B` does not vanish.
   comparison give such a move for every real `B` of the polydisc.
 * `CoreLean.WilsonLoop.ComparisonConstants.ComparesAt.exists_isComparisonMove`:
   **`prop:comparison`(ii), (iii) at real data**, wherever the proposition holds, at its numbers.
+* `exists_isComparisonMove_and_hasComparisonBounds`, in the namespaces
+  `CoreLean.WilsonLoop.IsRestrictionComparison` and
+  `CoreLean.WilsonLoop.ComparisonConstants.ComparesAt`: the same, with both lines of `eq:comparison`
+  for the one move.
 * `CoreLean.WilsonLoop.DomainSeq.retainedComparisonMoment_lieRows_le`: the second inequality of
   `eq:comparison`, `Σ_{c'} e^{-δd(y, c'_-)}‖B(c')‖ ≤ 8 c₁(½, δ) (β₁ + e^{-δd/2}β₂)`, if the bonds
   nearer than `d` have `‖B(c')‖ ≤ β₁` and the others `‖B(c')‖ ≤ β₂`.
@@ -57,6 +58,11 @@ decay away from the bonds on which `B` does not vanish.
   bonds near `x` (the proof of `lem:two-minimisers`(ii), and after `eq:old-tests-boundary`), by
   splitting the sum over the bonds.  The bounds of `IsComparisonMove` are stated in this form
   (`DomainSeq.RowSplitLE`), with the same constant; `size_le_of_rowDistGE` is the Core's form.
+* **The two lines of `eq:comparison`.**  `IsComparisonMove` has the second line, which its users
+  need, with the number `C` and no condition on `RM`.  The first line, the sum
+  `2B₆ ∑_{c'} e^{-δ₂ d(y, c'_-)}‖B(c')‖` at the full rate `δ₂`, is `HasComparisonBounds` at the rows
+  `D.lieRows hG B`; the second follows from it for `RM ≥ r₁(½, δ₂)`, in the proof of
+  `IsSupportedComparisonOn.isComparisonMove`.
 * **The orbit.**  `IsComparisonMove.isCritical_iff` is `thm:minimiser`(ii) on the support for the
   data `e^{iB}V'₀`; with `isAxialGaugeOf` it identifies the configuration with every critical
   configuration of the same data in the axial gauge of `U`, also with the minimiser at another
@@ -206,8 +212,12 @@ variable {D} [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r}
 `V'₀ = M^j(V)`: a form `H` with values in `𝔤` and a gauge transformation `w` such that
 `(e^{ia₀H}V)^w` (`GField.spacingMove`) is on `W` a minimal configuration for the data in the class
 `𝔘_W(a₀)`, is in the axial gauge of `V`, `w` is `1` at the sites of the layer `0`, and `H` and
-`w - id` satisfy `eq:comparison` and the bound of `lem:gauged-bound` with the numbers `C`, `C'` and
-the rate `δ`. -/
+`w - id` satisfy the second line of `eq:comparison` and the bound of `lem:gauged-bound` with the
+numbers `C`, `C'` and the rate `δ`.
+
+The first line of `eq:comparison`, the sum over the bonds at the full rate, is
+`HasComparisonBounds`; `IsRestrictionComparison.exists_isComparisonMove_and_hasComparisonBounds`
+gives both for one move. -/
 structure IsComparisonMove (hr : G.IsLogRadius r) (hG : G.LieInput) (D : DomainSeq S e he R)
     (W : Finset (Site S.size)) (V : GField G S.size) (a₀ δ C C' : ℝ)
     (B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG) (H : Form1 N S.size)
@@ -225,9 +235,9 @@ structure IsComparisonMove (hr : G.IsLogRadius r) (hG : G.LieInput) (D : DomainS
   averages are `1` at the points of the determining set, and at a point of the layer `0` the average
   is the value of `w`. -/
   gauge_eq_one : ∀ x ∉ D.Ω 1, w x = 1
-  /-- The bound `eq:comparison` of `H` (ii), at a site `x` with the centre `y` of its block: if
-  every bond `c'` of the layers has `‖B(c')‖ ≤ β₁`, or a weighted distance `≥ d` from `y` and
-  `‖B(c')‖ ≤ β₂` (`DomainSeq.RowSplitLE`), the left side is at most `C (β₁ + e^{-δd/2}β₂)`. -/
+  /-- The second line of `eq:comparison` for `H` (ii), at a site `x` with the centre `y` of its
+  block: if every bond `c'` of the layers has `‖B(c')‖ ≤ β₁`, or a weighted distance `≥ d` from `y`
+  and `‖B(c')‖ ≤ β₂` (`DomainSeq.RowSplitLE`), the left side is at most `C (β₁ + e^{-δd/2}β₂)`. -/
   size_le : ∀ (x : Site S.size) (β₁ d β₂ : ℝ), 0 ≤ β₁ → 0 ≤ β₂ →
     D.RowSplitLE B β₁ d β₂ (SmallFieldBlocks.bc D.toDomSeq x) →
     comparisonFieldSize V H (S.spacing (D.toDomSeq.sc x)) x ≤
@@ -272,7 +282,9 @@ end IsComparisonMove
 `2L ≤ RM` and `RM ≥ r₁(½, δ₂)`, over the restriction of `V` to a set `W` with the collar `2 a₁`, a
 minimal configuration, and a function `B` with values in `𝔤` and `‖B‖_∞ ≤ ρ`, the values `𝓗'(B)`
 and `w(B)` are the move to the minimal configuration of `e^{iB}V'₀` with the numbers
-`C = 16 B₆ c₁(½, δ₂)` and `C' = C_tm`. -/
+`C = 16 B₆ c₁(½, δ₂)` and `C' = C_tm`.  The second line of `eq:comparison` is derived here from the
+first, `IsSupportedComparisonOn.hasComparisonBounds`, which holds for the same form and gauge
+transformation. -/
 theorem _root_.CoreLean.RetainedVariational.IsSupportedComparisonOn.isComparisonMove
     {hG : G.LieInput} {W : Finset (Site S.size)} {V : GField G S.size} {Q : ComparisonConstants}
     {Ω : Set (Tor (ellT S.L S.mT))}
@@ -316,6 +328,8 @@ theorem _root_.CoreLean.RetainedVariational.IsSupportedComparisonOn.isComparison
   have hminU := hφ.minimalField _ hBt
   rw [← DomainSeq.toLayer_expMul, ← hUc, ← SupportField.toSupported_restrict] at hminU
   have hmin := (supportedMinimalField_toSupported_iff hr hRM hcoll hG ha₀ hc).1 hminU
+  -- the first line of `eq:comparison`, and the second from it
+  have hbds := hφ.hasComparisonBounds hBC
   have hbd : ∀ (x : Site S.size) (β₁ d β₂ : ℝ), 0 ≤ β₁ → 0 ≤ β₂ →
       D.RowSplitLE B β₁ d β₂ (SmallFieldBlocks.bc D.toDomSeq x) →
       2 * Q.B₆ * retainedComparisonMoment D.toSeqDom Q.δ₂ univ (D.lieRows hG B)
@@ -349,12 +363,31 @@ theorem _root_.CoreLean.RetainedVariational.IsSupportedComparisonOn.isComparison
     have h : w _ (SFCov.ups _ _ _ 0 (SequenceAverages.crd D.toSeqDom 0 _)) = 1 :=
       hφ.admissible _ hBt ⟨_, (D.mem_detSet_iff (Nat.zero_le _) _).2 hmem⟩
     rwa [D.ups_crd_emb_centre (Nat.zero_le _), Scales.centre_cubeOf_zero] at h
-  · refine le_trans (le_of_eq ?_) ((hφ.size_le _ hBC (x.cast hd)).trans (hbd x β₁ d β₂ hβ₁ hβ₂ hx))
-    rw [D.sc_toSeqDom_cast, D.sp_toSeqDom, ← hHc]
-    simp only [retainedBackgroundGradient, PairConcrete.aC, D.a0_toSeqDom, Dfw_cast, Ds2_D1_cast,
-      Lap_cast, Form1.cast_apply_cast, comparisonFieldSize]
-  · exact (hφ.norm_gauge_sub_one_le hBC (x.cast hd)).trans
+  · exact (hbds.size_le x).trans (hbd x β₁ d β₂ hβ₁ hβ₂ hx)
+  · exact (hbds.norm_gauge_sub_one_le x).trans
       (mul_le_mul_of_nonneg_left (hbd x β₁ d β₂ hβ₁ hβ₂ hx) Q.Ctm_pos.le)
+
+/-- **The minimal configurations of real moved data, with both lines of `eq:comparison`** (Core,
+`prop:comparison`(ii), (iii)): in the setting of `IsRestrictionComparison.exists_isComparisonMove`
+there is one move `(H, w)` to the minimal configuration of `e^{iB}V'₀` which has the second line of
+`eq:comparison` with the number `16 B₆ c₁(½, δ₂)` (`IsComparisonMove`), and the first line, the sum
+over the bonds at the full rate `δ₂`, with the number `2 B₆` (`HasComparisonBounds`). -/
+theorem IsRestrictionComparison.exists_isComparisonMove_and_hasComparisonBounds {hG : G.LieInput}
+    {W : Finset (Site S.size)} {V : GField G S.size} {Q : ComparisonConstants} {ε : ℝ}
+    (h : IsRestrictionComparison hG hr D W V Q ε)
+    (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hW : D.HasCollar W)
+    (hc : Q.a₀ ≤ regAvgSmallConst G r S.L)
+    (hr1 : D.toSeqDom.toContSeq.r1 (1 / 2) Q.δ₂ ≤ ((R * S.L ^ e : ℕ) : ℝ))
+    {B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG}
+    (hB : ∀ j b, ‖LieSpace.val (B j b)‖ ≤ Q.ρ) :
+    ∃ H hH w, IsComparisonMove hr hG D W V Q.a₀ Q.δ₂
+        (16 * Q.B₆ * D.toSeqDom.toContSeq.c1 (1 / 2) Q.δ₂) Q.Ctm B H hH w ∧
+      HasComparisonBounds D V Q.δ₂ (2 * Q.B₆) Q.Ctm (D.lieRows hG B) H fun x ↦ (w x : GLN) := by
+  obtain ⟨hmin₀, -, Ω, φ, w, hφ⟩ := h
+  obtain ⟨hH, hw, h⟩ := hφ.isComparisonMove hmin₀ hRM hW hc hr1 hB
+  exact ⟨_, hH, _, h, hφ.hasComparisonBounds (rowPolydisc_subset_rowPolydiscC (mem_rowPolydisc.2
+    ⟨DomainSeq.lieRows_mem_lie B, D.norm_lieRows_le Q.ρ_pos.le hB⟩))⟩
 
 /-- **The minimal configurations of real moved data, from the comparison** (Core,
 `prop:comparison`(ii), (iii)): under the conclusions of the proposition on a sequence with
@@ -372,9 +405,8 @@ theorem IsRestrictionComparison.exists_isComparisonMove {hG : G.LieInput}
     (hB : ∀ j b, ‖LieSpace.val (B j b)‖ ≤ Q.ρ) :
     ∃ H hH w, IsComparisonMove hr hG D W V Q.a₀ Q.δ₂
       (16 * Q.B₆ * D.toSeqDom.toContSeq.c1 (1 / 2) Q.δ₂) Q.Ctm B H hH w := by
-  obtain ⟨hmin₀, -, Ω, φ, w, hφ⟩ := h
-  obtain ⟨hH, hw, h⟩ := hφ.isComparisonMove hmin₀ hRM hW hc hr1 hB
-  exact ⟨_, hH, _, h⟩
+  obtain ⟨H, hH, w, h, -⟩ := h.exists_isComparisonMove_and_hasComparisonBounds hRM hW hc hr1 hB
+  exact ⟨H, hH, w, h⟩
 
 /-- **The moved field is the minimiser of the moved data** (Core, `prop:comparison`(iii), as used in
 `lem:localised-background`(i)): if `V` is in the axial gauge and the data `e^{iB}V'₀` are regular on
@@ -405,18 +437,16 @@ theorem IsComparisonMove.axialMinimiser_eq {hG : G.LieInput} {W : Finset (Site S
       ((SupportField.extend_of_mem _ (SupportField.restrict W _) hb).trans rfl).symm).1
     (hax.isAxialGaugeOf_iff.1 h.isAxialGaugeOf)
 
-/-- **Comparison of two minimisers at real data** (Core, `prop:comparison`(ii), (iii)): if
-`prop:comparison` holds at the numbers `Q`, the block size `M₁ = L^{m₁}` and a width `R₂ ≥ 2L`
-(`ComparisonConstants.ComparesAt`), there are numbers `ϱ` and `C` with the following property.  In
-every setting of the proposition (`IsComparisonSetting`) on a support `W` of a sequence `D'` with
-`R'M' ≥ ϱ`, for every function `B` on the bonds with values in `𝔤` and `‖B‖_∞ ≤ ρ`, there is a move
-of `U` to the minimal configuration on `W` of the data `e^{iB}V'₀` in the axial gauge of `U`
-(`IsComparisonMove`), with the rate `δ₂` of `Q`.
+/-- **Comparison of two minimisers at real data, with both lines of `eq:comparison`** (Core,
+`prop:comparison`(ii), (iii)): `ComparisonConstants.ComparesAt.exists_isComparisonMove`, where the
+one move `(H, w)` has also the first line of `eq:comparison`, the sum over the bonds at the full
+rate `δ₂`, with the Core's number `2 B₆`, and `C_tm` for `w - id` (`HasComparisonBounds`).
 The proof takes for `C` the Core's `16 B₆ c₁(½, δ₂)`, with the number `c₁` of the torus of the
 scale factor `L` (`IsRestrictionComparison.exists_isComparisonMove`, where `C` is explicit), and
 `ϱ ≥ Q.ϱ` contains the condition `R'M' ≥ r₁(½, δ₂)` of `eq:summation`. -/
-theorem ComparisonConstants.ComparesAt.exists_isComparisonMove {hG : G.LieInput} {L m₁ R₂ : ℕ}
-    {Q : ComparisonConstants} (h : Q.ComparesAt hG hr L m₁ R₂) (hR₂ : 2 * L ≤ R₂) :
+theorem ComparisonConstants.ComparesAt.exists_isComparisonMove_and_hasComparisonBounds
+    {hG : G.LieInput} {L m₁ R₂ : ℕ} {Q : ComparisonConstants}
+    (h : Q.ComparesAt hG hr L m₁ R₂) (hR₂ : 2 * L ≤ R₂) :
     ∃ ϱ C : ℝ, 0 ≤ C ∧
       HoldsOnSupportsAt L m₁ R₂ fun {S e' _ R' _} D' W ↦ ϱ ≤ ((R' * S.L ^ e' : ℕ) : ℝ) →
         ∀ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃D : DomainSeq S e he R⦄
@@ -424,7 +454,9 @@ theorem ComparisonConstants.ComparesAt.exists_isComparisonMove {hG : G.LieInput}
           IsComparisonSetting hG hr D W₁ D' W V₁ U Q ε →
         ∀ ⦃B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG⦄,
           (∀ j b, ‖LieSpace.val (B j b)‖ ≤ Q.ρ) →
-          ∃ H hH w, IsComparisonMove hr hG D' W (U.extend 1) Q.a₀ Q.δ₂ C Q.Ctm B H hH w := by
+          ∃ H hH w, IsComparisonMove hr hG D' W (U.extend 1) Q.a₀ Q.δ₂ C Q.Ctm B H hH w ∧
+            HasComparisonBounds D' (U.extend 1) Q.δ₂ (2 * Q.B₆) Q.Ctm (D'.lieRows hG B) H
+              fun x ↦ (w x : GLN) := by
   obtain ⟨hac, -, h⟩ := h
   by_cases hL : Odd L ∧ 3 ≤ L
   swap
@@ -442,8 +474,32 @@ theorem ComparisonConstants.ComparesAt.exists_isComparisonMove {hG : G.LieInput}
     (by omega : 2 ≤ R₂).trans (Nat.le_mul_of_pos_right _ hpow)
   have hRM' : 2 * S.L ≤ R' * S.L ^ e' :=
     (hR₂.trans (Nat.le_mul_of_pos_right _ hpow)).trans hD'.R₂_mul_pow_le
-  exact (h D' hD' heM₁ W ((le_max_left _ _).trans hϱ) hX).exists_isComparisonMove hRM'
-    (W.hasCollar hM) hac ((le_max_right _ _).trans hϱ) hB
+  exact (h D' hD' heM₁ W ((le_max_left _ _).trans hϱ)
+    hX).exists_isComparisonMove_and_hasComparisonBounds hRM' (W.hasCollar hM) hac
+    ((le_max_right _ _).trans hϱ) hB
+
+/-- **Comparison of two minimisers at real data** (Core, `prop:comparison`(ii), (iii)): if
+`prop:comparison` holds at the numbers `Q`, the block size `M₁ = L^{m₁}` and a width `R₂ ≥ 2L`
+(`ComparisonConstants.ComparesAt`), there are numbers `ϱ` and `C` with the following property.  In
+every setting of the proposition (`IsComparisonSetting`) on a support `W` of a sequence `D'` with
+`R'M' ≥ ϱ`, for every function `B` on the bonds with values in `𝔤` and `‖B‖_∞ ≤ ρ`, there is a move
+of `U` to the minimal configuration on `W` of the data `e^{iB}V'₀` in the axial gauge of `U`
+(`IsComparisonMove`), with the rate `δ₂` of `Q`.
+The numbers are those of `exists_isComparisonMove_and_hasComparisonBounds`. -/
+theorem ComparisonConstants.ComparesAt.exists_isComparisonMove {hG : G.LieInput} {L m₁ R₂ : ℕ}
+    {Q : ComparisonConstants} (h : Q.ComparesAt hG hr L m₁ R₂) (hR₂ : 2 * L ≤ R₂) :
+    ∃ ϱ C : ℝ, 0 ≤ C ∧
+      HoldsOnSupportsAt L m₁ R₂ fun {S e' _ R' _} D' W ↦ ϱ ≤ ((R' * S.L ^ e' : ℕ) : ℝ) →
+        ∀ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃D : DomainSeq S e he R⦄
+          ⦃W₁ : Finset (Site S.size)⦄ ⦃V₁ : Data G S⦄ ⦃U : SupportField G W₁⦄ ⦃ε : ℝ⦄,
+          IsComparisonSetting hG hr D W₁ D' W V₁ U Q ε →
+        ∀ ⦃B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG⦄,
+          (∀ j b, ‖LieSpace.val (B j b)‖ ≤ Q.ρ) →
+          ∃ H hH w, IsComparisonMove hr hG D' W (U.extend 1) Q.a₀ Q.δ₂ C Q.Ctm B H hH w := by
+  obtain ⟨ϱ, C, hC, H⟩ := h.exists_isComparisonMove_and_hasComparisonBounds hR₂
+  refine ⟨ϱ, C, hC, fun S e' he' R' _ D' hD' heM₁ W hϱ e he R _ D W₁ V₁ U ε hX B hB ↦ ?_⟩
+  obtain ⟨F, hF, w, h, -⟩ := H D' hD' heM₁ W hϱ hX hB
+  exact ⟨F, hF, w, h⟩
 
 end WilsonLoop
 
