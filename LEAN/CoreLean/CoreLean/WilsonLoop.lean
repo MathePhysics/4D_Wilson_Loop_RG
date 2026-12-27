@@ -660,6 +660,7 @@ public import CoreLean.WilsonLoop.Core.CurrentLocality
 public import CoreLean.WilsonLoop.Core.CurrentOffsets
 public import CoreLean.WilsonLoop.Core.CurrentOperatorVertices
 public import CoreLean.WilsonLoop.Core.CurrentOperatorsBridge
+public import CoreLean.WilsonLoop.Core.CurrentRemainderOn
 public import CoreLean.WilsonLoop.Core.CurrentSplit
 public import CoreLean.WilsonLoop.Core.CurrentStepOneLoop
 public import CoreLean.WilsonLoop.Core.CurrentTaylor
