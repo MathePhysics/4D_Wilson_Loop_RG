@@ -140,10 +140,9 @@ theorem oldNbhd_sdiff_subset_stageLocalSeq_depth_Ω :
   exact hx₁ (oldNbhd_mono (Nat.zero_le 1) (hX.sdiff_Ω_oldOrder_subset (mem_sdiff.2
     ⟨hX.oldNbhd_subset_unionSites le_rfl hX.oldOrder_lt (by norm_num) hx₃, h⟩)))
 
-include hX in
 /-- `W_h^{∼3} ⊂ Λ_X`. -/
-theorem oldNbhd_oldOrder_three_subset_treatedBox :
-    ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ ℓ.treatedBox P.toOperationParams X :=
+theorem oldNbhd_oldOrder_three_subset_treatedBox {P : OperationParams} (hX : ℓ.IsSmallOld P X) :
+    ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ ℓ.treatedBox P X :=
   (hX.oldNbhd_subset_oldNbhd le_rfl hX.isActive.oldOrder_lt_baseOrder
     (by have := hX.isActive.baseOrder_add_one_lt; omega) (by norm_num)).trans
       (oldNbhd_mono (Nat.zero_le 4))

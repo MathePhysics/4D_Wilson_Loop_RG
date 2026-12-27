@@ -924,6 +924,7 @@ public import CoreLean.WilsonLoop.Core.HistoryRegularStep
 public import CoreLean.WilsonLoop.Core.HistoryStepLayers
 public import CoreLean.WilsonLoop.Core.HolomorphicFamily
 public import CoreLean.WilsonLoop.Core.HolomorphicOnPairs
+public import CoreLean.WilsonLoop.Core.HolomorphicQuotient
 public import CoreLean.WilsonLoop.Core.HolomorphicRealSlice
 public import CoreLean.WilsonLoop.Core.HolomorphicRemainder
 public import CoreLean.WilsonLoop.Core.InactiveOperation
@@ -2512,6 +2513,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Vanishin
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Weak
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.WeakAt
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContractionZero
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Bound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Det
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Mul
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
@@ -2581,6 +2583,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealSlice
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzLinear
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SecondOrderCoefficients
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SecondOrderExpansion
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Square
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder

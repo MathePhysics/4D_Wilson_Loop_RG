@@ -95,15 +95,20 @@ the constant `a`, they agree on the bonds of the layers in `X` with no end in `W
 `F₂` are continuations to the torus of the minimal configurations for them in the axial gauge. -/
 structure IsLastStagePair (a : ℝ) (W₁ W₂ : Data G C.toScales) (F₁ F₂ : GField G C.size) :
     Prop where
+  /-- The constant of the regular data is not negative. -/
   nonneg : 0 ≤ a
+  /-- The data `W₁` are regular on `X` for `{Ω^X_i}`. -/
   isRegularData_left : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
     ((C.pi n ℓ.ord_le).unionSites X) W₁ a
+  /-- The data `W₂` are regular on `X` for `{Ω^X_i}`. -/
   isRegularData_right : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
     ((C.pi n ℓ.ord_le).unionSites X) W₂ a
   /-- The data agree off `W_h^{∼1}`. -/
   data_eq : ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi,
     b ∉ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → W₂ i b.1 b.2 = W₁ i b.1 b.2
+  /-- On `X` the field `F₁` is the minimal configuration for `W₁`. -/
   restrict_left : SupportField.restrict _ F₁ = hX.localMinimiser hL 𝔫 P.depth W₁
+  /-- On `X` the field `F₂` is the minimal configuration for `W₂`. -/
   restrict_right : SupportField.restrict _ F₂ = hX.localMinimiser hL 𝔫 P.depth W₂
 
 /-! ### The gauge -/

@@ -7,7 +7,7 @@ public import CoreLean.HessianBound
 public import CoreLean.UnitLatticeIVLandau
 public import CoreLean.WilsonLoop.Core.CurrentLocality
 public import CoreLean.WilsonLoop.Core.WeightedActionGradient
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SecondOrderCoefficients
 public import CoreLean.WilsonLoop.GaugeGroup.TraceOpNorm
 
 /-!
@@ -125,31 +125,6 @@ theorem sq_mul_norm_D1_le (h : IsPlaquetteFormBound U A η a ρ μ ν x) :
 end IsPlaquetteFormBound
 
 variable [NeZero N] [NeZero n]
-
-/-- **The remainder of a second order expansion by Cauchy's estimate**: if `f` is holomorphic and
-bounded by `M` on the disc of the radius `r ≥ 2`, and `c₁`, `c₂` are the coefficients of an
-expansion of `f` at `0` with any remainder of the third order, then
-`|f(1) - f(0) - c₁ - ½ c₂| ≤ 2 M r⁻³` (Core, `prop:wilson-terms`, step (4)). -/
-theorem norm_sub_le_of_isTaylorTwo {f : ℂ → ℂ} {r M C : ℝ} {c₁ c₂ : ℂ}
-    (hf : AnalyticOnNhd ℂ f (ball 0 r)) (hr : 2 ≤ r) (hM : ∀ s ∈ ball (0 : ℂ) r, ‖f s‖ ≤ M)
-    (h : ∀ s : ℂ, ‖s‖ ≤ 1 → ‖f s - f 0 - s * c₁ - s ^ 2 / 2 * c₂‖ ≤ C * ‖s‖ ^ 3) :
-    ‖f 1 - f 0 - c₁ - 1 / 2 * c₂‖ ≤ 2 * M * r⁻¹ ^ 3 := by
-  have h' : ∀ s : ℂ, ‖s‖ ≤ 1 → ‖f s - f 0 - s * fderiv ℂ f 0 1 -
-      s ^ 2 / 2 * fderiv ℂ (fderiv ℂ f) 0 1 1‖ ≤ 2 * M * r⁻¹ ^ 3 * ‖s‖ ^ 3 := fun s hs ↦ by
-    have hv := hf.norm_taylor_remainder_two_le_of_ball (by linarith) hM (v := s) (by linarith)
-    have h1 : fderiv ℂ f 0 s = s * fderiv ℂ f 0 1 := by
-      simpa only [smul_eq_mul, mul_one] using (fderiv ℂ f 0).map_smul s 1
-    have h2 : fderiv ℂ (fderiv ℂ f) 0 s s = s ^ 2 * fderiv ℂ (fderiv ℂ f) 0 1 1 := by
-      have e := (fderiv ℂ (fderiv ℂ f) 0).map_smul s 1
-      have e' := (fderiv ℂ (fderiv ℂ f) 0 1).map_smul s 1
-      simp only [smul_eq_mul, mul_one] at e e'
-      rw [e, smul_apply, e', smul_eq_mul, sq, mul_assoc]
-    rw [zero_add, h1, h2, smul_eq_mul] at hv
-    calc _ = _ := by congr 1; ring
-      _ ≤ _ := hv
-      _ = _ := by ring
-  obtain ⟨rfl, rfl⟩ := RetainedSmallField.SignedPerm.taylor2_unique h h'
-  simpa using h' 1 (by simp)
 
 section OnePlaquette
 
@@ -352,10 +327,14 @@ theorem norm_actionTerm_expMul_sub_le (hU : LatticeKappa.IsGField G U) (hη : 0 
   have h0 : f 0 = actionTerm U μ ν x := by
     simp only [f, zero_smul, expMul_zero_left]
   have h1 : f 1 = actionTerm (expMul (η : ℂ) A U) μ ν x := by simp only [f, one_smul]
-  have h := norm_sub_le_of_isTaylorTwo hfa hr hfM fun s hs ↦ by
-    rw [h0]
-    exact actionTerm_expansion_le (η : ℂ) (Complex.ofReal_ne_zero.2 hη.ne') A U μ ν x s hs
-  rw [h0, h1, ← fderiv_actionTerm_expMul_zero hη.ne', inv_inv] at h
+  have h := hfa.norm_sub_le_of_isBigO_pow_three (two_pos.trans_le hr) hfM (s := 1)
+    (.of_bound _ (by
+      filter_upwards [closedBall_mem_nhds (0 : ℂ) one_pos] with s hs
+      rw [h0, norm_pow, norm_norm]
+      exact actionTerm_expansion_le (η : ℂ) (Complex.ofReal_ne_zero.2 hη.ne') A U μ ν x s
+        (mem_closedBall_zero_iff.1 hs))) (by rw [norm_one]; linarith)
+  rw [h0, h1, ← fderiv_actionTerm_expMul_zero hη.ne', norm_one, one_div, inv_inv, one_smul,
+    one_pow, smul_eq_mul] at h
   have hH := norm_hessTerm_le hU hη ha hP hA
   have hH2 : ‖(1 / 2 : ℂ) * hessTerm (η : ℂ) A U μ ν x‖ ≤ 8 * ρ ^ 2 * α * (η / a) ^ 4 := by
     rw [norm_mul, show ‖(1 / 2 : ℂ)‖ = 1 / 2 by simp]

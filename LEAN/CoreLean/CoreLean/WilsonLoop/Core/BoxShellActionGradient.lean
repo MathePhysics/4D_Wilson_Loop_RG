@@ -154,7 +154,7 @@ theorem card_boxBondEnds_le : (#(hX.boxBondEnds hL) : ℝ) ≤
   classical
   set D := hX.stageLocalSeq hL 𝔫 P.depth with hD
   rw [← D.scaledSiteCount_filter_bc_mem (boxBondEnds_subset_detB 𝔫)]
-  refine hX.scaledSiteCount_le hL 𝔫 fun x hx ↦ ?_
+  refine hX.scaledSiteCount_sdiff_oldNbhd_le hL 𝔫 fun x hx ↦ ?_
   have hxE := (mem_filter.1 hx).2
   have hxy : dinf x (SmallFieldBlocks.bc D.toDomSeq x) < C.L ^ D.toDomSeq.sc x :=
     SmallFieldBlocks.dinf_bc_lt _ x

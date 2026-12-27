@@ -161,7 +161,8 @@ theorem Label.IsSmallOld.abs_wilsonTerms_le {C : CubeSystem} {n : ℕ} {ℓ : La
 /-- **The parts of the Wilson terms are within the four numbers of `η_W`** (Core, the proof of
 `prop:wilson-terms`): the arithmetic, with `Y = (MR)⁴N`, `Y' = (LMR)⁴N`, `l = L^{-2N}`,
 `m₆ = M⁶ε`, `m₇ = M⁷ε`, `e = e^{-cMR_n}`, and `a = a_⋆`. -/
-theorem wilsonTerms_parts_le {a δ m₆ m₇ l e e₆ e₇ η Y v ν A₀ F₀ S₀ B E C₆ C₇ C₈ t₁ t₂ t₆ t₇ t₈ : ℝ}
+private theorem wilsonTerms_parts_le
+    {a δ m₆ m₇ l e e₆ e₇ η Y v ν A₀ F₀ S₀ B E C₆ C₇ C₈ t₁ t₂ t₆ t₇ t₈ : ℝ}
     (ha : 0 < a) (ha₁ : a ≤ 1) (hδ : 0 ≤ δ) (hδ₁ : δ ≤ 1) (hm₆ : 0 ≤ m₆) (hm₆a : m₆ ≤ a)
     (hm₇ : 0 ≤ m₇) (hl : 0 ≤ l) (hl₁ : l ≤ 1) (he : 0 ≤ e) (he₆ : e₆ ≤ e) (he₇ : e₇ ≤ e)
     (hη : η ≤ F₀ * (a * e)) (hY : 0 ≤ Y) (hν : 1 ≤ ν) (hYv : Y ≤ v ^ 4 * ν) (hA₀ : 0 ≤ A₀)
@@ -269,6 +270,10 @@ of `B'` (`DomainSeq.supportBackgroundDeriv`), `ζ = ζ_X(1 - ζ₁)` and `c^{(N)
 * `r₁(½, ½ δ₂) ≤ 27 M_c`, with the rate `δ₂` of `Q`, is the condition of `lem:summation` on the
   block size of the sequences of the tests.  The Core meets it by its choice of `M_c` after `δ₂`;
   the sums over the layers in step (5b) need it.
+* `lem:support-moved-minimiser` and `lem:two-minimisers`(ii) are assumed at the same `Kd`.  One `Kd`
+  serves both: the first holds for all large `C'_d`
+  (`MinimiserConstants.eventually_hasSupportMovedMinimiser`), and the second passes from one `Kd` to
+  every larger `C'_d` (`MinimiserConstants.TwoMinimisersComparison.of_Cd'_le`).
 * The hypotheses on the numbers hold together for `K` and `M_c` beyond thresholds
   (`MinimiserConstants.eventually_exists_wilsonTermsNumbers`).
 * `C₀` and `c` are chosen before `a_⋆`.
@@ -369,8 +374,12 @@ theorem HasSupportMovedMinimiser.exists_wilsonTerms (hK : K.IsMinimalOrbit hr hG
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε h16 h5 hsize R V F B' B hreal
   subst hPa
   set a := P.aStar
-  have hc₁₀ : min c₆ (min c₁ (min c₂ c₃)) ≤ min c₆ (min c₁ (min c₂ c₃)) := le_rfl
-  obtain ⟨hcc₆, hcc₁, hcc₂, hcc₃⟩ := by simpa only [le_min_iff] using hc₁₀
+  have hcc₆ : min c₆ (min c₁ (min c₂ c₃)) ≤ c₆ := min_le_left _ _
+  have hcc₁ : min c₆ (min c₁ (min c₂ c₃)) ≤ c₁ := (min_le_right _ _).trans (min_le_left _ _)
+  have hcc₂ : min c₆ (min c₁ (min c₂ c₃)) ≤ c₂ :=
+    (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hcc₃ : min c₆ (min c₁ (min c₂ c₃)) ≤ c₃ :=
+    (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
   -- the sizes
   obtain ⟨hm₇, hδX, -⟩ := Label.le_of_labelDataSize_le hε.le hsize
   obtain ⟨hs₁, hs₂, -⟩ := by simpa only [le_min_iff] using hsize

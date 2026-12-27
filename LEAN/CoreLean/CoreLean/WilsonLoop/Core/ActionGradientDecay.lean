@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoxActionCritical
 public import CoreLean.WilsonLoop.Core.BoxOldAction
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Bound
 
 /-!
 # The first order of the action at a base, with the decay of `lem:two-minimisers`
@@ -48,18 +49,6 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 open GaugeGroup RetainedVariational SequenceIndex
-
-/-- **A derivative from a bound of the first order**: if `|f(t) - f(0)| ≤ A|t| + B t²` for small
-`t`, then `|f'(0)| ≤ A`. -/
-theorem abs_le_of_hasDerivAt_of_abs_sub_le {f : ℝ → ℝ} {a A B : ℝ} (hf : HasDerivAt f a 0)
-    (hA : 0 ≤ A) (hB : 0 ≤ B) (h : ∀ᶠ t in 𝓝 0, |f t - f 0| ≤ A * |t| + B * t ^ 2) : |a| ≤ A := by
-  refine le_of_forall_pos_le_add fun δ hδ ↦ ?_
-  refine hf.le_of_lip' (by positivity) ?_
-  have ht : ∀ᶠ t : ℝ in 𝓝 0, B * |t| < δ :=
-    ((continuous_const.mul continuous_abs).tendsto' 0 0 (by simp)).eventually (gt_mem_nhds hδ)
-  filter_upwards [h, ht] with t h ht
-  rw [Real.norm_eq_abs, Real.norm_eq_abs, sub_zero]
-  nlinarith [abs_nonneg t, sq_abs t]
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
   {hr : G.IsLogRadius r} {hG : G.LieInput}
@@ -127,10 +116,10 @@ theorem TwoMinimisersComparison.norm_fderiv_plaquetteActionOn_le [ConnectedSpace
     have := Q.aCirc_pos
     exact (((continuous_abs.mul continuous_const).tendsto' 0 0 (by simp)).eventually
       (gt_mem_nhds (show 0 < 8 * Q.Cs * K.B₃ * Q.aCirc by positivity))).mono fun _ h ↦ h.le
-  refine (abs_le_of_hasDerivAt_of_abs_sub_le hder
+  refine (hder.norm_le_of_norm_sub_le_add_sq
     (A := ∑ p ∈ plaquettesIn Z.sites, |w p| * (10 * Q.Cc * b * s p) * plaqDev U₀ p)
     (B := ∑ p ∈ plaquettesIn Z.sites, |w p| * ((10 * Q.Cc * b * s p) ^ 2 / 2))
-    (sum_nonneg fun _ _ ↦ by positivity) (sum_nonneg fun _ _ ↦ by positivity) ?_).trans_eq ?_
+    (sum_nonneg fun _ _ ↦ by positivity) ?_).trans_eq ?_
   · filter_upwards [hcrit, hreg, hsmall] with t ht hreg_t hts
     have hset : K.IsTwoMinimisersSetting hr hG eMc Kd Z V₀ (Data.expMul hG (t • B) V₀)
         (SupportField.restrict Z.sites (F 0)) (SupportField.restrict Z.sites (F t)) (t • B) S₂ 0
@@ -178,7 +167,7 @@ theorem TwoMinimisersComparison.norm_fderiv_plaquetteActionOn_le [ConnectedSpace
           gcongr
           linarith [(abs_le.1 hx).2]
       _ = _ := by
-          rw [← sq_abs t]
+          rw [sub_zero, Real.norm_eq_abs]
           ring
   · rw [mul_sum]
     exact sum_congr rfl fun p _ ↦ by simp only [s]; ring

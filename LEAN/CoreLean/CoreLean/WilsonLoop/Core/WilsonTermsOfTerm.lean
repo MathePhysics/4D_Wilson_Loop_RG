@@ -49,7 +49,7 @@ system.  The proposition at a general real field is
   `V^{(N)}`, which is a factor of `Π_X`
   (`Label.IsSmallOld.boxFactor_ne_zero_of_operationProduct_ne_zero`), and the tests of `χ_n` on the
   cubes of `X ∩ Ω_n^{∼4}`, which are factors of the test function of the label of the term
-  (`Label.IsBoxTested`, with `χ_{n,Λ}`).
+  (`Label.IsBoxTested`, with `χ_{n,Λ}`).  These are the hypotheses of `prop:last-tests`.
 
 ## References
 

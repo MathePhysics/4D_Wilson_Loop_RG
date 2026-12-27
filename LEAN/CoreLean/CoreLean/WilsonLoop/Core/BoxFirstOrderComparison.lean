@@ -59,7 +59,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 /-- **The difference of two first orders from the values** at `0` and at `t`: if `B_i` is
 `A_i + tT_i` up to `d`, and `A₁`, `A₂` as well as `B₁`, `B₂` differ by at most `c`, then
 `t|T₁ - T₂| ≤ 2c + 2d`. -/
-theorem mul_norm_sub_le_of_expansions {t c d : ℝ} (ht : 0 ≤ t) {A₁ A₂ B₁ B₂ T₁ T₂ : ℂ}
+private theorem mul_norm_sub_le_of_expansions {t c d : ℝ} (ht : 0 ≤ t) {A₁ A₂ B₁ B₂ T₁ T₂ : ℂ}
     (hA : ‖A₂ - A₁‖ ≤ c) (hB : ‖B₂ - B₁‖ ≤ c) (h₁ : ‖B₁ - A₁ - t * T₁‖ ≤ d)
     (h₂ : ‖B₂ - A₂ - t * T₂‖ ≤ d) : t * ‖T₁ - T₂‖ ≤ 2 * c + 2 * d := by
   have e : (t : ℂ) * (T₁ - T₂) =

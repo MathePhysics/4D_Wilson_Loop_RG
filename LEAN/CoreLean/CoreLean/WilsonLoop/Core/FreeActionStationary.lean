@@ -89,11 +89,11 @@ theorem SupportField.tendsto_restrict_of_isBigO {m : ℕ} [NeZero m] {W : Finset
 namespace CubeTestParams
 
 variable (P 𝔱 n hn Z V) in
-/-- **The least action has a derivative at `V`** (Core, `prop:free-data`(i)): in the exponential
-chart `B ↦ e^{iB}V`, `B` with values in `𝔤`, the minimiser `U_{n,Z}(e^{iB}V)` is defined near
-`B = 0`, and `B ↦ A_Z(U_{n,Z}(e^{iB}V))` is differentiable at `0`.  This is weaker than
-`IsFreeDataAction`, and holds at every base of the background field
-(`CubeSystem.IsFreeDataRegion.isFreeActionDifferentiableAt`). -/
+/-- **The least action has a derivative at `V`** (Core, `prop:free-data`(i), from
+`thm:background-field`(ii), (iii)): in the exponential chart `B ↦ e^{iB}V`, `B` with values in
+`𝔤`, the minimiser `U_{n,Z}(e^{iB}V)` is defined near `B = 0`, and `B ↦ A_Z(U_{n,Z}(e^{iB}V))` is
+differentiable at `0`.  This is weaker than `IsFreeDataAction`, and holds at every base of the
+background field (`CubeSystem.IsFreeDataRegion.isFreeActionDifferentiableAt`). -/
 structure IsFreeActionDifferentiableAt : Prop where
   /-- The minimiser is defined near `V`. -/
   eventually_isFreeDefined : ∀ᶠ B : Fin 4 × Site (C.cellNum n) → LieSpace P.hG in 𝓝 0,

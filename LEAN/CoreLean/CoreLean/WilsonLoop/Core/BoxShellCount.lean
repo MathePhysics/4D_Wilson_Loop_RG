@@ -29,8 +29,8 @@ the proof is multiplied by this number.
 * In the namespace `CoreLean.WilsonLoop.Label.IsSmallOld`, for `D = {Ω^X_i}`
   (`IsSmallOld.stageLocalSeq` at the stage `N = P.depth`): `oldOrder_le_sc`, `sc_le` (the indices of
   the layers), `mem_reducedRegion_sc_succ` (the layer `i < n` lies in `Z''_{i+1}`),
-  `scaledSiteCount_le` (the sites) and `sum_boxShellActionWeight_mul_le` (the
-  plaquettes).
+  `scaledSiteCount_sdiff_oldNbhd_le` (the sites of `X^{∼-1} \ W_h`) and
+  `sum_boxShellActionWeight_mul_le` (the plaquettes).
 
 ## Implementation notes
 
@@ -198,7 +198,7 @@ theorem mem_reducedRegion_sc_succ
 /-- **The sites of a layer in `X^{∼-1} \ W_h`** (Core, `prop:wilson-terms`, step (0)):
 `N_i (a₀/a_i)⁴ ≤ (100 L M R_{h+1})⁴`, `N_i` the number of the sites of the layer `i` in a set `T`
 there. -/
-theorem card_layer_mul_le {T : Finset (Site C.size)}
+theorem card_layer_sdiff_oldNbhd_mul_le {T : Finset (Site C.size)}
     (hT : T ⊆ ℓ.componentInterior X \ ℓ.oldNbhd X (P.oldOrder n) 0) (i : ℕ) :
     (#{x ∈ T |
         (hX.stageLocalSeq hL 𝔫 P.depth).toDomSeq.sc x = i} : ℝ) *
@@ -238,7 +238,7 @@ theorem card_layer_mul_le {T : Finset (Site C.size)}
 `Σ_i N_i (a₀/a_i)⁴ ≤ 2 N (100 L M R_{h+1})⁴`, `N_i` the number of the sites of the layer `i` of
 `{Ω^X_i}` in a subset `T` of `X^{∼-1} \ W_h`.  The set `X^{∼-1} \ W_h^{∼2}`, which contains the
 support of `ζ`, is one. -/
-theorem scaledSiteCount_le {T : Finset (Site C.size)}
+theorem scaledSiteCount_sdiff_oldNbhd_le {T : Finset (Site C.size)}
     (hT : T ⊆ ℓ.componentInterior X \ ℓ.oldNbhd X (P.oldOrder n) 0) :
     (hX.stageLocalSeq hL 𝔫 P.depth).scaledSiteCount T ≤
       2 * P.depth * (100 * (C.L * C.M * C.R (P.oldOrder n + 1)) : ℝ) ^ 4 := by
@@ -261,7 +261,8 @@ theorem scaledSiteCount_le {T : Finset (Site C.size)}
     unfold OperationParams.oldOrder
     omega
   rw [DomainSeq.scaledSiteCount, ← sum_subset hsub fun i _ hi ↦ hzero i hi]
-  refine (sum_le_card_nsmul _ _ _ fun i _ ↦ hX.card_layer_mul_le hL 𝔫 hT i).trans ?_
+  refine (sum_le_card_nsmul _ _ _
+    fun i _ ↦ hX.card_layer_sdiff_oldNbhd_mul_le hL 𝔫 hT i).trans ?_
   rw [nsmul_eq_mul]
   gcongr
   exact_mod_cast hcard
@@ -280,7 +281,7 @@ theorem sum_boxShellActionWeight_mul_le (W : Finset (Site C.size)) :
     exact boxShellActionWeight_mem_Icc.2
   · exact hX.plaqCorners_subset_boxShellRegion (mem_plaquettesIn.1 hp).1.ne h
       (mem_plaqCorners_self ..)
-  · refine (mul_le_mul_of_nonneg_left (hX.scaledSiteCount_le hL 𝔫
+  · refine (mul_le_mul_of_nonneg_left (hX.scaledSiteCount_sdiff_oldNbhd_le hL 𝔫
       (sdiff_subset_sdiff Subset.rfl (oldNbhd_mono (Nat.zero_le 2))))
       (by positivity)).trans_eq (by ring)
 
