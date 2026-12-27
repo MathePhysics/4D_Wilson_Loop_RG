@@ -69,6 +69,7 @@ public import CoreLean.WilsonLoop.Core.AwayFromOldPlaquettes
 public import CoreLean.WilsonLoop.Core.AwayFromOldRegion
 public import CoreLean.WilsonLoop.Core.AwayFromOldStageAction
 public import CoreLean.WilsonLoop.Core.AxialAveragesCompare
+public import CoreLean.WilsonLoop.Core.AxialConstantGauge
 public import CoreLean.WilsonLoop.Core.AxialGauge
 public import CoreLean.WilsonLoop.Core.AxialGaugeClosed
 public import CoreLean.WilsonLoop.Core.AxialMinimiser
@@ -401,6 +402,7 @@ public import CoreLean.WilsonLoop.Core.ChainFirstFields
 public import CoreLean.WilsonLoop.Core.ChainFirstFrame
 public import CoreLean.WilsonLoop.Core.ChainFirstHolomorphic
 public import CoreLean.WilsonLoop.Core.ChainFirstLink
+public import CoreLean.WilsonLoop.Core.ChainFirstNearBoxes
 public import CoreLean.WilsonLoop.Core.ChainFirstOutput
 public import CoreLean.WilsonLoop.Core.ChainFirstRowsNear
 public import CoreLean.WilsonLoop.Core.ChainFirstSetting
@@ -3260,6 +3262,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.Schur
 public import CoreLean.WilsonLoop.GaugeGroup.SchurOrthogonality
 public import CoreLean.WilsonLoop.GaugeGroup.SmallFieldVolume
 public import CoreLean.WilsonLoop.GaugeGroup.SpecialUnitary
+public import CoreLean.WilsonLoop.GaugeGroup.SupComplexified
 public import CoreLean.WilsonLoop.GaugeGroup.Trace
 public import CoreLean.WilsonLoop.GaugeGroup.TraceOpNorm
 public import CoreLean.WilsonLoop.GaugeGroup.UnitaryComplexified

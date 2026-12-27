@@ -31,6 +31,8 @@ this condition is derived, block by block, from the smallness of the move.
   configuration into the axial gauge differ on a block by a constant.
 * `CoreLean.WilsonLoop.DomainSeq.exists_axialOnBlock_gaugedMove_and_norm_le`: the transformation of
   `def:gauged-move` makes the moved configuration axial on a block, and is close to `1` there.
+* `CoreLean.WilsonLoop.LocalisedSetting.isAxialGauge_of_chainStep`: a field in the axial gauge of a
+  sequence is in that of the localised sequence.
 * `CoreLean.WilsonLoop.LocalisedSetting.exists_norm_gauge_sub_one_le`: the bound for the base of
   `lem:collar-flow`.
 
@@ -321,6 +323,31 @@ theorem _root_.CoreLean.WilsonLoop.IsReferenceField.plaqDev_le {S : Scales} {e e
   plaqDev_extend_le_of_mem_regularFields 𝔖.D hG ht h.mem_regularFields 1 hi
     (hx.trans (inter_subset_inter_left (𝔖.Ω_subset i)))
 
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- A reference field has small plaquettes on the domains of the localised sequence, if the first of
+these domains lies in `Y`. -/
+theorem _root_.CoreLean.WilsonLoop.IsReferenceField.hasSmallPlaquettes {S : Scales} {e e' : ℕ}
+    {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ} {𝔖 : LocalisedSetting he R he' R'}
+    {hG : G.LieInput} {t : ℝ} {U : SupportField G 𝔖.X} (h : IsReferenceField 𝔖 hG t U) (ht : 0 ≤ t)
+    (hΩ : 𝔖.D'.Ω 1 ⊆ 𝔖.Y) {i : ℕ} (hi : 1 ≤ i) (hik : i ≤ S.k) :
+    𝔖.D'.HasSmallPlaquettes i (U.extend 1) t := fun _ _ _ hz ↦
+  h.plaqDev_le ht hik
+    (subset_inter (((hz.trans (𝔖.D'.Ω_anti hi)).trans hΩ).trans 𝔖.Y_subset_X) hz)
+
+omit [NeZero N] in
+/-- **A field in the axial gauge of the given sequence on `X` is in that of the localised sequence**
+(Core, `def:chain-base`, `lem:collar-flow`), if the first domain of the latter lies in `Y`: its
+domains are subsets, `Ω'_i ⊆ Ω_i`, so that its chains are parts of those of the given sequence. -/
+theorem isAxialGauge_of_chainStep {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT}
+    {R R' : ℕ} (𝔖 : LocalisedSetting he R he' R') {𝔱 : TransportRule G S} {hr : G.IsLogRadius r}
+    {F : GField G S.size} (hΩ : 𝔖.D'.Ω 1 ⊆ 𝔖.Y)
+    (hax : ∀ x ∈ 𝔖.X, ∀ m < 𝔖.D.toDomSeq.sc x, 𝔱.chainStep hr F m x = 1) :
+    𝔖.D'.IsAxialGauge 𝔱 hr F := (𝔖.D'.isAxialGauge_iff _ _).2 fun z m hm ↦ by
+  have hz : z ∈ 𝔖.D'.Ω 1 := 𝔖.D'.Ω_anti (by omega : 1 ≤ 𝔖.D'.toDomSeq.sc z)
+    (𝔖.D'.mem_toDomSeq_Ω.1 (𝔖.D'.toDomSeq.mem_sc z))
+  refine hax z (𝔖.Y_subset_X (hΩ hz)) m (hm.trans_le ((𝔖.D.toDomSeq.mem_iff z _).1 ?_))
+  exact 𝔖.D.mem_toDomSeq_Ω.2 (𝔖.Ω_subset _ (𝔖.D'.mem_toDomSeq_Ω.1 (𝔖.D'.toDomSeq.mem_sc z)))
+
 /-- **The transformation of the base of `lem:collar-flow` is close to `1`** (Core, the proof of
 `prop:second-configuration`; `lem:gauged-bound`): there are `c > 0` and `K > 0`, depending on `G`,
 `r` and `L` only, such that for a reference field `U` with a constant `t ≤ c` which is in the axial
@@ -384,14 +411,8 @@ theorem exists_norm_gauge_sub_one_le (hr : G.IsLogRadius r) (hG : G.LieInput) (L
   -- the reference field is in the axial gauge of the localised sequence
   have hUax : AxialOnBlock 𝔖.D'.toSeqDom p ((U.extend 1).toConfig.cast 𝔖.D'.size_eq_N0) := by
     have hch : 𝔖.D'.MeanChains hr (U.extend 1) := DomainSeq.meanChains_of_plaqDev_le ht htc.2
-      fun i hi hik z μ κ hz ↦ hU.plaqDev_le ht hik
-        (subset_inter (((hz.trans (𝔖.D'.Ω_anti hi)).trans hΩ).trans hYX) hz)
-    refine (hch.isAxialGauge_iff_axialOnBlock (hG := hG)).1 ((𝔖.D'.isAxialGauge_iff _ _).2
-      fun z m hm ↦ ?_) p
-    have hz : z ∈ 𝔖.D'.Ω 1 := 𝔖.D'.Ω_anti (by omega : 1 ≤ 𝔖.D'.toDomSeq.sc z)
-      (𝔖.D'.mem_toDomSeq_Ω.1 (𝔖.D'.toDomSeq.mem_sc z))
-    refine hax z (hYX (hΩ hz)) m (hm.trans_le ((𝔖.D.toDomSeq.mem_iff z _).1 ?_))
-    exact 𝔖.D.mem_toDomSeq_Ω.2 (𝔖.Ω_subset _ (𝔖.D'.mem_toDomSeq_Ω.1 (𝔖.D'.toDomSeq.mem_sc z)))
+      fun i hi hik ↦ hU.hasSmallPlaquettes ht hΩ hi hik
+    exact (hch.isAxialGauge_iff_axialOnBlock (hG := hG)).1 (𝔖.isAxialGauge_of_chainStep hΩ hax) p
   -- the minimiser at the data of the base is in the axial gauge
   have hdef := hB.isDefined
   have hMax := (h rfl 𝔖.D' Z.field _ _ (mul_nonneg hB₆ ((norm_nonneg _).trans

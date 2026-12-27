@@ -69,6 +69,19 @@ def referenceTransform [NeZero N] (𝔫 : StageNumbers C G)
     ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P.toOperationParams X) s
       (LatticeSymm.ofSignedPerm (R X)) (z X) (C.complexAverages U n) y
 
+omit [CompactSpace G.carrier] in
+/-- The data `𝖵^Λ[𝐔]` on a bond of `T^{(n)}` with an end in a box are the field of the boxes. -/
+theorem pairBoxData_of_mem_treatedBoxBonds {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : X ∈ 𝒳) {VΛ : Config N (C.cellNum n)} {U : Config N C.size}
+    {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ ℓ.treatedBoxBonds P X) :
+    ℓ.pairBoxData P.toOperationParams 𝒳 VΛ U n b.1 b.2 = VΛ b.1 b.2 := by
+  have hbc : b ∈ ℓ.chainBoxBonds P.toOperationParams 𝒳 n ℓ.ord_le := mem_chainBoxBonds.2
+    ⟨rfl, Scales.bondsMeeting_mono
+      (subset_biUnion_of_mem (ℓ.treatedBox P.toOperationParams) hX) hb⟩
+  rw [pairBoxData, ComplexData.piecewise_apply_of_mem ℓ.ord_le hbc, ComplexData.ofLayer,
+    Pi.mulSingle_eq_same]
+
 namespace AreSmallOld
 
 /-- `u₀[𝐔]` at a point of `T^{(n)}` in a component. -/
@@ -335,13 +348,10 @@ theorem exists_isFirstConfigInBox {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieIn
         (.inl (Scales.mem_bondsWithin.1 hb).1)
       have hbL := mem_layerBonds_newSeqOn_of_mem_bondsMeeting_treatedBox (h𝒳 := h𝒳)
         (𝔟 := 𝔫.toBoundaryParams) (hL := hL) hX hXY hbX
-      have hbc : b ∈ ℓ.chainBoxBonds P.toOperationParams 𝒳 n ℓ.ord_le := mem_chainBoxBonds.2
-        ⟨rfl, Scales.bondsMeeting_mono
-          (subset_biUnion_of_mem (ℓ.treatedBox P.toOperationParams) hX) hbX⟩
       have h := haver hCL hmT hY₂ hYp hcol ha₀ hBd (hsm.mono (min_le_left _ _)) hF n ℓ.ord_le b hbL
         (Scales.bondsWithin_mono hΛY₂ hb)
-      rw [pairBoxData, ComplexData.piecewise_apply_of_mem ℓ.ord_le hbc, ComplexData.ofLayer,
-        Pi.mulSingle_eq_same, hboxF b hbX, ← Scales.complexAverages_of_le _ ℓ.ord_le] at h
+      rw [pairBoxData_of_mem_treatedBoxBonds hX hbX, hboxF b hbX,
+        ← Scales.complexAverages_of_le _ ℓ.ord_le] at h
       rw [h]
       refine (Units.norm_mul_inv_sub_one_le _ _ (δ₁ := 2 * ϑ + ϑ) (hprod (hu _)
         (hbox.norm_background_sub_one_le b hb) (by linarith)) (hu _) (by linarith)).trans ?_

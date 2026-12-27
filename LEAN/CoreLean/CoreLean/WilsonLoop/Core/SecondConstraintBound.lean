@@ -21,7 +21,8 @@ read, and there `c₃` is a transform near `1` of a small move of the trivial co
 layer `n` the datum `V₀[𝐔]` is a transform near `1` of the average of `c₃`.  These two properties of
 `c₃`, which the Core takes from `prop:first-configuration`, `prop:box-pair`, `lem:collar-flow`,
 `lem:chain-link` and the first part of the proof of `prop:second-configuration`, are the hypothesis
-`Label.AreSmallOld.IsFirstConfigNearBoxes`.
+`Label.AreSmallOld.IsFirstConfigNearBoxes`.  The first configuration has them by
+`Label.AreSmallOld.exists_isFirstConfigNearBoxes` (`Core/ChainFirstNearBoxes.lean`).
 
 ## Main statements
 

@@ -882,6 +882,7 @@ theorem coreAttachments : True := by
   -- the second field near the boundary of its domain (lem:boundary-field-second)
   have _ := @exists_secondField_boundary
   have _ := @Label.AreSmallOld.secondField_boundary_hypotheses_one
+  have _ := @Label.AreSmallOld.exists_isFirstConfigNearBoxes
   -- the third field near the boundary of its domain (lem:boundary-field-third)
   have _ := @Label.AreSmallOld.exists_unit_thirdField_le
   have _ := @Label.AreSmallOld.thirdField_boundary_hypotheses_one
