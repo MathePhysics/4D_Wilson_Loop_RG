@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
 public import CoreLean.WilsonLoop.Core.StageChainBonds
-public import CoreLean.WilsonLoop.Core.StageChainStep
+public import CoreLean.WilsonLoop.Core.StageChainChangeOfVariables
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariablesJacobian
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.OperationNumbers

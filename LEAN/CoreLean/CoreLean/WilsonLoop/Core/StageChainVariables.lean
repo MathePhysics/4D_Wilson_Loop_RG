@@ -13,7 +13,7 @@ and gives the field `V^{(m)}_j` on `𝖻(D_j)` (`eq:preparatory-field`); the ave
 being the averages of the field which it gives.  This file sets up the variables of the chain: the
 finite set of the variables before the stage `j`, as a set of indices, and the identities which make
 each stage a change of some of them which keeps the others
-(`MeasureTheory.Measure.piFinsetUnionSkew`).
+(`Function.piFinsetUnionSkew`).
 
 An index is a bond of the data (`Scales.Bond`), whose variable is a gauge field there, or a bond of
 the data carrying the coordinate `B_j` of a stage, with values in `𝔤`.  Before the stage `j` (at the

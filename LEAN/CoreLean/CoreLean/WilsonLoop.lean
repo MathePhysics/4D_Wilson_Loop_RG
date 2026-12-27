@@ -1986,6 +1986,7 @@ public import CoreLean.WilsonLoop.Core.StageCascade
 public import CoreLean.WilsonLoop.Core.StageCascadeStep
 public import CoreLean.WilsonLoop.Core.StageCellGauge
 public import CoreLean.WilsonLoop.Core.StageChainBonds
+public import CoreLean.WilsonLoop.Core.StageChainChangeOfVariables
 public import CoreLean.WilsonLoop.Core.StageChainStep
 public import CoreLean.WilsonLoop.Core.StageChainVariables
 public import CoreLean.WilsonLoop.Core.StageChangeOfVariables

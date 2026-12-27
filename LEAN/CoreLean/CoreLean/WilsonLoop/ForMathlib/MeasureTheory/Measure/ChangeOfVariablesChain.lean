@@ -37,6 +37,13 @@ The maps of the chains (`Function.chainComp`, `Function.chainDomain`) and of the
   of injectivity.
 * `MeasureTheory.Measure.isChangeOfVariables_restrict_iff_indicator`: a restriction of the source
   is the indicator in the density.
+* `MeasureTheory.Measure.IsChangeOfVariables.congr_map_restrict`,
+  `MeasureTheory.Measure.IsChangeOfVariables.congr_density_restrict`: on a restricted source the
+  map and the density matter on the domain only.
+* `MeasureTheory.Measure.IsChangeOfVariables.comp_measurePreserving`,
+  `MeasureTheory.Measure.IsChangeOfVariables.transport`: a change of variables composed with
+  measure-preserving embeddings of the source and the target, with
+  `MeasurableEmbedding.map_withDensity_comp`; no measurability of the density is asked.
 * `MeasureTheory.Measure.IsChangeOfVariables.piecewise`, `Measurable.piecewise_of_restrict`: a
   change of variables on `D` may be changed off `D`, and a map measurable on `D` continued
   measurably; so a map which is only measurable on its domain is a step of a chain.
@@ -86,14 +93,75 @@ theorem IsChangeOfVariables.restrict_image [SFinite μ] {D S : Set α}
   have h' := h.restrict_preimage hS
   rwa [restrict_restrict (hφ hS), hinj.preimage_image_inter inter_subset_left] at h'
 
+/-- **A change of variables on `D` and a map which agrees with it on `D`**: the map matters on the
+domain only. -/
+theorem IsChangeOfVariables.congr_map_restrict {D : Set α} (hD : MeasurableSet D)
+    (h : IsChangeOfVariables φ (μ.restrict D) d ν) {φ' : α → β} (hφ : EqOn φ φ' D) :
+    IsChangeOfVariables φ' (μ.restrict D) d ν :=
+  h.congr_map <| (withDensity_absolutelyContinuous _ _).ae_le <|
+    (ae_restrict_mem hD).mono fun _ hx ↦ hφ hx
+
+/-- **A change of variables on `D` and a density which agrees with it on `D`**: the density matters
+on the domain only. -/
+theorem IsChangeOfVariables.congr_density_restrict {D : Set α} (hD : MeasurableSet D)
+    (h : IsChangeOfVariables φ (μ.restrict D) d ν) {d' : α → ℝ≥0∞} (hd : EqOn d d' D) :
+    IsChangeOfVariables φ (μ.restrict D) d' ν :=
+  h.congr_density <| (ae_restrict_mem hD).mono fun _ hx ↦ hd hx
+
 /-- **A change of variables on `D` does not see the map off `D`.** -/
 theorem IsChangeOfVariables.piecewise {D : Set α} [DecidablePred (· ∈ D)] (hD : MeasurableSet D)
     (h : IsChangeOfVariables φ (μ.restrict D) d ν) (g : α → β) :
     IsChangeOfVariables (D.piecewise φ g) (μ.restrict D) d ν :=
-  h.congr_map <| (withDensity_absolutelyContinuous _ _).ae_le <|
-    (ae_restrict_mem hD).mono fun _ hx ↦ (piecewise_eq_of_mem _ _ _ hx).symm
+  h.congr_map_restrict hD fun _ hx ↦ (piecewise_eq_of_mem _ _ _ hx).symm
 
 end Restrict
+
+/-! ### Transport along measurable embeddings -/
+
+section Transport
+
+variable {α β γ δ : Type*} [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ]
+  [MeasurableSpace δ] {φ : α → β} {μ : Measure α} {d : α → ℝ≥0∞} {ν : Measure β}
+
+/-- **The image of a measure with a density which factors through a measurable embedding**:
+`(κ.withDensity (d ∘ e)).map e = (κ.map e).withDensity d`, for any density `d`
+(`map_withDensity_comp` asks it to be measurable). -/
+theorem _root_.MeasurableEmbedding.map_withDensity_comp {e : γ → α} (he : MeasurableEmbedding e)
+    (κ : Measure γ) (d : α → ℝ≥0∞) :
+    (κ.withDensity (d ∘ e)).map e = (κ.map e).withDensity d := by
+  ext s hs
+  rw [he.map_apply, withDensity_apply _ (he.measurable hs), withDensity_apply _ hs,
+    he.restrict_map, he.lintegral_map]
+  rfl
+
+/-- **A change of variables after a measure-preserving embedding**: if `φ` carries `d μ` to `ν` and
+`e` carries `κ` to `μ`, then `φ ∘ e` carries `(d ∘ e) κ` to `ν`.  The density need not be
+measurable. -/
+theorem IsChangeOfVariables.comp_measurePreserving (h : IsChangeOfVariables φ μ d ν)
+    {κ : Measure γ} {e : γ → α} (he : MeasurableEmbedding e) (hκ : MeasurePreserving e κ μ) :
+    IsChangeOfVariables (φ ∘ e) κ (d ∘ e) ν := by
+  have hmap : (κ.withDensity (d ∘ e)).map e = μ.withDensity d := by
+    rw [he.map_withDensity_comp, hκ.map_eq]
+  have hφ : AEMeasurable φ ((κ.withDensity (d ∘ e)).map e) := hmap ▸ h.aemeasurable
+  exact ⟨hφ.comp_measurable he.measurable, by
+    rw [← AEMeasurable.map_map_of_aemeasurable hφ he.measurable.aemeasurable, hmap,
+      h.map_withDensity]⟩
+
+/-- **A change of variables between restricted measures, transported along measure-preserving
+embeddings of the source and of the target**: if `φ` carries `μ` on `S` with the density `d` to `ν`
+on `T`, `e` carries `κ` to `μ` and `f` carries `ν` to `ρ`, then `f ∘ φ ∘ e` carries `κ` on
+`e⁻¹(S)` with the density `d ∘ e` to `ρ` on `f(T)`.  No measurability of `S`, `T` or `d` is
+asked. -/
+theorem IsChangeOfVariables.transport {S : Set α} {T : Set β}
+    (h : IsChangeOfVariables φ (μ.restrict S) d (ν.restrict T)) {κ : Measure γ} {e : γ → α}
+    (he : MeasurableEmbedding e) (hκ : MeasurePreserving e κ μ) {ρ : Measure δ} {f : β → δ}
+    (hf : MeasurableEmbedding f) (hρ : MeasurePreserving f ν ρ) :
+    IsChangeOfVariables (f ∘ φ ∘ e) (κ.restrict (e ⁻¹' S)) (d ∘ e) (ρ.restrict (f '' T)) := by
+  have h' := (h.comp_measurePreserving he (hκ.restrict_preimage_emb he S)).map
+    hf.measurable.aemeasurable
+  rwa [(hρ.restrict_image_emb hf T).map_eq] at h'
+
+end Transport
 
 end MeasureTheory.Measure
 

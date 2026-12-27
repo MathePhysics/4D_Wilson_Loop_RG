@@ -15,9 +15,11 @@ averages `W` on `𝖼(D_j)` and the coordinates `B_j` on `D*_j` and gives the fi
 `𝖻(D_j)` (`eq:preparatory-field`); the other variables are kept, and the stage reads them as fixed
 fields.  This file writes the stages as the steps of a chain of changes of variables
 (`MeasureTheory.Measure.isChangeOfVariables_chain`) on the variables of
-`Core/StageChainVariables.lean`, and states that their composite carries the measure of the
-variables of the integral of the component, with the product of the densities of the stages, to the
-product Haar measure of the old fields (`thm:r-operation`(v), `lem:stage-coordinates`(iii)).
+`Core/StageChainVariables.lean`.  That their composite carries the measure of the variables of the
+integral of the component, with the product of the densities of the stages, to the product Haar
+measure of the old fields (`thm:r-operation`(v), `lem:stage-coordinates`(iii)) is
+`MinimiserConstants.IsStageNumbers.isChangeOfVariables_stageChain`, in
+`Core/StageChainChangeOfVariables.lean`.
 
 ## Main definitions
 
@@ -33,15 +35,17 @@ product Haar measure of the old fields (`thm:r-operation`(v), `lem:stage-coordin
 
 ## Main statements
 
-* `MinimiserConstants.IsStageNumbers.isChangeOfVariables_stageChain`: the composite of the stages
-  carries the measure of the variables of the integral of the component on the domain of the chain,
-  with the product of the densities of the stages, to the product Haar measure of the old fields on
-  the image (`thm:r-operation`(v), `lem:stage-coordinates`(iii)).
+* `CoreLean.WilsonLoop.Label.IsSmallOld.measurePreserving_stageInEquiv`,
+  `CoreLean.WilsonLoop.Label.IsSmallOld.measurePreserving_stageOutEquiv`: the reindexings of the
+  variables of a stage preserve the measures.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.eqOn_stageStepMap`,
+  `CoreLean.WilsonLoop.Label.IsSmallOld.eqOn_stageStepDensity`: on its domain a stage is the field
+  `Ψ(W, g_j B)` of the stage, with its density.
 
 ## Implementation notes
 
 The stage reads the fixed fields from data `V₀` overwritten by the kept variables
-(`stageChainData`): the parameters of the step `piFinsetUnionSkew`.  Off its domain the map of a
+(`Data.overwrite`): the parameters of the step `piFinsetUnionSkew`.  Off its domain the map of a
 stage is continued by a constant (`IsChangeOfVariables.piecewise`), so that it is Borel; this does
 not change the change of variables.  Beyond the last stage the steps and the composites are
 constants (`Function.chainComp`).
@@ -97,6 +101,12 @@ def fieldOrCoordMeasure : ∀ i, Measure (FieldOrCoord G hG ι i)
 instance : ∀ i, SigmaFinite (fieldOrCoordMeasure G hG ι i)
   | .inl _ => inferInstanceAs (SigmaFinite (haar G))
   | .inr _ => inferInstanceAs (SigmaFinite (volume : Measure (LieSpace hG)))
+
+/-- The values of the variables are standard Borel: `G` is compact metrizable, `𝔤` is
+finite-dimensional.  So are the variables of the chain, finitely many. -/
+instance : ∀ i, StandardBorelSpace (FieldOrCoord G hG ι i)
+  | .inl _ => inferInstanceAs (StandardBorelSpace G.carrier)
+  | .inr _ => inferInstanceAs (StandardBorelSpace (LieSpace hG))
 
 end FieldOrCoord
 
@@ -192,6 +202,31 @@ def stageOutEquiv :
           (C.unitBond _ (hm.trans_le ℓ.ord_le)).toEmbedding _).symm.trans
         (finsetPiCongr _ (hX.fine_stageCoordinateSets _ hm).symm)))
 
+/-- **The reindexing of the variables which a stage takes preserves the measures**: the product of
+the Haar measures of the averages and of the Lebesgue measures of the coordinates. -/
+theorem measurePreserving_stageInEquiv :
+    MeasurePreserving (stageInEquiv 𝔫 hm)
+      (Measure.pi fun i : ℓ.stageInIndex P.toOperationParams X (P.oldOrder n + m) hm ↦
+        fieldOrCoordMeasure G 𝔫.cubeTest.hG C.toScales.Bond i.1)
+      ((Measure.pi fun _ ↦ haar G).prod volume) :=
+  (measurePreserving_piFinsetDisjSum _).trans <| measurePreserving_prodCongr
+    (measurePreserving_piFinsetMap fun _ ↦ haar G)
+    ((measurePreserving_piFinsetMap fun _ ↦ volume).trans
+      (((measurePreserving_piFinsetMap fun _ ↦ volume).symm _).trans
+        (measurePreserving_finsetPiCongr
+          (fun s : Finset _ ↦ Measure.pi fun _ : s ↦ (volume : Measure (LieSpace 𝔫.cubeTest.hG)))
+          _)))
+
+/-- **The reindexing of the variables which a stage gives preserves the product Haar measures.** -/
+theorem measurePreserving_stageOutEquiv :
+    MeasurePreserving (hX.stageOutEquiv 𝔫 hm)
+      (Measure.pi fun i : ℓ.stageOutIndex P.toOperationParams X (P.oldOrder n + m) hm ↦
+        fieldOrCoordMeasure G 𝔫.cubeTest.hG C.toScales.Bond i.1)
+      (Measure.pi fun _ ↦ haar G) :=
+  (measurePreserving_piFinsetMap _).trans <| (measurePreserving_piFinsetMap fun _ ↦ haar G).trans
+    (((measurePreserving_piFinsetMap fun _ ↦ haar G).symm _).trans
+      (measurePreserving_finsetPiCongr (fun s : Finset _ ↦ Measure.pi fun _ : s ↦ haar G) _))
+
 variable (V₀ : Data G C.toScales)
 
 /-- **The domain of the stage `j = h + m` as a step of the chain**: the kept variables `p` and the
@@ -275,61 +310,65 @@ def stageChain :
   chainComp (X := fun m ↦ ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + m))
     (hX.stageStep hL 𝔫 V₀) (n - P.oldOrder n)
 
+theorem stageStep_of_lt (hm : P.oldOrder n + m < n) :
+    hX.stageStep hL 𝔫 V₀ m =
+      piFinsetUnionSkew (ℓ.stageChainIndex_succ_eq (Nat.le_add_right _ _) hm)
+        (ℓ.stageChainIndex_eq hm) (ℓ.disjoint_stageKeptIndex_stageInIndex hm)
+        (ℓ.disjoint_stageKeptIndex_stageOutIndex hm) (hX.stageStepMap hL 𝔫 hm V₀) :=
+  dite_eq_left hm
+
+theorem stageStepSet_of_lt (hm : P.oldOrder n + m < n) :
+    hX.stageStepSet hL 𝔫 V₀ m =
+      Equiv.piFinsetUnionSplit (ℓ.stageChainIndex_succ_eq (Nat.le_add_right _ _) hm)
+        (ℓ.disjoint_stageKeptIndex_stageInIndex hm) ⁻¹' hX.stageStepDomain hL 𝔫 hm V₀ :=
+  dite_eq_left hm
+
+theorem stageStepWeight_of_lt (hm : P.oldOrder n + m < n) :
+    hX.stageStepWeight hL 𝔫 V₀ m =
+      uncurry (hX.stageStepDensity hL 𝔫 hm V₀) ∘
+        Equiv.piFinsetUnionSplit (ℓ.stageChainIndex_succ_eq (Nat.le_add_right _ _) hm)
+          (ℓ.disjoint_stageKeptIndex_stageInIndex hm) :=
+  dite_eq_left hm
+
+/-- The composite of no stage is the identity. -/
+@[simp]
+theorem stageChain_self : hX.stageChain hL 𝔫 V₀ (n - P.oldOrder n) = id :=
+  chainComp_self _ _
+
+/-- The composite of the stages `h + m, …, n - 1` is the stage `h + m` after those of the stages
+`h + m + 1, …, n - 1`. -/
+theorem stageChain_of_lt {m : ℕ} (hm : m < n - P.oldOrder n) :
+    hX.stageChain hL 𝔫 V₀ m = hX.stageStep hL 𝔫 V₀ m ∘ hX.stageChain hL 𝔫 V₀ (m + 1) :=
+  chainComp_of_lt _ hm
+
+/-- **On its domain, the stage `j = h + m` is the field `Ψ(W, g_j B)` of the stage**, at the data
+`V₀` overwritten by the kept variables `p`, through the reindexings of its variables. -/
+theorem eqOn_stageStepMap
+    (p : (i : ℓ.stageKeptIndex P.toOperationParams X (P.oldOrder n + m) hm) →
+      FieldOrCoord G 𝔫.cubeTest.hG C.toScales.Bond i.1) :
+    Set.EqOn (hX.stageStepMap hL 𝔫 hm V₀ p) ((hX.stageOutEquiv 𝔫 hm).symm ∘
+        hX.stageMap hL 𝔫 m hm (V₀.overwrite _ p) ∘ stageInEquiv 𝔫 hm)
+      (Prod.mk p ⁻¹' hX.stageStepDomain hL 𝔫 hm V₀) := fun w hw ↦ by
+  classical
+  simp only [stageStepMap, Function.curry_apply, Set.piecewise, Set.mem_preimage.1 hw, ite_true]
+  rfl
+
+/-- **On its domain, the density of the stage `j = h + m` is that of the coordinates of the
+stage**, at the data `V₀` overwritten by the kept variables `p`. -/
+theorem eqOn_stageStepDensity
+    (p : (i : ℓ.stageKeptIndex P.toOperationParams X (P.oldOrder n + m) hm) →
+      FieldOrCoord G 𝔫.cubeTest.hG C.toScales.Bond i.1) :
+    Set.EqOn (hX.stageStepDensity hL 𝔫 hm V₀ p) ((fun q ↦ ENNReal.ofReal
+        (hX.stageDensity hL 𝔫 m hm (V₀.overwrite _ p) q)) ∘ stageInEquiv 𝔫 hm)
+      (Prod.mk p ⁻¹' hX.stageStepDomain hL 𝔫 hm V₀) := fun w hw ↦ by
+  classical
+  simp only [stageStepDensity, Function.curry_apply, Set.piecewise, Set.mem_preimage.1 hw, ite_true]
+  rfl
+
+
 end IsSmallOld
 
 end Label
-
-/-! ### The composite of the stages is a change of variables -/
-
-namespace MinimiserConstants
-
-open Label Label.IsSmallOld Measure
-
-variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
-  {K : MinimiserConstants G r L}
-  {hr : G.IsLogRadius r} {hG : G.LieInput} {c : ℝ} {eMc : ℕ} {C : CubeSystem}
-  {𝔫 : StageNumbers C G} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
-  {X : Finset (C.pi n ℓ.ord_le).Idx}
-
-/-- **The composite of the stages carries the measure of the variables of the integral of the
-component with the product of the densities of the stages to the product Haar measure of the old
-fields** (Core, `thm:r-operation`(v), `lem:stage-coordinates`(iii) at the stages `h, …, n - 1`):
-on the domain of the chain (`chainDomain`), with the density
-`∏_{h ≤ j < n} g_j^{𝖽 #D*_j} 𝒥_j`, to the product of the Haar measures of the fields of the level
-`h` on the image.  The stage `j` reads the fixed fields from `V₀` overwritten by the variables of
-the chain which it keeps. -/
-theorem IsStageNumbers.isChangeOfVariables_stageChain (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n)
-    (hc : K.IsStageConstant hr hG c) (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
-    (V₀ : Data G C.toScales) :
-    IsChangeOfVariables (hX.stageChain hL 𝔫 V₀ 0)
-      ((ℓ.stageChainMeasure P.toOperationParams X 𝔫.cubeTest.hG
-        (P.oldOrder n + (n - P.oldOrder n))).restrict
-          (chainDomain (X := fun m ↦
-            ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + m))
-            (hX.stageChain hL 𝔫 V₀) (hX.stageStepSet hL 𝔫 V₀) 0))
-      (fun x ↦ ∏ k ∈ range (n - P.oldOrder n),
-        hX.stageStepWeight hL 𝔫 V₀ k (hX.stageChain hL 𝔫 V₀ (k + 1) x))
-      ((ℓ.stageChainMeasure P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + 0)).restrict
-        (hX.stageChain hL 𝔫 V₀ 0 ''
-          chainDomain (X := fun m ↦
-            ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + m))
-            (hX.stageChain hL 𝔫 V₀) (hX.stageStepSet hL 𝔫 V₀) 0)) := by
-  -- the steps of the proof: the chain of changes of variables, each stage a change of some of the
-  -- variables which keeps the others, and the measurability of the stages in the fixed fields
-  have _ := @isChangeOfVariables_chain_of_standardBorel.{0}
-  have _ := @isChangeOfVariables_piFinsetUnionSkew_of_standardBorel.{0, 0}
-  have _ := @injOn_piFinsetUnionSkew.{0, 0}
-  have _ := @Measurable.piecewise_of_restrict.{0, 0}
-  have _ := @IsChangeOfVariables.piecewise.{0, 0}
-  have _ := @IsStageNumbers.isChangeOfVariables
-  have _ := @IsStageNumbers.measurable_stageMap_comp.{0}
-  have _ := @IsStageNumbers.measurable_stageDensity_comp.{0}
-  have _ := @IsSmallOld.measurableSet_stageCoordinateDomain_uncurry
-  have _ := @measurePreserving_piFinsetDisjSum.{0, 0, 0}
-  have _ := @measurePreserving_piFinsetMap.{0, 0, 0}
-  sorry
-
-end MinimiserConstants
 
 end WilsonLoop
 
