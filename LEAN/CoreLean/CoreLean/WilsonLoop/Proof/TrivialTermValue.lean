@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.RIntegratedTop
+public import CoreLean.WilsonLoop.Core.TrivialStepReach
 public import CoreLean.WilsonLoop.Core.TrivialStepTermContinuity
 public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 
@@ -35,7 +36,10 @@ that one of them, the term of the trivial term, is itself continuous and positiv
   trivial field (`sorry`).
 * `RunData.hasContinuousPositiveTopTerm_next`: the operation keeps a term with the label of `ℓ₀`
   continuous on a region and positive at a block field.
-* `TubeSetting.one_mem_topReach`: the trivial field lies in the region (`sorry`).
+* `TubeSetting.ae_stepField_mem_topReach`: the fibres of a step at `Ω_{n+1} = 𝕋` land in the
+  region almost surely, once the fibres meet the level sets of the plaquettes in null sets
+  (`HistoryTests.StepIdentitySetting.measure_plaqDev_stepField_eq_zero`, `sorry`).
+* `TubeSetting.one_mem_topReach`: the trivial field lies in the region.
 * `TubeSetting.hasContinuousPositiveTopTerm_historyFresh`: the step carries the continuity on the
   region and the positivity at the trivial field.
 * `TubeSetting.hasContinuousPositiveTopTerm_historyDensity`: the integrand of one term with the
@@ -76,6 +80,10 @@ that one of them, the term of the trivial term, is itself continuous and positiv
   off which the term is continuous; the terms vanish off `𝒲`
   (`StepIdentitySetting.stepTermIntegrand_of_notMem_regularSet`), so that the trivial field lies in
   the region once the fibres meet the frontiers of the sets `𝒲` in null sets (`one_mem_topReach`).
+  At `Ω = 𝕋` these frontiers lie in level sets of plaquettes (`Core/TrivialStepReach.lean`), and
+  the fibres are asked to meet them in null sets
+  (`StepIdentitySetting.measure_plaqDev_stepField_eq_zero`): a requirement of this form of the
+  value, which the source asserts without proof.
   The continuity carried by one step is
   `CoreTerm.continuousAt_integrand_mulFactor_newStepTerm_univ`, which rests on the continuity of
   the new term in the interior of `𝒲`
@@ -180,37 +188,85 @@ theorem mem_topReach_succ {n : ℕ} (hn : n + 1 ≤ S.k) {V : GField G (S.cubeSy
             (S.topReach 𝔇 β x n (Nat.le_of_succ_le hn)) :=
   Iff.rfl
 
+/-- **The fibres of a step at `Ω_{n+1} = 𝕋` land in the region almost surely** (Core,
+`thm:step-identity`, `lem:step-term`; [WL] `sec:reference-gas`): for every setting of a step of the
+order `n` at `Ω_{n+1} = 𝕋`, every field `V^{out}_n` and every field `W` of its set `𝒲`, the field
+`V_n(A; W)` lies in `topReach n` for almost every fluctuation `A` of the domain
+`g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n`.
+
+By induction on the order.  At the order `0` the region is every field.  At the order `n + 1`, the
+field `V_{n+1}(A; W)` lies in the region `fibreReach` of each step of the run
+(`StepIdentitySetting.mem_fibreReach_univ`) as soon as none of its positive plaquettes is at the
+level `ε'` of the step, since the fibres of the fields of the sets `𝒲` of these steps land in
+`topReach n` almost surely, by induction.  The steps of the run are those of the countably many
+terms with the label of `ℓ₀` of one step datum, and the field has finitely many plaquettes; for each
+the level set is null (`StepIdentitySetting.measure_plaqDev_stepField_eq_zero`, with `ε' > 0`). -/
+theorem ae_stepField_mem_topReach : ∀ {n : ℕ} (hk : n < S.cubeSystem.k)
+    {H : HistoryTests S.cubeSystem G} {r : ℝ} {L' : ℕ} {O : OldTestsConstants}
+    {K : MinimiserConstants G r L'} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
+    {ℓ : Label S.cubeSystem n} (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
+    {Ω : ℓ.newRegions hk} (_ : (Ω : Finset (S.cubeSystem.r (n + 1) hk).Idx) = Finset.univ)
+    (Vout : ℓ.stepOutBonds Ω → G.carrier) {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier}
+    (_ : w ∈ T.regularSet Ω Vout),
+    ∀ᵐ A ∂(volume.restrict (fluctDomain H.cubeTest.hG T.g (H.stepRadius O n))),
+      H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout) ∈
+        S.topReach 𝔇 β x n hk.le
+  | 0, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _ => ae_of_all _ fun _ ↦ Set.mem_univ _
+  | n + 1, hk, H, _, _, O, _, _, _, _, ℓ, T, Ω, hΩ, Vout, w, hw => by
+    have hn : n + 1 ≤ S.k := hk.le
+    let ϱ := S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)
+    have hlev : ∀ σ ∈ 𝔇.stepData (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn,
+        ∀ᵐ A ∂(volume.restrict (fluctDomain H.cubeTest.hG T.g (H.stepRadius O (n + 1)))),
+          ∀ i : ϱ.Index, (ϱ.term i).label = Label.top S.cubeSystem n (Nat.le_of_succ_le hn) →
+            ∀ p : Site (S.cubeSystem.cellNum (n + 1)) × Fin 4 × Fin 4, p.2.1 < p.2.2 →
+              (plaqDev (H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout)) p :
+                ℝ) ≠ 𝔇.c.historyTests.newDataConstant (σ.setting i).ε := by
+      intro σ _
+      refine ae_all_iff.2 fun i ↦ ?_
+      by_cases h : (ϱ.term i).label = Label.top S.cubeSystem n (Nat.le_of_succ_le hn)
+      · refine (ae_all_iff.2 fun p ↦ ?_).mono fun _ hA _ ↦ hA
+        by_cases hp : p.2.1 < p.2.2
+        · exact (measure_eq_zero_iff_ae_notMem.1 (T.measure_plaqDev_stepField_eq_zero hΩ Vout hw
+            hp ((σ.setting i).newDataConstant_pos
+              (Label.univRegion (Label.noLargeFields_iff_eq_top.2 h))))).mono fun _ hA _ ↦ hA
+        · exact ae_of_all _ fun _ hp' ↦ absurd hp' hp
+      · exact ae_of_all _ fun _ h' ↦ absurd h' h
+    rcases hs : 𝔇.stepData (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn with _ | σ
+    · exact ae_of_all _ fun _ ↦ (S.mem_topReach_succ 𝔇 β x hn).2 fun σ hσ ↦ by
+        rw [hs] at hσ; exact absurd hσ (by simp)
+    · filter_upwards [hlev σ (hs ▸ rfl)] with A hA
+      refine (S.mem_topReach_succ 𝔇 β x hn).2 fun σ' hσ' i h φ ↦ ?_
+      obtain rfl : σ' = σ := Option.some_inj.1 (hσ'.symm.trans hs)
+      have hΛ := Label.noLargeFields_iff_eq_top.2 h
+      exact ((σ'.setting i).componentFibre (σ'.hasReferenceFamilies i) (σ'.componentForm i)
+        φ).mem_fibreReach_univ (Label.coe_univRegion hΛ) (fun p hp ↦ hA i h p hp)
+        fun Vout' w' hw' ↦ ae_stepField_mem_topReach hn _ (Label.coe_univRegion hΛ) Vout' hw'
+
 /-- **The trivial field lies in the region which the fluctuations of the trivial term reach** ([WL]
 `sec:reference-gas`: "its reference data, the trivial field, lie in the support of all its test
 functions, so that the identities of Section `sec:inductive-class` hold there"; Core
 `thm:step-identity`, `lem:old-tests`, `thm:minimiser`): at every order `n ≤ k`, `V_n = 1` lies in
 `topReach n`.
 
-`sorry`.  The source states the membership of the trivial field in the supports of the tests and
-does not discuss the fluctuations.  The trivial field lies in the interior of the set `𝒲` of each
-step (`StepIdentitySetting.one_mem_regularSet`, with a margin), and by recursion the condition asks
-that the fibre of `W = 1`, where it lies in `𝒲`, meet the complement of `topReach n` in a null set:
-off the frontiers of the sets `𝒲` of the earlier steps.  At `Ω = 𝕋` these sets are cut out by
-plaquette bounds only, so their frontiers lie in level sets `|V(∂p) - 1| = ε'` of finitely many
-plaquettes, with `ε' > 0`.  Such a level set is that of the squared deviation
-`|V(∂p) - 1|² = 2N - 2 Re tr V(∂p)`, a real polynomial in the entries of the field; the deviation
-itself is not analytic where `V(∂p) = 1`.  The expected route: the squared deviation is jointly
-real analytic in the fluctuations of all the earlier steps, and it is `0 ≠ ε'²` at zero
-fluctuations (`fibreField_one`), so each of its level sets is a null set; the domains of the
-fluctuations are convex, and Fubini gives null sections, once the membership sets are shown
-measurable.  Analyticity along one fibre alone does not suffice: at the deeper levels the inner
-fibre starts at a background `V^{(n-1)}`, not at `1`, and the deviation along it need not be
-nonconstant.  The joint analyticity needs the background to be analytic in the block field, from
-`thm:minimiser` and an implicit-function argument, which are not in Lean.  A possibly simpler
-route: if the fibres over `W = 1` keep every plaquette below `ε'` (for instance by
-`g ‖A‖ ≤ (π/2) C₁₂ ε_n`), no frontier is reached at all. -/
-theorem one_mem_topReach (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
-    (hx : S.tube.IsHistory S.K S.k x) (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n ≤ S.k)
-    (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
-    1 ∈ S.topReach 𝔇 β x n hn := by
-  have _ := @HistoryTests.StepIdentitySetting.one_mem_regularSet
-  have _ := @HistoryTests.StepIdentitySetting.fibreField_one
-  sorry
+The source states the membership of the trivial field in the supports of the tests and does not
+discuss the fluctuations.  The plaquettes of the trivial field are at the level `0 < ε'`, so that it
+lies in the region `fibreReach` of each step (`StepIdentitySetting.mem_fibreReach_univ`) as soon as
+the fibres of the fields of the sets `𝒲` land in `topReach n` almost surely
+(`ae_stepField_mem_topReach`).  That rests on the open statement that the fibres meet the level
+sets of the plaquettes in null sets (`StepIdentitySetting.measure_plaqDev_stepField_eq_zero`).
+No hypothesis on the run or the history is needed: the open statement is asked of every setting of
+a step. -/
+theorem one_mem_topReach {n : ℕ} (hn : n ≤ S.k) : 1 ∈ S.topReach 𝔇 β x n hn := by
+  cases n with
+  | zero => exact Set.mem_univ _
+  | succ n =>
+    refine (S.mem_topReach_succ 𝔇 β x hn).2 fun σ _ i h φ ↦ ?_
+    have hΛ := Label.noLargeFields_iff_eq_top.2 h
+    have hc := (σ.setting i).newDataConstant_pos (Label.univRegion hΛ)
+    exact ((σ.setting i).componentFibre (σ.hasReferenceFamilies i) (σ.componentForm i)
+      φ).mem_fibreReach_univ (Label.coe_univRegion hΛ)
+      (fun p _ ↦ by rw [plaqDev_one, NNReal.coe_zero]; exact hc.ne)
+      fun Vout w hw ↦ S.ae_stepField_mem_topReach 𝔇 β x hn _ (Label.coe_univRegion hΛ) Vout hw
 
 /-- **The terms of `ϱ^h_n` with the label of `ℓ₀` have densities continuous at the trivial field**
 (Supplement `S-prop:flat-values`: `N_j[1](1; ℓ₀)` is "the density, with respect to the Haar measure
@@ -297,12 +353,12 @@ treated component, so that its integrand reads no data determined only almost ev
 continuity can be asked pointwise.  The proof is an induction on the order: at the order `0` it is
 the term of `ϱ₀`, continuous everywhere (`Density.hasContinuousPositiveTopTerm_initial`); the step
 gives a term of the fresh density (`hasContinuousPositiveTopTerm_historyFresh`, with the continuity
-`sorry`, at the trivial field of the region, `one_mem_topReach`, `sorry`), and the operation, which
+`sorry`, at the trivial field of the region, `one_mem_topReach`, which rests on the null level
+sets `StepIdentitySetting.measure_plaqDev_stepField_eq_zero`, `sorry`), and the operation, which
 treats no component of a term without large fields, keeps it (its weight `384^0 = 1`,
 `RunData.hasContinuousPositiveTopTerm_next`). -/
 theorem hasContinuousPositiveTopTerm_historyDensity (hR : S.IsRunData 𝔇)
-    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
-    (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n ≤ S.k)
+    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
     (S.historyDensity 𝔇 β x n hn).HasContinuousPositiveTopTerm hn (S.topReach 𝔇 β x n hn) 1 := by
   induction n with
@@ -312,8 +368,7 @@ theorem hasContinuousPositiveTopTerm_historyDensity (hR : S.IsRunData 𝔇)
       (S.hasContinuousPositiveTopTerm_historyFresh 𝔇 β x hR hop hx hn
         (fun j hj ↦ hnum j (Nat.lt_succ_of_le hj))
         (ih (Nat.le_of_succ_le hn) fun j hj ↦ hnum j (Nat.lt_succ_of_lt hj))
-        (S.one_mem_topReach 𝔇 β x hR hop hx hreg (Nat.le_of_succ_le hn)
-          fun j hj ↦ hnum j (Nat.lt_succ_of_lt hj)))
+        (S.one_mem_topReach 𝔇 β x (Nat.le_of_succ_le hn)))
 
 end ParameterConstants.TubeSetting
 

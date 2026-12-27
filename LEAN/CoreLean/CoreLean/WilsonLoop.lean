@@ -1644,6 +1644,7 @@ public import CoreLean.WilsonLoop.Core.RegularAveragesUniform
 public import CoreLean.WilsonLoop.Core.RegularCentre
 public import CoreLean.WilsonLoop.Core.RegularDataBridge
 public import CoreLean.WilsonLoop.Core.RegularDataClosed
+public import CoreLean.WilsonLoop.Core.RegularDataFrontier
 public import CoreLean.WilsonLoop.Core.RegularDataLayers
 public import CoreLean.WilsonLoop.Core.RegularDataPerturbation
 public import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
@@ -2129,6 +2130,7 @@ public import CoreLean.WilsonLoop.Core.TrivialLandauBase
 public import CoreLean.WilsonLoop.Core.TrivialMoveConditions
 public import CoreLean.WilsonLoop.Core.TrivialStepContinuity
 public import CoreLean.WilsonLoop.Core.TrivialStepFactorContinuity
+public import CoreLean.WilsonLoop.Core.TrivialStepReach
 public import CoreLean.WilsonLoop.Core.TrivialStepTerm
 public import CoreLean.WilsonLoop.Core.TrivialStepTermContinuity
 public import CoreLean.WilsonLoop.Core.TrivialTerm

@@ -180,7 +180,8 @@ sum of the values at `V_n = 1` of representatives of their integrands continuous
 (`exists_continuousAt_ae_eq_integrand_historyDensity_top`, `sorry`), and one of them to be itself
 continuous at `V_n = 1` and positive there (`hasContinuousPositiveTopTerm_historyDensity`: it is
 continuous on the region `topReach` which the fluctuations reach, with the continuity carried by
-the step `sorry`, and the region contains `V_n = 1`, `one_mem_topReach`, `sorry`);
+the step `sorry`, and the region contains `V_n = 1`, `one_mem_topReach`, which rests on the
+`sorry` `StepIdentitySetting.measure_plaqDev_stepField_eq_zero`);
 the others are nonnegative (`isPositive_historyDensity`).  There may be several such terms: the
 operation gives the label of `ℓ₀` to a term with large fields all of whose components it treats in
 the first class
@@ -200,12 +201,12 @@ theorem exists_hasLabelValue_historyDensity_top_pos (hR : S.IsRunData 𝔇)
   rcases n with _ | n
   · exact ⟨1, one_pos, by
       simpa using Density.hasLabelValue_initial (S.parameterSystem x).coupling hn⟩
-  have h1 := S.one_mem_topReach 𝔇 β x hR hop hx hreg hn hnum
+  have h1 := S.one_mem_topReach 𝔇 β x hn
   exact (S.historyDensity 𝔇 β x (n + 1) hn).exists_hasLabelValue_top_pos
     (S.historyForm 𝔇 β x (n + 1) hn) (S.isPositive_historyDensity 𝔇 β x (n + 1) hn)
     (fun i _ ↦ S.integrable_historyDensity 𝔇 β x hR hop hx hn hnum i)
     (S.exists_continuousAt_ae_eq_integrand_historyDensity_top 𝔇 β x hR hop hx hreg hn hnum)
-    (S.hasContinuousPositiveTopTerm_historyDensity 𝔇 β x hR hop hx hreg hn hnum) h1
+    (S.hasContinuousPositiveTopTerm_historyDensity 𝔇 β x hR hop hx hn hnum) h1
 
 variable {S 𝔇 β x W hW} {n : ℕ} {hn : n ≤ S.k} {i₀ : (S.historyDensity 𝔇 β x n hn).Index}
   (e : ((S.historyDensity 𝔇 β x n hn).term i₀).Field ≃ᵐ GField G (S.cubeSystem.cellNum n))
