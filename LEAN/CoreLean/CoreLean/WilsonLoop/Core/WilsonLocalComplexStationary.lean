@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LabelActionStationary
-public import CoreLean.WilsonLoop.Core.WilsonLocalComplexOrders
+public import CoreLean.WilsonLoop.Core.LumpedActionCentre
 
 /-!
 # The first order of the lumped action in the fields of the stages
@@ -66,36 +66,30 @@ theorem HasSupportMovedMinimiser.exists_hasFDerivAt_lumpedAction_stage
       HasFDerivAt (fun A : ℓ.ComplexStageCoordinates P.toOperationParams X hG ↦
         hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F 1 (𝔠, (B', A)))
         (0 : _ →L[ℂ] ℂ) 0 := by
-  obtain ⟨c₁, hc₁, hlast⟩ := hbox.exists_isMoveOn_lastStageData hC₂₄
+  obtain ⟨c₁, hc₁, hlast⟩ := hbox.exists_isMoveOn_of_isPairCentre hc₁₄ hC₂₄
   obtain ⟨Kc, c₀, hKc, hc₀, H⟩ := hS.exists_hasFDerivAt_action_pairLabelConfig hMc
   refine ⟨max 32 Kc, c₀, hKc.trans (le_max_right _ _), hc₀, fun a ha ha₀ ↦ ?_⟩
   obtain ⟨c, hc, H⟩ := H a ha ha₀
-  refine ⟨min c (min c₁ c₁₄), by positivity, ?_⟩
+  refine ⟨min c c₁, by positivity, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX rd hrd h16 h5 V hV R F Z hZd hZc hZ hsm 𝔠 B' h𝔠 hB'
-  obtain ⟨t, ht⟩ := h𝔫.exists_ofRetained_eq h𝔱.usesAxialOrMeanTransports
   obtain ⟨hsm, hsm₁⟩ := le_min_iff.1 hsm
   have hK32 : (32 : ℝ) ≤ max 32 Kc := le_max_left _ _
   have hK₁ : (1 : ℝ) ≤ max 32 Kc := by linarith
   obtain ⟨x, hx⟩ : ∃ x, x = (1 + C₂₄ * (C.M : ℝ) ^ 7) * rd := ⟨_, rfl⟩
   rw [← hx] at hsm hsm₁
   have hx₀ : 0 < x := by rw [hx]; positivity
-  have hxsm : C₂₄ * (C.M : ℝ) ^ 7 * rd ≤ min c₁ c₁₄ :=
+  have hxsm : C₂₄ * (C.M : ℝ) ^ 7 * rd ≤ c₁ :=
     calc C₂₄ * (C.M : ℝ) ^ 7 * rd ≤ x := by rw [hx]; nlinarith
       _ ≤ max 32 Kc ^ (P.depth + 1) * x := le_mul_of_one_le_left hx₀.le (one_le_pow₀ hK₁)
       _ ≤ _ := hsm₁
-  have hnear := Label.IsSmallOld.isNearRealFields_zero (hX := hX) (hL := hL) V (c := 𝔠)
-    (x := (B', 0)) (r := rd) h𝔠 (by rw [Prod.norm_mk, norm_zero]; exact max_le hB' hrd.le)
-  have hW := hlast C hL 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ t ht.symm n ℓ P X hX rd rd hrd
-    le_rfl h16 h5 (hxsm.trans (min_le_right _ _)) (hxsm.trans (min_le_left _ _)) V hV R _
-    hnear.isMoveOn _ 0 F (fun i hi b _ ↦ ⟨(G.lieCSubmodule hG).zero_mem, by simpa using hc₁.le⟩)
-    hnear.box
   -- the data of the last stage, a move of those of the centre
   obtain ⟨W, hWdef⟩ : ∃ W, W = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ rd R V (𝔠.move V)
     B'.toField F := ⟨_, rfl⟩
   have hW' (i) (hi : i ≤ C.k) : G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi)
       (Z.data.toComplex i) (max 32 Kc * x) (W i) := by
-    rw [hZd, hWdef]
-    refine (hW i hi).mono subset_rfl ?_
+    rw [hWdef]
+    refine ((hlast h𝔫 h𝔱 ⟨hrd, h16, h5, hV, hZd, hZc, hZ⟩ hxsm hrd le_rfl h𝔠).1 hB' i hi).mono
+      subset_rfl ?_
     rw [mul_assoc, ← hx]
     exact mul_le_mul_of_nonneg_right hK32 hx₀.le
   have hy : Kc ^ P.depth * (max 32 Kc * x) ≤ c := by
