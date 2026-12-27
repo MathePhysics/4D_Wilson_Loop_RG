@@ -145,7 +145,7 @@ theorem exists_eventually_exists_isWLRun_hasWilsonPartTerms [ConnectedSpace G.ca
       ∀ {Cu a₂ : ℝ}, 0 < a₂ →
       P.K.IsCutConstant P.isLogRadius G.lieInput_of_compactSpace Cu a₂ eMc →
       ∀ b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc,
-      ∃ C₂₄ : ℝ, 1 ≤ C₂₄ ∧ ∃ C₀ > 0, ∃ C₁ ≥ C₀, ∃ aCirc > 0, ∃ Mmin : ℕ,
+      ∃ C₂₄ : ℝ, 1 ≤ C₂₄ ∧ ∃ C₀ > 0, 2 * P.K.B₃ ≤ C₀ ∧ ∃ C₁ ≥ C₀, ∃ aCirc > 0, ∃ Mmin : ℕ,
         ∀ Q, P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q →
         P.K.IsHistoryThreshold P.isLogRadius G.lieInput_of_compactSpace eMc aCirc ∧
           ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q → 0 < C.p₀ → ∀ aStar : ℝ,
@@ -159,6 +159,10 @@ theorem exists_eventually_exists_isWLRun_hasWilsonPartTerms [ConnectedSpace G.ca
                       (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar ∧
                     (𝔇.runData S).s = b.smallness ((L ^ C.m : ℕ) : ℝ) ∧
                     S.HasChainNumbers (𝔇.runData S) Kd Kc c₀' A₁ c a C₁ ∧
+                    S.HasThirdLinkBounds (𝔇.runData S) Kd P.K.B₃
+                      (5 * C₂₄ * (S.cubeSystem.M : ℝ) ^ 7) (5 * b.B₈ * (S.cubeSystem.M : ℝ) ^ 6)
+                      (b.C₁₄ * (S.cubeSystem.M : ℝ) ^ 7) C₀
+                      (fun n ↦ C₁ * ((𝔇.runData S).op n).aStar) ∧
                     (S.Admits → S.HasWilsonPartTerms (𝔇.runData S) Kd Kc P.K.B₃
                       (5 * C₂₄ * (S.cubeSystem.M : ℝ) ^ 7) (5 * b.B₈ * (S.cubeSystem.M : ℝ) ^ 6)
                       (b.C₁₄ * (S.cubeSystem.M : ℝ) ^ 7) C₀
@@ -171,18 +175,18 @@ theorem exists_eventually_exists_isWLRun_hasWilsonPartTerms [ConnectedSpace G.ca
   intro c₀ A hc₀ hA P hP PN Kd Kc c a hN hCd eMc hH hbox Cu a₂ ha₂ hCu b
   have hA₂' : 0 ≤ A₂ := zero_le_one.trans hA₂
   have hA₂'' := (le_max_right A₁ A₂).trans hA
-  obtain ⟨C₂₄, hC₂₄, C₀, hC₀, C₁, hC₁, aCirc, haC, Mmin, H⟩ :=
+  obtain ⟨C₂₄, hC₂₄, C₀, hC₀, hB₃, C₁, hC₁, aCirc, haC, Mmin, H⟩ :=
     Hreal (hc₀.trans (min_le_left _ _)) ((le_max_left _ _).trans hA) P hP hN hCd hH hbox ha₂ hCu b
-  refine ⟨C₂₄, hC₂₄, C₀, hC₀, C₁, hC₁, aCirc, haC, Mmin, fun Q hQ ↦
+  refine ⟨C₂₄, hC₂₄, C₀, hC₀, hB₃, C₁, hC₁, aCirc, haC, Mmin, fun Q hQ ↦
     ⟨(H Q hQ).1, fun C hC hp aStar hM ha ha' ↦ ?_⟩⟩
   filter_upwards [(H Q hQ).2 C hC hp aStar hM ha ha'] with γ h hγ T R
   obtain ⟨𝔇, hWL, hT, hS⟩ := h hγ T R
   refine ⟨𝔇, hWL, hT, fun S ↦ ?_⟩
-  obtain ⟨hnum, hrun, hop, hs, hch, hreal⟩ := hS S
+  obtain ⟨hnum, hrun, hop, hs, hch, hthird, hreal⟩ := hS S
   have ha₀ (n : ℕ) := ((𝔇.runData S).op n).aStar_pos.le
   have hle (n : ℕ) : C₀ * ((𝔇.runData S).op n).aStar ≤ C₁ * ((𝔇.runData S).op n).aStar :=
     mul_le_mul_of_nonneg_right hC₁ (ha₀ n)
-  exact ⟨hnum, hrun, hop, hs, hch, fun hAd ↦ Hwilson (hnum.r_eq.trans hP) hC₀.le
+  exact ⟨hnum, hrun, hop, hs, hch, hthird, fun hAd ↦ Hwilson (hnum.r_eq.trans hP) hC₀.le
     (hch.mono (hc₀.trans (min_le_right _ _)) hA₂' hA₂'')
     (fun n _ ↦ mul_nonneg (hC₀.le.trans hC₁) (ha₀ n))
     (fun n hn ↦ (hch.isChainDataNumbers n hn (hle n) (hle n) le_rfl).mono hA₂' hA₂'') (hreal hAd)⟩

@@ -185,8 +185,9 @@ for constants `c₀' ≤ c₀` and `A₁ ≥ A`, with `C'_d ≥ 15N`
 for other constants.
 Then, for small `a_⋆` and small `γ`, there are run data of the construction as in
 `eventually_exists_isWLRun_hasChainRegularTerms`, at whose terms `prop:chain-real` holds
-(`TubeSetting.HasChainRealTerms`), for `ε₁ = α₀ = C₀a_⋆` and `α₁ = C₁a_⋆`.  The factors `C₀` and
-`C₁` are chosen before `a_⋆`, and `a_⋆` before `γ`.  There is no hypothesis on the fields but that
+(`TubeSetting.HasChainRealTerms`), for `ε₁ = α₀ = C₀a_⋆` and the bound `α₁ = C₁a_⋆` of the third
+link (`TubeSetting.HasThirdLinkBounds`).  The factors `C₀ ≥ 2B₃` and `C₁` are chosen before `a_⋆`,
+and `a_⋆` before `γ`.  There is no hypothesis on the fields but that
 the integrand of the term `τ_{t,𝒳}` does not vanish.
 
 The property is stated on the tori which admit the step `k` (`TubeSetting.Admits`), since the run
@@ -204,7 +205,7 @@ theorem exists_eventually_exists_isWLRun_hasChainRealTerms [ConnectedSpace G.car
       ∀ {Cu a₂ : ℝ}, 0 < a₂ →
       P.K.IsCutConstant P.isLogRadius G.lieInput_of_compactSpace Cu a₂ eMc →
       ∀ b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc,
-      ∃ C₂₄ : ℝ, 1 ≤ C₂₄ ∧ ∃ C₀ > 0, ∃ C₁ ≥ C₀, ∃ aCirc > 0, ∃ Mmin : ℕ,
+      ∃ C₂₄ : ℝ, 1 ≤ C₂₄ ∧ ∃ C₀ > 0, 2 * P.K.B₃ ≤ C₀ ∧ ∃ C₁ ≥ C₀, ∃ aCirc > 0, ∃ Mmin : ℕ,
         ∀ Q, P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q →
         P.K.IsHistoryThreshold P.isLogRadius G.lieInput_of_compactSpace eMc aCirc ∧
           ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q → 0 < C.p₀ → ∀ aStar : ℝ,
@@ -218,6 +219,10 @@ theorem exists_eventually_exists_isWLRun_hasChainRealTerms [ConnectedSpace G.car
                       (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar ∧
                     (𝔇.runData S).s = b.smallness ((L ^ C.m : ℕ) : ℝ) ∧
                     S.HasChainNumbers (𝔇.runData S) Kd Kc c₀' A₁ c a C₁ ∧
+                    S.HasThirdLinkBounds (𝔇.runData S) Kd P.K.B₃
+                      (5 * C₂₄ * (S.cubeSystem.M : ℝ) ^ 7) (5 * b.B₈ * (S.cubeSystem.M : ℝ) ^ 6)
+                      (b.C₁₄ * (S.cubeSystem.M : ℝ) ^ 7) C₀
+                      (fun n ↦ C₁ * ((𝔇.runData S).op n).aStar) ∧
                     (S.Admits → S.HasChainRealTerms (𝔇.runData S) Kd Kc P.K.B₃
                       (5 * C₂₄ * (S.cubeSystem.M : ℝ) ^ 7) (5 * b.B₈ * (S.cubeSystem.M : ℝ) ^ 6)
                       (b.C₁₄ * (S.cubeSystem.M : ℝ) ^ 7) C₀
@@ -233,7 +238,7 @@ theorem exists_eventually_exists_isWLRun_hasChainRealTerms [ConnectedSpace G.car
   obtain ⟨C₁, hC₁, hC₁'⟩ : ∃ C₁ ≥ C₀, A' * ((1 + Kd.B₆) * ((P.K.B₃ + 1) * C₀ + 1)) ≤ C₁ :=
     ⟨_, le_max_left _ _, le_max_right _ _⟩
   obtain ⟨aCirc, haC, Mmin, H⟩ := H C₁
-  refine ⟨C₂₄, hC₂₄, C₀, hC₀, C₁, hC₁, aCirc, haC, Mmin, fun Q hQ ↦
+  refine ⟨C₂₄, hC₂₄, C₀, hC₀, hB₃, C₁, hC₁, aCirc, haC, Mmin, fun Q hQ ↦
     ⟨(H Q hQ).1, fun C hC hp aStar hM ha ha' ↦ ?_⟩⟩
   have hϑ : ∀ᶠ e in 𝓝 (0 : ℝ), 5 * C₂₄ * ((L ^ C.m : ℕ) : ℝ) ^ 7 * e ≤ aStar / 2 :=
     (tendsto_id.const_mul _).eventually_le_const (by simpa using ha)
@@ -258,14 +263,14 @@ theorem exists_eventually_exists_isWLRun_hasChainRealTerms [ConnectedSpace G.car
   have ha₀ (n : ℕ) := ((𝔇.runData S).op n).aStar_pos.le
   have hle (n : ℕ) : C₀ * ((𝔇.runData S).op n).aStar ≤ C₁ * ((𝔇.runData S).op n).aStar :=
     mul_le_mul_of_nonneg_right hC₁ (ha₀ n)
-  refine ⟨hnum, hrun, hop, hs, hch, fun hAd ↦ Hreal hr' hCd (hB₃' ▸ hB₃)
-    (hch.mono (hc₀'.trans (min_le_left _ _)) hA₀ hA₁) (hreg hAd)
-    (fun n _ ↦ mul_nonneg (hC₀.le.trans hC₁) (ha₀ n))
-    (fun n hn ↦ (hch.isChainDataNumbers n hn (hle n) (hle n) le_rfl).mono hA₀ hA₁)
-    (Hthird hr' (hA.trans hA₁) hMc
-      (hch.mono (hc₀'.trans (min_le_right _ _)) (hA₀.trans hA₁) le_rfl)
-      (by linarith [P.K.one_le_B₃]) (hB₃' ▸ hC₁')
-      (by positivity) fun n hn ↦ ?_)⟩
+  have hthird := Hthird (B₃ := P.K.B₃) (Cϑ := 5 * C₂₄ * (S.cubeSystem.M : ℝ) ^ 7)
+    (Cp := 5 * b.B₈ * (S.cubeSystem.M : ℝ) ^ 6) (Cα := b.C₁₄ * (S.cubeSystem.M : ℝ) ^ 7) hr'
+    (hA.trans hA₁) hMc (hch.mono (hc₀'.trans (min_le_right _ _)) (hA₀.trans hA₁) le_rfl)
+    (by linarith [P.K.one_le_B₃]) (hB₃' ▸ hC₁') (by positivity) fun n hn ↦ ?_
+  · exact ⟨hnum, hrun, hop, hs, hch, hthird, fun hAd ↦ Hreal hr' hCd (hB₃' ▸ hB₃)
+      (hch.mono (hc₀'.trans (min_le_left _ _)) hA₀ hA₁) (hreg hAd)
+      (fun n _ ↦ mul_nonneg (hC₀.le.trans hC₁) (ha₀ n))
+      (fun n hn ↦ (hch.isChainDataNumbers n hn (hle n) (hle n) le_rfl).mono hA₀ hA₁) hthird⟩
   have h₁ := hϑ hγ S n
   have h₂ := hsum hγ S n hn
   rw [(hop n).2, OperationParams.oldOrder, hR.depth_eq, hR.δ'_eq]
