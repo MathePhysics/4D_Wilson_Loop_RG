@@ -246,6 +246,7 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
           (by linarith) (by linarith)).mono (le_max_left _ _) hς₀ hτ₀
       isFlowBase := hA.isFlowBase
       norm_gauge_sub_one_le := fun x hx ↦ ?_
+      areBoxFieldsDefined := (H τ₀ B 𝔄 A' A hA₁ p hp).1
       boxPair := fun X hX hXY₂ ↦ ?_
       boxField_eq := fun X hX hXY₂ ↦ hA.boxField_eq X hX (hXY hXY₂)
       cutReference_eq := hcut }

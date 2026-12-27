@@ -108,6 +108,16 @@ theorem boxPairGauge_mem (H : P.IsBoxPairDefined 𝔱 n hn Z Λ s h z W)
     exact inv_mem (H.form.moveGauge_mem (H.toLayer_form_mem_unitaryGroup hW) _)
   · exact one_mem _
 
+/-- **`V_0[𝐔]` has values in `G` on `T^{(n)}`** at averages with values in `G` (Core,
+`def:box-pair`(iv)). -/
+theorem boxPairReference_self_mem (H : P.IsBoxPairDefined 𝔱 n hn Z Λ s h z W)
+    (hW : ∀ b ∈ C.bondsWithin n hn Z, W b.1 b.2 ∈ G.carrier) {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ C.bondsWithin n hn Z) :
+    P.boxPairReference 𝔱 n hn Z Λ s h z W n b.1 b.2 ∈ G.carrier := by
+  rw [boxPairReference, Function.update_self, GaugeTransform.smul_apply]
+  exact mul_mem (mul_mem (H.boxPairGauge_mem hW _) (H.boxPairBackground_mem hW hb))
+    (inv_mem (H.boxPairGauge_mem hW _))
+
 /-- **`V_0[𝐔]` is unitary** at averages with values in `G` (Core, `def:box-pair`(iv)), at the bonds
 in `X` where it is defined. -/
 theorem boxPairReference_mem_unitaryGroup (H : P.IsBoxPairDefined 𝔱 n hn Z Λ s h z W)
@@ -117,9 +127,7 @@ theorem boxPairReference_mem_unitaryGroup (H : P.IsBoxPairDefined 𝔱 n hn Z Λ
       P.boxPairForm 𝔱 n hn Z Λ s h z W)) b) :
     (P.boxPairReference 𝔱 n hn Z Λ s h z W i b.1 b.2 : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ := by
   obtain rfl | hin := hin.eq_or_lt
-  · rw [boxPairReference, Function.update_self, GaugeTransform.smul_apply]
-    exact G.unitary _ (mul_mem (mul_mem (H.boxPairGauge_mem hW _) (H.boxPairBackground_mem hW hb))
-      (inv_mem (H.boxPairGauge_mem hW _)))
+  · exact G.unitary _ (H.boxPairReference_self_mem hW hb)
   · rw [boxPairReference, Function.update_of_ne hin.ne, Scales.complexAverages_of_le _ hi]
     refine (hb' hin).mem_unitaryGroup fun c _ ↦ G.unitary _ ?_
     exact mul_mem (expU_I_smul_mem (G.smul_mem_lie (H.boxPairForm_mem_lie hW _ _) _)) (one_mem _)

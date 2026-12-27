@@ -96,7 +96,8 @@ local notation "𝔖₃" =>
 with the constant `K` of the frame, the constant `τ₀` of the base, the bound `ϑ` of
 `prop:box-pair` and the number `ς`: `eq:first-configuration` with the field `𝔶₃` and the
 transformation `k₃`, the frame of the first configuration, the base for the first link and the
-distance of its transformation from `1`, and in the boxes of the components in `Y₂` the conclusion
+distance of its transformation from `1`, the averages of `𝐔` in the components and the fields of
+the boxes, which are defined, and in the boxes of the components in `Y₂` the conclusion
 of `prop:box-pair` and the fields `V^r_Λ[𝐔]` and `V₀[𝐔]` of the pair. -/
 structure IsFirstOutput (Wp : Finset (Site C.size)) (Cfl Cl e K ϑ τ₀ ς : ℝ)
     (B : FlowBase N C.toScales) (𝔄 : Form1 N C.size) (A : ℓ.ChainArguments N)
@@ -106,6 +107,7 @@ structure IsFirstOutput (Wp : Finset (Site C.size)) (Cfl Cl e K ϑ τ₀ ς : �
   isFirstFrame : h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z K τ₀ ς B h₀ y₃ k₃
   isFlowBase : (𝔖₃).IsFlowBase 𝔫.cubeTest.hG ν (SupportField.restrict _ Z.base) Zr τ₀ B
   norm_gauge_sub_one_le : ∀ x ∈ (𝔖₃).Y, ‖(B.gauge x : Mat) - 1‖ ≤ K * ς
+  areBoxFieldsDefined : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R s Y z A.config
   boxPair : ∀ X (hX : X ∈ 𝒳), X ⊆ Y₂ → (h𝒳 X hX).BoxPairProperty hL 𝔫 (R X) s (z X)
     (C.complexAverages A.config n) ϑ
   boxField_eq : ∀ X ∈ 𝒳, X ⊆ Y₂ → ∀ b ∈ ℓ.treatedBoxBonds P X, A.boxField b.1 b.2 =

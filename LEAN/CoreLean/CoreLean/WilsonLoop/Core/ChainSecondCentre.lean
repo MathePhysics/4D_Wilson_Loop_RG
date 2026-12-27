@@ -248,6 +248,33 @@ end Centre
 /-! ### The data of the second link near the averages of the reference field -/
 
 omit [NeZero N] [CompactSpace G.carrier] in
+/-- **The bonds on which `𝒜°` does not vanish lie in the boxes** (Core,
+`prop:second-configuration`): the cut-off `θ_∂` vanishes at the sites far from the hole, the hole is
+deep in the boxes, and `𝔞` vanishes off the boxes of the components in the domain. -/
+theorem mem_bondsIn_or_innerForm_eq_zero (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
+    (hL : 28 ≤ C.L) {eMc : ℕ} (he : eMc + 2 ≤ C.eM) {Y : Finset (C.pi n ℓ.ord_le).Idx}
+    {θ : Site C.size → ℝ} (hθ : IsHoleCutoff C.toScales eMc (P.oldOrder n)
+      (ℓ.chainNbhd P.toOperationParams 𝒳 2) θ) (v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+    (d : Fin 4 × Site C.size) :
+    (∃ X ∈ 𝒳, X ⊆ Y ∧ d ∈ bondsIn (ℓ.treatedBox P.toOperationParams X)) ∨
+      ∀ 𝔞 : Form1 N C.size, (∀ x, (∀ X ∈ 𝒳, X ⊆ Y → x ∉ ℓ.treatedBox P.toOperationParams X) →
+        ∀ μ, 𝔞 μ x = 0) → innerForm θ v 𝔞 d.1 d.2 = 0 := by
+  by_cases hx : d.2 ∈ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2)
+    (8 * C.L ^ eMc * C.L ^ P.oldOrder n)
+  swap
+  · exact .inr fun 𝔞 _ ↦ innerForm_eq_zero hθ hx _
+  by_cases hbox : ∃ X ∈ 𝒳, X ⊆ Y ∧ d.2 ∈ ℓ.treatedBox P.toOperationParams X
+  · obtain ⟨X, hX, hXY, hxX⟩ := hbox
+    refine .inl ⟨X, hX, hXY, mem_bondsIn.2 ⟨hxX, (h𝒳.mem_treatedBox_of_dinf_le hL he hX hxX hx
+      ?_).1⟩⟩
+    have h₀ : 0 < C.L ^ eMc * C.L ^ P.oldOrder n := mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)
+    have := dinf_add_unit d.2 d.1
+    rw [Blocks.dinf_comm] at this
+    exact this.trans (by rw [mul_assoc]; omega)
+  · push Not at hbox
+    exact .inr fun 𝔞 h𝔞 ↦ by simp [innerForm, h𝔞 _ hbox, Ad]
+
+omit [NeZero N] [CompactSpace G.carrier] in
 /-- `a_n ‖𝒜°‖ ≤ t` for a form `𝔞` as in `IsSecondFrame`, which vanishes off the boxes. -/
 theorem IsSecondFrame.mul_norm_innerForm_le {𝔟 : BoundaryParams C G}
     {Y : Finset (C.pi n ℓ.ord_le).Idx} {Y₃ : Finset (Site C.size)} {W c₃ U : Config N C.size}
@@ -256,28 +283,15 @@ theorem IsSecondFrame.mul_norm_innerForm_le {𝔟 : BoundaryParams C G}
     (F : h𝒳.IsSecondFrame 𝔟 hL Y Y₃ W c₃ U VΛ V₀ θ u₀ k₃ v 𝔞 t δ) (ht : 0 ≤ t)
     (h𝔞 : ∀ x, (∀ X ∈ 𝒳, X ⊆ Y → x ∉ ℓ.treatedBox P.toOperationParams X) → ∀ μ, 𝔞 μ x = 0)
     (μ : Fin 4) (x : Site C.size) : C.spacing n * ‖innerForm θ v 𝔞 μ x‖ ≤ t := by
-  by_cases hx : x ∈ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2)
-    (8 * C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n)
-  swap
-  · rwa [innerForm_eq_zero F.isHoleCutoff hx, norm_zero, mul_zero]
-  by_cases hbox : ∃ X ∈ 𝒳, X ⊆ Y ∧ x ∈ ℓ.treatedBox P.toOperationParams X
-  · obtain ⟨X, hX, hXY, hxX⟩ := hbox
-    have hb : (μ, x) ∈ bondsIn (ℓ.treatedBox P.toOperationParams X) := by
-      refine mem_bondsIn.2 ⟨hxX, (h𝒳.mem_treatedBox_of_dinf_le hL 𝔟.eMc_add_two_le hX hxX hx ?_).1⟩
-      have h₀ : 0 < C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n :=
-        mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)
-      have := dinf_add_unit x μ
-      rw [Blocks.dinf_comm] at this
-      exact this.trans (by rw [mul_assoc]; omega)
-    refine le_trans ?_ (F.form_le X hX hXY (μ, x) hb).2
+  rcases mem_bondsIn_or_innerForm_eq_zero (Y := Y) h𝒳 hL 𝔟.eMc_add_two_le F.isHoleCutoff v (μ, x)
+    with ⟨X, hX, hXY, hb⟩ | h
+  · refine le_trans ?_ (F.form_le X hX hXY (μ, x) hb).2
     refine mul_le_mul_of_nonneg_left ?_ (C.spacing_pos n).le
     rw [innerForm, norm_neg, norm_smul, Complex.norm_real,
       Real.norm_of_nonneg (F.isHoleCutoff.mem_Icc x).1,
-      G.opNorm_Ad (inv_mem (F.gauge_mem X hX hXY x hxX))]
+      G.opNorm_Ad (inv_mem (F.gauge_mem X hX hXY x (mem_bondsIn.1 hb).1))]
     exact mul_le_of_le_one_left (norm_nonneg _) (F.isHoleCutoff.mem_Icc x).2
-  · push Not at hbox
-    have h : innerForm θ v 𝔞 μ x = 0 := by simp [innerForm, h𝔞 x hbox, Ad]
-    rwa [h, norm_zero, mul_zero]
+  · rwa [h 𝔞 h𝔞, norm_zero, mul_zero]
 
 /-- Three factors near `1`. -/
 private theorem norm_mul_mul_sub_one_le {a b d : Mat} {η : ℝ} (hη : η ≤ 1 / 4) (ha : ‖a - 1‖ ≤ η)

@@ -406,11 +406,7 @@ theorem exists_secondExponent (hG : G.LieInput) (L : ℕ) :
   have hXY : X ⊆ Y := hY X hX ⟨_, mem_inter.2
     ⟨mem_unionSites.1 ((h𝒳 X hX).treatedBox_subset_unionSites hbX'.1), mem_unionSites.1 hbY'.1⟩⟩
   have hv := F.gauge_mem X hX hXY
-  have hbD : b ∈ outerSeq[h𝒳, hL, 𝔟].layerBonds i hi := by
-    by_contra h
-    refine notMem_bondsMeeting_treatedBoxRegion_of_mem_boundaryBonds hY hin
-      ((mem_boundaryBonds_secondSetting h1 hn hYc hY hb hbY).2 h) hbY ?_
-    exact Scales.mem_bondsMeeting.2 (.inl (mem_treatedBoxRegion.2 ⟨X, hX, hbX'.1⟩))
+  have hbD := mem_layerBonds_chainOuterSeq_of_mem_bondsMeeting h1 hn hYc hY hin hb hbY hbZ
   -- it suffices to know the rows
   have key {η : ℝ} (hη : η ≤ c₁) (hmem : (ℓ.pairCutData P 𝒳 V₀ U).transform
         (fun x ↦ (ℓ.secondTransform P 𝒳 u₀ k₃ v x)⁻¹) i b.1 b.2 * (C.complexAverage i hi

@@ -38,6 +38,8 @@ The blocks of a bond which does not have both ends in `𝒵''` lie at a distance
 * `Label.AreSmallOld.notMem_boundarySites_of_dinf_le`,
   `Label.AreSmallOld.notMem_bondsMeeting_treatedBoxRegion_of_mem_boundaryBonds`: the boxes are far
   from the boundary of the domain, and no box is near a boundary bond.
+* `Label.AreSmallOld.mem_layerBonds_chainOuterSeq_of_mem_bondsMeeting`: a bond which meets `𝒵''` is
+  a bond of the outer part of the cut sequence.
 
 ## References
 
@@ -302,6 +304,22 @@ theorem notMem_bondsMeeting_treatedBoxRegion_of_mem_boundaryBonds
     notMem_boundarySites_of_dinf_le hY hx hbY.1 (hd (.inl rfl) (.inr rfl)) hz,
     notMem_boundarySites_of_dinf_le hY hx hbY.2 (hd (.inr rfl) (.inl rfl)) hz,
     notMem_boundarySites_of_dinf_le hY hx hbY.2 (hd (.inr rfl) (.inr rfl)) hz]
+
+omit [CompactSpace G.carrier] in
+/-- **A bond of the second link with an end in `𝒵''` is a bond of the outer part of the cut
+sequence** (Core, the proof of `prop:second-configuration`): it has an end in a box, and no box is
+near a boundary bond. -/
+theorem mem_layerBonds_chainOuterSeq_of_mem_bondsMeeting (h1 : 1 ≤ P.oldOrder n)
+    (hn : P.oldOrder n < n) (hYc : Cubes.IsConn Y) (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y)
+    (hin : i ≤ n) (hb : b ∈ (h𝒳.outerSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).layerBonds i hi)
+    (hbY : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y))
+    (hbZ : b ∈ C.bondsMeeting i hi (ℓ.chainReducedRegion P 𝒳)) :
+    b ∈ outerSeq[h𝒳, hL, 𝔟].layerBonds i hi := by
+  by_contra h
+  obtain ⟨X, hX, hbX, -⟩ := h𝒳.exists_bondCells_subset_treatedBox hin hbZ
+  exact notMem_bondsMeeting_treatedBoxRegion_of_mem_boundaryBonds hY hin
+    ((mem_boundaryBonds_secondSetting h1 hn hYc hY hb hbY).2 h) hbY (Scales.mem_bondsMeeting.2
+      (.inl (mem_treatedBoxRegion.2 ⟨X, hX, (Scales.mem_bondsWithin.1 hbX).1⟩)))
 
 omit [CompactSpace G.carrier] in
 /-- **The blocks of a boundary bond of the second link are beyond `4M_c a_h` of `𝒲₂`** (Core, the
