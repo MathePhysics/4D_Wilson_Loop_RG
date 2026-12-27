@@ -773,6 +773,7 @@ public import CoreLean.WilsonLoop.Core.FamilyWordExpansion
 public import CoreLean.WilsonLoop.Core.FarPlaquetteBound
 public import CoreLean.WilsonLoop.Core.FarPlaquetteDistance
 public import CoreLean.WilsonLoop.Core.FarPlaquetteReal
+public import CoreLean.WilsonLoop.Core.FarPlaquetteSlice
 public import CoreLean.WilsonLoop.Core.FeynmanGaugeAffinePart
 public import CoreLean.WilsonLoop.Core.FeynmanGaugeCosetFunctional
 public import CoreLean.WilsonLoop.Core.FeynmanGaugeExpansion
