@@ -890,6 +890,8 @@ theorem coreAttachments : True := by
   -- prop:wilson-local-complex, Step A at the label: the action in W_h^{~3} at complex data
   -- which vanish near the old region
   have _ := @HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_oldNbhd_sub_le
+  -- prop:wilson-local-complex, Step A: the action in W_h^{~3} with the coupling function
+  have _ := @HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_oldNbhd_weight_sub_le
   trivial
 
 end CoreLean.WilsonLoop

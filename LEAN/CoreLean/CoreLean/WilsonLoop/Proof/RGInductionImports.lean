@@ -117,6 +117,7 @@ public import CoreLean.WilsonLoop.Core.OldRegionFactor
 public import CoreLean.WilsonLoop.Core.OldRegionField
 public import CoreLean.WilsonLoop.Core.OldRegionStages
 public import CoreLean.WilsonLoop.Core.OldRegionStepA
+public import CoreLean.WilsonLoop.Core.OldRegionWeight
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.OperationGluing
 public import CoreLean.WilsonLoop.Core.OperationIndex
