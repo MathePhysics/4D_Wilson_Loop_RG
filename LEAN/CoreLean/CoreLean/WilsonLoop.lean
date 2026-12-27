@@ -396,6 +396,7 @@ public import CoreLean.WilsonLoop.Core.CirculationPullback
 public import CoreLean.WilsonLoop.Core.CloseTransports
 public import CoreLean.WilsonLoop.Core.CoarseCosetFunctional
 public import CoreLean.WilsonLoop.Core.CoarseLevelBlocks
+public import CoreLean.WilsonLoop.Core.CoarseLoop
 public import CoreLean.WilsonLoop.Core.CoarsePlaneWave
 public import CoreLean.WilsonLoop.Core.CoarseVertexBounds
 public import CoreLean.WilsonLoop.Core.Collar
