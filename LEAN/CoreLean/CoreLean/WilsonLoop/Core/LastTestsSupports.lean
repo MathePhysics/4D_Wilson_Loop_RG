@@ -144,23 +144,6 @@ theorem isUnion_unionSites_r_oldOrder_add_one :
       ((C.pi n ℓ.ord_le).unionSites X) :=
   hX.isUnion_r.of_dvd (C.r_side_dvd_r_of_le hX.oldOrder_lt ℓ.ord_le)
 
-/-- **`X^{∼-1} ⊂ Ω_i(X)`** for `i ≤ n` (Core, the proof of `lem:last-tests-supports`(iv)): a point
-of `X^{∼-1}`, the operation of `𝗋_n`, is at the distance `M R_n a_n` from the complement of `X`. -/
-theorem shrinkSites_one_subset_minimalDomain (hL : 28 ≤ C.L) {eMc M₁ : ℕ}
-    (hM₁ : M₁ ≤ C.L ^ eMc) (heMc : eMc + 2 ≤ C.eM) {i : ℕ} (hi : i ≤ n) :
-    (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 1 ⊆
-      minimalDomain C.toScales eMc M₁ ((C.pi n ℓ.ord_le).unionSites X) i := by
-  refine Subset.trans ?_ (minimalDomain_anti hi)
-  have h := CubeGrid.distGE_unionSites_shrink (C.r n ℓ.ord_le)
-    ((C.r n ℓ.ord_le).inner ((C.pi n ℓ.ord_le).unionSites X)) 1
-  rw [hX.isUnion_r.unionSites_inner, one_mul, CubeSystem.r_side] at h
-  refine subset_minimalDomain_of_distGE (by have := C.eM_le_mT; have := ℓ.ord_le; omega)
-    (h.symm.mono ((minimalDepth_le_four_mul (by omega) hM₁ n).trans ?_) Subset.rfl Subset.rfl)
-  refine Nat.mul_le_mul_right _ (le_trans ?_ (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _)))
-  calc 4 * C.L ^ eMc ≤ C.L ^ 2 * C.L ^ eMc := by gcongr; nlinarith
-    _ = C.L ^ (eMc + 2) := by ring
-    _ ≤ C.M := Nat.pow_le_pow_right C.L_pos heMc
-
 end Geometry
 
 variable {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
@@ -503,7 +486,8 @@ theorem mem_boxHoleSeq_Ω_iff_mem_reducedΩ {i : ℕ} (hi : i ≤ n) {x : Site C
     x ∈ (hX.boxHoleSeq hL 𝔫).Ω i ↔ x ∈ ℓ.reducedΩ P.toOperationParams X i := by
   have hn := hX.oldOrder_lt
   rw [hX.boxHoleSeq_Ω hL 𝔫, hX.stageLocalSeq_depth_Ω hL 𝔫 hi, inter_assoc, mem_inter, and_iff_left]
-  refine mem_inter.2 ⟨hX.shrinkSites_one_subset_minimalDomain hL 𝔫.M₁_le 𝔫.eMc_add_two_le hi hxX,
+  refine mem_inter.2 ⟨componentInterior_subset_minimalDomain (ℓ := ℓ) hL 𝔫.M₁_le
+      𝔫.eMc_add_two_le hi hxX,
     minimalDomain_anti (min_le_right i (P.oldOrder n)) (mem_minimalDomain_of_distGE
       (add_le_add 𝔫.cubeTest.heMc ((P.oldOrder_le n).trans ℓ.ord_le)) ?_)⟩
   rw [compl_compl]

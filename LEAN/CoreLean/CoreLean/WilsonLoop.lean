@@ -415,6 +415,7 @@ public import CoreLean.WilsonLoop.Core.ComponentGaugeAction
 public import CoreLean.WilsonLoop.Core.ComponentHaarBlock
 public import CoreLean.WilsonLoop.Core.ComponentIntegral
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
+public import CoreLean.WilsonLoop.Core.ComponentInterior
 public import CoreLean.WilsonLoop.Core.ComponentLocality
 public import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra
 public import CoreLean.WilsonLoop.Core.CompressedDrazin

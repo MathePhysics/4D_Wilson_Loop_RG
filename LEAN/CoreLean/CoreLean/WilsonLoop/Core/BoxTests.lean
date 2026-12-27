@@ -137,14 +137,13 @@ theorem treatedBox_subset_oldNbhd : ℓ.treatedBox P X ⊆ ℓ.oldNbhd X (n - 1)
   have h2 := hX.isActive.baseOrder_add_one_lt
   exact hX.oldNbhd_subset_oldNbhd h1.le (by omega) (by omega) (by norm_num)
 
-/-- **`X^{∼-6} = W_{n-1}^{∼4}`** (Core, the proof of `lem:box-tests`), the operation `∼` being that
-of `𝗋_n`, for a small and old component, which does not wrap around the torus
-(`IsSmallOld.inShortBox`, our reading of `def:treated-components`(i)): `X = W_{n-1}^{∼10}`
-(`unionSites_eq_oldNbhd`) and `W_{n-1}` is a box of cubes of `𝗋_n` (`isBox_oldNbhd`), so removing
-six layers from `W_{n-1}^{∼10}` leaves `W_{n-1}^{∼4}`
-(`Cubes.IsBox.shrink_enlargeIter_add`). -/
-theorem shrinkSites_eq_oldNbhd :
-    (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 6 = ℓ.oldNbhd X (n - 1) 4 := by
+/-- **`X^{∼-l} = W_{n-1}^{∼k}` for `k + l = 10`**, the operation `∼` being that of `𝗋_n`, for a
+small and old component, which does not wrap around the torus (`IsSmallOld.inShortBox`, our reading
+of `def:treated-components`(i)): `X = W_{n-1}^{∼10}` (`unionSites_eq_oldNbhd`) and `W_{n-1}` is a
+box of cubes of `𝗋_n` (`isBox_oldNbhd`), so removing `l` layers from `W_{n-1}^{∼10}` leaves
+`W_{n-1}^{∼k}` (`Cubes.IsBox.shrink_enlargeIter_add`). -/
+theorem shrinkSites_eq_oldNbhd_of_add_eq {k l : ℕ} (hkl : k + l = 10) :
+    (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) l = ℓ.oldNbhd X (n - 1) k := by
   have h := hX.oldOrder_lt
   have hS := hX.inShortBox
   have hbox := hX.isBox_oldNbhd (j := n - 1) (by omega) (by omega) 0
@@ -155,7 +154,14 @@ theorem shrinkSites_eq_oldNbhd :
   rw [oldNbhd_of_lt (Nat.lt_succ_self m), CubeGrid.shrinkSites, inner_unionSites]
   have hO : IsBox (ℓ.oldCubes X (Nat.lt_succ_self m)) := by
     simpa using isBox_of_isBox_unionSites hbox
-  rw [hO.shrink_enlargeIter_add 4 6 (inShortBox_of_inShortBox_unionSites hS)]
+  rw [← hkl] at hS ⊢
+  rw [hO.shrink_enlargeIter_add k l (inShortBox_of_inShortBox_unionSites hS)]
+
+/-- **`X^{∼-6} = W_{n-1}^{∼4}`** (Core, the proof of `lem:box-tests`), the operation `∼` being that
+of `𝗋_n` (`shrinkSites_eq_oldNbhd_of_add_eq`). -/
+theorem shrinkSites_eq_oldNbhd :
+    (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 6 = ℓ.oldNbhd X (n - 1) 4 :=
+  hX.shrinkSites_eq_oldNbhd_of_add_eq (by norm_num)
 
 /-- **`X^{∼-6}` misses `Ω_n`** (Core, `lem:box-tests`: the cubes of `𝗌_n` in `Ω_n` are not those
 of `X^{∼-6}`), for a small and old component:

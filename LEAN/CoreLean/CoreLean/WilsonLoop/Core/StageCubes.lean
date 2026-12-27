@@ -25,9 +25,9 @@ number less than one times `ε_i (a₀/a_i)²`.  This is the part of `lem:prepar
 
 * `Label.IsSmallOld.reducedRegion_succ_subset_oldNbhd`: `Z''_{j+1} ⊂ W_j^{∼3}`.
 * `Label.IsSmallOld.cubeSupport_subset_stageShell`: `□^{∼4}` lies in the shell.
-* `Label.IsSmallOld.unionSites_sdiff_Ω_subset_cascadeInterior`: `X \ Ω_{i+1} ⊂ X^{∼-1}`.
 * `Label.IsSmallOld.stageShell_subset_reducedΩ`,
-  `Label.IsSmallOld.stageShell_subset_cascadeInterior`: the shell lies in `Ω''_i` and in `X^{∼-1}`.
+  `Label.IsSmallOld.stageShell_subset_componentInterior`: the shell lies in `Ω''_i` and in
+  `X^{∼-1}`.
 * `Label.IsSmallOld.cascadeThreshold_succ_le_of_subset_stageShell`,
   `Label.IsSmallOld.cascadeThreshold_le_of_subset_stageShell`: the thresholds in the shell.
 
@@ -115,30 +115,11 @@ theorem stageShell_subset_reducedΩ {i : ℕ} (hi : P.oldOrder n ≤ i) (hin : i
     exact (mem_reducedΩ_iff_of_mem_unionSites hi (mem_sdiff.1 hx).1).2 fun h ↦
       hx' (hX.reducedRegion_succ_subset_oldNbhd (by omega) hin h)
 
-/-- **`X \ Ω_{i+1} = W_i^{∼8} ⊂ X^{∼-1}`** for `h ≤ i < n`, with the operation of `𝗋_n` (Core,
-`lem:preparatory-geometry`(iv), which has `X^{∼-2}`). -/
-theorem unionSites_sdiff_Ω_subset_cascadeInterior {i : ℕ} (hi : P.oldOrder n ≤ i) (hin : i < n) :
-    (C.pi n ℓ.ord_le).unionSites X \ ℓ.Ω (i + 1) ⊆ ℓ.cascadeInterior X := by
-  have hn : n - 1 < n := by omega
-  have h₁ : (C.pi n ℓ.ord_le).unionSites X \ ℓ.Ω (i + 1) ⊆ ℓ.oldNbhd X (n - 1) 8 := by
-    refine (hX.sdiff_Ω i hi hin).subset.trans ?_
-    rcases (Nat.le_sub_one_of_lt hin).eq_or_lt with h | h
-    · rw [h]
-    · exact (hX.oldNbhd_subset_oldNbhd hi h hn (by norm_num)).trans (oldNbhd_mono (by norm_num))
-  refine h₁.trans ?_
-  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  have h₂ : (C.pi (n + 1) ℓ.ord_le).unionSites X = ℓ.oldNbhd X n 10 := hX.unionSites_eq_oldNbhd
-  rw [cascadeInterior, h₂, CubeGrid.shrinkSites, Nat.succ_sub_one, oldNbhd_of_lt n.lt_succ_self,
-    oldNbhd_of_lt n.lt_succ_self, CubeGrid.inner_unionSites]
-  refine CubeGrid.unionSites_mono (enlargeIter_subset_iff.1 ?_)
-  rw [enlargeIter_enlargeIter]
-  exact enlargeIter_mono_left (by norm_num) _
-
-/-- The shell of the index `i`, `h ≤ i < n`, lies in `X^{∼-1}`
-(`unionSites_sdiff_Ω_subset_cascadeInterior`). -/
-theorem stageShell_subset_cascadeInterior {i : ℕ} (hi : P.oldOrder n ≤ i) (hin : i < n) :
-    ℓ.stageShell P X i ⊆ ℓ.cascadeInterior X :=
-  sdiff_subset.trans (hX.unionSites_sdiff_Ω_subset_cascadeInterior hi hin)
+/-- The shell of the index `i < n` lies in `X^{∼-1}`
+(`unionSites_sdiff_Ω_subset_componentInterior`). -/
+theorem stageShell_subset_componentInterior {i : ℕ} (hin : i < n) :
+    ℓ.stageShell P X i ⊆ ℓ.componentInterior X :=
+  sdiff_subset.trans (hX.unionSites_sdiff_Ω_subset_componentInterior hin)
 
 /-- **`□^{∼4}` lies in the shell** (Core, the proof of `prop:preparatory-tests`(ii), (iii)): for a
 cube `□` of `𝗌_i` in `X ∩ (Ω_i^{∼4} \ Ω_{i+1}^∼)`, `h ≤ i < n`, where for `i = h` the set `□^{∼4}`

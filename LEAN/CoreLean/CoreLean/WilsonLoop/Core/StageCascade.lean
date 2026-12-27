@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ComponentInterior
 public import CoreLean.WilsonLoop.Core.StageData
 
 /-!
@@ -37,8 +38,8 @@ the room which the removal of the previous one consumes.  This file defines thes
   localised sequence, its data, and `U^{(m)}_{n,X}`; `.IsStageRegular`: its data are regular.
 * `CoreLean.WilsonLoop.CubeSystem.cascadeNumber`: the number `c ε_i (a₀/a_i)²`.
 * `CoreLean.WilsonLoop.Label.cascadeInner`, `.cascadeDomain`, `.cascadeMarks`, `.cascadeThreshold`,
-  `.HasCascadeIndex`, `.cascadeInterior`: the regions and numbers of `def:cascade`, the threshold
-  `T_m(p)`, the factor `ε_i` of a threshold, and the set `X^{∼-1}`.
+  `.HasCascadeIndex`: the regions and numbers of `def:cascade`, the threshold `T_m(p)` and the
+  factor `ε_i` of a threshold.  The set `X^{∼-1}` is `CoreLean.WilsonLoop.Label.componentInterior`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.cascadeTest`, `.cascadeFunction`: `f^{(m)}_□` and
   `χ^{(m)}_X`.
 
@@ -247,10 +248,6 @@ of its corners carries the pair `(i, T_m(p))`. -/
 def HasCascadeIndex (m : ℕ) (p : Site C.size × Fin 4 × Fin 4) (i : ℕ) : Prop :=
   ∃ x ∈ plaqCorners p.1 p.2.1 p.2.2, (i, ℓ.cascadeThreshold P X ε m p) ∈ ℓ.cascadeMarks P X ε m x
 
-/-- The set `X^{∼-1}` of `def:cascade`, with the operation of `𝗋_n`. -/
-def cascadeInterior : Finset (Site C.size) :=
-  (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 1
-
 variable {ℓ P X ε}
 
 /-- The threshold of a plaquette with a corner in no region is `∞`. -/
@@ -284,7 +281,7 @@ whose first corner lies in `□` and whose threshold is a number with the factor
 `U^{(m)}_{n,X}` is not defined (its data are not regular). -/
 def cascadeTest (m i : ℕ) (hi : i ≤ C.k) (c : (C.s i hi).Idx) (W : Data G C.toScales) : ℝ≥0∞ :=
   if hX.IsStageRegular hL 𝔫 m W then
-    ((plaquettesIn (ℓ.cascadeInterior X)).filter fun p ↦
+    ((plaquettesIn (ℓ.componentInterior X)).filter fun p ↦
         p.1 ∈ (C.s i hi).sites c ∧ ℓ.HasCascadeIndex P X 𝔫.ε m p i).sup fun p ↦
       (plaqDev ((hX.stageMinimiser hL 𝔫 m W).extend 1) p : ℝ≥0∞) /
         ℓ.cascadeThreshold P X 𝔫.ε m p
