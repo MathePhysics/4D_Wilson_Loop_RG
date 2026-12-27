@@ -15,7 +15,8 @@ large or small enough when its stage comes."
 
 This file states that order for the constants which [WL] chooses large: a *threshold*
 (`WLThresholds`) is a lower bound for each of them, in terms of the constants of the earlier
-stages.  An estimate of [WL] holds for the constants beyond a threshold which it chooses, and the
+stages, and a lower bound for the radii of the regular terms in terms of the block size.  An
+estimate of [WL] holds for the constants beyond a threshold which it chooses, and the
 construction exists with constants beyond every threshold; two estimates are combined at the
 supremum of their thresholds (`WLThresholds.admits_sup`).  The conditions of [WL] which are
 explicit in the constants are the predicate `WLConstantConditions`
@@ -26,8 +27,9 @@ explicit in the constants are the predicate `WLConstantConditions`
 * `StageFiveConstants`: the constants of the stages 0 to 5 as Lean has them, on which a threshold
   of stage 6 may depend; `StageFiveConstants.of` reads them off the constants of a construction.
 * `WLThresholds`: a threshold `κ ≥ κ⁰` of the rate, a threshold `M ≥ L^{m⁰(κ)}` of the block size
-  which grows at most polynomially in `κ`, and thresholds of stage 6: `A₁ ≤ ρ⁰ A₀`, `A₀ ≥ A₀⁰`,
-  `A₁ ≥ A₁⁰`, `C^α_0 ≥ C^{α,0}_0`.
+  which grows at most polynomially in `κ`, a threshold `min {ᾱ₀, ᾱ₁} ≥ ᾱ⁰(M)` of the radii of the
+  regular terms which decays exponentially in `M`, and thresholds of stage 6: `A₁ ≤ ρ⁰ A₀`,
+  `A₀ ≥ A₀⁰`, `A₁ ≥ A₁⁰`, `C^α_0 ≥ C^{α,0}_0`.
 * `WLThresholds.Admits`: the constants are beyond the threshold.
 
 ## Main statements
@@ -44,9 +46,22 @@ explicit in the constants are the predicate `WLConstantConditions`
   the localisation parameters being chosen in terms of `κ`), and the constants `A₀`, `A₁`,
   `C^α_0` of stage 6, "each bounded below in terms of the stages 0–5, and with `A₁ / A₀` small"
   (`K_B A₁ ≤ 3 c₈ A₀`).  The constants which [WL] computes (stage 4: `E₀`, `ᾱ₀`, `ᾱ₁`) have no
-  threshold: a condition on their values is a field of `WLConstantConditions` or a debt listed
-  there.  The bounds `ε₁`, `ε^f` of stage 5 and the coupling of stage 6 are not constants of the
-  Lean structures; their conditions are conditions on `γ`.
+  threshold besides the one of the radii below: a condition on their values is a field of
+  `WLConstantConditions` or a debt listed there.  The bounds `ε₁`, `ε^f` of stage 5 and the
+  coupling of stage 6 are not constants of the Lean structures; their conditions are conditions on
+  `γ`.
+* **The threshold of the radii.**  The Core and the Supplement ask
+  `C₂₀ e^{-δ₆ M / 2} ≤ 𝗆` and `C₂₀ e^{-δ₆ M / 2} ≤ θ_Δ 𝗆` for `𝗆 = min {ᾱ₀, ᾱ₁}` (Core
+  `prop:near-derivatives`(iv), `prop:localised-action`, `thm:small-field-step`; Supplement
+  `lem:difference-near-function`, `lem:scale-constituents`), with numbers `C₂₀`, `δ₆`, `θ_Δ` which
+  depend on `L`, `G` and the Hölder exponent only.  In the sources this is a lower bound of the
+  block size in terms of the computed radii, `M ≥ M(κ, 𝗆)` ([WL] `app:conditions`, stage 3:
+  "Impose … on `M`"), and it can be met because the values of the radii decrease as a power of `M`
+  only (Core, the proof of `thm:small-field-step`: `γ^f(M) ≥ c_γ M⁻⁵`).  The values are not
+  definitions in Lean, and the radii are constants of the terms, so the condition is stated on
+  them: a threshold holds a lower bound `ᾱ⁰(M)` of `𝗆`, at most `c e^{-δ M}`
+  (`WLThresholds.exists_ᾱ_le`).  Without this bound on the threshold the construction would not
+  exist beyond every threshold; with it the Core's radii are beyond the threshold for `M` large.
 * **The growth of the threshold of the block size.**  The condition `e^{-2κ} S' ≤ 1/2` of the
   recursion of two runs (`WLConstantConditions.exp_mul_twoRunSum_le`) bounds the radius `ᾱ₀` of
   the regular terms from below in terms of `κ`, and the value of `ᾱ₀` decreases as a power of `M`
@@ -57,16 +72,20 @@ explicit in the constants are the predicate `WLConstantConditions`
   threshold.
 * **Thresholds and the settings.**  In Lean the block size `M = L^e` is a number of the setting
   `P` (`ZeroCouplingSetting`), large in `ZeroCouplingSetting.wlRegime` in terms of the log radius
-  and the numbers of `thm:minimiser` of `P`, and the rate `κ` is chosen after `P`.  So the
-  statements quantify a threshold before the setting, as a function of the log radius and the
-  numbers of `thm:minimiser` (which [WL] fixes at stage 2): a threshold `κ⁰` which could depend on
-  `M` would not be met at a given `M`.
+  and the numbers of `thm:minimiser` of `P`, and the exponent `m` of the constants of a
+  construction is `e` (`RGConstruction.IsWLConstruction.e_eq`).  So the statements quantify a
+  threshold before the setting, as a function of the log radius and the numbers of `thm:minimiser`
+  (which [WL] fixes at stage 2): a threshold of the block size chosen after the setting could
+  exceed `e` at every rate, `m⁰(κ) > e`, and no constants would be beyond it.  A threshold of the
+  rate alone could always be met, by a larger `κ`.
 
 ## References
 
 * [WL] `app:constants`, `app:conditions`.
-* Core `sec:constants`, `def:block-size`, `thm:small-field-step`, `def:admissible`.
-* Supplement `sec:age-weights`, `lem:two-run-recursion`, `prop:two-run-step`.
+* Core `sec:constants`, `def:block-size`, `prop:near-derivatives`, `prop:localised-action`,
+  `thm:small-field-step`, `def:admissible`.
+* Supplement `sec:age-weights`, `lem:difference-near-function`, `lem:scale-constituents`,
+  `lem:two-run-recursion`, `prop:two-run-step`.
 -/
 
 @[expose] public section
@@ -129,9 +148,10 @@ def StageFiveConstants.of {L : ℕ} (C : PreCouplingConstants L) (eMc : ℕ) (O 
 /-- **Thresholds on the constants of the construction** ([WL] `app:constants`: each constant
 which is chosen large is bounded below in terms of the constants of the earlier stages): a lower
 bound of the rate `κ` and, as a function of `κ`, of the exponent of the block size `M = L^m`
-(stage 3), and, as functions of the constants of the stages 0 to 5, an upper bound of the ratio
-`A₁ / A₀` and lower bounds of `A₀`, `A₁`, `C^α_0` (stage 6).  The constants beyond a threshold are
-`WLThresholds.Admits`. -/
+(stage 3), a lower bound of the radii `ᾱ₀`, `ᾱ₁` of the regular terms as a function of `M`
+(stages 3 and 4), and, as functions of the constants of the stages 0 to 5, an upper bound of the
+ratio `A₁ / A₀` and lower bounds of `A₀`, `A₁`, `C^α_0` (stage 6).  The constants beyond a
+threshold are `WLThresholds.Admits`. -/
 structure WLThresholds where
   /-- Stage 3: the lower bound of the rate `κ` ([WL] `app:constants`: "the decay rate `κ` of the
   terms, which satisfies the lower bounds of the core and those of the paper"; for instance
@@ -147,6 +167,19 @@ structure WLThresholds where
   `sec:age-weights`: "`M` grows at most polynomially").  With it the condition
   `e^{-2κ} S' ≤ 1/2` of the recursion of two runs can be met beyond the threshold. -/
   exists_m_le : ∃ c : ℝ, ∀ κ : ℝ, 1 ≤ κ → (m κ : ℝ) ≤ c * (1 + Real.log κ)
+  /-- Stages 3 and 4: the lower bound of the radii `ᾱ₀`, `ᾱ₁` of the regular terms, as a function
+  of the block size `M` (Core `prop:near-derivatives`(iv), `prop:localised-action`,
+  `thm:small-field-step`: `C₂₀ e^{-δ₆ M / 2} ≤ 𝗆` for `𝗆 = min {ᾱ₀, ᾱ₁}`; Supplement
+  `lem:difference-near-function`, `lem:scale-constituents`: `C₂₀ e^{-δ₆ M / 2} ≤ θ_Δ 𝗆`). -/
+  ᾱ : ℕ → ℝ
+  /-- **The lower bound of the radii decays exponentially in the block size**: it is at most
+  `c e^{-δ M}` with `δ > 0`, as in the conditions of the Core and of the Supplement, whose numbers
+  `C₂₀`, `δ₆`, `θ_Δ` depend on `L`, `G` and the Hölder exponent only.  The sources read the
+  condition as a lower bound of `M` in terms of `𝗆` ([WL] `app:conditions`, stage 3; Core
+  `prop:localised-action`: `M ≥ M(κ, 𝗆)`), which holds for `M` large because the radii of Core
+  `thm:small-field-step` decrease as a power of `M` only.  With this bound the radii can be beyond
+  the threshold. -/
+  exists_ᾱ_le : ∃ c δ : ℝ, 0 < δ ∧ ∀ M : ℕ, ᾱ M ≤ c * Real.exp (-δ * M)
   /-- Stage 6: the upper bound of the ratio `A₁ / A₀` ([WL] `app:constants`: "with `A₁ / A₀`
   small"; `app:conditions`, stage 6: `K_B A₁ ≤ 3 c₈ A₀`). -/
   ratio : StageFiveConstants → ℝ
@@ -161,14 +194,18 @@ structure WLThresholds where
 
 namespace WLThresholds
 
-/-- **The constants are beyond the threshold `Θ`**: `κ ≥ κ⁰`, `m ≥ m⁰(κ)`, and, at the constants
-of the stages 0 to 5, `A₁ ≤ ρ⁰ A₀`, `A₀ ≥ A₀⁰`, `A₁ ≥ A₁⁰`, `C^α_0 ≥ C^{α,0}_0`. -/
+/-- **The constants are beyond the threshold `Θ`**: `κ ≥ κ⁰`, `m ≥ m⁰(κ)`,
+`min {ᾱ₀, ᾱ₁} ≥ ᾱ⁰(L^m)`, and, at the constants of the stages 0 to 5, `A₁ ≤ ρ⁰ A₀`, `A₀ ≥ A₀⁰`,
+`A₁ ≥ A₁⁰`, `C^α_0 ≥ C^{α,0}_0`. -/
 structure Admits (Θ : WLThresholds) {L : ℕ} (C : PreCouplingConstants L) (eMc : ℕ)
     (O : OldTestsConstants) (K : DensityConstructionConstants) : Prop where
   /-- Stage 3: the rate is beyond its bound. -/
   κ_le : Θ.κ ≤ K.κ
   /-- Stage 3: the block size is beyond its bound at the rate. -/
   m_le : Θ.m K.κ ≤ C.m
+  /-- Stages 3 and 4: the radii of the regular terms are beyond their bound at the block size
+  `M = L^m`. -/
+  ᾱ_le : Θ.ᾱ (L ^ C.m) ≤ min K.terms.ᾱ₀ K.terms.ᾱ₁
   /-- Stage 6: the ratio `A₁ / A₀` is below its bound. -/
   A₁_le_ratio_mul : C.A₁ ≤ Θ.ratio (.of C eMc O K) * C.A₀
   /-- Stage 6: `A₀` is beyond its bound. -/
@@ -183,6 +220,8 @@ instance : Inhabited WLThresholds :=
   ⟨{ κ := 0
      m := fun _ ↦ 0
      exists_m_le := ⟨0, fun _ _ ↦ by simp⟩
+     ᾱ := fun _ ↦ 0
+     exists_ᾱ_le := ⟨0, 1, one_pos, fun _ ↦ by simp⟩
      ratio := fun _ ↦ 1
      ratio_pos := fun _ ↦ one_pos
      A₀ := fun _ ↦ 0
@@ -203,6 +242,20 @@ instance : Max WLThresholds where
         rw [Nat.cast_max]
         exact max_le ((hc κ hκ).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) h))
           ((hc' κ hκ).trans (mul_le_mul_of_nonneg_right (le_max_right _ _) h))
+      ᾱ := fun M ↦ max (Θ.ᾱ M) (Θ'.ᾱ M)
+      exists_ᾱ_le := by
+        obtain ⟨c, δ, hδ, hc⟩ := Θ.exists_ᾱ_le
+        obtain ⟨c', δ', hδ', hc'⟩ := Θ'.exists_ᾱ_le
+        refine ⟨max (max c c') 0, min δ δ', lt_min hδ hδ', fun M ↦ ?_⟩
+        have hM : (0 : ℝ) ≤ M := M.cast_nonneg
+        have h (a b d : ℝ) (ha : a ≤ max (max c c') 0) (hd : min δ δ' ≤ d)
+            (hb : b ≤ a * Real.exp (-d * M)) :
+            b ≤ max (max c c') 0 * Real.exp (-min δ δ' * M) :=
+          hb.trans <| (mul_le_mul_of_nonneg_right ha (Real.exp_pos _).le).trans <|
+            mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (by nlinarith)) (le_max_right _ _)
+        exact max_le
+          (h c _ δ ((le_max_left _ _).trans (le_max_left _ _)) (min_le_left _ _) (hc M))
+          (h c' _ δ' ((le_max_right _ _).trans (le_max_left _ _)) (min_le_right _ _) (hc' M))
       ratio := fun s ↦ min (Θ.ratio s) (Θ'.ratio s)
       ratio_pos := fun s ↦ lt_min (Θ.ratio_pos s) (Θ'.ratio_pos s)
       A₀ := fun s ↦ max (Θ.A₀ s) (Θ'.A₀ s)
@@ -214,6 +267,8 @@ variable {Θ Θ' : WLThresholds}
 @[simp] theorem sup_κ : (Θ ⊔ Θ').κ = max Θ.κ Θ'.κ := rfl
 
 @[simp] theorem sup_m (κ : ℝ) : (Θ ⊔ Θ').m κ = max (Θ.m κ) (Θ'.m κ) := rfl
+
+@[simp] theorem sup_ᾱ (M : ℕ) : (Θ ⊔ Θ').ᾱ M = max (Θ.ᾱ M) (Θ'.ᾱ M) := rfl
 
 @[simp] theorem sup_ratio (s : StageFiveConstants) :
     (Θ ⊔ Θ').ratio s = min (Θ.ratio s) (Θ'.ratio s) := rfl
@@ -241,10 +296,11 @@ theorem admits_sup {L : ℕ} {C : PreCouplingConstants L} {eMc : ℕ} {O : OldTe
     have h₄ := h.A₀_le
     have h₅ := h.A₁_le
     have h₆ := h.Cα₀_le
-    simp only [sup_κ, sup_m, sup_A₀, sup_A₁, sup_Cα₀, max_le_iff] at h₁ h₂ h₄ h₅ h₆
-    exact ⟨⟨h₁.1, h₂.1, h₃.1, h₄.1, h₅.1, h₆.1⟩, ⟨h₁.2, h₂.2, h₃.2, h₄.2, h₅.2, h₆.2⟩⟩
+    have h₇ := h.ᾱ_le
+    simp only [sup_κ, sup_m, sup_ᾱ, sup_A₀, sup_A₁, sup_Cα₀, max_le_iff] at h₁ h₂ h₄ h₅ h₆ h₇
+    exact ⟨⟨h₁.1, h₂.1, h₇.1, h₃.1, h₄.1, h₅.1, h₆.1⟩, ⟨h₁.2, h₂.2, h₇.2, h₃.2, h₄.2, h₅.2, h₆.2⟩⟩
   · rintro ⟨h, h'⟩
-    exact ⟨max_le h.κ_le h'.κ_le, max_le h.m_le h'.m_le,
+    exact ⟨max_le h.κ_le h'.κ_le, max_le h.m_le h'.m_le, max_le h.ᾱ_le h'.ᾱ_le,
       hratio.2 ⟨h.A₁_le_ratio_mul, h'.A₁_le_ratio_mul⟩, max_le h.A₀_le h'.A₀_le,
       max_le h.A₁_le h'.A₁_le, max_le h.Cα₀_le h'.Cα₀_le⟩
 

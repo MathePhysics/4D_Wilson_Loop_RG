@@ -68,19 +68,21 @@ estimates impose lower bounds, and the construction is made with constants beyon
 `ZeroCouplingSetting.ExistsWLConstruction` chooses the constants before `γ` existentially, and the
 bound `γ_♯` of [WL] `sec:cauchy-proof` is the least of the requirements of the estimates.  So each
 of the two statements of the estimates gives a threshold (`WLThresholds`: lower bounds of the rate
-`κ`, of the block size in terms of `κ`, and of `A₀`, `A₁`, `C^α_0` in terms of the stages 0 to 5,
-with an upper bound of `A₁ / A₀`), and is for all constants `T`, `C` (with the stage 0
-inequalities), `M_c`, `O`, `Hc` and `K` which satisfy the conditions of [WL] `app:conditions`
-which are explicit (`WLConstantConditions`) and are beyond the threshold: there is a bound `γ_♯¹`
-such that for every small `γ > 0`, every construction with these constants at `γ`, a bound
-`γ_♯ ≤ γ_♯¹` and the densities of the Core at `K` has the estimates.  The existence is for every
+`κ`, of the block size in terms of `κ`, of the radii of the regular terms in terms of the block
+size, and of `A₀`, `A₁`, `C^α_0` in terms of the stages 0 to 5, with an upper bound of
+`A₁ / A₀`), and is for all constants `T`, `C` (with the stage 0 inequalities), `M_c`, `O`, `Hc`
+and `K` which satisfy the conditions of [WL] `app:conditions` which are explicit
+(`WLConstantConditions`) and are beyond the threshold: there is a bound `γ_♯¹` such that for every
+small `γ > 0`, every construction with these constants at `γ`, a bound `γ_♯ ≤ γ_♯¹` and the
+densities of the Core at `K` has the estimates.  The existence is for every
 threshold and every bound `γ_♯` below one, with constants which satisfy the conditions and are
 beyond the threshold (`ZeroCouplingSetting.ExistsWLConstructionBelow`); it is applied at the
 supremum of the two thresholds (`WLThresholds.admits_sup`), and
 `ZeroCouplingSetting.ExistsWLConstructionBelow.and_of_forall` combines the three.  The thresholds
 are chosen before the setting `P`, as functions of its log radius and its numbers of
-`thm:minimiser`: the block size is a number of `P`, so a threshold of the rate which could depend
-on it would not be met at a given `P`.
+`thm:minimiser`: the exponent of the block size of the constants of a construction is the number
+`e` of `P` (`RGConstruction.IsWLConstruction.e_eq`), so a threshold of the block size chosen after
+`P` could exceed it at every rate, and no constants would be beyond it.
 
 **Where the two statements of the estimates assert more than [WL], each a debt.**  [WL] proves
 the estimates for constants chosen in the order and with the conditions of `app:constants` and
@@ -172,8 +174,9 @@ for loops of small diameter, the bound of the leading words on `ℓ₀`, and the
 
 The order of the constants is that of [WL] `app:constants`: the threshold holds the lower bounds of
 the estimates on the constants which are chosen large (the rate `κ`, the block size, and `A₀`, `A₁`,
-`C^α_0` of stage 6), by numbers which are not yet defined in Lean; all the constants before `γ` are
-given beyond it, and `γ_♯¹` is chosen after them (`sec:cauchy-proof`: `γ_♯(c)` is the least of the
+`C^α_0` of stage 6) and, in terms of the block size, on the radii of the regular terms, by numbers
+which are not yet defined in Lean; all the constants before `γ` are given beyond it, and `γ_♯¹` is
+chosen after them (`sec:cauchy-proof`: `γ_♯(c)` is the least of the
 requirements on the representations).  Why the statement can be made of every construction with the
 two properties, and where it asserts more than [WL], is in the module docstring: the conditions on
 the values of the constants of the terms which are debts of `WLConstantConditions` are not assumed,
@@ -325,8 +328,11 @@ The order of the constants and the relation to [WL] are as for
 `exists_eventually_hasStoppingTermEstimates_of_hasDensities` (see the module docstring).  Of the
 conditions of `app:conditions` for the comparison of two cutoffs, `e^{-2κ} S' ≤ 1/2` is a field of
 `WLConstantConditions`, `κ ≥ κ_Δ` and the lower bounds on the block size belong to the threshold,
-and (T1) (`eq:t-one`) bounds `ε^f`, which is met by the coupling; the conditions of the Supplement
-which bound `ᾱ₀` in terms of `M` are not yet stated and not assumed.  `HasDensities` does not state
+and so does `C₂₀ e^{-δ₆ M / 2} ≤ θ_Δ 𝗆` of the Supplement (`lem:scale-constituents`), as a lower
+bound of the radii `𝗆 = min {ᾱ₀, ᾱ₁}` in terms of the block size; (T1) (`eq:t-one`) bounds `ε^f`,
+which is met by the coupling.  The condition `C_ct M ᾱ₀ ≤ θ_Δ / 4` there is on a number of the
+proof of Core `prop:localised-action` and enters through the values of the radii, which are not
+yet stated (a debt of `WLConstantConditions`).  `HasDensities` does not state
 that the regular terms are independent of the torus (`thm:densities`(ii),
 `lem:infinite-volume`(ii)), which the matching of the two runs uses: the proof has to derive it from
 the run, until it is a clause of `HasDensities`.

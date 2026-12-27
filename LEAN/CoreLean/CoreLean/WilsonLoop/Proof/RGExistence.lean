@@ -97,7 +97,9 @@ estimates, in terms of the earlier stages (`app:constants`), and in Lean the blo
 of `P`, large in `wlRegime` in terms of the log radius and the numbers of `thm:minimiser`.  That
 the choice is possible beyond every threshold, together with `e^{-2κ} S' ≤ 1/2`
 (`WLConstantConditions.exp_mul_twoRunSum_le`), rests on the polynomial growth of the threshold of
-the block size (`WLThresholds.exists_m_le`; [WL] `app:conditions`, stage 3).
+the block size (`WLThresholds.exists_m_le`; [WL] `app:conditions`, stage 3) and on the exponential
+decay of the threshold of the radii of the regular terms (`WLThresholds.exists_ᾱ_le`): the radii
+of Core `thm:small-field-step` decrease as a power of the block size only.
 
 The settings are those of `wlRegime`, not of `ZeroCouplingSetting.regime`: the construction forces
 the layer condition `L³ (R₂ + 1) M₁ ≤ M` on `P` (`RGConstruction.IsWLConstruction.layerCondition`),

@@ -69,19 +69,27 @@ thresholds (`WLThresholds`, `Proof/ConstantThresholds.lean`).
   `prop:two-run-step`); `M ≥ M_*(κ₁)` (Core `def:block-size`), `M ≥ M''(κ, B_r)` (Core
   `thm:small-field-step`) and the other lower bounds on `M` of the Core and of the Supplement, with
   the rate `κ₁` of the localisation parameters chosen in terms of `κ` ([WL] `eq:count-conditions`);
+  `C₂₀ e^{-δ₆ M / 2} ≤ θ_Δ 𝗆` (Core `prop:localised-action`, `thm:small-field-step`; Supplement
+  `lem:scale-constituents`), which in the sources is a lower bound of `M` in terms of the radii
+  and is held by a threshold as a lower bound of the radii in terms of `M`;
   and at stage 6 `K_B A₁ ≤ 3 c₈ A₀` (Supplement `eq:band-constants`) and the lower bounds on `A₀`,
   `A₁`, `C^α_0` in terms of the stages 0 to 5.  The estimates are stated beyond thresholds which
   they choose, and the existence for all thresholds (`WLThresholds`).
-* **Conditions which are not yet stated, each a debt.**  They are not lower bounds on a constant
-  which is chosen large, and the numbers in which they are written are not yet defined in Lean, so
-  a statement which assumes the predicate is made for all constants without them.
+* **Conditions which are not yet stated, each a debt.**  They are conditions on the values of
+  constants which [WL] computes, or are written in numbers which are not constants of the Lean
+  structures, so a statement which assumes the predicate is made for all constants without them.
   * Stage 3: the constants `B_r ≥ 1`, `C_J ≥ 1` of the spaces are not among the constants; the
     numbers `ρ̄` of the collection are related to `ᾱ₀`, `ᾱ₁` (Core `lem:collected-constants`).
   * Stage 4: the values `E₀`, `ᾱ₀`, `ᾱ₁` of Core `thm:small-field-step`, reduced as in [WL]
-    `app:conditions` (stage 4), of which the conditions `C₂₀ e^{-δ₆ M / 2} ≤ θ_Δ 𝗆` and
-    `C_ct M ᾱ₀ ≤ θ_Δ / 4` of the Supplement bound `ᾱ₀` from both sides in terms of `M`; the lower
-    bound of `E^c_0` (Core `eq:collected-constant`); the value `C_* M⁶ C₉` of the number of the
-    coefficients (Core `def:reference-coefficient`; only its sign is stated).
+    `app:conditions` (stage 4).  The condition `C_ct M ᾱ₀ ≤ θ_Δ / 4` of the Supplement
+    (`lem:scale-constituents`), which [WL] imposes at stage 3 with the conditions on the block
+    size, belongs here: its `ᾱ₀` is the radius of the representatives on the cubes in the proof of
+    Core `prop:localised-action` (`eq:localised-radii`), at most a multiple of the number
+    `M² c_sp` of that proof, so it is a condition on the number `c'_loc` there, which enters the
+    values of the radii of the terms (through `γ^f(M)`) and is not a bound on a constant of the
+    Lean structures.  Also the lower bound of `E^c_0` (Core `eq:collected-constant`) and the value
+    `C_* M⁶ C₉` of the number of the coefficients (Core `def:reference-coefficient`; only its sign
+    is stated).
   * Stage 5: the bounds `ε₁` and `ε^f` are not constants of the Lean structures; their conditions
     (among them [WL] `eq:t-one`) are conditions on the coupling.
   * After the constants of the Core: `f_𝔈 ≤ 8 B_♯` ([WL] `eq:core-pairs-constants`); `B_♯` is not
@@ -96,11 +104,11 @@ thresholds (`WLThresholds`, `Proof/ConstantThresholds.lean`).
 * [WL] `app:constants`, `app:conditions`, `lem:group-weight`, `prop:coefficients`,
   `prop:construction-admissible`, `eq:soft-width`.
 * Core `sec:constants`, `thm:polymer-logarithm`, `prop:seed-exponentiation`,
-  `thm:small-field-step`, `cor:assigned-terms`, `lem:lower-scale-domains`, `prop:polarisation`,
-  `def:evaluation-pairs`, `def:collection`, `def:reference-coefficient`, `def:parameters`,
-  `lem:old-tests`, `lem:step-term`.
-* Supplement `sec:age-weights`, `lem:two-run-recursion`, `prop:two-run-step`,
-  `prop:two-run-potentials`, `eq:band-constants`.
+  `prop:localised-action`, `thm:small-field-step`, `cor:assigned-terms`,
+  `lem:lower-scale-domains`, `prop:polarisation`, `def:evaluation-pairs`, `def:collection`,
+  `def:reference-coefficient`, `def:parameters`, `lem:old-tests`, `lem:step-term`.
+* Supplement `sec:age-weights`, `lem:scale-constituents`, `lem:two-run-recursion`,
+  `prop:two-run-step`, `prop:two-run-potentials`, `eq:band-constants`.
 -/
 
 @[expose] public section
