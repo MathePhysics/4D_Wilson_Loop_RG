@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.LabelConfigRealPair
 public import CoreLean.WilsonLoop.Core.PlaquetteCells
 public import CoreLean.WilsonLoop.Core.RegularDataPerturbation
 public import CoreLean.WilsonLoop.Core.WilsonTailAtPair
+public import CoreLean.WilsonLoop.Core.WilsonTailPairData
 
 /-!
 # The data of the third configuration in the body are regular — `lem:component-hypotheses`(ii)
@@ -177,12 +178,12 @@ def IsBodyDataNear (A : Data G C.toScales) (ε : ℝ) : Prop :=
 
 variable {h𝒳 hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃}
 
-/-- **The data of the label in the body** (Core, `def:chain-pair`(i), `def:label-data`(i), (iii)),
-where the data of the component are data `V₀` with values in `G` and the averages of `𝐔` on the
-layers of the new sequence in the body are data `A` with values in `G`: on the bonds of the layers
-of the label in `𝖻_X` they are `V₀` in `X^{∼-1}` and `A` elsewhere.  On the bonds with an end in
-`W_h^{∼1}` they are the field of the term, which `V₀` contains. -/
-theorem pairLabelData_body_apply (hX : X ∈ 𝒳) {V₀ A : Data G C.toScales}
+/-- **The data of `c₁` on the bonds of the label** (Core, `def:chain-pair`(i), `def:label-data`(i),
+(iii)), where the data of the component are data `V₀` with values in `G` and the averages of `𝐔` on
+the layers of the new sequence in the body are data `A` with values in `G`: on the bonds of the
+layers of the label in `𝖻_X` they are `V₀` in `X^{∼-1}` and `A` elsewhere (`wilsonTailPairAgree`).
+-/
+theorem bodyData_apply_of_mem_layerBonds (hX : X ∈ 𝒳) {V₀ A : Data G C.toScales}
     (hV₀ : (h𝒳 X hX).pairLabelData hL 𝔫 (𝒵.label X) ((h𝒳 X hX).lastStageData hL 𝔫
       (C.complexAverages U n) (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (𝒵.box X)
         (C.complexAverages U n)) (f X).box (f X).old.toComplex) ((f X).starForms ℓ X) 0 =
@@ -191,48 +192,18 @@ theorem pairLabelData_body_apply (hX : X ∈ 𝒳) {V₀ A : Data G C.toScales}
       b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0) → C.complexAverages U i b.1 b.2 = A i b.1 b.2)
     {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
     (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi) (hbY : b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0)) :
-    (𝒵.chainAt (f X)).pairLabelData P.toOperationParams 𝒳
-        (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃) (ℓ.bodyDomain X 0) i b.1 b.2 =
+    h𝒳.bodyData hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃ i b.1 b.2 =
       ((if b ∈ C.bondsWithin i hi (ℓ.componentInterior X) then V₀ i b.1 b.2 else A i b.1 b.2 :
         G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
-  have hcomp := h𝒳.componentsIn_bodyDomain hX (Nat.zero_le 3)
-  have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds (ℓ.Ω_of_lt _ n.lt_succ_self) hb
-  have hXs := h𝒳 X hX
-  refine h𝒳.gluedLabelData_eq (hi := hi) (fun hF ↦ ?_) (fun X' hX' hI ↦ ?_) fun hI ↦ ?_
-  · -- near the old region
-    have hF' : b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) := by
-      rw [hcomp] at hF
-      simpa [chainNbhd] using hF
-    have hI : b ∈ C.bondsWithin i hi (ℓ.componentInterior X) := by
-      by_contra hI
-      have key {y} (hy : y = b.2 ∨ y = b.2 + unit _ b.1)
-          (hyW : (C.cells i hi).centre y ∈ ℓ.oldNbhd X (P.oldOrder n) 1) : False := by
-        have h₂ := hXs.oldNbhd_one_subset_componentInterior_two hyW
-        rw [← hXs.unionSites_sdiff_Ω_eq_componentInterior_two] at h₂
-        exact (mem_sdiff.1 h₂).2 (hXs.mem_Ω_of_notMem_bondsWithin_componentInterior hin hI hy
-          (mem_sdiff.1 h₂).1)
-      exact (Scales.mem_bondsMeeting.1 hF').elim (key (.inl rfl)) (key (.inr rfl))
-    rw [ite_eq_left hI]
-    refine Eq.trans ?_ (congrFun₂ (congrFun hV₀ i) b.1 b.2)
-    obtain ⟨hbN, e⟩ := hXs.pairLabelData_apply_of_mem_oldNbhd hL 𝔫 (𝒵.label X)
-      ((h𝒳 X hX).lastStageData hL 𝔫 (C.complexAverages U n) (ℓ.boxPairReferenceAt P X 𝔫 (R X) s
-        (𝒵.box X) (C.complexAverages U n)) (f X).box (f X).old.toComplex) ((f X).starForms ℓ X)
-        (Nat.zero_le _) hi (hXs.mem_layerBonds_stageLocalSeq_zero hL 𝔫 hb hI) hF'
-    rw [e, IsSmallOld.lastStageData, ComplexData.piecewise_apply_of_mem hi (mem_inter.2
-      ⟨hbN, Scales.bondsWithin_mono (componentInterior_subset X) hI⟩),
-      ComplexData.piecewise_apply_of_notMem hi fun h ↦ ((hXs.mem_boxBonds hL).1 h).2.2 hF',
-      ComplexData.piecewise_apply_of_mem hi hF']
-    rfl
-  · rw [hcomp, mem_singleton] at hX'
-    subst hX'
-    rw [ite_eq_left hI]
-    refine Eq.trans ?_ (congrFun₂ (congrFun hV₀ i) b.1 b.2)
+  refine ((h𝒳.wilsonTailPairAgree hL 𝔫 R s hX 𝒵 f U H₁ H₂ H₃).chain i hi b hb hbY).trans ?_
+  split_ifs with hI
+  · refine Eq.trans ?_ (congrFun₂ (congrFun hV₀ i) b.1 b.2)
     simp only [pairArguments, dite_eq_left hX]
-  · rw [ite_eq_right (hI X (by simp [hcomp]))]
-    exact hA i hi b (h𝒳.mem_layerBonds_of_notMem_componentInterior hL
+  · exact hA i hi b (h𝒳.mem_layerBonds_of_notMem_componentInterior hL
       (h𝒳.isChainDomains_bodyDomain hX 𝔫.toBoundaryParams).unionSites_subset hb
       (Scales.bondsWithin_mono (subset_inter subset_rfl
-        (h𝒳.bodyDomain_subset_chainNewSupport hX (Nat.zero_le 3))) hbY) hI).2.1 hbY
+        (h𝒳.bodyDomain_subset_chainNewSupport hX (Nat.zero_le 3))) hbY)
+      (by simpa [h𝒳.componentsIn_bodyDomain hX (Nat.zero_le 3)] using hI)).2.1 hbY
 
 /-- **The data of the body agree with those of the label and the averages** (Core,
 `def:chain-pair`(i), (v), the proof of `lem:component-hypotheses`(ii)): if the data of `c₁` have
@@ -278,8 +249,8 @@ theorem IsBodyDataRegular.exists_chain {a : ℝ}
     have hbY := Scales.bondsWithin_mono inter_subset_left hbW
     by_cases hbℓ : b ∈ ℓ.toDomainSeq.layerBonds i hi
     · refine (hlabel i hi b hbℓ hbY).trans (Subtype.ext ?_)
-      rw [← hV i hi b hb hbW, bodyData, DomainSeq.linkData_of_mem hi hbℓ]
-      exact (pairLabelData_body_apply hX hV₀ hA hbℓ hbY).symm
+      rw [← hV i hi b hb hbW]
+      exact (bodyData_apply_of_mem_layerBonds hX hV₀ hA hbℓ hbY).symm
     · rw [hV₁]
       exact Data.piecewise_apply_of_notMem hi fun h ↦ hbℓ (mem_inter.1 h).1
   have hE : V₁.EqOnLayers (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
@@ -467,8 +438,8 @@ theorem Label.AreSmallOld.exists_isBodyDataRegular_of_isBodyDataNear {r : ℝ} (
     (fun i hi b hb hbI ↦ ?_) fun i hi b hb hbY hbI ↦ ?_⟩
   · have hbY := Scales.bondsWithin_mono inter_subset_left hbW
     by_cases hbℓ : b ∈ ℓ.toDomainSeq.layerBonds i hi
-    · rw [hVin hbℓ, AreSmallOld.bodyData, DomainSeq.linkData_of_mem hi hbℓ]
-      exact AreSmallOld.pairLabelData_body_apply hX hV₀ hA hbℓ hbY
+    · rw [hVin hbℓ]
+      exact AreSmallOld.bodyData_apply_of_mem_layerBonds hX hV₀ hA hbℓ hbY
     · rw [hVout hbℓ]
       exact (hout i hi b hb hbY hbℓ).1
   · have hin' : i ≤ n := DomainSeq.le_of_mem_layerBonds
