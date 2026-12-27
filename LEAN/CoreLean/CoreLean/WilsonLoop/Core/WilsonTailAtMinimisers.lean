@@ -23,6 +23,8 @@ five data.
 ## Main definitions and statements
 
 * `Label.AreSmallOld.WilsonTailRegular`: the five data are regular with a constant `a`.
+* `Label.AreSmallOld.WilsonTailRegular.isWilsonTailAt`: the hypotheses of `lem:wilson-tail`, with
+  `b = 0`, from the agreement of the data, the minimality and the regularity with `2a_⋆`.
 * `Label.RChoice.ChainHyp.wilsonTailMinimisers`: at the new background the five configurations are
   minimisers in the axial gauge, if the data are regular with a constant `a ≤ a^v_1`.
 * `Label.AreSmallOld.wilsonTailRegular`: the regularity with `2a_⋆`, from that of the data of the
@@ -118,12 +120,51 @@ theorem AreSmallOld.WilsonTailRegular.mono {a' : ℝ}
     h𝒳.WilsonTailRegular hL 𝔟 X a' F V₁ V₀ V :=
   ⟨h.body.mono ha, h.full.mono ha, h.label.mono ha, h.box.mono ha, h.free.mono ha⟩
 
+/-- **The hypotheses of `lem:wilson-tail` from the agreement, the minimality and the regularity of
+the data** (Core, the proof of `lem:component-hypotheses`(ii)): the five pairs of data are equal on
+the common bonds of the shell, so they satisfy the condition with `b = 0`.  What remains are the
+values of the configurations on their supports and the plaquettes of `c₁` and `c₀` near the
+complement of `X`. -/
+theorem AreSmallOld.WilsonTailRegular.isWilsonTailAt [NeZero N] {aStar t : ℝ}
+    {c₁ c₃ c₀ U₀ Uₙ : GField G C.size} {body full box free : Config N C.size}
+    (h : h𝒳.WilsonTailRegular hL 𝔟 X (2 * aStar) F V₁ V₀ V)
+    (hA : ℓ.WilsonTailDataAgree P X 𝔟 F V₁ V₀ V)
+    (hM : h𝒳.WilsonTailMinimisers hL 𝔟 X F c₁ c₃ c₀ U₀ Uₙ V₁ V₀ V) (hX : X ∈ 𝒳)
+    (hbody : EqOnBondsIn Y₁ body c₁.toConfig) (hfull : EqOnBondsIn Y₃ full c₃.toConfig)
+    (hbox : EqOnBondsIn W box U₀.toConfig) (hfree : EqOnBondsIn W free Uₙ.toConfig)
+    (hc₁ : ∀ p ∈ plaquettesIn Y₁, p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
+      ℓ.wilsonOuterWeight X p ≠ 0 → (plaqDev c₁ p : ℝ) ≤
+        t * (C.spacing 0 / C.spacing ((ℓ.labelSeqOn 𝔟 Y₁).toDomSeq.sc p.1)) ^ 2)
+    (hc₀ : ∀ p ∈ plaquettesIn W, p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
+      ℓ.wilsonCollarWeight X p ≠ 0 → (plaqDev c₀ p : ℝ) ≤
+        t * (C.spacing 0 / C.spacing ((ℓ.labelSeqOn 𝔟 W).toDomSeq.sc p.1)) ^ 2) :
+    h𝒳.IsWilsonTailAt hL 𝔟 X aStar 0 t F c₁ c₃ c₀ U₀ Uₙ V₁ V₀ V body full box free where
+  toWilsonTailDataAgree := hA
+  toWilsonTailMinimisers := hM
+  mem := hX
+  body_eq := hbody
+  full_eq := hfull
+  box_eq := hbox
+  free_eq := hfree
+  innerData := hA.inner (h𝒳 X hX) hL h.body h.label
+  freeData := h𝒳.isWilsonTailData_free hX hL h.full h.free
+  boxData := hA.box (h𝒳 X hX) (𝔟.toCubeTestParams.freeSeq_Ω_succ n ℓ.ord_le _) h.box h.free
+  outerData := hA.body h𝒳 hX hL h.full h.body
+  collarData := hA.collar (h𝒳 X hX) h.label h.box
+  body_plaq := hc₁
+  label_plaq := hc₀
+
 /-- **The data of the Wilson tail are regular with the constant `2a_⋆`** (Core, the proof of
 `lem:component-hypotheses`(ii)): let `thm:minimiser` hold at the numbers of `𝔟`, let `X ∈ 𝒳`, and
 let the data of the body and of the label be regular with `2a_⋆`.  If the plaquettes of `F` are at
 most `ρ₀(a₀/a_j)²` on the layers of the new sequence localised to `Y₃` (`hF`, the bound (E1) of a
 pair), and those of the field `V` of the box at most `ε_p` in `X`, with `L²ρ₀ ≤ a_⋆` and
-`ε_p ≤ 2a_⋆ ≤ a^v_1`, then all five data are regular with `2a_⋆`. -/
+`ε_p ≤ 2a_⋆ ≤ a^v_1`, then all five data are regular with `2a_⋆`.
+
+The condition of the Core on `ρ₀` has no factor `L²`: `prop:regular-averages`(ii) gives the constant
+`2ρ₀`, and `isRegularData_averages`, for plaquettes across two layers too, `2L²ρ₀`.  Both hold for
+small couplings.  The bound `ε_p` is that of `prop:box-general`(i)
+(`CubeTestParams.BoxBackgroundProperty.plaqSmallOn`). -/
 theorem AreSmallOld.wilsonTailRegular [NeZero N] {K : MinimiserConstants G 𝔟.r C.L}
     (h𝔟 : 𝔟.IsOfMinimiser K) (hK : K.IsMinimalOrbit 𝔟.hr 𝔟.hG) (hX : X ∈ 𝒳) {aStar ρ₀ εp : ℝ}
     (hbody : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 Y₁) (Y₁ ∩ ℓ.chainNewSupport 𝒳) V₁ (2 * aStar))
@@ -171,14 +212,13 @@ continue the new background `U_n`, and let the tests be formed with the numbers 
 and the mean transports.  If the five data are regular with a constant `a ≤ a^v_1`, then for
 regular data `V'` of the label and every treated component `X`
 
-* `c₁ = U^{(0)}_n` is minimal and in the axial gauge for its averages on `Y₁`,
-* `c₃^full = U_n` for its averages on `Y₃`,
-* `c^{(0)}_X` for the data `𝖵^{(0)}_X`, whatever the data `Z` and the coordinates `B` are,
-* `U^r_0` and `U_{n,X}` for the straight extensions of `V^r_Λ` and of `M^n(U)`. -/
+* `c₁ = U^{(0)}_n` is minimal and in the axial gauge for its averages on `Y₁ ∩ (W⁺ ∪ 𝒵)`,
+* `c₃^full = U_n` for its averages on `Y₃ ∩ (W⁺ ∪ 𝒵)`,
+* `c^{(0)}_X` for the data `𝖵^{(0)}_X` on `X`, whatever the data `Z` and the coordinates `B` are,
+* `U^r_0` and `U_{n,X}` for the straight extensions of `V^r_Λ` and of `M^n(U)`, on `X`. -/
 theorem RChoice.ChainHyp.wilsonTailMinimisers
     (H : ρ.ChainHyp 𝔫.toBoundaryParams hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) {eMc : ℕ}
     (hS : 𝔫.MinimiserSetting K' 𝔫.cubeTest.hr 𝔫.cubeTest.hG eMc) (h𝔱 : 𝔫.UsesMeanTransports)
-    (hn : n ≠ 0)
     (hV' : IsRegularData 𝔫.cubeTest.hr ℓ.toDomainSeq ℓ.supportPlus V' 𝔫.cubeTest.a₁v)
     {U : GField G C.size}
     (hU : restrict (ℓ.chainNewSupport ρ.treated) U =
@@ -196,6 +236,7 @@ theorem RChoice.ChainHyp.wilsonTailMinimisers
       (Data.averages 𝔫.cubeTest.hr (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V'))
       ((hρ X hX).realLabelData hL 𝔫 Z B 0) (ℓ.boxBackgroundAt P X 𝔫 R s Vb) := by
   replace h := h.mono ha
+  have hn : n ≠ 0 := Nat.ne_zero_of_lt (hρ X hX).oldOrder_lt
   have h𝔟 := H.isOfMinimiser
   have hK := hS.isMinimalOrbit
   have hτ : 𝔫.𝔱 = TransportRule.ofRetained C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG .mean := by

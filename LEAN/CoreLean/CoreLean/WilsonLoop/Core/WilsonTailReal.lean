@@ -45,6 +45,8 @@ variable {N : ℕ} {G : GaugeGroup N} {C : CubeSystem} {n : ℕ} {ℓ : Label C 
 
 namespace Label
 
+section DataAgree
+
 variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} [CompactSpace G.carrier]
 
 variable (ℓ P X) in
@@ -82,9 +84,7 @@ theorem wilsonTailDataAgree_one [NeZero N] (𝔟 : BoundaryParams C G) :
   · exact (congrFun₂ (congrFun (cubeData_one C 𝔟.hr n ℓ.ord_le) i) c.1 c.2).symm
   · rfl
 
-end Label
-
-namespace Label
+end DataAgree
 
 variable {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
   (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) (𝔟 : BoundaryParams C G)
