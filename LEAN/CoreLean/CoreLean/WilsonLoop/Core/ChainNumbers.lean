@@ -245,6 +245,15 @@ theorem IsChainNumbers.exists_le {K : MinimiserConstants G r L} {hr : G.IsLogRad
       ≤ q * c₁ + c₁ + Kc.B₂ * (Kc.Cpf * c₁ + c₁) + (K.B₃ * c₁ + 4 * c₁) := by gcongr
     _ = Q * c₁ := by rw [hQ]; ring
 
+/-- A radius for a factor `A` of the bounds serves for every smaller one, `0` where the sum of the
+bounds is negative. -/
+theorem exists_radius_mono {A A' q C a : ℝ} (hA' : 0 ≤ A') (hA : A' ≤ A) (ha : 0 ≤ a)
+    (h : ∃ ε, A * q ≤ ε ∧ C * ε ≤ a) : ∃ ε, A' * q ≤ ε ∧ C * ε ≤ a := by
+  obtain ⟨ε, h₁, h₂⟩ := h
+  rcases le_total 0 q with hq | hq
+  · exact ⟨ε, (mul_le_mul_of_nonneg_right hA hq).trans h₁, h₂⟩
+  · exact ⟨0, mul_nonpos_of_nonneg_of_nonpos hA' hq, by simpa using ha⟩
+
 /-- **Numbers of the data of the chain** (Core, `prop:chain-real`, (H1), (H3)): the constant `ε₁` of
 the data and the constants `α₀`, `α₁` of `U_{1,2}` and of `lem:third-link-identity` have the bounds
 which the hypotheses of the chain ask, at the block size `M_c = L^{eMc}` and for a number `c` of the
@@ -259,6 +268,13 @@ structure IsChainDataNumbers (K : MinimiserConstants G r L) (Kd : BackgroundFiel
   `Label.RChoice.ChainHyp.exists_chainConfig_eq`. -/
   exists_ε : ∃ ε, A * ((K.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆) ^ 2) * ε₁ + α₀ +
     Kc.B₂ * (Kc.Cpf * α₀ + α₁) + (K.B₃ + 4) * c) ≤ ε ∧ Kd.Cd' * ε ≤ K.a₁v
+
+/-- The bounds of the data for a factor `A` are bounds for every smaller one. -/
+theorem IsChainDataNumbers.mono {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
+    {Kc : CriticalExpansionNumbers} {eMc : ℕ} {A A' c ε₁ α₀ α₁ : ℝ}
+    (h : K.IsChainDataNumbers Kd Kc eMc A c ε₁ α₀ α₁) (hA' : 0 ≤ A') (hA : A' ≤ A) :
+    K.IsChainDataNumbers Kd Kc eMc A' c ε₁ α₀ α₁ :=
+  { h with exists_ε := exists_radius_mono hA' hA K.a₁v_pos.le h.exists_ε }
 
 /-- **The numbers of the chain, small enough for its centres** (Core, `prop:chain-real`,
 `sec:constants`): those of `IsChainNumbers`, with a radius `a > 0` of the fixed point of
@@ -277,6 +293,17 @@ structure IsChainCentreNumbers (K : MinimiserConstants G r L) (hr : G.IsLogRadiu
   exists_ε : ∀ {ε₁ α₀ α₁ : ℝ}, ε₁ ≤ c → α₀ ≤ c → α₁ ≤ c →
     ∃ ε, A * ((K.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆) ^ 2) * ε₁ + α₀ + Kc.B₂ * (Kc.Cpf * α₀ + α₁) +
       (K.B₃ + 4) * c) ≤ ε ∧ Kd.Cd' * ε ≤ K.a₁v
+
+/-- The numbers of the chain for a bound `c₀` of `B₃a^v_1` and a factor `A` are numbers for every
+larger bound and every smaller factor. -/
+theorem IsChainCentreNumbers.mono {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
+    {hG : G.LieInput} {P : PropagatorNumbers L K.R₂} {Kd : BackgroundFieldNumbers}
+    {Kc : CriticalExpansionNumbers} {c₀ c₀' A A' c a : ℝ}
+    (h : K.IsChainCentreNumbers hr hG P Kd Kc c₀ A c a) (hc : c₀ ≤ c₀') (hA' : 0 ≤ A')
+    (hA : A' ≤ A) : K.IsChainCentreNumbers hr hG P Kd Kc c₀' A' c a :=
+  { h with
+    B₃_mul_a₁v_le := h.B₃_mul_a₁v_le.trans hc
+    exists_ε := fun h₁ h₂ h₃ ↦ exists_radius_mono hA' hA K.a₁v_pos.le (h.exists_ε h₁ h₂ h₃) }
 
 /-- **The numbers of the data can be met** (Core, (H1), (H3), `eq:chain-constants`): at every block
 size `M_c` there is `b > 0` such that `ε₁, α₀, α₁ ≤ b` have the bounds of the chain. -/

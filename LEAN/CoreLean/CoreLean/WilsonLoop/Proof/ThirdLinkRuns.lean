@@ -180,7 +180,9 @@ namespace PreCouplingConstants
 `def:construction`; Core, `prop:chain-real`, `prop:chain-regular`, `lem:third-link-identity`,
 `sec:constants`): there are `c₀ > 0` and `A ≥ 1`, depending on `G`, `r_G` and `L`, with the
 following property.  Let `P` be a setting whose numbers of `thm:minimiser` are numbers of the chain
-for these constants, with `C'_d ≥ 15N` (`ZeroCouplingSetting.exists_eventually_chainRunConstants`).
+for constants `c₀' ≤ c₀` and `A₁ ≥ A`, with `C'_d ≥ 15N`
+(`ZeroCouplingSetting.exists_eventually_chainRunConstants`); other results on the same runs can ask
+for other constants.
 Then, for small `a_⋆` and small `γ`, there are run data of the construction as in
 `eventually_exists_isWLRun_hasChainRegularTerms`, at whose terms `prop:chain-real` holds
 (`TubeSetting.HasChainRealTerms`), for `ε₁ = α₀ = C₀a_⋆` and `α₁ = C₁a_⋆`.  The factors `C₀` and
@@ -191,10 +193,11 @@ The property is stated on the tori which admit the step `k` (`TubeSetting.Admits
 data satisfy the hypotheses of the operation there only (`RunFamily.IsWLRun`). -/
 theorem exists_eventually_exists_isWLRun_hasChainRealTerms [ConnectedSpace G.carrier] {r : ℝ}
     (hr : G.IsLogRadius r) (L : ℕ) :
-    ∃ c₀ A : ℝ, 0 < c₀ ∧ 1 ≤ A ∧ ∀ (P : ZeroCouplingSetting G L), P.r = r →
+    ∃ c₀ A : ℝ, 0 < c₀ ∧ 1 ≤ A ∧ ∀ {c₀' A₁ : ℝ}, c₀' ≤ c₀ → A ≤ A₁ →
+      ∀ (P : ZeroCouplingSetting G L), P.r = r →
       ∀ {PN : PropagatorNumbers L P.K.R₂} {Kd : BackgroundFieldNumbers}
         {Kc : CriticalExpansionNumbers} {c a : ℝ},
-      P.K.IsChainCentreNumbers P.isLogRadius G.lieInput_of_compactSpace PN Kd Kc c₀ A c a →
+      P.K.IsChainCentreNumbers P.isLogRadius G.lieInput_of_compactSpace PN Kd Kc c₀' A₁ c a →
       15 * N ≤ Kd.Cd' →
       ∀ {eMc : ℕ}, P.K.HasHistoryRegularConstants P.isLogRadius G.lieInput_of_compactSpace eMc →
       P.K.HasBoxDensityThresholds P.isLogRadius G.lieInput_of_compactSpace eMc →
@@ -214,7 +217,7 @@ theorem exists_eventually_exists_isWLRun_hasChainRealTerms [ConnectedSpace G.car
                     (𝔇.runData S).c.HasOperationNumbers
                       (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar ∧
                     (𝔇.runData S).s = b.smallness ((L ^ C.m : ℕ) : ℝ) ∧
-                    S.HasChainNumbers (𝔇.runData S) Kd Kc c₀ A c a C₁ ∧
+                    S.HasChainNumbers (𝔇.runData S) Kd Kc c₀' A₁ c a C₁ ∧
                     (S.Admits → S.HasChainRealTerms (𝔇.runData S) Kd Kc P.K.B₃
                       (5 * C₂₄ * (S.cubeSystem.M : ℝ) ^ 7) (5 * b.B₈ * (S.cubeSystem.M : ℝ) ^ 6)
                       (b.C₁₄ * (S.cubeSystem.M : ℝ) ^ 7) C₀
@@ -224,7 +227,7 @@ theorem exists_eventually_exists_isWLRun_hasChainRealTerms [ConnectedSpace G.car
   obtain ⟨c₂, A', hc₂, hA', Hthird⟩ :=
     ParameterConstants.TubeSetting.exists_hasThirdLinkBounds (G := G) hr L
   refine ⟨min c₁ c₂, A, lt_min hc₁ hc₂, hA, ?_⟩
-  intro P hP PN Kd Kc c a hN hCd eMc hH hbox Cu a₂ ha₂ hCu b
+  intro c₀' A₁ hc₀' hA₁ P hP PN Kd Kc c a hN hCd eMc hH hbox Cu a₂ ha₂ hCu b
   obtain ⟨C₂₄, hC₂₄, C₀, hC₀, hB₃, H⟩ :=
     eventually_exists_isWLRun_hasChainRegularTerms P hN hH hbox ha₂ hCu b
   obtain ⟨C₁, hC₁, hC₁'⟩ : ∃ C₁ ≥ C₀, A' * ((1 + Kd.B₆) * ((P.K.B₃ + 1) * C₀ + 1)) ≤ C₁ :=
@@ -250,14 +253,18 @@ theorem exists_eventually_exists_isWLRun_hasChainRealTerms [ConnectedSpace G.car
       (hr := P.isLogRadius) ?_
     exact (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.le_succ _))).trans
       hQ.L_mul_R₂_add_one_mul_M₁_le
+  have hA₀ : 0 ≤ A := zero_le_one.trans hA
   have hr' : (𝔇.runData S).c.r = r := hnum.r_eq.trans hP
   have ha₀ (n : ℕ) := ((𝔇.runData S).op n).aStar_pos.le
   have hle (n : ℕ) : C₀ * ((𝔇.runData S).op n).aStar ≤ C₁ * ((𝔇.runData S).op n).aStar :=
     mul_le_mul_of_nonneg_right hC₁ (ha₀ n)
   refine ⟨hnum, hrun, hop, hs, hch, fun hAd ↦ Hreal hr' hCd (hB₃' ▸ hB₃)
-    (hch.mono (min_le_left _ _)) (hreg hAd) (fun n _ ↦ mul_nonneg (hC₀.le.trans hC₁) (ha₀ n))
-    (fun n hn ↦ hch.isChainDataNumbers n hn (hle n) (hle n) le_rfl)
-    (Hthird hr' hA hMc (hch.mono (min_le_right _ _)) (by linarith [P.K.one_le_B₃]) (hB₃' ▸ hC₁')
+    (hch.mono (hc₀'.trans (min_le_left _ _)) hA₀ hA₁) (hreg hAd)
+    (fun n _ ↦ mul_nonneg (hC₀.le.trans hC₁) (ha₀ n))
+    (fun n hn ↦ (hch.isChainDataNumbers n hn (hle n) (hle n) le_rfl).mono hA₀ hA₁)
+    (Hthird hr' (hA.trans hA₁) hMc
+      (hch.mono (hc₀'.trans (min_le_right _ _)) (hA₀.trans hA₁) le_rfl)
+      (by linarith [P.K.one_le_B₃]) (hB₃' ▸ hC₁')
       (by positivity) fun n hn ↦ ?_)⟩
   have h₁ := hϑ hγ S n
   have h₂ := hsum hγ S n hn

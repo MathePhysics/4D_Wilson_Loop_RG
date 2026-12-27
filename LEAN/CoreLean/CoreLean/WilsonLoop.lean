@@ -3015,6 +3015,7 @@ public import CoreLean.WilsonLoop.Proof.TubeSmallness
 public import CoreLean.WilsonLoop.Proof.TubeThresholds
 public import CoreLean.WilsonLoop.Proof.TwoRunTerms
 public import CoreLean.WilsonLoop.Proof.WLConstruction
+public import CoreLean.WilsonLoop.Proof.WilsonPartRuns
 public import CoreLean.WilsonLoop.Proof.WilsonReflection
 public import CoreLean.WilsonLoop.RGConstruction
 public import CoreLean.WilsonLoop.Sanity.Gauge
