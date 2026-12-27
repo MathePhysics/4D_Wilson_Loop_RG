@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.BoxFactorCovariance
 public import CoreLean.WilsonLoop.Core.LabelGaugeCut
 public import CoreLean.WilsonLoop.Core.StageAverageGauge
 public import CoreLean.WilsonLoop.Core.StageOuterVariables
+public import CoreLean.WilsonLoop.Core.StepRegionsTreated
 
 /-!
 # The products of the operation `𝐑` are gauge invariant — `lem:stage-invariance`, `lem:r-integrals`
@@ -74,38 +75,17 @@ there is a cube of `W_j^{∼9} \ W_j^{∼8}`, which lies in `X ∩ Ω_{j+1}` and
 theorem oldNbhd_sdiff_subset_gaugeRegion (h : ℓ.Separated) {j : ℕ} (hhj : P.oldOrder n ≤ j)
     (hj : j < n) : ℓ.oldNbhd X j 8 \ ℓ.oldNbhd X j 5 ⊆ ℓ.gaugeRegion j (hj.trans_le ℓ.ord_le) := by
   intro x hx
-  have hjk := hj.trans_le ℓ.ord_le
   obtain ⟨hx8, hx5⟩ := mem_sdiff.1 hx
-  rw [oldNbhd_of_lt hj, mem_unionSites] at hx8 hx5
-  rw [mem_gaugeRegion]
-  intro hmem
-  obtain ⟨q, hq, hqx⟩ := mem_enlargeIter.1 hmem
-  obtain ⟨p, rfl, d, hd, hdp⟩ := mem_meet.1 hq
-  have hX10 : ℓ.oldNbhd X j 10 ⊆ (C.pi n ℓ.ord_le).unionSites X :=
-    hX.Z_inter j hhj hj ▸ inter_subset_right
-  -- the cube `q` of `Z'_j` lies outside `W_j^{∼8}`
-  have hq8 : parent (C.pi j hjk.le) (C.r (j + 1) hjk) p ∉ enlargeIter 8 (ℓ.oldCubes X hj) := by
-    intro h8
-    refine hx5 (mem_enlargeIter.2 ⟨_, mem_meet.2 ⟨p, rfl, d, mem_inter.2 ⟨hd, ?_⟩, hdp⟩, hqx⟩)
-    have hdvd := C.pi_side_dvd_r_succ hjk
-    rw [mem_refine, ← cubeOf_centre_eq_parent (C.pi_side_dvd_pi_of_le hj.le ℓ.ord_le),
-      ← mem_unionSites]
-    refine hX10 (oldNbhd_mono (show 9 ≤ 10 by norm_num) ?_)
-    rw [oldNbhd_of_lt hj, mem_unionSites, cubeOf_centre_eq_parent hdvd, enlargeIter_succ,
-      mem_enlarge]
-    exact ⟨_, h8, (Near.parent hdvd hdp).symm⟩
-  obtain ⟨c, hc9, hc8, hcq⟩ := hqx.symm.exists_mem_enlarge_notMem hx8 hq8
-  -- a site of a cube of `W_j^{∼9} \ W_j^{∼8}` lies in `X ∩ Ω_{j+1}`
-  have hcO : (C.r (j + 1) hjk).centre c ∈ ℓ.Ω (j + 1) := by
-    by_contra hcO
-    have h9 : (C.r (j + 1) hjk).centre c ∈ ℓ.oldNbhd X j 9 := by
-      rwa [oldNbhd_of_lt hj, mem_unionSites, cubeOf_centre, enlargeIter_succ]
-    have h8 := mem_sdiff.2 ⟨hX10 (oldNbhd_mono (by norm_num) h9), hcO⟩
-    rw [hX.sdiff_Ω j hhj hj, oldNbhd_of_lt hj, mem_unionSites, cubeOf_centre] at h8
-    exact hc8 h8
-  have := mem_gaugeRegion.1 (h.Ω_succ_subset_gaugeRegion hj hcO)
-  rw [cubeOf_centre] at this
-  exact this (mem_enlargeIter.2 ⟨_, hq, hcq.symm⟩)
+  rw [mem_oldNbhd_iff hj] at hx8 hx5
+  rw [mem_gaugeRegion, ZpAt, mem_enlargeIter_iff_of_notMem_layer (meet_mono inter_subset_left)
+    (fun q hq hq8 ↦ hX.mem_oldCubes_of_mem_meet hhj hj inter_subset_left hq hq8)
+    (fun c hc hc' ↦ ?_) hx8]
+  · exact hx5
+  · -- a cube of `W_j^{∼9} \ W_j^{∼8}` lies in `X ∩ Ω_{j+1}`
+    have hcΩ := (mem_inter.1 (hX.sites_subset_inter_Ω hhj hj (enlargeIter_mono_left
+      (show 9 ≤ 10 by norm_num) _ (by rwa [enlargeIter_succ])) hc' (centre_mem_sites c))).2
+    have := mem_gaugeRegion.1 (h.Ω_succ_subset_gaugeRegion hj hcΩ)
+    rwa [cubeOf_centre] at this
 
 /-- **The points of `D_j` which can be gauge-fixed by the step `j + 1` are those outside
 `W_j^{∼5}`** (Core, `lem:preparatory-geometry`(iii)). -/
