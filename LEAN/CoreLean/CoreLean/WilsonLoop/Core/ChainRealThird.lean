@@ -28,6 +28,8 @@ of the averages of `U_n`, which are the data of the label there, the two labels 
   the label on all inner bonds.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.gaugedMove_eq_backgroundField`: the gauged move of
   the third link is `U^{(0)}_n` on the outer bonds.
+* `CoreLean.WilsonLoop.Label.restrict_backgroundField_eq_axialMinimiser`: `U^{(0)}_n` is on the
+  domain of the link the minimiser in the axial gauge for its averages.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.exists_thirdConfig_eq`: `prop:chain-real` for `c₁`.
 
 ## Implementation notes
@@ -241,6 +243,42 @@ theorem RChoice.ChainHyp.gaugedMove_eq_backgroundField
       (Or.inr h₀.2.2) (Or.inr h₁.2.2), GField.toConfig_apply]
   exact congrArg _ (extend_of_mem _ _ hbW).symm
 
+/-- **The background of the label is the minimiser in the axial gauge, continued by its datum**
+(Core, `def:density`(i)), at the numbers of `thm:minimiser` and the orders `n ≥ 1`. -/
+theorem backgroundField_eq_extend_axialMinimiser
+    {𝔟 : BoundaryParams C G} {K' : MinimiserConstants G 𝔟.r C.L} (h𝔟 : 𝔟.IsOfMinimiser K')
+    (hK' : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG) (hn : n ≠ 0) (V₀ : Data G C.toScales) :
+    ℓ.backgroundField 𝔟.toCubeTestParams 𝔟.𝔱 V₀ = (axialMinimiser 𝔟.hr ℓ.toDomainSeq
+      ℓ.supportPlus 𝔟.hG 𝔟.𝔱 𝔟.a₀v 𝔟.a₁v V₀).extend V₀.background := by
+  obtain ⟨W, hW⟩ := h𝔟.exists_support_toDomainSeq_eq_supportPlus ℓ
+  have HU := hW ▸ h𝔟.minimiserHyp hK' 𝔟.eMc_le_eM _ W
+  rw [backgroundField_eq, background_of_ord_ne_zero _ _ hn, HU.measurableAxialMinimiser_eq]
+
+/-- **The background of the label is on `Y₁ ∩ (W⁺ ∪ 𝒵)` the minimiser in the axial gauge for its own
+averages** (Core, the proof of `prop:chain-real` for `c₁`), if these are regular there with the
+constant `a^v_1`.  The support `Y₁ ∩ (W⁺ ∪ 𝒵)` need not lie in `W⁺`. -/
+theorem restrict_backgroundField_eq_axialMinimiser
+    {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {𝔟 : BoundaryParams C G}
+    {K' : MinimiserConstants G 𝔟.r C.L} (h𝔟 : 𝔟.IsOfMinimiser K')
+    (hK' : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG) (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) (hn : n ≠ 0)
+    {Y₁ : Finset (Site C.size)} {hg : 𝔟.eMc + 1 ≤ C.mT + C.k}
+    (hY : (C.grid (𝔟.eMc + 1) hg).IsUnion Y₁) {V₀ : Data G C.toScales}
+    (hV₀ : IsRegularData 𝔟.hr ℓ.toDomainSeq ℓ.supportPlus V₀ 𝔟.a₁v)
+    (hreg : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 Y₁) (Y₁ ∩ ℓ.chainNewSupport 𝒳)
+      (Data.averages 𝔟.hr (ℓ.backgroundField 𝔟.toCubeTestParams 𝔟.𝔱 V₀)) 𝔟.a₁v) :
+    restrict (Y₁ ∩ ℓ.chainNewSupport 𝒳) (ℓ.backgroundField 𝔟.toCubeTestParams 𝔟.𝔱 V₀) =
+      axialMinimiser 𝔟.hr (ℓ.labelSeqOn 𝔟 Y₁) (Y₁ ∩ ℓ.chainNewSupport 𝒳) 𝔟.hG 𝔟.𝔱 𝔟.a₀v 𝔟.a₁v
+        (Data.averages 𝔟.hr (ℓ.backgroundField 𝔟.toCubeTestParams 𝔟.𝔱 V₀)) := by
+  obtain ⟨W, hW⟩ := h𝔟.exists_support_toDomainSeq_eq_supportPlus ℓ
+  have HU := hW ▸ h𝔟.minimiserHyp hK' 𝔟.eMc_le_eM _ W
+  have HY := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK' h𝒳 hL hY
+  have HY' := h𝔟.minimiserHyp_labelSeqOn hK' (ℓ := ℓ) hY
+  rw [backgroundField_eq_extend_axialMinimiser h𝔟 hK' hn] at hreg ⊢
+  exact HU.restrict_extend_background_eq_axialMinimiser HU.hasCollar
+    HY'.toMinimiserUniquenessHyp HY'.hasCollar HY.toMinimiserUniquenessHyp HY.hasCollar
+    inter_subset_right (inter_subset_inter subset_rfl subset_union_left)
+    (fun i ↦ DomainSeq.localisedSeq_Ω_subset i) hV₀ hreg
+
 /-- **The third configuration of the chain at the new background is `U^{(0)}_n`** (Core,
 `prop:chain-real`, the statement on `c₁`): there is `c > 0`, depending on `G`, `r` and `L`, with the
 following property.  Let the hypotheses of `lem:third-link-identity` hold
@@ -311,18 +349,12 @@ theorem RChoice.ChainHyp.exists_thirdConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
   obtain ⟨W, hW⟩ := h𝔟.exists_support_toDomainSeq_eq_supportPlus ℓ
   have HU := hW ▸ h𝔟.minimiserHyp hK' 𝔟.eMc_le_eM _ W
   have HY := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK' hρ hL hY
-  have HY' := h𝔟.minimiserHyp_labelSeqOn hK' (ℓ := ℓ) hY
   -- the background is the minimiser in the axial gauge on `Y₁ ∩ (W⁺ ∪ 𝒵)`
   have hV₀ := H₀.isRegularData.mono H.ε₁_le_a₁v
-  have hbg : ℓ.backgroundField 𝔟.toCubeTestParams 𝔟.𝔱 V₀ = (axialMinimiser 𝔟.hr ℓ.toDomainSeq
-      ℓ.supportPlus 𝔟.hG 𝔟.𝔱 𝔟.a₀v 𝔟.a₁v V₀).extend V₀.background := by
-    rw [backgroundField_eq, background_of_ord_ne_zero _ _ hn,
-      HU.measurableAxialMinimiser_eq]
-  have hmin := HU.restrict_extend_background_eq_axialMinimiser (𝔱 := 𝔟.𝔱) HU.hasCollar
-    HY'.toMinimiserUniquenessHyp HY'.hasCollar HY.toMinimiserUniquenessHyp HY.hasCollar
-    inter_subset_right (inter_subset_inter subset_rfl subset_union_left)
-    (fun i ↦ DomainSeq.localisedSeq_Ω_subset i) hV₀ (hbg ▸ hZ.isRegularData.mono hZ.le)
-  rw [← hbg, h𝔱] at hmin
+  have hbg := backgroundField_eq_extend_axialMinimiser (ℓ := ℓ) h𝔟 hK' hn V₀
+  have hmin := restrict_backgroundField_eq_axialMinimiser h𝔟 hK' hρ hL hn hY hV₀
+    (hZ.isRegularData.mono hZ.le)
+  rw [h𝔱] at hmin
   refine hlink hCL HY.toMinimiserUniquenessHyp HY.hasCollar hZ.isRegularCentre hZ.nonneg hZ.le
     (hεc.trans (min_le_left _ _)) K'.B₃_nonneg hZ.isRegularData (h𝔱 ▸ hmin) hZ.dataRows_mem
     hZ.norm_lt (fun i hi b hb hbY hbD ↦ ?_) (fun i hi b hb hbY hbD ↦ ?_) b hb

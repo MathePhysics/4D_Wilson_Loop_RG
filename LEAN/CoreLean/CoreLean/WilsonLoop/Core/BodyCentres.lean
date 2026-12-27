@@ -24,6 +24,10 @@ the weight of the box.
   centre the minimiser is the field of the centre.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.isRegularCentre_freeMinimiser`: the centre of the
   minimiser with free data.
+* `CoreLean.WilsonLoop.IsRegularData.plaqSmallOn`: the plaquettes of regular data in the last
+  domain.
+* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.restrict_eq_axialMinimiser_averages`: the new
+  background is on a domain the minimiser for its averages, where these are regular.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.isRegularCentre_averages`: the centre of the averages
   of the new background, for the new sequence localised to a domain.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.plaqSmallOn_newField`,
@@ -96,6 +100,28 @@ theorem HasSupportMovedMinimiser.isRegularCentre_freeMinimiser
 
 end Centre
 
+omit [NeZero N] in
+/-- **The plaquettes of regular data in the last domain** (Core, `def:regular-data`): if
+`Ω_{n+1} = ∅`, the plaquettes in a subset `Z` of `Ω_n` of the field `V_n` of data regular on
+`W ⊇ Z` with the constant `ε` are at most `ε`. -/
+theorem IsRegularData.plaqSmallOn {r : ℝ} {hr : G.IsLogRadius r} {S : Scales} {e R : ℕ}
+    {he : e ≤ S.mT} {D : DomainSeq S e he R} {W Z : Finset (Site S.size)} {V : Data G S} {ε : ℝ}
+    (hV : IsRegularData hr D W V ε) {n : ℕ} {hn : n ≤ S.k} (hZ : Z ⊆ D.Ω n)
+    (hΩ : D.Ω (n + 1) = ∅) (hZW : Z ⊆ W) : S.PlaqSmallOn n hn Z ε (V n) := by
+  intro p hp
+  obtain ⟨hlt, hpZ⟩ := mem_plaquettesIn.1 hp
+  have hcorner {y} (hy : y ∈ plaqCorners p.1 p.2.1 p.2.2) : (S.cells n hn).centre y ∈ Z :=
+    CubeGrid.mem_pointsIn.1 (hpZ hy)
+  have hsites : DomainSeq.plaqCornerSites n hn p ⊆ Z := by
+    simp only [DomainSeq.plaqCornerSites, insert_subset_iff, singleton_subset_iff]
+    exact ⟨hcorner (mem_insert_self _ _), hcorner (mem_insert_of_mem (mem_insert_self _ _)),
+      hcorner (mem_insert_of_mem (mem_insert_of_mem (mem_insert_self _ _))),
+      hcorner (mem_insert_of_mem (mem_insert_of_mem (mem_insert_of_mem (mem_singleton_self _))))⟩
+  refine (congrArg _ (plaqDev_congr (eqOnBondsIn_toConfig_iff.2 fun b hb ↦ ?_))).trans_le
+    (hV n hn p ((DomainSeq.mem_layerPlaquettes _).2 ⟨hlt, ⟨_, mem_insert_self _ _,
+      hZ (hsites (mem_insert_self _ _))⟩, by simp [hΩ]⟩) (hsites.trans hZW))
+  exact (dataPlaqField_apply_of_mem _ _ _ _ (.inl (hZ (hcorner (mem_bondsIn.1 hb).1)))).symm
+
 /-! ### The new background -/
 
 namespace Label.RChoice.ChainHyp
@@ -104,6 +130,24 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams} {�
   {hL : 28 ≤ C.L} {ρ : ℓ.RChoice} {hρ : ρ.TreatsSmallOld P} {K' : MinimiserConstants G 𝔟.r C.L}
   {Kd : BackgroundFieldNumbers} {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ}
   {V W₀ : Data G C.toScales} {VΛ Vn : GField G (C.cellNum n)}
+
+/-- **The new background is on a domain the minimiser in the axial gauge for its own averages**
+(Core, the proof of `lem:wilson-part`: "`U_n` is minimal for them and in the axial gauge"), if these
+are regular on the domain with the constant `a^v_1`. -/
+theorem restrict_eq_axialMinimiser_averages (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+    (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG) {U : GField G C.size}
+    (hU : restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔟 hL hρ V Vn)
+    {Y : Finset (Site C.size)} (hY : (C.pi n ℓ.ord_le).IsUnion Y)
+    (hreg : IsRegularData 𝔟.hr (hρ.newSeqOn 𝔟 hL Y) (Y ∩ ℓ.chainNewSupport ρ.treated)
+      (Data.averages 𝔟.hr U) 𝔟.a₁v) :
+    restrict (Y ∩ ℓ.chainNewSupport ρ.treated) U = axialMinimiser 𝔟.hr (hρ.newSeqOn 𝔟 hL Y)
+      (Y ∩ ℓ.chainNewSupport ρ.treated) 𝔟.hG 𝔟.𝔱 𝔟.a₀v 𝔟.a₁v (Data.averages 𝔟.hr U) := by
+  have HU := (H.isOfMinimiser.minimiserHyp_chainNewSeq hK hρ hL).toMinimiserUniquenessHyp
+  have HY := H.isOfMinimiser.minimiserHyp_newSeqOn hK hρ hL hY
+  exact HU.restrict_eq_axialMinimiser_averages (hρ.hasCollar_chainNewSupport hL)
+    HY.toMinimiserUniquenessHyp HY.hasCollar inter_subset_right
+    (fun j ↦ DomainSeq.localisedSeq_Ω_subset j) (H.isRegularData_new.mono H.ε₁_le_a₁v)
+    (hU.trans (by rw [RChoice.chainNewMember, HU.measurableAxialMinimiser_eq])) hreg
 
 /-- **The new background is on a domain the minimiser for its own averages, at a regular centre**
 (Core, the proof of `lem:wilson-part`: "the averages of `U_n` on the layers of the new sequence
@@ -136,10 +180,7 @@ theorem isRegularCentre_averages (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α�
       rw [H.isOfMinimiser.a₀v_eq] at h₂
       rw [H.isOfMinimiser.a₁v_eq] at hεa
       nlinarith [K'.one_le_B₃, K'.a₁v_pos]
-  have hmin := HU.restrict_eq_axialMinimiser_averages (𝔱 := 𝔟.𝔱) (hρ.hasCollar_chainNewSupport hL)
-    HY.toMinimiserUniquenessHyp HY.hasCollar inter_subset_right
-    (fun j ↦ DomainSeq.localisedSeq_Ω_subset j) (H.isRegularData_new.mono H.ε₁_le_a₁v)
-    (hU.trans (by rw [RChoice.chainNewMember, HU.measurableAxialMinimiser_eq])) (hreg.mono hεa)
+  have hmin := H.restrict_eq_axialMinimiser_averages hK hU hY (hreg.mono hεa)
   obtain ⟨W, hW⟩ := H.isOfMinimiser.exists_support_chainNewSeq_eq_chainNewSupport hρ hL
   rw [h𝔱] at hmin
   rw [H.isOfMinimiser.a₀v_eq, H.isOfMinimiser.a₁v_eq] at *
@@ -165,25 +206,14 @@ sequence. -/
 theorem plaqSmallOn_newField (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.treated) :
     C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) ε₁ Vn := by
-  intro p hp
-  obtain ⟨hlt, hpX⟩ := mem_plaquettesIn.1 hp
-  have hcorner {y} (hy : y ∈ plaqCorners p.1 p.2.1 p.2.2) :
-      (C.cells n ℓ.ord_le).centre y ∈ (C.pi n ℓ.ord_le).unionSites X :=
-    CubeGrid.mem_pointsIn.1 (hpX hy)
-  have hsites : DomainSeq.plaqCornerSites n ℓ.ord_le p ⊆ (C.pi n ℓ.ord_le).unionSites X := by
-    simp only [DomainSeq.plaqCornerSites, insert_subset_iff, singleton_subset_iff]
-    exact ⟨hcorner (mem_insert_self _ _), hcorner (mem_insert_of_mem (mem_insert_self _ _)),
-      hcorner (mem_insert_of_mem (mem_insert_of_mem (mem_insert_self _ _))),
-      hcorner (mem_insert_of_mem (mem_insert_of_mem (mem_insert_of_mem (mem_singleton_self _))))⟩
-  have hΩ := hsites.trans (hρ.unionSites_subset_chainNewSeq_Ω hL hX)
-  have h := H.isRegularData_new n ℓ.ord_le p ((DomainSeq.mem_layerPlaquettes _).2 ⟨hlt,
-    ⟨_, mem_insert_self _ _, hΩ (mem_insert_self _ _)⟩, by simp [AreSmallOld.chainNewSeq_Ω_succ]⟩)
-      (hsites.trans ((unionSites_subset_treatedRegion hX).trans subset_union_right))
-  refine (congrArg _ (plaqDev_congr (eqOnBondsIn_toConfig_iff.2 fun b hb ↦ ?_))).trans_le h
-  have hb' := hcorner (mem_bondsIn.1 hb).1
-  rw [dataPlaqField_apply_of_mem _ _ _ _ (Or.inl (hρ.unionSites_subset_chainNewSeq_Ω hL hX hb')),
-    newData_self_of_mem (Scales.mem_bondsMeeting.2
-      (Or.inl (unionSites_subset_treatedRegion hX hb')))]
+  have h := H.isRegularData_new.plaqSmallOn (hn := ℓ.ord_le)
+    (hρ.unionSites_subset_chainNewSeq_Ω hL hX) (by simp [AreSmallOld.chainNewSeq_Ω_succ])
+    ((unionSites_subset_treatedRegion hX).trans subset_union_right)
+  refine fun p hp ↦ (congrArg _ (plaqDev_congr (eqOnBondsIn_toConfig_iff.2 fun b hb ↦ ?_))).trans_le
+    (h p hp)
+  have hb' := CubeGrid.mem_pointsIn.1 ((mem_plaquettesIn.1 hp).2 (mem_bondsIn.1 hb).1)
+  rw [newData_self_of_mem (Scales.mem_bondsMeeting.2
+    (Or.inl (unionSites_subset_treatedRegion hX hb')))]
 
 /-- **`M^n(U_n) = V_n` in a treated component** (Core, the proof of `lem:wilson-part`): there is
 `c > 0`, depending on `G`, `r` and `L`, such that for `B₃ε₁ ≤ c` the averages of the order `n` of a
