@@ -436,6 +436,7 @@ public import CoreLean.WilsonLoop.Core.ChainRegular
 public import CoreLean.WilsonLoop.Core.ChainRegularGauge
 public import CoreLean.WilsonLoop.Core.ChainRegularLevel
 public import CoreLean.WilsonLoop.Core.ChainRegularPairs
+public import CoreLean.WilsonLoop.Core.ChainRegularTerm
 public import CoreLean.WilsonLoop.Core.ChainSecondArgument
 public import CoreLean.WilsonLoop.Core.ChainSecondBonds
 public import CoreLean.WilsonLoop.Core.ChainSecondCentre
@@ -453,7 +454,6 @@ public import CoreLean.WilsonLoop.Core.ChainSecondSetting
 public import CoreLean.WilsonLoop.Core.ChainSecondSource
 public import CoreLean.WilsonLoop.Core.ChainSecondTransform
 public import CoreLean.WilsonLoop.Core.ChainSecondTrivial
-public import CoreLean.WilsonLoop.Core.ChainRegularTerm
 public import CoreLean.WilsonLoop.Core.ChainSeqOperatorsOne
 public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.ChainSupports
@@ -493,12 +493,12 @@ public import CoreLean.WilsonLoop.Core.ComplexAverage
 public import CoreLean.WilsonLoop.Core.ComplexAverageGauge
 public import CoreLean.WilsonLoop.Core.ComplexAverageUnitary
 public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiser
+public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiserReal
 public import CoreLean.WilsonLoop.Core.ComplexComparison
 public import CoreLean.WilsonLoop.Core.ComplexComparisonAction
 public import CoreLean.WilsonLoop.Core.ComplexComparisonExistence
 public import CoreLean.WilsonLoop.Core.ComplexComparisonPair
 public import CoreLean.WilsonLoop.Core.ComplexComparisonRegion
-public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiserReal
 public import CoreLean.WilsonLoop.Core.ComplexConstraintField
 public import CoreLean.WilsonLoop.Core.ComplexData
 public import CoreLean.WilsonLoop.Core.ComplexDerivCalculus
@@ -2491,8 +2491,8 @@ public import CoreLean.WilsonLoop.Core.WilsonTailInnerBonds
 public import CoreLean.WilsonLoop.Core.WilsonTailOuter
 public import CoreLean.WilsonLoop.Core.WilsonTailReal
 public import CoreLean.WilsonLoop.Core.WilsonTailRestriction
-public import CoreLean.WilsonLoop.Core.WilsonTailUniform
 public import CoreLean.WilsonLoop.Core.WilsonTailTerm
+public import CoreLean.WilsonLoop.Core.WilsonTailUniform
 public import CoreLean.WilsonLoop.Core.WilsonTerms
 public import CoreLean.WilsonLoop.Core.WilsonTermsExists
 public import CoreLean.WilsonLoop.Core.WilsonTermsExpansion
