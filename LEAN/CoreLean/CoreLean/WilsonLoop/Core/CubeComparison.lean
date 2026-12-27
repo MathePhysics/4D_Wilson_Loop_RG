@@ -387,7 +387,8 @@ structure CubeComparison (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (
     (∀ b ∈ C.bondsWithin i hi (cubeSupport C i hi c 4), B' i b = B b) ∧
     ∀ l (hl : l ≤ C.k), l ≠ i → ∀ b ∈ (cubeSeq C eMc K.M₁ heMc i hi c).layerBonds l hl,
       ‖LieSpace.val (B' l b)‖ ≤ 2 * (Cs * α + ν)
-  /-- The bonds of the lower layers lie within `4 M_c a_i` of the complement of `Y`. -/
+  /-- The cell centres of both ends of each lower-layer bond lie within `4 M_c a_i` of
+  the complement of `Y` (the bound `(4 M_c + 2) a_i` in `lem:cube-comparison` concerns the bond). -/
   mem_siteNbhd : ∀ l (hl : l ≤ C.k), l ≠ i →
     ∀ b ∈ (cubeSeq C eMc K.M₁ heMc i hi c).layerBonds l hl, ∀ y ∈ bondEnds b,
       (C.cells l hl).centre y ∈

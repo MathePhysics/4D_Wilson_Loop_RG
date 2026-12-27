@@ -18,15 +18,21 @@ collects these inequalities at a stage `j = h + m` in one structure and proves t
 
 * `ParameterSystem.IsCascadeRegime`: the inequalities between the thresholds which the proof takes
   from `lem:cascade-factor` and from the admissibility of the system.
-* `MinimiserConstants.IsPreparatoryStageSmall`: the smallness conditions of the stage.
+* `MinimiserConstants.IsPreparatoryFieldSmall`: smallness of the plaquettes and the move for
+  the comparisons of the stage.
+* `LocalisedBackgroundConstants.preparatoryConstant`: the coefficient `K_pr` of the two bounds
+  in `eq:preparatory-conditions`.
+* `LocalisedBackgroundConstants.IsPreparatoryStageSmall`: the inequalities at one stage.
 
 ## Main statements
 
 * `ParameterSystem.IsAdmissible.ε_succ_le_two_mul`, `.ϑ_succ_le_two_mul`: `ε_{j+1} ≤ 2 ε_j` and
   `ϑ_{j+1} ≤ 2 ϑ_j`.
 * `AdmissibleConstants.exists_isCascadeRegime`: the regime holds for `ĝ_k ≤ γ_Φ`.
-* `MinimiserConstants.exists_isPreparatoryStageSmall`: the conditions of the stage hold, with
-  `K_pr` and `c_pr` which do not depend on `a_⋆`.
+* `MinimiserConstants.exists_forall_isPreparatoryFieldSmall`: sufficiently small fields meet
+  the hypotheses of the comparisons.
+* `AdmissibleConstants.IsPreparatorySmall.isPreparatoryStageSmall`: the inequalities at the stage
+  follow from `eq:preparatory-conditions` and the cascade bounds.
 
 ## References
 
@@ -264,7 +270,9 @@ the plaquettes of the new background, the bound `ν` of the deviation of the dat
 `δbar` of (vi). -/
 structure LocalisedBackgroundConstants.IsPreparatoryStageSmall (Q : LocalisedBackgroundConstants)
     (Cs : ℝ) (S : ParameterSystem) (β α ν δbar : ℝ) (j : ℕ) : Prop where
+  /-- The lower bound on the cube size at the current scale in `prop:preparatory-tests`. -/
   eight_le_R : 8 ≤ S.R j
+  /-- The same lower bound at the next scale, used for the cubes of part (iii). -/
   eight_le_R_succ : 8 ≤ S.R (j + 1)
   /-- For (i): the comparison of the plaquettes of the two backgrounds. -/
   plaquettes_le : 2560 * (Q.Cc * ν) * (S.L : ℝ) ^ 2 ≤ β * S.ε j
