@@ -80,6 +80,7 @@ public import CoreLean.WilsonLoop.Core.AxialSmallnessBetweenOp
 public import CoreLean.WilsonLoop.Core.AxialSmallnessOp
 public import CoreLean.WilsonLoop.Core.AxialStraightAverages
 public import CoreLean.WilsonLoop.Core.AxialStraightData
+public import CoreLean.WilsonLoop.Core.AxialTransformUnique
 public import CoreLean.WilsonLoop.Core.AxialTransport
 public import CoreLean.WilsonLoop.Core.AxialTree
 public import CoreLean.WilsonLoop.Core.BackgroundBaseBridge

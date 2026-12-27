@@ -1010,6 +1010,8 @@ theorem coreAttachments : True := by
   -- the bounds (i) of the second link, and the field of the first link in its norms
   have _ := @Label.AreSmallOld.IsFirstFrame.innerForm_le
   have _ := @Label.AreSmallOld.IsFirstConfig.weightedUnitNorm_le
+  -- the transformations into the axial gauge (lem:collar-flow, prop:second-configuration)
+  have _ := @CoreLean.WilsonLoop.LocalisedSetting.exists_norm_gauge_sub_one_le
   trivial
 
 end CoreLean.WilsonLoop

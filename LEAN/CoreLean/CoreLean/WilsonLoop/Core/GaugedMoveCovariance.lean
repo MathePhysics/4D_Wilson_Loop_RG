@@ -93,6 +93,20 @@ theorem trans_averaged_gauge (hk : ∀ x, S.ef x ∈ S.Δy p.val → ∀ X, ‖A
   change levelPoint S 0 (SFCov.ups (hS S) S.mT S.k (j + 1) y) ∈ _
   rwa [levelPoint_ups S hjk]
 
+/-- **The transports along the chains of a transform**: `M^n(U^k)(x_{n+1}, x_n) =
+k(x_{n+1}) M^n(U)(x_{n+1}, x_n) k(x_n)⁻¹` along the chains of a block. -/
+theorem transportFromParent_gauge (hk : ∀ x, S.ef x ∈ S.Δy p.val → ∀ X, ‖Ad (k x) X‖ ≤ 2 * ‖X‖)
+    {j : ℕ} (hj : j < p.val.1) {y : Site (nn (hS S) S.mT S.k j)}
+    (hy : levelPoint S j y ∈ S.Δy p.val)
+    (hU : BlockTransportChart S .mean p j (averaged S U j)) :
+    transportFromParent S .mean (U.gauge k) j y =
+      k (SFCov.ups (hS S) S.mT S.k (j + 1) (parent S j y)) * transportFromParent S .mean U j y *
+        (k (SFCov.ups (hS S) S.mT S.k j y))⁻¹ := by
+  have he := trans_averaged_gauge (U := U) hk hj (parent_mem_determining_block S p hj y hy) hU
+    (parentCoordinate S j y)
+  rw [← parentCoordinate_eq_ofs S (hj.trans_le p.property.1) y] at he
+  exact he
+
 variable [NeZero N]
 
 /-- The transports of the normalised averages formed with the principal logarithm are in the chart
@@ -187,15 +201,6 @@ theorem principalAdmissibleTransformation_gauge
       k x * principalAdmissibleTransformation S .mean U W x * (k x)⁻¹ := by
   set w : ∀ j, Site (nn (hS S) S.mT S.k j) → (Matrix (Fin N) (Fin N) ℂ)ˣ :=
     fun j z ↦ k (SFCov.ups (hS S) S.mT S.k j z)
-  have ha {V : Config N (SequenceAverages.N0 S)} {j : ℕ} (hj : j < p.val.1)
-      {y : Site (nn (hS S) S.mT S.k j)} (hy : levelPoint S j y ∈ S.Δy p.val)
-      (hV : BlockTransportChart S .mean p j (averaged S V j)) :
-      transportFromParent S .mean (V.gauge k) j y =
-        w (j + 1) (parent S j y) * transportFromParent S .mean V j y * (w j y)⁻¹ := by
-    have he := trans_averaged_gauge (U := V) hk hj (parent_mem_determining_block S p hj y hy) hV
-      (parentCoordinate S j y)
-    rw [← parentCoordinate_eq_ofs S (hj.trans_le p.property.1) y] at he
-    exact he
   have hf := principalAdmissibleFactorData_gauge h hk p.val.1 le_rfl
     (crd S p.val.1 p.val.2) (determining_centre_mem S p)
   unfold principalAdmissibleTransformation admissibleTransformationWith
@@ -208,7 +213,8 @@ theorem principalAdmissibleTransformation_gauge
   refine Axial.rep_local _ _ _ _ _ _ _ _
     (fun j ↦ {z | j ≤ p.val.1 ∧ levelPoint S j z ∈ S.Δy p.val})
     (fun _ hj z hz ↦ ⟨Nat.succ_le_of_lt hj, parent_mem_determining_block S p hj z hz.2⟩)
-    (fun j hj z hz ↦ ⟨ha hj hz.2 (h j hj).2.2.2.1, ha hj hz.2 (h j hj).2.2.2.2.1⟩)
+    (fun j hj z hz ↦ ⟨transportFromParent_gauge hk hj hz.2 (h j hj).2.2.2.1,
+      transportFromParent_gauge hk hj hz.2 (h j hj).2.2.2.2.1⟩)
     (fun j hj z hz ↦ ?_) 0 x ⟨Nat.zero_le _, hx⟩
   obtain rfl : j = p.val.1 := le_antisymm hz.1 hj
   obtain rfl := at_top_eq_centre S p z hz.2
