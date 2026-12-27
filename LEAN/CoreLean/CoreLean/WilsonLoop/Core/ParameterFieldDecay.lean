@@ -84,11 +84,12 @@ theorem layerNorm_rowsOf_le (Z : Set (Tor (ellT T.L T.mT))) (hr : 0 ≤ r)
   simpa [retainedAverageLayerWeight, rowsOf] using h𝔟 c c.prop
 
 /-- **Data which are small in the units are small** (Core `prop:parameter-field`(iii)). -/
-theorem IsSmallData.of_le (ha : 0 ≤ a) (hr : 0 ≤ r) (hmem : ∀ c, 𝔟 c ∈ G.lieC)
+theorem IsSmallData.of_le (ha : 0 ≤ a) (hr : 0 ≤ r)
+    (hmem : ∀ c, c.1.2.1 ∈ region T m n Yc σ → 𝔟 c ∈ G.lieC)
     (h𝔟 : ∀ c, c.1.2.1 ∈ region T m n Yc σ → c.ac * ‖𝔟 c‖ ≤ r)
     (h : a * Real.exp (112 * κ) * r ≤ E.c₁₂) :
     E.IsSmallData Yc σ a 𝔟 where
-  mem := hmem
+  mem c hc := hmem c (zSigma_subset_region hc)
   le := (mul_le_mul_of_nonneg_left (layerNorm_rowsOf_le _ hr fun c hc ↦
     h𝔟 c (zSigma_subset_region hc)) (by positivity)).trans h
 
@@ -112,11 +113,12 @@ theorem landauFieldNorm_le_of_yNorm_le {U : Config N (SequenceAverages.N0 T)}
 
 /-- **Data and a source term which are small in the units are small** (Core
 `prop:parameter-field`(vii)). -/
-theorem IsSmallSource.of_le (ha : 0 ≤ a) (hr : 0 ≤ r) (hmem : ∀ c, 𝔟 c ∈ G.lieC)
+theorem IsSmallSource.of_le (ha : 0 ≤ a) (hr : 0 ≤ r)
+    (hmem : ∀ c, c.1.2.1 ∈ region T m n Yc σ → 𝔟 c ∈ G.lieC)
     (h𝔟 : ∀ c, c.1.2.1 ∈ region T m n Yc σ → c.ac * ‖𝔟 c‖ ≤ r)
     (h𝔧 : ∀ y, yNorm Φ.U E.β (E.force Yc σ s Φ 𝔧).val y ≤ ρ)
     (h : a * Real.exp (112 * κ) * (r + ρ) ≤ E.c₁₂) : E.IsSmallSource Yc σ s Φ a 𝔧 𝔟 where
-  mem := hmem
+  mem c hc := hmem c (zSigma_subset_region hc)
   le := (mul_le_mul_of_nonneg_left (add_le_add (layerNorm_rowsOf_le _ hr
     fun c hc ↦ h𝔟 c (zSigma_subset_region hc)) (landauFieldNorm_le_of_yNorm_le h𝔧))
     (by positivity)).trans h
@@ -148,7 +150,8 @@ theorem yNorm_solution_sub_le (h : E.IsDefinedAt Yc σ s Φ) (h𝔟 : E.IsSmallD
   have hc := E.pf Yc σ h.cells Φ.U (fun c ↦ s c) _ h.lie h.skew
   rw [Quad.move_zero_eq] at hc
   have h₅ := (hc h.adm fun c ↦ h.norm_lt c c.prop).2.2.2.2.1 (rowsOf _ 𝔟) (rowsOf _ 𝔟')
-    (fun c ↦ h𝔟.mem _) (fun c ↦ h𝔟'.mem _) (by simpa using h𝔟.le) (by simpa using h𝔟'.le) y
+    (fun c ↦ h𝔟.mem _ c.prop) (fun c ↦ h𝔟'.mem _ c.prop) (by simpa using h𝔟.le)
+    (by simpa using h𝔟'.le) y
   refine h₅.trans (mul_le_mul_of_nonneg_left ?_ (mul_nonneg E.hC (Real.exp_pos _).le))
   exact sum_rows_le zSigma_subset_region
     (fun c ↦ Real.exp (-(E.θ / 2 * dB T (layerInitialCenter c) y)) * c.ac * ‖𝔟 c - 𝔟' c‖)
@@ -198,7 +201,7 @@ theorem yNorm_sourceSolution_le (h : E.IsDefinedAt Yc σ s Φ)
   have hc := E.pf Yc σ h.cells Φ.U (fun c ↦ s c) _ h.lie h.skew
   rw [Quad.move_zero_eq] at hc
   have h₇ := (hc h.adm fun c ↦ h.norm_lt c c.prop).2.2.2.2.2.2.1.2.1 (rowsOf _ 𝔟)
-    (E.force Yc σ s Φ 𝔧) (fun c ↦ h𝔟.mem _) (by simpa using h𝔟.le) y
+    (E.force Yc σ s Φ 𝔧) (fun c ↦ h𝔟.mem _ c.prop) (by simpa using h𝔟.le) y
     (ρ * Real.exp (-(E.θ / 2 * D y))) fun y' ↦ by
       calc _ ≤ Real.exp (-(E.θ / 2 * dB T y' y)) * (ρ * Real.exp (-(E.θ / 2 * D y'))) :=
             mul_le_mul_of_nonneg_left (h𝔧 y') (Real.exp_pos _).le
@@ -256,24 +259,30 @@ def cubeForce : Form1 N (SequenceAverages.N0 D.toSeqDom) :=
 /-- **Data which are small in the units, in the frame, are small** (Core
 `prop:parameter-field`(iii)). -/
 theorem IsSmallCubeData.of_le (ha : 0 ≤ a) (hr : 0 ≤ r)
-    (hmem : ∀ c, ParameterFamilies.gaugeRow (F.toGauge D)⁻¹ 𝔟 c ∈ G.lieC)
+    (hmem : ∀ c : LBond D.toSeqDom, (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈
+      (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s) →
+        ParameterFamilies.gaugeRow (F.toGauge D)⁻¹ 𝔟 c ∈ G.lieC)
     (h𝔟r : ∀ c : LBond D.toSeqDom, (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈
       (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s) →
         c.ac * ‖ParameterFamilies.gaugeRow (F.toGauge D)⁻¹ 𝔟 c‖ ≤ r)
     (h : a * Real.exp (112 * κ) * r ≤ E.c₁₂) : D.IsSmallCubeData E A₀ s F a 𝔟 :=
-  ParameterFamilies.IsSmallData.of_le ha hr hmem
+  ParameterFamilies.IsSmallData.of_le ha hr
+    (fun c hc ↦ hmem c (centre_mem_of_mem_region hc))
     (fun c hc ↦ h𝔟r c (centre_mem_of_mem_region hc)) h
 
 /-- **Data and a source term which are small in the units, in the frame, are small** (Core
 `prop:parameter-field`(vii)). -/
 theorem IsSmallCubeSource.of_le (ha : 0 ≤ a) (hr : 0 ≤ r)
-    (hmem : ∀ c, ParameterFamilies.gaugeRow (F.toGauge D)⁻¹ 𝔟 c ∈ G.lieC)
+    (hmem : ∀ c : LBond D.toSeqDom, (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈
+      (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s) →
+        ParameterFamilies.gaugeRow (F.toGauge D)⁻¹ 𝔟 c ∈ G.lieC)
     (h𝔟r : ∀ c : LBond D.toSeqDom, (C.cells c.scale c.2.1).centre (D.lbondSite c) ∈
       (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s) →
         c.ac * ‖ParameterFamilies.gaugeRow (F.toGauge D)⁻¹ 𝔟 c‖ ≤ r)
     (h𝔧 : ∀ y, yNorm (F.config.cast D.size_eq_N0) E.β (D.cubeForce E A₀ s F 𝔧) y ≤ ρ)
     (h : a * Real.exp (112 * κ) * (r + ρ) ≤ E.c₁₂) : D.IsSmallCubeSource E A₀ s F a 𝔧 𝔟 :=
-  ParameterFamilies.IsSmallSource.of_le ha hr hmem
+  ParameterFamilies.IsSmallSource.of_le ha hr
+    (fun c hc ↦ hmem c (centre_mem_of_mem_region hc))
     (fun c hc ↦ h𝔟r c (centre_mem_of_mem_region hc)) h𝔧 h
 
 /-- **The field `𝓗°(s; 𝔟)` on the cubes, far from its data** (Core `prop:parameter-field`(v), (vi)

@@ -134,8 +134,8 @@ structure IsDefinedAt : Prop where
 /-- **Small data on the rows of `Z(σ)`** (Core `prop:parameter-field`(iii)): with values in `𝔤ᶜ` and
 `a e^{112κ}‖𝔟‖ ≤ c₁₂`, with `a = 1` for the function and `a = 16` for its covariance. -/
 structure IsSmallData (a : ℝ) (𝔟 : Row) : Prop where
-  /-- The data have values in `𝔤ᶜ`. -/
-  mem : ∀ c, 𝔟 c ∈ G.lieC
+  /-- The data have values in `𝔤ᶜ` on the rows of `Z(σ)`. -/
+  mem : ∀ c : LBond T, c.1.2.1 ∈ ZSigma E.hD m n Yc σ → 𝔟 c ∈ G.lieC
   /-- The bound of the data. -/
   le : a * Real.exp (112 * κ) * retainedTripleSetLayerNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
     (rowsOf _ 𝔟) ≤ E.c₁₂
@@ -144,8 +144,8 @@ structure IsSmallData (a : ℝ) (𝔟 : Row) : Prop where
 in `𝔤ᶜ` and `a e^{112κ}(‖𝔟‖ + ‖G̃(s)𝔧‖) ≤ c₁₂`, with `a = 1` for the function and `a = 16` for its
 covariance. -/
 structure IsSmallSource (a : ℝ) (𝔧 : Fine) (𝔟 : Row) : Prop where
-  /-- The data have values in `𝔤ᶜ`. -/
-  mem : ∀ c, 𝔟 c ∈ G.lieC
+  /-- The data have values in `𝔤ᶜ` on the rows of `Z(σ)`. -/
+  mem : ∀ c : LBond T, c.1.2.1 ∈ ZSigma E.hD m n Yc σ → 𝔟 c ∈ G.lieC
   /-- The bound of the data and of the source term. -/
   le : a * Real.exp (112 * κ) * (retainedTripleSetLayerNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
     (rowsOf _ 𝔟) + landauFieldNorm Φ.U (fun _ ↦ 1) (E.force Yc σ s Φ 𝔧).val) ≤ E.c₁₂
@@ -216,7 +216,7 @@ private theorem norm_zero_le (Z : Set Torus) (𝔟 : Row) :
 /-- Zero data are small where some data are. -/
 theorem IsSmallData.zero {a : ℝ} (ha : 0 ≤ a) (h : E.IsSmallData Yc σ a 𝔟) :
     E.IsSmallData Yc σ a 0 where
-  mem _ := (G.lieCSubmodule hG).zero_mem
+  mem _ _ := (G.lieCSubmodule hG).zero_mem
   le := by
     refine le_trans (mul_le_mul_of_nonneg_left ?_ (by positivity)) h.le
     exact norm_zero_le _ 𝔟
@@ -242,8 +242,9 @@ theorem solution_congr (h : E.IsDefinedAt Yc σ s Φ) (h' : E.IsDefinedAt Yc σ 
     h'.lie h'.skew
   rw [Quad.move_zero_eq] at h4
   have h5 := h4 h'.adm (fun c ↦ h'.norm_lt c c.prop) splitBy_region hΦ
-    (fun c _ _ ↦ by rw [extendParam_congr hs]) (rowsOf _ 𝔟) (rowsOf _ 𝔟') (fun c ↦ h𝔟.mem _)
-    (fun c ↦ h𝔟'.mem _) (by simpa using h𝔟.le) (by simpa using h𝔟'.le) (by rw [rowsOf_congr hbb])
+    (fun c _ _ ↦ by rw [extendParam_congr hs]) (rowsOf _ 𝔟) (rowsOf _ 𝔟')
+    (fun c ↦ h𝔟.mem _ c.prop) (fun c ↦ h𝔟'.mem _ c.prop) (by simpa using h𝔟.le)
+    (by simpa using h𝔟'.le) (by rw [rowsOf_congr hbb])
   rw [← formP_region (E.solution Yc σ s Φ 𝔟), ← formP_region (E.solution Yc σ s' Φ' 𝔟')]
   exact h5.symm
 
@@ -307,8 +308,9 @@ theorem sourceSolution_congr (h : E.IsDefinedAt Yc σ s Φ) (h' : E.IsDefinedAt 
   rw [Quad.move_zero_eq] at h4
   have h5 := h4 h'.adm (fun c ↦ h'.norm_lt c c.prop) splitBy_region hΦ
     (fun c _ _ ↦ by rw [extendParam_congr hs]) (rowsOf _ 𝔟) (rowsOf _ 𝔟') (E.force Yc σ s Φ 𝔧)
-    (E.force Yc σ s' Φ' 𝔧') (fun c ↦ h𝔟.mem _) (fun c ↦ h𝔟'.mem _) (by simpa using h𝔟.le)
-    (by simpa using h𝔟'.le) (by rw [rowsOf_congr hbb]) (by rw [force_congr h h' hΦ hs hj])
+    (E.force Yc σ s' Φ' 𝔧') (fun c ↦ h𝔟.mem _ c.prop) (fun c ↦ h𝔟'.mem _ c.prop)
+    (by simpa using h𝔟.le) (by simpa using h𝔟'.le) (by rw [rowsOf_congr hbb])
+    (by rw [force_congr h h' hΦ hs hj])
   rw [← formP_region (E.sourceSolution Yc σ s Φ 𝔧 𝔟),
     ← formP_region (E.sourceSolution Yc σ s' Φ' 𝔧' 𝔟')]
   exact h5.symm
@@ -358,7 +360,7 @@ theorem force_gauge (h : E.IsDefinedAt Yc σ s Φ) (h' : E.IsDefinedAt Yc σ s (
 theorem IsSmallData.gauge (hu : ∀ x, u x ∈ G.complexified)
     (hu' : ∀ x (X : Mat), ‖Ad (u x) X‖ ≤ 16 * ‖X‖) (h𝔟 : E.IsSmallData Yc σ 16 𝔟) :
     E.IsSmallData Yc σ 1 (gaugeRow u 𝔟) where
-  mem _ := GaugeGroup.Ad_mem_lieC hG (hu _) (h𝔟.mem _)
+  mem c hc := GaugeGroup.Ad_mem_lieC hG (hu _) (h𝔟.mem c hc)
   le := by
     refine le_trans ?_ h𝔟.le
     rw [one_mul, mul_comm 16, mul_assoc]
@@ -370,7 +372,7 @@ theorem IsSmallSource.gauge (h : E.IsDefinedAt Yc σ s Φ) (h' : E.IsDefinedAt Y
     (hu : ∀ x, u x ∈ G.complexified) (hu' : ∀ x (X : Mat), ‖Ad (u x) X‖ ≤ 16 * ‖X‖)
     (h𝔟 : E.IsSmallSource Yc σ s Φ 16 𝔧 𝔟) :
     E.IsSmallSource Yc σ s (Φ.gauge u) 1 (AdF1 u 𝔧) (gaugeRow u 𝔟) where
-  mem _ := GaugeGroup.Ad_mem_lieC hG (hu _) (h𝔟.mem _)
+  mem c hc := GaugeGroup.Ad_mem_lieC hG (hu _) (h𝔟.mem c hc)
   le := by
     refine le_trans ?_ h𝔟.le
     rw [one_mul, mul_comm 16, mul_assoc, force_gauge h h' hu, mul_add 16]
@@ -388,7 +390,7 @@ theorem sourceSolution_gauge (h : E.IsDefinedAt Yc σ s Φ) (h' : E.IsDefinedAt 
   have hc := E.pf Yc σ h.cells Φ.U (fun c ↦ s c) _ h.lie h.skew
   rw [Quad.move_zero_eq] at hc
   exact (hc h.adm fun c ↦ h.norm_lt c c.prop).2.2.2.2.2.2.1.2.2.2.2 u hu hu' h'.adm (rowsOf _ 𝔟) _ _
-    (fun c ↦ h𝔟.mem _) h𝔟.le (force_gauge h h' hu 𝔧)
+    (fun c ↦ h𝔟.mem _ c.prop) h𝔟.le (force_gauge h h' hu 𝔧)
 
 /-- **The function `𝓗(s; 𝔟)` is covariant** under the complex gauge transformations with
 `‖Ad_u‖ ≤ 16` which carry the quadruple to an admissible one (Core `prop:parameter-field`(vi)). -/
@@ -399,7 +401,7 @@ theorem solution_gauge (h : E.IsDefinedAt Yc σ s Φ) (h' : E.IsDefinedAt Yc σ 
   have hc := E.pf Yc σ h.cells Φ.U (fun c ↦ s c) _ h.lie h.skew
   rw [Quad.move_zero_eq] at hc
   exact (hc h.adm fun c ↦ h.norm_lt c c.prop).2.2.2.2.2.1 u hu hu' h'.adm (rowsOf _ 𝔟)
-    (fun c ↦ h𝔟.mem _) h𝔟.le
+    (fun c ↦ h𝔟.mem _ c.prop) h𝔟.le
 
 /-- **The function `𝓗°(s; 𝔟)` is covariant** under the complex gauge transformations with
 `‖Ad_u‖ ≤ 16` which carry the quadruple to an admissible one (Core `prop:parameter-field`(vi)). -/

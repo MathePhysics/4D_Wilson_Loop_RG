@@ -169,7 +169,7 @@ theorem isSmallCubeData_zero (ha : 0 ≤ a) (hc : 0 ≤ E.c₁₂) :
     D.IsSmallCubeData E A₀ s F a 0 := by
   unfold IsSmallCubeData
   rw [gaugeRow_zero]
-  exact ⟨fun _ ↦ (G.lieCSubmodule hG).zero_mem,
+  exact ⟨fun _ _ ↦ (G.lieCSubmodule hG).zero_mem,
     (mul_nonpos_of_nonneg_of_nonpos (by positivity) (layerNorm_zero_le _)).trans hc⟩
 
 /-- **The field of the data `0` vanishes** (Core `prop:parameter-field`), in every frame and for all
@@ -192,7 +192,7 @@ theorem isSmallCubeSource_zero (ha : 0 ≤ a) (hc : 0 ≤ E.c₁₂) :
     funext μ x
     simp [AdF1, Ad]
   rw [gaugeRow_zero, hJ]
-  refine ⟨fun _ ↦ (G.lieCSubmodule hG).zero_mem,
+  refine ⟨fun _ _ ↦ (G.lieCSubmodule hG).zero_mem,
     (mul_nonpos_of_nonneg_of_nonpos (by positivity) (add_nonpos (layerNorm_zero_le _) ?_)).trans
       hc⟩
   have h := landauFieldNorm_smul_le (F.toQuad D).U (fun _ ↦ 1) (0 : ℂ)

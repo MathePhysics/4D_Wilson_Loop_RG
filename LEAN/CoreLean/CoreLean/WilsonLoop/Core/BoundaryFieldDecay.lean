@@ -365,8 +365,12 @@ theorem unit_firstField_le (hY : ∀ X ∈ 𝒳, (X ∩ Y₃).Nonempty → X ⊆
     (hθ : 2 ≤ E.θ / 2 * C.M)
     (h : newWalkSeq[h𝒳, hL, hw].IsCubeFieldDefined E
       (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) s₃ F B) (hr₀ : 0 ≤ r₀)
-    (hmem : ∀ c, ParameterFamilies.gaugeRow (F.toGauge newWalkSeq[h𝒳, hL, hw])⁻¹
-      (h𝒳.firstFieldRows hL 𝔫 ϱ s₀ z hw F.pairConfig) c ∈ G.lieC)
+    (hmem : ∀ c : LBond newWalkSeq[h𝒳, hL, hw].toSeqDom,
+      (C.cells c.scale c.2.1).centre (newWalkSeq[h𝒳, hL, hw].lbondSite c) ∈
+        (C.pi n ℓ.ord_le).unionSites
+          (CubeSystem.fieldCubes (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) s₃) →
+      ParameterFamilies.gaugeRow (F.toGauge newWalkSeq[h𝒳, hL, hw])⁻¹
+        (h𝒳.firstFieldRows hL 𝔫 ϱ s₀ z hw F.pairConfig) c ∈ G.lieC)
     (h𝔟r : ∀ c : LBond newWalkSeq[h𝒳, hL, hw].toSeqDom,
       (C.cells c.scale c.2.1).centre (newWalkSeq[h𝒳, hL, hw].lbondSite c) ∈
         (C.pi n ℓ.ord_le).unionSites
