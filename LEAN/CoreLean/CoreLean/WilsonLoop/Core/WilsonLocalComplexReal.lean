@@ -37,7 +37,8 @@ the background of the box outside of it, and at `B' = 0`, `B_j = 0` they are at 
   multiple of `a_⋆`, so that by `prop:regular-averages`(ii) a plaquette of the configuration near
   `c₀` is at least a constant times `a_⋆ (a₀/a_h)²` for one of the two fields, while `β_h + ω` tends
   to zero with the coupling.  The example concerns this step only, not the conclusion of the
-  proposition.
+  proposition.  The proof of the proposition here does not use the bound of the Core between `½ σ`
+  and `σ`; see the upstream issue MathePhysics/4D_Wilson_Loop_RG#67.
 * **The proof.**  In `W_h^{∼2}` the configuration of the last stage is compared with `U_{h,1/2}`
   (`LastStageNear.plaqDev_le`), at the plaquettes with a corner outside `W_h^{∼2}` with the
   background of the box (`LastStageReference.abs_plaqDev_sub_le`), both by `lem:two-minimisers`(ii),
