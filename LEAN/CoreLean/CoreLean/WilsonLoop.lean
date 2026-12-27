@@ -57,6 +57,7 @@ public import CoreLean.WilsonLoop.Core.AveragedData
 public import CoreLean.WilsonLoop.Core.AveragedPlaquettes
 public import CoreLean.WilsonLoop.Core.AveragesRegularData
 public import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
+public import CoreLean.WilsonLoop.Core.AwayFromOldRegion
 public import CoreLean.WilsonLoop.Core.AxialAveragesCompare
 public import CoreLean.WilsonLoop.Core.AxialGauge
 public import CoreLean.WilsonLoop.Core.AxialGaugeClosed

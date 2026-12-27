@@ -701,6 +701,9 @@ theorem coreAttachments : True := by
   have _ := @MinimiserConstants.IsLastTestsConstants.exists_cascadeFunction_eq_one
   -- on `T^r_0` and `𝐁_0` the reference field of the box at a pair, at the centre, is `V_0`
   have _ := @Label.IsBoxPairCentreAt.boxPairReferenceAt_eq_boxReferenceData
+  -- the last stage and `U^♮_0` away from the old region are a pair of lem:two-minimisers(ii)
+  -- (prop:last-tests, prop:wilson-terms)
+  have _ := @Label.IsSmallOld.LastStageReference.exists_isTwoMinimisersSetting
   trivial
 
 end CoreLean.WilsonLoop
