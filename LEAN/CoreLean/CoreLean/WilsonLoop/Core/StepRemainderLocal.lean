@@ -121,6 +121,9 @@ of `Y` of the gauge fixing.  The cubes sum to `A(e^{ia₀𝓗}U_{n+1}) - A(U_{n+
 `eq:parameter-localisation` (`ParamExp.IsLocalisedFamily.sum_localisedTerm_connected`) and
 `eq:cube-partition` (`DirectAction.phiBox_sum`).
 
+The hypothesis `0 < a^v_0` is the source's: `thm:minimiser` fixes `a^v_0 > 0`, and every later use
+of `a^v_0` refers to that number.
+
 The configuration `e^{ia₀𝓗(B')}U_{n+1}` is `CoreLean.expMul`, the move of a configuration by a
 `1`-form with values in `𝔤^c`.  The left side reads `𝓗` at real moves only, where
 `A(e^{ia₀𝓗(B')}U_{n+1})` is the least action of the old sequence for the moved data
@@ -129,7 +132,7 @@ departures from the Core's statement are those of `exists_stepActionRemainder_eq
 -/
 theorem exists_sum_eq_neg_action_expMul [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :
-    ∃ Mstar : ℝ → ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₁v →
+    ∃ Mstar : ℝ → ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
       ∀ a₈ > (0 : ℝ), ∃ crl > (0 : ℝ), ∃ CF ≥ (0 : ℝ), ∀ κ₁ : ℝ, 1 ≤ κ₁ → ∀ e : ℕ,
       Mstar κ₁ ≤ L ^ e → ∃ ε₀ > (0 : ℝ),
       ∀ {S : Scales}, S.L = L → ∀ {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
@@ -161,8 +164,8 @@ theorem exists_sum_eq_neg_action_expMul [ConnectedSpace G.carrier] (hG : G.LieIn
                 ℂ)) := by
   obtain ⟨M₁, h₁⟩ := exists_stepCubeTerms hG hL
   obtain ⟨M₃, h₃⟩ := exists_stepGaugeFixing_eq_sum hG hL
-  refine ⟨fun κ₁ ↦ max (M₁ κ₁) M₃, fun {r} hr a₀v a₁v B₃ ha₁ a₈ ha₈ ↦ ?_⟩
-  obtain ⟨c₁, hc₁, C₁, hC₁, h₁⟩ := h₁ hr a₀v a₁v B₃ ha₁ a₈ ha₈
+  refine ⟨fun κ₁ ↦ max (M₁ κ₁) M₃, fun {r} hr a₀v a₁v B₃ ha₀ ha₁ a₈ ha₈ ↦ ?_⟩
+  obtain ⟨c₁, hc₁, C₁, hC₁, h₁⟩ := h₁ hr a₀v a₁v B₃ ha₀ ha₁ a₈ ha₈
   obtain ⟨c₃, hc₃, C₃, hC₃, h₃⟩ := h₃ hr a₀v a₁v B₃ ha₁
   refine ⟨min c₁ c₃, lt_min hc₁ hc₃, 2 ^ 4 * C₁ + C₃, by positivity, fun κ₁ hκ e he ↦ ?_⟩
   obtain ⟨ε₁₀, hε₁₀, h₁⟩ := h₁ κ₁ hκ e ((le_max_left _ _).trans he)
@@ -335,7 +338,7 @@ theorem exists_stepActionRemainder_eq_sum_sub_taylor [ConnectedSpace G.carrier]
   refine ⟨fun κ₁ ↦ max (max Mc Mb) (max (MF κ₁) L), fun {r} hr a₀v a₁v B₃ ha₀ ha₁ ↦ ?_⟩
   obtain ⟨a₈, ha₈, ε₀P, hε₀P, hP⟩ := hP hr a₀v a₁v B₃ ha₀ ha₁
   obtain ⟨ε₀b, hε₀b, hb⟩ := hb hr a₀v a₁v B₃ ha₀ ha₁
-  obtain ⟨crl, hcrl, CF, hCF, hF⟩ := hF hr a₀v a₁v B₃ ha₁ a₈ ha₈
+  obtain ⟨crl, hcrl, CF, hCF, hF⟩ := hF hr a₀v a₁v B₃ ha₀ ha₁ a₈ ha₈
   refine ⟨crl, hcrl, CF, hCF, fun κ₁ hκ₁ e hMe ↦ ?_⟩
   obtain ⟨ε₀F, hε₀F, hF⟩ := hF κ₁ hκ₁ e ((le_max_left _ _).trans ((le_max_right _ _).trans hMe))
   refine ⟨min (min ε₀P ε₀b) (min ε₀F a₁v), lt_min (lt_min hε₀P hε₀b) (lt_min hε₀F ha₁),

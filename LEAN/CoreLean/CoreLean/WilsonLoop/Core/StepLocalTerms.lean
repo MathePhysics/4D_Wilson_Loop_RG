@@ -254,7 +254,7 @@ walk set-up, and it assumes the reality of the fluctuation remainder (`hreal`), 
 proved here. -/
 theorem exists_stepCubeTerms [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
     (hL : 28 ≤ L) :
-    ∃ Mstar : ℝ → ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₁v →
+    ∃ Mstar : ℝ → ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
       ∀ a₈ > (0 : ℝ), ∃ ρ > (0 : ℝ), ∃ C' ≥ (0 : ℝ), ∀ κ₁ : ℝ, 1 ≤ κ₁ → ∀ e : ℕ,
       Mstar κ₁ ≤ L ^ e → ∃ ε₀ > (0 : ℝ),
       ∀ {S : Scales}, S.L = L → ∀ {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
@@ -270,8 +270,8 @@ theorem exists_stepCubeTerms [ConnectedSpace G.carrier] (hG : G.LieInput) {L : �
           D.IsStepCubeTerms hr hG a₀v a₁v n hn V a₈ 𝓗 (ρ * Real.exp (-(128 * κ₁))) κ₁
             (C' * ((L ^ e : ℕ) : ℝ) ^ 4) ζ Yc f := by
   obtain ⟨Mstar, hP⟩ := exists_stepParamField hG hL
-  refine ⟨fun κ ↦ max (Mstar κ) L, fun {r} hr a₀v a₁v B₃ ha₁ a₈ ha₈ ↦ ?_⟩
-  obtain ⟨c, hc, C', hC', hP⟩ := hP hr a₀v a₁v B₃ ha₁
+  refine ⟨fun κ ↦ max (Mstar κ) L, fun {r} hr a₀v a₁v B₃ ha₀ ha₁ a₈ ha₈ ↦ ?_⟩
+  obtain ⟨c, hc, C', hC', hP⟩ := hP hr a₀v a₁v B₃ ha₀ ha₁
   obtain ⟨β, hβ, hcs⟩ := exists_isStepCoordinateSetting G r L
   have hK := coordMoveConst_pos hr.pos (show 0 < L by omega)
   set ρ := min (coordMoveRadius r L) (min (c / coordMoveConst r L) (a₈ / coordMoveConst r L))
