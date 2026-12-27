@@ -25,7 +25,8 @@ needs them, as that of one plaquette in the proof of `lem:weighted-action`, is t
 there; it then reads the plaquettes of the centre, and not those of the configuration at `P₀`.
 
 This file has four of the five configurations: `U_{n,X}(M^n(𝐔))`, `c₃^full`, `U^r_0[𝐔]` and
-`c^{(0)}_X[𝐔]`.  For them the bound holds on the whole support.  For `c₁` it holds near `X` only.
+`c^{(0)}_X[𝐔]`.  For them the bound holds on the whole support.  For `c₁` it holds near `X` only:
+see `Core/WilsonPartMoves.lean`, which states the lemma for all five.
 
 ## Main definitions
 

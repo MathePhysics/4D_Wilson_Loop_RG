@@ -871,24 +871,11 @@ theorem coreAttachments : True := by
   have _ := @HasComparisonBounds.size_le_of_rowGrowthLE
   have _ := @HasComparisonBounds.norm_gauge_sub_one_le_of_rowGrowthLE
   have _ := @DomainSeq.rowGrowthLE_of_le_spacing
-  -- lem:wilson-configurations, for lem:wilson-tail-complex: a configuration at complex data against
-  -- its centre, and two configurations which are moves of one centre
-  have _ := @HasSupportMovedMinimiser.exists_isSmoothLayerMove_centre
-  have _ := @DomainSeq.IsMovedConfig.exists_isSmoothLayerMove
-  have _ := @DomainSeq.IsLayerMove.exists_relative
-  -- the averages of a pair against those of the gauge field of its base, by (E3), and the
-  -- configurations `U_{n,X}(M^n(𝐔))`, `c₃^full` and `U^r_0[𝐔]` against their centres
-  have _ := @IsLayerPairRep.exists_isMoveOn_averages
-  have _ := @IsLayerPairRep.isRegularData_averages
-  have _ := @IsLayerPairRep.plaqSmallOn_averages
-  have _ := @HasSupportMovedMinimiser.exists_isMovedConfig_freeConfig
-  have _ := @HasSupportMovedMinimiser.exists_isMovedConfig_fullConfig
-  have _ := @HasSupportMovedMinimiser.exists_isMovedConfig_boxConfig
-  -- lem:wilson-configurations for these and for `c^{(0)}_X[𝐔]`: at one pair against the centres,
-  -- and at two pairs with the same gauge field
+  -- lem:wilson-configurations, whose consumer lem:wilson-tail-complex is not stated yet
+  have _ := @HasSupportMovedMinimiser.exists_areWilsonPartMoves
+  -- the centres of its hypotheses exist
   have _ := @HasSupportMovedMinimiser.exists_isWilsonCentreAt
-  have _ := @HasSupportMovedMinimiser.exists_hasWilsonMoves
-  have _ := @Label.AreSmallOld.HasWilsonMoves.isLayerMove
+  have _ := @Label.AreSmallOld.IsWilsonCentreAt.exists_isWilsonPartCentreAt
   -- the configurations of the stages at zero coordinates are the minimiser of the last stage
   have _ := @HasSupportMovedMinimiser.exists_pairLabelConfig_zero_eq
   -- the data of the stages at the averages `e^{i𝔠}V` against those at `V`
