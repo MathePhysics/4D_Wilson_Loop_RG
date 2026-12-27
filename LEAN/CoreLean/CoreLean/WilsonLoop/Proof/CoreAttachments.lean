@@ -765,6 +765,10 @@ theorem coreAttachments : True := by
   -- functions of the factor of a component equal one, by prop:preparatory-tests, prop:last-tests
   -- and the regularity of the data of the stages (lem:label-data-real(i))
   have _ := @MinimiserConstants.eventually_exists_isOperationTestsConstants
+  -- lem:step-factors-component: the factors of the steps in a component which read a field outside
+  -- `W_h^{∼1}` are one or functions of the outer variable, but for those which prop:preparatory
+  -- excepts
+  have _ := @MinimiserConstants.eventually_exists_isStepFactorsConstants
   trivial
 
 end CoreLean.WilsonLoop
