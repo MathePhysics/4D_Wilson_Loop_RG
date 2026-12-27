@@ -96,7 +96,7 @@ theorem ChainHyp.chainBoxMember_eq_complexAxialMinimiser
     have hV := H.isRegularData_box.mono H.ε₁_le_a₁v
     have hq := H.norm_toLayer_chainBoxData_newData_sub_one_le
     have hres := fun {V U} ↦ HUn.restrict_eq_axialMinimiser_of_subset (𝔱 := 𝔟.𝔱) (V := V) (U := U)
-      HU H.hasCollar_chainNewSupport H.hasCollar_chainNewUnion hWW
+      HU (hρ.hasCollar_chainNewSupport hL) H.hasCollar_chainNewUnion hWW
     have hΛ := hres hV (U := (hρ.chainBoxMember 𝔟 hL V VΛ).extend 1) (by
       rw [SupportField.restrict_extend, ← HUn.measurableAxialMinimiser_eq]
       rfl)

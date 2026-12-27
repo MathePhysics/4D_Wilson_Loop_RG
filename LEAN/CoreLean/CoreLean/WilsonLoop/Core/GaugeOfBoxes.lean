@@ -19,8 +19,9 @@ transformation `v`, and what `v` does to the two backgrounds of the chain is com
 ## Main statements
 
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageFieldConstant.exists_gauge_boxes`: the
-  transformation `v`, trivial off `Λ_𝒳` and on `𝒲₁`, with the same `Π^Θ_X` at `V^v` as at `V`, and
-  with the hypotheses of `lem:label-data-background` at `V^v`, in every treated component.
+  transformation `v`, trivial off `Λ_𝒳` and on `𝒲₁`, and in every treated component constant on the
+  blocks of `𝐁^{(N)}`, with the same `Π^Θ_X` at `V^v` as at `V` and with the hypotheses of
+  `lem:label-data-background` at `V^v`.
 * `CoreLean.WilsonLoop.Label.RChoice.chainNewMember_gauge`: the new background `U_n` does not see a
   gauge transformation of the data of the term which is trivial off `𝒵`.
 * `CoreLean.WilsonLoop.Label.backgroundField_gauge`: the background `U^{(0)}_n` of the label for the
@@ -64,8 +65,8 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
 
 /-! ### The new background -/
 
-/-- **The new data see a gauge transformation of the data of the term which is trivial off `𝒵` on
-no bond of the new sequence** (Core, `def:chain-members`(iii)).  On `T^{(n)}` a bond with an end in
+/-- **A gauge transformation trivial off `𝒵` changes the new data on no bond of the layers of the
+new sequence** (Core, `def:chain-members`(iii)).  On `T^{(n)}` a bond with an end in
 `𝒵` carries `V_n`; on a layer `j < n` it is not a bond of the new sequence, as `𝒵 ⊆ Ω^n_{j+1}`. -/
 theorem RChoice.eqOnLayers_newData_gauge {P : OperationParams} {ρ : ℓ.RChoice}
     (hρ : ρ.TreatsSmallOld P) (hL : 28 ≤ C.L) {v : Site C.size → G.carrier}
@@ -166,16 +167,37 @@ theorem operationGaugeProduct_gauge_congr (A : (j : ℕ) → Form1 N (C.cellNum 
     let ⟨hi, _, h₁, h₂⟩ := Scales.mem_bondsUpTo.1 hb
     Data.gauge_apply_congr (b := b.2) hi rfl (hvw _ h₁) (hvw _ h₂)
 
-include hX hL in
-/-- The data of a stage on the bonds of the box of `X`, those of the tree `T^r_0` and of `𝐁_0`, see
-a gauge transformation in `X` only. -/
+/-- **The data of a stage on the bonds with both ends in `X` see a gauge transformation in `X`
+only** (Core, `def:successive-sequences`(ii)): they are covariant (`stageData_gauge`). -/
 theorem stageData_gauge_congr {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
-    (hb : b ∈ ℓ.boxTree P.toOperationParams X R i hi ∨ b ∈ hX.boxBonds hL i hi) (m : ℕ) :
+    (hb : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X)) (m : ℕ) :
     ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr (V.gauge v) m i b.1 b.2 =
       ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr (V.gauge w) m i b.1 b.2 := by
-  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 (hX.le_and_mem_bondsWithin_of_mem hL hb).2
+  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
   rw [stageData_gauge, stageData_gauge]
   exact Data.gauge_apply_congr hi rfl (hvw _ h₁) (hvw _ h₂)
+
+include hX hL in
+/-- The case of `stageData_gauge_congr` of the bonds of the box of `X`, those of the tree `T^r_0`
+and of `𝐁_0`. -/
+theorem stageData_gauge_congr_of_mem {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
+    (hb : b ∈ ℓ.boxTree P.toOperationParams X R i hi ∨ b ∈ hX.boxBonds hL i hi) (m : ℕ) :
+    ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr (V.gauge v) m i b.1 b.2 =
+      ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr (V.gauge w) m i b.1 b.2 :=
+  stageData_gauge_congr hvw (hX.le_and_mem_bondsWithin_of_mem hL hb).2 m
+
+omit [CompactSpace G.carrier] in
+/-- The function `v'` of `v`, the value of `v` at the centre of the block of `𝐁^{(N)}`
+(`DomainSeq.cellGauge`), depends in `X` on the values of `v` in `X` only: `X` is a union of cells of
+`T^{(n)}`, and the blocks are of the scales up to `n`. -/
+theorem cellGauge_stageSeq_congr {x : Site C.size}
+    (hx : x ∈ (C.pi n ℓ.ord_le).unionSites X) :
+    (hX.stageSeq hL P.depth).cellGauge v x = (hX.stageSeq hL P.depth).cellGauge w x := by
+  refine hvw _ ((DomainSeq.bc_toDomSeq_mem_iff ℓ.ord_le
+    ((CubeGrid.isUnion_unionSites _).of_dvd (C.cells_side_dvd_pi ℓ.ord_le))
+      (DomainSeq.sc_le_of_notMem ?_)).2 hx)
+  rw [stageSeq_Ω, stageΩ_depth hX.isActive.depth_lt.le, reducedΩ_of_gt n.lt_succ_self]
+  exact notMem_empty x
 
 /-- **The hypotheses of `lem:label-data-background` in `X` see a gauge transformation in `X`
 only.** -/
@@ -186,7 +208,7 @@ theorem LabelDataHyp.gauge_congr {A : (j : ℕ) → Form1 N (C.cellNum j)}
   operationGaugeProduct_ne_zero :=
     (hX.operationGaugeProduct_gauge_congr hL hvw A).symm.trans_ne h.operationGaugeProduct_ne_zero
   norm_sub_one_lt i hi b hb := by
-    rw [← hX.stageData_gauge_congr hL hvw (R := R) (.inr hb)]
+    rw [← hX.stageData_gauge_congr_of_mem hL hvw (R := R) (.inr hb)]
     exact h.norm_sub_one_lt i hi b hb
   oldField_eq i hi b hb hbW :=
     Data.eqOn_gauge_iff.2 (Data.eqOn_gauge_iff.1
@@ -209,6 +231,7 @@ which the factor `Π^Θ_X` of the operation does not vanish, in any treated comp
 with no end in `Λ_X`; there is one by `HasSupportMovedMinimiser.exists_isBoxPairCentreAt`.  There is
 a gauge transformation `v`, trivial off `Λ_𝒳` and on `𝒲₁`, such that in every treated component
 
+* `v` is constant on the blocks of the determining set `𝐁^{(N)}` of `X` (`DomainSeq.cellGauge`);
 * `Π^Θ_X` is the same at `V^v` as at `V`;
 * `V^v` has its data `V^{(N)}` in the gauge of `def:box-fluctuation`(iv), and its field `B'` is
   smaller than `δ'_n` on `𝐁_0`;
@@ -243,6 +266,8 @@ theorem exists_gauge_boxes [NeZero N] [CompactSpace G.carrier] {r : ℝ} {L : �
       (∀ x ∉ ℓ.treatedBoxRegion P.toOperationParams ρ.treated, v x = 1) ∧
       (∀ x ∈ ℓ.chainNbhd P.toOperationParams ρ.treated 1, v x = 1) ∧
       ∀ X (hX : X ∈ ρ.treated),
+        (∀ x ∈ (C.pi n ℓ.ord_le).unionSites X,
+          ((hρ X hX).stageSeq hL P.depth).cellGauge v x = v x) ∧
         (∀ A : (j : ℕ) → Form1 N (C.cellNum j), (∀ j μ y, ‖A j μ y‖ = ‖Θ X j μ y‖) →
           (hρ X hX).operationGaugeProduct hL 𝔫 R s (V.gauge v) A =
             (hρ X hX).operationGaugeProduct hL 𝔫 R s V (Θ X)) ∧
@@ -263,7 +288,7 @@ theorem exists_gauge_boxes [NeZero N] [CompactSpace G.carrier] {r : ℝ} {L : �
             (hρ X hX).LabelDataHyp hL 𝔫 R s (V.gauge v) (F.gauge v) (Θ X)
               (ℓ.boxPairReferenceAt P X 𝔫 R s (z X) Vn) := by
   classical
-  choose! w _ hwΛ hwW hwT hw using fun X (hX : X ∈ ρ.treated) ↦
+  choose! w hwc hwΛ hwW hwT hw using fun X (hX : X ∈ ρ.treated) ↦
     hc.exists_gauge_labelData_newBackground hS h𝔱 hκ hκ' (hρ X hX) hL hP hδ (H X hX) (hGz X hX) V
       (Θ X) (hz X hX) (hΘ X hX)
   -- `v = v_X` in `X`
@@ -275,8 +300,8 @@ theorem exists_gauge_boxes [NeZero N] [CompactSpace G.carrier] {r : ℝ} {L : �
     have heq : h.choose = X := by_contra fun hne ↦ disjoint_left.1
       (ρ.disjoint_unionSites h.choose_spec.1 hX hne) h.choose_spec.2 hx
     simp only [v, dite_eq_left h, heq]
-  refine ⟨v, fun x hx ↦ ?_, fun x hx ↦ ?_, fun X hX ↦ ⟨fun A hA ↦ ?_, fun Vn hVn ↦
-    ⟨fun i hi b hb ↦ ?_, fun i hi b hb ↦ ?_, fun F hF ↦ ?_⟩⟩⟩
+  refine ⟨v, fun x hx ↦ ?_, fun x hx ↦ ?_, fun X hX ↦ ⟨fun x hx ↦ ?_,
+    fun A hA ↦ ?_, fun Vn hVn ↦ ⟨fun i hi b hb ↦ ?_, fun i hi b hb ↦ ?_, fun F hF ↦ ?_⟩⟩⟩
   · by_cases h : ∃ X ∈ ρ.treated, x ∈ (C.pi n ℓ.ord_le).unionSites X
     · obtain ⟨X, hX, hxX⟩ := h
       exact (hv hX x hxX).symm.trans
@@ -285,12 +310,15 @@ theorem exists_gauge_boxes [NeZero N] [CompactSpace G.carrier] {r : ℝ} {L : �
   · obtain ⟨X, hX, hxW⟩ := mem_chainNbhd.1 hx
     exact (hv hX x ((hρ X hX).oldNbhd_subset_unionSites le_rfl (hρ X hX).oldOrder_lt
       (by norm_num) hxW)).symm.trans (hwW X hX x hxW)
+  · rw [← (hρ X hX).cellGauge_stageSeq_congr hL (hv hX) hx, hwc X hX, hv hX x hx]
   · exact ((hρ X hX).operationGaugeProduct_gauge_congr hL (hv hX) A).symm.trans (hwT X hX A hA)
-  · rw [← (hρ X hX).stageData_gauge_congr hL (hv hX) (.inl hb)]
+  · rw [← (hρ X hX).stageData_gauge_congr_of_mem hL (hv hX) (.inl hb)]
     exact (hw X hX Vn hVn).1 i hi b hb
   · have h := (hw X hX Vn hVn).2.1 i hi b hb
-    simp only [ComplexData.bondRows, bondRows, layerRows, Data.toComplex_apply] at h ⊢
-    rwa [← (hρ X hX).stageData_gauge_congr hL (hv hX) (R := R) (.inr hb)]
+    have e := (hρ X hX).stageData_gauge_congr_of_mem hL (hv hX) (𝔫 := 𝔫) (V := V) (R := R)
+      (.inr hb) P.depth
+    rwa [ComplexData.bondRows, bondRows_congr (V' := (ℓ.stageData P.toOperationParams X
+      𝔫.cubeTest.hr (V.gauge (w X)) P.depth).toComplex i) (congrArg Subtype.val e.symm) rfl]
   · exact ((hw X hX Vn hVn).2.2 F hF).1.gauge_congr (hρ X hX) hL (hv hX)
 
 end MinimiserConstants.IsStageFieldConstant
