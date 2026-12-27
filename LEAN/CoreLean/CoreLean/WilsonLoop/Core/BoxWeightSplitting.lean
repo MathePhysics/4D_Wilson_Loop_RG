@@ -39,18 +39,30 @@ variable {N n : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem
 local notation "W" => CubeGrid.unionSites (C.pi n ℓ.ord_le) X
 local notation "U" => 𝔫.cubeTest.freeMinimiser 𝔫.𝔱 n ℓ.ord_le W
 
+omit [CompactSpace G.carrier] in
+variable {ℓ X} in
+/-- `ζ_X` vanishes at the plaquettes not in `X` (Core, `sec:normalised-weight`). -/
+theorem boxActionWeight_eq_zero_of_not_subset {p : Site C.size × Fin 4 × Fin 4}
+    (hp : ¬plaqCorners p.1 p.2.1 p.2.2 ⊆ W) : ℓ.boxActionWeight X p = 0 := by
+  obtain ⟨c, hc, hcX⟩ := not_subset.mp hp
+  exact boxActionWeight_eq_zero_of_dinf_le hc hcX
+    (by simp only [Blocks.dinf_self, Nat.cast_zero]; positivity)
+
+/-- The exponent of `eq:box-weight` is the weighted action of the minimiser, which is real (Core
+`lem:action`(i)). -/
+theorem ofReal_boxWeightAction (V : GField G (C.cellNum n)) :
+    (ℓ.boxWeightAction X 𝔫 V : ℂ) =
+      plaquetteAction (ℓ.boxActionWeight X) ((U V).extend 1).toConfig :=
+  Complex.ext rfl (im_plaquetteAction_eq_zero _ (GField.isGaugeField_toConfig _)).symm
+
 /-- The exponent of `eq:box-weight` is the real part of the weighted action.  The action of a gauge
 field is real and the weight `ζ_X` is supported on `X` (Core `lem:action`(i),
 `sec:normalised-weight`), so it is the complex action on `X`. -/
 theorem ofReal_boxWeightAction_eq_plaquetteActionOn (V : GField G (C.cellNum n)) :
     (ℓ.boxWeightAction X 𝔫 V : ℂ) =
       plaquetteActionOn W (ℓ.boxActionWeight X) ((U V).extend 1).toConfig := by
-  rw [plaquetteActionOn_eq_plaquetteAction fun p hp ↦ ?_]
-  · exact Complex.ext rfl
-      (im_plaquetteAction_eq_zero _ (GField.isGaugeField_toConfig _)).symm
-  · obtain ⟨c, hc, hcX⟩ := not_subset.mp hp
-    exact boxActionWeight_eq_zero_of_dinf_le hc hcX
-      (by simp only [Blocks.dinf_self, Nat.cast_zero]; positivity)
+  rw [plaquetteActionOn_eq_plaquetteAction fun _ ↦ boxActionWeight_eq_zero_of_not_subset,
+    ofReal_boxWeightAction]
 
 /-- **`F = Φ - Φ_{1-ζ}`** (Core `prop:box-denominator`, “The exponent”), for the fields `V₀` and
 `V`, in the Core the background and the field of the chart, in any representatives of the two
