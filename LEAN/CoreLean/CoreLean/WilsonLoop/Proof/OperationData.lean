@@ -2,8 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
 public import CoreLean.WilsonLoop.Core.StageChainBonds
-public import CoreLean.WilsonLoop.Core.StageMapMeasurability
-public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariablesChain
+public import CoreLean.WilsonLoop.Core.StageChainStep
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariablesJacobian
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
@@ -166,10 +165,7 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
   have _ := hop.exists_isStageConstant
   have _ := @Label.IsSmallOld.val_stageScaledCoordinate
   have _ := @MinimiserConstants.IsStageNumbers.integral_smul_eq.{0}
-  -- The stage as a change of variables of measures, to be composed over the stages of a
-  -- component (`MeasureTheory.Measure.IsChangeOfVariables.comp`, `isChangeOfVariables_prodMk`):
-  -- where `φ_m χ'_j ≠ 0` the field of the stage lies in the image of its coordinates.
-  have _ := @MinimiserConstants.IsStageNumbers.isChangeOfVariables
+  -- Where `φ_m χ'_j ≠ 0` the field of the stage lies in the image of its coordinates.
   have _ := @MinimiserConstants.IsStageNumbers.mem_stageImage
   -- How the stages are chained: the field of the stage `j + 1` is the datum of the label on the
   -- bonds of `𝖻(D_{j+1})` with an end in `Ω_{j+1}` and the averages of the stage `j` on the others;
@@ -179,17 +175,10 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
   have _ := @Label.IsSmallOld.stageFineBonds_oldOrder_subset_bondsMeeting_Ω
   have _ := @Label.IsSmallOld.slabBonds_eq
   have _ := @Label.IsSmallOld.slabBonds_subset_stageCoarseBonds
-  -- The stages compose: a chain of changes of variables, each a change of variables of some of
-  -- finitely many variables, measurable in the others (the fixed fields of the stage).
-  have _ := @MeasureTheory.Measure.isChangeOfVariables_chain_of_standardBorel.{0}
-  have _ := @MeasureTheory.Measure.isChangeOfVariables_piFinsetUnionSkew_of_standardBorel.{0, 0}
-  have _ := @Function.injOn_piFinsetUnionSkew.{0, 0}
-  have _ := @Measurable.piecewise_of_restrict.{0, 0}
-  have _ := @MeasureTheory.Measure.IsChangeOfVariables.piecewise.{0, 0}
-  have _ := @MeasurableSet.image_prodMk_of_injOn.{0, 0, 0}
-  have _ := @MinimiserConstants.IsStageNumbers.measurable_stageMap_comp.{0}
-  have _ := @MinimiserConstants.IsStageNumbers.measurable_stageDensity_comp.{0}
-  have _ := @Label.IsSmallOld.measurableSet_stageCoordinateDomain_uncurry
+  -- The stages compose: their composite carries the measure of the variables of the integral of
+  -- the component, with the product of the densities of the stages, to the product Haar measure of
+  -- the old fields (`thm:r-operation`(v), `lem:stage-coordinates`(iii)).
+  have _ := @MinimiserConstants.IsStageNumbers.isChangeOfVariables_stageChain
   -- The density `J(W, g_j B_j) g_j^{d #D*_j}` of `eq:stage-jacobian` in the coordinates `B_j`: the
   -- change of variables formula of Mathlib on a set where the map is injective and differentiable.
   have _ := @MeasureTheory.Measure.isChangeOfVariables_of_hasFDerivWithinAt.{0}
