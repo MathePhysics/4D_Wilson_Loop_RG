@@ -36,6 +36,8 @@ These are the data of a link of the chain at a pair (`DomainSeq.linkData`), at r
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.DomainSeq.exists_end_mem_Ω_succ_of_notMem_layerBonds`: an outer bond of a
+  localised sequence has an end where the localisation has cut a domain.
 * `CoreLean.WilsonLoop.DomainSeq.mem_layerBonds_of_localisedSeq`: a bond of a layer of the localised
   sequence with both ends in `Ω_n(Y)` is inner.
 * `CoreLean.WilsonLoop.DomainSeq.bondsWithin_siteNbhd_of_notMem_layerBonds`,
@@ -127,6 +129,27 @@ theorem mem_layerBonds_of_localisedSeq (hΩ : D.Ω (n + 1) = ∅)
   · obtain rfl : i = n + 1 := by omega
     rw [localisedSeq_Ω_of_lt hin, hΩ]
   · rw [localisedSeq_Ω_of_le hin, mem_inter, and_iff_left (minimalDomain_anti hin hxn)]
+
+/-- **An outer bond of a localised sequence has an end in `Ω_{j+1}` which is not in `Ω_{j+1}(Y)`**
+(Core, the paragraph before `prop:chain-domains`), for a bond of the layer `j` of the sequence
+localised to `Y` and a sequence of the order `n`; so `j < n`. -/
+theorem exists_end_mem_Ω_succ_of_notMem_layerBonds (hΩ : D.Ω (n + 1) = ∅)
+    (hb : b ∈ (D.localisedSeq eMc M₁ Y heMc heMc_le hR n hn).layerBonds j hj)
+    (hbD : b ∉ D.layerBonds j hj) :
+    j < n ∧ ∃ y, (y = b.2 ∨ y = b.2 + unit _ b.1) ∧ (S.cells j hj).centre y ∈ D.Ω (j + 1) ∧
+      (S.cells j hj).centre y ∉ minimalDomain S eMc M₁ Y (j + 1) := by
+  rw [mem_layerBonds] at hb hbD
+  obtain ⟨y, hy, hyΩ⟩ : ∃ y, (y = b.2 ∨ y = b.2 + unit _ b.1) ∧
+      (S.cells j hj).centre y ∈ D.Ω (j + 1) := by
+    by_contra! h
+    exact hbD ⟨hb.1.imp (localisedSeq_Ω_subset j ·) (localisedSeq_Ω_subset j ·),
+      h _ (Or.inl rfl), h _ (Or.inr rfl)⟩
+  have hjn : j < n := le_of_mem_Ω hΩ hyΩ
+  refine ⟨hjn, y, hy, hyΩ, fun h ↦ ?_⟩
+  have hy' := mem_inter.2 ⟨hyΩ, h⟩
+  rw [← localisedSeq_Ω_of_le (heMc := heMc) (heMc_le := heMc_le) (hR := hR) (hp := hn) hjn] at hy'
+  rcases hy with rfl | rfl
+  exacts [hb.2.1 hy', hb.2.2 hy']
 
 /-- **An end of an outer bond is close to the complement of `Y`** (Core, the paragraph before
 `prop:chain-domains`): an end is not in `Ω_n(Y)`, hence within `4M_c a_n` of the complement. -/

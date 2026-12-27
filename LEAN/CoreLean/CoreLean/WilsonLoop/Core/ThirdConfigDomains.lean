@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.StageCovariance
 public import CoreLean.WilsonLoop.Core.BoxTests
 public import CoreLean.WilsonLoop.Core.LabelBackgroundLocality
 public import CoreLean.WilsonLoop.Core.MinimalSequenceCollar
+public import CoreLean.WilsonLoop.Core.ThirdLinkBase
 
 /-!
 # The bonds of the third link of the chain
@@ -18,17 +19,17 @@ meets, as in `def:chain-pair`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.DomainSeq.exists_end_mem_Ω_succ_of_notMem_layerBonds`: an outer bond of a
-  localised sequence has an end where the localisation has cut a domain.
-* `CoreLean.WilsonLoop.Label.AreSmallOld.bondCells_subset_of_mem_layerBonds_labelSeqOn`: the blocks
-  of an outer bond of `Y₁` lie in `W⁺` and outside `𝒲₃`.
+* `CoreLean.WilsonLoop.Label.bondCells_subset_supportPlus_of_mem_layerBonds_labelSeqOn`,
+  `CoreLean.WilsonLoop.Label.AreSmallOld.bondCells_subset_compl_of_mem_layerBonds_labelSeqOn`:
+  the blocks of an outer bond of `Y₁` lie in `W⁺`, and outside `𝒲₃` if they lie in `Y₁`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.isBlockUnion_chainNbhd`: the sets `𝒲_q`, `q ≤ 8`, are
   unions of blocks of the label, on which a gauged move of the label is local.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.mem_Ω_of_notMem_bondsWithin_componentInterior`: an end in a
   component of a bond which is not one of `X^{∼-1}` lies in `Ω_n`.
-* `CoreLean.WilsonLoop.Label.AreSmallOld.mem_layerBonds_of_label`: a bond of a layer of the label
-  whose ends in the components lie in `Ω_n` is one of the same layer of the old and of the new
-  sequence, with no end in `Λ_𝒳`.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.mem_layerBonds_chainOldSeq_of_mem_Ω`,
+  `.mem_layerBonds_chainNewSeq_of_mem_Ω`, `.notMem_bondsMeeting_treatedBoxRegion_of_mem_Ω`: a bond
+  of a layer of the label whose ends in the components lie in `Ω_n` is one of the same layer of the
+  old and of the new sequence, with no end in `Λ_𝒳`.
 
 ## References
 
@@ -43,30 +44,6 @@ open Finset
 noncomputable section
 
 namespace CoreLean.WilsonLoop
-
-/-- **An outer bond of a localised sequence has an end in `Ω_{i+1}` which is not in `Ω_{i+1}(Y)`**
-(Core, the paragraph before `prop:chain-domains`), for a bond of the layer `i` of the sequence
-localised to `Y` and a sequence of the order `n`; so `i < n`. -/
-theorem DomainSeq.exists_end_mem_Ω_succ_of_notMem_layerBonds {S : Scales} {e : ℕ} {he : e ≤ S.mT}
-    {R : ℕ} {D : DomainSeq S e he R} {eMc M₁ : ℕ} {Y : Finset (Site S.size)} {heMc : eMc ≤ S.mT}
-    {heMc_le : eMc ≤ e} {hR : 27 ≤ R} {n : ℕ} {hn : n ≤ S.k} (hΩ : D.Ω (n + 1) = ∅) {i : ℕ}
-    {hi : i ≤ S.k} {b : Fin 4 × Site (S.cellNum i)}
-    (hb : b ∈ (D.localisedSeq eMc M₁ Y heMc heMc_le hR n hn).layerBonds i hi)
-    (hbD : b ∉ D.layerBonds i hi) :
-    i < n ∧ ∃ y, (y = b.2 ∨ y = b.2 + unit _ b.1) ∧ (S.cells i hi).centre y ∈ D.Ω (i + 1) ∧
-      (S.cells i hi).centre y ∉ minimalDomain S eMc M₁ Y (i + 1) := by
-  rw [mem_layerBonds] at hb hbD
-  obtain ⟨y, hy, hyΩ⟩ : ∃ y, (y = b.2 ∨ y = b.2 + unit _ b.1) ∧
-      (S.cells i hi).centre y ∈ D.Ω (i + 1) := by
-    by_contra! h
-    exact hbD ⟨hb.1.imp (localisedSeq_Ω_subset i ·) (localisedSeq_Ω_subset i ·),
-      h _ (Or.inl rfl), h _ (Or.inr rfl)⟩
-  have hin : i < n := le_of_mem_Ω hΩ hyΩ
-  refine ⟨hin, y, hy, hyΩ, fun h ↦ ?_⟩
-  have hy' := mem_inter.2 ⟨hyΩ, h⟩
-  rw [← localisedSeq_Ω_of_le (heMc := heMc) (heMc_le := heMc_le) (hR := hR) (hp := hn) hin] at hy'
-  rcases hy with rfl | rfl
-  exacts [hb.2.1 hy', hb.2.2 hy']
 
 namespace Label
 
@@ -163,86 +140,118 @@ theorem IsSmallOld.mem_Ω_of_notMem_bondsWithin_componentInterior
   · exact ⟨hmem _ (h0 _), hmem _ hd⟩
   · exact ⟨hmem _ ((Blocks.dinf_comm _ _).trans_le hd), hmem _ (h0 _)⟩
 
+/-- **The blocks of an outer bond of the third link lie in `W⁺`** (Core, `def:chain-pair`(v), the
+proof of `prop:chain-real`): the bond has an end in `Ω_{i+1}`, and `W⁺` contains a collar of it. -/
+theorem bondCells_subset_supportPlus_of_mem_layerBonds_labelSeqOn {i : ℕ} {hi : i ≤ C.k}
+    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ (ℓ.labelSeqOn 𝔟 Y₁).layerBonds i hi)
+    (hbℓ : b ∉ ℓ.toDomainSeq.layerBonds i hi) : C.bondCells hi b ⊆ ℓ.supportPlus := by
+  obtain ⟨-, y, hy, hyΩ, -⟩ := DomainSeq.exists_end_mem_Ω_succ_of_notMem_layerBonds
+    (ℓ.Ω_of_lt (n + 1) n.lt_succ_self) hb hbℓ
+  refine ℓ.hasCollar_supportPlus.bondCells_subset C.two_mul_L_le_mul_pow_eM hi
+    (Nat.succ_pos i) (Nat.le_succ i) (Scales.mem_bondsMeeting.2 ?_)
+  rcases hy with rfl | rfl
+  exacts [Or.inl hyΩ, Or.inr hyΩ]
+
 namespace AreSmallOld
 
 variable {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳)
 include h𝒳
 
-/-- **The layers of the label, of the old sequence and of the new one agree off the boxes** (Core,
-`def:chain-sequences`(i), `def:chain-pair`(i)): a bond of a layer of the label whose ends in the
-treated components lie in `Ω_n` is a bond of the same layer of the old and of the new sequence, and
-has no end in `Λ_𝒳`. -/
-theorem mem_layerBonds_of_label (hL : 28 ≤ C.L) {i : ℕ} {hi : i ≤ C.k}
-    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi)
-    (hΩ : ∀ y, (y = b.2 ∨ y = b.2 + unit _ b.1) →
-      (C.cells i hi).centre y ∈ ℓ.treatedRegion 𝒳 → (C.cells i hi).centre y ∈ ℓ.Ω n) :
-    b ∈ (h𝒳.chainOldSeq hL).layerBonds i hi ∧ b ∈ (h𝒳.chainNewSeq hL).layerBonds i hi ∧
-      b ∉ C.bondsMeeting i hi (ℓ.treatedBoxRegion P 𝒳) := by
-  have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds (D := ℓ.toDomainSeq)
-    (ℓ.Ω_of_lt (n + 1) n.lt_succ_self) hb
-  have hb' := (DomainSeq.mem_layerBonds _).1 hb
-  have hnot : ∀ y, (y = b.2 ∨ y = b.2 + unit _ b.1) →
-      (C.cells i hi).centre y ∉ ℓ.Ω (i + 1) := by
-    rintro y (rfl | rfl)
-    exacts [hb'.2.1, hb'.2.2]
-  -- an end in a treated component is one of the layer `n`
-  have hiff : ∀ y, (y = b.2 ∨ y = b.2 + unit _ b.1) → ∀ j, (j = i ∨ j = i + 1) →
-      ((C.cells i hi).centre y ∈ ℓ.Ω j ↔ (C.cells i hi).centre y ∈ ℓ.chainOldΩ P 𝒳 j) ∧
-        ((C.cells i hi).centre y ∈ ℓ.Ω j ↔ (C.cells i hi).centre y ∈ ℓ.chainNewΩ P 𝒳 j) := by
-    intro y hy j hj
-    by_cases hyZ : (C.cells i hi).centre y ∈ ℓ.treatedRegion 𝒳
-    · have hyn := hΩ y hy hyZ
-      have hni : n ≤ i := not_lt.1 fun h ↦ hnot y hy (ℓ.toDomainSeq.Ω_anti h hyn)
-      obtain rfl : i = n := le_antisymm hin hni
-      rcases hj with rfl | rfl
-      · have := h𝒳.Ω_subset_chainOldΩ _ hyn
-        exact ⟨iff_of_true hyn this, iff_of_true hyn (chainOldΩ_subset_chainNewΩ _ this)⟩
-      · refine ⟨iff_of_false (hnot y hy) ?_, iff_of_false (hnot y hy) ?_⟩
-        · rw [chainOldΩ_of_gt (Nat.lt_succ_self _)]
-          exact notMem_empty _
-        · rw [chainNewΩ, ite_eq_right (by omega)]
-          exact notMem_empty _
-    · refine ⟨(mem_chainOldΩ_of_notMem_treatedRegion hyZ).symm, ?_⟩
-      rw [← mem_chainOldΩ_of_notMem_treatedRegion (P := P) hyZ, chainNewΩ]
-      split_ifs with h
-      · simp [hyZ]
-      · rw [chainOldΩ_of_gt (by omega)]
-  refine ⟨(DomainSeq.mem_layerBonds_congr fun j x hj hx ↦ ?_).1 hb,
-    (DomainSeq.mem_layerBonds_congr fun j x hj hx ↦ ?_).1 hb, fun h ↦ ?_⟩
-  · rw [chainOldSeq_Ω]
-    rcases hx with rfl | rfl
-    exacts [(hiff _ (Or.inl rfl) j hj).1, (hiff _ (Or.inr rfl) j hj).1]
-  · rw [chainNewSeq_Ω]
-    rcases hx with rfl | rfl
-    exacts [(hiff _ (Or.inl rfl) j hj).2, (hiff _ (Or.inr rfl) j hj).2]
-  · obtain ⟨y, hy, hyΛ⟩ : ∃ y, (y = b.2 ∨ y = b.2 + unit _ b.1) ∧
-        (C.cells i hi).centre y ∈ ℓ.treatedBoxRegion P 𝒳 := by
-      rcases Scales.mem_bondsMeeting.1 h with h | h
-      exacts [⟨_, Or.inl rfl, h⟩, ⟨_, Or.inr rfl, h⟩]
-    obtain ⟨X, hX, hyX⟩ := mem_treatedBoxRegion.1 hyΛ
-    have h8 := oldNbhd_mono (Nat.zero_le 8) ((h𝒳 X hX).treatedBox_subset_oldNbhd hyX)
-    rw [← (h𝒳 X hX).unionSites_sdiff_Ω_eq_oldNbhd] at h8
-    exact (mem_sdiff.1 h8).2
-      (hΩ y hy (h𝒳.treatedBoxRegion_subset_treatedRegion hyΛ))
+/-- **`Λ_𝒳 ∩ X = Λ_X`** (Core, `eq:chain-regions`): the boxes of the other components lie in these,
+which are disjoint from `X`. -/
+theorem treatedBoxRegion_inter_unionSites {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳) :
+    ℓ.treatedBoxRegion P 𝒳 ∩ (C.pi n ℓ.ord_le).unionSites X = ℓ.treatedBox P X := by
+  ext x
+  refine ⟨fun hx ↦ ?_, fun hx ↦ mem_inter.2 ⟨mem_treatedBoxRegion.2 ⟨X, hX, hx⟩,
+    (h𝒳 X hX).treatedBox_subset_unionSites hx⟩⟩
+  obtain ⟨h, hxX⟩ := mem_inter.1 hx
+  obtain ⟨X', hX', hxX'⟩ := mem_treatedBoxRegion.1 h
+  by_cases hXX : X' = X
+  · exact hXX ▸ hxX'
+  · exact (disjoint_left.1 ((h𝒳 X' hX').disjoint_unionSites (h𝒳 X hX) hXX)
+      ((h𝒳 X' hX').treatedBox_subset_unionSites hxX') hxX).elim
 
 /-- **An outer bond of a component has no end in `Λ_𝒳`** (Core, `def:box-pair`): it has none in
-`Λ_X`, and the boxes of the other components lie in these, which are disjoint from `X`. -/
+`Λ_X`, which is the part of `Λ_𝒳` in `X`. -/
 theorem notMem_bondsMeeting_treatedBoxRegion {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳)
     {b : Fin 4 × Site (C.cellNum n)}
     (hb : b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P X)) :
     b ∉ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P 𝒳) := by
-  obtain ⟨hbX, hbΛ⟩ := Scales.mem_outerBonds.1 hb
-  have hbX := Scales.mem_bondsWithin.1 hbX
-  rw [Scales.mem_bondsMeeting, not_or] at hbΛ ⊢
-  have key : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites X, x ∉ ℓ.treatedBox P X →
-      x ∉ ℓ.treatedBoxRegion P 𝒳 := by
-    intro x hx hxΛ h
-    obtain ⟨X', hX', hxX'⟩ := mem_treatedBoxRegion.1 h
-    by_cases hXX : X' = X
-    · exact hxΛ (hXX ▸ hxX')
-    · exact disjoint_left.1 ((h𝒳 X' hX').disjoint_unionSites (h𝒳 X hX) hXX)
-        ((h𝒳 X' hX').treatedBox_subset_unionSites hxX') hx
-  exact ⟨key _ hbX.1 hbΛ.1, key _ hbX.2 hbΛ.2⟩
+  intro h
+  obtain ⟨h₀, h₁⟩ := Scales.mem_bondsWithin.1 (Scales.mem_outerBonds.1 hb).1
+  refine disjoint_left.1 (Scales.disjoint_outerBonds_bondsMeeting _ _) hb
+    (Scales.mem_bondsMeeting.2 ?_)
+  rw [← h𝒳.treatedBoxRegion_inter_unionSites hX]
+  exact (Scales.mem_bondsMeeting.1 h).imp (mem_inter.2 ⟨·, h₀⟩) (mem_inter.2 ⟨·, h₁⟩)
+
+/-! ### The bonds of the label off the boxes
+
+A bond of a layer of the label whose ends in the treated components lie in `Ω_n` is a bond of the
+same layer of the old and of the new sequence, and has no end in `Λ_𝒳`. -/
+
+section Ends
+
+variable {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
+
+/-- **The layers of the label and of the old sequence agree off the boxes** (Core,
+`def:chain-sequences`(i), `def:chain-pair`(i)). -/
+theorem mem_layerBonds_chainOldSeq_of_mem_Ω (hL : 28 ≤ C.L)
+    (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi)
+    (hΩ : ∀ y, (y = b.2 ∨ y = b.2 + unit _ b.1) →
+      (C.cells i hi).centre y ∈ ℓ.treatedRegion 𝒳 → (C.cells i hi).centre y ∈ ℓ.Ω n) :
+    b ∈ (h𝒳.chainOldSeq hL).layerBonds i hi := by
+  refine h𝒳.mem_layerBonds_chainOldSeq_of_label hL hb fun X hX h ↦ ?_
+  -- an end in `D_i` lies in a component, hence in `Ω_n`, but not in `Ω_{i+1}`
+  have key : ∀ y, (y = b.2 ∨ y = b.2 + unit _ b.1) →
+      (C.cells i hi).centre y ∉ ℓ.stageDomain P X i := by
+    intro y hy hyD
+    obtain ⟨hyX, hy'⟩ := mem_inter.1 hyD
+    obtain ⟨hyr, hyi⟩ := mem_sdiff.1 hy'
+    rcases Nat.lt_or_ge i n with hin | hin
+    · exact hyi (ℓ.toDomainSeq.Ω_anti hin (hΩ y hy (mem_treatedRegion.2 ⟨X, hX, hyX⟩)))
+    · rw [reducedΩ_of_gt (Nat.lt_succ_of_le hin)] at hyr
+      exact notMem_empty _ hyr
+  exact (Scales.mem_bondsMeeting.1 h).elim (key _ (Or.inl rfl)) (key _ (Or.inr rfl))
+
+/-- **The layers of the label and of the new sequence agree off the boxes** (Core,
+`def:chain-sequences`(i), `def:chain-pair`(i)). -/
+theorem mem_layerBonds_chainNewSeq_of_mem_Ω (hL : 28 ≤ C.L)
+    (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi)
+    (hΩ : ∀ y, (y = b.2 ∨ y = b.2 + unit _ b.1) →
+      (C.cells i hi).centre y ∈ ℓ.treatedRegion 𝒳 → (C.cells i hi).centre y ∈ ℓ.Ω n) :
+    b ∈ (h𝒳.chainNewSeq hL).layerBonds i hi := by
+  rw [DomainSeq.mem_layerBonds] at hb ⊢
+  rw [chainNewSeq_Ω]
+  have key : ∀ y, (y = b.2 ∨ y = b.2 + unit _ b.1) →
+      (C.cells i hi).centre y ∉ ℓ.Ω (i + 1) →
+        (C.cells i hi).centre y ∉ ℓ.chainNewΩ P 𝒳 (i + 1) := by
+    intro y hy hyi
+    rw [chainNewΩ]
+    split_ifs with hin
+    · have hyZ : (C.cells i hi).centre y ∉ ℓ.treatedRegion 𝒳 := fun h ↦
+        hyi (ℓ.toDomainSeq.Ω_anti hin (hΩ y hy h))
+      rw [mem_union, mem_chainOldΩ_of_notMem_treatedRegion hyZ]
+      exact not_or.2 ⟨hyi, hyZ⟩
+    · exact notMem_empty _
+  have hsub := (h𝒳.Ω_subset_chainOldΩ i).trans (chainOldΩ_subset_chainNewΩ (P := P) (𝒳 := 𝒳) i)
+  exact ⟨hb.1.imp (hsub ·) (hsub ·), key _ (Or.inl rfl) hb.2.1, key _ (Or.inr rfl) hb.2.2⟩
+
+/-- **A bond whose ends in the treated components lie in `Ω_n` has no end in `Λ_𝒳`** (Core,
+`def:chain-pair`(i)): `Λ_X ⊆ W_{n-1}^{∼8} = X \ Ω_n`. -/
+theorem notMem_bondsMeeting_treatedBoxRegion_of_mem_Ω
+    (hΩ : ∀ y, (y = b.2 ∨ y = b.2 + unit _ b.1) →
+      (C.cells i hi).centre y ∈ ℓ.treatedRegion 𝒳 → (C.cells i hi).centre y ∈ ℓ.Ω n) :
+    b ∉ C.bondsMeeting i hi (ℓ.treatedBoxRegion P 𝒳) := by
+  have key : ∀ y, (y = b.2 ∨ y = b.2 + unit _ b.1) →
+      (C.cells i hi).centre y ∉ ℓ.treatedBoxRegion P 𝒳 := by
+    intro y hy hyΛ
+    obtain ⟨X, hX, hyX⟩ := mem_treatedBoxRegion.1 hyΛ
+    have h8 := oldNbhd_mono (Nat.zero_le 8) ((h𝒳 X hX).treatedBox_subset_oldNbhd hyX)
+    rw [← (h𝒳 X hX).unionSites_sdiff_Ω_eq_oldNbhd] at h8
+    exact (mem_sdiff.1 h8).2 (hΩ y hy (h𝒳.treatedBoxRegion_subset_treatedRegion hyΛ))
+  exact fun h ↦ (Scales.mem_bondsMeeting.1 h).elim (key _ (Or.inl rfl)) (key _ (Or.inr rfl))
+
+end Ends
 
 /-- **The set `𝒲_q`, `q ≤ 8`, is a union of blocks of the sequence of the label** (Core,
 `def:chain-sequences`): `W_h^{∼q}` is a union of cubes of `𝗋_{h+1}` and lies in `X \ Ω_{h+1}`. -/
@@ -260,26 +269,20 @@ theorem isBlockUnion_chainNbhd {q : ℕ} (hq : q ≤ 8) :
   rw [← (h𝒳 X hX).sdiff_Ω _ le_rfl hh] at h8
   exact (mem_sdiff.1 h8).2
 
-/-- **The blocks of an outer bond of the third link** (Core, `def:chain-pair`(v), the proof of
-`prop:chain-real`): they lie in `W⁺` and outside `𝒲₃`, if `Y₁` contains the treated components which
-it meets. -/
-theorem bondCells_subset_of_mem_layerBonds_labelSeqOn (hL : 28 ≤ C.L)
+/-- **The blocks of an outer bond of the third link lie outside `𝒲₃`** (Core, `def:chain-pair`(v),
+the proof of `prop:chain-real`: "the outer bonds of `Y₁`, which do not meet `𝒲₂`"), if they lie in
+`Y₁` and `Y₁` contains the treated components which it meets. -/
+theorem bondCells_subset_compl_of_mem_layerBonds_labelSeqOn (hL : 28 ≤ C.L)
     (hY : ∀ X ∈ 𝒳, ((C.pi n ℓ.ord_le).unionSites X ∩ Y₁).Nonempty →
       (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁) {i : ℕ} {hi : i ≤ C.k}
     {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ (ℓ.labelSeqOn 𝔟 Y₁).layerBonds i hi)
     (hbℓ : b ∉ ℓ.toDomainSeq.layerBonds i hi) (hbY : C.bondCells hi b ⊆ Y₁) :
-    C.bondCells hi b ⊆ ℓ.supportPlus ∩ (ℓ.chainNbhd P 𝒳 3)ᶜ := by
-  refine subset_inter ?_ fun z hz ↦ mem_compl.2 fun h ↦ ?_
-  · obtain ⟨-, y, hy, hyΩ, -⟩ := DomainSeq.exists_end_mem_Ω_succ_of_notMem_layerBonds
-      (ℓ.Ω_of_lt (n + 1) n.lt_succ_self) hb hbℓ
-    refine ℓ.hasCollar_supportPlus.bondCells_subset C.two_mul_L_le_mul_pow_eM hi
-      (Nat.succ_pos i) (Nat.le_succ i) (Scales.mem_bondsMeeting.2 ?_)
-    rcases hy with rfl | rfl
-    exacts [Or.inl hyΩ, Or.inr hyΩ]
-  · obtain ⟨X, hX, hzX⟩ := mem_chainNbhd.1 h
-    exact (h𝒳 X hX).notMem_oldNbhd_three_of_mem_bondCells hL (hY X hX ⟨z, mem_inter.2
-      ⟨(h𝒳 X hX).oldNbhd_subset_unionSites le_rfl (h𝒳 X hX).oldOrder_lt (by norm_num) hzX,
-        hbY hz⟩⟩) hb hbℓ hz hzX
+    C.bondCells hi b ⊆ (ℓ.chainNbhd P 𝒳 3)ᶜ := by
+  refine fun z hz ↦ mem_compl.2 fun h ↦ ?_
+  obtain ⟨X, hX, hzX⟩ := mem_chainNbhd.1 h
+  exact (h𝒳 X hX).notMem_oldNbhd_three_of_mem_bondCells hL (hY X hX ⟨z, mem_inter.2
+    ⟨(h𝒳 X hX).oldNbhd_subset_unionSites le_rfl (h𝒳 X hX).oldOrder_lt (by norm_num) hzX,
+      hbY hz⟩⟩) hb hbℓ hz hzX
 
 end AreSmallOld
 

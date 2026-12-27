@@ -249,7 +249,9 @@ theorem RChoice.ThirdLinkHyp.pairLabelData_eq (H₀ : ThirdLinkHyp hρ 𝔟 hL �
         obtain ⟨X, hX, -⟩ := mem_treatedRegion.1 h
         exact (Nat.zero_le _).trans_lt (hρ X hX).oldOrder_lt
       exact ℓ.hasCollar_supportPlus.Ω_one_subset (ℓ.toDomainSeq.Ω_anti h1 (hΩ y hy h))
-  obtain ⟨hold, hnew, hΛ⟩ := hρ.mem_layerBonds_of_label hL hb hΩ
+  have hold := hρ.mem_layerBonds_chainOldSeq_of_mem_Ω hL hb hΩ
+  have hnew := hρ.mem_layerBonds_chainNewSeq_of_mem_Ω hL hb hΩ
+  have hΛ := hρ.notMem_bondsMeeting_treatedBoxRegion_of_mem_Ω hΩ
   rw [hU i hi b hnew (Scales.bondsWithin_mono inter_subset_right hbY) fun h ↦
       hΛ (mem_chainBoxBonds.1 h).2, chainBoxData_of_notMem hi hΛ,
     H₀.data_eq i hi b hb hold (Scales.mem_bondsWithin.2 ⟨hplus _ (Or.inl rfl),
@@ -380,7 +382,7 @@ theorem RChoice.ChainHyp.exists_thirdConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
   · -- the inner bonds
     rw [H₀.pairLabelData_eq hYX (havg hCL rfl H hK' (hε₁c.trans (min_le_right _ _)) hU) hF
       hconf hlabel hbD hbY, hbg, DomainSeq.averages_extend_background_of_mem_layerBonds
-        (HU.isMinimal_axialMinimiser 𝔟.𝔱 hV₀).1.2 HU.hasCollar HU.two_mul_L_le hi hbD]
+        (HU.isMinimal_axialMinimiser 𝔟.𝔱 hV₀).1.2 HU.hasCollar HU.two_mul_L_le hbD]
   · -- the outer bonds: the background is the gauged move, which is local on the unions of blocks
     have hbY' := Scales.mem_bondsWithin.1 hbY
     have hcells := HY.containsLayerBlocks i hi b hb hbY'.1 hbY'.2
@@ -391,7 +393,9 @@ theorem RChoice.ChainHyp.exists_thirdConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
       (hY₁.of_dvd (Scales.grid_side_dvd _ _ (Nat.le_add_left _ _)))
       (fun b hb ↦ hsec b (bondsIn_mono (inter_subset_inter hYY subset_rfl) hb))
       (bondsIn_mono (subset_inter hcY
-        (hρ.bondCells_subset_of_mem_layerBonds_labelSeqOn hL hYX hb hbD hcY)) hb')
+        (subset_inter (bondCells_subset_supportPlus_of_mem_layerBonds_labelSeqOn hb hbD)
+          (hρ.bondCells_subset_compl_of_mem_layerBonds_labelSeqOn hL hYX hb hbD hcY)))
+            hb')
 
 end Label
 

@@ -51,7 +51,7 @@ layers** (Core, `def:regular-fields`(ii)), also on those which are not bonds of 
 of `W` they are bonds of `Γ₀` with no end in `Ω₁`, on which the continued field is the datum. -/
 theorem averages_extend_background_of_mem_layerBonds {X : SupportField G W}
     (hX : X ∈ fieldsWithData hr D W V) (hW : D.HasCollar W) (hRM : 2 * S.L ≤ R * S.L ^ e) {i : ℕ}
-    (hi : i ≤ S.k) {b : Fin 4 × Site (S.cellNum i)} (hb : b ∈ D.layerBonds i hi) :
+    {hi : i ≤ S.k} {b : Fin 4 × Site (S.cellNum i)} (hb : b ∈ D.layerBonds i hi) :
     Data.averages hr (X.extend V.background) i b.1 b.2 = V i b.1 b.2 := by
   rcases Nat.eq_zero_or_pos i with rfl | hi0
   · obtain ⟨μ, y⟩ := b
