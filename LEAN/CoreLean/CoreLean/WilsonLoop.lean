@@ -344,6 +344,7 @@ public import CoreLean.WilsonLoop.Core.ChainOuterBound
 public import CoreLean.WilsonLoop.Core.ChainPairSetting
 public import CoreLean.WilsonLoop.Core.ChainRate
 public import CoreLean.WilsonLoop.Core.ChainReal
+public import CoreLean.WilsonLoop.Core.ChainRealTerm
 public import CoreLean.WilsonLoop.Core.ChainRealThird
 public import CoreLean.WilsonLoop.Core.ChainReferenceStencil
 public import CoreLean.WilsonLoop.Core.ChainRegular
@@ -2840,6 +2841,7 @@ public import CoreLean.WilsonLoop.Proof.BoxPairNumbers
 public import CoreLean.WilsonLoop.Proof.CascadeSmallness
 public import CoreLean.WilsonLoop.Proof.CentreSymmetry
 public import CoreLean.WilsonLoop.Proof.ChainCoefficients
+public import CoreLean.WilsonLoop.Proof.ChainRealRuns
 public import CoreLean.WilsonLoop.Proof.ChainRegularRuns
 public import CoreLean.WilsonLoop.Proof.ChainRunNumbers
 public import CoreLean.WilsonLoop.Proof.ChainRunSetting

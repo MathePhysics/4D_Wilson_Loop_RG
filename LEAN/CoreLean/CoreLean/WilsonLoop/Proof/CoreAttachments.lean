@@ -524,8 +524,9 @@ theorem coreAttachments : True := by
   -- new background are the members, and the third is the background of the term, with the data of
   -- lem:label-data-background (prop:chain-real); this uses lem:third-link-identity,
   -- cor:chain-gauged and thm:minimiser on the supports of the chain.  The hypotheses are asked in
-  -- the gauge of the boxes, as far as they depend on it; the conclusion is on the term's fields
-  have _ := @Label.RChoice.exists_chainConfig_gauge_eq
+  -- the gauge of the boxes, as far as they depend on it; the conclusion is on the term's fields.
+  -- At the terms of the runs prop:chain-regular gives them all, but for the bound `α₁` of (H3)
+  have _ := @ParameterConstants.TubeSetting.exists_hasChainRealTerms
   -- the pairs of the chain are then those of the members with their currents (prop:chain-entries),
   -- and the current of a configuration in a frame (def:chain-entries(i), (iii))
   have _ := @Label.AreSmallOld.IsChainOf.eqOnInterior

@@ -104,14 +104,16 @@ structure RChoice.IsNewBackgroundArguments {P : OperationParams} (ρ : ℓ.RChoi
 omit [NeZero N] in
 /-- **The field of the label is `V₀`** on the bonds of the layers of the label with an end in
 `W_h^{∼1}` for a component `X ⊆ Y₁` (Core, `def:chain-pair`(i)), if it is so in every component
-(`IsSmallOld.LabelDataHyp`). -/
+(`IsSmallOld.LabelDataHyp`).  The isometry `R X` is one for each component; a constant family gives
+the statement with one. -/
 theorem AreSmallOld.oldField_eq_of_labelDataHyp {P : ROperationParams}
     {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
-    {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {R : SignedPerm (Fin 4)} {s : ℝ}
+    {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
+    {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
     {V₀ F : Data G C.toScales} {Θ : Finset (C.pi n ℓ.ord_le).Idx → (j : ℕ) → Form1 N (C.cellNum j)}
     {B : Finset (C.pi n ℓ.ord_le).Idx → ComplexData N C.toScales} {Y₁ : Finset (Site C.size)}
     (hD : ∀ X (hX : X ∈ ℓ.componentsIn 𝒳 Y₁),
-      (h𝒳 X (mem_componentsIn.1 hX).1).LabelDataHyp hL 𝔫 R s V₀ F (Θ X) (B X)) :
+      (h𝒳 X (mem_componentsIn.1 hX).1).LabelDataHyp hL 𝔫 (R X) s V₀ F (Θ X) (B X)) :
     ∀ i hi, ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
       b ∈ C.bondsMeeting i hi (ℓ.chainNbhd P.toOperationParams (ℓ.componentsIn 𝒳 Y₁) 1) →
         F i b.1 b.2 = V₀ i b.1 b.2 := fun i hi b hb hbW ↦ by
@@ -132,7 +134,8 @@ and `U^{(0)}_n` on the layers of the localised sequences be regular with constan
 regular centres of the links in whose polydiscs they lie (`DomainSeq.IsCentreFor`); the constants
 are then at most `a^v_1`.  At the arguments of the new background, with the data of `def:label-data`
 in the components, `c₃`, `c₂` and `c₁` are the restrictions of `U_{n,Λ}`, `U_1` and `U^{(0)}_n`, to
-`Y₃ ∩ (W⁺ ∪ 𝒵)`, `Y₂ ∩ (𝒴 ∩ W⁺)` and `Y₁ ∩ (W⁺ ∪ 𝒵)`. -/
+`Y₃ ∩ (W⁺ ∪ 𝒵)`, `Y₂ ∩ (𝒴 ∩ W⁺)` and `Y₁ ∩ (W⁺ ∪ 𝒵)`.  The isometry `R X` is one for each component;
+a constant family gives the statement with one. -/
 theorem RChoice.ChainHyp.exists_chainConfig_eq_of_isCentreFor {r : ℝ} (hr : G.IsLogRadius r)
     (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
@@ -166,7 +169,8 @@ theorem RChoice.ChainHyp.exists_chainConfig_eq_of_isCentreFor {r : ℝ} (hr : G.
       -- the fields of the term in the components
       ∀ {U : GField G C.size},
       restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔫.toBoundaryParams hL hρ V Vn →
-      ∀ {R : SignedPerm (Fin 4)} {s : ℝ} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
+      ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
+        {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
         {Θ : Finset (C.pi n ℓ.ord_le).Idx → (j : ℕ) → Form1 N (C.cellNum j)}
         {ZX : ∀ X, ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG},
       (∀ X ∈ ℓ.componentsIn ρ.treated Y₁,
@@ -175,12 +179,12 @@ theorem RChoice.ChainHyp.exists_chainConfig_eq_of_isCentreFor {r : ℝ} (hr : G.
             ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V₀ P.depth n b.1 b.2 =
               V n b.1 b.2) →
       (∀ X (hX : X ∈ ℓ.componentsIn ρ.treated Y₁),
-        (hρ X (mem_componentsIn.1 hX).1).LabelDataHyp hL 𝔫 R s V₀ Z.oldField (Θ X)
-          (ℓ.boxPairReferenceAt P X 𝔫 R s (z X) (C.complexAverages U.toConfig n))) →
+        (hρ X (mem_componentsIn.1 hX).1).LabelDataHyp hL 𝔫 (R X) s V₀ Z.oldField (Θ X)
+          (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) (C.complexAverages U.toConfig n))) →
       (∀ X (hX : X ∈ ℓ.componentsIn ρ.treated Y₁),
         (hρ X (mem_componentsIn.1 hX).1).IsLabelDataCentre hL 𝔫 V₀ Z.oldField
           (C.complexAverages U.toConfig n)
-          (ℓ.boxPairReferenceAt P X 𝔫 R s (z X) (C.complexAverages U.toConfig n)) (ZX X)) →
+          (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) (C.complexAverages U.toConfig n)) (ZX X)) →
       -- the arguments
       ∀ {A : ℓ.ChainArguments N},
       ρ.IsNewBackgroundArguments 𝔫.toBoundaryParams hL hρ Kd K ε₁ α₁ V W₀ V₀ VΛ Vn U A →

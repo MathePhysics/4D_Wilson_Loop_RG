@@ -94,8 +94,8 @@ variable {L : ℕ} {rG : ℝ} {K : MinimiserConstants G rG L} {hrG : G.IsLogRadi
 /-- **`prop:chain-regular` along the runs, for small `a_⋆` and small `γ`** (Core): let `K` be
 numbers of `thm:minimiser`, `Kd` numbers of `lem:support-moved-minimiser`, `Kc` numbers of
 `lem:critical-expansion`, `M_c = L^{eMc} ≥ L R₂ M₁`, `b` numbers of the box, and `C_u`, `a₂` numbers
-of `U_{1,2}`.  There are `C₂₄ ≥ 1`, a factor `C₀`, a bound `a₁` of `a_⋆` and a bound `b₁` of `α₁`
-such that
+of `U_{1,2}`.  There are `C₂₄ ≥ 1`, a factor `C₀ ≥ 2B₃`, a bound `a₁` of `a_⋆` and a bound `b₁` of
+`α₁` such that
 
 * `eq:critical-expansion-smallness` holds for `α₀ = C₀a_⋆`, `a_⋆ ≤ a₁`, and every `α₁ ≤ b₁`;
 * for constants `C` chosen before `γ`, every `a_⋆ ∈ (0, a₁]` and every number `M₀` of the operation,
@@ -107,7 +107,7 @@ theorem exists_eventually_hasChainRegularTerms (hL : 28 ≤ L) (hK : K.IsMinimal
     (hS : HasSupportMovedMinimiser K hrG hG Kd) {eMc : ℕ} (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
     (b : K.BoxConstants hrG hG eMc) {Cu a₂ : ℝ} (ha₂ : 0 < a₂)
     (hCu : K.IsCutConstant hrG hG Cu a₂ eMc) {Kc : CriticalExpansionNumbers} (hKc : Kc.IsPos) :
-    ∃ C₂₄ : ℝ, 1 ≤ C₂₄ ∧ ∃ C₀ > 0, ∃ a₁ > 0, ∃ b₁ > 0,
+    ∃ C₂₄ : ℝ, 1 ≤ C₂₄ ∧ ∃ C₀ > 0, 2 * K.B₃ ≤ C₀ ∧ ∃ a₁ > 0, ∃ b₁ > 0,
       (∀ aStar, 0 < aStar → aStar ≤ a₁ → ∀ α₁ ≤ b₁, Kc.IsSmall L (L ^ eMc) K.M₁ (C₀ * aStar) α₁) ∧
       ∀ (C : PreCouplingConstants L) (O : OldTestsConstants) {aStar : ℝ}, 0 < aStar → aStar ≤ a₁ →
       ∀ M₀ : ℝ, C.EventuallyForallTubeSettings fun _ S ↦ ∀ 𝔇 : RunData S.cubeSystem G,
@@ -122,9 +122,15 @@ theorem exists_eventually_hasChainRegularTerms (hL : 28 ≤ L) (hK : K.IsMinimal
   obtain ⟨Cs, -, cs, hcs, Hterm⟩ := exists_isChainRegularTerm hrG hG
   obtain ⟨C₀, hC₀, a₁, ha₁, b₁, hb₁, Hsmall⟩ :=
     K.exists_isChainRegularSmall (Kd := Kd) (eMc := eMc) hrG hKc Cs Cu hcs ha₂
-  refine ⟨C₂₄, hC₂₄, C₀, hC₀, a₁, ha₁, b₁, hb₁, fun aStar ha ha' α₁ hα₁ ↦
+  refine ⟨C₂₄, hC₂₄, C₀, hC₀, ?_, a₁, ha₁, b₁, hb₁, fun aStar ha ha' α₁ hα₁ ↦
     (Hsmall ha ha' le_rfl le_rfl le_rfl (by simpa using ha.le) hα₁).isSmall,
     fun C O aStar ha ha' M₀ ↦ ?_⟩
+  · have h := (Hsmall ha₁ le_rfl le_rfl le_rfl le_rfl (by simpa using ha₁.le) le_rfl).mul_le_ε₁
+    rw [← mul_assoc] at h
+    refine le_trans (mul_le_mul_of_nonneg_right (le_max_of_le_left ?_) K.B₃_pos.le)
+      (le_of_mul_le_mul_right h ha₁)
+    have : (1 : ℝ) ≤ L := Nat.one_le_cast.2 K.L_pos
+    nlinarith
   -- the errors of the boxes are multiples of `ε_{n+1}`, and small against `a_⋆` with `γ`
   have hsmall : ∀ᶠ e in 𝓝 (0 : ℝ), 5 * b.B₈ * ((L ^ C.m : ℕ) : ℝ) ^ 6 * e +
       8 * (5 * C₂₄ * ((L ^ C.m : ℕ) : ℝ) ^ 7 * e) + 4 * ((1 + C.κs) * (M₀ * e)) ≤ aStar := by
@@ -184,7 +190,7 @@ theorem eventually_exists_isWLRun_hasChainRegularTerms [ConnectedSpace G.carrier
     {Cu a₂ : ℝ} (ha₂ : 0 < a₂)
     (hCu : P.K.IsCutConstant P.isLogRadius G.lieInput_of_compactSpace Cu a₂ eMc)
     (b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc) :
-    ∃ C₂₄ : ℝ, 1 ≤ C₂₄ ∧ ∃ C₀ > 0, ∃ aCirc > 0, ∃ Mmin : ℕ,
+    ∃ C₂₄ : ℝ, 1 ≤ C₂₄ ∧ ∃ C₀ > 0, 2 * P.K.B₃ ≤ C₀ ∧ ∃ aCirc > 0, ∃ Mmin : ℕ,
       ∀ Q, P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q →
       P.K.IsHistoryThreshold P.isLogRadius G.lieInput_of_compactSpace eMc aCirc ∧
         ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q → 0 < C.p₀ → ∀ aStar : ℝ,
@@ -203,13 +209,15 @@ theorem eventually_exists_isWLRun_hasChainRegularTerms [ConnectedSpace G.carrier
                     (b.C₁₄ * (S.cubeSystem.M : ℝ) ^ 7) C₀) := by
   by_cases hMc : L * P.K.R₂ * P.K.M₁ ≤ L ^ eMc
   swap
-  · refine ⟨1, le_rfl, 1, one_pos, 1, one_pos, 0, fun Q hQ ↦ (hMc ?_).elim⟩
+  · refine ⟨1, le_rfl, 2 * P.K.B₃, mul_pos two_pos P.K.B₃_pos, le_rfl, 1, one_pos, 0,
+      fun Q hQ ↦ (hMc ?_).elim⟩
     exact (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.le_succ _))).trans
       hQ.L_mul_R₂_add_one_mul_M₁_le
-  obtain ⟨C₂₄, hC₂₄, C₀, hC₀, a₁, ha₁, -, -, -, hterms⟩ := exists_eventually_hasChainRegularTerms
-    P.twentyEight_le_L P.isMinimalOrbit PN hN.hasSupportMovedMinimiser hMc b ha₂ hCu hN.isPos
+  obtain ⟨C₂₄, hC₂₄, C₀, hC₀, hB₃, a₁, ha₁, -, -, -, hterms⟩ :=
+    exists_eventually_hasChainRegularTerms P.twentyEight_le_L P.isMinimalOrbit PN
+      hN.hasSupportMovedMinimiser hMc b ha₂ hCu hN.isPos
   obtain ⟨a₀, ha₀, Mmin, hrun⟩ := eventually_exists_isWLRun_hasChainNumbers P hN hH hbox C₀
-  refine ⟨C₂₄, hC₂₄, C₀, hC₀, min a₀ a₁, lt_min ha₀ ha₁, Mmin b, fun Q hQ ↦ ?_⟩
+  refine ⟨C₂₄, hC₂₄, C₀, hC₀, hB₃, min a₀ a₁, lt_min ha₀ ha₁, Mmin b, fun Q hQ ↦ ?_⟩
   obtain ⟨ht, hrun⟩ := hrun Q hQ
   refine ⟨ht.of_le (lt_min ha₀ ha₁) (min_le_left _ _), fun C hC hp aStar hM ha ha' C₁ ↦ ?_⟩
   filter_upwards [hrun C hC hp b aStar hM ha (ha'.trans (min_le_left _ _)) C₁,
