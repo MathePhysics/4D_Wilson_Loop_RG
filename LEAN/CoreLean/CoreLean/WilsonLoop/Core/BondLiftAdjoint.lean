@@ -76,7 +76,7 @@ namespace RelativeAverage
 `def:chain-fields`), at a field `V = e^{iA'}U`, where on the two blocks of the bond `U` is
 `G`-valued with plaquettes at most `ε`, and `A'` has values in `𝔤ᶜ` and norm at most `ε`; `ε`
 depends on `G` and `h` only.  The bound `4h + 4 ≤ n` is that of `exists_norm_faceMean_sub_le`. -/
-theorem exists_faceLift_mem_lieC (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+theorem exists_faceLift_mem_lieC (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (hle : G.carrier ≤ G.complexified) (h : ℕ) :
     ∃ ε > 0, ∀ {n : ℕ} [NeZero n] (V : Config N n) (A' : Form1 N n), 4 * h + 4 ≤ n →
       ∀ (y : Site n) (μ : Fin 4), (∀ ν z, BoxBond y h μ ν z → V ν z ∈ G.carrier) →
@@ -85,6 +85,7 @@ theorem exists_faceLift_mem_lieC (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
       (∀ ν z, BoxBond y h μ ν z → A' ν z ∈ G.lieC ∧ ‖A' ν z‖ ≤ ε) →
       ∀ Z ∈ G.lieC, ∀ ν z, faceLift (moveC V A') y μ h Z ν z ∈ G.lieC := by
   classical
+  have hG := GaugeGroup.lieInput_of_isClosed hGc
   obtain ⟨ε₀, hε₀, h₀⟩ := exists_isUnit_faceMean N h
   obtain ⟨r, cB, hr, hcB, htrans⟩ := trans_moveC_mem_Gc G hGc hG
   choose c₁ hc₁ hgood using core_good (N := N) h
@@ -106,13 +107,16 @@ theorem exists_faceLift_mem_lieC (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
   -- the two fields continued off the two blocks
   obtain ⟨W, hVW, hW, hPW⟩ := exists_config_eq_on_boxBond hn2 (p := (· ∈ G.carrier))
     G.carrier.one_mem hV hP
-  set B := Form1.cutOff (BoxBond y h μ) A'
-  have hAB (ν z) (hz : BoxBond y h μ ν z) : A' ν z = B ν z := (Form1.cutOff_of_pos hz).symm
-  have hB : ∀ ν z, B ν z ∈ G.lieC := Form1.cutOff_mem (p := (· ∈ G.lieC))
-    ((hS 0).2 (Submodule.zero_mem _)) fun ν z hz ↦ (hA ν z hz).1
-  have hBn' : ‖B‖ ≤ ε := Form1.norm_cutOff_le hε0.le fun ν z hz ↦ (hA ν z hz).2
+  let P (z : Site n) : Prop := Bm y h z ∨ Bp y h μ z
+  set B := Form1.restrictOn P A'
+  have hAB (ν z) (hz : BoxBond y h μ ν z) : A' ν z = B ν z :=
+    (Form1.restrictOn_apply_of_mem (P := P) A' hz).symm
+  have hB : ∀ ν z, B ν z ∈ G.lieC := Form1.ValuedIn.restrictOn_apply_mem (S := G.lieC)
+    (fun ν z h0 h1 ↦ (hA ν z ⟨h0, h1⟩).1) ((hS 0).2 (Submodule.zero_mem _))
   have hBn (ν z) : ‖B ν z‖ ≤ ε :=
-    (norm_le_pi_norm (B ν) z).trans ((norm_le_pi_norm B ν).trans hBn')
+    Form1.norm_restrictOn_apply_le (P := P) hε0.le (fun b hb ↦ (hA b.1 b.2 hb).2) ν z
+  have hBn' : ‖B‖ ≤ ε :=
+    (pi_norm_le_iff_of_nonneg hε0.le).2 fun ν ↦ (pi_norm_le_iff_of_nonneg hε0.le).2 (hBn ν)
   rw [faceLift_congr (V' := moveC W B) hn2 fun ν z hz ↦ by
     simp only [moveC, hVW ν z hz, hAB ν z hz]]
   have h1 := (hε μ).trans (min_le_left _ _)
@@ -212,9 +216,10 @@ theorem HasLieValuedBondLift.mono {L : ℕ} {a a' : ℝ} (h : HasLieValuedBondLi
 `a > 0` which depends on `L` and `G` only.  The group is connected, as in the Core
 (`def:group`), so that `G` lies in its complexification. -/
 theorem exists_hasLieValuedBondLift [CompactSpace G.carrier] [ConnectedSpace G.carrier]
-    (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) : ∃ a > 0, HasLieValuedBondLift G L a := by
+    {L : ℕ} (hL : 3 ≤ L) : ∃ a > 0, HasLieValuedBondLift G L a := by
+  have hG := GaugeGroup.lieInput_of_isClosed G.isClosed_mats
   obtain ⟨h, hh, hLh⟩ : ∃ h, 1 ≤ h ∧ (L - 1) / 2 = h := ⟨_, by omega, rfl⟩
-  obtain ⟨ε₁, hε₁, hlift⟩ := exists_faceLift_mem_lieC G hG G.isClosed_mats
+  obtain ⟨ε₁, hε₁, hlift⟩ := exists_faceLift_mem_lieC G G.isClosed_mats
     G.carrier_le_complexified h
   obtain ⟨ε, hε, hreg⟩ := exists_Mpow_moveC_eq_on_boxBond_lieC G G.isClosed_mats hh hε₁
   have hL0 : (0 : ℝ) < (L : ℝ) ^ 2 := pow_pos (Nat.cast_pos.2 (by omega)) 2

@@ -23,8 +23,9 @@ statement; the Core applies it to the sequence of the label and the outer part o
   `SequenceOperators.QseqStar_apply_eq_zero`: the average at a bond `c` of a layer reads the
   `1`-form and the configuration on the bonds `𝖡_c` in or between the blocks of `c`, and `Q^*μ` is
   supported there for `μ` supported on `c`.
-* `SequenceOperators.cutSource_congr_config`: so the source at the cut reads the configuration in
-  and between the blocks which meet the bonds with `θ ≠ 1`.
+* `SequenceOperators.cutSource_congr_config`, `SequenceOperators.cutSource_congr_data`: so the
+  source at the cut reads the configuration in and between the blocks which meet the bonds with
+  `θ ≠ 1`, and the data `μ` on their bonds.
 * `WalkLocal.piF1_dirichletH0`, `WalkLocal.dirichletH0_averages`: the lift `H₀` is supported in the
   domain, and `QH₀ = I`.
 * `WalkLocal.piF1_eq_piF1_QseqStar_transpose`: a `1`-form `J` which annihilates the forms with zero
@@ -179,6 +180,24 @@ theorem cutSource_congr_config {U U' : Config N (SequenceAverages.N0 S)}
   · simp [cutSource, hx]
   · exact congrArg (_ + _ • ·) (QseqStar_apply_congr_config fun c hc ↦
       h i x hx c fun h₁ ↦ hc (by simp [h₁]))
+
+/-- **The source at the cut reads the data `μ` near the bonds with `θ ≠ 1`**: at the bonds with
+`θ₁ ≠ 0` which contain such a bond in or between their blocks. -/
+theorem cutSource_congr_data {U : Config N (SequenceAverages.N0 S)}
+    {θ : Fin 4 → Site (SequenceAverages.N0 S) → ℝ} {θ₁ : LBond S → ℝ}
+    {μ μ' : LBond S → Mat}
+    (h : ∀ i x, θ i x ≠ 1 → ∀ c, θ₁ c ≠ 0 → (S.ef x, i) ∈ S.Bc c.1.1 c.1.2.1 c.1.2.2 → μ c = μ' c)
+    (J : Form1 N (SequenceAverages.N0 S)) : cutSource S U θ θ₁ J μ = cutSource S U θ θ₁ J μ' := by
+  funext i x
+  by_cases hx : θ i x = 1
+  · simp [cutSource, hx]
+  · refine congrArg (fun Y ↦ (θ i x : ℂ) • J i x + (1 - (θ i x : ℂ)) • Y) (sub_eq_zero.1 ?_)
+    rw [← Pi.sub_apply, ← Pi.sub_apply, ← map_sub]
+    refine QseqStar_apply_eq_zero fun c hc hxc ↦ hc ?_
+    rw [Pi.sub_apply, ← smul_sub]
+    by_cases h₁ : θ₁ c = 0
+    · simp [h₁]
+    · rw [h i x hx c h₁ hxc, sub_self, smul_zero]
 
 /-- **The part of `μ` cut off by `θ₁`**: if `θ` vanishes in and between the blocks of the bonds with
 `θ₁ ≠ 1`, then `θJ + (1 - θ)Q^*θ₁μ = θJ + (1 - θ)Q^*μ - Q^*(1 - θ₁)μ`. -/

@@ -313,6 +313,7 @@ public import CoreLean.WilsonLoop.Core.ChainHypotheses
 public import CoreLean.WilsonLoop.Core.ChainIdentities
 public import CoreLean.WilsonLoop.Core.ChainLabelData
 public import CoreLean.WilsonLoop.Core.ChainLandauOperatorsOne
+public import CoreLean.WilsonLoop.Core.ChainLiftSource
 public import CoreLean.WilsonLoop.Core.ChainLink
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
@@ -333,6 +334,7 @@ public import CoreLean.WilsonLoop.Core.ChainRegularPairs
 public import CoreLean.WilsonLoop.Core.ChainSeqOperatorsOne
 public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.ChainSupports
+public import CoreLean.WilsonLoop.Core.ChainThirdField
 public import CoreLean.WilsonLoop.Core.ChainTorusSides
 public import CoreLean.WilsonLoop.Core.ChangeTerms
 public import CoreLean.WilsonLoop.Core.ChartAverage
@@ -2761,6 +2763,7 @@ public import CoreLean.WilsonLoop.Lattice.FieldVariation
 public import CoreLean.WilsonLoop.Lattice.FieldVariationGauge
 public import CoreLean.WilsonLoop.Lattice.ForestGaugeMove
 public import CoreLean.WilsonLoop.Lattice.ForestGaugeMoveGauge
+public import CoreLean.WilsonLoop.Lattice.Form1CutOff
 public import CoreLean.WilsonLoop.Lattice.Form1RestrictOnValues
 public import CoreLean.WilsonLoop.Lattice.Form1Single
 public import CoreLean.WilsonLoop.Lattice.Form1SupNorm
@@ -2784,6 +2787,7 @@ public import CoreLean.WilsonLoop.Lattice.ResampleProd
 public import CoreLean.WilsonLoop.Lattice.RootedForest
 public import CoreLean.WilsonLoop.Lattice.RootedForestSlice
 public import CoreLean.WilsonLoop.Lattice.ShellTree
+public import CoreLean.WilsonLoop.Lattice.SiteBoundary
 public import CoreLean.WilsonLoop.Lattice.SitePeriodic
 public import CoreLean.WilsonLoop.Lattice.Slice
 public import CoreLean.WilsonLoop.Lattice.SliceGauge

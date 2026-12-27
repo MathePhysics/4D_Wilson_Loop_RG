@@ -751,11 +751,12 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @exists_hasPairData
   have _ := @Label.exists_isChainCut
   have _ := @exists_hasLieValuedAverages
-  have _ := @Label.RChoice.ChainHyp.retainedSecondProjectedGreen_chainCutSource
   -- the lift of the data of the source (def:chain-fields), a right inverse of the averages
   have _ := @SequenceOperators.exists_hasBondLift
   have _ := @RelativeAverage.norm_inverse_faceMean_le_of_norm_sub_le
   have _ := @RelativeAverage.faceLift_gauge
+  have _ := @RelativeAverage.faceLift_gauge_of_meanDomainAt
+  have _ := @RelativeAverage.isTransCovariantAt_of_norm_Ad_le
   -- at `U = 1` it is the face spread, with bonds at which the averages do not vanish on the lift
   have _ := @MultiscaleAverages.spreadStep_single
   have _ := @SequenceOperators.bondLift_one
@@ -765,7 +766,6 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- of the bilinear form, read by the lift
   have _ := @SequenceOperators.exists_hasLieValuedBondLift
   have _ := @SequenceOperators.bondLiftAdjoint_eq_of_eq_QseqStar
-  have _ := @SequenceOperators.bondLiftAdjoint_eq_transpose_dirichletH0
   -- lem:third-link-identity: `U_{1,2}` at the sequence of the label, and the support of the
   -- constraint field `𝔟^{(0)}_{1,2}`
   have _ := @Label.RChoice.ChainHyp.principalConstraintField_label_eq_zero
@@ -842,6 +842,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- the same with the hypotheses of the chain at the fields in the gauge of the boxes, as far as
   -- they depend on it, and the conclusion at the fields of the term
   have _ := @Label.RChoice.exists_chainConfig_gauge_eq
+  -- the third field at the new background is that of lem:third-link-identity (the last sentence of
+  -- lem:cut-source), with the source `𝔧` in the fixed point, and the fixed point exists
+  have _ := @Label.RChoice.ChainHyp.thirdLinkForm_eq_solution_chainLiftSource
+  have _ := @Label.RChoice.ChainHyp.exists_isFixedPointPair_chainCutField
   -- the data of the label in the components are those of the recursion of def:label-data
   have _ := @Label.ChainCentre.HasLabelData.exists_arguments
   -- the members of the chain on a domain (prop:chain-domains), the regular data of the links: the

@@ -43,6 +43,8 @@ factors at `c_-` and `c_+` vanish on it; hence `Q(V)` and `Q^{pl}(V)` agree on i
 * `CoreLean.RelativeAverage.faceLift_gauge`: `𝓛` is covariant under the gauge transformations for
   which the transports are; `CoreLean.RelativeAverage.faceLift_gauge_of_meanDomainAt`: in
   particular under those with unitary values, on the domain of the mean.
+* `CoreLean.RelativeAverage.isTransCovariantAt_of_norm_Ad_le`: the transports are covariant under
+  the complex gauge transformations with `‖Ad_{u(y)} X‖ ≤ 2‖X‖`, at small relative exponents.
 * `CoreLean.RelativeAverage.exists_norm_faceMean_sub_le`: `Q^{pl}(V)𝓛⁰` is within `1/2` of the
   identity for `V = e^{iA'}U` with `U` unitary, with small plaquettes on the two blocks, and `A'`
   a small form of matrices.
@@ -319,7 +321,7 @@ section Gauge
 `𝐕^u(y, x) = u(y) 𝐕(y, x) u(x)⁻¹` for every point `x` of the block.  The mean transports have this
 where the relative exponents lie in the domain of the mean and `u(y)` is unitary
 (`isTransCovariantAt_of_meanDomainAt`), and for `u(y)` near the unitary matrices at small exponents
-(Core, `prop:relative-average`(ii), `lem:group-mean`; upstream's `trans_gauge`). -/
+(`isTransCovariantAt_of_norm_Ad_le`; Core, `prop:relative-average`(ii), `lem:group-mean`). -/
 def IsTransCovariantAt (V : Config N n) (u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ) (y : Site n)
     (h : ℕ) : Prop :=
   ∀ x, trans (V.gauge u) y h x = u y * trans V y h x * (u (ofs y (offP h x)))⁻¹
@@ -332,6 +334,14 @@ theorem isTransCovariantAt_of_meanDomainAt {V : Config N n}
       unitaryGroup (Fin N) ℂ)
     (hρ : ρ ≤ 1 / 1024) (hV : ∀ x, MeanDomainAt V y h x ρ) : IsTransCovariantAt V u y h :=
   fun x ↦ trans_gauge_of_meanDomainAt hu hρ (hV x)
+
+/-- **The transports are covariant under a complex gauge transformation** (Core,
+`prop:relative-average`(ii)), if the relative exponents are small and `Ad_{u(y)}` at most doubles
+the norm, as it does for `u(y)` near the unitary matrices (upstream's `trans_gauge`). -/
+theorem isTransCovariantAt_of_norm_Ad_le {V : Config N n}
+    {u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hu : ∀ X : Mat, ‖Ad (u y) X‖ ≤ 2 * ‖X‖)
+    (hV : ∀ x i, ‖expsG V y h x i‖ ≤ 1 / 1024) : IsTransCovariantAt V u y h :=
+  fun x ↦ trans_gauge V u y h x hu (hV x)
 
 section Covariant
 

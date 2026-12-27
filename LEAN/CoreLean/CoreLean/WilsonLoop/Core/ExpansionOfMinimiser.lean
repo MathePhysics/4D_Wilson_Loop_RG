@@ -174,6 +174,24 @@ theorem toLayer_averages_eq_of_mem_fieldsWithData (hRM : 2 * S.L ≤ R * S.L ^ e
     exact absurd (Scales.mem_bondsWithin.2 ⟨this (S.centre_mem_bondCells_left hi b),
       this (S.centre_mem_bondCells_right hi b)⟩) hbW
 
+omit [CompactSpace G.carrier] in
+/-- **The deviation of data continued from a set** `W₁` by data `V₀`: if `V` is at the distance `α`
+from `V₀` at the bonds of the layers in `W₁`, the continued data are at every bond of the layers. -/
+theorem norm_toLayer_piecewise_mul_inv_sub_one_le {V₀ : Data G S} {α : ℝ} (hα : 0 ≤ α)
+    (hdev : ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, b ∈ S.bondsWithin i hi W₁ →
+      ‖(((V i b.1 b.2 * (V₀ i b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ α)
+    (c : LBond D.toSeqDom) :
+    ‖(((Data.piecewise (fun i hi ↦ S.bondsWithin i hi W₁) V V₀).toLayer D c *
+      (V₀.toLayer D c)⁻¹ : GLN) : Mat) - 1‖ ≤ α := by
+  obtain ⟨⟨⟨i, hi⟩, b, hb⟩, rfl⟩ := D.layerBondEquiv.surjective c
+  rw [layerBondEquiv_apply, Data.toLayer_toLBond, Data.toLayer_toLBond]
+  replace hi : i ≤ S.k := Nat.le_of_lt_succ hi
+  by_cases hbW : b ∈ S.bondsWithin i hi W₁
+  · rw [Data.piecewise_apply_of_mem hi hbW]
+    exact hdev i hi b hb hbW
+  · rw [Data.piecewise_apply_of_notMem hi hbW]
+    simpa using hα
+
 /-- The averages of such a field are at the distance `α` from those of `U₀` if the data `V` are. -/
 theorem norm_averages_mul_inv_sub_one_le_of_mem_fieldsWithData {α : ℝ} (hα : 0 ≤ α)
     (hRM : 2 * S.L ≤ R * S.L ^ e) (hW : D.HasCollar W₁)
@@ -184,14 +202,7 @@ theorem norm_averages_mul_inv_sub_one_le_of_mem_fieldsWithData {α : ℝ} (hα :
     (c : LBond D.toSeqDom) : ‖(((Data.averages hr U).toLayer D c *
       ((Data.averages hr U₀).toLayer D c)⁻¹ : GLN) : Mat) - 1‖ ≤ α := by
   rw [toLayer_averages_eq_of_mem_fieldsWithData hRM hW hU hoff]
-  obtain ⟨⟨⟨i, hi⟩, b, hb⟩, rfl⟩ := D.layerBondEquiv.surjective c
-  rw [layerBondEquiv_apply, Data.toLayer_toLBond, Data.toLayer_toLBond]
-  replace hi : i ≤ S.k := Nat.le_of_lt_succ hi
-  by_cases hbW : b ∈ S.bondsWithin i hi W₁
-  · rw [Data.piecewise_apply_of_mem hi hbW]
-    exact hdev i hi b hb hbW
-  · rw [Data.piecewise_apply_of_notMem hi hbW]
-    simpa using hα
+  exact norm_toLayer_piecewise_mul_inv_sub_one_le hα hdev c
 
 end Averages
 

@@ -5,6 +5,7 @@ public import CoreLean.RetainedUnitCircSum
 public import CoreLean.WilsonLoop.Core.MovedLevelsOnBlocks
 public import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
 public import CoreLean.WilsonLoop.Lattice.ConfigCastMove
+public import CoreLean.WilsonLoop.Lattice.Form1RestrictOnValues
 
 /-!
 # The averages of a field moved by a form with values in `𝔤ᶜ`
@@ -13,10 +14,6 @@ The forms `A'_l` of the averages `M^l(e^{iX}U) = e^{iA'_l}U_l` of Core `prop:rel
 (`Continuum Limit Drafts/BALABAN_CORE.tex`) have values in `𝔤ᶜ` if `X` has (`lem:real-points`).
 This file reads this on the two blocks of the level `l` of a bond of `T^{(l+1)}`, for a form `X`
 which is small with values in `𝔤ᶜ` in the blocks of the fine lattice below the bond only.
-
-## Main definitions
-
-* `CoreLean.Form1.cutOff`: the cut-off of a form to a set of bonds.
 
 ## Main statements
 
@@ -49,37 +46,9 @@ local notation "logM" => fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ ↦ LogM (W : Ma
 
 open LatticePaths BlockPaths RelativeAverage RegularAverages LatticeKappa StraightExtension
   BoxGeometry AxialStraightLattice AverageHolo LevelsBridge RetainedRegionalRegularAverages
+open AxialReference (Bm Bp)
 open RetainedUnit (cOf)
 open scoped Matrix.Norms.L2Operator
-
-/-! ### The cut-off of a form -/
-
-namespace Form1
-
-variable {n : ℕ} {P : Fin 4 → Site n → Prop} {A : Form1 N n}
-
-open Classical in
-/-- **The cut-off of a form** to a set of bonds: `A` on the bonds of `P`, and `0` off them. -/
-def cutOff (P : Fin 4 → Site n → Prop) (A : Form1 N n) : Form1 N n :=
-  fun ν z ↦ if P ν z then A ν z else 0
-
-theorem cutOff_of_pos {ν : Fin 4} {z : Site n} (h : P ν z) : cutOff P A ν z = A ν z :=
-  ite_eq_left h
-
-/-- The cut-off of a form has the property `p` of its values on `P` everywhere, if `0` has it. -/
-theorem cutOff_mem {p : Matrix (Fin N) (Fin N) ℂ → Prop} (h0 : p 0)
-    (hA : ∀ ν z, P ν z → p (A ν z)) (ν : Fin 4) (z : Site n) : p (cutOff P A ν z) := by
-  unfold cutOff
-  split_ifs with h
-  exacts [hA ν z h, h0]
-
-/-- The cut-off of a form is bounded by the bound of the form on `P`. -/
-theorem norm_cutOff_le [NeZero n] {t : ℝ} (ht : 0 ≤ t) (hA : ∀ ν z, P ν z → ‖A ν z‖ ≤ t) :
-    ‖cutOff P A‖ ≤ t :=
-  (pi_norm_le_iff_of_nonneg ht).2 fun ν ↦ (pi_norm_le_iff_of_nonneg ht).2
-    (cutOff_mem (p := (‖·‖ ≤ t)) (by simpa using ht) hA ν)
-
-end Form1
 
 namespace MultiscaleAverages
 
@@ -134,8 +103,8 @@ private theorem exists_Mpow_moveC_eq_lieC_of_forall [NeZero N] (G : GaugeGroup N
   let P (ρ : Fin 4) (w : Site (nn h m k 0)) : Prop := ∃ x, Rg h l ν 0 x ∧
     Rg h l ν 0 (x + Pi.single ρ 1) ∧ img h (baseOf h m k (cOf h m k z) l 0) 0 x = w
   let Y := Form1.cutOff P X
-  have hYX (ρ w) (hw : P ρ w) : Y ρ w = X ρ w := Form1.cutOff_of_pos hw
-  have hYl : ∀ ρ w, Y ρ w ∈ G.lieC := Form1.cutOff_mem (p := (· ∈ G.lieC))
+  have hYX (ρ w) (hw : P ρ w) : Y ρ w = X ρ w := Form1.cutOff_apply_of_mem hw
+  have hYl : ∀ ρ w, Y ρ w ∈ G.lieC := Form1.cutOff_apply_mem (S := G.lieC)
     ((GaugeGroup.mem_lieCSubmodule (GaugeGroup.lieInput_of_isClosed hG)).1
       (Submodule.zero_mem _)) fun ρ w ⟨x, h0, h1, hx⟩ ↦ hx ▸ hXl ρ x h0 h1
   have hYn : ‖Y‖ < 2 * ε * (((2 * h + 1 : ℕ) : ℝ) ^ l)⁻¹ := by
@@ -282,10 +251,12 @@ theorem exists_Mpow_moveC_eq_on_boxBond_lieC [NeZero N] (G : GaugeGroup N)
     · rw [hi]
       exact hXl ρ (x + x') (hR h0) (by simpa only [add_assoc] using hR h1)
   choose! B hBl hBn hB using key
-  refine ⟨Form1.cutOff (BoxBond (up h m k l y) h κ) B, Form1.cutOff_mem (p := (· ∈ G.lieC))
-    ((GaugeGroup.mem_lieCSubmodule (GaugeGroup.lieInput_of_isClosed hG)).1
-      (Submodule.zero_mem _)) hBl, fun ν z hz ↦ ?_⟩
-  rw [moveC, Form1.cutOff_of_pos hz, hB ν z hz, hchart ν z hz]
+  let P (z : Site (nn h m k l)) : Prop := Bm (up h m k l y) h z ∨ Bp (up h m k l y) h κ z
+  refine ⟨Form1.restrictOn P B,
+    Form1.ValuedIn.restrictOn_apply_mem (S := G.lieC) (fun ν z h0 h1 ↦ hBl ν z ⟨h0, h1⟩)
+      ((GaugeGroup.mem_lieCSubmodule (GaugeGroup.lieInput_of_isClosed hG)).1
+        (Submodule.zero_mem _)), fun ν z hz ↦ ?_⟩
+  rw [moveC, Form1.restrictOn_apply_of_mem (P := P) B hz, hB ν z hz, hchart ν z hz]
   exact ⟨rfl, hBn ν z hz⟩
 
 end MultiscaleAverages
