@@ -29,10 +29,9 @@ these three properties.
 * `CoreLean.WilsonLoop.lieCForm_apply_congr`: the extension by zero reads the function at the bond.
 * `CoreLean.WilsonLoop.linearisedFormC_toLieC`: at a function with values in `𝔤`, the continuation
   is `linearisedForm`.
-* `CoreLean.WilsonLoop.unitLinearising_unitProj_apply_congr`,
-  `CoreLean.WilsonLoop.linearisedFormC_apply_congr`: the value of `B - hD̃(CB)` at a bond `b` reads
-  the form at `b`, and, if `b` is the central bond of a bond `c` of the set, the configuration and
-  the form on the bonds of the two blocks of `c`.
+* `CoreLean.WilsonLoop.linearisedFormC_apply_congr`: the value of the continuation at a bond `b`
+  reads the function at `b`, and, if `b` is the central bond of a bond `c` of the set, the
+  configuration and the function on the bonds of the two blocks of `c`.
 * `CoreLean.WilsonLoop.IsCoordinateSetting.norm_linearisedFormC_le`: `‖B'‖_∞ ≤ 2(1 + 2L³C_ul)‖B̃‖_∞`
   on the polydisc `‖B̃‖_∞ ≤ a_7 / (1 + 2L³C_ul)`.
 * `CoreLean.WilsonLoop.IsCoordinateSetting.analyticOnNhd_linearisedFormC`: the continuation is
@@ -43,9 +42,9 @@ these three properties.
 * The real form `linearisedForm` takes a function with values in `𝔤` (`LieSpace`); the
   continuation takes one with values in the complex subspace `𝔤^c` of the matrices
   (`G.lieCSubmodule hG`), extended by zero by `lieCForm` instead of `lieForm`, and is otherwise the
-  same expression.  The locality is stated for any form (`unitLinearising_unitProj_apply_congr`),
-  so that it serves both; the real case is `linearisedForm_apply_congr`
-  (`Core/UnitAverageLocality.lean`).
+  same expression.  The locality is that of `B - hD̃(CB)` at any form
+  (`unitLinearising_unitProj_apply_congr`, `Core/UnitAverageLocality.lean`), which serves both:
+  the real case is `linearisedForm_apply_congr`.
 * The constant of the bound is the Core's `2` times the bound `1 + 2L³C_ul` of `C`
   (`IsCoordinateSetting.norm_unitProj_le`); the Core bounds `B'` by `2‖CB̃‖_∞`
   (`lem:unit-maps`(iii)), here `7/6` of it (`norm_unitLinearising_sub_le_div_six`).
@@ -110,29 +109,7 @@ theorem linearisedFormC_toLieC (V : Config N (L * m)) (B : S.starBonds → LieSp
 
 section Locality
 
-variable {V V' : Config N (L * m)} {cs : Finset (Fin 4 × Site m)} {σ : Fin 4} {w : Site (L * m)}
-
-variable (r) in
-/-- **Locality of `B - h D̃(CB)` at a form** (Core, `def:unit-average`(iii),
-`prop:unit-linearising`(ii), `lem:unit-maps`(iii); the proof of `lem:remainder-local`, "The
-fluctuation": "the value of `𝔟` at a bond depends on `A` within the distance `2La_n` of the bond
-only, by the locality of `C` and `D̃`"): the value at a bond `b` of the unit lattice of the
-linearising transformation of `C X` reads the form `X` at `b`, and, if `b` is the central bond
-`b_0(c)` of a bond `c ∈ cs`, the configuration and `X` on the bonds of the two blocks of `c`
-(`unitLinearising_apply_congr`, `unitProj_apply_congr`, `unitProj_apply_congr_of_blockPair`). -/
-theorem unitLinearising_unitProj_apply_congr [NeZero m] (hL : Odd L) (hm : 3 ≤ m)
-    {X X' : Form1 N (L * m)}
-    (hV : ∀ c ∈ cs, unitCentralBond L c = (σ, w) →
-      ∀ σ' w', blockPair L c.1 c.2 w' → blockPair L c.1 c.2 (w' + unit _ σ') → V σ' w' = V' σ' w')
-    (hb : X σ w = X' σ w)
-    (hX : ∀ c ∈ cs, unitCentralBond L c = (σ, w) →
-      ∀ σ' w', blockPair L c.1 c.2 w' → blockPair L c.1 c.2 (w' + unit _ σ') →
-        X σ' w' = X' σ' w') :
-    unitLinearising r L V cs (unitProj r L V cs X) σ w =
-      unitLinearising r L V' cs (unitProj r L V' cs X') σ w :=
-  unitLinearising_apply_congr hL (by omega) hV (unitProj_apply_congr hL (by omega) hV hb hX)
-    fun c hc hcb _ _ h₁ h₂ ↦
-      unitProj_apply_congr_of_blockPair hL hm (hV c hc hcb) (hX c hc hcb) h₁ h₂
+variable {V V' : Config N (L * m)} {σ : Fin 4} {w : Site (L * m)}
 
 /-- **Locality of the continuation** (Core, the proof of `lem:remainder-local`, "The
 fluctuation"; `unitLinearising_unitProj_apply_congr`): at a bond `b` of the unit lattice,

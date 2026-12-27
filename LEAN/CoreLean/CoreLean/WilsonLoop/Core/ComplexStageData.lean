@@ -81,10 +81,8 @@ theorem linearisedMove_apply_congr [NeZero m] (hL : Odd L) (hm : 3 ≤ m)
   have hV c (hc : c ∈ cs) σ' w' (h₁ : blockPair L c.1 c.2 w')
       (h₂ : blockPair L c.1 c.2 (w' + unit _ σ')) : V σ' w' = V' σ' w' := h c hc (σ', w') ⟨h₁, h₂⟩
   simp only [linearisedMove, moveC, hb]
-  rw [unitLinearising_apply_congr hL (by omega) (fun c hc _ ↦ hV c hc)
-    (unitProj_apply_congr hL (by omega) (fun c hc _ ↦ hV c hc) rfl fun _ _ _ _ _ _ _ ↦ rfl)
-    fun c hc _ _ _ h₁ h₂ ↦ unitProj_apply_congr_of_blockPair hL hm (hV c hc)
-      (fun _ _ _ _ ↦ rfl) h₁ h₂]
+  rw [unitLinearising_unitProj_apply_congr r hL hm (fun c hc _ ↦ hV c hc) rfl
+    fun _ _ _ _ _ _ _ ↦ rfl]
 
 /-- **At a gauge field and a form with values in `𝔤` the move is the field `Ψ`** of the coordinates
 (Core, `eq:fluctuation-coordinates`, `eq:label-data`): `e^{iB'(B̃)} V` on `𝖻'`, completed by `V`,
