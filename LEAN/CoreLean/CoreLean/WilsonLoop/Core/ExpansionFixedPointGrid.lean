@@ -181,23 +181,24 @@ theorem RetainedCriticalSupportedBackgroundAt.hasFixedPointFamily
     HasFixedPointFamily S hG ΩD V₀ U ρ b a := by
   have hBd0 : 0 ≤ Bd := zero_le_one.trans hBd
   obtain ⟨D, F₀, F₁, hfix, hconcl, -⟩ := h.reconstructions
-  obtain ⟨hH₀, hGJ, hGΔ⟩ := h.landauFieldNorm_operators_le hΩ hm hRM hα hrate hθ hBd
+  have hGJ := h.landauFieldNorm_projectedGreen_current_le hΩ hm hRM
   obtain ⟨_, _, _, _, hop⟩ := h.operators
   have hAlg' := hAlg (retained_critical_supported_green_data hG ΩD U _ hΩ hm hRM
     (fun μ x hx ↦ (truncD_of_mem hx).symm) hop)
   have hpot := (hfix.functional_and_potentials hκ (by linarith) hAlg'.units hAlg'.currentClauses hU
     zero_le_one hc₁ hC₃ hrem).2.1
-  obtain ⟨Φ, hΦ⟩ := hfix.exists_isFixedPointPair hpot ha ha₄ har fun B _ ↦ (hGΔ B).trans (by
-    have := mul_le_mul_of_nonneg_right h₅
-      (landauFieldNorm_nonneg U (fun _ ↦ 1) (fun _ ↦ zero_le_one) B)
-    linarith)
+  obtain ⟨Φ, hΦ⟩ := hfix.exists_isFixedPointPair hpot ha ha₄ har fun B _ ↦
+    (h.landauFieldNorm_projectedGreen_delta2_le hΩ hm hRM hα hrate hθ hBd0 B).trans (by
+      have := mul_le_mul_of_nonneg_right h₅
+        (landauFieldNorm_nonneg U (fun _ ↦ 1) (fun _ ↦ zero_le_one) B)
+      linarith)
   have hfam : IsExpansionFamilyOn S hG ΩD V₀ U ρ b
       (retainedSupportedComparisonSolution hG ΩD U V₀ D F₀) :=
     isExpansionFamilyOn_retainedSupportedComparisonSolution hfix hconcl hCh hCcf
       (fun B hB ↦ hLie B hB.le) hBd0 hB₅ hρ (h₁.trans (by linarith)) h₂ h₃
   have hH (B) (hB : B ∈ rowPolydiscC G (LBond S) ρ) : landauFieldNorm U (fun _ ↦ 1)
       (dirichletH0 hG ΩD U (retainedBackgroundConstraint V₀ B)) ≤ a :=
-    (hH₀ _).trans <| (mul_le_mul_of_nonneg_left
+    (h.landauFieldNorm_dirichletH0_le hΩ hm hRM hθ hBd _).trans <| (mul_le_mul_of_nonneg_left
       ((retained_supported_principal_row_norm ΩD V₀ hCcf hCh B
         (hB.2.trans hρ.le)).trans (mul_le_mul_of_nonneg_left hB.2 hCcf)) hBd0).trans h₁
   have hsol (B) (hB : B ∈ rowPolydiscC G (LBond S) ρ) :=
