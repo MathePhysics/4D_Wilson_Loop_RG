@@ -167,10 +167,12 @@ theorem MinimiserConstants.TwoMinimisersComparison.exists_isLastTestsConstants (
   obtain ⟨c₂, -, hb', hbp⟩ := hplaq a ha
   have hc₂ := hb'.pos
   -- the number `c`
-  have ev (x : ℝ) {b : ℝ} (hb : 0 < b) := eventually_const_mul_le_nhdsGT_zero x hb
   obtain ⟨c, hc, h₁, h₂, h₃, h₄⟩ :=
-    ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <| (ev 1 hc₁).and <| (ev 1 hc₂).and <|
-      (ev (5 * B₈) (by positivity : 0 < 2 * a)).and (ev (2 * (1 + C₀)) hs₀)).exists
+    ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <|
+      (eventually_const_mul_le_nhdsGT_zero 1 hc₁).and <|
+      (eventually_const_mul_le_nhdsGT_zero 1 hc₂).and <|
+      (eventually_const_mul_le_nhdsGT_zero (5 * B₈) (by positivity : 0 < 2 * a)).and
+      (eventually_const_mul_le_nhdsGT_zero (2 * (1 + C₀)) hs₀)).exists
   rw [one_mul] at h₁ h₂
   refine ⟨c, hc, ?_⟩
   intro S hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hnum hκ hPa hsm R W hφ hbox

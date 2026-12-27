@@ -153,7 +153,6 @@ theorem HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_le (hL28 : 28 �
     have := Q.Cs_pos; have := Q.aCirc_pos; positivity
   have ha₁v := K.a₁v_pos
   have hL₀ : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
-  have ev (c : ℝ) {b : ℝ} (hb : 0 < b) := eventually_const_mul_le_nhdsGT_zero c hb
   set D := 1 + C₁ + Cs * K.B₃ with hD
   refine ⟨min (min a₁ a₂) (min (K.a₁v / 2) (c₃ / (2 * K.B₃))), min δ₁ (Q.δ₂ / (4 * L)),
     K.B₃ * B₈ + 60 * Q.Cc * D + 10 * Q.Cc * A + 1, by positivity, by positivity,
@@ -165,9 +164,13 @@ theorem HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_le (hL28 : 28 �
   obtain ⟨c₄, hc₄, Href⟩ := Href a ha
   obtain ⟨c, hc₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ :=
     ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <|
-      (ev 1 hcX).and <| (ev 1 hc₄).and <| (ev (2 * (1 + C₁)) hs₀).and <|
-      (ev B₈ (by positivity : 0 < 2 * a)).and <| (ev 1 hc₃).and <| (ev A hQs).and <|
-      (ev (2 * C₁) (by positivity : 0 < Cs * (K.B₃ * a)))).exists
+      (eventually_const_mul_le_nhdsGT_zero 1 hcX).and <|
+      (eventually_const_mul_le_nhdsGT_zero 1 hc₄).and <|
+      (eventually_const_mul_le_nhdsGT_zero (2 * (1 + C₁)) hs₀).and <|
+      (eventually_const_mul_le_nhdsGT_zero B₈ (by positivity : 0 < 2 * a)).and <|
+      (eventually_const_mul_le_nhdsGT_zero 1 hc₃).and <|
+      (eventually_const_mul_le_nhdsGT_zero A hQs).and <|
+      (eventually_const_mul_le_nhdsGT_zero (2 * C₁) (by positivity : 0 < Cs * (K.B₃ * a)))).exists
   rw [one_mul] at h₁ h₂ h₅
   refine ⟨min c₁ c₂, c, lt_min hc₁ hc₂, (min_le_left _ _).trans hle, hc₀, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε h16 h5 hsize R V F B' B hF

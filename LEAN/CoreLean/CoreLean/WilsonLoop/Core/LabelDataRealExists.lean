@@ -158,11 +158,12 @@ theorem HasSupportMovedMinimiser.exists_lastStageReference_of_isRealFields (hL28
   have hB₃ := K.B₃_pos
   have hB₈ : 0 < B₈ := zero_lt_one.trans_le hc.one_le
   have hA₀ : 0 < A := zero_lt_one.trans_le hA
-  have ev (c : ℝ) {b : ℝ} (hb : 0 < b) := eventually_const_mul_le_nhdsGT_zero c hb
   obtain ⟨c, hc₀, h₁, h₂, h₃, h₄⟩ :=
     ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <|
-      (ev (K.B₃ * B₈) hc₂).and <| (ev 1 hc₂).and <|
-      (ev (A * (K.B₃ * B₈ + 1)) (by positivity : 0 < 2 * a)).and (ev (4 * (1 + C₀)) ha)).exists
+      (eventually_const_mul_le_nhdsGT_zero (K.B₃ * B₈) hc₂).and <|
+      (eventually_const_mul_le_nhdsGT_zero 1 hc₂).and <|
+      (eventually_const_mul_le_nhdsGT_zero (A * (K.B₃ * B₈ + 1)) (by positivity : 0 < 2 * a)).and
+      (eventually_const_mul_le_nhdsGT_zero (4 * (1 + C₀)) ha)).exists
   refine ⟨c, hc₀, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε h16 h5 h7 hδ R V F B' B hF
   obtain ⟨href, H⟩ := H C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX ε hε h16 h5 V hF.plaqSmallOn R
@@ -286,12 +287,16 @@ theorem HasSupportMovedMinimiser.exists_realLabelData (hK : K.IsMinimalOrbit hr 
   obtain ⟨haa₁, haa₂, haa₃⟩ := haa
   rw [le_div_iff₀ (by positivity)] at haa₃
   obtain ⟨c₂, hc₂, Hlast⟩ := Hlast a ha
-  have ev (c : ℝ) {b : ℝ} (hb : 0 < b) := eventually_const_mul_le_nhdsGT_zero c hb
   obtain ⟨cX, hcX, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩ :=
     ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <|
-      (ev 1 hc₂).and <| (ev 1 hs₀).and <| (ev C₀ hs₀).and <|
-      (ev B₈ (by positivity : 0 < 2 * a)).and <| (ev 1 hc₁).and <| (ev A hQs).and <|
-      (ev CX hc₁).and (ev (2 * CX + 4 * A) (by positivity : 0 < 2 * a))).exists
+      (eventually_const_mul_le_nhdsGT_zero 1 hc₂).and <|
+      (eventually_const_mul_le_nhdsGT_zero 1 hs₀).and <|
+      (eventually_const_mul_le_nhdsGT_zero C₀ hs₀).and <|
+      (eventually_const_mul_le_nhdsGT_zero B₈ (by positivity : 0 < 2 * a)).and <|
+      (eventually_const_mul_le_nhdsGT_zero 1 hc₁).and <|
+      (eventually_const_mul_le_nhdsGT_zero A hQs).and <|
+      (eventually_const_mul_le_nhdsGT_zero CX hc₁).and
+      (eventually_const_mul_le_nhdsGT_zero (2 * CX + 4 * A) (by positivity : 0 < 2 * a))).exists
   rw [one_mul] at h₁ h₂ h₅
   refine ⟨c₁₀', cX, hc₁₀', hle, hcX, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε h16 h5 hsize R V F B' B hF

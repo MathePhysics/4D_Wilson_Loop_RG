@@ -359,19 +359,6 @@ namespace WilsonLoop
 
 /-! ### The averages from the fine lattice -/
 
-namespace GField
-
-variable {G : GaugeGroup N} {n n' : ℕ} [NeZero n]
-
-/-- Transporting a gauge transform along an equality of sizes. -/
-theorem cast_gauge (h : n = n') (V : GField G n) (u : Site n → G.carrier) :
-    (V.gauge u).cast h = (V.cast h).gauge fun x ↦ u fun μ ↦ ((x μ).val : ZMod n) := by
-  subst h
-  refine congrArg V.gauge (funext fun x ↦ congrArg u (funext fun μ ↦ ?_))
-  exact (ZMod.natCast_zmod_val (x μ)).symm
-
-end GField
-
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (S : Scales) (hr : G.IsLogRadius r)
 
 /-- **`lem:average`(iii) for the averages of the fine lattice**: `M^j(V^u) = M^j(V)^{u_j}`, where
@@ -382,7 +369,9 @@ theorem fieldAverage_gauge (j : ℕ) (hj : j ≤ S.k) (V : GField G S.size)
       (fieldAverage S hr j hj V).gauge fun y ↦ u ((S.cells j hj).centre y) := by
   unfold fieldAverage
   rw [GField.cast_gauge, averagePow_gauge]
-  refine congrArg _ (funext fun y ↦ congrArg u (funext fun μ ↦ ?_))
+  refine congrArg _ (funext fun y ↦ congrArg u ?_)
+  rw [Site.cast_eq_natCast_val]
+  funext μ
   change ((coarseIncl S.L j y μ).val : ZMod S.size) = ((S.L ^ j * (y μ).val : ℕ) : ZMod S.size)
   rw [coarseIncl_apply, ZMod.val_natCast, ← S.fineSize_cellNum (by omega), ZMod.natCast_mod]
 

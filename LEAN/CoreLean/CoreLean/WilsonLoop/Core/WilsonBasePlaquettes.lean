@@ -306,14 +306,14 @@ theorem HasSupportMovedMinimiser.exists_lastStageReference_realLabelConfig
   have hB₃ := K.B₃_pos
   have hB₈ : 0 < B₈ := zero_lt_one.trans_le hc.one_le
   have hCs : 0 < Cs := zero_lt_one.trans_le hs.one_le
-  have ev (c : ℝ) {b : ℝ} (hb : 0 < b) := eventually_const_mul_le_nhdsGT_zero c hb
   refine ⟨min a₀ a₁, δ, C₀, lt_min ha₀ ha₁, hδ, hC₀, fun a ha haa ↦ ?_⟩
   obtain ⟨haa₀, haa₁⟩ := le_min_iff.1 haa
   obtain ⟨c', cX, hc', hle, hcX, H⟩ := H a ha haa₀
   obtain ⟨c, hc₀, h₁, h₂, h₃⟩ :=
     ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <|
-      (ev (5 * B₈) (by positivity : 0 < 2 * a)).and <|
-      (ev (10 * C₀) (by positivity : 0 < Cs * (K.B₃ * a))).and (ev (5 * C₀) hs₀)).exists
+      (eventually_const_mul_le_nhdsGT_zero (5 * B₈) (by positivity : 0 < 2 * a)).and <|
+      (eventually_const_mul_le_nhdsGT_zero (10 * C₀) (by positivity : 0 < Cs * (K.B₃ * a))).and
+      (eventually_const_mul_le_nhdsGT_zero (5 * C₀) hs₀)).exists
   refine ⟨min c' c, min cX s, lt_min hc' hc₀,
     (min_le_left _ _).trans hle, by positivity, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε h16 h5 hsize R V V' B' B hreal

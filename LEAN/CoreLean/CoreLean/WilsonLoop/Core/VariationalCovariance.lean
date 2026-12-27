@@ -157,7 +157,9 @@ theorem background_gauge (V : Data G S) (u : Site S.size → G.carrier) :
     (V.gauge u).background = V.background.gauge u := by
   unfold background
   rw [gauge_apply_of_le _ _ (Nat.zero_le _), GField.cast_gauge]
-  refine congrArg _ (funext fun x ↦ congrArg u (funext fun μ ↦ ?_))
+  refine congrArg _ (funext fun x ↦ congrArg u ?_)
+  rw [Site.cast_eq_natCast_val]
+  funext μ
   have h : (x μ).val < S.cellNum 0 := by rw [S.cellNum_zero]; exact (x μ).val_lt
   change ((S.L ^ 0 * (((x μ).val : ZMod (S.cellNum 0))).val : ℕ) : ZMod S.size) = x μ
   rw [pow_zero, one_mul, ZMod.val_natCast, Nat.mod_eq_of_lt h, ZMod.natCast_zmod_val]
@@ -192,9 +194,7 @@ theorem stepAverage_gauge_scaleSite {G : GaugeGroup N} [CompactSpace G.carrier] 
     stepAverage S hr j hj (V.gauge u) = (stepAverage S hr j hj V).gauge fun y ↦
       u ((scaleSite S.L y).cast (S.L_mul_cellNum_succ (by omega))) := by
   rw [stepAverage, stepAverage, GField.cast_gauge, blockAverage_gauge]
-  congr 1
-  funext y
-  rw [Function.comp_apply, Site.cast_eq_natCast_val]
+  rfl
 
 /-- **The average `M` from `T^{(j)}` to `T^{(j+1)}` is gauge covariant** (`lem:average`(iii)):
 for a gauge transformation `u` of the fine lattice acting through the centres of the cells,
@@ -228,9 +228,8 @@ theorem dataPlaqField_gauge (V : Data G S) (u : Site S.size → G.carrier) :
     split_ifs
     · rw [Data.gauge_apply_of_le V u hi]
       rfl
-    · rw [Data.gauge_apply_of_le V u (by omega), GField.cast_gauge, blockAverage_gauge]
-      simp only [GField.gauge, Function.comp_apply]
-      rw [centre_scaleSite i hi, centre_scaleSite i hi]
+    · rw [Data.gauge_apply_of_le V u (by omega)]
+      exact congrFun (congrFun (stepAverage_gauge hr S i hi (V i) u) μ) y
 
 /-- The regularity of data is gauge invariant. -/
 theorem isRegularData_gauge_iff (V : Data G S) (u : Site S.size → G.carrier) (ε₁ : ℝ) :

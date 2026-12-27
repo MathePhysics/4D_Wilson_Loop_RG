@@ -24,6 +24,7 @@ This file transports gauge fields along such equalities; `CoreLean.Config.cast`
 * `CoreLean.WilsonLoop.GField.continuous_cast`: the transport is continuous.
 * `CoreLean.WilsonLoop.GField.cast_apply_eq`, `GField.cast_apply`: the value of a transported
   field at a site is its value at the site transported back.
+* `CoreLean.WilsonLoop.GField.cast_gauge`: transport commutes with gauge transformations.
 * `CoreLean.WilsonLoop.GField.toConfig_cast`: the configuration of a transported field is the
   transported configuration.
 
@@ -91,6 +92,13 @@ theorem cast_apply [NeZero n] (h : n = n') (V : GField G n) (μ : Fin 4) (x : Si
     V.cast h μ x = V μ fun σ ↦ ((x σ).val : ZMod n) := by
   subst h
   simp only [cast_rfl, ZMod.natCast_zmod_val]
+
+/-- Transport commutes with the gauge action (Core, `lem:average`(iii)).
+The gauge transformation is evaluated at the site transported back, as in `Config.cast_gauge`. -/
+theorem cast_gauge (h : n = n') (V : GField G n) (u : Site n → G.carrier) :
+    (V.gauge u).cast h = (V.cast h).gauge fun y ↦ u (y.cast h.symm) := by
+  subst h
+  rfl
 
 /-- The configuration of a transported gauge field is the transported configuration. -/
 @[simp]

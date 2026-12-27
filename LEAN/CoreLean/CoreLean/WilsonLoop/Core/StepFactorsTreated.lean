@@ -233,6 +233,8 @@ theorem exceptedTest_zero {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).
           ¬ Disjoint (cubeSupport C _ (hm.trans ℓ.ord_le) c 4) (ℓ.oldNbhd X (P.oldOrder n) 1)) := by
   simp only [exceptedTest, true_and]
 
+/-- The product of the test factors of the excepted cubes in Core `prop:preparatory`
+lies in `[0, 1]`, including the empty product at later stages. -/
 theorem exceptedTest_mem_Icc {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
     {𝔫 : StageNumbers C G} {m : ℕ} (hm : P.oldOrder n + m ≤ n) (T : Finset (Site C.size))
     (V : GField G (C.cellNum (P.oldOrder n + m))) :

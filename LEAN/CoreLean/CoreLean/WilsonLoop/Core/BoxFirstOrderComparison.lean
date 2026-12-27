@@ -418,10 +418,11 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_sub_le
   have hCc := Q.Cc_nonneg
   have hδ₂ := Q.δ₂_pos
   have hCr₀ : 0 < Cr := by linarith
-  have ev (c : ℝ) {x : ℝ} (hx : 0 < x) := eventually_const_mul_le_nhdsGT_zero c hx
   obtain ⟨ε₀, hε₀, h₁, h₂, h₃⟩ :=
     ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <|
-      (ev 1 hc₁).and <| (ev (Cr / 2) ha₀).and <| ev (Cs * (K.B₃ * Cr) / 2) hs₀).exists
+      (eventually_const_mul_le_nhdsGT_zero 1 hc₁).and <|
+      (eventually_const_mul_le_nhdsGT_zero (Cr / 2) ha₀).and <|
+      eventually_const_mul_le_nhdsGT_zero (Cs * (K.B₃ * Cr) / 2) hs₀).exists
   refine ⟨ε₀, (80 * Q.Cc * Cs * (K.B₃ * Cr) ^ 2 + 2 * C₁) * (12 * (100 * (L : ℝ) ^ 2) ^ 4), hε₀,
     by positivity, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX ε hε hεε₀ V₁ V₂ U₁ U₂ hV₁ hV₂ hV hU₁ hU₂ B' δ hδ hB'

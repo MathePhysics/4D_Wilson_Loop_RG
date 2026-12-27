@@ -303,12 +303,15 @@ theorem HasSupportMovedMinimiser.exists_lastStage_of_boxFactor_ne_zero (hL28 : 2
   have hB₈ : 0 < B₈ := zero_lt_one.trans_le hc.one_le
   have hA₀ : 0 < A := zero_lt_one.trans_le hA
   refine ⟨5 * C₁, by positivity, fun a ha ↦ ?_⟩
-  have ev (c : ℝ) {b : ℝ} (hb : 0 < b) := eventually_const_mul_le_nhdsGT_zero c hb
   obtain ⟨c, hc₀, h₁, h₂, h₃, h₄, h₅, h₆⟩ :=
-    ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <| (ev 1 hc₁).and <|
-      (ev 1 hr.pos).and <| (ev (5 * (K.B₃ * B₈)) hc₂).and <| (ev 1 hc₂).and <|
-      (ev (A * (5 * (K.B₃ * B₈) + 1)) (by positivity : 0 < 2 * a)).and
-      (ev (4 * (1 + 5 * C₁)) ha)).exists
+    ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <|
+      (eventually_const_mul_le_nhdsGT_zero 1 hc₁).and <|
+      (eventually_const_mul_le_nhdsGT_zero 1 hr.pos).and <|
+      (eventually_const_mul_le_nhdsGT_zero (5 * (K.B₃ * B₈)) hc₂).and <|
+      (eventually_const_mul_le_nhdsGT_zero 1 hc₂).and <|
+      (eventually_const_mul_le_nhdsGT_zero (A * (5 * (K.B₃ * B₈) + 1))
+        (by positivity : 0 < 2 * a)).and
+      (eventually_const_mul_le_nhdsGT_zero (4 * (1 + 5 * C₁)) ha)).exists
   rw [one_mul] at h₁ h₂ h₄
   refine ⟨c, hc₀, h₁.trans hc₁', ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 hκ₀ hκ n ℓ P X hX hPa hR hεh ε hε hεn h16 h5 hδ R W V' hφ hbox hV'

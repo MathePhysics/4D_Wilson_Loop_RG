@@ -212,15 +212,17 @@ theorem MinimiserConstants.exists_forall_isLastStageSmall {r : ℝ} {L : ℕ}
   have hCs : 0 < Cs := zero_lt_one.trans_le hs.one_le
   have hroom : 0 < 8 * Q.Cs * K.B₃ * Q.aCirc := by
     have := Q.Cs_pos; have := Q.aCirc_pos; positivity
-  have ev (c : ℝ) {b : ℝ} (hb : 0 < b) := eventually_const_mul_le_nhdsGT_zero c hb
   obtain ⟨a₀, ha₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ :=
     ((eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))).and <|
-      (ev (2 * K.B₃) (twoMinimisersThreshold_pos (N := N))).and <|
-      (ev ((L : ℝ) ^ 2 * (2 * K.B₃)) (regAvgSmallConst_pos (G := G) hr₀ K.L_pos)).and <|
-      (ev (2 * ((L : ℝ) ^ 2 * (2 * K.B₃))) (K.εStar_pos Kd eMc)).and <|
-      (ev 2 K.a₁v_pos).and <| (ev (2 * K.B₃) hs.pos).and <|
-      (ev (4 * (Cs * K.B₃)) hr₀).and
-      (ev (8 * (Cs * K.B₃)) hroom)).exists
+      (eventually_const_mul_le_nhdsGT_zero (2 * K.B₃) (twoMinimisersThreshold_pos (N := N))).and <|
+      (eventually_const_mul_le_nhdsGT_zero ((L : ℝ) ^ 2 * (2 * K.B₃))
+        (regAvgSmallConst_pos (G := G) hr₀ K.L_pos)).and <|
+      (eventually_const_mul_le_nhdsGT_zero (2 * ((L : ℝ) ^ 2 * (2 * K.B₃)))
+        (K.εStar_pos Kd eMc)).and <|
+      (eventually_const_mul_le_nhdsGT_zero 2 K.a₁v_pos).and <|
+      (eventually_const_mul_le_nhdsGT_zero (2 * K.B₃) hs.pos).and <|
+      (eventually_const_mul_le_nhdsGT_zero (4 * (Cs * K.B₃)) hr₀).and
+      (eventually_const_mul_le_nhdsGT_zero (8 * (Cs * K.B₃)) hroom)).exists
   refine ⟨a₀, min (r / 8) (8 * Q.Cs * K.B₃ * Q.aCirc / 14), ha₀, by positivity, ?_⟩
   intro a α δ ϑ ha haa hα hδ hϑ
   obtain ⟨hδr, hδq⟩ := le_min_iff.1 hδ
