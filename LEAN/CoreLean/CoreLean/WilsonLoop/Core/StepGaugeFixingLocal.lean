@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BallCubes
 public import CoreLean.WilsonLoop.Core.CellCentreBall
-public import CoreLean.WilsonLoop.Core.MovedFieldBlocks
+public import CoreLean.WilsonLoop.Core.StepGaugeFixingPoints
 public import CoreLean.WilsonLoop.Core.StepLocalTerms
 
 /-!
@@ -373,12 +373,15 @@ in `M`.
    (`DomainSeq.IsStepCoordinateSetting.cast_Bprime_eq_linearisedForm`) and the moved field is
    upstream's on the blocks `B(L y)`, `y ∈ Γ_{n+1}`
    (`DomainSeq.IsStepCoordinateSetting.stepMovedField_cast_apply_eq_Psi`).
-4. *The functions.*  Upstream has the functions of the points, `CoreLean.WalkFamilies.gaugeY` with
+4. *The functions.*  Upstream has the functions of the points, `CoreLean.RetainedUnit.gaugeY` with
    `sum_gaugeY` (`RemLocalFamilies.lean`), with their holomorphy and the bound `3 (2h + 1)⁴`
    (uniform in `M`) at a background admissible on a set containing the ball about `y`
    (`gaugeY_Y`, `RemGaugeY.lean`, sorry-free), and their locality (`gaugeYW_local`).
-5. *The gauge fixing.*  They meet the gauge fixing of a step through
-   `gaugeFix_averaged_eq_gaugeFixingFunction` (`GaugeFixingBridge.lean`).
+5. *The gauge fixing.*  The functions `G_y = DomainSeq.stepGaugeFixingPointTerm σ 1 y` (upstream's
+   `gaugeY` at `X = A` on `𝖻^*`, zero elsewhere) sum at real `A` to the gauge fixing of the step
+   (`DomainSeq.IsStepSetting.sum_stepGaugeFixingPointTerm`), through
+   `gaugeFix_eq_gaugeFixingFunction_of_eqOn` (`GaugeFixingBridge.lean`): the transports of
+   `σ.Vref` from the points of `Γ_{n+1}` are `1` and the moved field is `Ψ` on their blocks.
 
 Upstream's `CoreLean.WalkFamilies.remainder_local` (`RemLocalWrap.lean`) does not give this
 statement: it concludes the post-`T₂` functions of the walk sequences and assumes the reality of
@@ -401,6 +404,8 @@ theorem exists_stepGaugeFixingPointTerms [ConnectedSpace G.carrier] (hG : G.LieI
   -- upstream's `Ψ` on the blocks of `Γ_{n+1}`.
   have _ := @DomainSeq.IsStepCoordinateSetting.cast_Bprime_eq_linearisedForm
   have _ := @DomainSeq.IsStepCoordinateSetting.stepMovedField_cast_apply_eq_Psi
+  -- Step 5 of the route: the functions of the points sum to the gauge fixing at real `A`.
+  have _ := @DomainSeq.IsStepSetting.sum_stepGaugeFixingPointTerm
   sorry
 
 /-- **The gauge fixing as a sum of local functions** (Balaban Core, the proof of
