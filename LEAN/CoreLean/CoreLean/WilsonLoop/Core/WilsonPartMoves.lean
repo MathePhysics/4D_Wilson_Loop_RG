@@ -19,7 +19,7 @@ moves give the move from `P₀` to `P` (`AreWilsonPartMoves`).
 
 ## The statement against the Core
 
-* The pairs of `𝔈_n(Y; θρ)` enter by their explicit conditions (`IsLayerPairRep`).  That `P₀` is
+* The pairs of `𝔈_n(Y; θρ)` enter by their explicit conditions (`IsWilsonPairOver`).  That `P₀` is
   real is not used, nor its averages.
 * "Defined" is a hypothesis for `c₁` only: the definedness at the two pairs, and the regularity of
   the data of its centre at `U`.  For the other four it is a conclusion.
@@ -34,6 +34,8 @@ moves give the move from `P₀` to `P` (`AreWilsonPartMoves`).
 * `CoreLean.WilsonLoop.IsWilsonPartMoveSmall`: the smallness of the numbers.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.IsWilsonPartCentreAt`: the centres of the body, with that
   of `c₁`.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.IsWilsonPairOver`: a pair over a gauge field, at which `c₁`
+  is defined.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.HasWilsonPartMoves`: the five configurations are defined
   and are smooth moves of their centres.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.AreWilsonPartMoves`: the five configurations at one pair
@@ -91,6 +93,26 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳)
   (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG)
   (f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G)
+
+variable (X) in
+/-- **A pair over the gauge field `U` at which `c₁` is defined** (Core, `lem:wilson-configurations`,
+`def:evaluation-pairs`): the pair `q` on `Y` has the explicit conditions of `𝔈_n(Y; ·)` for the new
+sequence with the base `U` and the bounds `α`, `τ` (`IsLayerPairOver`), and `c₁` is defined at it
+and at the forms `𝐇₁`, `𝐇₂`, `𝐇₃`. -/
+structure IsWilsonPairOver {Y : Finset (Site C.size)} (U : SupportField G Y) (α τ : ℕ → ℝ)
+    (q : PairOn N Y) (H₁ H₂ H₃ : Form1 N C.size) : Prop where
+  /-- The explicit conditions of the pair. -/
+  isLayerPairOver : IsLayerPairOver C G (h𝒳.chainNewSeq hL).Ω n α τ U q
+  /-- The configuration `c₁` is defined. -/
+  defined : h𝒳.IsBodyConfigDefined hL 𝔫 R s X 𝒵 f q.toConfig H₁ H₂ H₃
+
+variable {h𝒳 hL 𝔫 R s 𝒵 f} in
+/-- Larger bounds of the plaquettes and of the forms. -/
+theorem IsWilsonPairOver.mono {Y : Finset (Site C.size)} {U : SupportField G Y} {α τ α' τ' : ℕ → ℝ}
+    {q : PairOn N Y} {H₁ H₂ H₃ : Form1 N C.size}
+    (h : h𝒳.IsWilsonPairOver hL 𝔫 R s X 𝒵 f U α τ q H₁ H₂ H₃) (hα : ∀ i ≤ n, α i ≤ α' i)
+    (hτ : ∀ i ≤ n, τ i ≤ τ' i) : h𝒳.IsWilsonPairOver hL 𝔫 R s X 𝒵 f U α' τ' q H₁ H₂ H₃ :=
+  ⟨h.isLayerPairOver.mono hα hτ, h.defined⟩
 
 /-- **The centres of the body at a gauge field `U`, with that of `c₁`** (Core,
 `lem:wilson-configurations`, `def:chain-pair`): the chain is formed over `U`, with the data of the
@@ -218,9 +240,9 @@ numbers `K_⋄, C_m, C_τ ≥ 1` and `c₀ > 0`, and for every `a_⋆ ≤ c₀/2
 `0 < c₁₀'' ≤ min (c₁₀, c₁₀')` and `c > 0`, with the property of `exists_hasWilsonMoves` and the
 following.  Let the numbers be small (`IsWilsonPartMoveSmall`), let the centres of the body be
 formed at the gauge field `U` of the base, with regular data of `c₁` (`IsWilsonPartCentreAt`), and
-let `c₁` be defined at the pair and at the forms `𝐇₁`, `𝐇₂`, `𝐇₃`.  Then all configurations are
-smooth moves of their centres of the size `C_m b₀ ≤ 1/32`, `c₁` with this size at the sites within
-`(7/4)MR_na_n` of `X`.
+let `c₁` be defined at the pair and at the forms `𝐇₁`, `𝐇₂`, `𝐇₃` (`IsWilsonPairOver`).  Then all
+configurations are smooth moves of their centres of the size `C_m b₀ ≤ 1/32`, `c₁` with this size at
+the sites within `(7/4)MR_na_n` of `X`.
 
 The Core states the lemma where the configurations are defined.  For the four configurations of
 `HasWilsonMoves` this is a conclusion; for `c₁` it is a hypothesis, and with it the regularity of
@@ -248,13 +270,10 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonPartMoves [ConnectedSpace G.car
       (∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi,
         (f X).box i b ∈ G.lie ∧ ‖(f X).box i b‖ ≤ c) →
       (∀ m hm, ‖(f X).starForms ℓ X m hm‖ ≤ c) →
-      ∀ {βd Br : ℝ} {bd : LayerBounds} {q : PairOn N Y} {A' : Form1 N C.size}
-        {F : SecondEntryForms N C.size},
-      IsLayerPairRep C G βd Br (h𝒳.chainNewSeq hL).Ω n bd q U A' F →
-      (∀ m ≤ n, bd.plaq m ≤ α) → (∀ m ≤ n, bd.form m ≤ τ) →
       Cm * labelMoveSize C P.toOperationParams Kc C₂₄ rc ≤ 1 / 32 ∧
-      ∀ {H₁ H₂ H₃ : Form1 N C.size},
-      h𝒳.IsBodyConfigDefined hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f q.toConfig H₁ H₂ H₃ →
+      ∀ {q : PairOn N Y} {H₁ H₂ H₃ : Form1 N C.size},
+      h𝒳.IsWilsonPairOver hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f U (fun _ ↦ α) (fun _ ↦ τ) q
+        H₁ H₂ H₃ →
       h𝒳.HasWilsonPartMoves hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) hX 𝒵 f
         (Cm * labelMoveSize C P.toOperationParams Kc C₂₄ rc) q.toConfig H₁ H₂ H₃ := by
   obtain ⟨δ, Cb, ϱ, c₁, hδ, hCb, hc₁, Hbody⟩ := hS.exists_isSmoothLayerMove_bodyConfig hK
@@ -271,13 +290,7 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonPartMoves [ConnectedSpace G.car
     hCτ.trans (le_max_left _ _), by positivity, fun a ha ha₀ ↦ ?_⟩
   obtain ⟨c₁₀'', c, h₁₀, h₁₀le, h₁₀le', hc, H⟩ := H a ha (ha₀.trans (min_le_left _ _))
   refine ⟨c₁₀'', min c (min cA (1 / (32 * Cm'))), h₁₀, h₁₀le, h₁₀le', by positivity, ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε εs rc α τ hsm Y hY U R f 𝒵 h𝒵 hB hA βd Br bd q A' F hq
-    hbα hbτ
-  -- the four configurations of `HasWilsonMoves`
-  obtain ⟨hsize, hfour⟩ := H (hL := hL) (hX := hX) h𝔫 h𝔱 hPa
-    (hsm.toIsWilsonMoveSmall.mono (min_le_left _ _) (le_max_left _ _)) hY h𝒵.toIsWilsonCentreAt
-    (fun i hi b hb ↦ ⟨(hB i hi b hb).1, (hB i hi b hb).2.trans (min_le_left _ _)⟩)
-    (fun m hm ↦ (hA m hm).trans (min_le_left _ _)) hq hbα hbτ
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε εs rc α τ hsm Y hY U R f 𝒵 h𝒵 hB hA
   -- the numbers
   have hrc := hsm.rc_pos
   have hC₂₄' : 0 ≤ C₂₄ := zero_le_one.trans hC₂₄
@@ -306,7 +319,12 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonPartMoves [ConnectedSpace G.car
     have h₁ := hstar.2
     rw [le_div_iff₀ (by positivity)] at h₁
     linarith [hsm.star_nonneg]
-  refine ⟨by linarith, fun {H₁ H₂ H₃} hdef ↦ ?_⟩
+  refine ⟨by linarith, fun {q H₁ H₂ H₃} ⟨⟨βd, Br, bd, A', F, hq, hbα, hbτ⟩, hdef⟩ ↦ ?_⟩
+  -- the four configurations of `HasWilsonMoves`
+  obtain ⟨hsize, hfour⟩ := H (hL := hL) (hX := hX) h𝔫 h𝔱 hPa
+    (hsm.toIsWilsonMoveSmall.mono (min_le_left _ _) (le_max_left _ _)) hY h𝒵.toIsWilsonCentreAt
+    (fun i hi b hb ↦ ⟨(hB i hi b hb).1, (hB i hi b hb).2.trans (min_le_left _ _)⟩)
+    (fun m hm ↦ (hA m hm).trans (min_le_left _ _)) hq hbα hbτ
   -- the averages of the pair on the layers of the new sequence
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq
@@ -368,17 +386,11 @@ theorem HasSupportMovedMinimiser.exists_areWilsonPartMoves [ConnectedSpace G.car
       (∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi,
         (f X).box i b ∈ G.lie ∧ ‖(f X).box i b‖ ≤ c) →
       (∀ m hm, ‖(f X).starForms ℓ X m hm‖ ≤ c) →
-      ∀ {βd Br : ℝ} {bd : LayerBounds} {q₀ : PairOn N Y} {A₀ : Form1 N C.size}
-        {F₀ : SecondEntryForms N C.size},
-      IsLayerPairRep C G βd Br (h𝒳.chainNewSeq hL).Ω n bd q₀ U A₀ F₀ →
-      (∀ m ≤ n, bd.plaq m ≤ α) → (∀ m ≤ n, bd.form m ≤ τ) →
-      ∀ {βd' Br' : ℝ} {bd' : LayerBounds} {q : PairOn N Y} {A' : Form1 N C.size}
-        {F : SecondEntryForms N C.size},
-      IsLayerPairRep C G βd' Br' (h𝒳.chainNewSeq hL).Ω n bd' q U A' F →
-      (∀ m ≤ n, bd'.plaq m ≤ α) → (∀ m ≤ n, bd'.form m ≤ τ) →
-      ∀ {H₁ H₂ H₃ H₁' H₂' H₃' : Form1 N C.size},
-      h𝒳.IsBodyConfigDefined hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f q₀.toConfig H₁ H₂ H₃ →
-      h𝒳.IsBodyConfigDefined hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f q.toConfig H₁' H₂' H₃' →
+      ∀ {q₀ q : PairOn N Y} {H₁ H₂ H₃ H₁' H₂' H₃' : Form1 N C.size},
+      h𝒳.IsWilsonPairOver hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f U (fun _ ↦ α) (fun _ ↦ τ) q₀
+        H₁ H₂ H₃ →
+      h𝒳.IsWilsonPairOver hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f U (fun _ ↦ α) (fun _ ↦ τ) q
+        H₁' H₂' H₃' →
       h𝒳.AreWilsonPartMoves hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) hX 𝒵 f
         (Cm * labelMoveSize C P.toOperationParams Kc C₂₄ rc) q₀.toConfig q.toConfig
           H₁ H₂ H₃ H₁' H₂' H₃' := by
@@ -389,11 +401,11 @@ theorem HasSupportMovedMinimiser.exists_areWilsonPartMoves [ConnectedSpace G.car
   refine ⟨Kc, 64 * Cm, Cτ, c₀, hKc, by linarith, hCτ, hc₀, fun a ha ha₀ ↦ ?_⟩
   obtain ⟨c₁₀'', c, h₁₀, h₁₀le, h₁₀le', hc', H⟩ := H a ha ha₀
   refine ⟨c₁₀'', c, h₁₀, h₁₀le, h₁₀le', hc', ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε εs rc α τ hsm Y hY U R f 𝒵 h𝒵 hB hA βd Br bd q₀ A₀ F₀
-    hq₀ hbα hbτ βd' Br' bd' q A' F hq hbα' hbτ' H₁ H₂ H₃ H₁' H₂' H₃' hdef₀ hdef
-  obtain ⟨hsize, h₀⟩ := H h𝔫 h𝔱 hPa hsm hY h𝒵 hB hA hq₀ hbα hbτ
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε εs rc α τ hsm Y hY U R f 𝒵 h𝒵 hB hA q₀ q H₁ H₂ H₃
+    H₁' H₂' H₃' hq₀ hq
+  obtain ⟨hsize, H⟩ := H h𝔫 h𝔱 hPa hsm hY h𝒵 hB hA
   rw [mul_assoc]
-  exact (h₀ hdef₀).areWilsonPartMoves hsize ((H h𝔫 h𝔱 hPa hsm hY h𝒵 hB hA hq hbα' hbτ').2 hdef)
+  exact (H hq₀).areWilsonPartMoves hsize (H hq)
 
 end Main
 

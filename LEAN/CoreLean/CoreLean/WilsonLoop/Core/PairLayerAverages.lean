@@ -21,6 +21,11 @@ The blocks of a bond of the layer `i` lie in `Ω_{i-1}` (`lem:layer-bonds`), whe
 bounded by `τ/a_{i-1}`.  So the constant `K` contains a factor `L`, and the bound of the plaquettes
 a factor `L²`.
 
+## Main definitions
+
+* `CoreLean.WilsonLoop.IsLayerPairOver`: a pair over a gauge field, with bounds of its plaquettes
+  and of its form.
+
 ## Main statements
 
 * `CoreLean.WilsonLoop.exists_isMoveOn_fieldAverage_bondCells`: `M^n(e^{ia₀A}U)` is a move of
@@ -57,6 +62,25 @@ theorem CubeSystem.two_le_mT (C : CubeSystem) : 2 ≤ C.mT := by
   omega
 
 variable {N : ℕ} {G : GaugeGroup N}
+
+/-- **A pair over the gauge field `U`** (Core, `def:evaluation-pairs`): the pair `q` on `X` has a
+representation with the real part `U` and the explicit conditions of `𝔈_n(X; ·)` for the domains
+`Ω`, for some bounds, of which those of the plaquettes are at most `α_m` and those of the form at
+most `τ_m` in the layers `m ≤ n`. -/
+def IsLayerPairOver (C : CubeSystem) (G : GaugeGroup N) (Ω : ℕ → Finset (Site C.size)) (n : ℕ)
+    (α τ : ℕ → ℝ) {X : Finset (Site C.size)} (U : SupportField G X) (q : PairOn N X) : Prop :=
+  ∃ (βd Br : ℝ) (bd : LayerBounds) (A' : Form1 N C.size) (F : SecondEntryForms N C.size),
+    IsLayerPairRep C G βd Br Ω n bd q U A' F ∧ (∀ m ≤ n, bd.plaq m ≤ α m) ∧
+      ∀ m ≤ n, bd.form m ≤ τ m
+
+/-- Larger bounds of the plaquettes and of the form. -/
+theorem IsLayerPairOver.mono {C : CubeSystem} {Ω : ℕ → Finset (Site C.size)} {n : ℕ}
+    {α τ α' τ' : ℕ → ℝ} {X : Finset (Site C.size)} {U : SupportField G X} {q : PairOn N X}
+    (h : IsLayerPairOver C G Ω n α τ U q) (hα : ∀ m ≤ n, α m ≤ α' m) (hτ : ∀ m ≤ n, τ m ≤ τ' m) :
+    IsLayerPairOver C G Ω n α' τ' U q := by
+  obtain ⟨βd, Br, bd, A', F, hq, hbα, hbτ⟩ := h
+  exact ⟨βd, Br, bd, A', F, hq, fun m hm ↦ (hbα m hm).trans (hα m hm),
+    fun m hm ↦ (hbτ m hm).trans (hτ m hm)⟩
 
 /-- **The averages of `e^{ia₀A}U` are a move of those of `U`** (Core,
 `prop:relative-average-order`(vi)): there are `c > 0` and `K ≥ 0`, depending on `G`, `r` and `L`,

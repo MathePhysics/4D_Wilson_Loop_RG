@@ -133,9 +133,9 @@ and last `γ₀`.  "For `γ` small" is `ĝ_k ≤ γ₀`.
 
 The hypotheses on the pairs are those of `lem:wilson-configurations`
 (`MinimiserConstants.IsWilsonMoveConstants`): their bases have the same gauge field `U`, they
-satisfy the explicit conditions of `def:evaluation-pairs` with the radii of the system, the centres
-are formed at `U` and at real fields `f` of `X` of the size `c_f` with `r_⋄ = ĝ_n^{1/2}`, and `c₁`
-is defined at both pairs.
+satisfy the explicit conditions of `def:evaluation-pairs` with the radii of the system and `c₁` is
+defined at both (`Label.AreSmallOld.IsWilsonPairOver`), and the centres are formed at `U` and at
+real fields `f` of `X` of the size `c_f` with `r_⋄ = ĝ_n^{1/2}`.
 
 * **The hypotheses of `lem:wilson-tail` hold at the base** `U` with vanishing forms and not at `P₀`:
   the data of `c₁` there are regular with the constant `2a_⋆` (`IsWilsonPartCentreAt`).  The others
@@ -188,17 +188,9 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonTail_sub_le [ConnectedSpace G
       (∀ i (hi : i ≤ S.k), ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi,
         (f X).box i b ∈ G.lie ∧ ‖(f X).box i b‖ ≤ cf) →
       (∀ m hm, ‖(f X).starForms ℓ X m hm‖ ≤ cf) →
-      ∀ {βd Br : ℝ} {bd : LayerBounds} {q₀ : PairOn N Y} {A₀ : Form1 N S.size}
-        {F₀ : SecondEntryForms N S.size},
-      IsLayerPairRep S.toCubeSystem G βd Br (h𝒳.chainNewSeq hL).Ω n bd q₀ U A₀ F₀ →
-      (∀ i ≤ n, bd.plaq i ≤ S.α₀ i) → (∀ i ≤ n, bd.form i ≤ S.α₁ i) →
-      ∀ {βd' Br' : ℝ} {bd' : LayerBounds} {q : PairOn N Y} {A' : Form1 N S.size}
-        {F : SecondEntryForms N S.size},
-      IsLayerPairRep S.toCubeSystem G βd' Br' (h𝒳.chainNewSeq hL).Ω n bd' q U A' F →
-      (∀ i ≤ n, bd'.plaq i ≤ S.α₀ i) → (∀ i ≤ n, bd'.form i ≤ S.α₁ i) →
-      ∀ {H₁ H₂ H₃ H₁' H₂' H₃' : Form1 N S.size},
-      h𝒳.IsBodyConfigDefined hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 f q₀.toConfig H₁ H₂ H₃ →
-      h𝒳.IsBodyConfigDefined hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 f q.toConfig H₁' H₂' H₃' →
+      ∀ {q₀ q : PairOn N Y} {H₁ H₂ H₃ H₁' H₂' H₃' : Form1 N S.size},
+      h𝒳.IsWilsonPairOver hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 f U S.α₀ S.α₁ q₀ H₁ H₂ H₃ →
+      h𝒳.IsWilsonPairOver hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 f U S.α₀ S.α₁ q H₁' H₂' H₃' →
       ‖h𝒳.wilsonTail hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hX φ 𝒵 q.toConfig f H₁' H₂' H₃' -
           h𝒳.wilsonTail hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hX φ 𝒵 q₀.toConfig f H₁ H₂ H₃‖ ≤
         wilsonTailComplexBound S.toCubeSystem P n C₀ Q.δ₂ C₂₄ Kc (S.coupling n) β
@@ -235,8 +227,7 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonTail_sub_le [ConnectedSpace G
     (a.eventually_wilsonTail_couplings (by omega : 1 < L) b))).exists
   refine ⟨min γ₁ γ₂, lt_min hγ₁ hγ₂, ?_⟩
   intro S ĝ hSa hSM hg hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hsys hPa hdep hsep φ hφ β hβb hβ Y hY U R f 𝒵 h𝒵
-    hB hAf βd Br bd q₀ A₀ F₀ hq₀ hbα hbτ βd' Br' bd' q A' F hq hbα' hbτ' H₁ H₂ H₃ H₁' H₂' H₃' hdef₀
-    hdef
+    hB hAf q₀ q H₁ H₂ H₃ H₁' H₂' H₃' hq₀ hq
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
@@ -258,12 +249,12 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonTail_sub_le [ConnectedSpace G
   have hsm' : IsWilsonPartMoveSmall S.toCubeSystem n P.toOperationParams c₁₀'' cf c₀ Kc C₂₄ Cτ δ
       Kd.Cd √(ĝ n) (2 * aStar) √(ĝ n) (S.α₀ n) (S.α₁ n) :=
     { hsm.toIsWilsonMoveSmall.mono (min_le_left _ _) le_rfl, hsm with }
-  obtain ⟨hreg, hm₀⟩ := HM h𝔫 h𝔱 hPa hsm' le_rfl hY h𝒵 hB hAf hq₀
-    (fun i hi ↦ (hbα i hi).trans (hαle i hi).1) fun i hi ↦ (hbτ i hi).trans (hαle i hi).2
-  obtain ⟨-, hm⟩ := HM h𝔫 h𝔱 hPa hsm' le_rfl hY h𝒵 hB hAf hq
-    (fun i hi ↦ (hbα' i hi).trans (hαle i hi).1) fun i hi ↦ (hbτ' i hi).trans (hαle i hi).2
-  replace hm₀ := hm₀ hdef₀
-  replace hm := hm hdef
+  obtain ⟨hreg, hm₀⟩ := HM h𝔫 h𝔱 hPa hsm' le_rfl hY h𝒵 hB hAf
+    (hq₀.isLayerPairOver.mono (fun i hi ↦ (hαle i hi).1) fun i hi ↦ (hαle i hi).2)
+  obtain ⟨-, hm⟩ := HM h𝔫 h𝔱 hPa hsm' le_rfl hY h𝒵 hB hAf
+    (hq.isLayerPairOver.mono (fun i hi ↦ (hαle i hi).1) fun i hi ↦ (hαle i hi).2)
+  replace hm₀ := hm₀ hq₀.defined
+  replace hm := hm hq.defined
   -- the numbers of the brackets
   set ε := 2 * (aStar + b₀) with hεdef
   have hε : 0 < ε := by positivity

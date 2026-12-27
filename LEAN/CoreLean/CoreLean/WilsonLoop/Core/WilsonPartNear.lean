@@ -74,10 +74,8 @@ theorem HasSupportMovedMinimiser.exists_isWilsonPartNear [ConnectedSpace G.carri
       (∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi,
         (f X).box i b ∈ G.lie ∧ ‖(f X).box i b‖ ≤ c) →
       (∀ m hm, ‖(f X).starForms ℓ X m hm‖ ≤ c) →
-      ∀ {βd Br : ℝ} {bd : LayerBounds} {q : PairOn N Y} {A' : Form1 N C.size}
-        {F : SecondEntryForms N C.size},
-      IsLayerPairRep C G βd Br (h𝒳.chainNewSeq hL).Ω n bd q U A' F →
-      (∀ m ≤ n, bd.plaq m ≤ α) → (∀ m ≤ n, bd.form m ≤ τ) →
+      ∀ {q : PairOn N Y},
+      IsLayerPairOver C G (h𝒳.chainNewSeq hL).Ω n (fun _ ↦ α) (fun _ ↦ τ) U q →
       h𝒳.WilsonTailRegular hL 𝔫.toBoundaryParams X (2 * a) (U.extend 1)
         (Label.AreSmallOld.bodyCentre 𝒳 𝔫 X 𝒵 f).data
         ((h𝒳 X hX).realLabelData hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0)
@@ -104,8 +102,8 @@ theorem HasSupportMovedMinimiser.exists_isWilsonPartNear [ConnectedSpace G.carri
   obtain ⟨cR, hcR, HR⟩ := hb.exists_wilsonTailRegular hc.one_le ha
   refine ⟨min c₁₀'' (min c₂ (min cR (2 * a / 5))), min c (min cA (min c₁₄ c₃)), by positivity,
     by positivity, ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε εs rc α τ hsm hεs Y hY U R f 𝒵 h𝒵 hB hAf βd Br bd q A' F
-    hq hbα hbτ
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε εs rc α τ hsm hεs Y hY U R f 𝒵 h𝒵 hB hAf q hq'
+  have ⟨βd, Br, bd, A', F, hq, hbα, hbτ⟩ := hq'
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
@@ -150,7 +148,7 @@ theorem HasSupportMovedMinimiser.exists_isWilsonPartNear [ConnectedSpace G.carri
   refine ⟨hreg, fun hdef ↦ ?_⟩
   have hm := (HM h𝔫 h𝔱.usesAxialOrMeanTransports hPa hsm' hY h𝒵
     (fun i hi b hb ↦ ⟨(hB i hi b hb).1, (hB i hi b hb).2.trans (min_le_left _ _)⟩)
-    (fun m hm ↦ (hAf m hm).trans (min_le_left _ _)) hq hbα hbτ).2 hdef
+    (fun m hm ↦ (hAf m hm).trans (min_le_left _ _))).2 ⟨hq', hdef⟩
   refine ⟨hm, fun {ε'} haε' hrε' ↦ ?_⟩
   -- the box: its centre, and the move of its background
   have hz := (HZ C 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ .mean h𝔱.transport_eq n ℓ P X

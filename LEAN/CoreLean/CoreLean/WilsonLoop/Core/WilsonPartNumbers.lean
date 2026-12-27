@@ -280,17 +280,9 @@ def MinimiserConstants.IsWilsonMoveConstants (K : MinimiserConstants G r L) (hr 
     (∀ i (hi : i ≤ S.k), ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi,
       (f X).box i b ∈ G.lie ∧ ‖(f X).box i b‖ ≤ cf) →
     (∀ m hm, ‖(f X).starForms ℓ X m hm‖ ≤ cf) →
-    ∀ {βd Br : ℝ} {bd : LayerBounds} {q₀ : PairOn N Y} {A₀ : Form1 N S.size}
-      {F₀ : SecondEntryForms N S.size},
-    IsLayerPairRep S.toCubeSystem G βd Br (h𝒳.chainNewSeq hL).Ω n bd q₀ U A₀ F₀ →
-    (∀ i ≤ n, bd.plaq i ≤ S.α₀ i) → (∀ i ≤ n, bd.form i ≤ S.α₁ i) →
-    ∀ {βd' Br' : ℝ} {bd' : LayerBounds} {q : PairOn N Y} {A' : Form1 N S.size}
-      {F : SecondEntryForms N S.size},
-    IsLayerPairRep S.toCubeSystem G βd' Br' (h𝒳.chainNewSeq hL).Ω n bd' q U A' F →
-    (∀ i ≤ n, bd'.plaq i ≤ S.α₀ i) → (∀ i ≤ n, bd'.form i ≤ S.α₁ i) →
-    ∀ {H₁ H₂ H₃ H₁' H₂' H₃' : Form1 N S.size},
-    h𝒳.IsBodyConfigDefined hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 f q₀.toConfig H₁ H₂ H₃ →
-    h𝒳.IsBodyConfigDefined hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 f q.toConfig H₁' H₂' H₃' →
+    ∀ {q₀ q : PairOn N Y} {H₁ H₂ H₃ H₁' H₂' H₃' : Form1 N S.size},
+    h𝒳.IsWilsonPairOver hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 f U S.α₀ S.α₁ q₀ H₁ H₂ H₃ →
+    h𝒳.IsWilsonPairOver hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 f U S.α₀ S.α₁ q H₁' H₂' H₃' →
     h𝒳.AreWilsonPartMoves hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hX 𝒵 f
       (Cm * labelMoveSize S.toCubeSystem P.toOperationParams Kc C₂₄ √(ĝ n)) q₀.toConfig q.toConfig
         H₁ H₂ H₃ H₁' H₂' H₃'
@@ -319,16 +311,15 @@ theorem HasSupportMovedMinimiser.exists_isWilsonMoveConstants [ConnectedSpace G.
     (zero_le_one.trans hC₂₄) hδ (zero_le_one.trans Kd.one_le_Cd) c₀ Cτ a.Cα₀ a.q₀ a.Cα₁ a.q₁
   obtain ⟨γ₂, hγ₂, hα⟩ := (eventually_mem_nhdsWithin.and a.eventually_α₀_le_and_α₁_le).exists
   refine ⟨min γ₁ γ₂, lt_min hγ₁ hγ₂, ?_⟩
-  intro S ĝ hS' hSM hg hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep Y hY U R f 𝒵 εs hεs hεs₀ h𝒵 hB hA βd Br
-    bd q₀ A₀ F₀ hq₀ hbα hbτ βd' Br' bd' q A' F hq hbα' hbτ' H₁ H₂ H₃ H₁' H₂' H₃' hdef₀ hdef
+  intro S ĝ hS' hSM hg hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep Y hY U R f 𝒵 εs hεs hεs₀ h𝒵 hB hA q₀ q
+    H₁ H₂ H₃ H₁' H₂' H₃' hq₀ hq
   obtain ⟨hg₁, hg₂⟩ := le_min_iff.1 hg
   have hn := ℓ.ord_le
   replace hα := hα hS' hg₂ n hn
   exact H h𝔫 h𝔱 hPa (hsm hS' h𝔫.L_eq hSM hg₁ P.toOperationParams n hn hdep hεs hεs₀
-    (S.α₀_pos n hn).le (hS'.α₀_eq n hn).le (S.α₁_pos n hn).le (hS'.α₁_eq n hn).le) hY h𝒵 hB hA hq₀
-    (fun i hi ↦ (hbα i hi).trans (hα i hi).1) (fun i hi ↦ (hbτ i hi).trans (hα i hi).2) hq
-    (fun i hi ↦ (hbα' i hi).trans (hα i hi).1) (fun i hi ↦ (hbτ' i hi).trans (hα i hi).2)
-    hdef₀ hdef
+    (S.α₀_pos n hn).le (hS'.α₀_eq n hn).le (S.α₁_pos n hn).le (hS'.α₁_eq n hn).le) hY h𝒵 hB hA
+    (hq₀.mono (fun i hi ↦ (hα i hi).1) fun i hi ↦ (hα i hi).2)
+    (hq.mono (fun i hi ↦ (hα i hi).1) fun i hi ↦ (hα i hi).2)
 
 end Main
 
