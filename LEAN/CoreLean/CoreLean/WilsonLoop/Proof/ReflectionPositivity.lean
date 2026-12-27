@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ActionTermLocality
 public import CoreLean.WilsonLoop.Proof.LatticeInvariance
 public import CoreLean.WilsonLoop.Proof.ProductMeasure
 
@@ -264,13 +265,6 @@ theorem re_action_eq (hn : n = 2 * m) (V : GField G n) :
     _ = ∑ x, weight μ a m μ' ν' x * T x + ∑ x, weight μ a m μ' ν' x * T (φ x) := by
         rw [Finset.sum_add_distrib, hφsum fun y ↦ weight μ a m μ' ν' y * T y]
 
-/-- The summand of the action for a plaquette depends on the field on its four bonds. -/
-theorem actionTerm_congr {U U' : Config N n} {μ' ν' : Fin 4} {x : Site n}
-    (h1 : U μ' x = U' μ' x) (h2 : U ν' (x + unit n μ') = U' ν' (x + unit n μ'))
-    (h3 : U μ' (x + unit n ν') = U' μ' (x + unit n ν')) (h4 : U ν' x = U' ν' x) :
-    actionTerm U μ' ν' x = actionTerm U' μ' ν' x := by
-  simp only [actionTerm, plaq_eq, h1, h2, h3, h4]
-
 /-- The half action is a function of the field on the bonds of the positive side and of the
 fixed hyperplanes: it belongs to the algebra `𝒜₊` of [WL] `sec:lattice-reflection-positivity`. -/
 theorem halfAction_congr (hn : n = 2 * m) {V W : GField G n}
@@ -295,7 +289,7 @@ theorem halfAction_congr (hn : n = 2 * m) {V W : GField G n}
     have hlev : level μ' a x < m := by
       by_contra hc
       exact hw (by simp [weight, hc])
-    refine actionTerm_congr (key _ _ ?_) (key _ _ ?_) (key _ _ ?_) (key _ _ ?_)
+    refine actionTerm_congr_of_bonds (key _ _ ?_) (key _ _ ?_) (key _ _ ?_) (key _ _ ?_)
     · left; simpa [OnPositive] using hlev
     · have := level_add_unit_self μ' a x (by omega)
       simp only [OnPositive, OnPlane, h2, ite_false, ne_eq, not_false_eq_true, true_and, this]
@@ -308,7 +302,7 @@ theorem halfAction_congr (hn : n = 2 * m) {V W : GField G n}
       have hlev : level ν' a x < m := by
         by_contra hc
         exact hw (by simp [weight, hc])
-      refine actionTerm_congr (key _ _ ?_) (key _ _ ?_) (key _ _ ?_) (key _ _ ?_)
+      refine actionTerm_congr_of_bonds (key _ _ ?_) (key _ _ ?_) (key _ _ ?_) (key _ _ ?_)
       · simp only [OnPositive, OnPlane, h1, ite_false, ne_eq, not_false_eq_true, true_and]
         omega
       · left; simpa [OnPositive, level_add_unit_of_ne ν' a x h1] using hlev
@@ -325,7 +319,7 @@ theorem halfAction_congr (hn : n = 2 * m) {V W : GField G n}
           (OnPositive μ a m (ν, y) ∨ OnPlane μ a m (ν, y)) := fun ν y hν hy ↦ by
         simp only [OnPositive, OnPlane, hν, ite_false, ne_eq, not_false_eq_true, true_and, hy]
         omega
-      exact actionTerm_congr (key _ _ (hcase _ _ h1 rfl))
+      exact actionTerm_congr_of_bonds (key _ _ (hcase _ _ h1 rfl))
         (key _ _ (hcase _ _ h2 (level_add_unit_of_ne μ a x h1)))
         (key _ _ (hcase _ _ h1 (level_add_unit_of_ne μ a x h2))) (key _ _ (hcase _ _ h2 rfl))
 

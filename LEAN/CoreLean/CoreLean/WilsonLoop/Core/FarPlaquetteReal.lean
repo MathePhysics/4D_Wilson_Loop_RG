@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ActionTermLocality
 public import CoreLean.WilsonLoop.Core.AwayFromOldPlaquettes
 public import CoreLean.WilsonLoop.Core.CriticalActionComparison
 public import CoreLean.WilsonLoop.Core.LastStagePair
@@ -51,13 +52,6 @@ theorem plaquetteActionOn_single {N m : ℕ} [NeZero m] {W : Finset (Site m)}
   rw [plaquetteActionOn, sum_eq_single_of_mem p hp fun q _ hq ↦ by
     rw [Pi.single_eq_of_ne hq, Complex.ofReal_zero, zero_mul], Pi.single_eq_same,
     Complex.ofReal_one, one_mul]
-
-/-- The term of a plaquette with its corners in `W` reads a configuration on the bonds in `W`. -/
-theorem actionTerm_congr_of_bondsIn {N m : ℕ} [NeZero m] {W : Finset (Site m)}
-    {p : Site m × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn W) {U U' : Config N m}
-    (h : ∀ b ∈ bondsIn W, U b.1 b.2 = U' b.1 b.2) :
-    actionTerm U p.2.1 p.2.2 p.1 = actionTerm U' p.2.1 p.2.2 p.1 := by
-  rw [actionTerm, actionTerm, plaq_congr_of_bondsIn h (mem_plaquettesIn.1 hp).2]
 
 /-- The term of a plaquette with its corners in `W` reads a gauge field on `W` only. -/
 theorem actionTerm_extend_restrict {N m : ℕ} [NeZero m] {G : GaugeGroup N} {W : Finset (Site m)}
