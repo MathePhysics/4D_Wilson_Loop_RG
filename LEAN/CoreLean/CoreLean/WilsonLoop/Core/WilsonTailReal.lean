@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailOuter
 ## Main definitions and statements
 
 * `Label.WilsonTailDataAgree`: the agreements of the data of the five configurations.
+* `Label.AreSmallOld.WilsonTailMinimisers`: they are minimisers in the axial gauge.
 * `Label.AreSmallOld.IsWilsonTailAt` collects the real configurations and data of one component.
 * `Label.wilsonLayer` gives the units of the common site count.
 * `MinimiserConstants.exists_norm_wilsonPart_sub_local_le` bounds the tail at the given forms.
@@ -126,45 +127,12 @@ theorem wilsonLayer_le (x : Site C.size) :
 
 variable [CompactSpace G.carrier] [NeZero N]
 
-/-- **The five real minimisers of a component** (Core, `lem:wilson-tail`).
-The four configuration arguments are the values in `def:wilson-part` at the given forms.
-Their identification on the supports at parameters one is a hypothesis. The fifth
-minimiser, `c₀` of `def:label-data`, enters only the local part. Each `IsWilsonTailData`
-records regularity with `2a_⋆` and discrepancy at most `b` on the common layer bonds in
-the shell on the grid `𝗋_n`. Only the five pairs used by the proof are needed.
-
-The bound `t` of the plaquettes asks less than the Core, which has it for all plaquettes of
-the two configurations outside `W_h`. It is needed only where the weights `χ_𝖻 - χ_in` and
-`χ_X - χ_in` of the coupling error do not vanish, near the complement of `X`. So nothing is
-asked near the old region, where the test function `f_{h,1/2}` does not bound the plaquettes
-with a corner in `W_h^{∼1}`. -/
-structure AreSmallOld.IsWilsonTailAt (aStar b t : ℝ)
-    (F c₁ c₃ c₀ U₀ Uₙ : GField G C.size) (V₁ V₀ : Data G C.toScales)
-    (V : GField G (C.cellNum n)) (body full box free : Config N C.size) : Prop
-    extends ℓ.WilsonTailDataAgree P X 𝔟 F V₁ V₀ V where
-  /-- The component belongs to the family. -/
-  mem : X ∈ 𝒳
-  /-- The third link at parameters one on the body (`def:chain-pair`(v)). -/
-  body_eq : EqOnBondsIn Y₁ body c₁.toConfig
-  /-- The full minimiser of the new sequence on the enlarged body. -/
-  full_eq : EqOnBondsIn Y₃ full c₃.toConfig
-  /-- The configuration of the box (`def:box-pair`(ii)). -/
-  box_eq : EqOnBondsIn W box U₀.toConfig
-  /-- The free configuration at the top averages of `F`. -/
-  free_eq : EqOnBondsIn W free Uₙ.toConfig
-  /-- Data of (1) on the two localisations of the label. -/
-  innerData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b B D (Y₁ ∩ ℓ.chainNewSupport 𝒳) W V₁ V₀
-  /-- Data of (2) for the full and free minimisers. -/
-  freeData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b E S (Y₃ ∩ ℓ.chainNewSupport 𝒳) W
-    (Data.averages 𝔟.hr F) (cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n))
-  /-- Data of (3) on the minimal sequence of the component. -/
-  boxData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b S S W W (cubeData C 𝔟.hr n ℓ.ord_le V)
-    (cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n))
-  /-- Data of (4) on the two body supports. -/
-  outerData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b E B (Y₃ ∩ ℓ.chainNewSupport 𝒳)
-    (Y₁ ∩ ℓ.chainNewSupport 𝒳) (Data.averages 𝔟.hr F) V₁
-  /-- Data of (5) on the component. -/
-  collarData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b D S W W V₀ (cubeData C 𝔟.hr n ℓ.ord_le V)
+/-- **The five configurations of the Wilson tail are minimisers in the axial gauge** (Core,
+`lem:wilson-tail`, `lem:component-hypotheses`(ii)): `c₁` for the data `V₁` of the body, `c₃` for the
+averages of `F`, `c₀` for the data `V₀` of the component, and `U₀`, `Uₙ` for the straight extensions
+of `V` and of `M^n(F)`, each for its sequence and on its support. -/
+structure AreSmallOld.WilsonTailMinimisers (F c₁ c₃ c₀ U₀ Uₙ : GField G C.size)
+    (V₁ V₀ : Data G C.toScales) (V : GField G (C.cellNum n)) : Prop where
   /-- Minimality of the third link. -/
   body_min : IsMinimal 𝔟.hr B (Y₁ ∩ ℓ.chainNewSupport 𝒳) 𝔟.hG 𝔟.a₀v V₁
     (restrict (Y₁ ∩ ℓ.chainNewSupport 𝒳) c₁)
@@ -195,6 +163,47 @@ structure AreSmallOld.IsWilsonTailAt (aStar b t : ℝ)
   /-- Axial gauge of the free minimiser. -/
   free_ax : ∃ τ, (S).IsAxialGaugeOn W (TransportRule.ofRetained C.toScales 𝔟.hr 𝔟.hG τ)
     𝔟.hr (cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n)) (restrict W Uₙ)
+
+/-- **The five real minimisers of a component** (Core, `lem:wilson-tail`).
+The four configuration arguments are the values in `def:wilson-part` at the given forms.
+Their identification on the supports at parameters one is a hypothesis. The fifth
+minimiser, `c₀` of `def:label-data`, enters only the local part. Each `IsWilsonTailData`
+records regularity with `2a_⋆` and discrepancy at most `b` on the common layer bonds in
+the shell on the grid `𝗋_n`. Only the five pairs used by the proof are needed.
+
+The bound `t` of the plaquettes asks less than the Core, which has it for all plaquettes of
+the two configurations outside `W_h`. It is needed only where the weights `χ_𝖻 - χ_in` and
+`χ_X - χ_in` of the coupling error do not vanish, near the complement of `X`. So nothing is
+asked near the old region, where the test function `f_{h,1/2}` does not bound the plaquettes
+with a corner in `W_h^{∼1}`. -/
+structure AreSmallOld.IsWilsonTailAt (aStar b t : ℝ)
+    (F c₁ c₃ c₀ U₀ Uₙ : GField G C.size) (V₁ V₀ : Data G C.toScales)
+    (V : GField G (C.cellNum n)) (body full box free : Config N C.size) : Prop
+    extends ℓ.WilsonTailDataAgree P X 𝔟 F V₁ V₀ V,
+      h𝒳.WilsonTailMinimisers hL 𝔟 X F c₁ c₃ c₀ U₀ Uₙ V₁ V₀ V where
+  /-- The component belongs to the family. -/
+  mem : X ∈ 𝒳
+  /-- The third link at parameters one on the body (`def:chain-pair`(v)). -/
+  body_eq : EqOnBondsIn Y₁ body c₁.toConfig
+  /-- The full minimiser of the new sequence on the enlarged body. -/
+  full_eq : EqOnBondsIn Y₃ full c₃.toConfig
+  /-- The configuration of the box (`def:box-pair`(ii)). -/
+  box_eq : EqOnBondsIn W box U₀.toConfig
+  /-- The free configuration at the top averages of `F`. -/
+  free_eq : EqOnBondsIn W free Uₙ.toConfig
+  /-- Data of (1) on the two localisations of the label. -/
+  innerData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b B D (Y₁ ∩ ℓ.chainNewSupport 𝒳) W V₁ V₀
+  /-- Data of (2) for the full and free minimisers. -/
+  freeData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b E S (Y₃ ∩ ℓ.chainNewSupport 𝒳) W
+    (Data.averages 𝔟.hr F) (cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n))
+  /-- Data of (3) on the minimal sequence of the component. -/
+  boxData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b S S W W (cubeData C 𝔟.hr n ℓ.ord_le V)
+    (cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n))
+  /-- Data of (4) on the two body supports. -/
+  outerData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b E B (Y₃ ∩ ℓ.chainNewSupport 𝒳)
+    (Y₁ ∩ ℓ.chainNewSupport 𝒳) (Data.averages 𝔟.hr F) V₁
+  /-- Data of (5) on the component. -/
+  collarData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b D S W W V₀ (cubeData C 𝔟.hr n ℓ.ord_le V)
   /-- Plaquettes of `c₁` outside the old region, in the layer of the base point, where the
   weight `χ_𝖻 - χ_in` does not vanish. -/
   body_plaq : ∀ p ∈ plaquettesIn Y₁, p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
@@ -218,6 +227,7 @@ theorem AreSmallOld.isWilsonTailAt_one (hX : X ∈ 𝒳) {aStar : ℝ} (ha : 0 <
     rw [DomainSeq.IsAxialGaugeOn, Data.background_one, extend_one_one]
     exact d.isAxialGauge_one _ 𝔟.hr (TransportRule.ofRetained_transportsOne 𝔟.hr 𝔟.hG τ)
   constructor
+  on_goal 2 => constructor
   all_goals
     try simp only [Data.averages_one, show (1 : Data G C.toScales) n =
       (1 : GField G (C.cellNum n)) from rfl, cubeData_one, plaqDev_one, zero_mul]
