@@ -201,7 +201,11 @@ def bodyThirdField : Form1 N C.size :=
 
 /-- **The Wilson part `𝖶_X(P; f; s)` of a component** (Core `def:wilson-part`), at the pair `P` of
 the frame `F`, the fields `f` of the term, and the parameters `s`, here `t`: `wilsonPart` at the
-three fields of the chain of the body. -/
+three fields of the chain of the body.
+
+As `wilsonPart`, it depends on the centre `𝒵`, which the Core fixes (`def:chain-pair`, the last
+paragraph) and which is any centre here.  That the value is the same for two centres whose
+polydiscs contain the data is not proved. -/
 def wilsonPartOf : ℂ :=
   h𝒳.wilsonPart hL 𝔫 R s X φ 𝒵 F.pairConfig f (h𝒳.bodyThirdField hL 𝔫 R s X 𝒵 E F f t 𝔣)
     (h𝒳.bodySecondField hL 𝔫 R s X 𝒵 E F f t 𝔣) (h𝒳.bodyFirstField hL 𝔫 R s X 𝒵 E F t)

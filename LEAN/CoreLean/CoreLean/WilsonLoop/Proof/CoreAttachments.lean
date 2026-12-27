@@ -814,7 +814,7 @@ theorem coreAttachments : True := by
   have _ := @CubeTestParams.IsBoxPairCentre.exists_boxPairMatchedField_eq
   -- the first two fields of the chain with parameters (def:chain-fields)
   have _ := @Label.AreSmallOld.cutRows_firstFieldRows
-  have _ := @Label.RChoice.IsInGaugeOfBoxes.exists_matchedBoxData_eq
+  have _ := @Label.RChoice.exists_matchedBoxData_eq_of_plaqLeOnBlocks
   -- the representative of the box at a pair on the entry bonds (def:chain-fields)
   have _ := @CubeTestParams.boxPairMatch_add_unit
   have _ := @CubeTestParams.eq_boxPairMatch
@@ -844,6 +844,7 @@ theorem coreAttachments : True := by
   have _ := @Label.AreSmallOld.exists_isBodyDefined_areBodyFrames
   -- the first field of the chain near the boundary of its domain (lem:boundary-field-first)
   have _ := @MinimiserConstants.IsFreeDataConstants.exists_firstField_boundary
+  have _ := @Label.AreSmallOld.firstField_boundary_hypotheses_one
   -- the steps of the proof of prop:wilson-terms: the expansion of the action of a moved plaquette
   have _ := @norm_plaquetteActionOn_expMul_sub_le
   -- prop:wilson-terms at a general real field, whose consumer prop:lumped-real is not stated; its
@@ -941,6 +942,7 @@ theorem coreAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_farWeight_le
   -- the second field near the boundary of its domain (lem:boundary-field-second)
   have _ := @exists_secondField_boundary
+  have _ := @Label.AreSmallOld.secondField_boundary_hypotheses_one
   -- the third field near the boundary of its domain (lem:boundary-field-third)
   have _ := @Label.AreSmallOld.exists_unit_thirdField_le
   have _ := @Label.AreSmallOld.thirdField_boundary_hypotheses_one

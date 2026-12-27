@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ChainBoxAtTerm
 public import CoreLean.WilsonLoop.Core.ChainFirstFields
+public import CoreLean.WilsonLoop.Core.ComplexAverage
 
 /-!
 # The representative of the boxes which agrees with the averages is regular
@@ -22,6 +23,8 @@ other at the points of the box.  This file carries the regularity over.
   for every choice of critical extensions in the boxes.
 * `Label.RChoice.IsInGaugeOfBoxes.exists_matchedBoxData_eq`: at a new background the data `𝖥^Λ` are
   the data `𝖵^Λ` of such a choice, and these are regular.
+* `Label.RChoice.exists_matchedBoxData_eq_of_plaqLeOnBlocks`: the same with a bound of the
+  plaquettes of the background, for which its holomorphic averages are the averages.
 
 ## Implementation notes
 
@@ -99,7 +102,11 @@ gauge of the boxes at the field `Vt`, and let `U` be a gauge field whose average
 are `Vt` on the bonds in each component with no end in its box and are the holomorphic averages on
 the bonds in the component.  Then there is a field `V_Λ`, on the bonds of each box a critical small
 extension which agrees with the averages of `U` on `𝗀_Λ`, for which the data `𝖵^Λ` are regular, and
-`𝖥^Λ[U]` is `𝖵^Λ` with the averages of `U` in the place of `V''`. -/
+`𝖥^Λ[U]` is `𝖵^Λ` with the averages of `U` in the place of `V''`.
+
+That the holomorphic averages are the averages (`hav`) holds where the plaquettes of `U` are small,
+by `exists_fieldAverage_eq_complexAverage`.  With a bound of the plaquettes in its place this is
+`Label.RChoice.exists_matchedBoxData_eq_of_plaqLeOnBlocks`. -/
 theorem RChoice.IsInGaugeOfBoxes.exists_matchedBoxData_eq [NeZero N] {P : ROperationParams}
     {ρ : ℓ.RChoice} {hρ : ρ.TreatsSmallOld P.toOperationParams} {hL : 28 ≤ C.L}
     {𝔫 : StageNumbers C G} {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
@@ -138,6 +145,55 @@ theorem RChoice.IsInGaugeOfBoxes.exists_matchedBoxData_eq [NeZero N] {P : ROpera
   choose! Y hY _ hYΛ using hVΛ'
   exact AreSmallOld.isRegularData_chainBoxData_of_mem_freeCriticalSet hρ hL H.isRegularData
     (fun X hX ↦ (H.isBoxAt X hX).boxBackgroundProperty) H.field_eq hY hYΛ
+
+/-- **At a new background with small plaquettes the data `𝖥^Λ` are regular data of the chain** (Core
+`def:chain-fields`, "Thus `prop:chain-real` applies to this representative"):
+`Label.RChoice.IsInGaugeOfBoxes.exists_matchedBoxData_eq` for a gauge field `U` whose plaquettes, on
+the blocks of the bonds in the components, are at most `α_U(a₀/a_n)²` with `α_U ≤ c`, where `c > 0`
+depends on `G`, `r` and `L` only.  Then the averages of `U` are its holomorphic averages, and
+`𝖥^Λ[U]` is `𝖵^Λ` with the averages of `U` at every bond of `T^{(i)}` on whose blocks the plaquettes
+are at most `α_U(a₀/a_i)²`. -/
+theorem RChoice.exists_matchedBoxData_eq_of_plaqLeOnBlocks [NeZero N] {r : ℝ}
+    (hr : G.IsLogRadius r) (L : ℕ) : ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L →
+      ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {ρ : ℓ.RChoice}
+        {hρ : ρ.TreatsSmallOld P.toOperationParams} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
+        {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s B₃ ϑ εp εb α : ℝ}
+        {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G} {Vt : GField G (C.cellNum n)}
+        {V : Data G C.toScales} {a : ℝ}, 𝔫.cubeTest.r = r →
+      IsInGaugeOfBoxes hρ hL 𝔫 R s B₃ ϑ εp εb α z Vt V a →
+      ∀ {U : GField G C.size} {αU : ℝ}, 0 ≤ αU → αU ≤ c →
+      (∀ X ∈ ρ.treated, ∀ b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X),
+        C.PlaqLeOnBlocks ℓ.ord_le b U αU) →
+      (∀ X ∈ ρ.treated, ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.treatedBox P.toOperationParams X),
+          fieldAverage C.toScales 𝔫.cubeTest.hr n ℓ.ord_le U b.1 b.2 = Vt b.1 b.2) →
+      ∃ VΛ : GField G (C.cellNum n),
+        (∀ X ∈ ρ.treated, ∃ Y ∈ 𝔫.cubeTest.freeCriticalSet 𝔫.𝔱 n ℓ.ord_le
+            ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P.toOperationParams X) s Vt,
+          (∀ b ∈ entryLines (LatticeSymm.ofSignedPerm (R X)) (ℓ.treatedBoxPoints P X),
+            Y b.1 b.2 = fieldAverage C.toScales 𝔫.cubeTest.hr n ℓ.ord_le U b.1 b.2) ∧
+          ∀ b ∈ ℓ.treatedBoxBonds P X, VΛ b.1 b.2 = Y b.1 b.2) ∧
+        IsRegularData 𝔫.cubeTest.hr (AreSmallOld.chainNewSeq hρ hL) (ℓ.chainNewSupport ρ.treated)
+          (ℓ.chainBoxData P.toOperationParams ρ.treated
+            (ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V) VΛ) (max a εp) ∧
+        ∀ (i : ℕ) (hi : i ≤ C.k) (b : Fin 4 × Site (C.cellNum i)), C.PlaqLeOnBlocks hi b U αU →
+          ℓ.matchedBoxData P ρ.treated 𝔫 R s z U.toConfig i b.1 b.2 =
+            ℓ.chainBoxData P.toOperationParams ρ.treated (Data.averages 𝔫.cubeTest.hr U) VΛ i
+              b.1 b.2 := by
+  rcases Nat.eq_zero_or_pos (L / 2) with hL0 | hL0
+  · exact ⟨1, one_pos, fun {C} hC ↦ absurd C.three_le_L (by omega)⟩
+  obtain ⟨c, hc, H⟩ := exists_fieldAverage_eq_complexAverage hr hL0
+  refine ⟨c, hc, fun {C} hC {n ℓ P ρ hρ hL 𝔫 R s B₃ ϑ εp εb α z Vt V a} h𝔫 hz {U αU} h₀ hαc hU
+    hUV ↦ ?_⟩
+  subst h𝔫
+  have hrad : C.blockRadius = L / 2 := by
+    have := C.L_eq_two_mul_blockRadius_add_one
+    omega
+  have hav {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
+      (hb : C.PlaqLeOnBlocks hi b U αU) : C.complexAverage i hi U.toConfig b.1 b.2 =
+        fieldAverage C.toScales 𝔫.cubeTest.hr i hi U b.1 b.2 := (H hrad h₀ hαc hb).symm
+  obtain ⟨VΛ, h₁, h₂, h₃⟩ := hz.exists_matchedBoxData_eq hUV fun X hX b hb ↦ hav (hU X hX b hb)
+  exact ⟨VΛ, h₁, h₂, fun i hi b hb ↦ h₃ i hi b (hav hb)⟩
 
 end Label
 

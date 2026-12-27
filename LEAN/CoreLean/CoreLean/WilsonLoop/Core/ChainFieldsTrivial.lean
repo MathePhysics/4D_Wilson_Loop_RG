@@ -142,17 +142,26 @@ centres of the two minimisers which enter only the actions, are free. -/
 structure BodyCentre.IsTrivial (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L)
     (𝔫 : StageNumbers C G) (s : ℝ) (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG) :
     Prop where
+  /-- The gauge field of the centre of the chain is `1`. -/
   base : 𝒵.chain.base = 1
+  /-- The fields `V^r_Λ` of the boxes are `1`. -/
   boxField : 𝒵.chain.boxField = 1
+  /-- The reference data `V₀` of the boxes are `1`. -/
   cutReference : 𝒵.chain.cutReference = 1
+  /-- The continuation of `c₃` at the centre is `1`. -/
   field₃ : 𝒵.chain.field₃ = 1
+  /-- The continuation of `c₂` at the centre is `1`. -/
   field₂ : 𝒵.chain.field₂ = 1
   /-- The data of every stage are `1`. -/
   label_data : ∀ X (hX : X ∈ 𝒳) (m : ℕ),
     (h𝒳 X hX).realLabelData hL 𝔫 (𝒵.label X).data (𝒵.label X).coord m = 1
+  /-- The field at the centre of every stage is `1`. -/
   label_field : ∀ X ∈ 𝒳, ∀ m, (𝒵.label X).field m = 1
+  /-- The outer field of every box is `1`. -/
   box_outer : ∀ X ∈ 𝒳, (𝒵.box X).outer = 1
+  /-- The background field at the centre of every box is `1`. -/
   box_field : ∀ X ∈ 𝒳, (𝒵.box X).field = 1
+  /-- The radii of the outer fields are nonnegative. -/
   outerRadius_nonneg : ∀ X ∈ 𝒳, 0 ≤ (𝒵.box X).outerRadius
   /-- `prop:free-data` holds at the outer field `1`, with the numbers of the centre. -/
   freeData : ∀ X ∈ 𝒳, ∃ B₈ : ℝ,

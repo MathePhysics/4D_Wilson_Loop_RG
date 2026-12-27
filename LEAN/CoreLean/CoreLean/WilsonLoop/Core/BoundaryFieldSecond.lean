@@ -125,7 +125,9 @@ trivial configuration in the boxes in `Y₃`, with the numbers `C_𝔟Mς₃`
 * let near the boundary of `Y₂` be `W₃ = e^{ia₀A₃}U` over a gauge field `U`, with `a‖A₃‖` and
   `a²‖∇_U A₃‖` at most one.  At the sites `y` within `7M_c a_n` of `Y₂` and of its complement,
   in the layer `m` of the old sequence, the field `𝐇'₂ = Ad_{k₃}⁻¹𝐇₂` of the frame satisfies
-  `N(𝐇'₂; y) + [𝐇'₂]_β(y) ≤ C₃₇ e^{112κ₁ - δ₅M} Mς₃ 4^{-(n-m)}` (`eq:boundary-field-second`);
+  `N(𝐇'₂; y) + [𝐇'₂]_β(y) ≤ C₃₇ e^{112κ₁ - δ₅M} Mς₃ 4^{-(n-m)}` (`eq:boundary-field-second`,
+  `LocalisedSetting.DecaysNearBoundary`; at these sites the layers of the sequence of the field are
+  those of the old one, `Label.AreSmallOld.sc_outerWalkSeq`);
 * if `C₃₇Me^{112κ₁ - δ₅M} ≤ 1`, then this is at most `ς₃`, so that the number `ς` of
   `eq:second-smallness` is at most `2ς₃`;
 * for admissible radii `ρ_{0,i} = cĝ_i(log ĝ_i^{-2})^q`, `eq:boundary-field-condition` holds for
@@ -165,14 +167,10 @@ theorem exists_secondField_boundary (L : ℕ) {K C𝔟 : ℝ} (hK : 1 ≤ K) (hC
         (𝔖 : LocalisedSetting (hw.trans (by have := 𝔟.eMc_add_two_le; have := C.eM_le_mT; omega))
           (27 * C.L ^ (𝔟.eMc - eW)) he' R'),
       𝔖.D = outerWalkSeq[h𝒳, hL, 𝔟, hw] →
-      (∀ y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂) (7 * (C.L ^ 𝔟.eMc * C.L ^ n)),
-        y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂)ᶜ (7 * (C.L ^ 𝔟.eMc * C.L ^ n)) →
-        unitNorm U.toConfig (AdF1 F.gauge⁻¹ (h𝒳.secondField hL 𝔟 Y₃ s₂ E W₀ V F))
-            (𝔖.D.spacingAt y) y +
-          𝔖.unitHolder E.β U.toConfig
-            (AdF1 F.gauge⁻¹ (h𝒳.secondField hL 𝔟 Y₃ s₂ E W₀ V F)) y ≤
-          C₃₇ * Real.exp (112 * κ - θ / 2 * C.M) * C.M * ς₃ *
-            (1 / 4) ^ (n - (h𝒳.chainOldSeq hL).toDomSeq.sc y)) ∧
+      𝔖.DecaysNearBoundary E.β U.toConfig
+        (AdF1 F.gauge⁻¹ (h𝒳.secondField hL 𝔟 Y₃ s₂ E W₀ V F))
+        ((C.pi n ℓ.ord_le).unionSites Y₂) (7 * (C.L ^ 𝔟.eMc * C.L ^ n)) n
+        (C₃₇ * Real.exp (112 * κ - θ / 2 * C.M) * C.M * ς₃) ∧
       (C₃₇ * C.M * Real.exp (112 * κ - θ / 2 * C.M) ≤ 1 →
         ∀ y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂) (7 * (C.L ^ 𝔟.eMc * C.L ^ n)),
         y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂)ᶜ (7 * (C.L ^ 𝔟.eMc * C.L ^ n)) →
@@ -213,30 +211,29 @@ theorem exists_secondField_boundary (L : ℕ) {K C𝔟 : ℝ} (hK : 1 ≤ K) (hC
   refine ⟨.of_isBoundedOn (hF.mono hsub) hrow (zero_le_one.trans ha) hr₀ hc₁₂, ?_⟩
   intro U α A hα hFU e' R' he' 𝔖 h𝔖
   have hS := h𝒳.isSourceRegion_outerWalkSeq hL 𝔟 hw
-  have hbound (y) (hy : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂)
-      (7 * (C.L ^ 𝔟.eMc * C.L ^ n))) (hy' : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂)ᶜ
-        (7 * (C.L ^ 𝔟.eMc * C.L ^ n))) :=
-    hS.unit_paramCubeField_le 𝔟.eMc_add_two_le hY₂ hEβ hθM hdef (hF.mono hsub) hrow
+  have hbound : 𝔖.DecaysNearBoundary E.β U.toConfig
+      (AdF1 F.gauge⁻¹ (h𝒳.secondField hL 𝔟 Y₃ s₂ E W₀ V F))
+      ((C.pi n ℓ.ord_le).unionSites Y₂) (7 * (C.L ^ 𝔟.eMc * C.L ^ n)) n
+      (boundaryFieldConst C.L E.C₁₉ E.θ * (K₁ * (3 * C𝔟)) *
+        Real.exp (112 * κ - E.θ / 2 * C.M) * C.M * ς₃) := fun y hy hy' ↦
+    (hS.unit_paramCubeField_le 𝔟.eMc_add_two_le hY₂ hEβ hθM hdef (hF.mono hsub) hrow
       (fun c hc ↦ Label.AreSmallOld.exists_mem_bondsMeeting_of_secondFieldRows_ne_zero hc) hr₀
       U.isGaugeField_toConfig hα hFU 𝔖 h𝔖 hy hy' ((by
         have h₁ : 0 ≤ 16 * Real.exp (112 * κ) * (K₁ * (3 * C𝔟) * (C.M * ς₃)) := by positivity
-        nlinarith : _ ≤ _).trans hc₁₂)
+        nlinarith : _ ≤ _).trans hc₁₂)).trans_eq (by ring)
   have hC₃₇ : 0 ≤ boundaryFieldConst C.L E.C₁₉ E.θ * (K₁ * (3 * C𝔟)) := by
     have := boundaryFieldConst_nonneg C.L hC₁₉ E.θ
     positivity
-  refine ⟨fun y hy hy' ↦ (hbound y hy hy').trans_eq ?_, fun hroom y hy hy' ↦
-    (hbound y hy hy').trans ?_, fun s D hs hγ c q b hc hq hb hroom ↦ ?_⟩
-  · rw [congrArg (·.toDomSeq.sc y) h𝔖, Label.AreSmallOld.sc_outerWalkSeq hY₂ hy hy']
-    ring
+  refine ⟨hbound, fun hroom y hy hy' ↦ (hbound y hy hy').trans ?_,
+    fun s D hs hγ c q b hc hq hb hroom ↦ ?_⟩
   · calc _ = boundaryFieldConst C.L E.C₁₉ E.θ * (K₁ * (3 * C𝔟)) * C.M *
           Real.exp (112 * κ - E.θ / 2 * C.M) * ς₃ * (1 / 4) ^ (n - 𝔖.D.toDomSeq.sc y) := by ring
       _ ≤ 1 * ς₃ * 1 := by
         gcongr
         exact pow_le_one₀ (by norm_num) (by norm_num)
       _ = ς₃ := by ring
-  · refine .of_quarter_pow ?_ (hs.radius_le_two_mul hγ hc hq ℓ.ord_le)
-      (fun i hi ↦ hs.radius_nonneg hγ hc (hi.trans ℓ.ord_le)) hb hroom
-      fun y hy hy' ↦ (hbound y hy hy').trans_eq (by ring)
+  · refine hbound.isBoundarySmall_of_isAdmissible ?_ hs hγ hc hq ℓ.ord_le hb
+      (le_trans (le_of_eq (by ring)) hroom)
     rw [h𝔖]
     exact hS.Ω_succ
 

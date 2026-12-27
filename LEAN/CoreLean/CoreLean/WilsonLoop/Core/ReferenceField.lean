@@ -228,6 +228,15 @@ theorem unitNorm_congr {X : Finset (Site S.size)} (hU : EqOnBondsIn X U U') (hx 
     (hx' : ∀ μ, x + unit S.size μ ∈ X) : unitNorm U c a x = unitNorm U' c a x := by
   simp only [unitNorm, gradU_congr_of_eqOnBondsIn (c := c) hU (S.spacing 0 : ℂ) hx hx']
 
+/-- `N(c; y)` reads the form `c` within the distance `1` of `y`. -/
+theorem unitNorm_congr_form {c' : Form1 N S.size} {y : Site S.size}
+    (h : ∀ μ x, dinf y x ≤ 1 → c μ x = c' μ x) :
+    unitNorm U c a y = unitNorm U c' a y := by
+  have h₀ (μ) : c μ y = c' μ y := h μ y ((dinf_self y).trans_le zero_le_one)
+  have h₁ (μ ν) : c μ (y + unit _ ν) = c' μ (y + unit _ ν) := h μ _ (by
+    rw [dinf_comm]; exact dinf_add_unit y ν)
+  simp only [unitNorm, gradU, Dfw, h₀, h₁]
+
 /-- The increments of the first differences are nonnegative. -/
 theorem gradIncrement_nonneg {γ : List (Bond S.size)} : 0 ≤ gradIncrement U c x z γ :=
   norm_nonneg _
@@ -291,6 +300,24 @@ def unitHolder (β : ℝ) (U : Config N S.size) (c : Form1 N S.size) (x : Site S
     d1 x z ≤ S.L ^ 𝔖.D.toDomSeq.sc x ∧ IsShortest x z γ ∧
     t = ((d1 x z : ℝ) / (S.L : ℝ) ^ 𝔖.D.toDomSeq.sc x) ^ (-β) *
       ‖Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U c i z) - gradU (S.spacing 0 : ℂ) U c i x‖}
+
+variable {𝔖} in
+/-- `[c]_β(y)` reads the form `c` within the distance `a_m + 1` of `y`, for `y` in the layer `m`. -/
+theorem unitHolder_congr_form {β : ℝ} {U : Config N S.size} {c c' : Form1 N S.size}
+    {y : Site S.size} (h : ∀ μ x, dinf y x ≤ S.L ^ 𝔖.D.toDomSeq.sc y + 1 → c μ x = c' μ x) :
+    𝔖.unitHolder β U c y = 𝔖.unitHolder β U c' y := by
+  have hgrad {z : Site S.size} (hz : dinf y z ≤ S.L ^ 𝔖.D.toDomSeq.sc y) (i) :
+      gradU (S.spacing 0 : ℂ) U c i z = gradU (S.spacing 0 : ℂ) U c' i z := by
+    have h₁ : dinf y (z + unit _ i.1) ≤ S.L ^ 𝔖.D.toDomSeq.sc y + 1 := by
+      refine (dinf_triangle y z _).trans (Nat.add_le_add hz ?_)
+      rw [dinf_comm]
+      exact dinf_add_unit z i.1
+    simp only [gradU, Dfw, h i.2 z (hz.trans (Nat.le_succ _)), h i.2 _ h₁]
+  have hy := hgrad ((dinf_self y).trans_le (Nat.zero_le _))
+  refine congrArg (fun T : Set ℝ ↦ 𝔖.D.spacingAt y ^ 2 * sSup T) (Set.ext fun t ↦ ?_)
+  constructor <;> rintro ⟨i, z, hzX, γ, hne, hz, hγ, ht⟩ <;>
+    refine ⟨i, z, hzX, γ, hne, hz, hγ, ht.trans ?_⟩ <;>
+    rw [hgrad ((dinf_le_d1 _ _).trans hz) i, hy i]
 
 end LocalisedSetting
 

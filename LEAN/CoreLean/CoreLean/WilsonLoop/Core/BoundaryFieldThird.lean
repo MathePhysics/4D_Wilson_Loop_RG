@@ -62,50 +62,7 @@ open scoped Label
 
 variable {N : ℕ}
 
-/-! ### The norms of a field near a site -/
-
-section Congr
-
-variable {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ}
-  {𝔖 : LocalisedSetting he R he' R'} {β a : ℝ} {U : Config N S.size} {c c' : Form1 N S.size}
-  {x y : Site S.size}
-
-/-- `N(c; y)` reads the form `c` within the distance `1` of `y`. -/
-theorem unitNorm_congr_form (h : ∀ μ x, dinf y x ≤ 1 → c μ x = c' μ x) :
-    unitNorm U c a y = unitNorm U c' a y := by
-  have h₀ (μ) : c μ y = c' μ y := h μ y ((dinf_self y).trans_le zero_le_one)
-  have h₁ (μ ν) : c μ (y + unit _ ν) = c' μ (y + unit _ ν) := h μ _ (by
-    rw [dinf_comm]; exact dinf_add_unit y ν)
-  simp only [unitNorm, gradU, Dfw, h₀, h₁]
-
-/-- `[c]_β(y)` reads the form `c` within the distance `a_m + 1` of `y`, for `y` in the layer `m`. -/
-theorem LocalisedSetting.unitHolder_congr_form
-    (h : ∀ μ x, dinf y x ≤ S.L ^ 𝔖.D.toDomSeq.sc y + 1 → c μ x = c' μ x) :
-    𝔖.unitHolder β U c y = 𝔖.unitHolder β U c' y := by
-  have hgrad {z : Site S.size} (hz : dinf y z ≤ S.L ^ 𝔖.D.toDomSeq.sc y) (i) :
-      gradU (S.spacing 0 : ℂ) U c i z = gradU (S.spacing 0 : ℂ) U c' i z := by
-    have h₁ : dinf y (z + unit _ i.1) ≤ S.L ^ 𝔖.D.toDomSeq.sc y + 1 := by
-      refine (dinf_triangle y z _).trans (Nat.add_le_add hz ?_)
-      rw [dinf_comm]
-      exact dinf_add_unit z i.1
-    simp only [gradU, Dfw, h i.2 z (hz.trans (Nat.le_succ _)), h i.2 _ h₁]
-  have hy := hgrad ((dinf_self y).trans_le (Nat.zero_le _))
-  refine congrArg (fun T : Set ℝ ↦ 𝔖.D.spacingAt y ^ 2 * sSup T) (Set.ext fun t ↦ ?_)
-  constructor <;> rintro ⟨i, z, hzX, γ, hne, hz, hγ, ht⟩ <;>
-    refine ⟨i, z, hzX, γ, hne, hz, hγ, ht.trans ?_⟩ <;>
-    rw [hgrad ((dinf_le_d1 _ _).trans hz) i, hy i]
-
-end Congr
-
 /-! ### The regions of the sources -/
-
-/-- **`R_j ≥ L`** for an admissible system of parameters with `log γ^{-2} > 1` (Core, the proof of
-`lem:relic-reach`(ii)). -/
-theorem StepNumbers.IsAdmissible.L_le_R {s : StepNumbers} {D : ThresholdData} {C : CubeSystem}
-    (h : s.IsAdmissible D C) (hγ : 1 < logInv D.γ) {j : ℕ} (hj : j ≤ C.k) : C.L ≤ C.R j := by
-  have h₁ : 1 < logInv (s.ĝ j) ^ D.r :=
-    Real.one_lt_rpow (hγ.trans_le (h.logInv_ge hj)) (two_pos.trans_le D.two_le_r)
-  exact CubeSystem.L_le_R_of_one_lt (by exact_mod_cast h₁.trans_le (h.R_least j hj).1)
 
 namespace Label
 
@@ -285,7 +242,7 @@ Then
   (`eq:second-pair-frame`).  At the sites `y` within `7M_c a_n` of `Y₁` and of its complement, in
   the layer `m` of the sequence of the label, the field `𝐇'₁ = Ad_{k₂}⁻¹𝐇₁` satisfies
   `N(𝐇'₁; y) + [𝐇'₁]_β(y) ≤ C₃₈ e^{112κ₁ - δ₅M}(ϑ' + e^{-δ₅LMR_{h+1}/8}Σ) 4^{-(n-m)}`
-  (`eq:boundary-field-third`);
+  (`eq:boundary-field-third`, `LocalisedSetting.DecaysNearBoundary`);
 * for admissible radii `ρ_{0,i} = cĝ_i(log ĝ_i^{-2})^q`, `eq:boundary-field-condition` holds for
   `𝐇'₁` with a number `b`, `c_∂ν₁` in the Core, if the right side without its last factor is at most
   `bρ_{0,n}`.
@@ -332,16 +289,11 @@ theorem exists_thirdField_boundary (L : ℕ) {K𝔳 : ℝ} (hK𝔳 : 0 ≤ K𝔳
       ∀ (e' R' : ℕ) (he' : e' ≤ C.mT)
         (𝔖 : LocalisedSetting (hw.trans C.eM_le_mT) (27 * C.L ^ (C.eM - eW)) he' R'),
       𝔖.D = ℓ.toDomainSeq.reblock eW hw →
-      (∀ y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₁) (7 * (C.L ^ eMc * C.L ^ n)),
-        y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₁)ᶜ (7 * (C.L ^ eMc * C.L ^ n)) →
-        unitNorm U.toConfig
-            (AdF1 k₂⁻¹ ((ℓ.toDomainSeq.reblock eW hw).paramCubeSourceField E A₀ s₁ F 𝔧 𝔟₁))
-            (𝔖.D.spacingAt y) y +
-          𝔖.unitHolder E.β U.toConfig
-            (AdF1 k₂⁻¹ ((ℓ.toDomainSeq.reblock eW hw).paramCubeSourceField E A₀ s₁ F 𝔧 𝔟₁)) y ≤
-          C₃₈ * Real.exp (112 * κ - θ / 2 * C.M) *
-            (ϑ' + Real.exp (-(1 / 8 * (θ / 2) * (C.L * C.M * C.R (P.oldOrder n + 1)))) * τ₁) *
-              (1 / 4) ^ (n - 𝔖.D.toDomSeq.sc y)) ∧
+      𝔖.DecaysNearBoundary E.β U.toConfig
+        (AdF1 k₂⁻¹ ((ℓ.toDomainSeq.reblock eW hw).paramCubeSourceField E A₀ s₁ F 𝔧 𝔟₁))
+        ((C.pi n ℓ.ord_le).unionSites Y₁) (7 * (C.L ^ eMc * C.L ^ n)) n
+        (C₃₈ * Real.exp (112 * κ - θ / 2 * C.M) *
+          (ϑ' + Real.exp (-(1 / 8 * (θ / 2) * (C.L * C.M * C.R (P.oldOrder n + 1)))) * τ₁)) ∧
       ∀ (s : StepNumbers) (D : ThresholdData), s.IsAdmissible D C → D.γ < 1 →
       ∀ c q b : ℝ, 0 ≤ c → 0 ≤ q → 0 ≤ b →
       C₃₈ * Real.exp (112 * κ - θ / 2 * C.M) *
@@ -366,14 +318,11 @@ theorem exists_thirdField_boundary (L : ℕ) {K𝔳 : ℝ} (hK𝔳 : 0 ≤ K𝔳
     hr₀ hc₁₂, ?_⟩
   intro U α A hα hFU k₂ hk₂ e' R' he' 𝔖 h𝔖
   set H := (ℓ.toDomainSeq.reblock eW hw).paramCubeSourceField E A₀ s₁ F 𝔧 𝔟₁
-  have hbound (y) (hy : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₁)
-      (7 * (C.L ^ eMc * C.L ^ n))) (hy' : y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₁)ᶜ
-        (7 * (C.L ^ eMc * C.L ^ n))) :
-      unitNorm U.toConfig (AdF1 k₂⁻¹ H) (𝔖.D.spacingAt y) y +
-          𝔖.unitHolder E.β U.toConfig (AdF1 k₂⁻¹ H) y ≤
-        boundaryFieldConst C.L E.C₁₉ E.θ * (K𝔳 + 1) * Real.exp (112 * κ - E.θ / 2 * C.M) *
-          (ϑ' + Real.exp (-(1 / 8 * (E.θ / 2) * (C.L * C.M * C.R (P.oldOrder n + 1)))) * τ₁) *
-            (1 / 4) ^ (n - 𝔖.D.toDomSeq.sc y) := by
+  have hbound : 𝔖.DecaysNearBoundary E.β U.toConfig (AdF1 k₂⁻¹ H)
+      ((C.pi n ℓ.ord_le).unionSites Y₁) (7 * (C.L ^ eMc * C.L ^ n)) n
+      (boundaryFieldConst C.L E.C₁₉ E.θ * (K𝔳 + 1) * Real.exp (112 * κ - E.θ / 2 * C.M) *
+        (ϑ' + Real.exp (-(1 / 8 * (E.θ / 2) * (C.L * C.M * C.R (P.oldOrder n + 1)))) * τ₁)) := by
+    intro y hy hy'
     -- near `y` the transformation is that of the frame
     have hk (μ x) (hx : dinf y x ≤ C.L ^ 𝔖.D.toDomSeq.sc y + 1) :
         AdF1 k₂⁻¹ H μ x = AdF1 F.gauge⁻¹ H μ x := by
@@ -412,8 +361,7 @@ theorem exists_thirdField_boundary (L : ℕ) {K𝔳 : ℝ} (hK𝔳 : 0 ≤ K𝔳
                 (1 / 4) ^ (n - 𝔖.D.toDomSeq.sc y) := by gcongr
         _ = _ := by ring
   refine ⟨hbound, fun s D hs hγ c q b hc hq hb hroom ↦ ?_⟩
-  refine .of_quarter_pow ?_ (hs.radius_le_two_mul hγ hc hq ℓ.ord_le)
-    (fun i hi ↦ hs.radius_nonneg hγ hc (hi.trans ℓ.ord_le)) hb hroom hbound
+  refine hbound.isBoundarySmall_of_isAdmissible ?_ hs hγ hc hq ℓ.ord_le hb hroom
   rw [h𝔖]
   exact hS.Ω_succ
 
@@ -422,7 +370,10 @@ variable (G hG) in
 `exists_thirdField_boundary` in which the centre is that of the third field, the source is `𝔧` of
 `eq:cut-source`, and the constraint field is `𝖻(𝖵^{(0)}[𝐔], 𝖵^{(0)}_{c₂})`, which lives on the sets
 `X^{∼-1}`.  The first conclusion is the condition on `𝐇₁` in `Label.AreSmallOld.IsBodyDefined`, the
-second is `eq:boundary-field-third`, here with the transformation of the frame for `k₂`. -/
+second is `eq:boundary-field-third`, here with the transformation of the frame for `k₂`.  The
+hypothesis `R_n ≥ 7`, for which the sets `X^{∼-1}` are regions of sources, holds for an admissible
+system of parameters with `log γ⁻² > 1`, where even `R_n ≥ L`
+(`StepNumbers.IsAdmissible.L_le_R`). -/
 theorem Label.AreSmallOld.exists_unit_thirdField_le (L : ℕ) {K𝔳 C₁₉ : ℝ} (hK𝔳 : 0 ≤ K𝔳)
     (hC₁₉ : 0 ≤ C₁₉) (θ : ℝ) : ∃ C₃₈ ≥ (0 : ℝ), ∀ (C : CubeSystem), C.L = L →
       ∀ (n : ℕ) (ℓ : Label C n) (P : OperationParams)
@@ -455,14 +406,10 @@ theorem Label.AreSmallOld.exists_unit_thirdField_le (L : ℕ) {K𝔳 C₁₉ : �
       ∀ (e' R' : ℕ) (he' : e' ≤ C.mT)
         (𝔖 : LocalisedSetting (hw.trans C.eM_le_mT) (27 * C.L ^ (C.eM - eW)) he' R'),
       𝔖.D = ℓ.toDomainSeq.reblock eW hw →
-      ∀ y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₁) (7 * (C.L ^ 𝔟.eMc * C.L ^ n)),
-        y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₁)ᶜ (7 * (C.L ^ 𝔟.eMc * C.L ^ n)) →
-        unitNorm U.toConfig (AdF1 F.gauge⁻¹ (h𝒳.thirdField hL 𝔟 Y₂ s₁ E V₀ F))
-            (𝔖.D.spacingAt y) y +
-          𝔖.unitHolder E.β U.toConfig (AdF1 F.gauge⁻¹ (h𝒳.thirdField hL 𝔟 Y₂ s₁ E V₀ F)) y ≤
-          C₃₈ * Real.exp (112 * κ - θ / 2 * C.M) *
-            (ϑ' + Real.exp (-(1 / 8 * (θ / 2) * (C.L * C.M * C.R (P.oldOrder n + 1)))) * τ₁) *
-              (1 / 4) ^ (n - 𝔖.D.toDomSeq.sc y) := by
+      𝔖.DecaysNearBoundary E.β U.toConfig (AdF1 F.gauge⁻¹ (h𝒳.thirdField hL 𝔟 Y₂ s₁ E V₀ F))
+        ((C.pi n ℓ.ord_le).unionSites Y₁) (7 * (C.L ^ 𝔟.eMc * C.L ^ n)) n
+        (C₃₈ * Real.exp (112 * κ - θ / 2 * C.M) *
+          (ϑ' + Real.exp (-(1 / 8 * (θ / 2) * (C.L * C.M * C.R (P.oldOrder n + 1)))) * τ₁)) := by
   obtain ⟨C₃₈, hC₃₈, h⟩ := exists_thirdField_boundary G hG L hK𝔳 C₁₉ θ hC₁₉
   refine ⟨C₃₈, hC₃₈, fun C hCL n ℓ P 𝒳 h𝒳 hL 𝔟 hR Y₁ Y₂ hY₁ eW hw κ E hE₁₉ hEθ hEβ hθM F hF s₁ hdef
     V₀ ϑ' τ₁ hϑ' hτ hrow h𝔧 a ha hc₁₂ ↦ ?_⟩
@@ -477,6 +424,7 @@ theorem Label.AreSmallOld.exists_unit_thirdField_le (L : ℕ) {K𝔳 C₁₉ : �
 /-! ### The trivial pair -/
 
 /-- The source term of the source `0` vanishes, in every frame. -/
+@[simp]
 theorem DomainSeq.cubeForce_zero {C : CubeSystem} {e R n : ℕ} {he : e ≤ C.mT} [NeZero R]
     {D : DomainSeq C.toScales e he R} {hn : n ≤ C.k} {κ : ℝ}
     {E : ParameterFamilies D.toSeqDom hG C.eM n κ} (A₀ : Finset (C.pi n hn).Idx)

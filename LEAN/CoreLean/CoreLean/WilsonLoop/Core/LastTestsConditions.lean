@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AdmissibleParams
 public import CoreLean.WilsonLoop.Core.AdmissibleSystem
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.ZPowAsymptotics
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
@@ -118,6 +119,14 @@ theorem CubeSystem.L_le_R_of_one_lt {C : CubeSystem} {n : ℕ} (hR : 1 < C.R n) 
   intro he
   rw [CubeSystem.R, he, pow_zero] at hR
   exact lt_irrefl _ hR
+
+/-- **`R_j ≥ L`** for an admissible system of parameters with `log γ^{-2} > 1` (Core, the proof of
+`lem:relic-reach`(ii)). -/
+theorem StepNumbers.IsAdmissible.L_le_R {s : StepNumbers} {D : ThresholdData} {C : CubeSystem}
+    (h : s.IsAdmissible D C) (hγ : 1 < logInv D.γ) {j : ℕ} (hj : j ≤ C.k) : C.L ≤ C.R j := by
+  have h₁ : 1 < logInv (s.ĝ j) ^ D.r :=
+    Real.one_lt_rpow (hγ.trans_le (h.logInv_ge hj)) (two_pos.trans_le D.two_le_r)
+  exact CubeSystem.L_le_R_of_one_lt (by exact_mod_cast h₁.trans_le (h.R_least j hj).1)
 
 namespace ParameterSystem.IsAdmissible
 

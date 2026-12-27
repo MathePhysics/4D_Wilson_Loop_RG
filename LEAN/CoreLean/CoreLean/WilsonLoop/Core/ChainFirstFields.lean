@@ -500,7 +500,10 @@ there is a field `V_Λ` which is, on the bonds of the box of `X`, the critical s
 agrees with the averages of `U` on `𝗀_Λ`, such that `𝖥^Λ[U]` is the data `𝖵^Λ` for this `V_Λ` and
 the averages of `U` (`Label.chainBoxData`), at every bond at which the averages of `U` are the
 holomorphic averages.  The form `𝐇₃` of `Label.RChoice.IsNewBackgroundArguments` is that of the data
-`𝖵^Λ`. -/
+`𝖵^Λ`.
+
+That the holomorphic averages are the averages (`hav`) holds where the plaquettes of `U` are small,
+by `exists_fieldAverage_eq_complexAverage`. -/
 theorem exists_matchedBoxData_eq [NeZero N] (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) {r : ℝ}
     {hr : G.IsLogRadius r} {U : GField G C.size}
     (H : ∀ X ∈ 𝒳, ∃ B₃, ℓ.IsBoxPairCentreAt P X 𝔫 (R X) s (z X) B₃)

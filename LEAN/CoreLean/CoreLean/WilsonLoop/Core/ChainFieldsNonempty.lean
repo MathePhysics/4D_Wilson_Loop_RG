@@ -7,7 +7,11 @@ public import CoreLean.WilsonLoop.Core.WilsonPartLocality
 # The conditions on the fields of the chain can be met
 
 The fields of the chain (Core `def:chain-fields`) are formed with families of walk terms, with
-frames, and at small data.  This file shows that such objects exist.
+frames, and at small data.  This file shows that each of the conditions on them can be met: the
+families exist, the pairs have frames, and at the trivial pair a field is defined with small data.
+That the conditions on the fields and on the frames of one body hold together, at one centre and
+with one choice of the frames, is `Label.AreSmallOld.exists_isBodyDefined_areBodyFrames` in
+`Core/ChainFieldsTrivial.lean`.
 
 ## Main definitions
 
@@ -229,24 +233,26 @@ structure ChainFamilies.IsSupplied {P : OperationParams}
   label : W.IsSupplied γ E.label
 
 /-- **The families of the three sequences of the chain exist** (Core `def:chain-fields`,
-`def:parameter-operators`(i), `prop:parameter-field`).  The block size `M_w = L^w` of the walks is
-any one above a cutoff which depends on `L` and `G` only.  For it there are numbers `W` such that,
-if `M_c` is a block size of `def:block-size` for them (at `κ = 1`; Core `eq:layer-condition`) and
-`M` is one at `κ`, every label with components to be treated has families for the new sequence, the
-outer part of the cut sequence and its own, with these numbers, and with any size `γ > 0` of the
-second entries such that `γ ≤ γ₀` and `γe^{112κ} ≤ c₁₂`, the condition of the lemmas on the fields
-near the boundary of their domains (`lem:boundary-field-first`). -/
-theorem exists_chainFamilies [ConnectedSpace G.carrier] (hG : G.LieInput) (R₀ : Lattices.SeqDom)
-    (hL₀ : 28 ≤ R₀.L) :
-    ∃ w₀ : ℕ, ∀ w, w₀ ≤ w → ∃ W : LocalisationWalkConstants R₀.L, W.w = w ∧
+`def:parameter-operators`(i), `prop:parameter-field`), for an odd scale factor `L ≥ 28`.  The block
+size `M_w = L^w` of the walks is any one above a cutoff which depends on `L` and `G` only.  For it
+there are numbers `W` such that, if `M_c` is a block size of `def:block-size` for them (at
+`κ = 1`; Core `eq:layer-condition`) and `M` is one at `κ`, every label with components to be
+treated has families for the new sequence, the outer part of the cut sequence and its own, with
+these numbers, and with any size `γ > 0` of the second entries such that `γ ≤ γ₀` and
+`γe^{112κ} ≤ c₁₂`, the condition of the lemmas on the fields near the boundary of their domains
+(`lem:boundary-field-first`). -/
+theorem exists_chainFamilies [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ} (hodd : Odd L)
+    (hL₀ : 28 ≤ L) :
+    ∃ w₀ : ℕ, ∀ w, w₀ ≤ w → ∃ W : LocalisationWalkConstants L, W.w = w ∧
       ∀ {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
         {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
-        (𝔟 : BoundaryParams C G) {κ : ℝ}, C.L = R₀.L → 1 ≤ κ →
-        (W.data 0).IsBlockSize 1 (R₀.L ^ 𝔟.eMc) →
-        (W.data 𝔟.eMc).IsBlockSize κ (R₀.L ^ C.eM) →
+        (𝔟 : BoundaryParams C G) {κ : ℝ}, C.L = L → 1 ≤ κ →
+        (W.data 0).IsBlockSize 1 (L ^ 𝔟.eMc) →
+        (W.data 𝔟.eMc).IsBlockSize κ (L ^ C.eM) →
         ∀ {γ : ℝ}, 0 < γ → γ ≤ W.γ₀ → γ * Real.exp (112 * κ) ≤ W.c₁₂ →
         ∃ E : ChainFamilies h𝒳 hL 𝔟 κ, E.IsSupplied W γ := by
-  obtain ⟨w₀, h⟩ := exists_localisationWalkConstants_suppliesFamilies hG R₀ hL₀
+  obtain ⟨w₀, h⟩ := exists_localisationWalkConstants_suppliesFamilies hG
+    (.torus L hodd (by omega)) hL₀
   refine ⟨w₀, fun w hw ↦ ?_⟩
   obtain ⟨W, rfl, hW⟩ := h w hw
   refine ⟨W, rfl, fun {C n ℓ P 𝒳} h𝒳 hL 𝔟 {κ} hCL hκ hMc hM {γ} hγ hγ₀ hγκ ↦ ?_⟩

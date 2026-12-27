@@ -57,6 +57,7 @@ structure PairFrame.IsBoundedOn (G : GaugeGroup N) {m : ℕ} (V : Finset (Site m
   /-- The adjoint action of the inverses is bounded. -/
   norm_Ad_inv_le : ∀ x ∈ V, ∀ Z : Matrix (Fin N) (Fin N) ℂ, ‖Ad (F.gauge x)⁻¹ Z‖ ≤ 16 * ‖Z‖
 
+/-- A frame whose transformation is bounded on `V` is bounded on every subset of `V`. -/
 theorem PairFrame.IsBoundedOn.mono {G : GaugeGroup N} {m : ℕ} {V V' : Finset (Site m)}
     {F : PairFrame N m} (h : F.IsBoundedOn G V) (hV : V' ⊆ V) : F.IsBoundedOn G V' :=
   ⟨fun x hx ↦ h.1 x (hV hx), fun x hx ↦ h.2 x (hV hx)⟩
@@ -89,6 +90,8 @@ structure PairFrame.IsOverOn (F : PairFrame N C.size) (D : DomainSeq C.toScales 
     D.spacingAt x ^ 2 * ‖gradU (C.spacing 0 : ℂ) U A' i x‖ ≤ α
 
 omit [NeZero R] in
+/-- A frame whose configuration is over `U` on `V` is over `U` on every subset of `V`, with the same
+form and the same bound. -/
 theorem PairFrame.IsOverOn.mono {F : PairFrame N C.size} {D : DomainSeq C.toScales e he R}
     {U : Config N C.size} {α : ℝ} {A' : Form1 N C.size} {V V' : Finset (Site C.size)}
     (h : F.IsOverOn D U α A' V) (hV : V' ⊆ V) : F.IsOverOn D U α A' V' :=

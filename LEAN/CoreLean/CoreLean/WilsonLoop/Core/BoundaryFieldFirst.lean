@@ -20,13 +20,15 @@ fields of the chain, if the block size is large (`eq:boundary-room`).
 
 * `CoreLean.WilsonLoop.LocalisedSetting.IsBoundarySmall`: `eq:boundary-field-condition`, for a field
   and its domain.
+* `CoreLean.WilsonLoop.LocalisedSetting.DecaysNearBoundary`: a field is at most `B 4^{-(n-m)}` near
+  the boundary of its domain, the form of the three bounds of the fields.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.IsArgumentOver`: an argument over a regular gauge field.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.LocalisedSetting.IsBoundarySmall.of_quarter_pow`: a bound with the factor
-  `4^{-(n-m)}` at the radius of the order `n` gives the condition, for radii as in
-  `lem:factor-field`(i).
+* `CoreLean.WilsonLoop.LocalisedSetting.DecaysNearBoundary.isBoundarySmall`: the bound
+  `B 4^{-(n-m)}` with `B ≤ b ρ_{0,n}` gives the condition, for radii as in
+  `lem:factor-field`(i); `isBoundarySmall_of_isAdmissible` is the case of the admissible radii.
 * `CoreLean.WilsonLoop.StepNumbers.IsAdmissible.isBoundarySmall`: the condition from a condition on
   the block size as in `eq:boundary-room`, for the admissible radii.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsFreeDataConstants.exists_firstField_boundary`:
@@ -76,7 +78,21 @@ def LocalisedSetting.IsBoundarySmall (β : ℝ) (U : Config N S.size) (H : Form1
     unitNorm U H (𝔖.D.spacingAt y) y + 𝔖.unitHolder β U H y ≤
       b * (1 / 2) ^ (n - 𝔖.D.toDomSeq.sc y) * ρ₀ (𝔖.D.toDomSeq.sc y)
 
-variable {𝔖} {β b r₁ : ℝ} {U : Config N S.size} {H : Form1 N S.size} {Y : Finset (Site S.size)}
+/-- **The field `H` decays near the boundary of its domain `Y` with the number `B`** (Core,
+`eq:boundary-field-first`, `eq:boundary-field-second`, `eq:boundary-field-third`): at every site `y`
+within the distance `d` of `Y` and of its complement, in the layer `m(y)` of the sequence `𝔖.D`,
+
+  `N(H; y) + [H]_β(y) ≤ B 4^{-(n-m(y))}`,
+
+formed with the gauge field `U`.  In the Core `d = 7M_c a_n`.  With `B ≤ b ρ_{0,n}` it gives
+`eq:boundary-field-condition` (`LocalisedSetting.DecaysNearBoundary.isBoundarySmall`). -/
+def LocalisedSetting.DecaysNearBoundary (β : ℝ) (U : Config N S.size) (H : Form1 N S.size)
+    (Y : Finset (Site S.size)) (d n : ℕ) (B : ℝ) : Prop :=
+  ∀ y ∈ siteNbhd Y d, y ∈ siteNbhd Yᶜ d →
+    unitNorm U H (𝔖.D.spacingAt y) y + 𝔖.unitHolder β U H y ≤
+      B * (1 / 4) ^ (n - 𝔖.D.toDomSeq.sc y)
+
+variable {𝔖} {β b B : ℝ} {U : Config N S.size} {H : Form1 N S.size} {Y : Finset (Site S.size)}
   {d n : ℕ} {ρ₀ : ℕ → ℝ}
 
 /-- `4^{-k}ρ_{0,n} ≤ 2^{-k}ρ_{0,m}`, `k = n - m`, for radii as in `lem:factor-field`(i) (Core, the
@@ -109,16 +125,14 @@ theorem quarter_pow_mul_radius_le (hρ : ∀ i < n, ρ₀ n ≤ 2 * √((n : ℝ
 /-- **A bound with the factor `4^{-(n-m)}` gives the condition** (Core, the proofs of the last
 statements of `lem:boundary-field-first`, `lem:boundary-field-second` and
 `lem:boundary-field-third`), for radii as in `lem:factor-field`(i): if near the boundary of `Y` the
-field is at most `r₁ 4^{-(n-m(y))}`, with `r₁ ≤ b ρ_{0,n}`. -/
-theorem LocalisedSetting.IsBoundarySmall.of_quarter_pow (hΩ : 𝔖.D.Ω (n + 1) = ∅)
+field is at most `B 4^{-(n-m(y))}`, with `B ≤ b ρ_{0,n}`. -/
+theorem LocalisedSetting.DecaysNearBoundary.isBoundarySmall
+    (h : 𝔖.DecaysNearBoundary β U H Y d n B) (hΩ : 𝔖.D.Ω (n + 1) = ∅)
     (hρ : ∀ i < n, ρ₀ n ≤ 2 * √((n : ℝ) - i) * ρ₀ i) (hρ₀ : ∀ i ≤ n, 0 ≤ ρ₀ i) (hb : 0 ≤ b)
-    (hr₁ : r₁ ≤ b * ρ₀ n)
-    (h : ∀ y ∈ siteNbhd Y d, y ∈ siteNbhd Yᶜ d →
-      unitNorm U H (𝔖.D.spacingAt y) y + 𝔖.unitHolder β U H y ≤
-        r₁ * (1 / 4) ^ (n - 𝔖.D.toDomSeq.sc y)) :
+    (hB : B ≤ b * ρ₀ n) :
     𝔖.IsBoundarySmall β U H Y d n b ρ₀ := fun y hy hy' ↦ by
   have hm : 𝔖.D.toDomSeq.sc y ≤ n := 𝔖.D.sc_le_of_notMem (by simp [hΩ])
-  calc _ ≤ r₁ * (1 / 4) ^ (n - 𝔖.D.toDomSeq.sc y) := h y hy hy'
+  calc _ ≤ B * (1 / 4) ^ (n - 𝔖.D.toDomSeq.sc y) := h y hy hy'
     _ ≤ b * ρ₀ n * (1 / 4) ^ (n - 𝔖.D.toDomSeq.sc y) := by gcongr
     _ = b * ((1 / 4) ^ (n - 𝔖.D.toDomSeq.sc y) * ρ₀ n) := by ring
     _ ≤ b * ((1 / 2) ^ (n - 𝔖.D.toDomSeq.sc y) * ρ₀ (𝔖.D.toDomSeq.sc y)) :=
@@ -143,7 +157,7 @@ theorem radius_nonneg (h : s.IsAdmissible D C) (hγ : D.γ < 1) (hc : 0 ≤ c) {
   positivity
 
 /-- **The admissible radii grow slowly** (Core, `lem:factor-field`(i)), in the form which
-`LocalisedSetting.IsBoundarySmall.of_quarter_pow` asks: `ρ_{0,n} ≤ 2(n - i)^{1/2}ρ_{0,i}` for
+`LocalisedSetting.DecaysNearBoundary.isBoundarySmall` asks: `ρ_{0,n} ≤ 2(n - i)^{1/2}ρ_{0,i}` for
 `ρ_{0,i} = c ĝ_i(log ĝ_i^{-2})^q`, as `1 + β₀ ≤ √2`. -/
 theorem radius_le_two_mul (h : s.IsAdmissible D C) (hγ : D.γ < 1) (hc : 0 ≤ c) (hq : 0 ≤ q)
     (hn : n ≤ C.k) (i : ℕ) (hi : i < n) :
@@ -156,12 +170,31 @@ theorem radius_le_two_mul (h : s.IsAdmissible D C) (hγ : D.γ < 1) (hc : 0 ≤ 
   refine (h.radius_le hγ hc hq hi hn).trans ?_
   gcongr
 
+/-- **The boundary condition from the decay, for the admissible radii** (Core, the proofs of the
+last statements of `lem:boundary-field-first`, `lem:boundary-field-second` and
+`lem:boundary-field-third`): if near the boundary of its domain a field is at most `B 4^{-(n-m)}`,
+with `B ≤ b ρ_{0,n}` and `ρ_{0,i} = c ĝ_i(log ĝ_i^{-2})^q`, then it satisfies
+`eq:boundary-field-condition`.  The condition `γ < 1` on the largest coupling, for which the
+logarithms are positive, is not written in the Core, where `γ` is small. -/
+theorem
+    _root_.CoreLean.WilsonLoop.LocalisedSetting.DecaysNearBoundary.isBoundarySmall_of_isAdmissible
+    {N e e' R R' : ℕ} {he : e ≤ C.mT} {he' : e' ≤ C.mT}
+    {𝔖 : LocalisedSetting (S := C.toScales) he R he' R'} {β b B : ℝ} {U : Config N C.size}
+    {H : Form1 N C.size} {Y : Finset (Site C.size)} {d : ℕ}
+    (hH : 𝔖.DecaysNearBoundary β U H Y d n B) (hΩ : 𝔖.D.Ω (n + 1) = ∅)
+    (h : s.IsAdmissible D C) (hγ : D.γ < 1) (hc : 0 ≤ c) (hq : 0 ≤ q) (hn : n ≤ C.k) (hb : 0 ≤ b)
+    (hB : B ≤ b * (c * s.ĝ n * logInv (s.ĝ n) ^ q)) :
+    𝔖.IsBoundarySmall β U H Y d n b fun i ↦ c * s.ĝ i * logInv (s.ĝ i) ^ q :=
+  hH.isBoundarySmall hΩ (h.radius_le_two_mul hγ hc hq hn)
+    (fun _ hi ↦ h.radius_nonneg hγ hc (hi.trans hn)) hb hB
+
 /-- **The boundary condition from the room of the block size** (Core, the last statement of
 `lem:boundary-field-first`): let `ρ_{0,i} = c ĝ_i(log ĝ_i^{-2})^q` be admissible radii,
 `ρ_{1,n} ≤ C_ρ ρ_{0,n}`, and let `ε = 2ρ_{0,n} + 2C'₃ρ_{1,n}` be the number of
 `prop:membership-moves`.  If near the boundary of its domain a field is at most `K ε 4^{-(n-m)}`
 with `2(1 + C'₃C_ρ)K ≤ b`, then it satisfies `eq:boundary-field-condition`.  For `𝐇₃` this is
-`eq:boundary-room`, with `K = C₃₆ M⁶ e^{112κ₁ - δ₅M}` and `b = c_∂ν₁`. -/
+`eq:boundary-room`, with `K = C₃₆ M⁶ e^{112κ₁ - δ₅M}` and `b = c_∂ν₁`.  The condition `γ < 1` is
+that of `LocalisedSetting.DecaysNearBoundary.isBoundarySmall_of_isAdmissible`. -/
 theorem isBoundarySmall (h : s.IsAdmissible D C) (hγ : D.γ < 1) (hc : 0 ≤ c) (hq : 0 ≤ q)
     (hn : n ≤ C.k) {N e e' R R' : ℕ} {he : e ≤ C.mT} {he' : e' ≤ C.mT}
     {𝔖 : LocalisedSetting (S := C.toScales) he R he' R'} (hΩ : 𝔖.D.Ω (n + 1) = ∅)
@@ -169,13 +202,10 @@ theorem isBoundarySmall (h : s.IsAdmissible D C) (hγ : D.γ < 1) (hc : 0 ≤ c)
     {d : ℕ} (hC₃ : 0 ≤ C₃) (hCρ : 0 ≤ Cρ) (hρ₁ : ρ₁ ≤ Cρ * (c * s.ĝ n * logInv (s.ĝ n) ^ q))
     (hε : ε = 2 * (c * s.ĝ n * logInv (s.ĝ n) ^ q) + 2 * C₃ * ρ₁) (hκ₀ : 0 ≤ κ₀)
     (hroom : 2 * (1 + C₃ * Cρ) * κ₀ ≤ b)
-    (hH : ∀ y ∈ siteNbhd Y d, y ∈ siteNbhd Yᶜ d →
-      unitNorm U H (𝔖.D.spacingAt y) y + 𝔖.unitHolder β U H y ≤
-        κ₀ * ε * (1 / 4) ^ (n - 𝔖.D.toDomSeq.sc y)) :
+    (hH : 𝔖.DecaysNearBoundary β U H Y d n (κ₀ * ε)) :
     𝔖.IsBoundarySmall β U H Y d n b fun i ↦ c * s.ĝ i * logInv (s.ĝ i) ^ q := by
   have h₀ : 0 ≤ c * s.ĝ n * logInv (s.ĝ n) ^ q := h.radius_nonneg hγ hc hn
-  refine .of_quarter_pow hΩ (h.radius_le_two_mul hγ hc hq hn)
-    (fun i hi ↦ h.radius_nonneg hγ hc (hi.trans hn)) (le_trans (by positivity) hroom) ?_ hH
+  refine hH.isBoundarySmall_of_isAdmissible hΩ h hγ hc hq hn (le_trans (by positivity) hroom) ?_
   refine le_trans ?_ (mul_le_mul_of_nonneg_right hroom h₀)
   have h₁ := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hρ₁ hC₃) hκ₀
   rw [hε]
@@ -359,7 +389,8 @@ which is `lem:argument-admissible`, and `6400 B₈ e^{112κ₁} M^p ε ≤ c₁�
 
 * the field `𝐇₃` of `eq:chain-fields` is defined, with room for a factor `a ≥ 1` in `c₁₂`;
 * at the sites `y` within `7M_c a_n` of `Y₃` and of its complement, in the layer `m`,
-  `N(𝐇₃; y) + [𝐇₃]_β(y) ≤ C₃₆ e^{112κ₁ - δ₅M} M^p ε 4^{-(n-m)}` (`eq:boundary-field-first`);
+  `N(𝐇₃; y) + [𝐇₃]_β(y) ≤ C₃₆ e^{112κ₁ - δ₅M} M^p ε 4^{-(n-m)}` (`eq:boundary-field-first`,
+  `LocalisedSetting.DecaysNearBoundary`);
 * if the parameters are admissible, with radii `ρ_{0,i} = c₀ĝ_i(log ĝ_i^{-2})^q` and
   `ρ_{1,n} ≤ C_ρρ_{0,n}`, and `ε = 2ρ_{0,n} + 2C'₃ρ_{1,n}`, then `eq:boundary-field-condition` holds
   for `𝐇₃` with a number `b`, `c_∂ν₁` in the Core, if
@@ -370,6 +401,12 @@ the boxes in `Y` have the given coordinates, and `p = 7` in general.  The field 
 `(𝐔, K, ψ, p)` with the transformation `1`.  By `Label.AreSmallOld.firstField_congr` it is the same
 for every frame of the pair in which it is defined.  The hypotheses hold together at the trivial
 pair, for small `ε > 0` (`Label.AreSmallOld.firstField_boundary_hypotheses_one`).
+
+That `t ≤ c`, with `c` depending on `L` and `G` only, is a hypothesis which the Core does not write
+in the lemma: it is that of `prop:relative-average-order`(vi), which bounds the averages of
+`𝐔 = e^{ia₀A'}U`, and in the Core it comes from the bound of `t` in `eq:argument-admissible`.
+That `γ < 1` in the last statement is as in
+`LocalisedSetting.DecaysNearBoundary.isBoundarySmall_of_isAdmissible`.
 
 That `p` may be `7` costs nothing: `ε` is chosen after the block size, and in `eq:boundary-room` the
 factor `e^{112κ₁ - δ₅M}` beats every fixed power of `M`, so that only the choice of the block size
@@ -403,14 +440,10 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_firstField_boundary
       ∀ (e' R' : ℕ) (he' : e' ≤ C.mT)
         (𝔖 : LocalisedSetting (hw.trans C.eM_le_mT) (27 * C.L ^ (C.eM - eW)) he' R'),
       𝔖.D = newWalkSeq[h𝒳, hL, hw] →
-      (∀ y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₃) (7 * (C.L ^ eMc * C.L ^ n)),
-        y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₃)ᶜ (7 * (C.L ^ eMc * C.L ^ n)) →
-        unitNorm U.toConfig
-            (h𝒳.firstField hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z Y s₃ E F) (𝔖.D.spacingAt y) y +
-          𝔖.unitHolder E.β U.toConfig
-            (h𝒳.firstField hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z Y s₃ E F) y ≤
-          C₃₆ * Real.exp (112 * κ - θ / 2 * C.M) * (C.M : ℝ) ^ p * ε *
-            (1 / 4) ^ (n - 𝔖.D.toDomSeq.sc y)) ∧
+      𝔖.DecaysNearBoundary E.β U.toConfig
+        (h𝒳.firstField hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z Y s₃ E F)
+        ((C.pi n ℓ.ord_le).unionSites Y₃) (7 * (C.L ^ eMc * C.L ^ n)) n
+        (C₃₆ * Real.exp (112 * κ - θ / 2 * C.M) * (C.M : ℝ) ^ p * ε) ∧
       ∀ (s : StepNumbers) (D : ThresholdData), s.IsAdmissible D C → D.γ < 1 →
       ∀ c₀ q Cρ ρ₁ b : ℝ, 0 ≤ c₀ → 0 ≤ q → 0 ≤ Cρ →
       ρ₁ ≤ Cρ * (c₀ * s.ĝ n * logInv (s.ĝ n) ^ q) →

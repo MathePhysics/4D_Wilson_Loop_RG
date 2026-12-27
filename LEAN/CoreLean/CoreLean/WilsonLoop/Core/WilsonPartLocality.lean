@@ -203,7 +203,12 @@ theorem bodyThirdField_congr :
 /-- **The Wilson part depends on the pair on `𝖻_X^{∼3}` and on the fields of the term in `X` only**
 (Core `lem:wilson-part`, the first statement).  `F` and `F'` are frames of the two pairs, `t` are
 the parameters `s`, at which the fields of the chain are defined (`D`, `D'`), and `𝔣`, `𝔣'` are
-frames of the pairs of the chain at the two pairs (`B`, `B'`). -/
+frames of the pairs of the chain at the two pairs (`B`, `B'`).
+
+The hypotheses can be met together: at the trivial pair there are a centre, parameters and frames
+with `D` and `B` (`Label.AreSmallOld.exists_isBodyDefined_areBodyFrames` in
+`Core/ChainFieldsTrivial.lean`), and there a pair agrees with itself
+(`Label.AreSmallOld.AgreeOnBody.refl`). -/
 theorem wilsonPartOf_congr :
     h𝒳.wilsonPartOf hL 𝔫 R s X φ 𝒵 E F f t 𝔣 = h𝒳.wilsonPartOf hL 𝔫 R s X φ 𝒵 E F' f' t 𝔣' :=
   h𝒳.wilsonPart_congr hX (h.pair.eqOnBondsIn.mono (bodyDomain_mono (by norm_num))) h.fields

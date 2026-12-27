@@ -56,49 +56,6 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-section Units
-
-variable {v w M : (Matrix (Fin N) (Fin N) ℂ)ˣ} {K ϑ : ℝ}
-
-/-- `‖vMw⁻¹‖‖(vMw⁻¹)⁻¹‖ ≤ 4K` if `‖M‖‖M⁻¹‖ ≤ K` and `v`, `w` are within `1/4` of `1`. -/
-private theorem norm_mul_norm_inv_le [NeZero N] (hM : ‖(M : Mat)‖ * ‖(M⁻¹ : GLN).val‖ ≤ K)
-    (hv : ‖(v : Mat) - 1‖ ≤ ϑ) (hw : ‖(w : Mat) - 1‖ ≤ ϑ) (hϑ : ϑ ≤ 1 / 4) :
-    ‖((v * M * w⁻¹ : GLN) : Mat)‖ * ‖((v * M * w⁻¹ : GLN)⁻¹).val‖ ≤ 4 * K := by
-  have h₁ := Units.norm_mul_norm_inv_le_two norm_one.le v (hv.trans hϑ)
-  have h₂ := Units.norm_mul_norm_inv_le_two norm_one.le w (hw.trans hϑ)
-  have h₃ : ‖((v * M * w⁻¹ : GLN) : Mat)‖ ≤ ‖(v : Mat)‖ * ‖(M : Mat)‖ * ‖(w⁻¹ : GLN).val‖ := by
-    rw [Units.val_mul, Units.val_mul]
-    exact (norm_mul_le _ _).trans (by gcongr; exact norm_mul_le _ _)
-  have h₄ : ‖((v * M * w⁻¹ : GLN)⁻¹).val‖ ≤
-      ‖(w : Mat)‖ * (‖(M⁻¹ : GLN).val‖ * ‖(v⁻¹ : GLN).val‖) := by
-    rw [mul_inv_rev, mul_inv_rev, inv_inv, Units.val_mul, Units.val_mul]
-    exact (norm_mul_le _ _).trans (by gcongr; exact norm_mul_le _ _)
-  calc _ ≤ ‖(v : Mat)‖ * ‖(M : Mat)‖ * ‖(w⁻¹ : GLN).val‖ *
-        (‖(w : Mat)‖ * (‖(M⁻¹ : GLN).val‖ * ‖(v⁻¹ : GLN).val‖)) := by gcongr
-    _ = (‖(v : Mat)‖ * ‖(v⁻¹ : GLN).val‖) * (‖(w : Mat)‖ * ‖(w⁻¹ : GLN).val‖) *
-        (‖(M : Mat)‖ * ‖(M⁻¹ : GLN).val‖) := by ring
-    _ ≤ 2 * 2 * K := by gcongr
-    _ = _ := by ring
-
-/-- `‖(vMw⁻¹)M⁻¹ - 1‖ ≤ 4Kϑ` if `‖M‖‖M⁻¹‖ ≤ K` and `v`, `w` are within `ϑ ≤ 1/4` of `1`. -/
-private theorem norm_conj_mul_inv_sub_one_le (hK : 1 ≤ K)
-    (hM : ‖(M : Mat)‖ * ‖(M⁻¹ : GLN).val‖ ≤ K)
-    (hv : ‖(v : Mat) - 1‖ ≤ ϑ) (hw : ‖(w : Mat) - 1‖ ≤ ϑ) (hϑ : ϑ ≤ 1 / 4) :
-    ‖((v * M * w⁻¹ * M⁻¹ : GLN) : Mat) - 1‖ ≤ 4 * K * ϑ := by
-  have hϑ₀ := (norm_nonneg _).trans hv
-  have h₁ := Units.norm_conj_sub_one_le M hM (Units.norm_inv_sub_one_le_two_mul _ hw (by linarith))
-  have h₂ := one_add_norm_mul_sub_one (v : Mat) ((M : Mat) * (w⁻¹ : GLN).val * (M⁻¹ : GLN).val)
-  have e : ((v * M * w⁻¹ * M⁻¹ : GLN) : Mat) =
-      v * ((M : Mat) * (w⁻¹ : GLN).val * (M⁻¹ : GLN).val) := by
-    simp only [Units.val_mul, mul_assoc]
-  rw [e]
-  have h₃ := norm_nonneg ((v : Mat) - 1)
-  have h₄ := norm_nonneg ((M : Mat) * (w⁻¹ : GLN).val * (M⁻¹ : GLN).val - 1)
-  have h₅ : ϑ ≤ K * ϑ := le_mul_of_one_le_left hϑ₀ hK
-  nlinarith
-
-end Units
-
 /-- **The averages of a transform of `e^{ia₀𝔞}` near `1`** (Core, "The averages of the first
 configuration in a box", the proof of `lem:boundary-field-second`): there are numbers `c > 0` and
 `K ≥ 1`, depending on `G` and `L`, with the following property.  On the bonds of a union `Λ` of
@@ -473,8 +430,9 @@ theorem exists_secondFieldRows_le [NeZero N] (G : GaugeGroup N) [CompactSpace G.
     all_goals rw [show ComplexData.toLayer outerWalkSeq[h𝒳, hL, 𝔟, hw]
       (ℓ.pairCutData P.toOperationParams 𝒳 W₀ U) c = _ from hV]
     · exact mul_mem (mul_mem hv hM) (inv_mem hw₁)
-    · exact (norm_mul_norm_inv_le hMK hv' hw' (by linarith)).trans (by linarith)
-    · exact norm_conj_mul_inv_sub_one_le hK hMK hv' hw' (by linarith)
+    · exact (Units.norm_mul_mul_inv_mul_norm_inv_le norm_one.le hMK (hv'.trans (by linarith))
+        (hw'.trans (by linarith))).trans (by linarith)
+    · exact Units.norm_mul_mul_inv_mul_inv_sub_one_le hK hMK hv' hw' (by linarith)
   · -- a bond of a layer below `n`
     have hbox {x : Site C.size} (hx : x ∈ ℓ.treatedBoxRegion P.toOperationParams 𝒳)
         (hx' : x ∈ (C.pi n ℓ.ord_le).unionSites X) : x ∈ ℓ.treatedBox P.toOperationParams X :=
