@@ -36,7 +36,8 @@ data near regular data are regular (`exists_isRegularData_of_deviationOnLayersLe
 * **The constant.**  The Core has `2a_⋆` at every stage.  Here the stages `m ≥ 1` have it, by the
   test `𝟏^{(m)}_X` in `φ_{m-1}`
   (`Label.IsSmallOld.RecoversStages.isRegularData_realLabelData_succ`), and the stage `0` has
-  `A(2B₃a_⋆ + 4δ'_h)`, by one step.
+  `A(2B₃a_⋆ + 4δ'_h)`, by one step.  For small couplings the stage `0` has `2a_⋆` too, by
+  `lem:operation-tests` (`MinimiserConstants.IsOperationTestsConstants.isRegularData_labelSeqOn`).
 * **General real fields.**  The lemma of the Core is for real fields at which the tests may vanish.
   There the step loses a factor `A B₃` at each stage, and the number of the stages is the depth `N`
   of the operation, which is not bounded as the coupling decreases.  The Core avoids the loss by the

@@ -643,15 +643,10 @@ theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink {r : ℝ} (hr : G.IsLogRad
   have hε₁c : K'.B₃ * ε₁ ≤ c₃ := (mul_le_mul_of_nonneg_left H.ε₁_le_a₁v hB₃).trans hBc.2.2
   -- the recursion gives the data of the stages in the components
   have hrec (X) (hX : X ∈ ℓ.componentsIn ρ.treated Y₁) :
-      (hρ X (mem_componentsIn.1 hX).1).RecoversStages hL 𝔫 V₀ (ZX X).data := by
-    obtain ⟨W, hW, hstage⟩ := MinimiserConstants.IsStageFieldConstant.exists_labelData_newBackground
-      (hρ X (mem_componentsIn.1 hX).1) hL hN.isStageFieldConstant hO.minimiserSetting h𝔱
-      hO.κs_pos hO.κs_le hO.two_mul_aStar_le (fun j hj hjn ↦ by
-        obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hj
-        exact hO.δ'_le hjn)
+      (hρ X (mem_componentsIn.1 hX).1).RecoversStages hL 𝔫 V₀ (ZX X).data :=
+    MinimiserConstants.IsStageFieldConstant.recoversStages _ hL hN.isStageFieldConstant hO
       (havg rfl rfl H hK hε₁c hZ.restrict_base (mem_componentsIn.1 hX).1 (hV X hX)) (hDX X hX)
-    obtain rfl : (ZX X).data = W := Data.toComplex_injective ((hZX X hX).data_eq.trans hW.symm)
-    exact hstage
+        (hZX X hX)
   rw [← hw]
   refine hcentre rfl rfl H H₀ hα₀ hα₁ hn hK hN.toIsExpansionNumbers hN.hasSupportBackgroundField h𝔱
     hBc.1 hCd hD hYW (η := A₂ * w) (mul_nonneg (by linarith) hw₀) (hx ▸ hxw) hε hZ hZ₁

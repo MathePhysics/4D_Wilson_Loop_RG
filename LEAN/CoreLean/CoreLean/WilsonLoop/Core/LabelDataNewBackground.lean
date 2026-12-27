@@ -46,6 +46,8 @@ the box.
   with the property of `eq:preparatory-field`.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageFieldConstant.exists_labelData_newBackground`: the
   lemma.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsStageFieldConstant.recoversStages`: the lemma for the
+  data of a centre of the recursion.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsLabelPairConstant.pairLabelData_newBackground`: its last
   statement for `𝖵^{(0)}_X[U_n]`.
 
@@ -299,7 +301,8 @@ structure RecoversStages (𝔫 : StageNumbers C G) (V W : Data G C.toScales) : P
 
 omit [NeZero N] in
 /-- **The coordinates `g_jB_j` are at most `4 δ'_j`** (Core, `def:preparatory-tests`(iii), (v),
-`lem:logarithm`(ii)), where `χ'_j ≠ 0`, for `δ'_j ≤ a_8/(5π)`. -/
+`lem:logarithm`(ii)), where `χ'_j ≠ 0`, for `δ'_j ≤ a_8/(5π)`.  Where `Π^Θ_X ≠ 0` they are smaller
+than `δ'_j`, by the test `χ'^{(j)}` (`norm_lieForm_labelCoordinates_lt_δ'`). -/
 theorem norm_lieForm_labelCoordinates_le {hX : ℓ.IsSmallOld P.toOperationParams X}
     {hL : 28 ≤ C.L} (hκ : 0 < 𝔫.κs) (hκ' : 𝔫.κs ≤ 1 / 4) (V : Data G C.toScales) {m : ℕ}
     (hm : P.oldOrder n + m < n)
@@ -429,6 +432,23 @@ theorem IsStageFieldConstant.exists_labelData_newBackground (hc : K.IsStageField
   rw [DomainSeq.mem_layerBonds] at hb ⊢
   simp only [stageSeq_Ω, stageΩ_zero]
   exact hb
+
+/-- **At a centre of the recursion of `def:label-data` the recursion gives the data of the stages**
+(Core, `lem:label-data-background`), under the hypotheses of `exists_labelData_newBackground`: the
+data of the centre are those of the last stage. -/
+theorem IsStageFieldConstant.recoversStages (hc : K.IsStageFieldConstant hr hG c)
+    (hO : K.IsStageSetting hr hG eMc c 𝔫 P n)
+    (hVn : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X),
+        Vn b.1 b.2 = ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth n b.1 b.2)
+    (H : hX.LabelDataHyp hL 𝔫 R s V F A V₀)
+    {Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG}
+    (hZ : hX.IsLabelDataCentre hL 𝔫 V F Vn V₀ Z) : hX.RecoversStages hL 𝔫 V Z.data := by
+  obtain ⟨W, hW, h⟩ := hc.exists_labelData_newBackground hX hL hO.minimiserSetting
+    hO.usesMeanTransports hO.κs_pos hO.κs_le hO.two_mul_aStar_le (fun j hj hjn ↦ by
+      obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hj
+      exact hO.δ'_le hjn) hVn H
+  rwa [Data.toComplex_injective (hZ.data_eq.trans hW.symm)]
 
 /-- **The data of the label at the pair of the new background** (Core, `lem:label-data-background`,
 the last statement), for the data `𝖵^{(0)}_X[U_n]` of `def:label-data` at the pair, which is real
