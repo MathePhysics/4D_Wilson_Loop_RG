@@ -766,8 +766,6 @@ theorem coreAttachments : True := by
   have _ := @PreCouplingConstants.exists_eventually_exists_isWLRun_hasWilsonPartTerms
   -- the fields with parameters of the chain (def:chain-fields), for the dependence of the Wilson
   -- part on the pair through the forms (lem:wilson-part)
-  have _ := @DomainSeq.paramCubeField_eq
-  have _ := @DomainSeq.paramCubeSourceField_eq
   have _ := @Label.IsChainParameters.fieldCubes₃_subset
   have _ := @Label.IsChainParameters.fieldCubes₂_subset
   have _ := @Label.IsChainParameters.fieldCubes₁_subset
@@ -783,8 +781,6 @@ theorem coreAttachments : True := by
   -- the representative `F^d` of the box, for the data `𝖥^Λ` of the first field (def:chain-fields)
   have _ := @CubeTestParams.IsBoxPairCentre.exists_boxPairMatchedField_eq
   -- the first two fields of the chain with parameters (def:chain-fields)
-  have _ := @Label.AreSmallOld.firstField_congr
-  have _ := @Label.AreSmallOld.secondField_congr
   have _ := @Label.AreSmallOld.cutRows_firstFieldRows
   have _ := @Label.RChoice.IsInGaugeOfBoxes.exists_matchedBoxData_eq
   -- the representative of the box at a pair on the entry bonds (def:chain-fields)
@@ -799,12 +795,15 @@ theorem coreAttachments : True := by
   have _ := @Label.cutPairEntry_apply_eq_current
   have _ := @Label.AreSmallOld.cast_pairSource_chainCutField
   have _ := @Label.AreSmallOld.pairSource_apply_eq_zero_of_notMem
-  have _ := @Label.AreSmallOld.pairSource_congr
   -- the third field of the chain with parameters (def:chain-fields)
-  have _ := @Label.isChainCut_chainCutoff
   have _ := @PairFrame.pairEntry_eq_cast
   have _ := @Label.AreSmallOld.thirdField_eq_of_cutPair
-  have _ := @Label.AreSmallOld.thirdField_congr
+  -- the Wilson part depends on the pair on `𝖻_X^3` only (lem:wilson-part, first statement)
+  have _ := @Label.AreSmallOld.wilsonPartOf_congr
+  -- the fields with parameters vanish off the cubes on which they are formed (def:chain-fields)
+  have _ := @DomainSeq.paramCubeField_apply_eq_zero
+  have _ := @DomainSeq.paramCubeSourceField_apply_eq_zero
+  have _ := @ParameterFamilies.framedField_one
   trivial
 
 end CoreLean.WilsonLoop

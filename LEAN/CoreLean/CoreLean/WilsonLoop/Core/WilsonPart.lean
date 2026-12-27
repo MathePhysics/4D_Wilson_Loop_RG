@@ -44,7 +44,8 @@ statement of `lem:wilson-part`, at given forms.
   `lem:wilson-part` are tentative in the source: exactness holds at the fields of `prop:chain-real`,
   locality at truncated parameters, and the two are not the same parameters.  So
   `AreSmallOld.wilsonPart_congr` states the locality at given forms.  The Wilson part with the
-  fields of the chain is in `Core/WilsonPartFields.lean`.
+  fields of the chain, and its dependence on the pair on `𝖻_X^{∼3}` through them, are in
+  `Core/WilsonPartFields.lean` and `Core/WilsonPartLocality.lean`.
 * **The values off the conditions.**  All the configurations are total functions.  They are those of
   the text where the data lie in the polydiscs of the centres
   (`DomainSeq.IsComplexAxialMinimiserDefined`) and on the bonds of the supports; the definition asks
@@ -414,7 +415,7 @@ theorem BodyCentre.boxConfig_congr (hU : EqOnBondsIn ((C.pi n ℓ.ord_le).unionS
 /-- **The Wilson part reads the pair on `𝖻_X^{∼2}`, the forms on the domains, and the fields of the
 term in `X`** (Core, `lem:wilson-part`, the first statement), at given forms: the configuration `𝐔`
 on `𝖻_X^{∼2}`, the form `𝐇₁` on `𝖻_X`, `𝐇₂` on `𝖻_X^∼`, and `𝐇₃` on `𝖻_X^{∼2}`.  In the Core the
-forms are functions of the pair on `𝖻_X^{∼3}` (`AreSmallOld.wilsonPartOf`). -/
+forms are functions of the pair on `𝖻_X^{∼3}` (`AreSmallOld.wilsonPartOf_congr`). -/
 theorem AreSmallOld.wilsonPart_congr (hX : X ∈ 𝒳) (hU : EqOnBondsIn (ℓ.bodyDomain X 2) U U')
     (hf : (h𝒳 X hX).FieldsAgree hL (f X) (f' X))
     (h₁ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 0), H₁ b.1 b.2 = H₁' b.1 b.2)
