@@ -535,13 +535,9 @@ theorem coreAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le
   have _ := @Label.IsSmallOld.norm_quadraticTail_sub_zero_le  -- cor:label-data-orders(ii)
   have _ := @Scales.complexGaugeFixing_toConfig
-  -- cor:label-data-orders(iii), both real-centre bounds and the analytic family at each stage
-  have _ := @HasSupportMovedMinimiser.exists_isBoundedAnalyticStageFamily
-  have _ := @Label.IsSmallOld.norm_complexGaugeFixing_pairLabelData_sub_le.{0}
+  -- cor:label-data-orders(iii) at a real pair, for the sum over the stages
+  have _ := @HasSupportMovedMinimiser.exists_norm_sum_pairStage_sub_le
   have _ := @Label.IsSmallOld.log_fluctJacobian_eq_realStageStep -- def:left-behind(K6)
-  have _ := @Label.IsSmallOld.differentiableOn_logFluctJacobianAt.{0}
-  have _ := @Label.IsSmallOld.norm_logFluctJacobianAt_sub_le.{0}  -- cor:label-data-orders(iii)
-  have _ := @Label.IsSmallOld.norm_sum_pairStage_sub_le.{0}  -- cor:label-data-orders(iii)
   -- the gauge of the boxes, in which the data are regular at the fields of `τ_{t,𝒳}` along the runs
   -- (`IsChainRegularTerm`, below), does not change `U_n` and moves the background of the term
   have _ := @Label.RChoice.chainNewMember_gauge

@@ -23,8 +23,9 @@ The proof is the downward induction of the Core.  The data of the last stage are
   defined.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.IsMovedStage`: the data and the configuration of a stage
   are moves of those of the centre.
-* `Label.IsSmallOld.IsStageDataMove`: the move on the layer of scale `j = h + m` used in
-  `cor:label-data-orders`(iii).
+* `CoreLean.WilsonLoop.Label.IsSmallOld.IsStageDataMove` and
+  `CoreLean.WilsonLoop.Label.IsSmallOld.IsStageDataAnalyticAt`: the move and the holomorphy on the
+  layer of scale `j = h + m`, used in `cor:label-data-orders`(iii).
 
 ## Main statements
 
@@ -140,6 +141,16 @@ def IsStageDataMove (Z : ℓ.RealCentre P X 𝔫.cubeTest.hG) (W : ComplexData N
     ((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex (P.oldOrder n + m)) b
     (hX.pairLabelData hL 𝔫 Z W A m (P.oldOrder n + m))
 
+/-- The data at a family `W` of complex pairs are holomorphic at `p` on the layer `j = h + m` of
+`𝒮^X_m`, at fixed forms `A` (Core, `lem:label-data-complex`). It accompanies `IsStageDataMove` in
+`cor:label-data-orders`(iii). -/
+def IsStageDataAnalyticAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (Z : ℓ.RealCentre P X 𝔫.cubeTest.hG) (W : E → ComplexData N C.toScales)
+    (A : StageForms N C n P) {m : ℕ} (hm : P.oldOrder n + m < n) (p : E) : Prop :=
+  ∀ d ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le,
+    AnalyticAt ℂ (fun q ↦ (hX.pairLabelData hL 𝔫 Z (W q) A m (P.oldOrder n + m) d.1 d.2 :
+      Matrix (Fin N) (Fin N) ℂ)) p
+
 variable {hX hL 𝔫} in
 /-- Restrict the move of `lem:label-data-complex` to the layer of the current stage. -/
 theorem IsMovedStage.isStageDataMove {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG}
@@ -184,18 +195,12 @@ theorem HasSupportMovedMinimiser.exists_labelData_complex (hS : HasSupportMovedM
         (Br : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ),
       (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, Br i b ∈ G.lie ∧ ‖Br i b‖ ≤ c₀) →
       ∀ Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG,
-      Z.data.toComplex = hX.lastStageData hL 𝔫 V.toConfig
-        (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-          (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) V.toConfig) Br F →
+      Z.data.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig Br F →
       hX.IsRegularCentre hL 𝔫 Kd (2 * a) Z → (∀ m hm, ‖Z.coord.toForms m hm‖ ≤ c₀) →
       Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc) ≤ c →
       ∀ Vn B A, hX.IsNearRealFields hL V Br Z.coord rc Vn B A →
-        hX.IsLabelDataDefined hL 𝔫 Z (hX.lastStageData hL 𝔫 Vn
-          (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-            (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) Vn) B F) A ∧
-        ∀ m ≤ P.depth, hX.IsMovedStage hL 𝔫 Z (hX.lastStageData hL 𝔫 Vn
-          (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-            (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) Vn) B F) A
+        hX.IsLabelDataDefined hL 𝔫 Z (hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V Vn B F) A ∧
+        ∀ m ≤ P.depth, hX.IsMovedStage hL 𝔫 Z (hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V Vn B F) A
           Kd.B₆ Cgm m (Kc ^ (P.depth + 1 - m) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc)) := by
   obtain ⟨c₁, hc₁, hlast⟩ := hbox.exists_isMoveOn_lastStageData hC₂₄
   obtain ⟨c₂, Cgm, hc₂, hCgm, hconf⟩ := hS.exists_isMovedConfig_pairMinimiser hMc
@@ -227,8 +232,7 @@ theorem HasSupportMovedMinimiser.exists_labelData_complex (hS : HasSupportMovedM
   have hrx : rc ≤ x := le_mul_of_one_le_left hrc.le (le_add_of_nonneg_right (by positivity))
   have hx₁ : 0 < x := hrc.trans_le hrx
   have hx₀ : 0 ≤ x := hx₁.le
-  set W := hX.lastStageData hL 𝔫 Vn (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-    (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) Vn) B F with hW
+  set W := hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V Vn B F with hW
   have ha2 : 0 ≤ 2 * a := by positivity
   have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
   -- the bounds `b_m`

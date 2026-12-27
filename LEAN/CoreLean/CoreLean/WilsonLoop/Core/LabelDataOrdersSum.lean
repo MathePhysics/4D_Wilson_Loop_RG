@@ -16,6 +16,8 @@ public import CoreLean.WilsonLoop.Core.LabelDataOrdersJacobian
   the bound on the move and holomorphy for a single stage.
 * `Label.IsSmallOld.pairStageLogJacobian` and `Label.IsSmallOld.pairStageGaugeAction`
   evaluate the two varying terms at the data of one stage.
+* `Label.IsSmallOld.pairStageSum` is their sum over the stages, the terms of `𝖦_X` other than the
+  constants.
 
 ## Main statements
 
@@ -233,6 +235,12 @@ def pairStageGaugeAction (V : ComplexData N C.toScales) (m : Fin P.depth) : ℂ 
       (ℓ.stageGaugePoints P X (P.oldOrder n + m) (hX.isActive.oldOrder_add_lt m.2))
       (hX.pairLabelData hL 𝔫 Z V B.toForms m (P.oldOrder n + m))
 
+/-- **The terms of `𝖦_X` other than the constants** (Core, `def:left-behind`(K6),
+`cor:label-data-orders`(iii)), at the data `V` of the last stage and the scaled coordinates `B`: the
+logarithm of the Jacobian minus the gauge action, summed over the stages. -/
+def pairStageSum (V : ComplexData N C.toScales) : ℂ :=
+  ∑ m : Fin P.depth, (hX.pairStageLogJacobian hL 𝔫 Z B V m - hX.pairStageGaugeAction hL 𝔫 Z B V m)
+
 variable {hX hL 𝔫 Z B} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {W : E → ComplexData N C.toScales} {R ρ : ℝ} {b : ℕ → ℝ}
 
@@ -259,10 +267,8 @@ structure IsBoundedAnalyticStageFamily (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.
   isMoveOn : ∀ p ∈ ball 0 R,
     hX.IsStageDataMove hL 𝔫 Z (W p) B.toForms (hX.isActive.oldOrder_add_lt m.2) b
   /-- Holomorphy on the same layer. -/
-  analyticAt : ∀ p ∈ ball 0 R, ∀ d ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m)
-    ((hX.isActive.oldOrder_add_lt m.2).trans_le ℓ.ord_le).le,
-    AnalyticAt ℂ (fun q ↦ (hX.pairLabelData hL 𝔫 Z (W q) B.toForms m (P.oldOrder n + m)
-      d.1 d.2 : Matrix (Fin N) (Fin N) ℂ)) p
+  analyticAt : ∀ p ∈ ball 0 R,
+    hX.IsStageDataAnalyticAt hL 𝔫 Z W B.toForms (hX.isActive.oldOrder_add_lt m.2) p
 
 namespace IsBoundedAnalyticStageFamily
 
@@ -295,10 +301,11 @@ end IsBoundedAnalyticStageFamily
 
 /-- **Core `cor:label-data-orders`(iii), summed over the stages.** The terms in
 `def:left-behind`(K6) which vary with the outer field are the logarithm of the Jacobian
-and the negative gauge action. Here `B` denotes the real scaled coordinates `g_j B_j`.
-At a real pair, `HasSupportMovedMinimiser.exists_isBoundedAnalyticStageFamily` supplies the
-family hypotheses at every stage. We make the smallness conditions on `γ`, the moves and
-the cutoffs explicit. -/
+and the negative gauge action (`pairStageSum`). Here `B` denotes the real scaled coordinates
+`g_j B_j`.
+At a real pair the family hypotheses hold at every stage, which gives
+`HasSupportMovedMinimiser.exists_norm_sum_pairStage_sub_le`. We make the smallness
+conditions on `γ`, the moves and the cutoffs explicit. -/
 theorem norm_sum_pairStage_sub_le
     (hs : s.IsAdmissible D C) (hγ : D.stageLogThreshold ≤ logInv D.γ)
     (hk : s.IsDepth D C n N₀ P.depth) (hg : ∀ j, P.oldOrder n ≤ j → j < n → 𝔫.g j = s.g j)
@@ -309,10 +316,7 @@ theorem norm_sum_pairStage_sub_le
     (hδ : ∀ j, P.oldOrder n ≤ j → j < n → s.δ' D j ≤ blockTransportRadius C.L / 256)
     (hstage : ∀ m : Fin P.depth, hX.IsBoundedAnalyticStageFamily hL 𝔫 Z B W R (b m) m)
     {u : E} (hu : ‖u‖ ≤ ρ) (hρ : ρ ≤ R / 4) :
-    ‖(∑ m : Fin P.depth, (hX.pairStageLogJacobian hL 𝔫 Z B (W u) m -
-        hX.pairStageGaugeAction hL 𝔫 Z B (W u) m)) -
-      ∑ m : Fin P.depth, (hX.pairStageLogJacobian hL 𝔫 Z B (W 0) m -
-        hX.pairStageGaugeAction hL 𝔫 Z B (W 0) m)‖ ≤
+    ‖hX.pairStageSum hL 𝔫 Z B (W u) - hX.pairStageSum hL 𝔫 Z B (W 0)‖ ≤
       100 ^ 4 * (8 * (16 / 3) * finrank ℝ (LieSpace 𝔫.cubeTest.hG) +
         24 * (8 / blockTransportRadius C.L) ^ 2 * (C.L : ℝ) ^ 4) *
         ((C.L : ℝ) * C.M * C.R n) ^ 4 * P.depth * ((s.g n ^ 2)⁻¹ * s.δ' D n ^ 2 + 1) * ρ / R := by
@@ -320,7 +324,7 @@ theorem norm_sum_pairStage_sub_le
   set t := (s.g n ^ 2)⁻¹ * s.δ' D n ^ 2
   set K := 100 ^ 4 * (8 * (16 / 3) * finrank ℝ (LieSpace 𝔫.cubeTest.hG) +
     24 * (8 / blockTransportRadius C.L) ^ 2 * (C.L : ℝ) ^ 4)
-  rw [← sum_sub_distrib]
+  rw [pairStageSum, pairStageSum, ← sum_sub_distrib]
   refine (norm_sum_le_of_le _ (n := fun _ ↦ K * V * (t + 1) * ρ / R) ?_).trans ?_
   · intro m _
     have hm := hX.isActive.oldOrder_add_lt m.2

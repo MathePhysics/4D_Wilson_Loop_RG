@@ -13,6 +13,8 @@ public import CoreLean.WilsonLoop.Core.LumpedActionReal
 
 * `HasSupportMovedMinimiser.exists_isBoundedAnalyticStageFamily` supplies the stage families
   used in `Label.IsSmallOld.norm_sum_pairStage_sub_le` on a common ball of outer exponents.
+* `HasSupportMovedMinimiser.exists_norm_sum_pairStage_sub_le` is Core `cor:label-data-orders`(iii)
+  at a real pair.
 
 ## References
 
@@ -21,7 +23,7 @@ Core `lem:label-data-real`, `lem:label-data-complex` and `cor:label-data-orders`
 
 @[expose] public section
 
-open Finset Metric
+open Finset Metric Module
 open scoped Matrix.Norms.L2Operator
 
 noncomputable section
@@ -62,19 +64,14 @@ theorem HasSupportMovedMinimiser.exists_isBoundedAnalyticStageFamily
         (Ar : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG),
       hX.IsRealFields hL 𝔫 ε V F Br Ar →
       ∃ Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG,
-        Z.data.toComplex = hX.lastStageData hL 𝔫 V.toConfig
-          (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-            (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) V.toConfig) Br
+        Z.data.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig Br
               F.toComplex ∧
         Z.coord = Ar ∧ hX.IsRegularCentre hL 𝔫 Kd (2 * a) Z ∧
         ∀ rc : ℝ, 0 < rc → rc ≤ ε →
           Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc) ≤ c →
           ∀ m : Fin P.depth, hX.IsBoundedAnalyticStageFamily hL 𝔫 Z Ar
             (fun u : ℓ.OuterCoordinates P.toOperationParams X 𝔫.cubeTest.hG ↦
-              hX.lastStageData hL 𝔫 (u.move V)
-                (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-                  (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V)
-                  (u.move V)) Br F.toComplex)
+              hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V (u.move V) Br F.toComplex)
             rc (Kc ^ (P.depth + 1 - m.val) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc)) m := by
   obtain ⟨a₀, δ, CX, ha₀, hδ, hCX, hreal⟩ := hS.exists_realLabelData hK hMc hc hb hQ
   obtain ⟨Kc, Cgm, c₀, hKc, -, hc₀, hcomplex⟩ :=
@@ -138,5 +135,85 @@ theorem HasSupportMovedMinimiser.exists_isBoundedAnalyticStageFamily
   exact ⟨hg, hn, fun u hu ↦ (hall u hu).1,
     fun u hu ↦ ((hall u hu).2 m.val m.2.le).1.isStageDataMove hm,
     fun u hu ↦ ((hall u hu).2 m.val m.2.le).2.1 _ (hm.trans_le ℓ.ord_le).le⟩
+
+/-- **Core `cor:label-data-orders`(iii) at a real pair.** At real fields of the component
+(`Label.IsSmallOld.IsRealFields`), the terms of `𝖦_X` other than the constants
+(`Label.IsSmallOld.pairStageSum`) change between the data `V` and `e^{i𝔠}V`, `‖𝔠‖_∞ ≤ ρ_c ≤ r_⋄/4`,
+by at most a number depending on `L` and `G` times `(L M R_n)⁴ N (g_n⁻² δ'_n² + 1) ρ_c/r_⋄`. The
+couplings and the thresholds of the stages are those of an admissible system `s`, and `N` is a depth
+of `def:admissible`(iii). The numbers are chosen as in `exists_isBoundedAnalyticStageFamily`, `c_X`
+and `c` also small enough for the radii of the gauge fixing and the Jacobian.
+`lem:two-minimisers`(ii) is the hypothesis `hQ`. -/
+theorem HasSupportMovedMinimiser.exists_norm_sum_pairStage_sub_le
+    (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd)
+    (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
+    (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
+    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) (hc₁₀' : 0 < c₁₀') (hc₁₄ : 0 < c₁₄)
+    (hC₂₄ : 1 ≤ C₂₄) (hbox : K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄)
+    (hQ : K.TwoMinimisersComparison hr hG eMc Kd' Q) :
+    ∃ Kc a₀ δ : ℝ, 1 ≤ Kc ∧ 0 < a₀ ∧ 0 < δ ∧ ∀ a : ℝ, 0 < a → a ≤ a₀ →
+      ∃ c₁₀'' cX c : ℝ, 0 < c₁₀'' ∧ c₁₀'' ≤ c₁₀ ∧ c₁₀'' ≤ c₁₀' ∧ 0 < cX ∧ 0 < c ∧
+      ∀ (C : CubeSystem) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G),
+      𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
+      ∀ (s : StepNumbers) (T : ThresholdData) (N₀ : ℕ), s.IsAdmissible T C →
+      T.stageLogThreshold ≤ logInv T.γ →
+      ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
+        (hX : ℓ.IsSmallOld P.toOperationParams X), P.aStar = a →
+      s.IsDepth T C n N₀ P.depth →
+      (∀ j, P.oldOrder n ≤ j → j < n → 𝔫.g j = s.g j ∧ P.δ' j = s.δ' T j) →
+      ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ 5 * c₁₀'' → (C.M : ℝ) ^ 5 * C.R n * ε ≤ 5 * c₁₀'' →
+      Label.labelDataSize C P n δ ε ≤ cX →
+      ∀ (R : SignedPerm (Fin 4)) (V : GField G (C.cellNum n)) (F : Data G C.toScales)
+        (Br : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ)
+        (Ar : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG),
+      hX.IsRealFields hL 𝔫 ε V F Br Ar →
+      ∃ Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG,
+        Z.data.toComplex =
+          hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig Br F.toComplex ∧
+        Z.coord = Ar ∧ hX.IsRegularCentre hL 𝔫 Kd (2 * a) Z ∧
+        ∀ rc : ℝ, 0 < rc → rc ≤ ε →
+          Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc) ≤ c →
+          ∀ (ρ : ℝ) (u : ℓ.OuterCoordinates P.toOperationParams X 𝔫.cubeTest.hG),
+          ‖u‖ ≤ ρ → ρ ≤ rc / 4 →
+          ‖hX.pairStageSum hL 𝔫 Z Ar
+                (hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V (u.move V) Br F.toComplex) -
+              hX.pairStageSum hL 𝔫 Z Ar
+                (hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig Br F.toComplex)‖ ≤
+            100 ^ 4 * (8 * (16 / 3) * finrank ℝ (LieSpace 𝔫.cubeTest.hG) +
+              24 * (8 / blockTransportRadius C.L) ^ 2 * (C.L : ℝ) ^ 4) *
+              ((C.L : ℝ) * C.M * C.R n) ^ 4 * P.depth *
+                ((s.g n ^ 2)⁻¹ * s.δ' T n ^ 2 + 1) * ρ / rc := by
+  obtain ⟨Kc, a₀, δ, hKc, ha₀, hδ, H⟩ :=
+    hS.exists_isBoundedAnalyticStageFamily hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
+  refine ⟨Kc, a₀, δ, hKc, ha₀, hδ, fun a ha haa ↦ ?_⟩
+  obtain ⟨c₁, cX, c, hc₁, hc₁le, hc₁le', hcX, hc₀, H⟩ := H a ha haa
+  rcases Nat.eq_zero_or_pos L with hL₀ | hL₀
+  · exact ⟨c₁, cX, c, hc₁, hc₁le, hc₁le', hcX, hc₀,
+      fun C _ _ h𝔫 ↦ absurd (h𝔫.L_eq.trans hL₀) C.L_pos.ne'⟩
+  have hbt := blockTransportRadius_pos L
+  have hgap := sub_pos.2 (unitNearRadius_lt_jacobianHoloRadius hr.pos hL₀)
+  refine ⟨c₁, min cX (blockTransportRadius L / 256), min c (min (blockTransportRadius L / 16)
+    ((jacobianHoloRadius r L - unitNearRadius r L) / 2)), hc₁, hc₁le, hc₁le', by positivity,
+    by positivity, ?_⟩
+  intro C hL 𝔫 h𝔫 h𝔱 s T N₀ hs hγ n ℓ P X hX hPa hk hnum ε hε h16 h5 hsize R V F Br Ar hF
+  obtain ⟨hsX, hsδ⟩ := le_min_iff.1 hsize
+  obtain ⟨Z, hZ, hZc, hreg, hfam⟩ :=
+    H C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε h16 h5 hsX R V F Br Ar hF
+  refine ⟨Z, hZ, hZc, hreg, fun rc hrc hrcε hsm ρ u hu hρ ↦ ?_⟩
+  obtain ⟨hsm₀, hsm₁, hsm₂⟩ := by simpa only [le_min_iff] using hsm
+  obtain rfl := h𝔫.L_eq
+  obtain rfl := h𝔫.r_eq
+  have hC₀ : 0 ≤ C₂₄ := zero_le_one.trans hC₂₄
+  have hx : 0 ≤ (1 + C₂₄ * (C.M : ℝ) ^ 7) * rc :=
+    mul_nonneg (add_nonneg zero_le_one (by positivity)) hrc.le
+  have hle (m : ℕ) : Kc ^ (P.depth + 1 - m) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc) ≤
+      Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc) :=
+    mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hKc (Nat.sub_le _ _)) hx
+  have key := Label.IsSmallOld.norm_sum_pairStage_sub_le hs hγ hk (fun j hj hjn ↦ (hnum j hj hjn).1)
+    hrc (fun m _ ↦ (hle m).trans hsm₁) (fun m _ ↦ by linarith [hle m])
+    (fun m hm ↦ (hF.norm_coord_le m hm).trans_eq (hnum _ (Nat.le_add_right _ _) hm).2)
+    (fun j hj hjn ↦ (hnum j hj hjn).2 ▸ (Label.le_of_labelDataSize_le hε.le hsδ).2.2 j hj hjn)
+    (hfam rc hrc hrcε hsm₀) hu hρ
+  simpa only [Label.OuterCoordinates.move_zero] using key
 
 end CoreLean.WilsonLoop

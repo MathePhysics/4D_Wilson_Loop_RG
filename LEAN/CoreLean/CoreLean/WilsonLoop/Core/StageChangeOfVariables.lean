@@ -38,6 +38,7 @@ Part (iii) follows from it.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageSetting`: the hypotheses of (i) and of
   `eq:preparatory-field` on the numbers of the operation, at all its stages.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageSettingAt`: the same hypotheses at one stage.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsStageSettingBase`: those which do not name a stage.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageNumbers`: those of the whole lemma.
 
 ## Main statements
@@ -478,13 +479,12 @@ theorem exists_isStageConstant [ConnectedSpace G.carrier] :
   exact ⟨min c₁ c₂, lt_min h₁ h₂, hc₁.mono (min_le_left _ _), hc₂.mono (min_le_right _ _)⟩
 
 variable (K hr hG) in
-/-- **The hypotheses of `lem:stage-coordinates`(i) and of `eq:preparatory-field` on the numbers** of
-the operation `𝐑` of the order `n` (Core), at all its stages `j = h + m < n`, for a number `c`
-(`IsStageConstant`): the setting of `thm:minimiser` with the mean transports, `0 < κ_s ≤ 1/4`,
-`2 a_⋆ ≤ c`, and `δ'_j ≤ c` at the stages.  `lem:label-data-background` and the chain at the new
-background (`prop:chain-real`) use the numbers in this form. -/
-structure IsStageSetting (eMc : ℕ) (c : ℝ) {C : CubeSystem} (𝔫 : StageNumbers C G)
-    (P : ROperationParams) (n : ℕ) : Prop where
+/-- **The hypotheses of `lem:stage-coordinates`(i) and of `eq:preparatory-field` which do not name a
+stage** (Core), for a number `c` (`IsStageConstant`): the setting of `thm:minimiser` with the mean
+transports, `0 < κ_s ≤ 1/4` and `2 a_⋆ ≤ c`. The thresholds are added in `IsStageSetting`, at all
+stages, and in `IsStageSettingAt`, at one scale. -/
+structure IsStageSettingBase (eMc : ℕ) (c : ℝ) {C : CubeSystem} (𝔫 : StageNumbers C G)
+    (P : ROperationParams) : Prop where
   /-- The setting of `thm:minimiser`. -/
   minimiserSetting : 𝔫.MinimiserSetting K hr hG eMc
   /-- The tests use the mean transports. -/
@@ -495,6 +495,15 @@ structure IsStageSetting (eMc : ℕ) (c : ℝ) {C : CubeSystem} (𝔫 : StageNum
   κs_le : 𝔫.κs ≤ 1 / 4
   /-- `2 a_⋆ ≤ c`. -/
   two_mul_aStar_le : 2 * P.aStar ≤ c
+
+variable (K hr hG) in
+/-- **The hypotheses of `lem:stage-coordinates`(i) and of `eq:preparatory-field` on the numbers** of
+the operation `𝐑` of the order `n` (Core), at all its stages `j = h + m < n`, for a number `c`
+(`IsStageConstant`): the setting of `thm:minimiser` with the mean transports, `0 < κ_s ≤ 1/4`,
+`2 a_⋆ ≤ c`, and `δ'_j ≤ c` at the stages.  `lem:label-data-background` and the chain at the new
+background (`prop:chain-real`) use the numbers in this form. -/
+structure IsStageSetting (eMc : ℕ) (c : ℝ) {C : CubeSystem} (𝔫 : StageNumbers C G)
+    (P : ROperationParams) (n : ℕ) : Prop extends K.IsStageSettingBase hr hG eMc c 𝔫 P where
   /-- `δ'_j ≤ c` at every stage. -/
   δ'_le : ∀ {m : ℕ}, P.oldOrder n + m < n → P.δ' (P.oldOrder n + m) ≤ c
 
@@ -503,25 +512,15 @@ variable (K hr hG) in
 (Core, proof of `prop:preparatory-tests`, `eq:preparatory-b`). Only the threshold at this
 scale is used to construct the new background. -/
 structure IsStageSettingAt (eMc : ℕ) (c : ℝ) {C : CubeSystem} (𝔫 : StageNumbers C G)
-    (P : ROperationParams) (j : ℕ) : Prop where
-  /-- The setting of `thm:minimiser`. -/
-  minimiserSetting : 𝔫.MinimiserSetting K hr hG eMc
-  /-- The transport rule of `prop:preparatory-tests`. -/
-  usesMeanTransports : 𝔫.UsesMeanTransports
-  /-- The softness is positive. -/
-  κs_pos : 0 < 𝔫.κs
-  /-- The upper bound on the softness. -/
-  κs_le : 𝔫.κs ≤ 1 / 4
-  /-- The operation constant is small. -/
-  two_mul_aStar_le : 2 * P.aStar ≤ c
+    (P : ROperationParams) (j : ℕ) : Prop extends K.IsStageSettingBase hr hG eMc c 𝔫 P where
   /-- The threshold of this stage is small. -/
   δ'_le : P.δ' j ≤ c
 
 /-- Restrict the hypotheses of `lem:stage-coordinates` to stage `m`, of scale `j = h + m`. -/
-theorem IsStageSetting.at {eMc n m : ℕ} {C : CubeSystem} {𝔫 : StageNumbers C G}
+theorem IsStageSetting.isStageSettingAt {eMc n m : ℕ} {C : CubeSystem} {𝔫 : StageNumbers C G}
     {P : ROperationParams} (h : K.IsStageSetting hr hG eMc c 𝔫 P n)
     (hm : P.oldOrder n + m < n) : K.IsStageSettingAt hr hG eMc c 𝔫 P (P.oldOrder n + m) :=
-  { h with δ'_le := h.δ'_le hm }
+  ⟨h.toIsStageSettingBase, h.δ'_le hm⟩
 
 variable (K hr hG) in
 /-- **The hypotheses of `lem:stage-coordinates` on the numbers** of the operation `𝐑` of the order

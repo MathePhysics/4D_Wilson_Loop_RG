@@ -132,9 +132,7 @@ theorem HasSupportMovedMinimiser.exists_lastStageReference_of_isRealFields (hL28
         (B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG),
       hX.IsRealFields hL 𝔫 ε V F B' B →
       ∃ W : Data G C.toScales,
-        W.toComplex = hX.lastStageData hL 𝔫 V.toConfig
-          (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-            (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) V.toConfig) B'
+        W.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig B'
               F.toComplex ∧
         hX.LastStageReference hL 𝔫 (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε) (2 * P.aStar) (P.δ' n)
           (C₀ * ((C.M : ℝ) ^ 7 * ε)) B' W
@@ -246,9 +244,7 @@ theorem HasSupportMovedMinimiser.exists_realLabelData (hK : K.IsMinimalOrbit hr 
         (B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG),
       hX.IsRealFields hL 𝔫 ε V F B' B →
       ∃ W : Data G C.toScales,
-        W.toComplex = hX.lastStageData hL 𝔫 V.toConfig
-          (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-            (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) V.toConfig) B'
+        W.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig B'
               F.toComplex ∧
         ∀ m, P.oldOrder n + m ≤ n →
           IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
@@ -388,9 +384,7 @@ theorem HasSupportMovedMinimiser.exists_isRegularData_realLabelData (hK : K.IsMi
         (B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG),
       hX.IsRealFields hL 𝔫 ε V F B' B →
       ∃ W : Data G C.toScales,
-        W.toComplex = hX.lastStageData hL 𝔫 V.toConfig
-          (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-            (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) V.toConfig) B'
+        W.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig B'
               F.toComplex ∧
         ∀ m, P.oldOrder n + m ≤ n →
           IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
@@ -433,21 +427,15 @@ theorem HasSupportMovedMinimiser.exists_labelData_complex_of_isRealFields
         (Ar : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG),
       hX.IsRealFields hL 𝔫 ε V F Br Ar →
       ∃ Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG,
-        Z.data.toComplex = hX.lastStageData hL 𝔫 V.toConfig
-          (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-            (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) V.toConfig) Br
+        Z.data.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig Br
               F.toComplex ∧
         Z.coord = Ar ∧ hX.IsRegularCentre hL 𝔫 Kd (2 * a) Z ∧
         ∀ rc : ℝ, 0 < rc → rc ≤ ε →
           Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc) ≤ c →
           ∀ Vn B A, hX.IsNearRealFields hL V Br Ar rc Vn B A →
-            hX.IsLabelDataDefined hL 𝔫 Z (hX.lastStageData hL 𝔫 Vn
-              (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-                (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) Vn) B
+            hX.IsLabelDataDefined hL 𝔫 Z (hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V Vn B
                   F.toComplex) A ∧
-            ∀ m ≤ P.depth, hX.IsMovedStage hL 𝔫 Z (hX.lastStageData hL 𝔫 Vn
-              (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-                (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) Vn) B
+            ∀ m ≤ P.depth, hX.IsMovedStage hL 𝔫 Z (hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V Vn B
                   F.toComplex) A Kd.B₆ Cgm m
               (Kc ^ (P.depth + 1 - m) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc)) := by
   obtain ⟨a₀, δ, ha₀, hδ, hreal⟩ := hS.exists_isRegularData_realLabelData hK hMc hc hb hQ

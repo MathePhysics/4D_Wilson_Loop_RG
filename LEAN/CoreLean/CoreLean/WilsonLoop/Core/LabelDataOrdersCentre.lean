@@ -2,11 +2,12 @@ module
 
 public import CoreLean.WilsonLoop.Core.AxialStraightAverages
 public import CoreLean.WilsonLoop.Core.BondDeviationNorm
-public import CoreLean.WilsonLoop.Core.CentralBondPlaquettes
 public import CoreLean.WilsonLoop.Core.DeviationBlockBounds
+public import CoreLean.WilsonLoop.Core.LabelDataOrdersAction
 public import CoreLean.WilsonLoop.Core.LabelDataOrdersBlocks
 public import CoreLean.WilsonLoop.Core.LabelDataOrdersGaugeFixing
 public import CoreLean.WilsonLoop.Core.LabelDataRegular
+public import CoreLean.WilsonLoop.Core.RealNearTrivialMove
 public import CoreLean.WilsonLoop.Core.TorusMovedField
 
 /-!
@@ -14,8 +15,6 @@ public import CoreLean.WilsonLoop.Core.TorusMovedField
 
 ## Main statements
 
-* `exists_isRealNearTrivial_of_bondDeviation_le` gives the gauge on a pair of blocks
-  after a small change of the bonds.
 * `Label.IsSmallOld.exists_isGaugeFixingCentre_isRealNearTrivial` deduces both centre
   estimates in `cor:label-data-orders`(iii) from the plaquettes of the next stage.
 
@@ -38,33 +37,6 @@ open GaugeGroup AverageHolo
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
 
-/-- The two-block gauge of `prop:unit-linearising`(iv) for a real field `V` close to a
-reference field `U`. Each of the four bonds costs at most `s` in the plaquette estimate. -/
-theorem exists_isRealNearTrivial_of_bondDeviation_le (hr : G.IsLogRadius r) {L : ℕ} (hL : Odd L) :
-    ∃ β > (0 : ℝ), ∀ {k : ℕ} [NeZero (L * k)], 2 * L + 2 ≤ L * k →
-      ∀ (U V : GField G (L * k)) (c : Fin 4 × Site k) {α s : ℝ}, 0 ≤ α → 0 ≤ s →
-        α + 4 * s ≤ β → BlockHolonomies.PlaqBoundHS U.toConfig {z | blockPair L c.1 c.2 z} α →
-        (∀ b ∈ Form1.bondsIn (blockPair L c.1 c.2), bondDeviation V U b ≤ ENNReal.ofReal s) →
-        IsRealNearTrivial L G V.toConfig c (unitNearRadius r L) := by
-  obtain ⟨β, hβ, hg⟩ := exists_isNearTrivialWith_of_plaqBoundHS G hr.pos hL
-  refine ⟨β, hβ, ?_⟩
-  intro k _ hk U V c α s hα hs hβ' hU hV
-  have hp : BlockHolonomies.PlaqBoundHS V.toConfig {z | blockPair L c.1 c.2 z} (α + 4 * s) := by
-    intro μ ν x hx
-    change (plaqDev V (x, μ, ν) : ℝ) ≤ _
-    refine (GField.plaqDev_le_add_of_bondDeviation_le hs (fun b hb ↦ hV b ?_)).trans
-      (add_le_add_left (hU μ ν x hx) _)
-    have h : ∀ z ∈ plaqCorners x μ ν, blockPair L c.1 c.2 z := by
-      classical
-      have hsub : plaqCorners x μ ν ⊆ univ.filter (blockPair L c.1 c.2) := by
-        simp only [plaqCorners_subset_iff, mem_filter, mem_univ, true_and]
-        exact hx
-      exact fun _ hz ↦ (mem_filter.1 (hsub hz)).2
-    exact ⟨h _ (mem_bondsIn.1 hb).1, h _ (mem_bondsIn.1 hb).2⟩
-  obtain ⟨u, A, hu, hA, -⟩ := hg hk _ c (fun μ x _ _ ↦ GField.isGField_toConfig V μ x)
-    (by positivity) hβ' hp
-  exact ⟨u, A, hu, hA⟩
-
 namespace Label.IsSmallOld
 
 variable {L : ℕ} {hr : G.IsLogRadius r} {hG : G.LieInput} {K : MinimiserConstants G r L}
@@ -74,7 +46,7 @@ variable {L : ℕ} {hr : G.IsLogRadius r} {hG : G.LieInput} {K : MinimiserConsta
 
 /-- The continuation chosen at any regular centre has the mean axial gauge and the mean
 chains of the stage (`def:label-data`(ii), `lem:label-data-real`(i)). -/
-theorem IsRegularCentre.isAxialGauge_meanChains (hZ : hX.IsRegularCentre hL 𝔫 Kd a Z)
+theorem IsRegularCentre.isAxialGauge_and_meanChains (hZ : hX.IsRegularCentre hL 𝔫 Kd a Z)
     (hS : 𝔫.MinimiserSetting K hr hG eMc) (h𝔱 : 𝔫.UsesMeanTransports) (ha : a ≤ K.a₁v)
     {m : ℕ} (hm : P.oldOrder n + m ≤ n) :
     (hX.stageLocalSeq hL 𝔫 m).IsAxialGauge
@@ -237,7 +209,7 @@ theorem exists_isGaugeFixingCentre_isRealNearTrivial (hr : G.IsLogRadius r) (hG 
         ((mul_le_mul_of_nonneg_left hB (by positivity : 0 ≤ 7 / 6 * Q)).trans hδd))
   constructor
   · -- On a gauge block the transports of the average are one.
-    obtain ⟨haxZ, hF⟩ := hZ.isAxialGauge_meanChains hS h𝔱 haK hm'
+    obtain ⟨haxZ, hF⟩ := hZ.isAxialGauge_and_meanChains hS h𝔱 haK hm'
     refine IsGaugeFixingCentre.of_isAxialGauge haxZ hF fun z hz b hb ↦ ?_
     have haxU : D.IsAxialGauge (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG)
         𝔫.cubeTest.hr U := by

@@ -12,7 +12,6 @@ public import CoreLean.WilsonLoop.Core.LabelDataReal
 * `Label.IsSmallOld.stageDomain_subset_oldFarSites` puts the gauge blocks in `𝖷_⋆`.
 * `Label.IsSmallOld.bondCells_subset_oldFarSites_of_mem_stageCoarseBonds` includes the
   neighbouring block even when only one end of the coarse bond lies in `D_j`.
-* `DomainSeq.plaqDev_le_of_le_plaqMinLayer` reads the bound at the scale of a domain.
 
 ## References
 
@@ -103,24 +102,5 @@ theorem bondCells_subset_oldFarSites_of_mem_stageCoarseBonds (hL : 28 ≤ C.L)
     omega
 
 end Label.IsSmallOld
-
-/-- On the domain of scale `j` all corners have layer index at least `j`. Read the plaquette
-estimate of `lem:label-data-real`(ii) there in units of `a_j`, in either orientation. -/
-theorem DomainSeq.plaqDev_le_of_le_plaqMinLayer {S : Scales} {e : ℕ} {he : e ≤ S.mT}
-    {R : ℕ} (D : DomainSeq S e he R) {N : ℕ} {G : GaugeGroup N} {V : GField G S.size}
-    {W : Finset (Site S.size)} {t : ℝ} (ht : 0 ≤ t)
-    (hV : ∀ p ∈ plaquettesIn W, (plaqDev V p : ℝ) ≤
-      t * (S.spacing 0 / S.spacing (D.plaqMinLayer p)) ^ 2)
-    {j : ℕ} {x : Site S.size} {μ ν : Fin 4} (hx : plaqCorners x μ ν ⊆ W)
-    (hΩ : plaqCorners x μ ν ⊆ D.Ω j) :
-    (plaqDev V (x, μ, ν) : ℝ) ≤ t * (S.spacing 0 / S.spacing j) ^ 2 := by
-  refine plaqDev_le_of_forall_mem_plaquettesIn (by positivity) (fun p hp ↦ ?_)
-    (subset_inter hx hΩ)
-  have hj : j ≤ D.plaqMinLayer p := Finset.le_inf' _ _ fun z hz ↦
-    (D.toDomSeq.mem_iff z j).1 (D.mem_toDomSeq_Ω.2 (mem_inter.1 ((mem_plaquettesIn.1 hp).2 hz)).2)
-  exact (hV p (plaquettesIn_mono inter_subset_left hp)).trans (mul_le_mul_of_nonneg_left
-    (pow_le_pow_left₀ (div_nonneg (S.spacing_pos 0).le (S.spacing_pos _).le)
-      (div_le_div_of_nonneg_left (S.spacing_pos 0).le (S.spacing_pos _)
-        (S.spacing_monotone hj)) _) ht)
 
 end CoreLean.WilsonLoop

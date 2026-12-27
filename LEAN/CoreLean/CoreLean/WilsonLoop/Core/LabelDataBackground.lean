@@ -541,7 +541,8 @@ theorem realLabelData_eqOnLayers {m : ℕ} (hm : P.oldOrder n + m ≤ n) :
       two_mul_aStar_le := hP
       δ'_le := fun {_} hi ↦ hδ _ (Nat.le_add_right _ _) hi }
   exact eqOnLayers_realLabelData_of_isStageCoordinate hS (fun m hm _ ↦
-    hc.isStageCoordinate_stageScaledCoordinate hX hL hm _ (hs.at hm) (h₁ m hm) (h₂ m hm)) hW hm
+    hc.isStageCoordinate_stageScaledCoordinate hX hL hm _ (hs.isStageSettingAt hm) (h₁ m hm)
+      (h₂ m hm)) hW hm
 
 /-- **The configurations of the label at the new background are those of the stages** (Core,
 `lem:label-data-background`): under the hypotheses of `realLabelData_eqOnLayers`,

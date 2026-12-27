@@ -63,9 +63,7 @@ theorem HasSupportMovedMinimiser.exists_labelData_complex_analytic
         (Br : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ),
       (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, Br i b ∈ G.lie ∧ ‖Br i b‖ ≤ c₀) →
       ∀ Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG,
-      Z.data.toComplex = hX.lastStageData hL 𝔫 V.toConfig
-        (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-          (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) V.toConfig) Br F →
+      Z.data.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig Br F →
       hX.IsRegularCentre hL 𝔫 Kd (2 * a) Z → (∀ m hm, ‖Z.coord.toForms m hm‖ ≤ c₀) →
       Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc) ≤ c →
       ∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (Vn : E → Config N (C.cellNum n))
@@ -76,24 +74,18 @@ theorem HasSupportMovedMinimiser.exists_labelData_complex_analytic
         (ℓ.treatedBox P.toOperationParams X), AnalyticAt ℂ (fun e ↦ (Vn e b.1 b.2 : Mat)) e₀) →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, AnalyticAt ℂ (fun e ↦ B e i b) e₀) →
       (∀ m hm, AnalyticAt ℂ (fun e ↦ A e m hm) e₀) →
-        hX.IsLabelDataDefined hL 𝔫 Z (hX.lastStageData hL 𝔫 (Vn e₀)
-          (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-            (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) (Vn e₀))
+        hX.IsLabelDataDefined hL 𝔫 Z (hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V (Vn e₀)
           (B e₀) F) (A e₀) ∧
-        ∀ m ≤ P.depth, hX.IsMovedStage hL 𝔫 Z (hX.lastStageData hL 𝔫 (Vn e₀)
-          (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-            (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) (Vn e₀))
+        ∀ m ≤ P.depth, hX.IsMovedStage hL 𝔫 Z (hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V (Vn e₀)
           (B e₀) F) (A e₀) Kd.B₆ Cgm m (Kc ^ (P.depth + 1 - m) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc)) ∧
         (∀ i (hi : i ≤ C.k), ∀ b ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds i hi,
-          AnalyticAt ℂ (fun e ↦ (hX.pairLabelData hL 𝔫 Z (hX.lastStageData hL 𝔫 (Vn e)
-            (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-              (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) (Vn e))
-            (B e) F) (A e) m i b.1 b.2 : Mat)) e₀) ∧
+          AnalyticAt ℂ (fun e ↦ (hX.pairLabelData hL 𝔫 Z
+            (hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V (Vn e) (B e) F) (A e) m i b.1
+              b.2 : Mat)) e₀) ∧
         ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X),
-          AnalyticAt ℂ (fun e ↦ (hX.pairLabelConfig hL 𝔫 Z (hX.lastStageData hL 𝔫 (Vn e)
-            (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-              (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) (Vn e))
-            (B e) F) (A e) m b.1 b.2 : Mat)) e₀ := by
+          AnalyticAt ℂ (fun e ↦ (hX.pairLabelConfig hL 𝔫 Z
+            (hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V (Vn e) (B e) F) (A e) m b.1
+              b.2 : Mat)) e₀ := by
   obtain ⟨Kc, Cgm, c₀, hKc, hCgm, hc₀, hdata⟩ :=
     hS.exists_labelData_complex hK hMc hc₁₄ hC₂₄ hbox
   refine ⟨Kc, Cgm, min c₀ c₁₄, hKc, hCgm, lt_min hc₀ hc₁₄, fun a ha ha₀ ↦ ?_⟩

@@ -93,9 +93,7 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le
         (Ar : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG),
       hX.IsRealFields hL 𝔫 ε V F Br Ar →
       ∃ Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG,
-        Z.data.toComplex = hX.lastStageData hL 𝔫 V.toConfig
-          (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-            (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) V.toConfig) Br
+        Z.data.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig Br
               F.toComplex ∧
         Z.coord = Ar ∧ hX.IsRegularCentre hL 𝔫 Kd (2 * a) Z ∧
         ∀ rc : ℝ, 0 < rc → rc ≤ ε → Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc) ≤ c →
@@ -105,9 +103,7 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le
           (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X),
             p ∉ plaquettesIn (ℓ.oldFarSites P.toOperationParams X) → w p = 0) →
           ‖plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w
-              (hX.pairLabelConfig hL 𝔫 Z (hX.lastStageData hL 𝔫 Vn
-                (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-                  (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) Vn) B
+              (hX.pairLabelConfig hL 𝔫 Z (hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V Vn B
                     F.toComplex) A 0) -
             plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w (Z.field 0).toConfig‖ ≤
             180 * w₀ *

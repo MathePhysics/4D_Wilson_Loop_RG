@@ -15,6 +15,8 @@ public import CoreLean.WilsonLoop.Core.StepLayerIncrement
 
 ## Main statements
 
+* `DomainSeq.plaqDev_le_of_le_plaqMinLayer` reads the estimate of `lem:label-data-real`(ii) at the
+  scale of a domain.
 * `DomainSeq.IsMovedConfig.norm_plaquetteActionOn_sub_le` bounds the change in the weighted
   action on any set of sites under a move controlled separately in value and gradient.
 * `Label.IsSmallOld.IsMovedStage.norm_plaquetteActionOn_sub_le` applies this to stage zero at a
@@ -132,6 +134,31 @@ theorem sc_le_plaqMinLayer_add_one [NeZero R] {p : Site S.size × Fin 4 × Fin 4
     exact_mod_cast Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero (NeZero.ne R) (pow_pos S.L_pos _).ne')
   refine Nat.sub_le_iff_le_add.1 (le_inf' _ _ fun y hy ↦ Nat.sub_le_iff_le_add.2 ?_)
   exact D.toDomSeq.sc_le_succ_of_mem_plaqCorners hRM hp hy (mem_plaqCorners_self ..)
+
+/-- A plaquette with all corners in the domain `Ω_j` has `j(p) ≥ j` (Core,
+`lem:label-data-real`(ii)). -/
+theorem le_plaqMinLayer {j : ℕ} {p : Site S.size × Fin 4 × Fin 4}
+    (hp : plaqCorners p.1 p.2.1 p.2.2 ⊆ D.Ω j) : j ≤ D.plaqMinLayer p :=
+  le_inf' _ _ fun y hy ↦ (D.toDomSeq.mem_iff y j).1 (D.mem_toDomSeq_Ω.2 (hp hy))
+
+omit [NeZero N] in
+/-- On the domain of scale `j` the plaquette estimate of `lem:label-data-real`(ii) holds in units of
+`a_j`, in either orientation (Core). -/
+theorem plaqDev_le_of_le_plaqMinLayer {V : GField G S.size} {W : Finset (Site S.size)} {t : ℝ}
+    (ht : 0 ≤ t) (hV : ∀ p ∈ plaquettesIn W, (plaqDev V p : ℝ) ≤
+      t * (S.spacing 0 / S.spacing (D.plaqMinLayer p)) ^ 2)
+    {j : ℕ} {x : Site S.size} {μ ν : Fin 4} (hx : plaqCorners x μ ν ⊆ W)
+    (hΩ : plaqCorners x μ ν ⊆ D.Ω j) :
+    (plaqDev V (x, μ, ν) : ℝ) ≤ t * (S.spacing 0 / S.spacing j) ^ 2 := by
+  refine plaqDev_le_of_forall_mem_plaquettesIn (by positivity) (fun p hp ↦ ?_)
+    (subset_inter hx hΩ)
+  have h₀ := S.spacing_pos 0
+  have hj := S.spacing_pos j
+  have hp₀ := S.spacing_pos (D.plaqMinLayer p)
+  refine (hV p (plaquettesIn_mono inter_subset_left hp)).trans ?_
+  gcongr
+  exact S.spacing_monotone (D.le_plaqMinLayer
+    ((mem_plaquettesIn.1 hp).2.trans inter_subset_right))
 
 /-- `𝒩ˢ_X` of Core `cor:label-data-orders`, for any set of fine sites and any sequence.
 The sites of layer `i` are counted with weight `(a₀/a_i)⁴`. -/

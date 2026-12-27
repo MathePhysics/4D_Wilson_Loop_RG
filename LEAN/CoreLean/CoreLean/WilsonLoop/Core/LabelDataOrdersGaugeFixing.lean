@@ -497,9 +497,7 @@ theorem norm_complexGaugeFixing_pairLabelData_sub_le
     (hZ : hX.IsGaugeFixingCentre hL 𝔫 Z hm)
     (hd : ∀ p ∈ ball 0 r, hX.IsLabelDataDefined hL 𝔫 Z (W p) A)
     (hmv : ∀ p ∈ ball 0 r, hX.IsStageDataMove hL 𝔫 Z (W p) A hm b)
-    (han : ∀ p ∈ ball 0 r, ∀ d ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m)
-      (hm.trans_le ℓ.ord_le).le, AnalyticAt ℂ (fun q ↦
-        (hX.pairLabelData hL 𝔫 Z (W q) A m (P.oldOrder n + m) d.1 d.2 : Mat)) p)
+    (han : ∀ p ∈ ball 0 r, hX.IsStageDataAnalyticAt hL 𝔫 Z W A hm p)
     {c : E} (hc : ‖c‖ ≤ ρ) (hρ : ρ ≤ r / 4) :
     ‖((𝔫.g (P.oldOrder n + m) : ℂ) ^ 2)⁻¹ * C.complexGaugeFixing (hm.trans_le ℓ.ord_le)
         (ℓ.stageGaugePoints P X (P.oldOrder n + m) hm)

@@ -375,9 +375,7 @@ theorem HasSupportMovedMinimiser.exists_isOldRegionConfig_realLabelConfig
         (B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG),
       hX.IsRealFields hL 𝔫 ε V F B' B →
       ∃ W : Data G C.toScales,
-        W.toComplex = hX.lastStageData hL 𝔫 V.toConfig
-          (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-            (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) V.toConfig) B'
+        W.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig B'
               F.toComplex ∧
         ∀ m, P.oldOrder n + m ≤ n →
           ∃ Bm, ℓ.IsOldRegionConfig P X 𝔫 F (hX.stageLocalSeq hL 𝔫 m)
@@ -458,9 +456,7 @@ theorem HasSupportMovedMinimiser.exists_oldRegionAction_realLabelConfig [Connect
         (B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG),
       hX.IsRealFields hL 𝔫 ε V F B' B →
       ∃ W : Data G C.toScales,
-        W.toComplex = hX.lastStageData hL 𝔫 V.toConfig
-          (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-            (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) V.toConfig) B'
+        W.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig B'
               F.toComplex ∧
         ∀ m, P.oldOrder n + m ≤ n →
           ℓ.HasOldRegionForm P.toOperationParams X ((hX.realLabelConfig hL 𝔫 W B m).extend 1)

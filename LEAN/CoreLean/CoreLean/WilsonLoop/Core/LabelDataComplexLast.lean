@@ -12,6 +12,11 @@ The case `m = N` of `lem:label-data-complex` of the Core
 on the bonds with an end in `W_h^{∼1}`, where the data are `F`; and on `𝐁_0` it is the logarithm of
 `e^{iB'}V_0[𝐔](e^{iB'_r}V_0[U])⁻¹`.
 
+## Main definitions
+
+* `CoreLean.WilsonLoop.Label.IsSmallOld.lastStageDataAt`: the data `𝖵^{(N)}_X[𝐔]` at averages near a
+  real outer field, with the reference field of the box at the pair.
+
 ## Main statements
 
 * `CoreLean.GaugeGroup.exists_isMoveOn_expU_mul`: `e^{iB'}W` is a move of `e^{iB}V` if `W` is one
@@ -190,6 +195,33 @@ variable [NeZero N] [CompactSpace G.carrier] {r : ℝ} {L : ℕ} {K : MinimiserC
   {hr : G.IsLogRadius r} {hG : G.LieInput} {Kd : BackgroundFieldNumbers} {eMc : ℕ}
   {c₉ B₈ c₁₀ c₁₄ C₂₄ : ℝ}
 
+/-- **The data `𝖵^{(N)}_X[𝐔]` of the last stage at the averages `Vn = M^n(𝐔)` near a real outer
+field `V`** (Core, `def:label-data`(i) with `prop:box-pair`): those of
+`Label.IsSmallOld.lastStageData` with the reference field `V_0[𝐔]` of the box at the pair. The
+centre of the box is taken at `V` and `ε` (`Label.boxPairCentreAt`), for the numbers `c₉`, `B₈` of
+`prop:free-data` and the radius and the bound given by `K` and `Kd`. At the real centre `Vn = V`. -/
+def Label.IsSmallOld.lastStageDataAt {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
+    (𝔫 : StageNumbers C G) (K : MinimiserConstants G r L) (Kd : BackgroundFieldNumbers)
+    (c₉ B₈ ε : ℝ) (R : SignedPerm (Fin 4)) (V : GField G (C.cellNum n))
+    (Vn : Config N (C.cellNum n)) (B : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ)
+    (F : ComplexData N C.toScales) : ComplexData N C.toScales :=
+  hX.lastStageData hL 𝔫 Vn (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
+    (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) Vn) B F
+
+/-- The data of the last stage near `V` in terms of `Label.IsSmallOld.lastStageData`
+(Core, `def:label-data`(i)). -/
+theorem Label.IsSmallOld.lastStageDataAt_eq {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
+    {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+    (c₉ B₈ ε : ℝ) (R : SignedPerm (Fin 4)) (V : GField G (C.cellNum n))
+    (Vn : Config N (C.cellNum n)) (B : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ)
+    (F : ComplexData N C.toScales) :
+    hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V Vn B F =
+      hX.lastStageData hL 𝔫 Vn (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
+        (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) Vn) B F :=
+  rfl
+
 /-- **The case `m = N` of `lem:label-data-complex`** (Core): there is `c > 0`, depending on `G` and
 `L` only, with the following property.  In the setting of `prop:box-pair` at `ε`, with
 `C₂₄M⁷ε ≤ c`, let `M^n(𝐔) = e^{i𝔠}V` with `‖𝔠‖_∞ ≤ r_⋄ ≤ ε`, and let `B'` and `B'_r` have values in
@@ -214,11 +246,9 @@ theorem MinimiserConstants.IsBoxPairConstants.exists_isMoveOn_lastStageData
       (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, Br i b ∈ G.lieC ∧ ‖Br i b‖ ≤ c) →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, B i b ∈ G.lieC ∧ ‖B i b - Br i b‖ ≤ rc) →
       ∀ (i : ℕ) (hi : i ≤ C.k), G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi)
-        (hX.lastStageData hL 𝔫 V.toConfig (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-          (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) V.toConfig) Br F i)
+        (hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig Br F i)
         (32 * (1 + C₂₄ * (C.M : ℝ) ^ 7) * rc)
-        (hX.lastStageData hL 𝔫 W (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-          (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) W) B F i) := by
+        (hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V W B F i) := by
   obtain ⟨c₁, hc₁, H₁⟩ := hbox.exists_isMoveOn_boxPairReferenceAt (zero_le_one.trans hC₂₄)
   obtain ⟨c₂, hc₂, H₂⟩ := G.exists_isMoveOn_expU_mul
   refine ⟨min c₁ (c₂ / 3), by positivity, ?_⟩

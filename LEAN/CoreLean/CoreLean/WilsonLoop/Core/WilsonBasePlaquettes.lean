@@ -174,9 +174,7 @@ theorem HasSupportMovedMinimiser.exists_isTwoMinimisersSetting_realLabelConfig
         (B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG),
       hX.IsRealFields hL 𝔫 ε V V' B' B →
       ∃ W : Data G C.toScales,
-        W.toComplex = hX.lastStageData hL 𝔫 V.toConfig
-          (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-            (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) V.toConfig) B'
+        W.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig B'
               V'.toComplex ∧
         (∀ m, P.oldOrder n + m ≤ n →
           IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
@@ -288,9 +286,7 @@ theorem HasSupportMovedMinimiser.exists_lastStageReference_realLabelConfig
         (B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG),
       hX.IsRealFields hL 𝔫 ε V V' B' B →
       ∃ W : Data G C.toScales,
-        W.toComplex = hX.lastStageData hL 𝔫 V.toConfig
-          (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-            (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) V.toConfig) B'
+        W.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig B'
               V'.toComplex ∧
         ∀ δB : ℝ, 0 ≤ δB → δB ≤ P.δ' n →
           (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, ‖B' i b‖ ≤ δB) →
@@ -370,9 +366,7 @@ theorem HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_zero_le
         (B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG),
       hX.IsRealFields hL 𝔫 ε V V' (fun _ _ ↦ 0) B →
       ∃ W : Data G C.toScales,
-        W.toComplex = hX.lastStageData hL 𝔫 V.toConfig
-          (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-            (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) V.toConfig)
+        W.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig
               (fun _ _ ↦ 0) V'.toComplex ∧
         ∀ F₀ F : GField G C.size,
           SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) F₀ =

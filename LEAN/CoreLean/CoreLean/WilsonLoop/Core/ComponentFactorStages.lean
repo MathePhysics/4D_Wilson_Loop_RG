@@ -219,10 +219,8 @@ theorem HasSupportMovedMinimiser.exists_realLabelConfig_mem_componentConfigs
         (B : ℓ.StageCoordinates P.toOperationParams X (c.stageNumbers g).cubeTest.hG),
       hX.IsRealFields hL (c.stageNumbers g) ε V F B' B →
       ∃ W : Data G C.toScales,
-        W.toComplex = hX.lastStageData hL (c.stageNumbers g) V.toConfig
-          (ℓ.boxPairReferenceAt P X (c.stageNumbers g) R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-            (ℓ.boxPairCentreAt P X (c.stageNumbers g) R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V)
-              V.toConfig) B' F.toComplex ∧
+        W.toComplex = hX.lastStageDataAt hL (c.stageNumbers g) K Kd c₉ B₈ ε R V V.toConfig B'
+          F.toComplex ∧
         ∀ (ℓ₀ : Label C (P.oldOrder n)), ℓ.ExtendsIn ℓ₀ ((C.pi n ℓ.ord_le).unionSites X) →
         ∀ Z : Finset (C.pi (P.oldOrder n) ℓ₀.ord_le).Idx,
           (C.pi _ ℓ₀.ord_le).unionSites Z ⊆ ℓ₀.Z (P.oldOrder n) ∩ (C.pi n ℓ.ord_le).unionSites X →
