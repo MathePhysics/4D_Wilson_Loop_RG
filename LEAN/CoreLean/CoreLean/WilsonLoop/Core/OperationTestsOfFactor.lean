@@ -113,11 +113,11 @@ theorem norm_lieForm_labelCoordinates_lt_δ' (hO : K.IsStageNumbers hr hG eMc c 
   · rw [lieForm_apply_of_notMem _ hx, norm_zero]
     exact P.δ'_pos _
 
-/-- **The tests of `lem:operation-tests` hold where `Π^Θ_X` and `χ_n` do not vanish** (Core), at the
-data `V` of the label and its coordinates `g_jB_j`: the listed tests but `χ_n` are factors of
-`Π^Θ_X`.  The outer variables are `0`, at which `χ^{(j)}_cpl` does not vanish either: those of a
-term need not have values in `𝔤`, and the conclusions on the data of the label do not depend on
-them. -/
+/-- **The tests of `lem:operation-tests` hold at the outer variables `0` where `Π^Θ_X` and `χ_n` do
+not vanish** (Core), at the data `V` of the label and its coordinates `g_jB_j`: the listed tests but
+`χ_n` are factors of `Π^Θ_X`, and `χ^{(j)}_cpl` does not vanish at the outer variables `0`.  Those
+of a term need not have values in `𝔤`, and the conclusions on the data of the label do not depend
+on them. -/
 theorem operationTestsHold_of_operationGaugeProduct_ne_zero (hc : K.IsStageFieldConstant hr hG c)
     (hO : K.IsStageNumbers hr hG eMc c 𝔫 P n) (h : hX.operationGaugeProduct hL 𝔫 R s V A ≠ 0)
     (hχ : 𝔫.cubeTest.testProduct n ℓ.ord_le 𝔫.κs (𝔫.ε n)

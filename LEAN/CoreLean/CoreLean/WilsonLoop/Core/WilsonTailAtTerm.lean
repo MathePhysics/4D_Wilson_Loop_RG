@@ -104,49 +104,26 @@ theorem Label.RChoice.IsChainRegularTerm.exists_wilsonTailDataAgree {r : ℝ} (h
           ((hρ X hX).realLabelData hL 𝔫 ZX.data ZX.coord 0)
           (ℓ.boxBackgroundAt P X 𝔫 (R X) s Vn) := by
   obtain ⟨c₁, hc₁, H₁⟩ := RChoice.ChainHyp.exists_wilsonTailDataAgree hr L
-  obtain ⟨c₂, hc₂, Havg⟩ := RChoice.ChainHyp.exists_complexAverages_eq_stageData hr L
+  obtain ⟨c₂, hc₂, Hlabel⟩ := RChoice.IsChainRegularTerm.exists_labelDataHyp (G := G) hr L
   refine ⟨min c₁ c₂, lt_min hc₁ hc₂, ?_⟩
   intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd Kc eMc ε₁ α₀ α₁ a c' R s B₃ ϑ εp εb α z Vt V W₀ v Θ ha haε
     haα H hthird PN hN hO hK Vn hVn X hX U hU F hF ZX hZ
   have hn : n ≠ 0 := Nat.ne_zero_of_lt (hρ X hX).oldOrder_lt
-  have hv := H.isGaugeOfBoxes.eq_one_of_notMem
-  have Hinv := H.chainInvariantHyp Vn hVn
-  rw [← (show 𝔫.toBoundaryParams.M₁ = K'.M₁ from Hinv.isOfMinimiser.M₁_eq)] at hK
-  have Hc := RChoice.ChainHyp.mk (Hinv.gauge v hv) H.chainCutHyp hK
+  have Hc := H.chainHyp hK hVn
   have hmin := hO.minimiserSetting.isMinimalOrbit
   have hεa := Hc.ε₁_le_a₁v
-  have hB₃ε : K'.B₃ * ε₁ ≤ min c₁ c₂ := (mul_le_mul_of_nonneg_left
-    (hεa.trans_eq Hinv.isOfMinimiser.a₁v_eq) K'.B₃_nonneg).trans hN.B₃_mul_a₁v_le
-  -- the hypotheses of the third link, in the gauge of the boxes
-  have H₀ := RChoice.thirdLinkHyp_chainOldData (W₀ := W₀) (α₁ := 2) hρ hL hO.minimiserSetting hn
-    ha.le (haε.trans hεa) haε haα H.isRegularData fun i _ b _ _ ↦ by
-      refine (norm_sub_le _ _).trans ?_
-      rw [CStarRing.norm_of_mem_unitary (G.unitary _ (Subtype.prop _)), norm_one]
-      norm_num
-  obtain ⟨W, hW⟩ := Hinv.isOfMinimiser.exists_support_toDomainSeq_eq_supportPlus ℓ
-  have HU := (hW ▸ Hinv.isOfMinimiser.minimiserHyp hmin
-    𝔫.toBoundaryParams.eMc_le_eM _ W).toMinimiserUniquenessHyp
-  have hU' := hU.trans (RChoice.chainNewMember_gauge 𝔫.toBoundaryParams hL hρ (fun x hx ↦
-    hv x fun hx' ↦ hx (hρ.treatedBoxRegion_subset_treatedRegion hx')) _ Vn).symm
+  have hB₃ := hN.B₃_mul_a₁v_le
+  have H₀ := H.thirdLinkHyp hO.minimiserSetting hn ha.le haε hεa haα
   -- the averages of `U` on the bonds in `X` with no end in the box are those of the last stage
-  have havg := Havg hCL h𝔫 Hc hmin (hB₃ε.trans (min_le_right _ _)) hU' hX (V₀ := V.gauge v)
-    fun b hb ↦ by
-      rw [← chainOldData_gauge]
-      exact (AreSmallOld.chainOldData_of_mem_bondsMeeting hρ hX ℓ.ord_le
-        (Scales.bondsWithin_subset_bondsMeeting _ (Scales.mem_outerBonds.1 hb).1)).symm
+  obtain ⟨havg, hD⟩ := Hlabel hCL h𝔫 H hmin (hB₃.trans (min_le_right _ _)) hK hVn hU hX
   have hR := MinimiserConstants.IsStageFieldConstant.recoversStages _ hL hN.isStageFieldConstant hO
-    havg
-    (H.isGaugeOfBoxes.labelDataHyp X hX _ (fun b hb ↦ by
-      have h := havg b hb
-      rwa [stageData_gauge, Data.gauge_apply_of_notMem_bondsMeeting hv _
-        (AreSmallOld.notMem_bondsMeeting_treatedBoxRegion hρ hX hb)] at h) F hF) hZ
+    havg (hD hF) hZ
   refine ⟨hR, ?_⟩
-  have hbg : ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 (V.gauge v) =
-      (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V).gauge (ℓ.toDomainSeq.cellGauge v) :=
-    backgroundField_gauge HU (H.isRegularData.mono (haε.trans hεa)) v
-  rw [← hbg]
-  refine H₁ hCL h𝔫 Hc (H₀.gauge HU hεa v hthird) hmin (hB₃ε.trans (min_le_left _ _)) hU' hX
-    hZ.data_eq (fun i hi b hb hbX ↦ ?_) (R X) s
+  rw [← H.backgroundField_gauge hmin hVn (haε.trans hεa)]
+  refine H₁ hCL h𝔫 Hc (H₀.gauge (H.minimiserUniquenessHyp hmin hVn) hεa v hthird) hmin
+    ((mul_le_mul_of_nonneg_left (hεa.trans_eq Hc.isOfMinimiser.a₁v_eq) K'.B₃_nonneg).trans
+      (hB₃.trans (min_le_left _ _))) (hU.trans H.chainNewMember_gauge.symm) hX hZ.data_eq
+    (fun i hi b hb hbX ↦ ?_) (R X) s
   rw [hZ.coord_eq]
   exact hR.data_zero_eq i hi b hb hbX
 
@@ -158,12 +135,13 @@ variable {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius 
   {ℓ : Label S.toCubeSystem n} {P : ROperationParams} {c : ℝ} {V : Data G S.toScales}
 
 /-- **The data `𝖵^{(0)}_X` at the new background are regular with `2a_⋆`** (Core,
-`lem:label-data-real`(i), as used in `lem:component-hypotheses`(ii)), for the sequence of the label
-localised to a treated component `X`: let `v` be a transformation into the gauge of the boxes, let
-`Π^Θ_X` and the test function `χ_n` in `X` not vanish at the data `V` of the label, and let the
-recursion of `def:label-data` from the data `W` give the data of the stages at `V^v`
-(`RecoversStages`, `lem:label-data-background`).  Then the data formed with `W` and the coordinates
-at `V^v` are those of `U^{(0)}_{n,X}` at `V^v`. -/
+`lem:operation-tests`, `lem:label-data-real`(i), as used in `lem:component-hypotheses`(ii)), for the
+sequence of the label localised to a treated component `X`: let `v` be a transformation into the
+gauge of the boxes, let `Π^Θ_X` and the test function `χ_n` in `X` not vanish at the data `V` of the
+label, and let the recursion of `def:label-data` from the data `W` give the data of the stages at
+`V^v` (`RecoversStages`, `lem:label-data-background`).  Then the data `𝖵^{(0)}_X` formed with `W`
+and the coordinates at `V^v` are regular with `2a_⋆` on `X`; the constant is that of the data of the
+first stage in `lem:operation-tests` (`isRegularData_stageLocalData`). -/
 theorem MinimiserConstants.IsOperationTestsConstants.isRegularData_labelSeqOn
     (h : K.IsOperationTestsConstants hr hG eMc c₉ aStar a β M γ₀)
     (hadm : S.IsAdmissible a ĝ) (hM : S.M = M) (hγ : ĝ S.k ≤ γ₀) {hL : 28 ≤ S.L}

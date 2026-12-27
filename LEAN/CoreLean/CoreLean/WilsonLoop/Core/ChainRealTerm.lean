@@ -1,8 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ChainAtGaugedBackground
-public import CoreLean.WilsonLoop.Core.ChainOperationField
-public import CoreLean.WilsonLoop.Core.ChainRealThird
+public import CoreLean.WilsonLoop.Core.ChainRegularTerm
 
 /-!
 # The chain at the new background of a term
@@ -30,7 +29,7 @@ is the one hypothesis on the fields which is left.
   `V^{(N)}` on the bonds of `T^{(n)}` in `X` with no end in `Λ_X`
   (`ChainHyp.exists_complexAverages_eq_stageData`), and that the hypotheses of
   `lem:label-data-background` hold there.  The transformation into the gauge of the boxes gives the
-  second from the first (`IsGaugeOfBoxes.labelDataHyp`).
+  second from the first (`IsChainRegularTerm.exists_labelDataHyp`).
 * **The field `F`** of `def:label-data`(i) is any field which is that of the label next to `W_h`.
   It is transformed with the data of the label.
 
@@ -125,45 +124,21 @@ theorem exists_isChainRealTerm {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
         Kc.B₂ * (Kc.Cpf * α₀ + α₁) + (K'.B₃ + 4) * c') ≤ ε → Kd.Cd' * ε ≤ K'.a₁v →
       IsChainRealTerm hρ hL 𝔫 R s z Vt V Kd Kc ε₁ α₁ ε v W₀ := by
   obtain ⟨c₁, A, hc₁, hA, Hchain⟩ := exists_chainConfig_gauge_eq hr L
-  obtain ⟨c₂, hc₂, Havg⟩ := ChainHyp.exists_complexAverages_eq_stageData hr L
+  obtain ⟨c₂, hc₂, Hlabel⟩ := IsChainRegularTerm.exists_labelDataHyp (G := G) hr L
   refine ⟨min c₁ c₂, A, lt_min hc₁ hc₂, hA, ?_⟩
   intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd Kc eMc ε₁ α₀ α₁ a c' R s B₃ ϑ εp εb α z Vt V W₀ v Θ hn ha haε
     haα hα₁ H hthird PN hN hCd hO hK ε hAε hε Vn hVn Y₁ Y₂ Y₃ Y hY hYW U hU F hF
-  have hv := H.isGaugeOfBoxes.eq_one_of_notMem
-  have Hinv := H.chainInvariantHyp Vn hVn
-  have ha₁v : 𝔫.cubeTest.a₁v = K'.a₁v := Hinv.isOfMinimiser.a₁v_eq
-  have hM₁ : 𝔫.toBoundaryParams.M₁ = K'.M₁ := Hinv.isOfMinimiser.M₁_eq
-  rw [← hM₁] at hK
-  have Hc := ChainHyp.mk (Hinv.gauge v hv) H.chainCutHyp hK
-  have hεa := Hc.ε₁_le_a₁v
-  have hB₃ : 0 ≤ K'.B₃ := K'.B₃_pos.le
-  have hB₃ε : K'.B₃ * ε₁ ≤ min c₁ c₂ :=
-    (mul_le_mul_of_nonneg_left (hεa.trans_eq ha₁v) hB₃).trans hN.B₃_mul_a₁v_le
+  have Hc := H.chainHyp hK hVn
   -- the data of the label satisfy the hypotheses of the third link, with the trivial bound `2`
-  have H₀ := thirdLinkHyp_chainOldData (W₀ := W₀) (α₁ := 2) hρ hL hO.minimiserSetting hn ha.le
-    (haε.trans hεa) haε haα H.isRegularData fun i _ b _ _ ↦ by
-      refine (norm_sub_le _ _).trans ?_
-      rw [CStarRing.norm_of_mem_unitary (G.unitary _ (Subtype.prop _)), norm_one]
-      norm_num
-  -- off the boxes the data `V^{(N)}` of a component are those of the term, in both gauges
-  have hold {W : Data G C.toScales} {X} (hX : X ∈ ρ.treated) {b} (hb : b ∈ C.outerBonds n ℓ.ord_le
-      ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P.toOperationParams X)) :
-      ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr W P.depth n b.1 b.2 =
-        ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr W n b.1 b.2 :=
-    (AreSmallOld.chainOldData_of_mem_bondsMeeting hρ hX ℓ.ord_le
-      (Scales.bondsWithin_subset_bondsMeeting _ (Scales.mem_outerBonds.1 hb).1)).symm
-  refine Hchain hCL h𝔫 hv Hinv H₀ H.chainCutHyp hthird hK
-    ((mul_pos K'.B₃_pos ha).trans_le haα) hα₁ hn
+  have H₀ := H.thirdLinkHyp hO.minimiserSetting hn ha.le haε Hc.ε₁_le_a₁v haα
+  refine Hchain hCL h𝔫 H.isGaugeOfBoxes.eq_one_of_notMem (H.chainInvariantHyp Vn hVn) H₀
+    H.chainCutHyp hthird Hc.isSmall ((mul_pos K'.B₃_pos ha).trans_le haα) hα₁ hn
     (hN.of_B₃_mul_a₁v_le (hN.B₃_mul_a₁v_le.trans (min_le_left _ _))) hCd hO hY hYW hAε
-    (hε.trans_eq ha₁v.symm) hU (Θ := Θ) (fun X hX b hb ↦ hold (mem_componentsIn.1 hX).1 hb)
-    fun X hX ↦ ?_
-  have hX' := (mem_componentsIn.1 hX).1
-  refine H.isGaugeOfBoxes.labelDataHyp X hX' _ (fun b hb ↦ ?_) F (hF X hX)
-  have h := Havg hCL h𝔫 Hc hO.minimiserSetting.isMinimalOrbit (hB₃ε.trans (min_le_right _ _))
-    (hU.trans (chainNewMember_gauge 𝔫.toBoundaryParams hL hρ (fun x hx ↦ hv x fun hx' ↦
-      hx (hρ.treatedBoxRegion_subset_treatedRegion hx')) _ Vn).symm) hX' (V₀ := V.gauge v)
-    (fun b hb ↦ (hold hX' hb).trans (by rw [chainOldData_gauge])) b hb
-  rwa [stageData_gauge, Data.gauge_apply_of_notMem_bondsMeeting hv _
-    (AreSmallOld.notMem_bondsMeeting_treatedBoxRegion hρ hX' hb)] at h
+    (hε.trans_eq Hc.isOfMinimiser.a₁v_eq.symm) hU (Θ := Θ) (fun X hX b hb ↦ ?_) fun X hX ↦ ?_
+  · -- off the box the data `V^{(N)}` of a component are those of the term
+    exact (AreSmallOld.chainOldData_of_mem_bondsMeeting hρ (mem_componentsIn.1 hX).1 ℓ.ord_le
+      (Scales.bondsWithin_subset_bondsMeeting _ (Scales.mem_outerBonds.1 hb).1)).symm
+  · exact (Hlabel hCL h𝔫 H hO.minimiserSetting.isMinimalOrbit
+      (hN.B₃_mul_a₁v_le.trans (min_le_right _ _)) hK hVn hU (mem_componentsIn.1 hX).1).2 (hF X hX)
 
 end CoreLean.WilsonLoop.Label.RChoice

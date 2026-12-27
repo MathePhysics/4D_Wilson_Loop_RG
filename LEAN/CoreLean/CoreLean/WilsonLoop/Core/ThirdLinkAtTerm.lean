@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ChainOperationField
 public import CoreLean.WilsonLoop.Core.ChainAtGaugedBackground
+public import CoreLean.WilsonLoop.Core.ChainRegularTerm
 public import CoreLean.WilsonLoop.Core.ThirdLinkBase
 public import CoreLean.WilsonLoop.Core.ThirdLinkLayers
 
@@ -117,20 +117,6 @@ variable [NeZero N] {B₃ ϑ εp εb α a ε₁ α₀ : ℝ}
   {K' : MinimiserConstants G 𝔫.cubeTest.r C.L} {Kd : BackgroundFieldNumbers}
   {v : Site C.size → G.carrier} {W₀ : Data G C.toScales}
 
-/-- In the gauge of the boxes, `Vt` is the data `V^{(N)}` of a treated component on its bonds with
-no end in the box: `v = 1` off the boxes. -/
-theorem IsChainRegularTerm.field_eq_stageData
-    (H : IsChainRegularTerm 𝔫 R s hρ hL B₃ ϑ εp εb α a z Vt V K' Kd ε₁ α₀ Θ v W₀)
-    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.treated) {b : Fin 4 × Site (C.cellNum n)}
-    (hb : b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-      (ℓ.treatedBox P.toOperationParams X)) :
-    Vt b.1 b.2 = ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth n b.1 b.2 := by
-  rw [H.isInGaugeOfBoxes.field_eq X hX b hb, chainOldData_gauge,
-    Data.gauge_apply_of_notMem_bondsMeeting H.isGaugeOfBoxes.eq_one_of_notMem _
-      (AreSmallOld.notMem_bondsMeeting_treatedBoxRegion hρ hX hb)]
-  exact AreSmallOld.chainOldData_of_mem_bondsMeeting hρ hX ℓ.ord_le
-    (Scales.bondsWithin_subset_bondsMeeting _ (Scales.mem_outerBonds.1 hb).1)
-
 /-- **The data `V''` are near `𝖵^c` on the bonds `𝐁₀` of a box** (Core, `lem:third-link-identity`,
 the bonds of the last stage; `def:box-fluctuation`(i), `prop:box-pair`(iv)), in the gauge of the
 boxes at a term: `V'' = e^{iB'}V₀` with `‖B'‖ < δ'_n`.  At the scale `n` the data `𝖵^c` are `V₀`,
@@ -170,8 +156,7 @@ theorem IsChainRegularTerm.bondDeviation_chainCutData_le
   have h₁ : bondDeviation
       ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v i) (W i) b ≤
         ENNReal.ofReal (P.δ' n) := by
-    have hlt := (H.isGaugeOfBoxes.labelDataHyp X hX _ hVt V fun _ _ _ _ _ ↦ rfl).norm_sub_one_lt
-      i hi b hb
+    have hlt := (H.labelDataHyp_field hX).norm_sub_one_lt i hi b hb
     have hlog := H.isGaugeOfBoxes.norm_bondRows_lt X hX _ hVt i hi b hb
     rw [hW] at hlt
     rw [ComplexData.bondRows_toComplex hW] at hlog
@@ -271,20 +256,14 @@ theorem exists_hasThirdLinkBound {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInp
         (mul_le_mul_of_nonneg_right hA' (by positivity))
     have hΘv : (hρ X hX).operationGaugeProduct hL 𝔫 (R X) s (V.gauge v) (Θ X) ≠ 0 :=
       (H.isGaugeOfBoxes.operationGaugeProduct_eq X hX (Θ X) fun _ _ _ ↦ rfl).trans_ne (hΘ X hX)
-    have hVt : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-        (ℓ.treatedBox P.toOperationParams X), Vt.toConfig b.1 b.2 =
-          ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth n b.1 b.2 := fun b hb ↦
-      congrArg ((↑) : G.carrier → GLN) (H.field_eq_stageData hX hb)
     have hstage (j : ℕ) (hj : P.oldOrder n ≤ j) (hjn : j < n) : P.δ' j ≤ c' := by
       obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hj
       exact hO.δ'_le hjn
     obtain ⟨W, -, hW⟩ := hc'.exists_labelData_newBackground (hρ X hX) hL hS hO.usesMeanTransports
       hO.κs_pos hO.κs_le hO.two_mul_aStar_le hstage (Vn := Vt.toConfig)
-      (fun b hb ↦ (hVt b hb).trans (congrArg ((↑) : G.carrier → GLN) (by
-        rw [stageData_gauge, Data.gauge_apply_of_notMem_bondsMeeting
-          H.isGaugeOfBoxes.eq_one_of_notMem _
-            (AreSmallOld.notMem_bondsMeeting_treatedBoxRegion hρ hX hb)])))
-      (H.isGaugeOfBoxes.labelDataHyp X hX _ hVt V fun _ _ _ _ _ ↦ rfl)
+      (fun b hb ↦ congrArg ((↑) : G.carrier → GLN)
+        ((H.field_eq_stageData hX hb).trans (H.stageData_gauge_eq hX hb).symm))
+      (H.labelDataHyp_field hX)
     let U : GField G C.size := ((hρ X hX).stageMinimiser hL 𝔫 P.depth
       (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr (V.gauge v) P.depth)).extend 1
     have hU : restrict ((C.pi n ℓ.ord_le).unionSites X) U = (hρ X hX).stageMinimiser hL 𝔫 P.depth
