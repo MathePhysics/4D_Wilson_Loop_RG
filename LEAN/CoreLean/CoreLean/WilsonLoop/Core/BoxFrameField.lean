@@ -401,7 +401,8 @@ private theorem gradU_neg (i : Fin 4 × Fin 4) :
   module
 
 omit [NeZero N] in
-private theorem unitNorm_neg : unitNorm U (-c) a x = unitNorm U c a x := by
+/-- `N(-c; x) = N(c; x)`. -/
+theorem unitNorm_neg : unitNorm U (-c) a x = unitNorm U c a x := by
   have h₁ : ‖fun μ ↦ (-c) μ x‖ = ‖fun μ ↦ c μ x‖ := Pi.norm_congr fun μ ↦ norm_neg (c μ x)
   have h₂ : ‖fun i ↦ gradU (S.spacing 0 : ℂ) U (-c) i x‖ =
       ‖fun i ↦ gradU (S.spacing 0 : ℂ) U c i x‖ :=

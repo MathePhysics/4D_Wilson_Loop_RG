@@ -1019,6 +1019,9 @@ theorem coreAttachments : True := by
   have _ := @Label.AreSmallOld.secondReference_mem
   have _ := @Label.AreSmallOld.IsFirstFrame.norm_Ad_le
   have _ := @Label.AreSmallOld.IsSecondFrame.isLinkArgument
+  -- the hypotheses of the first proposition at the centre (prop:second-configuration)
+  have _ := @CoreLean.WilsonLoop.LocalisedSetting.IsFlowBase.congr
+  have _ := @Label.AreSmallOld.exists_isFirstArgument_arguments
   trivial
 
 end CoreLean.WilsonLoop
