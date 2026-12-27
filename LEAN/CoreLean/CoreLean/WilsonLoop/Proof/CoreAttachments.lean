@@ -687,6 +687,9 @@ theorem coreAttachments : True := by
   have _ := @MinimiserConstants.eventually_exists_isBoxPairConstants
   -- the four objects of the box at a pair are holomorphic
   have _ := @CubeTestParams.IsBoxPairDefined.analyticAt_boxPairReference.{0}
+  -- lem:cube-comparison, for the tests of the operation (prop:preparatory-tests), and its numbers
+  have _ := @MinimiserConstants.TwoMinimisersComparison.cubeComparison
+  have _ := @MinimiserConstants.exists_forall_isCubeComparisonSmall
   trivial
 
 end CoreLean.WilsonLoop
