@@ -29,9 +29,12 @@ This file proves `eq:family-sum` for the objects of a dressed loop (`DressedLoop
 * `DressedLoopForm.norm_word_le`: **[WL] `lem:word-norm`** for the words of the form,
   `|w_k(𝔅)| ≤ Π_{W ∈ 𝔅} ‖Y_W‖`.
 * `DressedLoopForm.norm_familyTerm_le`: `|Q_k(𝔅) w_k(𝔅)| ≤ Π_{W ∈ 𝔅} e^{θ(W)} ‖Y_W‖`.
-* `DressedLoopForm.summable_norm_familyTerm`, `DressedLoopForm.norm_familySum_le`,
-  `DressedLoopForm.norm_leadingWord_add_familySum_le`: **[WL] `eq:family-sum`**; and
-  `DressedLoopForm.norm_value_le`, the bound of the value `eq:dressed-loop`.
+* `DressedLoopForm.summable_norm_familyTerm`,
+  `DressedLoopForm.norm_leadingWord_add_familySum_le_tprod`,
+  `DressedLoopForm.tprod_one_add_le_exp_tsum`: **[WL] `eq:family-sum`**, its two inequalities;
+  `DressedLoopForm.norm_leadingWord_add_familySum_le`, `DressedLoopForm.norm_familySum_le`: the
+  two together, and the sum without the leading term; and `DressedLoopForm.norm_value_le`, the
+  bound of the value `eq:dressed-loop`.
 * `DressedLoopForm.IsDressed.norm_familySum_le` and its companions: the same for a dressed loop
   of the class, whose interactions satisfy clause (i).
 
@@ -177,17 +180,36 @@ theorem norm_familySum_le :
     (fun W ↦ Set.indicator_nonneg (fun _ _ ↦ mul_nonneg (Real.exp_pos _).le (norm_nonneg _)) W)
     hs (F.norm_familyTerm_le hQ a hG x)
 
-/-- **[WL] `eq:family-sum`**:
-`|Π_i f^{(i)}_k + Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)| ≤ exp (Σ_W e^{θ(W)} ‖Y_W‖)`, the sum over the groups
-of the term: the left side is the sum over all the families, the empty one carrying the leading
-words. -/
-theorem norm_leadingWord_add_familySum_le :
-    ‖t.leadingWord π γ x + F.familySum π a hG x‖ ≤ Real.exp (∑' W, F.groups.indicator
+/-- **[WL] `eq:family-sum`, the first inequality**:
+`|Π_i f^{(i)}_k + Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)| ≤ Π_W (1 + e^{θ(W)} ‖Y_W‖)`, the product over the groups
+of the term (the limit of the products over the finite sets of groups): the left side is the sum
+over all the families, the empty one carrying the leading words. -/
+theorem norm_leadingWord_add_familySum_le_tprod :
+    ‖t.leadingWord π γ x + F.familySum π a hG x‖ ≤ ∏' W, (1 + F.groups.indicator
       (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG x W‖) W) := by
   rw [F.leadingWord_add_familySum_eq_tsum a hG x (summable_norm_familyTerm hQ hs).of_norm]
-  exact norm_tsum_le_exp_tsum_of_norm_le_prod
+  exact norm_tsum_le_tprod_one_add_of_norm_le_prod
     (fun W ↦ Set.indicator_nonneg (fun _ _ ↦ mul_nonneg (Real.exp_pos _).le (norm_nonneg _)) W)
     hs (F.norm_familyTerm_le hQ a hG x)
+
+omit hQ [Fintype κ] in
+/-- **[WL] `eq:family-sum`, the second inequality**:
+`Π_W (1 + e^{θ(W)} ‖Y_W‖) ≤ exp (Σ_W e^{θ(W)} ‖Y_W‖)`, over the groups of the term. -/
+theorem tprod_one_add_le_exp_tsum :
+    ∏' W, (1 + F.groups.indicator
+        (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG x W‖) W) ≤
+      Real.exp (∑' W, F.groups.indicator
+        (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG x W‖) W) :=
+  Real.tprod_one_add_le_exp_tsum
+    (fun W ↦ Set.indicator_nonneg (fun _ _ ↦ mul_nonneg (Real.exp_pos _).le (norm_nonneg _)) W) hs
+
+/-- **[WL] `eq:family-sum`**:
+`|Π_i f^{(i)}_k + Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)| ≤ exp (Σ_W e^{θ(W)} ‖Y_W‖)`, the sum over the groups
+of the term: its two inequalities together. -/
+theorem norm_leadingWord_add_familySum_le :
+    ‖t.leadingWord π γ x + F.familySum π a hG x‖ ≤ Real.exp (∑' W, F.groups.indicator
+      (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG x W‖) W) :=
+  (norm_leadingWord_add_familySum_le_tprod hQ hs).trans (tprod_one_add_le_exp_tsum hs)
 
 /-- **The value of a dressed loop is bounded** ([WL] `eq:dressed-loop`, `eq:family-sum`):
 `|κ e^{𝓔_k} [Π_i f^{(i)}_k + Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)]| ≤
@@ -221,6 +243,16 @@ theorem norm_familySum_le (h : F.IsDressed π c b a hG)
     ‖F.familySum π a hG x‖ ≤ Real.exp (∑' W, F.groups.indicator
       (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG x W‖) W) - 1 :=
   DressedLoopForm.norm_familySum_le (fun _ h𝔅 ↦ h.norm_interaction_le h𝔅.1) hs
+
+/-- **[WL] `eq:family-sum`, the first inequality**, for a dressed loop of the class:
+`|Π_i f^{(i)}_k + Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)| ≤ Π_W (1 + e^{θ(W)} ‖Y_W‖)`; the second is
+`DressedLoopForm.tprod_one_add_le_exp_tsum`. -/
+theorem norm_leadingWord_add_familySum_le_tprod (h : F.IsDressed π c b a hG)
+    (hs : Summable (F.groups.indicator fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG x W‖)) :
+    ‖t.leadingWord π γ x + F.familySum π a hG x‖ ≤ ∏' W, (1 + F.groups.indicator
+      (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG x W‖) W) :=
+  DressedLoopForm.norm_leadingWord_add_familySum_le_tprod
+    (fun _ h𝔅 ↦ h.norm_interaction_le h𝔅.1) hs
 
 /-- **[WL] `eq:family-sum`** for a dressed loop of the class:
 `|Π_i f^{(i)}_k + Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)| ≤ exp (Σ_W e^{θ(W)} ‖Y_W‖)`. -/

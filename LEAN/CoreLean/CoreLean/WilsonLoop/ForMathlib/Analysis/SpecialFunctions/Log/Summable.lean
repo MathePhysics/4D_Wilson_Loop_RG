@@ -19,8 +19,10 @@ the objects.
 * `Real.tsum_finsetProd_le_exp_tsum`: `∑' s, ∏ i ∈ s, f i ≤ exp (∑' i, f i)`; and
   `Real.tsum_nonempty_finsetProd_le`: over the nonempty subsets the sum is at most
   `exp (∑' i, f i) - 1`.
-* `norm_tsum_le_exp_tsum_of_norm_le_prod`, `norm_tsum_nonempty_le_of_norm_le_prod`: the same
-  bounds for a family `g` of vectors indexed by the finite subsets with `‖g s‖ ≤ ∏_{i ∈ s} f i`.
+* `norm_tsum_le_tprod_one_add_of_norm_le_prod`: `‖∑' s, g s‖ ≤ ∏' i, (1 + f i)` for a family `g`
+  of vectors indexed by the finite subsets with `‖g s‖ ≤ ∏_{i ∈ s} f i`.
+* `norm_tsum_le_exp_tsum_of_norm_le_prod`, `norm_tsum_nonempty_le_of_norm_le_prod`: the bounds
+  by `exp (∑' i, f i)` and, over the nonempty subsets, `exp (∑' i, f i) - 1` for such a family.
 
 Mathlib candidates, for `Mathlib/Analysis/SpecialFunctions/Log/Summable.lean`.
 -/
@@ -69,12 +71,20 @@ section Normed
 
 variable {E : Type*} [SeminormedAddCommGroup E] {f : ι → ℝ} {g : Finset ι → E}
 
+/-- **`‖∑_s g s‖ ≤ ∏_i (1 + f i)`** for a family of vectors indexed by the finite subsets with
+`‖g s‖ ≤ ∏_{i ∈ s} f i`, for a summable `f ≥ 0`: the sum over the finite subsets of the products
+is the product of the `1 + f i` (`tprod_one_add`). -/
+theorem norm_tsum_le_tprod_one_add_of_norm_le_prod (hf0 : ∀ i, 0 ≤ f i) (hf : Summable f)
+    (hg : ∀ s, ‖g s‖ ≤ ∏ i ∈ s, f i) : ‖∑' s, g s‖ ≤ ∏' i, (1 + f i) :=
+  (tsum_of_norm_bounded (summable_finsetProd_of_summable_nonneg hf0 hf).hasSum hg).trans_eq
+    (tprod_one_add (summable_finsetProd_of_summable_nonneg hf0 hf)).symm
+
 /-- **`‖∑_s g s‖ ≤ exp (∑_i f i)`** for a family of vectors indexed by the finite subsets with
 `‖g s‖ ≤ ∏_{i ∈ s} f i`, for a summable `f ≥ 0`. -/
 theorem norm_tsum_le_exp_tsum_of_norm_le_prod (hf0 : ∀ i, 0 ≤ f i) (hf : Summable f)
     (hg : ∀ s, ‖g s‖ ≤ ∏ i ∈ s, f i) : ‖∑' s, g s‖ ≤ Real.exp (∑' i, f i) :=
-  (tsum_of_norm_bounded (summable_finsetProd_of_summable_nonneg hf0 hf).hasSum hg).trans
-    (Real.tsum_finsetProd_le_exp_tsum hf0 hf)
+  (norm_tsum_le_tprod_one_add_of_norm_le_prod hf0 hf hg).trans
+    (Real.tprod_one_add_le_exp_tsum hf0 hf)
 
 /-- **`‖∑_{s ≠ ∅} g s‖ ≤ exp (∑_i f i) - 1`** for a family of vectors indexed by the finite
 subsets with `‖g s‖ ≤ ∏_{i ∈ s} f i`, for a summable `f ≥ 0`. -/
