@@ -134,10 +134,10 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le
   have hle₁ := min_le_left c₁ c₂
   have hle₂ := min_le_right c₁ c₂
   have hsize₂ : Label.labelDataSize C P n δ₂ ε ≤ Label.labelDataSize C P n (min δ₁ δ₂) ε :=
-    Label.labelDataSize_anti (min_le_right _ _)
+    Label.labelDataSize_antitone (min_le_right _ _)
   obtain ⟨Z, hZd, hZc, hZ, hnear⟩ := hcomplex C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε
     (h16.trans (by linarith)) (h5.trans (by linarith))
-    ((Label.labelDataSize_anti (min_le_left _ _)).trans hs₁) R V F Br Ar hF
+    ((Label.labelDataSize_antitone (min_le_left _ _)).trans hs₁) R V F Br Ar hF
   obtain ⟨W, hW, hreal⟩ := hreal C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε (h16.trans (by linarith))
     (h5.trans (by linarith)) (hsize₂.trans hs₂) R V F Br Ar hF
   obtain rfl : Z.data = W := Data.toComplex_injective (hZd.trans hW.symm)

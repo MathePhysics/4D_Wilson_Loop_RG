@@ -89,6 +89,14 @@ def oldFarSites {C : CubeSystem} {n : ℕ} (ℓ : Label C n) (P : OperationParam
   {x ∈ (C.pi n ℓ.ord_le).unionSites X | ∀ y ∈ ℓ.oldNbhd X (P.oldOrder n) 2,
     C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1) < 2 * Blocks.dinf x y}
 
+/-- Membership in the far part `𝖷_⋆` of `X` (Core, `lem:label-data-real`(ii)). -/
+@[simp] theorem mem_oldFarSites {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
+    {X : Finset (C.pi n ℓ.ord_le).Idx} {x : Site C.size} :
+    x ∈ ℓ.oldFarSites P X ↔ x ∈ (C.pi n ℓ.ord_le).unionSites X ∧
+      ∀ y ∈ ℓ.oldNbhd X (P.oldOrder n) 2,
+        C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1) < 2 * Blocks.dinf x y :=
+  Finset.mem_filter
+
 section Size
 
 variable {C : CubeSystem} {P : ROperationParams} {n : ℕ} {δ ε c : ℝ}
@@ -108,7 +116,9 @@ theorem le_of_labelDataSize_le (hε : 0 ≤ ε) (h : labelDataSize C P n δ ε �
     single_le_sum (f := P.δ') (fun j _ ↦ (P.δ'_pos j).le) (mem_Ico.2 ⟨hj, hjn⟩)
   linarith
 
-theorem labelDataSizeFrom_zero : labelDataSizeFrom C P n δ ε 0 = labelDataSize C P n δ ε := rfl
+/-- At stage zero the sum runs over all stages (Core, `lem:label-data-real`(ii)). -/
+@[simp] theorem labelDataSizeFrom_zero :
+    labelDataSizeFrom C P n δ ε 0 = labelDataSize C P n δ ε := rfl
 
 /-- The bound of a stage is at most `labelDataSize`, that of the stage `0` (Core,
 `lem:label-data-real`(ii), "`≤ t_X`"). -/
@@ -118,10 +128,10 @@ theorem labelDataSizeFrom_le (m : ℕ) :
     (Finset.Ico_subset_Ico_left (Nat.le_add_right _ _)) fun j _ _ ↦ (P.δ'_pos j).le) _
 
 /-- `labelDataSize` decreases in the rate `δ`. -/
-theorem labelDataSize_anti {δ' : ℝ} (h : δ ≤ δ') :
-    labelDataSize C P n δ' ε ≤ labelDataSize C P n δ ε := by
+theorem labelDataSize_antitone : Antitone (fun δ ↦ labelDataSize C P n δ ε) := by
+  intro δ δ' h
   have := P.aStar_pos
-  unfold labelDataSize
+  dsimp only [labelDataSize]
   gcongr
 
 end Size
