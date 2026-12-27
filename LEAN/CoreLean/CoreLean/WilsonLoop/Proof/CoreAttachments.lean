@@ -814,6 +814,8 @@ theorem coreAttachments : True := by
   have _ := @Label.RChoice.exists_isFirstCentre_isSecondCentre
   -- the gauge of a minimal configuration on a box, and of every regular one (lem:box-gauge)
   have _ := @exists_boxGauge_of_isMinimal
+  -- with it the conditions of the two configurations have no hypothesis on the box
+  have _ := @Label.RChoice.exists_isFirstCentre_isSecondCentre_of_boxGauge
   -- they hold at the fields of the new term, which satisfy the tests which are asked of the field
   -- after the operation, and the new background has the bound (E1) of its plaquettes there
   -- (prop:history-regular(ii))
