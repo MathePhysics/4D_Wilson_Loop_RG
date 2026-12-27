@@ -105,14 +105,6 @@ include hX
 
 namespace IsSmallOld
 
-/-- **A site next to `W_h` lies in `W_h^{∼1}`**: a layer of cubes of `𝗋_{h+1}` is between `W_h` and
-the complement of `W_h^{∼1}`. -/
-theorem mem_oldNbhd_succ_of_dinf_le_one {k : ℕ} {x y : Site C.size}
-    (hx : x ∈ ℓ.oldNbhd X (P.oldOrder n) k) (hxy : Blocks.dinf x y ≤ 1) :
-    y ∈ ℓ.oldNbhd X (P.oldOrder n) (k + 1) :=
-  mem_oldNbhd_succ_of_dinf_le_two_mul hX.oldOrder_lt hx
-    (hxy.trans (Nat.mul_pos two_pos (pow_pos C.L_pos _)))
-
 include hL
 
 /-- **The scales of the sequence of the box in `W_h` are those of the label** (Core, the proof of

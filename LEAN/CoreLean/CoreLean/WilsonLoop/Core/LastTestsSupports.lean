@@ -109,11 +109,7 @@ theorem CubeSystem.three_mul_pow_le_r_side {C : CubeSystem} (hL : 28 ≤ C.L) {h
 /-- `M R_j ≤ L M R_{j+1}` for `j + 1 ≤ k`, by the rounding of the radii (Core, `def:parameters`). -/
 theorem CubeSystem.M_mul_R_le_L_mul_M_mul_R_succ {C : CubeSystem} {j : ℕ} (hj : j + 1 ≤ C.k) :
     (C.M * C.R j : ℝ) ≤ C.L * C.M * C.R (j + 1) := by
-  have h := C.M_mul_R_mul_pow_le (Nat.le_succ j) hj
-  rw [Nat.succ_eq_add_one, pow_succ', ← mul_assoc] at h
-  have := Nat.le_of_mul_le_mul_right h (pow_pos C.L_pos _)
-  calc (C.M * C.R j : ℝ) ≤ C.M * C.R (j + 1) * C.L := by exact_mod_cast this
-    _ = _ := by ring
+  exact_mod_cast C.M_mul_R_le_L_mul_M_mul_R_succ_nat hj
 
 namespace Label
 

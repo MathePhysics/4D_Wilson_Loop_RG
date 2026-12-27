@@ -24,7 +24,7 @@ there.  So the cubes of `W_j^{∼8}` are one component of the complement of `Ω_
   in `X ∩ Ω_{j+1}`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.mem_oldCubes_of_mem_meet`: a cube of `W_j^{∼8}` which meets
   a cube of `Z_j` is one of `W_j`.
-* `CoreLean.WilsonLoop.Label.IsSmallOld.mem_oldNbhd_seven_iff`: `W_j^{∼7} = X \ Ω_{j+1}^∼`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.oldNbhd_seven_eq_sdiff`: `W_j^{∼7} = X \ Ω_{j+1}^∼`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.mem_enlargeIter_Zp_iff`: `Z'^{∼k}_j ∩ W_j^{∼8} = W_j^{∼k}`
   for `k ≤ 8`; hence `D₁_inter`, `D₂_inter`, `D₃_inter`: in `W_j^{∼8}` the cubes outside `D₁`, `D₂`,
   `D₃` are those of `W_j^{∼4}`, `W_j^{∼5}`, `W_j^{∼6}`.
@@ -244,12 +244,15 @@ theorem exists_near_mem_layer {j : ℕ} (hhj : P.oldOrder n ≤ j) (hj : j < n) 
 /-- **`W_j^{∼7} = X \ Ω_{j+1}^∼`** (Core, `eq:old-component`), `h ≤ j < n`: a point of `W_j^{∼7}` is
 not in a cube which touches one of `Ω_{j+1}`, as `Ω_{j+1}` does not meet `W_j^{∼8}`; and every cube
 of `W_j^{∼8} \ W_j^{∼7}` touches one of `W_j^{∼9} \ W_j^{∼8} ⊆ Ω_{j+1}`. -/
-theorem mem_oldNbhd_seven_iff {j : ℕ} (hj : P.oldOrder n ≤ j) (hjn : j < n) {x : Site C.size}
-    (hx : x ∈ (C.pi n ℓ.ord_le).unionSites X) : x ∈ ℓ.oldNbhd X j 7 ↔
-      x ∉ (C.r (j + 1) (hjn.trans_le ℓ.ord_le)).enlargeSites 1 (ℓ.Ω (j + 1)) := by
-  rw [enlargeSites, mem_unionSites]
-  refine ⟨fun h₇ h ↦ ?_, fun h ↦ ?_⟩
-  · obtain ⟨q, hq, hq'⟩ := mem_enlargeIter.1 h
+theorem oldNbhd_seven_eq_sdiff {j : ℕ} (hj : P.oldOrder n ≤ j) (hjn : j < n) :
+    ℓ.oldNbhd X j 7 = (C.pi n ℓ.ord_le).unionSites X \
+      (C.r (j + 1) (hjn.trans_le ℓ.ord_le)).enlargeSites 1 (ℓ.Ω (j + 1)) := by
+  ext x
+  rw [mem_sdiff]
+  refine ⟨fun h₇ ↦ ⟨hX.oldNbhd_subset_unionSites hj hjn (by norm_num) h₇, ?_⟩, fun ⟨hx, h⟩ ↦ ?_⟩
+  · rw [enlargeSites, mem_unionSites]
+    intro h
+    obtain ⟨q, hq, hq'⟩ := mem_enlargeIter.1 h
     obtain ⟨y, hy, rfl⟩ := mem_meeting_iff_exists_cubeOf_eq.1 hq
     have h₈ : y ∈ ℓ.oldNbhd X j 8 := by
       rw [mem_oldNbhd_iff hjn] at h₇ ⊢
@@ -257,13 +260,29 @@ theorem mem_oldNbhd_seven_iff {j : ℕ} (hj : P.oldOrder n ≤ j) (hjn : j < n) 
       exact mem_enlarge.2 ⟨_, h₇, hq'.symm⟩
     exact (mem_sdiff.1 (hX.sdiff_Ω j hj hjn ▸ h₈)).2 hy
   · have h₈ : x ∈ ℓ.oldNbhd X j 8 := hX.sdiff_Ω j hj hjn ▸ mem_sdiff.2
-      ⟨hx, fun h' ↦ h (mem_unionSites.1 (subset_enlargeSites _ _ _ h'))⟩
+      ⟨hx, fun h' ↦ h (subset_enlargeSites _ _ _ h')⟩
     by_contra h₇
     rw [mem_oldNbhd_iff hjn] at h₈ h₇
     obtain ⟨q, hq, hq', hxq⟩ := hX.exists_near_mem_layer hj hjn (s := 7) (d := 1) rfl h₈ h₇
-    exact h (mem_enlargeIter.2 ⟨q, mem_meeting_iff_exists_cubeOf_eq.2 ⟨_,
+    apply h
+    rw [enlargeSites, mem_unionSites]
+    exact mem_enlargeIter.2 ⟨q, mem_meeting_iff_exists_cubeOf_eq.2 ⟨_,
       (mem_inter.1 (hX.sites_subset_inter_Ω hj hjn hq hq' (centre_mem_sites q))).2,
-        cubeOf_centre q⟩, hxq.symm⟩)
+        cubeOf_centre q⟩, hxq.symm⟩
+
+/-- In `X`, membership in `W_j^{∼7}` is equivalent to lying outside `Ω_{j+1}^∼`
+(Core, `eq:old-component`). -/
+theorem mem_oldNbhd_seven_iff {j : ℕ} (hj : P.oldOrder n ≤ j) (hjn : j < n) {x : Site C.size}
+    (hx : x ∈ (C.pi n ℓ.ord_le).unionSites X) : x ∈ ℓ.oldNbhd X j 7 ↔
+      x ∉ (C.r (j + 1) (hjn.trans_le ℓ.ord_le)).enlargeSites 1 (ℓ.Ω (j + 1)) := by
+  rw [hX.oldNbhd_seven_eq_sdiff hj hjn, mem_sdiff, and_iff_right hx]
+
+/-- No point of `W_j^{∼7}` belongs to `Ω_{j+1}^∼` (Core, `eq:old-component`). -/
+theorem notMem_enlargeSites_Ω_succ {j : ℕ} (hj : P.oldOrder n ≤ j) (hjn : j < n) {x : Site C.size}
+    (hx : x ∈ ℓ.oldNbhd X j 7) :
+    x ∉ (C.r (j + 1) (hjn.trans_le ℓ.ord_le)).enlargeSites 1 (ℓ.Ω (j + 1)) := by
+  rw [hX.oldNbhd_seven_eq_sdiff hj hjn] at hx
+  exact (mem_sdiff.1 hx).2
 
 /-- **No test of the step `j + 1` has failed in `X`** (Core, `lem:preparatory-geometry`(ii),
 `lem:step-weight-components`): the only pair `(𝖯_k, 𝖰_k)` of the component `W_j^{∼8}` is `(∅, ∅)`.

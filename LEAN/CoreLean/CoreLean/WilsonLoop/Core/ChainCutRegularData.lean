@@ -95,15 +95,6 @@ theorem two_mul_pow_lt_dinf_of_notMem_reducedRegion {P : OperationParams}
     rw [mul_assoc] at h
     omega
 
-/-- **The points within `2 a_h` of `W_h^{∼1}` lie in `W_h^{∼2}`** (Core, the proof of
-`prop:chain-regular`). -/
-theorem mem_oldNbhd_two_of_dinf_le {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
-    (hX : ℓ.IsSmallOld P X) {x y : Site C.size} (hx : x ∈ ℓ.oldNbhd X (P.oldOrder n) 1)
-    (hyx : Blocks.dinf y x ≤ 2 * C.L ^ P.oldOrder n) :
-    y ∈ ℓ.oldNbhd X (P.oldOrder n) 2 :=
-  mem_oldNbhd_succ_of_dinf_le_two_mul hX.oldOrder_lt hx ((Blocks.dinf_comm x y).trans_le
-    (hyx.trans (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right C.L_pos (Nat.le_succ _)))))
-
 variable {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
 
 /-- **On `W_h^{∼2}` the sequence of the data `D_h` is the old sequence `Ω''_i`** (Core,

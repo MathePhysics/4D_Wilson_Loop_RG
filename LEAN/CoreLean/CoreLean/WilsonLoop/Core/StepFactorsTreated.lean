@@ -159,9 +159,8 @@ theorem IsSmallOld.inner_oldNbhd_sdiff_subset {j : ℕ} (hj : P.oldOrder n ≤ j
     refine mem_enlargeIter.2 ⟨q, mem_meeting_iff_exists_cubeOf_eq.2 ⟨_, ?_, cubeOf_centre q⟩,
       hxq.symm⟩
     exact (mem_inter.1 (hX.sites_subset_inter_Ω hj hjn' hq hq' (centre_mem_sites q))).2
-  · exact (hX.mem_oldNbhd_seven_iff (by omega) hjn
-      (hX.oldNbhd_subset_unionSites hj hjn' (by norm_num) hx₁)).1 (oldNbhd_mono (Nat.zero_le _)
-        (hX.oldNbhd_subset_oldNbhd_succ hj hjn (by norm_num) hx₁))
+  · exact hX.notMem_enlargeSites_Ω_succ (by omega) hjn (oldNbhd_mono (Nat.zero_le _)
+      (hX.oldNbhd_subset_oldNbhd_succ hj hjn (by norm_num) hx₁))
 
 /-- **`S_{j+1} ∩ X ⊆ W_j^{∼9} \ W_j^{∼8}`** (Core, `lem:preparatory-geometry`(ii)): a cube of `X`
 in `Ω_{j+1} \ Ω_{j+1}^{∼-1}` touches a cube which is not in `Ω_{j+1}`, which lies in `X`, as the

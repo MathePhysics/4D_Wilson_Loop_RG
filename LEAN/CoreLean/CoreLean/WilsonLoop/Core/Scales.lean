@@ -360,6 +360,12 @@ theorem M_mul_R_mul_pow_le {i : ℕ} (hji : j ≤ i) (hi : i ≤ C.k) :
   simp only [M, R, ← pow_add]
   exact Nat.pow_le_pow_right C.L_pos (by have := C.eR_add_le_of_le hji hi; omega)
 
+/-- The radius bound of Core `def:parameters` in units of the lattice spacing at order `j`. -/
+theorem M_mul_R_le_L_mul_M_mul_R_succ_nat (hj : j + 1 ≤ C.k) :
+    C.M * C.R j ≤ C.L * C.M * C.R (j + 1) := by
+  rw [mul_assoc, mul_left_comm, R, R, ← pow_succ']
+  exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.L_pos (C.eR_le_succ j hj))
+
 variable (C) in
 /-- The side `M R_i a_i` of `𝗋_i`, in units of `a₀`, is at least `1`. -/
 theorem one_le_M_mul_R_mul_pow (i : ℕ) : 1 ≤ C.M * C.R i * C.L ^ i := by
