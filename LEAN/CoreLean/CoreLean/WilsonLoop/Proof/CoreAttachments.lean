@@ -857,6 +857,9 @@ theorem coreAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_pairLabelConfig_zero_eq
   -- the data of the stages at the averages `e^{i𝔠}V` against those at `V`
   have _ := @HasSupportMovedMinimiser.exists_labelDataFamily_eq
+  -- the averages of a form on the bonds which cross a face, and the weight of the correction fields
+  have _ := @SequenceOperators.Qseq_eq_zero_of_crosses
+  have _ := @SequenceOperators.Qt_faceWeight
   trivial
 
 end CoreLean.WilsonLoop

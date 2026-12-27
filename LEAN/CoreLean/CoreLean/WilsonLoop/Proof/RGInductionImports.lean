@@ -55,6 +55,7 @@ public import CoreLean.WilsonLoop.Core.ConnectedPieces
 public import CoreLean.WilsonLoop.Core.ConstructionPairKinds
 public import CoreLean.WilsonLoop.Core.ConstructionPairRestrict
 public import CoreLean.WilsonLoop.Core.CriticalExpansion
+public import CoreLean.WilsonLoop.Core.CrossingBonds
 public import CoreLean.WilsonLoop.Core.CubeComparison
 public import CoreLean.WilsonLoop.Core.CutSource
 public import CoreLean.WilsonLoop.Core.DeepMembership
@@ -68,6 +69,7 @@ public import CoreLean.WilsonLoop.Core.EvalPairBridge
 public import CoreLean.WilsonLoop.Core.EvaluationFamilies
 public import CoreLean.WilsonLoop.Core.EvaluationRoots
 public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
+public import CoreLean.WilsonLoop.Core.FaceWeight
 public import CoreLean.WilsonLoop.Core.FluctuationFactor
 public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
 public import CoreLean.WilsonLoop.Core.GaugeOfBoxes

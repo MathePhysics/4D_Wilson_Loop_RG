@@ -548,6 +548,7 @@ public import CoreLean.WilsonLoop.Core.CriticalOrbitGauge
 public import CoreLean.WilsonLoop.Core.CriticalPathLinear
 public import CoreLean.WilsonLoop.Core.CriticalRegular
 public import CoreLean.WilsonLoop.Core.CubeAction
+public import CoreLean.WilsonLoop.Core.CrossingBonds
 public import CoreLean.WilsonLoop.Core.CubeAverages
 public import CoreLean.WilsonLoop.Core.CubeBoxCard
 public import CoreLean.WilsonLoop.Core.CubeCollar
@@ -700,6 +701,7 @@ public import CoreLean.WilsonLoop.Core.ExponentSplitting
 public import CoreLean.WilsonLoop.Core.FaceLift
 public import CoreLean.WilsonLoop.Core.FaceSpread
 public import CoreLean.WilsonLoop.Core.FaceStencil
+public import CoreLean.WilsonLoop.Core.FaceWeight
 public import CoreLean.WilsonLoop.Core.FamilyInsertions
 public import CoreLean.WilsonLoop.Core.FamilyPlaces
 public import CoreLean.WilsonLoop.Core.FamilyWord

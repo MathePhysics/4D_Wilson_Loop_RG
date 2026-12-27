@@ -587,14 +587,18 @@ theorem HasBondLift.mono {G : GaugeGroup N} {L : ℕ} {a a' : ℝ} (h : HasBondL
     (ha : a' ≤ a) : HasBondLift G L a' :=
   fun S hSL U X c hc ↦ h S hSL U X c (hc.mono ha)
 
-/-- The average at a bond `c'` of a layer does not read the lift from a bond `c` of the same or a
-finer layer whose two ends do not both lie in the blocks of `c'`. -/
-theorem Qseq_bondLift_eq_zero [NeZero N] {U : Config N (SequenceAverages.N0 S)} {c c' : LBond S}
-    (hcc' : c.1.1 ≤ c'.1.1) (h : ¬InBlocks S c c') (Z : Mat) :
-    Qseq S (fun _ ↦ True) logM U (bondLift S U c Z) c' = 0 := by
+/-- The average at a bond `c'` of a layer does not read a form on the fine bonds which join the two
+blocks of a bond `c` of the same or a finer layer whose two ends do not both lie in the blocks of
+`c'`. -/
+theorem Qseq_eq_zero_of_not_inBlocks [NeZero N] {U : Config N (SequenceAverages.N0 S)}
+    {A : Form1 N (SequenceAverages.N0 S)} {c c' : LBond S}
+    (hA : ∀ i x, A i x ≠ 0 → S.ef x ∈ S.Δy (c.1.1, c.1.2.1) ∧
+      S.bend 0 (S.ef x) i ∈ S.Δy (c.1.1, S.bend c.1.1 c.1.2.1 c.1.2.2))
+    (hcc' : c.1.1 ≤ c'.1.1) (h : ¬InBlocks S c c') :
+    Qseq S (fun _ ↦ True) logM U A c' = 0 := by
   rw [Qseq_congr_Bc (B := 0) c' fun i x hx ↦ ?_, map_zero, Pi.zero_apply]
   by_contra h0
-  obtain ⟨-, h1, h2⟩ := bondLift_apply_ne_zero h0
+  obtain ⟨h1, h2⟩ := hA i x h0
   have hT := S.bend_mem c.2.2.1 c.1.2.2
   have hT' := S.bend_mem c'.2.2.1 c'.1.2.2
   have key {x y : Tor (ellT S.L S.mT)} (hy : y ∈ S.TL c.1.1) (hx : x ∈ S.Δy (c.1.1, y))
@@ -682,7 +686,7 @@ theorem exists_hasBondLift [NeZero N] (G : GaugeGroup N) [CompactSpace G.carrier
   refine ⟨by rw [hle c le_rfl, Pi.single_eq_same], fun c' hne hc' ↦ ?_⟩
   rcases le_or_gt c'.1.1 c.1.1 with h | h
   · rw [hle c' h, Pi.single_eq_of_ne hne]
-  · exact Qseq_bondLift_eq_zero h.le (hc' h) Z
+  · exact Qseq_eq_zero_of_not_inBlocks (fun _ _ hx ↦ (bondLift_apply_ne_zero hx).2) h.le (hc' h)
 
 end SequenceOperators
 
