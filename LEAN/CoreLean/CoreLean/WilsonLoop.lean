@@ -432,6 +432,8 @@ public import CoreLean.WilsonLoop.Core.CollectedFamily
 public import CoreLean.WilsonLoop.Core.CollectedTerms
 public import CoreLean.WilsonLoop.Core.Collection
 public import CoreLean.WilsonLoop.Core.CollectionDepths
+public import CoreLean.WilsonLoop.Core.ComparisonAverages
+public import CoreLean.WilsonLoop.Core.ComparisonLinear
 public import CoreLean.WilsonLoop.Core.ComparisonMove
 public import CoreLean.WilsonLoop.Core.ComparisonNumbers
 public import CoreLean.WilsonLoop.Core.ComparisonRate

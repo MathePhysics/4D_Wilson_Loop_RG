@@ -867,6 +867,10 @@ theorem coreAttachments : True := by
   -- Step A of prop:wilson-local-complex: the first variation of a part of the action of a
   -- stationary field, by the plaquettes away from the part
   have _ := @RetainedVariational.exists_norm_fderiv_plaquetteActionOn_le_of_critical_of_cut
+  -- Step A of prop:wilson-local-complex: the averages and the bound of the linearised move
+  have _ := @RetainedVariational.exists_Qseq_fderiv_eq_zero
+  have _ := @RetainedVariational.IsSupportedComparisonOn.isPlaquetteFormBound_fderiv
+  have _ := @RetainedVariational.IsSupportedComparisonOn.fderiv_mem_lie
   trivial
 
 end CoreLean.WilsonLoop
