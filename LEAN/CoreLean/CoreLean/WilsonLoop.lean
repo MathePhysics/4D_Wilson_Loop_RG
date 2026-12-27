@@ -905,6 +905,7 @@ public import CoreLean.WilsonLoop.Core.FluctuationJacobianScaled
 public import CoreLean.WilsonLoop.Core.FluctuationLogCoordinate
 public import CoreLean.WilsonLoop.Core.FluctuationPlaquette
 public import CoreLean.WilsonLoop.Core.FluctuationPolymers
+public import CoreLean.WilsonLoop.Core.FluctuationStepThreshold
 public import CoreLean.WilsonLoop.Core.FormMove
 public import CoreLean.WilsonLoop.Core.FormOperatorExtendByZero
 public import CoreLean.WilsonLoop.Core.FormPullback

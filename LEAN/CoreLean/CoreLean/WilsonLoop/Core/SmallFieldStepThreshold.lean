@@ -2,7 +2,7 @@ module
 
 public import CoreLean.SmallFieldStep
 public import CoreLean.WilsonLoop.Core.BlockSizeGrowth
-public import CoreLean.WilsonLoop.Core.FluctuationConstants
+public import CoreLean.WilsonLoop.Core.FluctuationStepThreshold
 public import CoreLean.WilsonLoop.Core.SmallFieldStepValues
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.PosLog
 
@@ -25,28 +25,26 @@ Upstream's statement (`WalkFamilies.small_field_step`) follows it: the threshold
 is a number `m₀` which exists after `κ`, `γ` and `B_r`, with no bound; upstream's proof builds
 `m₀` from the three conditions, but the number `M'(κ)` of `WalkFamilies.exists_fluctStep` and the
 threshold of `WalkFamilies.step_numbers` come from statements which hide them in the same way
-(upstream issue MathePhysics#69).  This file states the quantitative theorem with the conclusions
-of upstream's statement.
-
-## Main definitions
-
-* `SmallFieldStepAt`: the conclusions of upstream's `WalkFamilies.small_field_step` at one block
-  size `M = L^{m_M}`, for the numbers chosen before it.
+(upstream issue MathePhysics#69).  This file proves the quantitative theorem with the conclusions
+of upstream's statement (`WalkFamilies.SmallFieldStepAt`): upstream's proof, in the form
+`WalkFamilies.small_field_step_of_fluctStepsExist` with the three conditions on the block size
+exposed, applied to `fluctStepsExist_affine` (the number `M'(κ) ≤ K (1 + κ)`), with the bounds
+`BlockSizeData.Mstar_le_affine` of `M_*(2¹⁰ κ)`, `SmallFieldStepNumbers.exists_mul_exp_le_ᾱ₀` and
+`SmallFieldStepNumbers.posLog_inv_cᾱ_le` of the condition `C₂₀ e^{-δ₆ M / 2} ≤ ᾱ₀`.
 
 ## Main statements
 
 * `small_field_step_threshold`: upstream's `small_field_step`, with the threshold
   `L^{m_M} ≥ C (1 + κ + log B_r + log⁺ γ⁻¹)` of the block size for a number `C` chosen before `κ`.
-  It is a `sorry`: its proof is upstream's proof with the threshold exposed in
-  `exists_fluctStep` and `small_field_step`.
 
 ## Implementation notes
 
 * **`log⁺ γ⁻¹`.**  Upstream lets `γ` be any number in `(0, min {γ₀, c_rl e^{-2¹⁷ κ}}]`, where the
   Core fixes `γ_κ`; the threshold depends on `γ` through `log γ⁻¹`, and through `log⁺ γ⁻¹` for
   `γ₀ > 1`.  For the Core's `γ_κ`, `log γ_κ⁻¹ = 2¹⁷ κ + O(1)`.
-* The definition `SmallFieldStepAt` is the part of upstream's statement after `∀ m_M ≥ m₀`, so
-  that `small_field_step` gives `∃ m₀, ∀ m_M ≥ m₀, SmallFieldStepAt … m_M` by definition.
+* **`γ ≤ 1`.**  The number `γ₀` which the proof takes from `WalkFamilies.FluctStepsExist` is at
+  most `1` (as in upstream's proof of `exists_fluctStep`, which chooses `min γ_U 1`), so that the
+  numbers of the values (`SmallFieldStepNumbers`, with `γ_κ ≤ 1`) bound `ᾱ₀` below.
 
 ## References
 
@@ -68,38 +66,11 @@ open Lattices SeqDom SequenceAverages SequenceIndex MultiscaleAverages RetainedS
 
 variable {N : ℕ} [NeZero N]
 
-/-- **The conclusions of Core `thm:small-field-step` at the block size `M = L^{m_M}`**, as
-upstream's `WalkFamilies.small_field_step` states them after `∀ m_M ≥ m₀`, for the numbers chosen
-before the block size: for the radii `ᾱ₁ = ½ min {γ^f(M), a₆, b}`,
-`ᾱ₀ = ᾱ₁ / (5 max {1, C₁₈} M B_r)`, the bound `E₀` and `c_loc = c_s min {ᾱ₀, γ, c_Γ} / M²` there
-are numbers `C₁₀` and `ε^f_0` such that for every `ε^f ≤ ε^f_0` and all `k`, `n` there are numbers
-`𝔫` of a step and potentials `𝒱` with which every setting is a step (`FluctStep`) for the thresholds
-of the theorem, and the conclusions of the theorem hold on the torus (`StepTheorem`).  Upstream's
-number `b` is the quotient `b / C₁₈` of the Core. -/
-def SmallFieldStepAt {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom)
-    (P₀ : DerivedConstants hG R₀.L) (ρ : RefNumbers) (ν : SettingNumbers) (F : ActNums)
-    (rM cA CA a₆ b C₁₈ aV0 aV1 B₃ εBF cΓ cs : ℝ) (q : ℕ) (κ γ Br : ℝ) (mM : ℕ) : Prop :=
-  ∀ α₀ α₁ E₀ cloc : ℝ,
-    α₁ = stepα₁ (gamF CA R₀.L ((R₀.L : ℝ) ^ mM) F.cGam' γ
-      (cs * min γ cΓ / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ))) a₆ b →
-    α₀ = stepα₀ α₁ C₁₈ ((R₀.L : ℝ) ^ mM) Br → E₀ = stepE₀ F (Module.finrank ℝ (VR hG)) R₀.L mM κ →
-    cloc = cs * min α₀ (min γ cΓ) / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ) →
-  ∃ C₁₀ εf₀ : ℝ, 0 < C₁₀ ∧ 0 < εf₀ ∧ ∀ εf : ℝ, 0 < εf → εf ≤ εf₀ → ∀ k n : ℕ,
-  ∃ (𝔫 : FluctNums) (𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ α₀ aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀),
-    𝔫.γ = γ ∧ 𝔫.εf = εf ∧ 𝔫.F = F ∧ 𝔫.rM = rM ∧ 𝔫.cA = cA ∧ 𝔫.C₁₀ = C₁₀ ∧ 𝔫.q = q ∧
-    (∀ {𝒢 : StepGeometry hG R₀ P₀ ν κ α₀ aV0 aV1 B₃ εBF cloc k n mM}
-      {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀}
-      (X : FluctStep 𝔫 𝒢 𝒞), X.SpaceRadii Br α₀ α₁ ∧ ∀ {B : ℝ} (hB : 1 ≤ B), X.E₀new B hB = E₀) ∧
-    (∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ α₀ aV0 aV1 B₃ εBF cloc k n mM)
-      (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀),
-      IsInner 𝒢.S n 𝒢.Λ → 𝒢.bs = bStarΛ 𝒢.S n 𝒢.Λ → ∀ cut : StepCut (Bd 𝒢.S n) 𝔫.εf,
-      c11n cA E₀ κ R₀.L ((R₀.L : ℝ) ^ mM) C₁₀ q * εf ≤
-        PolymerGrid.c7 * Real.exp (-3 * (11 / 10 * κ)) →
-      Real.exp (-(εf / 𝒞.g) ^ (2 : ℕ) / c11n cA E₀ κ R₀.L ((R₀.L : ℝ) ^ mM) C₁₀ q) ≤ εf →
-      ∃ X : FluctStep 𝔫 𝒢 𝒞, X.cut = cut) ∧
-    ∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ α₀ aV0 aV1 B₃ εBF cloc k n mM)
-      (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (X : FluctStep 𝔫 𝒢 𝒞), 𝒢.IsTorus → 𝒢.Q.Br = Br →
-      𝒢.D.ε₁ = 0 → (∃ χ₀ : ℝ → ℝ, ∀ b, X.cut.χ b = χ₀) → StepTheorem X 𝒱
+/-- `1 + c ≤ (1 + u)(1 + k + l + p)` for `c ≤ u + l + p` and `u, l, p, k ≥ 0`: a sum of
+logarithms below a constant times the threshold variable. -/
+private theorem one_add_le_one_add_mul {c u l p k : ℝ} (h : c ≤ u + l + p) (hu : 0 ≤ u)
+    (hl : 0 ≤ l) (hp : 0 ≤ p) (hk : 0 ≤ k) : 1 + c ≤ (1 + u) * (1 + k + l + p) := by
+  nlinarith [mul_nonneg hu hk, mul_nonneg hu hl, mul_nonneg hu hp]
 
 /-- **Core `thm:small-field-step` with the threshold `M''(κ, B_r)` of the block size**: upstream's
 `WalkFamilies.small_field_step`, in which the threshold of the block size is not an existential
@@ -117,8 +88,9 @@ the proof, `BALABAN_CORE.tex` l. 12599), each at most linear in `κ`, `log B_r` 
 `δ_I M ≥ 2¹⁷ (23κ / 20 + 3)`.  Upstream's proof of `small_field_step` takes `m₀` from these
 conditions (`step_numbers`, `ν.block.Mstar (2¹⁰ κ)` and the number `M'` of `exists_fluctStep`,
 with two numbers chosen before `κ`), but the statements of `exists_fluctStep` and `step_numbers`
-give their thresholds as existential numbers, so the bound is not derivable from them; the proof
-is upstream's with these thresholds exposed (upstream issue MathePhysics#69). -/
+give their thresholds as existential numbers (upstream issue MathePhysics#69).  The proof is
+upstream's (`small_field_step_of_fluctStepsExist`) with the thresholds exposed: `M'(κ) ≤ K (1 + κ)`
+(`fluctStepsExist_affine`), and the bounds above of the other two conditions. -/
 theorem small_field_step_threshold (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hsimple : SimpleLie hG)
     (R₀ : SeqDom) (h49 : 49 ≤ R₀.L) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good)
@@ -137,19 +109,78 @@ theorem small_field_step_threshold (G : GaugeGroup N) (hG : G.LieInput) (hGc : I
       γ ≤ crl * Real.exp (-128 * (2 ^ (10 : ℕ) * κ)) → ∀ Br : ℝ, 1 ≤ Br → ∀ mM : ℕ,
       CM * (1 + κ + Real.log Br + log⁺ γ⁻¹) ≤ (R₀.L : ℝ) ^ mM →
       SmallFieldStepAt hG R₀ P₀ ρ ν F rM cA CA a₆ b C₁₈ aV0 aV1 B₃ εBF cΓ cs q κ γ Br mM := by
-  -- The proof is upstream's proof of `small_field_step` with the threshold `m₀` bounded: the
-  -- conditions on `M` from `step_numbers` (`C₂₀ e^{-δ₆ M / 2} ≤ ᾱ₀` for
-  -- `M ≥ K (1 + log⁺ c_ᾱ⁻¹)`: `exists_mul_exp_le_ᾱ₀`, with `ᾱ₀ ≥ c_ᾱ M⁻⁶` and
-  -- `log⁺ c_ᾱ⁻¹ ≤ K' + log B_r + log⁺ γ⁻¹`: `posLog_inv_cᾱ_le`), `M_*(2¹⁰ κ)` (`Mstar_le_affine`)
-  -- and the number `M'(κ)` of `exists_fluctStep`, whose part depending on `κ` is that of
-  -- `exists_blockThr` (`exists_blockThr_affine`).  Missing: `exists_fluctStep` and
-  -- `small_field_step` with these thresholds exposed.
-  have _ := @small_field_step
-  have _ := @RetainedSmallField.BlockSizeData.Mstar_le_affine
-  have _ := @SmallFieldStepNumbers.div_pow_le_ᾱ₀
-  have _ := @SmallFieldStepNumbers.exists_mul_exp_le_ᾱ₀
-  have _ := @SmallFieldStepNumbers.posLog_inv_cᾱ_le
-  have _ := @exists_blockThr_affine
-  sorry
+  obtain ⟨F, rM, cA, CA, a₆, b, C₁₈, aV0, aV1, B₃, εBF, C₂₀, δ₆, RW₀, m₃, h₁, h₂, h₃, h₄, h₅,
+    h₆, h₇, h₈, h₉, h₁₀, h₁₁, hC₂₀, hδ₆, h₁₂, H⟩ := small_field_step_of_fluctStepsExist G hG hGc
+    hconn hsimple R₀ h49 P₀ hP₀ hh hPG ρ βd hβb cJ hcJ fun c hc ↦ fluctStepsExist_affine G hG hGc
+      hconn hsimple R₀ h49 P₀ hP₀ hh hPG ρ hρ₆ hρC hρδ hρt hρs hPol βd hβ0 hβb c hc
+  -- the condition `C₂₀ e^{-δ₆ M / 2} ≤ ᾱ₀` holds for `M ≥ K_α (1 + log⁺ c_ᾱ⁻¹)`
+  obtain ⟨Kα, hKα, Hα⟩ := SmallFieldStepNumbers.exists_mul_exp_le_ᾱ₀ C₂₀ (half_pos hδ₆)
+  refine ⟨F, rM, cA, CA, a₆, b, C₁₈, aV0, aV1, B₃, εBF, RW₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉,
+    h₁₀, h₁₁, h₁₂, fun RW hRW ↦ ?_⟩
+  obtain ⟨mw₀, H⟩ := H RW hRW
+  refine ⟨mw₀, fun mw hmw ↦ ?_⟩
+  obtain ⟨δ₁, crl, cΓ, cs, γ₀, d₁, d₂, d₃, d₄, d₅, hγ₀1, H⟩ := H mw hmw
+  refine ⟨δ₁, crl, cΓ, cs, γ₀, d₁, d₂, d₃, d₄, d₅, fun ν n₁ n₂ n₃ n₄ hδM hϱ ↦ ?_⟩
+  obtain ⟨q, Θ, ⟨KM, hKM⟩, H⟩ := H ν n₁ n₂ n₃ n₄ hδM hϱ
+  -- the numbers of the values of the theorem at `γ ≤ 1` and `B_r`
+  let Nγ (γ Br : ℝ) (hγ : 0 < γ) (hγ1 : γ ≤ 1) (hBr : 1 ≤ Br) : SmallFieldStepNumbers :=
+    { CA := CA, cΓ' := F.cGam', γ := γ, cΓloc := cΓ, cloc' := cs, a₆ := a₆, b := b * C₁₈,
+      C₁₈ := C₁₈, Br := Br, d := 1, CD := 0, CA_nonneg := h₅, cΓ'_pos := h₂, γ_pos := hγ,
+      γ_le_one := hγ1, cΓloc_pos := d₃, cloc'_pos := d₄, a₆_pos := h₆, b_pos := mul_pos h₇ h₈,
+      C₁₈_pos := h₈, one_le_Br := hBr, d_pos := one_pos, CD_nonneg := le_rfl }
+  have hL1 : (1 : ℝ) < R₀.L := by exact_mod_cast (show 1 < R₀.L by omega)
+  have hL0 : (0 : ℝ) < R₀.L := one_pos.trans hL1
+  set U := (Nγ 1 1 one_pos le_rfl le_rfl).cᾱUnit R₀.L with hU
+  set A := (R₀.L : ℝ) * (max 1 (ν.block.threshold 0) + 2 ^ 24 / ν.block.rates.δM) with hA
+  have hδM := ν.block.rates.δM_pos
+  have hA0 : 0 ≤ A := by positivity
+  refine ⟨q, max (max KM A) (max (Kα * (1 + log⁺ U⁻¹)) ((R₀.L : ℝ) ^ m₃)),
+    fun κ hκ γ hγ hγ₀ hγl Br hBr mM hM ↦ ?_⟩
+  set CM := max (max KM A) (max (Kα * (1 + log⁺ U⁻¹)) ((R₀.L : ℝ) ^ m₃)) with hCM
+  have hκ0 : 0 ≤ κ := (by unfold kappaL; positivity : (0 : ℝ) ≤ kappaL).trans hκ
+  have hl := Real.log_nonneg hBr
+  have hp : 0 ≤ log⁺ γ⁻¹ := posLog_nonneg
+  have hCM0 : 0 ≤ CM := hA0.trans ((le_max_right _ _).trans (le_max_left _ _))
+  have hX : 1 + κ ≤ 1 + κ + Real.log Br + log⁺ γ⁻¹ := by linarith
+  have h1κ : CM * (1 + κ) ≤ (R₀.L : ℝ) ^ mM := (mul_le_mul_of_nonneg_left hX hCM0).trans hM
+  have hγ1 : γ ≤ 1 := hγ₀.trans hγ₀1
+  refine H κ hκ γ hγ hγ₀ hγl Br hBr mM ?_ ?_ ?_ ?_
+  · -- `M ≥ M'(κ)`, where `M'(κ) ≤ K_M (1 + κ)`
+    exact (hKM κ hκ0 γ).trans ((mul_le_mul_of_nonneg_right ((le_max_left _ _).trans
+      (le_max_left _ _)) (by linarith)).trans h1κ)
+  · -- `M ≥ M_*(2¹⁰ κ)`
+    have h := ν.block.Mstar_le_affine (by positivity : (0 : ℝ) ≤ 2 ^ 10 * κ)
+    rw [n₂] at h
+    refine h.trans (le_trans ?_ ((mul_le_mul_of_nonneg_right ((le_max_right _ _).trans
+      (le_max_left _ _)) (by linarith)).trans h1κ))
+    rw [hA, mul_assoc]
+    gcongr
+    have : 2 ^ 14 * (2 ^ 10 * κ) / ν.block.rates.δM = 2 ^ 24 / ν.block.rates.δM * κ := by ring
+    rw [this]
+    nlinarith [le_max_left 1 (ν.block.threshold 0), (by positivity : 0 ≤ 2 ^ 24 / ν.block.rates.δM)]
+  · -- `C₂₀ e^{-δ₆ M / 2} ≤ ᾱ₀`, with `log⁺ c_ᾱ⁻¹ ≤ log⁺ c_ᾱ|_{γ = B_r = 1}⁻¹ + log B_r + log⁺ γ⁻¹`
+    have hc := (Nγ γ Br hγ hγ1 hBr).posLog_inv_cᾱ_le hL0
+    -- `c_ᾱ|_{γ = B_r = 1}` does not depend on `γ` and `B_r`
+    rw [show (Nγ γ Br hγ hγ1 hBr).cᾱUnit R₀.L = U from rfl] at hc
+    have hu : 0 ≤ log⁺ U⁻¹ := posLog_nonneg
+    have h := Hα (Nγ γ Br hγ hγ1 hBr) hL0 (M := (R₀.L : ℝ) ^ mM) (le_trans ?_ hM)
+    · refine h.trans_eq ?_
+      have e : (Nγ γ Br hγ hγ1 hBr).ᾱ₀ R₀.L ((R₀.L : ℝ) ^ mM) = stepα₀ (stepα₁ (gamF CA R₀.L
+          ((R₀.L : ℝ) ^ mM) F.cGam' γ (cs * min γ cΓ / ((R₀.L : ℝ) ^ mM) ^ (2 : ℕ))) a₆
+          (b * C₁₈ / C₁₈)) C₁₈ ((R₀.L : ℝ) ^ mM) Br := rfl
+      rw [e, mul_div_cancel_right₀ b h₈.ne']
+    · calc Kα * (1 + log⁺ ((Nγ γ Br hγ hγ1 hBr).cᾱ R₀.L)⁻¹)
+          ≤ Kα * (1 + log⁺ U⁻¹) * (1 + κ + Real.log Br + log⁺ γ⁻¹) := by
+            rw [mul_assoc]
+            refine mul_le_mul_of_nonneg_left ?_ (zero_le_one.trans hKα)
+            exact one_add_le_one_add_mul hc hu hl hp hκ0
+        _ ≤ CM * (1 + κ + Real.log Br + log⁺ γ⁻¹) := by
+            gcongr
+            exact (le_max_left _ _).trans (le_max_right _ _)
+  · -- `m_M ≥ m₃`
+    refine (pow_le_pow_iff_right₀ hL1).1 ?_
+    refine le_trans ?_ hM
+    exact ((le_max_right _ _).trans (le_max_right _ _)).trans
+      (le_mul_of_one_le_right hCM0 (by linarith))
 
 end CoreLean.WilsonLoop
