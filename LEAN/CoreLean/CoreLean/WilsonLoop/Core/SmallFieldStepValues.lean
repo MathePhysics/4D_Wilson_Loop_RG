@@ -30,7 +30,7 @@ one structure, and proves the relations between the values which the proof of th
 * `SmallFieldStepNumbers.csp`, `γf`, `ᾱ₁`, `ᾱ₀`, `cloc`, `Cdet`, `E₀`: the numbers `c_sp`,
   `γ^f(M)`, `ᾱ₁`, `ᾱ₀`, `c_loc`, `C_det`, `E₀` at a block size `M` and a rate `κ`.
 * `SmallFieldStepNumbers.cγ`, `cᾱ`: the numbers `c_γ` and `c` of the lower bounds
-  `γ^f(M) ≥ c_γ M⁻⁵` and `ᾱ₀ ≥ c M⁻⁶`.
+  `γ^f(M) ≥ c_γ M⁻⁵` and `ᾱ₀ ≥ c M⁻⁶`; `cᾱUnit`: the number `c` at `γ_κ = B_r = 1`.
 * `SmallFieldStepNumbers.IsValues N L M κ E₀ ᾱ₀ ᾱ₁`: `E₀`, `ᾱ₀`, `ᾱ₁` are the values of the
   theorem for the numbers `N` at the block size `M` and the rate `κ`.
 
@@ -48,6 +48,8 @@ one structure, and proves the relations between the values which the proof of th
   of `L` (the number `M''(κ, B_r)` of the theorem), from upstream's `WalkFamilies.step_numbers`.
 * `SmallFieldStepNumbers.exists_mul_exp_le_ᾱ₀`: `c e^{-δ M} ≤ ᾱ₀` for `M ≥ K (1 + log⁺ c_ᾱ⁻¹)`,
   with `K` independent of the numbers.
+* `SmallFieldStepNumbers.posLog_inv_cᾱ_le`: `log⁺ c_ᾱ⁻¹ ≤ K + log B_r + log⁺ γ_κ⁻¹`, with
+  `K = log⁺ (c_ᾱ|_{γ_κ = B_r = 1})⁻¹` formed from the numbers other than `γ_κ` and `B_r`.
 * `SmallFieldStepNumbers.E₀_eq_stepE₀`: `E₀` is upstream's `WalkFamilies.stepE₀`.
 * `SmallFieldStepNumbers.exists_isValues_iff`: numbers whose values are `E₀`, `ᾱ₀`, `ᾱ₁` exist iff
   `ᾱ₀ > 0`, `5 M ᾱ₀ ≤ ᾱ₁`, `M ᾱ₁ ≤ 1/16`, `E₀ ≥ 1` and `E₀ ≥ 66 (M + 1)⁴ e^{15κ}`.
@@ -312,6 +314,15 @@ a multiple of `M⁻⁶` (Core, the proof of `thm:small-field-step`, "The numbers
 def cᾱ : ℝ :=
   min (N.cγ L) (min N.a₆ (N.b / N.C₁₈)) / (10 * max 1 N.C₁₈ * N.Br)
 
+/-- **The number `c_ᾱ` at `γ_κ = B_r = 1`**:
+`min {c_γ|_{γ_κ = 1}, a₆, b / C₁₈} / (10 max {1, C₁₈})`, with
+`c_γ|_{γ_κ = 1} = min {min {L c'_Γ, 1} / (8 (1 + C_A)), ½ c'_loc min {1, c'_Γ}}`.  It is formed from
+`L`, `c'_Γ` (twice), `C_A`, `c'_loc`, `a₆`, `b` and `C₁₈` only, not from `γ_κ` or `B_r`, and
+`c_ᾱ ≥ γ_κ c_ᾱ|_{γ_κ = B_r = 1} / B_r` (`mul_cᾱUnit_div_le_cᾱ`). -/
+def cᾱUnit : ℝ :=
+  min (min (min (L * N.cΓ') 1 / (8 * (1 + N.CA))) (N.cloc' * min 1 N.cΓloc / 2))
+    (min N.a₆ (N.b / N.C₁₈)) / (10 * max 1 N.C₁₈)
+
 variable {L M κ}
 
 /-! ### The radius `γ^f(M)` -/
@@ -562,7 +573,8 @@ open scoped Real in
 which depends on `c` and `δ` only, such that for all numbers `N`, `L > 0` and
 `M ≥ K (1 + log⁺ c_ᾱ⁻¹)`, `c e^{-δ M} ≤ ᾱ₀`.  It is the quantitative form of
 `exists_forall_mul_exp_le_ᾱ₀`: with `ᾱ₀ ≥ c_ᾱ M⁻⁶` (`div_pow_le_ᾱ₀`) the condition becomes
-`c M⁶ e^{-δ M} ≤ c_ᾱ` (`Real.exists_mul_pow_mul_exp_neg_le_exp_neg`). -/
+`c M⁶ e^{-δ M} ≤ c_ᾱ` (`Real.exists_mul_pow_mul_exp_neg_le_exp_neg`); `log⁺ c_ᾱ⁻¹` is bounded by
+`posLog_inv_cᾱ_le`. -/
 theorem exists_mul_exp_le_ᾱ₀ (c : ℝ) {δ : ℝ} (hδ : 0 < δ) :
     ∃ K : ℝ, 1 ≤ K ∧ ∀ (N : SmallFieldStepNumbers) {L M : ℝ}, 0 < L →
       K * (1 + log⁺ (N.cᾱ L)⁻¹) ≤ M → c * Real.exp (-δ * M) ≤ N.ᾱ₀ L M := by
@@ -576,6 +588,68 @@ theorem exists_mul_exp_le_ᾱ₀ (c : ℝ) {δ : ℝ} (hδ : 0 < δ) :
   rw [le_div_iff₀ (by positivity), neg_mul]
   calc c * Real.exp (-(δ * M)) * M ^ 6 = c * M ^ 6 * Real.exp (-(δ * M)) := by ring
     _ ≤ _ := h₁
+
+theorem cᾱUnit_pos (hL : 0 < L) : 0 < N.cᾱUnit L := by
+  have := N.cloc'_pos
+  have := N.cΓ'_pos
+  have := N.cΓloc_pos
+  have := N.CA_nonneg
+  have := N.a₆_pos
+  have hbC : 0 < N.b / N.C₁₈ := div_pos N.b_pos N.C₁₈_pos
+  have hmax : 0 < max 1 N.C₁₈ := one_pos.trans_le (le_max_left _ _)
+  unfold cᾱUnit
+  positivity
+
+/-- `min {x, γ} ≥ γ min {x, 1}` for `0 ≤ γ ≤ 1` and `x ≥ 0`. -/
+private theorem mul_min_one_le_min {x γ : ℝ} (hx : 0 ≤ x) (hγ : 0 ≤ γ) (hγ1 : γ ≤ 1) :
+    γ * min x 1 ≤ min x γ :=
+  le_min ((mul_le_of_le_one_left (le_min hx zero_le_one) hγ1).trans (min_le_left _ _))
+    ((mul_le_mul_of_nonneg_left (min_le_right _ _) hγ).trans_eq (mul_one γ))
+
+/-- **`c_ᾱ ≥ γ_κ c_ᾱ|_{γ_κ = B_r = 1} / B_r`** (Core, the proof of `thm:small-field-step`, "The
+numbers": `ᾱ₀ ≥ c M⁻⁶`, where `c` is a multiple of `γ_κ / B_r`), by `γ_κ ≤ 1`. -/
+theorem mul_cᾱUnit_div_le_cᾱ (hL : 0 < L) : N.γ * N.cᾱUnit L / N.Br ≤ N.cᾱ L := by
+  have hγ := N.γ_pos
+  have hγ1 := N.γ_le_one
+  have hBr := N.Br_pos
+  have hmax : 0 < max 1 N.C₁₈ := one_pos.trans_le (le_max_left _ _)
+  have hbC : 0 < N.b / N.C₁₈ := div_pos N.b_pos N.C₁₈_pos
+  have := N.a₆_pos
+  have := N.cloc'_pos
+  have := N.CA_nonneg
+  -- `γ c_γ|_{γ = 1} ≤ c_γ`
+  have hcγ : N.γ * min (min (L * N.cΓ') 1 / (8 * (1 + N.CA))) (N.cloc' * min 1 N.cΓloc / 2) ≤
+      N.cγ L := by
+    rw [mul_min_of_nonneg _ _ hγ.le, cγ]
+    refine min_le_min ?_ ?_
+    · rw [← mul_div_assoc]
+      gcongr
+      exact mul_min_one_le_min (mul_pos hL N.cΓ'_pos).le hγ.le hγ1
+    · rw [← mul_div_assoc, mul_left_comm]
+      gcongr
+      rw [min_comm 1, min_comm N.γ]
+      exact mul_min_one_le_min N.cΓloc_pos.le hγ.le hγ1
+  have hm : N.γ * min (min (min (L * N.cΓ') 1 / (8 * (1 + N.CA))) (N.cloc' * min 1 N.cΓloc / 2))
+      (min N.a₆ (N.b / N.C₁₈)) ≤ min (N.cγ L) (min N.a₆ (N.b / N.C₁₈)) := by
+    rw [mul_min_of_nonneg _ _ hγ.le]
+    exact min_le_min hcγ (mul_le_of_le_one_left (by positivity) hγ1)
+  rw [cᾱUnit, cᾱ, mul_div_assoc', div_div]
+  exact div_le_div_of_nonneg_right hm (by positivity)
+
+open scoped Real in
+/-- **`log⁺ c_ᾱ⁻¹ ≤ log⁺ (c_ᾱ|_{γ_κ = B_r = 1})⁻¹ + log B_r + log⁺ γ_κ⁻¹`** (Core, the proof of
+`thm:small-field-step`, "The numbers"): the threshold `K (1 + log⁺ c_ᾱ⁻¹)` of
+`exists_mul_exp_le_ᾱ₀` is at most linear in `log B_r` and `log⁺ γ_κ⁻¹`, with a constant
+(`cᾱUnit`) formed from the numbers other than `γ_κ` and `B_r`. -/
+theorem posLog_inv_cᾱ_le (hL : 0 < L) :
+    log⁺ (N.cᾱ L)⁻¹ ≤ log⁺ (N.cᾱUnit L)⁻¹ + Real.log N.Br + log⁺ N.γ⁻¹ := by
+  have hBr := N.Br_pos
+  refine (Real.posLog_inv_le_posLog_inv (by have := N.cᾱUnit_pos hL; have := N.γ_pos; positivity)
+    (N.mul_cᾱUnit_div_le_cᾱ hL)).trans ?_
+  rw [div_eq_mul_inv, mul_inv, mul_inv, inv_inv]
+  refine Real.posLog_mul.trans ?_
+  rw [← Real.posLog_eq_log (by rw [abs_of_pos hBr]; exact N.one_le_Br)]
+  linarith [Real.posLog_mul (x := N.γ⁻¹) (y := (N.cᾱUnit L)⁻¹)]
 
 /-! ### The bound `E₀` -/
 

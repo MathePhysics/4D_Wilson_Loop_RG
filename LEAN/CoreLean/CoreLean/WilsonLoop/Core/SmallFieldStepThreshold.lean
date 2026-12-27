@@ -112,7 +112,8 @@ the proof, `BALABAN_CORE.tex` l. 12599), each at most linear in `κ`, `log B_r` 
 `M ≥ M'(κ)` (proof of `thm:fluctuation-integral`, l. 12361: `M ≥ 4 / c_A`,
 `δ_I M ≥ 2¹⁷ (4κ + 1)` and `c_A M - 4 log M ≥ 128 κ + O(1)`); `M ≥ M_*(2¹⁰ κ)`
 (`eq:block-size`, `BlockSizeData.Mstar_le_affine`) and `C₂₀ e^{-δ₆ M / 2} ≤ ᾱ₀`, where
-`ᾱ₀ ≥ c M⁻⁶` with `c` a multiple of `min {γ, 1} / B_r` (`SmallFieldStepNumbers.div_pow_le_ᾱ₀`); and
+`ᾱ₀ ≥ c M⁻⁶` with `c` a multiple of `min {γ, 1} / B_r` (`SmallFieldStepNumbers.div_pow_le_ᾱ₀`,
+`SmallFieldStepNumbers.posLog_inv_cᾱ_le`); and
 `δ_I M ≥ 2¹⁷ (23κ / 20 + 3)`.  Upstream's proof of `small_field_step` takes `m₀` from these
 conditions (`step_numbers`, `ν.block.Mstar (2¹⁰ κ)` and the number `M'` of `exists_fluctStep`,
 with two numbers chosen before `κ`), but the statements of `exists_fluctStep` and `step_numbers`
@@ -138,15 +139,16 @@ theorem small_field_step_threshold (G : GaugeGroup N) (hG : G.LieInput) (hGc : I
       SmallFieldStepAt hG R₀ P₀ ρ ν F rM cA CA a₆ b C₁₈ aV0 aV1 B₃ εBF cΓ cs q κ γ Br mM := by
   -- The proof is upstream's proof of `small_field_step` with the threshold `m₀` bounded: the
   -- conditions on `M` from `step_numbers` (`C₂₀ e^{-δ₆ M / 2} ≤ ᾱ₀` for
-  -- `M ≥ K (1 + log⁺ c_ᾱ⁻¹)`: `exists_mul_exp_le_ᾱ₀`, with `ᾱ₀ ≥ c_ᾱ M⁻⁶`), `M_*(2¹⁰ κ)`
-  -- (`Mstar_le_affine`) and the number `M'(κ)` of `exists_fluctStep`, whose part depending on `κ`
-  -- is that of `exists_blockThr` (`exists_blockThr_affine`).  Missing: `exists_fluctStep` and
-  -- `small_field_step` with these thresholds exposed, and
-  -- `log⁺ c_ᾱ⁻¹ ≤ K (1 + log B_r + log⁺ γ⁻¹)`.
+  -- `M ≥ K (1 + log⁺ c_ᾱ⁻¹)`: `exists_mul_exp_le_ᾱ₀`, with `ᾱ₀ ≥ c_ᾱ M⁻⁶` and
+  -- `log⁺ c_ᾱ⁻¹ ≤ K' + log B_r + log⁺ γ⁻¹`: `posLog_inv_cᾱ_le`), `M_*(2¹⁰ κ)` (`Mstar_le_affine`)
+  -- and the number `M'(κ)` of `exists_fluctStep`, whose part depending on `κ` is that of
+  -- `exists_blockThr` (`exists_blockThr_affine`).  Missing: `exists_fluctStep` and
+  -- `small_field_step` with these thresholds exposed.
   have _ := @small_field_step
   have _ := @RetainedSmallField.BlockSizeData.Mstar_le_affine
   have _ := @SmallFieldStepNumbers.div_pow_le_ᾱ₀
   have _ := @SmallFieldStepNumbers.exists_mul_exp_le_ᾱ₀
+  have _ := @SmallFieldStepNumbers.posLog_inv_cᾱ_le
   have _ := @exists_blockThr_affine
   sorry
 
