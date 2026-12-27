@@ -761,12 +761,10 @@ theorem coreAttachments : True := by
   have _ := @DomainSeq.cubeSourceField_eq
   have _ := @Label.IsChainParameters.fieldCubes₂_subset
   have _ := @LocalisationWalkConstants.SuppliesFamilies.exists_reblock
-  -- lem:operation-tests, given the regularity of the data of the stages, and what gives it
-  -- (lem:label-data-real(i))
-  have _ := @Label.IsSmallOld.isRegularData_stageLocalData_of_realLabelData
-  have _ := @Label.IsSmallOld.OperationTestsHold.operationFactorsEqOne
-  have _ := @Label.IsSmallOld.exists_blockGauge_boxFields
-  have _ := @AdmissibleConstants.exists_labelDataSize_le
+  -- lem:operation-tests: where the tests of the box and of the coordinates do not vanish, the other
+  -- functions of the factor of a component equal one, by prop:preparatory-tests, prop:last-tests
+  -- and the regularity of the data of the stages (lem:label-data-real(i))
+  have _ := @MinimiserConstants.eventually_exists_isOperationTestsConstants
   trivial
 
 end CoreLean.WilsonLoop

@@ -88,9 +88,6 @@ public import CoreLean.WilsonLoop.Core.OldRegionField
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.OperationGluing
 public import CoreLean.WilsonLoop.Core.OperationIndex
-public import CoreLean.WilsonLoop.Core.OperationTests
-public import CoreLean.WilsonLoop.Core.OperationTestsBox
-public import CoreLean.WilsonLoop.Core.OperationTestsSmall
 public import CoreLean.WilsonLoop.Core.OuterExpansion
 public import CoreLean.WilsonLoop.Core.PairData
 public import CoreLean.WilsonLoop.Core.PieceClusters
@@ -156,6 +153,7 @@ public import CoreLean.WilsonLoop.Proof.InsertionTotalRun
 public import CoreLean.WilsonLoop.Proof.LevelChainRun
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
+public import CoreLean.WilsonLoop.Proof.OperationTestNumbers
 public import CoreLean.WilsonLoop.Proof.Reduction
 public import CoreLean.WilsonLoop.Proof.ReferenceGas
 public import CoreLean.WilsonLoop.Proof.RunMarks

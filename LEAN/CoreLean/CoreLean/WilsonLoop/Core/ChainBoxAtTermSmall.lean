@@ -78,9 +78,11 @@ theorem AdmissibleConstants.exists_isBoxSmall_and_mul_le (a : AdmissibleConstant
 `lem:support-moved-minimiser`, numbers `c₉`, `B₈` of `prop:free-data` and `c₁₀`, `C₁₄` of
 `prop:box-general`(i), there are `c > 0` and `C₂₄ ≥ 1` such that in the setting of
 `prop:box-denominator` (`Label.DenominatorHyp`), with the size conditions of `prop:box-background`
-at `c` and `5 C₂₄ M⁷ ε_n ≤ c`, for every isometry there is a centre `z` of the box
+at `c` and `5 C₂₄ M⁷ ε_n ≤ c`, there is a field `V^e` with plaquettes of at most `5 ε_n` in `X`,
+such that for every isometry `Label.boxPairCentreAt` at `V^e` is a centre of the box
 (`Label.IsSmallOld.IsBoxAt`) with `ϑ = 5 C₂₄ M⁷ ε_n` and with the bounds `5 B₈ M⁶ ε_n`,
-`C₁₄ M⁷ ε_n` and `5 B₃ B₈ M⁶ ε_n` of `prop:box-background`(i). -/
+`C₁₄ M⁷ ε_n` and `5 B₃ B₈ M⁶ ε_n` of `prop:box-background`(i).  Its outer field `V^e` is `V` off the
+box. -/
 theorem HasSupportMovedMinimiser.exists_isBoxAt {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
     {L : ℕ} (hL28 : 28 ≤ L) {K : MinimiserConstants G r L} (hK : K.IsMinimalOrbit hr hG)
     {Kd : BackgroundFieldNumbers}
@@ -92,17 +94,20 @@ theorem HasSupportMovedMinimiser.exists_isBoxAt {r : ℝ} {hr : G.IsLogRadius r}
       {P : ROperationParams} {X : Finset (S.pi n ℓ.ord_le).Idx} {V : GField G (S.cellNum n)}
       (h : ℓ.DenominatorHyp K hr hG eMc a γ₀ S ĝ 𝔫 P X V) (hL : 28 ≤ S.L)
       {t : RetainedGauge.TransportRule}, 𝔫.𝔱 = TransportRule.ofRetained S.toScales hr hG t →
-      S.IsBoxSmall c n → 5 * C₂₄ * (S.M : ℝ) ^ 7 * S.ε n ≤ c → ∀ R : SignedPerm (Fin 4),
-      ∃ z, h.isSmallOld.IsBoxAt hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) K.B₃
-        (5 * C₂₄ * (S.M : ℝ) ^ 7 * S.ε n) (5 * B₈ * (S.M : ℝ) ^ 6 * S.ε n)
-        (C₁₄ * (S.M : ℝ) ^ 7 * S.ε n) (5 * K.B₃ * B₈ * (S.M : ℝ) ^ 6 * S.ε n) z V := by
+      S.IsBoxSmall c n → 5 * C₂₄ * (S.M : ℝ) ^ 7 * S.ε n ≤ c →
+      ∃ Ve : GField G (S.cellNum n),
+        S.PlaqSmallOn n ℓ.ord_le ((S.pi n ℓ.ord_le).unionSites X) (5 * S.ε n) Ve ∧
+        ∀ R : SignedPerm (Fin 4), h.isSmallOld.IsBoxAt hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) K.B₃
+          (5 * C₂₄ * (S.M : ℝ) ^ 7 * S.ε n) (5 * B₈ * (S.M : ℝ) ^ 6 * S.ε n)
+          (C₁₄ * (S.M : ℝ) ^ 7 * S.ε n) (5 * K.B₃ * B₈ * (S.M : ℝ) ^ 6 * S.ε n)
+          (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ (5 * S.ε n) Ve) V := by
   obtain ⟨c₁, hc₁, hc₁', H₁⟩ := hS.exists_isBoxPairCentreAt hL28 hK hMc hc hb
   obtain ⟨c₂, c₁₄, C₂₄, hc₂, -, hc₁₄, hC₂₄, H₂⟩ := hS.exists_boxPairProperty hL28 hK hMc hc hb
   obtain ⟨c₃, hc₃, H₃⟩ := Label.IsSmallOld.BoxPairProperty.exists_isBoxGaugeAt hG L
   have hB₆ := Kd.B₆_nonneg
   have hr₀ := hr.pos
   refine ⟨min (min c₁ c₂) (min c₁₄ (min r (c₃ / (Kd.B₆ + 1)))), C₂₄, by positivity, hC₂₄, ?_⟩
-  intro a γ₀ S ĝ 𝔫 n ℓ P X V h hL t ht hsm hsm' R
+  intro a γ₀ S ĝ 𝔫 n ℓ P X V h hL t ht hsm hsm'
   have hε := S.ε_pos n ℓ.ord_le
   have hS' := h.minimiserSetting
   have hu := hS'.toUsesMinimiserConstants
@@ -117,6 +122,7 @@ theorem HasSupportMovedMinimiser.exists_isBoxAt {r : ℝ} {hr : G.IsLogRadius r}
   have h5 {c : ℝ} (h : S.IsBoxSmall c n) : (S.M : ℝ) ^ 5 * S.R n * (5 * S.ε n) ≤ 5 * c := by
     linarith [h.pow_five_mul_R_mul_ε_le]
   obtain ⟨⟨Ve, he, hVe⟩, hbg⟩ := h.box_background_of_isBoxSmall hb (hs₁.mono hc₁')
+  refine ⟨Ve, hVe, fun R ↦ ?_⟩
   obtain ⟨hz, hzG⟩ := H₁ S.toCubeSystem 𝔫 hu hS'.eMc_le_eM₂ t ht n ℓ P X h.isSmallOld (5 * S.ε n)
     (by positivity) (h16 hs₁) (h5 hs₁) Ve hVe R
   have hpair {W : GField G (S.cellNum n)} (hW : Ve ∈ GField.extensions (ℓ.treatedBoxBonds P X) W) :=
@@ -126,7 +132,7 @@ theorem HasSupportMovedMinimiser.exists_isBoxAt {r : ℝ} {hr : G.IsLogRadius r}
   have hout := hpair (GField.self_mem_extensions _ Ve)
   rw [hϑ] at hout
   rw [le_div_iff₀ (by positivity)] at hs₃
-  exact ⟨_, {
+  exact {
     isBoxPairCentreAt := hz
     isBoxGaugeAt := H₃ hS'.L_eq hz hout hB₆ (by rw [hu.cubeTest_eq]; exact hsr) (by
       have : 0 ≤ 5 * C₂₄ * (S.M : ℝ) ^ 7 * S.ε n := by positivity
@@ -136,7 +142,7 @@ theorem HasSupportMovedMinimiser.exists_isBoxAt {r : ℝ} {hr : G.IsLogRadius r}
     outer_mem := he
     boxPairProperty_outer := hout
     boxPairProperty := hϑ ▸ hpair he
-    boxBackgroundProperty := hbg }⟩
+    boxBackgroundProperty := hbg }
 
 /-! ### All treated components, for small couplings -/
 
@@ -220,10 +226,10 @@ theorem HasSupportMovedMinimiser.exists_isInGaugeOfBoxes {r : ℝ} {hr : G.IsLog
         exact IsSmallOld.boxTestFactor_ne_zero_of_boxFactor_ne_zero
           (IsSmallOld.boxFactor_ne_zero_of_operationProduct_ne_zero (hΘ X hX))
       testProduct_ne_zero := htest X hX }
-  have : Nonempty (BoxPairCentre S.toCubeSystem n G) := ⟨⟨1, 0, 0, 1, 0, 0, 0⟩⟩
-  choose! z hz using fun X (hX : X ∈ ρ.treated) ↦
-    H₁ (hbox X hX) hL hset.transport_eq_ofRetained_mean hsm hϑ (R X)
-  exact ⟨z, RChoice.exists_isInGaugeOfBoxes hcs hset hε hz (by linarith) hVt hΘ hV⟩
+  choose! Ve _ hz using fun X (hX : X ∈ ρ.treated) ↦
+    H₁ (hbox X hX) hL hset.transport_eq_ofRetained_mean hsm hϑ
+  exact ⟨_, RChoice.exists_isInGaugeOfBoxes hcs hset hε (fun X hX ↦ hz X hX (R X)) (by linarith)
+    hVt hΘ hV⟩
 
 /-! ### At the fields of a term -/
 
