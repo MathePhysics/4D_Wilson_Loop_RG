@@ -19,6 +19,8 @@ data near regular data are regular (`exists_isRegularData_of_deviationOnLayersLe
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.Label.IsSmallOld.exists_isCoordinateSetting_localReferenceField`: the
+  reference field of a stage is a setting of `thm:fluctuation-coordinates`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.exists_deviationOnLayersLe_realStageStep`: one step changes
   the averages of the minimal configuration by a multiple of the coordinates; off the bonds of
   `𝖻(D_j)` it does not change them (`Label.IsSmallOld.realStageStep_apply_eq_averages`).
@@ -38,9 +40,9 @@ data near regular data are regular (`exists_isRegularData_of_deviationOnLayersLe
 * **General real fields.**  The lemma of the Core is for real fields at which the tests may vanish.
   There the step loses a factor `A B₃` at each stage, and the number of the stages is the depth `N`
   of the operation, which is not bounded as the coupling decreases.  The Core avoids the loss by the
-  plaquettes of the configurations, part (ii) of the lemma, whose proof uses `lem:join-plaquettes`
-  and `lem:two-minimisers`(ii).  The statement for these fields is
-  `HasSupportMovedMinimiser.exists_isRegularData_realLabelData`, in `Core/LabelDataReal.lean`.
+  plaquettes of the configurations, part (ii) of the lemma, whose proof uses
+  `lem:two-minimisers`(ii); that step is in `Core/LabelDataStep.lean`.  The statement for these
+  fields is `HasSupportMovedMinimiser.exists_isRegularData_realLabelData`.
 * **The test `χ^{(0)}_X`** does not enter: it bounds the plaquettes of the data of the label away
   from the old region only.
 
@@ -114,6 +116,36 @@ theorem realStageStep_apply_eq_averages {hr : G.IsLogRadius r} {hG : G.LieInput}
       ((localMinimiser_mem_regularFields_inter_fieldsWithData hS hX hL ha haK hV).2
         i hi b hb' hb₁ hb₂)).symm
 
+/-- **The reference field of a stage at a real pair is a setting of the coordinates** (Core,
+`lem:stage-coordinates`(i), the proof of `lem:label-data-real`(i)).  There is `c > 0`, depending on
+`G`, `r_G` and `L` only, with the following property.  Let `thm:minimiser` hold at the numbers of
+the tests, and let `V` be data with values in `G` which are regular on `X` for `𝒮^X_{m+1}` with a
+constant `0 ≤ a ≤ a^v_1`, `B₃a ≤ c`.  Then `M^j(U^{ax}_X(V))`, `j = h + m`, is in the setting of
+`thm:fluctuation-coordinates` on the sets of the stage, with the fixed field `V_j`. -/
+theorem exists_isCoordinateSetting_localReferenceField (hr : G.IsLogRadius r) (L : ℕ) :
+    ∃ c : ℝ, 0 < c ∧ ∀ {hG : G.LieInput} {K : MinimiserConstants G r L} {eMc : ℕ} {C : CubeSystem}
+      {𝔫 : StageNumbers C G}, 𝔫.MinimiserSetting K hr hG eMc → ∀ {n : ℕ} {ℓ : Label C n}
+      {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
+      (hL : 28 ≤ C.L) {m : ℕ} (hm : P.oldOrder n + m < n) {V : Data G C.toScales} {a : ℝ},
+      0 ≤ a → a ≤ K.a₁v → K.B₃ * a ≤ c →
+      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1)) ((C.pi n ℓ.ord_le).unionSites X)
+        V a →
+      IsCoordinateSetting G 𝔫.cubeTest.r (ℓ.stageCoordinateSets P X (P.oldOrder n + m) hm)
+        ((V (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm)).toConfig
+        ((hX.localReferenceField hL 𝔫 m hm V).cast (ℓ.cellNum_eq_of_lt hm)).toConfig := by
+  obtain ⟨β, hβ, hset⟩ := DomainSeq.exists_isCoordinateSetting_fieldAverage G r L
+  refine ⟨β, hβ, ?_⟩
+  intro hG K eMc C 𝔫 hS n ℓ P X hX hL m hm V a ha haK hac hV
+  have H := hS.minimiserHyp_stageLocalSeq hX hL (m + 1)
+  have hU := localMinimiser_mem_regularFields_inter_fieldsWithData hS hX hL ha haK hV
+  obtain rfl := hS.L_eq
+  obtain rfl := hS.r_eq
+  have hpart := hX.isPartOfStep_stageLocalSeq hL 𝔫 hm
+  exact (hset 𝔫.cubeTest.hr rfl _ H.two_mul_L_le (hm.trans_le ℓ.ord_le)
+    (fun c hc ↦ H.hasCollar.bondCells_subset H.two_mul_L_le _ (by omega) le_rfl hc)
+    𝔫.cubeTest.hG (mul_nonneg K.B₃_nonneg ha) hac hU.1 hU.2).mono hpart.coarse_subset_coarse
+      hpart.fixedBonds_subset fun _ _ ↦ rfl
+
 /-- **One step changes the averages of the minimal configuration by the size of the coordinates**
 (Core, `eq:label-data`, `prop:unit-linearising`(ii)).  There are `c > 0` and `A ≥ 1`, depending on
 `G`, `r_G` and `L` only, with the following property.  Let `thm:minimiser` hold at the numbers of
@@ -135,7 +167,7 @@ theorem exists_deviationOnLayersLe_realStageStep (hr : G.IsLogRadius r) (hG : G.
       (hX.realStageStep hL 𝔫 m hm B V).DeviationOnLayersLe (hX.stageLocalSeq hL 𝔫 m)
         ((C.pi n ℓ.ord_le).unionSites X) (Data.averages 𝔫.cubeTest.hr
           ((hX.localMinimiser hL 𝔫 (m + 1) V).extend V.background)) (A * δ) := by
-  obtain ⟨β, hβ, hset⟩ := DomainSeq.exists_isCoordinateSetting_fieldAverage G r L
+  obtain ⟨β, hβ, hset⟩ := exists_isCoordinateSetting_localReferenceField hr L
   by_cases hL0 : 0 < L
   swap
   · refine ⟨1, 1, one_pos, le_rfl, fun hS ↦ absurd (hS.L_eq ▸ Scales.L_pos _) hL0⟩
@@ -149,19 +181,12 @@ theorem exists_deviationOnLayersLe_realStageStep (hr : G.IsLogRadius r) (hG : G.
   have haβ := hac.trans (min_le_left _ _)
   have hδQ := hδc.trans (min_le_right _ _)
   rw [le_div_iff₀' (by positivity)] at hδQ
-  have hα : 0 ≤ K.B₃ * a := mul_nonneg K.B₃_nonneg ha
-  have H := hS.minimiserHyp_stageLocalSeq hX hL (m + 1)
-  have hU := localMinimiser_mem_regularFields_inter_fieldsWithData hS hX hL ha haK hV
+  -- the reference field is a setting of the coordinates
+  have hsetting := hset hS hX hL hm ha haK haβ hV
   obtain rfl := hS.L_eq
   obtain rfl := hS.r_eq
-  -- the reference field is a setting of the coordinates
   have hj := (hm.trans_le ℓ.ord_le).le
   have h3 : 3 ≤ C.cellNum (P.oldOrder n + m + 1) := C.three_le_cellNum_succ (hm.trans_le ℓ.ord_le)
-  have hpart := hX.isPartOfStep_stageLocalSeq hL 𝔫 hm
-  have hsetting := (hset 𝔫.cubeTest.hr rfl _ H.two_mul_L_le (hm.trans_le ℓ.ord_le)
-    (fun c hc ↦ H.hasCollar.bondCells_subset H.two_mul_L_le _ (by omega) le_rfl hc)
-    𝔫.cubeTest.hG hα haβ hU.1 hU.2).mono hpart.coarse_subset_coarse hpart.fixedBonds_subset
-      fun _ _ ↦ rfl
   have hC := (hsetting.norm_unitProj_le 𝔫.cubeTest.hr C.odd_L (by omega)
     (lieForm 𝔫.cubeTest.hG _ B)).trans
       ((mul_le_mul_of_nonneg_left hB (hQ ▸ by linarith)).trans (hQ ▸ hδQ))

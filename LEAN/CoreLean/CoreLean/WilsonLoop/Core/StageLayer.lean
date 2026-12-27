@@ -99,6 +99,43 @@ theorem stageDomain_subset_cascadeLayer (hL : 28 ≤ C.L) {j : ℕ} (hj : P.oldO
   exact mem_sdiff.2 ⟨mem_sdiff.2 ⟨hxX, (mem_sdiff.1 hxΩ).2⟩,
     hX.notMem_cascadeInner_of_dinf_le hL hj hjn hx ((dinf_self x).trans_le (Nat.zero_le _))⟩
 
+/-- **The blocks of a plaquette of `T^{(j)}`, `h ≤ j < n`, with no corner in `Ω_{j+1}` which
+contains a bond of `𝖻(D_j)`** consist of points with a number of the scale `j`, within `2 a_j` of
+`D_j` (Core, the proofs of `prop:preparatory-tests`(vi) and `lem:label-data-real`(i)). -/
+theorem plaqCells_subset_cascadeLayer_of_notMem (hL : 28 ≤ C.L) {m : ℕ} (hm : P.oldOrder n + m < n)
+    {p : Site (C.cellNum (P.oldOrder n + m)) × Fin 4 × Fin 4}
+    (hlt : p.2.1 ≠ p.2.2) (hno : ∀ x ∈ DomainSeq.plaqCornerSites (P.oldOrder n + m)
+      (hm.trans_le ℓ.ord_le).le p, x ∉ ℓ.Ω (P.oldOrder n + m + 1))
+    {b : Fin 4 × Site (C.cellNum (P.oldOrder n + m))}
+    (hb : b ∈ bondsIn (plaqCorners p.1 p.2.1 p.2.2))
+    (hbD : b ∈ ℓ.stageFineBonds P.toOperationParams X (P.oldOrder n + m) hm) :
+    C.plaqCells (hm.trans_le ℓ.ord_le).le p ⊆ ℓ.cascadeLayer P X (P.oldOrder n + m) ∧
+      ∀ x ∈ C.plaqCells (hm.trans_le ℓ.ord_le).le p,
+        ∃ w ∈ ℓ.stageDomain P.toOperationParams X (P.oldOrder n + m),
+          dinf x w ≤ 2 * C.L ^ (P.oldOrder n + m) := by
+  have hj := hm.trans_le ℓ.ord_le
+  -- the end of `b` in `D_j` is a corner of the plaquette
+  obtain ⟨w, hw, hwD⟩ : ∃ w ∈ C.plaqCells hj.le p,
+      w ∈ ℓ.stageDomain P.toOperationParams X (P.oldOrder n + m) := by
+    obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
+    rcases Scales.mem_bondsMeeting.1 (mem_stageFineBonds.1 hbD).1 with h | h
+    · exact ⟨_, Scales.centre_mem_plaqCells h₁, h⟩
+    · exact ⟨_, Scales.centre_mem_plaqCells h₂, h⟩
+  obtain ⟨hwX, hwΩ⟩ := mem_inter.1 hwD
+  refine ⟨fun x hx ↦ ?_, fun x hx ↦
+    ⟨w, hwD, Scales.dinf_le_two_mul_of_mem_plaqCells hlt hx hw⟩⟩
+  have hd := Scales.dinf_le_two_mul_of_mem_plaqCells hlt hx hw
+  refine mem_sdiff.2 ⟨mem_sdiff.2 ⟨?_, fun hxΩ ↦ ?_⟩,
+    hX.notMem_cascadeInner_of_dinf_le hL (Nat.le_add_right _ _) hm hwD hd⟩
+  · by_contra hxX
+    refine (mem_sdiff.1 hwΩ).2 (ℓ.toDomainSeq.Ω_anti hm (hX.mem_Ω_of_dinf_le hwX hxX ?_))
+    rw [dinf_comm]
+    have h₁ : C.L ^ (P.oldOrder n + m) < C.L ^ n := Nat.pow_lt_pow_right C.one_lt_L hm
+    have h₂ := C.two_mul_pow_le_M_mul_R_mul_pow n n
+    omega
+  · exact hno _ (Scales.centre_cubeOf_mem_plaqCornerSites hx)
+      (((ℓ.toDomainSeq.isUnion_cells_succ hj.le).mem_iff_centre x).1 hxΩ)
+
 /-- **The blocks of a plaquette of the layer `j` which contains a bond of `𝖻(D_j)`** consist of
 points with a number of the scale `j` (Core, the proof of `prop:preparatory-tests`(vi)); the layer
 is that of the sequence of the stage `m`, `j = h + m`. -/
@@ -110,28 +147,8 @@ theorem plaqCells_subset_cascadeLayer (hL : 28 ≤ C.L) {m : ℕ} (hm : P.oldOrd
     (hbD : b ∈ ℓ.stageFineBonds P.toOperationParams X (P.oldOrder n + m) hm) :
     C.plaqCells (hm.trans_le ℓ.ord_le).le p ⊆ ℓ.cascadeLayer P X (P.oldOrder n + m) := by
   obtain ⟨hlt, -, hno⟩ := (DomainSeq.mem_layerPlaquettes _).1 hp
-  have hj := hm.trans_le ℓ.ord_le
-  -- the end of `b` in `D_j` is a corner of the plaquette
-  obtain ⟨w, hw, hwD⟩ : ∃ w ∈ C.plaqCells hj.le p,
-      w ∈ ℓ.stageDomain P.toOperationParams X (P.oldOrder n + m) := by
-    obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
-    rcases Scales.mem_bondsMeeting.1 (mem_stageFineBonds.1 hbD).1 with h | h
-    · exact ⟨_, Scales.centre_mem_plaqCells h₁, h⟩
-    · exact ⟨_, Scales.centre_mem_plaqCells h₂, h⟩
-  obtain ⟨hwX, hwΩ⟩ := mem_inter.1 hwD
-  intro x hx
-  have hd := Scales.dinf_le_two_mul_of_mem_plaqCells hlt.ne hx hw
-  refine mem_sdiff.2 ⟨mem_sdiff.2 ⟨?_, fun hxΩ ↦ ?_⟩,
-    hX.notMem_cascadeInner_of_dinf_le hL (Nat.le_add_right _ _) hm hwD hd⟩
-  · by_contra hxX
-    refine (mem_sdiff.1 hwΩ).2 (ℓ.toDomainSeq.Ω_anti hm (hX.mem_Ω_of_dinf_le hwX hxX ?_))
-    rw [dinf_comm]
-    have h₁ : C.L ^ (P.oldOrder n + m) < C.L ^ n := Nat.pow_lt_pow_right C.one_lt_L hm
-    have h₂ := C.two_mul_pow_le_M_mul_R_mul_pow n n
-    omega
-  · refine hno _ (Scales.centre_cubeOf_mem_plaqCornerSites hx) ?_
-    rw [stageSeq_Ω, stageΩ_of_gt (Nat.lt_succ_self _)]
-    exact ((ℓ.toDomainSeq.isUnion_cells_succ hj.le).mem_iff_centre x).1 hxΩ
+  rw [stageSeq_Ω, stageΩ_of_gt (Nat.lt_succ_self _)] at hno
+  exact (hX.plaqCells_subset_cascadeLayer_of_notMem hL hm hlt.ne hno hb hbD).1
 
 /-- **The thresholds `T_{m+1}` at the points with a number of the scale `j = h + m`** (Core, the
 proof of `prop:preparatory-tests`(vi)): they are at most `L² 4^{N₀} ε_j (a₀/a_j)²`, for `L ≥ 28` and
