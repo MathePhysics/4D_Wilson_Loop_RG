@@ -695,6 +695,12 @@ theorem coreAttachments : True := by
   have _ := @MinimiserConstants.IsPreparatoryConstants.exists_earlierTestsPass
   -- lem:two-minimisers-near, for lem:wilson-tail and prop:lumped-real
   have _ := @MinimiserConstants.TwoMinimisersComparison.abs_action_sub_le
+  -- the tests of the box imply the last tests (prop:last-tests), whose conditions hold at small
+  -- couplings (lem:last-tests-conditions)
+  have _ := @MinimiserConstants.eventually_exists_isLastTestsConstants
+  have _ := @MinimiserConstants.IsLastTestsConstants.exists_cascadeFunction_eq_one
+  -- on `T^r_0` and `𝐁_0` the reference field of the box at a pair, at the centre, is `V_0`
+  have _ := @Label.IsBoxPairCentreAt.boxPairReferenceAt_eq_boxReferenceData
   trivial
 
 end CoreLean.WilsonLoop
