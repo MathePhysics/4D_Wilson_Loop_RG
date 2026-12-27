@@ -704,6 +704,9 @@ theorem coreAttachments : True := by
   -- the last stage and `U^♮_0` away from the old region are a pair of lem:two-minimisers(ii)
   -- (prop:last-tests, prop:wilson-terms)
   have _ := @HasSupportMovedMinimiser.exists_isTwoMinimisersSetting_realLabelConfig
+  -- their plaquettes and actions away from the old region (eq:last-tests-away)
+  have _ := @Label.IsSmallOld.LastStageReference.plaqDev_le
+  have _ := @Label.IsSmallOld.LastStageReference.abs_action_sub_le
   trivial
 
 end CoreLean.WilsonLoop

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AverageChainRule
+public import CoreLean.WilsonLoop.Core.AwayFromOldPlaquettes
 public import CoreLean.WilsonLoop.Core.BoxDenominatorExtension
 public import CoreLean.WilsonLoop.Core.BoxGaugeAt
 public import CoreLean.WilsonLoop.Core.BoxGeneralLandau
