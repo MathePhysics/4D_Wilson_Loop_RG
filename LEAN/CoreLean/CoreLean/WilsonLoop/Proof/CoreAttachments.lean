@@ -808,6 +808,10 @@ theorem coreAttachments : True := by
   have _ := @MinimiserConstants.IsLocalReferenceConstants.isReferenceField_axialMinimiser
   have _ := @LocalisedSetting.IsRefinement.siteNbhd_subset_X
   have _ := @Label.RChoice.ChainHyp.isRegularCentre_averages_of_support
+  -- the conditions of the two configurations on the centre field hold at the new background, given
+  -- lem:local-reference(i) and the gauge of the box (prop:first-configuration,
+  -- prop:second-configuration)
+  have _ := @Label.RChoice.exists_isFirstCentre_isSecondCentre
   -- they hold at the fields of the new term, which satisfy the tests which are asked of the field
   -- after the operation, and the new background has the bound (E1) of its plaquettes there
   -- (prop:history-regular(ii))

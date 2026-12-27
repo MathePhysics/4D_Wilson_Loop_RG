@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.AverageChainRule
 public import CoreLean.WilsonLoop.Core.AxialTransformUnique
 public import CoreLean.WilsonLoop.Core.BasePlaquettes
+public import CoreLean.WilsonLoop.Core.BodyCentreReference
 public import CoreLean.WilsonLoop.Core.BodyDataNear
 public import CoreLean.WilsonLoop.Core.BodyDataRegular
 public import CoreLean.WilsonLoop.Core.BodyDataSecondArgument
@@ -38,6 +39,7 @@ public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
 public import CoreLean.WilsonLoop.Core.ChainCentreArgument
 public import CoreLean.WilsonLoop.Core.ChainCentreExists
 public import CoreLean.WilsonLoop.Core.ChainCentreNumbers
+public import CoreLean.WilsonLoop.Core.ChainCentreReference
 public import CoreLean.WilsonLoop.Core.ChainCentres
 public import CoreLean.WilsonLoop.Core.ChainCutTrivial
 public import CoreLean.WilsonLoop.Core.ChainDomains
