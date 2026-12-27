@@ -25,6 +25,7 @@ number less than one times `ε_i (a₀/a_i)²`.  This is the part of `lem:prepar
 
 * `Label.IsSmallOld.reducedRegion_succ_subset_oldNbhd`: `Z''_{j+1} ⊂ W_j^{∼3}`.
 * `Label.IsSmallOld.cubeSupport_subset_stageShell`: `□^{∼4}` lies in the shell.
+* `Label.IsSmallOld.unionSites_sdiff_Ω_subset_cascadeInterior`: `X \ Ω_{i+1} ⊂ X^{∼-1}`.
 * `Label.IsSmallOld.stageShell_subset_reducedΩ`,
   `Label.IsSmallOld.stageShell_subset_cascadeInterior`: the shell lies in `Ω''_i` and in `X^{∼-1}`.
 * `Label.IsSmallOld.cascadeThreshold_succ_le_of_subset_stageShell`,
@@ -93,6 +94,13 @@ theorem notMem_cascadeInner_of_mem_stageShell {P : ROperationParams}
     rw [ite_eq_right hi.ne', Nat.add_sub_cancel] at hx'
     exact fun h ↦ hx' (hX.reducedRegion_succ_subset_oldNbhd (by omega) hin h)
 
+/-- A point of `X` outside `W_h^{∼1}` lies in `Ω_h`, as `X \ Ω_h ⊂ W_h`. -/
+theorem mem_Ω_oldOrder_of_notMem_oldNbhd {x : Site C.size}
+    (hx : x ∈ (C.pi n ℓ.ord_le).unionSites X) (hx' : x ∉ ℓ.oldNbhd X (P.oldOrder n) 1) :
+    x ∈ ℓ.Ω (P.oldOrder n) := by
+  by_contra h
+  exact hx' (oldNbhd_mono (Nat.zero_le 1) (hX.sdiff_Ω_oldOrder_subset (mem_sdiff.2 ⟨hx, h⟩)))
+
 /-- **The shell of the index `i` lies in `Ω''_i`.** -/
 theorem stageShell_subset_reducedΩ {i : ℕ} (hi : P.oldOrder n ≤ i) (hin : i ≤ n) :
     ℓ.stageShell P X i ⊆ ℓ.reducedΩ P X i := by
@@ -101,21 +109,19 @@ theorem stageShell_subset_reducedΩ {i : ℕ} (hi : P.oldOrder n ≤ i) (hin : i
   rcases hi.eq_or_lt with rfl | hi
   · rw [ite_eq_left rfl] at hx'
     rw [reducedΩ_of_le_oldOrder le_rfl]
-    by_contra h
-    exact hx' (oldNbhd_mono (Nat.zero_le 1)
-      (hX.sdiff_Ω_oldOrder_subset (mem_sdiff.2 ⟨(mem_sdiff.1 hx).1, h⟩)))
+    exact hX.mem_Ω_oldOrder_of_notMem_oldNbhd (mem_sdiff.1 hx).1 hx'
   · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_lt hi
     rw [ite_eq_right hi.ne', Nat.add_sub_cancel] at hx'
     exact (mem_reducedΩ_iff_of_mem_unionSites hi (mem_sdiff.1 hx).1).2 fun h ↦
       hx' (hX.reducedRegion_succ_subset_oldNbhd (by omega) hin h)
 
-/-- **`W_i^{∼8} ⊂ X^{∼-1}`** for `h ≤ i < n`, with the operation of `𝗋_n` (Core,
-`lem:preparatory-geometry`(iv), which has `X^{∼-2}`); so the shell lies in `X^{∼-1}`. -/
-theorem stageShell_subset_cascadeInterior {i : ℕ} (hi : P.oldOrder n ≤ i) (hin : i < n) :
-    ℓ.stageShell P X i ⊆ ℓ.cascadeInterior X := by
+/-- **`X \ Ω_{i+1} = W_i^{∼8} ⊂ X^{∼-1}`** for `h ≤ i < n`, with the operation of `𝗋_n` (Core,
+`lem:preparatory-geometry`(iv), which has `X^{∼-2}`). -/
+theorem unionSites_sdiff_Ω_subset_cascadeInterior {i : ℕ} (hi : P.oldOrder n ≤ i) (hin : i < n) :
+    (C.pi n ℓ.ord_le).unionSites X \ ℓ.Ω (i + 1) ⊆ ℓ.cascadeInterior X := by
   have hn : n - 1 < n := by omega
-  have h₁ : ℓ.stageShell P X i ⊆ ℓ.oldNbhd X (n - 1) 8 := by
-    refine sdiff_subset.trans ((hX.sdiff_Ω i hi hin).subset.trans ?_)
+  have h₁ : (C.pi n ℓ.ord_le).unionSites X \ ℓ.Ω (i + 1) ⊆ ℓ.oldNbhd X (n - 1) 8 := by
+    refine (hX.sdiff_Ω i hi hin).subset.trans ?_
     rcases (Nat.le_sub_one_of_lt hin).eq_or_lt with h | h
     · rw [h]
     · exact (hX.oldNbhd_subset_oldNbhd hi h hn (by norm_num)).trans (oldNbhd_mono (by norm_num))
@@ -127,6 +133,12 @@ theorem stageShell_subset_cascadeInterior {i : ℕ} (hi : P.oldOrder n ≤ i) (h
   refine CubeGrid.unionSites_mono (enlargeIter_subset_iff.1 ?_)
   rw [enlargeIter_enlargeIter]
   exact enlargeIter_mono_left (by norm_num) _
+
+/-- The shell of the index `i`, `h ≤ i < n`, lies in `X^{∼-1}`
+(`unionSites_sdiff_Ω_subset_cascadeInterior`). -/
+theorem stageShell_subset_cascadeInterior {i : ℕ} (hi : P.oldOrder n ≤ i) (hin : i < n) :
+    ℓ.stageShell P X i ⊆ ℓ.cascadeInterior X :=
+  sdiff_subset.trans (hX.unionSites_sdiff_Ω_subset_cascadeInterior hi hin)
 
 /-- **`□^{∼4}` lies in the shell** (Core, the proof of `prop:preparatory-tests`(ii), (iii)): for a
 cube `□` of `𝗌_i` in `X ∩ (Ω_i^{∼4} \ Ω_{i+1}^∼)`, `h ≤ i < n`, where for `i = h` the set `□^{∼4}`
