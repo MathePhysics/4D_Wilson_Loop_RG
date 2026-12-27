@@ -421,6 +421,17 @@ end AreSmallOld
 
 variable [CompactSpace G.carrier] (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L)
 
+/-- The cut sequence (`AreSmallOld.chainCutSeq`) at the numbers `M₁`, `M_c` of `𝔟`. -/
+scoped notation "cutSeq[" h𝒳 ", " hL ", " 𝔟 "]" =>
+  AreSmallOld.chainCutSeq h𝒳 hL (CubeTestParams.M₁ (BoundaryParams.toCubeTestParams 𝔟))
+    (BoundaryParams.M₁_le 𝔟) (BoundaryParams.eMc_add_two_le 𝔟)
+
+/-- The outer part of the cut sequence (`AreSmallOld.chainOuterSeq`) at the numbers `M₁`, `M_c` of
+`𝔟`. -/
+scoped notation "outerSeq[" h𝒳 ", " hL ", " 𝔟 "]" =>
+  AreSmallOld.chainOuterSeq h𝒳 hL (CubeTestParams.M₁ (BoundaryParams.toCubeTestParams 𝔟))
+    (BoundaryParams.M₁_le 𝔟) (BoundaryParams.eMc_add_two_le 𝔟)
+
 namespace AreSmallOld
 
 variable (h𝒳 : ℓ.AreSmallOld P 𝒳)
@@ -429,7 +440,7 @@ variable (h𝒳 : ℓ.AreSmallOld P 𝒳)
 sequence on the support `W⁺` of the background for the data `𝖵^c`, in the axial gauge, for the
 data `V = V''` of the term and data `W₀` (to be the reference data of the boxes). -/
 def chainCutMember (V W₀ : Data G C.toScales) : SupportField G ℓ.supportPlus :=
-  measurableAxialMinimiser 𝔟.hr (h𝒳.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)
+  measurableAxialMinimiser 𝔟.hr cutSeq[h𝒳, hL, 𝔟]
     ℓ.supportPlus 𝔟.hG 𝔟.𝔱 𝔟.a₀v 𝔟.a₁v (ℓ.chainCutData P 𝒳 V W₀)
 
 /-- **The member `U_1`** (Core, `def:chain-members`(i)): the restriction of `U_{1,2}`, continued

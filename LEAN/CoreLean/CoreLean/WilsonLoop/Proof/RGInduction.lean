@@ -686,9 +686,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @RetainedVariational.isLandauUniqueOn_of_retainedPlaquetteCriticalSupportedConclusion
   have _ := @RetainedVariational.IsLandauFamilyOn.supportedMinimalField
   have _ := @DomainSeq.supportMovedConfig_eq
-  -- the theorem on the supports of the sequences for its numbers, and at one base the moved
-  -- configuration at the rows `(1/i) log(V V₀⁻¹)` of two data is minimal for `V`
-  have _ := @MinimiserConstants.eventually_hasSupportBackgroundField
+  -- at one base the moved configuration at the rows `(1/i) log(V V₀⁻¹)` of two data is minimal
+  -- for `V`
   have _ := @HasSupportBackgroundField.isSupportBackgroundBase
   -- a continuation with the bounds of lem:base-setting, by a field close to the base in the
   -- layer `0` (lem:support-continuation)
@@ -737,11 +736,6 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.RChoice.ChainHyp.exists_restrict_chainCutMember_eq_of_restrict_eq
   have _ := @Label.RChoice.ChainHyp.exists_chainBoxMember_eq_of_hasSupportBackgroundField
   have _ := @Label.RChoice.ChainHyp.exists_chainBoxMember_eq
-  -- lem:critical-expansion: a critical configuration about a base which is regular and not
-  -- critical, for the identity of the third link, whose base `U_{1,2}` is not critical for the
-  -- sequence of the label (lem:third-link-identity), at numbers for which its transformation is
-  -- that of the gauged move (lem:admissible-explicit(iv))
-  have _ := @exists_hasCriticalExpansion_isMoveSmall
   -- def:background-field: at a critical base the background field is the expansion field
   have _ := @RetainedVariational.backgroundFieldOn_eqOn_expansionFieldOn
   -- lem:cut-source in the chain (with lem:average-chain-rule), with functions of def:chain-fields;
@@ -788,8 +782,11 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @MinimiserConstants.IsStageFieldConstant.exists_labelData_newBackground
   -- the gauge of the box, reached by a transformation which does not change the factor `Π^Θ_X`
   have _ := @MinimiserConstants.IsStageFieldConstant.exists_gauge_labelData_newBackground
-  -- lem:label-data-background, which the chain at the new background uses, holds for small numbers
-  have _ := @MinimiserConstants.exists_isLabelPairConstant
+  -- the numbers of the chain at the new background, chosen together: thm:minimiser,
+  -- thm:background-field on the supports, lem:critical-expansion with the smallness of
+  -- lem:admissible-explicit(iv), and lem:label-data-background hold at them
+  have _ := @MinimiserConstants.exists_isChainNumbers
+  have _ := @MinimiserConstants.IsChainNumbers.exists_isSmall
   -- a link of the chain at a pair (def:chain-pair(iii)-(v)): its value at the centre, and at the
   -- averages of a minimal configuration (the step of prop:chain-real)
   have _ := @DomainSeq.exists_averagesAgree

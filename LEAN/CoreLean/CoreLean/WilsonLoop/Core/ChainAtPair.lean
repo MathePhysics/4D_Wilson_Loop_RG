@@ -309,7 +309,7 @@ def newSeqOn : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27 :=
 
 /-- The outer part of the cut sequence localised to `Y₂` (Core, `def:chain-pair`(iv)). -/
 def outerSeqOn : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27 :=
-  (h𝒳.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).localisedSeq 𝔟.eMc 𝔟.M₁ Y₂ 𝔟.heMc le_rfl
+  outerSeq[h𝒳, hL, 𝔟].localisedSeq 𝔟.eMc 𝔟.M₁ Y₂ 𝔟.heMc le_rfl
     le_rfl n ℓ.ord_le
 
 end AreSmallOld
@@ -346,7 +346,7 @@ def firstLink : MinimiserCentre G C.toScales where
 
 /-- The centre of the second link: the regular data of `c₂`, those of the link at `c₃` and `𝖵^c`. -/
 def secondLink : MinimiserCentre G C.toScales where
-  data := (h𝒳.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).realLinkData 𝔟.hr
+  data := outerSeq[h𝒳, hL, 𝔟].realLinkData 𝔟.hr
     (ℓ.chainCutData P 𝒳 (Data.averages 𝔟.hr Z.base) Z.cutReference) Z.field₃
   field := Z.field₂
   radius := Z.radius
@@ -367,7 +367,7 @@ def firstConfig : Config N C.size :=
 `def:chain-pair`(iv)): the link of the outer part of the cut sequence, on `Y₂ ∩ (𝒴 ∩ W⁺)`, with
 `𝖵^c[𝐔]` on the inner bonds and the averages of the gauged move `𝒢(𝐇₂; c₃)` on the outer ones. -/
 def secondConfig : Config N C.size :=
-  (h𝒳.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).linkMinimiser (h𝒳.outerSeqOn 𝔟 hL Y₂) 𝔟.hG
+  outerSeq[h𝒳, hL, 𝔟].linkMinimiser (h𝒳.outerSeqOn 𝔟 hL Y₂) 𝔟.hG
     (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ Wp)) (h𝒳.secondLink 𝔟 hL Z)
     (ℓ.pairCutData P 𝒳 A.cutReference A.config) A.form₂ (h𝒳.firstConfig 𝔟 hL Wp Y₃ Z A)
 
@@ -389,7 +389,7 @@ theorem firstConfig_univ : h𝒳.firstConfig 𝔟 hL univ Y₃ Z A =
 
 /-- For a pair on the torus `c₂` is formed on `Y₂ ∩ 𝒴`, as the Core writes it. -/
 theorem secondConfig_univ : h𝒳.secondConfig 𝔟 hL univ Y₂ Y₃ Z A =
-    (h𝒳.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).linkMinimiser (h𝒳.outerSeqOn 𝔟 hL Y₂) 𝔟.hG
+    outerSeq[h𝒳, hL, 𝔟].linkMinimiser (h𝒳.outerSeqOn 𝔟 hL Y₂) 𝔟.hG
       (Y₂ ∩ ℓ.chainOuterRegion P 𝒳) (h𝒳.secondLink 𝔟 hL Z)
       (ℓ.pairCutData P 𝒳 A.cutReference A.config) A.form₂ (h𝒳.firstConfig 𝔟 hL univ Y₃ Z A) := by
   simp [secondConfig]

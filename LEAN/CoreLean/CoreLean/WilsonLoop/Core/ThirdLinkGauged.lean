@@ -69,15 +69,15 @@ continuation of `U_{1,2}` in the axial gauge of the label is trivial at these si
 domains of the label lie in those of the cut sequence, whose axial gauge `U_{1,2}` has. -/
 theorem AreSmallOld.axialRep_label_apply_eq_one {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
     (h𝒳 : ℓ.AreSmallOld P 𝒳) {V W₀ : Data G C.toScales} {B₃ : ℝ}
-    (HUc : (h𝒳.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+    (HUc : cutSeq[h𝒳, hL, 𝔟].MinimiserUniquenessHyp 𝔟.hr
       ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
-    (hV : IsRegularData 𝔟.hr (h𝒳.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le) ℓ.supportPlus
+    (hV : IsRegularData 𝔟.hr cutSeq[h𝒳, hL, 𝔟] ℓ.supportPlus
       (ℓ.chainCutData P 𝒳 V W₀) 𝔟.a₁v)
     {U : GField G C.size}
     (hU : SupportField.restrict ℓ.supportPlus U = h𝒳.chainCutMember 𝔟 hL V W₀) {x : Site C.size}
     (hx : x ∈ ℓ.chainNbhd P 𝒳 1 ∨ x ∉ ℓ.chainNbhd P 𝒳 3) :
     ℓ.toDomainSeq.axialRep 𝔟.𝔱 𝔟.hr U x = 1 := by
-  have hax : (h𝒳.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).IsAxialGauge 𝔟.𝔱 𝔟.hr U := by
+  have hax : cutSeq[h𝒳, hL, 𝔟].IsAxialGauge 𝔟.𝔱 𝔟.hr U := by
     refine (DomainSeq.isAxialGauge_congr HUc.containsΩOneBonds.Ω_one_subset fun c hc ↦
       SupportField.extend_of_mem (ℓ.chainCutData P 𝒳 V W₀).background
         (SupportField.restrict ℓ.supportPlus U) hc).1 ?_

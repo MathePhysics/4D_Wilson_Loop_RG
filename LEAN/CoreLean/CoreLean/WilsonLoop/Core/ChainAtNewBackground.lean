@@ -99,10 +99,10 @@ structure RChoice.IsNewBackgroundArguments {P : OperationParams} (ρ : ℓ.RChoi
     (ℓ.support ∪ ℓ.treatedRegion ρ.treated) (ρ.newData V Vn) U (Kd.Cd * ε₁) Kd.B₆
     ((ℓ.chainBoxData P ρ.treated V VΛ).toLayer (hρ.chainNewSeq hL))
   /-- `𝐇₂ = 𝓗_𝒴(𝔟_1)`. -/
-  form₂_eq : A.form₂ = (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).complexAxialForm 𝔟.hG
+  form₂_eq : A.form₂ = outerSeq[hρ, hL, 𝔟].complexAxialForm 𝔟.hG
     (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) (hρ.chainOuterAverages 𝔟 hL V VΛ)
     (hρ.chainBoxField 𝔟 hL V VΛ) (Kd.Cd * ε₁) Kd.B₆ ((ℓ.chainCutData P ρ.treated V W₀).toLayer
-      (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le))
+      outerSeq[hρ, hL, 𝔟])
   /-- `𝐇₁ = 𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2})`. -/
   form₁_eq : A.form₁ = ℓ.thirdLinkForm 𝔟 V₀ (hρ.chainCutField 𝔟 hL V W₀) (2 * α₁) K.a₅
 

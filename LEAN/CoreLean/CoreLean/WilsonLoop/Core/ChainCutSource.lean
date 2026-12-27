@@ -368,8 +368,8 @@ is read at `U_{1,2}` too, on the plaquettes in `𝒴`, where `U_{1,2}` is `U_1`.
 def AreSmallOld.chainCutSource (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L)
     (V W₀ : Data G C.toScales) (U₁ : GField G C.size) (θ θ₁ : Site C.size → ℝ) :
     Form1 N (SequenceAverages.N0
-      (h𝒳.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).toSeqDom) :=
-  let D := h𝒳.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le
+      outerSeq[h𝒳, hL, 𝔟].toSeqDom) :=
+  let D := outerSeq[h𝒳, hL, 𝔟]
   let U := (h𝒳.chainCutField 𝔟 hL V W₀).toConfig.cast D.size_eq_N0
   cutSource D.toSeqDom (U₁.toConfig.cast D.size_eq_N0) (fun _ x ↦ θ (x.cast D.size_eq_N0.symm))
     (fun c ↦ θ₁ (D.lbondCentre c))
@@ -445,13 +445,13 @@ Dirichlet domain `𝒴 ∩ W` (Core, the remark after `def:chain-members`). -/
 theorem retainedNestedDirichletPairData_chainOuterSeq {PN : PropagatorNumbers C.L K'.R₂} {c : ℝ}
     (hP : HasPairData 𝔟.hG C.L K'.eM₁ K'.R₂ PN.R₁ c) (hα₀ : 0 ≤ α₀) (hα₀c : α₀ ≤ c) :
     RetainedNestedDirichletPairData
-      (S := (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).toSeqDom) 𝔟.hG
+      (S := outerSeq[hρ, hL, 𝔟].toSeqDom) 𝔟.hG
       (C.toTorus (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support))
       ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast
-        (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).size_eq_N0)
-      (current (aC (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).toSeqDom) 𝔟.hG
+        outerSeq[hρ, hL, 𝔟].size_eq_N0)
+      (current (aC outerSeq[hρ, hL, 𝔟].toSeqDom) 𝔟.hG
         ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast
-          (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).size_eq_N0)) := by
+          outerSeq[hρ, hL, 𝔟].size_eq_N0)) := by
   have h𝔟 := H.isOfMinimiser
   have hRM := h𝔟.R₂_mul_M₁_le
   obtain ⟨W, hW⟩ := h𝔟.exists_support_toDomainSeq_eq_support ℓ
@@ -467,22 +467,22 @@ of `lem:cut-source`, by that of `prop:chain-identities`(i)): its current `J_1` a
 with values in `𝔤ᶜ` and `Q_cA = 0`.  The reality of `Q_c` is `HasLieValuedAverages`. -/
 theorem pairForm1_supportCurrent_chainOuterRegion {c : ℝ}
     (hQ : HasLieValuedAverages 𝔟.hG C.L c) (hR₂ : 5 < K'.R₂) (hα₀ : 0 ≤ α₀) (hα₀c : α₀ ≤ c)
-    (HUc : (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+    (HUc : cutSeq[hρ, hL, 𝔟].MinimiserUniquenessHyp 𝔟.hr
       ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
-    (HU : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+    (HU : outerSeq[hρ, hL, 𝔟].MinimiserUniquenessHyp 𝔟.hr
       (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
     {A : Form1 N (SequenceAverages.N0
-      (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).toSeqDom)} (hA : ∀ i x, A i x ∈ G.lieC)
-    (hQA : Qseq (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).toSeqDom (fun _ ↦ True)
+      outerSeq[hρ, hL, 𝔟].toSeqDom)} (hA : ∀ i x, A i x ∈ G.lieC)
+    (hQA : Qseq outerSeq[hρ, hL, 𝔟].toSeqDom (fun _ ↦ True)
       (fun V : (Matrix (Fin N) (Fin N) ℂ)ˣ ↦ LogM (V : Matrix (Fin N) (Fin N) ℂ))
       ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast
-        (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).size_eq_N0) A = 0) :
-    pairForm1 (aC (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).toSeqDom)
-      (supportCurrent (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).toSeqDom 𝔟.hG
-        (Site.cast (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).size_eq_N0 ''
+        outerSeq[hρ, hL, 𝔟].size_eq_N0) A = 0) :
+    pairForm1 (aC outerSeq[hρ, hL, 𝔟].toSeqDom)
+      (supportCurrent outerSeq[hρ, hL, 𝔟].toSeqDom 𝔟.hG
+        (Site.cast outerSeq[hρ, hL, 𝔟].size_eq_N0 ''
           (ℓ.chainOuterRegion P ρ.treated : Set (Site C.size)))
         ((hρ.chainCutField 𝔟 hL V W₀).toConfig.cast
-          (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).size_eq_N0)) A = 0 := by
+          outerSeq[hρ, hL, 𝔟].size_eq_N0)) A = 0 := by
   have h𝔟 := H.isOfMinimiser
   have hRM := h𝔟.R₂_mul_M₁_le
   have hcol := H.hasCollar_chainOuterInter
@@ -496,10 +496,10 @@ theorem pairForm1_supportCurrent_chainOuterRegion {c : ℝ}
   set Y := hρ.chainOuterInterSupport hL 𝔟.M₁_le 𝔟.eMc_add_two_le (h𝔟.M₁_eq ▸ K'.M₁_pos)
     h𝔟.eM₁_le_eM hRM W
   have hb := H.retainedBaseFieldBounds_chainCutField hα₀
-    (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le) fun j ↦
+    outerSeq[hρ, hL, 𝔟] fun j ↦
       (hρ.chainOuterSeq_Ω_subset_chainCutSeq_Ω hL _ _ j).trans (chainCutΩ_subset_chainOldΩ j)
   refine hQ _ rfl (K'.fits_of_le rfl 𝔟.heMc hRM (by norm_num) le_rfl
-    (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)).four_mul_L_le _ (Y.isWide hR₂) _
+    outerSeq[hρ, hL, 𝔟]).four_mul_L_le _ (Y.isWide hR₂) _
     (fun i x ↦ ?_) α₀ hα₀ hα₀c ?_
   · rw [← GField.toConfig_cast]
     exact ((hρ.chainCutField 𝔟 hL V W₀).cast _ i x).2
@@ -521,9 +521,9 @@ background the field of `lem:third-link-identity`, is open: it needs the lift `I
 theorem retainedSecondProjectedGreen_chainCutSource {PN : PropagatorNumbers C.L K'.R₂} {c : ℝ}
     (hP : HasPairData 𝔟.hG C.L K'.eM₁ K'.R₂ PN.R₁ c) (hQ : HasLieValuedAverages 𝔟.hG C.L c)
     (hα₀ : 0 ≤ α₀) (hα₀c : α₀ ≤ c)
-    (HUc : (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+    (HUc : cutSeq[hρ, hL, 𝔟].MinimiserUniquenessHyp 𝔟.hr
       ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
-    (HU : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+    (HU : outerSeq[hρ, hL, 𝔟].MinimiserUniquenessHyp 𝔟.hr
       (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
     {θ θ₁ : Site C.size → ℝ} (hθ : ℓ.IsChainCut P ρ.treated 𝔟.eMc θ θ₁) {U₁ : GField G C.size}
     (hU₁ : SupportField.restrict (ℓ.chainOuterRegion P ρ.treated) U₁ =
@@ -555,7 +555,7 @@ theorem retainedSecondProjectedGreen_chainCutSource {PN : PropagatorNumbers C.L 
     congrArg (ℓ.chainOuterRegion P ρ.treated ∩ ·) hW
   have hfit := K'.fits_of_le rfl 𝔟.heMc h𝔟.R₂_mul_M₁_le (by norm_num) 𝔟.eMc_le_eM ℓ.toDomainSeq
   refine DomainSeq.retainedSecondProjectedGreen_cutSource (D := ℓ.toDomainSeq)
-    (D' := hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le)
+    (D' := outerSeq[hρ, hL, 𝔟])
     (H.retainedNestedDirichletPairData_label hP hα₀ hα₀c) (hW ▸ W.isWide hR₂)
     (by have := hfit.four_mul_L_le; omega)
     (H.retainedNestedDirichletPairData_chainOuterSeq hP hα₀ hα₀c) (hYs ▸ Y.isWide hR₂)

@@ -185,7 +185,7 @@ label, the old sequence, and the cut sequence have the same layers, and `𝖵^c 
 theorem RChoice.ChainHyp.averages_chainCutField_eq_label
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀)
-    (HUc : (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+    (HUc : cutSeq[hρ, hL, 𝔟].MinimiserUniquenessHyp 𝔟.hr
       ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃')
     {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)}
     (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi) (hbW : b ∈ C.bondsWithin i hi ℓ.supportPlus)
@@ -206,7 +206,7 @@ not bonds of a set `𝖻(D_i)` of a component, except those of the layer `j + 1`
 theorem RChoice.ChainHyp.principalConstraintField_label_eq_zero
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀)
-    (HUc : (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+    (HUc : cutSeq[hρ, hL, 𝔟].MinimiserUniquenessHyp 𝔟.hr
       ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃')
     {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)}
     (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi) (hbW : b ∈ C.bondsWithin i hi ℓ.supportPlus)
@@ -257,7 +257,7 @@ theorem RChoice.ChainHyp.principalConstraintField_label_eq_zero
 two sets of data agree"). -/
 theorem RChoice.ThirdLinkHyp.apply_eq_chainCutField (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀)
     (hn : n ≠ 0)
-    (HUc : (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+    (HUc : cutSeq[hρ, hL, 𝔟].MinimiserUniquenessHyp 𝔟.hr
       ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃')
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     {U : SupportField G ℓ.supportPlus}

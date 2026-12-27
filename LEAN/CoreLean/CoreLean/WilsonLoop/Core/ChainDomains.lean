@@ -359,7 +359,7 @@ is a minimal configuration of the localised sequence for the data of its own ave
 `prop:comparison`(i) with the cut sequence on `W⁺`, for which `U_{1,2}` is minimal, and whose
 domains contain those of the localised sequence. -/
 theorem isMinimal_restrict_chainCutField
-    (HU : (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+    (HU : cutSeq[hρ, hL, 𝔟].MinimiserUniquenessHyp 𝔟.hr
       ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
     (HY : (hρ.outerSeqOn 𝔟 hL Y').MinimiserUniquenessHyp 𝔟.hr
       (Y' ∩ (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus)) 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
@@ -407,10 +407,10 @@ theorem isMinimal_restrict_chainBoxField
 /-- **The averages of `U_{1,2}` on the layers of the cut sequence are its data `𝖵^c`** (Core,
 `def:chain-members`(i)): on every bond of a layer with both ends in `W⁺`. -/
 theorem averages_chainCutField_of_mem_chainCutSeq
-    (HU : (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+    (HU : cutSeq[hρ, hL, 𝔟].MinimiserUniquenessHyp 𝔟.hr
       ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
     {j : ℕ} (hj : j ≤ C.k) {b : Fin 4 × Site (C.cellNum j)}
-    (hb : b ∈ (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj)
+    (hb : b ∈ cutSeq[hρ, hL, 𝔟].layerBonds j hj)
     (hbW : b ∈ C.bondsWithin j hj ℓ.supportPlus) :
     Data.averages 𝔟.hr (hρ.chainCutField 𝔟 hL V W₀) j b.1 b.2 =
       ℓ.chainCutData P ρ.treated V W₀ j b.1 b.2 := by
@@ -422,10 +422,10 @@ theorem averages_chainCutField_of_mem_chainCutSeq
 `prop:chain-domains`(ii)): on every bond of a layer of the outer part of the cut sequence with both
 ends in `𝒴 ∩ W⁺`, in particular on the inner bonds of its localisations. -/
 theorem averages_chainCutField_of_mem
-    (HU : (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+    (HU : cutSeq[hρ, hL, 𝔟].MinimiserUniquenessHyp 𝔟.hr
       ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
     {j : ℕ} (hj : j ≤ C.k) {b : Fin 4 × Site (C.cellNum j)}
-    (hb : b ∈ (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj)
+    (hb : b ∈ outerSeq[hρ, hL, 𝔟].layerBonds j hj)
     (hbW : b ∈ C.bondsWithin j hj (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus)) :
     Data.averages 𝔟.hr (hρ.chainCutField 𝔟 hL V W₀) j b.1 b.2 =
       ℓ.chainCutData P ρ.treated V W₀ j b.1 b.2 := by
@@ -460,15 +460,15 @@ data (`chainBoxField`), and the background field, with the Dirichlet domain `�
 `thm:background-field` on the supports (`HasSupportBackgroundField`). -/
 theorem exists_averages_chainCutField_of_notMem {PN : PropagatorNumbers C.L K'.R₂}
     (hS : HasSupportBackgroundField K' 𝔟.hr 𝔟.hG PN Kd)
-    (HUc : (hρ.chainCutSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+    (HUc : cutSeq[hρ, hL, 𝔟].MinimiserUniquenessHyp 𝔟.hr
       ℓ.supportPlus 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃)
     (HUn : (hρ.chainNewSeq hL).MinimiserUniquenessHyp 𝔟.hr (ℓ.chainNewSupport ρ.treated) 𝔟.hG
       𝔟.a₀v 𝔟.a₁v B₃)
-    (HU : (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).MinimiserUniquenessHyp 𝔟.hr
+    (HU : outerSeq[hρ, hL, 𝔟].MinimiserUniquenessHyp 𝔟.hr
       (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) 𝔟.hG 𝔟.a₀v 𝔟.a₁v B₃) :
     ∃ w, (∀ x, w x ∈ G.carrier) ∧
       EqOnBondsIn (ℓ.chainOuterRegion P ρ.treated) (hρ.chainCutField 𝔟 hL V W₀).toConfig
-        ((hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).supportMovedGauge 𝔟.hG
+        (outerSeq[hρ, hL, 𝔟].supportMovedGauge 𝔟.hG
           (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) (ℓ.chainCutData P ρ.treated V W₀)
           (hρ.chainOuterAverages 𝔟 hL V VΛ) (hρ.chainBoxField 𝔟 hL V VΛ) (Kd.Cd * ε₁) Kd.B₆ w) ∧
       ∀ Y' : Finset (Site C.size),
@@ -476,11 +476,11 @@ theorem exists_averages_chainCutField_of_notMem {PN : PropagatorNumbers C.L K'.R
           (Y' ∩ (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus)) →
         ∀ j (hj : j ≤ C.k), ∀ b ∈ (hρ.outerSeqOn 𝔟 hL Y').layerBonds j hj,
           b ∈ C.bondsWithin j hj (Y' ∩ (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus)) →
-          b ∉ (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj →
+          b ∉ outerSeq[hρ, hL, 𝔟].layerBonds j hj →
           ∀ F : GField G C.size,
             EqOnBondsIn (Y' ∩ (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus) ∩
                 siteNbhd Y'ᶜ ((4 * C.L ^ 𝔟.eMc + 2) * C.L ^ n)) F.toConfig
-              ((hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).supportMovedGauge 𝔟.hG
+              (outerSeq[hρ, hL, 𝔟].supportMovedGauge 𝔟.hG
                 (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.support) (ℓ.chainCutData P ρ.treated V W₀)
                 (hρ.chainOuterAverages 𝔟 hL V VΛ) (hρ.chainBoxField 𝔟 hL V VΛ) (Kd.Cd * ε₁) Kd.B₆
                 w) →
