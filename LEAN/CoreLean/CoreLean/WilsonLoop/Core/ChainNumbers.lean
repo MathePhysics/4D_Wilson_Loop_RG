@@ -63,10 +63,11 @@ The conditions of the stages (`MinimiserConstants.IsStageSetting`), with `2a_⋆
 
 **The signs of the numbers** are a part of `MinimiserConstants.IsChainNumbers` and of its parent
 `MinimiserConstants.IsExpansionNumbers`, as the theorems can be empty without them.  For `a₅ ≤ 0`,
-`c'₄ ≤ 0` or `c₅ < 0` no `α₀ > 0`, `α₁ ≥ 0` satisfy `eq:critical-expansion-smallness`, and
-`HasCriticalExpansion` says nothing; for `c ≤ 0` the two properties of `c` say nothing about a
-positive `a_⋆`.  The other numbers have their signs in their structures: `a^v_0`, `a^v_1 > 0` and
-`B₃ ≥ 1` (`MinimiserConstants`), `C_d ≥ 1`, `C'_d ≥ 1 + 4C_d` and `B₆ ≥ 0`
+`c'₄ ≤ 0` or `c₅ ≤ 0` (with `C_pf > 0`) no `α₀ > 0`, `α₁ ≥ 0` satisfy
+`eq:critical-expansion-smallness`, and `HasCriticalExpansion` says nothing; these signs, with
+`C_pf ≥ 1` and `B₂ ≥ 0`, are `CriticalExpansionNumbers.IsPos`.  For `c ≤ 0` the two properties of
+`c` say nothing about a positive `a_⋆`.  The other numbers have their signs in their structures:
+`a^v_0`, `a^v_1 > 0` and `B₃ ≥ 1` (`MinimiserConstants`), `C_d ≥ 1`, `C'_d ≥ 1 + 4C_d` and `B₆ ≥ 0`
 (`BackgroundFieldNumbers`), `R₁ ≥ 21L` (`PropagatorNumbers`).
 
 ## References
@@ -90,8 +91,8 @@ namespace MinimiserConstants
 of `thm:minimiser`, `P` of `thm:propagators`, `Kd` of `thm:background-field` and `Kc` of
 `lem:critical-expansion` the theorems which the chain uses hold.  Here `c₀` is a bound of
 `B₃ a^v_1`, and with it of `B₃ε` for every constant `ε ≤ a^v_1` of regular data, and `c` is a
-positive number for `lem:stage-coordinates` and `lem:label-data-background`.  The numbers `a₅`,
-`c'₄`, `c₅` are positive, without which `lem:critical-expansion` could be empty.  That
+positive number for `lem:stage-coordinates` and `lem:label-data-background`.  The numbers `Kc` have
+their signs, without which `lem:critical-expansion` could be empty.  That
 `thm:minimiser` holds at `K` (`MinimiserConstants.IsMinimalOrbit`) is a part of the setting of the
 tests (`HistoryTests.MinimiserSetting`) and not repeated.  Such numbers exist
 (`MinimiserConstants.eventually_isChainNumbers`). -/
@@ -149,10 +150,13 @@ a connected `G` and `L ≥ 3`.  There are a range `R₁`, numbers `Kc` of `lem:c
 which `eq:critical-expansion-smallness` can be met at all block sizes, and a number `B₀`, which
 depend on `G`, `r` and `L` only.  For every `c₀ > 0` and the numbers `K` of `thm:minimiser` beyond
 thresholds there is `c₁ > 0`, and `MinimiserConstants.IsChainNumbers` holds with every positive
-`c ≤ c₁`, at
-all numbers `Kd` of `thm:background-field` with bounded `C_d`, with `B₀ ≤ B₆ ≤ B` and with a large
-enough `C'_d`, and at all ranges `P.R₁ ≥ R₁` of `thm:propagators`; there are such ranges.  See the
-implementation notes for the order of the choices. -/
+`c ≤ c₁`, at all numbers `Kd` of `thm:background-field` with bounded `C_d`, with `B₀ ≤ B₆ ≤ B` and
+with a large enough `C'_d`, and at all ranges `P.R₁ ≥ R₁` of `thm:propagators`; there are such
+ranges.  See the implementation notes for the order of the choices.
+
+That the smallness can be met follows from `MinimiserConstants.IsChainNumbers` as well
+(`MinimiserConstants.IsExpansionNumbers.exists_isSmall`).  Here it is a statement on `Kc`, before
+`c₀` and `K` are chosen. -/
 theorem eventually_isChainNumbers [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
     (hG : G.LieInput) (hL : 3 ≤ L) :
     ∃ (R₁ : ℕ) (Kc : CriticalExpansionNumbers) (B₀ : ℝ),
@@ -166,8 +170,9 @@ theorem eventually_isChainNumbers [ConnectedSpace G.carrier] (hr : G.IsLogRadius
   obtain ⟨T, R₁, Kc, ha₅, hc₄', hc₄'le, hc₅, hCpf, hB₂, hmove, hexp⟩ :=
     exists_hasCriticalExpansion_isMoveSmall hr hG hL
   obtain ⟨B₀, hbg⟩ := eventually_hasSupportBackgroundField hr hG hL
-  refine ⟨R₁, Kc, B₀, CriticalExpansionNumbers.exists_isSmall ha₅ hc₄' hc₅
-    (zero_le_one.trans hCpf) hB₂ (by omega), fun c₀ hc₀ ↦ ?_⟩
+  have hpos : Kc.IsPos :=
+    { a₅_pos := ha₅, c₄'_pos := hc₄', c₅_pos := hc₅, one_le_Cpf := hCpf, B₂_nonneg := hB₂ }
+  refine ⟨R₁, Kc, B₀, CriticalExpansionNumbers.exists_isSmall hpos (by omega), fun c₀ hc₀ ↦ ?_⟩
   filter_upwards [hbg, eventually_holds T,
     eventually_holds ⟨0, 0, fun _ _ ↦ 2 * c₀, fun _ _ ↦ by positivity⟩] with K hK hT hK₀
   obtain ⟨c₁, hc₁, hstage, hlabel⟩ := K.exists_isLabelPairConstant hr hG (by omega)
@@ -175,9 +180,7 @@ theorem eventually_isChainNumbers [ConnectedSpace G.carrier] (hr : G.IsLogRadius
     ?_⟩
   exact {
     hasSupportBackgroundField := h Kd h₁ h₂ h₃ h₄ P
-    a₅_pos := ha₅
-    c₄'_pos := hc₄'
-    c₅_pos := hc₅
+    isPos := hpos
     hasCriticalExpansion := (hexp K hT).2 P hP
     c₄'_le := hc₄'le
     isMoveSmall := hmove
