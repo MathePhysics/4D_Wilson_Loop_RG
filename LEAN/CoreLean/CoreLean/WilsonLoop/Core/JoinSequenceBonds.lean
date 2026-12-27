@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.JoinSequence
 public import CoreLean.WilsonLoop.Core.LayerCongr
-public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
+public import CoreLean.WilsonLoop.Core.OuterLayerBonds
 
 /-!
 # The bonds of the layers of the sequence of `lem:join-plaquettes`
@@ -75,16 +75,7 @@ theorem exists_end_of_notMem_layerBonds_joinSeq
     (hbY : b ∈ S.bondsWithin j hj Y) (hbD : b ∉ D.layerBonds j hj) :
     j < i₀ ∧ ∃ y, (y = b.2 ∨ y = b.2 + unit _ b.1) ∧ (S.cells j hj).centre y ∈ D.Ω (j + 1) ∧
       (S.cells j hj).centre y ∉ minimalDomain S eMc M₁ Y (j + 1) := by
-  rw [mem_layerBonds] at hb hbD
-  obtain ⟨y, hy, hyΩ⟩ : ∃ y, (y = b.2 ∨ y = b.2 + unit _ b.1) ∧
-      (S.cells j hj).centre y ∈ D.Ω (j + 1) := by
-    by_contra! h
-    exact hbD ⟨hb.1.imp (joinSeq_Ω_subset j ·) (joinSeq_Ω_subset j ·),
-      h _ (Or.inl rfl), h _ (Or.inr rfl)⟩
-  have hyJ : (S.cells j hj).centre y ∉
-      (D.joinSeq eMc M₁ Y i₀ heMc heMc_le hR hi₀ hK).Ω (j + 1) := by
-    rcases hy with rfl | rfl
-    exacts [hb.2.1, hb.2.2]
+  obtain ⟨y, hy, hyΩ, hyJ⟩ := exists_end_mem_sdiff_of_notMem_layerBonds (joinSeq_Ω_subset j) hb hbD
   have hyY : (S.cells j hj).centre y ∈ Y := by
     rcases hy with rfl | rfl
     exacts [(Scales.mem_bondsWithin.1 hbY).1, (Scales.mem_bondsWithin.1 hbY).2]
@@ -101,26 +92,14 @@ theorem exists_end_of_notMem_layerBonds_joinSeq
 `4 M_c a_{i₀}` of the complement of `𝖸`"): within `t_{i₀} + a_{i₀}`, with the depth `t_{i₀}` of
 `Ω_{i₀}(𝖸)` (`minimalDepth`; at most `4 M_c a_{i₀}` for `M₁ ≤ M_c` and `L ≥ 11`,
 `CoreLean.WilsonLoop.minimalDepth_le_four_mul`).  The other end is within the side `a_j ≤ a_{i₀}`
-of the first. -/
+of the first (`Scales.mem_bondsWithin_siteNbhd_of_end`). -/
 theorem mem_bondsWithin_siteNbhd_of_notMem_layerBonds_joinSeq (hi₀k : i₀ ≤ S.k)
     (hb : b ∈ (D.joinSeq eMc M₁ Y i₀ heMc heMc_le hR hi₀ hK).layerBonds j hj)
     (hbY : b ∈ S.bondsWithin j hj Y) (hbD : b ∉ D.layerBonds j hj) :
     b ∈ S.bondsWithin j hj (siteNbhd Yᶜ (minimalDepth S eMc M₁ i₀ + S.L ^ i₀)) := by
   obtain ⟨hji, y, hy, -, hyn⟩ := exists_end_of_notMem_layerBonds_joinSeq hb hbY hbD
-  obtain ⟨z, hz, hzy⟩ := exists_dinf_le_of_not_distGE fun h ↦
-    hyn (minimalDomain_anti (by omega : j + 1 ≤ i₀) (mem_minimalDomain_of_distGE (by omega) h))
-  rw [dinf_comm] at hzy
-  have hd := (S.cells j hj).dinf_centre_add_unit_le b.2 b.1
-  have hside : (S.cells j hj).side ≤ S.L ^ i₀ := Nat.pow_le_pow_right S.L_pos hji.le
-  have key : ∀ x, dinf x ((S.cells j hj).centre y) ≤ S.L ^ i₀ →
-      x ∈ siteNbhd Yᶜ (minimalDepth S eMc M₁ i₀ + S.L ^ i₀) := fun x hx ↦
-    mem_siteNbhd.2 ⟨z, hz, (dinf_triangle x ((S.cells j hj).centre y) z).trans (by omega)⟩
-  refine Scales.mem_bondsWithin.2 ⟨key _ ?_, key _ ?_⟩ <;> rcases hy with rfl | rfl
-  · exact (dinf_self _).trans_le (Nat.zero_le _)
-  · exact hd.trans hside
-  · rw [dinf_comm]
-    exact hd.trans hside
-  · exact (dinf_self _).trans_le (Nat.zero_le _)
+  exact Scales.mem_bondsWithin_siteNbhd_of_end hy (mem_siteNbhd_of_notMem_minimalDomain
+    (by omega) fun h ↦ hyn (minimalDomain_anti (by omega : j + 1 ≤ i₀) h)) hji.le
 
 end DomainSeq
 

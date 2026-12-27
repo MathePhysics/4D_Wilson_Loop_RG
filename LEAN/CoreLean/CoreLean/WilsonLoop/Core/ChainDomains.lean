@@ -5,7 +5,7 @@ public import CoreLean.WilsonLoop.Core.ChainIdentities
 public import CoreLean.WilsonLoop.Core.ChainNewBase
 public import CoreLean.WilsonLoop.Core.ChainOuterBase
 public import CoreLean.WilsonLoop.Core.MinimalSequenceCollar
-public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
+public import CoreLean.WilsonLoop.Core.OuterLayerBonds
 public import CoreLean.WilsonLoop.Core.SupportComparisonCritical
 public import CoreLean.WilsonLoop.Core.SupportFieldRestrict
 
@@ -124,18 +124,12 @@ theorem exists_end_mem_Ω_succ_of_notMem_layerBonds (hΩ : D.Ω (n + 1) = ∅)
     (hbD : b ∉ D.layerBonds j hj) :
     j < n ∧ ∃ y, (y = b.2 ∨ y = b.2 + unit _ b.1) ∧ (S.cells j hj).centre y ∈ D.Ω (j + 1) ∧
       (S.cells j hj).centre y ∉ minimalDomain S eMc M₁ Y (j + 1) := by
-  rw [mem_layerBonds] at hb hbD
-  obtain ⟨y, hy, hyΩ⟩ : ∃ y, (y = b.2 ∨ y = b.2 + unit _ b.1) ∧
-      (S.cells j hj).centre y ∈ D.Ω (j + 1) := by
-    by_contra! h
-    exact hbD ⟨hb.1.imp (localisedSeq_Ω_subset j ·) (localisedSeq_Ω_subset j ·),
-      h _ (Or.inl rfl), h _ (Or.inr rfl)⟩
+  obtain ⟨y, hy, hyΩ, hyL⟩ :=
+    exists_end_mem_sdiff_of_notMem_layerBonds (localisedSeq_Ω_subset j) hb hbD
   have hjn : j < n := le_of_mem_Ω hΩ hyΩ
-  refine ⟨hjn, y, hy, hyΩ, fun h ↦ ?_⟩
-  have hy' := mem_inter.2 ⟨hyΩ, h⟩
-  rw [← localisedSeq_Ω_of_le (heMc := heMc) (heMc_le := heMc_le) (hR := hR) (hp := hn) hjn] at hy'
-  rcases hy with rfl | rfl
-  exacts [hb.2.1 hy', hb.2.2 hy']
+  refine ⟨hjn, y, hy, hyΩ, fun h ↦ hyL ?_⟩
+  rw [localisedSeq_Ω_of_le hjn]
+  exact mem_inter.2 ⟨hyΩ, h⟩
 
 /-- **An end of an outer bond is close to the complement of `Y`** (Core, the paragraph before
 `prop:chain-domains`): an end is not in `Ω_n(Y)`, hence within `4M_c a_n` of the complement. -/
@@ -151,10 +145,8 @@ theorem exists_end_mem_siteNbhd_of_notMem_layerBonds (hL : 11 ≤ S.L) (hM₁ : 
     by_contra! h
     exact hbD (mem_layerBonds_of_localisedSeq hΩ hb
       (Scales.mem_bondsWithin.2 ⟨h _ (Or.inl rfl), h _ (Or.inr rfl)⟩))
-  obtain ⟨z, hz, hzy⟩ := exists_dinf_le_of_not_distGE fun h ↦
-    hyn (mem_minimalDomain_of_distGE (by omega) h)
-  rw [dinf_comm] at hzy
-  exact ⟨y, hy, hyn, mem_siteNbhd.2 ⟨z, hz, hzy.trans (minimalDepth_le_four_mul hL hM₁ n)⟩⟩
+  exact ⟨y, hy, hyn, siteNbhd_mono Subset.rfl (minimalDepth_le_four_mul hL hM₁ n)
+    (mem_siteNbhd_of_notMem_minimalDomain (by omega) hyn)⟩
 
 /-- **Both ends of an outer bond lie within `(4M_c + 1)a_n` of the complement of `Y`** (Core, the
 paragraph before `prop:chain-domains`). -/
@@ -164,19 +156,9 @@ theorem bondsWithin_siteNbhd_of_notMem_layerBonds (hL : 11 ≤ S.L) (hM₁ : M�
     (hbD : b ∉ D.layerBonds j hj) :
     b ∈ S.bondsWithin j hj (siteNbhd Yᶜ ((4 * S.L ^ eMc + 1) * S.L ^ n)) := by
   obtain ⟨y, hy, -, hyY⟩ := exists_end_mem_siteNbhd_of_notMem_layerBonds hL hM₁ hΩ hb hbD
-  have hjn := le_of_mem_layerBonds (localisedSeq_Ω_of_lt n.lt_succ_self) hb
-  have hd := (S.cells j hj).dinf_centre_add_unit_le b.2 b.1
-  have hside : (S.cells j hj).side ≤ S.L ^ n := Nat.pow_le_pow_right S.L_pos hjn
-  obtain ⟨z, hz, hyz⟩ := mem_siteNbhd.1 hyY
-  have key : ∀ x, dinf x ((S.cells j hj).centre y) ≤ S.L ^ n →
-      x ∈ siteNbhd Yᶜ ((4 * S.L ^ eMc + 1) * S.L ^ n) := fun x hx ↦
-    mem_siteNbhd.2 ⟨z, hz, (dinf_triangle _ _ _).trans ((add_le_add hx hyz).trans_eq (by ring))⟩
-  refine Scales.mem_bondsWithin.2 ⟨key _ ?_, key _ ?_⟩ <;> rcases hy with rfl | rfl
-  · exact (dinf_self _).trans_le (Nat.zero_le _)
-  · exact hd.trans hside
-  · rw [dinf_comm]
-    exact hd.trans hside
-  · exact (dinf_self _).trans_le (Nat.zero_le _)
+  have h := Scales.mem_bondsWithin_siteNbhd_of_end hy hyY
+    (le_of_mem_layerBonds (localisedSeq_Ω_of_lt n.lt_succ_self) hb)
+  rwa [add_mul, one_mul]
 
 /-- **The blocks of an outer bond lie within `(4M_c + 2)a_n` of the complement of `Y`** (Core,
 `prop:chain-domains`(iii)): the average on the bond reads the configuration there. -/

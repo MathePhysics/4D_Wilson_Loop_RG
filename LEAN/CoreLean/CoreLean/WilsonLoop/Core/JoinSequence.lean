@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LocalisedSequence
-public import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
+public import CoreLean.WilsonLoop.Core.OuterLayerBonds
 public import CoreLean.WilsonLoop.Core.SiteGraph
 
 /-!
@@ -165,8 +165,7 @@ theorem JoinCollar.distGE_sep (hK : D.JoinCollar eMc M₁ Y i₀) (heMc : eMc �
     rw [min_self] at hwm
     rw [min_eq_right (Nat.le_succ j)] at hx
     have hxY := minimalDomain_subset hi₀ (mem_inter.1 hx).2
-    obtain ⟨u, hu, huw⟩ := exists_dinf_le_of_not_distGE fun h ↦
-      hwm (mem_minimalDomain_of_distGE (by omega) h)
+    obtain ⟨u, hu, huw⟩ := exists_dinf_le_of_notMem_minimalDomain (by omega) hwm
     have hux := hK u hu x (mem_inter.2 ⟨hxY, (mem_inter.1 hx).1⟩)
     have := dinf_triangle u w x
     omega
