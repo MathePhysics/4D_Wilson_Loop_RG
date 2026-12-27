@@ -3104,6 +3104,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.HistoryStepBetaContinuity
 public import CoreLean.WilsonLoop.Proof.HistoryStepRegime
 public import CoreLean.WilsonLoop.Proof.HistoryVolume
+public import CoreLean.WilsonLoop.Proof.InsertionTotal
 public import CoreLean.WilsonLoop.Proof.InverseSquare
 public import CoreLean.WilsonLoop.Proof.IteratedAverage
 public import CoreLean.WilsonLoop.Proof.LatticeInvariance
