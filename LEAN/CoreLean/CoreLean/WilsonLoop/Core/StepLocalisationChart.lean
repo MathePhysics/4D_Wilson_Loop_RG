@@ -3,7 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.StepLocalisationRows
 public import CoreLean.WilsonLoop.Core.StepLocalisationField
 public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
-public import CoreLean.WilsonLoop.Core.ParameterFamilies
+public import CoreLean.WilsonLoop.Core.ParameterFamilyFields
 public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
 
@@ -133,8 +133,7 @@ local notation "Φ" => Quad.move (S := D.T) D.U D.v
 /-- The field of Core `prop:parameter-field` on a set of centres, with the parameters and
 rows read on the step grid. -/
 def solution (A : Finset (TorOf D.T)) (s : Idx → ℂ) (B : Coarse) :=
-  paramField hG C.eM n ∅ A D.ωH D.KH D.ω₀ D.K₀ D.ωT D.KT D.a₃ D.a₅
-    (extendParam A (fun c ↦ s (D.index c))) Φ (rowsOf (Z A) (rows B))
+  D.toParameterFamilies.solution ∅ A (fun c ↦ s (D.index c)) Φ (rows B)
 
 /-- The difference of the two solutions for the supplied families and quadruple, in step
 units. For the families of Core `lem:second-operator-walks` and the quadruple
