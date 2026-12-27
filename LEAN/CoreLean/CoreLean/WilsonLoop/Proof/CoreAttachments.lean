@@ -954,6 +954,8 @@ theorem coreAttachments : True := by
   -- the first order of the action outside W_h^{~3}, up to that on all of X in the direction B'
   -- away from W_h^{~2} (`prop:wilson-local-complex`, (B1), the sum of (i), (iii)-(v))
   have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_farWeight_le
+  -- the second field near the boundary of its domain (lem:boundary-field-second)
+  have _ := @exists_secondField_boundary
   trivial
 
 end CoreLean.WilsonLoop
