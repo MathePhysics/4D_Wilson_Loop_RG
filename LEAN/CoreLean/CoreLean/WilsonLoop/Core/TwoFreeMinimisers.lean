@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.MinimalSequenceCollar
 public import CoreLean.WilsonLoop.Core.StepPlaquettes
 public import CoreLean.WilsonLoop.Core.SupportFieldRestrict
 public import CoreLean.WilsonLoop.Core.SupportRestrictAverages
+public import CoreLean.WilsonLoop.Core.TopLayerScale
 public import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 
@@ -93,11 +94,10 @@ theorem two_mul_le_siteDist_of_mem_layerBonds_cubeSeq {eMc M₁ : ℕ}
       ((C.cells i hi).centre y) := by
   set D' := cubeSeq C eMc M₁ heMc n hn c with hD'
   have hΩs : D'.Ω (n + 1) = ∅ := cubeSeq_Ω_succ ..
-  have hsc : D'.toDomSeq.sc z = n := by
-    refine le_antisymm (not_lt.1 fun hlt ↦ ?_) ((D'.toDomSeq.mem_iff _ _).1
-      (D'.mem_toDomSeq_Ω.2 (cubeSupport_subset_cubeSeq_Ω C hM₁ hM₂ (by omega) hz)))
-    have := D'.mem_toDomSeq_Ω.1 ((D'.toDomSeq.mem_iff _ _).2 hlt)
-    simp [hΩs] at this
+  have hsc : D'.toDomSeq.sc z = n :=
+    D'.toDomSeq.sc_eq_of_mem_of_succ_eq_empty
+      (D'.mem_toDomSeq_Ω.2 (cubeSupport_subset_cubeSeq_Ω C hM₁ hM₂ (by omega) hz))
+      (by rw [DomainSeq.toDomSeq_Ω, hΩs, coe_empty])
   refine le_trans ?_ (D'.dinf_div_pow_le_siteDist hΩs _ _)
   have hcol := (DomainSeq.mem_collarBonds.1
     (layerBonds_minimalSeq_subset_collarBonds hM₁ hin.ne hi hb)).2
@@ -201,12 +201,10 @@ theorem TwoMinimisersComparison.plaqDev_freeMinimiser_le
       plaqDev (U.extend F) (x, μ, ν) = plaqDev (U.extend 1) (x, μ, ν) :=
     plaqDev_congr ((SupportField.eqOnBondsIn_extend F 1 U).mono hxZ)
   have hLn : (0 : ℝ) < (C.L : ℝ) ^ n := pow_pos (by exact_mod_cast C.L_pos) _
-  have hsc {z} (hz : z ∈ plaqCorners x μ ν) : D.toDomSeq.sc z = n := by
-    refine le_antisymm (not_lt.1 fun hlt ↦ ?_) ((D.toDomSeq.mem_iff _ _).1
-      (D.mem_toDomSeq_Ω.2 (hxΩ hz)))
-    have := D.mem_toDomSeq_Ω.1 ((D.toDomSeq.mem_iff _ _).2 hlt)
-    simp [hD] at this
   have hΩs : D.Ω (n + 1) = ∅ := P.freeSeq_Ω_succ n hn Z
+  have hsc {z} (hz : z ∈ plaqCorners x μ ν) : D.toDomSeq.sc z = n :=
+    D.toDomSeq.sc_eq_of_mem_of_succ_eq_empty (D.mem_toDomSeq_Ω.2 (hxΩ hz))
+      (by rw [DomainSeq.toDomSeq_Ω, hΩs, coe_empty])
   have hlayer {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ D.layerBonds i hi)
       (hbΛ : b ∈ C.bondsMeeting i hi Λ) : i = n := by
     refine (DomainSeq.le_of_mem_layerBonds hΩs hb).antisymm (not_lt.1 fun hin ↦ ?_)
