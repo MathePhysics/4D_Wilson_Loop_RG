@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.AwayFromOldPlaquettes
 public import CoreLean.WilsonLoop.Core.CriticalActionComparison
+public import CoreLean.WilsonLoop.Core.LastStagePair
 public import CoreLean.WilsonLoop.Core.OldRegionRowGrowth
 
 /-!
@@ -18,12 +19,17 @@ The estimate is for one plaquette, as it is continued to complex averages plaque
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_norm_actionTerm_lastStage_sub_le`.
+* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_norm_actionTerm_critical_sub_le`: one
+  plaquette of two critical fields on a support.
+* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_norm_actionTerm_lastStage_sub_le`: the
+  configuration of the last stage and `U^♮_0`.
+* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_norm_actionTerm_isLastStagePair_sub_le`: two
+  configurations of the last stage whose data agree off `W_h^{∼1}`.
 
 ## References
 
-* Core, `prop:wilson-local-complex` (Step B, (B0)), `prop:last-tests` ("Away from the old region"),
-  `prop:comparison`(ii), `lem:last-tests-supports`.
+* Core, `prop:wilson-local-complex` (Step B, (B0), (B1)(ii)), `prop:last-tests` ("Away from the
+  old region"), `prop:comparison`(ii), `lem:last-tests-supports`.
 -/
 
 @[expose] public section
@@ -66,53 +72,99 @@ variable {N : ℕ} {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {r : �
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
   {Kd : BackgroundFieldNumbers}
 
-/-- **The averages of `U''` and `U^♮_0` at `B' = 0`** (Core, the proof of `prop:wilson-terms`, and
-`prop:last-tests`, "Away from the old region"): on `Y` those of `U''` are `e^{iB}` times those of
-`U^♮_0`, where the rows of `B` are at most `2 (C_s B₃ a + 2ϑ)`, and vanish off the boundary bonds
-in `boxHoleRim`.  So, seen from a site at the weighted distance `d` from these bonds, they have
-every growth `δ` with the number `2 (C_s B₃ a + 2ϑ) e^{-δd}`. -/
-theorem Label.IsSmallOld.LastStageReference.exists_rowGrowthLE_of_zero {C : CubeSystem} {n : ℕ}
-    {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
-    {hX : ℓ.IsSmallOld P.toOperationParams X} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {eMc : ℕ}
-    {α a ϑ Cs cs : ℝ} {W₀ : Data G C.toScales} {U₀ F : GField G C.size}
-    (h : hX.LastStageReference hL 𝔫 α a 0 ϑ (fun _ _ ↦ 0) W₀ U₀)
-    (hS : 𝔫.MinimiserSetting K hr hG eMc) (h𝔱 : 𝔫.UsesMeanTransports)
-    (hs : IsAxialStraightConstants hr hG Cs cs) (ha : a ≤ K.a₁v) (hacs : K.B₃ * a ≤ cs)
-    (hΔ : Cs * (K.B₃ * a) + 2 * ϑ ≤ r)
-    (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W₀) :
-    ∃ B : (i : ℕ) → Fin 4 × Site (C.cellNum i) → LieSpace hG,
-      (Data.averages 𝔫.cubeTest.hr F).EqOnLayers (hX.boxHoleSeq hL 𝔫)
-        ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ)
-        (Data.expMul hG B (Data.averages 𝔫.cubeTest.hr U₀)) ∧
-      ‖(hX.boxHoleSeq hL 𝔫).lieRows hG B‖ ≤ 2 * (Cs * (K.B₃ * a) + 2 * ϑ) ∧
-      ∀ {δ d : ℝ} {y : Site C.size}, 0 ≤ δ →
-        (∀ i (hi : i ≤ C.k) b, C.IsBoundaryBond ((P.oldOrder_le n).trans ℓ.ord_le)
-            (ℓ.boxHoleRim P.toOperationParams X 𝔫.cubeTest.eMc) hi b →
-          d ≤ (hX.boxHoleSeq hL 𝔫).siteDist y ((C.cells i hi).centre b.2)) →
-        (hX.boxHoleSeq hL 𝔫).RowGrowthLE ((hX.boxHoleSeq hL 𝔫).lieRows hG B) δ
-          (2 * (Cs * (K.B₃ * a) + 2 * ϑ) * Real.exp (-(δ * d))) y := by
-  have hΔ₀ : 0 ≤ 2 * (Cs * (K.B₃ * a) + 2 * ϑ) := by
-    have := h.a_nonneg
-    have := h.ϑ_nonneg
-    have := K.B₃_nonneg
-    have := hs.one_le
-    positivity
-  obtain ⟨B, hEq, hB, hB'⟩ := h.exists_eqOnLayers_expMul hS h𝔱 hs ha hacs (by rwa [add_zero]) hF
-  simp only [add_zero] at hB
-  have hrow : ‖(hX.boxHoleSeq hL 𝔫).lieRows hG B‖ ≤ 2 * (Cs * (K.B₃ * a) + 2 * ϑ) :=
-    (pi_norm_le_iff_of_nonneg hΔ₀).2 fun _ ↦ hB _ _
-  refine ⟨B, hEq, hrow, fun {δ d y} hδ hd ↦ ?_⟩
-  have h₀ : (hX.boxHoleSeq hL 𝔫).RowGrowthLE ((hX.boxHoleSeq hL 𝔫).lieRows hG B) 0
-      (2 * (Cs * (K.B₃ * a) + 2 * ϑ)) y := fun c' ↦ by
-    rw [zero_mul, Real.exp_zero, mul_one]
-    exact (norm_le_pi_norm _ c').trans hrow
-  have h₂ := h₀.of_le_siteDist (ρ := d) hΔ₀ hδ fun c' hc' ↦ ?_
-  · rwa [zero_add] at h₂
-  refine hd c'.scale c'.2.1 (c'.1.2.2, (hX.boxHoleSeq hL 𝔫).lbondSite c')
-    (by_contra fun hn ↦ hc' ?_)
-  have h₁ := hB' c'.scale c'.2.1 _ hn
-  rw [hX.boxLieField_zero hL] at h₁
-  exact (congrArg LieSpace.val h₁).trans (map_zero _)
+/-- **One plaquette of two critical fields** (Core, `prop:comparison`(ii)): there are `δ > 0`,
+`C₀ ≥ 0`, `ϱ` and `c > 0`, depending on the numbers `K` and `Kd` only, with the following property.
+Let `F₁` and `F₂` be critical on a support `W` of a sequence of domains for the data `V₁` and `V₂`,
+where `V₁` is regular with the constant `c` and `V₂ = e^{iB}V₁` with rows of `B` of at most
+`m ≤ c`.  Let `p` be a plaquette in `W`, based at `x` of the layer `i`, and let the weighted
+distance of the block of `x` from the bonds `b` with `B(b) ≠ 0` be at least `d`.  Then the terms of
+`p` in the actions of the two fields differ by at most `C₀ m (a₀/a_i)⁴ e^{-δd}`. -/
+theorem HasSupportMovedMinimiser.exists_norm_actionTerm_critical_sub_le
+    [ConnectedSpace G.carrier] (hS : HasSupportMovedMinimiser K hr hG Kd)
+    (hK : K.IsMinimalOrbit hr hG) :
+    ∃ δ C₀ ϱ c : ℝ, 0 < δ ∧ 0 ≤ C₀ ∧ 0 < c ∧ ∀ {eMc : ℕ}, L * K.R₂ * K.M₁ ≤ L ^ eMc →
+      ϱ ≤ (L : ℝ) ^ eMc → ∀ {C : CubeSystem} {𝔫 : StageNumbers C G}
+      (h𝔫 : 𝔫.MinimiserSetting K hr hG eMc)
+      {D : DomainSeq C.toScales 𝔫.cubeTest.eMc 𝔫.cubeTest.heMc 27}
+      (W : D.Support K.eM₁ h𝔫.eM₁_le K.R₂) {Y : Finset (Site C.size)}, W.sites = Y →
+      ∀ {V₁ V₂ : Data G C.toScales} {F₁ F₂ : GField G C.size},
+      IsRegularData 𝔫.cubeTest.hr D Y V₁ c →
+      IsCritical 𝔫.cubeTest.hr D Y 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v V₁
+        (SupportField.restrict _ F₁) →
+      IsCritical 𝔫.cubeTest.hr D Y 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v V₂
+        (SupportField.restrict _ F₂) →
+      ∀ {B : (i : ℕ) → Fin 4 × Site (C.cellNum i) → LieSpace hG} {m : ℝ}, 0 ≤ m → m ≤ c →
+      ‖D.lieRows hG B‖ ≤ m → V₂.EqOnLayers D Y (Data.expMul hG B V₁) →
+      ∀ {p : Site C.size × Fin 4 × Fin 4}, p ∈ plaquettesIn Y → ∀ {d : ℝ},
+      (∀ b, D.lieRows hG B b ≠ 0 →
+        d ≤ D.siteDist (SmallFieldBlocks.bc D.toDomSeq p.1) (D.lbondCentre b)) →
+      ‖actionTerm F₂.toConfig p.2.1 p.2.2 p.1 - actionTerm F₁.toConfig p.2.1 p.2.2 p.1‖ ≤
+        C₀ * m * (C.spacing 0 / C.spacing (D.toDomSeq.sc p.1)) ^ 4 * Real.exp (-(δ * d)) := by
+  classical
+  obtain ⟨δ, C₁, ϱ, c, hδ, hC₁, hc, H⟩ := hS.exists_norm_plaquetteActionOn_critical_sub_le hK
+  refine ⟨δ, C₁, ϱ, c, hδ, hC₁, hc, ?_⟩
+  intro eMc hMc hϱ C 𝔫 h𝔫 D W Y hY V₁ V₂ F₁ F₂ hreg hF₁ hF₂ B m hm hmc hB hEq p hp d hd
+  subst hY
+  rw [h𝔫.a₀v_eq] at hF₁ hF₂
+  have hfits := h𝔫.fits h𝔫.eMc_eq.ge (by norm_num) D
+  have he : L * K.R₂ * K.M₁ ≤ C.L ^ 𝔫.cubeTest.eMc := by rwa [h𝔫.eMc_eq, h𝔫.L_eq]
+  have hRM : (L : ℝ) ^ eMc ≤ ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ) := by
+    rw [h𝔫.eMc_eq, h𝔫.L_eq]
+    push_cast
+    linarith [show (0 : ℝ) ≤ (L : ℝ) ^ eMc by positivity]
+  have hrow : D.RowGrowthLE (D.lieRows hG B) δ (m * Real.exp (-(δ * d)))
+      (SmallFieldBlocks.bc D.toDomSeq p.1) := by
+    have h₀ : D.RowGrowthLE (D.lieRows hG B) 0 m (SmallFieldBlocks.bc D.toDomSeq p.1) :=
+      fun b ↦ by
+        rw [zero_mul, Real.exp_zero, mul_one]
+        exact (norm_le_pi_norm _ b).trans hB
+    simpa only [zero_add] using h₀.of_le_siteDist hm hδ.le hd
+  obtain rfl := h𝔫.r_eq
+  have key : ‖plaquetteActionOn W.sites (Pi.single p 1)
+        ((SupportField.restrict W.sites F₂).extend 1).toConfig -
+      plaquetteActionOn W.sites (Pi.single p 1)
+        ((SupportField.restrict W.sites F₁).extend 1).toConfig‖ ≤ _ :=
+    H hfits he le_rfl (hϱ.trans hRM) W hreg (hB.trans hmc) hEq hF₁ hF₂
+    subset_rfl (ζ := Pi.single p 1) (w₀ := 1) (fun _ ↦ zero_le_one)
+    (fun q _ ↦ by
+      by_cases hq : q = p
+      · rw [hq, Pi.single_eq_same, abs_one, Pi.one_apply]
+      · rw [Pi.single_eq_of_ne hq, abs_zero]
+        exact zero_le_one)
+    (Q := {p.1}) (fun q _ hq ↦ by
+      by_cases h : q = p
+      · rw [h, mem_singleton]
+      · exact absurd (Pi.single_eq_of_ne h _) hq)
+    (κ := fun _ ↦ m * Real.exp (-(δ * d)))
+    (fun _ _ ↦ by positivity) (fun x hx ↦ by rw [mem_singleton.1 hx]; exact hrow)
+  rw [sum_singleton, Pi.one_apply, one_mul, plaquetteActionOn_single hp,
+    plaquetteActionOn_single hp, actionTerm_extend_restrict hp, actionTerm_extend_restrict hp]
+    at key
+  exact key.trans_eq (by ring)
+
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- **Rows which vanish off the boundary bonds** (Core, the proof of `prop:last-tests`, "Away from
+the old region"): let `B` be a field on the bonds of `{Ω^Y_i}` with `|B| ≤ m`, which vanishes off
+the boundary bonds in `boxHoleRim`.  Its rows are at most `m`, and the distance of a site from the
+boundary bonds bounds that from the rows which are not `0`. -/
+theorem Label.IsSmallOld.lieRows_boxHoleSeq_of_eq_zero {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
+    {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    {hX : ℓ.IsSmallOld P.toOperationParams X} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
+    {B : (i : ℕ) → Fin 4 × Site (C.cellNum i) → LieSpace hG} {m : ℝ} (hm : 0 ≤ m)
+    (hB : ∀ i b, ‖LieSpace.val (B i b)‖ ≤ m)
+    (hB₀ : ∀ i (hi : i ≤ C.k), ∀ b ∈ (hX.boxHoleSeq hL 𝔫).layerBonds i hi,
+      ¬ C.IsBoundaryBond ((P.oldOrder_le n).trans ℓ.ord_le)
+        (ℓ.boxHoleRim P.toOperationParams X 𝔫.cubeTest.eMc) hi b → B i b = 0) :
+    ‖(hX.boxHoleSeq hL 𝔫).lieRows hG B‖ ≤ m ∧ ∀ {y : Site C.size} {d : ℝ},
+      (∀ i (hi : i ≤ C.k) b, C.IsBoundaryBond ((P.oldOrder_le n).trans ℓ.ord_le)
+          (ℓ.boxHoleRim P.toOperationParams X 𝔫.cubeTest.eMc) hi b →
+        d ≤ (hX.boxHoleSeq hL 𝔫).siteDist y ((C.cells i hi).centre b.2)) →
+      ∀ b, (hX.boxHoleSeq hL 𝔫).lieRows hG B b ≠ 0 →
+        d ≤ (hX.boxHoleSeq hL 𝔫).siteDist y ((hX.boxHoleSeq hL 𝔫).lbondCentre b) :=
+  ⟨(pi_norm_le_iff_of_nonneg hm).2 fun _ ↦ hB _ _, fun hd b hb ↦
+    hd b.scale b.2.1 (b.1.2.2, (hX.boxHoleSeq hL 𝔫).lbondSite b) (by_contra fun hn ↦ hb
+      ((congrArg LieSpace.val (hB₀ b.scale b.2.1 _
+        ((hX.boxHoleSeq hL 𝔫).mem_layerBonds_lbondSite b) hn)).trans (map_zero _)))⟩
 
 /-- **One plaquette away from the old region, at real fields** (Core, `prop:wilson-local-complex`,
 Step B, (B0), on the real slice): there are `δ > 0`, `C₀ ≥ 0`, `ϱ` and `c > 0`, depending on the
@@ -143,9 +195,8 @@ theorem HasSupportMovedMinimiser.exists_norm_actionTerm_lastStage_sub_le
           actionTerm U₀.toConfig p.2.1 p.2.2 p.1‖ ≤
         C₀ * (C.spacing 0 / C.spacing ((hX.boxHoleSeq hL 𝔫).toDomSeq.sc p.1)) ^ 4 *
           Real.exp (-(δ * d)) := by
-  classical
   obtain ⟨Cs, cs, hs⟩ := exists_isAxialStraightConstants hr hG
-  obtain ⟨δ, C₁, ϱ, c₁, hδ, hC₁, hc₁, H⟩ := hS.exists_norm_plaquetteActionOn_critical_sub_le hK
+  obtain ⟨δ, C₁, ϱ, c₁, hδ, hC₁, hc₁, H⟩ := hS.exists_norm_actionTerm_critical_sub_le hK
   have hCs : 0 < Cs := zero_lt_one.trans_le hs.one_le
   have hcs := hs.pos
   have ha₁ := K.a₁v_pos
@@ -160,63 +211,97 @@ theorem HasSupportMovedMinimiser.exists_norm_actionTerm_lastStage_sub_le
   simp only [le_min_iff] at hcle
   obtain ⟨⟨h₁, h₂⟩, ⟨h₃, h₄⟩, h₅, h₆⟩ := hcle
   rw [le_div_iff₀ (by positivity)] at h₂ h₃ h₄ h₅ h₆
-  refine ⟨δ, C₁ * (2 * r), ϱ, c, hδ, by positivity, by rw [hc]; positivity, ?_⟩
+  refine ⟨δ, C₁ * c₁, ϱ, c, hδ, by positivity, by rw [hc]; positivity, ?_⟩
   intro eMc hMc hϱ C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX α a ϑ W₀ U₀ h hα ha hϑ p hp d hd
   have hα₀ := h.α_nonneg
   have ha₀ := h.a_nonneg
   have hϑ₀ := h.ϑ_nonneg
-  obtain ⟨F, hF₀⟩ : ∃ F, F = (hX.localMinimiser hL 𝔫 P.depth W₀).extend 1 := ⟨_, rfl⟩
-  have hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W₀ := by
-    rw [hF₀, SupportField.restrict_extend]
-  have hΔ : Cs * (K.B₃ * a) + 2 * ϑ ≤ m * c := by
+  have hF : SupportField.restrict _ ((hX.localMinimiser hL 𝔫 P.depth W₀).extend 1) =
+      hX.localMinimiser hL 𝔫 P.depth W₀ := SupportField.restrict_extend _ _
+  have hΔ : Cs * (K.B₃ * a) + 0 + 2 * ϑ ≤ m * c := by
     rw [hm]
     nlinarith [mul_nonneg hCs.le hB₃]
-  obtain ⟨B, hEq, hB, hrow⟩ := h.exists_rowGrowthLE_of_zero h𝔫 h𝔱 hs (ha.trans h₁) (by nlinarith)
+  obtain ⟨B, hEq, hB, hB₀⟩ := h.exists_eqOnLayers_expMul h𝔫 h𝔱 hs (ha.trans h₁) (by nlinarith)
     (by linarith) hF
-  have hU₀ := h.isCritical_restrict h𝔫
+  have hreg := (h.isRegularData_averages h𝔫 (by
+    rw [h𝔫.r_eq, h𝔫.L_eq]
+    nlinarith [sq_nonneg (L : ℝ)])).mono
+      (show _ ≤ c₁ by rw [h𝔫.L_eq]; nlinarith [sq_nonneg (L : ℝ)])
+  obtain ⟨hBn, hBd⟩ := Label.IsSmallOld.lieRows_boxHoleSeq_of_eq_zero hc₁.le
+    (fun i b ↦ (hB i b).trans (by linarith)) fun i hi b _ hb ↦
+      (hB₀ i hi b hb).trans (congrFun (congrFun (hX.boxLieField_zero hL) i) b)
   have hU := Label.IsSmallOld.isCritical_restrict_lastStage h𝔫 (ha.trans h₁) h.isRegularData hF
-  rw [h𝔫.a₀v_eq] at hU₀ hU
-  have hfits := h𝔫.fits h𝔫.eMc_eq.ge (by norm_num) (hX.boxHoleSeq hL 𝔫)
-  have he : L * K.R₂ * K.M₁ ≤ C.L ^ 𝔫.cubeTest.eMc := by rwa [h𝔫.eMc_eq, h𝔫.L_eq]
-  have hRM : (L : ℝ) ^ eMc ≤ ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ) := by
-    rw [h𝔫.eMc_eq, h𝔫.L_eq]
-    push_cast
-    linarith [show (0 : ℝ) ≤ (L : ℝ) ^ eMc by positivity]
-  obtain rfl := h𝔫.L_eq
-  obtain rfl := h𝔫.r_eq
-  have hreg := (h.isRegularData_averages h𝔫 (by nlinarith [sq_nonneg (C.L : ℝ)])).mono
-    (show _ ≤ c₁ by nlinarith [sq_nonneg (C.L : ℝ)])
-  have key : ‖plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ)
-          (Pi.single p 1) ((SupportField.restrict
-            ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ)
-              F).extend 1).toConfig -
-        plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ)
-          (Pi.single p 1) ((SupportField.restrict
-            ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ)
-              U₀).extend 1).toConfig‖ ≤ _ :=
-    H hfits he le_rfl (hϱ.trans hRM) (h𝔫.boxHoleSupport hX hL) hreg
-    (hB.trans (by linarith)) hEq hU₀ hU
-    subset_rfl (ζ := Pi.single p 1) (w₀ := 1) (fun _ ↦ zero_le_one)
-    (fun q _ ↦ by
-      by_cases hq : q = p
-      · rw [hq, Pi.single_eq_same, abs_one, Pi.one_apply]
-      · rw [Pi.single_eq_of_ne hq, abs_zero]
-        exact zero_le_one)
-    (Q := {p.1}) (fun q _ hq ↦ by
-      by_cases h : q = p
-      · rw [h, mem_singleton]
-      · exact absurd (Pi.single_eq_of_ne h _) hq)
-    (κ := fun _ ↦ 2 * (Cs * (K.B₃ * a) + 2 * ϑ) * Real.exp (-(δ * d)))
-    (fun _ _ ↦ by positivity) (fun x hx ↦ by rw [mem_singleton.1 hx]; exact hrow hδ.le hd)
-  rw [sum_singleton, Pi.one_apply, one_mul, plaquetteActionOn_single hp,
-    plaquetteActionOn_single hp, actionTerm_extend_restrict hp, actionTerm_extend_restrict hp,
-    hF₀] at key
-  refine key.trans ?_
-  have := C.spacing_pos ((hX.boxHoleSeq hL 𝔫).toDomSeq.sc p.1)
-  have := C.spacing_pos 0
-  calc _ = C₁ * (2 * (Cs * (K.B₃ * a) + 2 * ϑ)) *
-        (C.spacing 0 / C.spacing ((hX.boxHoleSeq hL 𝔫).toDomSeq.sc p.1)) ^ 4 *
-          Real.exp (-(δ * d)) := by ring
-    _ ≤ _ := by gcongr; linarith
+  have key := H hMc hϱ h𝔫 (h𝔫.boxHoleSupport hX hL) (h𝔫.boxHoleSupport_sites hX hL) hreg
+    (h.isCritical_restrict h𝔫) hU hc₁.le le_rfl hBn hEq hp (hBd hd)
+  exact key.trans_eq (by ring)
+
+/-- **One plaquette of two configurations of the last stage** (Core, the proof of
+`prop:wilson-terms`, step (5b), and of `prop:wilson-local-complex`, Step B, (B1)(ii)): there are
+`δ > 0`, `C₀ ≥ 0`, `ϱ` and `c > 0`, depending on the numbers `K` and `Kd` only, with the following
+property.  Let the data `W₁` and `W₂` of the last stage be regular with the constant `a ≤ c` and
+agree on the bonds of the layers with no end in `W_h^{∼1}`, and let `F₁` and `F₂` be the minimal
+configurations for them.  For a plaquette `p` in `X ∩ (W_h^{∼1})ᶜ` as in
+`exists_norm_actionTerm_lastStage_sub_le`, the terms of `p` in the two actions differ by at most
+`C₀ (a₀/a_i)⁴ e^{-δd}`. -/
+theorem HasSupportMovedMinimiser.exists_norm_actionTerm_isLastStagePair_sub_le
+    [ConnectedSpace G.carrier] (hS : HasSupportMovedMinimiser K hr hG Kd)
+    (hK : K.IsMinimalOrbit hr hG) :
+    ∃ δ C₀ ϱ c : ℝ, 0 < δ ∧ 0 ≤ C₀ ∧ 0 < c ∧ ∀ {eMc : ℕ}, L * K.R₂ * K.M₁ ≤ L ^ eMc →
+      ϱ ≤ (L : ℝ) ^ eMc → ∀ {C : CubeSystem} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G},
+      𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
+      ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+        {hX : ℓ.IsSmallOld P.toOperationParams X} {a : ℝ} {W₁ W₂ : Data G C.toScales}
+        {F₁ F₂ : GField G C.size}, hX.IsLastStagePair hL 𝔫 a W₁ W₂ F₁ F₂ → a ≤ c →
+      ∀ {p : Site C.size × Fin 4 × Fin 4},
+      p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ) →
+      ∀ {d : ℝ}, (∀ i (hi : i ≤ C.k) b, C.IsBoundaryBond ((P.oldOrder_le n).trans ℓ.ord_le)
+          (ℓ.boxHoleRim P.toOperationParams X 𝔫.cubeTest.eMc) hi b →
+        d ≤ (hX.boxHoleSeq hL 𝔫).siteDist
+          (SmallFieldBlocks.bc (hX.boxHoleSeq hL 𝔫).toDomSeq p.1) ((C.cells i hi).centre b.2)) →
+      ‖actionTerm F₂.toConfig p.2.1 p.2.2 p.1 - actionTerm F₁.toConfig p.2.1 p.2.2 p.1‖ ≤
+        C₀ * (C.spacing 0 / C.spacing ((hX.boxHoleSeq hL 𝔫).toDomSeq.sc p.1)) ^ 4 *
+          Real.exp (-(δ * d)) := by
+  obtain ⟨Cs, cs, hs⟩ := exists_isAxialStraightConstants hr hG
+  obtain ⟨δ, C₁, ϱ, c₁, hδ, hC₁, hc₁, H⟩ := hS.exists_norm_actionTerm_critical_sub_le hK
+  have hCs : 0 < Cs := zero_lt_one.trans_le hs.one_le
+  have hcs := hs.pos
+  have ha₁ := K.a₁v_pos
+  have hB₃ := K.B₃_nonneg
+  have hreg₀ := regAvgSmallConst_pos (N := N) (G := G) hr.pos (zero_lt_one.trans K.one_lt_L)
+  have hrpos := hr.pos
+  obtain ⟨m, hm⟩ : ∃ m : ℝ, m = 4 * (Cs * K.B₃) + 1 := ⟨_, rfl⟩
+  have hm₀ : 0 < m := by rw [hm]; positivity
+  obtain ⟨c, hc⟩ : ∃ c, c = min (min (K.a₁v) (cs / (K.B₃ + 1))) (min (min (r / m) (c₁ / m))
+    (min (regAvgSmallConst G r L / ((L : ℝ) ^ 2 * K.B₃ + 1))
+      (c₁ / (2 * ((L : ℝ) ^ 2 * K.B₃) + 1)))) := ⟨_, rfl⟩
+  have hcle := hc.le
+  simp only [le_min_iff] at hcle
+  obtain ⟨⟨h₁, h₂⟩, ⟨h₃, h₄⟩, h₅, h₆⟩ := hcle
+  rw [le_div_iff₀ (by positivity)] at h₂ h₃ h₄ h₅ h₆
+  refine ⟨δ, C₁ * c₁, ϱ, c, hδ, by positivity, by rw [hc]; positivity, ?_⟩
+  intro eMc hMc hϱ C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX a W₁ W₂ F₁ F₂ h ha p hp d hd
+  have ha₀ := h.nonneg
+  have hBa : 0 ≤ K.B₃ * a := mul_nonneg hB₃ ha₀
+  have hBc : K.B₃ * a ≤ K.B₃ * c := mul_le_mul_of_nonneg_left ha hB₃
+  have hCB : Cs * (K.B₃ * a) ≤ Cs * (K.B₃ * c) := mul_le_mul_of_nonneg_left hBc hCs.le
+  have hLB : (L : ℝ) ^ 2 * (K.B₃ * a) ≤ (L : ℝ) ^ 2 * (K.B₃ * c) :=
+    mul_le_mul_of_nonneg_left hBc (sq_nonneg _)
+  have hCB₀ : 0 ≤ Cs * (K.B₃ * a) := mul_nonneg hCs.le hBa
+  have hc₀ : 0 ≤ c := ha₀.trans ha
+  rw [hm] at h₃ h₄
+  obtain ⟨B, hEq, hB, hB₀⟩ := h.exists_eqOnLayers_expMul h𝔫 h𝔱 hs (ha.trans h₁) (by linarith)
+    (by linarith)
+  have hreg := (Label.IsSmallOld.isRegularData_averages_lastStage h𝔫 ha₀ (ha.trans h₁)
+    h.isRegularData_left h.restrict_left (by rw [h𝔫.r_eq, h𝔫.L_eq]; linarith)).mono
+      (show _ ≤ c₁ by rw [h𝔫.L_eq]; linarith)
+  obtain ⟨hBn, hBd⟩ := Label.IsSmallOld.lieRows_boxHoleSeq_of_eq_zero hc₁.le
+    (fun i b ↦ (hB i b).trans (by linarith)) hB₀
+  have hU₁ := Label.IsSmallOld.isCritical_restrict_lastStage h𝔫 (ha.trans h₁)
+    h.isRegularData_left h.restrict_left
+  have hU₂ := Label.IsSmallOld.isCritical_restrict_lastStage h𝔫 (ha.trans h₁)
+    h.isRegularData_right h.restrict_right
+  have key := H hMc hϱ h𝔫 (h𝔫.boxHoleSupport hX hL) (h𝔫.boxHoleSupport_sites hX hL) hreg
+    hU₁ hU₂ hc₁.le le_rfl hBn hEq hp (hBd hd)
+  exact key.trans_eq (by ring)
 
 end CoreLean.WilsonLoop

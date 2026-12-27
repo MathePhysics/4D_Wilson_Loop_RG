@@ -263,6 +263,7 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_one_le
         wilsonFarBound C P.toOperationParams n C₀ δ * (‖B'‖ / rd) := by
   -- the first order at a real pair against that at the background of the box, where it vanishes
   have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_reference_sub_le
+  have _ := @HasSupportMovedMinimiser.exists_norm_actionTerm_isLastStagePair_sub_le
   -- the outer collar at complex data; the real slice on the inner plaquettes and their number
   have _ := @HasSupportMovedMinimiser.exists_norm_action_collar_sub_le
   have _ := @norm_le_of_real_bonds.{0, 0}

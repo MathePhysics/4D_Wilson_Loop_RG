@@ -170,23 +170,23 @@ theorem IsLastStagePair.bondDeviation_averages_le_of_isBoundaryBond
 
 /-! ### The comparison -/
 
-/-- **Two configurations of the last stage on `Y` are a pair of `lem:two-minimisers`(ii)** (Core,
-the proof of `prop:wilson-terms`, steps (2) and (5b)): if the data are regular with the constant `a`
-and agree on the bonds of the layers with no end in `W_h^{∼1}`, then `U₁` and `U₂` are on
-`Y = X \ W_h^{∼1}` in the setting for their averages, with `b₁ = 0`, and `b₂ = 4 C_s B₃ a` on the
-boundary bonds. -/
-theorem IsLastStagePair.exists_isTwoMinimisersSetting
+/-- **The averages of two configurations of the last stage on `Y`** (Core, the proof of
+`prop:wilson-terms`, steps (2) and (5b)): if the data are regular with the constant `a` and agree on
+the bonds of the layers with no end in `W_h^{∼1}`, then on `Y = X \ W_h^{∼1}` the averages of `F₂`
+are `e^{iB}` times those of `F₁`, where `B` vanishes off the boundary bonds in `boxHoleRim` and is
+at most `4 C_s B₃ a`. -/
+theorem IsLastStagePair.exists_eqOnLayers_expMul
     (h : hX.IsLastStagePair hL 𝔫 a W₁ W₂ F₁ F₂) (hS : 𝔫.MinimiserSetting K hr hG eMc)
     (h𝔱 : 𝔫.UsesMeanTransports) (hs : IsAxialStraightConstants hr hG Cs cs) (ha : a ≤ K.a₁v)
-    (hacs : K.B₃ * a ≤ cs) (har : 2 * (Cs * (K.B₃ * a)) ≤ r)
-    (hα : K.IsOperationClass Kd eMc (K.B₃ * a)) :
+    (hacs : K.B₃ * a ≤ cs) (har : 2 * (Cs * (K.B₃ * a)) ≤ r) :
     ∃ B : (i : ℕ) → Fin 4 × Site (C.cellNum i) → LieSpace hG,
-      K.IsTwoMinimisersSetting hr hG eMc Kd (hS.boxHoleSupport hX hL)
-        (Data.averages 𝔫.cubeTest.hr F₁) (Data.averages 𝔫.cubeTest.hr F₂)
-        (SupportField.restrict _ F₁) (SupportField.restrict _ F₂) B
-        (fun i ↦ {b | ∃ hi : i ≤ C.k, C.IsBoundaryBond ((P.oldOrder_le n).trans ℓ.ord_le)
-          (ℓ.boxHoleRim P.toOperationParams X 𝔫.cubeTest.eMc) hi b})
-        0 (4 * (Cs * (K.B₃ * a))) := by
+      (Data.averages 𝔫.cubeTest.hr F₂).EqOnLayers (hX.boxHoleSeq hL 𝔫)
+        ((C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ)
+        (Data.expMul hG B (Data.averages 𝔫.cubeTest.hr F₁)) ∧
+      (∀ i b, ‖LieSpace.val (B i b)‖ ≤ 4 * (Cs * (K.B₃ * a))) ∧
+      ∀ i (hi : i ≤ C.k), ∀ b ∈ (hX.boxHoleSeq hL 𝔫).layerBonds i hi,
+        ¬ C.IsBoundaryBond ((P.oldOrder_le n).trans ℓ.ord_le)
+          (ℓ.boxHoleRim P.toOperationParams X 𝔫.cubeTest.eMc) hi b → B i b = 0 := by
   obtain ⟨ha₀, hW₁, hW₂, hW, hF₁, hF₂⟩ := id h
   have hCs : 0 ≤ Cs * (K.B₃ * a) :=
     mul_nonneg (zero_le_one.trans hs.one_le) (mul_nonneg K.B₃_nonneg ha₀)
@@ -214,6 +214,37 @@ theorem IsLastStagePair.exists_isTwoMinimisersSetting
       exact zero_le
   obtain ⟨B, hEq, hB, hB', hB₀⟩ := hdev.exists_eqOnLayers_expMul_bondDeviation hr hG
     (by positivity) har
+  refine ⟨B, hEq, fun i b ↦ (hB i b).trans (by nlinarith [Real.pi_le_four]), fun i hi b hb hbS ↦ ?_⟩
+  by_cases hbY : (C.cells i hi).centre b.2 ∈
+      (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ ∧
+      (C.cells i hi).centre (b.2 + unit _ b.1) ∈
+        (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ
+  · refine LieSpace.val_injective (norm_le_zero_iff.1 ((hB' i b).trans_eq ?_) |>.trans
+      (map_zero _).symm)
+    rw [hoff hb (Scales.mem_bondsWithin.2 hbY) hbS, ENNReal.toReal_zero, mul_zero]
+  · exact hB₀ i hi b hbY
+
+/-- **Two configurations of the last stage on `Y` are a pair of `lem:two-minimisers`(ii)** (Core,
+the proof of `prop:wilson-terms`, steps (2) and (5b)): if the data are regular with the constant `a`
+and agree on the bonds of the layers with no end in `W_h^{∼1}`, then `U₁` and `U₂` are on
+`Y = X \ W_h^{∼1}` in the setting for their averages, with `b₁ = 0`, and `b₂ = 4 C_s B₃ a` on the
+boundary bonds. -/
+theorem IsLastStagePair.exists_isTwoMinimisersSetting
+    (h : hX.IsLastStagePair hL 𝔫 a W₁ W₂ F₁ F₂) (hS : 𝔫.MinimiserSetting K hr hG eMc)
+    (h𝔱 : 𝔫.UsesMeanTransports) (hs : IsAxialStraightConstants hr hG Cs cs) (ha : a ≤ K.a₁v)
+    (hacs : K.B₃ * a ≤ cs) (har : 2 * (Cs * (K.B₃ * a)) ≤ r)
+    (hα : K.IsOperationClass Kd eMc (K.B₃ * a)) :
+    ∃ B : (i : ℕ) → Fin 4 × Site (C.cellNum i) → LieSpace hG,
+      K.IsTwoMinimisersSetting hr hG eMc Kd (hS.boxHoleSupport hX hL)
+        (Data.averages 𝔫.cubeTest.hr F₁) (Data.averages 𝔫.cubeTest.hr F₂)
+        (SupportField.restrict _ F₁) (SupportField.restrict _ F₂) B
+        (fun i ↦ {b | ∃ hi : i ≤ C.k, C.IsBoundaryBond ((P.oldOrder_le n).trans ℓ.ord_le)
+          (ℓ.boxHoleRim P.toOperationParams X 𝔫.cubeTest.eMc) hi b})
+        0 (4 * (Cs * (K.B₃ * a))) := by
+  obtain ⟨B, hEq, hB, hB₀⟩ := h.exists_eqOnLayers_expMul hS h𝔱 hs ha hacs har
+  obtain ⟨ha₀, hW₁, hW₂, hW, hF₁, hF₂⟩ := h
+  have hCs : 0 ≤ Cs * (K.B₃ * a) :=
+    mul_nonneg (zero_le_one.trans hs.one_le) (mul_nonneg K.B₃_nonneg ha₀)
   have hU₁ := isCritical_restrict_lastStage hS ha hW₁ hF₁
   have hU₂ := isCritical_restrict_lastStage hS ha hW₂ hF₂
   rw [hS.a₀v_eq] at hU₁ hU₂
@@ -232,15 +263,8 @@ theorem IsLastStagePair.exists_isTwoMinimisersSetting
       b₂_nonneg := by positivity
       eqOnLayers := hEq
       norm_le_of_notMem := fun i hi b hb hbS ↦ by
-        by_cases hbY : (C.cells i hi).centre b.2 ∈
-            (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ ∧
-            (C.cells i hi).centre (b.2 + unit _ b.1) ∈
-              (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ
-        · refine (hB' i b).trans_eq ?_
-          rw [hoff hb (Scales.mem_bondsWithin.2 hbY) fun h ↦ hbS ⟨hi, h⟩, ENNReal.toReal_zero,
-            mul_zero]
-        · rw [hB₀ i hi b hbY, map_zero, norm_zero]
-      norm_le_of_mem := fun i _ b _ _ ↦ (hB i b).trans (by nlinarith [Real.pi_le_four]) }⟩
+        rw [hB₀ i hi b hb fun h ↦ hbS ⟨hi, h⟩, map_zero, norm_zero]
+      norm_le_of_mem := fun i _ b _ _ ↦ hB i b }⟩
 
 /-- **The actions with the weight `ζ` of two configurations of the last stage** (Core, the proof of
 `prop:wilson-terms`, step (5b), "The comparison on `Y`"): with `ζ = ζ_X(1 - ζ₁)`, whose plaquettes
