@@ -216,8 +216,13 @@ a number `ς`, the number `eq:second-smallness`, with `Mς ≤ ϑ₄`:
   `h = Label.secondPairTransform`;
 * `𝒜°`, `E°` and `h = eh₀` have the properties (i)–(iii) with the constant `C₂₈`; the transformation
   `h₀` is formed with `h₀₃` and `v`, and does not depend on the pair;
-* the properties (iv) hold: those of `Label.AreSmallOld.IsSecondFrame`, and
-  `a_n‖𝔞‖ + a_n²‖∇_{U^v}𝔞‖ ≤ C₂₈ς` at the sites of `𝒵'' ∩ X` for the components `X` in `Y₂`.
+* the properties (iv) hold: those of `Label.AreSmallOld.IsSecondFrame`, among them
+  `W₃^v = e^{ia₀𝔞}` on the bonds of a box, and `a_n‖𝔞‖ + a_n²‖∇_{U^v}𝔞‖ ≤ C₂₈ς` at the sites of
+  `𝒵'' ∩ X` for the components `X` in `Y₂`; the other two clauses of (iv),
+  `(e^{ia₀𝒜°}W₃)^v = e^{ia₀(1 - θ_∂)𝔞}` on the bonds of a box and `h = h₀ = v` on `𝒵''`, follow from
+  the definitions of `𝒜°`, `h` and `h₀`
+  (`Label.AreSmallOld.IsSecondFrame.gauge_expMul_innerForm_eq`, `Label.secondTransform_of_mem`,
+  `Label.AreSmallOld.secondReference_of_mem`).
 
 The form `𝔞 = Label.secondForm` is `0` off the boxes of the components in `Y₂`.  So
 `𝒜° = -θ_∂Ad_v⁻¹𝔞` is `0` there for the function `θ_∂` around all of `𝒲₂`, and it does not matter

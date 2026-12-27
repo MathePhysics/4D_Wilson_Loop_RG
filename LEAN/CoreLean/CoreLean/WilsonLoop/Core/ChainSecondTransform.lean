@@ -19,6 +19,7 @@ the boxes at the reference field and `y` the point of the determining set with `
 
 * `Label.AreSmallOld.IsFirstFrame.exists_secondTransform_eq`: `h = eh₀` and the bound of `e - 1`.
 * `Label.AreSmallOld.IsFirstFrame.norm_Ad_le`: `‖Ad_{k₃}^{±1}‖ ≤ 2` on `Y₂`.
+* `Label.AreSmallOld.secondReference_of_mem`: `h₀ = v` on `𝒵''`.
 
 ## References
 
@@ -77,6 +78,13 @@ def secondReference (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (𝔟 : B
 
 variable {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
   {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)}
+
+/-- **`h₀ = v` on `𝒵''`** (Core, `prop:second-configuration`(iv)). -/
+theorem secondReference_of_mem {𝔟 : BoundaryParams C G} {hL : 28 ≤ C.L} {Y₃ : Finset (Site C.size)}
+    {v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {x : Site C.size}
+    (hx : x ∈ ℓ.chainReducedRegion P.toOperationParams 𝒳) :
+    h𝒳.secondReference 𝔟 hL Y₃ h₀ v x = v x :=
+  ite_eq_left hx
 
 theorem glueTransform_mem (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (x : Site C.size) :
     ℓ.glueTransform 𝒳 (fun X y ↦ (h₀ X y : GLN)) x ∈ G.carrier :=

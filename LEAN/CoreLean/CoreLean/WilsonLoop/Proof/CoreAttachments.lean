@@ -983,6 +983,9 @@ theorem coreAttachments : True := by
   have _ := @CubeTestParams.IsBoxPairDefined.boxPairReference_mem_unitaryGroup
   have _ := @CubeTestParams.IsBoxFieldDefined.analyticAt_boxPairTransform.{0}
   have _ := @CubeTestParams.IsBoxFieldDefined.boxPairTransform_mem
+  -- the clauses h = h₀ = v of prop:second-configuration(iv)
+  have _ := @Label.secondTransform_of_mem
+  have _ := @Label.AreSmallOld.secondReference_of_mem
   trivial
 
 end CoreLean.WilsonLoop

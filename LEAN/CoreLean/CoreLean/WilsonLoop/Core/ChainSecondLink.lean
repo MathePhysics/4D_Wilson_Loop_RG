@@ -29,6 +29,8 @@ configuration of the chain have the form `eq:link-data` of `lem:chain-link`, ove
 * `Label.AreSmallOld.IsSecondFrame.exists_secondExponent`: the bounds (ii), and `𝖵^c[𝐔]` as the
   data of a link on the inner bonds.
 * `Label.AreSmallOld.IsSecondFrame.linkData_eq_transform`: `𝖣₂ = h𝖥h⁻¹`.
+* `Label.secondTransform_of_mem`, `Label.AreSmallOld.IsSecondFrame.gauge_expMul_innerForm_eq`:
+  `h = v` on `𝒵''`, and `(e^{ia₀𝒜°}W₃)^v = e^{ia₀(1 - θ_∂)𝔞}` in a box (iv).
 
 ## Implementation notes
 
@@ -138,6 +140,14 @@ def secondLinkArgument (B : FlowBase N C.toScales) (y₃ H₂ 𝔞 : Form1 N C.s
     (expMul (C.spacing 0 : ℂ) (innerForm θ v 𝔞) (expMul (C.spacing 0 : ℂ) y₃ B.config))
 
 end Defs
+
+/-- **`h = v` on `𝒵''`** (Core, `prop:second-configuration`(iv)): the transformation of the second
+link is the gauge `v` of a box at the sites of `𝒵'' ∩ X`, in particular at the points of the
+determining set. -/
+theorem secondTransform_of_mem {u₀ k₃ v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    {x : Site C.size} (hx : x ∈ ℓ.chainReducedRegion P 𝒳) :
+    ℓ.secondTransform P 𝒳 u₀ k₃ v x = v x :=
+  ite_eq_left hx
 
 section Exponent
 
@@ -296,6 +306,17 @@ theorem complexAverage_expMul_innerForm (hin : i ≤ n)
         (mem_bondsIn.1 hd).1), smul_zero, expU_zero, one_mul]
 
 omit [CompactSpace G.carrier] in
+/-- **`(e^{ia₀𝒜°}W₃)^v = e^{ia₀(1 - θ_∂)𝔞}` on the bonds of a box** (Core,
+`prop:second-configuration`(iv)), for the form `𝒜° = -θ_∂ Ad_v⁻¹𝔞` of the second link. -/
+theorem gauge_expMul_innerForm_eq {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳) (hXY : X ⊆ Y) :
+    EqOnBondsIn (ℓ.treatedBox P X)
+      ((expMul (C.spacing 0 : ℂ) (innerForm θ v 𝔞) W).gauge v)
+      (moveC 1 (((C.spacing 0 : ℝ) : ℂ) • fun μ x ↦ ((1 - θ x : ℝ) : ℂ) • 𝔞 μ x)) :=
+  fun d hd ↦ by
+    rw [gauge_expMul_innerForm (𝔞 := 𝔞) ((F.gauge_eq X hX hXY d hd).trans
+      (moveC_one_smul_apply _ _ _ _)), moveC_one_smul_apply]
+
+omit [CompactSpace G.carrier] in
 /-- **`M^i(e^{ia₀𝒜°}W₃)` in the gauge `v`** (Core, the proof of `prop:second-configuration`, the
 bonds of the layers `i < n` with an end in `𝒵''`), at a bond whose blocks lie in a box. -/
 theorem complexAverage_expMul_innerForm_of_subset {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳)
@@ -305,9 +326,8 @@ theorem complexAverage_expMul_innerForm_of_subset {X : Finset (C.pi n ℓ.ord_le
         C.complexAverage i hi (moveC 1 (((C.spacing 0 : ℝ) : ℂ) •
           fun μ x ↦ ((1 - θ x : ℝ) : ℂ) • 𝔞 μ x)) b.1 b.2 *
             v ((C.cells i hi).centre (b.2 + unit _ b.1)) :=
-  Scales.complexAverage_eq_of_gauge_eq fun d hd ↦ by
-    rw [gauge_expMul_innerForm (𝔞 := 𝔞) ((F.gauge_eq X hX hXY d (bondsIn_mono hb hd)).trans
-      (moveC_one_smul_apply _ _ _ _)), moveC_one_smul_apply]
+  Scales.complexAverage_eq_of_gauge_eq fun d hd ↦
+    F.gauge_expMul_innerForm_eq hX hXY d (bondsIn_mono hb hd)
 
 variable [NeZero N]
 
