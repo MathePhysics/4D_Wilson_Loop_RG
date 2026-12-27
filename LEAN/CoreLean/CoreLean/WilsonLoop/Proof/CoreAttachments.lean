@@ -899,6 +899,9 @@ theorem coreAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_norm_action_labelConfigFamily_sub_le
   -- prop:wilson-local-complex, Step A: the action of the background of the box in W_h^{~3}
   have _ := @HasSupportMovedMinimiser.exists_norm_action_pairBoxConfig_sub_le
+  -- the lumped action on the polydisc of the data, and its part of the order at least two
+  -- (`prop:wilson-local-complex`, (B2))
+  have _ := @HasSupportMovedMinimiser.exists_quadraticTail_action_sub_le
   trivial
 
 end CoreLean.WilsonLoop
