@@ -19,7 +19,8 @@ use it at the pair and at the centre of the chain.
 
 ## Main statements
 
-* `Label.AreSmallOld.IsFirstArgument.mono`, `Label.AreSmallOld.IsFirstFrame.mono`: the constants.
+* `Label.AreSmallOld.IsFirstArgument.mono`, `Label.AreSmallOld.IsFirstAdmissible.mono`,
+  `Label.AreSmallOld.IsFirstFrame.mono`: the constants.
 * `MinimiserConstants.exists_isFirstOutput`: the properties
   `Label.AreSmallOld.IsFirstOutput`.
 
@@ -106,6 +107,14 @@ theorem IsFirstArgument.mono [NeZero N] {s t τ₀ ϑ₁ ϑ₁' : ℝ} {Zr : Min
     isBoxArgument := h.isBoxArgument.mono hC
     exists_le := h.exists_le.imp fun _ hm ↦ hm.imp_right (·.trans hϑ) }
 
+/-- The triples of the first configuration with a smaller constant `C'₃` and a larger bound `ϑ₁`. -/
+theorem IsFirstAdmissible.mono [NeZero N] {s t ϑ₁ ϑ₁' : ℝ} {Zr : MinimiserCentre G C.toScales}
+    {𝔄 H₃ : Form1 N C.size}
+    (h : h𝒳.IsFirstAdmissible hL 𝔫 R s ν Y z Zr Z hr c₉ B₈ ρ B₆ C₃ t ε ϑ₁ B 𝔄 H₃)
+    (hC : C₃' ≤ C₃) (hϑ : ϑ₁ ≤ ϑ₁') :
+    h𝒳.IsFirstAdmissible hL 𝔫 R s ν Y z Zr Z hr c₉ B₈ ρ B₆ C₃' t ε ϑ₁' B 𝔄 H₃ :=
+  h.imp fun _ ↦ .imp fun _ ↦ .imp fun _ ↦ .imp_right (·.mono hC hϑ)
+
 omit [CompactSpace G.carrier] in
 /-- The frame of the first configuration with a larger constant. -/
 theorem IsFirstFrame.mono {Y₂ : Finset (C.pi n ℓ.ord_le).Idx} {K K' τ₀ s : ℝ}
@@ -134,9 +143,10 @@ variable [NeZero N] [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {h
 following property.  Let `K` be numbers of `thm:minimiser` with `a^v_0 ≤ a`, and take numbers of
 `prop:free-data`, `lem:collar-flow`, `lem:chain-link` and `prop:box-pair` for them.  There are
 `ϑ₁ > 0`, `c > 0` and `C'₃, K₁ ≥ 1` such that, in the setting and under the hypotheses of
-`prop:first-configuration` (`MinimiserConstants.IsFreeDataConstants.exists_isFirstConfig`) on the
-reference field, with a domain `Y₂` whose neighbourhood `Y₂^∼` lies in `Y₃` and with
-`C₂₄M⁷ε ≤ c₁₄`, the maps of the two lemmata and the transformations `h₀` of the boxes can be chosen
+`prop:first-configuration` (`MinimiserConstants.IsFreeDataConstants.exists_isFirstConfig`, with the
+holomorphy and the real values) on the reference field, with a domain `Y₂` whose neighbourhood
+`Y₂^∼` lies in `Y₃` and with `C₂₄M⁷ε ≤ c₁₄`, the maps of the two lemmata and the
+transformations `h₀` of the boxes can be chosen
 before the pair, such that at every pair with the hypotheses of the proposition, with the reference
 data `V₀[𝐔]` in the components in `Y₂`, and with
 `τ₀ + sup(n_𝔄 + n^∂_{𝐇₃}) + C₂₅M⁷ε ≤ ς ≤ ϑ₁`, the first configuration has the properties
@@ -175,6 +185,11 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
           (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).IsChainLinkMap n
             ((C.pi n ℓ.ord_le).unionSites Y) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ Cl
               (SupportField.restrict _ Z.base) Zr χ 𝒜 E υ ∧
+          h𝒳.IsFirstConfigMap hL 𝔫 Y
+            (h𝒳.IsFirstAdmissible hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y z Zr Z hr c₉ B₈
+              (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t ε ϑ₁)
+            (fun B 𝔄 H₃ ↦ y (ℓ.firstFlowArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z 𝒜 E B 𝔄 H₃))
+            (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜 E υ g) ∧
           ∀ (τ₀ ς : ℝ) (B : FlowBase N C.toScales) (𝔄 A' : Form1 N C.size)
             (A : ℓ.ChainArguments N),
           h𝒳.IsFirstArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y z Zr Z hr c₉ B₈
@@ -206,9 +221,10 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
   intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂ Wp hn hYc hY hYp hY₂ ε hε h16 h5 h14 R t z Zr Z ht hZ
     hZr χ hχ
   simp only [le_min_iff] at ht h16 h5
-  obtain ⟨y, g, 𝒜, E, υ, h₀, hyg, hAE, H⟩ := H₁ C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y Wp hn hYc hY hYp ε hε
-    h16.1.1 h5.1.1 R (Kd.trivialRadius K.a₁v) Kd.B₆ t z Zr Z ht.1 hZ χ hχ
-  refine ⟨y, g, 𝒜, E, υ, h₀, hyg, hAE, fun τ₀ ς B 𝔄 A' A hA hcut m hm hς hςϑ p hp ↦ ?_⟩
+  obtain ⟨y, g, 𝒜, E, υ, h₀, hyg, hAE, hol, H⟩ := H₁ C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y Wp hn hYc hY hYp ε
+    hε h16.1.1 h5.1.1 R (Kd.trivialRadius K.a₁v) Kd.B₆ t z Zr Z ht.1 hZ χ hχ
+  refine ⟨y, g, 𝒜, E, υ, h₀, hyg, hAE, hol.mono fun _ _ _ h ↦
+    h.mono (le_max_left C₃ C₃') (min_le_left _ _), fun τ₀ ς B 𝔄 A' A hA hcut m hm hς hςϑ p hp ↦ ?_⟩
   simp only [le_min_iff] at hςϑ
   obtain ⟨x₀, hx₀⟩ := CubeGrid.unionSites_nonempty.2 hYc.nonempty
   have ht₀ : 0 ≤ t := (hZ.isReferenceField.unitGauge x₀ hx₀).nonneg
@@ -223,8 +239,9 @@ theorem exists_isFirstOutput (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) 
   have hA₁ := hA.mono (le_max_left C₃ C₃') (min_le_left _ _)
   have hA₂ := hA.isBoxArgument.mono (le_max_right C₃ C₃')
   refine
-    { isFirstConfig := (H τ₀ B 𝔄 A' A hA₁ p hp).2
-      isFirstFrame := (hA.isFirstFrame hY hY₂ hCfl hCl hδ hyg hAE (H τ₀ B 𝔄 A' A hA₁ 7 (.inl rfl)).1
+    { isFirstConfig := (H τ₀ B 𝔄 A' A hA₁ p hp).2.2
+      isFirstFrame := (hA.isFirstFrame hY hY₂ hCfl hCl hδ hyg hAE
+        (H τ₀ B 𝔄 A' A hA₁ 7 (.inl rfl)).2.1
         (by positivity) (by positivity) hm hm₀ (by linarith) hτ₀ (by linarith) (by linarith)
           (by linarith) (by linarith)).mono (le_max_left _ _) hς₀ hτ₀
       isFlowBase := hA.isFlowBase

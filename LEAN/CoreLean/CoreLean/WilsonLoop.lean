@@ -387,9 +387,11 @@ public import CoreLean.WilsonLoop.Core.ChainEntries
 public import CoreLean.WilsonLoop.Core.ChainFieldParameters
 public import CoreLean.WilsonLoop.Core.ChainFieldsNonempty
 public import CoreLean.WilsonLoop.Core.ChainFieldsTrivial
+public import CoreLean.WilsonLoop.Core.ChainFirstBoxes
 public import CoreLean.WilsonLoop.Core.ChainFirstConfig
 public import CoreLean.WilsonLoop.Core.ChainFirstFields
 public import CoreLean.WilsonLoop.Core.ChainFirstFrame
+public import CoreLean.WilsonLoop.Core.ChainFirstHolomorphic
 public import CoreLean.WilsonLoop.Core.ChainFirstLink
 public import CoreLean.WilsonLoop.Core.ChainFirstOutput
 public import CoreLean.WilsonLoop.Core.ChainFirstRowsNear

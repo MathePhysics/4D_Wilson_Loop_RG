@@ -21,6 +21,8 @@ multiplies the distance of a loop from `1` by a bounded factor, so that the aver
 * `CoreLean.RelativeAverage.goodAt_gauge_of_loopsIn`: loops in a small ball give the charts of the
   transports and of the loops after a gauge transformation near `1`.
 * `CoreLean.SFCov.QGood1_of_isBlockClosed`: the conditions of the average from those on every level.
+* `CoreLean.WilsonLoop.Scales.isAverageDefined_congr`: whether the average at a bond is defined
+  depends on the configuration on the bonds of its two blocks only.
 * `CoreLean.WilsonLoop.exists_isAverageDefined_gauge_moveC`: the averages of `(e^{iX}U)^g` are
   defined.
 
@@ -304,6 +306,19 @@ theorem Scales.isAverageDefined_gauge_of_loopsIn {S : Scales} (hh : 1 ≤ S.bloc
   rw [Config.cast_apply_cast, Config.cast_apply_cast]
   exact (Config.eqOnBondsIn_restrictOn (S.bondCells hn b) (V.gauge g) (ν, z)
     (mem_bondsIn.2 ⟨h₁, h₂⟩)).symm
+
+/-- **Whether the average at a bond is defined depends on the configuration on the bonds of its two
+blocks only** (Core, `lem:average`(ii), `lem:average-domain`). -/
+theorem Scales.isAverageDefined_congr {S : Scales} {n : ℕ} {hn : n ≤ S.k}
+    {b : Fin 4 × Site (S.cellNum n)} {U U' : Config N S.size}
+    (h : EqOnBondsIn (S.bondCells hn b) U U') :
+    S.IsAverageDefined n hn U b ↔ S.IsAverageDefined n hn U' b := by
+  have e : U.restrictOn (S.bondCells hn b) = U'.restrictOn (S.bondCells hn b) := by
+    funext μ x
+    simp only [Config.restrictOn]
+    split_ifs with hb
+    exacts [h _ hb, rfl]
+  rw [Scales.IsAverageDefined, e, Scales.IsAverageDefined]
 
 /-- `e^A W` and its inverse have norms at most `2` for `W ∈ G` and `‖A‖ ≤ 1/4`. -/
 theorem norm_expU_mul_le_two [NeZero N] {A : Mat} (hA : ‖A‖ ≤ 1 / 4) {W : GLN}

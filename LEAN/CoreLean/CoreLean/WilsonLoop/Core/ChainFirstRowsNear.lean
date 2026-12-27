@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AverageDefinedGauge
 public import CoreLean.WilsonLoop.Core.BodyCentres
 public import CoreLean.WilsonLoop.Core.BoxPairMatchedNear
 public import CoreLean.WilsonLoop.Core.ChainFirstFields
@@ -23,7 +24,8 @@ the domain, so that `M^n(𝐔)` is a small move of `V = M^n(U)`.
 ## Main statements
 
 * `CoreLean.WilsonLoop.exists_isMoveOn_fieldAverage`: the averages of `e^{ia₀A}U` on a union of
-  cells are `e^{iB'}M^n(U)`, `‖B'‖ ≤ C'₃ a_n‖A‖_∞` (`prop:relative-average-order`(vi)).
+  cells are defined and are `e^{iB'}M^n(U)`, `‖B'‖ ≤ C'₃ a_n‖A‖_∞`
+  (`prop:relative-average-order`(vi)).
 * `CoreLean.WilsonLoop.MinimiserConstants.IsFreeDataConstants.exists_firstFieldRows_le`: the
   constraint field of `𝐇₃` has values in `𝔤^c` and is at most `6400 B₈ M^p ε` in the units, on the
   bonds of the layers which begin in the domain, `p = 6` in the given coordinates of the boxes.
@@ -56,7 +58,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 `T^{(n)}`, a gauge field `U` whose plaquettes on the blocks of the bonds in `X` are at most
 `α (a₀/a_n)²`, `α ≤ c`, and a form `A` with values in `𝔤^c` and `a_n‖A‖ ≤ t ≤ c` on the bonds in
 `X`, the average `M^n(e^{ia₀A}U)` is `e^{iB'}M^n(U)` on the bonds of `T^{(n)}` in `X`, with values
-of `B'` in `𝔤^c` and `‖B'‖ ≤ C'₃ t`. -/
+of `B'` in `𝔤^c` and `‖B'‖ ≤ C'₃ t`, and it is defined there (`lem:average-domain`(ii)). -/
 theorem exists_isMoveOn_fieldAverage (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ c > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ), ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {n : ℕ} {hn : n ≤ S.k}
       {X : Finset (Site S.size)}, (S.cells n hn).IsUnion X → ∀ {U : GField G S.size} {α : ℝ},
@@ -65,30 +67,38 @@ theorem exists_isMoveOn_fieldAverage (hr : G.IsLogRadius r) (hG : G.LieInput) (L
       (∀ b ∈ bondsIn X, A b.1 b.2 ∈ G.lieC ∧ S.spacing n * ‖A b.1 b.2‖ ≤ t) →
       ∀ {W : Config N S.size}, EqOnBondsIn X W (moveC U.toConfig ((S.spacing 0 : ℂ) • A)) →
       G.IsMoveOn (S.bondsWithin n hn X) (fieldAverage S hr n hn U).toConfig (C₃ * t)
-        (S.complexAverage n hn W) := by
+        (S.complexAverage n hn W) ∧ ∀ b ∈ S.bondsWithin n hn X, S.IsAverageDefined n hn W b := by
   rcases Nat.eq_zero_or_pos (L / 2) with hL0 | hL0
   · refine ⟨1, one_pos, 1, le_rfl, fun {S} hS ↦ absurd S.three_le_L ?_⟩
     omega
   obtain ⟨c₁, hc₁, hreal⟩ := exists_fieldAverage_eq_complexAverage hr hL0
   obtain ⟨c₂, hc₂, K, hK, hexp⟩ := exists_isAverageExponent (N := N) G.isClosed_mats hL0
-  refine ⟨min c₁ c₂, by positivity, K + 1, by linarith, ?_⟩
-  intro S hS hmT n hn X hX U α hα hαc hU A t htc hA W hW b hb
+  obtain ⟨c₃, hc₃, hdef⟩ := exists_isAverageDefined_gauge_moveC (G := G) hL0
+  refine ⟨min (min c₁ c₂) c₃, by positivity, K + 1, by linarith, ?_⟩
+  intro S hS hmT n hn X hX U α hα hαc hU A t htc hA W hW
+  simp only [le_min_iff] at hαc htc
   have hrad : S.blockRadius = L / 2 := by
     have := S.L_eq_two_mul_blockRadius_add_one
     omega
-  have hbX : S.bondCells hn b ⊆ X :=
+  have hbX (b) (hb : b ∈ S.bondsWithin n hn X) : S.bondCells hn b ⊆ X :=
     S.bondCells_subset hn hX (Scales.mem_bondsWithin.1 hb).1 (Scales.mem_bondsWithin.1 hb).2
-  have hA' : S.NormLeOnBlocks hn b ((S.spacing 0 : ℂ) • A) t :=
+  have hA' (b) (hb : b ∈ S.bondsWithin n hn X) :
+      S.NormLeOnBlocks hn b ((S.spacing 0 : ℂ) • A) t :=
     Scales.normLeOnBlocks_spacing_smul_iff.2 fun ν x hx hx' ↦
-      (hA (ν, x) (mem_bondsIn.2 ⟨hbX hx, hbX hx'⟩)).2
-  have h := hexp hrad hmT hα (hαc.trans (min_le_right _ _)) (htc.trans (min_le_right _ _))
-    (hU b hb) (fun d hd ↦ (G.lieCSubmodule hG).smul_mem _
-      (hA d (bondsIn_mono hbX hd)).1) hA'
-  refine ⟨_, h.mem_lieC, h.norm_le.trans ?_, ?_⟩
-  · have : 0 ≤ t := hA'.nonneg
-    nlinarith
-  · rw [Scales.complexAverage_congr (hW.mono hbX), h.complexAverage_eq, GField.toConfig_apply,
-      hreal hrad hα (hαc.trans (min_le_left _ _)) (hU b hb)]
+      (hA (ν, x) (mem_bondsIn.2 ⟨hbX b hb hx, hbX b hb hx'⟩)).2
+  have hAl (b) (hb : b ∈ S.bondsWithin n hn X) (d) (hd : d ∈ bondsIn (S.bondCells hn b)) :
+      ((S.spacing 0 : ℂ) • A) d.1 d.2 ∈ G.lieC :=
+    (G.lieCSubmodule hG).smul_mem _ (hA d (bondsIn_mono (hbX b hb) hd)).1
+  refine ⟨fun b hb ↦ ?_, fun b hb ↦ ?_⟩
+  · have h := hexp hrad hmT hα hαc.1.2 htc.1.2 (hU b hb) (hAl b hb) (hA' b hb)
+    refine ⟨_, h.mem_lieC, h.norm_le.trans ?_, ?_⟩
+    · have : 0 ≤ t := (hA' b hb).nonneg
+      nlinarith
+    · rw [Scales.complexAverage_congr (hW.mono (hbX b hb)), h.complexAverage_eq,
+        GField.toConfig_apply, hreal hrad hα hαc.1.1 (hU b hb)]
+  · refine (Scales.isAverageDefined_congr (hW.mono (hbX b hb))).2 ?_
+    have h := hdef hrad hmT hα hαc.2 htc.2 (hU b hb) (hAl b hb) (hA' b hb) 1 fun x _ ↦ by simp
+    rwa [Config.gauge_one] at h
 
 section Rows
 
@@ -118,9 +128,9 @@ structure Label.IsBoxArgument {C : CubeSystem} {n : ℕ} (ℓ : Label C n) (P : 
 /-- **The averages of `𝐔` and the data `𝖥^Λ[𝐔]` in the boxes** (Core, the proof of
 `prop:first-configuration`), with the hypotheses of
 `MinimiserConstants.IsFreeDataConstants.exists_firstFieldRows_le`: in every component `X ⊆ Y` the
-average `M^n(𝐔)` is `e^{iB'}M^n(U)` with values of `B'` in `𝔤^c` and `‖B'‖ ≤ ε`, and on the bonds of
-the box `𝖥^Λ[𝐔]` is a small move of the averages of `𝐔`: `e^{iE°(c)} = F^d(c)M^n(𝐔)(c)⁻¹`,
-`‖E°(c)‖ ≤ 4B₈M⁶ε` in the Core. -/
+average `M^n(𝐔)` is defined and is `e^{iB'}M^n(U)` with values of `B'` in `𝔤^c` and `‖B'‖ ≤ ε`, and
+on the bonds of the box `𝖥^Λ[𝐔]` is a small move of the averages of `𝐔`:
+`e^{iE°(c)} = F^d(c)M^n(𝐔)(c)⁻¹`, `‖E°(c)‖ ≤ 4B₈M⁶ε` in the Core. -/
 theorem MinimiserConstants.IsFreeDataConstants.exists_isMoveOn_and_matchedBoxData_eq
     (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈) :
     ∃ c > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ), ∀ (C : CubeSystem) (𝔫 : StageNumbers C G),
@@ -140,6 +150,8 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_isMoveOn_and_matchedBoxDat
       ℓ.IsBoxArgument P 𝒳 𝔫 R hr c₉ B₈ ρ B₆ C₃ ε Y U A z → ∀ X ∈ 𝒳, X ⊆ Y →
       G.IsMoveOn (C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
         (fieldAverage C.toScales hr n ℓ.ord_le U).toConfig ε (C.complexAverages W n) ∧
+      (∀ b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X),
+        C.IsAverageDefined n ℓ.ord_le W b) ∧
       ∀ p : ℕ, 6 ≤ p → (p = 6 → R X = 1) → ∀ (i : ℕ) (hi : i ≤ C.k), i ≤ n →
       ∀ b ∈ C.bondsMeeting i hi (ℓ.treatedBox P.toOperationParams X),
       ∃ E ∈ G.lieC, ‖E‖ ≤ 6400 * B₈ * (C.M : ℝ) ^ p * ε ∧ ‖E‖ < Real.log 2 ∧
@@ -183,10 +195,10 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_isMoveOn_and_matchedBoxDat
       rw [le_div_iff₀' (by positivity)]
       exact hbA.norm_le X hX hXY d hd⟩) fun d hd ↦
       hW d (bondsIn_mono (CubeGrid.unionSites_mono hXY) hd)
-  have hmove' := hmove.mono subset_rfl (ε' := ε) (by
+  have hmove' := hmove.1.mono subset_rfl (ε' := ε) (by
     rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
     nlinarith)
-  refine ⟨by rw [Scales.complexAverages_of_le _ ℓ.ord_le]; exact hmove', ?_⟩
+  refine ⟨by rw [Scales.complexAverages_of_le _ ℓ.ord_le]; exact hmove', hmove.2, ?_⟩
   intro p hp hpR i hi hin b hb
   have hB₀ : 0 ≤ 6400 * B₈ * (C.M : ℝ) ^ p * ε := by positivity
   rcases eq_or_ne i n with rfl | hne
@@ -239,7 +251,7 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_matchedBoxData_eq
   obtain ⟨c, hc₀, C₃, hC₃, H⟩ := hc.exists_isMoveOn_and_matchedBoxData_eq
   exact ⟨c, hc₀, C₃, hC₃, fun C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y ε hε h16 h5 U α hα hαc hU A hA W hW R ρ
     B₆ z hbA X hX hXY ↦ (H C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y ε hε h16 h5 U α hα hαc hU A hA W hW R ρ
-      B₆ z hbA X hX hXY).2⟩
+      B₆ z hbA X hX hXY).2.2⟩
 
 open scoped Label
 

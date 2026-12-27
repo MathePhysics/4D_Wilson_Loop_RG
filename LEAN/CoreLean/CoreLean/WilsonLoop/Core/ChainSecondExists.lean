@@ -212,7 +212,10 @@ ones up to constants, and the function `θ_∂`, all chosen before the pair, suc
 with the hypotheses `Label.AreSmallOld.IsFirstArgument` and `Label.AreSmallOld.IsSecondArgument` at
 a number `ς`, the number `eq:second-smallness`, with `Mς ≤ ϑ₄`:
 
-* the first configuration is defined and `eq:first-configuration` holds;
+* the first configuration is defined and `eq:first-configuration` holds; its field `𝔶₃` and its
+  transformation `k₃` are holomorphic in the parameters on which `W₀`, `𝔄` and `𝐇₃` depend
+  holomorphically, and have values in `𝔤` and in `G` for real data
+  (`Label.AreSmallOld.IsFirstConfigMap`, for the last sentence of the proposition);
 * the second configuration is defined and `eq:second-configuration` holds, with the field and the
   transformation of the two lemmata at the data `Label.secondPairArgument` (for the field
   `𝔄 = 𝔶₃`, the form `𝐇'₂` and the form `𝒜°` and the function `E°`) and with
@@ -231,8 +234,8 @@ The form `𝔞 = Label.secondForm` is `0` off the boxes of the components in `Y�
 `𝒜° = -θ_∂Ad_v⁻¹𝔞` is `0` there for the function `θ_∂` around all of `𝒲₂`, and it does not matter
 that `𝒲₂` has parts outside `Y₂`.
 
-The holomorphy and the real values, the last sentence of the proposition, are those of the maps of
-the two lemmata (`LocalisedSetting.IsCollarFlowMap`, `LocalisedSetting.IsChainLinkMap`) as functions
+The holomorphy and the real values of the second configuration are those of the maps of the two
+lemmata (`LocalisedSetting.IsCollarFlowMap`, `LocalisedSetting.IsChainLinkMap`) as functions
 of the data of the links; they are not stated here for the parameters of the pair. -/
 theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ a > (0 : ℝ), ∀ {K : MinimiserConstants G r L} {eMc : ℕ} {ν : FlowNumbers}
@@ -277,6 +280,11 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
           (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).IsChainLinkMap n
             ((C.pi n ℓ.ord_le).unionSites Y) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ Cl
               (SupportField.restrict _ Z.base) Zr χ₃ 𝒜₁ E₁ υ₁ ∧
+          h𝒳.IsFirstConfigMap hL 𝔫 Y
+            (h𝒳.IsFirstAdmissible hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y z Zr Z hr c₉ B₈
+              (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t ε ϑ₁)
+            (fun B 𝔄 H₃ ↦ y₁ (ℓ.firstFlowArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z 𝒜₁ E₁ B 𝔄 H₃))
+            (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜₁ E₁ υ₁ g₁) ∧
           (h𝒳.secondSetting 𝔫.toBoundaryParams hL
             ((C.pi n ℓ.ord_le).unionSites Y₂)).IsCollarFlowMap 𝔫.cubeTest.hG ν ϑcol Cfl cg Cβ
               (SupportField.restrict _ Z.base) Zr₂ t y₂ g₂ ∧
@@ -358,8 +366,8 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   have hM7 : 0 ≤ B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
   have hϑ₀ : 0 ≤ C₂₄ * (C.M : ℝ) ^ 7 * ε := by positivity
   -- the maps of the two lemmata, the gauges of the boxes and the cut-off
-  obtain ⟨y₁, g₁, 𝒜₁, E₁, υ₁, h₀, hyg₁, hAE₁, H₁⟩ := H₁ C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂ Wp hn1
-    hYc hY hYp hYY ε hε h16 h5 h14 R t z Zr Z ht.1.1 hZ hBρ₀.1.1 χ₃ hχ₃
+  obtain ⟨y₁, g₁, 𝒜₁, E₁, υ₁, h₀, hyg₁, hAE₁, hol₁, H₁⟩ := H₁ C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂
+    Wp hn1 hYc hY hYp hYY ε hε h16 h5 h14 R t z Zr Z ht.1.1 hZ hBρ₀.1.1 χ₃ hχ₃
   obtain ⟨y₂, g₂, hyg₂⟩ := hfl.hasCollarFlow_secondSetting h𝔫 hMc h𝒳 hL h1 hn hYc₂ hY₂ t ht.1.2.1 _
     hZ₂.isReferenceField Zr₂ hZ₂.isReferenceCentre
   obtain ⟨𝒜₂, E₂, υ₂, hAE₂⟩ := hl.hasChainLink_secondSetting h𝔫 hMc h𝒳 hL h1 hn hYc₂ hY₂ t ht.1.2.2
@@ -367,7 +375,8 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   obtain ⟨v, A₀, hv⟩ := h𝒳.exists_isSecondBoxes hZ₂.exists_isBoxFrame h₀
   obtain ⟨θ, hθ⟩ := exists_isHoleCutoff C.toScales (P.oldOrder n)
     (ℓ.chainNbhd P.toOperationParams 𝒳 2) 𝔫.one_le_eMc
-  refine ⟨y₁, g₁, 𝒜₁, E₁, υ₁, y₂, g₂, 𝒜₂, E₂, υ₂, h₀, v, A₀, θ, hyg₁, hAE₁, hyg₂, hAE₂, hv, hθ, ?_⟩
+  refine ⟨y₁, g₁, 𝒜₁, E₁, υ₁, y₂, g₂, 𝒜₂, E₂, υ₂, h₀, v, A₀, θ, hyg₁, hAE₁, hol₁.mono fun _ _ _ h ↦
+    h.mono le_rfl ((min_le_left _ _).trans (min_le_left _ _)), hyg₂, hAE₂, hv, hθ, ?_⟩
   rintro τ₀ ς B g₀ 𝔄 A' y₃ k₃ A rfl rfl hA hA₂ hς p hp J h rfl rfl
   simp only [le_min_iff] at hς
   obtain ⟨⟨hς₁, hς₂⟩, ⟨hς₃, hς₄⟩, hς₅, hς₆⟩ := hς

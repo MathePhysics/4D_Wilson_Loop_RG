@@ -73,8 +73,8 @@ theorem exists_averagesAgree_of_mem_regularFields {r : ℝ} (hr : G.IsLogRadius 
 and `K ≥ 1`, depending on `G`, `r` and `L`, such that for a gauge field `U` which is regular on `X`
 with a constant `α ≤ c`, and forms `A`, `I` with values in `𝔤^c` and with `a_i‖A‖ ≤ t₁`,
 `a_i‖I‖ ≤ t₂` on the layers in `Y`, `t₁ + t₂ ≤ c`, the average `M^i` of `e^{ia₀I}e^{ia₀A}U` is
-`e^{iB}M^i(U)` with `B` in `𝔤^c` and `‖B‖ ≤ K(t₁ + t₂)`, at a bond which meets `Ω_i` and has its
-blocks in `X ∩ Y`. -/
+`e^{iB}M^i(U)` with `B` in `𝔤^c` and `‖B‖ ≤ K(t₁ + t₂)`, and it is defined, at a bond which meets
+`Ω_i` and has its blocks in `X ∩ Y`. -/
 theorem exists_complexAverage_eq_of_two_moves {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     (L : ℕ) :
     ∃ c > (0 : ℝ), ∃ K ≥ (1 : ℝ), ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {e : ℕ} {he : e ≤ S.mT}
@@ -87,6 +87,7 @@ theorem exists_complexAverage_eq_of_two_moves {r : ℝ} (hr : G.IsLogRadius r) (
       EqOnBondsIn Y W (expMul (S.spacing 0 : ℂ) I (expMul (S.spacing 0 : ℂ) A U.toConfig)) →
       ∀ {i : ℕ} (hi : i ≤ S.k) {b : Fin 4 × Site (S.cellNum i)}, b ∈ S.bondsMeeting i hi (D.Ω i) →
       S.bondCells hi b ⊆ X → S.bondCells hi b ⊆ Y →
+      S.IsAverageDefined i hi W b ∧
       ∃ B ∈ G.lieC, ‖B‖ ≤ K * (t₁ + t₂) ∧ S.complexAverage i hi W b.1 b.2 =
         expU (Complex.I • B) * (fieldAverage S hr i hi U b.1 b.2 : GLN) := by
   classical
@@ -147,16 +148,18 @@ theorem exists_complexAverage_eq_of_two_moves {r : ℝ} (hr : G.IsLogRadius r) (
     exact h x ν κ (hx.trans (S.bondCells_subset hi hbU hd'.1 hd'.2))
   have hnorm := Scales.normLeOnBlocks_spacing_smul_iff.1
     (D.normLeOnBlocks_of_mem_bondsMeeting hRM hPn hi hb)
-  obtain ⟨B, hB, hBn, hBe⟩ := H rfl hmT hbU (U := U) (α := (S.L : ℝ) ^ 2 * α) (by positivity)
+  have hbb : b ∈ S.bondsWithin i hi (S.bondCells hi b) :=
+    Scales.mem_bondsWithin.2 ⟨S.centre_mem_bondCells_left hi b, S.centre_mem_bondCells_right hi b⟩
+  obtain ⟨hmove, hdef⟩ := H rfl hmT hbU (U := U) (α := (S.L : ℝ) ^ 2 * α) (by positivity)
     ((le_div_iff₀' (by positivity)).1 hαc.1) hplaq (A := P) (t := S.L * (2 * (t₁ + t₂)))
     (by have := (le_div_iff₀ (by positivity)).1 ht.2.1; linarith)
     (fun d hd ↦ ⟨(key d (bondsIn_mono hbY hd)).2.1,
       hnorm d.1 d.2 (mem_bondsIn.1 hd).1 (mem_bondsIn.1 hd).2⟩) (W := W)
     (fun d hd ↦ by
       rw [hW d (bondsIn_mono hbY hd), expMul, expMul, moveC, Pi.smul_apply, Pi.smul_apply,
-        smul_smul, (key d (bondsIn_mono hbY hd)).1, mul_assoc]) b
-    (Scales.mem_bondsWithin.2 ⟨S.centre_mem_bondCells_left hi b, S.centre_mem_bondCells_right hi b⟩)
-  exact ⟨B, hB, hBn.trans_eq (by ring), hBe⟩
+        smul_smul, (key d (bondsIn_mono hbY hd)).1, mul_assoc])
+  obtain ⟨B, hB, hBn, hBe⟩ := hmove b hbb
+  exact ⟨hdef b hbb, B, hB, hBn.trans_eq (by ring), hBe⟩
 
 end DomainSeq
 
@@ -436,8 +439,8 @@ theorem exists_isLinkCentre_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.
         C.complexAverage i hi (expMul (C.spacing 0 : ℂ) I W) b.1 b.2 = expU (Complex.I • B') *
           (fieldAverage C.toScales 𝔫.cubeTest.hr i hi Z.base b.1 b.2 : GLN) := by
     obtain ⟨hb₁, hb₂⟩ := mem_bondsMeeting_chainNewSeq_of_outerSeqOn hb (hSY hbY)
-    obtain ⟨B', h₁, h₂, h₃⟩ := htwo (S := C.toScales) hCL hmT (h𝒳.chainNewSeq hL) hM ht₀ ht₀c.1.2.1
-      hreg hq ht (by linarith) hA hI (hWA.expMul (C.spacing 0 : ℂ) I) hi hb₁
+    obtain ⟨-, B', h₁, h₂, h₃⟩ := htwo (S := C.toScales) hCL hmT (h𝒳.chainNewSeq hL) hM ht₀
+      ht₀c.1.2.1 hreg hq ht (by linarith) hA hI (hWA.expMul (C.spacing 0 : ℂ) I) hi hb₁
       (hb₂.trans (hYY.trans hYX)) hb₂
     exact ⟨B', h₁, h₂.trans (by gcongr; linarith), h₃⟩
   -- the data of the link at a bond

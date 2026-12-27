@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AverageOrderMoved
-public import CoreLean.WilsonLoop.Core.ChainFirstLink
+public import CoreLean.WilsonLoop.Core.ChainFirstHolomorphic
 public import CoreLean.WilsonLoop.Core.StageCellGauge
 public import CoreLean.WilsonLoop.Core.StageNumbersMinimiser
 
@@ -19,6 +19,7 @@ proposition is derived from `lem:collar-flow` and `lem:chain-link`, which enter 
 
 * `Label.AreSmallOld.IsFirstCentre`: the hypotheses on the reference field and on the centres.
 * `Label.AreSmallOld.IsFirstArgument`: the hypotheses on the base, the forms and the pair.
+* `Label.AreSmallOld.IsFirstAdmissible`: the triples `(W₀, 𝔄, 𝐇₃)` of these pairs.
 * `Label.AreSmallOld.IsFirstConfig`: the conclusions, `eq:first-configuration`.
 * `Label.IsFirstBoxes`: the boxes at the pair, with the transformations `h₀` at the reference field.
 
@@ -115,6 +116,13 @@ structure IsFirstArgument {r : ℝ} (hr : G.IsLogRadius r) (c₉ B₈ ρ B₆ C�
     (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 x +
       (𝔖₃).unitNormOn ((𝔖₃).boundarySites n (𝔖₃).Y) ν.rate ((U₃).extend 1).toConfig A.form₃ x ≤
         m) ∧ t + τ₀ + m + 32000 * B₈ * (C.M : ℝ) ^ 7 * ε ≤ ϑ₁
+
+/-- The triples `(W₀, 𝔄, 𝐇₃)` of the pairs with the hypotheses of `prop:first-configuration`: the
+field `𝔶₃` and the transformation `k₃` depend on the pair through them only. -/
+def IsFirstAdmissible {r : ℝ} (hr : G.IsLogRadius r) (c₉ B₈ ρ B₆ C₃ t ε ϑ₁ : ℝ)
+    (B : FlowBase N C.toScales) (𝔄 H₃ : Form1 N C.size) : Prop :=
+  ∃ (τ₀ : ℝ) (A' : Form1 N C.size) (A : ℓ.ChainArguments N), A.form₃ = H₃ ∧
+    h𝒳.IsFirstArgument hL 𝔫 R s ν Y z Zr Z hr c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₁ B 𝔄 A' A
 
 /-- **The conclusions of `prop:first-configuration`** (Core, `eq:first-configuration`), for the
 field `𝔶₃`, the transformation `k₃`, and the numbers `C_fl` and `C_l`: the first configuration is
@@ -241,41 +249,6 @@ theorem isLinkArgument_firstLinkArgument (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempt
     exacts [(norm_eq_zero.2 h).trans_le he, h.2.1]
 
 /-! ### The first configuration -/
-
-variable (ℓ P 𝒳 𝔫 R s z) in
-/-- **The data of `lem:collar-flow` for the first configuration** (Core, `prop:first-configuration`
-with `lem:chain-link`): the base, and the form `𝒜` and the function `E` of `lem:chain-link` at the
-data `Label.firstLinkArgument`, for the maps `𝒜` and `E` of that lemma. -/
-def _root_.CoreLean.WilsonLoop.Label.firstFlowArgument
-    (𝒜 : LinkArgument N C.toScales → Form1 N C.size)
-    (E : LinkArgument N C.toScales → LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales)
-    (B : FlowBase N C.toScales) (𝔄 H₃ : Form1 N C.size) : FlowArgument N C.toScales :=
-  ⟨B, 𝒜 (ℓ.firstLinkArgument P 𝒳 𝔫 R s z B 𝔄 H₃), E (ℓ.firstLinkArgument P 𝒳 𝔫 R s z B 𝔄 H₃)⟩
-
-variable (h𝒳 hL 𝔫 R s Y z) in
-/-- **The transformation `k₃ = hd⁻¹ υ g⁻¹`** (Core, `prop:first-configuration`, `eq:link`): the
-transformation `hd⁻¹` of the boxes, continued by `1`, and the function `υ` of `lem:chain-link`, both
-at the points of the determining set of the localised sequence, and the transformation `g` of
-`lem:collar-flow`, for the maps `𝒜`, `E`, `υ` and `g` of the two lemmata. -/
-def firstTransform (𝒜 : LinkArgument N C.toScales → Form1 N C.size)
-    (E : LinkArgument N C.toScales → LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales)
-    (υ : LinkArgument N C.toScales → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ)
-    (g : FlowArgument N C.toScales → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ)
-    (B : FlowBase N C.toScales) (𝔄 H₃ : Form1 N C.size) (x : Site C.size) :
-    (Matrix (Fin N) (Fin N) ℂ)ˣ :=
-  ℓ.boxTransform P 𝒳 𝔫 R s z (expMul (C.spacing 0 : ℂ) 𝔄 B.config) (bc (𝔖₃).D'.toDomSeq x) *
-    υ (ℓ.firstLinkArgument P 𝒳 𝔫 R s z B 𝔄 H₃) (bc (𝔖₃).D'.toDomSeq x) *
-      (g (ℓ.firstFlowArgument P 𝒳 𝔫 R s z 𝒜 E B 𝔄 H₃) x)⁻¹
-
-omit [NeZero N] [CompactSpace G.carrier] in
-/-- The blocks of the determining set of the localised sequence of the first link lie in the cells
-of `T^{(n)}`: a union of cells contains the point of a block iff it contains one of its sites. -/
-theorem bc_firstSetting_mem_iff {𝔟 : BoundaryParams C G} {Y₃ T : Finset (Site C.size)}
-    (hT : (C.cells n ℓ.ord_le).IsUnion T) {x : Site C.size} :
-    bc (h𝒳.firstSetting 𝔟 hL Y₃).D'.toDomSeq x ∈ T ↔ x ∈ T :=
-  DomainSeq.bc_toDomSeq_mem_iff ℓ.ord_le hT <| DomainSeq.sc_le_of_notMem <| by
-    rw [firstSetting_D', newSeqOn, DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self]
-    exact notMem_empty _
 
 omit [NeZero N] in
 /-- **`hd⁻¹ = e'h₀` with `e'` near `1`** (Core, the proof of `prop:first-configuration`), for the
@@ -430,7 +403,10 @@ a reference field with a constant `t ≤ ϑ₁` as in `Label.AreSmallOld.IsFirst
 cut-off `χ` there are the maps `𝔶`, `g` of `lem:collar-flow` and `𝒜`, `E`, `υ` of `lem:chain-link`
 such that for every `ε > 0` with `eq:box-general-smallness` and all data with
 `Label.AreSmallOld.IsFirstArgument` the first configuration is defined and `eq:first-configuration`
-holds, with the field `𝔶₃` and the transformation `k₃` of the two lemmata.
+holds, with the field `𝔶₃` and the transformation `k₃` of the two lemmata.  These are holomorphic in
+the parameters on which `W₀`, `𝔄` and `𝐇₃` depend holomorphically, and have values in `𝔤` and in `G`
+for real data (`Label.AreSmallOld.IsFirstConfigMap`; Core, the last sentence of
+`prop:second-configuration`).
 
 The bound of the function `E°` is `6400B₈M^pε` with `p = 7`, and with `p = 6` if the isometries
 `R_X` are trivial; the Core has `4B₈M⁶ε`. -/
@@ -459,10 +435,15 @@ theorem IsFreeDataConstants.exists_isFirstConfig {c₉ B₈ : ℝ}
         (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).IsChainLinkMap n
           ((C.pi n ℓ.ord_le).unionSites Y) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ Cl
             (SupportField.restrict _ Z.base) Zr χ 𝒜 E υ ∧
+        h𝒳.IsFirstConfigMap hL 𝔫 Y
+          (h𝒳.IsFirstAdmissible hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y z Zr Z hr c₉ B₈ ρ B₆ C₃ t ε ϑ₁)
+          (fun B 𝔄 H₃ ↦ y (ℓ.firstFlowArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z 𝒜 E B 𝔄 H₃))
+          (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜 E υ g) ∧
         ∀ (τ₀ : ℝ) (B : FlowBase N C.toScales) (𝔄 A' : Form1 N C.size) (A : ℓ.ChainArguments N),
         h𝒳.IsFirstArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y z Zr Z hr c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₁ B
           𝔄 A' A →
         ∀ p : ℕ, (p = 7 ∨ p = 6 ∧ ∀ X ∈ 𝒳, X ⊆ Y → R X = 1) →
+        ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z A.config ∧
         ℓ.IsFirstBoxes P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z Z A.config
           (6400 * B₈ * (C.M : ℝ) ^ p * ε) (12800 * B₈ * (C.M : ℝ) ^ 7 * ε) h₀ ∧
         h𝒳.IsFirstConfig hL 𝔫 ν Y Z Wp Cfl Cl (6400 * B₈ * (C.M : ℝ) ^ p * ε) B 𝔄 A
@@ -470,10 +451,11 @@ theorem IsFreeDataConstants.exists_isFirstConfig {c₉ B₈ : ℝ}
           (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜 E υ g B 𝔄 A.form₃) := by
   obtain ⟨c₁, hc₁, C₃, hC₃, H₁⟩ := hc.exists_isMoveOn_and_matchedBoxData_eq
   obtain ⟨c₂, hc₂, H₂⟩ := hc.exists_boxPairTransform
+  obtain ⟨c₃, hc₃, H₃⟩ := hc.exists_isBoxFieldDefined
   have hB₈ := hc.one_le
   refine ⟨min (min ϑ ϑf) (min ϑcol (min c₁ 1)), by
     have := hfl.pos; have := hl.pos; have := hl.pos_f; positivity,
-    min c₁ c₂, by positivity, C₃, hC₃, ?_⟩
+    min c₁ (min c₂ c₃), by positivity, C₃, hC₃, ?_⟩
   intro C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y Wp hn hYc hY hYp ε hε h16 h5 R ρ B₆ t z Zr Z ht hZ χ hχ
   simp only [le_min_iff] at ht h16 h5
   have hYd : (C.pi n ℓ.ord_le).unionSites Y ∈ (C.pi n ℓ.ord_le).domainSites := ⟨Y, hYc, rfl⟩
@@ -484,9 +466,28 @@ theorem IsFreeDataConstants.exists_isFirstConfig {c₉ B₈ : ℝ}
   -- the transformations of the boxes at the reference field
   have hbox := fun X (hX : X ∈ 𝒳) (hXY : X ⊆ Y) (h : C.PlaqSmallOn n ℓ.ord_le
       ((C.pi n ℓ.ord_le).unionSites X) ε (fieldAverage C.toScales hr n ℓ.ord_le Z.base)) ↦
-    H₂ C 𝔫 h𝔫 hM₂ n ℓ P X (h𝒳 X hX) ε hε h16.2 h5.2 _ h (R X) ρ B₆
+    H₂ C 𝔫 h𝔫 hM₂ n ℓ P X (h𝒳 X hX) ε hε h16.2.1 h5.2.1 _ h (R X) ρ B₆
   choose! Y₀ h₀ hbox using hbox
-  refine ⟨y, g, 𝒜, E, υ, h₀, hyg, hAE, fun τ₀ B 𝔄 A' A hA p hp ↦ ?_⟩
+  suffices key : ∀ (τ₀ : ℝ) (B : FlowBase N C.toScales) (𝔄 A' : Form1 N C.size)
+      (A : ℓ.ChainArguments N), h𝒳.IsFirstArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y z Zr Z hr c₉
+        B₈ ρ B₆ C₃ t τ₀ ε (min (min ϑ ϑf) (min ϑcol (min c₁ 1))) B 𝔄 A' A →
+      ∀ p : ℕ, (p = 7 ∨ p = 6 ∧ ∀ X ∈ 𝒳, X ⊆ Y → R X = 1) →
+      (∃ τ₀ ≤ ϑ, (h𝒳.firstSetting 𝔫.toBoundaryParams hL
+          ((C.pi n ℓ.ord_le).unionSites Y)).IsLinkArgument n ((C.pi n ℓ.ord_le).unionSites Y)
+            𝔫.cubeTest.hG ν (SupportField.restrict _ Z.base) Zr τ₀ ϑ
+              (ℓ.firstLinkArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z B 𝔄 A.form₃)) ∧
+      ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z A.config ∧
+      ℓ.IsFirstBoxes P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z Z A.config
+        (6400 * B₈ * (C.M : ℝ) ^ p * ε) (12800 * B₈ * (C.M : ℝ) ^ 7 * ε) h₀ ∧
+      h𝒳.IsFirstConfig hL 𝔫 ν Y Z Wp Cfl Cl (6400 * B₈ * (C.M : ℝ) ^ p * ε) B 𝔄 A
+        (y (ℓ.firstFlowArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z 𝒜 E B 𝔄 A.form₃))
+        (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜 E υ g B 𝔄 A.form₃) from
+    ⟨y, g, 𝒜, E, υ, h₀, hyg, hAE, Label.AreSmallOld.isFirstConfigMap hY hyg hAE
+      fun B 𝔄 H₃ ⟨τ₀, A', A, hH, hA⟩ ↦ by
+        obtain ⟨h₁, h₂, -⟩ := key τ₀ B 𝔄 A' A hA 7 (.inl rfl)
+        exact ⟨hH ▸ h₁, hA.config_eq ▸ h₂⟩,
+      fun τ₀ B 𝔄 A' A hA p hp ↦ (key τ₀ B 𝔄 A' A hA p hp).2⟩
+  intro τ₀ B 𝔄 A' A hA p hp
   replace hbox := fun X hX hXY ↦ hbox X hX hXY (hA.isBoxArgument.plaq X hX hXY)
   obtain ⟨m, hm, hle⟩ := hA.exists_le
   simp only [le_min_iff] at hle
@@ -515,7 +516,7 @@ theorem IsFreeDataConstants.exists_isFirstConfig {c₉ B₈ : ℝ}
   have hB : ℓ.IsFirstBoxes P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z Z A.config
       (6400 * B₈ * (C.M : ℝ) ^ p * ε) (12800 * B₈ * (C.M : ℝ) ^ 7 * ε) h₀ := by
     refine ⟨fun X hX hXY ↦ (hbox X hX hXY).2.1, fun X hX hXY ↦ ⟨Y₀ X, fun b hb ↦ ?_, fun b hb ↦ ?_⟩,
-      fun X hX hXY b hb ↦ (H X hX hXY).2 p (by omega) (fun h ↦ ?_) n ℓ.ord_le le_rfl b hb,
+      fun X hX hXY b hb ↦ (H X hX hXY).2.2 p (by omega) (fun h ↦ ?_) n ℓ.ord_le le_rfl b hb,
       fun X hX hXY x ↦ ?_⟩
     · obtain ⟨B, hB, hBn, hBe⟩ := (hbox X hX hXY).1 b hb
       refine ⟨B, G.lie_subset_lieC hB, hBn.trans ?_, hBe.trans
@@ -528,14 +529,27 @@ theorem IsFreeDataConstants.exists_isFirstConfig {c₉ B₈ : ℝ}
     · exact (hp.resolve_left (by omega)).2 X hX hXY
     · rw [hA.isBoxArgument.centre_eq X hX hXY]
       exact (hbox X hX hXY).2.2.2 _ (H X hX hXY).1 x
+  have hD : ℓ.AreBoxFieldsDefined P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z A.config :=
+    { isAverageDefined := fun X hX hXY ↦ (H X hX hXY).2.1
+      average_mem := fun X hX hXY b hb ↦ sup_comm G.complexified _ ▸ (H X hX hXY).1.mem_sup hb
+      isBoxFieldDefined := fun X hX hXY ↦ by
+        rw [hA.isBoxArgument.centre_eq X hX hXY]
+        exact H₃ C 𝔫 h𝔫 hM₂ n ℓ P X (h𝒳 X hX) ε hε h16.2.2 h5.2.2 _
+          (hA.isBoxArgument.plaq X hX hXY) (R X) ρ B₆ _ (H X hX hXY).1
+      norm_sub_one_lt := fun X hX hXY b hb ↦ by
+        obtain ⟨E, -, -, hE, hEe⟩ := hB.exponent X hX hXY b hb
+        rw [hEe, mul_inv_cancel_right]
+        exact norm_exp_sub_one_lt_one (by rwa [norm_I_smul]) }
   choose! Y₁ hY₁ using hB.centre
   have hcentre := h𝒳.isLinkCentre_firstLink hY hl.pos_f.le hZ.isRegularCentre hZ.radius_le
     hZ.bound_eq (Y₀ := Y₁) (h₀ := h₀) (fun X hX hXY ↦
         (hY₁ X hX hXY).1.mono subset_rfl (by linarith))
       hB.eq_one
       fun X hX hXY ↦ (hY₁ X hX hXY).2
-  exact ⟨hB, hA.isFirstConfig hY hYp hfl.nonneg hyg hAE hcentre (by positivity) hB.exponent
-    (by positivity) (by linarith) hB.transform hm (by linarith) (by linarith)⟩
+  exact ⟨⟨τ₀, by linarith, (Label.AreSmallOld.isLinkArgument_firstLinkArgument hY hA (by positivity)
+    hB.exponent hm).mono (by linarith)⟩, hD, hB,
+    hA.isFirstConfig hY hYp hfl.nonneg hyg hAE hcentre (by positivity) hB.exponent (by positivity)
+      (by linarith) hB.transform hm (by linarith) (by linarith)⟩
 
 end MinimiserConstants
 
