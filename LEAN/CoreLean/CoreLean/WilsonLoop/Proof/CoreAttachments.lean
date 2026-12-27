@@ -973,6 +973,11 @@ theorem coreAttachments : True := by
   have _ := @Label.IsSmallOld.wilsonCount_bodyDomain_le
   -- the plaquettes of `χ_in`, for the count of the inner part in (B1)(ii)
   have _ := @Label.mem_wilsonInnerSites_of_wilsonInnerWeight_ne_zero
+  -- the averages and the minimiser in the axial gauge at unitary data (def:average,
+  -- thm:background-field)
+  have _ := @Scales.IsAverageDefined.mem_unitaryGroup
+  have _ := @DomainSeq.IsComplexAxialMinimiserDefined.complexAxialMinimiser_mem
+  have _ := @_root_.CoreLean.GaugeGroup.mem_carrier_of_mem_sup_of_mem_unitaryGroup
   trivial
 
 end CoreLean.WilsonLoop
