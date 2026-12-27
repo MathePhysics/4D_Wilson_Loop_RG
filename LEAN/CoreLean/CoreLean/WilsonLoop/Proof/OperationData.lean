@@ -2,6 +2,8 @@ module
 
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
 public import CoreLean.WilsonLoop.Core.StageChainBonds
+public import CoreLean.WilsonLoop.Core.StageMapMeasurability
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariablesChain
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariablesJacobian
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
@@ -177,6 +179,15 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData ù
   have _ := @Label.IsSmallOld.stageFineBonds_oldOrder_subset_bondsMeeting_Œ©
   have _ := @Label.IsSmallOld.slabBonds_eq
   have _ := @Label.IsSmallOld.slabBonds_subset_stageCoarseBonds
+  -- The stages compose: a chain of changes of variables, each a change of variables of some of
+  -- finitely many variables, measurable in the others (the fixed fields of the stage).
+  have _ := @MeasureTheory.Measure.isChangeOfVariables_chain.{0}
+  have _ := @MeasureTheory.Measure.isChangeOfVariables_piFinset.{0, 0}
+  have _ := @MeasureTheory.Measure.injOn_piFinset.{0, 0}
+  have _ := @MeasurableSet.image_prodMk_of_injOn.{0, 0, 0}
+  have _ := @MinimiserConstants.IsStageNumbers.measurable_stageMap_comp.{0}
+  have _ := @MinimiserConstants.IsStageNumbers.measurable_stageDensity_comp.{0}
+  have _ := @Label.IsSmallOld.measurableSet_stageCoordinateDomain_uncurry
   -- The density `J(W, g_j B_j) g_j^{d #D*_j}` of `eq:stage-jacobian` in the coordinates `B_j`: the
   -- change of variables formula of Mathlib on a set where the map is injective and differentiable.
   have _ := @MeasureTheory.Measure.isChangeOfVariables_of_hasFDerivWithinAt.{0}

@@ -554,21 +554,25 @@ theorem measurable_stageFactor (m : ℕ) (hm : P.oldOrder n + m < n) :
   exact measurableSet_isRegularData 𝔫.cubeTest.hr _ _
     (fun i ↦ (hX.measurable_stageLocalData hL 𝔫 (m + 1) i).comp hnext) _
 
-/-- **`V^{(j)}_X` is a Borel function of the data `V^{(m)}`.** -/
-theorem measurable_stageReferenceField (m : ℕ) (hm : P.oldOrder n + m < n) :
-    Measurable (hX.stageReferenceField hL 𝔫 m hm) := by
-  have hnext := measurable_stageNext (ℓ := ℓ) (P := P.toOperationParams) (X := X)
-    (hr := 𝔫.cubeTest.hr) (P.oldOrder n + m) hm
-  have hbg : Measurable fun W : Data G C.toScales ↦ (hX.stageLocalData hL 𝔫 (m + 1)
-      (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm W)).background :=
-    (GField.continuous_cast _).measurable.comp
-      ((hX.measurable_stageLocalData hL 𝔫 (m + 1) 0).comp hnext)
-  have hU : Measurable fun W : Data G C.toScales ↦ hX.stageMinimiser hL 𝔫 (m + 1)
-      (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm W) :=
-    (hX.measurable_stageMinimiser hL 𝔫 (m + 1)).comp hnext
-  have hE := SupportField.continuous_extend_prod.measurable.comp (hbg.prodMk hU)
+/-- **The averages of `U^{(m)}_{n,X}`, continued by the datum `V₀`, are a Borel function of the
+data `W`**: the field `V^{(j)}_X` as a function of the data `W = V^{(m)}`
+(`stageEvaluationField`). -/
+theorem measurable_fieldAverage_extend_stageMinimiser (m i : ℕ) (hi : i ≤ C.k) :
+    Measurable fun W : Data G C.toScales ↦ fieldAverage C.toScales 𝔫.cubeTest.hr i hi
+      ((hX.stageMinimiser hL 𝔫 m W).extend (hX.stageLocalData hL 𝔫 m W).background) := by
+  have hbg : Measurable fun W : Data G C.toScales ↦ (hX.stageLocalData hL 𝔫 m W).background :=
+    (GField.continuous_cast _).measurable.comp (hX.measurable_stageLocalData hL 𝔫 m 0)
+  have hE := SupportField.continuous_extend_prod.measurable.comp
+    (hbg.prodMk (hX.measurable_stageMinimiser hL 𝔫 m))
   exact (measurable_averagePow G 𝔫.cubeTest.hr C.L _).comp
     ((GField.continuous_cast _).measurable.comp hE)
+
+/-- **`V^{(j)}_X` is a Borel function of the data `V^{(m)}`.** -/
+theorem measurable_stageReferenceField (m : ℕ) (hm : P.oldOrder n + m < n) :
+    Measurable (hX.stageReferenceField hL 𝔫 m hm) :=
+  (hX.measurable_fieldAverage_extend_stageMinimiser hL 𝔫 (m + 1) _ _).comp
+    (measurable_stageNext (ℓ := ℓ) (P := P.toOperationParams) (X := X) (hr := 𝔫.cubeTest.hr)
+      (P.oldOrder n + m) hm)
 
 /-- **`f'_j` is a Borel function of the data `V^{(m)}`.** -/
 theorem measurable_stageDeviation (m : ℕ) (hm : P.oldOrder n + m < n) :
