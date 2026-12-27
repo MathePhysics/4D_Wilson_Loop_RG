@@ -658,6 +658,7 @@ public import CoreLean.WilsonLoop.Core.FieldSize
 public import CoreLean.WilsonLoop.Core.Filling
 public import CoreLean.WilsonLoop.Core.FineBlochFamilies
 public import CoreLean.WilsonLoop.Core.FineBondBlochFamily
+public import CoreLean.WilsonLoop.Core.FineDataAverages
 public import CoreLean.WilsonLoop.Core.FineLiftCritical
 public import CoreLean.WilsonLoop.Core.FineMinimiser
 public import CoreLean.WilsonLoop.Core.FineMinimiserCritical

@@ -19,6 +19,8 @@ other than the central bond `b_0`, then they are within `C δ` of each other on 
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.norm_blockAverage_mul_inv_sub_one_le_of_avgLoopsAt`: the averages of two
+  fields whose loops and whose bonds are near each other.
 * `CoreLean.WilsonLoop.exists_norm_blockAverage_mul_inv_sub_one_le`: the averages of two close
   fields.
 * `CoreLean.WilsonLoop.exists_norm_unitCentralBond_sub_one_le_of_blockAverage_eq`: the central bond
@@ -180,6 +182,45 @@ theorem _root_.CoreLean.Config.AvgLoopsAt.of_close {n : ℕ} [NeZero (L * n)] (h
     ((add_le_add (norm_hol_lpathZ_sub_le_of_blockPair hL hn hδ hd x Γ Γ') (hR x Γ Γ')).trans_eq
       (add_comm _ _))
 
+/-- **The averages of two fields from their loops and bonds** (Core, `def:average`): let the loops
+of `c` for both fields lie in the ball of radius `r_G`, on which the logarithm has the Lipschitz
+constant `K`, let corresponding loops be within `ε` of each other, and let the fields be within `δ`
+of each other on the bonds of the two blocks of `c`.  Then `‖M(V)(c) M(R)(c)⁻¹ - 1‖ ≤ K ε + L δ`.
+The factor of `δ` is the length of the straight path of `c`. -/
+theorem norm_blockAverage_mul_inv_sub_one_le_of_avgLoopsAt (hr : G.IsLogRadius r) {K : NNReal}
+    (hK : LipschitzOnWith K (LogM (N := N)) (Metric.closedBall 1 r)) (hL : Odd L) {n : ℕ}
+    [NeZero (L * n)] (hn : 2 ≤ n) {μ : Fin 4} {y : Site n} {V R : GField G (L * n)} {ε δ : ℝ}
+    (hε : 0 ≤ ε) (hV : V.toConfig.AvgLoopsAt r L μ y) (hR : R.toConfig.AvgLoopsAt r L μ y)
+    (hl : ∀ (x : Pts (L / 2)) (Γ Γ' : Ords (offP (L / 2) x)),
+      ‖((V.toConfig.hol (lpathZ (scaleSite L y) μ (L : ℤ) (offP (L / 2)) (ordG (L / 2)) x Γ Γ') :
+          GLN) : Mat) -
+        R.toConfig.hol (lpathZ (scaleSite L y) μ (L : ℤ) (offP (L / 2)) (ordG (L / 2)) x Γ Γ')‖ ≤ ε)
+    (hd : ∀ b ∈ Form1.bondsIn (blockPair L μ y),
+      ‖(((V b.1 b.2 * (R b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ δ) :
+    ‖(((blockAverage G hr L V μ y * (blockAverage G hr L R μ y)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤
+      K * ε + L * δ := by
+  have hstr : ‖((V.toConfig.hol (segZ μ (scaleSite L y) (L : ℤ)) *
+      (R.toConfig.hol (segZ μ (scaleSite L y) (L : ℤ)))⁻¹ : GLN) : Mat) - 1‖ ≤ L * δ := by
+    have h := norm_hol_mul_inv_sub_one_le_of_blockPair hd (segZ μ (scaleSite L y) (L : ℤ))
+      (blockPair_of_mem_blockPaths hL hn μ y 0).2.2.2
+    rwa [length_segZ, Int.natAbs_natCast] at h
+  exact norm_avg_mul_inv_sub_one_le G.lieInput_of_compactSpace hr hK (δ := ε) (δ' := L * δ)
+    (g := fun x Γ ↦ V.toConfig.hol (stair (scaleSite L y) (offP (L / 2) x) (ordG (L / 2) x Γ) 0))
+    (h := fun x ↦ V.toConfig.hol (segZ μ (ofs (scaleSite L y) (offP (L / 2) x)) (L : ℤ)))
+    (g' := fun x Γ ↦ V.toConfig.hol (stair (ofs (scaleSite L y) (Pi.single μ (L : ℤ)))
+      (offP (L / 2) x) (ordG (L / 2) x Γ) 0))
+    (k := V.toConfig.hol (segZ μ (scaleSite L y) (L : ℤ)))
+    (g₂ := fun x Γ ↦ R.toConfig.hol (stair (scaleSite L y) (offP (L / 2) x) (ordG (L / 2) x Γ) 0))
+    (h₂ := fun x ↦ R.toConfig.hol (segZ μ (ofs (scaleSite L y) (offP (L / 2) x)) (L : ℤ)))
+    (g₂' := fun x Γ ↦ R.toConfig.hol (stair (ofs (scaleSite L y) (Pi.single μ (L : ℤ)))
+      (offP (L / 2) x) (ordG (L / 2) x Γ) 0))
+    (k₂ := R.toConfig.hol (segZ μ (scaleSite L y) (L : ℤ)))
+    (fun x Γ Γ' ↦ by rw [loop_eq_holZ]; exact V.isGField_toConfig.hol_mem _)
+    (fun x Γ Γ' ↦ by rw [loop_eq_holZ]; exact R.isGField_toConfig.hol_mem _)
+    (fun x Γ Γ' ↦ by rw [loop_eq_holZ]; exact hV x Γ Γ')
+    (fun x Γ Γ' ↦ by rw [loop_eq_holZ]; exact hR x Γ Γ') hε
+    (fun x Γ Γ' ↦ by rw [loop_eq_holZ, loop_eq_holZ]; exact hl x Γ Γ') hstr
+
 /-- **The averages of two close fields** (Core `prop:relative-average-order`(vi) for one step):
 for odd `L` there are numbers `c₀ > 0` and `C`, which depend on `L`, `G` and `r_G` only, such that
 for a bond `c` of the coarse lattice and gauge fields `V`, `R` with `‖V(b) R(b)⁻¹ - 1‖ ≤ δ ≤ c₀` on
@@ -199,35 +240,13 @@ theorem exists_norm_blockAverage_mul_inv_sub_one_le (hr : G.IsLogRadius r) (hL :
   intro n _ hn μ y V R δ hδ₀ hδ hd hR
   have hcr : r / (1 + 6 * L) * (1 + 6 * (L : ℝ)) = r := div_mul_cancel₀ _ (by positivity)
   have hcr' : r / (1 + 6 * L) ≤ r := div_le_self hr₀.le (by linarith [Nat.cast_nonneg (α := ℝ) L])
-  have hstr : ‖((V.toConfig.hol (segZ μ (scaleSite L y) (L : ℤ)) *
-      (R.toConfig.hol (segZ μ (scaleSite L y) (L : ℤ)))⁻¹ : GLN) : Mat) - 1‖ ≤ L * δ := by
-    have h := norm_hol_mul_inv_sub_one_le_of_blockPair hd (segZ μ (scaleSite L y) (L : ℤ))
-      (blockPair_of_mem_blockPaths hL hn μ y 0).2.2.2
-    rwa [length_segZ, Int.natAbs_natCast] at h
   have hbV : V.toConfig.AvgLoopsAt r L μ y := fun x Γ Γ' ↦
     (hR.of_close hL hn hδ₀ hd x Γ Γ').trans <| by
       have : 6 * (L : ℝ) * δ ≤ 6 * L * (r / (1 + 6 * L)) := by gcongr
       linarith
-  have h := norm_avg_mul_inv_sub_one_le G.lieInput_of_compactSpace hr hK (δ := 6 * L * δ)
-    (δ' := L * δ)
-    (g := fun x Γ ↦ V.toConfig.hol (stair (scaleSite L y) (offP (L / 2) x) (ordG (L / 2) x Γ) 0))
-    (h := fun x ↦ V.toConfig.hol (segZ μ (ofs (scaleSite L y) (offP (L / 2) x)) (L : ℤ)))
-    (g' := fun x Γ ↦ V.toConfig.hol (stair (ofs (scaleSite L y) (Pi.single μ (L : ℤ)))
-      (offP (L / 2) x) (ordG (L / 2) x Γ) 0))
-    (k := V.toConfig.hol (segZ μ (scaleSite L y) (L : ℤ)))
-    (g₂ := fun x Γ ↦ R.toConfig.hol (stair (scaleSite L y) (offP (L / 2) x) (ordG (L / 2) x Γ) 0))
-    (h₂ := fun x ↦ R.toConfig.hol (segZ μ (ofs (scaleSite L y) (offP (L / 2) x)) (L : ℤ)))
-    (g₂' := fun x Γ ↦ R.toConfig.hol (stair (ofs (scaleSite L y) (Pi.single μ (L : ℤ)))
-      (offP (L / 2) x) (ordG (L / 2) x Γ) 0))
-    (k₂ := R.toConfig.hol (segZ μ (scaleSite L y) (L : ℤ)))
-    (fun x Γ Γ' ↦ by rw [loop_eq_holZ]; exact V.isGField_toConfig.hol_mem _)
-    (fun x Γ Γ' ↦ by rw [loop_eq_holZ]; exact R.isGField_toConfig.hol_mem _)
-    (fun x Γ Γ' ↦ by rw [loop_eq_holZ]; exact hbV x Γ Γ')
-    (fun x Γ Γ' ↦ by rw [loop_eq_holZ]; exact (hR x Γ Γ').trans hcr') (by positivity)
-    (fun x Γ Γ' ↦ by
-      rw [loop_eq_holZ, loop_eq_holZ]
-      exact norm_hol_lpathZ_sub_le_of_blockPair hL hn hδ₀ hd x Γ Γ') hstr
-  exact h.trans_eq (by ring)
+  exact (norm_blockAverage_mul_inv_sub_one_le_of_avgLoopsAt hr hK hL hn (by positivity) hbV
+    (fun x Γ Γ' ↦ (hR x Γ Γ').trans hcr')
+    (norm_hol_lpathZ_sub_le_of_blockPair hL hn hδ₀ hd) hd).trans_eq (by ring)
 
 /-- **The central bond of two close fields with the same average** (Core, `lem:old-tests`(i),
 `eq:old-tests-central`): for odd `L` there are numbers `c₀ > 0` and `C`, which depend on `L`, `G`

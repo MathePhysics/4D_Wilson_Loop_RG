@@ -213,6 +213,27 @@ theorem norm_bondRows_boxPairReferenceAt_lt (H : ℓ.IsBoxPairCentreAt P X 𝔫 
   rw [bondDeviation_eq_ofReal, ENNReal.ofReal_lt_one] at hdev
   exact ⟨hdev, hlog⟩
 
+omit [NeZero N] [CompactSpace G.carrier] hX in
+/-- **`X^{∼-1}` lies in the domains `Ω_i(X)`, `i ≤ n`, of the minimal sequence of `X`** (Core, the
+last sentence of the proof of `lem:label-data-background`, the remark after `def:minimal-sequence`),
+for `M₁ ≤ M_c` and `M ≥ L² M_c`: its points are at the distance `M a_n` from the complement of
+`X`. -/
+theorem componentInterior_subset_minimalDomain (hL : 28 ≤ C.L) {eMc M₁ : ℕ}
+    (hM₁ : M₁ ≤ C.L ^ eMc) (heMc : eMc + 2 ≤ C.eM) {i : ℕ} (hin : i ≤ n) :
+    ℓ.componentInterior X ⊆
+      minimalDomain C.toScales eMc M₁ ((C.pi n ℓ.ord_le).unionSites X) i := fun x hx ↦ by
+  have hmT := C.eM_le_mT
+  have hnk := ℓ.ord_le
+  refine mem_minimalDomain_of_distGE (by omega) ?_
+  have hd := CubeGrid.distGE_unionSites_shrink (g := C.pi n ℓ.ord_le) X 1
+  rw [C.pi_side, one_mul] at hd
+  refine hd.symm.mono ((minimalDepth_le_two_mul hM₁ i).trans ?_) Subset.rfl
+    (singleton_subset_iff.2 hx)
+  refine Nat.mul_le_mul ?_ (Nat.pow_le_pow_right C.L_pos (by omega))
+  calc 2 * (27 + C.L) * C.L ^ eMc ≤ C.L ^ 2 * C.L ^ eMc := Nat.mul_le_mul_right _ (by nlinarith)
+    _ = C.L ^ (eMc + 2) := by ring
+    _ ≤ C.M := Nat.pow_le_pow_right C.L_pos heMc
+
 variable (𝔫) in
 omit [NeZero N] [CompactSpace G.carrier] in
 /-- **The layers of `𝒮^X_0` are those of the label on `X^{∼-1}`** (Core, the last sentence of the
@@ -232,20 +253,8 @@ theorem mem_layerBonds_stageLocalSeq_zero {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 
   have hcell (x : Site C.size) (hx : x ∈ ℓ.componentInterior X) :
       x ∈ minimalΩ C.toScales 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁
         ((C.pi n ℓ.ord_le).unionSites X) n i := by
-    have he := 𝔫.eMc_add_two_le
-    have hmT := C.eM_le_mT
-    have hnk := ℓ.ord_le
     rw [minimalΩ_of_le hin]
-    refine mem_minimalDomain_of_distGE (by omega) ?_
-    have hd := CubeGrid.distGE_unionSites_shrink (g := C.pi n ℓ.ord_le) X 1
-    rw [C.pi_side, one_mul] at hd
-    refine hd.symm.mono ((minimalDepth_le_two_mul 𝔫.M₁_le i).trans ?_) Subset.rfl
-      (singleton_subset_iff.2 hx)
-    refine Nat.mul_le_mul ?_ (Nat.pow_le_pow_right C.L_pos (by omega))
-    calc 2 * (27 + C.L) * C.L ^ 𝔫.cubeTest.eMc ≤ C.L ^ 2 * C.L ^ 𝔫.cubeTest.eMc :=
-          Nat.mul_le_mul_right _ (by nlinarith)
-      _ = C.L ^ (𝔫.cubeTest.eMc + 2) := by ring
-      _ ≤ C.M := Nat.pow_le_pow_right C.L_pos he
+    exact componentInterior_subset_minimalDomain hL 𝔫.M₁_le 𝔫.eMc_add_two_le hin hx
   obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbX
   exact ⟨hb.1.imp (⟨·, hcell _ h₁⟩) (⟨·, hcell _ h₂⟩), fun h ↦ hb.2.1 h.1, fun h ↦ hb.2.2 h.1⟩
 
