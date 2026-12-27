@@ -2395,6 +2395,7 @@ public import CoreLean.WilsonLoop.Core.UnitAverageTrivial
 public import CoreLean.WilsonLoop.Core.UnitBondGamma
 public import CoreLean.WilsonLoop.Core.UnitBondGammaTranslation
 public import CoreLean.WilsonLoop.Core.UnitBondProjOne
+public import CoreLean.WilsonLoop.Core.UnitBprime
 public import CoreLean.WilsonLoop.Core.UnitCentralMapAnalytic
 public import CoreLean.WilsonLoop.Core.UnitCentralMapStencil
 public import CoreLean.WilsonLoop.Core.UnitChartLatticeSymm

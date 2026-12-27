@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.LinearisedFormBridge
 public import CoreLean.WilsonLoop.Core.StepActionChange
+public import CoreLean.WilsonLoop.Core.UnitBprime
 
 /-!
 # Upstream's moved field of a step on the blocks where the reference fields agree
@@ -24,7 +25,6 @@ which the two reference configurations do, in particular on the blocks `B(L y)` 
 ## Main statements
 
 * `CoreLean.WilsonLoop.IsCoordinateSetting.congr_config`,
-  `CoreLean.WilsonLoop.unitLinearising_congr_config`,
   `CoreLean.WilsonLoop.linearisedForm_congr_config`: a setting of the coordinates and the form
   `B'_W` read the reference configuration on the blocks `B¹(c)`, `c ∈ 𝖼'`, only.
 * `CoreLean.RetainedUnit.CoordSetting.cast_Bprime_eq_linearisedForm_of_eqOn`: upstream's
@@ -98,30 +98,15 @@ theorem IsCoordinateSetting.congr_config {F : Config N (L * m)}
     obtain ⟨u, A, H⟩ := h.near c hc
     exact ⟨u, A, H.congr_config fun σ w hw hw' ↦ (hV c hc σ w hw hw').symm⟩
 
-variable (hL : Odd L) (hm : 2 ≤ m) {cs : Finset (Fin 4 × Site m)}
-  (hV : ∀ c ∈ cs, ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) →
-    V σ w = V' σ w)
-include hL hm hV
-
-/-- **The linearising transformation reads the configuration on the blocks `B¹(c)`, `c ∈ cs`,
-only** (Core, `prop:unit-linearising`(ii)): `h` and `D̃(B)(c)` do (`unitH_congr_config`,
-`unitD_apply_congr_config`). -/
-theorem unitLinearising_congr_config (B : Form1 N (L * m)) :
-    unitLinearising r L V cs B = unitLinearising r L V' cs B := by
-  rw [unitLinearising_apply, unitLinearising_apply, unitH_congr_config hL hm hV]
-  exact congrArg (B - ·) (unitH_congr fun c hc ↦ unitD_apply_congr_config hL hm (hV c hc) B)
-
-omit hV in
 /-- **`B'_W(B̃)` reads the reference configuration on the blocks `B¹(c)`, `c ∈ 𝖼'`, only** (Core,
-`eq:fluctuation-coordinates`, `def:unit-average`(iii), `prop:unit-linearising`(ii)): so do `C_W`
-(`unitProj_congr_config`) and the linearising transformation (`unitLinearising_congr_config`). -/
-theorem linearisedForm_congr_config {hG : G.LieInput}
+`eq:fluctuation-coordinates`, `def:unit-average`(iii), `prop:unit-linearising`(ii)): so does `B'`
+(`unitBprime_congr_config`). -/
+theorem linearisedForm_congr_config {hG : G.LieInput} (hL : Odd L) (hm : 2 ≤ m)
     (hV : ∀ c ∈ S.coarse, ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) →
       V σ w = V' σ w)
     (B : S.starBonds → LieSpace hG) :
     linearisedForm hG r L S V B = linearisedForm hG r L S V' B := by
-  rw [linearisedForm, linearisedForm, unitProj_congr_config hL hm hV,
-    unitLinearising_congr_config hL hm hV]
+  rw [linearisedForm_eq_unitBprime, linearisedForm_eq_unitBprime, unitBprime_congr_config hL hm hV]
 
 end Locality
 
