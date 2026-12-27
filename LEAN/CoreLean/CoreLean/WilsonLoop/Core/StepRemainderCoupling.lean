@@ -134,7 +134,8 @@ follows from analyticity along the same data and fields at couplings one and two
 
 This interpolation is an analytic tool for the proof of Core `prop:coupling-continuity`,
 which asserts continuity over a metric space of systems with continuous `g` and `β_j`
-(`thm:small-field-step`(v), tools T1 and T2). Interpolation in `g⁻²` gives analyticity
+and is proved with `thm:small-field-step`(v) and tools T1, T2.
+Interpolation in `g⁻²` gives analyticity
 in the finite parameter `(g₀,…,gₙ, β₁,…,βₙ)` before composition with the continuous
 map from histories. -/
 theorem analyticAt_torusRemainder_inv_smul_of_one_two
@@ -166,9 +167,10 @@ variable [NeZero N] [NeZero R] {n : ℕ} {hnk : n ≤ S.k} {t : ℕ → ℝ}
 the data and the physical field (Core `eq:fluctuation-weight`). We scale the second
 coordinate by the inverse coupling before applying the chain's remainder theorem.
 
-This is an analytic tool for Core `prop:coupling-continuity`, whose conclusion is
+This is an analytic tool for Core `prop:coupling-continuity`, which asserts
 continuity over a metric space of systems with continuous `g` and `β_j`
-(`thm:small-field-step`(v), tools T1 and T2). We use it at the two fixed couplings
+and is proved with `thm:small-field-step`(v) and tools T1, T2.
+We use it at the two fixed couplings
 to obtain analyticity in `(g₀,…,gₙ, β₁,…,βₙ)`, then compose with the continuous map
 from histories to this finite list. -/
 theorem analyticAt_torusRemainder_inv_smul {c : ℕ → ℝ}
@@ -196,7 +198,8 @@ Only positivity at the base point is needed.
 
 This analytic tool for the proof of Core `prop:coupling-continuity` applies to the finite
 parameter `(g₀,…,gₙ, β₁,…,βₙ)`. The proposition asserts continuity over a metric space of
-systems with continuous `g` and `β_j` (`thm:small-field-step`(v), tools T1 and T2).
+systems with continuous `g` and `β_j`
+and is proved with `thm:small-field-step`(v) and tools T1, T2.
 The passage to histories is by composition with their continuous map to the parameter. -/
 theorem analyticAt_torusRemainder_coupling
     (h₁ : IsOldActionAnalyticChain.{u} hr hG S e he R a₀v a₁v n hnk (fun _ ↦ 1) t 𝒰 𝒲)

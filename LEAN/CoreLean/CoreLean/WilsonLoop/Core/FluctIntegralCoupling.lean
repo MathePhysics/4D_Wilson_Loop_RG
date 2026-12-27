@@ -112,7 +112,8 @@ are required only at `p₀`.
 
 This is an analytic tool for the proof of Core `prop:coupling-continuity`. The proposition
 asserts continuity over a metric space of systems with continuous `g` and `β_j`
-(`thm:small-field-step`(v), tools T1 and T2). For [WL] `prop:coefficients`(ii) the old action
+and is proved with `thm:small-field-step`(v) and tools T1, T2.
+For [WL] `prop:coefficients`(ii) the old action
 is analytic in the finite parameter `(g₀,…,gₙ, β₁,…,βₙ)`. We compose with the continuous map
 from histories to this parameter, since the earlier coefficients are only continuous in
 the history. -/
@@ -130,12 +131,13 @@ theorem analyticAt_fluctIntegral_coupling :
   filter_upwards [hg.continuousAt.eventually (lt_mem_nhds hg₀)] with p hp
   exact (fluctIntegral_eq_fluctIntegral_one (Q p) χ hp (X p)).symm
 
-/-- The logarithm of the fluctuation integral, the fluctuation part of the step functional
-in Core `eq:step-torus-identity`, is analytic under the same hypotheses.
+/-- The logarithm of the fluctuation integral, the fluctuation part
+of the step functional in Core `eq:step-torus-identity`, is analytic under the same hypotheses.
 
-This analytic tool gives more regularity in the finite parameter `(g₀,…,gₙ, β₁,…,βₙ)`
-than the continuity asserted by Core `prop:coupling-continuity` over a metric space of
-systems with continuous `g` and `β_j` (`thm:small-field-step`(v), tools T1 and T2).
+This is an analytic tool in the finite parameter `(g₀,…,gₙ, β₁,…,βₙ)` for the proof of
+Core `prop:coupling-continuity`. The proposition asserts continuity over a metric space of
+systems with continuous `g` and `β_j`
+and is proved with `thm:small-field-step`(v) and tools T1, T2.
 For [WL] `prop:coefficients`(ii), analyticity of the old action in these coordinates
 allows us to take field derivatives before composing with the continuous map from
 histories. The functions `β_j` of the history need only be continuous. -/

@@ -2,7 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.FluctMomentContinuity
 public import CoreLean.WilsonLoop.Core.StepBeta
-public import CoreLean.WilsonLoop.Core.WLRegime
 public import CoreLean.WilsonLoop.Proof.CouplingFlow
 public import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
 
@@ -37,18 +36,21 @@ namespace CoreLean.WilsonLoop
 
 /-- **Continuity of the coefficient of the first family on histories**
 ([WL] `prop:coefficients`(ii), Core `prop:coupling-continuity`). For fixed construction
-constants the bound on `γ` is uniform in the tube, the cutoff, the step and the history.
+constants with `1/2 < p₀`, the bound on `γ` is uniform in the tube, the cutoff, the step
+and the history. This exponent condition suffices for `exists_isStepRegime_history`.
+The proof uses only the chain of tori defining the coefficient, so the block size of
+that chain need not equal the block size of a tube setting.
 
 Induct on the step. Freeze couplings and thresholds after `k` to apply the small step
 estimates. On each torus take the field Hessian of the functional analytic in the field
 and the finite list of couplings and earlier coefficients. Compose its moment with the
 continuous map from histories to this list. The uniform error in `lem:infinite-volume`(iii)
-then gives continuity of the limit in `eq:beta-split`. -/
+then gives continuity of the limit in `eq:beta-definition`, with `eq:beta-split` as its
+decomposition. -/
 theorem ZeroCouplingSetting.eventually_continuousOn_historyStepBeta
     {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier]
     {L : ℕ} [NeZero L] (hsimple : G.IsSimple) :
-    ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∀ C : PreCouplingConstants L,
-      C.toConstructionExponents.IsStageZero → C.m = P.e →
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ C : PreCouplingConstants L, 1 / 2 < C.p₀ →
       ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
         (tube : Tube (C.toParameterConstants γ hγ).toTubeClass) (K k : ℕ), k < K →
           ContinuousOn (P.historyStepBeta
