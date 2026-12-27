@@ -229,6 +229,9 @@ theorem coreAttachments : True := by
   -- the last sentence of the lemma: the configurations `c^{(m)}_X` of `def:label-data`
   have _ := @HasSupportMovedMinimiser.exists_isOldRegionConfig_realLabelConfig
   have _ := @HasSupportMovedMinimiser.exists_oldRegionAction_realLabelConfig
+  -- lem:old-region-factor, the first display: the action of the old region is bounded below by the
+  -- number `a_Z` of its component, for admissible systems with small couplings
+  have _ := @HasSupportMovedMinimiser.exists_componentFactorExponent_le_of_isAdmissible
   -- numbers of lem:old-tests and prop:comparison at the rate of thm:background-field, for all
   -- numbers of thm:minimiser at once (the Core's single rate δ₂; for lem:join-plaquettes).  The
   -- construction meets the Core's single rate as an inequality: it chooses a rate `δ₂` after the

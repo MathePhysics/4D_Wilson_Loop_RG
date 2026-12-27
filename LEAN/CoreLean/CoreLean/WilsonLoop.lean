@@ -37,6 +37,7 @@ public import CoreLean.WilsonLoop.Core.AdEquivariant
 public import CoreLean.WilsonLoop.Core.AdmissibleDepth
 public import CoreLean.WilsonLoop.Core.AdmissibleDepthBound
 public import CoreLean.WilsonLoop.Core.AdmissibleParams
+public import CoreLean.WilsonLoop.Core.AdmissibleStepNumbers
 public import CoreLean.WilsonLoop.Core.AdmissibleSystem
 public import CoreLean.WilsonLoop.Core.AffinePartVanishing
 public import CoreLean.WilsonLoop.Core.AliasField
@@ -1416,6 +1417,7 @@ public import CoreLean.WilsonLoop.Core.OldFamilyCoefficient
 public import CoreLean.WilsonLoop.Core.OldOperationComponents
 public import CoreLean.WilsonLoop.Core.OldOperationMarks
 public import CoreLean.WilsonLoop.Core.OldRegionAction
+public import CoreLean.WilsonLoop.Core.OldRegionFactor
 public import CoreLean.WilsonLoop.Core.OldRegionField
 public import CoreLean.WilsonLoop.Core.OldRegionFields
 public import CoreLean.WilsonLoop.Core.OldRegionStages

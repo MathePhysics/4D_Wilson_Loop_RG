@@ -24,6 +24,9 @@ integral over `X` uses (Core, `sec:component-integral`).
 ## Main statements
 
 * `Label.Separated.Ω_succ_subset_innerΛ`: `Ω_{j+1} ⊂ Λ_j^{∼-1}` for a separated label.
+* `invCouplingSq_eq_of_forall_eq_zero`, `Label.AreCutoffs.invCouplingSq_eq_of_notMem_Ω`: off
+  `Ω_{m+1}` the coupling function of the order `n` is that of the order `m ≤ n`.
+* `Label.Separated.invCouplingSq_nonneg`: the coupling function is nonnegative.
 * `Label.invCouplingSq_eq_of_mem_layer`, `Label.invCouplingSq_mem_uIcc_of_mem_layer`,
   `Label.invCouplingSq_le_oldCouplingBound`: `lem:treated-coupling`(i).
 * `Label.IsSmallOld.sum_card_oldLayerPoints_mul_le`: `lem:treated-coupling`(ii).
@@ -131,6 +134,17 @@ private theorem sum_succ_mul_half_pow_le (h : ℕ) :
   norm_num at key
   simpa using sum_le_hasSum (range (h + 1)) (fun d _ ↦ by positivity) key
 
+/-- **The coupling function of the order `n` is that of the order `m ≤ n`** at a site at which the
+cut-off functions `φ_i`, `m < i ≤ n`, vanish (Core, `eq:coupling-function`, `def:density`(i)). -/
+theorem invCouplingSq_eq_of_forall_eq_zero {N m n : ℕ} {g : ℕ → ℝ} {φ : ℕ → Site N → ℝ}
+    {x : Site N} (hmn : m ≤ n) (h : ∀ i, m < i → i ≤ n → φ i x = 0) :
+    invCouplingSq g φ n x = invCouplingSq g φ m x := by
+  induction n, hmn using Nat.le_induction with
+  | base => rfl
+  | succ n hmn ih =>
+    rw [invCouplingSq_succ, ih fun i hi hin ↦ h i hi (hin.trans n.le_succ),
+      h (n + 1) (Nat.lt_succ_of_le hmn) le_rfl, mul_zero, sub_zero]
+
 namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
@@ -160,23 +174,22 @@ theorem Separated.Ω_succ_subset_innerΛ (h : ℓ.Separated) {j : ℕ} (hj1 : 1 
 
 variable {φ : ℕ → Site C.size → ℝ} {j : ℕ} {x : Site C.size}
 
+/-- **The coupling function above an order `m`** (Core, `def:density`(i)): at a site which does not
+lie in `Ω_{m+1}` the functions `φ_i`, `m < i ≤ n`, vanish, so that the coupling function of the
+order `n` is there that of the order `m`. -/
+theorem AreCutoffs.invCouplingSq_eq_of_notMem_Ω (hφ : ℓ.AreCutoffs φ) (g : ℕ → ℝ) {m : ℕ}
+    (hm : m ≤ n) (hx : x ∉ ℓ.Ω (m + 1)) : invCouplingSq g φ n x = invCouplingSq g φ m x :=
+  invCouplingSq_eq_of_forall_eq_zero hm fun i hmi hin ↦
+    (hφ i (hin.trans ℓ.ord_le) (by omega) hin).eq_zero x fun hx' ↦
+      hx (ℓ.toDomainSeq.Ω_anti (Nat.succ_le_of_lt hmi) (ℓ.Λ_subset_Ω _ hx'))
+
 /-- **The coupling function on the layer `j` of the label** (Core, `lem:treated-coupling`(i)):
 `g''(x)⁻² = g_{j-1}⁻² - (g_{j-1}⁻² - g_j⁻²) φ_j(x)` for `x ∈ Ω_j ∖ Ω_{j+1}`. -/
 theorem invCouplingSq_eq_of_mem_layer (h : ℓ.Separated)
     (hφ : ℓ.AreCutoffs φ) (g : ℕ → ℝ) (hj : j ≤ n)
     (hx : x ∈ ℓ.Ω j) (hx' : x ∉ ℓ.Ω (j + 1)) : invCouplingSq g φ n x =
       (g (j - 1) ^ 2)⁻¹ - ((g (j - 1) ^ 2)⁻¹ - (g j ^ 2)⁻¹) * φ j x := by
-  -- the cut-off functions above the layer vanish at `x`
-  have habove : ∀ m, j ≤ m → m ≤ n → invCouplingSq g φ m x = invCouplingSq g φ j x := by
-    intro m hjm
-    induction m, hjm using Nat.le_induction with
-    | base => exact fun _ ↦ rfl
-    | succ m hjm ih =>
-      intro hm
-      have h₀ : φ (m + 1) x = 0 := (hφ (m + 1) (hm.trans ℓ.ord_le) (by omega) hm).eq_zero x
-        fun hx₁ ↦ hx' (ℓ.toDomainSeq.Ω_anti (by omega) (ℓ.Λ_subset_Ω _ hx₁))
-      rw [invCouplingSq_succ, ih (by omega), h₀, mul_zero, sub_zero]
-  rw [habove n hj le_rfl]
+  rw [hφ.invCouplingSq_eq_of_notMem_Ω g hj hx']
   obtain _ | j := j
   · simp
   -- those below are one
@@ -199,6 +212,20 @@ theorem invCouplingSq_mem_uIcc_of_mem_layer (h : ℓ.Separated)
   rw [← segment_eq_uIcc]
   exact ⟨1 - φ j x, φ j x, sub_nonneg.2 (hc.le_one x), hc.nonneg x, by ring, by
     simp only [smul_eq_mul]; ring⟩
+
+/-- **The coupling function of a separated label is nonnegative**, whatever the couplings are: on
+each layer it lies between two of the numbers `g_i⁻²` (`lem:treated-coupling`(i)). -/
+theorem Separated.invCouplingSq_nonneg (h : ℓ.Separated) (hφ : ℓ.AreCutoffs φ) (g : ℕ → ℝ)
+    (x : Site C.size) : 0 ≤ invCouplingSq g φ n x := by
+  obtain ⟨j, hj, hx, hx'⟩ : ∃ j ≤ n, x ∈ ℓ.Ω j ∧ x ∉ ℓ.Ω (j + 1) := by
+    by_contra! H
+    have key : ∀ j ≤ n + 1, x ∈ ℓ.Ω j := fun j ↦ Nat.rec
+      (fun _ ↦ by rw [ℓ.Ω_zero]; exact mem_univ x) (fun j ih hj ↦ H j (by omega) (ih (by omega))) j
+    have := key (n + 1) le_rfl
+    rw [ℓ.Ω_of_lt (n + 1) n.lt_succ_self] at this
+    exact absurd this (notMem_empty x)
+  exact (le_inf (by positivity) (by positivity)).trans
+    (invCouplingSq_mem_uIcc_of_mem_layer h hφ g hj hx hx').1
 
 /-- **`lem:treated-coupling`(i)** (Core), the second statement: on the layer `j ≤ h = n - N` of the
 label `g''(x)⁻² ≤ w_j`, for an admissible system of parameters. -/

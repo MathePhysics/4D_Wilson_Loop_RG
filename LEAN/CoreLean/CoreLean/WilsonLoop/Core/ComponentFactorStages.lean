@@ -177,6 +177,20 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : 
   {hG : G.LieInput} {L eMc : ℕ} {K : MinimiserConstants G r L} {Kd Kd' : BackgroundFieldNumbers}
   {c₉ B₈ c₁₀ C₁₄ : ℝ} {Q : LocalisedBackgroundConstants}
 
+/-- **The numbers of the stages of densities with the numbers `K`**: for constants of densities
+whose numbers of `thm:minimiser` are `K`, with the block size `M_c ≤ M₂`, the numbers of the stages
+satisfy the conditions of the minimisers, both for the numbers of the constants and for `K`. -/
+theorem DensityConstants.minimiserSetting_of_sigma_eq {C : CubeSystem} (c : DensityConstants C G)
+    {K : MinimiserConstants G r C.L} (hK : K.IsMinimalOrbit hr hG)
+    (hcK : (⟨c.r, c.minimiser⟩ : Σ r, MinimiserConstants G r C.L) = ⟨r, K⟩) (hM₂ : c.eMc ≤ C.eM₂)
+    (g : ℕ → ℝ) : (c.stageNumbers g).MinimiserSetting c.minimiser c.hr c.hG c.eMc ∧
+      (c.stageNumbers g).MinimiserSetting K hr hG c.eMc := by
+  have hSc : (c.stageNumbers g).MinimiserSetting c.minimiser c.hr c.hG c.eMc :=
+    c.minimiserSetting (MinimiserConstants.of_sigma_eq
+      (p := fun _ hr K ↦ K.IsMinimalOrbit hr hG) hcK hK _) hM₂
+  exact ⟨hSc, MinimiserConstants.of_sigma_eq
+    (p := fun _ hr K ↦ (c.stageNumbers g).MinimiserSetting K hr hG c.eMc) hcK.symm hSc _⟩
+
 /-- **`lem:component-factor-monotone`(iii)** (Core): for a small and old component `X` and fields as
 in `lem:label-data-real`, every configuration `c^{(m)}_X` of `def:label-data`, in particular
 `c^{(0)}_X`, belongs to the set `𝒦_Z` of `def:component-factor`, `Z ⊆ Z_h ∩ X`, at the field `F`.
@@ -224,13 +238,7 @@ theorem HasSupportMovedMinimiser.exists_realLabelConfig_mem_componentConfigs
   refine ⟨c₁₀', cX, hc₁₀', hle, hcX, ?_⟩
   intro C hL hCL c hcK heMc hM₂ h𝔱 g heM₁ n ℓ P X hX hPa ε hε h16 h5 hsize R V F B' B hreal
   subst hCL heMc
-  -- the numbers of the densities are `K`
-  have hSc : (c.stageNumbers g).MinimiserSetting c.minimiser c.hr c.hG c.eMc :=
-    c.minimiserSetting (MinimiserConstants.of_sigma_eq
-      (p := fun _ hr K ↦ K.IsMinimalOrbit hr hG) hcK hK _) hM₂
-  have hSK : (c.stageNumbers g).MinimiserSetting K hr hG c.eMc :=
-    MinimiserConstants.of_sigma_eq (p := fun _ hr K ↦ (c.stageNumbers g).MinimiserSetting K hr hG
-      c.eMc) hcK.symm hSc _
+  obtain ⟨hSc, hSK⟩ := c.minimiserSetting_of_sigma_eq hK hcK hM₂ g
   have hac : 2 * P.aStar ≤ c.minimiser.a₁v := by
     have : c.minimiser.a₁v = K.a₁v :=
       congrArg (fun σ : Σ r, MinimiserConstants G r C.L ↦ σ.2.a₁v) hcK
