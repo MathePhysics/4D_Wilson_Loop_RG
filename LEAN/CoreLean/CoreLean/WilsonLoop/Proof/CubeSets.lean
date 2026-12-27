@@ -53,8 +53,14 @@ scale `k + 1`, the body meets at most `625 (1 + #X_W / L)` cubes of `π_{k+1}`, 
 The body is a set of fine sites, and "a cube meets the body" is read on the sites: the cube
 contains a site of the body (`CubeGrid.meeting`); "a cube meets a bond" is the meeting of closed
 sets, the cube contains an end of the bond (`CubeGrid.bondCubes`), as in the domain `X_W` of
-`InsertionGroup.domain`.  [WL] reads both in `ℝ⁴`; the discrete reading gives a smaller cube set
-with the same properties (`lem:group-covering`).
+`InsertionGroup.domain`.  [WL] reads both in `ℝ⁴`.  For a bond the two readings agree (the faces
+of the cubes are at half-integers); for the body the discrete reading gives a smaller cube set,
+whence the body count `625 (1 + #X_W / L)`, sharper than [WL]'s `625 (1 + 81 N_W / L)`.  That the
+smaller cube set has the properties which `lem:group-covering` asks of `K(W)` is to be checked when
+that lemma is formalised.
+
+[WL] bounds `s(W)` by `u_⋆ σ(W)`, with `u_⋆` the ratio of the counts `#_j(X_W) + n_j(W)/M` to the
+size.  Here the size `InsertionGroup.size` is that count itself, so `u_⋆ = 1`.
 
 ## References
 
@@ -213,7 +219,8 @@ theorem meeting_body_subset_meet (hk' : k + 1 ≤ C.k) (hL : 8 ≤ C.L) :
 
 /-- **[WL] `lem:cube-set-sizes`(i), the cubes of the body**: the body of a group of the step `k`
 with a touch-connected domain meets at most `625 (1 + #X_W / L)` cubes of `π_{k+1}`,
-`L #𝒬 ≤ 625 (L + #X_W)`, if `8 ≤ L`. -/
+`L #𝒬 ≤ 625 (L + #X_W)`, if `8 ≤ L`.  This is sharper than [WL]'s `625 (1 + 81 N_W / L)`, the
+body being read on the sites (see the implementation notes). -/
 theorem mul_card_meeting_body_le (hk' : k + 1 ≤ C.k) (hL : 8 ≤ C.L)
     (hX : IsTouchConn W.2.domain) :
     C.L * #((C.pi (k + 1) hk').meeting W.body) ≤ 625 * (C.L + #W.2.domain) :=
@@ -225,16 +232,18 @@ theorem mul_card_meeting_body_le (hk' : k + 1 ≤ C.k) (hL : 8 ≤ C.L)
 /-- **[WL] `lem:cube-set-sizes`(i), the number** (`eq:member-cube-set`, the second bound): for a
 group of the step `k` with a touch-connected domain and the loops of the term read at the step
 `k + 1` (`IsStepLoops`, with segments and distances of at least `L² M` bonds of that step and the
-chord–arc bound `Λ`), if `Λ ≥ 2` and `L ≥ 81 Λ`, then `s(W) ≤ 3000 Λ + 3 · 10⁴ Λ σ(W) / L`, the
-cube set on `π_{k+1}` and the traversals of `L^{k+1}` fine bonds.  [WL] uses `Λ̄ ≥ 2`
-(`lem:chord-arc`); the main theorem assumes `Λ_* ≥ 2`. -/
+chord–arc bound `Λ`, so that `Λ ≥ 2`), if `L ≥ 81 Λ`, then `s(W) ≤ 3000 Λ + 3 · 10⁴ Λ σ(W) / L`,
+the cube set on `π_{k+1}` and the traversals of `L^{k+1}` fine bonds.  [WL] has `u_⋆ σ(W)` in
+place of `σ(W)`, with `u_⋆ ≥ 1`; here `u_⋆ = 1` (see the implementation notes). -/
 theorem cubeSize_le [Finite κ] (hk' : k + 1 ≤ C.k) {m : ℕ} [NeZero m]
     {h : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m} {Λ : ℝ}
     (hγ : IsStepLoops γ (C.L ^ (k + 1)) m h ℓ Λ (C.L ^ 2 * C.M)) (hX : IsTouchConn W.2.domain)
-    (hΛ : 2 ≤ Λ) (hL : 81 * Λ ≤ C.L) :
+    (hL : 81 * Λ ≤ C.L) :
     W.cubeSize (C.pi (k + 1) hk') (C.L ^ (k + 1)) Λ ≤
       3000 * Λ + 3 * 10 ^ 4 * Λ * W.2.size C.M / C.L := by
   have := Fintype.ofFinite κ
+  have : Nonempty κ := ⟨W.2.loops_nonempty.choose⟩
+  have hΛ := hγ.two_le
   set g := C.pi (k + 1) hk'
   set σ := W.2.size C.M
   have hL0 : (0 : ℝ) < C.L := by exact_mod_cast C.L_pos

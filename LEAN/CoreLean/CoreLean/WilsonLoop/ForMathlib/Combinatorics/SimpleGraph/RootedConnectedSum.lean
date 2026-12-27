@@ -36,9 +36,9 @@ those with a dependent root.  This is the counting argument of the proof of [WL]
 * `SimpleGraph.sum_le_card_mul_of_rootedSumLE`: the sum over the neighbours of a vertex `v` is at
   most `#K(v)` times the bound of the rooted sums.
 * `SimpleGraph.sum_prod_le_of_rootedSumLE`, `SimpleGraph.tsum_prod_le_of_rootedSumLE`: the sum
-  over the connected sets which meet a point `x`, other than a dependent vertex alone, of the products of the
-  weights is at most `E_f + (2 (E_f + E_d) / ν) E_d`, with `E_f` and `E_d` the rooted sums at the
-  points of the free and of the dependent vertices.
+  over the connected sets which meet a point `x`, other than a dependent vertex alone, of the
+  products of the weights is at most `E_f + (2 (E_f + E_d) / ν) E_d`, with `E_f` and `E_d` the
+  rooted sums at the points of the free and of the dependent vertices.
 
 ## Implementation notes
 

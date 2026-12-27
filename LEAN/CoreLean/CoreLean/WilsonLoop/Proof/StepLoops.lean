@@ -31,6 +31,7 @@ meets at most `4 Λ̄ M` traversals (`lem:stopping-index` and `lem:square-proper
 
 * `CoreLean.WilsonLoop.card_le_mul_card_placeTraversals`: a traversal of `s` fine bonds holds
   at most `s` places.
+* `CoreLean.WilsonLoop.IsStepLoops.two_le`: the chord–arc bound is at least `2`.
 * `CoreLean.WilsonLoop.IsStepLoops.card_placeCubes_arc_le`: [WL] `lem:cubes-along-arc`
   (`sorry`).
 * `CoreLean.WilsonLoop.IsStepLoops.card_traversalsMeeting_le`: a cube meets at most `4 Λ̄ M`
@@ -150,6 +151,11 @@ namespace IsStepLoops
 variable {m s : ℕ} [NeZero m] {γ : κ → List (Bond n)} {h : s * m = n} {ℓ : κ → Loop m} {Λ : ℝ}
   {a : ℕ}
 
+/-- **The chord–arc bound is at least `2`** ([WL] `eq:torus-lengths`: `Λ(C) = max(2, …)`), if
+there is a loop. -/
+theorem two_le [Nonempty κ] (hγ : IsStepLoops γ s m h ℓ Λ a) : 2 ≤ Λ :=
+  (hγ.chordArcLE (Classical.arbitrary κ)).1
+
 /-- **[WL] `lem:cubes-along-arc`**, on the fine lattice (`sorry`): an arc of `N` fine bonds of a
 loop meets at most `8 N / G + 16 N / (a s) + 32` cubes of a grid of side `G`, the segments having
 at least `a s` fine bonds. -/
@@ -168,8 +174,9 @@ theorem card_traversalsMeeting_le [DecidableEq κ] [Fintype κ] (hγ : IsStepLoo
     (#(traversalsMeeting g γ s Δ) : ℝ) ≤ 4 * Λ * M := by
   sorry
 
-/-- **An arc meets at most `N / s + 2` traversals** of `s` fine bonds, if `s` divides the length
-of the loop (`sorry`). -/
+/-- **An arc meets at most `N / s + 2` traversals** of `s` fine bonds (`sorry`): `s` divides the
+length of the loop, which is the loop of the step refined `s` times (`IsStepLoops.eq_refinePath`),
+so that the traversals do not straddle the end of the loop. -/
 theorem card_placeTraversals_arc_le [DecidableEq κ] (hγ : IsStepLoops γ s m h ℓ Λ a) (c : κ)
     (A : CyclicArc (γ c).length) :
     (#(placeTraversals γ s (CyclicArc.places ⟨c, A⟩)) : ℝ) ≤ A.len / s + 2 := by
