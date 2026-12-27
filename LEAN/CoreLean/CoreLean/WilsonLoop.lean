@@ -838,6 +838,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataAtPair
 public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataBackground
 public import CoreLean.WilsonLoop.Core.LabelDataCentre
+public import CoreLean.WilsonLoop.Core.LabelDataComplex
 public import CoreLean.WilsonLoop.Core.LabelDataComplexLast
 public import CoreLean.WilsonLoop.Core.LabelDataComplexStep
 public import CoreLean.WilsonLoop.Core.LabelDataGauge
