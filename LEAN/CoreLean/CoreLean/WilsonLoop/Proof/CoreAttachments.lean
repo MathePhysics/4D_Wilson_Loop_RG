@@ -892,6 +892,9 @@ theorem coreAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_oldNbhd_sub_le
   -- prop:wilson-local-complex, Step A: the action in W_h^{~3} with the coupling function
   have _ := @HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_oldNbhd_weight_sub_le
+  -- prop:wilson-local-complex, Step 1: the first stage at the averages e^{ic}V is a move of the
+  -- one at V, with the rows of IsFirstStageMove
+  have _ := @HasSupportMovedMinimiser.exists_isFirstStageMove
   trivial
 
 end CoreLean.WilsonLoop
