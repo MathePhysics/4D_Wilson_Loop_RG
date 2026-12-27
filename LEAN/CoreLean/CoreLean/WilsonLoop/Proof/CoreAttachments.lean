@@ -850,6 +850,8 @@ theorem coreAttachments : True := by
   have _ := @CubeTestParams.BoxLandauProperty.re_plaquetteActionOn_mem_Icc
   -- step (5b): the first order of the action with the weight at the background of the box
   have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_le
+  -- and its comparison with that at the base of the proposition
+  have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_reference_sub_le
   trivial
 
 end CoreLean.WilsonLoop
