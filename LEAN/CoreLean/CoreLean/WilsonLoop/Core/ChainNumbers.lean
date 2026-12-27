@@ -36,6 +36,10 @@ of the numbers; here they are chosen together.
   for all numbers of `thm:minimiser` beyond thresholds;
   `CoreLean.WilsonLoop.MinimiserConstants.exists_isChainNumbers_centre`: such numbers exist.
 
+The three existence theorems without "eventually" are corollaries, kept as API.  The numbers along
+the runs come from the two theorems for all `K` beyond thresholds
+(`ZeroCouplingSetting.exists_eventually_chainRunConstants`).
+
 ## Implementation notes
 
 **The order of the choices** is that of the Core.  `sec:constants` chooses the numbers of these

@@ -325,9 +325,6 @@ theorem RChoice.exists_outerField_bounds {r : ℝ} (hr : G.IsLogRadius r) (hG : 
   exact ⟨fun j hj b hbl hbY ↦ (H hρ hbr hL hb hK ht ha ha₁ hacs hV hN j hj b hbl hbY).1,
     fun j hj b hbl hbY ↦ (H hρ hbr hL hb hK ht ha ha₁ hacs hV hN j hj b hbl hbY).2.trans hε⟩
 
-@[deprecated (since := "2026-12-26")]
-alias RChoice.exists_chainRegular_outerField := RChoice.exists_outerField_bounds
-
 end Label
 
 end CoreLean.WilsonLoop

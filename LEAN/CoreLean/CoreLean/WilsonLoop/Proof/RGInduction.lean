@@ -797,7 +797,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @MinimiserConstants.IsStageFieldConstant.exists_labelData_newBackground
   -- the gauge of the box, reached by a transformation which does not change the factor `Π^Θ_X`
   have _ := @MinimiserConstants.IsStageFieldConstant.exists_gauge_labelData_newBackground
-  -- the numbers of the chain at the new background are chosen together (`IsChainNumbers`, below);
+  -- for the numbers of the chain see `ZeroCouplingSetting.exists_eventually_chainRunConstants`;
   -- lem:critical-expansion has the smallness of lem:admissible-explicit(iv) at them
   have _ := @MinimiserConstants.IsExpansionNumbers.exists_isSmall
   -- lem:label-data-complex, with lem:label-data-real(i) for its real centre: the data and the
