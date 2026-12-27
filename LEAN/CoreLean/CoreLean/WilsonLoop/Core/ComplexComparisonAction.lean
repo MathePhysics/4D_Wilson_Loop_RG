@@ -1,0 +1,321 @@
+module
+
+public import CoreLean.WilsonLoop.Core.ComparisonAction
+public import CoreLean.WilsonLoop.Core.ComplexComparisonRegion
+public import CoreLean.WilsonLoop.Core.LabelDataOrdersAction
+public import CoreLean.WilsonLoop.Core.StepWordExpansion
+
+/-!
+# The action along a complex move, layer by layer
+
+Let `U'` be a configuration at complex data which is a move of a gauge field `V`
+(`IsComplexComparisonMove`, `prop:comparison`(ii)).  The change of a weighted action from `V` to
+`U'` is at most a sum over the base points of the plaquettes of the bounds of `lem:weighted-action`,
+where the size of the field at a point is given by the growth of the rows seen from there, and the
+size of the plaquettes of `V` and the unit may also depend on the point.
+
+In `prop:wilson-local-complex` this bounds the change of the action on the plaquettes for which the
+real configuration has the bounds of the tests, and the term with the coupling `g''⁻² - g_n⁻²`.
+`IsMovedConfig.norm_plaquetteActionOn_sub_le` is the version with one size for all the points.
+
+## Main statements
+
+* `CoreLean.WilsonLoop.IsComplexComparisonMove.norm_plaquetteActionOn_sub_le`: the change of the
+  action from the base of a complex move to the moved configuration.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_norm_plaquetteActionOn_one_sub_le`:
+  Step A at one stage: the change of the action of the plaquettes in a neighbourhood of a region on
+  which the complex rows vanish, with no bound for the plaquettes which meet the region.
+
+## References
+
+* Core, `lem:weighted-action`, `cor:moved-plaquette`, `prop:comparison`(ii),
+  `prop:wilson-local-complex` (Steps A and B).
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Finset
+open scoped Matrix.Norms.L2Operator
+
+namespace CoreLean.WilsonLoop
+
+open MovedPlaquette LatticePaths Lattices WalkFamilies SequenceIndex RetainedVariational
+  _root_.CoreLean.GaugeGroup
+
+variable {N : ℕ} {G : GaugeGroup N}
+
+/-- The bounds of the form `0`. -/
+theorem IsPlaquetteFormBound.zero {n : ℕ} {U : Config N n} {η a ρ : ℝ} (hρ : 0 ≤ ρ) (μ ν : Fin 4)
+    (x : Site n) : IsPlaquetteFormBound U 0 η a ρ μ ν x := by
+  constructor <;> simp [Dfw, Ad, hρ]
+
+/-- **The change of the action from the base of a complex move to the moved configuration** (Core,
+`prop:wilson-local-complex`, by `prop:comparison`(ii) at complex data and `lem:weighted-action`):
+let `U'` be a move of the gauge field `V` on `W` with rows `b` (`IsComplexComparisonMove`), and let
+`|ζ| ≤ ω_x` be a weight on the plaquettes in `Y ⊆ W` based at `x` which vanishes unless `x` lies in
+`Q`.  Let the plaquettes `p` of nonzero weight have `|V(∂p) - 1| ≤ α_x (a₀/a_i)²` at the base point
+`x`, `i` the layer of `x`, and let the rows have the growth `δ/2` with the number `β_x`,
+`C β_x < 1/4096`, seen from the points `x` of `Q`.  Then
+
+`|A(ζ, U') - A(ζ, V)| ≤ 252 ∑_{x ∈ Q} ω_x C β_x (√𝗇 α_x + 80 C β_x)(a₀/a_i)⁴`. -/
+theorem IsComplexComparisonMove.norm_plaquetteActionOn_sub_le [NeZero N] {S : Scales} {e : ℕ}
+    {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {W Y : Finset (Site S.size)}
+    {V : GField G S.size} {δ C C' : ℝ} {b : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ}
+    {U' : Config N S.size} {H : Form1 N S.size}
+    {w : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (h : IsComplexComparisonMove D W V δ C C' b U' H w) (hYW : Y ⊆ W)
+    {ζ : Site S.size × Fin 4 × Fin 4 → ℝ} {w₀ : Site S.size → ℝ} (hw₀ : ∀ x, 0 ≤ w₀ x)
+    (hζ : ∀ p ∈ plaquettesIn Y, |ζ p| ≤ w₀ p.1) {Q : Finset (Site S.size)}
+    (hQ : ∀ p ∈ plaquettesIn Y, ζ p ≠ 0 → p.1 ∈ Q) {α β : Site S.size → ℝ}
+    (hα : ∀ x ∈ Q, 0 ≤ α x) (hαs : ∀ x ∈ Q, Real.sqrt N * α x ≤ 1 / 512)
+    (hP : ∀ p ∈ plaquettesIn Y, ζ p ≠ 0 →
+      (plaqDev V p : ℝ) ≤ α p.1 * (S.spacing 0 / S.spacing (D.toDomSeq.sc p.1)) ^ 2)
+    (hβ : ∀ x ∈ Q, 0 ≤ β x) (hβs : ∀ x ∈ Q, C * β x < 1 / 4096)
+    (hb : ∀ x ∈ Q, D.RowGrowthLE b (δ / 2) (β x) (SmallFieldBlocks.bc D.toDomSeq x)) :
+    ‖plaquetteActionOn Y ζ U' - plaquetteActionOn Y ζ V.toConfig‖ ≤
+      252 * ∑ x ∈ Q, w₀ x * (C * β x * (Real.sqrt N * α x + 80 * (C * β x)) *
+        (S.spacing 0 / S.spacing (D.toDomSeq.sc x)) ^ 4) := by
+  classical
+  have he : plaquetteActionOn Y ζ U' =
+      plaquetteActionOn Y ζ (expMul (S.spacing 0 : ℂ) H V.toConfig) :=
+    plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := w) fun c hc ↦ by
+      rw [h.eq_gauge_moveC c (bondsIn_mono hYW hc), RetainedSmallField.SignedPerm.expMul_eq_moveC]
+  rw [he]
+  have hsp (x : Site S.size) := S.spacing_pos (D.toDomSeq.sc x)
+  have hCβ : ∀ x ∈ Q, 0 ≤ C * β x := fun x hx ↦
+    (comparisonFieldSize_nonneg V H (hsp x).le x).trans (h.size_le x _ (hβ x hx) (hb x hx))
+  let M (x : Site S.size) : ℝ := 42 * (C * β x * (Real.sqrt N * α x + 80 * (C * β x)) *
+    (S.spacing 0 / S.spacing (D.toDomSeq.sc x)) ^ 4)
+  have hM : ∀ x ∈ Q, 0 ≤ M x := fun x hx ↦ by
+    have := hCβ x hx
+    have := hα x hx
+    positivity
+  refine (norm_plaquetteActionOn_sub_le_sum (M := fun x ↦ if x ∈ Q then M x else 0)
+    (fun x _ ↦ hw₀ x) hζ
+    (fun x _ ↦ ?_) fun p hp h0 ↦ ?_).trans ?_
+  · split_ifs with hx
+    exacts [hM x hx, le_rfl]
+  · have hx := hQ p hp h0
+    have hle : S.spacing 0 ≤ S.spacing (D.toDomSeq.sc p.1) := S.spacing_monotone (Nat.zero_le _)
+    have hH : IsPlaquetteFormBound V.toConfig H (S.spacing 0) (S.spacing (D.toDomSeq.sc p.1))
+        (C * β p.1) p.2.1 p.2.2 p.1 := by
+      refine .of_norm_add_le V.isGField_toConfig (S.spacing_pos 0) hle ?_ _ _
+      refine le_trans ?_ (h.size_le p.1 _ (hβ _ hx) (hb _ hx))
+      have := hsp p.1
+      exact le_add_of_nonneg_right (by positivity)
+    have key := norm_actionTerm_expMul_add_sub_le V.isGField_toConfig (S.spacing_pos 0) hle
+      (hα _ hx) (hP p hp h0) (hαs _ hx) (hβs _ hx) (by linarith [hCβ _ hx])
+      (.zero (hCβ _ hx) _ _ _) hH
+    rw [zero_add, RetainedSmallField.expMul_zero'] at key
+    rw [ite_eq_left hx]
+    exact key.trans_eq (by ring)
+  · simp only [mul_ite, mul_zero]
+    rw [sum_ite, sum_const_zero, add_zero, filter_mem_eq_inter, mul_sum]
+    refine (sum_le_sum_of_subset_of_nonneg inter_subset_right fun x hx _ ↦
+      mul_nonneg (mul_nonneg (by norm_num) (hw₀ x)) (hM x hx)).trans_eq (sum_congr rfl fun x _ ↦ ?_)
+    ring
+
+/-- The action of the plaquettes with a corner in `I` reads the plaquettes in a neighbourhood of `I`
+only. -/
+theorem plaquetteActionOn_meetWeight_of_subset {n : ℕ} [NeZero n] {W Y I : Finset (Site n)}
+    (hYW : Y ⊆ W) (hIY : siteNbhd I 1 ⊆ Y) (U : Config N n) :
+    plaquetteActionOn W (meetWeight (I : Set (Site n))) U =
+      plaquetteActionOn Y (meetWeight (I : Set (Site n))) U := by
+  refine (sum_subset (plaquettesIn_mono hYW) fun p hp hpY ↦ ?_).symm
+  obtain ⟨hlt, -⟩ := mem_plaquettesIn.1 hp
+  have h : PlaqIn (I : Set (Site n))ᶜ p.2.1 p.2.2 p.1 := by
+    rw [← coe_compl, plaqIn_coe_iff]
+    refine fun x hx ↦ mem_compl.2 fun hxI ↦ hpY (mem_plaquettesIn.2 ⟨hlt, ?_⟩)
+    exact (plaqCorners_subset_siteNbhd hlt.ne hxI hx).trans hIY
+  rw [meetWeight, ite_eq_left h, Complex.ofReal_zero, zero_mul]
+
+open Classical in
+/-- **Step A at one stage, for the plaquettes of a neighbourhood** (Core,
+`prop:wilson-local-complex`, Step A): there are numbers `δ > 0`, `C ≥ 0`, `ϱ` and `c₀ > 0`,
+depending on the numbers `K` of `thm:minimiser` and `Kd` of `thm:background-field` only, with the
+following property.  Let `D`, `W`, `a₁ ≤ a ≤ c₀`, `2t + 9s ≤ a₁`, the regular centre `Z`, the data
+`V'` and its minimiser `U'` be as in `exists_comparisonFamily`.  Let `I ⊆ Y ⊆ W` be sets of sites,
+`I` with sites of the layers `i ≤ j`, `j ≥ 1`, such that the sites outside `I` which lie in `Y` or
+within `5 L^{j+1}` lattice steps of `I` belong to the layer `j`, those within `10 L^j` of `I` to `Y`
+and those within `5 L^{j+1}` to `W`.  Let
+
+* the plaquettes of `U'` in `Y` with no corner in `I` be at most `ε (a₀/a_j)²`, `ε ≤ c₀`;
+* `b` be rows of `𝔤^c`, `‖b‖_∞ ≤ s`, which vanish at the bonds of the layers with a site of `I` in
+  their blocks, and which seen from the sites of `Y` outside `I` have the growth `δ` with the number
+  `β ≤ c₀`;
+* `T` be a set of bonds of the layers such that `‖b(c)‖ ≤ β` for `c ∈ T`, and every bond `c ∉ T`
+  with `b(c) ≠ 0` has a distance of at least `d(c) ≥ 0` from the plaquettes with a corner in `I`.
+
+Then the action of the plaquettes in `Y` satisfies
+
+`|A_Y(U^{ax}(e^{ib}V')) - A_Y(U')| ≤ C ((ε + β) β (a₀/a_j)⁴ |Y ∖ I| + β² |T| +
+  ∑_{c ∉ T} e^{-δd(c)} ‖b(c)‖)`.
+
+The plaquettes of `U'` with a corner in `I` enter through the constant `a` only. -/
+theorem MinimiserConstants.IsMinimalOrbit.exists_norm_plaquetteActionOn_one_sub_le [NeZero N]
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] {r : ℝ} {L : ℕ}
+    {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
+    (hK : K.IsMinimalOrbit hr hG) (Kd : BackgroundFieldNumbers) :
+    ∃ δ C ϱ c₀ : ℝ, 0 < δ ∧ 0 ≤ C ∧ 0 < c₀ ∧
+      ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃D : DomainSeq S e he R⦄,
+      K.Fits D → ϱ ≤ ((R * S.L ^ e : ℕ) : ℝ) →
+      ∀ ⦃heM₁ : K.eM₁ ≤ S.mT + S.k⦄ (W : D.Support K.eM₁ heM₁ K.R₂) ⦃a a₁ t s : ℝ⦄, a ≤ c₀ →
+      a₁ ≤ a → 0 ≤ t → 0 ≤ s → 2 * t + 9 * s ≤ a₁ → ∀ ⦃Z : MinimiserCentre G S⦄,
+      D.IsRegularCentre hr hG W.sites K.a₀v K.a₁v Z → IsRegularData hr D W.sites Z.data a →
+      Z.radius = Kd.Cd * a₁ → Z.bound = Kd.B₆ →
+      ∀ ⦃V' : Data G S⦄, IsRegularData hr D W.sites V' a →
+      (∀ c, ‖((V'.toLayer D c * (Z.data.toLayer D c)⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+        Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ t) →
+      ∀ {U' : SupportField G W.sites},
+      U' = axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG) K.a₀v K.a₁v V' →
+      ∀ {j : ℕ}, 1 ≤ j → ∀ {I Y : Finset (Site S.size)}, Y ⊆ W.sites →
+      siteNbhd I (10 * S.L ^ j) ⊆ Y → (∀ y ∈ I, D.toDomSeq.sc y ≤ j) →
+      (∀ y ∈ siteNbhd I (5 * S.L ^ (j + 1)) \ I, y ∈ W.sites ∧ D.toDomSeq.sc y = j) →
+      (∀ y ∈ Y \ I, D.toDomSeq.sc y = j) →
+      ∀ {ε : ℝ}, 0 ≤ ε → ε ≤ c₀ → (∀ p ∈ plaquettesIn (Y \ I),
+        (plaqDev (U'.extend 1) p : ℝ) ≤ ε * (S.spacing 0 / S.spacing j) ^ 2) →
+      ∀ b ∈ rowPolydiscC G (LBond D.toSeqDom) s,
+      (∀ c : LBond D.toSeqDom, (∃ x ∈ I, x ∈ S.bondCells c.2.1 (c.1.2.2, D.lbondSite c)) →
+        b c = 0) →
+      ∀ {β : ℝ}, 0 ≤ β → β ≤ c₀ →
+      (∀ x ∈ Y \ I, D.RowGrowthLE b δ β (SmallFieldBlocks.bc D.toDomSeq x)) →
+      ∀ {T : Finset (LBond D.toSeqDom)}, (∀ c ∈ T, ‖b c‖ ≤ β) → ∀ {d : LBond D.toSeqDom → ℝ},
+      (∀ c, 0 ≤ d c) →
+      (∀ p ∈ plaquettesIn W.sites, ¬PlaqIn (I : Set (Site S.size))ᶜ p.2.1 p.2.2 p.1 →
+        ∀ c ∉ T, b c ≠ 0 →
+          d c ≤ D.siteDist (SmallFieldBlocks.bc D.toDomSeq p.1) (D.lbondCentre c)) →
+      ‖plaquetteActionOn Y 1 (D.complexAxialMinimiser hG W.sites Z.data Z.field Z.radius Z.bound
+              (retainedBackgroundMovedData (V'.toLayer D) b)) -
+          plaquetteActionOn Y 1 (U'.extend 1).toConfig‖ ≤
+        C * ((ε + β) * β * (#(Y \ I) * (S.spacing 0 / S.spacing j) ^ 4) + β ^ 2 * #T +
+          ∑ c ∈ Tᶜ, Real.exp (-(δ * d c)) * ‖b c‖) := by
+  obtain ⟨δ₁, C₁, ϱ₁, c₁, hδ₁, hC₁, hc₁, h₁⟩ :=
+    hK.exists_norm_plaquetteActionOn_meetWeight_sub_le Kd
+  obtain ⟨δ₂, C₂, C', ϱ₂, c₂, hδ₂, hC₂, -, hc₂, h₂⟩ := hK.exists_isComplexComparisonMove Kd
+  have hN : 0 ≤ Real.sqrt N := Real.sqrt_nonneg _
+  refine ⟨min δ₁ (δ₂ / 2), C₁ + 252 * C₂ * (Real.sqrt N + 80 * C₂), max ϱ₁ ϱ₂,
+    min (min c₁ c₂) (min (1 / (512 * (Real.sqrt N + 1))) (1 / (4097 * (C₂ + 1)))),
+    by positivity, by positivity, by positivity, ?_⟩
+  intro S e he R _ D hD hϱ heM₁ W a a₁ t s hac ha₁a ht hs hts Z hZ hZa hrad hbd V' hV' hdev U' hU' j
+    hj I Y hYW hIY hIsc hI hYsc ε hε hεc hP b hb hbI β hβ hβc hgrow T hT d hd hdist
+  simp only [le_min_iff] at hac hεc hβc
+  have hIY' : I ⊆ Y := (subset_siteNbhd _ _).trans hIY
+  have hrat : 0 ≤ (S.spacing 0 / S.spacing j) ^ 4 := by positivity
+  -- the rows near the region
+  let b' : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ := fun c ↦ if c ∈ T then b c else 0
+  have hb'T (c) : ‖b' c‖ ≤ if c ∈ T then β else 0 := by
+    dsimp only [b']
+    split_ifs with hc
+    exacts [hT c hc, norm_zero.le]
+  have hb'b (c) : ‖b' c‖ ≤ ‖b c‖ := by
+    dsimp only [b']
+    split_ifs
+    exacts [le_rfl, norm_zero.trans_le (norm_nonneg _)]
+  have hb'β : ‖b'‖ ≤ β := (pi_norm_le_iff_of_nonneg hβ).2 fun c ↦
+    (hb'T c).trans (by split_ifs <;> [exact le_rfl; exact hβ])
+  have hb' : b' ∈ rowPolydiscC G (LBond D.toSeqDom) s := by
+    refine ⟨fun c ↦ ?_, (pi_norm_le_iff_of_nonneg hs).2 fun c ↦
+      (hb'b c).trans ((norm_le_pi_norm b c).trans hb.2)⟩
+    dsimp only [b']
+    split_ifs
+    exacts [hb.1 c, (G.lieCSubmodule hG).zero_mem]
+  have hsum : ∑ c, ‖b' c‖ ≤ #T * β := by
+    refine (sum_le_sum fun c _ ↦ hb'T c).trans_eq ?_
+    rw [sum_ite_mem, univ_inter, sum_const, nsmul_eq_mul]
+  have hsub (c) : ‖b c - b' c‖ ≤ ‖b c‖ := by
+    dsimp only [b']
+    split_ifs
+    · rw [sub_self, norm_zero]
+      exact norm_nonneg _
+    · rw [sub_zero]
+  -- the plaquettes with a corner in the region
+  have key₁ := h₁ hD ((le_max_left _ _).trans hϱ) W hac.1.1 ha₁a ht hs hts hZ hZa hrad hbd hV' hdev
+    hU' hj I (hIY'.trans hYW) hIsc hI hε ((plaqBoundHS_toConfig_iff (by positivity)).2 fun p hp ↦
+      hP p (plaquettesIn_mono (sdiff_subset_sdiff hIY subset_rfl) hp)) b hb b' hb'
+    (fun c hc ↦ norm_le_zero_iff.1 ((hb'b c).trans (by rw [hbI c hc, norm_zero])))
+    fun p hp hpI c hc ↦ by
+      have hcT : c ∉ T := fun h ↦ hc (by simp [b', h])
+      exact hdist p hp hpI c hcT fun h ↦ hc (by simp [b', hcT, h])
+  have h1Y : siteNbhd I 1 ⊆ Y :=
+    (siteNbhd_mono subset_rfl (by have := pow_pos S.L_pos j; omega)).trans hIY
+  rw [plaquetteActionOn_meetWeight_of_subset hYW h1Y,
+    plaquetteActionOn_meetWeight_of_subset hYW h1Y] at key₁
+  -- the other plaquettes
+  obtain ⟨H, w, hmove⟩ := h₂ hD ((le_max_right _ _).trans hϱ) W hac.1.2 ha₁a ht hs hts hZ hZa hrad
+    hbd hV' hdev b hb
+  rw [← hU'] at hmove
+  have hpI : ∀ p ∈ plaquettesIn Y, (1 - meetWeight (I : Set (Site S.size))) p ≠ 0 →
+      p ∈ plaquettesIn (Y \ I) := fun p hp h0 ↦ by
+    obtain ⟨hlt, hpY⟩ := mem_plaquettesIn.1 hp
+    have h := meetWeight_ne_one_iff.1 fun h ↦ h0 (sub_eq_zero.2 h.symm)
+    rw [← coe_compl, plaqIn_coe_iff] at h
+    exact mem_plaquettesIn.2 ⟨hlt, fun x hx ↦ mem_sdiff.2 ⟨hpY hx, mem_compl.1 (h hx)⟩⟩
+  have hεs : Real.sqrt N * ε ≤ 1 / 512 := by
+    have := (le_div_iff₀ (by positivity)).1 hεc.2.1
+    linarith
+  have hβs : C₂ * β < 1 / 4096 := by
+    have := (le_div_iff₀ (by positivity)).1 hβc.2.2
+    linarith
+  have key₂ := hmove.norm_plaquetteActionOn_sub_le hYW (w₀ := fun _ ↦ 1)
+    (fun _ ↦ zero_le_one)
+    (ζ := 1 - meetWeight (I : Set (Site S.size))) (fun p _ ↦ by
+      obtain ⟨h0, h1⟩ := meetWeight_mem_Icc (I : Set (Site S.size)) p
+      rw [Pi.sub_apply, Pi.one_apply, abs_le]
+      constructor <;> linarith)
+    (Q := Y \ I) (fun p hp h0 ↦ (mem_plaquettesIn.1 (hpI p hp h0)).2 (mem_plaqCorners_self ..))
+    (α := fun _ ↦ ε) (β := fun _ ↦ β) (fun _ _ ↦ hε) (fun _ _ ↦ hεs)
+    (fun p hp h0 ↦ by
+      have hp' := hpI p hp h0
+      rw [hYsc _ ((mem_plaquettesIn.1 hp').2 (mem_plaqCorners_self ..))]
+      exact hP p hp')
+    (fun _ _ ↦ hβ) (fun _ _ ↦ hβs)
+    fun x hx c ↦ (hgrow x hx c).trans (by
+      have := D.siteDist_nonneg (SmallFieldBlocks.bc D.toDomSeq x)
+        ((S.cells c.scale c.2.1).centre (D.lbondSite c))
+      gcongr
+      exact min_le_right _ _)
+  rw [sum_congr rfl fun x hx ↦ by rw [hYsc x hx], sum_const, nsmul_eq_mul] at key₂
+  -- together
+  set A := (#(Y \ I) : ℝ) * (S.spacing 0 / S.spacing j) ^ 4 with hA
+  have hA₀ : 0 ≤ A := by positivity
+  have hcard : (#(siteNbhd I (10 * S.L ^ j) \ I) : ℝ) * (S.spacing 0 / S.spacing j) ^ 4 ≤ A := by
+    have : (#(siteNbhd I (10 * S.L ^ j) \ I) : ℝ) ≤ #(Y \ I) := by
+      exact_mod_cast card_le_card (sdiff_subset_sdiff hIY subset_rfl)
+    exact mul_le_mul_of_nonneg_right this hrat
+  have hrest : 0 ≤ β ^ 2 * #T + ∑ c ∈ Tᶜ, Real.exp (-(min δ₁ (δ₂ / 2) * d c)) * ‖b c‖ := by
+    positivity
+  have k₁ : ε * ‖b'‖ * (#(siteNbhd I (10 * S.L ^ j) \ I) * (S.spacing 0 / S.spacing j) ^ 4) +
+      ‖b'‖ * ∑ c, ‖b' c‖ + ∑ c, Real.exp (-(δ₁ * d c)) * ‖b c - b' c‖ ≤
+      (ε + β) * β * A + (β ^ 2 * #T + ∑ c ∈ Tᶜ, Real.exp (-(min δ₁ (δ₂ / 2) * d c)) * ‖b c‖) := by
+    have e₁ : ε * ‖b'‖ * (#(siteNbhd I (10 * S.L ^ j) \ I) * (S.spacing 0 / S.spacing j) ^ 4) ≤
+        ε * β * A := by gcongr
+    have e₂ : ‖b'‖ * ∑ c, ‖b' c‖ ≤ β * (#T * β) := by gcongr
+    have e₃ : ∑ c, Real.exp (-(δ₁ * d c)) * ‖b c - b' c‖ ≤
+        ∑ c ∈ Tᶜ, Real.exp (-(min δ₁ (δ₂ / 2) * d c)) * ‖b c‖ := by
+      rw [← sum_add_sum_compl T, sum_eq_zero fun c hc ↦ by
+        rw [show b' c = b c from ite_eq_left hc, sub_self, norm_zero, mul_zero], zero_add]
+      refine sum_le_sum fun c hc ↦ mul_le_mul (Real.exp_le_exp.2 (neg_le_neg
+        (mul_le_mul_of_nonneg_right (min_le_left _ _) (hd c)))) (hsub c) (norm_nonneg _)
+        (Real.exp_nonneg _)
+    have e₄ : 0 ≤ β * β * A := by positivity
+    linarith
+  have k₂ : C₂ * β * (Real.sqrt N * ε + 80 * (C₂ * β)) ≤
+      C₂ * (Real.sqrt N + 80 * C₂) * ((ε + β) * β) := by
+    have : 0 ≤ C₂ * β * (Real.sqrt N * β + 80 * C₂ * ε) := by positivity
+    linarith
+  have hsplit (U : Config N S.size) : plaquetteActionOn Y 1 U =
+      plaquetteActionOn Y (1 - meetWeight (I : Set (Site S.size))) U +
+        plaquetteActionOn Y (meetWeight (I : Set (Site S.size))) U := by
+    rw [plaquetteActionOn_eq_sub Y (1 - meetWeight (I : Set (Site S.size))), sub_sub_cancel,
+      sub_add_cancel]
+  rw [hsplit, hsplit, add_sub_add_comm]
+  refine (norm_add_le _ _).trans ((add_le_add key₂ (key₁.trans
+    (mul_le_mul_of_nonneg_left k₁ hC₁))).trans ?_)
+  have k₃ := mul_le_mul_of_nonneg_right k₂ hA₀
+  have k₄ : 0 ≤ 252 * C₂ * (Real.sqrt N + 80 * C₂) * (β ^ 2 * #T +
+      ∑ c ∈ Tᶜ, Real.exp (-(min δ₁ (δ₂ / 2) * d c)) * ‖b c‖) := by positivity
+  linarith
+
+end CoreLean.WilsonLoop

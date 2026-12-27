@@ -879,6 +879,9 @@ theorem coreAttachments : True := by
   -- Step A of prop:wilson-local-complex at one stage: the action of the plaquettes which meet a
   -- region where the complex rows vanish
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_norm_plaquetteActionOn_meetWeight_sub_le
+  -- Step A of prop:wilson-local-complex at one stage: the action of the plaquettes in a
+  -- neighbourhood of the region
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_norm_plaquetteActionOn_one_sub_le
   trivial
 
 end CoreLean.WilsonLoop

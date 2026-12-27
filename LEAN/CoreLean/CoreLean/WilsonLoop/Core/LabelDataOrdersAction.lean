@@ -52,14 +52,14 @@ variable {N m : ℕ} [NeZero m] {G : GaugeGroup N}
 
 /-- From a bound per plaquette to a bound per site in Core `cor:label-data-orders`(i).
 At most six positive plaquettes are based at a site. Only plaquettes of nonzero weight need
-satisfy the bound, which may depend on the base point. -/
+satisfy the bound, which may depend on the base point, as the bound of the weight may. -/
 theorem norm_plaquetteActionOn_sub_le_sum {W : Finset (Site m)}
-    {w : Site m × Fin 4 × Fin 4 → ℝ} {w₀ : ℝ} (hw₀ : 0 ≤ w₀)
-    (hw : ∀ p ∈ plaquettesIn W, |w p| ≤ w₀)
+    {w : Site m × Fin 4 × Fin 4 → ℝ} {w₀ : Site m → ℝ} (hw₀ : ∀ x ∈ W, 0 ≤ w₀ x)
+    (hw : ∀ p ∈ plaquettesIn W, |w p| ≤ w₀ p.1)
     {U V : Config N m} {M : Site m → ℝ} (hM : ∀ x ∈ W, 0 ≤ M x)
     (h : ∀ p ∈ plaquettesIn W, w p ≠ 0 →
       ‖actionTerm U p.2.1 p.2.2 p.1 - actionTerm V p.2.1 p.2.2 p.1‖ ≤ M p.1) :
-    ‖plaquetteActionOn W w U - plaquetteActionOn W w V‖ ≤ ∑ x ∈ W, 6 * w₀ * M x := by
+    ‖plaquetteActionOn W w U - plaquetteActionOn W w V‖ ≤ ∑ x ∈ W, 6 * w₀ x * M x := by
   let pairs := univ.filter fun d : Fin 4 × Fin 4 ↦ d.1 < d.2
   have hcard : #pairs = 6 := by decide
   have hsub : plaquettesIn W ⊆ W ×ˢ pairs := by
@@ -68,15 +68,16 @@ theorem norm_plaquetteActionOn_sub_le_sum {W : Finset (Site m)}
     exact mem_product.2 ⟨hW (mem_plaqCorners_self ..), mem_filter.2 ⟨mem_univ _, hlt⟩⟩
   rw [plaquetteActionOn, plaquetteActionOn, ← sum_sub_distrib]
   calc
-    _ ≤ ∑ p ∈ plaquettesIn W, w₀ * M p.1 := by
+    _ ≤ ∑ p ∈ plaquettesIn W, w₀ p.1 * M p.1 := by
       refine norm_sum_le_of_le _ fun p hp ↦ ?_
       rw [← mul_sub, norm_mul, Complex.norm_real, Real.norm_eq_abs]
       by_cases hwp : w p = 0
       · rw [hwp, abs_zero, zero_mul]
-        exact mul_nonneg hw₀ (hM _ (mem_product.1 (hsub hp)).1)
-      exact mul_le_mul (hw p hp) (h p hp hwp) (norm_nonneg _) hw₀
-    _ ≤ ∑ p ∈ W ×ˢ pairs, w₀ * M p.1 :=
-      sum_le_sum_of_subset_of_nonneg hsub fun p hp _ ↦ mul_nonneg hw₀ (hM _ (mem_product.1 hp).1)
+        exact mul_nonneg (hw₀ _ (mem_product.1 (hsub hp)).1) (hM _ (mem_product.1 (hsub hp)).1)
+      exact mul_le_mul (hw p hp) (h p hp hwp) (norm_nonneg _) (hw₀ _ (mem_product.1 (hsub hp)).1)
+    _ ≤ ∑ p ∈ W ×ˢ pairs, w₀ p.1 * M p.1 :=
+      sum_le_sum_of_subset_of_nonneg hsub fun p hp _ ↦
+        mul_nonneg (hw₀ _ (mem_product.1 hp).1) (hM _ (mem_product.1 hp).1)
     _ = _ := by simp [sum_product, hcard, mul_assoc]
 
 variable [NeZero N]
@@ -202,7 +203,7 @@ theorem IsMovedConfig.norm_plaquetteActionOn_sub_le {V : GField G S.size} {t s :
   let M (x : Site S.size) := 21 * ρ * (Real.sqrt N * α + 10 * ρ) *
     (S.spacing 0 / S.spacing (D.toDomSeq.sc x)) ^ 4
   have hM (x) (_ : x ∈ W) : 0 ≤ M x := by unfold M; positivity
-  refine (norm_plaquetteActionOn_sub_le_sum hw₀ hw hM ?_).trans ?_
+  refine (norm_plaquetteActionOn_sub_le_sum (w₀ := fun _ ↦ w₀) (fun _ _ ↦ hw₀) hw hM ?_).trans ?_
   · intro p hp hwp
     have hi := D.sc_le_plaqMinLayer_add_one (p := p) (mem_plaquettesIn.1 hp).1.ne
     refine norm_actionTerm_moveC_sub_le V H (S.spacing_pos 0)
