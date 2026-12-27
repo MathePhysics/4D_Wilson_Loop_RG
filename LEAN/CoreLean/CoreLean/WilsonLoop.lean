@@ -1432,6 +1432,7 @@ public import CoreLean.WilsonLoop.Core.PolymerGas
 public import CoreLean.WilsonLoop.Core.PotentialCollection
 public import CoreLean.WilsonLoop.Core.PotentialContinuity
 public import CoreLean.WilsonLoop.Core.PotentialData
+public import CoreLean.WilsonLoop.Core.PreparatoryNumbers
 public import CoreLean.WilsonLoop.Core.PreparatoryTests
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintDilation
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintLocality
