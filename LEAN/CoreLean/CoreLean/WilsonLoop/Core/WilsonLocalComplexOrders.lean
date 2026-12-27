@@ -24,6 +24,8 @@ order at least two in `x` changes little with `𝔠`: this is (B2) of that proof
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_analyticOnNhd_lumpedAction`: the lumped
+  action is holomorphic, for every weight.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_quadraticTail_action_sub_le`.
 
 ## Implementation notes
@@ -77,6 +79,54 @@ def Label.IsSmallOld.lumpedActionBound {C : CubeSystem} {n : ℕ} {ℓ : Label C
 variable {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
   {L : ℕ} {K : MinimiserConstants G r L} {Kd Kd' : BackgroundFieldNumbers} {eMc : ℕ}
   {Q : LocalisedBackgroundConstants} {c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ : ℝ}
+
+/-- **The lumped action is holomorphic on the polydisc of the data, for every weight** (Core,
+`cor:label-data-orders`, `lem:label-data-complex`): there are `K_⋄ ≥ 1` and `c₀ > 0`, and for every
+`a > 0` with `2a ≤ c₀` a number `c_⋄ > 0`, chosen before the lattice, the label and the fields, such
+that in the setting of `prop:box-pair` at `r_⋄`, with `K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄ ≤ c_⋄`, for the real
+centre `Z` with the averages `V` and vanishing fields, with regular data, the function
+`Label.IsSmallOld.lumpedAction` is holomorphic for `‖𝔠‖_∞, ‖x‖_∞ < r_⋄`. -/
+theorem HasSupportMovedMinimiser.exists_analyticOnNhd_lumpedAction
+    (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG)
+    (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) (hc₁₄ : 0 < c₁₄) (hC₂₄ : 1 ≤ C₂₄)
+    (hbox : K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀ c₁₄ C₂₄) :
+    ∃ Kc c₀ : ℝ, 1 ≤ Kc ∧ 0 < c₀ ∧ ∀ a : ℝ, 0 < a → 2 * a ≤ c₀ → ∃ c : ℝ, 0 < c ∧
+      ∀ {C : CubeSystem} (hL : 28 ≤ C.L) {𝔫 : StageNumbers C G},
+      𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
+      ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+        (hX : ℓ.IsSmallOld P.toOperationParams X) {rd : ℝ}, 0 < rd →
+      (C.M : ℝ) ^ 16 * rd ≤ 5 * c₁₀ → (C.M : ℝ) ^ 5 * C.R n * rd ≤ 5 * c₁₀ →
+      Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd) ≤ c →
+      ∀ {R : SignedPerm (Fin 4)} {V : GField G (C.cellNum n)},
+      C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) rd V →
+      ∀ {F : ComplexData N C.toScales} {Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG},
+      Z.data.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ rd R V V.toConfig 0 F →
+      Z.coord = (fun _ _ ↦ 0) → hX.IsRegularCentre hL 𝔫 Kd (2 * a) Z →
+      ∀ w : Site C.size × Fin 4 × Fin 4 → ℝ, AnalyticOnNhd ℂ
+        (hX.lumpedAction (hG := hG) hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F w)
+          (ball 0 rd ×ˢ ball 0 rd) := by
+  obtain ⟨Kc, Cgm, c₀, hKc, -, hc₀, hdata⟩ :=
+    hS.exists_labelData_complex_analytic.{0} hK hMc hc₁₄ hC₂₄ hbox
+  refine ⟨Kc, c₀, hKc, hc₀, fun a ha haa ↦ ?_⟩
+  obtain ⟨c, hc, hdata⟩ := hdata a ha haa
+  refine ⟨min c c₀, by positivity, ?_⟩
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX rd hrd h16 h5 hsm R V hV F Z hZd hZc hZ w
+  obtain ⟨hsm₁, hsm₂⟩ := le_min_iff.1 hsm
+  have hM₇ : C₂₄ * (C.M : ℝ) ^ 7 * rd ≤ c₀ := by
+    refine le_trans ?_ ((le_mul_of_one_le_left (by positivity) (one_le_pow₀ hKc)).trans hsm₂)
+    linarith
+  obtain ⟨t, ht⟩ := h𝔫.exists_ofRetained_eq h𝔱.usesAxialOrMeanTransports
+  refine analyticOnNhd_plaquetteActionOn _ w fun μ x hx p hp ↦ ?_
+  obtain ⟨h1, h2, h3, h4⟩ := Label.IsSmallOld.isNearRealFields_and_analyticAt (hX := hX)
+    (hL := hL) V (p := p) (r := rd) ⟨ball_subset_closedBall hp.1, ball_subset_closedBall hp.2⟩
+  obtain ⟨-, -, hana⟩ := (hdata C hL 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ t ht.symm n ℓ P
+    X hX rd rd hrd le_rfl h16 h5 hM₇ V hV
+    R F 0 (fun j hj b' _ ↦ ⟨(G.lieSubmodule hG).zero_mem, by simpa using hc₀.le⟩) Z hZd
+    hZ (fun m hm ↦ by
+      simpa only [hZc, Label.StageCoordinates.toForms, map_zero, norm_zero] using hc₀.le)
+    hsm₁ (fun q ↦ q.1.move V) (fun q ↦ q.2.1.toField)
+    (fun q ↦ q.2.2.toForms) p (by rw [hZc]; exact h1) h2 h3 h4).2 0 (Nat.zero_le _)
+  exact hana (μ, x) hx
 
 /-- **The lumped action on the polydisc of the data** (Core, `prop:wilson-local-complex`, Step B,
 (B2); `cor:label-data-orders`).  There are `K_⋄, C_X ≥ 1`, `a₀ > 0` and `δ > 0`, and for every
@@ -134,42 +184,28 @@ theorem HasSupportMovedMinimiser.exists_quadraticTail_action_sub_le
   obtain ⟨Kc₁, CX, a₁, δ, hKc₁, hCX, ha₁, hδ, haction⟩ :=
     hS.exists_norm_plaquetteActionOn_lumped_sub_le_of_isRegularCentre hK hMc hc hb hc₁₀' hc₁₄ hC₂₄
       hbox hQ
-  obtain ⟨Kc₂, Cgm, c₀, hKc₂, -, hc₀, hdata⟩ :=
-    hS.exists_labelData_complex_analytic.{0} hK hMc hc₁₄ hC₂₄ hbox
-  have hC₀ : 0 < C₂₄ := zero_lt_one.trans_le hC₂₄
+  obtain ⟨Kc₂, c₀, hKc₂, hc₀, hdata⟩ :=
+    hS.exists_analyticOnNhd_lumpedAction hK hMc hc₁₄ hC₂₄ hbox
   have hB₆ := Kd.B₆_nonneg
   refine ⟨max Kc₁ Kc₂, CX, min a₁ (c₀ / 2), δ, hKc₁.trans (le_max_left _ _), hCX, by positivity, hδ,
     fun a ha haa ↦ ?_⟩
   obtain ⟨haa₁, haa₂⟩ := le_min_iff.1 haa
   obtain ⟨c₁, cX, c, hc₁, hc₁le, hc₁le', hcX, hc', haction⟩ := haction a ha haa₁
   obtain ⟨c₂, hc₂, hdata⟩ := hdata a ha (by linarith)
-  refine ⟨c₁, min cX (c₀ / C₂₄), min c c₂, hc₁, hc₁le, hc₁le', by positivity, by positivity, ?_⟩
+  refine ⟨c₁, cX, min c c₂, hc₁, hc₁le, hc₁le', by positivity, by positivity, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa rd hrd h16 h5 hsize hsm R V F Z hF hZd hZc hZ w w₀ hw₀ hw hwX Φ
     hΦ
-  obtain ⟨hs₁, hs₂⟩ := le_min_iff.1 hsize
   obtain ⟨hsm₁, hsm₂⟩ := le_min_iff.1 hsm
-  have hM₇ := (Label.le_of_labelDataSize_le hrd.le hs₂).1
-  rw [le_div_iff₀' hC₀, ← mul_assoc] at hM₇
   have hκ {K' : ℝ} (h1 : 1 ≤ K') (hK' : K' ≤ max Kc₁ Kc₂) :
       K' ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd) ≤
         max Kc₁ Kc₂ ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd) := by gcongr
-  obtain ⟨t, ht⟩ := h𝔫.exists_ofRetained_eq h𝔱.usesAxialOrMeanTransports
   have hana : AnalyticOnNhd ℂ Φ (ball 0 rd ×ˢ ball 0 rd) := by
     subst hΦ
-    refine analyticOnNhd_plaquetteActionOn _ w fun μ x hx p hp ↦ ?_
-    obtain ⟨h1, h2, h3, h4⟩ := Label.IsSmallOld.isNearRealFields_and_analyticAt (hX := hX)
-      (hL := hL) V (p := p) (r := rd) ⟨ball_subset_closedBall hp.1, ball_subset_closedBall hp.2⟩
-    obtain ⟨-, -, hana⟩ := (hdata C hL 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ t ht.symm n ℓ P
-      X hX rd rd hrd le_rfl (h16.trans (by linarith)) (h5.trans (by linarith)) hM₇ V hF.plaqSmallOn
-      R F.toComplex 0 (fun j hj b' _ ↦ ⟨(G.lieSubmodule hG).zero_mem, by simpa using hc₀.le⟩) Z hZd
-      hZ (fun m hm ↦ by
-        simpa only [hZc, Label.StageCoordinates.toForms, map_zero, norm_zero] using hc₀.le)
-      ((hκ hKc₂ (le_max_right _ _)).trans hsm₂) (fun q ↦ q.1.move V) (fun q ↦ q.2.1.toField)
-      (fun q ↦ q.2.2.toForms) p (by rw [hZc]; exact h1) h2 h3 h4).2 0 (Nat.zero_le _)
-    exact hana (μ, x) hx
+    exact hdata hL h𝔫 h𝔱 hX hrd (h16.trans (by linarith)) (h5.trans (by linarith))
+      ((hκ hKc₂ (le_max_right _ _)).trans hsm₂) hF.plaqSmallOn hZd hZc hZ w
   -- the estimate on the polydisc of any radius `rc ≤ r_⋄`
   have hrc {rc : ℝ} (hrc₀ : 0 < rc) (hrc : rc ≤ rd) := haction C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa rd hrd
-    h16 h5 hs₁ R V F _ _ hF Z hZd hZc hZ rc hrc₀ hrc (le_trans (by gcongr)
+    h16 h5 hsize R V F _ _ hF Z hZd hZc hZ rc hrc₀ hrc (le_trans (by gcongr)
       ((hκ hKc₁ (le_max_left _ _)).trans hsm₁))
   -- with `rc → 0`, the value at the origin is the action at the centre
   have hzero : Φ 0 = plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w (Z.field 0).toConfig := by

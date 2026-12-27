@@ -909,6 +909,9 @@ theorem coreAttachments : True := by
   -- B' away from it and B_j on those inside (`prop:wilson-local-complex`, (B1)(iii), (iv))
   have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_box_le
   have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_oldNbhd_le
+  -- the first order of the action with the weights g_n^{-2}, e(p) of the plaquettes inside and
+  -- outside W_h^{~3} (`prop:wilson-local-complex`, (B1)(iii)-(v))
+  have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_weight_le
   trivial
 
 end CoreLean.WilsonLoop

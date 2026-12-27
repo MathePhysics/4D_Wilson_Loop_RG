@@ -109,6 +109,7 @@ public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains
 public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrder
 public import CoreLean.WilsonLoop.Core.LumpedActionReal
+public import CoreLean.WilsonLoop.Core.LumpedActionWeights
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
 public import CoreLean.WilsonLoop.Core.NearOldRegion
 public import CoreLean.WilsonLoop.Core.OldOperationComponents
