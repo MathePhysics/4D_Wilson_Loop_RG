@@ -2772,6 +2772,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquiv
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.NormedSpace
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiLp
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiSMul
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.QuasiMeasurePreserving
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.OpenPos
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Prod

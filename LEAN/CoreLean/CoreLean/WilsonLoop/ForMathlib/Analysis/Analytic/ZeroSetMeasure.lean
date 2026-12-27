@@ -1,16 +1,16 @@
 module
 
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.QuasiMeasurePreserving
 public import Mathlib.Analysis.Analytic.Order
 public import Mathlib.Analysis.Normed.Module.HahnBanach
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metric
-public import Mathlib.MeasureTheory.Measure.Haar.Unique
 public import Mathlib.Topology.Compactness.Lindelof
 
 /-!
 # The zero set of a real-analytic function is a null set
 
-A real-analytic function on a connected open set of a finite-dimensional real vector space, which
-is not identically zero there, vanishes only on a null set for every additive Haar measure.  In one
+A real-analytic function on a preconnected set of a finite-dimensional real vector space, which is
+not identically zero there, vanishes only on a null set for every additive Haar measure.  In one
 variable the zeros are isolated (`AnalyticOnNhd.preimage_zero_mem_codiscreteWithin`), hence
 countable.  In several variables the statement follows by induction on the dimension: near a point
 of the set, in a product of balls `I × B ⊆ ℝ × F`, the slices `t ↦ f (t, y)` vanish on a countable
@@ -19,18 +19,29 @@ set or on all of `I`, and the second happens only for the `y` of a zero set of `
 (`MeasureTheory.Measure.prod_apply_symm`) gives a null set near the point, and a countable cover
 (`measure_null_of_locally_null`) the whole statement.  That `f` is not identically zero near any
 point of the set is the identity theorem
-(`AnalyticOnNhd.eqOn_zero_of_preconnected_of_eventuallyEq_zero`).
+(`AnalyticOnNhd.eqOn_zero_of_preconnected_of_eventuallyEq_zero`).  A linear equivalence with
+`Fin n → ℝ` is quasi-measure-preserving (`ContinuousLinearEquiv.quasiMeasurePreserving`), and a
+continuous linear functional reduces vector values to real ones.  Openness of the set is not needed:
+a function analytic on a preconnected set is analytic on the connected component of the open set of
+its points of analyticity which contains it.
 
 ## Main statements
 
 * `AnalyticOnNhd.countable_inter_preimage_zero`: in one variable, the zeros in a preconnected set
   of a function analytic there and not identically zero form a countable set.
-* `ContinuousLinearEquiv.measure_preimage_eq_zero`: a continuous linear equivalence of
-  finite-dimensional real spaces carries the null sets of a Haar measure to null sets of another.
-* `AnalyticOnNhd.measure_inter_preimage_zero_prod`: the step of the induction, on `ℝ × F`.
-* `AnalyticOnNhd.measure_inter_preimage_zero_eq_zero`: the zeros in a connected open set of a
-  real-analytic function which does not vanish identically there form a null set for every additive
-  Haar measure; `AnalyticOnNhd.ae_ne_zero` is the form on the whole space.
+* `AnalyticOnNhd.addHaar_inter_preimage_zero`: the zeros in a preconnected set of a real-analytic
+  function which does not vanish identically there form a null set for every additive Haar measure.
+* `AnalyticOnNhd.addHaar_inter_preimage_singleton`: the same for a level set.
+* `AnalyticOnNhd.ae_mem_imp_ne`, `AnalyticOnNhd.ae_restrict_ne`, `AnalyticOnNhd.ae_ne`: the
+  almost-everywhere forms.
+* `AnalyticOnNhd.eqOn_zero_or_addHaar_inter_preimage_zero`: a real-analytic function on a
+  preconnected set vanishes identically or almost nowhere;
+  `AnalyticOnNhd.addHaar_inter_preimage_zero_eq_zero_iff` is the equivalence on an open set.
+
+## References
+
+* B. Mityagin, *The zero set of a real analytic function*, Math. Notes 107 (2020);
+  arXiv:1512.07276.
 -/
 
 @[expose] public section
@@ -50,21 +61,9 @@ theorem AnalyticOnNhd.countable_inter_preimage_zero {𝕜 E : Type*} [Nontrivial
   rw [inter_comm]
   exact (HereditarilyLindelofSpace.isLindelof _).countable_of_isDiscrete h
 
-/-- **A continuous linear equivalence carries null sets to null sets**: for additive Haar measures
-`μ` on `E` and `ν` on `E'`, finite-dimensional real spaces, and a continuous linear equivalence
-`e : E ≃L[ℝ] E'`, the preimage of a `ν`-null set is `μ`-null: the image of `μ` is a Haar measure on
-`E'`, a multiple of `ν` (`MeasureTheory.Measure.isAddLeftInvariant_eq_smul`). -/
-theorem ContinuousLinearEquiv.measure_preimage_eq_zero {E E' : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E]
-    [NormedAddCommGroup E'] [NormedSpace ℝ E'] [MeasurableSpace E'] [BorelSpace E']
-    [FiniteDimensional ℝ E'] (e : E ≃L[ℝ] E') (μ : Measure E) [μ.IsAddHaarMeasure]
-    (ν : Measure E') [ν.IsAddHaarMeasure] {s : Set E'} (hs : ν s = 0) : μ (e ⁻¹' s) = 0 := by
-  have := e.isAddHaarMeasure_map μ
-  have h := e.toHomeomorph.toMeasurableEquiv.map_apply (μ := μ) s
-  simp only [Homeomorph.toMeasurableEquiv_coe, ContinuousLinearEquiv.coe_toHomeomorph] at h
-  rw [← h, Measure.isAddLeftInvariant_eq_smul (μ.map e) ν, _root_.smul_apply, hs, smul_zero]
-
 namespace AnalyticOnNhd
+
+section Induction
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [MeasurableSpace F] [BorelSpace F]
   [SecondCountableTopology F]
@@ -79,7 +78,7 @@ vanish on `I × B` (the identity theorem), say at `(t₁, y₁)`.  For `y ∈ B`
 `t ↦ f (t, y)` vanishes either on a countable subset of `I`
 (`AnalyticOnNhd.countable_inter_preimage_zero`) or on all of `I`, and then `f (t₁, y) = 0`, which
 happens on a null set of `B` by hypothesis.  Fubini gives a null set of zeros in `I × B`. -/
-theorem measure_inter_preimage_zero_prod (ν : Measure F) [SFinite ν]
+private theorem measure_inter_preimage_zero_prod (ν : Measure F) [SFinite ν]
     (hF : ∀ (V : Set F) (g : F → ℝ), IsOpen V → IsPreconnected V → AnalyticOnNhd ℝ g V →
       ∀ y ∈ V, g y ≠ 0 → ν (V ∩ g ⁻¹' {0}) = 0)
     {U : Set (ℝ × F)} (hUo : IsOpen U) (hU : IsPreconnected U) {f : ℝ × F → ℝ}
@@ -112,6 +111,7 @@ theorem measure_inter_preimage_zero_prod (ν : Measure F) [SFinite ν]
     rintro t ⟨⟨-, ht⟩, htr⟩
     rw [← ball_prod_same] at htr
     exact ⟨⟨htr.1, ht⟩, htr.2⟩
+  -- the factor `{_t | y ∈ ball z.2 r}`, constant in `t`, is `univ` or `∅` by the case below
   refine hy (measure_mono_null hsub ?_)
   by_cases hyB : y ∈ ball z.2 r
   · simp only [hyB, ofPred_true, inter_univ]
@@ -138,37 +138,97 @@ private theorem volume_inter_preimage_zero_pi : ∀ (n : ℕ) (V : Set (Fin n �
       (fun z hz ↦ (hg _ hz).comp (e.symm.analyticAt z)) (x := e y) (by simpa using hy)
       (by simpa using hgy)
     simpa [preimage_inter, ← preimage_comp, Function.comp_def] using
-      e.measure_preimage_eq_zero volume (volume.prod volume) h
+      (e.quasiMeasurePreserving volume (volume.prod volume)).preimage_null h
 
-end AnalyticOnNhd
+end Induction
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {U : Set E} {f : E → F} {x : E} {c : F}
 
-/-- **The zero set of a real-analytic function is a null set**: the zeros in a connected open set
-`U` of a finite-dimensional real space of a function real-analytic on `U`, with values in a real
-normed space, which does not vanish at a point of `U`, form a null set for every additive Haar
-measure.  A continuous linear functional which does not vanish at the value reduces it to real
-values (`exists_dual_vector`), a linear equivalence to `ℝⁿ`, and there it is the induction on the
-dimension of `AnalyticOnNhd.measure_inter_preimage_zero_prod`. -/
-theorem AnalyticOnNhd.measure_inter_preimage_zero_eq_zero {U : Set E} (hUo : IsOpen U)
-    (hU : IsPreconnected U) {f : E → F} (hf : AnalyticOnNhd ℝ f U) {x : E} (hx : x ∈ U)
-    (hfx : f x ≠ 0) (μ : Measure E) [μ.IsAddHaarMeasure] : μ (U ∩ f ⁻¹' {0}) = 0 := by
-  obtain ⟨φ, -, hφ⟩ := exists_dual_vector ℝ (f x) (norm_ne_zero_iff.2 hfx)
+/-- The statement for a real-valued function on an open set, through a linear equivalence with
+`Fin n → ℝ` (`volume_inter_preimage_zero_pi`). -/
+private theorem addHaar_inter_preimage_zero_of_isOpen (hUo : IsOpen U) (hU : IsPreconnected U)
+    {g : E → ℝ} (hg : AnalyticOnNhd ℝ g U) (hx : x ∈ U) (hgx : g x ≠ 0) (μ : Measure E)
+    [μ.IsAddHaarMeasure] : μ (U ∩ g ⁻¹' {0}) = 0 := by
   let e : E ≃L[ℝ] (Fin (finrank ℝ E) → ℝ) := ContinuousLinearEquiv.ofFinrankEq (by simp)
-  have h := volume_inter_preimage_zero_pi _ (e.symm ⁻¹' U) (φ ∘ f ∘ e.symm)
+  have h := volume_inter_preimage_zero_pi _ (e.symm ⁻¹' U) (g ∘ e.symm)
     (hUo.preimage e.symm.continuous)
     (by simpa [← e.image_eq_preimage_symm] using hU.image _ e.continuous.continuousOn)
-    (fun z hz ↦ φ.analyticAt _ |>.comp ((hf _ hz).comp (e.symm.analyticAt z))) (e x)
-    (by simpa using hx) (by simpa [hφ] using hfx)
-  refine measure_mono_null (fun y hy ↦ ?_) (e.measure_preimage_eq_zero μ volume h)
-  simp_all
+    (fun z hz ↦ (hg _ hz).comp (e.symm.analyticAt z)) (e x) (by simpa using hx)
+    (by simpa using hgx)
+  simpa [preimage_inter, ← preimage_comp, Function.comp_def] using
+    (e.quasiMeasurePreserving μ volume).preimage_null h
 
-/-- **A real-analytic function vanishes almost nowhere unless it vanishes everywhere**: a function
-real-analytic on a finite-dimensional real space which does not vanish at a point is nonzero almost
-everywhere, for every additive Haar measure (`measure_inter_preimage_zero_eq_zero`). -/
-theorem AnalyticOnNhd.ae_ne_zero {f : E → F} (hf : AnalyticOnNhd ℝ f univ) {x : E}
-    (hfx : f x ≠ 0) (μ : Measure E) [μ.IsAddHaarMeasure] : ∀ᵐ y ∂μ, f y ≠ 0 := by
-  refine (measure_eq_zero_iff_ae_notMem (s := f ⁻¹' {0}).1 ?_).mono fun _ h ↦ h
-  simpa using hf.measure_inter_preimage_zero_eq_zero isOpen_univ isPreconnected_univ (mem_univ x)
-    hfx μ
+/-- **The zero set of a real-analytic function is a null set**: the zeros in a preconnected set `U`
+of a finite-dimensional real space of a function real-analytic on `U`, with values in a real normed
+space, which does not vanish at a point of `U`, form a null set for every additive Haar measure.
+
+A continuous linear functional `φ` which does not vanish at `f x` reduces the statement to the
+real-valued `φ ∘ f` (`exists_dual_vector`).  This function is analytic on an open set, the points
+where it is analytic (`isOpen_analyticAt`), whose connected component through `x` is open and
+contains `U`; there the statement is the induction on the dimension. -/
+theorem addHaar_inter_preimage_zero (hU : IsPreconnected U) (hf : AnalyticOnNhd ℝ f U)
+    (hx : x ∈ U) (hfx : f x ≠ 0) (μ : Measure E) [μ.IsAddHaarMeasure] :
+    μ (U ∩ f ⁻¹' {0}) = 0 := by
+  obtain ⟨φ, -, hφ⟩ := exists_dual_vector ℝ (f x) (norm_ne_zero_iff.2 hfx)
+  have hg : AnalyticOnNhd ℝ (φ ∘ f) U := fun z hz ↦ φ.analyticAt _ |>.comp (hf z hz)
+  have hUW : U ⊆ connectedComponentIn {z | AnalyticAt ℝ (φ ∘ f) z} x :=
+    hU.subset_connectedComponentIn hx hg
+  have h := addHaar_inter_preimage_zero_of_isOpen (isOpen_analyticAt ℝ _).connectedComponentIn
+    isPreconnected_connectedComponentIn (fun z hz ↦ connectedComponentIn_subset _ _ hz)
+    (mem_connectedComponentIn (hg x hx)) (by simp [hφ, hfx]) μ
+  exact measure_mono_null (inter_subset_inter hUW fun y (hy : f y = 0) ↦ by simp [hy]) h
+
+/-- **The level sets of a real-analytic function are null sets**: the points of a preconnected set
+`U` at which a function real-analytic on `U` takes a value `c` it does not take everywhere on `U`
+form a null set for every additive Haar measure (`addHaar_inter_preimage_zero` for `f - c`). -/
+theorem addHaar_inter_preimage_singleton (hU : IsPreconnected U) (hf : AnalyticOnNhd ℝ f U)
+    (hx : x ∈ U) (hfx : f x ≠ c) (μ : Measure E) [μ.IsAddHaarMeasure] :
+    μ (U ∩ f ⁻¹' {c}) = 0 := by
+  have h : (f - fun _ ↦ c) ⁻¹' {0} = f ⁻¹' {c} := by ext; simp [sub_eq_zero]
+  rw [← h]
+  exact (hf.sub analyticOnNhd_const).addHaar_inter_preimage_zero hU hx (sub_ne_zero.2 hfx) μ
+
+/-- **A real-analytic function takes a value only on a null set**, as an almost-everywhere
+statement: almost every point of `U` is a point where `f` does not take the value `c`
+(`addHaar_inter_preimage_singleton`). -/
+theorem ae_mem_imp_ne (hU : IsPreconnected U) (hf : AnalyticOnNhd ℝ f U) (hx : x ∈ U)
+    (hfx : f x ≠ c) (μ : Measure E) [μ.IsAddHaarMeasure] : ∀ᵐ y ∂μ, y ∈ U → f y ≠ c := by
+  refine measure_mono_null (fun y hy ↦ ?_) (hf.addHaar_inter_preimage_singleton hU hx hfx μ)
+  simpa using hy
+
+/-- The form of `ae_mem_imp_ne` for the measure restricted to `U`, a null-measurable set. -/
+theorem ae_restrict_ne (hU : IsPreconnected U) (hf : AnalyticOnNhd ℝ f U) (hx : x ∈ U)
+    (hfx : f x ≠ c) {μ : Measure E} [μ.IsAddHaarMeasure] (hUm : NullMeasurableSet U μ) :
+    ∀ᵐ y ∂μ.restrict U, f y ≠ c :=
+  (ae_restrict_iff'₀ hUm).2 (hf.ae_mem_imp_ne hU hx hfx μ)
+
+/-- The form of `ae_mem_imp_ne` on the whole space: a function real-analytic everywhere which does
+not take the value `c` at one point does not take it almost everywhere. -/
+theorem ae_ne (hf : AnalyticOnNhd ℝ f univ) (hfx : f x ≠ c) (μ : Measure E) [μ.IsAddHaarMeasure] :
+    ∀ᵐ y ∂μ, f y ≠ c :=
+  (hf.ae_mem_imp_ne isPreconnected_univ (mem_univ x) hfx μ).mono fun _ h ↦ h (mem_univ _)
+
+/-- **Dichotomy for the zeros of a real-analytic function**: on a preconnected set `U`, a function
+real-analytic on `U` vanishes identically or vanishes only on a null set, for every additive Haar
+measure.  Compare `AnalyticOnNhd.eqOn_zero_or_eventually_ne_zero_of_preconnected`. -/
+theorem eqOn_zero_or_addHaar_inter_preimage_zero (hU : IsPreconnected U)
+    (hf : AnalyticOnNhd ℝ f U) (μ : Measure E) [μ.IsAddHaarMeasure] :
+    EqOn f 0 U ∨ μ (U ∩ f ⁻¹' {0}) = 0 := by
+  by_cases h : EqOn f 0 U
+  · exact .inl h
+  · obtain ⟨x, hx, hfx⟩ := not_forall₂.1 h
+    exact .inr (hf.addHaar_inter_preimage_zero hU hx hfx μ)
+
+/-- On a nonempty preconnected open set, the zeros of a real-analytic function form a null set
+exactly when the function does not vanish identically: an open nonempty set is not null
+(`IsOpen.measure_ne_zero`). -/
+theorem addHaar_inter_preimage_zero_eq_zero_iff (hUo : IsOpen U) (hU : IsPreconnected U)
+    (hne : U.Nonempty) (hf : AnalyticOnNhd ℝ f U) (μ : Measure E) [μ.IsAddHaarMeasure] :
+    μ (U ∩ f ⁻¹' {0}) = 0 ↔ ¬EqOn f 0 U := by
+  refine ⟨fun h hEq ↦ hUo.measure_ne_zero μ hne ?_, fun h ↦ ?_⟩
+  · rwa [inter_eq_left.2 fun y hy ↦ hEq hy] at h
+  · exact (hf.eqOn_zero_or_addHaar_inter_preimage_zero hU μ).resolve_left h
+
+end AnalyticOnNhd
