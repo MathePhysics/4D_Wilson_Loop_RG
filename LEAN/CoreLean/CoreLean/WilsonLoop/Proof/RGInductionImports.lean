@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
 public import CoreLean.WilsonLoop.Core.BoxPairNear
 public import CoreLean.WilsonLoop.Core.CascadeComponents
+public import CoreLean.WilsonLoop.Core.ChainAtNewBackground
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainCutSource
 public import CoreLean.WilsonLoop.Core.ChainDomains
@@ -18,6 +19,7 @@ public import CoreLean.WilsonLoop.Core.ChainLabelData
 public import CoreLean.WilsonLoop.Core.ChainLink
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
+public import CoreLean.WilsonLoop.Core.ChainNumbers
 public import CoreLean.WilsonLoop.Core.ChainReal
 public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.ComplexStageData
@@ -38,7 +40,6 @@ public import CoreLean.WilsonLoop.Core.DomainEvaluationPairs
 public import CoreLean.WilsonLoop.Core.EvalPairBridge
 public import CoreLean.WilsonLoop.Core.EvaluationFamilies
 public import CoreLean.WilsonLoop.Core.EvaluationRoots
-public import CoreLean.WilsonLoop.Core.ExpansionMoveSmall
 public import CoreLean.WilsonLoop.Core.ExplicitLayerBounds
 public import CoreLean.WilsonLoop.Core.FaceLift
 public import CoreLean.WilsonLoop.Core.FluctuationFactor
@@ -47,6 +48,7 @@ public import CoreLean.WilsonLoop.Core.GaugedMove
 public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
 public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataBackground
+public import CoreLean.WilsonLoop.Core.LabelDataGauge
 public import CoreLean.WilsonLoop.Core.LabelDataNewBackground
 public import CoreLean.WilsonLoop.Core.LabelNumbers
 public import CoreLean.WilsonLoop.Core.LandauFamilyGauge

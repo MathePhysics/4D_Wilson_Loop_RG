@@ -28,7 +28,8 @@ data `𝖵^c`, so that `B_1` vanishes there (the data `𝖵^Λ` and `𝖵^n` agr
 
 * `CoreLean.WilsonLoop.CriticalExpansionNumbers`, `.IsSmall`: the numbers `a₅`, `c'₄`, `c₅`, `C_pf`,
   `B₂` of `thm:landau-gauge`, `thm:critical`, `lem:plaquette-fields`, and the conditions
-  `eq:critical-expansion-smallness` on `α₀`, `α₁`.
+  `eq:critical-expansion-smallness` on `α₀`, `α₁`; `.IsPos`: the signs of the numbers, for which
+  these conditions can be met (`.exists_isSmall`).
 * `CoreLean.WilsonLoop.Label.AreSmallOld.chainOuterAverages`: the averages `𝖵^Λ_𝒴` of `U_{n,Λ}`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.chainOuterField`: the field `B_1`.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp`: the hypotheses (H1)–(H3).
@@ -137,6 +138,44 @@ def CriticalExpansionNumbers.IsSmall (K : CriticalExpansionNumbers) (L Mc M₁ :
     Prop :=
   ((Mc : ℝ) + 1) * α₀ ≤ K.a₅ ∧ α₀ ≤ ((L : ℝ) ^ 2)⁻¹ * K.c₄' ∧
     ((M₁ : ℝ) + 1) * K.Cpf * α₀ + α₁ ≤ K.c₅ ∧ K.B₂ * (K.Cpf * α₀ + α₁) ≤ K.a₅
+
+/-- **The signs of the numbers of `lem:critical-expansion`** (Core): `a₅`, `c'₄`, `c₅ > 0`,
+`C_pf ≥ 1` and `B₂ ≥ 0`, as in `thm:critical`, `prop:relative-average-order`, `thm:landau-gauge` and
+`lem:plaquette-fields`, where `C_pf` is a maximum of `1` and another number.  Without the first
+three the lemma can be empty, as no `α₀ > 0`, `α₁ ≥ 0` need satisfy
+`eq:critical-expansion-smallness`. -/
+structure CriticalExpansionNumbers.IsPos (K : CriticalExpansionNumbers) : Prop where
+  /-- `a₅ > 0`. -/
+  a₅_pos : 0 < K.a₅
+  /-- `c'₄ > 0`. -/
+  c₄'_pos : 0 < K.c₄'
+  /-- `c₅ > 0`. -/
+  c₅_pos : 0 < K.c₅
+  /-- `C_pf ≥ 1`. -/
+  one_le_Cpf : 1 ≤ K.Cpf
+  /-- `B₂ ≥ 0`. -/
+  B₂_nonneg : 0 ≤ K.B₂
+
+/-- **`eq:critical-expansion-smallness` can be met** (Core): for numbers with their signs, a block
+side `L > 0` and all block sizes `M_c` and `M₁` it holds for all `α₀` and `α₁` up to a positive
+number, which depends on the numbers, `L`, `M_c` and `M₁`. -/
+theorem CriticalExpansionNumbers.exists_isSmall {K : CriticalExpansionNumbers} (hK : K.IsPos)
+    {L : ℕ} (hL : 0 < L) (Mc M₁ : ℕ) :
+    ∃ α > 0, ∀ α₀ α₁ : ℝ, α₀ ≤ α → α₁ ≤ α → K.IsSmall L Mc M₁ α₀ α₁ := by
+  obtain ⟨ha₅, hc₄', hc₅, hCpf1, hB₂⟩ := hK
+  have hCpf : 0 ≤ K.Cpf := zero_le_one.trans hCpf1
+  have hL' : (0 : ℝ) < L := Nat.cast_pos.2 hL
+  obtain ⟨α, hα, hle⟩ : ∃ α > 0, α ≤ min (min (K.a₅ / (Mc + 1)) (((L : ℝ) ^ 2)⁻¹ * K.c₄'))
+      (min (K.c₅ / ((M₁ + 1) * K.Cpf + 1)) (K.a₅ / (K.B₂ * (K.Cpf + 1) + 1))) :=
+    ⟨_, by positivity, le_rfl⟩
+  simp only [le_min_iff] at hle
+  obtain ⟨⟨h₂, h₅⟩, h₃, h₄⟩ := hle
+  rw [le_div_iff₀ (by positivity)] at h₂ h₃ h₄
+  refine ⟨α, hα, fun α₀ α₁ h₀ h₁ ↦ ⟨?_, h₀.trans h₅, ?_, ?_⟩⟩
+  · linarith [mul_le_mul_of_nonneg_left h₀ (by positivity : (0 : ℝ) ≤ Mc + 1)]
+  · linarith [mul_le_mul_of_nonneg_left h₀ (by positivity : (0 : ℝ) ≤ (M₁ + 1) * K.Cpf)]
+  · have := mul_le_mul_of_nonneg_left (add_le_add (mul_le_mul_of_nonneg_left h₀ hCpf) h₁) hB₂
+    linarith
 
 namespace Label
 

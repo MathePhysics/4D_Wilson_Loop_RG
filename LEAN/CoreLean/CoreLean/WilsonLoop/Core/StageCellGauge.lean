@@ -105,6 +105,14 @@ theorem sc_le_of_notMem {i : ℕ} {x : Site S.size} (hx : x ∉ D.Ω (i + 1)) :
     D.toDomSeq.sc x ≤ i :=
   not_lt.1 fun h ↦ hx (D.mem_toDomSeq_Ω.1 ((D.toDomSeq.mem_iff x (i + 1)).2 h))
 
+/-- **`w'' = w'`**: the function `cellGauge w` is constant on the blocks. -/
+@[simp]
+theorem cellGauge_cellGauge {α : Type*} (w : Site S.size → α) :
+    D.cellGauge (D.cellGauge w) = D.cellGauge w := by
+  funext x
+  refine (congrArg (D.cellGauge w) (D.bc_toDomSeq_eq_centre_cubeOf x)).trans ?_
+  exact cellGauge_centre_cubeOf w le_rfl _
+
 /-- **`w' = w` at the points of `T^{(i)}` off `Ω_{i+1}`**, the ends of the bonds of the layer `i`
 among them: such a point is the centre of its block. -/
 theorem cellGauge_centre_of_notMem {α : Type*} (w : Site S.size → α) {i : ℕ} (hi : i ≤ S.k)

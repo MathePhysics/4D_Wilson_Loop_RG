@@ -694,9 +694,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @RetainedVariational.isLandauUniqueOn_of_retainedPlaquetteCriticalSupportedConclusion
   have _ := @RetainedVariational.IsLandauFamilyOn.supportedMinimalField
   have _ := @DomainSeq.supportMovedConfig_eq
-  -- the theorem on the supports of the sequences for its numbers, and at one base the moved
-  -- configuration at the rows `(1/i) log(V V₀⁻¹)` of two data is minimal for `V`
-  have _ := @MinimiserConstants.eventually_hasSupportBackgroundField
+  -- at one base the moved configuration at the rows `(1/i) log(V V₀⁻¹)` of two data is minimal
+  -- for `V`
   have _ := @HasSupportBackgroundField.isSupportBackgroundBase
   -- a continuation with the bounds of lem:base-setting, by a field close to the base in the
   -- layer `0` (lem:support-continuation)
@@ -745,15 +744,6 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.RChoice.ChainHyp.exists_restrict_chainCutMember_eq_of_restrict_eq
   have _ := @Label.RChoice.ChainHyp.exists_chainBoxMember_eq_of_hasSupportBackgroundField
   have _ := @Label.RChoice.ChainHyp.exists_chainBoxMember_eq
-  -- lem:critical-expansion: a critical configuration about a base which is regular and not
-  -- critical, for the identity of the third link, whose base `U_{1,2}` is not critical for the
-  -- sequence of the label (lem:third-link-identity)
-  have _ := @exists_hasCriticalExpansion
-  -- and at numbers for which its transformation is that of the gauged move
-  -- (lem:admissible-explicit(iv)), about a base which is neither critical nor in the axial gauge
-  have _ := @exists_hasCriticalExpansion_isMoveSmall
-  have _ := @DomainSeq.gaugedMove_eq_of_admissible
-  have _ := @DomainSeq.MinimiserUniquenessHyp.axialMinimiser_apply_eq_gauge_axialRep
   -- def:background-field: at a critical base the background field is the expansion field
   have _ := @RetainedVariational.backgroundFieldOn_eqOn_expansionFieldOn
   -- lem:cut-source in the chain (with lem:average-chain-rule), with functions of def:chain-fields;
@@ -767,35 +757,25 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- lem:third-link-identity: `U_{1,2}` at the sequence of the label, and the support of the
   -- constraint field `𝔟^{(0)}_{1,2}`
   have _ := @Label.RChoice.ChainHyp.principalConstraintField_label_eq_zero
-  -- the background of the term before the operation is a move of `U_{1,2}` by the expansion field
+  -- the background of the term before the operation is a move of `U_{1,2}` by the expansion field;
+  -- that it is the gauged move enters the chain at the new background below
   have _ := @Label.RChoice.ChainHyp.exists_background_eq_gauge
-  -- and it is the gauged move of `U_{1,2}`, on all bonds of `W⁺`, and for upstream's normalisation
-  -- of the gauged move on the bonds away from `∂𝒲₂`
-  have _ := @Label.RChoice.ChainHyp.background_eq_gauge_gaugedMove
-  have _ := @Label.RChoice.ChainHyp.background_eq_gaugedMove
   -- def:gauged-move: the members of the chain at a pair are gauged moves (cor:chain-gauged,
   -- def:chain-pair): the axial gauge, the locality, the holomorphy, and the averages on the layers
   have _ := @DomainSeq.axialOnBlock_gaugedMove
   have _ := @RetainedVariational.inAxialGauge_constraintChartMove
   have _ := @RetainedVariational.principalAdmissibleTransformation_chain
-  have _ := @DomainSeq.gaugedMove_zero
-  have _ := @DomainSeq.gaugedMove_congr
   have _ := @DomainSeq.analyticAt_gaugedMove.{0}
   have _ := @DomainSeq.layerData_gaugedMove
   have _ := @RetainedVariational.principalRelativeRatio_eq_expU
-  have _ := @DomainSeq.isBlockUnion_of_isUnion
   -- def:chain-pair(ii): the minimiser in the axial gauge at complex data, of which the
-  -- configurations of the chain at a pair are formed; at data with values in `G` it is the
-  -- minimiser, and `U_{n,Λ}` and `U_1` are of this form (cor:chain-gauged)
-  have _ := @DomainSeq.complexAxialMinimiser_base
-  have _ := @DomainSeq.complexAxialMinimiser_toLayer
+  -- configurations of the chain at a pair are formed; `U_{n,Λ}` and `U_1` are of this form, and the
+  -- transformations of prop:chain-identities are those of the gauged moves (cor:chain-gauged)
   have _ := @DomainSeq.IsComplexAxialMinimiserDefined.analyticAt.{0}
-  have _ := @Label.RChoice.ChainHyp.chainBoxMember_eq_complexAxialMinimiser
-  have _ := @Label.RChoice.ChainHyp.chainOuterMember_eq_complexAxialMinimiser
+  have _ := @Label.RChoice.ChainHyp.chainBoxMember_eq_gauge_moveGauge
+  have _ := @Label.RChoice.ChainHyp.chainOuterMember_eq_gauge_moveGauge
   -- def:label-data, of which the third configuration of the chain at a pair is formed: the outer
   -- bonds of the localisation in (i), and the data of a stage at a complex reference field in (iii)
-  have _ := @ComplexData.toLayer_eq_toLayer_iff
-  have _ := @toComplex_cubeData_apply
   have _ := @Scales.analyticAt_complexStraightData.{0}
   have _ := @Label.complexStageData_congr
   have _ := @Label.IsSmallOld.toComplex_stageFieldData
@@ -807,46 +787,37 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- recursion gives the data and the configurations of the stages
   have _ := @MinimiserConstants.IsStageFieldConstant.realLabelData_eqOnLayers
   have _ := @MinimiserConstants.IsStageFieldConstant.realLabelConfig_eq
-  -- the data of the last stage, for the box at a pair, and with them the lemma
-  have _ := @Label.IsSmallOld.lastStageData_boxPairReferenceAt
+  -- the lemma, wherever the field `B'` is defined, and `B'` in the gauge of the box
+  have _ := @Label.IsSmallOld.norm_bondRows_boxPairReferenceAt_lt
   have _ := @MinimiserConstants.IsStageFieldConstant.exists_labelData_newBackground
+  -- the gauge of the box, reached by a transformation which does not change the factor `Π^Θ_X`
+  have _ := @MinimiserConstants.IsStageFieldConstant.exists_gauge_labelData_newBackground
+  -- the numbers of the chain at the new background, chosen together: thm:minimiser,
+  -- thm:background-field on the supports, lem:critical-expansion with the smallness of
+  -- lem:admissible-explicit(iv), and lem:label-data-background hold at them
+  have _ := @MinimiserConstants.exists_isChainNumbers
+  have _ := @MinimiserConstants.IsExpansionNumbers.exists_isSmall
   -- a link of the chain at a pair (def:chain-pair(iii)-(v)): its value at the centre, and at the
   -- averages of a minimal configuration (the step of prop:chain-real)
   have _ := @DomainSeq.exists_averagesAgree
   have _ := @DomainSeq.linkMinimiser_zero
-  have _ := @DomainSeq.exists_linkMinimiser_eq
-  -- the restriction of a member is the minimiser in the axial gauge of a localised sequence
-  have _ := @DomainSeq.MinimiserUniquenessHyp.restrict_eq_axialMinimiser
   -- the chain at a pair (def:chain-pair): the data of the label on its bonds, and the three
   -- configurations at the centre and, for a pair on the torus, on the supports of the text
-  have _ := @Label.gluedLabelData_of_mem_chainNbhd.{0}
-  have _ := @Label.AreSmallOld.gluedLabelData_of_mem_componentInterior.{0}
-  have _ := @Label.gluedLabelData_of_notMem.{0}
   have _ := @Label.AreSmallOld.thirdConfig_centre
   have _ := @Label.AreSmallOld.firstConfig_univ
   have _ := @Label.AreSmallOld.secondConfig_univ
   have _ := @Label.AreSmallOld.thirdConfig_univ
-  -- the first two configurations at the new background are the members (prop:chain-real)
-  have _ := @Label.RChoice.ChainHyp.exists_firstConfig_eq
-  have _ := @Label.RChoice.ChainHyp.exists_secondConfig_eq
+  -- the first two configurations at the new background are the members, and the third is the
+  -- background of the term, with the data of lem:label-data-background (prop:chain-real); this uses
+  -- lem:third-link-identity, cor:chain-gauged and thm:minimiser on the supports of the chain
+  have _ := @Label.RChoice.ChainHyp.exists_chainConfig_eq
+  have _ := @MinimiserConstants.IsStageNumbers.isStageSetting
   -- the data of the label in the components are those of the recursion of def:label-data
   have _ := @Label.ChainCentre.HasLabelData.exists_arguments
   -- the members of the chain on a domain (prop:chain-domains), the regular data of the links: the
   -- restrictions are minimal for their averages, which are the data of the member on the inner
   -- bonds and the averages of the next member, moved and gauged, near the boundary
   have _ := @DomainSeq.bondsWithin_siteNbhd_of_notMem_layerBonds
-  have _ := @Label.RChoice.ChainHyp.isMinimal_restrict_chainCutField
-  have _ := @Label.RChoice.ChainHyp.isMinimal_restrict_chainBoxField
-  -- the hypotheses of thm:minimiser on the supports of the members, on those of the identities and
-  -- on the parts of the former in a domain
-  have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_chainCutSeq
-  have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_chainOuterSeq
-  have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_chainNewSeq
-  have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_chainNewSeq_union
-  have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_outerSeqOn
-  have _ := @BoundaryParams.IsOfMinimiser.minimiserHyp_newSeqOn
-  have _ := @Label.RChoice.ChainHyp.averages_chainCutField_of_mem
-  have _ := @Label.RChoice.ChainHyp.averages_chainBoxField_of_mem
   have _ := @Label.RChoice.ChainHyp.exists_averages_chainCutField_of_notMem
   have _ := @Label.RChoice.ChainHyp.exists_averages_chainBoxField_of_notMem
   -- the comparison of the members of the chain (sec:chain-estimates): the setting of the text for a

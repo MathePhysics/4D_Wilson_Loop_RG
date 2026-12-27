@@ -80,6 +80,11 @@ theorem Data.toComplex_apply (V : Data G S) (j : ℕ) (μ : Fin 4) (y : Site (S.
     V.toComplex j μ y = V j μ y :=
   rfl
 
+/-- Data with values in `G` are determined by their embedding. -/
+theorem Data.toComplex_injective :
+    Function.Injective (Data.toComplex : Data G S → ComplexData N S) :=
+  fun _ _ h ↦ funext fun j ↦ GField.toConfig_injective (congrFun h j)
+
 namespace ComplexData
 
 section Layer

@@ -113,8 +113,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (P : CubeT
 `Λ_X` (Core, before `def:box-pair`), with values in `𝔤^c`.  It is defined for
 `‖M^n(𝐔) V⁻¹ - 1‖ < 1` with the logarithm in `𝔤^c`; the projection to `𝔤^c` does nothing then. -/
 def boxPairRows (b : C.outerBonds n hn Z Λ) : lieCSubmodule P.hG :=
-  RetainedSmallField.lieCProj P.hG (layerRows (fun b : Fin 4 × Site (C.cellNum n) ↦ W b.1 b.2)
-    (fun b ↦ (z.outer b.1 b.2 : GLN)) b)
+  RetainedSmallField.lieCProj P.hG (bondRows W z.outer.toConfig b)
 
 /-- **The field before the gauge transformation** (Core, `def:box-pair`(i)): `e^{iB(B')}V` on the
 bonds with an end in `Λ_X`, and `M^n(𝐔)` on the others.  It is defined for `‖B'‖_∞ ≤ ε`, where
