@@ -37,8 +37,8 @@ domains of the sequence of the label, so there data near regular data are regula
   sequences, localised to `𝖻_X`, agree off `X^{∼-2}`.
 * `CoreLean.WilsonLoop.exists_isRegularData_labelSeqOn_bodyDomain`: data on `𝖻_X` with two regular
   parts are regular.
-* `CoreLean.WilsonLoop.Label.AreSmallOld.IsBodyDataNear.exists_isBodyDataRegular`: the data of `c₁`
-  are regular.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.exists_isBodyDataRegular_of_isBodyDataNear`: the data of
+  `c₁` are regular.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.IsBodyDataRegular.exists_chain`: the agreement of the data
   of the body with those of the label and the averages.
 
@@ -146,12 +146,16 @@ def IsBodyDataRegular (a : ℝ) : Prop :=
 
 /-- **The data of `c₁` outside the component are near those of regular data** (Core, the proof of
 `lem:component-hypotheses`(ii), the outer bonds), where the averages of `𝐔` are data `A` with values
-in `G`.  There are data `V₂`, regular with the constant `ε` on `𝖻_X ∖ 𝒲₂` for the sequence of the
-second configuration localised to `𝖻_X`, such that
+in `G`.  There are data `V₂`, regular with the constant `ε` for the sequence of the second
+configuration localised to `𝖻_X`, on the part of `𝖻_X` outside the set `𝒲₂` around the old region
+and in the set `W⁺` of the label (`𝖻_X ∩ 𝒲₂ᶜ ∩ supportPlus`), such that
 
 * `A` is within `ε` of `V₂` on the bonds of the label in `𝖻_X` with no end in `X^{∼-2}`;
 * the data of `c₁` on the outer bonds of the localisation, the averages of the gauged move
   `𝒢(𝐇₁; c₂)`, have values in `G` within `ε` of `V₂`.
+
+The first condition fixes the gauge of `V₂`: it is that of the averages of the pair on the bonds of
+the label.  The averages of `𝒢(𝐇₁; c₂)` have to be near `V₂` in this gauge.
 
 In the Core `V₂` are the averages of the second configuration `c₂`.  By
 `prop:second-configuration` it is a gauge transform, with values in `G`, of a move of the gauge
@@ -415,7 +419,7 @@ pair be data `V₀` with values in `G`, regular on `X` with the constant `a`, an
 the bonds of the label in `X^{∼-1}` with no end in `X^{∼-2}`.  If the data outside the component are
 near regular data (`Label.AreSmallOld.IsBodyDataNear`) with `ε ≤ c` and `C ε ≤ a`, then the data of
 `c₁` have values in `G` and are regular with the constant `a`. -/
-theorem Label.AreSmallOld.IsBodyDataNear.exists_isBodyDataRegular {r : ℝ} (hr : G.IsLogRadius r)
+theorem Label.AreSmallOld.exists_isBodyDataRegular_of_isBodyDataNear {r : ℝ} (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     ∃ c Cr : ℝ, 0 < c ∧ 1 ≤ Cr ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {𝔫 : StageNumbers C G},
       𝔫.toBoundaryParams.r = r → ∀ {K : MinimiserConstants G 𝔫.toBoundaryParams.r C.L},
