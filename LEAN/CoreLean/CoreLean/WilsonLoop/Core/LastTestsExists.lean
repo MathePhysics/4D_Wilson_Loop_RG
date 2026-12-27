@@ -247,16 +247,18 @@ theorem MinimiserConstants.TwoMinimisersComparison.exists_isLastTestsConstants (
       mem_plaquettesIn.2 ⟨(mem_plaquettesIn.1 hp).1,
         (mem_plaquettesIn.1 hp).2.trans (CubeGrid.shrinkSites_subset _ _)⟩
     rw [Label.plaqDev_boxReferenceField (SupportField.restrict_extend 1 _) hpX]
-    refine hbox.plaqDev_boxMinimiserAt_le hX h𝔫 h𝔱 (hbp.mono hbp.pos le_rfl (le_max_left _ _)) hκ₀
+    refine (hbox.plaqDev_boxMinimiserAt_le hX h𝔫 h𝔱 (hbp.mono hbp.pos le_rfl (le_max_left _ 0)) hκ₀
       hκ' hsm.isBoxSmall.seven_le_R hε (hnum.ε_eq n le_rfl)
       (hsm.isBoxSmall.pow_sixteen_mul_ε_le.trans h₂)
       (hsm.isBoxSmall.pow_five_mul_R_mul_ε_le.trans h₂) (le_trans ?_ hsm.exp_R_le) R
-      (SupportField.restrict_extend _ _) hpX (mem_plaquettesIn.1 hp).2
-    have := P.aStar_pos
-    rw [hPa] at this ⊢
-    gcongr
-    · linarith
-    · linarith
+      (SupportField.restrict_extend _ _) hpX (mem_plaquettesIn.1 hp).2).trans ?_
+    · have := P.aStar_pos
+      rw [hPa] at this ⊢
+      gcongr
+      · linarith
+      · linarith
+    · gcongr
+      linarith
 
 /-- **The tests of the box imply the last tests of the cascade** (Core, `prop:last-tests`): for a
 compact connected group and `L ≥ 28`, the numbers `K` of `thm:minimiser` beyond some thresholds have

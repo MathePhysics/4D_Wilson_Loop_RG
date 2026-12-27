@@ -160,8 +160,7 @@ theorem le_siteDist_bc_boxHoleSeq {x : Site C.size}
 corners of a plaquette in `X^{∼-1}` with a corner outside `W_h^{∼2}` lie in `Ω^X_j`, `j ≤ n`, then
 they lie in `Ω^Y_j`. -/
 theorem plaqCorners_subset_boxHoleSeq_Ω {p : Site C.size × Fin 4 × Fin 4} (hp : p.2.1 ≠ p.2.2)
-    (hpX : plaqCorners p.1 p.2.1 p.2.2 ⊆
-      (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 1)
+    (hpX : plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.componentInterior X)
     (hp₂ : ¬ plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.oldNbhd X (P.oldOrder n) 2) {j : ℕ} (hj : j ≤ n)
     (hpj : plaqCorners p.1 p.2.1 p.2.2 ⊆ (hX.stageLocalSeq hL 𝔫 P.depth).Ω j) :
     plaqCorners p.1 p.2.1 p.2.2 ⊆ (hX.boxHoleSeq hL 𝔫).Ω j := fun _ hz ↦
@@ -376,8 +375,7 @@ theorem plaqDev_le (h : hX.LastStageReference hL 𝔫 α a δ ϑ B' W U₀)
     (hsm : K.IsLastStageSmall Kd Q eMc Cs cs α' α a δ ϑ)
     (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W)
     {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X))
-    (hpX : plaqCorners p.1 p.2.1 p.2.2 ⊆
-      (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 1)
+    (hpX : plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.componentInterior X)
     (hp₂ : ¬ plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.oldNbhd X (P.oldOrder n) 2) {j : ℕ} (hj : j ≤ n)
     (hpj : plaqCorners p.1 p.2.1 p.2.2 ⊆ (hX.stageLocalSeq hL 𝔫 P.depth).Ω j) {β : ℝ} (hβ : 0 ≤ β)
     (hU₀ : (plaqDev U₀ p : ℝ) ≤ β * (C.spacing 0 / C.spacing n) ^ 2) :
@@ -438,8 +436,7 @@ omit [NeZero N] in
 /-- **The plaquettes of `U^♮_0` in `X^{∼-1}`** (Core, `eq:box-background-class`): at most
 `α (a₀/a_n)²`, as `X^{∼-1}` lies in the top domain of the minimal sequence of `X`. -/
 theorem plaqDev_reference_le (h : hX.LastStageReference hL 𝔫 α a δ ϑ B' W U₀)
-    {p : Site C.size × Fin 4 × Fin 4} (hpX : plaqCorners p.1 p.2.1 p.2.2 ⊆
-      (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 1) :
+    {p : Site C.size × Fin 4 × Fin 4} (hpX : plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.componentInterior X) :
     (plaqDev U₀ p : ℝ) ≤ α * (C.spacing 0 / C.spacing n) ^ 2 := by
   have := plaqDev_extend_le_of_mem_regularFields _ 𝔫.cubeTest.hG h.α_nonneg h.mem_regularFields U₀
     ℓ.ord_le (x := p.1) (ν := p.2.1) (ρ := p.2.2)

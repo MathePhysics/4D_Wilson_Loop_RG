@@ -2,7 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.AdmissibleDepthBound
 public import CoreLean.WilsonLoop.Core.LastTests
-public import CoreLean.WilsonLoop.Core.PreparatoryNumbers
 
 /-!
 # The conditions of the last tests at small couplings — `lem:last-tests-conditions`
@@ -225,9 +224,7 @@ theorem exists_isLastTestsSmall (ha : 0 ≤ a.p₀) {L M : ℕ} (hL : 1 < L) {A 
       K5_exp := hM
       K5_startDepth := by
         refine hT.le.trans (pow_le_pow_right₀ (by norm_num) ?_)
-        exact (pow_le_pow_iff_right₀ hL').1 (hx₃.trans hbase)
-      ε_succ_le := fun i _ hin ↦ h.ε_succ_le_two_mul ha (hin.trans_le hn)
-        (hx0.le.trans (h.log_ref_anti (Nat.succ_le_of_lt hin) hn)) }
+        exact (pow_le_pow_iff_right₀ hL').1 (hx₃.trans hbase) }
 
 end AdmissibleConstants
 

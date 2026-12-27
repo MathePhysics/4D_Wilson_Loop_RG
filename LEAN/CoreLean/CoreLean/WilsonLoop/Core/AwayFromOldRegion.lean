@@ -105,6 +105,13 @@ theorem HistoryTests.MinimiserSetting.boxHoleSupport_sites [CompactSpace G.carri
       (C.pi n ℓ.ord_le).unionSites X ∩ (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ :=
   rfl
 
+/-- A factor `L^{-d}` may be dropped from a bound (Core, the number `ϑ L^{-N}` of
+`eq:reference-averages`). -/
+theorem Scales.mul_inv_pow_mul_le (S : Scales) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (d : ℕ) :
+    x * ((S.L : ℝ) ^ d)⁻¹ * y ≤ x * y :=
+  mul_le_mul_of_nonneg_right (mul_le_of_le_one_right hx
+    (inv_le_one_of_one_le₀ (one_le_pow₀ (by exact_mod_cast S.L_pos)))) hy
+
 namespace Label.IsSmallOld
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
@@ -492,6 +499,12 @@ variable [NeZero N] {hX hL 𝔫} {α a δ ϑ : ℝ}
 
 /-! #### (a) The two configurations are critical on `Y` -/
 
+omit [NeZero N] in
+/-- The number `ϑ` may be larger. -/
+theorem mono_ϑ (h : hX.LastStageReference hL 𝔫 α a δ ϑ B' W U₀) {ϑ' : ℝ} (hϑ : ϑ ≤ ϑ') :
+    hX.LastStageReference hL 𝔫 α a δ ϑ' B' W U₀ :=
+  { h with toLastStageFields := h.toLastStageFields.mono_ϑ hϑ }
+
 /-- **`U^♮_0` is critical on `Y` for its averages** (Core, the proof of `prop:last-tests`, "Away
 from the old region"; `prop:comparison`(i)). -/
 theorem isCritical_restrict (h : hX.LastStageReference hL 𝔫 α a δ ϑ B' W U₀)
@@ -577,7 +590,7 @@ theorem averages_lastStage_eq_expChart_mul
 
 /-- **The averages of `U''` on the boundary bonds** (Core, the proof of `prop:last-tests`, "Away
 from the old region"): at a bond of a scale `i < h` with both ends in the blocks `B^h(c')` of a bond
-`c'` of `T^{(h)}` between `W_h^{∼1}` and `W_h^{∼2}`, the averages of `U''` and of `U^♮_0` differ by
+`c'` of `T^{(h)}` between `W_h^{∼1}` and `W_h^{∼3}`, the averages of `U''` and of `U^♮_0` differ by
 at most `C_s B₃ a + δ + 2ϑ`.  By `cor:axial-straight` the former is within `C_s B₃ a` of the average
 of the straight extension of the data of the layer `h`, which are within `δ + ϑ` of `1`
 (`norm_data_sub_one_le`). -/
@@ -588,13 +601,12 @@ theorem bondDeviation_averages_le_of_isBoundaryBond
     (hF : SupportField.restrict _ F = hX.localMinimiser hL 𝔫 P.depth W) {i : ℕ} {hi : i ≤ C.k}
     {b : Fin 4 × Site (C.cellNum i)}
     (hb : C.IsBoundaryBond ((P.oldOrder_le n).trans ℓ.ord_le)
-      (ℓ.oldNbhd X (P.oldOrder n) 2 \ ℓ.oldNbhd X (P.oldOrder n) 1) hi b) :
+      (ℓ.oldNbhd X (P.oldOrder n) 3 \ ℓ.oldNbhd X (P.oldOrder n) 1) hi b) :
     bondDeviation (Data.averages 𝔫.cubeTest.hr F i) (Data.averages 𝔫.cubeTest.hr U₀ i) b ≤
       ENNReal.ofReal (Cs * (K.B₃ * a) + δ + 2 * ϑ) := by
   have hδϑ := add_nonneg h.δ_nonneg h.ϑ_nonneg
   have h₁ := bondDeviation_averages_one_le hS h𝔱 hs h.a_nonneg ha h.isRegularData hacs hF hδϑ
-    (fun _ ↦ h.norm_data_sub_one_le)
-    (hb.mono (sdiff_subset_sdiff (oldNbhd_mono (by norm_num)) Subset.rfl))
+    (fun _ ↦ h.norm_data_sub_one_le) hb
   obtain ⟨hih, c, hcA, hbc⟩ := hb
   have hY := C.isUnion_bondCells ((P.oldOrder_le n).trans ℓ.ord_le) c
   have h₃ : bondDeviation 1 (Data.averages 𝔫.cubeTest.hr U₀ i) b ≤ ENNReal.ofReal ϑ := by
@@ -603,7 +615,7 @@ theorem bondDeviation_averages_le_of_isBoundaryBond
       (h.norm_averages_sub_one_le i hi hih.le b ((C.bondCells_subset hi
         (hY.of_dvd (Scales.cells_side_dvd_cells hi _ hih.le)) (Scales.mem_bondsWithin.1 hbc).1
           (Scales.mem_bondsWithin.1 hbc).2).trans
-          (hcA.trans (sdiff_subset.trans (oldNbhd_mono (by norm_num))))))
+          (hcA.trans sdiff_subset)))
   have hCs : 0 ≤ Cs * (K.B₃ * a) :=
     mul_nonneg (zero_le_one.trans hs.one_le) (mul_nonneg K.B₃_nonneg h.a_nonneg)
   refine (bondDeviation_le_add _ 1 _ b).trans ((add_le_add h₁ h₃).trans_eq ?_)
@@ -649,7 +661,8 @@ theorem deviationOnLayersLe_averages
   by_cases hbS : C.IsBoundaryBond ((P.oldOrder_le n).trans ℓ.ord_le)
       (ℓ.boxHoleRim P.toOperationParams X 𝔫.cubeTest.eMc) hi b
   · exact h.bondDeviation_averages_le_of_isBoundaryBond hS h𝔱 hs ha hacs hF
-      (hbS.mono inter_subset_left)
+      (hbS.mono (inter_subset_left.trans
+        (sdiff_subset_sdiff (oldNbhd_mono (by norm_num)) Subset.rfl)))
   · obtain ⟨hbX, hbW⟩ := hX.mem_stageDataBonds_of_not_isBoundaryBond hL 𝔫 hb
       (Scales.mem_bondsWithin.2 ⟨h₁, h₂⟩) hbS
     have e := h.averages_lastStage_eq_expChart_mul hS ha hF hbX hbW

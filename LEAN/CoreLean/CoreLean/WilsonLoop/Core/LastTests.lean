@@ -39,9 +39,8 @@ Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) proves in `prop:last-tests` tha
   `IsLastTestsSmall` implies that of the Core for a large `A` and small `c` and `δ`.
 * **The thresholds of neighbouring scales.**  The Core uses `ε_{i+1} ≤ (1 + β₀) ε_i` in the last
   part of its proof, where the corners of a plaquette lie in two regions of the cascade, and does
-  not name it among the conditions.  It is `ε_succ_le` here, with the factor `2`, and holds for
-  admissible systems (`AdmissibleConstants.exists_isLastTestsSmall`).  The proof here does not use
-  it: a threshold is compared with the number of the corner in the region of the smallest scale.
+  not name it among the conditions.  It is not needed: the proof compares a threshold with the
+  number of the corner in the region of the smallest scale.
 
 ## References
 
@@ -85,8 +84,6 @@ structure ParameterSystem.IsLastTestsSmall (S : ParameterSystem) (P : ROperation
   K5_exp : A * (S.M : ℝ) ^ 6 * Real.exp (-(δ * S.M)) ≤ 1
   /-- (K5), the condition on the start depth. -/
   K5_startDepth : A * (S.M : ℝ) ^ 6 ≤ 4 ^ (P.startDepth S.toCubeSystem n - 1)
-  /-- `ε_{i+1} ≤ 2 ε_i`. -/
-  ε_succ_le : ∀ i, P.oldOrder n ≤ i → i < n → S.ε (i + 1) ≤ 2 * S.ε i
 
 /-! ### The proposition -/
 

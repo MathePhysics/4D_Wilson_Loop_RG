@@ -521,7 +521,7 @@ theorem mem_boxHoleSeq_Ω_iff {i : ℕ} {x : Site C.size}
 `Ω''_i`, for `i ≤ n`.  The statement for the first sequence is
 `mem_boxHalfSeq_Ω_iff_mem_reducedΩ`. -/
 theorem mem_boxHoleSeq_Ω_iff_mem_reducedΩ {i : ℕ} (hi : i ≤ n) {x : Site C.size}
-    (hxX : x ∈ (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 1)
+    (hxX : x ∈ ℓ.componentInterior X)
     (hx : x ∈ siteNbhd (ℓ.oldNbhd X (P.oldOrder n) 2)ᶜ (C.L ^ P.oldOrder n)) :
     x ∈ (hX.boxHoleSeq hL 𝔫).Ω i ↔ x ∈ ℓ.reducedΩ P.toOperationParams X i := by
   rw [hX.mem_boxHoleSeq_Ω_iff hL 𝔫 hx, hX.stageLocalSeq_depth_Ω hL 𝔫 hi, mem_inter, and_iff_left]

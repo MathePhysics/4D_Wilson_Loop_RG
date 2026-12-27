@@ -88,7 +88,7 @@ include hX
 the depth of the top domain is at most `20 M_c a_n ≤ M₂ R_n a_n`, and `(L + 5) M₂ ≤ L² M₂ ≤ M`. -/
 theorem cubeSupport_four_subset {eMc M₁ : ℕ} {heMc : eMc ≤ C.mT} (hM₁ : M₁ ≤ C.L ^ eMc)
     (hM₂ : eMc ≤ C.eM₂) (hR : 20 ≤ C.R n) {z : Site C.size}
-    (hz : z ∈ (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 1) :
+    (hz : z ∈ ℓ.componentInterior X) :
     cubeSupport C n ℓ.ord_le ((C.s n ℓ.ord_le).cubeOf z) 4 ⊆
       (C.pi n ℓ.ord_le).unionSites X ∩
         (minimalSeq C.toScales eMc M₁ ((C.pi n ℓ.ord_le).unionSites X) heMc n ℓ.ord_le).Ω n := by
@@ -193,7 +193,7 @@ structure IsBoxPlaquetteConstants (Q : LocalisedBackgroundConstants) (eMc : ℕ)
         ((C.pi n ℓ.ord_le).unionSites X ∩ (C.r n ℓ.ord_le).unionSites
           (Cubes.enlargeIter 4 ((C.r n ℓ.ord_le).inner (ℓ.Ω n)))) V ≠ 0 →
       ∀ (σ : Equiv.Perm (Fin 4)) (η : Fin 4 → Bool) (x : Site C.size) (μ ν : Fin 4),
-      plaqCorners x μ ν ⊆ (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 1 →
+      plaqCorners x μ ν ⊆ ℓ.componentInterior X →
       ((C.L : ℝ) ^ n) ^ 2 * plaqDev (((K.cubeTestParams hr hG C eMc heMc).boxMinimiser
           (TransportRule.ofRetained C.toScales hr hG t) n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
           (ℓ.treatedBox O X) (c₉ * (C.M : ℝ)⁻¹ ^ 10) (LatticeSymm.signedPerm σ η) V).extend 1)

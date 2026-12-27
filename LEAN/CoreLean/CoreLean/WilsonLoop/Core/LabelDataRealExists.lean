@@ -114,7 +114,7 @@ property.  Let `X` be small and old and `a_⋆ = a`, let `ε` satisfy
 (`IsRealFields`), and let `M⁷ε ≤ c` and `δ'_n ≤ c`.  Then the data of the last stage have values `W`
 in `G` and are regular with the constant `2a_⋆`, and `U^♮_0` (`Label.boxReferenceField`) is a
 reference field for them (`Label.IsSmallOld.LastStageReference`), with `α = B₃ B₈ M⁶ ε`,
-`δ = δ'_n` and `ϑ = C₀ M⁷ ε`. -/
+`δ = δ'_n` and `ϑ = C₀ M⁷ L^{-N} ε`, `N` the depth of the operation. -/
 theorem HasSupportMovedMinimiser.exists_lastStageReference_of_isRealFields (hL28 : 28 ≤ L)
     (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
@@ -135,7 +135,7 @@ theorem HasSupportMovedMinimiser.exists_lastStageReference_of_isRealFields (hL28
         W.toComplex = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V V.toConfig B'
               F.toComplex ∧
         hX.LastStageReference hL 𝔫 (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε) (2 * P.aStar) (P.δ' n)
-          (C₀ * ((C.M : ℝ) ^ 7 * ε)) B' W
+          (C₀ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε)) B' W
           (ℓ.boxReferenceField P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V) := by
   obtain ⟨c₁, C₀, hc₁, hle, hC₀, H⟩ := hS.exists_lastStageFields hL28 hK hMc hc hb
   obtain ⟨c₂, A, hc₂, hA, hreg⟩ := LastStageFields.exists_isRegularData hr hG L
@@ -162,18 +162,15 @@ theorem HasSupportMovedMinimiser.exists_lastStageReference_of_isRealFields (hL28
   have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
   have h6 : (C.M : ℝ) ^ 6 * ε ≤ c :=
     (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hM (by norm_num)) hε.le).trans h7
-  -- the factor `L^{-N}` is not used
-  have hϑ : C₀ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε) ≤ C₀ * ((C.M : ℝ) ^ 7 * ε) := by
-    refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (mul_le_of_le_one_right
-      (by positivity) (inv_le_one_of_one_le₀ (one_le_pow₀ ?_))) hε.le) hC₀
-    exact_mod_cast C.L_pos
-  have hfields := (H B' (P.δ'_pos n).le hF.box W (fun i hi b hb hbB ↦ by
+  have hϑ : C₀ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε) ≤ C₀ * ((C.M : ℝ) ^ 7 * ε) :=
+    mul_le_mul_of_nonneg_left (C.toScales.mul_inv_pow_mul_le (by positivity) hε.le _) hC₀
+  have hfields := H B' (P.δ'_pos n).le hF.box W (fun i hi b hb hbB ↦ by
       rw [hdata, Label.IsSmallOld.lastStageData, ComplexData.piecewise_apply_of_mem hi hb,
         ComplexData.piecewise_apply_of_mem hi hbB]
       exact congrArg _ (href i hi b hbB)) fun i hi b hb hbB hbW ↦ by
       rw [hdata, Label.IsSmallOld.lastStageData, ComplexData.piecewise_apply_of_mem hi hb,
         ComplexData.piecewise_apply_of_notMem hi hbB,
-        ComplexData.piecewise_apply_of_notMem hi hbW]).mono_ϑ hϑ
+        ComplexData.piecewise_apply_of_notMem hi hbW]
   have hα : K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε ≤ K.B₃ * B₈ * c := by
     rw [mul_assoc]
     exact mul_le_mul_of_nonneg_left h6 (by positivity)
@@ -189,7 +186,7 @@ theorem HasSupportMovedMinimiser.exists_lastStageReference_of_isRealFields (hL28
   · have := mul_le_mul_of_nonneg_left (add_le_add hα hδ) hA₀.le
     rw [hPa]
     linarith
-  · have := mul_le_mul_of_nonneg_left h7 hC₀
+  · have := hϑ.trans (mul_le_mul_of_nonneg_left h7 hC₀)
     rw [hPa]
     linarith
 
@@ -294,6 +291,9 @@ theorem HasSupportMovedMinimiser.exists_realLabelData (hK : K.IsMinimalOrbit hr 
   obtain ⟨hs7, hsn, hsj⟩ := Label.le_of_labelDataSize_le hε.le hsize
   obtain ⟨W, hW, Hr⟩ := Hlast C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε h16 h5 (hs7.trans h₁)
     (hsn.trans h₁) R V F B' B hF
+  -- the factor `L^{-N}` is not used
+  have Hr := Hr.mono_ϑ (mul_le_mul_of_nonneg_left
+    (C.toScales.mul_inv_pow_mul_le (by positivity) hε.le _) hC₀)
   refine ⟨W, hW, ?_⟩
   have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
   have h6 : (C.M : ℝ) ^ 6 * ε ≤ (C.M : ℝ) ^ 7 * ε :=

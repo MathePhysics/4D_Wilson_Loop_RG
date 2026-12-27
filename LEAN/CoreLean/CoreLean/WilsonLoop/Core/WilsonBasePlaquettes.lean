@@ -150,7 +150,7 @@ and for every continuation `F` of `c^{(N)}_X`, on `Y = X \ W_h^{∼1}` with the 
 `U^♮_0` and `c^{(N)}_X` are critical for their averages, those of `U^♮_0` are regular with the
 constant `ε_⋆`, and those of `c^{(N)}_X` are `e^{iB_Y}` times them, where `B_Y` is `B'` on `𝐁_0` and
 `0` elsewhere, off the boundary bonds in the part `boxHoleRim` of `W_h^{∼2} \ W_h^{∼1}`, and
-`‖B_Y‖ ≤ 2 (2 C_s B₃ a_⋆ + δ'_n + 2 C₀ M⁷ ε)` on these.
+`‖B_Y‖ ≤ 2 (2 C_s B₃ a_⋆ + δ'_n + 2 C₀ M⁷ L^{-N} ε)` on these.
 
 `B'` is any field with `‖B'‖_∞ ≤ δ'_n`; the Core's `prop:wilson-terms` has the case `B' = 0`, and
 `prop:last-tests` those which `χ'` admits. -/
@@ -180,7 +180,7 @@ theorem HasSupportMovedMinimiser.exists_isTwoMinimisersSetting_realLabelConfig
           IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
             (hX.realLabelData hL 𝔫 W B m) (2 * P.aStar)) ∧
         hX.LastStageReference hL 𝔫 (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε) (2 * P.aStar) (P.δ' n)
-            (C₀ * ((C.M : ℝ) ^ 7 * ε)) B' W
+            (C₀ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε)) B' W
             (ℓ.boxReferenceField P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V) ∧
         ∀ F : GField G C.size,
           SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) F =
@@ -195,7 +195,8 @@ theorem HasSupportMovedMinimiser.exists_isTwoMinimisersSetting_realLabelConfig
                   C.IsBoundaryBond ((P.oldOrder_le n).trans ℓ.ord_le)
                     (ℓ.boxHoleRim P.toOperationParams X 𝔫.cubeTest.eMc) hi b})
                 (P.δ' n)
-                (2 * (Cs * (K.B₃ * (2 * P.aStar)) + P.δ' n + 2 * (C₀ * ((C.M : ℝ) ^ 7 * ε)))) ∧
+                (2 * (Cs * (K.B₃ * (2 * P.aStar)) + P.δ' n +
+                  2 * (C₀ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε)))) ∧
               ∀ i (hi : i ≤ C.k) b, ¬ C.IsBoundaryBond ((P.oldOrder_le n).trans ℓ.ord_le)
                 (ℓ.boxHoleRim P.toOperationParams X 𝔫.cubeTest.eMc) hi b →
                   BY i b = hX.boxLieField hL hG B' i b := by
@@ -254,7 +255,9 @@ theorem HasSupportMovedMinimiser.exists_isTwoMinimisersSetting_realLabelConfig
   refine h.exists_isTwoMinimisersSetting h𝔫 h𝔱 hs (by linarith) (by rw [hPa]; linarith) ?_ ?_ ?_ hF
   · exact hα.trans ((min_le_left _ _).trans_eq (by rw [h𝔫.r_eq, h𝔫.L_eq]))
   · linarith [hα.trans (min_le_right _ _)]
-  · rw [hPa]
+  · have := mul_le_mul_of_nonneg_left (C.toScales.mul_inv_pow_mul_le (x := (C.M : ℝ) ^ 7)
+      (by positivity) hε.le P.depth) hC₀
+    rw [hPa]
     nlinarith [hsδ.1.2.2]
 
 /-- **The comparison away from the old region at the general fields** (Core, the proof of
@@ -262,10 +265,10 @@ theorem HasSupportMovedMinimiser.exists_isTwoMinimisersSetting_realLabelConfig
 `HasSupportMovedMinimiser.exists_isTwoMinimisersSetting_realLabelConfig`, with numbers which are
 small for `Q` of `lem:two-minimisers`(ii) as well: for every bound `δB ≤ δ'_n` of `B'`, the field
 `U^♮_0` (`Label.boxReferenceField`) is a reference field for the data `W` of the last stage, with
-the constants `α = B₃ B₈ M⁶ ε`, `a = 2 a_⋆` and `ϑ = C₀ M⁷ ε`, and these satisfy the smallness
-conditions `MinimiserConstants.IsLastStageSmall` with `α' = 2 B₃ a_⋆`; and `2 ϑ ≤ C_s B₃ a_⋆`.  So
-the conclusions of `Core/AwayFromOldPlaquettes.lean` hold, for `prop:last-tests` with `δB = δ'_n`
-and for `prop:wilson-terms` with `δB = 0`. -/
+the constants `α = B₃ B₈ M⁶ ε`, `a = 2 a_⋆` and `ϑ = C₀ M⁷ L^{-N} ε`, and these satisfy the
+smallness conditions `MinimiserConstants.IsLastStageSmall` with `α' = 2 B₃ a_⋆`; and
+`2 ϑ ≤ C_s B₃ a_⋆`.  So the conclusions of `Core/AwayFromOldPlaquettes.lean` hold, for
+`prop:last-tests` with `δB = δ'_n` and for `prop:wilson-terms` with `δB = 0`. -/
 theorem HasSupportMovedMinimiser.exists_lastStageReference_realLabelConfig
     (hL28 : 28 ≤ L) (hK : K.IsMinimalOrbit hr hG)
     (hS : HasSupportMovedMinimiser K hr hG Kd)
@@ -291,11 +294,12 @@ theorem HasSupportMovedMinimiser.exists_lastStageReference_realLabelConfig
         ∀ δB : ℝ, 0 ≤ δB → δB ≤ P.δ' n →
           (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, ‖B' i b‖ ≤ δB) →
           hX.LastStageReference hL 𝔫 (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε) (2 * P.aStar) δB
-              (C₀ * ((C.M : ℝ) ^ 7 * ε)) B' W
+              (C₀ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε)) B' W
               (ℓ.boxReferenceField P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V) ∧
             K.IsLastStageSmall Kd Q eMc Cs cs (2 * K.B₃ * P.aStar)
-              (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε) (2 * P.aStar) δB (C₀ * ((C.M : ℝ) ^ 7 * ε)) ∧
-            2 * (C₀ * ((C.M : ℝ) ^ 7 * ε)) ≤ Cs * (K.B₃ * P.aStar) := by
+              (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε) (2 * P.aStar) δB
+              (C₀ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε)) ∧
+            2 * (C₀ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε)) ≤ Cs * (K.B₃ * P.aStar) := by
   obtain ⟨a₀, δ, C₀, ha₀, hδ, hC₀, H⟩ :=
     hS.exists_isTwoMinimisersSetting_realLabelConfig hL28 hK hMc hc hb hs hQ
   obtain ⟨a₁, s, ha₁, hs₀, hsmall⟩ := K.exists_forall_isLastStageSmall hs Kd Q eMc
@@ -323,7 +327,9 @@ theorem HasSupportMovedMinimiser.exists_lastStageReference_realLabelConfig
   have hpow {k : ℕ} (hk : k ≤ 16) : (C.M : ℝ) ^ k * ε ≤ 5 * c :=
     ((mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hM hk) hε.le).trans h16).trans
       (by linarith [min_le_right c' c])
-  have hϑ := mul_le_mul_of_nonneg_left (hpow (k := 7) (by norm_num)) hC₀
+  have hϑ := mul_le_mul_of_nonneg_left
+    ((C.toScales.mul_inv_pow_mul_le (by positivity) hε.le P.depth).trans
+      (hpow (k := 7) (by norm_num))) hC₀
   have hα : K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε ≤ 2 * K.B₃ * a := by
     have := mul_le_mul_of_nonneg_left (hpow (k := 6) (by norm_num)) hB₈.le
     have := mul_le_mul_of_nonneg_left (this.trans (by linarith : B₈ * (5 * c) ≤ 2 * a)) hB₃.le
@@ -374,8 +380,7 @@ theorem HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_zero_le
           SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) F =
             hX.realLabelConfig hL 𝔫 W B P.depth →
           (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X),
-            plaqCorners p.1 p.2.1 p.2.2 ⊆
-              (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 1 →
+            plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.componentInterior X →
             ¬ plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.oldNbhd X (P.oldOrder n) 2 → ∀ j ≤ n,
             plaqCorners p.1 p.2.1 p.2.2 ⊆ (hX.stageLocalSeq hL 𝔫 P.depth).Ω j →
             |(plaqDev F p : ℝ) - plaqDev F₀ p| ≤
@@ -385,8 +390,7 @@ theorem HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_zero_le
                   Q.lastStageComparisonBound C Cs (K.B₃ * P.aStar) (P.oldOrder n)) *
                 (C.spacing 0 / C.spacing j) ^ 2) ∧
           ∀ Pl ⊆ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X),
-            (∀ p ∈ Pl, plaqCorners p.1 p.2.1 p.2.2 ⊆
-                (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 1 ∧
+            (∀ p ∈ Pl, plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.componentInterior X ∧
               ¬ plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.oldNbhd X (P.oldOrder n) 2) →
             ∀ (ζ : Site C.size × Fin 4 × Fin 4 → ℝ) (j : Site C.size × Fin 4 × Fin 4 → ℕ),
             (∀ p ∈ Pl, j p ≤ n ∧
@@ -408,7 +412,8 @@ theorem HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_zero_le
   rw [hX.realLabelConfig_depth hL 𝔫] at hF
   have hCc := Q.Cc_nonneg
   have hη : 10 * Q.Cc * (0 + Real.exp (-(Q.δ₂ / 4 * (C.M * C.R (P.oldOrder n)))) *
-      (2 * (Cs * (K.B₃ * (2 * P.aStar)) + 0 + 2 * (C₀ * ((C.M : ℝ) ^ 7 * ε))))) ≤
+      (2 * (Cs * (K.B₃ * (2 * P.aStar)) + 0 +
+        2 * (C₀ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε))))) ≤
         Q.lastStageComparisonBound C Cs (K.B₃ * P.aStar) (P.oldOrder n) := by
     have := mul_le_mul_of_nonneg_left hϑ (by positivity : 0 ≤ 20 * Q.Cc *
       Real.exp (-(Q.δ₂ / 4 * (C.M * C.R (P.oldOrder n)))))
@@ -435,7 +440,7 @@ theorem HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_zero_le
 /-- **`eq:box-background-plaquettes` for `U^r_0`** (Core, `prop:box-background`(ii)): at a field
 `V_n` at which `χ_{n,Λ}` and the test function `χ_n` of the label do not vanish
 (`Label.IsBoxTested`), for `κ_s ≤ ¼`, the plaquettes of `U^r_0` in `X^{∼-1}` are at most
-`(5/2 + C₁₄ M⁶ e^{-½ δ₂ dist(p, Λ_X)/a_n}) ε_n (a₀/a_n)²`. -/
+`(2(1 + κ_s) + C₁₄ M⁶ e^{-½ δ₂ dist(p, Λ_X)/a_n}) ε_n (a₀/a_n)²`. -/
 theorem Label.IsBoxTested.plaqDev_boxMinimiserAt_le {C : CubeSystem} {𝔫 : StageNumbers C G} {n : ℕ}
     {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
     {V : GField G (C.cellNum n)} (h : ℓ.IsBoxTested P X 𝔫 V)
@@ -449,10 +454,9 @@ theorem Label.IsBoxTested.plaqDev_boxMinimiserAt_le {C : CubeSystem} {𝔫 : Sta
     (hF₀ : SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) F₀ =
       ℓ.boxMinimiserAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V) {p : Site C.size × Fin 4 × Fin 4}
     (hp : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X))
-    (hpX : plaqCorners p.1 p.2.1 p.2.2 ⊆
-      (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 1) :
+    (hpX : plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.componentInterior X) :
     (plaqDev F₀ p : ℝ) ≤
-      (5 / 2 + C₁₄ * (C.M : ℝ) ^ 6 * Real.exp (-(Q.δ₂ / 2 *
+      (2 * (1 + 𝔫.κs) + C₁₄ * (C.M : ℝ) ^ 6 * Real.exp (-(Q.δ₂ / 2 *
         ((plaqInfDinf p (ℓ.treatedBox P.toOperationParams X)).toNat / (C.L : ℝ) ^ n)))) * ε *
           (C.spacing 0 / C.spacing n) ^ 2 := by
   have h1 := h.boxTestFactorAt_ne_zero
@@ -470,10 +474,8 @@ theorem Label.IsBoxTested.plaqDev_boxMinimiserAt_le {C : CubeSystem} {𝔫 : Sta
     rw [SupportField.plaqDev_extend_congr 1 F₀ _ hp, SupportField.extend_restrict]
   rw [e, hF₀]
   have hs := C.spacing_zero_div_sq_mul_pow n
-  have hle := key.trans (mul_le_mul_of_nonneg_right (add_le_add_left (by linarith :
-    2 * (1 + 𝔫.κs) ≤ 5 / 2) _) hε₀.le)
-  rw [← pow_mul, mul_comm n 2, pow_mul] at hle
-  have := mul_le_mul_of_nonneg_left hle (sq_nonneg (C.spacing 0 / C.spacing n))
+  rw [← pow_mul, mul_comm n 2, pow_mul] at key
+  have := mul_le_mul_of_nonneg_left key (sq_nonneg (C.spacing 0 / C.spacing n))
   refine le_trans (le_of_eq ?_) (this.trans_eq (mul_comm _ _))
   rw [← mul_assoc, hs, one_mul]
   rfl
@@ -494,8 +496,7 @@ theorem Label.DenominatorHyp.plaqDev_boxMinimiserAt_le {a : AdmissibleConstants}
     (hF₀ : SupportField.restrict ((S.pi n ℓ.ord_le).unionSites X) F₀ =
       ℓ.boxMinimiserAt P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) V) {p : Site S.size × Fin 4 × Fin 4}
     (hp : p ∈ plaquettesIn ((S.pi n ℓ.ord_le).unionSites X))
-    (hpX : plaqCorners p.1 p.2.1 p.2.2 ⊆
-      (S.r n ℓ.ord_le).shrinkSites ((S.pi n ℓ.ord_le).unionSites X) 1) :
+    (hpX : plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.componentInterior X) :
     (plaqDev F₀ p : ℝ) ≤
       (3 + C₁₄ * (S.M : ℝ) ^ 6) * S.ε n * (S.spacing 0 / S.spacing n) ^ 2 := by
   have hε := S.ε_pos n ℓ.ord_le
@@ -506,7 +507,8 @@ theorem Label.DenominatorHyp.plaqDev_boxMinimiserAt_le {a : AdmissibleConstants}
       (S.L : ℝ) ^ n))) ≤ 1 := by
     have := Q.δ₂_pos
     exact Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity))
-  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (add_le_add (by norm_num)
-    (mul_le_of_le_one_right (by positivity) hexp1)) hε.le) (sq_nonneg _)
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (add_le_add
+    (by linarith [h.κs_eq, h.κs_le]) (mul_le_of_le_one_right (by positivity) hexp1)) hε.le)
+    (sq_nonneg _)
 
 end CoreLean.WilsonLoop

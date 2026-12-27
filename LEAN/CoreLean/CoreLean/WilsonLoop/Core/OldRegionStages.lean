@@ -402,6 +402,8 @@ theorem HasSupportMovedMinimiser.exists_isOldRegionConfig_realLabelConfig
   obtain ⟨hs7, hsn, -⟩ := Label.le_of_labelDataSize_le hε.le hsr
   obtain ⟨W, hW, hreg, href, -⟩ :=
     H C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε h16 h5 hsX R V F B' B hreal
+  replace href := href.mono_ϑ
+    (mul_le_mul_of_nonneg_left (C.toScales.mul_inv_pow_mul_le (by positivity) hε.le P.depth) hC₀)
   have hϖ : 0 ≤ P.δ' n + C₀ * ((C.M : ℝ) ^ 7 * ε) := add_nonneg (P.δ'_pos n).le (by positivity)
   have hϖr : P.δ' n + C₀ * ((C.M : ℝ) ^ 7 * ε) ≤ r / 2 := by
     have h₁ := mul_le_mul_of_nonneg_left hs7 hC₀
