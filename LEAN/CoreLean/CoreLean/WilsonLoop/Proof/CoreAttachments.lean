@@ -540,8 +540,8 @@ theorem coreAttachments : True := by
   have _ := @exists_isCentreFor_localisedSeq
   -- one centre for the first two links at the new background, at numbers with a large `C'_d`
   have _ := @Label.RChoice.ChainHyp.exists_isCentreFor_firstLink_secondLink
-  -- the data of the label at the new background are regular (lem:label-data-real(i)), third link
-  have _ := @Label.IsSmallOld.exists_isRegularData_realLabelData
+  -- the averages of the stages of a label at the new background (lem:label-data-real), third link
+  have _ := @Label.IsSmallOld.exists_bondDeviation_averages_lastStage_le
   -- the numbers of the chain, small enough for one regular centre of its three links, and those of
   -- the run at the same numbers of thm:minimiser, and the run data with both (eq:chain-constants)
   have _ := @ZeroCouplingSetting.exists_eventually_chainRunConstants

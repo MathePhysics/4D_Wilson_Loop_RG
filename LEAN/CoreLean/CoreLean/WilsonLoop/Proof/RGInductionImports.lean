@@ -58,7 +58,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataNewBackground
 public import CoreLean.WilsonLoop.Core.LabelDataReal
 public import CoreLean.WilsonLoop.Core.LabelDataOrders
 public import CoreLean.WilsonLoop.Core.LabelDataOrdersAction
-public import CoreLean.WilsonLoop.Core.LabelDataRegular
+public import CoreLean.WilsonLoop.Core.LabelStageAverages
 public import CoreLean.WilsonLoop.Core.LabelNumbers
 public import CoreLean.WilsonLoop.Core.LandauFamilyGauge
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
