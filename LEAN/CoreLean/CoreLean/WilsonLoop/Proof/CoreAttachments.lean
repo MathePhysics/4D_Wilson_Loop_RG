@@ -846,6 +846,10 @@ theorem coreAttachments : True := by
   have _ := @AdmissibleConstants.exists_wilsonTermsBound_le
   -- the bound (P2) of its proof, which the proof here does not use
   have _ := @norm_fderiv_actionTerm_expMul_le_of_small
+  -- prop:wilson-local-complex, Step 0: the plaquettes of the real configurations of the stages near
+  -- the old region; the proposition, for prop:component-integral-complex, is not stated yet
+  have _ := @HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_le
+  have _ := @Label.boxHalfTest_le_half_of_softChi_ne_zero
   trivial
 
 end CoreLean.WilsonLoop
