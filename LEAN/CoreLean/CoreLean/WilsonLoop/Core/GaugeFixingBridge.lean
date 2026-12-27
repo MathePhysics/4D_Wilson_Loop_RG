@@ -2,6 +2,7 @@ module
 
 public import CoreLean.RemP
 public import CoreLean.WilsonLoop.Core.MeanTransportBridge
+public import CoreLean.WilsonLoop.Core.SequenceAveragesNearOne
 public import CoreLean.WilsonLoop.Core.StepWeights
 public import CoreLean.WilsonLoop.Core.TorusDeterminingSet
 public import CoreLean.WilsonLoop.Core.TorusFluctIntegral
@@ -27,12 +28,16 @@ average `V^{(n)} = M^n(U_{n+1})` in the blocks of the points `y` of `Γ_{n+1}` a
 
 * `CoreLean.RetainedGaugedBound.trans_averaged_eq_one`: **the transports of `V^{(n)}` in the blocks
   of `Γ_{n+1}` are `1`** for a configuration in upstream's axial gauge.
-* `CoreLean.RetainedUnit.gaugeFix_averaged`: there upstream's `gaugeFix` is a sum over the
-  transports of the moved configuration itself.
+* `CoreLean.RetainedUnit.gaugeFix_eq_sum_of_trans_eq_one`: where the transports of the reference
+  are trivial, upstream's `gaugeFix` is a sum over the transports of the moved configuration
+  itself; `CoreLean.RetainedUnit.gaugeFix_averaged`: the case of the axial gauge.
 * `CoreLean.WilsonLoop.DomainSeq.sum_offCentrePoints_layer`: a sum over the points of the blocks of
   `Γ_{n+1}` but the centres, in upstream's coordinates of the blocks.
-* `CoreLean.WilsonLoop.DomainSeq.gaugeFix_averaged_eq_gaugeFixingFunction`: **upstream's `gaugeFix`
-  is our `gaugeFixingFunction`** at `𝖯 = Γ_{n+1}`, for every sequence of domains;
+* `CoreLean.WilsonLoop.DomainSeq.gaugeFix_eq_gaugeFixingFunction_of_eqOn`: **upstream's `gaugeFix`
+  is our `gaugeFixingFunction`** at `𝖯 = Γ_{n+1}`, for every sequence of domains, for a field which
+  is the moved configuration on the blocks of `Γ_{n+1}` only;
+  `CoreLean.WilsonLoop.DomainSeq.gaugeFix_averaged_eq_gaugeFixingFunction`: the case of the axial
+  gauge;
   `CoreLean.WilsonLoop.gaugeFix_averaged_eq_torusGaugeFixing`: on the torus it is
   `torusGaugeFixing`.
 
@@ -81,10 +86,33 @@ theorem RetainedGaugedBound.trans_averaged_eq_one {S : SeqDom}
   rw [averaged_oneC] at h
   exact h.trans (trans_oneC _ _ _)
 
+/-- **The gauge-fixing function of upstream's step where the transports of the reference are
+trivial** (Core, `eq:gauge-fixing-function`): if the transports `V(y, x)` of `V` from the points
+`y` of `Γ_{n+1}` to the points `x ≠ y` of their blocks are `1`, the relative transports of
+upstream's `gaugeFix S n V B` are those of the moved configuration `e^{iB} V` itself. -/
+theorem RetainedUnit.gaugeFix_eq_sum_of_trans_eq_one [NeZero N] {S : SeqDom} {n : ℕ}
+    {V : Config N (nn (hS S) S.mT S.k n)}
+    (hV : ∀ y : Site (nn (hS S) S.mT S.k (n + 1)), levelPoint S (n + 1) y ∈ S.Γ (n + 1) →
+      ∀ x : Pts (hS S), offP (hS S) x ≠ 0 → trans V (up (hS S) S.mT S.k n y) (hS S) x = 1)
+    (B : Form1 N (nn (hS S) S.mT S.k n)) :
+    open Classical in
+    RetainedUnit.gaugeFix S n V B =
+      ∑ y ∈ Finset.univ.filter (fun y : Site (nn (hS S) S.mT S.k (n + 1)) ↦
+          levelPoint S (n + 1) y ∈ S.Γ (n + 1)),
+        ∑ x ∈ Finset.univ.filter fun x : Pts (hS S) ↦ offP (hS S) x ≠ 0,
+          aTerm (trans (AverageHolo.moveC V B) (up (hS S) S.mT S.k n y) (hS S) x) := by
+  classical
+  refine Finset.sum_congr rfl fun y hy ↦ ?_
+  rw [gaugeTerm, Finset.sum_filter]
+  refine Finset.sum_congr rfl fun x _ ↦ ?_
+  split_ifs with hx
+  · rw [hV y (Finset.mem_filter.1 hy).2 x hx, _root_.inv_one, mul_one]
+  · rfl
+
 /-- **The gauge-fixing function of upstream's step in the axial gauge** (Core,
 `eq:gauge-fixing-function`, `def:axial-gauge`): at the average `V^{(n)}` of a configuration in the
 axial gauge the relative transports are those of the moved configuration
-(`trans_averaged_eq_one`). -/
+(`trans_averaged_eq_one`, `gaugeFix_eq_sum_of_trans_eq_one`). -/
 theorem RetainedUnit.gaugeFix_averaged [NeZero N] {S : SeqDom}
     {U : Config N (SequenceAverages.N0 S)} (hU : ∀ p : BPt S, AxialOnBlock S p U) {n : ℕ}
     (hn : n < S.k) (B : Form1 N (nn (hS S) S.mT S.k n)) :
@@ -94,12 +122,8 @@ theorem RetainedUnit.gaugeFix_averaged [NeZero N] {S : SeqDom}
           levelPoint S (n + 1) y ∈ S.Γ (n + 1)),
         ∑ x ∈ Finset.univ.filter fun x : Pts (hS S) ↦ offP (hS S) x ≠ 0,
           aTerm (trans (AverageHolo.moveC (averaged S U n) B) (up (hS S) S.mT S.k n y) (hS S)
-            x) := by
-  classical
-  refine Finset.sum_congr rfl fun y hy ↦ ?_
-  rw [gaugeTerm, Finset.sum_filter]
-  refine Finset.sum_congr rfl fun x _ ↦ ?_
-  rw [trans_averaged_eq_one hU hn (Finset.mem_filter.1 hy).2, _root_.inv_one, mul_one]
+            x) :=
+  gaugeFix_eq_sum_of_trans_eq_one (fun _ hy x _ ↦ trans_averaged_eq_one hU hn hy x) B
 
 namespace WilsonLoop
 
@@ -109,6 +133,23 @@ namespace DomainSeq
 
 variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R) [NeZero R]
   {n : ℕ} (hn : n + 1 ≤ S.k)
+
+/-- **A point of the blocks of `Γ_{n+1}` but the centres, in upstream's coordinates**: a point `z`
+of `T^{(n)}` lies in a block `B¹(y)`, `y ∈ Γ_{n+1}`, and is not its centre iff upstream's parent of
+`z` lies in upstream's `Γ_{n+1}` and its coordinate in the block of the parent is not `0`. -/
+theorem mem_offCentrePoints_layer_iff (z : Site (S.cellNum n)) :
+    z ∈ S.offCentrePoints n hn (D.layer (n + 1) hn) ↔
+      levelPoint D.toSeqDom (n + 1) (parent D.toSeqDom n (z.cast (D.cellNum_eq_nn (by omega)))) ∈
+          D.toSeqDom.Γ (n + 1) ∧
+        offP (hS D.toSeqDom) (parentCoordinate D.toSeqDom n
+          (z.cast (D.cellNum_eq_nn (by omega)))) ≠ 0 := by
+  rw [Scales.mem_offCentrePoints, D.parent_cast hn, D.parentCoordinate_cast hn]
+  refine and_congr (D.levelPoint_cast_mem_Γ_iff hn _).symm (not_congr ?_)
+  rw [show offP (hS D.toSeqDom) (S.blockPt hn z) = S.axialOffset hn z from S.offP_blockPt hn z]
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · funext μ
+    simp [Scales.axialOffset, h]
+  · conv_rhs => rw [← S.ofs_axialOffset hn z, h, ofs_zero]
 
 /-- **The points of the blocks of `Γ_{n+1}` but the centres, in upstream's coordinates** (Core,
 `eq:gauge-fixing-function`): a sum over the points `x ≠ y` of the blocks `B¹(y)`, `y ∈ Γ_{n+1}`,
@@ -126,19 +167,6 @@ theorem sum_offCentrePoints_layer {M : Type*} [AddCommMonoid M]
           f y x := by
   classical
   have hn' : n ≤ S.k := by omega
-  -- a point is one of the sum iff its parent and its coordinates are
-  have hmem (z : Site (S.cellNum n)) : z ∈ S.offCentrePoints n hn (D.layer (n + 1) hn) ↔
-      levelPoint D.toSeqDom (n + 1) (parent D.toSeqDom n (z.cast (D.cellNum_eq_nn hn'))) ∈
-          D.toSeqDom.Γ (n + 1) ∧
-        offP (hS D.toSeqDom) (parentCoordinate D.toSeqDom n (z.cast (D.cellNum_eq_nn hn'))) ≠
-          0 := by
-    rw [Scales.mem_offCentrePoints, D.parent_cast hn, D.parentCoordinate_cast hn]
-    refine and_congr (D.levelPoint_cast_mem_Γ_iff hn _).symm (not_congr ?_)
-    rw [show offP (hS D.toSeqDom) (S.blockPt hn z) = S.axialOffset hn z from S.offP_blockPt hn z]
-    refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-    · funext μ
-      simp [Scales.axialOffset, h]
-    · conv_rhs => rw [← S.ofs_axialOffset hn z, h, ofs_zero]
   -- the point of given parent and coordinates
   have hback (z : Site (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)) :
       ofs (up (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n (parent D.toSeqDom n z))
@@ -153,11 +181,11 @@ theorem sum_offCentrePoints_layer {M : Type*} [AddCommMonoid M]
     (fun p _ ↦ (ofs (up (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n p.1)
       (offP (hS D.toSeqDom) p.2)).cast (D.cellNum_eq_nn hn').symm)
     (fun z hz ↦ ?_) (fun p hp ↦ ?_) (fun z _ ↦ ?_) (fun p _ ↦ ?_) fun _ _ ↦ rfl
-  · obtain ⟨h₁, h₂⟩ := (hmem z).1 hz
+  · obtain ⟨h₁, h₂⟩ := (D.mem_offCentrePoints_layer_iff hn z).1 hz
     exact Finset.mem_sigma.2 ⟨Finset.mem_filter.2 ⟨Finset.mem_univ _, h₁⟩,
       Finset.mem_filter.2 ⟨Finset.mem_univ _, h₂⟩⟩
-  · rw [hmem, Site.cast_cast, Site.cast_rfl, parent_of_child D.toSeqDom hn _ _ (offP_inM _ _),
-      parentCoordinate_child D.toSeqDom hn]
+  · rw [D.mem_offCentrePoints_layer_iff hn, Site.cast_cast, Site.cast_rfl,
+      parent_of_child D.toSeqDom hn _ _ (offP_inM _ _), parentCoordinate_child D.toSeqDom hn]
     obtain ⟨h₁, h₂⟩ := Finset.mem_sigma.1 hp
     exact ⟨(Finset.mem_filter.1 h₁).2, (Finset.mem_filter.1 h₂).2⟩
   · simp only [hback, Site.cast_symm_cast]
@@ -169,23 +197,36 @@ theorem sum_offCentrePoints_layer {M : Type*} [AddCommMonoid M]
 
 variable [NeZero N] {G : GaugeGroup N} {r : ℝ}
 
-/-- **Upstream's gauge-fixing function of a step is ours** (Core, `eq:gauge-fixing-function` at
-`𝖯 = Γ_{n+1}`, `def:axial-gauge`, `def:step-setting`(iii)): let `U` be a configuration in upstream's
-axial gauge of the mean transports, `V^{(n)} = M^n(U)` its average, and `W` a gauge field of
-`T^{(n)}` which is the move `e^{iB} V^{(n)}` of it, read on upstream's lattice.  If `W` lies in the
-domain of the mean at the points of the blocks of `Γ_{n+1}` but the centres, upstream's
-`gaugeFix S n V^{(n)} B` is the gauge-fixing function `𝐆(Γ_{n+1}, W)` of the mean rule. -/
-theorem gaugeFix_averaged_eq_gaugeFixingFunction (hr : G.IsLogRadius r) (hG : G.LieInput)
-    {U : Config N (SequenceAverages.N0 D.toSeqDom)} (hU : ∀ p, AxialOnBlock D.toSeqDom p U)
+/-- **Upstream's gauge-fixing function of a step is ours, read on the blocks** (Core,
+`eq:gauge-fixing-function` at `𝖯 = Γ_{n+1}`): let `V` be a configuration of upstream's lattice
+`T^{(n)}` whose transports from the points `y` of `Γ_{n+1}` to the points `x ≠ y` of their blocks
+are `1`, and `W` a gauge field of `T^{(n)}` which, read on upstream's lattice, is the move
+`e^{iB} V` on the bonds of the blocks `B(L y)`, `y ∈ Γ_{n+1}` (the bonds which the transports from
+`y` read, `RelativeAverage.trans_local`).  If `W` lies in the domain of the mean at the points of
+the blocks of `Γ_{n+1}` but the centres, upstream's `gaugeFix S n V B` is the gauge-fixing function
+`𝐆(Γ_{n+1}, W)` of the mean rule. -/
+theorem gaugeFix_eq_gaugeFixingFunction_of_eqOn (hr : G.IsLogRadius r) (hG : G.LieInput)
+    {V : Config N (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)}
+    (hV : ∀ y, levelPoint D.toSeqDom (n + 1) y ∈ D.toSeqDom.Γ (n + 1) →
+      ∀ x : Pts (hS D.toSeqDom), offP (hS D.toSeqDom) x ≠ 0 →
+        trans V (up (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n y) (hS D.toSeqDom) x = 1)
     {W : GField G (S.cellNum n)} {B : Form1 N (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)}
-    (hW : W.toConfig.cast (D.cellNum_eq_nn (by omega)) =
-      AverageHolo.moveC (averaged D.toSeqDom U n) B)
+    (hW : ∀ y, levelPoint D.toSeqDom (n + 1) y ∈ D.toSeqDom.Γ (n + 1) →
+      ∀ b ∈ Form1.bondsIn
+        (AxialReference.Bm (up (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n y) (hS D.toSeqDom)),
+        W.toConfig.cast (D.cellNum_eq_nn (by omega)) b.1 b.2 = AverageHolo.moveC V B b.1 b.2)
     (hD : ∀ z ∈ S.offCentrePoints n hn (D.layer (n + 1) hn),
       S.MeanDomain hn (GaugeGroup.meanRadiusOf r) W.toConfig z) :
-    RetainedUnit.gaugeFix D.toSeqDom n (averaged D.toSeqDom U n) B =
+    RetainedUnit.gaugeFix D.toSeqDom n V B =
       ((TransportRule.mean S hr hG).gaugeFixingFunction n hn (D.layer (n + 1) hn) W : ℝ) := by
   classical
-  rw [RetainedUnit.gaugeFix_averaged hU hn, ← hW, ← D.sum_offCentrePoints_layer hn fun y x ↦
+  have hroom : 4 * hS D.toSeqDom + 2 ≤ nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n :=
+    (Nat.le_add_right _ 2).trans (SequenceAverages.four_mul_hS_add_four_le_nn D.toSeqDom hn)
+  rw [RetainedUnit.gaugeFix_eq_sum_of_trans_eq_one hV]
+  refine (Finset.sum_congr rfl fun y hy ↦ Finset.sum_congr rfl fun x _ ↦ congrArg aTerm
+    (RelativeAverage.trans_local hroom (fun μ z h₁ h₂ ↦
+      (hW y (Finset.mem_filter.1 hy).2 (μ, z) ⟨h₁, h₂⟩).symm) x)).trans ?_
+  rw [← D.sum_offCentrePoints_layer hn fun y x ↦
     aTerm (trans (W.toConfig.cast (D.cellNum_eq_nn (by omega)))
       (up (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n y) (hS D.toSeqDom) x),
     TransportRule.gaugeFixingFunction, Complex.ofReal_sum]
@@ -199,6 +240,25 @@ theorem gaugeFix_averaged_eq_gaugeFixingFunction (hr : G.IsLogRadius r) (hG : G.
       (TransportRule.mean_transport_of_meanDomain hr hG hn (hD z hz)).symm
   rw [h, aTerm, ntr_reW_of_unitary _ (G.unitary _ (Subtype.prop _)), Complex.ofReal_sub,
     Complex.ofReal_one]
+
+/-- **Upstream's gauge-fixing function of a step is ours** (Core, `eq:gauge-fixing-function` at
+`𝖯 = Γ_{n+1}`, `def:axial-gauge`, `def:step-setting`(iii)): let `U` be a configuration in upstream's
+axial gauge of the mean transports, `V^{(n)} = M^n(U)` its average, and `W` a gauge field of
+`T^{(n)}` which is the move `e^{iB} V^{(n)}` of it, read on upstream's lattice.  If `W` lies in the
+domain of the mean at the points of the blocks of `Γ_{n+1}` but the centres, upstream's
+`gaugeFix S n V^{(n)} B` is the gauge-fixing function `𝐆(Γ_{n+1}, W)` of the mean rule
+(`gaugeFix_eq_gaugeFixingFunction_of_eqOn`). -/
+theorem gaugeFix_averaged_eq_gaugeFixingFunction (hr : G.IsLogRadius r) (hG : G.LieInput)
+    {U : Config N (SequenceAverages.N0 D.toSeqDom)} (hU : ∀ p, AxialOnBlock D.toSeqDom p U)
+    {W : GField G (S.cellNum n)} {B : Form1 N (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)}
+    (hW : W.toConfig.cast (D.cellNum_eq_nn (by omega)) =
+      AverageHolo.moveC (averaged D.toSeqDom U n) B)
+    (hD : ∀ z ∈ S.offCentrePoints n hn (D.layer (n + 1) hn),
+      S.MeanDomain hn (GaugeGroup.meanRadiusOf r) W.toConfig z) :
+    RetainedUnit.gaugeFix D.toSeqDom n (averaged D.toSeqDom U n) B =
+      ((TransportRule.mean S hr hG).gaugeFixingFunction n hn (D.layer (n + 1) hn) W : ℝ) :=
+  D.gaugeFix_eq_gaugeFixingFunction_of_eqOn hn hr hG
+    (fun _ hy x _ ↦ trans_averaged_eq_one hU hn hy x) (fun _ _ b _ ↦ by rw [hW]) hD
 
 end DomainSeq
 

@@ -1215,6 +1215,7 @@ public import CoreLean.WilsonLoop.Core.LevelUnitOperators
 public import CoreLean.WilsonLoop.Core.LevelUnitSecondOrderVertices
 public import CoreLean.WilsonLoop.Core.LevelUnitSymbols
 public import CoreLean.WilsonLoop.Core.LieCCompression
+public import CoreLean.WilsonLoop.Core.LieCForm
 public import CoreLean.WilsonLoop.Core.LieForm
 public import CoreLean.WilsonLoop.Core.LieFormAnalytic
 public import CoreLean.WilsonLoop.Core.LieFormComplex
