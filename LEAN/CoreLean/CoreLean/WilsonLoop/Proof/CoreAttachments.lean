@@ -1026,6 +1026,8 @@ theorem coreAttachments : True := by
   have _ := @Label.AreSmallOld.exists_isLinkCentre_secondLink
   -- the second configuration of the chain in one setting (`prop:second-configuration`)
   have _ := @WilsonLoop.Label.AreSmallOld.IsFirstConfig.isSecondConfig
+  -- the data of the second link at a pair (`prop:second-configuration`)
+  have _ := @WilsonLoop.Label.AreSmallOld.exists_isSecondSource
   trivial
 
 end CoreLean.WilsonLoop

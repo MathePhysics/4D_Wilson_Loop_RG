@@ -16,6 +16,8 @@ the base `W₀`, and the hypotheses of `prop:first-configuration` hold for this 
 
 ## Main statements
 
+* `Label.AreSmallOld.exists_fieldAverage_eq_complexAverages`: the averages of the reference field in
+  the components.
 * `LocalisedSetting.IsFlowBase.congr`: a base is read on the bonds of `Y'^∼`.
 * `Label.AreSmallOld.exists_isFirstArgument_arguments`: the hypotheses of
   `prop:first-configuration` at the centre of the chain.
@@ -60,6 +62,18 @@ theorem LocalisedSetting.IsFlowBase.congr {S : Scales} {e e' : ℕ} {he : e ≤ 
     exact (hW.mono hYX).symm.trans h
 
 omit [NeZero N] in
+/-- The supremum `n_c(x)` is at most a bound of `N(c; ·)` at the sites of `Y'^+`. -/
+theorem LocalisedSetting.weightedUnitNorm_le_of_unitNorm_le {S : Scales} {e e' : ℕ} {he : e ≤ S.mT}
+    {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R'] {𝔖 : LocalisedSetting he R he' R'} {δ m : ℝ}
+    {U : Config N S.size} {c : Form1 N S.size} (hδ : 0 ≤ δ) (hm : 0 ≤ m)
+    (h : ∀ y ∈ 𝔖.plusSites, unitNorm U c (𝔖.D.spacingAt y) y ≤ m) (x : Site S.size) :
+    𝔖.weightedUnitNorm δ U c x ≤ m := by
+  refine (weightedUnitNorm_le_iff hm).2 fun y hy ↦ (mul_le_of_le_one_left
+    (unitNorm_nonneg (DomainSeq.spacingAt_pos _ _).le) (Real.exp_le_one_iff.2 ?_)).trans (h y hy)
+  have := mul_nonneg hδ (𝔖.D'.siteDist_nonneg x y)
+  linarith
+
+omit [NeZero N] in
 /-- `e^{-ia₀𝐒}e^{ia₀𝐒}U = U`. -/
 theorem expMul_neg_expMul {n : ℕ} (a : ℂ) (A : Form1 N n) (U : Config N n) :
     expMul a (-A) (expMul a A U) = U := by
@@ -71,6 +85,34 @@ theorem expMul_neg_expMul {n : ℕ} (a : ℂ) (A : Form1 N n) (U : Config N n) :
 namespace Label.AreSmallOld
 
 variable [CompactSpace G.carrier]
+
+/-- **The averages of the reference field in the components are the holomorphic ones** (Core,
+`def:average`, `lem:average-domain`(ii)): for a gauge field which is regular on `Y₃^∼` for the new
+sequence, with a constant which is small in terms of `G`, `r` and `L`, on the bonds of `T^{(n)}`
+with both ends in a component `X ⊆ Y₃`. -/
+theorem exists_fieldAverage_eq_complexAverages {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
+    ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+      {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
+      (hL : 28 ≤ C.L) {Y : Finset (C.pi n ℓ.ord_le).Idx} {hG : G.LieInput} {t : ℝ}
+      {U : GField G C.size}, 0 ≤ t → t ≤ c →
+      SupportField.restrict ((C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y)) U ∈
+        regularFields (h𝒳.chainNewSeq hL)
+          ((C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y)) hG t →
+      ∀ X ∈ 𝒳, X ⊆ Y → ∀ b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X),
+        (fieldAverage C.toScales hr n ℓ.ord_le U).toConfig b.1 b.2 =
+          C.complexAverages U.toConfig n b.1 b.2 := by
+  obtain ⟨c, hc, hav⟩ := exists_fieldAverage_extend_eq_complexAverage hr L
+  refine ⟨c, hc, ?_⟩
+  intro C hCL n ℓ P 𝒳 h𝒳 hL Y hG t U ht htc hU X hX hXY b hb
+  have hb' := Scales.mem_bondsWithin.1 hb
+  have h := hav (S := C.toScales) hCL (h𝒳.chainNewSeq hL) (by
+    have : C.L ≤ C.L ^ C.eM := Nat.le_self_pow (by have := C.eM₂_add_two_le; omega) _
+    omega) hG ht htc hU rfl U ℓ.ord_le b
+    (Scales.mem_bondsMeeting.2 (.inl (h𝒳.unionSites_subset_chainNewSeq_Ω hL hX hb'.1)))
+    ((C.bondCells_subset ℓ.ord_le (isUnion_cells_unionSites ℓ X) hb'.1 hb'.2).trans
+      ((CubeGrid.unionSites_mono hXY).trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)))
+  rw [SupportField.extend_restrict] at h
+  exact h.trans (Scales.complexAverages_of_le _ ℓ.ord_le ▸ rfl)
 
 /-- **The hypotheses of `prop:first-configuration` at the centre of the chain** (Core, the proof of
 `prop:second-configuration`, "The regular data and the link"): there is `c > 0`, depending on `G`,
@@ -99,7 +141,7 @@ theorem exists_isFirstArgument_arguments {r : ℝ} (hr : G.IsLogRadius r) (L : �
       h𝒳.IsFirstArgument hL 𝔫 R s ν Y z Zr Z hr c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₂
         ⟨expMul (C.spacing 0 : ℂ) B.form Z.base.toConfig, B.form, B.gauge⟩ (-B.form) 0
           Z.arguments := by
-  obtain ⟨c, hc, hav⟩ := exists_fieldAverage_extend_eq_complexAverage hr L
+  obtain ⟨c, hc, hav⟩ := exists_fieldAverage_eq_complexAverages hr L
   refine ⟨c, hc, ?_⟩
   intro C hCL 𝔫 n ℓ P 𝒳 h𝒳 hL R s ν Y z Zr Z c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₁ B 𝔄 A' A hr' ht htc hτ₀ hε hδ
     hZ hA hS ϑ₂ hle
@@ -127,24 +169,12 @@ theorem exists_isFirstArgument_arguments {r : ℝ} (hr : G.IsLogRadius r) (L : �
   · refine (hZ.boxField_eq X hX hXY b hb).trans ?_
     refine CubeTestParams.boxPairBackground_apply_congr (fun d hd ↦ ?_)
       ((h𝒳 X hX).bondsMeeting_treatedBox_subset_bondsWithin ℓ.ord_le le_rfl hb)
-    have hd' := Scales.mem_bondsWithin.1 (mem_sdiff.1 hd).1
-    have hXu := isUnion_cells_unionSites ℓ X
-    have h := hav (S := C.toScales) hCL (h𝒳.chainNewSeq hL) (by
-      have : C.L ≤ C.L ^ C.eM := Nat.le_self_pow (by have := C.eM₂_add_two_le; omega) _
-      omega) 𝔫.cubeTest.hG ht htc hZ.isReferenceField.mem_regularFields rfl Z.base ℓ.ord_le d
-      (Scales.mem_bondsMeeting.2 (.inl (h𝒳.unionSites_subset_chainNewSeq_Ω hL hX hd'.1)))
-      ((C.bondCells_subset ℓ.ord_le hXu hd'.1 hd'.2).trans
-        ((CubeGrid.unionSites_mono hXY).trans 𝔖.Y_subset_X))
-    rw [SupportField.extend_restrict] at h
-    exact h.trans (Scales.complexAverages_of_le _ ℓ.ord_le ▸ rfl)
+    exact hav hCL h𝒳 hL ht htc hZ.isReferenceField.mem_regularFields X hX hXY d (mem_sdiff.1 hd).1
   · change _ + 𝔖.unitNormOn _ _ _ 0 x ≤ τ₀
     rw [LocalisedSetting.unitNormOn_zero, add_zero]
-    refine (LocalisedSetting.weightedUnitNorm_le_iff hτ₀).2 fun y hy ↦ ?_
-    rw [unitNorm_neg]
-    refine (mul_le_of_le_one_left (unitNorm_nonneg (DomainSeq.spacingAt_pos _ _).le)
-      (Real.exp_le_one_iff.2 ?_)).trans (hS y hy)
-    have := mul_nonneg hδ (𝔖.D'.siteDist_nonneg x y)
-    linarith
+    exact LocalisedSetting.weightedUnitNorm_le_of_unitNorm_le hδ hτ₀ (fun y hy ↦ by
+      rw [unitNorm_neg]
+      exact hS y hy) x
 
 end Label.AreSmallOld
 
