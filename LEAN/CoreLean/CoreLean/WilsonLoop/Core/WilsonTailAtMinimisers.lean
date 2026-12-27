@@ -31,6 +31,8 @@ plaquettes of two gauge fields.
 * `Label.AreSmallOld.WilsonTailRegular.isWilsonTailAt`: the hypotheses of `lem:wilson-tail`, with
   `b = 0` and `t = 2L²B₃a_⋆`, from the agreement of the data, the minimality and the regularity with
   `2a_⋆`.
+* `Label.AreSmallOld.WilsonTailRegular.wilsonTailMinimisers`: the five configurations are
+  minimisers in the axial gauge for data regular with a constant `a ≤ a^v_1`, if `c₁` and `c₃` are.
 * `Label.RChoice.ChainHyp.wilsonTailMinimisers`: at the new background the five configurations are
   minimisers in the axial gauge, if the data are regular with a constant `a ≤ a^v_1`.
 * `Label.AreSmallOld.wilsonTailRegular`: the regularity with `2a_⋆`, from that of the data of the
@@ -243,6 +245,66 @@ theorem AreSmallOld.wilsonTailRegular [NeZero N] {K : MinimiserConstants G 𝔟.
 
 end Regular
 
+/-! ### The five configurations -/
+
+/-- **The five configurations of the Wilson tail are minimisers in the axial gauge** (Core,
+`lem:component-hypotheses`(ii), `lem:wilson-tail`), at gauge fields: let the tests be formed with
+the numbers of `thm:minimiser` and the mean transports, let the five data be regular with a constant
+`a ≤ a^v_1`, and let `c₁` be on `Y₁ ∩ (W⁺ ∪ 𝒵)` the minimiser in the axial gauge for the data `V₁`
+of the body, and `c₃` on `Y₃ ∩ (W⁺ ∪ 𝒵)` that for the averages of `F`.  The data `V₀` of the label
+are those of the recursion for some data `Z` of the last stage and coordinates `B`, and `V` is the
+background `V^r_Λ` of the box at some field `Vb`; the other three configurations are the real ones
+for them. -/
+theorem AreSmallOld.WilsonTailRegular.wilsonTailMinimisers [NeZero N] {P : ROperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
+    {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳)
+    {K' : MinimiserConstants G 𝔫.toBoundaryParams.r C.L} (h𝔟 : 𝔫.toBoundaryParams.IsOfMinimiser K')
+    {eMc : ℕ} (hS : 𝔫.MinimiserSetting K' 𝔫.cubeTest.hr 𝔫.cubeTest.hG eMc)
+    (h𝔱 : 𝔫.UsesMeanTransports) {F c₁ c₃ : GField G C.size} {V₁ Z : Data G C.toScales}
+    {B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG} {R : SignedPerm (Fin 4)} {s : ℝ}
+    {Vb : GField G (C.cellNum n)} {a : ℝ} (ha : a ≤ 𝔫.cubeTest.a₁v)
+    (h : h𝒳.WilsonTailRegular hL 𝔫.toBoundaryParams X a F V₁
+      ((h𝒳 X hX).realLabelData hL 𝔫 Z B 0) (ℓ.boxBackgroundAt P X 𝔫 R s Vb))
+    (hc₁ : restrict (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) c₁ = axialMinimiser 𝔫.cubeTest.hr
+      (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)) _ 𝔫.cubeTest.hG 𝔫.𝔱 𝔫.cubeTest.a₀v
+        𝔫.cubeTest.a₁v V₁)
+    (hc₃ : restrict (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) c₃ = axialMinimiser 𝔫.cubeTest.hr
+      (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)) _ 𝔫.cubeTest.hG 𝔫.𝔱 𝔫.cubeTest.a₀v
+        𝔫.cubeTest.a₁v (Data.averages 𝔫.cubeTest.hr F)) :
+    h𝒳.WilsonTailMinimisers hL 𝔫.toBoundaryParams X F c₁ c₃
+      (((h𝒳 X hX).realLabelConfig hL 𝔫 Z B 0).extend 1) ((ℓ.boxMinimiserAt P X 𝔫 R s Vb).extend 1)
+      ((𝔫.cubeTest.freeMinimiser 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+        (Data.averages 𝔫.cubeTest.hr F n)).extend 1)
+      V₁ ((h𝒳 X hX).realLabelData hL 𝔫 Z B 0) (ℓ.boxBackgroundAt P X 𝔫 R s Vb) := by
+  replace h := h.mono ha
+  have hK := hS.isMinimalOrbit
+  have hτ : 𝔫.𝔱 = TransportRule.ofRetained C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG .mean := by
+    rw [h𝔱.transport_eq, TransportRule.ofRetained_mean]
+  have hY₁ := 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi (isUnion_bodyDomain (ℓ := ℓ) (X := X)
+    (k := 0))
+  obtain ⟨b₁, b₂⟩ := (h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK h𝒳 hL
+    hY₁).isMinimal_and_isAxialGaugeOn hτ h.body hc₁
+  obtain ⟨f₁, f₂⟩ := (h𝔟.minimiserHyp_newSeqOn hK h𝒳 hL
+    isUnion_bodyDomain).isMinimal_and_isAxialGaugeOn hτ h.full hc₃
+  have HD := hS.minimiserHyp_stageLocalSeq (h𝒳 X hX) hL 0
+  have hc : restrict ((C.pi n ℓ.ord_le).unionSites X)
+      (((h𝒳 X hX).realLabelConfig hL 𝔫 Z B 0).extend 1) =
+        axialMinimiser 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 0) _ 𝔫.cubeTest.hG 𝔫.𝔱
+          𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v ((h𝒳 X hX).realLabelData hL 𝔫 Z B 0) := by
+    rw [restrict_extend, IsSmallOld.realLabelConfig, IsSmallOld.localMinimiser,
+      HD.measurableAxialMinimiser_eq]
+  rw [(h𝒳 X hX).stageLocalSeq_zero hL 𝔫] at HD hc
+  obtain ⟨l₁, l₂⟩ := HD.isMinimal_and_isAxialGaugeOn hτ h.label hc
+  have hMc : K'.R₂ * C.L ^ K'.eM₁ ≤ C.L ^ 𝔫.cubeTest.eMc := h𝔟.R₂_mul_M₁_le
+  have HS := hS.minimiserHyp hS.eMc_eq.ge (𝔫.cubeTest.freeSeq n ℓ.ord_le _)
+    (𝔫.cubeTest.freeSeqSupport (heM₁ := hS.eM₁_le) K'.R₂_pos hS.cubeTest_M₁_pos hMc
+      (hS.eMc_eq.trans_le hS.eMc_le_eM₂) (CubeGrid.isUnion_unionSites X))
+  obtain ⟨x₁, x₂⟩ := HS.isMinimal_and_isAxialGaugeOn hτ h.box (restrict_extend _ _)
+  obtain ⟨e₁, e₂⟩ := HS.isMinimal_and_isAxialGaugeOn hτ h.free (restrict_extend _ _)
+  exact {
+    body_min := b₁, full_min := f₁, label_min := l₁, box_min := x₁, free_min := e₁
+    body_ax := b₂, full_ax := f₂, label_ax := l₂, box_ax := x₂, free_ax := e₂ }
+
 /-! ### The new background -/
 
 variable [NeZero N] {P : ROperationParams} {𝔫 : StageNumbers C G} {hL : 28 ≤ C.L} {ρ : ℓ.RChoice}
@@ -284,34 +346,11 @@ theorem RChoice.ChainHyp.wilsonTailMinimisers
   have hn : n ≠ 0 := Nat.ne_zero_of_lt (hρ X hX).oldOrder_lt
   have h𝔟 := H.isOfMinimiser
   have hK := hS.isMinimalOrbit
-  have hτ : 𝔫.𝔱 = TransportRule.ofRetained C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG .mean := by
-    rw [h𝔱.transport_eq, TransportRule.ofRetained_mean]
   have hY₁ := 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi (isUnion_bodyDomain (ℓ := ℓ) (X := X)
     (k := 0))
-  obtain ⟨b₁, b₂⟩ := (h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK hρ hL
-    hY₁).isMinimal_and_isAxialGaugeOn hτ h.body
-      (restrict_backgroundField_eq_axialMinimiser h𝔟 hK hρ hL hn hY₁ hV' h.body)
-  obtain ⟨f₁, f₂⟩ := (h𝔟.minimiserHyp_newSeqOn hK hρ hL
-    isUnion_bodyDomain).isMinimal_and_isAxialGaugeOn hτ h.full
-      (H.restrict_eq_axialMinimiser_averages hK hU isUnion_bodyDomain h.full)
-  have HD := hS.minimiserHyp_stageLocalSeq (hρ X hX) hL 0
-  have hc : restrict ((C.pi n ℓ.ord_le).unionSites X)
-      (((hρ X hX).realLabelConfig hL 𝔫 Z B 0).extend 1) =
-        axialMinimiser 𝔫.cubeTest.hr ((hρ X hX).stageLocalSeq hL 𝔫 0) _ 𝔫.cubeTest.hG 𝔫.𝔱
-          𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v ((hρ X hX).realLabelData hL 𝔫 Z B 0) := by
-    rw [restrict_extend, IsSmallOld.realLabelConfig, IsSmallOld.localMinimiser,
-      HD.measurableAxialMinimiser_eq]
-  rw [(hρ X hX).stageLocalSeq_zero hL 𝔫] at HD hc
-  obtain ⟨l₁, l₂⟩ := HD.isMinimal_and_isAxialGaugeOn hτ h.label hc
-  have hMc : K'.R₂ * C.L ^ K'.eM₁ ≤ C.L ^ 𝔫.cubeTest.eMc := h𝔟.R₂_mul_M₁_le
-  have HS := hS.minimiserHyp hS.eMc_eq.ge (𝔫.cubeTest.freeSeq n ℓ.ord_le _)
-    (𝔫.cubeTest.freeSeqSupport (heM₁ := hS.eM₁_le) K'.R₂_pos hS.cubeTest_M₁_pos hMc
-      (hS.eMc_eq.trans_le hS.eMc_le_eM₂) (CubeGrid.isUnion_unionSites X))
-  obtain ⟨x₁, x₂⟩ := HS.isMinimal_and_isAxialGaugeOn hτ h.box (restrict_extend _ _)
-  obtain ⟨e₁, e₂⟩ := HS.isMinimal_and_isAxialGaugeOn hτ h.free (restrict_extend _ _)
-  exact {
-    body_min := b₁, full_min := f₁, label_min := l₁, box_min := x₁, free_min := e₁
-    body_ax := b₂, full_ax := f₂, label_ax := l₂, box_ax := x₂, free_ax := e₂ }
+  exact h.wilsonTailMinimisers hX h𝔟 hS h𝔱 le_rfl
+    (restrict_backgroundField_eq_axialMinimiser h𝔟 hK hρ hL hn hY₁ hV' h.body)
+    (H.restrict_eq_axialMinimiser_averages hK hU isUnion_bodyDomain h.full)
 
 end Label
 

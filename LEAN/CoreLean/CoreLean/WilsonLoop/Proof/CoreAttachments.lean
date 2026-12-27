@@ -775,6 +775,9 @@ theorem coreAttachments : True := by
   -- (lem:component-hypotheses(ii)), with the value of the Wilson part (lem:wilson-part), and all
   -- the constants can be chosen together (sec:constants)
   have _ := @ZeroCouplingSetting.eventually_exists_hasWilsonTailRuns
+  -- the averages of the gauge field of a real pair have values in `G`
+  -- (lem:component-hypotheses(ii))
+  have _ := @DomainSeq.exists_complexAverages_eq_averages_of_mem_Ω
   -- they hold at the fields of the new term, which satisfy the tests which are asked of the field
   -- after the operation, and the new background has the bound (E1) of its plaquettes there
   -- (prop:history-regular(ii))

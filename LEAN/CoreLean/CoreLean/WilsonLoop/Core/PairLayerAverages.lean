@@ -30,6 +30,11 @@ a factor `L²`.
 
 * `CoreLean.WilsonLoop.exists_isMoveOn_fieldAverage_bondCells`: `M^n(e^{ia₀A}U)` is a move of
   `M^n(U)`, for a form and plaquettes which are small on the blocks of the bonds.
+* `CoreLean.WilsonLoop.DomainSeq.plaqDev_le_of_forall_mem_layerOf`,
+  `CoreLean.WilsonLoop.DomainSeq.isRegularData_averages_of_mem_Ω`,
+  `CoreLean.WilsonLoop.DomainSeq.exists_complexAverages_eq_averages_of_mem_Ω`: a gauge field with
+  bounds of the plaquettes on the layers has these bounds on the domains, and its averages are
+  regular data and are the holomorphic averages.
 * `CoreLean.WilsonLoop.IsLayerPairRep.exists_isMoveOn_averages`: the averages of a pair on the
   layers.
 * `CoreLean.WilsonLoop.IsLayerPairRep.isRegularData_averages`: the averages of its gauge field are
@@ -117,6 +122,108 @@ theorem exists_isMoveOn_fieldAverage_bondCells [NeZero N] [CompactSpace G.carrie
   rw [key.complexAverage_eq]
   exact congrArg _ (H₂ hS hα (hαc.trans (min_le_right _ _)) (hU b hb)).symm
 
+section Domain
+
+variable {C : CubeSystem} {e : ℕ} {he : e ≤ C.mT} {R : ℕ} (D : DomainSeq C.toScales e he R) {n : ℕ}
+  {X : Finset (Site C.size)} {V : GField G C.size} {α : ℝ}
+
+/-- **Bounds of the plaquettes on the layers give bounds on the domains** (Core,
+`def:evaluation-pairs`(E1)): if the plaquettes in `X` based in the layer `m` are at most
+`β_m(a₀/a_m)²`, `β_m ≤ α`, then those in `X ∩ Ω_i` are at most `α(a₀/a_i)²`. -/
+theorem DomainSeq.plaqDev_le_of_forall_mem_layerOf {β : ℕ → ℝ} (hα₀ : 0 ≤ α)
+    (hα : ∀ m ≤ n, β m ≤ α)
+    (h : ∀ m ≤ n, ∀ x μ ν, μ ≠ ν → plaqCorners x μ ν ⊆ X → x ∈ layerOf D.Ω n X m →
+      (plaqDev V (x, μ, ν) : ℝ) ≤ β m * (C.spacing 0 / C.spacing m) ^ 2) {i : ℕ} (hi : i ≤ n) :
+    ∀ p ∈ plaquettesIn (X ∩ D.Ω i),
+      (plaqDev V p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2 := by
+  rintro ⟨x, μ, ν⟩ hp
+  obtain ⟨hlt, hp⟩ := mem_plaquettesIn.1 hp
+  have hx := mem_inter.1 (hp (mem_plaqCorners_self x μ ν))
+  obtain ⟨m, him, hmn, hxm⟩ := D.exists_mem_layerOf hi hx.1 hx.2
+  have h₀ := C.spacing_pos 0
+  have h₁ := C.spacing_pos i
+  have h₂ := C.spacing_monotone him
+  have h₃ := C.spacing_pos m
+  refine (h m hmn x μ ν hlt.ne (hp.trans inter_subset_left) hxm).trans ?_
+  gcongr
+  exact hα m hmn
+
+variable {D} {e' : ℕ} {he' : e' ≤ C.mT} {R' : ℕ} {D' : DomainSeq C.toScales e' he' R'}
+
+/-- **The plaquettes on the blocks of a bond of a layer** (Core, `lem:layer-bonds`): the blocks of a
+bond of the layer `i` of `D'` lie in `Ω_{i-1}`, so that bounds `α(a₀/a_j)²` of the plaquettes in
+`X ∩ Ω_j` give the bound `αL²(a₀/a_i)²` on the blocks which lie in `X`. -/
+theorem DomainSeq.plaqLeOnBlocks_of_mem_layerBonds (hRM : 2 * C.L ≤ R' * C.L ^ e')
+    (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j) (hn : D.Ω (n + 1) = ∅) (hα₀ : 0 ≤ α)
+    (hV : ∀ i ≤ n, ∀ p ∈ plaquettesIn (X ∩ D.Ω i),
+      (plaqDev V p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2) {i : ℕ} (hi : i ≤ C.k)
+    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ D'.layerBonds i hi) (hbX : C.bondCells hi b ⊆ X) :
+    C.PlaqLeOnBlocks hi b V (α * (C.L : ℝ) ^ 2) := by
+  have hcells : C.bondCells hi b ⊆ X ∩ D.Ω (i - 1) :=
+    subset_inter hbX ((D'.bondCells_subset_Ω_pred hRM hi hb).trans (hΩ _))
+  have hin : i - 1 ≤ n :=
+    D.le_of_mem_of_eq_empty (mem_inter.1 (hcells (C.centre_mem_bondCells_left hi b))).2 hn
+  have hL₁ : (1 : ℝ) ≤ C.L := by exact_mod_cast C.L_pos
+  have hsp : C.spacing i ≤ C.L * C.spacing (i - 1) := by
+    obtain _ | m := i
+    · exact le_mul_of_one_le_left (C.spacing_pos 0).le hL₁
+    · rw [Nat.add_sub_cancel, C.spacing_succ]
+  have h₀ := C.spacing_pos 0
+  have hi₀ := C.spacing_pos i
+  have hi₁ := C.spacing_pos (i - 1)
+  refine (Scales.plaqLeOnBlocks_iff_forall_mem_plaquettesIn (by positivity)).2 fun p hp ↦ ?_
+  refine (hV (i - 1) hin p (mem_plaquettesIn.2
+    ⟨(mem_plaquettesIn.1 hp).1, (mem_plaquettesIn.1 hp).2.trans hcells⟩)).trans ?_
+  rw [mul_assoc, ← mul_pow]
+  gcongr
+  rw [mul_div_assoc', div_le_div_iff₀ hi₁ hi₀]
+  calc C.spacing 0 * C.spacing i ≤ C.spacing 0 * (C.L * C.spacing (i - 1)) := by gcongr
+    _ = _ := by ring
+
+/-- **The averages of a gauge field with bounds of the plaquettes on the domains are regular data**
+(Core, `lem:two-minimisers`(i)), on a set `W ⊆ X` with the collar of `D'`, for a sequence `D'` with
+domains in those of `D`: with the constant `2L²α`. -/
+theorem DomainSeq.isRegularData_averages_of_mem_Ω [NeZero N] [CompactSpace G.carrier] {r : ℝ}
+    (hr : G.IsLogRadius r) (hRM : 2 * C.L ≤ R' * C.L ^ e') (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j)
+    (hn : D.Ω (n + 1) = ∅) {W : Finset (Site C.size)} (hWX : W ⊆ X) (hW : D'.HasCollar W)
+    (hα₀ : 0 ≤ α) (hαc : (C.L : ℝ) ^ 2 * α ≤ regAvgSmallConst G r C.L)
+    (hV : ∀ i ≤ n, ∀ p ∈ plaquettesIn (X ∩ D.Ω i),
+      (plaqDev V p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2) :
+    IsRegularData hr D' W (Data.averages hr V) (2 * ((C.L : ℝ) ^ 2 * α)) := by
+  refine isRegularData_averages hr D' hRM hW hα₀ hαc fun j _ x ν ρ hx ↦ ?_
+  have hx' := hx.trans (inter_subset_inter hWX (hΩ j))
+  have hj : j ≤ n :=
+    D.le_of_mem_of_eq_empty (mem_inter.1 (hx' (mem_plaqCorners_self x ν ρ))).2 hn
+  exact plaqDev_le_of_forall_mem_plaquettesIn (by positivity) (hV j hj) hx'
+
+/-- **The averages of a gauge field with bounds of the plaquettes on the domains are the holomorphic
+averages** (Core, `def:average`, `lem:average-domain`(ii)): there is `c > 0`, depending on `G`, `r`
+and `L`, such that this holds, if the plaquettes in `X ∩ Ω_i` are at most `α(a₀/a_i)²` with
+`αL² ≤ c`, at the bonds of the layers of every sequence `D'` with domains in those of `D`, whose
+blocks lie in `X`. -/
+theorem DomainSeq.exists_complexAverages_eq_averages_of_mem_Ω [NeZero N] [CompactSpace G.carrier]
+    {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
+    ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {e e' : ℕ} {he : e ≤ C.mT} {he' : e' ≤ C.mT}
+      {R R' : ℕ} {D : DomainSeq C.toScales e he R} {D' : DomainSeq C.toScales e' he' R'},
+      2 * C.L ≤ R' * C.L ^ e' → (∀ j, D'.Ω j ⊆ D.Ω j) → ∀ {n : ℕ}, D.Ω (n + 1) = ∅ →
+      ∀ {X : Finset (Site C.size)} {V : GField G C.size} {α : ℝ}, 0 ≤ α → α * (C.L : ℝ) ^ 2 ≤ c →
+      (∀ i ≤ n, ∀ p ∈ plaquettesIn (X ∩ D.Ω i),
+        (plaqDev V p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2) →
+      ∀ i (hi : i ≤ C.k), ∀ b ∈ D'.layerBonds i hi, C.bondCells hi b ⊆ X →
+        C.complexAverages V.toConfig i b.1 b.2 =
+          (Data.averages hr V i b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
+  rcases Nat.eq_zero_or_pos ((L - 1) / 2) with hL | hL
+  · refine ⟨1, one_pos, fun {C} hC ↦ absurd C.three_le_L ?_⟩
+    omega
+  obtain ⟨c, hc, H⟩ := exists_fieldAverage_eq_complexAverage hr hL
+  refine ⟨c, hc, ?_⟩
+  rintro C rfl e e' he he' R R' D D' hRM hΩ n hn X V α hα hαc hV i hi b hb hbX
+  rw [Scales.complexAverages_of_le _ hi, Data.averages_apply_of_le _ _ hi]
+  exact (H rfl (by positivity) hαc
+    (D.plaqLeOnBlocks_of_mem_layerBonds hRM hΩ hn hα hV hi hb hbX)).symm
+
+end Domain
+
 namespace IsLayerPairRep
 
 variable {C : CubeSystem} {βd Br : ℝ} {e : ℕ} {he : e ≤ C.mT} {R : ℕ}
@@ -128,18 +235,19 @@ layers are at most `α`, the plaquettes of `U` in `X ∩ Ω_i` are at most `α(a
 theorem plaqDev_le_of_mem_Ω (h : IsLayerPairRep C G βd Br D.Ω n bd q U A' F) {α : ℝ}
     (hα₀ : 0 ≤ α) (hα : ∀ m ≤ n, bd.plaq m ≤ α) {i : ℕ} (hi : i ≤ n) :
     ∀ p ∈ plaquettesIn (X ∩ D.Ω i),
-      (plaqDev (U.extend 1) p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2 := by
-  rintro ⟨x, μ, ν⟩ hp
-  obtain ⟨hlt, hp⟩ := mem_plaquettesIn.1 hp
-  have hx := mem_inter.1 (hp (mem_plaqCorners_self x μ ν))
-  obtain ⟨m, him, hmn, hxm⟩ := D.exists_mem_layerOf hi hx.1 hx.2
-  have h₀ := C.spacing_pos 0
-  have h₁ := C.spacing_pos i
-  have h₂ := C.spacing_monotone him
-  have h₃ := C.spacing_pos m
-  refine (h.plaq_le m hmn x μ ν hlt.ne (hp.trans inter_subset_left) hxm).trans ?_
-  gcongr
-  exact hα m hmn
+      (plaqDev (U.extend 1) p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2 :=
+  D.plaqDev_le_of_forall_mem_layerOf hα₀ hα h.plaq_le hi
+
+/-- **(E1) on a domain for a pair with values in `G`** (Core, `def:evaluation-pairs`): (E1) bounds
+the plaquettes of the pair as those of the gauge field of its base. -/
+theorem plaqDev_pair_le_of_mem_Ω (h : IsLayerPairRep C G βd Br D.Ω n bd q U A' F)
+    {V : GField G C.size} (hV : q.toConfig = V.toConfig) {α : ℝ} (hα₀ : 0 ≤ α)
+    (hα : ∀ m ≤ n, bd.plaq m ≤ α) {i : ℕ} (hi : i ≤ n) :
+    ∀ p ∈ plaquettesIn (X ∩ D.Ω i),
+      (plaqDev V p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2 :=
+  D.plaqDev_le_of_forall_mem_layerOf hα₀ hα (fun m hm x μ ν hμν hx hxm ↦ by
+    rw [coe_plaqDev, ← hV]
+    exact h.plaq_pair_le m hm x μ ν hμν hx hxm) hi
 
 /-- **(E3) on a domain** (Core, `def:evaluation-pairs`): if the bounds of the form of all the layers
 are at most `τ`, then `a_i‖A'‖ ≤ τ` on the bonds in `X` with the first end in `Ω_i`. -/
@@ -204,15 +312,8 @@ theorem exists_isMoveOn_averages (hr : G.IsLogRadius r) (hG : G.LieInput) (L : �
     have hd' := bondsIn_mono (hTX b hb) hd
     rw [PairOn.toConfig_of_mem q hd', h.eq ⟨d, hd'⟩, moveC, Pi.smul_apply, Pi.smul_apply, smul_smul,
       SupportField.toConfig_extend_of_mem U hd']
-  · refine (Scales.plaqLeOnBlocks_iff_forall_mem_plaquettesIn (by positivity)).2 fun p hp ↦ ?_
-    have hp' : p ∈ plaquettesIn (X ∩ D.Ω (i - 1)) :=
-      mem_plaquettesIn.2 ⟨(mem_plaquettesIn.1 hp).1, (mem_plaquettesIn.1 hp).2.trans (hcells hb)⟩
-    refine (h.plaqDev_le_of_mem_Ω hα hbα (hin hb) p hp').trans ?_
-    rw [mul_assoc, ← mul_pow]
-    gcongr
-    rw [mul_div_assoc', div_le_div_iff₀ hi₁ hi₀]
-    calc C.spacing 0 * C.spacing i ≤ C.spacing 0 * (C.L * C.spacing (i - 1)) := by gcongr
-      _ = _ := by ring
+  · exact D.plaqLeOnBlocks_of_mem_layerBonds hRM hΩ hn hα
+      (fun j hj ↦ h.plaqDev_le_of_mem_Ω hα hbα hj) hi (hT hb) (hTX b hb)
   · have hd' := mem_bondsIn.1 hd
     refine ⟨h.form_mem d (bondsIn_mono (hTX b hb) hd), ?_⟩
     have := h.form_le_of_mem_Ω hbτ (hin hb) (bondsIn_mono (hTX b hb) hd)
@@ -230,12 +331,9 @@ theorem isRegularData_averages (h : IsLayerPairRep C G βd Br D.Ω n bd q U A' F
     (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j) (hn : D.Ω (n + 1) = ∅) {W : Finset (Site C.size)} (hWX : W ⊆ X)
     (hW : D'.HasCollar W) {α : ℝ} (hα₀ : 0 ≤ α)
     (hαc : (C.L : ℝ) ^ 2 * α ≤ regAvgSmallConst G r C.L) (hα : ∀ m ≤ n, bd.plaq m ≤ α) :
-    IsRegularData hr D' W (Data.averages hr (U.extend 1)) (2 * ((C.L : ℝ) ^ 2 * α)) := by
-  refine CoreLean.WilsonLoop.isRegularData_averages hr D' hRM hW hα₀ hαc fun j _ x ν ρ hx ↦ ?_
-  have hx' := hx.trans (inter_subset_inter hWX (hΩ j))
-  have hj : j ≤ n :=
-    D.le_of_mem_of_eq_empty (mem_inter.1 (hx' (mem_plaqCorners_self x ν ρ))).2 hn
-  exact plaqDev_le_of_forall_mem_plaquettesIn (by positivity) (h.plaqDev_le_of_mem_Ω hα₀ hα hj) hx'
+    IsRegularData hr D' W (Data.averages hr (U.extend 1)) (2 * ((C.L : ℝ) ^ 2 * α)) :=
+  D.isRegularData_averages_of_mem_Ω hr hRM hΩ hn hWX hW hα₀ hαc fun _ hj ↦
+    h.plaqDev_le_of_mem_Ω hα₀ hα hj
 
 /-- **The plaquettes of the averages `M^n(U)` in the last domain** (Core, (E1) of
 `def:evaluation-pairs` with `prop:regular-averages`(ii)): at most `2α` in a union `Z ⊆ X ∩ Ω_n` of
