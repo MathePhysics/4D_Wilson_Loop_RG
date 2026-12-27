@@ -5,14 +5,16 @@ public import CoreLean.WilsonLoop.Core.FixedPointPair
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
 
 /-!
-# The fixed point for a general source — `prop:fixed-points`
+# The fixed point for a general source — `prop:triple-fixed-points`(ii)
 
 At a base `U` with its current `J`, upstream's chart of `thm:critical`
 (`RetainedSupportedBackgroundFixedChart`) has the linearising map `C` and the fixed point of the
 map `Φ₀(A) = -f + G̃Δ''B - G̃∇𝖵(A + B)` for the one source `f = G̃J`.  The function `𝓗(μ; f)` of
 `def:operator-triple` has a general source, and a comparison of two sources, as in
-`lem:cut-source`, needs its fixed point.  This file proves that the pair of a chart exists for all
-small sources (`IsFixedPointPair`), and that the solution of the chart is `𝓗(μ; G̃J)`.
+`lem:cut-source`, needs its fixed point.  The Core has it in `prop:triple-fixed-points`(ii), for
+every triple of operators.  This file proves it for the operators `H`, `H₀`, `G̃` of a chart: the
+pair of a chart exists for all small sources (`IsFixedPointPair`), and the solution of the chart is
+`𝓗(μ; G̃J)`.
 
 ## Main statements
 
@@ -30,13 +32,23 @@ small sources (`IsFixedPointPair`), and that the solution of the chart is `𝓗(
   `G̃∇𝖵(0) = 0` and `D(G̃∇𝖵)(0) = 0` it is of the second order by the estimate of the Taylor
   remainder (`landauFieldNorm_greenGradient_le`).  Upstream's fixed point theorem for such a map
   (`retainedDivergence_fixed_on_field_ball`) then has the source as a parameter.
+* **Upstream's fixed point with a source.**  Upstream proves `prop:triple-fixed-points` for a triple
+  of operators (`WalkLocal.retained_triple_fixed_points`), and
+  `WalkLocal.retained_nested_fixed_point_data_from_point25` reads from it the fixed point for all
+  small sources, for the operators `H`, `H₀`, `G̃` of a pair.  It gives more than we need, the
+  holomorphy, the bounds and the decay in the source.  It asks for the bounds (T1)–(T3) of these
+  operators, which upstream has for the whole torus as the Dirichlet domain only
+  (`retained_background_triple_operator_bounds`), and it gives a linearising map of its own.  With
+  these bounds for a general domain that route would be shorter.  We start from the chart of
+  `thm:critical`, which upstream has for the domains used here.  The pair then has the linearising
+  map of the chart, so that the solution of the chart is `𝓗(μ; G̃J)` for the pair.
 * **The radius.**  The ball of the general source is smaller than that of the chart, by a factor
   `32`.
 
 ## References
 
-* Core, `prop:fixed-points`, `eq:fixed-point-maps`, `prop:potential`, `def:operator-triple`,
-  `def:background-field`, `prop:divergence-operators`.
+* Core, `prop:triple-fixed-points`(ii), `prop:fixed-points`, `eq:fixed-point-maps`,
+  `prop:potential`, `def:operator-triple`, `def:background-field`, `prop:divergence-operators`.
 -/
 
 @[expose] public section
@@ -231,10 +243,11 @@ theorem RetainedCriticalSupportedBackgroundAt.landauFieldNorm_operators_le {L : 
 
 /-! ### The fixed point and the function `𝓗` -/
 
-/-- **The fixed point of `Φ₀` for every source** (Core, `prop:fixed-points`, `def:operator-triple`):
-from upstream's chart, which has the fixed point for the source `G̃J` on the ball of radius `a₄`,
-the fixed points for all sources `‖f‖_{∞,*} ≤ a / 4` on a smaller ball, if the form `G̃Δ''`
-is at most `1/8`. -/
+/-- **The fixed point for every source** (Core, `prop:triple-fixed-points`(ii), for the operators
+`H`, `H₀`, `G̃` of the pair, for which `eq:triple-map` is `Φ₀` with a general source): from
+upstream's chart, which has the fixed point for the source `G̃J` on the ball of radius `a₄`, the
+fixed points for all sources `‖f‖_{∞,*} ≤ a / 4` on a smaller ball, if the form `G̃Δ''` is at most
+`1/8`. -/
 theorem RetainedSupportedBackgroundFixedChart.exists_isFixedPointPair
     {Bd θ c κ κ' a₄ a : ℝ} {C : Forms → retainedLayerBonds S Ω → Mat} {F₀ : Lie → Forms}
     (h : RetainedSupportedBackgroundFixedChart hG Ω U Bd θ c κ κ' a₄ C F₀)

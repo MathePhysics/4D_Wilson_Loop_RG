@@ -41,7 +41,7 @@ and `F` are these.
 
 ## References
 
-* Core, `prop:linearising`, `def:potential`, `eq:fixed-point-maps`, `prop:fixed-points`,
+* Core, `prop:linearising`, `def:potential`, `eq:fixed-point-maps`, `prop:triple-fixed-points`(ii),
   `def:operator-triple`, `def:background-field`.
 -/
 
@@ -267,12 +267,12 @@ theorem IsLinearisingOn.congr_base {r : ℝ} {C : Forms → Rows}
 
 variable (hG ΩD U J) in
 /-- **The linearising map and the fixed point of a pair** `(U, J)` (Core, `prop:linearising`,
-`prop:fixed-points`, `def:operator-triple`), for the ball of radius `a`: `C` is the linearising map
-on a ball which contains the sums `A + B` of forms with `‖A‖_{∞,*}, ‖B‖_{∞,*} ≤ a`, and
-`F(B, f)` is the only fixed point in the ball `‖A‖_{∞,*} ≤ a` of the map
-`Φ₀(A) = -f + G̃Δ''B - G̃∇𝖵(A + B)`, for all forms `B`, `f` on the support with `‖B‖_{∞,*} ≤ a`,
-`‖f‖_{∞,*} ≤ a / 4`.  With such a pair `retainedNestedDirichletSolution hG ΩD U J C F μ f` is the
-function `𝓗(μ; f)` of the Core.
+`prop:triple-fixed-points`(ii), `def:operator-triple`), for the ball of radius `a`: `C` is the
+linearising map on a ball which contains the sums `A + B` of forms with
+`‖A‖_{∞,*}, ‖B‖_{∞,*} ≤ a`, and `F(B, f)` is the only fixed point in the ball `‖A‖_{∞,*} ≤ a` of
+the map `Φ₀(A) = -f + G̃Δ''B - G̃∇𝖵(A + B)`, for all forms `B`, `f` on the support with
+`‖B‖_{∞,*} ≤ a`, `‖f‖_{∞,*} ≤ a / 4`.  With such a pair
+`retainedNestedDirichletSolution hG ΩD U J C F μ f` is the function `𝓗(μ; f)` of the Core.
 
 The clauses `preimage` and `weighted_derivative` of upstream's `RetainedLinearisingPairAt` are left
 out, because they compare norms on the whole torus, on which two bases which agree near the support
