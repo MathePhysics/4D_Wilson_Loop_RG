@@ -113,8 +113,8 @@ theorem exists_localisationWalkConstants_supplies [CompactSpace G.carrier]
     he₀ hmw h21 hnn hRM hsep (50 * R₀.L) hRX (by omega) hD
   obtain ⟨Q, hgeo, hQ⟩ := hest.geometry
   have hΩ : T.Ω (n + 1) = ∅ := ite_eq_right (Nat.not_succ_le_self n)
-  obtain ⟨pf, -, mono⟩ := hpf Q hgeo hQ m n ∅ κ hest.walkBlock hΩ hmn hκ hest.large
-    hest.log hest.summable hsmall
+  have hY := fun Yc ↦ hpf Q hgeo hQ m n Yc κ hest.walkBlock hΩ hmn hκ hest.large hest.log
+    hest.summable hsmall
   let v := ((0 : Form1 N (SequenceAverages.N0 T)), (0 : Form2 N (SequenceAverages.N0 T)),
     (0 : Form0 N (SequenceAverages.N0 T)), J)
   have hv : Quad.move (S := T) U v = Quad.ofPair U J := by
@@ -124,7 +124,8 @@ theorem exists_localisationWalkConstants_supplies [CompactSpace G.carrier]
     hM, hR, hD, RW := 200 * R₀.L, RX := 50 * R₀.L, β := 1/2, B, δ, θ := δ/4
     ccube := cc, cE, γ, a₃ := a₃ κ, a₅ := a₅ κ, c₁₂ := c, C₁₉ := C
     IH := _, I₀ := _, IT := _, ωH := _, KH := _, ω₀ := _, K₀ := _, ωT := _, KT := _
-    pf, mono, U, v, lie := ⟨fun _ _ ↦ hz, fun _ _ _ ↦ hz, fun _ ↦ hz, hJ⟩
+    pf := fun Yc ↦ (hY Yc).1, mono := fun Yc ↦ (hY Yc).2.2, bT, famT := hT.1, le_top := hmn
+    U, v, lie := ⟨fun _ _ ↦ hz, fun _ _ _ ↦ hz, fun _ ↦ hz, hJ⟩
     skew := fun _ _ _ ↦ (neg_zero : -(0 : Mat) = 0).symm
     adm := hv.symm ▸ hadm
     hL := by rw [show T.L = R₀.L from hSL]; omega

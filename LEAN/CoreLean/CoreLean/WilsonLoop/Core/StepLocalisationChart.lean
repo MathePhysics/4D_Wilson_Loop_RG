@@ -1,10 +1,9 @@
 module
 
-public import CoreLean.SF2
-public import CoreLean.SF4
 public import CoreLean.WilsonLoop.Core.StepLocalisationRows
 public import CoreLean.WilsonLoop.Core.StepLocalisationField
 public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
+public import CoreLean.WilsonLoop.Core.ParameterFamilies
 public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
 
@@ -14,8 +13,8 @@ public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
 ## Main definitions
 
 * `StepLocalisationGrid` compares the cells, sites and walls of the two grids.
-* `ParameterFieldData` supplies the families, the conclusions of Core `prop:parameter-field`
-  and an admissible quadruple on a sequence.
+* `ParameterFieldData` supplies the families with the conclusions of Core `prop:parameter-field`
+  (`ParameterFamilies`) and an admissible quadruple on a sequence.
 * `StepLocalisationChart` relates the parameter cubes, background and numbers of Core
   `prop:parameter-field` to the grid and the bonds of the step.
 * `StepLocalisationChart.field` is the difference of the two solutions in step units.
@@ -91,64 +90,10 @@ structure StepLocalisationGrid (C : CubeSystem) {n : ℕ} (hn : n ≤ C.k) where
     index c = index d ∨ (wallGraph (ZMod (CubeGrid.num (C.pi n hn)))).Adj (index c) (index d)
 
 /-- The input to Core `lem:step-field` with empty centre, block exponent `m`, order `n`
-and parameter radius `exp κ`. For the three families we assume `PFConclusions` (Core
-`prop:parameter-field`(ii)–(viii)) and the restriction property `PFMono`. -/
-structure ParameterFieldData (T : SeqDom) (hG : G.LieInput) (m n : ℕ) (κ : ℝ) where
-  /-- The block size of the walks is `M_w ≥ 12`. -/
-  hM : 12 ≤ T.L ^ T.mM
-  /-- The separation of the walk sequence is `R ≥ 12L`. -/
-  hR : 12 * T.L ≤ T.R
-  /-- The Dirichlet domain is the whole torus. -/
-  hD : GridDirichlet T hM hR Set.univ
-  /-- The walk radius `R_W` of Core `def:walk-cubes`. -/
-  RW : ℕ
-  /-- The radius `R_X` of the local domains `𝔔_X`. -/
-  RX : ℕ
-  /-- The Hölder exponent `β` of the block norms. -/
-  β : ℝ
-  /-- The common walk family bound `B`. -/
-  B : ℝ
-  /-- The decay rate `δ` of the three families. -/
-  δ : ℝ
-  /-- The rate `θ` in the field estimates, with `δ₅ = θ/2`. -/
-  θ : ℝ
-  /-- The smallness constant `c_□` of the cube domains. -/
-  ccube : ℝ
-  /-- The smallness constant `c_E` of the local domains. -/
-  cE : ℝ
-  /-- The size `γ` of the second entry on the domains `𝔔_X`. -/
-  γ : ℝ
-  /-- The radius `a₃` used in the parameter field. -/
-  a₃ : ℝ
-  /-- The radius `a₅` used in the parameter field. -/
-  a₅ : ℝ
-  /-- The row smallness constant `c₁₂` of Core `prop:parameter-field`. -/
-  c₁₂ : ℝ
-  /-- The norm constant `C₁₉` of Core `prop:parameter-field`(iii). -/
-  C₁₉ : ℝ
-  /-- Index type of the family for `H`. -/
-  IH : Type
-  /-- Index type of the family for `H₀`. -/
-  I₀ : Type
-  /-- Index type of the family for `G̃`. -/
-  IT : Type
-  /-- Walks for `H`. -/
-  ωH : IH → RWalk hD RW
-  /-- Terms of `H` acting on the constraint rows. -/
-  KH : IH → Quad T N → (LBond T → Mat) →L[ℂ] Fine T
-  /-- Walks for `H₀`. -/
-  ω₀ : I₀ → RWalk hD RW
-  /-- Terms of `H₀` acting on the constraint rows. -/
-  K₀ : I₀ → Quad T N → (LBond T → Mat) →L[ℂ] Fine T
-  /-- Walks for `G̃`. -/
-  ωT : IT → RWalk hD RW
-  /-- Terms of `G̃` acting on sources in divergence form. -/
-  KT : IT → Quad T N → (Form2 N (SequenceAverages.N0 T) × Form0 N (SequenceAverages.N0 T) ×
-    Fine T) →L[ℂ] Fine T
-  /-- The conclusions (ii)–(viii) of Core `prop:parameter-field` for these families. -/
-  pf : PFConclusions hG m n ∅ κ β B δ θ ccube cE γ RX ωH KH ω₀ K₀ ωT KT c₁₂ C₁₉ a₃ a₅
-  /-- Restriction of the parameter field when the omitted parameters vanish. -/
-  mono : PFMono hG m n ∅ κ β ccube cE γ RX ωH KH ω₀ K₀ ωT KT c₁₂ a₃ a₅
+and parameter radius `exp κ`: the families of the operators with parameters (`ParameterFamilies`)
+and an admissible quadruple on the torus. -/
+structure ParameterFieldData (T : SeqDom) (hG : G.LieInput) (m n : ℕ) (κ : ℝ) extends
+    ParameterFamilies T hG m n κ where
   /-- The reference configuration `U` of the quadruple. -/
   U : Config N (SequenceAverages.N0 T)
   /-- The coordinates `(A′, K, ψ, p)` of the moved quadruple. -/
@@ -160,16 +105,6 @@ structure ParameterFieldData (T : SeqDom) (hG : G.LieInput) (m n : ℕ) (κ : �
   /-- The moved quadruple is admissible for `𝔔_X` on the torus. -/
   adm : WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) G ccube cE RX γ β)
     Set.univ (Quad.move U v)
-  /-- The scale factor bound `L ≥ 9` of Core `lem:step-field`(ii). -/
-  hL : 9 ≤ T.L
-  /-- The exponent `β` is nonnegative. -/
-  hβ : 0 ≤ β
-  /-- The rate `θ` is positive. -/
-  hθ : 0 < θ
-  /-- The bound `C₁₉` is nonnegative. -/
-  hC : 0 ≤ C₁₉
-  /-- The separation product `R M_w` dominates `r₁(1/2, δ₅)`. -/
-  hr : T.toContSeq.r1 (1 / 2) (θ / 2) ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ)
 
 /-- A comparison of the step grid with the sequence carrying the parameter field.
 The assumptions include `PFConclusions` and `PFMono` for the supplied families. Only the
@@ -295,7 +230,7 @@ include hradius in
 private theorem restrict (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε)
     (hsA : ∀ i ∉ A, s i = 0) :
     (D.solution D.cells s B).val = (D.solution (finT (D.selected A)) s B).val :=
-  D.mono D.cells D.centres.subset D.U D.v D.lie D.skew (D.adm.mono (Set.subset_univ _))
+  D.mono ∅ D.cells D.centres.subset D.U D.v D.lie D.skew (D.adm.mono (Set.subset_univ _))
     (rows B) (D.full.localisationRows_mem _ _ _ _) (fun a _ ↦ D.small hradius hB a)
     (D.selected A) (fun c ↦ s (D.index c)) (fun _ ↦ (norm_le_pi_norm _ _).trans_lt hs)
     (fun _ hc ↦ hsA _ fun h ↦ hc (Finset.mem_filter.2 ⟨Finset.mem_univ _, h⟩))
@@ -326,7 +261,7 @@ private theorem agree (hs : ‖s‖ < Real.exp κ) (ht : ‖t‖ < Real.exp κ)
   have ha : (a : Set _) ⊆ paramCubes (S := D.T) C.eM n ∅ :=
     (Finset.coe_subset.mpr (finT_sub _)).trans D.centres.subset
   have hadm := D.adm.mono (Set.subset_univ (YSigma (S := D.T) C.eM n ∅ a))
-  have hloc := (D.pf a ha D.U (fun c ↦ s (D.index c)) D.v D.lie D.skew hadm
+  have hloc := (D.pf ∅ a ha D.U (fun c ↦ s (D.index c)) D.v D.lie D.skew hadm
     (fun _ ↦ (norm_le_pi_norm _ _).trans_lt hs)).2.2.2.1
   have he : formP (S := D.T) (D.region Y) (D.solution a t B').val =
       formP (D.region Y) (D.solution a s B).val := by
@@ -379,7 +314,7 @@ theorem differentiableAt_and_norm_le (hn : 1 ≤ n) (hs : ‖s‖ < Real.exp κ)
     ∀ μ ν x, ‖Dfw ((C.L : ℂ) ^ n)⁻¹ S.background.toConfig ν (D.field s B μ) x‖ ≤ CH * ‖B‖ := by
   have hL := D.hL
   have hR := D.hR
-  have h := step_field_i hG D.pf D.hC (by omega) (by omega) D.hθ D.hr
+  have h := step_field_i hG (D.pf ∅) D.hC (by omega) (by omega) D.hθ D.hr
     D.cells D.centres.subset D.U (fun c ↦ s (D.index c)) D.v D.lie D.skew
     (D.adm.mono (Set.subset_univ _)) (fun _ ↦ (norm_le_pi_norm _ _).trans_lt hs)
     _ (fun c ↦ D.full.localisationRows_mem _ _ _ B c.val) (D.small hradius hB D.cells)

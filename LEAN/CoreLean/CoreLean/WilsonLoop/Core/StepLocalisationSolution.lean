@@ -59,7 +59,7 @@ private theorem radii_pos (D : StepLocalisationChart S hG κ) (hκ : 0 < κ) :
   rw [QvT, ite_eq_left rfl] at hv
   have hγ := (vx_parts hv.2).1
   obtain ⟨-, -, -, -, -, -, -, -, ⟨_, _, _, _, _, -, h5, h4, -⟩, -⟩ :=
-    D.pf D.cells D.centres.subset D.U (fun _ ↦ 1) D.v D.lie D.skew
+    D.pf ∅ D.cells D.centres.subset D.U (fun _ ↦ 1) D.v D.lie D.skew
       (D.adm.mono (Set.subset_univ _)) (fun _ ↦ by rw [norm_one]; exact Real.one_lt_exp_iff.mpr hκ)
   exact ⟨lt_of_le_of_lt (mul_nonneg (sq_nonneg _) (supIn_nonneg _ _)) hγ,
     lt_of_lt_of_le (by positivity) h4, h5⟩
@@ -94,7 +94,7 @@ private theorem AtBackground.eventually_solution_one (hD : D.AtBackground W h)
       D.full.ac_mul_norm_localisationRows_le hG D.layer_eq (C.stepBonds hk σ.region) B c.val
   obtain ⟨-, hb₅, hb₄, hbr⟩ := hsmall _ (layerNorm_nonneg' _ _) (hb.trans_lt hB)
   obtain ⟨hH, hHid, ⟨I, h₀, hid⟩, hT, hTid⟩ := hD.expands
-  exact paramField_one_eq_critical hG D.pf hκ D.hmn D.cells D.centres D.U D.v D.lie D.skew
+  exact paramField_one_eq_critical hG (D.pf ∅) hκ D.hmn D.cells D.centres D.U D.v D.lie D.skew
     (D.adm.mono (Set.subset_univ _)) hH hHid I h₀ hid hT hTid hJ hsrc A.projected A.d
     (rowsOf Z (rows B)) (fun c ↦ D.full.localisationRows_mem _ _ _ B c.val) hb₅ hb₄ hbr hγ.le
 
