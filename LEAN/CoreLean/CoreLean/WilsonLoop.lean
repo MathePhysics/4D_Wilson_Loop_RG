@@ -41,6 +41,8 @@ public import CoreLean.WilsonLoop.Core.AxialMinimiser
 public import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 public import CoreLean.WilsonLoop.Core.AxialSmallness
 public import CoreLean.WilsonLoop.Core.AxialSmallnessBetween
+public import CoreLean.WilsonLoop.Core.AxialSmallnessBetweenOp
+public import CoreLean.WilsonLoop.Core.AxialSmallnessOp
 public import CoreLean.WilsonLoop.Core.AxialTransport
 public import CoreLean.WilsonLoop.Core.AxialTree
 public import CoreLean.WilsonLoop.Core.BackgroundConditioning
@@ -469,9 +471,11 @@ public import CoreLean.WilsonLoop.Core.ParameterCoefficientMultilinear
 public import CoreLean.WilsonLoop.Core.ParameterCoefficientProd
 public import CoreLean.WilsonLoop.Core.ParameterCoefficientSchwarz
 public import CoreLean.WilsonLoop.Core.ParameterExpansion
+public import CoreLean.WilsonLoop.Core.ParentGrid
 public import CoreLean.WilsonLoop.Core.PathFlatten
 public import CoreLean.WilsonLoop.Core.PlaneWaveCurves
 public import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
+public import CoreLean.WilsonLoop.Core.PlaquetteBound
 public import CoreLean.WilsonLoop.Core.PlaquetteSites
 public import CoreLean.WilsonLoop.Core.Polarisation
 public import CoreLean.WilsonLoop.Core.PolarisationComp
@@ -1116,6 +1120,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.ZariskiClosure
 public import CoreLean.WilsonLoop.Geometry
 public import CoreLean.WilsonLoop.Lattice
 public import CoreLean.WilsonLoop.Lattice.AxialGauge
+public import CoreLean.WilsonLoop.Lattice.BondEnds
 public import CoreLean.WilsonLoop.Lattice.ComplexTransport
 public import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
 public import CoreLean.WilsonLoop.Lattice.ConfigCast
