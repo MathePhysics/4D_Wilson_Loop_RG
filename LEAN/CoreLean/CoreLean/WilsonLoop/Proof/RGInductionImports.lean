@@ -246,6 +246,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTermsExpansion
 public import CoreLean.WilsonLoop.Core.WilsonTermsExists
 public import CoreLean.WilsonLoop.Core.WilsonTermsNumbers
 public import CoreLean.WilsonLoop.Core.WilsonTailUniform
+public import CoreLean.WilsonLoop.Core.WilsonTailTerm
 public import CoreLean.WilsonLoop.Core.WilsonTermsOfTerm
 public import CoreLean.WilsonLoop.Core.WilsonTermsSmall
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions

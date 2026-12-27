@@ -2488,6 +2488,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailOuter
 public import CoreLean.WilsonLoop.Core.WilsonTailReal
 public import CoreLean.WilsonLoop.Core.WilsonTailRestriction
 public import CoreLean.WilsonLoop.Core.WilsonTailUniform
+public import CoreLean.WilsonLoop.Core.WilsonTailTerm
 public import CoreLean.WilsonLoop.Core.WilsonTerms
 public import CoreLean.WilsonLoop.Core.WilsonTermsExists
 public import CoreLean.WilsonLoop.Core.WilsonTermsExpansion
