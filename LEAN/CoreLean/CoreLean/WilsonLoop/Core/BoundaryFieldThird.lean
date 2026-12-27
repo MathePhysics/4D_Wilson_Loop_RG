@@ -281,7 +281,7 @@ Then
 
 * the field `𝐇₁` of `eq:chain-fields` is defined, with the room `a`;
 * let near the boundary of `Y₁` be `W₂ = e^{ia₀A₂}U` over a gauge field `U`, with `a‖A₂‖` and
-  `a²‖∇_U A₂‖` at most `1/(6L³)`, and let `𝗄₂ = k₂` there, as outside the boxes
+  `a²‖∇_U A₂‖` at most one, and let `𝗄₂ = k₂` there, as outside the boxes
   (`eq:second-pair-frame`).  At the sites `y` within `7M_c a_n` of `Y₁` and of its complement, in
   the layer `m` of the sequence of the label, the field `𝐇'₁ = Ad_{k₂}⁻¹𝐇₁` satisfies
   `N(𝐇'₁; y) + [𝐇'₁]_β(y) ≤ C₃₈ e^{112κ₁ - δ₅M}(ϑ' + e^{-δ₅LMR_{h+1}/8}Σ) 4^{-(n-m)}`
@@ -321,7 +321,7 @@ theorem exists_thirdField_boundary (L : ℕ) {K𝔳 : ℝ} (hK𝔳 : 0 ≤ K𝔳
         ((ℓ.toDomainSeq.reblock eW hw).cubeForce E A₀ s₁ F 𝔧) →
       ∀ a : ℝ, 1 ≤ a → a * Real.exp (112 * κ) * (16 * (K𝔳 * ϑ') + τ₁) ≤ E.c₁₂ →
       (ℓ.toDomainSeq.reblock eW hw).IsSmallCubeSource E A₀ s₁ F a 𝔧 𝔟₁ ∧
-      ∀ (U : GField G C.size) (α : ℝ) (A : Form1 N C.size), 6 * (C.L : ℝ) ^ 3 * α ≤ 1 →
+      ∀ (U : GField G C.size) (α : ℝ) (A : Form1 N C.size), α ≤ 1 →
       F.IsOverOn (ℓ.toDomainSeq.reblock eW hw) U.toConfig α A
         (siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₁) (9 * (C.L ^ eMc * C.L ^ n)) ∩
           siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₁)ᶜ (9 * (C.L ^ eMc * C.L ^ n))) →
@@ -448,7 +448,7 @@ theorem Label.AreSmallOld.exists_unit_thirdField_le (L : ℕ) {K𝔳 C₁₉ : �
       (ℓ.toDomainSeq.reblock eW hw).IsSmallCubeSource E (ℓ.labelFieldCentre 𝒳 Y₂) s₁ F a
         (h𝒳.smoothPairSource 𝔟 hL F.pairConfig (F.pairEntry (C.spacing 0 : ℂ)))
         (ℓ.thirdFieldRows hw 𝒳 V₀ F.pairConfig) ∧
-      ∀ (U : GField G C.size) (α : ℝ) (A : Form1 N C.size), 6 * (C.L : ℝ) ^ 3 * α ≤ 1 →
+      ∀ (U : GField G C.size) (α : ℝ) (A : Form1 N C.size), α ≤ 1 →
       F.IsOverOn (ℓ.toDomainSeq.reblock eW hw) U.toConfig α A
         (siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₁) (9 * (C.L ^ 𝔟.eMc * C.L ^ n)) ∩
           siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₁)ᶜ (9 * (C.L ^ 𝔟.eMc * C.L ^ n))) →

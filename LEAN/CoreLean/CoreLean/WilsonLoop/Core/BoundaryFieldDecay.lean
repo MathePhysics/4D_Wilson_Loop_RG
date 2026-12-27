@@ -312,14 +312,13 @@ omit [NeZero N] in
 /-- **From the norms of the blocks to those of `eq:unit-norms`** (Core, "The comparison of the two
 norms" in the proof of `lem:boundary-field-first`): if the block norms of the transform of `H` into
 the frame `F`, formed with the configuration of the frame, are at most `b` near `y`, then
-`N(Ad_k⁻¹H; y) + [Ad_k⁻¹H]_β(y) ≤ (3 + 10L⁴) b`, formed with the gauge field `U` of a base, for the
-configuration `e^{ia₀A'}U` of the frame, with `a‖A'‖` and `a²‖∇_U A'‖` at most `α ≤ 1/(6L³)` near
+`N(Ad_k⁻¹H; y) + [Ad_k⁻¹H]_β(y) ≤ (18 + 25000L⁴) b`, formed with the gauge field `U` of a base,
+for the configuration `e^{ia₀A'}U` of the frame, with `a‖A'‖` and `a²‖∇_U A'‖` at most `α ≤ 1` near
 `y`. -/
 theorem LocalisedSetting.unit_le_of_yNorm {e' R' : ℕ} {he' : e' ≤ C.mT}
     (𝔖 : LocalisedSetting he R he' R') {D : DomainSeq C.toScales e he R} (h𝔖 : 𝔖.D = D)
-    (hL : 11 ≤ C.L) (hR : 2 * C.L ≤ R) {U : Config N C.size} {A' H : Form1 N C.size}
-    (hU : U.IsGaugeField) {β : ℝ} (hβ₀ : 0 ≤ β) (hβ : β ≤ 1) {α : ℝ}
-    (hα : 6 * (C.L : ℝ) ^ 3 * α ≤ 1)
+    (hL : 2 ≤ C.L) (hR : C.L ≤ R) {U : Config N C.size} {A' H : Form1 N C.size}
+    (hU : U.IsGaugeField) {β : ℝ} (hβ₀ : 0 ≤ β) (hβ : β ≤ 1) {α : ℝ} (hα : α ≤ 1)
     (hV : ∀ μ x, dinf y x ≤ C.L ^ D.toDomSeq.sc y + 1 →
       F.config μ x = expMul (C.spacing 0 : ℂ) A' U μ x)
     (hA : ∀ μ x, dinf y x ≤ C.L ^ D.toDomSeq.sc y + 1 → D.spacingAt x * ‖A' μ x‖ ≤ α)
@@ -329,20 +328,14 @@ theorem LocalisedSetting.unit_le_of_yNorm {e' R' : ℕ} {he' : e' ≤ C.mT}
       yNorm (F.config.cast D.size_eq_N0) β
         (AdF1 (F.toGauge D)⁻¹ (Form1.cast D.size_eq_N0 H)) (blkPt (x.cast D.size_eq_N0)) ≤ b) :
     unitNorm U (AdF1 F.gauge⁻¹ H) (D.spacingAt y) y +
-      𝔖.unitHolder β U (AdF1 F.gauge⁻¹ H) y ≤ (3 + 10 * C.L ^ 4) * b := by
+      𝔖.unitHolder β U (AdF1 F.gauge⁻¹ H) y ≤ (18 + 25000 * C.L ^ 4) * b := by
   subst h𝔖
-  have hRL : 2 * C.L ≤ R * C.L ^ e := hR.trans (Nat.le_mul_of_pos_right _ (Nat.pow_pos C.L_pos))
+  have hRL : C.L ≤ R * C.L ^ e := hR.trans (Nat.le_mul_of_pos_right _ (Nat.pow_pos C.L_pos))
   simp only [← PairFrame.cast_AdF1_gauge_inv] at hH
   have hself : dinf y y ≤ C.L ^ 𝔖.D.toDomSeq.sc y + 1 := by simp
-  have hL3 : (1 : ℝ) ≤ (C.L : ℝ) ^ 3 := one_le_pow₀ (by exact_mod_cast C.L_pos)
-  have hα0 : 0 ≤ α := (mul_nonneg (𝔖.D.spacingAt_pos y).le (norm_nonneg _)).trans (hA 0 y hself)
-  have hα' : α ≤ 1 / 32 := by
-    have h11 : (11 : ℝ) ≤ C.L := by exact_mod_cast hL
-    have : (11 : ℝ) ^ 3 ≤ (C.L : ℝ) ^ 3 := by gcongr
-    nlinarith
   rw [add_mul]
-  exact add_le_add (𝔖.D.unitNorm_le_of_yNorm hα' (fun μ ↦ hV μ y hself) (fun μ ↦ hA μ y hself)
-    (hH y hself)) (𝔖.unitHolder_le_of_yNorm hL hRL hU hβ₀ hβ hα0 hα hb hV hA hA' hH)
+  exact add_le_add (𝔖.D.unitNorm_le_of_yNorm hα (fun μ ↦ hV μ y hself) (fun μ ↦ hA μ y hself)
+    (hH y hself)) (𝔖.unitHolder_le_of_yNorm hL hRL hU hβ₀ hβ hα hb hV hA hA' hH)
 
 namespace Label.AreSmallOld.IsSourceRegion
 
@@ -500,16 +493,15 @@ variable [CompactSpace G.carrier] {P : ROperationParams}
 /-- **The first field of the chain near the boundary of its domain** (Core
 `lem:boundary-field-first`, `eq:boundary-field-first`): at a site `y` within `7M_c a_n` of `Y₃` and
 of its complement, in the layer `m` of the new sequence, the field `𝐇₃` satisfies
-`N(𝐇₃; y) + [𝐇₃]_β(y) ≤ (3 + 10L⁴)·128 C₁₉ c₁(½, δ₅) e^{112κ - δ₅M} 4^{-(n-m)} r₀`, `δ₅ = θ/2`.
+`N(𝐇₃; y) + [𝐇₃]_β(y) ≤ (18 + 25000L⁴)·128 C₁₉ c₁(½, δ₅) e^{112κ - δ₅M} 4^{-(n-m)} r₀`,
+`δ₅ = θ/2`.
 
 * `r₀` bounds the constraint field in the units, on the cubes of the field, those of the centre and
   of the parameters, which lie in `Y`.  By the proof of `prop:first-configuration` it is `4B₈M⁶ε`.
   The bound is asked in `Y` and not in `Y₃` only, as the centre contains the boxes in `Y` of
   components which do not meet `Y₃`.
-* `𝐔 = e^{ia₀A'}U` is asked near `y`, with `a‖A'‖` and `a²‖∇_U A'‖` at most `α ≤ 1/(6L³)`.  The
-  Core asks `L²n' < c_E` in `eq:argument-admissible`, with the number `c_E` of the local domains,
-  for the numbers `n' = α` of `A'`.  This gives `α ≤ 1/(6L³)` if `c_E ≤ 1/(6L)`, which
-  `ParameterFamilies` does not record. -/
+* `𝐔 = e^{ia₀A'}U` is asked near `y`, with `a‖A'‖` and `a²‖∇_U A'‖` at most `α ≤ 1`.  The Core
+  has this at the sites of `Y`, for the sum of the two numbers. -/
 theorem unit_firstField_le (hY : ∀ X ∈ 𝒳, (X ∩ Y₃).Nonempty → X ⊆ Y₃)
     (hθ : 2 ≤ E.θ / 2 * C.M)
     (h : newWalkSeq[h𝒳, hL, hw].IsCubeFieldDefined E
@@ -534,7 +526,7 @@ theorem unit_firstField_le (hY : ∀ X ∈ 𝒳, (X ∩ Y₃).Nonempty → X ⊆
     {e' R' : ℕ} {he' : e' ≤ C.mT}
     (𝔖 : LocalisedSetting (hw.trans C.eM_le_mT) (27 * C.L ^ (C.eM - eW)) he' R')
     (h𝔖 : 𝔖.D = newWalkSeq[h𝒳, hL, hw]) {U : Config N C.size} {A' : Form1 N C.size}
-    (hU : U.IsGaugeField) (hβ : E.β ≤ 1) {α : ℝ} (hα : 6 * (C.L : ℝ) ^ 3 * α ≤ 1)
+    (hU : U.IsGaugeField) (hβ : E.β ≤ 1) {α : ℝ} (hα : α ≤ 1)
     (hV : ∀ μ x, dinf y x ≤ C.L ^ newWalkSeq[h𝒳, hL, hw].toDomSeq.sc y + 1 →
       F.config μ x = expMul (C.spacing 0 : ℂ) A' U μ x)
     (hA : ∀ μ x, dinf y x ≤ C.L ^ newWalkSeq[h𝒳, hL, hw].toDomSeq.sc y + 1 →
@@ -544,7 +536,7 @@ theorem unit_firstField_le (hY : ∀ X ∈ 𝒳, (X ∩ Y₃).Nonempty → X ⊆
     unitNorm U (AdF1 F.gauge⁻¹ (h𝒳.firstField hL 𝔫 ϱ s₀ z Y s₃ E F))
         (newWalkSeq[h𝒳, hL, hw].spacingAt y) y +
         𝔖.unitHolder E.β U (AdF1 F.gauge⁻¹ (h𝒳.firstField hL 𝔫 ϱ s₀ z Y s₃ E F)) y ≤
-      (3 + 10 * C.L ^ 4) * (128 * E.C₁₉ * summationC1 C.L (1 / 2) (E.θ / 2) *
+      (18 + 25000 * C.L ^ 4) * (128 * E.C₁₉ * summationC1 C.L (1 / 2) (E.θ / 2) *
         Real.exp (112 * κ - E.θ / 2 * C.M) *
           (1 / 4) ^ (n - newWalkSeq[h𝒳, hL, hw].toDomSeq.sc y) * r₀) := by
   have hS := h𝒳.isSourceRegion_treatedBox hL (D := newWalkSeq[h𝒳, hL, hw]) (fun _ ↦ Subset.rfl)

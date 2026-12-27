@@ -172,7 +172,7 @@ end DomainSeq
 `C₃₈` without the constants of the constraint fields), for the numbers `C₁₉` and `δ₅ = θ/2` of
 `prop:parameter-field`: it depends on these and on `L` only. -/
 def boundaryFieldConst (L : ℕ) (C₁₉ θ : ℝ) : ℝ :=
-  (3 + 10 * L ^ 4) * (2048 * C₁₉ * (summationC1 L (1 / 2) (θ / 2) + 1))
+  (18 + 25000 * L ^ 4) * (2048 * C₁₉ * (summationC1 L (1 / 2) (θ / 2) + 1))
 
 theorem boundaryFieldConst_nonneg (L : ℕ) {C₁₉ : ℝ} (h : 0 ≤ C₁₉) (θ : ℝ) :
     0 ≤ boundaryFieldConst L C₁₉ θ := by
@@ -217,7 +217,7 @@ variable (hS : h𝒳.IsSourceRegion hL Λ D) (heMc : eMc + 2 ≤ C.eM)
     (C.pi n ℓ.ord_le).unionSites (CubeSystem.fieldCubes A₀ s) → 𝔟 c ∈ G.lieC ∧ c.ac * ‖𝔟 c‖ ≤ r₀)
   (h𝔟₀ : ∀ c, 𝔟 c ≠ 0 →
     ∃ X ∈ 𝒳, (c.1.2.2, D.lbondSite c) ∈ C.bondsMeeting c.scale c.2.1 (Λ X)) (hr₀ : 0 ≤ r₀)
-  (hU : U.IsGaugeField) (hα : 6 * (C.L : ℝ) ^ 3 * α ≤ 1)
+  (hU : U.IsGaugeField) (hα : α ≤ 1)
   (hFU : F.IsOverOn D U α A'
     (siteNbhd ((C.pi n ℓ.ord_le).unionSites Y) (9 * (C.L ^ eMc * C.L ^ n)) ∩
       siteNbhd ((C.pi n ℓ.ord_le).unionSites Y)ᶜ (9 * (C.L ^ eMc * C.L ^ n))))
@@ -248,7 +248,7 @@ theorem unit_paramCubeField_le (hc₁₂ : 16 * Real.exp (112 * κ) * r₀ ≤ E
     fun x hx ↦ hS.yNorm_paramCubeField_le hY hθ h (by positivity : 0 ≤ 16 * r₀)
       (fun c hc ↦ (hrow c hc).2) h𝔟₀ hy hy' (C.seven_mul_add_le hL heMc n)
       (.of_isBoundedOn hF h𝔟 zero_le_one hr₀ (by rwa [mul_one])) hx).trans ?_
-  calc _ = (3 + 10 * (C.L : ℝ) ^ 4) * (2048 * E.C₁₉ * summationC1 C.L (1 / 2) (E.θ / 2)) *
+  calc _ = (18 + 25000 * (C.L : ℝ) ^ 4) * (2048 * E.C₁₉ * summationC1 C.L (1 / 2) (E.θ / 2)) *
         Real.exp (112 * κ - E.θ / 2 * C.M) * r₀ * (1 / 4) ^ (n - D.toDomSeq.sc y) := by ring
     _ ≤ _ := by
       unfold boundaryFieldConst
@@ -291,11 +291,11 @@ theorem unit_paramCubeSourceField_le {𝒩 : Finset (Site C.size)} {q : ℝ} (h�
     have h₄ : 0 ≤ E.C₁₉ * summationC1 C.L (1 / 2) (E.θ / 2) *
       (Real.exp (-(E.θ / 4 * q)) * ρ) := by positivity
     nlinarith
-  calc _ = (3 + 10 * (C.L : ℝ) ^ 4) * Real.exp (112 * κ - E.θ / 2 * C.M) *
+  calc _ = (18 + 25000 * (C.L : ℝ) ^ 4) * Real.exp (112 * κ - E.θ / 2 * C.M) *
         (1 / 4) ^ (n - D.toDomSeq.sc y) *
         (2048 * E.C₁₉ * summationC1 C.L (1 / 2) (E.θ / 2) * r₀ +
           16 * E.C₁₉ * (Real.exp (-(E.θ / 4 * q)) * ρ)) := by ring
-    _ ≤ (3 + 10 * (C.L : ℝ) ^ 4) * Real.exp (112 * κ - E.θ / 2 * C.M) *
+    _ ≤ (18 + 25000 * (C.L : ℝ) ^ 4) * Real.exp (112 * κ - E.θ / 2 * C.M) *
         (1 / 4) ^ (n - D.toDomSeq.sc y) *
         (2048 * E.C₁₉ * (summationC1 C.L (1 / 2) (E.θ / 2) + 1) *
           (r₀ + Real.exp (-(E.θ / 4 * q)) * ρ)) := by gcongr

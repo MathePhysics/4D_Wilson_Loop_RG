@@ -123,7 +123,7 @@ trivial configuration in the boxes in `Y₃`, with the numbers `C_𝔟Mς₃`
 
 * the field `𝐇₂` of `eq:chain-fields` is defined, with room for a factor `a ≥ 1` in `c₁₂`;
 * let near the boundary of `Y₂` be `W₃ = e^{ia₀A₃}U` over a gauge field `U`, with `a‖A₃‖` and
-  `a²‖∇_U A₃‖` at most `1/(6L³)`.  At the sites `y` within `7M_c a_n` of `Y₂` and of its complement,
+  `a²‖∇_U A₃‖` at most one.  At the sites `y` within `7M_c a_n` of `Y₂` and of its complement,
   in the layer `m` of the old sequence, the field `𝐇'₂ = Ad_{k₃}⁻¹𝐇₂` of the frame satisfies
   `N(𝐇'₂; y) + [𝐇'₂]_β(y) ≤ C₃₇ e^{112κ₁ - δ₅M} Mς₃ 4^{-(n-m)}` (`eq:boundary-field-second`);
 * if `C₃₇Me^{112κ₁ - δ₅M} ≤ 1`, then this is at most `ς₃`, so that the number `ς` of
@@ -157,7 +157,7 @@ theorem exists_secondField_boundary (L : ℕ) {K C𝔟 : ℝ} (hK : 1 ≤ K) (hC
       outerWalkSeq[h𝒳, hL, 𝔟, hw].IsSmallCubeData E
         (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y₃) s₂ F a
         (h𝒳.secondFieldRows hL 𝔟 hw W₀ V F.pairConfig) ∧
-      ∀ (U : GField G C.size) (α : ℝ) (A : Form1 N C.size), 6 * (C.L : ℝ) ^ 3 * α ≤ 1 →
+      ∀ (U : GField G C.size) (α : ℝ) (A : Form1 N C.size), α ≤ 1 →
       F.IsOverOn outerWalkSeq[h𝒳, hL, 𝔟, hw] U.toConfig α A
         (siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂) (9 * (C.L ^ 𝔟.eMc * C.L ^ n)) ∩
           siteNbhd ((C.pi n ℓ.ord_le).unionSites Y₂)ᶜ (9 * (C.L ^ 𝔟.eMc * C.L ^ n))) →

@@ -166,6 +166,7 @@ public import CoreLean.WilsonLoop.Core.BlockBondFields
 public import CoreLean.WilsonLoop.Core.BlockCentre
 public import CoreLean.WilsonLoop.Core.BlockClosedAverages
 public import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
+public import CoreLean.WilsonLoop.Core.BlockGradAtGaugeField
 public import CoreLean.WilsonLoop.Core.BlockInverseForm
 public import CoreLean.WilsonLoop.Core.BlockInverseKernelOne
 public import CoreLean.WilsonLoop.Core.BlockLineAverage

@@ -281,7 +281,7 @@ theorem isSmallCubeData_firstFieldRows (hF : F.gauge = 1)
 over a gauge field, with a bound `r₀` of the constraint field in the units on `Y`. -/
 theorem IsArgumentOver.unit_firstField_le {U : GField G C.size} {t n' : ℝ} {A : Form1 N C.size}
     (hF : h𝒳.IsArgumentOver hL hG 𝔫.cubeTest.eMc Y₃ Y U t n' A F)
-    (hn' : 6 * (C.L : ℝ) ^ 3 * n' ≤ 1) (hY₃ : ∀ X ∈ 𝒳, (X ∩ Y₃).Nonempty → X ⊆ Y₃)
+    (hn' : n' ≤ 1) (hY₃ : ∀ X ∈ 𝒳, (X ∩ Y₃).Nonempty → X ⊆ Y₃)
     (hY₃Y : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₃) ⊆
       (C.pi n ℓ.ord_le).unionSites Y)
     (hβ : E.β ≤ 1) (hθ : 2 ≤ E.θ / 2 * C.M)
@@ -300,7 +300,7 @@ theorem IsArgumentOver.unit_firstField_le {U : GField G C.size} {t n' : ℝ} {A 
       (7 * (C.L ^ 𝔫.cubeTest.eMc * C.L ^ n))) :
     unitNorm U.toConfig (h𝒳.firstField hL 𝔫 ϱ s₀ z Y s₃ E F) (𝔖.D.spacingAt y) y +
         𝔖.unitHolder E.β U.toConfig (h𝒳.firstField hL 𝔫 ϱ s₀ z Y s₃ E F) y ≤
-      (3 + 10 * C.L ^ 4) * (128 * E.C₁₉ * summationC1 C.L (1 / 2) (E.θ / 2) *
+      (18 + 25000 * C.L ^ 4) * (128 * E.C₁₉ * summationC1 C.L (1 / 2) (E.θ / 2) *
         Real.exp (112 * κ - E.θ / 2 * C.M) *
           (1 / 4) ^ (n - 𝔖.D.toDomSeq.sc y) * r₀) := by
   have hsc : newWalkSeq[h𝒳, hL, hw].toDomSeq.sc y ≤ n :=
@@ -352,7 +352,7 @@ end Label.AreSmallOld
 `prop:parameter-field` a number `C₃₆`, chosen before the block size, the label and the fields, with
 the following property.  Let the domains `Y₃` and `Y` contain every component of `𝒳` which they
 meet, `Y₃^∼ ⊆ Y`, and `δ₅M ≥ 2`, let the argument `𝐔 = e^{ia₀A'}U` be one over a gauge field with
-the numbers `t ≤ c` and `n' ≤ 1/(6L³)` (`Label.AreSmallOld.IsArgumentOver`), and let the hypotheses
+the numbers `t ≤ c` and `n' ≤ 1` (`Label.AreSmallOld.IsArgumentOver`), and let the hypotheses
 of `prop:first-configuration` on the boxes hold with a number `ε` with `eq:box-general-smallness`
 (`Label.IsBoxArgument`).  Let the quadruple of the argument be admissible on the cubes of the field,
 which is `lem:argument-admissible`, and `6400 B₈ e^{112κ₁} M^p ε ≤ c₁₂`.  Then
@@ -390,7 +390,7 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_firstField_boundary
       E.C₁₉ = C₁₉ → E.θ = θ → E.β ≤ 1 → 2 ≤ θ / 2 * C.M →
       ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ c → (C.M : ℝ) ^ 5 * C.R n * ε ≤ c →
       ∀ (U : GField G C.size) (t n' : ℝ) (A : Form1 N C.size) (F : PairFrame N C.size),
-      h𝒳.IsArgumentOver hL hG eMc Y₃ Y U t n' A F → 0 ≤ t → t ≤ c → 6 * (C.L : ℝ) ^ 3 * n' ≤ 1 →
+      h𝒳.IsArgumentOver hL hG eMc Y₃ Y U t n' A F → 0 ≤ t → t ≤ c → n' ≤ 1 →
       ∀ s₃ : (C.pi n ℓ.ord_le).Idx → ℂ, newWalkSeq[h𝒳, hL, hw].IsCubeFieldDefined E
         (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) s₃ F (Cubes.shrink 1 Y) →
       ∀ (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (ρ B₆ : ℝ)
@@ -422,7 +422,7 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_firstField_boundary
         fun i ↦ c₀ * s.ĝ i * logInv (s.ĝ i) ^ q := by
   obtain ⟨c, hc₀, C₃, hC₃, H⟩ := hc.exists_firstFieldRows_le
   have hB₈ := hc.one_le
-  refine ⟨c, hc₀, C₃, hC₃, fun C₁₉ θ hC₁₉ ↦ ⟨(3 + 10 * L ^ 4) *
+  refine ⟨c, hc₀, C₃, hC₃, fun C₁₉ θ hC₁₉ ↦ ⟨(18 + 25000 * L ^ 4) *
     (128 * C₁₉ * summationC1 L (1 / 2) (θ / 2)) * (6400 * B₈), by
       have := summationC1_nonneg L (1 / 2) (θ / 2)
       positivity, ?_⟩⟩
@@ -440,7 +440,7 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_firstField_boundary
   have hbound := fun y hy hy' ↦ (hF.unit_firstField_le hn' hY₃ hY₃Y hEβ hθM hdef hr₀ hrow
     ((le_mul_of_one_le_left (by positivity) ha).trans_eq (mul_assoc _ _ _).symm |>.trans hc₁₂)
     𝔖 h𝔖 (y := y) hy hy').trans_eq (by ring :
-      _ = (3 + 10 * (C.L : ℝ) ^ 4) * (128 * E.C₁₉ * summationC1 C.L (1 / 2) (E.θ / 2)) *
+      _ = (18 + 25000 * (C.L : ℝ) ^ 4) * (128 * E.C₁₉ * summationC1 C.L (1 / 2) (E.θ / 2)) *
         (6400 * B₈) * Real.exp (112 * κ - E.θ / 2 * C.M) * (C.M : ℝ) ^ p * ε *
           (1 / 4) ^ (n - 𝔖.D.toDomSeq.sc y))
   refine ⟨hbound, ?_⟩
