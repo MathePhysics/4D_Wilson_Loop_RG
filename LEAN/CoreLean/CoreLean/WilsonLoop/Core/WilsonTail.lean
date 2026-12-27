@@ -72,7 +72,7 @@ theorem norm_plaquetteAction_le_of_plaqDev_le [NeZero N] {G : GaugeGroup N} {m :
       gcongr
     _ = A * ((∑ p ∈ Q, f p.1 ^ 2) / 2) := by rw [← mul_sum, sum_div]
     _ ≤ A * ((6 * ∑ x ∈ Y, f x ^ 2) / 2) := by
-      have hsum := sum_comp_fst_le hQ (f := fun x ↦ f x ^ 2) (fun x ↦ sq_nonneg _)
+      have hsum := sum_le_six_mul_sum_image_fst hQ (f := fun x ↦ f x ^ 2) (fun x ↦ sq_nonneg _)
       gcongr
       exact hsum.trans (mul_le_mul_of_nonneg_left
         (sum_le_sum_of_subset_of_nonneg hY fun _ _ _ ↦ sq_nonneg _) (by norm_num))
