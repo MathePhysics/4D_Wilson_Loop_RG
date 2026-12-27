@@ -662,8 +662,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.chainOldData_of_mem_layerBonds
   have _ := @Label.chainOldData_gauge
   have _ := @AdmissibleConstants.exists_isRegularData_chainOldData
-  have _ := @Label.IsSmallOld.exists_isRegularData_boxHalfData_stageData
-  have _ := @Label.AreSmallOld.isRegularData_chainBoxData_of_boxBackgroundProperty
+  have _ := @Label.RChoice.IsInGaugeOfBoxes.isRegularData_chainBoxData
   have _ := @Label.newData_self_eq_chainBoxData_self
   have _ := @Label.RChoice.treatedBoxBonds_eq_chainBoxBonds
   have _ := @Label.AreSmallOld.mem_layerBonds_chainOldSeq_of_chainCutSeq
@@ -814,8 +813,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @HasSupportMovedMinimiser.exists_labelData_complex_of_isRealFields
   have _ := @HasSupportMovedMinimiser.exists_labelData_complex_analytic.{0}
   -- the gauge of the boxes, reached in all components by a transformation which does not change the
-  -- factors `Π^Θ_X` nor `U_n`, and moves the background of the term (prop:chain-regular, proof)
-  have _ := @MinimiserConstants.IsStageFieldConstant.exists_gauge_boxes
+  -- factors `Π^Θ_X` nor `U_n`, and moves the background of the term; the four sets of data are
+  -- regular in it (prop:chain-regular, proof)
+  have _ := @Label.RChoice.exists_isInGaugeOfBoxes
   have _ := @Label.RChoice.chainNewMember_gauge
   have _ := @Label.backgroundField_gauge
   -- the hypotheses of the chain on `U_n`, `U_{n,Λ}` and `B_1` do not see this transformation
@@ -888,7 +888,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.AreSmallOld.restrict_chainCutMember_mem_regularFields
   have _ := @MinimiserConstants.exists_forall_eventually_isCutConstant
   have _ := @Label.RChoice.exists_chainRegular_outerField
-  have _ := @Label.AreSmallOld.isNearBoxFields_of_boxPairProperty
+  have _ := @Label.RChoice.IsInGaugeOfBoxes.isNearBoxFields
   have _ := @MinimiserConstants.IsBoxPairConstants.boxPairProperty_of_mem_extensions
   -- def:component-measure: the measure of a treated component, the masses of its factors, its
   -- support, the integral over the disjoint union of the signed permutations, the integrals over
