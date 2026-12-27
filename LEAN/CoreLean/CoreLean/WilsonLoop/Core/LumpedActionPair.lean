@@ -119,14 +119,14 @@ section Pairs
 
 variable {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
 
-/-- **The lumped action in the directions `B'` and `B_j`** (Core, `prop:wilson-local-complex`,
-Step 1 and Step B, (B1)): there are `C₁ ≥ 1` and `ϱ`, depending on the numbers `K` and `Kd` only,
-and for `M_c ≥ ϱ` and numbers of `prop:box-pair` there are `K_⋄ ≥ 1`, `c₀ > 0`, and for every
-`a > 0` with `2a ≤ c₀` a number `c_⋄ > 0`, chosen before the lattice, the label and the fields, with
-the following property.  Let `Z` be the real centre of the pair at vanishing fields
-(`Label.IsSmallOld.IsPairCentre`, with the constant `2a`), let
-`s = K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄ ≤ c_⋄`, and let `0 < ρ ≤ r_⋄` and `‖𝔠‖_∞ ≤ ρ`.  With
-`β = C₁C₂₄M⁷ρ/a_n`:
+/-- **The lumped action in the directions `B'` and `B_j`** (Core, `prop:wilson-local-complex`, Step
+1 and Step B, (B1)): there are `C₁ ≥ 1` and `ϱ`, depending on the numbers `K` and `Kd` only, and for
+`M_c ≥ ϱ` and numbers of `prop:box-pair` there are `K_⋄ ≥ 1`, `c₀ > 0`, and for every `a > 0` with
+`2a ≤ c₀` a number `c_⋄ > 0`, chosen before the lattice, the label and the fields, with the
+following property.  Let `Z` be the real centre of the pair at vanishing fields
+(`Label.IsSmallOld.IsPairCentre`, with the radius `ε` and the constant `2a`), with `C₂₄M⁷ε ≤ c_⋄`,
+let `0 < r_⋄ ≤ ε` with `s = K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄ ≤ c_⋄`, and let `0 < ρ ≤ r_⋄` and `‖𝔠‖_∞ ≤ ρ`.
+With `β = C₁C₂₄M⁷ρ/a_n`:
 
 * for a (complex) field `B'` on `𝐁_0` with `‖B'‖_∞ ≤ r_⋄` the lumped actions at `(𝔠, (B', 0))` and
   `(𝔠, 0)` are those of the configurations of the last stage at two data within `s` of those of
@@ -144,14 +144,15 @@ theorem HasSupportMovedMinimiser.exists_isLumpedPair [ConnectedSpace G.carrier]
       ∀ {C : CubeSystem} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G},
       𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
       ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
-        {hX : ℓ.IsSmallOld P.toOperationParams X} {R : SignedPerm (Fin 4)} {rd : ℝ}
+        {hX : ℓ.IsSmallOld P.toOperationParams X} {R : SignedPerm (Fin 4)} {ε rd : ℝ}
         {V : GField G (C.cellNum n)} {F : ComplexData N C.toScales}
         {Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG},
-      hX.IsPairCentre hL 𝔫 K Kd R c₉ B₈ c₁₀ rd (2 * a) V F Z →
+      hX.IsPairCentre hL 𝔫 K Kd R c₉ B₈ c₁₀ ε (2 * a) V F Z → 0 < rd → rd ≤ ε →
+      C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ c →
       ∀ {s : ℝ}, s = Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd) → s ≤ c →
       ∀ {ρ : ℝ}, 0 < ρ → ρ ≤ rd → ∀ {𝔠 : ℓ.OuterCoordinates P.toOperationParams X hG}, ‖𝔠‖ ≤ ρ →
       (∀ {B' : hX.BoxCoordinates hL hG}, ‖B'‖ ≤ rd → ∃ W₁ W₂,
-        hX.IsLumpedPair hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F 𝔠 (B', 0) P.depth
+        hX.IsLumpedPair hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V) F 𝔠 (B', 0) P.depth
           W₁ W₂ s (C₁ * ‖B'‖) (C₁ * (C₂₄ * (C.M : ℝ) ^ 7 * ρ / C.spacing n)) ∧
         ∀ i (hi : i ≤ C.k) (b : Fin 4 × Site (C.cellNum i)), W₂ i b.1 b.2 ≠ W₁ i b.1 b.2 →
           b ∈ hX.boxBonds hL i hi ∧ B'.toField i b ≠ 0) ∧
@@ -159,7 +160,7 @@ theorem HasSupportMovedMinimiser.exists_isLumpedPair [ConnectedSpace G.carrier]
         {B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG}
         {A : ℓ.ComplexStageCoordinates P.toOperationParams X hG},
       A.toForms = B.toForms → (∀ k hk, k ≠ m → B k hk = 0) → ‖B.toForms m hm‖ ≤ rd → ∃ W₁ W₂,
-        hX.IsLumpedPair hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F 𝔠 (0, A) m
+        hX.IsLumpedPair hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V) F 𝔠 (0, A) m
           W₁ W₂ s (C₁ * ‖B.toForms m hm‖) (C₁ * (C₂₄ * (C.M : ℝ) ^ 7 * ρ / C.spacing n)) ∧
         ∀ i (hi : i ≤ C.k), ∀ b ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds i hi,
           W₂ i b.1 b.2 ≠ W₁ i b.1 b.2 →
@@ -189,10 +190,9 @@ theorem HasSupportMovedMinimiser.exists_isLumpedPair [ConnectedSpace G.carrier]
   obtain ⟨c₃', hc₃', hrow⟩ := hrow a ha hac₃
   obtain ⟨c₄', hc₄', hconf⟩ := hconf a ha hac₄
   refine ⟨min c₁ (min c₂' (min c₃' c₄')), by positivity, ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX R rd V F Z hZ s hs hsc ρ hρ hρr 𝔠 h𝔠
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX R ε rd V F Z hZ hrd hrdε hM₇ s hs hsc ρ hρ hρr 𝔠 h𝔠
   simp only [le_min_iff] at hsc
   obtain ⟨hsc₁, hsc₂, hsc₃, hsc₄⟩ := hsc
-  have hrd := hZ.pos
   have hsn := C.spacing_pos n
   have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
   -- the size `y` of the moves of the data of the last stage
@@ -213,11 +213,7 @@ theorem HasSupportMovedMinimiser.exists_isLumpedPair [ConnectedSpace G.carrier]
   have hpow {K' z : ℝ} (h1 : 1 ≤ K') (hK' : K' ≤ Kc) (hz : 0 ≤ z) (hzy : z ≤ y) :
       K' ^ P.depth * z ≤ s :=
     (mul_le_mul (pow_le_pow_left₀ (by linarith) hK' _) hzy hz (by positivity)).trans hys
-  have hxs : C₂₄ * (C.M : ℝ) ^ 7 * rd ≤ c₁ := by
-    refine le_trans ?_ hsc₁
-    refine le_trans ?_ hyy
-    rw [hy]
-    nlinarith
+  have hxs : C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ c₁ := hM₇.trans (min_le_left _ _)
   -- the number `β₀` of the rows
   obtain ⟨β₀, hβ₀⟩ : ∃ β₀, β₀ = 6 * (C₂₄ * (C.M : ℝ) ^ 7 * ρ) / C.spacing n := ⟨_, rfl⟩
   have hβ : 0 < β₀ := by rw [hβ₀]; positivity
@@ -231,13 +227,13 @@ theorem HasSupportMovedMinimiser.exists_isLumpedPair [ConnectedSpace G.carrier]
     refine (mul_le_mul_of_nonneg_right hC' hβ.le).trans_eq ?_
     rw [hβ₀]
     ring
-  have hlast₀ := (hlast h𝔫 h𝔱 hZ hxs hρ hρr h𝔠).2
+  have hlast₀ := (hlast h𝔫 h𝔱 hZ hxs hρ (hρr.trans hrdε) h𝔠).2
   have hlastB {B' : hX.BoxCoordinates hL hG} (hB' : ‖B'‖ ≤ rd) (i) (hi : i ≤ C.k) :=
-    (hlast h𝔫 h𝔱 hZ hxs hrd le_rfl (h𝔠.trans hρr)).1 hB' i hi
+    (hlast h𝔫 h𝔱 hZ hxs hrd hrdε (h𝔠.trans hρr)).1 hB' i hi
   rw [← hy] at hlastB
   obtain ⟨W, hW⟩ : ∃ W : hX.BoxCoordinates hL hG → ComplexData N C.toScales,
-    W = fun B' ↦ hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ rd R V (𝔠.move V) B'.toField F := ⟨_, rfl⟩
-  have hW₀ : W 0 = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ rd R V (𝔠.move V) 0 F := by
+    W = fun B' ↦ hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V (𝔠.move V) B'.toField F := ⟨_, rfl⟩
+  have hW₀ : W 0 = hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V (𝔠.move V) 0 F := by
     rw [hW]
     simp only [Label.IsSmallOld.BoxCoordinates.toField_zero]
   rw [← hW₀] at hlast₀
@@ -263,7 +259,7 @@ theorem HasSupportMovedMinimiser.exists_isLumpedPair [ConnectedSpace G.carrier]
     (fun i hi ↦ ((hlast₀ i hi).1).mono subset_rfl hβn.ge)
     (fun i hi ↦ ((hlast₀ i hi).2).mono subset_rfl (by rw [← hβn]; field_simp; exact le_rfl))
   have hlump (w B') (A : ℓ.ComplexStageCoordinates P.toOperationParams X hG) :
-      hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F w (𝔠, (B', A)) =
+      hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V) F w (𝔠, (B', A)) =
         plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w
           (hX.pairLabelConfig hL 𝔫 Z (W B') A.toForms 0) := by
     rw [hW]
@@ -274,7 +270,7 @@ theorem HasSupportMovedMinimiser.exists_isLumpedPair [ConnectedSpace G.carrier]
   have hB0 : ‖(0 : hX.BoxCoordinates hL hG)‖ ≤ rd := by rw [norm_zero]; exact hrd.le
   -- at vanishing coordinates of the stages the configuration is that of the last stage
   have hbox (w) {B' : hX.BoxCoordinates hL hG} (hB' : ‖B'‖ ≤ rd) :
-      hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F w (𝔠, (B', 0)) =
+      hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V) F w (𝔠, (B', 0)) =
         plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w
           (hX.pairMinimiser hL 𝔫 Z P.depth (W B')) := by
     rw [hlump]
@@ -298,7 +294,7 @@ theorem HasSupportMovedMinimiser.exists_isLumpedPair [ConnectedSpace G.carrier]
   · rw [hdata]
     exact (hlastB hB' i hi).mono subset_rfl hyy
   · obtain ⟨⟨Y, hY, e⟩, -⟩ := hX.exists_lastStageData_eq hL 𝔫 (𝔠.move V)
-      (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V (𝔠.move V)) B' F hi b
+      (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V (𝔠.move V)) B' F hi b
     refine ⟨Y, hY.trans (le_mul_of_one_le_left (norm_nonneg _) hC₁), ?_⟩
     rw [hW₀, hW]
     exact e
@@ -307,7 +303,7 @@ theorem HasSupportMovedMinimiser.exists_isLumpedPair [ConnectedSpace G.carrier]
     exact this.mono (hβC (le_max_right _ _))
   · rw [hW₀, hW] at hne
     exact (hX.exists_lastStageData_eq hL 𝔫 (𝔠.move V)
-      (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V (𝔠.move V)) B' F hi b).2 hne
+      (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V (𝔠.move V)) B' F hi b).2 hne
   · obtain ⟨hc, hpair, -, hfar⟩ := hstage h𝔫 h𝔱 hZ.isRegularCentre hZ.coord_eq hβ hβy
       ((hpow hKc₁ hK₁ hy₀.le le_rfl).trans hsc₂)
       (fun i hi ↦ ((hlast₀ i hi).1).mono subset_rfl hβn.ge)

@@ -1688,6 +1688,7 @@ public import CoreLean.WilsonLoop.Core.PlaneWaveSymbolSymmetry
 public import CoreLean.WilsonLoop.Core.PlaneWaveTaylorBounds
 public import CoreLean.WilsonLoop.Core.PlaquetteActionExpansion
 public import CoreLean.WilsonLoop.Core.PlaquetteActionOn
+public import CoreLean.WilsonLoop.Core.PlaquetteActionOnWeight
 public import CoreLean.WilsonLoop.Core.PlaquetteBonds
 public import CoreLean.WilsonLoop.Core.PlaquetteBound
 public import CoreLean.WilsonLoop.Core.PlaquetteCells

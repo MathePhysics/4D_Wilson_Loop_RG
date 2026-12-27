@@ -93,13 +93,13 @@ variable [NeZero N] [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {h
 the numbers `K` and `Kd` only, and for `M_c ≥ ϱ` and numbers of `prop:box-pair` there are `K_⋄ ≥ 1`,
 `c₀ > 0`, and for every `a > 0` with `2a ≤ c₀` a number `c_⋄ > 0`, chosen before the lattice, the
 label and the fields, with the following property. Let `Z` be the real centre of the pair at
-vanishing fields (`Label.IsSmallOld.IsPairCentre`), with `K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄ ≤ c_⋄`, and `‖𝔠‖_∞
-≤ r_⋄`. Let `B'` vanish at the bonds of `𝐁_0` at a distance of more than `½σ` from `W_h^{∼2}`, `σ`
-the side of the cubes of `𝗋_{h+1}`, and let `ζ` be a weight with `|ζ| ≤ w₀` which vanishes at the
-plaquettes of `Y_h = W_h^{∼3}`, and `T` a set of sites which contains the base points of the
-plaquettes of `X` with `ζ ≠ 0`. Then the derivative at `0` of the lumped action with the weight `ζ`,
-at the averages `e^{i𝔠}V`, in the direction `(B', 0)` is at most `C₁ w₀ 𝒩ˢ(T) e^{-δ L M R_{h+1}}
-‖B'‖_∞`.
+vanishing fields with the radius `ε` (`Label.IsSmallOld.IsPairCentre`), with `C₂₄M⁷ε ≤ c_⋄`, let `0
+< r_⋄ ≤ ε` with `K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄ ≤ c_⋄`, and `‖𝔠‖_∞ ≤ r_⋄`. Let `B'` vanish at the bonds of
+`𝐁_0` at a distance of more than `½σ` from `W_h^{∼2}`, `σ` the side of the cubes of `𝗋_{h+1}`, and
+let `ζ` be a weight with `|ζ| ≤ w₀` which vanishes at the plaquettes of `Y_h = W_h^{∼3}`, and `T` a
+set of sites which contains the base points of the plaquettes of `X` with `ζ ≠ 0`. Then the
+derivative at `0` of the lumped action with the weight `ζ`, at the averages `e^{i𝔠}V`, in the
+direction `(B', 0)` is at most `C₁ w₀ 𝒩ˢ(T) e^{-δ L M R_{h+1}} ‖B'‖_∞`.
 
 The Core has the further factor `t_X + ρ_⋄`, which it does not use. -/
 theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_box_le_of_base_mem
@@ -112,10 +112,11 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_box_le_of_base_
       ∀ {C : CubeSystem} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G},
       𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
       ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
-        {hX : ℓ.IsSmallOld P.toOperationParams X} {R : SignedPerm (Fin 4)} {rd : ℝ}
+        {hX : ℓ.IsSmallOld P.toOperationParams X} {R : SignedPerm (Fin 4)} {ε rd : ℝ}
         {V : GField G (C.cellNum n)} {F : ComplexData N C.toScales}
         {Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG},
-      hX.IsPairCentre hL 𝔫 K Kd R c₉ B₈ c₁₀ rd (2 * a) V F Z →
+      hX.IsPairCentre hL 𝔫 K Kd R c₉ B₈ c₁₀ ε (2 * a) V F Z → 0 < rd → rd ≤ ε →
+      C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ c →
       Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd) ≤ c →
       ∀ {𝔠 : ℓ.OuterCoordinates P.toOperationParams X hG}, ‖𝔠‖ ≤ rd →
       ∀ {B' : hX.BoxCoordinates hL hG},
@@ -128,7 +129,7 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_box_le_of_base_
         p ∉ plaquettesIn (ℓ.oldNbhd X (P.oldOrder n) 3)) →
       ∀ {T : Finset (Site C.size)},
       (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), ζ p ≠ 0 → p.1 ∈ T) →
-      ‖fderiv ℂ (fun x ↦ hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F ζ
+      ‖fderiv ℂ (fun x ↦ hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V) F ζ
           (𝔠, x)) 0 (B', 0)‖ ≤
         C₁ * w₀ * (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount T *
           Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1)))) * ‖B'‖ := by
@@ -142,12 +143,11 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_box_le_of_base_
   obtain ⟨hac₁, hac₂⟩ := le_min_iff.1 hac
   obtain ⟨c, hc, hpair⟩ := hpair a ha hac₁
   refine ⟨min c (2 * a / 9), by positivity, ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX R rd V F Z hZ hsm 𝔠 h𝔠 B' hB' ζ w₀ hw₀ hζ hζY T
-    hT
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX R ε rd V F Z hZ hrd hrdε hM₇ hsm 𝔠 h𝔠 B' hB' ζ w₀ hw₀ hζ
+    hζY T hT
   obtain ⟨hsm₁, hsm₂⟩ := le_min_iff.1 hsm
-  have hrd := hZ.pos
   have hNs := (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount_nonneg T
-  obtain ⟨hbd, -⟩ := hpair h𝔫 h𝔱 hZ rfl hsm₁ hrd le_rfl h𝔠
+  obtain ⟨hbd, -⟩ := hpair h𝔫 h𝔱 hZ hrd hrdε (hM₇.trans (min_le_left _ _)) rfl hsm₁ hrd le_rfl h𝔠
   refine norm_fderiv_apply_le_of_eventually_norm_sub_le_mul (g := fun _ ↦ C₂ * C₁ * w₀ *
     (hX.stageLocalSeq hL 𝔫 0).scaledSiteCount T *
       Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1)))) * ‖B'‖) (by positivity)
@@ -169,9 +169,10 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_box_le_of_base_
     ring
 
 /-- **The first order in `B'` near the old region, on the other plaquettes** (Core,
-`prop:wilson-local-complex`, Step B, (B1)(iii)), with the count of all the sites of `X`: the case `T
-= X` of `HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_box_le_of_base_mem`. There are `C₁
-≥ 0`, `δ > 0` and `ϱ`, depending on the numbers `K` and `Kd` only, and for `M_c ≥ ϱ` and numbers of
+`prop:wilson-local-complex`, Step B, (B1)(iii)), with the count of all the sites of `X` and `ε =
+r_⋄`: the case `T = X` of
+`HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_box_le_of_base_mem`. There are `C₁ ≥ 0`,
+`δ > 0` and `ϱ`, depending on the numbers `K` and `Kd` only, and for `M_c ≥ ϱ` and numbers of
 `prop:box-pair` there are `K_⋄ ≥ 1`, `c₀ > 0`, and for every `a > 0` with `2a ≤ c₀` a number `c_⋄ >
 0`, chosen before the lattice, the label and the fields, with the following property. Let `Z` be the
 real centre of the pair at vanishing fields (`Label.IsSmallOld.IsPairCentre`), with `K_⋄^{N+1}(1 +
@@ -216,7 +217,9 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_box_le [Connect
   obtain ⟨c, hc, H⟩ := H a ha hac
   refine ⟨c, hc, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX R rd V F Z hZ hsm 𝔠 h𝔠 B' hB' ζ w₀ hw₀ hζ hζY
-  exact H h𝔫 h𝔱 hZ hsm h𝔠 hB' hw₀ hζ hζY
+  have hC₂₄₀ := zero_le_one.trans hC₂₄
+  exact H h𝔫 h𝔱 hZ hZ.pos le_rfl
+    (mul_le_of_pow_mul_one_add_mul_le hKc (by positivity) hZ.pos.le hsm) hsm h𝔠 hB' hw₀ hζ hζY
     fun p hp _ ↦ (mem_plaquettesIn.1 hp).2 (mem_plaqCorners_self ..)
 
 /-- `∑_{h ≤ j < n} (a_h/a_j)⁴ ≤ 2`. -/
@@ -235,8 +238,9 @@ private theorem sum_spacing_div_pow_le (C : CubeSystem) (hL : 28 ≤ C.L) (h n :
 Step B, (B1)(iv)): there are `C₁ ≥ 0`, `δ > 0` and `ϱ`, depending on the numbers `K` and `Kd` only,
 and for `M_c ≥ ϱ` and numbers of `prop:box-pair` there are `K_⋄ ≥ 1`, `c₀ > 0`, and for every
 `a > 0` with `2a ≤ c₀` a number `c_⋄ > 0`, chosen before the lattice, the label and the fields, with
-the following property.  Let `Z` be the real centre of the pair at vanishing fields
-(`Label.IsSmallOld.IsPairCentre`), with `K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄ ≤ c_⋄`, and `‖𝔠‖_∞ ≤ ρ ≤ r_⋄`.
+the following property.  Let `Z` be the real centre of the pair at vanishing fields with the radius
+`ε` (`Label.IsSmallOld.IsPairCentre`), with `C₂₄M⁷ε ≤ c_⋄`, let `0 < r_⋄ ≤ ε` with
+`K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄ ≤ c_⋄`, and `‖𝔠‖_∞ ≤ ρ ≤ r_⋄`.
 Let the plaquettes in `Y_h = W_h^{∼3}` with a corner outside `W_h^{∼2}` of the configurations
 `c^{(m)}_X`, `m ≤ N`, of the centre be at most `α ≤ c₀` in the unit `a_h`.  Let `B'` vanish at the
 bonds of `𝐁_0` within less than `½σ` of `W_h^{∼2}`, `σ` the side of the cubes of `𝗋_{h+1}`, let the
@@ -258,10 +262,11 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_oldNbhd_le
       ∀ {C : CubeSystem} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G},
       𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
       ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
-        {hX : ℓ.IsSmallOld P.toOperationParams X} {R : SignedPerm (Fin 4)} {rd : ℝ}
+        {hX : ℓ.IsSmallOld P.toOperationParams X} {R : SignedPerm (Fin 4)} {ε rd : ℝ}
         {V : GField G (C.cellNum n)} {F : ComplexData N C.toScales}
         {Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG},
-      hX.IsPairCentre hL 𝔫 K Kd R c₉ B₈ c₁₀ rd (2 * a) V F Z →
+      hX.IsPairCentre hL 𝔫 K Kd R c₉ B₈ c₁₀ ε (2 * a) V F Z → 0 < rd → rd ≤ ε →
+      C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ c →
       Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd) ≤ c →
       ∀ {ρ : ℝ}, 0 < ρ → ρ ≤ rd → ∀ {𝔠 : ℓ.OuterCoordinates P.toOperationParams X hG}, ‖𝔠‖ ≤ ρ →
       ∀ {α : ℝ}, 0 ≤ α → α ≤ c₀ →
@@ -281,7 +286,7 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_oldNbhd_le
       (∀ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), ζ p ≠ 0 →
         p ∈ plaquettesIn (ℓ.oldNbhd X (P.oldOrder n) 3)) →
       ∀ {x : hX.OrderCoordinates hL hG}, x = (B', fun j b ↦ LieSpace.toLieC hG (β j b)) →
-      ‖fderiv ℂ (fun x ↦ hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F ζ
+      ‖fderiv ℂ (fun x ↦ hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V) F ζ
           (𝔠, x)) 0 x‖ ≤
         C₁ * w₀ * (C.L * C.M * C.R (P.oldOrder n + 1)) ^ 4 *
           (α + C₂₄ * (C.M : ℝ) ^ 7 * ρ * (C.spacing (P.oldOrder n) / C.spacing n) +
@@ -296,14 +301,13 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_oldNbhd_le
   obtain ⟨hac₁, hac₂⟩ := le_min_iff.1 hac
   obtain ⟨c, hc, hpair⟩ := hpair a ha hac₁
   refine ⟨min c (min (2 * a / 9) (c₂ / C₁)), by positivity, ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX R rd V F Z hZ hsm ρ hρ hρr 𝔠 h𝔠 α hα hαc hαp B' hB' β ζ w₀ hw₀
-    hζ hζY x hx
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX R ε rd V F Z hZ hrd hrdε hM₇ hsm ρ hρ hρr 𝔠 h𝔠 α hα hαc hαp B' hB'
+    β ζ w₀ hw₀ hζ hζY x hx
   simp only [le_min_iff] at hsm hαc
   obtain ⟨hsm₁, hsm₂, hsm₃⟩ := hsm
-  have hrd := hZ.pos
   have hsn := C.spacing_pos n
   have hsh := C.spacing_pos (P.oldOrder n)
-  obtain ⟨hbd, hbd'⟩ := hpair h𝔫 h𝔱 hZ rfl hsm₁ hρ hρr h𝔠
+  obtain ⟨hbd, hbd'⟩ := hpair h𝔫 h𝔱 hZ hrd hrdε (hM₇.trans (min_le_left _ _)) rfl hsm₁ hρ hρr h𝔠
   -- the number `β` of the rows
   have hxs : C₂₄ * (C.M : ℝ) ^ 7 * ρ ≤ c₂ / C₁ := by
     refine le_trans ?_ hsm₃
@@ -320,13 +324,13 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_oldNbhd_le
   have hE₀ : 0 ≤ E := by rw [hE]; positivity
   rw [← hT, ← hE]
   obtain ⟨Φ, hΦ⟩ : ∃ Φ : hX.OrderCoordinates hL hG → ℂ, Φ = fun x ↦
-    hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F ζ (𝔠, x) := ⟨_, rfl⟩
+    hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V) F ζ (𝔠, x) := ⟨_, rfl⟩
   rw [← hΦ]
   -- one direction `y`, of the size `b`, whose data are those of the stage `m`, moved in the
   -- layers from `J` on
   have key {y : hX.OrderCoordinates hL hG} {b : ℝ} (hb : 0 ≤ b) {m J : ℕ} (hm : m ≤ P.depth)
       (hJ : P.oldOrder n ≤ J) (H : ∀ t : ℝ, |t| * b ≤ rd → ∃ W₁ W₂,
-        hX.IsLumpedPair hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ rd V) F 𝔠 ((t : ℂ) • y) m W₁ W₂
+        hX.IsLumpedPair hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V) F 𝔠 ((t : ℂ) • y) m W₁ W₂
           (Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd)) (C₁ * (|t| * b))
           (C₁ * (C₂₄ * (C.M : ℝ) ^ 7 * ρ / C.spacing n)) ∧
         ∀ i (hi : i ≤ C.k), ∀ b ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds i hi,
