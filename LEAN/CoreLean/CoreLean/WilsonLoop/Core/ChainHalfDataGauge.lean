@@ -230,9 +230,10 @@ theorem exists_isRegularData_boxHalfData_of_boxFactor_ne_zero {r : ℝ}
 `exists_isRegularData_boxHalfData_of_boxFactor_ne_zero`, let `V` be a field of the label at which
 the factor `Π^Θ_X` of the operation does not vanish, and whose data `V^{(N)}` are in the gauge of
 the boxes, as those of `MinimiserConstants.IsStageFieldConstant.exists_gauge_boxes`.  Then the data
-`D_h` of `V^{(N)}` are regular on `W_h^{∼3}` with the constant `a_⋆ + C' ϑ`: this is the hypothesis
-`hh` of `AreSmallOld.isRegularData_chainCutData` for the data `V''` of the term, which are `V^{(N)}`
-in `X`.
+`D_h` of `V^{(N)}` are regular on `W_h^{∼3}` with the constant `a_⋆ + C' ϑ`.  The hypothesis `hh` of
+`AreSmallOld.isRegularData_chainCutData` is about the data `D_h` of `V''` and has the constant of
+`V''`.  It follows from this in two steps: `V''` is `V^{(N)}` on the bonds which `D_h` reads
+(`AreSmallOld.chainOldData_of_mem_bondsMeeting`), and `a_⋆ + C' ϑ ≤ 2 a_⋆`.
 
 `C' ϑ ≤ a_⋆` holds for a small coupling with `ϑ = C₂₄ M⁷ ε_n`, and then the constant is at most the
 `2 a_⋆` of `eq:chain-constants`.  This replaces the argument of the Core, whose test is formed with
