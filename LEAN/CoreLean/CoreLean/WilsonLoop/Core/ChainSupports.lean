@@ -155,6 +155,19 @@ theorem chainNewSeq_Ω_one (hn : 1 ≤ n) :
     (h𝒳.chainNewSeq hL).Ω 1 = ℓ.Ω 1 ∪ ℓ.treatedRegion 𝒳 := by
   rw [chainNewSeq_Ω, chainNewΩ, ite_eq_left_of_eq_true _ _ (eq_true hn), h𝒳.chainOldΩ_one]
 
+/-- **The part of `𝒵` outside `Ω_1` lies in `𝒲₀`** (Core, `def:treated-components`(iii) and
+`def:label`): a site of a treated component `X` outside `Ω_1` lies in `Z_1 ⊂ Z_h`
+(`Λ_1 ⊂ Ω_1`, `h ≥ 1`), hence in `Z_h ∩ X ⊂ W_h`. -/
+theorem treatedRegion_sdiff_Ω_one_subset :
+    ℓ.treatedRegion 𝒳 \ ℓ.Ω 1 ⊆ ℓ.chainNbhd P 𝒳 0 := fun x hx ↦ by
+  obtain ⟨hxZ, hΩ⟩ := mem_sdiff.1 hx
+  obtain ⟨X, hX, hxX⟩ := mem_treatedRegion.1 hxZ
+  have hZ : x ∈ ℓ.Z (P.oldOrder n) :=
+    ℓ.Z_mono (h𝒳 X hX).isActive.one_le_oldOrder
+      (ℓ.compl_Ω_subset_Z 1 (mem_compl.2 hΩ))
+  exact mem_chainNbhd.2
+    ⟨X, hX, inter_Z_subset_oldNbhd (h𝒳 X hX).oldOrder_lt 0 (mem_inter.2 ⟨hZ, hxX⟩)⟩
+
 /-- **The part of `𝒵` outside `𝒲₂` lies in `Ω_h`**, `h` the order of the old sequence (Core,
 `def:treated-components`(iii)): a site of a treated component `X` outside `Ω_h` lies in
 `W_h ⊂ W_h^{∼2}`. -/

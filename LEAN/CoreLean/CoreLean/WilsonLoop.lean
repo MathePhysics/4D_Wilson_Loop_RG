@@ -305,6 +305,8 @@ public import CoreLean.WilsonLoop.Core.ChainAtMomentum
 public import CoreLean.WilsonLoop.Core.ChainAtNewBackground
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainAverageStencil
+public import CoreLean.WilsonLoop.Core.ChainCentres
+public import CoreLean.WilsonLoop.Core.ChainCollars
 public import CoreLean.WilsonLoop.Core.ChainCutSource
 public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.ChainGaugeParameter
@@ -851,6 +853,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataComplexStep
 public import CoreLean.WilsonLoop.Core.LabelDataGauge
 public import CoreLean.WilsonLoop.Core.LabelDataLastStage
 public import CoreLean.WilsonLoop.Core.LabelDataNewBackground
+public import CoreLean.WilsonLoop.Core.LabelDataRegular
 public import CoreLean.WilsonLoop.Core.LabelExtension
 public import CoreLean.WilsonLoop.Core.LabelGaugeCut
 public import CoreLean.WilsonLoop.Core.LabelGaugeGroup
@@ -1103,6 +1106,7 @@ public import CoreLean.WilsonLoop.Core.LinearSizeDiameter
 public import CoreLean.WilsonLoop.Core.LinearisedFormBridge
 public import CoreLean.WilsonLoop.Core.LinearisedMoveReference
 public import CoreLean.WilsonLoop.Core.LinfDist
+public import CoreLean.WilsonLoop.Core.LinkAverages
 public import CoreLean.WilsonLoop.Core.LinkExtension
 public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LinkedClasses
@@ -1450,6 +1454,7 @@ public import CoreLean.WilsonLoop.Core.RegionCells
 public import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
 public import CoreLean.WilsonLoop.Core.RegionsOfCubes
 public import CoreLean.WilsonLoop.Core.RegularAveragesUniform
+public import CoreLean.WilsonLoop.Core.RegularCentre
 public import CoreLean.WilsonLoop.Core.RegularDataBridge
 public import CoreLean.WilsonLoop.Core.RegularDataClosed
 public import CoreLean.WilsonLoop.Core.RegularDataLayers
