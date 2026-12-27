@@ -785,6 +785,9 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.ArgBo
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.ArgSelfAdjoint
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.Connected
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBounds
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBoundsDeriv
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.JetBoundsMatrix
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Line
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.VanishingOrder
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Det
