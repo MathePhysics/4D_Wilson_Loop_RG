@@ -29,6 +29,8 @@ block size `M_c` and the separation `27` when the points of `𝖸` near its comp
   `i ≤ i₀`, and `Ω^𝖸_i = Ω_i ∩ 𝖸` for `i > i₀`.
 * `CoreLean.WilsonLoop.DomainSeq.joinSeq_Ω_eq_localisedSeq_Ω`: up to `i₀` the sequence is the
   sequence localised to `𝖸` of the order `i₀`.
+* `CoreLean.WilsonLoop.DomainSeq.mem_joinSeq_Ω_iff_of_mem_minimalDomain`: at the points of
+  `Ω_{i₀}(𝖸)` the domains are those of the given sequence.
 * `CoreLean.WilsonLoop.DomainSeq.mem_joinSeq_Ω_iff_of_distGE`: at the points of `𝖸` deep enough in
   `𝖸` (outside the collar), the domains, hence the layers, are those of the given sequence.
 * `CoreLean.WilsonLoop.DomainSeq.joinCollar_of_forall_notMem`: the hypothesis on the collar follows
@@ -239,16 +241,22 @@ theorem joinSeq_Ω_eq_localisedSeq_Ω (hR' : 27 ≤ R) (hi₀k : i₀ ≤ S.k) {
       (D.localisedSeq eMc M₁ Y heMc heMc_le hR' i₀ hi₀k).Ω i := by
   rw [joinSeq_Ω_of_le hi, localisedSeq_Ω_of_le hi]
 
+/-- **At the points of `Ω_{i₀}(𝖸)` the domains of `Ω^𝖸` are those of the given sequence**: these
+points lie in every `Ω_i(𝖸)`, `i ≤ i₀`. -/
+theorem mem_joinSeq_Ω_iff_of_mem_minimalDomain {x : Site S.size}
+    (hx : x ∈ minimalDomain S eMc M₁ Y i₀) (i : ℕ) :
+    x ∈ (D.joinSeq eMc M₁ Y i₀ heMc heMc_le hR hi₀ hK).Ω i ↔ x ∈ D.Ω i := by
+  rw [joinSeq_Ω, mem_inter, and_iff_left_iff_imp]
+  exact fun _ ↦ minimalDomain_anti (min_le_right i i₀) hx
+
 /-- **At the points deep in `𝖸` the domains are those of the given sequence** (the Core, the proof
 of `lem:join-plaquettes`: "at the points of `𝖸 \ 𝖪` its layers are those of the given
 sequences"): a point at the distance `t_{i₀}` from `𝖸ᶜ` lies in `Ω^𝖸_i` if and only if it lies in
 `Ω_i`. -/
 theorem mem_joinSeq_Ω_iff_of_distGE (hi₀k : i₀ ≤ S.k) {x : Site S.size}
     (hx : DistGE (minimalDepth S eMc M₁ i₀) Yᶜ {x}) (i : ℕ) :
-    x ∈ (D.joinSeq eMc M₁ Y i₀ heMc heMc_le hR hi₀ hK).Ω i ↔ x ∈ D.Ω i := by
-  rw [joinSeq_Ω, mem_inter, and_iff_left_iff_imp]
-  exact fun _ ↦ minimalDomain_anti (min_le_right i i₀)
-    (mem_minimalDomain_of_distGE (by omega) hx)
+    x ∈ (D.joinSeq eMc M₁ Y i₀ heMc heMc_le hR hi₀ hK).Ω i ↔ x ∈ D.Ω i :=
+  mem_joinSeq_Ω_iff_of_mem_minimalDomain (mem_minimalDomain_of_distGE (by omega) hx) i
 
 /-- **The points of `Ω^𝖸_{i₀+1}` lie in `𝖸 ∩ Ω_{i₀+1}`**: at the points of the collar the layers of
 `Ω^𝖸` have indices of at most `i₀` (the Core, the proof of `lem:join-plaquettes`). -/

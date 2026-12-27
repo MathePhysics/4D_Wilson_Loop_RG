@@ -3,7 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.HistoryBackgroundLayers
 public import CoreLean.WilsonLoop.Core.JoinPlaquettes
-public import CoreLean.WilsonLoop.Core.JoinSequence
+public import CoreLean.WilsonLoop.Core.JoinSequenceBonds
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
 public import CoreLean.WilsonLoop.Core.TwoMinimisersComparison
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
@@ -164,7 +164,9 @@ comparison of the lemma for a lower bound of the weighted distance is
 `TwoMinimisersComparison.joinPlaquettes_of_le_siteDist`, and that bound, through the layers and
 across the collar of `𝖸`, is `wdist_ge_layers_add_collar` on the torus and
 `DomainSeq.layers_add_collar_le_siteDist` between fine sites.  The two backgrounds are compared
-on the sequence `Ω^𝖸_i = Ω_i ∩ Ω_{min{i, n}}(𝖸)` of the proof of the lemma, `DomainSeq.joinSeq`. -/
+on the sequence `Ω^𝖸_i = Ω_i ∩ Ω_{min{i, n}}(𝖸)` of the proof of the lemma, `DomainSeq.joinSeq`;
+the bonds `S₂` of its layers on which the data differ from those of the given sequences lie near
+the complement of `𝖸`, `DomainSeq.mem_bondsWithin_siteNbhd_of_notMem_layerBonds_joinSeq`. -/
 theorem MinimiserConstants.eventually_exists_blockLayerIncrement [ConnectedSpace G.carrier]
     {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
     ∀ᶠ K in orbitRegime L hr hG, ∃ δ₂ : ℝ, 0 < δ₂ ∧ ∀ᶠ eMc in Filter.atTop,
@@ -195,6 +197,10 @@ theorem MinimiserConstants.eventually_exists_blockLayerIncrement [ConnectedSpace
   -- the sequence `Ω^𝖸_i = Ω_i ∩ Ω_{min{i, n}}(𝖸)` on which the two backgrounds are compared
   have _ := @DomainSeq.joinSeq
   have _ := @DomainSeq.joinCollar_of_forall_notMem
+  -- the data of its layers are those of the given sequence, except on the bonds `S₂`, which lie
+  -- near the complement of `𝖸`
+  have _ := @DomainSeq.mem_joinSeq_layerBonds_iff
+  have _ := @DomainSeq.mem_bondsWithin_siteNbhd_of_notMem_layerBonds_joinSeq
   sorry
 
 end WilsonLoop
