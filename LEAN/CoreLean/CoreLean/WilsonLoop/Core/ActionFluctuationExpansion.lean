@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.StepActionChange
-public import CoreLean.WilsonLoop.Core.StepChart
+public import CoreLean.WilsonLoop.Core.ActionFluctuationChart
 public import CoreLean.WilsonLoop.Core.UnitFormCurrentPairing
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.TaylorTwo
 
@@ -23,9 +23,10 @@ the background `RD^*H₁ = 0`, and `eq:unit-first-term` writes the quadratic ter
 `prop:action-fluctuation` has two identities: the minimal configuration of the old sequence for
 the moved data has the action of `e^{ia₀𝓗(𝔟)}U_{n+1}`, `𝓗` the field of the moves
 (`IsStepMoveField.action_orderBackground_eq`, with `exists_isStepMoveField`,
-`Core/ActionFluctuation.lean`), and this action has the expansion above.  This file states the
-second identity, for every field of the moves (`exists_action_expMul_moveField_expansion`, not
-proved here), derives from the two the expansion of the moved action
+`Core/ActionFluctuation.lean`), and this action has the expansion above.  This file proves the
+second identity, for every field of the moves (`exists_action_expMul_moveField_expansion`), from
+the expansion at a chart and its three identifications (`Core/ActionFluctuationChart.lean`),
+derives from the two the expansion of the moved action
 (`exists_stepMovedAction_expansion`), and reads off the derivatives of the first and the second
 order of the action at `B' = 0`, the inputs of the proof of `lem:remainder-local`(i).
 
@@ -39,7 +40,7 @@ order of the action at `B' = 0`, the inputs of the proof of `lem:remainder-local
 * `DomainSeq.stepActionChange_eq_stepMovedAction`: `E(g; A)` is the moved action at the move
   `B'_W(gA)` of the coordinates (`stepMove`), less `A(U_{n+1})`, plus the gauge fixing.
 * `DomainSeq.exists_action_expMul_moveField_expansion`: **`eq:action-fluctuation`** for
-  `A(e^{ia₀𝓗(B')}U_{n+1})` (stated, not proved).
+  `A(e^{ia₀𝓗(B')}U_{n+1})`.
 * `DomainSeq.exists_stepMovedAction_expansion`: the expansion of `A(U_n(e^{iB'}V^{(n)}))`.
 * `DomainSeq.exists_stepMovedAction_taylor`: the moved action is of class `C²` at `0`, with the
   derivative `Re ⟨H₁𝔟, J⟩` and the second derivative `Re ⟨𝔟, ((QG₁Q^*)⁻¹ - 𝖺) 𝔟⟩` on the diagonal.
@@ -55,9 +56,10 @@ order of the action at `B' = 0`, the inputs of the proof of `lem:remainder-local
 * **The rule.**  The Core fixes the mean rule `𝔱 = m` in `sec:fluctuation-field`, and so do the
   statements here.
 * **Upstream.**  Upstream proves the expansion at one chart of the old sequence, with its own
-  operators (`RetainedUnit.action_fluctuation_step_abc`, `prop:action-fluctuation` (a)–(c)); the
-  bridge from it to the statement here is the proof of
-  `exists_action_expMul_moveField_expansion`.
+  operators (`RetainedUnit.action_fluctuation_step_abc`, `prop:action-fluctuation` (a)–(c)).  The
+  proof of `exists_action_expMul_moveField_expansion` uses its ingredient, the expansion at a chart
+  (`RetainedUnit.ChartFacts.action_moveC_eq`), at the uniform chart of the old sequence
+  (`CriticalChartNumbers.IsUniform`).
 
 ## References
 
@@ -143,8 +145,16 @@ here.  By `eq:unit-first-term`,
 `⟨H₁𝔟, (Δ(U_{n+1}) - Δ'_π - Δ^{(2)}_π) H₁𝔟⟩ = ⟨𝔟, ((QG₁Q^*)⁻¹ - 𝖺) 𝔟⟩ - ⟨RD^*H₁𝔟, RD^*H₁𝔟⟩`,
 and the last term vanishes at the background.  The left side at real `B'` is the action of the
 minimal configuration of the old sequence for the moved data, which does not depend on the choice
-of `𝓗`.  Upstream's `RetainedUnit.action_fluctuation_step_abc` is the expansion at one chart of the
-old sequence with upstream's operators. -/
+of `𝓗`.
+
+The proof: at the uniform chart `d` of the old sequence at `U_{n+1}`
+(`CriticalChartNumbers.IsUniform.exists_chartAt_stepBackground`), with `ε₀` small enough for the
+conditions of `lem:nearby-critical`, the moved configuration has the action of the moved
+configuration of the chart (`eventually_action_expMul_eq_action_moveC`), which is expanded at the
+chart (`RetainedUnit.ChartFacts.action_moveC_eq`); its linear and quadratic terms are those of the
+unit lattice (`exists_linPart_stepChartRows_eq`, `exists_quadPart_stepChartRows_eq`), and `𝖶` is
+upstream's remainder of the chart at the constraint field `stepChartRows`, which is `O(‖𝔟‖³)`
+(`RetainedUnit.ChartFacts.Wfun_isBigO`). -/
 theorem exists_action_expMul_moveField_expansion [ConnectedSpace G.carrier] (hG : G.LieInput)
     {L : ℕ} (hL : 28 ≤ L) :
     ∃ Mc : ℕ, ∀ {r : ℝ} (hr : G.IsLogRadius r) (a₀v a₁v B₃ : ℝ), 0 < a₀v → 0 < a₁v →
@@ -169,11 +179,93 @@ theorem exists_action_expMul_moveField_expansion [ConnectedSpace G.carrier] (hG 
                     (D.stepBackgroundData hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V)
                     (lieForm hG _ Y) (lieForm hG _ Y)).re / 2 +
                   W Y := by
-  -- the chart of `thm:critical` and `lem:nearby-critical` of the old sequence at `U_{n+1}`, for
-  -- `action_fluctuation_at` (`RetainedUnit`) and the nearby critical configuration
-  have _ := @CriticalChartNumbers.exists_isUniform
-  have _ := @CriticalChartNumbers.IsUniform.exists_chartAt_stepBackground
-  sorry
+  -- the uniform chart, and the identifications of the linear and the quadratic terms
+  obtain ⟨K, -, hK⟩ := CriticalChartNumbers.exists_isUniform hG L 0
+  obtain ⟨Mc₁, hlin⟩ := exists_linPart_stepChartRows_eq hG L
+  obtain ⟨Mc₂, hquad⟩ := exists_quadPart_stepChartRows_eq hG L
+  refine ⟨max (K.stepBlockSize L) (max Mc₁ Mc₂), fun {r} hr a₀v a₁v B₃ ha₀ ha₁ ↦ ?_⟩
+  obtain ⟨ε₁', hε₁', hlin⟩ := hlin hr a₀v a₁v B₃ ha₀ ha₁
+  obtain ⟨ε₂', hε₂', hquad⟩ := hquad hr a₀v a₁v B₃ ha₀ ha₁
+  -- the bound `ε₀`: the conditions of `lem:nearby-critical` at `α = max(B₃, 0) ε₀`, strictly
+  have hc₂ : 0 < regAvgSmallConst G r L := regAvgSmallConst_pos G hr.pos (by omega)
+  have small : ∀ᶠ ε : ℝ in 𝓝[>] 0,
+      (L : ℝ) * K.B₅ * (K.Cpf * (max B₃ 0 * ε)) < K.c₄ ∧
+      (1 + 10 * K.B₅) * (K.Cpf * (max B₃ 0 * ε)) < K.cb ∧
+      512 * (K.B₅ + Real.sqrt N * K.Cpf) * (K.Cpf * (max B₃ 0 * ε)) < 1 ∧
+      (1 + K.CJ) * (1 + 10 * K.B₅) * (K.Cpf * (max B₃ 0 * ε)) < a₀v ∧
+      (1 + K.CJ) * (1 + 10 * K.B₅) * (K.Cpf * (max B₃ 0 * ε)) < regAvgSmallConst G r L ∧
+      max B₃ 0 * ε < K.a ∧ ε < a₁v ∧ ε < ε₁' ∧ ε < ε₂' := by
+    apply Eventually.filter_mono nhdsWithin_le_nhds
+    simp only [eventually_and]
+    repeat' apply And.intro
+    all_goals
+      apply ContinuousAt.eventually_lt (by fun_prop) continuousAt_const
+      simp [K.c₄_pos, K.cb_pos, ha₀, hc₂, K.a_pos, ha₁, hε₁', hε₂']
+  obtain ⟨ε₀, hε₀, hs₁, hs₂, hs₃, hs₄, hs₅, hsa, hsa₁, hs₁', hs₂'⟩ :=
+    (eventually_mem_nhdsWithin.and small).exists
+  refine ⟨ε₀, hε₀, fun {S} hSL {e he R} _ {D n} hn {V ε₁} hset hold hε {a₈ B₆ δ 𝓗} ha₈ h𝓗 ↦ ?_⟩
+  have hβ : 0 ≤ max B₃ 0 := le_max_right _ _
+  have hαε : max B₃ 0 * ε₁ ≤ max B₃ 0 * ε₀ := mul_le_mul_of_nonneg_left hε hβ
+  have hs : K.Cpf * (max B₃ 0 * ε₁) ≤ K.Cpf * (max B₃ 0 * ε₀) :=
+    mul_le_mul_of_nonneg_left hαε (zero_le_one.trans K.one_le_Cpf)
+  have hL : (S.L : ℝ) = L := by exact_mod_cast hSL
+  have hB₅ := K.B₅_nonneg
+  have hCJ := K.CJ_nonneg
+  -- the chart at the background
+  have hset₀ := hset.mono_blockSize (le_max_left _ _)
+  have hLMc : S.L ≤ K.stepBlockSize L := hSL ▸ K.le_stepBlockSize L
+  have hε₁a : ε₁ ≤ a₁v := hε.trans hsa₁.le
+  obtain ⟨hm, d, hd, hV⟩ := hK.exists_chartAt_stepBackground hSL hset₀ hn hε₁a
+    (hαε.trans hsa.le) (TransportRule.mean S hr hG)
+  -- the minimiser, and the linear and the quadratic terms
+  have hmin := eventually_action_expMul_eq_action_moveC hG D hn hr hset₀ hLMc hε₁a hold ha₈ h𝓗
+    hm hV (by rw [hL]; exact (mul_le_mul_of_nonneg_left hs (by positivity)).trans_lt hs₁)
+    ((mul_le_mul_of_nonneg_left hs (by positivity)).trans_lt hs₂)
+    ((mul_le_mul_of_nonneg_left hs (mul_nonneg (by norm_num) (add_nonneg hB₅
+      (mul_nonneg (Real.sqrt_nonneg _) (zero_le_one.trans K.one_le_Cpf))))).trans_lt hs₃)
+    ((mul_le_mul_of_nonneg_left hs (by positivity)).trans_lt hs₄)
+    (by rw [hSL]; exact (mul_le_mul_of_nonneg_left hs (by positivity)).trans_lt hs₅)
+  have hl := hlin hSL hn (hset.mono_blockSize ((le_max_left _ _).trans (le_max_right _ _)))
+    (hε.trans hs₁'.le) hm
+  have hq := hquad hSL hn (hset.mono_blockSize ((le_max_right _ _).trans (le_max_right _ _)))
+    (hε.trans hs₂'.le) hm
+  -- the remainder `𝖶(𝔟)`
+  set ρ := (D.stepChartRows hG hn hm).toContinuousLinearMap
+  have hρ0 : Tendsto ρ (𝓝 0) (𝓝 0) := ρ.continuous.tendsto' 0 0 (map_zero ρ)
+  refine ⟨fun Y ↦ (WalkLocal.Wfun hG d (ρ Y)).re, ?_, ?_, ?_⟩
+  · -- `𝖶 ∘ ρ` is real analytic
+    have hW : AnalyticAt ℝ (WalkLocal.Wfun hG d) (ρ 0) := by
+      rw [map_zero]; exact (hd.analyticAt_Wfun K.a₄_pos).restrictScalars
+    exact Complex.reCLM.analyticAt _ |>.comp (hW.comp (ρ.analyticAt 0))
+  · -- `𝖶(𝔟) = O(‖B'‖³)`
+    have h1 := ((hd.Wfun_isBigO K.a₄_pos).comp_tendsto hρ0)
+    have h2 : (fun Y ↦ ‖ρ Y‖ ^ 3) =O[𝓝 0] fun Y ↦ ‖Y‖ ^ 3 :=
+      (ρ.isBigO_id _).norm_norm.pow 3
+    refine IsBigO.trans (IsBigO.of_bound 1 (Eventually.of_forall fun Y ↦ ?_)) (h1.trans h2)
+    rw [one_mul, Real.norm_eq_abs]
+    exact Complex.abs_re_le_norm _
+  · -- the expansion
+    have hsmall : ∀ᶠ Y in 𝓝 0, ‖D.stepLayerForm hG hn Y‖ < min K.a₅ (K.a₄ / K.B_H) := by
+      have : Tendsto (fun Y ↦ ‖D.stepLayerForm hG hn Y‖) (𝓝 0) (𝓝 0) := by
+        have := ((D.stepLayerForm hG hn).toContinuousLinearMap.continuous.tendsto'
+          0 0 (map_zero _)).norm
+        rwa [norm_zero] at this
+      exact this.eventually (gt_mem_nhds (lt_min K.a₅_pos (div_pos K.a₄_pos K.B_H_pos)))
+    filter_upwards [hmin, hsmall] with Y hY hY'
+    have hb := RetainedUnit.layerNorm_constraintRow_le (RetainedUnit.reblockOf D.toSeqDom K.m hm) n
+      (D.stepLayerForm hG hn Y)
+    have hb₄ := hb.trans (hY'.le.trans (min_le_right _ _))
+    rw [le_div_iff₀' K.B_H_pos] at hb₄
+    refine hY.trans <| (congrArg Complex.re (hd.action_moveC_eq (b := D.stepChartRows hG hn hm Y)
+      (fun c ↦ RetainedUnit.constraintRow_mem_lie _ _
+        (Form1.cast_apply_mem _ fun μ x ↦ lieForm_apply_mem _ μ x) c)
+      (hb.trans (hY'.le.trans (min_le_left _ _))) hb₄)).trans ?_
+    rw [hl, hq]
+    have key : ∀ a a' b c w : ℂ, a = a' →
+        (a + b + c / 2 + w).re = a'.re + b.re + c.re / 2 + w.re := by
+      rintro a a' b c w rfl
+      simp [Complex.div_ofNat_re]
+    exact key _ _ _ _ _ (CoreLean.action_cast _ _)
 
 /-- **The expansion of the moved action** (Core, `prop:action-fluctuation`,
 `eq:action-fluctuation`): for a connected `G` and `L ≥ 28` there is a block size `M_c` such that
