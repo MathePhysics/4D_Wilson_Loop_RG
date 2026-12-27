@@ -64,20 +64,20 @@ theorem reduceCover_eq_cast_ofs {n' : ℕ} [NeZero n] (h : n = n') (z : Fin 4 �
   simp [reduceCover, ofs]
 
 /-- **Every point of the real box of a grid box is within `a/2` of a fine site of the box** in
-each coordinate, for an odd cell width `w`: the real box is the union of the cubes of side `a`
-centred at its fine sites. -/
+each coordinate, for an odd cell width `w` and any margin: the real box is the union of the cubes
+of side `a` centred at its fine sites. -/
 theorem _root_.CoreLean.RetainedGauge.CoverGridBox.exists_mem_fineSites_abs_sub_le {a : ℝ}
-    (ha : 0 < a) (B : CoverGridBox) {w : ℕ} (hw : Odd w) {z : Fin 4 → ℝ}
-    (hz : z ∈ minimalOrbitCoverBox a B w 0) :
-    ∃ y ∈ B.fineSites w 0, ∀ i, |z i - a * y i| ≤ a / 2 := by
+    (ha : 0 < a) (B : CoverGridBox) {w margin : ℕ} (hw : Odd w) {z : Fin 4 → ℝ}
+    (hz : z ∈ minimalOrbitCoverBox a B w margin) :
+    ∃ y ∈ B.fineSites w margin, ∀ i, |z i - a * y i| ≤ a / 2 := by
   have hw2 : (((w : ℤ) / 2 : ℤ) : ℝ) = (w : ℝ) / 2 - 1 / 2 := by
     obtain ⟨m, rfl⟩ := hw
     push_cast
     rw [show (2 * (m : ℤ) + 1) / 2 = m by omega]
     push_cast
     ring
-  have key : ∀ i, ∃ y : ℤ, (w : ℤ) * B.firstCell i - (w / 2 : ℕ) - (0 : ℕ) ≤ y ∧
-      y ≤ (w : ℤ) * (B.firstCell i + B.cells i - 1) + (w / 2 : ℕ) + (0 : ℕ) ∧
+  have key : ∀ i, ∃ y : ℤ, (w : ℤ) * B.firstCell i - (w / 2 : ℕ) - margin ≤ y ∧
+      y ≤ (w : ℤ) * (B.firstCell i + B.cells i - 1) + (w / 2 : ℕ) + margin ∧
       |z i / a - y| ≤ 1 / 2 := by
     intro i
     obtain ⟨h₁, h₂⟩ := hz i

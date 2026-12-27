@@ -295,12 +295,14 @@ public import CoreLean.WilsonLoop.Core.BoxFirstOrderComparison
 public import CoreLean.WilsonLoop.Core.BoxFluctuation
 public import CoreLean.WilsonLoop.Core.BoxFluctuationAction
 public import CoreLean.WilsonLoop.Core.BoxFluctuationEnds
+public import CoreLean.WilsonLoop.Core.BoxFrameCover
 public import CoreLean.WilsonLoop.Core.BoxFrameField
 public import CoreLean.WilsonLoop.Core.BoxFrames
 public import CoreLean.WilsonLoop.Core.BoxFreeBonds
 public import CoreLean.WilsonLoop.Core.BoxGauge
 public import CoreLean.WilsonLoop.Core.BoxGaugeAt
 public import CoreLean.WilsonLoop.Core.BoxGaugeCovariance
+public import CoreLean.WilsonLoop.Core.BoxGaugeCube
 public import CoreLean.WilsonLoop.Core.BoxGaussianBounds
 public import CoreLean.WilsonLoop.Core.BoxGeneralLandau
 public import CoreLean.WilsonLoop.Core.BoxGradientLower

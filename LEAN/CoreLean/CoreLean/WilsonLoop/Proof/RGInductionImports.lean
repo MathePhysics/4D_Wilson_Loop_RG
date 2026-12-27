@@ -16,11 +16,13 @@ public import CoreLean.WilsonLoop.Core.BoundaryFieldSecond
 public import CoreLean.WilsonLoop.Core.BoundaryFieldThird
 public import CoreLean.WilsonLoop.Core.BoxDenominatorExtension
 public import CoreLean.WilsonLoop.Core.BoxFirstOrderComparison
+public import CoreLean.WilsonLoop.Core.BoxFrameCover
 public import CoreLean.WilsonLoop.Core.BoxFrameField
 public import CoreLean.WilsonLoop.Core.BoxFrames
 public import CoreLean.WilsonLoop.Core.BoxGaugeCovariance
 public import CoreLean.WilsonLoop.Core.BoxGaugeAt
 public import CoreLean.WilsonLoop.Core.BoxGaugeCovariance
+public import CoreLean.WilsonLoop.Core.BoxGaugeCube
 public import CoreLean.WilsonLoop.Core.BoxGeneralLandau
 public import CoreLean.WilsonLoop.Core.BoxPairCentreExists
 public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
