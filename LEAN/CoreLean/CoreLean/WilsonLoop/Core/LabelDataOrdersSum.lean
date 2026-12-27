@@ -12,6 +12,8 @@ public import CoreLean.WilsonLoop.Core.LabelDataOrdersJacobian
 ## Main definitions
 
 * `ThresholdData.stageLogThreshold` fixes how small `γ` must be for the two scale comparisons.
+* `Label.IsSmallOld.IsBoundedStageFamily` collects the bounds at the real centre and the
+  hypotheses on the outer field for a single stage.
 * `Label.IsSmallOld.pairStageLogJacobian` and `Label.IsSmallOld.pairStageGaugeAction`
   evaluate the two varying terms at the data of one stage.
 
@@ -106,7 +108,8 @@ theorem exists_stageLogThreshold (r ν p : ℝ) (hr : 2 ≤ r) :
   exact ⟨max Y Z, hY.trans (le_max_left ..), fun x hx ↦
     ⟨hlog x (le_trans (le_max_left ..) hx), hZ x (le_trans (le_max_right ..) hx)⟩⟩
 
-/-- A threshold for `log γ⁻²` depending only on the exponents of `def:admissible`. -/
+/-- A threshold for `log γ⁻²` depending only on the exponents of `def:admissible`.
+Only its specification in `exists_stageLogThreshold` is used. -/
 def ThresholdData.stageLogThreshold (D : ThresholdData) : ℝ :=
   (exists_stageLogThreshold D.r D.ν D.p₁ D.two_le_r).choose
 
@@ -233,6 +236,63 @@ def pairStageGaugeAction (V : ComplexData N C.toScales) (m : Fin P.depth) : ℂ 
 variable {hX hL 𝔫 Z B} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {W : E → ComplexData N C.toScales} {R ρ : ℝ} {b : ℕ → ℝ}
 
+/-- **One stage at fixed real coordinates** (Core, `cor:label-data-orders`(iii)).
+The two centre bounds use the plaquettes of `lem:label-data-real`(ii), the axial gauge and
+`prop:unit-linearising`(iv). The remaining fields are the conclusions of
+`lem:label-data-complex` used on the outer ball at this stage. -/
+structure IsBoundedStageFamily (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+    (Z : ℓ.RealCentre P X 𝔫.cubeTest.hG) (B : ℓ.StageCoordinates P X 𝔫.cubeTest.hG)
+    (W : E → ComplexData N C.toScales) (R b : ℝ) (m : Fin P.depth) : Prop where
+  /-- Trivial mean transports and the bound on the internal bonds. -/
+  gaugeFixing : hX.IsGaugeFixingCentre hL 𝔫 Z (hX.isActive.oldOrder_add_lt m.2)
+  /-- The real data on the two blocks of each coarse bond. -/
+  nearTrivial : ∀ c ∈ ℓ.stageCoarseBonds P X (P.oldOrder n + m) (hX.isActive.oldOrder_add_lt m.2),
+    IsRealNearTrivial C.L G (((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex
+      (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt (hX.isActive.oldOrder_add_lt m.2))) c
+      (unitNearRadius 𝔫.cubeTest.r C.L)
+  /-- The recursion is defined on the ball. -/
+  defined : ∀ p ∈ ball 0 R, hX.IsLabelDataDefined hL 𝔫 Z (W p) B.toForms
+  /-- The move on the layer of the stage has size at most `b`. -/
+  isMoveOn : ∀ p ∈ ball 0 R,
+    G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m)
+      ((hX.isActive.oldOrder_add_lt m.2).trans_le ℓ.ord_le).le)
+      ((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex (P.oldOrder n + m)) b
+      (hX.pairLabelData hL 𝔫 Z (W p) B.toForms m (P.oldOrder n + m))
+  /-- Holomorphy on the same layer. -/
+  analyticAt : ∀ p ∈ ball 0 R, ∀ d ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m)
+    ((hX.isActive.oldOrder_add_lt m.2).trans_le ℓ.ord_le).le,
+    AnalyticAt ℂ (fun q ↦ (hX.pairLabelData hL 𝔫 Z (W q) B.toForms m (P.oldOrder n + m)
+      d.1 d.2 : Matrix (Fin N) (Fin N) ℂ)) p
+
+namespace IsBoundedStageFamily
+
+variable {m : Fin P.depth} {t : ℝ} (h : hX.IsBoundedStageFamily hL 𝔫 Z B W R t m) {u : E}
+
+include h
+
+/-- The change of the logarithm of the Jacobian at stage `m` (`cor:label-data-orders`(iii)). -/
+theorem norm_pairStageLogJacobian_sub_le
+    (ht : t + unitNearRadius 𝔫.cubeTest.r C.L < jacobianHoloRadius 𝔫.cubeTest.r C.L)
+    (hR : 0 < R) (hu : ‖u‖ ≤ ρ) (hρ : ρ ≤ R / 4) :
+    ‖hX.pairStageLogJacobian hL 𝔫 Z B (W u) m - hX.pairStageLogJacobian hL 𝔫 Z B (W 0) m‖ ≤
+      #(ℓ.stageCoarseBonds P X (P.oldOrder n + m) (hX.isActive.oldOrder_add_lt m.2)) *
+        ((16 / 3) * finrank ℝ (LieSpace 𝔫.cubeTest.hG) * ρ / R) :=
+  norm_logFluctJacobianAt_sub_le _ ht h.nearTrivial h.isMoveOn h.analyticAt hR hu hρ _
+
+/-- The change of the gauge action at stage `m` (`cor:label-data-orders`(iii)). -/
+theorem norm_pairStageGaugeAction_sub_le {δ : ℝ} (hR : 0 < R)
+    (ht : t ≤ blockTransportRadius C.L / 16)
+    (hA : ‖B.toForms m (hX.isActive.oldOrder_add_lt m.2)‖ ≤ δ)
+    (hδ : δ ≤ blockTransportRadius C.L / 256) (hu : ‖u‖ ≤ ρ) (hρ : ρ ≤ R / 4) :
+    ‖hX.pairStageGaugeAction hL 𝔫 Z B (W u) m - hX.pairStageGaugeAction hL 𝔫 Z B (W 0) m‖ ≤
+      4 * (8 / blockTransportRadius C.L) ^ 2 *
+        #(ℓ.stageGaugePoints P X (P.oldOrder n + m) (hX.isActive.oldOrder_add_lt m.2)) *
+        (C.L : ℝ) ^ 4 * (𝔫.g (P.oldOrder n + m) ^ 2)⁻¹ * δ ^ 2 * ρ / R :=
+  norm_complexGaugeFixing_pairLabelData_sub_le _ hR ht hA hδ h.gaugeFixing h.defined
+    h.isMoveOn h.analyticAt hu hρ
+
+end IsBoundedStageFamily
+
 /-- **Core `cor:label-data-orders`(iii), summed over the stages.** The terms in
 `def:left-behind`(K6) which vary with the outer field are the logarithm of the Jacobian
 and the negative gauge action. Here `B` denotes the real scaled coordinates `g_j B_j`.
@@ -247,19 +307,7 @@ theorem norm_sum_pairStage_sub_le
       jacobianHoloRadius 𝔫.cubeTest.r C.L)
     (hA : ∀ m hm, ‖B.toForms m hm‖ ≤ s.δ' D (P.oldOrder n + m))
     (hδ : ∀ j, P.oldOrder n ≤ j → j < n → s.δ' D j ≤ blockTransportRadius C.L / 256)
-    (hZ : ∀ m (hm : P.oldOrder n + m < n), hX.IsGaugeFixingCentre hL 𝔫 Z hm)
-    (ht : ∀ m hm, ∀ c ∈ ℓ.stageCoarseBonds P X (P.oldOrder n + m) hm,
-      IsRealNearTrivial C.L G (((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex
-        (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm)) c (unitNearRadius 𝔫.cubeTest.r C.L))
-    (hd : ∀ p ∈ ball 0 R, hX.IsLabelDataDefined hL 𝔫 Z (W p) B.toForms)
-    (hmv : ∀ m (hm : P.oldOrder n + m < n), ∀ p ∈ ball 0 R,
-      G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le)
-        ((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex (P.oldOrder n + m)) (b m)
-        (hX.pairLabelData hL 𝔫 Z (W p) B.toForms m (P.oldOrder n + m)))
-    (han : ∀ m (hm : P.oldOrder n + m < n), ∀ p ∈ ball 0 R,
-      ∀ d ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le,
-      AnalyticAt ℂ (fun q ↦ (hX.pairLabelData hL 𝔫 Z (W q) B.toForms m (P.oldOrder n + m)
-        d.1 d.2 : Matrix (Fin N) (Fin N) ℂ)) p)
+    (hstage : ∀ m : Fin P.depth, hX.IsBoundedStageFamily hL 𝔫 Z B W R (b m) m)
     {u : E} (hu : ‖u‖ ≤ ρ) (hρ : ρ ≤ R / 4) :
     ‖(∑ m : Fin P.depth, (hX.pairStageLogJacobian hL 𝔫 Z B (W u) m -
         hX.pairStageGaugeAction hL 𝔫 Z B (W u) m)) -
@@ -287,10 +335,9 @@ theorem norm_sum_pairStage_sub_le
     rw [← hg _ hlo hm] at hscale
     rw [sub_sub_sub_comm]
     refine (norm_sub_le ..).trans ((add_le_add
-      (norm_logFluctJacobianAt_sub_le hm (hj m m.2) (ht m hm) (hmv m hm) (han m hm)
-        hR hu hρ (B m hm))
-      (norm_complexGaugeFixing_pairLabelData_sub_le hm hR (hb m m.2) (hA m hm) (hδ _ hlo hm)
-        (hZ m hm) hd (hmv m hm) (han m hm) hu hρ)).trans ?_)
+      ((hstage m).norm_pairStageLogJacobian_sub_le (hj m m.2) hR hu hρ)
+      ((hstage m).norm_pairStageGaugeAction_sub_le hR (hb m m.2) (hA m hm) (hδ _ hlo hm)
+        hu hρ)).trans ?_)
     exact stage_change_le (by positivity) (by positivity) ((norm_nonneg _).trans hu) hR
       (by unfold V; exact_mod_cast hp) (by unfold V; exact_mod_cast hq) hscale
   · rw [sum_const, nsmul_eq_mul, card_univ, Fintype.card_fin]
