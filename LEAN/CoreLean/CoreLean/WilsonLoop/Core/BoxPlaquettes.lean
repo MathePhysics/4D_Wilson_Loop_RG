@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BoxAverages
 public import CoreLean.WilsonLoop.Core.BoxGeneralLandau
 public import CoreLean.WilsonLoop.Core.BoxTests
+public import CoreLean.WilsonLoop.Core.CubeSystemMargins
 public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
 public import CoreLean.WilsonLoop.Core.NormalisedWeight
 public import CoreLean.WilsonLoop.Core.StepInnerOuter
@@ -100,9 +101,7 @@ theorem cubeSupport_four_subset {eMc M₁ : ℕ} {heMc : eMc ≤ C.mT} (hM₁ : 
   -- `(L + 5) M₂ ≤ L² M₂ ≤ M`
   have hr : (C.L + 5) * m ≤ C.M * C.R n * C.L ^ n := by
     have h3 := C.three_le_L
-    have h₁ : C.L ^ 2 * C.M₂ ≤ C.M := by
-      rw [CubeSystem.M₂, CubeSystem.M, ← pow_add]
-      exact Nat.pow_le_pow_right C.L_pos (by have := C.eM₂_add_two_le; omega)
+    have h₁ := C.L_sq_mul_M₂_le_M
     calc (C.L + 5) * m ≤ C.L ^ 2 * m := Nat.mul_le_mul_right _ (by nlinarith)
       _ = C.L ^ 2 * C.M₂ * C.R n * C.L ^ n := by rw [hm]; ring
       _ ≤ _ := by gcongr
@@ -140,9 +139,7 @@ theorem disjoint_cubeSupport_four_treatedBox {z : Site C.size}
     (hX.treatedBox_subset_oldNbhd hyΛ) z (mem_compl.2 fun h ↦ ?_)
   · rw [Nat.sub_add_cancel hX.one_le] at hd
     have h₂ := dinf_le_of_mem_cubeSupport_four hy
-    have h₁ : C.L ^ 2 * C.M₂ ≤ C.M := by
-      rw [CubeSystem.M₂, CubeSystem.M, ← pow_add]
-      exact Nat.pow_le_pow_right C.L_pos (by have := C.eM₂_add_two_le; omega)
+    have h₁ := C.L_sq_mul_M₂_le_M
     have h3 := C.three_le_L
     have h₃ : (C.L + 4) * (C.M₂ * C.R n * C.L ^ n) ≤ C.M * C.R n * C.L ^ n := by
       calc (C.L + 4) * (C.M₂ * C.R n * C.L ^ n) ≤ C.L ^ 2 * (C.M₂ * C.R n * C.L ^ n) :=

@@ -494,6 +494,7 @@ public import CoreLean.WilsonLoop.Core.CubeLayers
 public import CoreLean.WilsonLoop.Core.CubeParameters
 public import CoreLean.WilsonLoop.Core.CubeProblem
 public import CoreLean.WilsonLoop.Core.CubeSupportParent
+public import CoreLean.WilsonLoop.Core.CubeSystemMargins
 public import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
 public import CoreLean.WilsonLoop.Core.CubeSystemSides
 public import CoreLean.WilsonLoop.Core.CubeTest
