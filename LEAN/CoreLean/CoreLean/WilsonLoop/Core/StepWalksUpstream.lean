@@ -32,7 +32,8 @@ family given at numbers chosen by upstream serves all numbers below them.
 
 ## Main statements
 
-* `IsWalkStep.walkBlock_le_walkR`, `IsWalkStep.le_walkR`, `IsWalkStep.le_walkRM`,
+* `IsWalkStep.walkBlock_le_walkR`, `IsWalkStep.two_mul_L_le_walkR`,
+  `IsWalkStep.twentyTwo_mul_pow_lt`, `IsWalkStep.le_walkR`, `IsWalkStep.le_walkRM`,
   `IsWalkStep.four_mul_hS_add_four_le_nn`, `IsWalkStep.exists_walkSetting`: upstream's hypotheses
   on the walk sequence of a step.
 * `WalkFamilies.qY_subset_of_le`, `WalkFamilies.qGam_subset_of_le`,
@@ -269,6 +270,23 @@ theorem walkBlock_le_walkR (h : IsWalkStep L mw ϱ Rw S n) :
   change _ ≤ S.R * S.L ^ (S.mM - mw)
   rw [h.L_eq]
   exact Nat.mul_le_mul h.le_R h.walkBlock_le_pow_sub
+
+/-- **`2L ≤ R M/M_w`** (upstream's hypothesis `2 S.L ≤ R_T` of the walks, e.g. of
+`WalkFamilies.gaugeY_Y`): the separation of the walk sequence of a step is at least
+`27(20 + 2R_W)L ≥ 2L` (`walkBlock_le_walkR`). -/
+theorem two_mul_L_le_walkR (h : IsWalkStep L mw ϱ Rw S n) :
+    2 * S.L ≤ (retainedBaseReblock (oldSeq S n) mw hmw hC).R := by
+  have := h.walkBlock_le_walkR hmw hC
+  rw [h.L_eq]
+  nlinarith
+
+/-- **`22 M_w < M`** (upstream's hypothesis `22 L^{m_w} < L^{m_M}` of the walks, e.g. of
+`WalkFamilies.gaugeY_Y`): `M ≥ (20 + 2R_W)L M_w` with `R_W = 200L`. -/
+theorem twentyTwo_mul_pow_lt (h : IsWalkStep L mw ϱ Rw S n) : 22 * S.L ^ mw < S.L ^ S.mM := by
+  have hL := h.three_le_L
+  have h22 : 22 < (20 + 2 * (200 * L)) * L := by nlinarith
+  rw [h.L_eq]
+  exact (Nat.mul_lt_mul_of_pos_right h22 (pow_pos (by omega) mw)).trans_le h.walkBlock_le
 
 /-- **The separation of the walk sequence is at least `R_w`.** -/
 theorem le_walkR (h : IsWalkStep L mw ϱ Rw S n) :

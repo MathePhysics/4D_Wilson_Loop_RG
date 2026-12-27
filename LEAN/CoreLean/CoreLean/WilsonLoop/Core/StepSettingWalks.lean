@@ -21,7 +21,8 @@ and its quadruple is admissible on the torus.
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isWalkStep_reblock`: the setting of a step with
   `M ≥ L·M_walk` makes the sequence regarded with the block size `M/L` a walk step.
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.regularField_stepBackground_reblock`: the
-  background of the step is regular with the constant `B₃ ε₁` on every reblocked sequence.
+  background of the step is regular with the constant `max(B₃, 0) ε₁` on every reblocked
+  sequence.
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.walkConfig_admissible_stepBackground_reblock`:
   Core `lem:background-admissible` at the background of the step: the background is small for the
   walks of the reblocked sequence and its quadruple `(U, 0, 0, J(U))` is admissible on the torus.
@@ -138,28 +139,34 @@ theorem ten_mul_pow_lt_reblock (D : DomainSeq S e he R) (hL : 10 < S.L) (he1 : 1
         (D.reblock (e - 1) (Nat.sub_le e 1)).toSeqDom.mT :=
   SeqDom.ten_mul_pow_lt_pow_mT_of_lt _ hL (by change e - 1 < S.mT; omega)
 
-/-- **The background of a step is regular on every reblocked sequence** (Core `thm:minimiser`(i):
-`U_{n+1} ∈ 𝔘(B₃ ε₁)`, and the remark after it): reblocking keeps the domains, so this is
-`IsStepSetting.regularField_stepBackground`. -/
-theorem IsStepSetting.regularField_stepBackground_reblock
-    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hB₃ : 0 ≤ B₃)
-    (hε₁ : ε₁ ≤ a₁v) (𝔱 : TransportRule G S) {m : ℕ} (hm : m ≤ e) :
+/-- **The background of a step is regular on every reblocked sequence, for all numbers** (Core
+`thm:minimiser`(i): `U_{n+1} ∈ 𝔘(B₃ ε₁)`, and the remark after it): in the setting of a step with
+`L ≤ M_c`, for every transport rule, the background is regular with the constant
+`max(B₃, 0) ε₁` on every reblocked sequence.  Reblocking keeps the domains, so this is
+`IsStepSetting.mem_regularFields_max_stepBackgroundField` (`restrict_univ_mem_regularFields_iff`);
+for `B₃ ≥ 0` and `ε₁ ≤ a^v_1` it is `IsStepSetting.regularField_stepBackground`. -/
+theorem IsStepSetting.regularField_stepBackground_reblock [NeZero N]
+    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc)
+    (𝔱 : TransportRule G S) {m : ℕ} (hm : m ≤ e) :
     RegularField (D.reblock m hm).toSeqDom hG
-      ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast (D.reblock m hm).size_eq_N0) (B₃ * ε₁) :=
-  hset.regularField_stepBackground hLMc hB₃ hε₁ 𝔱
+      ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast (D.reblock m hm).size_eq_N0)
+      (max B₃ 0 * ε₁) :=
+  (restrict_univ_mem_regularFields_iff hG hset.max_mul_nonneg _).1
+    (hset.mem_regularFields_max_stepBackgroundField hLMc 𝔱)
 
 /-- **The background of a step is admissible for the walks** (Core `lem:background-admissible`,
 `eq:background-admissible`, at the background `U_{n+1}` of `thm:minimiser`): for constants of the
 walks with the threshold `c` of `LocalisationWalkConstants.AdmitsBackground`, in the setting of a
-step of the order `n < k` with `L ≤ M_c`, `0 ≤ B₃`, `ε₁ ≤ a^v_1`, `L·M_walk ≤ M`,
-`B₃ ε₁ ≤ c` and `L³ B₃ ε₁ < γ`, and for every transport rule: on the walk sequence `T` of the
-sequence regarded with the block size `M/L`, the background is small for the walks, and its
-quadruple `(U_{n+1}, 0, 0, J(U_{n+1}))` is admissible on the torus for `𝔔_X` with the radius `γ`. -/
-theorem IsStepSetting.walkConfig_admissible_stepBackground_reblock
+step of the order `n < k` with `L ≤ M_c`, `L·M_walk ≤ M`, `max(B₃, 0) ε₁ ≤ c` and
+`L³ max(B₃, 0) ε₁ < γ`, and for every transport rule: on the walk sequence `T` of the sequence
+regarded with the block size `M/L`, the background is small for the walks, and its quadruple
+`(U_{n+1}, 0, 0, J(U_{n+1}))` is admissible on the torus for `𝔔_X` with the radius `γ`.  For
+`B₃ ≥ 0` the number `max(B₃, 0) ε₁` is the Core's `B₃ ε₁`. -/
+theorem IsStepSetting.walkConfig_admissible_stepBackground_reblock [NeZero N]
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hL : S.L = L) (hn : n < S.k)
-    (hLMc : S.L ≤ Mc) (hB₃ : 0 ≤ B₃) (hε₁ : ε₁ ≤ a₁v) (𝔱 : TransportRule G S) {c : ℝ}
-    (ha : W.AdmitsBackground hG c) (hb : W.walkBlock * L ≤ L ^ e) (hc : B₃ * ε₁ ≤ c) {γ : ℝ}
-    (hγ : (L : ℝ) ^ 3 * (B₃ * ε₁) < γ) (hw : W.w ≤ e - 1) :
+    (hLMc : S.L ≤ Mc) (𝔱 : TransportRule G S) {c : ℝ}
+    (ha : W.AdmitsBackground hG c) (hb : W.walkBlock * L ≤ L ^ e) (hc : max B₃ 0 * ε₁ ≤ c)
+    {γ : ℝ} (hγ : (L : ℝ) ^ 3 * (max B₃ 0 * ε₁) < γ) (hw : W.w ≤ e - 1) :
     let A := (D.reblock (e - 1) (Nat.sub_le e 1)).toSeqDom
     let T := walkSeq A n W.w hw (retained_base_cells hw)
     let U := (D.stepBackground hr hG 𝔱 a₀v a₁v V).cast
@@ -174,8 +181,8 @@ theorem IsStepSetting.walkConfig_admissible_stepBackground_reblock
   have h10 : 10 * A.L ^ A.mM < A.L ^ A.mT :=
     D.ten_mul_pow_lt_reblock (hL ▸ lt_of_lt_of_le (by decide) W.hL)
       (by have := hs.add_two_le_mM; change _ ≤ e - 1 at this; omega)
-  exact ha hs h10 hw hM hR hD U (mul_nonneg hB₃ hset.nonneg) hc
-    (hset.regularField_stepBackground_reblock hLMc hB₃ hε₁ 𝔱 _) hγ
+  exact ha hs h10 hw hM hR hD U hset.max_mul_nonneg hc
+    (hset.regularField_stepBackground_reblock hLMc 𝔱 _) hγ
 
 end DomainSeq
 
