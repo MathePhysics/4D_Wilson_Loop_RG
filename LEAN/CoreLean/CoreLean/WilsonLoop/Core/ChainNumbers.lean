@@ -22,7 +22,10 @@ of the numbers; here they are chosen together.
 
 * `CoreLean.WilsonLoop.MinimiserConstants.eventually_isChainNumbers`: the joint choice, for all
   numbers of `thm:minimiser` beyond thresholds.
-* `CoreLean.WilsonLoop.MinimiserConstants.exists_isChainNumbers`: such numbers exist.
+* `CoreLean.WilsonLoop.MinimiserConstants.exists_isChainNumbers`: such numbers exist, with
+  `C'_d` above any given bound (`MinimiserConstants.exists_isChainNumbers_le_Cd'`).
+* `CoreLean.WilsonLoop.MinimiserConstants.thirty_mul_B₃_mul_le_a₀v`: with `15 N ≤ C'_d`, a constant
+  `ε` of regular data with `C'_dε ≤ a^v_1` satisfies `30 N B₃ε ≤ a^v_0`.
 
 ## Implementation notes
 
@@ -155,11 +158,14 @@ theorem eventually_isChainNumbers [ConnectedSpace G.carrier] (hr : G.IsLogRadius
     isStageFieldConstant := hstage.mono hc
     isLabelPairConstant := hlabel.mono hc }
 
-/-- **The numbers of the chain exist** (Core, `prop:chain-real`): for a connected `G`, `L ≥ 3` and
-every `c₀ > 0` there are numbers at which `thm:minimiser` and all the theorems of
-`MinimiserConstants.IsChainNumbers` hold, with the signs without which these theorems could be
-empty, and a radius `a > 0` with `HasExpansionFixedPoint`.  Where the numbers are shared with other
-results, use `MinimiserConstants.eventually_isChainNumbers`.
+/-- **The numbers of the chain exist, with a large `C'_d`** (Core, `prop:chain-real`): for a
+connected `G`, `L ≥ 3`, every `c₀ > 0` and every `t` there are numbers at which `thm:minimiser` and
+all the theorems of `MinimiserConstants.IsChainNumbers` hold, with the signs without which these
+theorems could be empty, a radius `a > 0` with `HasExpansionFixedPoint`, and `C'_d ≥ t`.  Where the
+numbers are shared with other results, use `MinimiserConstants.eventually_isChainNumbers`.
+
+The bound `t` serves conditions such as `30 N B₃ε ≤ a^v_0` for the regular centres of the chain
+(`MinimiserConstants.thirty_mul_B₃_mul_le_a₀v`, `t = 15 N`).
 
 **What this shows.**  The conditions on the numbers can be met together.  The setting of
 `thm:minimiser` for the tests then holds for every large block size `M_c`
@@ -167,19 +173,44 @@ results, use `MinimiserConstants.eventually_isChainNumbers`.
 as (H1) and (H3) ask (`MinimiserConstants.εStar_pos`,
 `MinimiserConstants.IsExpansionNumbers.exists_isSmall`).
 That there are fields with the hypotheses of the chain (`Label.RChoice.ChainHyp`) is not shown. -/
-theorem exists_isChainNumbers [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (hL : 3 ≤ L) {c₀ : ℝ} (hc₀ : 0 < c₀) :
+theorem exists_isChainNumbers_le_Cd' [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (hL : 3 ≤ L) {c₀ : ℝ} (hc₀ : 0 < c₀) (t : ℝ) :
     ∃ (K : MinimiserConstants G r L) (P : PropagatorNumbers L K.R₂) (Kd : BackgroundFieldNumbers)
       (Kc : CriticalExpansionNumbers) (c a : ℝ), K.IsMinimalOrbit hr hG ∧
-      K.IsChainNumbers hr hG P Kd Kc c₀ c ∧ 0 < a ∧ HasExpansionFixedPoint K hr hG P Kc a := by
+      K.IsChainNumbers hr hG P Kd Kc c₀ c ∧ 0 < a ∧ HasExpansionFixedPoint K hr hG P Kc a ∧
+      t ≤ Kd.Cd' := by
   obtain ⟨R₁, Kc, a, B₀, ha, -, h⟩ := eventually_isChainNumbers (G := G) hr hG hL
   have := orbitRegime_neBot hr hG hL
   obtain ⟨K, ⟨⟨P, hP⟩, hfix, c, hc, hK⟩, hKo⟩ := ((h c₀ hc₀).and eventually_isMinimalOrbit).exists
   obtain ⟨Cd', hCd'⟩ := hK 1 (max B₀ 0)
   obtain ⟨Kd, h₁, h₂, -, h₃⟩ :=
-    BackgroundFieldNumbers.exists_le_Cd' le_rfl (le_max_right B₀ 0) one_pos Cd'
-  exact ⟨K, P, Kd, Kc, c, a, hKo,
-    hCd' Kd h₁.le (h₂ ▸ le_max_left _ _) h₂.le h₃ P hP c hc le_rfl, ha, hfix P hP⟩
+    BackgroundFieldNumbers.exists_le_Cd' le_rfl (le_max_right B₀ 0) one_pos (max Cd' t)
+  exact ⟨K, P, Kd, Kc, c, a, hKo, hCd' Kd h₁.le (h₂ ▸ le_max_left _ _) h₂.le
+    ((le_max_left _ _).trans h₃) P hP c hc le_rfl, ha, hfix P hP, (le_max_right _ _).trans h₃⟩
+
+/-- **The numbers of the chain exist** (Core, `prop:chain-real`): `exists_isChainNumbers_le_Cd'`
+without a condition on `C'_d`. -/
+theorem exists_isChainNumbers [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (hL : 3 ≤ L) {c₀ : ℝ} (hc₀ : 0 < c₀) :
+    ∃ (K : MinimiserConstants G r L) (P : PropagatorNumbers L K.R₂) (Kd : BackgroundFieldNumbers)
+      (Kc : CriticalExpansionNumbers) (c a : ℝ), K.IsMinimalOrbit hr hG ∧
+      K.IsChainNumbers hr hG P Kd Kc c₀ c ∧ 0 < a ∧ HasExpansionFixedPoint K hr hG P Kc a := by
+  obtain ⟨K, P, Kd, Kc, c, a, h₁, h₂, h₃, h₄, -⟩ := exists_isChainNumbers_le_Cd' hr hG hL hc₀ 0
+  exact ⟨K, P, Kd, Kc, c, a, h₁, h₂, h₃, h₄⟩
+
+/-- **`30 N B₃ε ≤ a^v_0` for the constants of `thm:background-field`** (Core, `sec:constants`): if
+`C'_d ≥ 15 N`, it follows from `C'_dε ≤ a^v_1` and `2B₃a^v_1 ≤ a^v_0`.  It is the condition under
+which the continuation of a minimal configuration by a regular field has the bounds
+`eq:base-setting` (`exists_isCentreFor`). -/
+theorem thirty_mul_B₃_mul_le_a₀v (K : MinimiserConstants G r L) {Kd : BackgroundFieldNumbers}
+    (hCd' : 15 * N ≤ Kd.Cd') {ε : ℝ} (hε : 0 ≤ ε) (h : Kd.Cd' * ε ≤ K.a₁v) :
+    30 * N * K.B₃ * ε ≤ K.a₀v := by
+  have hB₃ : 0 ≤ K.B₃ := zero_le_one.trans K.one_le_B₃
+  calc 30 * N * K.B₃ * ε = 2 * K.B₃ * (15 * N * ε) := by ring
+    _ ≤ 2 * K.B₃ * K.a₁v := by
+      gcongr
+      exact (mul_le_mul_of_nonneg_right hCd' hε).trans h
+    _ ≤ K.a₀v := K.two_mul_B₃_mul_a₁v_le
 
 end MinimiserConstants
 

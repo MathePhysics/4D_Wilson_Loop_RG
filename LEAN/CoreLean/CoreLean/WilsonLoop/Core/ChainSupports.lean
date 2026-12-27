@@ -154,19 +154,27 @@ theorem chainNewSeq_Ω_one (hn : 1 ≤ n) :
     (h𝒳.chainNewSeq hL).Ω 1 = ℓ.Ω 1 ∪ ℓ.treatedRegion 𝒳 := by
   rw [chainNewSeq_Ω, chainNewΩ, ite_eq_left_of_eq_true _ _ (eq_true hn), h𝒳.chainOldΩ_one]
 
-/-- **The part of `𝒵` outside `𝒲₂` lies in `Ω_1`** (Core, `def:treated-components`(iii) and
+/-- **The part of `𝒵` outside `Ω_1` lies in `𝒲₀`** (Core, `def:treated-components`(iii) and
 `def:label`): a site of a treated component `X` outside `Ω_1` lies in `Z_1 ⊂ Z_h`
-(`Λ_1 ⊂ Ω_1`, `h ≥ 1`), hence in `Z_h ∩ X ⊂ W_h ⊂ W_h^{∼2}`. -/
-theorem treatedRegion_inter_chainOuterRegion_subset :
-    ℓ.treatedRegion 𝒳 ∩ ℓ.chainOuterRegion P 𝒳 ⊆ ℓ.Ω 1 := fun x hx ↦ by
-  obtain ⟨hxZ, hxY⟩ := mem_inter.1 hx
+(`Λ_1 ⊂ Ω_1`, `h ≥ 1`), hence in `Z_h ∩ X ⊂ W_h`. -/
+theorem treatedRegion_sdiff_Ω_one_subset :
+    ℓ.treatedRegion 𝒳 \ ℓ.Ω 1 ⊆ ℓ.chainNbhd P 𝒳 0 := fun x hx ↦ by
+  obtain ⟨hxZ, hΩ⟩ := mem_sdiff.1 hx
   obtain ⟨X, hX, hxX⟩ := mem_treatedRegion.1 hxZ
-  by_contra hΩ
   have hZ : x ∈ ℓ.Z (P.oldOrder n) :=
     ℓ.Z_mono (h𝒳 X hX).isActive.one_le_oldOrder
       (ℓ.compl_Ω_subset_Z 1 (mem_compl.2 hΩ))
-  refine mem_compl.1 hxY (mem_chainNbhd.2 ⟨X, hX, oldNbhd_mono (Nat.zero_le 2) ?_⟩)
-  exact inter_Z_subset_oldNbhd (h𝒳 X hX).oldOrder_lt 0 (mem_inter.2 ⟨hZ, hxX⟩)
+  exact mem_chainNbhd.2
+    ⟨X, hX, inter_Z_subset_oldNbhd (h𝒳 X hX).oldOrder_lt 0 (mem_inter.2 ⟨hZ, hxX⟩)⟩
+
+/-- **The part of `𝒵` outside `𝒲₂` lies in `Ω_1`** (Core, `def:treated-components`(iii) and
+`def:label`), as the part outside `Ω_1` lies in `𝒲₀` (`treatedRegion_sdiff_Ω_one_subset`). -/
+theorem treatedRegion_inter_chainOuterRegion_subset :
+    ℓ.treatedRegion 𝒳 ∩ ℓ.chainOuterRegion P 𝒳 ⊆ ℓ.Ω 1 := fun x hx ↦ by
+  obtain ⟨hxZ, hxY⟩ := mem_inter.1 hx
+  by_contra hΩ
+  exact mem_compl.1 hxY (chainNbhd_mono (Nat.zero_le 2)
+    (h𝒳.treatedRegion_sdiff_Ω_one_subset (mem_sdiff.2 ⟨hxZ, hΩ⟩)))
 
 /-- **The sites near `𝒵` lie in `𝒵` or in `Λ_n`** (Core, the proof of `lem:component-hypotheses`:
 "the points of the complement of `X` near `X` lie in `Λ_n ⊂ Ω_n`"): a treated component has the
