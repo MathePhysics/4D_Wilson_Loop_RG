@@ -125,6 +125,7 @@ public import CoreLean.WilsonLoop.Core.ComplexGaussian
 public import CoreLean.WilsonLoop.Core.ComponentForm
 public import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra
 public import CoreLean.WilsonLoop.Core.CompressedDrazin
+public import CoreLean.WilsonLoop.Core.CompressedInverseCoercive
 public import CoreLean.WilsonLoop.Core.CompressedInverseConj
 public import CoreLean.WilsonLoop.Core.CompressedInverseRetract
 public import CoreLean.WilsonLoop.Core.ConditionedActivities
@@ -189,6 +190,7 @@ public import CoreLean.WilsonLoop.Core.DeterminantPolymers
 public import CoreLean.WilsonLoop.Core.DeterminingSet
 public import CoreLean.WilsonLoop.Core.DeterminingSetBridge
 public import CoreLean.WilsonLoop.Core.DeviationTest
+public import CoreLean.WilsonLoop.Core.DifferencesOneMap
 public import CoreLean.WilsonLoop.Core.DirichletTorus
 public import CoreLean.WilsonLoop.Core.DivergenceForm
 public import CoreLean.WilsonLoop.Core.DomainSum
@@ -567,6 +569,7 @@ public import CoreLean.WilsonLoop.Core.SequenceMeanTransports
 public import CoreLean.WilsonLoop.Core.SequenceNorms
 public import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
 public import CoreLean.WilsonLoop.Core.SequenceOperatorsDilation
+public import CoreLean.WilsonLoop.Core.SequenceOperatorsStar
 public import CoreLean.WilsonLoop.Core.SequenceSupport
 public import CoreLean.WilsonLoop.Core.SequenceTorusBridge
 public import CoreLean.WilsonLoop.Core.SequenceTranslation
@@ -757,6 +760,7 @@ public import CoreLean.WilsonLoop.Core.WalkTermFamily
 public import CoreLean.WilsonLoop.Core.WallConnectedSets
 public import CoreLean.WilsonLoop.Core.WallGraph
 public import CoreLean.WilsonLoop.Core.WeightedAction
+public import CoreLean.WilsonLoop.Core.WeightedPairingStar
 public import CoreLean.WilsonLoop.Core.WeightedPotentials
 public import CoreLean.WilsonLoop.Core.WindowCosetTerm
 public import CoreLean.WilsonLoop.Core.WindowIdentity
