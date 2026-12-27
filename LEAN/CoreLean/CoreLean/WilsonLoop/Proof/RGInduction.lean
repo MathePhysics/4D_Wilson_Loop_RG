@@ -241,6 +241,9 @@ theorem exists_eventually_hasStoppingTermEstimates_of_hasDensities (G : GaugeGro
   -- `γ` in `ExistsWLConstruction`) is the one given there.
   have _ := @ConstructionConstants.zpow_γsharp_le_stoppingCouplingInvSq_tube
   have _ := @DressedLoopForm.IsDressed.norm_interaction_le.{0}
+  -- Item 1: the bound of the corner coefficient of a gas, from which `ζ` is formed ([WL]
+  -- `lem:coefficients`(ii)); the line coefficients are recorded below.
+  have _ := @ClusterGas.norm_cornerCoeff_le.{0, 0, 0, 0}
   -- Item 6: the labelled terms of `ϱ_{K'}` form an expansion of a measure into terms, whose
   -- weights sum to one and whose expectation is the convex combination of the term expectations
   -- ([WL] `thm:stopping-identity`).  The labelled terms at the stopping step of the run of a
@@ -283,6 +286,7 @@ theorem exists_eventually_hasStoppingTermEstimates_of_hasDensities (G : GaugeGro
   have _ := @ParameterConstants.TubeSetting.crossTotal_le_of_one_le
   -- lem:cross-total for a dressed loop of the class with bounds of the form of eq:cross-bound
   have _ := @DressedLoopForm.IsDressed.tsum_cross_le_of_crossBound_le.{0}
+  have _ := @DressedLoopForm.IsDressed.norm_value_le.{0} -- eq:family-sum
   -- Item 7: the history volumes and the attached weights of the components are defined from the
   -- labels of the terms, and `1 ≤ ω_A(X) ≤ e^{C_w P(X)}` follows from `C_{A,n} ≤ C_w L⁴ (M R_n)⁴`
   -- (eq:attached-weight, the end of the proof of lem:term-bound), so that `TermBound` keeps only
