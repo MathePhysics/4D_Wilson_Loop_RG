@@ -85,14 +85,12 @@ namespace WilsonLoop
 variable {N : ℕ}
 
 /-- The spacing grows by at most the factor `L` from the index `i - 1` to `i`: `a_i = L a_{i-1}` for
-`i ≥ 1`, and `a_0 ≤ L a_0`. -/
+`i ≥ 1` (`Scales.spacing_succ`), and `a_0 ≤ L a_0`. -/
 theorem Scales.spacing_le_mul_spacing_sub_one (S : Scales) (i : ℕ) :
     S.spacing i ≤ S.L * S.spacing (i - 1) := by
   rcases i with _ | i
   · exact le_mul_of_one_le_left (S.spacing_pos 0).le (Nat.one_le_cast.2 S.L_pos)
-  · rw [Nat.add_sub_cancel, Scales.spacing, Scales.spacing,
-      show ((i + 1 : ℕ) : ℤ) - S.k = 1 + ((i : ℤ) - S.k) by push_cast; ring,
-      zpow_add₀ (Nat.cast_ne_zero.2 S.L_pos.ne'), zpow_one]
+  · exact (S.spacing_succ i).le
 
 namespace DomainSeq
 
@@ -197,8 +195,10 @@ variable {G : GaugeGroup N} {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e
 (Core, the proof of `lem:stage-action`, "The regularity"): a plaquette or a bond of the domain of
 the index `i` of `D'` is one of the domain of the index `i - 1` of `D`, where the bounds of
 `def:regular-fields`(i) are `α (a₀/a_{i-1})² ≤ L² α (a₀/a_i)²` and
-`α a_{i-1}^{-3} ≤ L³ α a_i^{-3}`. -/
-theorem regularFields_subset_of_Ω_subset_sub_one (hΩ : ∀ i, D'.Ω i ⊆ D.Ω (i - 1)) (hα : 0 ≤ α) :
+`α a_{i-1}^{-3} ≤ L³ α a_i^{-3}`.  It is `regularFields_subset_of_Ω_subset` one index
+lower. -/
+theorem DomainSeq.regularFields_subset_of_Ω_subset_sub_one (hΩ : ∀ i, D'.Ω i ⊆ D.Ω (i - 1))
+    (hα : 0 ≤ α) :
     regularFields D W hG α ⊆ regularFields D' W hG (S.L ^ 3 * α) := by
   have hL : (1 : ℝ) ≤ S.L := Nat.one_le_cast.2 S.L_pos
   -- `1/a_{i-1} ≤ L/a_i`
@@ -366,6 +366,8 @@ def stageLocalSeqOn (Y : Finset (Site C.size)) (m : ℕ) :
   (hX.stageSeq hL m).localisedSeq 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁ Y 𝔫.cubeTest.heMc 𝔫.eMc_le_eM
     le_rfl n ℓ.ord_le
 
+/-- At `Y = X` the localised sequence is that of `U^{(m)}_{n,X}`. -/
+@[simp]
 theorem stageLocalSeqOn_unionSites (m : ℕ) :
     hX.stageLocalSeqOn hL 𝔫 ((C.pi n ℓ.ord_le).unionSites X) m = hX.stageLocalSeq hL 𝔫 m :=
   rfl
@@ -375,10 +377,6 @@ theorem isGrowthAt_stageLocalSeqOn (Y : Finset (Site C.size)) (m : ℕ) :
     (hX.stageLocalSeqOn hL 𝔫 Y m).IsGrowthAt (hX.stageLocalSeqOn hL 𝔫 Y (m + 1))
       (P.oldOrder n + m) :=
   (hX.isGrowthAt_stageSeq hL m).localisedSeq _ _
-
-/-- `2L ≤ 27 M_c` for the localised sequences: `M_c ≥ L`. -/
-theorem two_mul_L_le_stageLocalSeqOn : 2 * C.L ≤ 27 * C.L ^ 𝔫.cubeTest.eMc :=
-  (Nat.mul_le_mul (by norm_num) (Nat.le_self_pow (by have := 𝔫.one_le_eMc; omega) _))
 
 /-- **The new bonds of a stage are those of `𝖼(D_j)`** (Core, the proof of `lem:stage-action`, "The
 averages": "the other bonds are those of `𝖼(D_j)`, in the layer `j + 1`"): a bond of the layer
@@ -459,7 +457,7 @@ theorem action_le_of_stage {m : ℕ} (hm : P.oldOrder n + m < n) {Y : Finset (Si
     (hUV : U ∈ fieldsWithData hr (hX.stageLocalSeqOn hL 𝔫 Y m) Y V)
     (hU' : IsMinimal hr (hX.stageLocalSeqOn hL 𝔫 Y (m + 1)) Y hG a₀v V' U') :
     U'.action ≤ U.action :=
-  (hX.isGrowthAt_stageLocalSeqOn hL 𝔫 Y m).action_le (two_mul_L_le_stageLocalSeqOn 𝔫)
+  (hX.isGrowthAt_stageLocalSeqOn hL 𝔫 Y m).action_le 𝔫.two_mul_L_le_mul_pow_eMc
     (hm.trans_le ℓ.ord_le) hY hY' (fun i hi b hb hb' h₁ h₂ ↦ (hV i hi b hb hb' h₁ h₂).symm)
     (fun c hc hc' _ _ ↦
       (havg c (hX.mem_stageCoarseBonds_of_mem_layerBonds hL 𝔫 hm hXY hc hc')).symm)
@@ -480,7 +478,13 @@ the data of `U^{(m)}_{n,X}` and of `U^{(m+1)}_{n,X}` agree, for `h + m + 1 < n`.
 layers of both unlocalised sequences they are `V^{(m)} = V^{(m+1)}` (the bonds of `𝖼(D_j)` are not
 bonds of the `m`-th); on a bond of neither, the averages of the straight extension of the field of
 the scale `n`, which the stage does not change; and a bond of the layers of both localised sequences
-is not a bond of one unlocalised sequence only, `D_j` lying in `Ω_{j+1}(X)`. -/
+is not a bond of one unlocalised sequence only, `D_j` lying in `Ω_{j+1}(X)`.
+
+The last stage `j = h + m = n - 1` is excluded: there the stage changes the data `V_n` of the top
+scale on `𝖼(D_{n-1})`, and the data of the localised sequences off their layers are averages of
+the straight extension of `V_n` (`stageLocalData`), so that their agreement would need the locality
+of these averages (`D_{n-1}` lying far from the complement of `X`).  `lem:stage-test-action` uses
+the stages `m < N - 1` only, and the general `action_le_of_stage` covers every stage. -/
 theorem stageLocalData_stageData_succ {m : ℕ} (hm : P.oldOrder n + m + 1 < n)
     (V : Data G C.toScales) {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)}
     (hb : b ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds i hi)
@@ -563,10 +567,9 @@ theorem stepAverage_stageLocalData {m : ℕ} (hm : P.oldOrder n + m < n) (V : Da
   rw [hX.stageLocalData_of_mem hL 𝔫 hj hc.1, stageData_succ hm, stageNext_of_mem]
   · refine stepAverage_apply_congr_of_mem_bondsWithin hr hj (C.isUnion_bondCells hj c)
       (fun b hb ↦ hX.stageLocalData_of_mem hL 𝔫 _ ((hX.isGrowthAt_stageSeq hL m)
-        |>.mem_layerBonds_of_mem_bondsWithin ?_ hj hc.1 hc.2 hb)) (Scales.mem_bondsWithin.2
-          ⟨C.centre_mem_bondCells_left hj c, C.centre_mem_bondCells_right hj c⟩)
-    exact Nat.mul_le_mul (by norm_num)
-      (Nat.le_self_pow (by have := 𝔫.eMc_add_two_le; omega) _)
+        |>.mem_layerBonds_of_mem_bondsWithin C.two_mul_L_le_mul_pow_eM hj hc.1 hc.2 hb))
+      (Scales.mem_bondsWithin.2
+        ⟨C.centre_mem_bondCells_left hj c, C.centre_mem_bondCells_right hj c⟩)
   · rw [hX.stageCoarseBonds_eq hL hm]
     exact mem_sdiff.2 hc
 
@@ -577,7 +580,11 @@ support `X`, as `lem:stage-test-action` applies it): for `h + m + 1 < n`, a fiel
 `U ∈ 𝔘_X(α) ∩ 𝔙_X` of the data of `U^{(m)}_{n,X}` (`stageLocalData` of `V^{(m)}`) for the `m`-th
 sequence localised to `X`, and a field `U'` minimal in `𝔘_X(a^v_0) ∩ 𝔙_X` of the data of
 `U^{(m+1)}_{n,X}` for the `(m+1)`-th, with `L³ α ≤ a^v_0`: `A_X(U') ≤ A_X(U)`
-(`action_le_of_stage`, with `stageLocalData_stageData_succ` and `stepAverage_stageLocalData`). -/
+(`action_le_of_stage`, with `stageLocalData_stageData_succ` and `stepAverage_stageLocalData`).
+
+The last stage `h + m + 1 = n` is excluded, as in `stageLocalData_stageData_succ`: it is not needed
+by `lem:stage-test-action`, and the general `action_le_of_stage` covers every stage at data which
+satisfy its hypotheses. -/
 theorem action_le_of_stageData {m : ℕ} (hm : P.oldOrder n + m + 1 < n)
     (hY : (hX.stageLocalSeq hL 𝔫 m).ContainsLayerBlocks ((C.pi n ℓ.ord_le).unionSites X))
     (hY' : (hX.stageLocalSeq hL 𝔫 (m + 1)).ContainsLayerBlocks ((C.pi n ℓ.ord_le).unionSites X))
