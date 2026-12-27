@@ -29,16 +29,11 @@ coordinates `(w, B)` (`def:component-measure`, `lem:stage-coordinates`(iii)).
 * `CoreLean.WilsonLoop.CoreTerm.stepVarHaarIndex`, `stepVarHaarBond`, `stepVarHaarFactor`: the
   Haar distributed bonds of a variable of the new term and the product factor of its measure.
 * `CoreLean.WilsonLoop.CoreTerm.stepHaarBlock`: the block of the new term at a component of
-  `Z_{n+1}`; `CoreTerm.newStepHaarBlock`, `CoreLean.WilsonLoop.Density.stepHaarBlock` and
-  `Density.stepOptHaarBlock`: the same for the new terms `newStepTerm` and the terms of `T ϱ_n` and
-  of `F T ϱ_n`.
+  `Z_{n+1}`.  The terms of `T ϱ_n` and `F T ϱ_n` get theirs on the Haar distributed bonds of their
+  components (`Density.hasComponentHaarBlocks_stepComponentForm`,
+  `Core/ComponentHaarBlocks.lean`).
 * `CoreLean.WilsonLoop.DensityTerm.ComponentForm.HaarBlock.mulIntegrand`: a block of a term with a
   further factor in its integrand.
-
-## Main statements
-
-* `CoreLean.WilsonLoop.CoreTerm.stepVarHaarBond_fst_lt`: the bonds of the new blocks lie in the
-  scales below `n + 1`, so that the construction iterates over the steps.
 
 ## References
 
@@ -121,7 +116,7 @@ def stepVarHaarFactor (b : ∀ Y, f.HaarBlock Y (κ Y) (bond Y)) :
     ∀ i, (t.stepVarMeasure c f Ω R Λ i).PiFactor.{0} (haar G) (t.stepVarHaarIndex Ω R Λ κ i)
   | .inl Y => (b Y).factor
   | .inr (.inl _) => .unit (haar G)
-  | .inr (.inr _) => .empty _ (haar G)
+  | .inr (.inr _) => .empty (κ := PEmpty) _ (haar G)
 
 variable {c T Ω R Λ}
 
@@ -158,61 +153,7 @@ def stepHaarBlock (b : ∀ Y, f.HaarBlock Y (κ Y) (bond Y)) (hb : ∀ Y k, (bon
     · exact stepTermData_toBond_stepOutBond (T := T) y b'
     · exact k.elim
 
-omit [CompactSpace G.carrier] [NeZero N] [∀ Y, Fintype (κ Y)] in
-/-- The bonds of the blocks of the new term lie in the scales below `n + 1`, so that the step of
-the new term builds blocks from them again. -/
-theorem stepVarHaarBond_fst_lt (hb : ∀ Y k, (bond Y k).1 < n) :
-    ∀ i k, (t.stepVarHaarBond Ω R Λ κ bond i k).1 < n + 1
-  | .inl Y, k => (hb Y k).trans n.lt_succ_self
-  | .inr (.inl _), _ => n.lt_succ_self
-  | .inr (.inr _), k => k.elim
-
-variable (t' : ENNReal)
-
-/-- **The Haar distributed data of a component of `Z_{n+1}` in the new term `newStepTerm`**
-(`stepHaarBlock` at its integrand). -/
-def newStepHaarBlock (b : ∀ Y, f.HaarBlock Y (κ Y) (bond Y)) (hb : ∀ Y k, (bond Y k).1 < n)
-    (X : (t.label.step (.ofCascade Ω R Λ) T.hLR).largeComponents) :
-    (t.newStepTermComponentForm c f T hΛ hT t').HaarBlock X
-      (Σ i : {i // t.stepVarComponent c T Ω R Λ i = X}, t.stepVarHaarIndex Ω R Λ κ i)
-      (fun k ↦ t.stepVarHaarBond Ω R Λ κ bond k.1 k.2) :=
-  t.stepHaarBlock hΛ hT _ _ _ _ b hb X
-
 end CoreTerm
-
-/-! ### The terms of the step on a density -/
-
-namespace Density
-
-variable [CompactSpace G.carrier] [NeZero N] {n : ℕ} {ϱ : Density C G n} {c : DensityConstants C G}
-  {hk : n < C.k} (σ : ϱ.StepData c hk) (p : (ϱ.step σ).Index)
-  {κ : (ϱ.term p.1).label.largeComponents → Type} [∀ Y, Fintype (κ Y)]
-  {bond : ∀ Y, κ Y → C.toScales.Bond}
-
-/-- **The Haar distributed data of a component of the region of large fields of a term of
-`T ϱ_n`** (Core, `lem:stage-coordinates`(iii); the product form read in the proof of
-`lem:step-term`): from blocks of the term of `ϱ_n` in the step data on bonds of the scales below `n`
-(`CoreTerm.stepHaarBlock`). -/
-def stepHaarBlock (b : ∀ Y, (σ.componentForm p.1).HaarBlock Y (κ Y) (bond Y))
-    (hb : ∀ Y k, (bond Y k).1 < n) (X : ((ϱ.step σ).term p).label.largeComponents) :
-    (stepComponentForm σ p).HaarBlock X
-      (Σ i : {i // (ϱ.term p.1).stepVarComponent c (σ.setting p.1) p.2.region p.2.R p.2.newΛ i =
-        X}, (ϱ.term p.1).stepVarHaarIndex p.2.region p.2.R p.2.newΛ κ i)
-      (fun k ↦ (ϱ.term p.1).stepVarHaarBond p.2.region p.2.R p.2.newΛ κ bond k.1 k.2) :=
-  (ϱ.term p.1).newStepHaarBlock p.2.newΛ_choice.le (σ.hasReferenceFamilies p.1) σ.threshold b hb X
-
-/-- **The Haar distributed data of a component of the region of large fields of a term of
-`F T ϱ_n`** (`eq:history-factor`): those of the term of `T ϱ_n` (`Density.stepHaarBlock`); the
-factor `F` changes neither the fields nor the data. -/
-def stepOptHaarBlock (a : ℝ) (b : ∀ Y, (σ.componentForm p.1).HaarBlock Y (κ Y) (bond Y))
-    (hb : ∀ Y k, (bond Y k).1 < n) (X : ((ϱ.step σ).term p).label.largeComponents) :
-    (stepOptComponentForm a (some σ) p).HaarBlock X
-      (Σ i : {i // (ϱ.term p.1).stepVarComponent c (σ.setting p.1) p.2.region p.2.R p.2.newΛ i =
-        X}, (ϱ.term p.1).stepVarHaarIndex p.2.region p.2.R p.2.newΛ κ i)
-      (fun k ↦ (ϱ.term p.1).stepVarHaarBond p.2.region p.2.R p.2.newΛ κ bond k.1 k.2) :=
-  (stepHaarBlock σ p b hb X).mulIntegrand _ _
-
-end Density
 
 end WilsonLoop
 

@@ -55,7 +55,7 @@ theorem hasComponentHaarBlocks_freshForm {ϱ : Density C G n} {f : ∀ i, (ϱ.te
     (i : (𝔇.fresh f hk a).Index) : (𝔇.freshForm f hk a i).HasComponentHaarBlocks :=
   Density.hasComponentHaarBlocks_stepOptComponentForm a _
     (fun _ hσ i ↦ by
-      rw [(𝔇.isConstruction_of_mem_stepData hσ).2.2.componentForm_eq i]
+      rw [𝔇.componentForm_eq_of_mem_stepData hσ i]
       exact hf i) i
 
 /-- **The terms of `𝐑 F T ϱ` have the Haar distributed data of their components** if those of `ϱ`

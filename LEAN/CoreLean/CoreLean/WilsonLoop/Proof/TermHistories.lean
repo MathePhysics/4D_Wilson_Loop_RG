@@ -60,9 +60,9 @@ theorem hasHistories_term_next {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).Comp
   Density.hasHistories_term_rCoreMeanOn (ϱ := 𝔇.fresh f hk a) (D := 𝔇.nextData f hk 𝔥 a)
     (Density.isConstruction_constructionROperationData _ _ _ _ _ _) rfl rfl rfl
     (Density.componentLocal_stepOptComponentForm a _ fun _ hσ i ↦
-      (𝔇.isConstruction_of_mem_stepData hσ).2.2.componentForm_eq i ▸ hf' i)
+      𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hf' i)
     (fun i ↦ (Density.hasHistories_term_stepOpt (fun _ hσ i ↦
-      (𝔇.isConstruction_of_mem_stepData hσ).2.2.componentForm_eq i ▸ hf i) h i).mulIntegrand _
+      𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hf i) h i).mulIntegrand _
         (CoreTerm.measurable_historyFactor _ a))
     (fun i x b _ ↦ congrFun₂
       ((Density.hasAveragedData_term_mulFactor_stepOpt hd a _ i).data_self x) b.1 b.2) p

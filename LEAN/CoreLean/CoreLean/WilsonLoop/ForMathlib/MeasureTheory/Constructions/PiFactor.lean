@@ -104,19 +104,19 @@ instance sigmaFinite_restMeasure [SigmaFinite ν] [NeZero ν] [SigmaFinite μ]
     exact F.equiv.sigmaFinite_map
   exact sigmaFinite_right_of_prod (μ := Measure.pi fun _ : κ ↦ ν)
 
-/-- **The factor without coordinates**: the rest is everything. -/
-def empty (μ : Measure α) [SFinite μ] (ν : Measure β) : PiFactor.{u} μ ν PEmpty.{x + 1} where
+/-- **The factor without coordinates**, on an empty index type: the rest is everything. -/
+def empty (μ : Measure α) [SFinite μ] (ν : Measure β) [IsEmpty κ] : PiFactor.{u} μ ν κ where
   Rest := α
   restMeasure := μ
   equiv := MeasurableEquiv.punitProd.{u, 0}.symm.trans
-    ((MeasurableEquiv.ofUniqueOfUnique Unit (PEmpty → β)).prodCongr (.refl α))
+    ((MeasurableEquiv.ofUniqueOfUnique Unit (κ → β)).prodCongr (.refl α))
   measurePreserving_equiv := by
     refine ⟨MeasurableEquiv.measurable _, ?_⟩
     rw [pi_of_empty, dirac_prod]
     exact congrArg (map · μ) (funext fun a ↦ Prod.ext (Subsingleton.elim _ _) rfl)
 
-instance [SigmaFinite μ] (ν : Measure β) :
-    SigmaFinite (empty μ ν : PiFactor μ ν PEmpty.{x + 1}).restMeasure :=
+instance [SigmaFinite μ] (ν : Measure β) [IsEmpty κ] :
+    SigmaFinite (empty μ ν : PiFactor μ ν κ).restMeasure :=
   inferInstanceAs (SigmaFinite μ)
 
 /-- **The factor of `ν` with one coordinate**, the variable itself. -/

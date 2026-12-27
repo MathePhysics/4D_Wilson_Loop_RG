@@ -144,10 +144,10 @@ namespace HaarBlock
 
 variable {f X} {κ : Type} [Fintype κ] {bond : κ → C.toScales.Bond}
 
-/-- **The block without bonds.** -/
-def empty : f.HaarBlock X PEmpty PEmpty.elim where
+/-- **The block without bonds**, on an empty index type. -/
+def empty [IsEmpty κ] : f.HaarBlock X κ bond where
   factor := .empty (f.τ X) (haar G)
-  data_eq _ k := k.elim
+  data_eq _ k := isEmptyElim k
 
 /-- **A block along an equivalence of the indices.** -/
 @[simps factor]
@@ -172,11 +172,10 @@ def comap (B : f.HaarBlock X κ bond) {κ' : Type} [Fintype κ'] (e : κ' → κ
     (he : Function.Injective e) {bond' : κ' → C.toScales.Bond} (h : ∀ k, bond (e k) = bond' k) :
     f.HaarBlock X κ' bond' where
   factor := (B.factor.subtype fun k ↦ ∃ k', e k' = k).reindex
-    (Equiv.ofBijective (fun k ↦ (⟨e k, k, rfl⟩ : {k // ∃ k', e k' = k}))
-      ⟨fun _ _ hk ↦ he (congrArg Subtype.val hk),
-        fun k ↦ ⟨k.2.choose, Subtype.ext k.2.choose_spec⟩⟩).symm
+    ((Equiv.subtypeEquivRight (q := (· ∈ Set.range e)) fun _ ↦ Set.mem_range.symm).trans
+      (Equiv.ofInjective e he).symm)
   data_eq x k := by
-    rw [← h, B.data_eq, Measure.PiFactor.reindex_equiv_apply_fst, Equiv.symm_symm,
+    rw [← h, B.data_eq, Measure.PiFactor.reindex_equiv_apply_fst,
       Measure.PiFactor.subtype_equiv_apply_fst]
     rfl
 

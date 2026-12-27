@@ -73,7 +73,7 @@ theorem exists_isRunInvariant_nextForm {n : ℕ} {ϱ : Density C G n}
     ∃ b : (𝔇.nextForm f hk 𝔥 a p).GaugeAction, b.IsRunInvariant (𝔇.nextFactor f W hk 𝔥 a p) := by
   obtain ⟨_, hb⟩ := Density.exists_isRunInvariant_stepOptComponentForm hf hW hl
     (fun i ↦ (hℓ i).separated) hS a hσ
-    (fun _ hτ ↦ (𝔇.isConstruction_of_mem_stepData hτ).2.2.componentForm_eq) p.1.1
+    (fun _ hτ ↦ 𝔇.componentForm_eq_of_mem_stepData hτ) p.1.1
   have hTp := hT p.1.1 p.2.1
   exact Density.exists_isRunInvariant_rCoreMeanFormOn p hb
     (Density.measurable_stepOptFactor W _ p.1.1)

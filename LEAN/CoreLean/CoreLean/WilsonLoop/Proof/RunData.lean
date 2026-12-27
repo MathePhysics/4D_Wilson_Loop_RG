@@ -153,6 +153,13 @@ theorem isConstruction_of_mem_stepData {ϱ : Density C G n} {f : ∀ i, (ϱ.term
     σ.O = 𝔇.O ∧ σ.Km = 𝔇.Km ∧ σ.IsConstruction 𝔇.δ f :=
   Density.isConstruction_of_mem_constructionStepData h
 
+/-- **The step data chosen by the run carry the given component forms** (Core `def:density`(iv);
+`Density.StepData.IsConstruction.componentForm_eq`). -/
+theorem componentForm_eq_of_mem_stepData {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm}
+    {hk : n < C.k} {σ : ϱ.StepData 𝔇.c hk} (h : σ ∈ 𝔇.stepData f hk) (i : ϱ.Index) :
+    σ.componentForm i = f i :=
+  (𝔇.isConstruction_of_mem_stepData h).2.2.componentForm_eq i
+
 /-- **The fresh density `F T ϱ`** of a step of the construction (Core, `thm:step-density`,
 `thm:r-operation`: "the fresh density of the construction"; [WL] `eq:history-factor`): the step `T`
 with the step data of the construction (`stepData`) and the factor `F` of the coefficient `a`
@@ -325,7 +332,7 @@ theorem componentLocal_nextForm {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).Com
     (hf : ∀ i, (f i).ComponentLocal) (hk : n < C.k) (𝔥 : ϱ.TermMarks hk.le) (a : ℝ)
     (p : (𝔇.next f hk 𝔥 a).Index) : (𝔇.nextForm f hk 𝔥 a p).ComponentLocal :=
   Density.componentLocal_rCoreMeanFormOn (Density.componentLocal_stepOptComponentForm a _
-    fun _ hσ i ↦ (𝔇.isConstruction_of_mem_stepData hσ).2.2.componentForm_eq i ▸ hf i) p
+    fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hf i) p
 
 /-- **The factor which one step carries to the new terms** ([WL] `eq:carried-step`; Supplement
 `S-prop:ensemble-operation`): the factor of the step (`Density.stepOptFactor`), unchanged by `F`,

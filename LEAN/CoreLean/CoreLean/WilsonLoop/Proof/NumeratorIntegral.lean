@@ -432,7 +432,7 @@ theorem isStepGaugeInvariant_componentForm_historyDensity (hR : S.IsRunData 𝔇
       (σ.componentForm i).IsStepGaugeInvariant 𝔇.c hn := fun σ hσ i ↦ by
   obtain ⟨a, ha⟩ := S.exists_isRunInvariant_historyForm 𝔇 β x (fun _ ↦ 1) measurable_const hR hop hx
     hn.le (fun j hj ↦ hnum j hj.le) ⟨1, fun _ ↦ norm_one.le⟩ (fun _ _ ↦ rfl) i
-  rw [(𝔇.isConstruction_of_mem_stepData hσ).2.2.componentForm_eq i]
+  rw [𝔇.componentForm_eq_of_mem_stepData hσ i]
   exact ha.integrand.isStepGaugeInvariant 𝔇.c hn
 
 /-! #### The hypotheses of `lem:step-term` for the step data of the run -/
@@ -540,7 +540,7 @@ theorem isStepGaugeInvariant_carriedLoop (hR : S.IsRunData 𝔇) (hop : S.IsOper
   fun σ hσ i ↦ by
   obtain ⟨a, ha⟩ := S.exists_isRunInvariant_historyForm 𝔇 β x W hW hR hop hx hn.le
     (fun j hj ↦ hnum j hj.le) hWb hWu i
-  rw [(𝔇.isConstruction_of_mem_stepData hσ).2.2.componentForm_eq i]
+  rw [𝔇.componentForm_eq_of_mem_stepData hσ i]
   exact DensityTerm.ComponentForm.GaugeAction.IsAEInvariant.isStepGaugeInvariant
     (a := a.mulIntegrand _ (S.measurable_carriedLoop 𝔇 β x W hW n hn.le i)) ha.integrand_mul 𝔇.c hn
 
@@ -613,7 +613,7 @@ theorem isStagesGaugeInvariant_fresh_numeratorDensity (hR : S.IsRunData 𝔇)
     (S.measurable_carriedLoop 𝔇 β x W hW n hn.le) (S.stateLocal_historyForm 𝔇 β x n hn.le)
     (fun i ↦ (hℓ i).separated) (hnum n le_rfl).minimiserSetting (historyCoeff β x n)
     (S.stepData_factorHyp_historyDensity 𝔇 β x hR hop hx hn hnum)
-    (fun _ hσ ↦ (𝔇.isConstruction_of_mem_stepData hσ).2.2.componentForm_eq) p
+    (fun _ hσ ↦ 𝔇.componentForm_eq_of_mem_stepData hσ) p
   exact ha.isStagesGaugeInvariant_mulIntegrand
     (Density.isSpaced_label_stepOpt hℓ _ p).isolatedRelics _ X
     (Density.measurable_stepOptFactor _ _ p)

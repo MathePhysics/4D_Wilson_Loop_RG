@@ -69,7 +69,7 @@ the fibres. -/
 theorem hasHistories_fresh (hf : ∀ i, (f i).StateLocal) (h : ∀ i, (ϱ.term i).HasHistories 𝔇.c)
     (a : ℝ) (i : (𝔇.fresh f hk a).Index) : ((𝔇.fresh f hk a).term i).HasHistories 𝔇.c :=
   (Density.hasHistories_term_stepOpt (fun _ hσ i ↦
-    (𝔇.isConstruction_of_mem_stepData hσ).2.2.componentForm_eq i ▸ hf i) h i).mulIntegrand _
+    𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hf i) h i).mulIntegrand _
       (CoreTerm.measurable_historyFactor _ a)
 
 /-- The state of the terms of `F T ϱ` is local on the fibres (Core, `def:density`(iv)). -/

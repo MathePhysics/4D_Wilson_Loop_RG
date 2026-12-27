@@ -122,20 +122,16 @@ theorem componentHaarBonds_zero (ℓ : Label C 0) (X : Finset (C.pi 0 ℓ.ord_le
     ℓ.componentHaarBonds X = ∅ := by
   simp [componentHaarBonds]
 
-/-- A bond with no end in a set has both ends in its complement. -/
-theorem _root_.CoreLean.WilsonLoop.Scales.mem_bondsMeeting_compl_of_notMem {S : Scales} {j : ℕ}
-    {hj : j ≤ S.k} {Ω : Finset (Site S.size)} {b : Fin 4 × Site (S.cellNum j)}
-    (hb : b ∉ S.bondsMeeting j hj Ω) : b ∈ S.bondsMeeting j hj Ωᶜ := by
-  rw [Scales.mem_bondsMeeting, not_or] at hb
-  exact Scales.mem_bondsMeeting.2 (.inl (mem_compl.2 hb.1))
-
 /-- **A Haar distributed bond below the order has both ends in `Z_n`**: it has no end in
 `Ω_{j+1} ⊇ Λ_n`. -/
 theorem mem_bondsMeeting_Z_of_mem_layerHaarBonds {j : ℕ} (hjn : j < n) {S : Finset (Site C.size)}
     {b : Fin 4 × Site (C.cellNum j)} (hb : b ∈ ℓ.layerHaarBonds j (hjn.le.trans ℓ.ord_le) S) :
     b ∈ C.bondsMeeting j (hjn.le.trans ℓ.ord_le) (ℓ.Z n) := by
+  -- `b` has no end in `Ω_{j+1}`, so its first end lies off `Ω_{j+1}`.
+  have hb' := (mem_layerHaarBonds.1 hb).2.1
+  rw [Scales.mem_bondsMeeting, not_or] at hb'
   refine Scales.bondsMeeting_mono (compl_subset_compl.2 ?_)
-    (Scales.mem_bondsMeeting_compl_of_notMem (mem_layerHaarBonds.1 hb).2.1)
+    (Scales.mem_bondsMeeting.2 (.inl (mem_compl.2 hb'.1)))
   exact (ℓ.Λ_subset_Ω n).trans (ℓ.toDomainSeq.Ω_anti (by omega))
 
 /-! ### The label of a step -/

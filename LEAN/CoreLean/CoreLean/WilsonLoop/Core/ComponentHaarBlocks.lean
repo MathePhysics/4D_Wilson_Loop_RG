@@ -74,9 +74,9 @@ theorem HasComponentHaarBlocks.mulIntegrand (h : f.HasComponentHaarBlocks) (W : 
 
 /-- **At the order `0` there are no Haar distributed bonds**, and the empty block is one. -/
 theorem hasComponentHaarBlocks_of_ord_eq_zero {t : CoreTerm C G 0} (f : t.ComponentForm) :
-    f.HasComponentHaarBlocks := fun _ ↦
-  ⟨HaarBlock.empty.comap (fun k ↦ absurd k.2 (by simp)) (fun k ↦ absurd k.2 (by simp))
-    fun k ↦ absurd k.2 (by simp)⟩
+    f.HasComponentHaarBlocks := fun X ↦
+  have := Finset.isEmpty_coe_sort.2 (t.label.componentHaarBonds_zero X.1)
+  ⟨.empty⟩
 
 end DensityTerm.ComponentForm
 
@@ -232,8 +232,8 @@ theorem hasComponentHaarBlocks_rCoreMeanFormOn (h : ∀ i : J, (F i).HasComponen
   by_cases hYt : Y.1 ∈ p.2.2.choice.treated
   · have hW : ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).label.componentHaarBonds Y.1 = ∅ :=
       Label.componentHaarBonds_rLabel_of_mem_treated _ (C.lt_L_mul_R_of_le_L hL n) hYt
-    exact ⟨HaarBlock.empty.comap (fun k ↦ absurd k.2 (by simp [hW]))
-      (fun k ↦ absurd k.2 (by simp [hW])) fun k ↦ absurd k.2 (by simp [hW])⟩
+    have := Finset.isEmpty_coe_sort.2 hW
+    exact ⟨.empty⟩
   · have hW : ((rCoreMeanOn D S hL 𝔫 s c 𝔱).term p).label.componentHaarBonds Y.1 =
         (ϱ.term p.1).label.componentHaarBonds Y.1 :=
       Label.componentHaarBonds_rLabel_of_notMem_treated _ (C.lt_L_mul_R_of_le_L hL n) hY.1 hYt
