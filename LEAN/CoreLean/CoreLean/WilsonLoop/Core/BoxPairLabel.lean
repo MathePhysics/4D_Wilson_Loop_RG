@@ -42,6 +42,8 @@ namespace CoreLean.WilsonLoop
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ}
 
+local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
 /-- **`V_0[U]` is the averages of the transform of `U^r_0` by `u_0`** (Core, the remark after
 `def:box-pair`), for a gauge transformation `u` with values in `G` as in
 `IsBoxPairCentre.exists_boxGauge` and any continuation `F` of `U^r_0` to the torus: on the bonds of
@@ -50,9 +52,9 @@ theorem CubeTestParams.IsBoxPairCentre.boxPairReference_eq_averages {P : CubeTes
     {𝔱 : TransportRule G C.toScales} {hn : n ≤ C.k} {Z Λ : Finset (Site C.size)} {s : ℝ}
     {h : LatticeSymm (C.cellNum n)} {z : BoxPairCentre C n G} {B₃ : ℝ}
     (H : P.IsBoxPairCentre 𝔱 n hn Z Λ s h z B₃) {u : Site C.size → G.carrier}
-    (hu : ∀ y, (u ((C.cells n hn).centre y) : (Matrix (Fin N) (Fin N) ℂ)ˣ) =
+    (hu : ∀ y, (u ((C.cells n hn).centre y) : GLN) =
       P.boxPairGauge 𝔱 n hn Z Λ s h z z.outer.toConfig y)
-    (hu' : ∀ b ∈ bondsIn Λ, z.field.toConfig.gauge (fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hu' : ∀ b ∈ bondsIn Λ, z.field.toConfig.gauge (fun x ↦ (u x : GLN))
         b.1 b.2 = AverageHolo.moveC 1 (((C.spacing 0 : ℝ) : ℂ) •
           P.boxForm n hn Λ z.field z.boxRadius z.bound) b.1 b.2)
     {F : GField G C.size}
@@ -60,7 +62,7 @@ theorem CubeTestParams.IsBoxPairCentre.boxPairReference_eq_averages {P : CubeTes
     {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)} (hin : i ≤ n)
     (hb : b ∈ C.bondsMeeting i hi Λ) (hb' : i < n → b ∈ C.bondsWithin i hi Λ) :
     P.boxPairReference 𝔱 n hn Z Λ s h z z.outer.toConfig i b.1 b.2 =
-      (Data.averages P.hr (F.gauge u) i b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
+      (Data.averages P.hr (F.gauge u) i b.1 b.2 : GLN) := by
   have hbZ : b ∈ C.bondsWithin i hi Z := by
     obtain rfl | hlt := hin.eq_or_lt
     · exact H.isFreeDataRegion.bondsMeeting_subset_bondsWithin hb
@@ -105,7 +107,7 @@ theorem exists_boxPairReference_eq_averages_of_mem_bondsMeeting {z : BoxPairCent
         (𝔫.cubeTest.boxForm n ℓ.ord_le (ℓ.treatedBox P.toOperationParams X) z.field z.boxRadius
           z.bound) 1 x ∈ G.carrier) :
     ∃ u : Site C.size → G.carrier, (∀ x ∉ ℓ.treatedBox P.toOperationParams X, u x = 1) ∧
-      (∀ y, (u ((C.cells n ℓ.ord_le).centre y) : (Matrix (Fin N) (Fin N) ℂ)ˣ) =
+      (∀ y, (u ((C.cells n ℓ.ord_le).centre y) : GLN) =
         𝔫.cubeTest.boxPairGauge 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
           (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) z
             z.outer.toConfig y) ∧
@@ -115,8 +117,7 @@ theorem exists_boxPairReference_eq_averages_of_mem_bondsMeeting {z : BoxPairCent
             (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) z
               z.outer.toConfig i b.1 b.2 =
           (Data.averages 𝔫.cubeTest.hr
-            (((ℓ.boxMinimiserAt P X 𝔫 R s z.outer).extend 1).gauge u) i b.1 b.2 :
-              (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
+            (((ℓ.boxMinimiserAt P X 𝔫 R s z.outer).extend 1).gauge u) i b.1 b.2 : GLN) := by
   obtain ⟨u, hu₁, hu₂, hu₃, hu₄⟩ := H.exists_boxGauge
   exact ⟨fun x ↦ ⟨u x, hu₄ hG x⟩, fun x hx ↦ Subtype.ext (hu₁ x hx), hu₂, fun i hi b hin hb hb' ↦
     H.boxPairReference_eq_averages hu₂ hu₃ (SupportField.restrict_extend _ _) hi hin hb hb'⟩
@@ -151,7 +152,7 @@ theorem IsSmallOld.exists_boxPairReference_eq_averages (hX : ℓ.IsSmallOld P.to
         (𝔫.cubeTest.boxForm n ℓ.ord_le (ℓ.treatedBox P.toOperationParams X) z.field z.boxRadius
           z.bound) 1 x ∈ G.carrier) :
     ∃ u : Site C.size → G.carrier, (∀ x ∉ ℓ.treatedBox P.toOperationParams X, u x = 1) ∧
-      (∀ y, (u ((C.cells n ℓ.ord_le).centre y) : (Matrix (Fin N) (Fin N) ℂ)ˣ) =
+      (∀ y, (u ((C.cells n ℓ.ord_le).centre y) : GLN) =
         𝔫.cubeTest.boxPairGauge 𝔫.𝔱 n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
           (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) z
             z.outer.toConfig y) ∧
@@ -160,8 +161,7 @@ theorem IsSmallOld.exists_boxPairReference_eq_averages (hX : ℓ.IsSmallOld P.to
             (ℓ.treatedBox P.toOperationParams X) s (LatticeSymm.ofSignedPerm R) z
               z.outer.toConfig i b.1 b.2 =
           (Data.averages 𝔫.cubeTest.hr
-            (((ℓ.boxMinimiserAt P X 𝔫 R s z.outer).extend 1).gauge u) i b.1 b.2 :
-              (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
+            (((ℓ.boxMinimiserAt P X 𝔫 R s z.outer).extend 1).gauge u) i b.1 b.2 : GLN) := by
   obtain ⟨u, hu₁, hu₂, hu₃⟩ := exists_boxPairReference_eq_averages_of_mem_bondsMeeting H hG
   exact ⟨u, hu₁, hu₂, fun i hi b hb ↦ hu₃ i hi b (hX.le_and_mem_bondsWithin_of_mem hL hb).1
     (hX.mem_bondsMeeting_treatedBox_of_mem hL hb) (hX.mem_bondsWithin_treatedBox_of_mem hL hb)⟩

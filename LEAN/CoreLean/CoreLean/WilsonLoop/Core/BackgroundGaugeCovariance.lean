@@ -26,7 +26,7 @@ and there is only one.  The identities extend to the polydisc along the rays, by
   `IsChartedBackgroundBase.moveGauge_AdRowsCLE`: the two covariances on the polydisc.
 * `CoreLean.WilsonLoop.DomainSeq.AdRowsCLE_mem_chartedRows_iff`: the domain of `rowsGauge` is
   invariant under `Ad_c`.
-* `CoreLean.WilsonLoop.DomainSeq.backgroundGauge_apply_of_conj`: the gauge transformation of the
+* `CoreLean.WilsonLoop.DomainSeq.backgroundGauge_conj_apply`: the gauge transformation of the
   background field at conjugate data is the conjugate one, also where it has its junk value.
 * `CoreLean.WilsonLoop.DomainSeq.axialRep_gauge`: the transformation to the axial gauge, for a gauge
   transformation which is constant along the chains.
@@ -157,14 +157,16 @@ theorem eventually_principalAdmissibleTransformation_AdF1 (hG : G.LieInput) (hGc
     ∀ᶠ A in 𝓝 (0 : Form1 N (SequenceAverages.N0 S)), (∀ μ x, A μ x ∈ G.lieC) → ∀ x,
       principalAdmissibleTransformation S .mean oneC (moveC oneC (aC S • AdF1 (fun _ ↦ c) A)) x =
         c * principalAdmissibleTransformation S .mean oneC (moveC oneC (aC S • A)) x * c⁻¹ := by
-  obtain ⟨_, _, cS, _, _, _, _, hcS, _, _, _, _, _, hPair⟩ :=
+  obtain ⟨c₄, _, cS, C₁, C₂, h⟩ :=
     retained_admissible_pair G hGc (hS S) (one_le_hS S S.three_le_L)
+  have hcS : 0 < cS := h.2.2.1
+  have hPair := h.2.2.2.2.2.2.2.2 S rfl hL (by exact_mod_cast hRM)
   obtain ⟨K, hK, hKx⟩ := exists_spacing_bound S
   filter_upwards [Metric.ball_mem_nhds 0 (show 0 < cS / 4 / K by positivity)] with A hA hAl x
   rw [mem_ball_zero_iff] at hA
-  have hPairAt := fun (H : Form1 N (SequenceAverages.N0 S)) (hHl : ∀ μ x, H μ x ∈ G.lieC)
-      (hHn : ∀ μ x, ‖H μ x‖ ≤ ‖A‖) ↦
-    (hPair S rfl hL (by exact_mod_cast hRM) oneC 0 H 0 le_rfl (by rw [mul_zero]; positivity)
+  have hPairAt (H : Form1 N (SequenceAverages.N0 S)) (hHl : ∀ μ x, H μ x ∈ G.lieC)
+      (hHn : ∀ μ x, ‖H μ x‖ ≤ ‖A‖) : AdmissiblePairAt G S oneC 0 H c₄ C₁ C₂ :=
+    (hPair oneC 0 H 0 le_rfl (by rw [mul_zero]; positivity)
       (fun _ _ ↦ G.carrier.one_mem)
       (fun j _ μ ν x _ _ ↦ by rw [plaq_oneC]; simp [hs, hs2, ntr])
       (fun μ x ↦ ⟨(GaugeGroup.mem_lieCSubmodule hG).1 (Submodule.zero_mem _), hHl μ x⟩)
@@ -356,7 +358,7 @@ theorem rowsGauge_AdRowsCLE_apply [CompactSpace G.carrier] (hW : D.HasCollar W)
 /-- **The gauge transformation of the background field at conjugate data is the conjugate one**
 (Core, proof of `prop:cube-gauge`(iii)), at the trivial base, for all data `V` and the data `V'`
 which are `k V k⁻¹` on the bonds of the layers, `k ∈ G`; also where it has its junk value `1`. -/
-theorem backgroundGauge_apply_of_conj [CompactSpace G.carrier] (hW : D.HasCollar W)
+theorem backgroundGauge_conj_apply [CompactSpace G.carrier] (hW : D.HasCollar W)
     (hRM : 2 * S.L ≤ R * S.L ^ e) (hL : 11 ≤ S.L) (hmT : 2 ≤ S.mT)
     {V V' : Data G S} (k : G.carrier)
     (hV : ∀ c, V'.toLayer D c = (k : GLN) * V.toLayer D c * (k : GLN)⁻¹) (x : Site S.size) :

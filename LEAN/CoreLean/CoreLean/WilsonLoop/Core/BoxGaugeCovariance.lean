@@ -73,7 +73,7 @@ theorem boxGauge_gauge_const (hW : (P.freeSeq n hn Λ).HasCollar Λ)
     DomainSeq.axialRep_gauge F (.ofFun fun _ ↦ k) fun _ _ _ ↦ rfl
   rw [boxGauge, boxGauge, GaugeTransform.mul_apply, GaugeTransform.mul_apply,
     GaugeTransform.inv_apply, GaugeTransform.inv_apply,
-    DomainSeq.backgroundGauge_apply_of_conj hW hRM hL hmT k (toLayer_boxAverageData_gauge_const k)]
+    DomainSeq.backgroundGauge_conj_apply hW hRM hL hmT k (toLayer_boxAverageData_gauge_const k)]
   simp only [h, GaugeTransform.mul_apply, GaugeTransform.inv_apply, GaugeTransform.ofFun_apply]
   group
 
