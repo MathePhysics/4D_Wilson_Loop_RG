@@ -761,6 +761,10 @@ theorem coreAttachments : True := by
   have _ := @DomainSeq.cubeSourceField_eq
   have _ := @Label.IsChainParameters.fieldCubes₂_subset
   have _ := @LocalisationWalkConstants.SuppliesFamilies.exists_reblock
+  -- lem:operation-tests: the tests of the coordinates of the stages, and the regularity of the data
+  -- of the stages from those of the label (lem:label-data-real(i))
+  have _ := @Label.IsSmallOld.IsStageCoordinate.stageCoordinateTest_eq_one
+  have _ := @Label.IsSmallOld.isRegularData_stageLocalData_of_realLabelData
   trivial
 
 end CoreLean.WilsonLoop

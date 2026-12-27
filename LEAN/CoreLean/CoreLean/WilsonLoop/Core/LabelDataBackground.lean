@@ -23,6 +23,8 @@ values at the new background are the remark after that definition.
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.labelCoordinates`: the coordinates `g_jB_j` of all stages at
   the data `V` of the label.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.IsStageCoordinate`: the relation between the data of a stage
+  and coordinates of its field.
 
 ## Main statements
 
@@ -30,10 +32,14 @@ values at the new background are the remark after that definition.
   successive sequences localised to `X` the data of `U^{(m)}_{n,X}` and `U^{(m+1)}_{n,X}` agree.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.mem_stageFineBonds_or_realStageStep_apply`: on these bonds
   the step from `m + 1` to `m` does not change the data; the others are the bonds of `𝖻(D_j)`.
-* `CoreLean.WilsonLoop.MinimiserConstants.IsStageFieldConstant.realStageStep_eqOnLayers`: the step
-  from `m + 1` to `m` gives the data of `U^{(m)}_{n,X}`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.IsStageCoordinate.realStageStep_eqOnLayers`: the step from
+  `m + 1` to `m` with such coordinates gives the data of `U^{(m)}_{n,X}`.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsStageFieldConstant.realStageStep_eqOnLayers`: the same
+  for the coordinates `g_jB_j`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.eqOnLayers_realLabelData_of_isStageCoordinate`: the
+  induction, for any coordinates of the fields of the stages.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageFieldConstant.realLabelData_eqOnLayers`,
-  `.realLabelConfig_eq`: the induction.
+  `.realLabelConfig_eq`: the same for the coordinates `g_jB_j`, and for the configurations.
 
 ## Implementation notes
 
@@ -323,6 +329,142 @@ def labelCoordinates (V : Data G C.toScales) :
   fun m hm ↦ hX.stageScaledCoordinate hL 𝔫 m hm
     (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m)
 
+/-- **`B = g_jB_j` are coordinates of the field of the stage `m`**, `j = h + m`, at the data
+`V = V^{(m)}` (Core, `eq:preparatory-field`, `eq:label-data`): on `𝖻(D_j)` the field `V^{(m)}_j` is
+the field `Ψ` of `thm:fluctuation-coordinates` with the coordinates `B` about the reference field
+`V^{(j)}_X = M^j(U^{(m+1)}_{n,X})`.  This is a relation between the data and `B` and assumes no test
+of the stage; where `φ_mχ'_j` does not vanish the `g_jB_j` of `stageScaledCoordinate` satisfy it
+(`MinimiserConstants.IsStageFieldConstant.isStageCoordinate_stageScaledCoordinate`). -/
+def IsStageCoordinate (m : ℕ) (hm : P.oldOrder n + m < n) (V : Data G C.toScales)
+    (B : (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).starBonds →
+      GaugeGroup.LieSpace 𝔫.cubeTest.hG) : Prop :=
+  fluctCoord 𝔫.cubeTest.hG 𝔫.cubeTest.r C.L _
+      ((hX.stageReferenceField hL 𝔫 m hm V).cast (ℓ.cellNum_eq_of_lt hm)) B =
+    GField.restrict _ ((V (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm))
+
+variable {hX hL 𝔫}
+
+/-- **The field `Ψ` with given coordinates about `V^ref_W` and about `V^{(j)}_X`** (Core,
+`lem:stage-coordinates`(i)): at `W = M(V^{(m)}_j)` they agree where `U^{(m+1)}_{n,X}` is defined.
+`V^ref_W` is `V^{(j)}_X` on `𝖻(D_j)` and `V^{(m)}_j` elsewhere, and `Ψ` reads it elsewhere on bonds
+on which `V^{(m)}_j` is the average of `U^{(m+1)}_{n,X}`. -/
+theorem fluctCoord_stageReference_coarseAverage [NeZero N] {r : ℝ} {L : ℕ}
+    {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
+    (hS : 𝔫.MinimiserSetting K hr hG eMc) {m : ℕ} {hm : P.oldOrder n + m < n}
+    {V : Data G C.toScales} (hreg : hX.IsStageRegular hL 𝔫 (m + 1)
+      (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm V))
+    (B : (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).starBonds →
+      GaugeGroup.LieSpace 𝔫.cubeTest.hG) :
+    fluctCoord 𝔫.cubeTest.hG 𝔫.cubeTest.r C.L _ (hX.stageReference hL 𝔫 m hm V
+        (coarseAverage 𝔫.cubeTest.hr _ ((V (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm)))) B =
+      fluctCoord 𝔫.cubeTest.hG 𝔫.cubeTest.r C.L _
+        ((hX.stageReferenceField hL 𝔫 m hm V).cast (ℓ.cellNum_eq_of_lt hm)) B := by
+  have h3 : 3 ≤ C.cellNum (P.oldOrder n + m + 1) := C.three_le_cellNum_succ (hm.trans_le ℓ.ord_le)
+  have : NeZero (C.cellNum (P.oldOrder n + m + 1)) := ⟨by omega⟩
+  have H := hS.minimiserHyp_stageLocalSeq hX hL (m + 1)
+  have hpart := hX.isPartOfStep_stageLocalSeq hL 𝔫 hm
+  have hU := (H.axialMinimiser_mem 𝔫.𝔱 le_rfl hreg).2
+  rw [← H.toMinimiserUniquenessHyp.measurableAxialMinimiser_eq] at hU
+  refine fluctCoord_congr _ _ C.odd_L h3 (fun b hb ↦ ?_) (fun b hb ↦ ?_) _
+  · rw [hX.fine_stageCoordinateSets] at hb
+    obtain ⟨b₀, hb₀, rfl⟩ := mem_map.1 hb
+    exact (hX.stageReference_coarseAverage_apply_of_mem hL 𝔫 hb₀).trans
+      (GField.cast_apply_cast (ℓ.cellNum_eq_of_lt hm) _ b₀.1 b₀.2).symm
+  · refine (GField.glue_of_notMem hb.1).trans ?_
+    have hd := (hX.stageLocalSeq hL 𝔫 (m + 1)).fieldAverage_cast_apply_of_mem_fixedBonds
+      (hm.trans_le ℓ.ord_le) H.two_mul_L_le hU (fun c hc ↦
+        H.hasCollar.bondCells_subset H.two_mul_L_le (hm.trans_le ℓ.ord_le) (by omega) le_rfl hc)
+      (hpart.fixedBonds_subset hb)
+    refine Eq.trans ?_ hd.symm
+    rw [stageNext_eq_stageNewData]
+    exact (MinimiserConstants.stageLocalData_stageNewData_apply_of_mem_fixedBonds hS hX hL hm V _
+      hb).symm
+
+/-- **The step from `m + 1` to `m` with coordinates of the field of the stage gives the data of
+`U^{(m)}_{n,X}`** (Core, the proofs of `lem:label-data-background` and of `lem:operation-tests`):
+let `W` agree with the data of `U^{(m+1)}_{n,X}` on the layers of the `(m+1)`-th sequence.  If `B`
+are coordinates of `V^{(m)}_j` at the data `V = V^{(m)}` (`IsStageCoordinate`), then the step at `W`
+and `B` agrees with the data of `U^{(m)}_{n,X}` on the layers of the `m`-th.  On `𝖻(D_j)` this is
+the relation, and the other bonds are common to both sequences. -/
+theorem IsStageCoordinate.realStageStep_eqOnLayers [NeZero N] {r : ℝ} {L : ℕ}
+    {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
+    (hS : 𝔫.MinimiserSetting K hr hG eMc) {m : ℕ} {hm : P.oldOrder n + m < n}
+    {V : Data G C.toScales}
+    {B : (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).starBonds →
+      GaugeGroup.LieSpace 𝔫.cubeTest.hG}
+    (hB : hX.IsStageCoordinate hL 𝔫 m hm V B)
+    {W : Data G C.toScales} (hW : W.EqOnLayers (hX.stageLocalSeq hL 𝔫 (m + 1))
+      ((C.pi n ℓ.ord_le).unionSites X) (hX.stageLocalData hL 𝔫 (m + 1)
+        (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm V))) :
+    (hX.realStageStep hL 𝔫 m hm B W).EqOnLayers (hX.stageLocalSeq hL 𝔫 m)
+      ((C.pi n ℓ.ord_le).unionSites X) (hX.stageLocalData hL 𝔫 m V) := by
+  have h3 : 3 ≤ C.cellNum (P.oldOrder n + m + 1) := C.three_le_cellNum_succ (hm.trans_le ℓ.ord_le)
+  have : NeZero (C.cellNum (P.oldOrder n + m + 1)) := ⟨by omega⟩
+  have H := hS.minimiserHyp_stageLocalSeq hX hL (m + 1)
+  have hpart := hX.isPartOfStep_stageLocalSeq hL 𝔫 hm
+  have hj := (hm.trans_le ℓ.ord_le).le
+  have hF {b : Fin 4 × Site (C.cellNum (P.oldOrder n + m))}
+      (hb : C.bondCells hj b ⊆ (C.pi n ℓ.ord_le).unionSites X) :
+      hX.localReferenceField hL 𝔫 m hm W b.1 b.2 = hX.stageReferenceField hL 𝔫 m hm V b.1 b.2 := by
+    rw [localReferenceField, hX.localMinimiser_congr hL 𝔫 hW, ← stageMinimiser_eq_localMinimiser]
+    exact fieldAverage_apply_congr_of_bondCells C.toScales _ hj b fun μ x hx hx' ↦
+      SupportField.extend_congr _ _ _ (mem_bondsIn.2 ⟨hb hx, hb hx'⟩)
+  have hcoord : fluctCoord 𝔫.cubeTest.hG 𝔫.cubeTest.r C.L _
+      ((hX.localReferenceField hL 𝔫 m hm W).cast (ℓ.cellNum_eq_of_lt hm)) B =
+        GField.restrict _ ((V (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm)) := by
+    refine Eq.trans (fluctCoord_congr _ _ C.odd_L h3 (fun b hb ↦ ?_) (fun b hb ↦ ?_) _) hB
+    · rw [GField.cast_apply_eq, GField.cast_apply_eq]
+      exact hF (hpart.bondCells_subset_of_mem_fine H.two_mul_L_le H.hasCollar hb).2
+    · obtain ⟨c', hc', hbc⟩ := hb.2
+      rw [GField.cast_apply_eq, GField.cast_apply_eq]
+      exact hF (hpart.bondCells_subset_of_mem_bondsIn H.two_mul_L_le H.hasCollar hc' hbc).2
+  refine ⟨fun i hi b hb hb₁ hb₂ ↦ ?_⟩
+  rcases hX.mem_stageFineBonds_or_realStageStep_apply hL 𝔫 hm
+      B W hi hb with ⟨rfl, hbf'⟩ | ⟨hbf, hb', heq⟩
+  · -- the bonds of `𝖻(D_j)`
+    have hfine : (b.1, b.2.cast (ℓ.cellNum_eq_of_lt hm)) ∈
+        (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).fine := by
+      rw [hX.fine_stageCoordinateSets]
+      exact mem_map_of_mem _ hbf'
+    rw [hX.stageFineBonds_eq hL hm] at hbf'
+    refine (stageFieldData_apply_of_mem hfine).trans ((congrFun hcoord _).trans ?_)
+    refine (GField.cast_apply_cast (ℓ.cellNum_eq_of_lt hm) _ b.1 b.2).trans ?_
+    exact (hX.stageLocalData_of_mem hL 𝔫 hi (mem_sdiff.1 hbf').1).symm
+  · -- the common bonds
+    exact heq.trans ((hW.layer i hi b hb' hb₁ hb₂).trans
+      (hX.stageLocalData_stageNext_apply hL 𝔫 hm V hi hb hbf))
+
+/-- **The data of the label from the data of the last stage, in the coordinates of the stages**
+(Core, the proofs of `lem:label-data-background` and `lem:operation-tests`, "The data of the
+stages"): let `B` be coordinates of the fields `V^{(m)}_j` of all stages at the data `V` of the
+label.  If the initial data `W = 𝖵^{(N)}_X` agree with the data of `U^{(N)}_{n,X}`, `h + N = n`, on
+the bonds of the layers with both ends in `X`, then for every `m` the data `𝖵^{(m)}_X` formed with
+`W` and `B` agree there with the data of `U^{(m)}_{n,X}`.  The relation at the stage `m` may use the
+conclusion for `m + 1`, which gives the regularity of the data there. -/
+theorem eqOnLayers_realLabelData_of_isStageCoordinate [NeZero N] {r : ℝ} {L : ℕ}
+    {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
+    (hS : 𝔫.MinimiserSetting K hr hG eMc) {V W : Data G C.toScales}
+    {B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG}
+    (hB : ∀ m hm, (hX.realLabelData hL 𝔫 W B (m + 1)).EqOnLayers (hX.stageLocalSeq hL 𝔫 (m + 1))
+        ((C.pi n ℓ.ord_le).unionSites X) (hX.stageLocalData hL 𝔫 (m + 1)
+          (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V (m + 1))) →
+      hX.IsStageCoordinate hL 𝔫 m hm (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m) (B m hm))
+    (hW : ∀ m, P.oldOrder n + m = n → W.EqOnLayers (hX.stageLocalSeq hL 𝔫 m)
+      ((C.pi n ℓ.ord_le).unionSites X)
+      (hX.stageLocalData hL 𝔫 m (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m)))
+    {m : ℕ} (hm : P.oldOrder n + m ≤ n) :
+    (hX.realLabelData hL 𝔫 W B m).EqOnLayers (hX.stageLocalSeq hL 𝔫 m)
+      ((C.pi n ℓ.ord_le).unionSites X)
+      (hX.stageLocalData hL 𝔫 m (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m)) := by
+  rcases hm.eq_or_lt with hm | hm
+  · rw [hX.realLabelData_of_not_lt hL 𝔫 hm.not_lt]
+    exact hW m hm
+  · rw [hX.realLabelData_of_lt hL 𝔫 hm]
+    have h := eqOnLayers_realLabelData_of_isStageCoordinate hS hB hW (m := m + 1) hm
+    refine (hB m hm h).realStageStep_eqOnLayers hS ?_
+    rwa [stageData_succ hm] at h
+termination_by n - m
+
 end Label.IsSmallOld
 
 namespace MinimiserConstants.IsStageFieldConstant
@@ -336,6 +478,20 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : �
   (hκ' : 𝔫.κs ≤ 1 / 4) {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
 include hc
+
+/-- **The coordinates `g_jB_j` of the data are coordinates of the field of the stage** (Core,
+`eq:preparatory-field`), for a number `c` of that equation: at data `V = V^{(m)}` at which `φ_mχ'_j`
+does not vanish. -/
+theorem isStageCoordinate_stageScaledCoordinate {m : ℕ} (hm : P.oldOrder n + m < n)
+    (V : Data G C.toScales) (hs : K.IsStageSettingAt hr hG eMc c 𝔫 P (P.oldOrder n + m))
+    (h₁ : hX.stageFactor hL 𝔫 m hm V ≠ 0) (h₂ : hX.stageDeviationTest hL 𝔫 m hm V ≠ 0) :
+    hX.IsStageCoordinate hL 𝔫 m hm V (hX.stageScaledCoordinate hL 𝔫 m hm V) := by
+  have hreg : hX.IsStageRegular hL 𝔫 (m + 1)
+      (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm V) :=
+    by_contra fun h ↦ h₂ (hX.stageDeviationTest_of_not_isStageRegular hL 𝔫 h)
+  exact (fluctCoord_stageReference_coarseAverage hs.minimiserSetting hreg _).symm.trans
+    (hc 𝔫 hs.minimiserSetting hs.usesMeanTransports hs.κs_pos hs.κs_le hX hL hm V
+      hs.two_mul_aStar_le hs.δ'_le h₁ h₂)
 
 /-- **The step from `m + 1` to `m` gives the data of `U^{(m)}_{n,X}`** (Core, the proof of
 `lem:label-data-background`), for a number `c` of `eq:preparatory-field`: at data `V = V^{(m)}` at
@@ -351,69 +507,9 @@ theorem realStageStep_eqOnLayers {m : ℕ} (hm : P.oldOrder n + m < n) (V : Data
         (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm V))) :
     (hX.realStageStep hL 𝔫 m hm (hX.stageScaledCoordinate hL 𝔫 m hm V) W).EqOnLayers
       (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
-      (hX.stageLocalData hL 𝔫 m V) := by
-  have h3 : 3 ≤ C.cellNum (P.oldOrder n + m + 1) := C.three_le_cellNum_succ (hm.trans_le ℓ.ord_le)
-  have : NeZero (C.cellNum (P.oldOrder n + m + 1)) := ⟨by omega⟩
-  have hS := hs.minimiserSetting
-  have H := hS.minimiserHyp_stageLocalSeq hX hL (m + 1)
-  have hpart := hX.isPartOfStep_stageLocalSeq hL 𝔫 hm
-  have hj := (hm.trans_le ℓ.ord_le).le
-  -- the reference field is `V^ref_W` on `𝖻' ∪ 𝖿'`
-  have hreg : hX.IsStageRegular hL 𝔫 (m + 1)
-      (ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm V) := by
-    by_contra h
-    exact h₂ (by rw [stageDeviationTest, ite_eq_right h])
-  have hU := (H.axialMinimiser_mem 𝔫.𝔱 le_rfl hreg).2
-  rw [← H.toMinimiserUniquenessHyp.measurableAxialMinimiser_eq] at hU
-  have hF {b : Fin 4 × Site (C.cellNum (P.oldOrder n + m))}
-      (hb : C.bondCells hj b ⊆ (C.pi n ℓ.ord_le).unionSites X) :
-      hX.localReferenceField hL 𝔫 m hm W b.1 b.2 = hX.stageReferenceField hL 𝔫 m hm V b.1 b.2 := by
-    rw [localReferenceField, hX.localMinimiser_congr hL 𝔫 hW, ← stageMinimiser_eq_localMinimiser]
-    exact fieldAverage_apply_congr_of_bondCells C.toScales _ hj b fun μ x hx hx' ↦
-      SupportField.extend_congr _ _ _ (mem_bondsIn.2 ⟨hb hx, hb hx'⟩)
-  have hcoord : fluctCoord 𝔫.cubeTest.hG 𝔫.cubeTest.r C.L
-      (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm)
-      ((hX.localReferenceField hL 𝔫 m hm W).cast (ℓ.cellNum_eq_of_lt hm))
-      (hX.stageScaledCoordinate hL 𝔫 m hm V) =
-        GField.restrict _ ((V (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm)) := by
-    refine Eq.trans (fluctCoord_congr _ _ C.odd_L h3 (fun b hb ↦ ?_) (fun b hb ↦ ?_) _)
-      (hc 𝔫 hS hs.usesMeanTransports hs.κs_pos hs.κs_le hX hL hm V
-        hs.two_mul_aStar_le hs.δ'_le h₁ h₂)
-    · have hbX := (hpart.bondCells_subset_of_mem_fine H.two_mul_L_le H.hasCollar hb).2
-      rw [hX.fine_stageCoordinateSets] at hb
-      obtain ⟨b₀, hb₀, rfl⟩ := mem_map.1 hb
-      refine Eq.trans ?_ (hX.stageReference_coarseAverage_apply_of_mem hL 𝔫 hb₀).symm
-      refine (GField.cast_apply_cast (ℓ.cellNum_eq_of_lt hm) _ b₀.1 b₀.2).trans (hF ?_)
-      have e : (b₀.1, (b₀.2.cast (ℓ.cellNum_eq_of_lt hm)).cast (ℓ.cellNum_eq_of_lt hm).symm) = b₀ :=
-        Prod.ext rfl (Site.cast_cast_symm ..)
-      exact (congrArg (C.bondCells hj) e).symm.subset.trans hbX
-    · obtain ⟨c', hc', hbc⟩ := hb.2
-      have hbX := (hpart.bondCells_subset_of_mem_bondsIn H.two_mul_L_le H.hasCollar hc' hbc).2
-      refine Eq.trans ?_ (GField.glue_of_notMem hb.1).symm
-      refine (GField.cast_apply_eq ..).trans ((hF hbX).trans ?_)
-      have hd := (hX.stageLocalSeq hL 𝔫 (m + 1)).fieldAverage_cast_apply_of_mem_fixedBonds
-        (hm.trans_le ℓ.ord_le) H.two_mul_L_le hU (fun c hc ↦
-          H.hasCollar.bondCells_subset H.two_mul_L_le (hm.trans_le ℓ.ord_le) (by omega) le_rfl hc)
-        (hpart.fixedBonds_subset hb)
-      refine (GField.cast_apply_eq (ℓ.cellNum_eq_of_lt hm) (hX.stageReferenceField hL 𝔫 m hm V)
-        b.1 b.2).symm.trans (hd.trans ?_)
-      rw [stageNext_eq_stageNewData]
-      exact stageLocalData_stageNewData_apply_of_mem_fixedBonds hS hX hL hm V _ hb
-  refine ⟨fun i hi b hb hb₁ hb₂ ↦ ?_⟩
-  rcases hX.mem_stageFineBonds_or_realStageStep_apply hL 𝔫 hm
-      (hX.stageScaledCoordinate hL 𝔫 m hm V) W hi hb with ⟨rfl, hbf'⟩ | ⟨hbf, hb', heq⟩
-  · -- the bonds of `𝖻(D_j)`
-    have hfine : (b.1, b.2.cast (ℓ.cellNum_eq_of_lt hm)) ∈
-        (ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm).fine := by
-      rw [hX.fine_stageCoordinateSets]
-      exact mem_map_of_mem _ hbf'
-    rw [hX.stageFineBonds_eq hL hm] at hbf'
-    refine (stageFieldData_apply_of_mem hfine).trans ((congrFun hcoord _).trans ?_)
-    refine (GField.cast_apply_cast (ℓ.cellNum_eq_of_lt hm) _ b.1 b.2).trans ?_
-    exact (hX.stageLocalData_of_mem hL 𝔫 hi (mem_sdiff.1 hbf').1).symm
-  · -- the common bonds
-    exact heq.trans ((hW.layer i hi b hb' hb₁ hb₂).trans
-      (hX.stageLocalData_stageNext_apply hL 𝔫 hm V hi hb hbf))
+      (hX.stageLocalData hL 𝔫 m V) :=
+  (hc.isStageCoordinate_stageScaledCoordinate hX hL hm V hs h₁ h₂).realStageStep_eqOnLayers
+    hs.minimiserSetting hW
 
 variable (V : Data G C.toScales) (hP : 2 * P.aStar ≤ c)
   (hδ : ∀ j, P.oldOrder n ≤ j → j < n → P.δ' j ≤ c)
@@ -437,21 +533,15 @@ theorem realLabelData_eqOnLayers {m : ℕ} (hm : P.oldOrder n + m ≤ n) :
     (hX.realLabelData hL 𝔫 W (hX.labelCoordinates hL 𝔫 V) m).EqOnLayers
       (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
       (hX.stageLocalData hL 𝔫 m (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m)) := by
-  rcases hm.eq_or_lt with hm | hm
-  · rw [hX.realLabelData_of_not_lt hL 𝔫 hm.not_lt]
-    exact hW m hm
-  · rw [hX.realLabelData_of_lt hL 𝔫 hm]
-    have hs : K.IsStageSetting hr hG eMc c 𝔫 P n :=
-      { minimiserSetting := hS
-        usesMeanTransports := h𝔱
-        κs_pos := hκ
-        κs_le := hκ'
-        two_mul_aStar_le := hP
-        δ'_le := fun {_} hi ↦ hδ _ (Nat.le_add_right _ _) hi }
-    refine hc.realStageStep_eqOnLayers hX hL hm _ (hs.at hm) (h₁ m hm) (h₂ m hm) ?_
-    rw [← stageData_succ hm]
-    exact realLabelData_eqOnLayers (m := m + 1) hm
-termination_by n - m
+  have hs : K.IsStageSetting hr hG eMc c 𝔫 P n :=
+    { minimiserSetting := hS
+      usesMeanTransports := h𝔱
+      κs_pos := hκ
+      κs_le := hκ'
+      two_mul_aStar_le := hP
+      δ'_le := fun {_} hi ↦ hδ _ (Nat.le_add_right _ _) hi }
+  exact eqOnLayers_realLabelData_of_isStageCoordinate hS (fun m hm _ ↦
+    hc.isStageCoordinate_stageScaledCoordinate hX hL hm _ (hs.at hm) (h₁ m hm) (h₂ m hm)) hW hm
 
 /-- **The configurations of the label at the new background are those of the stages** (Core,
 `lem:label-data-background`): under the hypotheses of `realLabelData_eqOnLayers`,
