@@ -843,6 +843,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.CharacterIdempotents
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BilinTrace
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
@@ -976,6 +977,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.Reind
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.Sigma
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceCompression
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceHom
@@ -1077,6 +1079,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Real
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ExtendByZero
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.FiniteDimensionalTendsto
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ModuleTopology
