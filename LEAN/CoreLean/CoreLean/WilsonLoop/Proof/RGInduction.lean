@@ -308,10 +308,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @TorusGasSequence.TorusConsistent.summable_and_tsum_rootNorm_sub_le.{0, 0, 0}
   have _ := @Density.toMeasure_rCoreMeanOn_apply_univ
   have _ := @Label.rPrimeAt_apply_univ
-  -- the gauge of the fluctuation field of the box exists, and the gauge transformations at the
-  -- points of the layers do not change `χ'` (`def:box-fluctuation`(iv)): inputs of
-  -- `lem:box-tree-values` and `lem:box-test-action`, not yet stated
-  have _ := @Label.IsSmallOld.isBoxTreeGauge_boxTreeGauge
+  -- the gauge transformations at the points of the layers of the box do not change `χ'`
+  -- (`def:box-fluctuation`(iv)): input of `lem:box-tree-values` and `lem:box-test-action`, not yet
+  -- stated
   have _ := @Label.IsSmallOld.boxFluctuationTest_gauge_reference
   -- (β) eq:beta-definition: the moment of the step functional on the tori of the chain, from which
   -- `β_{k+1}` is the limit (`Core/StepBeta.lean`, planned), splits as in eq:beta-split.
@@ -664,7 +663,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.AreSmallOld.chainBoxMember
   have _ := @Label.RChoice.chainNewMember
   have _ := @Label.AreSmallOld.isRegularData_chainCutData
-  have _ := @Label.AreSmallOld.isRegularData_chainBoxData
+  have _ := @Label.IsSmallOld.isRegularData_boxHalfData_of_boxHalfFactor_ne_zero
+  have _ := @Label.AreSmallOld.isRegularData_chainBoxData_of_boxBackgroundProperty
   have _ := @Label.newData_self_eq_chainBoxData_self
   have _ := @Label.RChoice.treatedBoxBonds_eq_chainBoxBonds
   have _ := @Label.AreSmallOld.mem_layerBonds_chainOldSeq_of_chainCutSeq

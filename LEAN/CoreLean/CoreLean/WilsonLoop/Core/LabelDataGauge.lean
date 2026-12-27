@@ -88,15 +88,9 @@ theorem exists_blockGauge_eq_on_boxTree (R : SignedPerm (Fin 4)) (W₀ W : Data 
     rw [(hX.stageSeq hL P.depth).bc_toDomSeq_eq_centre_cubeOf x]
     exact (hY.of_dvd (Scales.cells_side_dvd_cells _ hm hx)).mem_iff_centre x
   have hout {x : Site C.size} (hx : x ∉ ℓ.treatedBox P X ∨ x ∈ ℓ.oldNbhd X (P.oldOrder n) 1) :
-      u x = 1 := hu x fun h ↦ by
-    obtain ⟨i, hi, hhi, hin, y, hy, rfl⟩ := mem_boxVertices.1 h
-    obtain ⟨hy₁, hy₂⟩ := mem_sdiff.1 hy
-    rw [mem_boxPoints] at hy₁ hy₂
-    refine hx.elim
-      (fun hx ↦ hx (boxShell_zero ℓ P X ▸ hX.boxShell_subset_of_le (Nat.zero_le _) hy₁))
-      fun hx ↦ hy₂ (hX.boxShell_subset_of_le (q' := P.depth + 1) ?_ ?_)
-    · unfold OperationParams.oldOrder at hhi; omega
-    · rwa [boxShell_of_depth_lt ℓ X (Nat.lt_succ_self _)]
+      u x = 1 := hu x fun h ↦
+    have h' := mem_sdiff.1 (hX.boxVertices_subset h)
+    hx.elim (· h'.1) h'.2
   refine ⟨(hX.stageSeq hL P.depth).cellGauge u, DomainSeq.cellGauge_cellGauge u, fun x hx ↦ ?_,
     fun x hx ↦ ?_, fun i hi b hb ↦ ?_⟩
   · refine hout (.inl (mt (hconst ℓ.ord_le (hX.isUnion_treatedBox.of_dvd

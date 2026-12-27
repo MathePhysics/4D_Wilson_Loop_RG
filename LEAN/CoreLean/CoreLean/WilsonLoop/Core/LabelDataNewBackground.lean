@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BoxFieldLocality
 public import CoreLean.WilsonLoop.Core.BoxPairCentreExists
 public import CoreLean.WilsonLoop.Core.BoxPairLocality
+public import CoreLean.WilsonLoop.Core.BoxTreeGauge
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataLastStage
@@ -172,17 +173,9 @@ theorem norm_bondRows_boxPairReferenceAt_lt (H : ℓ.IsBoxPairCentreAt P X 𝔫 
     (hX.boxPairReferenceAt_apply_congr hL
       (fun c hc ↦ (hVn c hc).trans (congrArg _ (hz c hc)).symm) hb).trans (hu' i hi b hb)
   -- the data are in the gauge of the box
-  have hgauge : ℓ.boxGaugedData P.toOperationParams X R W₀ W = W := by
-    have h1 : ℓ.IsBoxTreeGauge P.toOperationParams X R W₀ W 1 := ⟨fun _ _ ↦ rfl, fun i hi b hb ↦ by
-      rw [Data.gauge_apply_of_le _ _ hi]
-      simpa [GField.gauge] using Subtype.ext ((hT i hi b hb).trans (hV₀ i hi b (.inl hb)))⟩
-    rw [boxGaugedData_def, (hX.existsUnique_isBoxTreeGauge hL R W₀ W).unique
-      (hX.isBoxTreeGauge_boxTreeGauge hL R W₀ W) h1]
-    funext i μ y
-    by_cases hi : i ≤ C.k
-    · rw [Data.gauge_apply_of_le _ _ hi]
-      simp [GField.gauge]
-    · simp [Data.gauge, hi]
+  have hgauge : ℓ.boxGaugedData P.toOperationParams X R W₀ W = W :=
+    hX.boxGaugedData_eq_self hL fun i hi b hb ↦
+      Subtype.ext ((hT i hi b hb).trans (hV₀ i hi b (.inl hb)))
   have htest := (hX.boxFluctuationTest_eq_one_iff hL).1
     ((hX.boxFluctuationTest_boxReferenceData_gauge hL 𝔫 R s (W n) W hu).trans
       (boxFluctuationTest_eq_one_of_boxFactor_ne_zero hφ))
