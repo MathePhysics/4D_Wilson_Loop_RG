@@ -22,6 +22,7 @@ start from these properties of `Û`.
 * `Label.IsSmallOld.stageNewField`: `Û` as a gauge field.
 * `Label.IsSmallOld.StageNewBackground`: the properties of `Û`, with the bounds `α` of its
   plaquettes and `ν` of the deviation of the data `𝖣`.
+* `MinimiserConstants.IsStageSettingAt`: the hypotheses on the numbers at one stage.
 
 ## Main statements
 
@@ -162,6 +163,25 @@ end Label.IsSmallOld
 
 variable [NeZero N] {r : ℝ} {L : ℕ}
 
+/-- The hypotheses of `MinimiserConstants.IsStageSetting` at the single scale `j = h + m`
+(Core, proof of `prop:preparatory-tests`, `eq:preparatory-b`). Only the threshold at this
+scale is used to construct the new background. -/
+structure MinimiserConstants.IsStageSettingAt (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (eMc : ℕ) (c : ℝ) {C : CubeSystem} (𝔫 : StageNumbers C G)
+    (P : ROperationParams) (j : ℕ) : Prop where
+  /-- The setting of `thm:minimiser`. -/
+  minimiserSetting : 𝔫.MinimiserSetting K hr hG eMc
+  /-- The transport rule of `prop:preparatory-tests`. -/
+  usesMeanTransports : 𝔫.UsesMeanTransports
+  /-- The softness is positive. -/
+  κs_pos : 0 < 𝔫.κs
+  /-- The upper bound on the softness. -/
+  κs_le : 𝔫.κs ≤ 1 / 4
+  /-- The operation constant is small. -/
+  two_mul_aStar_le : 2 * P.aStar ≤ c
+  /-- The threshold of this stage is small. -/
+  δ'_le : P.δ' j ≤ c
+
 /-- **The new background of a stage** (Core, the proof of `prop:preparatory-tests`, "The new
 background", "The function `B`", `eq:preparatory-b`).  For a compact connected group and numbers `K`
 of `thm:minimiser` there are `c > 0` and `A ≥ 1`, which depend on `K` only, with the following
@@ -171,12 +191,11 @@ and `χ'_j` not vanish at the data `W = V^{(m)}`.  Then `Û = U^{(m+1)}_{n,X}` h
 `Label.IsSmallOld.StageNewBackground` with `α = 2 B₃ a_⋆` and `ν = A δ'_j`. -/
 theorem MinimiserConstants.exists_stageNewBackground [ConnectedSpace G.carrier]
     (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput) :
-    ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {eMc : ℕ} {C : CubeSystem} {𝔫 : StageNumbers C G},
-      𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports → 0 < 𝔫.κs → 𝔫.κs ≤ 1 / 4 →
-      ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {eMc : ℕ} {C : CubeSystem} {𝔫 : StageNumbers C G}
+        {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
         (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) {m : ℕ}
         (hm : P.oldOrder n + m < n) (W : Data G C.toScales),
-        2 * P.aStar ≤ c → P.δ' (P.oldOrder n + m) ≤ c →
+        K.IsStageSettingAt hr hG eMc c 𝔫 P (P.oldOrder n + m) →
         hX.stageFactor hL 𝔫 m hm W ≠ 0 → hX.stageDeviationTest hL 𝔫 m hm W ≠ 0 →
         hX.StageNewBackground hL 𝔫 (K.B₃ * (2 * P.aStar)) (A * P.δ' (P.oldOrder n + m)) m hm W := by
   obtain ⟨c₀, hc₀, hfield⟩ := K.exists_isStageFieldConstant hr hG
@@ -195,7 +214,10 @@ theorem MinimiserConstants.exists_stageNewBackground [ConnectedSpace G.carrier]
       (fluctCoordRadius r L / (5 * Real.pi)), 5 * Real.pi / 4 * A₁,
     lt_min (lt_min hc₀ (div_pos (lt_min K.a₁v_pos (lt_min hc₁ (lt_min hc₂ hs)))
       (one_pos.trans_le hT₁))) (by positivity), by nlinarith [Real.pi_gt_three], ?_⟩
-  intro eMc C 𝔫 hS h𝔱 hκ hκ' n ℓ P X hX hL m hm W hP hδ h₁ h₂
+  intro eMc C 𝔫 n ℓ P X hX hL m hm W h h₁ h₂
+  have hS := h.minimiserSetting
+  have hP := h.two_mul_aStar_le
+  have hδ := h.δ'_le
   have ha := P.aStar_pos
   have hδ₀ := P.δ'_pos (P.oldOrder n + m)
   have hTpos : 0 < T := one_pos.trans_le hT₁
@@ -208,13 +230,14 @@ theorem MinimiserConstants.exists_stageNewBackground [ConnectedSpace G.carrier]
   obtain rfl := hS.r_eq
   set V := ℓ.stageNext P.toOperationParams X 𝔫.cubeTest.hr (P.oldOrder n + m) hm W
   -- the coordinates of the stage, and the data of `Û`
-  have hB := hX.norm_lieForm_stageScaledCoordinate_le_δ' (hL := hL) hκ hκ' hδf h₂
+  have hB := hX.norm_lieForm_stageScaledCoordinate_le_δ' (hL := hL) h.κs_pos h.κs_le hδf h₂
   have hV : IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1))
       ((C.pi n ℓ.ord_le).unionSites X) (hX.stageLocalData hL 𝔫 (m + 1) V) (2 * P.aStar) := by
     by_contra h
     exact h₁ (by rw [Label.IsSmallOld.stageFactor, Label.IsSmallOld.stageRegularIndicator,
       ite_eq_right h, mul_zero])
-  have hstep := hfield.realStageStep_eqOnLayers hS h𝔱 hκ hκ' hX hL hm W hP₀ hδc₀ h₁ h₂
+  have hstep := hfield.realStageStep_eqOnLayers hS h.usesMeanTransports h.κs_pos h.κs_le
+    hX hL hm W hP₀ hδc₀ h₁ h₂
     (W := hX.stageLocalData hL 𝔫 (m + 1) V) ⟨fun _ _ _ _ _ _ ↦ rfl⟩
   -- the numbers
   have hBT : K.B₃ ≤ T := (by nlinarith : K.B₃ ≤ A₂ * (K.B₃ + 4)).trans hT₂

@@ -198,8 +198,14 @@ theorem MinimiserConstants.TwoMinimisersComparison.exists_isPreparatoryConstants
     linarith
   have hfield := hsmall hα₀ hαs hν₀ (by linarith)
   have hκ : 𝔫.κs = S.κs := hnum.κs_eq
-  have hU := hback h𝔫 h𝔱 (hκ ▸ S.κs_pos) (hκ ▸ by linarith [P.β_le]) hX hL' hm W
-    (by linarith [haStar.2]) (by linarith) hφ hχ'
+  have hsetting : K.IsStageSettingAt hr hG eMc cb 𝔫 P (P.oldOrder n + m) :=
+    { minimiserSetting := h𝔫
+      usesMeanTransports := h𝔱
+      κs_pos := hκ ▸ S.κs_pos
+      κs_le := hκ ▸ by linarith [P.β_le]
+      two_mul_aStar_le := by linarith [haStar.2]
+      δ'_le := by linarith }
+  have hU := hback hX hL' hm W hsetting hφ hχ'
   have hdata' := (hdata h𝔫 h𝔱 hs hα₀ hfield.cubeComparison.le_cs hν₀
     hfield.cubeComparison.le_regAvgSmallConst hfield.add_le hU).mono
       (hfield.mul_add_le.trans h𝔫.a₁v_eq.ge)
