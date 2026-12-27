@@ -764,8 +764,20 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.exists_isChainCut
   have _ := @exists_hasLieValuedAverages
   have _ := @Label.RChoice.ChainHyp.retainedSecondProjectedGreen_chainCutSource
-  -- the lift of the data of the source to one face, a right inverse of the average on one bond
-  have _ := @RelativeAverage.exists_Qlin_faceLift_eq
+  -- the lift of the data of the source (def:chain-fields), a right inverse of the averages
+  have _ := @SequenceOperators.exists_hasBondLift
+  have _ := @RelativeAverage.norm_inverse_faceMean_le_of_norm_sub_le
+  have _ := @RelativeAverage.faceLift_gauge
+  -- at `U = 1` it is the face spread, with bonds at which the averages do not vanish on the lift
+  have _ := @MultiscaleAverages.spreadStep_single
+  have _ := @SequenceOperators.bondLift_one
+  have _ := @SequenceOperators.exists_Qseq_one_bondLift_ne_zero
+  have _ := @SequenceOperators.transpose_bondLiftSum_apply_eq
+  -- and it preserves the values in the complexified Lie algebra, so that the source is the current
+  -- of the bilinear form, read by the lift
+  have _ := @SequenceOperators.exists_hasLieValuedBondLift
+  have _ := @SequenceOperators.bondLiftAdjoint_eq_of_eq_QseqStar
+  have _ := @SequenceOperators.bondLiftAdjoint_eq_transpose_dirichletH0
   -- lem:third-link-identity: `U_{1,2}` at the sequence of the label, and the support of the
   -- constraint field `𝔟^{(0)}_{1,2}`
   have _ := @Label.RChoice.ChainHyp.principalConstraintField_label_eq_zero

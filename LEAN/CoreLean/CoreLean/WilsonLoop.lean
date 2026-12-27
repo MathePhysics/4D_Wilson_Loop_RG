@@ -170,6 +170,7 @@ public import CoreLean.WilsonLoop.Core.BondCurvatureStokes
 public import CoreLean.WilsonLoop.Core.BondDeviationNorm
 public import CoreLean.WilsonLoop.Core.BondDivergence
 public import CoreLean.WilsonLoop.Core.BondDivergenceBridge
+public import CoreLean.WilsonLoop.Core.BondLiftAdjoint
 public import CoreLean.WilsonLoop.Core.BondLocalMap
 public import CoreLean.WilsonLoop.Core.BondLocalMapComp
 public import CoreLean.WilsonLoop.Core.BondLocalMapFibre
@@ -910,6 +911,8 @@ public import CoreLean.WilsonLoop.Core.LayerCongr
 public import CoreLean.WilsonLoop.Core.LayerCubes
 public import CoreLean.WilsonLoop.Core.LayerDistance
 public import CoreLean.WilsonLoop.Core.LayerForest
+public import CoreLean.WilsonLoop.Core.LayerLift
+public import CoreLean.WilsonLoop.Core.LayerLiftTrivial
 public import CoreLean.WilsonLoop.Core.LayerLocality
 public import CoreLean.WilsonLoop.Core.LayerMatRows
 public import CoreLean.WilsonLoop.Core.LayerPairSpace
@@ -1198,6 +1201,8 @@ public import CoreLean.WilsonLoop.Core.MovedAverageBond
 public import CoreLean.WilsonLoop.Core.MovedAverageDeviation
 public import CoreLean.WilsonLoop.Core.MovedAverageLevels
 public import CoreLean.WilsonLoop.Core.MovedAverageLoops
+public import CoreLean.WilsonLoop.Core.MovedLevelsLieValued
+public import CoreLean.WilsonLoop.Core.MovedLevelsOnBlocks
 public import CoreLean.WilsonLoop.Core.MovedMinimiserBridge
 public import CoreLean.WilsonLoop.Core.MovedPairAnalytic
 public import CoreLean.WilsonLoop.Core.MovedPairConfig
@@ -2408,6 +2413,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.ExtendByZeroSplitting
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiberChart
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Ker
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.RingInverse
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.GraphParametrisation
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Intertwine
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates
