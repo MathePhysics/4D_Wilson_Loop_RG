@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LabelDataReal
+public import CoreLean.WilsonLoop.Core.LabelMoveSize
 public import CoreLean.WilsonLoop.Core.WilsonTermsSmall
 
 /-!
@@ -15,7 +16,6 @@ coupling and is explicit here.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.wilsonOldPlaquetteBound`: the number `β_h`.
-* `CoreLean.WilsonLoop.pairMoveBound`: the number `b_0 = K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄`.
 * `CoreLean.WilsonLoop.wilsonComplexBound`: the number `η_c`.
 
 ## Main statements
@@ -50,14 +50,10 @@ def wilsonOldPlaquetteBound (C : CubeSystem) (P : ROperationParams) (n : ℕ)
   (1 + κs) * εh + C₀ * (C₂₄ * (C.M : ℝ) ^ 7 * ε * ((C.L : ℝ) ^ P.depth)⁻¹ + P.δ' n +
     ∑ j ∈ Finset.Ico (P.oldOrder n) n, P.δ' j)
 
-/-- **The number `K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄`** (Core, `lem:label-data-complex`, the bound `b_0`); the
-number `ρ_⋄` of `cor:label-data-orders` is `2L²B₆` times it. -/
-def pairMoveBound (C : CubeSystem) (P : OperationParams) (C₂₄ Kc rd : ℝ) : ℝ :=
-  Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rd)
-
 /-- **The number `η_c` of `prop:wilson-local-complex`** (Core), for the coupling `g = g_n`, the
 threshold `εh = ε_h` of the order `h = n - N`, the bound `β = β_max` of the decrements, the bound
-`ε` of the plaquettes of `V`, the radius `rd = r_⋄` and the bound `ρ = ρ_c` of `𝔠`. -/
+`ε` of the plaquettes of `V`, the radius `rd = r_⋄` and the bound `ρ = ρ_c` of `𝔠`.  The number
+`ρ_⋄` of `cor:label-data-orders` is `2L²B₆b₀`, `b₀` as `labelMoveSize`; its factor is in `C₀`. -/
 def wilsonComplexBound (C : CubeSystem) (P : ROperationParams) (n : ℕ)
     (C₀ δ C₂₄ Kc κs g εh β ε rd ρ : ℝ) : ℝ :=
   C₀ * (g ^ 2)⁻¹ * (C.L * C.M * C.R (P.oldOrder n + 1)) ^ 4 *
@@ -67,8 +63,8 @@ def wilsonComplexBound (C : CubeSystem) (P : ROperationParams) (n : ℕ)
         P.δ' n * (C₂₄ * (C.M : ℝ) ^ 7 * ε + C₂₄ * (C.M : ℝ) ^ 7 * ρ) *
           ((C.L : ℝ) ^ P.depth)⁻¹) +
     C₀ * (P.depth + 1) * β * (C.L * C.M * C.R n) ^ 4 * P.depth *
-      (Label.labelDataSize C P n δ ε + pairMoveBound C P.toOperationParams C₂₄ Kc rd) *
-      (Label.labelDataSize C P n δ ε + pairMoveBound C P.toOperationParams C₂₄ Kc rd + P.δ' n) +
+      (Label.labelDataSize C P n δ ε + labelMoveSize C P.toOperationParams Kc C₂₄ rd) *
+      (Label.labelDataSize C P n δ ε + labelMoveSize C P.toOperationParams Kc C₂₄ rd + P.δ' n) +
     C₀ * (C.L * C.M * C.R n) ^ 4 * P.depth * Kc ^ (2 * P.depth + 2) * (C.M : ℝ) ^ 14 *
       (g ^ 2)⁻¹ * P.δ' n ^ 2 * ρ / rd +
     C₀ * (P.depth + 1) * (g ^ 2)⁻¹ * (C.L * C.M * C.R (P.oldOrder n + 1)) ^ 4 *

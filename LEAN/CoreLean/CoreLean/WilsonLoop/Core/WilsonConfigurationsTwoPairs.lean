@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.LabelMoveSize
 public import CoreLean.WilsonLoop.Core.LayerMove
 public import CoreLean.WilsonLoop.Core.WilsonConfigurationMoves
 public import CoreLean.WilsonLoop.Core.WilsonConfigurationsAtPair
@@ -60,11 +61,6 @@ namespace CoreLean.WilsonLoop
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
-/-- **The size `b₀`** of the data of the label (Core, `lem:label-data-complex`):
-`b₀ = K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄`, where the component has `N + 1` stages. -/
-def labelMoveSize (C : CubeSystem) (P : OperationParams) (Kc C₂₄ rc : ℝ) : ℝ :=
-  Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc)
-
 /-- **The smallness of the numbers of `lem:wilson-configurations`** (Core): `ε` satisfies the
 smallness of `prop:box-pair` with the constants `c₁₀` and `c`, the radius `r_⋄ ≤ ε` has
 `b₀ ≤ c`, the plaquettes `α` of the gauge field of the bases have `2L²α ≤ ε`, and the forms `τ` of
@@ -101,12 +97,6 @@ theorem IsWilsonMoveSmall.mono {C : CubeSystem} {n : ℕ} {P : OperationParams}
     box_le := h.box_le.trans hc
     labelMoveSize_le := h.labelMoveSize_le.trans hc
     form_le := (mul_le_mul_of_nonneg_right hCτ h.form_nonneg).trans h.form_le }
-
-/-- `r_⋄ ≤ b₀`. -/
-theorem le_labelMoveSize {C : CubeSystem} {P : OperationParams} {Kc C₂₄ rc : ℝ} (hKc : 1 ≤ Kc)
-    (hC₂₄ : 0 ≤ C₂₄) (hrc : 0 ≤ rc) :
-    (1 + C₂₄ * (C.M : ℝ) ^ 7) * rc ≤ labelMoveSize C P Kc C₂₄ rc :=
-  le_mul_of_one_le_left (by positivity) (one_le_pow₀ hKc)
 
 namespace Label.AreSmallOld
 

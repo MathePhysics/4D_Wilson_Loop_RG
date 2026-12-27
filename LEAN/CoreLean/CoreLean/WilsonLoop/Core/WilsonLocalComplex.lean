@@ -129,7 +129,7 @@ theorem HasSupportMovedMinimiser.exists_norm_lumpedAction_sub_pairBoxConfig_le
         {Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG},
       hX.IsPairCentre hL 𝔫 K Kd R c₉ B₈ c₁₀'' ε (2 * a) V F.toComplex Z → 0 < rd → rd ≤ ε →
       hX.IsRealFields hL 𝔫 ε V F 0 (fun _ _ ↦ 0) → Label.labelDataSize C P n δ ε ≤ cX →
-      pairMoveBound C P.toOperationParams C₂₄ Kc rd ≤ c →
+      labelMoveSize C P.toOperationParams Kc C₂₄ rd ≤ c →
       ∀ {𝔠 : ℓ.OuterCoordinates P.toOperationParams X hG}, ‖𝔠‖ ≤ rd / 4 →
       ‖hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V) F.toComplex
             (ℓ.farWeight P.toOperationParams X 1) (𝔠, 0) -
@@ -176,7 +176,7 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_one_le
         {Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG},
       hX.IsPairCentre hL 𝔫 K Kd R c₉ B₈ c₁₀'' ε (2 * a) V F.toComplex Z → 0 < rd → rd ≤ ε →
       hX.IsRealFields hL 𝔫 ε V F 0 (fun _ _ ↦ 0) → Label.labelDataSize C P n δ ε ≤ cX →
-      pairMoveBound C P.toOperationParams C₂₄ Kc rd ≤ c →
+      labelMoveSize C P.toOperationParams Kc C₂₄ rd ≤ c →
       ∀ {𝔠 : ℓ.OuterCoordinates P.toOperationParams X hG}, ‖𝔠‖ ≤ rd / 4 →
       ∀ {B' : hX.BoxCoordinates hL hG},
       (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, B'.toField i b ≠ 0 →

@@ -861,11 +861,6 @@ theorem coreAttachments : True := by
   -- prop:wilson-local-complex, for prop:component-integral-complex, and the size of its bound `η_c`
   have _ := @HasSupportMovedMinimiser.exists_norm_localWilsonFamily_sub_le
   have _ := @AdmissibleConstants.exists_wilsonComplexBound_le
-  -- the second line of eq:comparison, for the rows of the averages (prop:wilson-local-complex,
-  -- Step 1)
-  have _ := @HasComparisonBounds.size_le_of_rowGrowthLE
-  have _ := @HasComparisonBounds.norm_gauge_sub_one_le_of_rowGrowthLE
-  have _ := @DomainSeq.rowGrowthLE_of_le_spacing
   -- lem:wilson-configurations, whose consumer lem:wilson-tail-complex is not stated yet
   have _ := @MinimiserConstants.eventually_exists_wilsonMoveNumbers
   -- the centres of its hypotheses exist
