@@ -1476,6 +1476,7 @@ public import CoreLean.WilsonLoop.Core.OldRegionCollar
 public import CoreLean.WilsonLoop.Core.OldRegionFactor
 public import CoreLean.WilsonLoop.Core.OldRegionField
 public import CoreLean.WilsonLoop.Core.OldRegionFields
+public import CoreLean.WilsonLoop.Core.OldRegionLabelAction
 public import CoreLean.WilsonLoop.Core.OldRegionLabelData
 public import CoreLean.WilsonLoop.Core.OldRegionRowGrowth
 public import CoreLean.WilsonLoop.Core.OldRegionStages

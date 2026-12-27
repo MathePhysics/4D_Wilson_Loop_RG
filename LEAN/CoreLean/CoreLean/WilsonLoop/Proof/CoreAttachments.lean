@@ -895,6 +895,8 @@ theorem coreAttachments : True := by
   -- prop:wilson-local-complex, Step 1: the first stage at the averages e^{ic}V is a move of the
   -- one at V, with the rows of IsFirstStageMove
   have _ := @HasSupportMovedMinimiser.exists_isFirstStageMove
+  -- prop:wilson-local-complex, Step A: the action in W_h^{~3} at e^{ic}V and at V
+  have _ := @HasSupportMovedMinimiser.exists_norm_action_labelConfigFamily_sub_le
   trivial
 
 end CoreLean.WilsonLoop
