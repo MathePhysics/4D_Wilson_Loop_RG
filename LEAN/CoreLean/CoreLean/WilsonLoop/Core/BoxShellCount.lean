@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.BoxShellWeight
 public import CoreLean.WilsonLoop.Core.CubeBoxCard
 public import CoreLean.WilsonLoop.Core.LabelDataOrdersAction
 public import CoreLean.WilsonLoop.Core.LastTestsSupports
+public import CoreLean.WilsonLoop.Core.PlaquetteSummation
 public import CoreLean.WilsonLoop.Core.TwoMinimisersNear
 
 /-!
@@ -28,7 +29,7 @@ the proof is multiplied by this number.
 * In the namespace `CoreLean.WilsonLoop.Label.IsSmallOld`, for `D = {Ω^X_i}`
   (`IsSmallOld.stageLocalSeq` at the stage `N = P.depth`): `oldOrder_le_sc`, `sc_le` (the indices of
   the layers), `mem_reducedRegion_sc_succ` (the layer `i < n` lies in `Z''_{i+1}`),
-  `scaledSiteCount_boxShellRegion_le` (the sites) and `sum_boxShellActionWeight_mul_le` (the
+  `scaledSiteCount_le` (the sites) and `sum_boxShellActionWeight_mul_le` (the
   plaquettes).
 
 ## Implementation notes
@@ -80,13 +81,8 @@ theorem sum_abs_mul_plaqMinLayer_le [NeZero R] {Q : Finset (Site S.size × Fin 4
   set f : Site S.size → ℝ := fun x ↦ (S.spacing 0 / S.spacing (D.toDomSeq.sc x)) ^ 4
   have hf (x) : 0 ≤ f x := pow_nonneg (hs _) _
   have hterm {p} (hp : p ∈ Q) :
-      (S.spacing 0 / S.spacing (D.plaqMinLayer p)) ^ 4 ≤ (S.L : ℝ) ^ 4 * f p.1 := by
-    rw [← mul_pow]
-    refine pow_le_pow_left₀ (hs _) ?_ 4
-    have h := S.spacing_monotone (D.sc_le_plaqMinLayer_add_one (hQ p hp).ne)
-    rw [S.spacing_succ] at h
-    rw [mul_div_assoc', div_le_div_iff₀ (S.spacing_pos _) (S.spacing_pos _)]
-    nlinarith [S.spacing_pos 0]
+      (S.spacing 0 / S.spacing (D.plaqMinLayer p)) ^ 4 ≤ (S.L : ℝ) ^ 4 * f p.1 :=
+    D.spacing_div_plaqMinLayer_pow_le (hQ p hp).ne (mem_plaqCorners_self ..)
   calc ∑ p ∈ Q, |ζ p| * (S.spacing 0 / S.spacing (D.plaqMinLayer p)) ^ 4
       = ∑ p ∈ Q with ζ p ≠ 0, |ζ p| * (S.spacing 0 / S.spacing (D.plaqMinLayer p)) ^ 4 :=
         (sum_filter_of_ne fun p _ ↦ mt fun hp ↦ by rw [hp, abs_zero, zero_mul]).symm
@@ -174,53 +170,57 @@ theorem mem_stageLocalSeq_depth_Ω_iff_mem_reducedΩ {i : ℕ} (hi : i ≤ n)
   rw [hX.stageLocalSeq_depth_Ω hL 𝔫 hi, mem_inter, and_iff_left]
   exact componentInterior_subset_minimalDomain hL 𝔫.M₁_le 𝔫.eMc_add_two_le hi hx
 
-/-- **The layers in the support of `ζ` have indices at least `h`** (Core, `prop:wilson-terms`, step
+/-- **The layers in `X^{∼-1} \ W_h` have indices at least `h`** (Core, `prop:wilson-terms`, step
 (0)): `X \ Ω_h` lies in `W_h`. -/
-theorem oldOrder_le_sc (hx : x ∈ ℓ.boxShellRegion P.toOperationParams X) :
+theorem oldOrder_le_sc (hx₁ : x ∈ ℓ.componentInterior X)
+    (hx₂ : x ∉ ℓ.oldNbhd X (P.oldOrder n) 0) :
     P.oldOrder n ≤ (hX.stageLocalSeq hL 𝔫 P.depth).toDomSeq.sc x := by
-  obtain ⟨hx₁, hx₂⟩ := mem_sdiff.1 hx
   refine ((hX.stageLocalSeq hL 𝔫 P.depth).toDomSeq.mem_iff x _).1 ?_
   refine (hX.mem_stageLocalSeq_depth_Ω_iff_mem_reducedΩ hL 𝔫 (P.oldOrder_le n) hx₁).2 ?_
   rw [reducedΩ_of_le_oldOrder le_rfl]
   by_contra h
-  exact hx₂ (oldNbhd_mono (Nat.zero_le 2) (hX.sdiff_Ω_oldOrder_subset
-    (mem_sdiff.2 ⟨componentInterior_subset X hx₁, h⟩)))
+  exact hx₂ (hX.sdiff_Ω_oldOrder_subset (mem_sdiff.2 ⟨componentInterior_subset X hx₁, h⟩))
 
-/-- **The layer `i < n` lies in `Z''_{i+1}`** in the support of `ζ` (Core, `prop:wilson-terms`, step
+/-- **The layer `i < n` lies in `Z''_{i+1}`** in `X^{∼-1} \ W_h` (Core, `prop:wilson-terms`, step
 (0), `eq:reduced-domains`). -/
-theorem mem_reducedRegion_sc_succ (hx : x ∈ ℓ.boxShellRegion P.toOperationParams X)
+theorem mem_reducedRegion_sc_succ
+    (hx₁ : x ∈ ℓ.componentInterior X)
+    (hx₂ : x ∉ ℓ.oldNbhd X (P.oldOrder n) 0)
     (hlt : (hX.stageLocalSeq hL 𝔫 P.depth).toDomSeq.sc x < n) :
     x ∈ ℓ.reducedRegion P.toOperationParams X
       ((hX.stageLocalSeq hL 𝔫 P.depth).toDomSeq.sc x + 1) := by
-  have hx₁ := (mem_sdiff.1 hx).1
   by_contra h
   refine (hX.stageLocalSeq hL 𝔫 P.depth).toDomSeq.not_mem_sc_succ x
     ((hX.mem_stageLocalSeq_depth_Ω_iff_mem_reducedΩ hL 𝔫 hlt hx₁).2 ?_)
-  exact (mem_reducedΩ_iff_of_mem_unionSites (Nat.lt_succ_of_le (hX.oldOrder_le_sc hL 𝔫 hx))
+  exact (mem_reducedΩ_iff_of_mem_unionSites (Nat.lt_succ_of_le (hX.oldOrder_le_sc hL 𝔫 hx₁ hx₂))
     (componentInterior_subset X hx₁)).2 h
 
-/-- **The sites of a layer in the support of `ζ`** (Core, `prop:wilson-terms`, step (0)):
-`N_i (a₀/a_i)⁴ ≤ (100 L M R_{h+1})⁴`. -/
-theorem card_layer_boxShellRegion_mul_le (i : ℕ) :
-    (#{x ∈ ℓ.boxShellRegion P.toOperationParams X |
+/-- **The sites of a layer in `X^{∼-1} \ W_h`** (Core, `prop:wilson-terms`, step (0)):
+`N_i (a₀/a_i)⁴ ≤ (100 L M R_{h+1})⁴`, `N_i` the number of the sites of the layer `i` in a set `T`
+there. -/
+theorem card_layer_mul_le {T : Finset (Site C.size)}
+    (hT : T ⊆ ℓ.componentInterior X \ ℓ.oldNbhd X (P.oldOrder n) 0) (i : ℕ) :
+    (#{x ∈ T |
         (hX.stageLocalSeq hL 𝔫 P.depth).toDomSeq.sc x = i} : ℝ) *
       (C.spacing 0 / C.spacing i) ^ 4 ≤
         (100 * (C.L * C.M * C.R (P.oldOrder n + 1)) : ℝ) ^ 4 := by
   classical
   have h₁ := hX.isActive.oldOrder_lt_baseOrder
   have h₂ := hX.isActive.baseOrder_add_one_lt
-  set A := {x ∈ ℓ.boxShellRegion P.toOperationParams X |
+  set A := {x ∈ T |
     (hX.stageLocalSeq hL 𝔫 P.depth).toDomSeq.sc x = i} with hA
   rcases A.eq_empty_or_nonempty with h | ⟨x, hx⟩
   · rw [h, card_empty, Nat.cast_zero, zero_mul]
     positivity
   obtain ⟨hx, hxi⟩ := mem_filter.1 hx
-  have hhi : P.oldOrder n ≤ i := hxi ▸ hX.oldOrder_le_sc hL 𝔫 hx
+  obtain ⟨hx₁, hx₂⟩ := mem_sdiff.1 (hT hx)
+  have hhi : P.oldOrder n ≤ i := hxi ▸ hX.oldOrder_le_sc hL 𝔫 hx₁ hx₂
   obtain ⟨j, hj, hji, hAj⟩ : ∃ j, P.oldOrder n + 1 ≤ j ∧ j ≤ i + 1 ∧ C.InCube j 100 A := by
     rcases (hxi ▸ hX.sc_le hL 𝔫 x : i ≤ n).lt_or_eq with hlt | heq
     · have hsub : A ⊆ ℓ.reducedRegion P.toOperationParams X (i + 1) := fun y hy ↦ by
         obtain ⟨hy, hyi⟩ := mem_filter.1 hy
-        have h := hX.mem_reducedRegion_sc_succ hL 𝔫 hy (hyi.trans_lt hlt)
+        obtain ⟨hy₁, hy₂⟩ := mem_sdiff.1 (hT hy)
+        have h := hX.mem_reducedRegion_sc_succ hL 𝔫 hy₁ hy₂ (hyi.trans_lt hlt)
         rwa [hyi] at h
       rcases lt_or_ge i (P.baseOrder C n) with hi | hi
       · refine ⟨i + 1, by omega, le_rfl, (hX.inCube_inter (i + 1) (by omega) hlt).mono ?_⟩
@@ -231,24 +231,27 @@ theorem card_layer_boxShellRegion_mul_le (i : ℕ) :
       · exact ⟨P.baseOrder C n + 1, by omega, by omega, hX.inCube_treatedBox.mono <| hsub.trans <|
           (hX.reducedRegion_mono (by omega) hlt).trans hX.reducedRegion_self_subset_treatedBox⟩
     · refine ⟨n, by omega, by omega, hX.inCube.mono fun y hy ↦ ?_⟩
-      exact componentInterior_subset X (mem_sdiff.1 (mem_filter.1 hy).1).1
+      exact componentInterior_subset X (mem_sdiff.1 (hT (mem_filter.1 hy).1)).1
   exact_mod_cast hAj.card_mul_le hj hji
 
 /-- **The count of the sites** (Core, `prop:wilson-terms`, step (0)):
 `Σ_i N_i (a₀/a_i)⁴ ≤ 2 N (100 L M R_{h+1})⁴`, `N_i` the number of the sites of the layer `i` of
-`{Ω^X_i}` in `X^{∼-1} \ W_h^{∼2}`, which contains the support of `ζ`. -/
-theorem scaledSiteCount_boxShellRegion_le :
-    (hX.stageLocalSeq hL 𝔫 P.depth).scaledSiteCount (ℓ.boxShellRegion P.toOperationParams X) ≤
+`{Ω^X_i}` in a subset `T` of `X^{∼-1} \ W_h`.  The set `X^{∼-1} \ W_h^{∼2}`, which contains the
+support of `ζ`, is one. -/
+theorem scaledSiteCount_le {T : Finset (Site C.size)}
+    (hT : T ⊆ ℓ.componentInterior X \ ℓ.oldNbhd X (P.oldOrder n) 0) :
+    (hX.stageLocalSeq hL 𝔫 P.depth).scaledSiteCount T ≤
       2 * P.depth * (100 * (C.L * C.M * C.R (P.oldOrder n + 1)) : ℝ) ^ 4 := by
   classical
   have hzero (i : ℕ) (hi : i ∉ Icc (P.oldOrder n) n) :
-      (#{x ∈ ℓ.boxShellRegion P.toOperationParams X |
+      (#{x ∈ T |
         (hX.stageLocalSeq hL 𝔫 P.depth).toDomSeq.sc x = i} : ℝ) *
       (C.spacing 0 / C.spacing i) ^ 4 = 0 := by
-    have h : {x ∈ ℓ.boxShellRegion P.toOperationParams X |
+    have h : {x ∈ T |
         (hX.stageLocalSeq hL 𝔫 P.depth).toDomSeq.sc x = i} = ∅ := filter_eq_empty_iff.2 (by
       rintro x hx rfl
-      exact hi (mem_Icc.2 ⟨hX.oldOrder_le_sc hL 𝔫 hx, hX.sc_le hL 𝔫 x⟩))
+      obtain ⟨hx₁, hx₂⟩ := mem_sdiff.1 (hT hx)
+      exact hi (mem_Icc.2 ⟨hX.oldOrder_le_sc hL 𝔫 hx₁ hx₂, hX.sc_le hL 𝔫 x⟩))
     rw [h, card_empty, Nat.cast_zero, zero_mul]
   have hsub : Icc (P.oldOrder n) n ⊆ range (C.k + 1) := fun i hi ↦
     mem_range.2 (Nat.lt_succ_of_le ((mem_Icc.1 hi).2.trans ℓ.ord_le))
@@ -258,7 +261,7 @@ theorem scaledSiteCount_boxShellRegion_le :
     unfold OperationParams.oldOrder
     omega
   rw [DomainSeq.scaledSiteCount, ← sum_subset hsub fun i _ hi ↦ hzero i hi]
-  refine (sum_le_card_nsmul _ _ _ fun i _ ↦ hX.card_layer_boxShellRegion_mul_le hL 𝔫 i).trans ?_
+  refine (sum_le_card_nsmul _ _ _ fun i _ ↦ hX.card_layer_mul_le hL 𝔫 hT i).trans ?_
   rw [nsmul_eq_mul]
   gcongr
   exact_mod_cast hcard
@@ -277,7 +280,8 @@ theorem sum_boxShellActionWeight_mul_le (W : Finset (Site C.size)) :
     exact boxShellActionWeight_mem_Icc.2
   · exact hX.plaqCorners_subset_boxShellRegion (mem_plaquettesIn.1 hp).1.ne h
       (mem_plaqCorners_self ..)
-  · refine (mul_le_mul_of_nonneg_left (hX.scaledSiteCount_boxShellRegion_le hL 𝔫)
+  · refine (mul_le_mul_of_nonneg_left (hX.scaledSiteCount_le hL 𝔫
+      (sdiff_subset_sdiff Subset.rfl (oldNbhd_mono (Nat.zero_le 2))))
       (by positivity)).trans_eq (by ring)
 
 end Label.IsSmallOld
