@@ -640,8 +640,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Cubes.image_mem_pieceLinkings_iff.{0}
   -- Core §15.1, the chain from the old background to the new one (lem:chain-sequences): the
   -- cut sequence, made minimal on the two sides of `∂𝒲₂`, and its outer and inner parts with
-  -- their supports `𝒴` and `𝒲₂`, on which the members `U_{1,2}`, `U_1`, `U_2` of
-  -- def:chain-members are to be formed; the layer `0` next to `∂𝒲₂` separates the two parts
+  -- their supports `𝒴` and `𝒲₂`; the layer `0` next to `∂𝒲₂` separates the two parts
   have _ := @Label.AreSmallOld.chainInnerSupport
   have _ := @Label.AreSmallOld.chainOuterSeq_Ω
   have _ := @Label.AreSmallOld.chainInnerSeq_Ω
@@ -654,8 +653,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.chainOldΩ_subset_chainNewΩ
   -- def:chain-members: the data `𝖵^c`, `𝖵^Λ` and the members `U_{1,2}`, `U_1`, `U_2`, `U_{n,Λ}`,
   -- `U_n` of the chain, and the remark after it: the data are meaningful (the other bonds are of
-  -- the layers of the old sequence, and carry `V''`); `𝖵^Λ`, `V''` (lem:term-data) are regular
-  -- the layers of the old sequence, and carry `V''`); `𝖵^c`, `𝖵^Λ` are regular (prop:chain-regular)
+  -- the layers of the old sequence, and carry `V''`); `𝖵^c`, `𝖵^Λ`, `V''` are regular
   have _ := @Label.AreSmallOld.chainCutMember
   have _ := @Label.AreSmallOld.chainOuterMember
   have _ := @Label.AreSmallOld.chainInnerMember
@@ -814,18 +812,13 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- lem:label-data-complex, with lem:label-data-real(i) for its real centre: the data and the
   -- configurations of the label at a complex pair near a real one; and their holomorphy
   have _ := @HasSupportMovedMinimiser.exists_labelData_complex_of_isRealFields
-  have _ := @Label.IsSmallOld.IsLabelDataDefined.analyticAt.{0}
-  -- lem:label-data-complex: the data and the configurations of the label at a complex pair near a
-  -- real centre, which exists wherever the data are regular; and their holomorphy
-  have _ := @Label.IsSmallOld.exists_isRegularCentre
   have _ := @HasSupportMovedMinimiser.exists_labelData_complex_analytic.{0}
   -- the gauge of the boxes, reached in all components by a transformation which does not change the
   -- factors `Π^Θ_X` nor `U_n`, and moves the background of the term (prop:chain-regular, proof)
   have _ := @MinimiserConstants.IsStageFieldConstant.exists_gauge_boxes
   have _ := @Label.RChoice.chainNewMember_gauge
   have _ := @Label.backgroundField_gauge
-  -- the hypotheses of the chain on `U_n`, `U_{n,Λ}` and `B_1` do not see this transformation, and
-  -- the others are asked in the gauge of the boxes (prop:chain-regular)
+  -- the hypotheses of the chain on `U_n`, `U_{n,Λ}` and `B_1` do not see this transformation
   have _ := @Label.RChoice.chainInvariantHyp_gauge_iff
   -- lem:label-data-background, which the chain at the new background uses, holds for small numbers
   have _ := @MinimiserConstants.exists_isLabelPairConstant
