@@ -1,0 +1,358 @@
+module
+
+public import CoreLean.WilsonLoop.Proof.StepDensity
+public import CoreLean.WilsonLoop.Proof.StepNumbers
+
+/-!
+# The conditions on the constants of the construction — [WL] `app:conditions`
+
+[WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`) fixes the constants of the
+construction in seven stages (`app:constants`) and lists the conditions on them by stage
+(`app:conditions`), with those of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`,
+`sec:constants`) and of the Supplement (`Continuum Limit Manuscripts/BALABAN_SUPPLEMENT.tex`).
+The estimates of [WL] §5–§11 are proved for constants with these conditions.
+
+This file states, as one predicate on the constants which the statements of the proof choose
+before the bound `γ_♯` and the coupling `γ`, the conditions which are explicit in the constants as
+Lean has them.  The statement that the construction exists provides it of the constants it
+chooses, and the statements of the estimates assume it (`Proof/RGExistence.lean`,
+`Proof/RGInduction.lean`).  The lower bounds of [WL] by numbers which Lean does not have yet are
+thresholds (`WLThresholds`, `Proof/ConstantThresholds.lean`).
+
+## Main definitions
+
+* `domainSumRate`, `polymerLogRate`, `seedLossRate`, `wlMinRate`: the numbers `κ_c`, `κ₂`,
+  `κ_loss` of the Core and the least rate `κ_min = 9 κ_loss + 19 κ_c + 75` which the conditions of
+  Core `sec:constants` on `κ` allow.
+* `twoRunDepth`, `twoRunSum`: the numbers `N_t` and `S'` of the recursion of two runs (Supplement
+  `lem:two-run-recursion`).
+* `WLConstantConditions T C eMc O K`: the conditions of [WL] `app:conditions` and Core
+  `sec:constants` on the constants `T` of the terms, the constants `C` before `γ`, the block size
+  `M_c = L^{eMc}`, the numbers `O` of `lem:old-tests` and the constants `K` of the densities.
+
+## Main statements
+
+* `wlMinRate_le_iff`: `κ ≥ κ_min` is the condition `(10/9)(κ - κ_c - 3) ≥ κ' + κ_c + 4` of Core
+  `lem:lower-scale-domains`, with `κ' = κ + κ_loss + 1`.
+* `WLConstantConditions.max_le_κ`: `κ ≥ κ₃ = max {10 κ₂, 2¹⁵}` (Core `thm:small-field-step`).
+* `WLConstantConditions.seedLossRate_add_le`: `(3/20) κ ≥ κ_loss + κ_c + 5` (Core
+  `cor:assigned-terms`).
+* `WLConstantConditions.two_pow_nine_mul_le_κ`: `κ ≥ 2⁹ (2 + 16 log 2)` ([WL] `lem:group-weight`).
+* `WLConstantConditions.two_pow_nine_mul_add_two_le_κ`: `κ ≥ 2⁹ (6 log 2 + 1) + 2` (Core
+  `prop:polarisation`).
+* `WLConstantConditions.A_add_δ_add_CW_le`: `b' + C_W ≤ b̄` ([WL] `prop:construction-admissible`).
+
+## Implementation notes
+
+* **Conditions which are stated elsewhere.**  Stage 0: the inequalities of the exponents are
+  `ConstructionExponents.IsStageZero`, and `κ_s = β/30` is a field of
+  `RGConstruction.IsWLConstruction`.  Stage 1: `L` is odd (`PreCouplingConstants.odd_L`), and
+  `L ≥ L₀(Λ_*)` is a hypothesis of the statements (`blockingThreshold`).  Stage 3: `L² M₂ ≤ M`
+  (`PreCouplingConstants.eM₂_add_two_le`).  Stage 4: `κ₀ ≥ 13` and the signs of the constants of
+  the terms are fields of `TermConstants`.  Stage 6: the conditions on `γ` are
+  `PreCouplingConstants.IsSmallCoupling`, and `E^c_0 γ^{κ₀ - 4} ≤ E₀` (Core
+  `eq:collected-constant`) is a field of `RGConstruction.IsWLConstruction`.
+* **The rate `κ`.**  The conditions of Core `sec:constants` on `κ` (the row of `κ`; [WL]
+  `app:constants`, stage 0, the row of `β = 3/80`) are in explicit numbers, and `κ ≥ κ_min` is the
+  strongest of them: it is `(10/9)(κ - κ_c - 3) ≥ κ' + κ_c + 4` (`wlMinRate_le_iff`) and contains
+  `κ ≥ κ₃ = 2¹⁵` (as `10 κ₂ ≤ 2¹⁵`), `κ ≥ κ_loss + 1`, `(3/20) κ ≥ κ_loss + κ_c + 5` and the
+  bounds of `lem:group-weight` and `prop:polarisation`.
+* **The recursion of two runs.**  `e^{-2κ} S' ≤ 1/2` (Supplement `lem:two-run-recursion`; [WL]
+  `app:conditions`, stage 3: "the remaining upper restriction") is stated with
+  `𝗆 = min {ᾱ₀, ᾱ₁}` (Supplement `prop:two-run-potentials`; it is `ᾱ₀` for the values of Core
+  `thm:small-field-step`) and with the Hölder exponent `β_d = 19/20`, the least
+  which [WL] allows (`app:constants`, stage 0: `β ∈ [19/20, 1)`): `S'` decreases in `β_d`, so the
+  condition here implies the one of the Supplement at every admissible exponent.  The exponent is
+  not among the constants which the predicate reads.
+* **Conditions which are thresholds.**  The lower bounds on the constants which [WL] chooses large,
+  by numbers which are not yet defined in Lean, are not fields: `κ ≥ κ_Δ` (Supplement
+  `prop:two-run-step`); `M ≥ M_*(κ₁)` (Core `def:block-size`), `M ≥ M''(κ, B_r)` (Core
+  `thm:small-field-step`) and the other lower bounds on `M` of the Core and of the Supplement, with
+  the rate `κ₁` of the localisation parameters chosen in terms of `κ` ([WL] `eq:count-conditions`);
+  and at stage 6 `K_B A₁ ≤ 3 c₈ A₀` (Supplement `eq:band-constants`) and the lower bounds on `A₀`,
+  `A₁`, `C^α_0` in terms of the stages 0 to 5.  The estimates are stated beyond thresholds which
+  they choose, and the existence for all thresholds (`WLThresholds`).
+* **Conditions which are not yet stated, each a debt.**  They are not lower bounds on a constant
+  which is chosen large, and the numbers in which they are written are not yet defined in Lean, so
+  a statement which assumes the predicate is made for all constants without them.
+  * Stage 3: the constants `B_r ≥ 1`, `C_J ≥ 1` of the spaces are not among the constants; the
+    numbers `ρ̄` of the collection are related to `ᾱ₀`, `ᾱ₁` (Core `lem:collected-constants`).
+  * Stage 4: the values `E₀`, `ᾱ₀`, `ᾱ₁` of Core `thm:small-field-step`, reduced as in [WL]
+    `app:conditions` (stage 4), of which the conditions `C₂₀ e^{-δ₆ M / 2} ≤ θ_Δ 𝗆` and
+    `C_ct M ᾱ₀ ≤ θ_Δ / 4` of the Supplement bound `ᾱ₀` from both sides in terms of `M`; the lower
+    bound of `E^c_0` (Core `eq:collected-constant`); the value `C_* M⁶ C₉` of the number of the
+    coefficients (Core `def:reference-coefficient`; only its sign is stated).
+  * Stage 5: the bounds `ε₁` and `ε^f` are not constants of the Lean structures; their conditions
+    (among them [WL] `eq:t-one`) are conditions on the coupling.
+  * After the constants of the Core: `f_𝔈 ≤ 8 B_♯` ([WL] `eq:core-pairs-constants`); `B_♯` is not
+    among the constants.
+  * No condition on the numbers `Hc` of Core `prop:history-regular`(ii) is stated, so the
+    predicate does not take them.
+* **The order of the choices.**  The predicate is stated on constants already chosen, so it does
+  not depend on the order in which a statement quantifies them.
+
+## References
+
+* [WL] `app:constants`, `app:conditions`, `lem:group-weight`, `prop:coefficients`,
+  `prop:construction-admissible`, `eq:soft-width`.
+* Core `sec:constants`, `thm:polymer-logarithm`, `prop:seed-exponentiation`,
+  `thm:small-field-step`, `cor:assigned-terms`, `lem:lower-scale-domains`, `prop:polarisation`,
+  `def:evaluation-pairs`, `def:collection`, `def:reference-coefficient`, `def:parameters`,
+  `lem:old-tests`, `lem:step-term`.
+* Supplement `sec:age-weights`, `lem:two-run-recursion`, `prop:two-run-step`,
+  `prop:two-run-potentials`, `eq:band-constants`.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+/-! ### The explicit rates of the Core -/
+
+/-- **The rate `κ_c = 2⁹ (6 log 2 + 1)`** of the sums over the domains (Core
+`eq:domain-sum-tail`, `sec:constants`). -/
+def domainSumRate : ℝ :=
+  2 ^ 9 * (6 * Real.log 2 + 1)
+
+/-- **The rate `κ₂ = 2¹⁰ (3 log 2 + 1)`** of Core `thm:polymer-logarithm`. -/
+def polymerLogRate : ℝ :=
+  2 ^ 10 * (3 * Real.log 2 + 1)
+
+/-- **The loss `κ_loss = κ₂ + κ_c + 2⁹ + 1`** of the rate in the exponentiation over the seeds
+(Core `prop:seed-exponentiation` and the remark after it). -/
+def seedLossRate : ℝ :=
+  polymerLogRate + domainSumRate + 2 ^ 9 + 1
+
+/-- **The least rate `κ_min = 9 κ_loss + 19 κ_c + 75`** which the conditions of Core
+`sec:constants` on `κ` allow (the row of `κ`; [WL] `app:constants`, stage 0, the row of `β`):
+`κ ≥ κ_min` is the condition `(10/9)(κ - κ_c - 3) ≥ κ' + κ_c + 4` of Core
+`lem:lower-scale-domains`(iii), with `κ' = κ + κ_loss + 1` (`wlMinRate_le_iff`), the strongest of
+the row.  It is about `1.07 · 10⁵`. -/
+def wlMinRate : ℝ :=
+  9 * seedLossRate + 19 * domainSumRate + 75
+
+theorem domainSumRate_mem_Ioo : domainSumRate ∈ Set.Ioo (2641 : ℝ) 2642 := by
+  have h₁ := Real.log_two_gt_d9
+  have h₂ := Real.log_two_lt_d9
+  unfold domainSumRate
+  constructor <;> norm_num <;> linarith
+
+theorem polymerLogRate_mem_Ioo : polymerLogRate ∈ Set.Ioo (3153 : ℝ) 3154 := by
+  have h₁ := Real.log_two_gt_d9
+  have h₂ := Real.log_two_lt_d9
+  unfold polymerLogRate
+  constructor <;> norm_num <;> linarith
+
+theorem seedLossRate_mem_Ioo : seedLossRate ∈ Set.Ioo (6307 : ℝ) 6309 := by
+  have h₁ := domainSumRate_mem_Ioo
+  have h₂ := polymerLogRate_mem_Ioo
+  unfold seedLossRate
+  constructor <;> norm_num <;> linarith [h₁.1, h₁.2, h₂.1, h₂.2]
+
+theorem wlMinRate_mem_Ioo : wlMinRate ∈ Set.Ioo (107017 : ℝ) 107054 := by
+  have h₁ := domainSumRate_mem_Ioo
+  have h₂ := seedLossRate_mem_Ioo
+  unfold wlMinRate
+  constructor <;> linarith [h₁.1, h₁.2, h₂.1, h₂.2]
+
+/-- **`κ ≥ κ_min` is the condition `(10/9)(κ - κ_c - 3) ≥ κ' + κ_c + 4`** of Core
+`lem:lower-scale-domains`(iii) (`sec:constants`, the row of `κ`), with the rate
+`κ' = κ + κ_loss + 1` of Core `prop:r-local-terms`(iii). -/
+theorem wlMinRate_le_iff {κ : ℝ} :
+    wlMinRate ≤ κ ↔
+      κ + seedLossRate + 1 + domainSumRate + 4 ≤ 10 / 9 * (κ - domainSumRate - 3) := by
+  unfold wlMinRate
+  constructor <;> intro h <;> linarith
+
+/-! ### The numbers of the recursion of two runs -/
+
+/-- **The number `N_t`** of the recursion of two runs (Supplement `sec:age-weights`,
+`lem:two-run-recursion`): the least `n` with `L^{-n} ≤ 𝗆`, for the radius `𝗆` of the regular
+terms.  It is `0` when there is none (`L ≤ 1` or `𝗆 ≤ 0`). -/
+def twoRunDepth (L : ℕ) (a : ℝ) : ℕ :=
+  sInf {n : ℕ | ((L : ℝ) ^ n)⁻¹ ≤ a}
+
+/-- `L^{-N_t} ≤ 𝗆`, for `L ≥ 2` and `𝗆 > 0`. -/
+theorem inv_pow_twoRunDepth_le {L : ℕ} {a : ℝ} (hL : 1 < L) (ha : 0 < a) :
+    ((L : ℝ) ^ twoRunDepth L a)⁻¹ ≤ a := by
+  have hL' : ((L : ℝ))⁻¹ < 1 := inv_lt_one_of_one_lt₀ (by exact_mod_cast hL)
+  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one ha hL'
+  exact Nat.sInf_mem (s := {n : ℕ | ((L : ℝ) ^ n)⁻¹ ≤ a}) ⟨n, by simpa [inv_pow] using hn.le⟩
+
+/-- `N_t` is the least `n` with `L^{-n} ≤ 𝗆`. -/
+theorem twoRunDepth_le {L : ℕ} {a : ℝ} {n : ℕ} (h : ((L : ℝ) ^ n)⁻¹ ≤ a) :
+    twoRunDepth L a ≤ n :=
+  Nat.sInf_le h
+
+/-- `N_t` grows as the radius shrinks. -/
+theorem twoRunDepth_anti {L : ℕ} {a a' : ℝ} (hL : 1 < L) (ha : 0 < a) (h : a ≤ a') :
+    twoRunDepth L a' ≤ twoRunDepth L a :=
+  twoRunDepth_le ((inv_pow_twoRunDepth_le hL ha).trans h)
+
+/-- **The number `S' = 2 (N_t + 1) + 4 (1 - L^{-β_d/2})⁻¹`** of the recursion of two runs
+(Supplement `lem:two-run-recursion`), with the Hölder exponent `β_d = 19/20`, the least which [WL]
+allows (`app:constants`, stage 0); `S'` decreases in `β_d`. -/
+def twoRunSum (L : ℕ) (a : ℝ) : ℝ :=
+  2 * (twoRunDepth L a + 1) + 4 * (1 - (L : ℝ) ^ (-(19 / 40) : ℝ))⁻¹
+
+/-- `S' ≥ 2 (N_t + 1)`, for `L ≥ 2`. -/
+theorem two_mul_twoRunDepth_add_one_le {L : ℕ} (hL : 1 < L) (a : ℝ) :
+    2 * ((twoRunDepth L a : ℝ) + 1) ≤ twoRunSum L a := by
+  have h : (L : ℝ) ^ (-(19 / 40) : ℝ) < 1 :=
+    Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast hL) (by norm_num)
+  have h' : 0 ≤ (1 - (L : ℝ) ^ (-(19 / 40) : ℝ))⁻¹ := inv_nonneg.2 (sub_pos.2 h).le
+  unfold twoRunSum
+  linarith
+
+/-- `S'` grows as the radius shrinks. -/
+theorem twoRunSum_anti {L : ℕ} {a a' : ℝ} (hL : 1 < L) (ha : 0 < a) (h : a ≤ a') :
+    twoRunSum L a' ≤ twoRunSum L a := by
+  have := twoRunDepth_anti hL ha h
+  unfold twoRunSum
+  gcongr
+
+/-- **The conditions of [WL] on the constants of the construction** ([WL] `app:conditions`, with
+Core `sec:constants`), as far as they can be stated: for the constants `T` of the terms (stage 4),
+the constants `C` chosen before `γ` (stages 0, 3 and 6), the block size `M_c = L^{eMc}` (stage 3),
+the numbers `O` of Core `lem:old-tests`, and the constants `K` of the densities (the rate `κ` and
+the numbers `θ`, `ρ̄` of the collection of stage 3, the number `C_* M⁶ C₉` of the coefficients with
+a reference length, and the bound `b̄` of stage 6).
+
+The conditions of `app:conditions` which are not fields are listed in the module docstring, each
+with its label: they are stated elsewhere, or are a debt. -/
+structure WLConstantConditions {L : ℕ} (T : TermConstants) (C : PreCouplingConstants L) (eMc : ℕ)
+    (O : OldTestsConstants) (K : DensityConstructionConstants) : Prop where
+  /-- Stage 3: `κ ≥ κ_min = 9 κ_loss + 19 κ_c + 75`, that is
+  `(10/9)(κ - κ_c - 3) ≥ κ' + κ_c + 4` with `κ' = κ + κ_loss + 1` (Core `sec:constants`, the row
+  of `κ`, `lem:lower-scale-domains`(iii); [WL] `app:constants`, stage 0, the row of `β`).  It
+  contains the other conditions of the row: `κ ≥ κ₃ = max {10 κ₂, 2¹⁵}` (Core
+  `thm:small-field-step`, `thm:fluctuation-integral`), `κ ≥ κ_loss + 1`,
+  `(3/20) κ ≥ κ_loss + κ_c + 5` (Core `cor:assigned-terms`), `κ ≥ 2⁹ (6 log 2 + 1) + 2` (Core
+  `prop:polarisation`), and `κ ≥ 2⁹ (2 + 16 log 2)` of [WL] `lem:group-weight` (`app:conditions`,
+  stage 3). -/
+  wlMinRate_le_κ : wlMinRate ≤ K.κ
+  /-- Stage 3: `e^{-2κ} S' ≤ 1/2`, with `S' = 2 (N_t + 1) + 4 (1 - L^{-β_d/2})⁻¹` and `N_t` the
+  least `n` with `L^{-n} ≤ 𝗆`, `𝗆 = min {ᾱ₀, ᾱ₁}` (Supplement `lem:two-run-recursion`; [WL]
+  `app:conditions`, stage 3: "the remaining upper restriction").  It bounds the radii of the
+  regular terms from below in terms of `κ`. -/
+  exp_mul_twoRunSum_le : Real.exp (-2 * K.κ) * twoRunSum L (min T.ᾱ₀ T.ᾱ₁) ≤ 1 / 2
+  /-- Stage 3: `θ ∈ [1/2, 1)` (Core `def:evaluation-pairs`, `def:collection`). -/
+  θ_mem : K.θ ∈ Set.Ico (1 / 2 : ℝ) 1
+  /-- Stage 3: `ρ̄₀ > 0` (Core `def:collection`). -/
+  ρbar₀_pos : 0 < K.ρbar.1
+  /-- Stage 3: `ρ̄₁ > 0` (Core `def:collection`). -/
+  ρbar₁_pos : 0 < K.ρbar.2.1
+  /-- Stage 3: `ρ̄₂ > 0` (Core `def:collection`). -/
+  ρbar₂_pos : 0 < K.ρbar.2.2
+  /-- Stages 0, 3 and 6: `κ_s ≤ 1/4`, `M_c ≤ M₂`, and `A₁ ≤ min {c₈, (π/2) C₁₂} A₀` (Core
+  `lem:old-tests`, `def:parameters`, `lem:step-term`; [WL] `app:constants`, stage 6: "with
+  `A₁ / A₀` small"): the constants fit every choice of the numbers of the Core on a step with the
+  numbers `O` of `lem:old-tests` (`PreCouplingConstants.FitsStepConstants`, which reads the numbers
+  of a step through `O` only). -/
+  fitsStepConstants : ∀ Q : StepConstants, Q.O = O → C.FitsStepConstants eMc Q
+  /-- Stage 4: the constants of the terms of `K` are `T`. -/
+  terms_eq : K.terms = T
+  /-- Stage 4: the number `C_* M⁶ C₉` of the coefficients with a reference length is nonnegative
+  (Core `def:reference-coefficient`). -/
+  refCoeff_nonneg : 0 ≤ K.refCoeff
+  /-- Stage 6: `b̄ = b^* + C_W` ([WL] `app:constants`, `prop:coefficients`,
+  `prop:construction-admissible`). -/
+  bBar_eq : K.bBar = C.bUpp + C.CW
+  /-- Stage 6: `C^α_0 ≤ C^α_1`, so that the ratio `λ_r = C^α_1 / C^α_0` of the radii is at least
+  `1` ([WL] `app:conditions`, stage 6). -/
+  Cα₀_le_Cα₁ : C.Cα₀ ≤ C.Cα₁
+
+namespace WLConstantConditions
+
+variable {L : ℕ} {T : TermConstants} {C : PreCouplingConstants L} {eMc : ℕ}
+  {O : OldTestsConstants} {K : DensityConstructionConstants}
+  (h : WLConstantConditions T C eMc O K)
+include h
+
+/-- **`κ ≥ 2¹⁵`** (Core `thm:small-field-step`). -/
+theorem two_pow_fifteen_le_κ : 2 ^ 15 ≤ K.κ := by
+  have := wlMinRate_mem_Ioo.1
+  linarith [h.wlMinRate_le_κ]
+
+/-- **`κ ≥ κ₃ = max {10 κ₂, 2¹⁵}`** (Core `thm:small-field-step`; `thm:fluctuation-integral`:
+`κ ≥ κ₂ / δ_L` with `δ_L = 1/10`).  The maximum is `2¹⁵`. -/
+theorem max_le_κ : max (10 * polymerLogRate) (2 ^ 15) ≤ K.κ := by
+  have := polymerLogRate_mem_Ioo.2
+  rw [max_eq_right (by linarith)]
+  exact h.two_pow_fifteen_le_κ
+
+/-- The rate `κ` is positive. -/
+theorem κ_pos : 0 < K.κ :=
+  lt_of_lt_of_le (by norm_num) h.two_pow_fifteen_le_κ
+
+/-- **`κ ≥ κ_loss + 1`** (Core `sec:constants`, the row of `κ`): the rate `κ' = κ + κ_loss + 1` of
+Core `prop:r-local-terms`(iii) is at most `2κ`. -/
+theorem seedLossRate_add_one_le_κ : seedLossRate + 1 ≤ K.κ := by
+  have := seedLossRate_mem_Ioo.2
+  linarith [h.two_pow_fifteen_le_κ]
+
+/-- **`(3/20) κ ≥ κ_loss + κ_c + 5`** (Core `sec:constants`, the rows of `κ` and `β`;
+`cor:assigned-terms`; [WL] `app:constants`, stage 0: `4 β κ ≥ κ_loss + κ_c + 5` with `β = 3/80`):
+the regular terms at scale `n`, of the rate `23κ/20`, have `κ_T - κ' ≥ κ_c + 4`. -/
+theorem seedLossRate_add_le : seedLossRate + domainSumRate + 5 ≤ 3 / 20 * K.κ := by
+  have h₁ := seedLossRate_mem_Ioo.2
+  have h₂ := domainSumRate_mem_Ioo.2
+  have h₃ := wlMinRate_mem_Ioo.1
+  linarith [h.wlMinRate_le_κ]
+
+/-- **`(10/9)(κ - κ_c - 3) ≥ κ' + κ_c + 4`**, with `κ' = κ + κ_loss + 1` (Core
+`lem:lower-scale-domains`(iii), `sec:constants`, the row of `κ`). -/
+theorem add_le_ten_ninths_mul :
+    K.κ + seedLossRate + 1 + domainSumRate + 4 ≤ 10 / 9 * (K.κ - domainSumRate - 3) :=
+  wlMinRate_le_iff.1 h.wlMinRate_le_κ
+
+/-- **`κ ≥ 2⁹ (2 + 16 log 2)`** ([WL] `lem:group-weight`, `app:conditions`, stage 3; Core
+`lem:fluctuation-kp`(iv)), which contains `κ ≥ κ_c + 4 · 2⁹ + 2` of the Supplement. -/
+theorem two_pow_nine_mul_le_κ : 2 ^ 9 * (2 + 16 * Real.log 2) ≤ K.κ := by
+  have h₂ := Real.log_two_lt_d9
+  have hκ := h.two_pow_fifteen_le_κ
+  norm_num at hκ ⊢
+  linarith
+
+/-- **`κ ≥ 2⁹ (6 log 2 + 1) + 2`** (Core `prop:polarisation`, `sec:constants`): the rate is at least
+`κ_c + 2`. -/
+theorem two_pow_nine_mul_add_two_le_κ : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ K.κ := by
+  have h₂ := Real.log_two_lt_d9
+  have hκ := h.two_pow_fifteen_le_κ
+  norm_num at hκ ⊢
+  linarith
+
+/-- **`e^{-2κ} · 2 (N_t + 1) ≤ 1/2`**: the last `N_t + 1` scales of the recursion of two runs,
+each with the factor `e^{-2κ}`, contribute at most one half (Supplement
+`sec:age-weights`). -/
+theorem exp_mul_twoRunDepth_le :
+    Real.exp (-2 * K.κ) * (2 * ((twoRunDepth L (min T.ᾱ₀ T.ᾱ₁) : ℝ) + 1)) ≤ 1 / 2 :=
+  (mul_le_mul_of_nonneg_left
+    (two_mul_twoRunDepth_add_one_le (by have := C.three_le_L; omega) _)
+    (Real.exp_pos _).le).trans h.exp_mul_twoRunSum_le
+
+/-- **`b' + C_W ≤ b̄`**, with the constant `b' = A + δ'` of the upper end of the window ([WL]
+`thm:coupling-flow`; `prop:construction-admissible`: "`thm:densities` applies with
+`b̄ = b^* + C_W`"): the bound of the decrements of the couplings of the histories of a tube
+(`Tube.IsHistory.abs_sub_succ_le`). -/
+theorem A_add_δ_add_CW_le : C.A + C.δ + C.CW ≤ K.bBar := by
+  rw [h.bBar_eq, C.bUpp_eq]
+  linarith [C.δ_le, C.A_pos]
+
+/-- `0 < θ`. -/
+theorem θ_pos : 0 < K.θ :=
+  lt_of_lt_of_le (by norm_num) h.θ_mem.1
+
+/-- `θ < 1`. -/
+theorem θ_lt_one : K.θ < 1 :=
+  h.θ_mem.2
+
+end WLConstantConditions
+
+end WilsonLoop
+
+end CoreLean
