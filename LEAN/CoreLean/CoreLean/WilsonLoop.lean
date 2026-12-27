@@ -648,6 +648,7 @@ public import CoreLean.WilsonLoop.Core.FixedPointPair
 public import CoreLean.WilsonLoop.Core.FixedPointPairExists
 public import CoreLean.WilsonLoop.Core.FlatNumbers
 public import CoreLean.WilsonLoop.Core.FluctCoordRadius
+public import CoreLean.WilsonLoop.Core.FluctIntegralCoupling
 public import CoreLean.WilsonLoop.Core.FluctuationActivities
 public import CoreLean.WilsonLoop.Core.FluctuationChart
 public import CoreLean.WilsonLoop.Core.FluctuationConstants
@@ -1676,6 +1677,7 @@ public import CoreLean.WilsonLoop.Core.StepRegionWeight
 public import CoreLean.WilsonLoop.Core.StepRegions
 public import CoreLean.WilsonLoop.Core.StepRemainder
 public import CoreLean.WilsonLoop.Core.StepRemainderAnalytic
+public import CoreLean.WilsonLoop.Core.StepRemainderCoupling
 public import CoreLean.WilsonLoop.Core.StepRemainderLocal
 public import CoreLean.WilsonLoop.Core.StepRunInvariance
 public import CoreLean.WilsonLoop.Core.StepSeqLayers
@@ -1826,6 +1828,7 @@ public import CoreLean.WilsonLoop.Core.TorusMovedData
 public import CoreLean.WilsonLoop.Core.TorusMovedField
 public import CoreLean.WilsonLoop.Core.TorusOldActionAnalytic
 public import CoreLean.WilsonLoop.Core.TorusOldActionBound
+public import CoreLean.WilsonLoop.Core.TorusOldActionCoupling
 public import CoreLean.WilsonLoop.Core.TorusOldActionMeasurable
 public import CoreLean.WilsonLoop.Core.TorusProblemBridge
 public import CoreLean.WilsonLoop.Core.TorusRegularLevel
@@ -2517,6 +2520,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormAnalytic
 public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormExp
 public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormMeasurable
 public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormPiLp
+public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianFormSmul
 public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianNeg
 public import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.Composition.MeasureCompProd
 public import CoreLean.WilsonLoop.ForMathlib.Probability.Kernel.OfFun
@@ -2809,6 +2813,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryDensityCongr
 public import CoreLean.WilsonLoop.Proof.HistoryDensityIsDensity
 public import CoreLean.WilsonLoop.Proof.HistoryPlaquetteRun
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
+public import CoreLean.WilsonLoop.Proof.HistoryStepBetaContinuity
 public import CoreLean.WilsonLoop.Proof.HistoryVolume
 public import CoreLean.WilsonLoop.Proof.InverseSquare
 public import CoreLean.WilsonLoop.Proof.IteratedAverage
