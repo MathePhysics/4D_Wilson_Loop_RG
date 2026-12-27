@@ -879,9 +879,9 @@ theorem coreAttachments : True := by
   have _ := @Label.AreSmallOld.exists_secondField_boundary_firstConfig
   have _ := @PairFrame.pairEntry_eq_current
   have _ := @Label.AreSmallOld.secondField_boundary_hypotheses_one
-  -- the curl of a move of a base (lem:two-moves, eq:entry-bounds), for the admissibility of the
-  -- frame of the first configuration (lem:first-frame-admissible), which the second field supposes
-  have _ := @LocalisedSetting.sq_mul_norm_curl_sub_le
+  -- the currents of two moves of a base (lem:two-moves), for the admissibility of the frame of the
+  -- first configuration (lem:first-frame-admissible), which the second field supposes
+  have _ := @LocalisedSetting.two_moves_bounds
   -- the third field near the boundary of its domain (lem:boundary-field-third)
   have _ := @Label.AreSmallOld.exists_unit_thirdField_le
   have _ := @Label.AreSmallOld.thirdField_boundary_hypotheses_one
