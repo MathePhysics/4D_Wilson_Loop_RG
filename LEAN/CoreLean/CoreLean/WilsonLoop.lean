@@ -265,6 +265,7 @@ public import CoreLean.WilsonLoop.Core.BoxPairLocality
 public import CoreLean.WilsonLoop.Core.BoxPairNear
 public import CoreLean.WilsonLoop.Core.BoxPairReal
 public import CoreLean.WilsonLoop.Core.BoxPairReferenceMove
+public import CoreLean.WilsonLoop.Core.BoxPlaquettes
 public import CoreLean.WilsonLoop.Core.BoxPoincare
 public import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
 public import CoreLean.WilsonLoop.Core.BoxRemainderChart
