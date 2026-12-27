@@ -35,6 +35,7 @@ public import CoreLean.WilsonLoop.Core.CoarseLoop
 public import CoreLean.WilsonLoop.Core.ComplexStageData
 public import CoreLean.WilsonLoop.Core.ComponentCubes
 public import CoreLean.WilsonLoop.Core.ComponentFactor
+public import CoreLean.WilsonLoop.Core.ComponentFactorStages
 public import CoreLean.WilsonLoop.Core.ConnectedPieces
 public import CoreLean.WilsonLoop.Core.ConstructionPairKinds
 public import CoreLean.WilsonLoop.Core.ConstructionPairRestrict

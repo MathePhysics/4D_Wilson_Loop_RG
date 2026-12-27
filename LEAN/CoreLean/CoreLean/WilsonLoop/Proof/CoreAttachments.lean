@@ -213,9 +213,12 @@ theorem coreAttachments : True := by
   have _ := @Label.IsSmallOld.action_le_of_stageData
   -- the factor `e^{-a_Z}` of a component (`def:component-factor`), which the backgrounds of the
   -- later labels do not undercut (`lem:component-factor-monotone`(i)) and which a step does not
-  -- increase (`lem:component-factor-monotone`(ii))
+  -- increase (`lem:component-factor-monotone`(ii)); the configuration `c^{(0)}_X` of a small and
+  -- old component is one of those over which `a_Z` is the infimum
+  -- (`lem:component-factor-monotone`(iii))
   have _ := @Label.componentFactorExponent_le_of_separated
   have _ := @Label.sum_componentFactorExponent_add_le_step
+  have _ := @HasSupportMovedMinimiser.exists_realLabelConfig_mem_componentConfigs
   -- lem:treated-coupling: the coupling function of a term in a treated component
   have _ := @Label.invCouplingSq_le_oldCouplingBound
   have _ := @Label.IsSmallOld.sum_card_oldLayerPoints_mul_le

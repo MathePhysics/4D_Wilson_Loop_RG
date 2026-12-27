@@ -44,7 +44,7 @@ with the label near `Z`, for regular data which equal the data of the fields of 
   `lem:component-factor-monotone`(i).
 * `CoreLean.WilsonLoop.Label.componentConfigs_step_subset`,
   `CoreLean.WilsonLoop.Label.sum_componentFactorExponent_add_le_step`:
-  `lem:component-factor-monotone`(ii).
+  `lem:component-factor-monotone`(ii).  Part (iii) is in `Core/ComponentFactorStages.lean`.
 
 ## Implementation notes
 
@@ -60,6 +60,14 @@ with the label near `Z`, for regular data which equal the data of the fields of 
   `def:component-factor`, and every relic region of the scale `j` is a component of `Z_j` in the
   labels of the Core (after `def:label`), an invariant which `Label` does not carry.  The other
   bonds of `Γ_j` carry the field of the Haar factor, on which the data of `𝒦_Z` are free.
+* **The block size of the sequences of `𝒦_Z`.**  The Core asks for "the separation of the labels"
+  and names no block size.  The sequence of a label has the block size `M = L^{eM}`, that of the
+  configuration `c^{(0)}_X` of `lem:component-factor-monotone`(iii), localised to `X`
+  (`def:localised-sequence`), the smaller one `M_c = L^{eMc}`.  So the sequences of `𝒦_Z` have any
+  block size `L^e` with `e ≥ eMc` and the separation `27` in its blocks.  The condition `e ≥ eMc` is
+  that of `thm:minimiser`: `R₂ M₁ ≤ M_c ≤ L^e` (`DensityConstants.R₂_mul_M₁_le`).  The set `𝒦_Z` is
+  larger than the one with the block size of the labels only, and `a_Z` smaller; a lower bound of
+  `a_Z` has to hold for every such `e`.
 * **The numbers** are those of the densities (`DensityConstants`): the log radius, the closure of
   `𝔤`, the numbers `a^v_0`, `M₁ = L^{eM₁}`, `R₂` of `thm:minimiser` (the supports), and the
   transport rule of the axial gauge; the constant `2a_⋆` of the regularity of the data is the
@@ -312,23 +320,27 @@ variable [NeZero N] [CompactSpace G.carrier] (c : DensityConstants C G)
 
 /-- **The set `𝒦_Z`** (Core, `def:component-factor`): the gauge fields `U` which are minimal
 configurations in the axial gauge, on a support `W' ⊇ Z^{∼1}`, of a sequence of domains with the
-separation of the labels whose sets agree with those of the label on `Z^{∼1}`, for data `V'`
-which are regular with the constant `a` (the Core's `2a_⋆`) and equal the data `V` of the fields
-of `Z` (`IsComponentData`).  The sets of the sequence of the indices above `j` do not meet `Z^{∼1}`:
-those of the label are empty.  A configuration on `W'` is continued off `W'` by the datum `V'_0`;
-the action of the plaquettes of `Z` reads it on `W'` only. -/
+separation `27` of the labels, in blocks of any size `L^e ≥ M_c = L^{eMc}`, whose sets agree with
+those of the label on `Z^{∼1}`, for data `V'` which are regular with the constant `a` (the Core's
+`2a_⋆`) and equal the data `V` of the fields of `Z` (`IsComponentData`).  The sets of the sequence
+of the indices above `j` do not meet `Z^{∼1}`: those of the label are empty.  A configuration on
+`W'` is continued off `W'` by the datum `V'_0`; the action of the plaquettes of `Z` reads it on `W'`
+only.
+
+The Core does not ask for the block size of the labels, and the sequences localised to a set have
+the block size `M_c`; `e ≥ eMc` is the condition under which `thm:minimiser` applies. -/
 def componentConfigs (V : Data G C.toScales) : Set (GField G C.size) :=
-  {U | ∃ (D : DomainSeq C.toScales C.eM C.eM_le_mT 27)
+  {U | ∃ (e : ℕ) (he : e ≤ C.mT) (D : DomainSeq C.toScales e he 27)
     (W : D.Support c.minimiser.eM₁ heM₁ c.minimiser.R₂) (V' : Data G C.toScales)
     (U' : SupportField G W.sites),
-    ℓ.componentNbhd Z 1 ⊆ W.sites ∧ D.AgreeIn ℓ.toDomainSeq (ℓ.componentNbhd Z 1) ∧
+    c.eMc ≤ e ∧ ℓ.componentNbhd Z 1 ⊆ W.sites ∧ D.AgreeIn ℓ.toDomainSeq (ℓ.componentNbhd Z 1) ∧
       IsRegularData c.hr D W.sites V' a ∧ ℓ.IsComponentData Z V V' ∧
       IsMinimal c.hr D W.sites c.hG c.a₀v V' U' ∧ D.IsAxialGaugeOn W.sites c.𝔱 c.hr V' U' ∧
       U'.extend V'.background = U}
 
 /-- **The number `a_Z`** (Core, `def:component-factor`): the infimum over `𝒦_Z` of the action
 `A(g(·)⁻² χ_Z, U)` of the plaquettes of `Z` with the coupling function `w = g(·)⁻²` of the term, in
-`[0, ∞]`. -/
+`[0, ∞]`.  A lower bound of `a_Z` has to hold for the sequences of every block size `L^e ≥ M_c`. -/
 def componentFactorExponent (w : Site C.size → ℝ) (V : Data G C.toScales) : ℝ≥0∞ :=
   infRegionAction (ℓ.componentConfigs Z c heM₁ a V) w
     (plaquettesIn ((C.pi j ℓ.ord_le).unionSites Z))
@@ -343,16 +355,18 @@ theorem componentFactorExponent_le {w : Site C.size → ℝ} {V : Data G C.toSca
   infRegionAction_le hU
 
 /-- A configuration on a support `W ⊇ Z^{∼1}`, minimal and in the axial gauge for regular data
-equal to `V` on the bonds of the fields of `Z`, for a sequence which agrees with the label on
-`Z^{∼1}`, continued by its datum `V'_0`, is a configuration of `𝒦_Z`. -/
-theorem mem_componentConfigs {D : DomainSeq C.toScales C.eM C.eM_le_mT 27}
-    (W : D.Support c.minimiser.eM₁ heM₁ c.minimiser.R₂) (hW : ℓ.componentNbhd Z 1 ⊆ W.sites)
+equal to `V` on the bonds of the fields of `Z`, for a sequence with blocks of a size `L^e ≥ M_c`
+which agrees with the label on `Z^{∼1}`, continued by its datum `V'_0`, is a configuration of
+`𝒦_Z`. -/
+theorem mem_componentConfigs {e : ℕ} {he : e ≤ C.mT} {D : DomainSeq C.toScales e he 27}
+    (hMc : c.eMc ≤ e) (W : D.Support c.minimiser.eM₁ heM₁ c.minimiser.R₂)
+    (hW : ℓ.componentNbhd Z 1 ⊆ W.sites)
     (hD : D.AgreeIn ℓ.toDomainSeq (ℓ.componentNbhd Z 1)) {V V' : Data G C.toScales}
     (hV' : IsRegularData c.hr D W.sites V' a) (hVV' : ℓ.IsComponentData Z V V')
     {U : SupportField G W.sites} (hU : IsMinimal c.hr D W.sites c.hG c.a₀v V' U)
     (hax : D.IsAxialGaugeOn W.sites c.𝔱 c.hr V' U) :
     U.extend V'.background ∈ ℓ.componentConfigs Z c heM₁ a V :=
-  ⟨D, W, V', U, hW, hD, hV', hVV', hU, hax, rfl⟩
+  ⟨e, he, D, W, V', U, hMc, hW, hD, hV', hVV', hU, hax, rfl⟩
 
 /-- `a_Z ≤ A(w' χ_Z, U)` for `U ∈ 𝒦_Z` and a coupling function `w'` which agrees on `Z` with the
 coupling function `w` of `a_Z`. -/
@@ -417,8 +431,8 @@ theorem componentFactorExponent_le_of_separated {n : ℕ} {ℓ' : Label C n} (hs
       ℓ.componentFactorExponent Z c heM₁ a w V ≤
         ENNReal.ofReal (regionAction w' (plaquettesIn ((C.pi j ℓ.ord_le).unionSites Z))
           (U.extend V'.background).toConfig) := by
-  have hU' := mem_componentConfigs W hW (agreeIn_componentNbhd_of_separated hsep hagree hZ) hV'
-    hVV' hU hax
+  have hU' := mem_componentConfigs ((Nat.le_add_right _ 2).trans c.eMc_add_two_le) W hW
+    (agreeIn_componentNbhd_of_separated hsep hagree hZ) hV' hVV' hU hax
   exact ⟨hU', componentFactorExponent_le_of_eqOn hw hU'⟩
 
 end Label
@@ -501,10 +515,10 @@ theorem componentConfigs_step_subset {𝒳 : Finset (C.pi (n + 1) hk).Idx}
     (hZX : (C.pi n ℓ.ord_le).unionSites Z ⊆ (C.pi (n + 1) hk).unionSites 𝒳)
     (V : Data G C.toScales) :
     (ℓ.step σ hLR).componentConfigs 𝒳 c heM₁ a V ⊆ ℓ.componentConfigs Z c heM₁ a V := by
-  rintro U ⟨D, W, V', U', hW, hD, hV', hVV', hU', hax, rfl⟩
+  rintro U ⟨e, he, D, W, V', U', hMc, hW, hD, hV', hVV', hU', hax, rfl⟩
   have hsub := componentNbhd_subset_step σ hLR hZX
-  exact ⟨D, W, V', U', hsub.trans hW, (hD.mono hsub).trans (step_agreeIn_componentNbhd σ hLR hZ),
-    hV', hVV'.of_step hZ hZX, hU', hax, rfl⟩
+  exact mem_componentConfigs hMc W (hsub.trans hW)
+    ((hD.mono hsub).trans (step_agreeIn_componentNbhd σ hLR hZ)) hV' (hVV'.of_step hZ hZX) hU' hax
 
 /-- **The coupling functions of the orders `n` and `n + 1` agree on `Z_n`** (Core, the proof of
 `lem:component-factor-monotone`(ii)): they differ by `(g_n^{-2} - g_{n+1}^{-2}) φ_{n+1}`, and the
