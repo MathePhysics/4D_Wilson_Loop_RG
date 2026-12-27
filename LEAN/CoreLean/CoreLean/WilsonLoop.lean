@@ -194,6 +194,7 @@ public import CoreLean.WilsonLoop.Core.BodyConfigMove
 public import CoreLean.WilsonLoop.Core.BodyConfigRows
 public import CoreLean.WilsonLoop.Core.BodyDataNear
 public import CoreLean.WilsonLoop.Core.BodyDataRegular
+public import CoreLean.WilsonLoop.Core.BodyDataSecondArgument
 public import CoreLean.WilsonLoop.Core.BodySecondConfig
 public import CoreLean.WilsonLoop.Core.BondBlocks
 public import CoreLean.WilsonLoop.Core.BondBracketBounds
@@ -2560,6 +2561,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailAtMinimisers
 public import CoreLean.WilsonLoop.Core.WilsonTailAtNewBackground
 public import CoreLean.WilsonLoop.Core.WilsonTailAtPair
 public import CoreLean.WilsonLoop.Core.WilsonTailAtRealPair
+public import CoreLean.WilsonLoop.Core.WilsonTailAtSecondArgument
 public import CoreLean.WilsonLoop.Core.WilsonTailAtTerm
 public import CoreLean.WilsonLoop.Core.WilsonTailBox
 public import CoreLean.WilsonLoop.Core.WilsonTailCollar
