@@ -35,6 +35,8 @@ polynomial of `E(1; ·)` this gives `𝐏_g(1; A) = O(‖A‖³)` (`isBigO_stepA
 * `DomainSeq.IsStepCoordinateSetting.analyticAt_stepMove`,
   `DomainSeq.IsStepCoordinateSetting.analyticFamilyAt_stepMovedField`: the move `B'(gA)` and the
   moved field `e^{iB'(gA)}V^{(n)}` are real analytic in the fluctuation.
+* `DomainSeq.IsStepSetting.plaqDev_evaluationField_le`: the plaquettes of `V^{(n)}` in `Ω_{n+1}`
+  are at most `2 max(B₃, 0) ε₁/L²`.
 * `DomainSeq.IsStepSetting.meanDomain_evaluationField`: `V^{(n)}` lies in the domain of the mean of
   the radius `ϱ_m/2` at the points whose block has its centre in `Ω_{n+1}`.
 * `DomainSeq.IsStepMoveField.analyticAt_re_action_expMul`: `A(e^{ia𝓗(Z)}U)` is real analytic along
@@ -63,6 +65,19 @@ namespace CoreLean.WilsonLoop
 variable {N : ℕ}
 
 open _root_.CoreLean.GaugeGroup
+
+/-- **Half the radius of the mean at plaquettes of the size `2a/L²`**: for `r ≥ 0`, `L ≥ 2` and
+`2a ≤ c₂`, `√N · 6h² · 2a/L² ≤ ϱ_m/2`, `h = (L - 1)/2`
+(`sqrt_mul_le_meanRadiusOf_of_le_regAvgSmallConst` at `2a`). -/
+theorem sqrt_mul_le_meanRadiusOf_div_two_of_two_mul_le_regAvgSmallConst [NeZero N]
+    {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ} {a : ℝ} (hr : 0 ≤ r)
+    (hL : 2 ≤ L) (h : 2 * a ≤ regAvgSmallConst G r L) :
+    Real.sqrt N * (6 * (((L - 1) / 2 : ℕ) : ℝ) ^ 2 * (2 * (a / (L : ℝ) ^ 2))) ≤
+      meanRadiusOf r / 2 := by
+  have hρ := sqrt_mul_le_meanRadiusOf_of_le_regAvgSmallConst (G := G) hr hL h
+  have e : 2 * (2 * a / (L : ℝ) ^ 2) = 2 * (2 * (a / (L : ℝ) ^ 2)) := by ring
+  rw [e] at hρ
+  linarith
 
 namespace DomainSeq
 
@@ -121,15 +136,37 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : 
   {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
   {hG : G.LieInput} {a₀v a₁v B₃ : ℝ} {Mc n : ℕ} {hn : n + 1 ≤ S.k} {V : Data G S} {ε₁ : ℝ}
 
+/-- **The plaquettes of `V^{(n)}` in `Ω_{n+1}`** (Core, `prop:regular-averages`(ii) at the
+background of a step): in the setting of a step with `L ≤ M_c` and `2 max(B₃, 0) ε₁ ≤ c₂`, the
+plaquettes of `V^{(n)} = M^n(U_{n+1})` with corners in `Ω_{n+1}` are at most `2 max(B₃, 0) ε₁/L²`:
+those of `U_{n+1}` in `Ω_{n+1}` are at most `max(B₃, 0) ε₁ (a₀/a_{n+1})²`
+(`IsStepSetting.mem_regularFields_max_stepBackgroundField`), and the averages double the bound
+(`plaqDev_fieldAverage_le_two_mul_of_le`). -/
+theorem IsStepSetting.plaqDev_evaluationField_le
+    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc)
+    (hsmall : 2 * (max B₃ 0 * ε₁) ≤ regAvgSmallConst G r S.L) (𝔱 : TransportRule G S)
+    (p : Site (S.cellNum n) × Fin 4 × Fin 4)
+    (hp : DomainSeq.plaqCornerSites n (by omega) p ⊆ D.Ω (n + 1)) :
+    (plaqDev (evaluationField hr D univ hG 𝔱 a₀v a₁v n hn V) p : ℝ) ≤
+      2 * (max B₃ 0 * ε₁ / (S.L : ℝ) ^ 2) := by
+  have hα := hset.max_mul_nonneg
+  have hL2 : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast S.L_pos)
+  have hplaq := HasSmallPlaquettes.of_restrict_mem_regularFields_univ hG hα
+    (hset.mem_regularFields_max_stepBackgroundField hLMc 𝔱) hn
+  have hαL : max B₃ 0 * ε₁ / (S.L : ℝ) ^ 2 ≤ max B₃ 0 * ε₁ := div_le_self hα hL2
+  rw [evaluationField_eq_fieldAverage]
+  refine plaqDev_fieldAverage_le_two_mul_of_le S hr hn (D.isUnion_cells hn) (n := n)
+    n.le_succ (by positivity) (by linarith) (fun x ν σ hx ↦ (hplaq.plaqDev_le hx).trans_eq ?_)
+    le_rfl p hp
+  rw [Scales.mul_spacing_zero_div_succ_sq]
+
 /-- **`V^{(n)}` lies in the domain of the mean at `Γ_{n+1}`** (Core, `def:unit-form`: "the
 transports `V^{(n)}(y, x)`, `y ∈ Γ_{n+1}`, are defined"; `lem:group-mean`,
 `prop:regular-averages`(ii)): in the setting of a step with `L ≤ M_c` and
 `2 max(B₃, 0) ε₁ ≤ c₂` (`regAvgSmallConst`), for every rule, the field `V^{(n)} = M^n(U_{n+1})`
 lies in the domain of the mean of the radius `ϱ_m/2` at every site of `T^{(n)}` whose block of
-order one has its centre in `Ω_{n+1}`.  `U_{n+1}` lies in `𝔘(max(B₃, 0) ε₁)`
-(`IsStepSetting.mem_regularFields_max_stepBackgroundField`), so that its plaquettes in `Ω_{n+1}`
-are at most `max(B₃, 0) ε₁ (a₀/a_{n+1})²`, and the averages of a field with small plaquettes lie
-in the domain of the mean (`Scales.meanDomain_fieldAverage_of_plaqDev_le`). -/
+order one has its centre in `Ω_{n+1}`: its plaquettes there are at most `2 max(B₃, 0) ε₁/L²`
+(`IsStepSetting.plaqDev_evaluationField_le`), and `Scales.meanDomain_of_plaqBoundHS` applies. -/
 theorem IsStepSetting.meanDomain_evaluationField
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc)
     (hsmall : 2 * (max B₃ 0 * ε₁) ≤ regAvgSmallConst G r S.L) (𝔱 : TransportRule G S)
@@ -137,26 +174,15 @@ theorem IsStepSetting.meanDomain_evaluationField
     (hz : (S.cells (n + 1) hn).centre
       (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z) ∈ D.Ω (n + 1)) :
     S.MeanDomain hn (meanRadiusOf r / 2)
-      (evaluationField hr D univ hG 𝔱 a₀v a₁v n hn V).toConfig z := by
-  have hα := hset.max_mul_nonneg
-  have hL2 : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast S.L_pos)
-  have hplaq := HasSmallPlaquettes.of_restrict_mem_regularFields_univ hG hα
-    (hset.mem_regularFields_max_stepBackgroundField hLMc 𝔱) hn
-  -- `√N · 6h² · 2 (2α/L²) ≤ ϱ_m`, `α = max(B₃, 0) ε₁`
-  have hρ := sqrt_mul_le_meanRadiusOf_of_le_regAvgSmallConst (G := G) hr.pos.le
-    (S.three_le_L.trans' (by norm_num)) hsmall
-  have hαL : max B₃ 0 * ε₁ / (S.L : ℝ) ^ 2 ≤ max B₃ 0 * ε₁ := div_le_self hα hL2
-  refine S.meanDomain_fieldAverage_of_plaqDev_le hr hn (D.isUnion_cells hn)
-    (a := max B₃ 0 * ε₁ / (S.L : ℝ) ^ 2) (by positivity) (by linarith)
-    (fun x ν σ hx ↦ (hplaq.plaqDev_le hx).trans_eq ?_) ?_
-    (by linarith [meanRadiusOf_le_inv_1024 r]) n.lt_succ_self hz
-  · rw [Nat.add_sub_cancel, Scales.mul_spacing_zero_div_succ_sq]
-  · have e : 2 * (2 * (max B₃ 0 * ε₁) / (S.L : ℝ) ^ 2) =
-        2 * (2 * (max B₃ 0 * ε₁ / (S.L : ℝ) ^ 2)) := by ring
-    rw [e] at hρ
-    have h0 : 0 ≤ Real.sqrt N * (6 * (((S.L - 1) / 2 : ℕ) : ℝ) ^ 2 *
-        (2 * (max B₃ 0 * ε₁ / (S.L : ℝ) ^ 2))) := by positivity
-    nlinarith
+      (evaluationField hr D univ hG 𝔱 a₀v a₁v n hn V).toConfig z :=
+  S.meanDomain_of_plaqBoundHS hn (GField.isGaugeField_toConfig _)
+    (S.plaqBoundHS_regB_blockCentre_of_plaqDev_le hn
+      (((D.isUnion_cells hn).centre_mem_iff _).1 hz)
+      fun p hp ↦ hset.plaqDev_evaluationField_le hLMc hsmall 𝔱 p hp)
+    (by have := hset.max_mul_nonneg; positivity)
+    (sqrt_mul_le_meanRadiusOf_div_two_of_two_mul_le_regAvgSmallConst hr.pos.le
+      (S.three_le_L.trans' (by norm_num)) hsmall)
+    (by linarith [meanRadiusOf_le_inv_1024 r])
 
 end MeanDomain
 

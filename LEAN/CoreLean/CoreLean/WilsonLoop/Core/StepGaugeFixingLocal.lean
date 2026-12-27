@@ -382,11 +382,11 @@ in `M`.
    (`DomainSeq.IsStepSetting.sum_stepGaugeFixingPointTerm`), through
    `gaugeFix_eq_gaugeFixingFunction_of_trans_eq_one` (`GaugeFixingBridge.lean`): the transports of
    `σ.Vref` from the points of `Γ_{n+1}` are `1` and the moved field is `Ψ` on their blocks.
-   At a fluctuation with `‖A‖_∞ ≤ t`, `t` small against the numbers `a_7` and the radius of the
-   mean uniformly in `M`, the hypotheses of that lemma hold
-   (`DomainSeq.IsStepSetting.sum_stepGaugeFixingPointTerm_of_le`): `‖C(gX)‖_∞ ≤ a_7` by the bound
-   of upstream's `C` (`DomainSeq.norm_Cmap_smul_cast_lieForm_le`), and the moved field lies in the
-   domain of the mean (`DomainSeq.IsStepSetting.meanDomain_stepMovedField`).
+   At a fluctuation with `‖A‖_∞ ≤ r_*` (`stepGaugeFixingRadius`, depending on `N`, `r_G` and `L`
+   only) and the setting of the radius `r_0(r_G/(16L))`, the hypotheses of that lemma hold
+   (`DomainSeq.IsStepSetting.sum_stepGaugeFixingPointTerm_of_le_radius`): `‖C(gX)‖_∞ ≤ a_7` by the
+   bound of upstream's `C` (`norm_Cmap_ofReal_smul_le`), and the moved field lies in the domain of
+   the mean (`DomainSeq.IsStepSetting.meanDomain_stepMovedField`).
 
 Upstream's `CoreLean.WalkFamilies.remainder_local` (`RemLocalWrap.lean`) does not give this
 statement: it concludes the post-`T₂` functions of the walk sequences and assumes the reality of
@@ -410,7 +410,7 @@ theorem exists_stepGaugeFixingPointTerms [ConnectedSpace G.carrier] (hG : G.LieI
   have _ := @DomainSeq.IsStepCoordinateSetting.cast_Bprime_eq_linearisedForm
   have _ := @DomainSeq.IsStepCoordinateSetting.stepMovedField_cast_apply_eq_Psi
   -- Step 5 of the route: the functions of the points sum to the gauge fixing at a small real `A`.
-  have _ := @DomainSeq.IsStepSetting.sum_stepGaugeFixingPointTerm_of_le
+  have _ := @DomainSeq.IsStepSetting.sum_stepGaugeFixingPointTerm_of_le_radius
   sorry
 
 /-- **The gauge fixing as a sum of local functions** (Balaban Core, the proof of
