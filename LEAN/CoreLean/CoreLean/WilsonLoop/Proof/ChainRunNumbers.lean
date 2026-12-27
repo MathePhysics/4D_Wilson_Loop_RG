@@ -122,10 +122,10 @@ of `prop:chain-real`:
 * the numbers of `thm:minimiser` of the run data are numbers of the chain with these;
 * `2a_⋆ ≤ c`, and `δ'_j ≤ c` at the stages, with the other hypotheses of `lem:stage-coordinates` on
   the numbers, at every step of every history;
-* the constants `ε₁, α₀, α₁ ≤ C₀a_⋆` have the bounds of (H1) and (H3), and there is an `ε` for the
+* the constants `ε₁, α₀, α₁ ≤ Cna_⋆` have the bounds of (H1) and (H3), and there is an `ε` for the
   centres of the links.
 
-The factor `C₀` stands for those of `eq:chain-constants`.  It is chosen before `a_⋆`, and `a_⋆`
+The factor `Cn` stands for those of `eq:chain-constants`.  It is chosen before `a_⋆`, and `a_⋆`
 before `γ`; it depends on `L`, `G`, `r_G` and the numbers of `thm:minimiser` and
 `thm:background-field`.
 * For `ε₁ = max{4L², 5C_s}B₃a_⋆` it is at least `max{4L², 5C_s}B₃`, where `C_s` depends on `G` and
@@ -135,9 +135,15 @@ before `γ`; it depends on `L`, `G`, `r_G` and the numbers of `thm:minimiser` an
 * For the bound `α₁` of the third link it is at least `A'(1 + B₆)((B₃ + 1)C + 1)`, with the factor
   `C` of `ε₁` and `α₀` (`TubeSetting.exists_hasThirdLinkBounds`).  The Core has
   `α₁ = C(L, G)(1 + C'₃)C₁₄M⁷ε_n`, with the threshold `ε_n` of the coupling.  Such an `α₁` is
-  allowed here as well, since `ε_n` is small against `a_⋆` for small `γ`. -/
+  allowed here as well, since `ε_n` is small against `a_⋆` for small `γ`.
+
+The name `α₁` stands for two numbers in the Core.  The one here is the bound of the third link in
+(H3).  The proof of `lem:last-test-background`(i) uses the same letter for the bound
+`(1 + C'₃)C₁₄M⁷ε_n` of the reference field `V₀` (`eq:reference-averages`), and there the order `ε_n`
+is needed.  So a formalisation of that lemma has to take the bound of `V₀` as a number of its own,
+not from this structure. -/
 structure HasChainNumbers (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
-    (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers) (c₀ A c a C₀ : ℝ) :
+    (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers) (c₀ A c a Cn : ℝ) :
     Prop where
   /-- The numbers of `thm:minimiser` of the run data are numbers of the chain. -/
   exists_isChainCentreNumbers : ∃ PN : PropagatorNumbers L 𝔇.c.minimiser.R₂,
@@ -148,15 +154,15 @@ structure HasChainNumbers (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
     𝔇.c.minimiser.IsStageNumbers 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc c
       (𝔇.c.stageNumbers (S.parameterSystem x).coupling) (𝔇.op n) n
   /-- The constants of the data have the bounds which the chain asks. -/
-  isChainDataNumbers : ∀ n ≤ S.k, ∀ {ε₁ α₀ α₁ : ℝ}, ε₁ ≤ C₀ * (𝔇.op n).aStar →
-    α₀ ≤ C₀ * (𝔇.op n).aStar → α₁ ≤ C₀ * (𝔇.op n).aStar →
+  isChainDataNumbers : ∀ n ≤ S.k, ∀ {ε₁ α₀ α₁ : ℝ}, ε₁ ≤ Cn * (𝔇.op n).aStar →
+    α₀ ≤ Cn * (𝔇.op n).aStar → α₁ ≤ Cn * (𝔇.op n).aStar →
       𝔇.c.minimiser.IsChainDataNumbers Kd Kc 𝔇.c.eMc A c ε₁ α₀ α₁
 
 /-- The numbers of the chain for a bound `c₀` of `B₃a^v_1` are numbers for every larger one. -/
 theorem HasChainNumbers.mono {S : PC.TubeSetting} {𝔇 : RunData S.cubeSystem G}
-    {Kd : BackgroundFieldNumbers} {Kc : CriticalExpansionNumbers} {c₀ c₀' A c a C₀ : ℝ}
-    (h : S.HasChainNumbers 𝔇 Kd Kc c₀ A c a C₀) (hc : c₀ ≤ c₀') :
-    S.HasChainNumbers 𝔇 Kd Kc c₀' A c a C₀ :=
+    {Kd : BackgroundFieldNumbers} {Kc : CriticalExpansionNumbers} {c₀ c₀' A c a Cn : ℝ}
+    (h : S.HasChainNumbers 𝔇 Kd Kc c₀ A c a Cn) (hc : c₀ ≤ c₀') :
+    S.HasChainNumbers 𝔇 Kd Kc c₀' A c a Cn :=
   { h with
     exists_isChainCentreNumbers := h.exists_isChainCentreNumbers.imp fun _ h ↦
       { h with B₃_mul_a₁v_le := h.B₃_mul_a₁v_le.trans hc } }

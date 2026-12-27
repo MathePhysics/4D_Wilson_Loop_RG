@@ -39,7 +39,7 @@ one before it gives.  The data of the label come from centres `ZX X` of the recu
 * **The numbers.**  One `ε` serves the three links.  It is at least a constant times the bounds of
   the data, and at most `a^v_1/C'_d`.  The numbers `2a_⋆` and `δ'_j` enter through the number `c'`
   of the stages, which bounds them (`MinimiserConstants.IsStageSetting`).  For numbers with such an
-  `ε` see `MinimiserConstants.exists_isChainNumbers_centre`.
+  `ε` see `MinimiserConstants.eventually_exists_isChainCentreNumbers`.
 
 ## References
 
@@ -380,7 +380,8 @@ Then there is a centre `Z` of the chain, formed at the new background with the r
 `def:label-data` in the components, `c₃`, `c₂` and `c₁` are the restrictions of `U_{n,Λ}`, `U_1` and
 `U^{(0)}_n`, to `Y₃ ∩ (W⁺ ∪ 𝒵)`, `Y₂ ∩ (𝒴 ∩ W⁺)` and `Y₁ ∩ (W⁺ ∪ 𝒵)`.
 
-There is such an `ε` at the numbers of `MinimiserConstants.exists_isChainNumbers_centre`.  For
+There is such an `ε` at the numbers of
+`MinimiserConstants.eventually_exists_isChainCentreNumbers`.  For
 given centres of the links see `exists_chainConfig_eq_of_isCentreFor`.  The isometry `R X` is one
 for each component; a constant family gives the statement with one. -/
 theorem RChoice.ChainHyp.exists_chainConfig_eq {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :

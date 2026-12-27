@@ -11,7 +11,7 @@ downwards (`def:label-data` of the Core, `Continuum Limit Drafts/BALABAN_CORE.te
 stage `m` are the averages of the configuration `c^{(m+1)}_X` of the stage `m + 1`, changed on
 `𝖻(D_j)`, `j = h + m`, by the coordinates `g_jB_j`.  The sequences of the stages grow with `m`
 (`def:successive-sequences`), so that the averages of `c^{(m)}_X` and `c^{(m+1)}_X` are near each
-other (`exists_bondDeviation_averages_nested_le`), and the errors of the stages add up.
+other (`DomainSeq.exists_bondDeviation_averages_nested_le`), and the errors of the stages add up.
 
 At the fields of a term, where `Π^Θ_X ≠ 0`, the coordinates are at most `4δ'_j`, and the data of the
 stage `0` are the field `V` of the label.  So `V` is within `C ∑_j δ'_j` of the averages of
@@ -81,7 +81,7 @@ theorem exists_bondDeviation_averages_realStageStep_le (hr : G.IsLogRadius r) (h
           ENNReal.ofReal (A * ((1 + Kd.B₆) * δ)) := by
   obtain ⟨c₁, A₁, hc₁, hA₁, hdev⟩ := exists_deviationOnLayersLe_realStageStep hr hG L
   obtain ⟨c₂, A₂, hc₂, hA₂, hreg⟩ := exists_isRegularData_realStageStep hr hG L
-  obtain ⟨c₃, A₃, hc₃, hA₃, hnested⟩ := exists_bondDeviation_averages_nested_le hr hG L
+  obtain ⟨c₃, A₃, hc₃, hA₃, hnested⟩ := DomainSeq.exists_bondDeviation_averages_nested_le hr hG L
   by_cases hL0 : 0 < L
   swap
   · refine ⟨1, 1, one_pos, le_rfl, fun hS ↦ absurd (hS.L_eq ▸ Scales.L_pos _) hL0⟩
@@ -120,7 +120,7 @@ theorem exists_bondDeviation_averages_realStageStep_le (hr : G.IsLogRadius r) (h
   have hregV := hreg hS hX hL hm ha haK (hαB.trans hBc₂) (hδB.trans hBc₂) hV hB
   have H := hS.minimiserHyp_stageLocalSeq hX hL m
   have H' := hS.minimiserHyp_stageLocalSeq hX hL (m + 1)
-  have hmem := localMinimiser_mem hS hX hL ha haK hV
+  have hmem := localMinimiser_mem_regularFields_inter_fieldsWithData hS hX hL ha haK hV
   have hΩ := hX.stageLocalSeq_Ω_subset_succ hL 𝔫 m
   have hfits (m : ℕ) := hS.fits hS.eMc_eq.ge (by norm_num) (hX.stageLocalSeq hL 𝔫 m)
   have he : L * K.R₂ * K.M₁ ≤ C.L ^ 𝔫.cubeTest.eMc := by rwa [hS.eMc_eq, hS.L_eq]
@@ -323,7 +323,8 @@ theorem exists_bondDeviation_averages_lastStage_le (hr : G.IsLogRadius r) (hG : 
         (hX.realLabelData hL 𝔫 W (hX.labelCoordinates hL 𝔫 V) 0).background) i b.1 b.2 := by
     rw [Data.averages_apply_of_le _ _ hi]
     exact (hW.data_zero_eq i hi b hb hbX).symm.trans
-      ((localMinimiser_mem hS hX hL K.a₁v_pos.le le_rfl hreg₀).2 i hi b hb₀ hb₁ hb₂).symm
+      ((localMinimiser_mem_regularFields_inter_fieldsWithData hS hX hL K.a₁v_pos.le le_rfl
+        hreg₀).2 i hi b hb₀ hb₁ hb₂).symm
   rw [bondDeviation_congr hV rfl]
   refine (hsum hS h𝔱 hKd hMc hBc₁ hX hL (by linarith) (Nat.zero_le P.depth) hN.le
     (δ := fun m ↦ 4 * P.δ' (P.oldOrder n + m))

@@ -534,6 +534,8 @@ theorem coreAttachments : True := by
   -- There are run data of the construction at whose terms they all hold (prop:chain-regular, and
   -- lem:third-link-identity for the bound `α₁` of (H3))
   have _ := @PreCouplingConstants.exists_eventually_exists_isWLRun_hasChainRealTerms
+  -- the hypotheses at every field after the operation are not empty: there is one at such a term
+  have _ := @Label.RChoice.exists_isOperationField
   -- the pairs of the chain are then those of the members with their currents (prop:chain-entries),
   -- and the current of a configuration in a frame (def:chain-entries(i), (iii))
   have _ := @Label.AreSmallOld.IsChainOf.eqOnInterior

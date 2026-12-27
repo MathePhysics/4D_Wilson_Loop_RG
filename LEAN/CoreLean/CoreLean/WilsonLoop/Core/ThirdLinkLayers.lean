@@ -569,8 +569,8 @@ and let `C'_d A (1 + B₆)(B₃a + δ) ≤ a^v_1`.  Then the averages of every c
 bonds of the layers of the label with both ends in `X^{∼-1} ∩ W⁺`.
 
 A bond with an end in the domain of its scale of the cut sequence localised to `X` has the bound of
-`exists_bondDeviation_averages_minimisers_le`, from the one on the layers of this sequence.  The
-others lie next to `∂𝒲₂`, where both averages are near `1`. -/
+`DomainSeq.exists_bondDeviation_averages_minimisers_le`, from the one on the layers of this
+sequence.  The others lie next to `∂𝒲₂`, where both averages are near `1`. -/
 theorem exists_bondDeviation_averages_chainCutField_le {r : ℝ} (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
@@ -594,7 +594,7 @@ theorem exists_bondDeviation_averages_chainCutField_le {r : ℝ} (hr : G.IsLogRa
   obtain ⟨C₁, hC₁, c₁, hc₁, H₁⟩ := exists_bondDeviation_averages_stageMinimiser_one_le hr hG L
   obtain ⟨C₂, hC₂, c₂, hc₂, H₂⟩ := exists_deviationOnLayersLe_chainCutField hr hG L
   obtain ⟨A₃, c₃, hA₃, hc₃, H₃⟩ := exists_bondDeviation_averages_chainCutField_one_le hr
-  obtain ⟨c₄, A₄, hc₄, hA₄, H₄⟩ := exists_bondDeviation_averages_minimisers_le hr hG L
+  obtain ⟨c₄, A₄, hc₄, hA₄, H₄⟩ := DomainSeq.exists_bondDeviation_averages_minimisers_le hr hG L
   refine ⟨min (min c₁ c₂) (min c₃ c₄), C₁ + A₃ + A₄ * (1 + C₂), by positivity, by nlinarith, ?_⟩
   intro K Kd eMc C 𝔫 hS h𝔱 hKd hMc hBa n ℓ P 𝒳 h𝒳 X hX hL V W W₀ a α₀ δ ha hα₀ hαc hδ hε hD hmem U
     hU i hi b hb hbI hbW

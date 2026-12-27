@@ -54,7 +54,9 @@ every choice `ρ` of small and old components, all isometries `R` of the boxes a
 which the integrand of `τ_{t,𝒳}` does not vanish, and for all centres `z`, transformations `v` into
 the gauge of the boxes and reference data `W₀` with which `prop:chain-regular` holds there: the data
 of the term are within `α₁` of the averages of `U_{1,2}` in this gauge
-(`Label.RChoice.HasThirdLinkBound`). -/
+(`Label.RChoice.HasThirdLinkBound`).  Both are in the gauge `v` of the boxes, `U_{1,2}` formed at
+`V''^v` and the data as `V^v`; where the bound is used at the fields of the term, it has to be
+carried back. -/
 def HasThirdLinkBounds (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
     (Kd : BackgroundFieldNumbers) (B₃ Cϑ Cp Cα C₀ : ℝ) (α₁ : ℕ → ℝ) : Prop :=
   ∀ (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ), S.tube.IsHistory S.K S.k x → ∀ {n : ℕ} (hn : n < S.k),
