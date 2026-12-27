@@ -692,6 +692,10 @@ theorem coreAttachments : True := by
   have _ := @MinimiserConstants.exists_forall_isCubeComparisonSmall
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_forall_twoAveragesComparison
   have _ := @MinimiserConstants.exists_forall_isTwoAveragesSmall
+  -- the tests of a stage imply the earlier ones (prop:preparatory)
+  have _ := @Label.IsSmallOld.cascadeFunction_eq_one_of_succ_ne_zero
+  have _ := @MinimiserConstants.eventually_exists_isPreparatoryConstants
+  have _ := @MinimiserConstants.IsPreparatoryConstants.exists_earlierTestsPass
   trivial
 
 end CoreLean.WilsonLoop

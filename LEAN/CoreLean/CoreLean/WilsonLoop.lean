@@ -287,6 +287,7 @@ public import CoreLean.WilsonLoop.Core.CarriedStep
 public import CoreLean.WilsonLoop.Core.CascadeComponents
 public import CoreLean.WilsonLoop.Core.CascadeExponent
 public import CoreLean.WilsonLoop.Core.CascadeFactor
+public import CoreLean.WilsonLoop.Core.CascadeRoom
 public import CoreLean.WilsonLoop.Core.CauchyConstituents
 public import CoreLean.WilsonLoop.Core.CauchyPot
 public import CoreLean.WilsonLoop.Core.CauchyPotentials
