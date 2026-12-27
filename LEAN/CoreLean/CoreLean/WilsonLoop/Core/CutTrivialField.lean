@@ -237,7 +237,8 @@ theorem exists_bondDeviation_averages_localisedSeq_le [NeZero N] :
         bondDeviation (Data.averages hr (U.extend V.background) j) 1 b ≤ ENNReal.ofReal (Cs * α) ∧
           (Data.averages hr (U.extend V.background) j b.1 b.2 ≠ 1 →
             b ∈ S.bondsWithin j hj (siteNbhd Yᶜ ((4 * S.L ^ eMc + 1) * S.L ^ n))) := by
-  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_bondDeviation_fieldAverage_straightExt_le_of_eq hr hG
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ :=
+    exists_bondDeviation_fieldAverage_straightExt_le_of_mem_constraintSet_of_subset hr hG
   refine ⟨Cs, hCs, cs, hcs, fun S t e he R D W hW V α hα hαc U hU hax eMc M₁ heMc heMc_le hR n hn Y
     hL hM₁ hYu hYn hYnear hV j hj b hb hbYW ↦ ?_⟩
   -- on the bonds of the layers of `D` the averages are the data
@@ -262,19 +263,13 @@ theorem exists_bondDeviation_averages_localisedSeq_le [NeZero N] :
       ⟨hYnear _ hyY hy', disjoint_left.1 hYn hyY⟩⟩⟩
   obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbYW
   obtain ⟨h₁', h₂'⟩ := Scales.mem_bondsWithin.1 hnear
-  have := H t hn (hYu.inter (D.isUnion_inter_sdiff hW hn)) (U.extend V.background) 1 hα hαc
-    (fun x ν ρ hx ↦ ?_) (fun x hx i hi ↦ ?_) (fun c hc ↦ ?_) hjn b (hA _ h₁ h₁') (hA _ h₂ h₂')
+  have := H t D hα hαc U hU hax hn (hYu.inter (D.isUnion_inter_sdiff hW hn)) inter_subset_right
+    (A := 1) (fun c hc ↦ ?_) hjn b (hA _ h₁ h₁') (hA _ h₂ h₂')
   · rwa [straightExt_one, fieldAverage_one, ← Data.averages_apply_of_le hr _ hj] at this
-  · exact plaqDev_extend_le_of_mem_regularFields D hG hα hU.1 _ hn
-      ((hx.trans inter_subset_right).trans (inter_subset_inter_left sdiff_subset))
-  · exact hax x i (hi.trans_eq (D.mem_sdiff_iff_eq_sc.1
-      (mem_inter.1 (mem_inter.1 hx).2).2))
   · obtain ⟨hc₁, hc₂⟩ := mem_bondsIn.1 hc
     obtain ⟨hcY, hcW, hcΩ⟩ := by simpa only [A, mem_inter] using CubeGrid.mem_pointsIn.1 hc₁
     obtain ⟨hcY', hcW', hcΩ'⟩ := by simpa only [A, mem_inter] using CubeGrid.mem_pointsIn.1 hc₂
-    rw [← Data.averages_apply_of_le hr _ hn]
-    exact hdata n hn c (D.mem_layerBonds.2
-      ⟨Or.inl (mem_sdiff.1 hcΩ).1, (mem_sdiff.1 hcΩ).2, (mem_sdiff.1 hcΩ').2⟩)
+    exact hV n hn c (D.mem_layerBonds_of_mem_sdiff hcΩ hcΩ')
       (Scales.mem_bondsWithin.2 ⟨mem_inter.2 ⟨hcY, hcW⟩, mem_inter.2 ⟨hcY', hcW'⟩⟩)
 
 end Localised
