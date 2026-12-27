@@ -308,9 +308,9 @@ theorem HasSupportMovedMinimiser.exists_lastStageReference (hL28 : 28 ≤ L)
     exact gauge_mem_regularFields hreg₀ _
   · -- `U^♮_0 = e^{ia₀𝔸_0}` in `Λ_X`, where `𝔸_0` is small
     have hW₂ : C.bondCells hi b ⊆ ℓ.treatedBox P.toOperationParams X :=
-      hb.trans hX.oldNbhd_oldOrder_two_subset_treatedBox
+      hb.trans hX.oldNbhd_oldOrder_three_subset_treatedBox
     have hWn : C.bondCells hi b ⊆ ℓ.reducedRegion P.toOperationParams X n :=
-      hb.trans ((Label.oldNbhd_mono (by norm_num)).trans hX.oldNbhd_three_subset_reducedRegion)
+      hb.trans hX.oldNbhd_three_subset_reducedRegion
     have hin : i < n := hih.trans_lt hX.oldOrder_lt
     have hbΛ : b ∈ C.bondsWithin i hi (ℓ.treatedBox P.toOperationParams X) :=
       Scales.mem_bondsWithin.2 ⟨hW₂ (C.centre_mem_bondCells_left hi b),
