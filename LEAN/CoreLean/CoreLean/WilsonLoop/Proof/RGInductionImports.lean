@@ -117,6 +117,7 @@ public import CoreLean.WilsonLoop.Core.TwoAverages
 public import CoreLean.WilsonLoop.Core.TwoMinimisersNear
 public import CoreLean.WilsonLoop.Core.WeightedDistancePaths
 public import CoreLean.WilsonLoop.Core.WilsonTail
+public import CoreLean.WilsonLoop.Core.WilsonTailBox
 public import CoreLean.WilsonLoop.Core.WilsonTailRestriction
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Linkings

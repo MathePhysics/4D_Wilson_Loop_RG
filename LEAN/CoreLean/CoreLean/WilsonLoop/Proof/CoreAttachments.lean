@@ -695,12 +695,11 @@ theorem coreAttachments : True := by
   have _ := @MinimiserConstants.IsPreparatoryConstants.exists_earlierTestsPass
   -- lem:two-minimisers-near, for lem:wilson-tail and prop:lumped-real
   have _ := @MinimiserConstants.TwoMinimisersComparison.abs_action_sub_le
-  -- lem:wilson-tail at given forms. Each of the five brackets uses the common restriction
-  -- estimate, the third with the nonnegative weight χ_in - ζ_X.
+  -- lem:wilson-tail at given forms, and the comparison of the box and free minimisers (3).
   have _ := @Label.AreSmallOld.wilsonPart_sub_local_eq
   have _ := @Label.IsSmallOld.norm_wilsonCouplingError_le
-  have _ := @Label.boxActionWeight_le_wilsonInnerWeight
-  have _ := @MinimiserConstants.exists_abs_action_sub_le_of_restrict
+  have _ := @Label.isWilsonData_one
+  have _ := @MinimiserConstants.exists_norm_wilsonBox_sub_le
   trivial
 
 end CoreLean.WilsonLoop
