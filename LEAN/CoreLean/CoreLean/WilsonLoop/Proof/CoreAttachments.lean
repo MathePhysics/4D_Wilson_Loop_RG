@@ -776,7 +776,8 @@ theorem coreAttachments : True := by
   -- the constants can be chosen together (sec:constants)
   have _ := @ZeroCouplingSetting.eventually_exists_hasWilsonTailRuns
   -- its hypotheses hold at a real pair with small plaquettes and forms, for the centres at the
-  -- field of the base, if the data of `c₁` are regular (lem:component-hypotheses(ii))
+  -- field of the base, if the data of `c₁` outside the component are near those of a regular
+  -- configuration (lem:component-hypotheses(ii))
   have _ := @HasSupportMovedMinimiser.exists_hasWilsonTailAt
   -- they hold at the fields of the new term, which satisfy the tests which are asked of the field
   -- after the operation, and the new background has the bound (E1) of its plaquettes there

@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.AverageChainRule
 public import CoreLean.WilsonLoop.Core.AxialTransformUnique
+public import CoreLean.WilsonLoop.Core.BodyDataRegular
 public import CoreLean.WilsonLoop.Core.BoundaryFieldDecay
 public import CoreLean.WilsonLoop.Core.BoundaryFieldFirst
 public import CoreLean.WilsonLoop.Core.BoxActionCritical

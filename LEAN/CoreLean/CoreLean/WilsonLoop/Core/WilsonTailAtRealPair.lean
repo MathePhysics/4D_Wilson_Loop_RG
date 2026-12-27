@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BodyDataRegular
 public import CoreLean.WilsonLoop.Core.CentredMinimiserReal
 public import CoreLean.WilsonLoop.Core.LabelConfigRealPair
 public import CoreLean.WilsonLoop.Core.WilsonPartMoves
@@ -21,20 +22,14 @@ gauge field `U` with small plaquettes and small forms, and for the centres of th
   bounds (E1) of the pair.
 * The box and the label are real by `HasSupportMovedMinimiser.exists_isRealLabelAt`.
 * For `c₁` two facts are hypotheses: it is defined at the pair (`IsBodyConfigDefined`), and its data
-  have values in `G` and are regular (`IsBodyDataRegular`).  Its data on the outer bonds are the
-  averages of the second configuration of the chain, on the inner bonds they are those of the label.
-
-## Main definitions
-
-* `CoreLean.WilsonLoop.Label.AreSmallOld.IsBodyDataRegular`: the data of `c₁` are regular data with
-  values in `G`.
+  outside the component are near regular data (`IsBodyDataNear`), in the Core the averages of the
+  second configuration of the chain.  With those of the label they are then regular data with values
+  in `G` (`Core/BodyDataRegular.lean`).
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_centredMinimiser_eq`: the minimiser about the
   centre at regular data, at other regular data with values in `G`.
-* `CoreLean.WilsonLoop.Label.AreSmallOld.IsBodyDataRegular.exists_chain`: the agreement of the data
-  of the body with those of the label and the averages of `F`.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_hasWilsonTailAt`: the hypotheses of
   `lem:wilson-tail` at a real pair.
 
@@ -83,144 +78,6 @@ theorem HasSupportMovedMinimiser.exists_centredMinimiser_eq {r : ℝ} {hr : G.Is
     (hZ.data_eq.symm ▸ hZ.restrict_field) hZ.radius_eq hZ.bound_eq).exists_centredMinimiser_eq
       H.toMinimiserUniquenessHyp H.hasCollar hVV' hV' hdef
 
-namespace Label.AreSmallOld
-
-variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
-  {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
-  (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
-  (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
-  (X : Finset (C.pi n ℓ.ord_le).Idx) (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG)
-  (f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G)
-  (U : Config N C.size) (H₁ H₂ H₃ : Form1 N C.size)
-
-/-- **The data of `c₁` have values in `G` and are regular with the constant `a`** (Core, the proof
-of `lem:component-hypotheses`(ii), `def:chain-pair`(v)), on the bonds which `c₁` reads.  On the
-outer bonds of the localisation these data are the averages of the gauged move of the second
-configuration, and on the inner bonds those of the label. -/
-def IsBodyDataRegular (a : ℝ) : Prop :=
-  ∃ V₁ : Data G C.toScales,
-    (∀ i hi, ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).layerBonds i hi,
-      b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) →
-        h𝒳.bodyData hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃ i b.1 b.2 = V₁ i b.1 b.2) ∧
-    IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-      (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) V₁ a
-
-variable {h𝒳 hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃}
-
-/-- **The data of the label in the body** (Core, `def:chain-pair`(i), `def:label-data`(i), (iii)),
-where the data of the component are data `V₀` with values in `G` and the averages of `𝐔` on the
-layers of the new sequence in the body are data `A` with values in `G`: on the bonds of the layers
-of the label in `𝖻_X` they are `V₀` in `X^{∼-1}` and `A` elsewhere.  On the bonds with an end in
-`W_h^{∼1}` they are the field of the term, which `V₀` contains. -/
-theorem pairLabelData_body_apply (hX : X ∈ 𝒳) {V₀ A : Data G C.toScales}
-    (hV₀ : (h𝒳 X hX).pairLabelData hL 𝔫 (𝒵.label X) ((h𝒳 X hX).lastStageData hL 𝔫
-      (C.complexAverages U n) (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (𝒵.box X)
-        (C.complexAverages U n)) (f X).box (f X).old.toComplex) ((f X).starForms ℓ X) 0 =
-          V₀.toComplex)
-    (hA : ∀ i hi, ∀ b ∈ (h𝒳.chainNewSeq hL).layerBonds i hi,
-      b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0) → C.complexAverages U i b.1 b.2 = A i b.1 b.2)
-    {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
-    (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi) (hbY : b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0)) :
-    (𝒵.chainAt (f X)).pairLabelData P.toOperationParams 𝒳
-        (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃) (ℓ.bodyDomain X 0) i b.1 b.2 =
-      ((if b ∈ C.bondsWithin i hi (ℓ.componentInterior X) then V₀ i b.1 b.2 else A i b.1 b.2 :
-        G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
-  have hcomp := h𝒳.componentsIn_bodyDomain hX (Nat.zero_le 3)
-  have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds (ℓ.Ω_of_lt _ n.lt_succ_self) hb
-  have hXs := h𝒳 X hX
-  refine h𝒳.gluedLabelData_eq (hi := hi) (fun hF ↦ ?_) (fun X' hX' hI ↦ ?_) fun hI ↦ ?_
-  · -- near the old region
-    have hF' : b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) := by
-      rw [hcomp] at hF
-      simpa [chainNbhd] using hF
-    have hI : b ∈ C.bondsWithin i hi (ℓ.componentInterior X) := by
-      by_contra hI
-      have key {y} (hy : y = b.2 ∨ y = b.2 + unit _ b.1)
-          (hyW : (C.cells i hi).centre y ∈ ℓ.oldNbhd X (P.oldOrder n) 1) : False := by
-        have h₂ := hXs.oldNbhd_one_subset_componentInterior_two hyW
-        rw [← hXs.unionSites_sdiff_Ω_eq_componentInterior_two] at h₂
-        exact (mem_sdiff.1 h₂).2 (hXs.mem_Ω_of_notMem_bondsWithin_componentInterior hin hI hy
-          (mem_sdiff.1 h₂).1)
-      exact (Scales.mem_bondsMeeting.1 hF').elim (key (.inl rfl)) (key (.inr rfl))
-    rw [ite_eq_left hI]
-    refine Eq.trans ?_ (congrFun₂ (congrFun hV₀ i) b.1 b.2)
-    obtain ⟨hbN, e⟩ := hXs.pairLabelData_apply_of_mem_oldNbhd hL 𝔫 (𝒵.label X)
-      ((h𝒳 X hX).lastStageData hL 𝔫 (C.complexAverages U n) (ℓ.boxPairReferenceAt P X 𝔫 (R X) s
-        (𝒵.box X) (C.complexAverages U n)) (f X).box (f X).old.toComplex) ((f X).starForms ℓ X)
-        (Nat.zero_le _) hi (hXs.mem_layerBonds_stageLocalSeq_zero hL 𝔫 hb hI) hF'
-    rw [e, IsSmallOld.lastStageData, ComplexData.piecewise_apply_of_mem hi (mem_inter.2
-      ⟨hbN, Scales.bondsWithin_mono (componentInterior_subset X) hI⟩),
-      ComplexData.piecewise_apply_of_notMem hi fun h ↦ ((hXs.mem_boxBonds hL).1 h).2.2 hF',
-      ComplexData.piecewise_apply_of_mem hi hF']
-    rfl
-  · rw [hcomp, mem_singleton] at hX'
-    subst hX'
-    rw [ite_eq_left hI]
-    refine Eq.trans ?_ (congrFun₂ (congrFun hV₀ i) b.1 b.2)
-    simp only [pairArguments, dite_eq_left hX]
-  · rw [ite_eq_right (hI X (by simp [hcomp]))]
-    exact hA i hi b (h𝒳.mem_layerBonds_of_notMem_componentInterior hL
-      (h𝒳.isChainDomains_bodyDomain hX 𝔫.toBoundaryParams).unionSites_subset hb
-      (Scales.bondsWithin_mono (subset_inter subset_rfl
-        (h𝒳.bodyDomain_subset_chainNewSupport hX (Nat.zero_le 3))) hbY) hI).2.1 hbY
-
-/-- **The data of the body agree with those of the label and the averages** (Core,
-`def:chain-pair`(i), (v), the proof of `lem:component-hypotheses`(ii)): if the data of `c₁` have
-values in `G` and are regular, there are such data `V₁` which are, as `WilsonTailDataAgree.chain`
-asks, on all the bonds of the layers of the label in `𝖻_X` the data `V₀` of the component in
-`X^{∼-1}` and the averages `A` elsewhere. -/
-theorem IsBodyDataRegular.exists_chain {a : ℝ}
-    (h : h𝒳.IsBodyDataRegular hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃ a) (hX : X ∈ 𝒳) {a₀v a₁v B₃ : ℝ}
-    (H : (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).MinimiserHyp 𝔫.cubeTest.hr
-      (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.hG a₀v a₁v B₃) {V₀ A : Data G C.toScales}
-    (hV₀ : (h𝒳 X hX).pairLabelData hL 𝔫 (𝒵.label X) ((h𝒳 X hX).lastStageData hL 𝔫
-      (C.complexAverages U n) (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (𝒵.box X)
-        (C.complexAverages U n)) (f X).box (f X).old.toComplex) ((f X).starForms ℓ X) 0 =
-          V₀.toComplex)
-    (hA : ∀ i hi, ∀ b ∈ (h𝒳.chainNewSeq hL).layerBonds i hi,
-      b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0) → C.complexAverages U i b.1 b.2 = A i b.1 b.2) :
-    ∃ V₁ : Data G C.toScales,
-      (∀ i hi, ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).layerBonds i hi,
-        b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) →
-          h𝒳.bodyData hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃ i b.1 b.2 = V₁ i b.1 b.2) ∧
-      IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) V₁ a ∧
-      ∀ i hi, ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi, b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0) →
-        V₁ i b.1 b.2 = if b ∈ C.bondsWithin i hi (ℓ.componentInterior X) then V₀ i b.1 b.2
-          else A i b.1 b.2 := by
-  classical
-  obtain ⟨V, hV, hreg⟩ := h
-  -- on the bonds of the layers of the label the new values, elsewhere the given data
-  set V₁ : Data G C.toScales := Data.piecewise (fun i hi ↦ ℓ.toDomainSeq.layerBonds i hi ∩
-    C.bondsWithin i hi (ℓ.bodyDomain X 0))
-      (Data.piecewise (fun i hi ↦ C.bondsWithin i hi (ℓ.componentInterior X)) V₀ A) V with hV₁
-  have hlabel (i) (hi : i ≤ C.k) (b) (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi)
-      (hbY : b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0)) :
-      V₁ i b.1 b.2 = if b ∈ C.bondsWithin i hi (ℓ.componentInterior X) then V₀ i b.1 b.2
-        else A i b.1 b.2 := by
-    rw [hV₁, Data.piecewise_apply_of_mem hi (mem_inter.2 ⟨hb, hbY⟩)]
-    split_ifs with hI
-    exacts [Data.piecewise_apply_of_mem hi hI, Data.piecewise_apply_of_notMem hi hI]
-  have heq (i) (hi : i ≤ C.k) (b)
-      (hb : b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).layerBonds i hi)
-      (hbW : b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳)) :
-      V₁ i b.1 b.2 = V i b.1 b.2 := by
-    have hbY := Scales.bondsWithin_mono inter_subset_left hbW
-    by_cases hbℓ : b ∈ ℓ.toDomainSeq.layerBonds i hi
-    · refine (hlabel i hi b hbℓ hbY).trans (Subtype.ext ?_)
-      rw [← hV i hi b hb hbW, bodyData, DomainSeq.linkData_of_mem hi hbℓ]
-      exact (pairLabelData_body_apply hX hV₀ hA hbℓ hbY).symm
-    · rw [hV₁]
-      exact Data.piecewise_apply_of_notMem hi fun h ↦ hbℓ (mem_inter.1 h).1
-  have hE : V₁.EqOnLayers (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-      (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) V :=
-    ⟨fun i hi b hb h₁ h₂ ↦ heq i hi b hb (Scales.mem_bondsWithin.2 ⟨h₁, h₂⟩)⟩
-  exact ⟨V₁, fun i hi b hb hbW ↦ (hV i hi b hb hbW).trans (congrArg _ (heq i hi b hb hbW).symm),
-    (hE.isRegularData_iff_of_containsPlaquetteBlocks H.two_mul_L_le
-      (H.hasCollar.containsPlaquetteBlocks H.two_mul_L_le)).2 hreg, hlabel⟩
-
-end Label.AreSmallOld
-
 section Main
 
 open Label
@@ -236,9 +93,10 @@ the following property.  Let the numbers be small (`IsWilsonMoveSmall`, `labelDa
 centres of the Wilson part be formed at a gauge field `U` on `Y ⊇ 𝖻_X^{∼2}` and at the fields `f` of
 the term, which satisfy the hypotheses of `lem:label-data-real`.  Let `𝐔 = e^{ia₀A'}U` be a pair
 with the explicit conditions of `def:evaluation-pairs` for the new sequence, whose configuration is
-a gauge field `F`.  If `c₁` is defined at `F` and the forms, and its data have values in `G` and are
-regular with `2a_⋆`, then the hypotheses of `lem:wilson-tail` hold at the pair with `b = 0` and
-`t = 2L²B₃a_⋆`. -/
+a gauge field `F`.  If `c₁` is defined at `F` and the forms, and if its data and the averages of `F`
+are outside `X^{∼-2}` within `ε₂ ≤ c` of data regular with `ε₂` for the sequence of the second
+configuration (`Label.AreSmallOld.IsBodyDataNear`), then the hypotheses of `lem:wilson-tail` hold at
+the pair with `b = 0` and `t = 2L²B₃a_⋆`. -/
 theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt
     (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) (hL28 : 28 ≤ L)
     (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
@@ -268,7 +126,9 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt
       (∀ m ≤ n, bd.plaq m ≤ α) → (∀ m ≤ n, bd.form m ≤ τ) →
       ∀ {F : GField G C.size}, q.toConfig = F.toConfig → ∀ {H₁ H₂ H₃ : Form1 N C.size},
       h𝒳.IsBodyConfigDefined hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f F.toConfig H₁ H₂ H₃ →
-      h𝒳.IsBodyDataRegular hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f F.toConfig H₁ H₂ H₃ (2 * a) →
+      ∀ {ε₂ : ℝ}, 0 ≤ ε₂ → ε₂ ≤ c →
+      h𝒳.IsBodyDataNear hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f F.toConfig H₁ H₂ H₃
+        (Data.averages 𝔫.cubeTest.hr F) ε₂ →
       h𝒳.HasWilsonTailAt hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 F f H₁ H₂ H₃ 0
         (2 * (L : ℝ) ^ 2 * K.B₃ * a) := by
   obtain ⟨Kc₁, Cm, Cτ, c₁, hKc₁, hCm, hCτ, hc₁, Hmove⟩ :=
@@ -278,6 +138,8 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt
   obtain ⟨cA, Cτ', hcA, hCτ', HA⟩ :=
     Label.AreSmallOld.exists_averages_of_isLayerPairRep (N := N) hr hG L
   obtain ⟨cB, hcB, HB⟩ := DomainSeq.exists_complexAverages_eq_averages_of_mem_Ω (N := N) hr L
+  obtain ⟨cR, Cr, hcR, hCr, HR⟩ :=
+    Label.AreSmallOld.IsBodyDataNear.exists_isBodyDataRegular (N := N) hr hG L
   have hL₀ : 0 < L := by omega
   have hreg₀ : 0 < regAvgSmallConst G r L := regAvgSmallConst_pos G hr.pos hL₀
   have ha₁v := K.a₁v_pos
@@ -290,10 +152,10 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt
   obtain ⟨e₁, x₁, he₁, he₁', he₁'', hx₁, Hmove⟩ := Hmove a ha hac₁
   obtain ⟨e₂, x₂, he₂, -, -, hx₂, Hlabel⟩ := Hlabel a ha hac₂
   refine ⟨min e₁ e₂, min (min x₁ x₂) (min (min cA cB) (min (regAvgSmallConst G r L)
-    (min a (K.a₁v / Kd.Cd')))), by positivity, (min_le_left _ _).trans he₁',
-    (min_le_left _ _).trans he₁'', by positivity, ?_⟩
+    (min a (min (K.a₁v / Kd.Cd') (min cR (2 * a / Cr)))))), by positivity,
+    (min_le_left _ _).trans he₁', (min_le_left _ _).trans he₁'', by positivity, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε rc α τ hsm hsize εs hεs hεs' Y hY U R f 𝒵 h𝒵 hF βd Br bd
-    q A' E hq hbα hbτ F hqF H₁ H₂ H₃ hdef hbody
+    q A' E hq hbα hbτ F hqF H₁ H₂ H₃ hdef ε₂ hε₂ hε₂c hnear
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
@@ -314,7 +176,7 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt
   have hlab := hsm.labelMoveSize_le
   have hsize' := hsize
   simp only [le_min_iff] at hεc hboxle hlab hsize'
-  obtain ⟨-, ⟨hεA, hεB⟩, hεr, hεa, hεd⟩ := hεc
+  obtain ⟨-, ⟨hεA, hεB⟩, hεr, hεa, hεd, -⟩ := hεc
   rw [le_div_iff₀' hCd'] at hεd
   have hαε := hsm.plaq_le
   have hαL₀ : 0 ≤ (C.L : ℝ) ^ 2 * α := by positivity
@@ -429,12 +291,32 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt
     (k := 0))
   have H₁' := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK h𝒳 hL hY₁
   have hY₁Y : ℓ.bodyDomain X 0 ⊆ Y := (bodyDomain_mono (Nat.zero_le 2)).trans hY
-  obtain ⟨V₁, hV₁, hV₁reg, hchain⟩ := hbody.exists_chain hX H₁' HL.labelData_eq
-    fun i hi b hb hbY ↦ by
-      have hb' := Scales.mem_bondsWithin.1 hbY
-      exact havgF i hi b hb ((C.bondCells_subset hi (isUnion_cells_bodyDomain.of_dvd
-        (C.cells_side_dvd_cells hi ℓ.ord_le (DomainSeq.le_of_mem_layerBonds hempty hb))) hb'.1
-          hb'.2).trans hY₁Y)
+  have havgY (i) (hi : i ≤ C.k) (b) (hb : b ∈ (h𝒳.chainNewSeq hL).layerBonds i hi)
+      (hbY : b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0)) :
+      C.complexAverages F.toConfig i b.1 b.2 = Data.averages 𝔫.cubeTest.hr F i b.1 b.2 := by
+    have hb' := Scales.mem_bondsWithin.1 hbY
+    exact havgF i hi b hb ((C.bondCells_subset hi (isUnion_cells_bodyDomain.of_dvd
+      (C.cells_side_dvd_cells hi ℓ.ord_le (DomainSeq.le_of_mem_layerBonds hempty hb))) hb'.1
+        hb'.2).trans hY₁Y)
+  have hbody : h𝒳.IsBodyDataRegular hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f F.toConfig H₁ H₂ H₃
+      (2 * P.aStar) := by
+    simp only [le_min_iff] at hε₂c
+    obtain ⟨-, -, -, -, -, hcR', hCr'⟩ := hε₂c
+    rw [le_div_iff₀' (by linarith)] at hCr'
+    refine HR rfl rfl h𝔟 hK hX hε₂ hcR' hCr' HL.labelData_eq HL.isRegularData havgY
+      (fun i hi b hb hbI hbI₂ ↦ ?_) hnear
+    -- a bond of the label in `X^{∼-1}` with no end in `X^{∼-2}` is one of the layer `n`
+    have hbX := Scales.bondsWithin_mono (componentInterior_subset X) hbI
+    rw [(h𝒳 X hX).realLabelData_eq_cubeData hL 𝔫 HL.data_eq havgX _ 0 (h𝒳 X hX).oldOrder_lt.le
+      ((h𝒳 X hX).mem_layerBonds_stageLocalSeq_zero hL 𝔫 hb hbI) hbX hbI₂]
+    obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 (Scales.bondsWithin_mono
+      (unionSites_subset_bodyDomain (k := 0)) hbX)
+    rw [Scales.mem_bondsMeeting, not_or] at hbI₂
+    obtain rfl := DomainSeq.eq_of_mem_layerBonds_of_subset_Ω (ℓ.Ω_of_lt _ n.lt_succ_self)
+      ((h𝒳 X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3)) hb
+        (Scales.mem_bondsWithin.2 ⟨mem_sdiff.2 ⟨h₁, hbI₂.1⟩, mem_sdiff.2 ⟨h₂, hbI₂.2⟩⟩)
+    rw [cubeData_self]
+  obtain ⟨V₁, hV₁, hV₁reg, hchain⟩ := hbody.exists_chain hX H₁' HL.labelData_eq havgY
   obtain ⟨c₁, hc₁, hc₁'⟩ : ∃ c : GField G C.size,
       h𝒳.bodyConfig hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 F.toConfig f H₁ H₂ H₃ = c.toConfig ∧
       restrict (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) c = axialMinimiser 𝔫.cubeTest.hr
