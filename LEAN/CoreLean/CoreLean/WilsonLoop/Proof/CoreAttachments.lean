@@ -680,6 +680,16 @@ theorem coreAttachments : True := by
   have _ := @CubeTestParams.boxPairBackground_of_rows_eq
   have _ := @CubeTestParams.IsBoxPairCentre.boxPairConfig_eq
   have _ := @Label.IsSmallOld.exists_boxPairReference_eq_averages
+  -- prop:last-tests, not yet stated: waits for the reference field of def:box-fluctuation with u₀
+  have _ := @HasSupportMovedMinimiser.exists_isBoxGaugeAt
+  have _ := @CubeTestParams.gauge_gauge_boxGauge
+  have _ := @Label.IsSmallOld.boxFactor_gauge
+  have _ := @MinimiserConstants.TwoMinimisersComparison.exists_isBoxPlaquetteConstants
+  have _ := @Label.IsSmallOld.mem_boxHoleSeq_Ω_iff_mem_reducedΩ
+  have _ := @Label.IsSmallOld.le_siteDist_boxHoleSeq
+  have _ := @Label.IsSmallOld.le_siteDist_boxHalfSeq
+  have _ := @Label.IsSmallOld.mem_layerBonds_or_isBoundaryBond_boxHoleSeq
+  have _ := @Label.IsSmallOld.mem_layerBonds_or_isBoundaryBond_boxHalfSeq
   -- the box at a pair: its four objects are defined and near those of the box (prop:box-pair), with
   -- a centre which exists by lem:support-moved-minimiser
   have _ := @MinimiserConstants.eventually_exists_boxPairProperty
