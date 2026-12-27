@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Cluster.EdgeTreeCount
 public import CoreLean.WilsonLoop.Cluster.Expansion
 public import CoreLean.WilsonLoop.Cluster.HardCoreGas
 public import CoreLean.WilsonLoop.Cluster.LimitGas
+public import CoreLean.WilsonLoop.Cluster.Occurrences
 public import CoreLean.WilsonLoop.Cluster.TreeGraph
 public import CoreLean.WilsonLoop.Cluster.Ursell
 public import CoreLean.WilsonLoop.Core.ActionFluctuation
@@ -3131,6 +3132,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Group.Connected
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.ByParts
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Comparison
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.ENNRealFiberwise
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Indicator
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Multiset
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
