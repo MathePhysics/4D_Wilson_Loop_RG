@@ -859,6 +859,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpBlockSum
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse

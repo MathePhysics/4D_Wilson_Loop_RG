@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.ExactDecompositionProof
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
 
-@[expose] public section
-
 /-!
 # The functional of a level in closed form
 
@@ -31,9 +29,9 @@ applies (Supplement `S-sec:symbols`, "Cosets").
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.levelForm_zero_eq_ringInverse`: the form of a level without gauge
+* `CoreLean.WilsonLoop.levelForm_zero_eq_blockFormInverse`: the form of a level without gauge
   directions of a positive definite `T` is `(Q T⁻¹ Qᵀ)⁻¹` (the constrained minimum,
-  `LinearMap.IsPositive.isLeast_inner_comp_ringInverse_comp_adjoint`).
+  `LinearMap.IsPositive.isLeast_inner_blockFormInverse`).
 * `CoreLean.WilsonLoop.IsLinearGaugeSetting.levelForm_feynmanForm`: the form of a level does not
   change when `h` is completed to `Δ_F` (`S-eq:schur-level` and the sentence after it).
 * `CoreLean.WilsonLoop.IsLinearGaugeSetting.levelForm_ringInverse_feynmanAverageCovariance`:
@@ -64,6 +62,8 @@ the level on `(ran D̄)^⊥`.  Our proof of `S-prop:exact-decomposition` itself
   `S-eq:schur-level`).
 -/
 
+@[expose] public section
+
 open Function LinearMap Module Submodule
 open scoped RealInnerProductSpace Ring
 
@@ -87,12 +87,13 @@ def feynmanForm (D : Y →ₗ[ℝ] X) (h : X →ₗ[ℝ] X) : X →ₗ[ℝ] X :=
 
 /-- **The covariance of the average in the Feynman gauge** `S = Q Δ_F⁻¹ Qᵀ` (Supplement, the proof
 of `S-prop:exact-decomposition`): the covariance of `Q A` for the Gaussian field `A` with
-covariance `Δ_F⁻¹` (`feynmanForm`).  Its inverse is the form of the minima of `Δ_F` on the fibres
-of `Q` (`IsLinearGaugeSetting.isLeast_inner_feynmanAverageCovariance`).  It is not the covariance
-of the average of `S-eq:covariance-of-average`, which is the identity `Q D = D̄ P`, nor the
-covariance of the averages of `Core/AverageCovariance.lean`. -/
+covariance `Δ_F⁻¹` (`feynmanForm`), the operator `LinearMap.averageCovariance` of `Δ_F`.  Its
+inverse is the form of the minima of `Δ_F` on the fibres of `Q`
+(`IsLinearGaugeSetting.isLeast_inner_feynmanAverageCovariance`).  It is not the covariance of the
+average of `S-eq:covariance-of-average`, which is the identity `Q D = D̄ P`, nor the covariance of
+the averages of `Core/AverageCovariance.lean`. -/
 def feynmanAverageCovariance (D : Y →ₗ[ℝ] X) (h : X →ₗ[ℝ] X) (Q : X →ₗ[ℝ] Z) : Z →ₗ[ℝ] Z :=
-  Q ∘ₗ (feynmanForm D h)⁻¹ʳ ∘ₗ Q.adjoint
+  (feynmanForm D h).averageCovariance Q
 
 /-- **The functional of a level in the Feynman gauge** (Supplement `S-eq:two-brackets`, the second
 bracket): `-½ log det S - ½ log det(D̄ᵀ S⁻¹ D̄)`, with the covariance of the average
@@ -117,17 +118,17 @@ theorem isPositive_feynmanForm {h : X →ₗ[ℝ] X} (hh : h.IsPositive) (D : Y 
 omit [FiniteDimensional ℝ Ybar] in
 /-- **The form of a level without gauge directions** of a positive definite `T` is
 `(Q T⁻¹ Qᵀ)⁻¹`: `⟪z, (Q T⁻¹ Qᵀ)⁻¹ z⟫ = min {⟪A, T A⟫ | Q A = z}`
-(`LinearMap.IsPositive.isLeast_inner_comp_ringInverse_comp_adjoint`), for `Q` onto. -/
-theorem levelForm_zero_eq_ringInverse {T : X →ₗ[ℝ] X} (hT : T.IsPositive) (hTu : IsUnit T)
+(`LinearMap.IsPositive.isLeast_inner_blockFormInverse`), for `Q` onto. -/
+theorem levelForm_zero_eq_blockFormInverse {T : X →ₗ[ℝ] X} (hT : T.IsPositive) (hTu : IsUnit T)
     {Q : X →ₗ[ℝ] Z} (hQ : Surjective Q) :
-    levelForm T Q (0 : Ybar →ₗ[ℝ] Z) = (Q ∘ₗ T⁻¹ʳ ∘ₗ Q.adjoint)⁻¹ʳ := by
-  refine IsLevelForm.levelForm_eq ⟨(hT.ringInverse.conj_adjoint Q).ringInverse.isSymmetric,
+    levelForm T Q (0 : Ybar →ₗ[ℝ] Z) = T.blockFormInverse Q := by
+  refine IsLevelForm.levelForm_eq ⟨(hT.blockFormInverse Q).isSymmetric,
     fun z ↦ ?_⟩
   have hset : {A | Q A - z ∈ range (0 : Ybar →ₗ[ℝ] Z)} = {A | Q A = z} := by
     ext A
     simp [sub_eq_zero]
   rw [levelFormValues, hset]
-  exact hT.isLeast_inner_comp_ringInverse_comp_adjoint hTu hQ z
+  exact hT.isLeast_inner_blockFormInverse hTu hQ z
 
 omit [FiniteDimensional ℝ Z] [FiniteDimensional ℝ Ybar] in
 /-- **The functional of the level `0` in closed form, off the setting** (Supplement
@@ -170,10 +171,10 @@ theorem isUnit_feynmanForm (hS : IsLinearGaugeSetting D h Q P Dbar) : IsUnit (fe
       rw [← inner_self_eq_zero (𝕜 := ℝ), ← adjoint_inner_right, hDA, inner_zero_right]
 
 /-- **The covariance of the average is invertible**: `S = Q Δ_F⁻¹ Qᵀ` with `Δ_F` positive definite
-and `Q` onto (`LinearMap.IsPositive.isUnit_comp_ringInverse_comp_adjoint`). -/
+and `Q` onto (`LinearMap.IsPositive.isUnit_averageCovariance`). -/
 theorem isUnit_feynmanAverageCovariance (hS : IsLinearGaugeSetting D h Q P Dbar) :
     IsUnit (feynmanAverageCovariance D h Q) :=
-  (isPositive_feynmanForm hS.isPositive_h D).isUnit_comp_ringInverse_comp_adjoint
+  (isPositive_feynmanForm hS.isPositive_h D).isUnit_averageCovariance
     hS.isUnit_feynmanForm hS.surjective_Q
 
 /-- **The inverse of the covariance of the average is the form of the minima of `Δ_F` on the fibres
@@ -182,7 +183,7 @@ Q A = z}`", `M = S⁻¹`). -/
 theorem isLeast_inner_feynmanAverageCovariance (hS : IsLinearGaugeSetting D h Q P Dbar) (z : Z) :
     IsLeast ((fun A ↦ ⟪A, feynmanForm D h A⟫) '' {A | Q A = z})
       ⟪z, (feynmanAverageCovariance D h Q)⁻¹ʳ z⟫ :=
-  (isPositive_feynmanForm hS.isPositive_h D).isLeast_inner_comp_ringInverse_comp_adjoint
+  (isPositive_feynmanForm hS.isPositive_h D).isLeast_inner_blockFormInverse
     hS.isUnit_feynmanForm hS.surjective_Q z
 
 /-- **The form of a level does not change when `h` is completed to `Δ_F = h + D Dᵀ`** (Supplement
@@ -214,14 +215,14 @@ theorem levelForm_feynmanForm (hS : IsLinearGaugeSetting D h Q P Dbar) :
 /-- **The form of the level is the Schur complement of the block of `S⁻¹` on `ran D̄`**
 (Supplement `S-eq:schur-level`): `Δ_k` is the form of the level `0` of `S⁻¹` with the gauge
 directions `ran D̄`, `⟪z, Δ_k z⟫ = min {⟪z', S⁻¹ z'⟫ | z' ∈ z + ran D̄}`.  The form of the level
-without gauge directions of `Δ_F` is `S⁻¹` (`levelForm_zero_eq_ringInverse`); minimising it over
-`z + ran D̄` is minimising `Δ_F` over `Q A ∈ z + ran D̄` (`levelForm_levelForm`), which gives `Δ_k`
-(`levelForm_feynmanForm`). -/
+without gauge directions of `Δ_F` is `S⁻¹` (`levelForm_zero_eq_blockFormInverse`); minimising it
+over `z + ran D̄` is minimising `Δ_F` over `Q A ∈ z + ran D̄` (`levelForm_levelForm`), which gives
+`Δ_k` (`levelForm_feynmanForm`). -/
 theorem levelForm_ringInverse_feynmanAverageCovariance (hS : IsLinearGaugeSetting D h Q P Dbar) :
     levelForm (feynmanAverageCovariance D h Q)⁻¹ʳ LinearMap.id Dbar = levelForm h Q Dbar := by
   have hF := isPositive_feynmanForm hS.isPositive_h D
-  rw [feynmanAverageCovariance,
-    ← levelForm_zero_eq_ringInverse (Ybar := Ybar) hF hS.isUnit_feynmanForm hS.surjective_Q,
+  rw [feynmanAverageCovariance, ← LinearMap.blockFormInverse,
+    ← levelForm_zero_eq_blockFormInverse (Ybar := Ybar) hF hS.isUnit_feynmanForm hS.surjective_Q,
     _root_.CoreLean.WilsonLoop.levelForm_levelForm (Ps := 0) hF hS.surjective_Q surjective_id
       (by rw [LinearMap.comp_zero, LinearMap.comp_zero]),
     LinearMap.id_comp, hS.levelForm_feynmanForm]
@@ -229,7 +230,7 @@ theorem levelForm_ringInverse_feynmanAverageCovariance (hS : IsLinearGaugeSettin
 /-- `S⁻¹` is positive definite. -/
 theorem inner_ringInverse_feynmanAverageCovariance_pos (hS : IsLinearGaugeSetting D h Q P Dbar)
     {z : Z} (hz : z ≠ 0) : 0 < ⟪z, (feynmanAverageCovariance D h Q)⁻¹ʳ z⟫ :=
-  ((isPositive_feynmanForm hS.isPositive_h D).ringInverse.conj_adjoint Q).ringInverse
+  ((isPositive_feynmanForm hS.isPositive_h D).blockFormInverse Q)
     |>.inner_self_pos_of_isUnit hS.isUnit_feynmanAverageCovariance.ringInverse hz
 
 /-- **The block determinant of `S⁻¹`** (Supplement, the proof of `S-prop:exact-decomposition`):
@@ -244,7 +245,7 @@ theorem det_ringInverse_feynmanAverageCovariance_mul (hS : IsLinearGaugeSetting 
         LinearMap.det ((levelForm h Q Dbar).compress (range Dbar)ᗮ) := by
   set M := (feynmanAverageCovariance D h Q)⁻¹ʳ
   have hM : M.IsPositive :=
-    ((isPositive_feynmanForm hS.isPositive_h D).ringInverse.conj_adjoint Q).ringInverse
+    (isPositive_feynmanForm hS.isPositive_h D).blockFormInverse Q
   have hΔ := isLevelForm_levelForm (Dbar := Dbar) (Q := LinearMap.id) hM surjective_id
   rw [hS.levelForm_ringInverse_feynmanAverageCovariance] at hΔ
   have hdet := hM.det_eq_det_compress_mul_det_of_isLeast (range Dbar)

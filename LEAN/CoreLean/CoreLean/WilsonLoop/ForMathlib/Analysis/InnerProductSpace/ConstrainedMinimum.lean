@@ -1,115 +1,149 @@
 module
 
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
-
-@[expose] public section
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveInverse
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
 
 /-!
-# The minimum of a positive definite form under a linear constraint
+# The covariance of an average and the minimum under a linear constraint
 
-Let `T` be a positive definite operator of a finite-dimensional real inner product space `E`
-(`T.IsPositive` and `IsUnit T`) and `Q : E → F` a surjection.  The minimum of the form `⟪x, T x⟫`
-on the affine subspace `Q x = z` is
+For an operator `T` of a finite-dimensional inner product space `E` and a linear map `Q : E → F`,
+an average, this file defines the operators of `F`
+
+* `LinearMap.averageCovariance T Q = Q T⁻¹ Q^*`, for `T` positive definite the covariance of the
+  average `Q A` of the centred Gaussian field `A` of covariance `T⁻¹`;
+* `LinearMap.blockFormInverse T Q = (Q T⁻¹ Q^*)⁻¹`, its inverse,
+
+with their symmetry, positivity and scaling.  They are the operators `Q G_1 Q^*` and
+`(Q G_1 Q^*)⁻¹` of Core `eq:unit-form`, whose first term is `(Q G_1 Q^*)⁻¹ - 𝖺`, for `G_1 = T⁻¹`,
+and `S = Q (h + D Dᵀ)⁻¹ Qᵀ` and `S⁻¹` of the Supplement (`S-prop:exact-decomposition`).
+"Covariance" is meant in the sense of probability; it is not the covariance of the averages under
+gauge transformations.
+
+For `T` positive definite (`T.IsPositive` and `IsUnit T`) and `Q` onto, over `ℝ`, the minimum of
+the form `⟪x, T x⟫` on the affine subspace `Q x = z` is
 
 `min {⟪x, T x⟫ | Q x = z} = ⟪z, (Q T⁻¹ Q^*)⁻¹ z⟫`,
 
 attained at `x = T⁻¹ Q^* (Q T⁻¹ Q^*)⁻¹ z` (`LinearMap.constrainedMinimiser`): the method of
-Lagrange multipliers.  In Gaussian terms, the image under `Q` of the centred Gaussian with
-covariance `T⁻¹` is the centred Gaussian with covariance `Q T⁻¹ Q^*`, and the minimum is its
-action.  The inverses are `Ring.inverse` (`x⁻¹ʳ`) in the ring `Module.End ℝ E`, which is `0` at a
-non-invertible operator.
+Lagrange multipliers.  In Gaussian terms, the minimum is the action of the average.
 
-The second part collects the determinant identities which turn the minima of the forms of the
-Balaban Supplement into closed forms: for an operator `A` and an injective `B`,
-
-* `det (B^* A B) = det (B^* B) det (A|_{ran B})`, `A|_K` the compression (`LinearMap.compress`);
-* `det T⁻¹ = (det T)⁻¹`;
-
-and the third, the Schur determinant formula for `E = K ⊕ Kᗮ` by minima on the cosets, is
-`LinearMap.IsPositive.det_eq_det_compress_mul_det_of_isLeast` (`SchurDeterminant.lean`).
+The inverses are `Ring.inverse` (`x⁻¹ʳ`), which is `0` at a non-invertible operator, so that the
+operators are defined without hypotheses.  The operators of the complexifications of real inner
+product spaces are `RealForm.averageCovariance` and `RealForm.blockFormInverse`
+(`LinearAlgebra/Complex/RealFormBlockFormInverse.lean`).
 
 ## Main definitions
 
+* `LinearMap.averageCovariance`, `LinearMap.blockFormInverse`.
 * `LinearMap.constrainedMinimiser T Q`: the linear map `T⁻¹ Q^* (Q T⁻¹ Q^*)⁻¹`.
 
 ## Main statements
 
-* `LinearMap.IsPositive.ringInverse`: the inverse of a positive operator is positive (over
-  `RCLike 𝕜`).
-* `LinearMap.IsPositive.isUnit_comp_ringInverse_comp_adjoint`: `Q T⁻¹ Q^*` is invertible for `T`
-  positive definite and `Q` onto.
-* `LinearMap.IsPositive.isLeast_inner_comp_ringInverse_comp_adjoint`: **the constrained minimum**,
-  `min {⟪x, T x⟫ | Q x = z} = ⟪z, (Q T⁻¹ Q^*)⁻¹ z⟫`, attained at `constrainedMinimiser T Q z`.
-* `LinearMap.det_adjoint_comp_comp_of_injective`: `det (B^* A B) = det (B^* B) det (A|_{ran B})`.
-* `LinearMap.det_ringInverse`: `det T⁻¹ = (det T)⁻¹`, for any operator of a finite-dimensional
-  vector space.
+* `LinearMap.IsPositive.isUnit_averageCovariance`, `LinearMap.IsPositive.isUnit_blockFormInverse`:
+  they are invertible for `T` positive definite and `Q` onto.
+* `LinearMap.averageCovariance_smul`, `LinearMap.blockFormInverse_smul`,
+  `LinearMap.constrainedMinimiser_smul`: the scaling of `T`.
+* `LinearMap.IsPositive.isLeast_inner_blockFormInverse`: **the constrained minimum**.
 
 ## Implementation notes
 
-A Mathlib candidate, for `Mathlib/Analysis/InnerProductSpace/Positive.lean` (the first part),
-`Mathlib/LinearAlgebra/Determinant.lean` (`det_ringInverse`) and
-`Mathlib/Analysis/InnerProductSpace/NormDet.lean` (`det_adjoint_comp_comp_of_injective`, next to
-`LinearMap.det_adjoint_comp_comp`).  The minimum of a merely positive
-form on the fibres of a surjection is attained at a linear right inverse
-(`LinearMap.IsPositive.exists_rightInverse_forall_le`, `SchurDeterminant.lean`); here the form is
-positive definite and the minimiser and the minimum are given in closed form, which makes them
-amenable to calculus (`analyticAt_inverse`).
+The minimum of a merely positive form on the fibres of a surjection is attained at a linear right
+inverse (`LinearMap.IsPositive.exists_rightInverse_forall_le`, `SchurDeterminant.lean`); here the
+form is positive definite and the minimiser and the minimum are given in closed form, which makes
+them amenable to calculus (`analyticAt_inverse`).
+
+A Mathlib candidate, with `Analysis/InnerProductSpace/SchurDeterminant.lean`, for
+`Mathlib/Analysis/InnerProductSpace/Positive.lean`.
 
 ## References
 
-* Supplement `S-prop:exact-decomposition` (`BALABAN_SUPPLEMENT.tex`), the proof: the form
-  `⟪z, S⁻¹ z⟫ = min {⟪A, Δ_F A⟫ | Q A = z}` with `S = Q Δ_F⁻¹ Qᵀ`, the block determinant of
-  `S⁻¹` for `Z = ran D̄ ⊕ (ran D̄)^⊥`, and the Schur complement `S-eq:schur-level`.
+* Core (`BALABAN_CORE.tex`) `eq:unit-form`; Supplement (`BALABAN_SUPPLEMENT.tex`)
+  `S-prop:exact-decomposition` and its proof ("`⟪z, S⁻¹ z⟫ = min {⟪A, Δ_F A⟫ | Q A = z}`"),
+  `S-eq:two-brackets`.
 -/
 
-open Function Module Submodule
-open scoped InnerProductSpace RealInnerProductSpace Ring ComplexOrder
+@[expose] public section
+
+open Function
+open scoped InnerProductSpace RealInnerProductSpace Ring
+
+noncomputable section
 
 namespace LinearMap
 
-/-! ### The determinant of the inverse -/
+section AverageCovariance
 
-section Field
+variable {𝕜 E F : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
+  [FiniteDimensional 𝕜 E] [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [FiniteDimensional 𝕜 F]
 
-variable {K M : Type*} [Field K] [AddCommGroup M] [Module K M] [FiniteDimensional K M]
+/-- **The covariance of an average** `Q T⁻¹ Q^*`: for `T` positive definite, the covariance of
+`Q A` for the Gaussian field `A` of covariance `T⁻¹` (Core `eq:unit-form`, `Q G_1 Q^*`; Supplement
+`S-eq:two-brackets`). -/
+def averageCovariance (T : E →ₗ[𝕜] E) (Q : E →ₗ[𝕜] F) : F →ₗ[𝕜] F :=
+  Q ∘ₗ T⁻¹ʳ ∘ₗ Q.adjoint
 
-/-- **The determinant of the inverse** of an operator of a finite-dimensional vector space is the
-inverse of its determinant, `Ring.inverse` being `0` at a non-invertible operator, whose
-determinant is `0` (the space is then nonzero). -/
-theorem det_ringInverse (f : M →ₗ[K] M) : LinearMap.det f⁻¹ʳ = (LinearMap.det f)⁻¹ := by
-  by_cases hf : IsUnit f
-  · refine eq_inv_of_mul_eq_one_right ?_
-    rw [← map_mul, Ring.mul_inverse_cancel f hf, map_one]
-  · have hdet : LinearMap.det f = 0 := by
-      by_contra h
-      exact hf ((LinearMap.isUnit_iff_isUnit_det f).2 (Ne.isUnit h))
-    have hM : finrank K M ≠ 0 := fun h ↦ by
-      have := finrank_zero_iff.1 h
-      exact hf ⟨1, Subsingleton.elim _ _⟩
-    rw [Ring.inverse_non_unit f hf, hdet, inv_zero, LinearMap.det_zero, zero_pow hM]
+/-- **The inverse of the covariance of an average** `(Q T⁻¹ Q^*)⁻¹`, the inverse `(Q G_1 Q^*)⁻¹` in
+the first term `(Q G_1 Q^*)⁻¹ - 𝖺` of Core `eq:unit-form`, `G_1 = T⁻¹`
+(`LinearMap.averageCovariance`).  For `T` positive definite and `Q` onto it is the form of the
+minima of `⟪x, T x⟫` on the fibres of `Q` (`IsPositive.isLeast_inner_blockFormInverse`). -/
+def blockFormInverse (T : E →ₗ[𝕜] E) (Q : E →ₗ[𝕜] F) : F →ₗ[𝕜] F :=
+  (T.averageCovariance Q)⁻¹ʳ
 
-end Field
+variable {T : E →ₗ[𝕜] E}
 
-/-! ### The inverse of a positive operator -/
+/-! ### Scaling -/
 
-section Inverse
+/-- The covariance of the average for `c T` is `c⁻¹` times that for `T`, `c ≠ 0`. -/
+theorem averageCovariance_smul {c : 𝕜} (hc : c ≠ 0) (T : E →ₗ[𝕜] E) (Q : E →ₗ[𝕜] F) :
+    (c • T).averageCovariance Q = c⁻¹ • T.averageCovariance Q := by
+  rw [averageCovariance, Ring.inverse_smul hc, smul_comp, comp_smul, averageCovariance]
 
-variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
-  {T : E →ₗ[𝕜] E}
+/-- `(Q T⁻¹ Q^*)⁻¹` for `c T` is `c` times that for `T`, `c ≠ 0`. -/
+theorem blockFormInverse_smul {c : 𝕜} (hc : c ≠ 0) (T : E →ₗ[𝕜] E) (Q : E →ₗ[𝕜] F) :
+    (c • T).blockFormInverse Q = c • T.blockFormInverse Q := by
+  rw [blockFormInverse, averageCovariance_smul hc, Ring.inverse_smul (inv_ne_zero hc), inv_inv,
+    blockFormInverse]
 
-/-- **The inverse of a positive operator is positive** (`Ring.inverse`, which is `0` at a
-non-invertible operator): for an invertible `T` it is Mathlib's
-`LinearMap.IsPositive.toLinearMap_symm` for the linear equivalence of the unit. -/
-theorem IsPositive.ringInverse (hT : T.IsPositive) : T⁻¹ʳ.IsPositive := by
-  by_cases hu : IsUnit T
-  · obtain ⟨u, rfl⟩ := hu
-    rw [Ring.inverse_unit]
-    exact LinearMap.IsPositive.toLinearMap_symm (T := GeneralLinearGroup.toLinearEquiv u) hT
-  · rw [Ring.inverse_non_unit T hu]
-    exact isPositive_zero
+/-! ### Symmetry and positivity -/
 
-end Inverse
+/-- The covariance of the average is symmetric if `T` is. -/
+theorem IsSymmetric.averageCovariance (hT : T.IsSymmetric) (Q : E →ₗ[𝕜] F) :
+    (T.averageCovariance Q).IsSymmetric :=
+  hT.ringInverse.conj_adjoint Q
+
+/-- `(Q T⁻¹ Q^*)⁻¹` is symmetric if `T` is. -/
+theorem IsSymmetric.blockFormInverse (hT : T.IsSymmetric) (Q : E →ₗ[𝕜] F) :
+    (T.blockFormInverse Q).IsSymmetric :=
+  (hT.averageCovariance Q).ringInverse
+
+/-- The covariance of the average is positive if `T` is. -/
+theorem IsPositive.averageCovariance (hT : T.IsPositive) (Q : E →ₗ[𝕜] F) :
+    (T.averageCovariance Q).IsPositive :=
+  hT.ringInverse.conj_adjoint Q
+
+/-- `(Q T⁻¹ Q^*)⁻¹` is positive if `T` is. -/
+theorem IsPositive.blockFormInverse (hT : T.IsPositive) (Q : E →ₗ[𝕜] F) :
+    (T.blockFormInverse Q).IsPositive :=
+  (hT.averageCovariance Q).ringInverse
+
+/-- **The covariance of the average is invertible** for `T` positive definite and `Q` onto: it is
+positive definite, `⟪z, Q T⁻¹ Q^* z⟫ = ⟪Q^* z, T⁻¹ Q^* z⟫ > 0` for `z ≠ 0`, `Q^*` being
+injective. -/
+theorem IsPositive.isUnit_averageCovariance (hT : T.IsPositive) (hTu : IsUnit T) {Q : E →ₗ[𝕜] F}
+    (hQ : Surjective Q) : IsUnit (T.averageCovariance Q) :=
+  isUnit_of_forall_inner_self_pos fun z hz ↦ by
+    rw [LinearMap.averageCovariance, comp_apply, comp_apply, ← adjoint_inner_left]
+    refine hT.ringInverse.inner_self_pos_of_isUnit hTu.ringInverse fun h ↦ hz ?_
+    obtain ⟨x, rfl⟩ := hQ z
+    rw [← inner_self_eq_zero (𝕜 := 𝕜), ← adjoint_inner_left, h, inner_zero_left]
+
+/-- **`(Q T⁻¹ Q^*)⁻¹` is invertible** for `T` positive definite and `Q` onto. -/
+theorem IsPositive.isUnit_blockFormInverse (hT : T.IsPositive) (hTu : IsUnit T) {Q : E →ₗ[𝕜] F}
+    (hQ : Surjective Q) : IsUnit (T.blockFormInverse Q) :=
+  (hT.isUnit_averageCovariance hTu hQ).ringInverse
+
+end AverageCovariance
 
 /-! ### The constrained minimum -/
 
@@ -119,26 +153,23 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   {T : E →ₗ[ℝ] E} {Q : E →ₗ[ℝ] F}
 
-/-- For `T` positive definite and `Q` onto, **`Q T⁻¹ Q^*` is invertible**: it is positive
-definite, `⟪z, Q T⁻¹ Q^* z⟫ = ⟪Q^* z, T⁻¹ Q^* z⟫ > 0` for `z ≠ 0`, `Q^*` being injective. -/
-theorem IsPositive.isUnit_comp_ringInverse_comp_adjoint (hT : T.IsPositive) (hTu : IsUnit T)
-    (hQ : Surjective Q) : IsUnit (Q ∘ₗ T⁻¹ʳ ∘ₗ Q.adjoint) :=
-  isUnit_of_forall_inner_self_pos fun z hz ↦ by
-    rw [comp_apply, comp_apply, ← adjoint_inner_left]
-    refine hT.ringInverse.inner_self_pos_of_isUnit hTu.ringInverse fun h ↦ hz ?_
-    obtain ⟨x, rfl⟩ := hQ z
-    rw [← inner_self_eq_zero (𝕜 := ℝ), ← adjoint_inner_left, h, inner_zero_left]
-
 /-- **The minimiser of a positive definite form under a linear constraint**,
 `T⁻¹ Q^* (Q T⁻¹ Q^*)⁻¹ : F → E`: for `T` positive definite and `Q` onto, its value at `z` is the
 point of the affine subspace `Q x = z` at which `⟪x, T x⟫` is least
-(`IsPositive.isLeast_inner_comp_ringInverse_comp_adjoint`). -/
-noncomputable def constrainedMinimiser (T : E →ₗ[ℝ] E) (Q : E →ₗ[ℝ] F) : F →ₗ[ℝ] E :=
-  T⁻¹ʳ ∘ₗ Q.adjoint ∘ₗ (Q ∘ₗ T⁻¹ʳ ∘ₗ Q.adjoint)⁻¹ʳ
+(`IsPositive.isLeast_inner_blockFormInverse`). -/
+def constrainedMinimiser (T : E →ₗ[ℝ] E) (Q : E →ₗ[ℝ] F) : F →ₗ[ℝ] E :=
+  T⁻¹ʳ ∘ₗ Q.adjoint ∘ₗ T.blockFormInverse Q
 
 theorem constrainedMinimiser_apply (T : E →ₗ[ℝ] E) (Q : E →ₗ[ℝ] F) (z : F) :
-    constrainedMinimiser T Q z = T⁻¹ʳ (Q.adjoint ((Q ∘ₗ T⁻¹ʳ ∘ₗ Q.adjoint)⁻¹ʳ z)) :=
+    constrainedMinimiser T Q z = T⁻¹ʳ (Q.adjoint (T.blockFormInverse Q z)) :=
   rfl
+
+/-- **The constrained minimiser does not see the scale of the form**: that for `c T` is that for
+`T`, `c ≠ 0`. -/
+theorem constrainedMinimiser_smul {c : ℝ} (hc : c ≠ 0) (T : E →ₗ[ℝ] E) (Q : E →ₗ[ℝ] F) :
+    constrainedMinimiser (c • T) Q = constrainedMinimiser T Q := by
+  rw [constrainedMinimiser, Ring.inverse_smul hc, blockFormInverse_smul hc, comp_smul, comp_smul,
+    smul_comp, smul_smul, mul_inv_cancel₀ hc, one_smul, constrainedMinimiser]
 
 /-- The constrained minimiser is a right inverse of the constraint: `Q (constrainedMinimiser T Q z)
 = z`, for `T` positive definite and `Q` onto. -/
@@ -146,18 +177,18 @@ theorem IsPositive.comp_constrainedMinimiser (hT : T.IsPositive) (hTu : IsUnit T
     (hQ : Surjective Q) : Q ∘ₗ constrainedMinimiser T Q = LinearMap.id := by
   rw [constrainedMinimiser, ← LinearMap.comp_assoc, ← LinearMap.comp_assoc,
     LinearMap.comp_assoc Q.adjoint]
-  exact Ring.mul_inverse_cancel _ (hT.isUnit_comp_ringInverse_comp_adjoint hTu hQ)
+  exact Ring.mul_inverse_cancel _ (hT.isUnit_averageCovariance hTu hQ)
 
 /-- **The first-order condition at the constrained minimiser**: `T` maps it to
 `Q^* (Q T⁻¹ Q^*)⁻¹`, the Lagrange multiplier `(Q T⁻¹ Q^*)⁻¹ z` pulled back by `Q^*`. -/
 theorem self_comp_constrainedMinimiser (hTu : IsUnit T) :
-    T ∘ₗ constrainedMinimiser T Q = Q.adjoint ∘ₗ (Q ∘ₗ T⁻¹ʳ ∘ₗ Q.adjoint)⁻¹ʳ := by
+    T ∘ₗ constrainedMinimiser T Q = Q.adjoint ∘ₗ T.blockFormInverse Q := by
   rw [constrainedMinimiser, ← LinearMap.comp_assoc]
   change (T * T⁻¹ʳ) ∘ₗ _ = _
   rw [Ring.mul_inverse_cancel T hTu, Module.End.one_eq_id, LinearMap.id_comp]
 
-/-- **The minimum of a positive definite form under a linear constraint**: for `T` positive
-definite and `Q` onto,
+/-- **The minimum of a positive definite form under a linear constraint** is the form of
+`(Q T⁻¹ Q^*)⁻¹` (`LinearMap.blockFormInverse`): for `T` positive definite and `Q` onto,
 
 `min {⟪x, T x⟫ | Q x = z} = ⟪z, (Q T⁻¹ Q^*)⁻¹ z⟫`,
 
@@ -165,16 +196,16 @@ attained at `A₀ = constrainedMinimiser T Q z`.  At `A₀`, `T A₀ = Q^* (Q T�
 (`self_comp_constrainedMinimiser`) is orthogonal to `ker Q`, so that
 `⟪x, T x⟫ = ⟪A₀, T A₀⟫ + ⟪x - A₀, T (x - A₀)⟫` on the constraint, and
 `⟪A₀, T A₀⟫ = ⟪Q A₀, (Q T⁻¹ Q^*)⁻¹ z⟫`. -/
-theorem IsPositive.isLeast_inner_comp_ringInverse_comp_adjoint (hT : T.IsPositive) (hTu : IsUnit T)
+theorem IsPositive.isLeast_inner_blockFormInverse (hT : T.IsPositive) (hTu : IsUnit T)
     (hQ : Surjective Q) (z : F) :
-    IsLeast ((fun x ↦ ⟪x, T x⟫) '' {x | Q x = z}) ⟪z, (Q ∘ₗ T⁻¹ʳ ∘ₗ Q.adjoint)⁻¹ʳ z⟫ := by
+    IsLeast ((fun x ↦ ⟪x, T x⟫) '' {x | Q x = z}) ⟪z, T.blockFormInverse Q z⟫ := by
   set A₀ := constrainedMinimiser T Q z
   have hQA : Q A₀ = z := LinearMap.congr_fun (hT.comp_constrainedMinimiser hTu hQ) z
   -- `⟪x, T A₀⟫ = ⟪Q x, (Q T⁻¹ Q^*)⁻¹ z⟫`
-  have hTA (x : E) : ⟪x, T A₀⟫ = ⟪Q x, (Q ∘ₗ T⁻¹ʳ ∘ₗ Q.adjoint)⁻¹ʳ z⟫ := by
+  have hTA (x : E) : ⟪x, T A₀⟫ = ⟪Q x, T.blockFormInverse Q z⟫ := by
     rw [← adjoint_inner_right, ← comp_apply Q.adjoint, ← self_comp_constrainedMinimiser hTu]
     rfl
-  have hA₀ : ⟪A₀, T A₀⟫ = ⟪z, (Q ∘ₗ T⁻¹ʳ ∘ₗ Q.adjoint)⁻¹ʳ z⟫ := by rw [hTA, hQA]
+  have hA₀ : ⟪A₀, T A₀⟫ = ⟪z, T.blockFormInverse Q z⟫ := by rw [hTA, hQA]
   refine ⟨⟨A₀, hQA, hA₀⟩, ?_⟩
   rintro _ ⟨x, hx, rfl⟩
   have hd : ⟪x - A₀, T A₀⟫ = 0 := by
@@ -191,36 +222,5 @@ theorem IsPositive.isLeast_inner_comp_ringInverse_comp_adjoint (hT : T.IsPositiv
   linarith [hT.inner_nonneg_right (x - A₀)]
 
 end ConstrainedMinimum
-
-/-! ### Determinants of blocks -/
-
-section Determinant
-
-variable {𝕜 E V : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
-  [FiniteDimensional 𝕜 E] [NormedAddCommGroup V] [InnerProductSpace 𝕜 V] [FiniteDimensional 𝕜 V]
-
-/-- **The determinant of a form pulled back by an injective map**:
-`det (B^* A B) = det (B^* B) det (A|_{ran B})`, with `A|_{ran B}` the compression of `A` to the
-range of `B`.  Through the isomorphism `Φ : V ≃ ran B` induced by `B`, `B^* A B` is the congruence
-`Φ^* A|_{ran B} Φ` and `B^* B = Φ^* Φ` (`det_adjoint_comp_comp`). -/
-theorem det_adjoint_comp_comp_of_injective (A : E →ₗ[𝕜] E) {B : V →ₗ[𝕜] E}
-    (hB : Injective B) :
-    LinearMap.det (B.adjoint ∘ₗ A ∘ₗ B) =
-      LinearMap.det (B.adjoint ∘ₗ B) * LinearMap.det (A.compress (range B)) := by
-  set Φ := LinearEquiv.ofInjective B hB
-  have hΦ (v : V) : ((Φ v : range B) : E) = B v := rfl
-  have hA : (Φ : V →ₗ[𝕜] range B).adjoint ∘ₗ A.compress (range B) ∘ₗ Φ =
-      B.adjoint ∘ₗ A ∘ₗ B := by
-    refine LinearMap.ext fun v ↦ ext_inner_left 𝕜 fun v' ↦ ?_
-    rw [comp_apply, comp_apply, adjoint_inner_right, inner_compress, comp_apply, comp_apply,
-      adjoint_inner_right]
-    rfl
-  have hB' : (Φ : V →ₗ[𝕜] range B).adjoint ∘ₗ Φ = B.adjoint ∘ₗ B := by
-    refine LinearMap.ext fun v ↦ ext_inner_left 𝕜 fun v' ↦ ?_
-    rw [comp_apply, comp_apply, adjoint_inner_right, adjoint_inner_right]
-    rfl
-  rw [← hA, det_adjoint_comp_comp, hB']
-
-end Determinant
 
 end LinearMap
