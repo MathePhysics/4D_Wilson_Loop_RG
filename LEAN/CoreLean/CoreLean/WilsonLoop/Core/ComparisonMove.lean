@@ -204,8 +204,9 @@ variable {D} [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r}
 `prop:comparison`(ii), (iii) at real `B`), for a sequence `D` with the support `W` and a field `V`,
 `V'₀ = M^j(V)`: a form `H` with values in `𝔤` and a gauge transformation `w` such that
 `(e^{ia₀H}V)^w` (`GField.spacingMove`) is on `W` a minimal configuration for the data in the class
-`𝔘_W(a₀)`, is in the axial gauge of `V`, and `H` and `w - id` satisfy `eq:comparison` and the bound
-of `lem:gauged-bound` with the numbers `C`, `C'` and the rate `δ`. -/
+`𝔘_W(a₀)`, is in the axial gauge of `V`, `w` is `1` at the sites of the layer `0`, and `H` and
+`w - id` satisfy `eq:comparison` and the bound of `lem:gauged-bound` with the numbers `C`, `C'` and
+the rate `δ`. -/
 structure IsComparisonMove (hr : G.IsLogRadius r) (hG : G.LieInput) (D : DomainSeq S e he R)
     (W : Finset (Site S.size)) (V : GField G S.size) (a₀ δ C C' : ℝ)
     (B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG) (H : Form1 N S.size)
@@ -219,6 +220,10 @@ structure IsComparisonMove (hr : G.IsLogRadius r) (hG : G.LieInput) (D : DomainS
     U' ∈ MulAction.orbit (D.detGauges G) (SupportField.restrict W (V.spacingMove hH w))
   /-- The moved field is in the axial gauge of `V`, for the mean transports (iii). -/
   isAxialGaugeOf : D.IsAxialGaugeOf (TransportRule.mean S hr hG) hr V (V.spacingMove hH w)
+  /-- `w` is `1` at the sites of the layer `0`: it is admissible (`def:landau-gauge`), that is, its
+  averages are `1` at the points of the determining set, and at a point of the layer `0` the average
+  is the value of `w`. -/
+  gauge_eq_one : ∀ x ∉ D.Ω 1, w x = 1
   /-- The bound `eq:comparison` of `H` (ii), at a site `x` with the centre `y` of its block: if
   every bond `c'` of the layers has `‖B(c')‖ ≤ β₁`, or a weighted distance `≥ d` from `y` and
   `‖B(c')‖ ≤ β₂` (`DomainSeq.RowSplitLE`), the left side is at most `C (β₁ + e^{-δd/2}β₂)`. -/
@@ -312,7 +317,7 @@ theorem IsRestrictionComparison.exists_isComparisonMove {hG : G.LieInput}
       (D.retainedComparisonMoment_lieRows_le hG Q.δ₂_pos (by omega) hr1 x hβ₁ hβ₂ hx)
       (by positivity)).trans_eq (by ring)
   refine ⟨Hf, hHf, fun y ↦ ⟨w (D.lieRows hG B) (y.cast hd), hw _⟩, hmin, fun U' ↦ ?_, ?_,
-    fun x β₁ d β₂ hβ₁ hβ₂ hx ↦ ?_, fun x β₁ d β₂ hβ₁ hβ₂ hx ↦ ?_⟩
+    fun x hx ↦ Subtype.ext ?_, fun x β₁ d β₂ hβ₁ hβ₂ hx ↦ ?_, fun x β₁ d β₂ hβ₁ hβ₂ hx ↦ ?_⟩
   · have hα' := hφ.minimalOrbit _ hBt
     rw [← DomainSeq.toLayer_expMul] at hα'
     obtain ⟨X, hXreg, -, horb, hcr⟩ := hα'
@@ -329,6 +334,12 @@ theorem IsRestrictionComparison.exists_isComparisonMove {hG : G.LieInput}
       (DomainSeq.meanChains_of_restrict_mem_regularFields hΩW ha₀ hc hmin₀.1.1)
       (DomainSeq.meanChains_of_restrict_mem_regularFields hΩW ha₀ hc hmin.1.1)]
     exact hUc ▸ hφ.inAxialGauge _ hBC
+  · have hmem : (S.cells 0 (Nat.zero_le _)).cubeOf x ∈ D.layer 0 (Nat.zero_le _) := by
+      rw [D.mem_layer, Scales.centre_cubeOf_zero, D.Ω_zero]
+      exact mem_sdiff.2 ⟨mem_univ x, hx⟩
+    have h : w _ (SFCov.ups _ _ _ 0 (SequenceAverages.crd D.toSeqDom 0 _)) = 1 :=
+      hφ.admissible _ hBt ⟨_, (D.mem_detSet_iff (Nat.zero_le _) _).2 hmem⟩
+    rwa [D.ups_crd_emb_centre (Nat.zero_le _), Scales.centre_cubeOf_zero] at h
   · refine le_trans (le_of_eq ?_) ((hφ.size_le _ hBC (x.cast hd)).trans (hbd x β₁ d β₂ hβ₁ hβ₂ hx))
     rw [D.sc_toSeqDom_cast, D.sp_toSeqDom, ← hHc]
     simp only [retainedBackgroundGradient, PairConcrete.aC, D.a0_toSeqDom, Dfw_cast, Ds2_D1_cast,

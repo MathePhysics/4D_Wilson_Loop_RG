@@ -21,6 +21,8 @@ for any two settings of `prop:comparison` with the same second sequence.
 
 * `CoreLean.WilsonLoop.IsComparisonMove.isCritical_restrict`: `prop:comparison`(i) for the
   restriction of the first minimiser, from its move for `B = 0`.
+* `CoreLean.WilsonLoop.IsComparisonMove.restrict_mem_orbit`: a second minimiser, with the averages
+  `e^{iB}V'₀`, is on the support a gauge transform of the move of `V` for `B`.
 * `CoreLean.WilsonLoop.IsComparisonMove.plaqDev_spacingMove_le`: `cor:moved-plaquette` for the move
   of `prop:comparison`.
 * `CoreLean.WilsonLoop.ComparisonConstants.ComparesAt.exists_isComparisonMove_and_mem_orbit`: `U₂`
@@ -114,6 +116,22 @@ theorem isCritical_restrict (h : IsComparisonMove hr hG D W V a₀ δ C C' (fun 
   rw [← Data.expMul_zero (hG := hG) (Data.averages hr V)]
   exact (h.isCritical_iff (SupportField.restrict W V)).2 (by rw [hV]; exact ⟨1, one_smul _ _⟩)
 
+/-- **A second minimiser with the averages `e^{iB}V'₀` is a gauge transform of the moved field**
+(Core, `prop:comparison`(i) with `thm:minimiser`(ii) on the support): if the averages of `U` are
+`e^{iB}` times those of `V` on the layers in `W`, and `U` has a move for `B = 0`, then `U` is on `W`
+in the orbit under `𝒢_𝐁` of the move of `V` for `B`.
+
+The restriction of `U` to `W` is critical for its averages (`isCritical_restrict`), and the critical
+fields of the data `e^{iB}V'₀` are one orbit (`isCritical_iff`). -/
+theorem restrict_mem_orbit (h : IsComparisonMove hr hG D W V a₀ δ C C' B H hH w)
+    (hW : D.ContainsLayerBlocks W) {U : GField G S.size} {δ₀ C₀ C₀' : ℝ} {H₀ : Form1 N S.size}
+    {hH₀ : ∀ μ x, H₀ μ x ∈ G.lie} {w₀ : Site S.size → G.carrier}
+    (h₀ : IsComparisonMove hr hG D W U a₀ δ₀ C₀ C₀' (fun _ _ ↦ 0) H₀ hH₀ w₀)
+    (hB : (Data.averages hr U).EqOnLayers D W (Data.expMul hG B (Data.averages hr V))) :
+    SupportField.restrict W U ∈ MulAction.orbit (D.detGauges G)
+      (SupportField.restrict W (V.spacingMove hH w)) :=
+  (h.isCritical_iff _).1 ((hW.isCritical_congr hB).1 h₀.isCritical_restrict)
+
 omit [CompactSpace G.carrier] in
 /-- **`cor:moved-plaquette` for the move of `prop:comparison`** (Core, the proof of
 `lem:old-tests`(i), "The plaquettes"): let `p = p_{μν}(x)` be a plaquette with `x`, `x + μ`, `x + ν`
@@ -151,8 +169,7 @@ the averages of `U₂` be `e^{iB}` times those of `U₁` at the bonds of the lay
 `‖B‖_∞ ≤ ρ`.  Then there is a move of `U₁`
 for `B` (`IsComparisonMove`), and `U₂` is on `W` in the orbit of the moved field under `𝒢_𝐁`.
 
-The restriction of `U₂` to `W` is critical for its averages (`prop:comparison`(i)), and the critical
-fields of the data `e^{iB}𝖵₁` are one orbit (`thm:minimiser`(ii) on the support). -/
+The argument is `IsComparisonMove.restrict_mem_orbit`. -/
 theorem ComparisonConstants.ComparesAt.exists_isComparisonMove_and_mem_orbit [NeZero N]
     {L m₁ R₂ : ℕ} {Q : ComparisonConstants} (h : Q.ComparesAt hG hr L m₁ R₂) (hR₂ : 2 * L ≤ R₂) :
     ∃ ϱ C : ℝ, 0 ≤ C ∧
@@ -182,12 +199,11 @@ theorem ComparisonConstants.ComparesAt.exists_isComparisonMove_and_mem_orbit [Ne
     rw [hL]
     exact (hR₂.trans (Nat.le_mul_of_pos_right _ hpow)).trans (hL ▸ hD'.R₂_mul_pow_le)
   have hW : D'.ContainsLayerBlocks W.sites := (W.hasCollar (hL ▸ hR₂pos)).containsLayerBlocks hRM'
-  -- the restriction of `U₂` is critical for its averages, which are `e^{iB}𝖵₁`
+  -- the move of `U₂` for its own averages, and that of `U₁` for `B`
   obtain ⟨H₀, hH₀, w₀, hmove₀⟩ := h D' hD' heM₁ W hϱ hX₂ (B := fun _ _ ↦ 0)
     (fun _ _ ↦ by rw [map_zero, norm_zero]; exact Q.ρ_pos.le)
-  have hcrit := (hW.isCritical_congr hBeq).1 hmove₀.isCritical_restrict
   obtain ⟨H, hH, w, hmove⟩ := h D' hD' heM₁ W hϱ hX₁ hB
-  exact ⟨H, hH, w, hmove, (hmove.isCritical_iff _).1 hcrit⟩
+  exact ⟨H, hH, w, hmove, hmove.restrict_mem_orbit hW hmove₀ hBeq⟩
 
 /-- **The plaquettes of two minimisers with close averages** (Core, the proof of `lem:old-tests`(i),
 "The comparison" and "The plaquettes"): if `prop:comparison` holds at the numbers `Q`, the block

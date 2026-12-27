@@ -3,9 +3,11 @@ module
 public import CoreLean.WilsonLoop.Core.AxialStraightData
 public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
+public import CoreLean.WilsonLoop.Core.LabelBackgroundLocality
 public import CoreLean.WilsonLoop.Core.LayerGain
 public import CoreLean.WilsonLoop.Core.SequenceTruncate
 public import CoreLean.WilsonLoop.Core.SmallerSupportExistence
+public import CoreLean.WilsonLoop.Core.SupportMovedMinimiser
 public import CoreLean.WilsonLoop.Core.TrivialFieldTests
 
 /-!
@@ -33,6 +35,8 @@ finer.  This is the argument by which the Core proves `eq:cut-trivial`, in the p
   on the layers of the sequence localised to `Y` are near `1`, and are `1` except near the
   complement of `Y` (`cor:axial-straight`).
 * `ComparisonConstants.eventually_layerCondition`: the conditions hold for every large `M_c`.
+* `eq_zero_of_spacingMove_one_apply_eq_one`: a small move of the trivial field which is trivial at a
+  bond vanishes there.
 * `MinimiserConstants.IsMinimalOrbit.exists_hasTrivialDataBound`: the numbers `C_s`, `a₁` exist.
 
 ## Implementation notes
@@ -47,8 +51,8 @@ finer.  This is the argument by which the Core proves `eq:cut-trivial`, in the p
 
 ## References
 
-* Core: `prop:chain-regular`, `eq:cut-trivial`, `lem:layer-gain`, `prop:comparison`,
-  `cor:axial-straight`, `eq:layer-condition`, `def:localised-sequence`.
+* Core: `prop:chain-regular`, `eq:cut-trivial`, `lem:inner-regular`, `lem:layer-gain`,
+  `prop:comparison`, `cor:axial-straight`, `eq:layer-condition`, `def:localised-sequence`.
 -/
 
 @[expose] public section
@@ -66,7 +70,10 @@ namespace WilsonLoop
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r}
   {hG : G.LieInput} {S : Scales}
 
-/-- The averages of the trivial field are trivial (Core, `def:average`). -/
+/-- The averages of the trivial field are trivial (Core, `def:average`).
+
+It belongs with `Data.averages` in `Core/Variational.lean`; it is stated here because that file is
+imported by most of the tree. -/
 @[simp]
 theorem Data.averages_one [NeZero N] : Data.averages hr (1 : GField G S.size) = 1 := by
   funext j
@@ -74,6 +81,31 @@ theorem Data.averages_one [NeZero N] : Data.averages hr (1 : GField G S.size) = 
   · rw [Data.averages_apply_of_le hr _ hj, fieldAverage_one]
     rfl
   · simp [Data.averages, hj]
+
+omit [CompactSpace G.carrier] in
+/-- **A small move of the trivial field which is trivial at a bond vanishes there** (Core, the proof
+of `prop:chain-regular`: "`A` vanishes on the bonds with no end in `Ω^c₁`"): if
+`(e^{ia₀H})^w = 1` at the bond `(μ, x)`, `w = 1` at its ends and `a₀‖H_μ(x)‖ < π`, then
+`H_μ(x) = 0`, because the exponential is injective on this ball (`LieSpace.injOn_expChart`). -/
+theorem eq_zero_of_spacingMove_one_apply_eq_one [NeZero N] (hG : G.LieInput) {H : Form1 N S.size}
+    {hH : ∀ μ x, H μ x ∈ G.lie} {w : Site S.size → G.carrier} {μ : Fin 4} {x : Site S.size}
+    (h : (1 : GField G S.size).spacingMove hH w μ x = 1) (hx : w x = 1) (hx' : w (x + unit _ μ) = 1)
+    (hπ : S.spacing 0 * ‖H μ x‖ < Real.pi) : H μ x = 0 := by
+  have ha := S.spacing_pos 0
+  set X : LieSpace hG :=
+    LieSpace.mk (((S.spacing 0 : ℂ) • H) μ x) (smul_mem_lie_of_forall hH _ μ x) with hX
+  have hval : LieSpace.val X = (S.spacing 0 : ℂ) • H μ x := LieSpace.val_mk _ _
+  have hXπ : X ∈ {X : LieSpace hG | ‖LieSpace.val X‖ < Real.pi} := by
+    rwa [Set.mem_ofPred_eq, hval, norm_smul, Complex.norm_real, Real.norm_of_nonneg ha.le]
+  have h0π : (0 : LieSpace hG) ∈ {X : LieSpace hG | ‖LieSpace.val X‖ < Real.pi} := by
+    rw [Set.mem_ofPred_eq, map_zero, norm_zero]
+    exact Real.pi_pos
+  have hexp : LieSpace.expChart X = 1 := by
+    have h' : w x * (LieSpace.expChart X * 1) * (w (x + unit _ μ))⁻¹ = 1 := h
+    rwa [hx, hx', one_mul, inv_one, mul_one, mul_one] at h'
+  have h0 : X = 0 := LieSpace.injOn_expChart hXπ h0π (hexp.trans LieSpace.expChart_zero.symm)
+  rw [h0, map_zero] at hval
+  exact (smul_eq_zero.1 hval.symm).resolve_left (Complex.ofReal_ne_zero.2 ha.ne')
 
 /-! ### Two minimisers with the gain across the layers -/
 
@@ -88,7 +120,8 @@ for their averages (`IsRestrictionComparison`), and let the averages be within `
 the layers in `W`.  Then `U` is on `W` a move `(e^{ia₀H}V)^w`, and at a site `x` the left side of
 `eq:comparison` in the unit `a_m` is at most `8π L⁸ B₆ c₁(½, δ₂) (a_j/a_m)⁵ e^{-δ_⋆ d} β`, `j` the
 layer of `x`, if every path from the block of `x` to a bond in `W` on which the averages differ
-meets `Ω_m` and has the weighted length at least `d`. -/
+meets `Ω_m` and has the weighted length at least `d`.  The gauge transformation `w` is `1` off
+`Ω₁`. -/
 theorem IsRestrictionComparison.exists_eq_spacingMove_layerGain [NeZero N] {V U : GField G S.size}
     {Q : ComparisonConstants} {ε₁ ε₂ : ℝ} (h₁ : IsRestrictionComparison hG hr D W V Q ε₁)
     (h₂ : IsRestrictionComparison hG hr D W U Q ε₂) (hRM : 2 * S.L ≤ R * S.L ^ e)
@@ -99,6 +132,7 @@ theorem IsRestrictionComparison.exists_eq_spacingMove_layerGain [NeZero N] {V U 
     (hdev : (Data.averages hr U).DeviationOnLayersLe D W (Data.averages hr V) β) :
     ∃ (H : Form1 N S.size) (hH : ∀ μ x, H μ x ∈ G.lie) (w : Site S.size → G.carrier),
       SupportField.restrict W U = SupportField.restrict W (V.spacingMove hH w) ∧
+      (∀ x ∉ D.Ω 1, w x = 1) ∧
       ∀ (m : ℕ) (x : Site S.size) (d : ℝ),
         (∀ j (hj : j ≤ S.k), ∀ b ∈ D.layerBonds j hj, b ∈ S.bondsWithin j hj W →
           Data.averages hr U j b.1 b.2 ≠ Data.averages hr V j b.1 b.2 →
@@ -116,16 +150,18 @@ theorem IsRestrictionComparison.exists_eq_spacingMove_layerGain [NeZero N] {V U 
     have := hBd j b
     rw [bondDeviation_congr h rfl, bondDeviation_self, ENNReal.toReal_zero, mul_zero] at this
     exact LieSpace.val_injective (by rw [norm_le_zero_iff.1 this, map_zero])
-  -- the restriction of `U` is critical for its averages, hence a transform of the moved field
+  -- `U` is a transform of the moved field
   obtain ⟨H₀, hH₀, w₀, hmove₀⟩ := h₂.exists_isComparisonMove hRM hW hc hr1 (B := fun _ _ ↦ 0)
     (fun _ _ ↦ by rw [map_zero, norm_zero]; exact Q.ρ_pos.le)
-  have hcrit := ((hW.containsLayerBlocks hRM).isCritical_congr hBeq).1 hmove₀.isCritical_restrict
   obtain ⟨H, hH, w, hmove, hgain⟩ := h₁.exists_isComparisonMove_layerGain hRM hW hc hr1 hδs hδ hlog
     (fun j b ↦ (hBn j b).trans hβρ)
-  obtain ⟨u, -, hu⟩ := DomainSeq.mem_orbit_detGauges_iff.1 ((hmove.isCritical_iff _).1 hcrit)
-  refine ⟨H, hH, ⇑u * w, ?_, fun m x d hx ↦ ?_⟩
+  obtain ⟨u, hu₁, hu⟩ := DomainSeq.mem_orbit_detGauges_iff.1
+    (hmove.restrict_mem_orbit (hW.containsLayerBlocks hRM) hmove₀ hBeq)
+  refine ⟨H, hH, ⇑u * w, ?_, fun x hx ↦ ?_, fun m x d hx ↦ ?_⟩
   · rw [hu, ← GField.gauge_spacingMove, SupportField.restrict_gauge]
     rfl
+  · rw [Pi.mul_apply, DomainSeq.apply_eq_one_of_mem_detGauges hu₁ hx, hmove.gauge_eq_one x hx,
+      one_mul]
   · refine (hgain m x d (Real.pi / 2 * β) (fun j hj b hb hBb ↦ ?_) (fun j hj b hb hBb ↦ ?_)
       hBn).trans_eq (by ring)
     · exact (hx j hj b hb (hB_ne j hj b hBb).1 (hB_ne j hj b hBb).2).1
@@ -246,7 +282,13 @@ end Localised
 /-! ### The minimiser next to trivial data -/
 
 /-- **The number `C_c = 8 B₆ c₁(½, δ₂)`** (Core, before `eq:a-star`), with the number
-`c₁(α, δ) = 2²¹ L⁸ e^{2αδ} (αδ)⁻⁴` of `lem:summation` for the scale factor `L`. -/
+`c₁(α, δ) = 2²¹ L⁸ e^{2αδ} (αδ)⁻⁴` of `lem:summation` for the scale factor `L`
+(`Lattices.ContSeq.c1`, `Cc_eq`).
+
+This is the Core's number, and the one in the bound of `U_{1,2}` for the old sequence, that is, in
+the `α₀` of the chain (`MinimiserConstants.cutFactor`).  The number
+`LocalisedBackgroundConstants.Cc` of `lem:localised-background` is another one: its proof takes
+`51 e^{4δ₂}` times this number. -/
 def ComparisonConstants.Cc (Q : ComparisonConstants) (L : ℕ) : ℝ :=
   8 * Q.B₆ * (2 ^ 21 * (L : ℝ) ^ 8 * Real.exp (2 * (1 / 2 * Q.δ₂)) * (1 / 2 * Q.δ₂)⁻¹ ^ 4)
 
@@ -304,11 +346,24 @@ Let `Y` be a union of cubes of the side `L M_c` and of blocks of points of `T^{(
 `Y ∩ Ω_{n+1} = ∅`, whose points within `(4 M_c + 1) a_n` of the complement of `Y` lie in `Ω_n`, and
 let `V` be `1` on the bonds of the layers of `D` in `Y ∩ W`.  Then, for a block size `M_c` as in
 `eq:layer-condition`, there are a form `H` with values in `𝔤` and a gauge transformation `w` with
-`U = (e^{ia₀H})^w` on the bonds in `Y ∩ W`, and
+`U = (e^{ia₀H})^w` on the bonds in `Y ∩ W`, `w = 1` at the sites off `Ω₁`, `H = 0` on the bonds in
+`Y ∩ W` with no end in `Ω₁`, and
 `a_n‖H(x)‖ + a_n²‖(∇H)(x)‖ + a_n³‖(D^*DH)(x)‖ + a_n³‖(ΔH)(x)‖ ≤ L⁸ C_c · 4 C_s B₃ a`
 at every site `x` in a block of the sequence localised to `Y`, of the order `n`, with its centre in
 a set `A`, if the sites next to `A` lie in the domain `Ω'_n` of this sequence and `A` has no points
-within `(4 M_c + 1) a_n` of the complement of `Y`. -/
+within `(4 M_c + 1) a_n` of the complement of `Y`.
+
+The number `C_s` is that of `cor:axial-straight` for the averages of
+`exists_bondDeviation_averages_localisedSeq_le`.  The number `LocalisedBackgroundConstants.Cs` comes
+from the same corollary by another existence statement; no relation between the two is proved.
+
+Here `Ω₁` is the first domain of `D`, not of the localised sequence.  The two clauses on it say that
+`w` and `H` continue by `1` and `0` across a part of the boundary of `Y ∩ W` next to which there are
+no points of `Ω₁`.  The Core uses this twice: in the proof of `prop:chain-regular`, to join the two
+sides of the surface `∂𝒲₂`, and in that of `lem:inner-regular`, to continue the configuration of
+`Y_- = 𝒲₂ \ 𝒲₁` by the trivial one outside `𝒲₂`.  The second is the case in which `D` is the inner
+part of the cut sequence, `W = 𝒲₂`, and `Y` is the complement of `𝒲₁` in the torus, so that
+`Y ∩ W = Y_-` and the sites next to `∂𝒲₂` are far from the complement of `Y`. -/
 def HasTrivialDataBound (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput)
     (Q : ComparisonConstants) (Cs a₁ : ℝ) : Prop :=
   ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R]
@@ -330,6 +385,8 @@ def HasTrivialDataBound (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (h
     ∃ (H : Form1 N S.size) (hH : ∀ μ x, H μ x ∈ G.lie) (w : Site S.size → G.carrier),
       SupportField.restrict (Y ∩ W.sites) (U.extend 1) =
         SupportField.restrict (Y ∩ W.sites) ((1 : GField G S.size).spacingMove hH w) ∧
+      (∀ x ∉ D.Ω 1, w x = 1) ∧
+      (∀ b ∈ bondsIn (Y ∩ W.sites), b.2 ∉ D.Ω 1 → b.2 + unit _ b.1 ∉ D.Ω 1 → H b.1 b.2 = 0) ∧
       ∀ (A : Finset (Site S.size)) (x : Site S.size),
         (∀ u ∈ A, ∀ v ∉ A, Blocks.dinf u v ≤ 1 →
           v ∈ (D.localisedSeq eMc M₁ Y heMc heMc_le hR n hn).Ω n) →
@@ -348,7 +405,11 @@ The averages of the axial representative of `U` on the layers of the localised s
 `C_s B₃ a` of `1`, and are `1` in `A` (`exists_bondDeviation_averages_localisedSeq_le`); by
 `prop:comparison`(i) the restrictions of `U` and of the trivial field to `Y ∩ W` are minimal for
 their averages, and `lem:layer-gain` applies with `m = n`: a path from `A` to a bond whose average
-is not `1` leaves `A`, hence meets `Ω'_n`. -/
+is not `1` leaves `A`, hence meets `Ω'_n`.
+
+The gauge transformations of the proof are `1` at the points of the determining set, hence off `Ω₁`.
+On a bond of `Y ∩ W` with no end in `Ω₁` the field `U` is its datum `1`, so that `e^{ia₀H} = 1`
+there, and `H = 0` because `a₀‖H‖ < π` (`eq_zero_of_spacingMove_one_apply_eq_one`). -/
 theorem IsMinimalOrbit.exists_hasTrivialDataBound {K : MinimiserConstants G r L}
     (hK : K.IsMinimalOrbit hr hG) {Q : ComparisonConstants}
     (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
@@ -361,14 +422,16 @@ theorem IsMinimalOrbit.exists_hasTrivialDataBound {K : MinimiserConstants G r L}
       a ≤ K.a₁v ∧ K.B₃ * a ≤ cs ∧ K.B₃ * a ≤ Q.a₀ ∧
         (L : ℝ) ^ 2 * (K.B₃ * a) ≤ regAvgSmallConst G r L ∧
         2 * ((L : ℝ) ^ 2 * (K.B₃ * a)) ≤ Q.εMax ∧ Cs * (K.B₃ * a) ≤ r ∧
-        Real.pi / 2 * (Cs * (K.B₃ * a)) ≤ Q.ρ := by
+        Real.pi / 2 * (Cs * (K.B₃ * a)) ≤ Q.ρ ∧
+        Real.pi * L ^ 8 * Q.Cc L * (Cs * (K.B₃ * a)) ≤ 1 := by
     have key : ∀ k c : ℝ, 0 < c → ∀ᶠ a in 𝓝 (0 : ℝ), k * a ≤ c := fun k c hc ↦
       ((continuous_const_mul k).tendsto' 0 0 (mul_zero k)).eventually (eventually_le_nhds hc)
     obtain ⟨δ, hδ, h⟩ := Metric.eventually_nhds_iff.1 <|
       (key 1 _ K.a₁v_pos).and <| (key K.B₃ _ hcs).and <| (key K.B₃ _ Q.a₀_pos).and <|
         (key (L ^ 2 * K.B₃) _ (Q.a₀_pos.trans_le hac)).and <|
         (key (2 * (L ^ 2 * K.B₃)) _ Q.εMax_pos).and <| (key (Cs * K.B₃) _ hr.pos).and <|
-        key (Real.pi / 2 * (Cs * K.B₃)) _ Q.ρ_pos
+        (key (Real.pi / 2 * (Cs * K.B₃)) _ Q.ρ_pos).and <|
+        key (Real.pi * L ^ 8 * Q.Cc L * (Cs * K.B₃)) _ one_pos
     refine ⟨δ / 2, half_pos hδ, fun a ha₀ ha ↦ ?_⟩
     have := h (y := a) (by rw [Real.dist_eq, sub_zero, abs_of_nonneg ha₀]; linarith)
     simpa only [one_mul, mul_assoc] using this
@@ -376,7 +439,7 @@ theorem IsMinimalOrbit.exists_hasTrivialDataBound {K : MinimiserConstants G r L}
     fun S e he R _ D hD heM₁ W V a ha₀ ha hV U hU eMc M₁ heMc heMc_le hR n hn
       Y hg hL hM₁pos hM₁ he₁ hR₂ hMc hYg hYu hYn hYnear hVY ↦ ?_⟩
   obtain rfl : S.L = L := hD.L_eq
-  obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ := hsmall a ha₀ ha
+  obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩ := hsmall a ha₀ ha
   have hα : 0 ≤ K.B₃ * a := mul_nonneg hB₃ ha₀
   -- the localised sequence, with its support `Y ∩ W`
   set D' := D.localisedSeq eMc M₁ Y heMc heMc_le hR n hn with hD'def
@@ -417,22 +480,49 @@ theorem IsMinimalOrbit.exists_hasTrivialDataBound {K : MinimiserConstants G r L}
     exact (havg j hj b hb (Scales.mem_bondsWithin.2 ⟨hb₁, hb₂⟩)).1
   have hR1 := hQ D' hD' heM₁ W' hMc.ϱ_le h1
   rw [SupportField.extend_one_one] at hR1
-  obtain ⟨F, hF, w, (heq : SupportField.restrict (Y ∩ W.sites) _ = _), hgain⟩ :=
+  obtain ⟨F, hF, w, (heq : SupportField.restrict (Y ∩ W.sites) _ = _), hw, hgain⟩ :=
     hR1.exists_eq_spacingMove_layerGain (hQ D' hD' heM₁ W' hMc.ϱ_le hU₀) hD'.two_mul_L_le
       hcol hac hMc.r1_le (by have := Q.δ₂_pos; positivity) (by linarith) hMc.log_le
       (by positivity) h₆ h₇ hdev
   -- `U` is a gauge transform of the representative
-  obtain ⟨u, -, hu⟩ := DomainSeq.mem_orbit_detGauges_iff.1 <|
+  obtain ⟨u, hu₁, hu⟩ := DomainSeq.mem_orbit_detGauges_iff.1 <|
     hDmin.minimalOrbit.isMinimal_orbit V a ha₀ h₁ hV U₀ U
       (hDmin.isMinimal_axialMinimiser 𝔱 (hV.mono h₁)) hU
-  refine ⟨F, hF, ⇑u * w, ?_, fun A x hA hAY hx ↦ ?_⟩
-  · have hres : SupportField.restrict (Y ∩ W.sites) (U.extend 1) =
+  have huw : ∀ x ∉ D.Ω 1, (⇑u * w) x = 1 := fun x hx ↦ by
+    rw [Pi.mul_apply, DomainSeq.apply_eq_one_of_mem_detGauges hu₁ hx,
+      hw x fun h ↦ hx (DomainSeq.localisedSeq_Ω_subset _ h), one_mul]
+  have hUeq : SupportField.restrict (Y ∩ W.sites) (U.extend 1) =
+      SupportField.restrict (Y ∩ W.sites) ((1 : GField G S.size).spacingMove hF (⇑u * w)) := by
+    have hres : SupportField.restrict (Y ∩ W.sites) (U.extend 1) =
         (SupportField.restrict (Y ∩ W.sites) (U₀.extend 1)).gauge u := by
       funext b
       have hb := bondsIn_mono (inter_subset_right (s₁ := Y)) b.2
       simp only [SupportField.restrict, SupportField.gauge, SupportField.extend_of_mem 1 _ hb, hu]
     rw [hres, ← GField.gauge_spacingMove, SupportField.restrict_gauge, heq]
     rfl
+  refine ⟨F, hF, ⇑u * w, hUeq, huw, fun b hb hb₁ hb₂ ↦ ?_, fun A x hA hAY hx ↦ ?_⟩
+  · -- off `Ω₁` the field is its datum `1`, and `e^{ia₀H}` is injective at small `H`
+    obtain ⟨μ, x⟩ := b
+    have hsc : D'.toDomSeq.sc x = 0 := (D'.mem_sdiff_iff_eq_sc.1 (mem_sdiff.2
+      ⟨D'.Ω_zero ▸ mem_univ _, fun h ↦ hb₁ (DomainSeq.localisedSeq_Ω_subset _ h)⟩)).symm
+    have hVb : V.EqOnLayers D (Y ∩ W.sites) 1 := ⟨fun j hj b hb hb₁ hb₂ ↦
+      hVY j hj b hb (Scales.mem_bondsWithin.2 ⟨hb₁, hb₂⟩)⟩
+    have hbW := bondsIn_mono (inter_subset_right (s₁ := Y)) hb
+    have hU₁ : U.extend 1 μ x = 1 := by
+      rw [SupportField.extend_of_mem _ _ hbW, ← SupportField.extend_of_mem V.background U hbW,
+        extend_background_apply_of_notMem_Ω_one hU.1.2 hb₁ hb₂,
+        hVb.background_apply_eq hb ⟨hb₁, hb₂⟩, Data.background_apply]
+      rfl
+    refine eq_zero_of_spacingMove_one_apply_eq_one hG
+      ((congrFun hUeq ⟨_, hb⟩).symm.trans hU₁) (huw x hb₁) (huw _ hb₂) ?_
+    refine (mul_norm_le_comparisonFieldSize (1 : GField G S.size) F (S.spacing_pos 0).le x
+      μ).trans_lt ?_
+    refine ((hgain 0 x 0 fun j hj b _ _ _ ↦ ⟨.of_mem (D'.Ω_zero ▸ mem_univ _),
+      D'.siteDist_nonneg _ _⟩).trans (le_of_eq ?_)).trans_lt (h₈.trans_lt (by
+        linarith [Real.pi_gt_three]))
+    rw [hsc, div_self (S.spacing_pos 0).ne', Q.Cc_eq D']
+    simp only [mul_zero, neg_zero, Real.exp_zero, one_pow, mul_one]
+    ring
   · refine (hgain n x 0 fun j hj b hb hbW hne ↦ ⟨?_, D'.siteDist_nonneg _ _⟩).trans ?_
     · refine DomainSeq.PathsMeet.of_neighbours hA hx fun hbA ↦ disjoint_left.1 hAY hbA ?_
       have hbW' := Scales.mem_bondsWithin.1 hbW
