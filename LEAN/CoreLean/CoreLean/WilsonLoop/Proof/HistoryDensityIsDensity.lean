@@ -42,8 +42,15 @@ constants of the construction (`RunData.StepDensityHolds`, `RunData.ROperationDe
 * `ParameterConstants.TubeSetting.exists_couplings_isStepCouplings`: **the closing statement of
   Core `thm:inductive`**: shared data with the families of the steps, the first coefficients of the
   history and second coefficients read off the second families exist and carry every step.
+* `ParameterConstants.TubeSetting.IsHistoryDensities`: the densities `ϱ^h_n`, `n ≤ k`, of a history,
+  formed with coefficients `β₁ + β^c`, are densities with given shared data, whose coefficients
+  are `β₁(h)`, `β^c(h)` and are coefficients of its families with a reference length; with
+  `IsHistoryDensities.isRefCoeff_βc` (Core `eq:collected-coefficient`),
+  `IsHistoryDensities.isConstructionDensity` (the hypotheses of the step) and
+  `isHistoryDensities_of_k_eq_zero` (the order `0`).
 * `ParameterConstants.TubeSetting.isDensity_historyDensity`: **Core `thm:inductive`(ii), [WL]
-  `thm:densities`**, from the two statements.
+  `thm:densities`**, from the two statements: the densities of a history are densities, in the
+  form `IsHistoryDensities` with the second coefficients read off the second families.
 
 ## Implementation notes
 
@@ -474,6 +481,127 @@ theorem exists_couplings_isStepCouplings {K : DensityConstructionConstants}
   exact ⟨D, hD, hDr, fun j hj ↦ have h := hDj j hj
     ⟨h.β_eq, h.βc_eq, h.isStepFamilies, h.isStepCouplings⟩⟩
 
+/-! ### The densities of a history, with their shared data -/
+
+variable (S 𝔇) in
+/-- **The densities `ϱ^h_n`, `n ≤ k`, of the history `h` are densities with the shared data `D`**
+(Core `thm:inductive`(ii) with its closing statement, `thm:step-density`, `thm:collected-step`;
+[WL] `thm:densities`(ii), `lem:infinite-volume`(i)), for the spaces `𝒮`, the number
+`K₉ = C_* M⁶ C₉` and the reference length `ℓ_r` of Core `def:reference-coefficient`, and the
+coefficients `β₁`, `β^c` of the two families as functions of the history: the couplings of `D` are
+those `g_j = x_j^{-1/2}` of `h`, its coefficients at the scale `j + 1 ≤ k` are `β₁_j(h)` and
+`β^c_j(h)` and they are coefficients of its families with the reference length `ℓ_r` (for the
+second family this is Core `eq:collected-coefficient`), its families at the scale `j + 1` are
+those of the step of `ϱ^h_j` (`Density.IsStepFamilies`), and every `ϱ^h_n`, formed with the
+coefficients `β₁ + β^c` (`historyDensity`), is with `D` a density of the order `n` with the
+constants of the run data, whose boundary terms are countable.
+
+`isDensity_historyDensity` gives this with second coefficients read off the second families of the
+torus; here they are given, as [WL] defines them in infinite volume before the torus
+(`eq:beta-definition`). -/
+structure IsHistoryDensities (𝒮 : DensitySpaces N S.cubeSystem) (K₉ ℓr : ℝ)
+    (β₁ βc : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ) (D : DensityCouplings N S.cubeSystem) : Prop where
+  /-- The couplings of the shared data are those of the history. -/
+  coupling_eq : D.coupling = (S.parameterSystem x).coupling
+  /-- The coefficients of the shared data are coefficients of its families with the reference
+  length `ℓ_r` (Core `def:reference-coefficient`, `eq:collected-coefficient`). -/
+  hasReferenceCoefficients : D.HasReferenceCoefficients 𝔇.c K₉ ℓr S.k
+  /-- The first coefficient of the scale `j + 1` is `β₁_j(h)`. -/
+  β_eq : ∀ j < S.k, D.β (j + 1) = β₁ j x
+  /-- The second coefficient of the scale `j + 1` is `β^c_j(h)`. -/
+  βc_eq : ∀ j < S.k, D.βc (j + 1) = βc j x
+  /-- The families of the scale `j + 1` are those of the step of `ϱ^h_j`. -/
+  isStepFamilies : ∀ j (hj : j < S.k),
+    (S.historyDensity 𝔇 (β₁ + βc) x j hj.le).IsStepFamilies 𝔇.c D hj
+      (D.E (j + 1) hj) (D.Ec (j + 1) hj)
+  /-- `ϱ^h_n` with the shared data is a density of the order `n`. -/
+  isDensity : ∀ n (hn : n ≤ S.k),
+    ((S.historyDensity 𝔇 (β₁ + βc) x n hn).withCouplings D).IsDensity 𝔇.c 𝒮
+  /-- The boundary terms of `ϱ^h_n` are countable. -/
+  hasCountableBoundaryTerms : ∀ n (hn : n ≤ S.k),
+    (S.historyDensity 𝔇 (β₁ + βc) x n hn).HasCountableBoundaryTerms
+
+namespace IsHistoryDensities
+
+variable {𝒮 : DensitySpaces N S.cubeSystem} {K₉ ℓr : ℝ} {β₁ βc : ℕ → (ℕ → ℝ) → ℝ}
+  {x : ℕ → ℝ} {D : DensityCouplings N S.cubeSystem}
+
+/-- `β₁_j(h)` is a coefficient of the first family of the scale `j + 1` with the reference length
+`ℓ_r` (Core `def:reference-coefficient`, `thm:inductive`(i)). -/
+theorem isRefCoeff_β (h : S.IsHistoryDensities 𝔇 𝒮 K₉ ℓr β₁ βc x D) {j : ℕ} (hj : j < S.k) :
+    𝔇.c.IsRefCoeff K₉ ℓr hj (D.E (j + 1) hj) 𝔇.c.E₀ (β₁ j x) :=
+  h.β_eq j hj ▸ h.hasReferenceCoefficients.β_le j hj hj
+
+/-- **`β^c_j(h)` is a coefficient of the second family of the scale `j + 1` with the reference
+length `ℓ_r`** (Core `eq:collected-coefficient`:
+`|β^c_{j+1} − β(𝐄^{(j+1)}_c)| ≤ C_* M⁶ C₉ E^c_{j+1} e^{−δ₄ ℓ_r/(4 a_{j+1})}`). -/
+theorem isRefCoeff_βc (h : S.IsHistoryDensities 𝔇 𝒮 K₉ ℓr β₁ βc x D) {j : ℕ} (hj : j < S.k) :
+    𝔇.c.IsRefCoeff K₉ ℓr hj (D.Ec (j + 1) hj) (𝔇.c.Ec (j + 1)) (βc j x) :=
+  h.βc_eq j hj ▸ h.hasReferenceCoefficients.βc_le j hj hj
+
+/-- The coefficient of the densities at the step `j + 1` is the sum of those of the shared data. -/
+theorem add_apply_eq (h : S.IsHistoryDensities 𝔇 𝒮 K₉ ℓr β₁ βc x D) {j : ℕ} (hj : j < S.k) :
+    (β₁ + βc) j x = D.β (j + 1) + D.βc (j + 1) := by
+  rw [Pi.add_apply, Pi.add_apply, h.β_eq j hj, h.βc_eq j hj]
+
+/-- **The coefficient of the factor of the step `n + 1` is `c_{n+1}`** of the shared data (Core
+`eq:coupling-defect`, [WL] `eq:history-factor`; `historyCoeff_eq_couplingDefect`). -/
+theorem historyCoeff_eq_couplingDefect (h : S.IsHistoryDensities 𝔇 𝒮 K₉ ℓr β₁ βc x D)
+    (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n < S.k) :
+    historyCoeff (β₁ + βc) x n = D.couplingDefect n :=
+  S.historyCoeff_eq_couplingDefect h.coupling_eq (hx.pos hn.le).le (hx.pos hn).le
+    (h.add_apply_eq hn)
+
+/-- **The densities of a history have the hypotheses of the step** (Core `thm:step-density`,
+`thm:inductive`(ii); `isConstructionDensity_historyDensity`), for constants of the construction
+with the number `K₉` and `b' + C_W ≤ b̄`. -/
+theorem isConstructionDensity {K : DensityConstructionConstants}
+    (h : S.IsHistoryDensities 𝔇 𝒮 K.refCoeff ℓr β₁ βc x D) (hx : S.tube.IsHistory S.K S.k x)
+    (hb : S.tube.b' + S.tube.CW ≤ K.bBar) {n : ℕ} (hn : n ≤ S.k) :
+    (S.historyDensity 𝔇 (β₁ + βc) x n hn).IsConstructionDensity 𝔇.c 𝒮 K (S.parameterSystem x) ℓr
+      D :=
+  isConstructionDensity_historyDensity _ hx hb h.coupling_eq hn
+    (h.hasReferenceCoefficients.mono hn) (h.isDensity n hn) (h.hasCountableBoundaryTerms n hn)
+
+/-- **The property reads the coefficients at the steps of the history only**
+(`historyDensity_congr`). -/
+theorem congr {β₁' βc' : ℕ → (ℕ → ℝ) → ℝ} (h : S.IsHistoryDensities 𝔇 𝒮 K₉ ℓr β₁ βc x D)
+    (h₁ : ∀ j < S.k, β₁ j x = β₁' j x) (hc : ∀ j < S.k, βc j x = βc' j x) :
+    S.IsHistoryDensities 𝔇 𝒮 K₉ ℓr β₁' βc' x D := by
+  have hβ : ∀ {n : ℕ}, n ≤ S.k → ∀ j < n, (β₁ + βc) j x = (β₁' + βc') j x := fun hn j hj ↦ by
+    rw [Pi.add_apply, Pi.add_apply, Pi.add_apply, Pi.add_apply, h₁ j (hj.trans_le hn),
+      hc j (hj.trans_le hn)]
+  refine ⟨h.coupling_eq, h.hasReferenceCoefficients, fun j hj ↦ (h.β_eq j hj).trans (h₁ j hj),
+    fun j hj ↦ (h.βc_eq j hj).trans (hc j hj), fun j hj ↦ ?_, fun n hn ↦ ?_, fun n hn ↦ ?_⟩
+  · rw [← S.historyDensity_congr 𝔇 x hj.le (hβ hj.le)]
+    exact h.isStepFamilies j hj
+  · rw [← S.historyDensity_congr 𝔇 x hn (hβ hn)]
+    exact h.isDensity n hn
+  · rw [← S.historyDensity_congr 𝔇 x hn (hβ hn)]
+    exact h.hasCountableBoundaryTerms n hn
+
+end IsHistoryDensities
+
+/-- **At the order `0` the property holds** (Core `thm:inductive`, the order zero): the density
+`ϱ₀ = e^{−x₀ A}` of a history is a density of the order `0` with the shared data of its couplings
+alone (`Density.isDensity_initial_withCouplings`), for all spaces, numbers and coefficients; there
+is no step. -/
+theorem isHistoryDensities_of_k_eq_zero (hk : S.k = 0) (𝒮 : DensitySpaces N S.cubeSystem)
+    (K₉ ℓr : ℝ) (β₁ βc : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ) :
+    S.IsHistoryDensities 𝔇 𝒮 K₉ ℓr β₁ βc x (.ofCoupling (S.parameterSystem x).coupling) where
+  coupling_eq := rfl
+  hasReferenceCoefficients :=
+    ⟨fun _ _ h ↦ absurd h (by omega), fun _ _ h ↦ absurd h (by omega)⟩
+  β_eq _ hj := absurd hj (by omega)
+  βc_eq _ hj := absurd hj (by omega)
+  isStepFamilies _ hj := absurd hj (by omega)
+  isDensity n hn := by
+    obtain rfl : n = 0 := by omega
+    exact Density.isDensity_initial_withCouplings _ _ _ rfl
+  hasCountableBoundaryTerms n hn := by
+    obtain rfl : n = 0 := by omega
+    exact Density.hasCountableBoundaryTerms_initial _
+
 /-- **The densities `ϱ^h_n` of a history are densities of the order `n`** (Core
 `thm:inductive`(ii) with its closing statement; [WL] `thm:densities`).  If the step and the
 operation hold at the constants `K` (`RunData.StepDensityHolds`, `RunData.ROperationDensityHolds`,
@@ -487,7 +615,8 @@ gives them with some number `K₉` and `ℓ_r = ℓ_𝕋/2`, so that `K` is to b
 couplings of `h`, with the families of the steps, the first coefficients `β₁` and second
 coefficients `β^c_{j+1}` the real parts of the coefficients of the second families, with which
 every `ϱ^h_n`, `n ≤ k`, formed with the coefficients `β₁ + β^c`, is a density of the order `n`
-with the constants of the run and the spaces `𝒮 ĝ`, whose boundary terms are countable.
+with the constants of the run and the spaces `𝒮 ĝ`, whose boundary terms are countable
+(`IsHistoryDensities`, with the second coefficients of `D`).
 
 Proved from `exists_couplings_isStepCouplings` and `isDensity_historyDensity_of_isStepCouplings`.
 The hypothesis `StepDensityHolds` may fail for the present step term (ledger #920), so the statement
@@ -502,22 +631,18 @@ theorem isDensity_historyDensity {K : DensityConstructionConstants}
     (hℓ : 32 * (S.cubeSystem.M : ℝ) * S.cubeSystem.L ^ S.cubeSystem.k ≤ ℓr)
     (hℓ' : ℓr ≤ S.cubeSystem.size) {β₁ : ℕ → (ℕ → ℝ) → ℝ}
     (hβ : S.HasFirstFamilyCoefficients 𝔇 K.refCoeff ℓr β₁ x) :
-    ∃ D : DensityCouplings N S.cubeSystem, D.coupling = (S.parameterSystem x).coupling ∧
-      D.HasReferenceCoefficients 𝔇.c K.refCoeff ℓr S.k ∧
-      (∀ j (hj : j < S.k), β₁ j x = D.β (j + 1) ∧
-        D.βc (j + 1) = (𝔇.c.familyCoeff hj (D.Ec (j + 1) hj)).re ∧
-        (S.historyDensity 𝔇 (β₁ + fun i _ ↦ D.βc (i + 1)) x j hj.le).IsStepFamilies 𝔇.c D hj
-          (D.E (j + 1) hj) (D.Ec (j + 1) hj)) ∧
-      ∀ n (hn : n ≤ S.k),
-        ((S.historyDensity 𝔇 (β₁ + fun i _ ↦ D.βc (i + 1)) x n hn).withCouplings D).IsDensity
-            𝔇.c (𝒮 S.ref) ∧
-          (S.historyDensity 𝔇 (β₁ + fun i _ ↦ D.βc (i + 1)) x n hn).HasCountableBoundaryTerms := by
+    ∃ D : DensityCouplings N S.cubeSystem,
+      S.IsHistoryDensities 𝔇 (𝒮 S.ref) K.refCoeff ℓr β₁ (fun i _ ↦ D.βc (i + 1)) x D ∧
+      ∀ j (hj : j < S.k), D.βc (j + 1) = (𝔇.c.familyCoeff hj (D.Ec (j + 1) hj)).re := by
   obtain ⟨D, hD, hDr, hDj⟩ :=
     exists_couplings_isStepCouplings hStep hRop hset hx hb hℓ hℓ' hβ
-  refine ⟨D, hD, hDr, fun j hj ↦ ⟨(hDj j hj).1, (hDj j hj).2.1, (hDj j hj).2.2.1⟩,
-    fun n hn ↦ isDensity_historyDensity_of_isStepCouplings hRop _ hset hx hb hℓ hℓ' hD n hn
-      (hDr.mono hn) fun j hj ↦ ⟨?_, (hDj j (hj.trans_le hn)).2.2.2⟩⟩
-  rw [Pi.add_apply, Pi.add_apply, (hDj j (hj.trans_le hn)).1]
+  have hϱ (n : ℕ) (hn : n ≤ S.k) :=
+    isDensity_historyDensity_of_isStepCouplings hRop (β₁ + fun i _ ↦ D.βc (i + 1)) hset hx hb hℓ
+      hℓ' hD n hn (hDr.mono hn) fun j hj ↦
+        ⟨by rw [Pi.add_apply, Pi.add_apply, (hDj j (hj.trans_le hn)).1],
+          (hDj j (hj.trans_le hn)).2.2.2⟩
+  exact ⟨D, ⟨hD, hDr, fun j hj ↦ (hDj j hj).1.symm, fun _ _ ↦ rfl, fun j hj ↦ (hDj j hj).2.2.1,
+    fun n hn ↦ (hϱ n hn).1, fun n hn ↦ (hϱ n hn).2⟩, fun j hj ↦ (hDj j hj).2.1⟩
 
 end ParameterConstants.TubeSetting
 
