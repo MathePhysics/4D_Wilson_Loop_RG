@@ -804,6 +804,10 @@ theorem coreAttachments : True := by
   have _ := @DomainSeq.paramCubeField_apply_eq_zero
   have _ := @DomainSeq.paramCubeSourceField_apply_eq_zero
   have _ := @ParameterFamilies.framedField_one
+  -- the conditions on the fields of the chain can be met (def:chain-fields)
+  have _ := @Label.exists_chainFamilies
+  have _ := @Label.AreSmallOld.exists_areBodyFrames
+  have _ := @Label.AreSmallOld.AgreeOnBody.refl
   trivial
 
 end CoreLean.WilsonLoop
