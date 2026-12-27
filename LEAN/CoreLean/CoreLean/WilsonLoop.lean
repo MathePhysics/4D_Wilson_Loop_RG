@@ -803,8 +803,11 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Add
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.BorderedInverse
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Bound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CompCLM
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CompSeq
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.ConstrainedPseudoInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Curry
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
@@ -852,6 +855,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BilinTra
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedPseudoInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
