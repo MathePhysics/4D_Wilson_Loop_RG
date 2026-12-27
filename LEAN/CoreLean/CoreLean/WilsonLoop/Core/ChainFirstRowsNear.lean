@@ -115,6 +115,102 @@ structure Label.IsBoxArgument {C : CubeSystem} {n : ℕ} (ℓ : Label C n) (P : 
   centre_eq : ∀ X ∈ 𝒳, X ⊆ Y → z X = ℓ.boxPairCentreAt P X 𝔫 (R X) c₉ B₈ ρ B₆ ε
     (fieldAverage C.toScales hr n ℓ.ord_le U)
 
+/-- **The averages of `𝐔` and the data `𝖥^Λ[𝐔]` in the boxes** (Core, the proof of
+`prop:first-configuration`), with the hypotheses of
+`MinimiserConstants.IsFreeDataConstants.exists_firstFieldRows_le`: in every component `X ⊆ Y` the
+average `M^n(𝐔)` is `e^{iB'}M^n(U)` with values of `B'` in `𝔤^c` and `‖B'‖ ≤ ε`, and on the bonds of
+the box `𝖥^Λ[𝐔]` is a small move of the averages of `𝐔`: `e^{iE°(c)} = F^d(c)M^n(𝐔)(c)⁻¹`,
+`‖E°(c)‖ ≤ 4B₈M⁶ε` in the Core. -/
+theorem MinimiserConstants.IsFreeDataConstants.exists_isMoveOn_and_matchedBoxData_eq
+    (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈) :
+    ∃ c > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ), ∀ (C : CubeSystem) (𝔫 : StageNumbers C G),
+      𝔫.UsesMinimiserConstants K hr hG eMc → eMc ≤ C.eM₂ →
+      ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams)
+        (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
+        (hL : 28 ≤ C.L) (Y : Finset (C.pi n ℓ.ord_le).Idx),
+      ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ c → (C.M : ℝ) ^ 5 * C.R n * ε ≤ c →
+      ∀ (U : GField G C.size) (α : ℝ), 0 ≤ α → α ≤ c →
+      SupportField.restrict ((C.pi n ℓ.ord_le).unionSites Y) U ∈
+        regularFields (h𝒳.chainNewSeq hL) ((C.pi n ℓ.ord_le).unionSites Y) hG α →
+      ∀ A : Form1 N C.size, (∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y), A b.1 b.2 ∈ G.lieC) →
+      ∀ W : Config N C.size, EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y) W
+        (moveC U.toConfig ((C.spacing 0 : ℂ) • A)) →
+      ∀ (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (ρ B₆ : ℝ)
+        (z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G),
+      ℓ.IsBoxArgument P 𝒳 𝔫 R hr c₉ B₈ ρ B₆ C₃ ε Y U A z → ∀ X ∈ 𝒳, X ⊆ Y →
+      G.IsMoveOn (C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
+        (fieldAverage C.toScales hr n ℓ.ord_le U).toConfig ε (C.complexAverages W n) ∧
+      ∀ p : ℕ, 6 ≤ p → (p = 6 → R X = 1) → ∀ (i : ℕ) (hi : i ≤ C.k), i ≤ n →
+      ∀ b ∈ C.bondsMeeting i hi (ℓ.treatedBox P.toOperationParams X),
+      ∃ E ∈ G.lieC, ‖E‖ ≤ 6400 * B₈ * (C.M : ℝ) ^ p * ε ∧ ‖E‖ < Real.log 2 ∧
+        ℓ.matchedBoxData P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z W i b.1 b.2 =
+          expU (Complex.I • E) * C.complexAverages W i b.1 b.2 := by
+  have hB₈ := hc.one_le
+  obtain ⟨c₁, hc₁, hbox⟩ := hc.exists_isMoveOn_boxPairMatchedField
+  obtain ⟨c₂, hc₂, C₃, hC₃, hav⟩ := exists_isMoveOn_fieldAverage hr hG L
+  rcases Nat.eq_zero_or_pos L with hL0 | hL0
+  · refine ⟨1, one_pos, 1, le_rfl, fun C 𝔫 h𝔫 ↦ absurd C.L_pos ?_⟩
+    rw [h𝔫.L_eq, hL0]
+    exact lt_irrefl 0
+  have hLp : (0 : ℝ) < (L : ℝ) ^ 2 := by positivity
+  have hL1 : (1 : ℝ) ≤ (L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast hL0)
+  refine ⟨min (min c₁ (c₂ / (L : ℝ) ^ 2)) (1 / (12800 * B₈)), by positivity, C₃, hC₃, ?_⟩
+  intro C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y ε hε h16 h5 U α hα hαc hU A hA W hW R ρ B₆ z hbA X hX hXY
+  obtain ⟨⟨hm₁, hm₂⟩, hm₃⟩ := And.imp_left le_min_iff.1 (le_min_iff.1 (le_refl
+    (min (min c₁ (c₂ / (L : ℝ) ^ 2)) (1 / (12800 * B₈)))))
+  set c := min (min c₁ (c₂ / (L : ℝ) ^ 2)) (1 / (12800 * B₈))
+  have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
+  have hav₀ := h𝔫.L_eq
+  -- the averages of `𝐔` are a small move of those of `U` in the component
+  have hXu := Label.isUnion_cells_unionSites ℓ X
+  have hεc : ε ≤ c := (le_mul_of_one_le_left hε.le (one_le_pow₀ hM)).trans h16
+  have hmove := hav (S := C.toScales) hav₀
+    (by have := C.eM₂_add_two_le; have := C.eM_le_mT; omega) hXu (U := U)
+    (α := (C.L : ℝ) ^ 2 * α) (by positivity)
+    (by rw [hav₀]; exact (le_div_iff₀' hLp).1 (hαc.trans hm₂))
+    (fun d hd ↦ by
+      have h₁ := Scales.mem_bondsWithin.1 hd
+      have := (h𝒳.chainNewSeq hL).plaqLeOnBlocks_extend_of_mem_regularFields (by
+        have : C.L ≤ C.L ^ C.eM := Nat.le_self_pow (by have := C.eM₂_add_two_le; omega) _
+        omega) hα hU U ℓ.ord_le (Scales.mem_bondsMeeting.2
+          (.inl (h𝒳.unionSites_subset_chainNewSeq_Ω hL hX h₁.1)))
+        ((C.bondCells_subset ℓ.ord_le hXu h₁.1 h₁.2).trans (CubeGrid.unionSites_mono hXY))
+      rwa [SupportField.extend_restrict] at this)
+    (A := A) (t := ε / (2 * C₃)) (by
+      have h₂ : c₂ / (L : ℝ) ^ 2 ≤ c₂ := div_le_self hc₂.le hL1
+      exact (div_le_self hε.le (by linarith)).trans (hεc.trans (hm₂.trans h₂)))
+    (fun d hd ↦ ⟨hA d (bondsIn_mono (CubeGrid.unionSites_mono hXY) hd), by
+      rw [le_div_iff₀' (by positivity)]
+      exact hbA.norm_le X hX hXY d hd⟩) fun d hd ↦
+      hW d (bondsIn_mono (CubeGrid.unionSites_mono hXY) hd)
+  have hmove' := hmove.mono subset_rfl (ε' := ε) (by
+    rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
+    nlinarith)
+  refine ⟨by rw [Scales.complexAverages_of_le _ ℓ.ord_le]; exact hmove', ?_⟩
+  intro p hp hpR i hi hin b hb
+  have hB₀ : 0 ≤ 6400 * B₈ * (C.M : ℝ) ^ p * ε := by positivity
+  rcases eq_or_ne i n with rfl | hne
+  · -- the matched field, with the exponent `6` or `7`
+    obtain ⟨E, hE, hEn, hEe⟩ := hbox C 𝔫 h𝔫 hM₂ i ℓ P X (h𝒳 X hX) ε hε (h16.trans hm₁)
+      (h5.trans hm₁) _ (hbA.plaq X hX hXY) (R X) ρ B₆ _ hmove' (min p 7) (by omega)
+      (fun h ↦ hpR (by omega)) b ((h𝒳 X hX).bondsMeeting_treatedBox_subset_bondsWithin hi hin hb)
+    have hpow : (C.M : ℝ) ^ min p 7 ≤ (C.M : ℝ) ^ p := pow_le_pow_right₀ hM (min_le_left _ _)
+    have hpow' : (C.M : ℝ) ^ min p 7 ≤ (C.M : ℝ) ^ 16 := pow_le_pow_right₀ hM (by omega)
+    refine ⟨E, hE, hEn.trans (by gcongr), ?_, ?_⟩
+    · have h₁ : 6400 * B₈ * (C.M : ℝ) ^ min p 7 * ε ≤ 1 / 2 := by
+        calc _ = 6400 * B₈ * ((C.M : ℝ) ^ min p 7 * ε) := by ring
+          _ ≤ 6400 * B₈ * (1 / (12800 * B₈)) := by
+              gcongr
+              exact ((mul_le_mul_of_nonneg_right hpow' hε.le).trans h16).trans hm₃
+          _ = 1 / 2 := by field_simp; norm_num
+      linarith [Real.log_two_gt_d9]
+    · rw [h𝒳.matchedBoxData_apply_of_mem hX hb, hbA.centre_eq X hX hXY,
+        Scales.complexAverages_of_le _ hi]
+      exact hEe
+  · refine ⟨0, (G.lieCSubmodule hG).zero_mem, by rwa [norm_zero], by
+      rw [norm_zero]; exact Real.log_pos one_lt_two, ?_⟩
+    rw [Label.matchedBoxData_apply_of_ne hne _ hi, smul_zero, expU_zero, one_mul]
+
 /-- **The data `𝖥^Λ[𝐔]` are a small move of the averages of `𝐔` on the bonds of the boxes** (Core,
 the proof of `prop:first-configuration`: `e^{iE°(c)} = F^d(c)M^n(𝐔)(c)⁻¹`, `‖E°(c)‖ ≤ 4B₈M⁶ε`), with
 the hypotheses of `MinimiserConstants.IsFreeDataConstants.exists_firstFieldRows_le`. -/
@@ -140,70 +236,10 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_matchedBoxData_eq
       ∃ E ∈ G.lieC, ‖E‖ ≤ 6400 * B₈ * (C.M : ℝ) ^ p * ε ∧ ‖E‖ < Real.log 2 ∧
         ℓ.matchedBoxData P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z W i b.1 b.2 =
           expU (Complex.I • E) * C.complexAverages W i b.1 b.2 := by
-  have hB₈ := hc.one_le
-  obtain ⟨c₁, hc₁, hbox⟩ := hc.exists_isMoveOn_boxPairMatchedField
-  obtain ⟨c₂, hc₂, C₃, hC₃, hav⟩ := exists_isMoveOn_fieldAverage hr hG L
-  rcases Nat.eq_zero_or_pos L with hL0 | hL0
-  · refine ⟨1, one_pos, 1, le_rfl, fun C 𝔫 h𝔫 ↦ absurd C.L_pos ?_⟩
-    rw [h𝔫.L_eq, hL0]
-    exact lt_irrefl 0
-  have hLp : (0 : ℝ) < (L : ℝ) ^ 2 := by positivity
-  have hL1 : (1 : ℝ) ≤ (L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast hL0)
-  refine ⟨min (min c₁ (c₂ / (L : ℝ) ^ 2)) (1 / (12800 * B₈)), by positivity, C₃, hC₃, ?_⟩
-  intro C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y ε hε h16 h5 U α hα hαc hU A hA W hW R ρ B₆ z hbA X hX hXY p
-    hp hpR i hi hin b hb
-  obtain ⟨⟨hm₁, hm₂⟩, hm₃⟩ := And.imp_left le_min_iff.1 (le_min_iff.1 (le_refl
-    (min (min c₁ (c₂ / (L : ℝ) ^ 2)) (1 / (12800 * B₈)))))
-  set c := min (min c₁ (c₂ / (L : ℝ) ^ 2)) (1 / (12800 * B₈))
-  have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
-  have hB₀ : 0 ≤ 6400 * B₈ * (C.M : ℝ) ^ p * ε := by positivity
-  have hav₀ := h𝔫.L_eq
-  rcases eq_or_ne i n with rfl | hne
-  · -- the averages of `𝐔` are a small move of those of `U` in the component
-    have hXu := Label.isUnion_cells_unionSites ℓ X
-    have hεc : ε ≤ c := (le_mul_of_one_le_left hε.le (one_le_pow₀ hM)).trans h16
-    have hmove := hav (S := C.toScales) hav₀
-      (by have := C.eM₂_add_two_le; have := C.eM_le_mT; omega) hXu (U := U)
-      (α := (C.L : ℝ) ^ 2 * α) (by positivity)
-      (by rw [hav₀]; exact (le_div_iff₀' hLp).1 (hαc.trans hm₂))
-      (fun d hd ↦ by
-        have h₁ := Scales.mem_bondsWithin.1 hd
-        have := (h𝒳.chainNewSeq hL).plaqLeOnBlocks_extend_of_mem_regularFields (by
-          have : C.L ≤ C.L ^ C.eM := Nat.le_self_pow (by have := C.eM₂_add_two_le; omega) _
-          omega) hα hU U hi (Scales.mem_bondsMeeting.2
-            (.inl (h𝒳.unionSites_subset_chainNewSeq_Ω hL hX h₁.1)))
-          ((C.bondCells_subset hi hXu h₁.1 h₁.2).trans (CubeGrid.unionSites_mono hXY))
-        rwa [SupportField.extend_restrict] at this)
-      (A := A) (t := ε / (2 * C₃)) (by
-        have h₂ : c₂ / (L : ℝ) ^ 2 ≤ c₂ := div_le_self hc₂.le hL1
-        exact (div_le_self hε.le (by linarith)).trans (hεc.trans (hm₂.trans h₂)))
-      (fun d hd ↦ ⟨hA d (bondsIn_mono (CubeGrid.unionSites_mono hXY) hd), by
-        rw [le_div_iff₀' (by positivity)]
-        exact hbA.norm_le X hX hXY d hd⟩) fun d hd ↦
-        hW d (bondsIn_mono (CubeGrid.unionSites_mono hXY) hd)
-    have hmove' := hmove.mono subset_rfl (ε' := ε) (by
-      rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
-      nlinarith)
-    -- the matched field, with the exponent `6` or `7`
-    obtain ⟨E, hE, hEn, hEe⟩ := hbox C 𝔫 h𝔫 hM₂ i ℓ P X (h𝒳 X hX) ε hε (h16.trans hm₁)
-      (h5.trans hm₁) _ (hbA.plaq X hX hXY) (R X) ρ B₆ _ hmove' (min p 7) (by omega)
-      (fun h ↦ hpR (by omega)) b ((h𝒳 X hX).bondsMeeting_treatedBox_subset_bondsWithin hi hin hb)
-    have hpow : (C.M : ℝ) ^ min p 7 ≤ (C.M : ℝ) ^ p := pow_le_pow_right₀ hM (min_le_left _ _)
-    have hpow' : (C.M : ℝ) ^ min p 7 ≤ (C.M : ℝ) ^ 16 := pow_le_pow_right₀ hM (by omega)
-    refine ⟨E, hE, hEn.trans (by gcongr), ?_, ?_⟩
-    · have h₁ : 6400 * B₈ * (C.M : ℝ) ^ min p 7 * ε ≤ 1 / 2 := by
-        calc _ = 6400 * B₈ * ((C.M : ℝ) ^ min p 7 * ε) := by ring
-          _ ≤ 6400 * B₈ * (1 / (12800 * B₈)) := by
-              gcongr
-              exact ((mul_le_mul_of_nonneg_right hpow' hε.le).trans h16).trans hm₃
-          _ = 1 / 2 := by field_simp; norm_num
-      linarith [Real.log_two_gt_d9]
-    · rw [h𝒳.matchedBoxData_apply_of_mem hX hb, hbA.centre_eq X hX hXY,
-        Scales.complexAverages_of_le _ hi]
-      exact hEe
-  · refine ⟨0, (G.lieCSubmodule hG).zero_mem, by rwa [norm_zero], by
-      rw [norm_zero]; exact Real.log_pos one_lt_two, ?_⟩
-    rw [Label.matchedBoxData_apply_of_ne hne _ hi, smul_zero, expU_zero, one_mul]
+  obtain ⟨c, hc₀, C₃, hC₃, H⟩ := hc.exists_isMoveOn_and_matchedBoxData_eq
+  exact ⟨c, hc₀, C₃, hC₃, fun C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y ε hε h16 h5 U α hα hαc hU A hA W hW R ρ
+    B₆ z hbA X hX hXY ↦ (H C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y ε hε h16 h5 U α hα hαc hU A hA W hW R ρ
+      B₆ z hbA X hX hXY).2⟩
 
 open scoped Label
 
