@@ -2,9 +2,13 @@ module
 
 public import CoreLean.WilsonLoop.Core.BondLogDeviation
 public import CoreLean.WilsonLoop.Core.ChainMembers
+public import CoreLean.WilsonLoop.Core.ChainSupports
+public import CoreLean.WilsonLoop.Core.ConstraintLocality
 public import CoreLean.WilsonLoop.Core.DeviationTest
+public import CoreLean.WilsonLoop.Core.LabelBackgroundLocality
 public import CoreLean.WilsonLoop.Core.MinimiserBoundaryParams
 public import CoreLean.WilsonLoop.Core.SupportBackgroundBase
+public import CoreLean.WilsonLoop.Core.SupportComparisonCritical
 
 /-!
 # The hypotheses of the identities of the chain — (H1)–(H3) and `prop:chain-identities`(iii)
@@ -30,7 +34,8 @@ data `𝖵^c`, so that `B_1` vanishes there (the data `𝖵^Λ` and `𝖵^n` agr
   `B₂` of `thm:landau-gauge`, `thm:critical`, `lem:plaquette-fields`, and the conditions
   `eq:critical-expansion-smallness` on `α₀`, `α₁`; `.IsPos`: the signs of the numbers, for which
   these conditions can be met (`.exists_isSmall`).
-* `CoreLean.WilsonLoop.Label.AreSmallOld.chainOuterAverages`: the averages `𝖵^Λ_𝒴` of `U_{n,Λ}`.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.chainOuterAverages`: the data `𝖵^Λ_𝒴`, the averages of
+  `U_{n,Λ}` on `𝒴 ∩ W⁺`, continued by the data `𝖵^c`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.chainOuterField`: the field `B_1`.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp`: the hypotheses (H1)–(H3).
 
@@ -45,6 +50,11 @@ data `𝖵^c`, so that `B_1` vanishes there (the data `𝖵^Λ` and `𝖵^n` agr
 * `CoreLean.WilsonLoop.Label.AreSmallOld.chainOuterAverages_eq_chainCutData`,
   `.chainOuterField_eq_zero`: `𝖵^Λ_𝒴 = 𝖵^c` and `B_1 = 0` on the bonds of the layers of the outer
   part with no end in `Λ_𝒳` (`prop:chain-identities`(iii)).
+
+* `CoreLean.WilsonLoop.Label.AreSmallOld.chainOuterField_of_notMem`: `B_1 = 0` on the bonds of the
+  layers of the outer part which are not bonds of `𝒴 ∩ W⁺`.
+* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.bondDeviation_outer_lt_one`, `.norm_outerField_le`:
+  so the bounds (H2) of `B_1` on `𝒴 ∩ W⁺` give them on all the bonds of these layers.
 
 ## Implementation notes
 
@@ -78,9 +88,9 @@ data `𝖵^c`, so that `B_1` vanishes there (the data `𝖵^Λ` and `𝖵^n` agr
 
 ## References
 
-* Core, `prop:chain-identities`, (H1)–(H3), `eq:critical-expansion-smallness`, `def:chain-members`,
-  `eq:chain-box-field`, `thm:background-field`(i), `lem:two-minimisers`, `lem:logarithm`,
-  `thm:minimiser`.
+* Core, `prop:chain-identities`, `prop:chain-regular`, (H1)–(H3), `eq:critical-expansion-smallness`,
+  `def:chain-members`, `eq:chain-box-field`, `thm:background-field`(i), `lem:two-minimisers`,
+  `lem:logarithm`, `thm:minimiser`.
 -/
 
 @[expose] public section
@@ -253,19 +263,116 @@ namespace AreSmallOld
 
 variable (h𝒳 : ℓ.AreSmallOld P 𝒳)
 
-/-- **The averages `𝖵^Λ_𝒴` of `U_{n,Λ}`** (Core, (H1)): the averages of all orders of `U_{n,Λ}`,
-continued off `W⁺ ∪ 𝒵` by its datum; only their values on the bonds of the layers of the outer
-part of the cut sequence are read. -/
+/-- **The data `𝖵^Λ_𝒴` on `𝒴`** (Core, (H1)): the averages of all orders of `U_{n,Λ}`, continued off
+`W⁺ ∪ 𝒵` by its datum, on the bonds with both ends in `𝒴 ∩ W⁺`, and the data `𝖵^c` elsewhere.
+
+(H1) calls `𝖵^Λ_𝒴` "data on `𝒴`".  The outer part of the cut sequence has no domain in `𝒲₂`, so
+that every bond of `T^{(0)}` in `𝒲₂` is a bond of its layer `0`; the Core has no datum there, and
+the averages of `U_{n,Λ}` need not be near `𝖵^c`.  Off `𝒴 ∩ W⁺` the definition uses the data `𝖵^c`,
+so that the field `B_1` of (H2) is `0` on the bonds of the layers there
+(`chainOuterField_of_notMem`).  These are bonds of `T^{(0)}`, as `𝒴 ∩ W⁺` has the collar of
+`def:support` (`hasCollar_chainOuterInterPlus`), and on them `𝖵^c` does not read the data `W₀` of
+the boxes (`chainCutData_zero_congr`), so that `V` stands in their place. -/
 def chainOuterAverages (V : Data G C.toScales) (VΛ : GField G (C.cellNum n)) :
     Data G C.toScales :=
-  Data.averages 𝔟.hr
-    ((h𝒳.chainBoxMember 𝔟 hL V VΛ).extend (ℓ.chainBoxData P 𝒳 V VΛ).background)
+  Data.piecewise (fun i hi ↦ C.bondsWithin i hi (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))
+    (Data.averages 𝔟.hr
+      ((h𝒳.chainBoxMember 𝔟 hL V VΛ).extend (ℓ.chainBoxData P 𝒳 V VΛ).background))
+    (ℓ.chainCutData P 𝒳 V V)
 
 /-- **The field `B_1 = (1/i) log(𝖵^c (𝖵^Λ_𝒴)⁻¹)`** (Core, (H2)), at a bond of the lattice
 `T^{(j)}`; it is read on the bonds of the layers of the outer part of the cut sequence. -/
 def chainOuterField (V W₀ : Data G C.toScales) (VΛ : GField G (C.cellNum n)) (j : ℕ)
     (b : Fin 4 × Site (C.cellNum j)) : Mat :=
   bondLog (ℓ.chainCutData P 𝒳 V W₀ j) (h𝒳.chainOuterAverages 𝔟 hL V VΛ j) b
+
+variable {V W₀ : Data G C.toScales} {VΛ : GField G (C.cellNum n)}
+
+/-- On the bonds with both ends in `𝒴 ∩ W⁺`, `𝖵^Λ_𝒴` is the average of `U_{n,Λ}`. -/
+theorem chainOuterAverages_of_mem {j : ℕ} (hj : j ≤ C.k) {b : Fin 4 × Site (C.cellNum j)}
+    (hb : b ∈ C.bondsWithin j hj (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) :
+    h𝒳.chainOuterAverages 𝔟 hL V VΛ j b.1 b.2 =
+      fieldAverage C.toScales 𝔟.hr j hj ((h𝒳.chainBoxMember 𝔟 hL V VΛ).extend
+        (ℓ.chainBoxData P 𝒳 V VΛ).background) b.1 b.2 := by
+  rw [chainOuterAverages, Data.piecewise_apply_of_mem hj hb, Data.averages_apply_of_le _ _ hj]
+
+/-- **On `𝒴 ∩ W⁺` the data `𝖵^Λ_𝒴` are the averages of `U_{n,Λ}`** (Core, (H1)), for every set `Y`
+in it. -/
+theorem averages_eqOnLayers_chainOuterAverages {Y : Finset (Site C.size)}
+    (hY : Y ⊆ ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) {e R : ℕ} {he : e ≤ C.mT}
+    (D : DomainSeq C.toScales e he R) :
+    (Data.averages 𝔟.hr ((h𝒳.chainBoxMember 𝔟 hL V VΛ).extend
+      (ℓ.chainBoxData P 𝒳 V VΛ).background)).EqOnLayers D Y (h𝒳.chainOuterAverages 𝔟 hL V VΛ) :=
+  ⟨fun _ hj _ _ h₁ h₂ ↦
+    (Data.piecewise_apply_of_mem hj (Scales.mem_bondsWithin.2 ⟨hY h₁, hY h₂⟩)).symm⟩
+
+/-- **`U_{n,Λ}` has the data `𝖵^Λ_𝒴` on `𝒴 ∩ W⁺`** (Core, (H1) and the proof of
+`prop:chain-identities`(i)), and on every set in it which contains the blocks of the bonds of the
+layers. -/
+theorem restrict_mem_fieldsWithData_chainOuterAverages {Y : Finset (Site C.size)}
+    (hY : Y ⊆ ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) {e R : ℕ} {he : e ≤ C.mT}
+    {D : DomainSeq C.toScales e he R} (hD : D.ContainsLayerBlocks Y) :
+    SupportField.restrict Y ((h𝒳.chainBoxMember 𝔟 hL V VΛ).extend
+      (ℓ.chainBoxData P 𝒳 V VΛ).background) ∈
+      fieldsWithData 𝔟.hr D Y (h𝒳.chainOuterAverages 𝔟 hL V VΛ) :=
+  hD.fieldsWithData_congr (h𝒳.averages_eqOnLayers_chainOuterAverages 𝔟 hL hY D) ▸
+    restrict_mem_fieldsWithData_averages 𝔟.hr D Y _
+
+omit [CompactSpace G.carrier] in
+include h𝒳 in
+/-- **On the bonds of `T^{(0)}`, `𝖵^c` does not read the data of the boxes** (Core,
+`def:chain-members`(i)): they are read at the scale `n`, and `n ≥ 1` if there is a box. -/
+theorem chainCutData_zero_congr (W₀' : Data G C.toScales) :
+    ℓ.chainCutData P 𝒳 V W₀ 0 = ℓ.chainCutData P 𝒳 V W₀' 0 := by
+  funext μ y
+  have hb : (μ, y) ∉ ℓ.chainBoxBonds P 𝒳 0 (Nat.zero_le _) := fun h ↦ by
+    obtain ⟨hn, h⟩ := mem_chainBoxBonds.1 h
+    obtain ⟨x, hx⟩ : ∃ x, x ∈ ℓ.treatedBoxRegion P 𝒳 :=
+      (Scales.mem_bondsMeeting.1 h).elim (⟨_, ·⟩) (⟨_, ·⟩)
+    obtain ⟨X, hX, -⟩ := mem_treatedBoxRegion.1 hx
+    have := (h𝒳 X hX).isActive.one_le_oldOrder
+    have := P.oldOrder_le n
+    omega
+  rw [chainCutData, chainCutData, Data.piecewise_apply_of_notMem _ hb,
+    Data.piecewise_apply_of_notMem _ hb]
+
+/-- **`𝒴 ∩ W⁺` has the collar of `def:support` for the outer part** (Core,
+`lem:chain-sequences`(iii)), at the numbers of `thm:minimiser`: `𝒴` is a support of the outer part
+(`chainOuterSupport`), and `W⁺` has the collar about `Ω_1 ⊃ Ω^𝒴_1`. -/
+theorem hasCollar_chainOuterInterPlus [NeZero N] {K' : MinimiserConstants G 𝔟.r C.L}
+    (h𝔟 : 𝔟.IsOfMinimiser K') :
+    (h𝒳.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).HasCollar
+      (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) := fun x y hy hxy ↦
+  mem_inter.2 ⟨(h𝒳.chainOuterSupport hL 𝔟.M₁_le 𝔟.eMc_add_two_le (h𝔟.M₁_eq ▸ K'.M₁_pos)
+      h𝔟.eM₁_le_eM h𝔟.R₂_mul_M₁_le (heM₁ := h𝔟.eM₁_le_eM.trans
+        (C.eM_le_mT.trans (Nat.le_add_right _ _)))).hasCollar K'.two_le_R₂_mul_M₁ x y hy hxy,
+    ℓ.hasCollar_supportPlus x y (h𝒳.chainOuterSeq_Ω_one_subset hL 𝔟.M₁_le 𝔟.eMc_add_two_le hy) hxy⟩
+
+/-- **Off `𝒴 ∩ W⁺`, `𝖵^Λ_𝒴 = 𝖵^c` on the layers of the outer part** (Core, (H1): `𝖵^Λ_𝒴` "are data
+on `𝒴`"), at the numbers of `thm:minimiser`: such a bond is one of `T^{(0)}`
+(`DomainSeq.HasCollar.mem_bondsWithin`). -/
+theorem chainOuterAverages_of_notMem [NeZero N] {K' : MinimiserConstants G 𝔟.r C.L}
+    (h𝔟 : 𝔟.IsOfMinimiser K') {j : ℕ} {hj : j ≤ C.k} {b : Fin 4 × Site (C.cellNum j)}
+    (hb : b ∈ (h𝒳.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj)
+    (hbY : b ∉ C.bondsWithin j hj (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) :
+    h𝒳.chainOuterAverages 𝔟 hL V VΛ j b.1 b.2 = ℓ.chainCutData P 𝒳 V W₀ j b.1 b.2 := by
+  obtain rfl : j = 0 := by
+    by_contra h0
+    exact hbY ((h𝒳.hasCollar_chainOuterInterPlus 𝔟 hL h𝔟).mem_bondsWithin
+      (K'.two_mul_L_le_of_mul_le h𝔟.R₂_mul_M₁_le) (Nat.one_le_iff_ne_zero.2 h0) hb)
+  rw [chainOuterAverages, Data.piecewise_apply_of_notMem hj hbY,
+    h𝒳.chainCutData_zero_congr (W₀ := W₀) V]
+
+/-- **`B_1` vanishes on the layers of the outer part off `𝒴 ∩ W⁺`**
+(`chainOuterAverages_of_notMem`): the Core reads (H2) on the bonds of `𝒴`. -/
+theorem chainOuterField_of_notMem [NeZero N] {K' : MinimiserConstants G 𝔟.r C.L}
+    (h𝔟 : 𝔟.IsOfMinimiser K') {j : ℕ} {hj : j ≤ C.k} {b : Fin 4 × Site (C.cellNum j)}
+    (hb : b ∈ (h𝒳.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj)
+    (hbY : b ∉ C.bondsWithin j hj (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) :
+    h𝒳.chainOuterField 𝔟 hL V W₀ VΛ j b = 0 := by
+  unfold chainOuterField bondLog
+  rw [h𝒳.chainOuterAverages_of_notMem 𝔟 hL (W₀ := W₀) h𝔟 hb hbY]
+  exact bondLog_self (ℓ.chainCutData P 𝒳 V W₀ j) b
 
 end AreSmallOld
 
@@ -293,14 +400,14 @@ background `V^r_Λ` and the field `V_n` after the operation; with the numbers `K
   cut sequence on `𝒴 ∩ W⁺`.
 * (H2) `B_Λ = (1/i) log(V_n(V^r_Λ)⁻¹)` and `B_1 = (1/i) log(𝖵^c(𝖵^Λ_𝒴)⁻¹)` are defined, and
   `‖B_Λ(c)‖ ≤ C_d ε₁` on the bonds of `T^{(n)}` with an end in `Λ_𝒳`, `‖B_1(c)‖ ≤ C_d ε₁` on the
-  bonds of the layers of the outer part.
+  bonds of the layers of the outer part with both ends in `𝒴 ∩ W⁺`.
 * (H3) `α₀`, `α₁` satisfy `eq:critical-expansion-smallness`, and `U_{1,2}` lies in the set `𝔘(α₀)`
   of the old sequence on `W⁺`.
 
 **The logarithm of (H2).**  The logarithm `bondLog` is the series of `lem:logarithm`(i), which
 converges on the ball `‖W - 1‖ < 1` and which is `0` off its domain of convergence (at `W = -1`
 in `SU(2)`, say).  The Core's (H2) presupposes that its logarithm is defined: (H2) states it on the
-bonds of the bounds (`bondDeviation_box_lt_one`, `bondDeviation_outer_lt_one`).  There
+bonds of the bounds (`bondDeviation_box_lt_one`, `chainRegular_bondDeviation_outer_lt_one`).  There
 `lem:logarithm`(iii) gives `‖W - 1‖ ≤ ‖B‖ ≤ C_dε₁`, and the Core reads the logarithm on `G` through
 `lem:logarithm`(ii), on the ball of radius `r_G` (where `(1/i) log W ∈ 𝔤`, which the gauge
 transformations with values in `G` of the identities need).  The smallness `C_dε₁ ≤ r_G` which this
@@ -318,7 +425,9 @@ over all values.
 **The data on `𝒴`.**  (H1) calls `𝖵^Λ_𝒴` "data on `𝒴`"; `U_{n,Λ}` is formed on `W⁺ ∪ 𝒵` only, the
 data are not regular in the regions of large fields outside the first domain (`def:chain-members`),
 and the remark after `def:chain-members` gives the outer part the Dirichlet domain `𝒴 ∩ W`.  The
-regularity is asked on `𝒴 ∩ W⁺`. -/
+regularity and the bounds of `B_1` are asked on `𝒴 ∩ W⁺`.  On the other bonds of the layers of the
+outer part `𝖵^Λ_𝒴 = 𝖵^c` by definition (`AreSmallOld.chainOuterAverages`), and the bounds hold on
+all of them (`ChainHyp.norm_outerField_le`, `ChainHyp.bondDeviation_outer_lt_one`). -/
 structure ChainHyp [NeZero N] (K' : MinimiserConstants G 𝔟.r C.L) (Kd : BackgroundFieldNumbers)
     (K : CriticalExpansionNumbers)
     (ε₁ α₀ α₁ : ℝ) (V W₀ : Data G C.toScales) (VΛ Vn : GField G (C.cellNum n)) : Prop where
@@ -351,13 +460,19 @@ structure ChainHyp [NeZero N] (K' : MinimiserConstants G 𝔟.r C.L) (Kd : Backg
   norm_boxField_le : ∀ b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P ρ.treated),
     ‖bondLog Vn VΛ b‖ ≤ Kd.Cd * ε₁
   /-- (H2) `B_1` is defined: `‖𝖵^c(𝖵^Λ_𝒴)⁻¹ - 1‖ < 1` on the bonds of the layers of the outer
-  part, the domain of the series (`lem:logarithm`(i)). -/
-  bondDeviation_outer_lt_one : ∀ j (hj : j ≤ C.k),
+  part with both ends in `𝒴 ∩ W⁺`, the domain of the series (`lem:logarithm`(i)).  At the fields of
+  the operation `prop:chain-regular` gives it (the proof, "The fields"); on all the bonds of these
+  layers it is `ChainHyp.bondDeviation_outer_lt_one`. -/
+  chainRegular_bondDeviation_outer_lt_one : ∀ j (hj : j ≤ C.k),
     ∀ b ∈ (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj,
+      b ∈ C.bondsWithin j hj (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus) →
       bondDeviation (ℓ.chainCutData P ρ.treated V W₀ j) (hρ.chainOuterAverages 𝔟 hL V VΛ j) b < 1
-  /-- (H2) `‖B_1(c)‖ ≤ C_d ε₁` on the bonds of the layers of the outer part. -/
-  norm_outerField_le : ∀ j (hj : j ≤ C.k),
+  /-- (H2) `‖B_1(c)‖ ≤ C_d ε₁` on the bonds of the layers of the outer part with both ends in
+  `𝒴 ∩ W⁺`.  At the fields of the operation `prop:chain-regular` gives it (the proof, "The fields");
+  on all the bonds of these layers it is `ChainHyp.norm_outerField_le`. -/
+  chainRegular_norm_outerField_le : ∀ j (hj : j ≤ C.k),
     ∀ b ∈ (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj,
+      b ∈ C.bondsWithin j hj (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus) →
       ‖hρ.chainOuterField 𝔟 hL V W₀ VΛ j b‖ ≤ Kd.Cd * ε₁
   /-- (H3) the smallness `eq:critical-expansion-smallness`. -/
   isSmall : K.IsSmall C.L (C.L ^ 𝔟.eMc) 𝔟.M₁ α₀ α₁
@@ -411,6 +526,26 @@ theorem norm_box_sub_one_le {b : Fin 4 × Site (C.cellNum n)}
       𝔟.r :=
   (bondDeviation_le_ofReal_iff 𝔟.hr.pos.le).1 <| bondDeviation_le_of_norm_bondLog_le
     (H.bondDeviation_box_lt_one b hb) ((H.norm_boxField_le b hb).trans H.Cd_mul_ε₁_le_r)
+
+/-- (H2) `B_1` is defined on all the bonds of the layers of the outer part: off `𝒴 ∩ W⁺` the two
+data are equal (`AreSmallOld.chainOuterAverages_of_notMem`). -/
+theorem bondDeviation_outer_lt_one (j : ℕ) (hj : j ≤ C.k) (b : Fin 4 × Site (C.cellNum j))
+    (hb : b ∈ (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj) :
+    bondDeviation (ℓ.chainCutData P ρ.treated V W₀ j) (hρ.chainOuterAverages 𝔟 hL V VΛ j) b <
+      1 := by
+  by_cases hbY : b ∈ C.bondsWithin j hj (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus)
+  · exact H.chainRegular_bondDeviation_outer_lt_one j hj b hb hbY
+  · simp [bondDeviation, hρ.chainOuterAverages_of_notMem 𝔟 hL (W₀ := W₀) H.isOfMinimiser hb hbY]
+
+/-- (H2) `‖B_1(c)‖ ≤ C_d ε₁` on all the bonds of the layers of the outer part: off `𝒴 ∩ W⁺`, `B_1`
+vanishes (`AreSmallOld.chainOuterField_of_notMem`). -/
+theorem norm_outerField_le (j : ℕ) (hj : j ≤ C.k) (b : Fin 4 × Site (C.cellNum j))
+    (hb : b ∈ (hρ.chainOuterSeq hL 𝔟.M₁ 𝔟.M₁_le 𝔟.eMc_add_two_le).layerBonds j hj) :
+    ‖hρ.chainOuterField 𝔟 hL V W₀ VΛ j b‖ ≤ Kd.Cd * ε₁ := by
+  by_cases hbY : b ∈ C.bondsWithin j hj (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus)
+  · exact H.chainRegular_norm_outerField_le j hj b hb hbY
+  · rw [hρ.chainOuterField_of_notMem 𝔟 hL H.isOfMinimiser hb hbY, norm_zero]
+    exact H.Cd_mul_ε₁_nonneg
 
 /-- (H2) `‖𝖵^c(𝖵^Λ_𝒴)⁻¹ - 1‖ ≤ r_G` at a bond of a layer of the outer part: on the domain of the
 series, `‖𝖵^c(𝖵^Λ_𝒴)⁻¹ - 1‖ ≤ ‖B_1‖ ≤ C_dε₁ ≤ r_G` (`lem:logarithm`(iii)). -/
@@ -477,8 +612,12 @@ theorem chainOuterAverages_eq_chainCutData
     (h₂ : (C.cells j hj).centre (b.2 + unit _ b.1) ∈ ℓ.chainNewSupport 𝒳) :
     h𝒳.chainOuterAverages 𝔟 hL V VΛ j b.1 b.2 = ℓ.chainCutData P 𝒳 V W₀ j b.1 b.2 := by
   have hnew := h𝒳.mem_layerBonds_chainNewSeq_of_chainOuterSeq hL 𝔟.M₁_le 𝔟.eMc_add_two_le hb hΛ
-  rw [chainOuterAverages, Data.averages_apply_of_le _ _ hj, hU j hj b hnew h₁ h₂,
-    chainBoxData_of_notMem hj hΛ, h𝒳.chainCutData_of_notMem hj hΛ]
+  rw [h𝒳.chainCutData_of_notMem hj hΛ]
+  by_cases hbY : b ∈ C.bondsWithin j hj (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)
+  · rw [h𝒳.chainOuterAverages_of_mem 𝔟 hL hj hbY, hU j hj b hnew h₁ h₂,
+      chainBoxData_of_notMem hj hΛ]
+  · rw [chainOuterAverages, Data.piecewise_apply_of_notMem hj hbY,
+      h𝒳.chainCutData_of_notMem hj hΛ]
 
 /-- **`B_1` vanishes off the boxes** (Core, `prop:chain-identities`(iii)): on a bond of a layer of
 the outer part with no end in `Λ_𝒳` and both ends in the support of `U_{n,Λ}`, if `U_{n,Λ}` has
