@@ -1,10 +1,10 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ActivityContinuity
-public import CoreLean.WilsonLoop.Core.FluctIntegralCoupling
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.RTerm
 public import CoreLean.WilsonLoop.Core.StepBeta
+public import CoreLean.WilsonLoop.Core.TorusOldActionCoupling
 public import CoreLean.WilsonLoop.Proof.FamilyCoefficientChain
 public import CoreLean.WilsonLoop.Proof.HistoryDensityIsDensity
 public import CoreLean.WilsonLoop.Proof.LevelTubeSetting
@@ -860,8 +860,8 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
   -- The terms with any factor of the cut-offs are, too, by the last statement of
   -- `lem:activity-term`.
   have _ := @IsActivitySetting.tendstoUniformlyOn_factorParamTerm.{0, 0, 0, 0, 0, 0, 0, 0, 0}
-  -- For the first moments in [WL] `prop:coefficients`(ii), vary the coupling at fixed gA.
-  have _ := @analyticAt_log_fluctIntegral_coupling.{0, 0}
+  -- For [WL] `prop:coefficients`(ii), vary the couplings and earlier coefficients on each torus.
+  have _ := @IsOldActionAnalyticChain.analyticAt_torusOldAction_coupling.{0}
   -- The densities `ϱ^h_n` of the histories are densities (Core `thm:inductive`, [WL]
   -- `thm:densities`), from the step (`thm:step-density`) and the `𝐑`-operation
   -- (`thm:r-operation`), both propositions on the constants of the construction, still to be

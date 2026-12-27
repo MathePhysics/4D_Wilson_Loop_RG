@@ -1798,6 +1798,7 @@ public import CoreLean.WilsonLoop.Core.TorusMovedData
 public import CoreLean.WilsonLoop.Core.TorusMovedField
 public import CoreLean.WilsonLoop.Core.TorusOldActionAnalytic
 public import CoreLean.WilsonLoop.Core.TorusOldActionBound
+public import CoreLean.WilsonLoop.Core.TorusOldActionCoupling
 public import CoreLean.WilsonLoop.Core.TorusOldActionMeasurable
 public import CoreLean.WilsonLoop.Core.TorusProblemBridge
 public import CoreLean.WilsonLoop.Core.TorusRegularLevel
