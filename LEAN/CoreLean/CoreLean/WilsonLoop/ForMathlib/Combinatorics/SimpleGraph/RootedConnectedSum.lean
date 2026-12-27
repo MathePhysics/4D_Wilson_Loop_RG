@@ -26,13 +26,17 @@ those with a dependent root.  This is the counting argument of the proof of [WL]
 
 * `SimpleGraph.pointGraph K`: the graph in which two distinct vertices are adjacent when their
   sets `K v` have a point in common.
+* `SimpleGraph.RootedSumLE K p f E`: the rooted sums of `f` over the vertices with the property
+  `p` are at most `E` at every point.
+* `SimpleGraph.connectedFinsetsMeeting K d x`: the finite connected sets which meet the point `x`,
+  other than a dependent vertex alone.
 
 ## Main statements
 
-* `SimpleGraph.sum_le_card_mul_of_rooted`: the sum over the neighbours of a vertex `p` is at most
-  `#K(p)` times the bound of the rooted sums.
-* `SimpleGraph.sum_prod_le_of_rooted`, `SimpleGraph.tsum_prod_le_of_rooted`: the sum over the
-  connected sets which meet a point `x`, other than a dependent vertex alone, of the products of the
+* `SimpleGraph.sum_le_card_mul_of_rootedSumLE`: the sum over the neighbours of a vertex `v` is at
+  most `#K(v)` times the bound of the rooted sums.
+* `SimpleGraph.sum_prod_le_of_rootedSumLE`, `SimpleGraph.tsum_prod_le_of_rootedSumLE`: the sum
+  over the connected sets which meet a point `x`, other than a dependent vertex alone, of the products of the
   weights is at most `E_f + (2 (E_f + E_d) / ν) E_d`, with `E_f` and `E_d` the rooted sums at the
   points of the free and of the dependent vertices.
 
@@ -66,103 +70,111 @@ sets). -/
 def pointGraph : SimpleGraph ι :=
   fromSets fun x : κ ↦ {v | x ∈ K v}
 
+/-- **The rooted sums are at most `E`** ([WL] `prop:rooted-sums`): at every point `x`, the sum of
+`f` over a finite set of vertices with the property `p` whose sets contain `x` (the vertices *at*
+`x`) is at most `E`. -/
+def RootedSumLE (p : ι → Prop) (f : ι → ℝ) (E : ℝ) : Prop :=
+  ∀ (x : κ) (s : Finset ι), (∀ q ∈ s, x ∈ K q ∧ p q) → ∑ q ∈ s, f q ≤ E
+
+/-- **The finite connected sets which meet a point** `x`, other than a dependent vertex alone (the
+vertex sets of the groups of [WL] `thm:size-bound` which meet a cube). -/
+def connectedFinsetsMeeting (d : ι → Prop) (x : κ) : Set (Finset ι) :=
+  {C | ((pointGraph K).induce (C : Set ι)).Connected ∧ (∃ v ∈ C, x ∈ K v) ∧ ∀ v, d v → C ≠ {v}}
+
 variable {K}
 
 @[simp]
 theorem pointGraph_adj {v v' : ι} : (pointGraph K).Adj v v' ↔ v ≠ v' ∧ ∃ x ∈ K v, x ∈ K v' := by
   simp [pointGraph]
 
-variable {w m b : ι → ℝ} {d : ι → Prop} {ν E E_f E_d : ℝ}
+@[simp]
+theorem mem_connectedFinsetsMeeting {d : ι → Prop} {x : κ} {C : Finset ι} :
+    C ∈ connectedFinsetsMeeting K d x ↔
+      ((pointGraph K).induce (C : Set ι)).Connected ∧ (∃ v ∈ C, x ∈ K v) ∧ ∀ v, d v → C ≠ {v} :=
+  Iff.rfl
 
-/-- **The sum over the neighbours of a vertex `p` is at most `#K(p)` times the rooted sums**: a
-neighbour of `p` is at one of the points of `K p`. -/
-theorem sum_le_card_mul_of_rooted (hm : ∀ i, 0 ≤ m i)
-    (hroot : ∀ (x : κ) (s : Finset ι), (∀ q ∈ s, x ∈ K q) → ∑ q ∈ s, m q ≤ E)
-    {p : ι} {s : Finset ι} (hs : ∀ q ∈ s, (pointGraph K).Adj q p) :
-    ∑ q ∈ s, m q ≤ #(K p) * E := by
-  classical
-  calc ∑ q ∈ s, m q ≤ ∑ q ∈ s, ∑ x ∈ K p, if x ∈ K q then m q else 0 :=
-        sum_le_sum fun q hq ↦ by
-          obtain ⟨-, x, hxq, hxp⟩ := pointGraph_adj.1 (hs q hq)
-          refine le_trans (le_of_eq (by simp [hxq])) (single_le_sum
-            (f := fun x ↦ if x ∈ K q then m q else 0) (fun y _ ↦ ?_) hxp)
-          split_ifs
-          exacts [hm q, le_rfl]
-    _ = ∑ x ∈ K p, ∑ q ∈ s with x ∈ K q, m q := by
-        rw [sum_comm]
-        exact sum_congr rfl fun x _ ↦ (sum_filter _ _).symm
-    _ ≤ ∑ _x ∈ K p, E := sum_le_sum fun x _ ↦ hroot x _ fun q hq ↦ (mem_filter.1 hq).2
-    _ = #(K p) * E := by rw [sum_const, nsmul_eq_mul]
+variable {w m : ι → ℝ} {p d : ι → Prop} {f : ι → ℝ} {ν E E_f E_d : ℝ}
 
-/-- **The rooted sums give the condition of the tree bound** ([WL] the proof of `thm:size-bound`):
-if `b = ν #K` and the rooted sums of `w e^{2b}` are at most `E ≤ ν / 2`, then
-`Σ_{q ∼ p} w(q) e^{2b(q)} ≤ b(p) / 2`. -/
-theorem tree_condition_of_rooted (hw : ∀ i, 0 ≤ w i) (hb : ∀ i, b i = ν * #(K i))
-    (hE : E ≤ ν / 2)
-    (hroot : ∀ (x : κ) (s : Finset ι), (∀ q ∈ s, x ∈ K q) →
-      ∑ q ∈ s, w q * Real.exp (2 * b q) ≤ E)
-    (p : ι) (s : Finset ι) (hs : ∀ q ∈ s, (pointGraph K).Adj q p) :
-    ∑ q ∈ s, w q * Real.exp (2 * b q) ≤ b p / 2 := by
-  refine (sum_le_card_mul_of_rooted (fun i ↦ mul_nonneg (hw i) (Real.exp_pos _).le) hroot hs).trans
-    ?_
-  rw [hb p]
-  have : (0 : ℝ) ≤ #(K p) := Nat.cast_nonneg _
-  nlinarith
+namespace RootedSumLE
 
-/-- The rooted sums of the vertices of the two kinds add up. -/
-theorem rooted_add
-    (hf : ∀ (x : κ) (s : Finset ι), (∀ q ∈ s, x ∈ K q ∧ ¬d q) →
-      ∑ q ∈ s, w q * Real.exp (2 * b q) ≤ E_f)
-    (hd : ∀ (x : κ) (s : Finset ι), (∀ q ∈ s, x ∈ K q ∧ d q) →
-      ∑ q ∈ s, w q * Real.exp (2 * b q) ≤ E_d)
-    (x : κ) (s : Finset ι) (hs : ∀ q ∈ s, x ∈ K q) :
-    ∑ q ∈ s, w q * Real.exp (2 * b q) ≤ E_f + E_d := by
+/-- The bound of rooted sums at a point is nonnegative: it bounds the empty sum. -/
+theorem nonneg (h : RootedSumLE K p f E) (x : κ) : 0 ≤ E := by
+  simpa using h x ∅ (by simp)
+
+/-- **The rooted sums of the vertices of two kinds add up**: the rooted sums over all the vertices
+are at most `E_f + E_d` if those over the vertices without and with the property `d` are at most
+`E_f` and `E_d`. -/
+theorem add (hf : RootedSumLE K (¬d ·) f E_f) (hd : RootedSumLE K d f E_d) :
+    RootedSumLE K (fun _ ↦ True) f (E_f + E_d) := fun x s hs ↦ by
   classical
   rw [← sum_filter_not_add_sum_filter s d]
-  exact add_le_add (hf x _ fun q hq ↦ ⟨hs q (mem_filter.1 hq).1, (mem_filter.1 hq).2⟩)
-    (hd x _ fun q hq ↦ ⟨hs q (mem_filter.1 hq).1, (mem_filter.1 hq).2⟩)
+  exact add_le_add (hf x _ fun q hq ↦ ⟨(hs q (mem_filter.1 hq).1).1, (mem_filter.1 hq).2⟩)
+    (hd x _ fun q hq ↦ ⟨(hs q (mem_filter.1 hq).1).1, (mem_filter.1 hq).2⟩)
 
-open Classical in
-/-- A sum over a finite family of connected sets which contain `p` is a sum over a finite family
-of `connectedFinsetsContaining p`. -/
-private theorem sum_eq_sum_subtype {Γ : SimpleGraph ι} {p : ι} (𝒯 : Finset (Finset ι))
-    (h𝒯 : ∀ C ∈ 𝒯, C ∈ Γ.connectedFinsetsContaining p) (f : Finset ι → ℝ) :
-    ∑ C ∈ 𝒯, f C = ∑ C ∈ 𝒯.subtype (· ∈ Γ.connectedFinsetsContaining p), f C.1 :=
-  (sum_subtype_of_mem f h𝒯).symm
+end RootedSumLE
+
+/-- **The sum over the neighbours of a vertex `v` is at most `#K(v)` times the rooted sums**: a
+neighbour of `v` is at one of the points of `K v`. -/
+theorem sum_le_card_mul_of_rootedSumLE (hm : ∀ i, 0 ≤ m i)
+    (hroot : RootedSumLE K (fun _ ↦ True) m E) {v : ι} {s : Finset ι}
+    (hs : ∀ q ∈ s, (pointGraph K).Adj q v) : ∑ q ∈ s, m q ≤ #(K v) * E := by
+  classical
+  calc ∑ q ∈ s, m q ≤ ∑ q ∈ s, ∑ x ∈ K v, if x ∈ K q then m q else 0 :=
+        sum_le_sum fun q hq ↦ by
+          obtain ⟨-, x, hxq, hxv⟩ := pointGraph_adj.1 (hs q hq)
+          refine le_trans (le_of_eq (by simp [hxq])) (single_le_sum
+            (f := fun x ↦ if x ∈ K q then m q else 0) (fun y _ ↦ ?_) hxv)
+          split_ifs
+          exacts [hm q, le_rfl]
+    _ = ∑ x ∈ K v, ∑ q ∈ s with x ∈ K q, m q := by
+        rw [sum_comm]
+        exact sum_congr rfl fun x _ ↦ (sum_filter _ _).symm
+    _ ≤ ∑ _x ∈ K v, E :=
+        sum_le_sum fun x _ ↦ hroot x _ fun q hq ↦ ⟨(mem_filter.1 hq).2, trivial⟩
+    _ = #(K v) * E := by rw [sum_const, nsmul_eq_mul]
+
+/-- **The rooted sums give the condition of the tree bound** ([WL] the proof of `thm:size-bound`):
+with `b = ν #K`, if the rooted sums of `w e^{2b}` are at most `E ≤ ν / 2`, then
+`Σ_{q ∼ v} w(q) e^{2b(q)} ≤ b(v) / 2`. -/
+theorem tree_condition_of_rootedSumLE (hw : ∀ i, 0 ≤ w i) (hE : E ≤ ν / 2)
+    (hroot : RootedSumLE K (fun _ ↦ True) (fun q ↦ w q * Real.exp (2 * (ν * #(K q)))) E)
+    (v : ι) (s : Finset ι) (hs : ∀ q ∈ s, (pointGraph K).Adj q v) :
+    ∑ q ∈ s, w q * Real.exp (2 * (ν * #(K q))) ≤ ν * #(K v) / 2 := by
+  refine (sum_le_card_mul_of_rootedSumLE (fun i ↦ mul_nonneg (hw i) (Real.exp_pos _).le) hroot
+    hs).trans ?_
+  have : (0 : ℝ) ≤ #(K v) := Nat.cast_nonneg _
+  nlinarith
 
 /-- **The sum over the connected sets which meet a point** ([WL] the proof of `thm:size-bound`),
-over a finite family: let `b = ν #K` with `ν > 0`, let the rooted sums of `w e^{2b}` at every point
-be at most `E_f` over the free vertices and `E_d` over the dependent ones (`d`), with
-`E_f + E_d ≤ ν / 2`.  Then the sum, over a finite family of finite connected sets which meet the
-point `x` and none of which is a dependent vertex alone, of the products of the weights is at most
-`E_f + (2 (E_f + E_d) / ν) E_d`. -/
-theorem sum_prod_le_of_rooted (hw : ∀ i, 0 ≤ w i) (hν : 0 < ν) (hb : ∀ i, b i = ν * #(K i))
-    (hE : E_f + E_d ≤ ν / 2)
-    (hf : ∀ (x : κ) (s : Finset ι), (∀ q ∈ s, x ∈ K q ∧ ¬d q) →
-      ∑ q ∈ s, w q * Real.exp (2 * b q) ≤ E_f)
-    (hd : ∀ (x : κ) (s : Finset ι), (∀ q ∈ s, x ∈ K q ∧ d q) →
-      ∑ q ∈ s, w q * Real.exp (2 * b q) ≤ E_d)
-    (x : κ) (𝒮 : Finset (Finset ι))
-    (h𝒮 : ∀ C ∈ 𝒮, ((pointGraph K).induce (C : Set ι)).Connected ∧ (∃ v ∈ C, x ∈ K v) ∧
-      ∀ v, d v → C ≠ {v}) :
+over a finite family: with `b = ν #K`, `ν > 0`, let the rooted sums of `w e^{2b}` be at most `E_f`
+over the free vertices and `E_d` over the dependent ones (`d`), with `E_f + E_d ≤ ν / 2`.  Then the
+sum, over a finite family of finite connected sets which meet the point `x` and none of which is a
+dependent vertex alone, of the products of the weights is at most `E_f + (2 (E_f + E_d) / ν) E_d`.
+-/
+theorem sum_prod_le_of_rootedSumLE (hw : ∀ i, 0 ≤ w i) (hν : 0 < ν) (hE : E_f + E_d ≤ ν / 2)
+    (hf : RootedSumLE K (¬d ·) (fun q ↦ w q * Real.exp (2 * (ν * #(K q)))) E_f)
+    (hd : RootedSumLE K d (fun q ↦ w q * Real.exp (2 * (ν * #(K q)))) E_d)
+    (x : κ) (𝒮 : Finset (Finset ι)) (h𝒮 : ∀ C ∈ 𝒮, C ∈ connectedFinsetsMeeting K d x) :
     ∑ C ∈ 𝒮, ∏ i ∈ C, w i ≤ E_f + 2 * (E_f + E_d) / ν * E_d := by
   classical
   set Γ := pointGraph K
+  set b : ι → ℝ := fun q ↦ ν * #(K q) with hb
   set ε := 2 * (E_f + E_d) / ν with hε
-  have hEf : 0 ≤ E_f := by simpa using hf x ∅ (by simp)
-  have hEd : 0 ≤ E_d := by simpa using hd x ∅ (by simp)
+  have hEf : 0 ≤ E_f := hf.nonneg x
+  have hEd : 0 ≤ E_d := hd.nonneg x
   have hε0 : 0 ≤ ε := by positivity
+  have hb0 (q : ι) : 0 ≤ b q := by positivity
   rcases 𝒮.eq_empty_or_nonempty with rfl | ⟨C₀, hC₀⟩
   · rw [sum_empty]
     positivity
   obtain ⟨v₀, -, -⟩ := (h𝒮 C₀ hC₀).2.1
   have : Nonempty ι := ⟨v₀⟩
-  have hKP := tree_condition_of_rooted hw hb hE (rooted_add hf hd)
-  have hKPm : ∀ p (s : Finset ι), (∀ q ∈ s, Γ.Adj q p) →
-      ∑ q ∈ s, w q * Real.exp (2 * b q) ≤ ε * b p / 2 := fun p s hs ↦ by
-    refine (sum_le_card_mul_of_rooted (fun i ↦ mul_nonneg (hw i) (Real.exp_pos _).le)
-      (rooted_add hf hd) hs).trans (le_of_eq ?_)
-    rw [hb p, hε]
+  have hKP := tree_condition_of_rootedSumLE hw hE (hf.add hd)
+  have hKPm : ∀ v (s : Finset ι), (∀ q ∈ s, Γ.Adj q v) →
+      ∑ q ∈ s, w q * Real.exp (2 * b q) ≤ ε * b v / 2 := fun v s hs ↦ by
+    refine (sum_le_card_mul_of_rootedSumLE (fun i ↦ mul_nonneg (hw i) (Real.exp_pos _).le)
+      (hf.add hd) hs).trans (le_of_eq ?_)
+    rw [hb, hε]
     field_simp
   -- the root of a set: a free vertex at `x` if there is one, otherwise a vertex at `x`
   have hroot : ∀ C ∈ 𝒮, ∃ r ∈ C, x ∈ K r ∧ ((∃ v ∈ C, x ∈ K v ∧ ¬d v) → ¬d r) := fun C hC ↦ by
@@ -177,90 +189,79 @@ theorem sum_prod_le_of_rooted (hw : ∀ i, 0 ≤ w i) (hν : 0 < ν) (hb : ∀ i
   -- the sum by the roots
   rw [← sum_fiberwise_of_maps_to (g := r) (t := 𝒮.image r) fun C hC ↦ mem_image_of_mem r hC]
   rw [← sum_filter_not_add_sum_filter (𝒮.image r) d]
-  have hroots : ∀ p ∈ 𝒮.image r, x ∈ K p := fun p hp ↦ by
-    obtain ⟨C, hC, rfl⟩ := mem_image.1 hp
+  have hroots : ∀ v ∈ 𝒮.image r, x ∈ K v := fun v hv ↦ by
+    obtain ⟨C, hC, rfl⟩ := mem_image.1 hv
     exact hrx C hC
-  have hfib : ∀ p, ∑ C ∈ 𝒮 with r C = p, ∏ i ∈ C, w i =
-      w p * ∑ C ∈ 𝒮 with r C = p, ∏ i ∈ C.erase p, w i := fun p ↦ by
+  have hfib : ∀ v, ∑ C ∈ 𝒮 with r C = v, ∏ i ∈ C, w i =
+      w v * ∑ C ∈ 𝒮 with r C = v, ∏ i ∈ C.erase v, w i := fun v ↦ by
     rw [mul_sum]
     refine sum_congr rfl fun C hC ↦ ?_
     obtain ⟨hC𝒮, rfl⟩ := mem_filter.1 hC
     exact (mul_prod_erase C w (hrC C hC𝒮)).symm
-  have hfib_conn : ∀ p, ∀ C ∈ 𝒮.filter (r · = p), C ∈ Γ.connectedFinsetsContaining p :=
-    fun p C hC ↦ (mem_filter.1 hC).2 ▸ hconn C (mem_filter.1 hC).1
+  have hfib_conn : ∀ v, ∀ C ∈ 𝒮.filter (r · = v), C ∈ Γ.connectedFinsetsContaining v :=
+    fun v C hC ↦ (mem_filter.1 hC).2 ▸ hconn C (mem_filter.1 hC).1
   refine add_le_add ?_ ?_
   · -- free roots: the tree bound
-    calc ∑ p ∈ 𝒮.image r with ¬d p, ∑ C ∈ 𝒮 with r C = p, ∏ i ∈ C, w i
-        ≤ ∑ p ∈ 𝒮.image r with ¬d p, w p * Real.exp (2 * b p) := by
-          refine sum_le_sum fun p _ ↦ ?_
-          rw [hfib p, sum_eq_sum_subtype _ (hfib_conn p)]
+    calc ∑ v ∈ 𝒮.image r with ¬d v, ∑ C ∈ 𝒮 with r C = v, ∏ i ∈ C, w i
+        ≤ ∑ v ∈ 𝒮.image r with ¬d v, w v * Real.exp (2 * b v) := by
+          refine sum_le_sum fun v _ ↦ ?_
+          rw [hfib v, ← sum_subtype_of_mem _ (hfib_conn v)]
           refine (mul_le_mul_of_nonneg_left
-            (sum_prod_erase_le_exp_of_tree_condition hw hKP p _) (hw p)).trans
-            (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (hw p))
-          have : 0 ≤ b p := by rw [hb p]; positivity
-          linarith
-      _ ≤ E_f := hf x _ fun p hp ↦ ⟨hroots p (mem_filter.1 hp).1, (mem_filter.1 hp).2⟩
+            (sum_prod_erase_le_exp_of_tree_condition hw hKP v _) (hw v)).trans
+            (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (hw v))
+          linarith [hb0 v]
+      _ ≤ E_f := hf x _ fun v hv ↦ ⟨hroots v (mem_filter.1 hv).1, (mem_filter.1 hv).2⟩
   · -- dependent roots: the tree bound with the further vertex as the mark
-    calc ∑ p ∈ 𝒮.image r with d p, ∑ C ∈ 𝒮 with r C = p, ∏ i ∈ C, w i
-        ≤ ∑ p ∈ 𝒮.image r with d p, ε * (w p * Real.exp (2 * b p)) := by
-          refine sum_le_sum fun p hp ↦ ?_
-          have hdp := (mem_filter.1 hp).2
-          rw [hfib p]
-          have hmark : ∑ C ∈ 𝒮 with r C = p, ∏ i ∈ C.erase p, w i ≤
-              ∑ C ∈ 𝒮 with r C = p, ∑ v ∈ C.erase p, w v * ∏ i ∈ (C.erase p).erase v, w i := by
+    calc ∑ v ∈ 𝒮.image r with d v, ∑ C ∈ 𝒮 with r C = v, ∏ i ∈ C, w i
+        ≤ ∑ v ∈ 𝒮.image r with d v, ε * (w v * Real.exp (2 * b v)) := by
+          refine sum_le_sum fun v hv ↦ ?_
+          have hdv := (mem_filter.1 hv).2
+          rw [hfib v]
+          have hmark : ∑ C ∈ 𝒮 with r C = v, ∏ i ∈ C.erase v, w i ≤
+              ∑ C ∈ 𝒮 with r C = v, ∑ u ∈ C.erase v, w u * ∏ i ∈ (C.erase v).erase u, w i := by
             refine sum_le_sum fun C hC ↦ ?_
             obtain ⟨hC𝒮, rfl⟩ := mem_filter.1 hC
-            obtain ⟨v, hv⟩ : (C.erase (r C)).Nonempty := by
+            obtain ⟨u, hu⟩ : (C.erase (r C)).Nonempty := by
               by_contra h
               rw [not_nonempty_iff_eq_empty, erase_eq_empty_iff] at h
               rcases h with h | h
               · exact notMem_empty _ (h ▸ hrC C hC𝒮)
-              · exact (h𝒮 C hC𝒮).2.2 _ hdp h
-            rw [← mul_prod_erase _ w hv]
-            exact single_le_sum (f := fun v ↦ w v * ∏ i ∈ (C.erase (r C)).erase v, w i)
-              (fun u _ ↦ mul_nonneg (hw u) (prod_nonneg fun i _ ↦ hw i)) hv
-          refine (mul_le_mul_of_nonneg_left hmark (hw p)).trans ?_
-          rw [sum_eq_sum_subtype _ (hfib_conn p)]
+              · exact (h𝒮 C hC𝒮).2.2 _ hdv h
+            rw [← mul_prod_erase _ w hu]
+            exact single_le_sum (f := fun u ↦ w u * ∏ i ∈ (C.erase (r C)).erase u, w i)
+              (fun u _ ↦ mul_nonneg (hw u) (prod_nonneg fun i _ ↦ hw i)) hu
+          refine (mul_le_mul_of_nonneg_left hmark (hw v)).trans ?_
+          rw [← sum_subtype_of_mem _ (hfib_conn v)]
           refine (mul_le_mul_of_nonneg_left
-            (sum_marked_le_mul_exp_of_tree_condition hw hw hε0 hKP hKPm p _) (hw p)).trans ?_
-          have hbp : 0 ≤ b p := by rw [hb p]; positivity
-          have := Real.mul_exp_half_le_exp_two_mul hbp
-          calc w p * (ε * b p * Real.exp (b p / 2)) = ε * w p * (b p * Real.exp (b p / 2)) := by
+            (sum_marked_le_mul_exp_of_tree_condition hw hw hε0 hKP hKPm v _) (hw v)).trans ?_
+          have := Real.mul_exp_half_le_exp_two_mul (hb0 v)
+          calc w v * (ε * b v * Real.exp (b v / 2)) = ε * w v * (b v * Real.exp (b v / 2)) := by
                 ring
-            _ ≤ ε * w p * Real.exp (2 * b p) :=
-                mul_le_mul_of_nonneg_left this (mul_nonneg hε0 (hw p))
-            _ = ε * (w p * Real.exp (2 * b p)) := by ring
-      _ = ε * ∑ p ∈ 𝒮.image r with d p, w p * Real.exp (2 * b p) := (mul_sum _ _ _).symm
+            _ ≤ ε * w v * Real.exp (2 * b v) :=
+                mul_le_mul_of_nonneg_left this (mul_nonneg hε0 (hw v))
+            _ = ε * (w v * Real.exp (2 * b v)) := by ring
+      _ = ε * ∑ v ∈ 𝒮.image r with d v, w v * Real.exp (2 * b v) := (mul_sum _ _ _).symm
       _ ≤ ε * E_d := mul_le_mul_of_nonneg_left
-          (hd x _ fun p hp ↦ ⟨hroots p (mem_filter.1 hp).1, (mem_filter.1 hp).2⟩) hε0
+          (hd x _ fun v hv ↦ ⟨hroots v (mem_filter.1 hv).1, (mem_filter.1 hv).2⟩) hε0
       _ = 2 * (E_f + E_d) / ν * E_d := rfl
 
 /-- **The sum over the connected sets which meet a point** ([WL] the proof of `thm:size-bound`):
-under the hypotheses of `sum_prod_le_of_rooted`, the products of the weights are summable over the
-finite connected sets which meet the point `x` and are not a dependent vertex alone, and their sum
-is at most `E_f + (2 (E_f + E_d) / ν) E_d`. -/
-theorem tsum_prod_le_of_rooted (hw : ∀ i, 0 ≤ w i) (hν : 0 < ν) (hb : ∀ i, b i = ν * #(K i))
-    (hE : E_f + E_d ≤ ν / 2)
-    (hf : ∀ (x : κ) (s : Finset ι), (∀ q ∈ s, x ∈ K q ∧ ¬d q) →
-      ∑ q ∈ s, w q * Real.exp (2 * b q) ≤ E_f)
-    (hd : ∀ (x : κ) (s : Finset ι), (∀ q ∈ s, x ∈ K q ∧ d q) →
-      ∑ q ∈ s, w q * Real.exp (2 * b q) ≤ E_d) (x : κ) :
-    Summable (fun C : {C : Finset ι // ((pointGraph K).induce (C : Set ι)).Connected ∧
-      (∃ v ∈ C, x ∈ K v) ∧ ∀ v, d v → C ≠ {v}} ↦ ∏ i ∈ C.1, w i) ∧
-    ∑' C : {C : Finset ι // ((pointGraph K).induce (C : Set ι)).Connected ∧
-      (∃ v ∈ C, x ∈ K v) ∧ ∀ v, d v → C ≠ {v}}, ∏ i ∈ C.1, w i ≤
-        E_f + 2 * (E_f + E_d) / ν * E_d := by
-  have hsum : ∀ 𝒮 : Finset {C : Finset ι // ((pointGraph K).induce (C : Set ι)).Connected ∧
-      (∃ v ∈ C, x ∈ K v) ∧ ∀ v, d v → C ≠ {v}}, ∑ C ∈ 𝒮, ∏ i ∈ C.1, w i ≤
-        E_f + 2 * (E_f + E_d) / ν * E_d := fun 𝒮 ↦ by
-    have := sum_prod_le_of_rooted hw hν hb hE hf hd x (𝒮.map (Function.Embedding.subtype _))
+under the hypotheses of `sum_prod_le_of_rootedSumLE`, the products of the weights are summable over
+the finite connected sets which meet the point `x` and are not a dependent vertex alone, and their
+sum is at most `E_f + (2 (E_f + E_d) / ν) E_d`. -/
+theorem tsum_prod_le_of_rootedSumLE (hw : ∀ i, 0 ≤ w i) (hν : 0 < ν) (hE : E_f + E_d ≤ ν / 2)
+    (hf : RootedSumLE K (¬d ·) (fun q ↦ w q * Real.exp (2 * (ν * #(K q)))) E_f)
+    (hd : RootedSumLE K d (fun q ↦ w q * Real.exp (2 * (ν * #(K q)))) E_d) (x : κ) :
+    Summable (fun C : connectedFinsetsMeeting K d x ↦ ∏ i ∈ C.1, w i) ∧
+      ∑' C : connectedFinsetsMeeting K d x, ∏ i ∈ C.1, w i ≤ E_f + 2 * (E_f + E_d) / ν * E_d := by
+  have hsum (𝒮 : Finset (connectedFinsetsMeeting K d x)) :
+      ∑ C ∈ 𝒮, ∏ i ∈ C.1, w i ≤ E_f + 2 * (E_f + E_d) / ν * E_d := by
+    have := sum_prod_le_of_rootedSumLE hw hν hE hf hd x (𝒮.map (Function.Embedding.subtype _))
       fun C hC ↦ by
         obtain ⟨C, -, rfl⟩ := mem_map.1 hC
         exact C.2
     rwa [sum_map] at this
-  have hnn : ∀ C : {C : Finset ι // ((pointGraph K).induce (C : Set ι)).Connected ∧
-      (∃ v ∈ C, x ∈ K v) ∧ ∀ v, d v → C ≠ {v}}, 0 ≤ ∏ i ∈ C.1, w i :=
-    fun _ ↦ prod_nonneg fun i _ ↦ hw i
+  have hnn (C : connectedFinsetsMeeting K d x) : 0 ≤ ∏ i ∈ C.1, w i := prod_nonneg fun i _ ↦ hw i
   exact ⟨summable_of_sum_le hnn hsum, Real.tsum_le_of_sum_le hnn hsum⟩
 
 end SimpleGraph
