@@ -583,6 +583,7 @@ public import CoreLean.WilsonLoop.Core.CutSource
 public import CoreLean.WilsonLoop.Core.CutTrivialField
 public import CoreLean.WilsonLoop.Core.CutoffIntegral
 public import CoreLean.WilsonLoop.Core.CutoffIntegralBound
+public import CoreLean.WilsonLoop.Core.CyclicArcExtend
 public import CoreLean.WilsonLoop.Core.DataAction
 public import CoreLean.WilsonLoop.Core.DataActionBracket
 public import CoreLean.WilsonLoop.Core.DataActionExpansion
@@ -1292,6 +1293,7 @@ public import CoreLean.WilsonLoop.Core.LinearSizeCard
 public import CoreLean.WilsonLoop.Core.LinearSizeDiameter
 public import CoreLean.WilsonLoop.Core.LinearisedFormBridge
 public import CoreLean.WilsonLoop.Core.LinearisedMoveReference
+public import CoreLean.WilsonLoop.Core.LinfDiam
 public import CoreLean.WilsonLoop.Core.LinfDist
 public import CoreLean.WilsonLoop.Core.LinkAverages
 public import CoreLean.WilsonLoop.Core.LinkExtension
@@ -3151,6 +3153,7 @@ public import CoreLean.WilsonLoop.Proof.CouplingFlow
 public import CoreLean.WilsonLoop.Proof.CouplingWindow
 public import CoreLean.WilsonLoop.Proof.CrossTotal
 public import CoreLean.WilsonLoop.Proof.CrossTotalRun
+public import CoreLean.WilsonLoop.Proof.CubeSets
 public import CoreLean.WilsonLoop.Proof.Depth
 public import CoreLean.WilsonLoop.Proof.DeviationQuantity
 public import CoreLean.WilsonLoop.Proof.DoublingSum
@@ -3247,6 +3250,7 @@ public import CoreLean.WilsonLoop.Proof.SquareProperties
 public import CoreLean.WilsonLoop.Proof.StepDensity
 public import CoreLean.WilsonLoop.Proof.StepFactor
 public import CoreLean.WilsonLoop.Proof.StepFactorNumbers
+public import CoreLean.WilsonLoop.Proof.StepLoops
 public import CoreLean.WilsonLoop.Proof.StepNeighbourhood
 public import CoreLean.WilsonLoop.Proof.StepNumbers
 public import CoreLean.WilsonLoop.Proof.StepRemainder

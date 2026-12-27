@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.WilsonLoop.Core.CoarseCubes
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
+public import CoreLean.WilsonLoop.Proof.CubeSets
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 
 /-!
@@ -269,6 +269,12 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- cubes of `π_{n+1}`; this bounds the cube sets of the constituents (`lem:cube-set-sizes`(i)).
   have _ := @CubeSystem.mul_dinf_le_of_isTouchConn
   have _ := @CubeSystem.mul_card_meet_le_of_isTouchConn
+  -- `lem:cube-set-sizes`(i): a group `W` of the step `n` has `d(W) ≤ (σ(W) + 1) M / L` and
+  -- `s(W) = |K(W)| + n(W)/M ≤ 3000 Λ̄ + 3 · 10⁴ Λ̄ σ(W) / L` (the loops read at the step `n + 1`,
+  -- `IsStepLoops`), and its cube set lies near its traversals of the step `n`.
+  have _ := @TermGroup.reach_le_size.{0}
+  have _ := @TermGroup.cubeSize_le.{0}
+  have _ := @TermGroup.exists_traversal_near_of_mem_cubeSet.{0}
   sorry
 
 /-- **[WL] `thm:inductive-step`, the inductive step, structural part**: for the constants
