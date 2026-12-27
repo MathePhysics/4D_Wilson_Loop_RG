@@ -93,6 +93,15 @@ structure IsWilsonMoveSmall (C : CubeSystem) (n : ℕ) (P : OperationParams)
   /-- The averages of the pairs are within `r_⋄` of those of the gauge field. -/
   form_le : Cτ * τ ≤ rc
 
+/-- The smallness of the numbers for a larger bound `c` and a smaller number `C_τ`. -/
+theorem IsWilsonMoveSmall.mono {C : CubeSystem} {n : ℕ} {P : OperationParams}
+    {c₁₀ c c' Kc C₂₄ Cτ Cτ' ε rc α τ : ℝ} (h : IsWilsonMoveSmall C n P c₁₀ c Kc C₂₄ Cτ ε rc α τ)
+    (hc : c ≤ c') (hCτ : Cτ' ≤ Cτ) : IsWilsonMoveSmall C n P c₁₀ c' Kc C₂₄ Cτ' ε rc α τ :=
+  { h with
+    box_le := h.box_le.trans hc
+    labelMoveSize_le := h.labelMoveSize_le.trans hc
+    form_le := (mul_le_mul_of_nonneg_right hCτ h.form_nonneg).trans h.form_le }
+
 /-- `r_⋄ ≤ b₀`. -/
 theorem le_labelMoveSize {C : CubeSystem} {P : OperationParams} {Kc C₂₄ rc : ℝ} (hKc : 1 ≤ Kc)
     (hC₂₄ : 0 ≤ C₂₄) (hrc : 0 ≤ rc) :
@@ -170,6 +179,20 @@ structure HasWilsonMoves (t : ℝ) (U : Config N C.size) : Prop where
     ((𝒵.label X).field 0).toConfig (fun _ ↦ t) H w (h𝒳.labelConfig hL 𝔫 R s hX 𝒵 U f)
 
 variable {h𝒳 hL 𝔫 R s hX 𝒵 f}
+
+/-- Moves of a size are moves of a larger one. -/
+theorem HasWilsonMoves.mono {t t' : ℝ} {U : Config N C.size}
+    (h : h𝒳.HasWilsonMoves hL 𝔫 R s hX 𝒵 f t U) (ht : t ≤ t') :
+    h𝒳.HasWilsonMoves hL 𝔫 R s hX 𝒵 f t' U where
+  free_defined := h.free_defined
+  free := let ⟨H, w, h⟩ := h.free; ⟨H, w, h.mono subset_rfl fun _ _ ↦ ht⟩
+  full_defined := h.full_defined
+  full := let ⟨H, w, h⟩ := h.full; ⟨H, w, h.mono subset_rfl fun _ _ ↦ ht⟩
+  box_defined := h.box_defined
+  box := let ⟨H, w, h⟩ := h.box; ⟨H, w, h.mono subset_rfl fun _ _ ↦ ht⟩
+  label_defined := h.label_defined
+  label_data i hi := (h.label_data i hi).mono subset_rfl ht
+  label := let ⟨H, w, h⟩ := h.label; ⟨H, w, h.mono subset_rfl fun _ _ ↦ ht⟩
 
 /-- **The configurations of the Wilson part at two pairs** (Core, `lem:wilson-configurations`, for
 the four configurations of `HasWilsonMoves`): if at `𝐔₀` and at `𝐔` they are moves of the same

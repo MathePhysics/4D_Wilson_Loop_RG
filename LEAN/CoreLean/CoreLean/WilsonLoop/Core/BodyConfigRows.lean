@@ -84,6 +84,7 @@ theorem mul_nearSize (c t t' : ℝ) (x : Site C.size) :
     c * ℓ.nearSize X t t' x = ℓ.nearSize X (c * t) (c * t') x :=
   mul_ite _ _ _ _
 
+/-- The component `X` lies in the set of the sites within `(7/4)MR_na_n` of it. -/
 theorem unionSites_subset_nearComponent :
     (C.pi n ℓ.ord_le).unionSites X ⊆ ℓ.nearComponent X := fun x hx ↦
   mem_siteNbhd.2 ⟨x, hx, by simp⟩

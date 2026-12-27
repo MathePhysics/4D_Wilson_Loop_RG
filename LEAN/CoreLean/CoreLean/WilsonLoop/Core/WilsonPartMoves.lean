@@ -65,15 +65,6 @@ namespace CoreLean.WilsonLoop
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
-/-- The smallness of the numbers for a larger bound `c` and a smaller number `C_τ`. -/
-theorem IsWilsonMoveSmall.mono {C : CubeSystem} {n : ℕ} {P : OperationParams}
-    {c₁₀ c c' Kc C₂₄ Cτ Cτ' ε rc α τ : ℝ} (h : IsWilsonMoveSmall C n P c₁₀ c Kc C₂₄ Cτ ε rc α τ)
-    (hc : c ≤ c') (hCτ : Cτ' ≤ Cτ) : IsWilsonMoveSmall C n P c₁₀ c' Kc C₂₄ Cτ' ε rc α τ :=
-  { h with
-    box_le := h.box_le.trans hc
-    labelMoveSize_le := h.labelMoveSize_le.trans hc
-    form_le := (mul_le_mul_of_nonneg_right hCτ h.form_nonneg).trans h.form_le }
-
 /-- **The smallness of the numbers of `lem:wilson-configurations` with `c₁`** (Core): the constant
 `ε_⋆` of the regular data of `c₁` is at most `c₀`, and the outer bonds of its localisation, where
 the rows are at most `C_dε_⋆`, do not matter near `X`: `C_dε_⋆e^{-δMR_n/16} ≤ b₀`.  In the Core the
@@ -84,7 +75,9 @@ structure IsWilsonPartMoveSmall (C : CubeSystem) (n : ℕ) (P : OperationParams)
     extends IsWilsonMoveSmall C n P c₁₀ c Kc C₂₄ Cτ ε rc α τ where
   /-- `ε_⋆` is not negative. -/
   star_nonneg : 0 ≤ εs
-  /-- `ε_⋆` is small. -/
+  /-- `ε_⋆` is small.  The bound `c₀` contains `1/(32(C_bC_d + 1))`, `C_b` the constant of a move
+  from its centre, so that `c₁` is a move of a size at most `1/32` away from `X` as well, and the
+  two moves compose.  For `ε_⋆ = 2a_⋆` this is a further upper bound of `a_⋆`. -/
   star_le : εs ≤ c₀
   /-- The outer bonds of the localisation of `c₁` do not matter near `X`. -/
   tail_le : Cd * εs * Real.exp (-(δ * (C.M * C.R n) / 16)) ≤ labelMoveSize C P Kc C₂₄ rc
@@ -102,7 +95,12 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
 /-- **The centres of the body at a gauge field `U`, with that of `c₁`** (Core,
 `lem:wilson-configurations`, `def:chain-pair`): the chain is formed over `U`, with the data of the
 label in `X` at `U`, and the regular data of `c₁` are regular with the constant `ε_⋆`.  The latter
-is a part of the statement that `c₁` is defined at a pair over `U`. -/
+is a part of the statement that `c₁` is defined at a pair over `U`.
+
+The field `𝒵.chain.field₂`, whose averages are the data of `c₁` on the outer bonds of the
+localisation, is free.  So the centre may have any regular data of this form which agree with
+`𝖵^{(0)}[U]` on the inner bonds.  This is more general than the Core, whose regular data `𝖣₁^r` have
+the averages of the second configuration at vanishing forms there. -/
 structure IsWilsonPartCentreAt {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L)
     (Kd : BackgroundFieldNumbers) (c₉ B₈ ε εs : ℝ) (U : GField G C.size) : Prop
     extends h𝒳.IsWilsonCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε U where
@@ -159,20 +157,6 @@ structure AreWilsonPartMoves (t : ℝ) (U₀ U : Config N C.size)
       (ℓ.nearSize X t 2) A w (h𝒳.bodyConfig hL 𝔫 R s X 𝒵 U f H₁' H₂' H₃')
 
 variable {h𝒳 hL 𝔫 R s hX 𝒵 f}
-
-/-- Moves of a size are moves of a larger one. -/
-theorem HasWilsonMoves.mono {t t' : ℝ} {U : Config N C.size}
-    (h : h𝒳.HasWilsonMoves hL 𝔫 R s hX 𝒵 f t U) (ht : t ≤ t') :
-    h𝒳.HasWilsonMoves hL 𝔫 R s hX 𝒵 f t' U where
-  free_defined := h.free_defined
-  free := let ⟨H, w, h⟩ := h.free; ⟨H, w, h.mono subset_rfl fun _ _ ↦ ht⟩
-  full_defined := h.full_defined
-  full := let ⟨H, w, h⟩ := h.full; ⟨H, w, h.mono subset_rfl fun _ _ ↦ ht⟩
-  box_defined := h.box_defined
-  box := let ⟨H, w, h⟩ := h.box; ⟨H, w, h.mono subset_rfl fun _ _ ↦ ht⟩
-  label_defined := h.label_defined
-  label_data i hi := (h.label_data i hi).mono subset_rfl ht
-  label := let ⟨H, w, h⟩ := h.label; ⟨H, w, h.mono subset_rfl fun _ _ ↦ ht⟩
 
 /-- **Two pairs with the same centres** (Core, `lem:wilson-configurations`): if at `𝐔₀` and at `𝐔`
 the configurations are moves of the same centres, of the size `t ≤ 1/32`, then those at `𝐔` are
