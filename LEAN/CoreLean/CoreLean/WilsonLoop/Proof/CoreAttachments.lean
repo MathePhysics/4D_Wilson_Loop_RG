@@ -695,6 +695,8 @@ theorem coreAttachments : True := by
   -- the tests of a stage imply the earlier ones (prop:preparatory)
   have _ := @MinimiserConstants.exists_stageNewBackground
   have _ := @Label.IsSmallOld.StageNewBackground.cascadeFunction_eq_one
+  have _ := @Label.IsSmallOld.StageNewBackground.test_le
+  have _ := @Label.IsSmallOld.StageNewBackground.test_succ_le
   have _ := @MinimiserConstants.eventually_exists_isPreparatoryConstants
   have _ := @MinimiserConstants.IsPreparatoryConstants.exists_earlierTestsPass
   trivial

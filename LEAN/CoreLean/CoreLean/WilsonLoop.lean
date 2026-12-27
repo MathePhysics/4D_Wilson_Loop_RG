@@ -1621,6 +1621,7 @@ public import CoreLean.WilsonLoop.Core.StageChangeOfVariables
 public import CoreLean.WilsonLoop.Core.StageCoordinateSets
 public import CoreLean.WilsonLoop.Core.StageCoordinates
 public import CoreLean.WilsonLoop.Core.StageCovariance
+public import CoreLean.WilsonLoop.Core.StageCubeTests
 public import CoreLean.WilsonLoop.Core.StageCubes
 public import CoreLean.WilsonLoop.Core.StageData
 public import CoreLean.WilsonLoop.Core.StageGaugeAction
