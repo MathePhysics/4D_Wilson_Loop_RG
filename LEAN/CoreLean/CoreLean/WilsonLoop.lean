@@ -2765,6 +2765,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceCompression
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceHom
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TracePi
 public import CoreLean.WilsonLoop.ForMathlib.Logic.Equiv.Fin
+public import CoreLean.WilsonLoop.ForMathlib.Logic.Function.Chain
 public import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
 public import CoreLean.WilsonLoop.ForMathlib.Logic.Relation
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.BorelGraph

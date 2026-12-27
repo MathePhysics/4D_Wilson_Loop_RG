@@ -182,8 +182,9 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData ù
   -- The stages compose: a chain of changes of variables, each a change of variables of some of
   -- finitely many variables, measurable in the others (the fixed fields of the stage).
   have _ := @MeasureTheory.Measure.isChangeOfVariables_chain_of_standardBorel.{0}
-  have _ := @MeasureTheory.Measure.isChangeOfVariables_piFinsetUnionSkew.{0, 0}
-  have _ := @Set.injOn_piFinsetUnionSkew.{0, 0}
+  have _ := @MeasureTheory.Measure.isChangeOfVariables_piFinsetUnionSkew_of_standardBorel.{0, 0}
+  have _ := @Function.injOn_piFinsetUnionSkew.{0, 0}
+  have _ := @Measurable.piecewise_of_restrict.{0, 0}
   have _ := @MeasureTheory.Measure.IsChangeOfVariables.piecewise.{0, 0}
   have _ := @MeasurableSet.image_prodMk_of_injOn.{0, 0, 0}
   have _ := @MinimiserConstants.IsStageNumbers.measurable_stageMap_comp.{0}

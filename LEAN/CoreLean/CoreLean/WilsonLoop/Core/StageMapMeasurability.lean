@@ -66,8 +66,10 @@ variable {G : GaugeGroup N} {hG : G.LieInput} {m : ℕ} {r : ℝ} {L : ℕ} [NeZ
 
 /-- **`Ψ(V, B̃)` is Borel along a Borel family of points of the domain of the coordinates** (Core,
 `thm:fluctuation-coordinates`(iii)): `Ψ` is continuous on the domain
-(`continuousOn_fluctCoord_prod`).  A sibling of `measurable_glue_fluctCoord_comp` and
-`measurable_fluctJacobian_comp`, next to which it belongs. -/
+(`continuousOn_fluctCoord_prod`). -/
+-- A sibling of `measurable_glue_fluctCoord_comp` and `measurable_fluctJacobian_comp`, next to which
+-- it belongs (`Core/FluctuationJacobianMeasurability.lean`); it is here because that file has many
+-- modules downstream.
 theorem measurable_fluctCoord_comp (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L) (hV : Measurable V)
     (hB : Measurable B) (hVB : ∀ x, (V x, B x) ∈ fluctChartDomain hG r S a₈) :

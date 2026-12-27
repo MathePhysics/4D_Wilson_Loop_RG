@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.PiFinsetUnion
+public import CoreLean.WilsonLoop.ForMathlib.Logic.Function.Chain
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariables
 
 /-!
@@ -23,11 +24,12 @@ of `P` (`isChangeOfVariables_piFinsetUnionSkew`).
 
 ## Main definitions
 
-* `MeasureTheory.Measure.chainDomain`: the points whose images pass through the domains.
-* `MeasureTheory.Measure.piFinsetUnionSplit`: the variables indexed by `A = P ∪ I` as the pair of
-  those of `P` and those of `I`.
-* `MeasureTheory.Measure.piFinsetUnionSkew`: the variables of `I` replaced by those of `O`, as a
-  function of the variables of `P ∪ I`.
+* `MeasurableEquiv.piFinsetUnionSplit`: the variables indexed by `A = P ∪ I` as the pair of
+  those of `P` and those of `I` (`Equiv.piFinsetUnionSplit`).
+
+The maps of the chains (`Function.chainComp`, `Function.chainDomain`) and of the steps
+(`Function.piFinsetUnionSkew`) are in `ForMathlib/Logic/Function/Chain.lean` and
+`ForMathlib/Data/Finset/PiFinsetUnion.lean`.
 
 ## Main statements
 
@@ -40,9 +42,12 @@ of `P` (`isChangeOfVariables_piFinsetUnionSkew`).
   measurably; so a map which is only measurable on its domain is a step of a chain.
 * `MeasureTheory.Measure.isChangeOfVariables_chain`: a chain of changes of variables;
   `isChangeOfVariables_chain_of_standardBorel`: with the images measurable by Lusin–Souslin.
-* `MeasureTheory.Measure.isChangeOfVariables_piFinsetUnionSkew`, `Set.injOn_piFinsetUnionSkew`: a
-  change of variables of some of finitely many variables, measurable in the others, which are its
-  parameter.
+* `MeasureTheory.Measure.isChangeOfVariables_piFinsetUnionSkew`: a change of variables of some of
+  finitely many variables, measurable in the others, which are its parameter;
+  `isChangeOfVariables_piFinsetUnionSkew_of_standardBorel`: with the image measurable by
+  Lusin–Souslin.
+* `measurable_chain`, `measurableSet_chainDomain`, `measurable_piFinsetUnionSkew`,
+  `MeasureTheory.measurePreserving_piFinsetUnionSplit`: measurability.
 * `MeasurableSet.image_prodMk_of_injOn`: the image of a Borel set under `(p, x) ↦ (p, ψ p x)` with
   injective `ψ p` is Borel (Lusin–Souslin), the measurability which
   `isChangeOfVariables_piFinsetUnionSkew` asks for.
@@ -53,7 +58,7 @@ Mathlib candidate, next to `Mathlib/MeasureTheory/Measure/ChangeOfVariables.lean
 
 @[expose] public section
 
-open Function Set
+open Function MeasureTheory Set
 
 open scoped ENNReal
 
@@ -90,6 +95,32 @@ theorem IsChangeOfVariables.piecewise {D : Set α} [DecidablePred (· ∈ D)] (h
 
 end Restrict
 
+end MeasureTheory.Measure
+
+/-- **A map measurable on a measurable set, continued by a measurable map, is measurable.** -/
+theorem Measurable.piecewise_of_restrict {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    {f g : α → β} {D : Set α} [DecidablePred (· ∈ D)] (hD : MeasurableSet D)
+    (hf : Measurable (D.domRestrict f)) (hg : Measurable g) : Measurable (D.piecewise f g) :=
+  measurable_of_restrict_of_restrict_compl hD (by rwa [Set.domRestrict_piecewise])
+    (by rw [Set.domRestrict_piecewise_compl]; exact hg.comp measurable_subtype_coe)
+
+/-- **The graph map of a family of injective maps has Borel images** (Lusin–Souslin): if
+`(p, x) ↦ ψ p x` is Borel and each `ψ p` is injective on the section of a Borel set `D` at `p`, then
+the image of `D` under `(p, x) ↦ (p, ψ p x)` is Borel, for a standard Borel source. -/
+theorem MeasurableSet.image_prodMk_of_injOn {α γ δ : Type*} [MeasurableSpace α]
+    [MeasurableSpace γ] [MeasurableSpace δ] [StandardBorelSpace (α × γ)]
+    [MeasurableSpace.CountablySeparated (α × δ)] {ψ : α → γ → δ} {D : Set (α × γ)}
+    (hD : MeasurableSet D) (hψ : Measurable (Function.uncurry ψ))
+    (hinj : ∀ p, Set.InjOn (ψ p) (Prod.mk p ⁻¹' D)) :
+    MeasurableSet ((fun q ↦ (q.1, ψ q.1 q.2)) '' D) :=
+  hD.image_of_measurable_injOn (measurable_fst.prodMk hψ) fun q hq q' hq' h ↦ by
+    obtain ⟨h₁, h₂⟩ := Prod.mk.inj h
+    obtain ⟨p, x⟩ := q
+    obtain ⟨p', x'⟩ := q'
+    dsimp only at h₁ h₂
+    subst h₁
+    rw [hinj p hq hq' h₂]
+
 /-! ### Chains -/
 
 section Chain
@@ -97,27 +128,6 @@ section Chain
 variable {X : ℕ → Type*} [∀ m, MeasurableSpace (X m)] {N : ℕ} {π : ∀ m, Measure (X m)}
   {f : ∀ m, X (m + 1) → X m} {d : ∀ m, X (m + 1) → ℝ≥0∞} {D : ∀ m, Set (X (m + 1))}
   {Φ : ∀ m, X N → X m}
-
-omit [∀ m, MeasurableSpace (X m)] in
-/-- **The domain of a chain from `m`**: the points `x` with `Φ (k + 1) x ∈ D k` for `m ≤ k < N`,
-whose images pass through the domains of the steps `m, …, N - 1`. -/
-def chainDomain (Φ : ∀ m, X N → X m) (D : ∀ m, Set (X (m + 1))) (m : ℕ) : Set (X N) :=
-  {x | ∀ k ∈ Finset.Ico m N, Φ (k + 1) x ∈ D k}
-
-omit [∀ m, MeasurableSpace (X m)] in
-@[simp]
-theorem chainDomain_self : chainDomain Φ D N = univ := by
-  simp [chainDomain]
-
-omit [∀ m, MeasurableSpace (X m)] in
-theorem chainDomain_of_lt {m : ℕ} (hm : m < N) :
-    chainDomain Φ D m = Φ (m + 1) ⁻¹' D m ∩ chainDomain Φ D (m + 1) := by
-  ext x
-  simp only [chainDomain, mem_ofPred_eq, mem_inter_iff, mem_preimage, Finset.mem_Ico]
-  refine ⟨fun h ↦ ⟨h m ⟨le_rfl, hm⟩, fun k hk ↦ h k ⟨by omega, hk.2⟩⟩, fun h k hk ↦ ?_⟩
-  rcases hk.1.eq_or_lt with rfl | hlt
-  · exact h.1
-  · exact h.2 k ⟨hlt, hk.2⟩
 
 /-- The composites of a chain of measurable maps are measurable. -/
 theorem measurable_chain (hΦN : Φ N = id) (hΦ : ∀ m < N, Φ m = f m ∘ Φ (m + 1))
@@ -134,17 +144,7 @@ theorem measurableSet_chainDomain (hΦN : Φ N = id) (hΦ : ∀ m < N, Φ m = f 
   exact Finset.measurableSet_biInter _ fun k hk ↦
     measurable_chain hΦN hΦ hf (Finset.mem_Ico.1 hk).2 (hD k (Finset.mem_Ico.1 hk).2)
 
-omit [∀ m, MeasurableSpace (X m)] in
-/-- **A chain of injective maps is injective** on its domain. -/
-theorem injOn_chain (hΦN : Φ N = id) (hΦ : ∀ m < N, Φ m = f m ∘ Φ (m + 1))
-    (hinj : ∀ m < N, InjOn (f m) (D m)) {m : ℕ} (hm : m ≤ N) :
-    InjOn (Φ m) (chainDomain Φ D m) := by
-  induction hm using Nat.decreasingInduction with
-  | self => rw [hΦN]; exact injective_id.injOn
-  | of_succ m hmN ih =>
-    rw [chainDomain_of_lt hmN, hΦ m hmN]
-    intro x hx y hy h
-    exact ih hx.2 hy.2 (hinj m hmN hx.1 hy.1 h)
+namespace MeasureTheory.Measure
 
 /-- **A chain of changes of variables** (Core, `lem:stage-coordinates`(iii) at the successive
 stages): let `f m : X (m + 1) → X m`, `m < N`, carry `π (m + 1)` on `D m` with the density `d m` to
@@ -207,125 +207,66 @@ theorem isChangeOfVariables_chain_of_standardBorel [∀ m, SFinite (π m)]
     (measurableSet_chainDomain hΦN hΦ hf hD k).image_of_measurable_injOn
       (measurable_chain hΦN hΦ hf hk) (injOn_chain hΦN hΦ hinj hk)) hm
 
-end Chain
-
 end MeasureTheory.Measure
 
-/-- **A map measurable on a measurable set, continued by a measurable map, is measurable.** -/
-theorem Measurable.piecewise_of_restrict {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
-    {f g : α → β} {D : Set α} [DecidablePred (· ∈ D)] (hD : MeasurableSet D)
-    (hf : Measurable (D.domRestrict f)) (hg : Measurable g) : Measurable (D.piecewise f g) :=
-  measurable_of_restrict_of_restrict_compl hD (by rwa [Set.domRestrict_piecewise])
-    (by rw [Set.domRestrict_piecewise_compl]; exact hg.comp measurable_subtype_coe)
-
-/-- **The graph map of a family of injective maps has Borel images** (Lusin–Souslin): if
-`(p, x) ↦ ψ p x` is Borel and each `ψ p` is injective on the section of a Borel set `D` at `p`, then
-the image of `D` under `(p, x) ↦ (p, ψ p x)` is Borel, for a standard Borel source. -/
-theorem MeasurableSet.image_prodMk_of_injOn {α γ δ : Type*} [MeasurableSpace α]
-    [MeasurableSpace γ] [MeasurableSpace δ] [StandardBorelSpace (α × γ)]
-    [MeasurableSpace.CountablySeparated (α × δ)] {ψ : α → γ → δ} {D : Set (α × γ)}
-    (hD : MeasurableSet D) (hψ : Measurable (Function.uncurry ψ))
-    (hinj : ∀ p, Set.InjOn (ψ p) (Prod.mk p ⁻¹' D)) :
-    MeasurableSet ((fun q ↦ (q.1, ψ q.1 q.2)) '' D) :=
-  hD.image_of_measurable_injOn (measurable_fst.prodMk hψ) fun q hq q' hq' h ↦ by
-    obtain ⟨h₁, h₂⟩ := Prod.mk.inj h
-    obtain ⟨p, x⟩ := q
-    obtain ⟨p', x'⟩ := q'
-    dsimp only at h₁ h₂
-    subst h₁
-    rw [hinj p hq hq' h₂]
+end Chain
 
 /-! ### A step on finitely many variables -/
 
-namespace MeasureTheory.Measure
+section Step
+
+open Equiv
 
 variable {ι : Type*} [DecidableEq ι] {α : ι → Type*} [∀ i, MeasurableSpace (α i)]
   {A A' P I O : Finset ι}
 
-/-- **The variables indexed by `A = P ∪ I` as the pair of those of `P` and those of `I`**, for
-disjoint `P` and `I`: `(MeasurableEquiv.piFinsetUnion α hPI).symm` along `A = P ∪ I`
-(`piFinsetUnionSplit_eq`). -/
-def piFinsetUnionSplit (hA : A = P ∪ I) (hPI : Disjoint P I) :
+/-- **A function on `A = P ∪ I` as the pair of its restrictions to `P` and to `I`**
+(`Equiv.piFinsetUnionSplit`), as a measurable equivalence. -/
+def MeasurableEquiv.piFinsetUnionSplit (hA : A = P ∪ I) (hPI : Disjoint P I) :
     ((i : ↥A) → α i) ≃ᵐ ((i : ↥P) → α i) × ((i : ↥I) → α i) where
-  toFun v := (Finset.restrict₂ (Finset.subset_union_left.trans hA.ge) v,
-    Finset.restrict₂ (Finset.subset_union_right.trans hA.ge) v)
-  invFun q i := if h : (i : ι) ∈ P then q.1 ⟨i.1, h⟩ else
-    q.2 ⟨i.1, (Finset.mem_union.1 (hA.le i.2)).resolve_left h⟩
-  left_inv v := by
-    funext i
-    by_cases h : i.1 ∈ P <;> simp [h, Finset.restrict₂]
-  right_inv q := by
-    refine Prod.ext (funext fun i ↦ ?_) (funext fun i ↦ ?_)
-    · simp [Finset.restrict₂, i.2]
-    · simp [Finset.restrict₂, Finset.disjoint_right.1 hPI i.2]
+  toEquiv := Equiv.piFinsetUnionSplit hA hPI
   measurable_toFun :=
     (Finset.measurable_restrict₂ _).prodMk (Finset.measurable_restrict₂ _)
   measurable_invFun := by
     refine measurable_pi_iff.2 fun i ↦ ?_
     by_cases h : i.1 ∈ P
-    · simp only [Equiv.coe_fn_symm_mk, h, ↓reduceDIte]
+    · simp only [Equiv.piFinsetUnionSplit, Equiv.coe_fn_symm_mk, h, ↓reduceDIte]
       exact (measurable_pi_apply _).comp measurable_fst
-    · simp only [Equiv.coe_fn_symm_mk, h, ↓reduceDIte]
+    · simp only [Equiv.piFinsetUnionSplit, Equiv.coe_fn_symm_mk, h, ↓reduceDIte]
       exact (measurable_pi_apply _).comp measurable_snd
 
-theorem piFinsetUnionSplit_apply (hA : A = P ∪ I) (hPI : Disjoint P I) (v : (i : ↥A) → α i) :
-    piFinsetUnionSplit hA hPI v = (Finset.restrict₂ (Finset.subset_union_left.trans hA.ge) v,
-      Finset.restrict₂ (Finset.subset_union_right.trans hA.ge) v) :=
+@[simp]
+theorem MeasurableEquiv.coe_piFinsetUnionSplit (hA : A = P ∪ I) (hPI : Disjoint P I) :
+    ⇑(MeasurableEquiv.piFinsetUnionSplit (α := α) hA hPI) = Equiv.piFinsetUnionSplit hA hPI :=
   rfl
 
-theorem piFinsetUnionSplit_symm_apply_of_mem_left (hA : A = P ∪ I) (hPI : Disjoint P I)
-    (q : ((i : ↥P) → α i) × ((i : ↥I) → α i)) {i : ι} (hi : i ∈ P) (hiA : i ∈ A) :
-    (piFinsetUnionSplit hA hPI).symm q ⟨i, hiA⟩ = q.1 ⟨i, hi⟩ :=
-  dite_eq_left hi
-
-theorem piFinsetUnionSplit_symm_apply_of_mem_right (hA : A = P ∪ I) (hPI : Disjoint P I)
-    (q : ((i : ↥P) → α i) × ((i : ↥I) → α i)) {i : ι} (hi : i ∈ I) (hiA : i ∈ A) :
-    (piFinsetUnionSplit hA hPI).symm q ⟨i, hiA⟩ = q.2 ⟨i, hi⟩ :=
-  dite_eq_right (Finset.disjoint_right.1 hPI hi)
-
-theorem piFinsetUnionSplit_eq (hPI : Disjoint P I) :
-    (piFinsetUnionSplit rfl hPI : ((i : ↥(P ∪ I)) → α i) ≃ᵐ _) =
-      (MeasurableEquiv.piFinsetUnion α hPI).symm := by
-  refine MeasurableEquiv.ext (funext fun v ↦ ?_)
-  exact (Equiv.piFinsetUnion_symm_apply α hPI v).symm
+@[simp]
+theorem MeasurableEquiv.coe_piFinsetUnionSplit_symm (hA : A = P ∪ I) (hPI : Disjoint P I) :
+    ⇑(MeasurableEquiv.piFinsetUnionSplit (α := α) hA hPI).symm =
+      (Equiv.piFinsetUnionSplit hA hPI).symm :=
+  rfl
 
 /-- **The split of the variables preserves the product measures.** -/
-theorem measurePreserving_piFinsetUnionSplit (ν : ∀ i, Measure (α i)) [∀ i, SigmaFinite (ν i)]
-    (hA : A = P ∪ I) (hPI : Disjoint P I) :
-    MeasurePreserving (piFinsetUnionSplit hA hPI) (Measure.pi fun i : ↥A ↦ ν i)
+theorem MeasureTheory.measurePreserving_piFinsetUnionSplit (ν : ∀ i, Measure (α i))
+    [∀ i, SigmaFinite (ν i)] (hA : A = P ∪ I) (hPI : Disjoint P I) :
+    MeasurePreserving (MeasurableEquiv.piFinsetUnionSplit hA hPI) (Measure.pi fun i : ↥A ↦ ν i)
       ((Measure.pi fun i : ↥P ↦ ν i).prod (Measure.pi fun i : ↥I ↦ ν i)) := by
   subst hA
-  rw [piFinsetUnionSplit_eq]
+  have h : (MeasurableEquiv.piFinsetUnionSplit rfl hPI : ((i : ↥(P ∪ I)) → α i) ≃ᵐ _) =
+      (MeasurableEquiv.piFinsetUnion α hPI).symm :=
+    MeasurableEquiv.ext (funext fun v ↦ (Equiv.piFinsetUnion_symm_apply α hPI v).symm)
+  rw [h]
   exact (measurePreserving_piFinsetUnion hPI ν).symm _
-
-/-- **Some of finitely many variables replaced by others**: the variables indexed by `A = P ∪ I`
-become those indexed by `A' = P ∪ O`; those of `P` are kept, and those of `O` are `ψ p x`, `p` and
-`x` the values of those of `P` and of `I`.  It is the map of a step of a chain on finitely many
-variables (`isChangeOfVariables_piFinsetUnionSkew`). -/
-def piFinsetUnionSkew (hA : A = P ∪ I) (hA' : A' = P ∪ O) (hPI : Disjoint P I)
-    (hPO : Disjoint P O) (ψ : ((i : ↥P) → α i) → ((i : ↥I) → α i) → (i : ↥O) → α i) :
-    ((i : ↥A) → α i) → (i : ↥A') → α i :=
-  (piFinsetUnionSplit hA' hPO).symm ∘ (fun q ↦ (q.1, ψ q.1 q.2)) ∘ piFinsetUnionSplit hA hPI
 
 variable {hA : A = P ∪ I} {hA' : A' = P ∪ O} {hPI : Disjoint P I} {hPO : Disjoint P O}
   {ψ : ((i : ↥P) → α i) → ((i : ↥I) → α i) → (i : ↥O) → α i}
 
-theorem piFinsetUnionSkew_apply_of_mem_left (v : (i : ↥A) → α i) {i : ι} (hi : i ∈ P)
-    (hiA : i ∈ A) (hiA' : i ∈ A') :
-    piFinsetUnionSkew hA hA' hPI hPO ψ v ⟨i, hiA'⟩ = v ⟨i, hiA⟩ :=
-  piFinsetUnionSplit_symm_apply_of_mem_left _ _ _ hi _
-
-theorem piFinsetUnionSkew_apply_of_mem_right (v : (i : ↥A) → α i) {i : ι} (hi : i ∈ O)
-    (hiA' : i ∈ A') :
-    piFinsetUnionSkew hA hA' hPI hPO ψ v ⟨i, hiA'⟩ =
-      ψ (Finset.restrict₂ (Finset.subset_union_left.trans hA.ge) v)
-        (Finset.restrict₂ (Finset.subset_union_right.trans hA.ge) v) ⟨i, hi⟩ :=
-  piFinsetUnionSplit_symm_apply_of_mem_right _ _ _ hi _
-
 theorem measurable_piFinsetUnionSkew (hψ : Measurable (uncurry ψ)) :
     Measurable (piFinsetUnionSkew hA hA' hPI hPO ψ) :=
-  (piFinsetUnionSplit hA' hPO).symm.measurable.comp
-    ((measurable_fst.prodMk hψ).comp (piFinsetUnionSplit hA hPI).measurable)
+  (MeasurableEquiv.piFinsetUnionSplit hA' hPO).symm.measurable.comp
+    ((measurable_fst.prodMk hψ).comp (MeasurableEquiv.piFinsetUnionSplit hA hPI).measurable)
+
+namespace MeasureTheory.Measure
 
 /-- **A change of variables of some of finitely many variables, measurable in the others**: the
 variables indexed by `A = P ∪ I` with the product measure of the `ν i`; `piFinsetUnionSkew` keeps
@@ -348,8 +289,9 @@ theorem isChangeOfVariables_piFinsetUnionSkew (ν : ∀ i, Measure (α i)) [∀ 
       (uncurry d ∘ piFinsetUnionSplit hA hPI)
       ((Measure.pi fun i : ↥A' ↦ ν i).restrict
         (piFinsetUnionSkew hA hA' hPI hPO ψ '' (piFinsetUnionSplit hA hPI ⁻¹' D))) := by
-  set e := piFinsetUnionSplit (α := α) hA hPI
-  set e' := piFinsetUnionSplit (α := α) hA' hPO
+  simp only [← MeasurableEquiv.coe_piFinsetUnionSplit]
+  set e := MeasurableEquiv.piFinsetUnionSplit (α := α) hA hPI
+  set e' := MeasurableEquiv.piFinsetUnionSplit (α := α) hA' hPO
   set S : ((i : ↥P) → α i) × ((i : ↥I) → α i) → ((i : ↥P) → α i) × ((i : ↥O) → α i) :=
     fun q ↦ (q.1, ψ q.1 q.2)
   -- the skew map, with the parameter `p`
@@ -383,23 +325,27 @@ theorem isChangeOfVariables_piFinsetUnionSkew (ν : ∀ i, Measure (α i)) [∀ 
   exact (h3.isChangeOfVariables.comp h2 (hd.comp e.measurable).aemeasurable
     aemeasurable_const).congr_density (ae_of_all _ fun v ↦ mul_one _)
 
+/-- **A change of variables of some of finitely many variables of standard Borel spaces**
+(`isChangeOfVariables_piFinsetUnionSkew`): the image of the domain under `(p, x) ↦ (p, ψ p x)` is
+Borel by the Lusin–Souslin theorem (`MeasurableSet.image_prodMk_of_injOn`), the maps `ψ p` being
+injective on the sections of the domain. -/
+theorem isChangeOfVariables_piFinsetUnionSkew_of_standardBorel (ν : ∀ i, Measure (α i))
+    [∀ i, SigmaFinite (ν i)] [StandardBorelSpace (((i : ↥P) → α i) × ((i : ↥I) → α i))]
+    [MeasurableSpace.CountablySeparated (((i : ↥P) → α i) × ((i : ↥O) → α i))]
+    {d : ((i : ↥P) → α i) → ((i : ↥I) → α i) → ℝ≥0∞}
+    {D : Set (((i : ↥P) → α i) × ((i : ↥I) → α i))}
+    (hψ : Measurable (uncurry ψ)) (hd : Measurable (uncurry d)) (hD : MeasurableSet D)
+    (hinj : ∀ p, InjOn (ψ p) (Prod.mk p ⁻¹' D))
+    (hcov : ∀ᵐ p ∂(Measure.pi fun i : ↥P ↦ ν i), IsChangeOfVariables (ψ p)
+      ((Measure.pi fun i : ↥I ↦ ν i).restrict (Prod.mk p ⁻¹' D)) (d p)
+      ((Measure.pi fun i : ↥O ↦ ν i).restrict (ψ p '' (Prod.mk p ⁻¹' D)))) :
+    IsChangeOfVariables (piFinsetUnionSkew hA hA' hPI hPO ψ)
+      ((Measure.pi fun i : ↥A ↦ ν i).restrict (piFinsetUnionSplit hA hPI ⁻¹' D))
+      (uncurry d ∘ piFinsetUnionSplit hA hPI)
+      ((Measure.pi fun i : ↥A' ↦ ν i).restrict
+        (piFinsetUnionSkew hA hA' hPI hPO ψ '' (piFinsetUnionSplit hA hPI ⁻¹' D))) :=
+  isChangeOfVariables_piFinsetUnionSkew ν hψ hd hD (hD.image_prodMk_of_injOn hψ hinj) hcov
+
 end MeasureTheory.Measure
 
-open MeasureTheory.Measure in
-/-- **The map of `isChangeOfVariables_piFinsetUnionSkew` is injective on its domain** if the maps
-`ψ p` are injective on the sections of the domain. -/
-theorem Set.injOn_piFinsetUnionSkew {ι : Type*} [DecidableEq ι] {α : ι → Type*}
-    [∀ i, MeasurableSpace (α i)] {A A' P I O : Finset ι} {hA : A = P ∪ I} {hA' : A' = P ∪ O}
-    {hPI : Disjoint P I} {hPO : Disjoint P O}
-    {ψ : ((i : ↥P) → α i) → ((i : ↥I) → α i) → (i : ↥O) → α i}
-    {D : Set (((i : ↥P) → α i) × ((i : ↥I) → α i))} (hinj : ∀ p, InjOn (ψ p) (Prod.mk p ⁻¹' D)) :
-    InjOn (piFinsetUnionSkew hA hA' hPI hPO ψ) (piFinsetUnionSplit hA hPI ⁻¹' D) := by
-  intro v hv w hw h
-  have h' := congrArg (piFinsetUnionSplit hA' hPO) h
-  simp only [piFinsetUnionSkew, Function.comp_apply, MeasurableEquiv.apply_symm_apply,
-    Prod.mk.injEq] at h'
-  refine (piFinsetUnionSplit hA hPI).injective (Prod.ext h'.1 ?_)
-  have hv' : (piFinsetUnionSplit hA hPI v).2 ∈ Prod.mk (piFinsetUnionSplit hA hPI v).1 ⁻¹' D := hv
-  have hw' : (piFinsetUnionSplit hA hPI w).2 ∈ Prod.mk (piFinsetUnionSplit hA hPI v).1 ⁻¹' D := by
-    rw [mem_preimage, h'.1]; exact hw
-  exact hinj _ hv' hw' (by rw [h'.2, h'.1])
+end Step
