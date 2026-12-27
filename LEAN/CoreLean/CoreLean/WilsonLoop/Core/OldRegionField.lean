@@ -57,8 +57,9 @@ layer `j`, a path to these bonds crosses the layers `j < i < h`, and then the la
   they are `e^{iB}D_h` (`exists_isRegularData_expMul`), so that the class is not made smaller.  The
   theorems have `2 B₃ a ≤ a₀`, so that the configurations of the class `𝔘(2 B₃ a_⋆)`, which the last
   sentence of the lemma uses, belong to `𝔘(a₀)`.
-* **Not here (debt):** the last sentence of the lemma, that the configurations `c^{(m)}_X[U]` of
-  `def:label-data` have the three properties; `def:label-data` is not in Lean.
+* **The last sentence of the lemma**, that the configurations `c^{(m)}_X[U]` of `def:label-data`
+  have the three properties, is in `Core/OldRegionStages.lean`
+  (`HasSupportMovedMinimiser.exists_isOldRegionConfig_realLabelConfig`).
 * The constants.  The Core has `‖B‖ ≤ 4 C_d L² B₃ a_⋆` and
   `ω_o = 64 B₆ c₁(½, δ₂) C_d L² B₃ a_⋆ e^{-½δ₂(LMR_{h+1}-2)}`.  Here `‖B‖ ≤ β` for any `β` below a
   threshold, and `ω_o = C β e^{-½δ₂ LMR_{h+1}}`, with the rate `δ₂` of numbers `Q` at which
@@ -596,7 +597,8 @@ actions in `W_h` differ from those of `U_{h,1/2}` by the bounds of `eq:old-regio
 the weight `1`.
 
 The last sentence of the lemma, that the configurations `c^{(m)}_X[U]` of the label have the
-properties `Label.IsOldRegionConfig`, is a debt: `def:label-data` is not in Lean. -/
+properties `Label.IsOldRegionConfig`, is
+`HasSupportMovedMinimiser.exists_isOldRegionConfig_realLabelConfig`. -/
 theorem IsMinimalOrbit.exists_oldRegionAction [ConnectedSpace G.carrier]
     (hK : K.IsMinimalOrbit hr hG) {Q : ComparisonConstants}
     (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :

@@ -1417,6 +1417,7 @@ public import CoreLean.WilsonLoop.Core.OldOperationMarks
 public import CoreLean.WilsonLoop.Core.OldRegionAction
 public import CoreLean.WilsonLoop.Core.OldRegionField
 public import CoreLean.WilsonLoop.Core.OldRegionFields
+public import CoreLean.WilsonLoop.Core.OldRegionStages
 public import CoreLean.WilsonLoop.Core.OldTermData
 public import CoreLean.WilsonLoop.Core.OldTermSum
 public import CoreLean.WilsonLoop.Core.OldTests

@@ -223,6 +223,9 @@ theorem coreAttachments : True := by
   -- lem:old-region-configuration: the configurations of a term in the old region
   -- (eq:old-region-field), and the action there (eq:old-region-action)
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_oldRegionAction
+  -- the last sentence of the lemma: the configurations `c^{(m)}_X` of `def:label-data`
+  have _ := @HasSupportMovedMinimiser.exists_isOldRegionConfig_realLabelConfig
+  have _ := @HasSupportMovedMinimiser.exists_oldRegionAction_realLabelConfig
   -- numbers of lem:old-tests and prop:comparison at the rate of thm:background-field, for all
   -- numbers of thm:minimiser at once (the Core's single rate δ₂; for lem:join-plaquettes).  The
   -- construction meets the Core's single rate as an inequality: it chooses a rate `δ₂` after the
