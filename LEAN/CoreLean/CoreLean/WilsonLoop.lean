@@ -2795,6 +2795,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.MeanInequalities
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ClosedSubgroup.Exponential
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ClosedSubgroup.LieAlgebra
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ExpUnit
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ExponentialFinsupp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.OneParameterGroup
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.Spectrum
