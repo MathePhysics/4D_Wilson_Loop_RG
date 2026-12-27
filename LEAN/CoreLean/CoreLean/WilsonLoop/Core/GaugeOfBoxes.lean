@@ -16,12 +16,16 @@ lattice which brings the field of the label into this gauge and does not change 
 components are disjoint, and `v_X` is trivial off the box `Λ_X`; here the `v_X` are joined to one
 transformation `v`, and what `v` does to the two backgrounds of the chain is computed.
 
+## Main definitions
+
+* `CoreLean.WilsonLoop.Label.RChoice.IsGaugeOfBoxes`: the transformation `v`, trivial off `Λ_𝒳` and
+  on `𝒲₁`, and in every treated component constant on the blocks of `𝐁^{(N)}`, with the same `Π^Θ_X`
+  at `V^v` as at `V` and with the hypotheses of `lem:label-data-background` at `V^v`.
+
 ## Main statements
 
-* `CoreLean.WilsonLoop.MinimiserConstants.IsStageFieldConstant.exists_gauge_boxes`: the
-  transformation `v`, trivial off `Λ_𝒳` and on `𝒲₁`, and in every treated component constant on the
-  blocks of `𝐁^{(N)}`, with the same `Π^Θ_X` at `V^v` as at `V` and with the hypotheses of
-  `lem:label-data-background` at `V^v`.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsStageFieldConstant.exists_gauge_boxes`: there is a
+  transformation into the gauge of the boxes, for one isometry `R X` in every treated component.
 * `CoreLean.WilsonLoop.Label.RChoice.chainNewMember_gauge`: the new background `U_n` does not see a
   gauge transformation of the data of the term which is trivial off `𝒵`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.chainBoxMember_gauge`: nor does the member `U_{n,Λ}` see
@@ -297,6 +301,63 @@ theorem LabelDataHyp.gauge_congr {A : (j : ℕ) → Form1 N (C.cellNum j)}
 
 end IsSmallOld
 
+/-- **The gauge of the boxes** (Core, `def:box-fluctuation`(iv), the proofs of `prop:chain-regular`
+and of `prop:last-tests`, "The gauge"): the gauge transformation `v` of the fine lattice brings the
+field `V` of the label into the gauge of `def:box-fluctuation`(iv) in every treated component `X`,
+for an isometry `R X`, a centre `z X` of the box at a pair and outer variables `Θ X` of each, and it
+does not change the factors `Π^Θ_X`.  The new background `U_n` is the same for the data `V''^v` as
+for `V''` (`Label.RChoice.chainNewMember_gauge`), and the background of the label for `V^v` is a
+gauge transform of that for `V` (`Label.backgroundField_gauge`). -/
+structure RChoice.IsGaugeOfBoxes [NeZero N] [CompactSpace G.carrier] {P : ROperationParams}
+    {ρ : ℓ.RChoice} (hρ : ρ.TreatsSmallOld P.toOperationParams) (hL : 28 ≤ C.L)
+    (𝔫 : StageNumbers C G) (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
+    (z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G) (V : Data G C.toScales)
+    (Θ : Finset (C.pi n ℓ.ord_le).Idx → (j : ℕ) → Form1 N (C.cellNum j))
+    (v : Site C.size → G.carrier) : Prop where
+  /-- `v = 1` off the boxes `Λ_𝒳`. -/
+  eq_one_of_notMem : ∀ x ∉ ℓ.treatedBoxRegion P.toOperationParams ρ.treated, v x = 1
+  /-- `v = 1` on `𝒲₁`. -/
+  eq_one_of_mem : ∀ x ∈ ℓ.chainNbhd P.toOperationParams ρ.treated 1, v x = 1
+  /-- `v` is constant on the blocks of the determining set `𝐁^{(N)}` of `X`
+  (`DomainSeq.cellGauge`). -/
+  cellGauge_eq : ∀ X (hX : X ∈ ρ.treated), ∀ x ∈ (C.pi n ℓ.ord_le).unionSites X,
+    ((hρ X hX).stageSeq hL P.depth).cellGauge v x = v x
+  /-- `Π^Θ_X` is the same at `V^v` as at `V`, also at outer variables with the same norms, as those
+  transformed by `v`. -/
+  operationGaugeProduct_eq : ∀ X (hX : X ∈ ρ.treated), ∀ A : (j : ℕ) → Form1 N (C.cellNum j),
+    (∀ j μ y, ‖A j μ y‖ = ‖Θ X j μ y‖) →
+      (hρ X hX).operationGaugeProduct hL 𝔫 (R X) s (V.gauge v) A =
+        (hρ X hX).operationGaugeProduct hL 𝔫 (R X) s V (Θ X)
+  /-- `V^v` has its data `V^{(N)}` in the gauge of `def:box-fluctuation`(iv): they are the reference
+  data `V₀` on the tree `T^r_0`, at every configuration `Vn = M^n(U_n)` which is `V^{(N)}` on the
+  bonds of `T^{(n)}` in `X` with no end in `Λ_X`. -/
+  stageData_eq : ∀ X ∈ ρ.treated, ∀ Vn : Config N (C.cellNum n),
+    (∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X), Vn b.1 b.2 =
+        ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth n b.1 b.2) →
+    ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.boxTree P.toOperationParams X (R X) i hi,
+      ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr (V.gauge v) P.depth i b.1 b.2 =
+        ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) Vn i b.1 b.2
+  /-- The field `B'` of `V^v` is smaller than `δ'_n` on `𝐁_0`, at these configurations. -/
+  norm_bondRows_lt : ∀ X (hX : X ∈ ρ.treated), ∀ Vn : Config N (C.cellNum n),
+    (∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X), Vn b.1 b.2 =
+        ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth n b.1 b.2) →
+    ∀ i (hi : i ≤ C.k), ∀ b ∈ (hρ X hX).boxBonds hL i hi,
+      ‖(ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr
+        (V.gauge v) P.depth).toComplex.bondRows (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) Vn)
+          i b‖ < P.δ' n
+  /-- `V^v` and `F^v` satisfy the hypotheses `LabelDataHyp` of `lem:label-data-background` at these
+  configurations, for every field `F` which is `V` next to `W_h`. -/
+  labelDataHyp : ∀ X (hX : X ∈ ρ.treated), ∀ Vn : Config N (C.cellNum n),
+    (∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X), Vn b.1 b.2 =
+        ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth n b.1 b.2) →
+    ∀ F : Data G C.toScales, (∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
+      b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → F i b.1 b.2 = V i b.1 b.2) →
+      (hρ X hX).LabelDataHyp hL 𝔫 (R X) s (V.gauge v) (F.gauge v) (Θ X)
+        (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) Vn)
+
 end Label
 
 /-! ### The transformation -/
@@ -308,32 +369,20 @@ open Label Label.IsSmallOld
 /-- **The fields of a term in the gauge of the boxes** (Core, `def:box-fluctuation`(iv), the proofs
 of `prop:chain-regular` and of `prop:last-tests`, "The gauge").  Let `V` be a field of the label at
 which the factor `Π^Θ_X` of the operation does not vanish, in any treated component `X`, and let
-`z X` be a centre of the box of `X`, whose outer field is `V^{(N)}` on the bonds of `T^{(n)}` in `X`
-with no end in `Λ_X`; there is one by `HasSupportMovedMinimiser.exists_isBoxPairCentreAt`.  There is
-a gauge transformation `v`, trivial off `Λ_𝒳` and on `𝒲₁`, such that in every treated component
-
-* `v` is constant on the blocks of the determining set `𝐁^{(N)}` of `X` (`DomainSeq.cellGauge`);
-* `Π^Θ_X` is the same at `V^v` as at `V`;
-* `V^v` has its data `V^{(N)}` in the gauge of `def:box-fluctuation`(iv), and its field `B'` is
-  smaller than `δ'_n` on `𝐁_0`;
-* `V^v` and `F^v` satisfy the hypotheses `LabelDataHyp` of `lem:label-data-background`, for every
-  field `F` which is `V` next to `W_h`.
-
-The last two hold at every configuration `Vn = M^n(U_n)` which is `V^{(N)}` on the bonds of
-`T^{(n)}` in `X` with no end in `Λ_X`.
-
-The new background `U_n` is the same for the data `V''^v` as for `V''`
-(`Label.RChoice.chainNewMember_gauge`), and the background of the label for `V^v` is a gauge
-transform of that for `V` (`Label.backgroundField_gauge`). -/
+`z X` be a centre of the box of `X` for its isometry `R X`, whose outer field is `V^{(N)}` on the
+bonds of `T^{(n)}` in `X` with no end in `Λ_X`; there is one by
+`HasSupportMovedMinimiser.exists_isBoxPairCentreAt`.  Then there is a gauge transformation `v` into
+the gauge of the boxes in all treated components (`Label.RChoice.IsGaugeOfBoxes`). -/
 theorem exists_gauge_boxes [NeZero N] [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
     {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {c : ℝ}
     (hc : K.IsStageFieldConstant hr hG c) {eMc : ℕ} {C : CubeSystem} {𝔫 : StageNumbers C G}
     (hS : 𝔫.MinimiserSetting K hr hG eMc) (h𝔱 : 𝔫.UsesMeanTransports) (hκ : 0 < 𝔫.κs)
     (hκ' : 𝔫.κs ≤ 1 / 4) {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {ρ : ℓ.RChoice}
     (hρ : ρ.TreatsSmallOld P.toOperationParams) (hL : 28 ≤ C.L) (hP : 2 * P.aStar ≤ c)
-    (hδ : ∀ j, P.oldOrder n ≤ j → j < n → P.δ' j ≤ c) {R : SignedPerm (Fin 4)} {s B₃ : ℝ}
+    (hδ : ∀ j, P.oldOrder n ≤ j → j < n → P.δ' j ≤ c)
+    {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s B₃ : ℝ}
     {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
-    (H : ∀ X ∈ ρ.treated, ℓ.IsBoxPairCentreAt P X 𝔫 R s (z X) B₃)
+    (H : ∀ X ∈ ρ.treated, ℓ.IsBoxPairCentreAt P X 𝔫 (R X) s (z X) B₃)
     (hGz : ∀ X ∈ ρ.treated, 𝔫.cubeTest.IsMoveGaugeReal n ℓ.ord_le
       (ℓ.treatedBox P.toOperationParams X) (z X))
     (V : Data G C.toScales)
@@ -342,32 +391,8 @@ theorem exists_gauge_boxes [NeZero N] [CompactSpace G.carrier] {r : ℝ} {L : �
         ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth n b.1 b.2)
     {Θ : Finset (C.pi n ℓ.ord_le).Idx → (j : ℕ) → Form1 N (C.cellNum j)}
     (hΘ : ∀ X (hX : X ∈ ρ.treated),
-      (hρ X hX).operationGaugeProduct hL 𝔫 R s V (Θ X) ≠ 0) :
-    ∃ v : Site C.size → G.carrier,
-      (∀ x ∉ ℓ.treatedBoxRegion P.toOperationParams ρ.treated, v x = 1) ∧
-      (∀ x ∈ ℓ.chainNbhd P.toOperationParams ρ.treated 1, v x = 1) ∧
-      ∀ X (hX : X ∈ ρ.treated),
-        (∀ x ∈ (C.pi n ℓ.ord_le).unionSites X,
-          ((hρ X hX).stageSeq hL P.depth).cellGauge v x = v x) ∧
-        (∀ A : (j : ℕ) → Form1 N (C.cellNum j), (∀ j μ y, ‖A j μ y‖ = ‖Θ X j μ y‖) →
-          (hρ X hX).operationGaugeProduct hL 𝔫 R s (V.gauge v) A =
-            (hρ X hX).operationGaugeProduct hL 𝔫 R s V (Θ X)) ∧
-        ∀ Vn : Config N (C.cellNum n),
-          (∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-            (ℓ.treatedBox P.toOperationParams X), Vn b.1 b.2 =
-              ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth n b.1 b.2) →
-          (∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.boxTree P.toOperationParams X R i hi,
-            ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr (V.gauge v) P.depth i b.1 b.2 =
-              ℓ.boxPairReferenceAt P X 𝔫 R s (z X) Vn i b.1 b.2) ∧
-          (∀ i (hi : i ≤ C.k), ∀ b ∈ (hρ X hX).boxBonds hL i hi,
-            ‖(ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr
-              (V.gauge v) P.depth).toComplex.bondRows (ℓ.boxPairReferenceAt P X 𝔫 R s (z X) Vn)
-                i b‖ < P.δ' n) ∧
-          ∀ F : Data G C.toScales, (∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
-            b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) →
-              F i b.1 b.2 = V i b.1 b.2) →
-            (hρ X hX).LabelDataHyp hL 𝔫 R s (V.gauge v) (F.gauge v) (Θ X)
-              (ℓ.boxPairReferenceAt P X 𝔫 R s (z X) Vn) := by
+      (hρ X hX).operationGaugeProduct hL 𝔫 (R X) s V (Θ X) ≠ 0) :
+    ∃ v : Site C.size → G.carrier, RChoice.IsGaugeOfBoxes hρ hL 𝔫 R s z V Θ v := by
   classical
   choose! w hwc hwΛ hwW hwT hw using fun X (hX : X ∈ ρ.treated) ↦
     hc.exists_gauge_labelData_newBackground hS h𝔱 hκ hκ' (hρ X hX) hL hP hδ (H X hX) (hGz X hX) V
@@ -381,8 +406,14 @@ theorem exists_gauge_boxes [NeZero N] [CompactSpace G.carrier] {r : ℝ} {L : �
     have heq : h.choose = X := by_contra fun hne ↦ disjoint_left.1
       (ρ.disjoint_unionSites h.choose_spec.1 hX hne) h.choose_spec.2 hx
     simp only [v, dite_eq_left h, heq]
-  refine ⟨v, fun x hx ↦ ?_, fun x hx ↦ ?_, fun X hX ↦ ⟨fun x hx ↦ ?_,
-    fun A hA ↦ ?_, fun Vn hVn ↦ ⟨fun i hi b hb ↦ ?_, fun i hi b hb ↦ ?_, fun F hF ↦ ?_⟩⟩⟩
+  refine ⟨v, {
+    eq_one_of_notMem := fun x hx ↦ ?_
+    eq_one_of_mem := fun x hx ↦ ?_
+    cellGauge_eq := fun X hX x hx ↦ ?_
+    operationGaugeProduct_eq := fun X hX A hA ↦ ?_
+    stageData_eq := fun X hX Vn hVn i hi b hb ↦ ?_
+    norm_bondRows_lt := fun X hX Vn hVn i hi b hb ↦ ?_
+    labelDataHyp := fun X hX Vn hVn F hF ↦ ?_ }⟩
   · by_cases h : ∃ X ∈ ρ.treated, x ∈ (C.pi n ℓ.ord_le).unionSites X
     · obtain ⟨X, hX, hxX⟩ := h
       exact (hv hX x hxX).symm.trans
@@ -396,7 +427,7 @@ theorem exists_gauge_boxes [NeZero N] [CompactSpace G.carrier] {r : ℝ} {L : �
   · rw [← (hρ X hX).stageData_gauge_congr_of_mem hL (hv hX) (.inl hb)]
     exact (hw X hX Vn hVn).1 i hi b hb
   · have h := (hw X hX Vn hVn).2.1 i hi b hb
-    have e := (hρ X hX).stageData_gauge_congr_of_mem hL (hv hX) (𝔫 := 𝔫) (V := V) (R := R)
+    have e := (hρ X hX).stageData_gauge_congr_of_mem hL (hv hX) (𝔫 := 𝔫) (V := V) (R := R X)
       (.inr hb) P.depth
     rwa [ComplexData.bondRows, bondRows_congr (V' := (ℓ.stageData P.toOperationParams X
       𝔫.cubeTest.hr (V.gauge (w X)) P.depth).toComplex i) (congrArg Subtype.val e.symm) rfl]
