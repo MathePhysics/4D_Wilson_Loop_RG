@@ -42,21 +42,6 @@ open AverageHolo RetainedVariational SequenceIndex SupportField WalkLocal
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
-omit [NeZero N] [CompactSpace G.carrier] in
-/-- Rows on the bonds of the layers with values in `𝔤` are the rows of a field of `𝔤` on the
-lattices `T^{(j)}`. -/
-theorem exists_lieRows_eq {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
-    {D : DomainSeq S e he R} {hG : G.LieInput} {B : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ}
-    (hB : ∀ c, B c ∈ G.lie) :
-    ∃ B' : (j : ℕ) → Fin 4 × Site (S.cellNum j) → GaugeGroup.LieSpace hG,
-      D.lieRows hG B' = B := by
-  classical
-  refine ⟨fun j b ↦ if h : ∃ hj, b ∈ D.layerBonds j hj then
-    GaugeGroup.LieSpace.mk (B (D.toLBond h.1 b h.2)) (hB _) else 0, funext fun c ↦ ?_⟩
-  obtain ⟨⟨j, b, hb⟩, rfl⟩ := D.layerBondEquiv.surjective c
-  rw [layerBondEquiv_apply, lieRows_toLBond, dite_eq_left_of_eq_true (eq_true ⟨_, hb⟩)]
-  rfl
-
 /-- **The averages of the minimiser at complex data are its data** (Core, the proof of
 `prop:second-configuration`: "the averages of `c₃` on the bonds of the layers […] are its data,
 since `c₃` is a holomorphic function of its data which has these averages at real data"): there is
@@ -155,7 +140,7 @@ theorem exists_complexAverages_minimiserAt_eq {r : ℝ} (hr : G.IsLogRadius r) (
       (fun B _ ↦ hmoved B _) fun B hB ↦ ?_
     · exact Scales.IsAverageDefined.analyticAt (hdefB hB).2 fun c hc ↦
         (hdefB hB).1.analyticAt hΩ (hmoved B) (bondsIn_mono hbW hc)
-    obtain ⟨B', hB'⟩ := exists_lieRows_eq (D := D) (hG := hG) hB.1
+    obtain ⟨B', hB', -⟩ := D.exists_lieRows_eq hG hB.1
     have h₁ : (Data.expMul hG B' Z.data).toLayer D = retainedBackgroundMovedData V₀ B := by
       rw [toLayer_expMul, hB']
     obtain ⟨U, hU, hUe⟩ := hreal hB h₁

@@ -146,20 +146,6 @@ end DomainSeq
 
 namespace DomainSeq
 
-/-- **Rows of `𝔤` are the rows of a field of `𝔤`**, `0` off the bonds of the layers. -/
-theorem exists_lieRows_eq (hG : G.LieInput) {b : LBond D.toSeqDom → Mat} (hb : ∀ c, b c ∈ G.lie) :
-    ∃ B : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace hG,
-      D.lieRows hG B = b ∧ ∀ j b', ‖LieSpace.val (B j b')‖ ≤ ‖b‖ := by
-  classical
-  refine ⟨fun j b' ↦ if h : ∃ hj, b' ∈ D.layerBonds j hj then
-    LieSpace.mk (b (D.toLBond h.1 b' h.2)) (hb _) else 0, funext fun c ↦ ?_, fun j b' ↦ ?_⟩
-  · rw [lieRows_apply, dite_eq_left ⟨c.2.1, D.mem_layerBonds_lbondSite c⟩]
-    exact congrArg b (D.layerBondEquiv.right_inv c)
-  · dsimp only
-    split_ifs with h
-    · exact norm_le_pi_norm b _
-    · simp
-
 /-- **The rows of two data of `G` which lie in the complex polydisc lie in the real one** (Core,
 `lem:logarithm`(ii)): where the logarithms are defined, they are `i` times hermitian matrices. -/
 theorem dataRows_mem_rowPolydisc_of_mem_rowPolydiscC {V V₀ : Data G S} {ρ : ℝ}

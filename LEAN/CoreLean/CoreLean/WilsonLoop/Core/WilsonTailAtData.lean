@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BodyCentres
+public import CoreLean.WilsonLoop.Core.ChainFieldParameters
 public import CoreLean.WilsonLoop.Core.ChainThirdCentre
 public import CoreLean.WilsonLoop.Core.OldRegionStages
 public import CoreLean.WilsonLoop.Core.WilsonTailReal
@@ -126,16 +127,6 @@ theorem notMem_bondsMeeting_of_mem_shell {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 �
     (hb : b ∈ C.bondsWithin i hi (shell)) : b ∉ C.bondsMeeting i hi I₂ := by
   obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
   exact fun h ↦ (Scales.mem_bondsMeeting.1 h).elim (mem_sdiff.1 h₁).2 (mem_sdiff.1 h₂).2
-
-/-- **The box `Λ_X` lies in the second shrink** (Core, `lem:reduced-regions`(ii), as used in the
-proof of `lem:component-hypotheses`(ii)): `Λ_X ⊆ W_{n-1} ⊆ X ∖ Ω_n = X^{∼-2}`. -/
-theorem IsSmallOld.treatedBox_subset_componentInterior_two (hX : ℓ.IsSmallOld P X) :
-    ℓ.treatedBox P X ⊆ I₂ := by
-  have h₁ := hX.isActive.oldOrder_lt_baseOrder
-  have h₂ := hX.isActive.baseOrder_add_one_lt
-  rw [← hX.unionSites_sdiff_Ω_eq_componentInterior_two, hX.unionSites_sdiff_Ω_eq_oldNbhd]
-  exact (hX.oldNbhd_subset_oldNbhd h₁.le (by omega) (by omega) (by norm_num)).trans
-    (oldNbhd_mono (Nat.zero_le 8))
 
 /-- **The regions `D_j` of the stages lie in the second shrink** (Core, `def:label-data`(iii)):
 `D_j ⊆ W_j^{∼8} ⊆ X^{∼-2}` for `h ≤ j < n`. -/

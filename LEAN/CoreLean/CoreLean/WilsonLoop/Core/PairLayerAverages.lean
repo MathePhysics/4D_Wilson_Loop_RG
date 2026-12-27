@@ -23,7 +23,7 @@ a factor `L²`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.exists_isMoveOn_fieldAverage`: `M^n(e^{ia₀A}U)` is a move of `M^n(U)`, for a
+* `CoreLean.WilsonLoop.exists_isMoveOn_fieldAverage_bondCells`: `M^n(e^{ia₀A}U)` is a move of `M^n(U)`, for a
   form and plaquettes which are small on the blocks of the bonds.
 * `CoreLean.WilsonLoop.IsLayerPairRep.exists_isMoveOn_averages`: the averages of a pair on the
   layers.
@@ -63,7 +63,7 @@ variable {N : ℕ} {G : GaugeGroup N}
 such that for a gauge field `U` with plaquettes at most `α(a₀/a_n)²`, and a form `A` in `𝔤^c` with
 `a_n‖A‖ ≤ t`, both on the blocks of the bonds of a set `T` of bonds of `T^{(n)}`, `α, t ≤ c`, the
 averages on `T` are `M^n(e^{ia₀A}U) = e^{iB}M^n(U)` with `B` in `𝔤^c` and `‖B‖ ≤ Kt`. -/
-theorem exists_isMoveOn_fieldAverage [NeZero N] [CompactSpace G.carrier] {r : ℝ}
+theorem exists_isMoveOn_fieldAverage_bondCells [NeZero N] [CompactSpace G.carrier] {r : ℝ}
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ c K : ℝ, 0 < c ∧ 0 ≤ K ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {n : ℕ} {hn : n ≤ S.k}
       {U : GField G S.size} {A : Form1 N S.size} {T : Finset (Fin 4 × Site (S.cellNum n))}
@@ -158,7 +158,7 @@ theorem exists_isMoveOn_averages (hr : G.IsLogRadius r) (hG : G.LieInput) (L : �
       T ⊆ D'.layerBonds i hi → (∀ b ∈ T, C.bondCells hi b ⊆ X) →
       G.IsMoveOn T ((Data.averages hr (U.extend 1)).toComplex i) (K * τ)
         (C.complexAverages q.toConfig i) := by
-  obtain ⟨c, K, hc, hK, H⟩ := exists_isMoveOn_fieldAverage hr hG L
+  obtain ⟨c, K, hc, hK, H⟩ := exists_isMoveOn_fieldAverage_bondCells hr hG L
   rcases Nat.eq_zero_or_pos L with rfl | hL
   · exact ⟨1, 0, one_pos, le_rfl, fun {C} hC ↦ absurd hC C.L_pos.ne'⟩
   have hL₀ : (0 : ℝ) < L := by exact_mod_cast hL

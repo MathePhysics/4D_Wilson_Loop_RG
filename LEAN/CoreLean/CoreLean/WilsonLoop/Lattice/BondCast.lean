@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Lattice.ConfigCast
+public import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
 
 /-!
 # Bonds along an equality of sizes
@@ -13,7 +14,8 @@ lattice (lists of bonds) are transported bond by bond, by `List.map (Bond.cast h
 the transport `h ▸ l` of a list, whose bonds cannot be read off.
 
 The file is apart from `Lattice/ConfigCast.lean`, which much of the library imports, and has no
-dependency on our folder besides it, so that it can be offered upstream together with it.
+dependency on our folder besides it and `Lattice/ConfigCastGroup.lean` (for
+`Site.cast_intCast`), so that it can be offered upstream together with them.
 
 ## Main definitions
 
@@ -28,26 +30,10 @@ dependency on our folder besides it, so that it can be offered upstream together
 * `CoreLean.Bond.cast_rfl`, `CoreLean.Bond.cast_cast`, `CoreLean.Bond.cast_comp_cast`,
   `CoreLean.Bond.map_cast_rfl`: the transport along `rfl` is the identity, and transports
   compose.
-* `CoreLean.Site.cast_intCast`: a site with integer coordinates is transported to the site with
-  the same coordinates.
--/
 
 @[expose] public section
 
 namespace CoreLean
-
-namespace Site
-
-variable {n n' : ℕ}
-
-/-- A site given by integer coordinates is transported to the site with the same coordinates. -/
-@[simp]
-theorem cast_intCast (h : n = n') (z : Fin 4 → ℤ) :
-    Site.cast h (fun σ ↦ (z σ : ZMod n)) = fun σ ↦ (z σ : ZMod n') := by
-  subst h
-  rfl
-
-end Site
 
 namespace Bond
 
