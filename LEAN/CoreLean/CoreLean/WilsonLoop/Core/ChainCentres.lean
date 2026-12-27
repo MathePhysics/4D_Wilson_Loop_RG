@@ -27,6 +27,8 @@ regular near the domains.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.exists_deviationOnLayersLe_firstLink_secondLink`: the
+  data of the two links are near the averages of the members.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.exists_isCentreFor_firstLink_secondLink`: one `Z` is
   a centre of the first link for `U_{n,Λ}` and of the second link for `U_1`.
 
@@ -311,40 +313,101 @@ theorem bondCells_subset_newSeqOn_of_notMem_layerBonds
 
 /-! ### The centres -/
 
-/-- The sizes of the deviations of the two links against the radius: `x = B₃ε₁`, `T = B₆C_dε₁`,
-`b = B₆`, the deviations are `A₁T` and `A₃(2bA₁T) + A₂T`. -/
-private theorem deviation_sizes_le {A₀ A₁ A₂ A₃ x T b ε : ℝ} (h₀ : 1 ≤ A₀) (h₁ : 1 ≤ A₁)
-    (h₂ : 1 ≤ A₂) (h₃ : 1 ≤ A₃) (hx : 0 ≤ x) (hT : 0 ≤ T) (hb : 0 ≤ b)
-    (h : 2 * (A₀ * A₁ * A₂ * A₃) * (x + T + b * T) ≤ ε) :
-    A₀ * (x + A₁ * T) ≤ ε ∧ A₀ * (x + (A₃ * (b * (2 * (A₁ * T))) + A₂ * T)) ≤ ε ∧ T ≤ ε ∧
-      b * (2 * (A₁ * T)) ≤ ε ∧ A₁ * T ≤ ε := by
-  have hbT : 0 ≤ b * T := mul_nonneg hb hT
-  have h₂₃ := one_le_mul_of_one_le_of_one_le h₂ h₃
-  have h₀₁ := one_le_mul_of_one_le_of_one_le h₀ h₁
-  -- each coefficient is at most `Q = A₀A₁A₂A₃`
-  set Q := A₀ * A₁ * A₂ * A₃ with hQ
-  have e₀₁ : A₀ * A₁ ≤ Q := by
-    rw [hQ, mul_assoc (A₀ * A₁)]; exact le_mul_of_one_le_right (by linarith) h₂₃
-  have e₀₂ : A₀ * A₂ ≤ Q := by
-    rw [show Q = A₀ * A₂ * (A₁ * A₃) by rw [hQ]; ring]
-    exact le_mul_of_one_le_right (by positivity) (one_le_mul_of_one_le_of_one_le h₁ h₃)
-  have e₀₁₃ : A₀ * A₁ * A₃ ≤ Q := by
-    rw [show Q = A₀ * A₁ * A₃ * A₂ by rw [hQ]; ring]
-    exact le_mul_of_one_le_right (by positivity) h₂
-  have e₀ : A₀ ≤ A₀ * A₁ := le_mul_of_one_le_right (by linarith) h₁
-  have e₁ : A₁ ≤ A₀ * A₁ := le_mul_of_one_le_left (by linarith) h₀
-  have key {a y : ℝ} (hy : 0 ≤ y) (ha : a ≤ Q) : a * y ≤ Q * y := mul_le_mul_of_nonneg_right ha hy
-  have k₁ := key hx (e₀.trans e₀₁)
-  have k₂ := key hT e₀₁
-  have k₃ := key hT e₀₂
-  have k₄ := key hbT e₀₁₃
-  have k₅ := key hbT (e₁.trans e₀₁)
-  have k₆ := key hT (e₁.trans e₀₁)
-  have k₇ := key hT (h₁.trans (e₁.trans e₀₁))
-  have p₁ : 0 ≤ Q * x := by positivity
-  have p₂ : 0 ≤ Q * T := by positivity
-  have p₃ : 0 ≤ Q * (b * T) := by positivity
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> linarith
+/-- **The data of the first two links are near the averages of their members** (Core,
+`def:chain-pair`(iii), (iv), `cor:chain-gauged`).  There are `c > 0` and `A ≥ 1`, depending on `G`,
+`r_G` and `L` only, with the following property.  Let (H1)–(H3) hold, with `thm:minimiser` and
+`thm:background-field` at numbers with `B₃a^v_1 ≤ c`, let `Y₂, Y₃` be unions of cubes of `π_n` with
+`Y_2^∼ ⊂ Y_3`, let `B₆C_dε₁ ≤ T` with `A(1 + B₆)T ≤ c`, and let `Z` be formed at the new background
+(`IsNewBackgroundCentre`).  Then the data of the first link deviate from the averages of `U_{n,Λ}`
+by at most `A T`; and if this link is a centre for `U_{n,Λ}`, the data of the second one deviate
+from the averages of `U_1` by at most `A(1 + B₆)T`. -/
+theorem exists_deviationOnLayersLe_firstLink_secondLink {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
+    ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n}
+      {P : OperationParams} {𝔟 : BoundaryParams C G}, 𝔟.r = r → ∀ {hL : 28 ≤ C.L} {ρ : ℓ.RChoice}
+      {hρ : ρ.TreatsSmallOld P} {K' : MinimiserConstants G 𝔟.r C.L} {Kd : BackgroundFieldNumbers}
+      {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ} {V W₀ : Data G C.toScales}
+      {VΛ Vn : GField G (C.cellNum n)}
+      (_ : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) {PN : PropagatorNumbers C.L K'.R₂},
+      K'.IsMinimalOrbit 𝔟.hr 𝔟.hG → HasSupportBackgroundField K' 𝔟.hr 𝔟.hG PN Kd →
+      𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG → K'.B₃ * 𝔟.a₁v ≤ c →
+      ∀ {Y₂ Y₃ : Finset (Site C.size)}, (C.pi n ℓ.ord_le).IsUnion Y₂ →
+      (C.pi n ℓ.ord_le).IsUnion Y₃ → (C.pi n ℓ.ord_le).enlargeSites 1 Y₂ ⊆ Y₃ →
+      ∀ {T : ℝ}, Kd.B₆ * (Kd.Cd * ε₁) ≤ T → A * ((1 + Kd.B₆) * T) ≤ c →
+      ∀ {ε ε₃ : ℝ} {Z : ℓ.ChainCentre G}, ρ.IsNewBackgroundCentre 𝔟 hL hρ Kd ε V W₀ VΛ Vn Y₂ Y₃ Z →
+      (hρ.firstLink 𝔟 hL Z).data.DeviationOnLayersLe (hρ.newSeqOn 𝔟 hL Y₃)
+        (Y₃ ∩ ℓ.chainNewSupport ρ.treated) (Data.averages 𝔟.hr (hρ.chainBoxField 𝔟 hL V VΛ))
+          (A * T) ∧
+      ((hρ.newSeqOn 𝔟 hL Y₃).IsCentreFor 𝔟.hr 𝔟.hG (Y₃ ∩ ℓ.chainNewSupport ρ.treated) 𝔟.a₀v 𝔟.a₁v
+        (hρ.firstLink 𝔟 hL Z) (hρ.chainBoxField 𝔟 hL V VΛ) ε₃ →
+        (hρ.secondLink 𝔟 hL Z).data.DeviationOnLayersLe (hρ.outerSeqOn 𝔟 hL Y₂)
+          (Y₂ ∩ (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus))
+          (Data.averages 𝔟.hr (hρ.chainCutField 𝔟 hL V W₀)) (A * ((1 + Kd.B₆) * T))) := by
+  by_cases hG : G.LieInput
+  swap
+  · exact ⟨1, 1, one_pos, le_rfl, fun {_} _ {_ _ _ 𝔟} ↦ absurd 𝔟.hG hG⟩
+  obtain ⟨c₁, A₁, hc₁, hA₁, hbox⟩ := exists_bondDeviation_averages_chainBoxField_le (G := G) hr L
+  obtain ⟨c₂, A₂, hc₂, hA₂, hcut⟩ := exists_bondDeviation_averages_chainCutField_le (G := G) hr L
+  obtain ⟨c₃, A₃, hc₃, hA₃, hfield⟩ := DomainSeq.exists_bondDeviation_averages_field_le hr hG L
+  -- the factor is at least `A₁`, `A₂`, `2A₁` and `2A₁A₃`
+  obtain ⟨A, hA₁A, hA₂A, h₂A, h₃A⟩ : ∃ A : ℝ, A₁ ≤ A ∧ A₂ ≤ A ∧ 2 * A₁ ≤ A ∧ A₃ * (2 * A₁) ≤ A :=
+    ⟨A₂ + A₃ * (2 * A₁), by nlinarith, by nlinarith, by nlinarith, by linarith⟩
+  refine ⟨min c₁ (min (min c₂ c₃) (1 / 2)), A, by positivity, hA₁.trans hA₁A, ?_⟩
+  intro C hCL n ℓ P 𝔟 h𝔟 hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn H PN hK hS h𝔱 hBc Y₂ Y₃ hY₂ hY₃ hY T
+    hT hATc ε ε₃ Z hZ
+  subst h𝔟
+  have HY₃ := H.isOfMinimiser.minimiserHyp_newSeqOn hK hρ hL hY₃
+  simp only [le_min_iff] at hBc hATc
+  obtain ⟨hBc₁, ⟨hBc₂, hBc₃⟩, -⟩ := hBc
+  obtain ⟨hAT₁, ⟨hAT₂, hAT₃⟩, hAT₄⟩ := hATc
+  have hB₆ := Kd.B₆_nonneg
+  have hT₀ : 0 ≤ T := (mul_nonneg hB₆ H.Cd_mul_ε₁_nonneg).trans hT
+  have hA₀ : 0 ≤ A := by linarith
+  have hBT : 0 ≤ Kd.B₆ * T := mul_nonneg hB₆ hT₀
+  have hsum : A * ((1 + Kd.B₆) * T) = A * T + A * (Kd.B₆ * T) := by ring
+  have hAT : 0 ≤ A * T := mul_nonneg hA₀ hT₀
+  have hABT : 0 ≤ A * (Kd.B₆ * T) := mul_nonneg hA₀ hBT
+  have hTA : T ≤ A * T := le_mul_of_one_le_left hT₀ (hA₁.trans hA₁A)
+  have hε₁B : K'.B₃ * ε₁ ≤ K'.B₃ * 𝔟.a₁v := mul_le_mul_of_nonneg_left H.ε₁_le_a₁v K'.B₃_nonneg
+  have hδ : 0 ≤ A₁ * T := mul_nonneg (by linarith) hT₀
+  have hδA : A₁ * T ≤ A * T := mul_le_mul_of_nonneg_right hA₁A hT₀
+  have hbδ : Kd.B₆ * (2 * (A₁ * T)) ≤ A * (Kd.B₆ * T) :=
+    (by ring : _ = 2 * A₁ * (Kd.B₆ * T)).trans_le (mul_le_mul_of_nonneg_right h₂A hBT)
+  have hδ₂ : A₁ * T ≤ 1 / 2 := by linarith
+  have hT₂ : T ≤ c₂ := by linarith
+  have hbδ₃ : Kd.B₆ * (2 * (A₁ * T)) ≤ c₃ := by linarith
+  -- the first link
+  have hdev : (hρ.firstLink 𝔟 hL Z).data.DeviationOnLayersLe (hρ.newSeqOn 𝔟 hL Y₃)
+      (Y₃ ∩ ℓ.chainNewSupport ρ.treated)
+      (Data.averages 𝔟.hr (hρ.chainBoxField 𝔟 hL V VΛ)) (A₁ * T) := by
+    refine DomainSeq.realLinkData_deviationOnLayersLe (fun j hj b hb hbW hbD ↦ ?_)
+      fun j hj b hb hbW hbD ↦ ?_
+    · rw [hZ.boxField_eq]
+      exact H.chainBoxData_averages_eq hK hZ.restrict_base hbD
+        (Scales.bondsWithin_mono inter_subset_right hbW)
+    · rw [bondDeviation_comm]
+      exact hbox hCL rfl H hK hS h𝔱 (hε₁B.trans hBc₁) hT (by linarith) hZ.restrict_base hb hbD
+  refine ⟨hdev.mono hδA subset_rfl, fun hfirst ↦ ?_⟩
+  -- the second link
+  have hmin := H.restrict_chainBoxField_eq_axialMinimiser hK hY₃ hfirst.nonneg hfirst.le
+    hfirst.isRegularData
+  rw [h𝔱] at hmin
+  refine DomainSeq.realLinkData_deviationOnLayersLe (fun j hj b hb hbW hbD ↦ ?_)
+    fun j hj b hb hbW hbD ↦ ?_
+  · rw [hZ.cutReference_eq]
+    exact H.chainCutData_averages_eq hK hZ.restrict_base hbD
+      (Scales.bondsWithin_mono inter_subset_right hbW)
+  · obtain ⟨hcW, hcΩ⟩ := H.bondCells_subset_newSeqOn_of_notMem_layerBonds hK hY₂ hY hb hbW hbD
+    have h₃ := hfield hCL (by have := 𝔟.eMc_add_two_le; have := C.eM_le_mT; omega)
+      HY₃.toMinimiserUniquenessHyp HY₃.hasCollar K'.B₃_nonneg hBc₃ hmin hfirst
+      (hZ.bound_eq.symm ▸ hB₆ : 0 ≤ Z.bound) hδ hδ₂ hdev (hZ.bound_eq ▸ le_rfl) hbδ₃ hcW hcΩ
+    have h₂ := hcut hCL rfl H hK hS h𝔱 (hε₁B.trans hBc₂) hT hT₂ hb hbD
+    rw [bondDeviation_comm] at h₂
+    refine (bondDeviation_le_add _ (Data.averages 𝔟.hr (hρ.chainBoxField 𝔟 hL V VΛ) j) _ _).trans
+      ((add_le_add h₃ h₂).trans ?_)
+    rw [← ENNReal.ofReal_add (mul_nonneg (by linarith) (by positivity))
+      (mul_nonneg (by linarith) hT₀), hsum, add_comm (A * T)]
+    refine ENNReal.ofReal_le_ofReal (add_le_add ?_ (mul_le_mul_of_nonneg_right hA₂A hT₀))
+    exact (by ring : _ = A₃ * (2 * A₁) * (Kd.B₆ * T)).trans_le (mul_le_mul_of_nonneg_right h₃A hBT)
 
 /-- **One regular centre for the first two links of the chain** (Core, `def:chain-pair`(iii), (iv),
 `prop:chain-real`).  There are `c > 0` and `A ≥ 1`, depending on `G`, `r_G` and `L` only, with the
@@ -377,89 +440,58 @@ theorem exists_isCentreFor_firstLink_secondLink {r : ℝ} (hr : G.IsLogRadius r)
         (Y₂ ∩ (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus)) 𝔟.a₀v 𝔟.a₁v
         (hρ.secondLink 𝔟 hL Z) (hρ.chainCutField 𝔟 hL V W₀)
           (2 * ((L : ℝ) ^ 2 * (K'.B₃ * ε₁))) := by
-  by_cases hG : G.LieInput
-  swap
-  · exact ⟨1, 1, one_pos, le_rfl, fun {_} _ {_ _ _ 𝔟} ↦ absurd 𝔟.hG hG⟩
   obtain ⟨c₀, A₀, hc₀, hA₀, hcentre⟩ := exists_isCentreFor_localisedSeq (G := G) hr L
-  obtain ⟨c₁, A₁, hc₁, hA₁, hbox⟩ := exists_bondDeviation_averages_chainBoxField_le (G := G) hr L
-  obtain ⟨c₂, A₂, hc₂, hA₂, hcut⟩ := exists_bondDeviation_averages_chainCutField_le (G := G) hr L
-  obtain ⟨c₃, A₃, hc₃, hA₃, hfield⟩ := DomainSeq.exists_bondDeviation_averages_field_le hr hG L
-  refine ⟨min (min c₀ c₁) (min (min c₂ c₃) (1 / 2)), 2 * (A₀ * A₁ * A₂ * A₃), by positivity,
-    by nlinarith [one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le
-      (one_le_mul_of_one_le_of_one_le hA₀ hA₁) hA₂) hA₃], ?_⟩
+  obtain ⟨c₁, A₁, hc₁, hA₁, hdev⟩ := exists_deviationOnLayersLe_firstLink_secondLink (G := G) hr L
+  refine ⟨min c₀ c₁, A₀ * A₁, by positivity, one_le_mul_of_one_le_of_one_le hA₀ hA₁, ?_⟩
   intro C hCL n ℓ P 𝔟 h𝔟 hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn H PN hK hS h𝔱 hBc hN Y₁ Y₂ Y₃ Y hY₂ hY₃
     hY hYW ε hAε hε Z hZ
   subst h𝔟
   have hO := H.isOfMinimiser
-  have HUn := (hO.minimiserHyp_chainNewSeq hK hρ hL).toMinimiserUniquenessHyp
-  have HY₃ := hO.minimiserHyp_newSeqOn hK hρ hL hY₃
   simp only [le_min_iff] at hBc
-  obtain ⟨⟨hBc₀, hBc₁⟩, ⟨hBc₂, hBc₃⟩, hBc₄⟩ := hBc
   -- the numbers
   have hB₆ := Kd.B₆_nonneg
   have hB₃₁ : 0 ≤ K'.B₃ * ε₁ := mul_nonneg K'.B₃_nonneg H.ε₁_pos.le
-  set T := Kd.B₆ * (Kd.Cd * ε₁) with hT
-  have hT₀ : 0 ≤ T := mul_nonneg hB₆ H.Cd_mul_ε₁_nonneg
-  obtain ⟨h₃ε, h₂ε, hTε, hbTε, hA₁ε⟩ := deviation_sizes_le hA₀ hA₁ hA₂ hA₃ hB₃₁ hT₀ hB₆
-    (le_of_eq_of_le (by rw [hT]; ring) hAε)
-  have hε₀ : 0 ≤ ε := hT₀.trans hTε
+  obtain ⟨T, hT⟩ : ∃ T, T = Kd.B₆ * (Kd.Cd * ε₁) := ⟨_, rfl⟩
+  have hT₀ : 0 ≤ T := hT ▸ mul_nonneg hB₆ H.Cd_mul_ε₁_nonneg
+  have hBT₀ : 0 ≤ (1 + Kd.B₆) * T := mul_nonneg (by linarith) hT₀
+  have hδ₃ : 0 ≤ A₁ * T := mul_nonneg (by linarith) hT₀
+  have hδ₂ : 0 ≤ A₁ * ((1 + Kd.B₆) * T) := mul_nonneg (by linarith) hBT₀
+  have h₂ε : A₀ * (K'.B₃ * ε₁ + A₁ * ((1 + Kd.B₆) * T)) ≤ ε := by
+    refine le_trans ?_ hAε
+    rw [show A₀ * A₁ * ((K'.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆)) * ε₁) =
+      A₀ * (A₁ * (K'.B₃ * ε₁) + A₁ * ((1 + Kd.B₆) * T)) by rw [hT]; ring]
+    exact mul_le_mul_of_nonneg_left (add_le_add_left (le_mul_of_one_le_left hB₃₁ hA₁) _)
+      (by linarith)
+  have h₃ε : A₀ * (K'.B₃ * ε₁ + A₁ * T) ≤ ε := by
+    refine le_trans ?_ h₂ε
+    gcongr
+    exact le_mul_of_one_le_left hT₀ (by linarith)
+  have hδε : A₁ * ((1 + Kd.B₆) * T) ≤ ε := by
+    refine le_trans ?_ h₂ε
+    exact (le_add_of_nonneg_left hB₃₁).trans
+      (le_mul_of_one_le_left (add_nonneg hB₃₁ hδ₂) hA₀)
+  have hε₀ : 0 ≤ ε := hδ₂.trans hδε
   have hεa : ε ≤ K'.B₃ * 𝔟.a₁v :=
     (Kd.le_of_Cd'_mul_le hε₀ hε).trans (le_mul_of_one_le_left
       (H.ε₁_pos.le.trans H.ε₁_le_a₁v) K'.one_le_B₃)
-  have hε₁B : K'.B₃ * ε₁ ≤ K'.B₃ * 𝔟.a₁v := mul_le_mul_of_nonneg_left H.ε₁_le_a₁v K'.B₃_nonneg
   have hεa₀ : 30 * N * K'.B₃ * ε ≤ 𝔟.a₀v :=
     hO.a₀v_eq ▸ K'.thirty_mul_B₃_mul_le_a₀v hN hε₀ (hO.a₁v_eq ▸ hε)
-  have hδ₃ : 0 ≤ A₁ * T := mul_nonneg (by linarith) hT₀
-  have hbδ : 0 ≤ Kd.B₆ * (2 * (A₁ * T)) := by positivity
-  have hδ₂ : 0 ≤ A₃ * (Kd.B₆ * (2 * (A₁ * T))) + A₂ * T :=
-    add_nonneg (mul_nonneg (by linarith) hbδ) (mul_nonneg (by linarith) hT₀)
+  obtain ⟨hdev₃, hdev₂⟩ := hdev hCL rfl H hK hS h𝔱 hBc.2 hY₂ hY₃ hY.second hT.ge
+    (hδε.trans (hεa.trans hBc.2)) (ε₃ := 2 * ((L : ℝ) ^ 2 * (K'.B₃ * ε₁))) hZ
   -- the first link
-  have hdev₃ : (hρ.firstLink 𝔟 hL Z).data.DeviationOnLayersLe (hρ.newSeqOn 𝔟 hL Y₃)
-      (Y₃ ∩ ℓ.chainNewSupport ρ.treated)
-      (Data.averages 𝔟.hr (hρ.chainBoxField 𝔟 hL V VΛ)) (A₁ * T) := by
-    refine DomainSeq.realLinkData_deviationOnLayersLe (fun j hj b hb hbW hbD ↦ ?_)
-      fun j hj b hb hbW hbD ↦ ?_
-    · rw [hZ.boxField_eq]
-      exact H.chainBoxData_averages_eq hK hZ.restrict_base hbD
-        (Scales.bondsWithin_mono inter_subset_right hbW)
-    · rw [bondDeviation_comm]
-      exact hbox hCL rfl H hK hS h𝔱 (hε₁B.trans hBc₁) le_rfl (hTε.trans (hεa.trans hBc₁))
-        hZ.restrict_base hb hbD
   have hfirst : (hρ.newSeqOn 𝔟 hL Y₃).IsCentreFor 𝔟.hr 𝔟.hG (Y₃ ∩ ℓ.chainNewSupport ρ.treated)
       𝔟.a₀v 𝔟.a₁v (hρ.firstLink 𝔟 hL Z) (hρ.chainBoxField 𝔟 hL V VΛ)
         (2 * ((L : ℝ) ^ 2 * (K'.B₃ * ε₁))) := by
     obtain ⟨W, hW⟩ := hO.exists_support_chainNewSeq_eq_chainNewSupport hρ hL
     rw [← hW]
     exact hcentre hCL rfl hO hK hS W 𝔟.eMc_le_eM ℓ.ord_le (𝔟.isUnion_grid_of_isUnion_pi hY₃) hε₀
-      (hεa.trans hBc₀) hε hεa₀ (𝔟.eMc_le_eM.trans (Nat.le_add_right _ n))
+      (hεa.trans hBc.1) hε hεa₀ (𝔟.eMc_le_eM.trans (Nat.le_add_right _ n))
       ((CubeGrid.enlargeSites_mono _ 1 inter_subset_left).trans (hY.third.trans hYW)) hB₃₁ hδ₃ h₃ε
       (H.restrict_chainBoxField_mem_regularFields hK) (by rw [hW]; exact hdev₃)
       (by rw [hW]; exact hZ.field₃_eq) hZ.radius_eq hZ.bound_eq
   refine ⟨hfirst, ?_⟩
   -- the second link
-  have hmin := H.restrict_chainBoxField_eq_axialMinimiser hK hY₃ hfirst.nonneg hfirst.le
-    hfirst.isRegularData
-  rw [h𝔱] at hmin
-  have hdev₂ : (hρ.secondLink 𝔟 hL Z).data.DeviationOnLayersLe (hρ.outerSeqOn 𝔟 hL Y₂)
-      (Y₂ ∩ (ℓ.chainOuterRegion P ρ.treated ∩ ℓ.supportPlus))
-      (Data.averages 𝔟.hr (hρ.chainCutField 𝔟 hL V W₀))
-        (A₃ * (Kd.B₆ * (2 * (A₁ * T))) + A₂ * T) := by
-    refine DomainSeq.realLinkData_deviationOnLayersLe (fun j hj b hb hbW hbD ↦ ?_)
-      fun j hj b hb hbW hbD ↦ ?_
-    · rw [hZ.cutReference_eq]
-      exact H.chainCutData_averages_eq hK hZ.restrict_base hbD
-        (Scales.bondsWithin_mono inter_subset_right hbW)
-    · obtain ⟨hcW, hcΩ⟩ :=
-        H.bondCells_subset_newSeqOn_of_notMem_layerBonds hK hY₂ hY.second hb hbW hbD
-      rw [ENNReal.ofReal_add (mul_nonneg (by linarith) hbδ) (mul_nonneg (by linarith) hT₀)]
-      refine (bondDeviation_le_add _ (Data.averages 𝔟.hr (hρ.chainBoxField 𝔟 hL V VΛ) j) _ _).trans
-        (add_le_add ?_ ?_)
-      · exact hfield hCL (by have := 𝔟.eMc_add_two_le; have := C.eM_le_mT; omega)
-          HY₃.toMinimiserUniquenessHyp HY₃.hasCollar K'.B₃_nonneg hBc₃ hmin hfirst
-          (hZ.bound_eq.symm ▸ hB₆ : 0 ≤ Z.bound) hδ₃ (hA₁ε.trans (hεa.trans hBc₄)) hdev₃
-          (by rw [← hZ.bound_eq]; exact le_rfl) (hbTε.trans (hεa.trans hBc₃)) hcW hcΩ
-      · rw [bondDeviation_comm]
-        exact hcut hCL rfl H hK hS h𝔱 (hε₁B.trans hBc₂) le_rfl (hTε.trans (hεa.trans hBc₂)) hb hbD
+  have hdev₂ := hdev₂ hfirst
   have hnbhd := hρ.enlargeSites_inter_chainOuterRegion_subset 𝔟.eMc_add_two_le
     (hm := 𝔟.eMc_le_eM.trans (C.eM_le_mT.trans (Nat.le_add_right _ _)))
     (hY.second.trans ((CubeGrid.subset_enlargeSites _ 1 _).trans (hY.third.trans hYW)))
@@ -467,7 +499,7 @@ theorem exists_isCentreFor_firstLink_secondLink {r : ℝ} (hr : G.IsLogRadius r)
   rw [← hW]
   exact hcentre hCL rfl hO hK hS (hρ.chainOuterInterSupport hL 𝔟.M₁_le 𝔟.eMc_add_two_le
       (hO.M₁_eq.symm ▸ K'.M₁_pos) hO.eM₁_le_eM hO.R₂_mul_M₁_le W) le_rfl ℓ.ord_le
-    (𝔟.isUnion_grid_of_isUnion_pi hY₂) hε₀ (hεa.trans hBc₀) hε hεa₀ le_rfl
+    (𝔟.isUnion_grid_of_isUnion_pi hY₂) hε₀ (hεa.trans hBc.1) hε hεa₀ le_rfl
     (by rw [← hW] at hnbhd; exact hnbhd.trans hW.le)
     hB₃₁ hδ₂ h₂ε (H.restrict_chainCutField_mem_regularFields hK)
     (by rw [← hW] at hdev₂; exact hdev₂)

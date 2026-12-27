@@ -25,6 +25,8 @@ third, and the data of the label in the components are those of `def:label-data`
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.exists_chainConfig_eq`: `prop:chain-real`.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.oldField_eq_of_labelDataHyp`: the field `F` of the label is
+  `V₀` near the components in `Y₁`.
 
 ## Implementation notes
 
@@ -120,6 +122,25 @@ structure RChoice.IsNewBackgroundArguments {P : OperationParams} (ρ : ℓ.RChoi
   /-- `𝐇₁ = 𝓗^{(0)}_{1,2}(𝔟^{(0)}_{1,2})`. -/
   form₁_eq : A.form₁ = ℓ.thirdLinkForm 𝔟 V₀ (hρ.chainCutField 𝔟 hL V W₀) (2 * α₁) K.a₅
 
+omit [NeZero N] in
+/-- **The field of the label is `V₀`** on the bonds of the layers of the label with an end in
+`W_h^{∼1}` for a component `X ⊆ Y₁` (Core, `def:chain-pair`(i)), if it is so in every component
+(`IsSmallOld.LabelDataHyp`). -/
+theorem AreSmallOld.oldField_eq_of_labelDataHyp {P : ROperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
+    {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {R : SignedPerm (Fin 4)} {s : ℝ}
+    {V₀ F : Data G C.toScales} {Θ : Finset (C.pi n ℓ.ord_le).Idx → (j : ℕ) → Form1 N (C.cellNum j)}
+    {B : Finset (C.pi n ℓ.ord_le).Idx → ComplexData N C.toScales} {Y₁ : Finset (Site C.size)}
+    (hD : ∀ X (hX : X ∈ ℓ.componentsIn 𝒳 Y₁),
+      (h𝒳 X (mem_componentsIn.1 hX).1).LabelDataHyp hL 𝔫 R s V₀ F (Θ X) (B X)) :
+    ∀ i hi, ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
+      b ∈ C.bondsMeeting i hi (ℓ.chainNbhd P.toOperationParams (ℓ.componentsIn 𝒳 Y₁) 1) →
+        F i b.1 b.2 = V₀ i b.1 b.2 := fun i hi b hb hbW ↦ by
+  rcases Scales.mem_bondsMeeting.1 hbW with h | h <;>
+    obtain ⟨X, hX, hx⟩ := mem_chainNbhd.1 h
+  · exact (hD X hX).oldField_eq i hi b hb (Scales.mem_bondsMeeting.2 (.inl hx))
+  · exact (hD X hX).oldField_eq i hi b hb (Scales.mem_bondsMeeting.2 (.inr hx))
+
 /-- **The chain at the new background** (Core, `prop:chain-real`): there is `c > 0`, depending on
 `G`, `r` and `L`, with the following property.  Let the hypotheses of `lem:third-link-identity` hold
 (`ChainHyp`, `ThirdLinkHyp`), let the numbers be those of the chain (`IsChainNumbers`, with
@@ -214,13 +235,7 @@ theorem RChoice.ChainHyp.exists_chainConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
   have h𝔱 := hO.usesMeanTransports
   have hsec := h₂ hCL h𝔫 H hK' hS h𝔱 hY.isUnion₂ hY.isUnion₃ hY.subset₂₃ hε₁c.1.2 hε₃c.1.2 hε₂c.1.2
     hU hZ₃ hZ₂ hA.config_eq hA.boxField_eq hA.cutReference_eq hA.form₃_eq hA.form₂_eq
-  have hF : ∀ i hi, ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
-      b ∈ C.bondsMeeting i hi (ℓ.chainNbhd P.toOperationParams (ℓ.componentsIn ρ.treated Y₁) 1) →
-        Z.oldField i b.1 b.2 = V₀ i b.1 b.2 := fun i hi b hb hbW ↦ by
-    rcases Scales.mem_bondsMeeting.1 hbW with h | h <;>
-      obtain ⟨X, hX, hx⟩ := mem_chainNbhd.1 h
-    · exact (hD X hX).oldField_eq i hi b hb (Scales.mem_bondsMeeting.2 (.inl hx))
-    · exact (hD X hX).oldField_eq i hi b hb (Scales.mem_bondsMeeting.2 (.inr hx))
+  have hF := hρ.oldField_eq_of_labelDataHyp hD
   refine ⟨h₁ hCL h𝔫 H hK' hS h𝔱 hY.isUnion₃ hε₁c.1.1 hε₃c.1.1 hU hZ₃ hA.config_eq hA.boxField_eq
     hA.form₃_eq, hsec, h₃ hCL h𝔫 H H₀ hα₀ hα₁ hn hK'
     hN.toIsExpansionNumbers h𝔱 hY.isUnion₁ hY.unionSites_subset hY.subset₁₂ hε₁c.2.1 hεc.2.1 hU hZ₁
