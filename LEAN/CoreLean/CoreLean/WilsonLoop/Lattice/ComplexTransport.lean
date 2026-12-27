@@ -137,6 +137,15 @@ theorem GField.move_congr (V : GField G n) {B₁ B₂ : Fin 4 → Site n → Mat
   subst h
   rfl
 
+/-- **The move by `0` is the identity**: `e^{i0} V = V`. -/
+@[simp]
+theorem GField.move_zero (V : GField G n) (h : ∀ μ x, (0 : Fin 4 → Site n → Mat) μ x ∈ G.lie) :
+    V.move 0 h = V := by
+  funext μ x
+  refine Subtype.ext ?_
+  rw [GField.coe_move_apply]
+  simp
+
 theorem GField.toConfig_move [NeZero n] (V : GField G n) (B : Fin 4 → Site n → Mat)
     (hB : ∀ μ x, B μ x ∈ G.lie) : (V.move B hB).toConfig = AverageHolo.moveC V.toConfig B :=
   rfl
