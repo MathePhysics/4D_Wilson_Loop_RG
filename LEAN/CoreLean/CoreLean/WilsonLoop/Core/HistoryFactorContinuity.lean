@@ -85,9 +85,9 @@ of an order `n ≥ 1` whose background is the axial one for the rule `𝔱` of t
 (`HasAxialBackground`), in the setting of `thm:minimiser`, and a family `g` of its fields along
 which the data move continuously and keep their datum `B` of the order `0`, the factor
 `exp(a A(φ_n, U_n))` at `g x` is continuous on the set of the `x` at which the data are regular on
-`W⁺` with the constant `a^v_1`: the background is the minimiser of the data
-(`HasAxialBackground.background_eq_axialMinimiser`), continued off `W⁺` by `B`, and the action is
-gauge invariant (`weightedAction_gauge`). -/
+`W⁺` with the constant `a^v_1`: the factor is the exponential of the action at the background of
+the data (`HasAxialBackground.historyFactor_eq_exp_stepBackgroundField`), the minimiser of the data
+continued off `W⁺` by `B`, and the action is gauge invariant (`weightedAction_gauge`). -/
 theorem continuousOn_historyFactor_comp (hb : t.HasAxialBackground c c.historyTests.𝔱)
     (hS : c.historyTests.MinimiserSetting K hr hG eMc) (hn : 1 ≤ n) {X : Type*}
     [TopologicalSpace X] {g : X → t.Field} (hd : ∀ i ≤ n, Continuous fun x ↦ t.data (g x) i)
@@ -99,7 +99,8 @@ theorem continuousOn_historyFactor_comp (hb : t.HasAxialBackground c c.historyTe
       Complex.exp (a * weightedAction (t.action.cutoff n)
         ((axialMinimiser c.hr t.label.toDomainSeq t.label.supportPlus c.hG c.historyTests.𝔱 c.a₀v
           c.a₁v (t.data (g x))).extend B).toConfig) := by
-    rw [hb.historyFactor_eq hS hn, ← hB x]
+    rw [hb.historyFactor_eq_exp_stepBackgroundField hU.containsLayerBlocks hU.minimalOrbit hn,
+      ← hB x]
     rfl
   simp only [hback]
   exact hU.continuousOn_comp_extend_axialMinimiser (t.label.Ω_of_lt _ n.lt_succ_self) hd

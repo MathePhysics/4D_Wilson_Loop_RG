@@ -1369,6 +1369,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserPairs
 public import CoreLean.WilsonLoop.Core.MinimiserRegime
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
 public import CoreLean.WilsonLoop.Core.MinimiserSmallness
+public import CoreLean.WilsonLoop.Core.MinimiserSupport
 public import CoreLean.WilsonLoop.Core.MinimiserTests
 public import CoreLean.WilsonLoop.Core.MomentumDist
 public import CoreLean.WilsonLoop.Core.MomentumMinimalAPI

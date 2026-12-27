@@ -7,7 +7,7 @@ public import CoreLean.WilsonLoop.Core.HistoryFactor
 public import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 public import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
 public import CoreLean.WilsonLoop.Core.StepSupport
-public import CoreLean.WilsonLoop.Core.StepTopLayer
+public import CoreLean.WilsonLoop.Core.MinimiserSupport
 public import CoreLean.WilsonLoop.Core.WeightedActionCongr
 
 /-!
@@ -30,6 +30,8 @@ actions agree there too, and no history set is needed.
 
 * `Label.isAxialGauge_gauge`: the group of a separated label preserves the axial gauge of its
   sequence of domains.
+* `CoreTerm.HasAxialBackground.historyFactor_eq_exp_stepBackgroundField`: for an axial background,
+  the factor of a history is the exponential of the action at the background of the data on `W⁺`.
 * `CoreTerm.isInvariant_historyFactor`: the factor of a history is invariant, for a term of an order
   `n ≥ 1` with an axial background whose function `φ_n` vanishes off `Λ_n`.
 
@@ -85,17 +87,20 @@ variable [NeZero N] {t : CoreTerm C G n} {c : DensityConstants C G} {𝔱 : Tran
 
 /-- **The factor of a history in terms of the data** (Core, `thm:step-density`, `def:density`(i);
 [WL] `eq:history-factor`): for a term of an order `n ≥ 1` whose background is the axial one for a
-rule `𝔱` (`HasAxialBackground`), in the setting of `thm:minimiser`, the factor
-`exp(s A(φ_n, U_n))` is the exponential of the action at the background of the data on `W⁺`. -/
-theorem HasAxialBackground.historyFactor_eq {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L}
-    {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} (hb : t.HasAxialBackground c 𝔱)
-    (hS : c.historyTests.MinimiserSetting K hr hG eMc) (hn : 1 ≤ n) (s : ℝ) (x : t.Field) :
+rule `𝔱` (`HasAxialBackground`), if `W⁺` contains the blocks of the bonds of the layers it reads and
+the minimal orbit theorem holds on `W⁺` (`thm:minimiser`, `thm:support`), the factor
+`exp(s A(φ_n, U_n))` is the exponential of the action at the background of the data on `W⁺`
+(`HasAxialBackground.background_eq_axialMinimiser`). -/
+theorem HasAxialBackground.historyFactor_eq_exp_stepBackgroundField
+    (hb : t.HasAxialBackground c 𝔱)
+    (hWL : t.label.toDomainSeq.ContainsLayerBlocks t.label.supportPlus) {B₃ : ℝ}
+    (H : MinimalOrbit c.hr t.label.toDomainSeq t.label.supportPlus c.hG c.a₀v c.a₁v B₃)
+    (hn : 1 ≤ n) (s : ℝ) (x : t.Field) :
     t.historyFactor s x = Complex.exp (s * weightedAction (t.action.cutoff n)
       (stepBackgroundField c.hr t.label.toDomainSeq t.label.supportPlus c.hG 𝔱 c.a₀v c.a₁v
         (t.data x)).toConfig) := by
-  have hU := hS.minimiserHyp_supportPlus t.label
   rw [historyFactor, backgroundConfig_eq, CoreTerm.backgroundField_eq,
-    hb.background_eq_axialMinimiser hU.containsLayerBlocks hU.minimalOrbit hn]
+    hb.background_eq_axialMinimiser hWL H hn]
   rfl
 
 /-- **The factor of a history is invariant under the gauge transformations of the label**, at every
@@ -110,6 +115,8 @@ theorem isInvariant_historyFactor (h : a.StateCovariant) (hb : t.HasAxialBackgro
     (hφ : ∀ x ∉ t.label.Λ n, t.action.cutoff n x = 0) (s : ℝ) :
     a.IsInvariant (t.historyFactor s) := fun w x ↦ by
   have hU := hS.minimiserHyp_supportPlus t.label
+  rw [hb.historyFactor_eq_exp_stepBackgroundField hU.containsLayerBlocks hU.minimalOrbit hn,
+    hb.historyFactor_eq_exp_stepBackgroundField hU.containsLayerBlocks hU.minimalOrbit hn]
   -- the background as a function of the data
   set U := stepBackgroundField c.hr t.label.toDomainSeq t.label.supportPlus c.hG 𝔱 c.a₀v c.a₁v
   have hΩ : t.label.toDomainSeq.Ω (n + 1) = ∅ := t.label.Ω_of_lt _ n.lt_succ_self
@@ -142,9 +149,6 @@ theorem isInvariant_historyFactor (h : a.StateCovariant) (hb : t.HasAxialBackgro
         plaq (SupportField.extend _ _).toConfig μ ν z
       rw [axialMinimiser_of_not_isRegularData hreg, axialMinimiser_of_not_isRegularData hreg']
       exact SupportField.plaq_extend_congr _ _ _ hp
-  rw [hb.historyFactor_eq hS hn, hb.historyFactor_eq hS hn]
-  change Complex.exp (s * weightedAction _ (U _).toConfig) =
-    Complex.exp (s * weightedAction _ (U _).toConfig)
   rw [hdata, key]
 
 end CoreTerm
