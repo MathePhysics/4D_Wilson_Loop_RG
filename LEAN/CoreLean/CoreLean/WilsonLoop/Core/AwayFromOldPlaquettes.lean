@@ -368,7 +368,7 @@ theorem plaqDev_reference_le (h : hX.LastStageReference hL 𝔫 α a δ ϑ B' W 
     ℓ.ord_le (x := p.1) (ν := p.2.1) (ρ := p.2.2)
     (subset_inter (hpX.trans ((C.r n ℓ.ord_le).shrinkSites_subset _ _)) (hpX.trans (by
       rw [minimalSeq_Ω, minimalΩ_of_le le_rfl]
-      exact hX.shrinkSites_one_subset_minimalDomain hL 𝔫.M₁_le 𝔫.eMc_add_two_le le_rfl)))
+      exact componentInterior_subset_minimalDomain (ℓ := ℓ) hL 𝔫.M₁_le 𝔫.eMc_add_two_le le_rfl)))
   rwa [SupportField.extend_restrict] at this
 
 /-- **The actions of `U''` and `U^♮_0` away from the old region** (Core, the proof of

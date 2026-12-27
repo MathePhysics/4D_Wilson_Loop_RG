@@ -146,7 +146,7 @@ structure LastStagePlaquettes (ε : ℕ → ℝ) (b ρ : ℝ) (D : Site C.size �
     D p ≤ 3 / 4 * ε (P.oldOrder n) * (C.spacing 0 / C.spacing (P.oldOrder n)) ^ 2
   /-- `eq:last-tests-away` with `eq:box-background-plaquettes`, for a plaquette with a corner
   outside `W_h^{∼2}` and its corners in the domain `j` of the sequence. -/
-  away : ∀ p ∈ plaquettesIn (ℓ.cascadeInterior X),
+  away : ∀ p ∈ plaquettesIn (ℓ.componentInterior X),
     ¬ plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.oldNbhd X (P.oldOrder n) 2 →
     ∀ j, P.oldOrder n ≤ j → j ≤ n →
       plaqCorners p.1 p.2.1 p.2.2 ⊆ (hX.stageLocalSeq hL 𝔫 P.depth).Ω j →
@@ -163,7 +163,7 @@ namespace LastStagePlaquettes
 outside `W_h^{∼2}` and its corners in the domain `h ≤ i < n`,
 `(a_i/a₀)² |U''(∂p) - 1| ≤ (¼ 4^{e_i} + 1/16) ε_i`, `e_i = max{0, i - n₀ - 1}`. -/
 theorem le_of_lt (h : hX.LastStagePlaquettes hL 𝔫 ε b ρ D) (hr : LastStageRoom C P n ε b ρ)
-    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn (ℓ.cascadeInterior X))
+    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn (ℓ.componentInterior X))
     (hp₂ : ¬ plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.oldNbhd X (P.oldOrder n) 2) {i : ℕ}
     (hi : P.oldOrder n ≤ i) (hin : i < n)
     (hpi : plaqCorners p.1 p.2.1 p.2.2 ⊆ (hX.stageLocalSeq hL 𝔫 P.depth).Ω i) :
@@ -227,7 +227,7 @@ most `T_N(p)`. -/
 theorem ofReal_le_cascadeThreshold (h : hX.LastStagePlaquettes hL 𝔫 ε b ρ D)
     (hr : LastStageRoom C P n ε b ρ)
     (hε : ∀ i, P.oldOrder n ≤ i → i ≤ n → 𝔫.ε i = ENNReal.ofReal (ε i))
-    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn (ℓ.cascadeInterior X))
+    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn (ℓ.componentInterior X))
     (hT : ℓ.cascadeThreshold P X 𝔫.ε P.depth p ≠ ⊤) :
     ENNReal.ofReal (D p) ≤ ℓ.cascadeThreshold P X 𝔫.ε P.depth p := by
   have h₁ := hX.isActive.oldOrder_lt_baseOrder
@@ -415,7 +415,7 @@ theorem LastStageReference.lastStagePlaquettes
     (haway : ∀ j, P.oldOrder n ≤ j → j ≤ n →
       10 * Q.Cc * (δ + Real.exp (-(Q.δ₂ / 4 * (C.M * C.R (P.oldOrder n)))) *
         (2 * (Cs * (K.B₃ * a) + δ + 2 * ϑ))) ≤ 1 / 16 * ε j)
-    (hU₀ : ∀ p ∈ plaquettesIn (ℓ.cascadeInterior X), (plaqDev U₀ p : ℝ) ≤
+    (hU₀ : ∀ p ∈ plaquettesIn (ℓ.componentInterior X), (plaqDev U₀ p : ℝ) ≤
       (5 / 2 + b * Real.exp (-(ρ * ((plaqInfDinf p
         (ℓ.treatedBox P.toOperationParams X)).toNat / (C.L : ℝ) ^ n)))) * ε n *
           (C.spacing 0 / C.spacing n) ^ 2) :
