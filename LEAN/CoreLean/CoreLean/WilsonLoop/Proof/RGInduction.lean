@@ -659,7 +659,6 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.AreSmallOld.chainBoxMember
   have _ := @Label.RChoice.chainNewMember
   have _ := @Label.AreSmallOld.isRegularData_chainCutData
-  have _ := @Label.AreSmallOld.isRegularData_chainBoxData
   have _ := @Label.chainOldData_of_mem_layerBonds
   have _ := @Label.chainOldData_gauge
   have _ := @AdmissibleConstants.exists_isRegularData_chainOldData
