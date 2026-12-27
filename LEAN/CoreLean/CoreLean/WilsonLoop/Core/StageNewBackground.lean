@@ -245,7 +245,8 @@ theorem MinimiserConstants.exists_stageNewBackground [ConnectedSpace G.carrier]
   have hmin := hX.stageMinimiser_eq hL 𝔫 H.toMinimiserUniquenessHyp V
   have hres : SupportField.restrict _ (hX.stageNewField hL 𝔫 m hm W) =
       hX.stageMinimiser hL 𝔫 (m + 1) V := SupportField.restrict_extend _ _
-  have hU := (Label.IsSmallOld.localMinimiser_mem hS hX hL (by positivity) haK hV).1
+  have hU := (Label.IsSmallOld.localMinimiser_mem_regularFields_inter_fieldsWithData hS hX hL
+    (by positivity) haK hV).1
   have hcrit := H.minimalOrbit.isCritical_of_isMinimal H.a₁v_nonneg le_rfl hV'
     (H.isMinimal_axialMinimiser 𝔫.𝔱 hV')
   have hax := H.isAxialGaugeOn_axialMinimiser 𝔫.𝔱 hV'

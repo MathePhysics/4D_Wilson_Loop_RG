@@ -73,6 +73,7 @@ public import CoreLean.WilsonLoop.Core.LayerLiftTrivial
 public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains
+public import CoreLean.WilsonLoop.Core.LumpedActionReal
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
 public import CoreLean.WilsonLoop.Core.OldOperationComponents
 public import CoreLean.WilsonLoop.Core.OldOperationMarks

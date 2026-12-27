@@ -34,8 +34,9 @@ the last sentences of the lemma say.
   `A(1 + B₆)(B₃ε₁ + α₀ + ϑ + Σ_{h ≤ j ≤ n} δ'_j)`, so of order `a_⋆` for `ε₁`, `α₀` of that order.
   The Core has `α₁` of order `ε_n` (`eq:chain-constants`).  The hypothesis (H3) asks only that
   `α₁` be small against numbers which are chosen before `a_⋆`.
-* **The reference data `W₀`** are known on the boxes at a field after the operation only
-  (`IsNewFieldAtBoxes`).  So it is shown first that there is one.
+* **The reference data `W₀`** are those of the boxes by a clause of `IsChainRegularTerm`
+  (`reference_eq`), which does not speak of a field after the operation.  That there is such a
+  field, so that the clauses for all of them are not empty, is `exists_isOperationField`.
 
 ## References
 
@@ -136,8 +137,6 @@ boxes at a term: `V'' = e^{iB'}V₀` with `‖B'‖ < δ'_n`.  At the scale `n` 
 and below it they are `1`, from which `V₀` differs by at most `ϑ`. -/
 theorem IsChainRegularTerm.bondDeviation_chainCutData_le
     (H : IsChainRegularTerm 𝔫 R s hρ hL B₃ ϑ εp εb α a z Vt V K' Kd ε₁ α₀ Θ v W₀) (hϑ : 0 ≤ ϑ)
-    (hκ : 0 < 𝔫.κs) (hΘ : ∀ X (hX : X ∈ ρ.treated),
-      (hρ X hX).operationGaugeProduct hL 𝔫 (R X) s V (Θ X) ≠ 0)
     {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.treated) {i : ℕ} (hi : i ≤ C.k)
     {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ (hρ X hX).boxBonds hL i hi) :
     bondDeviation
@@ -184,9 +183,7 @@ theorem IsChainRegularTerm.bondDeviation_chainCutData_le
   by_cases hbox' : b ∈ ℓ.chainBoxBonds P.toOperationParams ρ.treated i hi
   · -- the scale `n`
     obtain ⟨rfl, hbn⟩ := mem_chainBoxBonds.1 hbox'
-    obtain ⟨Vn, hVn⟩ := exists_isOperationField hκ hΘ
-    have hW₀ := (H.isNewFieldAtBoxes Vn hVn).reference_eq X hX b
-      (Scales.bondsMeeting_mono sdiff_subset hbΛ)
+    have hW₀ := H.reference_eq X hX b (Scales.bondsMeeting_mono sdiff_subset hbΛ)
     refine (bondDeviation_congr rfl ?_).trans_le hle
     exact (chainCutData_self_of_mem hbn).trans (Subtype.ext (hW₀.trans hW))
   by_cases hbc : b ∈ ℓ.chainCutTrivialBonds P.toOperationParams ρ.treated i hi
@@ -315,7 +312,7 @@ theorem exists_hasThirdLinkBound {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInp
           rw [← chainOldData_gauge]
           exact (AreSmallOld.chainOldData_of_mem_bondsMeeting hρ hX hi hb).symm
         bondDeviation_le := fun i hi b hb ↦
-          H.bondDeviation_chainCutData_le hϑ hO.κs_pos hΘ hX hi hb }
+          H.bondDeviation_chainCutData_le hϑ hX hi hb }
     have h₂ := H₂ hS hO.usesMeanTransports hKd hMc hBa.2 hε₁ hα₀ hαc.2 (by have := hδ n; positivity)
       (hT hhn.le le_rfl (by linarith) (by linarith) (le_of_eq (by ring))) hcut
       H.chainCutHyp.chainCutMember_mem hU hi b hb hbX hbW

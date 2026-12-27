@@ -23,8 +23,9 @@ at it.  This file proves for such a field what `prop:chain-regular` says of it: 
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Label.norm_bondLog_lt_of_boxWeight_ne_zero`: where the weight of a box does
-  not vanish, `‖(1/i) log V'(b)‖ < (1 + κ_s) M₀ ε_n` on the bonds of the box.
+* `CoreLean.WilsonLoop.Label.bondDeviation_lt_one_and_norm_bondLog_lt_of_boxWeight_ne_zero`:
+  where the weight of a box does not vanish, `V'` is within `1` of `1` and
+  `‖(1/i) log V'(b)‖ < (1 + κ_s) M₀ ε_n` on the bonds of the box.
 * `CoreLean.WilsonLoop.Label.RChoice.IsInGaugeOfBoxes.isNewFieldAtBoxes`: for data in the gauge of
   the boxes every field after the operation has the properties `Label.RChoice.IsNewFieldAtBoxes`
   which `prop:chain-regular` uses.
@@ -63,7 +64,8 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 /-- **The field of the box where its weight does not vanish** (Core, `eq:box-weight`,
 `prop:chain-regular`: "since `χ̄` vanishes on `[1 + κ_s, ∞)`"): on the bonds `b` with an end in
 `Λ_X` the logarithm of `V' = V_n (V^r_Λ)⁻¹` is defined and smaller than `(1 + κ_s) M₀ ε_n`. -/
-theorem norm_bondLog_lt_of_boxWeight_ne_zero {X : Finset (C.pi n ℓ.ord_le).Idx}
+theorem bondDeviation_lt_one_and_norm_bondLog_lt_of_boxWeight_ne_zero
+    {X : Finset (C.pi n ℓ.ord_le).Idx}
     {R : SignedPerm (Fin 4)} {s : ℝ} {V : GField G (C.cellNum n)} (hκ : 0 < 𝔫.κs)
     (hε : 0 < (𝔫.ε n).toReal) (h : ℓ.boxWeight P X 𝔫 R s V ≠ 0)
     {b : Fin 4 × Site (C.cellNum n)} (hb : b ∈ ℓ.treatedBoxBonds P X) :
@@ -195,7 +197,8 @@ theorem IsInGaugeOfBoxes.isNewFieldAtBoxes
         ‖bondLog Vn (ρ.boxesBackground 𝔫 R s P Vt) b‖ < (1 + 𝔫.κs) * (P.M₀ * (𝔫.ε n).toReal) := by
     rw [treatedBoxRegion, Scales.bondsMeeting_biUnion, mem_biUnion] at hb
     obtain ⟨X, hX, hbX⟩ := hb
-    have h := norm_bondLog_lt_of_boxWeight_ne_zero hκ hε (hVn.boxWeight_ne_zero X hX) hbX
+    have h := bondDeviation_lt_one_and_norm_bondLog_lt_of_boxWeight_ne_zero hκ hε
+      (hVn.boxWeight_ne_zero X hX) hbX
     rwa [bondDeviation, bondLog, key X hX b hbX]
   exact {
     background_eq := fun X hX b hb ↦ boxesBackground_of_mem hρ hX hb
@@ -239,16 +242,27 @@ variable (hρ hL 𝔫 R s B₃ ϑ εp εb α z Vt V a) in
 the data `V` of the label, the block field `Vt`, centres `z` of the boxes, a gauge transformation
 `v` and reference data `W₀`, with the constants `ε₁`, `α₀` of `eq:chain-constants`.
 
-* `v` brings the data into the gauge of the boxes, in which the boxes have the bounds of
-  `prop:box-background`(i) and `prop:box-pair`, and `V''` and `D_h` are regular with `a`.
+* `v` brings the data into the gauge of the boxes, where `‖B'‖ < δ'_n` on `𝐁₀`
+  (`IsGaugeOfBoxes.norm_bondRows_lt`), the boxes have the bounds of `prop:box-background`(i) and
+  `prop:box-pair`, and `V''` and `D_h` are regular with `a`.
 * The data `V` of the label are regular with `a` on `W⁺`.
+* `W₀` is the reference data `V₀` of the boxes on their bonds.
 * The sources of the chain which do not see `v` have the constant `ε₁`, at every field `V_n` after
   the operation (`IsOperationField`).
 * The source of `U_{1,2}`, formed at `V''^v`, has the constants `ε₁` and `α₀`.
 * The four sets of data formed at `V''^v` are regular with `a`, at every field `V_n` after the
   operation.  In the Core `a = 2a_⋆`.
 
-The bound `α₁` of (H3) is not part of it: it is the statement on the third link. -/
+**What is not part of it.**
+* The bound `α₁` of (H3).  It is the statement on the third link (`HasThirdLinkBound`,
+  `exists_hasThirdLinkBound`).
+* The last clause of the proposition, `eq:cut-trivial`: next to `∂𝒲₂` the configuration `U_{1,2}` is
+  in some gauge `e^{ia₀A}` with a small form `A`.
+
+**The frame.**  The Core states the proposition at the fields of the term and proves it in the gauge
+of the boxes.  Here the source of `U_{1,2}` and the four sets of data are at `V''^v`, with the `v`
+of the statement, and only what does not see `v` is at `V''`.  The conclusions at `V''^v` are not
+carried back to the fields of the term, so this is not yet the proposition as it is stated. -/
 structure IsChainRegularTerm (K' : MinimiserConstants G 𝔫.cubeTest.r C.L)
     (Kd : BackgroundFieldNumbers) (ε₁ α₀ : ℝ)
     (Θ : Finset (C.pi n ℓ.ord_le).Idx → (j : ℕ) → Form1 N (C.cellNum j))
@@ -259,6 +273,10 @@ structure IsChainRegularTerm (K' : MinimiserConstants G 𝔫.cubeTest.r C.L)
   isInGaugeOfBoxes : IsInGaugeOfBoxes hρ hL 𝔫 R s B₃ ϑ εp εb α z Vt (V.gauge v) a
   /-- The data of the label are regular on `W⁺`. -/
   isRegularData : IsRegularData 𝔫.cubeTest.hr ℓ.toDomainSeq ℓ.supportPlus V a
+  /-- `W₀ = V₀`, the reference data of the boxes at `Vt`, on the bonds of `T^{(n)}` with an end in a
+  box: `𝖵^c` reads `W₀` there, also if there is no field `V_n` after the operation. -/
+  reference_eq : ∀ X ∈ ρ.treated, ∀ b ∈ ℓ.treatedBoxBonds P X,
+    (W₀ n b.1 b.2 : GLN) = ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) Vt.toConfig n b.1 b.2
   /-- The field `V_n` at the boxes. -/
   isNewFieldAtBoxes : ∀ Vn : GField G (C.cellNum n), ρ.IsOperationField (P := P) 𝔫 R s V Vn →
     ρ.IsNewFieldAtBoxes (P := P) 𝔫 R s z Vt V W₀ (ρ.boxesBackground 𝔫 R s P Vt) Vn
@@ -316,6 +334,7 @@ theorem exists_isChainRegularTerm {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieIn
     isGaugeOfBoxes := hv
     isInGaugeOfBoxes := hV
     isRegularData := hreg
+    reference_eq := hW₀
     isNewFieldAtBoxes := hnew
     chainInvariantHyp := fun Vn hVn ↦ (H' (hnew Vn hVn)).1
     chainCutHyp := (H' (isNewFieldAtBoxes_glueBoxes hρ hW₀ hN.t_nonneg)).2.1

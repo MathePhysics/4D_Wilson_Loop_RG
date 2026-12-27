@@ -71,7 +71,8 @@ variable [NeZero N] {r : ℝ}
 `thm:minimiser`(i), `def:label-data`(ii)): for data `V` which are regular on `X` for `𝒮^X_m` with a
 constant `0 ≤ a ≤ a^v_1` it lies in `𝔘_X(B₃a)`, and its averages on the bonds of the layers in `X`
 are `V`. -/
-theorem localMinimiser_mem {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ}
+theorem localMinimiser_mem_regularFields_inter_fieldsWithData {hr : G.IsLogRadius r}
+    {hG : G.LieInput} {L : ℕ}
     {K : MinimiserConstants G r L} {eMc : ℕ} {𝔫 : StageNumbers C G}
     (hS : 𝔫.MinimiserSetting K hr hG eMc) {P : OperationParams}
     {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) {m : ℕ}
@@ -110,7 +111,8 @@ theorem realStageStep_apply_eq_averages {hr : G.IsLogRadius r} {hG : G.LieInput}
     ⟨rfl, hfine⟩ | ⟨-, hb', heq⟩
   · exact absurd (mk_mem_stageVariableBonds.2 hfine) hbD
   · exact heq.trans ((congrFun₂ (Data.averages_apply_of_le _ _ hi) _ _).trans
-      ((localMinimiser_mem hS hX hL ha haK hV).2 i hi b hb' hb₁ hb₂)).symm
+      ((localMinimiser_mem_regularFields_inter_fieldsWithData hS hX hL ha haK hV).2
+        i hi b hb' hb₁ hb₂)).symm
 
 /-- **One step changes the averages of the minimal configuration by the size of the coordinates**
 (Core, `eq:label-data`, `prop:unit-linearising`(ii)).  There are `c > 0` and `A ≥ 1`, depending on
@@ -149,7 +151,7 @@ theorem exists_deviationOnLayersLe_realStageStep (hr : G.IsLogRadius r) (hG : G.
   rw [le_div_iff₀' (by positivity)] at hδQ
   have hα : 0 ≤ K.B₃ * a := mul_nonneg K.B₃_nonneg ha
   have H := hS.minimiserHyp_stageLocalSeq hX hL (m + 1)
-  have hU := localMinimiser_mem hS hX hL ha haK hV
+  have hU := localMinimiser_mem_regularFields_inter_fieldsWithData hS hX hL ha haK hV
   obtain rfl := hS.L_eq
   obtain rfl := hS.r_eq
   -- the reference field is a setting of the coordinates
@@ -234,7 +236,7 @@ theorem exists_isRegularData_realStageStep (hr : G.IsLogRadius r) (hG : G.LieInp
   have hα : 0 ≤ K.B₃ * a := mul_nonneg K.B₃_nonneg ha
   have hδ : 0 ≤ δ := (norm_nonneg _).trans hB
   have H₀ := hS.minimiserHyp_stageLocalSeq hX hL m
-  have hU := localMinimiser_mem hS hX hL ha haK hV
+  have hU := localMinimiser_mem_regularFields_inter_fieldsWithData hS hX hL ha haK hV
   obtain rfl := hS.L_eq
   obtain rfl := hS.r_eq
   -- these averages are regular for `𝒮^X_m`

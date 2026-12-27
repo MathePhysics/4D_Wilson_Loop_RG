@@ -500,7 +500,8 @@ theorem coreAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_labelData_complex_of_isRealFields
   have _ := @HasSupportMovedMinimiser.exists_labelData_complex_analytic.{0}
   have _ := @Label.IsSmallOld.isNearRealFields_and_analyticAt
-  have _ := @Label.IsSmallOld.IsMovedStage.norm_plaquetteActionOn_sub_le -- cor:label-data-orders(i)
+  -- cor:label-data-orders(i), with lem:label-data-real(ii) for the plaquettes of the real centre
+  have _ := @HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le
   have _ := @Label.IsSmallOld.norm_quadraticTail_sub_zero_le  -- cor:label-data-orders(ii)
   have _ := @Scales.complexGaugeFixing_toConfig
   -- cor:label-data-orders(iii), from the mean axial gauge at the real centre
@@ -536,6 +537,8 @@ theorem coreAttachments : True := by
   -- There are run data of the construction at whose terms they all hold (prop:chain-regular, and
   -- lem:third-link-identity for the bound `α₁` of (H3))
   have _ := @PreCouplingConstants.exists_eventually_exists_isWLRun_hasChainRealTerms
+  -- the hypotheses at every field after the operation are not empty: there is one at such a term
+  have _ := @Label.RChoice.exists_isOperationField
   -- the pairs of the chain are then those of the members with their currents (prop:chain-entries),
   -- and the current of a configuration in a frame (def:chain-entries(i), (iii))
   have _ := @Label.AreSmallOld.IsChainOf.eqOnInterior

@@ -27,10 +27,11 @@ The Core uses this for the stages of the operation, whose sequences are nested
   fields which agree on its blocks.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.isRegularCentre`: regular data with a continuation
   of their minimal configuration in the axial gauge are a regular centre.
-* `CoreLean.WilsonLoop.exists_bondDeviation_averages_nested_le`: the averages of the minimal
-  configurations of two nested sequences.
-* `CoreLean.WilsonLoop.exists_bondDeviation_averages_minimisers_le`: the averages of the minimal
-  configurations of any two sequences, on a smaller sequence on whose layers they are close.
+* `CoreLean.WilsonLoop.DomainSeq.exists_bondDeviation_averages_nested_le`: the averages of the
+  minimal configurations of two nested sequences.
+* `CoreLean.WilsonLoop.DomainSeq.exists_bondDeviation_averages_minimisers_le`: the averages of
+  the minimal configurations of any two sequences, on a smaller sequence on whose layers they are
+  close.
 
 ## References
 
@@ -101,7 +102,8 @@ continuation of their minimal configuration.  Then the averages of `U'` and `F` 
 
 A bond of the layer `j` of `{Ω'_j}` carries the data `V'` of `U'`; the blocks of the other bonds lie
 in `Ω'_j`. -/
-theorem exists_bondDeviation_averages_nested_le (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+theorem DomainSeq.exists_bondDeviation_averages_nested_le (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (L : ℕ) :
     ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers},
       K.IsMinimalOrbit hr hG → HasSupportMovedMinimiser K hr hG Kd → K.B₃ * K.a₁v ≤ c →
       ∀ {S : Scales}, 2 ≤ S.mT → ∀ {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ}
@@ -186,9 +188,9 @@ in both supports.  Let the averages of `U₁` and `U₂` be within `δ` of each 
 `W'`.
 
 Both configurations are on `W'` minimal for `{Ω'_j}` and their own averages, by
-`prop:comparison`(i); so this is `exists_bondDeviation_averages_nested_le`. -/
-theorem exists_bondDeviation_averages_minimisers_le (hr : G.IsLogRadius r) (hG : G.LieInput)
-    (L : ℕ) :
+`prop:comparison`(i); so this is `DomainSeq.exists_bondDeviation_averages_nested_le`. -/
+theorem DomainSeq.exists_bondDeviation_averages_minimisers_le (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (L : ℕ) :
     ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers},
       K.IsMinimalOrbit hr hG → HasSupportMovedMinimiser K hr hG Kd → K.B₃ * K.a₁v ≤ c →
       ∀ {S : Scales}, 2 ≤ S.mT → ∀ {e₁ e₂ e' : ℕ} {he₁ : e₁ ≤ S.mT} {he₂ : e₂ ≤ S.mT}
@@ -211,7 +213,7 @@ theorem exists_bondDeviation_averages_minimisers_le (hr : G.IsLogRadius r) (hG :
         b ∈ S.bondsMeeting j hj (D'.Ω j) →
         bondDeviation (Data.averages hr U₁ j) (Data.averages hr U₂ j) b ≤
           ENNReal.ofReal (A * ((1 + Kd.B₆) * δ)) := by
-  obtain ⟨c, A, hc, hA, H⟩ := exists_bondDeviation_averages_nested_le hr hG L
+  obtain ⟨c, A, hc, hA, H⟩ := DomainSeq.exists_bondDeviation_averages_nested_le hr hG L
   by_cases hL0 : 0 < L
   swap
   · refine ⟨1, 1, one_pos, le_rfl, fun {K} ↦ absurd K.L_pos hL0⟩

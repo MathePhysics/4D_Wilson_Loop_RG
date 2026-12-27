@@ -339,8 +339,7 @@ in the components `X ⊆ Y₁` be `V₀`, and `|V₀(∂p) - 1| ≤ η` at the f
 the third link of `Z` is a centre for `U^{(0)}_n`, whose averages are regular with
 `12 N L²(B₃ε₁ + η)`.
 
-For the data of the label at the new background see `exists_isCentreFor_thirdLink`.  The isometry
-`R X` is one for each component; a constant family gives the statement with one. -/
+For the data of the label at the new background see `exists_isCentreFor_thirdLink`. -/
 theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink_of_plaqDev_le {r : ℝ} (hr : G.IsLogRadius r)
     (L : ℕ) :
     ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n}
@@ -522,7 +521,9 @@ averages are regular with `12 N L²(B₃ε₁ + A'(2B₃a_⋆ + 4δ'_h))`.
 * **The numbers.**  `ε₁`, `α₀`, `α₁`, `a_⋆` and `δ'_h` are chosen after `C'_d`, so that
   `ε = a^v_1/C'_d` is possible (`MinimiserConstants.IsChainNumbers.exists_le`).
 * **The gauge.**  `V₀` is any field with these hypotheses.  Where the chain is formed at the
-  transformed fields, the theorem is used for `V₀.gauge v`. -/
+  transformed fields, the theorem is used for `V₀.gauge v`.
+* **The isometry** `R X` is one for each component; a constant family gives the statement with one.
+-/
 theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c A A' : ℝ, 0 < c ∧ 1 ≤ A ∧ 1 ≤ A' ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n}
       {P : ROperationParams} {𝔫 : StageNumbers C G}, 𝔫.cubeTest.r = r → ∀ {hL : 28 ≤ C.L}

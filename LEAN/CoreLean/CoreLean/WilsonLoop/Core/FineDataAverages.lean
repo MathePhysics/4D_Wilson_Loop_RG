@@ -13,8 +13,10 @@ Let the averages of a gauge field `U` be `1` on the bonds of the layers of a seq
 a set `Y`, and let the plaquettes of `U` in `Y` be small in the unit of a scale `h`.  Then the
 averages of `U` of the scales `i ≤ h` are near `1` also on the bonds of `T^{(i)}` in `Y` which lie
 where the sequence has finer layers.  The chain needs this next to the surface `∂𝒲₂`, where the cut
-sequence is finer than the sequence of the label (Core, `prop:chain-regular`, `eq:cut-trivial`,
-`lem:third-link-identity`).
+sequence is finer than the sequence of the label: this is the comparison of the averages with the
+trivial data in the proof of `prop:chain-regular` of the Core, in the paragraph "The configuration
+`U_{1,2}` next to the surface".  The conclusion of that paragraph, `eq:cut-trivial`, which is a
+bound of `U_{1,2}` itself in a gauge, is not stated here.
 
 The proof is an induction over the scales.  A bond `c` of `T^{(i+1)}` with an end in `Ω_{i+1}` is a
 bond of the layer.  Otherwise the blocks of its ends miss `Ω_{i+1}`, and `M(V)(c)`, `V = M^i(U)`, is
@@ -37,8 +39,8 @@ near the straight path of `L` bonds of `T^{(i)}` in these blocks, up to the size
 
 ## References
 
-* Core, `def:average`, `lem:average-domain`(i), `prop:regular-averages`(ii), `eq:cut-trivial`,
-  `prop:chain-regular`, `lem:third-link-identity`.
+* Core, `def:average`, `lem:average-domain`(i), `prop:regular-averages`(ii), `prop:chain-regular`
+  and its proof, `lem:third-link-identity`.
 -/
 
 @[expose] public section
@@ -125,16 +127,18 @@ theorem exists_norm_stepAverage_sub_one_le (hr : G.IsLogRadius r) :
     · have h' := S.centre_natCast_val_mem_bondCells hi hw'
       rwa [← hcast, Site.cast_add_unit] at h'
 
-/-- **The averages of a regular field with trivial data on finer layers** (Core,
-`prop:chain-regular`, `eq:cut-trivial`, for the averages): there are `A ≥ 1` and `c > 0`, depending
-on `G` and `r_G` only, with the following property.  Let `Y` be a union of cells of `T^{(h)}`, let
-the plaquettes of a gauge field `U` with corners in `Y` be at most `α (a₀/a_h)²`, `0 ≤ α ≤ c`, and
-let the averages of `U` be `1` on the bonds in `Y` of the layers `j ≤ h` of a sequence of domains.
+/-- **The averages of a regular field with trivial data on finer layers** (Core, the proof of
+`prop:chain-regular`, "The configuration `U_{1,2}` next to the surface"): there are `A ≥ 1` and
+`c > 0`, depending on `G` and `r_G` only, with the following property.  Let `Y` be a union of cells
+of `T^{(h)}`, let the plaquettes of a gauge field `U` with corners in `Y` be at most `α (a₀/a_h)²`,
+`0 ≤ α ≤ c`, and let the averages of `U` be `1` on the bonds in `Y` of the layers `j ≤ h` of a
+sequence of domains.
 Then for `i ≤ h` and every bond `b` of `T^{(i)}` with both ends in `Y` and no end in `Ω_{i+1}`,
 `‖M^i(U)(b) - 1‖ ≤ A α L^{-2(h-i)}`.
 
 A bond with an end in `Ω_i` is one of the layer, and there the average is `1`.  The others lie where
-the sequence is finer than `T^{(i)}`.  The field `U` need not be in an axial gauge. -/
+the sequence is finer than `T^{(i)}`.  The field `U` need not be in an axial gauge.  The statement
+`eq:cut-trivial` on `U_{1,2}` itself, for which the Core uses this bound, is not stated. -/
 theorem exists_norm_averages_sub_one_le_of_layerBonds (hr : G.IsLogRadius r) :
     ∃ A c : ℝ, 1 ≤ A ∧ 0 < c ∧ ∀ {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
       (D : DomainSeq S e he R) {h : ℕ} (hh : h ≤ S.k) {Y : Finset (Site S.size)},
