@@ -61,6 +61,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataBackground
 public import CoreLean.WilsonLoop.Core.LabelDataComplexFamily
 public import CoreLean.WilsonLoop.Core.LabelDataNewBackground
+public import CoreLean.WilsonLoop.Core.LabelDataRealExists
 public import CoreLean.WilsonLoop.Core.LabelDataOrders
 public import CoreLean.WilsonLoop.Core.LabelDataOrdersAction
 public import CoreLean.WilsonLoop.Core.LabelDataOrdersFamily

@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ChainBoxAtTermSmall
 public import CoreLean.WilsonLoop.Core.LabelDataLastStage
+public import CoreLean.WilsonLoop.Core.LabelDataRealExists
 public import CoreLean.WilsonLoop.Core.LastTestsSmall
 public import CoreLean.WilsonLoop.Core.OperationTests
 public import CoreLean.WilsonLoop.Core.OperationTestsBox
@@ -31,7 +32,8 @@ conclusions `Label.IsSmallOld.OperationFactorsEqOne`.
   so that `φ_Λ` does not vanish.  In a gauge of the box the fields `F`, `B'` and `B_j` satisfy the
   hypotheses of `lem:label-data-real`(i)
   (`HasSupportMovedMinimiser.exists_isRegularData_realLabelData`), which gives the regularity of the
-  data of all stages with `2a_⋆`.  Then `prop:last-tests` gives `χ^{(N)}_X = 1`, and
+  data of all stages with `2a_⋆`.  Its proof has `lem:two-minimisers`(ii) as a hypothesis, which is
+  one here too.  Then `prop:last-tests` gives `χ^{(N)}_X = 1`, and
   `prop:preparatory-tests` the induction from `m + 1` to `m`.
 * **The order of the constants** is that of `sec:constants`: `a_⋆` is small in terms of the numbers
   of the minimisers and of `M_c`, then come the constants of `def:admissible`, the block size `M`,
@@ -86,16 +88,18 @@ def MinimiserConstants.IsOperationTestsConstants (K : MinimiserConstants G r L)
 
 /-- **The factors of the stages in the coordinates** (Core, `lem:operation-tests`), at given
 numbers: for numbers `K` and `Kd` of `thm:minimiser` and `lem:support-moved-minimiser` and numbers
-of `prop:free-data` and `prop:box-general` there is `a₀ > 0` such that for every `a_⋆ ≤ a₀` at which
-`prop:preparatory-tests` and `prop:last-tests` hold, constants `a` of `def:admissible` with
-`p₀ ≥ 0`, `β > 0` and block size `M` with `A₂M⁶e^{-δ₂M} ≤ 1`, the lemma holds for the couplings of
-at most some `γ₀ > 0`. -/
-theorem HasSupportMovedMinimiser.exists_isOperationTestsConstants [ConnectedSpace G.carrier]
+of `prop:free-data`, `prop:box-general` and `lem:two-minimisers`(ii) there is `a₀ > 0` such that for
+every `a_⋆ ≤ a₀` at which `prop:preparatory-tests` and `prop:last-tests` hold, constants `a` of
+`def:admissible` with `p₀ ≥ 0`, `β > 0` and block size `M` with `A₂M⁶e^{-δ₂M} ≤ 1`, the lemma holds
+for the couplings of at most some `γ₀ > 0`. -/
+theorem HasSupportMovedMinimiser.exists_isOperationTestsConstants
     {hr : G.IsLogRadius r} {hG : G.LieInput} (hL : 28 ≤ L) {K : MinimiserConstants G r L}
     (hK : K.IsMinimalOrbit hr hG) {Kd : BackgroundFieldNumbers}
     (hS : HasSupportMovedMinimiser K hr hG Kd) {eMc : ℕ} (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
     {c₉ B₈ c₁₀ C₁₄ : ℝ} (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
-    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) :
+    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄)
+    {Kd' : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants}
+    (hQ : K.TwoMinimisersComparison hr hG eMc Kd' Q) :
     ∃ a₀ > (0 : ℝ), ∀ aStar : ℝ, 0 < aStar → aStar ≤ a₀ → ∀ {A₁ δ₁ c₁ A₂ δ₂ c₂ : ℝ},
       0 ≤ A₁ → 0 < δ₁ → 0 < c₁ → K.IsPreparatoryConstants hr hG eMc aStar A₁ δ₁ c₁ →
       0 ≤ A₂ → 0 < δ₂ → 0 < c₂ → K.IsLastTestsConstants hr hG eMc c₉ aStar A₂ δ₂ c₂ →
@@ -103,7 +107,7 @@ theorem HasSupportMovedMinimiser.exists_isOperationTestsConstants [ConnectedSpac
         A₂ * (M : ℝ) ^ 6 * Real.exp (-(δ₂ * M)) ≤ 1 →
           ∃ γ₀ > (0 : ℝ), K.IsOperationTestsConstants hr hG eMc c₉ aStar a β M γ₀ := by
   obtain ⟨cb, C₂₄, hcb, hC₂₄, Hbox⟩ := hS.exists_isBoxAt hL hK hMc hc hb
-  obtain ⟨a₀, δ, ha₀, hδ, Hleaf⟩ := hS.exists_isRegularData_realLabelData hK hMc hc hb
+  obtain ⟨a₀, δ, ha₀, hδ, Hleaf⟩ := hS.exists_isRegularData_realLabelData hK hMc hc hb hQ
   have ha₁ := K.a₁v_pos
   refine ⟨min a₀ (K.a₁v / 2), by positivity, fun aStar ha haa A₁ δ₁ c₁ A₂ δ₂ c₂ hA₁ hδ₁ hc₁ hpr hA₂
     hδ₂ hc₂ hlast a hp₀ β hβ M hM ↦ ?_⟩

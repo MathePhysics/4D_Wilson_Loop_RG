@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LabelDataReal
+public import CoreLean.WilsonLoop.Core.LabelDataRealExists
 
 /-!
 # The action of the lumped configuration near a real pair — `cor:label-data-orders`(i)
@@ -10,7 +10,8 @@ of a weighted action between a point of the polydisc `𝒫` of `lem:label-data-c
 centre, for a weight which vanishes at the plaquettes with a corner outside `𝖷_⋆`.  The estimate
 `Label.IsSmallOld.IsMovedStage.norm_plaquetteActionOn_sub_le` has the bound of the plaquettes of the
 centre as a hypothesis.  Here this is `lem:label-data-real`(ii), so that the corollary is stated
-with the hypotheses of the Core.
+with the hypotheses of the Core, and with `lem:two-minimisers`(ii), which that lemma has as a
+hypothesis.
 
 ## Main statements
 
@@ -55,8 +56,9 @@ theorem Label.IsSmallOld.IsRegularCentre.plaqDev_field_eq {C : CubeSystem} {n : 
     (SupportField.extend_of_mem 1 (SupportField.restrict _ (Z.field m))
       (bondsIn_mono (mem_plaquettesIn.1 hp).2 hb)).symm
 
-variable [NeZero N] [ConnectedSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
-  {L : ℕ} {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers} {eMc : ℕ}
+variable [NeZero N] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
+  {L : ℕ} {K : MinimiserConstants G r L} {Kd Kd' : BackgroundFieldNumbers} {eMc : ℕ}
+  {Q : LocalisedBackgroundConstants}
   {c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ : ℝ}
 
 /-- **The action of the lumped configuration on the polydisc of the data** (Core,
@@ -76,7 +78,8 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le
     (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
     (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) (hc₁₀' : 0 < c₁₀') (hc₁₄ : 0 < c₁₄)
-    (hC₂₄ : 1 ≤ C₂₄) (hbox : K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄) :
+    (hC₂₄ : 1 ≤ C₂₄) (hbox : K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄)
+    (hQ : K.TwoMinimisersComparison hr hG eMc Kd' Q) :
     ∃ Kc CX a₀ δ : ℝ, 1 ≤ Kc ∧ 1 ≤ CX ∧ 0 < a₀ ∧ 0 < δ ∧ ∀ a : ℝ, 0 < a → a ≤ a₀ →
       ∃ c₁₀'' cX c : ℝ, 0 < c₁₀'' ∧ c₁₀'' ≤ c₁₀ ∧ c₁₀'' ≤ c₁₀' ∧ 0 < cX ∧ 0 < c ∧
       ∀ (C : CubeSystem) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G),
@@ -115,8 +118,8 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_lumped_sub_le
                 10 * (2 * ((C.L : ℝ) ^ 2 *
                   (Kd.B₆ * (Kc ^ (P.depth + 1) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc)))))) := by
   obtain ⟨Kc, Cgm, a₁, δ₁, hKc, -, ha₁, hδ₁, hcomplex⟩ :=
-    hS.exists_labelData_complex_of_isRealFields hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox
-  obtain ⟨a₂, δ₂, CX, ha₂, hδ₂, hCX, hreal⟩ := hS.exists_realLabelData hK hMc hc hb
+    hS.exists_labelData_complex_of_isRealFields hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
+  obtain ⟨a₂, δ₂, CX, ha₂, hδ₂, hCX, hreal⟩ := hS.exists_realLabelData hK hMc hc hb hQ
   refine ⟨Kc, CX, min a₁ a₂, min δ₁ δ₂, hKc, hCX, lt_min ha₁ ha₂, lt_min hδ₁ hδ₂, fun a ha haa ↦ ?_⟩
   obtain ⟨c₁, cX₁, c, hc₁, hc₁le, hc₁le', hcX₁, hc₀, hcomplex⟩ :=
     hcomplex a ha (haa.trans (min_le_left _ _))

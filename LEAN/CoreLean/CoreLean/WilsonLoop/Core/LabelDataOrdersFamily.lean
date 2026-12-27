@@ -30,22 +30,25 @@ namespace CoreLean.WilsonLoop
 
 open GaugeGroup AverageHolo
 
-variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] [ConnectedSpace G.carrier]
+variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
   {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ} {K : MinimiserConstants G r L}
-  {Kd : BackgroundFieldNumbers} {eMc : ℕ} {c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ : ℝ}
+  {Kd Kd' : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants} {eMc : ℕ}
+  {c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ : ℝ}
 
 /-- **The stages of the label at fixed real coordinates** (Core, `cor:label-data-orders`(iii)).
 Choose `K_⋄`, the upper bound on `a_⋆` and the decay rate before `a_⋆`. For each sufficiently
 small real pair, `lem:label-data-real` gives a regular centre and the plaquette estimate at
 stage `m + 1`. It yields both centre bounds at stage `m`. Varying only the outer exponents,
 `lem:label-data-complex` then gives holomorphy and the move bound `b_m` on the ball of radius
-`r_⋄`, simultaneously for all stages. -/
+`r_⋄`, simultaneously for all stages. `lem:two-minimisers`(ii) enters `lem:label-data-real` as the
+hypothesis `hQ`. -/
 theorem HasSupportMovedMinimiser.exists_isBoundedAnalyticStageFamily
     (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
     (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) (hc₁₀' : 0 < c₁₀') (hc₁₄ : 0 < c₁₄)
-    (hC₂₄ : 1 ≤ C₂₄) (hbox : K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄) :
+    (hC₂₄ : 1 ≤ C₂₄) (hbox : K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄)
+    (hQ : K.TwoMinimisersComparison hr hG eMc Kd' Q) :
     ∃ Kc a₀ δ : ℝ, 1 ≤ Kc ∧ 0 < a₀ ∧ 0 < δ ∧ ∀ a : ℝ, 0 < a → a ≤ a₀ →
       ∃ c₁₀'' cX c : ℝ, 0 < c₁₀'' ∧ c₁₀'' ≤ c₁₀ ∧ c₁₀'' ≤ c₁₀' ∧ 0 < cX ∧ 0 < c ∧
       ∀ (C : CubeSystem) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G),
@@ -73,7 +76,7 @@ theorem HasSupportMovedMinimiser.exists_isBoundedAnalyticStageFamily
                   (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V)
                   (u.move V)) Br F.toComplex)
             rc (Kc ^ (P.depth + 1 - m.val) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc)) m := by
-  obtain ⟨a₀, δ, CX, ha₀, hδ, hCX, hreal⟩ := hS.exists_realLabelData hK hMc hc hb
+  obtain ⟨a₀, δ, CX, ha₀, hδ, hCX, hreal⟩ := hS.exists_realLabelData hK hMc hc hb hQ
   obtain ⟨Kc, Cgm, c₀, hKc, -, hc₀, hcomplex⟩ :=
     hS.exists_labelData_complex_analytic hK hMc hc₁₄ hC₂₄ hbox
   obtain ⟨d, hd, hcentre⟩ := Label.IsSmallOld.exists_isGaugeFixingCentre_isRealNearTrivial hr hG L

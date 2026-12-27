@@ -10,10 +10,10 @@ public import CoreLean.WilsonLoop.Proof.BoxPairNumbers
 
 `HasSupportMovedMinimiser.exists_isOperationTestsConstants` proves `lem:operation-tests` (Core,
 `Continuum Limit Drafts/BALABAN_CORE.tex`) at numbers at which `thm:minimiser`,
-`lem:support-moved-minimiser`, `prop:free-data`, `prop:box-general`, `prop:preparatory-tests` and
-`prop:last-tests` hold.  Here they hold at the same numbers, in the order of `sec:constants`: `K`,
-the block size `M_c`, the constant `a_⋆`, the constants of `def:admissible`, the block size `M`, and
-last the bound of the couplings.
+`lem:support-moved-minimiser`, `lem:two-minimisers`(ii), `prop:free-data`, `prop:box-general`,
+`prop:preparatory-tests` and `prop:last-tests` hold.  Here they hold at the same numbers, in the
+order of `sec:constants`: `K`, the block size `M_c`, the constant `a_⋆`, the constants of
+`def:admissible`, the block size `M`, and last the bound of the couplings.
 
 ## Main statements
 
@@ -49,13 +49,15 @@ theorem eventually_exists_isOperationTestsConstants (hr : G.IsLogRadius r) (hG :
           K.IsOperationTestsConstants hr hG eMc b.c₉ aStar a β M γ₀ := by
   filter_upwards [eventually_exists_boxPairNumbers hr hG hL,
     eventually_exists_boxPairProperty hr hG hL, eventually_exists_isPreparatoryConstants hr hG hL,
-    eventually_exists_isLastTestsConstants hr hG hL]
-    with K ⟨hK, hb⟩ ⟨Kd, hS, _⟩ ⟨δ₁, hδ₁, h₁⟩ ⟨δ₂, hδ₂, h₂⟩
-  filter_upwards [hb, h₁, h₂] with eMc ⟨hMc, hb⟩ ⟨a₁, ha₁, A₁, hA₁, h₁⟩ ⟨a₂, ha₂, h₂⟩
+    eventually_exists_isLastTestsConstants hr hG hL,
+    eventually_exists_twoMinimisersComparison hr hG]
+    with K ⟨hK, hb⟩ ⟨Kd, hS, _⟩ ⟨δ₁, hδ₁, h₁⟩ ⟨δ₂, hδ₂, h₂⟩ ⟨_, _, hQ⟩
+  filter_upwards [hb, h₁, h₂, hQ] with eMc ⟨hMc, hb⟩ ⟨a₁, ha₁, A₁, hA₁, h₁⟩ ⟨a₂, ha₂, h₂⟩
+    ⟨_, _, _, hQ⟩
   refine ⟨hb, fun b ↦ ?_⟩
   obtain ⟨A₂, hA₂, h₂⟩ := h₂ _ _ _ _ b.isFreeDataConstants b.isBoxGeneralConstants
   obtain ⟨a₃, ha₃, h₃⟩ := hS.exists_isOperationTestsConstants hL hK hMc b.isFreeDataConstants
-    b.isBoxGeneralConstants
+    b.isBoxGeneralConstants hQ
   refine ⟨min (min a₁ a₂) a₃, by positivity, fun aStar ha haa a hp₀ β hβ ↦ ?_⟩
   simp only [le_min_iff] at haa
   obtain ⟨c₁, hc₁, h₁⟩ := h₁ aStar ha haa.1.1

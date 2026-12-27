@@ -4,7 +4,6 @@ public import CoreLean.WilsonLoop.Core.AwayFromOldRegion
 public import CoreLean.WilsonLoop.Core.BoxGaugeAt
 public import CoreLean.WilsonLoop.Core.ChainHalfDataGauge
 public import CoreLean.WilsonLoop.Core.DeepMembership
-public import CoreLean.WilsonLoop.Core.LabelDataReal
 
 /-!
 # The background of the box as the reference of the last stage
@@ -25,10 +24,7 @@ the averages of `U^♮_0`, off the box both data are those of the outer field, a
 * `CoreLean.WilsonLoop.CubeTestParams.IsFreeDefined.isCritical_averages_gauge`: a gauge transform of
   the minimiser with free data is critical for its averages.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_lastStageFields`: the properties of `U^♮_0`,
-  with the numbers of `prop:box-pair`; `exists_lastStageReference` is the case of regular data.
-* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isTwoMinimisersSetting_realLabelConfig`:
-  **the configuration `c^{(N)}_X` of the label at a real pair and `U^♮_0` are in the setting of
-  `lem:two-minimisers`(ii)** on `Y`, for the fields of `lem:label-data-real`.
+  with the numbers of `prop:box-pair`.
 
 ## References
 
@@ -325,184 +321,6 @@ theorem HasSupportMovedMinimiser.exists_lastStageFields (hL28 : 28 ≤ L)
     exact (H₃ h𝔫.L_eq hX hL hbox (hϑ.trans (min_le_right _ _)) i hi hin b
       (hWn.trans (subset_siteNbhd _ _))).trans
         ((mul_le_mul_of_nonneg_left hsp (by positivity)).trans_eq (by ring))
-
-/-- **`U^♮_0 = (U^r_0)^{u₀}` is a reference field for the configuration of the last stage** (Core,
-the proof of `prop:last-tests`, "Away from the old region", with `prop:box-general` and
-`prop:box-pair`).  Let `K` and `Kd` be numbers of `thm:minimiser` and
-`lem:support-moved-minimiser`, `M_c ≥ L R₂ M₁`, and `c₉`, `B₈`, `c₁₀` numbers
-of `prop:free-data` and `prop:box-general`.  There are `0 < c₁₀' ≤ c₁₀` and `C₀ ≥ 0`, which depend
-on none of `M`, the lattice, the label and the fields, with the following property.  Let `X` be
-small and old, let `ε` satisfy `eq:box-general-smallness` with `c₁₀'`, and let the plaquettes of `V`
-in `X` be at most `ε`.  Let `W` be the data of the last stage formed with `V`, `V_0[U]`, a field
-`B'` on `𝐁_0` with values in `𝔤` and `‖B'‖_∞ ≤ δ`, and any field in `W_h^{∼1}`, and let them be
-regular with the constant `a`.  Then `U^♮_0` (`Label.boxReferenceField`) has the properties of
-`Label.IsSmallOld.LastStageReference`, with `α = B₃ B₈ M⁶ ε` and `ϑ = C₀ M⁷ ε`. -/
-theorem HasSupportMovedMinimiser.exists_lastStageReference (hL28 : 28 ≤ L)
-    (hK : K.IsMinimalOrbit hr hG)
-    (hS : HasSupportMovedMinimiser K hr hG Kd) (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
-    (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
-    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) :
-    ∃ c₁₀' C₀ : ℝ, 0 < c₁₀' ∧ c₁₀' ≤ c₁₀ ∧ 0 ≤ C₀ ∧
-      ∀ (C : CubeSystem) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G),
-      𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
-      ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
-        (hX : ℓ.IsSmallOld P.toOperationParams X),
-      ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ 5 * c₁₀' → (C.M : ℝ) ^ 5 * C.R n * ε ≤ 5 * c₁₀' →
-      ∀ V : GField G (C.cellNum n),
-      C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) ε V →
-      ∀ (R : SignedPerm (Fin 4))
-        (B' : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ) {δ : ℝ}, 0 ≤ δ →
-      (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, B' i b ∈ G.lie ∧ ‖B' i b‖ ≤ δ) →
-      ∀ (V' : ComplexData N C.toScales) (W : Data G C.toScales),
-      W.toComplex = hX.lastStageData hL 𝔫 V.toConfig
-        (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-          (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) V.toConfig) B' V' →
-      ∀ {a : ℝ}, 0 ≤ a →
-      IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X) W a →
-      hX.LastStageReference hL 𝔫 (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε) a δ (C₀ * ((C.M : ℝ) ^ 7 * ε)) B' W
-        (ℓ.boxReferenceField P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V) := by
-  obtain ⟨c₁₀', C₀, h₁, h₂, h₃, H⟩ := hS.exists_lastStageFields hL28 hK hMc hc hb
-  refine ⟨c₁₀', C₀, h₁, h₂, h₃, ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX ε hε h16 h5 V hV R B' δ hδ hB' V' W hW a ha hreg
-  obtain ⟨href, H⟩ := H C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX ε hε h16 h5 V hV R
-  have hdata (i : ℕ) (b : Fin 4 × Site (C.cellNum i)) :
-      (W i b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) = _ := congrFun₂ (congrFun hW i) b.1 b.2
-  -- the factor `L^{-N}` is not used
-  have hϑ : C₀ * ((C.M : ℝ) ^ 7 * ((C.L : ℝ) ^ P.depth)⁻¹ * ε) ≤ C₀ * ((C.M : ℝ) ^ 7 * ε) := by
-    refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (mul_le_of_le_one_right
-      (by positivity) (inv_le_one_of_one_le₀ (one_le_pow₀ ?_))) hε.le) h₃
-    exact_mod_cast C.L_pos
-  refine { toLastStageFields := (H B' hδ hB' W (fun i hi b hb hbB ↦ ?_)
-             fun i hi b hb hbB hbW ↦ ?_).mono_ϑ hϑ
-           a_nonneg := ha
-           isRegularData := hreg }
-  · rw [hdata, Label.IsSmallOld.lastStageData, ComplexData.piecewise_apply_of_mem hi hb,
-      ComplexData.piecewise_apply_of_mem hi hbB]
-    exact congrArg _ (href i hi b hbB)
-  · rw [hdata, Label.IsSmallOld.lastStageData, ComplexData.piecewise_apply_of_mem hi hb,
-      ComplexData.piecewise_apply_of_notMem hi hbB, ComplexData.piecewise_apply_of_notMem hi hbW]
-
-/-- **The configuration `c^{(N)}_X` of the label at a real pair and `U^♮_0` are a pair of
-`lem:two-minimisers`(ii) on `Y`** (Core, the proof of `prop:last-tests`, "Away from the old region",
-for the general fields of `lem:label-data-real`).  At the numbers of
-`HasSupportMovedMinimiser.exists_isRegularData_realLabelData` and `C_s`, `c_s` of
-`cor:axial-straight`, there are `a₀, δ > 0` and `C₀ ≥ 0`, and for every `a_⋆ ≤ a₀` numbers
-`0 < c₁₀' ≤ c₁₀` and `c_X > 0`, such that for fields with the bounds of `lem:label-data-real` of
-size at most `c_X`: the data `W` of the last stage exist and all stages are regular; the field
-`U^♮_0` (`Label.boxReferenceField`) is a reference field (`Label.IsSmallOld.LastStageReference`);
-and for every continuation `F` of `c^{(N)}_X`, on `Y = X \ W_h^{∼1}` with the sequence `{Ω^Y_i}`,
-`U^♮_0` and `c^{(N)}_X` are critical for their averages, those of `U^♮_0` are regular with the
-constant `ε_⋆`, and those of `c^{(N)}_X` are `e^{iB_Y}` times them, where `B_Y` is `B'` on `𝐁_0` and
-`0` elsewhere, off the boundary bonds in the part `boxHoleRim` of `W_h^{∼2} \ W_h^{∼1}`, and
-`‖B_Y‖ ≤ 2 (2 C_s B₃ a_⋆ + δ'_n + 2 C₀ M⁷ ε)` on these.
-
-`B'` is any field with `‖B'‖_∞ ≤ δ'_n`; the Core's `prop:wilson-terms` has the case `B' = 0`, and
-`prop:last-tests` those which `χ'` admits. -/
-theorem HasSupportMovedMinimiser.exists_isTwoMinimisersSetting_realLabelConfig
-    [ConnectedSpace G.carrier] (hL28 : 28 ≤ L) (hK : K.IsMinimalOrbit hr hG)
-    (hS : HasSupportMovedMinimiser K hr hG Kd)
-    (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
-    (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) {Cs cs : ℝ}
-    (hs : IsAxialStraightConstants hr hG Cs cs) :
-    ∃ a₀ δ C₀ : ℝ, 0 < a₀ ∧ 0 < δ ∧ 0 ≤ C₀ ∧ ∀ a : ℝ, 0 < a → a ≤ a₀ →
-      ∃ c₁₀' cX : ℝ, 0 < c₁₀' ∧ c₁₀' ≤ c₁₀ ∧ 0 < cX ∧
-      ∀ (C : CubeSystem) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
-        (h𝔫 : 𝔫.MinimiserSetting K hr hG eMc), 𝔫.UsesMeanTransports →
-      ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams) (X : Finset (C.pi n ℓ.ord_le).Idx)
-        (hX : ℓ.IsSmallOld P.toOperationParams X), P.aStar = a →
-      ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ 5 * c₁₀' → (C.M : ℝ) ^ 5 * C.R n * ε ≤ 5 * c₁₀' →
-      Label.labelDataSize C P n δ ε ≤ cX →
-      ∀ (R : SignedPerm (Fin 4)) (V : GField G (C.cellNum n)) (V' : Data G C.toScales)
-        (B' : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ)
-        (B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG),
-      hX.IsRealFields hL 𝔫 ε V V' B' B →
-      ∃ W : Data G C.toScales,
-        W.toComplex = hX.lastStageData hL 𝔫 V.toConfig
-          (ℓ.boxPairReferenceAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-            (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) V.toConfig) B'
-              V'.toComplex ∧
-        (∀ m, P.oldOrder n + m ≤ n →
-          IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
-            (hX.realLabelData hL 𝔫 W B m) (2 * P.aStar)) ∧
-        hX.LastStageReference hL 𝔫 (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε) (2 * P.aStar) (P.δ' n)
-            (C₀ * ((C.M : ℝ) ^ 7 * ε)) B' W
-            (ℓ.boxReferenceField P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V) ∧
-        ∀ F : GField G C.size,
-          SupportField.restrict ((C.pi n ℓ.ord_le).unionSites X) F =
-            hX.realLabelConfig hL 𝔫 W B P.depth →
-          ∃ BY : (i : ℕ) → Fin 4 × Site (C.cellNum i) → LieSpace hG,
-            K.IsTwoMinimisersSetting hr hG eMc Kd (h𝔫.boxHoleSupport hX hL)
-                (ℓ.boxReferenceData P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V)
-                (Data.averages 𝔫.cubeTest.hr F)
-                (SupportField.restrict _ (ℓ.boxReferenceField P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V))
-                (SupportField.restrict _ F) BY
-                (fun i ↦ {b | ∃ hi : i ≤ C.k,
-                  C.IsBoundaryBond ((P.oldOrder_le n).trans ℓ.ord_le)
-                    (ℓ.boxHoleRim P.toOperationParams X 𝔫.cubeTest.eMc) hi b})
-                (P.δ' n)
-                (2 * (Cs * (K.B₃ * (2 * P.aStar)) + P.δ' n + 2 * (C₀ * ((C.M : ℝ) ^ 7 * ε)))) ∧
-              ∀ i (hi : i ≤ C.k) b, ¬ C.IsBoundaryBond ((P.oldOrder_le n).trans ℓ.ord_le)
-                (ℓ.boxHoleRim P.toOperationParams X 𝔫.cubeTest.eMc) hi b →
-                  BY i b = hX.boxLieField hL hG B' i b := by
-  obtain ⟨a₀, δ, ha₀, hδ, H⟩ := hS.exists_isRegularData_realLabelData hK hMc hc hb
-  obtain ⟨c', C₀, hc', -, hC₀, Href⟩ := hS.exists_lastStageReference hL28 hK hMc hc hb
-  have hr₀ := hr.pos
-  have hB₃ := K.B₃_pos
-  have hB₈ : 0 < B₈ := zero_lt_one.trans_le hc.one_le
-  have hCs : 0 < Cs := zero_lt_one.trans_le hs.one_le
-  have hcs := hs.pos
-  have ha₁ := K.a₁v_pos
-  have hεs := K.εStar_pos Kd eMc
-  have hL₀ : 0 < L := by omega
-  have hreg := regAvgSmallConst_pos (G := G) hr₀ hL₀
-  set q := min (regAvgSmallConst G r L) (K.εStar Kd eMc / 2) / ((L : ℝ) ^ 2 * (K.B₃ * B₈)) with hq
-  have hq₀ : 0 < q := by positivity
-  refine ⟨min (min a₀ (K.a₁v / 2)) (min (cs / (2 * K.B₃)) (r / (8 * (Cs * K.B₃)))), δ, C₀,
-    by positivity, hδ, hC₀, fun a ha haa ↦ ?_⟩
-  simp only [le_min_iff] at haa
-  obtain ⟨⟨haa₀, haa₁⟩, haa₂, haa₃⟩ := haa
-  rw [le_div_iff₀ (by positivity)] at haa₂ haa₃
-  obtain ⟨c'', cX, hc'', hle, hcX, H⟩ := H a ha haa₀
-  refine ⟨min c' c'', min (min cX (r / 4)) (min q (r / (8 * (C₀ + 1)))), by positivity,
-    (min_le_right _ _).trans hle, by positivity, ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε h16 h5 hsize R V V' B' B hreal
-  have hle₁ : min c' c'' ≤ c' := min_le_left _ _
-  have hle₂ : min c' c'' ≤ c'' := min_le_right _ _
-  have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (Nat.one_le_iff_ne_zero.2 (pow_pos C.L_pos _).ne')
-  obtain ⟨hsM, hsδ, -⟩ := Label.le_of_labelDataSize_le hε.le hsize
-  simp only [le_min_iff] at hsM hsδ
-  obtain ⟨-, hsMq, hsMr⟩ := hsM
-  rw [le_div_iff₀ (by positivity)] at hsMr
-  obtain ⟨W, hW, hWreg⟩ := H C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa ε hε (h16.trans (by linarith))
-    (h5.trans (by linarith)) (hsize.trans ((min_le_left _ _).trans (min_le_left _ _))) R V V' B' B
-    hreal
-  -- at the last stage the data are `W`
-  have hdepth : P.oldOrder n + P.depth = n := by
-    have := hX.isActive.depth_lt
-    unfold OperationParams.oldOrder
-    omega
-  have hWd : hX.realLabelData hL 𝔫 W B P.depth = W := hX.realLabelData_of_not_lt hL 𝔫 (by omega)
-  have hWr := hWreg P.depth hdepth.le
-  rw [hWd] at hWr
-  have haS : 0 ≤ 2 * P.aStar := by linarith
-  have h := Href C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX ε hε (h16.trans (by linarith)) (h5.trans (by linarith)) V
-    hreal.plaqSmallOn R B' (P.δ'_pos n).le hreal.box _ W hW haS hWr
-  -- the smallness of `α = B₃ B₈ M⁶ ε`
-  have hα : (C.L : ℝ) ^ 2 * (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε) ≤
-      min (regAvgSmallConst G r L) (K.εStar Kd eMc / 2) := by
-    have h6 : (C.M : ℝ) ^ 6 * ε ≤ q :=
-      (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hM (by norm_num)) hε.le).trans hsMq
-    rw [hq, le_div_iff₀ (by positivity)] at h6
-    rw [h𝔫.L_eq]
-    exact (le_of_eq (by ring)).trans h6
-  refine ⟨W, hW, hWreg, h, fun F hF ↦ ?_⟩
-  rw [Label.IsSmallOld.realLabelConfig, hWd] at hF
-  refine h.exists_isTwoMinimisersSetting h𝔫 h𝔱 hs (by linarith) (by rw [hPa]; linarith) ?_ ?_ ?_ hF
-  · exact hα.trans ((min_le_left _ _).trans_eq (by rw [h𝔫.r_eq, h𝔫.L_eq]))
-  · linarith [hα.trans (min_le_right _ _)]
-  · rw [hPa]
-    nlinarith [hsδ.1.2]
 
 end Main
 
