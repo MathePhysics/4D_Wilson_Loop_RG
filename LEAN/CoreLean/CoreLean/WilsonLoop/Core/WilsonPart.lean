@@ -42,9 +42,9 @@ statement of `lem:wilson-part`, at given forms.
   chain with parameters at the pair (`def:chain-fields`), and the Wilson part is a function of the
   pair, the fields and the parameters `s`.  Here the forms are arguments.  The two statements of
   `lem:wilson-part` are tentative in the source: exactness holds at the fields of `prop:chain-real`,
-  locality at truncated parameters, and the two are not the same parameters.  So locality is stated
-  at given forms (`AreSmallOld.wilsonPart_congr`); the dependence on the pair through the forms, on
-  `𝖻_X^{∼3}`, is not a part of it, as `def:chain-fields` is not defined yet at a general pair.
+  locality at truncated parameters, and the two are not the same parameters.  So
+  `AreSmallOld.wilsonPart_congr` states the locality at given forms.  The Wilson part with the
+  fields of the chain is in `Core/WilsonPartFields.lean`.
 * **The values off the conditions.**  All the configurations are total functions.  They are those of
   the text where the data lie in the polydiscs of the centres
   (`DomainSeq.IsComplexAxialMinimiserDefined`) and on the bonds of the supports; the definition asks
@@ -308,6 +308,59 @@ theorem AreSmallOld.labelData_pairArguments_congr (hX : X ∈ 𝒳)
         ((h𝒳 X hX).le_and_mem_bondsWithin_of_mem hL (R := R X) (.inr hb)).2) hf.box
       fun i hi b hb hbW ↦ congrArg Subtype.val (hf.old i hi b hb hbW))
 
+/-- **The fields of the boxes at a pair read the configuration in the component** (Core,
+`def:box-pair`(i)). -/
+theorem AreSmallOld.boxField_pairArguments_congr (hX : X ∈ 𝒳)
+    (hU : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites X) U U') {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ ℓ.treatedBoxBonds P X) :
+    (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃).boxField b.1 b.2 =
+      (h𝒳.pairArguments hL 𝔫 R s 𝒵 U' f' H₁' H₂' H₃').boxField b.1 b.2 := by
+  simp only [pairArguments]
+  rw [h𝒳.glueBoxes_of_mem hX hb, h𝒳.glueBoxes_of_mem hX hb]
+  exact CubeTestParams.boxPairBackground_apply_congr (complexAverages_eq_of_mem_outerBonds ℓ P hU)
+    ((h𝒳 X hX).treatedBoxBonds_subset_bondsWithin hb)
+
+/-- **The reference data of the boxes at a pair read the configuration in the component** (Core,
+`def:box-pair`(iii)). -/
+theorem AreSmallOld.cutReference_pairArguments_congr (hX : X ∈ 𝒳)
+    (hU : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites X) U U') {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ ℓ.treatedBoxBonds P X) :
+    (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃).cutReference n b.1 b.2 =
+      (h𝒳.pairArguments hL 𝔫 R s 𝒵 U' f' H₁' H₂' H₃').cutReference n b.1 b.2 := by
+  simp only [pairArguments, ComplexData.ofLayer, Pi.mulSingle_eq_same]
+  rw [h𝒳.glueBoxes_of_mem hX hb, h𝒳.glueBoxes_of_mem hX hb]
+  exact CubeTestParams.boxPairReference_apply_congr (isUnion_cells_unionSites ℓ X)
+    (complexAverages_eq_of_mem_outerBonds ℓ P hU)
+      ((h𝒳 X hX).treatedBoxBonds_subset_bondsWithin hb)
+
+/-- **The configuration `c₃` of the chain of the body reads the pair and the form `𝐇₃` on
+`𝖻_X^{∼2}`** (Core, `lem:wilson-part`, the first statement). -/
+theorem AreSmallOld.firstConfig_pairArguments_congr {Z : ℓ.ChainCentre G} (hX : X ∈ 𝒳)
+    (hU : EqOnBondsIn (ℓ.bodyDomain X 2) U U')
+    (h₃ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 2), H₃ b.1 b.2 = H₃' b.1 b.2) :
+    h𝒳.firstConfig 𝔫.toBoundaryParams hL ℓ.supportPlus (ℓ.bodyDomain X 2) Z
+        (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃) =
+      h𝒳.firstConfig 𝔫.toBoundaryParams hL ℓ.supportPlus (ℓ.bodyDomain X 2) Z
+        (h𝒳.pairArguments hL 𝔫 R s 𝒵 U' f' H₁' H₂' H₃') :=
+  firstConfig_congr isUnion_cells_bodyDomain hU (fun _ hb hbΛ ↦
+    boxField_pairArguments_congr hX (hU.mono unionSites_subset_bodyDomain)
+      (h𝒳.mem_treatedBoxBonds_of_mem_bodyDomain hX (by norm_num) hb hbΛ)) h₃
+
+/-- **The configuration `c₂` of the chain of the body reads the pair on `𝖻_X^{∼2}`, the form `𝐇₃` on
+`𝖻_X^{∼2}` and `𝐇₂` on `𝖻_X^∼`** (Core, `lem:wilson-part`, the first statement). -/
+theorem AreSmallOld.secondConfig_pairArguments_congr {Z : ℓ.ChainCentre G} (hX : X ∈ 𝒳)
+    (hU : EqOnBondsIn (ℓ.bodyDomain X 2) U U')
+    (h₂ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 1), H₂ b.1 b.2 = H₂' b.1 b.2)
+    (h₃ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 2), H₃ b.1 b.2 = H₃' b.1 b.2) :
+    h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus (ℓ.bodyDomain X 1) (ℓ.bodyDomain X 2) Z
+        (h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃) =
+      h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus (ℓ.bodyDomain X 1) (ℓ.bodyDomain X 2) Z
+        (h𝒳.pairArguments hL 𝔫 R s 𝒵 U' f' H₁' H₂' H₃') :=
+  secondConfig_congr isUnion_cells_bodyDomain (firstConfig_pairArguments_congr hX hU h₃)
+    (hU.mono (bodyDomain_mono one_le_two)) (fun _ hb hbΛ ↦
+      cutReference_pairArguments_congr hX (hU.mono unionSites_subset_bodyDomain)
+        (h𝒳.mem_treatedBoxBonds_of_mem_bodyDomain hX (by norm_num) hb hbΛ)) h₂
+
 /-- **The configuration `c₁` of the body reads the pair on `𝖻_X^{∼2}`, the forms on the domains, and
 the fields of the term in `X`** (Core, `lem:wilson-part`, the first statement): `X` is the only
 component in the domains. -/
@@ -319,7 +372,6 @@ theorem AreSmallOld.bodyConfig_congr (hX : X ∈ 𝒳) (hU : EqOnBondsIn (ℓ.bo
     h𝒳.bodyConfig hL 𝔫 R s X 𝒵 U f H₁ H₂ H₃ = h𝒳.bodyConfig hL 𝔫 R s X 𝒵 U' f' H₁' H₂' H₃' := by
   have hUX : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites X) U U' :=
     hU.mono unionSites_subset_bodyDomain
-  have hout := complexAverages_eq_of_mem_outerBonds ℓ P hUX
   have hF : ∀ A : ℓ.ChainArguments N,
       h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus (ℓ.bodyDomain X 0) (ℓ.bodyDomain X 1)
         (ℓ.bodyDomain X 2) (𝒵.chainAt (f X)) A =
@@ -328,23 +380,11 @@ theorem AreSmallOld.bodyConfig_congr (hX : X ∈ 𝒳) (hU : EqOnBondsIn (ℓ.bo
     thirdConfig_congr_oldField fun i hi b hb hbW ↦ hf.old i hi b hb (by
       rwa [h𝒳.componentsIn_bodyDomain hX (Nat.zero_le 3), chainNbhd, singleton_biUnion] at hbW)
   rw [bodyConfig, bodyConfig, hF]
-  refine thirdConfig_congr isUnion_cells_bodyDomain (secondConfig_congr isUnion_cells_bodyDomain
-    (firstConfig_congr isUnion_cells_bodyDomain hU (fun b hb hbΛ ↦ ?_) h₃)
-      (hU.mono (bodyDomain_mono one_le_two)) (fun b hb hbΛ ↦ ?_) h₂)
-      (hU.mono (bodyDomain_mono (Nat.zero_le 2))) (fun X' hX' ↦ ?_) h₁
-  · have hbX := h𝒳.mem_treatedBoxBonds_of_mem_bodyDomain hX (by norm_num) hb hbΛ
-    simp only [pairArguments]
-    rw [h𝒳.glueBoxes_of_mem hX hbX, h𝒳.glueBoxes_of_mem hX hbX]
-    exact CubeTestParams.boxPairBackground_apply_congr hout
-      ((h𝒳 X hX).treatedBoxBonds_subset_bondsWithin hbX)
-  · have hbX := h𝒳.mem_treatedBoxBonds_of_mem_bodyDomain hX (by norm_num) hb hbΛ
-    simp only [pairArguments, ComplexData.ofLayer, Pi.mulSingle_eq_same]
-    rw [h𝒳.glueBoxes_of_mem hX hbX, h𝒳.glueBoxes_of_mem hX hbX]
-    exact CubeTestParams.boxPairReference_apply_congr (isUnion_cells_unionSites ℓ X) hout
-      ((h𝒳 X hX).treatedBoxBonds_subset_bondsWithin hbX)
-  · rw [h𝒳.componentsIn_bodyDomain hX (Nat.zero_le 3), mem_singleton] at hX'
-    subst hX'
-    exact h𝒳.labelData_pairArguments_congr hX hUX hf
+  refine thirdConfig_congr isUnion_cells_bodyDomain (secondConfig_pairArguments_congr hX hU h₂ h₃)
+    (hU.mono (bodyDomain_mono (Nat.zero_le 2))) (fun X' hX' ↦ ?_) h₁
+  rw [h𝒳.componentsIn_bodyDomain hX (Nat.zero_le 3), mem_singleton] at hX'
+  subst hX'
+  exact h𝒳.labelData_pairArguments_congr hX hUX hf
 
 omit [CompactSpace G.carrier] in
 /-- **The configuration `c₃^full` reads the pair on `𝖻_X^{∼2}`** (Core, `lem:wilson-part`). -/
@@ -374,8 +414,7 @@ theorem BodyCentre.boxConfig_congr (hU : EqOnBondsIn ((C.pi n ℓ.ord_le).unionS
 /-- **The Wilson part reads the pair on `𝖻_X^{∼2}`, the forms on the domains, and the fields of the
 term in `X`** (Core, `lem:wilson-part`, the first statement), at given forms: the configuration `𝐔`
 on `𝖻_X^{∼2}`, the form `𝐇₁` on `𝖻_X`, `𝐇₂` on `𝖻_X^∼`, and `𝐇₃` on `𝖻_X^{∼2}`.  In the Core the
-forms are functions of the pair on `𝖻_X^{∼3}`; this dependence, which holds at truncated parameters,
-is not stated here (see the module docstring). -/
+forms are functions of the pair on `𝖻_X^{∼3}` (`AreSmallOld.wilsonPartOf`). -/
 theorem AreSmallOld.wilsonPart_congr (hX : X ∈ 𝒳) (hU : EqOnBondsIn (ℓ.bodyDomain X 2) U U')
     (hf : (h𝒳 X hX).FieldsAgree hL (f X) (f' X))
     (h₁ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 0), H₁ b.1 b.2 = H₁' b.1 b.2)

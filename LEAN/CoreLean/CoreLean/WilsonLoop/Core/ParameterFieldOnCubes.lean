@@ -17,7 +17,8 @@ fine lattice of the scales, and the value is a `1`-form on this lattice.
 
 * `PairFrame`: a frame of a pair in divergence form, on a lattice: the configuration `W`, the
   entries `(K, ψ, p)` and the gauge transformation `k`.
-* `PairFrame.AgreeOn`: two frames of one pair on a set of sites.
+* `PairFrame.AgreeOn`: two frames of one pair on a set of sites; `PairFrame.FormsAgreeOn`: its part
+  on the second entries.
 * `CubeSystem.IsCubeParameters`: parameters which live on a set `B` of cubes, `Y⁻`, `Y₃⁻` or `Y₂⁻`
   in the chain.
 * `CubeSystem.fieldCubes`: the cubes of the centre and those on which the parameters do not
@@ -79,13 +80,11 @@ namespace PairFrame
 
 variable {m : ℕ}
 
-/-- **Two frames of one pair on a set of sites**: the transforms of the entries agree on the sites,
-bonds and plaquettes of `X`, and the transition has values in `Gᶜ` there, with the bound
-`‖Ad‖ ≤ 16` of `prop:parameter-field`(vi). -/
-structure AgreeOn (G : GaugeGroup N) (X : Finset (Site m)) (F F' : PairFrame N m) : Prop where
-  /-- The configurations of the pairs agree on the bonds of `X`. -/
-  config : ∀ μ x, x ∈ X → x + unit m μ ∈ X →
-    F.config.gauge F.gauge μ x = F'.config.gauge F'.gauge μ x
+/-- **Two frames with one second entry in divergence form on a set of sites**: the transforms of
+`K`, `ψ` and `p` agree on the sites, bonds and plaquettes of `X`, and the transition has values in
+`Gᶜ` there, with the bound `‖Ad‖ ≤ 16` of `prop:parameter-field`(vi). -/
+structure FormsAgreeOn (G : GaugeGroup N) (X : Finset (Site m)) (F F' : PairFrame N m) :
+    Prop where
   /-- The transforms of `p` agree on the bonds of `X`. -/
   p : ∀ μ x, x ∈ X → x + unit m μ ∈ X → Ad (F.gauge x) (F.p μ x) = Ad (F'.gauge x) (F'.p μ x)
   /-- The transforms of `ψ` agree on the sites of `X`. -/
@@ -97,6 +96,15 @@ structure AgreeOn (G : GaugeGroup N) (X : Finset (Site m)) (F F' : PairFrame N m
   mem_complexified : ∀ x ∈ X, (F'.gauge x)⁻¹ * F.gauge x ∈ G.complexified
   /-- The transition is bounded. -/
   norm_Ad_le : ∀ x ∈ X, ∀ Z : Mat, ‖Ad ((F'.gauge x)⁻¹ * F.gauge x) Z‖ ≤ 16 * ‖Z‖
+
+/-- **Two frames of one pair on a set of sites**: the transforms of the configuration and of the
+forms agree on the sites, bonds and plaquettes of `X`, with a transition in `Gᶜ` which is bounded
+there. -/
+structure AgreeOn (G : GaugeGroup N) (X : Finset (Site m)) (F F' : PairFrame N m) : Prop
+    extends FormsAgreeOn G X F F' where
+  /-- The configurations of the pairs agree on the bonds of `X`. -/
+  config : ∀ μ x, x ∈ X → x + unit m μ ∈ X →
+    F.config.gauge F.gauge μ x = F'.config.gauge F'.gauge μ x
 
 variable {S : Scales} {e R : ℕ} {he : e ≤ S.mT} [NeZero R] (D : DomainSeq S e he R)
 

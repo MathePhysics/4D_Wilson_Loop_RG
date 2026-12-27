@@ -24,6 +24,8 @@ centre, so that they agree on the whole torus.
   `.thirdConfig_congr`: the same for `c₃`, `c₂` and `c₁`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.thirdConfig_congr_oldField`: `c₁` reads the field `F` of
   the label on the bonds of the layers of the label near the components in `Y₁`.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.pairLabelData_apply_congr`: the data `𝖵^{(0)}[𝐔]` at a
+  bond in `Y₁`.
 
 ## Implementation notes
 
@@ -173,6 +175,29 @@ theorem secondConfig_congr (hY : (C.cells n ℓ.ord_le).IsUnion Y₂)
   obtain ⟨rfl, hbΛ⟩ := mem_chainBoxBonds.1 h
   exact hΛ b hbY hbΛ
 
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **The data `𝖵^{(0)}[𝐔]` of the label at a bond in `Y₁`** read the pair in `Y₁`, the data of the
+components in `Y₁`, and the field `F` at this bond, if it has an end in `W_h^{∼1}` (Core,
+`def:chain-pair`(i)). -/
+theorem pairLabelData_apply_congr (h𝒳 : ℓ.AreSmallOld P 𝒳) {Z Z' : ℓ.ChainCentre G}
+    (hY : (C.cells n ℓ.ord_le).IsUnion Y₁) (hU : EqOnBondsIn Y₁ A.config A'.config)
+    (hV : ∀ X ∈ ℓ.componentsIn 𝒳 Y₁, A.labelData X = A'.labelData X) {i : ℕ} {hi : i ≤ C.k}
+    (hin : i ≤ n) {b : Fin 4 × Site (C.cellNum i)} (hbY : b ∈ C.bondsWithin i hi Y₁)
+    (hF : b ∈ C.bondsMeeting i hi (ℓ.chainNbhd P (ℓ.componentsIn 𝒳 Y₁) 1) →
+      Z.oldField i b.1 b.2 = Z'.oldField i b.1 b.2) :
+    Z.pairLabelData P 𝒳 A Y₁ i b.1 b.2 = Z'.pairLabelData P 𝒳 A' Y₁ i b.1 b.2 := by
+  rw [ChainCentre.pairLabelData, ChainCentre.pairLabelData]
+  by_cases hb : b ∈ C.bondsMeeting i hi (ℓ.chainNbhd P (ℓ.componentsIn 𝒳 Y₁) 1)
+  · rw [gluedLabelData_of_mem_chainNbhd hb, gluedLabelData_of_mem_chainNbhd hb]
+    exact congrArg Subtype.val (hF hb)
+  by_cases h : ∃ X ∈ ℓ.componentsIn 𝒳 Y₁, b ∈ C.bondsWithin i hi (ℓ.componentInterior X)
+  · obtain ⟨X, hX, hbX⟩ := h
+    rw [h𝒳.gluedLabelData_of_mem_componentInterior hX hb hbX,
+      h𝒳.gluedLabelData_of_mem_componentInterior hX hb hbX, hV X hX]
+  · push Not at h
+    rw [gluedLabelData_of_notMem hb h, gluedLabelData_of_notMem hb h]
+    exact Scales.complexAverages_congr hY hU hin hbY
+
 /-- **The third configuration of the chain reads the pair on `Y₁`** (Core, `def:chain-pair`(v)), a
 union of cells of `T^{(n)}`, for equal second configurations: besides the configuration and the form
 `𝐇₁` it reads the data of the label in the components of `𝒳` in `Y₁`.  The centre is one for both
@@ -187,17 +212,8 @@ theorem thirdConfig_congr (hY : (C.cells n ℓ.ord_le).IsUnion Y₁)
   refine DomainSeq.linkMinimiser_congr ℓ.ord_le (ℓ.Ω_of_lt _ n.lt_succ_self)
     (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hY inter_subset_left
     (fun i hi hin b hb _ ↦ ?_) hH fun _ _ ↦ rfl
-  have hbY := Scales.bondsWithin_mono inter_subset_left hb
-  rw [ChainCentre.pairLabelData, ChainCentre.pairLabelData]
-  by_cases hF : b ∈ C.bondsMeeting i hi (ℓ.chainNbhd P (ℓ.componentsIn 𝒳 Y₁) 1)
-  · rw [gluedLabelData_of_mem_chainNbhd hF, gluedLabelData_of_mem_chainNbhd hF]
-  by_cases h : ∃ X ∈ ℓ.componentsIn 𝒳 Y₁, b ∈ C.bondsWithin i hi (ℓ.componentInterior X)
-  · obtain ⟨X, hX, hbX⟩ := h
-    rw [h𝒳.gluedLabelData_of_mem_componentInterior hX hF hbX,
-      h𝒳.gluedLabelData_of_mem_componentInterior hX hF hbX, hV X hX]
-  · push Not at h
-    rw [gluedLabelData_of_notMem hF h, gluedLabelData_of_notMem hF h]
-    exact Scales.complexAverages_congr hY hU hin hbY
+  exact h𝒳.pairLabelData_apply_congr hY hU hV hin
+    (Scales.bondsWithin_mono inter_subset_left hb) fun _ ↦ rfl
 
 /-- **The third configuration reads the field `F` of the label near the components in `Y₁`** (Core,
 `def:chain-pair`(i)): on the bonds of the layers of the label with an end in `W_h^{∼1}`. -/
