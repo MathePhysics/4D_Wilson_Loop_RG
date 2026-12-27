@@ -23,6 +23,9 @@ field and a form with values in `𝔤` gives the coordinates of `thm:fluctuation
 * `CoreLean.WilsonLoop.exists_fieldAverage_extend_eq_complexAverage`: the average of a field of
   `𝔘_W(α)` as the holomorphic average of any continuation, at the bonds of the scale `n` which meet
   `Ω_n`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.exists_pairLabelData_eq_of_pairMinimiser_eq`: about any
+  centre, the recursion at real data gives the data with values in `G` if the minimisers about the
+  centre are at them those with values in `G`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.exists_pairLabelData_eq`: at the centre the data and the
   configurations of the recursion are those with values in `G`.
 
@@ -225,6 +228,91 @@ theorem toComplex_realStageStep {m : ℕ} (hm : P.oldOrder n + m < n) {V : Data 
 
 variable {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput)
 
+/-- **The recursion at real data, about any centre** (Core, `def:label-data`, the recursion in the
+proof of `lem:label-data-background`): at numbers `K` of `thm:minimiser` there is `c > 0`, depending
+on `K` only, with the following property.  Let `V` be data with values in `G` and `B` coordinates of
+at most `c`, and suppose that at every stage `m + 1` at which the recursion about the centre `Z`
+gives the data `𝖵^{(m+1)}_X` with values in `G`, these are regular with the constant `c` and the
+minimiser about `Z` is at them, on the bonds in `X`, the configuration `c^{(m+1)}_X` with values in
+`G`.  Then the recursion about `Z` gives at every stage the data with values in `G`. -/
+theorem exists_pairLabelData_eq_of_pairMinimiser_eq :
+    ∃ c > (0 : ℝ), ∀ {eMc : ℕ} {C : CubeSystem} (𝔫 : StageNumbers C G),
+      𝔫.MinimiserSetting K hr hG eMc → ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams}
+      {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
+      {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG} {V : Data G C.toScales}
+      {B : ℓ.StageCoordinates P X 𝔫.cubeTest.hG},
+      (∀ m, P.oldOrder n + m < n →
+        hX.pairLabelData hL 𝔫 Z V.toComplex B.toForms (m + 1) =
+          (hX.realLabelData hL 𝔫 V B (m + 1)).toComplex →
+        IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1))
+          ((C.pi n ℓ.ord_le).unionSites X) (hX.realLabelData hL 𝔫 V B (m + 1)) c ∧
+        ∀ b (hb : b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X)),
+          hX.pairMinimiser hL 𝔫 Z (m + 1) (hX.realLabelData hL 𝔫 V B (m + 1)).toComplex b.1 b.2 =
+            (hX.realLabelConfig hL 𝔫 V B (m + 1) ⟨b, hb⟩ : (Matrix (Fin N) (Fin N) ℂ)ˣ)) →
+      (∀ m hm, ‖B.toForms m hm‖ ≤ c) → ∀ m,
+        hX.pairLabelData hL 𝔫 Z V.toComplex B.toForms m =
+          (hX.realLabelData hL 𝔫 V B m).toComplex := by
+  obtain ⟨β, hβ, hset⟩ := DomainSeq.exists_isCoordinateSetting_fieldAverage G r L
+  obtain ⟨c₁, hc₁, havg⟩ := exists_fieldAverage_extend_eq_complexAverage hr L
+  by_cases hL0 : 0 < L
+  swap
+  · refine ⟨1, one_pos, fun 𝔫 hS ↦ absurd (hS.L_eq ▸ Scales.L_pos _) hL0⟩
+  obtain ⟨A, hAdef⟩ : ∃ A : ℝ, A = 1 + 2 * L ^ 3 * unitConst r L := ⟨_, rfl⟩
+  have hA : 0 < A := by
+    rw [hAdef]
+    have := unitConst_pos hr.pos hL0
+    positivity
+  have ha₇ := unitFixedRadius_pos hr.pos hL0
+  obtain ⟨c, hc, hca, hcβ, hcA⟩ : ∃ c > (0 : ℝ), c ≤ K.a₁v ∧ K.B₃ * c ≤ min β c₁ ∧
+      A * c ≤ unitFixedRadius r L :=
+    ⟨min (min K.a₁v (min β c₁ / K.B₃)) (unitFixedRadius r L / A),
+      lt_min (lt_min K.a₁v_pos (div_pos (lt_min hβ hc₁) K.B₃_pos)) (div_pos ha₇ hA),
+      (min_le_left _ _).trans (min_le_left _ _),
+      (le_div_iff₀' K.B₃_pos).1 ((min_le_left _ _).trans (min_le_right _ _)),
+      (le_div_iff₀' hA).1 (min_le_right _ _)⟩
+  refine ⟨c, hc, fun {eMc C} 𝔫 hS {n ℓ P X} hX hL {Z V B} hstage hB ↦ ?_⟩
+  -- the step from `m + 1` to `m`
+  have hstep (m : ℕ) (hm : P.oldOrder n + m < n)
+      (h : hX.pairLabelData hL 𝔫 Z V.toComplex B.toForms (m + 1) =
+        (hX.realLabelData hL 𝔫 V B (m + 1)).toComplex) :
+      hX.pairLabelData hL 𝔫 Z V.toComplex B.toForms m =
+        (hX.realLabelData hL 𝔫 V B m).toComplex := by
+    obtain ⟨hreg, hconf⟩ := hstage m hm h
+    have H := hS.minimiserHyp_stageLocalSeq hX hL (m + 1)
+    have hU := H.axialMinimiser_mem 𝔫.𝔱 (hca.trans hS.a₁v_eq.ge) hreg
+    rw [← H.toMinimiserUniquenessHyp.measurableAxialMinimiser_eq] at hU
+    rw [max_eq_left hc.le] at hU
+    have hα : 0 ≤ K.B₃ * c := mul_nonneg K.B₃_nonneg hc.le
+    rw [hX.pairLabelData_of_lt hL 𝔫 Z hm, pairLabelConfig, h, hX.realLabelData_of_lt hL 𝔫 hm]
+    obtain rfl := hS.L_eq
+    obtain rfl := hS.r_eq
+    have hpart := hX.isPartOfStep_stageLocalSeq hL 𝔫 hm
+    have hs := hset 𝔫.cubeTest.hr rfl _ H.two_mul_L_le (hm.trans_le ℓ.ord_le)
+      (fun c hc ↦ H.hasCollar.bondCells_subset H.two_mul_L_le _ (by omega) le_rfl hc)
+      𝔫.cubeTest.hG hα (hcβ.trans (min_le_left _ _)) hU.1 hU.2
+    refine (toComplex_realStageStep hm H.two_mul_L_le H.hasCollar
+      (hs.mono hpart.coarse_subset_coarse hpart.fixedBonds_subset fun _ _ ↦ rfl)
+      (fun b hb hbX ↦ (havg rfl _ H.two_mul_L_le 𝔫.cubeTest.hG hα (hcβ.trans (min_le_right _ _))
+        hU.1 (SupportField.restrict_extend 1 _) _ _ b hb hbX).trans
+          (Scales.complexAverage_congr fun b' hb' ↦ ?_))
+      (hAdef ▸ (mul_le_mul_of_nonneg_left (hB m hm) hA.le).trans hcA)).symm
+    have hb'' := bondsIn_mono hbX hb'
+    exact (congrArg Subtype.val (SupportField.extend_of_mem 1 _ hb'')).trans (hconf b' hb'').symm
+  have key (d : ℕ) : ∀ m, n - (P.oldOrder n + m) ≤ d →
+      hX.pairLabelData hL 𝔫 Z V.toComplex B.toForms m =
+        (hX.realLabelData hL 𝔫 V B m).toComplex := by
+    induction d with
+    | zero =>
+        intro m hm
+        rw [hX.pairLabelData_of_not_lt hL 𝔫 Z (by omega),
+          hX.realLabelData_of_not_lt hL 𝔫 (by omega)]
+    | succ d ih =>
+        intro m hm
+        by_cases hlt : P.oldOrder n + m < n
+        · exact hstep m hlt (ih (m + 1) (by omega))
+        · exact ih m (by omega)
+  exact fun m ↦ key _ m le_rfl
+
 /-- **The data of the label at a real pair** (Core, `def:label-data`, the recursion in the proof of
 `lem:label-data-background`): at numbers `K` of `thm:minimiser` there is `c > 0`, depending on `K`
 only, with the following property.  Let `Z` be a centre of bases of the background field whose data
@@ -245,69 +333,14 @@ theorem exists_pairLabelData_eq :
           (P.oldOrder n + m ≤ n →
             hX.pairLabelConfig hL 𝔫 Z Z.data.toComplex Z.coord.toForms m =
               (Z.field m).toConfig) := by
-  obtain ⟨β, hβ, hset⟩ := DomainSeq.exists_isCoordinateSetting_fieldAverage G r L
-  obtain ⟨c₁, hc₁, havg⟩ := exists_fieldAverage_extend_eq_complexAverage hr L
-  by_cases hL0 : 0 < L
-  swap
-  · refine ⟨1, one_pos, fun 𝔫 hS ↦ absurd (hS.L_eq ▸ Scales.L_pos _) hL0⟩
-  obtain ⟨A, hAdef⟩ : ∃ A : ℝ, A = 1 + 2 * L ^ 3 * unitConst r L := ⟨_, rfl⟩
-  have hA : 0 < A := by
-    rw [hAdef]
-    have := unitConst_pos hr.pos hL0
-    positivity
-  have ha₇ := unitFixedRadius_pos hr.pos hL0
-  obtain ⟨c, hc, hca, hcβ, hcA⟩ : ∃ c > (0 : ℝ), c ≤ K.a₁v ∧ K.B₃ * c ≤ min β c₁ ∧
-      A * c ≤ unitFixedRadius r L :=
-    ⟨min (min K.a₁v (min β c₁ / K.B₃)) (unitFixedRadius r L / A),
-      lt_min (lt_min K.a₁v_pos (div_pos (lt_min hβ hc₁) K.B₃_pos)) (div_pos ha₇ hA),
-      (min_le_left _ _).trans (min_le_left _ _),
-      (le_div_iff₀' K.B₃_pos).1 ((min_le_left _ _).trans (min_le_right _ _)),
-      (le_div_iff₀' hA).1 (min_le_right _ _)⟩
-  refine ⟨c, hc, fun {eMc C} 𝔫 hS {n ℓ P X} hX hL {Z} hZ hreg hB ↦ ?_⟩
-  -- the data at the stage `m` give the configuration
-  have hconf (m : ℕ) (hm : P.oldOrder n + m ≤ n)
-      (h : hX.pairLabelData hL 𝔫 Z Z.data.toComplex Z.coord.toForms m =
-        (hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex) :
-      hX.pairLabelConfig hL 𝔫 Z Z.data.toComplex Z.coord.toForms m = (Z.field m).toConfig := by
-    rw [pairLabelConfig, h]
-    exact hZ.pairMinimiser_toComplex hm
-  -- the step from `m + 1` to `m`
-  have hstep (m : ℕ) (hm : P.oldOrder n + m < n)
-      (h : hX.pairLabelData hL 𝔫 Z Z.data.toComplex Z.coord.toForms (m + 1) =
-        (hX.realLabelData hL 𝔫 Z.data Z.coord (m + 1)).toComplex) :
-      hX.pairLabelData hL 𝔫 Z Z.data.toComplex Z.coord.toForms m =
-        (hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex := by
-    have H := hS.minimiserHyp_stageLocalSeq hX hL (m + 1)
-    have hU := H.axialMinimiser_mem 𝔫.𝔱 (hca.trans hS.a₁v_eq.ge) (hreg m hm)
-    rw [← H.toMinimiserUniquenessHyp.measurableAxialMinimiser_eq] at hU
-    rw [max_eq_left hc.le] at hU
-    have hα : 0 ≤ K.B₃ * c := mul_nonneg K.B₃_nonneg hc.le
-    rw [hX.pairLabelData_of_lt hL 𝔫 Z hm, hconf (m + 1) hm h, h, hX.realLabelData_of_lt hL 𝔫 hm]
-    obtain rfl := hS.L_eq
-    obtain rfl := hS.r_eq
-    have hpart := hX.isPartOfStep_stageLocalSeq hL 𝔫 hm
-    have hs := hset 𝔫.cubeTest.hr rfl _ H.two_mul_L_le (hm.trans_le ℓ.ord_le)
-      (fun c hc ↦ H.hasCollar.bondCells_subset H.two_mul_L_le _ (by omega) le_rfl hc)
-      𝔫.cubeTest.hG hα (hcβ.trans (min_le_left _ _)) hU.1 hU.2
-    refine (toComplex_realStageStep hm H.two_mul_L_le H.hasCollar
-      (hs.mono hpart.coarse_subset_coarse hpart.fixedBonds_subset fun _ _ ↦ rfl)
-      (fun b hb hbX ↦ havg rfl _ H.two_mul_L_le 𝔫.cubeTest.hG hα (hcβ.trans (min_le_right _ _))
-        hU.1 (hZ.restrict_field (m + 1) hm) _ _ b hb hbX)
-      (hAdef ▸ (mul_le_mul_of_nonneg_left (hB m hm) hA.le).trans hcA)).symm
-  have key (d : ℕ) : ∀ m, n - (P.oldOrder n + m) ≤ d →
-      hX.pairLabelData hL 𝔫 Z Z.data.toComplex Z.coord.toForms m =
-        (hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex := by
-    induction d with
-    | zero =>
-        intro m hm
-        rw [hX.pairLabelData_of_not_lt hL 𝔫 Z (by omega),
-          hX.realLabelData_of_not_lt hL 𝔫 (by omega)]
-    | succ d ih =>
-        intro m hm
-        by_cases hlt : P.oldOrder n + m < n
-        · exact hstep m hlt (ih (m + 1) (by omega))
-        · exact ih m (by omega)
-  exact fun m ↦ ⟨key _ m le_rfl, fun hm ↦ hconf m hm (key _ m le_rfl)⟩
+  obtain ⟨c, hc, H⟩ := exists_pairLabelData_eq_of_pairMinimiser_eq K hr hG
+  refine ⟨c, hc, fun {eMc C} 𝔫 hS {n ℓ P X} hX hL {Z} hZ hreg hB m ↦ ?_⟩
+  have key := H 𝔫 hS hX hL (fun m hm _ ↦ ⟨hreg m hm, fun b hb ↦ by
+    rw [hZ.pairMinimiser_toComplex hm, ← hZ.restrict_field (m + 1) hm]
+    rfl⟩) hB m
+  refine ⟨key, fun hm ↦ ?_⟩
+  rw [pairLabelConfig, key]
+  exact hZ.pairMinimiser_toComplex hm
 
 end Label.IsSmallOld
 

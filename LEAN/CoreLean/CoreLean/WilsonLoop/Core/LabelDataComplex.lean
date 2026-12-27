@@ -29,6 +29,8 @@ The proof is the downward induction of the Core.  The data of the last stage are
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isMovedStage`: the recursion at any data of
+  the last stage which are a move of those of the centre.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_labelData_complex`: the lemma.
 
 The holomorphy is in `Core/LabelDataComplexAnalytic.lean`.
@@ -159,6 +161,20 @@ theorem IsMovedStage.isStageDataMove {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG}
     hX.IsStageDataMove hL 𝔫 Z W A hm b :=
   h.isMoveOn _ (hm.trans_le ℓ.ord_le).le
 
+variable {hX hL 𝔫}
+
+/-- A move with a bound is one with a larger bound. -/
+theorem IsMovedStage.mono {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG} {W : ComplexData N C.toScales}
+    {A : StageForms N C n P} {B₆ Cgm : ℝ} {m : ℕ} {b b' : ℝ}
+    (h : hX.IsMovedStage hL 𝔫 Z W A B₆ Cgm m b) (hB₆ : 0 ≤ B₆) (hCgm : 0 ≤ Cgm) (hb : b ≤ b') :
+    hX.IsMovedStage hL 𝔫 Z W A B₆ Cgm m b' where
+  isMoveOn i hi := (h.isMoveOn i hi).mono subset_rfl hb
+  isMovedConfig := by
+    obtain ⟨H, w, hU, hH, hb₁, hb₂, hw⟩ := h.isMovedConfig.exists_form
+    have hB := mul_le_mul_of_nonneg_left hb hB₆
+    exact ⟨H, w, hU, hH, fun μ x ↦ (hb₁ μ x).trans hB, fun ν μ x ↦ (hb₂ ν μ x).trans hB,
+      fun x ↦ ⟨(hw x).1, (hw x).2.trans (mul_le_mul_of_nonneg_left hB hCgm)⟩⟩
+
 end IsSmallOld
 
 end Label
@@ -167,6 +183,82 @@ section Statement
 
 variable {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
   {Kd : BackgroundFieldNumbers} {eMc : ℕ} {c₉ B₈ c₁₀ c₁₄ C₂₄ : ℝ}
+
+/-- **The data of the label at data near those of a real centre** (Core, the proof of
+`lem:label-data-complex`, the stages `m < N`): there are numbers `K_⋄ ≥ 1`, `C_gm ≥ 1` and
+`c₀ > 0`, and for every `a > 0` with `2a ≤ c₀` a number `c_⋄ > 0`, chosen before the lattice, the
+label, the component and the fields, with the following property.  Let the data at the real centre
+`Z` be regular with the constant `2a` at every stage, and its coordinates at most `c₀`.  Let the
+data `W` of the last stage be a move of those of the centre by at most `y > 0`, and the coordinates
+`A` in `𝔤^c` and within `y` of those of the centre.  If `K_⋄^N y ≤ c_⋄`, the objects of
+`def:label-data` are defined at `W` and `A`, and for every `m ≤ N` the stage `m` is a move of the
+stage `m` of the centre with the bound `K_⋄^{N-m} y`. -/
+theorem HasSupportMovedMinimiser.exists_isMovedStage (hS : HasSupportMovedMinimiser K hr hG Kd)
+    (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) :
+    ∃ Kc Cgm c₀ : ℝ, 1 ≤ Kc ∧ 1 ≤ Cgm ∧ 0 < c₀ ∧ ∀ a : ℝ, 0 < a → 2 * a ≤ c₀ →
+      ∃ c : ℝ, 0 < c ∧ ∀ {C : CubeSystem} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G},
+      𝔫.MinimiserSetting K hr hG eMc → ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams}
+        {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : ℓ.IsSmallOld P X}
+        {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG},
+      hX.IsRegularCentre hL 𝔫 Kd (2 * a) Z → (∀ m hm, ‖Z.coord.toForms m hm‖ ≤ c₀) →
+      ∀ {y : ℝ}, 0 < y → Kc ^ P.depth * y ≤ c →
+      ∀ {W : ComplexData N C.toScales} {A : Label.StageForms N C n P},
+      (∀ i (hi : i ≤ C.k), G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi)
+        (Z.data.toComplex i) y (W i)) →
+      (∀ m hm μ x, A m hm μ x ∈ G.lieC) → (∀ m hm, ‖A m hm - Z.coord.toForms m hm‖ ≤ y) →
+        hX.IsLabelDataDefined hL 𝔫 Z W A ∧
+        ∀ m ≤ P.depth, hX.IsMovedStage hL 𝔫 Z W A Kd.B₆ Cgm m (Kc ^ (P.depth - m) * y) := by
+  obtain ⟨c₂, Cgm, hc₂, hCgm, hconf⟩ := hS.exists_isMovedConfig_pairMinimiser hMc
+  obtain ⟨Kc, c₃, hKc, hc₃, hstep⟩ := hS.exists_isMoveOn_pairLabelData_of_lt hMc
+  have hB₃ : 0 < K.B₃ := zero_lt_one.trans_le K.one_le_B₃
+  have hCd : 0 < Kd.Cd := zero_lt_one.trans_le Kd.one_le_Cd
+  have hCd' : 0 < Kd.Cd' := by linarith [Kd.one_add_four_mul_Cd_le]
+  have hB₆ : 0 < Kd.B₆ + 1 := by linarith [Kd.B₆_nonneg]
+  refine ⟨Kc, Cgm, min c₃ (min (K.a₁v / Kd.Cd') (c₂ / K.B₃)),
+    hKc, hCgm, by have := K.a₁v_pos; positivity, fun a ha ha₀ ↦ ?_⟩
+  refine ⟨min (Kd.Cd * (2 * a)) (min c₃ (min c₂ (c₂ / (Kd.B₆ + 1)))), by positivity, ?_⟩
+  intro C hL 𝔫 hset n ℓ P X hX Z hZ hZc y hy hyc W A hW hA hAZ
+  simp only [le_min_iff] at ha₀ hyc
+  obtain ⟨ha₃, haK, haB⟩ := ha₀
+  rw [le_div_iff₀ hCd', mul_comm] at haK
+  rw [le_div_iff₀ hB₃, mul_comm] at haB
+  obtain ⟨hbr, hb₃, hb₂, hb₆⟩ := hyc
+  rw [le_div_iff₀ hB₆] at hb₆
+  have ha2 : 0 ≤ 2 * a := by positivity
+  have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
+  -- the bounds of the stages
+  have hpos (m : ℕ) : 0 < Kc ^ (P.depth - m) * y := by positivity
+  have hle (m : ℕ) : Kc ^ (P.depth - m) * y ≤ Kc ^ P.depth * y :=
+    mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hKc (Nat.sub_le _ _)) hy.le
+  have hyb (m : ℕ) : y ≤ Kc ^ (P.depth - m) * y :=
+    le_mul_of_one_le_left hy.le (one_le_pow₀ hKc)
+  have hZc' (m) (hm) : ‖Z.coord.toForms m hm‖ ≤ c₃ := (hZc m hm).trans (min_le_left _ _)
+  -- the data of the stages, by a downward induction
+  have hdata : ∀ m ≤ P.depth, ∀ i (hi : i ≤ C.k),
+      G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 m).layerBonds i hi)
+        ((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex i) (Kc ^ (P.depth - m) * y)
+        (hX.pairLabelData hL 𝔫 Z W A m i) := by
+    intro m hm
+    induction hm using Nat.decreasingInduction with
+    | self =>
+      intro i hi
+      rw [hX.realLabelData_of_not_lt hL 𝔫 (by omega), hX.pairLabelData_of_not_lt hL 𝔫 Z (by omega),
+        Nat.sub_self, pow_zero, one_mul]
+      exact hW i hi
+    | of_succ m hm ih =>
+      intro i hi
+      have hm' : P.oldOrder n + m < n := by omega
+      refine ((hstep hset ha2 ha₃ hZ hZc' hm' (hpos _) ((hle _).trans hbr) ((hle _).trans hb₃) ih
+        (hA m hm') ((hAZ m hm').trans (hyb _))).2 i hi).mono subset_rfl (le_of_eq ?_)
+      rw [← mul_assoc, show P.depth - m = P.depth - (m + 1) + 1 by omega, pow_succ']
+  have hconf' (m : ℕ) (hm : P.oldOrder n + m ≤ n) := hconf hset ha2 haK haB hZ hm (hpos m).le
+    ((hle m).trans hbr) ((hle m).trans hb₂)
+    ((mul_le_mul_of_nonneg_left (hle m) Kd.B₆_nonneg).trans (by nlinarith [hpos 0, hle 0]))
+    (hdata m (by omega))
+  refine ⟨⟨fun m hm ↦ (hconf' m hm).1, fun m hm ↦ ?_⟩, fun m hm ↦
+    ⟨hdata m hm, (hconf' m (by omega)).2⟩⟩
+  exact (hstep hset ha2 ha₃ hZ hZc' hm (hpos _) ((hle _).trans hbr) ((hle _).trans hb₃)
+    (hdata (m + 1) (by omega)) (hA m hm) ((hAZ m hm).trans (hyb _))).1
 
 /-- **The data of the label at a complex pair** (Core, `lem:label-data-complex`): there are numbers
 `K_⋄ ≥ 1`, `C_gm ≥ 1` and `c₀ > 0`, and for every `a > 0` with `2a ≤ c₀` a number `c_⋄ > 0`, chosen
@@ -203,81 +295,49 @@ theorem HasSupportMovedMinimiser.exists_labelData_complex (hS : HasSupportMovedM
         ∀ m ≤ P.depth, hX.IsMovedStage hL 𝔫 Z (hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V Vn B F) A
           Kd.B₆ Cgm m (Kc ^ (P.depth + 1 - m) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc)) := by
   obtain ⟨c₁, hc₁, hlast⟩ := hbox.exists_isMoveOn_lastStageData hC₂₄
-  obtain ⟨c₂, Cgm, hc₂, hCgm, hconf⟩ := hS.exists_isMovedConfig_pairMinimiser hMc
-  obtain ⟨K₀, c₃, hK₀, hc₃, hstep⟩ := hS.exists_isMoveOn_pairLabelData_of_lt hMc
-  have hB₃ : 0 < K.B₃ := zero_lt_one.trans_le K.one_le_B₃
-  have hCd : 0 < Kd.Cd := zero_lt_one.trans_le Kd.one_le_Cd
-  have hCd' : 0 < Kd.Cd' := by linarith [Kd.one_add_four_mul_Cd_le]
-  have hB₆ : 0 < Kd.B₆ + 1 := by linarith [Kd.B₆_nonneg]
-  refine ⟨max 32 K₀, Cgm, min (min c₁ c₁₄) (min c₃ (min (K.a₁v / Kd.Cd') (c₂ / K.B₃))),
-    hK₀.trans (le_max_right _ _), hCgm, by have := K.a₁v_pos; positivity, fun a ha ha₀ ↦ ?_⟩
-  refine ⟨min (Kd.Cd * (2 * a)) (min c₃ (min c₂ (c₂ / (Kd.B₆ + 1)))), by positivity, ?_⟩
+  obtain ⟨Kc, Cgm, c₂, hKc, hCgm, hc₂, hrec⟩ := hS.exists_isMovedStage hMc
+  refine ⟨max 32 Kc, Cgm, min (min c₁ c₁₄) c₂, hKc.trans (le_max_right _ _), hCgm,
+    by positivity, fun a ha ha₀ ↦ ?_⟩
+  obtain ⟨c, hc, hrec⟩ := hrec a ha (ha₀.trans (min_le_right _ _))
+  refine ⟨c, hc, ?_⟩
   intro C hL 𝔫 h𝔫 hM₂ t ht n ℓ P X hX ε rc hrc hrcε h16 h5 hsm V hV R F Br hBr Z hZdata hZ hZc hb₀
     Vn B A hnear
-  simp only [le_min_iff] at ha₀ hsm hb₀
-  obtain ⟨-, ha₃, haK, haB⟩ := ha₀
-  rw [le_div_iff₀ hCd', mul_comm] at haK
-  rw [le_div_iff₀ hB₃, mul_comm] at haB
-  obtain ⟨hbr, hb₃, hb₂, hb₆⟩ := hb₀
-  rw [le_div_iff₀ hB₆] at hb₆
+  simp only [le_min_iff] at hsm
   have hset : 𝔫.MinimiserSetting K hr hG eMc := by
     refine ⟨h𝔫, hK, ?_, hM₂⟩
     rw [h𝔫.L_eq]
     refine le_trans ?_ hMc
     rw [mul_assoc]
     exact Nat.le_mul_of_pos_left _ (h𝔫.L_eq ▸ C.L_pos)
-  set Kc := max 32 K₀
-  have hKc : 1 ≤ Kc := hK₀.trans (le_max_right _ _)
+  set K₁ := max 32 Kc
   set x := (1 + C₂₄ * (C.M : ℝ) ^ 7) * rc with hx
   have hrx : rc ≤ x := le_mul_of_one_le_left hrc.le (le_add_of_nonneg_right (by positivity))
-  have hx₁ : 0 < x := hrc.trans_le hrx
-  have hx₀ : 0 ≤ x := hx₁.le
-  set W := hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V Vn B F with hW
-  have ha2 : 0 ≤ 2 * a := by positivity
+  have hx₀ : 0 < x := hrc.trans_le hrx
+  have h32 : 32 ≤ K₁ := le_max_left _ _
+  have hK₁ : 0 < K₁ := by linarith
+  have hKK : Kc ≤ K₁ := le_max_right _ _
+  have hKc₀ : 0 ≤ Kc := by linarith
+  have hy : 0 < K₁ * x := by positivity
   have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
-  -- the bounds `b_m`
-  have hpos (m : ℕ) : 0 < Kc ^ (P.depth + 1 - m) * x := by positivity
-  have hle (m : ℕ) : Kc ^ (P.depth + 1 - m) * x ≤ Kc ^ (P.depth + 1) * x :=
-    mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hKc (Nat.sub_le _ _)) hx₀
-  have hrb (m : ℕ) : rc ≤ Kc ^ (P.depth + 1 - m) * x :=
-    hrx.trans (le_mul_of_one_le_left hx₀ (one_le_pow₀ hKc))
-  have hZc' (m) (hm) : ‖Z.coord.toForms m hm‖ ≤ c₃ :=
-    (hZc m hm).trans ((min_le_right _ _).trans (min_le_left _ _))
-  -- the data of the stages, by a downward induction
-  have hdata : ∀ m ≤ P.depth, ∀ i (hi : i ≤ C.k),
-      G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 m).layerBonds i hi)
-        ((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex i) (Kc ^ (P.depth + 1 - m) * x)
-        (hX.pairLabelData hL 𝔫 Z W A m i) := by
-    intro m hm
-    induction hm using Nat.decreasingInduction with
-    | self =>
-      intro i hi
-      rw [hX.realLabelData_of_not_lt hL 𝔫 (by omega), hX.pairLabelData_of_not_lt hL 𝔫 Z (by omega),
-        hZdata]
-      refine (hlast C hL 𝔫 h𝔫 hM₂ t ht n ℓ P X hX ε rc hrc hrcε h16 h5 hsm.1.2 hsm.1.1 V hV R Vn
-        hnear.isMoveOn B Br F (fun i hi b hb ↦ ⟨G.lie_subset_lieC (hBr i hi b hb).1,
-          (hBr i hi b hb).2.trans ((min_le_left _ _).trans (min_le_left _ _))⟩) hnear.box i hi).mono
-            subset_rfl ?_
-      rw [Nat.add_sub_cancel_left, pow_one, mul_assoc]
-      exact mul_le_mul_of_nonneg_right (le_max_left _ _) hx₀
-    | of_succ m hm ih =>
-      intro i hi
-      have hm' : P.oldOrder n + m < n := by omega
-      refine ((hstep hset ha2 ha₃ hZ hZc' hm' (hpos _) ((hle _).trans hbr) ((hle _).trans hb₃) ih
-        (hnear.coord_mem m hm') ((hnear.norm_coord_sub_le m hm').trans (hrb _))).2 i hi).mono
+  have hlastW : ∀ i (hi : i ≤ C.k), G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi)
+      (Z.data.toComplex i) (K₁ * x)
+        (hX.lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε R V Vn B F i) := by
+    intro i hi
+    rw [hZdata]
+    refine (hlast C hL 𝔫 h𝔫 hM₂ t ht n ℓ P X hX ε rc hrc hrcε h16 h5 hsm.1.2 hsm.1.1 V hV R Vn
+      hnear.isMoveOn B Br F (fun i hi b hb ↦ ⟨G.lie_subset_lieC (hBr i hi b hb).1,
+        (hBr i hi b hb).2.trans ((min_le_left _ _).trans (min_le_left _ _))⟩) hnear.box i hi).mono
           subset_rfl ?_
-      rw [← mul_assoc, show P.depth + 1 - m = P.depth + 1 - (m + 1) + 1 by omega, pow_succ']
-      gcongr
-      exact le_max_right _ _
-  have hconf' (m : ℕ) (hm : P.oldOrder n + m ≤ n) := hconf hset ha2 haK haB hZ hm (hpos m).le
-    ((hle m).trans hbr) ((hle m).trans hb₂)
-    ((mul_le_mul_of_nonneg_left (hle m) Kd.B₆_nonneg).trans (by nlinarith [hpos 0, hle 0]))
-    (hdata m (by omega))
-  refine ⟨⟨fun m hm ↦ (hconf' m hm).1, fun m hm ↦ ?_⟩, fun m hm ↦
-    ⟨hdata m hm, (hconf' m (by omega)).2⟩⟩
-  exact (hstep hset ha2 ha₃ hZ hZc' hm (hpos _) ((hle _).trans hbr) ((hle _).trans hb₃)
-    (hdata (m + 1) (by omega)) (hnear.coord_mem m hm)
-      ((hnear.norm_coord_sub_le m hm).trans (hrb _))).1
+    rw [mul_assoc]
+    exact mul_le_mul_of_nonneg_right h32 hx₀.le
+  obtain ⟨hdef, hmove⟩ := hrec hset hZ (fun m hm ↦ (hZc m hm).trans (min_le_right _ _)) hy
+    ((mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hKc₀ hKK _) hy.le).trans
+      (by rwa [← mul_assoc, ← pow_succ]))
+    hlastW hnear.coord_mem fun m hm ↦ (hnear.norm_coord_sub_le m hm).trans
+      (hrx.trans (le_mul_of_one_le_left hx₀.le (by linarith)))
+  refine ⟨hdef, fun m hm ↦ (hmove m hm).mono Kd.B₆_nonneg (by linarith) ?_⟩
+  rw [show P.depth + 1 - m = P.depth - m + 1 by omega, pow_succ, mul_assoc (K₁ ^ _)]
+  exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hKc₀ hKK _) hy.le
 
 end Statement
 

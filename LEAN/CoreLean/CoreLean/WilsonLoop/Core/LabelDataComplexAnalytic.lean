@@ -26,6 +26,8 @@ step `eq:label-data`, by that of the averages and of the linearising transformat
   `V` and `B` (`prop:unit-linearising`(iv)).
 * `CoreLean.WilsonLoop.Label.IsSmallOld.analyticAt_boxPairReferenceAt`: `V_0[𝐔]` is holomorphic on
   `𝐁_0` in the field `M^n(𝐔)` on the bonds in `X` with no end in `Λ_X`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.IsLabelDataDefined.analyticAt_of_data`: the recursion along
+  holomorphic data of the last stage.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.IsLabelDataDefined.analyticAt`: the theorem.
 
 ## References
@@ -248,6 +250,35 @@ theorem IsLabelDataDefined.analyticAt_pairLabelData_of_lt
     exact hav (hX.bondsMeeting_stageDomain_subset_bondsWithin hj.le (Nat.le_succ _)
       (mem_stageFineBonds.1 hbf).1) (hs.average b hbf)
 
+/-- **The data and the configurations of every stage are holomorphic, along holomorphic data of the
+last stage and holomorphic coordinates** (Core, `lem:label-data-complex`, the downward induction of
+`def:label-data`), at a point at which the objects of `def:label-data` are defined.  Of the data of
+the last stage only the values on the bonds of the layers of `𝒮^X_N` need to be holomorphic. -/
+theorem IsLabelDataDefined.analyticAt_of_data
+    (h : hX.IsLabelDataDefined hL 𝔫 Z (W e₀) (A e₀))
+    (hW : ∀ i (hi : i ≤ C.k), ∀ b ∈ (hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi,
+      AnalyticAt ℂ (fun e ↦ (W e i b.1 b.2 : Mat)) e₀)
+    (hA : ∀ m hm, AnalyticAt ℂ (fun e ↦ A e m hm) e₀) (hm : m ≤ P.depth) :
+    (∀ i (hi : i ≤ C.k), ∀ b ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds i hi,
+      AnalyticAt ℂ (fun e ↦ (hX.pairLabelData hL 𝔫 Z (W e) (A e) m i b.1 b.2 : Mat)) e₀) ∧
+      ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X),
+        AnalyticAt ℂ (fun e ↦ (hX.pairLabelConfig hL 𝔫 Z (W e) (A e) m b.1 b.2 : Mat)) e₀ := by
+  have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
+  have hdata : ∀ m ≤ P.depth, ∀ i (hi : i ≤ C.k),
+      ∀ b ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds i hi,
+        AnalyticAt ℂ (fun e ↦ (hX.pairLabelData hL 𝔫 Z (W e) (A e) m i b.1 b.2 : Mat)) e₀ := by
+    intro m hm
+    induction hm using Nat.decreasingInduction with
+    | self =>
+      intro i hi b hb
+      simp only [hX.pairLabelData_of_not_lt hL 𝔫 Z (show ¬P.oldOrder n + P.depth < n by omega)]
+      exact hW i hi b hb
+    | of_succ m hm ih =>
+      intro i hi b hb
+      have hm' : P.oldOrder n + m < n := by omega
+      exact h.analyticAt_pairLabelData_of_lt hm' (hA m hm') ih hi hb
+  exact ⟨hdata m hm, fun b hb ↦ h.analyticAt_pairLabelConfig (by omega) (hdata m hm) hb⟩
+
 end Recursion
 
 variable {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
@@ -276,24 +307,9 @@ theorem IsLabelDataDefined.analyticAt {ϑ : ℝ}
         (ℓ.boxPairReferenceAt P X 𝔫 R s z (Vn e)) (B e) F) (A e) m i b.1 b.2 : Mat)) e₀) ∧
       ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X),
         AnalyticAt ℂ (fun e ↦ (hX.pairLabelConfig hL 𝔫 Z (hX.lastStageData hL 𝔫 (Vn e)
-          (ℓ.boxPairReferenceAt P X 𝔫 R s z (Vn e)) (B e) F) (A e) m b.1 b.2 : Mat)) e₀ := by
-  have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
-  have hdata : ∀ m ≤ P.depth, ∀ i (hi : i ≤ C.k),
-      ∀ b ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds i hi,
-        AnalyticAt ℂ (fun e ↦ (hX.pairLabelData hL 𝔫 Z (hX.lastStageData hL 𝔫 (Vn e)
-          (ℓ.boxPairReferenceAt P X 𝔫 R s z (Vn e)) (B e) F) (A e) m i b.1 b.2 : Mat)) e₀ := by
-    intro m hm
-    induction hm using Nat.decreasingInduction with
-    | self =>
-      intro i hi b _
-      simp only [hX.pairLabelData_of_not_lt hL 𝔫 Z (show ¬P.oldOrder n + P.depth < n by omega)]
-      exact analyticAt_lastStageData F hVn
-        (fun i hi b hb ↦ analyticAt_boxPairReferenceAt hbox hVn hb) hB hi b
-    | of_succ m hm ih =>
-      intro i hi b hb
-      have hm' : P.oldOrder n + m < n := by omega
-      exact h.analyticAt_pairLabelData_of_lt hm' (hA m hm') ih hi hb
-  exact ⟨hdata m hm, fun b hb ↦ h.analyticAt_pairLabelConfig (by omega) (hdata m hm) hb⟩
+          (ℓ.boxPairReferenceAt P X 𝔫 R s z (Vn e)) (B e) F) (A e) m b.1 b.2 : Mat)) e₀ :=
+  h.analyticAt_of_data (fun _ hi b _ ↦ analyticAt_lastStageData F hVn
+    (fun _ _ _ hb ↦ analyticAt_boxPairReferenceAt hbox hVn hb) hB hi b) hA hm
 
 end Label.IsSmallOld
 
