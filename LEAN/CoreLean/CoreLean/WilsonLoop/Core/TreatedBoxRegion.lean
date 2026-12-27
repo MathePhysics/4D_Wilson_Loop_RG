@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoxWeight
+public import CoreLean.WilsonLoop.Core.GridCounts
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
 public import CoreLean.WilsonLoop.Core.SequenceSupport
 
@@ -109,12 +110,6 @@ end Cubes
 namespace CubeGrid
 
 variable {n : ℕ} [NeZero n] {g : CubeGrid n}
-
-/-- **A union of cubes is nonempty iff it has a cube.** -/
-@[simp]
-theorem unionSites_nonempty {Y : Finset g.Idx} : (g.unionSites Y).Nonempty ↔ Y.Nonempty :=
-  ⟨fun ⟨x, hx⟩ ↦ ⟨_, mem_unionSites.1 hx⟩, fun ⟨c, hc⟩ ↦
-    ⟨g.centre c, mem_unionSites.2 (by rwa [cubeOf_centre])⟩⟩
 
 /-- **A union of cubes has a site with each coordinate of each of its cubes**: if the cube `y` of
 `Y` has the coordinate `y μ = blockIdx v`, then a site of `y` has the coordinate `v`. -/
