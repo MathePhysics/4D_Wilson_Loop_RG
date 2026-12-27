@@ -198,9 +198,10 @@ open Label
 variable [CompactSpace G.carrier] {r : ℝ}
 
 /-- **The first bracket of the Wilson tail** (Core, `lem:wilson-tail`(1)). The body data
-`V` read the label data `V'` on the first shrink, including the common field on
-`W_h^{∼1}`, and the averages of `F` elsewhere in `X` (`def:chain-pair`(i),(v)). On the
-outer bonds of the localisation to `X`, `V'` reads the straight continuation as in (5).
+`V` and the label data `V'` are arbitrary data which agree on the bonds of the label in `X`. On the
+new bonds of the localisation to `X`, `V'` is within `b` of the straight continuation of the top
+data of `V`. For the configurations of `def:wilson-part` this is
+`Label.IsSmallOld.wilsonInner_data`.
 The bound uses `eq:layer-condition`, the depth estimate of `eq:cascade-factor-bounds`
 at `n` and a smallness threshold for `γ` depending only on the decrement bound `β`. -/
 theorem exists_norm_wilsonInner_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieInput)
@@ -217,16 +218,14 @@ theorem exists_norm_wilsonInner_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
       (∀ i, P.oldOrder n ≤ i → i ≤ n → |(s.g (i - 1) ^ 2)⁻¹ - (s.g i ^ 2)⁻¹| ≤ β) →
       (1 + T.β₀) * Real.sqrt P.depth ≤ Real.log (s.ĝ n ^ (-2 : ℤ)) →
       T.γ ≤ Real.exp (-(9 * β)) →
-    ∀ {F : GField G C.size} {V V' : Data G C.toScales},
-      (∀ i (hi : i ≤ C.k), ∀ c ∈ ℓ.toDomainSeq.layerBonds i hi,
-        c ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) →
-        V i c.1 c.2 = if c ∈ C.bondsWithin i hi
-          (ℓ.componentInterior X)
-          then V' i c.1 c.2 else Data.averages hr F i c.1 c.2) →
+    ∀ {V V' : Data G C.toScales},
       (∀ i (hi : i ≤ C.k), ∀ c ∈ (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi,
         c ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) →
-        c ∉ C.bondsMeeting i hi (ℓ.componentInterior X 2) →
-        V' i c.1 c.2 = cubeData C hr n ℓ.ord_le (Data.averages hr F n) i c.1 c.2) →
+        c ∈ ℓ.toDomainSeq.layerBonds i hi → V i c.1 c.2 = V' i c.1 c.2) →
+      (∀ i (hi : i ≤ C.k), ∀ c ∈ (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi,
+        c ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) →
+        c ∉ ℓ.toDomainSeq.layerBonds i hi →
+        bondDeviation (V' i) (cubeData C hr n ℓ.ord_le (V n) i) c ≤ ENNReal.ofReal b) →
       ℓ.IsWilsonTailData X hr hG aStar b (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0))
         (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
         (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) ((C.pi n ℓ.ord_le).unionSites X) V V' →
@@ -257,7 +256,7 @@ theorem exists_norm_wilsonInner_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
     unfold treatedCouplingConst
     positivity, Cs, hCs, cs, hcs, ?_⟩
   intro C 𝔟 Kd hK hcomp a b hnum hδ n ℓ P X 𝒳 h𝒳 hmem s T β φ hsep hφ hs hβ hdepth hγ
-    F V V' hchain hlabel hdata U U' t t' hU hU' hax hax' j hj
+    V V' hold hnew hdata U U' t t' hU hU' hax hax' j hj
   obtain rfl := hnum.L_eq
   have hX := h𝒳 X hmem
   rw [inter_eq_left.2 (h𝒳.bodyDomain_subset_chainNewSupport hmem (by norm_num : 0 ≤ 3))]
@@ -314,19 +313,17 @@ theorem exists_norm_wilsonInner_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
     have hact := norm_inv_sq_mul_plaquetteAction_sub_le 1 hle
     simp only [one_pow, inv_one, Complex.ofReal_one, one_mul, mul_one] at hbound hact
     refine (hact.trans_eq ?_).trans (hbound.trans_eq ?_) <;> ring
-  · rcases hX.wilsonInner_bond 𝔟 hnum.le_L hr hchain hlabel hc hz with
+  · rcases hX.wilsonInner_bond 𝔟 hnum.le_L hr hold hnew hc hz with
       ⟨hb, heq⟩ | ⟨-, -, href, heq⟩
     · refine ⟨_, _, .datum hb, .datum hc, ?_⟩
       rw [bondDeviation_congr heq.symm rfl, bondDeviation_self]
       exact zero_le
-    · refine ⟨_, _, href, .datum hc, ?_⟩
-      rw [bondDeviation_congr heq.symm rfl, bondDeviation_self]
-      exact zero_le
+    · exact ⟨_, _, href, .datum hc, heq⟩
   · exact (Nat.sub_le_iff_le_add.2 ((hp p h).2.2.1.trans
       (ℓ.toDomainSeq.sc_le_plaqMinLayer_add_one (p := p) (mem_filter.1 h).2.1.ne))).trans
         ((ℓ.toDomainSeq.plaqMinLayer_le_sc hz).trans
           (sc_le_labelSeqOn_of_wilsonInnerWeight 𝔟 hnum.le_L (hi p h) hz))
-  · rcases hX.wilsonInner_bond 𝔟 hnum.le_L hr hchain hlabel hc hZc with
+  · rcases hX.wilsonInner_bond 𝔟 hnum.le_L hr hold hnew hc hZc with
       ⟨hb, heq⟩ | ⟨ho, hΩn, -⟩
     · obtain ⟨hx, hy'⟩ := Scales.mem_bondsWithin.1 hZc
       have bD := Z.containsLayerBlocks (fits D).two_mul_L_le (fits D).two_le_R₂_mul

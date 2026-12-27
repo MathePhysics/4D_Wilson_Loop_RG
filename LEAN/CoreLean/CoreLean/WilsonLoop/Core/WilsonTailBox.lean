@@ -12,13 +12,17 @@ public import CoreLean.WilsonLoop.Core.WilsonTailRestriction
 
 * `Label.IsWilsonTailData` states the regularity and shell comparison for a pair of data.
 * `MinimiserConstants.IsWilsonTailNumbers` collects the scale and smallness bounds.
+* `DomainSeq.exists_isLayerReference_of_top`: the references of two sequences on common top cells.
+* `Label.IsSmallOld.cubeData_eq_of_outerBonds`: the straight data of two fields agree off the box.
 * `MinimiserConstants.exists_norm_wilsonBox_sub_le` bounds the third bracket, with its coupling.
 
 ## Implementation notes
 
-The agreement on the outer bonds of the box gives exact agreement of the two straight data
-throughout the selected cubes. Thus the only possible disagreements of the averages on the
-restriction are in lower layers. The count allows any choice of layer indices at most `n`.
+The two configurations have arbitrary data which agree on the bonds of the sequence off the box, so
+the data agree throughout the selected cubes. No common gauge field enters; this is the form for
+lower layer data which vary independently of the top data. The only possible disagreements of the
+averages on the restriction are in lower layers. The count allows any choice of layer indices at
+most `n`.
 
 ## References
 
@@ -80,42 +84,28 @@ local notation "Z" => wilsonRegion ℓ X (wilsonBoxPlaquettes ℓ X)
 
 variable {P : OperationParams} {V V' : GField G (C.cellNum n)}
 
-/-- **The two straight data agree on the restriction** (`lem:wilson-tail`(3)). It suffices to
-know the top data on the outer bonds of `def:box-pair`. -/
-theorem IsSmallOld.eqOnBondsUpTo_wilsonRegion (hX : ℓ.IsSmallOld P X) (hr : G.IsLogRadius r)
-    (hout : ∀ c ∈ C.outerBonds n ℓ.ord_le W (ℓ.treatedBox P X), V c.1 c.2 = V' c.1 c.2) :
-    (cubeData C hr n ℓ.ord_le V).EqOnBondsUpTo n Z (cubeData C hr n ℓ.ord_le V') := by
-  have hZ : (C.pi n ℓ.ord_le).IsUnion Z := CubeGrid.isUnion_unionSites _
-  have he : EqOnBondsIn (n := C.cellNum n) ((C.cells n ℓ.ord_le).pointsIn Z) V V' := by
-    intro c hc
-    have h := Scales.mem_bondsWithin_iff_mem_bondsIn.2 hc
-    apply hout c
-    refine Scales.mem_outerBonds.2 ⟨Scales.bondsWithin_mono wilsonRegion_subset h, ?_⟩
-    obtain ⟨hl, hr⟩ := Scales.mem_bondsWithin.1 h
-    have hd := disjoint_left.1 hX.disjoint_wilsonRegion_treatedBox
-    exact fun h ↦ (Scales.mem_bondsMeeting.1 h).elim (hd hl) (hd hr)
-  exact he.eqOnBondsUpTo_cubeData hr (hZ.of_dvd (C.cells_side_dvd_pi ℓ.ord_le))
-
-variable {eMc M₁ : ℕ} {heMc : eMc ≤ C.mT}
-local notation "DX" => minimalSeq C.toScales eMc M₁ W heMc n ℓ.ord_le
-local notation "DZ" => minimalSeq C.toScales eMc M₁ Z heMc n ℓ.ord_le
-
-/-- **A straight datum is a reference on every bond of the restriction** (Core,
-`lem:wilson-tail`(3)). On a newly exposed bond take the straight continuation from `n`. -/
-theorem isLayerReference_cubeData_wilsonRegion (hr : G.IsLogRadius r) (hL : 28 ≤ C.L)
-    (hM₂ : eMc ≤ C.eM₂) (hM₁ : M₁ ≤ C.L ^ eMc) {i : ℕ} {hi : i ≤ C.k}
-    {c : Fin 4 × Site (C.cellNum i)} (hc : c ∈ (DZ).layerBonds i hi)
-    (V : GField G (C.cellNum n)) :
-    (DX).IsLayerReference hr (cubeData C hr n ℓ.ord_le V) hi c (cubeData C hr n ℓ.ord_le V i) := by
-  rcases mem_layerBonds_or_top_wilsonBoxPlaquettes (ℓ := ℓ) (X := X) hL hM₂ hM₁ hc with h | ⟨h, ht⟩
-  · exact .datum h
-  have hs : c ∈ C.bondsWithin i hi ((DX).Ω n \ (DX).Ω (n + 1)) := by
-    rw [minimalSeq_Ω_succ, sdiff_empty, minimalSeq_Ω_of_le le_rfl]
-    exact ht
-  have href := DomainSeq.IsLayerReference.straight (hr := hr) (V := cubeData C hr n ℓ.ord_le V)
-    (D := DX) ℓ.ord_le h.le hs
-  rw [cubeData_self] at href
-  exact href
+/-- **The straight extensions of two fields agree off the box** (Core, `def:box-pair`,
+`lem:wilson-tail`(3)), if the fields agree on the outer bonds, those in `X` with no end in `Λ_X`: at
+every bond of `T^{(i)}`, `i ≤ n`, in `X` with no end in `Λ_X`. -/
+theorem IsSmallOld.cubeData_eq_of_outerBonds (hX : ℓ.IsSmallOld P X) (hr : G.IsLogRadius r)
+    (h : ∀ c ∈ C.outerBonds n ℓ.ord_le W (ℓ.treatedBox P X), V c.1 c.2 = V' c.1 c.2) {i : ℕ}
+    {hi : i ≤ C.k} (hin : i ≤ n) {c : Fin 4 × Site (C.cellNum i)} (hcX : c ∈ C.bondsWithin i hi W)
+    (hc : c ∉ C.bondsMeeting i hi (ℓ.treatedBox P X)) :
+    cubeData C hr n ℓ.ord_le V i c.1 c.2 = cubeData C hr n ℓ.ord_le V' i c.1 c.2 := by
+  have hZ : (C.cells n ℓ.ord_le).IsUnion (W \ ℓ.treatedBox P X) :=
+    ((CubeGrid.isUnion_unionSites X).sdiff hX.isUnion_treatedBox).of_dvd
+      (C.cells_side_dvd_pi ℓ.ord_le)
+  have he : EqOnBondsIn (n := C.cellNum n)
+      ((C.cells n ℓ.ord_le).pointsIn (W \ ℓ.treatedBox P X)) V V' := by
+    intro b hb
+    replace hb := Scales.mem_bondsWithin_iff_mem_bondsIn.2 hb
+    exact h b (Scales.mem_outerBonds.2 ⟨Scales.bondsWithin_mono sdiff_subset hb,
+      disjoint_right.1 (Scales.disjoint_bondsMeeting_bondsWithin disjoint_sdiff) hb⟩)
+  refine Data.eqOnBondsUpTo_iff.1 (he.eqOnBondsUpTo_cubeData hr hZ) i hi hin c
+    (Scales.mem_bondsWithin_iff_mem_bondsIn.1 ?_)
+  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hcX
+  have hc' := not_or.1 (mt Scales.mem_bondsMeeting.2 hc)
+  exact Scales.mem_bondsWithin.2 ⟨mem_sdiff.2 ⟨h₁, hc'.1⟩, mem_sdiff.2 ⟨h₂, hc'.2⟩⟩
 
 /-- **Counting the third bracket** (Core, `lem:wilson-tail`(3)). The plaquettes of `W_h`
 are excluded by separation from the box. The top spacing is at least every layer spacing. -/
@@ -142,6 +132,42 @@ theorem IsSmallOld.sum_le_wilsonCount (hX : ℓ.IsSmallOld P X)
     (div_le_div_of_nonneg_left (C.spacing_pos _).le (C.spacing_pos _) (C.spacing_monotone (hj x))) _
 
 end Label
+
+omit [CompactSpace G.carrier] in
+/-- **The cells of `T^{(n)}` in the last domain of a minimal sequence** (Core,
+`def:minimal-sequence`): the domain is a union of blocks of side `M_c a_n`. -/
+theorem CubeGrid.IsUnion.inter_minimalSeq_Ω {eMc M₁ : ℕ}
+    {he : eMc ≤ C.mT} {hn : n ≤ C.k} {A B : Finset (Site C.size)} (hA : (C.cells n hn).IsUnion A) :
+    (C.cells n hn).IsUnion (A ∩ (minimalSeq C.toScales eMc M₁ B he n hn).Ω n) := by
+  rw [minimalSeq_Ω_of_le le_rfl]
+  exact hA.inter ((isUnion_minimalDomain (Nat.add_le_add he hn)).of_dvd
+    (Scales.grid_side_dvd _ _ (by omega)))
+
+/-- **The references of two sequences at a bond of the top cells** (Core, `lem:wilson-tail`, "The
+restriction"). If the last domains `Ω_n` of two sequences contain a union `A` of cells of `T^{(n)}`,
+in which two data agree at the order `n`, then at every bond of a lower layer in `A` both straight
+continuations are references, and they agree. -/
+theorem DomainSeq.exists_isLayerReference_of_top (hr : G.IsLogRadius r) {e₁ e₂ R₁ R₂ : ℕ}
+    {he₁ : e₁ ≤ C.mT} {he₂ : e₂ ≤ C.mT} {D₁ : DomainSeq C.toScales e₁ he₁ R₁}
+    {D₂ : DomainSeq C.toScales e₂ he₂ R₂} (h₁ : D₁.Ω (n + 1) = ∅) (h₂ : D₂.Ω (n + 1) = ∅)
+    {hn : n ≤ C.k} {A : Finset (Site C.size)} (hA : (C.cells n hn).IsUnion A) (hA₁ : A ⊆ D₁.Ω n)
+    (hA₂ : A ⊆ D₂.Ω n) {V₁ V₂ : Data G C.toScales}
+    (h : ∀ c ∈ C.bondsWithin n hn A, V₂ n c.1 c.2 = V₁ n c.1 c.2) {i : ℕ} {hi : i ≤ C.k}
+    (hin : i ≤ n) {c : Fin 4 × Site (C.cellNum i)} (hc : c ∈ C.bondsWithin i hi A) {b : ℝ} :
+    ∃ A₁ A₂, D₁.IsLayerReference hr V₁ hi c A₁ ∧ D₂.IsLayerReference hr V₂ hi c A₂ ∧
+      bondDeviation A₂ A₁ c ≤ ENNReal.ofReal b := by
+  refine ⟨_, _, .straight hn hin ?_, .straight hn hin ?_, ?_⟩
+  · rw [h₁, sdiff_empty]
+    exact Scales.bondsWithin_mono hA₁ hc
+  · rw [h₂, sdiff_empty]
+    exact Scales.bondsWithin_mono hA₂ hc
+  · have he : EqOnBondsIn (n := C.cellNum n) ((C.cells n hn).pointsIn A) (V₂ n) (V₁ n) :=
+      fun c hc ↦ h c (Scales.mem_bondsWithin_iff_mem_bondsIn.2 hc)
+    have hec := Data.eqOnBondsUpTo_iff.1 (he.eqOnBondsUpTo_cubeData hr hA) i hi hin c
+      (Scales.mem_bondsWithin_iff_mem_bondsIn.1 hc)
+    change bondDeviation (cubeData C hr n hn (V₂ n) i) (cubeData C hr n hn (V₁ n) i) c ≤ _
+    rw [bondDeviation_congr hec rfl, bondDeviation_self]
+    exact zero_le
 
 /-- **Reading the data of a restriction** (Core, `lem:wilson-tail`, "The restriction",
 `def:support`(ii)). At a bond of the original layer whose ends lie in the support, the
@@ -254,10 +280,11 @@ theorem exists_wilsonBracket_le [NeZero N] {L : ℕ} (K : MinimiserConstants G r
     _ = _ := by ring_nf
 
 /-- **The third bracket of the Wilson tail** (Core, `lem:wilson-tail`(3)). The axial
-minimisers on `X` have the straight data of the two top fields in `def:box-pair` and
-`def:wilson-part`, which agree on the outer bonds. The shell comparison of `IsWilsonTailData`
-is automatic here where the data agree. The constant `A` depends only on `K` and `Q`,
-before the lattice, shell width, fields and smallness parameters are chosen. -/
+minimisers on `X` have arbitrary data `V` and `V'` which agree on the bonds of the sequence with no
+end in the box. In `def:box-pair` and `def:wilson-part` they are the straight data of two top fields
+which agree on the outer bonds (`Label.IsSmallOld.cubeData_eq_of_outerBonds`). The shell comparison
+of `IsWilsonTailData` is automatic here where the data agree. The constant `A` depends only on `K`
+and `Q`, before the lattice, shell width, fields and smallness parameters are chosen. -/
 theorem exists_norm_wilsonBox_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieInput)
     {L : ℕ} (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) :
     ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
@@ -266,27 +293,29 @@ theorem exists_norm_wilsonBox_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
     ∀ {C : CubeSystem} {he : eMc ≤ C.mT} {aStar b : ℝ},
       K.IsWilsonTailNumbers Q Kd C eMc K.M₁ Cs cs aStar b →
     ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx},
-      ℓ.IsSmallOld P X → ∀ {V V' : GField G (C.cellNum n)},
-      (∀ c ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P X),
-        V c.1 c.2 = V' c.1 c.2) →
+      ℓ.IsSmallOld P X → ∀ {V V' : Data G C.toScales},
+      (∀ i (hi : i ≤ C.k), ∀ c ∈ (minimalSeq C.toScales eMc K.M₁
+          ((C.pi n ℓ.ord_le).unionSites X) he n ℓ.ord_le).layerBonds i hi,
+        c ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) →
+        c ∉ C.bondsMeeting i hi (ℓ.treatedBox P X) → V' i c.1 c.2 = V i c.1 c.2) →
       ℓ.IsWilsonTailData X hr hG aStar b
         (minimalSeq C.toScales eMc K.M₁ ((C.pi n ℓ.ord_le).unionSites X) he n ℓ.ord_le)
         (minimalSeq C.toScales eMc K.M₁ ((C.pi n ℓ.ord_le).unionSites X) he n ℓ.ord_le)
         ((C.pi n ℓ.ord_le).unionSites X) ((C.pi n ℓ.ord_le).unionSites X)
-        (cubeData C hr n ℓ.ord_le V) (cubeData C hr n ℓ.ord_le V') →
+        V V' →
     ∀ {U U' : GField G C.size} {t t' : RetainedGauge.TransportRule},
       IsMinimal hr (minimalSeq C.toScales eMc K.M₁ ((C.pi n ℓ.ord_le).unionSites X) he n ℓ.ord_le)
-        ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v (cubeData C hr n ℓ.ord_le V)
+        ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V
         (restrict ((C.pi n ℓ.ord_le).unionSites X) U) →
       IsMinimal hr (minimalSeq C.toScales eMc K.M₁ ((C.pi n ℓ.ord_le).unionSites X) he n ℓ.ord_le)
-        ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v (cubeData C hr n ℓ.ord_le V')
+        ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V'
         (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
       (minimalSeq C.toScales eMc K.M₁ ((C.pi n ℓ.ord_le).unionSites X) he n ℓ.ord_le).IsAxialGaugeOn
         ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t) hr
-        (cubeData C hr n ℓ.ord_le V) (restrict ((C.pi n ℓ.ord_le).unionSites X) U) →
+        V (restrict ((C.pi n ℓ.ord_le).unionSites X) U) →
       (minimalSeq C.toScales eMc K.M₁ ((C.pi n ℓ.ord_le).unionSites X) he n ℓ.ord_le).IsAxialGaugeOn
         ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t') hr
-        (cubeData C hr n ℓ.ord_le V') (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
+        V' (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
     ∀ (j : Site C.size → ℕ), (∀ x, j x ≤ n) → ∀ g : ℝ,
       ‖((g ^ 2)⁻¹ : ℝ) * (plaquetteAction (ℓ.wilsonInnerWeight X - ℓ.boxActionWeight X) U.toConfig -
         plaquetteAction (ℓ.wilsonInnerWeight X - ℓ.boxActionWeight X) U'.toConfig)‖ ≤
@@ -316,7 +345,10 @@ theorem exists_norm_wilsonBox_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
     hMc hM₂ (CubeGrid.isUnion_unionSites X)
   let Y' := T.freeSeqSupport (heM₁ := DomainSeq.FitsBlock.eM₁_le_add hS) K.R₂_pos K.M₁_pos
     hMc hM₂ (show (C.pi n ℓ.ord_le).IsUnion Z from CubeGrid.isUnion_unionSites _)
-  have heq := Data.eqOnBondsUpTo_iff.1 (hX.eqOnBondsUpTo_wilsonRegion hr hout)
+  have heq {i : ℕ} {hi : i ≤ C.k} {c : Fin 4 × Site (C.cellNum i)} (hc : c ∈ D.layerBonds i hi)
+      (hz : c ∈ C.bondsWithin i hi Z) : V' i c.1 c.2 = V i c.1 c.2 :=
+    hout i hi c hc (Scales.bondsWithin_mono hZ hz) (disjoint_right.1
+      (Scales.disjoint_bondsMeeting_bondsWithin hX.disjoint_wilsonRegion_treatedBox.symm) hz)
   let w := ℓ.wilsonInnerWeight X - ℓ.boxActionWeight X
   let Pl := (ℓ.wilsonBoxPlaquettes X).filter fun p ↦ w p ≠ 0
   have hw (p) (hp : w p ≠ 0) : ℓ.wilsonInnerWeight X p = 1 := by
@@ -334,9 +366,7 @@ theorem exists_norm_wilsonBox_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
   have hle := H hK hcomp hnum.Cs_le hnum.aStar_nonneg hnum.two_mul_le_a₁v
     hnum.two_mul_B₃_mul_le hnum.operationClass hdata.nonneg hnum.le_aCirc hnum.le_radius
     Y' Y Y hS le_rfl le_rfl
-    hD hD hΩ hΩ hZ hZ hdata.regular_left hdata.regular_right hU hU' hax hax' (fun i hi c hc hz ↦
-      ⟨_, _, isLayerReference_cubeData_wilsonRegion (ℓ := ℓ) (X := X) hr hL' hM₂ hM₁ hc V,
-        isLayerReference_cubeData_wilsonRegion (ℓ := ℓ) (X := X) hr hL' hM₂ hM₁ hc V', ?_⟩)
+    hD hD hΩ hΩ hZ hZ hdata.regular_left hdata.regular_right hU hU' hax hax' (fun i hi c hc hz ↦ ?_)
     hPl (w := w) (w₀ := 1) (fun p _ ↦ sub_nonneg.2 (boxActionWeight_le_wilsonInnerWeight p))
     (fun p _ ↦ ?_) (j := fun _ ↦ n) (fun p hp z hz ↦ (hdist p hp z hz).2.1.ge)
     (d := (C.M : ℝ) * C.R n / 4) (fun p hp z hz i hi c hc hZc hne y hy ↦ ?_)
@@ -352,10 +382,25 @@ theorem exists_norm_wilsonBox_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
     exact (norm_inv_sq_mul_plaquetteAction_sub_le g hle).trans
       (hbr hnum.aStar_nonneg hdata.nonneg (by positivity)
         (hX.sum_le_wilsonCount (filter_subset _ _) hj) g)
-  · have h := heq i hi (DomainSeq.le_of_mem_layerBonds minimalSeq_Ω_succ hc) c
-      (Scales.mem_bondsWithin_iff_mem_bondsIn.1 hz)
-    rw [bondDeviation_congr h.symm rfl, bondDeviation_self]
-    exact zero_le
+  · rcases mem_layerBonds_or_top_wilsonBoxPlaquettes (ℓ := ℓ) (X := X) hL' hM₂ hM₁ hc with
+      hcD | ⟨hin, ht⟩
+    · refine ⟨_, _, .datum hcD, .datum hcD, ?_⟩
+      rw [bondDeviation_congr (heq hcD hz) rfl, bondDeviation_self]
+      exact zero_le
+    -- a new bond reads both straight continuations on the same top cells
+    have hcells : (C.cells n ℓ.ord_le).IsUnion Z :=
+      (show (C.pi n ℓ.ord_le).IsUnion Z from CubeGrid.isUnion_unionSites _).of_dvd
+        (C.cells_side_dvd_pi ℓ.ord_le)
+    refine DomainSeq.exists_isLayerReference_of_top (A := Z ∩ D.Ω n) hr minimalSeq_Ω_succ
+      minimalSeq_Ω_succ hcells.inter_minimalSeq_Ω inter_subset_right inter_subset_right
+      (fun c h ↦ heq ?_ (Scales.bondsWithin_mono inter_subset_left h)) hin.le ?_
+    · rw [DomainSeq.mem_layerBonds, show D.Ω (n + 1) = ∅ from minimalSeq_Ω_succ]
+      exact ⟨.inl (Scales.mem_bondsWithin.1 (Scales.bondsWithin_mono inter_subset_right h)).1,
+        by simp⟩
+    · rw [show D.Ω n = _ from minimalSeq_Ω_of_le le_rfl]
+      obtain ⟨hl, hr⟩ := Scales.mem_bondsWithin.1 ht
+      obtain ⟨hz₁, hz₂⟩ := Scales.mem_bondsWithin.1 hz
+      exact Scales.mem_bondsWithin.2 ⟨mem_inter.2 ⟨hz₁, hl⟩, mem_inter.2 ⟨hz₂, hr⟩⟩
   · refine (sub_le_self _ (boxActionWeight_mem_Icc p).1).trans ?_
     unfold wilsonInnerWeight
     split <;> norm_num
@@ -370,8 +415,7 @@ theorem exists_norm_wilsonBox_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
         (hm : IsMinimal hr D W hG K.a₀v A (restrict W B)) :
         Data.averages hr B n c.1 c.2 = A n c.1 c.2 :=
       (hblocks.averages_eqOnLayers_of_restrict_mem hm.1.2).layer n hi c hco hx hy'
-    exact hne ((key hU').trans ((heq n hi le_rfl c
-      (Scales.mem_bondsWithin_iff_mem_bondsIn.1 hZc)).symm.trans (key hU).symm))
+    exact hne ((key hU').trans ((heq hco hZc).trans (key hU).symm))
 
 end MinimiserConstants
 

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AdmissibleStepNumbers
+public import CoreLean.WilsonLoop.Core.ChainFieldParameters
 public import CoreLean.WilsonLoop.Core.WilsonPartReal
 public import CoreLean.WilsonLoop.Core.WilsonTailInner
 public import CoreLean.WilsonLoop.Core.WilsonTailOuter
@@ -74,6 +75,66 @@ structure WilsonTailDataAgree (𝔟 : BoundaryParams C G) (F : GField G C.size)
   `X` with no end in `Λ_X`, `V` is `M^n(F)`. -/
   outer : ∀ c ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P X),
     V c.1 c.2 = Data.averages 𝔟.hr F n c.1 c.2
+
+namespace WilsonTailDataAgree
+
+variable {𝔟 : BoundaryParams C G} {F : GField G C.size} {V₁ V₀ : Data G C.toScales}
+  {V : GField G (C.cellNum n)} (h : ℓ.WilsonTailDataAgree P X 𝔟 F V₁ V₀ V)
+include h
+
+/-- **The top data of the body off the second shrink** (Core, `lem:wilson-tail`(4),
+`def:label-data`(i),(iii)): they are those of `F`, in the first shrink since the label data are. -/
+theorem body_top (hL : 28 ≤ C.L) (c) (hc : c ∈ ℓ.toDomainSeq.layerBonds n ℓ.ord_le)
+    (hY : c ∈ C.bondsWithin n ℓ.ord_le (ℓ.bodyDomain X 0))
+    (ho : c ∉ C.bondsMeeting n ℓ.ord_le (ℓ.componentInterior X 2)) :
+    V₁ n c.1 c.2 = Data.averages 𝔟.hr F n c.1 c.2 := by
+  rw [h.chain n _ c hc hY]
+  split_ifs with hI
+  · rw [h.label n _ c (mem_labelSeqOn_layerBonds_of_componentInterior 𝔟 hL hc hI)
+      (Scales.bondsWithin_mono (componentInterior_subset X) hI) ho, cubeData_self]
+  · rfl
+
+/-- **The data of the body and of the component** (Core, `lem:wilson-tail`(1)) agree on the bonds of
+the label in `X`, and at the new bonds those of the component are the straight extension. -/
+theorem innerBonds (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) (b : ℝ) :
+    (∀ i (hi : i ≤ C.k),
+      ∀ c ∈ (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi,
+      c ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) →
+      c ∈ ℓ.toDomainSeq.layerBonds i hi → V₁ i c.1 c.2 = V₀ i c.1 c.2) ∧
+    ∀ i (hi : i ≤ C.k),
+      ∀ c ∈ (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi,
+      c ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) →
+      c ∉ ℓ.toDomainSeq.layerBonds i hi →
+      bondDeviation (V₀ i) (cubeData C 𝔟.hr n ℓ.ord_le (V₁ n) i) c ≤ ENNReal.ofReal b := by
+  obtain ⟨h₁, h₂⟩ := hX.wilsonInner_data 𝔟 hL 𝔟.hr (fun i hi c hc hw ↦
+    h.chain i hi c hc (Scales.bondsWithin_mono unionSites_subset_bodyDomain hw)) h.label
+  refine ⟨h₁, fun i hi c hc hw hn ↦ ?_⟩
+  rw [bondDeviation_congr (h₂ i hi c hc hw hn) rfl, bondDeviation_self]
+  exact zero_le
+
+/-- **The data of the component and of the box** (Core, `lem:wilson-tail`(5)) agree on the bonds of
+the label localised to `X` off the second shrink: both are the straight extension of `M^n(F)`. -/
+theorem collarBonds (hX : ℓ.IsSmallOld P X) (i) (hi : i ≤ C.k)
+    (c) (hc : c ∈ (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi)
+    (hw : c ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X))
+    (ho : c ∉ C.bondsMeeting i hi (ℓ.componentInterior X 2)) :
+    cubeData C 𝔟.hr n ℓ.ord_le V i c.1 c.2 = V₀ i c.1 c.2 := by
+  rw [h.label i hi c hc hw ho]
+  exact hX.cubeData_eq_of_outerBonds 𝔟.hr h.outer (DomainSeq.le_of_mem_layerBonds
+    (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hc) hw fun h ↦
+      ho (Scales.bondsMeeting_mono hX.treatedBox_subset_componentInterior_two h)
+
+/-- **The data of the box and the free data** (Core, `lem:wilson-tail`(3), `def:box-pair`) agree at
+the bonds in `X` with no end in `Λ_X`, for a sequence with `Ω_{n+1} = ∅`. -/
+theorem boxBonds (hX : ℓ.IsSmallOld P X) {e R : ℕ} {he : e ≤ C.mT}
+    {S : DomainSeq C.toScales e he R} (hS : S.Ω (n + 1) = ∅) (i) (hi : i ≤ C.k)
+    (c) (hc : c ∈ S.layerBonds i hi) (hw : c ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X))
+    (ho : c ∉ C.bondsMeeting i hi (ℓ.treatedBox P X)) :
+    cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n) i c.1 c.2 =
+      cubeData C 𝔟.hr n ℓ.ord_le V i c.1 c.2 :=
+  (hX.cubeData_eq_of_outerBonds 𝔟.hr h.outer (DomainSeq.le_of_mem_layerBonds hS hc) hw ho).symm
+
+end WilsonTailDataAgree
 
 /-- **The trivial data agree** (Core, `lem:wilson-tail`): all fields and data `1`. -/
 theorem wilsonTailDataAgree_one [NeZero N] (𝔟 : BoundaryParams C G) :
@@ -249,25 +310,6 @@ variable (h : h𝒳.IsWilsonTailAt hL 𝔟 X a b t F c₁ c₃ c₀ U₀ Uₙ V�
 include h
 
 omit [NeZero N] in
-/-- **The label agreement needed in (4)** (Core, `def:label-data`(i),(iii)).
-Top bonds of the first shrink are still layer bonds after localisation to `X`. -/
-theorem label_top (c) (hc : c ∈ ℓ.toDomainSeq.layerBonds n ℓ.ord_le)
-    (hc₁ : c ∈ C.bondsWithin n ℓ.ord_le (ℓ.componentInterior X))
-    (hc₂ : c ∉ C.bondsMeeting n ℓ.ord_le (ℓ.componentInterior X 2)) :
-    V₀ n c.1 c.2 = Data.averages 𝔟.hr F n c.1 c.2 := by
-  have hmin := componentInterior_subset_minimalDomain (ℓ := ℓ) (X := X) hL 𝔟.M₁_le
-    𝔟.eMc_add_two_le (le_refl n)
-  have hm := Scales.bondsWithin_mono hmin hc₁
-  have hd : c ∈ (D).layerBonds n ℓ.ord_le := by
-    rw [DomainSeq.mem_layerBonds, labelSeqOn, DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n),
-      DomainSeq.localisedSeq_Ω_of_le le_rfl]
-    obtain ⟨hl, hr⟩ := Scales.mem_bondsWithin.1 hm
-    exact ⟨(ℓ.toDomainSeq.mem_layerBonds.1 hc).1.imp (fun h ↦ mem_inter.2 ⟨h, hl⟩)
-      (fun h ↦ mem_inter.2 ⟨h, hr⟩), by simp⟩
-  rw [h.label _ _ c hd (Scales.bondsWithin_mono (componentInterior_subset X) hc₁) hc₂,
-    cubeData_self]
-
-omit [NeZero N] in
 /-- **Replacing the four values by their real representatives** (Core, `lem:wilson-tail`).
 Only the bonds in the specified supports enter the actions. -/
 theorem brackets_add_error_eq (g : ℕ → ℝ) (φ : ℕ → Site C.size → ℝ) :
@@ -424,23 +466,23 @@ theorem exists_norm_wilsonPart_sub_local_le (hr : G.IsLogRadius r) (hG : G.LieIn
   refine norm_five_brackets_le ha₂ ha₃ ha₄ ha₅ (by positivity) (by positivity)
     (by positivity) ?_ ?_ ?_ ?_ ?_
   · exact H₁ 𝔟 hK hcomp (hnum.mono (by simp) (by simp))
-      hδ h𝒳 h.mem hsep hφ hs hβ hdepth hγ (F := F) (V := V₁) (V' := V₀)
-      (fun i hi c hc hw ↦ h.chain i hi c hc
-        (Scales.bondsWithin_mono unionSites_subset_bodyDomain hw)) h.label h.innerData
+      hδ h𝒳 h.mem hsep hφ hs hβ hdepth hγ (V := V₁) (V' := V₀)
+      (h.innerBonds hX hnum.le_L b).1 (h.innerBonds hX hnum.le_L b).2 h.innerData
       m₁ m₀ ax₁ ax₀ j (fun x hx ↦ ((hj x).2.2 hx).1)
   · exact H₂ 𝔟 hK hcomp (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff]))
-      h𝒳 h.mem h.freeData m₃ mF ax₃ axF j hjn (s.g n)
+      h𝒳 h.mem (fun _ _ ↦ by rw [cubeData_self])
+      (fun _ _ _ _ _ ↦ (bondDeviation_self _ _).trans_le zero_le) h.freeData
+      m₃ mF ax₃ axF j hjn (s.g n)
   · have hm : 𝔫.cubeTest.M₁ = K.M₁ := hS.M₁_eq
     specialize H₃ hK hcomp (C := C) (he := 𝔫.cubeTest.heMc) (aStar := P.aStar) (b := b)
     rw [← hm] at H₃
-    exact H₃ (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff])) hX h.outer h.boxData
-      mB mF axB axF j hjn (s.g n)
+    exact H₃ (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff])) hX
+      (h.boxBonds hX minimalSeq_Ω_succ) h.boxData mB mF axB axF j hjn (s.g n)
   · exact H₄ 𝔟 hK hcomp (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff]))
-      h𝒳 h.mem (F := F) (V := V₁) (V₀ := V₀ n)
-      (fun c hc hw _ ↦ h.chain _ _ c hc hw) h.label_top h.outerData
+      h𝒳 h.mem (V := V₁) (h.body_top hnum.le_L) h.outerData
       m₃ m₁ ax₃ ax₁ j hjn (s.g n)
   · exact H₅ 𝔟 hK hcomp (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff]))
-      hX h.label h.outer h.collarData m₀ mB ax₀ axB j (fun x hx ↦ ((hj x).2.2 hx).2) (s.g n)
+      hX (h.collarBonds hX) h.collarData m₀ mB ax₀ axB j (fun x hx ↦ ((hj x).2.2 hx).2) (s.g n)
 
 /-- **The tail of the Wilson part at a real pair, at the depth of the Core** (Core,
 `lem:wilson-tail`, `eq:cascade-factor-bounds`): `exists_norm_wilsonPart_sub_local_le` for the

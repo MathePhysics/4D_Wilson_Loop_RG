@@ -293,23 +293,23 @@ theorem exists_norm_wilsonPart_sub_localInner_le (hr : G.IsLogRadius r) (hG : G.
   refine norm_five_le_mul ?_ ((?_ : _ ≤ _).trans (lift ha₂)) ((?_ : _ ≤ _).trans (lift ha₃))
     ((?_ : _ ≤ _).trans (lift ha₄)) ?_
   · refine le_of_le_of_eq (H₁ 𝔟 hK hcomp (hnum.mono (by simp) (by simp))
-      hδ h𝒳 h.mem hsep hφ hs hβ hdepth hγ (F := F) (V := V₁) (V' := V₀)
-      (fun i hi c hc hw ↦ h.chain i hi c hc
-        (Scales.bondsWithin_mono unionSites_subset_bodyDomain hw)) h.label h.innerData
+      hδ h𝒳 h.mem hsep hφ hs hβ hdepth hγ (V := V₁) (V' := V₀)
+      (h.innerBonds hX hnum.le_L b).1 (h.innerBonds hX hnum.le_L b).2 h.innerData
       m₁ m₀ ax₁ ax₀ j fun x _ ↦ hjℓ x) (by rw [mul_assoc A₁, mul_assoc A₁])
   · exact H₂ 𝔟 hK hcomp (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff]))
-      h𝒳 h.mem h.freeData m₃ mF ax₃ axF j hjn (s.g n)
+      h𝒳 h.mem (fun _ _ ↦ by rw [cubeData_self])
+      (fun _ _ _ _ _ ↦ (bondDeviation_self _ _).trans_le zero_le) h.freeData
+      m₃ mF ax₃ axF j hjn (s.g n)
   · have hm : 𝔫.cubeTest.M₁ = K.M₁ := hS.M₁_eq
     specialize H₃ hK hcomp (C := C) (he := 𝔫.cubeTest.heMc) (aStar := P.aStar) (b := b)
     rw [← hm] at H₃
-    exact H₃ (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff])) hX h.outer h.boxData
-      mB mF axB axF j hjn (s.g n)
+    exact H₃ (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff])) hX
+      (h.boxBonds hX minimalSeq_Ω_succ) h.boxData mB mF axB axF j hjn (s.g n)
   · exact H₄ 𝔟 hK hcomp (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff]))
-      h𝒳 h.mem (F := F) (V := V₁) (V₀ := V₀ n)
-      (fun c hc hw _ ↦ h.chain _ _ c hc hw) h.label_top h.outerData
+      h𝒳 h.mem (V := V₁) (h.body_top hnum.le_L) h.outerData
       m₃ m₁ ax₃ ax₁ j hjn (s.g n)
   · refine (H₅ 𝔟 hK hcomp (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff])) hδ
-      hX h.label h.outer h.collarData m₀ mB ax₀ axB (s.g n)).trans ?_
+      hX (h.collarBonds hX) h.collarData m₀ mB ax₀ axB (s.g n)).trans ?_
     have hR : (C.R n : ℝ) ≤ C.R (P.oldOrder n + 1) := by
       exact_mod_cast C.R_le_R hX.oldOrder_lt ℓ.ord_le
     have hN : (1 : ℝ) ≤ P.depth := by exact_mod_cast P.one_le_depth

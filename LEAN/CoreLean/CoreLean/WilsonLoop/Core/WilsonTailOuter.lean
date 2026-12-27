@@ -101,11 +101,11 @@ open Label
 variable [CompactSpace G.carrier] {r : ℝ}
 
 /-- **The fourth bracket of the Wilson tail** (Core, `lem:wilson-tail`(4)).
-On the original layer `n` in the body, away from `W_h^{∼1}`, the data `V` of the third link
-read the label datum `V₀` on bonds of the first shrink and the averages of `F` elsewhere
-(`def:chain-pair`(i),(v)). Assume the agreement of `V₀` with those averages outside the
-second shrink (`def:label-data`(i),(iii)). No data on the outer bonds of the localisation
-are identified. -/
+The data `V₁` of the full configuration and `V` of the third link are arbitrary data which agree
+on the original layer `n` in the body off the second shrink. For the configurations of
+`def:wilson-part` there both are the averages of one gauge field (`def:chain-pair`(i),(v),
+`def:label-data`(i),(iii), `Label.WilsonTailDataAgree.body_top`). No data on the outer bonds of the
+localisation are identified. -/
 theorem MinimiserConstants.exists_norm_wilsonOuter_sub_le [NeZero N] (hr : G.IsLogRadius r)
     (hG : G.LieInput) {L : ℕ} (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) :
     ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
@@ -114,29 +114,24 @@ theorem MinimiserConstants.exists_norm_wilsonOuter_sub_le [NeZero N] (hr : G.IsL
     ∀ {aStar b : ℝ} (hnum : K.IsWilsonTailNumbers Q Kd C 𝔟.eMc 𝔟.M₁ Cs cs aStar b),
     ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
       {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳), X ∈ 𝒳 →
-    ∀ {F : GField G C.size} {V : Data G C.toScales} {V₀ : GField G (C.cellNum n)},
+    ∀ {V₁ V : Data G C.toScales},
       (∀ c ∈ ℓ.toDomainSeq.layerBonds n ℓ.ord_le, c ∈ C.bondsWithin n ℓ.ord_le (ℓ.bodyDomain X 0) →
-        c ∉ C.bondsMeeting n ℓ.ord_le (ℓ.oldNbhd X (P.oldOrder n) 1) →
-        V n c.1 c.2 = if c ∈ C.bondsWithin n ℓ.ord_le (ℓ.componentInterior X)
-        then V₀ c.1 c.2 else Data.averages hr F n c.1 c.2) →
-      (∀ c ∈ ℓ.toDomainSeq.layerBonds n ℓ.ord_le,
-        c ∈ C.bondsWithin n ℓ.ord_le (ℓ.componentInterior X) →
         c ∉ C.bondsMeeting n ℓ.ord_le (ℓ.componentInterior X 2) →
-        V₀ c.1 c.2 = Data.averages hr F n c.1 c.2) →
+        V n c.1 c.2 = V₁ n c.1 c.2) →
       ℓ.IsWilsonTailData X hr hG aStar b (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2))
         (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0))
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳)
-        (Data.averages hr F) V →
+        V₁ V →
     ∀ {U U' : GField G C.size} {t t' : RetainedGauge.TransportRule},
       IsMinimal hr (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2))
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳)
-        hG K.a₀v (Data.averages hr F) (restrict (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) U) →
+        hG K.a₀v V₁ (restrict (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) U) →
       IsMinimal hr (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0))
         (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) hG K.a₀v V
         (restrict (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) U') →
       (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2)).IsAxialGaugeOn
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳)
-        (TransportRule.ofRetained C.toScales hr hG t) hr (Data.averages hr F)
+        (TransportRule.ofRetained C.toScales hr hG t) hr V₁
         (restrict (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) U) →
       (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)).IsAxialGaugeOn
         (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) (TransportRule.ofRetained C.toScales hr hG t') hr
@@ -149,7 +144,7 @@ theorem MinimiserConstants.exists_norm_wilsonOuter_sub_le [NeZero N] (hr : G.IsL
   obtain ⟨A, hA, Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonTop_sub_le hr hG K Q
   refine ⟨A, hA, Cs, hCs, cs, hcs, ?_⟩
   intro C 𝔟 Kd hK hcomp a b hnum
-    n ℓ P X 𝒳 h𝒳 hX F V V₀ hglue hlabel hdata U U' t t' hU hU' hax hax' j hj g
+    n ℓ P X 𝒳 h𝒳 hX V₁ V heq hdata U U' t t' hU hU' hax hax' j hj g
   rw [inter_eq_left.2 (h𝒳.bodyDomain_subset_chainNewSupport hX (by norm_num : 0 ≤ 3))]
     at hdata hU' hax'
   have hs := h𝒳 X hX
@@ -195,19 +190,7 @@ theorem MinimiserConstants.exists_norm_wilsonOuter_sub_le [NeZero N] (hr : G.IsL
       refine ⟨Or.inl hcΩ.1, ?_⟩
       change _ ∉ ℓ.Ω _ ∧ _ ∉ ℓ.Ω _
       simp [ℓ.Ω_of_lt _ (Nat.lt_succ_self n)]
-    have ho : c ∉ C.bondsMeeting n ℓ.ord_le I := by
-      obtain ⟨hl, hr⟩ := Scales.mem_bondsWithin.1 hc
-      exact fun h ↦ (Scales.mem_bondsMeeting.1 h).elim (disjoint_left.1 hZI hl)
-        (disjoint_left.1 hZI hr)
-    have hW : ℓ.oldNbhd X (P.oldOrder n) 1 ⊆ I := by
-      have := hs.isActive.oldOrder_lt_baseOrder
-      have := hs.isActive.baseOrder_add_one_lt
-      rw [hs.unionSites_sdiff_Ω_eq_oldNbhd] at hXΩ
-      exact (hs.oldNbhd_subset_oldNbhd le_rfl (by omega) (by omega) (by norm_num)).trans
-        ((oldNbhd_mono (by norm_num)).trans hXΩ)
-    rw [hglue c hcL (Scales.bondsWithin_mono hZ hc) (fun h ↦ ho (Scales.bondsMeeting_mono hW h))]
-    split_ifs with h
-    · exact hlabel c hcL h ho
-    · rfl
+    exact heq c hcL (Scales.bondsWithin_mono hZ hc)
+      (disjoint_right.1 (Scales.disjoint_bondsMeeting_bondsWithin hZI.symm) hc)
 
 end CoreLean.WilsonLoop

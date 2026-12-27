@@ -125,8 +125,7 @@ theorem AreSmallOld.shell_subset_newSeqOn_Ω {𝒳 : Finset (Finset (C.pi n ℓ.
 /-- A bond within the shell has no end in the second shrink `X^{∼-2}`. -/
 theorem notMem_bondsMeeting_of_mem_shell {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
     (hb : b ∈ C.bondsWithin i hi (shell)) : b ∉ C.bondsMeeting i hi I₂ := by
-  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
-  exact fun h ↦ (Scales.mem_bondsMeeting.1 h).elim (mem_sdiff.1 h₁).2 (mem_sdiff.1 h₂).2
+  exact disjoint_right.1 (Scales.disjoint_bondsMeeting_bondsWithin disjoint_sdiff) hb
 
 /-- **The regions `D_j` of the stages lie in the second shrink** (Core, `def:label-data`(iii)):
 `D_j ⊆ W_j^{∼8} ⊆ X^{∼-2}` for `h ≤ j < n`. -/
@@ -167,33 +166,6 @@ theorem IsWilsonTailData.of_eq {e₁ e₂ R₁ R₂ : ℕ} {he₁ : e₁ ≤ C.m
   close i hi c hc₁ hc₂ hw₁ hw₂ hs :=
     ⟨0, by simp, by rw [LieSpace.expChart_zero, one_mul, h i hi c hc₁ hc₂ hw₁ hw₂ hs]⟩
 
-/-- **The straight extensions of two fields agree off the box** (Core, `def:box-pair`, the proof of
-`lem:component-hypotheses`(ii)), if the fields agree on the bonds in `X` with no end in `Λ_X`: at
-every bond of `T^{(i)}`, `i ≤ n`, in `X` with no end in `X^{∼-2} ⊇ Λ_X`. -/
-theorem IsSmallOld.cubeData_eq_of_outerBonds (hX : ℓ.IsSmallOld P X) (hr : G.IsLogRadius r)
-    {V V' : GField G (C.cellNum n)}
-    (h : ∀ c ∈ C.outerBonds n ℓ.ord_le W (ℓ.treatedBox P X), V c.1 c.2 = V' c.1 c.2) {i : ℕ}
-    {hi : i ≤ C.k} (hin : i ≤ n) {c : Fin 4 × Site (C.cellNum i)} (hcX : c ∈ C.bondsWithin i hi W)
-    (hc : c ∉ C.bondsMeeting i hi I₂) :
-    cubeData C hr n ℓ.ord_le V i c.1 c.2 = cubeData C hr n ℓ.ord_le V' i c.1 c.2 := by
-  have hZ : (C.cells n ℓ.ord_le).IsUnion (W \ ℓ.treatedBox P X) :=
-    ((CubeGrid.isUnion_unionSites X).sdiff hX.isUnion_treatedBox).of_dvd
-      (C.cells_side_dvd_pi ℓ.ord_le)
-  have he : EqOnBondsIn (n := C.cellNum n)
-      ((C.cells n ℓ.ord_le).pointsIn (W \ ℓ.treatedBox P X)) V V' := by
-    intro b hb
-    obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 (Scales.mem_bondsWithin_iff_mem_bondsIn.2 hb)
-    refine h b (Scales.mem_outerBonds.2 ⟨Scales.mem_bondsWithin.2
-      ⟨(mem_sdiff.1 h₁).1, (mem_sdiff.1 h₂).1⟩, fun h ↦ ?_⟩)
-    exact (Scales.mem_bondsMeeting.1 h).elim (mem_sdiff.1 h₁).2 (mem_sdiff.1 h₂).2
-  refine Data.eqOnBondsUpTo_iff.1 (he.eqOnBondsUpTo_cubeData hr hZ) i hi hin c
-    (Scales.mem_bondsWithin_iff_mem_bondsIn.1 ?_)
-  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hcX
-  have hc' := not_or.1 (mt Scales.mem_bondsMeeting.2 hc)
-  have hsub := hX.treatedBox_subset_componentInterior_two
-  exact Scales.mem_bondsWithin.2 ⟨mem_sdiff.2 ⟨h₁, fun h ↦ hc'.1 (hsub h)⟩,
-    mem_sdiff.2 ⟨h₂, fun h ↦ hc'.2 (hsub h)⟩⟩
-
 /-! ### The five pairs of the lemma -/
 
 local notation "Y₁" => Label.bodyDomain ℓ X 0
@@ -217,18 +189,8 @@ theorem chain_eq_averages (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
   have hcL : c ∈ ℓ.toDomainSeq.layerBonds n ℓ.ord_le := by
     rw [DomainSeq.mem_layerBonds, show ℓ.toDomainSeq.Ω (n + 1) = ∅ from ℓ.Ω_of_lt _ n.lt_succ_self]
     exact ⟨.inl hΩ.1, by simp⟩
-  rw [h.chain n _ c hcL (Scales.bondsWithin_mono (sdiff_subset.trans hY) hc)]
-  split_ifs with hI
-  · have hmin := Scales.mem_bondsWithin.1 (Scales.bondsWithin_mono
-      (componentInterior_subset_minimalDomain (ℓ := ℓ) (X := X) hL 𝔟.M₁_le 𝔟.eMc_add_two_le le_rfl)
-      hI)
-    have hcD : c ∈ (ℓ.labelSeqOn 𝔟 W).layerBonds n ℓ.ord_le := by
-      rw [DomainSeq.mem_layerBonds, labelSeqOn, DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self,
-        DomainSeq.localisedSeq_Ω_of_le le_rfl]
-      exact ⟨.inl (mem_inter.2 ⟨hΩ.1, hmin.1⟩), by simp⟩
-    rw [h.label n _ c hcD (Scales.bondsWithin_mono (componentInterior_subset X) hI)
-      (notMem_bondsMeeting_of_mem_shell hc), cubeData_self]
-  · rfl
+  exact h.body_top hL c hcL (Scales.bondsWithin_mono (sdiff_subset.trans hY) hc)
+    (notMem_bondsMeeting_of_mem_shell hc)
 
 /-- **The pair (1) of the Wilson tail**: `c₁` and `c^{(0)}_X` (Core,
 `lem:component-hypotheses`(ii)). -/
@@ -251,8 +213,9 @@ theorem box (hX : ℓ.IsSmallOld P X) {aStar : ℝ} {e R : ℕ} {he : e ≤ C.mT
       (cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n)) (2 * aStar)) :
     ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar 0 S S W W (cubeData C 𝔟.hr n ℓ.ord_le V)
       (cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n)) :=
-  .of_eq h₁ h₂ fun _ _ _ hc _ hw _ hs ↦ hX.cubeData_eq_of_outerBonds 𝔟.hr h.outer
-    (DomainSeq.le_of_mem_layerBonds hS hc) hw (notMem_bondsMeeting_of_mem_shell hs)
+  .of_eq h₁ h₂ fun _ _ _ hc _ hw _ hs ↦ (h.boxBonds hX hS _ _ _ hc hw fun h ↦
+    notMem_bondsMeeting_of_mem_shell hs
+      (Scales.bondsMeeting_mono hX.treatedBox_subset_componentInterior_two h)).symm
 
 /-- **The pair (4) of the Wilson tail**: `c^{full}_3` and `c₁` (Core,
 `lem:component-hypotheses`(ii)). -/
@@ -276,10 +239,8 @@ theorem collar (hX : ℓ.IsSmallOld P X) {aStar : ℝ} {e R : ℕ} {he : e ≤ C
     (h₂ : IsRegularData 𝔟.hr S W (cubeData C 𝔟.hr n ℓ.ord_le V) (2 * aStar)) :
     ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar 0 (ℓ.labelSeqOn 𝔟 W) S W W V₀
       (cubeData C 𝔟.hr n ℓ.ord_le V) :=
-  .of_eq h₁ h₂ fun i hi c hc _ hw _ hs ↦ by
-    have ho := notMem_bondsMeeting_of_mem_shell hs
-    rw [h.label i hi c hc hw ho, hX.cubeData_eq_of_outerBonds 𝔟.hr h.outer
-      (DomainSeq.le_of_mem_layerBonds (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hc) hw ho]
+  .of_eq h₁ h₂ fun i hi c hc _ hw _ hs ↦
+    (h.collarBonds hX i hi c hc hw (notMem_bondsMeeting_of_mem_shell hs)).symm
 
 end WilsonTailDataAgree
 

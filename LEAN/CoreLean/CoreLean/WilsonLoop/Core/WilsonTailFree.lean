@@ -15,12 +15,16 @@ public import CoreLean.WilsonLoop.Core.WilsonTailBox
 * `MinimiserConstants.exists_norm_wilsonTop_sub_le` handles common top data on a restriction.
 * `MinimiserConstants.exists_norm_wilsonFree_sub_le` estimates the second bracket.
 
+The two configurations have arbitrary data which agree on the common top bonds; they need not come
+from one gauge field.
+
 ## Implementation notes
 
 We may keep the whole common support `X` in (2). Its free sequence refines the new sequence
 localised to the enlarged body. On the lower bonds of the free sequence the free data are
-exactly the straight references for the full configuration. Only those lower bonds can contribute
-to the distance estimate. We give the argument also for a region inside two top domains.
+close to the straight references for the full configuration (in `def:wilson-part` equal to them).
+Only those lower bonds can contribute to the distance estimate. We give the argument also for a
+region inside two top domains.
 
 ## References
 
@@ -172,8 +176,11 @@ private theorem free_distance (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L) {hn 
     ((C.cells i hi).centre y) by omega)
 
 /-- **The full configuration against a minimiser with matching top data** (Core,
-`lem:wilson-tail`(2),(4)). On `Z` the second problem is either the free problem or also has
-layer `n` throughout. The nonzero weights are one and the corners have a half-width margin. -/
+`lem:wilson-tail`(2),(4)). The data `V₁` of the full configuration and `V` of the second problem
+are arbitrary data which agree on the bonds of `T^{(n)}` in `Z`. On `Z` the second problem is
+either the free problem, whose data on the lower layers are within `b` of the straight extension of
+the top data, or also has layer `n` throughout. The nonzero weights are one and the corners have a
+half-width margin. -/
 theorem exists_norm_wilsonTop_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieInput)
     {L : ℕ} (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) :
     ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
@@ -182,28 +189,29 @@ theorem exists_norm_wilsonTop_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
     ∀ {aStar b : ℝ} (hnum : K.IsWilsonTailNumbers Q Kd C 𝔟.eMc 𝔟.M₁ Cs cs aStar b),
     ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
       {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳), X ∈ 𝒳 →
-    ∀ {F : GField G C.size} {V : Data G C.toScales} {D : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27}
+    ∀ {V₁ V : Data G C.toScales} {D : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27}
       {W Z : Finset (Site C.size)} {hg : 𝔟.eMc + n ≤ C.mT + C.k},
       (C.pi n ℓ.ord_le).IsUnion W → (C.grid (𝔟.eMc + n) hg).IsUnion Z →
       D.Ω 1 ⊆ (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le W).Ω 1 → D.Ω (n + 1) = ∅ →
       Z ⊆ ℓ.bodyDomain X 2 → Z ⊆ W → Z ⊆ (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2)).Ω n →
       (Z ⊆ D.Ω n ∨ (D = 𝔟.toCubeTestParams.freeSeq n ℓ.ord_le Z ∧
-        V = cubeData C hr n ℓ.ord_le (Data.averages hr F n))) →
-      (∀ c ∈ C.bondsWithin n ℓ.ord_le Z, V n c.1 c.2 = Data.averages hr F n c.1 c.2) →
+        ∀ i (hi : i ≤ C.k), ∀ c ∈ D.layerBonds i hi, c ∈ C.bondsWithin i hi Z →
+          bondDeviation (V i) (cubeData C hr n ℓ.ord_le (V₁ n) i) c ≤ ENNReal.ofReal b)) →
+      (∀ c ∈ C.bondsWithin n ℓ.ord_le Z, V n c.1 c.2 = V₁ n c.1 c.2) →
     ∀ {w : Site C.size × Fin 4 × Fin 4 → ℝ},
       (∀ p, p.2.1 < p.2.2 → w p ≠ 0 → p.1 ∈ ℓ.componentNbhd X 1 ∧ w p = 1 ∧
         ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2, ∀ y ∈ Zᶜ, C.M * C.R n * C.L ^ n ≤ 2 * dinf z y) →
       ℓ.IsWilsonTailData X hr hG aStar b (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2)) D
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) W
-        (Data.averages hr F) V →
+        V₁ V →
     ∀ {U U' : GField G C.size} {t t' : RetainedGauge.TransportRule},
       IsMinimal hr (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2))
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳)
-        hG K.a₀v (Data.averages hr F) (restrict (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) U) →
+        hG K.a₀v V₁ (restrict (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) U) →
       IsMinimal hr D W hG K.a₀v V (restrict W U') →
       (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2)).IsAxialGaugeOn
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳)
-        (TransportRule.ofRetained C.toScales hr hG t) hr (Data.averages hr F)
+        (TransportRule.ofRetained C.toScales hr hG t) hr V₁
         (restrict (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) U) →
       D.IsAxialGaugeOn W (TransportRule.ofRetained C.toScales hr hG t') hr
         V (restrict W U') →
@@ -217,7 +225,7 @@ theorem exists_norm_wilsonTop_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
   obtain ⟨A, hA, hbr⟩ := exists_wilsonBracket_le K Q
   refine ⟨A * (100 ^ 4 + 1), by positivity, Cs, hCs, cs, hcs, ?_⟩
   intro C 𝔟 Kd hK hcomp a b hnum
-    n ℓ P X 𝒳 h𝒳 hX F V D W Z hg hW hZ hD ht hY hZW htop hcase heq w hw
+    n ℓ P X 𝒳 h𝒳 hX V₁ V D W Z hg hW hZ hD ht hY hZW htop hcase heq w hw
     hdata U U' t t' hU hU' hax hax' j hj g
   obtain rfl := hnum.L_eq
   have hMc := hnum.R₂_mul_M₁_le
@@ -271,23 +279,11 @@ theorem exists_norm_wilsonTop_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
     ring
   · have hin := DomainSeq.le_of_mem_layerBonds minimalSeq_Ω_succ hc
     have h₁ : Z ⊆ B.Ω n \ B.Ω (n + 1) := by rw [hBt, sdiff_empty]; exact htop
-    have h₂ : D.IsLayerReference hr V hi c (cubeData C hr n ℓ.ord_le (V n) i) := by
-      rcases hcase with h | ⟨rfl, rfl⟩
-      · apply DomainSeq.IsLayerReference.straight ℓ.ord_le hin
-        rw [ht, sdiff_empty]
-        exact Scales.bondsWithin_mono h hz
-      · rw [cubeData_self]
-        exact .datum hc
-    refine ⟨_, _, .straight ℓ.ord_le hin (Scales.bondsWithin_mono h₁ hz), h₂, ?_⟩
-    have heV : EqOnBondsIn (n := C.cellNum n) ((C.cells n ℓ.ord_le).pointsIn Z)
-        (V n) (Data.averages hr F n) := fun c hc ↦
-      heq c (Scales.mem_bondsWithin_iff_mem_bondsIn.2 hc)
-    have hcells : (C.cells n ℓ.ord_le).IsUnion Z := by
-      exact hZ.of_dvd (Scales.grid_side_dvd _ _ (by omega))
-    have hec := Data.eqOnBondsUpTo_iff.1 (heV.eqOnBondsUpTo_cubeData hr hcells) i hi hin c
-      (Scales.mem_bondsWithin_iff_mem_bondsIn.1 hz)
-    rw [bondDeviation_congr hec rfl, cubeData_eq_averages, bondDeviation_self]
-    exact zero_le
+    rcases hcase with h | ⟨rfl, h⟩
+    · exact DomainSeq.exists_isLayerReference_of_top hr hBt ht
+        (hZ.of_dvd (Scales.grid_side_dvd _ _ (by omega))) htop h heq hin hz
+    · exact ⟨_, _, .straight ℓ.ord_le hin (Scales.bondsWithin_mono h₁ hz), .datum hc,
+        h i hi c hc hz⟩
   · refine (hd p h z hz).2.2 i hi (fun h ↦ ?_) c hc y hy
     subst i
     have key {E : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27} (Y : E.Support K.eM₁ he' K.R₂)
@@ -305,9 +301,11 @@ theorem exists_norm_wilsonTop_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
       (key Y (minimalSeq_Ω_subset_of_subset htop n) hBt hY hU).symm))
 
 /-- **The second bracket of the Wilson tail** (Core, `lem:wilson-tail`(2)). The new sequence
-on the enlarged body and the free sequence on `X` use respectively the averages of `F` and
-their straight continuation from the order `n` (`def:wilson-part`). In particular the top data
-agree. The constant is chosen before the lattice, the component and the fields. -/
+on the enlarged body and the free sequence on `X` have arbitrary data `V₁` and `V`, which agree on
+the bonds of `T^{(n)}` in `X`, while `V` is within `b` of the straight continuation of `V₁` from the
+order `n` on the lower layers. In `def:wilson-part`, `V₁` are the averages of a gauge field and `V`
+is their straight continuation. The constant is chosen before the lattice, the component and the
+fields. -/
 theorem exists_norm_wilsonFree_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieInput)
     {L : ℕ} (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) :
     ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
@@ -316,25 +314,31 @@ theorem exists_norm_wilsonFree_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.
     ∀ {aStar b : ℝ} (hnum : K.IsWilsonTailNumbers Q Kd C 𝔟.eMc 𝔟.M₁ Cs cs aStar b),
     ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
       {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳), X ∈ 𝒳 →
-    ∀ {F : GField G C.size},
+    ∀ {V₁ V : Data G C.toScales},
+      (∀ c ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X),
+        V n c.1 c.2 = V₁ n c.1 c.2) →
+      (∀ i (hi : i ≤ C.k), ∀ c ∈ (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le
+          ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi,
+        c ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) →
+        bondDeviation (V i) (cubeData C hr n ℓ.ord_le (V₁ n) i) c ≤ ENNReal.ofReal b) →
       ℓ.IsWilsonTailData X hr hG aStar b (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2))
         (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) ((C.pi n ℓ.ord_le).unionSites X)
-        (Data.averages hr F) (cubeData C hr n ℓ.ord_le (Data.averages hr F n)) →
+        V₁ V →
     ∀ {U U' : GField G C.size} {t t' : RetainedGauge.TransportRule},
       IsMinimal hr (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2))
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳)
-        hG K.a₀v (Data.averages hr F) (restrict (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) U) →
+        hG K.a₀v V₁ (restrict (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) U) →
       IsMinimal hr (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
-        ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v (cubeData C hr n ℓ.ord_le (Data.averages hr F n))
+        ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V
         (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
       (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2)).IsAxialGaugeOn
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳)
-        (TransportRule.ofRetained C.toScales hr hG t) hr (Data.averages hr F)
+        (TransportRule.ofRetained C.toScales hr hG t) hr V₁
         (restrict (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) U) →
       (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).IsAxialGaugeOn
         ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t') hr
-        (cubeData C hr n ℓ.ord_le (Data.averages hr F n))
+        V
         (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
     ∀ (j : Site C.size → ℕ), (∀ x, j x ≤ n) → ∀ g : ℝ,
       ‖((g ^ 2)⁻¹ : ℝ) * (plaquetteAction (ℓ.wilsonInnerWeight X) U.toConfig -
@@ -344,14 +348,14 @@ theorem exists_norm_wilsonFree_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.
   obtain ⟨A, hA, Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonTop_sub_le hr hG K Q
   refine ⟨A, hA, Cs, hCs, cs, hcs, ?_⟩
   intro C 𝔟 Kd hK hcomp a b hnum
-    n ℓ P X 𝒳 h𝒳 hX F hdata U U' t t' hU hU' hax hax' j hj g
+    n ℓ P X 𝒳 h𝒳 hX V₁ V heq hlow hdata U U' t t' hU hU' hax hax' j hj g
   have hZ := CubeGrid.isUnion_unionSites X
   have hgrid := hZ.of_dvd (Scales.grid_side_dvd (Nat.add_le_add 𝔟.heMc ℓ.ord_le)
     (Nat.add_le_add C.eM_le_mT ℓ.ord_le) (Nat.add_le_add_right 𝔟.eMc_le_eM n))
   refine H 𝔟 hK hcomp hnum h𝒳 hX
     hZ hgrid subset_rfl minimalSeq_Ω_succ unionSites_subset_bodyDomain subset_rfl
-    (h𝒳.unionSites_subset_newSeqOn_Ω hX 𝔟 hnum.le_L) (.inr ⟨rfl, rfl⟩)
-    (fun _ _ ↦ by rw [cubeData_self]) (w := ℓ.wilsonInnerWeight X) ?_ hdata hU hU' hax hax' j hj g
+    (h𝒳.unionSites_subset_newSeqOn_Ω hX 𝔟 hnum.le_L) (.inr ⟨rfl, hlow⟩) heq
+    (w := ℓ.wilsonInnerWeight X) ?_ hdata hU hU' hax hax' j hj g
   intro p _ hp
   have h := of_not_not (fun hn ↦ hp (ite_eq_right hn))
   exact ⟨ℓ.unionSites_subset_componentNbhd X (by_contra fun ho ↦

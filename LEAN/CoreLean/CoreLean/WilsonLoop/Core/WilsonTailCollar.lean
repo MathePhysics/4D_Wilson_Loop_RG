@@ -202,9 +202,10 @@ variable [CompactSpace G.carrier] {r : ℝ}
 
 /-- **The fifth bracket of the Wilson tail as a sum over the sites of the component** (Core,
 `lem:wilson-tail`(5)).
-The label datum outside the second shrink on `𝗋_n` is the average of `F` at the top
-and its straight continuation at lower layers (`def:label-data`(i),(iii)). The top
-datum of the box equals that average off the bonds meeting `Λ_X` (`def:box-pair`).
+The data `V` of the label and `V'` of the box are arbitrary data which agree on the bonds of the
+label localised to `X` off the second shrink on `𝗋_n`. In `def:label-data`(i),(iii) and
+`def:box-pair` both are there the straight continuation of one field on `T^{(n)}`
+(`Label.WilsonTailDataAgree.collarBonds`).
 Both minimisers live on `X`, so every tested plaquette has all four corners there.
 The count allows the layer of either localisation on `X` or any lower index.
 A site of a layer `i` of the sequence of the box has the factor `exp(-¼ δ₂ · 27 M_c (n - i - 2))`:
@@ -218,29 +219,27 @@ theorem exists_norm_wilsonCollar_sub_le_sum [NeZero N] (hr : G.IsLogRadius r) (h
     ∀ {aStar b : ℝ}, K.IsWilsonTailNumbers Q Kd C 𝔟.eMc 𝔟.M₁ Cs cs aStar b →
     ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx},
       ℓ.IsSmallOld P X →
-    ∀ {F : GField G C.size} {V : Data G C.toScales} {V' : GField G (C.cellNum n)},
+    ∀ {V V' : Data G C.toScales},
       (∀ i (hi : i ≤ C.k), ∀ c ∈ (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi,
         c ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) →
         c ∉ C.bondsMeeting i hi (ℓ.componentInterior X 2) →
-        V i c.1 c.2 = cubeData C hr n ℓ.ord_le (Data.averages hr F n) i c.1 c.2) →
-      (∀ c ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P X),
-        V' c.1 c.2 = Data.averages hr F n c.1 c.2) →
+        V' i c.1 c.2 = V i c.1 c.2) →
       ℓ.IsWilsonTailData X hr hG aStar b (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
         (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
         ((C.pi n ℓ.ord_le).unionSites X) ((C.pi n ℓ.ord_le).unionSites X)
-        V (cubeData C hr n ℓ.ord_le V') →
+        V V' →
     ∀ {U U' : GField G C.size} {t t' : RetainedGauge.TransportRule},
       IsMinimal hr (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
         ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V (restrict ((C.pi n ℓ.ord_le).unionSites X) U) →
       IsMinimal hr (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
-        ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v (cubeData C hr n ℓ.ord_le V')
+        ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V'
         (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
       (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).IsAxialGaugeOn
         ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t) hr V
         (restrict ((C.pi n ℓ.ord_le).unionSites X) U) →
       (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).IsAxialGaugeOn
         ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t') hr
-        (cubeData C hr n ℓ.ord_le V') (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
+        V' (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
     ∀ (j : Site C.size → ℕ), (∀ x ∈ (C.pi n ℓ.ord_le).unionSites X,
       j x ≤ (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le
         ((C.pi n ℓ.ord_le).unionSites X)).toDomSeq.sc x) →
@@ -256,8 +255,8 @@ theorem exists_norm_wilsonCollar_sub_le_sum [NeZero N] (hr : G.IsLogRadius r) (h
   obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_abs_action_sub_le_of_restrict hr hG
   obtain ⟨A, hA, hbr⟩ := exists_wilsonBracket_le K Q
   refine ⟨A * (L : ℝ) ^ 4, by positivity, Cs, hCs, cs, hcs, ?_⟩
-  intro C 𝔟 Kd hK hcomp a b hnum n ℓ P X hX F V V'
-    hlabel hout hdata U U' t t' hU hU' hax hax' j hj g
+  intro C 𝔟 Kd hK hcomp a b hnum n ℓ P X hX V V'
+    hlabel hdata U U' t t' hU hU' hax hax' j hj g
   obtain rfl := hnum.L_eq
   let W₀ := (C.pi n ℓ.ord_le).unionSites X
   let I₀ := ℓ.componentInterior X 2
@@ -266,7 +265,6 @@ theorem exists_norm_wilsonCollar_sub_le_sum [NeZero N] (hr : G.IsLogRadius r) (h
   let D := T.freeSeq n ℓ.ord_le W₀
   let B := ℓ.labelSeqOn 𝔟 W₀
   let S := T.freeSeq n ℓ.ord_le Z₀
-  let V₀ := cubeData C hr n ℓ.ord_le V'
   have hZ : Z₀ ⊆ W₀ := sdiff_subset
   have hZI : Disjoint Z₀ I₀ := disjoint_left.2 fun _ h ↦ (mem_sdiff.1 h).2
   have hu : (C.pi n ℓ.ord_le).IsUnion Z₀ :=
@@ -296,28 +294,14 @@ theorem exists_norm_wilsonCollar_sub_le_sum [NeZero N] (hr : G.IsLogRadius r) (h
     obtain ⟨-, hl, hr⟩ := D.mem_layerBonds.1 hcD
     exact B.mem_layerBonds.2 ⟨(S.mem_layerBonds.1 hc).1.imp (@hB i _) (@hB i _),
       fun h ↦ hl (hsub h), fun h ↦ hr (hsub h)⟩
-  have hbox : ℓ.treatedBox P X ⊆ I₀ := hX.treatedBox_subset_oldNbhd.trans
-    ((oldNbhd_mono (by norm_num : 0 ≤ 8)).trans
-      (hX.oldNbhd_subset_shrinkSites_of_add_eq (by norm_num)))
   have ho {i : ℕ} {hi : i ≤ C.k} {c : Fin 4 × Site (C.cellNum i)}
-      (hc : c ∈ C.bondsWithin i hi Z₀) : c ∉ C.bondsMeeting i hi I₀ := by
-    obtain ⟨hl, hr⟩ := Scales.mem_bondsWithin.1 hc
-    exact fun h ↦ (Scales.mem_bondsMeeting.1 h).elim (disjoint_left.1 hZI hl)
-      (disjoint_left.1 hZI hr)
+      (hc : c ∈ C.bondsWithin i hi Z₀) : c ∉ C.bondsMeeting i hi I₀ :=
+    disjoint_right.1 (Scales.disjoint_bondsMeeting_bondsWithin hZI.symm) hc
   have hcells := hu.of_dvd (C.cells_side_dvd_pi ℓ.ord_le)
-  have htop : EqOnBondsIn (n := C.cellNum n) ((C.cells n ℓ.ord_le).pointsIn Z₀)
-      V' (Data.averages hr F n) := by
-    intro c hc
-    have h := Scales.mem_bondsWithin_iff_mem_bondsIn.2 hc
-    exact hout c (Scales.mem_outerBonds.2 ⟨Scales.bondsWithin_mono hZ h,
-      fun hh ↦ ho h (Scales.bondsMeeting_mono hbox hh)⟩)
   have heq {i : ℕ} {hi : i ≤ C.k} {c : Fin 4 × Site (C.cellNum i)}
       (hc : c ∈ B.layerBonds i hi) (hz : c ∈ C.bondsWithin i hi Z₀) :
-      V₀ i c.1 c.2 = V i c.1 c.2 := by
-    rw [hlabel i hi c hc (Scales.bondsWithin_mono hZ hz) (ho hz)]
-    have hin := B.le_of_mem_layerBonds (DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n)) hc
-    exact Data.eqOnBondsUpTo_iff.1 (htop.eqOnBondsUpTo_cubeData hr hcells) i hi hin c
-      (Scales.mem_bondsWithin_iff_mem_bondsIn.1 hz)
+      V' i c.1 c.2 = V i c.1 c.2 :=
+    hlabel i hi c hc (Scales.bondsWithin_mono hZ hz) (ho hz)
   have hMc := hnum.R₂_mul_M₁_le
   have fits (E : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27) : K.Fits E :=
     K.fits_of_le rfl 𝔟.heMc hMc (by norm_num) le_rfl E
@@ -392,29 +376,11 @@ theorem exists_norm_wilsonCollar_sub_le_sum [NeZero N] (hr : G.IsLogRadius r) (h
         exact Scales.mem_bondsWithin.2 ⟨mem_inter.2 ⟨hz₁, hl⟩, mem_inter.2 ⟨hz₂, hr⟩⟩
       have hsub : Z₀ ∩ D.Ω n ⊆ B.Ω n := inter_subset_inter hΩ Subset.rfl
       have hBt : B.Ω (n + 1) = ∅ := DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n)
-      have heV : EqOnBondsIn (n := C.cellNum n) ((C.cells n ℓ.ord_le).pointsIn (Z₀ ∩ D.Ω n))
-          (V₀ n) (V n) := by
-        intro c hc
-        have h := Scales.mem_bondsWithin_iff_mem_bondsIn.2 hc
-        refine heq ?_ (Scales.bondsWithin_mono inter_subset_left h)
-        rw [DomainSeq.mem_layerBonds, hBt]
-        exact ⟨Or.inl (Scales.mem_bondsWithin.1 (Scales.bondsWithin_mono hsub h)).1, by simp⟩
-      have hcU : (C.cells n ℓ.ord_le).IsUnion (Z₀ ∩ D.Ω n) := by
-        rw [minimalSeq_Ω_of_le le_rfl]
-        have hg := Nat.add_le_add 𝔟.heMc ℓ.ord_le
-        exact hcells.inter ((isUnion_minimalDomain hg).of_dvd
-          (Scales.grid_side_dvd _ _ (by omega)))
-      have hec := Data.eqOnBondsUpTo_iff.1 (heV.eqOnBondsUpTo_cubeData hr hcU) i hi hin.le c
-        (Scales.mem_bondsWithin_iff_mem_bondsIn.1 hct)
-      refine ⟨_, _, .straight ℓ.ord_le hin.le ?_, .straight ℓ.ord_le hin.le ?_, ?_⟩
-      · rw [hBt, sdiff_empty]
-        exact Scales.bondsWithin_mono hsub hct
-      · rw [minimalSeq_Ω_succ, sdiff_empty]
-        exact Scales.bondsWithin_mono inter_subset_right hct
-      · change bondDeviation (cubeData C hr n ℓ.ord_le (V₀ n) i)
-          (cubeData C hr n ℓ.ord_le (V n) i) c ≤ _
-        rw [bondDeviation_congr hec rfl, bondDeviation_self]
-        exact zero_le
+      refine DomainSeq.exists_isLayerReference_of_top hr hBt minimalSeq_Ω_succ
+        hcells.inter_minimalSeq_Ω hsub inter_subset_right (fun c h ↦ ?_) hin.le hct
+      refine heq ?_ (Scales.bondsWithin_mono inter_subset_left h)
+      rw [DomainSeq.mem_layerBonds, hBt]
+      exact ⟨Or.inl (Scales.mem_bondsWithin.1 (Scales.bondsWithin_mono hsub h)).1, by simp⟩
     · replace h := (mem_filter.1 h).1
       have hx := hZ (((hp p h).2.2 _ (mem_plaqCorners_self ..)).1)
       exact (Nat.sub_le_iff_le_add.2 ((hj _ hx).trans
@@ -445,9 +411,10 @@ theorem exists_norm_wilsonCollar_sub_le_sum [NeZero N] (hr : G.IsLogRadius r) (h
     mem_range.2 (Nat.lt_succ_of_le (hs (x, 0, 0)))]
 
 /-- **The fifth bracket of the Wilson tail** (Core, `lem:wilson-tail`(5)).
-The label datum outside the second shrink on `𝗋_n` is the average of `F` at the top
-and its straight continuation at lower layers (`def:label-data`(i),(iii)). The top
-datum of the box equals that average off the bonds meeting `Λ_X` (`def:box-pair`).
+The data `V` of the label and `V'` of the box are arbitrary data which agree on the bonds of the
+label localised to `X` off the second shrink on `𝗋_n`. In `def:label-data`(i),(iii) and
+`def:box-pair` both are there the straight continuation of one field on `T^{(n)}`
+(`Label.WilsonTailDataAgree.collarBonds`).
 Both minimisers live on `X`, so every tested plaquette has all four corners there.
 The count allows the layer of either localisation on `X` or any lower index. -/
 theorem exists_norm_wilsonCollar_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieInput)
@@ -458,29 +425,27 @@ theorem exists_norm_wilsonCollar_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : 
     ∀ {aStar b : ℝ}, K.IsWilsonTailNumbers Q Kd C 𝔟.eMc 𝔟.M₁ Cs cs aStar b →
     ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx},
       ℓ.IsSmallOld P X →
-    ∀ {F : GField G C.size} {V : Data G C.toScales} {V' : GField G (C.cellNum n)},
+    ∀ {V V' : Data G C.toScales},
       (∀ i (hi : i ≤ C.k), ∀ c ∈ (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi,
         c ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) →
         c ∉ C.bondsMeeting i hi (ℓ.componentInterior X 2) →
-        V i c.1 c.2 = cubeData C hr n ℓ.ord_le (Data.averages hr F n) i c.1 c.2) →
-      (∀ c ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P X),
-        V' c.1 c.2 = Data.averages hr F n c.1 c.2) →
+        V' i c.1 c.2 = V i c.1 c.2) →
       ℓ.IsWilsonTailData X hr hG aStar b (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
         (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
         ((C.pi n ℓ.ord_le).unionSites X) ((C.pi n ℓ.ord_le).unionSites X)
-        V (cubeData C hr n ℓ.ord_le V') →
+        V V' →
     ∀ {U U' : GField G C.size} {t t' : RetainedGauge.TransportRule},
       IsMinimal hr (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
         ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V (restrict ((C.pi n ℓ.ord_le).unionSites X) U) →
       IsMinimal hr (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
-        ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v (cubeData C hr n ℓ.ord_le V')
+        ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V'
         (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
       (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).IsAxialGaugeOn
         ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t) hr V
         (restrict ((C.pi n ℓ.ord_le).unionSites X) U) →
       (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).IsAxialGaugeOn
         ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t') hr
-        (cubeData C hr n ℓ.ord_le V') (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
+        V' (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
     ∀ (j : Site C.size → ℕ), (∀ x ∈ (C.pi n ℓ.ord_le).unionSites X,
       j x ≤ (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le
         ((C.pi n ℓ.ord_le).unionSites X)).toDomSeq.sc x) →
@@ -492,9 +457,9 @@ theorem exists_norm_wilsonCollar_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : 
   classical
   obtain ⟨A, hA, Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonCollar_sub_le_sum hr hG K Q
   refine ⟨A, hA, Cs, hCs, cs, hcs, ?_⟩
-  intro C 𝔟 Kd hK hcomp a b hnum n ℓ P X hX F V V' hlabel hout hdata U U' t t'
+  intro C 𝔟 Kd hK hcomp a b hnum n ℓ P X hX V V' hlabel hdata U U' t t'
     hU hU' hax hax' j hj g
-  refine (H 𝔟 hK hcomp hnum hX hlabel hout hdata hU hU' hax hax' j hj g).trans ?_
+  refine (H 𝔟 hK hcomp hnum hX hlabel hdata hU hU' hax hax' j hj g).trans ?_
   have hδ := Q.δ₂_pos
   unfold wilsonCount
   gcongr ?_ * _ * _
@@ -520,29 +485,27 @@ theorem exists_norm_wilsonCollar_sub_le_pow [NeZero N] (hr : G.IsLogRadius r) (h
       32 * Real.log C.L ≤ 27 * Q.δ₂ * (C.L : ℝ) ^ 𝔟.eMc →
     ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx},
       ℓ.IsSmallOld P X →
-    ∀ {F : GField G C.size} {V : Data G C.toScales} {V' : GField G (C.cellNum n)},
+    ∀ {V V' : Data G C.toScales},
       (∀ i (hi : i ≤ C.k), ∀ c ∈ (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi,
         c ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) →
         c ∉ C.bondsMeeting i hi (ℓ.componentInterior X 2) →
-        V i c.1 c.2 = cubeData C hr n ℓ.ord_le (Data.averages hr F n) i c.1 c.2) →
-      (∀ c ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P X),
-        V' c.1 c.2 = Data.averages hr F n c.1 c.2) →
+        V' i c.1 c.2 = V i c.1 c.2) →
       ℓ.IsWilsonTailData X hr hG aStar b (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
         (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
         ((C.pi n ℓ.ord_le).unionSites X) ((C.pi n ℓ.ord_le).unionSites X)
-        V (cubeData C hr n ℓ.ord_le V') →
+        V V' →
     ∀ {U U' : GField G C.size} {t t' : RetainedGauge.TransportRule},
       IsMinimal hr (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
         ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V (restrict ((C.pi n ℓ.ord_le).unionSites X) U) →
       IsMinimal hr (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
-        ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v (cubeData C hr n ℓ.ord_le V')
+        ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V'
         (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
       (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).IsAxialGaugeOn
         ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t) hr V
         (restrict ((C.pi n ℓ.ord_le).unionSites X) U) →
       (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).IsAxialGaugeOn
         ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t') hr
-        (cubeData C hr n ℓ.ord_le V') (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
+        V' (restrict ((C.pi n ℓ.ord_le).unionSites X) U') →
     ∀ g : ℝ,
       ‖((g ^ 2)⁻¹ : ℝ) * (plaquetteAction (ℓ.wilsonCollarWeight X) U.toConfig -
         plaquetteAction (ℓ.wilsonCollarWeight X) U'.toConfig)‖ ≤
@@ -551,9 +514,9 @@ theorem exists_norm_wilsonCollar_sub_le_pow [NeZero N] (hr : G.IsLogRadius r) (h
   classical
   obtain ⟨A, hA, Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonCollar_sub_le_sum hr hG K Q
   refine ⟨A * ((L : ℝ) ^ 8 * 100 ^ 4), by positivity, Cs, hCs, cs, hcs, ?_⟩
-  intro C 𝔟 Kd hK hcomp a b hnum hδL n ℓ P X hX F V V' hlabel hout hdata U U' t t' hU hU' hax hax' g
+  intro C 𝔟 Kd hK hcomp a b hnum hδL n ℓ P X hX V V' hlabel hdata U U' t t' hU hU' hax hax' g
   obtain rfl := hnum.L_eq
-  refine (H 𝔟 hK hcomp hnum hX hlabel hout hdata hU hU' hax hax' _ (fun _ _ ↦ le_rfl) g).trans ?_
+  refine (H 𝔟 hK hcomp hnum hX hlabel hdata hU hU' hax hax' _ (fun _ _ ↦ le_rfl) g).trans ?_
   have key := (sum_le_sum fun x _ ↦ mul_le_mul_of_nonneg_left
     (exp_neg_quarter_mul_le_inv_pow C.L_pos hδL _) (by positivity)).trans
       (hX.sum_spacing_pow_mul_inv_le (T := (C.pi n ℓ.ord_le).unionSites X \
