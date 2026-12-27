@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.HistoryBackgroundLayers
 public import CoreLean.WilsonLoop.Core.JoinPlaquettes
+public import CoreLean.WilsonLoop.Core.JoinSequence
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
 public import CoreLean.WilsonLoop.Core.TwoMinimisersComparison
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
@@ -162,7 +163,8 @@ implicit; for a block, once per operation).  On the union of the regions of a bl
 comparison of the lemma for a lower bound of the weighted distance is
 `TwoMinimisersComparison.joinPlaquettes_of_le_siteDist`, and that bound, through the layers and
 across the collar of `𝖸`, is `wdist_ge_layers_add_collar` on the torus and
-`DomainSeq.layers_add_collar_le_siteDist` between fine sites. -/
+`DomainSeq.layers_add_collar_le_siteDist` between fine sites.  The two backgrounds are compared
+on the sequence `Ω^𝖸_i = Ω_i ∩ Ω_{min{i, n}}(𝖸)` of the proof of the lemma, `DomainSeq.joinSeq`. -/
 theorem MinimiserConstants.eventually_exists_blockLayerIncrement [ConnectedSpace G.carrier]
     {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
     ∀ᶠ K in orbitRegime L hr hG, ∃ δ₂ : ℝ, 0 < δ₂ ∧ ∀ᶠ eMc in Filter.atTop,
@@ -190,6 +192,9 @@ theorem MinimiserConstants.eventually_exists_blockLayerIncrement [ConnectedSpace
   have _ := @MinimiserConstants.TwoMinimisersComparison.joinPlaquettes_of_le_siteDist
   have _ := @wdist_ge_layers_add_collar
   have _ := @DomainSeq.layers_add_collar_le_siteDist
+  -- the sequence `Ω^𝖸_i = Ω_i ∩ Ω_{min{i, n}}(𝖸)` on which the two backgrounds are compared
+  have _ := @DomainSeq.joinSeq
+  have _ := @DomainSeq.joinCollar_of_forall_notMem
   sorry
 
 end WilsonLoop
