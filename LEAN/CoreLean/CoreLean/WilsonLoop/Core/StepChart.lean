@@ -12,7 +12,7 @@ public import CoreLean.WilsonLoop.Core.StepDataBridge
 at a regular critical configuration `U` with a small constant `α`, the chart `𝓗`, `𝓗₁`, `H₁`, `𝒜₁`
 of the critical configurations near `U`, with numbers which depend on `L` and `G` only.  This file
 states that chart once, on every sequence with a fixed block exponent `m` and a large separation
-(`ChartNumbers.IsUniform`), and specialises it to the old sequence of a step.
+(`CriticalChartNumbers.IsUniform`), and specialises it to the old sequence of a step.
 
 In the proof of `prop:action-fluctuation` the functions of `sec:critical-point` are those of the old
 sequence `𝕋 ⊃ Ω_1 ⊃ ⋯ ⊃ Ω_n`, regarded with a block size `M₁`, at the pair
@@ -26,26 +26,29 @@ the symmetry of `Δ^{(2)}`, the criticality of the base) and the conclusion of
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.ChartNumbers`: the block exponent `m`, the separation `ρ`, the bound `a` on
-  the constant of the base, and the numbers of `thm:critical` and `lem:nearby-critical`.
-* `CoreLean.WilsonLoop.ChartNumbers.ChartAt`: the chart at a configuration, at these numbers.
-* `CoreLean.WilsonLoop.ChartNumbers.IsUniform`: the chart at every regular critical configuration
-  with `α ≤ a` of every sequence with the scale factor `L`, the block exponent `m` and the
-  separations `ρ ≤ RM`, `21L ≤ R`.
-* `CoreLean.WilsonLoop.ChartNumbers.stepBlockSize`: the bound `M_c` on the block size of a step
-  for which the old sequence, regarded with the block size `L^m`, has these separations.
+* `CoreLean.WilsonLoop.CriticalChartNumbers`: the block exponent `m`, the separation `ρ`, the
+  bound `a` on the constant of the base, and the numbers of `thm:critical` and
+  `lem:nearby-critical`.
+* `CoreLean.WilsonLoop.CriticalChartNumbers.ChartAt`: the chart at a configuration, at these
+  numbers.
+* `CoreLean.WilsonLoop.CriticalChartNumbers.IsUniform`: the chart at every regular critical
+  configuration with `α ≤ a` of every sequence with the scale factor `L`, the block exponent `m`
+  and the separations `ρ ≤ RM`, `21L ≤ R`.
+* `CoreLean.WilsonLoop.CriticalChartNumbers.stepBlockSize`: the bound `M_c` on the block size of a
+  step for which the old sequence, regarded with the block size `L^m`, has these separations.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.ChartNumbers.exists_isUniform`: the numbers exist, and depend on `L` and
-  `G` only (Core, `thm:critical`, `lem:nearby-critical`).
-* `CoreLean.WilsonLoop.ChartNumbers.IsUniform.exists_chartAt_oldSeq`: the chart of the old
+* `CoreLean.WilsonLoop.CriticalChartNumbers.exists_isUniform`: the numbers exist, with the block
+  exponent above any given bound, and depend on `L`, `G` and that bound only (Core,
+  `thm:critical`, `lem:nearby-critical`).
+* `CoreLean.WilsonLoop.CriticalChartNumbers.IsUniform.exists_chartAt_oldSeq`: the chart of the old
   sequence of upstream's step, regarded with the block size `L^m`.
-* `CoreLean.WilsonLoop.ChartNumbers.IsUniform.exists_chart_of_isMinimal`,
-  `CoreLean.WilsonLoop.ChartNumbers.IsUniform.exists_chart_stepBackground`: the chart of the old
-  sequence at a minimal configuration of our setting of a step (`DomainSeq.IsStepSetting`), and at
-  its background `U_{n+1}`, with the constant `max(B₃, 0) ε₁`, for all numbers `a^v_0`, `a^v_1`,
-  `B₃`.
+* `CoreLean.WilsonLoop.CriticalChartNumbers.IsUniform.exists_chartAt_of_isMinimal`,
+  `CoreLean.WilsonLoop.CriticalChartNumbers.IsUniform.exists_chartAt_stepBackground`: the chart of
+  the old sequence at a minimal configuration of our setting of a step (`DomainSeq.IsStepSetting`),
+  and at its background `U_{n+1}`, with the constant `max(B₃, 0) ε₁`, for all numbers `a^v_0`,
+  `a^v_1`, `B₃`.
 
 ## Implementation notes
 
@@ -54,7 +57,7 @@ the symmetry of `Δ^{(2)}`, the criticality of the base) and the conclusion of
   smallness of the base enters only through `α ≤ a`; the numbers `a^v_0`, `a^v_1`, `B₃` of a step
   are arbitrary, and the condition is `max(B₃, 0) ε₁ ≤ a`.  The users of the chart (the expansion
   of the action in the fluctuation, `DomainSeq.exists_action_expMul_moveField_expansion`) choose
-  their radii after it, with the positive numbers which `ChartNumbers` records.
+  their radii after it, with the positive numbers which `CriticalChartNumbers` records.
 * **The block size.**  The chart lives on the old sequence regarded with the block size `L^m`, `m`
   the exponent of upstream's common charts (`retained_nearby_common_charts_at_least_F`), not the
   exponent `m₁` of `thm:minimiser` with which the Core regards the old sequence.  This suffices:
@@ -91,7 +94,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 exponent `m`, the separation `ρ`, the bound `a > 0` on the constant of the base, and the numbers
 `C_pf ≥ 1`, `a₄ > 0`, `B_H > 0`, `C₆ ≥ 1`, `a₅ > 0`, `B₅ ≥ 0`, `c₄ > 0`, `c_b > 0`, `C_J ≥ 0` of the
 two statements. -/
-structure ChartNumbers where
+structure CriticalChartNumbers where
   /-- The block exponent of the sequences of the chart. -/
   m : ℕ
   /-- The lower bound on the product `RM` of the separation and the block size. -/
@@ -127,9 +130,9 @@ structure ChartNumbers where
   cb_pos : 0 < cb
   CJ_nonneg : 0 ≤ CJ
 
-namespace ChartNumbers
+namespace CriticalChartNumbers
 
-variable (K : ChartNumbers)
+variable (K : CriticalChartNumbers)
 
 /-- **The chart at `U`** (Core, `thm:critical`, `lem:nearby-critical`): a chart `d` of
 `thm:critical` of the sequence `T` at `(U, J(U))` with the constant `C_pf α` of the base, with the
@@ -151,24 +154,29 @@ def IsUniform (hG : G.LieInput) (L : ℕ) : Prop :=
       RegularField T hG U α → CriticalField T hG U → K.ChartAt hG T U α
 
 /-- **The uniform chart exists** (Core, `thm:critical`, `lem:nearby-critical`): for a compact
-connected group and every `L` there are numbers, depending on `L` and `G` only, with `IsUniform`.
+connected group, every `L` and every lower bound `w₀` on the block exponent there are numbers,
+depending on `L`, `G` and `w₀` only, with `IsUniform` and `w₀ ≤ m`.
 
 The proof: upstream's common charts at a block exponent `m ≥ 1` (`thm:critical` and
 `lem:nearby-critical` with uniform numbers, `retained_nearby_common_charts_at_least_F`), with the
 symmetry of `Δ^{(2)}` (`delta2_symm_side`) above its exponent. -/
 theorem exists_isUniform [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput)
-    (L : ℕ) : ∃ K : ChartNumbers, K.IsUniform hG L := by
+    (L w₀ : ℕ) : ∃ K : CriticalChartNumbers, w₀ ≤ K.m ∧ K.IsUniform hG L := by
   by_cases hT : ∃ T : SeqDom, T.L = L
   swap
-  · exact ⟨⟨0, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, one_pos, le_rfl, one_pos, one_pos, le_rfl, one_pos,
-      le_rfl, one_pos, one_pos, le_rfl⟩, fun T hTL ↦ (hT ⟨T, hTL⟩).elim⟩
+  · refine ⟨
+      { m := w₀, ρ := 0, a := 1, Cpf := 1, a₄ := 1, B_H := 1, C₆ := 1, a₅ := 1, B₅ := 0,
+        c₄ := 1, cb := 1, CJ := 0, a_pos := one_pos, one_le_Cpf := le_rfl, a₄_pos := one_pos,
+        B_H_pos := one_pos, one_le_C₆ := le_rfl, a₅_pos := one_pos, B₅_nonneg := le_rfl,
+        c₄_pos := one_pos, cb_pos := one_pos, CJ_nonneg := le_rfl },
+      le_rfl, fun T hTL ↦ (hT ⟨T, hTL⟩).elim⟩
   obtain ⟨T, rfl⟩ := hT
   have hGc := G.isClosed_mats
   have hconn := G.isConnected_carrier
   obtain ⟨a₃, m_ch, ha₃, hside⟩ := delta2_symm_side hG hGc hconn T.L T.three_le_L
   obtain ⟨m, R₁, ρs, cBox, Cpf, a₄, B_H, C₆, a₅, B₅, c₄, cb, CJ, -, -, hm₁, -, -, -, hcBox, hCpf,
     ha₄, hBH, hC₆, ha₅, hB₅, hc₄, hcb, hCJ, -, -, -, -, hNear⟩ :=
-    retained_nearby_common_charts_at_least_F T hG (max m_ch 1) hGc hconn
+    retained_nearby_common_charts_at_least_F T hG (max (max m_ch 1) w₀) hGc hconn
   -- the bound `a` on the constant of the base
   have small : ∀ᶠ a : ℝ in 𝓝[>] 0,
       (20 * (T.L : ℝ) + 3 * R₁) * (T.L : ℝ) ^ m * (T.L : ℝ) ^ 3 * a < cBox ∧
@@ -181,8 +189,11 @@ theorem exists_isUniform [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG
       apply ContinuousAt.eventually_lt (by fun_prop) continuousAt_const
       simp [hcBox, ha₅, hc₄, ha₃]
   obtain ⟨a, ha, hbox, h5, h4, h3⟩ := (eventually_mem_nhdsWithin.and small).exists
-  refine ⟨⟨m, max ρs (4 * T.L), a, Cpf, a₄, B_H, C₆, a₅, B₅, c₄, cb, CJ, ha, hCpf, ha₄, hBH, hC₆,
-    ha₅, hB₅, hc₄, hcb, hCJ⟩, ?_⟩
+  refine ⟨
+    { m, ρ := max ρs (4 * T.L), a, Cpf, a₄, B_H, C₆, a₅, B₅, c₄, cb, CJ, a_pos := ha,
+      one_le_Cpf := hCpf, a₄_pos := ha₄, B_H_pos := hBH, one_le_C₆ := hC₆, a₅_pos := ha₅,
+      B₅_nonneg := hB₅, c₄_pos := hc₄, cb_pos := hcb, CJ_nonneg := hCJ },
+    le_of_max_le_right hm₁, ?_⟩
   intro T' hTL hm hρ h21 hT10 U α hα0 hαa hU hC
   dsimp only at hm hρ hαa ⊢
   have hTL' : (T'.L : ℝ) = T.L := by exact_mod_cast hTL
@@ -198,7 +209,7 @@ theorem exists_isUniform [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG
   have hmT : 2 ≤ T'.mT := by
     by_contra h
     have h1 : T'.L ^ T'.mT ≤ T'.L ^ T'.mM := Nat.pow_le_pow_right T'.Lpos (by
-      rw [hm]; have := le_of_max_le_right hm₁; omega)
+      rw [hm]; have := le_of_max_le_right (le_of_max_le_left hm₁); omega)
     omega
   have hRW' : T'.toDomSeq.RegWide G T'.mM U (Cpf * α) Set.univ := fun j hj c s hc hZ ↦ by
     obtain ⟨u, A, h1, h2, h3, -⟩ := hRW j hj c s hc hZ
@@ -206,7 +217,7 @@ theorem exists_isUniform [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG
   have hsm : (T'.L : ℝ) ^ T'.mM * (Cpf * α) ≤ a₃ := by
     rw [hm, hTL']
     exact (mul_le_mul_of_nonneg_left (hle (by positivity)) (by positivity)).trans h3.le
-  have hΔ₂ := hside T' hTL hT10 (hm ▸ le_of_max_le_left hm₁) h21
+  have hΔ₂ := hside T' hTL hT10 (hm ▸ le_of_max_le_left (le_of_max_le_left hm₁)) h21
     (RetainedSmallField.level_size_all T' hmT) Set.univ (Or.inl rfl) (fun _ _ ↦ Or.inl rfl) U
     (Cpf * α) (by positivity) hU.1 hRW' hsm
   obtain ⟨d, hconf, -, -, hFunc, hPot, hInv, hCur, hFine, hLay, -, hSol, hFl, hQc, hFA, hV⟩ :=
@@ -220,6 +231,7 @@ the block size `M ≥ M_c` has `m + 3 ≤ m_M`, so that its old sequence regarde
 `L^m` has the separations of `IsUniform` and `10 L^m < L^{m_𝕋}`. -/
 def stepBlockSize (L : ℕ) : ℕ := max (L ^ (K.m + 3)) ⌈K.ρ⌉₊
 
+/-- The block size of the steps is at least the scale factor: `L ≤ M_c`. -/
 theorem le_stepBlockSize (L : ℕ) : L ≤ K.stepBlockSize L :=
   (Nat.le_self_pow (by omega) L).trans (le_max_left _ _)
 
@@ -272,7 +284,7 @@ with the block size `L^m`, with the constant `max(B₃, 0) ε₁` of the base.  
 `U` is regular with the constant `B₃ε₁` and critical (`thm:minimiser`(i),
 `MinimalOrbit.mem_regularFields_of_isMinimal`, `MinimalOrbit.criticalField_of_isMinimal`), and
 the sequence of the step is upstream's (`IsStepSetting.isStepSequence`). -/
-theorem IsUniform.exists_chart_of_isMinimal (hK : K.IsUniform hG L) (hSL : S.L = L)
+theorem IsUniform.exists_chartAt_of_isMinimal (hK : K.IsUniform hG L) (hSL : S.L = L)
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ (K.stepBlockSize L) n V ε₁) (hn : n + 1 ≤ S.k)
     (hε₁ : ε₁ ≤ a₁v) (ha : max B₃ 0 * ε₁ ≤ K.a) {U : GField G S.size}
     (hU : IsMinimal hr D Finset.univ hG a₀v V (SupportField.restrict Finset.univ U)) :
@@ -287,16 +299,16 @@ theorem IsUniform.exists_chart_of_isMinimal (hK : K.IsUniform hG L) (hSL : S.L =
 
 /-- **The chart at the background of a step** (Core, the proof of `prop:action-fluctuation`: the
 functions of `sec:critical-point` are those of the old sequence at the pair
-`(U_{n+1}, J(U_{n+1}))`): `exists_chart_of_isMinimal` at the background `U_{n+1}` of a transport
+`(U_{n+1}, J(U_{n+1}))`): `exists_chartAt_of_isMinimal` at the background `U_{n+1}` of a transport
 rule, which is minimal (`IsStepSetting.isMinimal_stepBackgroundField`). -/
-theorem IsUniform.exists_chart_stepBackground (hK : K.IsUniform hG L) (hSL : S.L = L)
+theorem IsUniform.exists_chartAt_stepBackground (hK : K.IsUniform hG L) (hSL : S.L = L)
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ (K.stepBlockSize L) n V ε₁) (hn : n + 1 ≤ S.k)
     (hε₁ : ε₁ ≤ a₁v) (ha : max B₃ 0 * ε₁ ≤ K.a) (𝔱 : TransportRule G S) :
     ∃ hm : K.m ≤ e, K.ChartAt hG (oldSeq (reblockOf D.toSeqDom K.m hm) n)
       ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast D.size_eq_N0) (max B₃ 0 * ε₁) :=
-  hK.exists_chart_of_isMinimal hSL hset hn hε₁ ha
+  hK.exists_chartAt_of_isMinimal hSL hset hn hε₁ ha
     (hset.isMinimal_stepBackgroundField (hSL ▸ K.le_stepBlockSize L) hε₁ 𝔱)
 
-end ChartNumbers
+end CriticalChartNumbers
 
 end CoreLean.WilsonLoop

@@ -171,8 +171,8 @@ theorem exists_action_expMul_moveField_expansion [ConnectedSpace G.carrier] (hG 
                   W Y := by
   -- the chart of `thm:critical` and `lem:nearby-critical` of the old sequence at `U_{n+1}`, for
   -- `action_fluctuation_at` (`RetainedUnit`) and the nearby critical configuration
-  have _ := @ChartNumbers.exists_isUniform
-  have _ := @ChartNumbers.IsUniform.exists_chart_stepBackground
+  have _ := @CriticalChartNumbers.exists_isUniform
+  have _ := @CriticalChartNumbers.IsUniform.exists_chartAt_stepBackground
   sorry
 
 /-- **The expansion of the moved action** (Core, `prop:action-fluctuation`,
