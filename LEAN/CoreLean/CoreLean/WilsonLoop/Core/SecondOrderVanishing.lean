@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
 
-@[expose] public section
-
 /-!
 # Second-order vanishing of the symbols which annihilate the pure gauge fields
 
@@ -74,6 +72,8 @@ at `p = 0` if it is `C²` and covariant under the signed permutations of the axe
   (`v_ν(p) = e^{ip_ν} - 1`).  Upstream's `MomentumFibre.d1sym p μ` is `v_μ(p)` for `ι = Fin 4`
   (`CoreLean.WilsonLoop.pureGaugeAmplitude_apply_eq_d1sym`, in `Core/SymbolBridges.lean`).
 -/
+
+@[expose] public section
 
 open Set Metric Filter Complex
 open scoped Topology
@@ -246,11 +246,67 @@ theorem IsSignedPermCovariant.isReflectionCovariant
     ext1 x
     simp
 
+/-- **A linear symbol covariant under the reflections of the axes vanishes**: if
+`a : ℝ^ι → End(ℂ^ι ⊗ W)` is linear, with `a(R_λ v) R_λ = R_λ a(v)` for the reflection `R_λ` of
+each axis `λ` (acting on `ℝ^ι` and on `ℂ^ι ⊗ W`), then `a = 0`.  The entries of `a_ϱ = a(e_ϱ)`
+satisfy `(a_ϱ)_{μν} = (-1)^{[ϱ = λ] + [μ = λ] + [ν = λ]} (a_ϱ)_{μν}` for every `λ`, and the
+exponent is odd for some `λ`.  Balaban supplement, `lem:second-order-vanishing`, proof of (a);
+the linear part of a covariant symbol which vanishes at `0` (`IsReflectionCovariant.fderiv_eq_zero`)
+and the linear part of the affine part of a covariant symbol (`Core/AffinePartVanishing.lean`)
+are such maps. -/
+theorem eq_zero_of_apply_reflection_mul_eq
+    {A : EuclideanSpace ℝ ι →L[ℝ] PiLp 2 (fun _ : ι ↦ W) →L[ℂ] PiLp 2 (fun _ : ι ↦ W)}
+    (key : ∀ l v, A ((SignedPerm.reflection l).linearIsometryEquiv 2 ℝ ℝ v) *
+        ((SignedPerm.reflection l).linearIsometryEquiv 2 ℂ W :
+          PiLp 2 (fun _ : ι ↦ W) →L[ℂ] PiLp 2 (fun _ : ι ↦ W)) =
+      ((SignedPerm.reflection l).linearIsometryEquiv 2 ℂ W :
+          PiLp 2 (fun _ : ι ↦ W) →L[ℂ] PiLp 2 (fun _ : ι ↦ W)) * A v) :
+    A = 0 := by
+  -- in terms of the entries `x = (a_ϱ)_{μν} w`
+  refine PiLp.continuousLinearMap_ext fun ϱ c ↦ PiLp.continuousLinearMap_ext fun ν w ↦ ?_
+  ext μ
+  have hentry (l : ι) :
+      A (PiLp.single 2 ϱ (if ϱ = l then -c else c))
+          (PiLp.single 2 ν (if ν = l then -w else w) : PiLp 2 (fun _ : ι ↦ W)) μ =
+        if μ = l then -(A (PiLp.single 2 ϱ c) (PiLp.single 2 ν w : PiLp 2 (fun _ : ι ↦ W)) μ)
+        else A (PiLp.single 2 ϱ c) (PiLp.single 2 ν w : PiLp 2 (fun _ : ι ↦ W)) μ := by
+    have h := congrArg (fun B : PiLp 2 (fun _ : ι ↦ W) →L[ℂ] PiLp 2 (fun _ : ι ↦ W) ↦
+      B (PiLp.single 2 ν w) μ) (key l (PiLp.single 2 ϱ c))
+    simpa [SignedPerm.linearIsometryEquiv_reflection_single,
+      SignedPerm.linearIsometryEquiv_reflection_apply] using h
+  -- some `λ` gives an odd exponent, hence `x = -x`
+  have hW (y : W) (hy : y = -y) : y = 0 := by
+    have h2 : (2 : ℂ) • y = 0 := by
+      rw [two_smul]
+      nth_rewrite 2 [hy]
+      exact add_neg_cancel y
+    exact (smul_eq_zero.1 h2).resolve_left two_ne_zero
+  rw [zero_apply, zero_apply, PiLp.zero_apply]
+  by_cases hν : ν = μ
+  · subst hν
+    have h := hentry ϱ
+    by_cases hϱ : ϱ = ν
+    · subst hϱ
+      simp only [↓reduceIte, PiLp.single_neg, map_neg, neg_apply, neg_neg] at h
+      exact hW _ h
+    · simp only [↓reduceIte, PiLp.single_neg, map_neg, Ne.symm hϱ, neg_apply,
+        PiLp.neg_apply] at h
+      exact hW _ h.symm
+  · by_cases hϱ : ϱ = μ
+    · subst hϱ
+      have h := hentry ν
+      simp only [Ne.symm hν, ↓reduceIte, PiLp.single_neg, map_neg, PiLp.neg_apply] at h
+      exact hW _ h.symm
+    · have h := hentry μ
+      simp only [hϱ, ↓reduceIte, hν] at h
+      exact hW _ h
+
 /-- **The first derivative at `0` of a symbol covariant under the reflections vanishes**, if
 `T(0) = 0` and `T` is differentiable at `0`: `∇T(0) = 0`.  The entries of `a_ϱ = ∂_ϱ T(0)` satisfy
 `(a_ϱ)_{μν} = (-1)^{[ϱ = λ] + [μ = λ] + [ν = λ]} (a_ϱ)_{μν}` for every `λ`, and the exponent is odd
-for some `λ`.  Balaban supplement, `lem:second-order-vanishing`, proof of (a); the derivatives of
-`ρ_λ` drop out because `T(0) = 0`, and here `ρ_λ` need not be differentiable. -/
+for some `λ` (`eq_zero_of_apply_reflection_mul_eq`).  Balaban supplement,
+`lem:second-order-vanishing`, proof of (a); the derivatives of `ρ_λ` drop out because `T(0) = 0`,
+and here `ρ_λ` need not be differentiable. -/
 theorem IsReflectionCovariant.fderiv_eq_zero
     {ρ : ι → EuclideanSpace ℝ ι → PiLp 2 (fun _ : ι ↦ W) →L[ℂ] PiLp 2 (fun _ : ι ↦ W)}
     (hρ : IsReflectionCovariant T ρ) (hT : DifferentiableAt ℝ T 0) (hT₀ : T 0 = 0) :
@@ -280,44 +336,7 @@ theorem IsReflectionCovariant.fderiv_eq_zero
       simp only [ContinuousLinearMap.mul_def, ContinuousLinearMap.coe_comp, Function.comp_apply,
         FunLike.coe_smul, Pi.smul_apply, h, ContinuousLinearMap.map_smul_of_tower]
     exact tendsto_nhds_unique ((hslope _).mul hρt) (((hρt.mul (hslope v))).congr' hev)
-  -- in terms of the entries `x = (a_ϱ)_{μν} w`
-  refine PiLp.continuousLinearMap_ext fun ϱ c ↦ PiLp.continuousLinearMap_ext fun ν w ↦ ?_
-  ext μ
-  have hentry (l : ι) :
-      A (PiLp.single 2 ϱ (if ϱ = l then -c else c))
-          (PiLp.single 2 ν (if ν = l then -w else w) : PiLp 2 (fun _ : ι ↦ W)) μ =
-        if μ = l then -(A (PiLp.single 2 ϱ c) (PiLp.single 2 ν w : PiLp 2 (fun _ : ι ↦ W)) μ)
-        else A (PiLp.single 2 ϱ c) (PiLp.single 2 ν w : PiLp 2 (fun _ : ι ↦ W)) μ := by
-    have h := congrArg (fun B : PiLp 2 (fun _ : ι ↦ W) →L[ℂ] PiLp 2 (fun _ : ι ↦ W) ↦
-      B (PiLp.single 2 ν w) μ) (key l (PiLp.single 2 ϱ c))
-    simpa [hρ.apply_zero, SignedPerm.linearIsometryEquiv_reflection_single,
-      SignedPerm.linearIsometryEquiv_reflection_apply] using h
-  -- some `λ` gives an odd exponent, hence `x = -x`
-  have hW (y : W) (hy : y = -y) : y = 0 := by
-    have h2 : (2 : ℂ) • y = 0 := by
-      rw [two_smul]
-      nth_rewrite 2 [hy]
-      exact add_neg_cancel y
-    exact (smul_eq_zero.1 h2).resolve_left two_ne_zero
-  rw [zero_apply, zero_apply, PiLp.zero_apply]
-  by_cases hν : ν = μ
-  · subst hν
-    have h := hentry ϱ
-    by_cases hϱ : ϱ = ν
-    · subst hϱ
-      simp only [↓reduceIte, PiLp.single_neg, map_neg, neg_apply, neg_neg] at h
-      exact hW _ h
-    · simp only [↓reduceIte, PiLp.single_neg, map_neg, Ne.symm hϱ, neg_apply,
-        PiLp.neg_apply] at h
-      exact hW _ h.symm
-  · by_cases hϱ : ϱ = μ
-    · subst hϱ
-      have h := hentry ν
-      simp only [Ne.symm hν, ↓reduceIte, PiLp.single_neg, map_neg, PiLp.neg_apply] at h
-      exact hW _ h.symm
-    · have h := hentry μ
-      simp only [hϱ, ↓reduceIte, hν] at h
-      exact hW _ h
+  exact eq_zero_of_apply_reflection_mul_eq fun l v ↦ by simpa only [hρ.apply_zero] using key l v
 
 /-- **Second-order vanishing of a symbol covariant under the reflections**
 (`lem:second-order-vanishing`(a) of the Balaban supplement, in a general form): let `T(p)` be
