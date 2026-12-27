@@ -702,6 +702,8 @@ theorem coreAttachments : True := by
   have _ := @MinimiserConstants.eventually_exists_isBoxPairConstants
   -- the four objects of the box at a pair are holomorphic
   have _ := @CubeTestParams.IsBoxPairDefined.analyticAt_boxPairReference.{0}
+  -- [WL] lem:depth(ii) for the depth of the Core on a tube
+  have _ := @ParameterConstants.TubeSetting.pow_depth_cubeSystem_le
   -- the tests of a stage imply the earlier ones (prop:preparatory-tests, prop:preparatory)
   have _ := @MinimiserConstants.eventually_exists_isPreparatoryConstants
   have _ := @MinimiserConstants.IsPreparatoryConstants.exists_earlierTestsPass
