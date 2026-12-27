@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ConeAveragesCongr
 public import CoreLean.WilsonLoop.Core.FaceSpread
+public import CoreLean.WilsonLoop.Core.MeanDomain
 public import CoreLean.WilsonLoop.Core.UnitAverageTrivial
 public import CoreLean.RelativeAverageLevels
 public import CoreLean.RetainedUnitPairs
@@ -41,6 +42,8 @@ factors at `c_-` and `c_+` vanish on it; hence `Q(V)` and `Q^{pl}(V)` agree on i
 * `CoreLean.RelativeAverage.exists_norm_faceMean_sub_le`: `Q^{pl}(V)𝓛⁰` is within `1/2` of the
   identity for `V = e^{iA'}U` with `U` unitary, with small plaquettes on the two blocks, and `A'`
   a small form of matrices.
+* `CoreLean.RelativeAverage.norm_inverse_faceMean_le_of_norm_sub_le`: then its inverse has norm at
+  most `2`.
 * `CoreLean.RelativeAverage.exists_Qlin_faceLift_eq`: **`Q(V)𝓛Z = Z`** for such a field.
 
 ## Implementation notes
@@ -203,7 +206,7 @@ def faceLift₀ (V : Config N n) (y : Site n) (μ : Fin 4) (h : ℕ) : Mat →�
 def faceMean (V : Config N n) (y : Site n) (μ : Fin 4) (h : ℕ) : Module.End ℂ Mat :=
   (Qpl V y μ h).toLinearMap ∘ₗ faceLift₀ V y μ h
 
-/-- **The lift `𝓛 = 𝓛⁰(Q𝓛⁰)⁻¹`** of a datum on the bond `c = (y, y + L e_μ)` (Core,
+/-- **The lift `𝓛 = 𝓛⁰(Q^{pl}𝓛⁰)⁻¹`** of a datum on the bond `c = (y, y + L e_μ)` (Core,
 `def:chain-fields`), with the inverse `0` where `Q^{pl}(V)𝓛⁰` is not invertible. -/
 def faceLift (V : Config N n) (y : Site n) (μ : Fin 4) (h : ℕ) : Mat →ₗ[ℂ] Form1 N n :=
   faceLift₀ V y μ h ∘ₗ Ring.inverse (faceMean V y μ h)
@@ -308,12 +311,13 @@ theorem faceLift_congr (hn : 4 * h + 2 ≤ n) {V V' : Config N n}
 
 section Gauge
 
-variable {V : Config N n} {u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ}
-  (ht : ∀ x, trans (V.gauge u) y h x = u y * trans V y h x * (u (ofs y (offP h x)))⁻¹)
-include ht
+variable {V : Config N n} {u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ} {ρ : ℝ}
+  (hu : ((u y : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) ∈ unitaryGroup (Fin N) ℂ)
+  (hρ : ρ ≤ 1 / 1024) (hV : ∀ x, MeanDomainAt V y h x ρ)
+include hu hρ hV
 
-omit [NeZero n] in
-/-- `𝓛⁰` is covariant under the gauge transformations for which the transports of the block are. -/
+/-- `𝓛⁰` is covariant under gauge transformations, where the transports of the block of `y` lie in
+the domain of the mean (`trans_gauge_of_meanDomainAt`). -/
 theorem faceLift₀_gauge (Z : Mat) :
     faceLift₀ (V.gauge u) y μ h (Ad (u y) Z) = AdF u (faceLift₀ V y μ h Z) := by
   funext ν z
@@ -322,34 +326,35 @@ theorem faceLift₀_gauge (Z : Mat) :
   rw [map_sum]
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   split_ifs with hz
-  · rw [(Prod.mk.inj hz).2, map_smul, AdL_apply, ht x, ← Ad_mul, ← Ad_mul,
+  · rw [(Prod.mk.inj hz).2, map_smul, AdL_apply,
+      trans_gauge_of_meanDomainAt hu hρ (hV x), ← Ad_mul, ← Ad_mul,
       _root_.mul_inv_rev, _root_.mul_inv_rev, inv_inv, mul_assoc, inv_mul_cancel_right]
   · exact (map_zero (AdL (u z))).symm
 
-/-- **`Q^{pl}(V)𝓛⁰` is covariant** under the gauge transformations for which the transports of the
-block are. -/
+/-- **`Q^{pl}(V)𝓛⁰` is covariant** under gauge transformations, in the setting of
+`faceLift₀_gauge`. -/
 theorem faceMean_gauge (hn : 4 * h + 2 ≤ n) (Z : Mat) :
     faceMean (V.gauge u) y μ h (Ad (u y) Z) = Ad (u y) (faceMean V y μ h Z) := by
   change Qpl (V.gauge u) y μ h _ = Ad (u y) (Qpl V y μ h _)
-  rw [faceLift₀_gauge ht]
+  rw [faceLift₀_gauge hu hρ hV]
   exact Qt_gauge hn V u y μ _
 
-/-- **The lift `𝓛` is covariant** under the gauge transformations for which the transports of the
-block are (Core, `def:chain-fields`: "the construction commutes with gauge transformations"). -/
+/-- **The lift `𝓛` is covariant** under gauge transformations (Core, `def:chain-fields`: "the
+construction commutes with gauge transformations"), in the setting of `faceLift₀_gauge`. -/
 theorem faceLift_gauge (hn : 4 * h + 2 ≤ n) (Z : Mat) :
     faceLift (V.gauge u) y μ h (Ad (u y) Z) = AdF u (faceLift V y μ h Z) := by
   set e : Module.End ℂ Mat := (AdL (u y)).toLinearMap
   have he : IsUnit e := IsUnit.of_mul_eq_one (AdL (u y)⁻¹).toLinearMap
     (LinearMap.ext fun X ↦ by change Ad (u y) (Ad (u y)⁻¹ X) = X; rw [← Ad_mul]; simp)
   have h1 : faceMean (V.gauge u) y μ h * e = e * faceMean V y μ h :=
-    LinearMap.ext fun X ↦ faceMean_gauge ht hn X
+    LinearMap.ext fun X ↦ faceMean_gauge hu hρ hV hn X
   have h2 := congrArg Ring.inverse h1
   rw [Ring.inverse_mul (.inr he), Ring.inverse_mul (.inl he)] at h2
   have h3 : Ring.inverse (faceMean (V.gauge u) y μ h) * e =
       e * Ring.inverse (faceMean V y μ h) := by
     rw [← Ring.mul_inverse_cancel_left e (Ring.inverse (faceMean (V.gauge u) y μ h) * e) he,
       ← mul_assoc (Ring.inverse e), h2, Ring.inverse_mul_cancel_right _ _ he]
-  refine Eq.trans ?_ (faceLift₀_gauge ht _)
+  refine Eq.trans ?_ (faceLift₀_gauge hu hρ hV _)
   exact congrArg _ (congrArg (fun T : Module.End ℂ Mat ↦ T Z) h3)
 
 end Gauge
@@ -541,12 +546,16 @@ theorem exists_norm_faceMean_sub_le (N h : ℕ) : ∃ ε > 0, ∀ {n : ℕ} [NeZ
   have hLh : 4 * (h : ℝ) ≤ 2 * Lr h := by
     have : Lr h = 2 * h + 1 := by simp [Lr]
     linarith
-  refine ⟨1 / (redK N h * (64 * (256 * Lr h) ^ 2)), by positivity,
-    fun {n} _ V₀ A' hn y μ hV₀ hP₀ hA' Z ↦ ?_⟩
+  choose c hc hgood using core_good (N := N) h
+  set ε₀ := 1 / (redK N h * (64 * (256 * Lr h) ^ 2)) with hε₀
+  set ε := min ε₀ (Finset.univ.inf' Finset.univ_nonempty c)
+  have hpos : 0 < ε := lt_min (by positivity) ((Finset.lt_inf'_iff _).2 fun μ _ ↦ hc μ)
+  refine ⟨ε, hpos, fun {n} _ V₀ A' hn y μ hV₀ hP₀ hA' Z ↦ ?_⟩
   classical
-  set ε := 1 / (redK N h * (64 * (256 * Lr h) ^ 2)) with hε
-  have hε0 : 0 ≤ ε := by positivity
+  have hε0 : 0 ≤ ε := hpos.le
+  have hεc : ε ≤ c μ := (min_le_right ε₀ _).trans (Finset.inf'_le c (Finset.mem_univ μ))
   have hε8 : ε ≤ 1 / (8 * redK N h) := by
+    refine (min_le_left _ _).trans ?_
     refine one_div_le_one_div_of_le (by positivity) ?_
     rw [mul_comm 8]
     refine mul_le_mul_of_nonneg_left ?_ (by linarith)
@@ -559,25 +568,14 @@ theorem exists_norm_faceMean_sub_le (N h : ℕ) : ∃ ε > 0, ∀ {n : ℕ} [NeZ
   -- the axial gauge of the two blocks
   obtain ⟨X, hX, -, hag, -, -⟩ := reduce_box_supp hV hn y μ hε0 hε0 le_rfl le_rfl hε8 hP A' hA'
   have hX' : ‖X‖ ≤ 1 / (64 * (256 * Lr h) ^ 2) := by
-    refine hX.trans_eq ?_
-    rw [hε]
+    refine hX.trans ((mul_le_mul_of_nonneg_left (min_le_left _ _) (by linarith)).trans_eq ?_)
+    rw [hε₀]
     field_simp
   have hu := uG_base V hn y
-  have hexp : ∀ x i, ‖expsG (moveC V A') y h x i‖ ≤ 1 / 1024 := fun x i ↦ by
-    have h1 : expsG ((moveC V A').gauge (uG V y h)) y h x i = expsG (moveC V A') y h x i := by
-      simp only [expsG_gauge, hu, Ad_one]
-    have h2 : expsG ((moveC V A').gauge (uG V y h)) y h x = expsG (W2 X 0) y h x :=
-      expsG_local hn2 (fun ν z hz hz' ↦ by
-        rw [hag ν z ⟨.inl hz, .inl hz'⟩]
-        exact congrFun (congrFun (RelativeAverage.moveC_zero (UX X)).symm ν) z) x
-    rw [← h1, h2]
-    refine expsG_W2_le' y h x X 0 ?_ i
-    have := (le_div_iff₀ (by positivity)).1 hX'
-    rw [norm_zero, add_zero]
-    nlinarith [mul_nonneg (norm_nonneg X) hL.le, norm_nonneg X]
-  have e := faceMean_gauge (μ := μ) (u := uG V y h) (fun x ↦
-    trans_gauge (moveC V A') _ y h x (fun Z ↦ by rw [hu, Ad_one]; linarith [norm_nonneg Z])
-      (hexp x)) hn2 Z
+  obtain ⟨hg, -, -, -⟩ := hgood μ V hV hn y ε ε hε0 hε0 hεc hεc hP A' hA'
+  have e := faceMean_gauge (μ := μ) (u := uG V y h) (ρ := 1 / 1024)
+    (by rw [hu, Units.val_one]; exact one_mem _) le_rfl (fun x i ↦ ⟨hg.1 x i,
+      (norm_le_pi_norm _ i).trans ((hg.2 x).le.trans (by norm_num))⟩) hn2 Z
   rw [hu, Ad_one, Ad_one, faceMean_congr hn2 hag] at e
   rw [← e]
   exact norm_faceMean_UX_sub_le hn2 y μ hX' Z
@@ -591,6 +589,18 @@ theorem isUnit_faceMean_of_norm_sub_le {V : Config N n}
   have h1 := hV Z
   rw [hZ, zero_sub, norm_neg] at h1
   exact norm_le_zero_iff.1 (by linarith [norm_nonneg Z])
+
+omit [NeZero n] in
+/-- **`‖(Q^{pl}(V)𝓛⁰)⁻¹‖ ≤ 2`** if `Q^{pl}(V)𝓛⁰` is within `1/2` of the identity, as at the fields
+of `exists_norm_faceMean_sub_le` (Core, `lem:cut-source-size`). -/
+theorem norm_inverse_faceMean_le_of_norm_sub_le {V : Config N n}
+    (hV : ∀ Z, ‖faceMean V y μ h Z - Z‖ ≤ 1 / 2 * ‖Z‖) (Z : Mat) :
+    ‖Ring.inverse (faceMean V y μ h) Z‖ ≤ 2 * ‖Z‖ := by
+  have h1 := hV (Ring.inverse (faceMean V y μ h) Z)
+  rw [show faceMean V y μ h (Ring.inverse (faceMean V y μ h) Z) = Z from
+    congrArg (fun T : Module.End ℂ Mat ↦ T Z)
+      (Ring.mul_inverse_cancel _ (isUnit_faceMean_of_norm_sub_le hV))] at h1
+  linarith [norm_le_norm_add_norm_sub Z (Ring.inverse (faceMean V y μ h) Z)]
 
 /-- **`Q^{pl}(V)𝓛⁰` is invertible for a field with small plaquettes** (Core, `def:chain-fields`),
 for the fields `V = e^{iA'}U` of `exists_norm_faceMean_sub_le`, whose bound `4h + 4 ≤ n` it has. -/
