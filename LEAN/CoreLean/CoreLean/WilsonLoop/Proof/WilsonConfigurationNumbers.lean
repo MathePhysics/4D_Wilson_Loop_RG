@@ -19,8 +19,8 @@ all `Kd` in the range of `lem:support-moved-minimiser`, and all numbers of the b
 
 * `CoreLean.WilsonLoop.MinimiserConstants.eventually_exists_isWilsonMoveConstants`:
   **`lem:wilson-configurations`** in the regime of `thm:minimiser`.
-* `CoreLean.WilsonLoop.MinimiserConstants.eventually_exists_wilsonMoveNumbers`: so there are numbers
-  for which it holds.
+* `eventually_exists_hasSupportMovedMinimiser_isWilsonMoveConstants`, in the same namespace: so
+  there are numbers for which it holds.
 
 ## References
 
@@ -74,8 +74,8 @@ theorem eventually_exists_isWilsonMoveConstants (hr : G.IsLogRadius r) (hG : G.L
 every large block size `M_c` numbers of the box and `C₂₄`, `K_⋄`, `C_m`, `c₀` with which the lemma
 holds for `γ` small.  Where `Kd` is shared with other results, use
 `eventually_exists_isWilsonMoveConstants`. -/
-theorem eventually_exists_wilsonMoveNumbers (hr : G.IsLogRadius r) (hG : G.LieInput)
-    (hL : 28 ≤ L) :
+theorem eventually_exists_hasSupportMovedMinimiser_isWilsonMoveConstants (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (hL : 28 ≤ L) :
     ∀ᶠ K in orbitRegime L hr hG, ∃ Kd : BackgroundFieldNumbers,
       HasSupportMovedMinimiser K hr hG Kd ∧ ∀ᶠ eMc in atTop, ∃ (b : K.BoxConstants hr hG eMc)
         (C₂₄ Kc Cm c₀ : ℝ), 1 ≤ C₂₄ ∧ 1 ≤ Kc ∧ 1 ≤ Cm ∧ 0 < c₀ ∧

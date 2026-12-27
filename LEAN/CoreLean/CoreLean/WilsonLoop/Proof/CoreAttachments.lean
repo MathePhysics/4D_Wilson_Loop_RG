@@ -859,7 +859,7 @@ theorem coreAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_norm_localWilsonFamily_sub_le
   have _ := @AdmissibleConstants.exists_wilsonComplexBound_le
   -- lem:wilson-configurations, whose consumer lem:wilson-tail-complex is not stated yet
-  have _ := @MinimiserConstants.eventually_exists_wilsonMoveNumbers
+  have _ := @MinimiserConstants.eventually_exists_hasSupportMovedMinimiser_isWilsonMoveConstants
   -- the centres of its hypotheses exist
   have _ := @HasSupportMovedMinimiser.exists_isWilsonCentreAt
   have _ := @Label.AreSmallOld.IsWilsonCentreAt.exists_isWilsonPartCentreAt

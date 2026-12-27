@@ -51,10 +51,14 @@ So the bounds are at most the radii `α_{0,i}` and `α_{1,i}` of the system, whi
   Core takes the configuration at `P₀` for it.  So a bound of the change of an action, as in
   `lem:wilson-tail-complex`, reads the plaquettes of the centre.  Their bound `t_X` in the units is
   that of `lem:label-data-real` at the centre: the centre of `c^{(0)}_X` is the minimiser at the
-  real data `𝖵^{(0)}_X` which are formed with the averages of `U` and with `f`
-  (`Label.AreSmallOld.IsLabelCentreAt`), so that
+  real data `𝖵^{(0)}_X` which are formed with the averages of `U`, with `f` and with
+  `ε = r_⋄ = ĝ_n^{1/2}` (`Label.AreSmallOld.IsLabelCentreAt`), so that
   `HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_le` bounds its plaquettes near the old
-  region, from bounds of `U` and `f` only.
+  region, from bounds of `U` and `f` and from this `ε`.  With `ε = r_⋄` the bound has terms
+  `M⁷L^{-N}r_⋄` of the size `ĝ_n^{1/2}`, which are at most a multiple of `b₀`.  So it does not
+  replace the bound with `ε = 2ρ_{0,n}` of `lem:component-hypotheses`(i) where the change of an
+  action has the factor `g_n^{-2}` and no exponentially small factor, as in
+  `prop:wilson-local-complex`.
 
 ## References
 
@@ -200,6 +204,17 @@ theorem eventually_couplingThreshold_le_of_le {A : ℝ} (hA : 0 ≤ A) (p : ℝ)
   exact couplingThreshold_le_couplingThreshold hA (hS.ref_pos (hi.trans hn)) (hS.ref_mono hi hn)
     h₁ h₂
 
+/-- **The radii of the layers are at most those of the order `n`** (Core, `def:admissible`(iv)), for
+`γ` small: `α_{0,i} ≤ α_{0,n}` and `α_{1,i} ≤ α_{1,n}` for `i ≤ n`, by
+`ParameterSystem.IsAdmissible.α₀_eq` and `ParameterSystem.IsAdmissible.α₁_eq`. -/
+theorem eventually_α₀_le_and_α₁_le :
+    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
+      ĝ S.k ≤ γ → ∀ n ≤ S.k, ∀ i ≤ n, S.α₀ i ≤ S.α₀ n ∧ S.α₁ i ≤ S.α₁ n := by
+  filter_upwards [a.eventually_couplingThreshold_le_of_le a.Cα₀_pos.le a.q₀,
+    a.eventually_couplingThreshold_le_of_le a.Cα₁_pos.le a.q₁] with γ h₀ h₁ S ĝ hS hg n hn i hi
+  rw [hS.α₀_eq i (hi.trans hn), hS.α₀_eq n hn, hS.α₁_eq i (hi.trans hn), hS.α₁_eq n hn]
+  exact ⟨h₀ hS hg n hn i hi, h₁ hS hg n hn i hi⟩
+
 end AdmissibleConstants
 
 section Main
@@ -218,11 +233,11 @@ every admissible system with `ĝ_k ≤ γ₀`, for the operation with the consta
 the same gauge field `U`, with the explicit conditions of `def:evaluation-pairs` for the new
 sequence and with bounds in (E1) and (E3) of at most the radii `α_{0,i}` and `α_{1,i}` of the
 layers.
-Let the centres of the body be formed at `U` and at real fields `f` of `X` of size at most `c_f`,
-with data of `c₁` which are regular with a constant `ε_⋆ ≤ c₀`, for example `ε_⋆ = 2a_⋆`, and let
-`c₁` be defined at both pairs.  Then each of the five configurations at `P` is a move of its value
-at `P₀` of the size `C_m b₀` within `(7/4)MR_na_n` of `X`, with `b₀` formed with
-`r_⋄ = ĝ_n^{1/2}`. -/
+Let the centres of the body be formed with `ε = r_⋄ = ĝ_n^{1/2}` at `U` and at real fields `f` of
+`X` of size at most `c_f`, with data of `c₁` which are regular with a constant `ε_⋆ ≤ c₀`, for
+example `ε_⋆ = 2a_⋆`, and let `c₁` be defined at both pairs.  Then each of the five configurations
+at `P` is a move of its value at `P₀` of the size `C_m b₀` within `(7/4)MR_na_n` of `X`, with `b₀`
+formed with `r_⋄`. -/
 def MinimiserConstants.IsWilsonMoveConstants (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (Kd : BackgroundFieldNumbers) (eMc : ℕ) (c₉ B₈ C₂₄ Kc Cm c₀ : ℝ) : Prop :=
   ∀ aStar : ℝ, 0 < aStar → 2 * aStar ≤ c₀ → ∃ cf : ℝ, 0 < cf ∧
@@ -280,25 +295,18 @@ theorem HasSupportMovedMinimiser.exists_isWilsonMoveConstants [ConnectedSpace G.
   refine ⟨c, hc', fun a M ↦ ?_⟩
   obtain ⟨γ₁, hγ₁, hsm⟩ := a.exists_isWilsonPartMoveSmall (L := L) (by omega) M h₁₀ hc' hKc
     (zero_le_one.trans hC₂₄) hδ (zero_le_one.trans Kd.one_le_Cd) c₀ Cτ a.Cα₀ a.q₀ a.Cα₁ a.q₁
-  obtain ⟨γ₂, hγ₂, h₀, h₁⟩ := (eventually_mem_nhdsWithin.and
-    ((a.eventually_couplingThreshold_le_of_le a.Cα₀_pos.le a.q₀).and
-      (a.eventually_couplingThreshold_le_of_le a.Cα₁_pos.le a.q₁))).exists
+  obtain ⟨γ₂, hγ₂, hα⟩ := (eventually_mem_nhdsWithin.and a.eventually_α₀_le_and_α₁_le).exists
   refine ⟨min γ₁ γ₂, lt_min hγ₁ hγ₂, ?_⟩
   intro S ĝ hS' hSM hg hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep Y hY U R f 𝒵 εs hεs hεs₀ h𝒵 hB hA βd Br
     bd q₀ A₀ F₀ hq₀ hbα hbτ βd' Br' bd' q A' F hq hbα' hbτ' H₁ H₂ H₃ H₁' H₂' H₃' hdef₀ hdef
   obtain ⟨hg₁, hg₂⟩ := le_min_iff.1 hg
   have hn := ℓ.ord_le
-  have hα {b : ℕ → ℝ} (h : ∀ i ≤ n, b i ≤ S.α₀ i) (i : ℕ) (hi : i ≤ n) : b i ≤ S.α₀ n := by
-    refine (h i hi).trans ?_
-    rw [hS'.α₀_eq i (hi.trans hn), hS'.α₀_eq n hn]
-    exact h₀ hS' hg₂ n hn i hi
-  have hτ {b : ℕ → ℝ} (h : ∀ i ≤ n, b i ≤ S.α₁ i) (i : ℕ) (hi : i ≤ n) : b i ≤ S.α₁ n := by
-    refine (h i hi).trans ?_
-    rw [hS'.α₁_eq i (hi.trans hn), hS'.α₁_eq n hn]
-    exact h₁ hS' hg₂ n hn i hi
+  replace hα := hα hS' hg₂ n hn
   exact H h𝔫 h𝔱 hPa (hsm hS' h𝔫.L_eq hSM hg₁ P.toOperationParams n hn hdep hεs hεs₀
     (S.α₀_pos n hn).le (hS'.α₀_eq n hn).le (S.α₁_pos n hn).le (hS'.α₁_eq n hn).le) hY h𝒵 hB hA hq₀
-    (hα hbα) (hτ hbτ) hq (hα hbα') (hτ hbτ') hdef₀ hdef
+    (fun i hi ↦ (hbα i hi).trans (hα i hi).1) (fun i hi ↦ (hbτ i hi).trans (hα i hi).2) hq
+    (fun i hi ↦ (hbα' i hi).trans (hα i hi).1) (fun i hi ↦ (hbτ' i hi).trans (hα i hi).2)
+    hdef₀ hdef
 
 end Main
 
