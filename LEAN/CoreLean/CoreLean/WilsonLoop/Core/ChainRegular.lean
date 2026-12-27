@@ -306,9 +306,9 @@ theorem exists_chainHyp_chainOldData {r : ℝ} (hr : G.IsLogRadius r) (hG : G.Li
           (max_le le_rfl (by linarith))
   have houter := AreSmallOld.isRegularData_averages_chainBoxField hρ hM hK ha₂
     hN.two_mul_aStar_le_a₁v hN.L_sq_mul_le hbox
-  obtain ⟨hB₁, hB₁'⟩ := Hout hρ (𝔟 := 𝔫.toBoundaryParams) h𝔫r hL hM hK hS.eq_ofRetained_mean
-    (Kd := Kd) ha hN.two_mul_aStar_le_a₁v hN.B₃_mul_aStar_le (hε₅.trans hCd) hbox
-      (hnear.mono (by linarith))
+  obtain ⟨hB₁, hB₁'⟩ := Hout hρ (𝔟 := 𝔫.toBoundaryParams) h𝔫r hL hM hK
+    hS.transport_eq_ofRetained_mean (Kd := Kd) ha hN.two_mul_aStar_le_a₁v hN.B₃_mul_aStar_le
+      (hε₅.trans hCd) hbox (hnear.mono (by linarith))
   exact ⟨⟨H.isRegularData, hcut, hbox, hnew⟩, {
     newField_eq := HV.newField_eq
     isOfMinimiser := hM

@@ -216,8 +216,9 @@ theorem HasSupportMovedMinimiser.exists_isInGaugeOfBoxes {r : ℝ} {hr : G.IsLog
           (IsSmallOld.boxFactor_ne_zero_of_operationProduct_ne_zero (hΘ X hX))
       testProduct_ne_zero := htest X hX }
   have : Nonempty (BoxPairCentre S.toCubeSystem n G) := ⟨⟨1, 0, 0, 1, 0, 0, 0⟩⟩
-  choose! z hz using fun X (hX : X ∈ ρ.treated) ↦ H₁ (hbox X hX) hL hset.eq_ofRetained_mean hsm
-    (hϑ.trans ((min_le_left _ _).trans (min_le_left _ _))) (R X)
+  choose! z hz using fun X (hX : X ∈ ρ.treated) ↦
+    H₁ (hbox X hX) hL hset.transport_eq_ofRetained_mean hsm
+      (hϑ.trans ((min_le_left _ _).trans (min_le_left _ _))) (R X)
   refine ⟨z, H₂ hcs hρ hL hset hε hz (hϑ.trans ((min_le_left _ _).trans (min_le_right _ _))) ?_ hVt
     hΘ hV⟩
   have := (le_div_iff₀' hC'₀).1 (hϑ.trans (min_le_right _ _))
