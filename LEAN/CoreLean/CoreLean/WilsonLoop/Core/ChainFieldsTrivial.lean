@@ -194,10 +194,7 @@ omit [CompactSpace G.carrier] [NeZero N] H ha hs in
 private theorem glueBoxes_one {W : Finset (C.pi n ℓ.ord_le).Idx → Config N (C.cellNum n)}
     (h : ∀ X ∈ 𝒳, W X = 1) : ℓ.glueBoxes P 𝒳 W 1 = 1 := by
   funext μ y
-  unfold glueBoxes
-  split_ifs with h'
-  · rw [h _ h'.choose_spec.1]
-  · rfl
+  exact Function.piecewiseFamily_eq (fun X hX ↦ by rw [h X hX.1]) fun _ ↦ rfl
 
 /-- **The data `𝖥^Λ[1]` are trivial** (Core `def:chain-fields`). -/
 theorem matchedBoxData_one : ℓ.matchedBoxData P 𝒳 𝔫 R s 𝒵.box 1 = 1 := by
@@ -290,7 +287,8 @@ theorem bodyLabelData_one : h𝒳.bodyLabelData hL 𝔫 R s X 𝒵 (.ofPair 1 0)
   rw [bodyLabelData, PairFrame.pairConfig_ofPair, pairArguments_one H ha hs]
   funext i μ y
   rw [ChainCentre.pairLabelData, Scales.complexAverages_one, gluedLabelData]
-  split_ifs <;> rfl
+  split_ifs
+  exacts [rfl, Function.piecewiseFamily_eq (fun _ _ ↦ rfl) fun _ ↦ rfl]
 
 /-- **The trivial frames are those of the pairs of the chain at the trivial pair** (Core
 `def:chain-fields`). -/

@@ -2965,6 +2965,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TracePi
 public import CoreLean.WilsonLoop.ForMathlib.Logic.Equiv.Fin
 public import CoreLean.WilsonLoop.ForMathlib.Logic.Function.Chain
 public import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
+public import CoreLean.WilsonLoop.ForMathlib.Logic.Function.PiecewiseFamily
 public import CoreLean.WilsonLoop.ForMathlib.Logic.Relation
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.BorelGraph
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.BorelSpace.ContinuousOn

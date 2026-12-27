@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ROperationMean
 public import CoreLean.WilsonLoop.Core.SmallOldLocality
+public import CoreLean.WilsonLoop.ForMathlib.Logic.Function.PiecewiseFamily
 
 /-!
 # The index of a term after an operation
@@ -191,15 +192,14 @@ variable {C : CubeSystem} {n : ℕ} {hn : n ≤ C.k} {A : Type} {a₀ : A} {P : 
   (ℓ : Label C n) (m : Density.OperationMarks A a₀) (𝔥 : C.HistorySlot n hn → A)
   {S : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
 
-open Classical in
 /-- **The index of the term after an operation** (Core, `lem:operation-gluing`) which a term with
 the label `ℓ` and the index `𝔥` and a choice of the orientations and of the sets `𝒳₁ ⊆ 𝒳` give: the
 index `𝔥`, joined at the pairs `(n, □)` with `□` in a component of the set `S` of those which the
 operation may treat with the answers of this component. -/
 def operationIndex (p : ℓ.Orientations S × ℓ.SmallOldChoice P S) (q : C.HistorySlot n hn) : A :=
-  if h : ∃ X ∈ S, (q.1 : ℕ) + 1 = n ∧ q.sites ⊆ (C.pi n hn).unionSites X then
-    m.mark (𝔥 q) (operationAnswers p h.choose)
-  else 𝔥 q
+  Function.piecewiseFamily
+    (fun X q ↦ X ∈ S ∧ (q.1 : ℕ) + 1 = n ∧ q.sites ⊆ (C.pi n hn).unionSites X)
+    (fun X q ↦ m.mark (𝔥 q) (operationAnswers p X)) 𝔥 q
 
 variable {ℓ m 𝔥} {ℓ' : Label C n} {𝔥' : C.HistorySlot n hn → A}
   {S' : Finset (Finset (C.pi n ℓ'.ord_le).Idx)} {p : ℓ.Orientations S × ℓ.SmallOldChoice P S}
@@ -208,7 +208,7 @@ variable {ℓ m 𝔥} {ℓ' : Label C n} {𝔥' : C.HistorySlot n hn → A}
 theorem operationIndex_of_forall_not
     (h : ∀ X ∈ S, (q.1 : ℕ) + 1 = n → ¬ q.sites ⊆ (C.pi n hn).unionSites X) :
     ℓ.operationIndex m 𝔥 p q = 𝔥 q :=
-  dite_eq_right fun ⟨X, hX, hq, hqX⟩ ↦ h X hX hq hqX
+  Function.piecewiseFamily_of_forall_not fun X ⟨hX, hq, hqX⟩ ↦ h X hX hq hqX
 
 section
 
@@ -219,10 +219,10 @@ include hS
 theorem operationIndex_of_mem {X : Finset (C.pi n hn).Idx} (hq : (q.1 : ℕ) + 1 = n)
     (hX : X ∈ S) (hqX : q.sites ⊆ (C.pi n hn).unionSites X) :
     ℓ.operationIndex m 𝔥 p q = m.mark (𝔥 q) (operationAnswers p X) := by
-  have h : ∃ X ∈ S, (q.1 : ℕ) + 1 = n ∧ q.sites ⊆ (C.pi n hn).unionSites X := ⟨X, hX, hq, hqX⟩
   obtain ⟨x, hx⟩ := q.sites_nonempty
-  rw [operationIndex, dite_eq_left h, (mem_smallOldComponents.1 (hS h.choose_spec.1)).eq_of_mem
-    (mem_smallOldComponents.1 (hS hX)) (h.choose_spec.2.2 hx) (hqX hx)]
+  exact Function.piecewiseFamily_of_unique ⟨hX, hq, hqX⟩ fun Y ⟨hY, _, hqY⟩ ↦
+    (mem_smallOldComponents.1 (hS hY)).eq_of_mem (mem_smallOldComponents.1 (hS hX)) (hqY hx)
+      (hqX hx)
 
 /-- Where the new index is trivial, so is the old one. -/
 theorem index_eq_of_operationIndex_eq_trivial (h𝔥 : m.PlainAt 𝔥)

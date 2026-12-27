@@ -110,7 +110,7 @@ theorem gluedLabelData_congr_oldField {α : Type*} {Y₁ : Finset (Site C.size)}
   unfold gluedLabelData
   split_ifs with hb
   · exact h hb.2
-  all_goals rfl
+  · rfl
 
 /-- **The data `𝖵^c[𝐔]` at a bond** read the reference data of the boxes at this bond, if it has an
 end in a box, and otherwise the averages at this bond (Core, `def:chain-pair`(i)). -/

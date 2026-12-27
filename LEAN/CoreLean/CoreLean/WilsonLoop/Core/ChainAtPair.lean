@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.BoxWeightLocality
 public import CoreLean.WilsonLoop.Core.ChainLink
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.ComponentInterior
+public import CoreLean.WilsonLoop.ForMathlib.Logic.Function.PiecewiseFamily
 
 /-!
 # The chain at a pair
@@ -119,8 +120,9 @@ def gluedLabelData {α : Type*} (Y₁ : Finset (Site C.size))
     (VX : Finset (C.pi n ℓ.ord_le).Idx → ∀ i, Fin 4 → Site (C.cellNum i) → α)
     (A : ∀ i, Fin 4 → Site (C.cellNum i) → α) (i : ℕ) (μ : Fin 4) (y : Site (C.cellNum i)) : α :=
   if ∃ hi, (μ, y) ∈ C.bondsMeeting i hi (ℓ.chainNbhd P (ℓ.componentsIn 𝒳 Y₁) 1) then F i μ y
-  else if h : ∃ X ∈ ℓ.componentsIn 𝒳 Y₁, ∃ hi, (μ, y) ∈ C.bondsWithin i hi (ℓ.componentInterior X)
-    then VX h.choose i μ y else A i μ y
+  else Function.piecewiseFamily
+    (fun X b ↦ X ∈ ℓ.componentsIn 𝒳 Y₁ ∧ ∃ hi, b ∈ C.bondsWithin i hi (ℓ.componentInterior X))
+    (fun X b ↦ VX X i b.1 b.2) (fun b ↦ A i b.1 b.2) (μ, y)
 
 variable {ℓ P 𝒳}
 
@@ -147,25 +149,21 @@ theorem AreSmallOld.gluedLabelData_of_mem_componentInterior (h𝒳 : ℓ.AreSmal
     (hF : b ∉ C.bondsMeeting i hi (ℓ.chainNbhd P (ℓ.componentsIn 𝒳 Y₁) 1))
     (hb : b ∈ C.bondsWithin i hi (ℓ.componentInterior X)) :
     ℓ.gluedLabelData P 𝒳 Y₁ F VX A i b.1 b.2 = VX X i b.1 b.2 := by
-  have h : ∃ X ∈ ℓ.componentsIn 𝒳 Y₁, ∃ hi, (b.1, b.2) ∈
-      C.bondsWithin i hi (ℓ.componentInterior X) := ⟨X, hX, hi, hb⟩
-  have he : h.choose = X := by
-    obtain ⟨hc, _, hbc⟩ := h.choose_spec
-    by_contra hne
-    exact disjoint_left.1 ((h𝒳 _ (mem_componentsIn.1 hc).1).disjoint_unionSites
-      (h𝒳 _ (mem_componentsIn.1 hX).1) hne)
-      (componentInterior_subset _ (Scales.mem_bondsWithin.1 hbc).1)
-      (componentInterior_subset _ (Scales.mem_bondsWithin.1 hb).1)
-  rw [gluedLabelData, ite_eq_right fun h' ↦ hF h'.2, dite_eq_left h, he]
+  rw [gluedLabelData, ite_eq_right fun h' ↦ hF h'.2]
+  refine Function.piecewiseFamily_of_unique ⟨hX, hi, hb⟩ fun Y ⟨hY, _, hbY⟩ ↦
+    by_contra fun hne ↦ ?_
+  exact disjoint_left.1 ((h𝒳 _ (mem_componentsIn.1 hY).1).disjoint_unionSites
+    (h𝒳 _ (mem_componentsIn.1 hX).1) hne)
+    (componentInterior_subset _ (Scales.mem_bondsWithin.1 hbY).1)
+    (componentInterior_subset _ (Scales.mem_bondsWithin.1 hb).1)
 
 /-- Off the components the data of the label are the averages. -/
 theorem gluedLabelData_of_notMem
     (hF : b ∉ C.bondsMeeting i hi (ℓ.chainNbhd P (ℓ.componentsIn 𝒳 Y₁) 1))
     (hb : ∀ X ∈ ℓ.componentsIn 𝒳 Y₁, b ∉ C.bondsWithin i hi (ℓ.componentInterior X)) :
     ℓ.gluedLabelData P 𝒳 Y₁ F VX A i b.1 b.2 = A i b.1 b.2 := by
-  rw [gluedLabelData, ite_eq_right fun h' ↦ hF h'.2, dite_eq_right]
-  rintro ⟨X, hX, _, h⟩
-  exact hb X hX h
+  rw [gluedLabelData, ite_eq_right fun h' ↦ hF h'.2]
+  exact Function.piecewiseFamily_of_forall_not fun X ⟨hX, _, h⟩ ↦ hb X hX h
 
 /-- **The data of the label are `t` at a bond**, if the field of the label, the data of the
 component and the averages are, each where the data of the label are given by it (Core,
@@ -190,14 +188,14 @@ theorem map_gluedLabelData {β : Type*} (f : α → β) (μ : Fin 4) (y : Site (
       ℓ.gluedLabelData P 𝒳 Y₁ (fun i μ y ↦ f (F i μ y)) (fun X i μ y ↦ f (VX X i μ y))
         (fun i μ y ↦ f (A i μ y)) i μ y := by
   unfold gluedLabelData
-  split_ifs <;> rfl
+  split_ifs
+  exacts [rfl, Function.map_piecewiseFamily f _ _ _ _]
 
 /-- The data of the label at a bond read the averages at this bond only. -/
 theorem gluedLabelData_congr {A' : ∀ i, Fin 4 → Site (C.cellNum i) → α}
     (h : A i b.1 b.2 = A' i b.1 b.2) :
     ℓ.gluedLabelData P 𝒳 Y₁ F VX A i b.1 b.2 = ℓ.gluedLabelData P 𝒳 Y₁ F VX A' i b.1 b.2 := by
-  unfold gluedLabelData
-  rw [h]
+  simp only [gluedLabelData, Function.piecewiseFamily, h]
 
 end Glued
 

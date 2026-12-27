@@ -9,6 +9,7 @@ public import CoreLean.WilsonLoop.Core.LayerLocality
 public import CoreLean.WilsonLoop.Core.OperationFactorsSupport
 public import CoreLean.WilsonLoop.Core.PlaquetteCells
 public import CoreLean.WilsonLoop.Core.StageCellGauge
+public import CoreLean.WilsonLoop.ForMathlib.Logic.Function.PiecewiseFamily
 
 /-!
 # The data `V''` of the old sequence of the chain
@@ -56,7 +57,6 @@ section Def
 variable (ℓ : Label C n) (P : OperationParams) (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx))
   (hr : G.IsLogRadius r)
 
-open Classical in
 /-- **The data `V''` of the old sequence** (Core, `def:chain-members`, `def:chain-sequences`(i),
 `def:successive-sequences`(ii)), for the data `V` of the label and the treated components `𝒳`: on
 the bonds with an end in a component `X ∈ 𝒳` the data `V^{(N)}` of the last stage in `X`, and `V` on
@@ -64,9 +64,9 @@ the others.  A bond may meet two components; they give the same value
 (`AreSmallOld.chainOldData_of_mem_bondsMeeting`).  It is the `V` of `Label.RChoice.ThirdLinkHyp`,
 whose data `𝖵^{(0)}` is that of the label. -/
 def chainOldData (V : Data G C.toScales) : Data G C.toScales := fun i μ y ↦
-  if h : ∃ X ∈ 𝒳, ∃ hi : i ≤ C.k, (μ, y) ∈ C.bondsMeeting i hi ((C.pi n ℓ.ord_le).unionSites X) then
-    ℓ.stageData P h.choose hr V P.depth i μ y
-  else V i μ y
+  Function.piecewiseFamily (fun X b ↦ X ∈ 𝒳 ∧ ∃ hi : i ≤ C.k,
+      b ∈ C.bondsMeeting i hi ((C.pi n ℓ.ord_le).unionSites X))
+    (fun X b ↦ ℓ.stageData P X hr V P.depth i b.1 b.2) (fun b ↦ V i b.1 b.2) (μ, y)
 
 end Def
 
@@ -153,13 +153,7 @@ theorem AreSmallOld.chainOldData_of_mem_bondsMeeting (h𝒳 : ℓ.AreSmallOld P 
     (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)}
     (hb : b ∈ C.bondsMeeting i hi ((C.pi n ℓ.ord_le).unionSites X)) :
     ℓ.chainOldData P 𝒳 hr V i b.1 b.2 = ℓ.stageData P X hr V P.depth i b.1 b.2 := by
-  classical
-  have h : ∃ Y ∈ 𝒳, ∃ hi : i ≤ C.k,
-      (b.1, b.2) ∈ C.bondsMeeting i hi ((C.pi n ℓ.ord_le).unionSites Y) := ⟨X, hX, hi, hb⟩
-  unfold chainOldData
-  rw [dite_eq_left h]
-  obtain ⟨hY, _, hbY⟩ := h.choose_spec
-  generalize h.choose = Y at hY hbY ⊢
+  refine Function.piecewiseFamily_of_forall_eq (i := X) ⟨hX, hi, hb⟩ fun Y ⟨hY, _, hbY⟩ ↦ ?_
   rcases eq_or_ne Y X with rfl | hne
   · rfl
   have key {Y Z : Finset (C.pi n ℓ.ord_le).Idx} (hY : Y ∈ 𝒳) (hZ : Z ∈ 𝒳) (hne : Y ≠ Z)
@@ -178,12 +172,8 @@ an end in `Ω_i` if it has one in `X \ Ω_i` for some `X ∈ 𝒳`. -/
 theorem chainOldData_eq {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)}
     (h : ∀ X ∈ 𝒳, i ≤ n → b ∈ C.bondsMeeting i hi ((C.pi n ℓ.ord_le).unionSites X \ ℓ.Ω i) →
       b ∈ C.bondsMeeting i hi (ℓ.Ω i)) :
-    ℓ.chainOldData P 𝒳 hr V i b.1 b.2 = V i b.1 b.2 := by
-  classical
-  unfold chainOldData
-  split_ifs with hX
-  · exact stageData_apply_eq _ hi (h _ hX.choose_spec.1)
-  · rfl
+    ℓ.chainOldData P 𝒳 hr V i b.1 b.2 = V i b.1 b.2 :=
+  Function.piecewiseFamily_eq (fun X hX ↦ stageData_apply_eq _ hi (h X hX.1)) fun _ ↦ rfl
 
 /-- **`V''` and the data of the label agree on the bonds of the layers of the label** (Core,
 `def:successive-sequences`(ii): "`V^{(m+1)}` equals `V^{(m)}` on the bonds which belong to both
@@ -199,17 +189,16 @@ theorem chainOldData_of_mem_layerBonds {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × 
 below holds in every gauge, in particular in that of `def:box-fluctuation`(iv). -/
 theorem chainOldData_gauge (u : Site C.size → G.carrier) :
     ℓ.chainOldData P 𝒳 hr (V.gauge u) = (ℓ.chainOldData P 𝒳 hr V).gauge u := by
-  classical
   funext i μ y
   by_cases hi : i ≤ C.k
-  · by_cases h : ∃ X ∈ 𝒳, ∃ hi : i ≤ C.k,
-        (μ, y) ∈ C.bondsMeeting i hi ((C.pi n ℓ.ord_le).unionSites X)
-    · rw [chainOldData, dite_eq_left h, stageData_gauge]
-      exact Data.gauge_apply_congr (b := (μ, y)) hi (by rw [chainOldData, dite_eq_left h]) rfl rfl
-    · rw [chainOldData, dite_eq_right h]
-      exact Data.gauge_apply_congr (b := (μ, y)) hi (by rw [chainOldData, dite_eq_right h]) rfl rfl
-  · rw [Data.gauge_apply_of_not_le _ _ hi, chainOldData, dite_eq_right (by simp [hi]),
-      Data.gauge_apply_of_not_le _ _ hi, chainOldData, dite_eq_right (by simp [hi])]
+  · rw [Data.gauge_apply_of_le _ _ hi]
+    refine Eq.trans ?_ (Function.map_piecewiseFamily (fun g ↦ u ((C.cells i hi).centre y) * g *
+      (u ((C.cells i hi).centre (y + unit _ μ)))⁻¹) _ _ _ _).symm
+    simp only [chainOldData, stageData_gauge, Data.gauge_apply_of_le _ _ hi]
+    rfl
+  · have h (V : Data G C.toScales) : ℓ.chainOldData P 𝒳 hr V i μ y = V i μ y :=
+      Function.piecewiseFamily_of_forall_not fun _ h ↦ hi h.2.fst
+    rw [h, Data.gauge_apply_of_not_le _ _ hi, Data.gauge_apply_of_not_le _ _ hi, h]
 
 /-! ### The regularity -/
 

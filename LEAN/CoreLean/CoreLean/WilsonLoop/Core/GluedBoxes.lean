@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoxWeightLocality
 public import CoreLean.WilsonLoop.Core.ChainMembers
+public import CoreLean.WilsonLoop.ForMathlib.Logic.Function.PiecewiseFamily
 
 /-!
 # The fields of the boxes as one field
@@ -35,27 +36,25 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   {V : Fin 4 → Site (C.cellNum n) → α} {b : Fin 4 × Site (C.cellNum n)}
 
 variable (ℓ P 𝒳 W V) in
-open Classical in
 /-- **Fields of the boxes as one field** (Core, `eq:chain-box-field`): `W X` on the bonds with an
 end in the box of a component `X` of `𝒳`, and `V` on the other bonds.  For small and old components
 a bond has an end in one of the boxes at most (`AreSmallOld.glueBoxes_of_mem`). -/
 def glueBoxes : Fin 4 → Site (C.cellNum n) → α := fun μ y ↦
-  if h : ∃ X ∈ 𝒳, (μ, y) ∈ ℓ.treatedBoxBonds P X then W h.choose μ y else V μ y
+  Function.piecewiseFamily (fun X b ↦ X ∈ 𝒳 ∧ b ∈ ℓ.treatedBoxBonds P X)
+    (fun X b ↦ W X b.1 b.2) (fun b ↦ V b.1 b.2) (μ, y)
 
 /-- On the bonds of the box of a component `X` the field is `W X`. -/
 theorem AreSmallOld.glueBoxes_of_mem (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
     {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳) (hb : b ∈ ℓ.treatedBoxBonds P X) :
-    ℓ.glueBoxes P 𝒳 W V b.1 b.2 = W X b.1 b.2 := by
-  have h : ∃ X ∈ 𝒳, (b.1, b.2) ∈ ℓ.treatedBoxBonds P X := ⟨X, hX, hb⟩
-  have e : h.choose = X := by_contra fun hne ↦ disjoint_left.1
-    ((h𝒳 _ h.choose_spec.1).disjoint_treatedBoxBonds (h𝒳 X hX) hne) h.choose_spec.2 hb
-  rw [glueBoxes, dite_eq_left h, e]
+    ℓ.glueBoxes P 𝒳 W V b.1 b.2 = W X b.1 b.2 :=
+  Function.piecewiseFamily_of_unique ⟨hX, hb⟩ fun Y hY ↦ by_contra fun hne ↦ disjoint_left.1
+    ((h𝒳 Y hY.1).disjoint_treatedBoxBonds (h𝒳 X hX) hne) hY.2 hb
 
 /-- Off the boxes the field is `V`. -/
 theorem glueBoxes_of_notMem
     (hb : b ∉ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P.toOperationParams 𝒳)) :
     ℓ.glueBoxes P 𝒳 W V b.1 b.2 = V b.1 b.2 :=
-  dite_eq_right fun ⟨_, hX, hbX⟩ ↦
+  Function.piecewiseFamily_of_forall_not fun _ ⟨hX, hbX⟩ ↦
     hb (Scales.bondsMeeting_mono (subset_biUnion_of_mem (ℓ.treatedBox P.toOperationParams) hX) hbX)
 
 /-- A bond with an end in the box region has an end in the box of a component. -/

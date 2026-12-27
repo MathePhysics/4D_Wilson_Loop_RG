@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.AveragedData
 public import CoreLean.WilsonLoop.Core.ChainNewLabelBackground
 public import CoreLean.WilsonLoop.Core.ChainOperationField
+public import CoreLean.WilsonLoop.ForMathlib.Logic.Function.PiecewiseFamily
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConstNe
 
 /-!
@@ -60,36 +61,42 @@ variable {ℓ : Label C n} {P : ROperationParams} {ρ : ℓ.RChoice}
   {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {V W : GField G (C.cellNum n)}
   {X Y : Finset (C.pi n ℓ.ord_le).Idx} {b : Fin 4 × Site (C.cellNum n)}
 
-open Classical in
 variable (P ρ R) in
 /-- **The transformation of `V` into the gauges of the trees `G_r` of the boxes of the first class**
 (Core, `def:box-weight`(iii)): `Label.boxGauge` at the points of the box of a component of the first
 class, and `1` at the other points. -/
 def firstBoxGauge (V : GField G (C.cellNum n)) : GaugeTransform G.carrier (C.cellNum n) :=
-  .ofFun fun y ↦ if h : ∃ X ∈ ρ.first, y ∈ ℓ.treatedBoxPoints P X then
-    ℓ.boxGauge P h.choose (R h.choose) V y else 1
+  .ofFun <| Function.piecewiseFamily (fun X y ↦ X ∈ ρ.first ∧ y ∈ ℓ.treatedBoxPoints P X)
+    (fun X y ↦ ℓ.boxGauge P X (R X) V y) 1
+
+theorem firstBoxGauge_eq (y : Site (C.cellNum n)) : ρ.firstBoxGauge P R V y =
+    Function.piecewiseFamily (fun X y ↦ X ∈ ρ.first ∧ y ∈ ℓ.treatedBoxPoints P X)
+      (fun X y ↦ ℓ.boxGauge P X (R X) V y) 1 y :=
+  rfl
 
 /-- At the points of a component of the first class it is the gauge of its box. -/
 theorem firstBoxGauge_apply (hρ : ρ.TreatsSmallOld P.toOperationParams) (hX : X ∈ ρ.first)
     {y : Site (C.cellNum n)}
     (hy : (C.cells n ℓ.ord_le).centre y ∈ (C.pi n ℓ.ord_le).unionSites X) :
     ρ.firstBoxGauge P R V y = ℓ.boxGauge P X (R X) V y := by
-  classical
-  change (if h : ∃ X ∈ ρ.first, y ∈ ℓ.treatedBoxPoints P X then
-    ℓ.boxGauge P h.choose (R h.choose) V y else 1) = _
-  split_ifs with h
-  · obtain ⟨h₁, h₂⟩ := h.choose_spec
-    have : h.choose = X := by
-      by_contra hne
-      have hX' := hρ _ (ρ.first_subset h₁)
-      exact disjoint_left.1 (hX'.disjoint_unionSites (hρ X (ρ.first_subset hX)) hne)
-        (hX'.treatedBox_subset_unionSites (CubeGrid.mem_pointsIn.1 h₂)) hy
-    rw [this]
-  · exact (boxGauge_mem_trivialOff V y fun hy' ↦ h ⟨X, hX, hy'⟩).symm
+  rw [firstBoxGauge_eq]
+  by_cases h : y ∈ ℓ.treatedBoxPoints P X
+  · refine Function.piecewiseFamily_of_unique ⟨hX, h⟩ fun Y hY ↦ by_contra fun hne ↦ ?_
+    have hY' := hρ Y (ρ.first_subset hY.1)
+    exact disjoint_left.1 (hY'.disjoint_unionSites (hρ X (ρ.first_subset hX)) hne)
+      (hY'.treatedBox_subset_unionSites (CubeGrid.mem_pointsIn.1 hY.2)) hy
+  · refine (Function.piecewiseFamily_of_forall_not fun Y hY ↦ ?_).trans
+      (boxGauge_mem_trivialOff V y h).symm
+    have hY' := hρ Y (ρ.first_subset hY.1)
+    refine disjoint_left.1 (hY'.disjoint_unionSites (hρ X (ρ.first_subset hX)) ?_)
+      (hY'.treatedBox_subset_unionSites (CubeGrid.mem_pointsIn.1 hY.2)) hy
+    rintro rfl
+    exact h hY.2
 
 theorem firstBoxGauge_apply_of_notMem {y : Site (C.cellNum n)}
-    (hy : ∀ X ∈ ρ.first, y ∉ ℓ.treatedBoxPoints P X) : ρ.firstBoxGauge P R V y = 1 :=
-  dite_eq_right fun ⟨X, hX, h⟩ ↦ hy X hX h
+    (hy : ∀ X ∈ ρ.first, y ∉ ℓ.treatedBoxPoints P X) : ρ.firstBoxGauge P R V y = 1 := by
+  rw [firstBoxGauge_eq]
+  exact Function.piecewiseFamily_of_forall_not fun X h ↦ hy X h.1 h.2
 
 /-- On the bonds in a component of the first class it acts as the gauge of its box. -/
 theorem firstBoxGauge_smul_of_mem (hρ : ρ.TreatsSmallOld P.toOperationParams) (hX : X ∈ ρ.first)

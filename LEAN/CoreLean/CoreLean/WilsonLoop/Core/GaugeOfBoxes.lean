@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.LabelDataGauge
 public import CoreLean.WilsonLoop.Core.RegularDataLayers
 public import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
+public import CoreLean.WilsonLoop.ForMathlib.Logic.Function.PiecewiseFamily
 
 /-!
 # The gauge of the boxes, in all treated components at once
@@ -385,19 +386,16 @@ theorem exists_gauge_boxes [NeZero N] [CompactSpace G.carrier] {r : ℝ} {L : �
     (hΘ : ∀ X (hX : X ∈ ρ.treated),
       (hρ X hX).operationGaugeProduct hL 𝔫 (R X) s V (Θ X) ≠ 0) :
     ∃ v : Site C.size → G.carrier, RChoice.IsGaugeOfBoxes hρ hL 𝔫 R s z V Θ v := by
-  classical
   choose! w hwc hwΛ hwW hwT hw using fun X (hX : X ∈ ρ.treated) ↦
     hc.exists_gauge_labelData_newBackground hS h𝔱 hκ hκ' (hρ X hX) hL hP hδ (H X hX) (hGz X hX) V
       (Θ X) (hz X hX) (hΘ X hX)
   -- `v = v_X` in `X`
-  let v : Site C.size → G.carrier := fun x ↦
-    if h : ∃ X ∈ ρ.treated, x ∈ (C.pi n ℓ.ord_le).unionSites X then w h.choose x else 1
+  let v : Site C.size → G.carrier := Function.piecewiseFamily
+    (fun X x ↦ X ∈ ρ.treated ∧ x ∈ (C.pi n ℓ.ord_le).unionSites X) w 1
   have hv {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.treated) :
-      ∀ x ∈ (C.pi n ℓ.ord_le).unionSites X, w X x = v x := fun x hx ↦ by
-    have h : ∃ X ∈ ρ.treated, x ∈ (C.pi n ℓ.ord_le).unionSites X := ⟨X, hX, hx⟩
-    have heq : h.choose = X := by_contra fun hne ↦ disjoint_left.1
-      (ρ.disjoint_unionSites h.choose_spec.1 hX hne) h.choose_spec.2 hx
-    simp only [v, dite_eq_left h, heq]
+      ∀ x ∈ (C.pi n ℓ.ord_le).unionSites X, w X x = v x := fun x hx ↦
+    (Function.piecewiseFamily_of_unique ⟨hX, hx⟩ fun Y hY ↦ by_contra fun hne ↦
+      disjoint_left.1 (ρ.disjoint_unionSites hY.1 hX hne) hY.2 hx).symm
   refine ⟨v, {
     eq_one_of_notMem := fun x hx ↦ ?_
     eq_one_of_mem := fun x hx ↦ ?_
@@ -410,7 +408,7 @@ theorem exists_gauge_boxes [NeZero N] [CompactSpace G.carrier] {r : ℝ} {L : �
     · obtain ⟨X, hX, hxX⟩ := h
       exact (hv hX x hxX).symm.trans
         (hwΛ X hX x fun hxΛ ↦ hx (mem_treatedBoxRegion.2 ⟨X, hX, hxΛ⟩))
-    · exact dite_eq_right h
+    · exact Function.piecewiseFamily_of_forall_not (not_exists.1 h)
   · obtain ⟨X, hX, hxW⟩ := mem_chainNbhd.1 hx
     exact (hv hX x ((hρ X hX).oldNbhd_subset_unionSites le_rfl (hρ X hX).oldOrder_lt
       (by norm_num) hxW)).symm.trans (hwW X hX x hxW)
