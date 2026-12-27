@@ -857,6 +857,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @IsRestrictionComparison.exists_isComparisonMove_layerGain
   have _ := @DomainSeq.PathsMeet.of_mem
   have _ := @DomainSeq.PathsMeet.of_neighbours
+  -- the configuration U_{1,2} next to the surface (eq:cut-trivial), and its numbers
+  have _ := @Label.AreSmallOld.exists_chainCutMember_eq_spacingMove_one
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_hasTrivialDataBound
+  have _ := @ComparisonConstants.eventually_layerCondition
   -- def:component-measure: the measure of a treated component, the masses of its factors, its
   -- support, the integral over the disjoint union of the signed permutations, the integrals over
   -- the old fields which are formed with it, its outer variables in the new terms of a step, and
