@@ -7,13 +7,13 @@ public import CoreLean.WilsonLoop.Core.BoxDenominatorExtension
 public import CoreLean.WilsonLoop.Core.BoxGaugeAt
 public import CoreLean.WilsonLoop.Core.BoxGaugeCovariance
 public import CoreLean.WilsonLoop.Core.BoxGeneralLandau
+public import CoreLean.WilsonLoop.Core.BoxOldAction
 public import CoreLean.WilsonLoop.Core.BoxPairCentreExists
 public import CoreLean.WilsonLoop.Core.BoxPairHolomorphic
 public import CoreLean.WilsonLoop.Core.BoxPairLabel
 public import CoreLean.WilsonLoop.Core.BoxPairMatched
 public import CoreLean.WilsonLoop.Core.BoxPairNear
 public import CoreLean.WilsonLoop.Core.BoxPlaquettes
-public import CoreLean.WilsonLoop.Core.BoxShellCount
 public import CoreLean.WilsonLoop.Core.CascadeComponents
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
@@ -112,7 +112,6 @@ public import CoreLean.WilsonLoop.Core.PieceExpansion
 public import CoreLean.WilsonLoop.Core.PieceIdentity
 public import CoreLean.WilsonLoop.Core.PieceLinking
 public import CoreLean.WilsonLoop.Core.PieceSymmetry
-public import CoreLean.WilsonLoop.Core.PlaquetteActionExpansion
 public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
 public import CoreLean.WilsonLoop.Core.PreparatoryTests
 public import CoreLean.WilsonLoop.Core.ROperationMean
@@ -153,6 +152,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailBox
 public import CoreLean.WilsonLoop.Core.WilsonTailRestriction
 public import CoreLean.WilsonLoop.Core.WilsonBasePlaquettes
 public import CoreLean.WilsonLoop.Core.WilsonPartLocality
+public import CoreLean.WilsonLoop.Core.WilsonTerms
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Linkings
 public import CoreLean.WilsonLoop.Proof.BackgroundStopping

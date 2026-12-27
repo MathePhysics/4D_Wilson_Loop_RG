@@ -835,11 +835,20 @@ theorem coreAttachments : True := by
   have _ := @MinimiserConstants.IsFreeDataConstants.exists_firstField_boundary
   -- the steps of the proof of prop:wilson-terms: the expansion of the action of a moved plaquette
   have _ := @norm_plaquetteActionOn_expMul_sub_le
+  -- prop:wilson-terms at a general real field, whose consumer prop:lumped-real is not stated; its
+  -- condition on the block size holds for large block sizes
+  have _ := @HasSupportMovedMinimiser.exists_wilsonTerms
+  have _ := @eventually_summationR1_le_mul_pow
+  have _ := @Label.IsSmallOld.wilsonTerms_split
+  -- the steps of its proof: the expansion of the action at the base
+  have _ := @DomainSeq.IsSupportBackgroundBase.norm_plaquetteActionOn_minimiser_sub_le
   have _ := @norm_fderiv_actionTerm_expMul_le_of_small
   -- the count of the plaquettes of the weight by the layers
   have _ := @DomainSeq.plaqCorners_subset_Ω_plaqMinLayer
   have _ := @Label.IsSmallOld.sum_boxShellActionWeight_mul_le
   have _ := @Label.IsSmallOld.boxActionWeight_eq_add
+  -- the action of the background of the box in the old region
+  have _ := @CubeTestParams.BoxLandauProperty.re_plaquetteActionOn_mem_Icc
   trivial
 
 end CoreLean.WilsonLoop

@@ -21,6 +21,8 @@ the statements which choose thresholds before the sequence is given use them as 
 * `summationC1_pos`, `summationC1_nonneg`: `c₁ > 0` for `αδ > 0`, and `c₁ ≥ 0`.
 * `Summation.ContSeq.r1_anti_of_mul_le`: `r₁(α, δ)` decreases in `αδ` (upstream's `r1_anti`
   states it in `δ` for the sequences of a `SeqDom`).
+* `eventually_summationR1_le_mul_pow`: the condition `r₁(α, δ) ≤ R M_c` on the block size holds for
+  all large block sizes `M_c = L^e`.
 -/
 
 @[expose] public section
@@ -72,6 +74,13 @@ theorem summationR1_anti_of_mul_le {L : ℕ} (hL : 1 ≤ L) {α δ α' δ' : ℝ
     (h : α * δ ≤ α' * δ') : summationR1 L α' δ' ≤ summationR1 L α δ := by
   have := Real.log_nonneg (show (1 : ℝ) ≤ L by exact_mod_cast hL)
   exact max_le_max le_rfl (div_le_div_of_nonneg_left (by positivity) h₀ h)
+
+/-- **The condition of `lem:summation` on the block size** (Core, `eq:summation`): for fixed
+`L ≥ 2`, `α`, `δ` and `R > 0`, `r₁(α, δ) ≤ R M_c` holds for all large `M_c = L^e`. -/
+theorem eventually_summationR1_le_mul_pow {L : ℕ} (hL : 2 ≤ L) (α δ : ℝ) {R : ℝ} (hR : 0 < R) :
+    ∀ᶠ e : ℕ in Filter.atTop, summationR1 L α δ ≤ R * (L : ℝ) ^ e :=
+  ((tendsto_pow_atTop_atTop_of_one_lt (by exact_mod_cast hL)).const_mul_atTop
+    hR).eventually_ge_atTop _
 
 end WilsonLoop
 
