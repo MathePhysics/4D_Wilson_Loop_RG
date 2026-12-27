@@ -946,6 +946,7 @@ public import CoreLean.WilsonLoop.Core.LaplacianSymbolJetBounds
 public import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
 public import CoreLean.WilsonLoop.Core.LastTestsConditions
+public import CoreLean.WilsonLoop.Core.LastTestsSupports
 public import CoreLean.WilsonLoop.Core.LatticeBubble
 public import CoreLean.WilsonLoop.Core.LatticeBubbleLaplacianFactor
 public import CoreLean.WilsonLoop.Core.LatticeBubbleSignedPerm
