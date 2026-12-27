@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BoxDensityThreshold
 public import CoreLean.WilsonLoop.Core.ChainBoxAtTermSmall
 public import CoreLean.WilsonLoop.Core.LabelDataLastStage
 public import CoreLean.WilsonLoop.Core.LabelDataRealExists
@@ -20,6 +21,8 @@ conclusions `Label.IsSmallOld.OperationFactorsEqOne`.
 
 * `CoreLean.WilsonLoop.MinimiserConstants.IsOperationTestsConstants`: the lemma, as a condition on
   its constants.
+* `CoreLean.WilsonLoop.MinimiserConstants.HasOperationTestsThresholds`: it holds for small `a_⋆`,
+  then large `M`, and then small couplings, with a threshold of `M` which does not depend on `a_⋆`.
 
 ## Main statements
 
@@ -85,6 +88,29 @@ def MinimiserConstants.IsOperationTestsConstants (K : MinimiserConstants G r L)
     (A' : (j : ℕ) → Fin 4 × Site (S.cellNum j) → LieSpace 𝔫.cubeTest.hG),
     hX.OperationTestsHold hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) V B (fun j μ y ↦ val (A' j (μ, y))) →
     hX.OperationFactorsEqOne hL 𝔫 (a.cascadeThreshold S.L ĝ) R (c₉ * (S.M : ℝ)⁻¹ ^ 10) V A'
+
+/-- **The lemma for some bound `γ` of the couplings gives it for every smaller one**: `γ` enters
+`def:admissible` only as a bound of the couplings (`ParameterSystem.IsAdmissible.withGamma`), and
+the depth and the thresholds `δ'_i` do not read it. -/
+theorem MinimiserConstants.IsOperationTestsConstants.withGamma {K : MinimiserConstants G r L}
+    {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {c₉ aStar : ℝ} {a : AdmissibleConstants}
+    {β : ℝ} {M : ℕ} {γ₀ : ℝ} (h : K.IsOperationTestsConstants hr hG eMc c₉ aStar a β M γ₀) {γ : ℝ}
+    (hγ : 0 < γ) (hle : γ ≤ a.γ) :
+    K.IsOperationTestsConstants hr hG eMc c₉ aStar (a.withGamma γ hγ) β M γ₀ :=
+  fun S ĝ hadm ↦ h S ĝ (hadm.withGamma a.γ_pos (hadm.ref_k_le_gamma.trans hle))
+
+/-- **There are numbers with which `lem:operation-tests` holds** (Core, `eq:a-star`,
+`sec:constants`), at the numbers `K` of `thm:minimiser`, the block size `M_c = L^{eMc}` and the
+number `c₉` of `prop:free-data`: there are `a₀ > 0` and a bound from below of the block size `M`,
+such that for every larger `M`, every `a_⋆ ≤ a₀`, all constants `a` of `def:admissible` with
+`p₀ ≥ 0` and every `β > 0` the lemma holds for the couplings of at most some `γ₀ > 0`
+(`IsOperationTestsConstants`).  The bound of `M` does not depend on `a_⋆`, `a` and `β`, as the
+construction chooses `M` before them. -/
+def MinimiserConstants.HasOperationTestsThresholds (K : MinimiserConstants G r L)
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (eMc : ℕ) (c₉ : ℝ) : Prop :=
+  ∃ a₀ > (0 : ℝ), ∀ᶠ M : ℕ in atTop, ∀ aStar : ℝ, 0 < aStar → aStar ≤ a₀ →
+    ∀ a : AdmissibleConstants, 0 ≤ a.p₀ → ∀ β : ℝ, 0 < β → ∃ γ₀ > (0 : ℝ),
+      K.IsOperationTestsConstants hr hG eMc c₉ aStar a β M γ₀
 
 /-- **The factors of the stages in the coordinates** (Core, `lem:operation-tests`), at given
 numbers: for numbers `K` and `Kd` of `thm:minimiser` and `lem:support-moved-minimiser` and numbers

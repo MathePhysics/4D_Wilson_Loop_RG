@@ -36,15 +36,16 @@ most some `γ₀ > 0` (`IsStepFactorsConstants`). -/
 theorem eventually_exists_isStepFactorsConstants (hr : G.IsLogRadius r) (hG : G.LieInput)
     (hL : 28 ≤ L) :
     ∀ᶠ K in orbitRegime L hr hG, ∀ᶠ eMc in atTop, Nonempty (K.BoxConstants hr hG eMc) ∧
-      ∀ b : K.BoxConstants hr hG eMc, ∃ a₀ > (0 : ℝ), ∀ aStar : ℝ, 0 < aStar → aStar ≤ a₀ →
-        ∀ a : AdmissibleConstants, 0 ≤ a.p₀ → ∀ β : ℝ, 0 < β → ∀ᶠ M in atTop, ∃ γ₀ > (0 : ℝ),
+      ∀ b : K.BoxConstants hr hG eMc, ∃ a₀ > (0 : ℝ), ∀ᶠ M in atTop, ∀ aStar : ℝ, 0 < aStar →
+        aStar ≤ a₀ → ∀ a : AdmissibleConstants, 0 ≤ a.p₀ → ∀ β : ℝ, 0 < β → ∃ γ₀ > (0 : ℝ),
           K.IsStepFactorsConstants hr hG eMc b.c₉ aStar a β M γ₀ := by
   filter_upwards [eventually_exists_isOperationTestsConstants hr hG hL] with K hK
   filter_upwards [hK] with eMc ⟨hb, h⟩
   refine ⟨hb, fun b ↦ ?_⟩
   obtain ⟨a₀, ha₀, h⟩ := h b
-  refine ⟨a₀, ha₀, fun aStar ha haa a hp₀ β hβ ↦ ?_⟩
-  filter_upwards [h aStar ha haa a hp₀ β hβ] with M ⟨γ₀, hγ₀, h⟩
+  refine ⟨a₀, ha₀, ?_⟩
+  filter_upwards [h] with M h aStar ha haa a hp₀ β hβ
+  obtain ⟨γ₀, hγ₀, h⟩ := h aStar ha haa a hp₀ β hβ
   exact h.exists_isStepFactorsConstants hγ₀
 
 end CoreLean.WilsonLoop.MinimiserConstants
