@@ -27,7 +27,6 @@ public import CoreLean.WilsonLoop.Core.BoxPlaquettes
 public import CoreLean.WilsonLoop.Core.BoxShellActionGradient
 public import CoreLean.WilsonLoop.Core.CascadeComponents
 public import CoreLean.WilsonLoop.Core.CentreComparison
-public import CoreLean.WilsonLoop.Core.CentredMinimiserReal
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
 public import CoreLean.WilsonLoop.Core.ChainCentreArgument
@@ -124,7 +123,6 @@ public import CoreLean.WilsonLoop.Core.HolomorphicRealSlice
 public import CoreLean.WilsonLoop.Core.GaugedMoveCovariance
 public import CoreLean.WilsonLoop.Core.GaugedMoveSequences
 public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
-public import CoreLean.WilsonLoop.Core.LabelConfigRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataBackground
 public import CoreLean.WilsonLoop.Core.LabelDataComplexFamily
@@ -237,6 +235,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailAtCentre
 public import CoreLean.WilsonLoop.Core.WilsonTailAtData
 public import CoreLean.WilsonLoop.Core.WilsonTailAtMinimisers
 public import CoreLean.WilsonLoop.Core.WilsonTailAtNewBackground
+public import CoreLean.WilsonLoop.Core.WilsonTailAtRealPair
 public import CoreLean.WilsonLoop.Core.WilsonTailAtTerm
 public import CoreLean.WilsonLoop.Core.WilsonTailBox
 public import CoreLean.WilsonLoop.Core.WilsonTailCollar

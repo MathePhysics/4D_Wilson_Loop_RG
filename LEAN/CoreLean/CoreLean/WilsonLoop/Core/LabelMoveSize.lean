@@ -15,6 +15,7 @@ label at a complex pair differ from those at the centre.
 ## Main statements
 
 * `CoreLean.WilsonLoop.le_labelMoveSize`: `(1 + C₂₄M⁷)r_⋄ ≤ b₀`.
+* `CoreLean.WilsonLoop.labelMoveSize_mono`: `b₀` increases with `K_⋄`.
 
 ## References
 
@@ -38,5 +39,12 @@ theorem le_labelMoveSize {C : CubeSystem} {P : OperationParams} {Kc C₂₄ rc :
     (hC₂₄ : 0 ≤ C₂₄) (hrc : 0 ≤ rc) :
     (1 + C₂₄ * (C.M : ℝ) ^ 7) * rc ≤ labelMoveSize C P Kc C₂₄ rc :=
   le_mul_of_one_le_left (by positivity) (one_le_pow₀ hKc)
+
+/-- `b₀` increases with `K_⋄ ≥ 0`. -/
+theorem labelMoveSize_mono {C : CubeSystem} {P : OperationParams} {Kc Kc' C₂₄ rc : ℝ}
+    (hKc : 0 ≤ Kc) (h : Kc ≤ Kc') (hC₂₄ : 0 ≤ C₂₄) (hrc : 0 ≤ rc) :
+    labelMoveSize C P Kc C₂₄ rc ≤ labelMoveSize C P Kc' C₂₄ rc := by
+  unfold labelMoveSize
+  gcongr
 
 end CoreLean.WilsonLoop
