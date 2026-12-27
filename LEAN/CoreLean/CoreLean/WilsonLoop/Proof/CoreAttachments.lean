@@ -999,6 +999,8 @@ theorem coreAttachments : True := by
   -- the data of the second configuration as those of a link (prop:second-configuration)
   have _ := @Label.AreSmallOld.IsSecondFrame.exists_secondExponent
   have _ := @Label.AreSmallOld.IsSecondFrame.linkData_eq_transform
+  -- the first configuration in the domain of the second (prop:second-configuration)
+  have _ := @Label.AreSmallOld.IsFirstArgument.isFirstFrame
   trivial
 
 end CoreLean.WilsonLoop

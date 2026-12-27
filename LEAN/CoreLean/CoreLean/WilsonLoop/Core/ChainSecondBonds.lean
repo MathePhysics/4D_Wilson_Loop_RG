@@ -32,6 +32,7 @@ The blocks of a bond which does not have both ends in `𝒵''` lie at a distance
 * `Label.AreSmallOld.mem_bondsWithin_chainReducedRegion_of_lt`,
   `Label.AreSmallOld.notMem_bondsWithin_chainReducedRegion_self`: the ends of the bonds of a layer
   of the outer part of the cut sequence which meet `𝒵''`.
+* `Label.AreSmallOld.mem_newSeqOn_Ω_iff`: in `Y₂` the sequence localised to `Y₃` is the new one.
 * `Label.AreSmallOld.mem_layerBonds_newSeqOn_of_chainOuterSeq`: the bonds which are bonds of the
   first link.
 * `Label.AreSmallOld.notMem_boundarySites_of_dinf_le`,
@@ -185,6 +186,22 @@ theorem notMem_bondsWithin_chainReducedRegion_self {b : Fin 4 × Site (C.cellNum
     fun h' ↦ h𝒳.notMem_chainOldΩ_self_of_mem_chainReducedRegion
       (Scales.mem_bondsWithin.1 h).2 (hsub h')
 
+omit [CompactSpace G.carrier] in
+/-- **In `Y₂` the localisation of the new sequence to `Y₃` does not change the domains** (Core, the
+proof of `prop:second-configuration`: "So on `Y₂^∼` the sequence localised to `Y₃` is the new
+sequence"), and neither does it at the sites within `2a_n` of `Y₂`, for `Y₂^∼ ⊂ Y₃`. -/
+theorem mem_newSeqOn_Ω_iff {Y₂ Y₃ : Finset (Site C.size)}
+    (hY : (C.pi n ℓ.ord_le).enlargeSites 1 Y₂ ⊆ Y₃) {x y : Site C.size} (hy : y ∈ Y₂)
+    (hxy : Blocks.dinf x y ≤ 2 * C.L ^ n) {j : ℕ} :
+    x ∈ (h𝒳.newSeqOn 𝔟 hL Y₃).Ω j ↔ x ∈ (h𝒳.chainNewSeq hL).Ω j := by
+  rcases le_or_gt j n with hj | hj
+  · rw [newSeqOn, DomainSeq.localisedSeq_Ω_of_le hj, mem_inter]
+    exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, CubeSystem.mem_minimalDomain_of_enlargeSites_subset (by omega)
+      𝔟.M₁_le 𝔟.eMc_add_two_le hY hy hxy hj⟩⟩
+  · rw [newSeqOn, DomainSeq.localisedSeq_Ω_of_lt hj, subset_empty.1
+      (((h𝒳.chainNewSeq hL).Ω_anti (Nat.succ_le_of_lt hj)).trans_eq chainNewSeq_Ω_succ)]
+
+
 /-- **The bonds of the second link which are bonds of the first one** (Core, the proof of
 `prop:second-configuration`): a bond in `Y₂ ∩ 𝒴` of a layer `i` of the outer part of the cut
 sequence, with no end in `𝒵''` if `i < n`, is a bond of the same layer of the new sequence localised
@@ -208,19 +225,12 @@ theorem mem_layerBonds_newSeqOn_of_chainOuterSeq {Y₂ Y₃ : Finset (Site C.siz
         (fun h ↦ h𝒳.treatedBoxRegion_subset_chainNewSeq_Ω hL h)
           fun h ↦ h𝒳.treatedBoxRegion_subset_chainNewSeq_Ω hL h, ?_, ?_⟩ <;> simp [hΩ]
     · exact h𝒳.mem_layerBonds_chainNewSeq_of_chainOuterSeq hL 𝔟.M₁_le 𝔟.eMc_add_two_le hb hbΛ
-  -- in `Y₂` the localisation does not change the domains
   refine (DomainSeq.mem_layerBonds_congr fun j x _ hx ↦ ?_).1 hnew
   have hxY : x ∈ Y₂ := by
     have := Scales.mem_bondsWithin.1 hbY
     rcases hx with rfl | rfl
     exacts [this.1, this.2]
-  rcases le_or_gt j n with hj | hj
-  · rw [newSeqOn, DomainSeq.localisedSeq_Ω_of_le hj, mem_inter]
-    refine ⟨fun h ↦ ⟨h, CubeSystem.mem_minimalDomain_of_enlargeSites_subset (by omega) 𝔟.M₁_le
-      𝔟.eMc_add_two_le hY hxY ?_ hj⟩, fun h ↦ h.1⟩
-    simp
-  · rw [newSeqOn, DomainSeq.localisedSeq_Ω_of_lt hj,
-      subset_empty.1 (((h𝒳.chainNewSeq hL).Ω_anti (Nat.succ_le_of_lt hj)).trans_eq hΩ)]
+  exact (mem_newSeqOn_Ω_iff hY hxY (by simp)).symm
 
 /-! ### The bonds next to the surface and the boundary bonds -/
 
