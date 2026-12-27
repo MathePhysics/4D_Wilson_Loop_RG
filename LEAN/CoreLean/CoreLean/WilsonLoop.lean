@@ -1467,6 +1467,7 @@ public import CoreLean.WilsonLoop.Core.LoopWordTransportC
 public import CoreLean.WilsonLoop.Core.LoopsInBox
 public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains
+public import CoreLean.WilsonLoop.Core.LumpedActionBoxCount
 public import CoreLean.WilsonLoop.Core.LumpedActionCentre
 public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrder
 public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrderSum

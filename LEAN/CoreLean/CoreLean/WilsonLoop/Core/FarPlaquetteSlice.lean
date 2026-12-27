@@ -209,22 +209,6 @@ theorem HasSupportMovedMinimiser.exists_norm_actionTerm_pairMinimiser_sub_le
       _ ≤ 5 * (x * C₂) * 1 := by gcongr
       _ ≤ _ := by linarith
 
-/-- The estimate on the real slice for a bound `2q` on the polydisc and `C₀qe^{-x}` at the real
-points (Core, `lem:holomorphic-estimates`(iv), (v)). -/
-theorem rpow_mul_rpow_exp_le {q C₀ x : ℝ} (hq : 0 ≤ q) (hC₀ : 0 ≤ C₀) :
-    (2 * q) ^ (3 / 4 : ℝ) * (C₀ * q * Real.exp (-x)) ^ (1 / 4 : ℝ) ≤
-      (2 + C₀) * q * Real.exp (-(x / 4)) := by
-  have hy : 0 ≤ (2 + C₀) * q := by positivity
-  calc _ ≤ ((2 + C₀) * q) ^ (3 / 4 : ℝ) * ((2 + C₀) * q * Real.exp (-x)) ^ (1 / 4 : ℝ) := by
-        gcongr <;> linarith
-    _ = ((2 + C₀) * q) ^ (3 / 4 : ℝ) * ((2 + C₀) * q) ^ (1 / 4 : ℝ) * Real.exp (-(x / 4)) := by
-        rw [Real.mul_rpow hy (Real.exp_pos _).le, ← Real.exp_mul, mul_assoc]
-        congr 3
-        ring
-    _ = _ := by
-        rw [← Real.rpow_add_of_nonneg hy (by norm_num) (by norm_num)]
-        norm_num
-
 /-- **One far plaquette on the polydisc** (Core, `prop:wilson-local-complex`, Step B, (B0);
 `lem:holomorphic-estimates`(v)): there are `δ > 0`, `C₀ ≥ 0` and `ϱ`, depending on the numbers `K`
 and `Kd` only; for `M_c ≥ ϱ` and the numbers of `prop:free-data`, `prop:box-general` and
@@ -343,22 +327,14 @@ theorem HasSupportMovedMinimiser.exists_norm_actionTerm_pairMinimiser_sub_le_com
       exact (Hbox' (hball h)).1.analyticAt_boxPairConfig (b := (μ, x))
         (W := fun 𝔠' : ℓ.OuterCoordinates P.toOperationParams X hG ↦ 𝔠'.move V)
         (fun b _ ↦ Label.OuterCoordinates.analyticAt_move analyticAt_id V b) hx
-  have hpart (g : Matrix (Fin N) (Fin N) ℂ → selfAdjoint (Matrix (Fin N) (Fin N) ℂ))
-      (hg : ∀ Y, ‖g Y‖ ≤ ‖Y‖) : ‖fun b ↦ g (𝔠 b : Matrix (Fin N) (Fin N) ℂ)‖ ≤ rd / 4 :=
-    (pi_norm_le_iff_of_nonneg (by positivity)).2 fun b ↦
-      (hg _).trans ((norm_le_pi_norm 𝔠 b).trans h𝔠)
-  have key := norm_le_of_real_bonds hrd hdiff (M := 2 * q)
-    (ε := C₀ * q * Real.exp (-(δ * hX.boxHoleDist hL 𝔫 p.1)))
+  have key := norm_le_of_real_bonds_exp hrd hdiff hq₀ hC₀ (x := δ * hX.boxHoleDist hL 𝔫 p.1)
     (fun 𝔠' h ↦ by
       rw [hfe (hball h), two_mul, hq]
       exact (norm_sub_le _ _).trans (add_le_add ((Hbd' (hball h)).2 hp) ((Hbox' (hball h)).2 hp)))
     (fun 𝔠' h hreal ↦ by
       rw [hfe (hball h), hq]
-      exact Hreal h𝔫 h𝔱 hPa hZ₁ hF hsm₁ hδ'.1.1 ((hball h).trans hrdε) hreal hp hfar)
-    (hpart _ realPart.norm_le) (hpart _ imaginaryPart.norm_le)
-  rw [hfe (h𝔠.trans (by linarith))] at key
-  rw [← hq]
-  refine (key.trans (rpow_mul_rpow_exp_le hq₀ hC₀)).trans_eq ?_
-  rw [div_mul_eq_mul_div]
+      exact Hreal h𝔫 h𝔱 hPa hZ₁ hF hsm₁ hδ'.1.1 ((hball h).trans hrdε) hreal hp hfar) h𝔠
+  rw [hfe (h𝔠.trans (by linarith)), hq] at key
+  exact key.trans_eq (by rw [div_mul_eq_mul_div])
 
 end CoreLean.WilsonLoop
