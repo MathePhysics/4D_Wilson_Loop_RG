@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ActionFirstOrder
 public import CoreLean.WilsonLoop.Core.BoxActionCriticalLabel
 public import CoreLean.WilsonLoop.Core.BoxFluctuationAction
 public import CoreLean.WilsonLoop.Core.LastStagePair
@@ -80,13 +81,6 @@ section FirstOrder
 variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
   {hG : G.LieInput} {W : Finset (Site S.size)} {a₀v r B₆ : ℝ} {V₀ : Data G S}
   {U₀ : GField G S.size}
-
-/-- The part `K` of the first order is homogeneous in the rows. -/
-theorem DomainSeq.supportBackgroundDeriv_smul (c : ℂ) (B : LBond D.toSeqDom → Mat) :
-    D.supportBackgroundDeriv hG W V₀ U₀ r B₆ (c • B) =
-      c • D.supportBackgroundDeriv hG W V₀ U₀ r B₆ B := by
-  rw [supportBackgroundDeriv, map_smul]
-  exact (Form1.castₗ (N := N) D.size_eq_N0.symm).map_smul c _
 
 /-- **The part `K` of the first order does not depend on the radius and the bound** of the polydisc
 of the base, at real rows: the background fields agree near `0`
@@ -277,11 +271,9 @@ theorem HasSupportMovedMinimiser.exists_norm_action_expMul_sub_fderiv_le
       ‖plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ ((hX.localMinimiser hL 𝔫 P.depth
             (Data.expMul 𝔫.cubeTest.hG β V)).extend 1).toConfig -
           plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ U.toConfig -
-          fderiv ℂ (fun A ↦ plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) ζ
-            (expMul ((C.spacing 0 : ℝ) : ℂ) A U.toConfig)) 0
-            ((hX.stageLocalSeq hL 𝔫 P.depth).supportBackgroundDeriv 𝔫.cubeTest.hG
-              ((C.pi n ℓ.ord_le).unionSites X) V U (Kd.Cd * ε) Kd.B₆
-              ((hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β))‖ ≤
+          (hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
+            ((C.pi n ℓ.ord_le).unionSites X) V U (Kd.Cd * ε) Kd.B₆ ζ
+            ((hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β)‖ ≤
         C₁ * s ^ 2 * ∑ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X), |ζ p| *
           (C.spacing 0 / C.spacing ((hX.stageLocalSeq hL 𝔫 P.depth).plaqMinLayer p)) ^ 4 := by
   obtain ⟨c₁, Cr, hc₁, hCr, hdata⟩ := exists_isRegularData_expMul hr hG L
@@ -410,16 +402,12 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_sub_le
         𝔫.cubeTest.hG 𝔫.cubeTest.a₀v V₂ (SupportField.restrict _ U₂) →
       ∀ (B' : ∀ i, Fin 4 × Site (C.cellNum i) → Mat) (δ : ℝ), 0 ≤ δ →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, B' i b ∈ G.lie ∧ ‖B' i b‖ ≤ δ) →
-      ‖fderiv ℂ (fun A ↦ plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X)
-            (ℓ.boxShellActionWeight P.toOperationParams X)
-            (expMul ((C.spacing 0 : ℝ) : ℂ) A U₁.toConfig)) 0
-            ((hX.stageLocalSeq hL 𝔫 P.depth).supportBackgroundDeriv 𝔫.cubeTest.hG
-              ((C.pi n ℓ.ord_le).unionSites X) V₁ U₁ (Kd.Cd * ε) Kd.B₆ (hX.boxFieldRows hL 𝔫 B')) -
-          fderiv ℂ (fun A ↦ plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X)
-            (ℓ.boxShellActionWeight P.toOperationParams X)
-            (expMul ((C.spacing 0 : ℝ) : ℂ) A U₂.toConfig)) 0
-            ((hX.stageLocalSeq hL 𝔫 P.depth).supportBackgroundDeriv 𝔫.cubeTest.hG
-              ((C.pi n ℓ.ord_le).unionSites X) V₂ U₂ (Kd.Cd * ε) Kd.B₆ (hX.boxFieldRows hL 𝔫 B'))‖ ≤
+      ‖(hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
+          ((C.pi n ℓ.ord_le).unionSites X) V₁ U₁ (Kd.Cd * ε) Kd.B₆
+          (ℓ.boxShellActionWeight P.toOperationParams X) (hX.boxFieldRows hL 𝔫 B') -
+          (hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
+            ((C.pi n ℓ.ord_le).unionSites X) V₂ U₂ (Kd.Cd * ε) Kd.B₆
+            (ℓ.boxShellActionWeight P.toOperationParams X) (hX.boxFieldRows hL 𝔫 B')‖ ≤
         C₀ * (C.M * C.R (P.oldOrder n + 1)) ^ 4 * P.depth * ε * δ *
           Real.exp (-(Q.δ₂ / 8 * (C.M * C.R (P.oldOrder n)))) := by
   obtain ⟨Cs, cs, hs⟩ := exists_isAxialStraightConstants hr hG
@@ -472,8 +460,8 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_sub_le
   · have h₀ : D.lieRows 𝔫.cubeTest.hG β = (0 : ℂ) • D.lieRows 𝔫.cubeTest.hG β := by
       rw [zero_smul]
       exact norm_le_zero_iff.1 hβn
-    rw [h₀, DomainSeq.supportBackgroundDeriv_smul, DomainSeq.supportBackgroundDeriv_smul,
-      zero_smul, zero_smul, map_zero, map_zero, sub_self, norm_zero, mul_zero, zero_mul]
+    rw [h₀, DomainSeq.actionFirstOrder_smul, DomainSeq.actionFirstOrder_smul, zero_mul, zero_mul,
+      sub_self, norm_zero, mul_zero, zero_mul]
   -- the size of `tB'`
   set s := ε * Real.exp (-(Q.δ₂ / 8 * x)) with hs'
   have hs₁ : 0 < s := by positivity
@@ -495,17 +483,15 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_sub_le
       ‖plaquetteActionOn Z ζ ((hX.localMinimiser hL 𝔫 P.depth
             (Data.expMul 𝔫.cubeTest.hG (t • β) V)).extend 1).toConfig -
           plaquetteActionOn Z ζ U.toConfig -
-          t * fderiv ℂ (fun A ↦ plaquetteActionOn Z ζ
-            (expMul ((C.spacing 0 : ℝ) : ℂ) A U.toConfig)) 0
-            (D.supportBackgroundDeriv 𝔫.cubeTest.hG Z V U (Kd.Cd * ε) Kd.B₆
-              (D.lieRows 𝔫.cubeTest.hG β))‖ ≤ C₁ * s ^ 2 * S := by
+          t * D.actionFirstOrder 𝔫.cubeTest.hG Z V U (Kd.Cd * ε) Kd.B₆ ζ
+            (D.lieRows 𝔫.cubeTest.hG β)‖ ≤ C₁ * s ^ 2 * S := by
     obtain ⟨hreg, hexp⟩ := Hbase C hL 𝔫 h𝔫 n ℓ P X hX ε hε h₁ V U hV hU (t • β) s hs₁ hsε
       fun i b ↦ by
         rw [Pi.smul_apply, Pi.smul_apply, map_smul, norm_smul, Real.norm_of_nonneg ht₀.le, ← htδ]
         exact mul_le_mul_of_nonneg_left (hβδ i b) ht₀.le
     refine ⟨hreg, (hexp ζ).1, ?_⟩
     have := (hexp ζ).2
-    rw [htrows, DomainSeq.supportBackgroundDeriv_smul, map_smul, smul_eq_mul] at this
+    rw [htrows, DomainSeq.actionFirstOrder_smul] at this
     exact this.trans (mul_le_mul_of_nonneg_left (hX.sum_boxShellActionWeight_mul_le hL 𝔫 Z)
       (by positivity))
   obtain ⟨hreg₁, hact₁, hexp₁⟩ := key V₁ U₁ hV₁ hU₁
@@ -524,12 +510,10 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_sub_le
   have hd₁ := hpair hreg₁ hreg₂ fun i hi b hb hbW ↦ by
     rw [Data.expMul_apply, Data.expMul_apply, hV i hi b hb hbW]
   rw [← hact₁, ← hact₂] at hd₀
-  set T₁ := fderiv ℂ (fun A ↦ plaquetteActionOn Z ζ
-    (expMul ((C.spacing 0 : ℝ) : ℂ) A U₁.toConfig)) 0
-    (D.supportBackgroundDeriv 𝔫.cubeTest.hG Z V₁ U₁ (Kd.Cd * ε) Kd.B₆ (D.lieRows 𝔫.cubeTest.hG β))
-  set T₂ := fderiv ℂ (fun A ↦ plaquetteActionOn Z ζ
-    (expMul ((C.spacing 0 : ℝ) : ℂ) A U₂.toConfig)) 0
-    (D.supportBackgroundDeriv 𝔫.cubeTest.hG Z V₂ U₂ (Kd.Cd * ε) Kd.B₆ (D.lieRows 𝔫.cubeTest.hG β))
+  set T₁ := D.actionFirstOrder 𝔫.cubeTest.hG Z V₁ U₁ (Kd.Cd * ε) Kd.B₆ ζ
+    (D.lieRows 𝔫.cubeTest.hG β)
+  set T₂ := D.actionFirstOrder 𝔫.cubeTest.hG Z V₂ U₂ (Kd.Cd * ε) Kd.B₆ ζ
+    (D.lieRows 𝔫.cubeTest.hG β)
   -- the difference quotient
   have hs₂ : s ^ 2 = ε ^ 2 * Real.exp (-(Q.δ₂ / 4 * x)) := by
     rw [hs', mul_pow, ← Real.exp_nat_mul]
@@ -597,17 +581,12 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_reference_sub
       SupportField.restrict _ U₀ = hX.localMinimiser hL 𝔫 P.depth W₀ →
       ∀ (B' : ∀ i, Fin 4 × Site (C.cellNum i) → Mat) (δ : ℝ), 0 ≤ δ →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, B' i b ∈ G.lie ∧ ‖B' i b‖ ≤ δ) →
-      ‖fderiv ℂ (fun A ↦ plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X)
-            (ℓ.boxShellActionWeight P.toOperationParams X)
-            (expMul ((C.spacing 0 : ℝ) : ℂ) A U₀.toConfig)) 0
-            ((hX.stageLocalSeq hL 𝔫 P.depth).supportBackgroundDeriv 𝔫.cubeTest.hG
-              ((C.pi n ℓ.ord_le).unionSites X) W₀ U₀ (Kd.Cd * ε) Kd.B₆ (hX.boxFieldRows hL 𝔫 B')) -
-          fderiv ℂ (fun A ↦ plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X)
-            (ℓ.boxShellActionWeight P.toOperationParams X)
-            (expMul ((C.spacing 0 : ℝ) : ℂ) A U'.toConfig)) 0
-            ((hX.stageLocalSeq hL 𝔫 P.depth).supportBackgroundDeriv 𝔫.cubeTest.hG
-              ((C.pi n ℓ.ord_le).unionSites X) (Data.averages 𝔫.cubeTest.hr U') U' (Kd.Cd * ε)
-              Kd.B₆ (hX.boxFieldRows hL 𝔫 B'))‖ ≤
+      ‖(hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
+          ((C.pi n ℓ.ord_le).unionSites X) W₀ U₀ (Kd.Cd * ε) Kd.B₆
+          (ℓ.boxShellActionWeight P.toOperationParams X) (hX.boxFieldRows hL 𝔫 B') -
+          (hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
+            ((C.pi n ℓ.ord_le).unionSites X) (Data.averages 𝔫.cubeTest.hr U') U' (Kd.Cd * ε)
+            Kd.B₆ (ℓ.boxShellActionWeight P.toOperationParams X) (hX.boxFieldRows hL 𝔫 B')‖ ≤
         C₀ * (C.M * C.R (P.oldOrder n + 1)) ^ 4 * P.depth * ε * δ *
           Real.exp (-(Q.δ₂ / 8 * (C.M * C.R (P.oldOrder n)))) := by
   obtain ⟨ε₀, C₀, hε₀, hC₀, H⟩ := hS.exists_norm_fderiv_boxShellAction_sub_le hMc hQ

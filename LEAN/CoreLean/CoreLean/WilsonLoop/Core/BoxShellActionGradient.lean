@@ -226,10 +226,8 @@ theorem MinimiserConstants.TwoMinimisersComparison.norm_fderiv_boxFieldRows_le
       ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2, ∀ y ∈ hX.boxBondEnds hL,
         D₀ ≤ (hX.stageLocalSeq hL 𝔫 P.depth).siteDist
           (SmallFieldBlocks.bc (hX.stageLocalSeq hL 𝔫 P.depth).toDomSeq z) y) :
-    ‖fderiv ℂ (fun A ↦ plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w
-        (expMul ((C.spacing 0 : ℝ) : ℂ) A U₀.toConfig)) 0
-        ((hX.stageLocalSeq hL 𝔫 P.depth).supportBackgroundDeriv 𝔫.cubeTest.hG
-          ((C.pi n ℓ.ord_le).unionSites X) V₀ U₀ ρ B₆ (hX.boxFieldRows hL 𝔫 B'))‖ ≤
+    ‖(hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
+        ((C.pi n ℓ.ord_le).unionSites X) V₀ U₀ ρ B₆ w (hX.boxFieldRows hL 𝔫 B')‖ ≤
       240 * (L : ℝ) ^ 4 * Q.Cc * summationC1 L (1 / 2) (Q.δ₂ / 2) *
         (2 * P.depth * (100 * (C.L * C.M * C.R (P.oldOrder n + 1)) : ℝ) ^ 4) * β * δ *
           Real.exp (-(Q.δ₂ / 4 * D₀)) := by
@@ -331,12 +329,10 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_le
       ∀ a : ℝ, 2 * ((C.L : ℝ) ^ 2 * (K.B₃ * B₈ * (C.M : ℝ) ^ 6 * ε)) ≤ a → Kd.Cd' * a ≤ K.a₁v →
       ∀ (B' : ∀ i, Fin 4 × Site (C.cellNum i) → Mat) (δ : ℝ), 0 ≤ δ →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, B' i b ∈ G.lie ∧ ‖B' i b‖ ≤ δ) →
-      ‖fderiv ℂ (fun A ↦ plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X)
-          (ℓ.boxShellActionWeight P.toOperationParams X)
-          (expMul ((C.spacing 0 : ℝ) : ℂ) A (F.gauge u).toConfig)) 0
-          ((hX.stageLocalSeq hL 𝔫 P.depth).supportBackgroundDeriv 𝔫.cubeTest.hG
-            ((C.pi n ℓ.ord_le).unionSites X) (Data.averages 𝔫.cubeTest.hr (F.gauge u))
-            (F.gauge u) (Kd.Cd * a) Kd.B₆ (hX.boxFieldRows hL 𝔫 B'))‖ ≤
+      ‖(hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
+          ((C.pi n ℓ.ord_le).unionSites X) (Data.averages 𝔫.cubeTest.hr (F.gauge u)) (F.gauge u)
+          (Kd.Cd * a) Kd.B₆ (ℓ.boxShellActionWeight P.toOperationParams X)
+          (hX.boxFieldRows hL 𝔫 B')‖ ≤
         C₀ * (C.M * C.R (P.oldOrder n + 1)) ^ 4 * P.depth * δ *
           ((C.M : ℝ) ^ 6 * ε * Real.exp (-(3 / 2 * Q.δ₂ * (C.M * C.R n))) +
             b * (C.L : ℝ)⁻¹ ^ (2 * P.depth)) := by
@@ -393,15 +389,13 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_le
   have hρ : 0 < Kd.Cd * a := mul_pos (by linarith [Kd.one_le_Cd]) ha₀
   -- the bound with a weight, for the two weights of `1 - ζ = (1 - ζ_X) + ζ₁`
   set T : (Site C.size × Fin 4 × Fin 4 → ℝ) → ℂ := fun w ↦
-    fderiv ℂ (fun A ↦ plaquetteActionOn Z w
-      (expMul ((C.spacing 0 : ℝ) : ℂ) A (F.gauge u).toConfig)) 0
-      (D.supportBackgroundDeriv 𝔫.cubeTest.hG Z (Data.averages 𝔫.cubeTest.hr (F.gauge u))
-        (F.gauge u) (Kd.Cd * a) Kd.B₆ (hX.boxFieldRows hL 𝔫 B')) with hT
+    D.actionFirstOrder 𝔫.cubeTest.hG Z (Data.averages 𝔫.cubeTest.hr (F.gauge u)) (F.gauge u)
+      (Kd.Cd * a) Kd.B₆ w (hX.boxFieldRows hL 𝔫 B') with hT
   have hsplit : T (ℓ.boxShellActionWeight P.toOperationParams X) =
       T 1 - T (fun p ↦ 1 - ℓ.boxActionWeight X p) -
         T (ℓ.boxOldActionWeight P.toOperationParams X) := by
-    simp only [hT, fderiv_plaquetteActionOn_expMul, ← sum_sub_distrib, ← sub_smul,
-      ← Complex.ofReal_sub, Pi.one_apply]
+    simp only [hT, DomainSeq.actionFirstOrder, fderiv_plaquetteActionOn_expMul, ← sum_sub_distrib,
+      ← sub_smul, ← Complex.ofReal_sub, Pi.one_apply]
     refine sum_congr rfl fun p _ ↦ ?_
     rw [hX.boxActionWeight_eq_add]
     congr 2

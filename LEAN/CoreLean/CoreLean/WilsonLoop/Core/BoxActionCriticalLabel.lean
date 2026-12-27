@@ -166,11 +166,9 @@ theorem HasSupportMovedMinimiser.exists_fderiv_action_boxFieldRows_eq_zero
               ((Data.averages 𝔫.cubeTest.hr (F.gauge u)).toLayer _) ∧
             ∀ B' : ∀ i, Fin 4 × Site (C.cellNum i) → Mat,
               (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, B' i b ∈ G.lie) →
-              fderiv ℂ (fun A ↦ plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) 1
-                  (expMul ((C.spacing 0 : ℝ) : ℂ) A (F.gauge u).toConfig)) 0
-                ((hX.stageLocalSeq hL 𝔫 P.depth).supportBackgroundDeriv 𝔫.cubeTest.hG
-                  ((C.pi n ℓ.ord_le).unionSites X) (Data.averages 𝔫.cubeTest.hr (F.gauge u))
-                  (F.gauge u) (Kd.Cd * a) Kd.B₆ (hX.boxFieldRows hL 𝔫 B')) = 0 := by
+              (hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
+                ((C.pi n ℓ.ord_le).unionSites X) (Data.averages 𝔫.cubeTest.hr (F.gauge u))
+                (F.gauge u) (Kd.Cd * a) Kd.B₆ 1 (hX.boxFieldRows hL 𝔫 B') = 0 := by
   obtain ⟨c₁, hc₁, hA⟩ :=
     CubeTestParams.exists_fderiv_action_supportBackgroundDeriv_eq_zero (N := N) hr L
   obtain ⟨c₂, hc₂, hdef⟩ := DomainSeq.exists_isComplexAxialMinimiserDefined (N := N) hG L

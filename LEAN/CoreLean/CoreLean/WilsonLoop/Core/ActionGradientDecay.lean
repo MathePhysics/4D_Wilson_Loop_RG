@@ -84,9 +84,7 @@ theorem TwoMinimisersComparison.norm_fderiv_plaquetteActionOn_le [ConnectedSpace
     (hd : ∀ p ∈ plaquettesIn Z.sites, w p ≠ 0 → ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2,
       ∀ i (hi : i ≤ S.k), ∀ c ∈ D.layerBonds i hi, c ∈ S₂ i → ∀ y ∈ bondEnds c,
         d p ≤ D.siteDist (SmallFieldBlocks.bc D.toDomSeq z) ((S.cells i hi).centre y)) :
-    ‖fderiv ℂ (fun A ↦ plaquetteActionOn Z.sites w
-        (expMul ((S.spacing 0 : ℝ) : ℂ) A U₀.toConfig)) 0
-        (D.supportBackgroundDeriv hG Z.sites V₀ U₀ ρ B₆ (D.lieRows hG B))‖ ≤
+    ‖D.actionFirstOrder hG Z.sites V₀ U₀ ρ B₆ w (D.lieRows hG B)‖ ≤
       10 * Q.Cc * b * ∑ p ∈ plaquettesIn Z.sites, |w p| * Real.exp (-(Q.δ₂ / 2 * d p)) *
         (S.spacing 0 / S.spacing (D.plaqMinLayer p)) ^ 2 * plaqDev U₀ p := by
   obtain rfl := hD.L_eq
@@ -195,9 +193,7 @@ theorem TwoMinimisersComparison.norm_fderiv_plaquetteActionOn_le_card [Connected
       (plaqDev U₀ p : ℝ) ≤ β * (S.spacing 0 / S.spacing (D.plaqMinLayer p)) ^ 2)
     (hfar : ∀ p ∈ plaquettesIn Z.sites, w p ≠ 0 → ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2, ∀ y ∈ E,
       D₀ ≤ D.siteDist (SmallFieldBlocks.bc D.toDomSeq z) y) :
-    ‖fderiv ℂ (fun A ↦ plaquetteActionOn Z.sites w
-        (expMul ((S.spacing 0 : ℝ) : ℂ) A U₀.toConfig)) 0
-        (D.supportBackgroundDeriv hG Z.sites V₀ U₀ ρ B₆ (D.lieRows hG B))‖ ≤
+    ‖D.actionFirstOrder hG Z.sites V₀ U₀ ρ B₆ w (D.lieRows hG B)‖ ≤
       240 * (L : ℝ) ^ 4 * Q.Cc * summationC1 L (1 / 2) (Q.δ₂ / 2) * #E * β * b *
         Real.exp (-(Q.δ₂ / 4 * D₀)) := by
   obtain rfl := hD.L_eq

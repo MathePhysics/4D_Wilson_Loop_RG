@@ -88,11 +88,9 @@ theorem HasSupportMovedMinimiser.exists_norm_boxShellAction_expansion_le
             ((hX.localMinimiser hL 𝔫 P.depth W).extend 1).toConfig -
           plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X)
             (ℓ.boxShellActionWeight P.toOperationParams X) U₀.toConfig -
-          fderiv ℂ (fun A ↦ plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X)
-            (ℓ.boxShellActionWeight P.toOperationParams X)
-            (expMul ((C.spacing 0 : ℝ) : ℂ) A U₀.toConfig)) 0
-            ((hX.stageLocalSeq hL 𝔫 P.depth).supportBackgroundDeriv 𝔫.cubeTest.hG
-              ((C.pi n ℓ.ord_le).unionSites X) W₀ U₀ (Kd.Cd * ε) Kd.B₆ (hX.boxFieldRows hL 𝔫 B')) -
+          (hX.stageLocalSeq hL 𝔫 P.depth).actionFirstOrder 𝔫.cubeTest.hG
+            ((C.pi n ℓ.ord_le).unionSites X) W₀ U₀ (Kd.Cd * ε) Kd.B₆
+            (ℓ.boxShellActionWeight P.toOperationParams X) (hX.boxFieldRows hL 𝔫 B') -
           ((1 / 2 * ∑ p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X),
             ℓ.boxShellActionWeight P.toOperationParams X p * (C.spacing 0 ^ 2 *
               hs (D1 ((C.spacing 0 : ℝ) : ℂ) U₀.toConfig
@@ -140,7 +138,7 @@ theorem HasSupportMovedMinimiser.exists_norm_boxShellAction_expansion_le
   have hβg (c) : D.lieRows 𝔫.cubeTest.hG β c ∈ G.lie := DomainSeq.lieRows_mem_lie β c
   have hreg : IsRegularData 𝔫.cubeTest.hr D Z (Data.expMul 𝔫.cubeTest.hG β W₀) ε :=
     (hWW₀.isRegularData_iff H.two_mul_L_le H.hasCollar).1 hW
-  rw [hX.localMinimiser_congr hL 𝔫 hWW₀, ← hrows,
+  rw [hX.localMinimiser_congr hL 𝔫 hWW₀, ← hrows, DomainSeq.actionFirstOrder,
     hbase.supportBackgroundDeriv_eq hbase₁ (by positivity) hρ₀ hβg]
   obtain ⟨hrow, hact⟩ := Label.IsSmallOld.plaquetteActionOn_localMinimiser_expMul h𝔫 hεa₁
     hbase₁ hβn (by linarith) hδ₄ hreg (ℓ.boxShellActionWeight P.toOperationParams X)

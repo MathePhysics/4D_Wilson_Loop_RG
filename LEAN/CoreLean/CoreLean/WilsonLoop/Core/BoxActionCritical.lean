@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BackgroundFieldFirstOrder
+public import CoreLean.WilsonLoop.Core.ActionFirstOrder
 public import CoreLean.WilsonLoop.Core.FinerSecondOrder
 public import CoreLean.WilsonLoop.Core.FreeActionStationary
 public import CoreLean.WilsonLoop.Core.WeightedActionGradient
@@ -176,8 +176,7 @@ theorem IsComplexAxialMinimiserDefined.exists_curve {r : ℝ} (hr : G.IsLogRadiu
       (∀ b ∈ bondsIn W, (fun t ↦ ((F t b.1 b.2 * (F 0 b.1 b.2)⁻¹ : G.carrier) : GLN) -
         (1 : Mat)) =O[𝓝 0] fun t ↦ t) ∧
       ∀ w : Site S.size × Fin 4 × Fin 4 → ℝ, ∃ a : ℝ,
-        fderiv ℂ (fun X ↦ plaquetteActionOn W w (expMul ((S.spacing 0 : ℝ) : ℂ) X U₀.toConfig)) 0
-          (D.supportBackgroundDeriv hG W V₀ U₀ ρ B₆ (D.lieRows hG B)) = a ∧
+        D.actionFirstOrder hG W V₀ U₀ ρ B₆ w (D.lieRows hG B) = a ∧
         HasDerivAt (fun t ↦ (plaquetteActionOn W w (F t).toConfig).re) a 0 := by
   have hbase := h.isSupportBackgroundBase
   set β := D.lieRows hG B with hβ
@@ -217,9 +216,7 @@ theorem IsComplexAxialMinimiserDefined.exists_curve {r : ℝ} (hr : G.IsLogRadiu
     refine (hO.congr' ?_ (.of_forall fun t ↦ sub_zero t))
     filter_upwards [hF] with t ht
     rw [Function.comp_apply, Function.comp_apply, hf₀, hfF (ht.1 b hb)]
-  · set T := fderiv ℂ (fun X ↦ plaquetteActionOn W w
-      (expMul ((S.spacing 0 : ℝ) : ℂ) X U₀.toConfig)) 0
-      (D.supportBackgroundDeriv hG W V₀ U₀ ρ B₆ β) with hT
+  · set T := D.actionFirstOrder hG W V₀ U₀ ρ B₆ w β with hT
     have hreal (U : GField G S.size) :
         ((plaquetteActionOn W w U.toConfig).re : ℂ) = plaquetteActionOn W w U.toConfig := by
       refine Complex.ext (Complex.ofReal_re _) ?_
@@ -277,8 +274,7 @@ theorem exists_fderiv_action_supportBackgroundDeriv_eq_zero {r : ℝ} (hr : G.Is
       ∀ {B : (i : ℕ) → Fin 4 × Site (C.cellNum i) → LieSpace P.hG},
       (∀ i (hi : i ≤ C.k), ∀ b ∈ (P.freeSeq n hn Z).layerBonds i hi, b ∈ C.bondsWithin i hi Z →
         b ∉ C.bondsMeeting i hi Λ → b ∈ D.layerBonds i hi ∧ B i b = 0) →
-      fderiv ℂ (fun X ↦ plaquetteActionOn Z 1 (expMul ((C.spacing 0 : ℝ) : ℂ) X U₀.toConfig)) 0
-        (D.supportBackgroundDeriv P.hG Z V₀ U₀ ρ B₆ (D.lieRows P.hG B)) = 0 := by
+      D.actionFirstOrder P.hG Z V₀ U₀ ρ B₆ 1 (D.lieRows P.hG B) = 0 := by
   obtain ⟨c, hc, hstat⟩ := exists_hasDerivAt_action_eq_zero hr L
   refine ⟨c, hc, fun {C} hCL {P} hPr hL hMc hM₁ {𝔱 n hn Z Λ} hR {V} hΦ hV
     {α'} hα'c hα' hreg {e he R} _ {D} hRM hW {V₀ U₀ a₀v ρ B₆} ha₀ ha₀c hρ h {u} hu hU₀ {B} hB ↦ ?_⟩
