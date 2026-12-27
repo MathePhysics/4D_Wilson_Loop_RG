@@ -103,10 +103,11 @@ namespace RelativeAverage
 
 open LatticePaths BlockPaths RegularAverages
 
-/-- **The lines of a block cross its last face once** (Core, `def:average`): if `B` vanishes on the
-bonds of the lines `[x, x + L e_μ]`, `x` in the block `y + [-h, h]⁴`, except where they leave the
-block, then the line sum `TsumL B` is the mean over the `L⁴` points `x` of the values of `B` at the
-bond of the last face on the line through `x`. -/
+/-- **The lines of a block cross its last face once** (Core, `prop:relative-average`(v), for the
+straight average `eq:straight-average` at `𝐔 = 1`): if `B` vanishes on the bonds of the lines
+`[x, x + L e_μ]`, `x` in the block `y + [-h, h]⁴`, except where they leave the block, then the line
+sum `TsumL B` is the mean over the `L⁴` points `x` of the values of `B` at the bond of the last face
+on the line through `x`. -/
 theorem TsumL_eq_of_forall_eq_zero {n : ℕ} [NeZero n] {y : Site n} {μ : Fin 4} {h : ℕ}
     {B : Form1 N n} (hB : ∀ (x : Pts h) (i : ℕ), i < 2 * h + 1 → (x μ : ℕ) + i ≠ 2 * h →
       B μ (ofs y (offP h x) + i • unit n μ) = 0) :
