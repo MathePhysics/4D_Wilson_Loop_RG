@@ -1666,6 +1666,7 @@ public import CoreLean.WilsonLoop.Core.StepLocalisationZero
 public import CoreLean.WilsonLoop.Core.StepLocality
 public import CoreLean.WilsonLoop.Core.StepMeanTransports
 public import CoreLean.WilsonLoop.Core.StepMoment
+public import CoreLean.WilsonLoop.Core.StepMomentContinuity
 public import CoreLean.WilsonLoop.Core.StepMomentDilation
 public import CoreLean.WilsonLoop.Core.StepMomentRate
 public import CoreLean.WilsonLoop.Core.StepMoveField
