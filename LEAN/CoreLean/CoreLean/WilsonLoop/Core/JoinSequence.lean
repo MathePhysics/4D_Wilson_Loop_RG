@@ -27,6 +27,8 @@ block size `M_c` and the separation `27` when the points of `𝖸` near its comp
 
 * `CoreLean.WilsonLoop.DomainSeq.joinSeq_Ω_of_le`, `joinSeq_Ω_of_lt`: `Ω^𝖸_i = Ω_i ∩ Ω_i(𝖸)` for
   `i ≤ i₀`, and `Ω^𝖸_i = Ω_i ∩ 𝖸` for `i > i₀`.
+* `CoreLean.WilsonLoop.DomainSeq.joinSeq_Ω_subset_of_inter_eq`: the domains lie in those of every
+  sequence which agrees with the given one on `𝖸`.
 * `CoreLean.WilsonLoop.DomainSeq.joinSeq_Ω_eq_localisedSeq_Ω`: up to `i₀` the sequence is the
   sequence localised to `𝖸` of the order `i₀`.
 * `CoreLean.WilsonLoop.DomainSeq.mem_joinSeq_Ω_iff_of_mem_minimalDomain`: at the points of
@@ -246,6 +248,27 @@ theorem joinSeq_Ω_subset (i : ℕ) :
 theorem joinSeq_Ω_subset_of_one_le {i : ℕ} (hi : 1 ≤ i) :
     (D.joinSeq eMc M₁ Y i₀ heMc heMc_le hR hi₀ hK).Ω i ⊆ Y :=
   inter_subset_right.trans (minimalDomain_subset (le_min hi hi₀))
+
+/-- **The domains of `Ω^𝖸` lie in those of every sequence which agrees with the given one on `𝖸`**
+(the Core, the proof of `lem:join-plaquettes`: "its domains lie in `𝖸`, where the two given
+sequences agree, and are contained in the domains of both"). -/
+theorem joinSeq_Ω_subset_of_inter_eq {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ}
+    {D' : DomainSeq S e' he' R'} {i : ℕ} (hΩ : D'.Ω i ∩ Y = D.Ω i ∩ Y) :
+    (D.joinSeq eMc M₁ Y i₀ heMc heMc_le hR hi₀ hK).Ω i ⊆ D'.Ω i := by
+  rcases Nat.eq_zero_or_pos i with rfl | hi
+  · rw [D'.Ω_zero]
+    exact subset_univ _
+  · intro x hx
+    have : x ∈ D.Ω i ∩ Y := mem_inter.2 ⟨joinSeq_Ω_subset i hx, joinSeq_Ω_subset_of_one_le hi hx⟩
+    exact (mem_inter.1 (hΩ ▸ this)).1
+
+/-- The first domain of `Ω^𝖸` lies in that `Ω₁(𝖸)` of the minimal sequence of `𝖸` of the order
+`i₀`. -/
+theorem joinSeq_Ω_one_subset_minimalSeq (hi₀k : i₀ ≤ S.k) :
+    (D.joinSeq eMc M₁ Y i₀ heMc heMc_le hR hi₀ hK).Ω 1 ⊆
+      (minimalSeq S eMc M₁ Y heMc i₀ hi₀k).Ω 1 := by
+  rw [joinSeq_Ω_of_le hi₀, minimalSeq_Ω_of_le hi₀]
+  exact inter_subset_right
 
 /-- Up to `i₀`, the sequence `Ω^𝖸` is the sequence localised to `𝖸` of the order `i₀`
 (`def:localised-sequence`; the Core: "for `i < i₀` it is that of the two sequences which are

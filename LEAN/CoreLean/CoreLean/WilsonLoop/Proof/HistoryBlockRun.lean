@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.HistoryBackgroundLayers
 public import CoreLean.WilsonLoop.Core.JoinPlaquettes
 public import CoreLean.WilsonLoop.Core.JoinSequenceData
+public import CoreLean.WilsonLoop.Core.JoinSequenceSupport
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
 public import CoreLean.WilsonLoop.Core.TwoMinimisersComparison
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
@@ -199,7 +200,10 @@ theorem MinimiserConstants.eventually_exists_blockLayerIncrement [ConnectedSpace
   have _ := @DomainSeq.layers_add_collar_le_siteDist
   -- the sequence `Ω^𝖸_i = Ω_i ∩ Ω_{min{i, n}}(𝖸)` on which the two backgrounds are compared
   have _ := @DomainSeq.joinSeq
-  have _ := @DomainSeq.joinCollar_of_forall_notMem
+  have _ := @DomainSeq.joinCollar_of_forall_mem_sdiff
+  -- its domains lie in those of both given sequences, and `𝖸 ∩ W` is a support of it
+  have _ := @DomainSeq.joinSeq_Ω_subset_of_inter_eq
+  have _ := @DomainSeq.Support.joinInter
   -- the data of its layers are those of the given sequence, except on the bonds `S₂`, which lie
   -- near the complement of `𝖸`
   have _ := @DomainSeq.mem_joinSeq_layerBonds_iff
