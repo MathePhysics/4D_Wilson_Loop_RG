@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Core.PlaquetteActionOn
 
 * `CoreLean.WilsonLoop.plaquetteActionOn_add_weight`, `plaquetteActionOn_sub_weight`,
   `plaquetteActionOn_smul_weight`, `plaquetteAction_sum`.
+* `CoreLean.WilsonLoop.plaquetteActionOn_single`: the weight `1` at one plaquette.
 * `CoreLean.WilsonLoop.plaquetteAction_eq_sum_fiber`: the splitting by the layers.
 
 ## References
@@ -43,6 +44,16 @@ theorem plaquetteActionOn_sub_weight :
 theorem plaquetteActionOn_smul_weight (g : ℝ) :
     plaquetteActionOn W (g • ζ) U = g * plaquetteActionOn W ζ U := by
   simp only [plaquetteActionOn, Pi.smul_apply, smul_eq_mul, Complex.ofReal_mul, mul_assoc, mul_sum]
+
+omit W ζ ζ' U in
+/-- The action on a support with the weight `1` of one of its plaquettes is the term of this
+plaquette. -/
+theorem plaquetteActionOn_single {W : Finset (Site m)} {p : Site m × Fin 4 × Fin 4}
+    (hp : p ∈ plaquettesIn W) (U : Config N m) :
+    plaquetteActionOn W (Pi.single p 1) U = actionTerm U p.2.1 p.2.2 p.1 := by
+  rw [plaquetteActionOn, sum_eq_single_of_mem p hp fun q _ hq ↦ by
+    rw [Pi.single_eq_of_ne hq, Complex.ofReal_zero, zero_mul], Pi.single_eq_same,
+    Complex.ofReal_one, one_mul]
 
 omit W ζ ζ' in
 /-- The weighted action of the lattice for a sum of weights. -/

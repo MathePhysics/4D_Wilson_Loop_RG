@@ -364,7 +364,7 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_one_le_real
   rw [hrow] at hexp
   replace hexp := (congrArg norm (congrArg₂ (· - ·) (congrArg₂ (· - ·) hv hv₀)
     (DomainSeq.actionFirstOrder_smul 1 (t : ℂ) _).symm)).trans_le hexp
-  rw [htB]
+  rw [zero_add, smul_eq_mul, htB]
   refine hexp.trans_eq ?_
   rw [hA]
   ring

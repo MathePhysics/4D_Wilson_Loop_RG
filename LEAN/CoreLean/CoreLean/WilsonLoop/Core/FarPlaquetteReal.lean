@@ -44,15 +44,6 @@ namespace CoreLean.WilsonLoop
 
 open RetainedVariational SequenceIndex _root_.CoreLean.GaugeGroup
 
-/-- The action on a support with the weight `1` of one of its plaquettes is the term of this
-plaquette. -/
-theorem plaquetteActionOn_single {N m : ℕ} [NeZero m] {W : Finset (Site m)}
-    {p : Site m × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn W) (U : Config N m) :
-    plaquetteActionOn W (Pi.single p 1) U = actionTerm U p.2.1 p.2.2 p.1 := by
-  rw [plaquetteActionOn, sum_eq_single_of_mem p hp fun q _ hq ↦ by
-    rw [Pi.single_eq_of_ne hq, Complex.ofReal_zero, zero_mul], Pi.single_eq_same,
-    Complex.ofReal_one, one_mul]
-
 /-- The term of a plaquette with its corners in `W` reads a gauge field on `W` only. -/
 theorem actionTerm_extend_restrict {N m : ℕ} [NeZero m] {G : GaugeGroup N} {W : Finset (Site m)}
     {p : Site m × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn W) (B U : GField G m) :

@@ -1,7 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BackgroundFieldFirstOrder
-public import CoreLean.WilsonLoop.Core.PlaquetteActionOn
+public import CoreLean.WilsonLoop.Core.PlaquetteActionOnWeight
+public import CoreLean.WilsonLoop.Core.WeightedActionGradient
 
 /-!
 # The first order of the action in the fluctuation field — `prop:wilson-terms`
@@ -20,6 +21,8 @@ derivative of the action at `U₀` in the direction `K`.
 
 * `CoreLean.WilsonLoop.DomainSeq.supportBackgroundDeriv_smul`,
   `CoreLean.WilsonLoop.DomainSeq.actionFirstOrder_smul`: both are homogeneous in the rows.
+* `CoreLean.WilsonLoop.DomainSeq.actionFirstOrder_eq_sum`: the first order as a sum over the
+  plaquettes.
 
 ## References
 
@@ -65,5 +68,15 @@ theorem DomainSeq.actionFirstOrder_smul (w : Site S.size × Fin 4 × Fin 4 → �
     D.actionFirstOrder hG W V₀ U₀ r B₆ w (c • B) =
       c * D.actionFirstOrder hG W V₀ U₀ r B₆ w B := by
   rw [actionFirstOrder, supportBackgroundDeriv_smul, map_smul, smul_eq_mul, actionFirstOrder]
+
+/-- The first order is the sum of those of the plaquettes. -/
+theorem DomainSeq.actionFirstOrder_eq_sum (w : Site S.size × Fin 4 × Fin 4 → ℝ)
+    (B : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ) :
+    D.actionFirstOrder hG W V₀ U₀ r B₆ w B = ∑ p ∈ plaquettesIn W,
+      (w p : ℂ) * D.actionFirstOrder hG W V₀ U₀ r B₆ (Pi.single p 1) B := by
+  rw [actionFirstOrder, fderiv_plaquetteActionOn_expMul]
+  refine Finset.sum_congr rfl fun p hp ↦ ?_
+  rw [actionFirstOrder, smul_eq_mul]
+  simp only [plaquetteActionOn_single hp]
 
 end CoreLean.WilsonLoop

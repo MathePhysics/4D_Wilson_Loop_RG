@@ -22,7 +22,6 @@ quotient with a step `t` which depends on the plaquette.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.DomainSeq.actionFirstOrder_eq_sum`: the first order as a sum.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_norm_actionFirstOrder_single_le`: one
   plaquette, at one base.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_norm_actionFirstOrder_single_sub_le`: one
@@ -46,29 +45,6 @@ namespace CoreLean.WilsonLoop
 open _root_.CoreLean.GaugeGroup SequenceIndex RetainedVariational
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
-
-/-! ### The first order -/
-
-section FirstOrder
-
-variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
-
-variable {D : DomainSeq S e he R} {hG : G.LieInput} {W : Finset (Site S.size)} {V₀ : Data G S}
-  {U₀ : GField G S.size} {r B₆ : ℝ}
-
-/-- The first order is the sum of those of the plaquettes. -/
-theorem DomainSeq.actionFirstOrder_eq_sum (w : Site S.size × Fin 4 × Fin 4 → ℝ)
-    (B : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ) :
-    D.actionFirstOrder hG W V₀ U₀ r B₆ w B = ∑ p ∈ plaquettesIn W,
-      (w p : ℂ) * D.actionFirstOrder hG W V₀ U₀ r B₆ (Pi.single p 1) B := by
-  rw [actionFirstOrder, fderiv_plaquetteActionOn_expMul]
-  refine sum_congr rfl fun p hp ↦ ?_
-  rw [actionFirstOrder, smul_eq_mul]
-  simp only [plaquetteActionOn_single hp]
-
-end FirstOrder
-
-/-! ### One plaquette -/
 
 variable [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
   {L : ℕ} {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
