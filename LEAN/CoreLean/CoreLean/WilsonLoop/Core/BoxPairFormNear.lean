@@ -100,13 +100,10 @@ theorem DomainSeq.exists_complexAxialForm_one_near [CompactSpace G.carrier] (hG 
           ‖((S.complexAverage i hi (moveC 1 (((S.spacing 0 : ℝ) : ℂ) •
             D.complexAxialForm hG W 1 1 ρ B₆ V)) b.1 b.2 : GLN) : Mat) - 1‖ ≤
               C' * t * (S.spacing i / S.spacing n) := by
-  rcases Nat.eq_zero_or_pos (L / 2) with hL0 | hL0
-  · refine ⟨1, 1, one_pos, le_rfl, fun {S} hS ↦ absurd S.three_le_L ?_⟩
-    omega
   obtain ⟨r₀, hr₀, hr₀', hlog⟩ := exists_layerRows_one_mem_rowPolydiscC G
   obtain ⟨c₁, hc₁, hdef⟩ := exists_isComplexAxialMinimiserDefined (G := G) hG L
   obtain ⟨c₂, C₂, hc₂, hC₂, hnear⟩ := exists_complexAxialMinimiser_near (G := G) hG L
-  obtain ⟨c₃, C₃, hc₃, hC₃, hav⟩ := exists_norm_complexAverage_moveC_one_sub_one_le (G := G) hL0
+  obtain ⟨c₃, C₃, hc₃, hC₃, hav⟩ := exists_norm_complexAverage_moveC_spacing_sub_one_le G hG L
   refine ⟨min r₀ (min c₁ (min c₂ c₃)), C₂ + C₃, by positivity, by linarith, ?_⟩
   intro S hL hmT e he R _ D h2L W hcol a₀v ρ B₆ hbase V δ t hδ₀ hδc hdata hδr hB₆ hδt htc
   simp only [le_min_iff] at hδc htc
@@ -136,20 +133,11 @@ theorem DomainSeq.exists_complexAxialForm_one_near [CompactSpace G.carrier] (hG 
   refine ⟨hA, fun ν μ x hx ↦ ?_, fun i hi hin b hb ↦ ?_⟩
   · have := hbase.sq_mul_norm_Dfw_complexAxialForm_le hrows' hBt (S.spacing_pos n).le (hsp hx) ν μ
     rwa [GField.toConfig_one] at this
-  · have hi₀ := S.spacing_pos i
-    have hn₀ := S.spacing_pos n
-    have hin' : S.spacing i / S.spacing n ≤ 1 := (div_le_one hn₀).2 (S.spacing_monotone hin)
-    have hnorm : S.NormLeOnBlocks hi b
-        (((S.spacing 0 : ℝ) : ℂ) • D.complexAxialForm hG W 1 1 ρ B₆ V)
-          (t * (S.spacing i / S.spacing n)) :=
-      Scales.normLeOnBlocks_spacing_smul_iff.2 fun ν x hx _ ↦ by
-        rw [mul_div_assoc', le_div_iff₀ hn₀]
-        nlinarith [hA ν x (hb hx)]
-    obtain ⟨h₁, h₂⟩ := hav (by have := S.L_eq_two_mul_blockRadius_add_one; omega) hmT
-      ((mul_le_of_le_one_right ht₀ hin').trans ht₃)
-      (fun c _ ↦ (G.lieCSubmodule hG).smul_mem _ (hbase.complexAxialForm_mem_lieC hrows' _ _)) hnorm
+  · obtain ⟨h₁, h₂⟩ := hav hL hmT (hbase.complexAxialForm_mem_lieC hrows') ht₀ ht₃ hi hin
+      fun ν x hx ↦ hA ν x (hb hx)
     refine ⟨h₁, h₂.trans ?_⟩
-    rw [mul_assoc]
+    have := S.spacing_pos i
+    have := S.spacing_pos n
     gcongr
     linarith
 

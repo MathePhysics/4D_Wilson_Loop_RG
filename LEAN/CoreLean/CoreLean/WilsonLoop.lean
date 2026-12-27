@@ -318,6 +318,7 @@ public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.ChainGaugeParameter
 public import CoreLean.WilsonLoop.Core.ChainGauged
 public import CoreLean.WilsonLoop.Core.ChainHalfData
+public import CoreLean.WilsonLoop.Core.ChainHalfDataGauge
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
 public import CoreLean.WilsonLoop.Core.ChainIdentities
 public import CoreLean.WilsonLoop.Core.ChainLabelData
@@ -736,6 +737,7 @@ public import CoreLean.WilsonLoop.Core.FullSeqTranspose
 public import CoreLean.WilsonLoop.Core.FurtherPotentials
 public import CoreLean.WilsonLoop.Core.GaugeActionAE
 public import CoreLean.WilsonLoop.Core.GaugeActionEquiv
+public import CoreLean.WilsonLoop.Core.GaugeAlongChain
 public import CoreLean.WilsonLoop.Core.GaugeDefectForm
 public import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation
 public import CoreLean.WilsonLoop.Core.GaugeFixingAnalytic
