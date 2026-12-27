@@ -123,9 +123,9 @@ variable [NeZero N] [ConnectedSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} 
   {c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ : ℝ}
 
 /-- **The data of the label at a real pair are defined and regular** (Core,
-`lem:label-data-real`(i)).  Let `K`, `Kd` and `Pn` be numbers of `thm:minimiser`,
-`lem:support-moved-minimiser` and `thm:propagators`, and `c₉`, `B₈`, `c₁₀` numbers of
-`prop:free-data` and `prop:box-general`.  There are `a₀ > 0` (the `a_∘` of `eq:a-star`) and `δ > 0`,
+`lem:label-data-real`(i)).  Let `K` and `Kd` be numbers of `thm:minimiser` and
+`lem:support-moved-minimiser`, and `c₉`, `B₈`, `c₁₀` numbers of `prop:free-data` and
+`prop:box-general`.  There are `a₀ > 0` (the `a_∘` of `eq:a-star`) and `δ > 0`,
 and for every `a_⋆ ≤ a₀` numbers `0 < c₁₀' ≤ c₁₀` and `c_X > 0`, which do not depend on `M`, on the
 lattice, on the label or on the fields, with the following property.  Let `X` be small and old, let
 `ε` satisfy `eq:box-general-smallness` with `c₁₀'`, let the fields have the bounds of the lemma
@@ -135,6 +135,10 @@ data `𝖵^{(m)}_X[U]` of every stage are regular on `X` with the constant `2a_�
 
 * **The condition on the size** replaces `t_X ≤ c_X`, which it implies for a suitable `c_X`
   (`labelDataSize`).  It contains the condition `δ'_j ≤ c_sc` of the Core.
+* **The rate** `δ` of `labelDataSize` is `δ₂/8` in the Core, with the rate `δ₂` of
+  `thm:background-field`.  Here some `δ > 0` is claimed, which is slightly weaker: a smaller `δ`
+  makes the condition on the size stronger.  In the use the size is small with the couplings for
+  every fixed `δ`.
 * **The second half of (i)**, `c^{(m)}_X[U] ∈ 𝔘_X(2B₃a_⋆)`, follows from the first, by
   `HistoryTests.MinimiserSetting.realLabelConfig_mem_regularFields`.
 * **The part (ii)**, the bound of the plaquettes of `c^{(m)}_X[U]` away from `W_h^{∼2}`, is not
@@ -143,8 +147,8 @@ data `𝖵^{(m)}_X[U]` of every stage are regular on `X` with the constant `2a_�
 
 `sorry`: statement only. -/
 theorem HasSupportMovedMinimiser.exists_isRegularData_realLabelData (hK : K.IsMinimalOrbit hr hG)
-    (Pn : PropagatorNumbers L K.R₂) (hS : HasSupportMovedMinimiser K hr hG Kd)
-    (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
+    (hS : HasSupportMovedMinimiser K hr hG Kd) (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
+    (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) :
     ∃ a₀ δ : ℝ, 0 < a₀ ∧ 0 < δ ∧ ∀ a : ℝ, 0 < a → a ≤ a₀ → ∃ c₁₀' cX : ℝ, 0 < c₁₀' ∧ c₁₀' ≤ c₁₀ ∧
       0 < cX ∧ ∀ (C : CubeSystem) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G),
@@ -178,8 +182,8 @@ property.  Let `ε` satisfy `eq:box-general-smallness` with `c₁₀''`, and let
 objects of `def:label-data` are defined, and every stage `m` is a move of the stage `m` of the
 centre with the bound `b_m = K_⋄^{N+1-m}(1 + C₂₄M⁷)r_⋄`. -/
 theorem HasSupportMovedMinimiser.exists_labelData_complex_of_isRealFields
-    (hK : K.IsMinimalOrbit hr hG) (Pn : PropagatorNumbers L K.R₂)
-    (hS : HasSupportMovedMinimiser K hr hG Kd) (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
+    (hK : K.IsMinimalOrbit hr hG) (hS : HasSupportMovedMinimiser K hr hG Kd)
+    (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc)
     (hc : K.IsFreeDataConstants hr hG eMc c₉ B₈)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) (hc₁₀' : 0 < c₁₀') (hc₁₄ : 0 < c₁₄)
     (hC₂₄ : 1 ≤ C₂₄) (hbox : K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄) :
@@ -213,7 +217,7 @@ theorem HasSupportMovedMinimiser.exists_labelData_complex_of_isRealFields
                 (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V) Vn) B
                   F.toComplex) A Kd.B₆ Cgm m
               (Kc ^ (P.depth + 1 - m) * ((1 + C₂₄ * (C.M : ℝ) ^ 7) * rc)) := by
-  obtain ⟨a₀, δ, ha₀, hδ, hreal⟩ := hS.exists_isRegularData_realLabelData hK Pn hMc hc hb
+  obtain ⟨a₀, δ, ha₀, hδ, hreal⟩ := hS.exists_isRegularData_realLabelData hK hMc hc hb
   obtain ⟨Kc, Cgm, c₀, hKc, hCgm, hc₀, hcomplex⟩ :=
     hS.exists_labelData_complex hK hMc hc₁₄ hC₂₄ hbox
   have hC₀ : 0 < C₂₄ := zero_lt_one.trans_le hC₂₄
