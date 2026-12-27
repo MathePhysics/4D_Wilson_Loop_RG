@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Cluster.EdgeTreeCount
 public import CoreLean.WilsonLoop.Cluster.Expansion
 public import CoreLean.WilsonLoop.Cluster.HardCoreGas
 public import CoreLean.WilsonLoop.Cluster.LimitGas
+public import CoreLean.WilsonLoop.Cluster.MergeClasses
 public import CoreLean.WilsonLoop.Cluster.Occurrences
 public import CoreLean.WilsonLoop.Cluster.TreeGraph
 public import CoreLean.WilsonLoop.Cluster.Ursell
@@ -3108,6 +3109,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniqueSection
 public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.Finpartition
 public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.FinpartitionOfIndexed
 public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.MergeClasses
+public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.MergeTies
 public import CoreLean.WilsonLoop.ForMathlib.Order.Setoid.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
 public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianPhase
