@@ -103,9 +103,7 @@ structure IsBoxPairDefined (W : Config N (C.cellNum n)) : Prop where
   norm_sub_one_lt : ∀ c : C.outerBonds n hn Z Λ,
     ‖((W c.1.1 c.1.2 * (z.outer c.1.1 c.1.2 : GLN)⁻¹ : GLN) : Mat) - 1‖ < 1
   /-- `B'` has values in `𝔤^c`. -/
-  layerRows_mem : ∀ c : C.outerBonds n hn Z Λ,
-    layerRows (fun b : Fin 4 × Site (C.cellNum n) ↦ W b.1 b.2)
-      (fun b ↦ (z.outer b.1 b.2 : GLN)) c ∈ G.lieC
+  bondRows_mem : ∀ c : C.outerBonds n hn Z Λ, bondRows W z.outer.toConfig c ∈ G.lieC
   /-- `B'` lies in the open polydisc of the function `B(B')`. -/
   norm_rows_lt : ‖P.boxPairRows n hn Z Λ z W‖ < z.outerRadius
   /-- (ii): the gauged move of `U^r_0` is defined at the data of `V^r_Λ[𝐔]`. -/

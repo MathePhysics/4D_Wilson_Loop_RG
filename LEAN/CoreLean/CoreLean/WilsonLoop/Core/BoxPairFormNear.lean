@@ -369,8 +369,8 @@ theorem CubeTestParams.IsBoxPairCentre.isBoxPairDefined {C : CubeSystem} {P : Cu
         rw [hW c, mul_inv_cancel_right]
         exact (norm_expU_I_smul_sub_one_le_two_mul ((hB c).trans (by linarith))).trans_lt
           (by linarith [hB c])
-      layerRows_mem := fun c ↦ by
-        rw [layerRows_eq_of_eq_expU_mul (hB₂ c) (hW c)]
+      bondRows_mem := fun c ↦ by
+        rw [bondRows, layerRows_eq_of_eq_expU_mul (hB₂ c) (hW c)]
         exact (B' c).2
       norm_rows_lt := by
         rw [boxPairRows_of_eq_expU hB₂ hW]

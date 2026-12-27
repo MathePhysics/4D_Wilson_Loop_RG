@@ -22,12 +22,14 @@ layers and proves their basic properties.
 
 * `CoreLean.WilsonLoop.layerRows V V₀`: the rows `(1/i) log(V(c) V₀(c)⁻¹)` of two complex data, for
   any index set of the bonds.
+* `CoreLean.WilsonLoop.bondRows V V₀`: the rows of two configurations at the bonds of a lattice.
 * `CoreLean.WilsonLoop.DomainSeq.dataRows D V V₀`: the rows `(1/i) log(V(c) V₀(c)⁻¹)` on the bonds
   `c` of the layers of `D`, the `layerRows` of the two data on the layers.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.layerRows_eq_of_eq_expU_mul`: the rows of `e^{iB}V₀` against `V₀` are `B`.
+* `CoreLean.WilsonLoop.expU_I_smul_layerRows_mul`: near `1`, `e^{iB}V₀ = V` for the rows `B`.
 * `CoreLean.WilsonLoop.bondLog_swap`: near `1`, the logarithm of the deviation is antisymmetric.
 * `CoreLean.WilsonLoop.DomainSeq.dataRows_apply`, `dataRows_toLBond`: at a bond of a layer they are
   the field `bondLog` of the two data.
@@ -75,6 +77,21 @@ theorem layerRows_eq_of_eq_expU_mul {ι : Type*} {V V₀ : ι → Matˣ} {c : ι
   rw [layerRows, hV, mul_inv_cancel_right, Average.logU, expU_val, LogM_exp (by
     rwa [norm_smul, Complex.norm_I, one_mul]), smul_smul]
   simp
+
+/-- **`e^{iB}V₀ = V` for the rows `B` of `V` against `V₀`** (Core, `lem:logarithm`(i)), at an index
+where the logarithm is defined, `‖V(c)V₀(c)⁻¹ - 1‖ < 1`. -/
+theorem expU_I_smul_layerRows_mul {ι : Type*} {V V₀ : ι → Matˣ} {c : ι}
+    (h : ‖((V c * (V₀ c)⁻¹ : Matˣ) : Mat) - 1‖ < 1) :
+    expU (Complex.I • layerRows V V₀ c) * V₀ c = V c := by
+  rw [← eq_mul_inv_iff_mul_eq]
+  refine Units.ext ?_
+  rw [expU_val, layerRows, smul_smul, mul_neg, Complex.I_mul_I, neg_neg, one_smul, Average.logU,
+    exp_LogM h]
+
+/-- **The rows `(1/i) log(V V₀⁻¹)` of two configurations** at the bonds of a lattice (`layerRows`),
+as the field `B'` of `def:box-fluctuation`(i) and of the text before `def:box-pair` of the Core. -/
+def bondRows {m : ℕ} (V V₀ : Config N m) : Fin 4 × Site m → Mat :=
+  layerRows (fun b ↦ V b.1 b.2) fun b ↦ V₀ b.1 b.2
 
 /-- **The logarithm of the deviation is antisymmetric near `1`** (Core, `lem:logarithm`(i)): if
 `V(b)W(b)⁻¹` lies in the ball of radius `r_G` about `1`, then
@@ -165,17 +182,12 @@ theorem norm_dataRows_le {c : LBond D.toSeqDom}
 
 /-- **Near `1` the data are the moved data at their rows** (Core, `thm:background-field`,
 `lem:chart`(iv)): if `‖V(c)V₀(c)⁻¹ - 1‖ < 1`, then `e^{iB(c)}V₀(c) = V(c)` for `B = dataRows V V₀`
-(`exp_LogM`). -/
+(`expU_I_smul_layerRows_mul`). -/
 theorem retainedBackgroundMovedData_dataRows {c : LBond D.toSeqDom}
     (hc : ‖((V.toLayer D c * (V₀.toLayer D c)⁻¹ : Matˣ) : Mat) - 1‖ < 1) :
     RetainedVariational.retainedBackgroundMovedData (V₀.toLayer D) (D.dataRows V V₀) c =
-      V.toLayer D c := by
-  have hI : Complex.I • (-Complex.I) • Average.logU (V.toLayer D c * (V₀.toLayer D c)⁻¹) =
-      Average.logU (V.toLayer D c * (V₀.toLayer D c)⁻¹) := by
-    rw [smul_smul, mul_neg, Complex.I_mul_I, neg_neg, one_smul]
-  ext1
-  rw [RetainedVariational.retainedBackgroundMovedData, Units.val_mul, dataRows, layerRows, hI,
-    expU_val, Average.logU, exp_LogM hc, ← Units.val_mul, inv_mul_cancel_right]
+      V.toLayer D c :=
+  expU_I_smul_layerRows_mul hc
 
 end DomainSeq
 

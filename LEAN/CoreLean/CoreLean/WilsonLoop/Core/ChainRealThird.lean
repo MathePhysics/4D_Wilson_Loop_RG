@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ChainReal
-public import CoreLean.WilsonLoop.Core.LabelDataAtNewBackground
+public import CoreLean.WilsonLoop.Core.LabelDataNewBackground
 public import CoreLean.WilsonLoop.Core.LinkExtension
 public import CoreLean.WilsonLoop.Core.ThirdConfigDomains
 public import CoreLean.WilsonLoop.Core.ThirdLinkGauged
@@ -17,11 +17,6 @@ sequence of the label: on the outer bonds of `Y₁`, which do not meet `𝒲₂`
 `𝖵^{(0)}[U_n]` is the data of the label, by `lem:label-data-background`, and elsewhere it consists
 of the averages of `U_n`, which are the data of the label there, the two labels agreeing outside
 `𝒵`."
-
-## Main definitions
-
-* `CoreLean.WilsonLoop.Label.IsSmallOld.LabelDataHyp`: the hypotheses on the fields of the term in a
-  component, those of `lem:label-data-background`, at the new background.
 
 ## Main statements
 
@@ -46,9 +41,13 @@ of the averages of `U_n`, which are the data of the label there, the two labels 
 * **The domains.**  The Core has `Y₁^∼ ⊂ Y₂`.  Here `Y₁ ⊆ Y₂` is enough: the blocks of the outer
   bonds lie in `Y₁`, in `W⁺` and outside `𝒲₃` (`Core/ThirdConfigDomains.lean`), and the gauged move
   is local on unions of blocks.
-* **The gauge of the field `V^{(N)}`** (`boxTree_eq` of `LabelDataHyp`) is not named in the
-  proposition; `lem:third-exists` assumes it: "the field `F` in the gauge of
-  Definition `def:box-fluctuation`(iv)".
+* **The data of a component.**  `LabelDataHyp` asks that `B'` of `def:label-data`(i) is defined at
+  the pair of `U_n`.  This is weaker than the gauge of `def:box-fluctuation`(iv), which
+  `lem:third-exists` assumes ("the field `F` in the gauge of Definition
+  `def:box-fluctuation`(iv)"), and is given by it through `Π^Θ_X ≠ 0`
+  (`Label.IsSmallOld.norm_bondRows_boxPairReferenceAt_lt`).  In another gauge it can fail.  Neither
+  `prop:chain-real` nor `lem:label-data-background` names a gauge, but `prop:chain-regular`, which
+  gives the hypotheses of the first, takes the fields of the term in this one (its proof).
 
 ## References
 
@@ -79,64 +78,21 @@ section Component
 
 variable [NeZero N] {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
 
-/-- **The fields of the term in a component at the new background** (Core, `prop:chain-real` with
-`lem:label-data-background`): the hypotheses on a treated component `X` under which its data of the
-label at the pair of `U_n` are those of the label.  Here `V₀` are the data of the label, `V''` those
-of the term, `V_n` is the field after the operation, `U` a gauge field which continues the new
-background, `F` the field of the label on the bonds with an end in `W_h^{∼1}`, `A` the fields of the
-operations, and `Z` the centre of the recursion of `def:label-data` for the data `𝖵^{(0)}_X[U_n]` at
-the pair. -/
-structure IsSmallOld.LabelDataHyp (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
-    (𝔫 : StageNumbers C G) (R : SignedPerm (Fin 4)) (s : ℝ) (z : BoxPairCentre C n G) (B₃ : ℝ)
-    (V₀ V'' : Data G C.toScales) (Vn : GField G (C.cellNum n)) (U : GField G C.size)
-    (F : Data G C.toScales) (A : (j : ℕ) → Form1 N (C.cellNum j))
-    (Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG) : Prop where
-  /-- The centre of the box at the pair (before `def:box-pair`). -/
-  isBoxPairCentre : ℓ.IsBoxPairCentreAt P X 𝔫 R s z B₃
-  /-- The gauge transformation of `def:box-pair`(iii) at the centre has values in `G`. -/
-  isMoveGaugeReal :
-    𝔫.cubeTest.IsMoveGaugeReal n ℓ.ord_le (ℓ.treatedBox P.toOperationParams X) z
-  /-- The outer field of the box is `V_n`. -/
-  outer_eq : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-    (ℓ.treatedBox P.toOperationParams X), z.outer b.1 b.2 = Vn b.1 b.2
-  /-- `V''` is the field `V^{(N)}` of the last stage on the bonds of `T^{(n)}` in `X` with no end in
-  `Λ_X` (`def:successive-sequences`(ii); `CoreTerm.HasStageField` for a term). -/
-  stageData_eq : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-    (ℓ.treatedBox P.toOperationParams X),
-      ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V₀ P.depth n b.1 b.2 = V'' n b.1 b.2
-  /-- `Π^Θ_X ≠ 0`. -/
-  operationGaugeProduct_ne_zero : hX.operationGaugeProduct hL 𝔫 R s V₀ A ≠ 0
-  /-- `V^{(N)}` is in the gauge of `def:box-fluctuation`(iv): `V^{(N)} = V_0[U_n]` on the bonds of
-  the tree `T^r_0`.  Neither `prop:chain-real` nor `lem:label-data-background` names this
-  hypothesis; `lem:third-exists` does ("the field `F` in the gauge of Definition
-  `def:box-fluctuation`(iv)"). -/
-  boxTree_eq : ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.boxTree P.toOperationParams X R i hi,
-    ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V₀ P.depth i b.1 b.2 =
-      ℓ.boxPairReferenceAt P X 𝔫 R s z (C.complexAverages U.toConfig n) i b.1 b.2
-  /-- The centre consists of bases of the background field (`def:label-data`(ii)). -/
-  isBackgroundCentre : hX.IsBackgroundCentre hL 𝔫 Z
-  /-- The data of the centre are `𝖵^{(N)}_X[U_n]` (`def:label-data`(i)), formed with the logarithm
-  `B'` of `V^{(N)}V_0[U_n]⁻¹`: the pair is real, and it is its own centre. -/
-  centreData_eq : Z.data.toComplex = hX.lastStageData hL 𝔫 (C.complexAverages U.toConfig n)
-    (ℓ.boxPairReferenceAt P X 𝔫 R s z (C.complexAverages U.toConfig n))
-    ((ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V₀ P.depth).toComplex.bondRows
-      (ℓ.boxPairReferenceAt P X 𝔫 R s z (C.complexAverages U.toConfig n))) F.toComplex
-  /-- The coordinates of the centre are the `g_jB_j` at `V₀`. -/
-  centreCoord_eq : Z.coord = hX.labelCoordinates hL 𝔫 V₀
-
 /-- **The data of the label in a component at the new background** (Core,
 `lem:label-data-background` in the proof of `prop:chain-real`): under (H1)-(H3) and `thm:minimiser`
 on `W⁺ ∪ 𝒵`, at a continuation `U` of the new background, the data `𝖵^{(0)}_X[U_n]` are `V₀` on the
-bonds of the layers of the label with both ends in `X^{∼-1}`.  The averages of `U_n` on the bonds
-of `T^{(n)}` in `X` with no end in `Λ_X` are its data (`exists_hasChainBoxAverages`),
-which is `V''` there, and the outer field of the box is `V_n`, equal to `V''` on these bonds. -/
+bonds of the layers of the label with both ends in `X^{∼-1}`.  Here `V₀` are the data of the label,
+`V` those of the term, equal to the field `V^{(N)}` of the last stage on the bonds of `T^{(n)}` in
+`X` with no end in `Λ_X` (`def:successive-sequences`(ii); `CoreTerm.HasStageField` for a term), and
+the reference field of the box is `V_0[U_n]`.  The averages of `U_n` on these bonds are its data
+(`exists_hasChainBoxAverages`), which is `V` there. -/
 theorem RChoice.ChainHyp.exists_labelData_apply_eq {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
       {𝔫 : StageNumbers C G}, 𝔫.cubeTest.r = r → ∀ {hL : 28 ≤ C.L} {ρ : ℓ.RChoice}
       {hρ : ρ.TreatsSmallOld P.toOperationParams}
       {K' : MinimiserConstants G 𝔫.toBoundaryParams.r C.L} {Kd : BackgroundFieldNumbers}
       {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ c' : ℝ} {V W₀ V₀ F : Data G C.toScales}
-      {VΛ Vn : GField G (C.cellNum n)} {B₃' : ℝ} {eMc : ℕ}
+      {VΛ Vn : GField G (C.cellNum n)} {eMc : ℕ}
       (_ : ρ.ChainHyp 𝔫.toBoundaryParams hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
       (_ : K'.IsStageFieldConstant 𝔫.cubeTest.hr 𝔫.cubeTest.hG c')
       (_ : K'.IsLabelPairConstant 𝔫.cubeTest.hr 𝔫.cubeTest.hG c')
@@ -149,28 +105,26 @@ theorem RChoice.ChainHyp.exists_labelData_apply_eq {r : ℝ} (hr : G.IsLogRadius
       ∀ {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.treated) {R : SignedPerm (Fin 4)} {s : ℝ}
         {z : BoxPairCentre C n G} {A : (j : ℕ) → Form1 N (C.cellNum j)}
         {Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG},
-      (∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
-        b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → F i b.1 b.2 = V₀ i b.1 b.2) →
-      (hρ X hX).LabelDataHyp hL 𝔫 R s z B₃' V₀ V Vn U F A Z →
+      (∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.treatedBox P.toOperationParams X),
+          ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V₀ P.depth n b.1 b.2 = V n b.1 b.2) →
+      (hρ X hX).LabelDataHyp hL 𝔫 R s V₀ F A
+        (ℓ.boxPairReferenceAt P X 𝔫 R s z (C.complexAverages U.toConfig n)) →
+      (hρ X hX).IsLabelDataCentre hL 𝔫 V₀ F (C.complexAverages U.toConfig n)
+        (ℓ.boxPairReferenceAt P X 𝔫 R s z (C.complexAverages U.toConfig n)) Z →
       ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
         b ∈ C.bondsWithin i hi (ℓ.componentInterior X) →
           (hρ X hX).pairLabelData hL 𝔫 Z Z.data.toComplex Z.coord.toForms 0 i b.1 b.2 =
             (V₀ i b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
   obtain ⟨c, hc, havg⟩ := exists_hasChainBoxAverages hr L
-  refine ⟨c, hc, fun {C} hCL {n ℓ P 𝔫} h𝔫 {hL ρ hρ K' Kd K ε₁ α₀ α₁ c' V W₀ V₀ F VΛ Vn B₃' eMc}
-    H hc' hp hS h𝔱 hκ hκ' hP hδ hεc {U} hU {X} hX {R s z A Z} hF hD i hi b hb hbX ↦ ?_⟩
+  refine ⟨c, hc, fun {C} hCL {n ℓ P 𝔫} h𝔫 {hL ρ hρ K' Kd K ε₁ α₀ α₁ c' V W₀ V₀ F VΛ Vn eMc}
+    H hc' hp hS h𝔱 hκ hκ' hP hδ hεc {U} hU {X} hX {R s z A Z} hV hD hZ i hi b hb hbX ↦ ?_⟩
   have hin : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
       (ℓ.treatedBox P.toOperationParams X),
         b ∈ C.bondsWithin n ℓ.ord_le (ℓ.treatedRegion ρ.treated) ∧
           b ∉ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P.toOperationParams ρ.treated) :=
     fun b hb ↦ ⟨Scales.bondsWithin_mono (unionSites_subset_treatedRegion hX)
       (Scales.mem_outerBonds.1 hb).1, hρ.notMem_bondsMeeting_treatedBoxRegion hX hb⟩
-  have hz : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-      (ℓ.treatedBox P.toOperationParams X), z.outer b.1 b.2 =
-        ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V₀ P.depth n b.1 b.2 := fun b hb ↦ by
-    rw [hD.outer_eq b hb, hD.stageData_eq b hb]
-    exact H.newField_eq b (Scales.mem_bondsMeeting.2 (Or.inl
-      (Scales.mem_bondsWithin.1 (hin b hb).1).1)) (hin b hb).2
   have hVn : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
       (ℓ.treatedBox P.toOperationParams X), C.complexAverages U.toConfig n b.1 b.2 =
         ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V₀ P.depth n b.1 b.2 := fun b hb ↦ by
@@ -178,12 +132,10 @@ theorem RChoice.ChainHyp.exists_labelData_apply_eq {r : ℝ} (hr : G.IsLogRadius
     have hbn : b ∈ (hρ.chainNewSeq hL).layerBonds n ℓ.ord_le := by
       rw [DomainSeq.mem_layerBonds]
       simp [AreSmallOld.chainNewSeq_Ω, chainNewΩ, hbZ.1]
-    rw [hD.stageData_eq b hb, havg hCL h𝔫 H hS.isMinimalOrbit hεc hU n ℓ.ord_le b hbn
+    rw [hV b hb, havg hCL h𝔫 H hS.isMinimalOrbit hεc hU n ℓ.ord_le b hbn
       (Scales.bondsWithin_mono subset_union_right (hin b hb).1) fun h ↦
         (hin b hb).2 (mem_chainBoxBonds.1 h).2, chainBoxData_of_notMem ℓ.ord_le (hin b hb).2]
-  exact hp.pairLabelData_newBackground hc' hS h𝔱 hκ hκ' (hρ X hX) hL hP hδ hD.isBoxPairCentre
-    hD.isMoveGaugeReal V₀ F A hz hVn hF hD.operationGaugeProduct_ne_zero hD.boxTree_eq
-    hD.isBackgroundCentre hD.centreData_eq hD.centreCoord_eq hi hb hbX
+  exact hp.pairLabelData_newBackground (hρ X hX) hL hc' hS h𝔱 hκ hκ' hP hδ hVn hD hZ hi hb hbX
 
 end Component
 

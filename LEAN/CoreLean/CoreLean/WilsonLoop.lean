@@ -818,7 +818,6 @@ public import CoreLean.WilsonLoop.Core.LabelBoundarySetting
 public import CoreLean.WilsonLoop.Core.LabelBoundaryTerm
 public import CoreLean.WilsonLoop.Core.LabelComponents
 public import CoreLean.WilsonLoop.Core.LabelCutoff
-public import CoreLean.WilsonLoop.Core.LabelDataAtNewBackground
 public import CoreLean.WilsonLoop.Core.LabelDataAtPair
 public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataBackground
@@ -1255,6 +1254,7 @@ public import CoreLean.WilsonLoop.Core.OneLoopVertexFamilyInverse
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
 public import CoreLean.WilsonLoop.Core.OperationFactorLocality
 public import CoreLean.WilsonLoop.Core.OperationFactors
+public import CoreLean.WilsonLoop.Core.OperationFactorsSupport
 public import CoreLean.WilsonLoop.Core.OperationFactorsTerm
 public import CoreLean.WilsonLoop.Core.OperationGauge
 public import CoreLean.WilsonLoop.Core.OperationGaugeAction

@@ -16,6 +16,7 @@ data are the parts of data `V` with values in `G`, they are the data of `U^{(N)}
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.ComplexData.bondRows`: `(1/i) log(V V₀⁻¹)` for complex data.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.stageDataBonds`: the bonds of the layers of `𝒮^X_m` in `X`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.lastStageData`: the data `𝖵^{(N)}_X[𝐔]`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.supportStageData`: the data of `U^{(m)}_{n,X}` on these
@@ -23,18 +24,19 @@ data are the parts of data `V` with values in `G`, they are the data of `U^{(N)}
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.expU_I_smul_bondLog_mul`: `e^{iB} W = V` for `B = (1/i) log(V W⁻¹)`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.le_oldOrder_and_mem_layerBonds_of_mem_oldNbhd`: the bonds of
   the layers of `𝐁^{(N)}` with an end in `W_h^{∼1}` are bonds of the layers `i ≤ h` of the label.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.lastStageData_eq_toComplex`: the case `m = N`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.lastStageData_bondRows_eq_toComplex`: the same with
+  `B' = (1/i) log(V V₀⁻¹)`, wherever `B'` is defined.
 
 ## Implementation notes
 
 * The value of `lastStageData` off the bonds of `stageDataBonds` is `1`.  These bonds are those on
   which the Core defines the data.
 * The averages `M^n(𝐔)`, the reference field `V_0[𝐔]` and the fields `B'` and `F` are arguments.
-  `CoreLean.WilsonLoop.Label.IsSmallOld.lastStageData_boxPairReferenceAt` has them for the box at a
-  pair.
+  The reference field of the box at a pair is `Label.boxPairReferenceAt` in
+  `Core/LabelDataNewBackground.lean`.
 
 ## References
 
@@ -58,16 +60,20 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-/-- **`V = e^{iB} W` for `B = (1/i) log(V W⁻¹)`** (Core, `lem:logarithm`(i),
-`def:box-fluctuation`(i)), at a bond at which the logarithm is defined, `‖V W⁻¹ - 1‖ < 1`: the
-multiplicative form of `exp_I_smul_bondLog`. -/
-theorem expU_I_smul_bondLog_mul {G : GaugeGroup N} {m : ℕ} {V W : GField G m}
-    {b : Fin 4 × Site m} (h : bondDeviation V W b < 1) :
-    expU (Complex.I • bondLog V W b) * (W b.1 b.2 : Matˣ) = V b.1 b.2 := by
-  rw [← eq_mul_inv_iff_mul_eq]
-  refine Units.ext ?_
-  rw [expU_val, exp_I_smul_bondLog h]
-  simp
+/-- **The field `(1/i) log(V V₀⁻¹)` of two complex data** at the bonds of the lattices (Core,
+`def:box-fluctuation`(i): `B' = (1/i) log V'`, `V' = V^{(N)} V₀⁻¹`), as a field on the bonds of
+each scale (`bondRows`). -/
+def ComplexData.bondRows {S : Scales} (V V₀ : ComplexData N S) (i : ℕ) :
+    Fin 4 × Site (S.cellNum i) → Mat :=
+  WilsonLoop.bondRows (V i) (V₀ i)
+
+/-- At values in `G` the field `bondRows` is the logarithm `bondLog` of the deviation. -/
+theorem ComplexData.bondRows_toComplex {S : Scales} {G : GaugeGroup N} {V W : Data G S}
+    {V₀ : ComplexData N S} {i : ℕ} {b : Fin 4 × Site (S.cellNum i)}
+    (h : V₀ i b.1 b.2 = W i b.1 b.2) :
+    ComplexData.bondRows V.toComplex V₀ i b = bondLog (V i) (W i) b := by
+  simp only [bondRows, WilsonLoop.bondRows, layerRows, h]
+  rfl
 
 namespace Label.IsSmallOld
 
@@ -284,6 +290,22 @@ theorem lastStageData_eq_toComplex {Vn : Config N (C.cellNum n)} {V₀ : Complex
         (Sym2.mem_mk_left _ _)
     rw [hX.stageLocalData_of_mem hL 𝔫 hi hs, cubeData_self]
   · rw [hX.stageLocalData_of_notMem hL 𝔫 hi hs]
+
+/-- **The case `m = N` of `lem:label-data-background`, with the field `B'` of `def:label-data`(i)**
+(Core): for any reference field `V₀` at which `B' = (1/i) log(V V₀⁻¹)` is defined on `𝐁_0`,
+`‖V V₀⁻¹ - 1‖ < 1`, the data `𝖵^{(N)}_X` are those of `U^{(N)}_{n,X}`, as `e^{iB'} V₀ = V`. -/
+theorem lastStageData_bondRows_eq_toComplex {Vn : Config N (C.cellNum n)}
+    {V₀ : ComplexData N C.toScales} {F V : Data G C.toScales}
+    (hVn : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P X),
+      Vn b.1 b.2 = V n b.1 b.2)
+    (hB : ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi,
+      ‖(((V i b.1 b.2 : Matˣ) * (V₀ i b.1 b.2)⁻¹ : Matˣ) : Mat) - 1‖ < 1)
+    (hF : ∀ i (hi : i ≤ C.k), i ≤ P.oldOrder n → ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
+      b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → F i b.1 b.2 = V i b.1 b.2) :
+    hX.lastStageData hL 𝔫 Vn V₀ (V.toComplex.bondRows V₀) F.toComplex =
+      (hX.supportStageData hL 𝔫 P.depth V).toComplex :=
+  hX.lastStageData_eq_toComplex hL 𝔫 hVn
+    (fun i hi b hb ↦ expU_I_smul_layerRows_mul (hB i hi b hb)) hF
 
 end Data
 

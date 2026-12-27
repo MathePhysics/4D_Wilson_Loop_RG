@@ -783,8 +783,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- recursion gives the data and the configurations of the stages
   have _ := @MinimiserConstants.IsStageFieldConstant.realLabelData_eqOnLayers
   have _ := @MinimiserConstants.IsStageFieldConstant.realLabelConfig_eq
-  -- the data of the last stage, for the box at a pair, and with them the lemma
-  have _ := @Label.IsSmallOld.lastStageData_boxPairReferenceAt
+  -- the lemma, wherever the field `B'` is defined, and `B'` in the gauge of the box
+  have _ := @Label.IsSmallOld.norm_bondRows_boxPairReferenceAt_lt
   have _ := @MinimiserConstants.IsStageFieldConstant.exists_labelData_newBackground
   -- the gauge of the box, reached by a transformation which does not change the factor `Π^Θ_X`
   have _ := @MinimiserConstants.IsStageFieldConstant.exists_gauge_labelData_newBackground

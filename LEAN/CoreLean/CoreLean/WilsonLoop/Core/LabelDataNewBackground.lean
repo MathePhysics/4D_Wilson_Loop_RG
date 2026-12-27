@@ -4,7 +4,9 @@ public import CoreLean.WilsonLoop.Core.BoxFieldLocality
 public import CoreLean.WilsonLoop.Core.BoxPairCentreExists
 public import CoreLean.WilsonLoop.Core.BoxPairLocality
 public import CoreLean.WilsonLoop.Core.ChainAtPair
+public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataLastStage
+public import CoreLean.WilsonLoop.Core.OperationFactorsSupport
 
 /-!
 # The data of the label at the new background
@@ -15,40 +17,54 @@ builds the data `𝖵^{(m)}_X[𝐔]` of the stages of a small and old component 
 label.  At the new background `U_n`, and where the factor `Π^Θ_X` of the operation does not vanish,
 they are the data of the configurations `U^{(m)}_{n,X}`.
 
-`Core/LabelDataBackground.lean` proves this from the case `m = N`.  Here that case is proved, for
-the reference field `V_0[U_n]` of the box at a pair (`def:box-pair`), and with it the lemma.
+`Core/LabelDataBackground.lean` proves this from the case `m = N`, for the recursion with values in
+`G`, and `Core/LabelDataLastStage.lean` proves that case for every reference field at which `B'` is
+defined.  This file joins them, and passes to the recursion for complex data
+(`Label.IsSmallOld.pairLabelData`), which agrees with the one with values in `G` at small data
+(`Label.IsSmallOld.exists_pairLabelData_eq`).  It also shows that `B'` is defined, and smaller than
+`δ'_n`, for the reference field `V_0[U_n]` of the box at a pair (`def:box-pair`), in the gauge of
+the box.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.ComplexData.bondRows`: `(1/i) log(V V₀⁻¹)` for complex data.
 * `CoreLean.WilsonLoop.Label.boxPairReferenceAt`: the reference field `V_0[𝐔]` of the box of `X`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.LabelDataHyp`: the hypotheses of the lemma on the fields.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.IsLabelDataCentre`: the real pair as its own centre.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.RecoversStages`: the conclusion of the lemma.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsLabelPairConstant`: a number for which the data at a
+  real pair are those with values in `G`.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.boxMinimiserAt_congr_of_outerBonds`: the background `U^r_0`
   of the box reads the field on the bonds in `X` with no end in `Λ_X` only.
-* `CoreLean.WilsonLoop.Label.IsSmallOld.lastStageData_boxPairReferenceAt`: the case `m = N`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.norm_bondRows_boxPairReferenceAt_lt`: `B'` is defined and
+  `‖B'‖ < δ'_n` in the gauge of the box.
+* `CoreLean.WilsonLoop.MinimiserConstants.exists_isLabelPairConstant`: the numbers exist, together
+  with the property of `eq:preparatory-field`.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageFieldConstant.exists_labelData_newBackground`: the
   lemma.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsLabelPairConstant.pairLabelData_newBackground`: its last
+  statement for `𝖵^{(0)}_X[U_n]`.
 
 ## Implementation notes
 
-* **The gauge of the box.**  `def:box-fluctuation`(i) defines `B' = (1/i) log(V^{(N)} V_0⁻¹)` for
-  the field `V^{(N)}` itself, and (iv) evaluates the test `χ'`, which bounds `B'`, in the gauge in
-  which `V^{(N)} = V_0` on the tree `T^r_0`.  Outside this gauge `χ' ≠ 0` says nothing about `B'` of
-  (i).  The gauge is therefore a hypothesis (`hT`) of the statements here.  The data `V^{(N)}` have
-  exactly one transformation into it which is trivial off the points of the layers in
-  `P_0 \ P_{N+1}` (`Label.IsSmallOld.existsUnique_isBoxTreeGauge`), since `T^r_0` is a spanning tree
-  of these points (the remark after `def:box-fluctuation`); it is trivial at the points of
-  `W_h^{∼1} = P_{N+1}`.  The Core takes this gauge in the proof of `prop:last-tests` ("we may assume
-  that `V^{(N)}` is in the gauge of Definition (iv)") and for the regularity of the configurations
-  of the chain.  `exists_gauge_labelData_newBackground` in `Core/LabelDataGauge.lean` reaches it by
-  a gauge transformation of the field of the label which does not change `Π^Θ_X`.
+* **`B'` and the gauge of the box.**  Of the reference field the lemma needs only that
+  `B' = (1/i) log(V^{(N)} V_0⁻¹)` of `def:box-fluctuation`(i) is defined on `𝐁_0`,
+  `‖V^{(N)} V_0⁻¹ - 1‖ < 1`.  This is weaker than the gauge of `def:box-fluctuation`(iv),
+  `V^{(N)} = V_0` on the tree `T^r_0`, and is given by it where `Π^Θ_X ≠ 0`
+  (`norm_bondRows_boxPairReferenceAt_lt`).  It is not a consequence of `Π^Θ_X ≠ 0` alone: the test
+  `χ'`, which bounds `B'`, is evaluated in this gauge, and says nothing about `B'` in another one.
+  The Core takes the fields of a term in this gauge (the proofs of `prop:last-tests` and
+  `prop:chain-regular`), which is no restriction, since every field with `Π^Θ_X ≠ 0` reaches it by
+  a transformation which does not change `Π^Θ_X` (`exists_gauge_labelData_newBackground` in
+  `Core/LabelDataGauge.lean`).
 
 ## References
 
 * Core, `lem:label-data-background`, `def:label-data`, `def:box-fluctuation`, `def:box-pair`,
-  `def:r-operation`(i).
+  `def:r-operation`(i), `def:preparatory-tests`(i), (iii), (v), `eq:operation-factors`,
+  `lem:logarithm`(ii).
 -/
 
 @[expose] public section
@@ -64,21 +80,6 @@ namespace CoreLean.WilsonLoop
 variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-/-- **The field `(1/i) log(V V₀⁻¹)` of two complex data** at the bonds of the lattices (Core,
-`def:box-fluctuation`(i): `B' = (1/i) log V'`, `V' = V^{(N)} V₀⁻¹`), by the series of the logarithm
-(`layerRows`), as a field on the bonds of each scale. -/
-def ComplexData.bondRows {S : Scales} (V V₀ : ComplexData N S) (i : ℕ)
-    (b : Fin 4 × Site (S.cellNum i)) : Mat :=
-  layerRows (fun b : Fin 4 × Site (S.cellNum i) ↦ V i b.1 b.2) (fun b ↦ V₀ i b.1 b.2) b
-
-/-- At values in `G` the field `bondRows` is the logarithm `bondLog` of the deviation. -/
-theorem ComplexData.bondRows_toComplex {S : Scales} {G : GaugeGroup N} {V W : Data G S}
-    {V₀ : ComplexData N S} {i : ℕ} {b : Fin 4 × Site (S.cellNum i)}
-    (h : V₀ i b.1 b.2 = W i b.1 b.2) :
-    ComplexData.bondRows V.toComplex V₀ i b = bondLog (V i) (W i) b := by
-  simp only [bondRows, layerRows, h]
-  rfl
 
 /-- **The reference field `V_0[𝐔]` of the box of `X` at a pair** (Core, `def:box-pair`(iv)), as a
 function of the averages `Vn = M^n(𝐔)`: `CubeTestParams.boxPairReference` for the regions
@@ -134,18 +135,18 @@ theorem boxPairReferenceAt_apply_congr {Vn Vn' : Config N (C.cellNum n)}
 
 variable {B₃ : ℝ} {W : Data G C.toScales} {Vn : Config N (C.cellNum n)}
 
-/-- **The case `m = N` of `lem:label-data-background`** (Core): let `V_0[U_n]` be the reference
-field of the box of `X` at a pair, for a centre whose outer field is `V_n`, and let `W = V^{(N)}` be
-data with values in `G` for which
+/-- **In the gauge of the box, the field `B'` of `def:label-data` is defined and smaller than
+`δ'_n`** (Core, `def:box-fluctuation`(i), (iv)): let `V_0[U_n]` be the reference field of the box of
+`X` at a pair, for a centre whose outer field is `V_n`, and let `W = V^{(N)}` be data with values in
+`G` for which
 
 * `M^n(U_n) = V_n` on the bonds of `T^{(n)}` in `X` with no end in `Λ_X` (`hVn`),
 * the factor `φ_Λ` of the box does not vanish,
-* `W = V_0[U_n]` on the bonds of the tree `T^r_0`, the gauge of `def:box-fluctuation`(iv) (`hT`),
-* `F = W` on the bonds of the layers of the label with an end in `W_h^{∼1}`.
+* `W = V_0[U_n]` on the bonds of the tree `T^r_0`, the gauge of `def:box-fluctuation`(iv) (`hT`).
 
-Then the data `𝖵^{(N)}_X[U_n]`, with `B' = (1/i) log(W V_0[U_n]⁻¹)`, are the data of
-`U^{(N)}_{n,X}`, and `‖B'‖ < δ'_n` on `𝐁_0`. -/
-theorem lastStageData_boxPairReferenceAt (H : ℓ.IsBoxPairCentreAt P X 𝔫 R s z B₃)
+Then on `𝐁_0` the logarithm in `B' = (1/i) log(W V_0[U_n]⁻¹)` is that of the series about `1`, and
+`‖B'‖ < δ'_n`. -/
+theorem norm_bondRows_boxPairReferenceAt_lt (H : ℓ.IsBoxPairCentreAt P X 𝔫 R s z B₃)
     (hG : 𝔫.cubeTest.IsMoveGaugeReal n ℓ.ord_le (ℓ.treatedBox P.toOperationParams X) z)
     (hz : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
       (ℓ.treatedBox P.toOperationParams X), z.outer b.1 b.2 = W n b.1 b.2)
@@ -154,14 +155,10 @@ theorem lastStageData_boxPairReferenceAt (H : ℓ.IsBoxPairCentreAt P X 𝔫 R s
     (hφ : hX.boxFactor hL 𝔫 R s W ≠ 0)
     (hT : ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.boxTree P.toOperationParams X R i hi,
       W i b.1 b.2 = ℓ.boxPairReferenceAt P X 𝔫 R s z Vn i b.1 b.2)
-    {F : Data G C.toScales}
-    (hF : ∀ i (hi : i ≤ C.k), i ≤ P.oldOrder n → ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
-      b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → F i b.1 b.2 = W i b.1 b.2) :
-    hX.lastStageData hL 𝔫 Vn (ℓ.boxPairReferenceAt P X 𝔫 R s z Vn)
-        (W.toComplex.bondRows (ℓ.boxPairReferenceAt P X 𝔫 R s z Vn)) F.toComplex =
-        (hX.supportStageData hL 𝔫 P.depth W).toComplex ∧
-      ∀ i hi, ∀ b ∈ hX.boxBonds hL i hi,
-        ‖W.toComplex.bondRows (ℓ.boxPairReferenceAt P X 𝔫 R s z Vn) i b‖ < P.δ' n := by
+    {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ hX.boxBonds hL i hi) :
+    ‖(((W i b.1 b.2 : Matˣ) * (ℓ.boxPairReferenceAt P X 𝔫 R s z Vn i b.1 b.2)⁻¹ : Matˣ) : Mat) -
+        1‖ < 1 ∧
+      ‖W.toComplex.bondRows (ℓ.boxPairReferenceAt P X 𝔫 R s z Vn) i b‖ < P.δ' n := by
   obtain ⟨u, hu, -, hu'⟩ := hX.exists_boxPairReference_eq_averages hL H fun x _ ↦ hG x
   have hdef := isBoxDefinedAt_of_boxFactor_ne_zero hφ
   have hUr := hX.boxMinimiserAt_congr_of_outerBonds hdef hz
@@ -190,11 +187,10 @@ theorem lastStageData_boxPairReferenceAt (H : ℓ.IsBoxPairCentreAt P X 𝔫 R s
     ((hX.boxFluctuationTest_boxReferenceData_gauge hL 𝔫 R s (W n) W hu).trans
       (boxFluctuationTest_eq_one_of_boxFactor_ne_zero hφ))
   simp only [IsBoxBondSmall, boxFluctuation, ← hW₀, hgauge] at htest
-  refine ⟨hX.lastStageData_eq_toComplex hL 𝔫 hVn (fun i hi b hb ↦ ?_) hF, fun i hi b hb ↦ ?_⟩
-  · rw [ComplexData.bondRows_toComplex (hV₀ i hi b (.inr hb)), hV₀ i hi b (.inr hb)]
-    exact expU_I_smul_bondLog_mul (htest i hi b hb).1
-  · rw [ComplexData.bondRows_toComplex (hV₀ i hi b (.inr hb))]
-    exact (htest i hi b hb).2
+  obtain ⟨hdev, hlog⟩ := htest i hi b hb
+  rw [ComplexData.bondRows_toComplex (hV₀ i hi b (.inr hb)), hV₀ i hi b (.inr hb)]
+  rw [bondDeviation_eq_ofReal, ENNReal.ofReal_lt_one] at hdev
+  exact ⟨hdev, hlog⟩
 
 variable (𝔫) in
 omit [NeZero N] [CompactSpace G.carrier] in
@@ -232,83 +228,165 @@ theorem mem_layerBonds_stageLocalSeq_zero {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 
   obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbX
   exact ⟨hb.1.imp (⟨·, hcell _ h₁⟩) (⟨·, hcell _ h₂⟩), fun h ↦ hb.2.1 h.1, fun h ↦ hb.2.2 h.1⟩
 
+/-! ### The hypotheses and the conclusion of the lemma -/
+
+/-- **The hypotheses of `lem:label-data-background` on the fields in a component** `X` (Core), for
+the field `V` of the label, the field `F` of `def:label-data`(i), the fields `A` of the operations
+and the reference field `V₀`, in the Core `V_0[U_n]`: with `V^{(N)}` the data of the last stage at
+`V`,
+
+* `Π^Θ_X ≠ 0`;
+* the field `B' = (1/i) log(V^{(N)} V₀⁻¹)` is defined on `𝐁_0`;
+* `F` is the field of the label on the bonds with an end in `W_h^{∼1}`.
+
+The second is weaker than the gauge of `def:box-fluctuation`(iv) for `V^{(N)}`, and follows from it
+where `Π^Θ_X ≠ 0` (`norm_bondRows_boxPairReferenceAt_lt`).  In another gauge it can fail. -/
+structure LabelDataHyp (𝔫 : StageNumbers C G) (R : SignedPerm (Fin 4)) (s : ℝ)
+    (V F : Data G C.toScales) (A : (j : ℕ) → Form1 N (C.cellNum j))
+    (V₀ : ComplexData N C.toScales) : Prop where
+  /-- `Π^Θ_X ≠ 0`. -/
+  operationGaugeProduct_ne_zero : hX.operationGaugeProduct hL 𝔫 R s V A ≠ 0
+  /-- The logarithm in `B'` is that of the series about `1`. -/
+  norm_sub_one_lt : ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi,
+    ‖(((ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth i b.1 b.2 : Matˣ) *
+      (V₀ i b.1 b.2)⁻¹ : Matˣ) : Mat) - 1‖ < 1
+  /-- `F = V` on the bonds of the layers of the label with an end in `W_h^{∼1}`. -/
+  oldField_eq : ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
+    b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → F i b.1 b.2 = V i b.1 b.2
+
+/-- **`Z` is the centre of the recursion of `def:label-data` at a real pair** (Core): the pair is
+its own centre.  With `Vn = M^n(U_n)`, the reference field `V₀` and `B' = (1/i) log(V^{(N)} V₀⁻¹)`,
+its data are `𝖵^{(N)}_X[U_n]`, its coordinates the `g_jB_j` at the field `V` of the label, and it
+consists of bases of the background field. -/
+structure IsLabelDataCentre (𝔫 : StageNumbers C G) (V F : Data G C.toScales)
+    (Vn : Config N (C.cellNum n)) (V₀ : ComplexData N C.toScales)
+    (Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG) : Prop where
+  /-- The centre consists of bases of the background field (`def:label-data`(ii)). -/
+  isBackgroundCentre : hX.IsBackgroundCentre hL 𝔫 Z
+  /-- The data of the centre are `𝖵^{(N)}_X[U_n]` (`def:label-data`(i)). -/
+  data_eq : Z.data.toComplex = hX.lastStageData hL 𝔫 Vn V₀
+    ((ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth).toComplex.bondRows V₀)
+      F.toComplex
+  /-- The coordinates of the centre are the `g_jB_j` at `V`. -/
+  coord_eq : Z.coord = hX.labelCoordinates hL 𝔫 V
+
+/-- **The recursion of `def:label-data` from the data `W` of the last stage gives the data and the
+configurations of the stages at `V`** (Core, the conclusion of `lem:label-data-background`), with
+the coordinates `g_jB_j` at `V`. -/
+structure RecoversStages (𝔫 : StageNumbers C G) (V W : Data G C.toScales) : Prop where
+  /-- `𝖵^{(m)}_X` is the data of `U^{(m)}_{n,X}` on the bonds of the layers of `𝒮^X_m` in `X`. -/
+  data_eqOnLayers : ∀ m, P.oldOrder n + m ≤ n →
+    (hX.realLabelData hL 𝔫 W (hX.labelCoordinates hL 𝔫 V) m).EqOnLayers
+      (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+      (hX.stageLocalData hL 𝔫 m (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m))
+  /-- `c^{(m)}_X = U^{(m)}_{n,X}`. -/
+  config_eq : ∀ m, P.oldOrder n + m ≤ n →
+    hX.realLabelConfig hL 𝔫 W (hX.labelCoordinates hL 𝔫 V) m =
+      hX.stageMinimiser hL 𝔫 m (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m)
+  /-- `𝖵^{(0)}_X` is `V` on the bonds of the layers of the label with both ends in `X^{∼-1}`. -/
+  data_zero_eq : ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
+    b ∈ C.bondsWithin i hi (ℓ.componentInterior X) →
+      hX.realLabelData hL 𝔫 W (hX.labelCoordinates hL 𝔫 V) 0 i b.1 b.2 = V i b.1 b.2
+
+omit [NeZero N] in
+/-- **The coordinates `g_jB_j` are at most `4 δ'_j`** (Core, `def:preparatory-tests`(iii), (v),
+`lem:logarithm`(ii)), where `χ'_j ≠ 0`, for `δ'_j ≤ a_8/(5π)`. -/
+theorem norm_lieForm_labelCoordinates_le {hX : ℓ.IsSmallOld P.toOperationParams X}
+    {hL : 28 ≤ C.L} (hκ : 0 < 𝔫.κs) (hκ' : 𝔫.κs ≤ 1 / 4) (V : Data G C.toScales) {m : ℕ}
+    (hm : P.oldOrder n + m < n)
+    (hδ : P.δ' (P.oldOrder n + m) ≤ fluctCoordRadius 𝔫.cubeTest.r C.L / (5 * Real.pi))
+    (h : hX.stageDeviationTest hL 𝔫 m hm
+      (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m) ≠ 0) :
+    ‖(hX.labelCoordinates hL 𝔫 V).toForms m hm‖ ≤ 4 * P.δ' (P.oldOrder n + m) :=
+  (norm_lieForm_stageScaledCoordinate_le_mul hκ hκ' hδ h).trans
+    (mul_le_mul_of_nonneg_right (by linarith [Real.pi_lt_d2]) (P.δ'_pos _).le)
+
 end Label.IsSmallOld
-
-/-! ### The lemma -/
-
-namespace MinimiserConstants.IsStageFieldConstant
 
 open Label Label.IsSmallOld
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
-  {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {c : ℝ}
-  (hc : K.IsStageFieldConstant hr hG c) {eMc : ℕ} {C : CubeSystem} {𝔫 : StageNumbers C G}
-  (hS : 𝔫.MinimiserSetting K hr hG eMc) (h𝔱 : 𝔫.UsesMeanTransports) (hκ : 0 < 𝔫.κs)
-  (hκ' : 𝔫.κs ≤ 1 / 4) {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+
+/-! ### The numbers -/
+
+variable (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput) in
+/-- **`c` is a number for the data of the label at a real pair** for the numbers `K` of
+`thm:minimiser` (Core, `def:label-data`): `c ≤ a_8/(5π)`, and at a centre of bases of the background
+field whose data are regular with the constant `c` at the stages and whose coordinates are at most
+`4c`, the data `𝖵^{(m)}_X` of the recursion for complex data are those with values in `G`.  Such
+numbers exist (`MinimiserConstants.exists_isLabelPairConstant`). -/
+structure MinimiserConstants.IsLabelPairConstant (c : ℝ) : Prop where
+  /-- The coordinates of `lem:stage-coordinates` are defined for `δ'_j ≤ c`. -/
+  le_radius : c ≤ fluctCoordRadius r L / (5 * Real.pi)
+  /-- The data at the centre are those with values in `G`. -/
+  pairLabelData_eq : ∀ {eMc : ℕ} {C : CubeSystem} (𝔫 : StageNumbers C G),
+    𝔫.MinimiserSetting K hr hG eMc → ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams}
+    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
+    {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG}, hX.IsBackgroundCentre hL 𝔫 Z →
+    (∀ m, P.oldOrder n + m < n → IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hL 𝔫 (m + 1))
+      ((C.pi n ℓ.ord_le).unionSites X) (hX.realLabelData hL 𝔫 Z.data Z.coord (m + 1)) c) →
+    (∀ m hm, ‖Z.coord.toForms m hm‖ ≤ 4 * c) → ∀ m,
+      hX.pairLabelData hL 𝔫 Z Z.data.toComplex Z.coord.toForms m =
+        (hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex
+
+variable (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput) in
+/-- **There is a number for the data of the label at the new background** (Core,
+`lem:label-data-background`), for a connected `G`: it has the property of `eq:preparatory-field` and
+that of the data at a real pair. -/
+theorem MinimiserConstants.exists_isLabelPairConstant [ConnectedSpace G.carrier] (hL0 : 0 < L) :
+    ∃ c > (0 : ℝ), K.IsStageFieldConstant hr hG c ∧ K.IsLabelPairConstant hr hG c := by
+  obtain ⟨c₁, hc₁, h₁⟩ := K.exists_isStageFieldConstant hr hG
+  obtain ⟨c₂, hc₂, h₂⟩ := exists_pairLabelData_eq K hr hG
+  have ha := fluctCoordRadius_pos hr.pos hL0
+  refine ⟨min c₁ (min (c₂ / 4) (fluctCoordRadius r L / (5 * Real.pi))), by positivity,
+    h₁.mono (min_le_left _ _), (min_le_right _ _).trans (min_le_right _ _),
+    fun 𝔫 hS _ _ _ _ hX hL _ hZ hreg hB m ↦ ?_⟩
+  have hc := (min_le_right c₁ _).trans (min_le_left (c₂ / 4) (fluctCoordRadius r L / (5 * Real.pi)))
+  exact (h₂ 𝔫 hS hX hL hZ (fun m hm ↦ (hreg m hm).mono (hc.trans (by linarith)))
+    (fun m hm ↦ (hB m hm).trans (by linarith)) m).1
+
+/-! ### The lemma -/
+
+namespace MinimiserConstants
+
+variable {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {c : ℝ}
+  {eMc : ℕ} {C : CubeSystem} {𝔫 : StageNumbers C G} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
-  {R : SignedPerm (Fin 4)} {s : ℝ} {z : BoxPairCentre C n G} {B₃ : ℝ}
-  {Vn : Config N (C.cellNum n)}
+  {R : SignedPerm (Fin 4)} {s : ℝ} {Vn : Config N (C.cellNum n)} {V F : Data G C.toScales}
+  {A : (j : ℕ) → Form1 N (C.cellNum j)} {V₀ : ComplexData N C.toScales}
 
-include hc hS h𝔱 hκ hκ' in
 /-- **The data of the label at the new background** (Core, `lem:label-data-background`).  Let `X` be
-a small and old component of a label, `V` its field, and `V^{(m)}` the data of the stages at `V`;
-let `V_0[U_n]` be the reference field of the box of `X` at a pair, for a centre whose outer field is
-`V^{(N)}` on the bonds of `T^{(n)}` in `X` with no end in `Λ_X` (`hz`), and let
+a small and old component of a label, `V` its field and `V^{(m)}` the data of the stages at `V`.  In
+the Core `Vn = M^n(U_n)` are the averages of the new background and `V₀ = V_0[U_n]` is the reference
+field of the box of `X` at its pair, `Label.boxPairReferenceAt`.  Let `Vn = V^{(N)}` on the bonds of
+`T^{(n)}` in `X` with no end in `Λ_X`, and let the hypotheses `LabelDataHyp` hold, `Π^Θ_X ≠ 0` among
+them.
 
-* `M^n(U_n) = V^{(N)}` on these bonds (`hVn`),
-* `F = V` on the bonds of the layers of the label with an end in `W_h^{∼1}` (`hF`),
-* `Π^Θ_X ≠ 0` at `V` (`hΘ`),
-* `V^{(N)} = V_0[U_n]` on the bonds of the tree `T^r_0`, the gauge of `def:box-fluctuation`(iv)
-  (`hT`; the Core does not name it in the lemma, see the implementation notes).
+Then the data `𝖵^{(N)}_X`, formed with `Vn`, `V₀`, `B' = (1/i) log(V^{(N)} V₀⁻¹)` and `F`, have
+values in `G`, and with the coordinates `g_j B_j` at `V`, for every `m`, `𝖵^{(m)}_X` is the data of
+`U^{(m)}_{n,X}` on the bonds of the layers of `𝒮^X_m` in `X`, `c^{(m)}_X = U^{(m)}_{n,X}`, and
+`𝖵^{(0)}_X` is `V` on the bonds of the layers of the label with both ends in `X^{∼-1}`
+(`RecoversStages`).
 
-Then the data `𝖵^{(N)}_X[U_n]`, formed with `B' = (1/i) log(V^{(N)} V_0[U_n]⁻¹)`, have values in
-`G`, and with the coordinates `g_j B_j` at `V`, for every `m`, `𝖵^{(m)}_X[U_n]` is the data of
-`U^{(m)}_{n,X}` on the bonds of the layers of `𝒮^X_m` in `X`, `c^{(m)}_X[U_n] = U^{(m)}_{n,X}`, and
-`𝖵^{(0)}_X[U_n]` is `V` on the bonds of the layers of the label with both ends in `X^{∼-1}`.
-
-The centre with `H` and `hGz` is given by `HasSupportMovedMinimiser.exists_isBoxPairCentreAt`; the
-number `c` is one of `eq:preparatory-field`. -/
-theorem exists_labelData_newBackground (hP : 2 * P.aStar ≤ c)
-    (hδ : ∀ j, P.oldOrder n ≤ j → j < n → P.δ' j ≤ c)
-    (H : ℓ.IsBoxPairCentreAt P X 𝔫 R s z B₃)
-    (hGz : 𝔫.cubeTest.IsMoveGaugeReal n ℓ.ord_le (ℓ.treatedBox P.toOperationParams X) z)
-    (V F : Data G C.toScales) (A : (j : ℕ) → Form1 N (C.cellNum j))
-    (hz : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-      (ℓ.treatedBox P.toOperationParams X),
-        z.outer b.1 b.2 = ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth n b.1 b.2)
+The number `c` is one of `eq:preparatory-field`.  The proof uses of `V₀` only `e^{iB'} V₀ = V^{(N)}`
+on `𝐁_0`, so the statement is for any complex reference field. -/
+theorem IsStageFieldConstant.exists_labelData_newBackground (hc : K.IsStageFieldConstant hr hG c)
+    (hS : 𝔫.MinimiserSetting K hr hG eMc) (h𝔱 : 𝔫.UsesMeanTransports) (hκ : 0 < 𝔫.κs)
+    (hκ' : 𝔫.κs ≤ 1 / 4) (hP : 2 * P.aStar ≤ c) (hδ : ∀ j, P.oldOrder n ≤ j → j < n → P.δ' j ≤ c)
     (hVn : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
       (ℓ.treatedBox P.toOperationParams X),
         Vn b.1 b.2 = ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth n b.1 b.2)
-    (hF : ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
-      b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → F i b.1 b.2 = V i b.1 b.2)
-    (hΘ : hX.operationGaugeProduct hL 𝔫 R s V A ≠ 0)
-    (hT : ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.boxTree P.toOperationParams X R i hi,
-      ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth i b.1 b.2 =
-        ℓ.boxPairReferenceAt P X 𝔫 R s z Vn i b.1 b.2) :
+    (H : hX.LabelDataHyp hL 𝔫 R s V F A V₀) :
     ∃ W : Data G C.toScales,
-      W.toComplex = hX.lastStageData hL 𝔫 Vn (ℓ.boxPairReferenceAt P X 𝔫 R s z Vn)
-        ((ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth).toComplex.bondRows
-          (ℓ.boxPairReferenceAt P X 𝔫 R s z Vn)) F.toComplex ∧
-      (∀ m, P.oldOrder n + m ≤ n →
-        (hX.realLabelData hL 𝔫 W (hX.labelCoordinates hL 𝔫 V) m).EqOnLayers
-            (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
-            (hX.stageLocalData hL 𝔫 m
-              (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m)) ∧
-          hX.realLabelConfig hL 𝔫 W (hX.labelCoordinates hL 𝔫 V) m =
-            hX.stageMinimiser hL 𝔫 m (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m)) ∧
-      ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
-        b ∈ C.bondsWithin i hi (ℓ.componentInterior X) →
-          hX.realLabelData hL 𝔫 W (hX.labelCoordinates hL 𝔫 V) 0 i b.1 b.2 = V i b.1 b.2 := by
-  -- the factors of `Π^Θ_X`
+      W.toComplex = hX.lastStageData hL 𝔫 Vn V₀
+        ((ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth).toComplex.bondRows V₀)
+          F.toComplex ∧
+      hX.RecoversStages hL 𝔫 V W := by
   have hN := hX.isActive.depth_lt.le
-  have hΛ := right_ne_zero_of_mul hΘ
-  have hφ (m : ℕ) (hm : P.oldOrder n + m < n) := prod_ne_zero_iff.1
-    (right_ne_zero_of_mul (left_ne_zero_of_mul hΘ))
-      ⟨m, by unfold OperationParams.oldOrder at hm; omega⟩ (mem_univ _)
-  obtain ⟨hdata, -⟩ := hX.lastStageData_boxPairReferenceAt hL H hGz hz hVn hΛ hT (F := F)
+  have hdata := hX.lastStageData_bondRows_eq_toComplex hL 𝔫 (F := F) hVn H.norm_sub_one_lt
     fun i hi hih b hb hbW ↦ by
       rw [stageData_apply_of_le_oldOrder _ _ hih]
-      exact hF i hi b hb hbW
+      exact H.oldField_eq i hi b hb hbW
   have hW (m : ℕ) (hm : P.oldOrder n + m = n) :
       (hX.supportStageData hL 𝔫 P.depth
         (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth)).EqOnLayers
@@ -316,22 +394,69 @@ theorem exists_labelData_newBackground (hP : 2 * P.aStar ≤ c)
           (hX.stageLocalData hL 𝔫 m (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m)) := by
     obtain rfl : m = P.depth := by unfold OperationParams.oldOrder at hm; omega
     exact hX.supportStageData_eqOnLayers hL 𝔫 P.depth _
-  have h₁ (m : ℕ) (hm : P.oldOrder n + m < n) := left_ne_zero_of_mul (hφ m hm)
-  have h₂ (m : ℕ) (hm : P.oldOrder n + m < n) := left_ne_zero_of_mul
-    (left_ne_zero_of_mul (right_ne_zero_of_mul (right_ne_zero_of_mul (hφ m hm))))
-  have key {m : ℕ} (hm : P.oldOrder n + m ≤ n) :=
+  have hΘ := H.operationGaugeProduct_ne_zero
+  have h₁ (m : ℕ) (hm : P.oldOrder n + m < n) :=
+    stageFactor_ne_zero_of_operationProduct_ne_zero hΘ hm
+  have h₂ (m : ℕ) (hm : P.oldOrder n + m < n) :=
+    stageDeviationTest_ne_zero_of_operationGaugeProduct_ne_zero hΘ hm
+  have key (m : ℕ) (hm : P.oldOrder n + m ≤ n) :=
     hc.realLabelData_eqOnLayers hS h𝔱 hκ hκ' hX hL V hP hδ h₁ h₂ hW hm
-  refine ⟨_, hdata.symm, fun m hm ↦ ⟨key hm,
-    hc.realLabelConfig_eq hS h𝔱 hκ hκ' hX hL V hP hδ h₁ h₂ hW hm⟩, fun i hi b hb hbX ↦ ?_⟩
+  refine ⟨_, hdata.symm, key, fun m hm ↦
+    hc.realLabelConfig_eq hS h𝔱 hκ hκ' hX hL V hP hδ h₁ h₂ hW hm, fun i hi b hb hbX ↦ ?_⟩
   obtain ⟨hb₁, hb₂⟩ := Scales.mem_bondsWithin.1
     (Scales.bondsWithin_mono (componentInterior_subset X) hbX)
-  refine ((key (m := 0) (P.oldOrder_le n)).layer i hi b
+  refine ((key 0 (P.oldOrder_le n)).layer i hi b
     (hX.mem_layerBonds_stageLocalSeq_zero hL 𝔫 hb hbX) hb₁ hb₂).trans ?_
   refine (hX.stageLocalData_of_mem hL 𝔫 hi ?_).trans (by rw [stageData_zero])
   rw [DomainSeq.mem_layerBonds] at hb ⊢
   simp only [stageSeq_Ω, stageΩ_zero]
   exact hb
 
-end MinimiserConstants.IsStageFieldConstant
+/-- **The data of the label at the pair of the new background** (Core, `lem:label-data-background`,
+the last statement), for the data `𝖵^{(0)}_X[U_n]` of `def:label-data` at the pair, which is real
+and its own centre (`IsLabelDataCentre`), under the hypotheses of
+`IsStageFieldConstant.exists_labelData_newBackground`.
+
+The data are regular with the constant `2a_⋆` at the stages, as `φ_m ≠ 0`, and the coordinates are
+at most `4 δ'_j`, as `χ'_j ≠ 0`.  So the recursion is the one with values in `G`. -/
+theorem IsLabelPairConstant.pairLabelData_newBackground (hp : K.IsLabelPairConstant hr hG c)
+    (hc : K.IsStageFieldConstant hr hG c) (hS : 𝔫.MinimiserSetting K hr hG eMc)
+    (h𝔱 : 𝔫.UsesMeanTransports) (hκ : 0 < 𝔫.κs) (hκ' : 𝔫.κs ≤ 1 / 4) (hP : 2 * P.aStar ≤ c)
+    (hδ : ∀ j, P.oldOrder n ≤ j → j < n → P.δ' j ≤ c)
+    (hVn : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+      (ℓ.treatedBox P.toOperationParams X),
+        Vn b.1 b.2 = ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth n b.1 b.2)
+    (H : hX.LabelDataHyp hL 𝔫 R s V F A V₀)
+    {Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG}
+    (hZ : hX.IsLabelDataCentre hL 𝔫 V F Vn V₀ Z)
+    {i : ℕ} (hi : i ≤ C.k) {b : Fin 4 × Site (C.cellNum i)}
+    (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi)
+    (hbX : b ∈ C.bondsWithin i hi (ℓ.componentInterior X)) :
+    hX.pairLabelData hL 𝔫 Z Z.data.toComplex Z.coord.toForms 0 i b.1 b.2 =
+      (V i b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
+  obtain ⟨W', hW', hstage⟩ :=
+    hc.exists_labelData_newBackground hX hL hS h𝔱 hκ hκ' hP hδ hVn H
+  obtain rfl : Z.data = W' := Data.toComplex_injective (hZ.data_eq.trans hW'.symm)
+  have hΘ := H.operationGaugeProduct_ne_zero
+  have hδ' (m : ℕ) (hm : P.oldOrder n + m < n) : P.δ' (P.oldOrder n + m) ≤ c :=
+    hδ _ (Nat.le_add_right _ _) hm
+  have key := hp.pairLabelData_eq 𝔫 hS hX hL hZ.isBackgroundCentre (fun m hm ↦ ?_)
+    (fun m hm ↦ ?_) 0
+  · rw [key, Data.toComplex_apply, hZ.coord_eq, hstage.data_zero_eq i hi b hb hbX]
+  · -- the data of the stages are regular with the constant `2 a_⋆`
+    have H' := hS.minimiserHyp_stageLocalSeq hX hL (m + 1)
+    rw [hZ.coord_eq, (hstage.data_eqOnLayers (m + 1) hm).isRegularData_iff H'.two_mul_L_le
+      H'.hasCollar]
+    exact (isRegularData_stageData_succ_of_stageFactor_ne_zero
+      (stageFactor_ne_zero_of_operationProduct_ne_zero hΘ hm)).mono hP
+  · rw [hZ.coord_eq]
+    refine (norm_lieForm_labelCoordinates_le hκ hκ' V hm ?_
+      (stageDeviationTest_ne_zero_of_operationGaugeProduct_ne_zero hΘ hm)).trans
+        (mul_le_mul_of_nonneg_left (hδ' m hm) (by norm_num))
+    obtain rfl := hS.L_eq
+    obtain rfl := hS.r_eq
+    exact (hδ' m hm).trans hp.le_radius
+
+end MinimiserConstants
 
 end CoreLean.WilsonLoop

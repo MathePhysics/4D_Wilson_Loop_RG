@@ -25,6 +25,17 @@ third, and the data of the label in the components are those of `def:label-data`
 
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.exists_chainConfig_eq`: `prop:chain-real`.
 
+## Implementation notes
+
+* **The gauge of the boxes.**  The hypotheses ask, in every component, that the field `B'` of
+  `def:label-data`(i) is defined at the pair of `U_n`
+  (`Label.IsSmallOld.LabelDataHyp.norm_sub_one_lt`), without which `𝖵^{(0)}_X[U_n]` has no meaning.
+  This is weaker than the gauge of `def:box-fluctuation`(iv), and given by it through `Π^Θ_X ≠ 0`.
+  It is not a consequence of `Π^Θ_X ≠ 0` alone.  The Core takes the fields of the term in this
+  gauge where it gives the hypotheses of the proposition (the proof of `prop:chain-regular`).
+* **The field of the label.**  `F = V₀` on the bonds with an end in `W_h^{∼1}` is the field
+  `oldField_eq` of `LabelDataHyp`, in every component.
+
 ## References
 
 * Core, `prop:chain-real`, `def:chain-pair`, `def:label-data`, `lem:label-data-background`,
@@ -143,17 +154,24 @@ theorem RChoice.ChainHyp.exists_chainConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
         (Y₁ ∩ ℓ.chainNewSupport ρ.treated) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
         (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams Y₁ Z)
         (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V₀) ε →
-      -- the field `F` of the label, and the fields of the term in the components
-      (∀ i hi, ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
-        b ∈ C.bondsMeeting i hi (ℓ.chainNbhd P.toOperationParams (ℓ.componentsIn ρ.treated Y₁) 1) →
-          Z.oldField i b.1 b.2 = V₀ i b.1 b.2) →
+      -- the fields of the term in the components
       ∀ {U : GField G C.size},
       restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔫.toBoundaryParams hL hρ V Vn →
       ∀ {R : SignedPerm (Fin 4)} {s : ℝ} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
-        {B₃' : ℝ} {Θ : Finset (C.pi n ℓ.ord_le).Idx → (j : ℕ) → Form1 N (C.cellNum j)}
+        {Θ : Finset (C.pi n ℓ.ord_le).Idx → (j : ℕ) → Form1 N (C.cellNum j)}
         {ZX : ∀ X, ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG},
-      (∀ X (hX : X ∈ ℓ.componentsIn ρ.treated Y₁), (hρ X (mem_componentsIn.1 hX).1).LabelDataHyp hL
-        𝔫 R s (z X) B₃' V₀ V Vn U Z.oldField (Θ X) (ZX X)) →
+      (∀ X ∈ ℓ.componentsIn ρ.treated Y₁,
+        ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
+          (ℓ.treatedBox P.toOperationParams X),
+            ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V₀ P.depth n b.1 b.2 =
+              V n b.1 b.2) →
+      (∀ X (hX : X ∈ ℓ.componentsIn ρ.treated Y₁),
+        (hρ X (mem_componentsIn.1 hX).1).LabelDataHyp hL 𝔫 R s V₀ Z.oldField (Θ X)
+          (ℓ.boxPairReferenceAt P X 𝔫 R s (z X) (C.complexAverages U.toConfig n))) →
+      (∀ X (hX : X ∈ ℓ.componentsIn ρ.treated Y₁),
+        (hρ X (mem_componentsIn.1 hX).1).IsLabelDataCentre hL 𝔫 V₀ Z.oldField
+          (C.complexAverages U.toConfig n)
+          (ℓ.boxPairReferenceAt P X 𝔫 R s (z X) (C.complexAverages U.toConfig n)) (ZX X)) →
       -- the arguments
       ∀ {A : ℓ.ChainArguments N},
       ρ.IsNewBackgroundArguments 𝔫.toBoundaryParams hL hρ Kd K ε₁ α₁ V W₀ V₀ VΛ Vn U A →
@@ -175,19 +193,24 @@ theorem RChoice.ChainHyp.exists_chainConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
   refine ⟨min (min c₁ c₂) (min c₃ c₄), lt_min (lt_min hc₁ hc₂) (lt_min hc₃ hc₄),
     fun {C} hCL {n ℓ P 𝔫} h𝔫 {hL ρ hρ K' Kd K ε₁ α₀ α₁ c' V W₀ V₀ VΛ Vn eMc} H H₀ hα₀ hα₁ hn hK'
       {PN} hS hE hK hKm hc' hp hM h𝔱 hκ hκ' hP hδ {Y₁ Y₂ Y₃} hY {ε ε₂ ε₃} hε₁c hεc hε₂c hε₃c {Z}
-      hZ₃ hZ₂ hZ₁ hF {U} hU {R s z B₃' Θ ZX} hX {A} hA hAX ↦ ?_⟩
+      hZ₃ hZ₂ hZ₁ {U} hU {R s z Θ ZX} hV hD hZX {A} hA hAX ↦ ?_⟩
   simp only [le_min_iff] at hε₁c hεc hε₂c hε₃c
   have hsec := h₂ hCL h𝔫 H hK' hS h𝔱 hY.isUnion₂ hY.isUnion₃ hY.subset₂₃ hε₁c.1.2 hε₃c.1.2 hε₂c.1.2
     hU hZ₃ hZ₂ hA.config_eq hA.boxField_eq hA.cutReference_eq hA.form₃_eq hA.form₂_eq
+  have hF : ∀ i hi, ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
+      b ∈ C.bondsMeeting i hi (ℓ.chainNbhd P.toOperationParams (ℓ.componentsIn ρ.treated Y₁) 1) →
+        Z.oldField i b.1 b.2 = V₀ i b.1 b.2 := fun i hi b hb hbW ↦ by
+    rcases Scales.mem_bondsMeeting.1 hbW with h | h <;>
+      obtain ⟨X, hX, hx⟩ := mem_chainNbhd.1 h
+    · exact (hD X hX).oldField_eq i hi b hb (Scales.mem_bondsMeeting.2 (.inl hx))
+    · exact (hD X hX).oldField_eq i hi b hb (Scales.mem_bondsMeeting.2 (.inr hx))
   refine ⟨h₁ hCL h𝔫 H hK' hS h𝔱 hY.isUnion₃ hε₁c.1.1 hε₃c.1.1 hU hZ₃ hA.config_eq hA.boxField_eq
     hA.form₃_eq, hsec, h₃ hCL h𝔫 H H₀ ⟨hn, hα₀, hα₁, hK', hE, hK⟩ hKm h𝔱 hY.isUnion₁
     hY.unionSites_subset hY.subset₁₂ hε₁c.2.1 hεc.2.1 hU hZ₁ hF hA.config_eq
     (fun X hXY i hi b hb hbX ↦ ?_) hsec hA.form₁_eq⟩
   -- the data of the label in a component
   rw [hAX X hXY]
-  exact h₄ hCL h𝔫 H hc' hp hM h𝔱 hκ hκ' hP hδ hε₁c.2.2 hU (mem_componentsIn.1 hXY).1
-    (fun i hi b hb hbW ↦ hF i hi b hb
-      (Scales.bondsMeeting_mono (fun x hx ↦ mem_chainNbhd.2 ⟨X, hXY, hx⟩) hbW)) (hX X hXY)
-    i hi b hb hbX
+  exact h₄ hCL h𝔫 H hc' hp hM h𝔱 hκ hκ' hP hδ hε₁c.2.2 hU (mem_componentsIn.1 hXY).1 (hV X hXY)
+    (hD X hXY) (hZX X hXY) i hi b hb hbX
 
 end CoreLean.WilsonLoop.Label

@@ -6,30 +6,31 @@ public import CoreLean.WilsonLoop.Core.OperationGauge
 /-!
 # The gauge of the box, as a gauge of the field of the label
 
-`Core/LabelDataNewBackground.lean` proves `lem:label-data-background` of the Core for fields whose
-data `V^{(N)}` of the last stage are in the gauge of `def:box-fluctuation`(iv), `V^{(N)} = V_0` on
-the tree `T^r_0`.  This file shows that every field `V` of the label can be brought into this gauge
-by a gauge transformation `v` of the fine lattice which does not change the factor `Π^Θ_X` of the
-operation, and so removes the hypothesis on the gauge.
+`Core/LabelDataNewBackground.lean` proves `lem:label-data-background` of the Core for fields at
+which the field `B' = (1/i) log(V^{(N)} V_0⁻¹)` of `def:label-data`(i) is defined.  It is defined,
+and smaller than `δ'_n`, where the data `V^{(N)}` of the last stage are in the gauge of
+`def:box-fluctuation`(iv), `V^{(N)} = V_0` on the tree `T^r_0`.  This file shows that every field
+`V` of the label can be brought into this gauge by a gauge transformation `v` of the fine lattice
+which does not change the factor `Π^Θ_X` of the operation.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Label.IsSmallOld.exists_cellGauge_boxTree`: the transformation `v`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.exists_blockGauge_eq_on_boxTree`: the transformation `v`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.operationGaugeProduct_gauge_of_cellGauge_eq`: `Π^Θ_X` is
   invariant under the transformations which are constant on the blocks of `𝐁^{(N)}`.
 * `MinimiserConstants.IsStageFieldConstant.exists_gauge_labelData_newBackground` (in
-  `CoreLean.WilsonLoop`): the lemma for `V^v`, without a hypothesis on the gauge.
+  `CoreLean.WilsonLoop`): the lemma for `V^v`, with `‖B'‖ < δ'_n`.
 
 ## Implementation notes
 
 * **The transformation `v` on the fine lattice.**  The transformation `u` of
   `def:box-fluctuation`(iv) acts on the data `V^{(N)}` at the points of the layers in
-  `P_0 \ P_{N+1}`, and is trivial at the other points.  As a transformation of `T^{(0)}` it is
-  not constant on the blocks of these points, as the invariance of the gauge fixings `𝗀_j` of the
-  stages requires.  So `v` has on each block of the determining partition of `𝐁^{(N)}` the value of
-  `u` at the centre of the block (`DomainSeq.cellGauge`).  It is constant on these blocks, and
-  "trivial off the points of the layers" becomes "trivial off `Λ_X` and on `W_h^{∼1}`", which are
-  unions of blocks.  At the ends of the bonds of the layers of `𝐁^{(N)}` it is `u`.
+  `P_0 \ P_{N+1}`.  As in the Core (the proof of `prop:last-tests`, "The gauge"), it is extended to
+  the fine lattice by its value at `y` on the block `Δ(y) = B^j(y)` of a point `y` of the layer `j`:
+  this is `DomainSeq.cellGauge`.  `Label.IsSmallOld.existsUnique_isBoxTreeGauge` encodes `u`
+  differently, as the function on the fine lattice which is `1` off the centres of these blocks, and
+  this function is not constant on them.  At the ends of the bonds of the layers of `𝐁^{(N)}` the
+  two agree.
 * **The stages.**  On `D_j` the blocks of `𝐁^{(N)}` have a scale of at least `j + 1`, so `v` has the
   same value at the points of `T^{(j)}` in a block of `T^{(j+1)}`; this is what `𝗀_j ψ_j` needs
   (`stageWeight_gauge`).  No composition with the transformations of the groups
@@ -38,7 +39,7 @@ operation, and so removes the hypothesis on the gauge.
 ## References
 
 * Core, `lem:label-data-background`, `def:box-fluctuation`(iv) and the remark after it,
-  `lem:stage-invariance`, `def:r-operation`(i), `def:chain-members`(iii).
+  `prop:last-tests` (its proof), `def:r-operation`(i), `def:chain-members`(iii).
 -/
 
 @[expose] public section
@@ -53,6 +54,8 @@ namespace CoreLean.WilsonLoop
 
 variable {N : ℕ}
 
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+
 namespace Label.IsSmallOld
 
 variable {G : GaugeGroup N} {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
@@ -63,15 +66,16 @@ variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.Is
   (hL : 28 ≤ C.L)
 
 /-- **A gauge transformation into the gauge of `def:box-fluctuation`(iv) which is constant on the
-blocks of `𝐁^{(N)}`** (Core, the remark after `def:box-fluctuation`): for reference data `W₀` and
-data `W = V^{(N)}` there is a gauge transformation `v` of the fine lattice, constant on the blocks
-of the last sequence and trivial off `Λ_X` and on `W_h^{∼1}`, with `W^v = W₀` on the tree `T^r_0`.
+blocks of `𝐁^{(N)}`** (Core, the remark after `def:box-fluctuation` and the proof of
+`prop:last-tests`, "The gauge"): for reference data `W₀` and data `W = V^{(N)}` there is a gauge
+transformation `v` of the fine lattice, constant on the blocks of the last sequence and trivial off
+`Λ_X` and on `W_h^{∼1}`, with `W^v = W₀` on the tree `T^r_0`.
 
-The Core's transformation is trivial off the points of the layers in `P_0 \ P_{N+1}`
-(`existsUnique_isBoxTreeGauge`).  On the fine lattice such a transformation is not constant on the
-blocks of these points.  `v` has on each block the value of the Core's transformation at its centre;
-the two agree at the ends of the bonds of the layers. -/
-theorem exists_cellGauge_boxTree (R : SignedPerm (Fin 4)) (W₀ W : Data G C.toScales) :
+It is the Core's extension of the transformation `u` of the points of the layers in
+`P_0 \ P_{N+1}`: on the block `Δ(y)` of such a point `y` it has the value `u(y)`.  The function of
+`existsUnique_isBoxTreeGauge` is `u(y)` at the centre `y` only and `1` at the other points of the
+block; `v` is `cellGauge` of it. -/
+theorem exists_blockGauge_eq_on_boxTree (R : SignedPerm (Fin 4)) (W₀ W : Data G C.toScales) :
     ∃ v : Site C.size → G.carrier, (hX.stageSeq hL P.depth).cellGauge v = v ∧
       (∀ x ∉ ℓ.treatedBox P X, v x = 1) ∧ (∀ x ∈ ℓ.oldNbhd X (P.oldOrder n) 1, v x = 1) ∧
       ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.boxTree P X R i hi, W.gauge v i b.1 b.2 = W₀ i b.1 b.2 := by
@@ -123,10 +127,12 @@ variable [CompactSpace G.carrier] [NeZero N] {P : ROperationParams}
 include hS
 
 /-- **`Π^Θ_X` is invariant under the gauge transformations which are constant on the blocks of
-`𝐁^{(N)}`** (Core, `lem:stage-invariance`(iii), `def:r-operation`(i)), the outer variables being
-replaced by any others of the same norms, such as their transforms by the adjoint action.
+`𝐁^{(N)}`** (Core, `def:r-operation`(i); the proof of `prop:last-tests`, "The gauge"), the outer
+variables being replaced by any others of the same norms, such as their transforms by the adjoint
+action.  `lem:stage-invariance`(iii) is a statement of the same kind for the groups `𝒢_j`, which
+leaves out the factor `𝗀_jψ_j` of the stage `j` itself; here all factors are invariant.
 `operationGaugeProduct_gauge` asks that `v` is constant on the cells in `X` of all scales up to `n`,
-which the transformation of `exists_cellGauge_boxTree` is not. -/
+which the transformation of `exists_blockGauge_eq_on_boxTree` is not. -/
 theorem operationGaugeProduct_gauge_of_cellGauge_eq {v : Site C.size → G.carrier}
     (hv : (hX.stageSeq hL P.depth).cellGauge v = v) (hA : ∀ j μ y, ‖A' j μ y‖ = ‖A j μ y‖)
     (R : SignedPerm (Fin 4)) (s : ℝ) (V : Data G C.toScales) :
@@ -169,17 +175,21 @@ include hc hS h𝔱 hκ hκ' in
 `lem:label-data-background`, `def:box-fluctuation`(iv)).  Let `V` be a field of the label with
 `Π^Θ_X ≠ 0`, and let the outer field of the centre `z` of the box be `V^{(N)}` on the bonds of
 `T^{(n)}` in `X` with no end in `Λ_X`.  There is a gauge transformation `v`, constant on the blocks
-of `𝐁^{(N)}` and trivial off `Λ_X` and on `W_h^{∼1}`, which does not change `Π^Θ_X`, such that `V^v`
-has its data `V^{(N)}` in the gauge of `def:box-fluctuation`(iv), and the conclusion of
-`exists_labelData_newBackground` holds for the fields `V^v` and `F^v`.
+of `𝐁^{(N)}` and trivial off `Λ_X` and on `W_h^{∼1}`, which does not change `Π^Θ_X`, such that at
+every `Vn = M^n(U_n)`
 
-* **The field `F`** is transformed with `V`: `v` is trivial at the points of `W_h^{∼1}`, but a bond
-  with one end there can have its other end at a point which `v` moves.
-* **The new background sees `v`** at the bonds of `T^{(n)}` with an end in `Λ_X`, where its data are
-  `V_n` (`def:chain-members`(iii)).  The averages `M^n(U_n)` on the bonds with no end in `Λ_X`,
-  which alone enter here, are the same for `V` and `V^v`.  So the statement is for every `Vn` with
-  these averages, that is, for `U_n` formed with `V` or with `V^v`.  That the second is the
-  transform of the first by the values of `v` on `T^{(n)}` is not proved here. -/
+* `V^v` has its data `V^{(N)}` in the gauge of `def:box-fluctuation`(iv);
+* the field `B' = (1/i) log(V^{(N)} V_0[U_n]⁻¹)` at `V^v` is smaller than `δ'_n` on `𝐁_0`;
+* the fields `V^v` and `F^v` satisfy the hypotheses `LabelDataHyp` of `lem:label-data-background`,
+  and so the conclusion of `exists_labelData_newBackground` holds for them.
+
+**The field `F`** is transformed with `V`: `v` is trivial at the points of `W_h^{∼1}`, but a bond
+with one end there can have its other end at a point which `v` moves.
+
+**The new background** enters through its averages on the bonds of `T^{(n)}` in `X` with no end in
+`Λ_X`, where they are `V^{(N)}`, the same for `V` and `V^v`.  The field `V_n` after the operation,
+its data on the bonds with an end in `𝒵` (`def:chain-members`(iii)), is a variable of its own and is
+not transformed. -/
 theorem exists_gauge_labelData_newBackground (hP : 2 * P.aStar ≤ c)
     (hδ : ∀ j, P.oldOrder n ≤ j → j < n → P.δ' j ≤ c)
     (H : ℓ.IsBoxPairCentreAt P X 𝔫 R s z B₃)
@@ -195,40 +205,34 @@ theorem exists_gauge_labelData_newBackground (hP : 2 * P.aStar ≤ c)
       (∀ A' : (j : ℕ) → Form1 N (C.cellNum j), (∀ j μ y, ‖A' j μ y‖ = ‖A j μ y‖) →
         hX.operationGaugeProduct hL 𝔫 R s (V.gauge v) A' =
           hX.operationGaugeProduct hL 𝔫 R s V A) ∧
-      ∀ (Vn : Config N (C.cellNum n)) (F : Data G C.toScales),
+      ∀ Vn : Config N (C.cellNum n),
         (∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
           (ℓ.treatedBox P.toOperationParams X),
             Vn b.1 b.2 = ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth n b.1 b.2) →
-        (∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
-          b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) →
-            F i b.1 b.2 = V i b.1 b.2) →
         (∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.boxTree P.toOperationParams X R i hi,
           ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr (V.gauge v) P.depth i b.1 b.2 =
             ℓ.boxPairReferenceAt P X 𝔫 R s z Vn i b.1 b.2) ∧
+        (∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi,
+          ‖(ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr (V.gauge v) P.depth).toComplex.bondRows
+            (ℓ.boxPairReferenceAt P X 𝔫 R s z Vn) i b‖ < P.δ' n) ∧
+        ∀ F : Data G C.toScales, (∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
+          b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → F i b.1 b.2 = V i b.1 b.2) →
+        hX.LabelDataHyp hL 𝔫 R s (V.gauge v) (F.gauge v) A
+          (ℓ.boxPairReferenceAt P X 𝔫 R s z Vn) ∧
         ∃ W : Data G C.toScales,
           W.toComplex = hX.lastStageData hL 𝔫 Vn (ℓ.boxPairReferenceAt P X 𝔫 R s z Vn)
             ((ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr
               (V.gauge v) P.depth).toComplex.bondRows (ℓ.boxPairReferenceAt P X 𝔫 R s z Vn))
             (F.gauge v).toComplex ∧
-          (∀ m, P.oldOrder n + m ≤ n →
-            (hX.realLabelData hL 𝔫 W (hX.labelCoordinates hL 𝔫 (V.gauge v)) m).EqOnLayers
-                (hX.stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
-                (hX.stageLocalData hL 𝔫 m
-                  (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr (V.gauge v) m)) ∧
-              hX.realLabelConfig hL 𝔫 W (hX.labelCoordinates hL 𝔫 (V.gauge v)) m =
-                hX.stageMinimiser hL 𝔫 m
-                  (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr (V.gauge v) m)) ∧
-          ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
-            b ∈ C.bondsWithin i hi (ℓ.componentInterior X) →
-              hX.realLabelData hL 𝔫 W (hX.labelCoordinates hL 𝔫 (V.gauge v)) 0 i b.1 b.2 =
-                V.gauge v i b.1 b.2 := by
+          hX.RecoversStages hL 𝔫 (V.gauge v) W := by
   obtain ⟨u, -, -, hu⟩ := hX.exists_boxPairReference_eq_averages hL H fun x _ ↦ hGz x
-  obtain ⟨v, hv, hvΛ, hvW, hvT⟩ := hX.exists_cellGauge_boxTree hL R (Data.averages 𝔫.cubeTest.hr
-    (((ℓ.boxMinimiserAt P X 𝔫 R s z.outer).extend 1).gauge u))
+  obtain ⟨v, hv, hvΛ, hvW, hvT⟩ := hX.exists_blockGauge_eq_on_boxTree hL R
+    (Data.averages 𝔫.cubeTest.hr (((ℓ.boxMinimiserAt P X 𝔫 R s z.outer).extend 1).gauge u))
       (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V P.depth)
   have hΘv (A' : (j : ℕ) → Form1 N (C.cellNum j)) (hA : ∀ j μ y, ‖A' j μ y‖ = ‖A j μ y‖) :
       hX.operationGaugeProduct hL 𝔫 R s (V.gauge v) A' = hX.operationGaugeProduct hL 𝔫 R s V A :=
     hX.operationGaugeProduct_gauge_of_cellGauge_eq hL hS hv hA R s V
+  have hΘ' := (hΘv A fun _ _ _ ↦ rfl).trans_ne hΘ
   -- the data are not changed on the bonds of `T^{(n)}` with no end in `Λ_X`
   have hout : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
       (ℓ.treatedBox P.toOperationParams X),
@@ -237,20 +241,24 @@ theorem exists_gauge_labelData_newBackground (hP : 2 * P.aStar ≤ c)
     have hb' := not_or.1 (mt Scales.mem_bondsMeeting.2 (mem_sdiff.1 hb).2)
     rw [stageData_gauge, Data.gauge_apply_of_le _ _ ℓ.ord_le]
     exact (congrArg₂ (fun g g' ↦ g * _ * g'⁻¹) (hvΛ _ hb'.1) (hvΛ _ hb'.2)).trans (by simp)
-  refine ⟨v, hv, hvΛ, hvW, hΘv, fun Vn F hVn hF ↦ ?_⟩
+  refine ⟨v, hv, hvΛ, hvW, hΘv, fun Vn hVn ↦ ?_⟩
   have hT : ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.boxTree P.toOperationParams X R i hi,
       ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr (V.gauge v) P.depth i b.1 b.2 =
         ℓ.boxPairReferenceAt P X 𝔫 R s z Vn i b.1 b.2 := fun i hi b hb ↦ by
     rw [stageData_gauge, hvT i hi b hb, ← hu i hi b (.inl hb)]
     exact hX.boxPairReferenceAt_apply_congr hL
       (fun c hc ↦ (congrArg _ (hz c hc)).trans (hVn c hc).symm) (.inl hb)
-  exact ⟨hT, hc.exists_labelData_newBackground hS h𝔱 hκ hκ' hX hL hP hδ H hGz (V.gauge v)
-    (F.gauge v) A (fun b hb ↦ (hz b hb).trans (hout b hb).symm)
-    (fun b hb ↦ (hVn b hb).trans (congrArg _ (hout b hb).symm))
-    (fun i hi b hb hbW ↦ by
+  have hVn' := fun b hb ↦ (hVn b hb).trans (congrArg _ (hout b hb).symm)
+  have hB := fun i (hi : i ≤ C.k) b (hb : b ∈ hX.boxBonds hL i hi) ↦
+    hX.norm_bondRows_boxPairReferenceAt_lt hL H hGz (fun b hb ↦ (hz b hb).trans (hout b hb).symm)
+      hVn' (boxFactor_ne_zero_of_operationProduct_ne_zero hΘ') hT hb
+  refine ⟨hT, fun i hi b hb ↦ (hB i hi b hb).2, fun F hF ↦ ?_⟩
+  have H' : hX.LabelDataHyp hL 𝔫 R s (V.gauge v) (F.gauge v) A
+      (ℓ.boxPairReferenceAt P X 𝔫 R s z Vn) :=
+    ⟨hΘ', fun i hi b hb ↦ (hB i hi b hb).1, fun i hi b hb hbW ↦ by
       rw [Data.gauge_apply_of_le _ _ hi, Data.gauge_apply_of_le _ _ hi]
-      simp only [GField.gauge, hF i hi b hb hbW])
-    ((hΘv A fun _ _ _ ↦ rfl).trans_ne hΘ) hT⟩
+      simp only [GField.gauge, hF i hi b hb hbW]⟩
+  exact ⟨H', hc.exists_labelData_newBackground hX hL hS h𝔱 hκ hκ' hP hδ hVn' H'⟩
 
 end MinimiserConstants.IsStageFieldConstant
 
