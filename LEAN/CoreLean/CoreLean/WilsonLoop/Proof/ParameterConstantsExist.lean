@@ -175,7 +175,7 @@ after `eq:gamma-depth`).  In all of them `γ² → 0` and `log γ⁻² → ∞`,
 a logarithm with a power. -/
 theorem eventually_isSmallCoupling : ∀ᶠ γ in 𝓝[>] (0 : ℝ), C.IsSmallCoupling γ := by
   have hL : (0 : ℝ) < L := by exact_mod_cast C.odd_L.pos
-  have hL1 : (1 : ℝ) < L := by exact_mod_cast (show 1 < L by have := C.three_le_L; omega)
+  have hL1 := C.one_lt_cast_L
   have hzpow : Tendsto (fun γ : ℝ ↦ γ ^ (-2 : ℤ)) (𝓝[>] 0) atTop :=
     tendsto_zpow_nhdsGT_zero_atTop (by norm_num)
   have hlog : Tendsto (fun γ : ℝ ↦ Real.log (γ ^ (-2 : ℤ))) (𝓝[>] 0) atTop :=

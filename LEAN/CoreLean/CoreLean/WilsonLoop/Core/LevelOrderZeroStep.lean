@@ -107,10 +107,10 @@ theorem exists_levelStep [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L
   obtain ⟨γ₁, hγ₁, hold⟩ := old_space_region G.lieInput_of_compactSpace G.isClosed_mats
     G.isConnected_carrier (refSeqDom L hL h3) P₀ hP₀
     (SFBounds.one_le_hS _ (SeqDom.three_le_L _)) hgrid
-  obtain ⟨𝔰, rfl, hBr', H⟩ := exists_levelStepNumbers hL h49 hsimple hP₀ (by rw [hβ]; norm_num)
-    hgrid hBr hc₀ (lt_min hγ₀ hγ₁)
+  obtain ⟨𝔰, rfl, -, hBr', H⟩ := exists_levelStepNumbers hL h49 hsimple hP₀
+    (by rw [hβ]; norm_num) hgrid le_rfl hBr hc₀ (lt_min hγ₀ hγ₁)
   refine ⟨𝔰, hBr', fun c hc ↦ ?_⟩
-  filter_upwards [H c hc] with P ⟨hM, α, cloc, γ, C, hα, hP⟩
+  filter_upwards [H c hc] with P ⟨hM, α, cloc, γ, C, hα, hP, _⟩
   refine ⟨hM, α, cloc, γ, C, hα, hP.cloc_pos, hP.γ_pos, hP.C_pos, fun {ϑ n j} hj hϑ hϑγ ↦ ?_⟩
   obtain ⟨𝔫, 𝒱, hε, hr, hF, hγ, hX⟩ := hP.exists_fluctStep hj hϑ hϑγ
   refine ⟨𝔫, 𝒱, hε, hr, fun m D hD 𝒞 g hg hgj ↦ ?_⟩

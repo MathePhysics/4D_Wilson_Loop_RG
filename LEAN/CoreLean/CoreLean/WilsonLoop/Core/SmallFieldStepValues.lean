@@ -14,8 +14,8 @@ earlier statements of the Core:
 `c_sp = c'_loc min {γ, c'_Γ} / M²` of the proof of `prop:localised-action`.  Upstream defines the
 three expressions as functions of real numbers (`WalkFamilies.gamF`, `WalkFamilies.stepα₁`,
 `WalkFamilies.stepα₀`, `WalkFamilies.stepE₀`) and uses them in its statement of the theorem
-(`WalkFamilies.small_field_step`); their properties are proved there inside the proofs which use
-them.
+(`WalkFamilies.small_field_step`), with two numbers in the place of `c'_Γ`: one in `γ^f(M)`, the
+other in `c_sp`; their properties are proved there inside the proofs which use them.
 
 This file gives these expressions their lemmas, collects the numbers on which the values depend in
 one structure, and proves the relations between the values which the proof of the theorem lists
@@ -23,12 +23,14 @@ one structure, and proves the relations between the values which the proof of th
 
 ## Main definitions
 
-* `SmallFieldStepNumbers`: the numbers `C_A`, `c'_Γ`, `γ_κ`, `c'_loc`, `a₆`, `b`, `C₁₈`, `B_r`,
-  `d = dim 𝔤` and `N_𝒟 C_log` of the Core, with their signs and `γ_κ ≤ 1`.
+* `SmallFieldStepNumbers`: the numbers `C_A`, `c'_Γ` (twice), `γ_κ`, `c'_loc`, `a₆`, `b`, `C₁₈`,
+  `B_r`, `d = dim 𝔤` and `N_𝒟 C_log` of the Core, with their signs and `γ_κ ≤ 1`.
 * `SmallFieldStepNumbers.csp`, `γf`, `ᾱ₁`, `ᾱ₀`, `cloc`, `Cdet`, `E₀`: the numbers `c_sp`,
   `γ^f(M)`, `ᾱ₁`, `ᾱ₀`, `c_loc`, `C_det`, `E₀` at a block size `M` and a rate `κ`.
 * `SmallFieldStepNumbers.cγ`, `cᾱ`: the numbers `c_γ` and `c` of the lower bounds
   `γ^f(M) ≥ c_γ M⁻⁵` and `ᾱ₀ ≥ c M⁻⁶`.
+* `SmallFieldStepNumbers.IsValues N L M κ E₀ ᾱ₀ ᾱ₁`: `E₀`, `ᾱ₀`, `ᾱ₁` are the values of the
+  theorem for the numbers `N` at the block size `M` and the rate `κ`.
 
 ## Main statements
 
@@ -36,13 +38,15 @@ one structure, and proves the relations between the values which the proof of th
   `eq:fluctuation-space-radii` with themselves as the radii of the old terms.
 * `SmallFieldStepNumbers.space_admissible`: `4 M B_r ᾱ₀ + 2 ᾱ₁ < L c'_Γ` and `7 ᾱ₀ < γ_κ`.
 * `SmallFieldStepNumbers.min_ᾱ₀_ᾱ₁`: `𝗆 = min {ᾱ₀, ᾱ₁} = ᾱ₀`; `cloc_le_csp`: `c_loc ≤ c_sp`.
-* `SmallFieldStepNumbers.mul_ᾱ₁_le`, `mul_ᾱ₀_le`: `M ᾱ₁ ≤ 1/16` and `M ᾱ₀ ≤ 1 / (80 M)`, whatever
-  the numbers.
-* `SmallFieldStepNumbers.div_pow_le_ᾱ₀`: `ᾱ₀ ≥ c M⁻⁶`, the radii decrease as a power of the
-  block size only.
+* `SmallFieldStepNumbers.mul_ᾱ₁_le`, `mul_ᾱ₀_le`, `mul_ᾱ₀_add_ᾱ₁_le`: `M ᾱ₁ ≤ 1/16`,
+  `M ᾱ₀ ≤ 1 / (80 M)` and `M (ᾱ₀ + ᾱ₁) ≤ γ_κ / 8`, whatever the numbers.
+* `SmallFieldStepNumbers.div_pow_le_ᾱ₀`: `ᾱ₀ ≥ c M⁻⁶`, for fixed numbers the radii decrease as
+  a power of the block size only.
 * `SmallFieldStepNumbers.exists_forall_mul_exp_le_ᾱ₀`: `c e^{-δ M} ≤ ᾱ₀` for all large powers `M`
   of `L` (the number `M''(κ, B_r)` of the theorem), from upstream's `WalkFamilies.step_numbers`.
 * `SmallFieldStepNumbers.E₀_eq_stepE₀`: `E₀` is upstream's `WalkFamilies.stepE₀`.
+* `SmallFieldStepNumbers.exists_isValues_iff`: numbers whose values are `E₀`, `ᾱ₀`, `ᾱ₁` exist iff
+  `ᾱ₀ > 0`, `5 M ᾱ₀ ≤ ᾱ₁`, `M ᾱ₁ ≤ 1/16`, `E₀ ≥ 1` and `E₀ ≥ 66 (M + 1)⁴ e^{15κ}`.
 
 ## Implementation notes
 
@@ -50,7 +54,13 @@ one structure, and proves the relations between the values which the proof of th
   any choice of numbers with the signs which the Core states.  That `a₆` is the number of
   `prop:space-stability`, `b` and `C₁₈` those of `prop:near-pairs`, and so on, is not part of the
   structure: a statement which gives the numbers of the Core provides it.  The lemmas here hold for
-  every choice.
+  every choice.  The numbers depend on the rate `κ`, through `γ_κ ≤ c_rl e^{-2¹⁷ κ}` (Core
+  `thm:small-field-step`), so a bound for fixed numbers is not uniform in `κ`.
+* **Two numbers `c'_Γ`.**  The Core forms `γ^f(M)` and `c_sp`, `c_loc` with one number `c'_Γ`, that
+  of the local domains.  Upstream's statement of the theorem (`WalkFamilies.small_field_step`) forms
+  `γ^f(M)` with the number `F.cGam'` of the domains and `c_sp`, `c_loc` with a second number `cΓ`;
+  the structure has both (`cΓ'`, `cΓloc`), so that upstream's values are values here, and the
+  Core's values are those with `cΓloc = cΓ'`.
 * **`C_A ≥ 0`.**  The Core has `C_A ≥ 2` (`lem:activity-term`) and writes the lower bound of
   `γ^f(M)` with `16 C_A`; upstream's theorem gives `C_A ≥ 0`, with which `1 + C_A M⁴ ≤
   (1 + C_A) M⁴`, so `c_γ` is formed with `8 (1 + C_A)`, which is at most `16 C_A` when `C_A ≥ 1`.
@@ -185,7 +195,9 @@ open WalkFamilies
 /-- **The numbers of the Core on which the constants of the regular terms depend** (Core
 `thm:small-field-step`, `eq:fluctuation-radius`, the proof of `prop:localised-action`): the number
 `C_A` of `lem:activity-term`, the number `c'_Γ` of `lem:unit-inverse-walks` and the number `γ_κ`
-of the local domains, the number `c'_loc` of the proof of `prop:localised-action`, the number `a₆`
+of the local domains, the number `c'_Γ` with which `c_sp` and `c_loc` are formed (the same number in
+the Core, a second one in upstream's statement of the theorem), the number `c'_loc` of the proof
+of `prop:localised-action`, the number `a₆`
 of `prop:space-stability`, the numbers `b`, `C₁₈` of `prop:near-pairs`, the constant `B_r ≥ 1` of
 the spaces, the dimension `d` of the Lie algebra and the number `N_𝒟 C_log` of
 `lem:determinant-polymers`, with the signs which the Core states.  The values of the theorem at a
@@ -200,6 +212,10 @@ structure SmallFieldStepNumbers where
   cΓ' : ℝ
   /-- The number `γ_κ` of the local domains (Core `thm:small-field-step`). -/
   γ : ℝ
+  /-- The number `c'_Γ` with which `c_sp` and `c_loc` are formed (the proof of Core
+  `prop:localised-action`).  In the Core it is `cΓ'`; upstream's statement of the theorem
+  (`WalkFamilies.small_field_step`) has a second number `cΓ`. -/
+  cΓloc : ℝ
   /-- The number `c'_loc` of the proof of Core `prop:localised-action`. -/
   cloc' : ℝ
   /-- The number `a₆` of Core `prop:space-stability`. -/
@@ -222,6 +238,8 @@ structure SmallFieldStepNumbers where
   γ_pos : 0 < γ
   /-- `γ_κ ≤ 1` (the proof of Core `prop:localised-action`: "where `γ ≤ 1`"). -/
   γ_le_one : γ ≤ 1
+  /-- `c'_Γ > 0`, for the number of `c_sp` and `c_loc`. -/
+  cΓloc_pos : 0 < cΓloc
   /-- `c'_loc > 0`. -/
   cloc'_pos : 0 < cloc'
   /-- `a₆ > 0`. -/
@@ -246,7 +264,7 @@ variable (N : SmallFieldStepNumbers) (L M κ : ℝ)
 /-- **The number `c_sp = c'_loc min {γ_κ, c'_Γ} / M²`** which bounds the radii of the pairs of the
 new terms (the proof of Core `prop:localised-action`). -/
 def csp : ℝ :=
-  N.cloc' * min N.γ N.cΓ' / M ^ (2 : ℕ)
+  N.cloc' * min N.γ N.cΓloc / M ^ (2 : ℕ)
 
 /-- **The radius `γ^f(M) = min {min {L c'_Γ, γ_κ} / (8 M (1 + C_A M⁴)), c_sp / 2}`** (Core
 `eq:fluctuation-radius`). -/
@@ -267,7 +285,7 @@ def ᾱ₀ : ℝ :=
 background, with `𝗆 = ᾱ₀` (the proof of Core `prop:localised-action`; `thm:small-field-step`: "the
 setting of `prop:localised-action` with these numbers, `𝗆 = ᾱ₀`"). -/
 def cloc : ℝ :=
-  N.cloc' * min (N.ᾱ₀ L M) (min N.γ N.cΓ') / M ^ (2 : ℕ)
+  N.cloc' * min (N.ᾱ₀ L M) (min N.γ N.cΓloc) / M ^ (2 : ℕ)
 
 /-- **The number `C_det = 2 (L M + 1)⁴ d e^{17 (κ₁ + 1)} N_𝒟 C_log`** of Core
 `lem:determinant-polymers`, for `κ₁ = (23/20) κ + 2` (Core `thm:small-field-step`). -/
@@ -283,7 +301,7 @@ def E₀ : ℝ :=
 lower bound `γ^f(M) ≥ c_γ M⁻⁵` (Core, the proof of `thm:small-field-step`, "The numbers", where it
 is written with `16 C_A` for `C_A ≥ 1`). -/
 def cγ : ℝ :=
-  min (min (L * N.cΓ') N.γ / (8 * (1 + N.CA))) (N.cloc' * min N.γ N.cΓ' / 2)
+  min (min (L * N.cΓ') N.γ / (8 * (1 + N.CA))) (N.cloc' * min N.γ N.cΓloc / 2)
 
 /-- **The number `min {c_γ, a₆, b / C₁₈} / (10 max {1, C₁₈} B_r)`** of the lower bound of `ᾱ₀` by
 a multiple of `M⁻⁶` (Core, the proof of `thm:small-field-step`, "The numbers"). -/
@@ -300,7 +318,7 @@ theorem Br_pos : 0 < N.Br :=
 theorem csp_pos (hM : 0 < M) : 0 < N.csp M := by
   have := N.cloc'_pos
   have := N.γ_pos
-  have := N.cΓ'_pos
+  have := N.cΓloc_pos
   unfold csp
   positivity
 
@@ -320,6 +338,7 @@ theorem cγ_pos (hL : 0 < L) : 0 < N.cγ L := by
   have := N.cloc'_pos
   have := N.γ_pos
   have := N.cΓ'_pos
+  have := N.cΓloc_pos
   have := N.CA_nonneg
   unfold cγ
   positivity
@@ -327,7 +346,7 @@ theorem cγ_pos (hL : 0 < L) : 0 < N.cγ L := by
 /-- **`γ^f(M) ≥ c_γ M⁻⁵`** (Core, the proof of `thm:small-field-step`, "The numbers"). -/
 theorem div_pow_le_γf (hL : 0 < L) (hM : 1 ≤ M) : N.cγ L / M ^ (5 : ℕ) ≤ N.γf L M :=
   div_pow_le_gamF hL N.CA_nonneg N.cΓ'_pos N.γ_pos
-    (mul_nonneg N.cloc'_pos.le (le_min N.γ_pos.le N.cΓ'_pos.le)) hM
+    (mul_nonneg N.cloc'_pos.le (le_min N.γ_pos.le N.cΓloc_pos.le)) hM
 
 /-! ### The radii `ᾱ₀`, `ᾱ₁` -/
 
@@ -340,7 +359,7 @@ theorem ᾱ₀_pos (hL : 0 < L) (hM : 0 < M) : 0 < N.ᾱ₀ L M :=
 theorem cloc_pos (hL : 0 < L) (hM : 0 < M) : 0 < N.cloc L M := by
   have := N.cloc'_pos
   have := N.γ_pos
-  have := N.cΓ'_pos
+  have := N.cΓloc_pos
   have := N.ᾱ₀_pos hL hM
   unfold cloc
   positivity
@@ -469,9 +488,21 @@ theorem mul_ᾱ₀_le (hL : 0 < L) (hM : 0 < M) : M * N.ᾱ₀ L M ≤ 1 / (80 *
   rw [le_div_iff₀ (by positivity)]
   nlinarith
 
+/-- **`M (ᾱ₀ + ᾱ₁) ≤ γ_κ / 8`**, for `M ≥ 1` (Core `eq:fluctuation-radius`: `ᾱ₁ ≤ ½ γ^f(M) ≤
+γ_κ / (16 M)`): the radii of the regular terms are as small against the block size as `γ_κ`. -/
+theorem mul_ᾱ₀_add_ᾱ₁_le (hL : 0 < L) (hM : 1 ≤ M) : M * (N.ᾱ₀ L M + N.ᾱ₁ L M) ≤ N.γ / 8 := by
+  have hM0 : 0 < M := one_pos.trans_le hM
+  have h₁ := mul_le_mul_of_nonneg_left (N.ᾱ₁_le_div (L := L) hM0) hM0.le
+  have h₁' : M * (N.γ / (16 * M)) = N.γ / 16 := by
+    field_simp
+  have h₅ := N.five_mul_ᾱ₀_le hL hM0
+  have hα := N.ᾱ₁_pos hL hM0
+  have hγ := N.γ_pos
+  nlinarith
+
 /-- **`ᾱ₀ ≥ c M⁻⁶`** with `c = min {c_γ, a₆, b / C₁₈} / (10 max {1, C₁₈} B_r)` (Core, the proof of
-`thm:small-field-step`, "The numbers"): the radii of the regular terms decrease as a power of the
-block size only. -/
+`thm:small-field-step`, "The numbers"): for fixed numbers the radii of the regular terms decrease as
+a power of the block size only.  The number `c` depends on the rate `κ` through `γ_κ`. -/
 theorem div_pow_le_ᾱ₀ (hL : 0 < L) (hM : 1 ≤ M) : N.cᾱ L / M ^ (6 : ℕ) ≤ N.ᾱ₀ L M := by
   have hM0 : 0 < M := one_pos.trans_le hM
   have hBr := N.Br_pos
@@ -512,8 +543,8 @@ theorem exists_forall_mul_exp_le_ᾱ₀ {L : ℕ} (hL : 2 ≤ L) (c : ℝ) {δ :
     ∃ m₀ : ℕ, ∀ m : ℕ, m₀ ≤ m →
       c * Real.exp (-δ * (L : ℝ) ^ m) ≤ N.ᾱ₀ L ((L : ℝ) ^ m) := by
   obtain ⟨m₀, h⟩ := step_numbers hL N.CA_nonneg N.cΓ'_pos N.γ_pos
-    (cs := N.cloc' * min N.γ N.cΓ')
-    (mul_pos N.cloc'_pos (lt_min N.γ_pos N.cΓ'_pos)) N.a₆_pos (div_pos N.b_pos N.C₁₈_pos)
+    (cs := N.cloc' * min N.γ N.cΓloc)
+    (mul_pos N.cloc'_pos (lt_min N.γ_pos N.cΓloc_pos)) N.a₆_pos (div_pos N.b_pos N.C₁₈_pos)
     N.one_le_Br (C₁₈ := N.C₁₈) (C₂₀ := max c 1) (lt_max_of_lt_right one_pos)
     (δ₆ := 2 * δ) (by positivity)
   refine ⟨m₀, fun m hm ↦ ?_⟩
@@ -558,6 +589,146 @@ theorem E₀_eq_stepE₀ (F : ActNums) (hCD : N.CD = countND F.RW * F.CL) (L m :
   rw [pow_succ']
   congr 3
   ring
+
+end SmallFieldStepNumbers
+
+/-! ### The values of the theorem -/
+
+/-- **`E₀`, `ᾱ₀`, `ᾱ₁` are the values of Core `thm:small-field-step`** for the numbers `N` at the
+block size `M` and the rate `κ`: `ᾱ₁ = ½ min {γ^f(M), a₆, b / C₁₈}`,
+`ᾱ₀ = ᾱ₁ / (5 max {1, C₁₈} M B_r)` and `E₀ = max {1, 3 C_det, 66 d (M + 1)⁴ e^{15κ}}` ([WL]
+`app:constants`, stage 4: "the constants `E₀`, `ᾱ₀`, `ᾱ₁` of the regular terms, which Core
+`thm:small-field-step` gives in terms of the earlier constants"). -/
+structure SmallFieldStepNumbers.IsValues (N : SmallFieldStepNumbers) (L M κ E₀ ᾱ₀ ᾱ₁ : ℝ) :
+    Prop where
+  /-- `ᾱ₁ = ½ min {γ^f(M), a₆, b / C₁₈}`. -/
+  ᾱ₁_eq : ᾱ₁ = N.ᾱ₁ L M
+  /-- `ᾱ₀ = ᾱ₁ / (5 max {1, C₁₈} M B_r)`. -/
+  ᾱ₀_eq : ᾱ₀ = N.ᾱ₀ L M
+  /-- `E₀ = max {1, 3 C_det, 66 d (M + 1)⁴ e^{15κ}}`. -/
+  E₀_eq : E₀ = N.E₀ L M κ
+
+namespace SmallFieldStepNumbers
+
+/-- The values of the theorem are its values. -/
+theorem isValues (N : SmallFieldStepNumbers) (L M κ : ℝ) :
+    N.IsValues L M κ (N.E₀ L M κ) (N.ᾱ₀ L M) (N.ᾱ₁ L M) :=
+  ⟨rfl, rfl, rfl⟩
+
+namespace IsValues
+
+variable {N : SmallFieldStepNumbers} {L M κ E₀ ᾱ₀ ᾱ₁ : ℝ} (h : N.IsValues L M κ E₀ ᾱ₀ ᾱ₁)
+include h
+
+theorem ᾱ₀_pos (hL : 0 < L) (hM : 0 < M) : 0 < ᾱ₀ :=
+  h.ᾱ₀_eq ▸ N.ᾱ₀_pos hL hM
+
+theorem ᾱ₁_pos (hL : 0 < L) (hM : 0 < M) : 0 < ᾱ₁ :=
+  h.ᾱ₁_eq ▸ N.ᾱ₁_pos hL hM
+
+/-- `E₀ ≥ 1` (Core `sec:constants`). -/
+theorem one_le_E₀ : 1 ≤ E₀ :=
+  h.E₀_eq ▸ N.one_le_E₀
+
+/-- **`5 M ᾱ₀ ≤ ᾱ₁`** (Core `thm:small-field-step`: `ᾱ₀ = ᾱ₁ / (5 max {1, C₁₈} M B_r)`). -/
+theorem five_mul_ᾱ₀_le (hL : 0 < L) (hM : 0 < M) : 5 * M * ᾱ₀ ≤ ᾱ₁ :=
+  h.ᾱ₀_eq ▸ h.ᾱ₁_eq ▸ N.five_mul_ᾱ₀_le hL hM
+
+/-- `ᾱ₀ ≤ ᾱ₁`, for `M ≥ 1`. -/
+theorem ᾱ₀_le_ᾱ₁ (hL : 0 < L) (hM : 1 ≤ M) : ᾱ₀ ≤ ᾱ₁ :=
+  h.ᾱ₀_eq ▸ h.ᾱ₁_eq ▸ N.ᾱ₀_le_ᾱ₁ hL hM
+
+/-- **`𝗆 = min {ᾱ₀, ᾱ₁} = ᾱ₀`** (Core `thm:small-field-step`), for `M ≥ 1`. -/
+theorem min_ᾱ₀_ᾱ₁ (hL : 0 < L) (hM : 1 ≤ M) : min ᾱ₀ ᾱ₁ = ᾱ₀ :=
+  min_eq_left (h.ᾱ₀_le_ᾱ₁ hL hM)
+
+/-- **`M ᾱ₁ ≤ 1/16`** (Core `eq:fluctuation-radius`: `ᾱ₁ ≤ ½ γ^f(M) ≤ γ_κ / (16 M)`, and
+`γ_κ ≤ 1`). -/
+theorem mul_ᾱ₁_le (hM : 0 < M) : M * ᾱ₁ ≤ 1 / 16 :=
+  h.ᾱ₁_eq ▸ N.mul_ᾱ₁_le hM
+
+/-- **`M ᾱ₀ ≤ 1 / (80 M)`.** -/
+theorem mul_ᾱ₀_le (hL : 0 < L) (hM : 0 < M) : M * ᾱ₀ ≤ 1 / (80 * M) :=
+  h.ᾱ₀_eq ▸ N.mul_ᾱ₀_le hL hM
+
+/-- **`M (ᾱ₀ + ᾱ₁) ≤ γ_κ / 8`**, for `M ≥ 1`. -/
+theorem mul_ᾱ₀_add_ᾱ₁_le (hL : 0 < L) (hM : 1 ≤ M) : M * (ᾱ₀ + ᾱ₁) ≤ N.γ / 8 :=
+  h.ᾱ₀_eq ▸ h.ᾱ₁_eq ▸ N.mul_ᾱ₀_add_ᾱ₁_le hL hM
+
+/-- **`ᾱ₀ ≥ c M⁻⁶`**, with the number `c` of `SmallFieldStepNumbers.cᾱ`, for `M ≥ 1`. -/
+theorem div_pow_le_ᾱ₀ (hL : 0 < L) (hM : 1 ≤ M) : N.cᾱ L / M ^ (6 : ℕ) ≤ ᾱ₀ :=
+  h.ᾱ₀_eq ▸ N.div_pow_le_ᾱ₀ hL hM
+
+/-- **`E₀ ≥ 66 (M + 1)⁴ e^{15κ}`.** -/
+theorem sixty_six_mul_le_E₀ (hM : 0 ≤ M) : 66 * (M + 1) ^ (4 : ℕ) * Real.exp (15 * κ) ≤ E₀ :=
+  h.E₀_eq ▸ N.sixty_six_mul_le_E₀ hM
+
+end IsValues
+
+/-- **What the values of Core `thm:small-field-step` hold when the numbers are free**: for
+`L > 0` and `M ≥ 1` there are numbers `N` whose values at the block size `M` and the rate `κ` are
+`E₀`, `ᾱ₀`, `ᾱ₁` iff `ᾱ₀ > 0`, `5 M ᾱ₀ ≤ ᾱ₁`, `M ᾱ₁ ≤ 1/16`, `E₀ ≥ 1` and
+`E₀ ≥ 66 (M + 1)⁴ e^{15κ}`.  So a statement which assumes the values for some numbers assumes
+these relations and no more; the numbers of the Core satisfy more (their defining properties),
+which is not stated. -/
+theorem exists_isValues_iff {L M κ E₀ ᾱ₀ ᾱ₁ : ℝ} (hL : 0 < L) (hM : 1 ≤ M) :
+    (∃ N : SmallFieldStepNumbers, N.IsValues L M κ E₀ ᾱ₀ ᾱ₁) ↔
+      0 < ᾱ₀ ∧ 5 * M * ᾱ₀ ≤ ᾱ₁ ∧ M * ᾱ₁ ≤ 1 / 16 ∧ 1 ≤ E₀ ∧
+        66 * (M + 1) ^ (4 : ℕ) * Real.exp (15 * κ) ≤ E₀ := by
+  have hM0 : 0 < M := one_pos.trans_le hM
+  refine ⟨fun ⟨N, h⟩ ↦ ⟨h.ᾱ₀_pos hL hM0, h.five_mul_ᾱ₀_le hL hM0, h.mul_ᾱ₁_le hM0, h.one_le_E₀,
+    h.sixty_six_mul_le_E₀ hM0.le⟩, fun ⟨h₀, h₁, h₂, hE, h₃⟩ ↦ ?_⟩
+  have hα₁ : 0 < ᾱ₁ := lt_of_lt_of_le (by positivity) h₁
+  have hD : 0 < 2 * (L * M + 1) ^ (4 : ℕ) * Real.exp (17 * (23 / 20 * κ + 2 + 1)) := by positivity
+  -- `γ_κ = 1`, `C_A = 0`, `L c'_Γ ≥ 1` and `c_sp = 1 / (4 M)` give `γ^f(M) = 1 / (8 M)`; then
+  -- `a₆ = b = 2 ᾱ₁`, `C₁₈ = 1`, `B_r = ᾱ₁ / (5 M ᾱ₀)`, `d = 1` and `3 C_det = E₀`.
+  let N : SmallFieldStepNumbers :=
+    { CA := 0
+      cΓ' := 1 + 1 / L
+      γ := 1
+      cΓloc := 1 + 1 / L
+      cloc' := M / 4
+      a₆ := 2 * ᾱ₁
+      b := 2 * ᾱ₁
+      C₁₈ := 1
+      Br := ᾱ₁ / (5 * M * ᾱ₀)
+      d := 1
+      CD := E₀ / (3 * (2 * (L * M + 1) ^ (4 : ℕ) * Real.exp (17 * (23 / 20 * κ + 2 + 1))))
+      CA_nonneg := le_rfl
+      cΓ'_pos := by positivity
+      γ_pos := one_pos
+      γ_le_one := le_rfl
+      cΓloc_pos := by positivity
+      cloc'_pos := by positivity
+      a₆_pos := by positivity
+      b_pos := by positivity
+      C₁₈_pos := one_pos
+      one_le_Br := by rwa [one_le_div (by positivity)]
+      d_pos := one_pos
+      CD_nonneg := div_nonneg (zero_le_one.trans hE) (by positivity) }
+  have hγf : N.γf L M = 1 / (8 * M) := by
+    have h1 : min (L * (1 + 1 / L)) 1 = 1 := min_eq_right (by field_simp; linarith)
+    have h2 : min (1 : ℝ) (1 + 1 / L) = 1 := min_eq_left (by linarith [one_div_pos.2 hL])
+    simp only [SmallFieldStepNumbers.γf, SmallFieldStepNumbers.csp, WalkFamilies.gamF, N, h1, h2]
+    rw [show M / 4 * 1 / M ^ (2 : ℕ) / 2 = 1 / (8 * M) by field_simp; ring,
+      show 8 * M * (1 + 0 * M ^ (4 : ℕ)) = 8 * M by ring, min_self]
+  have hᾱ₁ : N.ᾱ₁ L M = ᾱ₁ := by
+    have h16 : 2 * ᾱ₁ ≤ 1 / (8 * M) := by
+      rw [le_div_iff₀ (by positivity)]
+      linarith
+    rw [SmallFieldStepNumbers.ᾱ₁, WalkFamilies.stepα₁, hγf]
+    simp only [N, div_one, min_self, min_eq_right h16]
+    ring
+  refine ⟨N, hᾱ₁.symm, ?_, ?_⟩
+  · rw [SmallFieldStepNumbers.ᾱ₀, hᾱ₁, WalkFamilies.stepα₀]
+    simp only [N, max_self]
+    field_simp
+  · have hC : 3 * N.Cdet L M κ = E₀ := by
+      simp only [SmallFieldStepNumbers.Cdet, N, Nat.cast_one, mul_one]
+      field_simp
+    rw [SmallFieldStepNumbers.E₀, hC]
+    simp only [N, Nat.cast_one, mul_one]
+    rw [max_eq_left h₃, max_eq_right hE]
 
 end SmallFieldStepNumbers
 

@@ -89,7 +89,7 @@ theorem Admits.cover (h : S.Admits) (c : ℕ) : (S.cover c).Admits :=
 /-- **The sides of the covers tend to infinity.** -/
 theorem tendsto_size_cover :
     Tendsto (fun c ↦ ((S.cover c).cubeSystem.size : ℝ)) atTop atTop := by
-  have hL : (1 : ℝ) < L := by exact_mod_cast (show 1 < L by have := PC.three_le_L; omega)
+  have hL := PC.one_lt_cast_L
   have hS : (0 : ℝ) < S.cubeSystem.size := by
     exact_mod_cast Nat.mul_pos two_pos (pow_pos S.cubeSystem.L_pos _)
   simp_rw [size_cover, Nat.cast_mul, Nat.cast_pow]

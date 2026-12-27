@@ -98,14 +98,20 @@ of `P`, large in `wlRegime` in terms of the log radius and the numbers of `thm:m
 the choice is possible beyond every threshold, together with `e^{-2κ} S' ≤ 1/2`
 (`WLConstantConditions.exp_mul_twoRunSum_le`), rests on the polynomial growth of the threshold of
 the block size (`WLThresholds.exists_m_le`; [WL] `app:conditions`, stage 3) and on the exponential
-decay of the threshold of the radii of the regular terms (`WLThresholds.exists_ᾱ_le`): the radii
-of Core `thm:small-field-step` decrease as a power of the block size only
+decay of the threshold of the radii of the regular terms (`WLThresholds.exists_ᾱ_le`): for fixed
+numbers the radii of Core `thm:small-field-step` decrease as a power of the block size only
 (`SmallFieldStepNumbers.div_pow_le_ᾱ₀`), so they are beyond the threshold for large block sizes
 (`WLThresholds.exists_forall_ᾱ_le`) and the number `N_t` of the recursion of two runs grows
 linearly in the exponent of the block size
-(`TermConstants.IsSmallFieldStepValues.twoRunDepth_le`).  The constants `T` of the terms are the
+(`SmallFieldStepNumbers.IsValues.twoRunDepth_le`).  The constants `T` of the terms are the
 values of that theorem (`WLConstantConditions.exists_isSmallFieldStepValues`), with the numbers
-which the Core gives and a number `γ_κ ≤ 1` of the local domains.
+which the Core gives and a number `γ_κ ≤ 1` of the local domains.  These numbers depend on the
+rate `κ`, through `γ_κ ≤ c_rl e^{-2¹⁷ κ}`, and the rate grows with the block size
+(`e^{-2κ} S' ≤ 1/2` with `N_t ≥ 6 m`), so the two lemmas for fixed numbers do not give the choice
+by themselves: it needs the lower bound `ᾱ₀ ≥ c M⁻⁶` with `c ≥ c' e^{-C κ}`, uniformly in `κ`.
+The values at the steps of the chain come from `ZeroCouplingSetting.exists_levelStepNumbers`,
+which fixes the rate before the setting, with a threshold of the block size which depends on the
+rate and is not bounded in terms of it.
 
 The settings are those of `wlRegime`, not of `ZeroCouplingSetting.regime`: the construction forces
 the layer condition `L³ (R₂ + 1) M₁ ≤ M` on `P` (`RGConstruction.IsWLConstruction.layerCondition`),
@@ -203,10 +209,13 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- The condition `E^c_0 γ^{κ₀ - 4} ≤ E₀` of the constants of the terms holds for small `γ`.
   have _ := @TermConstants.eventually_Ec_le_E₀
   -- The constants `E₀`, `ᾱ₀`, `ᾱ₁` of the terms are the values of Core `thm:small-field-step`
-  -- (`WLConstantConditions.exists_isSmallFieldStepValues`), in upstream's form of the theorem:
-  -- the radii are beyond the threshold of the radii for large block sizes, and `N_t` grows
-  -- linearly in the exponent of the block size, so that `e^{-2κ} S' ≤ 1/2` can be met with the
-  -- polynomial choice of the block size.
+  -- (`WLConstantConditions.exists_isSmallFieldStepValues`): the constants of the regular terms of
+  -- the steps of the chain are such values, with upstream's numbers, for every rate fixed before
+  -- the setting (`exists_levelStepNumbers`).  For fixed numbers the radii are beyond the threshold
+  -- of the radii for large block sizes, and `N_t` grows linearly in the exponent of the block
+  -- size; the numbers depend on `κ` through `γ_κ`, and `e^{-2κ} S' ≤ 1/2` needs these bounds
+  -- uniformly in `κ`, with a threshold of the block size which grows polynomially in `κ`.
+  have _ := @ZeroCouplingSetting.exists_levelStepNumbers
   have _ := @SmallFieldStepNumbers.E₀_eq_stepE₀
   have _ := @SmallFieldStepNumbers.space_admissible
   have _ := @SmallFieldStepNumbers.five_mul_C₁₈_mul_ᾱ₀_le
@@ -214,7 +223,7 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   have _ := @SmallFieldStepNumbers.ᾱ₀_le_a₆
   have _ := @SmallFieldStepNumbers.cloc_le_csp
   have _ := @WLThresholds.exists_forall_ᾱ_le
-  have _ := @TermConstants.IsSmallFieldStepValues.twoRunDepth_le
+  have _ := @SmallFieldStepNumbers.IsValues.twoRunDepth_le
   -- With numbers which are not tied to the Core the field is three relations of the constants.
   have _ := @TermConstants.exists_isSmallFieldStepValues_iff
   -- The coefficients are continuous on the histories (`IsWLConstruction`; `prop:coefficients`(ii),

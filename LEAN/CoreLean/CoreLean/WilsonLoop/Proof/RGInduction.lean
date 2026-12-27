@@ -92,8 +92,8 @@ of the conditions that are explicit in the constants as Lean has them, and a thr
 choice for the lower bounds by numbers not yet defined.  The constants `E₀`, `ᾱ₀`, `ᾱ₁` of the
 terms are values of Core `thm:small-field-step`, for numbers of the Core with their signs only
 (`WLConstantConditions.exists_isSmallFieldStepValues`).  The conditions which are neither (the
-upper bounds by numbers of the Supplement to which [WL] reduces the radii at stage 4, the value
-of the number of the coefficients; they are listed in the docstring of
+upper bounds by numbers of the Supplement to which [WL] reduces the radii at stage 4, the lower
+bound of `E^c_0`, the value of the number of the coefficients; they are listed in the docstring of
 `Proof/ConstantConditions.lean`) are not assumed, and the statements are for all constants
 without them.  And `HasDensities` does not yet state all of `thm:densities` (its module
 docstring): the values of the regular sums (iii), which `prop:large-field-weight` uses in the

@@ -138,6 +138,11 @@ namespace FlowConstants
 
 variable {L : ℕ} (C : FlowConstants L)
 
+include C in
+/-- The blocking factor is larger than one, as a real number. -/
+theorem one_lt_cast_L : (1 : ℝ) < L := by
+  exact_mod_cast (show 1 < L by have := C.three_le_L; omega)
+
 /-- `b_* = c ln L = A / 2` ([WL] `eq:tube-class-constants`). -/
 def bLow : ℝ := C.A / 2
 

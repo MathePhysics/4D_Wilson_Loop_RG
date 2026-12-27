@@ -68,8 +68,12 @@ explicit in the constants are the predicate `WLConstantConditions`
   (`WLConstantConditions.exists_isSmallFieldStepValues`), so the condition is stated on them: a
   threshold holds a lower bound `ᾱ⁰(M)` of `𝗆`, at most `c e^{-δ M}`
   (`WLThresholds.exists_ᾱ_le`).  Without this bound on the threshold the construction would not
-  exist beyond every threshold; with it the Core's radii are beyond the threshold for `M` large
-  (`WLThresholds.exists_forall_ᾱ_le`).
+  exist beyond every threshold; with it the Core's radii for fixed numbers are beyond the threshold
+  for `M` large (`WLThresholds.exists_forall_ᾱ_le`).  The numbers depend on the rate `κ`, through
+  `γ_κ ≤ c_rl e^{-2¹⁷ κ}` (Core `thm:small-field-step`), and the recursion of two runs makes `κ`
+  grow with the block size (see below), so this lemma alone does not place the radii of a
+  construction beyond the threshold: that needs the lower bound `ᾱ₀ ≥ c M⁻⁶` with a number `c`
+  at least `c' e^{-C κ}`, uniformly in `κ`.
 * **Upper bounds of the radii.**  A bound `c M ᾱ₀ ≤ θ` of the radius `ᾱ₀` of the regular terms
   by the block size, with numbers which do not depend on the rate, holds beyond a threshold of
   the block size, since `M ᾱ₀ ≤ 1 / (80 M)` for the values of Core `thm:small-field-step`
@@ -349,10 +353,11 @@ theorem Admits.le_m_of_ofBlockExponent {m₀ L : ℕ} {C : PreCouplingConstants 
     (h : (ofBlockExponent m₀).Admits C eMc O K) : m₀ ≤ C.m :=
   h.m_le
 
-/-- **The radii of Core `thm:small-field-step` are beyond the threshold of the radii for all
-large block sizes** (Core `thm:small-field-step`: the power `M''(κ, B_r)` of `L`;
+/-- **The radii of Core `thm:small-field-step` for fixed numbers are beyond the threshold of the
+radii for all large block sizes** (Core `thm:small-field-step`: the power `M''(κ, B_r)` of `L`;
 `prop:localised-action`: `M ≥ M(κ, 𝗆)`): the threshold decays exponentially in the block size
-(`exists_ᾱ_le`), and the radii decrease as a power of it only. -/
+(`exists_ᾱ_le`), and the radii decrease as a power of it only.  The numbers `N` depend on the rate
+`κ` (through `γ_κ`), so the block size `m₀` does too. -/
 theorem exists_forall_ᾱ_le (Θ : WLThresholds) (N : SmallFieldStepNumbers) {L : ℕ} (hL : 2 ≤ L) :
     ∃ m₀ : ℕ, ∀ m : ℕ, m₀ ≤ m →
       Θ.ᾱ (L ^ m) ≤ min (N.ᾱ₀ L ((L : ℝ) ^ m)) (N.ᾱ₁ L ((L : ℝ) ^ m)) := by

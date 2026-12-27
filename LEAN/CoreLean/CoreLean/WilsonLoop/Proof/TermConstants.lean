@@ -45,7 +45,7 @@ among them the constant `E^c_0` of its bounds `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}` (
   * The Core's lower bound `2^{11} (2^{6 · 2^{10}} + 1) e^{24κ} C_D⁴ ≤ E^c_0`
     (`eq:collected-constant`), which reads the constant `C_D` of `lem:collection-depth`.
   * The values of `E₀`, `ᾱ₀`, `ᾱ₁` which Core `thm:small-field-step` gives are not fields: they
-    are a condition on the constants of a construction (`TermConstants.IsSmallFieldStepValues`,
+    are a condition on the constants of a construction (`SmallFieldStepNumbers.IsValues`,
     `WLConstantConditions.exists_isSmallFieldStepValues`, `Proof/ConstantConditions.lean`).  The
     lower bound of `B₀` and the factor `f_R > 1` of the stage, which the run data do not yet
     read, are not carried.

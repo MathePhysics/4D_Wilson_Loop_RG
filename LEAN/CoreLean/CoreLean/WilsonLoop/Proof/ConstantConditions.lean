@@ -27,10 +27,6 @@ thresholds (`WLThresholds`, `Proof/ConstantThresholds.lean`).
   Core `sec:constants` on `κ` allow.
 * `twoRunDepth`, `twoRunSum`: the numbers `N_t` and `S'` of the recursion of two runs (Supplement
   `lem:two-run-recursion`).
-* `TermConstants.IsSmallFieldStepValues T N L M κ`: the bound `E₀` and the radii `ᾱ₀`, `ᾱ₁` of
-  the constants `T` are the values of Core `thm:small-field-step` at the block size `M` and the
-  rate `κ`, for numbers `N` of the Core (`SmallFieldStepNumbers`,
-  `Core/SmallFieldStepValues.lean`).
 * `WLConstantConditions T C eMc O K`: the conditions of [WL] `app:conditions` and Core
   `sec:constants` on the constants `T` of the terms, the constants `C` before `γ`, the block size
   `M_c = L^{eMc}`, the numbers `O` of `lem:old-tests` and the constants `K` of the densities.
@@ -52,9 +48,9 @@ thresholds (`WLThresholds`, `Proof/ConstantThresholds.lean`).
 * `TermConstants.exists_isSmallFieldStepValues_iff`: the constants are values of Core
   `thm:small-field-step` for some numbers iff `5 M ᾱ₀ ≤ ᾱ₁`, `M ᾱ₁ ≤ 1/16` and
   `E₀ ≥ 66 (M + 1)⁴ e^{15κ}`.
-* `TermConstants.IsSmallFieldStepValues.twoRunDepth_le`: `N_t ≤ 6 m + N_t(c)` at the block size
+* `SmallFieldStepNumbers.IsValues.twoRunDepth_le`: `N_t ≤ 6 m + N_t(c)` at the block size
   `M = L^m`, with the number `c` of the lower bound `ᾱ₀ ≥ c M⁻⁶` ([WL] `app:conditions`, stage 3:
-  "`N_t = O(1 + κ + log M)`").
+  "`N_t = O(1 + κ + log M)`"), for fixed numbers.
 
 ## Implementation notes
 
@@ -118,15 +114,20 @@ thresholds (`WLThresholds`, `Proof/ConstantThresholds.lean`).
   constants "which Core `thm:small-field-step` gives in terms of the earlier constants"
   (`app:constants`, stage 4).  The field `exists_isSmallFieldStepValues` states it: they are the
   values of the theorem at the block size `M = L^m` and the rate `κ`
-  (`TermConstants.IsSmallFieldStepValues`), for numbers of the Core (`SmallFieldStepNumbers`:
-  `C_A`, `c'_Γ`, `γ_κ`, `c'_loc`, `a₆`, `b`, `C₁₈`, `B_r`, `dim 𝔤`, `N_𝒟 C_log`) which are
-  existential and have their signs and `γ_κ ≤ 1` only: the statements of the Core which give
-  these numbers are not yet tied to the constants of a construction.  So the field holds what is
-  common to all choices of the numbers, and no more
+  (`SmallFieldStepNumbers.IsValues`, `Core/SmallFieldStepValues.lean`), for numbers of the Core
+  (`SmallFieldStepNumbers`: `C_A`, `c'_Γ`, `γ_κ`, `c'_loc`, `a₆`, `b`, `C₁₈`, `B_r`, `dim 𝔤`,
+  `N_𝒟 C_log`) which are existential and have their signs and `γ_κ ≤ 1` only: the statements of
+  the Core which give these numbers are not yet tied to the constants of a construction.  So the
+  field holds what is common to all choices of the numbers, and no more
   (`TermConstants.exists_isSmallFieldStepValues_iff`): `5 M ᾱ₀ ≤ ᾱ₁`, hence `𝗆 = ᾱ₀`;
   `M ᾱ₁ ≤ 1/16`, hence `M ᾱ₀ ≤ 1 / (80 M)`; and `E₀ ≥ 66 (M + 1)⁴ e^{15κ}`.  A reduction of the
   radii, as [WL] makes at stage 4 (`app:conditions`), is a choice of the numbers (a smaller
-  `γ_κ`, a larger `B_r`), so the reduced radii are values too.
+  `γ_κ`, a larger `B_r`), so the reduced radii are values too.  The constants of the regular
+  terms of the steps of the chain are such values, with upstream's numbers
+  (`ZeroCouplingSetting.exists_levelStepNumbers`, with the rate fixed before the setting).  The
+  numbers depend on the rate `κ`, through `γ_κ ≤ c_rl e^{-2¹⁷ κ}` (Core `thm:small-field-step`),
+  so bounds which hold for fixed numbers (`SmallFieldStepNumbers.IsValues.twoRunDepth_le`,
+  `WLThresholds.exists_forall_ᾱ_le`) are not uniform in the rate.
 
   The condition `C_ct M ᾱ₀ ≤ θ_Δ / 4` of the Supplement (`lem:scale-constituents`), which [WL]
   imposes at stage 3 with the conditions on the block size, strengthens the last condition
@@ -290,137 +291,32 @@ theorem twoRunDepth_le_add {L : ℕ} {a c : ℝ} {p : ℕ} (hL : 1 < L) (hc : 0 
 
 /-! ### The values of the constants of the regular terms -/
 
-/-- **The constants of the regular terms are the values of Core `thm:small-field-step`** at the
-block size `M` and the rate `κ`, for the numbers `N` of the Core:
-`ᾱ₁ = ½ min {γ^f(M), a₆, b / C₁₈}`, `ᾱ₀ = ᾱ₁ / (5 max {1, C₁₈} M B_r)` and
-`E₀ = max {1, 3 C_det, 66 d (M + 1)⁴ e^{15κ}}` ([WL] `app:constants`, stage 4: "the constants
-`E₀`, `ᾱ₀`, `ᾱ₁` of the regular terms, which Core `thm:small-field-step` gives in terms of the
-earlier constants"). -/
-structure TermConstants.IsSmallFieldStepValues (T : TermConstants) (N : SmallFieldStepNumbers)
-    (L M κ : ℝ) : Prop where
-  /-- `ᾱ₁ = ½ min {γ^f(M), a₆, b / C₁₈}`. -/
-  ᾱ₁_eq : T.ᾱ₁ = N.ᾱ₁ L M
-  /-- `ᾱ₀ = ᾱ₁ / (5 max {1, C₁₈} M B_r)`. -/
-  ᾱ₀_eq : T.ᾱ₀ = N.ᾱ₀ L M
-  /-- `E₀ = max {1, 3 C_det, 66 d (M + 1)⁴ e^{15κ}}`. -/
-  E₀_eq : T.E₀ = N.E₀ L M κ
-
-namespace TermConstants.IsSmallFieldStepValues
-
-variable {T : TermConstants} {N : SmallFieldStepNumbers} {L M κ : ℝ}
-  (h : T.IsSmallFieldStepValues N L M κ)
-include h
-
-/-- **`5 M ᾱ₀ ≤ ᾱ₁`** (Core `thm:small-field-step`: `ᾱ₀ = ᾱ₁ / (5 max {1, C₁₈} M B_r)`). -/
-theorem five_mul_ᾱ₀_le (hL : 0 < L) (hM : 0 < M) : 5 * M * T.ᾱ₀ ≤ T.ᾱ₁ :=
-  h.ᾱ₀_eq ▸ h.ᾱ₁_eq ▸ N.five_mul_ᾱ₀_le hL hM
-
-/-- `ᾱ₀ ≤ ᾱ₁`, for `M ≥ 1`. -/
-theorem ᾱ₀_le_ᾱ₁ (hL : 0 < L) (hM : 1 ≤ M) : T.ᾱ₀ ≤ T.ᾱ₁ :=
-  h.ᾱ₀_eq ▸ h.ᾱ₁_eq ▸ N.ᾱ₀_le_ᾱ₁ hL hM
-
-/-- **`𝗆 = min {ᾱ₀, ᾱ₁} = ᾱ₀`** (Core `thm:small-field-step`), for `M ≥ 1`. -/
-theorem min_ᾱ₀_ᾱ₁ (hL : 0 < L) (hM : 1 ≤ M) : min T.ᾱ₀ T.ᾱ₁ = T.ᾱ₀ :=
-  min_eq_left (h.ᾱ₀_le_ᾱ₁ hL hM)
-
-/-- **`M ᾱ₁ ≤ 1/16`** (Core `eq:fluctuation-radius`: `ᾱ₁ ≤ ½ γ^f(M) ≤ γ_κ / (16 M)`, and
-`γ_κ ≤ 1`). -/
-theorem mul_ᾱ₁_le (hM : 0 < M) : M * T.ᾱ₁ ≤ 1 / 16 :=
-  h.ᾱ₁_eq ▸ N.mul_ᾱ₁_le hM
-
-/-- **`M ᾱ₀ ≤ 1 / (80 M)`.** -/
-theorem mul_ᾱ₀_le (hL : 0 < L) (hM : 0 < M) : M * T.ᾱ₀ ≤ 1 / (80 * M) :=
-  h.ᾱ₀_eq ▸ N.mul_ᾱ₀_le hL hM
-
-/-- **`E₀ ≥ 66 (M + 1)⁴ e^{15κ}`.** -/
-theorem sixty_six_mul_le_E₀ (hM : 0 ≤ M) :
-    66 * (M + 1) ^ (4 : ℕ) * Real.exp (15 * κ) ≤ T.E₀ :=
-  h.E₀_eq ▸ N.sixty_six_mul_le_E₀ hM
-
-omit h in
-/-- **`N_t ≤ 6 m + N_t(c)`** for the radius `𝗆 = ᾱ₀` at the block size `M = L^m`, with the number
-`c` of the lower bound `ᾱ₀ ≥ c M⁻⁶` (`SmallFieldStepNumbers.cᾱ`; Core, the proof of
-`thm:small-field-step`, "The numbers"; [WL] `app:conditions`, stage 3:
-"`N_t = O(1 + κ + log M)`"; Supplement `sec:age-weights`). -/
-theorem twoRunDepth_le {L m : ℕ} (hL : 1 < L)
-    (h : T.IsSmallFieldStepValues N L ((L : ℝ) ^ m) κ) :
-    twoRunDepth L T.ᾱ₀ ≤ 6 * m + twoRunDepth L (N.cᾱ L) := by
+/-- **`N_t ≤ 6 m + N_t(c)`** for the radius `𝗆 = ᾱ₀` at the block size `M = L^m`, for values `ᾱ₀`
+of Core `thm:small-field-step` with fixed numbers `N`, with the number `c` of the lower bound
+`ᾱ₀ ≥ c M⁻⁶` (`SmallFieldStepNumbers.cᾱ`; Core, the proof of `thm:small-field-step`, "The
+numbers"; [WL] `app:conditions`, stage 3: "`N_t = O(1 + κ + log M)`"; Supplement
+`sec:age-weights`).  The numbers depend on the rate `κ` through `γ_κ ≤ c_rl e^{-2¹⁷ κ}`, so the
+number `c` does too: the bound is linear in `m` for fixed numbers only. -/
+theorem SmallFieldStepNumbers.IsValues.twoRunDepth_le {N : SmallFieldStepNumbers} {κ E₀ ᾱ₀ ᾱ₁ : ℝ}
+    {L m : ℕ} (hL : 1 < L) (h : N.IsValues L ((L : ℝ) ^ m) κ E₀ ᾱ₀ ᾱ₁) :
+    twoRunDepth L ᾱ₀ ≤ 6 * m + twoRunDepth L (N.cᾱ L) := by
   have hL' : (1 : ℝ) < L := by exact_mod_cast hL
   have hL0 : (0 : ℝ) < L := one_pos.trans hL'
   refine twoRunDepth_le_add hL (N.cᾱ_pos hL0) ?_
-  rw [h.ᾱ₀_eq, pow_mul']
-  exact N.div_pow_le_ᾱ₀ hL0 (one_le_pow₀ hL'.le)
+  rw [pow_mul']
+  exact h.div_pow_le_ᾱ₀ hL0 (one_le_pow₀ hL'.le)
 
-end TermConstants.IsSmallFieldStepValues
-
-/-- **What the values of Core `thm:small-field-step` hold when the numbers are free**: for
-`M ≥ 1` there are numbers `N` with which the constants `E₀`, `ᾱ₀`, `ᾱ₁` of `T` are the values at
-the block size `M` and the rate `κ` iff `5 M ᾱ₀ ≤ ᾱ₁`, `M ᾱ₁ ≤ 1/16` and
-`E₀ ≥ 66 (M + 1)⁴ e^{15κ}`.  So a statement which assumes the values for some numbers assumes
-these three relations and no more; the numbers of the Core satisfy more (their defining
-properties), which is not stated. -/
+/-- **What the values of Core `thm:small-field-step` hold for the constants of the terms when the
+numbers are free**: for `M ≥ 1` there are numbers `N` with which the constants `E₀`, `ᾱ₀`, `ᾱ₁` of
+`T` are the values at the block size `M` and the rate `κ` iff `5 M ᾱ₀ ≤ ᾱ₁`, `M ᾱ₁ ≤ 1/16` and
+`E₀ ≥ 66 (M + 1)⁴ e^{15κ}` (`SmallFieldStepNumbers.exists_isValues_iff`, with the signs of the
+constants). -/
 theorem TermConstants.exists_isSmallFieldStepValues_iff {T : TermConstants} {L M κ : ℝ}
     (hL : 0 < L) (hM : 1 ≤ M) :
-    (∃ N : SmallFieldStepNumbers, T.IsSmallFieldStepValues N L M κ) ↔
+    (∃ N : SmallFieldStepNumbers, N.IsValues L M κ T.E₀ T.ᾱ₀ T.ᾱ₁) ↔
       5 * M * T.ᾱ₀ ≤ T.ᾱ₁ ∧ M * T.ᾱ₁ ≤ 1 / 16 ∧
         66 * (M + 1) ^ (4 : ℕ) * Real.exp (15 * κ) ≤ T.E₀ := by
-  have hM0 : 0 < M := one_pos.trans_le hM
-  refine ⟨fun ⟨N, h⟩ ↦ ⟨h.five_mul_ᾱ₀_le hL hM0, h.mul_ᾱ₁_le hM0, h.sixty_six_mul_le_E₀ hM0.le⟩,
-    fun ⟨h₁, h₂, h₃⟩ ↦ ?_⟩
-  have h₀ := T.ᾱ₀_pos
-  have hα₁ := T.ᾱ₁_pos
-  have hD : 0 < 2 * (L * M + 1) ^ (4 : ℕ) * Real.exp (17 * (23 / 20 * κ + 2 + 1)) := by positivity
-  -- `γ_κ = 1`, `C_A = 0`, `L c'_Γ ≥ 1` and `c_sp = 1 / (4 M)` give `γ^f(M) = 1 / (8 M)`; then
-  -- `a₆ = b = 2 ᾱ₁`, `C₁₈ = 1`, `B_r = ᾱ₁ / (5 M ᾱ₀)`, `d = 1` and `3 C_det = E₀`.
-  let N : SmallFieldStepNumbers :=
-    { CA := 0
-      cΓ' := 1 + 1 / L
-      γ := 1
-      cloc' := M / 4
-      a₆ := 2 * T.ᾱ₁
-      b := 2 * T.ᾱ₁
-      C₁₈ := 1
-      Br := T.ᾱ₁ / (5 * M * T.ᾱ₀)
-      d := 1
-      CD := T.E₀ / (3 * (2 * (L * M + 1) ^ (4 : ℕ) * Real.exp (17 * (23 / 20 * κ + 2 + 1))))
-      CA_nonneg := le_rfl
-      cΓ'_pos := by positivity
-      γ_pos := one_pos
-      γ_le_one := le_rfl
-      cloc'_pos := by positivity
-      a₆_pos := by positivity
-      b_pos := by positivity
-      C₁₈_pos := one_pos
-      one_le_Br := by rwa [one_le_div (by positivity)]
-      d_pos := one_pos
-      CD_nonneg := div_nonneg T.E₀_pos.le (by positivity) }
-  have hγf : N.γf L M = 1 / (8 * M) := by
-    have h1 : min (L * (1 + 1 / L)) 1 = 1 := min_eq_right (by field_simp; linarith)
-    have h2 : min (1 : ℝ) (1 + 1 / L) = 1 := min_eq_left (by linarith [one_div_pos.2 hL])
-    simp only [SmallFieldStepNumbers.γf, SmallFieldStepNumbers.csp, WalkFamilies.gamF, N, h1, h2]
-    rw [show M / 4 * 1 / M ^ (2 : ℕ) / 2 = 1 / (8 * M) by field_simp; ring,
-      show 8 * M * (1 + 0 * M ^ (4 : ℕ)) = 8 * M by ring, min_self]
-  have hᾱ₁ : N.ᾱ₁ L M = T.ᾱ₁ := by
-    have h16 : 2 * T.ᾱ₁ ≤ 1 / (8 * M) := by
-      rw [le_div_iff₀ (by positivity)]
-      linarith
-    rw [SmallFieldStepNumbers.ᾱ₁, WalkFamilies.stepα₁, hγf]
-    simp only [N, div_one, min_self, min_eq_right h16]
-    ring
-  refine ⟨N, hᾱ₁.symm, ?_, ?_⟩
-  · rw [SmallFieldStepNumbers.ᾱ₀, hᾱ₁, WalkFamilies.stepα₀]
-    simp only [N, max_self]
-    field_simp
-  · have hC : 3 * N.Cdet L M κ = T.E₀ := by
-      simp only [SmallFieldStepNumbers.Cdet, N, Nat.cast_one, mul_one]
-      field_simp
-    rw [SmallFieldStepNumbers.E₀, hC]
-    simp only [N, Nat.cast_one, mul_one]
-    rw [max_eq_left h₃, max_eq_right T.one_le_E₀]
-
-/-- `L > 1` as a real number, for the block size of the constants chosen before `γ`. -/
-theorem PreCouplingConstants.one_lt_cast_L {L : ℕ} (C : PreCouplingConstants L) : (1 : ℝ) < L := by
-  exact_mod_cast (show 1 < L by have := C.three_le_L; omega)
+  simp [SmallFieldStepNumbers.exists_isValues_iff hL hM, T.ᾱ₀_pos, T.one_le_E₀]
 
 /-- **The conditions of [WL] on the constants of the construction** ([WL] `app:conditions`, with
 Core `sec:constants`), as far as they can be stated: for the constants `T` of the terms (stage 4),
@@ -471,9 +367,10 @@ structure WLConstantConditions {L : ℕ} (T : TermConstants) (C : PreCouplingCon
   their signs (`SmallFieldStepNumbers`).  The numbers are not tied to the statements of the Core
   which give them, so the field holds the relations common to all choices, and no more:
   `5 M ᾱ₀ ≤ ᾱ₁`, `M ᾱ₁ ≤ 1/16` and `E₀ ≥ 66 (M + 1)⁴ e^{15κ}`
-  (`TermConstants.exists_isSmallFieldStepValues_iff`; see the module docstring). -/
+  (`TermConstants.exists_isSmallFieldStepValues_iff`; see the module docstring).  The numbers
+  depend on the rate `κ` (through `γ_κ`). -/
   exists_isSmallFieldStepValues :
-    ∃ N : SmallFieldStepNumbers, T.IsSmallFieldStepValues N L ((L : ℝ) ^ C.m) K.κ
+    ∃ N : SmallFieldStepNumbers, N.IsValues L ((L : ℝ) ^ C.m) K.κ T.E₀ T.ᾱ₀ T.ᾱ₁
   /-- Stage 4: the number `C_* M⁶ C₉` of the coefficients with a reference length is nonnegative
   (Core `def:reference-coefficient`). -/
   refCoeff_nonneg : 0 ≤ K.refCoeff
