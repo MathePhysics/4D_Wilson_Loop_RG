@@ -861,6 +861,11 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.AreSmallOld.exists_chainCutMember_eq_spacingMove_one
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_hasTrivialDataBound
   have _ := @ComparisonConstants.eventually_layerCondition
+  -- (H3) of prop:chain-regular: U_{1,2} ∈ 𝔘(C a) of the old sequence for data regular with a, on
+  -- W⁺ and on 𝒴 ∩ W⁺, and its numbers, before every large M_c
+  have _ := @Label.AreSmallOld.chainCutMember_mem_regularFields
+  have _ := @Label.AreSmallOld.restrict_chainCutMember_mem_regularFields
+  have _ := @MinimiserConstants.exists_forall_eventually_isCutConstant
   -- def:component-measure: the measure of a treated component, the masses of its factors, its
   -- support, the integral over the disjoint union of the signed permutations, the integrals over
   -- the old fields which are formed with it, its outer variables in the new terms of a step, and
