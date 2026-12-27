@@ -20,6 +20,8 @@ Core, `Continuum Limit Drafts/BALABAN_CORE.tex`).
 * `CoreLean.WilsonLoop.exists_layerRows_one_mem_rowPolydiscC`: the logarithms of data near `1`.
 * `CoreLean.GaugeGroup.exists_isMoveOn_of_mem_sup`: near `1`, a quotient in `G^c ⊔ G` is a move.
 * `CoreLean.WilsonLoop.exists_norm_complexAverage_moveC_one_sub_one_le`: the averages of `e^{iX}`.
+* `CoreLean.WilsonLoop.exists_norm_complexAverage_moveC_spacing_sub_one_le`: the same in the units
+  of a coarser lattice.
 * `CoreLean.WilsonLoop.exists_complexAverage_moveC_one_mem_complexified`: they lie in `G^c`.
 * `CoreLean.WilsonLoop.DomainSeq.exists_isComplexAxialMinimiserDefined`: the minimiser is defined.
 * `CoreLean.WilsonLoop.DomainSeq.exists_isAverageDefined_complexAxialMinimiser`: its averages are
@@ -146,6 +148,36 @@ theorem exists_norm_complexAverage_moveC_one_sub_one_le [NeZero N] {G : GaugeGro
   rw [hE.complexAverage_eq, Scales.complexAverage_one, Pi.one_apply, Pi.one_apply, mul_one]
   refine (norm_expU_I_smul_sub_one_le_two_mul (hE.norm_le.trans (by nlinarith))).trans ?_
   nlinarith [hE.norm_le]
+
+/-- **The averages of `e^{ia₀A}` for a form `A` in the units of a coarser lattice**
+(`exists_norm_complexAverage_moveC_one_sub_one_le`, rescaled): there are `c > 0` and `C ≥ 1`,
+depending on `G` and `L`, such that for a form `A` with values in `𝔤^c` and `a_n ‖A‖ ≤ t ≤ c` on the
+blocks of a bond `b` of `T^{(i)}`, `i ≤ n`, the average `M^i(e^{ia₀A})` is defined at `b` and within
+`C t a_i/a_n` of `1`. -/
+theorem exists_norm_complexAverage_moveC_spacing_sub_one_le [NeZero N] (G : GaugeGroup N)
+    [CompactSpace G.carrier] (hG : G.LieInput) (L : ℕ) :
+    ∃ c C : ℝ, 0 < c ∧ 1 ≤ C ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {A : Form1 N S.size},
+      (∀ μ x, A μ x ∈ G.lieC) → ∀ {t : ℝ}, 0 ≤ t → t ≤ c → ∀ {i n : ℕ} (hi : i ≤ S.k), i ≤ n →
+      ∀ {b : Fin 4 × Site (S.cellNum i)},
+      (∀ ν, ∀ x ∈ S.bondCells hi b, S.spacing n * ‖A ν x‖ ≤ t) →
+      S.IsAverageDefined i hi (moveC 1 (((S.spacing 0 : ℝ) : ℂ) • A)) b ∧
+        ‖((S.complexAverage i hi (moveC 1 (((S.spacing 0 : ℝ) : ℂ) • A)) b.1 b.2 : GLN) : Mat) -
+          1‖ ≤ C * t * (S.spacing i / S.spacing n) := by
+  rcases Nat.eq_zero_or_pos (L / 2) with hL0 | hL0
+  · refine ⟨1, 1, one_pos, le_rfl, fun {S} hS ↦ absurd S.three_le_L ?_⟩
+    omega
+  obtain ⟨c, C, hc, hC, hav⟩ := exists_norm_complexAverage_moveC_one_sub_one_le (G := G) hL0
+  refine ⟨c, C, hc, hC, fun {S} hL hmT {A} hAl {t} ht htc {i n} hi hin {b} hA ↦ ?_⟩
+  have hi₀ := S.spacing_pos i
+  have hn₀ := S.spacing_pos n
+  have hin' : S.spacing i / S.spacing n ≤ 1 := (div_le_one hn₀).2 (S.spacing_monotone hin)
+  rw [mul_assoc]
+  refine hav (by have := S.L_eq_two_mul_blockRadius_add_one; omega) hmT
+    ((mul_le_of_le_one_right ht hin').trans htc)
+    (fun c _ ↦ (G.lieCSubmodule hG).smul_mem _ (hAl _ _))
+    (Scales.normLeOnBlocks_spacing_smul_iff.2 fun ν x hx _ ↦ ?_)
+  rw [mul_div_assoc', le_div_iff₀ hn₀]
+  nlinarith [hA ν x hx]
 
 /-- **The averages of `e^{iX}` lie in the complexified group** (Core,
 `prop:relative-average-order`(vi) at the trivial configuration): there is `c > 0`, depending on `G`
