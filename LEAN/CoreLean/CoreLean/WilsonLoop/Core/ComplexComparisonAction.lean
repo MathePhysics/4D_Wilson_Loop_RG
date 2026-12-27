@@ -20,6 +20,8 @@ real configuration has the bounds of the tests, and the term with the coupling `
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.norm_plaquetteActionOn_expMul_add_sub_le`: the change of a weighted action
+  under a change of the form, with bounds which depend on the base points.
 * `CoreLean.WilsonLoop.IsComplexComparisonMove.norm_plaquetteActionOn_sub_le`: the change of the
   action from the base of a complex move to the moved configuration.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_norm_plaquetteActionOn_one_sub_le`:
@@ -50,6 +52,53 @@ variable {N : ℕ} {G : GaugeGroup N}
 theorem IsPlaquetteFormBound.zero {n : ℕ} {U : Config N n} {η a ρ : ℝ} (hρ : 0 ≤ ρ) (μ ν : Fin 4)
     (x : Site n) : IsPlaquetteFormBound U 0 η a ρ μ ν x := by
   constructor <;> simp [Dfw, Ad, hρ]
+
+/-- **The change of a weighted action under a change of the form** (Core, `lem:weighted-action`,
+with the numbers of the layers): let `U` be a gauge field and `|ζ| ≤ ω_x` a weight on the plaquettes
+in `Y` based at `x` which vanishes unless `x` lies in `Q`.  Let the plaquettes `p` of nonzero weight
+have `|U(∂p) - 1| ≤ α_x (η/a_x)²` at the base point `x`, and let the forms `A` and `B` have there
+the sizes `ρ_x < 1/4096` and `d_x ≤ 2ρ_x` in the unit `a_x ≥ η`.  Then
+
+`|A(ζ, e^{iη(A+B)}U) - A(ζ, e^{iηA}U)| ≤ 252 ∑_{x ∈ Q} ω_x d_x (√𝗇 α_x + 80 ρ_x)(η/a_x)⁴`. -/
+theorem norm_plaquetteActionOn_expMul_add_sub_le [NeZero N] {m : ℕ} [NeZero m] {U : Config N m}
+    (hU : LatticeKappa.IsGField G U) {Y : Finset (Site m)} {ζ : Site m × Fin 4 × Fin 4 → ℝ}
+    {w₀ : Site m → ℝ} (hw₀ : ∀ x, 0 ≤ w₀ x) (hζ : ∀ p ∈ plaquettesIn Y, |ζ p| ≤ w₀ p.1)
+    {Q : Finset (Site m)} (hQ : ∀ p ∈ plaquettesIn Y, ζ p ≠ 0 → p.1 ∈ Q) {η : ℝ} (hη : 0 < η)
+    {a α ρ d : Site m → ℝ} (ha : ∀ x ∈ Q, η ≤ a x) (hα : ∀ x ∈ Q, 0 ≤ α x)
+    (hαs : ∀ x ∈ Q, Real.sqrt N * α x ≤ 1 / 512)
+    (hP : ∀ p ∈ plaquettesIn Y, ζ p ≠ 0 →
+      hs (((plaq U p.2.1 p.2.2 p.1 : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+        Matrix (Fin N) (Fin N) ℂ) - 1) ≤ α p.1 * (η / a p.1) ^ 2)
+    (hρ₀ : ∀ x ∈ Q, 0 ≤ ρ x) (hρ : ∀ x ∈ Q, ρ x < 1 / 4096) (hd₀ : ∀ x ∈ Q, 0 ≤ d x)
+    (hd : ∀ x ∈ Q, d x ≤ 2 * ρ x) {A B : Form1 N m}
+    (hA : ∀ p ∈ plaquettesIn Y, ζ p ≠ 0 →
+      IsPlaquetteFormBound U A η (a p.1) (ρ p.1) p.2.1 p.2.2 p.1)
+    (hB : ∀ p ∈ plaquettesIn Y, ζ p ≠ 0 →
+      IsPlaquetteFormBound U B η (a p.1) (d p.1) p.2.1 p.2.2 p.1) :
+    ‖plaquetteActionOn Y ζ (expMul (η : ℂ) (A + B) U) -
+        plaquetteActionOn Y ζ (expMul (η : ℂ) A U)‖ ≤
+      252 * ∑ x ∈ Q, w₀ x * (d x * (Real.sqrt N * α x + 80 * ρ x) * (η / a x) ^ 4) := by
+  classical
+  let M (x : Site m) : ℝ := 42 * (d x * (Real.sqrt N * α x + 80 * ρ x) * (η / a x) ^ 4)
+  have hM : ∀ x ∈ Q, 0 ≤ M x := fun x hx ↦ by
+    have := hd₀ x hx
+    have := hα x hx
+    have := hρ₀ x hx
+    positivity
+  refine (norm_plaquetteActionOn_sub_le_sum (M := fun x ↦ if x ∈ Q then M x else 0)
+    (fun x _ ↦ hw₀ x) hζ
+    (fun x _ ↦ ?_) fun p hp h0 ↦ ?_).trans ?_
+  · split_ifs with hx
+    exacts [hM x hx, le_rfl]
+  · have hx := hQ p hp h0
+    rw [ite_eq_left hx]
+    exact (norm_actionTerm_expMul_add_sub_le hU hη (ha _ hx) (hα _ hx) (hP p hp h0) (hαs _ hx)
+      (hρ _ hx) (hd _ hx) (hA p hp h0) (hB p hp h0)).trans_eq (by ring)
+  · simp only [mul_ite, mul_zero]
+    rw [sum_ite, sum_const_zero, add_zero, filter_mem_eq_inter, mul_sum]
+    refine (sum_le_sum_of_subset_of_nonneg inter_subset_right fun x hx _ ↦
+      mul_nonneg (mul_nonneg (by norm_num) (hw₀ x)) (hM x hx)).trans_eq (sum_congr rfl fun x _ ↦ ?_)
+    ring
 
 /-- **The change of the action from the base of a complex move to the moved configuration** (Core,
 `prop:wilson-local-complex`, by `prop:comparison`(ii) at complex data and `lem:weighted-action`):
@@ -84,38 +133,21 @@ theorem IsComplexComparisonMove.norm_plaquetteActionOn_sub_le [NeZero N] {S : Sc
       rw [h.eq_gauge_moveC c (bondsIn_mono hYW hc), RetainedSmallField.SignedPerm.expMul_eq_moveC]
   rw [he]
   have hsp (x : Site S.size) := S.spacing_pos (D.toDomSeq.sc x)
+  have hle (x : Site S.size) : S.spacing 0 ≤ S.spacing (D.toDomSeq.sc x) :=
+    S.spacing_monotone (Nat.zero_le _)
   have hCβ : ∀ x ∈ Q, 0 ≤ C * β x := fun x hx ↦
     (comparisonFieldSize_nonneg V H (hsp x).le x).trans (h.size_le x _ (hβ x hx) (hb x hx))
-  let M (x : Site S.size) : ℝ := 42 * (C * β x * (Real.sqrt N * α x + 80 * (C * β x)) *
-    (S.spacing 0 / S.spacing (D.toDomSeq.sc x)) ^ 4)
-  have hM : ∀ x ∈ Q, 0 ≤ M x := fun x hx ↦ by
-    have := hCβ x hx
-    have := hα x hx
-    positivity
-  refine (norm_plaquetteActionOn_sub_le_sum (M := fun x ↦ if x ∈ Q then M x else 0)
-    (fun x _ ↦ hw₀ x) hζ
-    (fun x _ ↦ ?_) fun p hp h0 ↦ ?_).trans ?_
-  · split_ifs with hx
-    exacts [hM x hx, le_rfl]
+  have key := norm_plaquetteActionOn_expMul_add_sub_le V.isGField_toConfig hw₀ hζ hQ
+    (S.spacing_pos 0) (a := fun x ↦ S.spacing (D.toDomSeq.sc x)) (ρ := fun x ↦ C * β x)
+    (d := fun x ↦ C * β x) (fun x _ ↦ hle x) hα hαs hP hCβ hβs hCβ
+    (fun x hx ↦ by linarith [hCβ x hx]) (A := 0) (B := H)
+    (fun p hp h0 ↦ .zero (hCβ _ (hQ p hp h0)) _ _ _) fun p hp h0 ↦ ?_
+  · rwa [zero_add, RetainedSmallField.expMul_zero'] at key
   · have hx := hQ p hp h0
-    have hle : S.spacing 0 ≤ S.spacing (D.toDomSeq.sc p.1) := S.spacing_monotone (Nat.zero_le _)
-    have hH : IsPlaquetteFormBound V.toConfig H (S.spacing 0) (S.spacing (D.toDomSeq.sc p.1))
-        (C * β p.1) p.2.1 p.2.2 p.1 := by
-      refine .of_norm_add_le V.isGField_toConfig (S.spacing_pos 0) hle ?_ _ _
-      refine le_trans ?_ (h.size_le p.1 _ (hβ _ hx) (hb _ hx))
-      have := hsp p.1
-      exact le_add_of_nonneg_right (by positivity)
-    have key := norm_actionTerm_expMul_add_sub_le V.isGField_toConfig (S.spacing_pos 0) hle
-      (hα _ hx) (hP p hp h0) (hαs _ hx) (hβs _ hx) (by linarith [hCβ _ hx])
-      (.zero (hCβ _ hx) _ _ _) hH
-    rw [zero_add, RetainedSmallField.expMul_zero'] at key
-    rw [ite_eq_left hx]
-    exact key.trans_eq (by ring)
-  · simp only [mul_ite, mul_zero]
-    rw [sum_ite, sum_const_zero, add_zero, filter_mem_eq_inter, mul_sum]
-    refine (sum_le_sum_of_subset_of_nonneg inter_subset_right fun x hx _ ↦
-      mul_nonneg (mul_nonneg (by norm_num) (hw₀ x)) (hM x hx)).trans_eq (sum_congr rfl fun x _ ↦ ?_)
-    ring
+    refine .of_norm_add_le V.isGField_toConfig (S.spacing_pos 0) (hle _) ?_ _ _
+    refine le_trans ?_ (h.size_le p.1 _ (hβ _ hx) (hb _ hx))
+    have := hsp p.1
+    exact le_add_of_nonneg_right (by positivity)
 
 /-- The action of the plaquettes with a corner in `I` reads the plaquettes in a neighbourhood of `I`
 only. -/
