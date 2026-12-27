@@ -841,18 +841,8 @@ theorem coreAttachments : True := by
   have _ := @MinimiserConstants.eventually_exists_wilsonTermsNumbers
   have _ := @Label.IsSmallOld.isRealFields_one_one
   have _ := @Label.IsSmallOld.wilsonTerms_split
-  -- the steps of its proof: the expansion of the action at the base
-  have _ := @HasSupportMovedMinimiser.exists_norm_boxShellAction_expansion_le
+  -- the bound (P2) of its proof, which the proof here does not use
   have _ := @norm_fderiv_actionTerm_expMul_le_of_small
-  -- the count of the plaquettes of the weight by the layers
-  have _ := @DomainSeq.plaqCorners_subset_Ω_plaqMinLayer
-  have _ := @Label.IsSmallOld.sum_boxShellActionWeight_mul_le
-  -- the action of the background of the box in the old region
-  have _ := @CubeTestParams.BoxLandauProperty.re_plaquetteActionOn_mem_Icc
-  -- step (5b): the first order of the action with the weight at the background of the box
-  have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_le
-  -- and its comparison with that at the base of the proposition
-  have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_reference_sub_le
   trivial
 
 end CoreLean.WilsonLoop
