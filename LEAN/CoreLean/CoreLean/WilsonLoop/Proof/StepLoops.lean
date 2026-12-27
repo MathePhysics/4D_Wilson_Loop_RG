@@ -3,6 +3,11 @@ module
 public import CoreLean.WilsonLoop.Geometry
 public import CoreLean.WilsonLoop.Core.InsertionGroups
 public import CoreLean.WilsonLoop.Proof.Refine
+public import CoreLean.WilsonLoop.Core.SiteSets
+public import CoreLean.WilsonLoop.Proof.Lift
+public import CoreLean.WilsonLoop.Proof.RefineLift
+public import CoreLean.WilsonLoop.Proof.SquareProperties
+public import CoreLean.WilsonLoop.Proof.TorusDist
 
 /-!
 # The loops of a term read at a step
@@ -27,6 +32,8 @@ meets at most `4 Λ̄ M` traversals (`lem:stopping-index` and `lem:square-proper
 * `CoreLean.WilsonLoop.placeCubes`, `CoreLean.WilsonLoop.placeTraversals`,
   `CoreLean.WilsonLoop.traversalsMeeting`: the cubes of a grid which meet a fine bond at a set of
   places, the traversals at a set of places, and the traversals which meet a cube.
+* `CoreLean.WilsonLoop.Loop.siteAt`: the site `x_i` of a loop, the index read modulo the
+  perimeter.
 
 ## Main statements
 
@@ -36,7 +43,9 @@ meets at most `4 Λ̄ M` traversals (`lem:stopping-index` and `lem:square-proper
 * `CoreLean.WilsonLoop.IsStepLoops.card_placeCubes_arc_le`: [WL] `lem:cubes-along-arc`
   (`sorry`).
 * `CoreLean.WilsonLoop.IsStepLoops.card_traversalsMeeting_le`: a cube meets at most `4 Λ̄ M`
-  traversals ([WL] `sec:count`, the preamble; `sorry`).
+  traversals ([WL] `sec:count`, the preamble).
+* `CoreLean.WilsonLoop.Loop.torusDist_point_natCast`: at integer arc lengths the periodic
+  distance of the points of two loops is the distance `dinf` of their sites `Loop.siteAt`.
 * `CoreLean.WilsonLoop.CyclicArc.card_image_div_le`,
   `CoreLean.WilsonLoop.IsStepLoops.card_placeTraversals_arc_le`: an arc of `N` fine bonds meets
   at most `N / s + 2` traversals.
@@ -189,6 +198,80 @@ structure IsStepLoops (γ : κ → List (Bond n)) (s m : ℕ) [NeZero m] (h : s 
   le_dist : ∀ c c', c ≠ c' → ∀ t t' : ℝ, 0 ≤ t → 0 ≤ t' → ∀ z z' : Fin 4 → ℤ,
     (a : ℝ) ≤ dist ((ℓ c).point t + periodShift m z) ((ℓ c').point t' + periodShift m z')
 
+/-! ### Sites of the loops and their points -/
+
+/-- **The site of a loop at an index** `x_i`: the initial site of its bond `i`, the index read
+modulo the perimeter. -/
+def Loop.siteAt (C : Loop n) (i : ℕ) : Site n :=
+  (C.bonds[i % C.bonds.length]'(Nat.mod_lt _ C.perimeter_pos)).site
+
+/-- The lifted site `x̃_i` lies over the site `x_i`. -/
+theorem Loop.cast_liftSite_eq_siteAt [NeZero n] (C : Loop n) (i : ℕ) :
+    (fun μ ↦ ((C.liftSite i μ : ℤ) : ZMod n)) = C.siteAt i :=
+  funext fun μ ↦ C.liftSite_cast i μ
+
+/-- **At integer arc lengths the periodic distance of the points of two loops is the distance of
+their sites**: the points `x̃_i` and `x̃'_j` lie over the sites `x_i` and `x'_j`. -/
+theorem Loop.torusDist_point_natCast [NeZero n] (C C' : Loop n) (i j : ℕ) :
+    torusDist n (C.point i) (C'.point j) = Blocks.dinf (C.siteAt i) (C'.siteAt j) := by
+  have hp : ∀ (D : Loop n) (k : ℕ), D.point k = fun μ ↦ ((D.liftSite k μ : ℤ) : ℝ) :=
+    fun D k ↦ funext fun μ ↦ by simp [Loop.point]
+  rw [hp, hp, torusDist_intCast_eq_dinf, C.cast_liftSite_eq_siteAt, C'.cast_liftSite_eq_siteAt]
+
+/-- **A cube which meets a bond of a loop contains the site of the loop at an end of the
+bond**: the site at the index `p` or `p + 1`. -/
+theorem Loop.exists_cubeOf_siteAt_eq_of_mem_bondCubes [NeZero n] (C : Loop n) (g : CubeGrid n)
+    {p : ℕ} (hp : p < C.bonds.length) {Δ : g.Idx} (hΔ : Δ ∈ g.bondCubes C.bonds[p]) :
+    ∃ j, p ≤ j ∧ j ≤ p + 1 ∧ g.cubeOf (C.siteAt j) = Δ := by
+  rcases CubeGrid.mem_bondCubes.1 hΔ with rfl | rfl
+  · exact ⟨p, le_rfl, Nat.le_succ p, by rw [Loop.siteAt, C.getElem_congr _ (Nat.mod_eq_of_lt hp)]⟩
+  · exact ⟨p + 1, Nat.le_succ p, le_rfl, by rw [Loop.siteAt, C.plus_getElem p hp]⟩
+
+/-- **Two sites of a cube of side `M s` on refined loops are at most `M` apart** on the torus of
+the coarse lattice: the loops refined `s` times are the loops scaled by `s`. -/
+theorem Loop.torusDist_point_div_le_of_cubeOf_eq {m s : ℕ} [NeZero m] (hs : 0 < s)
+    (g : CubeGrid (s * m)) {M : ℕ} (hg : g.side = M * s) {C C' : Loop m} {j j' : ℕ}
+    (hj : g.cubeOf ((C.refine s hs).siteAt j) = g.cubeOf ((C'.refine s hs).siteAt j')) :
+    torusDist m (C.point (j / s)) (C'.point (j' / s)) ≤ M := by
+  have : NeZero (s * m) := ⟨(Nat.mul_pos hs (NeZero.pos m)).ne'⟩
+  have hsR : (0 : ℝ) < s := by exact_mod_cast hs
+  have e := Loop.torusDist_point_natCast (C.refine s hs) (C'.refine s hs) j j'
+  rw [Loop.point_refine_eq C s hs (Nat.cast_nonneg j), Loop.point_refine_eq C' s hs
+    (Nat.cast_nonneg j'), torusDist_smul hs] at e
+  have hd : (s : ℝ) * torusDist m (C.point (j / s)) (C'.point (j' / s)) ≤ M * s := by
+    rw [e]
+    calc _ ≤ ((g.side - 1 : ℕ) : ℝ) := by exact_mod_cast g.dinf_le_side_sub_one hj
+      _ ≤ M * s := by rw [hg]; exact_mod_cast Nat.sub_le _ _
+  exact le_of_mul_le_mul_left (by linarith) hsR
+
+/-- **A traversal which meets a cube has a site in the cube**: for the loops of a step refined
+`s ≥ 1` times, a traversal `(c, t)` of `s` fine bonds which meets the cube `Δ` is a bond of the
+loop of the step, `t < P(ℓ_c)`, and the cube contains the site of the refined loop at an arc
+length `j ∈ [t s, t s + s]`. -/
+theorem IsStepLoops.exists_cubeOf_siteAt_eq_of_mem_traversalsMeeting [DecidableEq κ]
+    [Fintype κ] {m s : ℕ} [NeZero m] {γ : κ → List (Bond (s * m))} {ℓ : κ → Loop m} {Λ : ℝ}
+    {a : ℕ} (hγ : IsStepLoops γ s m rfl ℓ Λ a) (hs : 0 < s) (g : CubeGrid (s * m))
+    {Δ : g.Idx} {t : κ × ℕ} (ht : t ∈ traversalsMeeting g γ s Δ) :
+    t.2 < (ℓ t.1).perimeter ∧ ∃ j, t.2 * s ≤ j ∧ j ≤ t.2 * s + s ∧
+      g.cubeOf (((ℓ t.1).refine s hs).siteAt j) = Δ := by
+  have : NeZero (s * m) := ⟨(Nat.mul_pos hs (NeZero.pos m)).ne'⟩
+  obtain ⟨⟨c, p⟩, hp, rfl⟩ := mem_image.1 ht
+  have hΔ := (mem_filter.1 hp).2
+  have aux : ∀ (l : List (Bond (s * m))) (hl : l = ((ℓ c).refine s hs).bonds) (p : Fin l.length),
+      Δ ∈ g.bondCubes (l.get p) → (p : ℕ) / s < (ℓ c).perimeter ∧ ∃ j, (p : ℕ) / s * s ≤ j ∧
+        j ≤ (p : ℕ) / s * s + s ∧ g.cubeOf (((ℓ c).refine s hs).siteAt j) = Δ := by
+    rintro l rfl p hΔ
+    have hpl : (p : ℕ) < s * (ℓ c).perimeter := by
+      rw [← Loop.perimeter_refine (ℓ c) s hs]
+      exact p.isLt
+    refine ⟨Nat.div_lt_of_lt_mul hpl, ?_⟩
+    obtain ⟨j, hj1, hj2, hj⟩ :=
+      ((ℓ c).refine s hs).exists_cubeOf_siteAt_eq_of_mem_bondCubes g p.isLt hΔ
+    have h1 := Nat.div_add_mod (p : ℕ) s
+    have h2 := Nat.mod_lt (p : ℕ) hs
+    refine ⟨j, ?_, ?_, hj⟩ <;> rw [mul_comm] <;> omega
+  exact aux (γ c) (hγ.eq_refinePath c) p hΔ
+
 namespace IsStepLoops
 
 variable {m s : ℕ} [NeZero m] {γ : κ → List (Bond n)} {h : s * m = n} {ℓ : κ → Loop m} {Λ : ℝ}
@@ -209,13 +292,72 @@ theorem card_placeCubes_arc_le (hγ : IsStepLoops γ s m h ℓ Λ a) (ha : 0 < a
   sorry
 
 /-- **A cube meets at most `4 Λ M` traversals** ([WL] `sec:count`, the preamble, from
-`lem:stopping-index` and `lem:square-properties`(i); `sorry`): for cubes of `M ≥ 1` bonds of the
-lattice of the step, `M + 2 ≤ a`, a cube meets at most one loop, and at most `2 Λ (M + 1)` of its
-bonds, the traversals of `s` fine bonds. -/
-theorem card_traversalsMeeting_le [DecidableEq κ] [Fintype κ] (hγ : IsStepLoops γ s m h ℓ Λ a)
-    (g : CubeGrid n) {M : ℕ} (hg : g.side = M * s) (hM : 1 ≤ M) (hMa : M + 2 ≤ a) (Δ : g.Idx) :
+`lem:stopping-index` and `lem:square-properties`(i)): for cubes of `M ≥ 1` bonds of the lattice of
+the step, `M + 2 ≤ a`, a cube meets at most one loop, since two loops are `a` apart, and at most
+`2 Λ (M + 1) ≤ 4 Λ M` of its bonds (`Loop.ChordArcLE.card_bonds_le`), the traversals of `s` fine
+bonds.  There is a loop (`Nonempty κ`): without loops the hypotheses hold for every `Λ`, and the
+bound fails for `Λ < 0`, a degenerate case. -/
+theorem card_traversalsMeeting_le [DecidableEq κ] [Fintype κ] [Nonempty κ]
+    (hγ : IsStepLoops γ s m h ℓ Λ a) (g : CubeGrid n) {M : ℕ} (hg : g.side = M * s) (hM : 1 ≤ M)
+    (hMa : M + 2 ≤ a) (Δ : g.Idx) :
     (#(traversalsMeeting g γ s Δ) : ℝ) ≤ 4 * Λ * M := by
-  sorry
+  classical
+  have hΛ := hγ.two_le
+  have hMR : (1 : ℝ) ≤ M := by exact_mod_cast hM
+  rcases Nat.eq_zero_or_pos s with rfl | hs
+  · exact absurd (hg ▸ g.odd_side) (by simp)
+  subst h
+  set T := traversalsMeeting g γ s Δ
+  rcases T.eq_empty_or_nonempty with hT | ⟨t₀, ht₀⟩
+  · rw [hT, card_empty, Nat.cast_zero]
+    positivity
+  have key := fun t (ht : t ∈ T) ↦ hγ.exists_cubeOf_siteAt_eq_of_mem_traversalsMeeting hs g ht
+  -- the traversals which meet the cube lie on one loop
+  have hone : ∀ t ∈ T, t.1 = t₀.1 := by
+    intro t ht
+    by_contra hne
+    obtain ⟨-, j, hj1, hj2, hj⟩ := key t ht
+    obtain ⟨-, j₀, hj₀1, hj₀2, hj₀⟩ := key t₀ ht₀
+    have hd := Loop.torusDist_point_div_le_of_cubeOf_eq hs g hg (hj.trans hj₀.symm)
+    obtain ⟨k, hk⟩ := exists_dist_le_torusDist (n := m) ((ℓ t.1).point (j / s))
+      ((ℓ t₀.1).point (j₀ / s))
+    have := hγ.le_dist t.1 t₀.1 hne (j / s) (j₀ / s) (by positivity) (by positivity) 0 k
+    rw [periodShift_zero, add_zero] at this
+    have : (a : ℝ) ≤ M := this.trans (hk.trans hd)
+    have : (M + 2 : ℝ) ≤ a := by exact_mod_cast hMa
+    linarith
+  -- and they are bonds of that loop which meet a set of diameter `M`
+  set c₀ := t₀.1
+  set S := T.image Prod.snd
+  have hTS : T ⊆ S.image (Prod.mk c₀) := fun t ht ↦
+    mem_image.2 ⟨t.2, mem_image_of_mem _ ht, by rw [← hone t ht]⟩
+  have hmem : ∀ i ∈ S, (c₀, i) ∈ T := by
+    intro i hi
+    obtain ⟨t, ht, rfl⟩ := mem_image.1 hi
+    rwa [← hone t ht]
+  let τ : ℕ → ℝ := fun i ↦ if hi : (c₀, i) ∈ T then ((key _ hi).2.choose : ℝ) / s else 0
+  have hsR : (0 : ℝ) < s := by exact_mod_cast hs
+  have hτ : ∀ i ∈ S, (i : ℝ) ≤ τ i ∧ τ i ≤ i + 1 := by
+    intro i hi
+    have hi' := hmem i hi
+    simp only [τ, hi', ↓reduceDIte]
+    obtain ⟨h1, h2, -⟩ := (key _ hi').2.choose_spec
+    refine ⟨?_, ?_⟩
+    · rw [le_div_iff₀ hsR]
+      exact_mod_cast h1
+    · rw [div_le_iff₀ hsR]
+      have : (((key _ hi').2.choose : ℕ) : ℝ) ≤ i * s + s := by exact_mod_cast h2
+      linarith
+  have hd : ∀ i ∈ S, ∀ i' ∈ S,
+      torusDist m ((ℓ c₀).point (τ i)) ((ℓ c₀).point (τ i')) ≤ M := by
+    intro i hi i' hi'
+    simp only [τ, hmem i hi, hmem i' hi', ↓reduceDIte]
+    exact Loop.torusDist_point_div_le_of_cubeOf_eq hs g hg
+      ((key _ (hmem i hi)).2.choose_spec.2.2.trans (key _ (hmem i' hi')).2.choose_spec.2.2.symm)
+  have hS : ∀ i ∈ S, i < (ℓ c₀).perimeter := fun i hi ↦ (key _ (hmem i hi)).1
+  calc (#T : ℝ) ≤ #S := by exact_mod_cast (card_le_card hTS).trans card_image_le
+    _ ≤ 2 * Λ * (M + 1) := (hγ.chordArcLE c₀).card_bonds_le (by positivity) S hS τ hτ hd
+    _ ≤ 4 * Λ * M := by nlinarith
 
 /-- **An arc meets at most `N / s + 2` traversals** of `s` fine bonds: `s` divides the
 length of the loop, which is the loop of the step refined `s` times (`IsStepLoops.eq_refinePath`),
