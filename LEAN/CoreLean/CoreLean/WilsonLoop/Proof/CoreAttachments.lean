@@ -713,6 +713,9 @@ theorem coreAttachments : True := by
   have _ := @Label.IsBoxTested.plaqDev_boxMinimiserAt_le
   have _ := @Label.IsSmallOld.LastStageReference.lastStagePlaquettes
   have _ := @Label.IsSmallOld.LastStagePlaquettes.cascadeFunction_eq_one
+  -- the data of the last stage are regular (prop:last-tests, "The data is regular")
+  have _ := @HasSupportMovedMinimiser.exists_lastStageFields
+  have _ := @Label.IsSmallOld.LastStageFields.exists_isRegularData
   trivial
 
 end CoreLean.WilsonLoop
