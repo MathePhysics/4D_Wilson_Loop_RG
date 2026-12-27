@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CoarseCubes
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun

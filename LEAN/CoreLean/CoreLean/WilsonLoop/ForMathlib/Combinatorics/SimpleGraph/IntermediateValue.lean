@@ -7,11 +7,14 @@ public import Mathlib.Order.Interval.Finset.Nat
 # A discrete intermediate value theorem on graphs
 
 A function `f : V → ℕ` which increases by at most one along each edge of a graph takes, on a walk
-from `u` to `v`, every value between `f u` and `f v`.  On a connected set `s` it therefore takes
-every value between its values at two points of `s`, and `s` has at least `f b - f a + 1`
+from `u` to `v`, every value between `f u` and `f v`.  On a preconnected set `s` it therefore
+takes every value between its values at two points of `s`, and `s` has at least `f b - f a + 1`
 points.  For the `ℓ^∞`-distance from a fixed cube, on a union of cubes connected through cubes
 which touch, this bounds the diameter of the union by its number of cubes, and it shows that such
 a union has many cubes near a cube from which it reaches far ([WL] `lem:coarse-cubes`).
+
+The values are natural numbers, which is all that distances need; the same argument works in any
+`SuccOrder` with `f y ≤ succ (f x)` along the edges.
 
 A Mathlib candidate, for `Mathlib/Combinatorics/SimpleGraph/Connectivity/`.
 
@@ -19,9 +22,9 @@ A Mathlib candidate, for `Mathlib/Combinatorics/SimpleGraph/Connectivity/`.
 
 * `SimpleGraph.Walk.exists_mem_support_eq`: on a walk from `u` to `v`, `f` takes every value
   between `f u` and `f v`.
-* `SimpleGraph.exists_mem_eq_of_connected_induce`: the same on a connected set of vertices.
-* `SimpleGraph.Icc_subset_image_of_connected_induce`,
-  `SimpleGraph.le_add_card_of_connected_induce`: on a connected finite set `s`, the values
+* `SimpleGraph.exists_mem_eq_of_preconnected_induce`: the same on a preconnected set of vertices.
+* `SimpleGraph.Icc_subset_image_of_preconnected_induce`,
+  `SimpleGraph.le_add_card_of_preconnected_induce`: on a preconnected finite set `s`, the values
   between `f a` and `f b` are values on `s`, so that `f b + 1 ≤ f a + #s`.
 
 ## References
@@ -50,33 +53,36 @@ theorem Walk.exists_mem_support_eq (hf : ∀ ⦃x y⦄, G.Adj x y → f y ≤ f 
     · obtain ⟨w, hw, hwi⟩ := ih ((hf h).trans hui) hv
       exact ⟨w, List.mem_cons_of_mem _ hw, hwi⟩
 
-/-- **A discrete intermediate value theorem on a connected set**: if `f` increases by at most one
-along each edge inside a connected set `s`, it takes on `s` every value between its values at two
-points of `s`. -/
-theorem exists_mem_eq_of_connected_induce {s : Set V} (hs : (G.induce s).Connected)
+/-- **A discrete intermediate value theorem on a preconnected set**: if `f` increases by at most
+one along each edge inside a preconnected set `s`, it takes on `s` every value between its values
+at two points of `s`. -/
+theorem exists_mem_eq_of_preconnected_induce {s : Set V} (hs : (G.induce s).Preconnected)
     (hf : ∀ ⦃x y⦄, x ∈ s → y ∈ s → G.Adj x y → f y ≤ f x + 1) {a b : V} (ha : a ∈ s)
     (hb : b ∈ s) (hai : f a ≤ i) (hib : i ≤ f b) : ∃ w ∈ s, f w = i := by
-  obtain ⟨p⟩ := hs.preconnected ⟨a, ha⟩ ⟨b, hb⟩
+  obtain ⟨p⟩ := hs ⟨a, ha⟩ ⟨b, hb⟩
   obtain ⟨w, -, hw⟩ := p.exists_mem_support_eq (f := f ∘ Subtype.val)
     (fun x y h ↦ hf x.2 y.2 h) hai hib
   exact ⟨w, w.2, hw⟩
 
-/-- On a connected finite set `s`, along whose edges `f` increases by at most one, the values
+/-- On a preconnected finite set `s`, along whose edges `f` increases by at most one, the values
 between the values of `f` at two points of `s` are values of `f` on `s`. -/
-theorem Icc_subset_image_of_connected_induce {s : Finset V} (hs : (G.induce (s : Set V)).Connected)
+theorem Icc_subset_image_of_preconnected_induce {s : Finset V}
+    (hs : (G.induce (s : Set V)).Preconnected)
     (hf : ∀ ⦃x y⦄, x ∈ s → y ∈ s → G.Adj x y → f y ≤ f x + 1) {a b : V} (ha : a ∈ s)
     (hb : b ∈ s) : Icc (f a) (f b) ⊆ s.image f := fun i hi ↦ by
   obtain ⟨hai, hib⟩ := mem_Icc.1 hi
-  obtain ⟨w, hw, rfl⟩ := exists_mem_eq_of_connected_induce hs hf ha hb hai hib
+  obtain ⟨w, hw, rfl⟩ := exists_mem_eq_of_preconnected_induce hs hf ha hb hai hib
   exact mem_image_of_mem f hw
 
-/-- **A connected finite set is at least as large as the variation of `f` on it**, if `f`
+/-- **A preconnected finite set is at least as large as the variation of `f` on it**, if `f`
 increases by at most one along its edges: `f b + 1 ≤ f a + #s` for `a, b ∈ s`. -/
-theorem le_add_card_of_connected_induce {s : Finset V} (hs : (G.induce (s : Set V)).Connected)
+theorem le_add_card_of_preconnected_induce {s : Finset V}
+    (hs : (G.induce (s : Set V)).Preconnected)
     (hf : ∀ ⦃x y⦄, x ∈ s → y ∈ s → G.Adj x y → f y ≤ f x + 1) {a b : V} (ha : a ∈ s)
     (hb : b ∈ s) : f b + 1 ≤ f a + #s := by
   classical
-  have h := (card_le_card (Icc_subset_image_of_connected_induce hs hf ha hb)).trans card_image_le
+  have h :=
+    (card_le_card (Icc_subset_image_of_preconnected_induce hs hf ha hb)).trans card_image_le
   have hs : 0 < #s := card_pos.2 ⟨a, ha⟩
   rw [Nat.card_Icc] at h
   omega

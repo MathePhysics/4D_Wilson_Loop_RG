@@ -411,6 +411,7 @@ public import CoreLean.WilsonLoop.Core.Circulation
 public import CoreLean.WilsonLoop.Core.CirculationPullback
 public import CoreLean.WilsonLoop.Core.CloseTransports
 public import CoreLean.WilsonLoop.Core.CoarseCosetFunctional
+public import CoreLean.WilsonLoop.Core.CoarseCubes
 public import CoreLean.WilsonLoop.Core.CoarseLevelBlocks
 public import CoreLean.WilsonLoop.Core.CoarseLoop
 public import CoreLean.WilsonLoop.Core.CoarsePlaneWave
@@ -2669,6 +2670,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Component
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInCount
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInIso
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ConnectedSum
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.DominatingIndepSet
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.IntermediateValue
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Linkings
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
