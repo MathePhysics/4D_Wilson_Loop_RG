@@ -117,12 +117,8 @@ theorem IsSecondFrame.isLinkArgument (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty �
       (𝔖₂).weightedUnitNorm ν.rate (U₂.extend 1).toConfig (innerForm θ v 𝔞) x +
         (𝔖₂).unitNormOn ((𝔖₂).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y)) ν.rate
           (U₂.extend 1).toConfig (AdF1 (fun x ↦ (k₃ x)⁻¹) H₂) x ≤ s₁) (hs₂ : 0 ≤ s₂)
-    (hE : ∀ {i : ℕ} {hi : i ≤ C.k},
-      ∀ b ∈ (h𝒳.outerSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).layerBonds i hi,
-        b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites Y \ ℓ.chainNbhd P 𝒳 2) →
-      ∀ E, E = ℓ.secondExponent P 𝒳 (ℓ.secondTransform P 𝒳 u₀ k₃ v) V₀ U
-        (expMul (C.spacing 0 : ℂ) (innerForm θ v 𝔞) W) i b.1 b.2 →
-      E ∈ G.lieC ∧ (b ∉ (h𝒳.chainOldSeq hL).layerBonds i hi → E = 0) ∧ ‖E‖ ≤ s₂) :
+    (hE : (𝔖₂).IsLinkExponent G (ℓ.secondExponent P 𝒳 (ℓ.secondTransform P 𝒳 u₀ k₃ v) V₀ U
+      (expMul (C.spacing 0 : ℂ) (innerForm θ v 𝔞) W)) s₂) :
     (𝔖₂).IsLinkArgument n ((C.pi n ℓ.ord_le).unionSites Y) hG ν U₂ Zr τ₀ (s₁ + s₂)
       (ℓ.secondLinkArgument P 𝒳 B y₃ H₂ 𝔞 θ u₀ k₃ v V₀ U) := by
   subst hW
@@ -131,10 +127,10 @@ theorem IsSecondFrame.isLinkArgument (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty �
       fluctuation_mem := hy
       inner_mem := fun b _ ↦ F.innerForm_mem_lieC hG h𝔞 b.1 b.2
       outer_mem := fun b hb ↦ ?_
-      exponent_mem := fun i hi b hb hbY ↦ (hE b hb hbY _ rfl).1
+      exponent_mem := hE.mem
       inner_eq_zero := fun b _ hbS ↦ innerForm_eq_zero_of_mem_boundarySites hY h𝔞 hbS
-      exponent_eq_zero := fun i hi b hb hbY ↦ (hE b hb hbY _ rfl).2.1
-      exists_le := ⟨s₁, s₂, le_rfl, hs₁, hs₂, fun i hi b hb hbY ↦ (hE b hb hbY _ rfl).2.2⟩ }
+      exponent_eq_zero := hE.eq_zero
+      exists_le := ⟨s₁, s₂, le_rfl, hs₁, hs₂, hE.norm_le⟩ }
   have hle : G.carrier ⊔ G.complexified ≤ G.lieCStabilizer :=
     sup_le G.carrier_le_lieCStabilizer (GaugeGroup.complexified_le_lieCStabilizer hG)
   exact G.Ad_mem_lieC_of_mem_lieCStabilizer (inv_mem (hle (hk _ (mem_bondsIn.1 hb).1))) (hH b hb)

@@ -676,6 +676,15 @@ def linkData [NeZero R] (J : LinkArgument N S) : ComplexData N S :=
 variable [NeZero N] [NeZero R] [NeZero R'] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
   (hr : G.IsLogRadius r) (hG : G.LieInput) (ν : FlowNumbers)
 
+/-- **The hypotheses of `lem:chain-link` on the function `E°`** (Core): on the bonds of the
+localised sequence in the domain it has its values in `𝔤^c`, vanishes on every bond which is not a
+bond of the same layer of the given sequence, and `‖E°‖_∞ ≤ s`. -/
+structure IsLinkExponent (G : GaugeGroup N) (E : LayerValues Mat S) (s : ℝ) : Prop where
+  mem : ∀ i hi, ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi 𝔖.Y → E i b.1 b.2 ∈ G.lieC
+  eq_zero : ∀ i hi, ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi 𝔖.Y →
+    b ∉ 𝔖.D.layerBonds i hi → E i b.1 b.2 = 0
+  norm_le : ∀ i hi, ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi 𝔖.Y → ‖E i b.1 b.2‖ ≤ s
+
 /-- **The hypotheses of `lem:chain-link` on its data** (Core): the base satisfies the hypothesis of
 `lem:collar-flow`, `𝒜°` vanishes on the bonds with an end in `S_∂`, `E°` vanishes on every bond that
 is not a bond of the same layer of the given sequence, and

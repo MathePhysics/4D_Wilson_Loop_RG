@@ -9,7 +9,7 @@ public import CoreLean.WilsonLoop.Core.ChainSecondSetting
 
 Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), the proof of `prop:second-configuration`, "The
 form of the data": the bonds of the layers of the refinement of the second link, which are not outer
-bonds of the localisation, are of four kinds.  They are told apart by the set `𝒵''`, the union of
+bonds of the localisation, are of three kinds.  They are told apart by the set `𝒵''`, the union of
 the reduced regions `Z''_n` of the components (`Label.chainReducedRegion`), and by their layer:
 
 * a bond with no end in `𝒵''` is a bond of the same layer of the new sequence localised to `Y₃`, so
@@ -202,7 +202,6 @@ theorem mem_newSeqOn_Ω_iff {Y₂ Y₃ : Finset (Site C.size)}
       𝔟.M₁_le 𝔟.eMc_add_two_le hY hy hxy hj⟩⟩
   · rw [newSeqOn, DomainSeq.localisedSeq_Ω_of_lt hj, subset_empty.1
       (((h𝒳.chainNewSeq hL).Ω_anti (Nat.succ_le_of_lt hj)).trans_eq chainNewSeq_Ω_succ)]
-
 
 /-- **The bonds of the second link which are bonds of the first one** (Core, the proof of
 `prop:second-configuration`): a bond in `Y₂ ∩ 𝒴` of a layer `i` of the outer part of the cut

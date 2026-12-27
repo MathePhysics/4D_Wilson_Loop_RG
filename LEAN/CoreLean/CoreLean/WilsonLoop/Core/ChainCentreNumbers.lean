@@ -15,11 +15,18 @@ averages of a minimiser at complex data are the data, and the transformation of 
 `LocalisedSetting.exists_norm_gauge_sub_one_le`).  The Core chooses `a^v_0` and the radius small
 before the chain; here this choice is one hypothesis, `Label.ChainCentre.HasSmallNumbers`.
 
-It can be met.  The conclusion of `thm:minimiser` holds at a smaller `a^v_0`
-(`MinimiserConstants.IsMinimalOrbit.exists_a₀v_le`), and a base of the background field is one on
-every smaller polydisc with the same bound (`DomainSeq.IsSupportBackgroundBase.mono`), so the
-hypotheses of the first and of the second configuration on the centres hold with the same fields and
-a smaller radius.
+For `a^v_0` and for the centres the choice is possible.  The conclusion of `thm:minimiser` holds at
+a smaller `a^v_0` (`MinimiserConstants.IsMinimalOrbit.exists_a₀v_le`), and a base of the background
+field is one on every smaller polydisc with the same bound
+(`DomainSeq.IsSupportBackgroundBase.mono`), so the hypotheses of the first and of the second
+configuration on the centres hold with the same fields and a smaller radius.
+
+This alone does not discharge the hypothesis.  A smaller radius changes the numbers `ν`, at which
+`lem:collar-flow` and `lem:chain-link` are assumed, and a smaller `a^v_0` changes the constants `K`
+of `thm:minimiser`, and with them the cube tests, the numbers of the stages and the constants of
+`prop:free-data` and `prop:box-pair`.  The construction of the chain has to be carried out from the
+beginning with the smaller `K` and with the numbers `ν.shrink a`, and the two lemmata have to be
+supplied for these; this is the order of the Core, which fixes the numbers first.
 
 ## Main definitions
 
@@ -31,7 +38,8 @@ a smaller radius.
 
 * `Label.AreSmallOld.IsFirstCentre.withRadius`, `Label.AreSmallOld.IsSecondCentre.withRadius`: the
   hypotheses on the centres at a smaller radius.
-* `Label.AreSmallOld.IsFirstCentre.hasSmallNumbers`: they have small numbers.
+* `Label.AreSmallOld.IsFirstCentre.shrink`: the hypotheses on both centres hold at `ν.shrink a`, and
+  the numbers are small (`Label.AreSmallOld.IsFirstCentre.hasSmallNumbers`).
 
 ## References
 
@@ -78,9 +86,11 @@ theorem shrink_radius_pos (hρ : 0 < ν.radius) (ha : 0 < a) (hB : 0 ≤ ν.boun
 
 theorem shrink_radius_le_radius : (ν.shrink a).radius ≤ ν.radius := min_le_left _ _
 
+/-- The radius of `ν.shrink a` is at most `a`. -/
 theorem shrink_radius_le (ha : 0 ≤ a) (hB : 0 ≤ ν.bound) : (ν.shrink a).radius ≤ a :=
   (min_le_right _ _).trans (div_le_self ha (by linarith))
 
+/-- The product of the bound and the radius of `ν.shrink a` is at most `a`. -/
 theorem bound_mul_radius_shrink_le (ha : 0 ≤ a) (hB : 0 ≤ ν.bound) :
     ν.bound * (ν.shrink a).radius ≤ a := by
   refine (mul_le_mul_of_nonneg_left (min_le_right _ _) hB).trans ?_
@@ -128,8 +138,11 @@ has fixed `a^v_0` and the radii `C_dε` of `thm:background-field` before (`thm:m
 `thm:background-field`, `def:chain-pair`), "small enough" in terms of `L` and `G`.  With `a` the
 number of `DomainSeq.exists_complexAverages_minimiserAt_eq` and of
 `LocalisedSetting.exists_norm_gauge_sub_one_le`, which depends on `G`, `r_G` and `L` only, it says
-that they were chosen so.  It can be met: see `MinimiserConstants.IsMinimalOrbit.exists_a₀v_le` for
-`a^v_0`, and `AreSmallOld.IsFirstCentre.hasSmallNumbers` for the radii. -/
+that they were chosen so.  The choice is possible for `a^v_0`
+(`MinimiserConstants.IsMinimalOrbit.exists_a₀v_le`) and for the centres
+(`AreSmallOld.IsFirstCentre.shrink`), but it changes the constants `K` of `thm:minimiser` and the
+numbers `ν`: whoever uses the propositions forms the chain at the smaller constants, with
+`lem:collar-flow` and `lem:chain-link` for them (see the module docstring). -/
 structure ChainCentre.HasSmallNumbers (Z : ℓ.ChainCentre G) (Zr : MinimiserCentre G C.toScales)
     (a₀v a : ℝ) : Prop where
   a₀v_le : a₀v ≤ a
@@ -184,6 +197,23 @@ theorem IsFirstCentre.hasSmallNumbers (h : h𝒳.IsFirstCentre hL 𝔫 R s ν Y 
   radius_le := FlowNumbers.shrink_radius_le ha hB
   bound_mul_radius_le :=
     (congrArg (· * _) h.bound_eq).trans_le (FlowNumbers.bound_mul_radius_shrink_le ha hB)
+
+/-- **The centres of the chain with small numbers** (Core, the choice of the radii of
+`thm:background-field`): for `a^v_0 ≤ a` the hypotheses of the first and of the second configuration
+on the centres hold at the numbers `ν.shrink a`, with the same fields, and the numbers of the
+centres are then small. -/
+theorem IsFirstCentre.shrink {Y₂ : Finset (C.pi n ℓ.ord_le).Idx}
+    {Zr₂ : MinimiserCentre G C.toScales} (h : h𝒳.IsFirstCentre hL 𝔫 R s ν Y z Zr Z t)
+    (h₂ : h𝒳.IsSecondCentre hL 𝔫 R s ν Y₂ z Zr₂ Z t tΛ)
+    (ha : 0 ≤ a) (ha₀ : ν.a₀v ≤ a) (hB : 0 ≤ ν.bound) :
+    h𝒳.IsFirstCentre hL 𝔫 R s (ν.shrink a) Y z (Zr.withRadius (ν.shrink a).radius)
+        (Z.withRadius (ν.shrink a).radius) t ∧
+      h𝒳.IsSecondCentre hL 𝔫 R s (ν.shrink a) Y₂ z (Zr₂.withRadius (ν.shrink a).radius)
+        (Z.withRadius (ν.shrink a).radius) t tΛ ∧
+      (Z.withRadius (ν.shrink a).radius).HasSmallNumbers (Zr.withRadius (ν.shrink a).radius)
+        (ν.shrink a).a₀v a :=
+  have hρ : (ν.shrink a).radius ≤ ν.radius := FlowNumbers.shrink_radius_le_radius
+  ⟨h.withRadius hρ, h₂.withRadius hρ (hρ.trans h.radius_le), h.hasSmallNumbers ha ha₀ hB⟩
 
 end AreSmallOld
 

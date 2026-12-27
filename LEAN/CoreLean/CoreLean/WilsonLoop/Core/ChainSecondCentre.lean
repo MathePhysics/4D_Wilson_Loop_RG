@@ -329,7 +329,14 @@ the first configuration at the centre be `(e^{ia₀𝔶}W₀)^{k₃}` on `Y₂` 
 with the constants `t` and `δ`; and let its transformation be `eh₀` with values of `e` in `G^c` and
 `‖e - 1‖ ≤ η`.  If `q`, `t`, `δ` and `η` are at most `c`, then the data of the second link at the
 centre are those of a link with the transformation `h₀`, the number `ϑ_f` being
-`K(q + t + δ + η)`. -/
+`K(q + t + δ + η)`.
+
+That the field of the first link at the centre is regular, with a constant `α₃ ≤ c`, and that the
+data of the second link are regular data with their minimal configuration (`IsRegularCentre`), are
+hypotheses and are not proved here.  In the Core they are part of "the second configuration is
+defined"; in `MinimiserConstants.exists_isSecondConfig` the first follows from
+`Label.AreSmallOld.IsFirstCentre`, and the second is a part of `Label.AreSmallOld.IsSecondCentre`.
+-/
 theorem exists_isLinkCentre_secondLink {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ c > (0 : ℝ), ∃ K ≥ (1 : ℝ), ∀ {C : CubeSystem}, C.L = L → 2 ≤ C.mT → ∀ {n : ℕ}
       {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}

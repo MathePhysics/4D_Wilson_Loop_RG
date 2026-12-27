@@ -109,10 +109,7 @@ structure IsSecondArgument (t τ₀ tΛ ϑ e₃ ς : ℝ) (B : FlowBase N C.toSc
   cutReference_eq : ∀ X ∈ 𝒳, X ⊆ Y₂ → ∀ b ∈ ℓ.treatedBoxBonds P X, A.cutReference n b.1 b.2 =
     ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) (C.complexAverages A.config n) n b.1 b.2
   /-- The number `ς` of `eq:second-smallness`. -/
-  exists_le : ∃ m₃ m₂, (∀ x ∈ (𝔖₃).Y,
-      (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 x +
-        (𝔖₃).unitNormOn ((𝔖₃).boundarySites n (𝔖₃).Y) ν.rate ((U₃).extend 1).toConfig
-          A.form₃ x ≤ m₃) ∧ 0 ≤ m₂ ∧
+  exists_le : ∃ m₃ m₂, h𝒳.IsSourceBound hL 𝔫 ν Y Z 𝔄 A.form₃ m₃ ∧ 0 ≤ m₂ ∧
     (∀ x ∈ (𝔖₂).Y, (𝔖₂).unitNormOn ((𝔖₂).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y₂))
       ν.rate ((U₂).extend 1).toConfig (AdF1 (fun x ↦ (k₃ x)⁻¹) A.form₂) x ≤ m₂) ∧
     t + τ₀ + tΛ + m₃ + m₂ + (ϑ + e₃) ≤ ς

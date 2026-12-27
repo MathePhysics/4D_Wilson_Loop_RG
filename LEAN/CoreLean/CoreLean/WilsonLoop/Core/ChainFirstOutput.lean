@@ -13,10 +13,6 @@ estimates of its frame, the bound of the transformation of the base, and `prop:b
 constant and one choice of the maps of the two lemmata, for all pairs over one reference field.  We
 use it at the pair and at the centre of the chain.
 
-## Main definitions
-
-* `Label.AreSmallOld.IsSourceBound`: `sup(n_𝔄 + n^∂_𝐇) ≤ m` on `Y₃`.
-
 ## Main statements
 
 * `Label.AreSmallOld.IsFirstArgument.mono`, `Label.AreSmallOld.IsFirstAdmissible.mono`,
@@ -45,33 +41,6 @@ open AverageHolo Blocks SequenceIndex SmallFieldBlocks
 variable {N : ℕ} {G : GaugeGroup N}
 
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-section Bound
-
-variable [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
-  {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
-
-namespace Label.AreSmallOld
-
-variable (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
-  (ν : FlowNumbers) (Y : Finset (C.pi n ℓ.ord_le).Idx) (Z : ℓ.ChainCentre G)
-
-/-- The setting of the first link. -/
-local notation "𝔖₃" =>
-  firstSetting h𝒳 (StageNumbers.toBoundaryParams 𝔫) hL (CubeGrid.unionSites (C.pi n ℓ.ord_le) Y)
-
-/-- The restriction of the reference field to `Y₃^∼`. -/
-local notation "U₃" => SupportField.restrict (LocalisedSetting.X 𝔖₃) (ChainCentre.base Z)
-
-/-- **`sup_x (n_𝔄(x) + n^∂_𝐇(x)) ≤ m`** (Core, `eq:first-smallness`, `eq:second-smallness`), for the
-new sequence and the sites `x` of the domain `Y₃`. -/
-def IsSourceBound (𝔄 H : Form1 N C.size) (m : ℝ) : Prop :=
-  ∀ x ∈ (𝔖₃).Y, (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 x +
-    (𝔖₃).unitNormOn ((𝔖₃).boundarySites n (𝔖₃).Y) ν.rate ((U₃).extend 1).toConfig H x ≤ m
-
-end Label.AreSmallOld
-
-end Bound
 
 section Mono
 

@@ -19,8 +19,14 @@ In `lem:collar-flow` and `lem:chain-link` (Core, `Continuum Limit Drafts/BALABAN
 `prop:second-configuration` uses that it is close to `1`: there it is "the axial gauge at the pair",
 which is `1` for `𝐔 = U`.  Here the bound is proved, in terms of the constant `τ₀` of the base.
 
+That a gauged move is in the axial gauge if its base is, is `DomainSeq.axialOnBlock_gaugedMove`,
+under the condition that the transports of the averages of the two configurations are defined.  Here
+this condition is derived, block by block, from the smallness of the move.
+
 ## Main statements
 
+* `CoreLean.RetainedVariational.moveTransportChart_of_blockTransportChart`: the transports of a
+  gauged move are defined.
 * `CoreLean.RetainedVariational.gauge_mul_inv_eq_of_axialOnBlock`: two transformations of one
   configuration into the axial gauge differ on a block by a constant.
 * `CoreLean.WilsonLoop.DomainSeq.exists_axialOnBlock_gaugedMove_and_norm_le`: the transformation of
@@ -71,21 +77,52 @@ theorem eq_centre_of_forall_parent {α : Type*} {f : Site (SequenceAverages.N0 S
         (ih (j + 1) (by omega) _ (parent_mem_determining_block S p (by omega) x hx))
   exact key p.val.1 0 (Nat.zero_add _) x hx
 
-/-- **The transformation of a small move is into the axial gauge** (Core, `def:gauged-move`): for a
-field `U` in the axial gauge on a block and a configuration `W`, whose transports are in their
-charts, `W^g` is in the axial gauge there, `g` the transformation of `W` relative to `U`. -/
-theorem axialOnBlock_gauge_principalAdmissibleTransformation (hU : AxialOnBlock S p U)
-    (hW : ∀ j < p.val.1, BlockTransportChart S .mean p j (averaged S W j))
-    (hg : ∀ x, S.ef x ∈ S.Δy p.val → ∀ X,
-      ‖Ad (principalAdmissibleTransformation S .mean U W x) X‖ ≤ 2 * ‖X‖) :
-    AxialOnBlock S p (W.gauge (principalAdmissibleTransformation S .mean U W)) :=
-  fun j hj x hx ↦ by
-    rw [transportFromParent_gauge hg hj hx (hW j hj),
-      principalAdmissibleTransformation_chain hU W hj x hx, mul_inv_cancel]
+/-- The mean transports from a site are defined for a transform, if they are defined, with half of
+the radius, for the configuration and the transformation is at most doubling at the site. -/
+theorem _root_.CoreLean.RelativeAverage.GoodAt.meanTransportChartAt_gauge {n : ℕ} [NeZero n]
+    {V : Config N n} {z : Site n} {h : ℕ} (hV : GoodAt V z h)
+    {g : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hg : ∀ X, ‖Ad (g z) X‖ ≤ 2 * ‖X‖) :
+    MeanTransportChartAt (V.gauge g) z h := by
+  refine (meanTransportChartAt_iff _ _ _).2 fun x i ↦ ⟨Ad (g z) (expsG V z h x i), ?_, ?_⟩
+  · have h₀ : quotG V z h x i = expU (Complex.I • expsG V z h x i) := by
+      ext1
+      change (quotG V z h x i : Matrix (Fin N) (Fin N) ℂ) = (expU (Complex.I •
+        ((1 / Complex.I : ℂ) • LogM (quotG V z h x i : Matrix (Fin N) (Fin N) ℂ))) : Matrix _ _ ℂ)
+      rw [expU_val, smul_smul, mul_one_div_cancel Complex.I_ne_zero, one_smul, exp_LogM (hV.1 x i)]
+    rw [← Ad_smul, expU_Ad, ← h₀, quotG, quotG, holG_gauge, holG_gauge]
+    group
+  · exact (hg _).trans (by linarith [hV.expsG_le x i])
+
+/-- **The transports of a gauged move are defined** (Core, `def:gauged-move`) on a block on which
+those of the move are in their charts and the adjoint action of its transformation is at most
+doubling. -/
+theorem moveTransportChart_of_blockTransportChart {A : Form1 N (SequenceAverages.N0 S)}
+    (hW : ∀ j < p.val.1, BlockTransportChart S .mean p j
+      (averaged S (AverageHolo.moveC U (aC S • A)) j))
+    (hg : ∀ x, S.ef x ∈ S.Δy p.val → ∀ X, ‖Ad (principalAdmissibleTransformation S .mean U
+      (AverageHolo.moveC U (aC S • A)) x) X‖ ≤ 2 * ‖X‖) : MoveTransportChart S U A p := by
+  intro j hj y hy
+  have hV := hW j hj y hy
+  refine ⟨fun x i ↦ ⟨hV.1 x i, (hV.expsG_le x i).trans (by norm_num)⟩, ?_⟩
+  have he : averaged S (constraintChartMove S U A) j =
+      (averaged S (AverageHolo.moveC U (aC S • A)) j).gauge
+        (principalAdmissibleTransformation S .mean U (AverageHolo.moveC U (aC S • A)) ∘
+          SFCov.ups (hS S) S.mT S.k j) :=
+    SFCov.Mpow_gauge _ _ _ _ _ j (hj.trans_le p.property.1).le
+  rw [he]
+  refine hV.meanTransportChartAt_gauge (hg _ ?_)
+  change levelPoint S 0 (SFCov.ups (hS S) S.mT S.k (j + 1) y) ∈ _
+  rwa [levelPoint_ups S (hj.trans_le p.property.1)]
 
 /-- **Two transformations into the axial gauge differ by a constant** (Core, `def:axial-gauge`,
 the uniqueness in `lem:axial-representative` block by block): if `U` and `W^q` are in the axial
-gauge on a block, `q g⁻¹` is constant on it, `g` the transformation of `W` relative to `U`. -/
+gauge on a block, `q g⁻¹` is constant on it, `g` the transformation of `W` relative to `U`.
+
+Upstream's `Axial.rep_unique` is the uniqueness for functions at the points of all levels which
+satisfy the condition at all of these points and are given from the level of the block on.  Here the
+condition holds on one block only and the value of `q` at its centre is free, so that the conclusion
+is the equality up to a constant; and `q` has complex values, so that the covariance of the
+transports needs the bound `hq`. -/
 theorem gauge_mul_inv_eq_of_axialOnBlock (hU : AxialOnBlock S p U)
     (hW : ∀ j < p.val.1, BlockTransportChart S .mean p j (averaged S W j))
     (hq : ∀ x, S.ef x ∈ S.Δy p.val → ∀ X, ‖Ad (q x) X‖ ≤ 2 * ‖X‖)
@@ -206,11 +243,10 @@ theorem exists_axialOnBlock_gaugedMove_and_norm_le (G : GaugeGroup N) [CompactSp
       D.toSeqDom.Δy p.val) : P (z.cast D.size_eq_N0.symm) :=
     h _ ((D.ef_mem_Δy_iff p).1 (by simpa using hz))
   constructor
-  · have key := axialOnBlock_gauge_principalAdmissibleTransformation hax hW fun z hz X ↦ by
-      have h := hsite (P := fun x ↦ ‖Ad (w x) X‖ ≤ 2 * ‖X‖) (fun x hx ↦ hwAd x hx X) z hz
-      simpa only [hw, moveGauge, Site.cast_symm_cast] using h
-    rw [cast_gaugedMove]
-    exact key
+  · refine axialOnBlock_gaugedMove
+      (moveTransportChart_of_blockTransportChart hW fun z hz X ↦ ?_) hax
+    have h := hsite (P := fun x ↦ ‖Ad (w x) X‖ ≤ 2 * ‖X‖) (fun x hx ↦ hwAd x hx X) z hz
+    simpa only [hw, moveGauge, Site.cast_symm_cast] using h
   · intro q hq hWq z hz hqz x hx
     have key := gauge_mul_inv_eq_of_axialOnBlock hax hW
       (q := fun z ↦ q (z.cast D.size_eq_N0.symm))

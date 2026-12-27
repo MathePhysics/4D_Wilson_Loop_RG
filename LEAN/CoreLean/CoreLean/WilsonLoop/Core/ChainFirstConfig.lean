@@ -18,6 +18,7 @@ proposition is derived from `lem:collar-flow` and `lem:chain-link`, which enter 
 ## Main definitions
 
 * `Label.AreSmallOld.IsFirstCentre`: the hypotheses on the reference field and on the centres.
+* `Label.AreSmallOld.IsSourceBound`: `sup(n_𝔄 + n^∂_𝐇) ≤ m` on `Y₃`.
 * `Label.AreSmallOld.IsFirstArgument`: the hypotheses on the base, the forms and the pair.
 * `Label.AreSmallOld.IsFirstAdmissible`: the triples `(W₀, 𝔄, 𝐇₃)` of these pairs.
 * `Label.AreSmallOld.IsFirstConfig`: the conclusions, `eq:first-configuration`.
@@ -93,6 +94,12 @@ structure IsFirstCentre (t : ℝ) : Prop where
     ℓ.boxPairBackgroundAt P X 𝔫 (R X) s (z X)
       (fieldAverage C.toScales 𝔫.cubeTest.hr n ℓ.ord_le Z.base).toConfig b.1 b.2
 
+/-- **`sup_x (n_𝔄(x) + n^∂_𝐇(x)) ≤ m`** (Core, `eq:first-smallness`, `eq:second-smallness`), for the
+new sequence and the sites `x` of the domain `Y₃`. -/
+def IsSourceBound (𝔄 H : Form1 N C.size) (m : ℝ) : Prop :=
+  ∀ x ∈ (𝔖₃).Y, (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 x +
+    (𝔖₃).unitNormOn ((𝔖₃).boundarySites n (𝔖₃).Y) ν.rate ((U₃).extend 1).toConfig H x ≤ m
+
 /-- **The hypotheses of `prop:first-configuration` on the pair** (Core), at the constants `t`, `τ₀`,
 `ε` and `ϑ₁`: the base `W₀ = e^{ia₀𝐒₀}U` satisfies the hypothesis of `lem:collar-flow`; `𝔄`, `𝐇₃`
 and `A'` have their values in `𝔤^c`; `𝐔 = e^{ia₀𝔄}W₀ = e^{ia₀A'}U`; in the components the
@@ -112,10 +119,8 @@ structure IsFirstArgument {r : ℝ} (hr : G.IsLogRadius r) (c₉ B₈ ρ B₆ C�
   boxField_eq : ∀ X ∈ 𝒳, X ⊆ Y → ∀ b ∈ ℓ.treatedBoxBonds P X, A.boxField b.1 b.2 =
     ℓ.boxPairBackgroundAt P X 𝔫 (R X) s (z X) (C.complexAverages A.config n) b.1 b.2
   /-- The condition `eq:first-smallness`. -/
-  exists_le : ∃ m, (∀ x ∈ (𝔖₃).Y,
-    (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig 𝔄 x +
-      (𝔖₃).unitNormOn ((𝔖₃).boundarySites n (𝔖₃).Y) ν.rate ((U₃).extend 1).toConfig A.form₃ x ≤
-        m) ∧ t + τ₀ + m + 32000 * B₈ * (C.M : ℝ) ^ 7 * ε ≤ ϑ₁
+  exists_le : ∃ m, h𝒳.IsSourceBound hL 𝔫 ν Y Z 𝔄 A.form₃ m ∧
+    t + τ₀ + m + 32000 * B₈ * (C.M : ℝ) ^ 7 * ε ≤ ϑ₁
 
 /-- The triples `(W₀, 𝔄, 𝐇₃)` of the pairs with the hypotheses of `prop:first-configuration`: the
 field `𝔶₃` and the transformation `k₃` depend on the pair through them only. -/

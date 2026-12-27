@@ -50,18 +50,15 @@ open Lattices SeqDom SequenceAverages SequenceIndex MultiscaleAverages RetainedG
 
 variable {N : ℕ} {S : SeqDom}
 
-/-- **The mean of the logarithms is covariant under a conjugation**, for the principal logarithm.
+/-- **The mean of the logarithms is covariant under a conjugation**, for a logarithm which is.
 Upstream has it for the logarithm of the series (`expMeanLog_conj`, private). -/
-theorem expMeanLogWith_principal_conj (g : (Matrix (Fin N) (Fin N) ℂ)ˣ)
+theorem expMeanLogWith_conj
+    {log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ}
+    {g : (Matrix (Fin N) (Fin N) ℂ)ˣ} (hlog : ∀ T, log (g * T * g⁻¹) = Ad g (log T))
     (T : Pts (hS S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) :
-    expMeanLogWith S (fun W ↦ principalLog (W : Matrix (Fin N) (Fin N) ℂ))
-        (fun q ↦ g * T q * g⁻¹) =
-      g * expMeanLogWith S (fun W ↦ principalLog (W : Matrix (Fin N) (Fin N) ℂ)) T * g⁻¹ := by
-  have e (q : Pts (hS S)) : principalLog ((g * T q * g⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
-      Matrix (Fin N) (Fin N) ℂ) = Ad g (principalLog (T q : Matrix (Fin N) (Fin N) ℂ)) :=
-    principalLog_Ad g _
+    expMeanLogWith S log (fun q ↦ g * T q * g⁻¹) = g * expMeanLogWith S log T * g⁻¹ := by
   unfold expMeanLogWith
-  rw [Finset.sum_congr rfl fun q _ ↦ e q, ← Ad_sum, ← Ad_smul, expU_Ad]
+  rw [Finset.sum_congr rfl fun q _ ↦ hlog (T q), ← Ad_sum, ← Ad_smul, expU_Ad]
 
 variable {U W : Config N (SequenceAverages.N0 S)}
   {k : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ} {p : BPt S}
@@ -176,7 +173,7 @@ theorem principalAdmissibleFactorData_gauge
     have hstep : principalAdmissibleStepFactor S .mean (U.gauge k) j F'.1 y =
         w z * principalAdmissibleStepFactor S .mean U j F.1 y * (w z)⁻¹ := by
       unfold principalAdmissibleStepFactor admissibleStepFactorWith
-      refine Eq.trans ?_ (expMeanLogWith_principal_conj (w z) _)
+      refine Eq.trans ?_ (expMeanLogWith_conj (fun T ↦ principalLog_Ad (w z) _) _)
       refine congrArg (expMeanLogWith S _) (funext fun x ↦ ?_)
       refine (congrArg₂ (fun a b ↦ a * b⁻¹) (hT x) (hT₀ x)).trans ?_
       exact alg (w z) _ _ _

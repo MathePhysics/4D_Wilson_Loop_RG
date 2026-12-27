@@ -118,6 +118,7 @@ structure IsFirstOutput (Wp : Finset (Site C.size)) (Cfl Cl e K ϑ τ₀ ς : �
 end Defs
 
 omit [CompactSpace G.carrier] [NeZero N] in
+/-- The frame of the second link with larger constants. -/
 theorem IsSecondFrame.mono {P : OperationParams} {h𝒳 : ℓ.AreSmallOld P 𝒳} {𝔟 : BoundaryParams C G}
     {hL : 28 ≤ C.L} {Y : Finset (C.pi n ℓ.ord_le).Idx} {Y₃ : Finset (Site C.size)}
     {W c₃ U : Config N C.size} {VΛ : Config N (C.cellNum n)} {V₀ : ComplexData N C.toScales}
@@ -426,16 +427,18 @@ theorem exists_isSecondSource {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
       (fun b hb ↦ hF.isFirstConfig.form_mem b (bondsIn_mono (hY₂.trans hYX) hb)) hA.form_mem
       (fun x hx ↦ hF.isFirstConfig.gauge_mem x (hY₂ hx))
       (fun x hx ↦ by linarith [hwy x, hwi x, hm₂ x hx]) (by positivity)
-      (fun {i hi} b hb hbY E hE' ↦ by
-        obtain ⟨h₁, h₂, h₃, h₄, -⟩ := hE b hb hbY E hE'
-        refine ⟨h₁, h₂, ?_⟩
-        have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds
-          (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hb
-        rcases hin.lt_or_eq with h | h
-        · refine (h₃ h).trans ((mul_le_of_le_one_right (by positivity) (hratio hin).2).trans ?_)
-          have := mul_le_mul_of_nonneg_left hKς (by linarith : 0 ≤ K₂)
-          linarith
-        · exact (h₄ h).trans_eq (mul_assoc _ _ _).symm)
+      { mem := fun _ _ b hb hbY ↦ (hE b hb hbY _ rfl).1
+        eq_zero := fun _ _ b hb hbY ↦ (hE b hb hbY _ rfl).2.1
+        norm_le := fun i hi b hb hbY ↦ by
+          obtain ⟨-, -, h₃, h₄, -⟩ := hE b hb hbY _ rfl
+          have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds
+            (D := h𝒳.outerSeqOn 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₂))
+              (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hb
+          rcases hin.lt_or_eq with h | h
+          · refine (h₃ h).trans ((mul_le_of_le_one_right (by positivity) (hratio hin).2).trans ?_)
+            have := mul_le_mul_of_nonneg_left hKς (by linarith : 0 ≤ K₂)
+            linarith
+          · exact (h₄ h).trans_eq (mul_assoc _ _ _).symm }
   have hK₂K : K₂ * K ≤ 2600 * (K₁ + 3) + K₂ * K + K := by linarith
   have hKK' : K ≤ 2600 * (K₁ + 3) + K₂ * K + K := by linarith
   refine ⟨?_, ?_, fun i hi b hb hbY ↦ ?_⟩
