@@ -969,6 +969,8 @@ theorem coreAttachments : True := by
   have _ := @Label.AreSmallOld.isSupport_outerSetting
   have _ := @Label.AreSmallOld.exists_end_or_mem_bondsWithin_secondSetting
   have _ := @Label.AreSmallOld.isHoleRefinement_thirdSetting
+  -- the function `θ_∂` of the second link (prop:second-configuration(iv))
+  have _ := @exists_isHoleCutoff
   trivial
 
 end CoreLean.WilsonLoop
