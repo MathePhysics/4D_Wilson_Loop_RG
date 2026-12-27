@@ -27,6 +27,7 @@ public import CoreLean.WilsonLoop.Core.BoxPlaquettes
 public import CoreLean.WilsonLoop.Core.BoxShellActionGradient
 public import CoreLean.WilsonLoop.Core.CascadeComponents
 public import CoreLean.WilsonLoop.Core.CentreComparison
+public import CoreLean.WilsonLoop.Core.CentredMinimiserReal
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
 public import CoreLean.WilsonLoop.Core.ChainCentreArgument
@@ -123,6 +124,7 @@ public import CoreLean.WilsonLoop.Core.HolomorphicRealSlice
 public import CoreLean.WilsonLoop.Core.GaugedMoveCovariance
 public import CoreLean.WilsonLoop.Core.GaugedMoveSequences
 public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
+public import CoreLean.WilsonLoop.Core.LabelConfigRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataAtRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataBackground
 public import CoreLean.WilsonLoop.Core.LabelDataComplexFamily

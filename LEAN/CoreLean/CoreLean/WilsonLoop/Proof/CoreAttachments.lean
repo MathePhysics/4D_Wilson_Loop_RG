@@ -778,6 +778,10 @@ theorem coreAttachments : True := by
   -- the averages of the gauge field of a real pair have values in `G`
   -- (lem:component-hypotheses(ii))
   have _ := @DomainSeq.exists_complexAverages_eq_averages_of_mem_Ω
+  -- the minimisers about a centre at real data, and the box and the label at a real pair
+  -- (def:chain-pair, def:label-data, lem:label-data-real)
+  have _ := @DomainSeq.IsRegularCentre.exists_centredMinimiser_eq
+  have _ := @HasSupportMovedMinimiser.exists_isRealLabelAt
   -- they hold at the fields of the new term, which satisfy the tests which are asked of the field
   -- after the operation, and the new background has the bound (E1) of its plaquettes there
   -- (prop:history-regular(ii))
