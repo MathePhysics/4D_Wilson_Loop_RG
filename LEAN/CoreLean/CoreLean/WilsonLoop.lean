@@ -317,6 +317,7 @@ public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
 public import CoreLean.WilsonLoop.Core.ChainNewBase
 public import CoreLean.WilsonLoop.Core.ChainNumbers
 public import CoreLean.WilsonLoop.Core.ChainOldActionAnalytic
+public import CoreLean.WilsonLoop.Core.ChainOldActionCoupling
 public import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
 public import CoreLean.WilsonLoop.Core.ChainOuterBase
 public import CoreLean.WilsonLoop.Core.ChainPairSetting
@@ -651,6 +652,7 @@ public import CoreLean.WilsonLoop.Core.FixedPointPairExists
 public import CoreLean.WilsonLoop.Core.FlatNumbers
 public import CoreLean.WilsonLoop.Core.FluctCoordRadius
 public import CoreLean.WilsonLoop.Core.FluctIntegralCoupling
+public import CoreLean.WilsonLoop.Core.FluctMomentContinuity
 public import CoreLean.WilsonLoop.Core.FluctuationActivities
 public import CoreLean.WilsonLoop.Core.FluctuationChart
 public import CoreLean.WilsonLoop.Core.FluctuationConstants
@@ -1360,6 +1362,7 @@ public import CoreLean.WilsonLoop.Core.PlaquetteTestAction
 public import CoreLean.WilsonLoop.Core.Polarisation
 public import CoreLean.WilsonLoop.Core.PolarisationComp
 public import CoreLean.WilsonLoop.Core.PolarisationConstants
+public import CoreLean.WilsonLoop.Core.PolarisationContinuity
 public import CoreLean.WilsonLoop.Core.PolarisationDictionary
 public import CoreLean.WilsonLoop.Core.PolarisationFourier
 public import CoreLean.WilsonLoop.Core.PolarisationHolomorphic
@@ -1582,6 +1585,7 @@ public import CoreLean.WilsonLoop.Core.StepActionChangeTaylor
 public import CoreLean.WilsonLoop.Core.StepBackground
 public import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
 public import CoreLean.WilsonLoop.Core.StepBeta
+public import CoreLean.WilsonLoop.Core.StepBetaContinuity
 public import CoreLean.WilsonLoop.Core.StepBlockData
 public import CoreLean.WilsonLoop.Core.StepBlockField
 public import CoreLean.WilsonLoop.Core.StepBlockOperatorRealForm
@@ -1663,6 +1667,7 @@ public import CoreLean.WilsonLoop.Core.StepLocalisationZero
 public import CoreLean.WilsonLoop.Core.StepLocality
 public import CoreLean.WilsonLoop.Core.StepMeanTransports
 public import CoreLean.WilsonLoop.Core.StepMoment
+public import CoreLean.WilsonLoop.Core.StepMomentContinuity
 public import CoreLean.WilsonLoop.Core.StepMomentDilation
 public import CoreLean.WilsonLoop.Core.StepMomentRate
 public import CoreLean.WilsonLoop.Core.StepMoveField

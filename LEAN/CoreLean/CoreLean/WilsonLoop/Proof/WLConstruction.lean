@@ -884,9 +884,12 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
   -- The terms with any factor of the cut-offs are, too, by the last statement of
   -- `lem:activity-term`.
   have _ := @IsActivitySetting.tendstoUniformlyOn_factorParamTerm.{0, 0, 0, 0, 0, 0, 0, 0, 0}
-  -- The first summand of `FlowData.continuousOn_β` in [WL] `prop:coefficients`(ii).
-  filter_upwards [ZeroCouplingSetting.eventually_continuousOn_historyStepBeta (L := L) hsimple]
-    with P hβ
+  -- The first summand of `FlowData.continuousOn_β` in [WL] `prop:coefficients`(ii) is defined
+  -- by `eq:beta-definition`, with `eq:beta-split` as its decomposition. Stage 0 gives `1/2 < p₀`.
+  filter_upwards [(ZeroCouplingSetting.eventually_continuousOn_historyStepBeta hsimple).filter_mono
+    (ZeroCouplingSetting.wlRegime_le_regime G L)] with P hβ
+  have hfirst (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero) :=
+    hβ C (lt_trans (by norm_num : (1 : ℝ) / 2 < 37 / 2) hC.thirtySeven_div_two_lt_p₀)
   -- The densities `ϱ^h_n` of the histories are densities (Core `thm:inductive`, [WL]
   -- `thm:densities`), from the step (`thm:step-density`) and the `𝐑`-operation
   -- (`thm:r-operation`), both propositions on the constants of the construction, still to be
@@ -897,8 +900,6 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
   have _ := @ParameterConstants.TubeSetting.IsRunData.isConstructionSetting
   have _ := @ParameterConstants.RunFamily.HasTermBounds.isConstructionConstants
   have _ := @ZeroCouplingSetting.exists_hasFirstFamilyCoefficients_historyStepBeta
-  -- Its exponent condition `1/2 < p₀` holds for the constants of stage 0 of `app:constants`.
-  have _ := @ConstructionExponents.IsStageZero.thirtySeven_div_two_lt_p₀
   have _ := @ParameterConstants.TubeSetting.HasFirstFamilyCoefficients.mono
   -- [WL] `eq:beta-definition` along the covers of a torus: a coefficient of the families of every
   -- cover is their limit and is unique; for the first family, the limit of the coefficients of the

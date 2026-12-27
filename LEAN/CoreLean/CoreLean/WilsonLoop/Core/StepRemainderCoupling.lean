@@ -12,8 +12,9 @@ of the coupling. Its constant term is the logarithm of the Jacobian ratio.
 
 ## Main statements
 
-* `inv_smul_mem_fluctDomain_iff` identifies the closed domains of physical fields for
-  different positive couplings.
+* `smul_mem_fluctDomain_iff` gives the effect of scaling on the closed fluctuation
+  domain. In particular `inv_smul_mem_fluctDomain_iff` identifies the domains of
+  physical fields for different positive couplings.
 * `torusMovedField_inv_smul`, `torusGaugeFixing_inv_smul` and `torusJacobianRatio_inv_smul`
   reduce the geometric quantities at `(g, g⁻¹ • a)` to those at `(1, a)`.
 * `torusRemainder_inv_smul` separates the Jacobian term from the terms carrying the weight
@@ -53,13 +54,19 @@ variable {N : ℕ} {G : GaugeGroup N}
 
 /-! ### Physical fields -/
 
+/-- Scaling a fluctuation by `c` multiplies the coupling in the closed domain of Core
+`prop:coupling-continuity` by `|c|`, as in `fluctCutoff_smul` for the cut-off itself. -/
+theorem smul_mem_fluctDomain_iff {hG : G.LieInput} {ι : Type*} {g t c : ℝ}
+    {a : ι → LieSpace hG} :
+    c • a ∈ fluctDomain hG g t ↔ a ∈ fluctDomain hG (g * |c|) t := by
+  simp only [mem_fluctDomain, Pi.smul_apply, map_smul, norm_smul, Real.norm_eq_abs, mul_assoc]
+
 /-- The physical domain in Core `prop:coupling-continuity` is common to all positive couplings.
 In particular the boundary of the domain at the threshold `t` is included at each coupling. -/
 theorem inv_smul_mem_fluctDomain_iff {hG : G.LieInput} {ι : Type*} {g t : ℝ} (hg : 0 < g)
     {a : ι → LieSpace hG} :
     g⁻¹ • a ∈ fluctDomain hG g t ↔ a ∈ fluctDomain hG 1 t := by
-  simp only [mem_fluctDomain, Pi.smul_apply, map_smul, norm_smul, Real.norm_of_nonneg
-    (inv_nonneg.mpr hg.le), mul_inv_cancel_left₀ hg.ne', one_mul]
+  rw [smul_mem_fluctDomain_iff, abs_of_pos (inv_pos.mpr hg), mul_inv_cancel₀ hg.ne']
 
 variable [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
   {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {a₀v a₁v : ℝ}
@@ -127,7 +134,8 @@ follows from analyticity along the same data and fields at couplings one and two
 
 This interpolation is an analytic tool for the proof of Core `prop:coupling-continuity`,
 which asserts continuity over a metric space of systems with continuous `g` and `β_j`
-(`thm:small-field-step`(v), tools T1 and T2). Interpolation in `g⁻²` gives analyticity
+and is proved with `thm:small-field-step`(v) and tools T1, T2.
+Interpolation in `g⁻²` gives analyticity
 in the finite parameter `(g₀,…,gₙ, β₁,…,βₙ)` before composition with the continuous
 map from histories. -/
 theorem analyticAt_torusRemainder_inv_smul_of_one_two
@@ -159,9 +167,10 @@ variable [NeZero N] [NeZero R] {n : ℕ} {hnk : n ≤ S.k} {t : ℕ → ℝ}
 the data and the physical field (Core `eq:fluctuation-weight`). We scale the second
 coordinate by the inverse coupling before applying the chain's remainder theorem.
 
-This is an analytic tool for Core `prop:coupling-continuity`, whose conclusion is
+This is an analytic tool for Core `prop:coupling-continuity`, which asserts
 continuity over a metric space of systems with continuous `g` and `β_j`
-(`thm:small-field-step`(v), tools T1 and T2). We use it at the two fixed couplings
+and is proved with `thm:small-field-step`(v) and tools T1, T2.
+We use it at the two fixed couplings
 to obtain analyticity in `(g₀,…,gₙ, β₁,…,βₙ)`, then compose with the continuous map
 from histories to this finite list. -/
 theorem analyticAt_torusRemainder_inv_smul {c : ℕ → ℝ}
@@ -189,7 +198,8 @@ Only positivity at the base point is needed.
 
 This analytic tool for the proof of Core `prop:coupling-continuity` applies to the finite
 parameter `(g₀,…,gₙ, β₁,…,βₙ)`. The proposition asserts continuity over a metric space of
-systems with continuous `g` and `β_j` (`thm:small-field-step`(v), tools T1 and T2).
+systems with continuous `g` and `β_j`
+and is proved with `thm:small-field-step`(v) and tools T1, T2.
 The passage to histories is by composition with their continuous map to the parameter. -/
 theorem analyticAt_torusRemainder_coupling
     (h₁ : IsOldActionAnalyticChain.{u} hr hG S e he R a₀v a₁v n hnk (fun _ ↦ 1) t 𝒰 𝒲)

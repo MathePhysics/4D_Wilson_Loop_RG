@@ -152,7 +152,8 @@ separate Gaussian normalisation at the background.
 
 This is an analytic tool for the proof of Core `prop:coupling-continuity`, which asserts
 continuity over a metric space of systems with continuous `g` and `β_j`
-(`thm:small-field-step`(v), tools T1 and T2). We work in the finite coordinates
+and is proved with `thm:small-field-step`(v) and tools T1, T2.
+We work in the finite coordinates
 `(g₀,…,gₙ, β₁,…,βₙ)` and then compose with the continuous map from histories. -/
 theorem analyticAt_torusLevelFunctional_coupling (hχ : IsStepCutoff (χ j) (t j)) :
     AnalyticAt ℝ (fun p ↦
@@ -180,7 +181,8 @@ chains because it chooses the threshold bound before the positive coupling seque
 
 This is an analytic tool for the proof of Core `prop:coupling-continuity`, which asserts
 continuity over a metric space of systems with continuous `g` and `β_j`
-(`thm:small-field-step`(v), tools T1 and T2). The old action is analytic in the finite
+and is proved with `thm:small-field-step`(v) and tools T1, T2.
+The old action is analytic in the finite
 parameter `(g₀,…,gₙ, β₁,…,βₙ)`. We then compose with the continuous map from histories
 to this parameter. The earlier coefficients need only be continuous in the history.
 
