@@ -9,10 +9,16 @@ public import CoreLean.WilsonLoop.Core.LayerGain
 
 The sequences `𝒮^X_m` of the stages of a small and old component `X` increase with the stage `m`,
 and near the old region `W_h` they are the same: `W_h^{∼3} = Z''_{h+1}` does not meet the domains of
-an index above `h`, and `W_h^{∼3} \ W_h` lies in `Ω_h`.  So the geometry which
-`Core/OldRegionCollar.lean` proves for the first stage holds at every stage, which Step B of the
-proof of `prop:wilson-local-complex` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) uses
-for the response to the fields `B_j` of the stages.
+an index above `h`, and `W_h^{∼3} \ W_h` lies in `Ω_h`.  So three statements which
+`Core/OldRegionCollar.lean` proves for the first stage in `W_h^{∼8}` hold at every stage in
+`W_h^{∼3}`: the layers have indices of at most `h` and are the layer `h` outside `W_h`
+(`sc_stageLocalSeq_zero_le`, `sc_stageLocalSeq_zero_eq`), and the centre of the block of a site lies
+in the next neighbourhood (`bc_stageLocalSeq_zero_mem_oldNbhd`).  For a stage `m > 0` the domain of
+the index `h + 1` may meet `W_h^{∼8}`, so that neither set of statements follows from the other, and
+the distances to the complement of `W_h^{∼7}` are those in the unit `a_{h+1}`.  The bonds of the
+layers near `W_h` and their number are treated for the first stage only.  Step B of the proof of
+`prop:wilson-local-complex` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) uses the general
+stages for the response to the fields `B_j`.
 
 ## Main statements
 
@@ -136,7 +142,11 @@ theorem three_mul_le_siteDist_of_notMem_oldNbhd {x y : Site C.size}
 /-- **The weighted distance at a stage out of a ball in `W_h^{∼3}`** (Core,
 `prop:wilson-local-complex`, Step B: "at the weighted distance of at least `½ L M R_{h+1}`"): if the
 sites within half the side `σ = M R_{h+1} L^{h+1}` of the cubes of `𝗋_{h+1}` of a site `x`, less
-one, lie in `W_h^{∼3}`, and `y` is not nearer to `x`, then `⅓ L M R_{h+1} ≤ d(x, y)`. -/
+one, lie in `W_h^{∼3}`, and `y` is not nearer to `x`, then `⅓ L M R_{h+1} ≤ d(x, y)`.
+
+The constant is `⅓` and not the `½` of the Core, as the side `σ` may be odd and `y` may be one step
+nearer than `½σ`: the ball which is known to lie in `W_h^{∼3}` has the radius `⌊(σ - 2)/2⌋`, which
+is less than `½σ` and at least `⅓σ`. -/
 theorem div_three_le_siteDist {x y : Site C.size}
     (hx : ∀ w, 2 * Blocks.dinf x w + 2 ≤
       C.M * C.R (P.oldOrder n + 1) * C.L ^ (P.oldOrder n + 1) → w ∈ ℓ.oldNbhd X (P.oldOrder n) 3)

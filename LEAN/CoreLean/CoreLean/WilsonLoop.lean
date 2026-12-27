@@ -2623,6 +2623,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Gradient.LinearIs
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Bound
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LocalExtrOfReal
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValueSum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral

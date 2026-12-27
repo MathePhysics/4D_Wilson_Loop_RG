@@ -148,7 +148,7 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
   {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
   (Z : ℓ.RealCentre P X 𝔫.cubeTest.hG) (m : ℕ)
 
-/-- **Complex data of the stage `m` near the data of the centre at zero fields** (Core,
+/-- **Complex data of the stage `m` near the data of the centre** (Core,
 `prop:wilson-local-complex`, Step 1): `W` is a move of the data of the centre `Z` by at most `β a_n`
 at every bond of the layers, and by at most `β a_i` at the bonds of the layer `i` which start in
 `W_h^{∼7}` or, for `i < n₀`, have an end in `Λ_X`. -/
@@ -212,7 +212,7 @@ theorem stageRows_sub_eq_zero {c : LBond (hX.stageLocalSeq hL 𝔫 m).toSeqDom}
   rw [h]
 
 omit [NeZero N] in
-/-- The rows of data near those of the centre at zero fields, seen from the old region. -/
+/-- The rows of data near those of the centre, seen from the old region. -/
 theorem HasSpacedStageRows.rowGrowthLE (h : hX.HasSpacedStageRows hL 𝔫 Z m W β) (hm : m ≤ P.depth)
     (hsn : β * C.spacing n ≤ 1 / 9) {δ : ℝ} (hδ : 0 ≤ δ)
     (hlog : 2 * Real.log C.L ≤ δ * ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ)) {x : Site C.size}

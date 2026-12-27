@@ -5,7 +5,7 @@ public import CoreLean.WilsonLoop.Core.OldRegionStageLayers
 public import CoreLean.WilsonLoop.Core.WilsonLocalComplexRows
 
 /-!
-# The rows of the first stage seen from the old region
+# The rows of a stage seen from the old region
 
 Step 1 of `prop:wilson-local-complex` gives the rows `b` of the data at complex averages against the
 real ones: at most `β a_i` at a bond of the layer `i < n₀` with an end in the box `Λ_X`, and `β a_n`
@@ -13,8 +13,9 @@ at every bond, up to a term `β₂`.  Seen from a site of the layer `j ≤ h` ne
 bonds count less than the near ones: with the factors `e^{δ d}` of the weighted distance the rows
 are at most `L³ β a_j + β₂` (Core, the display in Step 1).  The bonds at which only the second bound
 holds lie outside `W_{n₀-1}^{∼7}`, at the distance `RM (n₀ - j - 2)` by the layers and at the
-distance `3 L M R_{h+1}` from `W_h^{∼4}`; the first distance gives `L^{n₀-j}` and the second one
-`R_{n₀+1} = L^{N₀-1}`, together `a_n / a_j`.
+distance `3 M R_{h+1}` from `W_h^{∼4}` (`Label.IsSmallOld.three_mul_le_siteDist_of_notMem_oldNbhd`,
+at every stage); the first distance gives `L^{n₀-j}` and the second one `R_{n₀+1} = L^{N₀-1}`,
+together `a_n / a_j`.
 
 ## Main statements
 

@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.FreeActionStationary
 public import CoreLean.WilsonLoop.Core.LabelDataAverages
 public import CoreLean.WilsonLoop.Core.LabelDataOrders
 public import CoreLean.WilsonLoop.Core.LabelDataZeroCoordinates
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LocalExtrOfReal
 
 /-!
 # The action of the first configuration of the label is stationary in the coordinates of the stages
@@ -19,7 +20,7 @@ The first order is a holomorphic function of the data and vanishes at those with
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.exists_isLocalMin_action_realLabelConfig`: the minimum.
-* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_fderiv_action_pairLabelConfig_eq_zero`: the
+* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_hasFDerivAt_action_pairLabelConfig`: the
   first order at complex data.
 
 ## References
@@ -138,16 +139,6 @@ theorem SupportField.continuousAt_of_forall {m : ℕ} [NeZero m] {W : Finset (Si
     (h : ∀ b, ContinuousAt (fun p ↦ ((U p b : GLN) : Mat)) p₀) : ContinuousAt U p₀ :=
   continuousAt_pi.2 fun b ↦ Topology.IsInducing.subtypeVal.continuousAt_iff.2
     (Matrix.isEmbedding_units_val.continuousAt_iff.2 (h b))
-
-/-- A complex curve whose values near `0` are real, with a local minimum at `0`, has the derivative
-`0` there. -/
-theorem _root_.HasDerivAt.eq_zero_of_isLocalMin_ofReal {f : ℝ → ℂ} {g : ℝ → ℝ} {d : ℂ}
-    (hf : HasDerivAt f d 0) (hfg : f =ᶠ[𝓝 0] fun t ↦ (g t : ℂ)) (hg : IsLocalMin g 0) : d = 0 := by
-  have hf := hf.congr_of_eventuallyEq hfg.symm
-  refine Complex.ext (hg.hasDerivAt_eq_zero ?_)
-    (HasDerivAt.unique ?_ (hasDerivAt_const (0 : ℝ) (0 : ℝ)))
-  · simpa [Function.comp_def] using Complex.reCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) hf
-  · simpa [Function.comp_def] using Complex.imCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) hf
 
 variable {L : ℕ}
 
