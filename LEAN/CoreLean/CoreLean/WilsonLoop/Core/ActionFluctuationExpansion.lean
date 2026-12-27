@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ActionFluctuationMove
 public import CoreLean.WilsonLoop.Core.ActionFluctuationUnitForms
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.TaylorTwo
 
@@ -214,13 +215,16 @@ theorem exists_action_expMul_moveField_expansion [ConnectedSpace G.carrier] (hG 
   obtain ⟨hm, d, hd, hV⟩ := hK.exists_chartAt_stepBackground hSL hset hn hε₁a
     (hαε.trans hsa.le) (TransportRule.mean S hr hG)
   -- the minimiser, and the linear and the quadratic terms
+  have hs₅' : (1 + K.CJ) * (1 + 10 * K.B₅) * (K.Cpf * (max B₃ 0 * ε₁)) <
+      regAvgSmallConst G r S.L := by
+    rw [hSL]; exact (mul_le_mul_of_nonneg_left hs (by positivity)).trans_lt hs₅
   have hmin := eventually_action_expMul_eq_action_moveC hG D hn hr hset hLMc hε₁a hold ha₈ h𝓗
-    hm hV K.a₅_pos (by rw [hL]; exact (mul_le_mul_of_nonneg_left hs (by positivity)).trans_lt hs₁)
+    hm hV K.a₅_pos K.one_le_Cpf hB₅ hCJ
+    (by rw [hL]; exact (mul_le_mul_of_nonneg_left hs (by positivity)).trans_lt hs₁)
     ((mul_le_mul_of_nonneg_left hs (by positivity)).trans_lt hs₂)
     ((mul_le_mul_of_nonneg_left hs (mul_nonneg (by norm_num) (add_nonneg hB₅
       (mul_nonneg (Real.sqrt_nonneg _) (zero_le_one.trans K.one_le_Cpf))))).trans_lt hs₃)
-    ((mul_le_mul_of_nonneg_left hs (by positivity)).trans_lt hs₄)
-    (by rw [hSL]; exact (mul_le_mul_of_nonneg_left hs (by positivity)).trans_lt hs₅)
+    ((mul_le_mul_of_nonneg_left hs (by positivity)).trans_lt hs₄) hs₅'
   have hsT' : 2 * (max B₃ 0 * ε₁) ≤ meanTransportConst G r S.L := by
     rw [hSL]; linarith
   have hl (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG) :=

@@ -19,10 +19,10 @@ action of the moved configuration `e^{ia₀𝓗(B')}U_{n+1}` is expanded at the 
 
 with `𝖶 = ½ ⟨𝒜₁, Γ𝒜₁⟩ + 𝖵_π(𝒜₁ + H₁𝔟)` holomorphic and vanishing to the third order
 (`eq:action-fluctuation`, `eq:fluctuation-potential`).  This file proves the expansion at a chart
-of upstream (`RetainedUnit.ChartFacts`), and states the identification which carries it to the
-step: the moved configuration of the chart is the minimal configuration of the moved data.  The
-linear and the quadratic terms are those of the form of the unit lattice at the background
-(`Core/ActionFluctuationUnitForms.lean`).
+of upstream (`RetainedUnit.ChartFacts`); the identification which carries it to the step, that the
+moved configuration of the chart has the action of the minimal configuration of the moved data, is
+in `Core/ActionFluctuationMove.lean`.  The linear and the quadratic terms are those of the form of
+the unit lattice at the background (`Core/ActionFluctuationUnitForms.lean`).
 
 ## Main definitions
 
@@ -43,9 +43,6 @@ the layer `n`), `stepLayerForm_apply_of_notMem`, `stepLayerForm_apply_mem`, `ste
 * `CoreLean.RetainedUnit.ChartFacts.analyticAt_Wfun`,
   `CoreLean.RetainedUnit.ChartFacts.isBigO_Wfun`: `𝖶` is holomorphic and `O(‖𝔟‖³)`
   (`eq:fluctuation-potential`).
-* `CoreLean.WilsonLoop.DomainSeq.eventually_action_expMul_eq_action_moveC` (stated, not proved):
-  the moved configuration of a field of the moves has the action of the moved configuration of the
-  chart (`lem:nearby-critical`, `thm:minimiser`(ii)).
 
 ## Implementation notes
 
@@ -217,58 +214,6 @@ theorem stepChartRows_apply {m : ℕ} (hm : m ≤ D.toSeqDom.mM)
           (crd (reblockOf D.toSeqDom m hm) n c.val.val.2.1)
       else 0 :=
   constraintRowL_apply _ n _ c
-
-/-! ### The minimiser -/
-
-variable [CompactSpace G.carrier]
-
-/-- **The moved configuration of a field of the moves has the action of the moved configuration
-of the chart** (Core, `prop:action-fluctuation`, "The minimiser": `lem:nearby-critical` at the old
-sequence with `U₀ = U_{n+1}` and `α₀ = B₃ε₁`, and `thm:minimiser`(ii)): in the setting of a step of
-the order `n` with `L ≤ M_c` and `ε₁ ≤ a^v_1`, where `thm:minimiser` holds for the old sequence,
-let `𝓗` be a field of the moves at the background `U_{n+1}` of the mean rule
-(`IsStepMoveField`), and `d` a chart of the old sequence regarded with the block size `L^m` at
-`U_{n+1}` with the constant `α = max(B₃, 0) ε₁` of the base, with the conclusion of
-`lem:nearby-critical` for its numbers (`NearbyClause`).  If `s = C_pf α` satisfies the conditions
-of `lem:nearby-critical` strictly, and the constant `(1 + C_J)(1 + 10B₅) s` of the regularity of
-the critical configurations it gives is below `a^v_0` and the threshold `regAvgSmallConst` of the
-classes, then for real `B'` near `0`
-
-`A(e^{ia₀𝓗(B')}U_{n+1}) = A(e^{ia₀𝓗_d(𝔟)}U_{n+1})`,
-
-`𝔟 = a_n⁻¹ B'` the constraint field of the move (`stepChartRows`) and `𝓗_d` the critical solution
-of the chart (`retainedCriticalSolution`): both configurations are minimal for the moved data, up
-to a gauge transformation.  The action is read through its real part.  The constant `a₅` of the
-chart is positive, as the Core's constants are: `NearbyClause` assumes `n_b(𝔟) ≤ a₅` and is
-vacuous for `a₅ < 0`, and then nothing pins down the chart.  Upstream's
-`RetainedUnit.action_fluctuation` (with `step_min_at` and `row_moved`) carries out this argument
-with its own numbers. -/
-theorem eventually_action_expMul_eq_action_moveC [ConnectedSpace G.carrier] {r : ℝ}
-    (hr : G.IsLogRadius r) {a₀v a₁v B₃ ε₁ : ℝ} {Mc : ℕ} {V : Data G S}
-    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hε₁ : ε₁ ≤ a₁v)
-    (hold : MinimalOrbit hr (D.truncate n) Finset.univ hG a₀v a₁v B₃) {a₈ B₆ δ : ℝ}
-    {𝓗 : (Fin 4 × Site (S.cellNum n) → G.lieCSubmodule hG) → Form1 N S.size} (ha₈ : 0 < a₈)
-    (h𝓗 : D.IsStepMoveField hr hG a₀v a₁v n (by omega) V
-      (stepBackgroundField hr D Finset.univ hG (TransportRule.mean S hr hG) a₀v a₁v V) a₈ B₆ δ 𝓗)
-    {m : ℕ} (hm : m ≤ D.toSeqDom.mM) {Cpf a₄ B_H C₆ a₅ B₅ c₄ cb CJ : ℝ}
-    {d : RetainedCriticalSolutionData (S := oldSeq (reblockOf D.toSeqDom m hm) n) hG
-      ((D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V).cast D.size_eq_N0)
-      (Cpf * (max B₃ 0 * ε₁)) a₄ B_H C₆}
-    (hV : NearbyClause hG _ d (max B₃ 0 * ε₁) Cpf a₅ B₅ c₄ cb CJ) (ha₅ : 0 < a₅)
-    (hs₁ : (S.L : ℝ) * B₅ * (Cpf * (max B₃ 0 * ε₁)) < c₄)
-    (hs₂ : (1 + 10 * B₅) * (Cpf * (max B₃ 0 * ε₁)) < cb)
-    (hs₃ : 512 * (B₅ + Real.sqrt N * Cpf) * (Cpf * (max B₃ 0 * ε₁)) < 1)
-    (hs₄ : (1 + CJ) * (1 + 10 * B₅) * (Cpf * (max B₃ 0 * ε₁)) < a₀v)
-    (hs₅ : (1 + CJ) * (1 + 10 * B₅) * (Cpf * (max B₃ 0 * ε₁)) < regAvgSmallConst G r S.L) :
-    ∀ᶠ Y in 𝓝 0,
-      (CoreLean.action (CoreLean.expMul (S.spacing 0 : ℂ)
-          (𝓗 fun c ↦ LieSpace.toLieC hG (D.stepFineMove hG n hn Y c))
-          (D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V))).re =
-        (CoreLean.action (AverageHolo.moveC
-          ((D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V).cast D.size_eq_N0)
-          (aC (oldSeq (reblockOf D.toSeqDom m hm) n) •
-            retainedCriticalSolution d (D.stepChartRows hG hn hm Y)))).re := by
-  sorry
 
 end Rows
 
