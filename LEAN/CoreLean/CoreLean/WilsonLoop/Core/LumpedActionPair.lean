@@ -20,6 +20,8 @@ these data are found, with the bounds which `Core/OldRegionStageAction.lean` and
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_plaquetteActionOn_pairLabelConfig_zero_eq`:
+  at vanishing fields `B_j` the action is that of the last stage.
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_isLumpedPair`: the data in the directions
   `B'` and `B_j`.
 
@@ -119,6 +121,50 @@ section Pairs
 
 variable {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
 
+/-- **At vanishing fields of the stages the action of `c^{(0)}_X` is that of the last stage** (Core,
+`prop:wilson-local-complex`, Step 1 and Step B; `def:label-data`(iii)): there are `K_⋄ ≥ 1`,
+`c₀ > 0`, and for every `a > 0` with `2a ≤ c₀` a number `c_⋄ > 0`, chosen before the lattice, the
+label and the fields, with the following property.  Let `Z` be a real centre with vanishing fields
+`B_j` whose data are regular with the constant `2a` at every stage, and let the data `W` of the last
+stage be moves of those of `Z` by at most `y`, `K_⋄^N y ≤ c_⋄`.  Then for every weight the action of
+the configuration of the first stage at `W` and `B_j = 0` is that of the minimiser of the last stage
+at `W`. -/
+theorem HasSupportMovedMinimiser.exists_plaquetteActionOn_pairLabelConfig_zero_eq {eMc : ℕ}
+    (hS : HasSupportMovedMinimiser K hr hG Kd) (hMc : L * K.R₂ * K.M₁ ≤ L ^ eMc) :
+    ∃ Kc c₀ : ℝ, 1 ≤ Kc ∧ 0 < c₀ ∧ ∀ a : ℝ, 0 < a → 2 * a ≤ c₀ →
+      ∃ c : ℝ, 0 < c ∧ ∀ {C : CubeSystem} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G},
+      𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
+      ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+        {hX : ℓ.IsSmallOld P X} {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG},
+      hX.IsRegularCentre hL 𝔫 Kd (2 * a) Z → (Z.coord = fun _ _ ↦ 0) →
+      ∀ {y : ℝ}, 0 < y → Kc ^ P.depth * y ≤ c → ∀ {W : ComplexData N C.toScales},
+      (∀ i (hi : i ≤ C.k), G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 P.depth).layerBonds i hi)
+        (Z.data.toComplex i) y (W i)) →
+      ∀ w, plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w
+          (hX.pairLabelConfig hL 𝔫 Z W (fun _ _ ↦ 0) 0) =
+        plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w
+          (hX.pairMinimiser hL 𝔫 Z P.depth W) := by
+  obtain ⟨Kc, c₀, hKc, hc₀, H⟩ := hS.exists_pairLabelConfig_zero_eq_of_forall_lt hMc
+  refine ⟨Kc, c₀, hKc, hc₀, fun a ha hac ↦ ?_⟩
+  obtain ⟨c, hc, H⟩ := H a ha hac
+  refine ⟨c, hc, ?_⟩
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX Z hZ hZc y hy hyc W hW w
+  have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
+  have h0 : Label.StageCoordinates.toForms (ℓ := ℓ) (P := P) (X := X)
+      (hG := 𝔫.cubeTest.hG) (fun _ _ ↦ 0) = fun _ _ ↦ 0 :=
+    funext₂ fun _ _ ↦ map_zero (lieForm 𝔫.cubeTest.hG _)
+  have hZ0 : Z.coord.toForms = fun _ _ ↦ 0 := by rw [hZc, h0]
+  -- the action reads the configurations on `X` only
+  refine plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := 1) fun b hb ↦ ?_
+  have := H h𝔫 h𝔱 hZ (fun m hm ↦ by rw [hZ0, norm_zero]; exact hc₀.le) hy hyc hW
+    (B := fun _ _ ↦ 0) (fun k hk ↦ by rw [h0, hZ0, sub_zero, norm_zero]; exact hy.le) hdepth.le
+    (fun _ _ _ ↦ rfl) b hb
+  rw [h0, show hX.pairLabelConfig hL 𝔫 Z W (fun _ _ ↦ 0) P.depth =
+    hX.pairMinimiser hL 𝔫 Z P.depth (hX.pairLabelData hL 𝔫 Z W (fun _ _ ↦ 0) P.depth) from rfl,
+    hX.pairLabelData_of_not_lt hL 𝔫 Z (by omega)] at this
+  rw [this]
+  simp [Config.gauge]
+
 /-- **The lumped action in the directions `B'` and `B_j`** (Core, `prop:wilson-local-complex`, Step
 1 and Step B, (B1)): there are `C₁ ≥ 1` and `ϱ`, depending on the numbers `K` and `Kd` only, and for
 `M_c ≥ ϱ` and numbers of `prop:box-pair` there are `K_⋄ ≥ 1`, `c₀ > 0`, and for every `a > 0` with
@@ -175,7 +221,7 @@ theorem HasSupportMovedMinimiser.exists_isLumpedPair [ConnectedSpace G.carrier]
   obtain ⟨c₁, hc₁, hlast⟩ := hbox.exists_isMoveOn_of_isPairCentre hc₁₄ hC₂₄
   obtain ⟨Kc₁, c₂, hKc₁, hc₂, hstage⟩ := hstage hMc hϱ₁
   obtain ⟨Kc₂, c₃, hKc₂, hc₃, hrow⟩ := hrow hMc hϱ₂
-  obtain ⟨Kc₃, c₄, hKc₃, hc₄, hconf⟩ := hS.exists_pairLabelConfig_zero_eq_of_forall_lt hMc
+  obtain ⟨Kc₃, c₄, hKc₃, hc₄, hconf⟩ := hS.exists_plaquetteActionOn_pairLabelConfig_zero_eq hMc
   obtain ⟨Kc, hKc⟩ : ∃ Kc, Kc = max 32 (max Kc₁ (max Kc₂ Kc₃)) := ⟨_, rfl⟩
   have h32 : (32 : ℝ) ≤ Kc := hKc ▸ le_max_left _ _
   have hK₁ : Kc₁ ≤ Kc := hKc ▸ (le_max_left _ _).trans (le_max_right _ _)
@@ -249,9 +295,6 @@ theorem HasSupportMovedMinimiser.exists_isLumpedPair [ConnectedSpace G.carrier]
     plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := 1) fun b hb ↦ by
       rw [h b hb]
       simp [Config.gauge]
-  have h0 : Label.StageCoordinates.toForms (ℓ := ℓ) (P := P.toOperationParams) (X := X)
-      (hG := 𝔫.cubeTest.hG) (fun _ _ ↦ 0) = fun _ _ ↦ 0 :=
-    funext₂ fun _ _ ↦ map_zero (lieForm 𝔫.cubeTest.hG _)
   have hA0 : (0 : ℓ.ComplexStageCoordinates P.toOperationParams X hG).toForms = fun _ _ ↦ 0 :=
     funext₂ fun m hm ↦ Label.ComplexStageCoordinates.toForms_zero m hm
   have hrows := hrow h𝔫 h𝔱 hZ.isRegularCentre hZ.coord_eq hβ
@@ -264,26 +307,15 @@ theorem HasSupportMovedMinimiser.exists_isLumpedPair [ConnectedSpace G.carrier]
           (hX.pairLabelConfig hL 𝔫 Z (W B') A.toForms 0) := by
     rw [hW]
     rfl
-  have hZ0 : Z.coord.toForms = fun _ _ ↦ 0 := by rw [hZ.coord_eq, h0]
-  have hZn {c' : ℝ} (hc' : 0 ≤ c') (k hk) : ‖Z.coord.toForms k hk‖ ≤ c' := by
-    rw [hZ0, norm_zero]; exact hc'
   have hB0 : ‖(0 : hX.BoxCoordinates hL hG)‖ ≤ rd := by rw [norm_zero]; exact hrd.le
   -- at vanishing coordinates of the stages the configuration is that of the last stage
   have hbox (w) {B' : hX.BoxCoordinates hL hG} (hB' : ‖B'‖ ≤ rd) :
       hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V) F w (𝔠, (B', 0)) =
         plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) w
           (hX.pairMinimiser hL 𝔫 Z P.depth (W B')) := by
-    rw [hlump]
-    refine hact w fun b hb ↦ ?_
-    have := hconf h𝔫 h𝔱 hZ.isRegularCentre (hZn hc₄.le) hy₀
-      ((hpow hKc₃ hK₃ hy₀.le le_rfl).trans hsc₄) (hlastB hB') (B := fun _ _ ↦ 0)
-      (fun k hk ↦ by rw [h0, hZ0, sub_zero, norm_zero]; exact hy₀.le) hdepth.le
-      (fun _ _ _ ↦ rfl) b hb
-    rw [h0, show hX.pairLabelConfig hL 𝔫 Z (W B') (fun _ _ ↦ 0) P.depth =
-      hX.pairMinimiser hL 𝔫 Z P.depth (hX.pairLabelData hL 𝔫 Z (W B') (fun _ _ ↦ 0)
-        P.depth) from rfl,
-      hX.pairLabelData_of_not_lt hL 𝔫 Z (by omega)] at this
-    rw [hA0, this]
+    rw [hlump, hA0]
+    exact hconf h𝔫 h𝔱 hZ.isRegularCentre hZ.coord_eq hy₀
+      ((hpow hKc₃ hK₃ hy₀.le le_rfl).trans hsc₄) (hlastB hB') w
   have hdata : hX.realLabelData hL 𝔫 Z.data Z.coord P.depth = Z.data :=
     hX.realLabelData_of_not_lt hL 𝔫 (by omega)
   have hC₁ : 1 ≤ 6 * max C₂ C₃ := by linarith [le_max_left C₂ C₃]
