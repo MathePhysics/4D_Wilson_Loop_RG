@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.Module.Submodule.Invariant
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
@@ -10,7 +11,8 @@ itself, so does its inverse.  Here the inverse is `Ring.inverse f` in the ring o
 
 ## Main statements
 
-* `Module.End.ringInverse_apply_mem`.
+* `Module.End.ringInverse_apply_mem`, and `Module.End.mem_invtSubmodule_ringInverse` in the terms of
+  `Module.End.invtSubmodule`.
 -/
 
 @[expose] public section
@@ -31,5 +33,10 @@ theorem ringInverse_apply_mem {f : Module.End K V} (hf : IsUnit f) {p : Submodul
   obtain ⟨z, hz⟩ := LinearMap.surjective_of_injective hinj ⟨x, hx⟩
   rw [← show f z = x from congrArg Subtype.val hz, hinv]
   exact z.2
+
+/-- A finite-dimensional invariant subspace of an invertible endomorphism is one of its inverse. -/
+theorem mem_invtSubmodule_ringInverse {f : Module.End K V} (hf : IsUnit f) {p : Submodule K V}
+    [FiniteDimensional K p] (hp : p ∈ f.invtSubmodule) : p ∈ (Ring.inverse f).invtSubmodule :=
+  fun _ hx ↦ ringInverse_apply_mem hf hp hx
 
 end Module.End

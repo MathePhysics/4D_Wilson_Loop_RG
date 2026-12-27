@@ -2746,6 +2746,7 @@ public import CoreLean.WilsonLoop.Lattice.FieldVariation
 public import CoreLean.WilsonLoop.Lattice.FieldVariationGauge
 public import CoreLean.WilsonLoop.Lattice.ForestGaugeMove
 public import CoreLean.WilsonLoop.Lattice.ForestGaugeMoveGauge
+public import CoreLean.WilsonLoop.Lattice.Form1CutOff
 public import CoreLean.WilsonLoop.Lattice.Form1RestrictOnValues
 public import CoreLean.WilsonLoop.Lattice.Form1Single
 public import CoreLean.WilsonLoop.Lattice.Form1SupNorm
