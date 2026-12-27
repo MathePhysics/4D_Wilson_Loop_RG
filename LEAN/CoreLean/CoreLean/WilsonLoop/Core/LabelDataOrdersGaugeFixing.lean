@@ -14,8 +14,8 @@ public import CoreLean.WilsonLoop.Core.UnitGaugeFixingExpansion
 
 ## Main statements
 
-* `Label.IsSmallOld.norm_pairGaugeFixing_sub_le` bounds the change of one gauge-fixing term
-  with the fields of the component held fixed.
+* `Label.IsSmallOld.norm_complexGaugeFixing_pairLabelData_sub_le` bounds the change of one
+  gauge-fixing term with the fields of the component held fixed.
 
 ## Implementation notes
 
@@ -99,7 +99,7 @@ variable {z : Site (S.cellNum j)} {V : Config N (S.cellNum j)}
 
 /-- On a block close to the identity, every sufficiently small move stays in the open mean
 chart and its transports have norm at most four (Core `lem:moved-transports`). -/
-private theorem goodAt_norm_meanTrans_moveC_le [NeZero N]
+theorem goodAt_norm_meanTrans_moveC_le [NeZero N]
     (hV : ∀ b ∈ bondsIn (blockOf[S, hj, z]), ‖(V b.1 b.2 : Mat) - 1‖ ≤ blockTransportRadius S.L / 4)
     {B : Form1 N (S.cellNum j)} (hB : ‖B‖ ≤ blockTransportRadius S.L) :
     GoodAt (moveC V B) (S.blockCentre j hj z) ((S.L - 1) / 2) ∧
@@ -178,7 +178,7 @@ theorem analyticAt_complexGaugeFixing {P : Finset (S.cells (j + 1) hj).Idx}
 
 /-- A move by at most `δ` back to a field in the axial gauge costs order `δ²` in one
 summand of the gauge fixing (Core `cor:label-data-orders`(iii)). -/
-private theorem norm_aTerm_meanTrans_le
+theorem norm_aTerm_meanTrans_le
     (hV : ∀ b ∈ bondsIn (blockOf[S, hj, z]), ‖(V b.1 b.2 : Mat) - 1‖ ≤ blockTransportRadius S.L / 4)
     {B : Form1 N (S.cellNum j)} {δ : ℝ} (hB : ‖B‖ ≤ δ) (hδ : δ ≤ blockTransportRadius S.L / 256)
     (hax : GoodAt (moveC V B) (S.blockCentre j hj z) ((S.L - 1) / 2) →
@@ -241,6 +241,35 @@ private theorem trans_principal_eq {T : SeqDom} {U W : Config N (SequenceAverage
   group
   rfl
 
+private theorem cast_complexAverage {e R : ℕ} [NeZero R] {he : e ≤ S.mT}
+    (D : DomainSeq S e he R) (hj : j ≤ S.k) (U : Config N S.size) :
+    (S.complexAverage j hj U).cast (Scales.cellNum_eq_nn hj) =
+      averaged D.toSeqDom (U.cast D.size_eq_N0) j := by
+  funext μ x
+  rw [Config.cast_apply_eq, Scales.complexAverage, Site.cast_symm_cast]
+  rfl
+
+/-- In the axial gauge for the mean rule, the holomorphic average has trivial mean
+transports on blocks of the next domain (Core, `def:axial-gauge`, `cor:label-data-orders`(iii)).
+`MeanChains` gives the domains of the averages and transports required in that definition. -/
+theorem DomainSeq.IsAxialGauge.meanTrans_complexAverage_eq_one
+    [CompactSpace G.carrier] {e R : ℕ} [NeZero R] {he : e ≤ S.mT} {D : DomainSeq S e he R}
+    {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput} {F : GField G S.size}
+    (hax : D.IsAxialGauge (WilsonLoop.TransportRule.mean S hr hG) hr F)
+    (hF : D.MeanChains hr F) {z : Site (S.cellNum j)}
+    (hz : (S.cells (j + 1) hj).centre (CubeGrid.parent (S.cells j hj.le)
+      (S.cells _ hj) z) ∈ D.Ω (j + 1)) :
+    S.meanTrans hj (S.complexAverage j hj.le F.toConfig) z = 1 := by
+  have hx := ((D.isUnion_cells hj).centre_mem_iff_centre_parent_mem
+    (Scales.cells_side_dvd_cells hj.le hj (Nat.le_succ _)) z).2 hz
+  have hlt := (D.toDomSeq.mem_iff _ _).1 (D.mem_toDomSeq_Ω.2 hx)
+  have h := WilsonLoop.TransportRule.mean_chainStep_eq_transportFromParent D hr hG (hF _) hlt
+  rw [hax _ _ hlt, (S.cells j hj.le).cubeOf_centre z] at h
+  have hav : (S.complexAverage j hj.le F.toConfig).cast (D.cellNum_eq_nn hj.le) =
+      averaged D.toSeqDom (F.toConfig.cast D.size_eq_N0) j := cast_complexAverage D hj.le _
+  rw [D.meanTrans_eq_blockTransport_parent hj, hav]
+  exact h.symm
+
 /-- On a block of the next domain the average of the complex minimiser has the same
 transports as the centre (Core `cor:label-data-orders`(iii), by `lem:admissible-explicit`). -/
 theorem DomainSeq.IsComplexAxialMinimiserDefined.meanTrans_complexAverage_eq
@@ -267,12 +296,6 @@ theorem DomainSeq.IsComplexAxialMinimiserDefined.meanTrans_complexAverage_eq
   have hlt : j < p.val.1 := by
     rw [← D.sc_centre_of_levelPoint_mem_Δy p hj y hmem]
     exact (D.toDomSeq.mem_iff w _).1 (D.mem_toDomSeq_Ω.2 (mem_inter.1 hz).2)
-  have hav (U : Config N S.size) :
-      (S.complexAverage j hj.le U).cast (Scales.cellNum_eq_nn hj.le) =
-        averaged D.toSeqDom (U.cast D.size_eq_N0) j := by
-    funext μ x
-    rw [Config.cast_apply_eq, Scales.complexAverage, Site.cast_symm_cast]
-    rfl
   have hc : MeanTransportChartAt
       ((S.complexAverage j hj.le (D.complexAxialMinimiser hG W V₀ U₀ ρ B₆ V)).cast
         (Scales.cellNum_eq_nn hj.le))
@@ -283,8 +306,9 @@ theorem DomainSeq.IsComplexAxialMinimiserDefined.meanTrans_complexAverage_eq
   rw [Scales.meanTrans_congr hj heq, Scales.meanTrans, Scales.meanTrans,
     ← trans_cast (Scales.cellNum_eq_nn hj.le), ← trans_cast (Scales.cellNum_eq_nn hj.le)
       (S.complexAverage _ _ U₀.toConfig)]
-  rw [Scales.blockCentre_cast_eq_up hj, hav, DomainSeq.cast_complexAxialMinimiser] at hc ⊢
-  rw [hav]
+  rw [Scales.blockCentre_cast_eq_up hj, cast_complexAverage D,
+    DomainSeq.cast_complexAxialMinimiser] at hc ⊢
+  rw [cast_complexAverage D]
   exact trans_principal_eq hlt hmem hchart hc _
 
 end Axial
@@ -360,6 +384,20 @@ private theorem eqOnBlock_moveC_pairLabelData (hX : ℓ.IsSmallOld P X) (hL : 28
     unitProj_apply_of_forall_ne hne, Config.cast_apply_cast, Pi.neg_apply, Pi.neg_apply,
     Form1.cast_apply_eq, MeanTransports.expU_I_neg, inv_mul_cancel_left]
 
+omit [NeZero N] [CompactSpace G.carrier] in
+private theorem stageGaugeSite_mem (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
+    (𝔫 : StageNumbers C G) {hm : P.oldOrder n + m < n}
+    {z : Site (C.cellNum (P.oldOrder n + m))} (hz : z ∈ ℓ.stageGaugeSites P X _ hm) :
+    (C.cells _ (hm.trans_le ℓ.ord_le)).centre (CubeGrid.parent
+      (C.cells _ (hm.trans_le ℓ.ord_le).le) (C.cells _ (hm.trans_le ℓ.ord_le)) z) ∈
+      (C.pi n ℓ.ord_le).unionSites X ∩
+        (hX.stageLocalSeq hL 𝔫 (m + 1)).Ω (P.oldOrder n + m + 1) := by
+  have hD := (mem_inter.1 (mem_stageGaugePoints.1 (Scales.mem_offCentrePoints.1 hz).1)).1
+  rw [stageLocalSeq, DomainSeq.localisedSeq_Ω_of_le hm, hX.stageSeq_succ_Ω_eq_union hL m]
+  exact mem_inter.2 ⟨(mem_inter.1 hD).1, mem_inter.2 ⟨mem_union_right _ hD,
+    hX.stageDomain_subset_minimalDomain hL 𝔫.M₁_le 𝔫.eMc_add_two_le
+      (Nat.le_add_right _ _) hm hD⟩⟩
+
 private theorem norm_aTerm_pairLabelData_le {hm : P.oldOrder n + m < n}
     {W : ComplexData N C.toScales} {δ : ℝ} (hd : hX.IsLabelDataDefined hL 𝔫 Z W A)
     (hA : ‖A m hm‖ ≤ δ) (hδ : δ ≤ blockTransportRadius C.L / 256)
@@ -375,13 +413,40 @@ private theorem norm_aTerm_pairLabelData_le {hm : P.oldOrder n + m < n}
   refine Scales.norm_aTerm_meanTrans_le hu
     (B := -Form1.cast (ℓ.cellNum_eq_of_lt hm).symm (A m hm))
     (by rwa [norm_neg, Form1.norm_cast]) hδ fun hg ↦ ?_
-  refine Eq.trans ((hd.config (m + 1) hm).meanTrans_complexAverage_eq ?_
+  exact Eq.trans ((hd.config (m + 1) hm).meanTrans_complexAverage_eq
+    (hX.stageGaugeSite_mem hL 𝔫 hz)
     (hX.eqOnBlock_moveC_pairLabelData hL 𝔫 Z W A hz) hg) hax
-  have hD := (mem_inter.1 (mem_stageGaugePoints.1 (Scales.mem_offCentrePoints.1 hz).1)).1
-  rw [stageLocalSeq, DomainSeq.localisedSeq_Ω_of_le hm, hX.stageSeq_succ_Ω_eq_union hL m]
-  exact mem_inter.2 ⟨(mem_inter.1 hD).1, mem_inter.2 ⟨mem_union_right _ hD,
-    hX.stageDomain_subset_minimalDomain hL 𝔫.M₁_le 𝔫.eMc_add_two_le
-      (Nat.le_add_right _ _) hm hD⟩⟩
+
+/-- The two local conclusions needed at the real centre for `cor:label-data-orders`(iii).
+The first follows from the axial gauge of the mean rule. The second uses the plaquettes
+of `lem:label-data-real`(ii) together with that gauge. -/
+structure IsGaugeFixingCentre (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+    (Z : ℓ.RealCentre P X 𝔫.cubeTest.hG) (hm : P.oldOrder n + m < n) : Prop where
+  /-- The average of the next configuration has trivial mean transports. -/
+  meanTrans_eq_one : ∀ z ∈ ℓ.stageGaugeSites P X (P.oldOrder n + m) hm,
+      C.meanTrans (hm.trans_le ℓ.ord_le) (C.complexAverage (P.oldOrder n + m)
+        (hm.trans_le ℓ.ord_le).le (Z.field (m + 1)).toConfig) z = 1
+  /-- The data are close to the identity on internal block bonds. -/
+  norm_sub_one_le : ∀ z ∈ ℓ.stageGaugeSites P X (P.oldOrder n + m) hm,
+      ∀ d ∈ bondsIn (blockOf[C.toScales, hm.trans_le ℓ.ord_le, z]),
+      ‖((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex (P.oldOrder n + m) d.1 d.2 : Mat) -
+        1‖ ≤ blockTransportRadius C.L / 8
+
+omit [NeZero N] in
+/-- Construct the centre hypothesis from the axial gauge of the next stage for the mean rule
+and the bound on the current data (Core, proof of `cor:label-data-orders`(iii)). -/
+theorem IsGaugeFixingCentre.of_isAxialGauge {hm : P.oldOrder n + m < n}
+    (hax : (hX.stageLocalSeq hL 𝔫 (m + 1)).IsAxialGauge
+      (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG) 𝔫.cubeTest.hr (Z.field (m + 1)))
+    (hF : (hX.stageLocalSeq hL 𝔫 (m + 1)).MeanChains 𝔫.cubeTest.hr (Z.field (m + 1)))
+    (hZ : ∀ z ∈ ℓ.stageGaugeSites P X (P.oldOrder n + m) hm,
+      ∀ d ∈ bondsIn (blockOf[C.toScales, hm.trans_le ℓ.ord_le, z]),
+      ‖((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex (P.oldOrder n + m) d.1 d.2 : Mat) -
+        1‖ ≤ blockTransportRadius C.L / 8) :
+    hX.IsGaugeFixingCentre hL 𝔫 Z hm where
+  meanTrans_eq_one _ hz := hax.meanTrans_complexAverage_eq_one hF
+    (mem_inter.1 (hX.stageGaugeSite_mem hL 𝔫 hz)).2
+  norm_sub_one_le := hZ
 
 /-- **Core `cor:label-data-orders`(iii), the gauge fixing at one stage.** Vary the outer
 field on the ball of radius `r = r_⋄`, keeping the scaled forms `A_j = g_j B_j` fixed, with
@@ -390,17 +455,11 @@ field on the ball of radius `r = r_⋄`, keeping the scaled forms `A_j = g_j B_j
 the mean rule gives trivial axial transports of the reference field. Smallness on internal
 bonds uses the plaquettes of `lem:label-data-real`(ii) and the axial gauge.
 The bounds on the move `b` and on `δ` make "for small γ" explicit. -/
-theorem norm_pairGaugeFixing_sub_le
+theorem norm_complexGaugeFixing_pairLabelData_sub_le
     (hm : P.oldOrder n + m < n) {W : E → ComplexData N C.toScales}
     {r ρ δ b B₆ Cgm : ℝ} (hr : 0 < r) (hb : b ≤ blockTransportRadius C.L / 16)
     (hA : ‖A m hm‖ ≤ δ) (hδ : δ ≤ blockTransportRadius C.L / 256)
-    (hax : ∀ z ∈ ℓ.stageGaugeSites P X (P.oldOrder n + m) hm,
-      C.meanTrans (hm.trans_le ℓ.ord_le) (C.complexAverage (P.oldOrder n + m)
-        (hm.trans_le ℓ.ord_le).le (Z.field (m + 1)).toConfig) z = 1)
-    (hZ : ∀ z ∈ ℓ.stageGaugeSites P X (P.oldOrder n + m) hm,
-      ∀ d ∈ bondsIn (blockOf[C.toScales, hm.trans_le ℓ.ord_le, z]),
-      ‖((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex (P.oldOrder n + m) d.1 d.2 : Mat) -
-        1‖ ≤ blockTransportRadius C.L / 8)
+    (hZ : hX.IsGaugeFixingCentre hL 𝔫 Z hm)
     (hd : ∀ p ∈ ball 0 r, hX.IsLabelDataDefined hL 𝔫 Z (W p) A)
     (hmv : ∀ p ∈ ball 0 r, hX.IsMovedStage hL 𝔫 Z (W p) A B₆ Cgm m b)
     (han : ∀ p ∈ ball 0 r, ∀ d ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m)
@@ -428,7 +487,7 @@ theorem norm_pairGaugeFixing_sub_le
     have h := ((hmv p hp).isMoveOn j hj.le).norm_sub_one_le
       (by linarith [blockTransportRadius_le C.L])
       (hX.mem_layerBonds_of_mem_stageBlock hL 𝔫 hz hd).2 (G.unitary _ (Subtype.prop _))
-    exact h.trans (by linarith [hZ z hz d hd])
+    exact h.trans (by linarith [hZ.norm_sub_one_le z hz d hd])
   have hF : DifferentiableOn ℂ F (ball 0 r) := by
     intro p hp
     exact (Scales.analyticAt_complexGaugeFixing (U := U) (P := Pj) (hj := hj) (hu p hp)
@@ -437,7 +496,7 @@ theorem norm_pairGaugeFixing_sub_le
   have hM (p) (hp : p ∈ ball 0 r) :
       ‖F p‖ ≤ (C.L : ℝ) ^ 4 * #Pj * (2 * (8 / a) ^ 2 * δ ^ 2) := by
     refine (norm_sum_le_of_le _ (fun z hz ↦ norm_aTerm_pairLabelData_le (hd p hp) hA hδ hz
-      (hax z hz) (hu p hp z hz))).trans ?_
+      (hZ.meanTrans_eq_one z hz) (hu p hp z hz))).trans ?_
     rw [sum_const, nsmul_eq_mul, Scales.card_offCentrePoints, Nat.cast_mul]
     gcongr
     exact_mod_cast Nat.sub_le _ _

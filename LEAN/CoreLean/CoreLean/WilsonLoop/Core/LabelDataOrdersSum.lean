@@ -236,7 +236,7 @@ variable {hX hL 𝔫 Z B} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 /-- **Core `cor:label-data-orders`(iii), summed over the stages.** The terms in
 `def:left-behind`(K6) which vary with the outer field are the logarithm of the Jacobian
 and the negative gauge action. Here `B` denotes the real scaled coordinates `g_j B_j`.
-We assume the real centre bounds of `lem:label-data-real` at each stage and make the
+We assume the real centre bounds from `lem:label-data-real`(ii) at each stage and make the
 smallness conditions on `γ`, the moves and the cutoffs explicit. The family hypotheses
 come from `HasSupportMovedMinimiser.exists_labelData_complex_analytic`. -/
 theorem norm_sum_pairStage_sub_le
@@ -247,15 +247,7 @@ theorem norm_sum_pairStage_sub_le
       jacobianHoloRadius 𝔫.cubeTest.r C.L)
     (hA : ∀ m hm, ‖B.toForms m hm‖ ≤ s.δ' D (P.oldOrder n + m))
     (hδ : ∀ j, P.oldOrder n ≤ j → j < n → s.δ' D j ≤ blockTransportRadius C.L / 256)
-    (hax : ∀ m hm, ∀ z ∈ ℓ.stageGaugeSites P X (P.oldOrder n + m) hm,
-      C.meanTrans (hm.trans_le ℓ.ord_le) (C.complexAverage (P.oldOrder n + m)
-        (hm.trans_le ℓ.ord_le).le (Z.field (m + 1)).toConfig) z = 1)
-    (hZ : ∀ m hm, ∀ z ∈ ℓ.stageGaugeSites P X (P.oldOrder n + m) hm,
-      ∀ d ∈ bondsIn (C.blockPts (hm.trans_le ℓ.ord_le)
-        ((C.cells (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le).parent
-          (C.cells (P.oldOrder n + m + 1) (hm.trans_le ℓ.ord_le)) z)),
-      ‖((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex (P.oldOrder n + m) d.1 d.2 :
-        Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ blockTransportRadius C.L / 8)
+    (hZ : ∀ m (hm : P.oldOrder n + m < n), hX.IsGaugeFixingCentre hL 𝔫 Z hm)
     (ht : ∀ m hm, ∀ c ∈ ℓ.stageCoarseBonds P X (P.oldOrder n + m) hm,
       IsRealNearTrivial C.L G (((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex
         (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm)) c (unitNearRadius 𝔫.cubeTest.r C.L))
@@ -294,8 +286,8 @@ theorem norm_sum_pairStage_sub_le
     refine (norm_sub_le ..).trans ((add_le_add
       (norm_logFluctJacobianAt_sub_le hm (hj m m.2) (ht m hm) (hmv m m.2) (han m hm)
         hR hu hρ (B m hm))
-      (norm_pairGaugeFixing_sub_le hm hR (hb m m.2) (hA m hm) (hδ _ hlo hm)
-        (hax m hm) (hZ m hm) hd (hmv m m.2) (han m hm) hu hρ)).trans ?_)
+      (norm_complexGaugeFixing_pairLabelData_sub_le hm hR (hb m m.2) (hA m hm) (hδ _ hlo hm)
+        (hZ m hm) hd (hmv m m.2) (han m hm) hu hρ)).trans ?_)
     exact stage_change_le (by positivity) (by positivity) ((norm_nonneg _).trans hu) hR
       (by unfold V; exact_mod_cast hp) (by unfold V; exact_mod_cast hq) hscale
   · rw [sum_const, nsmul_eq_mul, card_univ, Fintype.card_fin]
