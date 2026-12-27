@@ -794,8 +794,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.IsSmallOld.pairLabelData_apply_of_mem
   have _ := @Label.IsSmallOld.pairLabelData_apply_of_mem_layerBonds
   have _ := @Label.IsSmallOld.exists_pairLabelData_eq
-  -- lem:label-data-background, from the data of the last stage: at the fields of a term the
-  -- recursion gives the data and the configurations of the stages
+  -- lem:label-data-background at a term, from the last stage to all data and configurations
   have _ := @MinimiserConstants.IsStageFieldConstant.realLabelData_eqOnLayers
   have _ := @MinimiserConstants.IsStageFieldConstant.realLabelConfig_eq
   -- the lemma, wherever the field `B'` is defined, and `B'` in the gauge of the box
@@ -809,7 +808,11 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- lem:label-data-complex, with lem:label-data-real(i) for its real centre: the data and the
   -- configurations of the label at a complex pair near a real one; and their holomorphy
   have _ := @HasSupportMovedMinimiser.exists_labelData_complex_of_isRealFields
+  have _ := @Label.IsSmallOld.exists_isRegularCentre  -- real centre for lem:label-data-complex
   have _ := @HasSupportMovedMinimiser.exists_labelData_complex_analytic.{0}
+  have _ := @Label.IsSmallOld.isNearRealFields_and_analyticAt
+  have _ := @Label.IsSmallOld.IsMovedStage.norm_plaquetteActionOn_sub_le -- cor:label-data-orders(i)
+  have _ := @Label.IsSmallOld.norm_quadraticTail_sub_zero_le  -- cor:label-data-orders(ii)
   -- the gauge of the boxes, reached in all components by a transformation which does not change the
   -- factors `Π^Θ_X` nor `U_n`, and moves the background of the term (prop:chain-regular, proof)
   have _ := @MinimiserConstants.IsStageFieldConstant.exists_gauge_boxes
