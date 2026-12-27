@@ -851,6 +851,8 @@ theorem coreAttachments : True := by
   have _ := @CubeTestParams.BoxLandauProperty.re_plaquetteActionOn_mem_Icc
   -- Claim A of step (5b): the action has no first order at the background of the box
   have _ := @HasSupportMovedMinimiser.exists_fderiv_action_boxFieldRows_eq_zero
+  -- the first order of the action at a base, with the decay of lem:two-minimisers(ii)
+  have _ := @MinimiserConstants.TwoMinimisersComparison.norm_fderiv_plaquetteActionOn_le_card
   trivial
 
 end CoreLean.WilsonLoop
