@@ -23,6 +23,8 @@ hypotheses which remain are the inequalities between the numbers, the data in th
   of the proof of `prop:chain-regular`.
 * `CoreLean.WilsonLoop.Label.RChoice.IsNewFieldAtBoxes`: the field `V_n` after the operation, with
   the fields `V^r_Λ` and `V₀` of the boxes.
+* `CoreLean.WilsonLoop.Label.RChoice.IsChainDataRegular`: the four sets of data `V''`, `𝖵^c`, `𝖵^Λ`
+  and `𝖵^n` are regular with one constant.
 
 ## Main statements
 
@@ -30,7 +32,7 @@ hypotheses which remain are the inequalities between the numbers, the data in th
   together, with `a_⋆` and `α₁` small against the numbers of `thm:minimiser`, and the errors of the
   boxes small against `a_⋆`.
 * `CoreLean.WilsonLoop.Label.RChoice.exists_chainHyp_chainOldData`: (H1)–(H3) for data in the gauge
-  of the boxes.
+  of the boxes, and the four sets of data are regular with `2a_⋆`.
 * `CoreLean.WilsonLoop.Label.RChoice.exists_chainInvariantHyp_chainOldData`: for the data of the
   term itself, those of (H1)–(H3) which do not see the gauge, and the others in the gauge of the
   boxes, as `Label.RChoice.exists_chainConfig_gauge_eq` asks for them.
@@ -220,6 +222,22 @@ theorem IsNewFieldAtBoxes.gauge {𝔫 : StageNumbers C G}
 
 end NewField
 
+/-- **The four sets of data of the chain are regular with the constant `a`** (Core,
+`prop:chain-regular`: "the data `V''`, `𝖵^c`, `𝖵^Λ`, and `𝖵^n` are regular with the constant
+`2a_⋆`"), at data `V''`, `W₀`, `V_Λ` and a field `V_n` after the operation. -/
+structure IsChainDataRegular {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
+    {ρ : ℓ.RChoice} (hρ : ρ.TreatsSmallOld P) (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L)
+    (V W₀ : Data G C.toScales) (VΛ Vn : GField G (C.cellNum n)) (a : ℝ) : Prop where
+  /-- `V''` is regular with `a` for the old sequence on `W⁺` (`lem:term-data`). -/
+  old : IsRegularData 𝔟.hr (hρ.chainOldSeq hL) ℓ.supportPlus V a
+  /-- `𝖵^c` is regular with `a` for the cut sequence on `W⁺`. -/
+  cut : IsRegularData 𝔟.hr cutSeq[hρ, hL, 𝔟] ℓ.supportPlus (ℓ.chainCutData P ρ.treated V W₀) a
+  /-- `𝖵^Λ` is regular with `a` for the new sequence on `W⁺ ∪ 𝒵`. -/
+  box : IsRegularData 𝔟.hr (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated)
+    (ℓ.chainBoxData P ρ.treated V VΛ) a
+  /-- `𝖵^n` is regular with `a` for the new sequence on `W⁺ ∪ 𝒵`. -/
+  new : IsRegularData 𝔟.hr (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated) (ρ.newData V Vn) a
+
 open MinimiserConstants
 
 /-- **`prop:chain-regular`: the hypotheses (H1)–(H3) of the chain at the data of a term, in the
@@ -230,7 +248,8 @@ with the following property.  Let the numbers of the stages be those of `thm:min
 label be in the gauge of the boxes, with `V''` and the data `D_h` regular with `2a_⋆`
 (`IsInGaugeOfBoxes`; `lem:term-data`, `prop:box-background`(i), `prop:box-pair`), and let `V_n` be a
 field after the operation, with the background `V^r_Λ` and the reference data `V₀` of the boxes
-(`IsNewFieldAtBoxes`).  Then the hypotheses of the chain hold at `V''`. -/
+(`IsNewFieldAtBoxes`).  Then the four sets of data are regular with `2a_⋆`
+(`IsChainDataRegular`), and the hypotheses of the chain hold at `V''`. -/
 theorem exists_chainHyp_chainOldData {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) :
     ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
       {P : ROperationParams} {ρ : ℓ.RChoice} (hρ : ρ.TreatsSmallOld P.toOperationParams)
@@ -248,8 +267,10 @@ theorem exists_chainHyp_chainOldData {r : ℝ} (hr : G.IsLogRadius r) (hG : G.Li
         {V W₀ : Data G C.toScales} {VΛ Vn : GField G (C.cellNum n)},
       IsInGaugeOfBoxes hρ hL 𝔫 R s B₃ ϑ η εb α z Vt V (2 * P.aStar) →
       ρ.IsNewFieldAtBoxes (P := P) 𝔫 R s z Vt V W₀ VΛ Vn t →
-      ρ.ChainHyp 𝔫.toBoundaryParams hL hρ K' Kd K ε₁ α₀ α₁
-        (ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V) W₀ VΛ Vn := by
+      IsChainDataRegular hρ 𝔫.toBoundaryParams hL
+          (ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V) W₀ VΛ Vn (2 * P.aStar) ∧
+        ρ.ChainHyp 𝔫.toBoundaryParams hL hρ K' Kd K ε₁ α₀ α₁
+          (ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V) W₀ VΛ Vn := by
   obtain ⟨Cs, hCs, cs, hcs, Hout⟩ := exists_outerField_bounds hr hG
   refine ⟨Cs, hCs, cs, hcs, ?_⟩
   intro C n ℓ P ρ hρ hL 𝔫 h𝔫r K' Kd K eMc c₀ Cu a₂ ϑ η t ε₁ α₀ α₁ hS hM hCu hN R s B₃ εb α z Vt V
@@ -288,7 +309,7 @@ theorem exists_chainHyp_chainOldData {r : ℝ} (hr : G.IsLogRadius r) (hG : G.Li
   obtain ⟨hB₁, hB₁'⟩ := Hout hρ (𝔟 := 𝔫.toBoundaryParams) h𝔫r hL hM hK hS.eq_ofRetained_mean
     (Kd := Kd) ha hN.two_mul_aStar_le_a₁v hN.B₃_mul_aStar_le (hε₅.trans hCd) hbox
       (hnear.mono (by linarith))
-  exact {
+  exact ⟨⟨H.isRegularData, hcut, hbox, hnew⟩, {
     newField_eq := HV.newField_eq
     isOfMinimiser := hM
     ε₁_pos := hε₁
@@ -303,7 +324,7 @@ theorem exists_chainHyp_chainOldData {r : ℝ} (hr : G.IsLogRadius r) (hG : G.Li
     isRegularData_cut := hcut.mono hε₂
     chainCutMember_mem := regularFields_mono hN.mul_le_α₀ (hCu rfl 𝔫.cubeTest.heMc
       𝔫.toBoundaryParams hM.eq_cubeTestParams hρ hL ha₂ hN.two_mul_aStar_le_a₂ hcut)
-    isSmall := hM.M₁_eq ▸ hN.isSmall }
+    isSmall := hM.M₁_eq ▸ hN.isSmall }⟩
 
 /-- **`prop:chain-regular` at the fields of the term** (Core).  The proposition is stated at the
 fields of the term and proved "in the gauge of `def:box-fluctuation`(iv)".  In the setting of
@@ -313,9 +334,10 @@ that the data `V^v` are in the gauge of the boxes
 
 * at the data `V''` of the term the hypotheses on `U_n`, `U_{n,Λ}` and `B_1` hold
   (`ChainInvariantHyp`): they do not see `v` (`chainInvariantHyp_gauge_iff`);
-* at `V''^v` those on `U_{1,2}` hold (`ChainCutHyp`), and `α₀`, `α₁` are small.
+* at `V''^v` those on `U_{1,2}` hold (`ChainCutHyp`), and `α₀`, `α₁` are small;
+* the four sets of data formed at `V''^v` are regular with `2a_⋆` (`IsChainDataRegular`).
 
-They are the hypotheses of `exists_chainConfig_gauge_eq` on the data of the term. -/
+The first two are the hypotheses of `exists_chainConfig_gauge_eq` on the data of the term. -/
 theorem exists_chainInvariantHyp_chainOldData {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) :
     ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
       {P : ROperationParams} {ρ : ℓ.RChoice} (hρ : ρ.TreatsSmallOld P.toOperationParams)
@@ -336,14 +358,18 @@ theorem exists_chainInvariantHyp_chainOldData {r : ℝ} (hr : G.IsLogRadius r) (
           (ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V) W₀ VΛ Vn ∧
         ChainCutHyp hρ 𝔫.toBoundaryParams hL ε₁ α₀
           ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v) W₀ ∧
-        K.IsSmall C.L (C.L ^ 𝔫.toBoundaryParams.eMc) 𝔫.toBoundaryParams.M₁ α₀ α₁ := by
+        K.IsSmall C.L (C.L ^ 𝔫.toBoundaryParams.eMc) 𝔫.toBoundaryParams.M₁ α₀ α₁ ∧
+        IsChainDataRegular hρ 𝔫.toBoundaryParams hL
+          ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v) W₀ VΛ Vn
+          (2 * P.aStar) := by
   obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_chainHyp_chainOldData hr hG
   refine ⟨Cs, hCs, cs, hcs, ?_⟩
   intro C n ℓ P ρ hρ hL 𝔫 h𝔫r K' Kd K eMc c₀ Cu a₂ ϑ η t ε₁ α₀ α₁ hS hM hCu hN R s B₃ εb α z Vt V
     W₀ VΛ Vn v hv hbox HV
-  have h := H hρ hL h𝔫r hS hM hCu hN hbox (HV.gauge v hv)
-  rw [chainOldData_gauge] at h
-  exact ⟨(chainInvariantHyp_gauge_iff hv).1 h.toChainInvariantHyp, h.toChainCutHyp, h.isSmall⟩
+  obtain ⟨hreg, h⟩ := H hρ hL h𝔫r hS hM hCu hN hbox (HV.gauge v hv)
+  rw [chainOldData_gauge] at hreg h
+  exact ⟨(chainInvariantHyp_gauge_iff hv).1 h.toChainInvariantHyp, h.toChainCutHyp, h.isSmall,
+    hreg⟩
 
 /-- **The hypotheses of `lem:third-link-identity` at the data of a term** (Core,
 `prop:chain-regular`, `def:successive-sequences`(ii), `thm:minimiser`(i)), but for the bound `α₁`,

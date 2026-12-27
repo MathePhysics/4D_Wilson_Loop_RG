@@ -245,6 +245,8 @@ the data `V` of the label, the block field `Vt`, centres `z` of the boxes, a gau
 * The sources of the chain which do not see `v` have the constant `ε₁`, at every field `V_n` after
   the operation (`IsOperationField`).
 * The source of `U_{1,2}`, formed at `V''^v`, has the constants `ε₁` and `α₀`.
+* The four sets of data formed at `V''^v` are regular with `a`, at every field `V_n` after the
+  operation.  In the Core `a = 2a_⋆`.
 
 The bound `α₁` of (H3) is not part of it: it is the statement on the third link. -/
 structure IsChainRegularTerm (K' : MinimiserConstants G 𝔫.cubeTest.r C.L)
@@ -269,6 +271,11 @@ structure IsChainRegularTerm (K' : MinimiserConstants G 𝔫.cubeTest.r C.L)
   /-- The source of `U_{1,2}`. -/
   chainCutHyp : ChainCutHyp hρ 𝔫.toBoundaryParams hL ε₁ α₀
     ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v) W₀
+  /-- The data `V''`, `𝖵^c`, `𝖵^Λ` and `𝖵^n`. -/
+  isChainDataRegular : ∀ Vn : GField G (C.cellNum n), ρ.IsOperationField (P := P) 𝔫 R s V Vn →
+    IsChainDataRegular hρ 𝔫.toBoundaryParams hL
+      ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v) W₀
+      (ρ.boxesBackground 𝔫 R s P Vt) Vn a
 
 /-- **`prop:chain-regular` at the fields of a term** (Core): `exists_chainInvariantHyp_chainOldData`
 with the reference data of the boxes and for every field after the operation, whose bound is
@@ -311,7 +318,8 @@ theorem exists_isChainRegularTerm {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieIn
     isRegularData := hreg
     isNewFieldAtBoxes := hnew
     chainInvariantHyp := fun Vn hVn ↦ (H' (hnew Vn hVn)).1
-    chainCutHyp := (H' (isNewFieldAtBoxes_glueBoxes hρ hW₀ hN.t_nonneg)).2.1 }⟩
+    chainCutHyp := (H' (isNewFieldAtBoxes_glueBoxes hρ hW₀ hN.t_nonneg)).2.1
+    isChainDataRegular := fun Vn hVn ↦ (H' (hnew Vn hVn)).2.2.2 }⟩
 
 end RChoice
 

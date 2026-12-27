@@ -270,7 +270,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {ρ : ℓ.RChoic
 `prop:chain-identities`): the part of `ChainHyp` which does not depend on the gauge of the boxes
 (`chainInvariantHyp_gauge_iff`, in `Core/ChainRegularGauge.lean`).  At the fields of the operation
 (H1) and (H2) are conclusions of `prop:chain-regular` (its proof, "The four sets of data" and "The
-fields"), and are hypotheses here. -/
+fields"; `exists_chainInvariantHyp_chainOldData`), and are hypotheses here. -/
 structure ChainInvariantHyp (hρ : ρ.TreatsSmallOld P) (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L)
     (K' : MinimiserConstants G 𝔟.r C.L) (Kd : BackgroundFieldNumbers) (ε₁ : ℝ)
     (V W₀ : Data G C.toScales) (VΛ Vn : GField G (C.cellNum n)) : Prop where

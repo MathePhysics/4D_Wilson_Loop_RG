@@ -62,9 +62,10 @@ variable {L : ℕ} {PC : ParameterConstants L}
 its label, all isometries `R` of the boxes and every field at which the integrand of `τ_{t,𝒳}` does
 not vanish, there are centres `z` of the boxes, a gauge transformation `v` into the gauge of the
 boxes and reference data `W₀`, with which the statements of the proposition hold
-(`Label.RChoice.IsChainRegularTerm`): `V''` and the data of the label are regular with `2a_⋆`, and
-`ε₁ = α₀ = C₀a_⋆`.  The bounds of the boxes are `Cϑ ε_{n+1}` (`prop:box-pair`), and `Cp ε_{n+1}`,
-`Cα ε_{n+1}`, `B₃ Cp ε_{n+1}` (`prop:box-background`(i)). -/
+(`Label.RChoice.IsChainRegularTerm`): the data of the label and the data `V''`, `𝖵^c`, `𝖵^Λ`, `𝖵^n`
+of the chain are regular with `2a_⋆`, and `ε₁ = α₀ = C₀a_⋆`.  The bounds of the boxes are
+`Cϑ ε_{n+1}` (`prop:box-pair`), and `Cp ε_{n+1}`, `Cα ε_{n+1}`, `B₃ Cp ε_{n+1}`
+(`prop:box-background`(i)). -/
 def HasChainRegularTerms (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
     (Kd : BackgroundFieldNumbers) (B₃ Cϑ Cp Cα C₀ : ℝ) : Prop :=
   ∀ (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ), S.tube.IsHistory S.K S.k x → ∀ {n : ℕ} (hn : n < S.k),
