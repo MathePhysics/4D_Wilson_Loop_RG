@@ -198,6 +198,7 @@ public import CoreLean.WilsonLoop.Core.BondStencilVertices
 public import CoreLean.WilsonLoop.Core.BondVariation
 public import CoreLean.WilsonLoop.Core.BondsIn
 public import CoreLean.WilsonLoop.Core.BondsInEmpty
+public import CoreLean.WilsonLoop.Core.BondsMeetingSets
 public import CoreLean.WilsonLoop.Core.BoundaryBondDerivative
 public import CoreLean.WilsonLoop.Core.BoundaryBondDiffeo
 public import CoreLean.WilsonLoop.Core.BoundaryBonds

@@ -174,8 +174,9 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData ù
   -- the field of the first stage is the datum of the label; the averages of the last stage off the
   -- box are the field `V_{n+1}` on the slab.
   have _ := @Label.IsSmallOld.stageCoarseBonds_inter_stageFineBonds_succ
-  have _ := @Label.IsSmallOld.stageFineBonds_oldOrder_subset
+  have _ := @Label.IsSmallOld.stageFineBonds_oldOrder_subset_bondsMeeting_Œ©
   have _ := @Label.IsSmallOld.slabBonds_eq
+  have _ := @Label.IsSmallOld.slabBonds_subset_stageCoarseBonds
   -- The density `J(W, g_j B_j) g_j^{d #D*_j}` of `eq:stage-jacobian` in the coordinates `B_j`: the
   -- change of variables formula of Mathlib on a set where the map is injective and differentiable.
   have _ := @MeasureTheory.Measure.isChangeOfVariables_of_hasFDerivWithinAt.{0}

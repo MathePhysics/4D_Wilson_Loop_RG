@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BondsMeetingSets
 public import CoreLean.WilsonLoop.Core.ComponentHaarBonds
 public import CoreLean.WilsonLoop.Core.SeparatedLabels
 public import CoreLean.WilsonLoop.Core.StageData
@@ -19,6 +20,8 @@ keeps away from the region `Z_h ∩ X` in which such a relic region lies.
 
 ## Main statements
 
+* `Label.IsSmallOld.notMem_relicBondsAt_of_mem_bondsMeeting`: a bond of a scale `j > h` which meets
+  `X` meets no relic region of the scale `j`.
 * `Label.IsSmallOld.mem_componentHaarBonds_of_mem_stageFineBonds`: a bond of `𝖻(D_j)` with an end
   in `Ω_j` is a Haar distributed bond of `X`.
 
@@ -38,27 +41,47 @@ namespace WilsonLoop
 
 open Blocks Cubes CubeGrid
 
-/-- **A bond which meets two sets has an end in the first within the length `L^j` of the
-second**: its two ends are at most `L^j` apart (`Scales.centre_mem_siteNbhd_of_mem_bondsMeeting`).
-Its home is next to that lemma (`Core/StepRegionDistance.lean`); it is here to spare the many
-dependents of that file a rebuild. -/
-theorem Scales.exists_mem_siteNbhd_of_mem_bondsMeeting {S : Scales} {j : ℕ} {hj : j ≤ S.k}
-    {A B : Finset (Site S.size)} {b : Fin 4 × Site (S.cellNum j)}
-    (hA : b ∈ S.bondsMeeting j hj A) (hB : b ∈ S.bondsMeeting j hj B) :
-    ∃ x ∈ A, x ∈ siteNbhd B (S.L ^ j) := by
-  rcases Scales.mem_bondsMeeting.1 hA with h | h
-  · exact ⟨_, h, Scales.centre_mem_siteNbhd_of_mem_bondsMeeting hB (Sym2.mem_mk_left _ _)⟩
-  · exact ⟨_, h, Scales.centre_mem_siteNbhd_of_mem_bondsMeeting hB (Sym2.mem_mk_right _ _)⟩
-
 namespace Label.IsSmallOld
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
   {X : Finset (C.pi n ℓ.ord_le).Idx}
 
+/-- **A relic region which a bond from a part `S` of a small and old component `X` meets lies in
+`X`**, within the length `a_j` of a point of `S`, `j` the scale of the bond and of the region
+(`relic_subset_unionSites_of_mem_siteNbhd`). -/
+theorem exists_relic_of_mem_relicBondsAt (hX : ℓ.IsSmallOld P X) {S : Finset (Site C.size)}
+    (hS : S ⊆ (C.pi n ℓ.ord_le).unionSites X) {j : ℕ} {hj : j ≤ C.k}
+    {b : Fin 4 × Site (C.cellNum j)} (hbS : b ∈ C.bondsMeeting j hj S)
+    (hb : b ∈ ℓ.relicBondsAt j hj) :
+    ∃ r ∈ ℓ.relics, r.1 = j ∧ r.2 ⊆ (C.pi n ℓ.ord_le).unionSites X ∧
+      ∃ x ∈ S, x ∈ siteNbhd r.2 (C.L ^ r.1) := by
+  obtain ⟨r, hr, hrj, hbr⟩ := mem_relicBondsAt.1 hb
+  obtain ⟨x, hxS, hxr⟩ := Scales.exists_mem_siteNbhd_of_mem_bondsMeeting hbS hbr
+  rw [← hrj] at hxr
+  exact ⟨r, hr, hrj, hX.relic_subset_unionSites_of_mem_siteNbhd hr hxr (hS hxS), x, hxS, hxr⟩
+
+/-- **A bond of a scale `j > h` which meets a small and old component `X` meets no relic region of
+the scale `j`**, in a label with isolated relic regions: such a region lies in `X`
+(`exists_relic_of_mem_relicBondsAt`), so its scale is at most `h`
+(`relic_scale_le_oldOrder`).
+
+In the Core a relic region `(Y, j)` is a component of `Z_j` other than `X`, which the freeness of
+`X` keeps away from it (the paragraphs after `def:label`, `def:treated-components`(iv)); the
+structure `Label` does not carry that invariant.  Here `Label.IsolatedRelics` takes its place; the
+labels of a run have it (`Density.isSpaced_label_stepOpt`). -/
+theorem notMem_relicBondsAt_of_mem_bondsMeeting (hX : ℓ.IsSmallOld P X)
+    (hℓ : ℓ.IsolatedRelics) {j : ℕ} {hj : j ≤ C.k} (hhj : P.oldOrder n < j)
+    {b : Fin 4 × Site (C.cellNum j)}
+    (hb : b ∈ C.bondsMeeting j hj ((C.pi n ℓ.ord_le).unionSites X)) :
+    b ∉ ℓ.relicBondsAt j hj := fun hr ↦ by
+  obtain ⟨r, hr, hrj, hrX, -⟩ := hX.exists_relic_of_mem_relicBondsAt Subset.rfl hb hr
+  have := hX.relic_scale_le_oldOrder hℓ hr hrX
+  omega
+
 /-- **A bond of `𝖻(D_j)` meets no relic region of the scale `j`** of a label with isolated relic
-regions: such a region lies in `X`, so its scale is at most `h`.  Below `h` the domain `D_j` is
-empty, and at the scale `h` it lies outside `Z''_{h+1} ⊇ W_h^{∼1}`, beyond the reach of a bond from
-`Z_h ∩ X`.
+regions.  For `j > h` this is `notMem_relicBondsAt_of_mem_bondsMeeting`.  Below `h` the domain `D_j`
+is empty, and at the scale `h` it lies outside `Z''_{h+1} ⊇ W_h^{∼1}`, beyond the reach of a bond
+from `Z_h ∩ X`, in which a relic region of the scale `h` in `X` lies.
 
 In the Core the relic regions in `X` are excluded by `def:treated-components`(iv), which keeps the
 relic regions of the scales `j ≥ h` out of `X`.  Here that condition is replaced by
@@ -68,21 +91,22 @@ theorem notMem_relicBondsAt_of_mem_stageFineBonds (hX : ℓ.IsSmallOld P X)
     (hℓ : ℓ.IsolatedRelics) {j : ℕ} (hj : j < n) {b : Fin 4 × Site (C.cellNum j)}
     (hb : b ∈ ℓ.stageFineBonds P X j hj) :
     b ∉ ℓ.relicBondsAt j (hj.le.trans ℓ.ord_le) := by
-  intro hr
-  obtain ⟨r, hr, hrj, hbr⟩ := mem_relicBondsAt.1 hr
-  obtain ⟨x, hxD, hxr⟩ :=
-    Scales.exists_mem_siteNbhd_of_mem_bondsMeeting (mem_sdiff.1 hb).1 hbr
-  rw [← hrj] at hxr
+  rcases lt_or_ge (P.oldOrder n) j with hhj | hjh
+  · exact hX.notMem_relicBondsAt_of_mem_bondsMeeting hℓ hhj
+      (Scales.bondsMeeting_mono inter_subset_left (mem_sdiff.1 hb).1)
+  intro hb'
+  obtain ⟨r, hr, rfl, hrX, x, hxD, hxr⟩ :=
+    hX.exists_relic_of_mem_relicBondsAt inter_subset_left (mem_sdiff.1 hb).1 hb'
+  have hxW := hX.siteNbhd_relic_subset_oldNbhd hr hrX hjh hxr
   obtain ⟨hxX, hxΩ⟩ := mem_inter.1 hxD
-  have hrX := hX.relic_subset_unionSites_of_mem_siteNbhd hr hxr hxX
-  have hrh := hX.relic_scale_le_oldOrder hℓ hr hrX
-  have hxW := hX.siteNbhd_relic_subset_oldNbhd hr hrX hrh hxr
   obtain ⟨hxΩ'', hxΩ⟩ := mem_sdiff.1 hxΩ
-  rcases (hrj ▸ hrh).lt_or_eq with hjh | rfl
+  rcases hjh.lt_or_eq with hjh | heq
   · rw [reducedΩ_of_le_oldOrder (by omega)] at hxΩ''
     exact hxΩ hxΩ''
-  · exact (mem_reducedΩ_iff_of_mem_unionSites (by omega) hxX).1 hxΩ''
-      (hX.oldNbhd_one_subset_reducedRegion_succ le_rfl hX.isActive.oldOrder_lt_baseOrder.le hxW)
+  · rw [heq] at hxΩ''
+    exact (mem_reducedΩ_iff_of_mem_unionSites (by omega) hxX).1 hxΩ''
+      (hX.oldNbhd_one_subset_reducedRegion_succ le_rfl hX.isActive.oldOrder_lt_baseOrder.le
+        (heq ▸ hxW))
 
 /-- **A bond of `𝖻(D_j)` with an end in `Ω_j` is a Haar distributed bond of `X`** (Core,
 `def:preparatory-tests`, `def:successive-sequences`(ii), `lem:stage-coordinates`(iii)), for a label
