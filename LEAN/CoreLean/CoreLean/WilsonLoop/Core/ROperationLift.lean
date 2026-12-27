@@ -125,6 +125,14 @@ theorem newData_self_of_mem (h : (μ, y) ∈ C.bondsMeeting n ℓ.ord_le ρ.regi
     ρ.newData V Vn n μ y = Vn μ y := by
   rw [newData, Data.piecewise_apply_of_mem ℓ.ord_le (by simpa using h), Function.update_self]
 
+/-- On the bonds of `T^{(n)}` in a treated component, the new data are the field `V_n`. -/
+theorem newData_self_of_mem_bondsWithin {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.treated)
+    {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)) :
+    ρ.newData V Vn n b.1 b.2 = Vn b.1 b.2 :=
+  newData_self_of_mem (Scales.mem_bondsMeeting.2
+    (.inl (unionSites_subset_region ρ hX (Scales.mem_bondsWithin.1 hb).1)))
+
 /-- On the bonds of `T^{(n)}` with no end in `𝒵`, the new data are the old ones. -/
 @[simp]
 theorem newData_self_of_notMem (h : (μ, y) ∉ C.bondsMeeting n ℓ.ord_le ρ.region) :

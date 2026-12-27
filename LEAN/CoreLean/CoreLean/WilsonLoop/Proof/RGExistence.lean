@@ -175,13 +175,7 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- most `δ₂` (`PreCouplingConstants.eventually_hasPlaquetteHistories`).
   obtain ⟨δe, hδe, hHc⟩ := ZeroCouplingSetting.exists_eventually_of_orbitRegime_exists_mem
     (s := Set.Ioi (0 : ℝ) ×ˢ Set.univ) (Q := fun r hr K (δe : ℝ × ℕ) ↦ ∀ eMc ≥ δe.2,
-      ∃ aCirc : ℝ, 0 < aCirc ∧ ∀ Q, K.IsStepConstants hr G.lieInput_of_compactSpace eMc Q →
-        Q.O.δ₂ ≤ δe.1 → ∃ Hc : HistoryPlaquetteConstants, Hc.aCirc = aCirc ∧
-          ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q →
-            ∀ M₀ aStar : ℝ, 0 < aStar → aStar ≤ aCirc →
-              C.EventuallyForallTubeSettings fun _ S ↦ ∀ 𝔇 : RunData S.cubeSystem G,
-                S.IsRunData 𝔇 → 𝔇.HasPreCouplingNumbers K eMc Q.O →
-                  𝔇.c.HasOperationNumbers M₀ aStar → S.HasPlaquetteHistories 𝔇 Hc)
+      K.HasPlaquetteHistoryNumbers hr G.lieInput_of_compactSpace eMc δe.1)
     ⟨(1, 0), Set.mk_mem_prod (Set.mem_Ioi.2 one_pos) trivial⟩ fun _ hr ↦
       (PreCouplingConstants.eventually_hasPlaquetteHistories hr G.lieInput_of_compactSpace
         hL₂₈).mono fun _ ⟨δ, hδ, hK⟩ ↦

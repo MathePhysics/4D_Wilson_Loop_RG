@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.WilsonTailTerm
 public import CoreLean.WilsonLoop.Proof.ChainBackgroundPlaquettes
+public import CoreLean.WilsonLoop.Proof.HistoryDensityIsDensity
 public import CoreLean.WilsonLoop.Proof.OperationTestNumbers
 public import CoreLean.WilsonLoop.Proof.WilsonPartRuns
 
@@ -65,21 +66,20 @@ namespace CoreLean.WilsonLoop
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {L : ℕ}
 
+/-- If the constants of the densities are those of a system of parameters `P`, so are the numbers of
+their stages at its couplings, at every order `n ≤ k` (Core, `def:parameters`). -/
+theorem DensityConstants.IsSystemConstants.hasSystemNumbers {P : ParameterSystem}
+    {c : DensityConstants P.toCubeSystem G} {a : AdmissibleConstants} {ĝ : ℕ → ℝ}
+    (h : c.IsSystemConstants P a ĝ) {n : ℕ} (hn : n ≤ P.k) :
+    (c.stageNumbers P.coupling).HasSystemNumbers n where
+  κs_eq := h.κs_eq
+  g_eq _ _ := rfl
+  ε_eq i hi := h.ε_eq i (hi.trans hn)
+  ϑ_eq i hi := h.ϑ_eq i (hi.trans hn)
+
 namespace ParameterConstants.TubeSetting
 
 variable {PC : ParameterConstants L}
-
-omit [NeZero N] in
-/-- The numbers of the stages of run data of a tube are those of the system of parameters of the
-tube, at every history (Core, `def:parameters`). -/
-theorem IsRunData.hasSystemNumbers [NeZero N] {S : PC.TubeSetting} {𝔇 : RunData S.cubeSystem G}
-    (hR : S.IsRunData 𝔇) (x : ℕ → ℝ) (n : ℕ) :
-    StageNumbers.HasSystemNumbers (S := S.parameterSystem x)
-      (𝔇.c.stageNumbers (S.parameterSystem x).coupling) n where
-  κs_eq := hR.κs_eq
-  g_eq _ _ := rfl
-  ε_eq i _ := hR.ε_eq i
-  ϑ_eq i _ := hR.ϑ_eq i
 
 /-- **The hypotheses of `lem:wilson-tail` along a run** (Core, `lem:component-hypotheses`(ii)): at
 every history `x` of the tube and every order `n < k`, for every term `t` of `F_{n+1} T ϱ^h_n`,
@@ -116,8 +116,9 @@ following property.  Let run data have the numbers of the chain with a factor `C
 (`HasChainNumbers`), the bound `C₁a_⋆` of the third link (`HasThirdLinkBounds`), where
 `2B₃ ≤ C₀ ≤ C₁`, and the hypotheses of `prop:history-regular`(ii) with the numbers `Hc`
 (`HasPlaquetteHistories`), and let `lem:operation-tests` hold for their numbers and couplings.  Let
-`L² K_b ε̄_j ≤ a_⋆` and `Cp ε_n ≤ 2a_⋆` at every order.  Then the hypotheses of the lemma hold at
-the terms of the run.
+the smallness of the box measures be `s = c₉M^{-10}` (`prop:free-data`), let `κ_s ≤ ¼β` (the Core's
+condition of `prop:preparatory-tests`), and let `L² K_b ε̄_j ≤ a_⋆` and `Cp ε_n ≤ 2a_⋆` at every
+order.  Then the hypotheses of the lemma hold at the terms of the run.
 
 The test function `χ_n(Ω'_n)` of the new label does not vanish at the new data by the tests of the
 term (`CoreTerm.labelTest_newData_ne_zero`). -/
@@ -177,9 +178,9 @@ theorem exists_hasWilsonTailTerms {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
   · -- the data of the label are regular with `2a_⋆`, by `lem:operation-tests`
     refine (hO (n + 1) hn).isRegularData_labelSeqOn (S := S.parameterSystem x) (ĝ := S.ref)
       (S.isAdmissible_parameterSystem hx) rfl ((S.tube.ref_le_gamma _).trans hγ)
-      (hR.hasSystemNumbers x _) (hop.hasCoreNumbers.op_β_eq _) ?_ rfl (hR.depth_eq _)
-      (fun i _ ↦ congrFun (hR.δ'_eq _) i) hPN.isStageFieldConstant hnum (hs ▸ h.isGaugeOfBoxes) hX
-      ?_ ?_ hW
+      ((hR.isSystemConstants x).hasSystemNumbers hn) (hop.hasCoreNumbers.op_β_eq _) ?_ rfl
+      (hR.depth_eq _) (fun i _ ↦ congrFun (hR.δ'_eq _) i) hPN.isStageFieldConstant hnum
+      (hs ▸ h.isGaugeOfBoxes) hX ?_ ?_ hW
     · exact hκ.trans_eq (by rw [hop.hasCoreNumbers.op_β_eq])
     · exact hs ▸ CoreTerm.operationGaugeProduct_ne_zero_of_operationGaugeFactor_ne_zero (hρ X hX)
         (CoreTerm.operationGaugeFactor_ne_zero_of_rDecompositionWeight_ne_zero _ _ 𝔇.hL _ hX
@@ -192,21 +193,6 @@ theorem exists_hasWilsonTailTerms {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
   · exact (mul_div_cancel₀ _ (pow_pos hL 2).ne').le
 
 end ParameterConstants.TubeSetting
-
-/-- **There are numbers `Hc` of `prop:history-regular`(ii)** (Core, `sec:constants`), at the numbers
-`K` of `thm:minimiser` and the block size `M_c = L^{eMc}`: there is `a_∘ > 0`, such that for all
-numbers `Q` of a step with the rate `Q.O.δ₂ ≤ δ₂` there are numbers `Hc` with the hypotheses of the
-part (ii) at the runs of the construction, for every `a_⋆ ≤ a_∘` and then for small couplings.  This
-is the conclusion of `PreCouplingConstants.eventually_hasPlaquetteHistories` at one `eMc`. -/
-def MinimiserConstants.HasPlaquetteHistoryNumbers {r : ℝ} (K : MinimiserConstants G r L)
-    (hr : G.IsLogRadius r) (hG : G.LieInput) (eMc : ℕ) (δ₂ : ℝ) : Prop :=
-  ∃ aCirc : ℝ, 0 < aCirc ∧ ∀ Q, K.IsStepConstants hr hG eMc Q → Q.O.δ₂ ≤ δ₂ →
-    ∃ Hc : HistoryPlaquetteConstants, Hc.aCirc = aCirc ∧
-      ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q →
-        ∀ M₀ aStar : ℝ, 0 < aStar → aStar ≤ aCirc →
-          C.EventuallyForallTubeSettings fun _ S ↦ ∀ 𝔇 : RunData S.cubeSystem G,
-            S.IsRunData 𝔇 → 𝔇.HasPreCouplingNumbers K eMc Q.O →
-              𝔇.c.HasOperationNumbers M₀ aStar → S.HasPlaquetteHistories 𝔇 Hc
 
 namespace PreCouplingConstants
 
@@ -331,8 +317,9 @@ def HasWilsonTailRuns (b : K.BoxConstants hr hG eMc) (C : PreCouplingConstants L
 * a bound `a_∘ > 0` of `a_⋆`
 
 with the following property.  Let `Q` be numbers of a step with the rate `Q.O.δ₂ ≤ δ₂`, and let `C`
-be constants chosen before `γ` which fit `Q`, with `p₀ > 0`, `κ_s ≤ ¼β` and `M ≥ Mmin`.  Then for
-`0 < a_⋆ ≤ a_∘` there are run data as in `HasWilsonTailRuns` for all small `γ`. -/
+be constants chosen before `γ` which fit `Q`, with `p₀ > 0`, `κ_s ≤ ¼β` (the Core's condition of
+`prop:preparatory-tests`) and `M ≥ Mmin`.  Then for `0 < a_⋆ ≤ a_∘` there are run data as in
+`HasWilsonTailRuns` for all small `γ`, with the smallness `s = c₉M^{-10}` of the box measures. -/
 def IsWilsonTailThreshold (b : K.BoxConstants hr hG eMc) (δ₂ : ℝ) (Mmin : ℕ) : Prop :=
   ∃ (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers) (C₂₄ C₀ C₁ : ℝ),
     1 ≤ C₂₄ ∧ 2 * K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧ ∃ aCirc > 0,
@@ -346,7 +333,9 @@ end MinimiserConstants.BoxConstants
 /-- **Run data of the construction exist with the hypotheses of `lem:wilson-tail` at their terms**
 ([WL] `def:construction`, `app:constants`; Core, `lem:component-hypotheses`(ii), `lem:wilson-part`,
 `sec:constants`), at the settings `P` of the construction (`wlRegime`), with no other hypothesis on
-the numbers than the order in which they are chosen (`IsWilsonTailThreshold`).  There are functions
+the numbers than the order in which they are chosen, `κ_s ≤ ¼β` (the Core's condition of
+`prop:preparatory-tests`) and `p₀ > 0` (`IsWilsonTailThreshold`); the smallness of the box measures
+is `s = c₉M^{-10}`.  There are functions
 `f` and `δ > 0` of the log radius and of the numbers of `thm:minimiser`, and a function `Mmin` of
 these, of the block size `M_c` and of the numbers `b` of the box, such that for every
 `M_c = L^{eMc}` with `eMc ≥ f` there are numbers of the box, and for all of them `Mmin` is a bound
@@ -432,8 +421,10 @@ theorem ZeroCouplingSetting.exists_eventually_isWilsonTailThreshold (G : GaugeGr
 construction there are a block size `M_c`, numbers `Q` of a step, numbers `b` of the box and of the
 chain, and a bound `a_∘ > 0` of `a_⋆`, and then constants `C` chosen before `γ` with all the
 properties of `ZeroCouplingSetting.eventually_exists_fitsStepConstants`, among them the block size
-`M = L^e` of `P`, such that for `0 < a_⋆ ≤ a_∘` and all small `γ` there are run data of the
-construction at whose terms `lem:wilson-part` and the hypotheses of `lem:wilson-tail` hold
+`M = L^e` of `P` and `κ_s = β/30 ≤ ¼β` (the Core's condition of `prop:preparatory-tests`), such that
+for `0 < a_⋆ ≤ a_∘` and all small `γ` there are run data of the construction, with the smallness
+`s = c₉M^{-10}` of the box measures, at whose terms `lem:wilson-part` and the hypotheses of
+`lem:wilson-tail` hold
 (`MinimiserConstants.BoxConstants.HasWilsonTailRuns`). -/
 theorem ZeroCouplingSetting.eventually_exists_hasWilsonTailRuns (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ) :

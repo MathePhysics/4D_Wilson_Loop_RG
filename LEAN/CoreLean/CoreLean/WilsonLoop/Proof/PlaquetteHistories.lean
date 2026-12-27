@@ -20,6 +20,9 @@ the numbers chosen before `γ` in the order of the Core's quantifiers.
 * `ParameterConstants.TubeSetting.HasPlaquetteHistories`: a run has the hypotheses of the part
   (ii) with given numbers `Hc`.
 
+* `MinimiserConstants.HasPlaquetteHistoryNumbers`: at a block size `M_c` there are such numbers for
+  the runs of the construction, for small `γ`.
+
 ## Main statements
 
 * `ParameterConstants.TubeSetting.HasPlaquetteHistories.historyLayerPlaquettes`: the backgrounds
@@ -75,6 +78,21 @@ theorem HasPlaquetteHistories.historyLayerPlaquettes {S : PC.TubeSetting}
 
 end ParameterConstants.TubeSetting
 
+/-- **There are numbers `Hc` of `prop:history-regular`(ii)** (Core, `sec:constants`), at the numbers
+`K` of `thm:minimiser` and the block size `M_c = L^{eMc}`: there is `a_∘ > 0`, such that for all
+numbers `Q` of a step with the rate `Q.O.δ₂ ≤ δ₂` there are numbers `Hc` with the hypotheses of the
+part (ii) at the runs of the construction, for every `a_⋆ ≤ a_∘` and then for small couplings
+(`PreCouplingConstants.eventually_hasPlaquetteHistories`). -/
+def MinimiserConstants.HasPlaquetteHistoryNumbers {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L)
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (eMc : ℕ) (δ₂ : ℝ) : Prop :=
+  ∃ aCirc : ℝ, 0 < aCirc ∧ ∀ Q, K.IsStepConstants hr hG eMc Q → Q.O.δ₂ ≤ δ₂ →
+    ∃ Hc : HistoryPlaquetteConstants, Hc.aCirc = aCirc ∧
+      ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q →
+        ∀ M₀ aStar : ℝ, 0 < aStar → aStar ≤ aCirc →
+          C.EventuallyForallTubeSettings fun _ S ↦ ∀ 𝔇 : RunData S.cubeSystem G,
+            S.IsRunData 𝔇 → 𝔇.HasPreCouplingNumbers K eMc Q.O →
+              𝔇.c.HasOperationNumbers M₀ aStar → S.HasPlaquetteHistories 𝔇 Hc
+
 open MinimiserConstants ParameterConstants.TubeSetting in
 /-- **The runs of the construction have the hypotheses of `prop:history-regular`(ii) for small `γ`**
 (Core `prop:history-regular`(ii); [WL] `app:constants`, stages 3 and 6), in the order of the Core's
@@ -100,14 +118,8 @@ choice: it chooses `δ₂` as a function of the numbers `K`
 `ZeroCouplingSetting.eventually_exists_fitsStepConstants` (`exists_isWLConstruction_of_window`). -/
 theorem PreCouplingConstants.eventually_hasPlaquetteHistories [ConnectedSpace G.carrier] {r : ℝ}
     (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
-    ∀ᶠ K in orbitRegime L hr hG, ∃ δ₂ : ℝ, 0 < δ₂ ∧ ∀ᶠ eMc in Filter.atTop, ∃ aCirc : ℝ,
-      0 < aCirc ∧ ∀ Q, K.IsStepConstants hr hG eMc Q → Q.O.δ₂ ≤ δ₂ →
-        ∃ Hc : HistoryPlaquetteConstants, Hc.aCirc = aCirc ∧
-          ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q →
-            ∀ M₀ aStar : ℝ, 0 < aStar → aStar ≤ aCirc →
-              C.EventuallyForallTubeSettings fun _ S ↦ ∀ 𝔇 : RunData S.cubeSystem G,
-                S.IsRunData 𝔇 → 𝔇.HasPreCouplingNumbers K eMc Q.O →
-                  𝔇.c.HasOperationNumbers M₀ aStar → S.HasPlaquetteHistories 𝔇 Hc := by
+    ∀ᶠ K in orbitRegime L hr hG, ∃ δ₂ : ℝ, 0 < δ₂ ∧ ∀ᶠ eMc in Filter.atTop,
+      K.HasPlaquetteHistoryNumbers hr hG eMc δ₂ := by
   filter_upwards [MinimiserConstants.eventually_exists_isHistoryPlaquetteConstants hr hG hL]
     with K hK
   obtain ⟨δ₂, hδ₂, hK⟩ := hK
