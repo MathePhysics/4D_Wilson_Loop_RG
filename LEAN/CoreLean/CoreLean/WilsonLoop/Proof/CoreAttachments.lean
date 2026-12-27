@@ -809,10 +809,11 @@ theorem coreAttachments : True := by
   have _ := @Label.AreSmallOld.exists_areBodyFrames
   have _ := @Label.AreSmallOld.AgreeOnBody.refl
   -- the decay of the functions with parameters, summed (prop:parameter-field(v), (vii))
-  have _ := @DomainSeq.yNorm_paramCubeField_le
   have _ := @DomainSeq.yNorm_paramCubeSourceField_le
   -- the hypotheses of `wilsonPartOf_congr` hold together at the trivial pair (lem:wilson-part)
   have _ := @Label.AreSmallOld.exists_isBodyDefined_areBodyFrames
+  -- the first field of the chain near the boundary of its domain (lem:boundary-field-first)
+  have _ := @Label.AreSmallOld.unit_firstField_le
   trivial
 
 end CoreLean.WilsonLoop
