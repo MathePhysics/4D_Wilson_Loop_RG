@@ -306,6 +306,19 @@ theorem expDecay_nonneg (r : ℝ) (d : ℕ∞) : 0 ≤ expDecay r d := by
 @[simp]
 theorem expDecay_top (r : ℝ) : expDecay r ⊤ = 0 := by simp [expDecay]
 
+@[simp]
+theorem expDecay_natCast (r : ℝ) (m : ℕ) : expDecay r m = Real.exp (-(r * m)) := by
+  simp [expDecay]
+
+/-- The decay `e^{-r d}` does not increase with the distance, for a rate `r ≥ 0`. -/
+theorem expDecay_anti {r : ℝ} (hr : 0 ≤ r) : Antitone (expDecay r) := fun d d' h ↦ by
+  rcases eq_or_ne d' ⊤ with rfl | hd'
+  · simpa using expDecay_nonneg r d
+  have hd : d ≠ ⊤ := ne_top_of_le_ne_top hd' h
+  simp only [expDecay, hd, hd', ↓reduceIte]
+  exact Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_left
+    (Nat.cast_le.2 (ENat.toNat_le_toNat h hd')) hr))
+
 -- TODO(move): `setDist` belongs in `Core/LinfDist.lean` next to `infDinf`, with its API
 -- (`setDist_comm`, `le_setDist_iff`, a bridge to `DistGE`); it is here to spare the rebuild of
 -- the modules which import that file.

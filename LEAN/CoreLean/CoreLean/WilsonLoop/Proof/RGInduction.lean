@@ -276,7 +276,13 @@ theorem exists_eventually_hasStoppingTermEstimates_of_hasDensities (G : GaugeGro
   -- input of the bound of the leading words on `ℓ₀`, `StoppingTerms.LeadingWordBound`.
   have _ := @LatticeBox.norm_character_hol_sub_one_le
   have _ := @Ensemble.norm_castObservable_sub_observable_averagePow_le -- cor:background-stopping
-  have _ := @DressedLoopForm.IsDressed.tsum_cross_le_crossTotal_runBounds.{0} -- lem:cross-total
+  -- lem:cross-total, under the conditions `ν_× a_{K'}/M ≥ 1`, `ν a_{K'}/(2 u_⋆ M) ≥ 1` on the scale
+  -- of the stopping step, which hold for `γ_q` small; `A^×(𝒞)` at the least distance `a_{K'}`
+  have _ := @DressedLoopForm.IsDressed.tsum_cross_le_crossTotal_runBounds_of_one_le_scale.{0}
+  have _ := @ParameterConstants.TubeSetting.exists_one_le_mul_pow_stoppingIndex_sub
+  have _ := @ParameterConstants.TubeSetting.crossTotal_le_of_one_le
+  -- lem:cross-total for a dressed loop of the class with bounds of the form of eq:cross-bound
+  have _ := @DressedLoopForm.IsDressed.tsum_cross_le_of_crossBound_le.{0}
   -- Item 7: the history volumes and the attached weights of the components are defined from the
   -- labels of the terms, and `1 ≤ ω_A(X) ≤ e^{C_w P(X)}` follows from `C_{A,n} ≤ C_w L⁴ (M R_n)⁴`
   -- (eq:attached-weight, the end of the proof of lem:term-bound), so that `TermBound` keeps only
