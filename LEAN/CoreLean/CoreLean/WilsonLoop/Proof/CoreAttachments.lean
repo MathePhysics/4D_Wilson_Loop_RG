@@ -872,6 +872,11 @@ theorem coreAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_isMovedConfig_freeConfig
   have _ := @HasSupportMovedMinimiser.exists_isMovedConfig_fullConfig
   have _ := @HasSupportMovedMinimiser.exists_isMovedConfig_boxConfig
+  -- lem:wilson-configurations for these and for `c^{(0)}_X[𝐔]`: at one pair against the centres,
+  -- and at two pairs with the same gauge field
+  have _ := @HasSupportMovedMinimiser.exists_isWilsonCentreAt
+  have _ := @HasSupportMovedMinimiser.exists_hasWilsonMoves
+  have _ := @Label.AreSmallOld.HasWilsonMoves.isLayerMove
   -- the configurations of the stages at zero coordinates are the minimiser of the last stage
   have _ := @HasSupportMovedMinimiser.exists_pairLabelConfig_zero_eq
   -- the data of the stages at the averages `e^{i𝔠}V` against those at `V`
