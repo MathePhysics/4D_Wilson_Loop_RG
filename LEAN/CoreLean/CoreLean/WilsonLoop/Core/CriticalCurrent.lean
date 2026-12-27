@@ -38,7 +38,8 @@ For `W = 𝕋` the current `J_W(U)` is the current `J(U)`.
   is the current `J(U)`; on the torus everywhere (`DomainSeq.supportCurrent_univ`).
 * `CoreLean.WilsonLoop.exists_criticalCurrentBound`: the lemma on every set `W` with upstream's
   collar (in particular on a support, `DomainSeq.Support.supportCollar`, and on the torus,
-  `supportCollar_univ`), at the inner bonds of `W`, in the form of `CriticalCurrentBound`.
+  `DomainSeq.supportCollar_univ` in `Core/TorusProblemBridge.lean`), at the inner bonds of `W`, in
+  the form of `CriticalCurrentBound`.
 * `CoreLean.WilsonLoop.CriticalCurrentBound.mem_regularFields`: a stationary field with plaquettes
   at most `ε_p (a₀/a_j)²` lies in `𝔘_W(max(1, C_J) ε_p)`.
 
@@ -149,14 +150,6 @@ theorem CriticalCurrentBound.mem_regularFields (h : CriticalCurrentBound D W hG 
     fun j hj b hb hbj ↦ ((h.mono le_rfl (le_max_right 1 C)) U hU εp hεp hεc hP j hj b hb hbj)⟩
 
 end Bound
-
-/-- **The torus has upstream's collar**, for every sequence of domains. -/
-theorem DomainSeq.supportCollar_univ {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
-    (D : DomainSeq S e he R) :
-    SupportCollar D.toSeqDom
-      (Site.cast D.size_eq_N0 '' ((Finset.univ : Finset (Site S.size)) : Set (Site S.size))) := by
-  rw [Finset.coe_univ, Site.image_cast_univ]
-  exact fun _ _ _ _ ↦ Set.mem_univ _
 
 /-! ### The current of the plaquettes of `W` -/
 
