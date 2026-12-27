@@ -799,6 +799,7 @@ public import CoreLean.WilsonLoop.Core.GaugeDefectForm
 public import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation
 public import CoreLean.WilsonLoop.Core.GaugeFixingAnalytic
 public import CoreLean.WilsonLoop.Core.GaugeFixingBridge
+public import CoreLean.WilsonLoop.Core.GaugeFixingContinuity
 public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
 public import CoreLean.WilsonLoop.Core.GaugeInvariantHessianOne
 public import CoreLean.WilsonLoop.Core.GaugeNumbers
@@ -1944,6 +1945,7 @@ public import CoreLean.WilsonLoop.Core.StepTermMonotone
 public import CoreLean.WilsonLoop.Core.StepTermSum
 public import CoreLean.WilsonLoop.Core.StepTermTests
 public import CoreLean.WilsonLoop.Core.StepTests
+public import CoreLean.WilsonLoop.Core.StepTestsMeanDomain
 public import CoreLean.WilsonLoop.Core.StepTestsPass
 public import CoreLean.WilsonLoop.Core.StepTopLayer
 public import CoreLean.WilsonLoop.Core.StepUnitData
