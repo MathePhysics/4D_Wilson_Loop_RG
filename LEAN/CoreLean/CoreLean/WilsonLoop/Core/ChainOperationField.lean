@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BoxWeightLocality
 public import CoreLean.WilsonLoop.Core.ChainRegular
+public import CoreLean.WilsonLoop.Core.GluedBoxes
 
 /-!
 # The field after the operation on the bonds of the boxes
@@ -89,46 +89,20 @@ structure IsOperationField (V : Data G C.toScales) (Vn : GField G (C.cellNum n))
   /-- `w^r_X(V_n) ≠ 0` for every treated component `X`. -/
   boxWeight_ne_zero : ∀ X ∈ ρ.treated, ℓ.boxWeight P X 𝔫 (R X) s Vn ≠ 0
 
-open Classical in
-/-- **Fields of the boxes as one field**: `W X` on the bonds with an end in the box of a treated
-component `X`, and `V` on the other bonds.  A bond has an end in one of the boxes at most
-(`glueBoxes_of_mem`). -/
-def glueBoxes (P : ROperationParams) (W : Finset (C.pi n ℓ.ord_le).Idx → GField G (C.cellNum n))
-    (V : GField G (C.cellNum n)) : GField G (C.cellNum n) := fun μ y ↦
-  if h : ∃ X ∈ ρ.treated, (μ, y) ∈ ℓ.treatedBoxBonds P X then W h.choose μ y else V μ y
-
 /-- **The field `V_Λ`** (Core, `eq:chain-box-field`: "with the configuration `V^r_Λ` of
 `def:box-background`(iii) in each box"): the background `V^r_Λ` of `X`, read at `Vt`, on the bonds
 with an end in the box of a treated component `X`, and `Vt` on the other bonds. -/
 def boxesBackground (P : ROperationParams) (Vt : GField G (C.cellNum n)) : GField G (C.cellNum n) :=
-  ρ.glueBoxes P (fun X ↦ ℓ.boxBackgroundAt P X 𝔫 (R X) s Vt) Vt
+  ℓ.glueBoxes P ρ.treated (fun X ↦ ℓ.boxBackgroundAt P X 𝔫 (R X) s Vt) Vt
 
 variable {ρ 𝔫 R s}
-
-omit [CompactSpace G.carrier] in
-theorem glueBoxes_of_mem (hρ : ρ.TreatsSmallOld P.toOperationParams)
-    {W : Finset (C.pi n ℓ.ord_le).Idx → GField G (C.cellNum n)} {V : GField G (C.cellNum n)}
-    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.treated) {b : Fin 4 × Site (C.cellNum n)}
-    (hb : b ∈ ℓ.treatedBoxBonds P X) : ρ.glueBoxes P W V b.1 b.2 = W X b.1 b.2 := by
-  have h : ∃ X ∈ ρ.treated, (b.1, b.2) ∈ ℓ.treatedBoxBonds P X := ⟨X, hX, hb⟩
-  have e : h.choose = X := by_contra fun hne ↦ disjoint_left.1
-    ((hρ _ h.choose_spec.1).disjoint_treatedBoxBonds (hρ X hX) hne) h.choose_spec.2 hb
-  rw [glueBoxes, dite_eq_left h, e]
-
-omit [CompactSpace G.carrier] in
-theorem glueBoxes_of_notMem {W : Finset (C.pi n ℓ.ord_le).Idx → GField G (C.cellNum n)}
-    {V : GField G (C.cellNum n)} {b : Fin 4 × Site (C.cellNum n)}
-    (hb : b ∉ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P.toOperationParams ρ.treated)) :
-    ρ.glueBoxes P W V b.1 b.2 = V b.1 b.2 :=
-  dite_eq_right fun ⟨_, hX, hbX⟩ ↦
-    hb (Scales.bondsMeeting_mono (subset_biUnion_of_mem (ℓ.treatedBox P.toOperationParams) hX) hbX)
 
 /-- On the bonds of the box of `X` the field `V_Λ` is the background of `X`. -/
 theorem boxesBackground_of_mem (hρ : ρ.TreatsSmallOld P.toOperationParams)
     {Vt : GField G (C.cellNum n)} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.treated)
     {b : Fin 4 × Site (C.cellNum n)} (hb : b ∈ ℓ.treatedBoxBonds P X) :
     ρ.boxesBackground 𝔫 R s P Vt b.1 b.2 = ℓ.boxBackgroundAt P X 𝔫 (R X) s Vt b.1 b.2 :=
-  glueBoxes_of_mem hρ hX hb
+  hρ.glueBoxes_of_mem hX hb
 
 /-- A field after the operation is one for the data transformed by a gauge transformation which is
 `1` off the boxes. -/
@@ -166,8 +140,8 @@ theorem IsInGaugeOfBoxes.exists_reference_eq
       (i := n) (hi := ℓ.ord_le) ((hρ X hX).treatedBoxBonds_subset_bondsWithin hb)
     exact (h.trans (hu n ℓ.ord_le b le_rfl hb fun h ↦ absurd h (lt_irrefl n))).symm
   choose! W hW using hW
-  exact ⟨Function.update (fun _ _ _ ↦ 1) n (ρ.glueBoxes P W Vt), fun X hX b hb ↦ by
-    rw [Function.update_self, glueBoxes_of_mem hρ hX hb, hW X hX b hb]⟩
+  exact ⟨Function.update (fun _ _ _ ↦ 1) n (ℓ.glueBoxes P ρ.treated W Vt), fun X hX b hb ↦ by
+    rw [Function.update_self, hρ.glueBoxes_of_mem hX hb, hW X hX b hb]⟩
 
 /-- **The field after the operation, at data in the gauge of the boxes** (Core,
 `prop:chain-regular`: "`‖B_Λ(c)‖ ≤ (1 + κ_s) M₀ ε_n`").  Every field `V_n` after the operation has
@@ -195,8 +169,7 @@ theorem IsInGaugeOfBoxes.isNewFieldAtBoxes
       (ℓ.treatedBoxRegion P.toOperationParams ρ.treated)) :
       bondDeviation Vn (ρ.boxesBackground 𝔫 R s P Vt) b < 1 ∧
         ‖bondLog Vn (ρ.boxesBackground 𝔫 R s P Vt) b‖ < (1 + 𝔫.κs) * (P.M₀ * (𝔫.ε n).toReal) := by
-    rw [treatedBoxRegion, Scales.bondsMeeting_biUnion, mem_biUnion] at hb
-    obtain ⟨X, hX, hbX⟩ := hb
+    obtain ⟨X, hX, hbX⟩ := exists_mem_treatedBoxBonds hb
     have h := bondDeviation_lt_one_and_norm_bondLog_lt_of_boxWeight_ne_zero hκ hε
       (hVn.boxWeight_ne_zero X hX) hbX
     rwa [bondDeviation, bondLog, key X hX b hbX]
@@ -214,16 +187,15 @@ theorem isNewFieldAtBoxes_glueBoxes (hρ : ρ.TreatsSmallOld P.toOperationParams
       (W₀ n b.1 b.2 : GLN) = ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) Vt.toConfig n b.1 b.2)
     {t : ℝ} (ht : 0 ≤ t) :
     ρ.IsNewFieldAtBoxes (P := P) 𝔫 R s z Vt V W₀ (ρ.boxesBackground 𝔫 R s P Vt)
-      (ρ.glueBoxes P (fun _ ↦ ρ.boxesBackground 𝔫 R s P Vt)
+      (ℓ.glueBoxes P ρ.treated (fun _ ↦ ρ.boxesBackground 𝔫 R s P Vt)
         (ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V n)) t := by
   have key (b) (hb : b ∈ C.bondsMeeting n ℓ.ord_le
       (ℓ.treatedBoxRegion P.toOperationParams ρ.treated)) :
-      ρ.glueBoxes P (fun _ ↦ ρ.boxesBackground 𝔫 R s P Vt)
+      ℓ.glueBoxes P ρ.treated (fun _ ↦ ρ.boxesBackground 𝔫 R s P Vt)
         (ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V n) b.1 b.2 =
           ρ.boxesBackground 𝔫 R s P Vt b.1 b.2 := by
-    rw [treatedBoxRegion, Scales.bondsMeeting_biUnion, mem_biUnion] at hb
-    obtain ⟨X, hX, hbX⟩ := hb
-    exact glueBoxes_of_mem hρ hX hbX
+    obtain ⟨X, hX, hbX⟩ := exists_mem_treatedBoxBonds hb
+    exact hρ.glueBoxes_of_mem hX hbX
   exact {
     background_eq := fun X hX b hb ↦ boxesBackground_of_mem hρ hX hb
     reference_eq := hW₀

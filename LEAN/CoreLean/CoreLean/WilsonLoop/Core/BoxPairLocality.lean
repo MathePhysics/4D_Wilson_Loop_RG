@@ -49,6 +49,19 @@ theorem forestGauge_smul_apply_congr {n : ℕ} {K : Type*} [Group K] {A : Set (S
     (forestGauge A T V • V) b.1 b.2 = (forestGauge A T V' • V') b.1 b.2 := by
   rw [GaugeTransform.smul_apply, GaugeTransform.smul_apply, forestGauge_congr h, hb]
 
+/-- **The data `M^i(Q^{s*}_n V)` on a union `Z` of cells of `T^{(n)}`** read `V` on the bonds of
+`T^{(n)}` in `Z` only (Core, `lem:chain-transport`(iii)), at the bonds of the scales `i ≤ n` with
+both ends in `Z`. -/
+theorem Scales.complexStraightData_congr {N : ℕ} {S : Scales} {n : ℕ} {hn : n ≤ S.k}
+    {Z : Finset (Site S.size)} (hZ : (S.cells n hn).IsUnion Z) {V V' : Config N (S.cellNum n)}
+    (h : ∀ b ∈ S.bondsWithin n hn Z, V b.1 b.2 = V' b.1 b.2) {i : ℕ} (hin : i ≤ n) {hi : i ≤ S.k}
+    {b : Fin 4 × Site (S.cellNum i)} (hb : b ∈ S.bondsWithin i hi Z) :
+    S.complexStraightData n hn V i b.1 b.2 = S.complexStraightData n hn V' i b.1 b.2 := by
+  rw [Scales.complexStraightData_apply hn hin, Scales.complexStraightData_apply hn hin]
+  split_ifs with hc
+  · rfl
+  · exact h _ (Scales.mem_bondsWithin_of_cubeOf_ne hn hZ hin hb hc)
+
 namespace CubeTestParams
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem}
@@ -96,12 +109,9 @@ theorem boxPairConfig_congr (hZ : (C.cells n hn).IsUnion Z)
   swap
   · rw [ComplexData.piecewise_apply_of_notMem hi hbZ, ComplexData.piecewise_apply_of_notMem hi hbZ]
   have hin := le_of_mem_layerBonds_freeSeq hb
-  rw [ComplexData.piecewise_apply_of_mem hi hbZ, ComplexData.piecewise_apply_of_mem hi hbZ,
-    Scales.complexStraightData_apply hn hin, Scales.complexStraightData_apply hn hin]
-  split_ifs with hc
-  · rfl
-  · have hr := Scales.mem_bondsWithin_of_cubeOf_ne hn hZ hin hbZ hc
-    exact boxPairBackground_apply_congr (b := (b.1, _)) hW hr
+  rw [ComplexData.piecewise_apply_of_mem hi hbZ, ComplexData.piecewise_apply_of_mem hi hbZ]
+  exact Scales.complexStraightData_congr hZ
+    (fun c hc ↦ boxPairBackground_apply_congr hW hc) hin hbZ
 
 /-- **The reference field `V_0[𝐔]` of the box at a pair** (Core, `def:box-pair`(iv)) reads
 `M^n(𝐔)` on the bonds in `X` with no end in `Λ_X` only, at the bonds in `X`. -/

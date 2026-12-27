@@ -337,6 +337,7 @@ public import CoreLean.WilsonLoop.Core.ChainLabelData
 public import CoreLean.WilsonLoop.Core.ChainLandauOperatorsOne
 public import CoreLean.WilsonLoop.Core.ChainLiftSource
 public import CoreLean.WilsonLoop.Core.ChainLink
+public import CoreLean.WilsonLoop.Core.ChainLocality
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
 public import CoreLean.WilsonLoop.Core.ChainNewBase
@@ -787,6 +788,7 @@ public import CoreLean.WilsonLoop.Core.GaussianNormalisationLatticeSymm
 public import CoreLean.WilsonLoop.Core.GaussianNormalisationReparam
 public import CoreLean.WilsonLoop.Core.GaussianNormalisationSetting
 public import CoreLean.WilsonLoop.Core.GaussianTotal
+public import CoreLean.WilsonLoop.Core.GluedBoxes
 public import CoreLean.WilsonLoop.Core.Grid
 public import CoreLean.WilsonLoop.Core.GridCentresTorus
 public import CoreLean.WilsonLoop.Core.GridCounts

@@ -27,6 +27,7 @@ data are the parts of data `V` with values in `G`, they are the data of `U^{(N)}
   the layers of `𝐁^{(N)}` with an end in `W_h^{∼1}` are bonds of the layers `i ≤ h` of the label.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.complexStraightData_eq_one_or_of_mem_stageDataBonds`: which
   values of `M^n(𝐔)` the data of the last stage read.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.lastStageData_congr`: what these data read.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.lastStageData_eq_toComplex`: the case `m = N`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.lastStageData_bondRows_eq_toComplex`: the same with
   `B' = (1/i) log(V V₀⁻¹)`, wherever `B'` is defined.
@@ -197,6 +198,21 @@ theorem supportStageData_eqOnLayers (m : ℕ) (W : Data G C.toScales) :
     (mem_inter.2 ⟨hb, Scales.mem_bondsWithin.2 ⟨hb₁, hb₂⟩⟩)⟩
 
 omit [CompactSpace G.carrier] in
+/-- **The bonds on which the data of the last stage are `F`** (Core, `def:label-data`(i)): a bond of
+the layers of `𝒮^X_N` in `X` with an end in `W_h^{∼1}` is a bond of the same layer of `𝐁^{(N)}` and
+of the label, and its scale is at most `h`. -/
+theorem mem_layerBonds_of_mem_stageDataBonds {i : ℕ} {hi : i ≤ C.k}
+    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi)
+    (hW : b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)) :
+    b ∈ (hX.stageSeq hL P.depth).layerBonds i hi ∧
+      i ≤ P.oldOrder n ∧ b ∈ ℓ.toDomainSeq.layerBonds i hi :=
+  have hs := hX.mem_layerBonds_stageSeq_of_mem_treatedBox hL 𝔫 (mem_inter.1 hb).1
+    (Scales.bondsMeeting_mono ((hX.oldNbhd_subset_oldNbhd le_rfl
+      hX.isActive.oldOrder_lt_baseOrder (by have := hX.isActive.baseOrder_add_one_lt; omega)
+      (by norm_num)).trans (oldNbhd_mono (Nat.zero_le 4))) hW)
+  ⟨hs, hX.le_oldOrder_and_mem_layerBonds_of_mem_oldNbhd hL hs hW⟩
+
+omit [CompactSpace G.carrier] in
 /-- **The bonds of the layers of `𝒮^X_N` in `X` outside `𝐁_0`, with no end in `W_h^{∼1}`, have no
 end in `Λ_X`** (Core, `def:label-data`(i)). -/
 theorem notMem_bondsMeeting_treatedBox_of_mem_stageDataBonds {i : ℕ} {hi : i ≤ C.k}
@@ -242,6 +258,42 @@ theorem complexStraightData_eq_one_or_of_mem_stageDataBonds {i : ℕ} {hi : i �
     ⟨(mem_sdiff.1 hr.1).1, (mem_sdiff.1 hr.2).1⟩, fun h ↦ (Scales.mem_bondsMeeting.1 h).elim
       (mem_sdiff.1 hr.1).2 (mem_sdiff.1 hr.2).2⟩, fun _ ↦ rfl⟩
 
+omit [CompactSpace G.carrier] in
+/-- **What the data `𝖵^{(N)}_X[𝐔]` of the last stage read** (Core, `def:label-data`(i)): `M^n(𝐔)` on
+the bonds of `T^{(n)}` in `X` with no end in `Λ_X`, `V_0[𝐔]` and `B'` on `𝐁_0`, and `F` on the bonds
+of the layers of the label with an end in `W_h^{∼1}`. -/
+theorem lastStageData_congr {Vn Vn' : Config N (C.cellNum n)} {V₀ V₀' : ComplexData N C.toScales}
+    {B B' : ∀ i, Fin 4 × Site (C.cellNum i) → Mat} {F F' : ComplexData N C.toScales}
+    (hVn : ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P X),
+      Vn b.1 b.2 = Vn' b.1 b.2)
+    (hV₀ : ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, V₀ i b.1 b.2 = V₀' i b.1 b.2)
+    (hB : ∀ i (hi : i ≤ C.k), ∀ b ∈ hX.boxBonds hL i hi, B i b = B' i b)
+    (hF : ∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
+      b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → F i b.1 b.2 = F' i b.1 b.2) :
+    hX.lastStageData hL 𝔫 Vn V₀ B F = hX.lastStageData hL 𝔫 Vn' V₀' B' F' := by
+  funext i μ y
+  rw [lastStageData, lastStageData]
+  by_cases hi : i ≤ C.k
+  swap
+  · exact (congrFun₂ (LayerValues.piecewise_apply_of_not_le hi) μ y).trans
+      (congrFun₂ (LayerValues.piecewise_apply_of_not_le hi) μ y).symm
+  by_cases hb : (μ, y) ∈ hX.stageDataBonds hL 𝔫 P.depth i hi
+  swap
+  · rw [ComplexData.piecewise_apply_of_notMem hi hb, ComplexData.piecewise_apply_of_notMem hi hb]
+  rw [ComplexData.piecewise_apply_of_mem hi hb, ComplexData.piecewise_apply_of_mem hi hb]
+  by_cases hB₀ : (μ, y) ∈ hX.boxBonds hL i hi
+  · rw [ComplexData.piecewise_apply_of_mem hi hB₀, ComplexData.piecewise_apply_of_mem hi hB₀]
+    simp only [hV₀ i hi _ hB₀, hB i hi _ hB₀]
+  rw [ComplexData.piecewise_apply_of_notMem hi hB₀, ComplexData.piecewise_apply_of_notMem hi hB₀]
+  by_cases hW : (μ, y) ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)
+  · rw [ComplexData.piecewise_apply_of_mem hi hW, ComplexData.piecewise_apply_of_mem hi hW]
+    exact hF i hi _ (hX.mem_layerBonds_of_mem_stageDataBonds hL 𝔫 hb hW).2.2 hW
+  rw [ComplexData.piecewise_apply_of_notMem hi hW, ComplexData.piecewise_apply_of_notMem hi hW]
+  obtain h | ⟨b', hb', h⟩ :=
+    hX.complexStraightData_eq_one_or_of_mem_stageDataBonds hL 𝔫 hb hB₀ hW
+  · exact (h _).trans (h _).symm
+  · exact (h _).trans ((hVn b' hb').trans (h _).symm)
+
 /-- **The case `m = N` of `lem:label-data-background`** (Core), for data `V = V^{(N)}` with values
 in `G`: if `M^n(𝐔) = V_n` on the bonds of `T^{(n)}` in `X` with no end in `Λ_X`, `e^{iB'} V_0 = V`
 on `𝐁_0`, and `F = V` on the bonds of the layers of the label with an end in `W_h^{∼1}`, then
@@ -276,11 +328,7 @@ theorem lastStageData_eq_toComplex {Vn : Config N (C.cellNum n)} {V₀ : Complex
     exact hB i hi _ hB₀
   rw [ComplexData.piecewise_apply_of_notMem hi hB₀]
   by_cases hW : (μ, y) ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)
-  · have hs := hX.mem_layerBonds_stageSeq_of_mem_treatedBox hL 𝔫 hl
-      (Scales.bondsMeeting_mono ((hX.oldNbhd_subset_oldNbhd le_rfl
-        hX.isActive.oldOrder_lt_baseOrder (by have := hX.isActive.baseOrder_add_one_lt; omega)
-        (by norm_num)).trans (oldNbhd_mono (Nat.zero_le 4))) hW)
-    obtain ⟨hih, hlℓ⟩ := hX.le_oldOrder_and_mem_layerBonds_of_mem_oldNbhd hL hs hW
+  · obtain ⟨hs, hih, hlℓ⟩ := hX.mem_layerBonds_of_mem_stageDataBonds hL 𝔫 hb hW
     rw [ComplexData.piecewise_apply_of_mem hi hW, hX.stageLocalData_of_mem hL 𝔫 hi hs,
       Data.toComplex_apply]
     exact congrArg _ (hF i hi hih _ hlℓ hW)
