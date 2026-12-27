@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.HistoryFactorContinuity
 public import CoreLean.WilsonLoop.Core.OldTestsCubes
+public import CoreLean.WilsonLoop.Core.StepOuterWeightContinuity
 public import CoreLean.WilsonLoop.Core.TrivialStepTerm
 
 /-!
@@ -41,6 +42,9 @@ field only.
   `Ω_{n+1} = 𝕋`, a block field whose data lie in `𝒲` has all its plaquettes within `ε'` of `1`;
   `continuousAt_test_of_restrict_mem_regularSet_univ`: the plaquette tests of the order `n + 1` are
   continuous there.
+* `HistoryTests.StepIdentitySetting.continuousOn_regionTest_univ`,
+  `HistoryTests.StepIdentitySetting.continuousOn_stepOuterWeight_univ`: at `Ω_{n+1} = 𝕋` the test
+  function `χ_{n+1}(𝕋)` and the outer weight `χ_{n+1}(𝕋) e^{E₀} z^{(n)}` are continuous on `𝒲`.
 * `CoreTerm.integrand_newStepTerm_univ_eventuallyEq_zero`: off the closure of `𝒲` the new term of
   `(𝕋, ∅, 𝕋)` vanishes near the block field.
 * `CoreTerm.data_newStepTerm_univ_blockEquiv_symm_succ`, `CoreTerm.data_newStepTerm_univ_of_le`:
@@ -297,6 +301,35 @@ theorem continuousAt_test_of_restrict_mem_regularSet_univ {Ω : ℓ.newRegions h
       (T.plaqSmallOn_of_restrict_mem_regularSet_univ hΩ hV (cubeSupport C (n + 1) hk c 4)))
     T.newDataConstant_lt_a₁v
 
+/-- **The test function of the step is continuous on `𝒲` at `Ω_{n+1} = 𝕋`** (Core,
+`def:step-weights`(ii), `def:step-operation`; the proof of `lem:step-term`):
+`W ↦ χ_{n+1}(𝕋)(W, M(V^{out}_n))` is continuous on `𝒲`, since its plaquette tests are there
+(`continuousAt_test_of_restrict_mem_regularSet_univ`, `HistoryTests.continuousAt_regionTest`), with
+`κ_s > 0` and `ε_{n+1} ≠ 0`. -/
+theorem continuousOn_regionTest_univ {Ω : ℓ.newRegions hk}
+    (hΩ : (Ω : Finset (C.r (n + 1) hk).Idx) = univ) (Vout : ℓ.stepOutBonds Ω → G.carrier) :
+    ContinuousOn (fun w ↦ H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω)
+      (H.stepNewField ℓ T.hLR Ω w (T.outField Ω Vout))) (T.regularSet Ω Vout) := fun w hw ↦ by
+  have hres : GField.restrict (ℓ.stepCoordinateSets T.hLR Ω).coarse
+      (H.stepNewField ℓ T.hLR Ω w (T.outField Ω Vout)) = w :=
+    GField.restrict_glue _ _
+  refine (H.continuousAt_regionTest T.hyp.numbers.κs_pos T.hyp.numbers.ε_succ_ne_zero
+    fun c _ ↦ ?_).continuousWithinAt
+  exact ContinuousAt.comp (f := fun w ↦ H.stepNewField ℓ T.hLR Ω w (T.outField Ω Vout))
+    (T.continuousAt_test_of_restrict_mem_regularSet_univ hΩ (hres ▸ hw) c)
+    (GField.continuous_glue_left _ _).continuousAt
+
+/-- **The outer weight of the step is continuous on `𝒲` at `Ω_{n+1} = 𝕋`** (Core,
+`def:step-weights`(iii), `eq:step-constant`, the proof of `lem:step-term`): the test function is
+(`continuousOn_regionTest_univ`), and so is the factor `z^{(n)}` of the central bonds at the
+reference field (`HistoryTests.continuousOn_stepOuterWeight`). -/
+theorem continuousOn_stepOuterWeight_univ {Ω : ℓ.newRegions hk}
+    (hΩ : (Ω : Finset (C.r (n + 1) hk).Idx) = univ) (Vout : ℓ.stepOutBonds Ω → G.carrier) :
+    ContinuousOn (fun w ↦ H.stepOuterWeight ℓ T.hLR Ω (T.W Ω).sites T.V T.g w (T.outField Ω Vout))
+      (T.regularSet Ω Vout) :=
+  H.continuousOn_stepOuterWeight (T.isStepReferenceFamily Ω Vout) T.g
+    (T.continuousOn_regionTest_univ hΩ Vout)
+
 end HistoryTests.StepIdentitySetting
 
 /-! ### The continuity of the new term of `(𝕋, ∅, 𝕋)` -/
@@ -361,9 +394,12 @@ Besides the continuity of the old integrand on `U` the argument needs:
   by `χ_n(Ω_n)`, which is not continuous where `χ_n(Ω_n)` vanishes; on the support of the new tests
   the old tests pass at `V_n(A; W)`, so that `Φ` is the integrand there, and where the new tests
   tend to `0` the rest, bounded, tends to `0` with them;
-* **the new tests** `χ_{n+1}(𝕋)` of the outer factor (Core, `def:step-operation`,
-  `thm:minimiser`): products of `χ̄(f_□/ε_{n+1})`, which do not jump, since every `f_□` is
-  continuous on `𝒲` (`StepIdentitySetting.continuousAt_test_of_restrict_mem_regularSet_univ`):
+* **the outer weight** `χ_{n+1}(𝕋) e^{E₀} z^{(n)}` (Core, `def:step-operation`,
+  `eq:step-constant`, `thm:minimiser`) is continuous on `𝒲`
+  (`StepIdentitySetting.continuousOn_stepOuterWeight_univ`): the factor `z^{(n)}` at `V^{ref}_W`
+  is (`HistoryTests.continuousOn_centralFactor_stepReference`), and the new tests are products of
+  `χ̄(f_□/ε_{n+1})`, which do not jump, since every `f_□` is continuous on `𝒲`
+  (`StepIdentitySetting.continuousAt_test_of_restrict_mem_regularSet_univ`):
   at `Ω_{n+1} = 𝕋` the plaquettes of the block field are those of the new data, at most
   `ε' = 2 L² (1 + κ_s) ε̂` (`StepIdentitySetting.plaqSmallOn_of_restrict_mem_regularSet_univ`), so
   that the cube data are regular with `ε'`, and the margin is `ε' < a^v_1`
@@ -383,7 +419,8 @@ theorem continuousAt_integrand_newStepTerm_univ_of_mem_interior (hΛ : t.label.N
         (nonempty_componentForm_newStepTerm_univ c f T hT t' hΛ)).symm V))
       W := by
   have _ := @HistoryTests.continuousOn_stepField
-  have _ := @StepIdentitySetting.continuousAt_test_of_restrict_mem_regularSet_univ
+  -- the outer weight `χ_{n+1}(𝕋) e^{E₀} z^{(n)}`, continuous on `𝒲`
+  have _ := @StepIdentitySetting.continuousOn_stepOuterWeight_univ
   sorry
 
 variable (c f T hT t') in
