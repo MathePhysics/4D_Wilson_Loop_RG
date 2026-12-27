@@ -96,7 +96,7 @@ theorem eventually_exists_wilsonTermsNumbers (hr : G.IsLogRadius r) (hG : G.LieI
   filter_upwards [htwo, hfree, K.eventually_le_blockSize (L * K.R₂ * K.M₁),
     eventually_summationR1_le_mul_pow (by omega : 2 ≤ L) (1 / 2) (δ₂ / 2)
       (by norm_num : (0 : ℝ) < 27)]
-    with eMc ⟨Q, hQ, _, htwo⟩ ⟨c₉, B₈, hfree, _⟩ hMc hsum
+    with eMc ⟨Q, hQ, _, _, htwo⟩ ⟨c₉, B₈, hfree, _⟩ hMc hsum
   have hMc' : K.R₂ * K.M₁ ≤ L ^ eMc :=
     (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ K.L_pos)).trans hMc
   obtain ⟨c₁₀, C₁₄, hbox⟩ := box_general hr hG K hK eMc hMc' hfree

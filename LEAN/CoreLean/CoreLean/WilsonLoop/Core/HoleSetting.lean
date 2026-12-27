@@ -47,12 +47,11 @@ variable {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' :
 
 /-- A site which is not in the domain `Ω_m(X)`, `m ≤ p`, of a minimal sequence is within `4M_c a_p`
 of the complement of `X` (Core, the remark after `def:minimal-sequence`). -/
-theorem exists_dinf_le_of_notMem_minimalDomain {eMc M₁ m p : ℕ} {X : Finset (Site S.size)}
+theorem exists_dinf_le_four_mul_of_notMem_minimalDomain {eMc M₁ m p : ℕ} {X : Finset (Site S.size)}
     (hL : 11 ≤ S.L) (hM₁ : M₁ ≤ S.L ^ eMc) (hmp : m ≤ p) (hfit : eMc + m ≤ S.mT + S.k)
     {x : Site S.size} (hx : x ∉ minimalDomain S eMc M₁ X m) :
     ∃ z ∈ Xᶜ, dinf z x ≤ 4 * S.L ^ eMc * S.L ^ p := by
-  obtain ⟨z, hz, hzx⟩ := exists_dinf_le_of_not_distGE fun h ↦
-    hx (mem_minimalDomain_of_distGE hfit h)
+  obtain ⟨z, hz, hzx⟩ := exists_dinf_le_of_notMem_minimalDomain hfit hx
   exact ⟨z, hz, (hzx.trans (minimalDepth_le_four_mul hL hM₁ m)).trans
     (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right S.L_pos hmp))⟩
 
@@ -116,8 +115,8 @@ theorem exists_dinf_le_of_notMem (H : 𝔖.IsHoleRefinement M₁ n g Y₀ h W) (
   rcases hx' with (hx' | hx') | hx'
   · exact absurd hx hx'
   · exact .inl ⟨fun h' ↦ hx' (minimalDomain_anti hin h'),
-      exists_dinf_le_of_notMem_minimalDomain hL hM₁ hin (by omega) hx'⟩
-  · obtain ⟨w, hw, hwx⟩ := exists_dinf_le_of_notMem_minimalDomain hL hM₁ (min_le_right i h)
+      exists_dinf_le_four_mul_of_notMem_minimalDomain hL hM₁ hin (by omega) hx'⟩
+  · obtain ⟨w, hw, hwx⟩ := exists_dinf_le_four_mul_of_notMem_minimalDomain hL hM₁ (min_le_right i h)
       (by omega) hx'
     rw [compl_compl] at hw
     refine .inr ⟨?_, w, hw, hwx⟩
@@ -337,7 +336,7 @@ theorem mem_boundaryBonds_holeSetting (hL : 11 ≤ S.L)
       by_contra! hih
       exact hyc (cutΩ_of_gt hih ▸ hyΩ)
     rw [cutΩ_of_le hih, mem_inter, mem_union, not_and_or, not_or] at hyc
-    obtain ⟨w, hw, hwy⟩ := exists_dinf_le_of_notMem_minimalDomain hL hM₁ hih (by omega)
+    obtain ⟨w, hw, hwy⟩ := exists_dinf_le_four_mul_of_notMem_minimalDomain hL hM₁ hih (by omega)
       (hyc.resolve_left (not_not_intro hyΩ)).1
     rw [compl_compl] at hw
     -- an end in `S_∂`
@@ -373,7 +372,8 @@ theorem mem_boundaryBonds_holeSetting (hL : 11 ≤ S.L)
     have hi1 : i + 1 ≤ n := by
       by_contra! hin'
       exact notMem_empty _ (hcD ▸ DomainSeq.Ω_anti _ (Nat.succ_le_of_lt hin') hyΩ)
-    obtain ⟨z, hz, hzy⟩ := exists_dinf_le_of_notMem_minimalDomain hL hM₁ hi1 (by omega) hyn
+    obtain ⟨z, hz, hzy⟩ := exists_dinf_le_four_mul_of_notMem_minimalDomain hL hM₁ hi1 (by omega)
+      hyn
     have hyY : (S.cells i hi).centre y ∈ Y₀ := by
       rcases hy with rfl | rfl
       exacts [hbY'.1, hbY'.2]

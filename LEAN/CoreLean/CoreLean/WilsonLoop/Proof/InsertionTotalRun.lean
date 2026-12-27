@@ -172,7 +172,7 @@ theorem _root_.CoreLean.WilsonLoop.length_cast_bonds {n m : ℕ} (h : n = m)
 /-- The loop `C_c` of an ensemble has `L^{j₀} P(C_c)` bonds on the fine lattice. -/
 theorem length_loopPath (hj : j₀ ≤ S.mT + S.k) (i : Fin E.loops.length) :
     (S.loopPath hj E i).length = L ^ j₀ * E.loops[i].1.perimeter := by
-  rw [loopPath, length_cast_bonds, length_refinePath]
+  rw [loopPath, List.length_map, length_refinePath]
   rfl
 
 /-- **The traversals of the step `K'` of the loops of an ensemble** ([WL], the proof of
