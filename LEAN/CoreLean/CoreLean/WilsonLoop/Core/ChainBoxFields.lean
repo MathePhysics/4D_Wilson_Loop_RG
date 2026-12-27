@@ -23,6 +23,8 @@ both bounds for arbitrary fields, and derives them from `prop:box-pair`.
 
 * `CoreLean.WilsonLoop.Label.AreSmallOld.isNearBoxFields_of_boxPairProperty`: if every treated
   component has the property of `prop:box-pair` with the bound `ϑ`, they hold with `δ = 2ϑ`.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsBoxPairConstants.boxPairProperty_of_mem_extensions`:
+  that property, for a gauge field with an extension into the box whose plaquettes are small.
 
 ## Implementation notes
 
@@ -35,7 +37,8 @@ the boundary of a box as well.  In the application `ϑ` is the bound `C₂₄ M�
 ## References
 
 * Core, `prop:chain-regular` (its proof, "The four sets of data" and "The fields"),
-  `def:chain-members`, `def:box-fluctuation`(i), `def:box-pair`, `prop:box-pair`.
+  `def:chain-members`, `def:box-fluctuation`(i), `def:box-pair`, `prop:box-pair`,
+  `prop:box-background`(i).
 -/
 
 @[expose] public section
@@ -138,5 +141,31 @@ theorem AreSmallOld.isNearBoxFields_of_boxPairProperty {P : ROperationParams}
     linarith
 
 end Label
+
+/-- **`prop:box-pair` at a gauge field which is given off the boxes only** (Core, the proof of
+`prop:chain-regular`; `prop:box-background`(i)): let `Ve` be a field with the values of `V` on the
+bonds with no end in `Λ_X`, whose plaquettes in `X` are at most `ε`.  Then the property of
+`prop:box-pair` holds at the pair of `V` itself, for the centre of `Ve`.  At the fields of a term
+such a `Ve` exists with plaquettes at most `5ε_n`
+(`Label.DenominatorHyp.box_background_of_isBoxSmall`). -/
+theorem MinimiserConstants.IsBoxPairConstants.boxPairProperty_of_mem_extensions [NeZero N]
+    [CompactSpace G.carrier] {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
+    {hG : G.LieInput} {Kd : BackgroundFieldNumbers} {eMc : ℕ} {c₉ B₈ c₁₀ c₁₄ C₂₄ : ℝ}
+    (h : K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀ c₁₄ C₂₄) {C : CubeSystem} (hL : 28 ≤ C.L)
+    {𝔫 : StageNumbers C G} (h𝔫 : 𝔫.UsesMinimiserConstants K hr hG eMc) (hM₂ : eMc ≤ C.eM₂)
+    {t : RetainedGauge.TransportRule} (ht : 𝔫.𝔱 = TransportRule.ofRetained C.toScales hr hG t)
+    {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : ℓ.IsSmallOld P.toOperationParams X) {ε : ℝ} (hε : 0 < ε)
+    (h16 : (C.M : ℝ) ^ 16 * ε ≤ 5 * c₁₀) (h5 : (C.M : ℝ) ^ 5 * C.R n * ε ≤ 5 * c₁₀)
+    (h7 : C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ c₁₄) {V Ve : GField G (C.cellNum n)}
+    (hVe : Ve ∈ GField.extensions (ℓ.treatedBoxBonds P X) V)
+    (hp : C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) ε Ve) (R : SignedPerm (Fin 4)) :
+    hX.BoxPairProperty hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10)
+      (ℓ.boxPairCentreAt P X 𝔫 R c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε Ve) V.toConfig
+      (C₂₄ * (C.M : ℝ) ^ 7 * ε) := by
+  refine h C hL 𝔫 h𝔫 hM₂ t ht n ℓ P X hX ε hε h16 h5 h7 Ve hp R _ fun b hb ↦ ?_
+  obtain ⟨B, hB, hBε, hW⟩ := GaugeGroup.IsMoveOn.self hG hε.le (V := Ve.toConfig) b hb
+  refine ⟨B, hB, hBε, .trans ?_ hW⟩
+  exact congrArg ((↑) : G.carrier → GLN) (hVe b (Scales.mem_outerBonds.1 hb).2).symm
 
 end CoreLean.WilsonLoop
