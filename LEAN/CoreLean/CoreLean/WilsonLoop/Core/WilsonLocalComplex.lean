@@ -8,7 +8,7 @@ public import CoreLean.WilsonLoop.Core.LumpedActionSlice
 public import CoreLean.WilsonLoop.Core.NearOldRegion
 public import CoreLean.WilsonLoop.Core.OldRegionBoxAction
 public import CoreLean.WilsonLoop.Core.PreparatoryTests
-public import CoreLean.WilsonLoop.Core.WilsonComplexSmall
+public import CoreLean.WilsonLoop.Core.WilsonComplexAbsorb
 public import CoreLean.WilsonLoop.Core.WilsonComplexSplit
 public import CoreLean.WilsonLoop.Core.WilsonTail
 
@@ -28,7 +28,6 @@ cites them.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.localWilsonFamily`: the function `W^loc_X(e^{i𝔠}V; f)`.
-* `CoreLean.WilsonLoop.wilsonFarBound`: the number `ω'` of (B0) and (B1)(ii).
 
 ## Main statements
 
@@ -70,14 +69,6 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 open AverageHolo Blocks _root_.CoreLean.GaugeGroup
-
-/-! ### The number `ω'` -/
-
-/-- **The number `ω'` of the steps (B0) and (B1)(ii)** (Core, `prop:wilson-local-complex`), without
-the factor `g_n⁻²`: `C T⁴Ne^{-δT}`, `T = LMR_{h+1}`. -/
-def wilsonFarBound (C : CubeSystem) (P : OperationParams) (n : ℕ) (C₀ δ : ℝ) : ℝ :=
-  C₀ * ((C.L * C.M * C.R (P.oldOrder n + 1)) ^ 4 * P.depth *
-    Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1)))))
 
 /-! ### The function -/
 
@@ -348,10 +339,19 @@ theorem HasSupportMovedMinimiser.exists_norm_localWilsonFamily_sub_le
   -- (B1): the parts (i) and (iii)-(v) and their sum, and the part (ii)
   have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_farWeight_inner_le
   have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_one_le
-  -- the outer collar, the number of the inner sites in the units of the layers, and the radii
+  -- the outer collar, the number of the inner sites in the units of the layers
   have _ := @HasSupportMovedMinimiser.exists_norm_lumpedAction_collar_sub_le
   have _ := @Label.IsSmallOld.scaledSiteCount_sdiff_oldNbhd_le
+  -- the conditions for small `γ`, and the terms of the steps in the bound `η_c`
   have _ := @AdmissibleConstants.exists_isWilsonComplexSmall
+  have _ := @IsWilsonComplexSmall.labelAction_le
+  have _ := @IsWilsonComplexSmall.boxAction_le
+  have _ := @IsWilsonComplexSmall.wilsonFarBound_le
+  have _ := @IsWilsonComplexSmall.lumpedActionBoundOn_le
+  have _ := @IsWilsonComplexSmall.decrement_le_bound
+  have _ := @IsWilsonComplexSmall.quadratic_le
+  have _ := @IsWilsonComplexSmall.collar_le
+  have _ := @mul_wilsonComplexBound_one_le
   sorry
 
 end CoreLean.WilsonLoop
