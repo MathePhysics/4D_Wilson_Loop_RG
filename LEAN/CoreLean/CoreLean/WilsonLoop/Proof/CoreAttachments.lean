@@ -971,6 +971,10 @@ theorem coreAttachments : True := by
   have _ := @Label.AreSmallOld.isHoleRefinement_thirdSetting
   -- the function `θ_∂` of the second link (prop:second-configuration(iv))
   have _ := @exists_isHoleCutoff
+  -- the norms in a unit of the form of a product (the bounds of the field in a box)
+  have _ := @unitNorm_movedForm_le
+  have _ := @sq_mul_gradIncrement_movedForm_le
+  have _ := @sq_mul_gradIncrement_le_of_eq_expU
   trivial
 
 end CoreLean.WilsonLoop
