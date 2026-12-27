@@ -137,8 +137,9 @@ the trivial configuration in the boxes in `Y₃`, with the numbers `C_𝔟Mς₃
 In the Core `ς₃` is the number `eq:first-link-smallness`, and the properties of `c₃` are proved from
 `prop:first-configuration`, `prop:box-pair`, `lem:collar-flow` and `lem:chain-link`; here they are
 hypotheses, and `ς₃` is any number for which they hold.  The condition `IsFirstConfigNearBoxes`
-holds by `Label.AreSmallOld.exists_isFirstConfigNearBoxes`.  The hypotheses hold together at the
-trivial pair (`Label.AreSmallOld.secondField_boundary_hypotheses_one`). -/
+holds by `Label.AreSmallOld.exists_isFirstConfigNearBoxes`; the statement for the first
+configuration is `Label.AreSmallOld.exists_secondField_boundary_firstConfig`.  The hypotheses hold
+together at the trivial pair (`Label.AreSmallOld.secondField_boundary_hypotheses_one`). -/
 theorem exists_secondField_boundary (L : ℕ) {K C𝔟 : ℝ} (hK : 1 ≤ K) (hC𝔟 : 0 ≤ C𝔟) :
     ∃ c₀ > (0 : ℝ), ∃ K𝔟 ≥ (0 : ℝ), ∀ C₁₉ θ : ℝ, 0 ≤ C₁₉ → ∃ C₃₇ ≥ (0 : ℝ),
       ∀ (C : CubeSystem), C.L = L →
