@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.BondLoops
 public import CoreLean.WilsonLoop.Lattice.ConfigHol
 public import CoreLean.WilsonLoop.Proof.BlockAverage
 
-@[expose] public section
-
 /-!
 # The loops of a bond read the box only, and lie in a ball near a small field
 
@@ -35,13 +33,16 @@ upstream's `RelativeAverage.core_good`: the Core's average needs the ball of rad
   `LoopsIn` reads the field on these bonds only.
 * `CoreLean.RelativeAverage.loopsIn_inBall_of_gauge_eq_expU`,
   `CoreLean.RelativeAverage.loopsIn_inBall_moveC`: the loops of a field near the trivial one lie
-  in a ball.
+  in a ball; `CoreLean.RelativeAverage.loopsIn_inBall_of_eq_expU_mul`: the same for a field which
+  is a small move of a gauge field on the two blocks only.
 
 ## References
 
 * Core, `def:average`, `def:block-paths`, `lem:average-domain`, `lem:block-holonomies`,
   `prop:relative-average`.
 -/
+
+@[expose] public section
 
 open Matrix NormedSpace
 
@@ -163,6 +164,21 @@ theorem loopsIn_inBall_moveC {U : Config N n} (hU : U.IsGaugeField) (hn : 4 * h 
   · rw [hag ν z ⟨hz, hz'⟩]
     simp [UX, moveC, oneC]
   · exact (norm_le_pi_norm (X ν) z).trans ((norm_le_pi_norm X ν).trans hX)
+
+/-- **The loops of a small move of a gauge field on the two blocks of a bond lie in a ball** (Core,
+`lem:average-domain`(ii)): `loopsIn_inBall_moveC` for a configuration `V` which is `e^{iA'}U` with
+`‖A'‖ ≤ α₁` on the bonds of the two blocks of the bond only. -/
+theorem loopsIn_inBall_of_eq_expU_mul {U V : Config N n} (hU : U.IsGaugeField)
+    (hn : 4 * h + 4 ≤ n) {α₀ α₁ : ℝ} (hα₀ : 0 ≤ α₀) (hα₁ : 0 ≤ α₁)
+    (hα₀c : α₀ ≤ 1 / (8 * redK N h)) (hα₁c : α₁ ≤ 1 / (8 * redK N h))
+    (hplq : ∀ μ' ν' z, PlaqIn (boxR y (loD h) (hiD h μ μ)) μ' ν' z →
+      hs (((plaq U μ' ν' z : GLN) : Mat) - 1) ≤ α₀)
+    (hV : ∀ ρ z, BoxBond y h μ ρ z → ∃ A' : Mat, ‖A'‖ ≤ α₁ ∧
+      V ρ z = expU (Complex.I • A') * U ρ z) :
+    LoopsIn (Average.InBall (Real.exp (6 * (2 * h + 1) * (redK N h * (α₀ + α₁))) - 1)) V y μ h := by
+  choose! A' hA' hVA using hV
+  exact LoopsIn.congr (by omega) (fun ν z hz hz' ↦ (hVA ν z ⟨hz, hz'⟩).symm)
+    (loopsIn_inBall_moveC hU hn hα₀ hα₁ hα₀c hα₁c hplq hA')
 
 end RelativeAverage
 

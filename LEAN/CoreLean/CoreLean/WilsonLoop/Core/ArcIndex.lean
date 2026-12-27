@@ -3,8 +3,6 @@ module
 public import CoreLean.LatticePaths
 public import CoreLean.WilsonLoop.Core.Grid
 
-@[expose] public section
-
 /-!
 # The index of the arc of an integer, and the lift of the sites near a point
 
@@ -32,6 +30,9 @@ arithmetic of the two directions:
   `(s - 1)/2` of `s u`, for an odd side `s`.
 * `CoreLean.WilsonLoop.blockIdx_intCast`: the arc of the torus of the projection of an integer is
   the projection of its index.
+* `CoreLean.WilsonLoop.CubeGrid.cubeOf_ofs_centre`,
+  `CoreLean.WilsonLoop.CubeGrid.exists_ofs_centre_eq`: the cube of the site at an offset from the
+  centre of a given cube, and every site as such an offset.
 * `CoreLean.WilsonLoop.ofs_zero_liftNear`, `CoreLean.WilsonLoop.abs_liftNear_sub`,
   `CoreLean.WilsonLoop.liftNear_add_unit`: the lift projects to the site, lies near the lift of
   `y`, and carries the bonds near `y` to bonds.
@@ -40,6 +41,8 @@ arithmetic of the two directions:
 
 * Core, `def:pair-space`(i), `def:grids`.
 -/
+
+@[expose] public section
 
 namespace CoreLean
 
@@ -132,6 +135,47 @@ theorem blockIdx_intCast (h : s * m = n) (hs : Odd s) (t : ℤ) :
   exact this
 
 end ArcIdx
+
+/-! ### The cubes of a grid near a given cube -/
+
+namespace CubeGrid
+
+variable {n : ℕ} [NeZero n] (g : CubeGrid n)
+
+/-- **The cube of the site at the offset `x ∈ ℤ⁴` from the centre of the cube `y`** is `y` plus the
+indices of the arcs of the coordinates of `x`. -/
+theorem cubeOf_ofs_centre (y : g.Idx) (x : Fin 4 → ℤ) :
+    g.cubeOf (ofs (g.centre y) x) = fun σ ↦ y σ + (arcIdx g.side (x σ) : ZMod g.num) := by
+  have e : ofs (g.centre y) x = (fun σ ↦ ((x σ : ℤ) : ZMod n)) + g.centre y := add_comm _ _
+  rw [e, cubeOf_add_centre, add_comm]
+  exact funext fun σ ↦ congrArg (y σ + ·) (blockIdx_intCast g.side_mul_num g.odd_side (x σ))
+
+/-- **Every site is an offset from the centre of a given cube**: if the cube of `z` is `y + δ` with
+`δ ∈ ℤ⁴`, then `z` is the site at an offset from the centre of the cube `y` whose coordinates lie in
+the arcs `δ`. -/
+theorem exists_ofs_centre_eq {y : g.Idx} {z : Site n} {δ : Fin 4 → ℤ}
+    (hz : g.cubeOf z = fun σ ↦ y σ + (δ σ : ZMod g.num)) :
+    ∃ x : Fin 4 → ℤ, (∀ σ, arcIdx g.side (x σ) = δ σ) ∧ ofs (g.centre y) x = z := by
+  -- the offsets of the coordinates of `z` from the centre of its cube
+  let v : Fin 4 → ℤ := fun σ ↦ (z σ - blockCtr g.side (blockIdx g.side g.num (z σ))).valMinAbs
+  refine ⟨fun σ ↦ (g.side : ℤ) * δ σ + v σ, fun σ ↦ ?_, funext fun σ ↦ ?_⟩
+  · rw [arcIdx_eq_iff g.odd_side, add_sub_cancel_left, Int.abs_eq_natAbs]
+    have h : (v σ).natAbs ≤ (g.side - 1) / 2 :=
+      cd_sub_blockCtr_blockIdx_le g.side_mul_num g.odd_side (z σ)
+    have := g.odd_side.pos
+    omega
+  · have hc := blockCtr_eq_intCast g.side_mul_num (t := ((y σ).val : ℤ) + δ σ)
+      (u := blockIdx g.side g.num (z σ))
+      (by rw [show blockIdx g.side g.num (z σ) = _ from congrFun hz σ]; simp)
+    have hv : ((v σ : ℤ) : ZMod n) = z σ - blockCtr g.side (blockIdx g.side g.num (z σ)) :=
+      ZMod.coe_valMinAbs _
+    rw [hc] at hv
+    rw [← sub_add_cancel (z σ), ← hv]
+    simp only [ofs, centre, blockCtr, Pi.add_apply]
+    push_cast
+    ring
+
+end CubeGrid
 
 /-! ### The lift of the sites near a point -/
 
