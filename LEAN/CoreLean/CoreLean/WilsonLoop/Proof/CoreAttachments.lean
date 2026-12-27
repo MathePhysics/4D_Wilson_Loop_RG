@@ -855,6 +855,8 @@ theorem coreAttachments : True := by
   have _ := @IsComplexComparisonMove.bounds_of_le_spacing
   -- the configurations of the stages at zero coordinates are the minimiser of the last stage
   have _ := @HasSupportMovedMinimiser.exists_pairLabelConfig_zero_eq
+  -- the data of the stages at the averages `e^{i𝔠}V` against those at `V`
+  have _ := @HasSupportMovedMinimiser.exists_labelDataFamily_eq
   trivial
 
 end CoreLean.WilsonLoop
