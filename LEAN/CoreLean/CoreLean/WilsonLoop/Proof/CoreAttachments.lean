@@ -775,6 +775,9 @@ theorem coreAttachments : True := by
   -- lem:component-hypotheses(ii): the five configurations are minimisers for regular data
   have _ := @Label.RChoice.ChainHyp.wilsonTailMinimisers
   have _ := @Label.AreSmallOld.wilsonTailRegular
+  -- the bound of the plaquettes of `c₁` there, at the terms of a run (prop:history-regular(ii))
+  have _ := @ParameterConstants.TubeSetting.layerPlaquettesLE_backgroundField_fresh
+  have _ := @Label.LayerPlaquettesLE.plaqDev_le
   have _ := @Label.AreSmallOld.WilsonTailRegular.isWilsonTailAt
   have _ := @HasSupportMovedMinimiser.exists_isRegularData_labelSeqOn
   -- Core prop:wilson-local-complex applies lem:holomorphic-estimates(v) twice in Step B,
