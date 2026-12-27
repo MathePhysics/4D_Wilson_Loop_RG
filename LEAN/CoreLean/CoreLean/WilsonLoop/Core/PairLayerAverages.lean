@@ -99,16 +99,6 @@ variable {C : CubeSystem} {βd Br : ℝ} {e : ℕ} {he : e ≤ C.mT} {R : ℕ}
   {D : DomainSeq C.toScales e he R} {n : ℕ} {bd : LayerBounds} {X : Finset (Site C.size)}
   {q : PairOn N X} {U : SupportField G X} {A' : Form1 N C.size} {F : SecondEntryForms N C.size}
 
-/-- **A site of `Ω_i` in `X` lies in a layer `X_m` with `i ≤ m ≤ n`** (Core, `eq:layer-factor`). -/
-theorem _root_.CoreLean.WilsonLoop.DomainSeq.exists_mem_layerOf (D : DomainSeq C.toScales e he R)
-    {i : ℕ} (hi : i ≤ n) {x : Site C.size} (hxX : x ∈ X) (hx : x ∈ D.Ω i) :
-    ∃ m, i ≤ m ∧ m ≤ n ∧ x ∈ layerOf D.Ω n X m := by
-  refine ⟨min (D.toDomSeq.sc x) n, le_min ((D.toDomSeq.mem_iff x i).1 (D.mem_toDomSeq_Ω.2 hx)) hi,
-    min_le_right _ _, ?_⟩
-  have h := D.mem_layerOf_univ_min_sc n x
-  unfold layerOf at h ⊢
-  split_ifs at h ⊢ <;> exact mem_inter.2 ⟨hxX, (mem_inter.1 h).2⟩
-
 /-- **(E1) on a domain** (Core, `def:evaluation-pairs`): if the bounds of the plaquettes of all the
 layers are at most `α`, the plaquettes of `U` in `X ∩ Ω_i` are at most `α(a₀/a_i)²`. -/
 theorem plaqDev_le_of_mem_Ω (h : IsLayerPairRep C G βd Br D.Ω n bd q U A' F) {α : ℝ}

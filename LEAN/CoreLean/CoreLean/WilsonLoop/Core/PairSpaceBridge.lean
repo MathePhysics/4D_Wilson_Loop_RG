@@ -301,6 +301,16 @@ theorem DomainSeq.mem_layerOf_univ_min_sc (D : DomainSeq C.toScales e he R) (j :
       D.toDomSeq.mem_iff]
     exact hx
 
+/-- **A site of `Ω_i` in `X` lies in a layer `X_m` with `i ≤ m ≤ n`** (Core, `eq:layer-factor`). -/
+theorem DomainSeq.exists_mem_layerOf (D : DomainSeq C.toScales e he R) {n i : ℕ} (hi : i ≤ n)
+    {X : Finset (Site C.size)} {x : Site C.size} (hxX : x ∈ X) (hx : x ∈ D.Ω i) :
+    ∃ m, i ≤ m ∧ m ≤ n ∧ x ∈ layerOf D.Ω n X m := by
+  refine ⟨min (D.toDomSeq.sc x) n, le_min ((D.toDomSeq.mem_iff x i).1 (D.mem_toDomSeq_Ω.2 hx)) hi,
+    min_le_right _ _, ?_⟩
+  have h := D.mem_layerOf_univ_min_sc n x
+  unfold layerOf at h ⊢
+  split_ifs at h ⊢ <;> exact mem_inter.2 ⟨hxX, (mem_inter.1 h).2⟩
+
 /-- For a sequence of domains with `Ω_{j+1} = ∅`, the domains `Ω_i` which contain a site have
 `i ≤ j`. -/
 theorem DomainSeq.le_of_mem_of_eq_empty (D : DomainSeq C.toScales e he R) {i : ℕ}

@@ -98,20 +98,6 @@ theorem le_labelMoveSize {C : CubeSystem} {P : OperationParams} {Kc C₂₄ rc :
     (1 + C₂₄ * (C.M : ℝ) ^ 7) * rc ≤ labelMoveSize C P Kc C₂₄ rc :=
   le_mul_of_one_le_left (by positivity) (one_le_pow₀ hKc)
 
-omit [CompactSpace G.carrier] in
-/-- **Two configurations which are moves of one configuration** (Core,
-`lem:wilson-configurations`): the second is a move of the first, of the size `64t`. -/
-theorem DomainSeq.exists_isLayerMove_of_smooth (hG : G.LieInput) {S : Scales} {e : ℕ}
-    {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {W : Finset (Site S.size)}
-    {V U₁ U₂ : Config N S.size} {t : ℝ} (ht : t ≤ 1 / 32)
-    (h₁ : ∃ H w, D.IsSmoothLayerMove G W V (fun _ ↦ t) H w U₁)
-    (h₂ : ∃ H w, D.IsSmoothLayerMove G W V (fun _ ↦ t) H w U₂) :
-    ∃ A w, D.IsLayerMove G W U₁ (fun _ ↦ 64 * t) A w U₂ := by
-  obtain ⟨H₁, w₁, h₁⟩ := h₁
-  obtain ⟨H₂, w₂, h₂⟩ := h₂
-  obtain ⟨A, hA, -⟩ := h₁.exists_relative hG h₂.toIsLayerMove (fun _ _ ↦ ht) fun _ _ ↦ ht
-  exact ⟨A, _, hA.mono subset_rfl fun _ _ ↦ by linarith⟩
-
 namespace Label.AreSmallOld
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
@@ -192,10 +178,10 @@ theorem HasWilsonMoves.isLayerMove {t : ℝ} (ht : t ≤ 1 / 32) {U₀ U : Confi
       (𝒵.boxConfig 𝔫 R s X U₀) (fun _ ↦ 64 * t) A w (𝒵.boxConfig 𝔫 R s X U)) ∧
     ∃ A w, ((h𝒳 X hX).stageLocalSeq hL 𝔫 0).IsLayerMove G univ (h𝒳.labelConfig hL 𝔫 R s hX 𝒵 U₀ f)
       (fun _ ↦ 64 * t) A w (h𝒳.labelConfig hL 𝔫 R s hX 𝒵 U f) :=
-  ⟨DomainSeq.exists_isLayerMove_of_smooth 𝔫.cubeTest.hG ht h₀.free h.free,
-    DomainSeq.exists_isLayerMove_of_smooth 𝔫.cubeTest.hG ht h₀.full h.full,
-    DomainSeq.exists_isLayerMove_of_smooth 𝔫.cubeTest.hG ht h₀.box h.box,
-    DomainSeq.exists_isLayerMove_of_smooth 𝔫.cubeTest.hG ht h₀.label h.label⟩
+  ⟨DomainSeq.exists_isLayerMove_of_smooth 𝔫.cubeTest.hG (fun _ _ ↦ ht) h₀.free h.free,
+    DomainSeq.exists_isLayerMove_of_smooth 𝔫.cubeTest.hG (fun _ _ ↦ ht) h₀.full h.full,
+    DomainSeq.exists_isLayerMove_of_smooth 𝔫.cubeTest.hG (fun _ _ ↦ ht) h₀.box h.box,
+    DomainSeq.exists_isLayerMove_of_smooth 𝔫.cubeTest.hG (fun _ _ ↦ ht) h₀.label h.label⟩
 
 end Label.AreSmallOld
 

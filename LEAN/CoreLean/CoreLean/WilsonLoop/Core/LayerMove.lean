@@ -38,7 +38,8 @@ centre.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.DomainSeq.IsLayerMove.exists_relative`: two moves of one configuration.
+* `CoreLean.WilsonLoop.DomainSeq.IsLayerMove.exists_relative`: two moves of one configuration;
+  `CoreLean.WilsonLoop.DomainSeq.exists_isLayerMove_of_smooth`: two smooth moves of the same sizes.
 * `CoreLean.WilsonLoop.DomainSeq.IsMovedConfig.exists_isSmoothLayerMove`,
   `CoreLean.WilsonLoop.IsComplexComparisonMove.isSmoothLayerMove`: the moves of
   `lem:label-data-complex` and of `prop:comparison` are smooth moves.
@@ -69,7 +70,10 @@ namespace DomainSeq
 /-- **`U = (e^{ia₀H}V)^w` on `W`, with sizes in the units of the layers** (Core,
 `lem:wilson-configurations`): on the bonds in `W` the configuration `U` is the move of `V` by the
 form `H` with values in `𝔤^c` and the gauge transformation `w` with values in `G^c` (`IsFormMove`),
-and `a_i‖H(x)‖ + ‖w(x) - 1‖ ≤ t(x)` at the sites `x ∈ W` of the layer `i` of the sequence. -/
+and `a_i‖H(x)‖ + ‖w(x) - 1‖ ≤ t(x)` at the sites `x ∈ W` of the layer `i` of the sequence.
+
+`H ∈ 𝔤^c` and `w ∈ G^c` are asked at all sites.  Nothing is lost by this: off `W` one may replace
+`H` by `0` and `w` by `1`, as the identity and the sizes read them at the sites of `W` only. -/
 structure IsLayerMove (G : GaugeGroup N) (D : DomainSeq S e he R) (W : Finset (Site S.size))
     (V : Config N S.size) (t : Site S.size → ℝ) (H : Form1 N S.size) (w : Site S.size → GLN)
     (U : Config N S.size) : Prop extends IsFormMove G W (S.spacing 0) V H w U where
@@ -248,6 +252,18 @@ theorem IsLayerMove.exists_relative [NeZero N] (hG : G.LieInput) {t₁ t₂ : Si
       ring
     refine (hAd hx μ hΨd).trans ?_
     linarith [norm_nonneg (H₂ μ x - H₁ μ x)]
+
+/-- **Two configurations which are smooth moves of one configuration** (Core,
+`lem:wilson-configurations`), with the same sizes `t`: the second is a move of the first, of the
+size `64t`. -/
+theorem exists_isLayerMove_of_smooth [NeZero N] (hG : G.LieInput) {U₁ U₂ : Config N S.size}
+    (ht : ∀ x ∈ W, t x ≤ 1 / 32) (h₁ : ∃ H w, D.IsSmoothLayerMove G W V t H w U₁)
+    (h₂ : ∃ H w, D.IsSmoothLayerMove G W V t H w U₂) :
+    ∃ A w, D.IsLayerMove G W U₁ (fun x ↦ 64 * t x) A w U₂ := by
+  obtain ⟨H₁, w₁, h₁⟩ := h₁
+  obtain ⟨H₂, w₂, h₂⟩ := h₂
+  obtain ⟨A, hA, -⟩ := h₁.exists_relative hG h₂.toIsLayerMove ht ht
+  exact ⟨A, _, hA.mono subset_rfl fun _ _ ↦ by linarith⟩
 
 /-! ### The moves of the minimisers -/
 
