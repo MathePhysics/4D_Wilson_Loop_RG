@@ -2355,6 +2355,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailBox
 public import CoreLean.WilsonLoop.Core.WilsonTailCollar
 public import CoreLean.WilsonLoop.Core.WilsonTailCubes
 public import CoreLean.WilsonLoop.Core.WilsonTailFree
+public import CoreLean.WilsonLoop.Core.WilsonTailInner
 public import CoreLean.WilsonLoop.Core.WilsonTailInnerBonds
 public import CoreLean.WilsonLoop.Core.WilsonTailOuter
 public import CoreLean.WilsonLoop.Core.WilsonTailRestriction
