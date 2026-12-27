@@ -791,9 +791,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.complexStageData_congr
   have _ := @Label.IsSmallOld.toComplex_stageFieldData
   -- the recursion of def:label-data, and its value at the real centre
-  have _ := @Label.IsSmallOld.pairLabelData_apply_of_mem
   have _ := @Label.IsSmallOld.pairLabelData_apply_of_mem_layerBonds
-  have _ := @Label.IsSmallOld.exists_pairLabelData_eq
   -- lem:label-data-background at a term, from the last stage to all data and configurations
   have _ := @MinimiserConstants.IsStageFieldConstant.realLabelData_eqOnLayers
   have _ := @MinimiserConstants.IsStageFieldConstant.realLabelConfig_eq
@@ -808,7 +806,6 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- lem:label-data-complex, with lem:label-data-real(i) for its real centre: the data and the
   -- configurations of the label at a complex pair near a real one; and their holomorphy
   have _ := @HasSupportMovedMinimiser.exists_labelData_complex_of_isRealFields
-  have _ := @Label.IsSmallOld.exists_isRegularCentre  -- real centre for lem:label-data-complex
   have _ := @HasSupportMovedMinimiser.exists_labelData_complex_analytic.{0}
   have _ := @Label.IsSmallOld.isNearRealFields_and_analyticAt
   have _ := @Label.IsSmallOld.IsMovedStage.norm_plaquetteActionOn_sub_le -- cor:label-data-orders(i)
@@ -892,9 +889,6 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.AreSmallOld.restrict_chainCutMember_mem_regularFields
   have _ := @MinimiserConstants.exists_forall_eventually_isCutConstant
   have _ := @Label.RChoice.exists_outerField_bounds
-  have _ := @Label.AreSmallOld.isNearBoxFields_of_boxPairProperty
-  have _ := @MinimiserConstants.IsBoxPairConstants.boxPairProperty_of_mem_extensions
-  have _ := @Label.RChoice.exists_chainRegular_outerField
   have _ := @Label.RChoice.IsInGaugeOfBoxes.isNearBoxFields
   -- def:component-measure: the measure of a treated component, the masses of its factors, its
   -- support, the integral over the disjoint union of the signed permutations, the integrals over
