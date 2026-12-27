@@ -206,7 +206,7 @@ theorem exists_hasCriticalExpansion_hasExpansionFixedPoint [ConnectedSpace G.car
   refine ⟨⟨⟨max R₁ R₁', hR₁'.trans (le_max_right _ _), (le_max_right _ _).trans hK'.R₀_le⟩,
     le_rfl⟩, fun P hP ↦ ?_⟩
   have hexp : HasCriticalExpansion K hr hG P { Kc with c₅ := min Kc.c₅ c } :=
-    ((h K hK).2 P ((le_max_left _ _).trans hP)).of_le le_rfl hle
+    ((h K hK).2 P ((le_max_left _ _).trans hP)).mono le_rfl hle
   have hϱ : ϱ ≤ (K.R₂ : ℝ) :=
     (Nat.le_ceil ϱ).trans (by exact_mod_cast (le_max_left _ _).trans hK'.R₀_le)
   exact ⟨hexp, hgrid K hK'.e₀_le hϱ P ((le_max_right _ _).trans hP) _ rfl hc₄' hCpf
