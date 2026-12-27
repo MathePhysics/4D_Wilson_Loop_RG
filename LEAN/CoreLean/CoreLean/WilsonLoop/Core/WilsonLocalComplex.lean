@@ -1,9 +1,9 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BoxFirstOrderComparison
 public import CoreLean.WilsonLoop.Core.CollarStageAction
 public import CoreLean.WilsonLoop.Core.FarFieldFirstOrder
 public import CoreLean.WilsonLoop.Core.FarPlaquetteSlice
+public import CoreLean.WilsonLoop.Core.FirstOrderRealPair
 public import CoreLean.WilsonLoop.Core.HolomorphicRealSlice
 public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrderSum
 public import CoreLean.WilsonLoop.Core.NearOldRegion
@@ -225,10 +225,8 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_one_le
       ‖fderiv ℂ (fun x ↦ hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V)
           F.toComplex 1 (𝔠, x)) 0 (B', 0)‖ ≤
         wilsonFarBound C P.toOperationParams n C₀ δ * (‖B'‖ / rd) := by
-  -- the first order at a real pair against that at the background of the box, where it vanishes
-  have _ := @HasSupportMovedMinimiser.exists_norm_actionFirstOrder_sub_le_of_far
-  have _ := @HasSupportMovedMinimiser.exists_fderiv_action_boxFieldRows_eq_zero
-  have _ := @HasSupportMovedMinimiser.exists_norm_actionTerm_expMul_sub_le
+  -- the first order at the configuration of the last stage
+  have _ := @HasSupportMovedMinimiser.exists_norm_actionFirstOrder_lastStage_le
   -- the outer collar at complex data; the real slice on the inner plaquettes and their number
   have _ := @HasSupportMovedMinimiser.exists_norm_action_collar_sub_le
   have _ := @norm_le_of_real_bonds.{0, 0}
