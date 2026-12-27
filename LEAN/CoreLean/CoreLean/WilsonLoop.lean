@@ -1806,6 +1806,7 @@ public import CoreLean.WilsonLoop.Core.StageCascade
 public import CoreLean.WilsonLoop.Core.StageCascadeStep
 public import CoreLean.WilsonLoop.Core.StageCellGauge
 public import CoreLean.WilsonLoop.Core.StageChainBonds
+public import CoreLean.WilsonLoop.Core.StageChainVariables
 public import CoreLean.WilsonLoop.Core.StageChangeOfVariables
 public import CoreLean.WilsonLoop.Core.StageCoordinateField
 public import CoreLean.WilsonLoop.Core.StageCoordinateSets
@@ -2803,6 +2804,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConstNe
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableSpace.Constructions
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableSpace.FinsetPiCongr
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableSpace.PiFinsetDisjSum
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariables
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariablesChain
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariablesJacobian
