@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.UnionBound
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Real
 public import CoreLean.WilsonLoop.Proof.DoublingSum
 public import CoreLean.WilsonLoop.Proof.DressedLoopClass
 

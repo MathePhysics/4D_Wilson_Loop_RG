@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.UnionBound
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Real
 public import CoreLean.WilsonLoop.Proof.CrossTotal
 public import CoreLean.WilsonLoop.Proof.FamilySum
 
@@ -26,12 +26,14 @@ traversals of the step, and the bounds `A^×_j` of `eq:cross-bound`.
 
 * `DressedLoopForm.IsDressed.summable_and_tsum_regular_le`: on every term of the class, the
   regular groups satisfy `Σ_W e^{θ(W)} ‖Y_W‖ ≤ Σ_𝔫 (eq:insertion-bound at 𝔫) +
-  Σ_{j ≤ k} 2^{k-j+1} A^×_j`, the sum converging.
+  Σ_{j ≤ k} 2^{k-j+1} A^×_j`, the sum converging (the factors `2^{k-j+1}` are the growth factors
+  `DressedLoopBounds.crossGrowth` of the class).
 * `DressedLoopForm.IsDressed.summable_and_tsum_groups_le_of_noLargeFields`: on the term without
   large-field regions all the groups do, without the factors `2^{k-j+1}`.
 * `DressedLoopForm.IsDressed.norm_familySum_le_of_noLargeFields`,
-  `DressedLoopForm.IsDressed.norm_value_le_of_noLargeFields`: **[WL] `lem:term-bound` on `ℓ₀`**
-  for a dressed loop of the class: `|Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)| ≤ e^I - 1` and
+  `DressedLoopForm.IsDressed.norm_value_le_of_noLargeFields`: the class-level form of
+  **[WL] `lem:term-bound` on `ℓ₀`** (before `eq:insertion-total`), for a dressed loop of the
+  class: `|Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)| ≤ e^I - 1` and
   `|𝒲_k| ≤ |κ| e^{Σ_{j ≤ k} ε_j} e^I`, with `I = Σ_𝔫 (eq:insertion-bound at 𝔫) + Σ_{j ≤ k} A^×_j`.
 
 ## Implementation notes
@@ -218,7 +220,8 @@ theorem summable_and_tsum_groups_le_of_noLargeFields (h : F.IsDressed π c b a h
   exact ⟨h₁.1, h₁.2.trans (add_le_add (sum_le_sum fun 𝔫 _ ↦ h.insertionWeight_le y hy 𝔫)
     (h.summable_and_tsum_cross_le_of_noLargeFields hZ hy).2)⟩
 
-/-- **[WL] `lem:term-bound`, the sum over the families on `ℓ₀`**, for a dressed loop of the class
+/-- **The class-level form of [WL] `lem:term-bound`, the sum over the families on `ℓ₀`** (before
+`eq:insertion-total`), for a dressed loop of the class
 on the term without large-field regions: at a field of the support,
 `|Σ_{𝔅 ≠ ∅} Q_k(𝔅) w_k(𝔅)| ≤ e^I - 1`, with `I` the sum of the right sides of
 `eq:insertion-bound` at the traversals of the step plus `Σ_{1 ≤ j ≤ k} A^×_j`. -/
@@ -236,7 +239,8 @@ theorem exponent_eq_constant (h : F.IsDressed π c b a hG) (hZ : t.label.NoLarge
     F.exponent = F.constant := by
   simp [exponent, h.localTerm_eq_zero hZ]
 
-/-- **[WL] `lem:term-bound` on `ℓ₀`**, for a dressed loop of the class on the term without
+/-- **The class-level form of [WL] `lem:term-bound` on `ℓ₀`** (before `eq:insertion-total`), for
+a dressed loop of the class on the term without
 large-field regions: at a field of the support,
 `|𝒲_k| ≤ |κ| e^{Σ_{j ≤ k} ε_j} e^I` (`eq:term-bound`, where `B_E(𝒞) ≥ Σ_j ε_j` and
 `I_*(𝒞) ≥ I`), with `I` the sum of the right sides of `eq:insertion-bound` at the traversals of
