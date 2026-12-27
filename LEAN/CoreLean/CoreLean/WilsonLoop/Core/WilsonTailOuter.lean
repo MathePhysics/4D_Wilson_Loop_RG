@@ -109,14 +109,9 @@ are identified. -/
 theorem MinimiserConstants.exists_norm_wilsonOuter_sub_le [NeZero N] (hr : G.IsLogRadius r)
     (hG : G.LieInput) {L : ℕ} (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) :
     ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
-    ∀ {C : CubeSystem} (𝔟 : BoundaryParams C G), C.L = L → ∀ (hL : 28 ≤ C.L),
-      K.R₂ * K.M₁ ≤ C.L ^ 𝔟.eMc → 0 < 𝔟.M₁ → 𝔟.eMc ≤ C.eM₂ →
-    ∀ {Kd : BackgroundFieldNumbers}, K.IsMinimalOrbit hr hG →
-      K.TwoMinimisersComparison hr hG 𝔟.eMc Kd Q → Cs ≤ Q.Cs →
-    ∀ {aStar b : ℝ}, 0 ≤ aStar → 2 * aStar ≤ K.a₁v → 2 * K.B₃ * aStar ≤ cs →
-      K.IsOperationClass Kd 𝔟.eMc (2 * K.B₃ * aStar) →
-      b + 4 * Q.Cs * K.B₃ * aStar ≤ 4 * Q.Cs * K.B₃ * Q.aCirc →
-      4 * Q.Cs * K.B₃ * aStar + b ≤ r →
+    ∀ {C : CubeSystem} (𝔟 : BoundaryParams C G) {Kd : BackgroundFieldNumbers},
+      K.IsMinimalOrbit hr hG → K.TwoMinimisersComparison hr hG 𝔟.eMc Kd Q →
+    ∀ {aStar b : ℝ} (hnum : K.IsWilsonTailNumbers Q Kd C 𝔟.eMc 𝔟.M₁ Cs cs aStar b),
     ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
       {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳), X ∈ 𝒳 →
     ∀ {F : GField G C.size} {V : Data G C.toScales} {V₀ : GField G (C.cellNum n)},
@@ -128,17 +123,19 @@ theorem MinimiserConstants.exists_norm_wilsonOuter_sub_le [NeZero N] (hr : G.IsL
         c ∈ C.bondsWithin n ℓ.ord_le (ℓ.componentInterior X) →
         c ∉ C.bondsMeeting n ℓ.ord_le (ℓ.componentInterior X 2) →
         V₀ c.1 c.2 = Data.averages hr F n c.1 c.2) →
-      ℓ.IsWilsonData X hr hG aStar b (h𝒳.newSeqOn 𝔟 hL (ℓ.bodyDomain X 2))
+      ℓ.IsWilsonData X hr hG aStar b (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2))
         (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0))
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳)
         (Data.averages hr F) V →
     ∀ {U U' : GField G C.size} {t t' : RetainedGauge.TransportRule},
-      IsMinimal hr (h𝒳.newSeqOn 𝔟 hL (ℓ.bodyDomain X 2)) (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳)
+      IsMinimal hr (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2))
+        (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳)
         hG K.a₀v (Data.averages hr F) (restrict (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) U) →
       IsMinimal hr (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0))
         (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) hG K.a₀v V
         (restrict (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) U') →
-      (h𝒳.newSeqOn 𝔟 hL (ℓ.bodyDomain X 2)).IsAxialGaugeOn (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳)
+      (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2)).IsAxialGaugeOn
+        (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳)
         (TransportRule.ofRetained C.toScales hr hG t) hr (Data.averages hr F)
         (restrict (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) U) →
       (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)).IsAxialGaugeOn
@@ -151,7 +148,7 @@ theorem MinimiserConstants.exists_norm_wilsonOuter_sub_le [NeZero N] (hr : G.IsL
           Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) := by
   obtain ⟨A, hA, Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonTop_sub_le hr hG K Q
   refine ⟨A, hA, Cs, hCs, cs, hcs, ?_⟩
-  intro C 𝔟 hCL hL hMc hM₁ hM₂ Kd hK hcomp hCsQ a b ha ha₁ hac hα hroom hrb
+  intro C 𝔟 Kd hK hcomp a b hnum
     n ℓ P X 𝒳 h𝒳 hX F V V₀ hglue hlabel hdata U U' t t' hU hU' hax hax' j hj g
   rw [inter_eq_left.2 (h𝒳.bodyDomain_subset_chainNewSupport hX (by norm_num : 0 ≤ 3))]
     at hdata hU' hax'
@@ -182,10 +179,10 @@ theorem MinimiserConstants.exists_norm_wilsonOuter_sub_le [NeZero N] (hr : G.IsL
     exact (Scales.grid_side_dvd hgrid (Nat.add_le_add C.eM_le_mT ℓ.ord_le)
       (Nat.add_le_add_right 𝔟.eMc_le_eM n)).trans (C.pi_side_dvd_r ℓ.ord_le)
   have hsub := bodyDomain_mono (ℓ := ℓ) (X := X) (by norm_num : 0 ≤ 2)
-  refine H 𝔟 hCL hL hMc hM₁ hM₂ hK hcomp hCsQ ha ha₁ hac hα hroom hrb h𝒳 hX
+  refine H 𝔟 hK hcomp hnum h𝒳 hX
     isUnion_bodyDomain hU₀ (DomainSeq.localisedSeq_Ω_subset_minimalSeq 1)
     (DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n)) (hZ.trans hsub) hZ ?_ (.inl ?_) ?_
-    (hs.wilsonOuter_margin 𝔟 hL) hdata hU hU' hax hax' j hj g
+    (hs.wilsonOuter_margin 𝔟 hnum.le_L) hdata hU hU' hax hax' j hj g
   · rw [AreSmallOld.newSeqOn, DomainSeq.localisedSeq_Ω_of_le le_rfl]
     exact subset_inter (hΩ.trans ((h𝒳.Ω_subset_chainOldΩ n).trans (chainOldΩ_subset_chainNewΩ n)))
       (sdiff_subset.trans (minimalDomain_mono hsub n))

@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailRestriction
 ## Main definitions and statements
 
 * `Label.IsWilsonData` states the regularity and shell comparison for a pair of data.
+* `MinimiserConstants.IsWilsonTailNumbers` collects the scale and smallness bounds.
 * `MinimiserConstants.exists_norm_wilsonBox_sub_le` bounds the third bracket, with its coupling.
 
 ## Implementation notes
@@ -55,8 +56,7 @@ structure IsWilsonData (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx)
   nonneg : 0 ≤ b
   close : ∀ i (hi : i ≤ C.k), ∀ c ∈ D₁.layerBonds i hi, c ∈ D₂.layerBonds i hi →
     c ∈ C.bondsWithin i hi W₁ → c ∈ C.bondsWithin i hi W₂ →
-    c ∈ C.bondsWithin i hi (ℓ.componentNbhd X 1 \
-      (C.r n ℓ.ord_le).shrinkSites ((C.pi n ℓ.ord_le).unionSites X) 2) →
+    c ∈ C.bondsWithin i hi (ℓ.componentNbhd X 1 \ ℓ.componentInterior X 2) →
     ∃ B : LieSpace hG, ‖LieSpace.val B‖ ≤ b ∧ V₂ i c.1 c.2 = LieSpace.expChart B * V₁ i c.1 c.2
 
 /-- **Trivial data satisfy the shell condition with `b = 0`** (Core, `lem:wilson-tail`),
@@ -147,6 +147,37 @@ namespace MinimiserConstants
 
 open Label
 
+/-- **Numerical hypotheses for the Wilson tail** (Core, `lem:wilson-tail`, `eq:a-star`,
+`eq:operation-class`). Here `M₁` is the first-domain distance of the localisation, which in
+the box problem is `K.M₁`. The comparison of minimisers is a separate hypothesis. -/
+structure IsWilsonTailNumbers [NeZero N] {L : ℕ} (K : MinimiserConstants G r L)
+    (Q : LocalisedBackgroundConstants) (Kd : BackgroundFieldNumbers) (C : CubeSystem)
+    (eMc M₁ : ℕ) (Cs cs aStar b : ℝ) : Prop where
+  /-- The scale factor of the lattice is that of the minimiser constants. -/
+  L_eq : C.L = L
+  /-- The lower bound on the scale factor used by the chain and the layer estimates. -/
+  le_L : 28 ≤ C.L
+  /-- The support collar fits inside an `M_c` block (`eq:layer-condition`). -/
+  R₂_mul_M₁_le : K.R₂ * K.M₁ ≤ C.L ^ eMc
+  /-- The first minimal domain is separated from the exterior. -/
+  M₁_pos : 0 < M₁
+  /-- The minimal block size is at most `M₂` (`def:parameters`). -/
+  eMc_le_eM₂ : eMc ≤ C.eM₂
+  /-- The comparison constant covers the one from `cor:axial-straight`. -/
+  Cs_le : Cs ≤ Q.Cs
+  /-- Nonnegativity of the regularity parameter. -/
+  aStar_nonneg : 0 ≤ aStar
+  /-- The two data are within the threshold of `thm:minimiser`. -/
+  two_mul_le_a₁v : 2 * aStar ≤ K.a₁v
+  /-- The plaquettes of the minimisers are within the range of `cor:axial-straight`. -/
+  two_mul_B₃_mul_le : 2 * K.B₃ * aStar ≤ cs
+  /-- Smallness for regular averages and `lem:two-minimisers-near`. -/
+  operationClass : K.IsOperationClass Kd eMc (2 * K.B₃ * aStar)
+  /-- The shell discrepancy fits in the range of `lem:two-minimisers`(ii). -/
+  le_aCirc : b + 4 * Q.Cs * K.B₃ * aStar ≤ 4 * Q.Cs * K.B₃ * Q.aCirc
+  /-- The discrepancy is within the logarithm radius (`lem:logarithm`). -/
+  le_radius : 4 * Q.Cs * K.B₃ * aStar + b ≤ r
+
 /-- **The common constant for a bracket of weight at most one** (Core, end of the proof
 of `lem:wilson-tail`). The estimate of `lem:two-minimisers-near` at distance `m R / 4`
 and count `s` gives the coupled bound for any larger count. -/
@@ -193,13 +224,9 @@ theorem exists_norm_wilsonBox_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
     {L : ℕ} (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) :
     ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
     ∀ {eMc : ℕ} {Kd : BackgroundFieldNumbers}, K.IsMinimalOrbit hr hG →
-      K.TwoMinimisersComparison hr hG eMc Kd Q → Cs ≤ Q.Cs →
-    ∀ {aStar b : ℝ}, 0 ≤ aStar → 2 * aStar ≤ K.a₁v → 2 * K.B₃ * aStar ≤ cs →
-      K.IsOperationClass Kd eMc (2 * K.B₃ * aStar) →
-      b + 4 * Q.Cs * K.B₃ * aStar ≤ 4 * Q.Cs * K.B₃ * Q.aCirc →
-      4 * Q.Cs * K.B₃ * aStar + b ≤ r →
-    ∀ {C : CubeSystem} {he : eMc ≤ C.mT}, C.L = L → 28 ≤ C.L →
-      K.R₂ * K.M₁ ≤ C.L ^ eMc → eMc ≤ C.eM₂ →
+      K.TwoMinimisersComparison hr hG eMc Kd Q →
+    ∀ {C : CubeSystem} {he : eMc ≤ C.mT} {aStar b : ℝ},
+      K.IsWilsonTailNumbers Q Kd C eMc K.M₁ Cs cs aStar b →
     ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx},
       ℓ.IsSmallOld P X → ∀ {V V' : GField G (C.cellNum n)},
       (∀ c ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P X),
@@ -231,9 +258,12 @@ theorem exists_norm_wilsonBox_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
   obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_abs_action_sub_le_of_restrict hr hG
   obtain ⟨A, hA, hbr⟩ := exists_norm_wilsonBracket_le K Q
   refine ⟨A, hA, Cs, hCs, cs, hcs, ?_⟩
-  intro eMc Kd hK hcomp hCsQ a b ha ha₁ hac hα hroom hrb C he hL hL' hMc hM₂
+  intro eMc Kd hK hcomp C he a b hnum
     n ℓ P X hX V V' hout hdata U U' t t' hU hU' hax hax' j hj g
-  subst L
+  obtain rfl := hnum.L_eq
+  have hMc := hnum.R₂_mul_M₁_le
+  have hM₂ := hnum.eMc_le_eM₂
+  have hL' := hnum.le_L
   let T := K.cubeTestParams hr hG C eMc he
   let W := (C.pi n ℓ.ord_le).unionSites X
   let Z := ℓ.wilsonRegion X (ℓ.wilsonBoxPlaquettes X)
@@ -263,7 +293,9 @@ theorem exists_norm_wilsonBox_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
       ((hw p (mem_filter.1 hp).2).trans_ne one_ne_zero) hz
   have hPl : Pl ⊆ plaquettesIn Z := fun p hp ↦ mem_plaquettesIn.2
     ⟨(mem_plaquettesIn.1 (mem_filter.1 (mem_filter.1 hp).1).1).1, fun z hz ↦ (hdist p hp z hz).1⟩
-  have hle := H hK hcomp hCsQ ha ha₁ hac hα hdata.nonneg hroom hrb Y' Y Y hS le_rfl le_rfl
+  have hle := H hK hcomp hnum.Cs_le hnum.aStar_nonneg hnum.two_mul_le_a₁v
+    hnum.two_mul_B₃_mul_le hnum.operationClass hdata.nonneg hnum.le_aCirc hnum.le_radius
+    Y' Y Y hS le_rfl le_rfl
     hD hD hΩ hΩ hZ hZ hdata.regular_left hdata.regular_right hU hU' hax hax' (fun i hi c hc hz ↦
       ⟨_, _, isLayerReference_cubeData_wilsonRegion (ℓ := ℓ) (X := X) hr hL' hM₂ hM₁ hc V,
         isLayerReference_cubeData_wilsonRegion (ℓ := ℓ) (X := X) hr hL' hM₂ hM₁ hc V', ?_⟩)
@@ -287,7 +319,7 @@ theorem exists_norm_wilsonBox_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
         · exact fun h ↦ hn (sub_eq_zero.2 (hinner.trans h.symm))
       simp [hm]
     rw [cut, cut, mul_one] at hle
-    exact hbr ha hdata.nonneg (by positivity)
+    exact hbr hnum.aStar_nonneg hdata.nonneg (by positivity)
       (hX.sum_le_wilsonCount (filter_subset _ _) hj) g hle
   · have h := heq i hi (DomainSeq.le_of_mem_layerBonds minimalSeq_Ω_succ hc) c
       (Scales.mem_bondsWithin_iff_mem_bondsIn.1 hz)
