@@ -148,54 +148,104 @@ theorem boxHoleDist_nonneg (x : Site C.size) : 0 ≤ hX.boxHoleDist hL 𝔫 x :=
 
 omit [CompactSpace G.carrier] [NeZero N] in
 /-- **The sum over the far plaquettes** (Core, `prop:wilson-local-complex`, the number `𝒩ˢ_X ω`):
-`sum_spacing_pow_mul_exp_boxHoleDist_le` for plaquettes of `X` based within the distance `1` of the
-complement of `W_h^{∼2}`.  With `T = LMR_{h+1}` the sum is at most
-`6·100⁴(2 + L⁸)(T⁴Ne^{-¼δT} + (LMR_n)⁴e^{-¼δMR_n})`. -/
-theorem sum_plaquettes_mul_exp_boxHoleDist_le {δ : ℝ} (hδ₀ : 0 ≤ δ)
-    (hδ : 8 * Real.log C.L ≤ δ * ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ))
+for plaquettes of `X` based within the distance `1` of the complement of `W_h^{∼2}` the sum of
+`(a₀/a_i)⁴e^{-δd}` is at most `C T⁴Ne^{-¼δT}`, `T = LMR_{h+1}`, with
+`C = 6·100⁴(2 + L⁸)(1 + 24(8L/δ)⁴)`.
+
+One half of the exponent, with `d ≥ ½T`, gives `e^{-¼δT}`.  The other half gives a sum which is
+bounded by `sum_spacing_pow_mul_exp_boxHoleDist_le`; there the part of the outer collar,
+`L⁸(100LMR_n)⁴e^{-⅛δMR_n}`, is at most a number which depends on `L` and `δ` only. -/
+theorem sum_plaquettes_mul_exp_boxHoleDist_le {δ : ℝ} (hδ₀ : 0 < δ)
+    (hδ : 16 * Real.log C.L ≤ δ * ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ))
     {Q : Finset (Site C.size × Fin 4 × Fin 4)}
     (hQ : Q ⊆ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X))
     (hQ' : ∀ p ∈ Q, p.1 ∈ siteNbhd (ℓ.oldNbhd X (P.oldOrder n) 2)ᶜ 1) :
     ∑ p ∈ Q, (C.spacing 0 / C.spacing ((hX.boxHoleSeq hL 𝔫).toDomSeq.sc p.1)) ^ 4 *
         Real.exp (-(δ * hX.boxHoleDist hL 𝔫 p.1)) ≤
-      6 * (100 ^ 4 * (2 + (C.L : ℝ) ^ 8)) * ((C.L * C.M * C.R (P.oldOrder n + 1)) ^ 4 * P.depth *
-          Real.exp (-(δ / 4 * (C.L * C.M * C.R (P.oldOrder n + 1)))) +
-        (C.L * C.M * C.R n) ^ 4 * Real.exp (-(δ / 4 * (C.M * C.R n)))) := by
+      6 * (100 ^ 4 * (2 + (C.L : ℝ) ^ 8)) * (1 + 24 * (8 * C.L / δ) ^ 4) *
+        ((C.L * C.M * C.R (P.oldOrder n + 1)) ^ 4 * P.depth *
+          Real.exp (-(δ / 4 * (C.L * C.M * C.R (P.oldOrder n + 1))))) := by
+  obtain ⟨T, hT⟩ : ∃ T : ℝ, T = C.L * C.M * C.R (P.oldOrder n + 1) := ⟨_, rfl⟩
   obtain ⟨g, hg⟩ : ∃ g : Site C.size → ℝ, g = fun x ↦
     (C.spacing 0 / C.spacing ((hX.boxHoleSeq hL 𝔫).toDomSeq.sc x)) ^ 4 *
-      Real.exp (-(δ * hX.boxHoleDist hL 𝔫 x)) := ⟨_, rfl⟩
+      Real.exp (-(δ / 2 * hX.boxHoleDist hL 𝔫 x)) := ⟨_, rfl⟩
+  have hs (x) : 0 ≤ (C.spacing 0 / C.spacing ((hX.boxHoleSeq hL 𝔫).toDomSeq.sc x)) ^ 4 :=
+    pow_nonneg (div_nonneg (C.spacing_pos _).le (C.spacing_pos _).le) _
   have hg₀ (x) : 0 ≤ g x := by
     rw [hg]
-    have := C.spacing_pos 0
-    have := C.spacing_pos ((hX.boxHoleSeq hL 𝔫).toDomSeq.sc x)
-    positivity
-  have hsum := hX.sum_spacing_pow_mul_exp_boxHoleDist_le hL 𝔫 hδ (T := Q.image Prod.fst)
-    fun x hx ↦ by
-      obtain ⟨p, hp, rfl⟩ := mem_image.1 hx
-      exact mem_inter.2 ⟨(mem_plaquettesIn.1 (hQ hp)).2 (mem_plaqCorners_self ..), hQ' p hp⟩
+    exact mul_nonneg (hs x) (Real.exp_pos _).le
+  -- the two halves of the exponent
+  have hterm p (_ : p ∈ Q) :
+      (C.spacing 0 / C.spacing ((hX.boxHoleSeq hL 𝔫).toDomSeq.sc p.1)) ^ 4 *
+        Real.exp (-(δ * hX.boxHoleDist hL 𝔫 p.1)) ≤ g p.1 * Real.exp (-(δ / 4 * T)) := by
+    rw [hg, mul_assoc, ← Real.exp_add]
+    refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (hs _)
+    have h := hX.half_mul_le_boxHoleDist hL 𝔫 p.1
+    rw [← hT] at h
+    nlinarith
   have hsix : ∑ p ∈ Q, g p.1 ≤ 6 * ∑ x ∈ Q.image Prod.fst, g x :=
     sum_le_six_mul_sum_image_fst (fun p hp ↦ (mem_plaquettesIn.1 (hQ hp)).1) hg₀
-  rw [hg] at hsix
-  refine (hsix.trans (mul_le_mul_of_nonneg_left hsum (by norm_num))).trans ?_
-  obtain ⟨T, hT⟩ : ∃ T : ℝ, T = C.L * C.M * C.R (P.oldOrder n + 1) := ⟨_, rfl⟩
-  obtain ⟨S, hS'⟩ : ∃ S : ℝ, S = C.L * C.M * C.R n := ⟨_, rfl⟩
-  rw [← hT, ← hS']
-  have hT₀ : 0 ≤ T := by rw [hT]; positivity
-  have he₁ : Real.exp (-(δ * (T / 2))) ≤ Real.exp (-(δ / 4 * T)) :=
-    Real.exp_le_exp.2 (by nlinarith)
-  have he₂ : δ * (C.M * C.R n / 4) = δ / 4 * (C.M * C.R n) := by ring
-  have hL₈ : 0 ≤ (C.L : ℝ) ^ 8 := by positivity
-  rw [he₂]
-  obtain ⟨E, hE⟩ : ∃ E, E = Real.exp (-(δ / 4 * (C.M * C.R n))) := ⟨_, rfl⟩
-  have hE₀ : 0 ≤ E := by rw [hE]; exact (Real.exp_pos _).le
-  rw [← hE]
-  calc _ ≤ 6 * (2 * P.depth * (100 * T) ^ 4 * Real.exp (-(δ / 4 * T)) +
-        (C.L : ℝ) ^ 8 * (100 * S) ^ 4 * E) := by gcongr
-    _ = 6 * (100 ^ 4 * 2) * (T ^ 4 * P.depth * Real.exp (-(δ / 4 * T))) +
-        6 * (100 ^ 4 * (C.L : ℝ) ^ 8) * (S ^ 4 * E) := by ring
-    _ ≤ 6 * (100 ^ 4 * (2 + (C.L : ℝ) ^ 8)) * (T ^ 4 * P.depth * Real.exp (-(δ / 4 * T))) +
-        6 * (100 ^ 4 * (2 + (C.L : ℝ) ^ 8)) * (S ^ 4 * E) := by
-        gcongr <;> linarith
+  have hsum := hX.sum_spacing_pow_mul_exp_boxHoleDist_le hL 𝔫 (δ := δ / 2) (by linarith)
+    (T := Q.image Prod.fst) fun x hx ↦ by
+      obtain ⟨p, hp, rfl⟩ := mem_image.1 hx
+      exact mem_inter.2 ⟨(mem_plaquettesIn.1 (hQ hp)).2 (mem_plaqCorners_self ..), hQ' p hp⟩
+  have hL₀ : (0 : ℝ) < C.L := by exact_mod_cast C.L_pos
+  -- the numbers `T⁴N ≥ 1`
+  have hV : 1 ≤ T ^ 4 * P.depth := by
+    have h₁ : (1 : ℝ) ≤ T := by
+      rw [hT]
+      exact_mod_cast Nat.one_le_iff_ne_zero.2 (mul_ne_zero (mul_ne_zero C.L_pos.ne'
+        (pow_pos C.L_pos _).ne') (pow_pos C.L_pos _).ne')
+    have h₂ : (1 : ℝ) ≤ P.depth := by
+      have h₃ := hX.oldOrder_lt
+      have h₄ : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
+      exact_mod_cast (by omega : 1 ≤ P.depth)
+    exact one_le_mul_of_one_le_of_one_le (one_le_pow₀ h₁) h₂
+  -- the outer collar
+  obtain ⟨A, hA⟩ : ∃ A : ℝ, A = 24 * (8 * C.L / δ) ^ 4 := ⟨_, rfl⟩
+  have hA₀ : 0 ≤ A := by rw [hA]; positivity
+  have hcoll : (C.L * C.M * C.R n : ℝ) ^ 4 * Real.exp (-(δ / 2 * (C.M * C.R n / 4))) ≤ A := by
+    obtain ⟨y, hy⟩ : ∃ y : ℝ, y = δ / 8 * (C.M * C.R n) := ⟨_, rfl⟩
+    have hy₀ : 0 ≤ y := by rw [hy]; positivity
+    have h := Real.pow_div_factorial_le_exp y hy₀ 4
+    have h₁ : (C.L * C.M * C.R n : ℝ) = 8 * C.L / δ * y := by
+      rw [hy]
+      field_simp
+    have h₂ : δ / 2 * (C.M * C.R n / 4) = y := by rw [hy]; ring
+    rw [h₁, h₂, Real.exp_neg, mul_inv_le_iff₀ (Real.exp_pos _), mul_pow, hA]
+    have h₃ : y ^ 4 ≤ 24 * Real.exp y := by
+      rw [div_le_iff₀ (by positivity)] at h
+      norm_num [Nat.factorial] at h
+      linarith
+    calc _ ≤ (8 * C.L / δ) ^ 4 * (24 * Real.exp y) := by gcongr
+      _ = _ := by ring
+  have hnum : ∑ x ∈ Q.image Prod.fst, g x ≤
+      100 ^ 4 * (2 + (C.L : ℝ) ^ 8) * (1 + A) * (T ^ 4 * P.depth) := by
+    rw [hg]
+    refine hsum.trans ?_
+    rw [← hT]
+    calc _ ≤ 2 * P.depth * (100 * T) ^ 4 * 1 + C.L ^ 8 * 100 ^ 4 * A := by
+          refine add_le_add (mul_le_mul_of_nonneg_left (Real.exp_le_one_iff.2 ?_)
+            (by positivity)) ?_
+          · have : 0 ≤ T := by rw [hT]; positivity
+            exact neg_nonpos.2 (by positivity)
+          · rw [mul_pow, ← mul_assoc, mul_assoc]
+            exact mul_le_mul_of_nonneg_left hcoll (by positivity)
+      _ ≤ 100 ^ 4 * 2 * (T ^ 4 * P.depth) + 100 ^ 4 * (C.L : ℝ) ^ 8 * A * (T ^ 4 * P.depth) := by
+          refine add_le_add (le_of_eq (by ring)) ?_
+          exact (le_of_eq (by ring)).trans (le_mul_of_one_le_right (by positivity) hV)
+      _ ≤ _ := by
+          have h₁ : 0 ≤ T ^ 4 * P.depth := zero_le_one.trans hV
+          have h₂ : 0 ≤ (C.L : ℝ) ^ 8 * (T ^ 4 * P.depth) := by positivity
+          have h₃ : 0 ≤ A * (T ^ 4 * P.depth) := by positivity
+          nlinarith
+  rw [← hT, ← hA]
+  calc _ ≤ ∑ p ∈ Q, g p.1 * Real.exp (-(δ / 4 * T)) := sum_le_sum hterm
+    _ ≤ 6 * (100 ^ 4 * (2 + (C.L : ℝ) ^ 8) * (1 + A) * (T ^ 4 * P.depth)) *
+        Real.exp (-(δ / 4 * T)) := by
+        rw [← sum_mul]
+        exact mul_le_mul_of_nonneg_right
+          (hsix.trans (mul_le_mul_of_nonneg_left hnum (by norm_num))) (Real.exp_pos _).le
     _ = _ := by ring
 
 end Label.IsSmallOld
@@ -344,8 +394,7 @@ property.  Let `(V₁, U₁)` and `(V₂, U₂)` be bases of the last sequence o
 regular with the constant `ε ≤ ε₀` and agree on the bonds of the layers with no end in `W_h^{∼1}`,
 and let `β` be a field with values in `𝔤`, `‖β‖ ≤ m`, which is `0` except at bonds of `𝐁_0` of the
 distance of at least `½σ` from `W_h^{∼2}`.  For a weight `|w| ≤ 1` the first orders in `β` of the
-action `A_X(w, ·)` at the two bases differ by at most
-`C₀(T⁴Ne^{-δT} + (LMR_n)⁴e^{-δMR_n}) m/ε`, `T = LMR_{h+1}`. -/
+action `A_X(w, ·)` at the two bases differ by at most `C₀T⁴Ne^{-δT} m/ε`, `T = LMR_{h+1}`. -/
 theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_sub_le_of_far
     [ConnectedSpace G.carrier] (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hK : K.IsMinimalOrbit hr hG) :
@@ -379,17 +428,17 @@ theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_sub_le_of_far
             ((C.pi n ℓ.ord_le).unionSites X) V₂ U₂ (Kd.Cd * ε) Kd.B₆ w
             ((hX.stageLocalSeq hL 𝔫 P.depth).lieRows 𝔫.cubeTest.hG β)‖ ≤
         C₀ * (m / ε) * ((C.L * C.M * C.R (P.oldOrder n + 1)) ^ 4 * P.depth *
-            Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1)))) +
-          (C.L * C.M * C.R n) ^ 4 * Real.exp (-(δ * (C.M * C.R n)))) := by
+          Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1))))) := by
   obtain ⟨δ₁, ϱ₁, hδ₁, H₁⟩ := hS.exists_sum_norm_actionFirstOrder_single_le_of_far hK
   obtain ⟨δ₂, ϱ₂, hδ₂, H₂⟩ := hS.exists_norm_actionFirstOrder_single_sub_le hK
-  refine ⟨min δ₁ (δ₂ / 8), max (max ϱ₁ ϱ₂) (16 * Real.log L / (27 * δ₂)), by positivity,
+  refine ⟨min δ₁ (δ₂ / 8), max (max ϱ₁ ϱ₂) (32 * Real.log L / (27 * δ₂)), by positivity,
     fun {eMc} hMc hϱ ↦ ?_⟩
   simp only [max_le_iff] at hϱ
   obtain ⟨⟨hϱ₁, hϱ₂⟩, hϱ₃⟩ := hϱ
   obtain ⟨ε₁, C₁, hε₁, hC₁, H₁⟩ := H₁ hMc hϱ₁
   obtain ⟨ε₂, C₂, hε₂, hC₂, H₂⟩ := H₂ hMc hϱ₂
-  refine ⟨min (min ε₁ ε₂) 1, 2 * C₁ + C₂ * (6 * (100 ^ 4 * (2 + (L : ℝ) ^ 8))), by positivity,
+  refine ⟨min (min ε₁ ε₂) 1, 2 * C₁ + C₂ * (6 * (100 ^ 4 * (2 + (L : ℝ) ^ 8)) *
+    (1 + 24 * (8 * L / (δ₂ / 2)) ^ 4)), by positivity,
     by positivity, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX ε hε hεle V₁ V₂ U₁ U₂ hV₁ hV₂ hV hU₁ hU₂ β m hm hβ hfar w hw
   simp only [le_min_iff] at hεle
@@ -436,48 +485,25 @@ theorem HasSupportMovedMinimiser.exists_norm_actionFirstOrder_sub_le_of_far
   rw [h𝔫.L_eq] at hn₁ hn₂ hfarsum ⊢
   -- the numbers
   obtain ⟨T, hT⟩ : ∃ T : ℝ, T = L * C.M * C.R (P.oldOrder n + 1) := ⟨_, rfl⟩
-  obtain ⟨S, hS'⟩ : ∃ S : ℝ, S = L * C.M * C.R n := ⟨_, rfl⟩
-  obtain ⟨S₁, hS₁⟩ : ∃ S₁ : ℝ, S₁ = C.M * C.R n := ⟨_, rfl⟩
-  rw [← hT, ← hS', ← hS₁] at hfarsum ⊢
-  rw [← hT] at hn₁ hn₂
+  rw [← hT] at hn₁ hn₂ hfarsum ⊢
   have hT₀ : 0 ≤ T := by rw [hT]; positivity
-  have hS₀ : 0 ≤ S₁ := by rw [hS₁]; positivity
   have hmε : m ≤ m / ε := by
     rw [le_div_iff₀ hε]
     exact mul_le_of_le_one_right hm.le hε₀
-  have he₁ : Real.exp (-(δ₁ * T)) ≤ Real.exp (-(min δ₁ (δ₂ / 8) * T)) :=
-    Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_right (min_le_left _ _) hT₀))
-  have he₂ {x : ℝ} (hx : 0 ≤ x) :
-      Real.exp (-(δ₂ / 2 / 4 * x)) ≤ Real.exp (-(min δ₁ (δ₂ / 8) * x)) :=
-    Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_right
-      ((min_le_right _ _).trans_eq (by ring)) hx))
   obtain ⟨A, hA⟩ : ∃ A, A = T ^ 4 * P.depth * Real.exp (-(min δ₁ (δ₂ / 8) * T)) := ⟨_, rfl⟩
-  obtain ⟨B, hB⟩ : ∃ B, B = S ^ 4 * Real.exp (-(min δ₁ (δ₂ / 8) * S₁)) := ⟨_, rfl⟩
   have hA₀ : 0 ≤ A := by rw [hA]; positivity
-  have hB₀ : 0 ≤ B := by rw [hB, hS']; positivity
-  have hn {s : ℝ} (hs : s ≤ C₁ * m * (T ^ 4 * P.depth * Real.exp (-(δ₁ * T)))) :
-      s ≤ C₁ * (m / ε) * A := by
-    refine hs.trans ?_
+  have he {δ' : ℝ} (h : min δ₁ (δ₂ / 8) ≤ δ') : T ^ 4 * P.depth * Real.exp (-(δ' * T)) ≤ A := by
     rw [hA]
     gcongr
-  rw [← hA, ← hB]
+  have hn {s : ℝ} (hs : s ≤ C₁ * m * (T ^ 4 * P.depth * Real.exp (-(δ₁ * T)))) :
+      s ≤ C₁ * (m / ε) * A :=
+    hs.trans (mul_le_mul (mul_le_mul_of_nonneg_left hmε hC₁) (he (min_le_left _ _))
+      (by positivity) (by positivity))
+  rw [← hA]
   have hfar₂ := (sum_le_sum hterm).trans_eq (sum_congr rfl fun p _ ↦ mul_assoc _ _ _)
   rw [← mul_sum] at hfar₂
-  have hAB : T ^ 4 * P.depth * Real.exp (-(δ₂ / 2 / 4 * T)) +
-      S ^ 4 * Real.exp (-(δ₂ / 2 / 4 * S₁)) ≤ A + B := by
-    have := he₂ hT₀
-    have := he₂ hS₀
-    rw [hA, hB]
-    gcongr
-  have hfar₂ := hfar₂.trans (mul_le_mul_of_nonneg_left (hfarsum.trans
-    (mul_le_mul_of_nonneg_left hAB (by positivity))) (by positivity))
-  calc _ ≤ 2 * (C₁ * (m / ε) * A) +
-        C₂ * (m / ε) * (6 * (100 ^ 4 * (2 + (L : ℝ) ^ 8)) * (A + B)) :=
-        norm_sum_mul_sub_add_sum_le hw (hn hn₁) (hn hn₂) hfar₂
-    _ ≤ 2 * (C₁ * (m / ε) * (A + B)) +
-        C₂ * (m / ε) * (6 * (100 ^ 4 * (2 + (L : ℝ) ^ 8)) * (A + B)) := by
-        gcongr
-        linarith
-    _ = _ := by ring
+  have hfar₂ := hfar₂.trans (mul_le_mul_of_nonneg_left (hfarsum.trans (mul_le_mul_of_nonneg_left
+    (he ((min_le_right _ _).trans_eq (by ring))) (by positivity))) (by positivity))
+  exact (norm_sum_mul_sub_add_sum_le hw (hn hn₁) (hn hn₂) hfar₂).trans_eq (by ring)
 
 end CoreLean.WilsonLoop

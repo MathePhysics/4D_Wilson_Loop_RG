@@ -68,13 +68,11 @@ open AverageHolo Blocks _root_.CoreLean.GaugeGroup
 
 /-! ### The number `ω'` -/
 
-/-- **The number `ω'` of the steps (B0) and (B1)(ii)**, without the factor `g_n⁻²`:
-`C(T⁴Ne^{-δT} + (LMR_n)⁴e^{-δMR_n})`, `T = LMR_{h+1}`.  The second summand is that of the outer
-collar (`HasSupportMovedMinimiser.exists_norm_action_collar_sub_le`). -/
+/-- **The number `ω'` of the steps (B0) and (B1)(ii)** (Core, `prop:wilson-local-complex`), without
+the factor `g_n⁻²`: `C T⁴Ne^{-δT}`, `T = LMR_{h+1}`. -/
 def wilsonFarBound (C : CubeSystem) (P : OperationParams) (n : ℕ) (C₀ δ : ℝ) : ℝ :=
   C₀ * ((C.L * C.M * C.R (P.oldOrder n + 1)) ^ 4 * P.depth *
-      Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1)))) +
-    (C.L * C.M * C.R n) ^ 4 * Real.exp (-(δ * (C.M * C.R n))))
+    Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1)))))
 
 /-! ### The function -/
 
@@ -107,13 +105,13 @@ constants are chosen in the order of the statement: `K_⋄`, `C₀`, `a₀`, `δ
 of the pair at vanishing fields, `0 < r_⋄ ≤ ε` with `K_⋄^{N+1}(1 + C₂₄M⁷)r_⋄ ≤ c`, and
 `‖𝔠‖_∞ ≤ ¼r_⋄`.  On the plaquettes of `X` which are not in `W_h^{∼3}` the action of
 `c^{(0)}_X[e^{i𝔠}V; 0, F]` and that of the background `U^r_0[e^{i𝔠}V]` of the box differ by at most
-`C₀(T⁴Ne^{-δT} + (LMR_n)⁴e^{-δMR_n})`, `T = LMR_{h+1}`.
+`C₀T⁴Ne^{-δT}`, `T = LMR_{h+1}`.
 
 The Core bounds this difference by the real slice over all the sites of `X`, whose number in the
 units of the layers is not bounded in `n`.  Here the slice is used for one plaquette at a time
 (`exists_norm_actionTerm_pairMinimiser_sub_le_complex`), at the inner sites and in the outer collar
-alike, and the exponential is summed over the plaquettes.  The second summand is the part of the
-outer collar. -/
+alike, and the exponential is summed over the plaquettes.  A plaquette in the outer collar has the
+weighted distance `½T` from the old region too, and the gain of the layers in addition. -/
 theorem HasSupportMovedMinimiser.exists_norm_lumpedAction_sub_pairBoxConfig_le
     (hL28 : 28 ≤ L) (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) :
     ∃ ϱ : ℝ, ∀ {eMc : ℕ} {c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ : ℝ}, L * K.R₂ * K.M₁ ≤ L ^ eMc →
@@ -140,13 +138,13 @@ theorem HasSupportMovedMinimiser.exists_norm_lumpedAction_sub_pairBoxConfig_le
         wilsonFarBound C P.toOperationParams n C₀ δ := by
   obtain ⟨δ, C₁, ϱ, hδ, hC₁, H⟩ :=
     hS.exists_norm_actionTerm_pairMinimiser_sub_le_complex hL28 hK
-  refine ⟨max ϱ (8 * Real.log L / (27 * δ)), ?_⟩
+  refine ⟨max ϱ (16 * Real.log L / (27 * δ)), ?_⟩
   intro eMc c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ hMc hϱ hc hb hc₁₀' hc₁₄ hC₂₄ hbox
   obtain ⟨hϱ₁, hϱ₂⟩ := max_le_iff.1 hϱ
   obtain ⟨Kc, c₀, hKc, hc₀, H⟩ := H hMc hϱ₁ hc hb hc₁₀' hc₁₄ hC₂₄ hbox
   have hL₁ : 1 ≤ (L : ℝ) := by exact_mod_cast (by omega : 1 ≤ L)
-  refine ⟨Kc, 6 * C₁ * (100 ^ 4 * (2 + (L : ℝ) ^ 8)), c₀ / 2, δ / 4, hKc, by positivity,
-    by positivity, by positivity, fun a ha hac ↦ ?_⟩
+  refine ⟨Kc, C₁ * (6 * (100 ^ 4 * (2 + (L : ℝ) ^ 8)) * (1 + 24 * (8 * L / δ) ^ 4)), c₀ / 2, δ / 4,
+    hKc, by positivity, by positivity, by positivity, fun a ha hac ↦ ?_⟩
   obtain ⟨c₁₀'', c, he, he', he'', hc', H⟩ := H a ha (by linarith)
   refine ⟨c₁₀'', c, c, he, he', he'', hc', hc', ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa R ε rd V F Z hZ hrd hrdε hF hsize hs 𝔠 h𝔠
@@ -162,7 +160,7 @@ theorem HasSupportMovedMinimiser.exists_norm_lumpedAction_sub_pairBoxConfig_le
   -- the far plaquettes
   obtain ⟨Q, hQ⟩ : ∃ Q, Q = {p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X) |
     ℓ.farWeight P.toOperationParams X 1 p ≠ 0} := ⟨_, rfl⟩
-  have hsum := hX.sum_plaquettes_mul_exp_boxHoleDist_le hL 𝔫 (δ := δ) hδ.le (by
+  have hsum := hX.sum_plaquettes_mul_exp_boxHoleDist_le hL 𝔫 (δ := δ) hδ (by
     rw [h𝔫.L_eq, h𝔫.eMc_eq]
     rw [div_le_iff₀ (by positivity)] at hϱ₂
     push_cast
@@ -194,7 +192,7 @@ theorem HasSupportMovedMinimiser.exists_norm_lumpedAction_sub_pairBoxConfig_le
 `HasSupportMovedMinimiser.exists_norm_lumpedAction_sub_pairBoxConfig_le`: let `B'` be a (complex)
 field on `𝐁_0` which vanishes at the bonds within less than `½σ` of `W_h^{∼2}`.  The derivative of
 the action of `c^{(0)}_X[e^{i𝔠}V; ·]` on all the plaquettes of `X`, at vanishing fields and in the
-direction `(B', 0)`, is at most `C₀(T⁴Ne^{-δT} + (LMR_n)⁴e^{-δMR_n})‖B'‖/r_⋄`.
+direction `(B', 0)`, is at most `C₀T⁴Ne^{-δT}‖B'‖/r_⋄`, `T = LMR_{h+1}`.
 
 Here `‖B'‖` is the sup norm.  The Core's bound on the real slice is for the derivative at one bond
 of `𝐁_0`; the sum over these bonds is in the count `T⁴N`.

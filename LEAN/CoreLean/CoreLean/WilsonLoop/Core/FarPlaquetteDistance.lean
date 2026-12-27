@@ -11,9 +11,9 @@ public import CoreLean.WilsonLoop.Core.WilsonLocalComplexReal
 Core, `Continuum Limit Drafts/BALABAN_CORE.tex`, the proof of `prop:wilson-local-complex`, Step B,
 (B0).  The plaquettes of the weight `χ'_h` are those of `X` which are not in `W_h^{∼3}`.  In the
 sequence `{Ω^Y_i}` of the complement of the old region their weighted distance from the boundary
-bonds in `W_h^{∼2} \ W_h^{∼1}` is at least `½ L M R_{h+1}`, and in the outer collar of `X` it is at
-least `¼ M R_n` with the gain of the layers.  So the sum of `(a₀/a_i)⁴ e^{-δd}` over their base
-points is bounded uniformly in the order `n`, though the sum of `(a₀/a_i)⁴` is not.
+bonds in `W_h^{∼2} \ W_h^{∼1}` is at least `½ L M R_{h+1}`, and in the outer collar of `X` it is
+also at least `¼ M R_n` with the gain of the layers.  So the sum of `(a₀/a_i)⁴ e^{-δd}` over their
+base points is bounded uniformly in the order `n`, though the sum of `(a₀/a_i)⁴` is not.
 
 ## Main definitions
 
@@ -21,7 +21,8 @@ points is bounded uniformly in the order `n`, though the sum of `(a₀/a_i)⁴` 
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Label.IsSmallOld.boxHoleDist_le_siteDist`: the lower bound.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.half_mul_le_boxHoleDist`: `d ≥ ½ L M R_{h+1}`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.boxHoleDist_le_siteDist`: `d` is a lower bound.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.sum_spacing_pow_mul_exp_boxHoleDist_le`: the sum.
 
 ## References
@@ -59,12 +60,20 @@ variable (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (𝔫 : S
 open Classical in
 /-- **The distance `d_x` of a far plaquette based at `x` from the old region** (Core,
 `prop:wilson-local-complex`, Step B, (B0)), a lower bound: `½ L M R_{h+1}` at the inner sites of
-`X`, and `¼ M R_n + (1 - L⁻¹) RM (n - i - 1)`, `i` the layer of `x` in `{Ω^Y_i}`, in the outer
-collar. -/
+`X`, and in the outer collar the maximum of this number and `¼ M R_n + (1 - L⁻¹) RM (n - i - 1)`,
+`i` the layer of `x` in `{Ω^Y_i}`. -/
 def boxHoleDist (x : Site C.size) : ℝ :=
   if x ∈ ℓ.wilsonInnerSites X then (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) / 2
-  else (C.M * C.R n : ℝ) / 4 + (1 - (C.L : ℝ)⁻¹) * (((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ) *
-    ((n - (hX.boxHoleSeq hL 𝔫).toDomSeq.sc x - 1 : ℕ) : ℝ))
+  else max ((C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) / 2)
+    ((C.M * C.R n : ℝ) / 4 + (1 - (C.L : ℝ)⁻¹) * (((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ) *
+      ((n - (hX.boxHoleSeq hL 𝔫).toDomSeq.sc x - 1 : ℕ) : ℝ)))
+
+/-- The distance `d_x` is at least `½ L M R_{h+1}`, in the outer collar too. -/
+theorem half_mul_le_boxHoleDist (x : Site C.size) :
+    (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) / 2 ≤ hX.boxHoleDist hL 𝔫 x := by
+  unfold boxHoleDist
+  split_ifs
+  exacts [le_rfl, le_max_left _ _]
 
 /-- A site of `X` which is not an inner one lies in the outer collar. -/
 theorem _root_.CoreLean.WilsonLoop.Label.exists_dinf_le_of_notMem_wilsonInnerSites
@@ -85,8 +94,10 @@ theorem boxHoleDist_le_siteDist {x : Site C.size} (hxX : x ∈ (C.pi n ℓ.ord_l
     hX.boxHoleDist hL 𝔫 x ≤ (hX.boxHoleSeq hL 𝔫).siteDist
       (SmallFieldBlocks.bc (hX.boxHoleSeq hL 𝔫).toDomSeq x) ((C.cells i hi).centre b.2) := by
   unfold boxHoleDist
+  have hhalf := hX.half_mul_le_siteDist_bc_boxHoleSeq hL 𝔫 hx hb (mem_bondEnds.2 (.inl rfl))
   split_ifs with h
-  · exact hX.half_mul_le_siteDist_bc_boxHoleSeq hL 𝔫 hx hb (mem_bondEnds.2 (.inl rfl))
+  · exact hhalf
+  refine max_le hhalf ?_
   have hn := hX.oldOrder_lt
   refine le_siteDist_of_collar (ℓ := ℓ) (X := X) hL ?_ ?_
     (exists_dinf_le_of_notMem_wilsonInnerSites hxX h) fun y hy ↦ ?_
@@ -116,6 +127,11 @@ theorem sum_spacing_pow_mul_exp_boxHoleDist_le {δ : ℝ}
           Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1) / 2))) +
         C.L ^ 8 * (100 * (C.L * C.M * C.R n)) ^ 4 * Real.exp (-(δ * (C.M * C.R n / 4))) := by
   classical
+  have hδ₀ : 0 ≤ δ := by
+    have hpos : (0 : ℝ) < (27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) := by
+      exact_mod_cast Nat.mul_pos (by norm_num) (pow_pos C.L_pos _)
+    have := Real.log_nonneg (show (1 : ℝ) ≤ C.L by exact_mod_cast C.L_pos)
+    exact nonneg_of_mul_nonneg_left (by linarith) hpos
   have hn := hX.oldOrder_lt
   have hTX {x} (hx : x ∈ T) := (mem_inter.1 (hT hx)).1
   have hTW {x} (hx : x ∈ T) := (mem_inter.1 (hT hx)).2
@@ -158,7 +174,8 @@ theorem sum_spacing_pow_mul_exp_boxHoleDist_le {δ : ℝ}
           Real.exp (-((4 * (k - 2) : ℕ) * Real.log C.L)) := by
         rw [Real.exp_neg, Real.exp_nat_mul, Real.exp_log (by linarith)]
       rw [boxHoleDist, ite_eq_right hx, hpow, ← Real.exp_add]
-      refine Real.exp_le_exp.2 ?_
+      refine (Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_left (le_max_right _ _)
+        hδ₀))).trans (Real.exp_le_exp.2 ?_)
       have h₁ : 4 * Real.log C.L * ((k - 1 : ℕ) : ℝ) ≤ δ * ((1 - (C.L : ℝ)⁻¹) *
           (((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ) * ((k - 1 : ℕ) : ℝ))) := by
         have h₂ : 4 * Real.log C.L ≤
