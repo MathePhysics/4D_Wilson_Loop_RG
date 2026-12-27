@@ -3,7 +3,7 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
-public import CoreLean.WilsonLoop.Proof.OldOccurrences
+public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 
@@ -338,15 +338,35 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- `μ`.  Over the graphs, a term is a finite set of occurrence vertices `(Γ, n)` of pairwise
   -- distinct old clusters (`hasSum_interaction_occurrenceVertices`), a pairwise condition, the
   -- input form of `Finset.tsum_pairwise_eq_tsum_isCompatibleMergeFamily`: each old cluster carries
-  -- one vertex, which goes whole to one group of the step (the copies of one cluster lie in one
-  -- group by the arc-set rule of `def:groups-of-step`, still to be stated as its own lemma), in
-  -- place of the factor `m! / ∏ m_𝒢!` of the sequences.  Still to do: insert it into
-  -- `eq:pre-grouping`, the vertices of a term next to its other constituents.
+  -- one vertex, which goes whole to one group of the step, in place of the factor `m! / ∏ m_𝒢!`
+  -- of the sequences.
   have _ := @DressedLoopForm.IsDressed.hasSum_interaction.{0}
   have _ := @DressedLoopForm.IsDressed.hasSum_interaction_occurrenceVertices.{0}
   have _ := @DressedLoopForm.summable_norm_occurrenceVertices.{0}
   have _ := @DressedLoopForm.summable_norm_oldOccurrence.{0}
   have _ := @DressedLoopForm.norm_oldOccurrence_eq_prod_graph.{0}
+  -- The remark after `def:groups-of-step`: the groups of one old occurrence lie in one group of
+  -- the step `n + 1` (the incompatibility graph of a cluster is connected and (v) ties its
+  -- incompatible groups), and so do the copies of one cluster (the arc-set rule ties the copies
+  -- of a group); this is why a cluster with its multiplicity, an occurrence vertex, goes whole to
+  -- one group.
+  have _ := @HardCoreGas.IsCluster.mergeSetoid.{0, 0}
+  have _ := @HardCoreGas.IsCluster.mergeSetoid_of_copies.{0, 0, 0}
+  -- `eq:old-occurrences` inserted into `eq:pre-grouping`: `Σ_𝔅 Q_n(𝔅) g(𝔅)`, `g(𝔅) = Σ_τ h(𝔅, τ)`,
+  -- is the sum over the terms `(𝔅, V, τ)` when it converges absolutely (the hypothesis of
+  -- `prop:regrouping`); the data `τ = (𝔜, 𝔐, 𝓛, 𝒪)` of the step `n + 1` are still free, as the
+  -- link and vacuum expansions (`eq:link-expansion`, `eq:vacuum-occurrences`) and the marked
+  -- polymers of a term are not yet formalised.  On the dressed loop itself, the expansion of its
+  -- value.
+  have _ := @DressedLoopForm.IsDressed.hasSum_sigma_occurrenceFactor_mul.{0, 0}
+  have _ := @DressedLoopForm.value_eq_tsum_occurrenceFactor_mul.{0}
+  -- `prop:regrouping` on the members and the occurrence vertices: for a merging condition which
+  -- ties a vertex to the members with which its cluster is incompatible (`def:groups-of-step`(v)),
+  -- the sum over the pairs `(𝔅, V)` is the sum over the families of compatible groups, each with
+  -- the factor of its own vertices, valid for its own members.  Still to do: the constituents of
+  -- the step `n + 1` (marked polymers, links, vacuum occurrences) next to these, the arc-set rule
+  -- as the merging condition, and the factorisation of the word over the groups.
+  have _ := @DressedLoopForm.IsDressed.tsum_interaction_mul_eq_tsum_isCompatibleMergeFamily.{0}
   -- The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss
   -- for the reference gas of the step `n + 1` (as `IsDressed.kp_referenceGas` gives it at the step
   -- `n` on the terms without large-field regions) makes `Σ_Γ |φ_{n+1}(Γ)|` finite.

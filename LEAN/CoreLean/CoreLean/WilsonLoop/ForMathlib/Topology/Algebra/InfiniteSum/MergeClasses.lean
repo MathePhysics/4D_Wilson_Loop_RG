@@ -16,9 +16,11 @@ terms of `eq:pre-grouping`, the instantiation still has to supply:
 
 * the passage from the ordered sequences of old occurrences of a term to labelled sets, with the
   factor `m! / ∏ m_𝒢!` of `eq:old-occurrences`, since the map from the terms to the families of
-  groups is that many to one;
+  groups is that many to one (done for the old occurrences through their vertices `(Γ, n)` in
+  `Proof/OccurrenceRegrouping.lean`);
 * the conditions of validity of a term which are not pairwise (`T ⊆ 𝔐` for a link, the count
-  `s(𝒞)`), as a summand `f = 0` off the valid terms or in the type of the constituents;
+  `s(𝒞)`), as a summand `f = 0` off the valid terms or in the type of the constituents (done for
+  the old occurrences, "incompatible with a member", in `Proof/OccurrenceRegrouping.lean`);
 * the choices made in a term (the gaps filled, with their weights; the carriers of the links), as
   data of its constituents, so that the merging condition does not depend on the term.
 

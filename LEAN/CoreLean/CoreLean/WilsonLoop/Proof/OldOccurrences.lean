@@ -53,7 +53,8 @@ form which the occurrence vertices use; it is stated here.  The absolute converg
 `Σ_Γ |φ_k(Γ)|`, which [WL] takes from `lem:root-bound` at the step `k` ("on every labelled term"),
 is the hypothesis of `hasSum_interaction`; in the class it is the clause
 `IsDressed.summable_clusterNumber`.  Where the reference gas satisfies the condition of Kotecký and
-Preiss (on the terms without large-field regions, `IsDressed.kp_referenceGas`), that clause follows
+Preiss (on the terms without large-field regions, `IsDressed.kp_referenceGas` in
+`Proof/OccurrenceVertices.lean`), that clause follows
 (`summable_norm_clusterNumber_of_kp`), because the groups of a term are finite in number, so that
 the rooted bound at the set of all of them bounds every cluster.
 
@@ -198,7 +199,7 @@ then `Σ_Γ |φ_k(Γ)| < ∞` over all the multisets of groups of the term.  The
 number, so that the rooted bound (`HardCoreGas.summable_norm_clusterWeight_mul_exp`) at the set of
 all of them bounds every cluster.  This discharges the clause `IsDressed.summable_clusterNumber` of
 the class wherever the condition holds, as on the terms without large-field regions
-(`IsDressed.kp_referenceGas`). -/
+(`IsDressed.kp_referenceGas`, in `Proof/OccurrenceVertices.lean`). -/
 theorem summable_norm_clusterNumber_of_kp [Finite κ] {d a : F.madeGroups → ℝ} (hd : ∀ W, 0 ≤ d W)
     (hKP : F.referenceGas.KP (fun W ↦ ‖F.subtracted W‖ * Real.exp (d W)) a) :
     Summable fun Γ : Multiset (TermGroup C γ t.label.ord_le) ↦ ‖F.clusterNumber Γ‖ := by

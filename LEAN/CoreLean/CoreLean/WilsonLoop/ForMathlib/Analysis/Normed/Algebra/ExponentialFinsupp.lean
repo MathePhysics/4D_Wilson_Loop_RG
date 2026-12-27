@@ -35,8 +35,8 @@ exponential of a cluster expansion (the old occurrences of [WL] `eq:old-occurren
   `Complex.hasSum_subtype_finsupp_prod_pow_div_factorial` over the multiplicities supported in a
   set.
 * `norm_finsupp_prod_pow_div_factorial`: the norm of a term is the term of the norms.  As a
-  product over the graph of `μ` (`Finsupp.prod_graph`), it is the product of the weights of the
-  occurrences `(i, μ(i))`.
+  product over the graph of `μ` (`Finsupp.prod_graph`, in `ForMathlib/Data/Finsupp/Graph.lean`), it
+  is the product of the weights of the occurrences `(i, μ(i))`.
 
 ## Implementation notes
 
@@ -265,8 +265,9 @@ namespace NormedSpace
 
 variable [RCLike 𝕂]
 
-/-- `(k!)⁻¹ • y = y / k!` for the `ℚ`-scalar `(k!)⁻¹`. -/
-theorem inv_factorial_smul_eq_div (k : ℕ) (y : 𝕂) : (k ! : ℚ)⁻¹ • y = y / k ! := by
+/-- `(k!)⁻¹ • y = y / k!` for the `ℚ`-scalar `(k!)⁻¹`: the passage from the `ℚ`-algebra statements
+to the scalar ones. -/
+private theorem inv_factorial_smul_eq_div (k : ℕ) (y : 𝕂) : (k ! : ℚ)⁻¹ • y = y / k ! := by
   rw [Algebra.smul_def, eq_ratCast, Rat.cast_inv, Rat.cast_natCast, inv_mul_eq_div]
 
 /-- **The terms of the exponential formula are absolutely summable**, for scalars. -/
