@@ -25,6 +25,9 @@ defined for any configuration `V`, any linear map `H` in place of `H₁` and any
   `⟨H₁ h C̃^{(2)}(B, B'), c⟩` at a configuration `V`, for any `H₁` which is real on the `𝔤`-valued
   functions and any `𝔤`-valued current `c`.
 * `ZeroCouplingSetting.H1_levelUnitDataAt_valL2`: `H₁` of the pair on the `𝔤`-valued functions.
+* `ZeroCouplingSetting.reFormL2Operator_unitFormCurrentWith_H1`: the operator of the current term
+  at `H₁` of the pair, in a free current; `levelReFormOperatorAt_unitFormCurrent`: at its own
+  current.
 * `ZeroCouplingSetting.eventually_levelReFormOperatorAt_unitFormCurrent`: **the operator of the
   current term near the trivial configuration**, in the regime.
 
@@ -58,6 +61,16 @@ theorem WilsonLoop.re_unitFormCurrentWith_valForm1L2 {N L m : ℕ} [NeZero N] [N
         (unitH d.r L d.config d.sets.coarse (unitC2Bilin d.r L d.config B B'))))⟫ := by
   rw [unitFormCurrentWith_apply, ha, pairForm1_symm]
   exact re_pairForm1_valForm1L2_proj hG a c _
+
+/-- **`H₁` reads only the projection of a function onto `𝔤^c`** (Core
+`def:landau-operators`(iv)). -/
+theorem PairConcrete.apply_piFun_of_eq_H1 {N : ℕ} [NeZero N] {G : GaugeGroup N} {S : SeqDom}
+    {hG : G.LieInput} {d : PairConcrete.Data S N}
+    {T : (LBond S → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ] Form1 N (SequenceAverages.N0 S)}
+    (h : T = H1 S hG d) (C : LBond S → Matrix (Fin N) (Fin N) ℂ) :
+    T (piFun hG (LBond S) C) = T C := by
+  rw [h]
+  simp only [H1, Hop, LinearMap.comp_apply, cinv_P (piFun_idem hG (LBond _))]
 
 namespace WilsonLoop.ZeroCouplingSetting
 
@@ -185,9 +198,27 @@ theorem H1_levelUnitDataAt_valL2 (hj : j ≤ n) {V : Config N (P.levelSize n m 0
     (LinearMap.constrainedMinimiser_isometry_comp (P.levelG1InverseAt n m j hj V) _
       (P.levelLayerIsometry n m j hj)) B).symm
 
+/-- **The operator of the current term `⟨H₁ h C̃^{(2)}(B, B'), c⟩` at the minimiser `H₁` of the
+pair** (Core `eq:unit-form`, `def:landau-operators`(iv)): at a configuration `V` where the operators
+of the pair `(V, 𝐉(V))` are real and exist, in a free `𝔤`-valued current `c`, it is
+`levelCurrentTermAt` at `H₁(V)`.  These are the least hypotheses; at the configurations of
+`IsRealLevelConfig` this is `IsRealLevelConfig.reFormL2Operator_unitFormCurrentWith_stepH1`. -/
+theorem reFormL2Operator_unitFormCurrentWith_H1 (hj : j ≤ n) {V : Config N (P.levelSize n m 0)}
+    (ha : (P.levelUnitDataAt n m j hj V).pair.AgreesWithHolomorphic)
+    (hr : RetainedLandauRealAt (S := P.levelSeq n m j hj) h𝔤 Set.univ
+      (P.levelUnitDataAt n m j hj V).pair.U (P.levelUnitDataAt n m j hj V).pair.J)
+    (hK : (P.levelUnitDataAt n m j hj V).pair.LandauInvertible (S := P.levelSeq n m j hj) h𝔤)
+    (c : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))) :
+    reFormL2Operator h𝔤 (unitFormCurrentWith (P.levelUnitDataAt n m j hj V)
+        (H1 (P.levelSeq n m j hj) h𝔤 (P.levelUnitDataAt n m j hj V).pair) (valForm1L2 h𝔤 _ c)) =
+      P.levelCurrentTermAt n m j hj V (P.levelG1MinimiserAt n m j hj V) c :=
+  P.reFormL2Operator_unitFormCurrentWith_levelUnitDataAt hj V
+    (P.H1_levelUnitDataAt_valL2 hj ha hr hK) (PairConcrete.apply_piFun_of_eq_H1 rfl) c
+
 /-- **The operator of the current term of the form of a step at its own current** (Core
-`eq:unit-form`): at a configuration `V` where the operators of the pair `(V, 𝐉(V))` are real and
-exist, it is `levelCurrentTermAt` at `H₁(V)` and `𝐉(V)`. -/
+`eq:unit-form`): at a configuration `V` with values in `G` where the operators of the pair
+`(V, 𝐉(V))` are real and exist, it is `levelCurrentTermAt` at `H₁(V)` and `𝐉(V)`
+(`reFormL2Operator_unitFormCurrentWith_H1`). -/
 theorem levelReFormOperatorAt_unitFormCurrent (hj : j ≤ n) {V : Config N (P.levelSize n m 0)}
     (hV : LatticeKappa.IsGField G V)
     (ha : (P.levelUnitDataAt n m j hj V).pair.AgreesWithHolomorphic)
@@ -196,15 +227,12 @@ theorem levelReFormOperatorAt_unitFormCurrent (hj : j ≤ n) {V : Config N (P.le
     (hK : (P.levelUnitDataAt n m j hj V).pair.LandauInvertible (S := P.levelSeq n m j hj) h𝔤) :
     P.levelReFormOperatorAt (unitFormCurrent h𝔤) n m j hj V =
       P.levelCurrentTermAt n m j hj V (P.levelG1MinimiserAt n m j hj V)
-        (projForm1L2 h𝔤 _ (current ((P.chainScales n m).spacing 0 : ℂ) h𝔤 V)) := by
-  have hJ : valForm1L2 h𝔤 _ (projForm1L2 h𝔤 _
-      (current ((P.chainScales n m).spacing 0 : ℂ) h𝔤 V)) = (P.levelUnitDataAt n m j hj V).J :=
+        (P.levelCurrentAt n m V) := by
+  have hJ : valForm1L2 h𝔤 _ (P.levelCurrentAt n m V) = (P.levelUnitDataAt n m j hj V).J :=
     (valForm1L2_projForm1L2_of_mem (current_mem_lie_of_isGField h𝔤 (by simp) hV)).trans
       (P.levelUnitDataAt_pair_J n m j hj V).symm
   rw [levelReFormOperatorAt_def, unitFormCurrent_eq_unitFormCurrentWith, ← hJ]
-  refine P.reFormL2Operator_unitFormCurrentWith_levelUnitDataAt hj V
-    (P.H1_levelUnitDataAt_valL2 hj ha hr hK) (fun C ↦ ?_) _
-  simp only [H1, Hop, LinearMap.comp_apply, cinv_P (piFun_idem h𝔤 (LBond _))]
+  exact P.reFormL2Operator_unitFormCurrentWith_H1 hj ha hr hK _
 
 /-- **The operator of the current term near the trivial configuration** (Core `eq:unit-form`,
 `thm:landau-operators`(iv)): in the regime, at the configurations `exp(iz)` for `z` near `0`, on
@@ -214,7 +242,7 @@ theorem eventually_levelReFormOperatorAt_unitFormCurrent [ConnectedSpace G.carri
       let V := (expField h𝔤 1 z).toConfig
       P.levelReFormOperatorAt (unitFormCurrent h𝔤) n m j hj V =
         P.levelCurrentTermAt n m j hj V (P.levelG1MinimiserAt n m j hj V)
-          (P.levelCurrentAlong n m z) := by
+          (P.levelCurrentAt n m V) := by
   filter_upwards [eventually_retainedLandauRealAt_levelUnitDataAt_expField] with P h n m j hj
   filter_upwards [h n m j hj, P.eventually_landauInvertible_levelUnitData_of_tendsto n m j hj
     (P.tendsto_cast_toConfig_expField n m)] with z hz hK

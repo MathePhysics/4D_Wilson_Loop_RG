@@ -124,15 +124,14 @@ theorem eventually_exists_isBlochVertexFamilyOn_bareLevelMinimiserAt [ConnectedS
 
 /-- The current `J(V)` of the fine lattice at its spacing `a₀`, at `V = e^{iz}`, is `a₀⁻³` times the
 current at the spacing `1` (Core `eq:current`, `current_mul_spacing`). -/
-theorem projForm1L2_current_expField (n m : ℕ)
+theorem levelCurrentAt_expField (n m : ℕ)
     (z : Fin 4 × Site (P.levelSize n m 0) → LieSpace h𝔤) :
-    projForm1L2 h𝔤 _ (current ((P.chainScales n m).spacing 0 : ℂ) h𝔤
-      (expField h𝔤 1 z).toConfig) =
-        ((P.chainScales n m).spacing 0 ^ 3)⁻¹ • P.chainCurrentAt n m z := by
+    P.levelCurrentAt n m (expField h𝔤 1 z).toConfig =
+      ((P.chainScales n m).spacing 0 ^ 3)⁻¹ • P.chainCurrentAt n m z := by
   have h := current_mul_spacing (c := ((P.chainScales n m).spacing 0 : ℂ)) (a := 1) h𝔤
     (expField h𝔤 1 z).toConfig
   rw [mul_one] at h
-  rw [chainCurrentAt, ← map_smul, h, ← Complex.coe_smul]
+  rw [levelCurrentAt, chainCurrentAt, ← map_smul, h, ← Complex.coe_smul]
   push_cast
   rfl
 
@@ -156,7 +155,7 @@ theorem bareMapFamily_levelDelta2At_eq_smul (n m j : ℕ) (hj : j ≤ n)
             (fun x ↦ (z x, (P.levelMinimiserCurrentAt n m j hj z).ofLp x)) +
           ContinuousLinearMap.adjoint (P.levelSecondOrderFamily n m j hj
             fun x ↦ (z x, (P.levelMinimiserCurrentAt n m j hj z).ofLp x))) := by
-  rw [bareMapFamily, levelDelta2At, P.projForm1L2_current_expField, levelSecondCorrection,
+  rw [bareMapFamily, levelDelta2At, P.levelCurrentAt_expField, levelSecondCorrection,
     map_smul, map_smul, map_smul,
     ← smul_add, map_smul, map_add]
   refine congrArg _ ?_

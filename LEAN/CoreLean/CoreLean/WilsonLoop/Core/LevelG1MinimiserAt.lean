@@ -45,17 +45,6 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : �
 
 local notation "h𝔤" => G.lieInput_of_compactSpace
 
-omit [CompactSpace G.carrier] in
-/-- **`H₁` reads only the projection of a function onto `𝔤^c`** (Core
-`def:landau-operators`(iv)). -/
-theorem _root_.CoreLean.PairConcrete.apply_piFun_of_eq_H1 {S : SeqDom} {hG : G.LieInput}
-    {d : PairConcrete.Data S N}
-    {T : (LBond S → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ] Form1 N (SequenceAverages.N0 S)}
-    (h : T = H1 S hG d) (C : LBond S → Matrix (Fin N) (Fin N) ℂ) :
-    T (piFun hG (LBond S) C) = T C := by
-  rw [h]
-  simp only [H1, Hop, LinearMap.comp_apply, cinv_P (piFun_idem hG (LBond _))]
-
 /-- **`H₁ = H` at the trivial configuration**, where the current vanishes (Core
 `def:landau-operators`(iii), (iv)). -/
 theorem levelG1MinimiserAt_one :
@@ -102,7 +91,9 @@ theorem levelLayerAverageAt_comp_levelG1MinimiserAt
       Q_Hop (piFun_idem h𝔤 (LBond (P.levelSeq n m j hj))) hK.isUnit_QG1Q (valL2 h𝔤 _ B)
 
 /-- **The operator of the current term `⟨H₁ h C̃^{(2)}(B, B'), c⟩`** of Core `eq:unit-form` at a
-configuration `V` near `1`, in a free current `c` (Supplement `S-prop:current-terms`(b)). -/
+configuration `V` near `1`, in a free current `c` (Supplement `S-prop:current-terms`(b)): the
+operator `H₁` of the step is that of the pair (`stepH1_levelUnitDataAt`), so this is
+`reFormL2Operator_unitFormCurrentWith_H1` under the hypotheses bundled in `IsRealLevelConfig`. -/
 theorem reFormL2Operator_unitFormCurrentWith_stepH1 [ConnectedSpace G.carrier]
     (hK : (P.levelUnitDataAt n m j hj V).pair.LandauInvertible (S := P.levelSeq n m j hj) h𝔤)
     (c : LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))) :
@@ -110,8 +101,9 @@ theorem reFormL2Operator_unitFormCurrentWith_stepH1 [ConnectedSpace G.carrier]
         ((P.levelUnitDataAt n m j hj V).pair.stepH1 h𝔤 (P.levelUnitDataAt n m j hj V).pair.J)
         (valForm1L2 h𝔤 _ c)) =
       P.levelCurrentTermAt n m j hj V (P.levelG1MinimiserAt n m j hj V) c := by
-  exact P.reFormL2Operator_unitFormCurrentWith_levelUnitDataAt hj V
-    (h.stepH1_levelUnitDataAt_valL2 hK) (apply_piFun_of_eq_H1 (h.stepH1_levelUnitDataAt hK)) c
+  rw [h.stepH1_levelUnitDataAt hK]
+  exact P.reFormL2Operator_unitFormCurrentWith_H1 hj h.agreesWithHolomorphic h.retainedLandauRealAt
+    hK c
 
 end IsRealLevelConfig
 

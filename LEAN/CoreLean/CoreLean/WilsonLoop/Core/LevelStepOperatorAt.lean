@@ -166,12 +166,6 @@ def levelGaugeParameterAt :
   landauGaugeParameter (covariantDerivative h𝔤 1 V)
     ((L : ℝ) ^ (2 * j) • P.levelSiteAverageAt n m j hj V) (aseq 1 L j / (L : ℝ) ^ (2 * j))
 
-/-- **The current `J(V)`** (Core `def:current`(ii)) at the spacing of the fine lattice, as a
-`𝔤`-valued `1`-form. -/
-def levelCurrentAt :
-    LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)) :=
-  projForm1L2 h𝔤 _ (current ((P.chainScales n m).spacing 0 : ℂ) h𝔤 V)
-
 /-- **The second correction `Δ^{(2)}_π(V, c) = 𝒫ᵀ Δ^{(2)}(V, c) 𝒫`** of the level `j` by a free
 current `c` (Core `def:landau-operators`(iii), Supplement `S-eq:g-one-inverse`), with the operator
 `H` of the pair `(V, J(V))`. -/

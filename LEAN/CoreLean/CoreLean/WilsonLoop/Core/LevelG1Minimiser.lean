@@ -14,7 +14,6 @@ pair of labels, and at the trivial configuration `G_1⁻¹` is the Landau operat
 ## Main definitions
 
 * `ZeroCouplingSetting.levelG1MinimiserAt`: the operator `H_1` at the pair `(V, J(V))`.
-* `ZeroCouplingSetting.levelCurrentAlong`: the current `J(e^{iz})` of the fine lattice.
 
 ## Main statements
 
@@ -69,12 +68,6 @@ theorem levelG1InverseAt_eq_compressForm1L2 {n m j : ℕ} (hj : j ≤ n)
             ℝ) :=
   P.levelG1InverseTermAt_eq_compressForm1L2
     (fun S d ↦ DA S h𝔤 d - DeltaPi S h𝔤 d - Delta2pi S h𝔤 d) n m j hj V
-
-/-- The current `J(e^{iz})` of the fine lattice at its spacing `a₀`, on the `𝔤`-valued forms. -/
-def levelCurrentAlong (n m : ℕ)
-    (z : Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace) :
-    LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)) :=
-  projForm1L2 h𝔤 _ (current ((P.chainScales n m).spacing 0 : ℂ) h𝔤 (expField h𝔤 1 z).toConfig)
 
 /-- **The vertices of the operator `H_1 = G_1 Q^* (Q G_1 Q^*)⁻¹`** of the old sequence of the level
 `j` at the pair `(V, J(V))` (Core `def:landau-operators`(iv); Supplement `S-sec:symbols`,

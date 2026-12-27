@@ -76,8 +76,7 @@ theorem bareMapFamily_levelCurrentTermAt (hj : j ≤ n)
       LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelFineSize n m j)) →ₗ[ℝ]
         LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)))
     (z : Fin 4 × Site (P.levelSize n m 0) → LieSpace G.lieInput_of_compactSpace) :
-    bareMapFamily h𝔤 (fun V ↦ P.levelCurrentTermAt n m j hj V (H V)
-        (LieSpace.projForm1L2 h𝔤 _ (current ((P.chainScales n m).spacing 0 : ℂ) h𝔤 V))) z =
+    bareMapFamily h𝔤 (fun V ↦ P.levelCurrentTermAt n m j hj V (H V) (P.levelCurrentAt n m V)) z =
       ((P.chainScales n m).spacing 0 * ((P.chainScales n m).spacing j)⁻¹) •
         ContinuousLinearMap.adjoint
           ((LinearMap.toContinuousLinearMap (P.levelFineReading n m j hj)).comp
@@ -88,7 +87,7 @@ theorem bareMapFamily_levelCurrentTermAt (hj : j ≤ n)
                     (LinearMap.toContinuousLinearMap (P.levelFineReading n m j hj))))) := by
   have ha := ((P.chainScales n m).spacing_pos 0).ne'
   rw [← levelUnitSecondOrderAt_pairingOperator_adjoint_eq, bareMapFamily, levelCurrentTermAt,
-    P.projForm1L2_current_expField, map_smul, map_smul, map_smul, map_smul, map_smul, smul_smul,
+    P.levelCurrentAt_expField, map_smul, map_smul, map_smul, map_smul, map_smul, smul_smul,
     LinearMap.adjoint_toContinuousLinearMap]
   congr 1
   field_simp
@@ -107,8 +106,7 @@ theorem eventually_exists_isBlochFibreFamilyAlong_bareLevelCurrentTerm [Connecte
         (fun m ↦ P.levelFineBondRep n m j)
         (fun m _ ↦ bareMapFamily h𝔤 fun V ↦
           P.levelCurrentTermAt n m j hj V (P.levelG1MinimiserAt n m j hj V)
-            (LieSpace.projForm1L2 h𝔤 _
-              (current ((P.chainScales n m).spacing 0 : ℂ) h𝔤 V))) s := by
+            (P.levelCurrentAt n m V)) s := by
   filter_upwards [eventually_exists_isBlochFibreFamilyAlong_bareLevelG1Minimiser] with P h n j hj
   obtain ⟨_, fH⟩ := h n j hj
   obtain ⟨_, _, hw⟩ := P.exists_isBlochFibreFieldMapAlong_adjoint_chainCurrentAt hj fH

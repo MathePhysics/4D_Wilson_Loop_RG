@@ -18,6 +18,7 @@ of `V`.  The minimiser and the current both vary with the configuration.
 ## Main definitions
 
 * `ZeroCouplingSetting.levelGpiInverseAt`: the real compression of `G_π⁻¹ = Δ_𝖺 - Δ'_π`.
+* `ZeroCouplingSetting.levelCurrentAt`: the current `J(V)` on the `𝔤`-valued `1`-forms.
 * `ZeroCouplingSetting.levelMinimiserAt`: the operator `H` at the pair `(V, J(V))`.
 * `ZeroCouplingSetting.levelDelta2At`: the operator `Δ^{(2)}(V, J(V))`.
 
@@ -98,6 +99,12 @@ theorem levelGpiInverseAt_eq_sub :
   rw [← compressForm1L2_dA_levelUnitDataAt, levelGpiInverseAt, LinearMap.restrictScalars_sub]
   exact compressForm1L2_sub h𝔤 _ _
 
+/-- **The current `J(V)`** (Core `def:current`(ii)) at the spacing `a₀` of the fine lattice, as a
+`𝔤`-valued `1`-form. -/
+def levelCurrentAt :
+    LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)) :=
+  projForm1L2 h𝔤 _ (current ((P.chainScales n m).spacing 0 : ℂ) h𝔤 V)
+
 /-- **The operator `H = G_π Q^* (Q G_π Q^*)⁻¹` of the level `j`** (Core `def:landau-operators`(ii))
 at the pair `(V, J(V))`, from the fields on the bonds of the level to the fine `1`-forms: the
 minimiser of the form of `Δ_𝖺 - Δ'_π` with a given average. -/
@@ -111,8 +118,7 @@ def levelMinimiserAt :
 same pair. -/
 def levelDelta2At :
     Module.End ℝ (LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0))) :=
-  P.levelSecondCorrection n m j hj V (P.levelMinimiserAt n m j hj V)
-    (projForm1L2 h𝔤 _ (current ((P.chainScales n m).spacing 0 : ℂ) h𝔤 V))
+  P.levelSecondCorrection n m j hj V (P.levelMinimiserAt n m j hj V) (P.levelCurrentAt n m V)
 
 /-- At the trivial configuration, where the current vanishes, `G_π⁻¹` is `Δ_𝖺`: the Landau operator
 of the level in the units of the fine spacing (Core `def:landau-operators`(ii)). -/
@@ -207,7 +213,7 @@ theorem compressForm1L2_delta2pi_levelUnitDataAt [ConnectedSpace G.carrier]
   refine (PairConcrete.compressForm1L2_Delta2pi (d := d) h𝔤 rfl (hU ▸ hV) (by rw [hU]; exact hT)
     hK).trans (congrArg (fun T ↦ (P.levelPcalAt n m j hj V).adjoint ∘ₗ T ∘ₗ
       P.levelPcalAt n m j hj V) ?_)
-  rw [levelDelta2At, ← hJ]
+  rw [levelDelta2At, levelCurrentAt, ← hJ]
   refine LinearMap.ext fun g ↦ ext_inner_left ℝ fun f ↦ ?_
   refine Eq.trans ?_ (P.inner_levelSecondCorrection hj V _ _ f g).symm
   refine (PairConcrete.inner_compressForm1L2_Delta2 (d := d) h𝔤
