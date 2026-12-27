@@ -3,9 +3,9 @@ module
 public import CoreLean.WilsonLoop.Core.CollarStageAction
 public import CoreLean.WilsonLoop.Core.FarFieldFirstOrder
 public import CoreLean.WilsonLoop.Core.FarPlaquetteSlice
-public import CoreLean.WilsonLoop.Core.FirstOrderRealPair
 public import CoreLean.WilsonLoop.Core.HolomorphicRealSlice
 public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrderSum
+public import CoreLean.WilsonLoop.Core.LumpedActionRealFirstOrder
 public import CoreLean.WilsonLoop.Core.NearOldRegion
 public import CoreLean.WilsonLoop.Core.OldRegionBoxAction
 public import CoreLean.WilsonLoop.Core.PreparatoryTests
@@ -225,8 +225,8 @@ theorem HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_one_le
       ‖fderiv ℂ (fun x ↦ hX.lumpedAction hL 𝔫 Z V (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ ε V)
           F.toComplex 1 (𝔠, x)) 0 (B', 0)‖ ≤
         wilsonFarBound C P.toOperationParams n C₀ δ * (‖B'‖ / rd) := by
-  -- the first order at the configuration of the last stage
-  have _ := @HasSupportMovedMinimiser.exists_norm_actionFirstOrder_lastStage_le
+  -- the bound at real averages
+  have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_lumpedAction_one_le_real
   -- the outer collar at complex data; the real slice on the inner plaquettes and their number
   have _ := @HasSupportMovedMinimiser.exists_norm_action_collar_sub_le
   have _ := @norm_le_of_real_bonds.{0, 0}

@@ -1472,6 +1472,7 @@ public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrder
 public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrderSum
 public import CoreLean.WilsonLoop.Core.LumpedActionPair
 public import CoreLean.WilsonLoop.Core.LumpedActionReal
+public import CoreLean.WilsonLoop.Core.LumpedActionRealFirstOrder
 public import CoreLean.WilsonLoop.Core.LumpedActionWeights
 public import CoreLean.WilsonLoop.Core.MarkedActivity
 public import CoreLean.WilsonLoop.Core.MarkedActivityCases
@@ -2691,6 +2692,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Gradient.LinearIs
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Bound
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Expansion
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LocalExtrOfReal
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValueSum
