@@ -12,8 +12,9 @@ Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), the last sentence of `prop:sec
 depend holomorphically, and at a real argument and real fields `k₂` has its values in `G` and `𝔶₂`
 in `𝔤`."
 
-The objects are the form `𝒜°`, the function `E°` and the transformation `h` of the second link, and
-the field `𝔶₂` and the transformation `k₂` of the second configuration.  They are formed from the
+The objects are the form `𝔞` of the boxes, the form `𝒜°`, the function `E°` and the transformation
+`h` of the second link, and the field `𝔶₂` and the transformation `k₂` of the second configuration.
+They are formed from the
 field `𝔶₃` and the transformation `k₃` of the first configuration
 (`Label.AreSmallOld.IsFirstConfigMap`), the objects of the boxes at the averages of the pair
 (`CubeTestParams.IsBoxPairDefined`), and the maps of `lem:chain-link` and `lem:collar-flow`.
@@ -115,13 +116,18 @@ and the transformation of the first configuration as functions of `W₀`, `𝔄`
 are those of the second one as functions of the data `J` and the transformation `h` of the second
 link:
 
-* the form `𝒜°`, the function `E°`, the transformation `h`, the field `𝔶₂` and the transformation
-  `k₂` are holomorphic in the parameters on which `W₀`, `𝔄`, `𝐇₃` and `𝐇'₂ = Ad_{k₃}⁻¹𝐇₂` depend
-  holomorphically.  The other data of a pair (the form and the transformations of the base, the
-  configuration `𝐔` and the reference data of the boxes) are determined by these where the objects
-  use them, so that nothing is asked of them;
+* the form `𝔞` on the bonds of the boxes, the form `𝒜°`, the function `E°`, the transformation `h`,
+  the field `𝔶₂` and the transformation `k₂` are holomorphic in the parameters on which `W₀`, `𝔄`,
+  `𝐇₃` and `𝐇'₂ = Ad_{k₃}⁻¹𝐇₂` depend holomorphically.  The other data of a pair (the form
+  and the transformations of the base, the configuration `𝐔` and the reference data of the boxes)
+  are determined by these where the objects use them, so that nothing is asked of them;
 * for a gauge field `W₀`, transformations of the base with values in `G`, and `𝔄`, `𝐇₃`, `𝐇₂` with
-  values in `𝔤`, the values of `𝒜°`, `E°` and `𝔶₂` are in `𝔤` and those of `h` and `k₂` in `G`. -/
+  values in `𝔤`, the values of `𝔞`, `𝒜°`, `E°` and `𝔶₂` are in `𝔤` and those of `h` and `k₂` in
+  `G`.
+
+The factor `e` of `h = eh₀` has these properties with `h`, since `h₀` has its values in `G` and does
+not depend on the data; and so has `c₂ = (e^{ia₀𝔶₂}W₀)^{k₂}`.  The gauge `v` and the function `θ_∂`
+do not depend on the data. -/
 structure IsSecondConfigMap
     (p : FlowBase N C.toScales → (Site C.size → GLN) → Form1 N C.size → ℓ.ChainArguments N → Prop)
     (y₃ : FlowBase N C.toScales → Form1 N C.size → Form1 N C.size → Form1 N C.size)
@@ -143,6 +149,8 @@ structure IsSecondConfigMap
     (∀ b ∈ bondsIn (𝔖₂).X, AnalyticAt ℂ (fun e ↦ (J e).inner b.1 b.2) e₀) ∧
       (∀ i hi, ∀ b ∈ (𝔖₂).D'.layerBonds i hi, b ∈ C.bondsWithin i hi (𝔖₂).Y →
         AnalyticAt ℂ (fun e ↦ (J e).exponent i b.1 b.2) e₀) ∧
+      (∀ X ∈ 𝒳, X ⊆ Y₂ → ∀ d ∈ bondsIn (ℓ.treatedBox P.toOperationParams X), AnalyticAt ℂ
+        (fun e ↦ ℓ.secondForm P 𝒳 Y₂ v (y₃ (B e) (𝔄 e) (A e).form₃) (B e).form A₀ d.1 d.2) e₀) ∧
       (∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y₂, AnalyticAt ℂ (fun e ↦ (h e x : Mat)) e₀) ∧
       (∀ b ∈ bondsIn (𝔖₂).X, AnalyticAt ℂ (fun e ↦ y (J e) b.1 b.2) e₀) ∧
       ∀ x ∈ (𝔖₂).Y, AnalyticAt ℂ (fun e ↦ (k (J e) (h e) x : Mat)) e₀
@@ -156,6 +164,8 @@ structure IsSecondConfigMap
     (∀ b ∈ bondsIn (𝔖₂).X, J.inner b.1 b.2 ∈ G.lie) ∧
       (∀ i hi, ∀ b ∈ (𝔖₂).D'.layerBonds i hi, b ∈ C.bondsWithin i hi (𝔖₂).Y →
         J.exponent i b.1 b.2 ∈ G.lie) ∧
+      (∀ X ∈ 𝒳, X ⊆ Y₂ → ∀ d ∈ bondsIn (ℓ.treatedBox P.toOperationParams X),
+        ℓ.secondForm P 𝒳 Y₂ v (y₃ B 𝔄 A.form₃) B.form A₀ d.1 d.2 ∈ G.lie) ∧
       (∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y₂, h x ∈ G.carrier) ∧
       (∀ b ∈ bondsIn (𝔖₂).X, y J b.1 b.2 ∈ G.lie) ∧ ∀ x ∈ (𝔖₂).Y, k J h x ∈ G.carrier
 
@@ -273,7 +283,9 @@ theorem isSecondConfigMap (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc
     obtain ⟨hy, hg⟩ := hfl.holomorphic 𝓔 (fun e ↦ ⟨LinkArgument.toFlowBase _, 𝒜 _, E _⟩) e₀
       (hB.mono fun e he ↦ (hp _ _ _ _ he).2.1.imp fun τ₀ h ↦
         (hl.isChainLink τ₀ h.1 ϑ le_rfl _ h.2).isFlowArgument) ⟨hW₂, h𝒜, hE⟩
-    refine ⟨fun b _ ↦ hinner b, hexp, hT, hy, fun x hx ↦ ?_⟩
+    refine ⟨fun b _ ↦ hinner b, hexp, fun X hX hX₂ d hd ↦ analyticAt_boxForm h𝒳 hX hX₂ hW₃ hd
+      (hB.mono fun e he ↦ ((hp _ _ _ _ he).2.2.form X hX hX₂ d hd).imp_right And.left), hT, hy,
+        fun x hx ↦ ?_⟩
     simp only [secondGauge, Units.val_mul]
     exact ((hT _ (hbc hx)).fun_mul (hυ x hx)).fun_mul (RelativeAverage.inv_analyticAt (hg x hx))
   · rintro B g₂ 𝔄 A hB hW hg₀ hg₂ hF₃ hF₂ J h rfl rfl
@@ -315,8 +327,9 @@ theorem isSecondConfigMap (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n) (hYc
         GaugeGroup.Ad_mem_lie (inv_mem (hk₃ _ (hXY (mem_bondsIn.1 hb).1))) (hF₂ b hb)⟩) hexp
     obtain ⟨hg, hy⟩ := hfl.real τ₀ _ (hl.isChainLink τ₀ hτ₀ ϑ le_rfl _ hJ).isFlowArgument hW₂ hg₂ h𝒜
       hE
-    exact ⟨fun b _ ↦ hinner b, hexp, hT, hy, fun x hx ↦
-      mul_mem (mul_mem (hT _ (hbc hx)) (hυ x hx)) (inv_mem (hg x hx))⟩
+    exact ⟨fun b _ ↦ hinner b, hexp, fun X hX hX₂ d hd ↦
+      boxForm_mem_lie hG h𝒳 hX hX₂ hv hW₃ hd (hD.form X hX hX₂ d hd), hT, hy,
+        fun x hx ↦ mul_mem (mul_mem (hT _ (hbc hx)) (hυ x hx)) (inv_mem (hg x hx))⟩
 
 /-- **The objects of the second link are defined at small data** (Core, the proof of
 `prop:second-configuration`), in terms of the number `ς`: there is `a > 0`, depending on `G`, `r`

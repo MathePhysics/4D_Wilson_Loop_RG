@@ -13,7 +13,7 @@ The data of the second link of the chain (Core, `Continuum Limit Drafts/BALABAN_
 Where they are defined, they are holomorphic in the configurations and the box fields which they
 are formed from, and they are real for real ones:
 
-* `𝒜° = -θ_∂Ad_v⁻¹𝔞`, and `𝔞 = (ia₀)⁻¹log(W₃^v)` in the boxes;
+* `𝔞 = (ia₀)⁻¹log(W₃^v)` in the boxes, and `𝒜° = -θ_∂Ad_v⁻¹𝔞`;
 * `E°(c) = -i log(h(c₋)⁻¹𝖵^c[𝐔](c)h(c₊)M^i(e^{ia₀𝒜°}W₃)(c)⁻¹)` on the bonds with an end in `𝒵''`,
   where the data `𝖵^c[𝐔]` are `1` or the reference data `V₀[𝐔]` of the boxes;
 * `h` is `v` on `𝒵''` and `u₀[𝐔]k₃` elsewhere.
@@ -25,6 +25,7 @@ are formed from, and they are real for real ones:
 
 ## Main statements
 
+* `Label.AreSmallOld.analyticAt_boxForm`, `boxForm_mem_lie`: the form `𝔞`.
 * `Label.AreSmallOld.analyticAt_innerForm`, `innerForm_mem_lie`: the form `𝒜°`.
 * `Label.AreSmallOld.analyticAt_referenceTransform`, `referenceTransform_mem`: `u₀[𝐔]`.
 * `Label.AreSmallOld.IsSecondExponentDefined.analyticAt_secondExponent`, `secondExponent_mem_lie`:
@@ -117,11 +118,40 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
   {Y : Finset (C.pi n ℓ.ord_le).Idx}
 
-/-! ### The form `𝒜°` -/
+/-! ### The forms `𝔞` and `𝒜°` -/
 
 section Inner
 
 variable {eMc : ℕ} {θ : Site C.size → ℝ} {v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+  {X : Finset (C.pi n ℓ.ord_le).Idx}
+
+/-- **The form `𝔞` is holomorphic in `W₃`** (Core, `prop:second-configuration`(iv)) on the bonds of
+the box of a component, for the forms with `W₃^v = e^{ia₀𝔞}` and `a₀‖𝔞‖ < log 2` there. -/
+theorem analyticAt_boxForm (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hX : X ∈ 𝒳) (hXY : X ⊆ Y)
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {e₀ : E} {W : E → Config N C.size}
+    {𝔞 : E → Form1 N C.size} (hW : ∀ d ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y),
+      AnalyticAt ℂ (fun e ↦ (W e d.1 d.2 : Mat)) e₀) {d : Fin 4 × Site C.size}
+    (hd : d ∈ bondsIn (ℓ.treatedBox P.toOperationParams X))
+    (h : ∀ᶠ e in nhds e₀,
+      (W e).gauge v d.1 d.2 = moveC 1 (((C.spacing 0 : ℝ) : ℂ) • 𝔞 e) d.1 d.2 ∧
+        C.spacing 0 * ‖𝔞 e d.1 d.2‖ < Real.log 2) :
+    AnalyticAt ℂ (fun e ↦ 𝔞 e d.1 d.2) e₀ := by
+  refine analyticAt_form_of_eq_moveC (V := fun e ↦ (W e).gauge v) ?_ h
+  simp only [Config.gauge, Units.val_mul]
+  exact (analyticAt_const.fun_mul (hW d (bondsIn_mono ((h𝒳 X hX).treatedBox_subset_unionSites.trans
+    (CubeGrid.unionSites_mono hXY)) hd))).fun_mul analyticAt_const
+
+/-- **The form `𝔞` has values in `𝔤` for a gauge field `W₃`** (Core,
+`prop:second-configuration`(iv)), on the bonds of the box of a component. -/
+theorem boxForm_mem_lie (hG : G.LieInput) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hX : X ∈ 𝒳)
+    (hXY : X ⊆ Y) (hv : ∀ x, v x ∈ G.carrier) {W : Config N C.size} {𝔞 : Form1 N C.size}
+    (hW : ∀ d ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites Y), W d.1 d.2 ∈ G.carrier)
+    {d : Fin 4 × Site C.size} (hd : d ∈ bondsIn (ℓ.treatedBox P.toOperationParams X))
+    (h : W.gauge v d.1 d.2 = moveC 1 (((C.spacing 0 : ℝ) : ℂ) • 𝔞) d.1 d.2 ∧
+      C.spacing 0 * ‖𝔞 d.1 d.2‖ < Real.log 2 ∧ 𝔞 d.1 d.2 ∈ G.lieC) : 𝔞 d.1 d.2 ∈ G.lie :=
+  form_mem_lie_of_eq_moveC hG h.1 h.2.1 h.2.2 (G.unitary _ (mul_mem (mul_mem (hv _)
+    (hW d (bondsIn_mono ((h𝒳 X hX).treatedBox_subset_unionSites.trans
+      (CubeGrid.unionSites_mono hXY)) hd))) (inv_mem (hv _))))
 
 /-- **The form `𝒜°` is holomorphic in `W₃`** (Core, `prop:second-configuration`), for the forms `𝔞`
 with `W₃^v = e^{ia₀𝔞}` and `a₀‖𝔞‖ < log 2` in the boxes. -/
@@ -137,12 +167,7 @@ theorem analyticAt_innerForm (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) 
         C.spacing 0 * ‖𝔞 e d.1 d.2‖ < Real.log 2) (d : Fin 4 × Site C.size) :
     AnalyticAt ℂ (fun e ↦ innerForm θ v (𝔞 e) d.1 d.2) e₀ := by
   rcases mem_bondsIn_or_innerForm_eq_zero (Y := Y) h𝒳 hL he hθ v d with ⟨X, hX, hXY, hd⟩ | h₀
-  · have hsub := (h𝒳 X hX).treatedBox_subset_unionSites.trans (CubeGrid.unionSites_mono hXY)
-    have h𝔞' : AnalyticAt ℂ (fun e ↦ 𝔞 e d.1 d.2) e₀ := by
-      refine analyticAt_form_of_eq_moveC (V := fun e ↦ (W e).gauge v) ?_
-        (h.mono fun e he ↦ he X hX hXY d hd)
-      simp only [Config.gauge, Units.val_mul]
-      exact (analyticAt_const.fun_mul (hW d (bondsIn_mono hsub hd))).fun_mul analyticAt_const
+  · have h𝔞' := analyticAt_boxForm h𝒳 hX hXY hW hd (h.mono fun e he ↦ he X hX hXY d hd)
     simp only [innerForm, Ad]
     exact ((analyticAt_const.fun_mul h𝔞').fun_mul analyticAt_const).fun_const_smul.fun_neg
   · simp only [fun e ↦ h₀ (𝔞 e) (h𝔞 e)]
@@ -161,10 +186,7 @@ theorem innerForm_mem_lie (hG : G.LieInput) (h𝒳 : ℓ.AreSmallOld P.toOperati
         C.spacing 0 * ‖𝔞 d.1 d.2‖ < Real.log 2 ∧ 𝔞 d.1 d.2 ∈ G.lieC) (d : Fin 4 × Site C.size) :
     innerForm θ v 𝔞 d.1 d.2 ∈ G.lie := by
   rcases mem_bondsIn_or_innerForm_eq_zero (Y := Y) h𝒳 hL he hθ v d with ⟨X, hX, hXY, hd⟩ | h₀
-  · have hsub := (h𝒳 X hX).treatedBox_subset_unionSites.trans (CubeGrid.unionSites_mono hXY)
-    obtain ⟨h₁, h₂, h₃⟩ := h X hX hXY d hd
-    have h𝔞' := form_mem_lie_of_eq_moveC hG h₁ h₂ h₃ (G.unitary _
-      (mul_mem (mul_mem (hv _) (hW d (bondsIn_mono hsub hd))) (inv_mem (hv _))))
+  · have h𝔞' := boxForm_mem_lie hG h𝒳 hX hXY hv hW hd (h X hX hXY d hd)
     exact G.neg_mem_lie (G.smul_mem_lie (GaugeGroup.Ad_mem_lie (inv_mem (hv _)) h𝔞') _)
   · rw [h₀ 𝔞 h𝔞]
     exact G.zero_mem_lie

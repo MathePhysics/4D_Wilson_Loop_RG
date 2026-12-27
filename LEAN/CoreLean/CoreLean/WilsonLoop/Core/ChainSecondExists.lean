@@ -235,10 +235,10 @@ The form `𝔞 = Label.secondForm` is `0` off the boxes of the components in `Y�
 `𝒜° = -θ_∂Ad_v⁻¹𝔞` is `0` there for the function `θ_∂` around all of `𝒲₂`, and it does not matter
 that `𝒲₂` has parts outside `Y₂`.
 
-The last sentence of the proposition is `Label.AreSmallOld.IsSecondConfigMap`: `𝒜°`, `E°`, `h`,
-`𝔶₂` and `k₂` are holomorphic in the parameters on which `W₀`, `𝔄`, `𝐇₃` and `𝐇'₂ = Ad_{k₃}⁻¹𝐇₂`
-depend holomorphically, and for real data the values of the forms are in `𝔤` and those of the
-transformations in `G`. -/
+The last sentence of the proposition is `Label.AreSmallOld.IsSecondConfigMap`: `𝔞`, `𝒜°`, `E°`,
+`h`, `𝔶₂` and `k₂` are holomorphic in the parameters on which `W₀`, `𝔄`, `𝐇₃` and
+`𝐇'₂ = Ad_{k₃}⁻¹𝐇₂` depend holomorphically, and for real data the values of the forms are in `𝔤` and
+those of the transformations in `G`. -/
 theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ a > (0 : ℝ), ∀ {K : MinimiserConstants G r L} {eMc : ℕ} {ν : FlowNumbers}
       {Kd : BackgroundFieldNumbers} {c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ},
