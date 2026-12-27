@@ -11,7 +11,7 @@ The operation `𝐑` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `de
 the old term and the field `V_n` on the bonds of `Y` on which it is a new field, with the measure
 `τ_Y` of the old fields times the measure of `V_n` on these bonds and a density.  For a component
 which the operation does not treat there are no such bonds and no density: the measure of `Y` is the
-old `τ_Y` (`ROperationData.fieldMeasure_of_notMem_treated`).  So the Haar distributed data of `Y`
+old `τ_Y` (`ROperationData.rCoreForm_τ_of_notMem_treated`).  So the Haar distributed data of `Y`
 (`DensityTerm.ComponentForm.HaarBlock`) stay Haar distributed in the new term, on the bonds of the
 scales below `n`, where the operation does not change the data (`ROperationData.rHaarBlock`).
 
@@ -28,9 +28,9 @@ treat.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.DensityTerm.ComponentForm.ROperationData.fieldMeasure_of_notMem_treated`:
-  the measure of the fields of an untreated component is its reference measure, `τ_Y` times the
-  measure of the field `V_n` on no bond.
+* `CoreLean.WilsonLoop.DensityTerm.ComponentForm.ROperationData.rCoreForm_τ_of_notMem_treated`:
+  the measure of the fields of a component outside `𝒳 \ 𝒳₁` in the new term is its reference
+  measure, without a density.
 
 ## References
 
@@ -61,12 +61,12 @@ variable {t : DensityTerm C G n} {f : t.ComponentForm} {P : ROperationParams}
   (D : f.ROperationData P) (𝔫 : StageNumbers C G)
   (r : Finset (C.pi n t.label.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ) {ρ : t.label.RChoice}
 
-/-- **The measure of the fields of an untreated component is its reference measure** (Core,
-`thm:r-operation`(v)): the operation puts no density on the fields of a component outside `𝒳`. -/
+/-- **The measure of the fields of a component outside `𝒳 \ 𝒳₁` is its reference measure**
+(Core, `thm:r-operation`(v)): the operation puts a density only on the fields of the components of
+`𝒳 \ 𝒳₁`. -/
 theorem fieldMeasure_of_notMem_treated {Y : Finset (C.pi n t.label.ord_le).Idx}
-    (hY : Y ∉ ρ.treated) : D.fieldMeasure 𝔫 r s ρ Y = f.refMeasure P ρ r Y := by
-  have hY' : Y ∉ ρ.treated \ ρ.first := fun h ↦ hY (mem_sdiff.1 h).1
-  simp [fieldMeasure, fieldDensity, hY']
+    (hY : Y ∉ ρ.treated \ ρ.first) : D.fieldMeasure 𝔫 r s ρ Y = f.refMeasure P ρ r Y := by
+  simp [fieldMeasure, fieldDensity, hY]
 
 end Measure
 
@@ -76,19 +76,18 @@ variable [NeZero N] {t : CoreTerm C G n} {f : t.ComponentForm} {P : ROperationPa
   (c : DensityConstants C G) (𝔱 : TransportRule G C.toScales) {ρ : t.label.RChoice}
   {κ : Type} [Fintype κ] {bond : κ → C.toScales.Bond}
 
-/-- The measure of the fields of an untreated component of the new term is `τ_Y` times the
-measure of the field `V_n` on no bond. -/
-theorem measurePreserving_rCoreForm_τ {Y : Finset (C.pi n t.label.ord_le).Idx}
-    (hY : Y ∉ ρ.treated) :
-    MeasurePreserving (MeasurableEquiv.refl (f.RField P ρ Y)) ((D.rCoreForm hL 𝔫 r s c 𝔱 ρ).τ Y)
-      ((f.τ Y).prod (Measure.piDiracOn {b | b.1 ∈ t.label.boxGaugeTreeAt P Y (r Y)} 1
-        (haar G))) := by
-  rw [show (D.rCoreForm hL 𝔫 r s c 𝔱 ρ).τ Y = D.fieldMeasure 𝔫 r s ρ Y from rfl,
-    D.fieldMeasure_of_notMem_treated 𝔫 r s hY]
-  exact .id _
+/-- **The measure of the fields of a component outside `𝒳 \ 𝒳₁` in the new term** (Core,
+`def:r-operation`, `thm:r-operation`(v)) is its reference measure, without the density `k^r_Y`:
+`τ_Y` times the measure of the field `V_n` on the bonds on which it is a new field
+(`ROperationData.refMeasure`). -/
+theorem rCoreForm_τ_of_notMem_treated {Y : Finset (C.pi n t.label.ord_le).Idx}
+    (hY : Y ∉ ρ.treated \ ρ.first) :
+    (D.rCoreForm hL 𝔫 r s c 𝔱 ρ).τ Y = f.refMeasure P ρ r Y :=
+  D.fieldMeasure_of_notMem_treated 𝔫 r s hY
 
 /-- The components of the new term are the components of `τ_t` outside `𝒳₁`
 (`Label.mem_largeComponents_rLabel`). -/
+@[simp]
 theorem mem_largeComponents_rCoreTerm {X : Finset (C.pi n t.label.ord_le).Idx} :
     X ∈ (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).label.largeComponents ↔
       X ∈ t.label.largeComponents ∧ X ∉ ρ.first :=
@@ -117,7 +116,9 @@ ones, so a block of `Y` in the old term on such bonds is a block of `Y` in the n
 def rHaarBlock {Y : (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).label.largeComponents} (hY : Y.1 ∉ ρ.treated)
     (B : f.HaarBlock ⟨Y.1, ((D.mem_largeComponents_rCoreTerm hL 𝔫 r s c 𝔱).1 Y.2).1⟩ κ bond)
     (hb : ∀ k, (bond k).1 < n) : (D.rCoreForm hL 𝔫 r s c 𝔱 ρ).HaarBlock Y κ bond where
-  factor := (B.factor.prod _).comp (.refl _) (D.measurePreserving_rCoreForm_τ hL 𝔫 r s c 𝔱 hY)
+  factor := (B.factor.prod _).comp (μ' := f.refMeasure P ρ r Y) (.refl _) <| by
+    rw [D.rCoreForm_τ_of_notMem_treated hL 𝔫 r s c 𝔱 fun h ↦ hY (mem_sdiff.1 h).1]
+    exact .id _
   data_eq y k := by
     have hY' := ((D.mem_largeComponents_rCoreTerm hL 𝔫 r s c 𝔱).1 Y.2).2
     rw [D.toBond_data_rCoreTerm_of_lt hL 𝔫 r s c 𝔱 y (hb k), B.data_eq,

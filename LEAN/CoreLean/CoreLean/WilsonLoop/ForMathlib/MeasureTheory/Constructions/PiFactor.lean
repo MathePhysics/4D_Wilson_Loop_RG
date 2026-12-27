@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Prod
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiComp
 
 /-!
@@ -29,10 +30,10 @@ coordinates (`Measure.PiFactor.empty`).
 
 ## Main statements
 
-* `MeasureTheory.Measure.sigmaFinite_of_prod_left`: a factor of a σ-finite product measure is
-  σ-finite if the other factor is finite and not zero.
-* `MeasureTheory.Measure.PiFactor.sigmaFinite_restMeasure`: so the rest of a factor of a σ-finite
-  measure for a probability measure is σ-finite.
+* `MeasureTheory.Measure.PiFactor.sigmaFinite_restMeasure`: the rest of a factor of a σ-finite
+  measure for a σ-finite measure which is not zero is σ-finite
+  (`MeasureTheory.Measure.sigmaFinite_right_of_prod`).
+* `MeasureTheory.Measure.pi.neZero`: a finite product of measures which are not zero is not zero.
 
 ## Implementation notes
 
@@ -58,31 +59,14 @@ namespace Measure
 
 universe w u v x
 
-/-- **A factor of a σ-finite product measure is σ-finite**, if the other factor is a finite measure
-which is not zero.  For every set `S` of finite measure of the product the measures of its
-sections are integrable, so that the points at which they exceed `1 / (m + 1)` have finite
-measure, and every point lies in such a set since the sections of a cover cover. -/
-theorem sigmaFinite_of_prod_left {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
-    {μ : Measure α} {ν : Measure β} [IsFiniteMeasure μ] [NeZero μ] [SFinite ν]
-    [SigmaFinite (μ.prod ν)] : SigmaFinite ν := by
-  let S := (μ.prod ν).toFiniteSpanningSetsIn
-  let g (i : ℕ) (b : β) : ℝ≥0∞ := μ ((fun a ↦ (a, b)) ⁻¹' S.set i)
-  have hg (i : ℕ) : Measurable (g i) := measurable_measure_prodMk_right (S.set_mem i)
-  let T (p : ℕ × ℕ) : Set β := {b | ((p.2 : ℝ≥0∞) + 1)⁻¹ ≤ g p.1 b}
-  refine Measure.sigmaFinite_of_countable (S := Set.range T) (Set.countable_range T) ?_ ?_
-  · rintro _ ⟨⟨i, m⟩, rfl⟩
-    refine (meas_ge_le_lintegral_div (hg i).aemeasurable (by simp) (by simp)).trans_lt ?_
-    rw [← Measure.prod_apply_symm (S.set_mem i)]
-    exact ENNReal.div_lt_top (S.finite i).ne (by simp)
-  · refine Set.eq_univ_of_forall fun b ↦ ?_
-    obtain ⟨i, hi⟩ : ∃ i, g i b ≠ 0 := by
-      by_contra! h
-      have hU : ⋃ i, (fun a ↦ (a, b)) ⁻¹' S.set i = Set.univ := by
-        rw [← Set.preimage_iUnion, S.spanning, Set.preimage_univ]
-      exact NeZero.ne μ (Measure.measure_univ_eq_zero.1 (hU ▸ measure_iUnion_null h))
-    obtain ⟨m, hm⟩ := ENNReal.exists_inv_nat_lt hi
-    refine Set.mem_sUnion.2 ⟨T (i, m), ⟨_, rfl⟩, ?_⟩
-    exact (ENNReal.inv_le_inv.2 le_self_add).trans hm.le
+/-- A finite product of measures which are not zero is not zero. -/
+instance pi.neZero {ι : Type*} [Fintype ι] {X : ι → Type*} [∀ i, MeasurableSpace (X i)]
+    (μ : ∀ i, Measure (X i)) [∀ i, SigmaFinite (μ i)] [∀ i, NeZero (μ i)] :
+    NeZero (Measure.pi μ) := by
+  refine ⟨fun h ↦ ?_⟩
+  obtain ⟨i, hi⟩ : ∃ i, μ i = 0 := by
+    simpa [Measure.pi_univ, Finset.prod_eq_zero_iff] using congrArg (· Set.univ) h
+  exact NeZero.ne (μ i) hi
 
 /-- **A product factor of a measure** `μ` on `α`, indexed by a finite type `κ`, for a measure `ν`
 on `β`: a measurable equivalence of `α` with `(κ → β) × R` which carries `μ` to `(∏ ν) ⊗ ρ`, for
@@ -120,14 +104,14 @@ theorem sigmaFinite_measure [SigmaFinite ν] (F : PiFactor.{w} μ ν κ) [SigmaF
   rw [← F.measurePreserving_equiv.symm.map_eq]
   exact F.equiv.symm.sigmaFinite_map
 
-/-- **The rest of a factor of a σ-finite measure for a probability measure is σ-finite**
-(`sigmaFinite_of_prod_left`). -/
-instance sigmaFinite_restMeasure [IsProbabilityMeasure ν] [SigmaFinite μ] (F : PiFactor.{w} μ ν κ) :
-    SigmaFinite F.restMeasure := by
+/-- **The rest of a factor of a σ-finite measure for a σ-finite measure which is not zero is
+σ-finite** (`sigmaFinite_right_of_prod`). -/
+instance sigmaFinite_restMeasure [SigmaFinite ν] [NeZero ν] [SigmaFinite μ]
+    (F : PiFactor.{w} μ ν κ) : SigmaFinite F.restMeasure := by
   have : SigmaFinite ((Measure.pi fun _ : κ ↦ ν).prod F.restMeasure) := by
     rw [← F.measurePreserving_equiv.map_eq]
     exact F.equiv.sigmaFinite_map
-  exact sigmaFinite_of_prod_left (μ := Measure.pi fun _ : κ ↦ ν)
+  exact sigmaFinite_right_of_prod (μ := Measure.pi fun _ : κ ↦ ν)
 
 /-- **The factor without coordinates**: the rest is everything. -/
 def empty (μ : Measure α) [SFinite μ] (ν : Measure β) : PiFactor.{u} μ ν PEmpty.{x + 1} where
