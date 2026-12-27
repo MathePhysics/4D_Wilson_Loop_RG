@@ -2,6 +2,7 @@ module
 
 public import CoreLean.GridGoodExists
 public import CoreLean.StepTorusExist
+public import CoreLean.WilsonLoop.Core.BlockSizeGrowth
 public import CoreLean.WilsonLoop.Core.LevelRegularFamily
 
 /-!
@@ -21,6 +22,9 @@ file gives numbers with all of these, in the order of the choices of that theore
 
 ## Main statements
 
+* `PairSettingNumbers.blockThreshold_le_affine`: the threshold of the block size is at most
+  `L max {1, T(0)} + L 2¹⁴ κ₁ / δ_M + 2 (27 + L) M_c`, affine in `κ₁`; with the numbers of `ν` and
+  `κ`, affine in `κ` (`PairSettingNumbers.HasNumbers.blockThreshold_le_affine`).
 * `exists_good_gridGood`: the constants `P₀` exist, for every `β_b ∈ (0, 1)`.
 * `exists_regularFamilyNumbers`: for these constants, `β_d ≤ β_b`, all `R_W`, `m_w` and `δ₁ > 0`,
   there are numbers `ν` with the conditions of `small_field_step`, such that for all `κ ≥ 2^{15}`
@@ -79,6 +83,37 @@ theorem PairSettingNumbers.HasNumbers.toPairSetting {S : SeqDom} {P₀ : Derived
     (hM : A.blockThreshold ≤ S.L ^ S.mM) :
     (PairSettingNumbers.toPairSetting S A hM).HasNumbers P₀ ν κ :=
   ⟨.refl P₀, h.βd_eq, h.layer_eq, h.block_eq, h.mc_eq, h.κ₁_eq⟩
+
+/-- **The threshold of the block size is affine in `κ₁`** (Core `def:block-size`; [WL]
+`app:conditions`, stage 3): `max {M_*(κ₁), 2 (27 + L) M_c} ≤ L max {1, T(0)} + L 2¹⁴ κ₁ / δ_M +
+2 (27 + L) M_c`, with the threshold `T` of `eq:block-size` (`BlockSizeData.Mstar_le_affine`). -/
+theorem PairSettingNumbers.blockThreshold_le_affine {P₀ : DerivedConstants hG L}
+    (A : PairSettingNumbers P₀) :
+    (A.blockThreshold : ℝ) ≤ L * max 1 (A.block.threshold 0) +
+      L * 2 ^ 14 * A.κ₁ / A.block.rates.δM + 2 * (27 + L) * L ^ A.mc := by
+  have hδ := A.block.rates.δM_pos
+  have hκ₁ : 0 ≤ A.κ₁ := zero_le_one.trans A.one_le_κ₁
+  have h₀ : (0 : ℝ) ≤ L * max 1 (A.block.threshold 0) :=
+    mul_nonneg (Nat.cast_nonneg _) (zero_le_one.trans (le_max_left _ _))
+  have h₁ : (0 : ℝ) ≤ L * 2 ^ 14 * A.κ₁ / A.block.rates.δM := by positivity
+  have hM := A.block.Mstar_le_affine hκ₁
+  change (A.block.Mstar A.κ₁ : ℝ) ≤ L * (max 1 (A.block.threshold 0) +
+    2 ^ 14 * A.κ₁ / A.block.rates.δM) at hM
+  unfold blockThreshold
+  push_cast
+  refine max_le (hM.trans_eq (by ring) |>.trans (le_add_of_nonneg_right (by positivity)))
+    (le_add_of_nonneg_left (add_nonneg h₀ h₁))
+
+/-- **The threshold of the block size is affine in `κ`** for the numbers of `ν` and `κ`
+(`κ₁ = 2¹⁰ κ`; Core `def:block-size`, `thm:small-field-step`; [WL] `app:conditions`, stage 3):
+`max {M_*(2¹⁰ κ), 2 (27 + L) M_c} ≤ L max {1, T(0)} + (L 2²⁴ / δ_M) κ + 2 (27 + L) M_c`. -/
+theorem PairSettingNumbers.HasNumbers.blockThreshold_le_affine {P₀ : DerivedConstants hG L}
+    {A : PairSettingNumbers P₀} {ν : SettingNumbers} {κ : ℝ} (h : A.HasNumbers ν κ) :
+    (A.blockThreshold : ℝ) ≤ L * max 1 (ν.block.threshold 0) +
+      L * 2 ^ 24 / ν.block.rates.δM * κ + 2 * (27 + L) * L ^ ν.mc := by
+  refine A.blockThreshold_le_affine.trans_eq ?_
+  rw [h.block_eq, h.κ₁_eq, h.mc_eq]
+  ring
 
 end RetainedSmallField
 

@@ -110,10 +110,11 @@ rate `κ`, through `γ_κ ≤ c_rl e^{-2¹⁷ κ}`, and the rate grows with the 
 (`e^{-2κ} S' ≤ 1/2` with `N_t ≥ 6 m`), so the two lemmas for fixed numbers do not give the choice
 by themselves: it needs the lower bound `ᾱ₀ ≥ c M⁻⁶` with `c ≥ c' e^{-C κ}`, uniformly in `κ`.
 The values at the steps of the chain come from `ZeroCouplingSetting.exists_levelStepNumbers`,
-which fixes the rate before the setting.  The Core bounds the threshold of the block size by
-`C (1 + κ + log B_r + log γ_κ⁻¹)` (`thm:small-field-step`, the number `M''(κ, B_r)`;
-`thm:fluctuation-integral`, `M'(κ)`; `eq:block-size`), which upstream's statement of the theorem
-loses (upstream issue MathePhysics#69); with that bound the threshold is
+which fixes the rate before the setting.  The Core's proof bounds the threshold of the block size
+by `C (1 + κ + log B_r + log γ_κ⁻¹)` (`thm:small-field-step`, the number `M''(κ, B_r)`;
+`thm:fluctuation-integral`, `M'(κ)`; `eq:block-size`), while the statement of the theorem, the
+Core's as upstream's, gives it existentially (upstream issue MathePhysics#69); with that bound the
+threshold is
 `L^e ≥ C (1 + κ + log B_r + log⁺ c⁻¹)` (`ZeroCouplingSetting.exists_levelStepNumbers_threshold`,
 from the sorried `small_field_step_threshold`).
 

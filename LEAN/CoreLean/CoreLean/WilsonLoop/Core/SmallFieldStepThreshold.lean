@@ -19,8 +19,9 @@ and `C₂₀ e^{-δ₆ M / 2} ≤ ᾱ₀`, where `ᾱ₀ ≥ c M⁻⁶` with `lo
 before `κ`.  [WL] (`app:conditions`, stage 3) uses this growth: the block size is "the first
 admissible power of `L` above the lower bounds", and the rate `κ ≈ ½ log m` grows with it.
 
-Upstream's statement of the theorem (`WalkFamilies.small_field_step`) states the threshold of the
-block size as a number `m₀` which exists after `κ`, `γ` and `B_r`, with no bound; its proof builds
+The Core's statement of the theorem gives `M''(κ, B_r)` existentially; only its proof defines it.
+Upstream's statement (`WalkFamilies.small_field_step`) follows it: the threshold of the block size
+is a number `m₀` which exists after `κ`, `γ` and `B_r`, with no bound; upstream's proof builds
 `m₀` from the three conditions, but the number `M'(κ)` of `WalkFamilies.exists_fluctStep` and the
 threshold of `WalkFamilies.step_numbers` come from statements which hide them in the same way
 (upstream issue MathePhysics#69).  This file states the quantitative theorem with the conclusions
