@@ -769,16 +769,14 @@ theorem coreAttachments : True := by
   have _ := @RsD_Gp_cut
   -- lem:wilson-tail at a real pair, for prop:lumped-real.
   have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds
-  -- its hypotheses hold at the new background of a term (lem:component-hypotheses(ii))
-  have _ := @Label.RChoice.IsChainRegularTerm.exists_isWilsonTailAt
-  -- for it, the bound of the plaquettes of the background of the term and of the new background,
-  -- (E1), at the terms of a run (prop:history-regular(ii))
-  have _ := @ParameterConstants.TubeSetting.layerPlaquettesLE_backgroundField_fresh
-  have _ := @ParameterConstants.TubeSetting.layerPlaquettesLE_of_chainNewMember_fresh
+  -- its hypotheses hold at the new background of the terms of the runs, for small couplings
+  -- (lem:component-hypotheses(ii)), with the value of the Wilson part (lem:wilson-part)
+  have _ := @ZeroCouplingSetting.exists_eventually_exists_isWLRun_hasWilsonTailTerms
+  -- the fields of the new term satisfy the tests which it asks of the field after the operation,
+  -- and the new background has the bound (E1) of its plaquettes there (prop:history-regular(ii))
+  have _ := @DensityTerm.ComponentForm.ROperationData.isTestedOperationField_smul
   have _ := @DensityTerm.ComponentForm.ROperationData.layerPlaquettesLE_of_chainNewMember
-  -- and the regularity of the data of the label, by lem:operation-tests at the fields of the term
-  -- and by lem:label-data-real(i) at the real pairs
-  have _ := @MinimiserConstants.IsOperationTestsConstants.isRegularData_labelSeqOn
+  -- the regularity of the data of the label at the real pairs, by lem:label-data-real(i)
   have _ := @HasSupportMovedMinimiser.exists_isRegularData_labelSeqOn
   -- Core prop:wilson-local-complex applies lem:holomorphic-estimates(v) twice in Step B,
   -- to the action difference in (B0) and to the first order in the fields in (B1)(ii).
@@ -790,10 +788,9 @@ theorem coreAttachments : True := by
   have _ := @MinimiserConstants.IsLastTestsConstants.exists_cascadeFunction_eq_one
   -- the plaquettes of the background of the box (eq:wilson-base-plaquettes)
   have _ := @Label.DenominatorHyp.plaqDev_boxMinimiserAt_le
-  -- the Wilson part of a component (def:wilson-part): what it reads, and its value at the new
-  -- background at the terms of the runs (lem:wilson-part)
+  -- the Wilson part of a component (def:wilson-part): what it reads; for its value at the new
+  -- background at the terms of the runs (lem:wilson-part) see lem:wilson-tail above
   have _ := @Label.AreSmallOld.wilsonPart_congr
-  have _ := @PreCouplingConstants.exists_eventually_exists_isWLRun_hasWilsonPartTerms
   -- the fields with parameters of the chain (def:chain-fields), for the dependence of the Wilson
   -- part on the pair through the forms (lem:wilson-part)
   have _ := @Label.IsChainParameters.fieldCubes₃_subset
@@ -802,10 +799,9 @@ theorem coreAttachments : True := by
   have _ := @LocalisationWalkConstants.SuppliesFamilies.exists_reblock
   -- lem:operation-tests: where the tests of the box and of the coordinates do not vanish, the other
   -- functions of the factor of a component equal one, by prop:preparatory-tests, prop:last-tests
-  -- and the regularity of the data of the stages (lem:label-data-real(i))
-  have _ := @MinimiserConstants.eventually_exists_isOperationTestsConstants
-  -- so the data of the stages are regular with `2a_⋆` at the fields of the label at which the
-  -- factor `Π^Θ_X` of the operation does not vanish
+  -- and the regularity of the data of the stages (lem:label-data-real(i)); its numbers are used
+  -- for lem:wilson-tail above.  So the data of the stages are regular with `2a_⋆` at the fields of
+  -- the label at which the factor `Π^Θ_X` of the operation does not vanish
   have _ := @MinimiserConstants.IsOperationTestsConstants.isRegularData_stageLocalData
   -- lem:step-factors-component: the factors of the steps in a component which read a field outside
   -- `W_h^{∼1}` are one or functions of the outer variable, but for those which prop:preparatory
