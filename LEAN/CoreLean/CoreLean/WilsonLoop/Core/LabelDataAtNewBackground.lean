@@ -47,14 +47,6 @@ namespace CoreLean.WilsonLoop
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
 
-omit [NeZero N] [CompactSpace G.carrier] in
-/-- Data with values in `G` are determined by their embedding. -/
-theorem Data.toComplex_injective {S : Scales} :
-    Function.Injective (Data.toComplex : Data G S → ComplexData N S) := fun V V' h ↦ by
-  funext i μ y
-  exact Subtype.ext ((V.toComplex_apply i μ y).symm.trans
-    ((congrFun (congrFun₂ h i μ) y).trans (V'.toComplex_apply i μ y)))
-
 open Label Label.IsSmallOld
 
 /-! ### The numbers -/
@@ -110,18 +102,9 @@ theorem Label.IsSmallOld.norm_lieForm_labelCoordinates_le
     (hδ : P.δ' (P.oldOrder n + m) ≤ fluctCoordRadius 𝔫.cubeTest.r C.L / (5 * Real.pi))
     (h : hX.stageDeviationTest hL 𝔫 m hm
       (ℓ.stageData P.toOperationParams X 𝔫.cubeTest.hr V m) ≠ 0) :
-    ‖(hX.labelCoordinates hL 𝔫 V).toForms m hm‖ ≤ 4 * P.δ' (P.oldOrder n + m) := by
-  have hδ₀ := P.δ'_pos (P.oldOrder n + m)
-  refine (norm_lieForm_le_iff (by positivity)).2 fun ⟨b, hb'⟩ ↦ ?_
-  obtain ⟨b, hb, rfl⟩ := exists_mem_stageStarBonds ⟨b, hb'⟩
-  have hd := norm_sub_one_le_of_stageDeviationTest_ne_zero hκ hκ' h hb
-  rw [labelCoordinates, stageScaledCoordinate_apply hb]
-  refine (GaugeGroup.LieSpace.norm_val_logChart_le _ 𝔫.cubeTest.hr (hd.trans ?_)).trans ?_
-  · refine le_trans ?_ (fluctCoordRadius_div_two_pi_le 𝔫.cubeTest.hr.pos C.L_pos)
-    refine (mul_le_mul_of_nonneg_left hδ (by norm_num)).trans_eq ?_
-    field_simp
-  · refine (mul_le_mul_of_nonneg_left hd (by positivity)).trans ?_
-    nlinarith [Real.pi_lt_d2]
+    ‖(hX.labelCoordinates hL 𝔫 V).toForms m hm‖ ≤ 4 * P.δ' (P.oldOrder n + m) :=
+  (norm_lieForm_stageScaledCoordinate_le_mul hκ hκ' hδ h).trans
+    (mul_le_mul_of_nonneg_right (by linarith [Real.pi_lt_d2]) (P.δ'_pos _).le)
 
 /-! ### The lemma -/
 

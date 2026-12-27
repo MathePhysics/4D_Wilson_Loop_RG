@@ -53,20 +53,6 @@ namespace CoreLean.WilsonLoop
 
 variable {N : ℕ}
 
-namespace DomainSeq
-
-variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R)
-
-/-- **`w'' = w'`**: the function `cellGauge w` is constant on the blocks. -/
-@[simp]
-theorem cellGauge_cellGauge {α : Type*} (w : Site S.size → α) :
-    D.cellGauge (D.cellGauge w) = D.cellGauge w := by
-  funext x
-  refine (congrArg (D.cellGauge w) (D.bc_toDomSeq_eq_centre_cubeOf x)).trans ?_
-  exact cellGauge_centre_cubeOf w le_rfl _
-
-end DomainSeq
-
 namespace Label.IsSmallOld
 
 variable {G : GaugeGroup N} {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
@@ -109,7 +95,7 @@ theorem exists_cellGauge_boxTree (R : SignedPerm (Fin 4)) (W₀ W : Data G C.toS
       fun hx ↦ hy₂ (hX.boxShell_subset_of_le (q' := P.depth + 1) ?_ ?_)
     · unfold OperationParams.oldOrder at hhi; omega
     · rwa [boxShell_of_depth_lt ℓ X (Nat.lt_succ_self _)]
-  refine ⟨(hX.stageSeq hL P.depth).cellGauge u, DomainSeq.cellGauge_cellGauge _ u, fun x hx ↦ ?_,
+  refine ⟨(hX.stageSeq hL P.depth).cellGauge u, DomainSeq.cellGauge_cellGauge u, fun x hx ↦ ?_,
     fun x hx ↦ ?_, fun i hi b hb ↦ ?_⟩
   · refine hout (.inl (mt (hconst ℓ.ord_le (hX.isUnion_treatedBox.of_dvd
       (C.cells_side_dvd_pi ℓ.ord_le)) ?_).2 hx))
