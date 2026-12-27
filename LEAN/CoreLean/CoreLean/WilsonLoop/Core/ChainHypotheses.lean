@@ -138,6 +138,25 @@ def CriticalExpansionNumbers.IsSmall (K : CriticalExpansionNumbers) (L Mc M₁ :
   ((Mc : ℝ) + 1) * α₀ ≤ K.a₅ ∧ α₀ ≤ ((L : ℝ) ^ 2)⁻¹ * K.c₄' ∧
     ((M₁ : ℝ) + 1) * K.Cpf * α₀ + α₁ ≤ K.c₅ ∧ K.B₂ * (K.Cpf * α₀ + α₁) ≤ K.a₅
 
+/-- **`eq:critical-expansion-smallness` can be met** (Core): for `a₅`, `c'₄`, `c₅ > 0` and all block
+sizes `M_c` and `M₁` it holds for all `α₀` and `α₁` up to a positive number. -/
+theorem CriticalExpansionNumbers.exists_isSmall {K : CriticalExpansionNumbers} {L : ℕ}
+    (ha₅ : 0 < K.a₅) (hc₄' : 0 < K.c₄') (hc₅ : 0 < K.c₅) (hCpf : 0 ≤ K.Cpf) (hB₂ : 0 ≤ K.B₂)
+    (hL : 0 < L) (Mc M₁ : ℕ) :
+    ∃ α > 0, ∀ α₀ α₁ : ℝ, α₀ ≤ α → α₁ ≤ α → K.IsSmall L Mc M₁ α₀ α₁ := by
+  have hL' : (0 : ℝ) < L := Nat.cast_pos.2 hL
+  obtain ⟨α, hα, hle⟩ : ∃ α > 0, α ≤ min (min (K.a₅ / (Mc + 1)) (((L : ℝ) ^ 2)⁻¹ * K.c₄'))
+      (min (K.c₅ / ((M₁ + 1) * K.Cpf + 1)) (K.a₅ / (K.B₂ * (K.Cpf + 1) + 1))) :=
+    ⟨_, by positivity, le_rfl⟩
+  simp only [le_min_iff] at hle
+  obtain ⟨⟨h₂, h₅⟩, h₃, h₄⟩ := hle
+  rw [le_div_iff₀ (by positivity)] at h₂ h₃ h₄
+  refine ⟨α, hα, fun α₀ α₁ h₀ h₁ ↦ ⟨?_, h₀.trans h₅, ?_, ?_⟩⟩
+  · linarith [mul_le_mul_of_nonneg_left h₀ (by positivity : (0 : ℝ) ≤ Mc + 1)]
+  · linarith [mul_le_mul_of_nonneg_left h₀ (by positivity : (0 : ℝ) ≤ (M₁ + 1) * K.Cpf)]
+  · have := mul_le_mul_of_nonneg_left (add_le_add (mul_le_mul_of_nonneg_left h₀ hCpf) h₁) hB₂
+    linarith
+
 namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}

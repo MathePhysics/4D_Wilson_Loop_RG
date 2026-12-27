@@ -777,6 +777,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- thm:background-field on the supports, lem:critical-expansion with the smallness of
   -- lem:admissible-explicit(iv), and lem:label-data-background hold at them
   have _ := @MinimiserConstants.exists_isChainNumbers
+  have _ := @MinimiserConstants.IsChainNumbers.exists_isSmall
   -- a link of the chain at a pair (def:chain-pair(iii)-(v)): its value at the centre, and at the
   -- averages of a minimal configuration (the step of prop:chain-real)
   have _ := @DomainSeq.exists_averagesAgree
