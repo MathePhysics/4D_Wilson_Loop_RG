@@ -66,15 +66,10 @@ theorem AdmissibleConstants.exists_isBoxSmall_and_mul_le (a : AdmissibleConstant
     {c b : ℝ} (hc : 0 < c) (A : ℝ) (hb : 0 < b) :
     ∃ γ₀ > (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ → S.L = L → S.M = M →
       ĝ S.k ≤ γ₀ → ∀ n ≤ S.k, S.IsBoxSmall c n ∧ A * S.ε n ≤ b := by
-  have h := (tendsto_couplingThreshold a.A₀ a.p₀).const_mul A
-  rw [mul_zero] at h
   obtain ⟨γ₁, hγ₁, H₁⟩ := a.exists_box_smallness L M hc
-  obtain ⟨γ₂, hγ₂, H₂⟩ := (eventually_mem_nhdsWithin.and
-    (a.eventually_forall_ref (h.eventually (ge_mem_nhds hb)))).exists
-  refine ⟨min γ₁ γ₂, lt_min hγ₁ hγ₂, fun S ĝ hS hL hM hγ n hn ↦
-    ⟨H₁ hS hL hM (hγ.trans (min_le_left _ _)) n hn, ?_⟩⟩
-  rw [hS.ε_eq n hn]
-  exact H₂ hS (hγ.trans (min_le_right _ _)) n hn
+  obtain ⟨γ₂, hγ₂, H₂⟩ := a.exists_mul_ε_le A hb
+  exact ⟨min γ₁ γ₂, lt_min hγ₁ hγ₂, fun S ĝ hS hL hM hγ n hn ↦
+    ⟨H₁ hS hL hM (hγ.trans (min_le_left _ _)) n hn, H₂ hS (hγ.trans (min_le_right _ _)) n hn⟩⟩
 
 /-! ### The box of a component -/
 
