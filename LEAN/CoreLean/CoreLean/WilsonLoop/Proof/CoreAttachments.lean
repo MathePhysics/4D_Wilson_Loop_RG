@@ -502,6 +502,8 @@ theorem coreAttachments : True := by
   have _ := @Label.IsSmallOld.isNearRealFields_and_analyticAt
   have _ := @Label.IsSmallOld.IsMovedStage.norm_plaquetteActionOn_sub_le -- cor:label-data-orders(i)
   have _ := @Label.IsSmallOld.norm_quadraticTail_sub_zero_le  -- cor:label-data-orders(ii)
+  have _ := @Scales.complexGaugeFixing_toConfig
+  have _ := @Label.IsSmallOld.norm_pairGaugeFixing_sub_le.{0}  -- cor:label-data-orders(iii)
   -- the gauge of the boxes, in which the data are regular at the fields of `τ_{t,𝒳}` along the runs
   -- (`IsChainRegularTerm`, below), does not change `U_n` and moves the background of the term
   have _ := @Label.RChoice.chainNewMember_gauge
