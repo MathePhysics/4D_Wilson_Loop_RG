@@ -68,12 +68,12 @@ private theorem IsSmallOld.wilsonCollar_margin (hX : ℓ.IsSmallOld P X)
     omega
   exact ⟨mem_sdiff.2 ⟨hW hz, fun h ↦ by simpa using far z h⟩, far⟩
 
-/-- **Counting at the lower corner scale** (Core, `lem:wilson-tail`(5)). The loss of at
+/-- **Counting at the lower corner scale** (Core, `lem:wilson-tail`(1),(5)). The loss of at
 most one layer between corners costs at most a factor `L⁴`, independent of the cut. -/
-private theorem sum_pred_le_mul_wilsonCount (j : Site C.size → ℕ) {Y : Finset (Site C.size)}
-    (hY : Y ⊆ ℓ.componentNbhd X 1 \ ℓ.oldNbhd X (P.oldOrder n) 0) :
-    ∑ x ∈ Y, (C.spacing 0 / C.spacing (j x - 1)) ^ 4 ≤ (C.L : ℝ) ^ 4 * ℓ.wilsonCount P X j := by
-  rw [wilsonCount, mul_sum]
+theorem sum_spacing_pred_le (j : Site C.size → ℕ) {Y Y' : Finset (Site C.size)} (hY : Y ⊆ Y') :
+    ∑ x ∈ Y, (C.spacing 0 / C.spacing (j x - 1)) ^ 4 ≤
+      (C.L : ℝ) ^ 4 * ∑ x ∈ Y', (C.spacing 0 / C.spacing (j x)) ^ 4 := by
+  rw [mul_sum]
   have hl : (0 : ℝ) < C.L := by exact_mod_cast C.L_pos
   have hs := C.spacing_pos
   refine le_trans (sum_le_sum_of_subset_of_nonneg hY fun _ _ _ ↦ by positivity)
@@ -291,7 +291,8 @@ theorem exists_norm_wilsonCollar_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : 
       exact mem_sdiff.2 ⟨ℓ.unionSites_subset_componentNbhd X (hZ
         (((hp p h).2.2 _ (mem_plaqCorners_self ..)).1)), (hp p h).2.1⟩
     refine (hbr hnum.aStar_nonneg hdata.nonneg (by positivity)
-      (sum_pred_le_mul_wilsonCount (P := P) j hsub) g hle).trans_eq ?_
+      (sum_spacing_pred_le (C := C) j hsub) g hle).trans_eq ?_
+    unfold wilsonCount
     ring
   · by_cases hcD : c ∈ D.layerBonds i hi
     · have hb := hcB hc hcD
