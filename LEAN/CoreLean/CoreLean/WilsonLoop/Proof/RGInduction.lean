@@ -814,8 +814,8 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @HasSupportMovedMinimiser.exists_labelData_complex_analytic.{0}
   -- the gauge of the boxes, reached in all components by a transformation which does not change the
   -- factors `Π^Θ_X` nor `U_n`, and moves the background of the term; the four sets of data are
-  -- regular in it (prop:chain-regular, proof)
-  have _ := @Label.RChoice.exists_isInGaugeOfBoxes
+  -- regular in it, at the fields of `τ_{t,𝒳}` for small couplings (prop:chain-regular, proof)
+  have _ := @HasSupportMovedMinimiser.exists_isInGaugeOfBoxes_rDecompositionTerm
   have _ := @Label.RChoice.chainNewMember_gauge
   have _ := @Label.backgroundField_gauge
   -- the hypotheses of the chain on `U_n`, `U_{n,Λ}` and `B_1` do not see this transformation
@@ -889,7 +889,6 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @MinimiserConstants.exists_forall_eventually_isCutConstant
   have _ := @Label.RChoice.exists_chainRegular_outerField
   have _ := @Label.RChoice.IsInGaugeOfBoxes.isNearBoxFields
-  have _ := @MinimiserConstants.IsBoxPairConstants.boxPairProperty_of_mem_extensions
   -- def:component-measure: the measure of a treated component, the masses of its factors, its
   -- support, the integral over the disjoint union of the signed permutations, the integrals over
   -- the old fields which are formed with it, its outer variables in the new terms of a step, and
