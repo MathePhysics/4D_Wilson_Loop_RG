@@ -166,19 +166,26 @@ theorem exists_isChartedBackgroundBase [CompactSpace G.carrier] (hG : G.LieInput
       (rowPolydisc_subset_rowPolydiscC hB)).backgroundFieldNorm_le.trans
         ((mul_le_mul_of_nonneg_left hB.2 hB₆).trans hρc))
 
-/-- The transformation of the gauged move is a continuous function of the rows. -/
-theorem IsChartedBackgroundBase.continuousAt_moveGauge
+/-- The transformation of the gauged move is a holomorphic function of the rows. -/
+theorem IsChartedBackgroundBase.analyticAt_moveGauge
     (h : D.IsChartedBackgroundBase hG W a₀v V₀ U₀ ρ B₆) {B : LBond D.toSeqDom → Mat}
     (hB : B ∈ rowPolydisc G (LBond D.toSeqDom) ρ) (x : Site S.size) :
-    ContinuousAt (fun B ↦ D.moveGauge (D.backgroundForm hG W V₀ U₀ ρ B₆ B) U₀.toConfig x) B := by
-  refine Matrix.isEmbedding_units_val.continuousAt_iff.2 ?_
+    AnalyticAt ℂ
+      (fun B ↦ (D.moveGauge (D.backgroundForm hG W V₀ U₀ ρ B₆ B) U₀.toConfig x : Mat)) B := by
   have hH : AnalyticAt ℂ (D.backgroundForm hG W V₀ U₀ ρ B₆) B :=
     ((Form1.castL (N := N) D.size_eq_N0.symm).analyticAt _).comp_of_eq
       (h.isLandauFamilyOn_supportBackgroundField.analyticOnNhd _
         (rowPolydisc_subset_rowPolydiscC hB)) rfl
-  exact (analyticAt_moveGauge (isBlockUnion_of_Ω_one_subset (Finset.subset_univ _))
+  exact DomainSeq.analyticAt_moveGauge (isBlockUnion_of_Ω_one_subset (Finset.subset_univ _))
     (fun b _ ↦ analyticAt_pi_iff.1 (analyticAt_pi_iff.1 hH b.1) b.2)
-    (fun p _ ↦ h.chart B hB p) (Finset.mem_univ x)).continuousAt
+    (fun p _ ↦ h.chart B hB p) (Finset.mem_univ x)
+
+/-- The transformation of the gauged move is a continuous function of the rows. -/
+theorem IsChartedBackgroundBase.continuousAt_moveGauge
+    (h : D.IsChartedBackgroundBase hG W a₀v V₀ U₀ ρ B₆) {B : LBond D.toSeqDom → Mat}
+    (hB : B ∈ rowPolydisc G (LBond D.toSeqDom) ρ) (x : Site S.size) :
+    ContinuousAt (fun B ↦ D.moveGauge (D.backgroundForm hG W V₀ U₀ ρ B₆ B) U₀.toConfig x) B :=
+  Matrix.isEmbedding_units_val.continuousAt_iff.2 (h.analyticAt_moveGauge hB x).continuousAt
 
 /-! ### The gauge transformation as a function of the rows -/
 
