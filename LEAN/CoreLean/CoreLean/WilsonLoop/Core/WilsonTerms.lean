@@ -32,7 +32,10 @@ proposition is `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_wilsonTerms`
 * **The second identity**, `eq:wilson-terms-split`, has the same `𝓞_in`
   (`CoreLean.WilsonLoop.Label.IsSmallOld.wilsonTerms_split`).
 * **The fields of the term**, `V = V_n`, `ε = 5ε_n` and `F = V`, are the special case in which
-  `c^{(N)}_X` is `U''_{n,X}`.  That case, and the limit `η_W → 0` as `γ → 0`, are not stated here.
+  `c^{(N)}_X` is `U''_{n,X}`.  That case is not stated here.
+* **The limit** `η_W → 0` as `γ → 0` is
+  `CoreLean.WilsonLoop.AdmissibleConstants.exists_wilsonTermsBound_le`, in
+  `Core/WilsonTermsSmall.lean`.
 * **The base.**  `U₀` is a configuration on `X`.  The background field is formed at a configuration
   of the lattice, and the statement holds for every continuation of `U₀`.
 

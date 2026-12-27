@@ -2351,6 +2351,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTerms
 public import CoreLean.WilsonLoop.Core.WilsonTermsExists
 public import CoreLean.WilsonLoop.Core.WilsonTermsExpansion
 public import CoreLean.WilsonLoop.Core.WilsonTermsNumbers
+public import CoreLean.WilsonLoop.Core.WilsonTermsSmall
 public import CoreLean.WilsonLoop.Core.WindowCosetTerm
 public import CoreLean.WilsonLoop.Core.WindowIdentity
 public import CoreLean.WilsonLoop.Core.WindowLevelLift

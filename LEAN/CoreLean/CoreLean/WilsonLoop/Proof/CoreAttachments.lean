@@ -840,6 +840,8 @@ theorem coreAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_wilsonTerms
   have _ := @MinimiserConstants.eventually_exists_wilsonTermsNumbers
   have _ := @Label.IsSmallOld.isRealFields_one_one
+  -- and its bound tends to zero with the coupling
+  have _ := @AdmissibleConstants.exists_wilsonTermsBound_le
   have _ := @Label.IsSmallOld.wilsonTerms_split
   -- the bound (P2) of its proof, which the proof here does not use
   have _ := @norm_fderiv_actionTerm_expMul_le_of_small
