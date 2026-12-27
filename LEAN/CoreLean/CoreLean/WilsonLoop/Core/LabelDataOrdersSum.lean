@@ -231,7 +231,7 @@ def pairStageGaugeAction (V : ComplexData N C.toScales) (m : Fin P.depth) : ℂ 
       (hX.pairLabelData hL 𝔫 Z V B.toForms m (P.oldOrder n + m))
 
 variable {hX hL 𝔫 Z B} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-  {W : E → ComplexData N C.toScales} {R ρ B₆ Cgm : ℝ} {b : ℕ → ℝ}
+  {W : E → ComplexData N C.toScales} {R ρ : ℝ} {b : ℕ → ℝ}
 
 /-- **Core `cor:label-data-orders`(iii), summed over the stages.** The terms in
 `def:left-behind`(K6) which vary with the outer field are the logarithm of the Jacobian
@@ -252,7 +252,10 @@ theorem norm_sum_pairStage_sub_le
       IsRealNearTrivial C.L G (((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex
         (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm)) c (unitNearRadius 𝔫.cubeTest.r C.L))
     (hd : ∀ p ∈ ball 0 R, hX.IsLabelDataDefined hL 𝔫 Z (W p) B.toForms)
-    (hmv : ∀ m < P.depth, ∀ p ∈ ball 0 R, hX.IsMovedStage hL 𝔫 Z (W p) B.toForms B₆ Cgm m (b m))
+    (hmv : ∀ m (hm : P.oldOrder n + m < n), ∀ p ∈ ball 0 R,
+      G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le)
+        ((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex (P.oldOrder n + m)) (b m)
+        (hX.pairLabelData hL 𝔫 Z (W p) B.toForms m (P.oldOrder n + m)))
     (han : ∀ m (hm : P.oldOrder n + m < n), ∀ p ∈ ball 0 R,
       ∀ d ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le,
       AnalyticAt ℂ (fun q ↦ (hX.pairLabelData hL 𝔫 Z (W q) B.toForms m (P.oldOrder n + m)
@@ -284,10 +287,10 @@ theorem norm_sum_pairStage_sub_le
     rw [← hg _ hlo hm] at hscale
     rw [sub_sub_sub_comm]
     refine (norm_sub_le ..).trans ((add_le_add
-      (norm_logFluctJacobianAt_sub_le hm (hj m m.2) (ht m hm) (hmv m m.2) (han m hm)
+      (norm_logFluctJacobianAt_sub_le hm (hj m m.2) (ht m hm) (hmv m hm) (han m hm)
         hR hu hρ (B m hm))
       (norm_complexGaugeFixing_pairLabelData_sub_le hm hR (hb m m.2) (hA m hm) (hδ _ hlo hm)
-        (hZ m hm) hd (hmv m m.2) (han m hm) hu hρ)).trans ?_)
+        (hZ m hm) hd (hmv m hm) (han m hm) hu hρ)).trans ?_)
     exact stage_change_le (by positivity) (by positivity) ((norm_nonneg _).trans hu) hR
       (by unfold V; exact_mod_cast hp) (by unfold V; exact_mod_cast hq) hscale
   · rw [sum_const, nsmul_eq_mul, card_univ, Fintype.card_fin]

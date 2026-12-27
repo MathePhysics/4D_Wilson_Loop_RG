@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoundaryTransport
-public import CoreLean.WilsonLoop.Core.LabelDataComplexFamily
+public import CoreLean.WilsonLoop.Core.LabelDataOrdersGaugeFixing
 public import CoreLean.WilsonLoop.Core.LogNormalisation
 
 /-!
@@ -13,7 +13,7 @@ public import CoreLean.WilsonLoop.Core.LogNormalisation
   the sum of the logarithms of the Haar densities minus the sum of the log determinants.
 * `IsCoordinateSetting.log_fluctJacobian_eq_logFluctJacobianAt` identifies the real logarithm
   with the branch given by the trace series at the reconstructed field.
-* `Label.IsSmallOld.norm_pairJacobianTerm_sub_le` bounds the change of one such series.
+* `Label.IsSmallOld.norm_jacobianTerm_pairLabelData_sub_le` bounds the change of one such series.
 * `Label.IsSmallOld.norm_logFluctJacobianAt_sub_le` bounds the change at a stage.
 
 ## Implementation notes
@@ -126,7 +126,6 @@ theorem IsRealNearTrivial.differentiableOn_jacobianTerm_of_isMoveOn
     (han : ∀ p ∈ s, ∀ d ∈ Form1.bondsIn (blockPair L c.1 c.2),
       AnalyticAt ℂ (fun q ↦ (U q d.1 d.2 : Mat)) p) :
     DifferentiableOn ℂ (fun p ↦ jacobianTerm hG r L (U p) c) s := by
-  classical
   let T := Form1.bondsIn (blockPair L c.1 c.2)
   let X (p : E) : Form1 N (L * k) := fun σ x ↦
     if (σ, x) ∈ T then (-Complex.I) • LogM ((U p σ x * (V σ x)⁻¹).val) else 0
@@ -173,7 +172,7 @@ variable [NeZero N] [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ} {ℓ : L
   {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : ℓ.IsSmallOld P X}
   {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG}
   {m : ℕ} {A : Label.StageForms N C n P} {W : E → ComplexData N C.toScales}
-  {R ρ b B₆ Cgm : ℝ}
+  {R ρ b : ℝ}
 
 omit [NeZero N] in
 /-- **Core `def:left-behind`(K6) at real data.** The field at which to evaluate the
@@ -197,44 +196,15 @@ theorem log_fluctJacobian_eq_realStageStep
   exact hS.log_fluctJacobian_eq_logFluctJacobianAt 𝔫.cubeTest.hr C.odd_L
     (C.three_le_cellNum_succ (hm.trans_le ℓ.ord_le)) ha hB
 
-omit [NeZero N] [CompactSpace G.carrier] in
-/-- Both blocks of `c ∈ 𝖼(D_j)` read layer data at stage `m`, including the fixed bonds
-(Core `lem:stage-coordinates`(i), `cor:label-data-orders`(iii)). -/
-theorem mem_layerBonds_of_mem_stageBlockPair (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
-    (𝔫 : StageNumbers C G) {hm : P.oldOrder n + m < n}
-    {c : Fin 4 × Site (C.cellNum (P.oldOrder n + m + 1))}
-    (hc : c ∈ ℓ.stageCoarseBonds P X (P.oldOrder n + m) hm)
-    {d : Fin 4 × Site (C.L * C.cellNum (P.oldOrder n + m + 1))}
-    (hd : d ∈ Form1.bondsIn (blockPair C.L c.1 c.2)) :
-    (d.1, d.2.cast (ℓ.cellNum_eq_of_lt hm).symm) ∈
-      (hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le := by
-  have hj := hm.trans_le ℓ.ord_le
-  have hc' := (hX.isPartOfStep_stageLocalSeq hL 𝔫 hm).coarse_subset_coarse hc
-  have hx := C.centre_natCast_val_mem_bondCells hj hd.1
-  rw [← Site.cast_eq_natCast_val (ℓ.cellNum_eq_of_lt hm).symm] at hx
-  have hmem := (hX.stageLocalSeq hL 𝔫 (m + 1)).bondCells_subset_Ω_pred_of_mem_bondsMeeting
-    𝔫.two_mul_L_le_mul_pow_eMc hj hc' hx
-  rw [DomainSeq.layerBonds_eq_sdiff, mem_sdiff]
-  constructor
-  · refine Scales.mem_bondsMeeting.2 (.inl ?_)
-    simp only [Nat.succ_sub_one, stageLocalSeq, DomainSeq.localisedSeq_Ω, stageSeq_Ω,
-      stageΩ_succ_of_ne (Nat.ne_of_lt (Nat.lt_succ_self _))] at hmem ⊢
-    exact hmem
-  · have hout := Scales.mem_bondsWithin_compl.1 (Scales.unitBond_symm_mem_bondsWithin_of_blockPair
-      (ℓ.toDomainSeq.isUnion_cells hj).compl
-      (Scales.mem_bondsWithin_compl.2 (mem_stageCoarseBonds.1 hc).2) hd.1 hd.2)
-    intro h
-    refine hout (Scales.bondsMeeting_mono ?_ h)
-    exact (DomainSeq.localisedSeq_Ω_subset _).trans (by
-      rw [stageSeq_Ω, stageΩ_of_gt (Nat.lt_succ_self _)]
-      exact subset_rfl)
-
 variable (hm : P.oldOrder n + m < n)
     (hb : b + unitNearRadius 𝔫.cubeTest.r C.L < jacobianHoloRadius 𝔫.cubeTest.r C.L)
     (hZ : ∀ c ∈ ℓ.stageCoarseBonds P X (P.oldOrder n + m) hm,
       IsRealNearTrivial C.L G (((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex
         (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm)) c (unitNearRadius 𝔫.cubeTest.r C.L))
-    (hmv : ∀ p ∈ ball 0 R, hX.IsMovedStage hL 𝔫 Z (W p) A B₆ Cgm m b)
+    (hmv : ∀ p ∈ ball 0 R,
+      G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le)
+        ((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex (P.oldOrder n + m)) b
+        (hX.pairLabelData hL 𝔫 Z (W p) A m (P.oldOrder n + m)))
     (han : ∀ p ∈ ball 0 R, ∀ d ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m)
       (hm.trans_le ℓ.ord_le).le, AnalyticAt ℂ (fun q ↦
         (hX.pairLabelData hL 𝔫 Z (W q) A m (P.oldOrder n + m) d.1 d.2 :
@@ -247,7 +217,7 @@ At the real centre the plaquettes of `lem:label-data-real`(ii) give `IsRealNearT
 `prop:unit-linearising`(iv) (`exists_isNearTrivialWith_of_plaqBoundHS`). The gap between the
 radii in `hb` is independent of the stage. The family hypotheses are supplied by
 `HasSupportMovedMinimiser.exists_labelData_complex_analytic` for fixed component fields. -/
-theorem differentiableOn_pairJacobianTerm
+theorem differentiableOn_jacobianTerm_pairLabelData
     {c : Fin 4 × Site (C.cellNum (P.oldOrder n + m + 1))}
     (hc : c ∈ ℓ.stageCoarseBonds P X (P.oldOrder n + m) hm) :
     DifferentiableOn ℂ (fun p ↦ jacobianTerm 𝔫.cubeTest.hG 𝔫.cubeTest.r C.L
@@ -260,7 +230,7 @@ theorem differentiableOn_pairJacobianTerm
   · intro p hp d hd
     have hl := hX.mem_layerBonds_of_mem_stageBlockPair hL 𝔫 hc (Set.mem_toFinset.1 hd)
     simp only [Config.cast_apply_eq]
-    exact (hmv p hp).isMoveOn _ hj.le _ hl
+    exact hmv p hp _ hl
   · intro p hp d hd
     simp only [Config.cast_apply_eq]
     exact han p hp _ (hX.mem_layerBonds_of_mem_stageBlockPair hL 𝔫 hc hd)
@@ -274,7 +244,7 @@ theorem differentiableOn_logFluctJacobianAt
       (ball 0 R) := by
   unfold logFluctJacobianAt
   exact DifferentiableOn.const_add _ (DifferentiableOn.fun_sum fun c hc ↦
-    differentiableOn_pairJacobianTerm hm hb hZ hmv han hc)
+    differentiableOn_jacobianTerm_pairLabelData hm hb hZ hmv han hc)
 
 variable (hR : 0 < R) {u : E} (hu : ‖u‖ ≤ ρ) (hρ : ρ ≤ R / 4)
 
@@ -282,7 +252,7 @@ include hR hu hρ
 
 /-- **Core `cor:label-data-orders`(iii), one central bond.** Apply
 `lem:holomorphic-estimates`(iii) to the term of `lem:jacobian-factor`(ii). -/
-theorem norm_pairJacobianTerm_sub_le
+theorem norm_jacobianTerm_pairLabelData_sub_le
     {c : Fin 4 × Site (C.cellNum (P.oldOrder n + m + 1))}
     (hc : c ∈ ℓ.stageCoarseBonds P X (P.oldOrder n + m) hm) :
     ‖jacobianTerm 𝔫.cubeTest.hG 𝔫.cubeTest.r C.L
@@ -290,7 +260,7 @@ theorem norm_pairJacobianTerm_sub_le
       jacobianTerm 𝔫.cubeTest.hG 𝔫.cubeTest.r C.L
         ((hX.pairLabelData hL 𝔫 Z (W 0) A m (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm)) c‖ ≤
       (16 / 3) * finrank ℝ (LieSpace 𝔫.cubeTest.hG) * ρ / R := by
-  have hd := differentiableOn_pairJacobianTerm hm hb hZ hmv han hc
+  have hd := differentiableOn_jacobianTerm_pairLabelData hm hb hZ hmv han hc
   have hu' : u ∈ ball 0 R := mem_ball_zero_iff.2 (by linarith)
   have h := Complex.norm_sub_le_two_mul_div_mul_norm_sub_of_norm_le hd hR
     (fun _ _ ↦ norm_jacobianTerm_le _) (ball_subset_closedBall hu') (norm_jacobianTerm_le _)
@@ -300,7 +270,7 @@ theorem norm_pairJacobianTerm_sub_le
   linarith [Nat.cast_nonneg (α := ℝ) (finrank ℝ (LieSpace 𝔫.cubeTest.hG))]
 
 /-- **Core `cor:label-data-orders`(iii), the sum over `𝖼(D_j)` at a stage.** -/
-theorem norm_sum_pairJacobianTerm_sub_le :
+theorem norm_sum_jacobianTerm_pairLabelData_sub_le :
     ‖(∑ c ∈ ℓ.stageCoarseBonds P X (P.oldOrder n + m) hm,
         jacobianTerm 𝔫.cubeTest.hG 𝔫.cubeTest.r C.L
           ((hX.pairLabelData hL 𝔫 Z (W u) A m (P.oldOrder n + m)).cast (ℓ.cellNum_eq_of_lt hm)) c) -
@@ -311,7 +281,7 @@ theorem norm_sum_pairJacobianTerm_sub_le :
         ((16 / 3) * finrank ℝ (LieSpace 𝔫.cubeTest.hG) * ρ / R) := by
   rw [← sum_sub_distrib]
   refine (norm_sum_le_of_le _ (fun _ hc ↦
-    norm_pairJacobianTerm_sub_le hm hb hZ hmv han hR hu hρ hc)).trans ?_
+    norm_jacobianTerm_pairLabelData_sub_le hm hb hZ hmv han hR hu hρ hc)).trans ?_
   rw [sum_const, nsmul_eq_mul]
 
 /-- **The change of the logarithm of the Jacobian of one stage**
@@ -327,7 +297,7 @@ theorem norm_logFluctJacobianAt_sub_le
       #(ℓ.stageCoarseBonds P X (P.oldOrder n + m) hm) *
         ((16 / 3) * finrank ℝ (LieSpace 𝔫.cubeTest.hG) * ρ / R) := by
   rw [logFluctJacobianAt, logFluctJacobianAt, add_sub_add_left_eq_sub]
-  exact norm_sum_pairJacobianTerm_sub_le hm hb hZ hmv han hR hu hρ
+  exact norm_sum_jacobianTerm_pairLabelData_sub_le hm hb hZ hmv han hR hu hρ
 
 end Label.IsSmallOld
 

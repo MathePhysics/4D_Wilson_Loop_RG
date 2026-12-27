@@ -320,9 +320,10 @@ variable [NeZero N] [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ} {ℓ : L
   {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {Z : ℓ.RealCentre P X 𝔫.cubeTest.hG}
   {m : ℕ} {A : Label.StageForms N C n P}
 
-
 omit [NeZero N] [CompactSpace G.carrier] in
-private theorem mem_layerBonds_of_mem_stageBlock (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
+/-- A bond inside a gauge block belongs to the fine bonds and the layer of its stage
+(Core `lem:stage-coordinates`(i), `cor:label-data-orders`(iii)). -/
+theorem mem_layerBonds_of_mem_stageBlock (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
     (𝔫 : StageNumbers C G) {hm : P.oldOrder n + m < n}
     {z : Site (C.cellNum (P.oldOrder n + m))} (hz : z ∈ ℓ.stageGaugeSites P X _ hm)
     {d : Fin 4 × Site (C.cellNum (P.oldOrder n + m))}
@@ -353,6 +354,38 @@ private theorem mem_layerBonds_of_mem_stageBlock (hX : ℓ.IsSmallOld P X) (hL :
     (Nat.le_add_right _ _) hm).trans (minimalDomain_anti (Nat.le_succ _))
   refine ⟨?_, fun h ↦ h₁ (mem_inter.1 h).1, fun h ↦ h₂ (mem_inter.1 h).1⟩
   exact h₀.imp (fun h ↦ mem_inter.2 ⟨h, hsub hs'⟩) (fun h ↦ mem_inter.2 ⟨h, hsub ht'⟩)
+
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- Both blocks of `c ∈ 𝖼(D_j)` read layer data at stage `m`, including the fixed bonds
+(Core `lem:stage-coordinates`(i), `cor:label-data-orders`(iii)). -/
+theorem mem_layerBonds_of_mem_stageBlockPair (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
+    (𝔫 : StageNumbers C G) {hm : P.oldOrder n + m < n}
+    {c : Fin 4 × Site (C.cellNum (P.oldOrder n + m + 1))}
+    (hc : c ∈ ℓ.stageCoarseBonds P X (P.oldOrder n + m) hm)
+    {d : Fin 4 × Site (C.L * C.cellNum (P.oldOrder n + m + 1))}
+    (hd : d ∈ Form1.bondsIn (blockPair C.L c.1 c.2)) :
+    (d.1, d.2.cast (ℓ.cellNum_eq_of_lt hm).symm) ∈
+      (hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le := by
+  have hj := hm.trans_le ℓ.ord_le
+  have hc' := (hX.isPartOfStep_stageLocalSeq hL 𝔫 hm).coarse_subset_coarse hc
+  have hx := C.centre_natCast_val_mem_bondCells hj hd.1
+  rw [← Site.cast_eq_natCast_val (ℓ.cellNum_eq_of_lt hm).symm] at hx
+  have hmem := (hX.stageLocalSeq hL 𝔫 (m + 1)).bondCells_subset_Ω_pred_of_mem_bondsMeeting
+    𝔫.two_mul_L_le_mul_pow_eMc hj hc' hx
+  rw [DomainSeq.layerBonds_eq_sdiff, mem_sdiff]
+  constructor
+  · refine Scales.mem_bondsMeeting.2 (.inl ?_)
+    simp only [Nat.succ_sub_one, stageLocalSeq, DomainSeq.localisedSeq_Ω, stageSeq_Ω,
+      stageΩ_succ_of_ne (Nat.ne_of_lt (Nat.lt_succ_self _))] at hmem ⊢
+    exact hmem
+  · have hout := Scales.mem_bondsWithin_compl.1 (Scales.unitBond_symm_mem_bondsWithin_of_blockPair
+      (ℓ.toDomainSeq.isUnion_cells hj).compl
+      (Scales.mem_bondsWithin_compl.2 (mem_stageCoarseBonds.1 hc).2) hd.1 hd.2)
+    intro h
+    refine hout (Scales.bondsMeeting_mono ?_ h)
+    exact (DomainSeq.localisedSeq_Ω_subset _).trans (by
+      rw [stageSeq_Ω, stageΩ_of_gt (Nat.lt_succ_self _)]
+      exact subset_rfl)
 
 /-- In a gauge block the inverse coordinate move recovers the reference field. -/
 private theorem eqOnBlock_moveC_pairLabelData (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
@@ -457,11 +490,14 @@ bonds uses the plaquettes of `lem:label-data-real`(ii) and the axial gauge.
 The bounds on the move `b` and on `δ` make "for small γ" explicit. -/
 theorem norm_complexGaugeFixing_pairLabelData_sub_le
     (hm : P.oldOrder n + m < n) {W : E → ComplexData N C.toScales}
-    {r ρ δ b B₆ Cgm : ℝ} (hr : 0 < r) (hb : b ≤ blockTransportRadius C.L / 16)
+    {r ρ δ b : ℝ} (hr : 0 < r) (hb : b ≤ blockTransportRadius C.L / 16)
     (hA : ‖A m hm‖ ≤ δ) (hδ : δ ≤ blockTransportRadius C.L / 256)
     (hZ : hX.IsGaugeFixingCentre hL 𝔫 Z hm)
     (hd : ∀ p ∈ ball 0 r, hX.IsLabelDataDefined hL 𝔫 Z (W p) A)
-    (hmv : ∀ p ∈ ball 0 r, hX.IsMovedStage hL 𝔫 Z (W p) A B₆ Cgm m b)
+    (hmv : ∀ p ∈ ball 0 r,
+      G.IsMoveOn ((hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m) (hm.trans_le ℓ.ord_le).le)
+        ((hX.realLabelData hL 𝔫 Z.data Z.coord m).toComplex (P.oldOrder n + m)) b
+        (hX.pairLabelData hL 𝔫 Z (W p) A m (P.oldOrder n + m)))
     (han : ∀ p ∈ ball 0 r, ∀ d ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds (P.oldOrder n + m)
       (hm.trans_le ℓ.ord_le).le, AnalyticAt ℂ (fun q ↦
         (hX.pairLabelData hL 𝔫 Z (W q) A m (P.oldOrder n + m) d.1 d.2 : Mat)) p)
@@ -484,7 +520,7 @@ theorem norm_complexGaugeFixing_pairLabelData_sub_le
   have hu (p) (hp : p ∈ ball 0 r) (z) (hz : z ∈ ℓ.stageGaugeSites P X j hm)
       (d) (hd : d ∈ bondsIn (blockOf[C.toScales, hm.trans_le ℓ.ord_le, z])) :
       ‖(U p d.1 d.2 : Mat) - 1‖ ≤ a / 4 := by
-    have h := ((hmv p hp).isMoveOn j hj.le).norm_sub_one_le
+    have h := (hmv p hp).norm_sub_one_le
       (by linarith [blockTransportRadius_le C.L])
       (hX.mem_layerBonds_of_mem_stageBlock hL 𝔫 hz hd).2 (G.unitary _ (Subtype.prop _))
     exact h.trans (by linarith [hZ.norm_sub_one_le z hz d hd])
