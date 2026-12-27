@@ -233,7 +233,7 @@ theorem IsStepSetting.meanChains_stepBackgroundField
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hB₃ : 0 ≤ B₃)
     (hε₁ : ε₁ ≤ a₁v) (hc : B₃ * ε₁ ≤ regAvgSmallConst G r S.L) (𝔱 : TransportRule G S) :
     D.MeanChains hr (stepBackgroundField hr D Finset.univ hG 𝔱 a₀v a₁v V) :=
-  meanChains_of_plaqDev_le (mul_nonneg hB₃ hset.nonneg) hc fun _ ↦
+  meanChains_of_plaqDev_le (mul_nonneg hB₃ hset.nonneg) hc fun _ _ ↦
     hset.hasSmallPlaquettes_stepBackgroundField hLMc hB₃ hε₁ 𝔱
 
 /-- **The background of a step is in upstream's axial gauge of the mean transports** (Core,
