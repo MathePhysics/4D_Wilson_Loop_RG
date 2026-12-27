@@ -127,7 +127,7 @@ omit [CompactSpace G.carrier] in
 /-- **The half-width margin on a general restriction** (Core, `lem:wilson-tail`(2),(4)).
 As in `Label.wilsonRegion_distance`, deduct the depth of the lower layers and one spacing
 for the centre. Here the restriction need only be a union on the support grid. -/
-private theorem free_distance (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L) {hn : n ≤ C.k}
+theorem freeSeq_distance (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L) {hn : n ≤ C.k}
     {Z : Finset (Site C.size)} {z : Site C.size}
     (hd : ∀ y ∈ Zᶜ, width ≤ 2 * dinf z y) :
     z ∈ Z ∧ (𝔟.toCubeTestParams.freeSeq n hn Z).toDomSeq.sc z = n ∧
@@ -177,10 +177,10 @@ private theorem free_distance (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L) {hn 
 
 /-- **The full configuration against a minimiser with matching top data** (Core,
 `lem:wilson-tail`(2),(4)). The data `V₁` of the full configuration and `V` of the second problem
-are arbitrary data which agree on the bonds of `T^{(n)}` in `Z`. On `Z` the second problem is
-either the free problem, whose data on the lower layers are within `b` of the straight extension of
-the top data, or also has layer `n` throughout. The nonzero weights are one and the corners have a
-half-width margin. -/
+are arbitrary data. On `Z` the second problem either has layer `n` throughout, and the data agree on
+the bonds of `T^{(n)}` in `Z`, or it is the free problem, the data agree on the bonds of its layer
+`n`, and its data on the lower layers are within `b` of the straight extension of the top data. The
+nonzero weights are one and the corners have a half-width margin. -/
 theorem exists_norm_wilsonTop_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieInput)
     {L : ℕ} (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) :
     ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
@@ -194,10 +194,12 @@ theorem exists_norm_wilsonTop_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
       (C.pi n ℓ.ord_le).IsUnion W → (C.grid (𝔟.eMc + n) hg).IsUnion Z →
       D.Ω 1 ⊆ (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le W).Ω 1 → D.Ω (n + 1) = ∅ →
       Z ⊆ ℓ.bodyDomain X 2 → Z ⊆ W → Z ⊆ (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2)).Ω n →
-      (Z ⊆ D.Ω n ∨ (D = 𝔟.toCubeTestParams.freeSeq n ℓ.ord_le Z ∧
-        ∀ i (hi : i ≤ C.k), ∀ c ∈ D.layerBonds i hi, c ∈ C.bondsWithin i hi Z →
-          bondDeviation (V i) (cubeData C hr n ℓ.ord_le (V₁ n) i) c ≤ ENNReal.ofReal b)) →
-      (∀ c ∈ C.bondsWithin n ℓ.ord_le Z, V n c.1 c.2 = V₁ n c.1 c.2) →
+      ((Z ⊆ D.Ω n ∧ ∀ c ∈ C.bondsWithin n ℓ.ord_le Z, V n c.1 c.2 = V₁ n c.1 c.2) ∨
+        (D = 𝔟.toCubeTestParams.freeSeq n ℓ.ord_le Z ∧
+          (∀ c ∈ D.layerBonds n ℓ.ord_le, c ∈ C.bondsWithin n ℓ.ord_le Z →
+            V n c.1 c.2 = V₁ n c.1 c.2) ∧
+          ∀ i (hi : i ≤ C.k), ∀ c ∈ D.layerBonds i hi, c ∈ C.bondsWithin i hi Z →
+            bondDeviation (V i) (cubeData C hr n ℓ.ord_le (V₁ n) i) c ≤ ENNReal.ofReal b)) →
     ∀ {w : Site C.size × Fin 4 × Fin 4 → ℝ},
       (∀ p, p.2.1 < p.2.2 → w p ≠ 0 → p.1 ∈ ℓ.componentNbhd X 1 ∧ w p = 1 ∧
         ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2, ∀ y ∈ Zᶜ, C.M * C.R n * C.L ^ n ≤ 2 * dinf z y) →
@@ -225,7 +227,7 @@ theorem exists_norm_wilsonTop_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
   obtain ⟨A, hA, hbr⟩ := exists_wilsonBracket_le K Q
   refine ⟨A * (100 ^ 4 + 1), by positivity, Cs, hCs, cs, hcs, ?_⟩
   intro C 𝔟 Kd hK hcomp a b hnum
-    n ℓ P X 𝒳 h𝒳 hX V₁ V D W Z hg hW hZ hD ht hY hZW htop hcase heq w hw
+    n ℓ P X 𝒳 h𝒳 hX V₁ V D W Z hg hW hZ hD ht hY hZW htop hcase w hw
     hdata U U' t t' hU hU' hax hax' j hj g
   obtain rfl := hnum.L_eq
   have hMc := hnum.R₂_mul_M₁_le
@@ -249,13 +251,13 @@ theorem exists_norm_wilsonTop_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
   let R := minimalSeqSupport (heMc := 𝔟.heMc) (hn := ℓ.ord_le)
     (hZ.of_dvd (Scales.grid_side_dvd he' hg (by omega)))
     (fun _ ↦ hZ.of_dvd (Scales.grid_side_dvd hg' hg (by omega))) hM₁ hMc
-  have hΩ (i) : S.Ω i ⊆ D.Ω i := hcase.elim (fun h ↦ minimalSeq_Ω_subset_of_subset h i)
+  have hΩ (i) : S.Ω i ⊆ D.Ω i := hcase.elim (fun h ↦ minimalSeq_Ω_subset_of_subset h.1 i)
     (fun h ↦ by rw [h.1])
   have hBt : B.Ω (n + 1) = ∅ := DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n)
   let Pl := univ.filter fun p : Site C.size × Fin 4 × Fin 4 ↦ p.2.1 < p.2.2 ∧ w p ≠ 0
   have hp (p) (h : p ∈ Pl) := hw p (mem_filter.1 h).2.1 (mem_filter.1 h).2.2
   have hd (p) (h : p ∈ Pl) (z) (hz : z ∈ plaqCorners p.1 p.2.1 p.2.2) :=
-    free_distance 𝔟 hnum.le_L (hn := ℓ.ord_le) ((hp p h).2.2 z hz)
+    freeSeq_distance 𝔟 hnum.le_L (hn := ℓ.ord_le) ((hp p h).2.2 z hz)
   have hPl : Pl ⊆ plaquettesIn Z := fun p h ↦
     mem_plaquettesIn.2 ⟨(mem_filter.1 h).2.1, fun z hz ↦ (hd p h z hz).1⟩
   have hle := H hK hcomp hnum.Cs_le hnum.aStar_nonneg hnum.two_mul_le_a₁v
@@ -279,9 +281,9 @@ theorem exists_norm_wilsonTop_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
     ring
   · have hin := DomainSeq.le_of_mem_layerBonds minimalSeq_Ω_succ hc
     have h₁ : Z ⊆ B.Ω n \ B.Ω (n + 1) := by rw [hBt, sdiff_empty]; exact htop
-    rcases hcase with h | ⟨rfl, h⟩
+    rcases hcase with h | ⟨rfl, -, h⟩
     · exact DomainSeq.exists_isLayerReference_of_top hr hBt ht
-        (hZ.of_dvd (Scales.grid_side_dvd _ _ (by omega))) htop h heq hin hz
+        (hZ.of_dvd (Scales.grid_side_dvd _ _ (by omega))) htop h.1 h.2 hin hz
     · exact ⟨_, _, .straight ℓ.ord_le hin (Scales.bondsWithin_mono h₁ hz), .datum hc,
         h i hi c hc hz⟩
   · refine (hd p h z hz).2.2 i hi (fun h ↦ ?_) c hc y hy
@@ -297,15 +299,17 @@ theorem exists_norm_wilsonTop_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
       obtain ⟨hx, hy'⟩ := Scales.mem_bondsWithin.1 (Scales.bondsWithin_mono hZ hZc)
       have hb := Y.containsLayerBlocks (fits E).two_mul_L_le (fits E).two_le_R₂_mul
       exact (hb.averages_eqOnLayers_of_restrict_mem hm.1.2).layer n hi c hco hx hy'
-    exact hne ((key Y' (hΩ n) ht hZW hU').trans ((heq c hZc).trans
+    have heq : V n c.1 c.2 = V₁ n c.1 c.2 := hcase.elim (fun h ↦ h.2 c hZc) fun h ↦
+      h.2.1 c (h.1 ▸ hc) hZc
+    exact hne ((key Y' (hΩ n) ht hZW hU').trans (heq.trans
       (key Y (minimalSeq_Ω_subset_of_subset htop n) hBt hY hU).symm))
 
 /-- **The second bracket of the Wilson tail** (Core, `lem:wilson-tail`(2)). The new sequence
 on the enlarged body and the free sequence on `X` have arbitrary data `V₁` and `V`, which agree on
-the bonds of `T^{(n)}` in `X`, while `V` is within `b` of the straight continuation of `V₁` from the
-order `n` on the lower layers. In `def:wilson-part`, `V₁` are the averages of a gauge field and `V`
-is their straight continuation. The constant is chosen before the lattice, the component and the
-fields. -/
+the bonds of the layer `n` of the free sequence in `X`, while `V` is within `b` of the straight
+continuation of `V₁` from the order `n` on the lower layers. In `def:wilson-part`, `V₁` are the
+averages of a gauge field and `V` is their straight continuation. The constant is chosen before the
+lattice, the component and the fields. -/
 theorem exists_norm_wilsonFree_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieInput)
     {L : ℕ} (K : MinimiserConstants G r L) (Q : LocalisedBackgroundConstants) :
     ∃ A : ℝ, 0 ≤ A ∧ ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
@@ -315,7 +319,9 @@ theorem exists_norm_wilsonFree_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.
     ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
       {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳), X ∈ 𝒳 →
     ∀ {V₁ V : Data G C.toScales},
-      (∀ c ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X),
+      (∀ c ∈ (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le
+          ((C.pi n ℓ.ord_le).unionSites X)).layerBonds n ℓ.ord_le,
+        c ∈ C.bondsWithin n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) →
         V n c.1 c.2 = V₁ n c.1 c.2) →
       (∀ i (hi : i ≤ C.k), ∀ c ∈ (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le
           ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi,
@@ -354,7 +360,7 @@ theorem exists_norm_wilsonFree_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.
     (Nat.add_le_add C.eM_le_mT ℓ.ord_le) (Nat.add_le_add_right 𝔟.eMc_le_eM n))
   refine H 𝔟 hK hcomp hnum h𝒳 hX
     hZ hgrid subset_rfl minimalSeq_Ω_succ unionSites_subset_bodyDomain subset_rfl
-    (h𝒳.unionSites_subset_newSeqOn_Ω hX 𝔟 hnum.le_L) (.inr ⟨rfl, hlow⟩) heq
+    (h𝒳.unionSites_subset_newSeqOn_Ω hX 𝔟 hnum.le_L) (.inr ⟨rfl, heq, hlow⟩)
     (w := ℓ.wilsonInnerWeight X) ?_ hdata hU hU' hax hax' j hj g
   intro p _ hp
   have h := of_not_not (fun hn ↦ hp (ite_eq_right hn))

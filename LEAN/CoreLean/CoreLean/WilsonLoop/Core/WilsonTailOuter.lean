@@ -42,7 +42,7 @@ local notation "width" => C.M * C.R n * C.L ^ n
 /-- **The two margins of the outer plaquettes** (Core, `lem:wilson-tail`(4)).
 The base is a full width from the exterior of the body. Some corner is less than half
 a width from the exterior of `X`, hence far from the second shrink. -/
-private theorem Label.IsSmallOld.wilsonOuter_margin (hX : ℓ.IsSmallOld P X)
+theorem Label.IsSmallOld.wilsonOuter_margin (hX : ℓ.IsSmallOld P X)
     (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L) (p : Site C.size × Fin 4 × Fin 4)
     (hp : p.2.1 < p.2.2) (hn : ℓ.wilsonOuterWeight X p ≠ 0) :
     p.1 ∈ ℓ.componentNbhd X 1 ∧ ℓ.wilsonOuterWeight X p = 1 ∧
@@ -98,11 +98,67 @@ private theorem Label.IsSmallOld.wilsonOuter_margin (hX : ℓ.IsSmallOld P X)
 
 open Label
 
+/-- **The region of the fourth bracket** (Core, `lem:wilson-tail`(4)): the last domain `Ω_n(𝖻_X)` of
+the localisation to the body, without the second shrink of `X`, consists of sites of the layer `n`
+of the label. -/
+theorem Label.IsSmallOld.outerRegion_subset_Ω (hX : ℓ.IsSmallOld P X)
+    (𝔟 : BoundaryParams C G) :
+    minimalDomain C.toScales 𝔟.eMc 𝔟.M₁ (ℓ.bodyDomain X 0) n \ ℓ.componentInterior X 2 ⊆ ℓ.Ω n := by
+  have hn := hX.oldOrder_lt
+  intro x hx
+  obtain ⟨hxB, hxI⟩ := mem_sdiff.1 hx
+  by_cases hxX : x ∈ W
+  · exact by_contra fun h ↦ hxI
+      (hX.unionSites_sdiff_Ω_eq_componentInterior_two.subset (mem_sdiff.2 ⟨hxX, h⟩))
+  apply ℓ.Λ_subset_Ω
+  have hxZ : x ∉ ℓ.Z n := by
+    intro h
+    obtain ⟨X', hX', hx'⟩ := ℓ.exists_mem_largeComponents_of_mem_Z h
+    exact disjoint_left.1 (hX.disjoint_bodyDomain hX' (fun he ↦ hxX (he ▸ hx'))
+      (by norm_num : 0 ≤ 3)) (minimalDomain_subset (by omega) hxB) hx'
+  simpa [Label.Z] using hxZ
+
+/-- **The bonds of `T^{(n)}` in the region of the fourth bracket** (Core, `lem:wilson-tail`(4)) are
+bonds of the layer `n` of the label, in the body, with no end in the second shrink of `X`. -/
+theorem Label.IsSmallOld.mem_layerBonds_of_mem_outerRegion (hX : ℓ.IsSmallOld P X)
+    (𝔟 : BoundaryParams C G) {c : Fin 4 × Site (C.cellNum n)}
+    (hc : c ∈ C.bondsWithin n ℓ.ord_le
+      (minimalDomain C.toScales 𝔟.eMc 𝔟.M₁ (ℓ.bodyDomain X 0) n \ ℓ.componentInterior X 2)) :
+    c ∈ ℓ.toDomainSeq.layerBonds n ℓ.ord_le ∧ c ∈ C.bondsWithin n ℓ.ord_le (ℓ.bodyDomain X 0) ∧
+      c ∉ C.bondsMeeting n ℓ.ord_le (ℓ.componentInterior X 2) := by
+  have hn := hX.oldOrder_lt
+  refine ⟨?_, Scales.bondsWithin_mono (sdiff_subset.trans (minimalDomain_subset (by omega))) hc,
+    disjoint_right.1 (Scales.disjoint_bondsMeeting_bondsWithin disjoint_sdiff) hc⟩
+  exact DomainSeq.mem_layerBonds_of_mem_bondsWithin_Ω (ℓ.Ω_of_lt _ (Nat.lt_succ_self n))
+    (Scales.bondsWithin_mono (hX.outerRegion_subset_Ω 𝔟) hc)
+
+/-- The region of the fourth bracket lies in the last domain of the label localised to the body
+(Core, `lem:wilson-tail`(4)). -/
+theorem Label.IsSmallOld.outerRegion_subset_labelSeqOn_Ω (hX : ℓ.IsSmallOld P X)
+    (𝔟 : BoundaryParams C G) :
+    minimalDomain C.toScales 𝔟.eMc 𝔟.M₁ (ℓ.bodyDomain X 0) n \ ℓ.componentInterior X 2 ⊆
+      (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)).Ω n := by
+  rw [Label.labelSeqOn, DomainSeq.localisedSeq_Ω_of_le le_rfl]
+  exact subset_inter (hX.outerRegion_subset_Ω 𝔟) sdiff_subset
+
+/-- The region of the fourth bracket lies in the last domain of the new sequence localised to the
+enlarged body (Core, `lem:wilson-tail`(4)). -/
+theorem Label.AreSmallOld.outerRegion_subset_newSeqOn_Ω
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hX : X ∈ 𝒳)
+    (𝔟 : BoundaryParams C G) (hL : 28 ≤ C.L) :
+    minimalDomain C.toScales 𝔟.eMc 𝔟.M₁ (ℓ.bodyDomain X 0) n \ ℓ.componentInterior X 2 ⊆
+      (h𝒳.newSeqOn 𝔟 hL (ℓ.bodyDomain X 2)).Ω n := by
+  rw [AreSmallOld.newSeqOn, DomainSeq.localisedSeq_Ω_of_le le_rfl]
+  exact subset_inter (((h𝒳 X hX).outerRegion_subset_Ω 𝔟).trans
+    ((h𝒳.Ω_subset_chainOldΩ n).trans (chainOldΩ_subset_chainNewΩ n)))
+    (sdiff_subset.trans (minimalDomain_mono (bodyDomain_mono (by norm_num)) n))
+
 variable [CompactSpace G.carrier] {r : ℝ}
 
 /-- **The fourth bracket of the Wilson tail** (Core, `lem:wilson-tail`(4)).
 The data `V₁` of the full configuration and `V` of the third link are arbitrary data which agree
-on the original layer `n` in the body off the second shrink. For the configurations of
+on the bonds in `Ω_n(𝖻_X)` off the second shrink. These are bonds of the original layer `n` in the
+body (`Label.IsSmallOld.mem_layerBonds_of_mem_outerRegion`), and for the configurations of
 `def:wilson-part` there both are the averages of one gauge field (`def:chain-pair`(i),(v),
 `def:label-data`(i),(iii), `Label.WilsonTailDataAgree.body_top`). No data on the outer bonds of the
 localisation are identified. -/
@@ -115,9 +171,8 @@ theorem MinimiserConstants.exists_norm_wilsonOuter_sub_le [NeZero N] (hr : G.IsL
     ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
       {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳), X ∈ 𝒳 →
     ∀ {V₁ V : Data G C.toScales},
-      (∀ c ∈ ℓ.toDomainSeq.layerBonds n ℓ.ord_le, c ∈ C.bondsWithin n ℓ.ord_le (ℓ.bodyDomain X 0) →
-        c ∉ C.bondsMeeting n ℓ.ord_le (ℓ.componentInterior X 2) →
-        V n c.1 c.2 = V₁ n c.1 c.2) →
+      (∀ c ∈ C.bondsWithin n ℓ.ord_le (minimalDomain C.toScales 𝔟.eMc 𝔟.M₁ (ℓ.bodyDomain X 0) n \
+          ℓ.componentInterior X 2), V n c.1 c.2 = V₁ n c.1 c.2) →
       ℓ.IsWilsonTailData X hr hG aStar b (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2))
         (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0))
         (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳)
@@ -153,44 +208,18 @@ theorem MinimiserConstants.exists_norm_wilsonOuter_sub_le [NeZero N] (hr : G.IsL
   let I := ℓ.componentInterior X 2
   let Z := minimalDomain C.toScales 𝔟.eMc 𝔟.M₁ B n \ I
   have hZ : Z ⊆ B := sdiff_subset.trans (minimalDomain_subset (by omega))
-  have hZI : Disjoint Z I := disjoint_left.2 fun _ h ↦ (mem_sdiff.1 h).2
-  have hXΩ : (C.pi n ℓ.ord_le).unionSites X \ ℓ.Ω n ⊆ I :=
-    hs.unionSites_sdiff_Ω_eq_componentInterior_two.subset
-  have hΩ : Z ⊆ ℓ.Ω n := by
-    intro x hx
-    by_cases hxX : x ∈ (C.pi n ℓ.ord_le).unionSites X
-    · exact by_contra fun h ↦ disjoint_left.1 hZI hx (hXΩ (mem_sdiff.2 ⟨hxX, h⟩))
-    apply ℓ.Λ_subset_Ω
-    have hxZ : x ∉ ℓ.Z n := by
-      intro h
-      obtain ⟨X', hX', hx'⟩ := ℓ.exists_mem_largeComponents_of_mem_Z h
-      exact disjoint_left.1 (hs.disjoint_bodyDomain hX' (fun he ↦ hxX (he ▸ hx'))
-        (by norm_num : 0 ≤ 3)) (hZ hx) hx'
-    simpa [Label.Z] using hxZ
   have hgrid := Nat.add_le_add 𝔟.heMc ℓ.ord_le
   have hU₀ : (C.grid (𝔟.eMc + n) hgrid).IsUnion Z := by
     refine (isUnion_minimalDomain hgrid).sdiff
       (((C.r n ℓ.ord_le).isUnion_shrinkSites _ 2).of_dvd ?_)
     exact (Scales.grid_side_dvd hgrid (Nat.add_le_add C.eM_le_mT ℓ.ord_le)
       (Nat.add_le_add_right 𝔟.eMc_le_eM n)).trans (C.pi_side_dvd_r ℓ.ord_le)
-  have hsub := bodyDomain_mono (ℓ := ℓ) (X := X) (by norm_num : 0 ≤ 2)
   refine H 𝔟 hK hcomp hnum h𝒳 hX
     isUnion_bodyDomain hU₀ (DomainSeq.localisedSeq_Ω_subset_minimalSeq 1)
-    (DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n)) (hZ.trans hsub) hZ ?_ (.inl ?_) ?_
+    (DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n))
+    (hZ.trans (bodyDomain_mono (by norm_num : 0 ≤ 2))) hZ
+    (h𝒳.outerRegion_subset_newSeqOn_Ω hX 𝔟 hnum.le_L)
+    (.inl ⟨hs.outerRegion_subset_labelSeqOn_Ω 𝔟, heq⟩)
     (hs.wilsonOuter_margin 𝔟 hnum.le_L) hdata hU hU' hax hax' j hj g
-  · rw [AreSmallOld.newSeqOn, DomainSeq.localisedSeq_Ω_of_le le_rfl]
-    exact subset_inter (hΩ.trans ((h𝒳.Ω_subset_chainOldΩ n).trans (chainOldΩ_subset_chainNewΩ n)))
-      (sdiff_subset.trans (minimalDomain_mono hsub n))
-  · rw [DomainSeq.localisedSeq_Ω_of_le le_rfl]
-    exact subset_inter hΩ sdiff_subset
-  · intro c hc
-    have hcΩ := Scales.mem_bondsWithin.1 (Scales.bondsWithin_mono hΩ hc)
-    have hcL : c ∈ ℓ.toDomainSeq.layerBonds n ℓ.ord_le := by
-      rw [DomainSeq.mem_layerBonds]
-      refine ⟨Or.inl hcΩ.1, ?_⟩
-      change _ ∉ ℓ.Ω _ ∧ _ ∉ ℓ.Ω _
-      simp [ℓ.Ω_of_lt _ (Nat.lt_succ_self n)]
-    exact heq c hcL (Scales.bondsWithin_mono hZ hc)
-      (disjoint_right.1 (Scales.disjoint_bondsMeeting_bondsWithin hZI.symm) hc)
 
 end CoreLean.WilsonLoop

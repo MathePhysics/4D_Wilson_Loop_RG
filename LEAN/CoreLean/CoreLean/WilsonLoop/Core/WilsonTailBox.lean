@@ -68,6 +68,20 @@ structure IsWilsonTailData (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx
     c ∈ C.bondsWithin i hi (ℓ.componentNbhd X 1 \ ℓ.componentInterior X 2) →
     ∃ B : LieSpace hG, ‖LieSpace.val B‖ ≤ b ∧ V₂ i c.1 c.2 = LieSpace.expChart B * V₁ i c.1 c.2
 
+/-- The numbers `a_⋆` and `b` of a pair in the Wilson tail may be increased (Core,
+`lem:wilson-tail`). -/
+theorem IsWilsonTailData.mono {aStar aStar' b b' : ℝ}
+    {D₁ : DomainSeq C.toScales e₁ he₁ R₁} {D₂ : DomainSeq C.toScales e₂ he₂ R₂}
+    {W₁ W₂ : Finset (Site C.size)} {V₁ V₂ : Data G C.toScales}
+    (h : ℓ.IsWilsonTailData X hr hG aStar b D₁ D₂ W₁ W₂ V₁ V₂) (ha : aStar ≤ aStar')
+    (hb : b ≤ b') : ℓ.IsWilsonTailData X hr hG aStar' b' D₁ D₂ W₁ W₂ V₁ V₂ where
+  regular_left := h.regular_left.mono (by linarith)
+  regular_right := h.regular_right.mono (by linarith)
+  nonneg := h.nonneg.trans hb
+  close i hi c h₁ h₂ hw₁ hw₂ hs :=
+    let ⟨B, hB, e⟩ := h.close i hi c h₁ h₂ hw₁ hw₂ hs
+    ⟨B, hB.trans hb, e⟩
+
 /-- **Trivial data satisfy the shell condition with `b = 0`** (Core, `lem:wilson-tail`),
 including on different sequences and supports. -/
 theorem isWilsonTailData_one (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx)
@@ -107,6 +121,33 @@ theorem IsSmallOld.cubeData_eq_of_outerBonds (hX : ℓ.IsSmallOld P X) (hr : G.I
   have hc' := not_or.1 (mt Scales.mem_bondsMeeting.2 hc)
   exact Scales.mem_bondsWithin.2 ⟨mem_sdiff.2 ⟨h₁, hc'.1⟩, mem_sdiff.2 ⟨h₂, hc'.2⟩⟩
 
+omit [CompactSpace G.carrier] in
+/-- The weight `χ_in - ζ_X` of the third bracket has its values in `[0, 1]` (Core,
+`lem:wilson-tail`(3)). -/
+theorem wilsonInnerWeight_sub_boxActionWeight_mem_Icc (p : Site C.size × Fin 4 × Fin 4) :
+    (ℓ.wilsonInnerWeight X - ℓ.boxActionWeight X) p ∈ Set.Icc (0 : ℝ) 1 := by
+  refine ⟨sub_nonneg.2 (boxActionWeight_le_wilsonInnerWeight p),
+    (sub_le_self _ (boxActionWeight_mem_Icc p).1).trans ?_⟩
+  unfold wilsonInnerWeight
+  split <;> norm_num
+
+omit [CompactSpace G.carrier] in
+/-- **The plaquettes of the third bracket** (Core, `lem:wilson-tail`(3)): where `χ_in - ζ_X` does
+not vanish, `χ_in = 1`, and the plaquette is one of those which select the cubes. -/
+theorem wilsonInnerWeight_eq_one_of_sub_boxActionWeight_ne_zero {p : Site C.size × Fin 4 × Fin 4}
+    (hp : (ℓ.wilsonInnerWeight X - ℓ.boxActionWeight X) p ≠ 0) :
+    ℓ.wilsonInnerWeight X p = 1 ∧ (p.2.1 < p.2.2 → p ∈ ℓ.wilsonBoxPlaquettes X) := by
+  have hpos := (boxActionWeight_mem_Icc (ℓ := ℓ) (X := X) p).1
+  have hlt := lt_of_le_of_ne (boxActionWeight_le_wilsonInnerWeight p) (Ne.symm (sub_ne_zero.1 hp))
+  have h₁ : ℓ.wilsonInnerWeight X p = 1 := by
+    unfold wilsonInnerWeight at hlt ⊢
+    split_ifs at hlt ⊢
+    · rfl
+    · exact (hlt.not_ge hpos).elim
+  exact ⟨h₁, fun h ↦ mem_filter.2 ⟨mem_plaquettesIn.2 ⟨h, fun z hz ↦ by_contra fun h' ↦
+    one_ne_zero (h₁.symm.trans (wilsonInnerWeight_eq_zero_of_notMem hz h'))⟩,
+    fun h' ↦ hp (sub_eq_zero.2 (h₁.trans h'.symm))⟩⟩
+
 /-- **Counting the third bracket** (Core, `lem:wilson-tail`(3)). The plaquettes of `W_h`
 are excluded by separation from the box. The top spacing is at least every layer spacing. -/
 theorem IsSmallOld.sum_le_wilsonCount (hX : ℓ.IsSmallOld P X)
@@ -142,6 +183,15 @@ theorem CubeGrid.IsUnion.inter_minimalSeq_Ω {eMc M₁ : ℕ}
   rw [minimalSeq_Ω_of_le le_rfl]
   exact hA.inter ((isUnion_minimalDomain (Nat.add_le_add he hn)).of_dvd
     (Scales.grid_side_dvd _ _ (by omega)))
+
+omit [CompactSpace G.carrier] in
+/-- **The bonds in the last domain** (Core, `eq:layers`, `def:determining-set`): if `Ω_{n+1} = ∅`,
+every bond of `T^{(n)}` in `Ω_n` is a bond of the layer `n`. -/
+theorem DomainSeq.mem_layerBonds_of_mem_bondsWithin_Ω {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+    {D : DomainSeq S e he R} (hD : D.Ω (n + 1) = ∅) {hn : n ≤ S.k} {c : Fin 4 × Site (S.cellNum n)}
+    (hc : c ∈ S.bondsWithin n hn (D.Ω n)) : c ∈ D.layerBonds n hn := by
+  rw [DomainSeq.mem_layerBonds, hD]
+  exact ⟨.inl (Scales.mem_bondsWithin.1 hc).1, by simp⟩
 
 /-- **The references of two sequences at a bond of the top cells** (Core, `lem:wilson-tail`, "The
 restriction"). If the last domains `Ω_n` of two sequences contain a union `A` of cells of `T^{(n)}`,
@@ -351,33 +401,24 @@ theorem exists_norm_wilsonBox_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
       (Scales.disjoint_bondsMeeting_bondsWithin hX.disjoint_wilsonRegion_treatedBox.symm) hz)
   let w := ℓ.wilsonInnerWeight X - ℓ.boxActionWeight X
   let Pl := (ℓ.wilsonBoxPlaquettes X).filter fun p ↦ w p ≠ 0
-  have hw (p) (hp : w p ≠ 0) : ℓ.wilsonInnerWeight X p = 1 := by
-    have hpos := (boxActionWeight_mem_Icc (ℓ := ℓ) (X := X) p).1
-    have hlt := lt_of_le_of_ne (boxActionWeight_le_wilsonInnerWeight p) (Ne.symm (sub_ne_zero.1 hp))
-    unfold wilsonInnerWeight at hlt ⊢
-    split_ifs at hlt ⊢
-    · rfl
-    · exact (hlt.not_ge hpos).elim
   have hdist (p) (hp : p ∈ Pl) (z) (hz : z ∈ plaqCorners p.1 p.2.1 p.2.2) :=
     wilsonRegion_distance (heMc := he) hL' hM₂ hM₁ (mem_filter.1 hp).1
-      ((hw p (mem_filter.1 hp).2).trans_ne one_ne_zero) hz
+      ((wilsonInnerWeight_eq_one_of_sub_boxActionWeight_ne_zero (mem_filter.1 hp).2).1.trans_ne
+        one_ne_zero) hz
   have hPl : Pl ⊆ plaquettesIn Z := fun p hp ↦ mem_plaquettesIn.2
     ⟨(mem_plaquettesIn.1 (mem_filter.1 (mem_filter.1 hp).1).1).1, fun z hz ↦ (hdist p hp z hz).1⟩
   have hle := H hK hcomp hnum.Cs_le hnum.aStar_nonneg hnum.two_mul_le_a₁v
     hnum.two_mul_B₃_mul_le hnum.operationClass hdata.nonneg hnum.le_aCirc hnum.le_radius
     Y' Y Y hS le_rfl le_rfl
     hD hD hΩ hΩ hZ hZ hdata.regular_left hdata.regular_right hU hU' hax hax' (fun i hi c hc hz ↦ ?_)
-    hPl (w := w) (w₀ := 1) (fun p _ ↦ sub_nonneg.2 (boxActionWeight_le_wilsonInnerWeight p))
-    (fun p _ ↦ ?_) (j := fun _ ↦ n) (fun p hp z hz ↦ (hdist p hp z hz).2.1.ge)
+    hPl (w := w) (w₀ := 1) (fun p _ ↦ (wilsonInnerWeight_sub_boxActionWeight_mem_Icc p).1)
+    (fun p _ ↦ (wilsonInnerWeight_sub_boxActionWeight_mem_Icc p).2) (j := fun _ ↦ n)
+    (fun p hp z hz ↦ (hdist p hp z hz).2.1.ge)
     (d := (C.M : ℝ) * C.R n / 4) (fun p hp z hz i hi c hc hZc hne y hy ↦ ?_)
   · have cut (B : Config N C.size) :
         plaquetteAction (fun p ↦ if p ∈ Pl then w p else 0) B = plaquetteAction w B := by
-      refine plaquetteAction_ite_of_mem (fun p hp hn ↦ ?_) B
-      have hinner := hw p hn
-      refine mem_filter.2 ⟨mem_filter.2 ⟨mem_plaquettesIn.2 ⟨hp, ?_⟩, ?_⟩, hn⟩
-      · exact fun z hz ↦ by_contra fun h ↦ one_ne_zero
-          (hinner.symm.trans (wilsonInnerWeight_eq_zero_of_notMem hz h))
-      · exact fun h ↦ hn (sub_eq_zero.2 (hinner.trans h.symm))
+      exact plaquetteAction_ite_of_mem (fun p hp hn ↦ mem_filter.2
+        ⟨(wilsonInnerWeight_eq_one_of_sub_boxActionWeight_ne_zero hn).2 hp, hn⟩) B
     rw [cut, cut, mul_one] at hle
     exact (norm_inv_sq_mul_plaquetteAction_sub_le g hle).trans
       (hbr hnum.aStar_nonneg hdata.nonneg (by positivity)
@@ -393,17 +434,13 @@ theorem exists_norm_wilsonBox_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.L
         (C.cells_side_dvd_pi ℓ.ord_le)
     refine DomainSeq.exists_isLayerReference_of_top (A := Z ∩ D.Ω n) hr minimalSeq_Ω_succ
       minimalSeq_Ω_succ hcells.inter_minimalSeq_Ω inter_subset_right inter_subset_right
-      (fun c h ↦ heq ?_ (Scales.bondsWithin_mono inter_subset_left h)) hin.le ?_
-    · rw [DomainSeq.mem_layerBonds, show D.Ω (n + 1) = ∅ from minimalSeq_Ω_succ]
-      exact ⟨.inl (Scales.mem_bondsWithin.1 (Scales.bondsWithin_mono inter_subset_right h)).1,
-        by simp⟩
+      (fun c h ↦ heq (DomainSeq.mem_layerBonds_of_mem_bondsWithin_Ω minimalSeq_Ω_succ
+        (Scales.bondsWithin_mono inter_subset_right h))
+          (Scales.bondsWithin_mono inter_subset_left h)) hin.le ?_
     · rw [show D.Ω n = _ from minimalSeq_Ω_of_le le_rfl]
       obtain ⟨hl, hr⟩ := Scales.mem_bondsWithin.1 ht
       obtain ⟨hz₁, hz₂⟩ := Scales.mem_bondsWithin.1 hz
       exact Scales.mem_bondsWithin.2 ⟨mem_inter.2 ⟨hz₁, hl⟩, mem_inter.2 ⟨hz₂, hr⟩⟩
-  · refine (sub_le_self _ (boxActionWeight_mem_Icc p).1).trans ?_
-    unfold wilsonInnerWeight
-    split <;> norm_num
   · refine (hdist p hp z hz).2.2 i hi (fun h ↦ ?_) c hc y hy
     subst i
     have hco : c ∈ D.layerBonds n hi :=

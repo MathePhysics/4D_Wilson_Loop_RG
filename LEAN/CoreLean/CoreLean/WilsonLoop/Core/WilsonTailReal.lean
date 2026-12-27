@@ -470,7 +470,7 @@ theorem exists_norm_wilsonPart_sub_local_le (hr : G.IsLogRadius r) (hG : G.LieIn
       (h.innerBonds hX hnum.le_L b).1 (h.innerBonds hX hnum.le_L b).2 h.innerData
       m₁ m₀ ax₁ ax₀ j (fun x hx ↦ ((hj x).2.2 hx).1)
   · exact H₂ 𝔟 hK hcomp (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff]))
-      h𝒳 h.mem (fun _ _ ↦ by rw [cubeData_self])
+      h𝒳 h.mem (fun _ _ _ ↦ by rw [cubeData_self])
       (fun _ _ _ _ _ ↦ (bondDeviation_self _ _).trans_le zero_le) h.freeData
       m₃ mF ax₃ axF j hjn (s.g n)
   · have hm : 𝔫.cubeTest.M₁ = K.M₁ := hS.M₁_eq
@@ -479,7 +479,9 @@ theorem exists_norm_wilsonPart_sub_local_le (hr : G.IsLogRadius r) (hG : G.LieIn
     exact H₃ (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff])) hX
       (h.boxBonds hX minimalSeq_Ω_succ) h.boxData mB mF axB axF j hjn (s.g n)
   · exact H₄ 𝔟 hK hcomp (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff]))
-      h𝒳 h.mem (V := V₁) (h.body_top hnum.le_L) h.outerData
+      h𝒳 h.mem (V := V₁) (fun c hc ↦
+        have hc := hX.mem_layerBonds_of_mem_outerRegion 𝔟 hc
+        h.body_top hnum.le_L c hc.1 hc.2.1 hc.2.2) h.outerData
       m₃ m₁ ax₃ ax₁ j hjn (s.g n)
   · exact H₅ 𝔟 hK hcomp (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff]))
       hX (h.collarBonds hX) h.collarData m₀ mB ax₀ axB j (fun x hx ↦ ((hj x).2.2 hx).2) (s.g n)

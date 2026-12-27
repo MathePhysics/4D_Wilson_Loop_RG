@@ -2493,6 +2493,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailAtPair
 public import CoreLean.WilsonLoop.Core.WilsonTailAtTerm
 public import CoreLean.WilsonLoop.Core.WilsonTailBox
 public import CoreLean.WilsonLoop.Core.WilsonTailCollar
+public import CoreLean.WilsonLoop.Core.WilsonTailComplexTop
 public import CoreLean.WilsonLoop.Core.WilsonTailCoupling
 public import CoreLean.WilsonLoop.Core.WilsonTailCubes
 public import CoreLean.WilsonLoop.Core.WilsonTailFree
@@ -2500,6 +2501,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailInner
 public import CoreLean.WilsonLoop.Core.WilsonTailInnerBonds
 public import CoreLean.WilsonLoop.Core.WilsonTailOuter
 public import CoreLean.WilsonLoop.Core.WilsonTailReal
+public import CoreLean.WilsonLoop.Core.WilsonTailRealPoints
 public import CoreLean.WilsonLoop.Core.WilsonTailRestriction
 public import CoreLean.WilsonLoop.Core.WilsonTailTerm
 public import CoreLean.WilsonLoop.Core.WilsonTailUniform

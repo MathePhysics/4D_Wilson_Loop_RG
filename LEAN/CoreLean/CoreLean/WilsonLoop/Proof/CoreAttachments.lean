@@ -917,8 +917,10 @@ theorem coreAttachments : True := by
   have _ := @Label.AreSmallOld.HasWilsonMoves.isLayerMove
   -- lem:wilson-tail-complex, the term with the change of the coupling
   have _ := @Label.AreSmallOld.HasWilsonPartMoves.norm_wilsonOuterCoupling_sub_le
-  -- its brackets are bounded at complex data by their bounds at real data
-  have _ := @HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_sub_le_of_real
+  -- its brackets (2), (3) and (4)
+  have _ := @HasSupportMovedMinimiser.exists_norm_wilsonFree_centred_sub_le
+  have _ := @HasSupportMovedMinimiser.exists_norm_wilsonBox_centred_sub_le
+  have _ := @HasSupportMovedMinimiser.exists_norm_wilsonOuter_centred_sub_le
   -- two of its steps at a regular centre, where the proposition uses the forms at a base in the
   -- domain: (B2), and the part (B1)(iii)
   have _ := @HasSupportMovedMinimiser.exists_quadraticTail_action_sub_le
