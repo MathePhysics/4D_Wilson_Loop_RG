@@ -25,6 +25,8 @@ As long as `R_n` and the depth `N` stay bounded, this exceeds every `C (L M R_n)
 * `CoreLean.WilsonLoop.Label.IsSmallOld.pow_three_le_scaledSiteCount`,
   `CoreLean.WilsonLoop.Label.IsSmallOld.pow_three_le_wilsonCount`: the lower bounds of `𝒩ˢ_X` and of
   `𝒩_𝖻`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.exists_forall_lt_scaledSiteCount`: no constant `C` with
+  `𝒩ˢ_X ≤ C (L M R_n)⁴ N` for all `n`.
 
 ## References
 
@@ -157,6 +159,42 @@ theorem pow_three_le_scaledSiteCount (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
     ((C.M : ℝ) * C.L ^ n) ^ 3 ≤ (hX.stageLocalSeq hL 𝔫 m).scaledSiteCount T := by
   rw [DomainSeq.scaledSiteCount_eq_sum]
   exact hX.pow_three_le_sum_spacing (fun _ _ ↦ DomainSeq.sc_localisedSeq_eq_zero _ hM₁) hT
+
+/-- **`𝒩ˢ_X ≤ C (L M R_n)⁴ N` does not hold with one constant for all orders `n`** (Core,
+`prop:wilson-local-complex`, Step B, (B2)): for every `c` and every bound of `M`, `R_n` and the
+depth `N` there is an order `n₀`, such that `𝒩ˢ_X > c (L M R_n)⁴ N` for every small and old
+component `X` of an order `n ≥ n₀`, for the sequence of any stage localised to `X`.  The number `n₀`
+depends on `c` and the three bounds only, not on `L`, the label or the gauge group. -/
+theorem exists_forall_lt_scaledSiteCount (c : ℝ) (M₀ R₀ N₀ : ℕ) :
+    ∃ n₀ : ℕ, ∀ {N : ℕ} {G : GaugeGroup N} {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
+      {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
+      (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G), 2 ≤ 𝔫.cubeTest.M₁ →
+      C.M ≤ M₀ → C.R n ≤ R₀ → P.depth ≤ N₀ → n₀ ≤ n → ∀ m : ℕ,
+      c * (C.L * C.M * C.R n) ^ 4 * P.depth <
+        (hX.stageLocalSeq hL 𝔫 m).scaledSiteCount ((C.pi n ℓ.ord_le).unionSites X) := by
+  obtain ⟨n₁, hn₁⟩ := pow_unbounded_of_one_lt (|c| * M₀ * R₀ ^ 4 * N₀) one_lt_two
+  refine ⟨max n₁ 2, ?_⟩
+  intro N G C n ℓ P X hX hL 𝔫 hM₁ hM hR hN hn m
+  refine lt_of_lt_of_le ?_ (hX.pow_three_le_scaledSiteCount hL 𝔫 hM₁ m sdiff_subset)
+  have hL₂ : (2 : ℝ) ≤ C.L := by exact_mod_cast (by omega : 2 ≤ C.L)
+  have hM₀ : (0 : ℝ) < C.M := by
+    have := (C.pi n ℓ.ord_le).side_pos
+    rw [CubeSystem.pi_side] at this
+    exact_mod_cast Nat.pos_of_mul_pos_right this
+  have hpow : (2 : ℝ) ^ n₁ * (C.L : ℝ) ^ 4 ≤ ((C.L : ℝ) ^ n) ^ 3 := by
+    calc (2 : ℝ) ^ n₁ * (C.L : ℝ) ^ 4 ≤ (C.L : ℝ) ^ n₁ * (C.L : ℝ) ^ 4 := by gcongr
+      _ ≤ (C.L : ℝ) ^ (n * 3) := by
+        rw [← pow_add]
+        exact pow_le_pow_right₀ (by linarith) (by have := le_max_left n₁ 2; omega)
+      _ = _ := pow_mul ..
+  calc c * (C.L * C.M * C.R n) ^ 4 * P.depth
+      ≤ |c| * (C.L * C.M * C.R n) ^ 4 * P.depth := by gcongr; exact le_abs_self c
+    _ = (|c| * C.M * C.R n ^ 4 * P.depth) * (C.L ^ 4 * C.M ^ 3) := by ring
+    _ ≤ (|c| * M₀ * R₀ ^ 4 * N₀) * (C.L ^ 4 * C.M ^ 3) := by gcongr
+    _ < 2 ^ n₁ * (C.L ^ 4 * C.M ^ 3) := by gcongr
+    _ = 2 ^ n₁ * C.L ^ 4 * C.M ^ 3 := by ring
+    _ ≤ ((C.L : ℝ) ^ n) ^ 3 * C.M ^ 3 := by gcongr
+    _ = _ := by ring
 
 /-- **The number `𝒩_𝖻` is at least `(M L^n)³`** (Core, `lem:wilson-tail`), if its layers are those
 of the sequence of the label localised to `X`. -/
