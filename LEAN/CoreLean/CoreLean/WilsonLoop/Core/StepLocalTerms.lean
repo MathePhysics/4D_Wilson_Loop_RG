@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.LieFormComplex
 public import CoreLean.WilsonLoop.Core.LocalisationNumbers
 public import CoreLean.WilsonLoop.Core.LocalisedFamily
 public import CoreLean.WilsonLoop.Core.StepActionChangeTaylor
+public import CoreLean.WilsonLoop.Core.StepParamField
 public import CoreLean.WilsonLoop.Lattice.WeightedActionActionW
 
 /-!
@@ -36,8 +37,11 @@ assembled from these by `eq:parameter-localisation` (`ParamExp.IsLocalisedFamily
 
 ## Main statements
 
-* `DomainSeq.exists_stepCubeTerms`: the cube terms as a family localised about their centres
-  (stated, not proved).
+* `DomainSeq.IsStepParamField.isStepCubeTerms`: the actions of the cubes at the field with
+  parameters of a step are terms of the cubes, with the cube indicators as weights and the
+  touching cubes as centres.
+* `DomainSeq.exists_stepCubeTerms`: the cube terms as a family localised about their centres,
+  from `DomainSeq.exists_stepParamField` (stated, not proved).
 
 ## References
 
@@ -137,6 +141,57 @@ structure IsStepGaugeFixingTerms {r : ℝ} (hr : G.IsLogRadius r) (D : DomainSeq
         GY Y (fun b ↦ LieSpace.toLieC hG (A b)) =
       (D.stepGaugeFixing hr hG (TransportRule.mean S hr hG) a₀v a₁v n hn V 1 A : ℂ)
 
+omit [NeZero N] in
+/-- **The terms of the cubes from the field of the fluctuation with parameters** (Balaban Core, the
+proof of `lem:remainder-local`, "The action as a sum over the cubes" and "The parameters"): for a
+field `H` and a move `b` with the properties of `IsStepParamField` and a field `𝓗` of the moves at
+`U_{n+1}`, under `thm:minimiser`(i′) for the old sequence, the actions of the cubes `Δ` of `π_n`
+(`DirectAction.phiBox` with the weights `CubeGrid.cubeWeight`) at the field `H(s', b(A))`, with
+the parameters `s'` of the centre set to `1` (`LocalisationField.cubeTerm`), and with the centres
+`Y_c(Δ)` the cubes which touch `Δ`, are terms of the cubes of the step.  The family is localised
+by `LocalisationField.isLocalisedFamily_cubeTerm`, the actions of the cubes read the field on the
+touching cubes (`CubeGrid.readsCubes_phiBox_cubeWeight`), and at `s = 1` the field `H(1, ·)` and
+`𝓗` give the same action of each cube (`IsStepMoveField.phiBox_eq`). -/
+theorem IsStepParamField.isStepCubeTerms {r : ℝ} {hr : G.IsLogRadius r} {D : DomainSeq S e he R}
+    {hG : G.LieInput} {a₀v a₁v B₃ a₈ rstar κ₁ C B₆ δ : ℝ} {n : ℕ} {hn : n + 1 ≤ S.k}
+    {V : Data G S} {H : LocalisationField G S.size (S.cellNum n) (S.grid (e + n) (by omega)).Idx}
+    {b : ((D.stepCoordinateSets n hn).starBonds → G.lieCSubmodule hG) → Form1 N (S.cellNum n)}
+    {𝓗 : (Fin 4 × Site (S.cellNum n) → G.lieCSubmodule hG) → Form1 N S.size}
+    (hHb : D.IsStepParamField hr hG a₀v a₁v hn V a₈ rstar κ₁ C H b)
+    (h𝓗 : D.IsStepMoveField hr hG a₀v a₁v n (by omega) V
+      (stepBackgroundField hr D univ hG (TransportRule.mean S hr hG) a₀v a₁v V) a₈ B₆ δ 𝓗)
+    (hold : MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃) (ha₁ : 0 ≤ a₁v) :
+    D.IsStepCubeTerms hr hG a₀v a₁v n hn V a₈ 𝓗 rstar κ₁ C
+      (S.grid (e + n) (by omega)).cubeWeight (fun c ↦ Cubes.enlarge {c})
+      (H.cubeTerm (fun c ↦ Cubes.enlarge {c})
+        (fun c ↦ DirectAction.phiBox ((S.grid (e + n) (by omega)).cubeWeight c)
+          (D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V) (S.spacing 0)) b) where
+  sum_weight := CubeGrid.sum_cubeWeight
+  isConn := CubeGrid.isConn_enlarge_singleton
+  card_le c := (CubeGrid.card_enlarge_singleton_le c).trans (by norm_num)
+  card_subset_le Y :=
+    (CubeGrid.card_filter_enlarge_subset_le Y).trans (Nat.le_mul_of_pos_left _ (by norm_num))
+  isLocalisedFamily := LocalisationField.isLocalisedFamily_cubeTerm hHb.isLocal
+    (fun c ↦ CubeGrid.readsCubes_phiBox_cubeWeight c _ _) (lt_add_one _)
+    (fun _ ↦ (DirectAction.differentiable_phiBox _ _ _).differentiableOn)
+    hHb.analyticOnNhd_move hHb.norm_move_lt hHb.paramRadius_eq.ge
+  norm_le k A hA s hs := by
+    rw [← hHb.paramRadius_eq] at hs
+    have hs' := mem_ball_zero_iff.1 (ParamExp.piecewise_mem_ball (N := Cubes.enlarge {k})
+      (ParamExp.one_mem_ball H.one_lt_paramRadius) hs)
+    rw [LocalisationField.cubeTerm_apply]
+    simpa using hHb.norm_phiBox_le {k} _
+      (fun x ↦ ⟨CubeGrid.cubeWeight_nonneg _ _, CubeGrid.cubeWeight_le_one _ _⟩)
+      (fun _ hx ↦ CubeGrid.cubeWeight_eq_zero_of_notMem_unionSites hx) _ hs' A hA
+  apply_congr k Y hY A hA A' hA' hAA' s hs :=
+    LocalisationField.cubeTerm_congr (D := fun c ↦ Cubes.enlarge {c}) hY hs fun s' hs' hvan ↦
+      hHb.toFun_congr Y s' hs' hvan A hA A' hA' hAA'
+  move_mem_ball := hHb.move_mem_ball
+  apply_one A hA k := by
+    obtain ⟨a, B₆', δ', hH1, hmem⟩ := hHb.exists_isStepMoveField
+    rw [LocalisationField.cubeTerm_one, hHb.move_apply A hA]
+    exact h𝓗.phiBox_eq hH1 hold ha₁ (hHb.move_mem_ball A hA) (hmem A hA) _
+
 end Terms
 
 /-- **The terms of the cubes of the step** (Balaban Core, the proof of `lem:remainder-local`, "The
@@ -159,31 +214,20 @@ of `DomainSeq.IsStepCubeTerms` and the bound `C' M⁴`:
 * for real `A` with `‖A‖_∞ < r_*`, the move `B'(A)` lies in the polydisc of `𝓗` and
   `f_□(A; 1) = Φ_□(𝓗(B'(A)))` (`DirectAction.phiBox`).
 
-**The centring.**  The witness is the Core's centred
-`f_□(s; A) = Φ_□(𝓗_n(s; 𝔟(A))|_□) - Φ_□(𝓗_n(s; 0)|_□)`.  The subtracted term vanishes at `s = 1`
-(`𝓗_n(1; 0) = 0`), so it does not change the identity at `s = 1`; but for `s ≠ 1`,
-`𝓗_n(s; 0) ≠ 0`, and without the centring the terms of the cubes in the low layers grow like
-`L^{4(n - j)}`, so that the bound `C' M⁴` would fail uniformly in `n`: the centring gives the
-uniform bound.  The field `HistoryTests.BoundaryChangeStep.IsLocalisationField` is the centred
-field.
+**The witness.**  The terms are those of `DomainSeq.IsStepParamField.isStepCubeTerms`, for the
+field with parameters `H` and the move `b` of `DomainSeq.exists_stepParamField`:
+`f_Δ(A; s) = Φ_Δ(H(s', b(A)))`, with `s'` equal to `1` on the centre `Y_c(Δ)` and to `s` off it
+(`LocalisationField.cubeTerm`), the cubes `Δ` of `π_n` with their indicators as weights
+(`CubeGrid.cubeWeight`), and the centres `Y_c(Δ)` the cubes which touch `Δ` (`Cubes.enlarge`).
+The Core centres its terms, `Φ_□(𝓗_n(s; 𝔟(A))|_□) - Φ_□(𝓗_n(s; 0)|_□)`, for the uniform bound
+`C' M⁴`; [WL]'s field is centred itself (`H(s, 0) = 0` by `LocalisationField.norm_le`), so no
+term is subtracted.
 
 **The identity at `s = 1` is per cube.**  It is stated for the given field `𝓗` of the moves, and
 it holds for each cube and not only for the sum: at real moves the configurations
 `e^{ia₀𝓗(B')}U_{n+1}` of two such fields are gauge equivalent (`MinimalOrbit.isMinimal_orbit`,
 through `IsStepMoveField.isMinimal`), and the weighted action of each cube is gauge invariant
-(`CoreLean.actionW_gauge`, with `weightedAction_eq_actionW`).
-
-**The route of the proof.**  The existing Lean the proof should come from: the field
-`HistoryTests.BoundaryChangeStep.IsLocalisationField` of `exists_stepLocalisationField`
-(`Core/LocalisationNumbers.lean`), its value at `s = 1`
-(`StepLocalisationChart.AtBackground.field_one`), its locality (`paramField_congr_reach`), the
-Lipschitz bound of the cube terms (`DirectAction.phiBox_lipschitz`) and upstream's weights of the
-cubes (`StepCubes.stepZeta`), with the parameter localisation of the family
-(`ParamExp.IsLocalAbout`, `ParamExp.DependsOnTouching.isLocalAbout_piecewise_one`).  Upstream's
-`CoreLean.WalkFamilies.cube_terms` (`RemCubeTerms.lean`), with `cube_expansion_loc` and
-`cube_expansion`, gives the terms with analyticity at `0` only and no bounds.  The missing piece is
-a bridge from the setting of a step of a domain sequence (`DomainSeq.IsStepSetting`) to the setting
-`HistoryTests.BoundaryChangeStep.IsLocalisationSetting` of that field.
+(`CoreLean.actionW_gauge`): `DomainSeq.IsStepMoveField.phiBox_eq`.
 
 Upstream's `CoreLean.WalkFamilies.remainder_local` (`RemLocalWrap.lean`) does not give this
 statement: it concludes the post-`T₂` functions of the walk sequences, it is conditional on the
@@ -206,12 +250,14 @@ theorem exists_stepCubeTerms [ConnectedSpace G.carrier] (hG : G.LieInput) {L : �
             ((S.grid (e + n) (by omega)).Idx → ℂ) → ℂ),
           D.IsStepCubeTerms hr hG a₀v a₁v n hn V a₈ 𝓗 (ρ * Real.exp (-(128 * κ₁))) κ₁
             (C' * ((L ^ e : ℕ) : ℝ) ^ 4) ζ Yc f := by
-  -- the field of the localisation expansion, the localisation about the centres and the gauge
-  -- invariance of the cube actions, which the proof is to come from
-  have _ := @exists_stepLocalisationField
-  have _ := @ParamExp.DependsOnTouching.isLocalAbout_piecewise_one.{0, 0}
-  have _ := @actionW_eq_weightedAction
-  sorry
+  obtain ⟨Mstar, hP⟩ := exists_stepParamField hG hL
+  refine ⟨Mstar, fun {r} hr a₀v a₁v B₃ ha₁ a₈ ha₈ ↦ ?_⟩
+  obtain ⟨ρ, hρ, C', hC', hP⟩ := hP hr a₀v a₁v B₃ ha₁ a₈ ha₈
+  refine ⟨ρ, hρ, C', hC', fun κ₁ hκ e he ↦ ?_⟩
+  obtain ⟨ε₀, hε₀, hP⟩ := hP κ₁ hκ e he
+  refine ⟨ε₀, hε₀, fun {S} hSL {he'} {R} _ {D} {n} hn {V} {ε₁} hset hold hε {B₆} {δ} {𝓗} h𝓗 ↦ ?_⟩
+  obtain ⟨H, b, hHb⟩ := hP hSL hn hset hold hε h𝓗
+  exact ⟨_, inferInstance, _, _, _, hHb.isStepCubeTerms h𝓗 hold ha₁.le⟩
 
 end DomainSeq
 
