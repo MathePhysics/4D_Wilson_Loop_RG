@@ -5,6 +5,8 @@ public import CoreLean.WilsonLoop.Core.ComponentLocality
 public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 public import CoreLean.WilsonLoop.Core.TermFibre
 public import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
+public import Mathlib.MeasureTheory.Function.AEEqOfLIntegral
+public import Mathlib.MeasureTheory.Function.EssSup
 
 /-!
 # The factor of a component
@@ -38,13 +40,15 @@ at which the constructions read it.  The number `a_Z` is in `Core/ComponentFacto
 
 ## Main statements
 
-* `BoundaryFamily.IsRelicTerm.exists_relicReadSup_le`: `Ĉ` is at most the bound at the real
-  arguments plus `B₀𝒩_X`.
+* `BoundaryFamily.IsRelicTerm.relicReadSup_le`: at fixed fluctuation fields and pending variables,
+  the read supremum is at most the supremum at real arguments plus `B₀𝒩_X`.
 * `DensityTerm.ComponentForm.le_relicSup`: `Re 𝖢 ≤ Ĉ` at the fields of the term.
 * `CoreTerm.IsDensityTerm.exists_relicFactor_le`: the product of the `e^Ĉ` is bounded.
 * `DensityTerm.ComponentForm.componentExponent_eq`: `a_Z` is a function of the fields of `Z`.
 * `DensityTerm.ComponentForm.componentFactor_ofNotRelic`: without the exceptional case `𝔗_n(Z)` is
   the supremum over `V_n` of the integral over the fields of `Z`.
+* `DensityTerm.ComponentForm.OuterSplitting.componentFactor_eq`: for an a.e. measurable integrand
+  the factor is independent of the splitting.
 * `DensityTerm.ComponentForm.OuterSplitting.componentFactor_le`, `componentFactor_pos`: `𝔗_n(Z)` is
   finite and positive under explicit conditions.
 * `DensityTerm.ComponentForm.KeepsRelicTerms.relicSup_le`: `Ĉ` does not increase if the relic terms
@@ -67,8 +71,12 @@ at which the constructions read it.  The number `a_Z` is in `Core/ComponentFacto
   cube of `𝗋_n` of `Z` (the remark after `def:density`), and `def:component-factor` does not say at
   which value `𝔗_n(Z)` is formed.  Here it is the supremum over the values.  So a bound of `𝔗_n(Z)`
   (`prop:large-field-factors`) has to hold uniformly in `V_n` near `Z`.
-* **The exceptional case.**  `(Z, n)` is a relic region of the label.  Then the supremum is also
-  over the field `V_n` on the bonds with an end in `Z` and no end in its box.  The Core takes it
+* **The exceptional case.**  `(Z, n)` is a relic region of the label.  For each value on the Haar
+  bonds we take the **essential supremum** for Haar measure over the outer field on the bonds
+  with an end in `Z` and no end in its box.  The Core says "supremum".  The splitting gives a
+  disintegration whose fibre integrals are determined only up to Haar-null sets.  Changing the
+  coordinates of the other fields on a single null fibre can change a pointwise supremum.
+  The a.e. bound suffices when integrating over the outer field.  The Core takes the supremum
   over the values at which the factors of the integrand which read this field do not vanish.  These
   factors are the factor of `Z` in the weight, where nothing has to be excluded, as the integral
   vanishes with it, and the tests of `χ_n` whose cubes read the bonds; only the latter are asked not
@@ -176,29 +184,59 @@ theorem relicReadSup_le_of_same {S₀ : Finset (Site n)} (hS : S₀ = S)
 
 end ReadArgs
 
-/-- **`Ĉ` is at most the bound at the real arguments plus `B₀𝒩_X`** (Core, `def:component-factor`):
-for a relic term (`def:other-terms`(iii)) there is one bound of the suprema at all fluctuation
-fields and pending variables. -/
-theorem BoundaryFamily.IsRelicTerm.exists_relicReadSup_le {n j : ℕ} [NeZero n] {G : GaugeGroup N}
+namespace BoundaryFamily.IsRelicTerm
+
+variable {n j : ℕ} [NeZero n] {G : GaugeGroup N}
     {π : CubeGrid n} {P : Type*} {B : BoundaryFamily N π j P} {cube : π.Idx}
     {𝔘 : (X : Finset π.Idx) → Set (PairOn N (B.support X))} {Ω : ℕ → Finset (Site n)}
     {ρ : BoundaryRadii} {geo : BoundaryGeometry π} {S : ℕ → Set (Fin 4 × Site n)}
-    {𝒜 : Set (PolydiscFamily (PairOn N (B.support {cube}) × (Site n → GLN) × (Fin j → Form1 N n)))}
+    {𝒜 : Set (PolydiscFamily
+      (PairOn N (B.support {cube}) × (Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ) × (Fin j → Form1 N n)))}
     {B₀ 𝒩 : ℝ} {anchors : Finset (Site n)} {θa : ℝ}
+
+/-- **The sharp bound on the read supremum** (Core, `def:component-factor`). At fixed `F` and `p`,
+each read argument is real or belongs to a family centred at a real argument of the domain.
+If there is no such real argument, both suprema are `⊥`. -/
+theorem relicReadSup_le
+    (h : B.IsRelicTerm G cube 𝔘 Ω ρ geo S 𝒜 B₀ 𝒩 anchors θa) (h𝒩 : 0 ≤ B₀ * 𝒩)
+    (F : ScaleForms N n) (p : P) :
+    relicReadSup G (B.domain {cube} F p) 𝒜 F (fun q b ↦ B {cube} q F p 1 b) ≤
+      (⨆ t ∈ {t : PairOn N (B.support {cube}) × (Fin j → Form1 N n) |
+          (t.1, 1, t.2) ∈ B.domain {cube} F p ∧ IsRealArg G t.1 F 1 t.2},
+        ((B {cube} t.1 F p 1 t.2).re : EReal)) + (B₀ * 𝒩 : ℝ) := by
+  refine iSup₂_le fun t ht ↦ ?_
+  suffices ∃ u : PairOn N (B.support {cube}) × (Fin j → Form1 N n),
+      ((u.1, 1, u.2) ∈ B.domain {cube} F p ∧ IsRealArg G u.1 F 1 u.2) ∧
+      (B {cube} t.1 F p 1 t.2).re ≤ (B {cube} u.1 F p 1 u.2).re + B₀ * 𝒩 by
+    obtain ⟨u, hu, hle⟩ := this
+    refine (EReal.coe_le_coe_iff.2 hle).trans ?_
+    rw [EReal.coe_add]
+    exact add_le_add (le_iSup₂_of_le u hu le_rfl) le_rfl
+  rcases ht with hr | ⟨φ, hφ, hr, s, hs, hst⟩
+  · exact ⟨t, hr, le_add_of_nonneg_right h𝒩⟩
+  · have hc := hr.rotation_eq _ hr.centre_mem
+    have hD := hr.mapsTo hr.centre_mem
+    rw [← Prod.eta (φ.toFun φ.centre), ← Prod.eta (φ.toFun φ.centre).2, hc] at hD
+    refine ⟨(_, _), ⟨hD, hr.isRealArg⟩, ?_⟩
+    have hd := (Complex.re_le_norm _).trans
+      (h.dist_le F p φ hφ hr.isHolomorphic hr.mapsTo s hs _ hr.centre_mem)
+    rw [hst, hc, Complex.sub_re] at hd
+    exact sub_le_iff_le_add'.mp hd
+
+/-- **`Ĉ` is at most the bound at the real arguments plus `B₀𝒩_X`** (Core, `def:component-factor`):
+for a relic term (`def:other-terms`(iii)) there is one bound of the suprema at all fluctuation
+fields and pending variables. -/
+theorem exists_relicReadSup_le
     (h : B.IsRelicTerm G cube 𝔘 Ω ρ geo S 𝒜 B₀ 𝒩 anchors θa) (h𝒩 : 0 ≤ B₀ * 𝒩) :
     ∃ M : ℝ, ∀ F p, relicReadSup G (B.domain {cube} F p) 𝒜 F
       (fun q h ↦ B {cube} q F p 1 h) ≤ (M + B₀ * 𝒩 : ℝ) := by
   obtain ⟨M, hM⟩ := h.bddAbove
-  refine ⟨M, fun F p ↦ iSup₂_le fun t ht ↦ EReal.coe_le_coe_iff.2 ?_⟩
-  rcases ht with ⟨h₁, h₂⟩ | ⟨φ, hφ, hr, s, hs, hst⟩
-  · exact (hM F p _ h₁ h₂).trans (le_add_of_nonneg_right h𝒩)
-  · have h₁ := h.dist_le F p φ hφ hr.isHolomorphic hr.mapsTo s hs _ hr.centre_mem
-    have hc := hr.rotation_eq _ hr.centre_mem
-    have h₂ := hM F p _ (hr.mapsTo hr.centre_mem) (by rw [hc]; exact hr.isRealArg)
-    rw [hst] at h₁
-    have h₃ := (Complex.re_le_norm _).trans h₁
-    rw [Complex.sub_re] at h₃
-    linarith
+  refine ⟨M, fun F p ↦ (h.relicReadSup_le h𝒩 F p).trans ?_⟩
+  rw [EReal.coe_add]
+  exact add_le_add (iSup₂_le fun t ht ↦
+    EReal.coe_le_coe_iff.2 (hM F p (t.1, 1, t.2) ht.1 ht.2)) le_rfl
+
+end BoundaryFamily.IsRelicTerm
 
 namespace DensitySpaces
 
@@ -233,7 +271,12 @@ variable {t : CoreTerm C G n} (f : t.ComponentForm) (S : DensitySpaces N C)
 /-- **The number `Ĉ` of a relic region `r`** (Core, `def:component-factor`), as a function of the
 fields `φ` of the component `Z`: the supremum of `Re 𝖢`, `𝖢` the relic term of `r`, over the fields
 of the label which are `φ` in `Z` and over the arguments at which the constructions read `𝖢`
-(`relicReadSup`), in `[-∞, ∞]`. -/
+(`relicReadSup`), in `[-∞, ∞]`.
+
+The Core also fixes the pending variables of the region. Here `CoreTerm.pending` takes values
+in one type for the whole label. `ComponentForm` does not make the pending variables of `r`
+functions of `φ`, and even `StateLocal` fixes them only when all component fields are fixed.
+Taking all label fields with the given `φ` can thus give a larger supremum. -/
 def relicSup (r : ℕ × Finset (Site C.size)) (hr : r ∈ t.label.relics) (φ : f.Φ Z) : EReal :=
   ⨆ (x : t.Field) (_ : (f.split x).2 Z = φ),
     relicReadSup G ((t.relicTerm r hr).term.domain {(t.relicTerm r hr).cube} (t.fluct x)
@@ -464,11 +507,15 @@ namespace OuterSplitting
 `def:component-factor`: "the values of the field at which the factors of the integrand of the term
 which read it do not vanish"): `Vo`, on the bonds of the exceptional case, and `V`, on the Haar
 bonds, are values of `V_n` at a field of the label at which the tests of `χ_n` which read one of the
-bonds of the exceptional case do not vanish.  A test reads the field on the bonds in `□^{∼4}`
-(`CubeTestParams.test_congr`).  Outside the exceptional case nothing is asked of the tests. -/
-def IsOuterValue (T : f.OuterSplitting c Z) (Vo : t.relicOuterBonds c Z → G.carrier)
+bonds of the exceptional case do not vanish. We read "do not vanish" existentially. One field of
+the label with these values suffices, which can admit more values and make `𝔗_n(Z)` larger.
+The outer field is read directly from `rest`, independently of the splitting (`rest_eq`).
+A test reads the field on the bonds in `□^{∼4}` (`CubeTestParams.test_congr`). Outside the
+exceptional case nothing is asked of the tests. -/
+def IsOuterValue (f : t.ComponentForm) (Vo : t.relicOuterBonds c Z → G.carrier)
     (V : t.haarBonds → G.carrier) : Prop :=
-  ∃ x : t.Field, (f.split x).1 = V ∧ (T.equiv ((f.split x).2 Z)).1 = Vo ∧
+  ∃ x : t.Field, (f.split x).1 = V ∧
+    GField.restrict (t.relicOuterBonds c Z) (f.rest (f.split x).2) = Vo ∧
     ∀ d ∈ (C.s n t.label.ord_le).inner t.label.densityTestRegion,
       ¬ Disjoint (bondsIn (n := C.cellNum n)
         ((C.cells n t.label.ord_le).pointsIn (cubeSupport C n t.label.ord_le d 4)))
@@ -477,10 +524,10 @@ def IsOuterValue (T : f.OuterSplitting c Z) (Vo : t.relicOuterBonds c Z → G.ca
 
 /-- **The factor `𝔗_n(Z)` of a component** (Core, `def:component-factor`):
 `∫ e^{-a_Z} (∏ e^Ĉ) w_Z dκ`, the integral over the fields of `Z`, and in the exceptional case over
-those other than the field `V_n` on the bonds with an end in `Z` and no end in its box; the supremum
-over the values of this field and of the Haar distributed field `V_n`, which `w_Z` reads near `Z`
-(`IsOuterValue`).  It is taken with the number `a` (the Core's `2 a_⋆`), the couplings `g` and the
-factor `w` of `Z` in the weight (`IsComponentWeight`).
+those other than the outer field on the bonds with an end in `Z` and no end in its box. For every
+field `V` on the Haar bonds take the essential supremum over admitted outer values (`IsOuterValue`),
+then the pointwise supremum over `V`. The parameters are `a` (the Core's `2 a_⋆`), the couplings
+`g` and the factor `w` of `Z` in the weight (`IsComponentWeight`).
 
 The Core does not name the value of `V_n` near `Z` in the ordinary case, and calls `𝔗_n(Z)` a
 number; we take the supremum.  So the bounds of `prop:large-field-factors` are bounds uniform in
@@ -488,29 +535,87 @@ number; we take the supremum.  So the bounds of `prop:large-field-factors` are b
 def componentFactor (T : f.OuterSplitting c Z) (S : DensitySpaces N C)
     (heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k) (a : ℝ) (g : ℕ → ℝ)
     (w : f.Φ Z → (t.haarBonds → G.carrier) → ℝ≥0) : ℝ≥0∞ :=
-  ⨆ (Vo : t.relicOuterBonds c Z → G.carrier) (V : t.haarBonds → G.carrier)
-    (_ : T.IsOuterValue Vo V),
-    ∫⁻ ψ, f.factorIntegrand S c heM₁ a g Z w V (T.equiv.symm (Vo, ψ)) ∂T.κ
+  ⨆ V, essSup (fun Vo ↦ ⨆ _ : IsOuterValue f Vo V,
+    ∫⁻ ψ, f.factorIntegrand S c heM₁ a g Z w V (T.equiv.symm (Vo, ψ)) ∂T.κ)
+    (Measure.pi fun _ ↦ haar G)
 
 variable {T : f.OuterSplitting c Z} {S : DensitySpaces N C}
   {heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k} {a : ℝ} {g : ℕ → ℝ}
   {w : f.Φ Z → (t.haarBonds → G.carrier) → ℝ≥0}
 
-/-- The integral at an admitted value of the field is at most the factor. -/
-theorem lintegral_le_componentFactor {Vo : t.relicOuterBonds c Z → G.carrier}
-    {V : t.haarBonds → G.carrier} (h : T.IsOuterValue Vo V) :
-    ∫⁻ ψ, f.factorIntegrand S c heM₁ a g Z w V (T.equiv.symm (Vo, ψ)) ∂T.κ ≤
-      T.componentFactor S heM₁ a g w :=
-  le_iSup_of_le Vo (le_iSup_of_le V (le_iSup_of_le h le_rfl))
+/-- **Uniqueness of the fibre integral** (Core, `def:component-factor`). Given a field of the
+components, every value of the fields of `Z` occurs by replacing its coordinate. Thus both
+splittings read the same outer field, and Tonelli gives the same integral over each outer set. -/
+theorem lintegral_symm_ae_eq (T T' : f.OuterSplitting c Z) (φ₀ : f.Fields)
+    {u : f.Φ Z → ℝ≥0∞} (hu : AEMeasurable u (f.τ Z)) :
+    (fun Vo ↦ ∫⁻ ψ, u (T.equiv.symm (Vo, ψ)) ∂T.κ) =ᵐ[Measure.pi fun _ ↦ haar G]
+      fun Vo ↦ ∫⁻ ψ, u (T'.equiv.symm (Vo, ψ)) ∂T'.κ := by
+  classical
+  have hfst (φ : f.Φ Z) : (T.equiv φ).1 = (T'.equiv φ).1 := by
+    funext b
+    simpa only [Function.update_self] using
+      (T.rest_eq (Function.update φ₀ Z φ) b).symm.trans (T'.rest_eq (Function.update φ₀ Z φ) b)
+  have hm (R : f.OuterSplitting c Z) :=
+    hu.comp_quasiMeasurePreserving R.measurePreserving.symm.quasiMeasurePreserving
+  refine ae_eq_of_forall_setLIntegral_eq_of_sigmaFinite₀ (hm T).lintegral_prod_right'
+    (hm T').lintegral_prod_right' fun s _ _ ↦ ?_
+  have key (R : f.OuterSplitting c Z) :
+      ∫⁻ Vo in s, ∫⁻ ψ, u (R.equiv.symm (Vo, ψ)) ∂R.κ ∂Measure.pi (fun _ ↦ haar G) =
+        ∫⁻ φ in {φ | (R.equiv φ).1 ∈ s}, u φ ∂f.τ Z := by
+    have he := R.measurePreserving.setLIntegral_comp_preimage_emb R.equiv.measurableEmbedding
+      (u ∘ R.equiv.symm) (s ×ˢ Set.univ)
+    rw [setLIntegral_prod _ (hm R).restrict, Measure.restrict_univ] at he
+    simpa only [Set.preimage, Set.mem_prod, Set.mem_univ, and_true, Function.comp_apply,
+      MeasurableEquiv.symm_apply_apply] using he.symm
+  simp only [key, hfst]
 
-/-- **The factor is at most the mass of the component times a bound of the `e^Ĉ`**
-(`CoreTerm.IsDensityTerm.exists_relicFactor_le`), since `a_Z ≥ 0`; `m` bounds the mass of the other
-fields uniformly in the field `V_n`. -/
+/-- **The component factor is independent of the splitting** (Core, `def:component-factor`).
+We assume a.e. measurability of the integrand at each `V`, which neither the Core nor the
+library proves. No measurability of the admitted values is needed. -/
+theorem componentFactor_eq (T T' : f.OuterSplitting c Z)
+    (hm : ∀ V, AEMeasurable (f.factorIntegrand S c heM₁ a g Z w V) (f.τ Z)) :
+    T.componentFactor S heM₁ a g w = T'.componentFactor S heM₁ a g w := by
+  refine iSup_congr fun V ↦ essSup_congr_ae ?_
+  by_cases h : ∃ Vo : t.relicOuterBonds c Z → G.carrier, IsOuterValue f Vo V
+  · obtain ⟨_, x, _⟩ := h
+    filter_upwards [T.lintegral_symm_ae_eq T' (f.split x).2 (hm V)] with Vo hVo
+    exact iSup_congr fun _ ↦ hVo
+  · exact ae_of_all _ fun Vo ↦ by simp [not_exists.mp h Vo]
+
+/-- **The fibre integral is bounded by the factor** (Core, `def:component-factor`), for every
+`V` and almost every admitted outer field. -/
+theorem lintegral_le_componentFactor (V : t.haarBonds → G.carrier) :
+    ∀ᵐ Vo ∂Measure.pi (fun _ ↦ haar G), IsOuterValue f Vo V →
+      ∫⁻ ψ, f.factorIntegrand S c heM₁ a g Z w V (T.equiv.symm (Vo, ψ)) ∂T.κ ≤
+        T.componentFactor S heM₁ a g w := by
+  filter_upwards [ENNReal.ae_le_essSup (μ := Measure.pi fun _ ↦ haar G)
+    (fun Vo ↦ ⨆ _ : IsOuterValue f Vo V,
+      ∫⁻ ψ, f.factorIntegrand S c heM₁ a g Z w V (T.equiv.symm (Vo, ψ)) ∂T.κ)] with Vo hVo h
+  exact le_iSup_of_le V ((le_iSup_of_le h le_rfl).trans hVo)
+
+/-- **Integrating out the outer field** (Core, after `def:component-factor`). The integral
+restricted to admitted values, taken as zero elsewhere, is bounded by the factor since the
+outer Haar measure has mass one. -/
+theorem lintegral_iSup_le_componentFactor (V : t.haarBonds → G.carrier) :
+    (∫⁻ Vo, ⨆ _ : IsOuterValue f Vo V,
+      ∫⁻ ψ, f.factorIntegrand S c heM₁ a g Z w V (T.equiv.symm (Vo, ψ)) ∂T.κ
+        ∂Measure.pi (fun _ ↦ haar G)) ≤ T.componentFactor S heM₁ a g w := by
+  refine le_trans (lintegral_mono_ae
+    ((lintegral_le_componentFactor (T := T) (S := S) (heM₁ := heM₁) (a := a) (g := g)
+      (w := w) V).mono fun _ h ↦ iSup_le h)) ?_
+  simp
+
+/-- **The factor is at most the mass bound times a bound of the `e^Ĉ`** (Core,
+`def:component-factor`, `CoreTerm.IsDensityTerm.exists_relicFactor_le`), since `a_Z ≥ 0`.
+For each `V`, the mass bound `m` need only hold at almost every admitted outer field. -/
 theorem componentFactor_le (hw : Measurable fun p : f.Φ Z × (t.haarBonds → G.carrier) ↦ w p.1 p.2)
     {K : ℝ≥0} (hK : ∀ φ, f.relicFactor S Z φ ≤ K) {m : ℝ≥0∞}
-    (hm : ∀ Vo V, ∫⁻ ψ, w (T.equiv.symm (Vo, ψ)) V ∂T.κ ≤ m) :
+    (hm : ∀ V, ∀ᵐ Vo ∂Measure.pi (fun _ ↦ haar G),
+      IsOuterValue f Vo V → ∫⁻ ψ, w (T.equiv.symm (Vo, ψ)) V ∂T.κ ≤ m) :
     T.componentFactor S heM₁ a g w ≤ K * m := by
-  refine iSup_le fun Vo ↦ iSup_le fun V ↦ iSup_le fun _ ↦ ?_
+  refine iSup_le fun V ↦ essSup_le_of_ae_le _ ?_
+  filter_upwards [hm V] with Vo hVo
+  refine iSup_le fun h ↦ ?_
   have hw' : Measurable fun ψ ↦ (w (T.equiv.symm (Vo, ψ)) V : ℝ≥0∞) := by
     have : Measurable fun ψ ↦ (T.equiv.symm (Vo, ψ), V) :=
       (T.equiv.symm.measurable.comp measurable_prodMk_left).prodMk measurable_const
@@ -520,18 +625,34 @@ theorem componentFactor_le (hw : Measurable fun p : f.Φ Z × (t.haarBonds → G
         refine (mul_le_mul' (EReal.exp_le_one_iff.2 ?_) (hK _)).trans_eq (one_mul _)
         simpa using EReal.coe_ennreal_nonneg _
     _ = K * ∫⁻ ψ, w (T.equiv.symm (Vo, ψ)) V ∂T.κ := lintegral_const_mul _ hw'
-    _ ≤ K * m := by gcongr; exact hm Vo V
+    _ ≤ K * m := by gcongr; exact hVo h
 
-/-- **The factor is positive** if at an admitted value of the field the integrand is at least
-`ε > 0` on a set of positive measure of the other fields: a set on which `a_Z` is bounded, no `Ĉ`
-is `-∞` and the weight is bounded below. -/
-theorem componentFactor_pos {Vo : t.relicOuterBonds c Z → G.carrier}
-    {V : t.haarBonds → G.carrier} (h : T.IsOuterValue Vo V) {s : Set T.Ψ} (hs : MeasurableSet s)
+/-- **The factor is positive** (Core, `def:component-factor`) if for some `V` the fibre integral
+is positive on a set of admitted outer fields of positive Haar measure. -/
+theorem componentFactor_pos {V : t.haarBonds → G.carrier}
+    {u : Set (t.relicOuterBonds c Z → G.carrier)} (hu : (Measure.pi fun _ ↦ haar G) u ≠ 0)
+    (h : ∀ Vo ∈ u, IsOuterValue f Vo V)
+    (hpos : ∀ Vo ∈ u, 0 < ∫⁻ ψ, f.factorIntegrand S c heM₁ a g Z w V
+      (T.equiv.symm (Vo, ψ)) ∂T.κ) :
+    0 < T.componentFactor S heM₁ a g w := by
+  obtain ⟨Vo, hVo, hle⟩ := Measure.exists_mem_of_measure_ne_zero_of_ae hu
+    (ae_restrict_of_ae (lintegral_le_componentFactor (T := T) (S := S) (heM₁ := heM₁)
+      (a := a) (g := g) (w := w) V))
+  exact (hpos Vo hVo).trans_le (hle (h Vo hVo))
+
+/-- **Positivity without outer bonds** (Core, `def:component-factor`). At the unique outer
+value it suffices to bound the integrand below by `ε > 0` on a set of positive measure. -/
+theorem componentFactor_pos_of_outerBonds_eq_empty (hB : t.relicOuterBonds c Z = ∅)
+    {Vo : t.relicOuterBonds c Z → G.carrier} {V : t.haarBonds → G.carrier}
+    (h : IsOuterValue f Vo V) {s : Set T.Ψ} (hs : MeasurableSet s)
     (hκ : T.κ s ≠ 0) {ε : ℝ≥0∞} (hε : ε ≠ 0)
     (hle : ∀ ψ ∈ s, ε ≤ f.factorIntegrand S c heM₁ a g Z w V (T.equiv.symm (Vo, ψ))) :
     0 < T.componentFactor S heM₁ a g w := by
-  refine lt_of_lt_of_le (pos_iff_ne_zero.2 (mul_ne_zero hε hκ))
-    (le_trans ?_ (lintegral_le_componentFactor h))
+  have : IsEmpty (t.relicOuterBonds c Z) := ⟨fun b ↦ notMem_empty b.1 (hB.subset b.2)⟩
+  refine componentFactor_pos (V := V) (u := Set.univ) (by simp)
+    (fun Vo' _ ↦ Subsingleton.elim Vo Vo' ▸ h) fun Vo' _ ↦ ?_
+  rw [Subsingleton.elim Vo' Vo]
+  refine lt_of_lt_of_le (pos_iff_ne_zero.2 (mul_ne_zero hε hκ)) ?_
   calc ε * T.κ s = ∫⁻ _ in s, ε ∂T.κ := (setLIntegral_const s ε).symm
     _ ≤ ∫⁻ ψ in s, f.factorIntegrand S c heM₁ a g Z w V (T.equiv.symm (Vo, ψ)) ∂T.κ :=
         setLIntegral_mono' hs hle
@@ -584,8 +705,10 @@ theorem componentFactor_ofNotRelic [Nonempty f.Fields] (h : ¬ t.IsRelicComponen
       ⨆ V, ∫⁻ φ, f.factorIntegrand S c heM₁ a g Z w V φ ∂f.τ Z := by
   have hB : t.relicOuterBonds c Z = ∅ := CoreTerm.relicOuterBonds_eq_empty h
   have : IsEmpty (t.relicOuterBonds c Z) := ⟨fun b ↦ notMem_empty b.1 (hB.subset b.2)⟩
-  rw [OuterSplitting.componentFactor, iSup_unique]
-  refine iSup_congr fun V ↦ (iSup_pos ?_).trans rfl
+  unfold OuterSplitting.componentFactor
+  refine iSup_congr fun V ↦ ?_
+  rw [Measure.pi_of_empty, essSup_dirac]
+  refine (iSup_pos ?_).trans rfl
   obtain ⟨φ⟩ := ‹Nonempty f.Fields›
   exact ⟨f.fibrePoint φ V, by simp, Subsingleton.elim _ _, fun d _ hd ↦
     (hd (hB ▸ disjoint_empty_right _)).elim⟩

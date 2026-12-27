@@ -219,15 +219,19 @@ theorem coreAttachments : True := by
   have _ := @Label.componentFactorExponent_le_of_separated
   have _ := @Label.sum_componentFactorExponent_add_le_step
   have _ := @HasSupportMovedMinimiser.exists_realLabelConfig_mem_componentConfigs
-  -- the numbers `Ĉ` and `𝔗_n(Z)` of `def:component-factor`: the bounds of `Ĉ`, `a_Z` as a function
-  -- of the fields of `Z`, and `𝔗_n(Z)` as an integral, with an upper bound and its positivity
+  -- the numbers `Ĉ` and `𝔗_n(Z)` of `def:component-factor`, including the bound by the real
+  -- supremum, independence of the splitting and the bound after integrating the outer field
+  have _ := @BoundaryFamily.IsRelicTerm.relicReadSup_le.{0}
   have _ := @DensityTerm.ComponentForm.le_relicSup
   have _ := @CoreTerm.IsDensityTerm.exists_relicFactor_le
   have _ := @DensityTerm.ComponentForm.componentExponent_eq
   have _ := @DensityTerm.ComponentForm.isComponentWeight_one
   have _ := @DensityTerm.ComponentForm.componentFactor_ofNotRelic
+  have _ := @DensityTerm.ComponentForm.OuterSplitting.componentFactor_eq
+  have _ := @DensityTerm.ComponentForm.OuterSplitting.lintegral_iSup_le_componentFactor
   have _ := @DensityTerm.ComponentForm.OuterSplitting.componentFactor_le
   have _ := @DensityTerm.ComponentForm.OuterSplitting.componentFactor_pos
+  have _ := @DensityTerm.ComponentForm.OuterSplitting.componentFactor_pos_of_outerBonds_eq_empty
   have _ := @DensityTerm.ComponentForm.factorIntegrand_ne_zero
   -- a term which keeps the relic terms of an older one does not increase `Ĉ`
   -- (for the second display of `lem:old-region-factor`)
