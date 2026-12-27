@@ -871,6 +871,9 @@ theorem coreAttachments : True := by
   have _ := @RetainedVariational.exists_Qseq_fderiv_eq_zero
   have _ := @RetainedVariational.IsSupportedComparisonOn.isPlaquetteFormBound_fderiv
   have _ := @RetainedVariational.IsSupportedComparisonOn.fderiv_mem_lie
+  -- Step A of prop:wilson-local-complex: the action along the moves, to the first order in the rows
+  have _ := @RetainedVariational.IsSupportedComparisonOn.norm_plaquetteActionOn_sub_le
+  have _ := @RetainedVariational.IsSupportedComparisonOn.norm_plaquetteActionOn_sub_fderiv_le
   trivial
 
 end CoreLean.WilsonLoop

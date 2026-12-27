@@ -22,6 +22,8 @@ distance of the weight from `c'`.  This file proves the estimate for any weight 
 * `RetainedBackgroundDerivativeBounds.norm_fderiv_plaquetteActionOn_le` in
   `CoreLean.RetainedVariational`: the derivative of a weighted action in a direction with the decay
   of `eq:background-derivative`, for a weight supported at a distance of at least `D` from the bond.
+* `CoreLean.RetainedVariational.hs_plaq_sub_one_le_of_mem_plaquettesIn`: the plaquettes of a regular
+  field in the unit of the layer of their base point.
 
 ## Implementation notes
 
@@ -193,6 +195,40 @@ theorem sum_exp_neg_dF_mul_pow_le {δ : ℝ} (hδ : 0 < δ)
     Finset.sum_const, nsmul_eq_mul, card_blockC]
   field_simp
 
+/-- **The plaquettes in the unit of the layer of their base point** (Core `def:regular-fields`(i)):
+if the plaquettes of `U` in `W ∩ Ω_j` are at most `α (a₀/a_j)²` for all `j`, then every plaquette in
+`W` is at most `L²α (a₀/a)²`, `a` the spacing of the layer of its base point `x`: for `x` in the
+layer `j` it lies in `Ω_{j-1}`. -/
+theorem hs_plaq_sub_one_le_of_mem_plaquettesIn {U : Config N (SequenceAverages.N0 S)}
+    {W : Finset Fine} {α : ℝ} (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) (hα : 0 ≤ α)
+    (hP : ∀ j ≤ S.k, PlaqBoundHS U ((W : Set Fine) ∩ S.toDomSeq.Ω j)
+      (α * (a0 S / sp S.L S.k j) ^ 2)) {p : Fine × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn W) :
+    hs (((plaq U p.2.1 p.2.2 p.1 : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤
+      (S.L : ℝ) ^ 2 * α * (a0 S / vectorBlockSpacing S p.1) ^ 2 := by
+  have ha := a0_pos S
+  obtain ⟨x, μ, ν⟩ := p
+  obtain ⟨hlt, hsub⟩ := mem_plaquettesIn.1 hp
+  let j := S.toDomSeq.sc x
+  have hj : j ≤ S.k := S.toDomSeq.sc_le x
+  have hvs : vectorBlockSpacing S x ≤ S.L * sp S.L S.k (j - 1) := by
+    rw [vectorBlockSpacing_eq_sp S x, ← SeqDom.sp_succ]
+    exact S.sp_mono (by omega)
+  have hs' : 0 < sp S.L S.k (j - 1) := Lattices.sp_pos S.Lpos _
+  have hx := vectorBlockSpacing_pos S x
+  have hprev := RetainedGauge.current_stencil_in_previous_domain hRM hj (S.ef_mem_sc x)
+    ν μ (Finset.mem_insert_self x _)
+  have hin : PlaqIn ((W : Set Fine) ∩ S.toDomSeq.Ω (j - 1)) μ ν x := by
+    obtain ⟨h₀, h₁, h₂, h₃⟩ := (plaqIn_coe_iff).2 hsub
+    obtain ⟨k₀, k₁, k₂, k₃⟩ := hprev
+    exact ⟨⟨h₀, S.mem_toDomSeq_Ω.mpr k₀⟩, ⟨h₁, S.mem_toDomSeq_Ω.mpr k₁⟩,
+      ⟨h₂, S.mem_toDomSeq_Ω.mpr k₂⟩, ⟨h₃, S.mem_toDomSeq_Ω.mpr k₃⟩⟩
+  refine (hP (j - 1) ((Nat.sub_le _ _).trans hj) μ ν x hin).trans ?_
+  have hr : a0 S / sp S.L S.k (j - 1) ≤ S.L * (a0 S / vectorBlockSpacing S x) := by
+    rw [← mul_div_assoc, div_le_div_iff₀ hs' hx, mul_right_comm, mul_comm _ (a0 S)]
+    exact mul_le_mul_of_nonneg_left hvs ha.le
+  refine (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hr 2) hα).trans_eq ?_
+  ring
+
 variable [NeZero N]
 
 /-- **The derivative of a weighted action away from the weight** (Core `prop:box-denominator`, "The
@@ -233,33 +269,12 @@ theorem RetainedBackgroundDerivativeBounds.norm_fderiv_plaquetteActionOn_le
     obtain hwp | hwp := eq_or_ne (w p) 0
     · rw [hwp, Complex.ofReal_zero, zero_smul, norm_zero]
       exact hg _
+    have hplaq := hs_plaq_sub_one_le_of_mem_plaquettesIn hRM hα hP hp
     obtain ⟨x, μ, ν⟩ := p
-    obtain ⟨hlt, hsub⟩ := mem_plaquettesIn.1 hp
-    -- The plaquette lies in the previous domain, whose spacing is smaller by the factor `L`.
+    dsimp only at hplaq
     let j := S.toDomSeq.sc x
-    have hj : j ≤ S.k := S.toDomSeq.sc_le x
     have hv : vectorBlockSpacing S x = sp S.L S.k j := vectorBlockSpacing_eq_sp S x
-    have hvs : vectorBlockSpacing S x ≤ S.L * sp S.L S.k (j - 1) := by
-      rw [hv, ← SeqDom.sp_succ]
-      exact S.sp_mono (by omega)
-    have hs' : 0 < sp S.L S.k (j - 1) := Lattices.sp_pos S.Lpos _
     have hx := vectorBlockSpacing_pos S x
-    have hprev := RetainedGauge.current_stencil_in_previous_domain hRM hj (S.ef_mem_sc x)
-      ν μ (Finset.mem_insert_self x _)
-    have hin : PlaqIn ((W : Set Fine) ∩ S.toDomSeq.Ω (j - 1)) μ ν x := by
-      obtain ⟨h₀, h₁, h₂, h₃⟩ := (plaqIn_coe_iff).2 hsub
-      obtain ⟨k₀, k₁, k₂, k₃⟩ := hprev
-      exact ⟨⟨h₀, S.mem_toDomSeq_Ω.mpr k₀⟩, ⟨h₁, S.mem_toDomSeq_Ω.mpr k₁⟩,
-        ⟨h₂, S.mem_toDomSeq_Ω.mpr k₂⟩, ⟨h₃, S.mem_toDomSeq_Ω.mpr k₃⟩⟩
-    have hplaq : hs (((plaq U μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
-        Matrix (Fin N) (Fin N) ℂ) - 1) ≤
-          (S.L : ℝ) ^ 2 * α * (a0 S / vectorBlockSpacing S x) ^ 2 := by
-      refine (hP (j - 1) ((Nat.sub_le _ _).trans hj) μ ν x hin).trans ?_
-      have hr : a0 S / sp S.L S.k (j - 1) ≤ S.L * (a0 S / vectorBlockSpacing S x) := by
-        rw [← mul_div_assoc, div_le_div_iff₀ hs' hx, mul_right_comm, mul_comm _ (a0 S)]
-        exact mul_le_mul_of_nonneg_left hvs ha.le
-      refine (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hr 2) hα).trans_eq ?_
-      ring
     have hK (i k : Fin 4) : vectorBlockSpacing S x * ‖K i x‖ +
         vectorBlockSpacing S x ^ 2 * ‖Dfw (aC S) U k (K i) x‖ ≤
           b * Real.exp (-δ₂ * S.dF (bc S.toDomSeq x) q) * m := by
