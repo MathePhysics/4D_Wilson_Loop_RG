@@ -171,6 +171,37 @@ theorem restrict_chainCutField_eq_axialMinimiser
   rw [AreSmallOld.restrict_chainCutField (h𝒳 := hρ), ← HU.measurableAxialMinimiser_eq]
   rfl
 
+/-- **The averages of the new background are its data `𝖵^n`** (Core, the proof of
+`prop:chain-real`: "the averages of `U_n` on the bonds with no end in `Λ_𝒳` are its data"), on all
+the bonds of the layers of the new sequence in `W⁺ ∪ 𝒵`. -/
+theorem averages_eq_newData
+    (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+    (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG) {U : GField G C.size}
+    (hU : restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔟 hL hρ V Vn)
+    {j : ℕ} (hj : j ≤ C.k) {b : Fin 4 × Site (C.cellNum j)}
+    (hb : b ∈ (hρ.chainNewSeq hL).layerBonds j hj)
+    (hbW : b ∈ C.bondsWithin j hj (ℓ.chainNewSupport ρ.treated)) :
+    fieldAverage C.toScales 𝔟.hr j hj U b.1 b.2 = ρ.newData V Vn j b.1 b.2 := by
+  have HU := (H.isOfMinimiser.minimiserHyp_chainNewSeq hK hρ hL).toMinimiserUniquenessHyp
+  have hbW' := Scales.mem_bondsWithin.1 hbW
+  have h := (H.isMinimal_chainNewMember HU).1.2 j hj b hb hbW'.1 hbW'.2
+  rwa [← hU, fieldAverage_apply_congr_of_bondCells C.toScales 𝔟.hr hj b (V' := U)
+    fun μ x hx hx' ↦ extend_of_mem _ (restrict _ U) (mem_bondsIn.2
+      ⟨HU.containsLayerBlocks j hj b hb hbW'.1 hbW'.2 hx,
+        HU.containsLayerBlocks j hj b hb hbW'.1 hbW'.2 hx'⟩)] at h
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **The data `𝖵^n` are the data `𝖵^Λ` off the boxes** (Core, `def:chain-members`: `V_n` is `V''`
+there), for a field `V_n` after the operation. -/
+theorem newData_eq_chainBoxData_of_notMem (hVn : ℓ.EqOffTreatedBoxes P ρ.treated V Vn) {j : ℕ}
+    {hj : j ≤ C.k} {b : Fin 4 × Site (C.cellNum j)}
+    (hbΛ : b ∉ ℓ.chainBoxBonds P ρ.treated j hj) :
+    ρ.newData V Vn j b.1 b.2 = ℓ.chainBoxData P ρ.treated V VΛ j b.1 b.2 := by
+  by_cases hjn : j = n
+  · subst hjn
+    exact newData_self_eq_chainBoxData_self rfl hVn fun h ↦ hbΛ (mem_chainBoxBonds.2 ⟨rfl, h⟩)
+  · rw [chainBoxData_of_ne hjn, newData_of_ne hjn]
+
 /-- **The averages of the new background are the data `𝖵^Λ` off the boxes** (Core, the proof of
 `prop:chain-real`: "the averages of `U_n` on the bonds with no end in `Λ_𝒳` are its data, which is
 `V''` there"). -/
@@ -182,27 +213,49 @@ theorem averages_eq_chainBoxData_of_notMem
     (hb : b ∈ (hρ.chainNewSeq hL).layerBonds j hj)
     (hbW : b ∈ C.bondsWithin j hj (ℓ.chainNewSupport ρ.treated))
     (hbΛ : b ∉ ℓ.chainBoxBonds P ρ.treated j hj) :
-    fieldAverage C.toScales 𝔟.hr j hj U b.1 b.2 = ℓ.chainBoxData P ρ.treated V VΛ j b.1 b.2 := by
+    fieldAverage C.toScales 𝔟.hr j hj U b.1 b.2 = ℓ.chainBoxData P ρ.treated V VΛ j b.1 b.2 :=
+  (H.averages_eq_newData hK hU hj hb hbW).trans
+    (newData_eq_chainBoxData_of_notMem H.newField_eq hbΛ)
+
+/-- **At the new background the averages of the pair are the data `𝖵^n`** (Core, the proof of
+`prop:chain-real`: "at the new background the data at the pair is the data of the members"): there
+is `c > 0`, depending on `G`, `r` and `L`, such that for `B₃ε₁ ≤ c` the holomorphic averages of a
+continuation `U` of `U_n` are the data `𝖵^n` on the bonds of the layers of the new sequence in
+`W⁺ ∪ 𝒵` (`averages_eq_newData`). -/
+theorem exists_complexAverages_eq_newData {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
+    ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams}
+      {𝔟 : BoundaryParams C G}, 𝔟.r = r → ∀ {hL : 28 ≤ C.L} {ρ : ℓ.RChoice}
+      {hρ : ρ.TreatsSmallOld P} {K' : MinimiserConstants G 𝔟.r C.L} {Kd : BackgroundFieldNumbers}
+      {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ} {V W₀ : Data G C.toScales}
+      {VΛ Vn : GField G (C.cellNum n)}
+      (_ : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn), K'.IsMinimalOrbit 𝔟.hr 𝔟.hG →
+      K'.B₃ * ε₁ ≤ c → ∀ {U : GField G C.size},
+      restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔟 hL hρ V Vn →
+      ∀ i (hi : i ≤ C.k), ∀ b ∈ (hρ.chainNewSeq hL).layerBonds i hi,
+        b ∈ C.bondsWithin i hi (ℓ.chainNewSupport ρ.treated) →
+          C.complexAverages U.toConfig i b.1 b.2 =
+            (ρ.newData V Vn i b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
+  obtain ⟨c, hc, havg⟩ := exists_fieldAverage_extend_eq_complexAverage hr L
+  refine ⟨c, hc, fun {C} hCL {n ℓ P 𝔟} h𝔟 {hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn} H hK hεc {U}
+    hU i hi b hb hbW ↦ ?_⟩
+  subst h𝔟
   have HU := (H.isOfMinimiser.minimiserHyp_chainNewSeq hK hρ hL).toMinimiserUniquenessHyp
+  have hUreg : restrict (ℓ.chainNewSupport ρ.treated) U ∈
+      regularFields (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated) 𝔟.hG (K'.B₃ * ε₁) := by
+    rw [hU, RChoice.chainNewMember, HU.measurableAxialMinimiser_eq]
+    exact HU.axialMinimiser_mem_regularFields _ H.ε₁_pos.le H.ε₁_le_a₁v H.isRegularData_new
   have hbW' := Scales.mem_bondsWithin.1 hbW
-  have h := (H.isMinimal_chainNewMember HU).1.2 j hj b hb hbW'.1 hbW'.2
-  rw [← hU, fieldAverage_apply_congr_of_bondCells C.toScales 𝔟.hr hj b (V' := U)
-    fun μ x hx hx' ↦ extend_of_mem _ (restrict _ U) (mem_bondsIn.2
-      ⟨HU.containsLayerBlocks j hj b hb hbW'.1 hbW'.2 hx,
-        HU.containsLayerBlocks j hj b hb hbW'.1 hbW'.2 hx'⟩)] at h
-  rw [h]
-  by_cases hjn : j = n
-  · subst hjn
-    exact newData_self_eq_chainBoxData_self rfl H.newField_eq fun h ↦
-      hbΛ (mem_chainBoxBonds.2 ⟨rfl, h⟩)
-  · rw [chainBoxData_of_ne hjn, newData_of_ne hjn]
+  rw [Scales.complexAverages_of_le _ hi, ← H.averages_eq_newData hK hU hi hb hbW,
+    ← havg hCL _ HU.two_mul_L_le 𝔟.hG (mul_nonneg K'.B₃_nonneg H.ε₁_pos.le) hεc hUreg rfl U hi b
+      (Scales.mem_bondsMeeting.2 ((DomainSeq.mem_layerBonds _).1 hb).1)
+      (HU.containsLayerBlocks i hi b hb hbW'.1 hbW'.2), extend_restrict]
 
 /-- **At the new background the averages of the pair are the data `𝖵^Λ` off the boxes**
 (Core, the proof of `prop:chain-real`: "at the new background the data at the pair is the data of
 the members"): there is `c > 0`, depending on `G`, `r` and `L`, such that for `B₃ε₁ ≤ c` the
 holomorphic averages of a continuation `U` of `U_n` are the data `𝖵^Λ`, which is `V''`, on the bonds
 of the layers of the new sequence in `W⁺ ∪ 𝒵` with no end in `Λ_𝒳`
-(`averages_eq_chainBoxData_of_notMem`). -/
+(`exists_complexAverages_eq_newData`). -/
 theorem exists_hasChainBoxAverages {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : OperationParams}
       {𝔟 : BoundaryParams C G}, 𝔟.r = r → ∀ {hL : 28 ≤ C.L} {ρ : ℓ.RChoice}
@@ -213,20 +266,10 @@ theorem exists_hasChainBoxAverages {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
       K'.B₃ * ε₁ ≤ c → ∀ {U : GField G C.size},
       restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔟 hL hρ V Vn →
       hρ.HasChainBoxAverages hL V VΛ U.toConfig := by
-  obtain ⟨c, hc, havg⟩ := exists_fieldAverage_extend_eq_complexAverage hr L
+  obtain ⟨c, hc, havg⟩ := exists_complexAverages_eq_newData hr L
   refine ⟨c, hc, fun {C} hCL {n ℓ P 𝔟} h𝔟 {hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn} H hK hεc {U}
     hU i hi b hb hbW hbΛ ↦ ?_⟩
-  subst h𝔟
-  have HU := (H.isOfMinimiser.minimiserHyp_chainNewSeq hK hρ hL).toMinimiserUniquenessHyp
-  have hUreg : restrict (ℓ.chainNewSupport ρ.treated) U ∈
-      regularFields (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated) 𝔟.hG (K'.B₃ * ε₁) := by
-    rw [hU, RChoice.chainNewMember, HU.measurableAxialMinimiser_eq]
-    exact HU.axialMinimiser_mem_regularFields _ H.ε₁_pos.le H.ε₁_le_a₁v H.isRegularData_new
-  have hbW' := Scales.mem_bondsWithin.1 hbW
-  rw [Scales.complexAverages_of_le _ hi, ← H.averages_eq_chainBoxData_of_notMem hK hU hi hb hbW hbΛ,
-    ← havg hCL _ HU.two_mul_L_le 𝔟.hG (mul_nonneg K'.B₃_nonneg H.ε₁_pos.le) hεc hUreg rfl U hi b
-      (Scales.mem_bondsMeeting.2 ((DomainSeq.mem_layerBonds _).1 hb).1)
-      (HU.containsLayerBlocks i hi b hb hbW'.1 hbW'.2), extend_restrict]
+  rw [havg hCL h𝔟 H hK hεc hU i hi b hb hbW, newData_eq_chainBoxData_of_notMem H.newField_eq hbΛ]
 
 /-- **The first configuration of the chain at the new background is `U_{n,Λ}`** (Core,
 `prop:chain-real`, the statement on `c₃`): there is `c > 0`, depending on `G`, `r` and `L`, with the

@@ -20,6 +20,9 @@ in the first domain, so that a minimal configuration on `Y'` is there its datum,
 
 * `CoreLean.WilsonLoop.DomainSeq.averages_extend_background_of_mem_layerBonds`: the averages of a
   field with the data `V`, continued by its datum, are `V` on all bonds of the layers.
+* `restrict_eq_axialMinimiser_averages` in the namespace
+  `CoreLean.WilsonLoop.DomainSeq.MinimiserUniquenessHyp`: the minimiser in the axial gauge on `W` is
+  on a smaller set the one of a sequence with smaller domains, for its own averages.
 * `restrict_extend_background_eq_axialMinimiser` in the namespace
   `CoreLean.WilsonLoop.DomainSeq.MinimiserUniquenessHyp`: the minimiser in the axial gauge on `W`,
   continued by its datum, is on `Y'` the minimiser in the axial gauge of a sequence with smaller
@@ -69,6 +72,27 @@ theorem averages_extend_background_of_mem_layerBonds {X : SupportField G W}
 
 variable [NeZero N] [NeZero R] [NeZero R'] {hG : G.LieInput} {a₀v a₁v B₃ : ℝ}
 
+/-- **A minimal configuration is on a smaller set the one of a localised sequence for its own
+averages** (Core, the proofs of `prop:chain-real` and `lem:wilson-part`: it "is minimal for them and
+in the axial gauge").  Let the domains of `D'` lie in those of `D`, let `thm:minimiser` hold for `D`
+on `W` and for `D'` on `W' ⊆ W`, with the collars, and let a field `F` be on `W` the minimiser of
+`D` in the axial gauge for regular data.  If the averages of `F` are regular on `W'` for `D'`, then
+`F` is on `W'` the minimiser of `D'` in the axial gauge for them. -/
+theorem MinimiserUniquenessHyp.restrict_eq_axialMinimiser_averages
+    (H : D.MinimiserUniquenessHyp hr W hG a₀v a₁v B₃) (hW : D.HasCollar W)
+    (H' : D'.MinimiserUniquenessHyp hr W' hG a₀v a₁v B₃) (hW' : D'.HasCollar W')
+    (hWW : W' ⊆ W) (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j) (hV : IsRegularData hr D W V a₁v)
+    {F : GField G S.size} (hF : restrict W F = axialMinimiser hr D W hG 𝔱 a₀v a₁v V)
+    (hreg : IsRegularData hr D' W' (Data.averages hr F) a₁v) :
+    restrict W' F = axialMinimiser hr D' W' hG 𝔱 a₀v a₁v (Data.averages hr F) := by
+  refine H.restrict_eq_axialMinimiser_of_restrict_eq H' hΩ hV hF hreg ?_
+  refine H'.minimalOrbit.criticalOrbit.isMinimal_restrict_of_Ω_subset (V := V) hΩ H.two_mul_L_le
+    H'.two_mul_L_le hW hW' hWW H'.containsLayerBlocks ?_
+      (restrict_mem_fieldsWithData_averages _ _ _ _) H.a₁v_nonneg le_rfl hreg
+  rw [hF]
+  exact H.minimalOrbit.isCritical_of_isMinimal H.a₁v_nonneg le_rfl hV
+    (H.isMinimal_axialMinimiser 𝔱 hV)
+
 /-- **The minimiser in the axial gauge, continued by its datum, is the one of a localised sequence**
 (Core, the proof of `prop:chain-real`), on a set `Y'` which its support `W` need not contain.  Let
 the domains of `D'` lie in those of `D`, let `thm:minimiser` hold for `D` on `W` and for `D'` on
@@ -93,11 +117,8 @@ theorem MinimiserUniquenessHyp.restrict_extend_background_eq_axialMinimiser
   set F := (axialMinimiser hr D W hG 𝔱 a₀v a₁v V).extend V.background with hF
   have hreg' := hreg.of_forall_mem_Ω_iff (D' := D') (fun _ _ _ ↦ Iff.rfl) hWY
   -- on `W'` the field is the minimiser of the smaller sequence
-  have h₁ : restrict W' F = axialMinimiser hr D' W' hG 𝔱 a₀v a₁v (Data.averages hr F) := by
-    refine H.restrict_eq_axialMinimiser_of_restrict_eq H' hΩ hV (restrict_extend _ _) hreg' ?_
-    exact H.minimalOrbit.isMinimal_restrict_extend_of_Ω_subset H'.minimalOrbit.criticalOrbit hΩ
-      H.two_mul_L_le H'.two_mul_L_le hW hW' hWW H'.containsLayerBlocks H.a₁v_nonneg le_rfl hV hreg'
-      (H.isMinimal_axialMinimiser 𝔱 hV) (restrict_mem_fieldsWithData_averages _ _ _ _)
+  have h₁ : restrict W' F = axialMinimiser hr D' W' hG 𝔱 a₀v a₁v (Data.averages hr F) :=
+    H.restrict_eq_axialMinimiser_averages hW H' hW' hWW hΩ hV (restrict_extend _ _) hreg'
   have h₂ := HY.minimalOrbit.axialMinimiser_eq_restrict_extend (𝔱 := 𝔱) H'.minimalOrbit
     HY.two_mul_L_le hY' hW' hWY HY.a₁v_nonneg hreg
   have hY := (HY.isMinimal_axialMinimiser 𝔱 hreg).1.2

@@ -158,14 +158,16 @@ structure HasChainNumbers (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
     α₀ ≤ Cn * (𝔇.op n).aStar → α₁ ≤ Cn * (𝔇.op n).aStar →
       𝔇.c.minimiser.IsChainDataNumbers Kd Kc 𝔇.c.eMc A c ε₁ α₀ α₁
 
-/-- The numbers of the chain for a bound `c₀` of `B₃a^v_1` are numbers for every larger one. -/
+/-- The numbers of the chain for a bound `c₀` of `B₃a^v_1` and a factor `A` are numbers for every
+larger bound and every smaller factor. -/
 theorem HasChainNumbers.mono {S : PC.TubeSetting} {𝔇 : RunData S.cubeSystem G}
-    {Kd : BackgroundFieldNumbers} {Kc : CriticalExpansionNumbers} {c₀ c₀' A c a Cn : ℝ}
-    (h : S.HasChainNumbers 𝔇 Kd Kc c₀ A c a Cn) (hc : c₀ ≤ c₀') :
-    S.HasChainNumbers 𝔇 Kd Kc c₀' A c a Cn :=
+    {Kd : BackgroundFieldNumbers} {Kc : CriticalExpansionNumbers} {c₀ c₀' A A' c a Cn : ℝ}
+    (h : S.HasChainNumbers 𝔇 Kd Kc c₀ A c a Cn) (hc : c₀ ≤ c₀') (hA' : 0 ≤ A') (hA : A' ≤ A) :
+    S.HasChainNumbers 𝔇 Kd Kc c₀' A' c a Cn :=
   { h with
-    exists_isChainCentreNumbers := h.exists_isChainCentreNumbers.imp fun _ h ↦
-      { h with B₃_mul_a₁v_le := h.B₃_mul_a₁v_le.trans hc } }
+    exists_isChainCentreNumbers := h.exists_isChainCentreNumbers.imp fun _ h ↦ h.mono hc hA' hA
+    isChainDataNumbers := fun n hn _ _ _ h₁ h₂ h₃ ↦
+      (h.isChainDataNumbers n hn h₁ h₂ h₃).mono hA' hA }
 
 end ParameterConstants.TubeSetting
 

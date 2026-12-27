@@ -93,7 +93,7 @@ theorem exists_isOperationField (hκ : 0 < 𝔫.κs)
       (hρ X hX).operationGaugeProduct hL 𝔫 (R X) s V (Θ X) ≠ 0) :
     ∃ Vn : GField G (C.cellNum n), ρ.IsOperationField (P := P) 𝔫 R s V Vn := by
   set Vo := ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V n with hVo
-  refine ⟨ρ.glueBoxes P (fun X ↦ ℓ.boxBackgroundAt P X 𝔫 (R X) s Vo) Vo,
+  refine ⟨ℓ.glueBoxes P ρ.treated (fun X ↦ ℓ.boxBackgroundAt P X 𝔫 (R X) s Vo) Vo,
     fun b _ hb ↦ glueBoxes_of_notMem hb, fun X hX ↦ ?_⟩
   have hdef : ℓ.IsBoxDefinedAt P X 𝔫 (R X) s Vo := by
     refine ((hρ X hX).isFreeLocal 𝔫.cubeTest 𝔫.𝔱).isBoxDefined_congr
@@ -105,7 +105,7 @@ theorem exists_isOperationField (hκ : 0 < 𝔫.κs)
   rw [boxWeight_congr (hρ X hX) (W' := ℓ.boxBackgroundAt P X 𝔫 (R X) s Vo) fun b hb ↦ ?_]
   · exact boxWeight_boxBackgroundAt_ne_zero hκ hdef
   by_cases hbΛ : b ∈ ℓ.treatedBoxBonds P X
-  · exact glueBoxes_of_mem hρ hX hbΛ
+  · exact hρ.glueBoxes_of_mem hX hbΛ
   · rw [glueBoxes_of_notMem (AreSmallOld.notMem_bondsMeeting_treatedBoxRegion hρ hX
       (Scales.mem_outerBonds.2 ⟨Scales.mem_bondsWithin_iff_mem_bondsIn.2 hb, hbΛ⟩))]
     exact (CubeTestParams.boxBackground_mem_extensions b hbΛ).symm
