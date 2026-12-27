@@ -736,6 +736,16 @@ theorem coreAttachments : True := by
   -- eq:wilson-base-plaquettes)
   have _ := @HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_zero_le
   have _ := @Label.DenominatorHyp.plaqDev_boxMinimiserAt_le
+  -- the Wilson part of a component (def:wilson-part): what it reads, and its value at the new
+  -- background at the terms of the runs (lem:wilson-part)
+  have _ := @Label.AreSmallOld.wilsonPart_congr
+  have _ := @PreCouplingConstants.exists_eventually_exists_isWLRun_hasWilsonPartTerms
+  -- the fields with parameters of the chain (def:chain-fields), for the dependence of the Wilson
+  -- part on the pair through the forms (lem:wilson-part)
+  have _ := @DomainSeq.cubeField_eq
+  have _ := @DomainSeq.cubeSourceField_eq
+  have _ := @Label.IsChainParameters.fieldCubes₂_subset
+  have _ := @LocalisationWalkConstants.SuppliesFamilies.exists_reblock
   trivial
 
 end CoreLean.WilsonLoop
