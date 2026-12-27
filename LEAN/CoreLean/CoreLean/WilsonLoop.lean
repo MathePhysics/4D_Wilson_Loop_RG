@@ -289,6 +289,7 @@ public import CoreLean.WilsonLoop.Core.BoxPairMatched
 public import CoreLean.WilsonLoop.Core.BoxPairNear
 public import CoreLean.WilsonLoop.Core.BoxPairReal
 public import CoreLean.WilsonLoop.Core.BoxPairReferenceMove
+public import CoreLean.WilsonLoop.Core.BoxPairTrivial
 public import CoreLean.WilsonLoop.Core.BoxPlaquettes
 public import CoreLean.WilsonLoop.Core.BoxPoincare
 public import CoreLean.WilsonLoop.Core.BoxPoincareCrossing
@@ -956,6 +957,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataRealExists
 public import CoreLean.WilsonLoop.Core.LabelDataRegular
 public import CoreLean.WilsonLoop.Core.LabelDataStages
 public import CoreLean.WilsonLoop.Core.LabelDataStep
+public import CoreLean.WilsonLoop.Core.LabelDataTrivial
 public import CoreLean.WilsonLoop.Core.LabelExtension
 public import CoreLean.WilsonLoop.Core.LabelGaugeCut
 public import CoreLean.WilsonLoop.Core.LabelGaugeGroup
