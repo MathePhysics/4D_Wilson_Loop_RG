@@ -155,6 +155,16 @@ theorem labelFieldCentre_subset_shrink (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty 
     omega
   exact Cubes.shrink_mono (hY X hX ⟨_, mem_inter.2 ⟨Cubes.shrink_subset 1 X h, hiY⟩⟩) 1 h
 
+/-- **The cubes of a field of the first two lie in `Y⁻`** (Core `lem:boundary-field-first`,
+`lem:boundary-field-second`: `Y(σ₃) ⊂ Y⁻`, `Y(σ₂) ⊂ Y₃⁻`), for a domain `Y` which contains every
+component of `𝒳` with which it shares a cube, and parameters which live on the cubes of `Y⁻`. -/
+theorem AreSmallOld.fieldCubes_subset_shrink (h𝒳 : ℓ.AreSmallOld P 𝒳)
+    (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) {s : (C.pi n ℓ.ord_le).Idx → ℂ}
+    (hs : CubeSystem.IsCubeParameters κ (ℓ.chainFieldCentre P 𝒳 Y) (Cubes.shrink 1 Y) s) :
+    CubeSystem.fieldCubes (ℓ.chainFieldCentre P 𝒳 Y) s ⊆ Cubes.shrink 1 Y :=
+  hs.fieldCubes_subset.trans <| union_subset
+    (h𝒳.chainFieldCentre_subset.trans (labelFieldCentre_subset_shrink hY)) Subset.rfl
+
 namespace IsChainParameters
 
 variable (h : ℓ.IsChainParameters P 𝒳 κ Y Y₃ Y₂ s₃ s₂ s₁)
@@ -165,16 +175,14 @@ include h
 theorem fieldCubes₃_subset (h𝒳 : ℓ.AreSmallOld P 𝒳)
     (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) :
     CubeSystem.fieldCubes (ℓ.chainFieldCentre P 𝒳 Y) s₃ ⊆ Cubes.shrink 1 Y :=
-  h.parameters₃.fieldCubes_subset.trans <| union_subset
-    (h𝒳.chainFieldCentre_subset.trans (labelFieldCentre_subset_shrink hY)) Subset.rfl
+  h𝒳.fieldCubes_subset_shrink hY h.parameters₃
 
 /-- **The cubes of the second field lie in `Y₃⁻`** (Core `lem:boundary-field-second`:
 `Y(σ₂) ⊂ Y₃⁻`). -/
 theorem fieldCubes₂_subset (h𝒳 : ℓ.AreSmallOld P 𝒳)
     (hY : ∀ X ∈ 𝒳, (X ∩ Y₃).Nonempty → X ⊆ Y₃) :
     CubeSystem.fieldCubes (ℓ.chainFieldCentre P 𝒳 Y₃) s₂ ⊆ Cubes.shrink 1 Y₃ :=
-  h.parameters₂.fieldCubes_subset.trans <| union_subset
-    (h𝒳.chainFieldCentre_subset.trans (labelFieldCentre_subset_shrink hY)) Subset.rfl
+  h𝒳.fieldCubes_subset_shrink hY h.parameters₂
 
 /-- **The cubes of the third field lie in `Y₂⁻`** (Core `lem:boundary-field-third`:
 `Y(σ₁) ⊂ Y₂⁻`). -/

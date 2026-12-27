@@ -226,9 +226,9 @@ every component of `𝒳` which it meets, let `δ₅M ≥ 2`, and let the sets `
 for the sequence of the label which contain `𝒲₃ ∩ X`; the sets `X^{∼-1}` are such regions
 (`Label.AreSmallOld.isSourceRegion_componentInterior`,
 `Label.AreSmallOld.oldNbhd_three_subset_componentInterior`).  Let `F` be a frame `𝒫'₂` of the pair
-`𝒫₂`, whose transformation `𝗄₂` has values in `Gᶜ` and `‖Ad_{𝗄₂}⁻¹‖ ≤ 16` on `Y₂`, admissible on the
-cubes of the field, which is `lem:glued-admissible`.  Let the constraint field `𝔟₁` be zero on the
-bonds with no end in a set `Λ X`, as that of `𝐇₁` is for `Λ X = X^{∼-1}`
+`𝒫₂`, whose transformation `𝗄₂` has `Ad_{𝗄₂}𝔤ᶜ = 𝔤ᶜ` and `‖Ad_{𝗄₂}⁻¹‖ ≤ 16` on `Y₂`, admissible on
+the cubes of the field, which is `lem:glued-admissible`.  Let the constraint field `𝔟₁` be zero on
+the bonds with no end in a set `Λ X`, as that of `𝐇₁` is for `Λ X = X^{∼-1}`
 (`Label.exists_mem_bondsMeeting_of_thirdFieldRows_ne_zero`), and at most `K_𝔳ϑ'` in the units on
 `Y₂` (`eq:third-constraint`), and let the source `𝔣' = Ad_{𝗄₂}⁻¹G̃(s₁)𝔧` satisfy
 `‖𝔣'‖_{y,β} ≤ Σe^{-δ₅d(y, N_𝒲)}` (`eq:cut-source-supposition`; `Σ` is `τ₁` here).  Let

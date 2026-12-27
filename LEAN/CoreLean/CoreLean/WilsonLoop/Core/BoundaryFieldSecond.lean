@@ -115,10 +115,10 @@ on `L` and `G` only.  There are `c₀ > 0` and `K_𝔟`, which depend on `L`, `G
 and for the numbers `C₁₉` and `δ₅ = θ/2` of `prop:parameter-field` a number `C₃₇`, chosen before the
 block size, the label and the fields, with the following property.  Let the domains `Y₂` and `Y₃`
 contain every component of `𝒳` which they meet, let `δ₅M ≥ 2`, and let `ς₃` be a number with
-`Mς₃ ≤ c₀`.  Let `F = (W₃, 𝕁_{W₃}, k₃)` be a frame of the pair `(c₃, 𝕁₃)` with `k₃` in `Gᶜ` and
-`‖Ad_{k₃}⁻¹‖ ≤ 16` on `Y₃`, admissible on the cubes of the field, which is
-`lem:first-frame-admissible`(iii), and let `c₃` and the reference data `W₀ = V₀[𝐔]` be near the
-trivial configuration in the boxes in `Y₃`, with the numbers `C_𝔟Mς₃`
+`Mς₃ ≤ c₀`.  Let `F = (W₃, 𝕁_{W₃}, k₃)` be a frame of the pair `(c₃, 𝕁₃)` with
+`Ad_{k₃}𝔤ᶜ = 𝔤ᶜ` and `‖Ad_{k₃}⁻¹‖ ≤ 16` on the cubes of `Y₃⁻`, admissible on the cubes of the field,
+which is `lem:first-frame-admissible`(iii), and let `c₃` and the reference data `W₀ = V₀[𝐔]` be near
+the trivial configuration in the boxes in `Y₃`, with the numbers `C_𝔟Mς₃`
 (`Label.AreSmallOld.IsFirstConfigNearBoxes`).  Let `2⁴e^{112κ₁}K_𝔟Mς₃ ≤ c₁₂`.  Then
 
 * the field `𝐇₂` of `eq:chain-fields` is defined, with room for a factor `a ≥ 1` in `c₁₂`;
@@ -153,7 +153,7 @@ theorem exists_secondField_boundary (L : ℕ) {K C𝔟 : ℝ} (hK : 1 ≤ K) (hC
       0 ≤ ς₃ → C.M * ς₃ ≤ c₀ →
       h𝒳.IsFirstConfigNearBoxes hL 𝔟 Y₃ W₀ F.pairConfig K (C𝔟 * (C.M * ς₃)) (C𝔟 * (C.M * ς₃))
         (C𝔟 * (C.M * ς₃)) →
-      F.IsBoundedOn G ((C.pi n ℓ.ord_le).unionSites Y₃) →
+      F.IsBoundedOn G ((C.pi n ℓ.ord_le).unionSites (Cubes.shrink 1 Y₃)) →
       ∀ s₂ : (C.pi n ℓ.ord_le).Idx → ℂ, outerWalkSeq[h𝒳, hL, 𝔟, hw].IsCubeFieldDefined E
         (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y₃) s₂ F (Cubes.shrink 1 Y₃) →
       ∀ a : ℝ, 1 ≤ a → 16 * a * Real.exp (112 * κ) * (K𝔟 * (C.M * ς₃)) ≤ E.c₁₂ →
@@ -197,7 +197,9 @@ theorem exists_secondField_boundary (L : ℕ) {K C𝔟 : ℝ} (hK : 1 ≤ K) (hC
   rw [le_div_iff₀ (by positivity)] at hς
   have hς' : 0 ≤ C.M * ς₃ := by positivity
   have hr₀ : 0 ≤ K₁ * (3 * C𝔟) * (C.M * ς₃) := by positivity
-  have hsub := Label.AreSmallOld.unionSites_fieldCubes_subset hdef.parameters
+  have hsub₁ := CubeGrid.unionSites_mono (g := C.pi n ℓ.ord_le)
+    (h𝒳.fieldCubes_subset_shrink hY₃ hdef.parameters)
+  have hsub := hsub₁.trans (CubeGrid.unionSites_mono (Cubes.shrink_subset 1 Y₃))
   have hrow (c : LBond outerWalkSeq[h𝒳, hL, 𝔟, hw].toSeqDom)
       (hc : (C.cells c.scale c.2.1).centre (outerWalkSeq[h𝒳, hL, 𝔟, hw].lbondSite c) ∈
         (C.pi n ℓ.ord_le).unionSites
@@ -209,7 +211,7 @@ theorem exists_secondField_boundary (L : ℕ) {K C𝔟 : ℝ} (hK : 1 ≤ K) (hC
     have h₂ : C𝔟 * (C.M * ς₃) ≤ c₁ := by linarith
     obtain ⟨h₃, h₄⟩ := H rfl (U := V) hY₃ hbox h₁ h₂ h₁ h₂ h₁ h₂ c (hsub hc)
     exact ⟨h₃, h₄.trans_eq (by ring)⟩
-  refine ⟨.of_isBoundedOn (hF.mono hsub) hrow (zero_le_one.trans ha) hr₀ hc₁₂, ?_⟩
+  refine ⟨.of_isBoundedOn (hF.mono hsub₁) hrow (zero_le_one.trans ha) hr₀ hc₁₂, ?_⟩
   intro U α A hα hFU e' R' he' 𝔖 h𝔖
   have hS := h𝒳.isSourceRegion_outerWalkSeq hL 𝔟 hw
   have hbound : 𝔖.DecaysNearBoundary E.β U.toConfig
@@ -217,7 +219,7 @@ theorem exists_secondField_boundary (L : ℕ) {K C𝔟 : ℝ} (hK : 1 ≤ K) (hC
       ((C.pi n ℓ.ord_le).unionSites Y₂) (7 * (C.L ^ 𝔟.eMc * C.L ^ n)) n
       (boundaryFieldConst C.L E.C₁₉ E.θ * (K₁ * (3 * C𝔟)) *
         Real.exp (112 * κ - E.θ / 2 * C.M) * C.M * ς₃) := fun y hy hy' ↦
-    (hS.unit_paramCubeField_le 𝔟.eMc_add_two_le hY₂ hEβ hθM hdef (hF.mono hsub) hrow
+    (hS.unit_paramCubeField_le 𝔟.eMc_add_two_le hY₂ hEβ hθM hdef (hF.mono hsub₁) hrow
       (fun c hc ↦ Label.AreSmallOld.exists_mem_bondsMeeting_of_secondFieldRows_ne_zero hc) hr₀
       U.isGaugeField_toConfig hα hFU 𝔖 h𝔖 hy hy' ((by
         have h₁ : 0 ≤ 16 * Real.exp (112 * κ) * (K₁ * (3 * C𝔟) * (C.M * ς₃)) := by positivity
