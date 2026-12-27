@@ -846,13 +846,10 @@ theorem coreAttachments : True := by
   -- the count of the plaquettes of the weight by the layers
   have _ := @DomainSeq.plaqCorners_subset_Ω_plaqMinLayer
   have _ := @Label.IsSmallOld.sum_boxShellActionWeight_mul_le
-  have _ := @Label.IsSmallOld.boxActionWeight_eq_add
   -- the action of the background of the box in the old region
   have _ := @CubeTestParams.BoxLandauProperty.re_plaquetteActionOn_mem_Icc
-  -- Claim A of step (5b): the action has no first order at the background of the box
-  have _ := @HasSupportMovedMinimiser.exists_fderiv_action_boxFieldRows_eq_zero
-  -- the first order of the action at a base, with the decay of lem:two-minimisers(ii)
-  have _ := @MinimiserConstants.TwoMinimisersComparison.norm_fderiv_plaquetteActionOn_le_card
+  -- step (5b): the first order of the action with the weight at the background of the box
+  have _ := @HasSupportMovedMinimiser.exists_norm_fderiv_boxShellAction_le
   trivial
 
 end CoreLean.WilsonLoop
