@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailOuter
 
 ## Main definitions and statements
 
+* `Label.WilsonTailDataAgree`: the agreements of the data of the five configurations.
 * `Label.AreSmallOld.IsWilsonTailAt` collects the real configurations and data of one component.
 * `Label.wilsonLayer` gives the units of the common site count.
 * `MinimiserConstants.exists_norm_wilsonPart_sub_local_le` bounds the tail at the given forms.
@@ -40,6 +41,47 @@ namespace CoreLean.WilsonLoop
 open Blocks SupportField _root_.CoreLean.GaugeGroup
 
 variable {N : ℕ} {G : GaugeGroup N} {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
+
+namespace Label
+
+variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} [CompactSpace G.carrier]
+
+variable (ℓ P X) in
+/-- **The agreements of the data of the Wilson tail** (Core, `lem:wilson-tail`,
+`lem:component-hypotheses`(ii), `def:chain-pair`(i), `def:label-data`(i), (iii), `def:box-pair`),
+for a gauge field `F`, the data `V₁` of the body, the data `V₀` of the component and the field `V`
+of the box. -/
+structure WilsonTailDataAgree (𝔟 : BoundaryParams C G) (F : GField G C.size)
+    (V₁ V₀ : Data G C.toScales) (V : GField G (C.cellNum n)) : Prop where
+  /-- Chain data on the original layers in the body, including the shared field on `W_h^{∼1}`
+  (`def:chain-pair`(i), `def:label-data`(i),(iii)): `V₁` is `V₀` in `X^{∼-1}`, and the averages of
+  `F` elsewhere. -/
+  chain : ∀ i (hi : i ≤ C.k), ∀ c ∈ ℓ.toDomainSeq.layerBonds i hi,
+    c ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0) →
+    V₁ i c.1 c.2 = if c ∈ C.bondsWithin i hi (ℓ.componentInterior X) then V₀ i c.1 c.2
+      else Data.averages 𝔟.hr F i c.1 c.2
+  /-- On the bonds of the layers of the label localised to `X` with no end in the second shrink
+  `X^{∼-2}`, `V₀` is the straight extension of `M^n(F)`. -/
+  label : ∀ i (hi : i ≤ C.k),
+    ∀ c ∈ (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).layerBonds i hi,
+    c ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) →
+    c ∉ C.bondsMeeting i hi (ℓ.componentInterior X 2) →
+      V₀ i c.1 c.2 = cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n) i c.1 c.2
+  /-- The top datum of the box agrees with the averages off the box: on the bonds of `T^{(n)}` in
+  `X` with no end in `Λ_X`, `V` is `M^n(F)`. -/
+  outer : ∀ c ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P X),
+    V c.1 c.2 = Data.averages 𝔟.hr F n c.1 c.2
+
+/-- **The trivial data agree** (Core, `lem:wilson-tail`): all fields and data `1`. -/
+theorem wilsonTailDataAgree_one [NeZero N] (𝔟 : BoundaryParams C G) :
+    ℓ.WilsonTailDataAgree P X 𝔟 1 1 1 1 := by
+  have h : Data.averages 𝔟.hr (1 : GField G C.size) = 1 := Data.averages_one
+  refine ⟨fun i hi c _ _ ↦ ?_, fun i hi c _ _ _ ↦ ?_, fun c _ ↦ ?_⟩ <;> rw [h]
+  · exact (ite_self _).symm
+  · exact (congrFun₂ (congrFun (cubeData_one C 𝔟.hr n ℓ.ord_le) i) c.1 c.2).symm
+  · rfl
+
+end Label
 
 namespace Label
 
@@ -98,7 +140,8 @@ asked near the old region, where the test function `f_{h,1/2}` does not bound th
 with a corner in `W_h^{∼1}`. -/
 structure AreSmallOld.IsWilsonTailAt (aStar b t : ℝ)
     (F c₁ c₃ c₀ U₀ Uₙ : GField G C.size) (V₁ V₀ : Data G C.toScales)
-    (V : GField G (C.cellNum n)) (body full box free : Config N C.size) : Prop where
+    (V : GField G (C.cellNum n)) (body full box free : Config N C.size) : Prop
+    extends ℓ.WilsonTailDataAgree P X 𝔟 F V₁ V₀ V where
   /-- The component belongs to the family. -/
   mem : X ∈ 𝒳
   /-- The third link at parameters one on the body (`def:chain-pair`(v)). -/
@@ -109,18 +152,6 @@ structure AreSmallOld.IsWilsonTailAt (aStar b t : ℝ)
   box_eq : EqOnBondsIn W box U₀.toConfig
   /-- The free configuration at the top averages of `F`. -/
   free_eq : EqOnBondsIn W free Uₙ.toConfig
-  /-- Chain data on the original layers, including the shared field on `W_h^{∼1}`
-  (`def:chain-pair`(i), `def:label-data`(i),(iii)). -/
-  chain : ∀ i (hi : i ≤ C.k), ∀ c ∈ ℓ.toDomainSeq.layerBonds i hi,
-    c ∈ C.bondsWithin i hi Y₁ → V₁ i c.1 c.2 = if c ∈ C.bondsWithin i hi
-      (ℓ.componentInterior X) then V₀ i c.1 c.2 else Data.averages 𝔟.hr F i c.1 c.2
-  /-- The label reads the straight extension outside the second shrink. -/
-  label : ∀ i (hi : i ≤ C.k), ∀ c ∈ (D).layerBonds i hi, c ∈ C.bondsWithin i hi W →
-    c ∉ C.bondsMeeting i hi (ℓ.componentInterior X 2) →
-    V₀ i c.1 c.2 = cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n) i c.1 c.2
-  /-- The top datum of the box agrees with the averages off the box. -/
-  outer : ∀ c ∈ C.outerBonds n ℓ.ord_le W (ℓ.treatedBox P X),
-    V c.1 c.2 = Data.averages 𝔟.hr F n c.1 c.2
   /-- Data of (1) on the two localisations of the label. -/
   innerData : ℓ.IsWilsonTailData X 𝔟.hr 𝔟.hG aStar b B D (Y₁ ∩ ℓ.chainNewSupport 𝒳) W V₁ V₀
   /-- Data of (2) for the full and free minimisers. -/
@@ -189,14 +220,15 @@ theorem AreSmallOld.isWilsonTailAt_one (hX : X ∈ 𝒳) {aStar : ℝ} (ha : 0 <
   constructor
   all_goals
     try simp only [Data.averages_one, show (1 : Data G C.toScales) n =
-      (1 : GField G (C.cellNum n)) from rfl, cubeData_one, ite_self, plaqDev_one, zero_mul]
+      (1 : GField G (C.cellNum n)) from rfl, cubeData_one, plaqDev_one, zero_mul]
   all_goals first
     | exact hX
+    | exact wilsonTailDataAgree_one 𝔟
     | exact ℓ.isWilsonTailData_one X 𝔟.hr 𝔟.hG ha.le _ _ _ _
     | exact isMinimal_one 𝔟.hr _ _ 𝔟.hG hv
     | exact ⟨τ, ax _ _⟩
     | intros; exact le_rfl
-    | intros; trivial
+    | trivial
 
 variable {h𝒳 hL 𝔟 X} {a b t : ℝ} {F c₁ c₃ c₀ U₀ Uₙ : GField G C.size}
   {V₁ V₀ : Data G C.toScales} {V : GField G (C.cellNum n)} {body full box free : Config N C.size}

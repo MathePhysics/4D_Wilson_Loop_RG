@@ -21,8 +21,6 @@ three minimisers on `X` have the straight extension of `M^n(U)` as data.
 * `Label.IsSmallOld.bodyDomain_sdiff_subset_Ω`, `Label.componentNbhd_one_subset_minimalDomain`: the
   shell lies in `Ω_n` and in the last domain of the localisations to the body.
 * `Label.IsWilsonTailData.of_eq`: data which agree on the shell satisfy the condition with `b = 0`.
-* `Label.WilsonTailDataAgree`: the agreements `chain`, `label` and `outer` of the data, which
-  `Label.AreSmallOld.IsWilsonTailAt` asks for.
 * `Label.WilsonTailDataAgree.inner`, `….box`, `….body`, `….collar` and
   `Label.AreSmallOld.isWilsonTailData_free`: the five pairs of the lemma, for regular data.
 * `Label.IsSmallOld.realLabelData_eq_cubeData`: the agreement `label` at every real pair.
@@ -210,27 +208,6 @@ theorem IsSmallOld.cubeData_eq_of_outerBonds (hX : ℓ.IsSmallOld P X) (hr : G.I
 local notation "Y₁" => Label.bodyDomain ℓ X 0
 local notation "Y₃" => Label.bodyDomain ℓ X 2
 
-variable (ℓ P X) in
-/-- **The agreements of the data of the Wilson tail** (Core, `lem:component-hypotheses`(ii),
-`def:chain-pair`(i), `def:label-data`(i), (iii), `def:box-pair`), for a gauge field `F`, the data
-`V₁` of the body, the data `V₀` of the component and the field `V` of the box.  They are the fields
-`chain`, `label` and `outer` of `AreSmallOld.IsWilsonTailAt`. -/
-structure WilsonTailDataAgree (𝔟 : BoundaryParams C G) (F : GField G C.size)
-    (V₁ V₀ : Data G C.toScales) (V : GField G (C.cellNum n)) : Prop where
-  /-- On the bonds of the layers of the label in the body, `V₁` is `V₀` in `X^{∼-1}`, and the
-  averages of `F` elsewhere. -/
-  chain : ∀ i (hi : i ≤ C.k), ∀ c ∈ ℓ.toDomainSeq.layerBonds i hi, c ∈ C.bondsWithin i hi Y₁ →
-    V₁ i c.1 c.2 = if c ∈ C.bondsWithin i hi (ℓ.componentInterior X) then V₀ i c.1 c.2
-      else Data.averages 𝔟.hr F i c.1 c.2
-  /-- On the bonds of the layers of the label localised to `X` with no end in `X^{∼-2}`, `V₀` is the
-  straight extension of `M^n(F)`. -/
-  label : ∀ i (hi : i ≤ C.k), ∀ c ∈ (ℓ.labelSeqOn 𝔟 W).layerBonds i hi, c ∈ C.bondsWithin i hi W →
-    c ∉ C.bondsMeeting i hi I₂ →
-      V₀ i c.1 c.2 = cubeData C 𝔟.hr n ℓ.ord_le (Data.averages 𝔟.hr F n) i c.1 c.2
-  /-- On the bonds of `T^{(n)}` in `X` with no end in `Λ_X`, `V` is `M^n(F)`. -/
-  outer : ∀ c ∈ C.outerBonds n ℓ.ord_le W (ℓ.treatedBox P X),
-    V c.1 c.2 = Data.averages 𝔟.hr F n c.1 c.2
-
 namespace WilsonTailDataAgree
 
 variable {𝔟 : BoundaryParams C G} {F : GField G C.size} {V₁ V₀ : Data G C.toScales}
@@ -403,17 +380,17 @@ that for `B₃ε₁ ≤ c` and a continuation `U` of the new background `U_n` th
 treated component `X` for the averages of the background `U^{(0)}_n` of the label, the data
 `𝖵^{(0)}_X` formed with the averages of `U_n`, and the background `V^r_Λ` of the box of `X` at the
 field `V_n` after the operation, for every isometry `R` and number `s`: it is `V_n` on the bonds
-with no end in the box.  The data `V₀` of the label have to be `𝖵^{(0)}_X` in `X^{∼-1}`, as
+with no end in the box.  The data `V'` of the label have to be `𝖵^{(0)}_X` in `X^{∼-1}`, as
 `exists_labelData_apply_eq` gives. -/
 theorem RChoice.ChainHyp.exists_wilsonTailDataAgree {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
       {𝔫 : StageNumbers C G}, 𝔫.cubeTest.r = r → ∀ {hL : 28 ≤ C.L} {ρ : ℓ.RChoice}
       {hρ : ρ.TreatsSmallOld P.toOperationParams}
       {K' : MinimiserConstants G 𝔫.toBoundaryParams.r C.L} {Kd : BackgroundFieldNumbers}
-      {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ} {V W₀ V₀ : Data G C.toScales}
+      {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ} {V W₀ V' : Data G C.toScales}
       {VΛ Vn : GField G (C.cellNum n)}
       (_ : ρ.ChainHyp 𝔫.toBoundaryParams hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
-      (_ : ThirdLinkHyp hρ 𝔫.toBoundaryParams hL ε₁ α₀ α₁ V W₀ V₀),
+      (_ : ThirdLinkHyp hρ 𝔫.toBoundaryParams hL ε₁ α₀ α₁ V W₀ V'),
       K'.IsMinimalOrbit 𝔫.cubeTest.hr 𝔫.cubeTest.hG → K'.B₃ * ε₁ ≤ c → ∀ {U : GField G C.size},
       restrict (ℓ.chainNewSupport ρ.treated) U =
         ρ.chainNewMember 𝔫.toBoundaryParams hL hρ V Vn →
@@ -425,14 +402,14 @@ theorem RChoice.ChainHyp.exists_wilsonTailDataAgree {r : ℝ} (hr : G.IsLogRadiu
       Z.toComplex = (hρ X hX).lastStageData hL 𝔫 (C.complexAverages U.toConfig n) W' B' F →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
         b ∈ C.bondsWithin i hi (ℓ.componentInterior X) →
-          (hρ X hX).realLabelData hL 𝔫 Z B 0 i b.1 b.2 = V₀ i b.1 b.2) →
+          (hρ X hX).realLabelData hL 𝔫 Z B 0 i b.1 b.2 = V' i b.1 b.2) →
       ∀ (R : SignedPerm (Fin 4)) (s : ℝ),
       ℓ.WilsonTailDataAgree P.toOperationParams X 𝔫.toBoundaryParams U
-        (Data.averages 𝔫.cubeTest.hr (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V₀))
+        (Data.averages 𝔫.cubeTest.hr (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V'))
         ((hρ X hX).realLabelData hL 𝔫 Z B 0) (ℓ.boxBackgroundAt P X 𝔫 R s Vn) := by
   obtain ⟨c₁, hc₁, Hnew⟩ := exists_complexAverages_eq_newField hr L
   obtain ⟨c₂, hc₂, Havg⟩ := exists_complexAverages_eq_averages hr L
-  refine ⟨min c₁ c₂, lt_min hc₁ hc₂, fun {C} hCL {n ℓ P 𝔫} h𝔫 {hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ V₀ VΛ
+  refine ⟨min c₁ c₂, lt_min hc₁ hc₂, fun {C} hCL {n ℓ P 𝔫} h𝔫 {hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ V' VΛ
     Vn} H H₀ hK hεc {U} hU {X} hX {Z W' B' F B} hZ hlabel R s ↦ ?_⟩
   have hn : n ≠ 0 := by have := (hρ X hX).oldOrder_lt; omega
   have hY := hρ.isChainDomains_bodyDomain hX 𝔫.toBoundaryParams
