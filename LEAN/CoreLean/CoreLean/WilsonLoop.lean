@@ -2577,6 +2577,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.Base
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.IsBigO
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.NormAsymptotics
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.PolynomialBounds
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.Summable
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.ZPowAsymptotics
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MayerExpansion
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MeanExp
