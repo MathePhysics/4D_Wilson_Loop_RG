@@ -20,7 +20,7 @@ block field itself.  A block field with no plaquette at the level `ε'` lies in 
 the fibres of the fields of `𝒲` land in the region almost surely.
 
 That the fibres meet such a level set in a null set is the open statement
-`HistoryTests.StepIdentitySetting.measure_plaqDev_stepField_eq_zero`.
+`HistoryTests.StepIdentitySetting.ae_plaqDev_stepField_ne`.
 
 ## Main statements
 
@@ -28,10 +28,10 @@ That the fibres meet such a level set in a null set is the open statement
   plaquettes of the layer `n + 1`.
 * `HistoryTests.StepIdentitySetting.restrict_notMem_frontier_regularSet_univ`: at `Ω_{n+1} = 𝕋`, a
   block field with no plaquette at the level `ε'` is off the frontier of `𝒲`.
-* `HistoryTests.StepIdentitySetting.mem_fibreReach_univ`: such a block field lies in `fibreReach`
-  once the fibres of the fields of `𝒲` land in the region almost surely.
-* `HistoryTests.StepIdentitySetting.measure_plaqDev_stepField_eq_zero`: a level set of a plaquette
-  of the field `V_n(A; W)` is a null set of fluctuations (`sorry`).
+* `HistoryTests.StepIdentitySetting.mem_fibreReach_of_plaqDev_ne`: such a block field lies in
+  `fibreReach` once the fibres of the fields of `𝒲` land in the region almost surely.
+* `HistoryTests.StepIdentitySetting.ae_plaqDev_stepField_ne`: a level set of a plaquette
+  of the field `V_n(A; W)` is a null set of fluctuations, for a connected group (`sorry`).
 
 ## References
 
@@ -100,7 +100,8 @@ variable (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
 
 /-- **`ε' > 0`** (Core, `lem:old-tests`: `ε̂ ≥ ε_n > 0`): the constant
 `ε' = 2 L² (1 + κ_s) ε̂` of the regularity of the new data of a step is positive, given a region of
-the step, at which the setting has the hypotheses of `lem:old-tests` (`oldTestsParams`). -/
+the step: the setting has the hypotheses of `lem:old-tests` at every choice of the step
+(`oldTestsParams`), and the region gives one. -/
 theorem newDataConstant_pos (Ω : ℓ.newRegions hk) : 0 < H.newDataConstant T.ε :=
   H.newDataConstant_pos (by linarith [T.hyp.numbers.κs_pos])
     ((T.oldTestsParams (.ofCascade Ω ∅ univ)).pos T.hyp.numbers)
@@ -126,7 +127,7 @@ the fluctuations reach** (Core, `thm:step-identity`, `lem:step-term`; [WL] `sec:
 `fibreReach`), once the fibres of the fields of `𝒲` land in the region `U` for almost every
 fluctuation: the block field is off the frontier of `𝒲`
 (`restrict_notMem_frontier_regularSet_univ`), so either off its closure or in its interior. -/
-theorem mem_fibreReach_univ {Ω : ℓ.newRegions hk}
+theorem mem_fibreReach_of_plaqDev_ne {Ω : ℓ.newRegions hk}
     (hΩ : (Ω : Finset (C.r (n + 1) hk).Idx) = univ) {U : Set (GField G (C.cellNum n))}
     {V : GField G (C.cellNum (n + 1))}
     (hV : ∀ p : Site (C.cellNum (n + 1)) × Fin 4 × Fin 4, p.2.1 < p.2.2 →
@@ -148,8 +149,8 @@ theorem mem_fibreReach_univ {Ω : ℓ.newRegions hk}
 /-- **A level set of a plaquette of the field `V_n(A; W)` is a null set of fluctuations** (Core,
 `thm:step-identity`, `thm:fluctuation-coordinates`; [WL] `sec:reference-gas`): at
 `Ω_{n+1} = 𝕋`, for every field `V^{out}_n`, every field `W` of `𝒲`, every positive plaquette `p` of
-`T^{(n)}` and every level `c > 0`, the fluctuations `A` of the domain `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n`
-at which `|V_n(A; W)(∂p) - 1| = c` form a null set.
+`T^{(n)}` and every level `c > 0`, almost every fluctuation `A` of the domain
+`g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n` has `|V_n(A; W)(∂p) - 1| ≠ c`.
 
 `sorry`.  This is a requirement of the Lean form of the value at the trivial field, not a statement
 of the sources: [WL] `sec:reference-gas` asserts that the trivial field lies "in the support of all
@@ -157,22 +158,38 @@ its test functions, so that the identities of Section `sec:inductive-class` hold
 Lean carries the continuity of the term of the trivial term on the region of the block fields whose
 fibres meet the frontiers of the sets `𝒲` of the earlier steps in null sets
 (`ParameterConstants.TubeSetting.topReach`); this statement is what the source's assertion needs
-there.  The expected route is analytic.  For a fixed `W` the field `V_n(A; W)` is explicit in `A`
-(`stepField`, `fluctCoord`): on every bond of `T^{(n)}` it is `e^{i B'_W(g_n A)(b)} V^{ref}_W(b)`,
-with `B'_W` linear in `A` (`linearisedField`) and the reference field `V^{ref}_W` fixed.  So
-`|V_n(A; W)(∂p) - 1|² = 2N - 2 Re tr V_n(A; W)(∂p)` is a real-analytic function of `A` on the
-whole space of fluctuations, and the set where it equals `c²` is null as soon as the function is not
-constant (the zero set of a real-analytic function which is not identically zero is a null set).
-The function is not constant because the star bonds of `p` carry free coordinates `g_n A(b)`,
-entering by left multiplication, while the correction `h_W` of `B'_W` on the central bonds is
-small (`thm:fluctuation-coordinates`); this needs the explicit form of `unitLinearising`. -/
-theorem measure_plaqDev_stepField_eq_zero {Ω : ℓ.newRegions hk}
+there.
+
+The group is asked to be connected, as in the source ([WL]: `G` compact, connected and simple).
+For a finite group the Lie algebra is `0`, the fluctuations form a point and `V_n(A; W)` does not
+depend on `A`, so that the statement would say that the plaquettes of the fixed field are flat; a
+connected group with Lie algebra `0` is trivial, and there the statement holds.
+
+The expected route is analytic.  At `Ω_{n+1} = 𝕋` every bond of `T^{(n)}` is a bond of the
+coordinates (`stepField`, `fluctCoord`), where the field is `e^{i B'_W(g_n A)(b)} V^{ref}_W(b)` with
+the reference field `V^{ref}_W` fixed and `B'_W(B̃) = C_W B̃ - h_W D̃_W(C_W B̃)`
+(`linearisedField`, `unitLinearising`).  On the star bonds `B'_W(B̃)(b) = B̃(b) = g_n A(b)`; on
+the central bonds it is not linear in `A`, since `D̃_W` is a fixed point (`unitD`).  `unitD` is the
+unique fixed point in a ball where it exists and `0` elsewhere, so the field is real-analytic only
+near the domain of the fluctuations: there `g_n ‖A‖ ≤ (π/2) C₁₂ ε_n ≤ a₈` and
+`(2 + 4 L³ C_ul) a₈ ≤ a₇` keep the fixed point unique with a margin
+(`existsUnique_unitFixedPoint`), and an analytic implicit function theorem makes it analytic in `A`.
+Then `|V_n(A; W)(∂p) - 1|² = 2 - 2 Re tr V_n(A; W)(∂p)` (with the normalised trace of `hs`) is
+real-analytic on a neighbourhood of the domain.  The domain is a product of balls, convex, with a
+nonempty connected interior and a null frontier (`Convex.addHaar_frontier`), so the set where the
+square equals `c²` is null as soon as the function is not constant on the interior (the zero set of
+a real-analytic function on a connected open set which does not vanish identically is a null set).
+It is not constant: every plaquette of `T^{(n)}` has at least two star bonds (two parallel bonds of
+a plaquette are not both central, `L ≥ 3`), whose free coordinates `g_n A(b)` enter by left
+multiplication, and the dependence of the central bonds on them through `h_W D̃_W` is contracting.
+For a connected group with nonzero Lie algebra, `h ↦ Re tr (h M)` is not constant on `G`. -/
+theorem ae_plaqDev_stepField_ne [ConnectedSpace G.carrier] {Ω : ℓ.newRegions hk}
     (hΩ : (Ω : Finset (C.r (n + 1) hk).Idx) = univ) (Vout : ℓ.stepOutBonds Ω → G.carrier)
     {w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier} (hw : w ∈ T.regularSet Ω Vout)
     {p : Site (C.cellNum n) × Fin 4 × Fin 4} (hp : p.2.1 < p.2.2) {c : ℝ} (hc : 0 < c) :
-    volume.restrict (fluctDomain H.cubeTest.hG T.g (H.stepRadius O n))
-      {A | (plaqDev (H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout)) p : ℝ) =
-        c} = 0 := by
+    ∀ᵐ A ∂(volume.restrict (fluctDomain H.cubeTest.hG T.g (H.stepRadius O n))),
+      (plaqDev (H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout)) p : ℝ) ≠
+        c := by
   sorry
 
 end HistoryTests.StepIdentitySetting

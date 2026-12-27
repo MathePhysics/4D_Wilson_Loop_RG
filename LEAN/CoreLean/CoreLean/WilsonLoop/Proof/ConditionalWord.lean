@@ -181,7 +181,7 @@ sum of the values at `V_n = 1` of representatives of their integrands continuous
 continuous at `V_n = 1` and positive there (`hasContinuousPositiveTopTerm_historyDensity`: it is
 continuous on the region `topReach` which the fluctuations reach, with the continuity carried by
 the step `sorry`, and the region contains `V_n = 1`, `one_mem_topReach`, which rests on the
-`sorry` `StepIdentitySetting.measure_plaqDev_stepField_eq_zero`);
+`sorry` `StepIdentitySetting.ae_plaqDev_stepField_ne`);
 the others are nonnegative (`isPositive_historyDensity`).  There may be several such terms: the
 operation gives the label of `ℓ₀` to a term with large fields all of whose components it treats in
 the first class
@@ -191,9 +191,10 @@ fails at the orders at which the operation is active.
 The numbers of the operation (`IsOperationNumbers`) are a hypothesis since [WL] `thm:densities`
 forms the densities "on a torus admitting the steps through `k`"; with them no term of a density of
 a history is dropped by the operation (`hasROperationData_historyDensity`), and the step data exist
-at every order (`exists_isConstruction_historyDensity`). -/
-theorem exists_hasLabelValue_historyDensity_top_pos (hR : S.IsRunData 𝔇)
-    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+at every order (`exists_isConstruction_historyDensity`).  The group is connected, as in the source
+([WL]: `G` compact, connected and simple), for `one_mem_topReach`. -/
+theorem exists_hasLabelValue_historyDensity_top_pos [ConnectedSpace G.carrier]
+    (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
     ∃ r : ℝ, 0 < r ∧
