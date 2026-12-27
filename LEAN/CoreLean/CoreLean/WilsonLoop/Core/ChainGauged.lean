@@ -37,8 +37,8 @@ moved configuration.
 
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.chainBoxMember_eq_gauge_moveGauge`,
   `ChainHyp.chainOuterMember_eq_gauge_moveGauge`: the last sentence of `cor:chain-gauged`, `w_2` and
-  `w_1` are the transformations `g` of `eq:gauged-move`; they have values in `G` and are trivial off
-  the first domain, as `prop:chain-identities` says of `w_2` and `w_1`.
+  `w_1` are the transformations `g` of `eq:gauged-move`.  They have values in `G`, as
+  `prop:chain-identities` asks, and are trivial off the first domain, which it does not say.
 
 ## References
 
@@ -213,7 +213,8 @@ theorem ChainHyp.chainOuterMember_eq_complexAxialMinimiser
 `cor:chain-gauged`): `U_{n,Λ} = (e^{ia₀𝓗_n(𝔟_Λ)}U)^g` on the bonds of `W⁺ ∪ 𝒵`, the identity (ii) of
 `prop:chain-identities` with `w_2 = g` the transformation of `eq:gauged-move`
 (`DomainSeq.moveGauge`), at every continuation `U` of `U_n` off `W⁺ ∪ 𝒵`.  The transformation has
-values in `G`, and it is trivial off the first domain of the new sequence. -/
+values in `G`.  It is trivial off the first domain of the new sequence, where the chains of the
+gauged move are empty; the Core does not state this. -/
 theorem ChainHyp.chainBoxMember_eq_gauge_moveGauge
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) {PN : PropagatorNumbers C.L K'.R₂}
     (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG)
@@ -244,8 +245,10 @@ theorem ChainHyp.chainBoxMember_eq_gauge_moveGauge
 /-- **The transformation `w_1` of the chain is that of the gauged move** (Core, the last sentence of
 `cor:chain-gauged`): `U_1 = (e^{ia₀𝓗_𝒴(𝔟_1)}U_{n,Λ})^g` on the bonds of `𝒴`, the identity (i) of
 `prop:chain-identities` with `w_1 = g` the transformation of `eq:gauged-move`
-(`DomainSeq.moveGauge`), with `U_{n,Λ}` continued off `W⁺ ∪ 𝒵` by its data.  The transformation has
-values in `G`, and it is trivial off the first domain of the outer part. -/
+(`DomainSeq.moveGauge`), with `U_{n,Λ}` continued off `W⁺ ∪ 𝒵` by its data.  The transformation,
+which the Core has on the sites of `𝒴`, is given on all sites and has values in `G`.  It is trivial
+off the first domain of the outer part, where the chains of the gauged move are empty; the Core does
+not state this. -/
 theorem ChainHyp.chainOuterMember_eq_gauge_moveGauge
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) {PN : PropagatorNumbers C.L K'.R₂}
     (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG)

@@ -47,8 +47,7 @@ third, and the data of the label in the components are those of `def:label-data`
   (`MinimiserConstants.IsChainNumbers`); there are such numbers, chosen together
   (`MinimiserConstants.eventually_isChainNumbers`).  Among their properties is `B₃ a^v_1 ≤ c`, by
   which every constant `ε ≤ a^v_1` of regular data is small enough.  The numbers of a run have
-  `MinimiserConstants.IsStageNumbers`, and with it `MinimiserConstants.IsStageSetting`
-  (`MinimiserConstants.IsStageNumbers.isStageSetting`).
+  `MinimiserConstants.IsStageNumbers`, which extends `MinimiserConstants.IsStageSetting`.
 
 ## References
 
@@ -221,7 +220,7 @@ theorem RChoice.ChainHyp.exists_chainConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
     · exact (hD X hX).oldField_eq i hi b hb (Scales.mem_bondsMeeting.2 (.inl hx))
     · exact (hD X hX).oldField_eq i hi b hb (Scales.mem_bondsMeeting.2 (.inr hx))
   refine ⟨h₁ hCL h𝔫 H hK' hS h𝔱 hY.isUnion₃ hε₁c.1.1 hε₃c.1.1 hU hZ₃ hA.config_eq hA.boxField_eq
-    hA.form₃_eq, hsec, h₃ hCL h𝔫 H H₀ { ord_ne_zero := hn, α₀_pos := hα₀, α₁_nonneg := hα₁ } hK'
+    hA.form₃_eq, hsec, h₃ hCL h𝔫 H H₀ hα₀ hα₁ hn hK'
     hN.toIsExpansionNumbers h𝔱 hY.isUnion₁ hY.unionSites_subset hY.subset₁₂ hε₁c.2.1 hεc.2.1 hU hZ₁
     hF hA.config_eq
     (fun X hXY i hi b hb hbX ↦ ?_) hsec hA.form₁_eq⟩

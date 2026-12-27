@@ -219,7 +219,7 @@ and a configuration `c₂` which is `U_{1,2}` on the bonds of `Y₁ ∩ (𝒴 �
 theorem RChoice.ChainHyp.gaugedMove_eq_backgroundField
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) {PN : PropagatorNumbers C.L K'.R₂}
-    (hS : IsThirdLinkSetting n α₀ α₁)
+    (hα₀ : 0 < α₀) (hα₁ : 0 ≤ α₁) (hn : n ≠ 0)
     (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG) (hN : K'.IsExpansionNumbers 𝔟.hr 𝔟.hG PN K)
     (h𝔱 : 𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG)
     (hY₁ : (C.cells n ℓ.ord_le).IsUnion Y₁) {c₂ : Config N C.size}
@@ -246,7 +246,7 @@ theorem RChoice.ChainHyp.gaugedMove_eq_backgroundField
   have hbW : b ∈ bondsIn ℓ.supportPlus := mem_bondsIn.2 ⟨h₀.2.1, h₁.2.1⟩
   rw [DomainSeq.gaugedMove_congr hblock (W' := (hρ.chainCutField 𝔟 hL V W₀).toConfig)
       (fun b hb ↦ hc₂ b (bondsIn_mono hsub hb)) (fun _ _ ↦ rfl) hb,
-    ← H.background_eq_gaugedMove H₀ hS hK hN h𝔱 AreSmallOld.restrict_chainCutField hbW
+    ← H.background_eq_gaugedMove H₀ hα₀ hα₁ hn hK hN h𝔱 AreSmallOld.restrict_chainCutField hbW
       (Or.inr h₀.2.2) (Or.inr h₁.2.2), GField.toConfig_apply]
   exact congrArg _ (extend_of_mem _ _ hbW).symm
 
@@ -280,7 +280,7 @@ theorem RChoice.ChainHyp.exists_thirdConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
       {VΛ Vn : GField G (C.cellNum n)} {ε : ℝ} {Y₁ Y₂ Y₃ : Finset (Site C.size)}
       (_ : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
       (_ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) {PN : PropagatorNumbers C.L K'.R₂},
-      IsThirdLinkSetting n α₀ α₁ → K'.IsMinimalOrbit 𝔟.hr 𝔟.hG →
+      0 < α₀ → 0 ≤ α₁ → n ≠ 0 → K'.IsMinimalOrbit 𝔟.hr 𝔟.hG →
       K'.IsExpansionNumbers 𝔟.hr 𝔟.hG PN K →
       𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG →
       (C.grid (𝔟.eMc + 1 + n) (𝔟.eMc_add_one_add_le ℓ.ord_le)).IsUnion Y₁ →
@@ -309,7 +309,7 @@ theorem RChoice.ChainHyp.exists_thirdConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
   obtain ⟨cl, hcl, hlink⟩ := DomainSeq.exists_linkMinimiser_eq hr L
   obtain ⟨ca, hca, havg⟩ := exists_hasChainBoxAverages hr L
   refine ⟨min cl ca, lt_min hcl hca, fun {C} hCL {n ℓ P 𝔟} h𝔟 {hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ V₀ VΛ
-    Vn ε Y₁ Y₂ Y₃} H H₀ {PN} hS hK' hN h𝔱 hY₁ hYX hYY hε₁c hεc {U} hU {Z} hZ hF
+    Vn ε Y₁ Y₂ Y₃} H H₀ {PN} hα₀ hα₁ hn hK' hN h𝔱 hY₁ hYX hYY hε₁c hεc {U} hU {Z} hZ hF
     {A} hconf hlabel hsec hform b hb ↦ ?_⟩
   subst h𝔟
   -- `thm:minimiser` on the supports
@@ -325,7 +325,7 @@ theorem RChoice.ChainHyp.exists_thirdConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
   have hV₀ := H₀.isRegularData.mono H.ε₁_le_a₁v
   have hbg : ℓ.backgroundField 𝔟.toCubeTestParams 𝔟.𝔱 V₀ = (axialMinimiser 𝔟.hr ℓ.toDomainSeq
       ℓ.supportPlus 𝔟.hG 𝔟.𝔱 𝔟.a₀v 𝔟.a₁v V₀).extend V₀.background := by
-    rw [backgroundField_eq, background_of_ord_ne_zero _ _ hS.ord_ne_zero,
+    rw [backgroundField_eq, background_of_ord_ne_zero _ _ hn,
       HU.measurableAxialMinimiser_eq]
   have hmin := HU.restrict_extend_background_eq_axialMinimiser (𝔱 := 𝔟.𝔱) HU.hasCollar
     HY'.toMinimiserUniquenessHyp HY'.hasCollar HY.toMinimiserUniquenessHyp HY.hasCollar
@@ -345,7 +345,7 @@ theorem RChoice.ChainHyp.exists_thirdConfig_eq {r : ℝ} (hr : G.IsLogRadius r) 
     have hcY := hcells.trans inter_subset_left
     intro b' hb'
     rw [hform]
-    exact H.gaugedMove_eq_backgroundField H₀ hS hK' hN h𝔱
+    exact H.gaugedMove_eq_backgroundField H₀ hα₀ hα₁ hn hK' hN h𝔱
       (hY₁.of_dvd (Scales.grid_side_dvd _ _ (Nat.le_add_left _ _)))
       (fun b hb ↦ hsec b (bondsIn_mono (inter_subset_inter hYY subset_rfl) hb))
       (bondsIn_mono (subset_inter hcY

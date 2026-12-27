@@ -107,8 +107,8 @@ differ from `1` only near `∂𝒲₂`, at sites of `𝒲₃ \ 𝒲₁`, where t
 finer than those of the label (`AreSmallOld.axialRep_label_apply_eq_one`). -/
 theorem RChoice.ChainHyp.background_eq_gauge_gaugedMove
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
-    (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) (hS : IsThirdLinkSetting n α₀ α₁)
-    (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG) (hN : K'.IsExpansionNumbers 𝔟.hr 𝔟.hG PN K)
+    (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) (hα₀ : 0 < α₀) (hα₁ : 0 ≤ α₁)
+    (hn : n ≠ 0) (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG) (hN : K'.IsExpansionNumbers 𝔟.hr 𝔟.hG PN K)
     (h𝔱 : 𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG)
     (hU : SupportField.restrict ℓ.supportPlus U = hρ.chainCutMember 𝔟 hL V W₀)
     {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn ℓ.supportPlus) :
@@ -116,8 +116,8 @@ theorem RChoice.ChainHyp.background_eq_gauge_gaugedMove
       ((ℓ.toDomainSeq.gaugedMove (ℓ.thirdLinkForm 𝔟 V₀ U (2 * α₁) K.a₅) U.toConfig).gauge
         fun x ↦ (ℓ.toDomainSeq.axialRep 𝔟.𝔱 𝔟.hr U x : GLN)) b.1 b.2 := by
   obtain ⟨W, hW⟩ := H.isOfMinimiser.exists_support_toDomainSeq_eq_support ℓ
-  have hX := H.isExpansionSetting_background (PN := PN) H₀ hS hK hN.c₄'_le hW hU
-  rw [background_of_ord_ne_zero _ _ hS.ord_ne_zero, hX.minimiserHyp.measurableAxialMinimiser_eq, h𝔱,
+  have hX := H.isExpansionSetting_background (PN := PN) H₀ hα₀ hα₁ hn hK hN.c₄'_le hW hU
+  rw [background_of_ord_ne_zero _ _ hn, hX.minimiserHyp.measurableAxialMinimiser_eq, h𝔱,
     thirdLinkForm, ← hW]
   exact hN.hasCriticalExpansion.axialMinimiser_apply_eq_gauge_gaugedMove hN.isMoveSmall hX hb
 
@@ -128,8 +128,8 @@ transformation to the axial gauge, which is trivial at the two ends
 (`AreSmallOld.axialRep_label_apply_eq_one`). -/
 theorem RChoice.ChainHyp.background_eq_gaugedMove
     (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
-    (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) (hS : IsThirdLinkSetting n α₀ α₁)
-    (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG) (hN : K'.IsExpansionNumbers 𝔟.hr 𝔟.hG PN K)
+    (H₀ : ThirdLinkHyp hρ 𝔟 hL ε₁ α₀ α₁ V W₀ V₀) (hα₀ : 0 < α₀) (hα₁ : 0 ≤ α₁)
+    (hn : n ≠ 0) (hK : K'.IsMinimalOrbit 𝔟.hr 𝔟.hG) (hN : K'.IsExpansionNumbers 𝔟.hr 𝔟.hG PN K)
     (h𝔱 : 𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG)
     (hU : SupportField.restrict ℓ.supportPlus U = hρ.chainCutMember 𝔟 hL V W₀)
     {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn ℓ.supportPlus)
@@ -140,7 +140,7 @@ theorem RChoice.ChainHyp.background_eq_gaugedMove
       ℓ.toDomainSeq.gaugedMove (ℓ.thirdLinkForm 𝔟 V₀ U (2 * α₁) K.a₅) U.toConfig b.1 b.2 := by
   have HUc := H.isOfMinimiser.minimiserUniquenessHyp_chainCutSeq hK hρ hL
   have hV := H.isRegularData_cut.mono H.ε₁_le_a₁v
-  rw [H.background_eq_gauge_gaugedMove H₀ hS hK hN h𝔱 hU hb, Config.gauge,
+  rw [H.background_eq_gauge_gaugedMove H₀ hα₀ hα₁ hn hK hN h𝔱 hU hb, Config.gauge,
     AreSmallOld.axialRep_label_apply_eq_one hρ HUc hV hU hb₀,
     AreSmallOld.axialRep_label_apply_eq_one hρ HUc hV hU hb₁]
   simp

@@ -17,9 +17,6 @@ of the numbers; here they are chosen together.
 
 * `CoreLean.WilsonLoop.MinimiserConstants.IsChainNumbers`: the theorems which the chain uses hold at
   the numbers.
-* `CoreLean.WilsonLoop.MinimiserConstants.IsStageSetting`: the numbers of the operation as the chain
-  uses them, a part of the hypotheses `MinimiserConstants.IsStageNumbers` of
-  `lem:stage-coordinates`.
 
 ## Main statements
 
@@ -109,41 +106,6 @@ structure IsChainNumbers (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (
   isStageFieldConstant : K.IsStageFieldConstant hr hG c
   /-- `c` is a number for the data of the label at a real pair. -/
   isLabelPairConstant : K.IsLabelPairConstant hr hG c
-
-/-- **The numbers of the operation `𝐑` of the order `n` as the chain at the new background uses
-them** (Core, `lem:label-data-background`, `lem:stage-coordinates`(ii)), at all stages
-`j = h + m < n`, for a number `c` (`MinimiserConstants.IsStageFieldConstant`): the setting of
-`thm:minimiser` with the mean transports, `0 < κ_s ≤ 1/4`, `2 a_⋆ ≤ c`, and `δ'_j ≤ c` at the
-stages.  These are the hypotheses `MinimiserConstants.IsStageNumbers` of the change of variables of
-`lem:stage-coordinates` without `δ'_j ≤ a_8/(5π)` and `g_j > 0`
-(`MinimiserConstants.IsStageNumbers.isStageSetting`). -/
-structure IsStageSetting (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput)
-    (eMc : ℕ) (c : ℝ) {C : CubeSystem} (𝔫 : StageNumbers C G) (P : ROperationParams) (n : ℕ) :
-    Prop where
-  /-- The setting of `thm:minimiser`. -/
-  minimiserSetting : 𝔫.MinimiserSetting K hr hG eMc
-  /-- The tests use the mean transports. -/
-  usesMeanTransports : 𝔫.UsesMeanTransports
-  /-- `κ_s > 0`. -/
-  κs_pos : 0 < 𝔫.κs
-  /-- `κ_s ≤ 1/4`. -/
-  κs_le : 𝔫.κs ≤ 1 / 4
-  /-- `2 a_⋆ ≤ c`. -/
-  two_mul_aStar_le : 2 * P.aStar ≤ c
-  /-- `δ'_j ≤ c` at every stage. -/
-  δ'_le : ∀ {m : ℕ}, P.oldOrder n + m < n → P.δ' (P.oldOrder n + m) ≤ c
-
-/-- The numbers of `lem:stage-coordinates` are numbers of the operation for the chain. -/
-theorem IsStageNumbers.isStageSetting {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
-    {hG : G.LieInput} {eMc : ℕ} {c : ℝ} {C : CubeSystem} {𝔫 : StageNumbers C G}
-    {P : ROperationParams} {n : ℕ} (h : K.IsStageNumbers hr hG eMc c 𝔫 P n) :
-    K.IsStageSetting hr hG eMc c 𝔫 P n where
-  minimiserSetting := h.minimiserSetting
-  usesMeanTransports := h.usesMeanTransports
-  κs_pos := h.κs_pos
-  κs_le := h.κs_le
-  two_mul_aStar_le := h.two_mul_aStar_le
-  δ'_le := h.δ'_le
 
 /-- **The joint choice of the numbers of the chain** (Core, `prop:chain-real`, `sec:constants`), for
 a connected `G` and `L ≥ 3`.  There are a range `R₁`, numbers `Kc` of `lem:critical-expansion`, for

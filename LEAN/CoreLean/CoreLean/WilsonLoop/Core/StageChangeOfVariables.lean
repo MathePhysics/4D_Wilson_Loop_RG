@@ -35,8 +35,9 @@ Part (iii) follows from it.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageFieldConstant`: `c` is a number for which
   `eq:preparatory-field` holds if `2 a_⋆ ≤ c` and `δ'_j ≤ c`.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageConstant`: `c` is a number for (i) and (ii).
-* `CoreLean.WilsonLoop.MinimiserConstants.IsStageNumbers`: the hypotheses of the lemma on the
-  numbers of the operation, at all its stages.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsStageSetting`: the hypotheses of (i) and of
+  `eq:preparatory-field` on the numbers of the operation, at all its stages.
+* `CoreLean.WilsonLoop.MinimiserConstants.IsStageNumbers`: those of the whole lemma.
 
 ## Main statements
 
@@ -473,11 +474,12 @@ theorem exists_isStageConstant [ConnectedSpace G.carrier] :
   exact ⟨min c₁ c₂, lt_min h₁ h₂, hc₁.mono (min_le_left _ _), hc₂.mono (min_le_right _ _)⟩
 
 variable (K hr hG) in
-/-- **The hypotheses of `lem:stage-coordinates` on the numbers** of the operation `𝐑` of the order
-`n` (Core), at all its stages `j = h + m < n`, for a number `c` (`IsStageConstant`): the setting of
-`thm:minimiser` with the mean transports, `0 < κ_s ≤ 1/4`, `2 a_⋆ ≤ c`, and `δ'_j ≤ c`,
-`δ'_j ≤ a_8/(5π)`, `g_j > 0` at the stages. -/
-structure IsStageNumbers (eMc : ℕ) (c : ℝ) {C : CubeSystem} (𝔫 : StageNumbers C G)
+/-- **The hypotheses of `lem:stage-coordinates`(i) and of `eq:preparatory-field` on the numbers** of
+the operation `𝐑` of the order `n` (Core), at all its stages `j = h + m < n`, for a number `c`
+(`IsStageConstant`): the setting of `thm:minimiser` with the mean transports, `0 < κ_s ≤ 1/4`,
+`2 a_⋆ ≤ c`, and `δ'_j ≤ c` at the stages.  `lem:label-data-background` and the chain at the new
+background (`prop:chain-real`) use the numbers in this form. -/
+structure IsStageSetting (eMc : ℕ) (c : ℝ) {C : CubeSystem} (𝔫 : StageNumbers C G)
     (P : ROperationParams) (n : ℕ) : Prop where
   /-- The setting of `thm:minimiser`. -/
   minimiserSetting : 𝔫.MinimiserSetting K hr hG eMc
@@ -491,6 +493,13 @@ structure IsStageNumbers (eMc : ℕ) (c : ℝ) {C : CubeSystem} (𝔫 : StageNum
   two_mul_aStar_le : 2 * P.aStar ≤ c
   /-- `δ'_j ≤ c` at every stage. -/
   δ'_le : ∀ {m : ℕ}, P.oldOrder n + m < n → P.δ' (P.oldOrder n + m) ≤ c
+
+variable (K hr hG) in
+/-- **The hypotheses of `lem:stage-coordinates` on the numbers** of the operation `𝐑` of the order
+`n` (Core), at all its stages `j = h + m < n`, for a number `c` (`IsStageConstant`): those of
+`IsStageSetting`, and `δ'_j ≤ a_8/(5π)`, `g_j > 0` at the stages. -/
+structure IsStageNumbers (eMc : ℕ) (c : ℝ) {C : CubeSystem} (𝔫 : StageNumbers C G)
+    (P : ROperationParams) (n : ℕ) : Prop extends K.IsStageSetting hr hG eMc c 𝔫 P n where
   /-- `δ'_j ≤ a_8/(5π)` at every stage, with the radius `a_8` of the tests. -/
   δ'_le_radius : ∀ {m : ℕ}, P.oldOrder n + m < n →
     P.δ' (P.oldOrder n + m) ≤ fluctCoordRadius 𝔫.cubeTest.r C.L / (5 * Real.pi)
