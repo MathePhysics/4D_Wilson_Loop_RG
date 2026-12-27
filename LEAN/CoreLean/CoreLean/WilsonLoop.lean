@@ -332,6 +332,7 @@ public import CoreLean.WilsonLoop.Core.ChainLink
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
 public import CoreLean.WilsonLoop.Core.ChainNewBase
+public import CoreLean.WilsonLoop.Core.ChainNewRegularData
 public import CoreLean.WilsonLoop.Core.ChainNumbers
 public import CoreLean.WilsonLoop.Core.ChainOldActionAnalytic
 public import CoreLean.WilsonLoop.Core.ChainOldActionCoupling
@@ -344,6 +345,7 @@ public import CoreLean.WilsonLoop.Core.ChainRate
 public import CoreLean.WilsonLoop.Core.ChainReal
 public import CoreLean.WilsonLoop.Core.ChainRealThird
 public import CoreLean.WilsonLoop.Core.ChainReferenceStencil
+public import CoreLean.WilsonLoop.Core.ChainRegular
 public import CoreLean.WilsonLoop.Core.ChainRegularGauge
 public import CoreLean.WilsonLoop.Core.ChainRegularLevel
 public import CoreLean.WilsonLoop.Core.ChainRegularPairs

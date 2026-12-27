@@ -73,6 +73,14 @@ structure IsNearBoxFields (ℓ : Label C n) (P : OperationParams)
   bondDeviation_reference_le : ∀ b ∈ C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P 𝒳),
     bondDeviation (W₀ n) VΛ b ≤ ENNReal.ofReal δ
 
+/-- The bounds of the fields of the boxes hold with every larger number. -/
+theorem IsNearBoxFields.mono {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+    {W₀ : Data G C.toScales} {VΛ : GField G (C.cellNum n)} {δ δ' : ℝ}
+    (h : ℓ.IsNearBoxFields P 𝒳 W₀ VΛ δ) (hδ : δ ≤ δ') : ℓ.IsNearBoxFields P 𝒳 W₀ VΛ δ' where
+  norm_background_sub_one_le b hb := (h.norm_background_sub_one_le b hb).trans hδ
+  bondDeviation_reference_le b hb :=
+    (h.bondDeviation_reference_le b hb).trans (ENNReal.ofReal_le_ofReal hδ)
+
 /-- **A bond of `T^{(i)}`, `i ≤ n`, with both ends in `Λ_𝒳` has both ends in one box**: a bond with
 an end in `Λ_X` lies in `X`, and distinct components are disjoint. -/
 theorem AreSmallOld.exists_mem_bondsWithin_treatedBox {P : OperationParams}
