@@ -811,6 +811,8 @@ theorem coreAttachments : True := by
   -- the decay of the functions with parameters, summed (prop:parameter-field(v), (vii))
   have _ := @DomainSeq.yNorm_paramCubeField_le
   have _ := @DomainSeq.yNorm_paramCubeSourceField_le
+  -- the hypotheses of `wilsonPartOf_congr` hold together at the trivial pair (lem:wilson-part)
+  have _ := @Label.AreSmallOld.exists_isBodyDefined_areBodyFrames
   trivial
 
 end CoreLean.WilsonLoop

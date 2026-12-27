@@ -20,8 +20,9 @@ frames, and at small data.  This file shows that such objects exist.
   sizes as in the Core.
 * `Label.AreSmallOld.exists_areBodyFrames`: the pairs of the second and the third field have frames.
 * `DomainSeq.isCubeFieldDefined_one`, `DomainSeq.isSmallCubeData_zero`,
-  `DomainSeq.isSmallCubeSource_zero`: the conditions on one field hold at the trivial pair, for the
-  parameters `0` and the data `0`.
+  `DomainSeq.isSmallCubeSource_zero`: the conditions on one field hold at the trivial pair and the
+  data `0`.  The conditions on the three fields of a body hold together there
+  (`Label.AreSmallOld.isBodyDefined_one` in `Core/ChainFieldsTrivial.lean`).
 * `Label.AreSmallOld.AgreeOnBody.refl`.
 
 ## Implementation notes
@@ -30,8 +31,10 @@ frames, and at small data.  This file shows that such objects exist.
   `M_w = L^w` of the walks, above a cutoff which depends on `L` and `G` only; then `M_c`; then `κ`
   and `M`; then the size `γ` of the second entries in the local domains, which is the caller's.
 * **The frames** of `Label.AreSmallOld.exists_areBodyFrames` are not those of the Core.  Their
-  second entry is all in `p`, and is not small as `lem:frame-admissible` and `lem:glued-admissible`
-  ask; this is a condition of `Label.AreSmallOld.IsBodyDefined`.
+  second entry is all in `p`, and need not be small as `lem:frame-admissible` and
+  `lem:glued-admissible` ask, which is a condition of `Label.AreSmallOld.IsBodyDefined`.  At the
+  trivial pair it is `0`, and there both conditions hold
+  (`Label.AreSmallOld.exists_isBodyDefined_areBodyFrames` in `Core/ChainFieldsTrivial.lean`).
 
 ## References
 
@@ -124,11 +127,13 @@ variable [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {C : CubeSystem} {e R n
   {E : ParameterFamilies D.toSeqDom hG C.eM n κ} (A₀ B : Finset (C.pi n hn).Idx)
   (F : PairFrame N C.size)
 
-/-- **The conditions on the parameters and the frame hold at the trivial pair** and the parameters
-`0` (Core `prop:parameter-field`), for families with positive radii. -/
-theorem isCubeFieldDefined_one (hc : 0 < E.ccube) (hE : 0 < E.cE) (hγ : 0 < E.γ) :
-    D.IsCubeFieldDefined E A₀ 0 (.ofPair 1 0) B where
-  parameters := ⟨fun _ _ _ ↦ rfl, fun _ _ ↦ by simpa using Real.exp_pos κ⟩
+/-- **The conditions on the parameters and the frame hold at the trivial pair** (Core
+`prop:parameter-field`), for all parameters which live on the cubes of `B`, such as `0`, and for
+families with positive radii. -/
+theorem isCubeFieldDefined_one {s : (C.pi n hn).Idx → ℂ}
+    (hs : CubeSystem.IsCubeParameters κ A₀ B s) (hc : 0 < E.ccube) (hE : 0 < E.cE)
+    (hγ : 0 < E.γ) : D.IsCubeFieldDefined E A₀ s (.ofPair 1 0) B where
+  parameters := hs
   K_mem _ _ _ := (G.lieCSubmodule hG).zero_mem
   ψ_mem _ := (G.lieCSubmodule hG).zero_mem
   p_mem _ _ := (G.lieCSubmodule hG).zero_mem
@@ -166,6 +171,15 @@ theorem isSmallCubeData_zero (ha : 0 ≤ a) (hc : 0 ≤ E.c₁₂) :
   rw [gaugeRow_zero]
   exact ⟨fun _ ↦ (G.lieCSubmodule hG).zero_mem,
     (mul_nonpos_of_nonneg_of_nonpos (by positivity) (layerNorm_zero_le _)).trans hc⟩
+
+/-- **The field of the data `0` vanishes** (Core `prop:parameter-field`), in every frame and for all
+parameters: the value at the data `0` is subtracted. -/
+theorem paramCubeField_zero : D.paramCubeField E A₀ s F 0 = 0 := by
+  rw [paramCubeField, ParameterFamilies.framedField, gaugeRow_zero, ParameterFamilies.field,
+    sub_self]
+  refine (congrArg _ ?_).trans (map_zero (Form1.castₗ D.size_eq_N0.symm))
+  funext μ x
+  simp [AdF1, Ad]
 
 /-- **The data `0` and the source `0` are small** (Core `prop:parameter-field`(vii)), in every
 frame. -/
