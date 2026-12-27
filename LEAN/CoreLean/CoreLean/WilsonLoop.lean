@@ -1434,6 +1434,7 @@ public import CoreLean.WilsonLoop.Core.RegionCells
 public import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
 public import CoreLean.WilsonLoop.Core.RegionsOfCubes
 public import CoreLean.WilsonLoop.Core.RegularAveragesUniform
+public import CoreLean.WilsonLoop.Core.RegularCentre
 public import CoreLean.WilsonLoop.Core.RegularDataBridge
 public import CoreLean.WilsonLoop.Core.RegularDataClosed
 public import CoreLean.WilsonLoop.Core.RegularDataLayers

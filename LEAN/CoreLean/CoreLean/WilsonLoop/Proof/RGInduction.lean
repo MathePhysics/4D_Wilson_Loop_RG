@@ -831,6 +831,9 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- background of the term, with the data of lem:label-data-background (prop:chain-real); this uses
   -- lem:third-link-identity, cor:chain-gauged and thm:minimiser on the supports of the chain
   have _ := @Label.RChoice.ChainHyp.exists_chainConfig_eq
+  -- the centres of the links of the chain (def:chain-pair(ii), prop:chain-real): data near the
+  -- averages of a regular field and their minimal configuration, on a localised sequence
+  have _ := @exists_isCentreFor_localisedSeq
   -- the data of the label in the components are those of the recursion of def:label-data
   have _ := @Label.ChainCentre.HasLabelData.exists_arguments
   -- the members of the chain on a domain (prop:chain-domains), the regular data of the links: the
