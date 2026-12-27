@@ -850,6 +850,9 @@ theorem coreAttachments : True := by
   -- the old region; the proposition, for prop:component-integral-complex, is not stated yet
   have _ := @HasSupportMovedMinimiser.exists_plaqDev_realLabelConfig_le
   have _ := @Label.boxHalfTest_le_half_of_softChi_ne_zero
+  -- prop:wilson-local-complex, Step 1: the comparison at complex data (prop:comparison)
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_isComplexComparisonMove
+  have _ := @IsComplexComparisonMove.bounds_of_le_spacing
   trivial
 
 end CoreLean.WilsonLoop
