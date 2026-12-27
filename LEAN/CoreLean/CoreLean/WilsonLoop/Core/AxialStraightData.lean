@@ -114,14 +114,14 @@ is applied in the proofs of `lem:localised-background`, "the function `B`", and 
 `lem:join-plaquettes`, "The data"): there are numbers `C_s ≥ 1` and `c_s > 0`, depending on `G` and
 `r_G` only, with the following property.  Let `𝔱` be the rule `ax` or the rule `m`
 (`TransportRule.ofRetained`), `D` a sequence of domains, `W` a set of sites, and `U` a field on `W`
-of the constraint set `𝔘_W(α) ∩ 𝔙_W(V)`, `0 ≤ α ≤ c_s`, in the axial gauge of `D`.  Let `R` be a
+of the constraint set `𝔘_W(α) ∩ 𝔙_W(V)`, `0 ≤ α ≤ c_s`, in the axial gauge of `D`.  Let `X` be a
 union of blocks of points of `T^{(j)}` in `W ∩ (Ω_j \ Ω_{j+1})`, and `A` a field of `T^{(j)}` which
-agrees with the datum `V_j` at the bonds with both ends in `R`.  Then for `i ≤ j` and every bond `c`
-of `T^{(i)}` with both ends in `R`, the average `M^i(U)` deviates from `M^i(Q^{s*}_j A)` by at most
+agrees with the datum `V_j` at the bonds with both ends in `X`.  Then for `i ≤ j` and every bond `c`
+of `T^{(i)}` with both ends in `X`, the average `M^i(U)` deviates from `M^i(Q^{s*}_j A)` by at most
 `C_s α` at `c`.
 
-On `R` the plaquettes of `U` are at most `α (a₀/a_j)²`, the chains have the length `j`, so that
-their transports are trivial, and `M^j(U)` is the datum `V_j`, the bonds with both ends in `R`
+On `X` the plaquettes of `U` are at most `α (a₀/a_j)²`, the chains have the length `j`, so that
+their transports are trivial, and `M^j(U)` is the datum `V_j`, the bonds with both ends in `X`
 being bonds of the layer `j`. -/
 theorem exists_bondDeviation_fieldAverage_straightExt_le_of_mem_constraintSet_of_subset
     (hr : G.IsLogRadius r) (hG : G.LieInput) :

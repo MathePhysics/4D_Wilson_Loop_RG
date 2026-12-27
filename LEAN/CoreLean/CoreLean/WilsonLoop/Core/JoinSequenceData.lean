@@ -112,7 +112,7 @@ theorem exists_bondDeviation_averages_joinSeq_le :
         (∀ j (hj : j ≤ S.k), ∀ b ∈ D.layerBonds j hj, b ∈ S.bondsWithin j hj (Y ∩ W) →
           V j b.1 b.2 = V' j b.1 b.2) →
       ∀ ⦃d : ℕ⦄, minimalDepth S eMc M₁ i₀ + S.L ^ i₀ ≤ d →
-        (∀ x ∈ Y, x ∈ siteNbhd Yᶜ d → x ∈ D.Ω i₀ \ D.Ω (i₀ + 1)) →
+        D.CollarIn Y i₀ d →
       ∀ j (hj : j ≤ S.k),
         ∀ b ∈ (D.joinSeq eMc M₁ Y i₀ heMc heMc_le hR hi₀ hK).layerBonds j hj,
         b ∈ S.bondsWithin j hj (Y ∩ W) → b ∉ D.layerBonds j hj →

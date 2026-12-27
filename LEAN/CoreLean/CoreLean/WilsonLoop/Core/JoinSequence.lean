@@ -20,6 +20,7 @@ block size `M_c` and the separation `27` when the points of `𝖸` near its comp
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.DomainSeq.CollarIn`: the Core's hypothesis on the collar of `𝖸`.
 * `CoreLean.WilsonLoop.DomainSeq.joinSeq`: the sequence `Ω^𝖸_i = Ω_i ∩ Ω_{min{i, i₀}}(𝖸)`, with the
   block size `M_c = L^{eMc}` and the separation `27`.
 
@@ -36,8 +37,8 @@ block size `M_c` and the separation `27` when the points of `𝖸` near its comp
 * `CoreLean.WilsonLoop.DomainSeq.mem_joinSeq_Ω_iff_of_distGE`: at the points of `𝖸` deep enough in
   `𝖸` (outside the collar), the domains, hence the layers, are those of the given sequence.
 * `CoreLean.WilsonLoop.DomainSeq.joinCollar_of_forall_notMem`,
-  `CoreLean.WilsonLoop.DomainSeq.joinCollar_of_forall_mem_sdiff`: the hypothesis on the collar
-  follows from that of the Core.
+  `CoreLean.WilsonLoop.DomainSeq.joinCollar_of_collarIn`: the hypothesis on the collar
+  follows from that of the Core (`CoreLean.WilsonLoop.DomainSeq.CollarIn`).
 
 ## Implementation notes
 
@@ -86,31 +87,41 @@ distance greater than `t_{i₀} + 27 M_c a_{i₀}` from `𝖸ᶜ`, where `t_{i�
 abbrev JoinCollar (eMc M₁ : ℕ) (Y : Finset (Site S.size)) (i₀ : ℕ) : Prop :=
   DistGE (minimalDepth S eMc M₁ i₀ + 27 * S.L ^ eMc * S.L ^ i₀ + 1) Yᶜ (Y ∩ D.Ω (i₀ + 1))
 
+/-- **The collar condition of `lem:join-plaquettes`**: the sites of `𝖸` within the distance `d`
+of `𝖸ᶜ` lie in the layer `Ω_{i₀} \ Ω_{i₀+1}`.  For `d = D a_{i₀}` it is the Core's hypothesis on
+the collar `𝖪` of `𝖸`. -/
+def CollarIn (Y : Finset (Site S.size)) (i₀ d : ℕ) : Prop :=
+  ∀ x ∈ Y, x ∈ siteNbhd Yᶜ d → x ∈ D.Ω i₀ \ D.Ω (i₀ + 1)
+
 variable {D} {eMc M₁ : ℕ} {Y : Finset (Site S.size)} {i₀ : ℕ}
+
+/-- The collar condition for a width implies it for every smaller width. -/
+theorem CollarIn.mono {d d' : ℕ} (h : D.CollarIn Y i₀ d) (hd : d' ≤ d) : D.CollarIn Y i₀ d' :=
+  fun x hx hx' ↦ h x hx (siteNbhd_mono Subset.rfl hd hx')
 
 /-- **The collar hypothesis from that of the Core** (`lem:join-plaquettes`: "the set `𝖪` of the
 points of `𝖸` at an `ℓ^∞`-distance of at most `D a_{i₀}` from the complement of `𝖸` lies in
-`Ω_{i₀} \ Ω_{i₀+1}`"), for a distance `d ≥ t_{i₀} + 27 M_c a_{i₀}` in the units `a₀`
-(for `M₁ ≤ M_c` and `L ≥ 11`, `d ≥ 31 M_c a_{i₀}` suffices, `joinCollar_of_forall_mem_sdiff`).  The
-points of `𝖸` at a distance of at most `d` from `𝖸ᶜ` are those which are not at the distance
-`d + 1` (`DistGE`). -/
+`Ω_{i₀} \ Ω_{i₀+1}`"), of which it uses only `𝖪 ∩ Ω_{i₀+1} = ∅`, for a width
+`d ≥ t_{i₀} + 27 M_c a_{i₀} + 1` in the units `a₀` (for `M₁ ≤ M_c` and `L ≥ 11`,
+`d ≥ 31 M_c a_{i₀} + 1` suffices, `joinCollar_of_collarIn`). -/
 theorem joinCollar_of_forall_notMem {d : ℕ}
-    (hd : minimalDepth S eMc M₁ i₀ + 27 * S.L ^ eMc * S.L ^ i₀ ≤ d)
-    (h : ∀ x ∈ Y, ¬DistGE (d + 1) Yᶜ {x} → x ∉ D.Ω (i₀ + 1)) : D.JoinCollar eMc M₁ Y i₀ := by
+    (hd : minimalDepth S eMc M₁ i₀ + 27 * S.L ^ eMc * S.L ^ i₀ + 1 ≤ d)
+    (h : ∀ x ∈ Y, x ∈ siteNbhd Yᶜ d → x ∉ D.Ω (i₀ + 1)) : D.JoinCollar eMc M₁ Y i₀ := by
   intro u hu x hx
   obtain ⟨hxY, hxΩ⟩ := mem_inter.1 hx
   by_contra hlt
-  exact h x hxY (fun hx' ↦ by have := hx' u hu x (mem_singleton_self x); omega) hxΩ
+  exact h x hxY (mem_siteNbhd.2 ⟨u, hu, by rw [dinf_comm]; omega⟩) hxΩ
 
-/-- **The collar hypothesis from that of the Core, literally** (`lem:join-plaquettes`): for
-`M₁ ≤ M_c` and `L ≥ 11`, if the points of `𝖸` within `D a_{i₀}` of `𝖸ᶜ`, `D ≥ 31 M_c`, lie in
-`Ω_{i₀} \ Ω_{i₀+1}`, then `JoinCollar` holds: `t_{i₀} + 27 M_c a_{i₀} ≤ 31 M_c a_{i₀}`
-(`minimalDepth_le_four_mul`).  The Core asks `D ≥ 31 M_c + 2`. -/
-theorem joinCollar_of_forall_mem_sdiff (hL : 11 ≤ S.L) (hM₁ : M₁ ≤ S.L ^ eMc) {Dc : ℕ}
-    (hDc : 31 * S.L ^ eMc ≤ Dc)
-    (h : ∀ x ∈ Y, ¬DistGE (Dc * S.L ^ i₀ + 1) Yᶜ {x} → x ∈ D.Ω i₀ \ D.Ω (i₀ + 1)) :
+/-- **The collar hypothesis from that of the Core** (`lem:join-plaquettes`): for `M₁ ≤ M_c` and
+`L ≥ 11`, if the sites of `𝖸` within `D_c a_{i₀} + 1` of `𝖸ᶜ`, `D_c ≥ 31 M_c`, lie in
+`Ω_{i₀} \ Ω_{i₀+1}` (`CollarIn`), then `JoinCollar` holds: `t_{i₀} + 27 M_c a_{i₀} ≤ 31 M_c a_{i₀}`
+(`minimalDepth_le_four_mul`).  The hypothesis is on the sites whose cells lie within `D_c a_{i₀}`
+of `𝖸ᶜ`; the Core's, on the points within `D a_{i₀}`, implies it for `D_c = ⌊D⌋ - 1`, so
+`D ≥ 31 M_c + 1` suffices, where the Core asks `D ≥ 31 M_c + 2`. -/
+theorem joinCollar_of_collarIn (hL : 11 ≤ S.L) (hM₁ : M₁ ≤ S.L ^ eMc) {Dc : ℕ}
+    (hDc : 31 * S.L ^ eMc ≤ Dc) (h : D.CollarIn Y i₀ (Dc * S.L ^ i₀ + 1)) :
     D.JoinCollar eMc M₁ Y i₀ := by
-  refine joinCollar_of_forall_notMem (d := Dc * S.L ^ i₀) ?_ fun x hx h' ↦
+  refine joinCollar_of_forall_notMem (d := Dc * S.L ^ i₀ + 1) ?_ fun x hx h' ↦
     (mem_sdiff.1 (h x hx h')).2
   have := minimalDepth_le_four_mul hL hM₁ i₀
   have := Nat.mul_le_mul_right (S.L ^ i₀) hDc
@@ -208,7 +219,7 @@ sequence with the block size `M = L^e ≥ M_c` and `27 M_c ≤ R M`, when `1 ≤
 within `D a_{i₀}` of `𝖸ᶜ`, `D ≥ 31 M_c + 2`) lies in `Ω_{i₀} \ Ω_{i₀+1}`: the sequence uses only
 `𝖪 ∩ Ω_{i₀+1} = ∅`, and for a collar of the width `t_{i₀} + 27 M_c a_{i₀}`, at most
 `31 M_c a_{i₀}` for `M₁ ≤ M_c` and `L ≥ 11`.
-`joinCollar_of_forall_notMem` derives it from the Core's form. -/
+`joinCollar_of_forall_notMem` and `joinCollar_of_collarIn` derive it from the Core's form. -/
 def joinSeq (heMc : eMc ≤ S.mT) (heMc_le : eMc ≤ e) (hR : 27 * S.L ^ eMc ≤ R * S.L ^ e)
     (hi₀ : 1 ≤ i₀) (hK : D.JoinCollar eMc M₁ Y i₀) : DomainSeq S eMc heMc 27 where
   Ω i := D.Ω i ∩ minimalDomain S eMc M₁ Y (min i i₀)

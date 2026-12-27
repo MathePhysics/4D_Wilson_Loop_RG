@@ -67,13 +67,11 @@ theorem layerBonds_minimalSeq_subset_collarBonds (hM₁ : M₁ ≤ S.L ^ eMc) {j
   intro b hb
   set D := minimalSeq S eMc M₁ X heMc n hn
   have hlt : j < n := lt_of_le_of_ne (DomainSeq.le_of_mem_layerBonds minimalSeq_Ω_succ hb) hjn
-  have hw : (S.cells j hj).centre b.2 ∉ D.Ω n :=
-    fun h ↦ (D.mem_layerBonds.1 hb).2.1 (D.Ω_anti hlt h)
-  obtain ⟨y, hy, hyw⟩ := exists_dinf_le_of_not_distGE fun h ↦
-    hw (subset_minimalSeq_Ω_of_distGE le_rfl h (mem_singleton_self _))
-  refine DomainSeq.mem_collarBonds.2 ⟨hb, Scales.mem_bondsMeeting.2 (.inl ?_)⟩
-  rw [dinf_comm] at hyw
-  exact mem_siteNbhd.2 ⟨y, hy, hyw.trans (minimalDepth_le_twenty_mul hM₁ n)⟩
+  have hw : (S.cells j hj).centre b.2 ∉ minimalDomain S eMc M₁ X n := by
+    rw [← minimalSeq_Ω_of_le (heMc := heMc) (hn := hn) le_rfl]
+    exact fun h ↦ (D.mem_layerBonds.1 hb).2.1 (D.Ω_anti hlt h)
+  exact DomainSeq.mem_collarBonds.2 ⟨hb, Scales.mem_bondsMeeting.2 (.inl (siteNbhd_mono Subset.rfl
+    (minimalDepth_le_twenty_mul hM₁ n) (mem_siteNbhd_of_notMem_minimalDomain (by omega) hw)))⟩
 
 end WilsonLoop
 

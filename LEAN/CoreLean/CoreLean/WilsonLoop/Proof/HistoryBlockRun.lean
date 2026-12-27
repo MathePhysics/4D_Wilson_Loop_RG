@@ -200,7 +200,7 @@ theorem MinimiserConstants.eventually_exists_blockLayerIncrement [ConnectedSpace
   have _ := @DomainSeq.layers_add_collar_le_siteDist
   -- the sequence `Ω^𝖸_i = Ω_i ∩ Ω_{min{i, n}}(𝖸)` on which the two backgrounds are compared
   have _ := @DomainSeq.joinSeq
-  have _ := @DomainSeq.joinCollar_of_forall_mem_sdiff
+  have _ := @DomainSeq.joinCollar_of_collarIn
   -- its domains lie in those of both given sequences, and `𝖸 ∩ W` is a support of it
   have _ := @DomainSeq.joinSeq_Ω_subset_of_inter_eq
   have _ := @DomainSeq.Support.joinInter

@@ -1,8 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
+public import CoreLean.WilsonLoop.Core.OuterLayerBonds
 public import CoreLean.WilsonLoop.Core.StepRegions
-public import CoreLean.WilsonLoop.Lattice.RootedForest
 
 /-!
 # The distances of the regions of a step — the remark after `def:step-regions`
@@ -18,15 +17,14 @@ with two margins:
 
 This file states both for the label formed by the step, in the form of `DistGE` and in the form
 of the sites within a given radius, and the general facts on distances which the arguments with
-them use: the distance of a neighbourhood of a set (`siteNbhd`), the ends of the bonds of
-`T^{(j)}` which meet a set, and the cells of `T^{(m)}` against the cubes of the grids of a step.
+them use: the distance of a neighbourhood of a set (`siteNbhd`) and the cells of `T^{(m)}`
+against the cubes of the grids of a step.  The ends of the bonds of `T^{(j)}` which meet a set
+(`Scales.centre_mem_siteNbhd_of_mem_bondsMeeting`) are in `Core/OuterLayerBonds.lean`.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.DistGE.siteNbhd`: the `d`-neighbourhood of `A` is at the distance `D` from
   a set at the distance `D + d` from `A`.
-* `CoreLean.WilsonLoop.Scales.centre_mem_siteNbhd_of_mem_bondsMeeting`: the ends of a bond of
-  `T^{(j)}` with an end in a set lie within `a_j` of it.
 * `CoreLean.WilsonLoop.CubeSystem.pow_le_r_side`, `CubeSystem.pow_le_m_side`: `a_m` is at most the
   sides of the cubes of `𝗋_j` and `𝗆_j` for `m ≤ j`.
 * `CoreLean.WilsonLoop.Label.distGE_D₂_Z`: the region `D₂` of a step, where the gauge is fixed, is
@@ -40,10 +38,9 @@ them use: the distance of a neighbourhood of a set (`siteNbhd`), the ends of the
 
 * Distances are `ℓ^∞`-distances on the torus of the fine sites, in units of `a₀ = 1`; the side of
   the cubes of `𝗋_{n+1}` is `M R_{n+1} L^{n+1}` (`CubeSystem.r_side`).
-* `DistGE.siteNbhd`, `Scales.centre_mem_siteNbhd_of_mem_bondsMeeting` and the bounds
-  `CubeSystem.pow_le_r_side`, `CubeSystem.pow_le_m_side` belong next to their definitions
-  (`Core/SiteNeighbourhood.lean`, `Core/MinimalSequence.lean`, `Core/Scales.lean`); they are here
-  to spare the many dependents of those files a rebuild.
+* `DistGE.siteNbhd` and the bounds `CubeSystem.pow_le_r_side`, `CubeSystem.pow_le_m_side`
+  belong next to their definitions (`Core/SiteNeighbourhood.lean`, `Core/Scales.lean`); they are
+  here to spare the many dependents of those files a rebuild.
 
 ## References
 
@@ -79,33 +76,6 @@ theorem DistGE.siteNbhd (h : DistGE (D + d) A B) : DistGE D (siteNbhd A d) B := 
   omega
 
 end Dist
-
-/-! ### The ends of the bonds which meet a set -/
-
-namespace Scales
-
-variable {S : Scales}
-
-/-- **The ends of a bond of `T^{(j)}` with an end in a set lie within `a_j` of the set**: the two
-ends of a bond are the centres of neighbouring cells of `T^{(j)}`, at the `ℓ^∞`-distance at most
-`a_j = L^j` (`CubeGrid.dinf_centre_add_unit_le`).  Its home is next to `Scales.bondsMeeting`
-(`Core/MinimalSequence.lean`); it is here to spare the dependents of that file a rebuild. -/
-theorem centre_mem_siteNbhd_of_mem_bondsMeeting {j : ℕ} {hj : j ≤ S.k}
-    {Ω : Finset (Site S.size)} {b : Fin 4 × Site (S.cellNum j)} (hb : b ∈ S.bondsMeeting j hj Ω)
-    {y : Site (S.cellNum j)} (hy : y ∈ bondEnds b) :
-    (S.cells j hj).centre y ∈ siteNbhd Ω (S.L ^ j) := by
-  have hu := (S.cells j hj).dinf_centre_add_unit_le b.2 b.1
-  rw [bondEnds, Sym2.mem_iff] at hy
-  rw [mem_siteNbhd]
-  rcases mem_bondsMeeting.1 hb with h | h
-  · rcases hy with rfl | rfl
-    · exact ⟨_, h, (dinf_self _).le.trans (Nat.zero_le _)⟩
-    · exact ⟨_, h, by rw [dinf_comm]; exact hu⟩
-  · rcases hy with rfl | rfl
-    · exact ⟨_, h, hu⟩
-    · exact ⟨_, h, (dinf_self _).le.trans (Nat.zero_le _)⟩
-
-end Scales
 
 /-! ### The cells against the cubes of a step -/
 

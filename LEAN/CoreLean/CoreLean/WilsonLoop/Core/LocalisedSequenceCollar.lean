@@ -3,8 +3,8 @@ module
 public import CoreLean.WilsonLoop.Core.DeterminingSet
 public import CoreLean.WilsonLoop.Core.LocalisedSequence
 public import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
+public import CoreLean.WilsonLoop.Core.OuterLayerBonds
 public import CoreLean.WilsonLoop.Core.SmallerSupport
-public import CoreLean.WilsonLoop.Core.StepRegionDistance
 
 /-!
 # The collar of a localised sequence
@@ -71,38 +71,20 @@ theorem layerBonds_localisedSeq_sdiff_subset (hM₁ : M₁ ≤ S.L ^ eMc) (hD : 
     (D.localisedSeq eMc M₁ X heMc heMc_le hR p hp).layerBonds i hi \ D.layerBonds i hi ⊆
       S.bondsMeeting i hi (siteNbhd Xᶜ (20 * S.L ^ eMc * S.L ^ p)) := by
   intro b hb
-  rw [mem_sdiff, mem_layerBonds, mem_layerBonds] at hb
-  obtain ⟨⟨hΩ, h₁, h₂⟩, hD'⟩ := hb
-  -- an end of the bond in `Ω_{i+1}`
-  have hend : (S.cells i hi).centre b.2 ∈ D.Ω (i + 1) ∨
-      (S.cells i hi).centre (b.2 + unit _ b.1) ∈ D.Ω (i + 1) := by
-    by_contra hne
-    rw [not_or] at hne
-    exact hD' ⟨hΩ.imp (fun h ↦ localisedSeq_Ω_subset i h) fun h ↦ localisedSeq_Ω_subset i h,
-      hne.1, hne.2⟩
-  -- an end in `Ω_{i+1}` outside `Ω_{i+1} ∩ Ω_{i+1}(X)` is near the complement of `X`
-  have key : ∀ x ∈ D.Ω (i + 1),
-      x ∉ (D.localisedSeq eMc M₁ X heMc heMc_le hR p hp).Ω (i + 1) →
-      x ∈ siteNbhd Xᶜ (20 * S.L ^ eMc * S.L ^ p) := by
-    intro x hx hx'
-    have hip : i + 1 ≤ p := by
-      by_contra hlt
-      exact notMem_empty x (hD ▸ D.Ω_anti (by omega) hx)
-    rw [localisedSeq_Ω_of_le hip, mem_inter, not_and] at hx'
-    have hdist : ¬ DistGE (minimalDepth S eMc M₁ (i + 1)) Xᶜ {x} := fun h ↦
-      hx' hx (mem_minimalDomain_of_distGE (by omega) h)
-    simp only [DistGE, mem_singleton, forall_eq, not_forall] at hdist
-    obtain ⟨y, hy, hyx⟩ := hdist
-    refine mem_siteNbhd.2 ⟨y, hy, ?_⟩
-    have hdepth := minimalDepth_le_twenty_mul (S := S) (eMc := eMc) hM₁ (i + 1)
-    have hle : 20 * S.L ^ eMc * S.L ^ (i + 1) ≤ 20 * S.L ^ eMc * S.L ^ p :=
-      Nat.mul_le_mul_left _ (Nat.pow_le_pow_right S.L_pos hip)
-    rw [dinf_comm]
-    omega
+  rw [mem_sdiff] at hb
+  -- an end in `Ω_{i+1}` outside `Ω_{i+1} ∩ Ω_{i+1}(X)`, near the complement of `X`
+  obtain ⟨y, hy, hyΩ, hy'⟩ :=
+    exists_end_mem_sdiff_of_notMem_layerBonds (fun _ h ↦ localisedSeq_Ω_subset i h) hb.1 hb.2
+  have hip : i + 1 ≤ p := by
+    by_contra hlt
+    exact notMem_empty _ (hD ▸ D.Ω_anti (by omega) hyΩ)
+  rw [localisedSeq_Ω_of_le hip, mem_inter, not_and] at hy'
+  have hyX := siteNbhd_mono Subset.rfl ((minimalDepth_le_twenty_mul hM₁ (i + 1)).trans
+    (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right S.L_pos hip)))
+    (mem_siteNbhd_of_notMem_minimalDomain (by omega) (hy' hyΩ))
   rw [Scales.mem_bondsMeeting]
-  rcases hend with h | h
-  · exact .inl (key _ h h₁)
-  · exact .inr (key _ h h₂)
+  rcases hy with rfl | rfl
+  exacts [.inl hyX, .inr hyX]
 
 end Localised
 
