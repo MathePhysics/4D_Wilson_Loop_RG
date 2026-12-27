@@ -272,7 +272,8 @@ theorem isMinimal_restrict_chainOuter (H : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁
     HU.two_mul_L_le H.hasCollar_chainNewSupport H.hasCollar_chainOuterInter hYW₁
     HU.containsLayerBlocks H.ε₁_pos.le H.ε₁_le_a₁v H.isRegularData_box
     (H.isRegularData_outer.mono_set (inter_subset_inter subset_rfl ℓ.support_subset_supportPlus))
-    (H.isMinimal_chainBoxMember HUn) (restrict_mem_fieldsWithData_averages 𝔟.hr _ _ X)
+    (H.isMinimal_chainBoxMember HUn) (hρ.restrict_mem_fieldsWithData_chainOuterAverages 𝔟 hL
+      (inter_subset_inter subset_rfl ℓ.support_subset_supportPlus) HU.containsLayerBlocks)
 
 /-- **`𝖵^c` is regular on `𝒴 ∩ W` for the outer part** (Core, (H1) of `prop:chain-identities`):
 `𝖵^c` is regular with `ε₁` on `W⁺` for the cut sequence (H1), and the domains of the outer part
