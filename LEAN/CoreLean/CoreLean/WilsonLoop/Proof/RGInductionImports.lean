@@ -59,6 +59,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataReal
 public import CoreLean.WilsonLoop.Core.LabelDataOrders
 public import CoreLean.WilsonLoop.Core.LabelDataOrdersAction
 public import CoreLean.WilsonLoop.Core.LabelDataOrdersGaugeFixing
+public import CoreLean.WilsonLoop.Core.LabelDataOrdersJacobian
 public import CoreLean.WilsonLoop.Core.LabelNumbers
 public import CoreLean.WilsonLoop.Core.LandauFamilyGauge
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
