@@ -23,15 +23,18 @@ clause `eq:cross-bound` is stated for the groups of the cross species made at ea
   the growth factors of the class (`DressedLoopBounds.crossGrowth`) for `2^{k-j+1}`; and
   `DressedLoopForm.IsDressed.summable_and_tsum_cross_le_of_noLargeFields`: without these factors
   on the term without large-field regions.
-* `DressedLoopForm.IsDressed.tsum_cross_le_crossTotal`: **[WL] `lem:cross-total`**, for bounds
-  `A^×_j` of the form of `eq:cross-bound`.
+* `DressedLoopBounds.sum_crossGrowth_mul_crossBound_le`: the sum over the steps,
+  `Σ_{j ≤ k} 2^{K'-j+1} A^×_j ≤ A^×(𝒞)`, for bounds `A^×_j` of the form of `eq:cross-bound`.
+* `DressedLoopForm.IsDressed.tsum_cross_le_of_crossBound_le`: **[WL] `lem:cross-total`**, for
+  such bounds.
 
 ## Implementation notes
 
 * The numbers `A^×_j` of the class are data (`DressedLoopBounds.crossBound`); the run forms them
   from the parameters of the steps (`ParameterConstants.TubeSetting.runBounds`).  The lemma is
   stated for bounds with `A^×_j ≤ P L^{K'-j} (α_j e^{-c₁ x L^{K'-j}} + α'_j e^{-c₂ x L^{K'-j}})`,
-  `0 ≤ α_j ≤ ᾱ`, `0 ≤ α'_j ≤ ᾱ'`: in [WL], `P = P_{K'}(𝒞)`, `x = d_×`, `α_j = C_cr 𝔞_j`,
+  `0 ≤ α_j ≤ ᾱ`, `0 ≤ α'_j ≤ ᾱ'` at the steps `1 ≤ j ≤ k`: in [WL], `P = P_{K'}(𝒞)`, `x = d_×`,
+  `α_j = C_cr 𝔞_j`,
   `c₁ = ν_×/M`, `α'_j = 𝟏_𝐑(j) C^𝐑_cr 𝔢̄(g_j)`, `c₂ = ν/(2 u_⋆ M)`, and the conditions
   `c₁ x ≥ 1`, `c₂ x ≥ 1` hold for `γ_q` small.
 * [WL] sums `eq:cross-bound` with the weights `e^{θ(W) + λ_k(W) ν σ(W)}`; the lemma drops the
@@ -57,6 +60,46 @@ variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {Λ : ℝ}
 
 variable {k : ℕ} {t : CoreTerm C G k} {κ : Type*} [DecidableEq κ] [Fintype κ] {d : κ → ℕ}
   {π : ∀ c, UnitaryRep G (d c)} {γ : κ → List (Bond C.size)}
+
+/-- **The sum of the bounds of the cross species over the steps** ([WL], the proof of
+`lem:cross-total`: "the left side is at most `Σ_{j ≤ K'} 2^{K'-j+1} A^×_j`", then
+`eq:doubling-sum`).  Let `k ≤ K'`, and let the bounds of the cross species made at the steps
+`1 ≤ j ≤ k` satisfy
+`A^×_j ≤ P L^{K'-j} (α_j e^{-c₁ x L^{K'-j}} + α'_j e^{-c₂ x L^{K'-j}})` with `0 ≤ α_j ≤ ᾱ`,
+`0 ≤ α'_j ≤ ᾱ'`, `ᾱ, ᾱ', P ≥ 0`, `x > 0`, `c₁ x ≥ 1`, `c₂ x ≥ 1` and a real number `L ≥ 3`.
+Then, for growth factors `0 ≤ G_j ≤ 2^{K'-j+1}`,
+
+`Σ_{1 ≤ j ≤ k} G_j A^×_j ≤ P (10 ᾱ e^{-c₁ x} + 10 ᾱ' e^{-c₂ x})`. -/
+theorem DressedLoopBounds.sum_crossGrowth_mul_crossBound_le (b : DressedLoopBounds) {k K' : ℕ}
+    (hk : k ≤ K') {L x c₁ c₂ P abar abar' : ℝ} (hx : 0 < x) (hL : 3 ≤ L) (hc₁ : 1 ≤ c₁ * x)
+    (hc₂ : 1 ≤ c₂ * x) (hP : 0 ≤ P) (habar : 0 ≤ abar) (habar' : 0 ≤ abar') {α α' : ℕ → ℝ}
+    (hα0 : ∀ j ∈ Icc 1 k, 0 ≤ α j) (hα : ∀ j ∈ Icc 1 k, α j ≤ abar)
+    (hα'0 : ∀ j ∈ Icc 1 k, 0 ≤ α' j) (hα' : ∀ j ∈ Icc 1 k, α' j ≤ abar')
+    {g : ℕ → ℝ} (hg0 : ∀ j ∈ Icc 1 k, 0 ≤ g j) (hg : ∀ j ∈ Icc 1 k, g j ≤ 2 ^ (K' - j + 1))
+    (hb : ∀ j ∈ Icc 1 k, b.crossBound j ≤
+      P * L ^ (K' - j) * (α j * Real.exp (-(c₁ * (x * L ^ (K' - j))))) +
+        P * L ^ (K' - j) * (α' j * Real.exp (-(c₂ * (x * L ^ (K' - j)))))) :
+    ∑ j ∈ Icc 1 k, g j * b.crossBound j ≤
+      P * (10 * abar * Real.exp (-(c₁ * x)) + 10 * abar' * Real.exp (-(c₂ * x))) := by
+  have hjK : ∀ j ∈ Icc 1 k, j ≤ K' := fun j hj ↦ (mem_Icc.1 hj).2.trans hk
+  have hL0 : (0 : ℝ) ≤ L := by linarith
+  have h1 := sum_two_pow_mul_scale_exp_le hx hL hc₁ hP habar hjK hα
+  have h2 := sum_two_pow_mul_scale_exp_le hx hL hc₂ hP habar' hjK hα'
+  calc ∑ j ∈ Icc 1 k, g j * b.crossBound j
+      ≤ ∑ j ∈ Icc 1 k, (2 ^ (K' - j + 1) *
+            (P * L ^ (K' - j) * (α j * Real.exp (-(c₁ * (x * L ^ (K' - j)))))) +
+          2 ^ (K' - j + 1) *
+            (P * L ^ (K' - j) * (α' j * Real.exp (-(c₂ * (x * L ^ (K' - j))))))) := by
+        refine sum_le_sum fun j hj ↦ ?_
+        rw [← mul_add]
+        refine (mul_le_mul_of_nonneg_left (hb j hj) (hg0 j hj)).trans ?_
+        have := hα0 j hj
+        have := hα'0 j hj
+        exact mul_le_mul_of_nonneg_right (hg j hj) (by positivity)
+    _ ≤ 10 * (P * (abar * Real.exp (-(c₁ * x)))) + 10 * (P * (abar' * Real.exp (-(c₂ * x)))) := by
+        rw [sum_add_distrib]
+        exact add_le_add h1 h2
+    _ = P * (10 * abar * Real.exp (-(c₁ * x)) + 10 * abar' * Real.exp (-(c₂ * x))) := by ring
 
 namespace DressedLoopForm
 
@@ -145,21 +188,22 @@ theorem summable_and_tsum_cross_le_of_noLargeFields (h : F.IsDressed π c b a hG
 `eq:cross-bound`.  Let the step `k` be at most `K'`, and let the bounds of the cross species made
 at the steps `1 ≤ j ≤ k` satisfy
 `A^×_j ≤ P L^{K'-j} (α_j e^{-c₁ x L^{K'-j}} + α'_j e^{-c₂ x L^{K'-j}})` with `0 ≤ α_j ≤ ᾱ`,
-`0 ≤ α'_j ≤ ᾱ'`, `P ≥ 0`, `x > 0`, `c₁ x ≥ 1`, `c₂ x ≥ 1` and a real number `L ≥ 3`, and let the
-growth factors of the class be nonnegative and at most `2^{K'-j+1}` (in the run they are
-`2^{k-j+1}`).  Then on
-every term of the class, at a field of its support, the groups of the cross species satisfy
+`0 ≤ α'_j ≤ ᾱ'`, `ᾱ, ᾱ', P ≥ 0`, `x > 0`, `c₁ x ≥ 1`, `c₂ x ≥ 1` and a real number `L ≥ 3`, and let
+the growth factors of the class be nonnegative and at most `2^{K'-j+1}` (in the run they are
+`2^{k-j+1}`).  Then on every term of the class, at a field of its support, the groups of the
+cross species satisfy
 
 `Σ_W e^{θ(W)} ‖Y_W‖ ≤ P (10 ᾱ e^{-c₁ x} + 10 ᾱ' e^{-c₂ x})`.
 
 In [WL] the right side is `A^×(𝒞)` (`eq:cross-total`): `P = P_{K'}(𝒞)`, `x = d_×`,
 `ᾱ = C_cr 𝔞̄`, `c₁ = ν_×/M`, `ᾱ' = C^𝐑_cr S^𝐑(ḡ)`, `c₂ = ν/(2 u_⋆ M)`, since
 `P_j(𝒞) = L^{K'-j} P_{K'}(𝒞)` and `d_j = L^{K'-j} d_×`. -/
-theorem tsum_cross_le_crossTotal (h : F.IsDressed π c b a hG) {y : t.Field}
+theorem tsum_cross_le_of_crossBound_le (h : F.IsDressed π c b a hG) {y : t.Field}
     (hy : t.integrand y ≠ 0) {K' : ℕ} (hk : k ≤ K') {L x c₁ c₂ P abar abar' : ℝ} (hx : 0 < x)
-    (hL : 3 ≤ L) (hc₁ : 1 ≤ c₁ * x) (hc₂ : 1 ≤ c₂ * x) (hP : 0 ≤ P) {α α' : ℕ → ℝ}
-    (hα0 : ∀ j, 0 ≤ α j) (hα : ∀ j, α j ≤ abar) (hα'0 : ∀ j, 0 ≤ α' j)
-    (hα' : ∀ j, α' j ≤ abar')
+    (hL : 3 ≤ L) (hc₁ : 1 ≤ c₁ * x) (hc₂ : 1 ≤ c₂ * x) (hP : 0 ≤ P) (habar : 0 ≤ abar)
+    (habar' : 0 ≤ abar') {α α' : ℕ → ℝ} (hα0 : ∀ j ∈ Icc 1 k, 0 ≤ α j)
+    (hα : ∀ j ∈ Icc 1 k, α j ≤ abar) (hα'0 : ∀ j ∈ Icc 1 k, 0 ≤ α' j)
+    (hα' : ∀ j ∈ Icc 1 k, α' j ≤ abar')
     (hg0 : ∀ j ∈ Icc 1 k, 0 ≤ b.crossGrowth j)
     (hg : ∀ j ∈ Icc 1 k, b.crossGrowth j ≤ 2 ^ (K' - j + 1))
     (hb : ∀ j ∈ Icc 1 k, b.crossBound j ≤
@@ -167,39 +211,10 @@ theorem tsum_cross_le_crossTotal (h : F.IsDressed π c b a hG) {y : t.Field}
         P * L ^ (K' - j) * (α' j * Real.exp (-(c₂ * (x * L ^ (K' - j)))))) :
     ∑' W, {W | F.IsCrossSpecies W}.indicator
       (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) W ≤
-        P * (10 * abar * Real.exp (-(c₁ * x)) + 10 * abar' * Real.exp (-(c₂ * x))) := by
-  have hL0 : (0 : ℝ) ≤ L := by linarith
-  set T₁ : ℕ → ℝ := fun j ↦ P * L ^ (K' - j) * (α j * Real.exp (-(c₁ * (x * L ^ (K' - j)))))
-    with hT₁
-  set T₂ : ℕ → ℝ := fun j ↦ P * L ^ (K' - j) * (α' j * Real.exp (-(c₂ * (x * L ^ (K' - j)))))
-    with hT₂
-  have hT₁0 : ∀ j, 0 ≤ T₁ j := fun j ↦ by
-    have := hα0 j
-    positivity
-  have hT₂0 : ∀ j, 0 ≤ T₂ j := fun j ↦ by
-    have := hα'0 j
-    positivity
-  have h1 := sum_range_two_pow_mul_scale_exp_le hx hL hc₁ hP hα0 hα K'
-  have h2 := sum_range_two_pow_mul_scale_exp_le hx hL hc₂ hP hα'0 hα' K'
-  calc ∑' W, {W | F.IsCrossSpecies W}.indicator
-        (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) W
-      ≤ ∑ j ∈ Icc 1 k, b.crossGrowth j * b.crossBound j := (h.summable_and_tsum_cross_le hy).2
-    _ ≤ ∑ j ∈ Icc 1 k, 2 ^ (K' - j + 1) * (T₁ j + T₂ j) := by
-        refine sum_le_sum fun j hj ↦ ?_
-        refine (mul_le_mul_of_nonneg_left (hb j hj) (hg0 j hj)).trans ?_
-        exact mul_le_mul_of_nonneg_right (hg j hj) (add_nonneg (hT₁0 j) (hT₂0 j))
-    _ ≤ ∑ j ∈ range (K' + 1), 2 ^ (K' - j + 1) * (T₁ j + T₂ j) := by
-        refine sum_le_sum_of_subset_of_nonneg (fun j hj ↦ ?_) fun j _ _ ↦
-          mul_nonneg (by positivity) (add_nonneg (hT₁0 j) (hT₂0 j))
-        have := (mem_Icc.1 hj).2
-        exact mem_range.2 (by omega)
-    _ = ∑ j ∈ range (K' + 1), 2 ^ (K' - j + 1) * T₁ j +
-          ∑ j ∈ range (K' + 1), 2 ^ (K' - j + 1) * T₂ j := by
-        rw [← sum_add_distrib]
-        exact sum_congr rfl fun j _ ↦ mul_add _ _ _
-    _ ≤ 10 * (P * (abar * Real.exp (-(c₁ * x)))) + 10 * (P * (abar' * Real.exp (-(c₂ * x)))) :=
-        add_le_add h1 h2
-    _ = P * (10 * abar * Real.exp (-(c₁ * x)) + 10 * abar' * Real.exp (-(c₂ * x))) := by ring
+        P * (10 * abar * Real.exp (-(c₁ * x)) + 10 * abar' * Real.exp (-(c₂ * x))) :=
+  (h.summable_and_tsum_cross_le hy).2.trans
+    (b.sum_crossGrowth_mul_crossBound_le hk hx hL hc₁ hc₂ hP habar habar' hα0 hα hα'0 hα' hg0
+      hg hb)
 
 end IsDressed
 

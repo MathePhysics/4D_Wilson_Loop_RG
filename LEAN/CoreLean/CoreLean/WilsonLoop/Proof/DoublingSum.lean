@@ -20,7 +20,7 @@ these bounds over the scales with the following consequence of `lem:scale-sums`
   e^{-c x / 2} L^m e^{-(c/2) x L^m}`, the comparison with the sum of `lem:scale-sums` at `c/2`.
 * `CoreLean.WilsonLoop.tsum_two_mul_pow_mul_exp_le`, `tsum_two_mul_pow_mul_exp_le_five`,
   `two_mul_pow_mul_exp_le_exp_half`: [WL] `eq:doubling-sum`.
-* `CoreLean.WilsonLoop.sum_range_two_pow_mul_scale_exp_le`: the sum over the steps `j ≤ K'` of
+* `CoreLean.WilsonLoop.sum_two_pow_mul_scale_exp_le`: the sum over the steps `j ≤ K'` of
   the proof of [WL] `lem:cross-total`: for numbers `0 ≤ α_j ≤ ᾱ`,
   `∑_{j ≤ K'} 2^{K'-j+1} P L^{K'-j} α_j e^{-c x L^{K'-j}} ≤ 10 P ᾱ e^{-c x}`.
 
@@ -44,11 +44,6 @@ namespace WilsonLoop
 open Real
 
 variable {x c L : ℝ}
-
-/-- If `c x ≥ 1` with `x > 0`, then `c > 0`. -/
-theorem pos_of_one_le_mul (hx : 0 < x) (hcx : 1 ≤ c * x) : 0 < c := by
-  by_contra h
-  linarith [mul_nonpos_of_nonpos_of_nonneg (not_lt.1 h) hx.le]
 
 /-- `2^m ≤ e^{c x (L^m - 1) / 2}` for `c x ≥ 1` and `L ≥ 3`: `L^m - 1 ≥ 2m` and `2 ≤ e` ([WL], the
 proof of `eq:doubling-sum`). -/
@@ -84,7 +79,7 @@ theorem two_mul_pow_mul_exp_le (hL : 3 ≤ L) (hcx : 1 ≤ c * x) (m : ℕ) :
 /-- The terms `(2L)^m e^{-c x L^m}` of [WL] `eq:doubling-sum` are summable. -/
 theorem summable_two_mul_pow_mul_exp (hx : 0 < x) (hL : 3 ≤ L) (hcx : 1 ≤ c * x) :
     Summable fun m : ℕ ↦ (2 * L) ^ m * exp (-(c * (x * L ^ m))) := by
-  have hc : 0 < c := pos_of_one_le_mul hx hcx
+  have hc : 0 < c := (pos_iff_pos_of_mul_pos (zero_lt_one.trans_le hcx)).2 hx
   have hS := ((summable_scale_mul_exp hx (half_pos hc) (by linarith : (2 : ℝ) ≤ L)).mul_left
     x⁻¹).mul_left (exp (-(c * x) / 2))
   refine Summable.of_nonneg_of_le (fun m ↦ ?_) (fun m ↦ ?_) hS
@@ -97,7 +92,7 @@ theorem summable_two_mul_pow_mul_exp (hx : 0 < x) (hL : 3 ≤ L) (hcx : 1 ≤ c 
 `∑_{m ≥ 0} (2L)^m e^{-c x L^m} ≤ e^{-c x} (1 + 4 / (c x))`. -/
 theorem tsum_two_mul_pow_mul_exp_le (hx : 0 < x) (hL : 3 ≤ L) (hcx : 1 ≤ c * x) :
     ∑' m : ℕ, (2 * L) ^ m * exp (-(c * (x * L ^ m))) ≤ exp (-(c * x)) * (1 + 4 / (c * x)) := by
-  have hc : 0 < c := pos_of_one_le_mul hx hcx
+  have hc : 0 < c := (pos_iff_pos_of_mul_pos (zero_lt_one.trans_le hcx)).2 hx
   have hL2 : (2 : ℝ) ≤ L := by linarith
   have hsum := summable_scale_mul_exp hx (half_pos hc) hL2
   have hS := (hsum.mul_left x⁻¹).mul_left (exp (-(c * x) / 2))
@@ -135,7 +130,7 @@ theorem two_mul_pow_mul_exp_le_exp_half (hx : 0 < x) (hL : 3 ≤ L) (hcx : 1 ≤
   refine (two_mul_pow_mul_exp_le hL hcx m).trans
     (mul_le_of_le_one_right (exp_pos _).le ?_)
   have hLm : (0 : ℝ) < L ^ m := pow_pos (by linarith) m
-  have hc : 0 < c := pos_of_one_le_mul hx hcx
+  have hc : 0 < c := (pos_iff_pos_of_mul_pos (zero_lt_one.trans_le hcx)).2 hx
   set u : ℝ := c / 2 * (x * L ^ m) with hu
   have hu1 : u * exp (-u) ≤ exp (-1) := by
     have h := add_one_le_exp (u - 1)
@@ -160,29 +155,26 @@ theorem two_mul_pow_mul_exp_le_exp_half (hx : 0 < x) (hL : 3 ≤ L) (hcx : 1 ≤
     _ ≤ 2 * (1 / 2) := mul_le_mul_of_nonneg_left (hu1.trans he) (by norm_num)
     _ = 1 := by norm_num
 
-/-- **The sum over the steps of [WL] `lem:cross-total`.**  Let `c x ≥ 1`, `L ≥ 3`, `P ≥ 0` and
-`0 ≤ α_j ≤ ᾱ`.  Then
+/-- **The sum over the steps of [WL] `lem:cross-total`.**  Let `c x ≥ 1`, `L ≥ 3`, `P ≥ 0`,
+`ᾱ ≥ 0` and `0 ≤ α_j ≤ ᾱ` at the steps `j ≤ K'` of a finite set `s`.  Then
 
-`∑_{j ≤ K'} 2^{K'-j+1} P L^{K'-j} α_j e^{-c x L^{K'-j}} ≤ 10 P ᾱ e^{-c x}`.
+`∑_{j ∈ s} 2^{K'-j+1} P L^{K'-j} α_j e^{-c x L^{K'-j}} ≤ 10 P ᾱ e^{-c x}`.
 
 In [WL], `2^{K'-j+1} A^×_j` bounds the groups of the cross species made at the step `j`
 (`eq:cross-bound`), each of the two terms of `A^×_j` is `P_j(𝒞) α_j e^{-c d_j}` with
 `P_j(𝒞) = L^{K'-j} P_{K'}(𝒞)`, `d_j = L^{K'-j} d_×` and `α_j = C_cr 𝔞_j ≤ C_cr 𝔞̄`, `c = ν_×/M`,
 or `α_j = 𝟏_𝐑(j) C^𝐑_cr 𝔢̄(g_j) ≤ C^𝐑_cr S^𝐑(ḡ)`, `c = ν/(2 u_⋆ M)`, and the right side is the
 corresponding term of `A^×(𝒞)` (`eq:cross-total`). -/
-theorem sum_range_two_pow_mul_scale_exp_le (hx : 0 < x) (hL : 3 ≤ L) (hcx : 1 ≤ c * x) {P abar : ℝ}
-    (hP : 0 ≤ P) {α : ℕ → ℝ} (hα0 : ∀ j, 0 ≤ α j) (hα : ∀ j, α j ≤ abar) (K : ℕ) :
-    ∑ j ∈ Finset.range (K + 1),
-        2 ^ (K - j + 1) * (P * L ^ (K - j) * (α j * exp (-(c * (x * L ^ (K - j)))))) ≤
+theorem sum_two_pow_mul_scale_exp_le (hx : 0 < x) (hL : 3 ≤ L) (hcx : 1 ≤ c * x) {P abar : ℝ}
+    (hP : 0 ≤ P) (habar : 0 ≤ abar) {K : ℕ} {s : Finset ℕ} (hs : ∀ j ∈ s, j ≤ K) {α : ℕ → ℝ}
+    (hα : ∀ j ∈ s, α j ≤ abar) :
+    ∑ j ∈ s, 2 ^ (K - j + 1) * (P * L ^ (K - j) * (α j * exp (-(c * (x * L ^ (K - j)))))) ≤
       10 * (P * (abar * exp (-(c * x)))) := by
   have hL0 : (0 : ℝ) ≤ 2 * L := by linarith
   have hf0 : ∀ m : ℕ, 0 ≤ (2 * L) ^ m * exp (-(c * (x * L ^ m))) := fun m ↦ by positivity
-  have habar : 0 ≤ abar := (hα0 0).trans (hα 0)
-  calc ∑ j ∈ Finset.range (K + 1),
-        2 ^ (K - j + 1) * (P * L ^ (K - j) * (α j * exp (-(c * (x * L ^ (K - j))))))
-      ≤ ∑ j ∈ Finset.range (K + 1),
-          2 * P * abar * ((2 * L) ^ (K - j) * exp (-(c * (x * L ^ (K - j))))) := by
-        refine Finset.sum_le_sum fun j _ ↦ ?_
+  calc ∑ j ∈ s, 2 ^ (K - j + 1) * (P * L ^ (K - j) * (α j * exp (-(c * (x * L ^ (K - j))))))
+      ≤ ∑ j ∈ s, 2 * P * abar * ((2 * L) ^ (K - j) * exp (-(c * (x * L ^ (K - j))))) := by
+        refine Finset.sum_le_sum fun j hj ↦ ?_
         have e : (2 : ℝ) ^ (K - j + 1) * (P * L ^ (K - j) *
             (α j * exp (-(c * (x * L ^ (K - j)))))) =
             2 * P * α j * ((2 * L) ^ (K - j) * exp (-(c * (x * L ^ (K - j))))) := by
@@ -190,7 +182,12 @@ theorem sum_range_two_pow_mul_scale_exp_le (hx : 0 < x) (hL : 3 ≤ L) (hcx : 1 
           ring
         rw [e]
         exact mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_left (hα j) (by positivity)) (hf0 _)
+          (mul_le_mul_of_nonneg_left (hα j hj) (by positivity)) (hf0 _)
+    _ ≤ ∑ j ∈ Finset.range (K + 1),
+          2 * P * abar * ((2 * L) ^ (K - j) * exp (-(c * (x * L ^ (K - j))))) :=
+        Finset.sum_le_sum_of_subset_of_nonneg
+          (fun j hj ↦ Finset.mem_range.2 (Nat.lt_succ_of_le (hs j hj)))
+          fun j _ _ ↦ mul_nonneg (by positivity) (hf0 _)
     _ = 2 * P * abar * ∑ m ∈ Finset.range (K + 1), (2 * L) ^ m * exp (-(c * (x * L ^ m))) := by
         rw [← Finset.mul_sum]
         congr 1
