@@ -13,7 +13,10 @@ Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) without the term `A(eχ_coll, c
 remaining terms can be counted with the layers of the label localised to the body of the component.
 Near the complement of `X` these are `n`, and the number `𝒩_𝖻` of the sites of `X^∼` outside `W_h`
 in the units of these layers is at most `3 N (100 L M R_{h+1})⁴`.  So the tail is bounded uniformly
-in the order `n`.
+in the order `n`, in the following sense: apart from the constants, the bounds `a_⋆ + b`, `t`,
+`β_max` and the factor `e^{-δ₂MR_n/8}`, it contains the numbers `N`, `g_n⁻²` and `(L M R_{h+1})⁴`
+only.  For admissible parameters `N` and `(L M R_{h+1})⁴` are at most powers of `ℓ_n = log ĝ_n⁻²`,
+as in the Core.
 
 ## Main statements
 
@@ -72,7 +75,10 @@ theorem IsSmallOld.card_componentNbhd_one_le (hX : ℓ.IsSmallOld P X) :
 
 /-- **The number `𝒩_𝖻` in the layers of the body** (Core, `lem:wilson-tail`): the sum of
 `(a₀/a_{j(x)})⁴` over the sites `x` of `X^∼` outside `W_h`, `j(x)` the layer of the sequence of the
-label localised to the body of `X`, is at most `3 N (100 L M R_{h+1})⁴`. -/
+label localised to the body of `X`, is at most `3 N (100 L M R_{h+1})⁴`.  The Core has
+`(N + 1)(103 L² M R_n)⁴`; for admissible parameters and small couplings `R_{h+1} ≤ L R_n`, as at
+most one of the steps from `h + 1` to `n` is rare (`lem:component-sizes`(i)), and the two numbers
+are the same up to a factor which depends on `L` only. -/
 theorem IsSmallOld.wilsonCount_bodyDomain_le (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ C.L)
     (𝔟 : BoundaryParams C G) :
     ℓ.wilsonCount P X (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)).toDomSeq.sc ≤
@@ -150,7 +156,7 @@ theorem brackets_sub_outerCoupling_eq [NeZero N]
     ℓ.wilsonBrackets X g φ c₁.toConfig c₃.toConfig c₀.toConfig U₀.toConfig Uₙ.toConfig -
       ℓ.wilsonOuterCoupling X g φ c₁.toConfig := by
   have key := h.brackets_add_error_eq g φ
-  rw [wilsonCouplingError_eq, wilsonCouplingError_eq] at key
+  rw [wilsonCouplingError, wilsonCouplingError] at key
   linear_combination key
 
 /-- **The coupling term of the outer plaquettes, in the layers of the body** (Core,

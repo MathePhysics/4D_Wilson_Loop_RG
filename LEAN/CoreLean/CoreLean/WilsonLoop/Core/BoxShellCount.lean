@@ -146,6 +146,25 @@ theorem InCube.card_mul_le {i j m w : ℕ} {A : Finset (Site C.size)} (h : C.InC
   rw [hsp, inv_pow, ← div_eq_mul_inv, div_le_iff₀ (by positivity), ← mul_pow]
   exact_mod_cast hcard
 
+/-- **The sites at half the side `M R_n a_n` from the complement of `Z` lie in the domains `Ω_i(Z)`,
+`i ≤ n`, of the minimal sequence of `Z`** (Core, the remark after `def:minimal-sequence`). -/
+theorem mem_minimalDomain_of_le_two_mul_dinf (hL : 28 ≤ C.L) {n : ℕ} {x : Site C.size}
+    {eMc M₁ : ℕ} (hM₁ : M₁ ≤ C.L ^ eMc) (heMc : eMc + 2 ≤ C.eM) (hn : n ≤ C.k)
+    {Z : Finset (Site C.size)} (hx : ∀ y ∈ Zᶜ, C.M * C.R n * C.L ^ n ≤ 2 * dinf x y) {i : ℕ}
+    (hin : i ≤ n) : x ∈ minimalDomain C.toScales eMc M₁ Z i := by
+  have := C.eM_le_mT
+  refine minimalDomain_anti hin (mem_minimalDomain_of_distGE (by omega) fun z hz w hw ↦ ?_)
+  obtain rfl := mem_singleton.1 hw
+  have h₁ := hx z hz
+  have h₂ := minimalDepth_le_four_mul (S := C.toScales) (by omega) hM₁ n
+  have h₃ := C.two_mul_pow_mul_pow_le_M_mul_R_mul_pow (show eMc + 1 < C.eM from heMc) n n
+  have h₄ : 28 * (C.L ^ eMc * C.L ^ n) ≤ C.L ^ (eMc + 1) * C.L ^ n := by
+    rw [pow_succ', mul_assoc]
+    exact Nat.mul_le_mul_right _ hL
+  rw [mul_assoc] at h₂ h₃
+  rw [dinf_comm]
+  omega
+
 end CubeSystem
 
 /-! ### The inner part of a component -/
@@ -173,25 +192,6 @@ theorem componentInterior_subset_wilsonInnerSites :
   mem_wilsonInnerSites.2 ⟨componentInterior_subset X hx, fun y hy ↦ by
     have := distGE_componentInterior X 1 x hx y hy
     omega⟩
-
-/-- **The sites at half the side `M R_n a_n` from the complement of `Z` lie in the domains `Ω_i(Z)`,
-`i ≤ n`, of the minimal sequence of `Z`** (Core, the remark after `def:minimal-sequence`). -/
-theorem _root_.CoreLean.WilsonLoop.CubeSystem.mem_minimalDomain_of_le_two_mul_dinf
-    (hL : 28 ≤ C.L) {eMc M₁ : ℕ} (hM₁ : M₁ ≤ C.L ^ eMc) (heMc : eMc + 2 ≤ C.eM) (hn : n ≤ C.k)
-    {Z : Finset (Site C.size)} (hx : ∀ y ∈ Zᶜ, C.M * C.R n * C.L ^ n ≤ 2 * dinf x y) {i : ℕ}
-    (hin : i ≤ n) : x ∈ minimalDomain C.toScales eMc M₁ Z i := by
-  have := C.eM_le_mT
-  refine minimalDomain_anti hin (mem_minimalDomain_of_distGE (by omega) fun z hz w hw ↦ ?_)
-  obtain rfl := mem_singleton.1 hw
-  have h₁ := hx z hz
-  have h₂ := minimalDepth_le_four_mul (S := C.toScales) (by omega) hM₁ n
-  have h₃ := C.two_mul_pow_mul_pow_le_M_mul_R_mul_pow (show eMc + 1 < C.eM from heMc) n n
-  have h₄ : 28 * (C.L ^ eMc * C.L ^ n) ≤ C.L ^ (eMc + 1) * C.L ^ n := by
-    rw [pow_succ', mul_assoc]
-    exact Nat.mul_le_mul_right _ hL
-  rw [mul_assoc] at h₂ h₃
-  rw [dinf_comm]
-  omega
 
 /-- **The inner sites lie in the domains `Ω_i(X)`, `i ≤ n`, of the minimal sequence of `X`** (Core,
 the remark after `def:minimal-sequence`), so that there the sequences localised to `X` have the

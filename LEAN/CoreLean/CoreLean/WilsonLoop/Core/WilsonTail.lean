@@ -151,12 +151,6 @@ def wilsonBrackets (c₁ c₃ c₀ U₀ V : Config N C.size) : ℂ :=
     γ * (plaquetteAction (ℓ.wilsonOuterWeight X) c₃ - plaquetteAction (ℓ.wilsonOuterWeight X) c₁) +
     γ * (plaquetteAction (ℓ.wilsonCollarWeight X) c₀ - plaquetteAction (ℓ.wilsonCollarWeight X) U₀)
 
-/-- **The two coupling terms** (Core, proof of `lem:wilson-tail`), with `e = g''⁻² - g_n⁻²`. -/
-def wilsonCouplingError (c₁ c₀ : Config N C.size) : ℂ :=
-  let e : Site C.size × Fin 4 × Fin 4 → ℝ := fun p ↦ invCouplingSq g φ n p.1 - (g n ^ 2)⁻¹
-  (-plaquetteAction (e * ℓ.wilsonOuterWeight X) c₁) +
-    plaquetteAction (e * ℓ.wilsonCollarWeight X) c₀
-
 /-- `A(eχ_out, c₁)` (Core, proof of `lem:wilson-tail`), with `e = g''⁻² - g_n⁻²`. -/
 def wilsonOuterCoupling (c₁ : Config N C.size) : ℂ :=
   plaquetteAction ((fun p ↦ invCouplingSq g φ n p.1 - (g n ^ 2)⁻¹) * ℓ.wilsonOuterWeight X) c₁
@@ -165,9 +159,10 @@ def wilsonOuterCoupling (c₁ : Config N C.size) : ℂ :=
 def wilsonCollarCoupling (c₀ : Config N C.size) : ℂ :=
   plaquetteAction ((fun p ↦ invCouplingSq g φ n p.1 - (g n ^ 2)⁻¹) * ℓ.wilsonCollarWeight X) c₀
 
-theorem wilsonCouplingError_eq (c₁ c₀ : Config N C.size) :
-    ℓ.wilsonCouplingError X g φ c₁ c₀ =
-      -ℓ.wilsonOuterCoupling X g φ c₁ + ℓ.wilsonCollarCoupling X g φ c₀ := rfl
+/-- **The two coupling terms** `-A(eχ_out, c₁) + A(eχ_coll, c_X^{(0)})` (Core, proof of
+`lem:wilson-tail`). -/
+def wilsonCouplingError (c₁ c₀ : Config N C.size) : ℂ :=
+  -ℓ.wilsonOuterCoupling X g φ c₁ + ℓ.wilsonCollarCoupling X g φ c₀
 
 /-- **Splitting off a constant coupling away from an inner weight** (Core, `lem:wilson-tail`). -/
 private theorem plaquetteAction_weight_split {m : ℕ} [NeZero m]
@@ -206,8 +201,8 @@ theorem wilsonActions_sub_local_eq (c₁ c₃ c₀ U₀ V : Config N C.size) :
     Pi.one_apply]
   rw [h₁, h₀, plaquetteAction_weight_split w _ (ℓ.wilsonInnerWeight X) (g n ^ 2)⁻¹ c₁,
     plaquetteAction_weight_split w _ (ℓ.wilsonInnerWeight X) (g n ^ 2)⁻¹ c₀]
-  simp only [wilsonBrackets, wilsonCouplingError, wilsonOuterWeight, wilsonCollarWeight,
-    plaquetteAction_sub, w, Y, Z]
+  simp only [wilsonBrackets, wilsonCouplingError, wilsonOuterCoupling, wilsonCollarCoupling,
+    wilsonOuterWeight, wilsonCollarWeight, plaquetteAction_sub, w, Y, Z]
   ring
 
 /-- **The Wilson tail at the given forms** (Core, `def:wilson-part`, `lem:wilson-tail`).
@@ -314,7 +309,7 @@ theorem AreSmallOld.wilsonPart_sub_localInner_eq {ℓ : Label C n} {P : ROperati
       (h𝒳.fullConfig hL 𝔫 X 𝒵 U) c₀ (𝒵.boxConfig 𝔫 R s X U) (𝒵.freeConfig 𝔫 X U) -
       ℓ.wilsonOuterCoupling X 𝔫.g φ (h𝒳.bodyConfig hL 𝔫 R s X 𝒵 U f H₁ H₂ H₃) := by
   have h := h𝒳.wilsonPart_sub_local_eq hL 𝔫 R s X φ 𝒵 U f H₁ H₂ H₃ c₀
-  rw [localWilsonPart_eq_localWilsonPartInner_sub, wilsonCouplingError_eq] at h
+  rw [localWilsonPart_eq_localWilsonPartInner_sub, wilsonCouplingError] at h
   linear_combination h
 
 /-- **Support of the outer and collar indicators** (Core, `lem:wilson-tail`). For either
@@ -436,7 +431,7 @@ theorem IsSmallOld.norm_wilsonCouplingError_le [NeZero N] {G : GaugeGroup N}
       (plaqDev c₀ p : ℝ) ≤ t * (C.spacing 0 / C.spacing (j p.1)) ^ 2) :
     ‖ℓ.wilsonCouplingError X g φ c₁.toConfig c₀.toConfig‖ ≤
       6 * (P.depth + 1) * β * ℓ.wilsonCount P X j * t ^ 2 := by
-  rw [wilsonCouplingError_eq]
+  rw [wilsonCouplingError]
   refine (norm_add_le _ _).trans ?_
   rw [norm_neg]
   refine (add_le_add (hX.norm_wilsonOuterCoupling_le h hφ hβ j c₁ h₁)
