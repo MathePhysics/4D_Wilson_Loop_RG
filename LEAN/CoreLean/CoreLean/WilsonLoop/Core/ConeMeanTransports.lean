@@ -2,6 +2,7 @@ module
 
 public import CoreLean.SFCovariance
 public import CoreLean.WilsonLoop.Core.BlockMeanTransports
+public import CoreLean.WilsonLoop.Core.IsBlockClosed
 public import CoreLean.WilsonLoop.Core.SequenceMeanTransports
 
 @[expose] public section
@@ -24,9 +25,9 @@ is `RelativeAverage.loopsIn_of_plaqBoundHS` (`Core/AverageDomain.lean`).
 
 ## Main statements
 
-* `CoreLean.BlockHolonomies.mem_regB_of_bm`, `mem_regB_cPlus_of_bp`: the points of the two blocks
-  `B(c₋)`, `B(c₊)` of a bond, in the form of `AxialReference.Bm`, `Bp`, are points of the blocks
-  `RegB` of its two ends.
+* `CoreLean.BlockHolonomies.mem_regB_of_bm`, `CoreLean.BlockHolonomies.mem_regB_cPlus_of_bp`
+  identify the points of the two blocks `B(c₋)`, `B(c₊)` of a bond, given by `AxialReference.Bm`
+  and `Bp`, as points of the blocks `RegB` of its two ends.
 * `CoreLean.MultiscaleAverages.cPlus_up`: the second end of the bond `(L y, κ)` of `T^{(j)}` is
   `L (y + e_κ)`.
 * `CoreLean.WilsonLoop.meanTransportsConeBond_of_goodAt`,
@@ -38,18 +39,15 @@ is `RelativeAverage.loopsIn_of_plaqBoundHS` (`Core/AverageDomain.lean`).
   domain contains the ball of radius `√N · 4L² α_l` (`RelativeAverage.goodAt_of_plaqBoundHS`,
   `RelativeAverage.loopsIn_of_plaqBoundHS`, `RelativeAverage.loopsGood_of_plaqBoundHS`).
 
-## Main definitions
-
-* `CoreLean.MultiscaleAverages.IsBlockClosed J X`: the family of sets `X_l` of sites of `T^{(l)}`
-  is closed under passing to the blocks below the scale `J`.
-
 ## Implementation notes
 
+* `Core/IsBlockClosed.lean` defines closure under blocks and proves its invariance under
+  equality of the families through the given order.
 * The statements are on upstream's lattices `nn h m k l`, with `L = 2h + 1` points on a side of a
   block and the blocks `RegB (L y) h` of half-width `h`, for the averages `Mpow`, with the domain
   and the logarithm of the averages as parameters, as in `Core/SequenceMeanTransports.lean`; the
-  sets `X_l` are arbitrary.  The family used for the pairs of a sequence of the Core (the sites
-  whose cells lie in a union of cells of a coarser scale) is in `Core/PairMeanTransports.lean`.
+  sets `X_l` are arbitrary. The pairs in `Core/PairMeanTransports.lean` use the family
+  `sitesWithBlocksIn` of `Core/SitesWithBlocksIn.lean`.
 * The family `X` is a family of sets of sites; the unions of backward cones of the iterated
   average (`MultiscaleAverages.IsBlockCone`, `Core/LocalAverages.lean`) are families of sets of
   bonds, closed under the blocks of the two ends of a bond.  A bridge between the two notions is
@@ -113,18 +111,6 @@ variable {h m k : ℕ}
 theorem cPlus_up {j : ℕ} (hj : j < k) (y : Site (nn h m k (j + 1))) (κ : Fin 4) :
     cPlus (up h m k j y) κ h = up h m k j (y + unit _ κ) :=
   SFCov.ofs_up_single h m k j hj y κ
-
-/-- **A family of sets of sites closed under the blocks below the scale `J`**: for every `l < J`
-the block `B(L y) = RegB (L y) h` of every site `y ∈ X_{l+1}` of `T^{(l+1)}` lies in `X_l`.  The
-cones below the bonds and the points of `X_J` (`WilsonLoop.MeanTransportsConeBond`,
-`WilsonLoop.MeanTransportsConeSite`) then lie in the family. -/
-def IsBlockClosed (J : ℕ) (X : ∀ l, Set (Site (nn h m k l))) : Prop :=
-  ∀ l < J, ∀ y ∈ X (l + 1), RegB (up h m k l y) h ⊆ X l
-
-/-- A family closed under the blocks below `J` is closed under the blocks below every `J' ≤ J`. -/
-theorem IsBlockClosed.mono {J J' : ℕ} (hJ : J' ≤ J) {X : ∀ l, Set (Site (nn h m k l))}
-    (hX : IsBlockClosed J X) : IsBlockClosed J' X :=
-  fun l hl ↦ hX l (by omega)
 
 /-- **The box of a bond lies in every set containing the blocks of its ends**: the points of the
 box `B(c₋) ∪ B(c₊)` (`RelativeAverage.InBoxB`) of the bond `c = (L y, κ)` of `T^{(j)}`, `j < k`,
