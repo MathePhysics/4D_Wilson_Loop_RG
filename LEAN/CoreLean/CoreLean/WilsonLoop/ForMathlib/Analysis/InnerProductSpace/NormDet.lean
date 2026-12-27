@@ -3,8 +3,6 @@ module
 public import Mathlib.Analysis.InnerProductSpace.NormDet
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
 
-@[expose] public section
-
 /-!
 # Determinants of adjoints, and the Gram operators `T T^*` and `T^* T`
 
@@ -30,17 +28,18 @@ congruence `Φ^* A Φ` by an isomorphism multiplies the determinant by that of t
 * `LinearMap.exists_adjoint_apply_add_apply_eq_zero`: the normal equations `B^* (x + B v) = 0` of
   the projection of `-x` onto `ran B` are solvable.
 * `LinearMap.apply_norm_sq_eq_inner_adjoint_right`: `‖A x‖² = re ⟪x, A^* A x⟫`.
-* `LinearMap.inner_self_comp_adjoint_pos`, `LinearMap.isUnit_self_comp_adjoint`,
-  `LinearMap.det_self_comp_adjoint_pos`: for `T` surjective, `T T^*` is positive definite,
-  invertible, and has positive determinant; `LinearMap.isUnit_adjoint_comp_self_iff`,
-  `LinearMap.det_adjoint_comp_self_pos_iff`: `T^* T` is invertible, and has positive determinant,
-  exactly when `T` is injective.
+* `LinearMap.isUnit_self_comp_adjoint`, `LinearMap.det_self_comp_adjoint_pos`: for `T`
+  surjective, `T T^*` is invertible, and has positive determinant;
+  `LinearMap.isUnit_adjoint_comp_self_iff`, `LinearMap.det_adjoint_comp_self_pos_iff`: `T^* T` is
+  invertible, and has positive determinant, exactly when `T` is injective.
 * `LinearMap.sqrt_det_comp_adjoint`: `√det(T T^*) = T^*.normDet`.
 
 ## Implementation notes
 
 A Mathlib candidate, for `Mathlib/Analysis/InnerProductSpace/NormDet.lean`.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace RealInnerProductSpace ComplexConjugate
 
@@ -94,6 +93,13 @@ theorem injective_adjoint_iff {S : E →ₗ[𝕜] F} :
     Function.Injective S.adjoint ↔ Function.Surjective S := by
   rw [← ker_eq_bot, ← orthogonal_range, Submodule.orthogonal_eq_bot_iff, range_eq_top]
 
+/-- **For `T` surjective, `T T^*` is invertible**: its kernel is that of `T^*`
+(`LinearMap.ker_self_comp_adjoint`), the orthogonal complement of the range of `T`. -/
+theorem isUnit_self_comp_adjoint {T : E →ₗ[𝕜] F} (hT : Function.Surjective T) :
+    IsUnit (T ∘ₗ T.adjoint) := by
+  rw [isUnit_iff_ker_eq_bot, ker_self_comp_adjoint, ← orthogonal_range, range_eq_top.2 hT,
+    Submodule.top_orthogonal_eq_bot]
+
 /-- **`Sᵀ` is surjective exactly when `S` is injective**. -/
 theorem surjective_adjoint_iff {S : E →ₗ[𝕜] F} :
     Function.Surjective S.adjoint ↔ Function.Injective S := by
@@ -117,19 +123,6 @@ theorem apply_norm_sq_eq_inner_adjoint_right {𝕜 E F : Type*} [RCLike 𝕜] [N
     [FiniteDimensional 𝕜 F] (A : E →ₗ[𝕜] F) (x : E) :
     ‖A x‖ ^ 2 = RCLike.re (inner 𝕜 x ((A.adjoint ∘ₗ A) x)) := by
   rw [comp_apply, adjoint_inner_right, inner_self_eq_norm_sq]
-
-/-- **For `T` surjective, `T T^*` is positive definite.** -/
-theorem inner_self_comp_adjoint_pos (hT : Function.Surjective T) {y : F} (hy : y ≠ 0) :
-    0 < ⟪y, (T ∘ₗ T.adjoint) y⟫ := by
-  rw [show ⟪y, (T ∘ₗ T.adjoint) y⟫ = ‖T.adjoint y‖ ^ 2 by
-    simpa [adjoint_adjoint] using (T.adjoint.apply_norm_sq_eq_inner_adjoint_right y).symm]
-  refine pow_pos (norm_pos_iff.2 fun h ↦ hy ?_) 2
-  obtain ⟨x, rfl⟩ := hT y
-  rw [← inner_self_eq_zero (𝕜 := ℝ), ← adjoint_inner_left, h, inner_zero_left]
-
-/-- **For `T` surjective, `T T^*` is invertible.** -/
-theorem isUnit_self_comp_adjoint (hT : Function.Surjective T) : IsUnit (T ∘ₗ T.adjoint) :=
-  isUnit_of_forall_inner_self_pos fun _ ↦ inner_self_comp_adjoint_pos hT
 
 /-- **`det(T T^*) > 0`** for `T` surjective. -/
 theorem det_self_comp_adjoint_pos (hT : Function.Surjective T) :
