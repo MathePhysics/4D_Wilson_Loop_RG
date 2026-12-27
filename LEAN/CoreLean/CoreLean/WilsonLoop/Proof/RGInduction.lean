@@ -886,13 +886,10 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.AreSmallOld.chainCutMember_mem_regularFields
   have _ := @Label.AreSmallOld.restrict_chainCutMember_mem_regularFields
   have _ := @MinimiserConstants.exists_forall_eventually_isCutConstant
-  have _ := @Label.RChoice.exists_outerField_bounds
   have _ := @Label.RChoice.IsInGaugeOfBoxes.isNearBoxFields
   have _ := @Label.RChoice.exists_chainInvariantHyp_chainOldData
   have _ := @MinimiserConstants.exists_isChainRegularSmall
   have _ := @Label.RChoice.thirdLinkHyp_chainOldData
-  have _ := @Label.AreSmallOld.isNearBoxFields_of_boxPairProperty
-  have _ := @MinimiserConstants.IsBoxPairConstants.boxPairProperty_of_mem_extensions
   -- def:component-measure: the measure of a treated component, the masses of its factors, its
   -- support, the integral over the disjoint union of the signed permutations, the integrals over
   -- the old fields which are formed with it, its outer variables in the new terms of a step, and
