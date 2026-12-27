@@ -78,6 +78,24 @@ theorem stageShell_subset_stageLocalSeq_Ω {i m : ℕ} (hi : P.oldOrder n ≤ i)
     stageΩ_of_le him]
   exact hX.stageShell_subset_reducedΩ hi hin.le hx
 
+/-- **The bonds of `T^{(j)}` in a part `Y` of the domain of the index `j = h + m` of the localised
+`m`-th sequence which does not meet `Ω_{j+1}` are bonds of the layer `j` of the `m`-th sequence**,
+and of the localised one (Core, `lem:preparatory-geometry`(iv)); here `j ≤ n`. -/
+theorem mem_layerBonds_of_subset_stageLocalSeq_Ω {m : ℕ} (hj : P.oldOrder n + m ≤ C.k)
+    {Y : Finset (Site C.size)} (hY : Y ⊆ (hX.stageLocalSeq hL 𝔫 m).Ω (P.oldOrder n + m))
+    (hY' : ∀ x ∈ Y, x ∉ ℓ.Ω (P.oldOrder n + m + 1))
+    {b : Fin 4 × Site (C.cellNum (P.oldOrder n + m))} (hb : b ∈ C.bondsWithin _ hj Y) :
+    b ∈ (hX.stageSeq hL m).layerBonds _ hj ∧ b ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds _ hj := by
+  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
+  have hsub (i : ℕ) : (hX.stageLocalSeq hL 𝔫 m).Ω i ⊆ (hX.stageSeq hL m).Ω i :=
+    DomainSeq.localisedSeq_Ω_subset i
+  have key {x : Site C.size} (hx : x ∈ Y) : x ∉ (hX.stageSeq hL m).Ω (P.oldOrder n + m + 1) := by
+    rw [stageSeq_Ω, stageΩ_of_gt (Nat.lt_succ_self _)]
+    exact hY' x hx
+  exact ⟨(DomainSeq.mem_layerBonds _).2 ⟨Or.inl (hsub _ (hY h₁)), key h₁, key h₂⟩,
+    (DomainSeq.mem_layerBonds _).2 ⟨Or.inl (hY h₁), fun h ↦ key h₁ (hsub _ h),
+      fun h ↦ key h₂ (hsub _ h)⟩⟩
+
 /-- **The bonds of `T^{(j)}` in a part `Y` of `X ∩ (Ω''_j \ Ω_{j+1})`, `j = h + m`, are bonds of the
 layer `j` of the `m`-th sequence**, and of the localised one (Core,
 `lem:preparatory-geometry`(iv)). -/
@@ -88,23 +106,12 @@ theorem mem_layerBonds_of_mem_bondsWithin {m : ℕ} (hm : P.oldOrder n + m < n)
     (hb : b ∈ C.bondsWithin _ (hm.trans_le ℓ.ord_le).le Y) :
     b ∈ (hX.stageSeq hL m).layerBonds _ (hm.trans_le ℓ.ord_le).le ∧
       b ∈ (hX.stageLocalSeq hL 𝔫 m).layerBonds _ (hm.trans_le ℓ.ord_le).le := by
-  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
-  have key {x : Site C.size} (hx : x ∈ Y) :
-      x ∈ ℓ.cascadeInterior X ∧ x ∈ ℓ.stageΩ P X m (P.oldOrder n + m) ∧
-        x ∉ ℓ.stageΩ P X m (P.oldOrder n + m + 1) := by
-    refine ⟨hX.unionSites_sdiff_Ω_subset_cascadeInterior (Nat.le_add_right _ _) hm (hY hx), ?_, ?_⟩
-    · rw [stageΩ_of_le le_rfl]
-      exact hY' hx
-    · rw [stageΩ_of_gt (Nat.lt_succ_self _)]
-      exact (mem_sdiff.1 (hY hx)).2
-  obtain ⟨h₁, h₁Ω, h₁Ω'⟩ := key h₁
-  obtain ⟨h₂, h₂Ω, h₂Ω'⟩ := key h₂
-  have h : b ∈ (hX.stageSeq hL m).layerBonds _ (hm.trans_le ℓ.ord_le).le :=
-    (DomainSeq.mem_layerBonds _).2 ⟨Or.inl h₁Ω, h₁Ω', h₂Ω'⟩
-  refine ⟨h, (DomainSeq.mem_layerBonds _).2 ⟨Or.inl ?_, ?_, ?_⟩⟩
-  · exact (hX.mem_stageLocalSeq_Ω_iff hL 𝔫 m hm.le h₁).2 h₁Ω
-  · exact fun h ↦ h₁Ω' ((hX.mem_stageLocalSeq_Ω_iff hL 𝔫 m hm h₁).1 h)
-  · exact fun h ↦ h₂Ω' ((hX.mem_stageLocalSeq_Ω_iff hL 𝔫 m hm h₂).1 h)
+  refine hX.mem_layerBonds_of_subset_stageLocalSeq_Ω hL 𝔫 _ (fun x hx ↦ ?_)
+    (fun x hx ↦ (mem_sdiff.1 (hY hx)).2) hb
+  rw [hX.mem_stageLocalSeq_Ω_iff hL 𝔫 m hm.le
+    (hX.unionSites_sdiff_Ω_subset_cascadeInterior (Nat.le_add_right _ _) hm (hY hx)),
+    stageΩ_of_le le_rfl]
+  exact hY' hx
 
 /-- **The bonds of `T^{(j)}` in the shell of the index `j = h + m` are bonds of the layer `j` of the
 `m`-th sequence**, and of the localised one (Core, `lem:preparatory-geometry`(iv)). -/
