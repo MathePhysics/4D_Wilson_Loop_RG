@@ -18,8 +18,6 @@ localised sequence and the data of the stage `m`, on `X`.
 
 ## Main statements
 
-* `subset_minimalDomain_of_distGE_sdiff`: the domains of the minimal sequences of two sets agree
-  far from the difference of the sets.
 * `Label.IsSmallOld.stageBoundaryRegion_subset_Ω`, `.isUnion_stageBoundaryRegion`,
   `.distGE_compl_stageBoundaryRegion`: `𝖸_X ⊂ Ω_j`, a union of cubes of `π_j`, contains the points
   near `W_j^{∼9} \ W_j^{∼1}`.
@@ -46,63 +44,6 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 open Blocks Cubes
-
-/-! ### The minimal sequences of two sets -/
-
-/-- **The deep cubes of two sets agree far from their difference**: a set `A` in the cubes of `P` at
-the distance `d` from `Pᶜ`, which is at the distance `D ≥ d + s - 1`, `s` the side, from `P \ Q`,
-lies in the cubes of `Q` at the distance `d` from `Qᶜ`.  For `P` the torus this is
-`CubeGrid.subset_deep_of_distGE`. -/
-theorem CubeGrid.subset_deep_of_distGE_sdiff {n : ℕ} [NeZero n] {g : CubeGrid n}
-    {P Q A : Finset (Site n)} {d D : ℕ} (hd : d + g.side ≤ D + 1) (hD : 0 < D)
-    (hA : A ⊆ g.deep P d) (h : DistGE D (P \ Q) A) : A ⊆ g.deep Q d := by
-  intro x hx
-  have hs := g.side_pos
-  obtain ⟨h₁, h₂⟩ := mem_deepCubes.1 (mem_unionSites.1 (hA hx))
-  refine mem_unionSites.2 (mem_deepCubes.2 ⟨fun y hy ↦ ?_, fun w hw y hy ↦ ?_⟩)
-  · by_contra hyQ
-    have := h y (mem_sdiff.2 ⟨h₁ hy, hyQ⟩) x hx
-    have := dinf_le_side_sub_one_of_mem_sites hy (mem_sites_cubeOf x)
-    omega
-  · by_cases hwP : w ∈ P
-    · have := h w (mem_sdiff.2 ⟨hwP, mem_compl.1 hw⟩) x hx
-      have := dinf_le_side_sub_one_of_mem_sites hy (mem_sites_cubeOf x)
-      have := dinf_triangle w y x
-      omega
-    · exact h₂ w (mem_compl.2 hwP) y hy
-
-/-- **The domains of the minimal sequences of two sets agree far from the difference of the sets**
-(Core, `def:minimal-sequence`): a set in `Ω_m(X)` at the distance `t_m` (`minimalDepth`) from
-`X \ Y` lies in `Ω_m(Y)`.  For `X` the torus this is `subset_minimalDomain_of_distGE`. -/
-theorem subset_minimalDomain_of_distGE_sdiff {S : Scales} {eMc M₁ m : ℕ}
-    {X Y A : Finset (Site S.size)} (hA : A ⊆ minimalDomain S eMc M₁ X m)
-    (h : DistGE (minimalDepth S eMc M₁ m) (X \ Y) A) : A ⊆ minimalDomain S eMc M₁ Y m := by
-  induction m generalizing A with
-  | zero => exact subset_univ _
-  | succ m ih =>
-    by_cases hfit : eMc + (m + 1) ≤ S.mT + S.k
-    swap
-    · rw [minimalDomain_of_lt (Nat.succ_pos m) (not_le.1 hfit)] at hA
-      exact hA.trans (empty_subset _)
-    obtain _ | m := m
-    · have hpos := pow_pos S.L_pos (eMc + 1)
-      rw [minimalDomain_one hfit] at hA ⊢
-      exact CubeGrid.subset_deep_of_distGE_sdiff (by rw [Scales.grid_side, minimalDepth_one]; omega)
-        (by rw [minimalDepth_one]; omega) hA h
-    · have hpos := pow_pos S.L_pos (eMc + (m + 2))
-      rw [minimalDomain_add_two hfit] at hA ⊢
-      refine CubeGrid.subset_deep_of_distGE_sdiff
-        (D := 27 * S.L ^ eMc * S.L ^ (m + 1) + S.L ^ (eMc + (m + 2)))
-        (by rw [Scales.grid_side]; omega) (by omega) hA fun w hw x hx ↦ ?_
-      obtain ⟨hw₁, hw₂⟩ := mem_sdiff.1 hw
-      by_contra hlt
-      refine hw₂ (ih (singleton_subset_iff.2 hw₁) (fun v hv y hy ↦ ?_)
-        (mem_singleton_self w))
-      obtain rfl := mem_singleton.1 hy
-      have := h v hv x hx
-      rw [minimalDepth_add_two] at this
-      have := dinf_triangle v y x
-      omega
 
 /-! ### Two conditions on the block sizes -/
 

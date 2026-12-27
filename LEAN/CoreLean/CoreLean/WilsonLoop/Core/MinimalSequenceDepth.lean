@@ -23,6 +23,8 @@ and its closed form, which gives the bound `2 (27 + L) M_c a_{m-1}` of the remar
 
 ## Main statements
 
+* `subset_minimalDomain_of_distGE_sdiff`: deep in the first set and far from its difference
+  with the second set implies deep in the second.
 * `CoreLean.WilsonLoop.subset_minimalDomain_of_distGE`: **the depth estimate**, a set at the
   distance `t_m` from `Xᶜ` lies in `Ω_m(X)` (the proof of `prop:near-derivatives`).
 * `CoreLean.WilsonLoop.sub_one_mul_minimalDepth_le`, `minimalDepth_le_two_mul`: for `M₁ ≤ M_c`,
@@ -43,10 +45,9 @@ and its closed form, which gives the bound `2 (27 + L) M_c a_{m-1}` of the remar
   `def:minimal-sequence`, and with the domains `minimalDomain` before the truncation at the order.
   It needs the grid `π^{M_c}_m` to fit into the torus (`eMc + m ≤ m_𝕋 + k`); otherwise
   `Ω_m(X) = ∅`.
-* The induction rests on two general lemmas: the points deep in `X` lie in deep cubes
-  (`CoreLean.WilsonLoop.CubeGrid.subset_deep_of_distGE`), and a set deep in `X` is deep in every
-  set which contains the deep points of `X`
-  (`CoreLean.WilsonLoop.DistGE.compl_of_forall_distGE_mem`).
+* The induction compares the deep cubes of two sets far from their difference
+  (`CubeGrid.subset_deep_of_distGE_sdiff`). Taking the first set to be the whole torus gives the
+  depth estimate by `minimalDomain_univ`.
 
 ## References
 
@@ -92,6 +93,80 @@ theorem minimalDepth_add_two (m : ℕ) :
       minimalDepth S eMc M₁ (m + 1) + 27 * S.L ^ eMc * S.L ^ (m + 1) + S.L ^ (eMc + (m + 2)) :=
   rfl
 
+/-- **The deep cubes of two sets agree far from their difference**: a set `A` in the cubes of `P` at
+the distance `d` from `Pᶜ`, which is at the distance `D ≥ d + s - 1`, `s` the side, from `P \ Q`,
+lies in the cubes of `Q` at the distance `d` from `Qᶜ`.  For `P` the torus this is
+`CubeGrid.subset_deep_of_distGE`. -/
+theorem CubeGrid.subset_deep_of_distGE_sdiff {n : ℕ} [NeZero n] {g : CubeGrid n}
+    {P Q A : Finset (Site n)} {d D : ℕ} (hd : d + g.side ≤ D + 1) (hD : 0 < D)
+    (hA : A ⊆ g.deep P d) (h : DistGE D (P \ Q) A) : A ⊆ g.deep Q d := by
+  intro x hx
+  have hs := g.side_pos
+  obtain ⟨h₁, h₂⟩ := mem_deepCubes.1 (mem_unionSites.1 (hA hx))
+  refine mem_unionSites.2 (mem_deepCubes.2 ⟨fun y hy ↦ ?_, fun w hw y hy ↦ ?_⟩)
+  · by_contra hyQ
+    have := h y (mem_sdiff.2 ⟨h₁ hy, hyQ⟩) x hx
+    have := dinf_le_side_sub_one_of_mem_sites hy (mem_sites_cubeOf x)
+    omega
+  · by_cases hwP : w ∈ P
+    · have := h w (mem_sdiff.2 ⟨hwP, mem_compl.1 hw⟩) x hx
+      have := dinf_le_side_sub_one_of_mem_sites hy (mem_sites_cubeOf x)
+      have := dinf_triangle w y x
+      omega
+    · exact h₂ w (mem_compl.2 hwP) y hy
+
+/-- **The domains of the minimal sequences of two sets agree far from the difference of the sets**
+(Core, `def:minimal-sequence`): a set in `Ω_m(X)` at the distance `t_m` (`minimalDepth`) from
+`X \ Y` lies in `Ω_m(Y)`.  For `X` the torus this is `subset_minimalDomain_of_distGE`. -/
+theorem subset_minimalDomain_of_distGE_sdiff {S : Scales} {eMc M₁ m : ℕ}
+    {X Y A : Finset (Site S.size)} (hA : A ⊆ minimalDomain S eMc M₁ X m)
+    (h : DistGE (minimalDepth S eMc M₁ m) (X \ Y) A) : A ⊆ minimalDomain S eMc M₁ Y m := by
+  induction m generalizing A with
+  | zero => exact subset_univ _
+  | succ m ih =>
+    by_cases hfit : eMc + (m + 1) ≤ S.mT + S.k
+    swap
+    · rw [minimalDomain_of_lt (Nat.succ_pos m) (not_le.1 hfit)] at hA
+      exact hA.trans (empty_subset _)
+    obtain _ | m := m
+    · have hpos := pow_pos S.L_pos (eMc + 1)
+      rw [minimalDomain_one hfit] at hA ⊢
+      exact CubeGrid.subset_deep_of_distGE_sdiff (by rw [Scales.grid_side, minimalDepth_one]; omega)
+        (by rw [minimalDepth_one]; omega) hA h
+    · have hpos := pow_pos S.L_pos (eMc + (m + 2))
+      rw [minimalDomain_add_two hfit] at hA ⊢
+      refine CubeGrid.subset_deep_of_distGE_sdiff
+        (D := 27 * S.L ^ eMc * S.L ^ (m + 1) + S.L ^ (eMc + (m + 2)))
+        (by rw [Scales.grid_side]; omega) (by omega) hA fun w hw x hx ↦ ?_
+      obtain ⟨hw₁, hw₂⟩ := mem_sdiff.1 hw
+      by_contra hlt
+      refine hw₂ (ih (singleton_subset_iff.2 hw₁) (fun v hv y hy ↦ ?_)
+        (mem_singleton_self w))
+      obtain rfl := mem_singleton.1 hy
+      have := h v hv x hx
+      rw [minimalDepth_add_two] at this
+      have := dinf_triangle v y x
+      omega
+
+/-- Every cube of the whole torus is deep, for any required distance. -/
+@[simp]
+theorem CubeGrid.deep_univ {n : ℕ} [NeZero n] (g : CubeGrid n) (d : ℕ) :
+    g.deep univ d = univ := by
+  refine eq_univ_of_forall fun x ↦ mem_unionSites.2 (mem_deepCubes.2 ⟨subset_univ _, ?_⟩)
+  rw [compl_univ]
+  exact distGE_empty_left _ _
+
+/-- The minimal domains of the whole torus are full while the grids fit
+(Core, `def:minimal-sequence`). -/
+theorem minimalDomain_univ {m : ℕ} (hm : eMc + m ≤ S.mT + S.k) :
+    minimalDomain S eMc M₁ univ m = univ := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    obtain _ | m := m
+    · rw [minimalDomain_one hm, CubeGrid.deep_univ]
+    · rw [minimalDomain_add_two hm, ih (by omega), CubeGrid.deep_univ]
+
 /-- **The depth estimate for the minimal sequences** (Core, the proof of `prop:near-derivatives`,
 "every point at an `ℓ^∞`-distance of at least `t_l` from the complement of `Z` lies in
 `Ω_l(Z)`"): if the grid `π^{M_c}_m` fits into the torus, every set at the distance `t_m` from
@@ -102,22 +177,8 @@ distance `t_m` of `Xᶜ`.  The statement holds for every set `X`. -/
 theorem subset_minimalDomain_of_distGE {m : ℕ} (hm : eMc + m ≤ S.mT + S.k)
     {A : Finset (Site S.size)} (h : DistGE (minimalDepth S eMc M₁ m) Xᶜ A) :
     A ⊆ minimalDomain S eMc M₁ X m := by
-  induction m generalizing A with
-  | zero => exact subset_univ _
-  | succ m ih =>
-    obtain _ | m := m
-    · rw [minimalDomain_one hm]
-      have := pow_pos S.L_pos (eMc + 1)
-      exact CubeGrid.subset_deep_of_distGE (D := M₁ + S.L ^ (eMc + 1))
-        (by rw [Scales.grid_side]; omega) (by omega) h
-    · rw [minimalDomain_add_two hm]
-      have h' : DistGE (27 * S.L ^ eMc * S.L ^ (m + 1) + S.L ^ (eMc + (m + 2)))
-          (minimalDomain S eMc M₁ X (m + 1))ᶜ A := by
-        refine DistGE.compl_of_forall_distGE_mem (D := minimalDepth S eMc M₁ (m + 1))
-          (fun w hw ↦ ih (by omega) hw (mem_singleton_self w)) ?_
-        simpa only [minimalDepth_add_two, add_assoc] using h
-      have := pow_pos S.L_pos (eMc + (m + 2))
-      exact CubeGrid.subset_deep_of_distGE (by rw [Scales.grid_side]; omega) (by omega) h'
+  rw [Finset.compl_eq_univ_sdiff] at h
+  exact subset_minimalDomain_of_distGE_sdiff (by rw [minimalDomain_univ hm]; exact subset_univ _) h
 
 /-- A point at the distance `t_m` from `Xᶜ` lies in `Ω_m(X)`
 (`subset_minimalDomain_of_distGE`). -/
