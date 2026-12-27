@@ -328,6 +328,7 @@ public import CoreLean.WilsonLoop.Core.ChainOldActionAnalytic
 public import CoreLean.WilsonLoop.Core.ChainOldActionCoupling
 public import CoreLean.WilsonLoop.Core.ChainOldActionMeasurable
 public import CoreLean.WilsonLoop.Core.ChainOuterBase
+public import CoreLean.WilsonLoop.Core.ChainOuterBound
 public import CoreLean.WilsonLoop.Core.ChainPairSetting
 public import CoreLean.WilsonLoop.Core.ChainRate
 public import CoreLean.WilsonLoop.Core.ChainReal

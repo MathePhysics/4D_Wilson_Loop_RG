@@ -852,14 +852,12 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   -- one centre for the first two links at the new background, at numbers with a large `C'_d`
   have _ := @Label.RChoice.ChainHyp.exists_isCentreFor_firstLink_secondLink
   have _ := @MinimiserConstants.exists_isChainNumbers_le_Cd'
-  -- the data of the label at the new background are regular (lem:label-data-real(i)), for the
-  -- centre of the third link
+  -- the data of the label at the new background are regular (lem:label-data-real(i)), third link
   have _ := @Label.IsSmallOld.exists_isRegularData_realLabelData
   -- the data of the label in the components are those of the recursion of def:label-data
   have _ := @Label.ChainCentre.HasLabelData.exists_arguments
-  -- the members of the chain on a domain (prop:chain-domains), the regular data of the links: the
-  -- restrictions are minimal for their averages, which are the data of the member on the inner
-  -- bonds and the averages of the next member, moved and gauged, near the boundary
+  -- the members of the chain on a domain (prop:chain-domains): minimal for their averages, the data
+  -- of the member on the inner bonds and the averages of the next one, moved, near the boundary
   have _ := @DomainSeq.bondsWithin_siteNbhd_of_notMem_layerBonds
   have _ := @Label.RChoice.ChainHyp.exists_averages_chainCutField_of_notMem
   have _ := @Label.RChoice.ChainHyp.exists_averages_chainBoxField_of_notMem
@@ -885,11 +883,13 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   have _ := @Label.AreSmallOld.exists_chainCutMember_eq_spacingMove_one
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_hasTrivialDataBound
   have _ := @ComparisonConstants.eventually_layerCondition
-  -- (H3) of prop:chain-regular: U_{1,2} ∈ 𝔘(C a) of the old sequence for data regular with a, on
-  -- W⁺ and on 𝒴 ∩ W⁺, and its numbers, before every large M_c
+  -- prop:chain-regular: (H3), U_{1,2} ∈ 𝔘(C a) of the old sequence, and its numbers; (H2) for B_1
   have _ := @Label.AreSmallOld.chainCutMember_mem_regularFields
   have _ := @Label.AreSmallOld.restrict_chainCutMember_mem_regularFields
   have _ := @MinimiserConstants.exists_forall_eventually_isCutConstant
+  have _ := @Label.RChoice.exists_chainRegular_outerField
+  have _ := @Label.AreSmallOld.isNearBoxFields_of_boxPairProperty
+  have _ := @MinimiserConstants.IsBoxPairConstants.boxPairProperty_of_mem_extensions
   -- def:component-measure: the measure of a treated component, the masses of its factors, its
   -- support, the integral over the disjoint union of the signed permutations, the integrals over
   -- the old fields which are formed with it, its outer variables in the new terms of a step, and
