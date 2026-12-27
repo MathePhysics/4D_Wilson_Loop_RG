@@ -9,8 +9,6 @@ public import CoreLean.WilsonLoop.Proof.PlaquetteTest
 public import CoreLean.WilsonLoop.Core.MinimalSequence
 public import Mathlib.Algebra.Group.Action.Pointwise.Finset
 
-@[expose] public section
-
 /-!
 # Gauge fields on a support and the regular fields
 
@@ -80,7 +78,10 @@ transformations.
 * `CoreLean.WilsonLoop.SupportField.action_univ`: on `W = 𝕋` the action is `A` of `eq:action`.
 * `CoreLean.WilsonLoop.isClosed_regularFields`, `CoreLean.WilsonLoop.isCompact_regularFields`:
   `𝔘_W(α)` is closed, hence compact; `CoreLean.WilsonLoop.regularFields_mono`,
-  `CoreLean.WilsonLoop.monotone_regularFields`: it is monotone in `α`.
+  `CoreLean.WilsonLoop.monotone_regularFields`: it is monotone in `α`;
+  `CoreLean.WilsonLoop.eventually_mem_regularFields_of_lt`,
+  `CoreLean.WilsonLoop.regularFields_subset_interior_of_lt`: it lies in the interior of `𝔘_W(α')`
+  for `α < α'`.
 * `CoreLean.WilsonLoop.SupportField.action_gauge`, `CoreLean.WilsonLoop.SupportField.plaqSup_gauge`:
   `A_W` and the plaquette suprema are gauge invariant (`lem:action`(ii)).
 * `CoreLean.WilsonLoop.gauge_mem_regularFields`: `𝔘_W(α)` is invariant under the gauge
@@ -98,9 +99,11 @@ transformations.
   not.
 -/
 
+@[expose] public section
+
 open Finset
 
-open scoped Matrix.Norms.L2Operator NNReal ENNReal Pointwise
+open scoped Matrix.Norms.L2Operator NNReal ENNReal Pointwise Topology
 
 noncomputable section
 
@@ -297,6 +300,12 @@ theorem extend_restrict (V : GField G n) : (restrict D V).extend V = V := by
   by_cases h : (μ, x) ∈ bondsIn D
   · rw [extend_of_mem _ _ h]; rfl
   · rw [extend_of_notMem _ _ h]
+
+/-- On the whole lattice the extension of the restriction does not read the background. -/
+@[simp]
+theorem extend_restrict_univ (V B : GField G n) : (restrict Finset.univ V).extend B = V := by
+  funext μ x
+  simp [extend, restrict, bondsIn_univ]
 
 /-- The field `1` continued by `1` is the trivial field. -/
 @[simp]
@@ -670,6 +679,32 @@ variable (D W hG) in
 /-- `α ↦ 𝔘_W(α)` is monotone. -/
 theorem monotone_regularFields : Monotone (regularFields D W hG) :=
   fun _ _ h ↦ regularFields_mono h
+
+/-- **The fields near a field of `𝔘_W(α)` lie in `𝔘_W(α')` for `α < α'`**: the conditions of
+`def:regular-fields`(i) are finitely many inequalities between continuous functions of the field
+(`continuous_plaqDev`, `continuous_current`) and the bounds `α (a₀/a_j)²`, `α a_j⁻³`, which
+increase strictly from `α` to `α'`. -/
+theorem eventually_mem_regularFields_of_lt {U : SupportField G W}
+    (hU : U ∈ regularFields D W hG α) {α' : ℝ} (h : α < α') :
+    ∀ᶠ V in 𝓝 U, V ∈ regularFields D W hG α' := by
+  have hev : ∀ {f : SupportField G W → ℝ} {a a' : ℝ}, Continuous f → f U ≤ a → a < a' →
+      ∀ᶠ V in 𝓝 U, f V ≤ a' := fun hf hU h ↦
+    (hf.continuousAt.eventually (gt_mem_nhds (hU.trans_lt h))).mono fun _ h ↦ h.le
+  refine (Filter.eventually_and.2 ⟨?_, ?_⟩).mono fun _ h ↦ h <;>
+    refine (Filter.eventually_all_finite (Set.finite_le_nat S.k)).2 fun j hj ↦ ?_
+  · refine (Filter.eventually_all_finset _).2 fun p hp ↦ hev (NNReal.continuous_coe.comp
+      ((continuous_plaqDev p).comp (SupportField.continuous_extend 1))) (hU.1 j hj p hp) ?_
+    exact mul_lt_mul_of_pos_right h (pow_pos (div_pos (S.spacing_pos 0) (S.spacing_pos j)) 2)
+  · refine (Filter.eventually_all_finset _).2 fun b hb ↦ Filter.eventually_imp_distrib_left.2
+      fun hbj ↦ hev ((continuous_current _ hG b.1 b.2).comp
+        (SupportField.continuous_extend 1)).norm (hU.2 j hj b hb hbj) ?_
+    exact div_lt_div_of_pos_right h (pow_pos (S.spacing_pos j) 3)
+
+/-- **`𝔘_W(α)` lies in the interior of `𝔘_W(α')` for `α < α'`**
+(`eventually_mem_regularFields_of_lt`). -/
+theorem regularFields_subset_interior_of_lt {α' : ℝ} (h : α < α') :
+    regularFields D W hG α ⊆ interior (regularFields D W hG α') :=
+  fun _ hU ↦ mem_interior_iff_mem_nhds.2 (eventually_mem_regularFields_of_lt hU h)
 
 /-- **The trivial field lies in `𝔘_W(α)` for every `α ≥ 0`**: its plaquettes are `1` and its
 current vanishes (`plaq_one`, `current_one`). -/

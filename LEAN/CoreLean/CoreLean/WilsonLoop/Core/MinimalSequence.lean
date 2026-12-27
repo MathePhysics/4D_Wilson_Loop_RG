@@ -2,8 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.Sequence
 
-@[expose] public section
-
 /-!
 # Layer bonds and minimal sequences
 
@@ -54,6 +52,8 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
   (`def:minimal-sequence`), a `DomainSeq` with the block size `M_c` and the separation `27`.
 * `CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks`: a set contains the blocks of the bonds of
   the layers with both ends in it (the remark after `def:support`).
+* `CoreLean.WilsonLoop.DomainSeq.HasCollar`: a set contains the fine sites within the distance
+  `2 a₁` of `Ω₁` (`def:support`).
 
 ## Main results
 
@@ -84,10 +84,10 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
 * `CoreLean.WilsonLoop.DomainSeq.notMem_layerBonds_of_lt`: the layers of the orders `i > j` have
   no bonds when `Ω_{j+1} = ∅`.
 * `CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_of_isUnion`,
-  `CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_of_mem_of_dinf_le`: a union of cells of
-  `T^{(j)}` with `Ω_{j+1} = ∅`, and a set containing the `2 a₁`-neighbourhood of `Ω₁` (if
-  `2L ≤ RM`), contain the blocks of the bonds of the layers they read (the remark after
-  `def:support`).
+  `CoreLean.WilsonLoop.DomainSeq.HasCollar.containsLayerBlocks`: a union of cells of `T^{(j)}`
+  with `Ω_{j+1} = ∅`, and a set with the collar of the width `2 a₁` about `Ω₁`
+  (`CoreLean.WilsonLoop.DomainSeq.HasCollar`, if `2L ≤ RM`), contain the blocks of the bonds of
+  the layers they read (the remark after `def:support`).
 * `CoreLean.WilsonLoop.Scales.two_le_cellNum`: the lattices `T^{(j)}` have at least two points
   per side; `two_mul_L_le_cellNum`, `three_le_cellNum`: those with `j < m_𝕋 + k` have at least
   `2L ≥ 6`.
@@ -97,6 +97,8 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
   `aL ≤ RL^e` for `a ≤ R`, `e ≥ 1` (the conditions `2L ≤ RM`, `4L ≤ RM`), and `2L ≤ L²`.
 
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -599,14 +601,46 @@ Upstream's parallel, for its `SupportCollar`, is
 
 This is what the problem on `W` uses of `W`.  It holds for a union of cells of `T^{(j)}` with
 `Ω_{j+1} = ∅` (`containsLayerBlocks_of_isUnion`: the torus, the supports of the cubes), for every
-set which contains the fine sites within the `ℓ^∞`-distance `2 a₁` of `Ω₁`, if `2L ≤ RM`
-(`containsLayerBlocks_of_mem_of_dinf_le`), and so for the supports of `def:support` with
-`R₂ M₁ ≥ 2` (`CoreLean.WilsonLoop.DomainSeq.Support.containsLayerBlocks`). -/
+set with the collar of the width `2 a₁` about `Ω₁` (`HasCollar`), if `2L ≤ RM`
+(`HasCollar.containsLayerBlocks`), and so for the supports of `def:support` with `R₂ M₁ ≥ 2`
+(`CoreLean.WilsonLoop.DomainSeq.Support.containsLayerBlocks`). -/
 def ContainsLayerBlocks (W : Finset (Site S.size)) : Prop :=
   ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, (S.cells i hi).centre b.2 ∈ W →
     (S.cells i hi).centre (b.2 + unit _ b.1) ∈ W → S.bondCells hi b ⊆ W
 
+/-- **`W` has the collar of the width `2 a₁` about `Ω₁`** (Core, `def:support` and the remark
+after it): `W` contains the fine sites within the `ℓ^∞`-distance `2 a₁ = 2L a₀` of the sites of
+`Ω₁`.  A support of `def:support` with `R₂ M₁ ≥ 2` has it
+(`CoreLean.WilsonLoop.DomainSeq.Support.hasCollar`), and it is upstream's `SupportCollar` of the
+transported set (`CoreLean.WilsonLoop.DomainSeq.supportCollar_iff`).  It is what the problem on
+`W` asks of `W`: with `2L ≤ RM`, `W` contains the blocks of the bonds of the layers which it reads
+(`HasCollar.containsLayerBlocks`). -/
+def HasCollar (W : Finset (Site S.size)) : Prop :=
+  ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W
+
 variable {D}
+
+/-- The torus has the collar. -/
+theorem hasCollar_univ : D.HasCollar univ := fun _ _ _ _ ↦ mem_univ _
+
+namespace HasCollar
+
+variable {W W' : Finset (Site S.size)}
+
+/-- A larger set has the collar. -/
+theorem mono (h : D.HasCollar W) (hW : W ⊆ W') : D.HasCollar W' :=
+  fun x y hy hxy ↦ hW (h x y hy hxy)
+
+/-- A set with the collar about `Ω₁` has the collar about every smaller first domain. -/
+theorem of_Ω_one_subset {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ} {D' : DomainSeq S e' he' R'}
+    (h : D.HasCollar W) (hΩ : D'.Ω 1 ⊆ D.Ω 1) : D'.HasCollar W :=
+  fun x y hy hxy ↦ h x y (hΩ hy) hxy
+
+/-- `Ω₁` lies in a set with the collar. -/
+theorem Ω_one_subset (h : D.HasCollar W) : D.Ω 1 ⊆ W :=
+  fun y hy ↦ h y y hy (by rw [Blocks.dinf_self]; exact Nat.zero_le _)
+
+end HasCollar
 
 /-- **A union of cells of `T^{(j)}` contains the blocks of the bonds of the layers**, if
 `Ω_{j+1} = ∅`: the layers of the orders `i ≤ j` are the only ones with bonds, and a union of
@@ -624,9 +658,8 @@ end in `Ω_j`, `1 ≤ j`, `i ≤ j`, lie in `W`.  For `i ≤ 1` they lie within 
 of that end, which is in `Ω₁`; for `i ≥ 2` they lie in `Ω_{i-1} ⊂ Ω₁`
 (`bondCells_subset_Ω_pred_of_mem_bondsMeeting`).  The bonds of the layers `Γ_i`, `i ≥ 1`, and the
 bonds of `T^{(n)}` and `T^{(n+1)}` of a step to `Ω_{n+1}` are such bonds. -/
-theorem bondCells_subset_of_mem_of_dinf_le (hRM : 2 * S.L ≤ R * S.L ^ e)
-    {W : Finset (Site S.size)}
-    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) {i j : ℕ} (hi : i ≤ S.k)
+theorem HasCollar.bondCells_subset {W : Finset (Site S.size)} (hW : D.HasCollar W)
+    (hRM : 2 * S.L ≤ R * S.L ^ e) {i j : ℕ} (hi : i ≤ S.k)
     (hj : 1 ≤ j) (hij : i ≤ j) {b : Fin 4 × Site (S.cellNum i)}
     (hb : b ∈ S.bondsMeeting i hi (D.Ω j)) : S.bondCells hi b ⊆ W := by
   intro x hx
@@ -653,14 +686,27 @@ those of a bond of `Γ_i`, `i ≥ 2`, lie in `Ω_{i-1} ⊂ Ω₁`
 (`CoreLean.WilsonLoop.DomainSeq.bondCells_subset_Ω_pred`).  Upstream's parallel is
 `CoreLean.RetainedVariational.support_row_inside` (`RetainedSupportGeometry.lean`), for the rows
 `SFBounds.Xc` of the retained bonds of a set with its `SupportCollar`. -/
-theorem containsLayerBlocks_of_mem_of_dinf_le (hRM : 2 * S.L ≤ R * S.L ^ e)
-    {W : Finset (Site S.size)}
-    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) : D.ContainsLayerBlocks W := by
+theorem HasCollar.containsLayerBlocks {W : Finset (Site S.size)} (hW : D.HasCollar W)
+    (hRM : 2 * S.L ≤ R * S.L ^ e) : D.ContainsLayerBlocks W := by
   intro i hi b hb hb1 hb2
   rcases Nat.eq_zero_or_pos i with rfl | hi0
   · exact S.bondCells_subset hi (CubeGrid.isUnion_of_side_eq_one (by simp) W) hb1 hb2
-  · exact D.bondCells_subset_of_mem_of_dinf_le hRM hW hi hi0 le_rfl
+  · exact hW.bondCells_subset hRM hi hi0 le_rfl
       (Scales.mem_bondsMeeting.2 (D.mem_layerBonds.1 hb).1)
+
+@[deprecated "Use `DomainSeq.HasCollar.bondCells_subset`." (since := "2026-12-23")]
+theorem bondCells_subset_of_mem_of_dinf_le (hRM : 2 * S.L ≤ R * S.L ^ e)
+    {W : Finset (Site S.size)}
+    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) {i j : ℕ} (hi : i ≤ S.k)
+    (hj : 1 ≤ j) (hij : i ≤ j) {b : Fin 4 × Site (S.cellNum i)}
+    (hb : b ∈ S.bondsMeeting i hi (D.Ω j)) : S.bondCells hi b ⊆ W :=
+  HasCollar.bondCells_subset (D := D) hW hRM hi hj hij hb
+
+@[deprecated "Use `DomainSeq.HasCollar.containsLayerBlocks`." (since := "2026-12-23")]
+theorem containsLayerBlocks_of_mem_of_dinf_le (hRM : 2 * S.L ≤ R * S.L ^ e)
+    {W : Finset (Site S.size)}
+    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) : D.ContainsLayerBlocks W :=
+  HasCollar.containsLayerBlocks (D := D) hW hRM
 
 end DomainSeq
 

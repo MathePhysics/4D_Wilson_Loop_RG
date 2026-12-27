@@ -3,8 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.AveragePlaquettes
 public import CoreLean.WilsonLoop.Core.MeanTransportBridge
 
-@[expose] public section
-
 /-!
 # The mean chains of a field with small plaquettes — `def:axial-gauge`, rule `m`
 
@@ -33,9 +31,9 @@ of the proof of `lem:axial-smallness`).
   a site from the domain of the averages on its determining cell `B^{j(x)}(x)` up to the order
   `j(x) - 1` and the domain of the mean along the chain.
 * `CoreLean.WilsonLoop.DomainSeq.meanChains_of_plaqDev_le`: a fine field with the plaquettes of a
-  regular field with the constant `a`, `0 ≤ a ≤ c₂`, has `DomainSeq.MeanChains`.
-* `CoreLean.WilsonLoop.DomainSeq.axialOnBlock_of_isAxialGauge_mean_of_plaqDev_le`: such a field in
-  our axial gauge of the mean rule is in upstream's axial gauge `AxialOnBlock` on every block.
+  regular field with the constant `a`, `0 ≤ a ≤ c₂`, on the domains `Ω_i`, `i ≥ 1`, has
+  `DomainSeq.MeanChains`, so that our axial gauge of the mean rule is upstream's for it
+  (`DomainSeq.MeanChains.isAxialGauge_iff_axialOnBlock`).
 
 ## Implementation notes
 
@@ -57,6 +55,8 @@ of the proof of `lem:axial-smallness`).
   `cor:axial-straight`, `def:regular-fields`(i), `prop:regular-averages`(ii),
   `lem:average-domain`(i), `lem:block-holonomies`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -139,6 +139,15 @@ namespace Scales
 variable {S : Scales} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ}
   (hr : G.IsLogRadius r)
 
+/-- The bound `a (a₀/a_{n+1})²` of `def:regular-fields`(i) at the order `n + 1` is the bound
+`(a/L²) (a₀/a_n)²` at the order `n`. -/
+theorem mul_spacing_zero_div_succ_sq (a : ℝ) (n : ℕ) :
+    a * (S.spacing 0 / S.spacing (n + 1)) ^ 2 =
+      a / (S.L : ℝ) ^ 2 * (S.spacing 0 / S.spacing n) ^ 2 := by
+  have hL : (S.L : ℝ) ≠ 0 := by exact_mod_cast S.L_pos.ne'
+  rw [← S.spacing_zero_div_succ_sq_mul n]
+  field_simp
+
 include hr in
 /-- **The averages lie in the domain of the mean on a union of cells** (Core, the proof of
 `lem:axial-smallness`, with `prop:regular-averages`(ii) and `lem:block-holonomies`): let `W` be a
@@ -205,17 +214,18 @@ variable [NeZero N]
 for which the averages and the transports below are defined", at the fields of the proof of
 `lem:axial-smallness`; `prop:regular-averages`(ii), `lem:average-domain`(i),
 `lem:block-holonomies`): a fine gauge field `V` whose plaquettes with corners in `Ω_i` are at most
-`a (a₀/a_i)²` for every `i ≤ k` (the plaquettes of `𝔘(a)`, `def:regular-fields`(i),
+`a (a₀/a_i)²` for every `1 ≤ i ≤ k` (the plaquettes of `𝔘(a)`, `def:regular-fields`(i),
 `DomainSeq.HasSmallPlaquettes`), with
 `0 ≤ a ≤ c₂` (`regAvgSmallConst`), has `DomainSeq.MeanChains`: along the chain of every fine site
-the averages and the mean transports are defined.
+the averages and the mean transports are defined.  Nothing is asked of the plaquettes which leave
+`Ω₁`, so that the statement applies to the extension of a field on a support `W ⊇ Ω₁`.
 
 The chain of a site `x` of the scale `j = j(x) ≥ 1` lies in `Ω_j`, a union of cells of `T^{(j)}`
 on which the plaquettes are at most `a (a₀/a_j)² = (a/L²) (a₀/a_{j-1})²`, so that the plaquettes
 of the averages `M^n(V)`, `n < j`, there are at most `2a/L²`. -/
 theorem meanChains_of_plaqDev_le {V : GField G S.size} {a : ℝ} (ha : 0 ≤ a)
     (hc : a ≤ regAvgSmallConst G r S.L)
-    (hV : ∀ i ≤ S.k, D.HasSmallPlaquettes i V a) :
+    (hV : ∀ i, 1 ≤ i → i ≤ S.k → D.HasSmallPlaquettes i V a) :
     D.MeanChains hr V := by
   intro x
   obtain ⟨m, hm⟩ | h0 : (∃ m, D.toDomSeq.sc x = m + 1) ∨ D.toDomSeq.sc x = 0 := by
@@ -225,19 +235,16 @@ theorem meanChains_of_plaqDev_le {V : GField G S.size} {a : ℝ} (ha : 0 ≤ a)
   · exact ⟨fun n hn ↦ absurd hn (by omega), fun n hn ↦ absurd hn (by omega)⟩
   have hj : D.toDomSeq.sc x ≤ S.k := D.toDomSeq.sc_le x
   have hx : x ∈ D.Ω (D.toDomSeq.sc x) := (Finset.mem_sdiff.1 (D.mem_sdiff_sc x)).1
-  have hL2 : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := by
-    have : (1 : ℝ) ≤ S.L := by exact_mod_cast S.L_pos
-    nlinarith
-  have hL0 : (0 : ℝ) < (S.L : ℝ) ^ 2 := by linarith
+  have hL2 : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast S.L_pos)
   have ha' : 0 ≤ a / (S.L : ℝ) ^ 2 := by positivity
   have hc' : a / (S.L : ℝ) ^ 2 ≤ regAvgSmallConst G r S.L := (div_le_self ha hL2).trans hc
   have hVj : ∀ y ν σ, plaqCorners y ν σ ⊆ D.Ω (D.toDomSeq.sc x) →
       (plaqDev V (y, ν, σ) : ℝ) ≤
         a / (S.L : ℝ) ^ 2 * (S.spacing 0 / S.spacing (D.toDomSeq.sc x - 1)) ^ 2 := by
     intro y ν σ hy
-    refine ((hV _ hj).plaqDev_le hy).trans_eq ?_
-    rw [hm, Nat.add_sub_cancel, ← S.spacing_zero_div_succ_sq_mul m, div_mul_eq_mul_div,
-      mul_comm, mul_div_assoc, mul_div_cancel_right₀ _ hL0.ne', mul_comm]
+    refine ((hV _ (by omega) hj).plaqDev_le hy).trans_eq ?_
+    rw [hm, Nat.add_sub_cancel]
+    exact S.mul_spacing_zero_div_succ_sq a m
   refine MeanChainsAt.of_mem_fineAvgDomainOn
     (fineAvgDomainOn_subset_of_subset S hr (D.isUnion_cells hj x hx) _
       (fineAvgDomainOn_anti S hr _ (by omega) hj
@@ -249,19 +256,16 @@ theorem meanChains_of_plaqDev_le {V : GField G S.size} {a : ℝ} (ha : 0 ≤ a)
   rw [CubeGrid.parent_cubeOf (S.cells_side_dvd_cells _ _ n.le_succ)]
   exact ((D.isUnion_cells hj).of_dvd (S.cells_side_dvd_cells _ hj hn)).mem_iff_centre x |>.1 hx
 
-/-- **Our axial gauge of the mean rule is upstream's at a field with small plaquettes** (Core,
-`def:axial-gauge` for the rule `m`, the rule of the step): a fine gauge field in the axial gauge
-of `TransportRule.mean S hr hG` whose plaquettes with corners in `Ω_i` are at most `a (a₀/a_i)²` for
-every `i ≤ k`, with `0 ≤ a ≤ c₂`, satisfies upstream's axial equations
-`CoreLean.RetainedGaugedBound.AxialOnBlock` on every block of the determining set
-(`meanChains_of_plaqDev_le`, `axialOnBlock_of_isAxialGauge_mean_of_meanChains`). -/
-theorem axialOnBlock_of_isAxialGauge_mean_of_plaqDev_le [NeZero R] {hG : G.LieInput}
-    {V : GField G S.size} (hax : D.IsAxialGauge (TransportRule.mean S hr hG) hr V) {a : ℝ}
-    (ha : 0 ≤ a) (hc : a ≤ regAvgSmallConst G r S.L)
-    (hV : ∀ i ≤ S.k, D.HasSmallPlaquettes i V a)
-    (p : SequenceIndex.BPt D.toSeqDom) :
-    RetainedGaugedBound.AxialOnBlock D.toSeqDom p (V.toConfig.cast D.size_eq_N0) :=
-  axialOnBlock_of_isAxialGauge_mean_of_meanChains hax (meanChains_of_plaqDev_le ha hc hV) p
+/-- **The chains of a field regular on a set `W ⊇ Ω₁` are mean chains**: the chains of the
+determining set read the field on `Ω₁` only (`meanChains_of_plaqDev_le`). -/
+theorem meanChains_of_restrict_mem_regularFields {W : Finset (Site S.size)}
+    (hW : D.Ω 1 ⊆ W) {hG : G.LieInput} {a : ℝ} (ha : 0 ≤ a) (hc : a ≤ regAvgSmallConst G r S.L)
+    {F : GField G S.size} (hF : SupportField.restrict W F ∈ regularFields D W hG a) :
+    D.MeanChains hr F :=
+  meanChains_of_plaqDev_le ha hc fun i hi hik x ν κ hx ↦ by
+    have h := plaqDev_extend_le_of_mem_regularFields D hG ha hF F hik
+      (Finset.subset_inter ((hx.trans (D.Ω_anti hi)).trans hW) hx)
+    rwa [SupportField.extend_restrict] at h
 
 end DomainSeq
 
