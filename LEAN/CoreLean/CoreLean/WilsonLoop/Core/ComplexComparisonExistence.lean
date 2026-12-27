@@ -5,7 +5,6 @@ public import CoreLean.WilsonLoop.Core.ChartTranslation
 public import CoreLean.WilsonLoop.Core.ComplexComparison
 public import CoreLean.WilsonLoop.Core.ComplexMinimiserDefined
 public import CoreLean.WilsonLoop.Core.SmallerSupportExistence
-public import CoreLean.WilsonLoop.Core.SummationNumbers
 
 /-!
 # The comparison at complex data, on the supports — `prop:comparison`(ii), (iii)
@@ -96,7 +95,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_comparisonFamily [ConnectedSpac
         ∀ b ∈ rowPolydiscC G (LBond D.toSeqDom) s,
           IsComplexComparisonMove D W.sites
             ((axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG) K.a₀v K.a₁v V').extend 1)
-            Q.δ₂ (16 * Q.B₆ * summationC1 L (1 / 2) (Q.δ₂ / 2)) Q.Ctm b
+            Q.δ₂ (2 * Q.B₆) Q.Ctm b
             (D.complexAxialMinimiser hG W.sites Z.data Z.field Z.radius Z.bound
               (retainedBackgroundMovedData (V'.toLayer D) b))
             (Form1.cast D.size_eq_N0.symm (φ b)) fun x ↦ w b (x.cast D.size_eq_N0) := by
@@ -133,7 +132,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_comparisonFamily [ConnectedSpac
     rw [one_mul] at h₁ h₂ h₇ h₈
     exact ⟨ε, h₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀⟩
   refine ⟨Qc,
-    max Qc.ϱ (max (T.toContSeq.r1 (1 / 2) Qc.δ₂) (T.toContSeq.r1 (1 / 2) (Qc.δ₂ / 2))), c₀,
+    max Qc.ϱ (T.toContSeq.r1 (1 / 2) Qc.δ₂), c₀,
     hc₀, h₂, ?_⟩
   intro S e he R _ D hD hϱ heM₁ W a a₁ t s hac ha₁a ht hs hts Z hZ hZa hrad hbd V' hV' hdev
   obtain rfl : S.L = L := hD.L_eq
@@ -191,7 +190,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_comparisonFamily [ConnectedSpac
   have hax : D.IsAxialGauge (TransportRule.mean S hr hG) hr (U.extend 1) :=
     (DomainSeq.isAxialGauge_congr W.Ω_one_subset fun _ hb ↦ SupportField.extend_congr _ _ _ hb).1
       (hM.isAxialGaugeOn_axialMinimiser (TransportRule.mean S hr hG) (hV'.mono haa))
-  exact ⟨Ω, φ, w, hφ, fun b hb ↦ hφ.isComplexComparisonMove hmin hax hQc.a₀_le hϱ.2.1 hϱ.2.2 hM
+  exact ⟨Ω, φ, w, hφ, fun b hb ↦ hφ.isComplexComparisonMove hmin hax hQc.a₀_le hϱ.2 hM
     (ε₁ := CA * a) (by positivity) hCAa (by nlinarith) (by linarith)
     (hM.containsLayerBlocks.eqOnLayers_averages_extend hUmin.1.2 1)
     (fun B hB ↦ hA rfl D hD.two_mul_L_le W (one_le_two.trans K.two_le_eM₁) (by omega) ha
@@ -226,9 +225,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isComplexComparisonMove [Connec
             (retainedBackgroundMovedData (V'.toLayer D) b)) H w := by
   obtain ⟨Q, ϱ, c₀, hc₀, -, h⟩ := hK.exists_comparisonFamily Kd
   have hB₆ := Q.B₆_nonneg
-  have hc := summationC1_nonneg L (1 / 2) (Q.δ₂ / 2)
-  refine ⟨Q.δ₂, 16 * Q.B₆ * summationC1 L (1 / 2) (Q.δ₂ / 2), Q.Ctm, ϱ, c₀, Q.δ₂_pos,
-    by positivity, Q.Ctm_pos.le, hc₀, ?_⟩
+  refine ⟨Q.δ₂, 2 * Q.B₆, Q.Ctm, ϱ, c₀, Q.δ₂_pos, by positivity, Q.Ctm_pos.le, hc₀, ?_⟩
   intro S e he R _ D hD hϱ heM₁ W a a₁ t s hac ha₁a ht hs hts Z hZ hZa hrad hbd V' hV' hdev b hb
   obtain ⟨-, φ, w, -, hφ⟩ := h hD hϱ W hac ha₁a ht hs hts hZ hZa hrad hbd hV' hdev
   exact ⟨_, _, hφ b hb⟩

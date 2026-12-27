@@ -306,14 +306,16 @@ theorem HasSupportMovedMinimiser.exists_complexAverage_pairMinimiser_eq [Connect
         C.complexAverage j (hj.trans_le ℓ.ord_le).le (hX.pairMinimiser hL 𝔫 Z P.depth W) b.1 b.2 =
           expU (Complex.I • Y) * C.complexAverage j (hj.trans_le ℓ.ord_le).le
             (Z.field P.depth).toConfig b.1 b.2 := by
-  obtain ⟨δ, C₂, C₃, ϱ, c₁, hδ, hC₂, hC₃, hc₁, hcomp⟩ := hK.exists_isComplexComparisonMove Kd
+  obtain ⟨δ, C₀, C₃, ϱ, c₁, hδ, hC₀, hC₃, hc₁, hcomp⟩ := hK.exists_isComplexComparisonMove Kd
+  obtain ⟨C₂, hC₂e⟩ : ∃ C₂, C₂ = 8 * C₀ * summationC1 L (1 / 2) (δ / 2) := ⟨_, rfl⟩
+  have hC₂ : 0 ≤ C₂ := hC₂e ▸ mul_nonneg (by positivity) (summationC1_nonneg _ _ _)
   obtain ⟨c₂, A, hc₂, hA, havg⟩ := DomainSeq.exists_complexAverage_gauge_moveC_eq (N := N) hG L
   have hB₃ : 0 < K.B₃ := K.B₃_pos
   have ha₁v := K.a₁v_pos
   have hCd' : 0 < Kd.Cd' := by linarith [Kd.one_add_four_mul_Cd_le, Kd.one_le_Cd]
   obtain ⟨q, hq⟩ : ∃ q : ℝ, q = C₂ * L ^ 2 + C₃ * (C₂ * L ^ 3) := ⟨_, rfl⟩
   have hq₀ : 0 ≤ q := by rw [hq]; positivity
-  refine ⟨A * q + 1, max ϱ (Real.log L * (2 / δ)),
+  refine ⟨A * q + 1, max ϱ (max (Real.log L * (2 / δ)) (summationR1 L (1 / 2) (δ / 2))),
     min (min c₁ (K.a₁v / Kd.Cd')) (min (c₂ / K.B₃) (min (c₂ / (q + 1)) 1)),
     le_add_of_nonneg_left (by positivity), by positivity, ?_⟩
   intro eMc hMc hϱ C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX Z a ha hac hZ W β hβ hβa hW hWΛ j hj hhj b hb
@@ -322,7 +324,8 @@ theorem HasSupportMovedMinimiser.exists_complexAverage_pairMinimiser_eq [Connect
   rw [le_div_iff₀' hCd'] at hac₂
   rw [le_div_iff₀' hB₃] at hac₃
   rw [le_div_iff₀' (by positivity)] at hac₄
-  obtain ⟨hϱ₁, hϱ₂⟩ := max_le_iff.1 hϱ
+  simp only [max_le_iff] at hϱ
+  obtain ⟨hϱ₁, hϱ₂, hr1⟩ := hϱ
   have hL₁ : (1 : ℝ) ≤ L := by
     rw [← h𝔫.L_eq]
     exact_mod_cast C.L_pos
@@ -382,6 +385,12 @@ theorem HasSupportMovedMinimiser.exists_complexAverage_pairMinimiser_eq [Connect
   have hgrow (x : Site C.size) (hx : x ∈ ℓ.reducedRegion P.toOperationParams X n) :=
     hX.rowGrowthLE_layerRows hL 𝔫 H.two_mul_L_le (by positivity : 0 ≤ δ / 2) hlogδ hβ hlog2 hW hWΛ
       (subset_siteNbhd _ (C.L ^ n) hx)
+  -- the bounds of the move at rows of growth `δ/2`
+  have hRM₁ : C.L ≤ 27 * C.L ^ 𝔫.cubeTest.eMc := by have := H.two_mul_L_le; omega
+  have hsize {x : Site C.size} {β' : ℝ} (hβ' : 0 ≤ β') (h : D.RowGrowthLE _ (δ / 2) β' _) :=
+    hC₂e ▸ hF.size_le_of_rowGrowthLE (x := x) hδ hC₀ hRM₁ (hr1.trans hRM) hβ' h
+  have hgauge {x : Site C.size} {β' : ℝ} (hβ' : 0 ≤ β') (h : D.RowGrowthLE _ (δ / 2) β' _) :=
+    hC₂e ▸ hF.norm_gauge_sub_one_le_of_rowGrowthLE (x := x) hδ hC₀ hC₃ hRM₁ (hr1.trans hRM) hβ' h
   -- the blocks of `b` lie in `X`, and `b` meets `Ω_j`
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hhj
   obtain ⟨hbΩ, hbX⟩ := h𝔫.bondCells_subset_of_mem_stageFineBonds hX hL hj hb
@@ -410,7 +419,7 @@ theorem HasSupportMovedMinimiser.exists_complexAverage_pairMinimiser_eq [Connect
       · have hs := C.spacing_pos (D.toDomSeq.sc x)
         have hFn : ‖F μ x‖ ≤ C₂ * C.L ^ 2 * β :=
           le_of_mul_le_mul_left ((mul_norm_le_comparisonFieldSize _ _ hs.le x μ).trans
-            ((hF.size_le x _ (hβx x) (hgrow x (hcell' hx))).trans_eq (by ring))) hs
+            ((hsize (hβx x) (hgrow x (hcell' hx))).trans_eq (by ring))) hs
         have := mul_le_mul_of_nonneg_left hFn hsj.le
         linarith
       · have hsc : D.toDomSeq.sc x ≤ P.oldOrder n + m + 1 := D.sc_le_of_notMem fun h ↦ by
@@ -420,23 +429,23 @@ theorem HasSupportMovedMinimiser.exists_complexAverage_pairMinimiser_eq [Connect
             (hcell hx)
         have hsp : C.spacing (D.toDomSeq.sc x) ≤ C.L * C.spacing (P.oldOrder n + m) :=
           (C.spacing_monotone hsc).trans_eq (C.spacing_succ _)
-        refine (hF.norm_gauge_sub_one_le x _ (hβx x) (hgrow x (hcell' hx))).trans ?_
+        refine (hgauge (hβx x) (hgrow x (hcell' hx))).trans ?_
         calc C₃ * (C₂ * (C.L ^ 2 * β * C.spacing (D.toDomSeq.sc x)))
             ≤ C₃ * (C₂ * (C.L ^ 2 * β * (C.L * C.spacing (P.oldOrder n + m)))) := by gcongr
           _ = _ := by ring
     · -- everywhere the rows are at most `β a_n`
       rw [ite_eq_right hj'] at hτ
       subst hτ
-      have hg (x) := hF.bounds_of_le_spacing H.two_mul_L_le hδ.le hlogδ le_rfl hs₀ (fun c ↦
-        ((norm_le_pi_norm _ c).trans hmem.2).trans (by rw [zero_mul, zero_add])) x
+      have hg (x) := D.rowGrowthLE_of_le_spacing H.two_mul_L_le (half_pos hδ).le hlogδ le_rfl hs₀
+        (fun c ↦ ((norm_le_pi_norm _ c).trans hmem.2).trans (by rw [zero_mul, zero_add])) x
       simp only [mul_zero, zero_mul, zero_add] at hg
       have hL₂ := one_le_pow₀ (n := 2) hL₁
       have hL₃ := one_le_pow₀ (n := 3) hL₁
       refine ⟨Scales.normLeOnBlocks_spacing_smul_iff.2 fun μ x hx hx' ↦
         (Scales.normLeOnBlocks_spacing_smul_iff.1 (D.normLeOnBlocks_of_mem_bondsMeeting
           H.two_mul_L_le (H := F) (fun μ x ↦ (mul_norm_le_comparisonFieldSize _ _
-            (C.spacing_pos _).le x μ).trans (hg x).1) _ hbΩ) μ x hx hx').trans ?_,
-        fun x _ ↦ (hg x).2.trans ?_⟩
+            (C.spacing_pos _).le x μ).trans (hsize hs₀ (hg x))) _ hbΩ) μ x hx hx').trans ?_,
+        fun x _ ↦ (hgauge hs₀ (hg x)).trans ?_⟩
       · calc (C.L : ℝ) * (C₂ * (β * C.spacing n)) = C₂ * (β * C.spacing n) * C.L := by ring
           _ ≤ C₂ * (β * C.spacing n) * C.L ^ 2 := by gcongr; nlinarith
           _ = _ := by ring

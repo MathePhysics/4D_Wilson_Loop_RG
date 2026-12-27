@@ -11,8 +11,9 @@ public import CoreLean.WilsonLoop.Core.StepWordExpansion
 Let `U'` be a configuration at complex data which is a move of a gauge field `V`
 (`IsComplexComparisonMove`, `prop:comparison`(ii)).  The change of a weighted action from `V` to
 `U'` is at most a sum over the base points of the plaquettes of the bounds of `lem:weighted-action`,
-where the size of the field at a point is given by the growth of the rows seen from there, and the
-size of the plaquettes of `V` and the unit may also depend on the point.
+where the size of the form of the move, that of the plaquettes of `V` and the unit may all depend on
+the point.  By `eq:comparison` the size of the form at a point is given by the growth of the rows
+seen from there (`HasComparisonBounds.size_le_of_rowGrowthLE`).
 
 In `prop:wilson-local-complex` this bounds the change of the action on the plaquettes for which the
 real configuration has the bounds of the tests, and the term with the coupling `g''⁻² - g_n⁻²`.
@@ -105,10 +106,12 @@ theorem norm_plaquetteActionOn_expMul_add_sub_le [NeZero N] {m : ℕ} [NeZero m]
 let `U'` be a move of the gauge field `V` on `W` with rows `b` (`IsComplexComparisonMove`), and let
 `|ζ| ≤ ω_x` be a weight on the plaquettes in `Y ⊆ W` based at `x` which vanishes unless `x` lies in
 `Q`.  Let the plaquettes `p` of nonzero weight have `|V(∂p) - 1| ≤ α_x (a₀/a_i)²` at the base point
-`x`, `i` the layer of `x`, and let the rows have the growth `δ/2` with the number `β_x`,
-`C β_x < 1/4096`, seen from the points `x` of `Q`.  Then
+`x`, `i` the layer of `x`, and let the form of the move have the size `ρ_x < 1/4096` at the points
+`x` of `Q`, in the sense of `eq:comparison`.  Then
 
-`|A(ζ, U') - A(ζ, V)| ≤ 252 ∑_{x ∈ Q} ω_x C β_x (√𝗇 α_x + 80 C β_x)(a₀/a_i)⁴`. -/
+`|A(ζ, U') - A(ζ, V)| ≤ 252 ∑_{x ∈ Q} ω_x ρ_x (√𝗇 α_x + 80 ρ_x)(a₀/a_i)⁴`.
+
+For rows of growth `δ/2`, `HasComparisonBounds.size_le_of_rowGrowthLE` gives `ρ_x`. -/
 theorem IsComplexComparisonMove.norm_plaquetteActionOn_sub_le [NeZero N] {S : Scales} {e : ℕ}
     {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {W Y : Finset (Site S.size)}
     {V : GField G S.size} {δ C C' : ℝ} {b : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ}
@@ -117,14 +120,14 @@ theorem IsComplexComparisonMove.norm_plaquetteActionOn_sub_le [NeZero N] {S : Sc
     (h : IsComplexComparisonMove D W V δ C C' b U' H w) (hYW : Y ⊆ W)
     {ζ : Site S.size × Fin 4 × Fin 4 → ℝ} {w₀ : Site S.size → ℝ} (hw₀ : ∀ x, 0 ≤ w₀ x)
     (hζ : ∀ p ∈ plaquettesIn Y, |ζ p| ≤ w₀ p.1) {Q : Finset (Site S.size)}
-    (hQ : ∀ p ∈ plaquettesIn Y, ζ p ≠ 0 → p.1 ∈ Q) {α β : Site S.size → ℝ}
+    (hQ : ∀ p ∈ plaquettesIn Y, ζ p ≠ 0 → p.1 ∈ Q) {α ρ : Site S.size → ℝ}
     (hα : ∀ x ∈ Q, 0 ≤ α x) (hαs : ∀ x ∈ Q, Real.sqrt N * α x ≤ 1 / 512)
     (hP : ∀ p ∈ plaquettesIn Y, ζ p ≠ 0 →
       (plaqDev V p : ℝ) ≤ α p.1 * (S.spacing 0 / S.spacing (D.toDomSeq.sc p.1)) ^ 2)
-    (hβ : ∀ x ∈ Q, 0 ≤ β x) (hβs : ∀ x ∈ Q, C * β x < 1 / 4096)
-    (hb : ∀ x ∈ Q, D.RowGrowthLE b (δ / 2) (β x) (SmallFieldBlocks.bc D.toDomSeq x)) :
+    (hρ : ∀ x ∈ Q, comparisonFieldSize V H (S.spacing (D.toDomSeq.sc x)) x ≤ ρ x)
+    (hρs : ∀ x ∈ Q, ρ x < 1 / 4096) :
     ‖plaquetteActionOn Y ζ U' - plaquetteActionOn Y ζ V.toConfig‖ ≤
-      252 * ∑ x ∈ Q, w₀ x * (C * β x * (Real.sqrt N * α x + 80 * (C * β x)) *
+      252 * ∑ x ∈ Q, w₀ x * (ρ x * (Real.sqrt N * α x + 80 * ρ x) *
         (S.spacing 0 / S.spacing (D.toDomSeq.sc x)) ^ 4) := by
   classical
   have he : plaquetteActionOn Y ζ U' =
@@ -135,17 +138,16 @@ theorem IsComplexComparisonMove.norm_plaquetteActionOn_sub_le [NeZero N] {S : Sc
   have hsp (x : Site S.size) := S.spacing_pos (D.toDomSeq.sc x)
   have hle (x : Site S.size) : S.spacing 0 ≤ S.spacing (D.toDomSeq.sc x) :=
     S.spacing_monotone (Nat.zero_le _)
-  have hCβ : ∀ x ∈ Q, 0 ≤ C * β x := fun x hx ↦
-    (comparisonFieldSize_nonneg V H (hsp x).le x).trans (h.size_le x _ (hβ x hx) (hb x hx))
+  have hρ₀ : ∀ x ∈ Q, 0 ≤ ρ x := fun x hx ↦
+    (comparisonFieldSize_nonneg V H (hsp x).le x).trans (hρ x hx)
   have key := norm_plaquetteActionOn_expMul_add_sub_le V.isGField_toConfig hw₀ hζ hQ
-    (S.spacing_pos 0) (a := fun x ↦ S.spacing (D.toDomSeq.sc x)) (ρ := fun x ↦ C * β x)
-    (d := fun x ↦ C * β x) (fun x _ ↦ hle x) hα hαs hP hCβ hβs hCβ
-    (fun x hx ↦ by linarith [hCβ x hx]) (A := 0) (B := H)
-    (fun p hp h0 ↦ .zero (hCβ _ (hQ p hp h0)) _ _ _) fun p hp h0 ↦ ?_
+    (S.spacing_pos 0) (a := fun x ↦ S.spacing (D.toDomSeq.sc x)) (ρ := ρ) (d := ρ)
+    (fun x _ ↦ hle x) hα hαs hP hρ₀ hρs hρ₀ (fun x hx ↦ by linarith [hρ₀ x hx]) (A := 0) (B := H)
+    (fun p hp h0 ↦ .zero (hρ₀ _ (hQ p hp h0)) _ _ _) fun p hp h0 ↦ ?_
   · rwa [zero_add, RetainedSmallField.expMul_zero'] at key
   · have hx := hQ p hp h0
     refine .of_norm_add_le V.isGField_toConfig (S.spacing_pos 0) (hle _) ?_ _ _
-    refine le_trans ?_ (h.size_le p.1 _ (hβ _ hx) (hb _ hx))
+    refine le_trans ?_ (hρ _ hx)
     have := hsp p.1
     exact le_add_of_nonneg_right (by positivity)
 
@@ -225,14 +227,20 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_norm_plaquetteActionOn_one_sub_
           ∑ c ∈ Tᶜ, Real.exp (-(δ * d c)) * ‖b c‖) := by
   obtain ⟨δ₁, C₁, ϱ₁, c₁, hδ₁, hC₁, hc₁, h₁⟩ :=
     hK.exists_norm_plaquetteActionOn_meetWeight_sub_le Kd
-  obtain ⟨δ₂, C₂, C', ϱ₂, c₂, hδ₂, hC₂, -, hc₂, h₂⟩ := hK.exists_isComplexComparisonMove Kd
+  obtain ⟨δ₂, C₀, C', ϱ₂, c₂, hδ₂, hC₀, -, hc₂, h₂⟩ := hK.exists_isComplexComparisonMove Kd
+  obtain ⟨C₂, hC₂e⟩ : ∃ C₂, C₂ = 8 * C₀ * summationC1 L (1 / 2) (δ₂ / 2) := ⟨_, rfl⟩
+  have hC₂ : 0 ≤ C₂ := hC₂e ▸ mul_nonneg (by positivity) (summationC1_nonneg _ _ _)
   have hN : 0 ≤ Real.sqrt N := Real.sqrt_nonneg _
-  refine ⟨min δ₁ (δ₂ / 2), C₁ + 252 * C₂ * (Real.sqrt N + 80 * C₂), max ϱ₁ ϱ₂,
+  refine ⟨min δ₁ (δ₂ / 2), C₁ + 252 * C₂ * (Real.sqrt N + 80 * C₂),
+    max ϱ₁ (max ϱ₂ (summationR1 L (1 / 2) (δ₂ / 2))),
     min (min c₁ c₂) (min (1 / (512 * (Real.sqrt N + 1))) (1 / (4097 * (C₂ + 1)))),
     by positivity, by positivity, by positivity, ?_⟩
   intro S e he R _ D hD hϱ heM₁ W a a₁ t s hac ha₁a ht hs hts Z hZ hZa hrad hbd V' hV' hdev U' hU' j
     hj I Y hYW hIY hIsc hI hYsc ε hε hεc hP b hb hbI β hβ hβc hgrow T hT d hd hdist
+  obtain rfl := hD.L_eq
   simp only [le_min_iff] at hac hεc hβc
+  have hϱ' {ϱ₃ : ℝ} (h : ϱ₃ ≤ max ϱ₂ (summationR1 S.L (1 / 2) (δ₂ / 2))) :=
+    h.trans ((le_max_right _ _).trans hϱ)
   have hIY' : I ⊆ Y := (subset_siteNbhd _ _).trans hIY
   have hrat : 0 ≤ (S.spacing 0 / S.spacing j) ^ 4 := by positivity
   -- the rows near the region
@@ -275,7 +283,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_norm_plaquetteActionOn_one_sub_
   rw [plaquetteActionOn_meetWeight_of_subset hYW h1Y,
     plaquetteActionOn_meetWeight_of_subset hYW h1Y] at key₁
   -- the other plaquettes
-  obtain ⟨H, w, hmove⟩ := h₂ hD ((le_max_right _ _).trans hϱ) W hac.1.2 ha₁a ht hs hts hZ hZa hrad
+  obtain ⟨H, w, hmove⟩ := h₂ hD (hϱ' (le_max_left _ _)) W hac.1.2 ha₁a ht hs hts hZ hZa hrad
     hbd hV' hdev b hb
   rw [← hU'] at hmove
   have hpI : ∀ p ∈ plaquettesIn Y, (1 - meetWeight (I : Set (Site S.size))) p ≠ 0 →
@@ -297,17 +305,20 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_norm_plaquetteActionOn_one_sub_
       rw [Pi.sub_apply, Pi.one_apply, abs_le]
       constructor <;> linarith)
     (Q := Y \ I) (fun p hp h0 ↦ (mem_plaquettesIn.1 (hpI p hp h0)).2 (mem_plaqCorners_self ..))
-    (α := fun _ ↦ ε) (β := fun _ ↦ β) (fun _ _ ↦ hε) (fun _ _ ↦ hεs)
+    (α := fun _ ↦ ε) (ρ := fun _ ↦ C₂ * β) (fun _ _ ↦ hε) (fun _ _ ↦ hεs)
     (fun p hp h0 ↦ by
       have hp' := hpI p hp h0
       rw [hYsc _ ((mem_plaquettesIn.1 hp').2 (mem_plaqCorners_self ..))]
       exact hP p hp')
-    (fun _ _ ↦ hβ) (fun _ _ ↦ hβs)
-    fun x hx c ↦ (hgrow x hx c).trans (by
+    (fun x hx ↦ by
+      rw [hC₂e]
+      refine hmove.size_le_of_rowGrowthLE hδ₂ hC₀ (by have := hD.two_mul_L_le; omega)
+        (hϱ' (le_max_right _ _)) hβ fun c ↦ (hgrow x hx c).trans ?_
       have := D.siteDist_nonneg (SmallFieldBlocks.bc D.toDomSeq x)
         ((S.cells c.scale c.2.1).centre (D.lbondSite c))
       gcongr
       exact min_le_right _ _)
+    fun _ _ ↦ hβs
   rw [sum_congr rfl fun x hx ↦ by rw [hYsc x hx], sum_const, nsmul_eq_mul] at key₂
   -- together
   set A := (#(Y \ I) : ℝ) * (S.spacing 0 / S.spacing j) ^ 4 with hA

@@ -190,8 +190,9 @@ and `Kd` only, with the following property.  Let the centre, the data `V'` and `
 Then the configuration at `W` is on the bonds in `X` a move `(e^{ia₀H}U')^u` of the one at `V'`
 (`IsComplexComparisonMove`), by rows which have, from every site `x` of `W_h^{∼3}`, the growth `δ/2`
 with the number `L³ τ`, and in the layer `j` of `W_h` with the further factor
-`e^{-(δ/6)(L M R_{h+1} - 2)} λ_j` (`oldDecay`).  By `IsComplexComparisonMove.size_le` the field `H`
-and its gradient are at most `C₂` times this number at `x` in the unit of its layer. -/
+`e^{-(δ/6)(L M R_{h+1} - 2)} λ_j` (`oldDecay`).  By `HasComparisonBounds.size_le_of_rowGrowthLE` the
+field `H` and its gradient are at most a constant times this number at `x` in the unit of its
+layer. -/
 theorem HasSupportMovedMinimiser.exists_isComplexComparisonMove_oldNbhd
     [ConnectedSpace G.carrier] (hS : HasSupportMovedMinimiser K hr hG Kd)
     (hK : K.IsMinimalOrbit hr hG) :
@@ -316,15 +317,19 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_oldNbhd_weight_su
               ∑ j : Fin (P.oldOrder n + 1), (#(ℓ.oldLayerPoints P X j) : ℝ) *
                 oldLayerDecay C.L (P.oldOrder n) j * w j) := by
   classical
-  obtain ⟨δ, C₂, C', ϱ, c₁, hδ, hC₂, -, hc₁, H₁⟩ := hS.exists_isComplexComparisonMove_oldNbhd hK
+  obtain ⟨δ, C₀, C', ϱ, c₁, hδ, hC₀, -, hc₁, H₁⟩ := hS.exists_isComplexComparisonMove_oldNbhd hK
+  obtain ⟨C₂, hC₂e⟩ : ∃ C₂, C₂ = 8 * C₀ * summationC1 L (1 / 2) (δ / 2) := ⟨_, rfl⟩
+  have hC₂ : 0 ≤ C₂ := hC₂e ▸ mul_nonneg (by positivity) (summationC1_nonneg _ _ _)
   have ha₁v := K.a₁v_pos
   have hB₃ := K.B₃_pos
-  refine ⟨δ / 6, 252 * C₂ * L ^ 3 * (100 ^ 4 + Real.exp (δ / 6 * 2)), ϱ,
+  refine ⟨δ / 6, 252 * C₂ * L ^ 3 * (100 ^ 4 + Real.exp (δ / 6 * 2)),
+    max ϱ (summationR1 L (1 / 2) (δ / 2)),
     min (min c₁ K.a₁v) (min (1 / (4097 * (C₂ + 1) * (L ^ 3 + 1)))
       (1 / (512 * (Real.sqrt N + 1) * (L ^ 2 + 1) * K.B₃))), by positivity, by positivity,
     by positivity, ?_⟩
   intro eMc hMc hϱ C hL 𝔫 h𝔫 h𝔱 n ℓ P X hX Z a t ha hac hZ V' W β β₂ h hτc ζ w₁ w hw₁ hw hζ₁
     hζ₂
+  obtain ⟨hϱ, hr1⟩ := max_le_iff.1 hϱ
   have hβ := h.nonneg_left
   have hβ₂ := h.nonneg_right
   simp only [le_min_iff] at hac hτc
@@ -340,6 +345,10 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_oldNbhd_weight_su
   rw [← hU'] at hUreg
   obtain ⟨b, F, u, hF, hrow⟩ := H₁ hMc hϱ h𝔫 h𝔱 ha hac.1.1 hZ h
   obtain rfl := h𝔫.L_eq
+  have hRM : (C.L : ℝ) ^ eMc ≤ ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ) := by
+    rw [h𝔫.eMc_eq]
+    push_cast
+    linarith [show (0 : ℝ) ≤ (C.L : ℝ) ^ eMc by positivity]
   have hsn := C.spacing_pos n
   have hsh := C.spacing_pos (P.oldOrder n)
   -- the numbers
@@ -394,14 +403,15 @@ theorem HasSupportMovedMinimiser.exists_norm_plaquetteActionOn_oldNbhd_weight_su
       · exact hζ₁ p hp hp₀)
     (Q := ℓ.oldNbhd X (P.oldOrder n) 3)
     (fun p hp _ ↦ (mem_plaquettesIn.1 hp).2 (mem_plaqCorners_self ..))
-    (α := fun _ ↦ (C.L : ℝ) ^ 2 * (K.B₃ * a)) (β := fun x ↦ q * τ * κ x) (fun _ _ ↦ hα)
-    (fun _ _ ↦ hαs) (fun p hp _ ↦ by
+    (α := fun _ ↦ (C.L : ℝ) ^ 2 * (K.B₃ * a)) (ρ := fun x ↦ C₂ * (q * τ * κ x))
+    (fun _ _ ↦ hα) (fun _ _ ↦ hαs) (fun p hp _ ↦ by
       have h := DomainSeq.plaqDev_extend_le_of_mem_regularFields_sc _ _ (by positivity) hUreg 1
         (plaquettesIn_mono hY₃ hp)
       exact h)
-    (fun x _ ↦ mul_nonneg (by positivity) (hκ₀ x))
+    (fun x hx ↦ hC₂e ▸ hF.size_le_of_rowGrowthLE hδ hC₀ (by have := H.two_mul_L_le; omega)
+      (hr1.trans hRM) (mul_nonneg (by positivity) (hκ₀ x)) (hrow x hx))
     (fun x _ ↦ lt_of_le_of_lt (mul_le_mul_of_nonneg_left
-      (mul_le_of_le_one_right (by positivity) (hκ₁ x)) hC₂) hqτ) hrow
+      (mul_le_of_le_one_right (by positivity) (hκ₁ x)) hC₂) hqτ)
   refine key.trans ?_
   -- the sums over the sites
   obtain ⟨f, hf⟩ : ∃ f : Site C.size → ℝ, f = fun x ↦

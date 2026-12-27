@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ComparisonBounds
 public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiser
 public import CoreLean.WilsonLoop.Core.HolomorphicFamily
 public import CoreLean.WilsonLoop.Core.LayerGain
@@ -13,8 +14,8 @@ values in `𝔤^c`: the configurations `(e^{ia₀𝓗'(B)}U)^{w(B)}` are holomor
 they are the minimal configurations of the data `e^{iB}V'₀`.  `Core/ComparisonMove.lean` reads the
 real part in our sequences of domains.  This file reads the complex part: at complex data
 `e^{iB}V'₀` the minimiser `U^{ax}` of `def:chain-pair`(ii) (`DomainSeq.complexAxialMinimiser`),
-formed at any centre `𝖣^r`, is the moved configuration of the comparison, and the bound
-`eq:comparison` holds for rows which grow with the distance.
+formed at any centre `𝖣^r`, is the moved configuration of the comparison, with the bound
+`eq:comparison` (`HasComparisonBounds`).
 
 The first statement is the identity theorem: a function which is holomorphic in the rows and which
 is, at the real rows, the minimiser in the axial gauge of the real data, is `U^{ax}` at the complex
@@ -23,22 +24,16 @@ a holomorphic function of the data").
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.DomainSeq.RowGrowthLE D b δ β y`: seen from the site `y`, the rows `b` on the
-  bonds of the layers are at most `β e^{δ d(y, c'_-)}`.
 * `CoreLean.WilsonLoop.IsComplexComparisonMove`: a form with values in `𝔤^c` and a gauge
   transformation with values in `G^c` move a gauge field to a configuration on the bonds of a set,
-  with the bounds of `eq:comparison` and of `lem:gauged-bound`.
+  with the bounds of the first line of `eq:comparison` and of `lem:gauged-bound`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.DomainSeq.retainedComparisonMoment_le_of_rowGrowthLE`: the second inequality
-  of `eq:comparison` for rows of growth `δ/2`.
 * `CoreLean.WilsonLoop.DomainSeq.rowGrowthLE_of_le_spacing`: rows of the size `β₁ a_i + β₂` on the
   layer `i` have the growth `δ`, with `β = L² β₁ a_j + β₂` at a site of the layer `j`; and
   `rowGrowthLE_of_pathsMeet`, with the layer `i` replaced by one which every path to the bond meets.
 * `CoreLean.WilsonLoop.DomainSeq.complexAxialMinimiser_eqOn_rowPolydiscC`: the identity theorem.
-* `CoreLean.WilsonLoop.IsComplexComparisonMove.bounds_of_le_spacing`: the bounds of the move for
-  such rows.
 * `CoreLean.RetainedVariational.IsSupportedComparisonOn.isComplexComparisonMove`:
   **`prop:comparison`(ii), (iii) at complex data**, for `U^{ax}` at any centre.
 
@@ -68,45 +63,6 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 /-! ### Rows which grow with the distance -/
 
 namespace DomainSeq
-
-/-- **Rows of growth `δ`** (Core, the use of `eq:comparison` with bonds near and far): seen from the
-site `y`, the row at every bond `c'` of the layers is at most `β e^{δ d(y, c'_-)}`. -/
-def RowGrowthLE (D : DomainSeq S e he R) (b : LBond D.toSeqDom → Mat) (δ β : ℝ)
-    (y : Site S.size) : Prop :=
-  ∀ c, ‖b c‖ ≤ β * Real.exp (δ * D.siteDist y ((S.cells c.scale c.2.1).centre (D.lbondSite c)))
-
-/-- **The second inequality of `eq:comparison` for rows of growth `δ/2`** (Core,
-`prop:comparison`(ii), with `eq:summation` at the rate `δ/2`): if, seen from the centre `y` of the
-block of `x`, `‖b(c')‖ ≤ β e^{(δ/2) d(y, c'_-)}`, then
-`Σ_{c'} e^{-δ d(y, c'_-)}‖b(c')‖ ≤ 8 c₁(½, δ/2) β`. -/
-theorem retainedComparisonMoment_le_of_rowGrowthLE {δ : ℝ} (hδ : 0 < δ)
-    (hRM : S.L ≤ R * S.L ^ e)
-    (hr1 : D.toSeqDom.toContSeq.r1 (1 / 2) (δ / 2) ≤ ((R * S.L ^ e : ℕ) : ℝ))
-    {b : LBond D.toSeqDom → Mat} {x : Site S.size} {β : ℝ} (hβ : 0 ≤ β)
-    (hb : D.RowGrowthLE b (δ / 2) β (SmallFieldBlocks.bc D.toDomSeq x)) :
-    retainedComparisonMoment D.toSeqDom δ univ b (blockPoint (x.cast D.size_eq_N0)) ≤
-      8 * D.toSeqDom.toContSeq.c1 (1 / 2) (δ / 2) * β := by
-  set y : Bp D.toSeqDom := blockPoint (x.cast D.size_eq_N0) with hy
-  have hc (c : LBond D.toSeqDom) :
-      ‖b c‖ ≤ β * Real.exp (δ / 2 * D.toSeqDom.dF y.val (initialFine D.toSeqDom c)) := by
-    have h := hb c
-    change _ ≤ β * Real.exp (δ / 2 * D.siteDist _ (S.levelEmbedding _ _ (D.lbondSite c))) at h
-    rwa [siteDist, ← D.bc_toSeqDom_cast, ← D.initialFine_eq_cast_levelEmbedding] at h
-  have hsum := retained_background_bond_summation D.toSeqDom (half_pos hδ) hRM hr1 univ y
-  have hdist : 0 ≤ retainedDirectionDistance D.toSeqDom univ y.val :=
-    Real.sInf_nonneg (by rintro _ ⟨c, -, rfl⟩; exact D.toSeqDom.dF_nonneg _ _)
-  have hc1 := c1_nonneg (S := D.toSeqDom) (1 / 2) (δ / 2)
-  calc retainedComparisonMoment D.toSeqDom δ univ b y
-      ≤ ∑ c, Real.exp (-(δ / 2) * D.toSeqDom.dF y.val (initialFine D.toSeqDom c)) * β := by
-        refine sum_le_sum fun c _ ↦
-          (mul_le_mul_of_nonneg_left (hc c) (Real.exp_nonneg _)).trans_eq ?_
-        rw [mul_left_comm, ← Real.exp_add, mul_comm β]
-        ring_nf
-    _ ≤ 8 * D.toSeqDom.toContSeq.c1 (1 / 2) (δ / 2) * β := by
-        rw [← sum_mul]
-        refine mul_le_mul_of_nonneg_right
-          (hsum.trans (mul_le_of_le_one_right (by positivity) ?_)) hβ
-        exact Real.exp_le_one_iff.2 (by nlinarith)
 
 /-- **Rows whose size is that of a layer which every path meets** (Core, `lem:distance`(ii), as in
 the proof of `lem:layer-gain`): let every bond `c'` of the layers have an index `m` such that every
@@ -260,45 +216,20 @@ end DomainSeq
 /-- **The move to a configuration at complex data** (Core, `prop:comparison`(ii), (iii),
 `lem:gauged-bound`), for a sequence `D`, a gauge field `V` on the fine lattice and rows `b` with
 values in `𝔤^c`: a form `H` with values in `𝔤^c` and a gauge transformation `w` with values in
-`G^c` such that the configuration `U'` is `(e^{ia₀H}V)^w` on the bonds in `W`, and at the sites `x`
-from which the rows have the growth `δ/2` with the number `β` (`DomainSeq.RowGrowthLE`) the left
-side of `eq:comparison` is at most `C β` and `‖w(x) - 1‖ ≤ C' C β`. -/
+`G^c` such that the configuration `U'` is `(e^{ia₀H}V)^w` on the bonds in `W`, with the first line
+of `eq:comparison` and the bound of `w - id` (`HasComparisonBounds`).  The second line, for rows
+which grow with the distance, is `HasComparisonBounds.size_le_of_rowGrowthLE`. -/
 structure IsComplexComparisonMove (D : DomainSeq S e he R) (W : Finset (Site S.size))
     (V : GField G S.size) (δ C C' : ℝ) (b : LBond D.toSeqDom → Mat) (U' : Config N S.size)
-    (H : Form1 N S.size) (w : Site S.size → GLN) : Prop where
+    (H : Form1 N S.size) (w : Site S.size → GLN) : Prop
+    extends HasComparisonBounds D V δ C C' b H w where
   /-- The configuration is the moved field on the bonds in `W`. -/
   eq_gauge_moveC : ∀ c ∈ bondsIn W, U' c.1 c.2 =
     (AverageHolo.moveC V.toConfig ((S.spacing 0 : ℂ) • H)).gauge w c.1 c.2
+  /-- The form has values in `𝔤^c`. -/
   mem_lieC : ∀ μ x, H μ x ∈ G.lieC
+  /-- The gauge transformation has values in `G^c`. -/
   gauge_mem_complexified : ∀ x, w x ∈ G.complexified
-  /-- The bound `eq:comparison` of `H`. -/
-  size_le : ∀ (x : Site S.size) (β : ℝ), 0 ≤ β →
-    D.RowGrowthLE b (δ / 2) β (SmallFieldBlocks.bc D.toDomSeq x) →
-    comparisonFieldSize V H (S.spacing (D.toDomSeq.sc x)) x ≤ C * β
-  /-- The bound of `w - id` (`lem:gauged-bound`). -/
-  norm_gauge_sub_one_le : ∀ (x : Site S.size) (β : ℝ), 0 ≤ β →
-    D.RowGrowthLE b (δ / 2) β (SmallFieldBlocks.bc D.toDomSeq x) →
-    ‖((w x : GLN) : Mat) - 1‖ ≤ C' * (C * β)
-
-/-- **The bounds of the move across the layers** (Core, `eq:comparison` with `lem:distance`(ii), as
-in the proof of `lem:layer-gain`): if the rows on the bonds of the layer `i` are at most
-`β₁ a_i + β₂`, then at a site of the layer `j` the left side of `eq:comparison` is at most
-`C (L² β₁ a_j + β₂)`, and `‖w - 1‖` at most `C'` times this, for `log L ≤ ½ δ RM`. -/
-theorem IsComplexComparisonMove.bounds_of_le_spacing {W : Finset (Site S.size)}
-    {V : GField G S.size} {δ C C' : ℝ} {b : LBond D.toSeqDom → Mat} {U' : Config N S.size}
-    {H : Form1 N S.size} {w : Site S.size → GLN} (h : IsComplexComparisonMove D W V δ C C' b U' H w)
-    (hRM : 2 * S.L ≤ R * S.L ^ e) (hδ : 0 ≤ δ)
-    (hlog : Real.log S.L ≤ δ / 2 * ((R * S.L ^ e : ℕ) : ℝ)) {β₁ β₂ : ℝ} (hβ₁ : 0 ≤ β₁)
-    (hβ₂ : 0 ≤ β₂) (hb : ∀ c, ‖b c‖ ≤ β₁ * S.spacing c.scale + β₂) (x : Site S.size) :
-    comparisonFieldSize V H (S.spacing (D.toDomSeq.sc x)) x ≤
-        C * (S.L ^ 2 * β₁ * S.spacing (D.toDomSeq.sc x) + β₂) ∧
-      ‖((w x : GLN) : Mat) - 1‖ ≤
-        C' * (C * (S.L ^ 2 * β₁ * S.spacing (D.toDomSeq.sc x) + β₂)) :=
-  have hx := DomainSeq.rowGrowthLE_of_le_spacing hRM (by positivity : 0 ≤ δ / 2) hlog hβ₁ hβ₂ hb x
-  have hβ : 0 ≤ S.L ^ 2 * β₁ * S.spacing (D.toDomSeq.sc x) + β₂ := by
-    have := S.spacing_pos (D.toDomSeq.sc x)
-    positivity
-  ⟨h.size_le x _ hβ hx, h.norm_gauge_sub_one_le x _ hβ hx⟩
 
 /-- **Comparison of two minimisers at complex data** (Core, `prop:comparison`(ii), (iii) with the
 remark after `def:chain-pair`): let `V` be a field in the axial gauge whose restriction to `W` is
@@ -307,7 +238,7 @@ the proposition, and let `s ≤ ρ`.  Let the minimiser `U^{ax}` at the regular 
 minimiser `U₀` be defined at the data `e^{ib}V'` for all rows `b` of `𝔤^c` with `‖b‖ ≤ s`, and let
 these data be regular with a small constant for the rows of `𝔤`.  Then for all rows `b` of `𝔤^c`
 with `‖b‖ ≤ s`, `U^{ax}(e^{ib}V')` is the moved field `(e^{ia₀𝓗'(b)}V)^{w(b)}` on `W`, with the
-numbers `C = 16 B₆ c₁(½, δ₂/2)`, `C' = C_tm`.
+numbers `C = 2 B₆`, `C' = C_tm` of the first line of `eq:comparison`.
 
 The minimiser `U^{ax}` may be formed at any centre `(V₀, U₀)`, not only at `(V', V)`. -/
 theorem _root_.CoreLean.RetainedVariational.IsSupportedComparisonOn.isComplexComparisonMove
@@ -323,7 +254,6 @@ theorem _root_.CoreLean.RetainedVariational.IsSupportedComparisonOn.isComplexCom
     (hax : D.IsAxialGauge (TransportRule.mean S hr hG) hr V)
     (hc : Q.a₀ ≤ regAvgSmallConst G r S.L)
     (hr1 : D.toSeqDom.toContSeq.r1 (1 / 2) Q.δ₂ ≤ ((R * S.L ^ e : ℕ) : ℝ))
-    (hr2 : D.toSeqDom.toContSeq.r1 (1 / 2) (Q.δ₂ / 2) ≤ ((R * S.L ^ e : ℕ) : ℝ))
     {a₀v a₁v B₃ : ℝ} (hK : D.MinimiserHyp hr W hG a₀v a₁v B₃) {ε₁ s : ℝ} (hε₁₀ : 0 ≤ ε₁)
     (hε₁ : ε₁ ≤ a₁v) (hεa : B₃ * ε₁ ≤ Q.a₀) (hs : s ≤ Q.ρ) {V' : Data G S}
     (hV' : V'.EqOnLayers D W (Data.averages hr V))
@@ -337,21 +267,13 @@ theorem _root_.CoreLean.RetainedVariational.IsSupportedComparisonOn.isComplexCom
       D.IsComplexAxialMinimiserDefined hG W a₀v V₀ U₀ ρ B₆
         (retainedBackgroundMovedData (V'.toLayer D) b))
     {b : LBond D.toSeqDom → Mat} (hb : b ∈ rowPolydiscC G (LBond D.toSeqDom) s) :
-    IsComplexComparisonMove D W V Q.δ₂ (16 * Q.B₆ * D.toSeqDom.toContSeq.c1 (1 / 2) (Q.δ₂ / 2))
-      Q.Ctm b (D.complexAxialMinimiser hG W V₀ U₀ ρ B₆
+    IsComplexComparisonMove D W V Q.δ₂ (2 * Q.B₆) Q.Ctm b (D.complexAxialMinimiser hG W V₀ U₀ ρ B₆
         (retainedBackgroundMovedData (V'.toLayer D) b))
       (Form1.cast D.size_eq_N0.symm (φ b)) fun x ↦ w b (x.cast D.size_eq_N0) := by
   have hd := D.size_eq_N0
   have hbQ : b ∈ rowPolydiscC G (LBond D.toSeqDom) Q.ρ := rowPolydiscC_mono hs hb
-  have hB₆ := Q.B₆_nonneg
-  have hbd (x : Site S.size) (β : ℝ) (hβ : 0 ≤ β)
-      (hx : D.RowGrowthLE b (Q.δ₂ / 2) β (SmallFieldBlocks.bc D.toDomSeq x)) :
-      2 * Q.B₆ * retainedComparisonMoment D.toSeqDom Q.δ₂ univ b (blockPoint (x.cast hd)) ≤
-        16 * Q.B₆ * D.toSeqDom.toContSeq.c1 (1 / 2) (Q.δ₂ / 2) * β :=
-    (mul_le_mul_of_nonneg_left (DomainSeq.retainedComparisonMoment_le_of_rowGrowthLE Q.δ₂_pos
-      (by have := hK.two_mul_L_le; omega) hr2 hβ hx) (by positivity)).trans_eq (by ring)
-  refine ⟨fun c hc' ↦ Units.ext ?_, fun μ x ↦ ?_, fun x ↦ hφ.gauge_mem_complexified b hbQ _,
-    fun x β hβ hx ↦ ?_, fun x β hβ hx ↦ ?_⟩
+  refine ⟨hφ.hasComparisonBounds hbQ, fun c hc' ↦ Units.ext ?_, fun μ x ↦ ?_,
+    fun x ↦ hφ.gauge_mem_complexified b hbQ _⟩
   · refine DomainSeq.complexAxialMinimiser_eqOn_rowPolydiscC (s := s)
       hK.toMinimiserUniquenessHyp hK.hasCollar hV₀ hU₀ hdef (fun B _ c' ↦ ?_) hc'
       (F := fun B ↦ (((AverageHolo.moveC V.toConfig ((S.spacing 0 : ℂ) •
@@ -377,14 +299,5 @@ theorem _root_.CoreLean.RetainedVariational.IsSupportedComparisonOn.isComplexCom
         rfl
   · rw [Form1.cast_apply_eq]
     exact hφ.mem_lieC b hbQ _ _
-  · refine le_trans (le_of_eq ?_) ((hφ.size_le b hbQ (x.cast hd)).trans (hbd x β hβ hx))
-    have hHc : φ b = Form1.cast hd (Form1.cast hd.symm (φ b)) := by
-      rw [Form1.cast_cast, Form1.cast_rfl]
-    rw [D.sc_toSeqDom_cast, D.sp_toSeqDom]
-    conv_rhs => rw [hHc]
-    simp only [retainedBackgroundGradient, PairConcrete.aC, D.a0_toSeqDom, Dfw_cast, Ds2_D1_cast,
-      Lap_cast, Form1.cast_apply_cast, comparisonFieldSize]
-  · exact (hφ.norm_gauge_sub_one_le hbQ (x.cast hd)).trans
-      (mul_le_mul_of_nonneg_left (hbd x β hβ hx) Q.Ctm_pos.le)
 
 end CoreLean.WilsonLoop

@@ -161,7 +161,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_norm_plaquetteActionOn_pair_sub
       IsPlaquetteFormBound (U'.extend 1).toConfig (Form1.cast hd.symm (φ b)) (S.spacing 0)
         (S.spacing (D.toDomSeq.sc x)) (C * β x) μ ν x := by
     refine .of_norm_add_le (GField.isGField_toConfig _) (S.spacing_pos 0) (hle _) ?_ _ _
-    refine le_trans ?_ ((hmove b hb).size_le x _ (hβ x hx) hg)
+    refine le_trans ?_ (((hmove b hb).size_le x).trans (hmom (hβ x hx) hg))
     have := hsp x
     exact le_add_of_nonneg_right (by positivity)
   -- the difference of the two forms

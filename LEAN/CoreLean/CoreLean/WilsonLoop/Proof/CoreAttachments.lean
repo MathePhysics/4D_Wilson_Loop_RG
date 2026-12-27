@@ -852,7 +852,10 @@ theorem coreAttachments : True := by
   have _ := @Label.boxHalfTest_le_half_of_softChi_ne_zero
   -- prop:wilson-local-complex, Step 1: the comparison at complex data (prop:comparison)
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_isComplexComparisonMove
-  have _ := @IsComplexComparisonMove.bounds_of_le_spacing
+  -- the second line of eq:comparison, for the rows of the averages of this Step
+  have _ := @HasComparisonBounds.size_le_of_rowGrowthLE
+  have _ := @HasComparisonBounds.norm_gauge_sub_one_le_of_rowGrowthLE
+  have _ := @DomainSeq.rowGrowthLE_of_le_spacing
   -- the configurations of the stages at zero coordinates are the minimiser of the last stage
   have _ := @HasSupportMovedMinimiser.exists_pairLabelConfig_zero_eq
   -- the data of the stages at the averages `e^{i𝔠}V` against those at `V`
