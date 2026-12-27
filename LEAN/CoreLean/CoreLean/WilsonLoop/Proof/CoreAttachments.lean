@@ -525,8 +525,9 @@ theorem coreAttachments : True := by
   -- lem:label-data-background (prop:chain-real); this uses lem:third-link-identity,
   -- cor:chain-gauged and thm:minimiser on the supports of the chain.  The hypotheses are asked in
   -- the gauge of the boxes, as far as they depend on it; the conclusion is on the term's fields.
-  -- At the terms of the runs prop:chain-regular gives them all, but for the bound `α₁` of (H3)
-  have _ := @ParameterConstants.TubeSetting.exists_hasChainRealTerms
+  -- There are run data of the construction at whose terms they all hold (prop:chain-regular, and
+  -- lem:third-link-identity for the bound `α₁` of (H3))
+  have _ := @PreCouplingConstants.exists_eventually_exists_isWLRun_hasChainRealTerms
   -- the pairs of the chain are then those of the members with their currents (prop:chain-entries),
   -- and the current of a configuration in a frame (def:chain-entries(i), (iii))
   have _ := @Label.AreSmallOld.IsChainOf.eqOnInterior
@@ -540,9 +541,6 @@ theorem coreAttachments : True := by
   have _ := @exists_isCentreFor_localisedSeq
   -- one centre for the first two links at the new background, at numbers with a large `C'_d`
   have _ := @Label.RChoice.ChainHyp.exists_isCentreFor_firstLink_secondLink
-  -- the averages of the stages of a label at the new background (lem:label-data-real), third link
-  have _ := @Label.IsSmallOld.exists_bondDeviation_averages_lastStage_le
-  have _ := @Label.AreSmallOld.exists_bondDeviation_averages_chainCutField_le
   -- the numbers of the chain, small enough for one regular centre of its three links, and those of
   -- the run at the same numbers of thm:minimiser, and the run data with both (eq:chain-constants)
   have _ := @ZeroCouplingSetting.exists_eventually_chainRunConstants
@@ -575,12 +573,10 @@ theorem coreAttachments : True := by
   have _ := @Label.AreSmallOld.exists_chainCutMember_eq_spacingMove_one
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_hasTrivialDataBound
   have _ := @ComparisonConstants.eventually_layerCondition
-  -- prop:chain-regular: (H3), U_{1,2} ∈ 𝔘(C a) of the old sequence; the run data of the
-  -- construction with the proposition at all their terms and the numbers of the chain; and the
-  -- hypotheses of the third link but `α₁`
+  -- prop:chain-regular: (H3), U_{1,2} ∈ 𝔘(C a) of the old sequence; and the hypotheses of the third
+  -- link but `α₁`
   have _ := @Label.AreSmallOld.chainCutMember_mem_regularFields
   have _ := @Label.AreSmallOld.restrict_chainCutMember_mem_regularFields
-  have _ := @PreCouplingConstants.eventually_exists_isWLRun_hasChainRegularTerms
   have _ := @Label.RChoice.thirdLinkHyp_chainOldData
   -- def:component-measure: the measure of a treated component, the masses of its factors, its
   -- support, the integral over the disjoint union of the signed permutations, the integrals over

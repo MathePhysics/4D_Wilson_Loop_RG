@@ -32,7 +32,8 @@ order of `sec:constants`.
 * **The constants.**  `ε₁ = α₀ = C₀a_⋆`, with a factor `C₀` which depends on `L`, `G` and the
   numbers of `thm:minimiser`, `thm:background-field` and `M_c`.  The errors of the boxes are
   multiples of `ε_{n+1}`, with factors which can depend on `M`.
-* **The bound `α₁`** of (H3) is that of the third link, which is not a part of these statements.
+* **The bound `α₁`** of (H3) is that of the third link, which is not a part of these statements
+  (see `Proof/ThirdLinkRuns.lean`).
   The range `b₁` of `α₁` in `eq:critical-expansion-smallness` is chosen before `a_⋆`.
 
 ## References
@@ -174,9 +175,11 @@ theorem exists_eventually_hasChainRegularTerms (hL : 28 ≤ L) (hK : K.IsMinimal
 /-- **Run data of the construction exist with `prop:chain-regular` at their terms** ([WL]
 `def:construction`; Core, `prop:chain-regular`, `sec:constants`):
 `eventually_exists_isWLRun_hasChainNumbers`, for the factor `C₀` of
-`exists_eventually_hasChainRegularTerms`.  So the constants `ε₁ = α₀ = C₀a_⋆` of the terms are those
-of the numbers of the chain.  The hypotheses on the setting `P` and on `M_c` are given by
-`ZeroCouplingSetting.exists_eventually_chainRunConstants`.
+`exists_eventually_hasChainRegularTerms`, and every factor `C₁` of the numbers of the chain.  The
+factor `C₁` is chosen after `C₀` and before `a_⋆`: for `C₁ ≥ C₀` the constants `ε₁ = α₀ = C₀a_⋆` of
+the terms have the bounds of the chain, and `C₁` can be so large that `C₁a_⋆` is a bound `α₁` of the
+third link (`TubeSetting.exists_hasThirdLinkBounds`).  The hypotheses on the setting `P` and on
+`M_c` are given by `ZeroCouplingSetting.exists_eventually_chainRunConstants`.
 
 The property is stated on the tori which admit the step `k` (`TubeSetting.Admits`), since the run
 data satisfy the hypotheses of the operation there only (`RunFamily.IsWLRun`). -/
@@ -190,11 +193,12 @@ theorem eventually_exists_isWLRun_hasChainRegularTerms [ConnectedSpace G.carrier
     {Cu a₂ : ℝ} (ha₂ : 0 < a₂)
     (hCu : P.K.IsCutConstant P.isLogRadius G.lieInput_of_compactSpace Cu a₂ eMc)
     (b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc) :
-    ∃ C₂₄ : ℝ, 1 ≤ C₂₄ ∧ ∃ C₀ > 0, 2 * P.K.B₃ ≤ C₀ ∧ ∃ aCirc > 0, ∃ Mmin : ℕ,
+    ∃ C₂₄ : ℝ, 1 ≤ C₂₄ ∧ ∃ C₀ > 0, 2 * P.K.B₃ ≤ C₀ ∧ ∀ C₁ : ℝ,
+      ∃ aCirc > 0, ∃ Mmin : ℕ,
       ∀ Q, P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q →
       P.K.IsHistoryThreshold P.isLogRadius G.lieInput_of_compactSpace eMc aCirc ∧
         ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q → 0 < C.p₀ → ∀ aStar : ℝ,
-          Mmin ≤ L ^ C.m → 0 < aStar → aStar ≤ aCirc → ∀ C₁ : ℝ,
+          Mmin ≤ L ^ C.m → 0 < aStar → aStar ≤ aCirc →
             ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (T : TermConstants)
               (R : (C.toParameterConstants γ hγ).TubeSetting → RunNumbers),
               ∃ 𝔇 : (C.toParameterConstants γ hγ).RunFamily G, 𝔇.IsWLRun P ∧ 𝔇.HasTermBounds T ∧
@@ -203,24 +207,25 @@ theorem eventually_exists_isWLRun_hasChainRegularTerms [ConnectedSpace G.carrier
                   (𝔇.runData S).c.HasOperationNumbers
                     (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar ∧
                   (𝔇.runData S).s = b.smallness ((L ^ C.m : ℕ) : ℝ) ∧
-                  S.HasChainNumbers (𝔇.runData S) Kd Kc c₀ A c a C₀ C₁ ∧
+                  S.HasChainNumbers (𝔇.runData S) Kd Kc c₀ A c a C₁ ∧
                   (S.Admits → S.HasChainRegularTerms (𝔇.runData S) Kd P.K.B₃
                     (5 * C₂₄ * (S.cubeSystem.M : ℝ) ^ 7) (5 * b.B₈ * (S.cubeSystem.M : ℝ) ^ 6)
                     (b.C₁₄ * (S.cubeSystem.M : ℝ) ^ 7) C₀) := by
   by_cases hMc : L * P.K.R₂ * P.K.M₁ ≤ L ^ eMc
   swap
-  · refine ⟨1, le_rfl, 2 * P.K.B₃, mul_pos two_pos P.K.B₃_pos, le_rfl, 1, one_pos, 0,
-      fun Q hQ ↦ (hMc ?_).elim⟩
+  · refine ⟨1, le_rfl, 2 * P.K.B₃, mul_pos two_pos P.K.B₃_pos, le_rfl, fun _ ↦ ⟨1, one_pos, 0,
+      fun Q hQ ↦ (hMc ?_).elim⟩⟩
     exact (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.le_succ _))).trans
       hQ.L_mul_R₂_add_one_mul_M₁_le
   obtain ⟨C₂₄, hC₂₄, C₀, hC₀, hB₃, a₁, ha₁, -, -, -, hterms⟩ :=
     exists_eventually_hasChainRegularTerms P.twentyEight_le_L P.isMinimalOrbit PN
       hN.hasSupportMovedMinimiser hMc b ha₂ hCu hN.isPos
-  obtain ⟨a₀, ha₀, Mmin, hrun⟩ := eventually_exists_isWLRun_hasChainNumbers P hN hH hbox C₀
-  refine ⟨C₂₄, hC₂₄, C₀, hC₀, hB₃, min a₀ a₁, lt_min ha₀ ha₁, Mmin b, fun Q hQ ↦ ?_⟩
+  refine ⟨C₂₄, hC₂₄, C₀, hC₀, hB₃, fun C₁ ↦ ?_⟩
+  obtain ⟨a₀, ha₀, Mmin, hrun⟩ := eventually_exists_isWLRun_hasChainNumbers P hN hH hbox C₁
+  refine ⟨min a₀ a₁, lt_min ha₀ ha₁, Mmin b, fun Q hQ ↦ ?_⟩
   obtain ⟨ht, hrun⟩ := hrun Q hQ
-  refine ⟨ht.of_le (lt_min ha₀ ha₁) (min_le_left _ _), fun C hC hp aStar hM ha ha' C₁ ↦ ?_⟩
-  filter_upwards [hrun C hC hp b aStar hM ha (ha'.trans (min_le_left _ _)) C₁,
+  refine ⟨ht.of_le (lt_min ha₀ ha₁) (min_le_left _ _), fun C hC hp aStar hM ha ha' ↦ ?_⟩
+  filter_upwards [hrun C hC hp b aStar hM ha (ha'.trans (min_le_left _ _)),
     hterms C Q.O ha (ha'.trans (min_le_right _ _)) (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ))]
     with γ h h' hγ T R
   obtain ⟨𝔇, hWL, hT, hS⟩ := h hγ T R

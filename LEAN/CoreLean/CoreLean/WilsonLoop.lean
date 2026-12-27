@@ -1836,6 +1836,7 @@ public import CoreLean.WilsonLoop.Core.TermStepIdentity
 public import CoreLean.WilsonLoop.Core.TestFactorisation
 public import CoreLean.WilsonLoop.Core.TestsAtMinimiserConstants
 public import CoreLean.WilsonLoop.Core.ThirdConfigDomains
+public import CoreLean.WilsonLoop.Core.ThirdLinkAtTerm
 public import CoreLean.WilsonLoop.Core.ThirdLinkBase
 public import CoreLean.WilsonLoop.Core.ThirdLinkGauged
 public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
@@ -2966,6 +2967,7 @@ public import CoreLean.WilsonLoop.Proof.TermConstants
 public import CoreLean.WilsonLoop.Proof.TermDataRuns
 public import CoreLean.WilsonLoop.Proof.TermHistories
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
+public import CoreLean.WilsonLoop.Proof.ThirdLinkRuns
 public import CoreLean.WilsonLoop.Proof.TorusDist
 public import CoreLean.WilsonLoop.Proof.TrivialTermValue
 public import CoreLean.WilsonLoop.Proof.Tube

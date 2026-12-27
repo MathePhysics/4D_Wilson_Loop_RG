@@ -28,6 +28,8 @@ runs (`TubeSetting.HasChainRegularTerms`) gives all its hypotheses on the fields
 
 * **The bound `α₁`** can depend on the order.  It is asked to satisfy the inequalities of (H1) and
   (H3) at the numbers of the run (`IsChainDataNumbers`), and no order of its size is fixed here.
+  The bound of order `a_⋆` in `Proof/ThirdLinkRuns.lean` satisfies them, and there the run data of
+  the construction have `prop:chain-real` at their terms with no hypothesis on the fields.
 * **The bound is asked at all transformations and reference data** with which `prop:chain-regular`
   holds at the term, since that proposition gives them by an existence statement.
 
@@ -117,12 +119,12 @@ have the numbers of the chain for these constants (`HasChainNumbers`), with `C'_
 (`PreCouplingConstants.eventually_exists_isWLRun_hasChainRegularTerms` gives such run data).  Then
 `prop:chain-real` holds at the terms for every bound `α₁ ≥ 0` of the third link which has the bounds
 of (H3) at every order.  The bound itself (`HasThirdLinkBounds`) is the one hypothesis on the fields
-which is not a part of `prop:chain-regular`. -/
+which is not a part of `prop:chain-regular`; it is `exists_hasThirdLinkBounds`. -/
 theorem exists_hasChainRealTerms {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c₀ A : ℝ, 0 < c₀ ∧ 1 ≤ A ∧ ∀ {PC : ParameterConstants L} {S : PC.TubeSetting}
       {𝔇 : RunData S.cubeSystem G} {Kd : BackgroundFieldNumbers} {Kc : CriticalExpansionNumbers}
       {c a B₃ Cϑ Cp Cα C₀ C₁ : ℝ} {α₁ : ℕ → ℝ}, 𝔇.c.r = r → 15 * N ≤ Kd.Cd' →
-      2 * 𝔇.c.minimiser.B₃ ≤ C₀ → S.HasChainNumbers 𝔇 Kd Kc c₀ A c a C₀ C₁ →
+      2 * 𝔇.c.minimiser.B₃ ≤ C₀ → S.HasChainNumbers 𝔇 Kd Kc c₀ A c a C₁ →
       S.HasChainRegularTerms 𝔇 Kd B₃ Cϑ Cp Cα C₀ →
       (∀ n ≤ S.k, 0 ≤ α₁ n) →
       (∀ n ≤ S.k, 𝔇.c.minimiser.IsChainDataNumbers Kd Kc 𝔇.c.eMc A c (C₀ * (𝔇.op n).aStar)
