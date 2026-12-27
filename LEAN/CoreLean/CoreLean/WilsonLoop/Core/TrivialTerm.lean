@@ -27,7 +27,11 @@ the order `0` the value is `1`.
   trivial field.
 * `DomainSeq.MinimiserUniquenessHyp.evaluationField_eq_one`: the field `V^{(n)}` of data which are
   trivial on the only layer is trivial.
-* `HistoryTests.stepFieldWeight_univ_pos`: `ζ(∅) χ_n(∅) e^{-g_n^{-2} 𝐆} > 0` at every field.
+* `HistoryTests.stepFieldWeight_univ`, `stepFieldWeight_univ_pos`: at `Ω_{n+1} = 𝕋` the weight is
+  `ζ(∅) e^{-g_n^{-2} 𝐆}`, positive at every field; `ζ(∅)` does not depend on the fields
+  (`zetaTerm_univ`, `stepZeta_univ_eq`).
+* `HistoryTests.stepFluctWeight_univ_empty`: at `(Ω_{n+1}, 𝖱) = (𝕋, ∅)` only the tests `χ^{(n)}(𝕋)`
+  of the fluctuation are left.
 * `HistoryTests.BoundaryChangeStep.change_eq_id`, `regionOuterFactor_univ`,
   `regionInnerIntegral_univ_pos`: at `Λ_{n+1} = 𝕋` the change of variables is the identity, the
   outer factor is `1` and the inner integral is positive.
@@ -381,40 +385,80 @@ namespace HistoryTests
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : HistoryTests C G}
   {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
 
-/-- **`ζ(∅) > 0`** (Core, `def:step-weights`(i)): at `Ω_{n+1} = 𝕋` no cube and no point is left
-for the factors of a pair `(𝖯, 𝖰)`, so that every term of the sum is `1`, at every field. -/
+/-- **Every term of `ζ(∅)` is `1`** (Core, `def:step-weights`(i)): at `Ω_{n+1} = 𝕋` no cube and
+no point is left for the factors of a pair `(𝖯, 𝖰)`, at every field. -/
+theorem zetaTerm_univ (g : ℝ) (P Q : Finset (C.s (n + 1) hk).Idx) (V : GField G (C.cellNum n))
+    (W : GField G (C.cellNum (n + 1))) : H.zetaTerm ℓ hk g univ P Q V W = 1 := by
+  have hr : refine (C.s (n + 1) hk) (C.r (n + 1) hk) univ = univ := by ext; simp
+  have hp : ℓ.gaugePointsOff hk P univ = ∅ := by simp [Label.gaugePointsOff, unionSites_univ]
+  have hs (X : Finset (C.s (n + 1) hk).Idx) : X \ univ = ∅ :=
+    sdiff_eq_empty_iff_subset.2 (subset_univ X)
+  simp [zetaTerm, hr, hp, hs, softTerm, TransportRule.axialCutoff,
+    TransportRule.gaugeFixingFunction, Scales.offCentrePoints]
+
+/-- **`ζ(∅)` does not depend on the fields** (Core, `def:step-weights`(i)): every term of its sum
+is `1` (`zetaTerm_univ`). -/
+theorem stepZeta_univ_eq (g : ℝ) (V V' : GField G (C.cellNum n))
+    (W W' : GField G (C.cellNum (n + 1))) :
+    H.stepZeta ℓ hk g univ V W = H.stepZeta ℓ hk g univ V' W' := by
+  simp only [stepZeta, zetaTerm_univ]
+
+/-- **`ζ(∅) > 0`** (Core, `def:step-weights`(i)): every term of the sum is `1`
+(`zetaTerm_univ`), and the sum has a term since `𝕋` is a region of the step. -/
 theorem stepZeta_univ_pos (h : univ ∈ ℓ.newRegions hk) (g : ℝ) (V : GField G (C.cellNum n))
     (W : GField G (C.cellNum (n + 1))) : 0 < H.stepZeta ℓ hk g univ V W := by
-  have hz : ∀ P Q, H.zetaTerm ℓ hk g univ P Q V W = 1 := fun P Q ↦ by
-    have hr : refine (C.s (n + 1) hk) (C.r (n + 1) hk) univ = univ := by ext; simp
-    have hp : ℓ.gaugePointsOff hk P univ = ∅ := by simp [Label.gaugePointsOff, unionSites_univ]
-    have hs (X : Finset (C.s (n + 1) hk).Idx) : X \ univ = ∅ :=
-      sdiff_eq_empty_iff_subset.2 (subset_univ X)
-    simp [zetaTerm, hr, hp, hs, softTerm, TransportRule.axialCutoff,
-      TransportRule.gaugeFixingFunction, Scales.offCentrePoints]
   obtain ⟨P, hP, Q, hQ, hPQ⟩ := Label.mem_newRegions.1 h
   refine sum_pos' (fun P _ ↦ sum_nonneg fun Q _ ↦ H.zetaTerm_nonneg ..)
     ⟨P, mem_powerset.2 hP, sum_pos' (fun Q _ ↦ H.zetaTerm_nonneg ..)
       ⟨Q, mem_filter.2 ⟨mem_powerset.2 hQ, hPQ⟩, ?_⟩⟩
-  rw [hz]
+  rw [zetaTerm_univ]
   exact one_pos
 
-/-- **The weight `ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) e^{-g_n^{-2} 𝐆}` is positive at
-`Ω_{n+1} = 𝕋`** (Core, `eq:step-identity`), at every field: no cube is left for `χ_n`. -/
-theorem stepFieldWeight_univ_pos (h : univ ∈ ℓ.newRegions hk) (g : ℝ)
-    (V : GField G (C.cellNum n)) (W : GField G (C.cellNum (n + 1))) :
-    0 < H.stepFieldWeight ℓ (hk := hk) univ g V W := by
+/-- **The test function of the empty set is `1`**: no cube lies in it. -/
+@[simp]
+theorem regionTest_empty {j : ℕ} (hj : j ≤ C.k) (V : GField G (C.cellNum j)) :
+    H.regionTest j hj ∅ V = 1 := by
+  rcases eq_or_ne j 0 with rfl | hj0
+  · exact H.regionTest_zero ..
+  · rw [H.regionTest_of_ne_zero hj0, CubeTestParams.testProduct_eq_softProduct, softProduct]
+    refine prod_eq_one fun c hc ↦ absurd (mem_inner.1 hc) fun hc ↦ ?_
+    exact notMem_empty _ (hc ((C.s j hj).centre_mem_sites c))
+
+/-- **The weight `ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) e^{-g_n^{-2} 𝐆}` at `Ω_{n+1} = 𝕋`** (Core,
+`eq:step-identity`): no cube is left for `χ_n`, so that it is `ζ(∅) e^{-g_n^{-2} 𝐆}`. -/
+theorem stepFieldWeight_univ (g : ℝ) (V : GField G (C.cellNum n))
+    (W : GField G (C.cellNum (n + 1))) :
+    H.stepFieldWeight ℓ (hk := hk) univ g V W = H.stepZeta ℓ hk g univ V W *
+      Real.exp (-(1 / g ^ 2) * H.𝔱.gaugeFixingFunction n hk
+        ((C.cells (n + 1) hk).pointsIn ((C.r (n + 1) hk).unionSites univ)) V) := by
   have he : ℓ.densityTestRegion \ (C.r (n + 1) hk).unionSites (enlarge univ) = ∅ := by
     rw [univ_subset_iff.1 (subset_enlarge univ), unionSites_univ,
       sdiff_eq_empty_iff_subset.2 (subset_univ _)]
-  have hχ : H.regionTest n hk.le ∅ V = 1 := by
-    rcases eq_or_ne n 0 with rfl | hn
-    · exact H.regionTest_zero ..
-    · rw [H.regionTest_of_ne_zero hn, CubeTestParams.testProduct_eq_softProduct, softProduct]
-      refine prod_eq_one fun c hc ↦ absurd (mem_inner.1 hc) fun hc ↦ ?_
-      exact notMem_empty _ (hc ((C.s n hk.le).centre_mem_sites c))
-  rw [stepFieldWeight, he, hχ, mul_one]
+  rw [stepFieldWeight, he, regionTest_empty, mul_one]
+
+/-- **The weight `ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) e^{-g_n^{-2} 𝐆}` is positive at
+`Ω_{n+1} = 𝕋`** (Core, `eq:step-identity`), at every field: no cube is left for `χ_n`
+(`stepFieldWeight_univ`). -/
+theorem stepFieldWeight_univ_pos (h : univ ∈ ℓ.newRegions hk) (g : ℝ)
+    (V : GField G (C.cellNum n)) (W : GField G (C.cellNum (n + 1))) :
+    0 < H.stepFieldWeight ℓ (hk := hk) univ g V W := by
+  rw [stepFieldWeight_univ]
   exact mul_pos (stepZeta_univ_pos h g V W) (Real.exp_pos _)
+
+/-- **The tests of the fluctuation and of the deviation at `(Ω_{n+1}, 𝖱) = (𝕋, ∅)`** (Core,
+`def:step-weights`(ii)): `Ω^{∼-1}_{n+1} = 𝕋` and `S_{n+1} = ∅`, so that only the tests
+`χ^{(n)}(𝕋)` of the fluctuation are left. -/
+theorem stepFluctWeight_univ_empty (a : Fin 4 × Site (C.cellNum n) → ℝ≥0∞)
+    (V : GField G (C.cellNum n)) :
+    H.stepFluctWeight (hk := hk) univ ∅ a V =
+      fluctPassProduct hk (H.ϑ n) a (refine (C.s (n + 1) hk) (C.r (n + 1) hk) univ) := by
+  have hd : H.deviationTestProduct n hk ∅ V = 1 := by
+    rw [deviationTestProduct, softProduct]
+    refine prod_eq_one fun c hc ↦ absurd (mem_inner.1 hc) fun hc ↦ ?_
+    exact notMem_empty _ (hc ((C.s (n + 1) hk).centre_mem_sites c))
+  rw [stepFluctWeight, shrink_univ, sdiff_self, bot_eq_empty, sdiff_empty, unionSites_empty,
+    unionSites_empty, union_empty, hd, mul_one]
+  simp [fluctFailProduct, sharpFailProduct]
 
 /-- **The new field `(W, M(V^{out}_n))` over `W = 1` is trivial at `Ω_{n+1} = 𝕋`** (Core,
 `thm:step-identity`): every bond of `T^{(n+1)}` is one of `𝖼(Ω_{n+1})`. -/

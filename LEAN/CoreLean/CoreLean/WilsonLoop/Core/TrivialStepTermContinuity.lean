@@ -216,8 +216,7 @@ theorem continuousAt_integrand_newStepTerm_univ_of_mem_interior (hΛ : t.label.N
     (f.measurable_fibreReducedIntegrand_right c φ).stronglyMeasurable ⟨M, fun V ↦ hM _⟩ hw₀ ?_
     default)
   filter_upwards [hfib.2, ae_restrict_mem (measurableSet_fluctDomain _ _)] with A hAU hAD hAϑ
-  exact S.continuousAt_fluctFactor_univ hΩ hB hN (hF.boundaryHull_subset _) hF.ϑ_le hΦΨ hw₀ hχ
-    hAD hAϑ (hc _ hAU)
+  exact S.continuousAt_fluctFactor_univ hΩ hΦΨ hw₀ hχ hAD hAϑ (hc _ hAU)
 
 variable (c f T hT t') in
 /-- **The top layer of the data of the new term of `(𝕋, ∅, 𝕋)` is its block field** (Core,

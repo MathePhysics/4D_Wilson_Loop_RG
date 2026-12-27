@@ -79,7 +79,7 @@ that one of them, the term of the trivial term, is itself continuous and positiv
   The continuity carried by one step is
   `CoreTerm.continuousAt_integrand_mulFactor_newStepTerm_univ`, which rests on the continuity of
   the new term in the interior of `𝒲`
-  (`CoreTerm.continuousAt_integrand_newStepTerm_univ_of_mem_interior`, `sorry`) and of the factor
+  (`CoreTerm.continuousAt_integrand_newStepTerm_univ_of_mem_interior`) and of the factor
   `F` on `𝒲` (`CoreTerm.continuousAt_historyFactor_newStepTerm_univ_of_mem_regularSet`).
 
 ## References
