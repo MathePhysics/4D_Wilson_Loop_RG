@@ -305,6 +305,7 @@ public import CoreLean.WilsonLoop.Core.BoxPairMatchedNear
 public import CoreLean.WilsonLoop.Core.BoxPairNear
 public import CoreLean.WilsonLoop.Core.BoxPairReal
 public import CoreLean.WilsonLoop.Core.BoxPairReferenceMove
+public import CoreLean.WilsonLoop.Core.BoxPairTransform
 public import CoreLean.WilsonLoop.Core.BoxPairTrivial
 public import CoreLean.WilsonLoop.Core.BoxPlaquettes
 public import CoreLean.WilsonLoop.Core.BoxPoincare
