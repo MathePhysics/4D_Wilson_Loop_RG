@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.FixedVolumeGap.Gibbs
 public import CoreLean.WilsonLoop.FixedVolumeGap.Slice
 public import CoreLean.WilsonLoop.FixedVolumeGap.Transfer
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KernelComp
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiCurry
 public import Mathlib.MeasureTheory.Integral.Pi
 
 /-!
@@ -39,7 +40,7 @@ identity behind `eq:restricted` and `eq:fluxtrace`.
   kernels are symmetric.
 * `CoreLean.WilsonLoop.transfer_pow`: `T^j` is the integral operator of the kernel of `T^j`.
 * `CoreLean.WilsonLoop.TorusField.action_eq_sum_slice`: the Wilson action, slice by slice.
-* `CoreLean.WilsonLoop.measurePreserving_slice_temporal` (`sorry`): `dU`, slice by slice.
+* `CoreLean.WilsonLoop.measurePreserving_slice_temporal`: `dU`, slice by slice.
 * `CoreLean.WilsonLoop.lintegral_transferKernelPow_mul`: the transfer-matrix identity, from the two
   statements above and the composition of a kernel around a cycle
   (`MeasureTheory.lintegral_mul_prod_kernel_cycle`, `sorry`).
@@ -149,12 +150,24 @@ theorem TorusField.action_eq_sum_slice {n : ℕ} [NeZero n]
     ← TorusField.plaq_slice, Finset.sum_add_distrib]
   exact add_comm _ _
 
+/-- **Functions on the sites, slice by slice**: `g ↦ ((t, x) ↦ g(t, x))` carries the product
+over the sites of the lattice with sides `(n, m)` of a measure `ν` to the product over the times of
+the products over the sites of the slice. -/
+theorem TorusSite.measurePreserving_curry_cons {Y : Type*} [MeasurableSpace Y] (ν : Measure Y)
+    [SigmaFinite ν] (n : ℕ) [NeZero n] :
+    MeasurePreserving
+      (fun g : TorusSite (Fin.cons n m : Fin (d + 1) → ℕ) → Y ↦ fun t x ↦ g (TorusSite.cons t x))
+      (Measure.pi fun _ ↦ ν) (Measure.pi fun _ : ZMod n ↦ Measure.pi fun _ : TorusSite m ↦ ν) := by
+  have h := (measurePreserving_curry fun (_ : ZMod n) (_ : TorusSite m) ↦ ν).comp
+    ((measurePreserving_piCongrLeft (α := fun _ ↦ Y) (fun _ ↦ ν)
+      (TorusSite.consEquiv (n₀ := n) (m := m))).symm _)
+  exact h
+
 /-- **The measure `dU`, slice by slice**: the map from a field of the lattice with sides `(n, m)`
 to its slices `U(t)` and its temporal bonds `W_t` carries `dU` to the product of the measures `dU`
 of the `n` slices and of the Haar measures of the temporal bonds.  The bonds of the lattice are
 the spatial bonds of the slices and the temporal bonds, each once, and `dU` is the product of one
-Haar probability per bond.  Measure theory (reindexing a product of measures); not yet
-proved. -/
+Haar probability per bond. -/
 theorem measurePreserving_slice_temporal (n : ℕ) [NeZero n] :
     MeasurePreserving
       (fun U : TorusField G (Fin.cons n m : Fin (d + 1) → ℕ) ↦
@@ -162,7 +175,23 @@ theorem measurePreserving_slice_temporal (n : ℕ) [NeZero n] :
       (torusHaar G (Fin.cons n m : Fin (d + 1) → ℕ))
       ((Measure.pi fun _ : ZMod n ↦ torusHaar G m).prod
         (Measure.pi fun _ : ZMod n ↦ Measure.pi fun _ : TorusSite m ↦ haar G)) := by
-  sorry
+  have hsite := TorusSite.measurePreserving_curry_cons (m := m) (haar G) n
+  -- the temporal bonds, and the spatial bonds of each direction
+  have hA := measurePreserving_piFinSuccAbove
+    (fun _ : Fin (d + 1) ↦ Measure.pi fun _ : TorusSite (Fin.cons n m : Fin (d + 1) → ℕ) ↦
+      haar G) 0
+  -- the spatial bonds of each direction, slice by slice, then direction by direction
+  have hC := (measurePreserving_piComm
+    fun (_ : Fin d) (_ : ZMod n) ↦ Measure.pi fun _ : TorusSite m ↦ haar G).comp
+      (measurePreserving_pi _ _ fun _ : Fin d ↦ hsite)
+  have h := Measure.measurePreserving_swap.comp ((hsite.prod hC).comp hA)
+  unfold torusHaar
+  convert h using 1
+  funext U
+  simp only [Function.comp_apply, Prod.map_apply, Prod.swap_prod_mk,
+    MeasurableEquiv.piFinSuccAbove_apply, Fin.insertNthEquiv_symm_apply, Fin.removeNth_zero,
+    MeasurableEquiv.coe_piComm]
+  rfl
 
 /-- The transfer kernel is nonnegative. -/
 theorem transferKernelFun_nonneg (β : ℝ) (p : TorusField G m × TorusField G m) :

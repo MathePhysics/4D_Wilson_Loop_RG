@@ -16,7 +16,8 @@ the spatial part of the periods of each four-dimensional flux cocycle.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.TorusSite.cons t x`: the site `(t, x)`.
+* `CoreLean.WilsonLoop.TorusSite.cons t x`: the site `(t, x)`; `TorusSite.consEquiv`, the sites as
+  the pairs `(t, x)`.
 * `CoreLean.WilsonLoop.TorusField.slice U t`: the spatial field of `U` on the slice at the time `t`.
 * `CoreLean.WilsonLoop.TorusField.temporal U t`: the temporal bonds from the slice at the time `t`
   to the next one.
@@ -123,6 +124,15 @@ theorem tail_cons (t : ZMod n₀) (x : TorusSite m) : tail (cons t x) = x :=
 theorem cons_self_tail (z : TorusSite (Fin.cons n₀ m : Fin (d + 1) → ℕ)) :
     cons (time z) (tail z) = z :=
   Fin.cons_self_tail z
+
+/-- **The sites of the lattice with sides `(n₀, m)` are the pairs** `(t, x)` of a time and a site
+of the slice. -/
+@[simps]
+def consEquiv : ZMod n₀ × TorusSite m ≃ TorusSite (Fin.cons n₀ m : Fin (d + 1) → ℕ) where
+  toFun p := cons p.1 p.2
+  invFun z := (time z, tail z)
+  left_inv _ := rfl
+  right_inv := cons_self_tail
 
 /-- `(t, x)` and `(s, y)` are within `D` iff `t` and `s` are, and `x` and `y` are. -/
 theorem isWithin_cons_iff {D : ℕ} {t s : ZMod n₀} {x y : TorusSite m} :
