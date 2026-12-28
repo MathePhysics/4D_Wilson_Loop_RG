@@ -705,6 +705,7 @@ public import CoreLean.WilsonLoop.Core.CutTrivialField
 public import CoreLean.WilsonLoop.Core.CutoffIntegral
 public import CoreLean.WilsonLoop.Core.CutoffIntegralBound
 public import CoreLean.WilsonLoop.Core.CyclicArcExtend
+public import CoreLean.WilsonLoop.Core.CyclicArcHull
 public import CoreLean.WilsonLoop.Core.DataAction
 public import CoreLean.WilsonLoop.Core.DataActionBracket
 public import CoreLean.WilsonLoop.Core.DataActionExpansion

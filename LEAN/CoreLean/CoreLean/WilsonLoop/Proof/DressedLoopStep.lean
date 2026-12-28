@@ -370,15 +370,24 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- occurrence vertices, and the marked polymers with the links and vacuum occurrences which they
   -- carry), the ties (i)–(v), and the rule: ties, or meeting arc sets (filled within the
   -- traversals); [WL]'s absorption of a member is implied.  The rule ties the occurrence vertices
-  -- to the members, so the regrouping above applies to it.  Still to do: the pieces of the marked
-  -- polymers and the added arcs of [WL] (here any choice), the validity of a term as a condition
-  -- local to the groups, `prop:regrouping` on the full terms, and the factorisation of the word
-  -- over the groups (`Finset.IsMergeFamily.disjoint_arcSet`).
+  -- to the members, so the regrouping above applies to it.  The pieces and the added arcs are
+  -- [WL]'s, with the properties which `prop:regrouping` and `lem:group-covering` use: (a) the
+  -- pieces of a marked polymer contain the places occupied by its groups, and its arc begins and
+  -- ends at such places; (b) an added arc is the gap between arcs of the two constituents; (c) it
+  -- is shorter than their distance along the loop.  Still to do: the validity of a term as a
+  -- condition local to the groups, `prop:regrouping` on the full terms, the factorisation of the
+  -- word over the groups (`Finset.IsMergeFamily.disjoint_arcSet`), and `lem:group-covering`.
   have _ := @DressedLoopForm.tiesOccurrences_mergeComap_inl_merging.{0}
   have _ := @ArcMergeData.mergeSetoid_of_subset_arcSet.{0, 0}
   have _ := @ArcMergeData.mergeSetoid_of_reachableIn.{0, 0}
   have _ := @ArcMergeData.isMergeClosed_merging.{0, 0}
   have _ := @Finset.IsMergeFamily.disjoint_pieces_arcSet.{0, 0}
+  have _ := @MarkedConstituent.occupied_subset_pieces.{0}
+  have _ := @MarkedConstituent.start_mem_and_pos_pred_len_mem_of_loopArc_eq_some.{0}
+  have _ := @MarkedConstituent.len_le_of_loopArc_eq_some.{0}
+  have _ := @TermConstituent.exists_mem_arcGap_of_mem_gap.{0}
+  have _ := @CyclicArc.arcGap_eq_empty_or.{0}
+  have _ := @CyclicArc.card_arcGap_lt.{0}
   -- The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss
   -- for the reference gas of the step `n + 1` (as `IsDressed.kp_referenceGas` gives it at the step
   -- `n` on the terms without large-field regions) makes `Σ_Γ |φ_{n+1}(Γ)|` finite.

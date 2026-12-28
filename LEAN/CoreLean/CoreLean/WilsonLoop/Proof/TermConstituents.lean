@@ -1,12 +1,13 @@
 module
 
 public import CoreLean.ClusterGrid
+public import CoreLean.WilsonLoop.Core.CyclicArcHull
 public import CoreLean.WilsonLoop.ForMathlib.Order.Partition.ArcMerging
 public import CoreLean.WilsonLoop.Proof.CubeSets
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 
 /-!
-# The constituents of a term of the step and their ties — [WL] `def:groups-of-step`
+# The constituents of a term of the step, their ties and pieces — [WL] `def:groups-of-step`
 
 Inserting the link, vacuum and old-occurrence expansions into `eq:pre-grouping`, [WL]
 (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`, `sec:groups-of-step`) obtains a
@@ -16,12 +17,16 @@ occurrence is *carried* by a marked polymer.  The groups of the step `k + 1` are
 of the constituents for the rule of `def:groups-of-step`: the ties (i)–(v), and the meeting of the
 arc sets (`ArcMergeData.merging`).
 
-This file defines the constituents and the ties.  A marked polymer is given with what it carries
+This file defines the constituents, the ties, the pieces and the arcs added between tied pairs.
+A marked polymer is given with what it carries
 and with the data of the polymer vertex of `sec:count`: its union `M` of cubes of `π_{k+1}`, the
 components `𝔜_M` of its groups (unions of cubes of `π_k`), the members `𝔅(M)` which they touch,
 and the links and vacuum occurrences which it carries (`MarkedConstituent`).  The old occurrences
 enter by their occurrence vertices `(Γ, n)` (`OccurrenceConstituent`, the cluster with its
-multiplicity, which goes whole to one group).
+multiplicity, which goes whole to one group).  The pieces of a marked polymer are built from the
+places occupied by its groups (the sets `S′ᵢ(Y)` of `sec:localisation-expansion`): their shortest
+arc if they lie on one loop, themselves otherwise; the added arcs are the shorter gaps between the
+arcs of tied constituents on one loop (`Core/CyclicArcHull.lean`).
 
 ## Main definitions
 
@@ -35,9 +40,13 @@ multiplicity, which goes whole to one group).
   members and occurrence vertices (`OccurrenceConstituent`) and the marked polymers.
 * `TermConstituent.Tie`, `TermConstituent.ties`: the ties (i)–(v) of `def:groups-of-step`, and the
   graph which they generate.
+* `MarkedConstituent.occupied`, `MarkedConstituent.loopArc`, `MarkedConstituent.pieces`: the
+  places occupied by the groups of a marked polymer, its arc `I_i(M)` if they lie on one loop, and
+  its pieces.
+* `TermConstituent.pieces`, `TermConstituent.directedGap`, `TermConstituent.gap`: the pieces of
+  the constituents and the arcs added between the pieces of tied pairs.
 * `CoreLean.WilsonLoop.traversalFill`: the filling of the gaps within the traversals.
-* `TermConstituent.mergeData`: the rule of `def:groups-of-step` on the constituents, for a choice
-  of the pieces of the marked polymers and of the arcs added between tied pairs.
+* `TermConstituent.mergeData`: the rule of `def:groups-of-step` on the constituents.
 
 ## Main statements
 
@@ -46,17 +55,33 @@ multiplicity, which goes whole to one group).
 * `DressedLoopForm.tiesOccurrences_mergeComap_inl_merging`: the rule ties an occurrence vertex to
   every member with which a group of its cluster is incompatible
   (`DressedLoopForm.TiesOccurrences`), so that the regrouping of the members and the occurrence
-  vertices (`DressedLoopForm.tsum_sigma_occurrenceFactor_mul_eq_tsum_isCompatibleMergeFamily`) applies to it.
+  vertices (`DressedLoopForm.tsum_sigma_occurrenceFactor_mul_eq_tsum_isCompatibleMergeFamily`)
+  applies to it.
+* The properties (a)–(c) of the pieces and the added arcs listed at `ArcMergeData`:
+  (a) `MarkedConstituent.occupied_subset_pieces`: the pieces of a marked polymer contain the places
+  occupied by its groups; `MarkedConstituent.start_mem_and_pos_pred_len_mem_of_loopArc_eq_some`:
+  its arc begins and ends at occupied places ([WL] `lem:group-covering`(i));
+  (b) `TermConstituent.exists_mem_arcGap_of_mem_gap`, `CyclicArc.arcGap_eq_empty_or`: an added
+  arc is the gap between an arc of each of the two constituents, from the end of the one to the
+  start of the other on their common loop;
+  (c) `CyclicArc.card_arcGap_lt`: it is shorter than the distance along the loop between any two
+  places of the two arcs.
 
 ## Implementation notes
 
-* **The choices are parameters.**  [WL] determines the piece of a marked polymer which lies on a
-  loop and the arc added between two tied pieces; only the ties at equal lengths are broken by a
-  rule and averaged with equal weights.  Here the pieces of the marked polymers and the added arcs
-  are arguments of `TermConstituent.mergeData`, and every statement made on the rule holds for every
-  choice.  The statements about [WL]'s groups which use more than the rule need the properties
-  (a)–(c) listed at `ArcMergeData` of [WL]'s pieces and arcs, which are to be defined with the
-  geometry of the arcs of a loop.
+* **The ties at equal lengths are broken deterministically.**  [WL] breaks them by the ends
+  supplied by a cube boundary and averages the remaining choices with equal weights; here the arc
+  of least start is taken (`CyclicArc.hull`, `CyclicArc.shorterGap`).  Every statement on the rule
+  holds for this choice, and nothing later uses a lattice symmetry of the grouping (the flat
+  values, [WL] `lem:flat-values`, are compared on the densities).
+* **The fine bonds in a component.**  A fine bond of a loop is in a component `Y` if the cube of
+  `π_k` containing the initial site of the positive bond carrying it lies in `Y`: the reading of the
+  expansion of the words at the step, whose tensors act on these transports.  [WL]'s bonds "in `Y`"
+  lie in `Y` as segments; the two readings differ on bonds which cross the boundary of `Y`.
+* **The groups of an old occurrence are one constituent** (the occurrence vertex), so that the arcs
+  which [WL] adds between two tied groups of one occurrence are part of the pieces of the vertex,
+  and the arcs between a vertex and another constituent are those of its tied groups
+  (`TermConstituent.directedGap`); the arc sets are [WL]'s.
 * **The readings.**  A component *touches* a member if it meets the cubes which meet the
   neighbourhood of radius `1` of the dependence set (the reading of the expansion of the words,
   `IsLocal.dependsOnTouching_movedPair_meeting`, which enlarges [WL]'s by one).  Two domains are
@@ -243,17 +268,134 @@ theorem not_ties_adj_member {W W' : TermGroup C γ hk} :
     ¬(ties (hk' := hk') Inc).Adj (.inl (.inl W)) (.inl (.inl W')) := by
   simp [ties_adj, Tie]
 
-/-! ### The pieces and the merging rule -/
+end TermConstituent
 
-/-- **The pieces of a constituent** ([WL] `def:groups-of-step`): the positions of the intervals of a
-member; those of the groups of the cluster of an occurrence vertex; and, for a marked polymer, a
-given set of positions (`markedPieces`; [WL] its arc `I_i(M)` if the arc sets of its groups lie on
-one loop, their union otherwise). -/
-def pieces (markedPieces : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk) →
-    Set (Σ c, Fin (γ c).length)) : TermConstituent γ hk hk' → Set (Σ c, Fin (γ c).length)
+/-! ### The pieces of the marked polymers -/
+
+namespace MarkedConstituent
+
+variable {γ hk hk'} (M : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk))
+
+/-- **The places occupied by the groups of a marked polymer** ([WL] `sec:localisation-expansion`,
+the union over the components `Y` of `𝔜_M` and the loops `C_i` of the sets `S′ᵢ(Y)`: the fine bonds
+of `C_i` in `Y` and the intervals of the members which `Y` touches): the places of the fine bonds
+whose cube lies in a component, and those of the touched members `𝔅(M)`.  The cube of a fine bond
+is the cube of `π_k` which contains the initial site of the positive bond carrying it, as in the
+expansion of the words at the step
+(`HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum`), whose tensors `Y_G` act on
+the transports along these bonds. -/
+def occupied : Set (Σ c, Fin (γ c).length) :=
+  {p | ∃ Y ∈ M.components, (C.pi k hk).cubeOf ((γ p.1).get p.2).posCoord.2 ∈ Y} ∪
+    ⋃ W ∈ M.touched, (W.2.places : Set (Σ c, Fin (γ c).length))
+
+/-- **The arc of a marked polymer on one loop** ([WL] `def:groups-of-step`, the arc `I_i(M)`): if
+the places occupied by its groups lie on one loop, the shortest arc around them, the loop with the
+longest run of unoccupied bonds removed (`CyclicArc.loopHull`); `none` otherwise. -/
+def loopArc : Option (Σ c, CyclicArc (γ c).length) :=
+  CyclicArc.loopHull M.occupied
+
+/-- **The pieces of a marked polymer** ([WL] `def:groups-of-step`): its arc `I_i(M)` if the places
+occupied by its groups lie on one loop, these places otherwise (`CyclicArc.hullPlaces`). -/
+def pieces : Set (Σ c, Fin (γ c).length) :=
+  CyclicArc.hullPlaces M.occupied
+
+/-- **(a) The pieces of a marked polymer contain the places occupied by its groups**, the sets
+`S′ᵢ(Y)` on which its tensor acts ([WL] `prop:regrouping`: "every interval of a constituent lies in
+the arc set of its group"). -/
+theorem occupied_subset_pieces : M.occupied ⊆ M.pieces :=
+  CyclicArc.subset_hullPlaces _
+
+/-- The intervals of a touched member lie in the pieces of the marked polymer. -/
+theorem places_subset_pieces {W : TermGroup C γ hk} (hW : W ∈ M.touched) :
+    (W.2.places : Set (Σ c, Fin (γ c).length)) ⊆ M.pieces :=
+  (Set.subset_biUnion_of_mem (u := fun W : TermGroup C γ hk ↦
+    (W.2.places : Set (Σ c, Fin (γ c).length))) hW).trans
+      (Set.subset_union_right.trans M.occupied_subset_pieces)
+
+variable {M}
+
+theorem pieces_eq_of_loopArc_eq_some {I : Σ c, CyclicArc (γ c).length} (h : M.loopArc = some I) :
+    M.pieces = CyclicArc.places I :=
+  CyclicArc.hullPlaces_of_loopHull_eq_some h
+
+/-- **The arc of a marked polymer begins and ends at occupied places** ([WL]
+`lem:group-covering`(i): "if `M` lies on a loop, its piece `I_i(M)` begins and ends with such
+bonds"). -/
+theorem start_mem_and_pos_pred_len_mem_of_loopArc_eq_some {I : Σ c, CyclicArc (γ c).length}
+    (h : M.loopArc = some I) :
+    (⟨I.1, I.2.start⟩ : Σ c, Fin (γ c).length) ∈ M.occupied ∧
+      (⟨I.1, I.2.pos (I.2.len - 1)⟩ : Σ c, Fin (γ c).length) ∈ M.occupied :=
+  CyclicArc.start_mem_and_pos_pred_len_mem_of_loopHull_eq_some h
+
+/-- **The arc of a marked polymer is a shortest arc around the occupied places** ([WL]
+`def:groups-of-step`: the complement of a longest run of unoccupied bonds). -/
+theorem len_le_of_loopArc_eq_some {I : Σ c, CyclicArc (γ c).length} (h : M.loopArc = some I)
+    {a : CyclicArc (γ I.1).length}
+    (ha : M.occupied ⊆ ↑(CyclicArc.places (P := fun c ↦ (γ c).length) ⟨I.1, a⟩)) :
+    I.2.len ≤ a.len :=
+  CyclicArc.len_le_of_loopHull_eq_some h ha
+
+end MarkedConstituent
+
+/-! ### The pieces of the constituents and the added arcs -/
+
+namespace TermConstituent
+
+variable {γ hk hk'} (Inc : TermGroup C γ hk → TermGroup C γ hk → Prop)
+
+/-- **The pieces of a constituent** ([WL] `def:groups-of-step`): the intervals of a member; for an
+occurrence vertex, the intervals of the groups of its cluster together with the arcs which [WL] adds
+between two of them which are tied (incompatible for `Inc`, `CyclicArc.arcGap`), the groups of an
+old occurrence being separate constituents in [WL]; and the pieces of a marked polymer
+(`MarkedConstituent.pieces`). -/
+def pieces : TermConstituent γ hk hk' → Set (Σ c, Fin (γ c).length)
   | .inl (.inl W) => W.2.places
-  | .inl (.inr v) => ⋃ q ∈ v.1, (q.2.places : Set (Σ c, Fin (γ c).length))
-  | .inr M => markedPieces M
+  | .inl (.inr v) => (⋃ q ∈ v.1, (q.2.places : Set (Σ c, Fin (γ c).length))) ∪
+      ⋃ q ∈ v.1, ⋃ q' ∈ v.1, ⋃ (_ : Inc q q'),
+        (CyclicArc.arcGap q.2.loopArc q'.2.loopArc : Set (Σ c, Fin (γ c).length))
+  | .inr M => M.pieces
+
+/-- **The arcs added between the pieces of a tied pair, one direction** ([WL] `def:groups-of-step`):
+for each pair of [WL]'s constituents tied by (i)–(v) (`TermConstituent.Tie`), the shorter arc
+between their pieces if both lie on one loop and their pieces are disjoint (`CyclicArc.arcGap`);
+for an occurrence vertex, one arc for each group of its cluster which is tied. -/
+def directedGap : TermConstituent γ hk hk' → TermConstituent γ hk hk' → Set (Σ c, Fin (γ c).length)
+  | .inr M, .inl (.inl W) => CyclicArc.arcGap M.loopArc W.2.loopArc
+  | .inr M, .inl (.inr v) => ⋃ q ∈ v.1, ⋃ (_ : M.DomainMeetsSites q.body),
+      (CyclicArc.arcGap M.loopArc q.2.loopArc : Set (Σ c, Fin (γ c).length))
+  | .inr M, .inr M' => CyclicArc.arcGap M.loopArc M'.loopArc
+  | .inl (.inr v), .inl (.inl W) => ⋃ q ∈ v.1, ⋃ (_ : Inc q W),
+      (CyclicArc.arcGap q.2.loopArc W.2.loopArc : Set (Σ c, Fin (γ c).length))
+  | _, _ => ∅
+
+/-- **The arcs added between the pieces of a tied pair** ([WL] `def:groups-of-step`): those of
+`directedGap` in either order. -/
+def gap (a b : TermConstituent γ hk hk') : Set (Σ c, Fin (γ c).length) :=
+  directedGap Inc a b ∪ directedGap Inc b a
+
+theorem gap_comm (a b : TermConstituent γ hk hk') : gap Inc a b = gap Inc b a :=
+  Set.union_comm _ _
+
+/-- **The arcs of a constituent on one loop** (`none` for a group or a marked polymer whose pieces
+are not one arc of one loop): the arc of a member, those of the groups of the cluster of an
+occurrence vertex, and the arc of a marked polymer. -/
+def loopArcs : TermConstituent γ hk hk' → Set (Option (Σ c, CyclicArc (γ c).length))
+  | .inl (.inl W) => {W.2.loopArc}
+  | .inl (.inr v) => (fun q : TermGroup C γ hk ↦ q.2.loopArc) '' {q | q ∈ v.1}
+  | .inr M => {M.loopArc}
+
+/-- An arc added in one direction is the arc between an arc of each constituent. -/
+theorem exists_mem_arcGap_of_mem_directedGap {a b : TermConstituent γ hk hk'}
+    {p : Σ c, Fin (γ c).length} (hp : p ∈ directedGap Inc a b) :
+    ∃ I ∈ loopArcs a, ∃ J ∈ loopArcs b, p ∈ CyclicArc.arcGap I J := by
+  rcases a with ((W | v) | M) <;> rcases b with ((W' | v') | M') <;>
+    simp only [directedGap, Set.mem_iUnion, Set.mem_empty_iff_false, Finset.mem_coe] at hp
+  · obtain ⟨q, hq, -, h⟩ := hp
+    exact ⟨_, ⟨q, hq, rfl⟩, _, Set.mem_singleton _, h⟩
+  · exact ⟨_, Set.mem_singleton _, _, Set.mem_singleton _, hp⟩
+  · obtain ⟨q, hq, -, h⟩ := hp
+    exact ⟨_, Set.mem_singleton _, _, ⟨q, hq, rfl⟩, h⟩
+  · exact ⟨_, Set.mem_singleton _, _, Set.mem_singleton _, hp⟩
 
 end TermConstituent
 
@@ -269,26 +411,39 @@ def traversalFill (s : ℕ) : ClosureOperator (Set (Σ c, Fin (γ c).length)) :=
 
 namespace TermConstituent
 
-variable {γ hk hk'}
+variable {γ hk hk'} (Inc : TermGroup C γ hk → TermGroup C γ hk → Prop)
 
 /-- **The merging rule of [WL] `def:groups-of-step`** on the constituents of a term of the step
 `k + 1`, for the incompatibility `Inc` of the groups of the step `k`: the ties (i)–(v)
-(`TermConstituent.ties`), the pieces (`TermConstituent.pieces`), the arcs `gap` added between tied
-pairs, and the filling within the traversals of the step `k + 1` (`traversalFill`).  In [WL] the
-pieces of the marked polymers and the added arcs are determined, up to the ties at equal lengths,
-which are averaged with equal weights; here they are arguments, and the statements on the rule
-hold for every choice.  Statements about [WL]'s groups which use more than the rule
-(`prop:regrouping`, `lem:group-covering`) need the properties (a)–(c) at `ArcMergeData` of the
-pieces and arcs. -/
-def mergeData (Inc : TermGroup C γ hk → TermGroup C γ hk → Prop)
-    (markedPieces : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk) →
-      Set (Σ c, Fin (γ c).length))
-    (gap : TermConstituent γ hk hk' → TermConstituent γ hk hk' → Set (Σ c, Fin (γ c).length)) :
-    ArcMergeData (TermConstituent γ hk hk') (Σ c, Fin (γ c).length) where
+(`TermConstituent.ties`), the pieces (`TermConstituent.pieces`), the arcs added between tied pairs
+(`TermConstituent.gap`), and the filling within the traversals of the step `k + 1`
+(`traversalFill`).  The ties at equal lengths, which [WL] averages, are broken by the least start
+(`CyclicArc.hull`, `CyclicArc.shorterGap`). -/
+def mergeData : ArcMergeData (TermConstituent γ hk hk') (Σ c, Fin (γ c).length) where
   tied := ties Inc
-  pieces := pieces markedPieces
-  gap := gap
+  pieces := pieces Inc
+  gap := gap Inc
   fill := traversalFill ((C.pi (k + 1) hk').side / C.M)
+
+/-- **The pieces of a marked polymer contain the places occupied by its groups** (property (a) at
+`ArcMergeData`). -/
+theorem occupied_subset_pieces_inr
+    (M : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk)) :
+    M.occupied ⊆ (mergeData (hk' := hk') Inc).pieces (.inr M) :=
+  M.occupied_subset_pieces
+
+/-- **The added arcs are gaps between arcs of the two constituents** (property (b) at
+`ArcMergeData`): an arc added between `a` and `b` is the arc `CyclicArc.arcGap I J` of an arc `I`
+of `a` and an arc `J` of `b`, which is, if nonempty, the gap from the end of the one to the start
+of the other on their common loop (`CyclicArc.arcGap_eq_empty_or`, `CyclicArc.start_gapAfter`,
+`CyclicArc.pos_len_gapAfter`). -/
+theorem exists_mem_arcGap_of_mem_gap {a b : TermConstituent γ hk hk'}
+    {p : Σ c, Fin (γ c).length} (hp : p ∈ (mergeData Inc).gap a b) :
+    ∃ I ∈ loopArcs a, ∃ J ∈ loopArcs b, p ∈ CyclicArc.arcGap I J := by
+  rcases hp with hp | hp
+  · exact exists_mem_arcGap_of_mem_directedGap Inc hp
+  · obtain ⟨J, hJ, I, hI, h⟩ := exists_mem_arcGap_of_mem_directedGap Inc hp
+    exact ⟨I, hI, J, hJ, CyclicArc.arcGap_comm I J ▸ h⟩
 
 end TermConstituent
 
@@ -304,17 +459,12 @@ variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {k : ℕ} {t : CoreTerm C
 
 /-- **The rule of [WL] `def:groups-of-step` ties the occurrence vertices to the members**
 (`DressedLoopForm.TiesOccurrences`): on the old-occurrence part of the constituents (the members and
-the occurrence vertices), the rule for the incompatibility of the groups of the form, for every
-choice of the pieces of the marked polymers and of the added arcs, ties an occurrence vertex to
-every member with which a group of its cluster is incompatible (tie (v)). -/
-theorem tiesOccurrences_mergeComap_inl_merging (hk' : k + 1 ≤ C.k)
-    (markedPieces : MarkedConstituent (C.pi k t.label.ord_le) (C.pi (k + 1) hk')
-      (TermGroup C γ t.label.ord_le) → Set (Σ c, Fin (γ c).length))
-    (gap : TermConstituent γ t.label.ord_le hk' → TermConstituent γ t.label.ord_le hk' →
-      Set (Σ c, Fin (γ c).length)) :
+the occurrence vertices), the rule for the incompatibility of the groups of the form ties an
+occurrence vertex to every member with which a group of its cluster is incompatible (tie (v)). -/
+theorem tiesOccurrences_mergeComap_inl_merging (hk' : k + 1 ≤ C.k) :
     F.TiesOccurrences
       (Finset.mergeComap Sum.inl
-        (TermConstituent.mergeData F.Incompatible markedPieces gap).merging) := by
+        (TermConstituent.mergeData (hk' := hk') F.Incompatible).merging) := by
   rintro v W ⟨q, hq, hqW⟩
   simp only [Finset.mergeComap_apply, Set.image_singleton]
   exact ArcMergeData.merging_singleton_of_adj (TermConstituent.ties_adj_of_incompatible hk' hq hqW)
