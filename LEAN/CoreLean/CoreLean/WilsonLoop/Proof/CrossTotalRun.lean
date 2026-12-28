@@ -34,6 +34,8 @@ lemma for bounds of the form of `eq:cross-bound`
   the ensemble.
 * `ParameterConstants.TubeSetting.exists_one_le_mul_pow_stoppingIndex_sub`: these conditions hold
   at the stopping step for `γ_q` small.
+* `ParameterConstants.TubeSetting.exists_one_le_div_M_mul_pow_stoppingIndex_sub`: the same for one
+  rate, with a bound of `γ_q` which depends on the rate alone.
 * `ParameterConstants.TubeSetting.crossTotal_le_of_one_le`: `A^×(𝒞)` is at most its value with the
   least distance `a_{K'}` in the place of `d_×`.
 
@@ -251,6 +253,53 @@ theorem one_le_mul_pow_mul_loopDist {r : ℝ} {K' : ℕ} (h : 1 ≤ r * (L : ℝ
     _ ≤ r * (L : ℝ) ^ (j₀ - K') * m := le_mul_of_one_le_right h0 h1
     _ = r * ((L : ℝ) ^ (j₀ - K') * m) := mul_assoc _ _ _
 
+/-- **`r a_{K'}/M ≥ 1` at the stopping step for `γ_q` small** ([WL], the proofs of
+`cor:remainder-sum` and of `lem:cross-total`: "`γ_q` small, because `d_× ≥ a_{K'} ≥ L³ M R_{K'}` and
+`R_{K'} ≥ (log γ_q⁻²)²`").  For every rate `r > 0` there is `γ₀ > 0` such that, for all constants of
+the construction, every tube setting and every level `q` whose stopping index `j_q` is below the
+cutoff and whose stopping coupling satisfies `γ_q ≤ γ₀` (`Tube.stoppingCouplingInvSq`), the scale
+`a_{K'} = L^{j_q - q}` of the stopping step `K' = K - j_q` on the lattice of the order `K - q`
+satisfies `r a_{K'}/M ≥ 1`.
+
+The number `γ₀ = e^{-1/(2r)}` depends on `r` alone: it can be chosen before the bound `γ` of the
+couplings and enter the bound `γ_♯` of the stopping couplings.
+
+The proof uses `a_{K'} = L³ M R_{K'-1}` (`eq:stopping-identity-index`) and
+`R_{K'-1} ≥ (log ĝ_{K'-1}⁻²)^r ≥ log γ_q⁻²`, as `ĝ_{K'-1}⁻² ≥ γ_q⁻²` and `r ≥ 1`. -/
+theorem exists_one_le_div_M_mul_pow_stoppingIndex_sub {r : ℝ} (hr : 0 < r) :
+    ∃ γ₀ : ℝ, 0 < γ₀ ∧ ∀ {L : ℕ} {PC : ParameterConstants L} (S : PC.TubeSetting) (q : ℕ),
+      (PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q < S.K →
+      γ₀ ^ (-2 : ℤ) ≤ S.tube.stoppingCouplingInvSq
+        ((PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q) →
+      1 ≤ r / S.cubeSystem.M *
+        (L : ℝ) ^ ((PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q - q) := by
+  refine ⟨Real.exp (-(1 / r / 2)), Real.exp_pos _, fun {L PC} S q hq hγ ↦ ?_⟩
+  set jq := (PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q with hjq
+  -- the cube size `R_{K'-1}` is at least `1 / r`
+  have hR : 1 / r ≤ (S.cubeSystem.R (S.K - jq - 1) : ℝ) := by
+    refine le_trans ?_ (S.log_ref_le_R _)
+    rw [S.ref_zpow, show S.K - (S.K - jq - 1) = jq + 1 by omega]
+    have e : Real.exp (-(1 / r / 2)) ^ (-2 : ℤ) = Real.exp (1 / r) := by
+      rw [zpow_neg, zpow_ofNat, ← Real.exp_nat_mul, ← Real.exp_neg]
+      congr 1
+      push_cast
+      ring
+    rw [e] at hγ
+    exact (Real.le_log_iff_exp_le (S.tube.upper_pos _)).2
+      (hγ.trans ((S.tube.lower_le_upper jq).trans (S.tube.upper_mono (Nat.le_succ jq))))
+  have hM : (0 : ℝ) < S.cubeSystem.M := by
+    exact_mod_cast pow_pos S.cubeSystem.L_pos _
+  have hL1 : (1 : ℝ) ≤ (L : ℝ) ^ 3 := one_le_pow₀ (by exact_mod_cast PC.stoppingData.one_lt_L.le)
+  have hpow : (L : ℝ) ^ (jq - q) = (L : ℝ) ^ 3 * S.cubeSystem.M *
+      S.cubeSystem.R (S.K - jq - 1) := by
+    exact_mod_cast S.pow_stoppingIndex_sub_eq q hq
+  have e : r / S.cubeSystem.M * (L : ℝ) ^ (jq - q) =
+      (L : ℝ) ^ 3 * (S.cubeSystem.R (S.K - jq - 1) * r) := by
+    rw [hpow]
+    field_simp
+  rw [e]
+  exact one_le_mul_of_one_le_of_one_le hL1 ((div_le_iff₀ hr).1 hR)
+
 /-- **`ν_× a_{K'}/M ≥ 1` and `ν a_{K'}/(2 u_⋆ M) ≥ 1` for `γ_q` small** ([WL], the proofs of
 `cor:remainder-sum` and of `lem:cross-total`: "`cx ≥ ν_× a_{K'}/M ≥ 1`" and
 "`cx ≥ ν a_{K'}/(2 u_⋆ M) ≥ ν L³ R_{K'}/(2 u_⋆) ≥ 1` for `γ_q` small, because
@@ -261,8 +310,8 @@ index `j_q` is below the cutoff and whose stopping coupling satisfies `γ_q ≤ 
 stopping step `K' = K - j_q` on the lattice of the order `K - q`.  The conditions do not involve
 the ensemble.
 
-The proof uses `a_{K'} = L³ M R_{K'-1}` (`eq:stopping-identity-index`) and
-`R_{K'-1} ≥ (log ĝ_{K'-1}⁻²)^r ≥ log γ_q⁻²`, as `ĝ_{K'-1}⁻² ≥ γ_q⁻²` and `r ≥ 1`. -/
+The two conditions are `exists_one_le_div_M_mul_pow_stoppingIndex_sub` at the rates `ν_×` and
+`ν/(2 u_⋆)`. -/
 theorem exists_one_le_mul_pow_stoppingIndex_sub (PC : ParameterConstants L) {Λ : ℝ}
     (hΛ : 0 < Λ) (c : DressedRunConstants Λ PC.A₁ PC.p₀) :
     ∃ γ₀ : ℝ, 0 < γ₀ ∧ ∀ (S : PC.TubeSetting) (q : ℕ),
@@ -273,55 +322,18 @@ theorem exists_one_le_mul_pow_stoppingIndex_sub (PC : ParameterConstants L) {Λ 
           (L : ℝ) ^ ((PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q - q) ∧
         1 ≤ c.ν / (2 * unitConstant Λ * S.cubeSystem.M) *
           (L : ℝ) ^ ((PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q - q) := by
-  have hνx := c.remainder.νx_pos
   have hν := c.ν_pos
   have hu := unitConstant_pos hΛ
-  set T : ℝ := max (1 / c.remainder.νx) (2 * unitConstant Λ / c.ν) with hT
-  refine ⟨Real.exp (-(T / 2)), Real.exp_pos _, fun S q hq hγ ↦ ?_⟩
-  set jq := (PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q with hjq
-  -- the cube size `R_{K'-1}` is at least `T`
-  have hR : T ≤ (S.cubeSystem.R (S.K - jq - 1) : ℝ) := by
-    have h1 := (S.isLeast_R (S.K - jq - 1)).1.2
-    rw [S.ref_zpow, show S.K - (S.K - jq - 1) = jq + 1 by omega] at h1
-    have h2 : (2 : ℝ) ≤ Real.log (S.tube.upper (jq + 1)) := S.two_le_log_upper _
-    have h3 : Real.exp T ≤ S.tube.upper (jq + 1) := by
-      have e : Real.exp (-(T / 2)) ^ (-2 : ℤ) = Real.exp T := by
-        rw [zpow_neg, zpow_ofNat, ← Real.exp_nat_mul, ← Real.exp_neg]
-        congr 1
-        push_cast
-        ring
-      rw [e] at hγ
-      exact hγ.trans ((S.tube.lower_le_upper jq).trans (S.tube.upper_mono (Nat.le_succ jq)))
-    have h4 : T ≤ Real.log (S.tube.upper (jq + 1)) :=
-      (Real.le_log_iff_exp_le (S.tube.upper_pos _)).2 h3
-    have h5 : Real.log (S.tube.upper (jq + 1)) ≤
-        Real.log (S.tube.upper (jq + 1)) ^ (PC.r : ℝ) := by
-      conv_lhs => rw [← Real.rpow_one (Real.log (S.tube.upper (jq + 1)))]
-      exact Real.rpow_le_rpow_of_exponent_le (by linarith) (by exact_mod_cast PC.one_le_r)
-    exact h4.trans (h5.trans h1)
-  have hM : (0 : ℝ) < S.cubeSystem.M := by
-    exact_mod_cast pow_pos S.cubeSystem.L_pos _
-  have hL1 : (1 : ℝ) ≤ (L : ℝ) ^ 3 := one_le_pow₀ (by exact_mod_cast PC.stoppingData.one_lt_L.le)
-  have hpow : (L : ℝ) ^ (jq - q) = (L : ℝ) ^ 3 * S.cubeSystem.M *
-      S.cubeSystem.R (S.K - jq - 1) := by
-    exact_mod_cast S.pow_stoppingIndex_sub_eq q hq
-  have hT0 : 0 < T := lt_max_of_lt_left (by positivity)
-  have key : ∀ r : ℝ, 0 < r → 1 / r ≤ T → 1 ≤ r / S.cubeSystem.M * (L : ℝ) ^ (jq - q) := by
-    intro r hr hrT
-    have h1 : 1 ≤ r * T := by
-      rw [div_le_iff₀ hr] at hrT
-      linarith
-    have e : r / S.cubeSystem.M * (L : ℝ) ^ (jq - q) =
-        (L : ℝ) ^ 3 * (r * S.cubeSystem.R (S.K - jq - 1)) := by
-      rw [hpow]
-      field_simp
-    rw [e]
-    have h2 : r * T ≤ r * S.cubeSystem.R (S.K - jq - 1) := mul_le_mul_of_nonneg_left hR hr.le
-    nlinarith
-  refine ⟨key _ hνx (le_max_left _ _), ?_⟩
-  have h := key (c.ν / (2 * unitConstant Λ)) (by positivity) (by
-    rw [one_div_div]
-    exact le_max_right _ _)
+  obtain ⟨γ₁, h₁, hγ₁⟩ := exists_one_le_div_M_mul_pow_stoppingIndex_sub c.remainder.νx_pos
+  obtain ⟨γ₂, h₂, hγ₂⟩ := exists_one_le_div_M_mul_pow_stoppingIndex_sub
+    (r := c.ν / (2 * unitConstant Λ)) (by positivity)
+  have h0 := lt_min h₁ h₂
+  have anti : ∀ {a : ℝ}, min γ₁ γ₂ ≤ a → a ^ (-2 : ℤ) ≤ min γ₁ γ₂ ^ (-2 : ℤ) := fun {a} ha ↦ by
+    rw [zpow_neg, zpow_neg, zpow_ofNat, zpow_ofNat]
+    gcongr
+  refine ⟨min γ₁ γ₂, h0, fun S q hq hγ ↦
+    ⟨hγ₁ S q hq ((anti (min_le_left _ _)).trans hγ), ?_⟩⟩
+  have h := hγ₂ S q hq ((anti (min_le_right _ _)).trans hγ)
   rwa [div_div] at h
 
 end ParameterConstants.TubeSetting
