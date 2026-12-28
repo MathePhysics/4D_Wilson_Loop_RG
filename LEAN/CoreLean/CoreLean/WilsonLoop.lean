@@ -201,11 +201,13 @@ public import CoreLean.WilsonLoop.Core.BodyDataNear
 public import CoreLean.WilsonLoop.Core.BodyDataRegular
 public import CoreLean.WilsonLoop.Core.BodyDataSecondArgument
 public import CoreLean.WilsonLoop.Core.BodyFieldsDecay
+public import CoreLean.WilsonLoop.Core.BodyFirstConfigReal
 public import CoreLean.WilsonLoop.Core.BodyFirstField
 public import CoreLean.WilsonLoop.Core.BodyFormsDecay
 public import CoreLean.WilsonLoop.Core.BodyLinkData
 public import CoreLean.WilsonLoop.Core.BodyLinksAtPair
 public import CoreLean.WilsonLoop.Core.BodySecondConfig
+public import CoreLean.WilsonLoop.Core.BodySecondField
 public import CoreLean.WilsonLoop.Core.BondBlocks
 public import CoreLean.WilsonLoop.Core.BondBracketBounds
 public import CoreLean.WilsonLoop.Core.BondBracketVertices
