@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ExpMulAddSub
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.FamilySum
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
@@ -23,7 +24,6 @@ families.
 
 ## Main statements
 
-* `norm_exp_mul_add_sub_le`: `|e^z (f + s) - f| ≤ e^{I + r} - 1`.
 * `ParameterConstants.TubeSetting.exists_stoppingTermsData_of_isDressed`: the data
   `StoppingTermsData` with these bounds.
 
@@ -48,24 +48,6 @@ noncomputable section
 namespace CoreLean
 
 namespace WilsonLoop
-
-/-- `|e^z (f + s) - f| ≤ e^{I + r} - 1` for `|z| ≤ r`, `|f| ≤ 1` and `|s| ≤ e^I - 1`: the change of
-`∏ᵢ f^{(i)} + ∑ Q w` relative to the leading words when the constant of the exponent changes. -/
-theorem norm_exp_mul_add_sub_le {z f s : ℂ} {r I : ℝ} (hz : ‖z‖ ≤ r) (hf : ‖f‖ ≤ 1)
-    (hs : ‖s‖ ≤ Real.exp I - 1) : ‖Complex.exp z * (f + s) - f‖ ≤ Real.exp (I + r) - 1 := by
-  have h1 : ‖Complex.exp z - 1‖ ≤ Real.exp r - 1 := by
-    rw [Complex.exp_eq_exp_ℂ]
-    exact (BakerCampbellHausdorff.norm_exp_sub_one_le ℂ z).trans
-      (sub_le_sub_right (Real.exp_le_exp.2 hz) 1)
-  have h2 : ‖Complex.exp z‖ ≤ Real.exp r :=
-    (Complex.norm_exp_le_exp_norm z).trans (Real.exp_le_exp.2 hz)
-  calc ‖Complex.exp z * (f + s) - f‖ = ‖(Complex.exp z - 1) * f + Complex.exp z * s‖ := by ring_nf
-    _ ≤ (Real.exp r - 1) * 1 + Real.exp r * (Real.exp I - 1) := by
-        refine (norm_add_le _ _).trans ?_
-        rw [norm_mul, norm_mul]
-        exact add_le_add (mul_le_mul h1 hf (norm_nonneg _) ((norm_nonneg _).trans h1))
-          (mul_le_mul h2 hs (norm_nonneg _) (Real.exp_pos _).le)
-    _ = Real.exp (I + r) - 1 := by rw [Real.exp_add]; ring
 
 namespace ParameterConstants.TubeSetting
 
@@ -148,7 +130,8 @@ theorem exists_stoppingTermsData_of_isDressed {κ₀ : ℂ} (hκ : κ₀ ≠ 0) 
   obtain ⟨z, s, hz, hs, hloop⟩ := hEi p hp
   change ‖S.stoppingLoop 𝔇 β x W hW n hn κ₀ (ϱ.trivialTerm hn) p / Complex.exp E - _‖ ≤ _
   rw [hloop, mul_div_cancel_left₀ _ (Complex.exp_ne_zero E)]
-  exact norm_exp_mul_add_sub_le hz (CoreTerm.norm_leadingWord_le_one (ϱ.term p.1.1) π γ p.2) hs
+  exact Complex.norm_exp_mul_add_sub_le hz
+    (CoreTerm.norm_leadingWord_le_one (ϱ.term p.1.1) π γ p.2) hs
 
 end ParameterConstants.TubeSetting
 
