@@ -585,18 +585,15 @@ theorem componentAttachments : True := by
   have _ := @IsConstructionFamily.rotate_of_isValidForFactorField.{0}
   -- The change of the background, for lem:second-pair-frame, lem:frame-admissible and
   -- prop:third-pair(iv): the forms of a second entry, their numbers, and the norms of a form.
-  have _ := @SecondEntryForms.IsFormOf.withConfig
   have _ := @SecondEntryForms.IsOfUnitSizeOn.withConfig
   have _ := @SecondEntryForms.IsOfUnitSizeOn.withConfig_symm
-  have _ := @areCloseBackgrounds_of_norm_sub_le
   have _ := @unitNorm_expMul_le
   have _ := @unitNorm_le_expMul
   have _ := @sq_mul_abs_gradIncrement_expMul_sub_le
-  -- The numbers in the units of the sites, on the layers and for smaller domains.
+  -- The numbers in the units of the sites and on the layers.
   have _ := @SecondEntryForms.isOfUnitSizeOn_iff_forall_layerOf
-  have _ := @SecondEntryForms.IsOfUnitSizeOn.of_Ω_subset
   -- The pair of the second configuration in its frame, lem:second-pair-frame: the function θ_♭, the
-  -- gauge field U', the form 𝔞'', and (ii); and eq:link-field-holder, which (iii) uses.
+  -- gauge field U', the form 𝔞'', and (ii).
   have _ := @IsHoleCutoff.isSiteCutoff
   have _ := @Label.AreSmallOld.exists_isSiteCutoff_chainNbhd
   have _ := @Label.secondFrameGauge_eq_one
@@ -607,7 +604,10 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.hs_plaq_secondFrameField_sub_one_le_spacingAt
   have _ := @Label.AreSmallOld.norm_current_secondFrameField_le_spacingAt
   have _ := @Label.AreSmallOld.unitNorm_secondFrameForm_le_of_isCollarFlow
-  have _ := @LocalisedSetting.IsCollarFlow.unitNorm_add_unitHolder_le
+  -- (iii): the forms of the second entry in the frame, their numbers, and the bound of 𝐒₀.
+  have _ := @Label.AreSmallOld.isFormOf_secondFrameEntry
+  have _ := @Label.AreSmallOld.isOfUnitSizeOn_secondFrameEntry_of_isCollarFlow
+  have _ := @Label.AreSmallOld.IsSecondArgument.unitNorm_form_le_of_d1_le
   trivial
 
 end CoreLean.WilsonLoop

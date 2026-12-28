@@ -21,6 +21,8 @@ distance is not smaller, so `n_{𝔶₃}(x) ≤ 𝔪₃(x)` in its norms.
 
 * `LocalisedSetting.exp_mul_unitNormOn_le`, `LocalisedSetting.exp_mul_bondDecay_le`: the weighted
   suprema grow at most by the factor `e^{δ d(x, y)}` from one site to another.
+* `Label.AreSmallOld.unitNorm_secondSetting_le_of_d1_le`: a bound of a form for the first link holds
+  in the units of the second, within the unit of every site of its domain.
 * `Label.AreSmallOld.IsFirstConfig.weightedUnitNorm_le`: the fourth fact.
 
 ## References
@@ -49,6 +51,18 @@ namespace LocalisedSetting
 
 variable {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R']
   {𝔖 : LocalisedSetting he R he' R'} {δ : ℝ}
+
+omit [NeZero R'] in
+variable (𝔖) in
+/-- The neighbours of the sites `z` with `|z - x|₁ ≤ a(x)` lie in the set which carries the fields,
+for `x` in the support. -/
+theorem add_unit_mem_X_of_d1_le {x z : Site S.size} (hx : x ∈ 𝔖.Y)
+    (hz : d1 x z ≤ S.L ^ 𝔖.D.toDomSeq.sc x) (μ : Fin 4) : z + unit _ μ ∈ 𝔖.X := by
+  refine 𝔖.unitCube_subset x hx (DomainSeq.mem_unitCube_of_dinf_le_succ ?_)
+  have h₁ := dinf_triangle (z + unit _ μ) z x
+  have h₂ := dinf_add_unit z μ
+  have h₃ := ((dinf_comm z x).trans_le (dinf_le_d1 x z)).trans hz
+  omega
 
 /-- The triangle inequality for the weights `e^{-δ d'(x, y)}` of `eq:unit-norms`. -/
 theorem exp_mul_exp_siteDist_le (hδ : 0 ≤ δ) (x y z : Site S.size) :
@@ -162,20 +176,46 @@ theorem add_unit_mem_secondSetting_X {x : Site C.size} (hx : x ∈ (𝔖₂).plu
   omega
 
 omit [CompactSpace G.carrier] [NeZero N] in
-/-- A form in the unit of the second link at a site of `Y_2^+`, against the unit of the first. -/
-theorem unitNorm_secondSetting_le
+/-- A form in the unit of the second link at a site which lies in `Y_2^∼` with its neighbours,
+against the unit of the first. -/
+theorem unitNorm_secondSetting_le_of_mem_X
     (hY₂ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
       (C.pi n ℓ.ord_le).unionSites Y) (c : Form1 N C.size) {x : Site C.size}
-    (hx : x ∈ (𝔖₂).plusSites) :
+    (hx : x ∈ (𝔖₂).X) (hx' : ∀ μ, x + unit _ μ ∈ (𝔖₂).X) :
     unitNorm ((U₂).extend 1).toConfig c ((𝔖₂).D.spacingAt x) x ≤
       unitNorm ((U₃).extend 1).toConfig c ((𝔖₃).D.spacingAt x) x := by
   have hX : (𝔖₂).X ⊆ (𝔖₃).X := hY₂.trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
   have hU : EqOnBondsIn (𝔖₂).X ((U₂).extend 1).toConfig ((U₃).extend 1).toConfig :=
     (SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₂).X Z.base 1).trans
       ((SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₃).X Z.base 1).mono hX).symm
-  rw [unitNorm_congr hU (mem_inter.1 hx).1 (add_unit_mem_secondSetting_X hx)]
+  rw [unitNorm_congr hU hx hx']
   exact unitNorm_mono_unit (DomainSeq.spacingAt_pos _ _).le
     (DomainSeq.spacingAt_le_of_Ω_subset (fun i ↦ chainOldΩ_subset_chainNewΩ i) x)
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- A form in the unit of the second link at a site of `Y_2^+`, against the unit of the first. -/
+theorem unitNorm_secondSetting_le
+    (hY₂ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
+      (C.pi n ℓ.ord_le).unionSites Y) (c : Form1 N C.size) {x : Site C.size}
+    (hx : x ∈ (𝔖₂).plusSites) :
+    unitNorm ((U₂).extend 1).toConfig c ((𝔖₂).D.spacingAt x) x ≤
+      unitNorm ((U₃).extend 1).toConfig c ((𝔖₃).D.spacingAt x) x :=
+  unitNorm_secondSetting_le_of_mem_X hY₂ c (mem_inter.1 hx).1 (add_unit_mem_secondSetting_X hx)
+
+omit [CompactSpace G.carrier] [NeZero N] in
+/-- **A bound of a form for the first link holds in the units of the second** at the sites within
+the unit `a(x)` of a site `x` of the domain of the second link: also at those which lie outside the
+domain, next to its boundary or in the hole. -/
+theorem unitNorm_secondSetting_le_of_d1_le
+    (hY₂ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
+      (C.pi n ℓ.ord_le).unionSites Y) {c : Form1 N C.size} {τ : ℝ}
+    (hc : ∀ x ∈ (𝔖₃).plusSites,
+      unitNorm ((U₃).extend 1).toConfig c ((𝔖₃).D.spacingAt x) x ≤ τ) {x x' : Site C.size}
+    (hx : x ∈ (𝔖₂).Y) (hd : d1 x x' ≤ C.L ^ (𝔖₂).D.toDomSeq.sc x) :
+    unitNorm ((U₂).extend 1).toConfig c ((𝔖₂).D.spacingAt x') x' ≤ τ :=
+  (unitNorm_secondSetting_le_of_mem_X hY₂ c ((𝔖₂).mem_X_of_d1_le hx hd)
+    ((𝔖₂).add_unit_mem_X_of_d1_le hx hd)).trans
+      (hc x' ((𝔖₃).Y_subset_plusSites (hY₂ ((𝔖₂).mem_X_of_d1_le hx hd))))
 
 /-- **The fourth fact about the first configuration** (Core, the proof of
 `prop:second-configuration`): `n_{𝔶₃}(x) ≤ 𝔪₃(x)` in the norms of the second link. -/

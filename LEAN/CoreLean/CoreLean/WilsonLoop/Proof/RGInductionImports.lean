@@ -224,6 +224,7 @@ public import CoreLean.WilsonLoop.Core.RegionStationaryTest
 public import CoreLean.WilsonLoop.Core.RegularCentre
 public import CoreLean.WilsonLoop.Core.ResponseOperator
 public import CoreLean.WilsonLoop.Core.SecondConfigReal
+public import CoreLean.WilsonLoop.Core.SecondPairEntry
 public import CoreLean.WilsonLoop.Core.SecondPairField
 public import CoreLean.WilsonLoop.Core.SecondPairFrame
 public import CoreLean.WilsonLoop.Core.RotatedFamilies

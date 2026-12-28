@@ -42,6 +42,8 @@ the transports in the Hölder numbers" (the proof of `prop:third-pair`(iv)), and
 * `SecondEntryForms.IsOfUnitSizeOn.withConfig`, `.withConfig_symm`: the case
   `U' = e^{ia₀c}U` with `a(x)‖c‖ ≤ ρ ≤ 1/32` near `x`, in both directions, with the size
   `(1 + 192ρ)γ`.
+* `SecondEntryForms.IsOfUnitSizeOn.withConfig_symm_of_mem_lie`: the case of two gauge fields, with a
+  form `c` with values in `𝔤` and any `ρ`, with the size `(1 + 32ρ)γ`.
 * `unitNorm_expMul_le`, `unitNorm_le_expMul`: the norm `N(c; x)` for the two backgrounds.
 * `sq_mul_abs_gradIncrement_expMul_sub_le`: the increments of the first differences for the two
   backgrounds.
@@ -430,6 +432,36 @@ theorem areCloseBackgrounds_sc (hρ₀ : 0 ≤ ρ) (hρ : ρ ≤ 1 / 32)
   push_cast
   ring
 
+/-- Two gauge fields `U` and `U' = e^{ia₀c}U`, with a form `c` with values in `𝔤`, are close
+backgrounds from a site `x` at the scale `j(x)`, if `a(x)‖c‖ ≤ ρ` at the bonds within the distance
+`a(x)` of `x`.  In contrast to `areCloseBackgrounds_sc`, `ρ` need not be small. -/
+theorem areCloseBackgrounds_sc_of_mem_lie (hU : ∀ b ∈ bondsIn X, U b.1 b.2 ∈ G.carrier)
+    (hU' : EqOnBondsIn X U' (expMul (S.spacing 0 : ℂ) c U))
+    (hcm : ∀ b ∈ bondsIn X, c b.1 b.2 ∈ G.lie) {x : Site S.size}
+    (hc : ∀ b ∈ bondsIn X, d1 x b.2 ≤ S.L ^ D.toDomSeq.sc x →
+      D.spacingAt x * ‖c b.1 b.2‖ ≤ ρ) :
+    AreCloseBackgrounds U U' X {x} (S.L ^ D.toDomSeq.sc x) (2 * ρ) := by
+  have h₀ := S.spacing_pos 0
+  refine areCloseBackgrounds_of_norm_sub_le (Nat.one_le_pow _ _ S.L_pos) hU (fun b hb ↦ ?_)
+    fun y hy b hb hd ↦ ?_
+  · rw [hU' b hb]
+    exact G.carrier.mul_mem ((hcm b hb).2 (S.spacing 0)) (hU b hb)
+  · obtain rfl := mem_singleton.1 hy
+    refine le_trans ?_ (hc b hb hd)
+    have hZ : IsSelfAdjoint ((S.spacing 0 : ℂ) • c b.1 b.2) :=
+      IsSelfAdjoint.smul (Complex.conj_ofReal (S.spacing 0)) (hcm b hb).1
+    have h := norm_expU_I_smul_sub_one_le hZ
+    rw [smul_smul, norm_smul, Complex.norm_real, Real.norm_of_nonneg h₀.le] at h
+    have e : (U' b.1 b.2 : Mat) - U b.1 b.2 =
+        ((expU ((Complex.I * (S.spacing 0 : ℂ)) • c b.1 b.2) : Mat) - 1) * U b.1 b.2 := by
+      rw [hU' b hb, expMul, Units.val_mul, sub_mul, one_mul]
+    have hs := S.spacing_div_spacing (D.toDomSeq.sc y) 0
+    rw [div_eq_iff h₀.ne', Nat.cast_zero, sub_zero, zpow_natCast] at hs
+    rw [e, DomainSeq.spacingAt, hs, mul_assoc]
+    push_cast
+    exact mul_le_mul_of_nonneg_left (((norm_mul_le _ _).trans (mul_le_of_le_one_right
+      (norm_nonneg _) (IsU.norm_le_one (G.unitary _ (hU b hb))))).trans h) (by positivity)
+
 omit [NeZero N] in
 /-- **The change of the background in the five numbers**, for backgrounds which are close at every
 site of `X`, in the unit of the site (Core, the proof of `prop:third-pair`(iv)): numbers `γ` over
@@ -473,6 +505,23 @@ theorem IsOfUnitSizeOn.withConfig_symm (hs : F.IsOfUnitSizeOn D U' X β γ)
     (F.withConfig (S.spacing 0 : ℂ) U X J).IsOfUnitSizeOn D U X β ((1 + 192 * ρ) * γ) :=
   (hs.withConfig_of_areCloseBackgrounds hF
     (fun x hx ↦ (areCloseBackgrounds_sc hρ₀ hρ hU hU' (hc x hx)).symm) (by positivity) hβ₀
+      hβ₁).mono_const (by linarith)
+
+/-- **The change of the background in the five numbers**, between two gauge fields `U` and
+`U' = e^{ia₀c}U` with a form `c` with values in `𝔤` (Core, the proof of
+`lem:second-pair-frame`(iii), "since `a_h‖θ_♭A‖ ≤ 1`"): forms over `U'` with the numbers `γ` have
+the numbers `(1 + 32ρ)γ` over `U`, if `a(x)‖c‖ ≤ ρ` within the distance `a(x)` of every site `x` of
+`X`.  In contrast to `SecondEntryForms.IsOfUnitSizeOn.withConfig_symm`, `ρ` need not be small. -/
+theorem IsOfUnitSizeOn.withConfig_symm_of_mem_lie (hs : F.IsOfUnitSizeOn D U' X β γ)
+    (hF : F.IsFormOf G (S.spacing 0 : ℂ) U' X J) (hρ₀ : 0 ≤ ρ)
+    (hU : ∀ b ∈ bondsIn X, U b.1 b.2 ∈ G.carrier)
+    (hU' : EqOnBondsIn X U' (expMul (S.spacing 0 : ℂ) c U))
+    (hcm : ∀ b ∈ bondsIn X, c b.1 b.2 ∈ G.lie)
+    (hc : ∀ x ∈ X, ∀ b ∈ bondsIn X, d1 x b.2 ≤ S.L ^ D.toDomSeq.sc x →
+      D.spacingAt x * ‖c b.1 b.2‖ ≤ ρ) (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1) :
+    (F.withConfig (S.spacing 0 : ℂ) U X J).IsOfUnitSizeOn D U X β ((1 + 32 * ρ) * γ) :=
+  (hs.withConfig_of_areCloseBackgrounds hF
+    (fun x hx ↦ (areCloseBackgrounds_sc_of_mem_lie hU hU' hcm (hc x hx)).symm) (by positivity) hβ₀
       hβ₁).mono_const (by linarith)
 
 end UnitSize
