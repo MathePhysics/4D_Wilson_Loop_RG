@@ -825,9 +825,11 @@ theorem coreAttachments : True := by
   have _ := @ZeroCouplingSetting.eventually_hasBodyCentreNumbers
   -- so the conditions hold at the terms of the runs, at the centres of lem:wilson-part
   have _ := @ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns
-  -- in the gauge of the boxes these centres have all the conditions of
-  -- lem:component-hypotheses(ii), at small numbers
+  -- in the gauge of the boxes, at `ε = ĝ_n^{1/2}`, there are at these terms centres with all the
+  -- conditions of lem:component-hypotheses(ii), for small couplings
   have _ := @HasSupportMovedMinimiser.exists_isWilsonTailCentreConstants
+  have _ := @Label.RChoice.IsWilsonTailCentreTerm.exists_isWilsonTailCentreAt
+  have _ := @ZeroCouplingSetting.exists_eventually_hasWilsonTailCentreRuns
   -- there their constants are small with the bound (E1) of the plaquettes of the new background
   -- (def:evaluation-pairs), or with the bounds in the layers (prop:history-regular(ii))
   have _ := @Label.RChoice.ChainHyp.restrict_mem_regularFields_of_plaqDev_le

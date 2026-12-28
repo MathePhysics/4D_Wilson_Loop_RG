@@ -26,6 +26,8 @@ integrand of the term does not vanish.
 
 ## Main statements
 
+* `ParameterConstants.TubeSetting.layerPlaquettesLE_of_isTestedOperationField`: the bounds of the
+  plaquettes of the new background at the tested fields after an operation.
 * `ParameterConstants.TubeSetting.exists_hasWilsonTailTerms`: at given numbers.
 * `PreCouplingConstants.exists_eventually_hasWilsonTailTerms`: for small `a_⋆`, large `M` and then
   small `γ`.
@@ -103,6 +105,43 @@ def HasWilsonTailTerms (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
     Label.RChoice.IsWilsonTailTerm 𝔇.c hρ 𝔇.hL (𝔇.c.stageNumbers (S.parameterSystem x).coupling) R
       𝔇.s z (t.toBlock y) (t.data y) Kd 𝔇.c.minimiser.B₃ v W₀
 
+/-- **The plaquettes of the new background at the tested fields after an operation** (Core,
+`eq:layer-plaquettes-all`, as used in `lem:component-hypotheses`(ii)):
+`layerPlaquettesLE_of_chainNewMember_fresh` where the test function of the new label does not vanish
+by the tests of the term (`CoreTerm.labelTest_newData_ne_zero`), so that no condition is left on the
+field `V_n` but that it is a tested field after the operation. -/
+theorem layerPlaquettesLE_of_isTestedOperationField {S : PC.TubeSetting}
+    {𝔇 : RunData S.cubeSystem G} {Hc : HistoryPlaquetteConstants} (hR : S.IsRunData 𝔇)
+    (hop : S.IsOperationNumbers 𝔇) (hP : S.HasPlaquetteHistories 𝔇 Hc) {β : ℕ → (ℕ → ℝ) → ℝ}
+    {x : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n < S.k)
+    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    {t : CoreTerm S.cubeSystem G (n + 1)} (ht : t ∈ Set.range (S.historyFresh 𝔇 β x hn).term)
+    {R : Finset (S.cubeSystem.pi (n + 1) t.label.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
+    {ρ : t.label.RChoice} (hρ : ρ.TreatsSmallOld (𝔇.op (n + 1)).toOperationParams)
+    {T : Finset (Finset (S.cubeSystem.pi (n + 1) t.label.ord_le).Idx)} {y : t.Field}
+    (hy : (t.rDecompositionTerm (𝔇.op (n + 1)) 𝔇.hL
+      (𝔇.c.stageNumbers (S.parameterSystem x).coupling) R 𝔇.s T ρ.treated).integrand y ≠ 0)
+    {Vn : GField G (S.cubeSystem.cellNum (n + 1))}
+    (hVn : ρ.IsTestedOperationField 𝔇.c (𝔇.c.stageNumbers (S.parameterSystem x).coupling) R s
+      (t.data y) Vn) {U : GField G S.cubeSystem.size}
+    (hU : SupportField.restrict (t.label.chainNewSupport ρ.treated) U =
+      ρ.chainNewMember (𝔇.c.stageNumbers (S.parameterSystem x).coupling).toBoundaryParams 𝔇.hL hρ
+        (t.label.chainOldData (𝔇.op (n + 1)).toOperationParams ρ.treated
+          (𝔇.c.stageNumbers (S.parameterSystem x).coupling).cubeTest.hr (t.data y)) Vn) :
+    (t.label.rLabel ρ (S.cubeSystem.lt_L_mul_R_of_le_L 𝔇.hL (n + 1))).LayerPlaquettesLE U fun j ↦
+      Hc.Kb 𝔇.c.minimiser.B₃ *
+        PC.admissibleConstants.cascadeBackgroundThreshold L S.ref j := by
+  have hy' := hy
+  rw [CoreTerm.integrand_rDecompositionTerm] at hy'
+  obtain ⟨i, rfl⟩ := ht
+  exact layerPlaquettesLE_of_chainNewMember_fresh hR hop hP hx hn hnum ⟨i, rfl⟩ hy hρ
+    hVn.eqOffTreatedBoxes hVn.operationTestsPass (CoreTerm.labelTest_newData_ne_zero hρ
+      (Density.hasAveragedData_term_mulFactor_stepOpt
+        (S.hasAveragedData_historyDensity 𝔇 β x n hn.le) _ _ i)
+      (S.hasHistorySupport_fresh_historyDensity 𝔇 β x hR hop hx hn hnum i)
+      ((Density.hasBoxTests_term_stepOpt _ _ i).mulFactor _) (left_ne_zero_of_mul hy')
+      hVn.eqOffTreatedBoxes hVn.componentTest_ne_zero _) hU
+
 /-- **The hypotheses of `lem:wilson-tail` along the runs, at given numbers** (Core,
 `lem:component-hypotheses`(ii)): there is `c₀ > 0`, depending on `G`, `r_G` and `L`, with the
 following property.  Let run data have the numbers of the chain with a factor `C₁`
@@ -148,7 +187,6 @@ theorem exists_hasWilsonTailTerms {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
   have ht₀ := left_ne_zero_of_mul hy'
   -- the properties of the term before the operation
   obtain ⟨i, rfl⟩ := ht
-  have hsupp := S.hasHistorySupport_fresh_historyDensity 𝔇 β x hR hop hx hn hstep' i
   have hbox : ((S.historyFresh 𝔇 β x hn).term i).HasBoxTests 𝔇.c
       (𝔇.op (n + 1)).toOperationParams := (Density.hasBoxTests_term_stepOpt _ _ i).mulFactor _
   have havg : ((S.historyFresh 𝔇 β x hn).term i).HasAveragedData 𝔇.c.cubeTest.hr :=
@@ -163,10 +201,7 @@ theorem exists_hasWilsonTailTerms {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     hVn.toIsOperationField hX hU H𝒵 (fun hW ↦ ?_) (ρ₀ := (𝔇.op (n + 1)).aStar / (L : ℝ) ^ 2)
     (by positivity) (fun j hj ↦ ?_)
     (layerPlaquettesLE_backgroundField_fresh hR hop hP hx hn hstep' ⟨i, rfl⟩ hy)
-    (layerPlaquettesLE_of_chainNewMember_fresh hR hop hP hx hn hstep' ⟨i, rfl⟩ hy hρ
-      hVn.eqOffTreatedBoxes hVn.operationTestsPass
-      (CoreTerm.labelTest_newData_ne_zero hρ havg hsupp hbox ht₀ hVn.eqOffTreatedBoxes
-        hVn.componentTest_ne_zero _) hU)
+    (layerPlaquettesLE_of_isTestedOperationField hR hop hP hx hn hstep' ⟨i, rfl⟩ hρ hy hVn hU)
     ?_ (hCp _ hn) (hε.trans (h.chainHyp hsmall hVn.toIsOperationField).ε₁_le_a₁v) HW
   · -- the data of the label are regular with `2a_⋆`, by `lem:operation-tests`
     refine (hO (n + 1) hn).isRegularData_labelSeqOn (S := S.parameterSystem x) (ĝ := S.ref)
@@ -398,8 +433,8 @@ def HasWilsonTailRuns (b : K.BoxConstants hr hG eMc) (C : PreCouplingConstants L
 `lem:old-tests`, and constants `c₀` and `A(Kd)` which are asked of the numbers of the chain: there
 are
 
-* numbers `Kd` of `thm:background-field` with `C'_d ≥ 15N`, `Kc` of `lem:critical-expansion`, `c`
-  and `a` of the chain, for `c₀` and the factor `A(Kd)`, and factors `C₂₄`, `C₀`, `C₁`;
+* numbers `Kd` of `thm:background-field` with `C'_d ≥ 15N`, `Kc` of `lem:critical-expansion`,
+  `c > 0` and `a` of the chain, for `c₀` and the factor `A(Kd)`, and factors `C₂₄`, `C₀`, `C₁`;
 * a bound `a_∘ > 0` of `a_⋆`
 
 with the following property.  Let `Q` be numbers of a step with the rate `Q.O.δ₂ ≤ δ₂`, and let `C`
@@ -409,13 +444,33 @@ be constants chosen before `γ` which fit `Q`, with `p₀ > 0`, `κ_s ≤ ¼β` 
 def IsWilsonTailThreshold (b : K.BoxConstants hr hG eMc) (c₀ : ℝ) (A : BackgroundFieldNumbers → ℝ)
     (δ₂ : ℝ) (Mmin : ℕ) : Prop :=
   ∃ (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers) (c a C₂₄ C₀ C₁ : ℝ),
-    15 * N ≤ Kd.Cd' ∧ 1 ≤ C₂₄ ∧ 2 * K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧ ∃ aCirc > 0,
+    0 < c ∧ 15 * N ≤ Kd.Cd' ∧ 1 ≤ C₂₄ ∧ 2 * K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧ ∃ aCirc > 0,
     ∀ Q, K.IsStepConstants hr hG eMc Q → Q.O.δ₂ ≤ δ₂ →
       ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q → 0 < C.p₀ →
       C.κs ≤ wlCascadeBeta / 4 → Mmin ≤ L ^ C.m → ∀ aStar : ℝ, 0 < aStar → aStar ≤ aCirc →
         b.HasWilsonTailRuns C Q.O Kd Kc c₀ (A Kd) c a C₂₄ C₀ C₁ aStar
 
 end MinimiserConstants.BoxConstants
+
+/-- **The numbers of `prop:history-regular`(ii) at the settings of the construction** (Core,
+`sec:constants`): there are functions `f` and `δ > 0` of the log radius and of the numbers of
+`thm:minimiser`, such that at the settings `P`, for every block size `M_c = L^{eMc}` with `eMc ≥ f`
+the numbers exist for the rate `δ` (`MinimiserConstants.HasPlaquetteHistoryNumbers`). -/
+theorem ZeroCouplingSetting.exists_eventually_hasPlaquetteHistoryNumbers (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hL : 28 ≤ L) :
+    ∃ (f : (Σ r, MinimiserConstants G r L) → ℕ) (δ : (Σ r, MinimiserConstants G r L) → ℝ),
+      (∀ σ, 0 < δ σ) ∧ ∀ᶠ P in wlRegime G L, ∀ eMc ≥ f ⟨P.r, P.K⟩,
+        P.K.HasPlaquetteHistoryNumbers P.isLogRadius G.lieInput_of_compactSpace eMc
+          (δ ⟨P.r, P.K⟩) := by
+  obtain ⟨δe, hδe, H⟩ := exists_eventually_of_orbitRegime_exists_mem
+    (s := Set.Ioi (0 : ℝ) ×ˢ Set.univ) (Q := fun r hr K (δe : ℝ × ℕ) ↦ ∀ eMc ≥ δe.2,
+      K.HasPlaquetteHistoryNumbers hr G.lieInput_of_compactSpace eMc δe.1)
+    ⟨(1, 0), Set.mk_mem_prod (Set.mem_Ioi.2 one_pos) trivial⟩ fun _ hr ↦
+      (PreCouplingConstants.eventually_hasPlaquetteHistories hr G.lieInput_of_compactSpace
+        hL).mono fun _ ⟨δ, hδ, hK⟩ ↦
+          let ⟨e, he⟩ := eventually_atTop.1 hK
+          ⟨(δ, e), Set.mk_mem_prod hδ trivial, he⟩
+  exact ⟨fun σ ↦ (δe σ).2, fun σ ↦ (δe σ).1, fun σ ↦ (hδe σ).1, H⟩
 
 /-- **Run data of the construction exist with the hypotheses of `lem:wilson-tail` at their terms**
 ([WL] `def:construction`, `app:constants`; Core, `lem:component-hypotheses`(ii), `lem:wilson-part`,
@@ -460,26 +515,19 @@ theorem ZeroCouplingSetting.exists_eventually_isWilsonTailThreshold (G : GaugeGr
     (fun r ↦ by split_ifs; exacts [lt_min (lt_min (hc₁ _) (hc₂ _)) (hc₀ r ‹_›), one_pos])
     (fun _ ↦ one_pos) (15 * N)
   -- the rate `δ₂` of `lem:old-tests` for `prop:history-regular`(ii), as a function of `K`
-  obtain ⟨δe, hδe, hHc⟩ := exists_eventually_of_orbitRegime_exists_mem
-    (s := Set.Ioi (0 : ℝ) ×ˢ Set.univ) (Q := fun r hr K (δe : ℝ × ℕ) ↦ ∀ eMc ≥ δe.2,
-      K.HasPlaquetteHistoryNumbers hr G.lieInput_of_compactSpace eMc δe.1)
-    ⟨(1, 0), Set.mk_mem_prod (Set.mem_Ioi.2 one_pos) trivial⟩ fun _ hr ↦
-      (PreCouplingConstants.eventually_hasPlaquetteHistories hr G.lieInput_of_compactSpace
-        hL).mono fun _ ⟨δ, hδ, hK⟩ ↦
-          let ⟨e, he⟩ := eventually_atTop.1 hK
-          ⟨(δ, e), Set.mk_mem_prod hδ trivial, he⟩
+  obtain ⟨fe, δe, hδe, hHc⟩ := exists_eventually_hasPlaquetteHistoryNumbers G hL
   obtain ⟨f', hf'⟩ := exists_eventually_of_orbitRegime fun r hr ↦
     MinimiserConstants.eventually_exists_isOperationTestsConstants (L := L) hr
       G.lieInput_of_compactSpace hL
   -- a bound of `M`, chosen for the numbers of `thm:minimiser`, wherever there is one
   choose Mmin hMmin using fun (σ : Σ r, MinimiserConstants G r L) (hr : G.IsLogRadius σ.1)
       (eMc : ℕ) (b : σ.2.BoxConstants hr G.lieInput_of_compactSpace eMc) ↦
-    show ∃ m, (∃ m', b.IsWilsonTailThreshold (c₀ σ.1) (A₀ σ.1) (δe σ).1 m') →
-        b.IsWilsonTailThreshold (c₀ σ.1) (A₀ σ.1) (δe σ).1 m by
-      by_cases h : ∃ m', b.IsWilsonTailThreshold (c₀ σ.1) (A₀ σ.1) (δe σ).1 m'
+    show ∃ m, (∃ m', b.IsWilsonTailThreshold (c₀ σ.1) (A₀ σ.1) (δe σ) m') →
+        b.IsWilsonTailThreshold (c₀ σ.1) (A₀ σ.1) (δe σ) m by
+      by_cases h : ∃ m', b.IsWilsonTailThreshold (c₀ σ.1) (A₀ σ.1) (δe σ) m'
       · exact h.imp fun _ h _ ↦ h
       · exact ⟨0, fun h' ↦ (h h').elim⟩
-  refine ⟨fun σ ↦ max (max (f σ) (f' σ)) (δe σ).2, fun σ ↦ (δe σ).1, Mmin, fun σ ↦ (hδe σ).1, ?_⟩
+  refine ⟨fun σ ↦ max (max (f σ) (f' σ)) (fe σ), δe, Mmin, hδe, ?_⟩
   filter_upwards [hf, hHc, hf'] with P ⟨⟨PN, Kd, Kc, c', a, hN, hCd⟩, ⟨Cu, a₂, ha₂, hCu⟩, hf⟩ hHc
     hf' eMc he
   have he₁ := (le_max_left _ _).trans ((le_max_left _ _).trans he)
@@ -487,7 +535,7 @@ theorem ZeroCouplingSetting.exists_eventually_isWilsonTailThreshold (G : GaugeGr
   refine ⟨hb, fun b ↦ hMmin ⟨P.r, P.K⟩ P.isLogRadius eMc b ?_⟩
   rw [dite_eq_left P.isLogRadius] at hN
   -- the numbers of the chain for the factor which is asked, with a smaller number of the stages
-  obtain ⟨c, -, -, hN⟩ := hN.exists_isChainCentreNumbers_factor
+  obtain ⟨c, hc, -, hN⟩ := hN.exists_isChainCentreNumbers_factor
     (lt_max_of_lt_left (one_pos.trans_le (hA ⟨P.r, P.isLogRadius⟩)) :
       0 < max (A ⟨P.r, P.isLogRadius⟩) (A₀ P.r Kd))
   obtain ⟨C₂₄, hC₂₄, C₀, -, hC₀, C₁, hC₁, a₃, ha₃, M₁, H⟩ := Hrun ⟨P.r, P.isLogRadius⟩
@@ -496,7 +544,7 @@ theorem ZeroCouplingSetting.exists_eventually_isWilsonTailThreshold (G : GaugeGr
   obtain ⟨a₄, ha₄, M₂, Htail⟩ := Htail ⟨P.r, P.isLogRadius⟩ b
     ((hf' eMc ((le_max_right _ _).trans ((le_max_left _ _).trans he))).2 b)
   obtain ⟨a₅, ha₅, hHc⟩ := hHc eMc ((le_max_right _ _).trans he)
-  refine ⟨max M₁ M₂, Kd, Kc, c, a, C₂₄, C₀, C₁, hCd, hC₂₄, hC₀, hC₁, min (min a₃ a₄) a₅,
+  refine ⟨max M₁ M₂, Kd, Kc, c, a, C₂₄, C₀, C₁, hc, hCd, hC₂₄, hC₀, hC₁, min (min a₃ a₄) a₅,
     by positivity, fun Q hQ hQδ C hC hp hκ hM aStar ha ha' ↦ ?_⟩
   obtain ⟨Hc, -, hHc⟩ := hHc Q hQ hQδ
   simp only [le_min_iff] at ha'
@@ -526,15 +574,20 @@ for `0 < a_⋆ ≤ a_∘` and all small `γ` there are run data of the construct
 `s = c₉M^{-10}` of the box measures, at whose terms `lem:wilson-part` and the hypotheses of
 `lem:wilson-tail` hold
 (`MinimiserConstants.BoxConstants.HasWilsonTailRuns`).  The runs have numbers of the chain for any
-given constants `c₀ > 0` and `A > 0`, as in `exists_eventually_isWilsonTailThreshold`. -/
+given constants `c₀ > 0` and `A > 0`, as in `exists_eventually_isWilsonTailThreshold`.  The block
+size `M_c` is beyond any given bound `f₀`, and the rate of `lem:old-tests` is below any given
+`δ₀ > 0`, functions of the numbers of `thm:minimiser`, so that other results on these numbers can be
+used with them. -/
 theorem ZeroCouplingSetting.eventually_exists_hasWilsonTailRuns (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ) {c₀ : ℝ → ℝ}
     {A₀ : ℝ → BackgroundFieldNumbers → ℝ} (hc₀ : ∀ r, G.IsLogRadius r → 0 < c₀ r)
-    (hA₀ : ∀ r, G.IsLogRadius r → ∀ Kd, 0 < A₀ r Kd) :
+    (hA₀ : ∀ r, G.IsLogRadius r → ∀ Kd, 0 < A₀ r Kd) (f₀ : (Σ r, MinimiserConstants G r L) → ℕ)
+    {δ₀ : (Σ r, MinimiserConstants G r L) → ℝ} (hδ₀ : ∀ σ, 0 < δ₀ σ) :
     ∀ᶠ P in wlRegime G L, ∃ (eMc eM₂ : ℕ) (Q : StepConstants)
       (b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc)
       (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers) (c a C₂₄ C₀ C₁ : ℝ),
-      P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q ∧
+      f₀ ⟨P.r, P.K⟩ ≤ eMc ∧ Q.O.δ₂ ≤ δ₀ ⟨P.r, P.K⟩ ∧
+      P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q ∧ 0 < c ∧
       15 * N ≤ Kd.Cd' ∧ 1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧ ∃ aCirc > 0,
       ∀ CW : ℝ, 0 ≤ CW → ∀ ρ₀ : ℝ, 0 < ρ₀ → ∀ a₀ a₁ aα lam : ℝ, 1 ≤ lam →
         ∃ C : PreCouplingConstants L, C.toConstructionExponents = .wl ∧
@@ -550,19 +603,20 @@ theorem ZeroCouplingSetting.eventually_exists_hasWilsonTailRuns (G : GaugeGroup 
   let B (σ : Σ r, MinimiserConstants G r L) (eMc : ℕ) : ℕ :=
     if h : ∃ hr : G.IsLogRadius σ.1, Nonempty
       (σ.2.BoxConstants hr G.lieInput_of_compactSpace eMc) then Mmin σ h.fst eMc h.snd.some else 0
-  filter_upwards [H, eventually_exists_fitsStepConstants G hsimple L f δ hδ (fun _ _ _ ↦ 0)
+  filter_upwards [H, eventually_exists_fitsStepConstants G hsimple L (fun σ ↦ max (f σ) (f₀ σ))
+    (fun σ ↦ min (δ σ) (δ₀ σ)) (fun σ ↦ lt_min (hδ σ) (hδ₀ σ)) (fun _ _ _ ↦ 0)
     fun σ eMc _ _ ↦ B σ eMc] with P H ⟨eMc, eM₂, Q, hf, _, hB, hQ, hQδ, hC⟩
-  obtain ⟨hb, H⟩ := H eMc hf
+  obtain ⟨hb, H⟩ := H eMc ((le_max_left _ _).trans hf)
   have hex : ∃ hr : G.IsLogRadius P.r, Nonempty
     (P.K.BoxConstants hr G.lieInput_of_compactSpace eMc) := ⟨P.isLogRadius, hb⟩
-  obtain ⟨Kd, Kc, c, a, C₂₄, C₀, C₁, hCd, hC₂₄, hC₀, hC₁, aCirc, ha, H⟩ := H hex.snd.some
-  refine ⟨eMc, eM₂, Q, hex.snd.some, Kd, Kc, c, a, C₂₄, C₀, C₁, hQ, hCd, hC₂₄, hC₀, hC₁, aCirc, ha,
-    ?_⟩
+  obtain ⟨Kd, Kc, c, a, C₂₄, C₀, C₁, hc, hCd, hC₂₄, hC₀, hC₁, aCirc, ha, H⟩ := H hex.snd.some
+  refine ⟨eMc, eM₂, Q, hex.snd.some, Kd, Kc, c, a, C₂₄, C₀, C₁, (le_max_right _ _).trans hf,
+    hQδ.trans (min_le_right _ _), hQ, hc, hCd, hC₂₄, hC₀, hC₁, aCirc, ha, ?_⟩
   intro CW hCW ρ₀ hρ₀ a₀ a₁ aα lam hlam
   obtain ⟨C, hwl, h₀, hA, hCδ, hm, h₂, hκ, hCW', hA₀, hA₁, hρ, hα₀, hα₁, hfit⟩ :=
     hC CW hCW ρ₀ hρ₀ a₀ a₁ aα lam hlam
   refine ⟨C, hwl, h₀, hA, hCδ, hm, h₂, hκ, hCW', hA₀, hA₁, hρ, hα₀, hα₁, hfit,
-    H Q hQ hQδ C hfit ?_ ?_ ?_⟩
+    H Q hQ (hQδ.trans (min_le_left _ _)) C hfit ?_ ?_ ?_⟩
   · rw [hwl]
     norm_num [ConstructionExponents.wl]
   · rw [hκ]

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.TreatedBoxFrame
+public import CoreLean.WilsonLoop.Core.WilsonCentreNewBackground
 public import CoreLean.WilsonLoop.Proof.WilsonTailRuns
 
 /-!
@@ -16,6 +17,8 @@ numbers.
 
 * `Label.RChoice.IsBodyCentreTerm`: the hypotheses at the fields of a term, for given centres of the
   boxes, a given radius of the links and a given bound of the regularity of the new background.
+* `Label.RChoice.IsThirdLinkRegularTerm`: the data of the third link are regular at the centres of
+  `prop:chain-real`, at the fields of a term.
 * `ParameterConstants.TubeSetting.HasBodyCentreTerms`: they hold at the terms of a run, where the
   Wilson part has its value.
 
@@ -112,6 +115,29 @@ def Label.RChoice.IsBodyCentreTerm {C : CubeSystem} {n : ℕ} {ℓ : Label C n} 
   (𝒵.chainAt f).HasSmallNumbers
     ⟨Data.averages 𝔫.cubeTest.hr 𝒵.chain.base, 𝒵.chain.base, Kd.Cd * ε, Kd.B₆⟩ ν.a₀v aᵥ
 
+/-- **The data of the third link are regular at the centres of the body over the new background, at
+the fields of a term** (Core, `def:chain-pair`(v), `prop:chain-real`), with the number `ε` of the
+links, for the data and the centres of `IsBodyCentreTerm`: at every field `V_n` after the operation,
+every treated component `X`, every continuation of the new background and every centre `𝒵` of the
+body there (`IsNewBackgroundBodyCentre`).  So `ε` can be the number `ε_⋆` of the configuration `c₁`
+in `lem:component-hypotheses`(ii). -/
+def Label.RChoice.IsThirdLinkRegularTerm {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
+    {P : ROperationParams} {ρ : ℓ.RChoice} (hρ : ρ.TreatsSmallOld P.toOperationParams)
+    (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+    (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
+    (z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G) (Vt : GField G (C.cellNum n))
+    (V : Data G C.toScales) (Kd : BackgroundFieldNumbers) (ε ε' : ℝ) (v : Site C.size → G.carrier)
+    (W₀ : Data G C.toScales) : Prop :=
+  ∀ {Vn : GField G (C.cellNum n)}, ρ.IsOperationField (P := P) 𝔫 R s V Vn →
+  ∀ {X : Finset (C.pi n ℓ.ord_le).Idx}, X ∈ ρ.treated → ∀ {U : GField G C.size}
+    {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG},
+  IsNewBackgroundBodyCentre hρ hL 𝔫 R s z Kd ε ε'
+    ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v) W₀ (V.gauge v)
+    (ρ.boxesBackground 𝔫 R s P Vt) Vn U X 𝒵 →
+  IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
+    (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport ρ.treated)
+    (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams (ℓ.bodyDomain X 0) 𝒵.chain).data ε
+
 namespace ParameterConstants.TubeSetting
 
 variable {L : ℕ} {PC : ParameterConstants L}
@@ -133,19 +159,23 @@ theorem HasWilsonPartTerms.hasChainRegularTerms {S : PC.TubeSetting} {𝔇 : Run
 the tube and every order `n < k`, for every term `t` of `F_{n+1} T ϱ^h_n`, every choice `ρ` of small
 and old components, all isometries `R` of the boxes and every field at which the integrand of
 `τ_{t,𝒳}` does not vanish, there are centres `z` of the boxes, a transformation `v` into the gauge
-of the boxes, reference data `W₀` and radii `ε`, `ε'` with `C'_dε, C'_dε' ≤ a^v_1`, with which
+of the boxes, reference data `W₀` and radii `ε ≥ ε₀`, `ε'` with `C'_dε, C'_dε' ≤ a^v_1`, with which
 
 * `prop:chain-regular` holds, with `ε₁ = α₀ = C₀a_⋆`;
 * the Wilson part of every treated component has its value at the new background, for all cutoffs
   `φ` of the coupling function (`Label.RChoice.IsWilsonPartTerm`);
+* the data of the third link are regular with `ε` at the centres of the body
+  (`Label.RChoice.IsThirdLinkRegularTerm`);
 * the new background is in `𝔘(B₃ε₁)`, and the hypotheses of the two propositions on the reference
   field hold at it, with the constants `t = C_Rα'` and `t_Λ = B_Λ((1 + β_d)/2) M α'` for every
   `α' ≤ B₃ε₁` for which it is in `𝔘(α')` (`Label.RChoice.IsBodyCentreTerm`).
 
-So they hold at one centre of the body, that of `lem:wilson-part`. -/
+So they hold at one centre of the body, that of `lem:wilson-part`.  The bound `ε₀` does not depend
+on the history, the order, the term or the fields, so that with `ν.radius ≤ C_dε₀` the numbers `ν`
+can be the same everywhere. -/
 def HasBodyCentreTerms (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
     (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers) (B₃ Cϑ Cp Cα C₀ : ℝ)
-    (α₁ : ℕ → ℝ) (CR : ℝ) (BΛ : ℝ → ℝ) (aᵥ : ℝ) : Prop :=
+    (α₁ : ℕ → ℝ) (CR : ℝ) (BΛ : ℝ → ℝ) (aᵥ ε₀ : ℝ) : Prop :=
   ∀ (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ), S.tube.IsHistory S.K S.k x → ∀ {n : ℕ} (hn : n < S.k),
     ∀ t ∈ Set.range (S.historyFresh 𝔇 β x hn).term,
     ∀ {ρ : t.label.RChoice} (hρ : ρ.TreatsSmallOld (𝔇.op (n + 1)).toOperationParams)
@@ -163,10 +193,13 @@ def HasBodyCentreTerms (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
         (2 * (𝔇.op (n + 1)).aStar) z (t.toBlock y) (t.data y) 𝔇.c.minimiser Kd
         (C₀ * (𝔇.op (n + 1)).aStar) (C₀ * (𝔇.op (n + 1)).aStar) (fun _ ↦ t.outerVariables y) v
         W₀ ∧
-      ∃ ε ε' : ℝ, Kd.Cd' * ε ≤ 𝔇.c.minimiser.a₁v ∧ Kd.Cd' * ε' ≤ 𝔇.c.minimiser.a₁v ∧
+      ∃ ε ε' : ℝ, ε₀ ≤ ε ∧ Kd.Cd' * ε ≤ 𝔇.c.minimiser.a₁v ∧ Kd.Cd' * ε' ≤ 𝔇.c.minimiser.a₁v ∧
         (∀ φ : ℕ → Site S.cubeSystem.size → ℝ, Label.RChoice.IsWilsonPartTerm hρ 𝔇.hL
           (𝔇.c.stageNumbers (S.parameterSystem x).coupling) R 𝔇.s z (t.toBlock y) (t.data y) φ
           Kd Kc (C₀ * (𝔇.op (n + 1)).aStar) (α₁ (n + 1)) ε ε' v W₀) ∧
+        Label.RChoice.IsThirdLinkRegularTerm hρ 𝔇.hL
+          (𝔇.c.stageNumbers (S.parameterSystem x).coupling) R 𝔇.s z (t.toBlock y) (t.data y) Kd ε
+          ε' v W₀ ∧
         Label.RChoice.IsBodyCentreTerm hρ 𝔇.hL
           (𝔇.c.stageNumbers (S.parameterSystem x).coupling) R 𝔇.s z (t.toBlock y) (t.data y) Kd ε
           (𝔇.c.minimiser.B₃ * (C₀ * (𝔇.op (n + 1)).aStar)) CR BΛ aᵥ v W₀
@@ -178,7 +211,8 @@ following property.  Let run data have the numbers of the chain for `c₀`, the 
 a factor `C₁ ≥ C₀ ≥ 2B₃` (`HasChainNumbers`), with `C'_d ≥ 15N`, and the numbers for the centres of
 a component (`HasBodyCentreNumbers`) with `c_R` and `C_R` those of `lem:local-reference`(i), and
 let `prop:chain-regular` and the bound `C₁a_⋆` of the third link hold at its terms.  Then the
-hypotheses of the two propositions hold at the terms, with the value of the Wilson part. -/
+hypotheses of the two propositions hold at the terms, with the value of the Wilson part, and the
+number `c` of the chain is a lower bound of the radii `ε`. -/
 theorem exists_hasBodyCentreTerms [ConnectedSpace G.carrier] {r : ℝ}
     (hr : G.IsLogRadius r) {L : ℕ} (hL : 5 ≤ L) :
     ∃ (m₀ : ℕ) (c₀ A cΛ : ℝ) (BΛ : ℝ → ℝ), 0 < c₀ ∧ 1 ≤ A ∧ 0 < cΛ ∧ (∀ β, 0 ≤ BΛ β) ∧
@@ -191,14 +225,16 @@ theorem exists_hasBodyCentreTerms [ConnectedSpace G.carrier] {r : ℝ}
       𝔇.c.minimiser.IsLocalReferenceConstants 𝔇.c.hG 𝔇.c.eMc cR CR →
       S.HasChainRegularTerms 𝔇 Kd B₃ Cϑ Cp Cα C₀ →
       S.HasThirdLinkBounds 𝔇 Kd B₃ Cϑ Cp Cα C₀ (fun n ↦ C₁ * (𝔇.op n).aStar) →
-      S.HasBodyCentreTerms 𝔇 Kd Kc B₃ Cϑ Cp Cα C₀ (fun n ↦ C₁ * (𝔇.op n).aStar) CR BΛ aᵥ := by
+      S.HasBodyCentreTerms 𝔇 Kd Kc B₃ Cϑ Cp Cα C₀ (fun n ↦ C₁ * (𝔇.op n).aStar) CR BΛ aᵥ c := by
   obtain ⟨c₁, A₁, hc₁, hA₁, Hreal⟩ := Label.RChoice.exists_isChainRealTerm (G := G) hr L
   obtain ⟨c₂, A₂, hc₂, hA₂, Hpart⟩ := Label.RChoice.exists_isWilsonPartTerm (G := G) hr L
   obtain ⟨m₀, c₃, A₃, cΛ, BΛ, hc₃, hA₃, hcΛ, hBΛ, Hcentre⟩ :=
     Label.RChoice.exists_isFirstCentre_isSecondCentre_of_boxGauge (G := G) hr
       G.lieInput_of_compactSpace hL
-  refine ⟨m₀, min (min c₁ c₂) c₃, max (max A₁ A₂) A₃, cΛ, BΛ, by positivity,
-    le_max_of_le_left (le_max_of_le_left hA₁), hcΛ, hBΛ, ?_⟩
+  obtain ⟨c₄, A₄, hc₄, hA₄, Hlink⟩ :=
+    Label.RChoice.IsChainRegularTerm.exists_isRegularData_thirdLink (G := G) hr L
+  refine ⟨m₀, min (min (min c₁ c₂) c₃) c₄, max (max (max A₁ A₂) A₃) A₄, cΛ, BΛ, by positivity,
+    le_max_of_le_left (le_max_of_le_left (le_max_of_le_left hA₁)), hcΛ, hBΛ, ?_⟩
   intro PC S 𝔇 Kd Kc c a B₃ Cϑ Cp Cα C₀ C₁ cR CR aᵥ hr' hCd hC₀ hC₁ hN hS hR hreg hthird β x hx n hn
     t ht ρ hρ R T y hy
   obtain ⟨z, v, W₀, h⟩ := hreg β x hx hn t ht hρ hy
@@ -227,7 +263,7 @@ theorem exists_hasBodyCentreTerms [ConnectedSpace G.carrier] {r : ℝ}
     gcongr
     exact le_self_pow₀ (by linarith) two_ne_zero
   have hB₃ε : 0 ≤ 𝔇.c.minimiser.B₃ * (C₀ * (𝔇.op (n + 1)).aStar) := by positivity
-  have hbound {A' q : ℝ} (hA' : A' ≤ max (max A₁ A₂) A₃) (hA₀ : 1 ≤ A') (hq : q ≤
+  have hbound {A' q : ℝ} (hA' : A' ≤ max (max (max A₁ A₂) A₃) A₄) (hA₀ : 1 ≤ A') (hq : q ≤
       (𝔇.c.minimiser.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆) ^ 2) * (C₀ * (𝔇.op (n + 1)).aStar) +
         C₀ * (𝔇.op (n + 1)).aStar +
         Kc.B₂ * (Kc.Cpf * (C₀ * (𝔇.op (n + 1)).aStar) + C₁ * (𝔇.op (n + 1)).aStar) +
@@ -236,6 +272,10 @@ theorem exists_hasBodyCentreTerms [ConnectedSpace G.carrier] {r : ℝ}
       ((mul_le_mul_of_nonneg_right hA' ?_).trans hAε)
     rw [add_mul]
     linarith
+  have hN₁ : 𝔇.c.minimiser.B₃ * 𝔇.c.minimiser.a₁v ≤ min c₁ c₂ :=
+    hPN.B₃_mul_a₁v_le.trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hA₁₂ : max A₁ A₂ ≤ max (max (max A₁ A₂) A₃) A₄ :=
+    (le_max_left _ _).trans (le_max_left _ _)
   have hreal : Label.RChoice.IsChainRealTerm hρ 𝔇.hL
       (𝔇.c.stageNumbers (S.parameterSystem x).coupling) R 𝔇.s z (t.toBlock y) (t.data y) Kd Kc
       (C₀ * (𝔇.op (n + 1)).aStar) (C₁ * (𝔇.op (n + 1)).aStar) ε v W₀ :=
@@ -244,12 +284,25 @@ theorem exists_hasBodyCentreTerms [ConnectedSpace G.carrier] {r : ℝ}
     (by rw [← mul_assoc, mul_comm _ (2 : ℝ)]; exact mul_le_mul_of_nonneg_right hC₀ ha.le)
     (by positivity) h (hthird β x hx hn t ht hρ hy h)
     (hPN.toIsChainNumbers.of_B₃_mul_a₁v_le
-      (hPN.B₃_mul_a₁v_le.trans ((min_le_left _ _).trans (min_le_left _ _)))) hCd hstage
-    hdata.isSmall (hbound ((le_max_left _ _).trans (le_max_left _ _)) hA₁ le_rfl) hε
-  refine ⟨z, v, W₀, h, ε, ε, hε, hε, Hpart rfl hr' h (hPN.toIsChainNumbers.of_B₃_mul_a₁v_le
-    (hPN.B₃_mul_a₁v_le.trans ((min_le_left _ _).trans (min_le_right _ _)))) hstage hdata.isSmall
-      (hbound ((le_max_right _ _).trans (le_max_left _ _)) hA₂ (by rw [add_mul]; linarith)) hε
-        hreal, ?_⟩
+      (hN₁.trans (min_le_left _ _))) hCd hstage hdata.isSmall
+    (hbound ((le_max_left _ _).trans hA₁₂) hA₁ le_rfl) hε
+  have hε₀ : c ≤ ε := (le_mul_of_one_le_left hc.le hA₁).trans
+    (hbound ((le_max_left _ _).trans hA₁₂) hA₁ (by
+      have h₇ : 0 ≤ (𝔇.c.minimiser.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆) ^ 2) *
+        (C₀ * (𝔇.op (n + 1)).aStar) := by positivity
+      nlinarith))
+  have hlink : Label.RChoice.IsThirdLinkRegularTerm hρ 𝔇.hL
+      (𝔇.c.stageNumbers (S.parameterSystem x).coupling) R 𝔇.s z (t.toBlock y) (t.data y) Kd ε ε v
+      W₀ := fun hVn _ hX _ _ H𝒵 ↦
+    Hlink rfl hr' n.succ_ne_zero (mul_pos two_pos ha)
+      (mul_le_mul_of_nonneg_right (by linarith) ha.le)
+      (by rw [← mul_assoc, mul_comm _ (2 : ℝ)]; exact mul_le_mul_of_nonneg_right hC₀ ha.le)
+      (by positivity) h (hthird β x hx hn t ht hρ hy h)
+      (hPN.toIsChainNumbers.of_B₃_mul_a₁v_le (hPN.B₃_mul_a₁v_le.trans (min_le_right _ _))) hCd
+      hstage hdata.isSmall (hbound (le_max_right _ _) hA₄ le_rfl) hε hVn hX H𝒵
+  refine ⟨z, v, W₀, h, ε, ε, hε₀, hε, hε, Hpart rfl hr' h (hPN.toIsChainNumbers.of_B₃_mul_a₁v_le
+    (hN₁.trans (min_le_right _ _))) hstage hdata.isSmall
+      (hbound ((le_max_right _ _).trans hA₁₂) hA₂ (by rw [add_mul]; linarith)) hε hreal, hlink, ?_⟩
   intro Vn hVn X hX 𝒵 hbox hchain
   have hmin := (h.chainHyp hdata.isSmall hVn).isOfMinimiser
   refine ⟨(h.chainHyp hdata.isSmall hVn).restrict_mem_regularFields_of_eq_chainNewMember
@@ -257,8 +310,10 @@ theorem exists_hasBodyCentreTerms [ConnectedSpace G.carrier] {r : ℝ}
     fun f {ν} hν₀ hν₁ hνr hνb hβ hβ₁ ↦ ?_⟩
   have ha₀ : ν.a₀v = 𝔇.c.minimiser.a₀v := hν₀.trans hmin.a₀v_eq
   obtain ⟨-, H⟩ := Hcentre rfl hS.le_eM (hS.L_le_R _ hn) hr' h
-    (hPN.toIsChainNumbers.of_B₃_mul_a₁v_le (hPN.B₃_mul_a₁v_le.trans (min_le_right _ _))) hCd hstage
-    hdata.isSmall hR (hbound (le_max_right _ _) hA₃ (by rw [add_mul, add_mul]; linarith)) hε ha₀
+    (hPN.toIsChainNumbers.of_B₃_mul_a₁v_le
+      (hPN.B₃_mul_a₁v_le.trans ((min_le_left _ _).trans (min_le_right _ _)))) hCd hstage
+    hdata.isSmall hR (hbound ((le_max_right _ _).trans (le_max_left _ _)) hA₃
+      (by rw [add_mul, add_mul]; linarith)) hε ha₀
     (hν₁.trans hmin.a₁v_eq) hνr hνb hβ hβ₁ hVn hX hbox hchain
   exact ⟨fun hα hα' ↦ (H f).1 hα (hα'.trans (hS.B₃_mul_le _ hn))
     ((mul_le_mul_of_nonneg_left hα' (Nat.cast_nonneg _)).trans (hS.M_mul_le _ hn)),
@@ -283,15 +338,20 @@ for `0 < a_⋆ ≤ a_∘` and all small `γ`
   which admit the step `k`, with the bound `aᵥ` of the numbers of the centres.
 
 So the conditions `M ≥ L^{m₀}`, `R_n ≥ L` and `M B₃ε₁ ≤ c_Λ` of `lem:box-gauge` are met by the
-choice of the constants. -/
+choice of the constants.  The constant `c₀` of the chain and the rate of `lem:old-tests` are below
+any given positive bounds `cMax` and `δ₀`, and the block size `M_c` is beyond any given bound `f₀`,
+so that other results on these numbers can be used with them. -/
 theorem ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ) :
     ∃ BΛ : ℝ → ℝ → ℝ, (∀ r, G.IsLogRadius r → ∀ β, 0 ≤ BΛ r β) ∧
     ∀ {aᵥ : ℝ → ℝ}, (∀ r, G.IsLogRadius r → 0 < aᵥ r) →
-    ∀ᶠ P in wlRegime G L, ∃ (eMc eM₂ : ℕ) (Q : StepConstants)
+    ∀ {cMax : ℝ → ℝ}, (∀ r, G.IsLogRadius r → 0 < cMax r) →
+    ∀ (f₀ : (Σ r, MinimiserConstants G r L) → ℕ) {δ₀ : (Σ r, MinimiserConstants G r L) → ℝ},
+    (∀ σ, 0 < δ₀ σ) → ∀ᶠ P in wlRegime G L, ∃ (eMc eM₂ : ℕ) (Q : StepConstants)
       (b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc)
       (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers) (c₀ A c a C₂₄ C₀ C₁ : ℝ),
-      P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q ∧
+      c₀ ≤ cMax P.r ∧ f₀ ⟨P.r, P.K⟩ ≤ eMc ∧ Q.O.δ₂ ≤ δ₀ ⟨P.r, P.K⟩ ∧
+      P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q ∧ 0 < c ∧
       15 * N ≤ Kd.Cd' ∧ 1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧
       ∀ {cR CR : ℝ}, P.K.IsLocalReferenceConstants G.lieInput_of_compactSpace eMc cR CR →
       ∃ aCirc > 0, ∀ CW : ℝ, 0 ≤ CW → ∀ ρ₀ : ℝ, 0 < ρ₀ → ∀ a₀ a₁ aα lam : ℝ, 1 ≤ lam →
@@ -308,21 +368,23 @@ theorem ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns (G : GaugeGroup 
               S.HasThirdLinkBounds 𝔇 Kd B₃ Cϑ Cp Cα C₀ (fun n ↦ C₁ * (𝔇.op n).aStar) →
               S.HasChainRegularTerms 𝔇 Kd B₃ Cϑ Cp Cα C₀ →
                 S.HasBodyCentreTerms 𝔇 Kd Kc B₃ Cϑ Cp Cα C₀ (fun n ↦ C₁ * (𝔇.op n).aStar) CR
-                  (BΛ P.r) (aᵥ P.r) := by
+                  (BΛ P.r) (aᵥ P.r) c := by
   by_cases hL : 5 ≤ L
   swap
-  · exact ⟨0, fun _ _ _ ↦ le_rfl, fun _ ↦ .of_forall fun P ↦
+  · exact ⟨0, fun _ _ _ ↦ le_rfl, fun _ _ _ _ _ _ ↦ .of_forall fun P ↦
       absurd ((by norm_num : 5 ≤ 28).trans P.twentyEight_le_L) hL⟩
   choose! m₀ c₀ A cΛ BΛ hc₀ hA hcΛ hBΛ Hterms using fun r (hr : G.IsLogRadius r) ↦
     ParameterConstants.TubeSetting.exists_hasBodyCentreTerms (G := G) hr hL
-  refine ⟨BΛ, hBΛ, fun {aᵥ} haᵥ ↦ ?_⟩
-  filter_upwards [eventually_exists_hasWilsonTailRuns G hsimple L hc₀
-      (A₀ := fun r Kd ↦ (1 + Kd.B₆) * A r) fun r hr Kd ↦
-        mul_pos (by linarith [Kd.B₆_nonneg]) (one_pos.trans_le (hA r hr)),
+  refine ⟨BΛ, hBΛ, fun {aᵥ} haᵥ {cMax} hcMax f₀ {δ₀} hδ₀ ↦ ?_⟩
+  filter_upwards [eventually_exists_hasWilsonTailRuns G hsimple L
+      (c₀ := fun r ↦ min (c₀ r) (cMax r)) (fun r hr ↦ lt_min (hc₀ r hr) (hcMax r hr))
+      (A₀ := fun r Kd ↦ (1 + Kd.B₆) * A r) (fun r hr Kd ↦
+        mul_pos (by linarith [Kd.B₆_nonneg]) (one_pos.trans_le (hA r hr))) f₀ hδ₀,
     eventually_hasBodyCentreNumbers (G := G) (L := L) m₀ hcΛ haᵥ]
-    with P ⟨eMc, eM₂, Q, b, Kd, Kc, c, a, C₂₄, C₀, C₁, hQ, hCd, hC₂₄, hC₀, hC₁, aCirc, ha, H⟩ Hnum
-  refine ⟨eMc, eM₂, Q, b, Kd, Kc, c₀ P.r, (1 + Kd.B₆) * A P.r, c, a, C₂₄, C₀, C₁, hQ, hCd, hC₂₄,
-    hC₀, hC₁, fun {cR CR} hR ↦ ?_⟩
+    with P ⟨eMc, eM₂, Q, b, Kd, Kc, c, a, C₂₄, C₀, C₁, hf, hδ, hQ, hc, hCd, hC₂₄, hC₀, hC₁, aCirc,
+      ha, H⟩ Hnum
+  refine ⟨eMc, eM₂, Q, b, Kd, Kc, min (c₀ P.r) (cMax P.r), (1 + Kd.B₆) * A P.r, c, a, C₂₄, C₀, C₁,
+    min_le_right _ _, hf, hδ, hQ, hc, hCd, hC₂₄, hC₀, hC₁, fun {cR CR} hR ↦ ?_⟩
   -- `a_⋆` is small after `M` and `c_R`
   obtain ⟨a₂, ha₂, Hnum⟩ := Hnum C₀ hR.pos
   refine ⟨min aCirc a₂, lt_min ha ha₂, fun CW hCW ρ₀ hρ₀ a₀ a₁ aα lam hlam ↦ ?_⟩
@@ -333,7 +395,9 @@ theorem ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns (G : GaugeGroup 
   filter_upwards [Hnum C hm (eMc := eMc) (O := Q.O) ha₀ (ha'.trans (min_le_right _ _))]
     with γ Hγ hγ S 𝔇 M₀ B₃ Cϑ Cp Cα hnum hop hch hthird hreg
   have hS := Hγ hγ S 𝔇 hnum hop
-  refine Hterms P.r P.isLogRadius hnum.r_eq hCd ?_ hC₁ hch hS ?_ hreg hthird
+  refine Hterms P.r P.isLogRadius hnum.r_eq hCd ?_ hC₁ (hch.mono (min_le_left _ _)
+    (mul_nonneg (by linarith [Kd.B₆_nonneg]) (one_pos.trans_le (hA _ P.isLogRadius)).le) le_rfl)
+      hS ?_ hreg hthird
   · exact hnum.transport (p := fun _ _ K _ _ ↦ 2 * K.B₃ ≤ C₀) (hr := P.isLogRadius) hC₀
   · exact hnum.transport (p := fun _ _ K eMc _ ↦ K.IsLocalReferenceConstants _ eMc cR CR)
       (hr := P.isLogRadius) hR
