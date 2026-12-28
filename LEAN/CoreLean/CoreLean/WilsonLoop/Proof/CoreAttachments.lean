@@ -865,6 +865,8 @@ theorem coreAttachments : True := by
   have _ := @HasSupportMovedMinimiser.exists_isWilsonTailCentreConstants
   have _ := @Label.RChoice.IsWilsonTailCentreTerm.exists_isWilsonTailCentreAt
   have _ := @ZeroCouplingSetting.exists_eventually_hasWilsonTailCentreRuns
+  -- so the hypotheses of lem:wilson-tail hold there at the real pairs over the new background
+  have _ := @MinimiserConstants.BoxConstants.HasWilsonTailCentreRuns.exists_hasWilsonTailPairRuns
   -- there their constants are small with the bound (E1) of the plaquettes of the new background
   -- (def:evaluation-pairs), or with the bounds in the layers (prop:history-regular(ii))
   have _ := @Label.RChoice.ChainHyp.restrict_mem_regularFields_of_plaqDev_le
