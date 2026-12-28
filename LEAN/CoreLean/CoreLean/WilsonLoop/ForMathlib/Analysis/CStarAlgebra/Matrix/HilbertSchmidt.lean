@@ -3,18 +3,17 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 
-@[expose] public section
-
 /-!
-# The `L²` operator norm of a matrix is at most its Frobenius norm
+# The `L²` operator norm of a matrix, its entries and its Frobenius norm
 
 The matrix forms of `OrthonormalBasis.opNorm_le_sqrt_sum_norm_inner_sq` and
 `OrthonormalBasis.opNorm_le_of_norm_inner_le`, for the `L²` operator norm of matrices
 (`Matrix.Norms.L2Operator`): `‖A‖ ≤ √(Σ_{ij} ‖A_{ij}‖²)`, and `‖A‖ ≤ √(card m · card n) · c` when
-every entry has norm at most `c`.
+every entry has norm at most `c`; conversely, every entry is at most `‖A‖`.
 
 ## Main statements
 
+* `Matrix.norm_apply_le_l2_opNorm`: `‖A_{ij}‖ ≤ ‖A‖`.
 * `Matrix.l2_opNorm_le_sqrt_sum_norm_apply_sq`: `‖A‖ ≤ √(Σ_{ij} ‖A_{ij}‖²)`.
 * `Matrix.l2_opNorm_le_of_norm_apply_le`: `‖A_{ij}‖ ≤ c` for all `i, j` gives
   `‖A‖ ≤ √(card m · card n) · c`; `Matrix.l2_opNorm_le_card_mul_of_norm_apply_le` for a square
@@ -29,11 +28,25 @@ Mathlib has the converse bound of an entry by the Frobenius norm
 `Mathlib/Analysis/CStarAlgebra/Matrix.lean`.
 -/
 
+@[expose] public section
+
 open scoped Matrix.Norms.L2Operator InnerProductSpace
 
 namespace Matrix
 
 variable {m n 𝕜 : Type*} [Fintype m] [Fintype n] [RCLike 𝕜] [DecidableEq n]
+
+/-- **An entry of a matrix is at most its `L²` operator norm**: `‖A_{ij}‖ ≤ ‖A‖`, the norm of
+`A e_j` at `i`.  The same bound for the `C⋆`-matrices of Mathlib is
+`CStarMatrix.norm_entry_le_norm`; for the Frobenius norm it is
+`Matrix.norm_apply_le_frobenius_norm`. -/
+theorem norm_apply_le_l2_opNorm (A : Matrix m n 𝕜) (i : m) (j : n) : ‖A i j‖ ≤ ‖A‖ := by
+  have h := A.l2_opNorm_mulVec (EuclideanSpace.single j 1)
+  calc ‖A i j‖ = ‖(EuclideanSpace.equiv m 𝕜).symm (A *ᵥ EuclideanSpace.single j 1) i‖ := by
+        simp [mulVec_single]
+    _ ≤ ‖(EuclideanSpace.equiv m 𝕜).symm (A *ᵥ EuclideanSpace.single j 1)‖ :=
+        PiLp.norm_apply_le _ _
+    _ ≤ ‖A‖ := by simpa using h
 
 /-- **The `L²` operator norm of a matrix is at most its Frobenius norm**:
 `‖A‖ ≤ √(Σ_{ij} ‖A_{ij}‖²)`. -/

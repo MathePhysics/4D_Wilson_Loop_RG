@@ -8,8 +8,6 @@ public import Mathlib.Tactic.Ring
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates
 
-@[expose] public section
-
 /-!
 # The curl matrix of a vector and the factorisation of the forms transverse to it
 
@@ -41,6 +39,8 @@ factor `½` is that of the indexing by all pairs, `Σ_{μ<ν} = ½ Σ_{μν}` on
   annihilates `v` on both sides and `vᴴ v ≠ 0`, then `½ d̂ᴴ (curlFactor r a v) d̂ = r`.
 -/
 
+@[expose] public section
+
 namespace Matrix
 
 variable {n R : Type*}
@@ -67,6 +67,13 @@ theorem curlMatrix_mulVec [Fintype n] [DecidableEq n] [NonUnitalNonAssocRing R] 
     (x : n × n) : (curlMatrix v *ᵥ X) x = v x.1 * X x.2 - v x.2 * X x.1 := by
   rw [mulVec, curlMatrix_apply, sub_dotProduct, single_dotProduct, single_dotProduct]
 
+/-- **The curl matrix annihilates its vector**: `d̂ v = 0`, as `v_μ v_ν - v_ν v_μ = 0`. -/
+@[simp]
+theorem curlMatrix_mulVec_self [Fintype n] [DecidableEq n] [CommRing R] (v : n → R) :
+    curlMatrix v *ᵥ v = 0 := by
+  ext x
+  rw [curlMatrix_mulVec, mul_comm, sub_self, Pi.zero_apply]
+
 /-- **The Gram matrix of the curl matrix**: `d̂ᴴ d̂ = 2 (|v|² - v vᴴ)`, with `|v|² = vᴴ v`; the
 matrix form of Lagrange's identity `wedgeNormSq_eq`. -/
 theorem conjTranspose_curlMatrix_mul_curlMatrix [Fintype n] [DecidableEq n] [CommRing R]
@@ -87,6 +94,15 @@ theorem conjTranspose_curlMatrix_mul_curlMatrix [Fintype n] [DecidableEq n] [Com
     ring
   · simp only [h, ite_false, zero_sub, Finset.sum_const_zero]
     ring
+
+/-- **The entries of the Gram matrix of the curl matrix**:
+`(d̂ᴴ d̂)_{ab} = δ_{ab} Σ_μ 2 v̄_μ v_μ - 2 v_a v̄_b` (`conjTranspose_curlMatrix_mul_curlMatrix`). -/
+theorem conjTranspose_curlMatrix_mul_curlMatrix_apply [Fintype n] [DecidableEq n] [CommRing R]
+    [StarRing R] (v : n → R) (a b : n) :
+    ((curlMatrix v)ᴴ * curlMatrix v) a b =
+      (if a = b then ∑ μ, 2 * (star (v μ) * v μ) else 0) - 2 * (v a * star (v b)) := by
+  rw [conjTranspose_curlMatrix_mul_curlMatrix]
+  simp [Matrix.one_apply, vecMulVec_apply, dotProduct, Finset.mul_sum]
 
 /-- **The wedge norm is half the squared norm of the curl**:
 `‖x ∧ y‖² = ½ Σ_{μν} ‖(d̂_x y)_{μν}‖²` for the curl matrix `d̂_x` of `x` (`wedgeNormSq`). -/
@@ -144,5 +160,26 @@ theorem Annihilates.half_smul_conjTranspose_curlMatrix_mul_curlFactor_mul_curlMa
     sub_self, smul_zero, add_zero, smul_smul, smul_smul, smul_smul]
   convert one_smul R r using 2
   field_simp
+
+/-- **The factor of a form of the curl minus a multiple of the identity**: for every `r` and `a`
+and `|v|² = vᴴ v ≠ 0`, `curlFactor r a v - a = (2 |v|⁴)⁻¹ d̂ (r - a · ½ d̂ᴴ d̂) d̂ᴴ`.  So the factor
+differs from `a` by the curl of the difference of `r` from `a` times the Gram form `½ d̂ᴴ d̂`
+(Supplement `S-prop:bare-polarisation`, Step 5: `d̂^* R_0 d̂ = Ψ_0 - c ln(1/|ξ|²) d̂^* d̂`). -/
+theorem curlFactor_sub_smul_one [NeZero (2 : R)] (r : Matrix n n R) (a : R) {v : n → R}
+    (hv : star v ⬝ᵥ v ≠ 0) :
+    curlFactor r a v - a • 1 = (2 * (star v ⬝ᵥ v) ^ 2)⁻¹ •
+      (curlMatrix v * (r - a • ((2⁻¹ : R) • ((curlMatrix v)ᴴ * curlMatrix v))) *
+        (curlMatrix v)ᴴ) := by
+  set d := curlMatrix v
+  -- `d̂ (d̂ᴴ d̂) d̂ᴴ = 2 |v|² d̂ d̂ᴴ`, since `d̂ v = 0`
+  have hd : d * (dᴴ * d) * dᴴ = (2 * (star v ⬝ᵥ v)) • (d * dᴴ) := by
+    rw [conjTranspose_curlMatrix_mul_curlMatrix, Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_smul,
+      Matrix.mul_one, mul_vecMulVec, curlMatrix_mulVec_self]
+    simp
+  have h2 : (2 : R) ≠ 0 := two_ne_zero
+  rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.mul_smul, Matrix.smul_mul,
+    Matrix.smul_mul, hd, curlFactor]
+  match_scalars <;> field_simp
+  ring
 
 end Matrix
