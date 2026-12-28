@@ -508,6 +508,9 @@ theorem componentAttachments : True := by
   have _ := @MinimiserConstants.exists_isBodyFieldsBound
   have _ := @MinimiserConstants.exists_areRealBodyFields
   have _ := @Label.AreSmallOld.isRealThirdField_one
+  -- the size of `𝐇₁` off `X^{∼1}`, a condition on the pair in lem:component-hypotheses(ii), holds
+  -- for the fields of the chain by their decay
+  have _ := @AdmissibleConstants.eventually_spacing_mul_norm_bodyThirdField_le
   -- the third field from a regular gauge field on `𝖻_X^{∼1}`, in the frame of any real gauge
   -- transformation (lem:glued-admissible(iii) at a real pair); what is left are the constraint
   -- field and the source, and there are families of the chain with the numerical hypotheses; for

@@ -34,6 +34,8 @@ come last.  Neither `A` nor `γ₀` depends on the block size `M`.
 ## Main statements
 
 * `AdmissibleConstants.eventually_mul_exp_neg_mul_R_le`: `B e^{-δMR_n} ≤ d` for `γ` small.
+* `AdmissibleConstants.eventually_spacing_mul_norm_bodyThirdField_le`: `𝐇₁` is as small as wanted
+  on the bonds of `𝖻_X ∖ X^{∼1}` for `γ` small.
 * `MinimiserConstants.exists_hasWilsonBodyOuterBound_of_hasWilsonTailAt`: the bound at a real pair
   with the hypotheses of the Wilson tail.
 * `MinimiserConstants.exists_hasWilsonBodyOuterBound_of_isWilsonTailBound`: the bound at the real
@@ -80,6 +82,34 @@ theorem AdmissibleConstants.eventually_mul_exp_neg_mul_R_le (a : AdmissibleConst
     (le_mul_of_one_le_left (Nat.cast_nonneg _) hM))).trans h₂
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
+
+/-- **The form `𝐇₁` of the chain of the body is as small as wanted off `X^{∼1}`, for `γ` small**
+(Core, `lem:component-hypotheses`(ii), `lem:kept-anchors`(i)), at every order of every admissible
+system and for every block size: `a_n‖𝐇₁‖ ≤ c` on the bonds of `𝖻_X ∖ X^{∼1}`, by its decay and
+`R_n → ∞`.  This is the size part of the condition `form_mem_and_le` of
+`Label.AreSmallOld.IsWilsonTailArgumentAt`. -/
+theorem AdmissibleConstants.eventually_spacing_mul_norm_bodyThirdField_le {L : ℕ}
+    (a : AdmissibleConstants) (W : LocalisationWalkConstants L) {c : ℝ} (hc : 0 < c) :
+    ∀ᶠ γ₀ in 𝓝[>] (0 : ℝ), ∀ {S : ParameterSystem} {ĝ : ℕ → ℝ}, S.IsAdmissible a ĝ → S.L = L →
+      ĝ S.k ≤ γ₀ → ∀ {hL : 28 ≤ S.L} {𝔫 : StageNumbers S.toCubeSystem G} {n : ℕ}
+      {ℓ : Label S.toCubeSystem n} {P : ROperationParams}
+      {𝒳 : Finset (Finset (S.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
+      {X : Finset (S.pi n ℓ.ord_le).Idx}, X ∈ 𝒳 →
+      ∀ {R : Finset (S.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s κ γ α : ℝ}
+        {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
+        {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ} {𝔓 : PairFrame N S.size}
+        {f : Finset (S.pi n ℓ.ord_le).Idx → ComponentFields S.toCubeSystem n P.toOperationParams G}
+        {τ : ℓ.ChainParameters} {𝔣 : Label.ChainFrames N S.size} {F F₃ F₂ : GField G S.size},
+      E.IsSupplied W γ → h𝒳.AreRealBodyFields hL 𝔫 R s X 𝒵 E 𝔓 f τ 𝔣 F →
+      h𝒳.AreBodyConfigsReal hL 𝔫 R s X 𝒵 f F.toConfig (h𝒳.bodyThirdField hL 𝔫 R s X 𝒵 E 𝔓 f τ 𝔣)
+        (h𝒳.bodySecondField hL 𝔫 R s X 𝒵 E 𝔓 f τ 𝔣) (h𝒳.bodyFirstField hL 𝔫 R s X 𝒵 E 𝔓 τ)
+          F₃ F₂ α →
+      ∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
+        S.spacing n * ‖h𝒳.bodyThirdField hL 𝔫 R s X 𝒵 E 𝔓 f τ 𝔣 b.1 b.2‖ ≤ c := by
+  filter_upwards [a.eventually_mul_exp_neg_mul_R_le (B := W.chainFieldConst)
+    (half_pos W.rates.δ₅_pos) hc] with γ₀ h S ĝ hS hSL hg hL 𝔫 n ℓ P 𝒳 h𝒳 X hX R s κ γ α 𝒵 E 𝔓 f τ
+      𝔣 F F₃ F₂ hE hF hC b hb
+  exact ((hF.areBodyFormsSmall hX hSL hE hC).form₁ b hb).trans (h hS hg n ℓ.ord_le)
 
 /-- **The bound of the terms of the cubes of (K4) outside the inner part of a component** (Core,
 `prop:lumped-real`, the bound of `ω'_T`), at the pair with the first entry `V` and at the forms
