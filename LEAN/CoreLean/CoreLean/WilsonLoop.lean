@@ -3776,6 +3776,7 @@ public import CoreLean.WilsonLoop.Proof.OldOccurrences
 public import CoreLean.WilsonLoop.Proof.OperationData
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
 public import CoreLean.WilsonLoop.Proof.OperationTestNumbers
+public import CoreLean.WilsonLoop.Proof.PairPresentation
 public import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
 public import CoreLean.WilsonLoop.Proof.Parameters
 public import CoreLean.WilsonLoop.Proof.PhysicalQuotient
@@ -3869,7 +3870,9 @@ public import CoreLean.WilsonLoop.Proof.TubeCubes
 public import CoreLean.WilsonLoop.Proof.TubeSettingCover
 public import CoreLean.WilsonLoop.Proof.TubeSmallness
 public import CoreLean.WilsonLoop.Proof.TubeThresholds
+public import CoreLean.WilsonLoop.Proof.TwoRunGeometricRates
 public import CoreLean.WilsonLoop.Proof.TwoRunMatching
+public import CoreLean.WilsonLoop.Proof.TwoRunPairEstimates
 public import CoreLean.WilsonLoop.Proof.TwoRunTermEstimates
 public import CoreLean.WilsonLoop.Proof.TwoRunTermSteps
 public import CoreLean.WilsonLoop.Proof.TwoRunTerms
