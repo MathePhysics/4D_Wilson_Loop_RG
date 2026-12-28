@@ -227,7 +227,12 @@ a number `ς`, the number `eq:second-smallness`, with `Mς ≤ ϑ₄`:
   `(e^{ia₀𝒜°}W₃)^v = e^{ia₀(1 - θ_∂)𝔞}` on the bonds of a box and `h = h₀ = v` on `𝒵''`, follow from
   the definitions of `𝒜°`, `h` and `h₀`
   (`Label.AreSmallOld.IsSecondFrame.gauge_expMul_innerForm_eq`, `Label.secondTransform_of_mem`,
-  `Label.AreSmallOld.secondReference_of_mem`).
+  `Label.AreSmallOld.secondReference_of_mem`);
+* the data of the second link satisfy the hypotheses of `lem:chain-link`, so that the second link
+  has the conclusions of the two lemmata (`LocalisedSetting.IsChainLink`,
+  `LocalisedSetting.IsCollarFlow` for the field `𝔶₂`), and the first configuration has the frame
+  `Label.AreSmallOld.IsFirstFrame`.  The Core uses these facts in the proofs of
+  `prop:third-configuration` and `lem:second-pair-frame`.
 
 The form `𝔞 = Label.secondForm` is `0` off the boxes of the components in `Y₂`.  So
 `𝒜° = -θ_∂Ad_v⁻¹𝔞` is `0` there for the function `θ_∂` around all of `𝒲₂`, and it does not matter
@@ -322,6 +327,18 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
               A.config A.boxField A.cutReference θ
                 (ℓ.referenceTransform P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z A.config) k₃ v
                   (ℓ.secondForm P 𝒳 Y₂ v y₃ B.form A₀) (C₂₈ * ς) (C₂₈ * (C.M * ς)) ∧
+          (h𝒳.secondSetting 𝔫.toBoundaryParams hL
+            ((C.pi n ℓ.ord_le).unionSites Y₂)).IsLinkArgument n ((C.pi n ℓ.ord_le).unionSites Y₂)
+              𝔫.cubeTest.hG ν (SupportField.restrict _ Z.base) Zr₂ τ₀ ϑ J ∧
+          (h𝒳.secondSetting 𝔫.toBoundaryParams hL
+            ((C.pi n ℓ.ord_le).unionSites Y₂)).IsChainLink n ((C.pi n ℓ.ord_le).unionSites Y₂)
+              𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ Cl (SupportField.restrict _ Z.base) Zr₂ χ₂ τ₀
+                ϑ J (𝒜₂ J) (E₂ J) (υ₂ J) ∧
+          (h𝒳.secondSetting 𝔫.toBoundaryParams hL
+            ((C.pi n ℓ.ord_le).unionSites Y₂)).IsCollarFlow 𝔫.cubeTest.hG ν Cfl cg Cβ
+              (SupportField.restrict _ Z.base) Zr₂ t τ₀ ⟨J.toFlowBase, 𝒜₂ J, E₂ J⟩
+                (y₂ ⟨J.toFlowBase, 𝒜₂ J, E₂ J⟩) (g₂ ⟨J.toFlowBase, 𝒜₂ J, E₂ J⟩) ∧
+          h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z C₂₈ τ₀ ς B h₀ y₃ k₃ ∧
           ∀ X ∈ 𝒳, X ⊆ Y₂ → ∀ x ∈ ℓ.reducedRegion P.toOperationParams X n,
             unitNorm (Z.base.toConfig.gauge v) (ℓ.secondForm P 𝒳 Y₂ v y₃ B.form A₀) (C.spacing n)
               x ≤ C₂₈ * ς := by
@@ -459,16 +476,20 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     obtain ⟨hfr, -⟩ := H₃ hCL hmT hD hmin.hasCollar ha₀ hBd' hsm₃
       hF hv hθ hϑ₀ hτ₀ htΛ (by linarith) (by linarith) (by linarith) hς₄
     have hK₂ς : K₂ * ς ≤ K₂ * (C.M * ς) := by gcongr
+    have hMς := mul_le_mul_of_nonneg_right hK₂ (hς₀.trans hςM)
+    have hJ' := hJ.mono (show K₂ * (C.M * ς) ≤ ϑ by linarith)
+    have hlink := hAE₂.isChainLink τ₀ (by linarith) ϑ le_rfl _ hJ'
     refine ⟨hF.isFirstConfig, hF.isFirstConfig.isSecondConfig hYp₂ hYY hδ hfl.nonneg hl.nonneg
       (by positivity) hyg₂ hAE₂ hJ ?_ (by positivity) (by linarith) hcen hsrc.reference_mem
         hsrc.transform hdata, hsrc.mono ((le_max_left _ _).trans (le_max_left _ _))
-        hς₀, hfr.mono ?_ ?_, fun X hX hXY x hx ↦ ?_⟩
-    · have := mul_le_mul_of_nonneg_right hK₂ (hς₀.trans hςM)
-      linarith
+        hς₀, hfr.mono ?_ ?_, hJ', hlink, hyg₂.isCollarFlow τ₀ _ hlink.isFlowArgument,
+        (hF.isFirstFrame.mono_domain hD.subset_shrink).mono ?_ hς₀ hτ₀, fun X hX hXY x hx ↦ ?_⟩
+    · linarith
     · gcongr
       exact (le_max_right _ _).trans (le_max_left _ _)
     · gcongr
       exact (le_max_right _ _).trans (le_max_left _ _)
+    · exact (by linarith : K₁ ≤ 24 * K₁).trans (le_max_right _ _)
     · have hsum : K₁ * ς + τ₀ + tΛ ≤ 3 * (K₁ * ς) := by
         have := mul_le_mul_of_nonneg_right hK₁ hς₀
         linarith
