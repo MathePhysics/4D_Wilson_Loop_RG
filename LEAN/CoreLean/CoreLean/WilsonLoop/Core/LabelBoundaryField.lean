@@ -201,6 +201,38 @@ theorem outerRegion_step_of_region_eq {ℓ₀ : Label C n} {hk : n < C.k} {σ σ
     (h : σ.region = σ'.region) : (ℓ₀.step σ hLR).outerRegion n = (ℓ₀.step σ' hLR).outerRegion n := by
   rw [outerRegion_step, outerRegion_step, h]
 
+/-- **The outer region of a step is `Λ_n ∩ Ω₁^∼`** (`Label.boundaryHull`): `stepOuter` at a region
+`Ω_{n+1}` is `Λ_n` for `n ≥ 1` and `Ω^∼_{n+1}` for `n = 0`, as is `boundaryHull`. -/
+theorem stepOuter_eq_boundaryHull {n : ℕ} {ℓ₀ : Label C n} {hk : n < C.k}
+    (hLR : 27 < 8 * C.L * C.R (n + 1)) (Ω : ℓ₀.newRegions hk) :
+    ℓ₀.stepOuter Ω = ℓ₀.boundaryHull hLR Ω := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · rw [boundaryHull_zero, stepOuter, if_pos rfl, Cubes.enlargeIter_one]
+  · rw [boundaryHull_of_one_le hn, stepOuter, if_neg (by omega)]
+
+/-- **The outer region of the label which a step forms is `Λ_n ∩ Ω₁^∼`** (`Label.boundaryHull`). -/
+theorem outerRegion_step_eq_boundaryHull {n : ℕ} {ℓ₀ : Label C n} {hk : n < C.k}
+    (σ : ℓ₀.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) :
+    (ℓ₀.step σ hLR).outerRegion n = ℓ₀.boundaryHull hLR σ.region :=
+  (outerRegion_step σ hLR).trans (stepOuter_eq_boundaryHull hLR σ.region)
+
+/-- **The region `𝖸` of a step is its outer region without `Λ_{n+1}`** (Core,
+`def:boundary-field`(i)): `𝖸 = (Λ_n ∩ Ω₁^∼) \ Λ_{n+1}` (`Label.boundaryRegion_step`), and the
+outer region of the label formed by a step is `Λ_n ∩ Ω₁^∼`.  For a label which is not formed by a
+step the two may differ at `n = 0`: `Ω₁^∼` is formed with the cubes of `𝗋₁` which meet `Ω₁`, the
+outer region with those inside `Ω₁`. -/
+theorem boundaryRegion_step_eq_outerRegion_sdiff {n : ℕ} {ℓ₀ : Label C n} {hk : n < C.k}
+    {σ : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)} :
+    (ℓ₀.step σ hLR).boundaryRegion n =
+      (ℓ₀.step σ hLR).outerRegion n \ (ℓ₀.step σ hLR).Λ (n + 1) := by
+  rw [boundaryRegion_step, outerRegion_step_eq_boundaryHull]
+
+/-- The region `𝖸` of a step lies in the outer region. -/
+theorem boundaryRegion_step_subset_outerRegion {n : ℕ} {ℓ₀ : Label C n} {hk : n < C.k}
+    {σ : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)} :
+    (ℓ₀.step σ hLR).boundaryRegion n ⊆ (ℓ₀.step σ hLR).outerRegion n :=
+  boundaryRegion_step_eq_outerRegion_sdiff.trans_subset sdiff_subset
+
 /-- **The new domain of a step is far from the complement of the outer region**: a site of `Ω_{n+1}` and a site outside the outer region are at a
 distance greater than the side `M R_{n+1} a_{n+1}` of a cube of `𝗋_{n+1}`. For `n ≥ 1` the distance is eight such sides. -/
 theorem side_lt_dinf_of_notMem_outerRegion {ℓ₀ : Label C n} {hk : n < C.k} {σ : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)}
