@@ -54,21 +54,22 @@ end NoLargeFields
 
 /-- The comparison with `π_n` of the grid of the old sequence at the walk block size.
 The parameter cubes have side `M a_n`, independently of `w`. -/
-def localisationGrid : StepLocalisationGrid C hk.le :=
+def localisationGrid : StepLocalisationGrid C.toScales C.eM hk.le (C.pi n hk.le) :=
   StepLocalisationGrid.ofDomainSeq ((ℓ.step σ hLR).toDomainSeq.reblock m hm) hk.le hw
+    (CubeSystem.le_of_le_k hk.le le_rfl)
 
 /-- The grid of [WL] `sec:localisation-expansion` is independent of the intermediate
 block exponent. In particular one can take `m = C.eM` in the chart. -/
 theorem localisationGrid_eq {m' : ℕ} (hm' : m' ≤ C.eM) (hw' : w ≤ m') :
     ℓ.localisationGrid σ hLR hm hw = ℓ.localisationGrid σ hLR hm' hw' :=
-  (StepLocalisationGrid.ofDomainSeq_reblock _ hk.le hm hw).trans
-    (StepLocalisationGrid.ofDomainSeq_reblock _ hk.le hm' hw').symm
+  (StepLocalisationGrid.ofDomainSeq_reblock _ hk.le _ hm hw).trans
+    (StepLocalisationGrid.ofDomainSeq_reblock _ hk.le _ hm' hw').symm
 
 /-- The product of the separation and block size for the walks is `27 M`,
 including when the intermediate block size is smaller than `M`. -/
 theorem localisationGrid_separation :
     (ℓ.localisationGrid σ hLR hm hw).T.R * C.L ^ w = 27 * C.M :=
   (StepLocalisationGrid.ofDomainSeq_separation ((ℓ.step σ hLR).toDomainSeq.reblock m hm)
-    hk.le hw).trans (DomainSeq.reblock_mul_pow C.toScales hm 27)
+    hk.le hw _).trans (DomainSeq.reblock_mul_pow C.toScales hm 27)
 
 end CoreLean.WilsonLoop.Label

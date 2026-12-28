@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.CubeAction
 public import CoreLean.WilsonLoop.Core.LieFormComplex
 public import CoreLean.WilsonLoop.Core.LocalisationNumbers
 public import CoreLean.WilsonLoop.Core.StepActionChange
+public import CoreLean.WilsonLoop.Core.StepMoveBprime
 public import CoreLean.WilsonLoop.Core.StepMoveComplex
 public import CoreLean.WilsonLoop.Core.TorusComparison
 
@@ -324,6 +325,12 @@ theorem exists_stepParamField [NeZero N] [ConnectedSpace G.carrier] (hG : G.LieI
   have _ := @StepLocalisationGrid.ofDomainSeq
   have _ := @LocalisationChart.vectorBlockSpacing_mul_norm_field_apply_le
   have _ := @LocalisationChart.field_eq_of_eqOn
+  -- upstream's `B'` of the step at a complex fluctuation is the move `stepMoveC`, and its value
+  -- on the coordinates of the step (the proof of `lem:remainder-local`, "The fluctuation")
+  have _ := @IsStepCoordinateSetting.cast_Bprime_eq_stepMoveC
+  have _ := @IsStepCoordinateSetting.moveC_stepMoveC_cast_apply_eq_Psi
+  have _ := @RetainedUnit.CoordSetting.CastsTo.cast_Bprime_eq_linearisedFormC
+  have _ := @RetainedUnit.CoordSetting.cast_Bprime_eq_linearisedFormC_of_eqOn
   sorry
 
 end DomainSeq

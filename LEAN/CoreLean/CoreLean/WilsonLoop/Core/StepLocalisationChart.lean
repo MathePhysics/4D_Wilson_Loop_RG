@@ -58,7 +58,8 @@ remaining entries `v.2 = (0, 0, J(U_{n+1}))` belongs to the construction of [WL]
 identification at one with the block background up to gauge is a separate requirement (a′),
 `StepLocalisationChart.RealisesBlockField`. -/
 structure StepLocalisationChart (S : H.BoundaryChangeStep e R σ) (hG : G.LieInput)
-    (κ : ℝ) extends LocalisationChart C hk.le hG κ (C.stepBonds hk σ.region) where
+    (κ : ℝ) extends
+    LocalisationChart C.toScales C.eM hk.le (C.pi n hk.le) hG κ (C.stepBonds hk σ.region) where
   /-- The sole layer of the old sequence is `Γ_n = T⁽ⁿ⁾` (Core `eq:layers`). -/
   full : T.IsFull n
   /-- The moved configuration on the fine lattice is the step background `U_{n+1}`. -/

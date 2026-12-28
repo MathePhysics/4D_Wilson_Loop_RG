@@ -66,45 +66,47 @@ namespace CoreLean.WilsonLoop
 open Lattices SeqDom SequenceAverages SequenceIndex WalkBridge WalkLocal WalkFamilies
   PartitionUnity MultiscaleAverages Cubes CubeGrid
 
-variable {N : ℕ} [NeZero N] {C : CubeSystem} {G : GaugeGroup N} {n : ℕ}
+variable {N : ℕ} [NeZero N] {S : Scales} {e : ℕ} {G : GaugeGroup N} {n : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-local notation "Coarse" => Form1 N (C.cellNum n)
+local notation "Coarse" => Form1 N (S.cellNum n)
 local notation "Fine" T:max => Form1 N (SequenceAverages.N0 T)
 local notation "TorOf" T:max => Tor (ellT (SeqDom.L T) (SeqDom.mT T))
 
-/-- The comparison of the localisation grid `π_n` with the grid of the old sequence of a step
-(Core `def:grids`, `def:step-setting`, `def:parameter-operators`, [WL]
-`sec:localisation-expansion`).  This comparison uses only the geometry of the step. -/
-structure StepLocalisationGrid (C : CubeSystem) {n : ℕ} (hn : n ≤ C.k) where
+/-- The comparison of a grid `g` of cubes of the fine lattice, the localisation grid `π_n` of side
+`L^e a_n`, with the grid of the old sequence of a step (Core `def:grids`, `def:step-setting`,
+`def:parameter-operators`, [WL] `sec:localisation-expansion`).  The exponent `e` is that of the
+parameter cubes, `M = L^e`.  This comparison uses only the geometry of the step. -/
+structure StepLocalisationGrid (S : Scales) (e : ℕ) {n : ℕ} (hn : n ≤ S.k)
+    (g : CubeGrid S.size) where
   /-- The old sequence on the torus with the block size of the walks, `M_w`. -/
   T : SeqDom
   /-- The old sequence has no domain above the order `n` (Core `def:step-setting`). -/
   Ω_succ : T.Ω (n + 1) = ∅
   /-- The common scale factor `L`. -/
-  L_eq : T.L = C.L
+  L_eq : T.L = S.L
   /-- The fine lattice of the step has side `N₀`. -/
-  size_eq : C.size = SequenceAverages.N0 T
+  size_eq : S.size = SequenceAverages.N0 T
   /-- The side of `T⁽ⁿ⁾` is the number of cells of order `n` per direction. -/
-  layer_eq : nn (hS T) T.mT T.k n = C.cellNum n
+  layer_eq : nn (hS T) T.mT T.k n = S.cellNum n
   /-- The grid `π_n` of side `M a_n` fits in the torus. -/
-  hmn : C.eM + n ≤ T.mT + T.k
+  hmn : e + n ≤ T.mT + T.k
   /-- The finite set of centres of `π_n`. -/
   cells : Finset (TorOf T)
   /-- With `Y_c = ∅`, every cube of `π_n` carries a parameter. -/
-  centres : (cells : Set _) = paramCubes (S := T) C.eM n ∅
+  centres : (cells : Set _) = paramCubes (S := T) e n ∅
   /-- Read a torus centre as a step cube index. Values away from centres are unused. -/
-  index : TorOf T → (C.pi n hn).Idx
+  index : TorOf T → g.Idx
   /-- A fine site lies in the same cube in both grids. -/
-  fine : ∀ c ∈ cells, ∀ x, T.ef x ∈ cell (piSide (S := T) C.eM n) c →
-    index c = (C.pi n hn).cubeOf (x.cast size_eq.symm)
+  fine : ∀ c ∈ cells, ∀ x, T.ef x ∈ cell (piSide (S := T) e n) c →
+    index c = g.cubeOf (x.cast size_eq.symm)
   /-- The first end of a bond of the layer `n` lies in the cube of its site of `T⁽ⁿ⁾`. -/
   coarse : ∀ c ∈ cells, ∀ b : LBond T, b.scale = n →
-    b.val.2.1 ∈ cell (piSide (S := T) C.eM n) c →
-    index c = C.cellCube n hn (b.levelBond layer_eq).2
+    b.val.2.1 ∈ cell (piSide (S := T) e n) c →
+    index c = S.pointCube n hn g (b.levelBond layer_eq).2
   /-- A wall step projects to equality or wall adjacency in the step grid. -/
-  wall : ∀ c d, StepIn (ellT T.L T.mT) (piSide (S := T) C.eM n) cells c d →
-    index c = index d ∨ (wallGraph (ZMod (CubeGrid.num (C.pi n hn)))).Adj (index c) (index d)
+  wall : ∀ c d, StepIn (ellT T.L T.mT) (piSide (S := T) e n) cells c d →
+    index c = index d ∨ (wallGraph (ZMod g.num)).Adj (index c) (index d)
 
 /-- The input to Core `lem:step-field` with empty centre, block exponent `m`, order `n`
 and parameter radius `exp κ`: the families of the operators with parameters (`ParameterFamilies`)
@@ -129,20 +131,20 @@ structure ParameterFieldData (T : SeqDom) (hG : G.LieInput) (m n : ℕ) (κ : �
 quadruple (`ParameterFieldData`), and, as a parameter, the selection `E` of the bonds of
 `T^{(n)}` on which the constraint field `𝔟 = a_n⁻¹B'` is placed
 (`Lattices.SeqDom.localisationRows`). -/
-structure LocalisationChart (C : CubeSystem) {n : ℕ} (hn : n ≤ C.k) (hG : G.LieInput)
-    (κ : ℝ) (E : Finset (Fin 4 × Site (C.cellNum n))) extends StepLocalisationGrid C hn,
-    ParameterFieldData T hG C.eM n κ
+structure LocalisationChart (S : Scales) (e : ℕ) {n : ℕ} (hn : n ≤ S.k) (g : CubeGrid S.size)
+    (hG : G.LieInput) (κ : ℝ) (E : Finset (Fin 4 × Site (S.cellNum n))) extends
+    StepLocalisationGrid S e hn g, ParameterFieldData T hG e n κ
 
 namespace LocalisationChart
 
-variable {hn : n ≤ C.k} {hG : G.LieInput} {κ ε CH : ℝ} {E : Finset (Fin 4 × Site (C.cellNum n))}
-  (D : LocalisationChart C hn hG κ E)
+variable {hn : n ≤ S.k} {g : CubeGrid S.size} {hG : G.LieInput} {κ ε CH : ℝ}
+  {E : Finset (Fin 4 × Site (S.cellNum n))} (D : LocalisationChart S e hn g hG κ E)
   (hradius : Real.exp (112 * κ) * (Real.sqrt N * ε) ≤ D.c₁₂)
   (hbound : 4 * D.C₁₉ * D.T.toContSeq.c1 (1 / 2) (D.θ / 2) *
     Real.exp (112 * κ) * Real.sqrt N ≤ CH)
 
-local notation "Idx" => CubeGrid.Idx (C.pi n hn)
-local notation "Z" A:max => ZSigma D.hD C.eM n ∅ A
+local notation "Idx" => g.Idx
+local notation "Z" A:max => ZSigma D.hD e n ∅ A
 local notation "rows" => D.T.localisationRows hG D.layer_eq E
 local notation "Φ" => Quad.move (S := D.T) D.U D.v
 
@@ -154,7 +156,7 @@ def solution (A : Finset (TorOf D.T)) (s : Idx → ℂ) (B : Coarse) :=
 /-- The difference of the two solutions for the supplied families and quadruple, in step
 units (Core `eq:parameter-step-field`): `a_n (𝓗_n(s; 𝔟) - 𝓗_n(s; 0))` with `𝔟 = a_n⁻¹B'` on the
 bonds of `E` in the layer `n`. -/
-def field (s : Idx → ℂ) (B : Coarse) : Form1 N C.size :=
+def field (s : Idx → ℂ) (B : Coarse) : Form1 N S.size :=
   Form1.cast D.size_eq.symm ((sp D.T.L D.T.k n : ℂ) •
     ((D.solution D.cells s B).val - (D.solution D.cells s 0).val))
 
@@ -169,8 +171,8 @@ private theorem small {B : Coarse} (hB : ‖B‖ < ε) (A : Finset (TorOf D.T)) 
   simpa only [rowsOf, retainedAverageLayerWeight, neg_neg, Real.rpow_one, one_mul] using
     ac_mul_norm_localisationRows_le hG D.layer_eq E B c.val
 
-local notation "Γ" => wallGraph (ZMod (CubeGrid.num (C.pi n hn)))
-local notation "box" => cell (piSide (S := D.T) C.eM n)
+local notation "Γ" => wallGraph (ZMod (g.num))
+local notation "box" => cell (piSide (S := D.T) e n)
 
 private def selected (A : Finset Idx) : Finset D.cells :=
   Finset.univ.filter fun c ↦ D.index c ∈ A
@@ -186,29 +188,29 @@ private def region (A : Finset Idx) : Set (TorOf D.T) :=
   ⋃ c ∈ finT (D.selected A), box c
 
 private theorem mem_region (A : Finset Idx) (x : Site (SequenceAverages.N0 D.T)) :
-    D.T.ef x ∈ D.region A ↔ (C.pi n hn).cubeOf (x.cast D.size_eq.symm) ∈ A := by
+    D.T.ef x ∈ D.region A ↔ g.cubeOf (x.cast D.size_eq.symm) ∈ A := by
   simp only [region, Set.mem_iUnion, D.mem_selected]
   constructor
   · rintro ⟨c, ⟨hc, hi⟩, hx⟩
     rwa [← D.fine c hc x hx]
   · intro hi
-    obtain ⟨c, hc, hx⟩ := cells_cover (RetainedSmallField.gridSide_pos D.T C.eM n) (D.T.ef x)
+    obtain ⟨c, hc, hx⟩ := cells_cover (RetainedSmallField.gridSide_pos D.T e n) (D.T.ef x)
     have hc' : c ∈ D.cells := D.centres.superset ⟨hc, fun h ↦ h hx⟩
     exact ⟨c, ⟨hc', (D.fine c hc' x hx).symm ▸ hi⟩, hx⟩
 
 /-- A wall component is exactly the region reached from its cells (Core
 `prop:parameter-field`(iv)). Use these cells as the centre in `splitBy_reach`. -/
 private theorem split {A Y : Finset Idx} (hY : Y ∈ ((Γ).componentsIn A).parts) :
-    SplitBy (hD := D.hD) (RW := D.RW) (YSigma (S := D.T) C.eM n ∅ (finT (D.selected A)))
+    SplitBy (hD := D.hD) (RW := D.RW) (YSigma (S := D.T) e n ∅ (finT (D.selected A)))
       (D.T.ef ⁻¹' D.region Y) := by
   let cs := fun W ↦ (finT (D.selected W) : Set (TorOf D.T))
   have sub (W) : cs W ⊆ D.cells := fun _ hc ↦ finT_sub _ hc
-  have lat (W) : cs W ⊆ Lat (ellT D.T.L D.T.mT) (piSide (S := D.T) C.eM n) :=
-    fun c hc ↦ (show c ∈ paramCubes (S := D.T) C.eM n ∅ by
+  have lat (W) : cs W ⊆ Lat (ellT D.T.L D.T.mT) (piSide (S := D.T) e n) :=
+    fun c hc ↦ (show c ∈ paramCubes (S := D.T) e n ∅ by
       rw [← D.centres]; exact sub W hc).1
   have hsub : cs Y ⊆ cs A := fun c hc ↦ (D.mem_selected A c).2
     ⟨sub Y hc, ((Γ).componentsIn A).le hY ((D.mem_selected Y c).1 hc).2⟩
-  have hr : reachCells (S := D.T) C.eM n (cs Y) (cs A) = cs Y := by
+  have hr : reachCells (S := D.T) e n (cs Y) (cs A) = cs Y := by
     unfold reachCells
     rw [Set.union_eq_self_of_subset_left hsub]
     ext c
@@ -237,8 +239,8 @@ private theorem split {A Y : Finset Idx} (hY : Y ∈ ((Γ).componentsIn A).parts
   rw [YSigma, Set.empty_union]
   exact hs
 
-variable {s t : (C.pi n hn).Idx → ℂ} {B B' : Form1 N (C.cellNum n)}
-  {A Y : Finset (C.pi n hn).Idx}
+variable {s t : g.Idx → ℂ} {B B' : Form1 N (S.cellNum n)}
+  {A Y : Finset g.Idx}
 
 include hradius in
 private theorem restrict (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε)
@@ -252,7 +254,7 @@ private theorem restrict (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε)
 include hradius in
 private theorem vanishes (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε)
     (hsA : ∀ i ∉ A, s i = 0) (μ : Fin 4) (x : Site (SequenceAverages.N0 D.T))
-    (hx : (C.pi n hn).cubeOf (x.cast D.size_eq.symm) ∉ A) :
+    (hx : g.cubeOf (x.cast D.size_eq.symm) ∉ A) :
     (D.solution D.cells s B).val μ x = 0 := by
   rw [D.restrict hradius hs hB hsA]
   by_contra h
@@ -266,15 +268,15 @@ private theorem agree (hs : ‖s‖ < Real.exp κ) (ht : ‖t‖ < Real.exp κ)
     (hB : ‖B‖ < ε) (hB' : ‖B'‖ < ε) (hsA : ∀ i ∉ A, s i = 0)
     (htA : ∀ i ∉ A, t i = 0) (hY : Y ∈ ((Γ).componentsIn A).parts)
     (hst : ∀ i ∈ Y, s i = t i)
-    (hBB : ∀ μ y, C.cellCube n hn y ∈ Y → B μ y = B' μ y)
+    (hBB : ∀ μ y, S.pointCube n hn g y ∈ Y → B μ y = B' μ y)
     (μ : Fin 4) (x : Site (SequenceAverages.N0 D.T))
-    (hx : (C.pi n hn).cubeOf (x.cast D.size_eq.symm) ∈ Y) :
+    (hx : g.cubeOf (x.cast D.size_eq.symm) ∈ Y) :
     (D.solution D.cells s B).val μ x = (D.solution D.cells t B').val μ x := by
   rw [D.restrict hradius hs hB hsA, D.restrict hradius ht hB' htA]
   let a := finT (D.selected A)
-  have ha : (a : Set _) ⊆ paramCubes (S := D.T) C.eM n ∅ :=
+  have ha : (a : Set _) ⊆ paramCubes (S := D.T) e n ∅ :=
     (Finset.coe_subset.mpr (finT_sub _)).trans D.centres.subset
-  have hadm := D.adm.mono (Set.subset_univ (YSigma (S := D.T) C.eM n ∅ a))
+  have hadm := D.adm.mono (Set.subset_univ (YSigma (S := D.T) e n ∅ a))
   have hloc := (D.pf ∅ a ha D.U (fun c ↦ s (D.index c)) D.v D.lie D.skew hadm
     (fun _ ↦ (norm_le_pi_norm _ _).trans_lt hs)).2.2.2.1
   have he : formP (S := D.T) (D.region Y) (D.solution a t B').val =
@@ -401,7 +403,7 @@ include hradius hbound in
 /-- **The field in the units of the step, at a site of the layer `j`** (Core `lem:step-field`(i)):
 `a_j ‖𝐇(s, B')(x)‖ ≤ a_n C_𝐇 ‖B'‖`. -/
 theorem vectorBlockSpacing_mul_norm_field_apply_le (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε)
-    (μ : Fin 4) (x : Site C.size) :
+    (μ : Fin 4) (x : Site S.size) :
     vectorBlockSpacing D.T (x.cast D.size_eq) * ‖D.field s B μ x‖ ≤ a * (CH * ‖B‖) := by
   have hp := Lattices.sp_pos (k := D.T.k) D.T.Lpos n
   rw [field, Form1.cast_apply_eq, Pi.smul_apply, Pi.smul_apply, norm_smul, Complex.norm_real,
@@ -419,7 +421,7 @@ theorem normConst_nonneg : 0 ≤ CH := by
   exact le_trans (by positivity) hbound
 
 /-- The field has values in `𝔤^c` (Core `prop:parameter-field`(iii)). -/
-theorem field_mem_lieC (s : Idx → ℂ) (B : Coarse) (μ : Fin 4) (x : Site C.size) :
+theorem field_mem_lieC (s : Idx → ℂ) (B : Coarse) (μ : Fin 4) (x : Site S.size) :
     D.field s B μ x ∈ G.lieC := by
   rw [field, Form1.cast_apply_eq, Pi.smul_apply, Pi.smul_apply, Pi.sub_apply, Pi.sub_apply]
   exact (G.lieCSubmodule hG).smul_mem _ ((G.lieCSubmodule hG).sub_mem
@@ -430,10 +432,10 @@ include hradius in
 /-- Vanishing outside the selected cubes of [WL] `sec:localisation-expansion`(b), including
 the empty selection at zero parameters. -/
 theorem field_eq_zero (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε) (hsA : ∀ i ∉ A, s i = 0)
-    (μ : Fin 4) (x : Site C.size) (hx : (C.pi n hn).cubeOf x ∉ A) :
+    (μ : Fin 4) (x : Site S.size) (hx : g.cubeOf x ∉ A) :
     D.field s B μ x = 0 := by
   have h0 : ‖(0 : Coarse)‖ < ε := by rw [norm_zero]; exact (norm_nonneg _).trans_lt hB
-  have hx' : (C.pi n hn).cubeOf ((x.cast D.size_eq).cast D.size_eq.symm) ∉ A := by
+  have hx' : g.cubeOf ((x.cast D.size_eq).cast D.size_eq.symm) ∉ A := by
     rwa [Site.cast_symm_cast]
   rw [field, Form1.cast_apply_eq, Pi.smul_apply, Pi.smul_apply, Pi.sub_apply, Pi.sub_apply,
     D.vanishes hradius hs hB hsA μ _ hx', D.vanishes hradius hs h0 hsA μ _ hx', sub_zero, smul_zero]
@@ -444,11 +446,11 @@ there ([WL] `sec:localisation-expansion` (b), Core `prop:parameter-field`(iii), 
 theorem field_eq_of_mem_component (hs' : ‖s‖ < Real.exp κ) (ht' : ‖t‖ < Real.exp κ)
     (hB : ‖B‖ < ε) (hB' : ‖B'‖ < ε) (hs : ∀ i ∉ A, s i = 0) (ht : ∀ i ∉ A, t i = 0)
     (hY : Y ∈ ((Γ).componentsIn A).parts) (hst : ∀ i ∈ Y, s i = t i)
-    (hBB : ∀ μ y, C.cellCube n hn y ∈ Y → B μ y = B' μ y)
-    (μ : Fin 4) (x : Site C.size) (hx : (C.pi n hn).cubeOf x ∈ Y) :
+    (hBB : ∀ μ y, S.pointCube n hn g y ∈ Y → B μ y = B' μ y)
+    (μ : Fin 4) (x : Site S.size) (hx : g.cubeOf x ∈ Y) :
     D.field s B μ x = D.field t B' μ x := by
   have h0 : ‖(0 : Coarse)‖ < ε := by rw [norm_zero]; exact (norm_nonneg _).trans_lt hB
-  have hx' : (C.pi n hn).cubeOf ((x.cast D.size_eq).cast D.size_eq.symm) ∈ Y := by
+  have hx' : g.cubeOf ((x.cast D.size_eq).cast D.size_eq.symm) ∈ Y := by
     rwa [Site.cast_symm_cast]
   simp only [field, Form1.cast_apply_eq, Pi.smul_apply, Pi.sub_apply,
     D.agree hradius hs' ht' hB hB' hs ht hY hst hBB μ _ hx',

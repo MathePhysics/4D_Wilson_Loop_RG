@@ -130,39 +130,40 @@ theorem DomainSeq.walkSeq_reblock {S : Scales} {e R m w : ℕ} {he : e ≤ S.mT}
   change R * S.L ^ (e - m) * S.L ^ (m - w) = R * S.L ^ (e - w)
   rw [mul_assoc, ← pow_add, show e - m + (m - w) = e - w by omega]
 
-variable {C : CubeSystem} {e R n w : ℕ} {he : e ≤ C.mT} [NeZero R]
-  (D : DomainSeq C.toScales e he R) (hn : n ≤ C.k) (hw : w ≤ e)
+variable {S : Scales} {e R n w : ℕ} {he : e ≤ S.mT} [NeZero R]
+  (D : DomainSeq S e he R) (hn : n ≤ S.k) (hw : w ≤ e) {p : ℕ} (hp : p + n ≤ S.mT + S.k)
 
 local notation "Wseq" => walkSeq D.toSeqDom n w hw (retained_base_cells hw)
 
 /-- The fine embedding on the walk sequence is the original embedding
 (Core `def:grids`). -/
 theorem DomainSeq.walkSeq_ef_eq_emb (x : Site (SequenceAverages.N0 Wseq)) :
-    (Wseq).ef x = C.emb (x.cast D.size_eq_N0.symm) :=
+    (Wseq).ef x = S.emb (x.cast D.size_eq_N0.symm) :=
   D.ef_eq_emb x
 
 /-- The centre corresponding to the coarse site of a bond of order `n` is the first end of the
 bond, also after reblocking for the walks (Core `def:grids`, `eq:layers`). -/
 theorem DomainSeq.emb_centre_walkSeq_levelBond (b : LBond Wseq) (hb : b.scale = n) :
-    C.emb ((C.cells n hn).centre (b.levelBond (T := Wseq) (Scales.cellNum_eq_nn hn).symm).2) =
+    S.emb ((S.cells n hn).centre (b.levelBond (T := Wseq) (Scales.cellNum_eq_nn hn).symm).2) =
       b.val.2.1 := by
   have hy : b.val.2.1 ∈ (Wseq).TL b.scale := b.property.2.1
   rw [hb] at hy
   exact D.emb_centre_crd hn hy
 
-/-- The grid of the walks on the old sequence of Core `def:step-setting`. The exponent `w`
-belongs to the walks, while the parameters always have the original block exponent `C.eM`.
-Truncation at order `n` leaves no domain of order `n + 1`. -/
-def StepLocalisationGrid.ofDomainSeq : StepLocalisationGrid C hn where
+/-- The grid of the walks on the old sequence of Core `def:step-setting`, compared with the grid
+`π_n` of side `L^p a_n`. The exponent `w` belongs to the walks, while the parameter cubes have
+their own exponent `p`, in [WL] that of the block size `M`. Truncation at order `n` leaves no
+domain of order `n + 1`. -/
+def StepLocalisationGrid.ofDomainSeq : StepLocalisationGrid S p hn (S.grid (p + n) hp) where
   T := Wseq
   Ω_succ := ite_eq_right (Nat.not_succ_le_self n)
   L_eq := rfl
   size_eq := D.size_eq_N0
   layer_eq := (Scales.cellNum_eq_nn hn).symm
-  hmn := CubeSystem.le_of_le_k hn le_rfl
-  cells := (finite_paramCubes (S := Wseq) C.eM n ∅).toFinset
+  hmn := hp
+  cells := (finite_paramCubes (S := Wseq) p n ∅).toFinset
   centres := Set.Finite.coe_toFinset _
-  index := Scales.gridIndex (CubeSystem.le_of_le_k hn le_rfl)
+  index := Scales.gridIndex hp
   fine := by
     intro c hc x hx
     rw [Set.Finite.mem_toFinset, paramCubes_empty] at hc
@@ -173,7 +174,7 @@ def StepLocalisationGrid.ofDomainSeq : StepLocalisationGrid C hn where
   coarse := by
     intro c hc b hb hbc
     rw [Set.Finite.mem_toFinset, paramCubes_empty] at hc
-    rw [CubeSystem.cellCube_eq_cubeOf_centre]
+    change _ = (S.grid (p + n) hp).cubeOf _
     apply Scales.gridIndex_eq_cubeOf hc
     rw [piSide_eq_sp, ← D.emb_centre_walkSeq_levelBond hn hw b hb] at hbc
     exact hbc
@@ -185,14 +186,14 @@ def StepLocalisationGrid.ofDomainSeq : StepLocalisationGrid C hn where
 /-- Reblocking the old sequence for the walks preserves the separation product
 of Core `def:parameter-operators`(i). -/
 theorem StepLocalisationGrid.ofDomainSeq_separation :
-    (StepLocalisationGrid.ofDomainSeq D hn hw).T.R * C.L ^ w = R * C.L ^ e :=
+    (StepLocalisationGrid.ofDomainSeq D hn hw hp).T.R * S.L ^ w = R * S.L ^ e :=
   retainedBaseReblock_R_mul_pow_mM (oldSeq D.toSeqDom n) hw (retained_base_cells hw)
 
 /-- An intermediate reblocking does not change the grid of parameters
 (Core `def:parameter-operators`(i)). -/
 theorem StepLocalisationGrid.ofDomainSeq_reblock {m : ℕ} (hm : m ≤ e) (hw' : w ≤ m) :
-    StepLocalisationGrid.ofDomainSeq (D.reblock m hm) hn hw' =
-      StepLocalisationGrid.ofDomainSeq D hn (hw'.trans hm) := by
+    StepLocalisationGrid.ofDomainSeq (D.reblock m hm) hn hw' hp =
+      StepLocalisationGrid.ofDomainSeq D hn (hw'.trans hm) hp := by
   unfold StepLocalisationGrid.ofDomainSeq
   congr 1
   exact D.walkSeq_reblock n hm hw'
