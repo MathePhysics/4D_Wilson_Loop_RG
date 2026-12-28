@@ -1,7 +1,6 @@
 module
 
 public import CoreLean.WilsonLoop.Core.FluctuationJacobian
-public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiSMul
 
 /-!
 # The change of variables of the coordinates of the fluctuation, scaled by the coupling
@@ -13,9 +12,9 @@ Jacobian has the factor `g ^ (dim 𝔤 #𝖻'^*)`.  This file states this form o
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.integral_smul_eq_integral_fluctCoord_smul`:
-  `thm:fluctuation-coordinates`(iii) with `B̃ = g B`.
-* `CoreLean.WilsonLoop.isChangeOfVariables_fluctCoord_smul`: the same as a change of variables.
+* `CoreLean.WilsonLoop.isChangeOfVariables_fluctCoord_smul`: `thm:fluctuation-coordinates`(iii)
+  with `B̃ = g B`, as a change of variables; the integral form is
+  `MeasureTheory.Measure.IsChangeOfVariables.integral_comp`.
 
 ## References
 
@@ -41,43 +40,12 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] {hG : G.LieInput}
   {F : GField G (L * m)} {𝒲 : Set (S.coarse → G.carrier)}
   {Vref : (S.coarse → G.carrier) → GField G (L * m)} {a₈ : ℝ}
 
-/-- **`thm:fluctuation-coordinates`(iii), `eq:fluctuation-jacobian`, with `B̃ = g B`** for `g > 0`:
-for an integrable function `Φ` of the gauge fields on `𝖻'`, with values in a real normed space,
-which vanishes outside the image of `Ψ`, and a bounded Borel function `f` of the gauge fields on
-`𝖼'`,
-
-`∫ f(M(V_j)) Φ(V_j) dV_j = ∫_𝒲 f(W) ∫_{g ‖B‖_∞ ≤ a_8} g^{𝖽 #𝖻'^*} 𝒥(W, g B) Φ(Ψ(W, g B)) dB dW`,
-
-`𝖽 = dim 𝔤`.  It is `integral_smul_eq_integral_fluctCoord` with the substitution
-`setIntegral_eq_smul_setIntegral_smul_comp_equiv`. -/
-theorem integral_smul_eq_integral_fluctCoord_smul {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] {g : ℝ} (hg : 0 < g) (hL : Odd L) (hm : 3 ≤ m)
-    (hV : IsReferenceFamily hr S F 𝒲 Vref)
-    (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L)
-    {Φ : (S.fine → G.carrier) → E} (hΦ : Integrable Φ (Measure.pi fun _ ↦ haar G))
-    (hΦ0 : ∀ V, (∀ W ∈ 𝒲, ∀ B : S.starBonds → LieSpace hG, ‖lieForm hG S.starBonds B‖ ≤ a₈ →
-      fluctCoord hG r L S (Vref W) B ≠ V) → Φ V = 0)
-    {f : (S.coarse → G.carrier) → ℝ} (hf : Measurable f) (hfb : ∃ C, ∀ W, |f W| ≤ C) :
-    ∫ Vj, f (coarseAverage hr S (GField.glue S.fine Vj F)) • Φ Vj ∂(Measure.pi fun _ ↦ haar G) =
-      ∫ W in 𝒲, f W •
-        ∫ B in {B : S.starBonds → LieSpace hG | ‖lieForm hG S.starBonds (g • B)‖ ≤ a₈},
-          (g ^ (#S.starBonds * Module.finrank ℝ (LieSpace hG)) *
-              fluctJacobian hG r L S (Vref W).toConfig (g • B)) •
-            Φ (fluctCoord hG r L S (Vref W) (g • B)) ∂volume ∂(Measure.pi fun _ ↦ haar G) := by
-  rw [integral_smul_eq_integral_fluctCoord hL hm hV ha₈' hΦ hΦ0 hf hfb]
-  refine setIntegral_congr_fun hV.measurableSet fun W _ ↦ congrArg (f W • ·) ?_
-  refine (setIntegral_eq_smul_setIntegral_smul_comp_equiv volume (Equiv.refl _) hg _ _).trans ?_
-  rw [← integral_smul, Fintype.card_coe]
-  simp only [smul_smul]
-  rfl
-
 /-- **`thm:fluctuation-coordinates`(iii), `eq:fluctuation-jacobian`, with `B̃ = g B`, as a change of
 variables**, for `g > 0`: `(W, B) ↦ Ψ(W, g B)` carries `g^{𝖽 #𝖻'^*} 𝒥(W, g B) dB dW` on
 `𝒲 × {g ‖B‖_∞ ≤ a_8}` to the product Haar measure on `𝖻'` restricted to the image of `Ψ`,
 `𝖽 = dim 𝔤`.  It is `isChangeOfVariables_fluctCoord` composed with the scaling `B ↦ g B`
 (`MeasureTheory.Measure.isChangeOfVariables_const_smul`,
-`MeasureTheory.Measure.isChangeOfVariables_skewProduct`), the measure form of
-`integral_smul_eq_integral_fluctCoord_smul`. -/
+`MeasureTheory.Measure.isChangeOfVariables_skewProduct`). -/
 theorem isChangeOfVariables_fluctCoord_smul {g : ℝ} (hg : 0 < g) (hL : Odd L) (hm : 3 ≤ m)
     (hV : IsReferenceFamily hr S F 𝒲 Vref)
     (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L) :
