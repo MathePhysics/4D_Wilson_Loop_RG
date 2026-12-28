@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.FamilyNearBounds
 public import CoreLean.WilsonLoop.Core.PairSettingNumbers
 public import CoreLean.WilsonLoop.Core.PairSpaceNearTrivial
 public import CoreLean.WilsonLoop.Core.PartialPolarisation
+public import CoreLean.WilsonLoop.Core.PartialTotal
 public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 public import CoreLean.WilsonLoop.Core.RegularValues
 public import CoreLean.WilsonLoop.Core.SmoothPair
@@ -69,7 +70,9 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   The family of the lemma has the facts of the single terms which this step uses
   (`exists_hasNearBounds_toTermFamily`, Core `prop:near-derivatives`), with constants which depend
   on `α₀`, `α₁` through `min{α₀, α₁, a}`: the lemma asks no smallness of `α₀`, `α₁`, and
-  `prop:near-derivatives` asks `α₀, α₁ ≤ a₆`.
+  `prop:near-derivatives` asks `α₀, α₁ ≤ a₆`.  The sum of the terms of the cell at the minimal
+  configurations is the function whose polarisation that file bounds
+  (`RegularFamily.IsRegular.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi`).
 * **The counterterm** is a part of the family.  The functions `β_j A(h_z, ·)` form a family of
   regular terms on the smaller spaces with `√N α₀ ≤ ½`, and so does the family of the lemma less its
   counterterm (`RegularFamily.IsRegular.subAction_pairSpace`); the sum of the cell is the sum of the
@@ -185,6 +188,7 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
   have _ := @RegularFamily.IsRegular.subAction_pairSpace
   -- the step "The kernel of the cell"
   have _ := @exists_hasNearBounds_toTermFamily
+  have _ := @RegularFamily.IsRegular.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi
   have _ := @exists_coefficients
   have _ := @IsDecayingCoeff.isCellKernel
   -- the step "The moments"
