@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.FixedVolumeGap.FluxInvariance
+public import CoreLean.WilsonLoop.FixedVolumeGap.Poincare
 public import CoreLean.WilsonLoop.FixedVolumeGap.Statement
 public import CoreLean.WilsonLoop.GaugeGroup.Infinite
 public import CoreLean.WilsonLoop.MainTheorem
@@ -262,6 +263,9 @@ theorem wlConstructionsAdmit_magneticCommutatorsVanish
   -- slice (the uniqueness of the class on the sparse event, `lem:correction`)
   have _ := @TorusCochain.planeSum_eq_period.{0}
   have _ := @TorusCochain.period_eq_zero_of_forall_eq_zero.{0}
+  -- on the sparse event two flux cocycles differ by cocycles supported in boxes, which are
+  -- coboundaries there (the lattice Poincaré lemma), so the class is unique (`lem:correction`)
+  have _ := @TorusCochain.periods_eq_of_sub_eq_sum.{0, 0}
   -- the flux classes are read from any lift, and are gauge invariant (fv:226)
   have _ := @GaugeGroup.UniversalCover.fluxClasses_eq_of_isLift
   have _ := @GaugeGroup.UniversalCover.fluxClasses_gauge

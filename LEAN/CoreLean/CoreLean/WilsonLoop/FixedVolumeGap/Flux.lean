@@ -27,12 +27,16 @@ plaquettes has its lifted product on the sheet `w_p V_δ`, `V_δ` the connected 
 corrections `c` supported within `D` of the marks.  Changing the lift changes `w` by a
 coboundary, whose periods vanish (`TorusCochain.period_coboundary`).  Two such cocycles differ near
 the marks only; [FV] (`lem:correction`, fv:265–268) asserts that on its sparse event (marks in
-bounded clusters) their difference is a coboundary, so that the class is unique there.  That is
-[FV]'s claim, not yet a Lean statement here.  A *flux labelling* (`FluxLabelling`) is any
-measurable choice of a flux class where one exists, and arbitrary (measurable) elsewhere ("any
-fixed default where the local construction fails", fv:276); its fibres give the magnetic
-projections `P_{m,K}` (`FluxLabelling.projection`), the multiplications by the indicators of the
-fibres.  Flux labellings exist (`FluxLabelling.nonempty`, `sorry`).
+bounded clusters) their difference is a coboundary, so that the class is unique there.  The
+algebraic half is proved: a difference which is a sum of cocycles supported in boxes not wrapping
+around the torus does not change the periods (`TorusCochain.periods_eq_of_sub_eq_sum`, by the
+lattice Poincaré lemma `TorusCochain.exists_coboundary_eq_of_isCocycle`); the splitting of the
+difference into such cocycles on the sparse event is not yet a Lean statement.  A *flux
+labelling* (`FluxLabelling`) is any measurable choice of a flux class where one exists, and
+arbitrary (measurable) elsewhere ("any fixed default where the local construction fails",
+fv:276); its fibres give the magnetic projections `P_{m,K}` (`FluxLabelling.projection`), the
+multiplications by the indicators of the fibres.  Flux labellings exist
+(`FluxLabelling.nonempty`, `sorry`).
 
 ## Main definitions
 
