@@ -2775,6 +2775,7 @@ public import CoreLean.WilsonLoop.FixedVolumeGap.PartitionLower
 public import CoreLean.WilsonLoop.FixedVolumeGap.Poincare
 public import CoreLean.WilsonLoop.FixedVolumeGap.Sectors
 public import CoreLean.WilsonLoop.FixedVolumeGap.Sheet
+public import CoreLean.WilsonLoop.FixedVolumeGap.SheetCover
 public import CoreLean.WilsonLoop.FixedVolumeGap.SheetMul
 public import CoreLean.WilsonLoop.FixedVolumeGap.Slice
 public import CoreLean.WilsonLoop.FixedVolumeGap.Sparse
@@ -3026,6 +3027,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.TwoSided
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.LocallyConvex.FiniteDimensional
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.ComplexificationLieAlgebra
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.DetSymmetric
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.HermitianExp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.TracePower
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.MeanInequalities
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ClosedSubgroup.Exponential
