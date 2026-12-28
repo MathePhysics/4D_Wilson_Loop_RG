@@ -38,8 +38,7 @@ that one of them, the term of the trivial term, is itself continuous and positiv
   continuous on a region and positive at a block field.
 * `TubeSetting.ae_stepField_mem_topReach`: the fibres of a step at `Ω_{n+1} = 𝕋` land in the
   region almost surely, once the fibres meet the level sets of the plaquettes in null sets
-  (`HistoryTests.StepIdentitySetting.ae_plaqDev_stepField_ne`, which rests on the `sorry`
-  `HistoryTests.StepIdentitySetting.exists_plaqDev_stepField_ne`).
+  (`HistoryTests.StepIdentitySetting.ae_plaqDev_stepField_ne`).
 * `TubeSetting.one_mem_topReach`: the trivial field lies in the region.
 * `TubeSetting.hasContinuousPositiveTopTerm_historyFresh`: the step carries the continuity on the
   region and the positivity at the trivial field.
@@ -253,11 +252,10 @@ The source states the membership of the trivial field in the supports of the tes
 discuss the fluctuations.  The plaquettes of the trivial field are at the level `0 < ε'`, so that it
 lies in the region `fibreReach` of each step (`StepIdentitySetting.mem_fibreReach_of_plaqDev_ne`) as
 soon as the fibres of the fields of the sets `𝒲` land in `topReach n` almost surely
-(`ae_stepField_mem_topReach`).  That rests on the open statement that the fibres meet the level
-sets of the plaquettes in null sets (`StepIdentitySetting.ae_plaqDev_stepField_ne`).
-No hypothesis on the run or the history is needed: the open statement is asked of every setting of
-a step.  The group is connected, as in the source ([WL]: `G` compact, connected and simple), which
-the open statement needs. -/
+(`ae_stepField_mem_topReach`).  They do because the fibres meet the level sets of the plaquettes in
+null sets (`StepIdentitySetting.ae_plaqDev_stepField_ne`).  No hypothesis on the run or the history
+is needed: that statement holds in every setting of a step.  The group is connected, as in the
+source ([WL]: `G` compact, connected and simple), which that statement needs. -/
 theorem one_mem_topReach [ConnectedSpace G.carrier] {n : ℕ} (hn : n ≤ S.k) :
     1 ∈ S.topReach 𝔇 β x n hn := by
   cases n with
@@ -357,9 +355,8 @@ continuity can be asked pointwise.  The proof is an induction on the order: at t
 the term of `ϱ₀`, continuous everywhere (`Density.hasContinuousPositiveTopTerm_initial`); the step
 gives a term of the fresh density (`hasContinuousPositiveTopTerm_historyFresh`, with the continuity
 `sorry`, at the trivial field of the region, `one_mem_topReach`, which rests on the null level
-sets `StepIdentitySetting.ae_plaqDev_stepField_ne`, which rests on the `sorry`
-`StepIdentitySetting.exists_plaqDev_stepField_ne`), and the operation, which
-treats no component of a term without large fields, keeps it (its weight `384^0 = 1`,
+sets `StepIdentitySetting.ae_plaqDev_stepField_ne`), and the operation, which treats no component
+of a term without large fields, keeps it (its weight `384^0 = 1`,
 `RunData.hasContinuousPositiveTopTerm_next`). -/
 theorem hasContinuousPositiveTopTerm_historyDensity [ConnectedSpace G.carrier] (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n ≤ S.k)

@@ -180,8 +180,7 @@ sum of the values at `V_n = 1` of representatives of their integrands continuous
 (`exists_continuousAt_ae_eq_integrand_historyDensity_top`, `sorry`), and one of them to be itself
 continuous at `V_n = 1` and positive there (`hasContinuousPositiveTopTerm_historyDensity`: it is
 continuous on the region `topReach` which the fluctuations reach, with the continuity carried by
-the step `sorry`, and the region contains `V_n = 1`, `one_mem_topReach`, which rests on the
-`sorry` `StepIdentitySetting.exists_plaqDev_stepField_ne` through
+the step `sorry`, and the region contains `V_n = 1`, `one_mem_topReach`, by the null level sets
 `StepIdentitySetting.ae_plaqDev_stepField_ne`);
 the others are nonnegative (`isPositive_historyDensity`).  There may be several such terms: the
 operation gives the label of `ℓ₀` to a term with large fields all of whose components it treats in
