@@ -399,11 +399,11 @@ variable [CompactSpace G.carrier] [NeZero N] {L : ℕ} {PC : ParameterConstants 
 /-- The bound `K_b ε̄_n` of the plaquettes of the background is nonnegative, if there is a term
 without large-field regions. -/
 theorem Kb_mul_cascadeBackgroundThreshold_nonneg (hZ : z.term.label.NoLargeFields) :
-    0 ≤ Hc.Kb Z.runData.c.minimiser.B₃ *
+    0 ≤ Hc.Kb P.K.B₃ *
       PC.admissibleConstants.cascadeBackgroundThreshold L Z.setting.ref z.n := by
   obtain ⟨p, hp⟩ : ∃ p : Fin 4 × Fin 4, p.1 ≠ p.2 := ⟨(0, 1), by decide⟩
   exact le_trans (mul_nonneg (by positivity) (NNReal.coe_nonneg _))
-    (z.layerPlaquettesLE.plaqDev_le_of_noLargeFields hZ 0 hp)
+    (z.plaqDev_le_of_noLargeFields hZ 0 hp)
 
 /-- **[WL] `lem:term-bound`, the sum over the families on `ℓ₀`, on a chain run**: at a field of
 the support of a term of the step `n` without large-field regions, for a dressed loop of the class
@@ -413,7 +413,7 @@ with the bounds of the run at the step `n` and the loops of the ensemble `𝒞`,
 
 (`ParameterConstants.TubeSetting.insertionTotal`): the plaquettes of the background of the term
 satisfy `(a_n/a₀)² |∂U_n - 1| ≤ K_b ε̄_n` (Core `prop:history-regular`(ii),
-`layerPlaquettesLE`), with the threshold `ε̄_n` of the backgrounds of the cascade and
+`plaqDev_le_of_noLargeFields`), with the threshold `ε̄_n` of the backgrounds of the cascade and
 `K_b = 3 B₃ + 5 C₃₄ + 5`.  [WL] `eq:insertion-total` has `2 c_σ (1 + 2κ_s) B₃ ε_n` in the place
 of `K_b ε̄_n` (from Core `lem:old-tests`(ii), which bounds the backgrounds of the labels formed by
 a step). -/
@@ -433,12 +433,12 @@ theorem norm_familySum_le_exp_insertionTotal_sub_one
       1 ≤ c.ν / (2 * unitConstant Λ * Z.setting.cubeSystem.M) * ((L : ℝ) ^ (j₀ - z.n) * m)) :
     ‖F.familySum π a hG z.y‖ ≤
       Real.exp (Z.setting.insertionTotal c x E z.n
-        (Hc.Kb Z.runData.c.minimiser.B₃ *
+        (Hc.Kb P.K.B₃ *
           PC.admissibleConstants.cascadeBackgroundThreshold L Z.setting.ref z.n)
         rhobar abar SR) - 1 := by
   refine h.norm_familySum_le_exp_insertionTotal_sub_one hΛ z.n_le hK hL hZ z.integrand_ne_zero
     (z.Kb_mul_cascadeBackgroundThreshold_nonneg hZ) (fun p hp ↦ ?_) hρ habar hSR hα hα' h₁ h₂
-  exact z.layerPlaquettesLE.plaqDev_le_of_noLargeFields hZ p.1
+  exact z.plaqDev_le_of_noLargeFields hZ p.1
     (mem_plaquettesMeeting.1 hp).1.ne
 
 end ParameterConstants.ChainRunSetting.TermField

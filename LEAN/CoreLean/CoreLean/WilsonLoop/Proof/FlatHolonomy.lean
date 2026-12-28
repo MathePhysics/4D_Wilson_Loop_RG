@@ -53,9 +53,6 @@ Finally `‖π(e^{iX}) - 1‖ ≤ c_π ‖X‖` (`eq:representation-constant`).
   `U^γ(C)`.  The statement keeps the constants of [WL].
 * [WL] states the lemma for `d = 4`, the dimension of the lattice `Site n` of `CoreLean`.  The
   argument gives `(d - 1) D` in the place of `3D` in dimension `d`.
-* The constant `c_π` rests on the two sorried statements of
-  `CoreLean.WilsonLoop.GaugeGroup.Representation` (the existence and boundedness of the
-  differential of `π`).
 
 ## References
 

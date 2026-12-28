@@ -42,10 +42,10 @@ The amplitudes `ρ̄`, `𝔞̄` and `S^𝐑` are at most a constant times `ĝ_{K
 ## Implementation notes
 
 * **The bound of the plaquettes of the background.**  `insertionTotal` takes a number `e` which
-  bounds them in the units of the step.  The statements are for `e = K ε̄_n`, with any `K ≥ 0` and
-  the threshold `ε̄_n` of the backgrounds of the cascade, which is the bound proved on a chain run
-  (`ParameterConstants.ChainRunSetting.TermField.norm_familySum_le_exp_insertionTotal_sub_one`, with
-  `K = K_b`); [WL] has `2 c_σ (1 + 2κ_s) B₃ ε_n`.  Both are `ĝ_n` times a power of `log ĝ_n⁻²`.
+  bounds them in the units of the step.  The statements are for `e = K_b ε̄_n`, with any `K_b ≥ 0`
+  and the threshold `ε̄_n` of the backgrounds of the cascade, the bound proved on a chain run
+  (`ParameterConstants.ChainRunSetting.TermField.norm_familySum_le_exp_insertionTotal_sub_one`);
+  [WL] has `2 c_σ (1 + 2κ_s) B₃ ε_n`.  Both are `ĝ_n` times a power of `log ĝ_n⁻²`.
 * **The exponent.**  [WL] does not give a value of `m'`.  Its proof leads to
   `r + 5p₀ - min(q₀, q₁)` for the first term of `eq:insertion-total`, to `r + 4p₀` for the second
   and to at most `r + 6p₀` for the cross total.  Here all terms are bounded with the power `6p₀` of
@@ -68,7 +68,7 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 /-- `S_wr(b)` decreases in `b > 0`. -/
-theorem wrapSum_anti {L b b' : ℝ} (hb : 0 < b) (hL : 2 ≤ L) (h : b ≤ b') :
+theorem wrapSum_le_wrapSum {L b b' : ℝ} (hb : 0 < b) (hL : 2 ≤ L) (h : b ≤ b') :
     wrapSum L b' ≤ wrapSum L b := by
   refine (summable_wrapSum (hb.trans_le h) hL).tsum_le_tsum (fun i ↦ ?_) (summable_wrapSum hb hL)
   gcongr
@@ -76,9 +76,9 @@ theorem wrapSum_anti {L b b' : ℝ} (hb : 0 < b) (hL : 2 ≤ L) (h : b ≤ b') :
 /-- The four terms of `eq:insertion-total` and `eq:cross-total` over the perimeter, against one
 number: `v` is the size of the amplitudes, `Q` and `w` the quotient of the thresholds and the
 wrapping sum with their bounds `H μ` and `W`, and `μ ≥ 1` the power of the logarithm. -/
-theorem insertionTerms_le {Cχ Cρ CS Ccr X CR Sw H W Q w v μ : ℝ} (hCχ : 0 ≤ Cχ) (hCρ : 0 ≤ Cρ)
-    (hCS : 0 ≤ CS) (hCcr : 0 ≤ Ccr) (hX : 0 ≤ X) (hCR : 0 ≤ CR) (hSw : 0 ≤ Sw) (hH : 0 ≤ H)
-    (hW : 0 ≤ W) (hv : 0 ≤ v) (hμ : 1 ≤ μ) (hQ : Q ≤ H * μ) (hw : w ≤ W) :
+private theorem insertionTerms_le {Cχ Cρ CS Ccr X CR Sw H W Q w v μ : ℝ} (hCχ : 0 ≤ Cχ)
+    (hCρ : 0 ≤ Cρ) (hCS : 0 ≤ CS) (hCcr : 0 ≤ Ccr) (hX : 0 ≤ X) (hCR : 0 ≤ CR) (hSw : 0 ≤ Sw)
+    (hH : 0 ≤ H) (hW : 0 ≤ W) (hv : 0 ≤ v) (hμ : 1 ≤ μ) (hQ : Q ≤ H * μ) (hw : w ≤ W) :
     Cχ * Sw * (Cρ * v) * Q + 2 * CS * (Cρ * v) * w + (10 * Ccr * (X * v) + 10 * CR * v) ≤
       (Cρ * (Cχ + CS) + Ccr * X + CR) * ((Sw * H + 2 * W + 10) * (v * μ)) := by
   have hvμ : v ≤ v * μ := le_mul_of_one_le_right hv hμ
@@ -148,15 +148,16 @@ def backgroundExponent : ℝ := C.p₀ + C.cascadeExponent + 1
 the backgrounds, `6p₀` from the amplitudes. -/
 def insertionExponent : ℝ := C.r + C.backgroundExponent + 6 * C.p₀
 
-end PreCouplingConstants
+theorem backgroundExponent_nonneg : 0 ≤ C.backgroundExponent :=
+  add_nonneg (add_nonneg C.p₀_nonneg C.cascadeExponent_pos.le) zero_le_one
 
-theorem ParameterConstants.backgroundExponent_nonneg {L : ℕ} {PC : ParameterConstants L}
-    (hPC : PC.toConstructionExponents.IsStageZero) : 0 ≤ PC.backgroundExponent := by
-  have : 0 < PC.cascadeExponent :=
-    cascadeExponent_pos (zero_lt_two.trans_le PC.admissibleConstants.two_le_r)
-      (lt_of_lt_of_le (by norm_num) PC.three_le_L)
-  unfold PreCouplingConstants.backgroundExponent
-  linarith [hPC.thirtySeven_div_two_lt_p₀]
+theorem insertionExponent_nonneg : 0 ≤ C.insertionExponent := by
+  have := C.backgroundExponent_nonneg
+  have := C.p₀_nonneg
+  unfold insertionExponent
+  positivity
+
+end PreCouplingConstants
 
 variable {N : ℕ} {G : GaugeGroup N}
 
@@ -254,15 +255,15 @@ theorem exists_cascadeBackgroundThreshold_div_le
 /-- **`I_*(𝒞) ≤ F(c) B ḡ² (1 + log ḡ⁻²)^{m'} P_q(𝒞)`** ([WL] `eq:nonvanishing-quantities`,
 `lem:stopping-sizes`(iv)) at a step `n` whose scale `a_n = L^{j₀ - n}` on the lattice of the
 ensemble is at most `D (log ĝ_n⁻²)^p`.  For the constants of the construction with the conditions of
-stage 0, the rates of the class `c₁` and `K ≥ 0` there is `B ≥ 0` such that for all constants
+stage 0, the rates of the class `c₁` and `K_b ≥ 0` there is `B ≥ 0` such that for all constants
 `c ≥ c₁` of the class (the same rates, larger amplitudes), on every tube setting and history, there
 are bounds `ρ̄`, `𝔞̄`, `S^𝐑` of the amplitudes of the steps `j ≤ n` with which the total of the
-insertions (`insertionTotal`), at the bound `e = K ε̄_n` of the plaquettes of the background, is at
-most `F(c) B ḡ² (1 + log ḡ⁻²)^{m'} P_q(𝒞)` for every ensemble `𝒞`, with
+insertions (`insertionTotal`), at the bound `e = K_b ε̄_n` of the plaquettes of the background, is
+at most `F(c) B ḡ² (1 + log ḡ⁻²)^{m'} P_q(𝒞)` for every ensemble `𝒞`, with
 `m' = p + (p₀ + r_F + 1) + 6p₀`.  The factor `F(c)` is `DressedRunConstants.insertionFactor`. -/
 theorem exists_insertionTotal_le (hPC : PC.toConstructionExponents.IsStageZero) {Λ : ℝ}
-    (hΛ : 0 < Λ) (c₁ : DressedRunConstants Λ PC.A₁ PC.p₀) {D p K : ℝ} (hD : 0 ≤ D) (hp : 0 ≤ p)
-    (hK : 0 ≤ K) :
+    (hΛ : 0 < Λ) (c₁ : DressedRunConstants Λ PC.A₁ PC.p₀) {D p Kb : ℝ} (hD : 0 ≤ D) (hp : 0 ≤ p)
+    (hKb : 0 ≤ Kb) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ c : DressedRunConstants Λ PC.A₁ PC.p₀, c₁ ≤ c →
       ∀ (S : PC.TubeSetting) {x : ℕ → ℝ}, S.tube.IsHistory S.K S.k x →
       ∀ {j₀ n : ℕ}, n ≤ S.k →
@@ -274,7 +275,7 @@ theorem exists_insertionTotal_le (hPC : PC.toConstructionExponents.IsStageZero) 
           ((S.parameterSystem x).coupling j) ≤ SR) ∧
         ∀ E : Ensemble (S.cubeSystem.cellNum j₀) G,
           S.insertionTotal c x E n
-              (K * PC.admissibleConstants.cascadeBackgroundThreshold L S.ref n) rhobar abar SR ≤
+              (Kb * PC.admissibleConstants.cascadeBackgroundThreshold L S.ref n) rhobar abar SR ≤
             c.insertionFactor * (B * (S.tube.gbar ^ 2 *
               (1 + Real.log (S.tube.gbar ^ (-2 : ℤ))) ^
                 (p + PC.backgroundExponent + 6 * PC.p₀))) * E.perimeterSum := by
@@ -282,7 +283,7 @@ theorem exists_insertionTotal_le (hPC : PC.toConstructionExponents.IsStageZero) 
   obtain ⟨A, hA0, hA⟩ := exists_run_amplitudes_le_sq_mul_log hPC c₁.params.cτ_pos
     c₁.remainder.cstar_pos
   obtain ⟨D₂, hD₂, hquot⟩ := exists_cascadeBackgroundThreshold_div_le hPC
-  have hp₂ := backgroundExponent_nonneg hPC
+  have hp₂ := PC.backgroundExponent_nonneg
   set p₂ := PC.backgroundExponent
   have hp₀ : 0 ≤ PC.p₀ := by linarith [hPC.thirtySeven_div_two_lt_p₀]
   have hm' : 0 ≤ p + p₂ + 6 * PC.p₀ := by positivity
@@ -290,9 +291,9 @@ theorem exists_insertionTotal_le (hPC : PC.toConstructionExponents.IsStageZero) 
   have hw := wrapSum_nonneg (Nat.cast_nonneg L) c₁.catt
   have ht := tailSum_nonneg c₁.tailRate 1
   -- the number which collects the constants of the four terms
-  obtain ⟨T, hT⟩ : ∃ T : ℝ, T = tailSum c₁.tailRate 1 * (K * D₂) + 2 * wrapSum L c₁.catt + 10 :=
+  obtain ⟨T, hT⟩ : ∃ T : ℝ, T = tailSum c₁.tailRate 1 * (Kb * D₂) + 2 * wrapSum L c₁.catt + 10 :=
     ⟨_, rfl⟩
-  have hT₁ : 0 ≤ tailSum c₁.tailRate 1 * (K * D₂) := by positivity
+  have hT₁ : 0 ≤ tailSum c₁.tailRate 1 * (Kb * D₂) := by positivity
   refine ⟨T * A * D * A₃, by rw [hT]; positivity,
     fun c hc S x hx j₀ n hn ha ↦ ?_⟩
   have hu := S.ref_pos n
@@ -339,14 +340,14 @@ theorem exists_insertionTotal_le (hPC : PC.toConstructionExponents.IsStageZero) 
     have hM : (0 : ℝ) < S.cubeSystem.M := by exact_mod_cast pow_pos S.cubeSystem.L_pos _
     have hMN : (S.cubeSystem.M : ℝ) ≤ S.cubeSystem.cellNum n :=
       Nat.cast_le.2 (S.M_le_cellNum hn)
-    refine wrapSum_anti c₁.catt_pos hL ?_
+    refine wrapSum_le_wrapSum c₁.catt_pos hL ?_
     rw [hcatt, mul_div_assoc]
     exact le_mul_of_one_le_right c₁.catt_pos.le ((one_le_div hM).2 hMN)
   have hbr := insertionTerms_le (X := c.params.Cτ ^ 2 + c.params.Cρ) (v := v) hCχ hCρ hCS
-    hCcr (by positivity) hCR ht (mul_nonneg hK hD₂) hw hv0 hl₂
-    (Q := K * (PC.admissibleConstants.cascadeBackgroundThreshold L S.ref n /
+    hCcr (by positivity) hCR ht (mul_nonneg hKb hD₂) hw hv0 hl₂
+    (Q := Kb * (PC.admissibleConstants.cascadeBackgroundThreshold L S.ref n /
       min ((S.parameterSystem x).α₀ n) ((S.parameterSystem x).α₁ n)))
-    (by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left hquot hK) hwrap
+    (by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left hquot hKb) hwrap
   rw [← hT] at hbr
   -- the powers of the logarithm, at `ĝ_n` and at `ḡ`
   have hlog : l ^ p * l ^ p₂ * v ≤ A * (A₃ * (S.tube.gbar ^ 2 *
@@ -365,7 +366,7 @@ theorem exists_insertionTotal_le (hPC : PC.toConstructionExponents.IsStageZero) 
       ≤ E.perimeterSum * (L : ℝ) ^ (j₀ - n) *
           (c.insertionFactor * (T * (v * l ^ p₂))) := by
         refine le_trans ?_ (mul_le_mul_of_nonneg_left hbr (by positivity))
-        rw [mul_add, insertionTotal, htail, mul_div_assoc, mul_div_assoc K]
+        rw [mul_add, insertionTotal, htail, mul_div_assoc, mul_div_assoc Kb]
         exact add_le_add le_rfl
           (S.crossTotal_le hΛ.le c E n (by positivity) (by positivity))
     _ ≤ E.perimeterSum * (D * l ^ p) * (c.insertionFactor * (T * (v * l ^ p₂))) := by
@@ -457,15 +458,10 @@ theorem ParameterConstants.ChainRunSetting.exists_norm_familySum_stoppingIndex_l
   refine ⟨B, hB0, fun c hc Z q hq h₁ h₂ z hz hZ x hx E hj d π F a hG h ↦ ?_⟩
   obtain ⟨rhobar, abar, SR, habar, hSR, hρ, hα, hα', hI⟩ := hB c hc Z.setting hx hq hz z.n_le
   -- the number `K_b` is nonnegative as there is a term
-  have hKb : max (Hc.Kb P.K.B₃) 0 = Hc.Kb Z.runData.c.minimiser.B₃ := by
-    have hB₃ : Z.runData.c.minimiser.B₃ = P.K.B₃ := Z.hasPreCouplingNumbers.B₃_eq
-    rw [hB₃]
-    refine max_eq_left ?_
-    have h0 := z.Kb_mul_cascadeBackgroundThreshold_nonneg hZ
-    rw [hB₃] at h0
-    exact nonneg_of_mul_nonneg_left h0
+  have hKb : max (Hc.Kb P.K.B₃) 0 = Hc.Kb P.K.B₃ :=
+    max_eq_left (nonneg_of_mul_nonneg_left (z.Kb_mul_cascadeBackgroundThreshold_nonneg hZ)
       (AdmissibleConstants.cascadeBackgroundThreshold_pos
-        (le_trans (by norm_num) PC.three_le_L) (Z.setting.ref_pos _) (Z.setting.ref_lt_one _))
+        (le_trans (by norm_num) PC.three_le_L) (Z.setting.ref_pos _) (Z.setting.ref_lt_one _)))
   rw [hKb] at hI
   have hjq : q ≤ (PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q :=
     StoppingData.level_le_stoppingIndex Z.setting.tube.gbar_pos Z.setting.gbar_lt_one.le q

@@ -30,7 +30,8 @@ density `ϱ^h_n` (`ChainRunSetting.TermField`).
 
 ## Main statements
 
-* `ParameterConstants.ChainRunSetting.TermField.plaq_backgroundConfig_le`,
+* `ParameterConstants.ChainRunSetting.TermField.plaqDev_le_of_noLargeFields`,
+  `ParameterConstants.ChainRunSetting.TermField.plaq_backgroundConfig_le`,
   `ParameterConstants.ChainRunSetting.exists_plaq_backgroundConfig_le`: the plaquettes of the
   backgrounds of the run on the terms without large-field regions are at most `K_b ε̄_n (a₀/a_n)²`
   (Core `prop:history-regular`(ii), `eq:layer-plaquettes-all`).
@@ -184,6 +185,16 @@ theorem layerPlaquettesLE :
     z.mem_history.1 z.mem_history.2
 
 /-- **The plaquettes of the background of a field of the support of a term without large-field
+regions, in the units of the step** (Core `prop:history-regular`(ii), `eq:layer-plaquettes-all`):
+`(a_n/a₀)² |U_n(∂p) - 1| ≤ K_b ε̄_n` at every plaquette, with `K_b = 3 B₃ + 5 C₃₄ + 5` for `B₃` of
+`P` and the numbers `Hc` of the run. -/
+theorem plaqDev_le_of_noLargeFields (hZ : z.term.label.NoLargeFields)
+    (x : Site Z.setting.cubeSystem.size) {μ ν : Fin 4} (hμν : μ ≠ ν) :
+    ((Z.setting.cubeSystem.L : ℝ) ^ z.n) ^ 2 * plaqDev (z.term.backgroundField z.y) (x, μ, ν) ≤
+      Hc.Kb P.K.B₃ * PC.admissibleConstants.cascadeBackgroundThreshold L Z.setting.ref z.n :=
+  Z.hasPreCouplingNumbers.B₃_eq ▸ z.layerPlaquettesLE.plaqDev_le_of_noLargeFields hZ x hμν
+
+/-- **The plaquettes of the background of a field of the support of a term without large-field
 regions** (Core `prop:history-regular`(ii), `eq:layer-plaquettes-all`; [WL]
 `sec:carried-complex`(b)): every plaquette lies in the layer `n` (`Label.NoLargeFields.sc_eq`), so
 
@@ -195,9 +206,8 @@ theorem plaq_backgroundConfig_le (hZ : z.term.label.NoLargeFields)
     hs (((plaq z.backgroundConfig μ ν x : GLN) : Mat) - 1) ≤
       Hc.Kb P.K.B₃ * PC.admissibleConstants.cascadeBackgroundThreshold L Z.setting.ref z.n *
         (Z.scales.spacing 0 / Z.scales.spacing z.n) ^ 2 := by
-  have h := z.layerPlaquettesLE.plaqDev_le_of_noLargeFields hZ x hμν
-  have hB : Z.runData.c.minimiser.B₃ = P.K.B₃ := Z.hasPreCouplingNumbers.B₃_eq
-  rw [coe_plaqDev, hB] at h
+  have h := z.plaqDev_le_of_noLargeFields hZ x hμν
+  rw [coe_plaqDev] at h
   exact (Z.scales.le_mul_spacing_zero_div_sq_iff' z.n).2 h
 
 end TermField

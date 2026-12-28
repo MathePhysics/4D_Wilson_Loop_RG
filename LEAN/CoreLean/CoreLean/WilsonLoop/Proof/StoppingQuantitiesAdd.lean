@@ -7,8 +7,8 @@ public import CoreLean.WilsonLoop.Proof.StoppingTerms
 # Joining bounds of the terms at the stopping step
 
 The bounds of the terms at the stopping step ([WL] `lem:term-bound`, `eq:nonvanishing-quantities`)
-are proved separately for the term `ℓ₀` without large fields and for the other terms, each part with
-quantities of its own.  This file joins them:
+have two parts, for the term `ℓ₀` without large fields and for the other terms, each with quantities
+of its own.  This file joins them:
 
 * the quantities of the stopping step can be added (`RGConstruction.StoppingQuantities.add`): the
   sum has the bounds `eq:nonvanishing-quantities`, by `IsStoppingRate.add`, and its quantities

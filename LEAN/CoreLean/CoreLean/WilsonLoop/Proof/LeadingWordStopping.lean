@@ -16,7 +16,7 @@ public import CoreLean.WilsonLoop.Proof.SmallLoopHolonomy
 
 with a number `B` which depends on the constants of the construction and the exponent
 `m = 2r + p₀ + r_F + 1` (`PreCouplingConstants.leadingWordExponent`), which does not depend on `γ`.
-This is the bound of the leading words of `StoppingTerms.LeadingWordBound`, with the rate `h_y(ḡ)`
+This is the input of `StoppingTerms.LeadingWordBound`, with the rate `h_y(ḡ)`
 of `eq:nonvanishing-quantities`.
 
 ## Main statements
@@ -110,27 +110,29 @@ stopping step: `2r` from the square of the scale `a_{K'}`, `p₀ + r_F + 1` from
 backgrounds. -/
 def leadingWordExponent : ℝ := 2 * C.r + C.backgroundExponent
 
+theorem leadingWordExponent_nonneg : 0 ≤ C.leadingWordExponent :=
+  add_nonneg (by positivity) C.backgroundExponent_nonneg
+
 end PreCouplingConstants
 
 /-- **The square of the scale of the stopping step against the thresholds of the backgrounds**
 ([WL], the proof of `prop:nonvanishing`: `ε_{K'} P_{K'}(C)²` is `ĝ_{K'}` times a power of
-`log ĝ_{K'}⁻²`, and `ĝ_{K'} ≤ ḡ`): for the constants of the construction with the conditions of
-stage 0 there is `B ≥ 0` with `ε̄_{K'} (a_{K'})² ≤ B ḡ (1 + log ḡ⁻²)^m`, `a_{K'} = L^{j_q - q}`,
-on every tube setting and at every level `q` with `j_q < K` and `K' = K - j_q ≤ k`. -/
+`log ĝ_{K'}⁻²`, and `ĝ_{K'} ≤ ḡ`): for the constants of the construction there is `B ≥ 0` with
+`ε̄_{K'} (a_{K'})² ≤ B ḡ (1 + log ḡ⁻²)^m`, `a_{K'} = L^{j_q - q}`, on every tube setting and at
+every level `q` with `j_q < K` and `K' = K - j_q ≤ k`. -/
 theorem ParameterConstants.TubeSetting.exists_cascadeBackgroundThreshold_mul_sq_le {L : ℕ}
-    {PC : ParameterConstants L} (hPC : PC.toConstructionExponents.IsStageZero) :
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ (S : PC.TubeSetting) {q K' : ℕ},
+    (PC : ParameterConstants L) : ∃ B : ℝ, 0 ≤ B ∧ ∀ (S : PC.TubeSetting) {q K' : ℕ},
       (PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q < S.K →
       K' = S.K - (PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q → K' ≤ S.k →
       PC.admissibleConstants.cascadeBackgroundThreshold L S.ref K' *
           ((L : ℝ) ^ ((PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q - q)) ^ 2 ≤
         B * (S.tube.gbar * (1 + Real.log (S.tube.gbar ^ (-2 : ℤ))) ^ PC.leadingWordExponent) := by
   have hL : 1 ≤ L := le_trans (by norm_num) PC.three_le_L
-  have hp := backgroundExponent_nonneg hPC
+  have hp := PC.backgroundExponent_nonneg
   have hC : 0 ≤ PC.admissibleConstants.cascadeCoeff L * PC.A₀ :=
     mul_nonneg (zero_le_one.trans (PC.admissibleConstants.one_le_cascadeCoeff hL)) PC.A₀_pos.le
   obtain ⟨A, hA0, hA⟩ := Real.exists_mul_one_add_log_rpow_le (p := PC.leadingWordExponent)
-    (by unfold PreCouplingConstants.leadingWordExponent; positivity) 1
+    PC.leadingWordExponent_nonneg 1
   set D : ℝ := 2 ^ PC.r * L ^ 4 * L ^ PC.m
   refine ⟨PC.admissibleConstants.cascadeCoeff L * PC.A₀ * D ^ 2 * A, by positivity,
     fun S q K' hq hK' hk ↦ ?_⟩
@@ -153,7 +155,7 @@ theorem ParameterConstants.TubeSetting.exists_cascadeBackgroundThreshold_mul_sq_
         Real.rpow_mul (by linarith), Real.rpow_natCast, Real.rpow_two, mul_comm]
     rw [← e]
     exact Real.rpow_le_rpow (by linarith) (by linarith)
-      (by unfold PreCouplingConstants.leadingWordExponent; positivity)
+      PC.leadingWordExponent_nonneg
   calc _ ≤ PC.admissibleConstants.cascadeCoeff L * PC.A₀ * S.ref K' *
         l ^ PC.backgroundExponent * (D * l ^ PC.r) ^ 2 := by gcongr
     _ = PC.admissibleConstants.cascadeCoeff L * PC.A₀ * D ^ 2 *
@@ -193,15 +195,13 @@ theorem TermField.norm_leadingWord_sub_one_le {Z : PC.ChainRunSetting G P eMc O 
           ((L : ℝ) ^ (j₀ - z.n) * p.1.perimeter) ^ 2)).sum := by
   refine Z.setting.norm_leadingWord_loopPath_sub_one_le hj E P.isLogRadius hE hn
     (fun p hp ↦ ?_) hs
-  have hB₃ : Z.runData.c.minimiser.B₃ = P.K.B₃ := Z.hasPreCouplingNumbers.B₃_eq
-  rw [← hB₃]
   exact (le_div_iff₀' (pow_pos (pow_pos (Nat.cast_pos.2 Z.setting.cubeSystem.L_pos) _) _)).2
-    (z.layerPlaquettesLE.plaqDev_le_of_noLargeFields hZ p.1 hp)
+    (z.plaqDev_le_of_noLargeFields hZ p.1 hp)
 
 /-- **The leading words on `ℓ₀` at the stopping step, against `ḡ`** ([WL], the proof of
 `prop:nonvanishing`, with the rate `h_y` of `eq:nonvanishing-quantities`).  For the constants of the
-construction with the conditions of stage 0 and the numbers `P`, `O`, `Hc` of the runs there is
-`B ≥ 0` such that on every chain run, at a field of the support of a term of the stopping step
+construction and the numbers `P`, `O`, `Hc` of the runs there is `B ≥ 0` such that on every chain
+run, at a field of the support of a term of the stopping step
 `K' = K - j_q` without large-field regions, for every ensemble `𝒞` on `𝕋_q` of loops of small
 diameter with `B ḡ (1 + log ḡ⁻²)^m P_q(Cᵢ)² ≤ min (1/10, r_G)`,
 
@@ -209,8 +209,7 @@ diameter with `B ḡ (1 + log ḡ⁻²)^m P_q(Cᵢ)² ≤ min (1/10, r_G)`,
 
 The number `B` depends on the constants at `γ`, the exponent `m`
 (`PreCouplingConstants.leadingWordExponent`) does not.  No condition on `γ_q` is needed. -/
-theorem exists_norm_leadingWord_sub_one_stoppingIndex_le
-    (hPC : PC.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
+theorem exists_norm_leadingWord_sub_one_stoppingIndex_le (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ (Z : PC.ChainRunSetting G P eMc O Hc) {q : ℕ},
       (PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q < Z.setting.K →
@@ -225,7 +224,7 @@ theorem exists_norm_leadingWord_sub_one_stoppingIndex_le
         (E.loops.map fun p ↦ p.2.repConst * (B * (Z.setting.tube.gbar *
           (1 + Real.log (Z.setting.tube.gbar ^ (-2 : ℤ))) ^ PC.leadingWordExponent)) *
             (p.1.perimeter : ℝ) ^ 2).sum := by
-  obtain ⟨B, hB0, hB⟩ := TubeSetting.exists_cascadeBackgroundThreshold_mul_sq_le hPC
+  obtain ⟨B, hB0, hB⟩ := TubeSetting.exists_cascadeBackgroundThreshold_mul_sq_le PC
   set H : ℝ := 3 / 2 * (√N * |Hc.Kb P.K.B₃|)
   refine ⟨1.06 * (H * B), by positivity, fun Z q hq z hz hZ hj E hE hs ↦ ?_⟩
   have hjq : q ≤ (PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q :=
