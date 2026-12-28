@@ -7,7 +7,6 @@ public import CoreLean.WilsonLoop.Core.StageChainEnds
 public import CoreLean.WilsonLoop.Core.StageChainLocalData
 public import CoreLean.WilsonLoop.Core.StageComponentIntegral
 public import CoreLean.WilsonLoop.Core.StageReadLayerBonds
-public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariablesJacobian
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
 public import CoreLean.WilsonLoop.Proof.RunLocalHaarBlocks
@@ -30,9 +29,11 @@ new terms needs.
 * `ParameterConstants.TubeSetting.exists_isConstruction_rOperationData_historyDensity`: the terms of
   `F_{n+1} T ϱ^h_n` have integrals over the old fields with the properties of the construction, for
   the component forms which the run carries: the integrals in the coordinates of the stages
-  (`MinimiserConstants.IsStageNumbers.componentIntegral`), with three clauses left as debts
-  (`mem_image_stageChain_historyDensity`, `exists_stageParamSet_historyDensity`,
-  `isOverSlab_componentIntegral_historyDensity`, `sorry`);
+  (`MinimiserConstants.IsStageNumbers.componentIntegral`), on a block whose rests are bounded on
+  the support of the integrand (`exists_haarBlock_isRestFiniteOn_historyDensity`), with the clauses
+  `mem_image_stageChain_historyDensity`, `isOverSlab_componentIntegral_historyDensity`,
+  `exists_mass_le_componentIntegral_historyDensity` and
+  `mass_ne_zero_componentIntegral_historyDensity` left as debts (`sorry`);
   `ParameterConstants.TubeSetting.hasROperationData_historyDensity`: so the step
   `RunData.next` drops no term of the densities of a history.
 
@@ -128,6 +129,43 @@ theorem exists_haarBlock_stageFineBonds_historyDensity {n : ℕ} (hn : n + 1 ≤
     (Finset.mem_Ico.1 k.1.2).2 (Finset.mem_inter.1 k.2.2).1 (Finset.mem_inter.1 k.2.2).2⟩)
     (fun _ _ h ↦ Label.stageHaarBond_injective (Subtype.mk.inj h)) fun _ ↦ rfl⟩
 
+/-- **The data of the stages are Haar distributed in a treated component, in a block whose rests
+are bounded on the support of the integrand** (Core, `def:step-operation`, `thm:r-operation`(v),
+`lem:stage-coordinates`(iii)): `exists_haarBlock_stageFineBonds_historyDensity`, with a block
+whose rests at the fields where the integrand does not vanish lie in a measurable set of finite
+measure (`HaarBlock.IsRestFiniteOn`).
+
+The rest of the block holds Haar distributed fields, of finite measure, and the outer variables
+`A'_j` of the steps, with the Lebesgue measure; the steps of the run put the latter into the
+components which their bonds meet with their own measure, and the operations of the run keep the
+measures of the untreated components and of those of the second class up to densities with
+respect to Haar measures.  The integrand of a term of a step vanishes unless the outer variable is
+in the balls `g_j ‖A'(b)‖ < 1/64` (`outerPreDomain`), and the later terms read the old integrands
+at fixed outer variables, so that on the support of the integrand every `A'_j` of the rest lies in
+a ball.  The statement asks this of a block of the run, not of every block: the rest of an
+arbitrary block may shear `A'_j` by an unbounded function of the data of the stages.
+
+`sorry`, a debt: the blocks of the run, with their rests, followed along the run
+(`RunData.hasLocalComponentHaarBlocks_runForm`). -/
+theorem exists_haarBlock_isRestFiniteOn_historyDensity {n : ℕ} (hn : n + 1 ≤ S.k)
+    (i : (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).Index)
+    (X : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.largeComponents)
+    (hX : X.1 ∈ S.historyOldComponents 𝔇 β x n hn i) :
+    ∃ B : (𝔇.freshForm (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+        (historyCoeff β x n) i).HaarBlock X
+      (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+        (historyCoeff β x n)).term i).label.stageHaarIndex (𝔇.op (n + 1)).toOperationParams X.1)
+      (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+        (historyCoeff β x n)).term i).label.stageHaarBond (𝔇.op (n + 1)).toOperationParams X.1),
+      B.IsLocalOn (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+        (historyCoeff β x n)).term i).label.componentLayerBonds X.1) ∧
+      B.IsRestFiniteOn {y | ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+        (historyCoeff β x n)).term i).integrand y ≠ 0} := by
+  have _ := S.exists_haarBlock_stageFineBonds_historyDensity 𝔇 β x hn i X hX
+  sorry
+
 /-- **The data of the stages lie in the image of the composite of the stages where the integrand
 and `Π^Θ_X` do not vanish** (Core, `lem:stage-coordinates`(ii) at the stages `h, …, n`, chained as
 in `lem:stage-coordinates`(iii)): at a field of a term of `F_{n+1} T ϱ^h_n` at which the integrand
@@ -174,23 +212,16 @@ theorem mem_image_stageChain_historyDensity (hR : S.IsRunData 𝔇)
   have _ := @Label.IsSmallOld.stageFineBonds_oldOrder_subset_bondsMeeting_Ω
   sorry
 
-/-- **The parameters of the integral of a component in the coordinates of the stages can be cut
-off** (Core, `thm:r-operation`(v), (vi), `lem:stage-coordinates`(iii), `def:density`(iv)): for the
-integral of a treated component of a term of `F_{n+1} T ϱ^h_n` in the coordinates of the stages
-(`IsStageNumbers.componentIntegral`), there is a measurable set `R` of parameters (the Haar field
-near `X` and the rest of the Haar block of the data of the stages) which contains the parameters of
-the fields at which the integrand and `Π^Θ_X` do not vanish, on which the masses of the integral
-are bounded, and on which the mass does not vanish where the test function of a new label in which
-`X` is of the first class does not.
-
-The set `R` is ours (`Core/StageComponentIntegral.lean`, implementation notes): the Core does not
-integrate over the parameters.  The bound of the masses is that of the Jacobians of the stages
-(`eq:stage-jacobian`, `thm:r-operation`(vi)) on the bounded domains of the coordinates, times the
-measure of `R`.  Tentative: the last clause is not stated in the Core
-(`Core/ComponentIntegral.lean`, implementation notes).
+/-- **The bound of the masses of the integral of a component in the coordinates of the stages**
+(Core, `thm:r-operation`(v), (vi), `eq:stage-jacobian`, `def:step-operation`): with the parameters
+cut off to `univ ×ˢ R'`, `R'` a measurable set of rests of finite measure, the masses
+`∫ J(W, β) dν(β)` are bounded uniformly in `W`.  The domain of the composite of the stages bounds
+the stage coordinates `B_j` by the balls `stageCoordinateBall`, the averages are Haar distributed,
+and the Jacobians of the stages are bounded there (`thm:fluctuation-coordinates`), so that the mass
+is at most the bound of the Jacobians times the volume of the balls times `restMeasure R'`.
 
 `sorry`, a debt. -/
-theorem exists_stageParamSet_historyDensity (hR : S.IsRunData 𝔇)
+theorem exists_mass_le_componentIntegral_historyDensity (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
@@ -219,15 +250,55 @@ theorem exists_stageParamSet_historyDensity (hR : S.IsRunData 𝔇)
       (historyCoeff β x n)).term i).Field)
     (c₀ : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).term i).label.stageHaarIndex (𝔇.op (n + 1)).toOperationParams X →
-      G.carrier) :
-    ∃ R, ∃ hRm : MeasurableSet R,
-      (∀ y, ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-          (historyCoeff β x n)).term i).integrand y ≠ 0 →
-        ∀ Rb, ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-            (historyCoeff β x n)).term i).operationGaugeFactor (𝔇.op (n + 1)) 𝔇.hL
-              (𝔇.c.stageNumbers (S.parameterSystem x).coupling) X Rb 𝔇.s y ≠ 0 →
-          B.localParam (𝔇.op (n + 1)) y ∈ R) ∧
-      (∃ m : ℝ≥0, ∀ W, (hN.componentIntegral hc B hXo hℓ 𝔇.hL x₀ c₀ hRm).mass W ≤ m) ∧
+      G.carrier)
+    {R' : Set B.factor.Rest} (hR'm : MeasurableSet R') (hR' : B.factor.restMeasure R' < ⊤) :
+    ∃ m : ℝ≥0, ∀ W, (hN.componentIntegral hc B hXo hℓ 𝔇.hL x₀ c₀
+      (MeasurableSet.univ.prod hR'm)).mass W ≤ m := by
+  have _ := @MinimiserConstants.IsStageNumbers.isChangeOfVariables
+  sorry
+
+/-- **The masses of the integral of a component in the coordinates of the stages do not vanish
+where the new test function does not** (`def:density`(iv); `ROperationData.IsConstruction`, clause
+`mass_ne_zero`), with the parameters cut off to `univ ×ˢ R'`, `R'` a measurable set which contains
+the rests of the old fields at the fields where the integrand does not vanish.
+
+Tentative: the clause is not stated in the Core (`Core/ComponentIntegral.lean`, implementation
+notes).  `sorry`, a debt. -/
+theorem mass_ne_zero_componentIntegral_historyDensity (hR : S.IsRunData 𝔇)
+    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+    (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
+    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    (i : (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).Index)
+    (X : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.largeComponents)
+    (hS : X.1 ∈ S.historyOldComponents 𝔇 β x n hn i)
+    (hXo : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.IsSmallOld
+      (𝔇.op (n + 1)).toOperationParams X)
+    (B : (𝔇.freshForm (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n) i).HaarBlock X
+      (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.stageHaarIndex (𝔇.op (n + 1)).toOperationParams X)
+      (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.stageHaarBond (𝔇.op (n + 1)).toOperationParams X))
+    (hB : B.IsLocalOn (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.componentLayerBonds X)) {c : ℝ}
+    (hc : 𝔇.c.minimiser.IsStageConstant 𝔇.c.hr 𝔇.c.hG c)
+    (hN : 𝔇.c.minimiser.IsStageNumbers 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc c
+      (𝔇.c.stageNumbers (S.parameterSystem x).coupling) (𝔇.op (n + 1)) (n + 1))
+    (hℓ : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.IsolatedRelics)
+    (x₀ : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).Field)
+    (c₀ : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.stageHaarIndex (𝔇.op (n + 1)).toOperationParams X →
+      G.carrier)
+    {R' : Set B.factor.Rest} (hR'm : MeasurableSet R')
+    (hsup : ∀ y, ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).integrand y ≠ 0 →
+        (B.factor.equiv (((𝔇.freshForm (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+          (historyCoeff β x n) i).split y).2 X)).2 ∈ R') :
       ∀ ρ : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
           (historyCoeff β x n)).term i).label.RChoice,
         ρ.TreatsSmallOld (𝔇.op (n + 1)).toOperationParams →
@@ -242,7 +313,8 @@ theorem exists_stageParamSet_historyDensity (hR : S.IsRunData 𝔇)
                     (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
                       (historyCoeff β x n)).term i).label.rLabel ρ
                         (S.cubeSystem.lt_L_mul_R_of_le_L 𝔇.hL (n + 1))) V ≠ 0 →
-                  (hN.componentIntegral hc B hXo hℓ 𝔇.hL x₀ c₀ hRm).mass W ≠ 0 := by
+                  (hN.componentIntegral hc B hXo hℓ 𝔇.hL x₀ c₀
+                    (MeasurableSet.univ.prod hR'm)).mass W ≠ 0 := by
   sorry
 
 /-- **The old fields which the integral of a component in the coordinates of the stages gives lie
@@ -317,15 +389,17 @@ meets, with its own measure.  So the change of variables of a component concerns
 component alone.
 
 The integral of a component is the one of the Core, in the coordinates of the stages
-(`MinimiserConstants.IsStageNumbers.componentIntegral`), on the Haar block of the data of the stages
-of `exists_haarBlock_stageFineBonds_historyDensity`; it is a change of variables
+(`MinimiserConstants.IsStageNumbers.componentIntegral`), on a Haar block of the data of the stages
+whose rests are bounded on the support of the integrand
+(`exists_haarBlock_isRestFiniteOn_historyDensity`), with the parameters cut off to these rests (the
+Core's balls of the outer variables).  It is a change of variables
 (`IsStageNumbers.isChangeOfVariables_componentIntegral`) onto a set which carries the integrand
 times `Π^Θ_X` (`HaarBlock.IsLocalOn.nearFields_mem_stageCarrier`), by
 `mem_image_stageChain_historyDensity`.  The other clauses are
-`isOverSlab_componentIntegral_historyDensity` and `exists_stageParamSet_historyDensity` (`sorry`,
-debts).  Tentative: the clause `mass_ne_zero` of
-`IsConstruction` is not stated in the Core (`Core/ComponentIntegral.lean`, implementation
-notes). -/
+`isOverSlab_componentIntegral_historyDensity`, `exists_mass_le_componentIntegral_historyDensity` and
+`mass_ne_zero_componentIntegral_historyDensity` (`sorry`, debts).  Tentative: the clause
+`mass_ne_zero` of `IsConstruction` is not stated in the Core (`Core/ComponentIntegral.lean`,
+implementation notes). -/
 theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
@@ -346,20 +420,27 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
   -- Component by component: the integral in the coordinates of the stages, on a Haar block of the
   -- data of the stages in local form on the layers which meet the component.
   refine DensityTerm.ComponentForm.HasROperationData.of_forall_exists fun X hS hXo ↦ ?_
-  obtain ⟨B, hB⟩ := S.exists_haarBlock_stageFineBonds_historyDensity 𝔇 β x hn i X hS
+  obtain ⟨B, hB, R', hR'm, hR'fin, hR'sup⟩ :=
+    S.exists_haarBlock_isRestFiniteOn_historyDensity 𝔇 β x hn i X hS
   have hℓ := (Density.isSpaced_label_stepOpt (S.isSpaced_label_historyDensity 𝔇 β x n _) _
     i).isolatedRelics
   have hs := 𝔇.stateLocal_freshForm _ hn (historyCoeff β x n) i
   have hcl := 𝔇.componentLocal_freshForm (S.componentLocal_historyForm 𝔇 β x n _) hn
     (historyCoeff β x n) i
-  obtain ⟨R, hRm, hRmem, hmass, hne⟩ := S.exists_stageParamSet_historyDensity 𝔇 β x hR hop hx
-    hreg hn hnum i X hS hXo B hB hc hN hℓ (Classical.arbitrary _) 1
-  refine ⟨hN.componentIntegral hc B hXo hℓ 𝔇.hL (Classical.arbitrary _) 1 hRm,
-    ⟨⟨_, hN.isChangeOfVariables_componentIntegral hc B hXo hℓ 𝔇.hL _ 1 hRm,
-      fun y hy Rb hRb ↦ hB.nearFields_mem_stageCarrier hXo _ 1 R hs hcl (hRmem y hy Rb hRb)
+  -- The parameters are cut off to the rests of the support of the integrand.
+  refine ⟨hN.componentIntegral hc B hXo hℓ 𝔇.hL (Classical.arbitrary _) 1
+      (MeasurableSet.univ.prod hR'm),
+    ⟨⟨_, hN.isChangeOfVariables_componentIntegral hc B hXo hℓ 𝔇.hL _ 1
+        (MeasurableSet.univ.prod hR'm),
+      fun y hy Rb hRb ↦ hB.nearFields_mem_stageCarrier hXo _ 1 _ hs hcl
+        ⟨Set.mem_univ _, hR'sup y hy⟩
         (S.mem_image_stageChain_historyDensity 𝔇 β x hR hop hx hreg hn hnum i X hS hXo hy hRb)⟩,
       S.isOverSlab_componentIntegral_historyDensity 𝔇 β x hR hop hx hreg hn hnum i X hS hXo B hB
-        hc hN hℓ _ 1 hRm, hmass, hne⟩⟩
+        hc hN hℓ _ 1 (MeasurableSet.univ.prod hR'm),
+      S.exists_mass_le_componentIntegral_historyDensity 𝔇 β x hR hop hx hreg hn hnum i X hS hXo B
+        hB hc hN hℓ _ 1 hR'm hR'fin,
+      S.mass_ne_zero_componentIntegral_historyDensity 𝔇 β x hR hop hx hreg hn hnum i X hS hXo B
+        hB hc hN hℓ _ 1 hR'm hR'sup⟩⟩
 
 /-- **No term of the densities of a history is dropped** by the operation (Core,
 `thm:r-operation`(i); `RunData.next`, `RunData.HasROperationData`). -/

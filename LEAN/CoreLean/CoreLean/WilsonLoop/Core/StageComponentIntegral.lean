@@ -35,6 +35,8 @@ and proves that it is a change of variables.
   Haar field near `X`.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageNumbers.componentIntegral`: the integral of the
   component in the coordinates of the stages.
+* `CoreLean.WilsonLoop.DensityTerm.ComponentForm.HaarBlock.IsRestFiniteOn`: the rests of a block
+  are bounded on a set of fields.
 * `CoreLean.WilsonLoop.DensityTerm.ComponentForm.HaarBlock.stageCarrier`: the old fields near `X`
   which the integral reaches: parameters in `R`, data of the stages in the image of the chain.
 
@@ -53,12 +55,21 @@ and proves that it is a change of variables.
 
 ## Implementation notes
 
-The cut-off `R` of the parameters is ours.  The rest of the block may contain variables with an
-infinite measure (the outer variables `A'_j`), over which the Core does not integrate: they are
-fixed values of the old fields.  The structure `ComponentIntegral` integrates over all the old
-fields of `X`, so its masses are bounded only if the density vanishes for the values of the
-parameters outside a set of finite measure; `R` is such a set, containing the parameters at which
-the integrand does not vanish.
+The cut-off `R` of the parameters is the Lean form of the Core's restriction of the outer variables
+to balls.  The Core integrates over all the old fields of `X` (`thm:r-operation`(v): the field
+`B'`, the stage coordinates `B_j`, the outer variables `A'_j`, the fields of the order `h`), and so
+does `ComponentIntegral`: the rest of the block is among the coordinates.  The outer variables
+carry the Lebesgue measure on all of `LieSpace`, and the Core restricts `dA'_j` to the balls
+`g_j ‖A'(b)‖ ≤ a_8/2` (`def:step-operation`; in the Lean, the integrand vanishes outside
+`outerPreDomain`).  Here this restriction is a cut-off of the density to a measurable set `R` of
+parameters (the Haar field near `X` and the rest), given with the integral; a block whose rests of
+the support of the integrand lie in a set of finite measure (`HaarBlock.IsRestFiniteOn`) has
+such a set.
+
+The integral does not depend on `x₀` and `c₀` in `localData`: for a block in local form, the
+composite of the stages, its domain and its density read the local data only where they are the
+data of the label (`IsLocalOn.stageChain_data_eq`), and every parameter is the parameter of a field
+of the term.
 
 ## References
 
@@ -149,6 +160,25 @@ abbrev stageOtherMeasure [CompactSpace G.carrier] : Measure (ℓ.stageOtherSpace
 end Other
 
 end Label
+
+/-! ### Blocks whose rests are bounded on a set of fields -/
+
+namespace DensityTerm.ComponentForm.HaarBlock
+
+variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] {n : ℕ}
+  {t : CoreTerm C G n} {f : t.ComponentForm} {X : t.label.largeComponents} {κ : Type} [Fintype κ]
+  {bond : κ → C.toScales.Bond}
+
+/-- **The rests of a block are bounded on a set `s` of fields** (Core, `def:step-operation`,
+`thm:r-operation`(v)): the rests of the old fields of `X` at the fields of `s` lie in a measurable
+set of finite measure.  For `s` the support of the integrand of a term of the construction, it is
+the restriction of the outer variables `A'_j`, the coordinates of the rest with an infinite
+measure, to the balls `g_j ‖A'(b)‖ ≤ a_8/2`. -/
+def IsRestFiniteOn (B : f.HaarBlock X κ bond) (s : Set t.Field) : Prop :=
+  ∃ R', MeasurableSet R' ∧ B.factor.restMeasure R' < ⊤ ∧
+    ∀ y ∈ s, (B.factor.equiv ((f.split y).2 X)).2 ∈ R'
+
+end DensityTerm.ComponentForm.HaarBlock
 
 /-! ### The equivalences of the variables -/
 
@@ -345,7 +375,8 @@ variables of the level `n` other than the field on the slab and the rest of the 
 data of the stages, with the product of their measures; the old fields are those of `stagePoint`,
 the image of the composite of the stages at the local data of the parameters; the density is the
 product of the densities of the stages on the domain of the composite (`stageJacobian`), cut off to
-the parameters in `R`. -/
+the parameters in `R`, the Core's balls of the outer variables (implementation notes).  It does not
+depend on `x₀` and `c₀` for a block in local form (implementation notes). -/
 def IsStageNumbers.componentIntegral (hR : MeasurableSet R) : f.ComponentIntegral P X where
   Coord := t.label.stageOtherSpace P X 𝔫.cubeTest.hG × B.factor.Rest
   ν := (t.label.stageOtherMeasure P X 𝔫.cubeTest.hG).prod B.factor.restMeasure

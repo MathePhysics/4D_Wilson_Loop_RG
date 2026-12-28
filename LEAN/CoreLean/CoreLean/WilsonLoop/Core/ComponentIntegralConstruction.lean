@@ -18,6 +18,8 @@ operation from integrals with these properties at each component (`ROperationDat
 
 ## Main statements
 
+* `DensityTerm.ComponentForm.ROperationData.isConstruction_iff`: data of the operation have the
+  properties of the construction iff the integrals of the components have them.
 * `DensityTerm.ComponentForm.ROperationData.isConstruction_ofSmallOld`: data of the operation from
   integrals with these properties at the small and old components on which it acts have the
   properties of the construction.
@@ -68,26 +70,28 @@ structure ComponentIntegral.IsConstructionAt {X : t.label.largeComponents}
           𝔫.toHistoryTests.labelTest (t.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)) V ≠ 0 →
             K.mass W ≠ 0
 
+/-- **The properties of the construction are those of the integrals of the components**: data of
+the operation have them iff the integral of every small and old component in `S` has them. -/
+theorem ROperationData.isConstruction_iff {D : f.ROperationData P} :
+    D.IsConstruction S hL 𝔫 s ↔ ∀ X : t.label.largeComponents, X.1 ∈ S →
+      t.label.IsSmallOld P.toOperationParams X → (D.integral X).IsConstructionAt S hL 𝔫 s := by
+  refine ⟨fun h X hS hX ↦ ⟨h.exists_isChangeOfVariables X hS hX, h.isOverSlab X hS hX,
+    h.exists_mass_le X hS hX, fun ρ hρ hρS hXρ ↦ h.mass_ne_zero ρ hρ hρS X hXρ⟩, fun h ↦ ?_⟩
+  exact
+    { exists_isChangeOfVariables := fun X hS hX ↦ (h X hS hX).exists_isChangeOfVariables
+      isOverSlab := fun X hS hX ↦ (h X hS hX).isOverSlab
+      exists_mass_le := fun X hS hX ↦ (h X hS hX).exists_mass_le
+      mass_ne_zero := fun ρ hρ hρS X hXρ ↦
+        (h X (hρS (ρ.first_subset hXρ)) (hρ X (ρ.first_subset hXρ))).mass_ne_zero ρ hρ hρS hXρ }
+
 /-- **Data of the operation from integrals with the properties of the construction at the small
 and old components on which it acts have the properties of the construction.** -/
 theorem ROperationData.isConstruction_ofSmallOld
     {K : ∀ X : t.label.largeComponents,
       t.label.IsSmallOld P.toOperationParams X → f.ComponentIntegral P X}
     (hK : ∀ X hX, X.1 ∈ S → (K X hX).IsConstructionAt S hL 𝔫 s) (base : f.Fields) :
-    (ROperationData.ofSmallOld f P K base).IsConstruction S hL 𝔫 s where
-  exists_isChangeOfVariables X hS hX := by
-    rw [integral_ofSmallOld hX]
-    exact (hK X hX hS).exists_isChangeOfVariables
-  isOverSlab X hS hX := by
-    rw [integral_ofSmallOld hX]
-    exact (hK X hX hS).isOverSlab
-  exists_mass_le X hS hX := by
-    rw [integral_ofSmallOld hX]
-    exact (hK X hX hS).exists_mass_le
-  mass_ne_zero ρ hρ hρS X hX := by
-    have hT := ρ.first_subset hX
-    rw [integral_ofSmallOld (hρ X hT)]
-    exact (hK X (hρ X hT) (hρS hT)).mass_ne_zero ρ hρ hρS hX
+    (ROperationData.ofSmallOld f P K base).IsConstruction S hL 𝔫 s :=
+  isConstruction_iff.2 fun X hS hX ↦ integral_ofSmallOld hX ▸ hK X hX hS
 
 /-- **A term has integrals of the construction if each small and old component on which the
 operation acts has one.** -/

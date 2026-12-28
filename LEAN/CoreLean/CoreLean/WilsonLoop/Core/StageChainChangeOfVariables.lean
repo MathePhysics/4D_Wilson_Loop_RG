@@ -423,6 +423,7 @@ theorem IsStageNumbers.measurableSet_stageChainImage_uncurry
     MeasurableSet {q : Data G C.toScales ×
         ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + 0) |
       q.2 ∈ hX.stageChain hL 𝔫 q.1 0 '' hX.stageChainDomain hL 𝔫 q.1} :=
+  -- Instance search for `CountablySeparated` of this product times out; give it directly.
   have : MeasurableSpace.CountablySeparated (Data G C.toScales ×
       ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + 0)) :=
     MeasurableSpace.countablySeparated_of_separatesPoints
