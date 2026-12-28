@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.GridLift
 public import CoreLean.WilsonLoop.Proof.HistoryWeight
 public import CoreLean.WilsonLoop.Proof.TwoRunTerms
 
@@ -16,8 +17,7 @@ blocking of those of run A, and the blocking keeps the point counts of the share
 ## Main statements
 
 * `CubeSystem.IsShift.pointCount_succ_blockPreimage`: the points of `T^{(j+1)}` of run B in the
-  preimage of a set under the blocking are as many as the points of `T^{(j)}` of run A in the set
-  (**not yet proved**, see the implementation notes).
+  preimage of a set under the blocking are as many as the points of `T^{(j)}` of run A in the set.
 * `Label.AgreeShifted.Z_succ_of_Z_one_eq_empty`: for labels which agree at the shared scales, run B
   without large fields at the extra step, `Z^B_{j+1} = φ⁻¹ Z^A_j` at every scale `j`.
 * `Label.AgreeShifted.historyVolume_blockPreimage`, `Label.AgreeShifted.historyVolume_Z`: such
@@ -29,10 +29,9 @@ blocking of those of run A, and the blocking keeps the point counts of the share
 ## Implementation notes
 
 * The point counts of the two runs agree because the cells of `T^{(j+1)}` of run B are the lifts by
-  the blocking of the cells of `T^{(j)}` of run A, the blocking sending the centre of the lift of a
-  cell to its centre ([WL] `lem:shared-parameters`(i)).  The statement is left `sorry` here: it is a
-  corollary of the general theory of the lifts of grids by the blocking, which is built separately
-  and is not yet part of this library.
+  the blocking of the cells of `T^{(j)}` of run A (`CubeSystem.IsShift.isLift_cells`), the blocking
+  sending the centre of the lift of a cell to its centre (`CubeGrid.IsLift.pointsIn_blockPreimage`,
+  [WL] `lem:shared-parameters`(i)).
 
 ## References
 
@@ -61,14 +60,16 @@ variable {C C' : CubeSystem}
 `eq:history-quantities`): the points of `T^{(j+1)}` of run B in the preimage `φ⁻¹ Y` of a set
 under the blocking are as many as the points of `T^{(j)}` of run A in `Y`.  The cells of
 `T^{(j+1)}` of run B are the lifts of the cells of `T^{(j)}` of run A, as many, and the blocking
-sends the centre of the lift of a cell to the centre of the cell (`L^{j+1} u ↦ L^j u`, with no
-wrapping since `L^{j+1} u < L · size`); above the last scale both counts vanish.
-
-Not yet proved: it is a corollary of the theory of the lifts of the grids of two runs. -/
+sends the centre of the lift of a cell to the centre of the cell (`L^{j+1} u ↦ L^j u`;
+`CubeGrid.IsLift.card_pointsIn_blockPreimage`); above the last scale both counts vanish. -/
 theorem IsShift.pointCount_succ_blockPreimage (hC : C.IsShift C') (j : ℕ)
     (Y : Finset (Site C.size)) :
     C'.pointCount (j + 1) (blockPreimage C.L C'.size Y) = C.pointCount j Y := by
-  sorry
+  by_cases hj : j ≤ C.k
+  · have hj' : j + 1 ≤ C'.k := by rw [hC.k_eq]; omega
+    rw [Scales.pointCount_of_le hj', Scales.pointCount_of_le hj]
+    exact (hC.isLift_cells hj hj').card_pointsIn_blockPreimage Y
+  · rw [Scales.pointCount, Scales.pointCount, dif_neg hj, dif_neg (by rw [hC.k_eq]; omega)]
 
 end CubeSystem
 
