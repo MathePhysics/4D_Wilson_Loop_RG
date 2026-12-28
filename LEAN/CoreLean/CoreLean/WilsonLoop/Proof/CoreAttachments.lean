@@ -911,6 +911,12 @@ theorem coreAttachments : True := by
   -- lem:two-averages), and the case of the trivial field
   have _ := @MinimiserConstants.exists_bondDeviation_outerData_le
   have _ := @Label.AreSmallOld.isRealBodyChain_one
+  -- for b_out: the decay of the three fields of the chain away from the treated components, and
+  -- its form for the sources of the chain (the proof of lem:kept-anchors(i))
+  have _ := @Label.AreSmallOld.unitDecaysFrom_firstField
+  have _ := @Label.AreSmallOld.unitDecaysFrom_secondField
+  have _ := @Label.AreSmallOld.unitDecaysFrom_thirdField
+  have _ := @LocalisedSetting.UnitDecaysFrom.exp_mul_le
   -- the averages and the minimiser in the axial gauge at unitary data (def:average,
   -- thm:background-field)
   have _ := @Scales.IsAverageDefined.mem_unitaryGroup

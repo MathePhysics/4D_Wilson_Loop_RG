@@ -629,8 +629,9 @@ are at the distance `M a_n` of these bonds only (issue #339).  The bound of `b_o
 of the changes of the averages at the outer bonds by the links of the chain
 (`MinimiserConstants.exists_bondDeviation_outerData_le`), and for these changes the decay
 `N(𝐇_i; z) ≤ K_𝐇 e^{-½δ₅ d(z,𝒵)}` of the fields of the chain away from the treated components,
-from the proof of `lem:kept-anchors`(i).  With them the rate of `ω'_T` in `M R_n` is
-`min(⅛δ₂, ½δ₅)`, where the Core has `⅛δ₂`.
+from the proof of `lem:kept-anchors`(i) (`Label.AreSmallOld.unitDecaysFrom_firstField`,
+`unitDecaysFrom_secondField`, `unitDecaysFrom_thirdField`).  With them the rate of `ω'_T` in
+`M R_n` is `min(⅛δ₂, ½δ₅)`, where the Core has `⅛δ₂`.
 
 The threshold of `lem:two-minimisers`(ii) on `b_out` is in `IsWilsonTailNumbers`, which is taken at
 the number `b_out`.  So a proof which uses the bounds of the other terms of the Wilson tail, at the
