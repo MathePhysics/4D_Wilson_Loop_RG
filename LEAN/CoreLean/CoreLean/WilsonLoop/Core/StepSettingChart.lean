@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.LayerDecay
 public import CoreLean.WilsonLoop.Core.LocalisationGrid
 public import CoreLean.WilsonLoop.Core.LocalisationFamilies
 public import CoreLean.WilsonLoop.Core.StepSettingWalks
@@ -90,14 +91,10 @@ theorem StepLocalisationGrid.exp_neg_separation_le {S : Scales} {e : ℕ} {he : 
     Real.exp (-(1 / 2 * δ * ((g.T.R * g.T.L ^ g.T.mM : ℕ) : ℝ))) ≤
       Real.exp (-(27 / 2 * δ * ((S.L ^ e : ℕ) : ℝ))) := by
   subst hg
-  have h : (27 : ℝ) * ((S.L ^ e : ℕ) : ℝ) ≤
-      (((StepLocalisationGrid.ofDomainSeq D hn hw hp).T.R * S.L ^ w : ℕ) : ℝ) := by
-    rw [StepLocalisationGrid.ofDomainSeq_separation]
-    exact_mod_cast Nat.mul_le_mul_right _ hR
-  refine Real.exp_le_exp.2 (neg_le_neg ?_)
-  change 27 / 2 * δ * ((S.L ^ e : ℕ) : ℝ) ≤
-    1 / 2 * δ * (((StepLocalisationGrid.ofDomainSeq D hn hw hp).T.R * S.L ^ w : ℕ) : ℝ)
-  nlinarith
+  change Real.exp (-(1 / 2 * δ *
+    (((StepLocalisationGrid.ofDomainSeq D hn hw hp).T.R * S.L ^ w : ℕ) : ℝ))) ≤ _
+  rw [StepLocalisationGrid.ofDomainSeq_separation]
+  exact exp_neg_half_mul_cast_mul_le hδ hR _
 
 section StepSetting
 
@@ -160,15 +157,16 @@ variable [CompactSpace G.carrier] in
 /-- **The chart of the field with parameters in the setting of a step, with its numbers** (Core
 `def:block-size`, `lem:background-admissible`, `eq:background-admissible`,
 `prop:parameter-field`(i)): for a connected `G` and an odd `L ≥ 28` there are constants `W` of the
-walks which supply the families, and for each `κ₁` a block size `M_*(κ₁) ≥ L` (the larger of `L`
-and the `M_*(κ₁)` of `def:block-size` for the data of `W`), with the following property.  For
-every `B₃`, every `κ₁ ≥ 1` and every block size `M = L^e ≥ M_*(κ₁)` there is `ε₀ > 0` such that in
-the setting of a step of the order `n < k`, for any logarithm radius `r_G` and numbers
-`a^v_0, a^v_1`, with `M_c = M_*(κ₁)` and `ε₁ ≤ ε₀`, for every transport rule `𝔱` and every
-selection `E` of bonds of `T^{(n)}`, the chart of `Supplies.exists_localisationChart` exists at the
-background `U_{n+1}` of the step.  The radius of the second entry is
-`γ = min(γ₀, c₁₂ e^{-112κ₁})`, and `ε₀` makes `max(B₃, 0) ε₁` at most the threshold `c` of
-`lem:background-admissible` and `L³ max(B₃, 0) ε₁ < γ` (`eq:background-admissible`). -/
+walks which supply the families, and for each `κ₁` a block size `M_*(κ₁) ≥ L` (the larger of `L` and
+the `M_*(κ₁)` of `def:block-size` for the data of `W` with `M_c = 1`, so `M ≥ L²` in place of `M ≥
+L²M_c`), with the following property.  For every `B₃`, every `κ₁ ≥ 1` and every block size `M = L^e
+≥ M_*(κ₁)` there is `ε₀ > 0` such that in the setting of a step of the order `n < k`, for any
+logarithm radius `r_G` and numbers `a^v_0, a^v_1`, with `M_c = M_*(κ₁)` and `ε₁ ≤ ε₀`, for every
+transport rule `𝔱` and every selection `E` of bonds of `T^{(n)}`, the chart of
+`Supplies.exists_localisationChart` exists at the background `U_{n+1}` of the step.  The radius of
+the second entry is `γ = min(γ₀, c₁₂ e^{-112κ₁})`, and `ε₀` makes `max(B₃, 0) ε₁` at most the
+threshold `c` of `lem:background-admissible` and `L³ max(B₃, 0) ε₁ < γ`
+(`eq:background-admissible`). -/
 theorem LocalisationWalkConstants.exists_supplies_and_localisationChart [ConnectedSpace G.carrier]
     (hG : G.LieInput) (hL : 28 ≤ L) (hodd : Odd L) :
     ∃ W : LocalisationWalkConstants L, W.Supplies hG ∧ ∃ Mstar : ℝ → ℕ, (∀ κ₁, L ≤ Mstar κ₁) ∧

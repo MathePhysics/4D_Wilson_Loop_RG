@@ -14,7 +14,8 @@ estimate of Cauchy and the number `L^{4(n-j)}` of the cubes of `π_j` in a cube 
 
 * `PairFieldBounds.toFieldBounds`: the three bounds as `FieldBounds`.
 * `layerOmega`, `layerOmega_eq_walkSeq`, `layerOmega_le`: the factor `ω_M` of the decay from
-  layer to layer, with the separation product `R M` of the step.
+  layer to layer, with the separation product `R M` of the step;
+  `layerOmega_le_of_isBlockSize`: `L³ω_M ≤ 1` and `L⁴ω_M ≤ ½` from `def:block-size`.
 * `rangedField_pairBounds`: `lem:step-field-pairs` for the form `𝓗°(s)` with the centre `X`.
 * `FormFam`: a function of the forms which is holomorphic and bounded at the forms with small numbers.
 * `LayerSetting`, `layerPot`, `LayerSetting.sum_layerPot`, `LayerSetting.norm_layerPot_le`: the corollary.
@@ -109,12 +110,25 @@ theorem layerOmega_eq_walkSeq (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S
 /-- **`ω_M` is at most `e^{-(27/2)δ₅M}`** for a separation `R ≥ 27` (Core
 `eq:parameter-step-field`, `def:step-setting`). -/
 theorem layerOmega_le (S : SeqDom) (F : WalkNums) (hδ : 0 ≤ F.δ) (hR : 27 ≤ S.R) :
-    layerOmega S F ≤ Real.exp (-(27 / 2 * (F.δ / 4 / 2) * ((S.L ^ S.mM : ℕ) : ℝ))) := by
-  refine Real.exp_le_exp.2 (neg_le_neg ?_)
-  have h : (27 : ℝ) * ((S.L ^ S.mM : ℕ) : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
-    exact_mod_cast Nat.mul_le_mul_right _ hR
-  have hδ' : 0 ≤ F.δ / 4 / 2 := by positivity
-  nlinarith
+    layerOmega S F ≤ Real.exp (-(27 / 2 * (F.δ / 4 / 2) * ((S.L ^ S.mM : ℕ) : ℝ))) :=
+  exp_neg_half_mul_cast_mul_le (by positivity) hR _
+
+/-- **`L³ω_M ≤ 1` and `L⁴ω_M ≤ ½` from `def:block-size`** (Core l. 11650, the hypotheses of
+`lem:step-field-pairs` and `prop:weighted-potentials`): for a block size `M = L^{m_M}` of
+`def:block-size` whose rate `δ_M` is at most `δ₅ = (δ/4)/2`, and a separation `R ≥ 27`, the layer
+factor satisfies both bounds (`layerOmega_le`, `BlockSizeData.pow_three_mul_exp_neg_le`,
+`BlockSizeData.pow_four_mul_exp_neg_le`). -/
+theorem layerOmega_le_of_isBlockSize (S : SeqDom) (F : WalkNums)
+    (B : RetainedSmallField.BlockSizeData) (hBL : B.L = S.L) {κ₁ : ℝ}
+    (hM : B.IsBlockSize κ₁ (S.L ^ S.mM)) (hδ : B.rates.δM ≤ F.δ / 4 / 2) (hR : 27 ≤ S.R) :
+    (S.L : ℝ) ^ 3 * layerOmega S F ≤ 1 ∧ (S.L : ℝ) ^ 4 * layerOmega S F ≤ 1 / 2 := by
+  have hδ0 : 0 ≤ F.δ := by linarith only [B.rates.δM_pos, hδ]
+  have hω := layerOmega_le S F hδ0 hR
+  have h3 := B.pow_three_mul_exp_neg_le hM hδ
+  have h4 := B.pow_four_mul_exp_neg_le hM hδ
+  rw [hBL] at h3 h4
+  exact ⟨(mul_le_mul_of_nonneg_left hω (by positivity)).trans h3,
+    (mul_le_mul_of_nonneg_left hω (by positivity)).trans h4⟩
 
 variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {U' : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC))}
@@ -160,7 +174,7 @@ theorem rangedField_pairBounds {X₀ Z₀ : Finset (scaleGrid S n).Idx} (h : Fie
     unfold FieldNums.η₀; positivity
   rw [layerOmega_eq_walkSeq S n mw hmw' hC F] at hLω ⊢
   have hF := (step_field_pairs hG (O.pf _) hnum.C₁₉_nonneg hL (div_pos hnum.δ_pos (by norm_num))
-    hnum.r1 hnum.c1 hnum.β_nonneg hβ1 hLω (gT Z₀) h.gcells_subset U'
+    hnum.r1 hnum.c1 hnum.β_nonneg hβ1 le_rfl hLω (gT Z₀) h.gcells_subset U'
     (fun c => p (Function.invFun (gctr S n) c.1)) v h.lie h.skew hadm
     (fun c => hp _) _ (fun c => rowsProj_mem hG _ _) (h.small Z₀ subset_rfl)
     (rowsQ_support S n mw hmw' hC hj hnum.RM hnum.RMT hG O.σ.cset O.σ.bset (fun c hc => (O.σ_c c).1 hc)

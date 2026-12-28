@@ -1220,6 +1220,7 @@ public import CoreLean.WilsonLoop.Core.LayerBondTransport
 public import CoreLean.WilsonLoop.Core.LayerBoundsOn
 public import CoreLean.WilsonLoop.Core.LayerCongr
 public import CoreLean.WilsonLoop.Core.LayerCubes
+public import CoreLean.WilsonLoop.Core.LayerDecay
 public import CoreLean.WilsonLoop.Core.LayerDistance
 public import CoreLean.WilsonLoop.Core.LayerForest
 public import CoreLean.WilsonLoop.Core.LayerGain

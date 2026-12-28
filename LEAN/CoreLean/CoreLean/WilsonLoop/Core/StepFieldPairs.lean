@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BlockGradAtGaugeField
+public import CoreLean.WilsonLoop.Core.LayerDecay
 public import CoreLean.WilsonLoop.Core.StepFieldBlock
 
 /-!
@@ -384,11 +385,12 @@ field `U` and `a_j ‖A'‖, a_j² ‖∇_U A'‖ ≤ α`, `6L³α ≤ 1`, in th
 field `𝓗° = 𝓗_n(s; 𝔟) - 𝓗_n(s; 0)` satisfies the bounds `eq:step-field-pairs` in the unit `a_n`
 with the factor `(L³ω)^{max{0, n-i-1}}`, and with the further factor `e^{-δ₅D₀/2}`, `δ₅ = θ/2`, if
 the weighted distances `d(y)` of the points of these blocks from the bonds of `𝔟` are at least
-`D₀ + R L^{m_M} max{0, n-j-1}`.  Here `ω = exp(-½ δ₅ R L^{m_M})` with the separation product
-`R L^{m_M}` of the sequence (`yNorm_paramField_sub_le`): on the walk sequence of a step it is the
-product `R M` of the step, `27 M` on the steps of a label, and `ω` is then the source's
-`ω_M = e^{-(27/2)δ₅M}`.  For `i = n`, `n` the last order of the sequence, the first factor is one
-and the condition on the scales holds at every site. -/
+`D₀ + ρ max{0, n-j-1}`.  Here `ω = e^{-½ δ₅ ρ}` for a rate `ρ` of at most the separation product
+`R L^{m_M}` of the sequence with `L³ω ≤ 1`.  With `ρ = 27 L^{m_M}` (`twentySeven_mul_le_cast_mul`,
+for `R ≥ 27`) this is the source's statement, `ω = ω_M = e^{-(27/2)δ₅M}`, margin `27 M`; with
+`ρ = R L^{m_M}`, the product `R M` of the step on its walk sequence, the bounds are the strongest
+that `yNorm_paramField_sub_le` gives.  For `i = n`, `n` the last order of the sequence, the first
+factor is one and the condition on the scales holds at every site. -/
 theorem step_field_pairs {G : GaugeGroup N} (hG : G.LieInput) {m n : ℕ} {Yc : Set Torus}
     {κp β B δ θ ccube cE γ : ℝ} {RX : ℕ} {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad S N → (SequenceIndex.LBond S → Mat) →L[ℂ] F1} {ω0 : I0 → RWalk hD RW}
@@ -397,8 +399,9 @@ theorem step_field_pairs {G : GaugeGroup N} (hG : G.LieInput) {m n : ℕ} {Yc : 
     (hPF : PFConclusions hG m n Yc κp β B δ θ ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅)
     (hC : 0 ≤ C₁₉) (hL : 11 ≤ S.L) (hθ : 0 < θ)
     (hr : S.toContSeq.r1 (1 / 2) (θ / 2) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
-    (hc1 : 0 ≤ S.toContSeq.c1 (1 / 2) (θ / 2)) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1)
-    (hLω : (S.L : ℝ) ^ 3 * Real.exp (-(1 / 2 * (θ / 2) * ((S.R * S.L ^ S.mM : ℕ) : ℝ))) ≤ 1)
+    (hc1 : 0 ≤ S.toContSeq.c1 (1 / 2) (θ / 2)) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) {ρ : ℝ}
+    (hρ : ρ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+    (hLω : (S.L : ℝ) ^ 3 * Real.exp (-(1 / 2 * (θ / 2) * ρ)) ≤ 1)
     (σ : Finset Torus) (hσ : (σ : Set Torus) ⊆ paramCubes (S := S) m n Yc)
     (U₀ : Config N (SequenceAverages.N0 S)) (t : σ → ℂ) (v : Q4) (hv : LieCQuad G v)
     (hanti : ∀ μ ν x, v.2.1 μ ν x = -v.2.1 ν μ x)
@@ -419,14 +422,13 @@ theorem step_field_pairs {G : GaugeGroup N} (hG : G.LieInput) {m n : ℕ} {Yc : 
     (hA2 : ∀ μ κ y, y ∈ X → y + unit _ κ ∈ X → y + unit _ μ ∈ X → y + unit _ κ + unit _ μ ∈ X →
       vectorBlockSpacing S y ^ 2 * ‖Dfw (PairConcrete.aC S) U κ (A' μ) y‖ ≤ α) :
     let η₀ := 20 * C₁₉ * S.toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κp) * Bb
-    let ω := Real.exp (-(1 / 2 * (θ / 2) * ((S.R * S.L ^ S.mM : ℕ) : ℝ)))
+    let ω := Real.exp (-(1 / 2 * (θ / 2) * ρ))
     let H : Forms := (paramField hG m n Yc σ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ t)
         (Quad.move U₀ v) 𝔟).val -
       (paramField hG m n Yc σ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ t) (Quad.move U₀ v) 0).val
     PairFieldBounds U β (η₀ * (S.L ^ 3 * ω) ^ (n - i - 1)) X n H ∧
       ∀ D₀ : ℝ, 0 ≤ D₀ → (∀ x ∈ X, ∀ c, 𝔟 c ≠ 0 →
-        D₀ + ((S.R * S.L ^ S.mM : ℕ) : ℝ) * ((n - S.toDomSeq.sc x - 1 : ℕ) : ℝ) ≤
-          dB S (layerInitialCenter c.val) (blkPt x)) →
+        D₀ + ρ * ((n - S.toDomSeq.sc x - 1 : ℕ) : ℝ) ≤ dB S (layerInitialCenter c.val) (blkPt x)) →
         PairFieldBounds U β (η₀ * Real.exp (-(1 / 2 * (θ / 2) * D₀)) *
           (S.L ^ 3 * ω) ^ (n - i - 1)) X n H := by
   intro η₀ ω H
@@ -441,7 +443,10 @@ theorem step_field_pairs {G : GaugeGroup N} (hG : G.LieInput) {m n : ℕ} {Yc : 
   · have h1 := yNorm_paramField_sub_le hG hPF hC (by omega) hθ hr σ hσ U₀ t v hv hanti hadm ht 𝔟
       h𝔟l h𝔟s hlayer hBb0 hBb (blkPt x)
     rw [sc_bcB] at h1
-    exact h1
+    refine h1.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (Real.exp_pos _).le
+      (Real.exp_le_exp.2 ?_) _) (by positivity))
+    have := mul_le_mul_of_nonneg_left hρ (by positivity : 0 ≤ 1 / 2 * (θ / 2))
+    linarith only [this]
   · obtain ⟨-, -, -, -, hdecay, -, -⟩ := hPF σ hσ U₀ t v hv hanti hadm ht
     have hd := hdecay 𝔟 0 h𝔟l (fun _ ↦ (G.lieCSubmodule hG).zero_mem) h𝔟s (by
       simpa using (mul_nonneg (Real.exp_pos _).le
@@ -454,8 +459,7 @@ theorem step_field_pairs {G : GaugeGroup N} (hG : G.LieInput) {m n : ℕ} {Yc : 
       (fun c hc ↦ (hlayer c (Finset.mem_filter.1 hc).2).1) hBb0
       (fun c ↦ by rw [Pi.zero_apply, sub_zero]; exact hBb c) (blkPt x)
       (fun c hc ↦ hdist x hx c (Finset.mem_filter.1 hc).2)
-    have hexp : Real.exp (-(θ / 2 / 2 * (D₀ + ((S.R * S.L ^ S.mM : ℕ) : ℝ) *
-        ((n - S.toDomSeq.sc x - 1 : ℕ) : ℝ)))) =
+    have hexp : Real.exp (-(θ / 2 / 2 * (D₀ + ρ * ((n - S.toDomSeq.sc x - 1 : ℕ) : ℝ)))) =
         Real.exp (-(1 / 2 * (θ / 2) * D₀)) * ω ^ (n - S.toDomSeq.sc x - 1) := by
       rw [← Real.exp_nat_mul, ← Real.exp_add]; congr 1; ring
     rw [hexp] at hsum

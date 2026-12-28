@@ -255,7 +255,7 @@ theorem rangedField_pairBounds_far {X₀ Z₀ : Finset (scaleGrid S n).Idx} {V :
     rwa [hscb] at hge
   rw [layerOmega_eq_walkSeq S n mw hmw' hC F] at hLω ⊢
   have hF := (step_field_pairs hG (O.pf _) hnum.C₁₉_nonneg hL (div_pos hnum.δ_pos (by norm_num))
-    hnum.r1 hnum.c1 hnum.β_nonneg hβ1 hLω (gT Z₀) h.gcells_subset U'
+    hnum.r1 hnum.c1 hnum.β_nonneg hβ1 le_rfl hLω (gT Z₀) h.gcells_subset U'
     (fun c => p (Function.invFun (gctr S n) c.1)) v h.lie h.skew hadm
     (fun c => hp _) _ (fun c => rowsProj_mem hG _ _) (h.small Z₀ subset_rfl)
     (rowsQ_support S n mw hmw' hC hj hnum.RM hnum.RMT hG O.σ.cset O.σ.bset (fun c hc => (O.σ_c c).1 hc)
