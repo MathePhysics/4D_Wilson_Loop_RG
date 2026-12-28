@@ -423,10 +423,11 @@ theorem componentAttachments : True := by
   -- the centres of its hypotheses exist
   have _ := @HasSupportMovedMinimiser.exists_isWilsonCentreAt
   have _ := @Label.AreSmallOld.IsWilsonCentreAt.exists_isWilsonPartCentreAt
-  -- lem:wilson-tail-complex, for prop:component-integral-complex
-  have _ := @HasSupportMovedMinimiser.exists_norm_wilsonTail_sub_le
-  -- its right side tends to zero with the coupling
-  have _ := @AdmissibleConstants.exists_wilsonTailComplexBound_le
+  -- lem:wilson-tail-complex and its limit along the runs, for prop:component-integral-complex
+  have _ := @MinimiserConstants.BoxConstants.HasWilsonTailCentreRuns.exists_hasWilsonTailComplexRuns
+  have _ := @ParameterConstants.TubeSetting.abs_sub_inv_sq_coupling_le
+  have _ := @Label.RChoice.IsWilsonTailComplexTerm.exists_hasWilsonTailAtComplexPairs_bodyDomain
+  have _ := @Label.AreSmallOld.HasWilsonTailAtComplexPairs.norm_wilsonTail_sub_le
   -- its first pair can be the real pair over the base, for the comparison in
   -- prop:component-integral-complex
   have _ := @Label.AreSmallOld.isWilsonPairOver_ofConfig_zero

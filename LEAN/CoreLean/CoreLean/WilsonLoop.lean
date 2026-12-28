@@ -3700,6 +3700,7 @@ public import CoreLean.WilsonLoop.Proof.WilsonConfigurationNumbers
 public import CoreLean.WilsonLoop.Proof.WilsonPartRuns
 public import CoreLean.WilsonLoop.Proof.WilsonReflection
 public import CoreLean.WilsonLoop.Proof.WilsonTailCentreRuns
+public import CoreLean.WilsonLoop.Proof.WilsonTailComplexRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailPairRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailRuns
 public import CoreLean.WilsonLoop.RGConstruction
