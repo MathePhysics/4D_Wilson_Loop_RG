@@ -2,8 +2,6 @@ module
 
 public import CoreLean.UnitLatticeIVLandau
 
-@[expose] public section
-
 /-!
 # The Hessian under the isometries, at configurations in the stabiliser of `𝔤^c`
 
@@ -38,8 +36,10 @@ used, and each upstream statement is the case `U ∈ G^c` of the statement here.
   `isoForm_preimage_lieC_of_mem_lieCStabilizer`, `piF1_isoForm_of_mem_lieCStabilizer`: the
   transport preserves the forms with values in `𝔤^c`, onto, and commutes with the compressions.
 * `CoreLean.RetainedSmallField.SignedPerm.hessQuad_config_of_mem_lieCStabilizer`,
-  `hessBF_config_of_mem_lieCStabilizer`, `hessOp_compress_config_of_mem_lieCStabilizer`: the
-  quadratic form, the bilinear form and the compression of the Hessian are transported.
+  `hessBF_config_of_mem_lieCStabilizer`, `pair1_hessOp_config_isoForm_of_mem_lieCStabilizer`,
+  `hessOp_compress_config_of_mem_lieCStabilizer`: the quadratic form, the bilinear form, the
+  Hessian against the forms with values in `𝔤^c` and the compression of the Hessian are
+  transported.
 
 ## Implementation notes
 
@@ -57,6 +57,8 @@ preserve `𝔤^c` for the transport to preserve the forms with values in `𝔤^c
 * Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `def:hessian`, `eq:action-expansion`,
   `def:grid-maps`(iii), the proof of `lem:permuted-grid-maps`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 
@@ -281,12 +283,29 @@ theorem hessBF_config_of_mem_lieCStabilizer {n : ℕ} [NeZero n] {a : ℂ} (ha :
     (P.isoForm_lieC_of_mem_lieCStabilizer hG t U hU)
     (P.hessQuad_config_of_mem_lieCStabilizer hG ha t U hU) hB hC
 
+/-- **The Hessian is transported against the forms with values in `𝔤^c`** (Core `def:hessian`,
+`def:grid-maps`(iii), the proof of `lem:permuted-grid-maps`): `⟨C, Δ(rU) r_*B⟩ = ⟨C, r_* Δ(U) B⟩`
+for `B`, `C` with values in `𝔤^c`, at a configuration with values in the stabiliser of `𝔤^c`.
+The form `C` is a transport `r_*C₀` (`isoForm_preimage_lieC_of_mem_lieCStabilizer`), and both
+sides are `⟨C₀, Δ(U) B⟩` (`hessBF_config_of_mem_lieCStabilizer`, `pairForm1_isoForm`). -/
+theorem pair1_hessOp_config_isoForm_of_mem_lieCStabilizer {n : ℕ} [NeZero n] {a : ℂ} (ha : a ≠ 0)
+    (t : Site n) (U : Config N n) (hU : ∀ μ x, U μ x ∈ G.lieCStabilizer) {B C : Form1 N n}
+    (hB : ∀ μ x, B μ x ∈ G.lieC) (hC : ∀ μ x, C μ x ∈ G.lieC) :
+    pair1 a C (hessOp a hG (P.config t U) (RetainedUnit.isoForm P t U B)) =
+      pair1 a C (RetainedUnit.isoForm P t U (hessOp a hG U B)) := by
+  obtain ⟨C₀, rfl, hC₀⟩ := P.isoForm_preimage_lieC_of_mem_lieCStabilizer hG t U hU C hC
+  have e1 : pair1 a (RetainedUnit.isoForm P t U C₀)
+      (RetainedUnit.isoForm P t U (hessOp a hG U B)) = pair1 a C₀ (hessOp a hG U B) := by
+    rw [← ConcretePairing.pairForm1_apply, ← ConcretePairing.pairForm1_apply, P.pairForm1_isoForm]
+  have e2 := P.hessBF_config_of_mem_lieCStabilizer hG ha t U hU B C₀ hB hC₀
+  unfold hessBF at e2
+  rw [e2, e1]
+
 /-- **The compressed Hessian is transported** (Core `def:hessian`, `def:grid-maps`(iii), the proof
 of `lem:permuted-grid-maps`): `π_D Δ(rU) r_*B = r_* π_D Δ(U) B` for `B` with values in `𝔤^c`, when
 `Ω_D` is preserved, at a configuration with values in the stabiliser of `𝔤^c`.  The difference
-`Δ(rU) r_*B - r_* Δ(U) B` is orthogonal to every form with values in `𝔤^c`, each being a transport
-(`isoForm_preimage_lieC_of_mem_lieCStabilizer`, `hessBF_config_of_mem_lieCStabilizer`,
-`pairForm1_isoForm`), so that its compression vanishes
+`Δ(rU) r_*B - r_* Δ(U) B` is orthogonal to every form with values in `𝔤^c`
+(`pair1_hessOp_config_isoForm_of_mem_lieCStabilizer`), so that its compression vanishes
 (`piF1_eq_zero_of_forall_pair1_eq_zero`).  Upstream's `hessOp_compress_config` is the case of the
 values in `G^c`. -/
 theorem hessOp_compress_config_of_mem_lieCStabilizer {n : ℕ} [NeZero n] {a : ℂ} (ha : a ≠ 0)
@@ -295,14 +314,9 @@ theorem hessOp_compress_config_of_mem_lieCStabilizer {n : ℕ} [NeZero n] {a : �
     SequenceOperators.piF1 hG D (hessOp a hG (P.config t U) (RetainedUnit.isoForm P t U B)) =
       RetainedUnit.isoForm P t U (SequenceOperators.piF1 hG D (hessOp a hG U B)) := by
   rw [← P.piF1_isoForm_of_mem_lieCStabilizer hG t U hU D hD, ← sub_eq_zero, ← map_sub]
-  refine piF1_eq_zero_of_forall_pair1_eq_zero hG ha (fun C' hC' => ?_) D
-  obtain ⟨C, rfl, hC⟩ := P.isoForm_preimage_lieC_of_mem_lieCStabilizer hG t U hU C' hC'
-  have e1 : pair1 a (RetainedUnit.isoForm P t U C) (RetainedUnit.isoForm P t U (hessOp a hG U B)) =
-      pair1 a C (hessOp a hG U B) := by
-    rw [← ConcretePairing.pairForm1_apply, ← ConcretePairing.pairForm1_apply, P.pairForm1_isoForm]
-  have e2 := P.hessBF_config_of_mem_lieCStabilizer hG ha t U hU B C hB hC
-  unfold hessBF at e2
-  rw [CoreLean.pair1_sub_right, e2, e1, sub_self]
+  refine piF1_eq_zero_of_forall_pair1_eq_zero hG ha (fun C hC => ?_) D
+  rw [pair1_sub_right, P.pair1_hessOp_config_isoForm_of_mem_lieCStabilizer hG ha t U hU hB hC,
+    sub_self]
 
 end RetainedSmallField.SignedPerm
 

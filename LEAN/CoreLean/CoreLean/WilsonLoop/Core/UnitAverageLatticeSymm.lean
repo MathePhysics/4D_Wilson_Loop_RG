@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.BlockAverageContinuousAt
 public import CoreLean.WilsonLoop.Core.FormPullbackEquiv
 public import CoreLean.WilsonLoop.Core.UnitAverage
 
-@[expose] public section
-
 /-!
 # The left side of `eq:unit-average` and the symmetries of the lattice
 
@@ -22,7 +20,10 @@ differentiation at `0`.
 
 * `CoreLean.WilsonLoop.smul_LogM_val_mul_inv_eq_orientedForm`: the logarithm of the relative
   configuration on the oriented bonds is an oriented form.
-* `CoreLean.WilsonLoop.unitAvgLog_pullback`: `F(kV; k^*_V B) = h^*_{M V} F(V; B)` near `B = 0`.
+* `CoreLean.WilsonLoop.unitAvgLog_pullback`: `F(kV; k^*_V B) = h^*_{M V} F(V; B)` near `B = 0`
+  (`LatticeSymm.IsUnitAvgLogCovariant`).
+* `CoreLean.WilsonLoop.unitAvgLog_pullback_translation`: for the translations, at every
+  configuration and every `B`.
 
 ## Implementation notes
 
@@ -41,6 +42,8 @@ the configuration `W = e^{iB} V` satisfies `Config.AvgLoopsRevIn`
 * Core `def:unit-average`(i), `lem:average`(i), (iv), `def:grid-maps`(iii),
   `lem:permuted-grid-maps`.
 -/
+
+@[expose] public section
 
 open Filter
 
@@ -74,6 +77,19 @@ theorem smul_LogM_val_mul_inv_eq_orientedForm {n : ℕ} (A C : Config N n)
     simp [Config.val, Ad]
   · rfl
 
+/-- **The left side of `eq:unit-average` is carried by the symmetry `h` at `V`** (Core
+`def:unit-average`(i), `lem:average`(iv)): for `B` near `0`, `F(kV; k^*_V B) = h^*_{M V} F(V; B)`,
+`k = h.scale L`, the pull-backs of the forms being taken at `V` and at its average `M(V)`.  The
+covariance of the derivatives of `F` at `0` (`unitQ_pullback`, `unitC2Bilin_pullback`,
+`unitH_pullback`) follows from it.  It holds at the gauge fields whose loops lie strictly inside the
+ball for every `h` (`unitAvgLog_pullback`), and at every configuration for the translations
+(`isUnitAvgLogCovariant_translation`). -/
+def LatticeSymm.IsUnitAvgLogCovariant {m : ℕ} (h : LatticeSymm m) (r : ℝ) (L : ℕ)
+    [NeZero (L * m)] (V : Config N (L * m)) : Prop :=
+  ∀ᶠ B in 𝓝 (0 : Form1 N (L * m)),
+    unitAvgLog r L (AverageHolo.act (h.scale L).bond V) ((h.scale L).formPullback V B) =
+      h.formPullback (V.blockAverage r L) (unitAvgLog r L V B)
+
 /-- **The left side of `eq:unit-average` is covariant under the symmetries of the block lattice**
 (Core `def:unit-average`(i), `lem:average`(iv), `lem:permuted-grid-maps` for the averages): for a
 symmetry `h` of the block lattice, acting on the unit lattice as `k = h.scale L`, and a gauge field
@@ -88,10 +104,7 @@ The source states the covariance of the operators of `def:unit-average` at the r
 statement takes the regime `Config.AvgLoopsLtIn`, as `unitQ_pullback` does. -/
 theorem unitAvgLog_pullback {m L : ℕ} [NeZero m] [NeZero (L * m)] {G : GaugeGroup N} {r : ℝ}
     (hr : G.IsLogRadius r) {V : Config N (L * m)} (hV : LatticeKappa.IsGField G V)
-    (hl : V.AvgLoopsLtIn r L) (h : LatticeSymm m) :
-    ∀ᶠ B in 𝓝 (0 : Form1 N (L * m)),
-      unitAvgLog r L (AverageHolo.act (h.scale L).bond V) ((h.scale L).formPullback V B) =
-        h.formPullback (V.blockAverage r L) (unitAvgLog r L V B) := by
+    (hl : V.AvgLoopsLtIn r L) (h : LatticeSymm m) : h.IsUnitAvgLogCovariant r L V := by
   have hW : ∀ σ w, ContinuousAt (fun B : Form1 N (L * m) ↦
       ((AverageHolo.moveC V B σ w : GLN) : Mat)) 0 := fun σ w ↦
     (AverageHolo.analyticAt_moveC_apply (U := fun _ ↦ V) (B := id) (fun _ _ ↦ analyticAt_const)
@@ -116,6 +129,30 @@ theorem unitAvgLog_pullback {m L : ℕ} [NeZero m] [NeZero (L * m)] {G : GaugeGr
     Config.blockAverage_act_scale (Config.avgLoopsRevIn_of_isGField hr hV),
     LatticeSymm.formPullback_apply_eq_orientedForm]
   exact smul_LogM_val_mul_inv_eq_orientedForm _ _ hB' _
+
+/-- **The left side of `eq:unit-average` is covariant under the translations of the block lattice
+at every configuration** (Core `def:unit-average`(i), `lem:average`(iv)): for the translation by
+`t`, acting on the unit lattice as the translation by `L t`, `F(kV; k^*_V B) = F(V; B)(· + t)` for
+every configuration `V` and every form `B`, with no condition on the loops: a translation keeps the
+orientation of every bond, so the average is carried at every configuration
+(`Config.blockAverage_act_translation`) and no logarithm of an inverse is taken. -/
+theorem unitAvgLog_pullback_translation {m L : ℕ} [NeZero m] [NeZero (L * m)] (r : ℝ)
+    (V : Config N (L * m)) (t : Site m) (B : Form1 N (L * m)) :
+    unitAvgLog r L (AverageHolo.act ((LatticeSymm.translation t).scale L).bond V)
+        (((LatticeSymm.translation t).scale L).formPullback V B) =
+      (LatticeSymm.translation t).formPullback (V.blockAverage r L) (unitAvgLog r L V B) := by
+  funext μ y
+  rw [LatticeSymm.formPullback_apply_eq_orientedForm, LatticeSymm.bond_translation,
+    orientedForm_mk_true]
+  simp only [unitAvgLog, ← LatticeSymm.act_moveC, Config.blockAverage_act_translation,
+    LatticeSymm.act_translation, StraightExtension.translate, sub_neg_eq_add]
+
+/-- **The translations carry the left side of `eq:unit-average` at every configuration**
+(`unitAvgLog_pullback_translation`). -/
+theorem isUnitAvgLogCovariant_translation {m L : ℕ} [NeZero m] [NeZero (L * m)] (r : ℝ)
+    (V : Config N (L * m)) (t : Site m) :
+    (LatticeSymm.translation t).IsUnitAvgLogCovariant r L V :=
+  Eventually.of_forall (unitAvgLog_pullback_translation r V t)
 
 end WilsonLoop
 

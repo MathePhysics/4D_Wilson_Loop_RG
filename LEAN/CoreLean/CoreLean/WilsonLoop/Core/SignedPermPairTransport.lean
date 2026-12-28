@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.LayerBondTransport
 public import CoreLean.WilsonLoop.Core.MultiscaleBridge
 public import CoreLean.WilsonLoop.Core.PairOperatorsTransport
 
-@[expose] public section
-
 /-!
 # The isometries of a sequence transport the inputs of the operators of a pair
 
@@ -14,8 +12,9 @@ Let `r : x ↦ P x + t` be an isometry of a sequence in upstream's sense (`Signe
 `d`, `d'` two pairs (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`, `def:landau-operators`) with
 `d'` at the transported configuration and current: `U' = r U`, `J' = r_* J` (`def:grid-maps`(iii)),
 for a configuration `U` with values in `G`.  The transports of the four spaces of the operators
-(upstream's `iso0`, `isoForm`, `isoB`, and the transport `lbTransport` of the functions on the
-bonds of the layers at given configurations of the scales) preserve the pairings and intertwine the
+(upstream's `iso0`, `isoForm`, `isoB`, as the linear equivalences `iso0LE`, `isoFormCLE`, `isoBLE`,
+and our transport `lbTransport` of the functions on the bonds of the layers at given configurations
+of the scales) preserve the pairings and intertwine the
 compressions, `D`, the gauge defects, the compressed Hessian and the constraint weights at `d` and
 `d'` (upstream's `SignedPerm.*_config`).  So once the averages are intertwined
 (`PairConcrete.Data.AveragesTransport`) the inputs of the operators are
@@ -24,8 +23,8 @@ compressions, `D`, the gauge defects, the compressed Hessian and the constraint 
 
 ## Main definitions
 
-* `CoreLean.RetainedSmallField.SignedPerm.iso0LE`, `isoBLE`: upstream's transports of the
-  `0`-forms and of the functions on `𝐁` as linear equivalences.
+* `CoreLean.RetainedSmallField.SignedPerm.iso0LE`, `isoBLE`: upstream's transports `iso0`, `isoB`
+  of the `0`-forms and of the functions on `𝐁` as linear equivalences.
 
 ## Main statements
 
@@ -37,8 +36,9 @@ compressions, `D`, the gauge defects, the compressed Hessian and the constraint 
   hence at one with values in `G`.
 * `CoreLean.MultiscaleAverages.isGField_Mpow_inBall`: the averages of the Core of a configuration
   with values in `G` have their values in `G`.
-* `CoreLean.RetainedSmallField.SignedPerm.dataTransport`: the inputs of the operators of the pairs
-  are intertwined once the averages are.
+* `CoreLean.RetainedSmallField.SignedPerm.dataTransport_of_maps`, `dataTransport`: the inputs of
+  the operators of the pairs are intertwined once the averages are (and the compressions and the
+  compressed Hessian, which they are at a configuration with values in `G`).
 
 ## Implementation notes
 
@@ -53,6 +53,8 @@ compressions, `D`, the gauge defects, the compressed Hessian and the constraint 
 * Core, `def:grid-maps`(iii), `lem:permuted-grid-maps`, `def:landau-operators`, the proof of
   `thm:unit-lattice`(iv)(b).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -85,7 +87,8 @@ variable (P : SignedPerm)
 
 /-! ### The transports as linear equivalences -/
 
-/-- **Upstream's transport of the `0`-forms** `λ ↦ λ ∘ r⁻¹` (`iso0`) as a linear equivalence. -/
+/-- **The transport of the `0`-forms** `λ ↦ λ ∘ r⁻¹` (upstream's `iso0`) as a linear
+equivalence. -/
 def iso0LE {n : ℕ} [NeZero n] (t : Site n) : Form0 N n ≃ₗ[ℂ] Form0 N n :=
   LinearEquiv.ofLinearMap (P.iso0L t) (P.iso0Li t) (P.iso0L_mul_inv t) (P.iso0Li_mul t)
 
@@ -96,7 +99,7 @@ theorem iso0LE_apply {n : ℕ} [NeZero n] (t : Site n) (l : Form0 N n) :
 
 variable (S : SeqDom) {J : ℕ} {t : Site (SequenceAverages.N0 S)} (hd : P.IsoData S J t)
 
-/-- **Upstream's transport of the functions on `𝐁`** `μ ↦ μ ∘ r⁻¹` (`isoB`) as a linear
+/-- **The transport of the functions on `𝐁`** `μ ↦ μ ∘ r⁻¹` (upstream's `isoB`) as a linear
 equivalence. -/
 def isoBLE : (BPt S → Mat) ≃ₗ[ℂ] (BPt S → Mat) :=
   LinearEquiv.funCongrLeft ℂ Mat (P.bpEquiv S hd).symm
@@ -153,19 +156,29 @@ theorem piF1_hessLin_isoForm_of_mem_lieCStabilizer {n : ℕ} [NeZero n] {a : ℂ
 
 /-! ### The inputs of the operators of the pairs -/
 
-/-- **An isometry of the sequence intertwines the inputs of the operators of two pairs** (Core,
-`def:grid-maps`(iii), `lem:permuted-grid-maps`, `def:landau-operators`, the proof of
+/-- **An isometry of the sequence intertwines the inputs of the operators of two pairs once it
+commutes with the compressions of the `1`-forms and of the layers and with the compressed Hessian**
+(Core, `def:grid-maps`(iii), `lem:permuted-grid-maps`, `def:landau-operators`, the proof of
 `thm:unit-lattice`(iv)(b)): let `r : x ↦ P x + t` be an isometry of `S`, and `d`, `d'` pairs
-with the configuration `U' = r U`, `U` with values in `G`, the current `J' = r_* J`, the same
-constant `𝖺` and the same domain `Ω_D`, preserved by `r`.  The transports of the `0`-forms, of the
-`1`-forms at `U`, of the functions on `𝐁` and of the functions on the bonds of the layers at
-configurations `V_j` of the scales with values in the stabiliser of `𝔤^c` intertwine the inputs
-of the operators at `d` and `d'` as soon as they intertwine the averages. -/
-theorem dataTransport {d d' : Data S N} (hU : LatticeKappa.IsGField G d.U)
-    (hU' : d'.U = P.config t d.U) (hJ : d'.J = RetainedUnit.isoForm P t d.U d.J)
-    (haa : d'.aa = d.aa) (hΩ : d'.ΩD = d.ΩD) (hD : ∀ x, x ∈ d.ΩD ↔ P.apply x + t ∈ d.ΩD)
-    (V : ∀ j, Config N (nn (hS S) S.mT S.k j))
-    (hV : ∀ c : LBond S, V c.1.1 c.1.2.2 (crd S c.1.1 c.1.2.1) ∈ G.lieCStabilizer)
+with the configuration `U' = r U`, the current `J' = r_* J`, the same constant `𝖺` and the same
+domain `Ω_D`, preserved by `r`.  The transports of the `0`-forms, of the `1`-forms at `U`, of the
+functions on `𝐁` and of the functions on the bonds of the layers at configurations `V_j` of the
+scales intertwine the inputs of the operators at `d` and `d'` as soon as they intertwine the
+averages, the compressions `π_D` of the `1`-forms and `π` of the layers, and the compressed
+Hessian; the other inputs are transported at every configuration.  The two uses are
+`dataTransport`, for a configuration with values in `G`, and
+`SignedPerm.dataTransport_translate`, for a translation at any configuration. -/
+theorem dataTransport_of_maps {d d' : Data S N} (hU' : d'.U = P.config t d.U)
+    (hJ : d'.J = RetainedUnit.isoForm P t d.U d.J) (haa : d'.aa = d.aa) (hΩ : d'.ΩD = d.ΩD)
+    (hD : ∀ x, x ∈ d.ΩD ↔ P.apply x + t ∈ d.ΩD) (V : ∀ j, Config N (nn (hS S) S.mT S.k j))
+    (hpiF1 : ∀ A, piF1 hG d.ΩD (RetainedUnit.isoForm P t d.U A) =
+      RetainedUnit.isoForm P t d.U (piF1 hG d.ΩD A))
+    (hhess : ∀ A, piF1 hG d.ΩD (hessLin (aC S) hG (aC_ne S) (P.config t d.U)
+        (RetainedUnit.isoForm P t d.U (piF1 hG d.ΩD A))) =
+      RetainedUnit.isoForm P t d.U (piF1 hG d.ΩD (hessLin (aC S) hG (aC_ne S) d.U
+        (piF1 hG d.ΩD A))))
+    (hpiL : ∀ ν, piFun hG (LBond S) (P.lbTransport S hd V ν) =
+      P.lbTransport S hd V (piFun hG (LBond S) ν))
     (hav : d.AveragesTransport d' (P.iso0LE t) (P.isoFormCLE t d.U).toLinearEquiv
       (P.isoBLE S hd) (P.lbTransport S hd V)) :
     d.Transport hG d' (P.iso0LE t) (P.isoFormCLE t d.U).toLinearEquiv (P.isoBLE S hd)
@@ -180,10 +193,9 @@ theorem dataTransport {d d' : Data S N} (hU : LatticeKappa.IsGField G d.U)
     exact P.piF0_iso0 hG t d.ΩD hD l
   piF1_map A := by
     rw [hΩ]
-    exact P.piF1_isoForm_of_mem_lieCStabilizer hG t d.U
-      (fun μ x ↦ GaugeGroup.carrier_le_lieCStabilizer (hU μ x)) d.ΩD hD A
+    exact hpiF1 A
   piB_map := P.piFun_isoB S hd hG
-  piL_map := P.piFun_lbTransport S hd hG V hV
+  piL_map := hpiL
   D0L_map l := by
     rw [hU']
     exact P.D0_config (aC S) t d.U l
@@ -195,8 +207,7 @@ theorem dataTransport {d d' : Data S N} (hU : LatticeKappa.IsGField G d.U)
     exact P.defect3s_config (aC S) (aC_ne S) t d.U l l'
   hess_map A := by
     rw [hU', hΩ]
-    exact P.piF1_hessLin_isoForm_of_mem_lieCStabilizer hG (aC_ne S) t d.U
-      (fun μ x ↦ GaugeGroup.carrier_le_lieCStabilizer (hU μ x)) d.ΩD hD A
+    exact hhess A
   J_eq := hJ
   weightB_map μ := by
     rw [haa]
@@ -204,6 +215,30 @@ theorem dataTransport {d d' : Data S N} (hU : LatticeKappa.IsGField G d.U)
   constraintMul_map ν := by
     rw [constraintMul, constraintMul, haa]
     exact P.mulW_lbTransport S hd V _ (fun _ ↦ rfl) ν
+
+/-- **An isometry of the sequence intertwines the inputs of the operators of two pairs** (Core,
+`def:grid-maps`(iii), `lem:permuted-grid-maps`, `def:landau-operators`, the proof of
+`thm:unit-lattice`(iv)(b)): let `r : x ↦ P x + t` be an isometry of `S`, and `d`, `d'` pairs
+with the configuration `U' = r U`, `U` with values in `G`, the current `J' = r_* J`, the same
+constant `𝖺` and the same domain `Ω_D`, preserved by `r`.  The transports of the `0`-forms, of the
+`1`-forms at `U`, of the functions on `𝐁` and of the functions on the bonds of the layers at
+configurations `V_j` of the scales with values in the stabiliser of `𝔤^c` intertwine the inputs
+of the operators at `d` and `d'` as soon as they intertwine the averages
+(`dataTransport_of_maps`). -/
+theorem dataTransport {d d' : Data S N} (hU : LatticeKappa.IsGField G d.U)
+    (hU' : d'.U = P.config t d.U) (hJ : d'.J = RetainedUnit.isoForm P t d.U d.J)
+    (haa : d'.aa = d.aa) (hΩ : d'.ΩD = d.ΩD) (hD : ∀ x, x ∈ d.ΩD ↔ P.apply x + t ∈ d.ΩD)
+    (V : ∀ j, Config N (nn (hS S) S.mT S.k j))
+    (hV : ∀ c : LBond S, V c.1.1 c.1.2.2 (crd S c.1.1 c.1.2.1) ∈ G.lieCStabilizer)
+    (hav : d.AveragesTransport d' (P.iso0LE t) (P.isoFormCLE t d.U).toLinearEquiv
+      (P.isoBLE S hd) (P.lbTransport S hd V)) :
+    d.Transport hG d' (P.iso0LE t) (P.isoFormCLE t d.U).toLinearEquiv (P.isoBLE S hd)
+      (P.lbTransport S hd V) :=
+  have hU₁ := fun μ x ↦ GaugeGroup.carrier_le_lieCStabilizer (hU μ x)
+  P.dataTransport_of_maps S hd hG hU' hJ haa hΩ hD V
+    (P.piF1_isoForm_of_mem_lieCStabilizer hG t d.U hU₁ d.ΩD hD)
+    (P.piF1_hessLin_isoForm_of_mem_lieCStabilizer hG (aC_ne S) t d.U hU₁ d.ΩD hD)
+    (P.piFun_lbTransport S hd hG V hV) hav
 
 end RetainedSmallField.SignedPerm
 
