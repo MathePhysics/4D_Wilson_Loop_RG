@@ -192,7 +192,7 @@ theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRad
   have hς₀ : 0 ≤ ς := by linarith
   have hςM : ς ≤ C.M * ς := le_mul_of_one_le_left hς₀ hM
   have hMς₀ : 0 ≤ C.M * ς := hς₀.trans hςM
-  obtain ⟨hc₃, hc₂, hsrc, -, -⟩ :=
+  have out :=
     H τ₀ ς B g 𝔄 A' _ _ _ rfl rfl hA₁ hA₂ hς₄ 7 (.inl rfl) _ _ rfl rfl
   have hform := fun b hb ↦ And.intro (hreal.fluctuation_mem b hb) (hreal.form₃_mem b hb)
   obtain ⟨hy₁, hk₁⟩ := hmap.real B 𝔄 H₃ ⟨τ₀, A', _, rfl, hA₁⟩ hreal.config_mem hreal.gauge_mem hform
@@ -202,9 +202,9 @@ theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRad
     ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _))
   -- the bounds of `𝔶₃` and `𝔶₂`
   have hm₃ς := fun x hx ↦ (hm₃ x hx).trans (by linarith : m₃ ≤ ς)
-  have hn₃ := fun x hx ↦ (hc₃.unitNorm_le_mul (x := x) hδ hCfl hCl (by positivity) (by linarith)
-    hm₃ς hx).trans (mul_le_mul_of_nonneg_left hςM hK₃₀)
-  have hn₂ := fun x hx ↦ hc₂.unitNorm_le_mul (x := x) hsrc
+  have hn₃ := fun x hx ↦ (out.firstConfig.unitNorm_le_mul (x := x) hδ hCfl hCl (by positivity)
+    (by linarith) hm₃ς hx).trans (mul_le_mul_of_nonneg_left hςM hK₃₀)
+  have hn₂ := fun x hx ↦ out.secondConfig.unitNorm_le_mul (x := x) out.source
     (CubeGrid.unionSites_mono hD.second_subset_first) hδ hCfl hCl (zero_le_one.trans hC₂₈)
       (by positivity) (by linarith) hm₃ς (fun x hx ↦ (hm₂ x hx).trans (by linarith)) hx
   have h₂₀ := mul_nonneg hK₂₀ hMς₀
@@ -216,9 +216,9 @@ theorem exists_areBodyConfigsReal_of_isSecondArgument {r : ℝ} (hr : G.IsLogRad
     have h' := (le_div_iff₀ (by positivity)).1 (h.trans hςN)
     linarith
   have ha₀ := hν₀.trans h𝔫.a₀v_eq.symm
-  obtain ⟨F₃, hF₃⟩ := hc₃.exists_isRealMinimiser ha₀ hZ.isReferenceField hA₁.isFlowBase.isBaseRep
-    hn₃ ht₀ htN (by linarith) hreal.config_mem hy₁ hk₁
-  obtain ⟨F₂, hF₂⟩ := hc₂.exists_isRealMinimiser hX ha₀ hZ₂.isReferenceField
+  obtain ⟨F₃, hF₃⟩ := out.firstConfig.exists_isRealMinimiser ha₀ hZ.isReferenceField
+    hA₁.isFlowBase.isBaseRep hn₃ ht₀ htN (by linarith) hreal.config_mem hy₁ hk₁
+  obtain ⟨F₂, hF₂⟩ := out.secondConfig.exists_isRealMinimiser hX ha₀ hZ₂.isReferenceField
     hA₂.isFlowBase.isBaseRep hn₂ ht₀ htN (by linarith) (fun b hb ↦ hreal.config_mem b (hXX hb)) hy
       hk
   exact ⟨hς₀, F₃, F₂, hF₃.mono (by linarith), hF₂.mono (by linarith)⟩

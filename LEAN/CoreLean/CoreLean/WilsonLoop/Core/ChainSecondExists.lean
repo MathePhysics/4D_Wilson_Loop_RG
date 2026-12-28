@@ -11,6 +11,10 @@ public import CoreLean.WilsonLoop.Core.ChainSecondHolomorphic
 Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), `prop:second-configuration`, for given numbers of
 `prop:free-data`, `prop:box-pair`, `lem:collar-flow` and `lem:chain-link`.
 
+## Main definitions
+
+* `Label.AreSmallOld.IsSecondOutput` gives the conclusions at a single pair.
+
 ## Main statements
 
 * `Label.AreSmallOld.exists_isLinkCentre_of_isFirstOutput`: the regular data of the second
@@ -188,6 +192,54 @@ theorem exists_isLinkCentre_of_isFirstOutput {r : ℝ} (hr : G.IsLogRadius r) (h
   calc _ ≤ K₂ * ((2 * K₁ + 3 * K) * (C.M * ς)) := by gcongr
     _ ≤ _ := by linarith
 
+/-- **The conclusions at one pair** of Core `prop:second-configuration`. The maps of the
+two links have already been evaluated. In particular `u₀` is the reference transformation
+of the boxes, `e` the error of the first link and `h` the transformation of the second. -/
+structure IsSecondOutput {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
+    (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) (ν : FlowNumbers) (Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx)
+    (Zr₂ : MinimiserCentre G C.toScales) (Z : ℓ.ChainCentre G) (Wp : Finset (Site C.size))
+    (Cfl Cl e C₂₈ ϑcol ϑf ϑ cg : ℝ) (Cβ : ℝ → ℝ) (t τ₀ ς : ℝ) (B : FlowBase N C.toScales)
+    (𝔄 : Form1 N C.size) (A : ℓ.ChainArguments N)
+    (h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n))
+    (v : Site C.size → GLN) (A₀ : Form1 N C.size) (θ : Site C.size → ℝ) (u₀ : Site C.size → GLN)
+    (y₃ : Form1 N C.size) (k₃ : Site C.size → GLN) (χ₂ : Site C.size → ℝ)
+    (J : LinkArgument N C.toScales) (h : Site C.size → GLN) (𝒜 : Form1 N C.size)
+    (E : LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales) (υ : Site C.size → GLN)
+    (y₂ : Form1 N C.size) (g₂ k₂ : Site C.size → GLN) : Prop where
+  /-- The first configuration and its bound in `eq:first-configuration`. -/
+  firstConfig : h𝒳.IsFirstConfig hL 𝔫 ν Y Z Wp Cfl Cl e B 𝔄 A y₃ k₃
+  /-- The second configuration and its bound in `eq:second-configuration`. -/
+  secondConfig : h𝒳.IsSecondConfig hL 𝔫 ν Y Y₂ Z Wp Cfl Cl e 𝔄 A J y₂ k₂
+  /-- The support and estimates of (i)–(iii). -/
+  source : h𝒳.IsSecondSource hL 𝔫 ν Y₂ Z C₂₈ ς J h
+    (h𝒳.secondReference 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y) h₀ v)
+  /-- The representation in each box in (iv). -/
+  frame : h𝒳.IsSecondFrame 𝔫.toBoundaryParams hL Y₂ ((C.pi n ℓ.ord_le).unionSites Y)
+    (expMul (C.spacing 0 : ℂ) y₃ B.config)
+    (h𝒳.firstConfig 𝔫.toBoundaryParams hL Wp ((C.pi n ℓ.ord_le).unionSites Y) Z A)
+    A.config A.boxField A.cutReference θ u₀ k₃ v (ℓ.secondForm P 𝒳 Y₂ v y₃ B.form A₀)
+    (C₂₈ * ς) (C₂₈ * (C.M * ς))
+  /-- Admissibility of the input of the second link. -/
+  linkArgument : (h𝒳.secondSetting 𝔫.toBoundaryParams hL
+    ((C.pi n ℓ.ord_le).unionSites Y₂)).IsLinkArgument n ((C.pi n ℓ.ord_le).unionSites Y₂)
+      𝔫.cubeTest.hG ν (SupportField.restrict _ Z.base) Zr₂ τ₀ ϑ J
+  /-- The conclusions of `lem:chain-link` at that input. -/
+  chainLink : (h𝒳.secondSetting 𝔫.toBoundaryParams hL
+    ((C.pi n ℓ.ord_le).unionSites Y₂)).IsChainLink n ((C.pi n ℓ.ord_le).unionSites Y₂)
+      𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ Cl (SupportField.restrict _ Z.base) Zr₂ χ₂ τ₀
+        ϑ J 𝒜 E υ
+  /-- The conclusions of `lem:collar-flow` for the second link. -/
+  collarFlow : (h𝒳.secondSetting 𝔫.toBoundaryParams hL
+    ((C.pi n ℓ.ord_le).unionSites Y₂)).IsCollarFlow 𝔫.cubeTest.hG ν Cfl cg Cβ
+      (SupportField.restrict _ Z.base) Zr₂ t τ₀ ⟨J.toFlowBase, 𝒜, E⟩ y₂ g₂
+  /-- The first frame on the second domain. -/
+  firstFrame : h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z C₂₈ τ₀ ς B h₀ y₃ k₃
+  /-- The norm estimate in (iv) on the reduced regions. -/
+  unitNorm_le : ∀ X ∈ 𝒳, X ⊆ Y₂ → ∀ x ∈ ℓ.reducedRegion P.toOperationParams X n,
+    unitNorm (Z.base.toConfig.gauge v) (ℓ.secondForm P 𝒳 Y₂ v y₃ B.form A₀) (C.spacing n)
+      x ≤ C₂₈ * ς
+
 end Label.AreSmallOld
 
 namespace MinimiserConstants
@@ -317,32 +369,11 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
           ∀ (J : LinkArgument N C.toScales) (h : Site C.size → GLN),
           J = ℓ.secondPairArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z Y₂ v A₀ θ B g₀ A y₃ k₃ →
           h = ℓ.secondPairTransform P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z v A k₃ →
-          h𝒳.IsFirstConfig hL 𝔫 ν Y Z Wp Cfl Cl (6400 * B₈ * (C.M : ℝ) ^ p * ε) B 𝔄 A y₃ k₃ ∧
-          h𝒳.IsSecondConfig hL 𝔫 ν Y Y₂ Z Wp Cfl Cl (6400 * B₈ * (C.M : ℝ) ^ p * ε) 𝔄 A J
-            (y₂ ⟨J.toFlowBase, 𝒜₂ J, E₂ J⟩) (h𝒳.secondGauge hL 𝔫 Y₂ 𝒜₂ E₂ υ₂ g₂ J h) ∧
-          h𝒳.IsSecondSource hL 𝔫 ν Y₂ Z C₂₈ ς J h
-            (h𝒳.secondReference 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y) h₀ v) ∧
-          h𝒳.IsSecondFrame 𝔫.toBoundaryParams hL Y₂ ((C.pi n ℓ.ord_le).unionSites Y)
-            (expMul (C.spacing 0 : ℂ) y₃ B.config)
-            (h𝒳.firstConfig 𝔫.toBoundaryParams hL Wp ((C.pi n ℓ.ord_le).unionSites Y) Z A)
-              A.config A.boxField A.cutReference θ
-                (ℓ.referenceTransform P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z A.config) k₃ v
-                  (ℓ.secondForm P 𝒳 Y₂ v y₃ B.form A₀) (C₂₈ * ς) (C₂₈ * (C.M * ς)) ∧
-          (h𝒳.secondSetting 𝔫.toBoundaryParams hL
-            ((C.pi n ℓ.ord_le).unionSites Y₂)).IsLinkArgument n ((C.pi n ℓ.ord_le).unionSites Y₂)
-              𝔫.cubeTest.hG ν (SupportField.restrict _ Z.base) Zr₂ τ₀ ϑ J ∧
-          (h𝒳.secondSetting 𝔫.toBoundaryParams hL
-            ((C.pi n ℓ.ord_le).unionSites Y₂)).IsChainLink n ((C.pi n ℓ.ord_le).unionSites Y₂)
-              𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ Cl (SupportField.restrict _ Z.base) Zr₂ χ₂ τ₀
-                ϑ J (𝒜₂ J) (E₂ J) (υ₂ J) ∧
-          (h𝒳.secondSetting 𝔫.toBoundaryParams hL
-            ((C.pi n ℓ.ord_le).unionSites Y₂)).IsCollarFlow 𝔫.cubeTest.hG ν Cfl cg Cβ
-              (SupportField.restrict _ Z.base) Zr₂ t τ₀ ⟨J.toFlowBase, 𝒜₂ J, E₂ J⟩
-                (y₂ ⟨J.toFlowBase, 𝒜₂ J, E₂ J⟩) (g₂ ⟨J.toFlowBase, 𝒜₂ J, E₂ J⟩) ∧
-          h𝒳.IsFirstFrame hL 𝔫 ν Y Y₂ Z C₂₈ τ₀ ς B h₀ y₃ k₃ ∧
-          ∀ X ∈ 𝒳, X ⊆ Y₂ → ∀ x ∈ ℓ.reducedRegion P.toOperationParams X n,
-            unitNorm (Z.base.toConfig.gauge v) (ℓ.secondForm P 𝒳 Y₂ v y₃ B.form A₀) (C.spacing n)
-              x ≤ C₂₈ * ς := by
+          h𝒳.IsSecondOutput hL 𝔫 ν Y Y₂ Zr₂ Z Wp Cfl Cl (6400 * B₈ * (C.M : ℝ) ^ p * ε)
+            C₂₈ ϑcol ϑf ϑ cg Cβ t τ₀ ς B 𝔄 A h₀ v A₀ θ
+            (ℓ.referenceTransform P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z A.config) y₃ k₃ χ₂ J h
+            (𝒜₂ J) (E₂ J) (υ₂ J) (y₂ ⟨J.toFlowBase, 𝒜₂ J, E₂ J⟩) (g₂ ⟨J.toFlowBase, 𝒜₂ J, E₂ J⟩)
+            (h𝒳.secondGauge hL 𝔫 Y₂ 𝒜₂ E₂ υ₂ g₂ J h) := by
   obtain ⟨a₁, ha₁, H₁⟩ := exists_isFirstOutput (G := G) hr hG L
   obtain ⟨a₂, ha₂, H₂⟩ := Label.AreSmallOld.exists_isSecondSource (G := G) hr hG L
   obtain ⟨a₃, ha₃, H₃⟩ := Label.AreSmallOld.exists_isSecondFrame_of_isFirstOutput (G := G) hr hG L
@@ -481,11 +512,18 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     have hMς := mul_le_mul_of_nonneg_right hK₂ (hς₀.trans hςM)
     have hJ' := hJ.mono (show K₂ * (C.M * ς) ≤ ϑ by linarith)
     have hlink := hAE₂.isChainLink τ₀ (by linarith) ϑ le_rfl _ hJ'
-    refine ⟨hF.isFirstConfig, hF.isFirstConfig.isSecondConfig hYp₂ hYY hδ hfl.nonneg hl.nonneg
-      (by positivity) hyg₂ hAE₂ hJ ?_ (by positivity) (by linarith) hcen hsrc.reference_mem
-        hsrc.transform hdata, hsrc.mono ((le_max_left _ _).trans (le_max_left _ _))
-        hς₀, hfr.mono ?_ ?_, hJ', hlink, hyg₂.isCollarFlow τ₀ _ hlink.isFlowArgument,
-        (hF.isFirstFrame.mono_domain hD.subset_shrink).mono ?_ hς₀ hτ₀, fun X hX hXY x hx ↦ ?_⟩
+    refine {
+      firstConfig := hF.isFirstConfig
+      secondConfig := hF.isFirstConfig.isSecondConfig hYp₂ hYY hδ hfl.nonneg hl.nonneg
+        (by positivity) hyg₂ hAE₂ hJ ?_ (by positivity) (by linarith) hcen hsrc.reference_mem
+          hsrc.transform hdata
+      source := hsrc.mono ((le_max_left _ _).trans (le_max_left _ _)) hς₀
+      frame := hfr.mono ?_ ?_
+      linkArgument := hJ'
+      chainLink := hlink
+      collarFlow := hyg₂.isCollarFlow τ₀ _ hlink.isFlowArgument
+      firstFrame := (hF.isFirstFrame.mono_domain hD.subset_shrink).mono ?_ hς₀ hτ₀
+      unitNorm_le := fun X hX hXY x hx ↦ ?_ }
     · linarith
     · gcongr
       exact (le_max_right _ _).trans (le_max_left _ _)
