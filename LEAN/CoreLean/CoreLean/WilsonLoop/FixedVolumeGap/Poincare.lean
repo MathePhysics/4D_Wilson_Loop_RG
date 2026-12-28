@@ -9,7 +9,7 @@ A `k`-cocycle of the periodic lattice with sides `n` which is supported in a box
 `∏_i [a_i, a_i + D_i]` with `D_i + 1 < n_i` (a box which does not wrap around the torus) is, for
 `k < d`, the coboundary of a `(k - 1)`-cochain supported in the same box.  This is the vanishing
 of the compactly supported cohomology of a cube below the top degree, and the second half of step
-(b) of [FV] §4 (upstream's `drafts/FINITE_VOLUME_MASS_GAP.tex`, `lem:correction`, fv:258–268:
+(b) of [FV] §4 (upstream's `drafts/FINITE_VOLUME_MASS_GAP.tex`, `lem:correction`, fv:257:
 "each component of its dual two-cycle bounds a three-chain in a box").  In particular the periods
 of a `2`-cocycle supported in such boxes vanish, and two flux cocycles which differ by such
 cocycles have the same flux class (`TorusCochain.periods_eq_of_sub_eq_sum`).
@@ -533,7 +533,7 @@ theorem coboundary_ite_card {k : ℕ} (w : TorusCochain A n) {S : Finset (Fin d)
   refine Finset.sum_congr rfl fun i hi ↦ ?_
   simp [Finset.card_erase_of_mem hi, hS]
 
-/-- **The lattice Poincaré lemma in a box** ([FV] §4, `lem:correction`, fv:258–268: the
+/-- **The lattice Poincaré lemma in a box** ([FV] §4, `lem:correction`, fv:257: the
 components of the difference of two corrections "bound a three-chain in a box"): for `k < d`, a
 `k`-cocycle `w` of the periodic lattice whose values on the `k`-cells are supported in a box
 `∏_i [a_i, a_i + D_i]` with `D_i + 1 < n_i` is, on the `k`-cells, the coboundary of a
@@ -575,7 +575,7 @@ theorem periods_eq_zero_of_isCocycle (hd : 2 < d) (hw : IsCocycle 2 w) (a : Toru
   rw [period, hc _ (Finset.card_pair p.2.ne)] at h
   rw [periods_apply, period, h, Pi.zero_apply]
 
-/-- **The flux class is unique on the sparse event** ([FV] §4, fv:258–268, fv:276–277: "the
+/-- **The flux class is unique on the sparse event** ([FV] §4, fv:257, fv:264, fv:276: "the
 periods agree for all choices on the common sparse event"): two `2`-cochains whose difference on
 the plaquettes is a finite sum of `2`-cocycles, each supported in a box which does not wrap around
 the torus, have the same periods.  On [FV]'s sparse event the difference of two flux cocycles
@@ -598,7 +598,7 @@ theorem periods_eq_of_sub_eq_sum (hd : 2 < d) {w w' : TorusCochain A n} {ι : Ty
 /-- **A sum of box cocycles** in the degree `k`: on the `k`-cells, `w` is a finite sum of
 `k`-cocycles, each supported in a box `∏_i [a_i, a_i + D_i]` with `D_i + 1 < n_i`, a box which
 does not wrap around the torus.  On [FV]'s sparse event the difference of two flux cocycles is
-such a sum, one term for each cluster of marks (`lem:correction`, fv:258–268). -/
+such a sum, one term for each cluster of marks (`lem:correction`, fv:257). -/
 def IsBoxCocycleSum (k : ℕ) (w : TorusCochain A n) : Prop :=
   ∃ (m : ℕ) (v : Fin m → TorusCochain A n) (a : Fin m → TorusSite n) (D : Fin m → Fin d → ℕ),
     (∀ b, IsCocycle k (v b)) ∧ (∀ b i, D b i + 1 < n i) ∧

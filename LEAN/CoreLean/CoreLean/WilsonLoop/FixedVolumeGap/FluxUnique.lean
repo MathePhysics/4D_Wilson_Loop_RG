@@ -7,7 +7,7 @@ public import CoreLean.WilsonLoop.FixedVolumeGap.Poincare
 # The flux class is unique on the sparse event
 
 [FV] §4 (upstream's `drafts/FINITE_VOLUME_MASS_GAP.tex`, `lem:sparse`, `lem:correction`,
-fv:258–277): if every box of a fixed radius contains few marked plaquettes ("the sparse event",
+fv:237–276): if every box of a fixed radius contains few marked plaquettes ("the sparse event",
 whose probability tends to `1` by `lem:sparse`), two flux cocycles of a field differ by a sum of
 cocycles supported in boxes around the clusters of marks, which are coboundaries there (the
 lattice Poincaré lemma); so all the flux cocycles of the field have the same periods, and the
@@ -29,12 +29,12 @@ flux class is unique.
 
 ## Implementation notes
 
-[FV] uses two forms of the sparse event: no box of the radius `D` contains `k_*` marks (fv:241,
-used in the proof of `lem:correction`), and the product `𝓔` over the tiles of a grid of side `B`
-(fv:243, used for the reflections).  The first is `IsSparse`; it is implied by the second for
-`B` larger than twice the radius.  The radius `R` of the sparse event is chosen after the range
+[FV] uses two forms of the sparse event: no box of the radius `D` contains `k_*` marks (fv:237,
+used in the proof of `lem:correction`, fv:248), and the product `𝓔` over the tiles of a grid of
+side `B` (fv:239, used for the reflections).  The first is `IsSparse`; it is implied by the second
+for `B` larger than twice the radius.  The radius `R` of the sparse event is chosen after the range
 `D` of the flux cocycles and the bound `k` on the marks, as in [FV] ("choose `D` larger than all
-required ranges", fv:256).
+required ranges", fv:248).
 -/
 
 @[expose] public section
@@ -57,7 +57,7 @@ theorem mem_marks {δ : ℝ} {U : TorusField G n} {p : Fin d × Fin d × TorusSi
     p ∈ U.marks δ ↔ p.1 < p.2.1 ∧ U.IsMarked δ p.1 p.2.1 p.2.2 :=
   Iff.rfl
 
-/-- **The sparse event** ([FV] §4, fv:241): every box of radius `R` (the sites within `R` of a
+/-- **The sparse event** ([FV] §4, fv:237): every box of radius `R` (the sites within `R` of a
 site `y` in each periodic coordinate, `TorusSite.IsWithin`) contains fewer than `k` marked
 plaquettes, counted by their base points. -/
 def IsSparse (δ : ℝ) (R k : ℕ) (U : TorusField G n) : Prop :=
@@ -99,7 +99,7 @@ open WilsonLoop
 variable {N : ℕ} {G : GaugeGroup N} (c : G.UniversalCover) {d : ℕ}
 
 /-- **On the sparse event two flux cocycles differ by a sum of box cocycles** ([FV] §4,
-`lem:correction`, fv:249–268): for small thresholds `δ`, every range `D` and bound `k`, there is
+`lem:correction`, fv:244–260): for small thresholds `δ`, every range `D` and bound `k`, there is
 a radius `R` such that, on every periodic lattice with sides larger than `R` and for every field
 on which no box of radius `R` contains `k` marks, two flux cocycles `w`, `w'` of the field for one
 lift agree on the plaquettes far from the marks, and their difference is a sum of `2`-cocycles,
@@ -122,13 +122,13 @@ theorem isBoxCocycleSum_sub_of_isSparse :
   have _ := @TorusCochain.exists_coboundary_eq_of_isCocycle.{0}
   sorry
 
-/-- **The flux class is unique on the sparse event** ([FV] §4, fv:258–277: "the periods agree for
-all choices on the common sparse event"), in dimension `d ≥ 3`: for small thresholds `δ`, every
-range `D` and bound `k`, there is a radius `R` such that, on every periodic lattice with sides
-larger than `R`, a field on which no box of radius `R` contains `k` marks has at most one flux
-class.  The flux classes are read from one lift (`fluxClasses_eq_of_isLift`), two flux cocycles
-for it differ by a sum of box cocycles (`isBoxCocycleSum_sub_of_isSparse`), and such a sum has
-zero periods (`TorusCochain.IsBoxCocycleSum.periods_eq_zero`). -/
+/-- **The flux class is unique on the sparse event** ([FV] §4, fv:264, fv:276: "the periods
+agree for all choices on the common sparse event"), in dimension `d ≥ 3`: for small thresholds
+`δ`, every range `D` and bound `k`, there is a radius `R` such that, on every periodic lattice
+with sides larger than `R`, a field on which no box of radius `R` contains `k` marks has at most
+one flux class.  The flux classes are read from one lift (`fluxClasses_eq_of_isLift`), two flux
+cocycles for it differ by a sum of box cocycles (`isBoxCocycleSum_sub_of_isSparse`), and such a
+sum has zero periods (`TorusCochain.IsBoxCocycleSum.periods_eq_zero`). -/
 theorem fluxClasses_subsingleton_of_isSparse (hd : 2 < d) :
     ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ, 0 < δ → δ ≤ δ₀ → ∀ D k : ℕ, ∃ R : ℕ,
       ∀ (n : Fin d → ℕ) [∀ i, NeZero (n i)], (∀ i, R < n i) →

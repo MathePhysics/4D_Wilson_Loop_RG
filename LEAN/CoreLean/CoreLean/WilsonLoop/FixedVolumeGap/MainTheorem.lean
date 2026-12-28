@@ -304,7 +304,11 @@ theorem wlConstructionsAdmit_magneticSectors
   -- the quantifiers of the clause are not vacuous: flux labellings, ordered eigenvectors of the
   -- positive compact `B_K` and extractions exist
   have _ := @FluxLabelling.nonempty
-  have _ := fun mT ↦ @exists_isOrderedEigenvectors_halfPeriodTransfer _ G _ L mT _ hsimple.infinite
+  -- at the tuned couplings `β_K = g₀(K, ḡ)⁻² ≥ 0` (`RGConstruction.atTunings_nonneg`)
+  have _ := fun (rg : RGConstruction G L) ↦ rg.atTunings_nonneg.mono
+    (Q := fun mT β ↦ ∀ K, ∃ v, (halfPeriodTransfer G L mT β K).IsOrderedEigenvectors v)
+    fun mT β hβ K ↦ haveI := hsimple.infinite
+      exists_isOrderedEigenvectors_halfPeriodTransfer G L mT β (hβ K)
   have _ := @exists_strictMono_tendsto_projection
   sorry
 

@@ -47,7 +47,7 @@ group its ordered eigenvectors exist (`exists_isOrderedEigenvectors_halfPeriodTr
 
 open MeasureTheory Filter Topology
 
-open scoped NNReal ENNReal ComplexOrder
+open scoped NNReal ENNReal
 
 noncomputable section
 
@@ -99,6 +99,7 @@ theorem isCompactOperator_halfPeriodTransfer (β : ℕ → ℝ) (K : ℕ) :
   rw [halfPeriodTransfer, FunLike.coe_smul]
   exact ((isCompactOperator_transfer G _ (β K)).pow (pow_ne_zero _ (NeZero.ne L))).smul _
 
+open scoped ComplexOrder in
 /-- **The half-period operator is positive** for `β_K ≥ 0`, as a positive multiple of a power of
 the positive transfer operator (`transfer_isPositive`). -/
 theorem halfPeriodTransfer_isPositive (β : ℕ → ℝ) {K : ℕ} (hβ : 0 ≤ β K) :

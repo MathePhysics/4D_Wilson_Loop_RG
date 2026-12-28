@@ -299,7 +299,7 @@ theorem planeSum_comp_add_unit_right (μ ν : Fin d) (y : TorusSite n) (f : Toru
   simp only [Equiv.coe_addRight, TorusSite.unit, Pi.single_add]
   abel_nf
 
-/-- **The periods of a `2`-cocycle do not depend on the slice** ([FV] fv:258, "parallel two-tori
+/-- **The periods of a `2`-cocycle do not depend on the slice** ([FV] fv:264, "parallel two-tori
 are homologous"): the sum of a `2`-cocycle `w` over the two-torus of the plane `(μ, ν)` through
 any site `y` is its period.  Translating the two-torus along `e_μ` or `e_ν` permutes its
 plaquettes; translating it along `e_κ`, `κ ∉ {μ, ν}`, changes the sum by the sum of `dw` over the

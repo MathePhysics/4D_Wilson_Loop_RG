@@ -35,7 +35,9 @@ namespace ContinuousLinearMap
 variable {𝕜 : Type*} [RCLike 𝕜] {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
 
 /-- **The powers of a positive operator are positive**: `T^(2k) = T^k 1 T^k` and
-`T^(2k+1) = T^k T T^k`, with `T^k` self-adjoint (`IsPositive.conj_adjoint`). -/
+`T^(2k+1) = T^k T T^k`, with `T^k` self-adjoint (`IsPositive.conj_adjoint`).  For `𝕜 = ℂ` this is
+also `CStarAlgebra.pow_nonneg` with `ContinuousLinearMap.nonneg_iff_isPositive`; the argument here
+works over every `RCLike 𝕜`. -/
 theorem IsPositive.pow [CompleteSpace E] {T : E →L[𝕜] E} (hT : T.IsPositive) (n : ℕ) :
     (T ^ n).IsPositive := by
   have hconj (S : E →L[𝕜] E) (hS : S.IsPositive) (k : ℕ) : (T ^ k * (S * T ^ k)).IsPositive := by
