@@ -179,7 +179,7 @@ theorem LocalisationWalkConstants.Supplies.exists_chart [ConnectedSpace G.carrie
     rw [← hL]
     exact ℓ.localisationGrid_separation σ S.hLR (Nat.sub_le C.eM 1) hw
   have hRsf : W.P.size.R_sf ≤ g.T.R := hs.le_walkR hw (retained_base_cells hw)
-  have hest := W.estimates (T := g.T) hL rfl hRsf hprod h.one_le_κ₁ hblock
+  have hest := W.estimates (T := g.T) hL rfl hRsf hprod.ge h.one_le_κ₁ hblock
   have h10 : 10 * R.L ^ R.mM < R.L ^ R.mT :=
     (ℓ.step σ S.hLR).toDomainSeq.ten_mul_pow_lt_reblock (hL ▸ (by have := W.hL; omega))
       (by have := C.eM₂_add_two_le; omega)

@@ -197,9 +197,11 @@ theorem Estimates.of_le {T : SeqDom} {m' : ℕ} {κ' : ℝ} (h : W.Estimates T m
     large := hκ }
 
 /-- The conditions for the field with parameters at arbitrary `κ ≥ 1` follow from
-Core `eq:block-size`. No upper bound on `κ` independent of the block size is needed. -/
+Core `eq:block-size`, for a separation product at least `27 L^m` (Core `def:parameter-operators`(i)
+reads the old sequence with the separation `27M/M_w`; a larger separation only helps). No upper
+bound on `κ` independent of the block size is needed. -/
 theorem estimates {T : SeqDom} (hL : T.L = L) (hw : T.mM = W.w)
-    (hR : W.P.size.R_sf ≤ T.R) (hprod : T.R * T.L ^ T.mM = 27 * L ^ m)
+    (hR : W.P.size.R_sf ≤ T.R) (hprod : 27 * L ^ m ≤ T.R * T.L ^ T.mM)
     (hκ : 1 ≤ κ) (hb : (W.data eMc).IsBlockSize κ (L ^ m)) :
     W.Estimates T m κ := by
   subst L
@@ -211,13 +213,13 @@ theorem estimates {T : SeqDom} (hL : T.L = L) (hw : T.mM = W.w)
     change 2⁻¹ ^ 35 * W.δ ≤ _
     linarith only [W.δ_pos]
   have hpos := W.δ_pos
+  have hprod' : 27 * ((T.L ^ m : ℕ) : ℝ) ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) := by exact_mod_cast hprod
   have hsum (α δ : ℝ) (ha : 1 / 4 ≤ α) (hd : W.δ / 4 / 2 ≤ δ) :
       T.toContSeq.r1 α δ ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) := by
-    rw [hprod, Nat.cast_mul, Nat.cast_ofNat]
-    exact ((W.data eMc).blockSize_consequences hκ hMc hb (hδ.trans hd) ha).1
+    exact ((W.data eMc).blockSize_consequences hκ hMc hb (hδ.trans hd) ha).1.trans hprod'
   have hcond := (W.data eMc).blockSize_condition hb
   have hsq : 4 * (T.L : ℝ) ^ 2 ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) := by
-    rw [hprod, Nat.cast_mul, Nat.cast_ofNat]
+    refine le_trans ?_ hprod'
     have hb₂ : (T.L : ℝ) ^ 2 * (W.data eMc).Mc ≤ ((T.L ^ m : ℕ) : ℝ) := hcond.2.1
     nlinarith [mul_le_mul_of_nonneg_left hMc (sq_nonneg (T.L : ℝ))]
   have hf := hsum (1/2) _ (by norm_num) le_rfl
@@ -231,7 +233,7 @@ theorem estimates {T : SeqDom} (hL : T.L = L) (hw : T.mM = W.w)
   · rw [← Nat.cast_pow]
     exact ((W.data eMc).blockSize_consequences hκ hMc hb
       (hδ.trans (by linarith : W.δ / 4 / 2 ≤ W.δ)) (le_refl (1 / 4))).2.2.1
-  · rw [hprod, Nat.cast_mul, Nat.cast_ofNat]
+  · have hp := mul_le_mul_of_nonneg_left hprod' (by positivity : 0 ≤ W.δ / 2)
     have h : 16 * Real.log T.L ≤ W.δ / 4 / 2 * ((T.L ^ m : ℕ) : ℝ) :=
       ((le_max_right _ _).trans hcond.2.2.2).trans
         (mul_le_mul_of_nonneg_right hδ (Nat.cast_nonneg _))

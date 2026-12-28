@@ -78,7 +78,7 @@ theorem estimates_reblock (W : LocalisationWalkConstants L) (hL : S.L = L) (hw :
   refine (W.estimates (m := e) hL rfl ?_ ?_ hκ' hb).of_le W hem ?_
   · exact (le_max_right _ _).trans ((Nat.le_mul_of_pos_left _ (by norm_num)).trans
       (W.max_le_reblock_R D hL hw hb'))
-  · change 27 * S.L ^ (e - W.w) * S.L ^ W.w = _
+  · change _ ≤ 27 * S.L ^ (e - W.w) * S.L ^ W.w
     rw [DomainSeq.reblock_mul_pow S hw, hL]
   · change _ ≤ W.δ * (S.L : ℝ) ^ m
     have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast (by omega : 1 ≤ L)

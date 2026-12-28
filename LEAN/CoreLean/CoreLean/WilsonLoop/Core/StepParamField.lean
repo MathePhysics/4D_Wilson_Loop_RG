@@ -330,6 +330,8 @@ theorem exists_stepParamField [NeZero N] [ConnectedSpace G.carrier] (hG : G.LieI
   -- `eq:step-field-block` of `lem:step-field`(i) with its decay
   have _ := @DomainSeq.isLevelRow_walkSeq_iff
   have _ := @LocalisationChart.yNorm_increment_le
+  -- the numerical conditions of the families at the separation `R ≥ 27` of the step
+  have _ := @LocalisationWalkConstants.estimates
   -- upstream's `B'` of the step at a complex fluctuation is the move `stepMoveC`, and its value
   -- on the coordinates of the step (the proof of `lem:remainder-local`, "The fluctuation")
   have _ := @IsStepCoordinateSetting.cast_Bprime_eq_stepMoveC
