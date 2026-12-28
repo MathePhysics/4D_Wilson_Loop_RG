@@ -26,6 +26,8 @@ A Mathlib candidate, for `Mathlib/Combinatorics/SimpleGraph/Connectivity/`.
 * `SimpleGraph.Icc_subset_image_of_preconnected_induce`,
   `SimpleGraph.le_add_card_of_preconnected_induce`: on a preconnected finite set `s`, the values
   between `f a` and `f b` are values on `s`, so that `f b + 1 ≤ f a + #s`.
+* `SimpleGraph.min_le_card_filter_le_of_preconnected_induce`: at least `min (j + 1) #s` points of
+  `s` have `f ≤ f a + j`.
 
 ## References
 
@@ -86,5 +88,26 @@ theorem le_add_card_of_preconnected_induce {s : Finset V}
   have hs : 0 < #s := card_pos.2 ⟨a, ha⟩
   rw [Nat.card_Icc] at h
   omega
+
+/-- **A preconnected finite set has many points near each of its points**: if `f` increases by at
+most one along the edges inside `s`, then for `a ∈ s` and every `j`, at least `min (j + 1) #s`
+points `b ∈ s` have `f b ≤ f a + j`.  Either `f` reaches `f a + j` on `s`, and then takes on `s`
+the `j + 1` values from `f a` to `f a + j`, or `f < f a + j` on all of `s`. -/
+theorem min_le_card_filter_le_of_preconnected_induce {s : Finset V}
+    (hs : (G.induce (s : Set V)).Preconnected)
+    (hf : ∀ ⦃x y⦄, x ∈ s → y ∈ s → G.Adj x y → f y ≤ f x + 1) {a : V} (ha : a ∈ s) (j : ℕ) :
+    min (j + 1) #s ≤ #{b ∈ s | f b ≤ f a + j} := by
+  classical
+  by_cases h : ∃ b ∈ s, f a + j ≤ f b
+  · obtain ⟨b, hb, hab⟩ := h
+    have hsub : Icc (f a) (f a + j) ⊆ {b ∈ s | f b ≤ f a + j}.image f := fun i hi ↦ by
+      obtain ⟨hai, hij⟩ := mem_Icc.1 hi
+      obtain ⟨w, hw, rfl⟩ := exists_mem_eq_of_preconnected_induce hs hf ha hb hai (hij.trans hab)
+      exact mem_image_of_mem f (mem_filter.2 ⟨hw, hij⟩)
+    have := (card_le_card hsub).trans card_image_le
+    rw [Nat.card_Icc] at this
+    omega
+  · push Not at h
+    exact (min_le_right _ _).trans (card_le_card fun b hb ↦ mem_filter.2 ⟨hb, (h b hb).le⟩)
 
 end SimpleGraph

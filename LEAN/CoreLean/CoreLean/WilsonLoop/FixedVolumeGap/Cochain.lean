@@ -32,6 +32,10 @@ of a coboundary vanish (`period_coboundary`).
 * `CoreLean.WilsonLoop.TorusCochain.periods`: the periods of a `2`-cochain.
 * `CoreLean.WilsonLoop.TorusSite.IsWithin D x y`: `x` and `y` differ by at most `D` in each
   periodic coordinate.
+* `CoreLean.WilsonLoop.TorusSite.supDist x y`: the `ℓ^∞`-distance on the periodic lattice.
+* `CoreLean.WilsonLoop.TorusCochain.restrict P c`: the restriction of `c` to the cells satisfying
+  `P`.
+* `CoreLean.WilsonLoop.TorusCochain.IsFace S y T x`: the cell `(S, y)` is a face of `(T, x)`.
 
 ## Main statements
 
@@ -79,6 +83,50 @@ theorem TorusSite.IsWithin.symm {n : Fin d → ℕ} {D : ℕ} {x y : TorusSite n
 theorem TorusSite.IsWithin.mono {n : Fin d → ℕ} {D D' : ℕ} {x y : TorusSite n}
     (h : TorusSite.IsWithin D x y) (hD : D ≤ D') : TorusSite.IsWithin D' x y :=
   fun i ↦ (h i).trans hD
+
+/-- The triangle inequality for `IsWithin`. -/
+theorem TorusSite.IsWithin.trans {n : Fin d → ℕ} {D D' : ℕ} {x y z : TorusSite n}
+    (h : TorusSite.IsWithin D x y) (h' : TorusSite.IsWithin D' y z) :
+    TorusSite.IsWithin (D + D') x z := fun i ↦ by
+  rw [← sub_add_sub_cancel (x i) (y i) (z i)]
+  exact (ZMod.natAbs_valMinAbs_add_le _ _).trans <| (Int.natAbs_add_le _ _).trans <|
+    Nat.add_le_add (h i) (h' i)
+
+/-- **The `ℓ^∞`-distance on the periodic lattice**: the largest of the distances
+`|x_i - y_i|` on `ℤ / n_i ℤ`.  `IsWithin D x y` says `supDist x y ≤ D`
+(`TorusSite.isWithin_iff_supDist_le`). -/
+def TorusSite.supDist {n : Fin d → ℕ} (x y : TorusSite n) : ℕ :=
+  Finset.univ.sup fun i ↦ (ZMod.valMinAbs (n := n i) (x i - y i)).natAbs
+
+theorem TorusSite.isWithin_iff_supDist_le {n : Fin d → ℕ} {D : ℕ} {x y : TorusSite n} :
+    TorusSite.IsWithin D x y ↔ TorusSite.supDist x y ≤ D := by
+  simp [TorusSite.IsWithin, TorusSite.supDist]
+
+instance {n : Fin d → ℕ} (D : ℕ) (x y : TorusSite n) : Decidable (TorusSite.IsWithin D x y) :=
+  decidable_of_iff _ TorusSite.isWithin_iff_supDist_le.symm
+
+theorem TorusSite.isWithin_supDist {n : Fin d → ℕ} (x y : TorusSite n) :
+    TorusSite.IsWithin (TorusSite.supDist x y) x y :=
+  TorusSite.isWithin_iff_supDist_le.2 le_rfl
+
+@[simp]
+theorem TorusSite.supDist_self {n : Fin d → ℕ} (x : TorusSite n) : TorusSite.supDist x x = 0 :=
+  Nat.le_zero.1 <| TorusSite.isWithin_iff_supDist_le.1 (TorusSite.isWithin_refl 0 x)
+
+theorem TorusSite.supDist_comm {n : Fin d → ℕ} (x y : TorusSite n) :
+    TorusSite.supDist x y = TorusSite.supDist y x :=
+  le_antisymm (TorusSite.isWithin_iff_supDist_le.1 (TorusSite.isWithin_supDist y x).symm)
+    (TorusSite.isWithin_iff_supDist_le.1 (TorusSite.isWithin_supDist x y).symm)
+
+theorem TorusSite.supDist_triangle {n : Fin d → ℕ} (x y z : TorusSite n) :
+    TorusSite.supDist x z ≤ TorusSite.supDist x y + TorusSite.supDist y z :=
+  TorusSite.isWithin_iff_supDist_le.1 <|
+    (TorusSite.isWithin_supDist x y).trans (TorusSite.isWithin_supDist y z)
+
+theorem TorusSite.eq_of_isWithin_zero {n : Fin d → ℕ} {x y : TorusSite n}
+    (h : TorusSite.IsWithin 0 x y) : x = y := funext fun i ↦ by
+  have := h i
+  rwa [Nat.le_zero, Int.natAbs_eq_zero, ZMod.valMinAbs_eq_zero, sub_eq_zero] at this
 
 /-! ### Cochains and the coboundary -/
 
@@ -307,6 +355,88 @@ theorem IsCocycle.sub_coboundary {k : ℕ} (hw : IsCocycle k w) (c : TorusCochai
     IsCocycle k (w - coboundary c) := fun S hS ↦ by
   rw [map_sub, coboundary_coboundary, sub_zero]
   exact hw S hS
+
+/-! ### Faces, and the restriction of a cochain to a set of cells -/
+
+/-- **The cell `(S, y)` is a face of the cell `(T, x)`**: `S = T ∖ {i}` for some `i ∈ T`, and
+`y = x` or `y = x + e_i`.  The coboundary on `(T, x)` reads the cochain on these faces only
+(`coboundary_apply_congr`). -/
+def IsFace (S : Finset (Fin d)) (y : TorusSite n) (T : Finset (Fin d)) (x : TorusSite n) : Prop :=
+  ∃ i ∈ T, S = T.erase i ∧ (y = x + TorusSite.unit i ∨ y = x)
+
+/-- **The coboundary on a cell depends only on the values on its faces.** -/
+theorem coboundary_apply_congr {T : Finset (Fin d)} {x : TorusSite n}
+    (h : ∀ S y, IsFace S y T x → c S y = w S y) : coboundary c T x = coboundary w T x := by
+  simp only [coboundary_apply]
+  refine Finset.sum_congr rfl fun i hi ↦ ?_
+  rw [h _ _ ⟨i, hi, rfl, .inl rfl⟩, h _ _ ⟨i, hi, rfl, .inr rfl⟩]
+
+open scoped Classical in
+/-- **The restriction of a cochain to the cells satisfying `P`**: its values on these cells, and
+`0` elsewhere. -/
+def restrict (P : Finset (Fin d) → TorusSite n → Prop) : TorusCochain A n →+ TorusCochain A n where
+  toFun c S x := if P S x then c S x else 0
+  map_zero' := by ext; simp
+  map_add' c c' := by ext S x; split_ifs <;> simp [*]
+
+theorem restrict_apply_of_pos {S : Finset (Fin d)} {x : TorusSite n} (h : P S x) :
+    restrict P c S x = c S x := by
+  classical
+  simp [restrict, h]
+
+theorem restrict_apply_of_neg {S : Finset (Fin d)} {x : TorusSite n} (h : ¬ P S x) :
+    restrict P c S x = 0 := by
+  classical
+  simp [restrict, h]
+
+theorem restrict_mem_supported (P : Finset (Fin d) → TorusSite n → Prop) (c : TorusCochain A n) :
+    restrict P c ∈ supported P := fun _ _ h ↦ by_contra fun hP ↦ h (restrict_apply_of_neg hP)
+
+theorem restrict_eq_self_iff : restrict P c = c ↔ c ∈ supported P := by
+  refine ⟨fun h ↦ h ▸ restrict_mem_supported P c, fun hc ↦ funext₂ fun S x ↦ ?_⟩
+  by_cases hP : P S x
+  · exact restrict_apply_of_pos hP
+  · rw [restrict_apply_of_neg hP, apply_eq_zero_of_mem_supported hc hP]
+
+/-- **The restriction of a cocycle is a cocycle when it does not cut a cell**: if, on every
+`(k + 1)`-cell, the faces on which `w` does not vanish lie either all in `P` or all outside `P`,
+then the restriction of the `k`-cocycle `w` to `P` is a `k`-cocycle. -/
+theorem IsCocycle.restrict {k : ℕ} (hw : IsCocycle k w)
+    (hP : ∀ T x, T.card = k + 1 → ∀ S y S' y', IsFace S y T x → IsFace S' y' T x →
+      w S y ≠ 0 → w S' y' ≠ 0 → P S y → P S' y') :
+    IsCocycle k (restrict P w) := fun T hT ↦ funext fun x ↦ by
+  by_cases h : ∃ S y, IsFace S y T x ∧ w S y ≠ 0 ∧ P S y
+  · obtain ⟨S, y, hS, hwS, hPS⟩ := h
+    refine (coboundary_apply_congr fun S' y' hS' ↦ ?_).trans (congrFun (hw T hT) x)
+    by_cases hw' : w S' y' = 0
+    · by_cases hP' : P S' y'
+      · exact restrict_apply_of_pos hP'
+      · rw [restrict_apply_of_neg hP', hw']
+    · exact restrict_apply_of_pos (hP T x hT S y S' y' hS hS' hwS hw' hPS)
+  · push Not at h
+    refine (coboundary_apply_congr (w := 0) fun S y hS ↦ ?_).trans (by simp)
+    by_cases hP' : P S y
+    · rw [restrict_apply_of_pos hP', Pi.zero_apply, Pi.zero_apply]
+      exact not_not.1 fun hw ↦ h S y hS hw hP'
+    · rw [restrict_apply_of_neg hP']
+      rfl
+
+/-- **A cochain is the sum of its restrictions to the pieces of a partition of its support**:
+if each cell on which `w` does not vanish satisfies exactly one of the `P b`, then
+`w = ∑ b, restrict (P b) w`. -/
+theorem sum_restrict {ι : Type*} [Fintype ι] {P : ι → Finset (Fin d) → TorusSite n → Prop}
+    (h : ∀ S x, w S x ≠ 0 → ∃! b, P b S x) : ∑ b, restrict (P b) w = w := by
+  ext S x
+  rw [Finset.sum_apply, Finset.sum_apply]
+  by_cases hw : w S x = 0
+  · rw [hw]
+    refine Finset.sum_eq_zero fun b _ ↦ ?_
+    by_cases hP : P b S x
+    · rw [restrict_apply_of_pos hP, hw]
+    · exact restrict_apply_of_neg hP
+  · obtain ⟨b, hb, hb'⟩ := h S x hw
+    rw [Finset.sum_eq_single b (fun b' _ hb'b ↦ restrict_apply_of_neg fun hP ↦ hb'b (hb' b' hP))
+      (by simp), restrict_apply_of_pos hb]
 
 end TorusCochain
 

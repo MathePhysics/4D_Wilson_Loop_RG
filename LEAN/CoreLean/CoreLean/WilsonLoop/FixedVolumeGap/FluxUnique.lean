@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.FixedVolumeGap.FluxInvariance
+public import CoreLean.WilsonLoop.FixedVolumeGap.Cluster
 public import CoreLean.WilsonLoop.FixedVolumeGap.Poincare
 
 /-!
@@ -118,8 +119,9 @@ theorem isBoxCocycleSum_sub_of_isSparse :
       ∀ (U : TorusField G n), U.IsSparse δ R k → ∀ Ũ : TorusField c.cover n, c.IsLift Ũ U →
       ∀ w w' : TorusCochain c.Γ n, c.IsFluxCocycle δ D U Ũ w → c.IsFluxCocycle δ D U Ũ w' →
         TorusCochain.IsBoxCocycleSum 2 (w - w') := by
-  -- the difference of two flux cocycles is a coboundary in each box (the Poincaré lemma)
-  have _ := @TorusCochain.exists_coboundary_eq_of_isCocycle.{0}
+  -- the marks fall into small clusters, and the difference restricts to a cocycle on each
+  have _ := @TorusSite.card_part_clusters_lt
+  have _ := @TorusCochain.IsCocycle.restrict.{0}
   sorry
 
 /-- **The flux class is unique on the sparse event** ([FV] §4, fv:264, fv:276: "the periods
