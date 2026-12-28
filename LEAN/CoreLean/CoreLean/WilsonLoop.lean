@@ -2322,6 +2322,7 @@ public import CoreLean.WilsonLoop.Core.TaylorSymbolEquation
 public import CoreLean.WilsonLoop.Core.TermConstruction
 public import CoreLean.WilsonLoop.Core.TermDataRegular
 public import CoreLean.WilsonLoop.Core.TermExpansion
+public import CoreLean.WilsonLoop.Core.TermExpansionScale
 public import CoreLean.WilsonLoop.Core.TermExponent
 public import CoreLean.WilsonLoop.Core.TermFibre
 public import CoreLean.WilsonLoop.Core.TermLayerPlaquettes
@@ -3678,6 +3679,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingTermSteps
 public import CoreLean.WilsonLoop.Proof.StoppingTerms
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
+public import CoreLean.WilsonLoop.Proof.StoppingTermsScale
 public import CoreLean.WilsonLoop.Proof.Symmetries
 public import CoreLean.WilsonLoop.Proof.TailToSum
 public import CoreLean.WilsonLoop.Proof.TermConstants

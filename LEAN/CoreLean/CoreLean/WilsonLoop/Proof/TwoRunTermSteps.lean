@@ -52,8 +52,8 @@ each, so that the dependency graph shows it until the steps that use it are stat
   assumed, and `HasDensities` does not state that the regular terms are independent of the torus
   (`thm:densities`(ii), `lem:infinite-volume`(ii)), which the matching of the two runs uses.  The
   terms are those of the runs as Lean defines them (`Proof/StoppingTermEstimates.lean`,
-  implementation notes); the pair bounds keep the constant of run B
-  (`Proof/TwoRunTermEstimates.lean`, implementation notes).
+  implementation notes); the pair bounds divide each run by a constant and keep the constant of
+  run B (`Proof/TwoRunTermEstimates.lean`, implementation notes).
 
 ## References
 
@@ -123,10 +123,13 @@ of the constants such that every construction of [WL] at constants with the cond
 beyond it, a small bound `γ_♯`, a small `γ` and the densities of the Core has the bounds of the
 young pairs of its two runs (`ZeroCouplingSetting.WLConstruction.HasPairBounds`): for every
 ensemble `𝒞` with admissible loops at a level `q ≥ q_♯(c_𝒞, ḡ)` there are exponents of the
-comparison and constants `C`, `c > 0`, `0 ≤ ρ < 1` such that for `K` large the masses and the
+comparison and constants `C`, `c > 0`, `0 ≤ ρ < 1` such that for `K` large, each run divided by a
+constant (the scalar constant of its trivial label in [WL] `sec:cauchy-proof`), the masses and the
 numerators of the all-small-field pair differ by at most `a_K (Z_A + Z_B)`, and those of the other
 young pairs at the depth `⌊H/2⌋`, summed, by at most `a_K (Z_A + Z_B)`, with
-`a_K = C (ρ^K + e^{-cH} + H^{2 - a_*} + x^W_K)` ([WL] `eq:cauchy-sequence`).
+`a_K = C (ρ^K + e^{-cH} + H^{2 - a_*} + x^W_K)` ([WL] `eq:cauchy-sequence`).  It is **tentative**
+where `lem:relic-reach`(i) merges a term of run B into a matched term
+(`ZeroCouplingSetting.WLConstruction.HasPairBounds`).
 
 [WL] bounds the geometric terms `λ_K` (`eq:leading-word-difference`) and `b^{(S)}_K`
 (`eq:stopping-shells`) by `C ρ^K`, the exchange of the stopping tests of `ℓ₀` by
