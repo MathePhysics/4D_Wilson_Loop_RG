@@ -2928,6 +2928,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.DrazinIn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GramDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidtBasis
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.InnerSubseq
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.InverseLowerBound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KernelOperator

@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.SingularValues
-public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidtBasis
 
 /-!
 # The Hilbert–Schmidt norm of a bounded operator
@@ -10,10 +9,8 @@ The *Hilbert–Schmidt norm* of a bounded operator `T` is `‖T‖_HS = (∑ᵢ 
 the `ℓ²` norm of its singular values (approximation numbers, `ContinuousLinearMap.singularValues`),
 as the trace norm (`ContinuousLinearMap.traceNorm`) is their `ℓ¹` norm.  Between Hilbert spaces
 this is the Hilbert–Schmidt norm of the spectral theory, `(∑ᵢ ‖T eᵢ‖²)^{1/2}` for every Hilbert
-basis `(eᵢ)` (`hilbertSchmidtNormSq_eq_tsum_hilbertBasis`, `sorry`: the singular values of a
-compact operator are the eigenvalues of `√(T† T)`), and it is finite exactly for the
-Hilbert–Schmidt operators.  Like the singular values,
-the definition needs no spectral theory and no basis.
+basis `(eᵢ)` (`hilbertSchmidtNormSq_eq_tsum_hilbertBasis`), and it is finite exactly for the
+Hilbert–Schmidt operators. Like the singular values, the definition needs no basis.
 
 ## Main definitions
 
@@ -24,8 +21,8 @@ the definition needs no spectral theory and no basis.
 
 * `ContinuousLinearMap.isHilbertSchmidt_iff_hilbertSchmidtNormSq_ne_top`.
 * `ContinuousLinearMap.nnnorm_sq_le_hilbertSchmidtNormSq`: `‖T‖² ≤ ‖T‖²_HS`.
-* `ContinuousLinearMap.hilbertSchmidtNormSq_eq_tsum_hilbertBasis` (`sorry`): between Hilbert
-  spaces, `‖T‖²_HS = ∑ᵢ ‖T eᵢ‖²` for every Hilbert basis `(eᵢ)`.
+* `ContinuousLinearMap.hilbertSchmidtNormSq_eq_tsum_hilbertBasis` gives
+  `‖T‖²_HS = ∑ᵢ ‖T eᵢ‖²` for every Hilbert basis `(eᵢ)`.
 
 ## Implementation notes
 
@@ -79,17 +76,30 @@ variable {𝕜 E F : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSp
   [CompleteSpace E] [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [CompleteSpace F]
 
 /-- **The Hilbert–Schmidt norm in a Hilbert basis**: between Hilbert spaces,
-`‖T‖²_HS = ∑ᵢ ‖T eᵢ‖²` for every Hilbert basis `(eᵢ)` of the source.  For a compact `T`, the
-singular values are the eigenvalues of `√(T† T)` (Allakhverdiev), and in an orthonormal
-eigenbasis of `T† T` both sides are `∑ᵢ s_i(T)²`; the sum `∑ᵢ ‖T eᵢ‖² = ∑ᵢ ⟪eᵢ, T† T eᵢ⟫` is the
-trace of the positive operator `T† T`, the same in every Hilbert basis.  If `T` is not compact
-both sides are infinite: `s_i(T) ≥ dist(T, compacts) > 0` for every `i`, and an operator with
-`∑ᵢ ‖T eᵢ‖² < ∞` is a limit in norm of finite-rank operators.  This is the form in which [FV]
-§4 computes `‖[P_{m,K}, B_K]‖²_HS` as a double integral of the kernel.  Spectral theory; not yet
-proved. -/
+`‖T‖²_HS = ∑ᵢ ‖T eᵢ‖²` for every Hilbert basis `(eᵢ)` of the source. Both sides have the same
+finite upper bounds as the sums of `‖T uᵢ‖²` over finite orthonormal families. This also proves
+the identity when the sums are infinite. In [FV] §4 this formula expresses
+`‖[P_{m,K}, B_K]‖²_HS` as a double integral of the kernel. -/
 theorem hilbertSchmidtNormSq_eq_tsum_hilbertBasis {ι : Type*} (b : HilbertBasis ι 𝕜 E)
     (T : E →L[𝕜] F) : T.hilbertSchmidtNormSq = ∑' i, (‖T (b i)‖₊ : ℝ≥0∞) ^ 2 := by
-  sorry
+  apply ENNReal.eq_of_forall_le_nnreal_iff
+  intro c
+  rw [hilbertSchmidtNormSq, ENNReal.tsum_eq_iSup_nat, iSup_le_iff]
+  simp only [← ENNReal.coe_pow, ← ENNReal.ofNNReal_finsetSum, ENNReal.coe_le_coe]
+  constructor
+  · intro h
+    rw [tsum_eq_iSup_sum]
+    refine iSup_le fun s ↦ ?_
+    let e := (Fintype.equivFin s).symm
+    rw [← Finset.sum_coe_sort, ← e.sum_comp, ← ENNReal.ofNNReal_finsetSum, ENNReal.coe_le_coe]
+    have hu := (b.orthonormal.comp (fun i : s ↦ i.val) Subtype.val_injective).comp e e.injective
+    exact (T.sum_nnNorm_sq_le_sum_singularValues_sq hu).trans (h _)
+  · intro h n
+    apply T.sum_singularValues_sq_le_of_orthonormal
+    intro k _ u hu
+    have hle := (T.tsum_eNorm_sq_le_of_orthonormal b hu).trans h
+    simpa only [tsum_fintype, eNorm_eq_nnNorm, ← ENNReal.coe_pow, ← ENNReal.ofNNReal_finsetSum,
+      ENNReal.coe_le_coe] using hle
 
 end Hilbert
 
