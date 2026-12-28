@@ -179,7 +179,7 @@ theorem Label.side_le_dinf_add_of_mem_enlargedS {C : CubeSystem} {n : ℕ} {ℓ 
     rwa [ℓ.step_S_succ σ hLR] at h2
   set q₀ := (C.m (n + 1) hk).centre d
   have h3 : (C.r (n + 1) hk).side ≤ dinf q₀ z := by
-    rw [mem_boundaryRegion, not_and_or, not_not] at hz
+    rw [Label.boundaryRegion_step_eq_outerRegion_sdiff, mem_sdiff, not_and_or, not_not] at hz
     rcases hz with hz | hz
     · exact (side_lt_dinf_of_notMem_outerRegion (σ.newS_subset_region hq₀) hz).le
     · rw [ℓ.step_Λ_succ] at hz
@@ -473,13 +473,15 @@ theorem exists_localisedFieldClose [ConnectedSpace G.carrier] (hr : G.IsLogRadiu
     have hYu : ∀ hg : eMc + 1 ≤ C.mT + C.k, (C.grid (eMc + 1) hg).IsUnion ((ℓ.step σ S.hLR).boundaryRegion n) := fun hg => by
       have hdvd : ∀ j (hj : j ≤ n + 1), (C.grid (eMc + 1) hg).side ∣ (C.pi j (hj.trans hk)).side := fun j hj =>
         Scales.grid_side_dvd _ _ (by have := S.P.eMc_add_two_le; omega)
+      rw [Label.boundaryRegion_step_eq_outerRegion_sdiff]
       exact ((ℓ.step σ S.hLR).isUnion_outerRegion n.le_succ (hdvd n n.le_succ) fun _ h1 =>
         (hdvd 1 (by omega)).trans (C.pi_side_dvd_r h1)).sdiff (((ℓ.step σ S.hLR).isUnion_Λ (n + 1) le_rfl).of_dvd (hdvd (n + 1) le_rfl))
     have hYΛ := (ℓ.step σ S.hLR).boundaryRegion_subset n
-    have hW : (ℓ.step σ S.hLR).outerRegion n ⊆ S.W.sites := hS.Λ_subset
+    have hW : (ℓ.step σ S.hLR).outerRegion n ⊆ S.W.sites :=
+      (Label.outerRegion_step_eq_boundaryHull σ S.hLR).trans_subset hS.boundaryHull_subset
     obtain ⟨h1, h2, ⟨hs1, hs2, hs3, hs4, hs5⟩, h3⟩ := H₂ (S := C.toScales) rfl (ℓ.step σ S.hLR).toDomainSeq S.P.toBoundaryNumbers (congrArg CubeTestParams.r hT) hPe hPt
       (congrArg CubeTestParams.M₁ hT) (congrArg CubeTestParams.a₀v hT) (congrArg CubeTestParams.a₁v hT) S.W hk
-      ((Finset.disjoint_empty_right _).mono_right ((ℓ.step σ S.hLR).Ω_of_lt (n + 2) (by omega)).le) hYu (hYΛ.trans ((ℓ.step σ S.hLR).Λ_subset_Ω n)) (((ℓ.step σ S.hLR).boundaryRegion_subset_outerRegion n).trans hW)
+      ((Finset.disjoint_empty_right _).mono_right ((ℓ.step σ S.hLR).Ω_of_lt (n + 2) (by omega)).le) hYu (hYΛ.trans ((ℓ.step σ S.hLR).Λ_subset_Ω n)) (Label.boundaryRegion_step_subset_outerRegion.trans hW)
       (fun x x' hx hx' hd => Label.mem_step_Ω_iff_of_dinf_le S.P hx hx' hd) hn0 hnc hreg F hF'
     refine ⟨h1, ⟨fun i hi b hb hb1 hb2 => ?_, hs1, hs2, hs3, ⟨_, hs4⟩, hs5⟩, fun b hb => ?_⟩
     · rw [hF']
@@ -567,9 +569,10 @@ theorem exists_localisedFieldClose [ConnectedSpace G.carrier] (hr : G.IsLogRadiu
     obtain ⟨-, h4, h5, h6⟩ := h3 b hb2
     have hbΩ' : b ∉ C.bondsMeeting n hk.le ((ℓ.step σ S.hLR).Ω (n + 1)) := by rw [ℓ.step_Ω_succ σ S.hLR]; exact hbΩ
     have hΛ := (ℓ.step σ S.hLR).boundaryRegion_subset n
-    have hW : (ℓ.step σ S.hLR).outerRegion n ⊆ S.W.sites := hS.Λ_subset
+    have hW : (ℓ.step σ S.hLR).outerRegion n ⊆ S.W.sites :=
+      (Label.outerRegion_step_eq_boundaryHull σ S.hLR).trans_subset hS.boundaryHull_subset
     refine (h4 hbΩ').trans ((h2.1 n hk.le b ((ℓ.step σ S.hLR).toDomainSeq.mem_layerBonds.2 ⟨Or.inl ((ℓ.step σ S.hLR).Λ_subset_Ω n (hΛ h5)),
-      fun h => hbΩ' (Scales.mem_bondsMeeting.2 (Or.inl h)), fun h => hbΩ' (Scales.mem_bondsMeeting.2 (Or.inr h))⟩) (hW ((ℓ.step σ S.hLR).boundaryRegion_subset_outerRegion n h5)) (hW ((ℓ.step σ S.hLR).boundaryRegion_subset_outerRegion n h6))).trans (by rw [Data.afterStep_self]))
+      fun h => hbΩ' (Scales.mem_bondsMeeting.2 (Or.inl h)), fun h => hbΩ' (Scales.mem_bondsMeeting.2 (Or.inr h))⟩) (hW (Label.boundaryRegion_step_subset_outerRegion h5)) (hW (Label.boundaryRegion_step_subset_outerRegion h6))).trans (by rw [Data.afterStep_self]))
   · intro n ℓ hk σ S hS
     exact (key S hS _ rfl).2.1.2
   · intro n ℓ hk σ S hS
@@ -592,17 +595,20 @@ theorem exists_isBoundaryChangeConstants [ConnectedSpace G.carrier] (hr : G.IsLo
   obtain ⟨c, C₀, δ, hc, hδ, hloc⟩ := h0 eMc heMc
   obtain ⟨K', -, hK'⟩ := exists_isDiffeomorphOn_boundaryChange.{0}
   let O' : OldTestsConstants := (O.withc₈ (min O.c₈ c) (lt_min O.c₈_pos hc)).withδ₂ (min O.δ₂ δ) (lt_min O.δ₂_pos hδ)
-  have hO' : K.IsOldTestsConstants hr hG eMc O' := fun C H hL he hP =>
-    ((hO C H hL he hP).of_c₈_le (lt_min O.c₈_pos hc) (min_le_left _ _)).of_δ₂_le (lt_min O.δ₂_pos hδ) (min_le_left _ _)
+  have hO' : K.IsOldTestsConstants hr hG eMc O' :=
+    hO.mono (OldTestsConstants.le_def.2 ⟨min_le_left _ _, min_le_left _ _, le_rfl⟩)
   refine ⟨O', min_le_left _ _, rfl, min_le_left _ _, hO', ?_⟩
   let B : BoundaryChangeConstants := ⟨min (1 / 64) r, max C₀ (max K' 24), lt_min (by norm_num) hr.pos, min_le_left _ _,
     (le_max_right _ _).trans (le_max_right _ _)⟩
   have hclose := hloc O' B (min_le_right _ _) (min_le_right _ _) (le_max_left _ _)
-  refine ⟨B, fun C H hL he hP => ?_, min_le_right _ _, hclose⟩
-  have hB : B.LocalisedFieldClose O' H K.eM₁ K.R₂ := hclose C H hL he hP
-  have hrH : B.c_bc ≤ H.cubeTest.r := by rw [hP]; exact min_le_right _ _
+  refine ⟨B, fun C H hMS => ?_, min_le_right _ _, hclose⟩
+  have hB : B.LocalisedFieldClose O' H K.eM₁ K.R₂ :=
+    hclose C H hMS.L_eq hMS.eMc_le_mT hMS.cubeTest_eq
+  have hrH : B.c_bc ≤ H.cubeTest.r := by rw [hMS.cubeTest_eq]; exact min_le_right _ _
   have hi := hB.normBoundaryFieldLe hrH
-  refine ⟨hi, fun n _ _ _ S hS ↦ ?_, hB.deviationEqOrLe hrH (hO' C H hL he hP)⟩
+  -- (iii) at a step, where the rule of the tests is `m`
+  refine ⟨hi, fun n _ _ _ S hS ↦ ?_, fun _ _ _ _ S hS ↦ hB.deviationEqOrLe hrH
+    (hMS.holds hO' hS.usesMeanTransports.usesAxialOrMeanTransports) S hS⟩
   -- (ii) from (i) and `exists_isDiffeomorphOn_boundaryChange`
   have hη := B.fieldBound_nonneg O' C (n + 1) hS.ε_pos.le
   refine hK' hS.g_pos hS.toReal_ϑ_pos hS.toReal_ϑ_le (fun t ht ↦ hi S hS _ ht) ?_

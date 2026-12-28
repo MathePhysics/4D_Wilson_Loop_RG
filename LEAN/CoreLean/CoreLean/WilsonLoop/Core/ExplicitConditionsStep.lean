@@ -211,7 +211,7 @@ theorem HasExplicitConditions.stepRestrict (hR : (R.toStepRadii P.β Cα c).IsVa
     rwa [PairOn.toConfig_of_mem _ b.2] at this
   have hc0 : 0 ≤ c * R.ρ₀ n := mul_nonneg hR.c_nonneg (hR.ρ₀_nonneg n)
   have hstep := explicitConditions_step P.setting.hG hComplex P.setting.pair hL
-    (show 1 ≤ C.eM by have := C.eM₂_add_two_le; omega) hn hjn
+    (show 1 ≤ C.eM by have := C.eM₂_add_two_le; omega) (Nat.le_of_succ_le hn) hjn
     (by rw [hΩ'.zero]; exact Scales.toTorus_univ) (by rw [hΩ0]; exact Scales.toTorus_univ)
     (fun i hi y hy z hz ↦ hΩ'.sep i hi y hy z
       (by rwa [show sp C.seqDom.L C.seqDom.k (i + 1) = C.spacing (i + 1) from

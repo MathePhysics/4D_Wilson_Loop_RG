@@ -18,6 +18,8 @@ agree at all of them.
   real pairs.
 -/
 
+@[expose] public section
+
 open scoped Classical Matrix Matrix.Norms.L2Operator
 open Finset
 
