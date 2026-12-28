@@ -3084,6 +3084,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Blocks
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.FinEquiv
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
+public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbsBound
 public import CoreLean.WilsonLoop.ForMathlib.Dynamics.BirkhoffSum.TranslationMean
 public import CoreLean.WilsonLoop.ForMathlib.GroupTheory.GroupAction.Quotient
 public import CoreLean.WilsonLoop.ForMathlib.GroupTheory.GroupAction.StabilizerEqBot

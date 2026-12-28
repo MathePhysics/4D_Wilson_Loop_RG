@@ -485,7 +485,9 @@ theorem isBoxCocycleSum_zero (k : ℕ) : IsBoxCocycleSum k (0 : TorusCochain A n
     fun S _ ↦ by simp⟩
 
 /-- **A sum of box cocycles is a coboundary** on the `k`-cells, `k < d`
-(`exists_coboundary_eq_of_isCocycle` for each term). -/
+(`exists_coboundary_eq_of_isCocycle` for each term).  [FV] (`lem:correction`, third sentence)
+asserts more, a *locally determined* primitive; the support of the primitive is not part of this
+statement. -/
 theorem IsBoxCocycleSum.exists_coboundary_eq (hk : k < d) (h : IsBoxCocycleSum k w) :
     ∃ c : TorusCochain A n, ∀ S : Finset (Fin d), S.card = k → coboundary c S = w S := by
   obtain ⟨m, v, a, D, hv, hD, hbox, hw⟩ := h

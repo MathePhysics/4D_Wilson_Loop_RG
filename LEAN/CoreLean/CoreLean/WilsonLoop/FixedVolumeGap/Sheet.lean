@@ -12,14 +12,14 @@ over `{s < δ}`, so that `V_δ` meets each fibre `γ V_δ` of `Γ` at most once;
 of a field for one lift agree on every plaquette farther than the range `D` from the marks.
 
 The plaquette weight controls the distance to `1`: for a unitary `U`,
-`|U_ij - δ_ij|² ≤ 2 (N - Re Tr U) = 2N s(U)` (`Matrix.norm_sub_one_apply_sq_le`), so that the sets
+`|U_ij - δ_ij|² ≤ N |U - 1|²_HS = 2N s(U)` (upstream's `CoreLean.plaquette_norm`), so that the sets
 `{s < δ}` shrink into every neighbourhood of `1` in `G` (`GaugeGroup.exists_wilsonTerm_lt_subset`);
 taking one inside an evenly covered neighbourhood of `1`, the sheet `V_δ`, a connected subset of
 its preimage, lies in one sheet of the trivialisation.
 
 ## Main statements
 
-* `Matrix.norm_sub_one_apply_sq_le`: the entries of `U - 1` for a unitary `U`.
+* `CoreLean.WilsonLoop.norm_sub_one_apply_sq_le_wilsonTerm`: the entries of `V - 1` for `V ∈ G`.
 * `CoreLean.GaugeGroup.exists_wilsonTerm_lt_subset`: `{s < δ₀}` lies in a given neighbourhood of
   `1` for small `δ₀`.
 * `CoreLean.GaugeGroup.UniversalCover.exists_injOn_sheet`: `π` is injective on `V_δ` for small `δ`.
@@ -33,57 +33,6 @@ noncomputable section
 
 open Filter Topology
 
-namespace Matrix
-
-variable {n : Type*} [Fintype n] [DecidableEq n]
-
-/-- **The entries of `U - 1` for a unitary matrix**: `|U_ij - δ_ij|² ≤ 2 (#n - Re Tr U)`.  The
-row `i` of `U` is a unit vector, at distance `2 - 2 Re U_ii` from `e_i`, and
-`1 - Re U_ii ≤ Σ_l (1 - Re U_ll)`, each term being nonnegative. -/
-theorem norm_sub_one_apply_sq_le {U : Matrix n n ℂ} (hU : U ∈ unitaryGroup n ℂ) (i j : n) :
-    ‖U i j - (1 : Matrix n n ℂ) i j‖ ^ 2 ≤ 2 * (Fintype.card n - (trace U).re) := by
-  have hle (l : n) : (U l l).re ≤ 1 :=
-    (Complex.re_le_norm _).trans (entry_norm_bound_of_unitary hU l l)
-  -- the row `i` is a unit vector
-  have hrow : ∑ l, ‖U i l‖ ^ 2 = 1 := by
-    have h : (U * Uᴴ) i i = (∑ l, ‖U i l‖ ^ 2 : ℝ) := by
-      simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, ← starRingEnd_apply,
-        RCLike.mul_conj]
-      norm_cast
-    have h₁ : U * Uᴴ = 1 := Unitary.mul_star_self_of_mem hU
-    rw [h₁, one_apply_eq] at h
-    exact_mod_cast h.symm
-  have hii : 1 - (U i i).re ≤ Fintype.card n - (trace U).re := by
-    rw [trace, Complex.re_sum, ← Finset.card_univ, Finset.card_eq_sum_ones, Nat.cast_sum,
-      Nat.cast_one, ← Finset.sum_sub_distrib]
-    exact Finset.single_le_sum (f := fun l ↦ (1 : ℝ) - (U l l).re)
-      (fun l _ ↦ sub_nonneg.2 (hle l)) (Finset.mem_univ i)
-  have hsq (l : n) : ‖U i l‖ ^ 2 ≤ 1 :=
-    (Finset.single_le_sum (f := fun l ↦ ‖U i l‖ ^ 2) (fun _ _ ↦ by positivity)
-      (Finset.mem_univ l)).trans_eq hrow
-  refine le_trans ?_ (mul_le_mul_of_nonneg_left hii zero_le_two)
-  by_cases hij : i = j
-  · subst hij
-    rw [one_apply_eq, ← Complex.normSq_eq_norm_sq, Complex.normSq_sub, Complex.normSq_one,
-      map_one, mul_one, Complex.normSq_eq_norm_sq]
-    linarith [hsq i]
-  · rw [one_apply_ne hij, sub_zero]
-    have h₂ : ‖U i j‖ ^ 2 + ‖U i i‖ ^ 2 ≤ 1 :=
-      calc ‖U i j‖ ^ 2 + ‖U i i‖ ^ 2 = ∑ l ∈ {j, i}, ‖U i l‖ ^ 2 :=
-            (Finset.sum_pair (f := fun l ↦ ‖U i l‖ ^ 2) (Ne.symm hij)).symm
-        _ ≤ ∑ l, ‖U i l‖ ^ 2 := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
-          fun _ _ _ ↦ by positivity
-        _ = 1 := hrow
-    have h₃ : (U i i).re ^ 2 ≤ ‖U i i‖ ^ 2 := by
-      rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
-      nlinarith [sq_nonneg (U i i).im]
-    have hre : -1 ≤ (U i i).re := by
-      have := (Complex.abs_re_le_norm (U i i)).trans (entry_norm_bound_of_unitary hU i i)
-      exact (abs_le.1 this).1
-    nlinarith [hle i]
-
-end Matrix
-
 namespace CoreLean
 
 namespace WilsonLoop
@@ -93,20 +42,28 @@ variable {N : ℕ}
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-/-- The plaquette weight is nonnegative: `Re tr V ≤ 1`. -/
-theorem wilsonTerm_nonneg {G : GaugeGroup N} (g : G.carrier) : 0 ≤ wilsonTerm g :=
-  sub_nonneg.2 (GaugeGroup.re_ntr_le_one g)
-
-/-- **The entries of `V - 1` are controlled by the plaquette weight**: `|V_ij - δ_ij|² ≤ 2N s(V)`
-(`Matrix.norm_sub_one_apply_sq_le`). -/
+/-- **The entries of `V - 1` are controlled by the plaquette weight**: `|V_ij - δ_ij|² ≤ 2N s(V)`.
+The left side is at most `∑_{a,b} |(V - 1)_ab|² = N |V - 1|²_HS` (`CoreLean.hs2_eq_sum`), and
+`|V - 1|²_HS = 2 s(V)` for a unitary `V` (`CoreLean.plaquette_norm`). -/
 theorem norm_sub_one_apply_sq_le_wilsonTerm {G : GaugeGroup N} (g : G.carrier) (i j : Fin N) :
     ‖((g : GLN) : Mat) i j - (1 : Mat) i j‖ ^ 2 ≤ 2 * N * wilsonTerm g := by
-  refine (Matrix.norm_sub_one_apply_sq_le (G.unitary g g.2) i j).trans_eq ?_
-  have hN : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Fin.pos i).ne'
-  have hre (z : ℂ) : ((N : ℂ)⁻¹ * z).re = (N : ℝ)⁻¹ * z.re := by
-    rw [← Complex.ofReal_natCast, ← Complex.ofReal_inv, Complex.re_ofReal_mul]
-  rw [wilsonTerm, ntr, hre, Fintype.card_fin]
-  field_simp
+  set X : Mat := ((g : GLN) : Mat) - 1
+  have hX : ‖X i j‖ ^ 2 ≤ ∑ a, ∑ b, Complex.normSq (X b a) := by
+    rw [← Complex.normSq_eq_norm_sq]
+    refine (Finset.single_le_sum (f := fun b ↦ Complex.normSq (X b j))
+      (fun _ _ ↦ Complex.normSq_nonneg _) (Finset.mem_univ i)).trans ?_
+    exact Finset.single_le_sum (f := fun a ↦ ∑ b, Complex.normSq (X b a))
+      (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ Complex.normSq_nonneg _) (Finset.mem_univ j)
+  have hs : ∑ a, ∑ b, Complex.normSq (X b a) = 2 * N * wilsonTerm g := by
+    have h₁ := hs2_eq_sum X
+    have h₂ := plaquette_norm (Fin.pos i) _ (G.unitary g g.2)
+    rw [hs_sq, ← wilsonTerm] at h₂
+    rw [h₂]
+    change _ = 2 * N * (1 / 2 * hs2 X)
+    have hN : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Fin.pos i).ne'
+    rw [h₁]
+    field_simp
+  exact hX.trans_eq hs
 
 end WilsonLoop
 
@@ -118,21 +75,6 @@ variable {N : ℕ} {G : GaugeGroup N}
 
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-/-- The inverse of an element of `G` is its adjoint. -/
-theorem coe_inv_eq_conjTranspose (g : G.carrier) :
-    (((g⁻¹ : G.carrier) : GLN) : Mat) = Matrix.conjTranspose ((g : GLN) : Mat) := by
-  have h : ((g : GLN) : Mat) * Matrix.conjTranspose ((g : GLN) : Mat) = 1 := by
-    rw [← Matrix.star_eq_conjTranspose]
-    exact Unitary.mul_star_self_of_mem (G.unitary g g.2)
-  rw [Subgroup.coe_inv]
-  exact (Units.eq_inv_of_mul_eq_one_left h).symm
-
-/-- **The plaquette weight is invariant under inversion**: `s(V⁻¹) = s(V)`. -/
-@[simp]
-theorem wilsonTerm_inv (g : G.carrier) : wilsonTerm g⁻¹ = wilsonTerm g := by
-  simp only [wilsonTerm, ntr, coe_inv_eq_conjTranspose, Matrix.trace_conjTranspose]
-  simp [Complex.mul_re]
 
 /-- The entries of `V` tend to those of `1` as the plaquette weight tends to `0`. -/
 private theorem tendsto_coe_comap_wilsonTerm :
@@ -175,9 +117,10 @@ variable (c : G.UniversalCover)
 theorem sheet_subset (δ : ℝ) : c.sheet δ ⊆ c.proj ⁻¹' {g | wilsonTerm g < δ} :=
   connectedComponentIn_subset _ _
 
-/-- **`π` is injective on the sheet `V_δ` for small `δ`** ([FV] §4, fv:226: "for small `δ` the
-set `{s < δ}` is evenly covered"): `{s < δ}` lies in an evenly covered neighbourhood of `1`, and
-the connected set `V_δ` in one sheet of its trivialisation. -/
+/-- **`π` is injective on the sheet `V_δ` for small `δ`** ([FV] §4, fv:226, where `δ` is chosen
+so small that the lifted product of every unmarked plaquette lies near a unique element of `Γ`):
+`{s < δ}` lies in an evenly covered neighbourhood of `1`, and the connected set `V_δ` in one sheet
+of its trivialisation. -/
 theorem exists_injOn_sheet : ∃ δ₀ > 0, ∀ δ ≤ δ₀, Set.InjOn c.proj (c.sheet δ) := by
   have hc := c.isCoveringMap_proj 1
   have : Nonempty (c.proj ⁻¹' {1}) := ⟨⟨1, map_one c.proj⟩⟩
@@ -206,9 +149,10 @@ theorem exists_eq_of_mem_sheet :
   have := h δ hδ ha hb (by simp)
   rwa [mul_left_inj, inv_inj, ι_inj] at this
 
-/-- **Two flux cocycles of a field for one lift agree away from the marks** ([FV] §4,
-`lem:correction`, fv:244–260, the first step: "away from the marks `w = z`"): for small `δ`, on
-every plaquette `p_{μν}(x)`, `μ < ν`, whose base point is farther than `D` from all marks. -/
+/-- **Two flux cocycles of a field for one lift agree away from the marks** ([FV] §4, fv:226:
+on an unmarked plaquette the lifted product lies near a unique element `z_p` of `Γ`, so that a
+flux cocycle is determined there): for small `δ`, on every plaquette `p_{μν}(x)`, `μ < ν`, whose
+base point is farther than `D` from all marks. -/
 theorem exists_isFluxCocycle_eq :
     ∃ δ₀ > 0, ∀ δ ≤ δ₀, ∀ (D : ℕ) {d : ℕ} {n : Fin d → ℕ} (U : TorusField G n)
       (Ũ : TorusField c.cover n) (w w' : TorusCochain c.Γ n), c.IsFluxCocycle δ D U Ũ w →

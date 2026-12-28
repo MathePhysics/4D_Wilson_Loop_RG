@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Conj
+public import CoreLean.WilsonLoop.GaugeGroup.Trace
 public import CoreLean.WilsonLoop.Proof.Expectation
 
 /-!
@@ -84,6 +85,18 @@ theorem continuous_wilsonTerm : Continuous (wilsonTerm (G := G)) := by
 theorem wilsonTerm_mul_mul_inv (g h : G.carrier) : wilsonTerm (g * h * g⁻¹) = wilsonTerm h := by
   simp only [wilsonTerm, ntr, Subgroup.coe_mul, Subgroup.coe_inv, Units.val_mul]
   rw [Matrix.trace_mul_cycle, Units.inv_mul, one_mul]
+
+/-- The plaquette weight is nonnegative: `Re tr V ≤ 1`. -/
+theorem wilsonTerm_nonneg (g : G.carrier) : 0 ≤ wilsonTerm g :=
+  sub_nonneg.2 (GaugeGroup.re_ntr_le_one g)
+
+/-- **The plaquette weight is invariant under inversion**: `s(V⁻¹) = s(V)`, the inverse of a
+unitary matrix being its adjoint (`CoreLean.inv_coe_unitary`). -/
+@[simp]
+theorem wilsonTerm_inv (g : G.carrier) : wilsonTerm g⁻¹ = wilsonTerm g := by
+  simp only [wilsonTerm, ntr, Subgroup.coe_inv, inv_coe_unitary (G.unitary g g.2),
+    Matrix.trace_conjTranspose]
+  simp [Complex.mul_re]
 
 end Term
 

@@ -138,7 +138,7 @@ abbrev TorusCochain (A : Type*) (n : Fin d → ℕ) :=
 
 namespace TorusCochain
 
-variable {A : Type*} [AddCommGroup A] {n : Fin d → ℕ}
+variable {n : Fin d → ℕ} {A : Type*} [AddCommGroup A]
 
 /-- The orientation sign `(-1)^{#{j ∈ S | j < i}}` of the face of the cell `S` opposite to the
 direction `i`. -/
@@ -368,6 +368,12 @@ theorem IsCocycle.sub_coboundary {k : ℕ} (hw : IsCocycle k w) (c : TorusCochai
 (`coboundary_apply_congr`). -/
 def IsFace (S : Finset (Fin d)) (y : TorusSite n) (T : Finset (Fin d)) (x : TorusSite n) : Prop :=
   ∃ i ∈ T, S = T.erase i ∧ (y = x + TorusSite.unit i ∨ y = x)
+
+/-- A face has one direction less than the cell. -/
+theorem IsFace.card_add_one {S T : Finset (Fin d)} {x y : TorusSite n} (h : IsFace S y T x) :
+    S.card + 1 = T.card := by
+  obtain ⟨i, hi, rfl, -⟩ := h
+  exact Finset.card_erase_add_one hi
 
 /-- **The coboundary on a cell depends only on the values on its faces.** -/
 theorem coboundary_apply_congr {T : Finset (Fin d)} {x : TorusSite n}

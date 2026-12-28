@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.FixedVolumeGap.Cluster
 public import CoreLean.WilsonLoop.FixedVolumeGap.Poincare
+public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbsBound
 
 /-!
 # A cocycle supported near a sparse set of sites is a sum of box cocycles
@@ -34,20 +35,6 @@ noncomputable section
 
 open Finset
 
-/-- The representative of least absolute value of the class of an integer `t` modulo `m` is at
-most `|t|` in absolute value. -/
-theorem ZMod.natAbs_valMinAbs_intCast_le {m : ℕ} [NeZero m] (t : ℤ) :
-    (ZMod.valMinAbs (t : ZMod m)).natAbs ≤ t.natAbs :=
-  ZMod.natAbs_min_of_le_div_two m _ t (by simp) (ZMod.natAbs_valMinAbs_le _)
-
-/-- If `|z| ≤ r` and `2r < m`, then `z + r` has the value `≤ 2r` in `[0, m)`. -/
-theorem ZMod.val_add_natCast_le_of_natAbs_valMinAbs_le {m : ℕ} [NeZero m] {z : ZMod m} {r : ℕ}
-    (hz : z.valMinAbs.natAbs ≤ r) (hr : 2 * r < m) : (z + (r : ZMod m)).val ≤ 2 * r := by
-  have h : z + (r : ZMod m) = ((z.valMinAbs + r : ℤ) : ZMod m) := by simp
-  have h₂ := ZMod.val_intCast (n := m) (z.valMinAbs + r)
-  rw [← h, Int.emod_eq_of_lt (by omega) (by omega)] at h₂
-  omega
-
 namespace CoreLean
 
 namespace WilsonLoop
@@ -76,13 +63,6 @@ theorem offset_le_of_isWithin {x y : TorusSite n} {r : ℕ} (h : IsWithin r x y)
 end TorusSite
 
 namespace TorusCochain
-
-omit [∀ i, NeZero (n i)] in
-/-- A face has one direction less than the cell. -/
-theorem IsFace.card_add_one {S T : Finset (Fin d)} {x y : TorusSite n} (h : IsFace S y T x) :
-    S.card + 1 = T.card := by
-  obtain ⟨i, hi, rfl, -⟩ := h
-  exact Finset.card_erase_add_one hi
 
 /-- The base point of a face of a cell is within `1` of the base point of the cell. -/
 theorem IsFace.isWithin {S T : Finset (Fin d)} {x y : TorusSite n} (h : IsFace S y T x) :
