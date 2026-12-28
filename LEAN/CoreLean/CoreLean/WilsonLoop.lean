@@ -333,6 +333,7 @@ public import CoreLean.WilsonLoop.Core.BoxDenominatorExtension
 public import CoreLean.WilsonLoop.Core.BoxDenominatorIntegral
 public import CoreLean.WilsonLoop.Core.BoxDenominatorRegime
 public import CoreLean.WilsonLoop.Core.BoxDensityBound
+public import CoreLean.WilsonLoop.Core.BoxDensityContinuity
 public import CoreLean.WilsonLoop.Core.BoxDensityCovariance
 public import CoreLean.WilsonLoop.Core.BoxDensityThreshold
 public import CoreLean.WilsonLoop.Core.BoxEntry
