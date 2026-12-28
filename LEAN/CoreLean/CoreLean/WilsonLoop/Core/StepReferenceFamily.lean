@@ -26,6 +26,13 @@ reference field `stepReference` is `V^{(n)}_W` on `𝖻(Ω_{n+1})` completed by 
 
 ## Main statements
 
+* `Label.bondCells_subset_support`: a support of the sequence of a step contains the blocks of the
+  bonds meeting `Ω_{n+1}`.
+* `HistoryTests.stepEvaluationFieldAt_cast_apply_of_mem_fixedBonds`: `V^{(n)}_W = V^{out}_n` on
+  `𝖿'`.
+* `HistoryTests.coarseAverage_stepEvaluationFieldAt`: `M(V^{(n)}_W) = W` on `𝖼(Ω_{n+1})`.
+* `HistoryTests.continuousOn_restrict_stepEvaluationFieldAt`: `W ↦ V^{(n)}_W` on `𝖻(Ω_{n+1})` is
+  continuous on `𝒲`, where the minimiser is continuous in the data.
 * `HistoryTests.exists_isStepReferenceFamily`: the case of a step of
   `thm:fluctuation-coordinates`, with a number `c > 0`
   (`MinimiserConstants.IsStepReferenceConstant`).
@@ -96,7 +103,9 @@ theorem continuous_stepNewData (Vo : GField G (C.cellNum n)) :
   (Data.continuous_withStep V n).comp (continuous_const.prodMk (GField.continuous_glue_left _ _))
 
 variable [NeZero N] {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
-  {hG : G.LieInput}
+  {hG : G.LieInput} {eMc : ℕ} {heM₁ : K.eM₁ ≤ C.mT + C.k}
+  {W : (ℓ.stepSeq hLR Ω).Support K.eM₁ heM₁ K.R₂} {ε : ℝ}
+  {w : (ℓ.stepCoordinateSets hLR Ω).coarse → G.carrier} {Vo : GField G (C.cellNum n)}
 
 /-- **`V^{(n)}_W` is the fixed field `V^{out}_n` on `𝖿'`** (Core, the proof of
 `thm:fluctuation-coordinates`, the case of a step), for `W ∈ 𝒲` and `ε' ≤ a^v_1` in the setting
@@ -108,7 +117,7 @@ theorem stepEvaluationFieldAt_cast_apply_of_mem_fixedBonds (hS : H.MinimiserSett
     (H.stepEvaluationFieldAt ℓ hLR Ω W.sites V w Vo).cast
         (C.L_mul_cellNum_succ (by omega)).symm b.1 b.2 =
       Vo.cast (C.L_mul_cellNum_succ (by omega)).symm b.1 b.2 := by
-  have hK := hS.fits (by norm_num) (ℓ.stepSeq hLR Ω)
+  have hK := hS.fits hS.eMc_le_eM (by norm_num) (ℓ.stepSeq hLR Ω)
   have h := (ℓ.stepSeq hLR Ω).fieldAverage_cast_apply_of_mem_fixedBonds hk hK.two_mul_L_le
     (hS.axialMinimiser_mem _ W H.𝔱 hε hw).2
     (fun c hc ↦ ℓ.bondCells_subset_support hLR Ω W hK hk le_rfl hc) hb
@@ -128,7 +137,8 @@ theorem coarseAverage_stepEvaluationFieldAt (hS : H.MinimiserSetting K hr hG eMc
   funext c
   have h := (ℓ.stepSeq hLR Ω).fieldAverage_succ_apply_of_mem_fieldsWithData hk
     (hS.axialMinimiser_mem _ W H.𝔱 hε hw).2 (Label.stepSeq_Ω_add_two Ω) c.2
-    (ℓ.bondCells_subset_support hLR Ω W (hS.fits (by norm_num) (ℓ.stepSeq hLR Ω)) hk le_rfl c.2)
+    (ℓ.bondCells_subset_support hLR Ω W (hS.fits hS.eMc_le_eM (by norm_num) (ℓ.stepSeq hLR Ω)) hk
+      le_rfl c.2)
   rw [fieldAverage_succ, stepNewData, Data.withStep_succ, stepNewField,
     GField.glue_of_mem c.2] at h
   exact h
@@ -150,12 +160,12 @@ theorem continuousOn_restrict_stepEvaluationFieldAt (hS : H.MinimiserSetting K h
         ((H.stepEvaluationFieldAt ℓ hLR Ω W.sites V w Vo).cast
           (C.L_mul_cellNum_succ (by omega)).symm))
       (H.stepRegularSet ℓ hLR Ω W.sites V ε Vo) := by
-  have hK := hS.fits (by norm_num) (ℓ.stepSeq hLR Ω)
+  have hK := hS.fits hS.eMc_le_eM (by norm_num) (ℓ.stepSeq hLR Ω)
   have hα : 0 ≤ K.B₃ * max (H.newDataConstant ε) 0 := mul_nonneg K.B₃_nonneg (le_max_right _ _)
   have hB₃ : K.B₃ * max (H.newDataConstant ε) 0 ≤ regAvgSmallConst G H.cubeTest.r C.L := by
     refine (K.B₃_mul_lt_a₀v (max_le (hS.a₁v_eq ▸ hε) K.a₁v_pos.le)).le.trans ?_
     rw [← hS.a₀v_eq]
-    exact (hS.minimiserHyp _ W).a₀v_le
+    exact (hS.minimiserHyp hS.eMc_le_eM _ W).a₀v_le
   refine continuousOn_pi.2 fun b ↦ ?_
   -- the bond of `𝖻(Ω_{n+1})` as a bond of `T^{(n)}`, whose blocks lie in `W ∩ Ω_{n-1}`
   have hb : (b.1.1, b.1.2.cast (C.L_mul_cellNum_succ (by omega))) ∈

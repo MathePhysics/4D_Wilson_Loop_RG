@@ -245,7 +245,8 @@ theorem integral_smul_eq_integral_stepField (Ω : ℓ.newRegions hk)
   refine (integral_smul_eq_integral_fluctCoord (hG := H.cubeTest.hG) (f := fun w ↦ f (H.stepNewField ℓ T.hLR Ω w
     (T.outField Ω Vout))) (Φ := fun Vj ↦ Ψ (T.fineField Ω Vj (T.outField Ω Vout))) C.odd_L
     (C.three_le_cellNum_succ hk) (T.isStepReferenceFamily Ω Vout) T.hyp.mul_stepRadius_le
-    (hΨ.comp_measurable hfine) ⟨cΨ, fun _ ↦ hcΨ _⟩ (fun Vj h ↦ ?_)
+    (.of_bound (hΨ.comp_measurable hfine).aestronglyMeasurable cΨ (.of_forall fun _ ↦ hcΨ _))
+    (fun Vj h ↦ ?_)
     (hf.comp (GField.measurable_glue_left _)) ⟨cf, fun _ ↦ hcf _⟩).trans ?_
   · by_contra h0
     obtain ⟨w, hw, B, hB, he⟩ := hΨ0 Vout Vj h0
