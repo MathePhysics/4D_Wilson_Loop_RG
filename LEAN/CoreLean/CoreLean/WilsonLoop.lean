@@ -3323,6 +3323,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Mul
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Star.Unitary
 public import CoreLean.WilsonLoop.ForMathlib.Topology.ClosedGraph
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Covering.Group
 public import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.Annihilates
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.ContinuousOn
@@ -3412,6 +3413,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.TwistFunction
 public import CoreLean.WilsonLoop.GaugeGroup.UnitaryComplexified
 public import CoreLean.WilsonLoop.GaugeGroup.UnitaryLogarithm
 public import CoreLean.WilsonLoop.GaugeGroup.UnitaryRep
+public import CoreLean.WilsonLoop.GaugeGroup.UniversalCover
 public import CoreLean.WilsonLoop.GaugeGroup.ZariskiClosure
 public import CoreLean.WilsonLoop.Geometry
 public import CoreLean.WilsonLoop.Lattice
