@@ -210,8 +210,10 @@ structure IsLevelStep (𝔰 : LevelStepNumbers G L) (hM : 𝔰.K.A.blockThreshol
 on (`SmallFieldFrom`), with `m₀ ≤ e`, for numbers `𝔰` and upstream's numbers with `c_Γ ≤ c_J`, at a
 number `γ ≤ min {c, 1, γ_J}` of the local domains, then the theorem holds at every level of the
 setting (`IsLevelStep`) with constants `α` for which `M (ᾱ₀ + ᾱ₁) ≤ c`, and `α` and `c_loc` are the
-values of the theorem for numbers of the Core with the number `B_r` of `𝔰`. -/
-theorem exists_isLevelStep_of_smallFieldFrom (hsimple : G.IsSimple) {𝔰 : LevelStepNumbers G L}
+values of the theorem for numbers of the Core with the number `B_r` of `𝔰`. The block side is at
+least `7`, which upstream's radii of the fluctuation space (`spaceRadii`) need. -/
+theorem exists_isLevelStep_of_smallFieldFrom (hsimple : G.IsSimple) (hL7 : 7 ≤ L)
+    {𝔰 : LevelStepNumbers G L}
     (hM : 𝔰.K.A.blockThreshold ≤ L ^ P.e) {F : ActNums} {mF : ℕ} {cA CA a₆ b C₁₈ cΓ cs : ℝ}
     {q : ℕ} {m₀ : ℕ} {cJ γJ γ c : ℝ} (hcΓ' : 0 < F.cGam') (hFJ : F.cGam ≤ cJ) (ha₆ : 0 < a₆)
     (hb : 0 < b) (hC₁₈ : 0 < C₁₈) (hcΓ : 0 < cΓ) (hcs : 0 < cs) (hγ : 0 < γ)
@@ -266,7 +268,7 @@ theorem exists_isLevelStep_of_smallFieldFrom (hsimple : G.IsSimple) {𝔰 : Leve
     ⟨𝔑.ᾱ₀ L ((L : ℝ) ^ P.e), 𝔑.ᾱ₁ L ((L : ℝ) ^ P.e), 𝔑.E₀ L ((L : ℝ) ^ P.e) 𝔰.K.κ,
       𝔑.ᾱ₀_pos hL0 hM0, 𝔑.ᾱ₁_pos hL0 hM0, one_pos.trans_le 𝔑.one_le_E₀⟩
   obtain ⟨𝔫, εf₀, hεf₀, hC₁₀, h𝔫F, h𝔫r, -, -, h𝔫γ, -, H⟩ :=
-    H.exists_pinned (by omega) 𝔰.K.A.one_le_Br hm₀ α.α₁_pos hα₁ rfl
+    H.exists_pinned hL7 𝔰.K.A.one_le_Br hm₀ α.α₁_pos hα₁ rfl
       (𝔑.E₀_eq_stepE₀ F rfl L P.e 𝔰.K.κ) rfl
   let C := c11n cA α.E₀ 𝔰.K.κ L ((L : ℝ) ^ P.e) 𝔫.C₁₀ q
   have hC : 0 < C := lt_max_of_lt_right (lt_max_of_lt_right (by positivity))
@@ -338,7 +340,7 @@ theorem exists_levelStepNumbers [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 4
   have hγ := levelStepGamma_pos K.κ hγ₀ hcrl hc hγJ
   obtain ⟨m₀, H⟩ := H K.κ hκ _ hγ (levelStepGamma_le_γ₀ _) (levelStepGamma_le_mul_exp _) K.A.Br hBr
   filter_upwards [eventually_blockThreshold_le K.A, eventually_le_pow_e G L (L ^ m₀)] with P hM hm₀
-  exact ⟨hM, P.exists_isLevelStep_of_smallFieldFrom (𝔰 := 𝔰) hsimple hM hF.cGam'_pos
+  exact ⟨hM, P.exists_isLevelStep_of_smallFieldFrom (𝔰 := 𝔰) hsimple (by omega) hM hF.cGam'_pos
     hF.cGam_le_bound ha₆ hb hC₁₈ hcΓ hcs hγ (levelStepGamma_le_min_one _)
     (levelStepGamma_le_γJ _) H ((Nat.pow_le_pow_iff_right (by omega)).1 hm₀)⟩
 
@@ -441,9 +443,9 @@ theorem exists_levelStepNumbers_threshold [ConnectedSpace G.carrier] (hL : Odd L
   -- `L^{m₀} ≤ C_M (1 + κ + log B_r + log γ⁻¹) ≤ L^e`
   have hle : (L : ℝ) ^ m₀ ≤ (L : ℝ) ^ P.e := by
     refine hm₀.trans (le_trans ?_ hCM)
-    refine mul_le_mul_of_nonneg_left (add_le_add_left ?_ _) hCM0.le
+    refine mul_le_mul_of_nonneg_left (add_le_add le_rfl ?_) hCM0.le
     exact le_max_right _ _
-  exact ⟨hM, P.exists_isLevelStep_of_smallFieldFrom (𝔰 := 𝔰) hsimple hM hF.cGam'_pos
+  exact ⟨hM, P.exists_isLevelStep_of_smallFieldFrom (𝔰 := 𝔰) hsimple (by omega) hM hF.cGam'_pos
     hF.cGam_le_bound ha₆ hb hC₁₈ hcΓ hcs hγ (levelStepGamma_le_min_one _)
     (levelStepGamma_le_γJ _) H
     ((pow_le_pow_iff_right₀ (by exact_mod_cast (by omega : 1 < L))).1 hle)⟩

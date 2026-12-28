@@ -376,6 +376,14 @@ theorem regionChangeTerm_eq_zero_of_notMem_cascadeRegions (h : Λ ∉ C.cascadeR
   HistoryTests.BoundaryChangeStep.regionChangeIntegral_eq_zero_of_notMem_cascadeRegions
     (T.fibreStep (.ofCascade Ω R Λ) w Vout) h ..
 
+/-- **The term of a union `Λ` outside the start of the cascade vanishes** (Core, the remark after
+`def:step-operation`): it is not a region of the cascade
+(`CubeSystem.notMem_cascadeRegions_of_not_subset`). -/
+theorem regionChangeTerm_eq_zero_of_not_subset (h : ¬Λ ⊆ C.cascadeStart hk Ω R) :
+    T.regionChangeTerm Ω R t' Λ Φ w Vout = 0 :=
+  T.regionChangeTerm_eq_zero_of_notMem_cascadeRegions t' Φ
+    (CubeSystem.notMem_cascadeRegions_of_not_subset h)
+
 variable {Φ} in
 /-- **The term of `(Ω_{n+1}, 𝖱, Λ)` vanishes where the other factors of the integrand over `A`
 vanish on the domain of the integral.** -/
