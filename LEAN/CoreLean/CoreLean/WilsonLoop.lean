@@ -2066,6 +2066,7 @@ public import CoreLean.WilsonLoop.Core.SmallOn
 public import CoreLean.WilsonLoop.Core.SmallPlaquettesNhds
 public import CoreLean.WilsonLoop.Core.SmallerSupport
 public import CoreLean.WilsonLoop.Core.SmallerSupportExistence
+public import CoreLean.WilsonLoop.Core.SmoothPair
 public import CoreLean.WilsonLoop.Core.SpaceBounds
 public import CoreLean.WilsonLoop.Core.SpaceNumbers
 public import CoreLean.WilsonLoop.Core.SpacePairs
