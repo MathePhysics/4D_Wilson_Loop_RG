@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
 public import CoreLean.WilsonLoop.Core.StageChainEnds
+public import CoreLean.WilsonLoop.Core.StageReadBonds
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariablesJacobian
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
@@ -187,6 +188,15 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
   have _ := @DensityTerm.ComponentForm.HaarBlock.stageOldFieldsEquiv_fst_apply
   have _ := @Label.IsSmallOld.measurePreserving_stageSlabEquiv
   have _ := @MinimiserConstants.IsStageNumbers.isChangeOfVariables_stageChain_slab
+  -- What a stage reads: its map, density and domain read the data `V₀` overwritten by the kept
+  -- variables on `stageReadBonds` only, which contain no bond of `𝖻(D_i)`, `i ≤ j`, or of `𝖼(D_i)`,
+  -- `i ≥ j`; with the factorisation of the data of the label on these bonds (the next step), `V₀`
+  -- is a function of the parameters which the composite keeps.
+  have _ := @Label.IsSmallOld.dependsOnBonds_stageMap
+  have _ := @Label.IsSmallOld.dependsOnBonds_stageDensity
+  have _ := @Label.IsSmallOld.dependsOnBonds_stageCoordinateDomain
+  have _ := @Label.IsSmallOld.disjoint_stageReadBonds_stageVariableBonds
+  have _ := @Label.IsSmallOld.disjoint_stageReadBonds_stageAverageBonds
   -- The density `J(W, g_j B_j) g_j^{d #D*_j}` of `eq:stage-jacobian` in the coordinates `B_j`: the
   -- change of variables formula of Mathlib on a set where the map is injective and differentiable.
   have _ := @MeasureTheory.Measure.isChangeOfVariables_of_hasFDerivWithinAt.{0}
