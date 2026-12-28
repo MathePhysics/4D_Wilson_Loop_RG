@@ -210,6 +210,7 @@ public import CoreLean.WilsonLoop.Core.BodyLinksAtPair
 public import CoreLean.WilsonLoop.Core.BodySecondConfig
 public import CoreLean.WilsonLoop.Core.BodySecondField
 public import CoreLean.WilsonLoop.Core.BodyThirdFrame
+public import CoreLean.WilsonLoop.Core.BondAverageBounds
 public import CoreLean.WilsonLoop.Core.BondBlocks
 public import CoreLean.WilsonLoop.Core.BondBracketBounds
 public import CoreLean.WilsonLoop.Core.BondBracketVertices
