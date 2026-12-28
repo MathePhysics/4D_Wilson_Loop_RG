@@ -658,6 +658,8 @@ theorem componentAttachments : True := by
   -- The bound of the lemma, from the forms of 𝔧' and their five numbers.
   have _ := @Label.siteNbhd_chainNbhd_two_subset_cutSourceNbhd
   have _ := @Label.AreSmallOld.decaysFrom_cubeForce_cutSourceNbhd
+  have _ := @SecondEntryForms.IsFormOf.cutoff
+  have _ := @SecondEntryForms.IsOfUnitSizeOn.cutoff
   trivial
 
 end CoreLean.WilsonLoop
