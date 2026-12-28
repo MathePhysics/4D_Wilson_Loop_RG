@@ -43,19 +43,20 @@ multiplicity, which goes whole to one group).
 
 * `TermConstituent.ties_adj_of_touchesSites`, …, `TermConstituent.ties_adj_of_incompatible`: the
   ties (i)–(v).
-* `DressedLoopForm.tiesOccurrences_stepMerging`: the rule ties an occurrence vertex to every member
-  with which a group of its cluster is incompatible (`DressedLoopForm.TiesOccurrences`), so that
-  the regrouping of the members and the occurrence vertices
-  (`DressedLoopForm.tsum_sigma_occurrenceFactor_mul_eq_tsum_isCompatibleMergeFamily`) applies to it.
+* `DressedLoopForm.tiesOccurrences_mergeComap_inl_merging`: the rule ties an occurrence vertex to
+  every member with which a group of its cluster is incompatible
+  (`DressedLoopForm.TiesOccurrences`), so that the regrouping of the members and the occurrence
+  vertices (`DressedLoopForm.tsum_sigma_occurrenceFactor_mul_eq_tsum_isCompatibleMergeFamily`) applies to it.
 
 ## Implementation notes
 
-* **The choices are parameters.**  [WL] fixes the piece of a marked polymer which lies on a loop
-  and the arc added between two tied pieces up to choices at equal lengths, and averages over the
-  remaining choices with equal weights.  Here the pieces of the marked polymers and the added arcs
+* **The choices are parameters.**  [WL] determines the piece of a marked polymer which lies on a
+  loop and the arc added between two tied pieces; only the ties at equal lengths are broken by a
+  rule and averaged with equal weights.  Here the pieces of the marked polymers and the added arcs
   are arguments of `TermConstituent.mergeData`, and every statement made on the rule holds for every
-  choice, so that an identity proved for each choice holds for [WL]'s average.  The pieces and
-  arcs of [WL] are to be defined with the geometry of the arcs of a loop.
+  choice.  The statements about [WL]'s groups which use more than the rule need the properties
+  (a)–(c) listed at `ArcMergeData` of [WL]'s pieces and arcs, which are to be defined with the
+  geometry of the arcs of a loop.
 * **The readings.**  A component *touches* a member if it meets the cubes which meet the
   neighbourhood of radius `1` of the dependence set (the reading of the expansion of the words,
   `IsLocal.dependsOnTouching_movedPair_meeting`, which enlarges [WL]'s by one).  Two domains are
@@ -97,7 +98,9 @@ structure MarkedConstituent where
   polymer : Finset G.Idx
   /-- The components `𝔜_M` of the groups of `𝔊(M)`, unions of cubes of `π_k`. -/
   components : Finset (Finset g.Idx)
-  /-- The members `𝔅(M)` touched by the components. -/
+  /-- The members `𝔅(M)` touched by the components.  The ties recompute the touching from the
+  components (`MarkedConstituent.TouchesSites`); that these are the members which the components
+  touch is a condition of validity of a term. -/
   touched : Finset Q
   /-- The links `(T, 𝒞)` carried by the marked polymer. -/
   links : Finset (Finset (Finset G.Idx) × Multiset (Finset G.Idx))
@@ -106,23 +109,23 @@ structure MarkedConstituent where
 
 namespace MarkedConstituent
 
-variable {g G Q} (M M' : MarkedConstituent g G Q)
+variable {g G Q} [NeZero n] (M M' : MarkedConstituent g G Q)
 
 /-- **The domain of a marked polymer** ([WL] `def:groups-of-step`): the set `M` together with the
 domains of the links which it carries, the supports of their clusters. -/
 def domain : Finset G.Idx :=
   M.polymer ∪ M.links.sup fun l ↦ l.2.sup
 
+omit [NeZero n] in
 theorem polymer_subset_domain : M.polymer ⊆ M.domain :=
   subset_union_left
 
+omit [NeZero n] in
 /-- The support of the cluster of a carried link lies in the domain. -/
 theorem sup_subset_domain {l : Finset (Finset G.Idx) × Multiset (Finset G.Idx)}
     (hl : l ∈ M.links) : l.2.sup ⊆ M.domain :=
   (le_sup (f := fun l : Finset (Finset G.Idx) × Multiset (Finset G.Idx) ↦ l.2.sup) hl).trans
     subset_union_right
-
-variable [NeZero n]
 
 /-- **A component touches a set of fine sites** ([WL] `sec:localisation-expansion`: its interior
 meets the dependence set of a member): some component of `M` meets the cubes which meet the
@@ -176,7 +179,8 @@ occurrence, whose dependence set is incompatible with its domain;
 (iv) a marked polymer is tied to another whose polymer, or one of whose links, is incompatible with
 one of its links;
 (v) an occurrence vertex is tied to a member with which a group of its cluster is incompatible
-(for `Inc`; a group counts as incompatible with itself in [WL]). -/
+(for `Inc`; a group counts as incompatible with itself in [WL], as it does for the incompatibility
+of a dressed loop, `DressedLoopForm.incompatible_refl`). -/
 def Tie : TermConstituent γ hk hk' → TermConstituent γ hk hk' → Prop
   | .inr M, .inl (.inl W) => M.TouchesSites W.body ∨ M.DomainMeetsSites W.body
   | .inr M, .inl (.inr v) => ∃ q ∈ v.1, M.DomainMeetsSites q.body
@@ -256,7 +260,10 @@ end TermConstituent
 variable {γ} in
 /-- **The filling of the gaps within the traversals** ([WL] `def:groups-of-step`: "we also fill the
 gaps between occupied positions of a class in the same traversal"), for the traversals of `s` fine
-bonds: the traversal of a position `p` of the loop `c` is `(c, p / s)`, as in `placeTraversals`. -/
+bonds: the traversal of a position `p` of the loop `c` is `(c, p / s)`, as in `placeTraversals`.
+These blocks are [WL]'s traversals when the fine loops are loops of a lattice of spacing a multiple
+of `s` refined to the fine lattice and read from a site of that lattice
+(`IsStepLoops.eq_refinePath`), so that a traversal does not wrap around the end of the list. -/
 def traversalFill (s : ℕ) : ClosureOperator (Set (Σ c, Fin (γ c).length)) :=
   Set.blockFill (fun p : Σ c, Fin (γ c).length ↦ (p.1, (p.2 : ℕ) / s)) fun p ↦ (p.2 : ℕ)
 
@@ -267,9 +274,12 @@ variable {γ hk hk'}
 /-- **The merging rule of [WL] `def:groups-of-step`** on the constituents of a term of the step
 `k + 1`, for the incompatibility `Inc` of the groups of the step `k`: the ties (i)–(v)
 (`TermConstituent.ties`), the pieces (`TermConstituent.pieces`), the arcs `gap` added between tied
-pairs, and the filling within the traversals of the step `k + 1` (`traversalFill`).  The pieces
-of the marked polymers and the added arcs are choices which [WL] averages with equal weights;
-the statements on the rule hold for every choice. -/
+pairs, and the filling within the traversals of the step `k + 1` (`traversalFill`).  In [WL] the
+pieces of the marked polymers and the added arcs are determined, up to the ties at equal lengths,
+which are averaged with equal weights; here they are arguments, and the statements on the rule
+hold for every choice.  Statements about [WL]'s groups which use more than the rule
+(`prop:regrouping`, `lem:group-covering`) need the properties (a)–(c) at `ArcMergeData` of the
+pieces and arcs. -/
 def mergeData (Inc : TermGroup C γ hk → TermGroup C γ hk → Prop)
     (markedPieces : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk) →
       Set (Σ c, Fin (γ c).length))
@@ -297,15 +307,16 @@ variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {k : ℕ} {t : CoreTerm C
 the occurrence vertices), the rule for the incompatibility of the groups of the form, for every
 choice of the pieces of the marked polymers and of the added arcs, ties an occurrence vertex to
 every member with which a group of its cluster is incompatible (tie (v)). -/
-theorem tiesOccurrences_stepMerging (hk' : k + 1 ≤ C.k)
+theorem tiesOccurrences_mergeComap_inl_merging (hk' : k + 1 ≤ C.k)
     (markedPieces : MarkedConstituent (C.pi k t.label.ord_le) (C.pi (k + 1) hk')
       (TermGroup C γ t.label.ord_le) → Set (Σ c, Fin (γ c).length))
     (gap : TermConstituent γ t.label.ord_le hk' → TermConstituent γ t.label.ord_le hk' →
       Set (Σ c, Fin (γ c).length)) :
     F.TiesOccurrences
-      (mergeComap Sum.inl (TermConstituent.mergeData F.Incompatible markedPieces gap).merging) := by
+      (Finset.mergeComap Sum.inl
+        (TermConstituent.mergeData F.Incompatible markedPieces gap).merging) := by
   rintro v W ⟨q, hq, hqW⟩
-  simp only [mergeComap_apply, Set.image_singleton]
+  simp only [Finset.mergeComap_apply, Set.image_singleton]
   exact ArcMergeData.merging_singleton_of_adj (TermConstituent.ties_adj_of_incompatible hk' hq hqW)
 
 end DressedLoopForm

@@ -24,7 +24,6 @@ closure operator on the sets of positions, the filling (`ArcMergeData`).  The me
 * `ArcMergeData.arcSet`: the arc set of a set of constituents, monotone.
 * `ArcMergeData.merging`: two sets are merged if a constituent of one is tied to a constituent of
   the other, or if their arc sets meet.
-* `mergeComap f P`: a merging condition pulled back along a map.
 * `Set.blockFill blk pos`: the filling of the gaps between occupied positions of each block (each
   traversal), a closure operator.
 
@@ -32,15 +31,16 @@ closure operator on the sets of positions, the filling (`ArcMergeData`).  The me
 
 * `ArcMergeData.merging_singleton_of_adj`, `ArcMergeData.mergeSetoid_of_reachableIn`: tied
   constituents, and constituents joined by a chain of ties, lie in one class.
-* `ArcMergeData.merging_of_subset_arcSet`, `ArcMergeData.mergeSetoid_of_subset_arcSet`: **[WL]'s
+* `ArcMergeData.merging_of_subset_arcSet`, `ArcMergeData.mergeSetoid_of_subset_arcSet`,
+  `ArcMergeData.mem_part_mergeClasses_of_subset_arcSet`: **[WL]'s
   absorption clause**, "a member one of whose intervals lies in the arc set of a class belongs to
   that class", holds for the classes of the rule: a nonempty part of the pieces of a constituent
   which lies in the arc set of a class merges it with that class.
-* `ArcMergeData.isMergeClosed_of`: an equivalence relation which contains the tied pairs and in
+* `ArcMergeData.isMergeClosed_merging`: an equivalence relation which contains the tied pairs and in
   which classes with meeting arc sets coincide is closed under the rule, so that the groups lie in
   its classes ([WL] `lem:group-covering`(iii), "since the groups are the classes of the smallest
   equivalence relation with these properties").
-* `ArcMergeData.IsMergeFamily.disjoint_arcSet`, `ArcMergeData.IsMergeFamily.not_adj`: the arc sets
+* `Finset.IsMergeFamily.disjoint_arcSet`, `Finset.IsMergeFamily.not_adj`: the arc sets
   of distinct groups are disjoint, and no constituent of one is tied to one of another
   ([WL] `prop:regrouping`).
 
@@ -52,10 +52,12 @@ closure operator on the sets of positions, the filling (`ArcMergeData`).  The me
   that the arc set of the class of the member meets that of the other class in the interval: the
   clause is implied by the bond-sharing clause (`mergeSetoid_of_subset_arcSet`), and the rule is
   stated with two clauses.
-* **The added arcs are data.**  [WL] adds between the pieces of a tied pair on one loop the shorter
-  of the two arcs between them, with a rule for equal lengths and "equal weights of sum one" over
-  the remaining choices.  Here the arc is a function `gap` of the pair, any choice; the statements
-  of this file hold for every choice.
+* **The pieces and the added arcs are data.**  [WL] determines the pieces of the constituents and
+  the arc added between the pieces of a tied pair on one loop (the shorter of the two arcs between
+  them); only the ties at equal lengths are broken by a rule and averaged with "equal weights of
+  sum one".  Here the pieces and the arc are functions `pieces` and `gap`, and the statements of
+  this file hold for all of them; [WL]'s are `TermConstituent.mergeData`
+  (`Proof/TermConstituents.lean`).
 * **Ties form a graph**: [WL]'s relation is symmetric, and a tie of a constituent with itself
   plays no part, so that the ties are a `SimpleGraph`, and the tie clause is
   `SimpleGraph.adjBetween`.
@@ -107,40 +109,26 @@ theorem exists_blk_eq_of_mem_blockFill {S : Set X} {p : X} (hp : p ∈ blockFill
 
 end Set
 
-/-! ### Pulling back a merging condition -/
-
-section Comap
-
-/-- **A merging condition pulled back along a map**: `A` and `B` satisfy it if their images do.
-It is monotone in both sets.  For a map `α → β` of constituents (the members and the occurrence
-vertices among all the constituents of a term), it restricts a rule on `β` to `α`. -/
-def mergeComap (f : α → β) (P : Set β →o Set β →o Prop) : Set α →o Set α →o Prop where
-  toFun A :=
-    { toFun B := P (f '' A) (f '' B)
-      monotone' _ _ h := (P _).monotone (Set.image_mono h) }
-  monotone' _ _ h _ := P.monotone (Set.image_mono h) _
-
-@[simp]
-theorem mergeComap_apply (f : α → β) (P : Set β →o Set β →o Prop) (A B : Set α) :
-    mergeComap f P A B ↔ P (f '' A) (f '' B) :=
-  Iff.rfl
-
-end Comap
-
 /-! ### The data of the rule -/
 
 variable (α X) in
 /-- **The data of a merging rule by ties and arc sets** ([WL] `def:groups-of-step`): the ties
 between constituents, the pieces of a constituent (sets of positions on the loops), the arc
-`gap a b` added between the pieces of a tied pair (any choice; [WL] the shorter arc between the
-pieces when both lie on one loop, `∅` otherwise), and the filling of a set of positions (a closure
-operator; [WL] the filling of the gaps within the traversals, `Set.blockFill`). -/
+`gap a b` added between the pieces of a tied pair, and the filling of a set of positions (a closure
+operator; [WL] the filling of the gaps within the traversals, `Set.blockFill`).  The statements of
+this file hold for any data.  In [WL] the pieces and the arcs are determined (the arc of a tied
+pair on one loop is the shorter arc between the pieces, `∅` otherwise), up to the ties at equal
+lengths; the statements about [WL]'s groups which use more than the rule need three properties of
+them: (a) the pieces of a marked polymer contain the positions on which its tensor acts (the sets
+`S′ᵢ(Y)`; for the factorisation of the word in `prop:regrouping`); (b) an added arc joins the two
+pieces at their ends (so that the arc set of a group on one loop is one arc); (c) its length is
+bounded by the distance of the pieces along the loop (`lem:group-covering`(ii)). -/
 structure ArcMergeData where
   /-- The ties between constituents. -/
   tied : SimpleGraph α
   /-- The pieces of a constituent. -/
   pieces : α → Set X
-  /-- The arc added between the pieces of a tied pair. -/
+  /-- The arc added between the pieces of a tied pair (only its values on tied pairs enter). -/
   gap : α → α → Set X
   /-- The filling of a set of positions. -/
   fill : ClosureOperator (Set X)
@@ -193,6 +181,11 @@ def arcMeets : Set α →o Set α →o Prop where
     { toFun B := ¬Disjoint (D.arcSet A) (D.arcSet B)
       monotone' _ _ h hd hd' := hd (hd'.mono_right (D.arcSet.monotone h)) }
   monotone' _ _ h _ hd hd' := hd (hd'.mono_left (D.arcSet.monotone h))
+
+@[simp]
+theorem arcMeets_apply {A B : Set α} :
+    D.arcMeets A B ↔ ¬Disjoint (D.arcSet A) (D.arcSet B) :=
+  Iff.rfl
 
 /-- **The merging rule of [WL] `def:groups-of-step`**: two sets of constituents are merged if a
 constituent of one is tied to a constituent of the other, or if their arc sets meet.  The merge
@@ -255,11 +248,20 @@ theorem mergeSetoid_of_subset_arcSet (ha : a ∈ s) (hb : b ∈ s) {J : Set X} (
     Set.singleton_subset_iff.2 ⟨hb, (s.mergeSetoid D.merging).refl' b⟩
   mergeSetoid_of_apply ha hb <| ((D.merging _).monotone hb') (merging_of_subset_arcSet hJ hJb hJA)
 
+/-- **[WL]'s absorption clause** for the merge classes: a constituent `b` of `s` a nonempty part
+`J` of whose pieces lies in the arc set of the class of `a` belongs to that class. -/
+theorem mem_part_mergeClasses_of_subset_arcSet [DecidableEq α] (ha : a ∈ s) (hb : b ∈ s)
+    {J : Set X} (hJ : J.Nonempty) (hJb : J ⊆ D.pieces b)
+    (hJA : J ⊆ D.arcSet ((s.mergeClasses D.merging).part a)) :
+    b ∈ (s.mergeClasses D.merging).part a :=
+  mem_part_mergeClasses.2 ⟨ha, hb, mergeSetoid_of_subset_arcSet ha hb hJ hJb
+    (coe_part_mergeClasses ha ▸ hJA)⟩
+
 /-- **A relation closed under the clauses is closed under the rule** ([WL]
 `lem:group-covering`(iii)): an equivalence relation `r` which relates the tied constituents of `s`
 and in which two classes in `s` whose arc sets meet coincide is closed under `merging`; hence
 the groups lie in its classes (`Finset.mergeSetoid_le`). -/
-theorem isMergeClosed_of {r : Setoid α} (htied : ∀ a ∈ s, ∀ b ∈ s, D.tied.Adj a b → r a b)
+theorem isMergeClosed_merging {r : Setoid α} (htied : ∀ a ∈ s, ∀ b ∈ s, D.tied.Adj a b → r a b)
     (harc : ∀ a ∈ s, ∀ b ∈ s, ¬Disjoint (D.arcSet {x | x ∈ s ∧ r a x})
       (D.arcSet {x | x ∈ s ∧ r b x}) → r a b) :
     s.IsMergeClosed D.merging r := by
@@ -268,27 +270,31 @@ theorem isMergeClosed_of {r : Setoid α} (htied : ∀ a ∈ s, ∀ b ∈ s, D.ti
   · exact r.trans' hax (r.trans' (htied x hx y hy hxy) (r.symm' hby))
   · exact harc a ha b hb h
 
-namespace IsMergeFamily
+end ArcMergeData
 
-variable {S : Finset (Finset α)} {A B : Finset α}
+/-! ### The groups of a merge family -/
+
+namespace Finset.IsMergeFamily
+
+open ArcMergeData
+
+variable {D : ArcMergeData α X} {S : Finset (Finset α)} {A B : Finset α} {a b : α}
 
 /-- **The arc sets of distinct groups are disjoint** ([WL] `prop:regrouping`, "the arc sets of the
 groups of a term are pairwise disjoint"). -/
-theorem disjoint_arcSet (hS : Finset.IsMergeFamily D.merging S) (hA : A ∈ S) (hB : B ∈ S)
+theorem disjoint_arcSet (hS : IsMergeFamily D.merging S) (hA : A ∈ S) (hB : B ∈ S)
     (hAB : A ≠ B) : Disjoint (D.arcSet A) (D.arcSet B) :=
-  not_not.1 fun h ↦ (hS.pairwise hA hB hAB).2 (merging_of_not_disjoint h)
+  not_not.1 fun h ↦ (hS.pairwise hA hB hAB).2 (ArcMergeData.merging_of_not_disjoint h)
 
 /-- **No constituent of a group is tied to a constituent of another** ([WL] `prop:regrouping`). -/
-theorem not_adj (hS : Finset.IsMergeFamily D.merging S) (hA : A ∈ S) (hB : B ∈ S)
+theorem not_adj (hS : IsMergeFamily D.merging S) (hA : A ∈ S) (hB : B ∈ S)
     (hAB : A ≠ B) (ha : a ∈ A) (hb : b ∈ B) : ¬D.tied.Adj a b :=
   fun h ↦ (hS.pairwise hA hB hAB).2 (Or.inl ⟨a, ha, b, hb, h⟩)
 
 /-- **The pieces of a constituent of a group are disjoint from the arc set of another group**
 ([WL] `prop:regrouping`: "no interval of a member meets the arc set of another group"). -/
-theorem disjoint_pieces_arcSet (hS : Finset.IsMergeFamily D.merging S) (hA : A ∈ S)
+theorem disjoint_pieces_arcSet (hS : IsMergeFamily D.merging S) (hA : A ∈ S)
     (hB : B ∈ S) (hAB : A ≠ B) (ha : a ∈ A) : Disjoint (D.pieces a) (D.arcSet B) :=
-  (disjoint_arcSet hS hA hB hAB).mono_left (pieces_subset_arcSet (Finset.mem_coe.2 ha))
+  (hS.disjoint_arcSet hA hB hAB).mono_left (pieces_subset_arcSet (mem_coe.2 ha))
 
-end IsMergeFamily
-
-end ArcMergeData
+end Finset.IsMergeFamily

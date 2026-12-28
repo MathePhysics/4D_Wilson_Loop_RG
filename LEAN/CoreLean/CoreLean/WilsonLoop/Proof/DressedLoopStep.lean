@@ -373,12 +373,12 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- to the members, so the regrouping above applies to it.  Still to do: the pieces of the marked
   -- polymers and the added arcs of [WL] (here any choice), the validity of a term as a condition
   -- local to the groups, `prop:regrouping` on the full terms, and the factorisation of the word
-  -- over the groups (`ArcMergeData.IsMergeFamily.disjoint_arcSet`).
-  have _ := @DressedLoopForm.tiesOccurrences_stepMerging.{0}
+  -- over the groups (`Finset.IsMergeFamily.disjoint_arcSet`).
+  have _ := @DressedLoopForm.tiesOccurrences_mergeComap_inl_merging.{0}
   have _ := @ArcMergeData.mergeSetoid_of_subset_arcSet.{0, 0}
   have _ := @ArcMergeData.mergeSetoid_of_reachableIn.{0, 0}
-  have _ := @ArcMergeData.isMergeClosed_of.{0, 0}
-  have _ := @ArcMergeData.IsMergeFamily.disjoint_pieces_arcSet.{0, 0}
+  have _ := @ArcMergeData.isMergeClosed_merging.{0, 0}
+  have _ := @Finset.IsMergeFamily.disjoint_pieces_arcSet.{0, 0}
   -- The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss
   -- for the reference gas of the step `n + 1` (as `IsDressed.kp_referenceGas` gives it at the step
   -- `n` on the terms without large-field regions) makes `Σ_Γ |φ_{n+1}(Γ)|` finite.

@@ -19,6 +19,11 @@ These statements belong next to `Finset.mergeSetoid` in
 `ForMathlib/Order/Partition/MergeClasses.lean`; they are here to spare the many dependents of that
 file a rebuild.
 
+## Main definitions
+
+* `Finset.mergeComap f P`: a merging condition pulled back along a map, the restriction of a rule
+  on the constituents of a term to a part of them (the members and the occurrence vertices).
+
 ## Main statements
 
 * `Finset.mergeSetoid_of_apply_singleton`: two tied elements of `s` are related by the least
@@ -61,5 +66,19 @@ theorem IsMergeFamily.mem_of_apply_singleton [DecidableEq α] {S : Finset (Finse
   · exact hbB
   · exact absurd (OrderHom.apply_mono (P.monotone (Set.singleton_subset_iff.2 (mem_coe.2 ha)))
       (Set.singleton_subset_iff.2 (mem_coe.2 hbB)) h) (hS.pairwise hA hB hAB).2
+
+/-- **A merging condition pulled back along a map**: `A` and `B` satisfy it if their images do.
+It is monotone in both sets.  For a map `α → β` of constituents (the members and the occurrence
+vertices among all the constituents of a term), it restricts a rule on `β` to `α`. -/
+def mergeComap {β : Type*} (f : α → β) (P : Set β →o Set β →o Prop) : Set α →o Set α →o Prop where
+  toFun A :=
+    { toFun B := P (f '' A) (f '' B)
+      monotone' _ _ h := (P _).monotone (Set.image_mono h) }
+  monotone' _ _ h _ := P.monotone (Set.image_mono h) _
+
+@[simp]
+theorem mergeComap_apply {β : Type*} (f : α → β) (P : Set β →o Set β →o Prop) (A B : Set α) :
+    mergeComap f P A B ↔ P (f '' A) (f '' B) :=
+  Iff.rfl
 
 end Finset
