@@ -55,7 +55,8 @@ built for each, so that the dependency graph shows it until the steps that use i
   sentence (**tentative**, Core `lem:relic-reach`(i)).
 * `exists_eventually_hasPairEstimates_of_hasDensities`: [WL] `thm:lf-comparison`,
   `prop:stopping-shells`, Supplement `S-prop:dressed-loops-two-runs` on each young pair in common
-  variables (Supplement `S-lem:matched-terms`).
+  variables (any presentation; the physical one of Supplement `S-lem:matched-terms` is the witness
+  in [WL]).
 
 ## Implementation notes
 
@@ -191,7 +192,8 @@ runs (`ZeroCouplingSetting.WLConstruction.HasPairEstimates`): for every ensemble
 admissible loops at a level `q ≥ q_♯(c_𝒞, ḡ)` there are exponents of the comparison and constants
 `C`, `c > 0`, `0 ≤ ρ < 1` such that for `K` large, each run divided by a constant, the
 all-small-field pair and every other young pair at the depth `⌊H/2⌋` have presentations in common
-variables (Supplement `S-lem:matched-terms`) with `eq:lf-comparison`, the bound of the words
+variables (`StoppingTerms.PairPresentation`; any presentation will do, the witness in [WL] being the
+physical one of Supplement `S-lem:matched-terms`) with `eq:lf-comparison`, the bound of the words
 (`lem:term-bound`), the bound of their difference (`S-prop:dressed-loops-two-runs`) and the
 excesses of `eq:three-piece` (`thm:lf-comparison`; `prop:stopping-shells` with `lem:soft-shells`
 for `ℓ₀`), at the rate `C a_K` relative to the history factors `e^{b P}`.  It is **tentative** where

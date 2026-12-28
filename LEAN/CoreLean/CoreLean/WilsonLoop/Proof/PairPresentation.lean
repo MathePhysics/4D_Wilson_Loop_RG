@@ -7,10 +7,10 @@ public import CoreLean.WilsonLoop.Proof.TwoRunTerms
 # Matched terms of two runs in common variables — the comparison of [WL] `sec:cauchy-proof`
 
 The proof of [WL] `thm:cauchy` (`sec:cauchy-proof`) compares the young pairs of the two runs one by
-one.  The two terms of a matched pair are integrals over the same physical variables (Supplement
-`S-lem:matched-terms`), each the product `Π_X ϱ_X` of its tests and of the rest of its integrand,
-relative to the constant of the trivial term of its run, against the common product `λ` of Haar and
-Lebesgue measures (`thm:lf-comparison`).  On each pair [WL] splits the difference by
+one.  In [WL] the two terms of a matched pair are integrals over the same physical variables
+(Supplement `S-lem:matched-terms`), each the product `Π_X ϱ_X` of its tests and of the rest of its
+integrand, relative to the constant of the trivial term of its run, against the common product `λ`
+of Haar and Lebesgue measures (`thm:lf-comparison`).  On each pair [WL] splits the difference by
 `eq:three-piece`, bounds the common part by `eq:lf-comparison` times the bound of the word
 (`lem:term-bound`) and the change of the word by Supplement `S-prop:dressed-loops-two-runs`, and
 the two excesses by `thm:lf-comparison` and `prop:stopping-shells`; then it sums over the young
@@ -20,11 +20,17 @@ the weight `e^{(C_w + 1) P(X)}` ("since `1 + P ≤ e^P`").
 This file states the presentation of a pair in common variables with the four estimates of a pair,
 and proves the bound of each pair and the sums over the young pairs, which give the bounds of the
 pairs of the two runs (`StoppingTerms.TrivialPairBound`, `StoppingTerms.Matching.YoungPairBound`).
+A presentation is any measure space with functions which give the masses and numerators of the two
+terms: Lean does not tie it to the physical variables, and a point mass presents every pair, so a
+presentation alone asserts nothing; the content is in the estimates.  Supplement
+`S-lem:matched-terms` is where the physical presentation, the witness of the estimates, comes
+from.
 
 ## Main definitions
 
 * `StoppingTerms.PairPresentation A B ℓ ℓ'`: a term `ℓ` of run A and a term `ℓ'` of run B as
-  integrals over common variables: tests `Π_A`, `Π_B`, rests `ϱ_A`, `ϱ_B` and words `Ŵ_A`, `Ŵ_B`.
+  integrals over common variables: tests `Π_A`, `Π_B`, rests `ϱ_A`, `ϱ_B` and words `Ŵ_A`, `Ŵ_B`
+  (any measure space will do; the physical one is that of Supplement `S-lem:matched-terms`).
 * `StoppingTerms.PairPresentation.Estimate D β d σ`: the estimates of [WL] on a pair: the
   comparison `eq:lf-comparison` with the factor `D`, the words bounded by `β` (`lem:term-bound`),
   their difference by `d` on the common support (Supplement `S-prop:dressed-loops-two-runs`), and
@@ -51,6 +57,13 @@ pairs of the two runs (`StoppingTerms.TrivialPairBound`, `StoppingTerms.Matching
   labels of matched terms agree at the shared scales (Supplement `S-lem:matched-terms`).  Here each
   run keeps its own history factor, and the estimate of a young pair bounds its rate by both;
   where the history volumes of the two terms agree, this is the single bound of [WL].
+* **The presentation is existential.**  `StoppingTerms.PairPresentation` asks only that the
+  integrals give the masses and numerators of the two terms; it does not say that `Ω` is the space
+  of the physical variables, and `Ω = Unit` with a point mass presents every pair.  The estimates
+  (`PairPresentation.Estimate`) and the rates of `TrivialPairEstimate`, `Matching.YoungPairEstimate`
+  carry the content; the statements which ask for a presentation with estimates are therefore no
+  stronger than [WL], whose physical presentation (Supplement `S-lem:matched-terms`) is the
+  witness.
 * The tests are only asked to be nonnegative (in [WL] they take values in `[0, 1]`), and the rest
   of the integrand to be nonnegative: `eq:three-piece` needs no more.
 * **The rate `θ`.**  The estimates ask `(1 + β) D` and `d` to be at most `θ` times the history
@@ -123,14 +136,19 @@ end HistoryWeight
 variable (A : StoppingTerms W L K') (B : StoppingTerms W' L K'')
 
 /-- **A term of run A and a term of run B in common variables** ([WL] `sec:shells`,
-`thm:lf-comparison`; Supplement `S-lem:matched-terms`): a measure `λ` on the common physical
-variables, the products `Π_A`, `Π_B` of the tests and indicators of the two terms, the rests
-`ϱ_A`, `ϱ_B` of their integrands, each relative to the constant of the trivial term of its run, and
-their words `Ŵ_A`, `Ŵ_B`, such that the masses are `Z_ℓ = ∫ Π_A ϱ_A dλ`, `Z_ℓ' = ∫ Π_B ϱ_B dλ` and
-the numerators `Z_ℓ ⟨Ŵ_ℓ⟩_ℓ = ∫ Π_A ϱ_A Ŵ_A dλ` and `∫ Π_B ϱ_B Ŵ_B dλ`.
+`thm:lf-comparison`): a measure space `(Ω, λ)`, nonnegative functions `Π_A`, `Π_B` (the tests) and
+`ϱ_A`, `ϱ_B` (the rests of the integrands) and words `Ŵ_A`, `Ŵ_B`, such that the masses are
+`Z_ℓ = ∫ Π_A ϱ_A dλ`, `Z_ℓ' = ∫ Π_B ϱ_B dλ` and the numerators `Z_ℓ ⟨Ŵ_ℓ⟩_ℓ = ∫ Π_A ϱ_A Ŵ_A dλ` and
+`∫ Π_B ϱ_B Ŵ_B dλ`.
 
-In [WL] the tests take values in `[0, 1]` and the words are the conditional words of the terms; the
-presentation asks only what `eq:three-piece` uses (module docstring). -/
+Lean does not tie `Ω` to the physical variables: any presentation will do, and a point mass
+presents every pair (`Ω = Unit`, tests `1`, rests the masses), so a presentation carries no content
+by itself; the content is in `PairPresentation.Estimate`.  The presentation of [WL], the witness of
+the estimates, is that of Supplement `S-lem:matched-terms`: `λ` the product of Haar and Lebesgue
+measures on the common physical variables, `Π_A`, `Π_B` the products of the tests and indicators
+of the two terms, with values in `[0, 1]`, `ϱ_A`, `ϱ_B` the rests of their integrands, each
+relative to the constant of the trivial term of its run, and `Ŵ_A`, `Ŵ_B` their conditional words.
+The structure asks only what `eq:three-piece` uses (module docstring). -/
 structure PairPresentation (ℓ : A.expansion.Index) (ℓ' : B.expansion.Index) where
   /-- The common physical variables. -/
   Ω : Type
