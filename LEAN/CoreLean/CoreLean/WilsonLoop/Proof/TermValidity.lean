@@ -185,6 +185,18 @@ structure IsMarked : Prop where
 
 variable {dep M}
 
+/-- **The conditions of a marked polymer do not involve what it carries**: they hold for a marked
+polymer iff they hold for one with the same set, components and touched members. -/
+theorem isMarked_congr {M' : MarkedConstituent g G Q} (hP : M.polymer = M'.polymer)
+    (hC : M.components = M'.components) (hT : M.touched = M'.touched) :
+    M.IsMarked dep ↔ M'.IsMarked dep := by
+  obtain ⟨P, Y, W, L, O⟩ := M
+  obtain ⟨P', Y', W', L', O'⟩ := M'
+  obtain rfl : P = P' := hP
+  obtain rfl : Y = Y' := hC
+  obtain rfl : W = W' := hT
+  exact ⟨fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₂, h₃⟩, fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₂, h₃⟩⟩
+
 /-- The enlargement of a component of a marked polymer lies in it, read on the coarser grid. -/
 theorem IsMarked.cover_enlarge_subset (h : M.IsMarked dep) {Y : Finset g.Idx}
     (hY : Y ∈ M.components) : CubeGrid.cover g G (Cubes.enlarge Y) ⊆ M.polymer := by

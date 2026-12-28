@@ -6,7 +6,7 @@ public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
-public import CoreLean.WilsonLoop.Proof.TermFactors
+public import CoreLean.WilsonLoop.Proof.CarrierChoices
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -456,6 +456,13 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   have _ := @CubeGrid.IsVacuumBounded.hasSum_vacuumOccurrences
   have _ := @Cubes.isCluster_map_val_iff
   have _ := @Cubes.clusterWeight_eq_zero_of_not_isCluster
+  -- The choices of the carriers of the links and the vacuum occurrences (weights `1 / #T`,
+  -- `1 / s(𝒞)` of sum one): the carriers of a valid term are a choice, every choice gives a valid
+  -- term, and summing the factors of the terms over the choices gives `Π_λ u_λ Π_𝒞 v_𝒞`.
+  have _ := @PreGroupingTerm.IsValid.links_mem_choiceGraphs.{0}
+  have _ := @PreGroupingTerm.IsValid.vacuum_mem_choiceGraphs.{0}
+  have _ := @PreGroupingTerm.IsValid.withCarriers.{0}
+  have _ := @PreGroupingTerm.IsValid.sum_termFactor_withCarriers.{0, 0}
   -- The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss
   -- for the reference gas of the step `n + 1` (as `IsDressed.kp_referenceGas` gives it at the step
   -- `n` on the terms without large-field regions) makes `Σ_Γ |φ_{n+1}(Γ)|` finite.
