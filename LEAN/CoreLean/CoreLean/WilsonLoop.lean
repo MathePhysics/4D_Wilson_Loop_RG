@@ -72,6 +72,7 @@ public import CoreLean.WilsonLoop.Core.ArgRangedWeight
 public import CoreLean.WilsonLoop.Core.ArgWeight
 public import CoreLean.WilsonLoop.Core.ArgsAtBackground
 public import CoreLean.WilsonLoop.Core.ArgumentAdmissibleOnCubes
+public import CoreLean.WilsonLoop.Core.ArgumentGauge
 public import CoreLean.WilsonLoop.Core.AverageChainRule
 public import CoreLean.WilsonLoop.Core.AverageCovariance
 public import CoreLean.WilsonLoop.Core.AverageDefinedGauge

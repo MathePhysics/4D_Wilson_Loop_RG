@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.LabelTerms
 public import CoreLean.WilsonLoop.Core.PieceChain
+public import CoreLean.WilsonLoop.Core.ArgumentGauge
 public import CoreLean.WilsonLoop.Core.PlainChain
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
@@ -725,6 +726,14 @@ theorem componentAttachments : True := by
   have _ := @Label.RChoice.ChainHyp.exists_isPlainChainOf_newBackground
   have _ := @Label.AreSmallOld.IsPlainChainOf.isFrame
   have _ := @Label.AreSmallOld.firstConfig_eq_plainFirst
+  -- The third configuration in the gauge of its argument (lem:argument-gauge): ĉ₁ = W₁^{r̂}, the
+  -- values and holomorphy of u for (i), the axial case (iii) and covariance on charts for (iv).
+  have _ := @DomainSeq.argumentConfig_gauge_right
+  have _ := @DomainSeq.argumentGauge_mem
+  have _ := @DomainSeq.analyticAt_argumentGauge.{0}
+  have _ := @DomainSeq.axialOnBlock_gauge_argumentGauge
+  have _ := @DomainSeq.argumentConfig_eq_of_axialOnBlock
+  have _ := @DomainSeq.argumentConfig_gauge
   trivial
 
 end CoreLean.WilsonLoop
