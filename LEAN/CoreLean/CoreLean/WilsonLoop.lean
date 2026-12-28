@@ -2701,6 +2701,7 @@ public import CoreLean.WilsonLoop.Counterexamples.BlockMeanTransportsPermute
 public import CoreLean.WilsonLoop.FixedVolumeGap.BoxDecomposition
 public import CoreLean.WilsonLoop.FixedVolumeGap.Cluster
 public import CoreLean.WilsonLoop.FixedVolumeGap.Cochain
+public import CoreLean.WilsonLoop.FixedVolumeGap.Commutator
 public import CoreLean.WilsonLoop.FixedVolumeGap.Correlation
 public import CoreLean.WilsonLoop.FixedVolumeGap.Flux
 public import CoreLean.WilsonLoop.FixedVolumeGap.FluxInvariance
@@ -2712,6 +2713,7 @@ public import CoreLean.WilsonLoop.FixedVolumeGap.MainTheorem
 public import CoreLean.WilsonLoop.FixedVolumeGap.Poincare
 public import CoreLean.WilsonLoop.FixedVolumeGap.Sectors
 public import CoreLean.WilsonLoop.FixedVolumeGap.Sheet
+public import CoreLean.WilsonLoop.FixedVolumeGap.Slice
 public import CoreLean.WilsonLoop.FixedVolumeGap.Sparse
 public import CoreLean.WilsonLoop.FixedVolumeGap.Spectrum
 public import CoreLean.WilsonLoop.FixedVolumeGap.Statement

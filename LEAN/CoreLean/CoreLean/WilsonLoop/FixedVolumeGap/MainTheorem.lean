@@ -1,8 +1,8 @@
 module
 
+public import CoreLean.WilsonLoop.FixedVolumeGap.Commutator
 public import CoreLean.WilsonLoop.FixedVolumeGap.FluxInvariance
 public import CoreLean.WilsonLoop.FixedVolumeGap.FluxUnique
-public import CoreLean.WilsonLoop.FixedVolumeGap.Sparse
 public import CoreLean.WilsonLoop.FixedVolumeGap.Statement
 public import CoreLean.WilsonLoop.GaugeGroup.Infinite
 public import CoreLean.WilsonLoop.MainTheorem
@@ -43,7 +43,13 @@ in that respect.
   magnetic sectors of [FV] §§4–10 and [I]);
 * `wlConstructionsAdmit_magneticSectors` — the magnetic clause of [FV] `thm:main` (§4, §6
   "The first two levels in each class", `sec:strict`; needs the universal cover of `G`,
-  `lem:sparse`, `lem:correction` and [I]).
+  `lem:sparse`, `lem:correction` and [I]);
+* `wlConstructionsAdmit_magneticCommutatorsVanish` — [FV]'s commutator estimate (fv:278), proved
+  from the linear growth of the bare couplings (`magneticCommutatorsVanish_of_le`); its open
+  inputs are `lem:sparse` (`exists_torusGibbs_forall_isMarked_le`, needs [I]), the existence half
+  of `lem:correction` (`UniversalCover.fluxClasses_nonempty_of_isSparse`,
+  `UniversalCover.fluxClasses_slice_nonempty_of_isSparse`) and the transfer-matrix identity of
+  fv:278 (`hilbertSchmidtNormSq_commutator_projection_halfPeriodTransfer`).
 
 They are chained with the construction of [WL] (`exists_isWLConstruction_boundAndLimit_of_window`)
 in `boundAndLimit_fixedVolumeGap`, and `FixedVolumeGapAt.of_inputs` assembles the conclusion by
@@ -141,6 +147,12 @@ theorem wlConstructionsAdmit_iff [NeZero N] {L : ℕ} [NeZero L] {Y X : RGConstr
     exact ⟨C, eMc, O, Hc, γs, hCW, hst, hC.and_of_eventually
       ((hP T C eMc O Hc γs hst (hC.mono fun w hw ↦ hQY w hw)).mono
         fun γ hγ w hw hws hQw ↦ hγ w hw hws (hQY w hQw))⟩
+
+/-- **A property implied by `Y` is admitted given `Y`**: if every RG construction with `Y` has `X`,
+then the constructions of [WL] admit `X` given `Y`. -/
+theorem wlConstructionsAdmit_of_forall [NeZero N] {L : ℕ} [NeZero L]
+    {Y X : RGConstruction G L → Prop} (h : ∀ rg, Y rg → X rg) : WLConstructionsAdmit G L Y X :=
+  .of_forall fun _ _ _ _ hQY hE ↦ hE.mono fun w hw ↦ ⟨hw, h _ (hQY w hw)⟩
 
 section Predicates
 
@@ -247,37 +259,33 @@ theorem wlConstructionsAdmit_limitSingularValues_one_lt
   have _ := @transfer_eq_zero_of_mem_orthogonal
   sorry
 
+omit [ConnectedSpace G.carrier] in
 /-- **[FV]'s commutator estimate** (§4, fv:278): `‖[P_{m,K}, B_K]‖²_HS → 0`
-(`MagneticCommutatorsVanish`).  Closing two half-periods, the square is the probability under
-`Pr_{K,C_R}` that the flux labels of the slices `0` and `R/2` differ.  On the sparse event of
-`lem:sparse` (marks in bounded clusters, by the chessboard estimate of [I] l. 1532 and
-`β_K → ∞` faster than `log (R/h_K)`) the field on `C_R` has a single flux class, read on every
-slice (`TorusCochain.planeSum_eq_period`, `lem:correction`), so the labels agree there; the
-complement has probability `o(1)`.  Needs [I] and the tuning of [W]. -/
+(`MagneticCommutatorsVanish`), for the couplings `β_K = g₀(K, ḡ)⁻²` of every construction of [WL].
+These grow linearly in `K`, `β_K ≥ ḡ⁻² + b K - C_W` with `b > 0` ([WL] `eq:bare-coupling-window`,
+`RGConstruction.CouplingFlow.inWindow`), and `L ≥ 2^52`, so that `magneticCommutatorsVanish_of_le`
+applies: closing two half-periods, the square of the norm is the probability under `Pr_{K,C_R}`
+that the flux labels of the slices `0` and `R/2` differ
+(`hilbertSchmidtNormSq_commutator_projection_halfPeriodTransfer`); they agree on the sparse event
+(`FluxLabelling.apply_slice_eq_of_isSparse`, [FV] `lem:correction`), whose probability tends to
+one (`exists_tendsto_torusGibbs_not_isSparse`, [FV] `lem:sparse`). -/
 theorem wlConstructionsAdmit_magneticCommutatorsVanish
-    (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ) [NeZero L] (_hΛ : 2 ≤ Λstar) (_hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
     WLConstructionsAdmit G L (fun rg ↦ BoundAndLimit rg Λstar)
       RGConstruction.MagneticCommutatorsVanish := by
-  -- the periods of a cocycle are read on any slice, and vanish for a cocycle supported off a
-  -- slice (the uniqueness of the class on the sparse event, `lem:correction`)
-  have _ := @TorusCochain.planeSum_eq_period.{0}
-  have _ := @TorusCochain.period_eq_zero_of_forall_eq_zero.{0}
-  -- on the sparse event two flux cocycles differ by cocycles supported in boxes, which are
-  -- coboundaries there (the lattice Poincaré lemma), so the flux class is unique there
-  -- (`lem:correction`, `lem:sparse`)
-  have _ := @GaugeGroup.UniversalCover.fluxClasses_subsingleton_of_isSparse
-  -- the sparse event has probability tending to one (`lem:sparse` and the union bound), for the
-  -- couplings `β_K ≥ ḡ⁻² + b K - C_W` of the window of [WL]
-  have _ := @exists_tendsto_torusGibbs_not_isSparse
-  -- the Hilbert–Schmidt norm of the commutator, read in a Hilbert basis, is the double integral
-  -- `𝔼_{K,C_R} |𝟙{m(0) = m} - 𝟙{m(R/2) = m}|²` of fv:278
-  have _ := @ContinuousLinearMap.hilbertSchmidtNormSq_eq_tsum_hilbertBasis.{0, 0, 0, 0}
-  -- the flux classes are read from any lift, and are gauge invariant (fv:226)
-  have _ := @GaugeGroup.UniversalCover.fluxClasses_eq_of_isLift
-  have _ := @GaugeGroup.UniversalCover.fluxClasses_gauge
-  sorry
+  have := hsimple.neZero
+  have hL₂ : 2 ≤ L := by
+    have h := (two_pow_le_blockingThreshold Λstar).trans hL
+    have h2 : (2 : ℝ) ≤ 2 ^ 52 := by norm_num
+    exact_mod_cast h2.trans h
+  refine wlConstructionsAdmit_of_forall G fun rg hrg gbar hg hg' mT ↦ ?_
+  refine magneticCommutatorsVanish_of_le hL₂ rg.constants.b_pos (C := rg.constants.CW) fun K ↦ ?_
+  obtain ⟨-, hlow, -⟩ := hrg.1.inWindow hg hg' K
+  have h0 : 0 ≤ gbar ^ (-2 : ℤ) := Even.zpow_nonneg (by decide) _
+  simp only [RGConstruction.bareBeta, RGConstruction.bareCoupling] at hlow ⊢
+  linarith
 
 /-- **The magnetic clause of [FV] `thm:main`** (fv:61–62): on each common extraction of the
 magnetic projections every spatial class survives and has a simple lowest state, and only the zero
