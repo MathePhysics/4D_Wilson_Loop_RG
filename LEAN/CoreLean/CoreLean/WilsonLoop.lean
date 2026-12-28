@@ -3670,6 +3670,7 @@ public import CoreLean.WilsonLoop.Proof.LargeFieldMass
 public import CoreLean.WilsonLoop.Proof.LargeFieldSum
 public import CoreLean.WilsonLoop.Proof.LatticeInvariance
 public import CoreLean.WilsonLoop.Proof.LatticeSymmetry
+public import CoreLean.WilsonLoop.Proof.LeadingWordStopping
 public import CoreLean.WilsonLoop.Proof.LengthsAtStep
 public import CoreLean.WilsonLoop.Proof.LevelChainRun
 public import CoreLean.WilsonLoop.Proof.LevelThreshold
@@ -3735,6 +3736,7 @@ public import CoreLean.WilsonLoop.Proof.Separation
 public import CoreLean.WilsonLoop.Proof.SharedParameters
 public import CoreLean.WilsonLoop.Proof.SharedScales
 public import CoreLean.WilsonLoop.Proof.SmallCubes
+public import CoreLean.WilsonLoop.Proof.SmallLoopHolonomy
 public import CoreLean.WilsonLoop.Proof.SmallLoops
 public import CoreLean.WilsonLoop.Proof.SoftShells
 public import CoreLean.WilsonLoop.Proof.SoftTestFunction

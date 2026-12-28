@@ -2,8 +2,8 @@ module
 
 public import CoreLean.WilsonLoop.GaugeGroup.RepConstCharacter
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
+public import CoreLean.WilsonLoop.Proof.LeadingWordStopping
 public import CoreLean.WilsonLoop.Proof.RGExistence
-public import CoreLean.WilsonLoop.Proof.InsertionTotalRate
 public import CoreLean.WilsonLoop.Proof.RemainderSum
 public import CoreLean.WilsonLoop.Proof.StoppingTermsDataDressed
 public import CoreLean.WilsonLoop.Proof.StoppingTermSplit
@@ -137,9 +137,11 @@ theorem eventually_hasTrivialTermBounds_of_hasDensities (G : GaugeGroup N)
   -- `e^{F(c) B ḡ² (1 + log ḡ⁻²)^{m'} P_q(𝒞)} - 1`, for `γ_q` at most a number which depends on
   -- the rates only
   have _ := @ParameterConstants.ChainRunSetting.exists_norm_familySum_stoppingIndex_le
-  -- Item 9: the character of the holonomy of a nearly flat field ([WL] `lem:flat-holonomy`), the
-  -- input of the bound of the leading words on `ℓ₀`, `StoppingTerms.LeadingWordBound`.
-  have _ := @LatticeBox.norm_character_hol_sub_one_le
+  -- Item 9: the leading words on `ℓ₀` (`StoppingTerms.LeadingWordBound`): by the character of the
+  -- holonomy of a nearly flat field ([WL] `lem:flat-holonomy`) they are within
+  -- `∑ᵢ c_{πᵢ} B ḡ (1 + log ḡ⁻²)^m P_q(Cᵢ)²` of `1` for loops of small diameter
+  -- (`eq:flat-loop-constant`)
+  have _ := @ParameterConstants.ChainRunSetting.exists_norm_leadingWord_sub_one_stoppingIndex_le
   have _ := @Ensemble.norm_castObservable_sub_observable_averagePow_le -- cor:background-stopping
   -- lem:cross-total, under the conditions `ν_× a_{K'}/M ≥ 1`, `ν a_{K'}/(2 u_⋆ M) ≥ 1` on the scale
   -- of the stopping step, which hold for `γ_q` small; `A^×(𝒞)` at the least distance `a_{K'}`

@@ -15,7 +15,8 @@ renormalisation group, `g ∈ (0, 1]` a coupling, and for sums over scales `L^m`
 * `Real.log_inv_sq_eq_log_zpow`: the other form `log (g ^ 2)⁻¹` of the logarithm.
 * `Real.exists_one_add_log_rpow_mul_rpow_le`: `(1 + log g⁻²)^p g^δ ≤ A` for `p ≥ 0`, `δ > 0`.
 * `Real.exists_sq_mul_one_add_log_rpow_le`: `g² (1 + log g⁻²)^p` is increasing in `g` up to a
-  constant: it is at most `A u² (1 + log u⁻²)^p` for `g ≤ C u`.
+  constant: it is at most `A u² (1 + log u⁻²)^p` for `g ≤ C u`; and
+  `Real.exists_mul_one_add_log_rpow_le`, the same for `g (1 + log g⁻²)^p`.
 * `Real.exists_exp_neg_log_rpow_le`: `exp(-a (log g⁻²)^q) ≤ A g^{2m}` for `a > 0`, `q > 1` and
   every `m`.
 * `Real.mul_exp_neg_le_inv`: `a e^{-y} ≤ 2 δ⁻² a⁻¹` for `y ≥ δ a`.
@@ -97,6 +98,21 @@ theorem exists_sq_mul_one_add_log_rpow_le {p : ℝ} (hp : 0 ≤ p) (C : ℝ) :
       _ ≤ _ := by
           gcongr
           exact le_add_of_nonneg_left hA0
+
+/-- **`g (1 + log g⁻²)^p` is increasing up to a constant**: `Real.exists_sq_mul_one_add_log_rpow_le`
+at the exponent `2p`. -/
+theorem exists_mul_one_add_log_rpow_le {p : ℝ} (hp : 0 ≤ p) (C : ℝ) :
+    ∃ A : ℝ, 0 ≤ A ∧ ∀ g u : ℝ, 0 < g → g ≤ 1 → 0 < u → u ≤ 1 → g ≤ C * u →
+      g * (1 + log (g ^ (-2 : ℤ))) ^ p ≤ A * (u * (1 + log (u ^ (-2 : ℤ))) ^ p) := by
+  obtain ⟨A, hA0, hA⟩ := exists_sq_mul_one_add_log_rpow_le (mul_nonneg hp zero_le_two) C
+  refine ⟨√A, sqrt_nonneg A, fun g u hg hg1 hu hu1 hgu ↦ ?_⟩
+  have hlg := log_zpow_neg_two_nonneg hg hg1
+  have hlu := log_zpow_neg_two_nonneg hu hu1
+  have h := hA g u hg hg1 hu hu1 hgu
+  rw [rpow_mul (by linarith), rpow_mul (by linarith), rpow_two, rpow_two, ← mul_pow,
+    ← mul_pow] at h
+  refine le_of_sq_le_sq ?_ (by positivity)
+  rwa [mul_pow √A, sq_sqrt hA0]
 
 /-- **`exp(-a (log g⁻²)^q)` decreases faster than every power of `g`** for `a > 0` and `q > 1`. -/
 theorem exists_exp_neg_log_rpow_le {a q : ℝ} (ha : 0 < a) (hq : 1 < q) (m : ℕ) :
