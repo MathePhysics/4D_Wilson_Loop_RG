@@ -26,7 +26,7 @@ and Parseval's identity in `L²(ν)` gives `∑ᵢ ‖A eᵢ‖² = ∫ ‖a(x, 
 ## Implementation notes
 
 The computation goes through `ContinuousLinearMap.hilbertSchmidtNormSq_eq_tsum_hilbertBasis` (the
-Hilbert–Schmidt norm in a Hilbert basis, `sorry`) in a countable Hilbert basis, which exists when
+Hilbert–Schmidt norm in a Hilbert basis) in a countable Hilbert basis, which exists when
 `L²(ν)` is separable (`Orthonormal.countable`), for instance for a finite measure on a
 countably generated σ-algebra (`MeasureTheory.Lp.SecondCountableTopology`).
 -/
@@ -63,7 +63,7 @@ variable {X Y 𝕜 : Type*} [RCLike 𝕜] [MeasurableSpace X] [MeasurableSpace Y
 /-- **The Hilbert–Schmidt norm of an integral operator is the `L²` norm of its kernel**: if
 `(A f)(x) = ∫ a(x, y) f(y) dν(y)` for almost every `x`, for every `f ∈ L²(ν)`, with a
 square-integrable kernel `a` and a separable `L²(ν)`, then `‖A‖²_HS = ∫∫ |a|²`.  Goes through
-`hilbertSchmidtNormSq_eq_tsum_hilbertBasis` (`sorry`). -/
+`hilbertSchmidtNormSq_eq_tsum_hilbertBasis`. -/
 theorem hilbertSchmidtNormSq_eq_lintegral [TopologicalSpace.SeparableSpace (Lp 𝕜 2 ν)]
     (A : Lp 𝕜 2 ν →L[𝕜] Lp 𝕜 2 μ) {a : X × Y → 𝕜} (ha : MemLp a 2 (μ.prod ν))
     (hA : ∀ f : Lp 𝕜 2 ν, A f =ᵐ[μ] fun x ↦ ∫ y, a (x, y) * f y ∂ν) :

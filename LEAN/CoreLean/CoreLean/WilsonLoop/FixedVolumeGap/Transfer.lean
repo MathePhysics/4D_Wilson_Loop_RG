@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.FixedVolumeGap.Torus
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KernelOperator
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KernelHilbertSchmidt
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.SingularValues
 public import CoreLean.WilsonLoop.ForMathlib.Data.Fin.Tuple.NeZero
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.L2Space.InfiniteDimensional
@@ -156,6 +156,8 @@ the case `f = 1` of the transfer-matrix identity (`lintegral_transferKernelPow_m
 theorem traceNorm_transfer_pow {β : ℝ} (hβ : 0 ≤ β) (k : ℕ) [NeZero k] :
     ((transfer G m β) ^ k).traceNorm =
       ENNReal.ofReal (torusPartitionFn G (Fin.cons k m : Fin (d + 1) → ℕ) β) := by
+  -- planned: `‖T^j‖²_HS = ∫∫ |T^j(U, V)|²`, the kernel of `T^j` being continuous
+  have _ := MeasureTheory.hilbertSchmidtNormSq_kernelOperator (torusHaar G m)
   sorry
 
 /-! ### The gauge-invariant functions -/

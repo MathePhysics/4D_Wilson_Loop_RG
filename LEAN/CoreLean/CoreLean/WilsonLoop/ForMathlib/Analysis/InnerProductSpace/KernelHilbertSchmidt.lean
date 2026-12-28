@@ -19,7 +19,7 @@ Let `X` be a compact second-countable space with its Borel σ-algebra, `μ` a fi
 The second is the form in which [FV] §4 (upstream's `drafts/FINITE_VOLUME_MASS_GAP.tex`, fv:278)
 computes the commutator of a magnetic projection with the half-period operator.  Both go through
 `ContinuousLinearMap.hilbertSchmidtNormSq_eq_lintegral`, hence through
-`ContinuousLinearMap.hilbertSchmidtNormSq_eq_tsum_hilbertBasis` (`sorry`).
+`ContinuousLinearMap.hilbertSchmidtNormSq_eq_tsum_hilbertBasis`.
 -/
 
 @[expose] public section
