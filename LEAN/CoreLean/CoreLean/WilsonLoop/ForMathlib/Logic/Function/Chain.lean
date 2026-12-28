@@ -23,6 +23,8 @@ domains (`Function.injOn_chain`).  These are the chains of changes of variables 
 * `Function.chainComp_self`, `Function.chainComp_of_lt`: the recursion of the composites.
 * `Function.chainDomain_of_lt`: the recursion of the domains.
 * `Function.injOn_chain`: a chain of injective maps is injective on its domain.
+* `Function.subset_image_chainDomain`: sets which every step reaches from points of its domain
+  in the next set lie in the image of the domain of the chain.
 -/
 
 @[expose] public section
@@ -85,5 +87,22 @@ theorem injOn_chain (hΦN : Φ N = id) (hΦ : ∀ m < N, Φ m = f m ∘ Φ (m + 
     rw [chainDomain_of_lt hmN, hΦ m hmN]
     intro x hx y hy h
     exact ih hx.2 hy.2 (hinj m hmN hx.1 hy.1 h)
+
+/-- **A family of sets lifted along the chain lies in the images of the domains**: if every point
+of `A m`, `m < N`, is the image under the step `f m` of a point of its domain `D m` which lies in
+`A (m + 1)`, then every point of `A m`, `m ≤ N`, is the image under the composite `Φ m` of a point
+of the domain of the chain from `m`. -/
+theorem subset_image_chainDomain (hΦN : Φ N = id) (hΦ : ∀ m < N, Φ m = f m ∘ Φ (m + 1))
+    {A : ∀ m, Set (X m)} (hA : ∀ m < N, ∀ y ∈ A m, ∃ x ∈ D m ∩ A (m + 1), f m x = y) {m : ℕ}
+    (hm : m ≤ N) : A m ⊆ Φ m '' chainDomain Φ D m := by
+  induction hm using Nat.decreasingInduction with
+  | self => rw [hΦN, chainDomain_self, image_id]; exact subset_univ _
+  | of_succ m hmN ih =>
+    intro y hy
+    obtain ⟨x, ⟨hxD, hxA⟩, rfl⟩ := hA m hmN y hy
+    obtain ⟨z, hz, rfl⟩ := ih hxA
+    refine ⟨z, ?_, by rw [hΦ m hmN, comp_apply]⟩
+    rw [chainDomain_of_lt hmN]
+    exact ⟨hxD, hz⟩
 
 end Function

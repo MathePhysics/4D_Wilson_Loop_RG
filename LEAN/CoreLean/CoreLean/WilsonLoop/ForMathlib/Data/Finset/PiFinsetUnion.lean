@@ -23,6 +23,9 @@ a step of a chain of changes of variables on finitely many variables
 
 * `Equiv.piFinsetUnion_symm_apply`: the inverse of `Equiv.piFinsetUnion`.
 * `Function.injOn_piFinsetUnionSkew`: the map is injective where the replacements are.
+* `Function.piFinsetUnionSkew_piFinsetUnionSplit_symm_of_eq`: a function on `P ∪ O` is the
+  image of its values on `P` glued to any values on `I` which the replacement sends to its values
+  on `O`.
 
 A Mathlib candidate, next to `Equiv.piFinsetUnion_left` and `Equiv.piFinsetUnion_right` in
 `Mathlib/Data/Finset/Basic.lean` (it needs `Finset.restrict₂`, from `Mathlib/Data/Finset/Pi.lean`).
@@ -115,6 +118,23 @@ theorem piFinsetUnionSkew_apply_of_mem_right (v : (i : ↥A) → α i) {i : ι} 
       ψ (Finset.restrict₂ (Finset.subset_union_left.trans hA.ge) v)
         (Finset.restrict₂ (Finset.subset_union_right.trans hA.ge) v) ⟨i, hi⟩ :=
   piFinsetUnionSplit_symm_apply_of_mem_right _ _ _ hi _
+
+/-- **The replacement at the values `p` on `P` and `x` on `I`** gives the values `p` on `P` and
+`ψ p x` on `O`. -/
+theorem piFinsetUnionSkew_piFinsetUnionSplit_symm (q : ((i : ↥P) → α i) × ((i : ↥I) → α i)) :
+    piFinsetUnionSkew hA hA' hPI hPO ψ ((piFinsetUnionSplit hA hPI).symm q) =
+      (piFinsetUnionSplit hA' hPO).symm (q.1, ψ q.1 q.2) := by
+  simp only [piFinsetUnionSkew, comp_apply, apply_symm_apply]
+
+/-- **A function on `A'` is the replacement of a function on `A`** if its values on `O` are those
+of `ψ` at its values on `P` and some values `x` on `I`: of the function with these values on `P`
+and `x` on `I`. -/
+theorem piFinsetUnionSkew_piFinsetUnionSplit_symm_of_eq (v : (i : ↥A') → α i)
+    (x : (i : ↥I) → α i)
+    (h : ψ (piFinsetUnionSplit hA' hPO v).1 x = (piFinsetUnionSplit hA' hPO v).2) :
+    piFinsetUnionSkew hA hA' hPI hPO ψ
+      ((piFinsetUnionSplit hA hPI).symm ((piFinsetUnionSplit hA' hPO v).1, x)) = v := by
+  rw [piFinsetUnionSkew_piFinsetUnionSplit_symm, h, Prod.mk.eta, symm_apply_apply]
 
 /-- **The replacement is injective where the replacements are**: on the preimage of `D` under the
 split, if the maps `ψ p` are injective on the sections of `D`. -/

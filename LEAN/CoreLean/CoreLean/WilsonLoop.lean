@@ -2066,6 +2066,7 @@ public import CoreLean.WilsonLoop.Core.StageCellGauge
 public import CoreLean.WilsonLoop.Core.StageChainBonds
 public import CoreLean.WilsonLoop.Core.StageChainChangeOfVariables
 public import CoreLean.WilsonLoop.Core.StageChainEnds
+public import CoreLean.WilsonLoop.Core.StageChainImage
 public import CoreLean.WilsonLoop.Core.StageChainLocalData
 public import CoreLean.WilsonLoop.Core.StageChainStep
 public import CoreLean.WilsonLoop.Core.StageChainVariables

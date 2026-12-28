@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
 public import CoreLean.WilsonLoop.Core.ComponentIntegralConstruction
 public import CoreLean.WilsonLoop.Core.ComponentNearData
 public import CoreLean.WilsonLoop.Core.StageChainEnds
+public import CoreLean.WilsonLoop.Core.StageChainImage
 public import CoreLean.WilsonLoop.Core.StageChainLocalData
 public import CoreLean.WilsonLoop.Core.StageComponentIntegral
 public import CoreLean.WilsonLoop.Core.StageReadLayerBonds
@@ -30,8 +31,9 @@ new terms needs.
   `F_{n+1} T ϱ^h_n` have integrals over the old fields with the properties of the construction, for
   the component forms which the run carries: the integrals in the coordinates of the stages
   (`MinimiserConstants.IsStageNumbers.componentIntegral`), on a block whose rests are bounded on
-  the support of the integrand (`exists_haarBlock_isRestFiniteOn_historyDensity`), with the clauses
-  `mem_image_stageChain_historyDensity`, `isOverSlab_componentIntegral_historyDensity`,
+  the support of the integrand (`exists_haarBlock_isRestFiniteOn_historyDensity`), the data of the
+  stages lying in the image of the chain of the stages (`mem_image_stageChain_historyDensity`), and
+  the clauses `isOverSlab_componentIntegral_historyDensity`,
   `exists_mass_le_componentIntegral_historyDensity` and
   `mass_ne_zero_componentIntegral_historyDensity` left as debts (`sorry`);
   `ParameterConstants.TubeSetting.hasROperationData_historyDensity`: so the step
@@ -172,32 +174,25 @@ theorem exists_haarBlock_isRestFiniteOn_historyDensity {n : ℕ} (hn : n + 1 ≤
   have _ := S.exists_haarBlock_stageFineBonds_historyDensity 𝔇 β x hn i X hX
   sorry
 
-/-- **The data of the stages lie in the image of the composite of the stages where the integrand
-and `Π^Θ_X` do not vanish** (Core, `lem:stage-coordinates`(ii) at the stages `h, …, n`, chained as
-in `lem:stage-coordinates`(iii)): at a field of a term of `F_{n+1} T ϱ^h_n` at which the integrand
-and `Π^Θ_X` do not vanish, the data of the label on the bonds of the data of the stages are the
-image, under the composite of the stages at the data of the label, of a point of its domain.  At
-every stage the field of the stage passes the tests of `Π^Θ_X` (`φ_m χ'_j ≠ 0`), so it lies in the
-image of the coordinates of the stage (`IsStageNumbers.mem_stageImage`), at the averages of the
-previous stage.
-
-`sorry`, a debt: the chaining of `IsStageNumbers.mem_stageImage` along the stages. -/
-theorem mem_image_stageChain_historyDensity (hR : S.IsRunData 𝔇)
-    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
-    (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
-    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+/-- **The data of the stages lie in the image of the composite of the stages where `Π^Θ_X` does
+not vanish** (Core, `lem:stage-coordinates`(ii) at the stages `h, …, n`, chained as in
+`lem:stage-coordinates`(iii)): at a field of a term of `F_{n+1} T ϱ^h_n` at which `Π^Θ_X` does not
+vanish, the data of the label on the bonds of the data of the stages are the image, under the
+composite of the stages at the data of the label, of a point of its domain.  At every stage the
+data `V^{(m)}` pass the tests `φ_m χ'_j` of `Π^Θ_X`, so the field of the stage is the image of its
+averages and coordinates (`IsStageNumbers.stageMap_stageCoordinatePoint`); going up the stages
+gives the point (`IsStageNumbers.mem_image_stageChain`). -/
+theorem mem_image_stageChain_historyDensity (hop : S.IsOperationNumbers 𝔇)
+    (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n + 1 ≤ S.k)
     (i : (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).Index)
     (X : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).term i).label.largeComponents)
-    (hS : X.1 ∈ S.historyOldComponents 𝔇 β x n hn i)
     (hXo : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).term i).label.IsSmallOld
       (𝔇.op (n + 1)).toOperationParams X)
     {y : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-      (historyCoeff β x n)).term i).Field}
-    (hy : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-      (historyCoeff β x n)).term i).integrand y ≠ 0) {Rb : SignedPerm (Fin 4)}
+      (historyCoeff β x n)).term i).Field} {Rb : SignedPerm (Fin 4)}
     (hRb : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).term i).operationGaugeFactor (𝔇.op (n + 1)) 𝔇.hL
         (𝔇.c.stageNumbers (S.parameterSystem x).coupling) X Rb 𝔇.s y ≠ 0) :
@@ -213,10 +208,11 @@ theorem mem_image_stageChain_historyDensity (hR : S.IsRunData 𝔇)
         hXo.stageChainDomain 𝔇.hL (𝔇.c.stageNumbers (S.parameterSystem x).coupling)
           (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
             (historyCoeff β x n)).term i).data y) := by
-  have _ := @MinimiserConstants.IsStageNumbers.mem_stageImage
-  have _ := @Label.IsSmallOld.stageCoarseBonds_inter_stageFineBonds_succ
-  have _ := @Label.IsSmallOld.stageFineBonds_oldOrder_subset_bondsMeeting_Ω
-  sorry
+  obtain ⟨c, hc, hstage⟩ := hop.exists_isStageConstant
+  have hprod := CoreTerm.operationGaugeProduct_ne_zero_of_operationGaugeFactor_ne_zero hXo hRb
+  exact (hstage x hx (n + 1) hn).mem_image_stageChain hc hXo 𝔇.hL _ fun _ hm ↦
+    ⟨Label.IsSmallOld.stageFactor_ne_zero_of_operationProduct_ne_zero hprod hm,
+      Label.IsSmallOld.stageDeviationTest_ne_zero_of_operationGaugeProduct_ne_zero hprod hm⟩
 
 /-- **The bound of the masses of the integral of a component in the coordinates of the stages**
 (Core, `thm:r-operation`(v), (vi), `eq:stage-jacobian`, `def:step-operation`): with the parameters
@@ -450,7 +446,7 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
         (MeasurableSet.univ.prod (hR'm.union hR₀m)),
       fun y hy Rb hRb ↦ hB.nearFields_mem_stageCarrier hXo _ 1 _ hs hcl
         ⟨Set.mem_univ _, Or.inl (hR'sup y hy)⟩
-        (S.mem_image_stageChain_historyDensity 𝔇 β x hR hop hx hreg hn hnum i X hS hXo hy hRb)⟩,
+        (S.mem_image_stageChain_historyDensity 𝔇 β x hop hx hn i X hXo hRb)⟩,
       S.isOverSlab_componentIntegral_historyDensity 𝔇 β x hR hop hx hreg hn hnum i X hS hXo B hB
         hc hN hℓ _ 1 (MeasurableSet.univ.prod (hR'm.union hR₀m)),
       S.exists_mass_le_componentIntegral_historyDensity 𝔇 β x hR hop hx hreg hn hnum i X hS hXo B

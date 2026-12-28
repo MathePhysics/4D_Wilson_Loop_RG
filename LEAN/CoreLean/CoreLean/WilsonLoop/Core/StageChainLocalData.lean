@@ -56,6 +56,23 @@ namespace WilsonLoop
 
 variable {N : ℕ}
 
+namespace Label
+
+variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : GaugeGroup N} [CompactSpace G.carrier]
+  {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+
+/-- **The passage to the next data changes the data on the averages `𝖼(D_j)` only**
+(`stageNext`, `stageAverageBonds`). -/
+theorem toBond_stageNext_of_notMem {r : ℝ} (hr : G.IsLogRadius r) {j : ℕ} {hj : j < n}
+    (W : Data G C.toScales) {b : C.toScales.Bond} (hb : b ∉ ℓ.stageAverageBonds P X j hj) :
+    (ℓ.stageNext P X hr j hj W).toBond b = W.toBond b := by
+  obtain ⟨i, μ, y⟩ := b
+  rcases eq_or_ne i (j + 1) with rfl | hi
+  · exact stageNext_of_notMem W fun h ↦ hb ⟨(μ, y), h, rfl⟩
+  · exact congrFun₂ (stageNext_of_ne W hi) μ y
+
+end Label
+
 namespace Label.IsSmallOld
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : GaugeGroup N} [CompactSpace G.carrier]
@@ -140,6 +157,34 @@ theorem stageChain_congr
 /-! ### Where the stages read the data of the chain -/
 
 variable (hX hL) in
+/-- **An average of an earlier stage which a stage reads is a variable which it keeps** (Core,
+`def:successive-sequences`(ii)): a bond of `𝖼(D_i)`, `h ≤ i < h + m`, which the stage `h + m` reads
+is not a field of `𝖻(D_{i+1})`, which the stage does not read
+(`disjoint_stageReadBonds_stageVariableBonds`), so it is a free average of the stage `i`
+(`stageFreeCoarseBonds`), a variable of the level `h + m + 1` which the stage does not take. -/
+theorem inl_mem_stageKeptIndex_of_mem_stageAverageBonds (hm : P.oldOrder n + m < n) {i : ℕ}
+    (hi : i < n) (hhi : P.oldOrder n ≤ i) (him : i < P.oldOrder n + m) {b : C.toScales.Bond}
+    (hb : b ∈ hX.stageReadBonds hL m hm)
+    (hba : b ∈ ℓ.stageAverageBonds P.toOperationParams X i hi) :
+    .inl b ∈ ℓ.stageKeptIndex P.toOperationParams X (P.oldOrder n + m) hm := by
+  obtain ⟨c, hc, rfl⟩ := hba
+  have hcf : c ∈ ℓ.stageFreeCoarseBonds P.toOperationParams X i hi := by
+    unfold stageFreeCoarseBonds
+    split_ifs with hi'
+    · refine mem_sdiff.2 ⟨hc, fun hcf ↦ ?_⟩
+      exact Set.disjoint_left.1 (hX.disjoint_stageReadBonds_stageVariableBonds hL
+        (show i + 1 ≤ P.oldOrder n + m by omega) hi') hb ⟨c, hcf, rfl⟩
+    · exact hc
+  refine mem_sdiff.2 ⟨inl_mk_mem_stageChainIndex.2 ?_, ?_⟩
+  · rw [stageChainBonds]
+    refine mem_union_right _ ?_
+    split_ifs with h₁
+    · exact hcf
+    · exact absurd ⟨hhi, by omega, hi⟩ h₁
+  · simp only [stageInIndex, inl_mem_disjSum]
+    exact Scales.mk_notMem_map_bondMk (by omega)
+
+variable (hX hL) in
 /-- **The bonds at which a stage reads the data of the chain are bonds of the layers of the label
 which meet `X`, in `𝖣_X`, and not bonds of the data of the stages** (Core,
 `lem:stage-coordinates`(i), `def:successive-sequences`(ii)).  A bond which the stage `j = h + m`
@@ -158,22 +203,8 @@ theorem stageDataReadBonds_subset (hm : P.oldOrder n + m < n) :
   refine ⟨⟨?_, hX.stageReadBonds_subset_dataBonds hL m hm hb⟩, ?_⟩
   · refine (hX.stageReadBonds_subset hL m hm hb).resolve_right fun h ↦ hbk ?_
     simp only [Set.mem_iUnion] at h
-    obtain ⟨i, hi, hhi, hij, c, hc, rfl⟩ := h
-    have hcf : c ∈ ℓ.stageFreeCoarseBonds P.toOperationParams X i hi := by
-      unfold stageFreeCoarseBonds
-      split_ifs with hi'
-      · refine mem_sdiff.2 ⟨hc, fun hcf ↦ ?_⟩
-        exact Set.disjoint_left.1 (hX.disjoint_stageReadBonds_stageVariableBonds hL
-          (show i + 1 ≤ P.oldOrder n + m by omega) hi') hb ⟨c, hcf, rfl⟩
-      · exact hc
-    refine mem_sdiff.2 ⟨inl_mk_mem_stageChainIndex.2 ?_, ?_⟩
-    · rw [stageChainBonds]
-      refine mem_union_right _ ?_
-      split_ifs with h₁
-      · exact hcf
-      · exact absurd ⟨hhi, by omega, hi⟩ h₁
-    · simp only [stageInIndex, inl_mem_disjSum]
-      exact Scales.mk_notMem_map_bondMk (by omega)
+    obtain ⟨i, hi, hhi, hij, hba⟩ := h
+    exact hX.inl_mem_stageKeptIndex_of_mem_stageAverageBonds hL hm hi hhi hij hb hba
   · rintro ⟨⟨⟨i, hi⟩, c, hc⟩, rfl⟩
     change (⟨i, c⟩ : C.toScales.Bond) ∈ hX.stageReadBonds hL m hm at hb
     change Sum.inl (⟨i, c⟩ : C.toScales.Bond) ∉
@@ -195,6 +226,30 @@ theorem stageDataReadBonds_subset (hm : P.oldOrder n + m < n) :
       rcases eq_or_ne i (P.oldOrder n + m) with rfl | hij'
       · exact fun hcc ↦ (mem_stageCoarseBonds.1 (Scales.mk_mem_map_bondMk.1 hcc)).2 hcΩ
       · exact Scales.mk_notMem_map_bondMk (show i + 1 ≠ P.oldOrder n + m + 1 by omega)
+
+/-! ### The data at which a stage reads the data of the chain -/
+
+variable (hX hL) in
+/-- **The data `V^{(m)}` of the stage `h + m` are the data `V` of the label where the stage reads
+the data of the chain** (Core, `def:successive-sequences`(ii)): the earlier stages change the data
+on their averages only, and those which the stage reads are variables which it keeps
+(`inl_mem_stageKeptIndex_of_mem_stageAverageBonds`). -/
+theorem eqOn_stageData_stageDataReadBonds {r : ℝ} (hr : G.IsLogRadius r) (V : Data G C.toScales)
+    (hm : P.oldOrder n + m < n) :
+    Set.EqOn (ℓ.stageData P.toOperationParams X hr V m).toBond V.toBond
+      (hX.stageDataReadBonds hL m hm) := by
+  rintro b ⟨hb, hbk⟩
+  suffices ∀ m' ≤ m, (ℓ.stageData P.toOperationParams X hr V m').toBond b = V.toBond b from
+    this m le_rfl
+  intro m' hm'
+  induction m' with
+  | zero => rfl
+  | succ m' ih =>
+    by_cases h' : P.oldOrder n + m' < n
+    · rw [stageData_succ h', toBond_stageNext_of_notMem hr _ fun hba ↦ hbk
+        (hX.inl_mem_stageKeptIndex_of_mem_stageAverageBonds hL hm h' le_self_add (by omega) hb
+          hba), ih (by omega)]
+    · rw [stageData_succ_of_not_lt h', ih (by omega)]
 
 end Label.IsSmallOld
 
