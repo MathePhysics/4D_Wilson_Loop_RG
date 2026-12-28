@@ -1510,6 +1510,7 @@ public import CoreLean.WilsonLoop.Core.LocalisationExpansion
 public import CoreLean.WilsonLoop.Core.LocalisationFamilies
 public import CoreLean.WilsonLoop.Core.LocalisationField
 public import CoreLean.WilsonLoop.Core.LocalisationFieldCubeTerms
+public import CoreLean.WilsonLoop.Core.LocalisationFieldSMul
 public import CoreLean.WilsonLoop.Core.LocalisationGrid
 public import CoreLean.WilsonLoop.Core.LocalisationGridRows
 public import CoreLean.WilsonLoop.Core.LocalisationGroups
@@ -2150,6 +2151,7 @@ public import CoreLean.WilsonLoop.Core.StepConstants
 public import CoreLean.WilsonLoop.Core.StepCoordinatePoint
 public import CoreLean.WilsonLoop.Core.StepCoordinatePointDefs
 public import CoreLean.WilsonLoop.Core.StepCoordinateSetting
+public import CoreLean.WilsonLoop.Core.StepCriticalBall
 public import CoreLean.WilsonLoop.Core.StepCriticalScale
 public import CoreLean.WilsonLoop.Core.StepData
 public import CoreLean.WilsonLoop.Core.StepDataBridge

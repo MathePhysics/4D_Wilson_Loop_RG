@@ -16,8 +16,10 @@ by the starting chart of Core `lem:nearby-critical` in the block-size data.
 ## Main statements
 
 * `Label.truncate_step` recovers the old label's domains.
-* `StepLocalisationChart.AtBackground.criticalBall` applies the uniform critical
-  theorem to the step background on the old sequence.
+* `LocalisationChart.AtBackground.nonempty_criticalBall`: a uniform family of critical balls gives
+  a critical ball at the quadruple of any chart at a regular critical background.
+* `StepLocalisationChart.AtBackground.criticalBall` applies it to the step background on the old
+  sequence.
 
 ## Implementation notes
 
@@ -37,6 +39,25 @@ namespace CoreLean.WilsonLoop
 
 open Lattices SeqDom RetainedUnit RetainedSmallField RetainedGauge RetainedVariational
   WalkLocal WalkFamilies
+
+/-- **The critical ball at the quadruple of a chart at a background** (Core `thm:critical`(iii),
+`lem:nearby-critical`): for a chart of the field with parameters at a background `U`
+(`LocalisationChart.AtBackground`), on any grid and with any selection of bonds, whose sequence has
+the scale factor, the block exponent, the separation and the size of a uniform family of critical
+balls (`HasCriticalBallsAt`), and at which `U` is regular and critical, the moved quadruple of the
+chart has a critical ball: its configuration is `U`. -/
+theorem LocalisationChart.AtBackground.nonempty_criticalBall {N L : ℕ} [NeZero N]
+    {G : GaugeGroup N} {hG : G.LieInput} {S : Scales} {e n : ℕ} {hn : n ≤ S.k}
+    {g : CubeGrid S.size} {κ : ℝ} {E : Finset (Fin 4 × Site (S.cellNum n))}
+    {X : LocalisationChart S e hn g hG κ E} {W : LocalisationWalkConstants L}
+    {U : Config N S.size} {L' m : ℕ} {ρ a₀ a : ℝ} (hX : X.AtBackground W U)
+    (ball : HasCriticalBallsAt hG L' m ρ a₀ a) (hL : X.T.L = L') (hm : X.T.mM = m)
+    (hρ : ρ ≤ ((X.T.R * X.T.L ^ X.T.mM : ℕ) : ℝ)) (h10 : 10 * X.T.L ^ X.T.mM < X.T.L ^ X.T.mT)
+    (hreg : RegularField X.T hG (U.cast X.size_eq) a)
+    (hcrit : CriticalField X.T hG (U.cast X.size_eq)) :
+    Nonempty (CriticalBall X.T hG (Quad.move (S := X.T) X.U X.v).U a₀ a) := by
+  rw [hX.quad]
+  exact ball X.T hL hm hρ h10 _ hreg hcrit
 
 variable {N L : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
   {C : CubeSystem} {H : HistoryTests C G} {n : ℕ} {ℓ : Label C n}
@@ -133,10 +154,7 @@ end HistoryTests.BoundaryChangeStep.IsLocalisationSetting
 /-- Core `lem:nearby-critical` at the minimiser of the new sequence considered on
 the old sequence. Both use the full torus at positive order. -/
 theorem StepLocalisationChart.AtBackground.criticalBall
-    (ball : ∀ T : SeqDom, T.L = L → T.mM = W.w →
-      ρ ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) → 10 * T.L ^ T.mM < T.L ^ T.mT →
-      ∀ U : Config N (SequenceAverages.N0 T), RegularField T hG U a → CriticalField T hG U →
-        Nonempty (CriticalBall T hG U K.a₀v a))
+    (ball : HasCriticalBallsAt hG L W.w ρ K.a₀v a)
     (h : S.IsLocalisationSetting K hr hG eMc (W.criticalData ρ eMc) c κ ε₁)
     (hn : 1 ≤ n) (ha : K.B₃ * ε₁ ≤ a) {D : StepLocalisationChart S hG κ}
     (hd : D.AtBackground W) :
@@ -163,10 +181,15 @@ theorem StepLocalisationChart.AtBackground.criticalBall
     change ρ ≤ ((27 * C.L ^ (C.eM - W.w) * C.L ^ W.w : ℕ) : ℝ)
     rw [DomainSeq.reblock_mul_pow C.toScales hw]
     exact hρ
-  have hU := ball A.toSeqDom hL rfl hsep h10 _ (retained_regularField_mono hG _ _ ha hreg) hcrit
-  rw [D.config]
-  exact (show ∀ (T : SeqDom) (e : C.size = SequenceAverages.N0 T), T = A.toSeqDom →
-    Nonempty (CriticalBall T hG (S.background.toConfig.cast e) K.a₀v a) from
-      by rintro _ e rfl; exact hU) D.T D.size_eq hT
+  -- the sequence of the chart is the old sequence with the block size of the walks
+  have key : ∀ (T : SeqDom) (e : C.size = SequenceAverages.N0 T), T = A.toSeqDom →
+      RegularField T hG (S.background.toConfig.cast e) a ∧
+        CriticalField T hG (S.background.toConfig.cast e) := by
+    rintro _ _ rfl
+    exact ⟨retained_regularField_mono hG _ _ ha hreg, hcrit⟩
+  obtain ⟨hreg', hcrit'⟩ := key D.T D.size_eq hT
+  refine hd.toAtBackground.nonempty_criticalBall ball (D.L_eq.trans hL) ?_ ?_ ?_ hreg' hcrit'
+  all_goals rw [hT]
+  exacts [rfl, hsep, h10]
 
 end CoreLean.WilsonLoop

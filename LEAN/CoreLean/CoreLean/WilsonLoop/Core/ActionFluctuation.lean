@@ -193,6 +193,24 @@ theorem IsStepMoveField.mono {a₀v a₁v : ℝ} {n : ℕ} {hn : n ≤ S.k} {V :
   isRegularData B hB := h.isRegularData B (Metric.ball_subset_ball ha hB)
   isMinimal B hB := h.isMinimal B (Metric.ball_subset_ball ha hB)
 
+/-- **A field which agrees with a field of the moves on its polydisc is a field of the moves**
+(`IsStepMoveField`, Core `prop:action-fluctuation`): every property of a field of the moves reads
+it on the open polydisc `‖B'‖_∞ < a₈` only, which contains `0` when `a₈ > 0`. -/
+theorem IsStepMoveField.congr {a₀v a₁v : ℝ} {n : ℕ} {hn : n ≤ S.k} {V : Data G S}
+    {U : GField G S.size} {a₈ B₆ δ : ℝ}
+    {𝓗 𝓗' : (Fin 4 × Site (S.cellNum n) → G.lieCSubmodule hG) → Form1 N S.size}
+    (h : D.IsStepMoveField hr hG a₀v a₁v n hn V U a₈ B₆ δ 𝓗) (ha : 0 < a₈)
+    (h𝓗 : Set.EqOn 𝓗 𝓗' (Metric.ball 0 a₈)) :
+    D.IsStepMoveField hr hG a₀v a₁v n hn V U a₈ B₆ δ 𝓗' where
+  analyticOnNhd := h.analyticOnNhd.congr Metric.isOpen_ball h𝓗
+  map_zero := (h𝓗 (Metric.mem_ball_self ha)).symm.trans h.map_zero
+  norm_le B hB := h𝓗 hB ▸ h.norm_le B hB
+  isRegularData := h.isRegularData
+  isMinimal B hB := by
+    obtain ⟨hH, w, hmin⟩ := h.isMinimal B hB
+    have e := h𝓗 hB
+    exact ⟨e ▸ hH, w, by convert hmin using 4; exact e.symm⟩
+
 /-- **`A(U_n(e^{iB'}V^{(n)})) = A(e^{ia₀𝓗(B')}U)`** (Core, `prop:action-fluctuation`, its first
 identity): for a field `𝓗` of the moves (`IsStepMoveField`) and a real move `B'` in its polydisc,
 the minimal configuration `U_n` of the old sequence in the axial gauge of the rule `𝔱`

@@ -9,7 +9,8 @@ public import CoreLean.RetainedNearbyCriticalUniform
 ## Main definitions
 
 * `CriticalBall` keeps the analytic solution and its real gauge at the same pair.
-* `HasCriticalBalls` states uniformity over the tori at one block exponent.
+* `HasCriticalBallsAt` states uniformity over the tori at one block exponent and one regularity,
+  and `HasCriticalBalls` for every target regularity.
 
 ## Main statements
 
@@ -80,14 +81,20 @@ structure CriticalBall (T : SeqDom) (hG : G.LieInput)
       let X := (AverageHolo.moveC U (aC T • A)).gauge u
       CriticalField T hG X ∧ X ∈ DataFibre T G V ∧ RegularField T hG X a₀
 
-/-- Uniform version of Core `lem:nearby-critical` at exponent `m` with lower bound
-`ρ` on the separation product. The target regularity is prescribed afterwards. -/
-def HasCriticalBalls (hG : G.LieInput) (L m : ℕ) (ρ : ℝ) : Prop :=
-  ∀ a₀ : ℝ, 0 < a₀ → ∃ a : ℝ, 0 < a ∧
-    ∀ S : SeqDom, S.L = L → S.mM = m →
+/-- **Critical balls at one regularity** (Core `thm:critical`(iii), `lem:nearby-critical`): every
+sequence with the scale factor `L`, the block exponent `m`, the separation product at least `ρ`
+and `10 L^m < ℓ_𝕋` has, at every configuration in `𝔘(a)` which is critical, a critical ball whose
+real moves land in `𝔘(a₀)`. -/
+def HasCriticalBallsAt (hG : G.LieInput) (L m : ℕ) (ρ a₀ a : ℝ) : Prop :=
+  ∀ S : SeqDom, S.L = L → S.mM = m →
     ρ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 10 * S.L ^ S.mM < S.L ^ S.mT →
     ∀ U : Config N (SequenceAverages.N0 S), RegularField S hG U a → CriticalField S hG U →
       Nonempty (CriticalBall S hG U a₀ a)
+
+/-- Uniform version of Core `lem:nearby-critical` at exponent `m` with lower bound
+`ρ` on the separation product. The target regularity is prescribed afterwards. -/
+def HasCriticalBalls (hG : G.LieInput) (L m : ℕ) (ρ : ℝ) : Prop :=
+  ∀ a₀ : ℝ, 0 < a₀ → ∃ a : ℝ, 0 < a ∧ HasCriticalBallsAt hG L m ρ a₀ a
 
 /-- Uniformity in the sequence in Core `thm:critical` and `lem:nearby-critical`.
 Choose the lower cutoff on the exponent before the desired regularity `a₀`. One
