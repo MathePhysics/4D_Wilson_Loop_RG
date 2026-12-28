@@ -171,6 +171,14 @@ theorem UnitFormData.proj_apply (B : Form1 N (L * m)) :
 def UnitFormData.forms : StepForms hG (L * m) :=
   ⟨unitForm hG d, d.proj, isSymm_unitForm⟩
 
+@[simp]
+theorem UnitFormData.forms_form : (d.forms hG).form = unitForm hG d :=
+  rfl
+
+@[simp]
+theorem UnitFormData.forms_proj : (d.forms hG).proj = d.proj :=
+  rfl
+
 /-- The data of a pair on the torus give a form of the unit lattice with its projection. -/
 instance : CoeDep (UnitFormData N L m) d (StepForms hG (L * m)) :=
   ⟨d.forms hG⟩
