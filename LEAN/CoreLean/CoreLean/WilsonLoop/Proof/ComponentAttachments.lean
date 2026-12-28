@@ -502,9 +502,15 @@ theorem componentAttachments : True := by
   have _ := @MinimiserConstants.exists_isBodyFieldsBound
   have _ := @MinimiserConstants.exists_areRealBodyFields
   have _ := @Label.AreSmallOld.isRealThirdField_one
+  -- the third field from a regular gauge field on `𝖻_X^{∼1}`, in the frame of any real gauge
+  -- transformation (lem:glued-admissible(iii) at a real pair); what is left are the constraint
+  -- field and the source, and there are families of the chain with the numerical hypotheses; for
+  -- the transformation `1` the frame is the pair itself
+  have _ := @Label.AreSmallOld.isRealThirdField_of_mem_regularFields
+  have _ := @ArgumentNumbers.exists_chainFamilies_admitsSmallArguments
+  have _ := @PairFrame.ofPairGauge_one
   have _ := @ArgumentNumbers.exists_supplies
   have _ := @DomainSeq.IsRegularArgument.argumentQuadMix_one
-  have _ := @ArgumentNumbers.exists_chainFamilies_admitsArguments
   have _ := @PairOn.pairConfig_frame
   have _ := @DomainSeq.IsRegularArgument.ofCurrent
   have _ := @DomainSeq.IsRegularArgument.trivial
