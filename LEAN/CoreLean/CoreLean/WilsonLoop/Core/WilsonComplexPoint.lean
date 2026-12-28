@@ -63,7 +63,12 @@ theorem Label.IsSmallOld.IsRealFields.zero {C : CubeSystem} {n : ℕ} {ℓ : Lab
 small and old component `X` of a label, the averages `V`, the data `F`, the point
 `x = (B', (g_jB_j)_j)` over the real fields `B`, the averages `e^{i𝔠}V` with `‖𝔠‖_∞ ≤ ρ ≤ ¼r_⋄`, and
 the cutoffs `φ` of the coupling, with the bounds of the proposition.  The threshold `ε_h` is `εh`,
-the radius `r_⋄` is `rd`, and `β` bounds the decrements of the coupling. -/
+the radius `r_⋄` is `rd`, and `β` bounds the decrements of the coupling.
+
+The number `ε` is the bound of the plaquettes of `V`, the size of the pair, and not `r_⋄`: only
+`ε ≤ r_⋄` is asked.  It is the `ε` of `η_c`, which tends to zero with `γ` at the sizes
+`ε ≤ Aα_{0,n}` and `ρ ≤ Aα_{1,n}` of the pairs (`AdmissibleConstants.exists_wilsonComplexBound_le`).
+`WilsonComplexPoint.ofAdmissible` constructs the data from the hypotheses of the proposition. -/
 structure WilsonComplexPoint (hr : G.IsLogRadius r) (hG : G.LieInput) (K : MinimiserConstants G r L)
     (Kd : BackgroundFieldNumbers) (eMc : ℕ) (c₉ B₈ : ℝ) where
   /-- The lattice and its cubes. -/
@@ -104,7 +109,7 @@ structure WilsonComplexPoint (hr : G.IsLogRadius r) (hG : G.LieInput) (K : Minim
   εh : ℝ
   /-- The bound of the decrements of the coupling. -/
   β : ℝ
-  /-- The bound of the plaquettes of `V`. -/
+  /-- The bound of the plaquettes of `V`, the size of the pair. -/
   ε : ℝ
   /-- The radius `r_⋄`. -/
   rd : ℝ
@@ -163,10 +168,10 @@ abbrev boxConfig (𝔠 : p.ℓ.OuterCoordinates p.P.toOperationParams p.X hG) : 
   p.ℓ.pairBoxConfig p.P p.X p.𝔫 K Kd p.R c₉ B₈ p.rd p.V (𝔠.move p.V)
 
 /-- The function `g''(·)⁻²` of the sites. -/
-abbrev γ : Site p.C.size → ℝ := invCouplingSq p.𝔫.g p.φ p.n
+abbrev weight : Site p.C.size → ℝ := invCouplingSq p.𝔫.g p.φ p.n
 
 /-- The number `g_n⁻²`. -/
-abbrev Γ : ℝ := (p.𝔫.g p.n ^ 2)⁻¹
+abbrev lastWeight : ℝ := (p.𝔫.g p.n ^ 2)⁻¹
 
 /-- The number `η_c` of `prop:wilson-local-complex` for the constant `1`. -/
 def bound (C₂₄ Kc δ : ℝ) : ℝ :=
@@ -178,12 +183,12 @@ structure IsSmall (C₂₄ Kc δ a c : ℝ) : Prop where
   isWilsonComplexSmall :
     IsWilsonComplexSmall p.C p.P p.n δ C₂₄ Kc c p.β (p.𝔫.g p.n) p.εh p.rd
 
-theorem Γ_nonneg : 0 ≤ p.Γ := by positivity
+theorem lastWeight_nonneg : 0 ≤ p.lastWeight := by positivity
 
-theorem Γ_le_oldCouplingBound (j : ℕ) :
-    p.Γ ≤ oldCouplingBound (p.𝔫.g p.n) p.P.depth (p.P.oldOrder p.n) j := by
+theorem lastWeight_le_oldCouplingBound (j : ℕ) :
+    p.lastWeight ≤ oldCouplingBound (p.𝔫.g p.n) p.P.depth (p.P.oldOrder p.n) j := by
   unfold oldCouplingBound
-  refine le_mul_of_one_le_left p.Γ_nonneg ?_
+  refine le_mul_of_one_le_left p.lastWeight_nonneg ?_
   have h₁ : (0 : ℝ) ≤ p.P.depth := Nat.cast_nonneg _
   have h₂ : (0 : ℝ) ≤ (p.P.oldOrder p.n - j : ℕ) := Nat.cast_nonneg _
   nlinarith [mul_nonneg h₁ h₂]
@@ -276,11 +281,12 @@ end WilsonComplexPoint
 /-- **The terms with a bound of the form of `η_c`** (Core, `prop:wilson-local-complex`).  The order
 of the constants is that of the proposition: `K_⋄`, `C₀`, the rate `δ` and the bound `a₀` of `a_⋆`,
 then `a_⋆`, and then the bound `c₀` of the numbers which are small with `γ`.  Every larger `K_⋄`
-and every smaller `δ`, `a_⋆` and `c` is admitted. -/
+and every smaller positive `δ` and `a_⋆` and every smaller `c` are admitted. -/
 def IsWilsonComplexTerm (C₂₄ : ℝ) (f : WilsonComplexPoint hr hG K Kd eMc c₉ B₈ → ℝ) : Prop :=
-  ∃ Kc₀ C₀ δ₀ a₀ : ℝ, 1 ≤ Kc₀ ∧ 0 ≤ C₀ ∧ 0 < δ₀ ∧ 0 < a₀ ∧ ∀ Kc, Kc₀ ≤ Kc → ∀ δ ≤ δ₀,
-    ∀ a, 0 < a → a ≤ a₀ → ∃ c₀ > 0, ∀ c ≤ c₀, ∀ p : WilsonComplexPoint hr hG K Kd eMc c₉ B₈,
-      p.IsSmall C₂₄ Kc δ a c → f p ≤ C₀ * p.bound C₂₄ Kc δ
+  ∃ Kc₀ C₀ δ₀ a₀ : ℝ, 1 ≤ Kc₀ ∧ 0 ≤ C₀ ∧ 0 < δ₀ ∧ 0 < a₀ ∧ ∀ Kc, Kc₀ ≤ Kc →
+    ∀ δ, 0 < δ → δ ≤ δ₀ → ∀ a, 0 < a → a ≤ a₀ → ∃ c₀ > 0, ∀ c ≤ c₀,
+      ∀ p : WilsonComplexPoint hr hG K Kd eMc c₉ B₈, p.IsSmall C₂₄ Kc δ a c →
+        f p ≤ C₀ * p.bound C₂₄ Kc δ
 
 namespace IsWilsonComplexTerm
 
@@ -292,12 +298,12 @@ theorem add (h : IsWilsonComplexTerm C₂₄ f) (h' : IsWilsonComplexTerm C₂�
   obtain ⟨Kc₁, C₁, δ₁, a₁, hKc₁, hC₁, hδ₁, ha₁, h⟩ := h
   obtain ⟨Kc₂, C₂, δ₂, a₂, -, hC₂, hδ₂, ha₂, h'⟩ := h'
   refine ⟨max Kc₁ Kc₂, C₁ + C₂, min δ₁ δ₂, min a₁ a₂, hKc₁.trans (le_max_left _ _),
-    add_nonneg hC₁ hC₂, lt_min hδ₁ hδ₂, lt_min ha₁ ha₂, fun Kc hKc δ hδ a ha haa ↦ ?_⟩
+    add_nonneg hC₁ hC₂, lt_min hδ₁ hδ₂, lt_min ha₁ ha₂, fun Kc hKc δ hδ₀ hδ a ha haa ↦ ?_⟩
   obtain ⟨hKc₁, hKc₂⟩ := max_le_iff.1 hKc
   obtain ⟨hδ₁, hδ₂⟩ := le_min_iff.1 hδ
   obtain ⟨haa₁, haa₂⟩ := le_min_iff.1 haa
-  obtain ⟨d₁, hd₁, h⟩ := h Kc hKc₁ δ hδ₁ a ha haa₁
-  obtain ⟨d₂, hd₂, h'⟩ := h' Kc hKc₂ δ hδ₂ a ha haa₂
+  obtain ⟨d₁, hd₁, h⟩ := h Kc hKc₁ δ hδ₀ hδ₁ a ha haa₁
+  obtain ⟨d₂, hd₂, h'⟩ := h' Kc hKc₂ δ hδ₀ hδ₂ a ha haa₂
   refine ⟨min d₁ d₂, lt_min hd₁ hd₂, fun c hc p hp ↦ ?_⟩
   obtain ⟨hc₁, hc₂⟩ := le_min_iff.1 hc
   rw [add_mul]
@@ -307,8 +313,8 @@ theorem add (h : IsWilsonComplexTerm C₂₄ f) (h' : IsWilsonComplexTerm C₂�
 theorem mono (h : IsWilsonComplexTerm C₂₄ f) (hf : ∀ p, f' p ≤ f p) :
     IsWilsonComplexTerm C₂₄ f' := by
   obtain ⟨Kc₁, C₁, δ₁, a₁, hKc₁, hC₁, hδ₁, ha₁, h⟩ := h
-  refine ⟨Kc₁, C₁, δ₁, a₁, hKc₁, hC₁, hδ₁, ha₁, fun Kc hKc δ hδ a ha haa ↦ ?_⟩
-  obtain ⟨d, hd, h⟩ := h Kc hKc δ hδ a ha haa
+  refine ⟨Kc₁, C₁, δ₁, a₁, hKc₁, hC₁, hδ₁, ha₁, fun Kc hKc δ hδ₀ hδ a ha haa ↦ ?_⟩
+  obtain ⟨d, hd, h⟩ := h Kc hKc δ hδ₀ hδ a ha haa
   exact ⟨d, hd, fun c hc p hp ↦ (hf p).trans (h c hc p hp)⟩
 
 end IsWilsonComplexTerm

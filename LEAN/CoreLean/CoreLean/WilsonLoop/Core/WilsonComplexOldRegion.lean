@@ -58,9 +58,9 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_label [ConnectedSpace G.car
       ∀ {Kd' : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants},
       K.TwoMinimisersComparison hr hG eMc Kd' Q →
       IsWilsonComplexTerm C₂₄ fun p : WilsonComplexPoint hr hG K Kd eMc c₉ B₈ ↦
-        ‖plaquetteActionOn (p.ℓ.oldNbhd p.X (p.P.oldOrder p.n) 3) (fun q ↦ p.γ q.1)
+        ‖plaquetteActionOn (p.ℓ.oldNbhd p.X (p.P.oldOrder p.n) 3) (fun q ↦ p.weight q.1)
             (p.labelConfig (p.𝔠, p.x)) -
-          plaquetteActionOn (p.ℓ.oldNbhd p.X (p.P.oldOrder p.n) 3) (fun q ↦ p.γ q.1)
+          plaquetteActionOn (p.ℓ.oldNbhd p.X (p.P.oldOrder p.n) 3) (fun q ↦ p.weight q.1)
             (p.labelConfig (0, p.x))‖ := by
   obtain ⟨C₁, ϱ, hC₁, H⟩ := hS.exists_norm_action_labelConfigFamily_sub_le hL28 hK
   refine ⟨ϱ, ?_⟩
@@ -68,7 +68,7 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_label [ConnectedSpace G.car
   obtain ⟨Kc₁, a₁, δ₁, C₀, hKc₁, ha₁, hδ₁, hC₀, H⟩ := H hMc hϱ hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
   have hD : 0 ≤ Label.treatedCouplingConst L := by unfold Label.treatedCouplingConst; positivity
   refine ⟨Kc₁, C₀ * (2 * C₁ * (2 * C₁ + 3 + Label.treatedCouplingConst L)), δ₁, min a₁ 1, hKc₁,
-    by positivity, hδ₁, by positivity, fun Kc hKc δ hδ a ha haa ↦ ?_⟩
+    by positivity, hδ₁, by positivity, fun Kc hKc δ _ hδ a ha haa ↦ ?_⟩
   obtain ⟨haa₁, ha1⟩ := le_min_iff.1 haa
   obtain ⟨c₁, cX, c₀, hc₁, -, -, hcX, hc₀, H⟩ := H a ha haa₁
   refine ⟨min (min c₁ cX) (min c₀ 1), by positivity, fun c hc p hp ↦ ?_⟩
@@ -76,7 +76,7 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_label [ConnectedSpace G.car
   obtain ⟨⟨hd₁, hdX⟩, hd₀, hd⟩ := hc
   have hsm := hp.isWilsonComplexSmall
   have hZ := hp.isPairCentre hd₁
-  have hΓ := p.Γ_nonneg
+  have hΓ := p.lastWeight_nonneg
   have hκ := p.κs_nonneg
   have hκ₁ := p.κs_le_one
   have hεh := p.εh_nonneg
@@ -88,7 +88,7 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_label [ConnectedSpace G.car
   refine (H p.hL p.setting p.usesMean p.hX hp.aStar_eq p.ε_pos p.ε_le hZ.pow_sixteen hZ.pow_five
     (hp.size_le hδ hdX) (hp.move_le (by linarith) (by linarith) hKc hd₀) p.isRealFields
     (hp.aStar_eq ▸ p.isRealPoint) hp.norm_lt (by positivity) hu p.boxHalfTest_le p.ρ_pos p.ρ_lt
-    p.norm_𝔠_le (w := fun q ↦ p.γ q.1) hΓ (w₁ := (p.P.depth + 1) * p.β) (by positivity)
+    p.norm_𝔠_le (w := fun q ↦ p.weight q.1) hΓ (w₁ := (p.P.depth + 1) * p.β) (by positivity)
     (wl := oldCouplingBound (p.𝔫.g p.n) p.P.depth (p.P.oldOrder p.n))
     (fun j ↦ oldCouplingBound_nonneg _ _ _ j)
     (fun q hq hqW ↦ p.abs_invCouplingSq_sub_le _
@@ -96,7 +96,7 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_label [ConnectedSpace G.car
     fun j hj q _ hqj ↦ ?_).trans ?_
   · have h₁ := p.invCouplingSq_nonneg q.1
     have h₂ := p.invCouplingSq_le j hj _ hqj
-    have h₃ := p.Γ_le_oldCouplingBound j
+    have h₃ := p.lastWeight_le_oldCouplingBound j
     exact abs_sub_le_iff.2 ⟨by linarith, by linarith⟩
   · refine hsm.labelAction_le hd hC₂₄ (hKc₁.trans hKc) hκ hεh hβ p.ε_pos.le p.rd_pos p.ρ_pos.le
       p.ρ_lt.le hδ hC₀ hC₁ hKc₁ hKc (hp.aStar_eq.trans_le ha1) (norm_nonneg _) hp.norm_le
@@ -116,11 +116,11 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_box (hL28 : 28 ≤ L)
     (hb : K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄) (hc₁₀' : 0 < c₁₀') (hc₁₄ : 0 < c₁₄)
     (hC₂₄ : 1 ≤ C₂₄) (hbox : K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄) :
     IsWilsonComplexTerm C₂₄ fun p : WilsonComplexPoint hr hG K Kd eMc c₉ B₈ ↦
-      p.Γ * ‖plaquetteActionOn (p.ℓ.oldNbhd p.X (p.P.oldOrder p.n) 3) 1 (p.boxConfig p.𝔠) -
+      p.lastWeight * ‖plaquetteActionOn (p.ℓ.oldNbhd p.X (p.P.oldOrder p.n) 3) 1 (p.boxConfig p.𝔠) -
         plaquetteActionOn (p.ℓ.oldNbhd p.X (p.P.oldOrder p.n) 3) 1 (p.boxConfig 0)‖ := by
   obtain ⟨c₁, c₀, C₀, hc₁, -, -, hc₀, hC₀, H⟩ :=
     hS.exists_norm_action_pairBoxConfig_sub_le hL28 hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox
-  refine ⟨1, C₀, 1, 1, le_rfl, hC₀, one_pos, one_pos, fun Kc hKc δ _ a _ _ ↦ ?_⟩
+  refine ⟨1, C₀, 1, 1, le_rfl, hC₀, one_pos, one_pos, fun Kc hKc δ _ _ a _ _ ↦ ?_⟩
   refine ⟨min c₁ c₀, by positivity, fun c hc p hp ↦ ?_⟩
   obtain ⟨hd₁, hd₀⟩ := le_min_iff.1 hc
   have hZ := hp.isPairCentre hd₁
@@ -139,7 +139,7 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_box (hL28 : 28 ≤ L)
     rw [WilsonComplexPoint.boxConfig, Label.OuterCoordinates.move_zero]
   beta_reduce
   rw [h₀]
-  exact (mul_le_mul_of_nonneg_left h p.Γ_nonneg).trans
+  exact (mul_le_mul_of_nonneg_left h p.lastWeight_nonneg).trans
     (IsWilsonComplexSmall.boxAction_le hC₂₄ hKc p.κs_nonneg p.εh_nonneg p.β_nonneg p.ε_pos.le
       p.rd_pos p.ρ_pos.le hC₀)
 

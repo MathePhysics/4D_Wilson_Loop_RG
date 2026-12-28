@@ -11,6 +11,11 @@ The proof of `prop:wilson-local-complex` (Core, `Continuum Limit Drafts/BALABAN_
 steps: the change of the local Wilson part of a treated component between the averages `V` and
 `e^{i𝔠}V` is at most the number `η_c` (`wilsonComplexBound`), which is as in the Core.
 
+## Main definitions
+
+* `CoreLean.WilsonLoop.WilsonComplexPoint.ofAdmissible`: the data at a pair from the hypotheses of
+  the proposition.
+
 ## Main statements
 
 * `CoreLean.WilsonLoop.HasSupportMovedMinimiser.exists_norm_localWilsonFamily_sub_le`: the
@@ -102,6 +107,53 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_localWilsonFamily [Connecte
 variable [ConnectedSpace G.carrier] {hr : G.IsLogRadius r} {hG : G.LieInput}
   {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers}
 
+/-- **The data of `prop:wilson-local-complex` at one pair, from the hypotheses of the proposition**
+(Core): the radius is `r_⋄ = ĝ_n^{1/2}`, the threshold that of the system at the old order, and `ε`
+and `ρ` are the numbers of the proposition, the sizes of the pair.  So `WilsonComplexPoint` asks for
+nothing that the proposition does not have.  The bound of the test of `F` is that of the support of
+`χ_{h,1/2}`, and those of the coupling are `lem:treated-coupling`. -/
+def WilsonComplexPoint.ofAdmissible {a : AdmissibleConstants} {S : ParameterSystem} {ĝ : ℕ → ℝ}
+    (hS : S.IsAdmissible a ĝ) (hL : 28 ≤ S.L) {𝔫 : StageNumbers S.toCubeSystem G} {eMc : ℕ}
+    (h𝔫 : 𝔫.MinimiserSetting K hr hG eMc) (h𝔱 : 𝔫.UsesMeanTransports) {n : ℕ}
+    {ℓ : Label S.toCubeSystem n} {P : ROperationParams} {X : Finset (S.pi n ℓ.ord_le).Idx}
+    (hX : ℓ.IsSmallOld P.toOperationParams X) (hnum : 𝔫.HasSystemNumbers n) (hsep : ℓ.Separated)
+    {φ : ℕ → Site S.size → ℝ} (hφ : ℓ.AreCutoffs φ) {β : ℝ}
+    (hβ : ∀ i, P.oldOrder n ≤ i → i ≤ n →
+      |(S.coupling (i - 1) ^ 2)⁻¹ - (S.coupling i ^ 2)⁻¹| ≤ β)
+    {ε : ℝ} (hε : 0 < ε) (hεrd : ε ≤ √(ĝ n)) {V : GField G (S.cellNum n)} {F : Data G S.toScales}
+    {x : hX.OrderCoordinates hL hG} {B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG}
+    (hF : hX.IsRealFields hL 𝔫 ε V F x.1.toField B)
+    (hχ : softChi 𝔫.κs (2 * ℓ.boxHalfTest P X 𝔫 F / 𝔫.ε (P.oldOrder n)) ≠ 0)
+    {R : SignedPerm (Fin 4)} {c₉ B₈ : ℝ} {Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG}
+    {W : Data G S.toScales} (hpt : hX.IsRealPoint hL 𝔫 Kd (2 * P.aStar) V
+      (ℓ.pairReference P X 𝔫 K Kd R c₉ B₈ √(ĝ n) V) F.toComplex Z x B W)
+    {𝔠 : ℓ.OuterCoordinates P.toOperationParams X hG} {ρ : ℝ} (hρ : 0 < ρ) (hρrd : ρ ≤ √(ĝ n) / 4)
+    (h𝔠 : ‖𝔠‖ ≤ ρ) : WilsonComplexPoint hr hG K Kd eMc c₉ B₈ :=
+  have hκ := hnum.κs_eq
+  have hh : P.oldOrder n ≤ n := hX.oldOrder_lt.le
+  have hβ' (i) (hi : P.oldOrder n ≤ i) (hin : i ≤ n) :
+      |(𝔫.g (i - 1) ^ 2)⁻¹ - (𝔫.g i ^ 2)⁻¹| ≤ β := by
+    rw [hnum.g_eq _ ((Nat.sub_le _ _).trans hin), hnum.g_eq _ hin]
+    exact hβ i hi hin
+  { hL, 𝔫, setting := h𝔫, usesMean := h𝔱, P, hX, R, V, F, Z, x, B, W, 𝔠, φ
+    εh := S.ε (P.oldOrder n), β, ε, rd := √(ĝ n), ρ
+    κs_nonneg := hκ ▸ S.κs_pos.le
+    κs_le_one := hκ ▸ S.κs_le_one
+    εh_nonneg := (S.ε_pos _ (hh.trans ℓ.ord_le)).le
+    β_nonneg := (abs_nonneg _).trans (hβ n hh le_rfl)
+    ε_pos := hε, ε_le := hεrd, ρ_pos := hρ, ρ_le := hρrd, norm_𝔠_le := h𝔠
+    isRealFields := hF
+    isRealPoint := hpt
+    boxHalfTest_le := Label.boxHalfTest_le_half_of_softChi_ne_zero
+      (hκ ▸ S.κs_pos) (S.ε_pos _ (hh.trans ℓ.ord_le)) (hnum.ε_eq _ hh) hχ
+    invCouplingSq_nonneg := hsep.invCouplingSq_nonneg hφ _
+    abs_invCouplingSq_sub_le := fun z hz hzW ↦ hX.abs_invCouplingSq_sub_le hsep hφ hβ' hz hzW
+    invCouplingSq_le := fun j hj z hz ↦ by
+      obtain ⟨-, hzj, hzj'⟩ := Label.mem_oldLayer.1 hz
+      rw [invCouplingSq_congr φ hnum.g_eq, hnum.g_eq n le_rfl]
+      exact Label.invCouplingSq_le_oldCouplingBound hsep hφ hS.stepNumbers P.one_le_depth
+        hX.isActive.depth_lt.le hj hzj hzj' }
+
 /-- **The local Wilson part at a complex pair** (Core, `prop:wilson-local-complex`):
 `|W^loc_X(e^{i𝔠}V; f) - W^loc_X(V; f)| ≤ η_c` for `‖𝔠‖_∞ ≤ ρ_c ≤ ¼r_⋄`, `r_⋄ = ĝ_n^{1/2}`, with
 `η_c` as `wilsonComplexBound`.
@@ -190,7 +242,7 @@ theorem HasSupportMovedMinimiser.exists_norm_localWilsonFamily_sub_le
   refine ⟨Kc, max C₀ 1, min δ₁ δ₂, min a₁ a₂, hKc, hC₀.trans (le_max_left _ _), lt_min hδ₁ hδ₂,
     lt_min ha₁ ha₂, fun aStar haS haS₀ a M b ↦ ?_⟩
   obtain ⟨haS₁, haS₂⟩ := le_min_iff.1 haS₀
-  obtain ⟨c₀, hc₀, H⟩ := H Kc le_rfl _ (min_le_left δ₁ δ₂) aStar haS haS₁
+  obtain ⟨c₀, hc₀, H⟩ := H Kc le_rfl _ (lt_min hδ₁ hδ₂) (min_le_left δ₁ δ₂) aStar haS haS₁
   obtain ⟨c₁, cX, hc₁, -, hcX, hreal⟩ := hreal aStar haS haS₂
   obtain ⟨γ₀, hγ₀, hsmall⟩ := a.exists_isWilsonComplexSmall (L := L) (by omega) M
     (lt_min hδ₁ hδ₂) hC₂₄₀ hKc (lt_min hc₀ (lt_min hc₁ hcX)) aStar b
@@ -218,32 +270,8 @@ theorem HasSupportMovedMinimiser.exists_norm_localWilsonFamily_sub_le
   · intro Z W hpt 𝔠 ρ hρ hρrd h𝔠
     have hκ := hnum.κs_eq
     have hgn := hnum.g_eq n le_rfl
-    have hφ' : invCouplingSq 𝔫.g φ n = invCouplingSq S.coupling φ n :=
-      invCouplingSq_congr φ hnum.g_eq
-    have hh : P.oldOrder n ≤ n := hX.oldOrder_lt.le
-    have hdec' (i) (hi : P.oldOrder n ≤ i) (hin : i ≤ n) :
-        |(𝔫.g (i - 1) ^ 2)⁻¹ - (𝔫.g i ^ 2)⁻¹| ≤ β := by
-      rw [hnum.g_eq _ ((Nat.sub_le _ _).trans hin), hnum.g_eq _ hin]
-      exact hdec i hi hin
-    let p : WilsonComplexPoint hr hG K Kd eMc c₉ B₈ :=
-      { hL, 𝔫, setting := h𝔫, usesMean := h𝔱, P, hX, R, V, F, Z, x, B, W, 𝔠, φ
-        εh := S.ε (P.oldOrder n), β, ε, rd := √(ĝ n), ρ
-        κs_nonneg := hκ ▸ S.κs_pos.le
-        κs_le_one := hκ ▸ S.κs_le_one
-        εh_nonneg := (S.ε_pos _ (hh.trans ℓ.ord_le)).le
-        β_nonneg := (abs_nonneg _).trans (hdec n hh le_rfl)
-        ε_pos := hε, ε_le := hεrd, ρ_pos := hρ, ρ_le := hρrd, norm_𝔠_le := h𝔠
-        isRealFields := hF
-        isRealPoint := hPa ▸ hpt
-        boxHalfTest_le := Label.boxHalfTest_le_half_of_softChi_ne_zero
-          (hκ ▸ S.κs_pos) (S.ε_pos _ (hh.trans ℓ.ord_le)) (hnum.ε_eq _ hh) hχ
-        invCouplingSq_nonneg := hsep.invCouplingSq_nonneg hφ _
-        abs_invCouplingSq_sub_le := fun z hz hzW ↦ hX.abs_invCouplingSq_sub_le hsep hφ hdec' hz hzW
-        invCouplingSq_le := fun j hj z hz ↦ by
-          obtain ⟨-, hzj, hzj'⟩ := Label.mem_oldLayer.1 hz
-          rw [hφ', hgn]
-          exact Label.invCouplingSq_le_oldCouplingBound hsep hφ hS'.stepNumbers P.one_le_depth
-            hX.isActive.depth_lt.le hj hzj hzj' }
+    let p := WilsonComplexPoint.ofAdmissible hS' hL h𝔫 h𝔱 hX hnum hsep hφ hdec hε hεrd hF hχ
+      (hPa ▸ hpt) hρ hρrd h𝔠
     have hp : p.IsSmall C₂₄ Kc (min δ₁ δ₂) aStar (min c₀ (min c₁ cX)) := ⟨hPa, hgn ▸ hsm⟩
     refine (H _ (min_le_left _ _) p hp).trans ?_
     rw [← hκ, ← hgn]

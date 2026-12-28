@@ -109,13 +109,13 @@ theorem IsSmall.lumpedActionBoundOn_le {C₂₄ Kc δ a c : ℝ} (h : p.IsSmall 
   rw [hL]
 
 /-- The coupling outside `W_h` is at most `2g_n⁻²`. -/
-theorem IsSmall.γ_le {C₂₄ Kc δ a c : ℝ} (h : p.IsSmall C₂₄ Kc δ a c) (hc : c ≤ 1) (z)
+theorem IsSmall.weight_le {C₂₄ Kc δ a c : ℝ} (h : p.IsSmall C₂₄ Kc δ a c) (hc : c ≤ 1) (z)
     (hz : z ∈ (p.C.pi p.n p.ℓ.ord_le).unionSites p.X)
-    (hzW : z ∉ p.ℓ.oldNbhd p.X (p.P.oldOrder p.n) 0) : p.γ z ≤ 2 * p.Γ := by
+    (hzW : z ∉ p.ℓ.oldNbhd p.X (p.P.oldOrder p.n) 0) : p.weight z ≤ 2 * p.lastWeight := by
   have h₁ := (abs_le.1 (p.abs_invCouplingSq_sub_le z hz hzW)).2
   have h₂ := h.isWilsonComplexSmall.decrement_le
-  have h₃ : p.Γ * p.εh ≤ p.Γ * 1 :=
-    mul_le_mul_of_nonneg_left (h.isWilsonComplexSmall.threshold_le.trans hc) p.Γ_nonneg
+  have h₃ : p.lastWeight * p.εh ≤ p.lastWeight * 1 :=
+    mul_le_mul_of_nonneg_left (h.isWilsonComplexSmall.threshold_le.trans hc) p.lastWeight_nonneg
   linarith
 
 end WilsonComplexPoint
@@ -134,8 +134,8 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_quadraticTail
     (hC₂₄ : 1 ≤ C₂₄) (hbox : K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄)
     (hQ : K.TwoMinimisersComparison hr hG eMc Kd' Q) :
     IsWilsonComplexTerm C₂₄ fun p : WilsonComplexPoint hr hG K Kd eMc c₉ B₈ ↦
-      ‖quadraticTail (p.action (p.farInner p.γ)) p.𝔠 p.x -
-        quadraticTail (p.action (p.farInner p.γ)) 0 p.x‖ := by
+      ‖quadraticTail (p.action (p.farInner p.weight)) p.𝔠 p.x -
+        quadraticTail (p.action (p.farInner p.weight)) 0 p.x‖ := by
   obtain ⟨Kc₁, CX, a₁, δ₁, hKc₁, hCX, ha₁, hδ₁, H⟩ :=
     hS.exists_quadraticTail_action_sub_le_of_base_mem hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
   obtain ⟨A, hA⟩ : ∃ A, A = 720 * 100 ^ 4 * (L : ℝ) ^ 8 * Kd.B₆ * (4 * √N * CX + 20 * Kd.B₆) :=
@@ -143,24 +143,24 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_quadraticTail
   have hB₆ := Kd.B₆_nonneg
   have hA₀ : 0 ≤ A := by rw [hA]; positivity
   refine ⟨Kc₁, 48 * A * (4 * C₂₄ ^ 2), δ₁, a₁, hKc₁, by positivity, hδ₁, ha₁,
-    fun Kc hKc δ hδ a ha haa ↦ ?_⟩
+    fun Kc hKc δ _ hδ a ha haa ↦ ?_⟩
   obtain ⟨c₁, cX, c₀, hc₁, -, -, hcX, hc₀, H⟩ := H a ha haa
   refine ⟨min (min c₁ cX) (min c₀ 1), by positivity, fun c hc p hp ↦ ?_⟩
   simp only [le_min_iff] at hc
   obtain ⟨⟨hd₁, hdX⟩, hd₀, hd⟩ := hc
   have hsm := hp.isWilsonComplexSmall
   have hZ := hp.isPairCentre hd₁
-  have hΓ := p.Γ_nonneg
+  have hΓ := p.lastWeight_nonneg
   obtain ⟨-, -, -, h⟩ := H p.hL p.setting p.usesMean p.hX hp.aStar_eq p.rd_pos le_rfl
     hZ.pow_sixteen hZ.pow_five (hp.size_le hδ hdX)
     (hp.move_le (by linarith) (by linarith) hKc hd₀)
     p.isRealFields_zero hZ.data_eq hZ.coord_eq hZ.isRegularCentre
-    (w₀ := 2 * p.Γ) (by positivity)
-    (p.farInner_mem_Icc p.invCouplingSq_nonneg (by positivity) (hp.γ_le hd))
+    (w₀ := 2 * p.lastWeight) (by positivity)
+    (p.farInner_mem_Icc p.invCouplingSq_nonneg (by positivity) (hp.weight_le hd))
     (fun _ hq hq' ↦ p.farInner_eq_zero _ hq hq') (fun _ hq hq' ↦ p.fst_mem_innerSites _ hq hq')
-    (p.action (p.farInner p.γ)) rfl
+    (p.action (p.farInner p.weight)) rfl
   have hS' := hp.lumpedActionBoundOn_le hC₂₄ (hKc₁.trans hKc) hδ hKc₁ hKc hCX
-    (by positivity : 0 ≤ 2 * p.Γ)
+    (by positivity : 0 ≤ 2 * p.lastWeight)
   have hq := IsWilsonComplexSmall.quadratic_le (C := p.C) (P := p.P) (n := p.n) (δ := δ)
     (g := p.𝔫.g p.n) hC₂₄ (hKc₁.trans hKc) p.κs_nonneg p.εh_nonneg p.β_nonneg p.ε_pos.le p.rd_pos
     p.ρ_pos.le
@@ -168,10 +168,10 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_quadraticTail
   have hρ := p.ρ_pos
   refine (h hsm.δ'_le hsm.δ'_le_half p.norm_𝔠_le p.ρ_le p.norm_fst_le p.norm_snd_apply_le).trans ?_
   rw [← hA] at hS'
-  calc _ ≤ 24 * (A * (2 * p.Γ * (p.C.L * p.C.M * p.C.R p.n : ℝ) ^ 4 * p.P.depth *
+  calc _ ≤ 24 * (A * (2 * p.lastWeight * (p.C.L * p.C.M * p.C.R p.n : ℝ) ^ 4 * p.P.depth *
           labelMoveSize p.C p.P.toOperationParams Kc C₂₄ p.rd ^ 2)) * (p.P.δ' p.n / p.rd) ^ 2 *
         p.ρ / p.rd := by gcongr
-    _ = 48 * A * (p.Γ * (p.C.L * p.C.M * p.C.R p.n : ℝ) ^ 4 * p.P.depth *
+    _ = 48 * A * (p.lastWeight * (p.C.L * p.C.M * p.C.R p.n : ℝ) ^ 4 * p.P.depth *
           labelMoveSize p.C p.P.toOperationParams Kc C₂₄ p.rd ^ 2 * (p.P.δ' p.n / p.rd) ^ 2 *
         p.ρ / p.rd) := by ring
     _ ≤ 48 * A * (4 * C₂₄ ^ 2 * p.bound C₂₄ Kc δ) := by
@@ -188,14 +188,14 @@ theorem WilsonComplexPoint.IsSmall.firstOrder_le {p : WilsonComplexPoint hr hG K
     (hC₂ : 0 ≤ C₂) (hδ₁₀ : 0 ≤ δ₁) (hδ₁ : δ ≤ δ₁) (hδL : δ * (p.C.L : ℝ) ^ 2 ≤ δ₁) (hδ₂ : δ ≤ δ₂)
     (hd₁₀ : 0 ≤ d₁) (hd₁ : d₁ ≤ p.P.δ' p.n) (hd₂₀ : 0 ≤ d₂) (hd₂ : d₂ ≤ p.P.δ' p.n)
     (hd : d ≤ p.P.δ' p.n) :
-    p.Γ * wilsonFarBound p.C p.P.toOperationParams p.n C₂ δ₂ +
-        C₁ * p.Γ * (p.hX.stageLocalSeq p.hL p.𝔫 0).scaledSiteCount p.innerSites *
+    p.lastWeight * wilsonFarBound p.C p.P.toOperationParams p.n C₂ δ₂ +
+        C₁ * p.lastWeight * (p.hX.stageLocalSeq p.hL p.𝔫 0).scaledSiteCount p.innerSites *
           Real.exp (-(δ₁ * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)))) * d₁ +
-        C₁ * p.Γ * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)) ^ 4 *
+        C₁ * p.lastWeight * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)) ^ 4 *
           ((p.C.M : ℝ) ^ 7 * (((p.C.L : ℝ) ^ p.P.depth)⁻¹) ^ 2 * p.ε +
             C₂₄ * (p.C.M : ℝ) ^ 7 * p.ρ * ((p.C.L : ℝ) ^ p.P.depth)⁻¹ +
             Real.exp (-(δ₁ * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1))))) * d₂ +
-        C₁ * p.Γ * (Kc₁ ^ (p.P.depth + 1) * (1 + C₂₄ * (p.C.M : ℝ) ^ 7)) *
+        C₁ * p.lastWeight * (Kc₁ ^ (p.P.depth + 1) * (1 + C₂₄ * (p.C.M : ℝ) ^ 7)) *
           (p.C.L * p.C.M * p.C.R p.n) ^ 4 * Real.exp (-(δ₁ * (p.C.M * p.C.R p.n))) * d₂ +
         2 * p.hX.lumpedActionBoundOn p.hL p.𝔫 p.innerSites Kd.B₆ C₂₄ Kc₁ CX δ₁ p.rd p.rd
           ((p.P.depth + 1) * p.β) / p.rd * d ≤
@@ -207,7 +207,7 @@ theorem WilsonComplexPoint.IsSmall.firstOrder_le {p : WilsonComplexPoint hr hG K
   have hε := p.ε_pos
   have hρ := p.ρ_pos
   have hβ := p.β_nonneg
-  have hΓ := p.Γ_nonneg
+  have hΓ := p.lastWeight_nonneg
   have hC₂₄₀ : 0 ≤ C₂₄ := by linarith
   have hd' := hsm.δ'_le_half
   have hdn := p.P.δ'_pos p.n
@@ -227,23 +227,24 @@ theorem WilsonComplexPoint.IsSmall.firstOrder_le {p : WilsonComplexPoint hr hG K
     (g := p.𝔫.g p.n) hC₂₄₀ (by linarith : 0 ≤ Kc) p.κs_nonneg p.εh_nonneg hβ hε.le hrd.le hρ.le
   have t₁ := hfar hδ₂ hC₂
   -- the sites `B'_1` sees
-  have t₂ : C₁ * p.Γ * (p.hX.stageLocalSeq p.hL p.𝔫 0).scaledSiteCount p.innerSites *
+  have t₂ : C₁ * p.lastWeight * (p.hX.stageLocalSeq p.hL p.𝔫 0).scaledSiteCount p.innerSites *
       Real.exp (-(δ₁ * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)))) * d₁ ≤
         2 * 100 ^ 4 * C₁ * p.bound C₂₄ Kc δ := by
     have hn := (p.hX.stageLocalSeq p.hL p.𝔫 0).scaledSiteCount_nonneg p.innerSites
-    calc _ ≤ C₁ * p.Γ * (2 * p.P.depth *
+    calc _ ≤ C₁ * p.lastWeight * (2 * p.P.depth *
             (100 * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)) : ℝ) ^ 4) *
           Real.exp (-(δ₁ * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)))) * 1 := by
           gcongr
           · exact p.hX.scaledSiteCount_sdiff_oldNbhd_le p.hL p.𝔫 subset_rfl
           · linarith
-      _ = 2 * 100 ^ 4 * C₁ * (p.Γ * wilsonFarBound p.C p.P.toOperationParams p.n 1 δ₁) := by
+      _ = 2 * 100 ^ 4 * C₁ *
+          (p.lastWeight * wilsonFarBound p.C p.P.toOperationParams p.n 1 δ₁) := by
           rw [wilsonFarBound]
           ring
       _ ≤ 2 * 100 ^ 4 * C₁ * (1 * p.bound C₂₄ Kc δ) :=
           mul_le_mul_of_nonneg_left (hfar hδ₁ zero_le_one) (by positivity)
       _ = _ := by ring
-  have t₃ : C₁ * p.Γ * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)) ^ 4 *
+  have t₃ : C₁ * p.lastWeight * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)) ^ 4 *
       ((p.C.M : ℝ) ^ 7 * θ ^ 2 * p.ε + C₂₄ * (p.C.M : ℝ) ^ 7 * p.ρ * θ +
         Real.exp (-(δ₁ * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1))))) * d₂ ≤
       2 * C₁ * p.bound C₂₄ Kc δ := by
@@ -251,7 +252,7 @@ theorem WilsonComplexPoint.IsSmall.firstOrder_le {p : WilsonComplexPoint hr hG K
       calc _ = 1 * (θ * ((p.C.M : ℝ) ^ 7 * p.ε * θ)) := by ring
         _ ≤ C₂₄ * (1 * ((p.C.M : ℝ) ^ 7 * p.ε * θ)) := by gcongr
         _ = _ := by ring
-    have e₂ : p.Γ * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)) ^ 4 *
+    have e₂ : p.lastWeight * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)) ^ 4 *
         (p.P.δ' p.n * (C₂₄ * (p.C.M : ℝ) ^ 7 * p.ε + C₂₄ * (p.C.M : ℝ) ^ 7 * p.ρ) * θ) ≤
           p.bound C₂₄ Kc δ := by
       refine le_trans ?_ h₁
@@ -264,34 +265,35 @@ theorem WilsonComplexPoint.IsSmall.firstOrder_le {p : WilsonComplexPoint hr hG K
         unfold wilsonOldPlaquetteBound
         positivity
       exact le_add_of_nonneg_left (by positivity)
-    have e₃ : p.Γ * wilsonFarBound p.C p.P.toOperationParams p.n 1 δ₁ ≤ 1 * p.bound C₂₄ Kc δ :=
+    have e₃ : p.lastWeight * wilsonFarBound p.C p.P.toOperationParams p.n 1 δ₁ ≤
+        1 * p.bound C₂₄ Kc δ :=
       hfar hδ₁ zero_le_one
     have hN : (1 : ℝ) ≤ p.P.depth := by exact_mod_cast p.P.one_le_depth
-    calc _ ≤ C₁ * p.Γ * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)) ^ 4 *
+    calc _ ≤ C₁ * p.lastWeight * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)) ^ 4 *
           (C₂₄ * (p.C.M : ℝ) ^ 7 * p.ε * θ + C₂₄ * (p.C.M : ℝ) ^ 7 * p.ρ * θ) * p.P.δ' p.n +
-          C₁ * p.Γ * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)) ^ 4 *
+          C₁ * p.lastWeight * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)) ^ 4 *
             Real.exp (-(δ₁ * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)))) * 1 := by
           rw [mul_add _ _ (Real.exp _), add_mul]
           gcongr
           linarith
-      _ ≤ C₁ * (p.Γ * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)) ^ 4 *
+      _ ≤ C₁ * (p.lastWeight * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)) ^ 4 *
           (p.P.δ' p.n * (C₂₄ * (p.C.M : ℝ) ^ 7 * p.ε + C₂₄ * (p.C.M : ℝ) ^ 7 * p.ρ) * θ)) +
-          C₁ * p.Γ * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)) ^ 4 *
+          C₁ * p.lastWeight * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)) ^ 4 *
             Real.exp (-(δ₁ * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)))) * p.P.depth := by
           refine add_le_add (le_of_eq (by ring)) (mul_le_mul_of_nonneg_left hN (by positivity))
-      _ = C₁ * (p.Γ * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)) ^ 4 *
+      _ = C₁ * (p.lastWeight * (p.C.L * p.C.M * p.C.R (p.P.oldOrder p.n + 1)) ^ 4 *
           (p.P.δ' p.n * (C₂₄ * (p.C.M : ℝ) ^ 7 * p.ε + C₂₄ * (p.C.M : ℝ) ^ 7 * p.ρ) * θ)) +
-          C₁ * (p.Γ * wilsonFarBound p.C p.P.toOperationParams p.n 1 δ₁) := by
+          C₁ * (p.lastWeight * wilsonFarBound p.C p.P.toOperationParams p.n 1 δ₁) := by
           rw [wilsonFarBound]
           ring
       _ ≤ C₁ * p.bound C₂₄ Kc δ + C₁ * (1 * p.bound C₂₄ Kc δ) := by gcongr
       _ = _ := by ring
-  have t₄ : C₁ * p.Γ * (Kc₁ ^ (p.P.depth + 1) * (1 + C₂₄ * (p.C.M : ℝ) ^ 7)) *
+  have t₄ : C₁ * p.lastWeight * (Kc₁ ^ (p.P.depth + 1) * (1 + C₂₄ * (p.C.M : ℝ) ^ 7)) *
       (p.C.L * p.C.M * p.C.R p.n) ^ 4 * Real.exp (-(δ₁ * (p.C.M * p.C.R p.n))) * d₂ ≤
         C₁ * p.bound C₂₄ Kc δ := by
     refine le_trans ?_ (hsm.collar_le hc hC₂₄ hKc p.κs_nonneg p.εh_nonneg hβ hε.le hrd hρ.le
       p.ℓ.ord_le p.hX.oldOrder_lt hδ₁₀ hδL hC₁ (by linarith) hK)
-    calc _ ≤ C₁ * p.Γ * (Kc₁ ^ (p.P.depth + 1) * (1 + C₂₄ * (p.C.M : ℝ) ^ 7)) *
+    calc _ ≤ C₁ * p.lastWeight * (Kc₁ ^ (p.P.depth + 1) * (1 + C₂₄ * (p.C.M : ℝ) ^ 7)) *
           (p.C.L * p.C.M * p.C.R p.n) ^ 4 * Real.exp (-(δ₁ * (p.C.M * p.C.R p.n))) * p.rd := by
           gcongr
           linarith
@@ -339,8 +341,8 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_fderiv [ConnectedSpace G.ca
       ∀ {Kd' : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants},
       K.TwoMinimisersComparison hr hG eMc Kd' Q →
       IsWilsonComplexTerm C₂₄ fun p : WilsonComplexPoint hr hG K Kd eMc c₉ B₈ ↦
-        ‖fderiv ℂ (fun y ↦ p.action (p.farInner p.γ) (p.𝔠, y)) 0 p.x‖ +
-          ‖fderiv ℂ (fun y ↦ p.action (p.farInner p.γ) (0, y)) 0 p.x‖ := by
+        ‖fderiv ℂ (fun y ↦ p.action (p.farInner p.weight) (p.𝔠, y)) 0 p.x‖ +
+          ‖fderiv ℂ (fun y ↦ p.action (p.farInner p.weight) (0, y)) 0 p.x‖ := by
   obtain ⟨ϱ₁, H₁⟩ := hS.exists_norm_fderiv_lumpedAction_farWeight_inner_le hL28 hK
   obtain ⟨ϱ₂, H₂⟩ := hS.exists_norm_fderiv_lumpedAction_one_le hL28 hK
   refine ⟨max ϱ₁ ϱ₂, ?_⟩
@@ -354,7 +356,7 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_fderiv [ConnectedSpace G.ca
   have hB₆ := Kd.B₆_nonneg
   have hL₀ : (1 : ℝ) ≤ L := by exact_mod_cast (by omega : 1 ≤ L)
   refine ⟨max Kc₁ Kc₂, 2 * A, min (δ₁ / (L : ℝ) ^ 2) δ₂, min a₁ a₂, hKc₁.trans (le_max_left _ _),
-    by rw [hA]; positivity, by positivity, by positivity, fun Kc hKc δ hδ a ha haa ↦ ?_⟩
+    by rw [hA]; positivity, by positivity, by positivity, fun Kc hKc δ _ hδ a ha haa ↦ ?_⟩
   obtain ⟨hK₁, hK₂⟩ := max_le_iff.1 hKc
   obtain ⟨hδL, hδ₂'⟩ := le_min_iff.1 hδ
   obtain ⟨haa₁, haa₂⟩ := le_min_iff.1 haa
@@ -373,10 +375,11 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_fderiv [ConnectedSpace G.ca
   have hx₂ : ‖((B₂, p.x.2) : p.hX.OrderCoordinates p.hL hG)‖ ≤ p.P.δ' p.n :=
     max_le (hB₂.trans p.norm_fst_le) ((norm_snd_le p.x).trans hp.norm_le)
   have key {𝔠 : p.ℓ.OuterCoordinates p.P.toOperationParams p.X hG} (h𝔠 : ‖𝔠‖ ≤ p.ρ) :
-      ‖fderiv ℂ (fun y ↦ p.action (p.farInner p.γ) (𝔠, y)) 0 p.x‖ ≤ A * p.bound C₂₄ Kc δ := by
+      ‖fderiv ℂ (fun y ↦ p.action (p.farInner p.weight) (𝔠, y)) 0 p.x‖ ≤ A * p.bound C₂₄ Kc δ := by
     have h₁ := H₁ p.setting p.usesMean (hX := p.hX) hp.aStar_eq (hp.isPairCentre hc₁) hrd le_rfl
       p.ε_pos p.ε_le p.isRealFields.zero (hp.size_le hδ₁' hcX)
-      (hp.move_le (by linarith) (by linarith) hK₁ hc₀) p.ρ_pos p.ρ_lt h𝔠 (γ := p.γ) p.Γ_nonneg
+      (hp.move_le (by linarith) (by linarith) hK₁ hc₀) p.ρ_pos p.ρ_lt h𝔠 (γ := p.weight)
+      p.lastWeight_nonneg
       (mul_nonneg (by positivity) p.β_nonneg) p.abs_invCouplingSq_sub_le hB₁' hB₂' B
       (A := p.x.2) (funext₂ fun j b ↦ (hB j b).symm)
     have h₂ := H₂ p.setting p.usesMean (hX := p.hX) hp.aStar_eq (hp.isPairCentre hd₁) hrd le_rfl hF
@@ -407,15 +410,15 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_decrement
     (hC₂₄ : 1 ≤ C₂₄) (hbox : K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄)
     (hQ : K.TwoMinimisersComparison hr hG eMc Kd' Q) :
     IsWilsonComplexTerm C₂₄ fun p : WilsonComplexPoint hr hG K Kd eMc c₉ B₈ ↦
-      ‖p.action (p.farInner fun z ↦ p.γ z - p.Γ) (p.𝔠, 0) -
-        p.action (p.farInner fun z ↦ p.γ z - p.Γ) (0, 0)‖ := by
+      ‖p.action (p.farInner fun z ↦ p.weight z - p.lastWeight) (p.𝔠, 0) -
+        p.action (p.farInner fun z ↦ p.weight z - p.lastWeight) (0, 0)‖ := by
   obtain ⟨Kc₁, CX, a₁, δ₁, hKc₁, hCX, ha₁, hδ₁, H⟩ :=
     hS.exists_quadraticTail_action_sub_le_of_base_mem hK hMc hc hb hc₁₀' hc₁₄ hC₂₄ hbox hQ
   obtain ⟨A, hA⟩ : ∃ A, A = 720 * 100 ^ 4 * (L : ℝ) ^ 8 * Kd.B₆ * (4 * √N * CX + 20 * Kd.B₆) :=
     ⟨_, rfl⟩
   have hB₆ := Kd.B₆_nonneg
   have hA₀ : 0 ≤ A := by rw [hA]; positivity
-  refine ⟨Kc₁, 2 * A, δ₁, a₁, hKc₁, by positivity, hδ₁, ha₁, fun Kc hKc δ hδ a ha haa ↦ ?_⟩
+  refine ⟨Kc₁, 2 * A, δ₁, a₁, hKc₁, by positivity, hδ₁, ha₁, fun Kc hKc δ _ hδ a ha haa ↦ ?_⟩
   obtain ⟨c₁, cX, c₀, hc₁, -, -, hcX, hc₀, H⟩ := H a ha haa
   refine ⟨min (min c₁ cX) c₀, by positivity, fun c hc p hp ↦ ?_⟩
   simp only [le_min_iff] at hc
@@ -442,19 +445,23 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_decrement
     exact mul_le_mul_of_nonneg_left (IsWilsonComplexSmall.decrement_le_bound (C := p.C) (P := p.P)
       (n := p.n) hC₂₄ (hKc₁.trans hKc) p.κs_nonneg p.εh_nonneg hβ p.ε_pos.le p.rd_pos p.ρ_pos.le)
       hA₀
-  have hpos (z) : p.γ z - p.Γ = max (p.γ z - p.Γ) 0 - max (-(p.γ z - p.Γ)) 0 :=
+  have hpos (z) : p.weight z - p.lastWeight =
+      max (p.weight z - p.lastWeight) 0 - max (-(p.weight z - p.lastWeight)) 0 :=
     (max_zero_sub_eq_self _).symm
-  have hsplit : p.farInner (fun z ↦ p.γ z - p.Γ) = p.farInner (fun z ↦ max (p.γ z - p.Γ) 0) -
-      p.farInner fun z ↦ max (-(p.γ z - p.Γ)) 0 := by
+  have hsplit : p.farInner (fun z ↦ p.weight z - p.lastWeight) =
+      p.farInner (fun z ↦ max (p.weight z - p.lastWeight) 0) -
+        p.farInner fun z ↦ max (-(p.weight z - p.lastWeight)) 0 := by
     funext q
     simp only [WilsonComplexPoint.farInner, Label.farWeight, Pi.mul_apply, Pi.sub_apply]
     split_ifs
     · ring
     · rw [← sub_mul, ← hpos]
-  have h₁ := key (γ' := fun z ↦ max (p.γ z - p.Γ) 0) (fun _ ↦ le_max_right _ _) fun z hz hzW ↦
-    max_le ((le_abs_self _).trans (p.abs_invCouplingSq_sub_le z hz hzW)) (by positivity)
-  have h₂ := key (γ' := fun z ↦ max (-(p.γ z - p.Γ)) 0) (fun _ ↦ le_max_right _ _) fun z hz hzW ↦
-    max_le ((neg_le_abs _).trans (p.abs_invCouplingSq_sub_le z hz hzW)) (by positivity)
+  have h₁ := key (γ' := fun z ↦ max (p.weight z - p.lastWeight) 0) (fun _ ↦ le_max_right _ _)
+    fun z hz hzW ↦
+      max_le ((le_abs_self _).trans (p.abs_invCouplingSq_sub_le z hz hzW)) (by positivity)
+  have h₂ := key (γ' := fun z ↦ max (-(p.weight z - p.lastWeight)) 0) (fun _ ↦ le_max_right _ _)
+    fun z hz hzW ↦
+      max_le ((neg_le_abs _).trans (p.abs_invCouplingSq_sub_le z hz hzW)) (by positivity)
   beta_reduce
   rw [hsplit, WilsonComplexPoint.action, p.hX.lumpedAction_sub_weight, Pi.sub_apply, Pi.sub_apply,
     sub_sub_sub_comm]
@@ -470,7 +477,7 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_far [ConnectedSpace G.carri
       K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄ → 0 < c₁₀' → 0 < c₁₄ → 1 ≤ C₂₄ →
       K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄ →
       IsWilsonComplexTerm C₂₄ fun p : WilsonComplexPoint hr hG K Kd eMc c₉ B₈ ↦
-        p.Γ * (‖p.action (p.ℓ.farWeight p.P.toOperationParams p.X 1) (p.𝔠, 0) -
+        p.lastWeight * (‖p.action (p.ℓ.farWeight p.P.toOperationParams p.X 1) (p.𝔠, 0) -
             plaquetteActionOn ((p.C.pi p.n p.ℓ.ord_le).unionSites p.X)
               (p.ℓ.farWeight p.P.toOperationParams p.X 1) (p.boxConfig p.𝔠)‖ +
           ‖p.action (p.ℓ.farWeight p.P.toOperationParams p.X 1) (0, 0) -
@@ -480,7 +487,7 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_far [ConnectedSpace G.carri
   refine ⟨ϱ, ?_⟩
   intro eMc c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ hMc hϱ hc hb hc₁₀' hc₁₄ hC₂₄ hbox
   obtain ⟨Kc₁, C₁, a₁, δ₁, hKc₁, hC₁, ha₁, hδ₁, H⟩ := H hMc hϱ hc hb hc₁₀' hc₁₄ hC₂₄ hbox
-  refine ⟨Kc₁, 2 * C₁, δ₁, a₁, hKc₁, by positivity, hδ₁, ha₁, fun Kc hKc δ hδ a ha haa ↦ ?_⟩
+  refine ⟨Kc₁, 2 * C₁, δ₁, a₁, hKc₁, by positivity, hδ₁, ha₁, fun Kc hKc δ _ hδ a ha haa ↦ ?_⟩
   obtain ⟨c₁, cX, c₀, hc₁, -, -, hcX, hc₀, H⟩ := H a ha haa
   refine ⟨min (min c₁ cX) c₀, by positivity, fun c hc p hp ↦ ?_⟩
   simp only [le_min_iff] at hc
@@ -493,7 +500,7 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_far [ConnectedSpace G.carri
     (g := p.𝔫.g p.n) hC₂₄ (hKc₁.trans hKc) p.κs_nonneg p.εh_nonneg p.β_nonneg p.ε_pos.le p.rd_pos
     p.ρ_pos.le hδ hC₁
   refine (mul_le_mul_of_nonneg_left (add_le_add (key (p.norm_𝔠_le.trans p.ρ_le))
-    (key (norm_zero.trans_le (by linarith [p.rd_pos])))) p.Γ_nonneg).trans ?_
+    (key (norm_zero.trans_le (by linarith [p.rd_pos])))) p.lastWeight_nonneg).trans ?_
   rw [← two_mul, mul_left_comm, mul_assoc 2 C₁]
   exact mul_le_mul_of_nonneg_left h zero_le_two
 
@@ -506,22 +513,22 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_collar [ConnectedSpace G.ca
       ∀ {c₉ B₈ c₁₀' c₁₄ C₂₄ : ℝ}, 0 < c₁₀' → 0 < c₁₄ → 1 ≤ C₂₄ →
       K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄ →
       IsWilsonComplexTerm C₂₄ fun p : WilsonComplexPoint hr hG K Kd eMc c₉ B₈ ↦
-        ‖p.action (fun q ↦ p.Γ * (1 - p.ℓ.wilsonInnerWeight p.X q)) (p.𝔠, p.x) -
-            p.action (fun q ↦ p.Γ * (1 - p.ℓ.wilsonInnerWeight p.X q)) (p.𝔠, 0)‖ +
-          ‖p.action (fun q ↦ p.Γ * (1 - p.ℓ.wilsonInnerWeight p.X q)) (0, p.x) -
-            p.action (fun q ↦ p.Γ * (1 - p.ℓ.wilsonInnerWeight p.X q)) (0, 0)‖ := by
+        ‖p.action (fun q ↦ p.lastWeight * (1 - p.ℓ.wilsonInnerWeight p.X q)) (p.𝔠, p.x) -
+            p.action (fun q ↦ p.lastWeight * (1 - p.ℓ.wilsonInnerWeight p.X q)) (p.𝔠, 0)‖ +
+          ‖p.action (fun q ↦ p.lastWeight * (1 - p.ℓ.wilsonInnerWeight p.X q)) (0, p.x) -
+            p.action (fun q ↦ p.lastWeight * (1 - p.ℓ.wilsonInnerWeight p.X q)) (0, 0)‖ := by
   obtain ⟨C₁, δ₁, ϱ, hC₁, hδ₁, H⟩ := hS.exists_norm_lumpedAction_collar_sub_le hK
   refine ⟨ϱ, ?_⟩
   intro eMc hMc hϱ c₉ B₈ c₁₀' c₁₄ C₂₄ hc₁₀' hc₁₄ hC₂₄ hbox
   obtain ⟨Kc₁, a₁, hKc₁, ha₁, H⟩ := H hMc hϱ hc₁₄ hC₂₄ hbox
   have hL₀' : (0 : ℝ) < L := by exact_mod_cast hL₀
   refine ⟨Kc₁, 2 * C₁, δ₁ / (L : ℝ) ^ 2, a₁, hKc₁, by positivity, by positivity, ha₁,
-    fun Kc hKc δ hδ a ha haa ↦ ?_⟩
+    fun Kc hKc δ _ hδ a ha haa ↦ ?_⟩
   obtain ⟨c₀, hc₀, H⟩ := H a ha haa
   refine ⟨min c₁₀' (min c₀ 1), by positivity, fun c hc p hp ↦ ?_⟩
   simp only [le_min_iff] at hc
   obtain ⟨hd₁, hd₀, hd⟩ := hc
-  have hΓ := p.Γ_nonneg
+  have hΓ := p.lastWeight_nonneg
   have hC₂₄₀ : 0 ≤ C₂₄ := by linarith
   have hL : (p.C.L : ℝ) = L := by rw [p.setting.L_eq]
   have hM₇ : C₂₄ * (p.C.M : ℝ) ^ 7 * p.rd ≤ c₀ := by
@@ -531,7 +538,7 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_collar [ConnectedSpace G.ca
   have key {𝔠 : p.ℓ.OuterCoordinates p.P.toOperationParams p.X hG} (h𝔠 : ‖𝔠‖ < p.rd) :=
     (H p.setting p.usesMean (hX := p.hX) ((hp.isPairCentre hd₁)) p.rd_pos le_rfl hM₇
       (hp.move_le hC₂₄₀ (by linarith) hKc hd₀) h𝔠
-      (ζ := fun q ↦ p.Γ * (1 - p.ℓ.wilsonInnerWeight p.X q)) hΓ
+      (ζ := fun q ↦ p.lastWeight * (1 - p.ℓ.wilsonInnerWeight p.X q)) hΓ
       (fun q _ ↦ by
         unfold Label.wilsonInnerWeight
         split_ifs <;> simp [abs_of_nonneg hΓ, hΓ])
