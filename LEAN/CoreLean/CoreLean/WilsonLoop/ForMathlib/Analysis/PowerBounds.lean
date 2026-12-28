@@ -12,7 +12,7 @@ renormalisation group, `g ∈ (0, 1]` a coupling, and for sums over scales `L^m`
 
 ## Main statements
 
-* `Real.log_inv_sq`: the other form `log (g ^ 2)⁻¹` of the logarithm.
+* `Real.log_inv_sq_eq_log_zpow`: the other form `log (g ^ 2)⁻¹` of the logarithm.
 * `Real.exists_one_add_log_rpow_mul_rpow_le`: `(1 + log g⁻²)^p g^δ ≤ A` for `p ≥ 0`, `δ > 0`.
 * `Real.exists_sq_mul_one_add_log_rpow_le`: `g² (1 + log g⁻²)^p` is increasing in `g` up to a
   constant: it is at most `A u² (1 + log u⁻²)^p` for `g ≤ C u`.
@@ -31,7 +31,7 @@ namespace Real
 /-! ### Powers of the logarithm of an inverse square -/
 
 /-- The two forms of `log g⁻²`. -/
-theorem log_inv_sq (g : ℝ) : log (g ^ 2)⁻¹ = log (g ^ (-2 : ℤ)) := by
+theorem log_inv_sq_eq_log_zpow (g : ℝ) : log (g ^ 2)⁻¹ = log (g ^ (-2 : ℤ)) := by
   rw [zpow_neg, zpow_ofNat]
 
 /-- `log g⁻² ≥ 0` for `0 < g ≤ 1`. -/
@@ -108,7 +108,7 @@ theorem exists_exp_neg_log_rpow_le {a q : ℝ} (ha : 0 < a) (hq : 1 < q) (m : �
   refine ⟨exp (m * Y), (exp_pos _).le, fun g hg hg1 ↦ ?_⟩
   have hy0 := log_zpow_neg_two_nonneg hg hg1
   have hgy : (g ^ 2) ^ m = exp (-(m * log (g ^ (-2 : ℤ)))) := by
-    rw [← log_inv_sq, log_inv, mul_neg, neg_neg, exp_nat_mul, exp_log (by positivity)]
+    rw [← log_inv_sq_eq_log_zpow, log_inv, mul_neg, neg_neg, exp_nat_mul, exp_log (by positivity)]
   rw [hgy, ← exp_add, exp_le_exp]
   set y := log (g ^ (-2 : ℤ))
   rcases le_total y Y with h | h

@@ -15,10 +15,11 @@ constant times `P_q(𝒞)` times the maximum over the steps `1 ≤ j ≤ n` of
 
 `(C^𝒦_E + C̄_Z + C_cr) 𝔞_j + (C^R_E + C^{𝐑×}_E) R_j³ 𝔢̄(g_j)`,
 
-where the constant depends on the rates of the class, on `L` and on `M` only.  By
-`eq:sup-amplitudes` (`Proof/StoppingRates.lean`) this is at most `F(c) B ḡ P_q(𝒞)` along a history,
-with an explicit factor `F(c)` of the constants of the class, which is nondecreasing in them
-(`DressedRunConstants.remainderFactor`); this is the form of `eq:nonvanishing-quantities`.
+where the constant depends on the rates of the class (`ν` among them), on `Λ`, `L` and `M` only.
+By `eq:sup-amplitudes` (`Proof/StoppingRates.lean`) this is at most
+`F(c) B ḡ² (1 + log ḡ⁻²)^{6p₀} P_q(𝒞)` along a history, with an explicit factor `F(c)` of the
+constants of the class, which is nondecreasing in them (`DressedRunConstants.remainderFactor`).
+The bound `F(c) B ḡ P_q(𝒞)`, of the form of `eq:nonvanishing-quantities`, follows as well.
 
 ## Main definitions
 
@@ -31,10 +32,12 @@ with an explicit factor `F(c)` of the constants of the class, which is nondecrea
 * `ParameterConstants.TubeSetting.isScaled_stepRemainderData`: the numbers of a step of a run are.
 * `exists_stepRemainder_le`: the remainder of a step is at most a constant times
   `P(𝒞) / a_j`, times the amplitudes `𝔞_j` and `R_j³ 𝔢̄(g_j)`.
-* `ParameterConstants.TubeSetting.exists_constBound_runBounds_le_mul`:
+* `ParameterConstants.TubeSetting.exists_constBound_runBounds_le_perimeterSum_mul_of_le`:
   **[WL] `cor:remainder-sum`**.
-* `ParameterConstants.TubeSetting.exists_constBound_runBounds_le`: the rate of `B_E(𝒞)` in
-  `eq:nonvanishing-quantities`, its corollary.
+* `ParameterConstants.TubeSetting.exists_constBound_runBounds_le_sq_mul_log`: its form with the
+  rate `ḡ² (1 + log ḡ⁻²)^{6p₀}`, the size of `𝔞̄` in `eq:amplitude-bound`.
+* `ParameterConstants.TubeSetting.exists_constBound_runBounds_le`: the linear form, a rate of
+  `B_E(𝒞)` in `eq:nonvanishing-quantities`.
 
 ## Implementation notes
 
@@ -235,9 +238,10 @@ theorem exists_operationRemainder_le (c₁ : StepRemainderConstants) {ν uStar M
   · rw [div_eq_mul_one_div c₁.cER]
     exact hquot _ _ (by linarith [h.le_margin])
 
-/-- **The remainder of a step against its scale** ([WL] `eq:step-remainder`): for the rates of `c₁`
-there is `B ≥ 0` such that for all constants `c ≥ c₁` (the same rates, larger amplitudes) and the
-numbers of a step of the scale `a` for an ensemble of perimeter `P`,
+/-- **The remainder of a step against its scale** ([WL] `eq:step-remainder`): there is `B ≥ 0`,
+which depends on the rates of `c₁`, on `ν`, `u_⋆`, `M` and `L`, such that for all constants `c ≥ c₁`
+(the same rates, larger amplitudes) and the numbers of a step of the scale `a` for an ensemble of
+perimeter `P`,
 
 `ε ≤ [(C^𝒦_E + C̄_Z + C_cr) 𝔞 + (C^R_E + C^{𝐑×}_E) R³ 𝔢̄] B P / a`. -/
 theorem exists_stepRemainder_le (c₁ : StepRemainderConstants) {ν uStar M L : ℝ} (hν : 0 < ν)
@@ -377,8 +381,8 @@ theorem isScaled_stepRemainderData (S : PC.TubeSetting) {Λ : ℝ}
       amplitude_nonneg := c.params.amplitude_nonneg _ _
       rAmplitude_nonneg := rAmplitude_nonneg _ _ _ }
 
-/-- **[WL] `cor:remainder-sum`**: for the rates of the class `c₁` there is `B ≥ 0`, which depends on
-them, on `L` and on `M`, such that for all constants `c ≥ c₁` of the class (the same rates, larger
+/-- **[WL] `cor:remainder-sum`**: for constants `c₁` of the class there is `B ≥ 0`, which depends on
+`c₁`, `Λ`, `L` and `M`, such that for all constants `c ≥ c₁` of the class (the same rates, larger
 amplitudes), on every tube setting and for all couplings, for every ensemble `𝒞` on the lattice of
 the order `j₀ ≤ m_T + k` and every step `n ≤ j₀`,
 
@@ -388,7 +392,7 @@ the order `j₀ ≤ m_T + k` and every step `n ≤ j₀`,
 the maximum given by an upper bound `m ≥ 0`.  In [WL] the first term is `C'_E 𝔞̄`, with
 `𝔞̄ = sup_j 𝔞_j`, and the second is `C''_E S^𝐑(ḡ)`, with the sum `Σ_j (M R_j)² 𝔢̄(g_j)` instead of
 the maximum of `R_j³ 𝔢̄(g_j)`. -/
-theorem exists_constBound_runBounds_le_mul {Λ : ℝ} (hΛ : 0 < Λ)
+theorem exists_constBound_runBounds_le_perimeterSum_mul_of_le {Λ : ℝ} (hΛ : 0 < Λ)
     (c₁ : DressedRunConstants Λ PC.A₁ PC.p₀) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ c : DressedRunConstants Λ PC.A₁ PC.p₀, c₁ ≤ c →
       ∀ (S : PC.TubeSetting) (x : ℕ → ℝ) {j₀ : ℕ}, j₀ ≤ S.mT + S.k → ∀ {n : ℕ}, n ≤ j₀ →
@@ -423,18 +427,73 @@ theorem exists_constBound_runBounds_le_mul {Λ : ℝ} (hΛ : 0 < Λ)
         exact Real.sum_Icc_inv_pow_sub_le hL hnj
     _ = _ := by ring
 
-/-- **The rate of `B_E(𝒞)` in [WL] `eq:nonvanishing-quantities`**, a corollary of
-`cor:remainder-sum` (`exists_constBound_runBounds_le_mul`) and of the linear bound
-`exists_run_amplitudes_le` of the amplitudes: for the constants of the construction with the
-conditions of stage 0 and the rates of the class `c₁` there is `B ≥ 0` such that for all constants
+/-- **`B_E(𝒞)` from one bound of the amplitudes**, a form of `cor:remainder-sum`: for `B` of
+`exists_constBound_runBounds_le_perimeterSum_mul_of_le`, if `𝔞_j ≤ (C_τ² + C_ρ) v` and
+`R_j³ 𝔢̄(g_j) ≤ v` at the steps `1 ≤ j ≤ n`, then `Σ_{1 ≤ j ≤ n} ε_j(𝒞, T) ≤ F(c) B v P_q(𝒞)`. -/
+theorem exists_constBound_runBounds_le_remainderFactor_mul {Λ : ℝ} (hΛ : 0 < Λ)
+    (c₁ : DressedRunConstants Λ PC.A₁ PC.p₀) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ c : DressedRunConstants Λ PC.A₁ PC.p₀, c₁ ≤ c →
+      ∀ (S : PC.TubeSetting) (x : ℕ → ℝ) {j₀ : ℕ}, j₀ ≤ S.mT + S.k → ∀ {n : ℕ}, n ≤ j₀ →
+      ∀ (E : Ensemble (S.cubeSystem.cellNum j₀) G) {v : ℝ}, 0 ≤ v →
+        (∀ j ∈ Icc 1 n, c.params.amplitude (S.parameterSystem x).coupling j ≤
+            (c.params.Cτ ^ 2 + c.params.Cρ) * v ∧
+          (S.cubeSystem.R j : ℝ) ^ 3 * rAmplitude c.remainder.cstar (2 * PC.p₁ - 14 * PC.r)
+            ((S.parameterSystem x).coupling j) ≤ v) →
+        (S.runBounds c x E n).constBound ≤ c.remainderFactor * (B * v) * E.perimeterSum := by
+  obtain ⟨B, hB0, hB⟩ := exists_constBound_runBounds_le_perimeterSum_mul_of_le (G := G) hΛ c₁
+  refine ⟨B, hB0, fun c hc S x j₀ hj₀ n hnj E v hv hle ↦ ?_⟩
+  have hF := c.remainderFactor_nonneg
+  refine (hB c hc S x hj₀ hnj E (m := c.remainderFactor * v) (by positivity)
+    fun j hj ↦ ?_).trans_eq (by ring)
+  have hCEK := c.remainder.CEK_nonneg
+  have hCZ := c.remainder.CZ_nonneg
+  have hCcr := c.remainder.Ccr_nonneg
+  have hCER := c.remainder.CER_nonneg
+  have hCERx := c.remainder.CERx_nonneg
+  calc _ ≤ (c.remainder.CEK + c.remainder.CZ + c.remainder.Ccr) *
+        ((c.params.Cτ ^ 2 + c.params.Cρ) * v) + (c.remainder.CER + c.remainder.CERx) * v :=
+        add_le_add (mul_le_mul_of_nonneg_left (hle j hj).1 (by positivity))
+          (mul_le_mul_of_nonneg_left (hle j hj).2 (by positivity))
+    _ = _ := by rw [DressedRunConstants.remainderFactor]; ring
+
+/-- **[WL] `cor:remainder-sum` with the size of `𝔞̄`** (`eq:amplitude-bound`,
+`exists_run_amplitudes_le_sq_mul_log` at `u = ḡ`): for the constants of the construction with the
+conditions of stage 0 and constants `c₁` of the class there is `B ≥ 0` such that for all constants
 `c ≥ c₁` of the class (the same rates, larger amplitudes), on every tube setting and history, for
 every ensemble `𝒞` on the lattice of the order `j₀` and every step `n ≤ min(k, j₀)`,
 
-`Σ_{1 ≤ j ≤ n} ε_j(𝒞, T) ≤ F(c) B ḡ P_q(𝒞)`,
+`Σ_{1 ≤ j ≤ n} ε_j(𝒞, T) ≤ F(c) B ḡ² (1 + log ḡ⁻²)^{6p₀} P_q(𝒞)`,
 
-with the factor `F(c)` of `DressedRunConstants.remainderFactor`.  The power of `ḡ` is not the best:
-`cor:remainder-sum` with `exists_run_amplitudes_le_sq_mul_log` gives `ḡ²` up to a power of
-`log ḡ⁻²`.  `eq:nonvanishing-quantities` asks for a function of `ḡ` which tends to `0`. -/
+with the factor `F(c)` of `DressedRunConstants.remainderFactor`. -/
+theorem exists_constBound_runBounds_le_sq_mul_log (hPC : PC.toConstructionExponents.IsStageZero)
+    {Λ : ℝ} (hΛ : 0 < Λ) (c₁ : DressedRunConstants Λ PC.A₁ PC.p₀) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ c : DressedRunConstants Λ PC.A₁ PC.p₀, c₁ ≤ c →
+      ∀ (S : PC.TubeSetting) {x : ℕ → ℝ}, S.tube.IsHistory S.K S.k x →
+      ∀ {j₀ : ℕ}, j₀ ≤ S.mT + S.k → ∀ {n : ℕ}, n ≤ S.k → n ≤ j₀ →
+      ∀ E : Ensemble (S.cubeSystem.cellNum j₀) G,
+        (S.runBounds c x E n).constBound ≤ c.remainderFactor * (B * (S.tube.gbar ^ 2 *
+          (1 + Real.log (S.tube.gbar ^ (-2 : ℤ))) ^ (6 * PC.p₀))) * E.perimeterSum := by
+  obtain ⟨A, hA0, hA⟩ :=
+    exists_run_amplitudes_le_sq_mul_log hPC c₁.params.cτ_pos c₁.remainder.cstar_pos
+  obtain ⟨B, hB0, hB⟩ := exists_constBound_runBounds_le_remainderFactor_mul (G := G) hΛ c₁
+  refine ⟨B * A, by positivity, fun c hc S x hx j₀ hj₀ n hn hnj E ↦ ?_⟩
+  have hl := Real.log_zpow_neg_two_nonneg S.tube.gbar_pos S.gbar_lt_one.le
+  have hp : 0 ≤ 6 * PC.p₀ := by linarith [hPC.thirtySeven_div_two_lt_p₀]
+  refine (hB c hc S x hj₀ hnj E (v := A * (S.tube.gbar ^ 2 *
+    (1 + Real.log (S.tube.gbar ^ (-2 : ℤ))) ^ (6 * PC.p₀))) (by positivity)
+    fun j hj ↦ ?_).trans_eq (by ring)
+  obtain ⟨hamp, hR⟩ := hA S hx hn (S.tube.ref_le_gbar _) S.gbar_lt_one.le j (mem_Icc.1 hj).2
+  rw [hc.remainder_le.cstar_eq] at hR
+  refine ⟨(hamp c.params hc.params_le.cτ_eq.symm).2.2, hR.trans ?_⟩
+  gcongr
+  exact le_mul_of_one_le_right (by positivity) (Real.one_le_rpow (by linarith) hp)
+
+/-- **The rate of `B_E(𝒞)` in [WL] `eq:nonvanishing-quantities`, in the linear form**
+`Σ_{1 ≤ j ≤ n} ε_j(𝒞, T) ≤ F(c) B ḡ P_q(𝒞)`, a corollary of `cor:remainder-sum`
+(`exists_constBound_runBounds_le_perimeterSum_mul_of_le`) and of the linear bound
+`exists_run_amplitudes_le` of the amplitudes.  The quantifiers and the factor `F(c)` are those of
+`exists_constBound_runBounds_le_sq_mul_log`, which has the better power of `ḡ`;
+`eq:nonvanishing-quantities` asks for a function of `ḡ` which tends to `0`. -/
 theorem exists_constBound_runBounds_le (hPC : PC.toConstructionExponents.IsStageZero) {Λ : ℝ}
     (hΛ : 0 < Λ) (c₁ : DressedRunConstants Λ PC.A₁ PC.p₀) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ c : DressedRunConstants Λ PC.A₁ PC.p₀, c₁ ≤ c →
@@ -444,30 +503,18 @@ theorem exists_constBound_runBounds_le (hPC : PC.toConstructionExponents.IsStage
         (S.runBounds c x E n).constBound ≤
           c.remainderFactor * (B * S.tube.gbar) * E.perimeterSum := by
   obtain ⟨A, hA0, hA⟩ := exists_run_amplitudes_le hPC c₁.params.cτ_pos c₁.remainder.cstar_pos
-  obtain ⟨B, hB0, hB⟩ := exists_constBound_runBounds_le_mul (G := G) hΛ c₁
+  obtain ⟨B, hB0, hB⟩ := exists_constBound_runBounds_le_remainderFactor_mul (G := G) hΛ c₁
   refine ⟨B * A, by positivity, fun c hc S x hx j₀ hj₀ n hn hnj E ↦ ?_⟩
-  have hF := c.remainderFactor_nonneg
   have hg := S.tube.gbar_pos
-  refine (hB c hc S x hj₀ hnj E (m := c.remainderFactor * (A * S.tube.gbar)) (by positivity)
-    fun j hj ↦ ?_).trans_eq (by ring)
+  refine (hB c hc S x hj₀ hnj E (v := A * S.tube.gbar) (by positivity) fun j hj ↦ ?_).trans_eq
+    (by ring)
   obtain ⟨hamp, hR⟩ := hA S hx hn j (mem_Icc.1 hj).2
-  have hamp := (hamp c.params hc.params_le.cτ_eq.symm).2
   rw [hc.remainder_le.cstar_eq] at hR
   have hu : A * S.ref n ≤ A * S.tube.gbar := by
     gcongr
     exact S.tube.ref_le_gbar _
-  have hCEK := c.remainder.CEK_nonneg
-  have hCZ := c.remainder.CZ_nonneg
-  have hCcr := c.remainder.Ccr_nonneg
-  have hCER := c.remainder.CER_nonneg
-  have hCERx := c.remainder.CERx_nonneg
   have hCρ := c.params.Cρ_nonneg
-  calc _ ≤ (c.remainder.CEK + c.remainder.CZ + c.remainder.Ccr) *
-        ((c.params.Cτ ^ 2 + c.params.Cρ) * (A * S.tube.gbar)) +
-        (c.remainder.CER + c.remainder.CERx) * (A * S.tube.gbar) :=
-        add_le_add (mul_le_mul_of_nonneg_left (hamp.trans (by gcongr)) (by positivity))
-          (mul_le_mul_of_nonneg_left (hR.trans hu) (by positivity))
-    _ = _ := by rw [DressedRunConstants.remainderFactor]; ring
+  exact ⟨(hamp c.params hc.params_le.cτ_eq.symm).2.trans (by gcongr), hR.trans hu⟩
 
 end ParameterConstants.TubeSetting
 

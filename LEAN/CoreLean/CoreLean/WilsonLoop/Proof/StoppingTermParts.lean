@@ -132,6 +132,7 @@ theorem eventually_hasTrivialTermBounds_of_hasDensities (G : GaugeGroup N)
   -- `cor:remainder-sum`: the bound `B_E(𝒞)` of these constants tends to zero with `ḡ`, on the runs
   -- of the construction (`WLConstruction.levelChainRunSetting`)
   have _ := @ParameterConstants.TubeSetting.exists_constBound_runBounds_le
+  have _ := @ParameterConstants.TubeSetting.exists_constBound_runBounds_le_sq_mul_log
   -- `eq:nonvanishing-quantities` for `I_*(𝒞)`: the sum over the families on `ℓ₀` is at most
   -- `e^{F(c) B ḡ² (1 + log ḡ⁻²)^{m'} P_q(𝒞)} - 1`, for `γ_q` at most a number which depends on
   -- the rates only

@@ -17,8 +17,9 @@ consequence.
 
 ## Main statements
 
-* `exists_amplitudes_le`: at one coupling, `ρ(g) ≤ C_ρ A g² (1 + log g⁻²)^{4p₀}`,
-  `τ(g)² ≤ C_τ² A g² (1 + log g⁻²)^{6p₀}` and `𝔢̄(g) ≤ A g⁴`.
+* `exists_rho_tau_sq_le`: at one coupling, `ρ(g) ≤ C_ρ A g² (1 + log g⁻²)^{4p₀}`,
+  `τ(g)² ≤ C_τ² A g² (1 + log g⁻²)^{6p₀}`.
+* `exists_rAmplitude_le`: `𝔢̄(g) ≤ A g^{2m}` for every `m`.
 * `ParameterConstants.TubeSetting.exists_run_amplitudes_le_sq_mul_log`: **[WL] `eq:sup-amplitudes`
   and `eq:amplitude-bound`**, the bounds of the steps `j ≤ n` of a history at `u ∈ [ĝ_n, 1]`.
 * `ParameterConstants.TubeSetting.exists_run_amplitudes_le`: the linear form, `ρ(g_j) ≤ C_ρ A ĝ_n`,
@@ -45,30 +46,36 @@ theorem one_add_cutoffRadius_pow_le {A₁ p₀ g : ℝ} (hA₁ : 0 ≤ A₁) (hp
     (1 + cutoffRadius A₁ p₀ g) ^ m ≤
       (1 + A₁) ^ m * (1 + Real.log (g ^ (-2 : ℤ))) ^ (p₀ * m) := by
   have hl := Real.log_zpow_neg_two_nonneg hg hg1
-  rw [cutoffRadius, Real.log_inv_sq, Real.rpow_mul (by linarith), Real.rpow_natCast, ← mul_pow]
+  rw [cutoffRadius, Real.log_inv_sq_eq_log_zpow, Real.rpow_mul (by linarith), Real.rpow_natCast,
+    ← mul_pow]
   set l := Real.log (g ^ (-2 : ℤ))
   have h2 : l ^ p₀ ≤ (1 + l) ^ p₀ := Real.rpow_le_rpow hl (by linarith) hp₀
   have h3 : 1 ≤ (1 + l) ^ p₀ := Real.one_le_rpow (by linarith) hp₀
   gcongr
   nlinarith
 
-/-- **The amplitudes at a coupling `g ≤ 1`** ([WL] `eq:class-parameters`, `sec:large-field-step`):
-for `A₁ > 0`, `p₀ > 1/2`, rates `c_τ, c_⋆ > 0` and `p_⋆ > 1` there is `A ≥ 0` with
+/-- **`𝔢̄(g)` decreases faster than every power of `g`** ([WL] `sec:large-field-step`): for
+`c_⋆ > 0`, `p_⋆ > 1` and every `m` there is `A ≥ 0` with `𝔢̄(g) ≤ A g^{2m}` for `0 < g ≤ 1`. -/
+theorem exists_rAmplitude_le {cstar pstar : ℝ} (hcstar : 0 < cstar) (hpstar : 1 < pstar) (m : ℕ) :
+    ∃ A : ℝ, 0 ≤ A ∧ ∀ g : ℝ, 0 < g → g ≤ 1 → rAmplitude cstar pstar g ≤ A * (g ^ 2) ^ m := by
+  obtain ⟨A, hA0, hA⟩ := Real.exists_exp_neg_log_rpow_le (a := cstar / 16) (by positivity) hpstar m
+  refine ⟨A, hA0, fun g hg hg1 ↦ ?_⟩
+  rw [rAmplitude, Real.log_inv_sq_eq_log_zpow]
+  exact hA g hg hg1
+
+/-- **The amplitudes `ρ(g)` and `τ(g)²` at a coupling `g ≤ 1`** ([WL] `eq:class-parameters`): for
+`A₁ > 0`, `p₀ > 1/2` and a rate `c_τ > 0` there is `A ≥ 0` with
 `ρ(g) ≤ C_ρ A g² (1 + log g⁻²)^{4p₀}` and `τ(g)² ≤ C_τ² A g² (1 + log g⁻²)^{6p₀}` for all constants
-with the rate `c_τ`, and `𝔢̄(g) ≤ A g⁴`. -/
-theorem exists_amplitudes_le {A₁ p₀ cτ cstar pstar : ℝ} (hA₁ : 0 < A₁) (hp₀ : 1 / 2 < p₀)
-    (hcτ : 0 < cτ) (hcstar : 0 < cstar) (hpstar : 1 < pstar) :
-    ∃ A : ℝ, 0 ≤ A ∧ ∀ g : ℝ, 0 < g → g ≤ 1 →
-      (∀ P : ClassParameterConstants A₁ p₀, P.cτ = cτ →
-        P.rho g ≤ P.Cρ * (A * (g ^ 2 * (1 + Real.log (g ^ (-2 : ℤ))) ^ (4 * p₀))) ∧
-        P.tau g ^ 2 ≤ P.Cτ ^ 2 * (A * (g ^ 2 * (1 + Real.log (g ^ (-2 : ℤ))) ^ (6 * p₀)))) ∧
-      rAmplitude cstar pstar g ≤ A * g ^ 4 := by
+with the rate `c_τ`. -/
+theorem exists_rho_tau_sq_le {A₁ p₀ cτ : ℝ} (hA₁ : 0 < A₁) (hp₀ : 1 / 2 < p₀) (hcτ : 0 < cτ) :
+    ∃ A : ℝ, 0 ≤ A ∧ ∀ g : ℝ, 0 < g → g ≤ 1 → ∀ P : ClassParameterConstants A₁ p₀, P.cτ = cτ →
+      P.rho g ≤ P.Cρ * (A * (g ^ 2 * (1 + Real.log (g ^ (-2 : ℤ))) ^ (4 * p₀))) ∧
+      P.tau g ^ 2 ≤ P.Cτ ^ 2 * (A * (g ^ 2 * (1 + Real.log (g ^ (-2 : ℤ))) ^ (6 * p₀))) := by
   have hp0 : 0 ≤ p₀ := by linarith
   obtain ⟨D, hD0, hD⟩ := Real.exists_exp_neg_log_rpow_le (a := 2 * cτ * A₁ ^ 2) (q := p₀ * 2)
     (by positivity) (by linarith) 1
-  obtain ⟨E, hE0, hE⟩ := Real.exists_exp_neg_log_rpow_le (a := cstar / 16) (by positivity) hpstar 2
-  refine ⟨(1 + A₁) ^ 4 + 2 * (1 + A₁) ^ 6 + 2 * D + E, by positivity,
-    fun g hg hg1 ↦ ⟨fun P hP ↦ ⟨?_, ?_⟩, ?_⟩⟩
+  refine ⟨(1 + A₁) ^ 4 + 2 * (1 + A₁) ^ 6 + 2 * D, by positivity,
+    fun g hg hg1 P hP ↦ ⟨?_, ?_⟩⟩
   · have := P.Cρ_nonneg
     have hl := Real.log_zpow_neg_two_nonneg hg hg1
     have h := one_add_cutoffRadius_pow_le hA₁.le hp0 hg hg1 4
@@ -88,7 +95,7 @@ theorem exists_amplitudes_le {A₁ p₀ cτ cstar pstar : ℝ} (hA₁ : 0 < A₁
     have he : Real.exp (-(cτ * cutoffRadius A₁ p₀ g ^ 2)) ^ 2 ≤ D * g ^ 2 := by
       calc _ = Real.exp (-(2 * cτ * A₁ ^ 2 * Real.log (g ^ (-2 : ℤ)) ^ (p₀ * 2))) := by
             rw [← Real.exp_nat_mul, Real.rpow_mul hl, Real.rpow_ofNat, cutoffRadius,
-              Real.log_inv_sq]
+              Real.log_inv_sq_eq_log_zpow]
             congr 1
             push_cast
             ring
@@ -111,12 +118,6 @@ theorem exists_amplitudes_le {A₁ p₀ cτ cstar pstar : ℝ} (hA₁ : 0 < A₁
           refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ?_ (by positivity))
             (sq_nonneg _)
           linarith [show 0 ≤ (1 + A₁) ^ 4 by positivity]
-  · have h := hE g hg hg1
-    rw [← pow_mul] at h
-    rw [rAmplitude, Real.log_inv_sq]
-    refine h.trans ?_
-    gcongr
-    exact le_add_of_nonneg_left (by positivity)
 
 /-! ### The amplitudes along a history -/
 
@@ -147,7 +148,7 @@ theorem exists_run_rAmplitude_le {cstar pstar : ℝ} (hcstar : 0 < cstar) (hpsta
     ∃ A : ℝ, 0 ≤ A ∧ ∀ (S : PC.TubeSetting) {x : ℕ → ℝ}, S.tube.IsHistory S.K S.k x →
       ∀ j ≤ S.k, (S.cubeSystem.R j : ℝ) ^ 3 *
         rAmplitude cstar pstar ((S.parameterSystem x).coupling j) ≤ A * S.ref j ^ 2 := by
-  obtain ⟨E, hE0, hE⟩ := Real.exists_exp_neg_log_rpow_le (a := cstar / 16) (by positivity) hpstar 2
+  obtain ⟨E, hE0, hE⟩ := exists_rAmplitude_le hcstar hpstar 2
   obtain ⟨B, hB0, hB⟩ := Real.exists_one_add_log_rpow_mul_rpow_le (p := (PC.r : ℝ) * (3 : ℕ))
     (by positivity) two_pos
   refine ⟨L ^ 3 * E * 2 ^ 4 * B, by positivity, fun S x hx j hj ↦ ?_⟩
@@ -158,10 +159,9 @@ theorem exists_run_rAmplitude_le {cstar pstar : ℝ} (hcstar : 0 < cstar) (hpsta
   rw [Real.rpow_two] at hB
   have he : rAmplitude cstar pstar ((S.parameterSystem x).coupling j) ≤
       E * (2 * S.ref j) ^ 4 := by
-    have h := hE _ h0 h1
-    rw [← pow_mul] at h
-    rw [rAmplitude, Real.log_inv_sq]
-    exact h.trans (by gcongr)
+    refine (hE _ h0 h1).trans ?_
+    rw [← pow_mul]
+    gcongr
   have hR : (S.cubeSystem.R j : ℝ) ≤ L * (1 + Real.log (S.ref j ^ (-2 : ℤ))) ^ (PC.r : ℝ) :=
     (S.R_le_mul_log_rpow j).trans (by gcongr; linarith)
   set l := Real.log (S.ref j ^ (-2 : ℤ))
@@ -198,7 +198,7 @@ theorem exists_run_amplitudes_le_sq_mul_log (hPC : PC.toConstructionExponents.Is
   have hpstar : 1 < 2 * PC.p₁ - 14 * PC.r := by
     have : (0 : ℝ) ≤ PC.r := Nat.cast_nonneg _
     linarith [hPC.four_mul_r_add_one_lt]
-  obtain ⟨A, hA0, hA⟩ := exists_amplitudes_le PC.A₁_pos hp₀ hcτ hcstar hpstar
+  obtain ⟨A, hA0, hA⟩ := exists_rho_tau_sq_le PC.A₁_pos hp₀ hcτ
   obtain ⟨B, hB0, hB⟩ := exists_run_rAmplitude_le (PC := PC) hcstar hpstar
   obtain ⟨D, hD0, hD⟩ := Real.exists_sq_mul_one_add_log_rpow_le (p := 4 * PC.p₀)
     (by linarith) 2
@@ -217,7 +217,7 @@ theorem exists_run_amplitudes_le_sq_mul_log (hPC : PC.toConstructionExponents.Is
       obtain ⟨h0, h1, h2⟩ := S.coupling_bounds_of_isHistory hx ((hi.trans hj).trans hn)
       have h3 : (S.parameterSystem x).coupling i ≤ 2 * u :=
         h2.trans (by gcongr; exact (S.ref_le_ref (hi.trans hj)).trans hu)
-      obtain ⟨hr, ht⟩ := (hA _ h0 h1).1 P hP
+      obtain ⟨hr, ht⟩ := hA _ h0 h1 P hP
       refine ⟨hr.trans ?_, ht.trans ?_⟩
       · rw [mul_assoc A]
         exact mul_le_mul_of_nonneg_left
