@@ -2,8 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
-
-@[expose] public section
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.EndRingInverse
 
 /-!
 # Inverses and range projections on the Bloch blocks
@@ -14,9 +13,11 @@ wave of a momentum `p`).  The blocks `f_𝒪` of the operators `f` which commute
 translations `T_p = ker ψ₀` are multiplicative (`IsKerIntertwining.blochBlockMap_comp`), so:
 
 * the block of the inverse of such an operator is the inverse of its block
-  (`IsKerIntertwining.blochBlockMap_ringInverse`);
+  (`IsKerIntertwining.blochBlockMap_ringInverse`), and so is the Bloch fibre of the inverse of an
+  operator commuting with all the translations (`IsIntertwiningMap.blochFibre_ringInverse`);
 * the real Bloch projection of a pair `j'` vanishes on the blocks `j ≠ j'`
-  (`blochBlockMap_realBlochProj_of_ne`);
+  (`blochBlockMap_realBlochProj_of_ne`), and an operator whose blocks vanish off `j'` factors
+  through it (`IsKerIntertwining.comp_realBlochProj_of_blochBlockMap_eq_zero`);
 * for `D` and `P` which commute with `T_p`, `P` vanishing on the block `𝒪`, the block on `𝒪` of
   `D (Dᵀ D + P)⁻¹ Dᵀ` is the orthogonal projection onto the range of the block of `D`, where the
   latter is injective (`IsKerIntertwining.blochBlockMap_comp_ringInverse_comp_adjoint`).
@@ -26,10 +27,18 @@ jumps at the trivial configuration (where `D` has the constants, of momentum `0`
 replaced by an operator analytic there with the same blocks off the coset `ℤp` of the momentum
 `0` (Supplement `S-sec:symbols`, "Cosets": only the cosets `𝒪 ≠ ℤp` enter).
 
+## Implementation notes
+
+Goes with the real Bloch blocks of `Bloch.lean` (the isotypic components of the characters of a
+finite abelian group, paired into real blocks); with them, a Mathlib candidate for a new file in
+`Mathlib/RepresentationTheory/`, next to `Mathlib/RepresentationTheory/Invariants.lean`.
+
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets").
 -/
+
+@[expose] public section
 
 open Filter Function LinearMap
 open scoped InnerProductSpace Topology
@@ -91,14 +100,14 @@ theorem sub (hf : ρ.IsIntertwiningMap σ f) (hg : ρ.IsIntertwiningMap σ g) :
   ⟨fun x v ↦ by simp [hf.isIntertwining, hg.isIntertwining]⟩
 
 /-- **The inverse of a continuous intertwining endomorphism is intertwining**, on a
-finite-dimensional space (`IsIntertwiningMap.ringInverse` through
-`Module.End.toContinuousLinearMap`). -/
+finite-dimensional space (`IsIntertwiningMap.ringInverse`,
+`ContinuousLinearMap.coe_ringInverse`). -/
 theorem ringInverse_continuousLinearMap {𝕜 V : Type*} [NontriviallyNormedField 𝕜]
     [CompleteSpace 𝕜] [NormedAddCommGroup V] [NormedSpace 𝕜 V] [FiniteDimensional 𝕜 V]
     {ρ : Representation 𝕜 G V} {a : V →L[𝕜] V} (ha : ρ.IsIntertwiningMap ρ (a : V →ₗ[𝕜] V)) :
     ρ.IsIntertwiningMap ρ ((Ring.inverse a : V →L[𝕜] V) : V →ₗ[𝕜] V) := by
   have h : ((Ring.inverse a : V →L[𝕜] V) : V →ₗ[𝕜] V) = Ring.inverse (a : V →ₗ[𝕜] V) :=
-    map_ringInverse (Module.End.toContinuousLinearMap V).symm a
+    ContinuousLinearMap.coe_ringInverse a
   exact h ▸ ha.ringInverse
 
 end IsIntertwiningMap
@@ -110,6 +119,25 @@ theorem isIntertwiningMap_realBlochProj {H V : Type*} [AddCommGroup H] [Fintype 
     ρ.IsIntertwiningMap ρ (ρ.realBlochProj ψ₀ j) :=
   isIntertwiningMap_iff_commute.2 fun g ↦ (ρ.commute_realBlochProj ψ₀ (f := ρ g)
     (fun y _ ↦ by rw [Commute, SemiconjBy, ← map_mul, ← map_mul, mul_comm]) j).symm
+
+/-! ### Fibres of inverses -/
+
+/-- **The fibre of the inverse of an operator commuting with the translations is the inverse of
+its fibre** (Supplement `S-sec:symbols`, "Symbols": "inverses ... are taken fibrewise"): the
+fibres of `T⁻¹ T = 1` and `T T⁻¹ = 1` are `T⁻¹^(χ) T̂(χ) = 1` and `T̂(χ) T⁻¹^(χ) = 1`
+(`IsIntertwiningMap.blochFibre_comp`, `IsIntertwiningMap.ringInverse`). -/
+theorem IsIntertwiningMap.blochFibre_ringInverse {k H D X V : Type*} [CommRing k] [AddCommGroup H]
+    [AddAction H X] [AddCommGroup V] [Module k V] {c : AddAction.FundamentalChart H D X}
+    {χ : AddChar H k} {T : Module.End k (X → V)}
+    (hT : (translation k V H X).IsIntertwiningMap (translation k V H X) T) (hU : IsUnit T) :
+    blochFibre c c χ (Ring.inverse T) = Ring.inverse (blochFibre c c χ T) := by
+  have hfib : ∀ {S S' : Module.End k (X → V)},
+      (translation k V H X).IsIntertwiningMap (translation k V H X) S' → S * S' = 1 →
+        blochFibre c c χ S * blochFibre c c χ S' = 1 := fun hS' h ↦ by
+    rw [Module.End.mul_eq_comp, ← hS'.blochFibre_comp, ← Module.End.mul_eq_comp, h,
+      Module.End.one_eq_id, blochFibre_id, Module.End.one_eq_id]
+  exact (Ring.inverse_unit ⟨_, _, hfib hT.ringInverse (Ring.mul_inverse_cancel _ hU),
+    hfib hT (Ring.inverse_mul_cancel _ hU)⟩).symm
 
 /-! ### Blocks -/
 
@@ -145,6 +173,22 @@ theorem blochBlockMap_realBlochProj_of_ne {j j' : Finset (AddChar H ℂ ⧸ AddS
   rfl
 
 omit [FiniteDimensional ℝ V] in
+/-- **A map which commutes with `T_p` and whose blocks vanish off the pair `j₀` factors through
+the real Bloch projection of `j₀`**: `f = f P_{j₀}`, the real Bloch projections being a complete
+family of orthogonal idempotents and `f` vanishing on the blocks `j ≠ j₀`. -/
+theorem IsKerIntertwining.comp_realBlochProj_of_blochBlockMap_eq_zero {f : V →ₗ[ℝ] W}
+    (hf : ρ.IsKerIntertwining σ ψ₀ f) {j₀ : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)}
+    (h : ∀ j ≠ j₀, blochBlockMap ρ σ ψ₀ f j = 0) : f ∘ₗ ρ.realBlochProj ψ₀ j₀ = f := by
+  ext v
+  have hv : v = ∑ j, ρ.realBlochProj ψ₀ j v := by
+    simpa using congr($((ρ.completeOrthogonalIdempotents_realBlochProj ψ₀).complete) v).symm
+  conv_rhs => rw [hv, map_sum]
+  rw [LinearMap.comp_apply, Finset.sum_eq_single j₀ (fun j _ hj ↦ ?_)
+    fun h ↦ absurd (Finset.mem_univ _) h]
+  rw [← hf.coe_blochBlockMap_apply (j := j) ⟨_, v, rfl⟩, h j hj, LinearMap.zero_apply,
+    Submodule.coe_zero]
+
+omit [FiniteDimensional ℝ V] in
 /-- The form of a real Bloch projection of an orthogonal representation is the square of its
 norm. -/
 theorem IsUnitary.inner_realBlochProj_self (hρ : ρ.IsUnitary)
@@ -153,6 +197,27 @@ theorem IsUnitary.inner_realBlochProj_self (hρ : ρ.IsUnitary)
   conv_lhs => rw [← (ρ.completeOrthogonalIdempotents_realBlochProj ψ₀).idem j, mul_apply_eq_comp,
     ← hρ.isSymmetric_realBlochProj ψ₀ j]
   exact real_inner_self_eq_norm_sq _
+
+omit [FiniteDimensional ℝ V] in
+/-- **The real Bloch projections of an orthogonal representation are positive**: they are
+symmetric idempotents (`IsUnitary.isSymmetric_realBlochProj`). -/
+theorem IsUnitary.isPositive_realBlochProj (hρ : ρ.IsUnitary)
+    (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
+    (ρ.realBlochProj ψ₀ j).IsPositive :=
+  ((ρ.completeOrthogonalIdempotents_realBlochProj ψ₀).idem j).isPositive_iff_isSymmetric.2
+    (hρ.isSymmetric_realBlochProj ψ₀ j)
+
+omit [FiniteDimensional ℝ V] in
+/-- **The real Bloch projections of an orthogonal representation are contractions**, being
+orthogonal projections. -/
+theorem IsUnitary.norm_realBlochProj_apply_le (hρ : ρ.IsUnitary)
+    (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) (x : V) :
+    ‖ρ.realBlochProj ψ₀ j x‖ ≤ ‖x‖ := by
+  obtain h | h := (norm_nonneg (ρ.realBlochProj ψ₀ j x)).eq_or_lt
+  · exact h ▸ norm_nonneg x
+  · refine le_of_mul_le_mul_right ?_ h
+    rw [← sq, ← hρ.inner_realBlochProj_self]
+    exact real_inner_le_norm _ _
 
 /-- **The block of the inverse of an invertible operator which commutes with `T_p` is the inverse
 of its block.** -/

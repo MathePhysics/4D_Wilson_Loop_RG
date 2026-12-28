@@ -5,8 +5,6 @@ public import CoreLean.WilsonLoop.Core.StepFormCovariance
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockIsometry
 public import CoreLean.WilsonLoop.GaugeGroup.AdFixedVectors
 
-@[expose] public section
-
 /-!
 # The determinant of a step with an independent current is gauge invariant
 
@@ -46,6 +44,8 @@ so its gradient `Θ_𝒪` at `0` vanishes for a simple group
 * Supplement `S-prop:current-terms` (steps (b), (c)).
 * Core `thm:unit-lattice`(iv).
 -/
+
+@[expose] public section
 
 open Representation
 
@@ -156,7 +156,7 @@ theorem currentLogDet_gauge (hd : d.HasMeanTransports) (hu : ∀ x, u x ∈ G.ca
         (d.sets.starRep hS φ (LieSpace hG)) ψ₀ (d.stepGamma hG B) O) := by
     subst hB
     exact det_blochBlockMap_of_apply_eq (d.starAd hG hu) (isKerIntertwining_starAd hS φ ψ₀ hu hv)
-      (d.sets.isUnitary_starRep hS φ) (stepGamma_gauge hd hu hn B) O
+      (stepGamma_gauge hd hu hn B) O
   have h0 : (0 : Form1 N (SequenceAverages.N0 d.S)) = AdF1 u 0 := by
     funext μ x
     simp [AdF1, Ad]

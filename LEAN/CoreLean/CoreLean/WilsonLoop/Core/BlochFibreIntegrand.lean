@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.Core.TorusSymbol
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SymmBilinear
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochOneLoop
 
-@[expose] public section
-
 /-!
 # The one-loop integrand of a coset sum of `log det`
 
@@ -86,6 +84,8 @@ at the plane wave of a label `q` of momentum `p`, on every torus `(ℤ/K)^4`:
   `S-lem:infinite-volume`, `S-prop:bare-polarisation`, `S-prop:top-level`.
 -/
 
+@[expose] public section
+
 open Filter Finset Matrix Module Representation
 open scoped Topology Matrix.Norms.L2Operator
 
@@ -132,11 +132,12 @@ theorem ofReal_polarisation_sum_log_det_blochBlockMap (hρσ : e.IsComplexificat
   refine ContinuousLinearMap.ext_of_isSymm (fun x y ↦ by rw [hB, hB, polarisation_comm hG])
     (fun x y ↦ ?_) fun x ↦ ?_
   · simp only [_root_.sum_apply]
+    rw [← AddChar.filter_blochPair_mem_nonzeroBlochPairs]
     exact sum_fibreOneLoopForm_comm hρσ hbk (isKerIntertwining_fderiv hA hAk)
-      (hA.isSymmSndFDerivAt (by simp)) x y
+      (hA.isSymmSndFDerivAt (by simp)) _ x y
   · rw [hB, polarisation_self_eq_deriv_deriv hG,
       ofReal_deriv_deriv_sum_log_det_blochBlockMap_comp_smul hρσ hA hAk hbk hb x, _root_.sum_apply,
-      _root_.sum_apply]
+      _root_.sum_apply, AddChar.filter_blochPair_mem_nonzeroBlochPairs]
 
 end General
 

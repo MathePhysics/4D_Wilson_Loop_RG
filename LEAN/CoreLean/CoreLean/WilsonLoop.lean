@@ -1080,10 +1080,13 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAdjoint
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAnalytic
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockAddEquiv
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockConj
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockFinrank
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockIsometry
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockNorm
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockSchur
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochCoercive
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
@@ -1094,6 +1097,8 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochInvariant
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochKernel
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochLogDet
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochOneLoop
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrict
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochRestrictBlock
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CellOperatorTrace
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CharacterConvolution

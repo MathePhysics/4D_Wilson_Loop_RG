@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochLogDet
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
 
-@[expose] public section
-
 /-!
 # The traces of the real Bloch blocks as sums of complex fibre traces
 
@@ -23,8 +21,9 @@ symbol.
 The trace of the block `f_𝒪` of an operator which commutes with the translations `T_p = ker ψ₀`
 on the real Bloch block `X_𝒪` of a pair `{𝒪, -𝒪}` of cosets of `ℤψ₀` is the sum of the fibre traces
 of `f` over the characters `χ ∈ 𝒪 ∪ (-𝒪)`
-(`Representation.IsKerIntertwining.ofReal_trace_blochBlockMap`), and the sum over the pairs
-`𝒪 ≠ ℤψ₀` of these traces is the sum of the fibre traces over the characters `χ ∉ ℤψ₀`
+(`Representation.IsKerIntertwining.ofReal_trace_blochBlockMap`), and the sum over a set of pairs
+of these traces is the sum of the fibre traces over the characters of these pairs; over the pairs
+`𝒪 ≠ ℤψ₀` it is the sum over the characters `χ ∉ ℤψ₀`
 (`Representation.IsKerIntertwining.ofReal_sum_trace_blochBlockMap`).  With the second derivative of
 the coset sums of `log det` (`Representation.hasDerivAt_deriv_sum_log_det_blochBlockMap`) this is
 Supplement `S-sec:symbols`, "Symbols": "on the coset `𝒪 ≠ ℤp` the second-order coefficient in `t`
@@ -46,18 +45,28 @@ of each quantity of this section, restricted to `X_𝒪`, is `Σ_{p' ∈ 𝒪 �
   fundamental chart, the fibre trace is the trace of a Bloch fibre on the cell.
 * `Representation.IsKerIntertwining.ofReal_trace_blochBlockMap`:
   `tr f_𝒪 = Σ_{χ ∈ 𝒪 ∪ (-𝒪)} tr(Q_χ f̃)`.
-* `AddChar.sum_nonzeroBlochPairs_sum_blochPair`: the pairs `𝒪 ≠ ℤψ₀` partition the `χ ∉ ℤψ₀`.
+* `AddChar.sum_sum_blochPair`, `AddChar.sum_nonzeroBlochPairs_sum_blochPair`: the pairs of a set
+  partition their characters; the pairs `𝒪 ≠ ℤψ₀` partition the `χ ∉ ℤψ₀`.
 * `Representation.isKerIntertwining_of_hasDerivAt`: the derivative of a curve of operators which
   commute with `T_p` commutes with `T_p`.
 * `Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap`: the second derivative of
-  `Σ_{𝒪 ≠ ℤψ₀} log det A_𝒪` is `Σ_{χ ∉ ℤψ₀} [tr(Q_χ (bA'')~) - tr(Q_χ (bA'bA')~)]` for a block
+  `Σ_{𝒪 ∈ s} log det A_𝒪` is `Σ_χ [tr(Q_χ (bA'')~) - tr(Q_χ (bA'bA')~)]` over the characters of
+  the pairs of `s` (for `s` the pairs `𝒪 ≠ ℤψ₀`, over the `χ ∉ ℤψ₀`) for a block
   inverse `b` of `A` (it exists: `differentiableAt_deriv_sum_log_det_blochBlockMap`), and
   `…_of_eventually` for a curve which commutes with `T_p` near `t`.
+
+## Implementation notes
+
+Goes with the real Bloch blocks of `Bloch.lean` (the isotypic components of the characters of a
+finite abelian group, paired into real blocks); with them, a Mathlib candidate for a new file in
+`Mathlib/RepresentationTheory/`, next to `Mathlib/RepresentationTheory/Invariants.lean`.
 
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Cosets", "Symbols").
 -/
+
+@[expose] public section
 
 open Filter Topology Finset
 
@@ -67,20 +76,50 @@ namespace AddChar
 
 variable {G : Type*} [AddCommGroup G] [Fintype G] (ψ₀ : AddChar G ℂ)
 
+omit [Fintype G] in
+/-- **The pairs `{𝒪, -𝒪}` of a set `s` of pairs partition the characters of these pairs**: a sum
+over the characters `χ` whose pair `ψ₀.blochPair χ` lies in `s` is the sum over the pairs of `s` of
+the sums over their characters. -/
+theorem sum_sum_blochPair [Finite G] {M : Type*} [AddCommMonoid M]
+    (s : Finset (Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀))) (g : AddChar G ℂ → M) :
+    ∑ j ∈ s, ∑ χ with ψ₀.blochPair χ = j, g χ = ∑ χ with ψ₀.blochPair χ ∈ s, g χ := by
+  classical
+  rw [← sum_fiberwise_of_maps_to (g := ψ₀.blochPair) fun χ hχ ↦ (mem_filter.1 hχ).2]
+  refine sum_congr rfl fun j hj ↦ sum_congr ?_ fun _ _ ↦ rfl
+  ext χ
+  simp only [mem_filter, mem_univ, true_and, iff_and_self]
+  rintro rfl
+  exact hj
+
+/-- The characters whose pair is a pair `{𝒪, -𝒪}` with `𝒪 ≠ ℤψ₀` are the characters `χ ∉ ℤψ₀`
+(`AddChar.blochPair_mem_nonzeroBlochPairs_iff`). -/
+theorem filter_blochPair_mem_nonzeroBlochPairs :
+    univ.filter (fun χ ↦ ψ₀.blochPair χ ∈ ψ₀.nonzeroBlochPairs) =
+      univ.filter (· ∉ AddSubgroup.zmultiples ψ₀) := by
+  ext χ
+  simp [blochPair_mem_nonzeroBlochPairs_iff]
+
+/-- **A sum over the characters off `ℤψ₀` of a function supported on the characters of a set of
+pairs `𝒪 ≠ ℤψ₀`** is the sum over the characters of these pairs. -/
+theorem sum_indicator_blochPair_mem {M : Type*} [AddCommMonoid M]
+    {s : Finset (Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀))}
+    (hs : s ⊆ ψ₀.nonzeroBlochPairs) (g : AddChar G ℂ → M) :
+    ∑ χ with χ ∉ AddSubgroup.zmultiples ψ₀, {χ | ψ₀.blochPair χ ∈ s}.indicator g χ =
+      ∑ χ with ψ₀.blochPair χ ∈ s, g χ := by
+  classical
+  rw [← filter_blochPair_mem_nonzeroBlochPairs, sum_filter, sum_filter]
+  refine sum_congr rfl fun χ _ ↦ ?_
+  by_cases h : ψ₀.blochPair χ ∈ s
+  · simp [h, hs h]
+  · simp [h]
+
 /-- **The pairs `{𝒪, -𝒪}` of cosets `𝒪 ≠ ℤψ₀` partition the characters `χ ∉ ℤψ₀`** (Supplement
 `S-sec:symbols`, "Symbols": "the sets `𝒪 ∪ (-𝒪)` with `𝒪 ≠ ℤp` partition the `p' ∉ ℤp`"). -/
 theorem sum_nonzeroBlochPairs_sum_blochPair {M : Type*} [AddCommMonoid M]
     (g : AddChar G ℂ → M) :
     ∑ j ∈ ψ₀.nonzeroBlochPairs, ∑ χ with ψ₀.blochPair χ = j, g χ =
       ∑ χ with χ ∉ AddSubgroup.zmultiples ψ₀, g χ := by
-  classical
-  rw [← sum_fiberwise_of_maps_to (g := ψ₀.blochPair) fun χ hχ ↦
-    blochPair_mem_nonzeroBlochPairs_iff.2 (mem_filter.1 hχ).2]
-  refine sum_congr rfl fun j hj ↦ sum_congr ?_ fun _ _ ↦ rfl
-  ext χ
-  simp only [mem_filter, mem_univ, true_and, iff_and_self]
-  rintro rfl
-  exact blochPair_mem_nonzeroBlochPairs_iff.1 hj
+  rw [sum_sum_blochPair, filter_blochPair_mem_nonzeroBlochPairs]
 
 end AddChar
 
@@ -169,14 +208,17 @@ theorem IsKerIntertwining.ofReal_trace_blochBlockMap (hρσ : e.IsComplexificati
     ((ρ.completeOrthogonalIdempotents_realBlochProj ψ₀).idem j), realBlochProj,
     ofReal_trace_realIsotypicProj_comp hρσ (by simp [AddChar.blochPair_neg])]
 
-/-- **The sum of the traces of the blocks `𝒪 ≠ ℤψ₀` of an operator which commutes with `T_p` is
-the sum of its fibre traces over the characters `χ ∉ ℤψ₀`.** -/
+/-- **The sum of the traces of the blocks of a set `s` of pairs of an operator which commutes with
+`T_p` is the sum of its fibre traces over the characters of these pairs**; for the pairs
+`𝒪 ≠ ℤψ₀` (`s = ψ₀.nonzeroBlochPairs`) these are the characters `χ ∉ ℤψ₀`
+(`AddChar.filter_blochPair_mem_nonzeroBlochPairs`). -/
 theorem IsKerIntertwining.ofReal_sum_trace_blochBlockMap (hρσ : e.IsComplexification ρ σ)
-    {ψ₀ : AddChar H ℂ} {f : V →ₗ[ℝ] V} (hf : ρ.IsKerIntertwining ρ ψ₀ f) :
-    (∑ j ∈ ψ₀.nonzeroBlochPairs, LinearMap.trace ℝ (ρ.blochBlock ψ₀ j) (blochBlockMap ρ ρ ψ₀ f j) :
-        ℂ) = ∑ χ with χ ∉ AddSubgroup.zmultiples ψ₀, σ.fibreTrace e χ f := by
+    {ψ₀ : AddChar H ℂ} {f : V →ₗ[ℝ] V} (hf : ρ.IsKerIntertwining ρ ψ₀ f)
+    (s : Finset (Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀))) :
+    (∑ j ∈ s, LinearMap.trace ℝ (ρ.blochBlock ψ₀ j) (blochBlockMap ρ ρ ψ₀ f j) : ℂ) =
+      ∑ χ with ψ₀.blochPair χ ∈ s, σ.fibreTrace e χ f := by
   simp_rw [hf.ofReal_trace_blochBlockMap hρσ]
-  exact ψ₀.sum_nonzeroBlochPairs_sum_blochPair _
+  exact ψ₀.sum_sum_blochPair s _
 
 /-! ### The second-order coefficient of the coset sums of `log det` -/
 
@@ -233,12 +275,13 @@ theorem IsKerIntertwining.ringInverse_blochBlockMapL {a b : V →L[ℝ] V}
 omit [FiniteDimensional ℂ W] in
 /-- **The coset sum of `log det` has a second derivative** at `t` if `A` has the derivative `A'`
 near `t`, `A'` the derivative `A''` at `t`, and `A(t)`, commuting with `T_p`, has a left inverse
-on the blocks `𝒪 ≠ ℤψ₀`. -/
+on the blocks of a set `s` of pairs. -/
 theorem differentiableAt_deriv_sum_log_det_blochBlockMap {A A' : ℝ → V →L[ℝ] V}
     {A'' b : V →L[ℝ] V} {t : ℝ} (hA : ∀ᶠ u in 𝓝 t, HasDerivAt A (A' u) u)
     (hA' : HasDerivAt A' A'' t) (hAk : ρ.IsKerIntertwining ρ ψ₀ (A t : V →ₗ[ℝ] V))
-    (hb : ∀ j ∈ ψ₀.nonzeroBlochPairs, ρ.blochBlockMapL ψ₀ j (b * A t) = 1) :
-    DifferentiableAt ℝ (deriv fun u ↦ ∑ j ∈ ψ₀.nonzeroBlochPairs,
+    {s : Finset (Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀))}
+    (hb : ∀ j ∈ s, ρ.blochBlockMapL ψ₀ j (b * A t) = 1) :
+    DifferentiableAt ℝ (deriv fun u ↦ ∑ j ∈ s,
       Real.log (LinearMap.det (blochBlockMap ρ ρ ψ₀ (A u : V →ₗ[ℝ] V) j))) t :=
   (hasDerivAt_deriv_sum_log_det_blochBlockMap hA hA' fun j hj ↦
     (hAk.ringInverse_blochBlockMapL (hb j hj)).1).differentiableAt
@@ -248,9 +291,11 @@ theorem differentiableAt_deriv_sum_log_det_blochBlockMap {A A' : ℝ → V →L[
 quantity of this section, restricted to `X_𝒪`, is `Σ_{p' ∈ 𝒪 ∪ (-𝒪)} 𝓜(p', p)`", with "internal
 lines at the quasi-momenta `p'` and `p' + p`"): let `A` have the derivative `A'` near `t`, `A'` the
 derivative `A''` at `t`, let `A(t)`, `A'(t)`, `A''` commute with `T_p`, and let `b`, commuting with
-`T_p`, be a left inverse of `A(t)` on the blocks `𝒪 ≠ ℤψ₀`.  Then the second derivative of
-`Σ_{𝒪 ≠ ℤψ₀} log det A_𝒪` at `t` is `Σ_{χ ∉ ℤψ₀} [tr(Q_χ (bA'')~) - tr(Q_χ (bA'bA')~)]`: the
-one-loop integrand `𝓜(χ)` summed over the characters off `ℤψ₀`
+`T_p`, be a left inverse of `A(t)` on the blocks of a set `s` of pairs.  Then the second
+derivative of `Σ_{𝒪 ∈ s} log det A_𝒪` at `t` is `Σ_χ [tr(Q_χ (bA'')~) - tr(Q_χ (bA'bA')~)]` over the
+characters `χ` of the pairs of `s`: the one-loop integrand `𝓜(χ)` summed over these characters; for
+the pairs `𝒪 ≠ ℤψ₀` these are the characters off `ℤψ₀`
+(`AddChar.filter_blochPair_mem_nonzeroBlochPairs`)
 (`hasDerivAt_deriv_sum_log_det_blochBlockMap`, `IsKerIntertwining.ofReal_sum_trace_blochBlockMap`;
 the second derivative exists, `differentiableAt_deriv_sum_log_det_blochBlockMap`).  The inverse is
 asked for on the blocks only: on the block `ℤψ₀` the operators need not be invertible
@@ -263,13 +308,14 @@ theorem ofReal_deriv_deriv_sum_log_det_blochBlockMap (hρσ : e.IsComplexificati
     (hA'k : ρ.IsKerIntertwining ρ ψ₀ (A' t : V →ₗ[ℝ] V))
     (hA''k : ρ.IsKerIntertwining ρ ψ₀ (A'' : V →ₗ[ℝ] V))
     (hbk : ρ.IsKerIntertwining ρ ψ₀ (b : V →ₗ[ℝ] V))
-    (hb : ∀ j ∈ ψ₀.nonzeroBlochPairs, ρ.blochBlockMapL ψ₀ j (b * A t) = 1) :
-    ((deriv (deriv fun u ↦ ∑ j ∈ ψ₀.nonzeroBlochPairs,
+    {s : Finset (Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀))}
+    (hb : ∀ j ∈ s, ρ.blochBlockMapL ψ₀ j (b * A t) = 1) :
+    ((deriv (deriv fun u ↦ ∑ j ∈ s,
         Real.log (LinearMap.det (blochBlockMap ρ ρ ψ₀ (A u : V →ₗ[ℝ] V) j))) t : ℝ) : ℂ) =
-      ∑ χ with χ ∉ AddSubgroup.zmultiples ψ₀,
+      ∑ χ with ψ₀.blochPair χ ∈ s,
         (σ.fibreTrace e χ ((b * A'' : V →L[ℝ] V) : V →ₗ[ℝ] V) -
           σ.fibreTrace e χ ((b * A' t * b * A' t : V →L[ℝ] V) : V →ₗ[ℝ] V)) := by
-  have hinv (j) (hj : j ∈ ψ₀.nonzeroBlochPairs) := hAk.ringInverse_blochBlockMapL (hb j hj)
+  have hinv (j) (hj : j ∈ s) := hAk.ringInverse_blochBlockMapL (hb j hj)
   rw [(hasDerivAt_deriv_sum_log_det_blochBlockMap hA hA' fun j hj ↦ (hinv j hj).1).deriv]
   have hbA'' : ρ.IsKerIntertwining ρ ψ₀ ((b * A'' : V →L[ℝ] V) : V →ₗ[ℝ] V) := hbk.comp hA''k
   have hbA'bA' : ρ.IsKerIntertwining ρ ψ₀ ((b * A' t * b * A' t : V →L[ℝ] V) : V →ₗ[ℝ] V) :=
@@ -277,11 +323,11 @@ theorem ofReal_deriv_deriv_sum_log_det_blochBlockMap (hρσ : e.IsComplexificati
   simp_rw [Complex.ofReal_sum, Complex.ofReal_sub]
   rw [sum_sub_distrib, sum_sub_distrib]
   congr 1
-  · rw [← hbA''.ofReal_sum_trace_blochBlockMap hρσ]
+  · rw [← hbA''.ofReal_sum_trace_blochBlockMap hρσ s]
     refine sum_congr rfl fun j hj ↦ ?_
     rw [(hinv j hj).2, hA''k.blochBlockMapL_mul]
     rfl
-  · rw [← hbA'bA'.ofReal_sum_trace_blochBlockMap hρσ]
+  · rw [← hbA'bA'.ofReal_sum_trace_blochBlockMap hρσ s]
     refine sum_congr rfl fun j hj ↦ ?_
     rw [(hinv j hj).2, hA'k.blochBlockMapL_mul, hbk.blochBlockMapL_mul, hA'k.blochBlockMapL_mul]
     rfl
@@ -294,10 +340,11 @@ theorem ofReal_deriv_deriv_sum_log_det_blochBlockMap_of_eventually
     (hA : ∀ᶠ u in 𝓝 t, HasDerivAt A (A' u) u) (hA' : HasDerivAt A' A'' t)
     (hAk : ∀ᶠ u in 𝓝 t, ρ.IsKerIntertwining ρ ψ₀ (A u : V →ₗ[ℝ] V))
     (hbk : ρ.IsKerIntertwining ρ ψ₀ (b : V →ₗ[ℝ] V))
-    (hb : ∀ j ∈ ψ₀.nonzeroBlochPairs, ρ.blochBlockMapL ψ₀ j (b * A t) = 1) :
-    ((deriv (deriv fun u ↦ ∑ j ∈ ψ₀.nonzeroBlochPairs,
+    {s : Finset (Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀))}
+    (hb : ∀ j ∈ s, ρ.blochBlockMapL ψ₀ j (b * A t) = 1) :
+    ((deriv (deriv fun u ↦ ∑ j ∈ s,
         Real.log (LinearMap.det (blochBlockMap ρ ρ ψ₀ (A u : V →ₗ[ℝ] V) j))) t : ℝ) : ℂ) =
-      ∑ χ with χ ∉ AddSubgroup.zmultiples ψ₀,
+      ∑ χ with ψ₀.blochPair χ ∈ s,
         (σ.fibreTrace e χ ((b * A'' : V →L[ℝ] V) : V →ₗ[ℝ] V) -
           σ.fibreTrace e χ ((b * A' t * b * A' t : V →L[ℝ] V) : V →ₗ[ℝ] V)) := by
   have hA'k : ∀ᶠ u in 𝓝 t, ρ.IsKerIntertwining ρ ψ₀ (A' u : V →ₗ[ℝ] V) := by
