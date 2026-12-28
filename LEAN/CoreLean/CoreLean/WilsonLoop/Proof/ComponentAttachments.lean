@@ -495,13 +495,15 @@ theorem componentAttachments : True := by
   -- the fields of the chain at a real pair (lem:kept-anchors(i)), and the case of the trivial pair
   have _ := @Label.AreSmallOld.AreRealBodyFields.areBodyFormsSmall
   have _ := @Label.AreSmallOld.areRealBodyFields_one
-  -- the first of these fields is defined at a pair with the explicit conditions, in a frame which
-  -- is constructed (prop:membership-operation, with lem:argument-admissible(ii) on cubes, reserved
-  -- for upstream), and the numbers for which it is; then the regular arguments at which the next
-  -- field and the trivial pair are of the same kind
+  -- these fields at the pairs of the constructions: the frames of the first two are constructed
+  -- (prop:membership-operation, with lem:argument-admissible(ii) on cubes, reserved for upstream),
+  -- for one choice of the numbers, and the hypothesis left is on the frame of the third, which can
+  -- be met; then the regular arguments at which these frames and the trivial pair are of one kind
+  have _ := @MinimiserConstants.exists_isBodyFieldsBound
+  have _ := @MinimiserConstants.exists_areRealBodyFields
+  have _ := @Label.AreSmallOld.isRealThirdField_one
   have _ := @ArgumentNumbers.exists_supplies
   have _ := @DomainSeq.IsRegularArgument.argumentQuadMix_one
-  have _ := @MinimiserConstants.exists_isBodyFirstDefined
   have _ := @ArgumentNumbers.exists_chainFamilies_admitsArguments
   have _ := @PairOn.pairConfig_frame
   have _ := @DomainSeq.IsRegularArgument.ofCurrent
@@ -509,8 +511,6 @@ theorem componentAttachments : True := by
   -- the second field at a real pair, where the first configuration is a regular gauge field: it is
   -- defined in the frame of this field with its current, which is a frame of the first pair
   have _ := @Label.AreSmallOld.isCubeFieldDefined_bodySecond
-  have _ := @MinimiserConstants.exists_isBodySecondDefined
-  have _ := @Label.AreSmallOld.ofPair_current_isBodyFrame
   have _ := @Label.AreSmallOld.exists_isRealFirstArgument_one
   -- with it the number ω'_T at the real points of the set `𝔈_n(Y; θρ)`, for small couplings
   have _ := @MinimiserConstants.exists_hasWilsonBodyOuterBound_of_isWilsonTailBound

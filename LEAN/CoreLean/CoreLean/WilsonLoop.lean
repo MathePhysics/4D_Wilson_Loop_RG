@@ -1896,6 +1896,7 @@ public import CoreLean.WilsonLoop.Core.RareStepsWidth
 public import CoreLean.WilsonLoop.Core.ReFormL2OperatorLinear
 public import CoreLean.WilsonLoop.Core.ReachCauchy
 public import CoreLean.WilsonLoop.Core.ReachPotentials
+public import CoreLean.WilsonLoop.Core.RealBodyFields
 public import CoreLean.WilsonLoop.Core.RealForms
 public import CoreLean.WilsonLoop.Core.RealLandauPair
 public import CoreLean.WilsonLoop.Core.RealNearTrivial

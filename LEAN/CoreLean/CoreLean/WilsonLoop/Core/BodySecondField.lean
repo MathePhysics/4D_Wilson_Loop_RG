@@ -15,9 +15,8 @@ defined, with a small constraint field (Core, `Continuum Limit Drafts/BALABAN_CO
 
 * `MinimiserConstants.IsBodySecondBound`: the conditions `second` and `second_small` of
   `Label.AreSmallOld.IsBodyDefined`, as a property of the numbers.
-* `MinimiserConstants.exists_isBodySecondDefined`: there are numbers with this property; and
-  `MinimiserConstants.exists_isBodySecondBound`, the same for given numbers of
-  `lem:argument-admissible`.
+* `MinimiserConstants.exists_isBodySecondBound`: there are numbers with this property, for given
+  numbers of `lem:argument-admissible`.
 * `Label.AreSmallOld.ofPair_current_isBodyFrame`: the frame is one of the first pair, as
   `Label.AreSmallOld.AreBodyFrames` asks.
 
@@ -210,27 +209,5 @@ theorem MinimiserConstants.exists_isBodySecondBound [ConnectedSpace G.carrier]
     hD.second.subset_of_nonempty_inter hD.first.subset_of_nonempty_inter _ E.eW_le κ E.outer rfl rfl
       (hE.β_le.trans hE.βd_lt_one.le) hθ V _ _ ς hς₀ hς₂ (heq.symm ▸ hnear)
         (.of_gauge_eq_one _ rfl) s₂ hdef b hb hc₁₂).1
-
-/-- **The field `𝐇₂` of the chain of the body is defined, with small data, at a real pair** (Core
-`prop:membership-operation`, its second field), for a compact connected `G` and an odd `L ≥ 28`.
-There are numbers `A` of `lem:argument-admissible`(ii), which depend on `G` and `L` only, with the
-property of `MinimiserConstants.exists_isBodySecondBound`.  For these `A` the numerical hypotheses
-on the families of the chain can be met, together with those of the first field, by
-`ArgumentNumbers.exists_chainFamilies_admitsArguments`.  For one choice of `A` in both fields use
-the statements for given `A`. -/
-theorem MinimiserConstants.exists_isBodySecondDefined [ConnectedSpace G.carrier]
-    (hr : G.IsLogRadius r) (hG : G.LieInput) (hodd : Odd L) (hL : 28 ≤ L) :
-    ∃ A : ArgumentNumbers, A.Supplies hG L ∧
-      ∃ a > (0 : ℝ), ∀ {K : MinimiserConstants G r L} {eMc : ℕ} {ν : FlowNumbers}
-        {Kd : BackgroundFieldNumbers} {c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ},
-        K.IsMinimalOrbit hr hG → K.R₂ * K.M₁ ≤ L ^ eMc → ν.a₀v = K.a₀v → ν.a₁v = K.a₁v →
-        0 ≤ ν.rate → 0 ≤ ν.bound → K.IsFreeDataConstants hr hG eMc c₉ B₈ → 0 < c₁₀ → 0 < c₁₄ →
-        0 ≤ C₂₄ → K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀ c₁₄ C₂₄ →
-        K.IsCollarFlowConstants hr hG eMc ν ϑcol Cfl cg Cβ →
-        K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑ Cl →
-        ∃ ϑ₁ > (0 : ℝ), ∃ c > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ), ∃ C₂₉ ≥ (1 : ℝ), ∃ K𝔟 ≥ (0 : ℝ),
-          K.IsBodySecondBound hr hG Kd eMc ν c₉ B₈ C₂₄ A a ϑ₁ c C₃ C₂₉ K𝔟 :=
-  (ArgumentNumbers.exists_supplies hG hodd hL).imp fun _ hA ↦
-    ⟨hA, exists_isBodySecondBound hr hG (by omega) hA⟩
 
 end CoreLean.WilsonLoop
