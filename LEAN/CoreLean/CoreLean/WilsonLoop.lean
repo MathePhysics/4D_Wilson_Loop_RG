@@ -1871,6 +1871,7 @@ public import CoreLean.WilsonLoop.Core.RComponent
 public import CoreLean.WilsonLoop.Core.RComponentComm
 public import CoreLean.WilsonLoop.Core.RDecomposition
 public import CoreLean.WilsonLoop.Core.RHaarBlock
+public import CoreLean.WilsonLoop.Core.RHaarBlockRest
 public import CoreLean.WilsonLoop.Core.RIntegratedBound
 public import CoreLean.WilsonLoop.Core.RIntegratedComplexIntegral
 public import CoreLean.WilsonLoop.Core.RIntegratedCoreTerm
