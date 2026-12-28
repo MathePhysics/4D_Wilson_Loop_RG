@@ -1,0 +1,217 @@
+module
+
+public import CoreLean.WilsonLoop.FixedVolumeGap.Statement
+public import CoreLean.WilsonLoop.MainTheorem
+
+/-!
+# The mass gap at fixed spatial volume for the construction of [WL]
+
+The headline `CoreLean.WilsonLoop.boundAndLimit_fixedVolumeGap`: for the construction of [WL]
+(`RGConstruction.IsWLConstruction`), the conclusions of [WL] Theorem 1.5 (`BoundAndLimit`,
+`Nonvanishing`, as in `CoreLean.WilsonLoop.boundAndLimit`) and the mass gap at fixed spatial volume
+of [FV] `thm:main` (upstream's `drafts/FINITE_VOLUME_MASS_GAP.tex`, fv:56–66), without its magnetic
+clause (`RGConstruction.FixedVolumeGap`), hold together.
+
+## The proof tree
+
+[FV] proves its theorem "for the tuning of [W]": its estimates use the densities and the two-run
+comparisons of the construction of [WL] on rectangular tori, and they hold for the constructions
+which the proof of [WL] provides, at the settings of `ZeroCouplingSetting.wlRegime` and small `γ`.
+The four results of [FV] on the cutoff theory are therefore stated as properties which the
+constructions of [WL] can be taken to have (`WLConstructionsAdmit`): given constructions with a
+property `Q` which implies what the result uses, there are constructions with `Q` and the result.
+Since `Q` is arbitrary and sees the whole construction, this is the universal statement: every
+construction of [WL] (`RGConstruction.IsWLConstruction`) at fixed constants and small `γ`, of a
+family which exists for all small `γ`, which has what the result uses has the result (see
+`WLConstructionsAdmit`).  It holds if `RGConstruction.IsWLConstruction` determines the tuning of
+[W] as far as the estimates of [FV] use it, which is not yet checked: the four leaves are tentative
+in that respect.
+
+* `wlConstructionsAdmit_heatTraceBounded` — [FV] `lem:trace` (needs [I] and the pressure of the
+  lattice theory on rectangles);
+* `wlConstructionsAdmit_singularValuesConvergeL1` — [FV] `prop:cutoff` (needs [FV]
+  `prop:rectangles`, the extension of the density estimates of [WL] to rectangular tori, and
+  `lem:trace`);
+* `wlConstructionsAdmit_limitSingularValues_pos` — [FV] `prop:squares` (needs [I] and
+  `eq:interval`, which bounds the interval operators by the uniform bound of [WL] Theorem 1.5:
+  this is where `BoundAndLimit` enters);
+* `wlConstructionsAdmit_limitSingularValues_one_lt` — [FV] `sec:strict`, `eq:T13` (needs the
+  magnetic sectors of [FV] §§4–10 and [I]).
+
+They are chained with the construction of [WL] (`exists_isWLConstruction_boundAndLimit_of_window`)
+in `boundAndLimit_fixedVolumeGap`, and `FixedVolumeGapAt.of_inputs` assembles the conclusion by
+functional analysis.
+-/
+
+@[expose] public section
+
+open Filter
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+variable {N : ℕ} (G : GaugeGroup N) [CompactSpace G.carrier]
+
+/-- **The constructions of [WL] admit the property `X` given `Y`**: at the settings `P` of
+`ZeroCouplingSetting.wlRegime` (eventually), for all constants `T` of the terms, every window
+constant `C_W` and every property `Q` of the constructions of [WL] at `P` which implies `Y`, if
+there are constructions of [WL] with `Q` for all small `γ`
+(`ZeroCouplingSetting.ExistsWLConstruction`), then there are constructions with `Q` and `X`.
+This is the form in which a result of [FV] "for the tuning of [W]" is a property of the
+constructions of [WL]: the estimates which prove it hold for the constructions which the proof of
+[WL] provides.
+
+**It is a universal statement.**  Since `Q` is arbitrary and sees the whole construction, the
+predicate is equivalent to: for every choice of the constants `C` (with `C_W` and the stage 0
+inequalities), `M_c`, `O`, `Hc` and `γ_♯` for which constructions of [WL] with `Y` exist at all
+small `γ`, every construction at `P` with these constants at every small `γ` which has `Y` has
+`X` (the hypothesis of `ZeroCouplingSetting.WLConstructionsAt.and_of_eventually`).  One direction
+is `and_of_eventually`; for the other, if constructions with `Y` and without `X` existed at
+arbitrarily small `γ`, the property `Q` "`Y`, and not `X` if a construction with `Y` and without
+`X` exists at the same `γ`" would contradict the predicate (a construction records `C` and `γ`
+in its constants `w.PC`).  So the four leaves below assert `X`
+of every construction of [WL] with `Y`, and `X` depends only on the bare couplings
+`rg.bareCoupling`.  This is true if `RGConstruction.IsWLConstruction` determines the tuning of [W]
+as far as the estimates of [FV] use it (tentative: not yet checked against [FV]
+`prop:rectangles`). -/
+def WLConstructionsAdmit [NeZero N] (L : ℕ) [NeZero L] (Y X : RGConstruction G L → Prop) : Prop :=
+  ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∀ (T : TermConstants) (CW : ℝ)
+    (Q : P.WLConstruction T → Prop), (∀ w, Q w → Y w.rg) →
+      P.ExistsWLConstruction T CW Q → P.ExistsWLConstruction T CW fun w ↦ Q w ∧ X w.rg
+
+section Predicates
+
+variable {G} {L : ℕ} [NeZero L]
+
+/-- [FV] `lem:trace` for the bare couplings of `rg` at every `ḡ ∈ (0, γ₀]`, `m_T` and `u > 0`. -/
+def RGConstruction.HeatTraceBounded (rg : RGConstruction G L) : Prop :=
+  rg.AtTunings fun mT β ↦ ∀ u : ℝ, 0 < u → WilsonLoop.HeatTraceBounded G L mT u β
+
+/-- [FV] `prop:cutoff` for the bare couplings of `rg` at every `ḡ ∈ (0, γ₀]` and `m_T`. -/
+def RGConstruction.SingularValuesConvergeL1 (rg : RGConstruction G L) : Prop :=
+  rg.AtTunings fun mT β ↦ WilsonLoop.SingularValuesConvergeL1 G L mT β
+
+/-- [FV] `prop:squares` for the bare couplings of `rg`: all the limiting singular values are
+positive, that is all the limiting energies are finite.  The limiting singular values are
+`limUnder` of the cutoff ones; this is meant under `RGConstruction.SingularValuesConvergeL1`, which
+the leaf `wlConstructionsAdmit_limitSingularValues_pos` assumes. -/
+def RGConstruction.LimitLevelsFinite (rg : RGConstruction G L) : Prop :=
+  rg.AtTunings fun mT β ↦ ∀ i, 0 < limitSingularValues G L mT β i
+
+/-- [FV] `sec:strict`, `eq:T13`, for the bare couplings of `rg`: `b_1 < b_0`, that is the vacuum is
+simple and `m_R > 0`.  As `RGConstruction.LimitLevelsFinite`, this is meant under
+`RGConstruction.SingularValuesConvergeL1`. -/
+def RGConstruction.LimitVacuumGap (rg : RGConstruction G L) : Prop :=
+  rg.AtTunings fun mT β ↦ limitSingularValues G L mT β 1 < limitSingularValues G L mT β 0
+
+/-- The mass gap at fixed spatial volume from the four results of [FV] on the cutoff theory. -/
+theorem RGConstruction.fixedVolumeGap_of {rg : RGConstruction G L} (htr : rg.HeatTraceBounded)
+    (hcut : rg.SingularValuesConvergeL1) (hpos : rg.LimitLevelsFinite)
+    (hgap : rg.LimitVacuumGap) : rg.FixedVolumeGap :=
+  ((htr.and <| hcut.and <| hpos.and hgap).and rg.atTunings_nonneg).mono
+    fun _ _ ⟨⟨htr, hcut, hpos, hgap⟩, hβ⟩ _ hu ↦
+      FixedVolumeGapAt.of_inputs hu hβ (htr _ hu) hcut hpos hgap
+
+end Predicates
+
+variable {G} [ConnectedSpace G.carrier]
+
+/-- **[FV] `lem:trace`** (fv:87–99): for every `t > 0`, `F_K(t) ≤ C_R(t)` for all late `K`.  The
+proof compares `F_K(s)` with the pressures of the cubes `C_s` and `C_R` (monotonicity of the
+pressure in each length, by reflection positivity) and bounds their difference by the straight
+integration of [I] (ll. 2209–2223, 2249–2262, 2378–2384).  Needs [I]. -/
+theorem wlConstructionsAdmit_heatTraceBounded
+    (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    WLConstructionsAdmit G L (fun rg ↦ BoundAndLimit rg Λstar) RGConstruction.HeatTraceBounded := by
+  sorry
+
+/-- **[FV] `prop:cutoff`** (fv:114–151): the lists `b_{·,K}` converge in `ℓ¹` along the full
+sequence of cutoffs.  The moments `∑_i b_{i,K}^{2r} = Z_K(Y) / Z_K(C_R)^r` on the rectangles
+`Y = (rR, R, R, R)` converge by [FV] `prop:rectangles` (the density estimates of [WL], [C] and [S]
+on rectangular tori) and `eq:constant`; the power sums along `r = L^p` recover each `b_i`, and
+relative compactness in `ℓ¹` (from `lem:trace`) gives the convergence.  Needs [WL] on rectangles. -/
+theorem wlConstructionsAdmit_singularValuesConvergeL1
+    (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    WLConstructionsAdmit G L (fun rg ↦ BoundAndLimit rg Λstar ∧ rg.HeatTraceBounded)
+      RGConstruction.SingularValuesConvergeL1 := by
+  sorry
+
+/-- **[FV] `prop:squares`** (fv:180–219), with `prop:cutoff`: every ground vector has spectral
+support at arbitrarily large finite energies, so all the ordered limiting energies are finite and
+all the limiting singular values are positive.  The interval operators are bounded by
+`eq:interval` (fv:170–172), which is the uniform bound of [WL] Theorem 1.5 (`BoundAndLimit`) on
+the reflected arrays, with `lem:trace`; the two tests of [I] (ll. 911, 999–1071) do the rest.
+Needs [I]. -/
+theorem wlConstructionsAdmit_limitSingularValues_pos
+    (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    WLConstructionsAdmit G L (fun rg ↦ BoundAndLimit rg Λstar ∧ rg.HeatTraceBounded ∧
+      rg.SingularValuesConvergeL1) RGConstruction.LimitLevelsFinite := by
+  -- [FV] works with the transfer operator on the gauge-invariant functions
+  have _ := @transfer_apply_mem_gaugeInvariantL2
+  have _ := @transfer_eq_zero_of_mem_orthogonal
+  sorry
+
+/-- **[FV] `sec:strict`** (fv:811–849), `eq:T13`: the vacuum is simple and
+`m_R ≥ (l₀ R)⁻¹ min (log (1/θ_*), -log (1 - δ) / n) > 0`, that is `b_1 < b_0`.  The proof goes
+through the magnetic sectors of [FV] §§4–10: the flux projections (`eq:fluxtrace`), their order
+(`eq:order`), the exchange estimate `prop:exchange` and `eq:sectorbound`, and the charged pair
+`eq:T12`.  Needs [I] and the universal cover of `G`. -/
+theorem wlConstructionsAdmit_limitSingularValues_one_lt
+    (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    WLConstructionsAdmit G L (fun rg ↦ BoundAndLimit rg Λstar ∧ rg.HeatTraceBounded ∧
+      rg.SingularValuesConvergeL1 ∧ rg.LimitLevelsFinite) RGConstruction.LimitVacuumGap := by
+  -- the magnetic sectors of [FV] §4 split the gauge-invariant functions
+  have _ := @transfer_apply_mem_gaugeInvariantL2
+  have _ := @transfer_eq_zero_of_mem_orthogonal
+  sorry
+
+/-- **Theorem 1.5 of [WL] and the mass gap at fixed spatial volume of [FV]** (`thm:main`, without
+its magnetic clause) for the construction of [WL].  For a compact connected group `G ⊂ U(N)` with
+simple Lie algebra, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)`, at every setting `P` of
+`ZeroCouplingSetting.wlRegime` there is a construction of [WL] (`RGConstruction.IsWLConstruction`)
+for which the bound and the limit (`BoundAndLimit`), the nonvanishing (`Nonvanishing`), and, for its
+tuning `β_K = g₀(K, ḡ)⁻²` at every `ḡ ∈ (0, γ₀]`, every spatial period `R = 2 u L^{m_T}`, the
+convergence of the spectrum of the transfer operator in `ℓ¹`, the convergence of each ordered energy
+to a finite limit, the trace class heat operators, the simple vacuum with `0 < m_R = E_1 < ∞`, and
+the correlation bound for all bounded operators (`RGConstruction.FixedVolumeGap`) hold.
+
+The construction is that of `CoreLean.WilsonLoop.boundAndLimit`, with the same debts (the
+coefficients `β^c` and some numbers of the run data are still free; see `MainTheorem.lean`). -/
+theorem boundAndLimit_fixedVolumeGap
+    (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    ∀ᶠ P in ZeroCouplingSetting.wlRegime G L,
+      ∃ (T : TermConstants) (PC : ParameterConstants L) (βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ)
+        (𝔇 : PC.RunFamily G) (rg : RGConstruction G L), rg.IsWLConstruction PC T P βc 𝔇 ∧
+          BoundAndLimit rg Λstar ∧ Nonvanishing rg Λstar ∧ rg.FixedVolumeGap := by
+  have := hsimple.neZero
+  filter_upwards [(exists_abs_sum_zeroCouplingCoeff_sub_le hsimple).filter_mono
+      (ZeroCouplingSetting.wlRegime_le_regime G L),
+    exists_isWLConstruction_boundAndLimit_of_window G hsimple Λstar L hΛ hOdd hL,
+    wlConstructionsAdmit_heatTraceBounded hsimple Λstar L hΛ hOdd hL,
+    wlConstructionsAdmit_singularValuesConvergeL1 hsimple Λstar L hΛ hOdd hL,
+    wlConstructionsAdmit_limitSingularValues_pos hsimple Λstar L hΛ hOdd hL,
+    wlConstructionsAdmit_limitSingularValues_one_lt hsimple Λstar L hΛ hOdd hL]
+    with P ⟨CW, hCW, hwin⟩ ⟨T, hW⟩ h₁ h₂ h₃ h₄
+  have hT := h₄ T CW _ (fun _ h ↦ ⟨h.1.1.1.1, h.1.1.2, h.1.2, h.2⟩)
+    (h₃ T CW _ (fun _ h ↦ ⟨h.1.1.1, h.1.2, h.2⟩)
+      (h₂ T CW _ (fun _ h ↦ ⟨h.1.1, h.2⟩) (h₁ T CW _ (fun _ h ↦ h.1) (hW CW hCW hwin))))
+  obtain ⟨w, ⟨⟨⟨⟨hb, hn⟩, htr⟩, hcut⟩, hpos⟩, hgap⟩ := hT.exists_wlConstruction
+  exact ⟨T, w.PC, w.βc, w.runFamily, w.rg, w.isWLConstruction, hb, hn,
+    RGConstruction.fixedVolumeGap_of htr hcut hpos hgap⟩
+
+end WilsonLoop
+
+end CoreLean

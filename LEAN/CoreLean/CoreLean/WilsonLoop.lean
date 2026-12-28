@@ -2647,6 +2647,11 @@ public import CoreLean.WilsonLoop.Core.ZoneChartOrbit
 public import CoreLean.WilsonLoop.Core.ZoneFullOrbit
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 public import CoreLean.WilsonLoop.Counterexamples.BlockMeanTransportsPermute
+public import CoreLean.WilsonLoop.FixedVolumeGap.Correlation
+public import CoreLean.WilsonLoop.FixedVolumeGap.Limit
+public import CoreLean.WilsonLoop.FixedVolumeGap.MainTheorem
+public import CoreLean.WilsonLoop.FixedVolumeGap.Spectrum
+public import CoreLean.WilsonLoop.FixedVolumeGap.Statement
 public import CoreLean.WilsonLoop.FixedVolumeGap.Torus
 public import CoreLean.WilsonLoop.FixedVolumeGap.Transfer
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Fin
