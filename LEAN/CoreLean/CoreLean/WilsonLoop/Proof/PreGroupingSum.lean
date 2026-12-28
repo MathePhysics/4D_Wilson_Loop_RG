@@ -41,6 +41,8 @@ bases of the contribution times the sums of the three expansions
 * `PreGroupingTerm.hasSum_linkData`, `PreGroupingTerm.hasSum_vacuumData`: the link and vacuum
   expansions of the vacuum gas (`eq:link-expansion`, `eq:vacuum-occurrences`) over the valid data,
   the hypotheses `hlink`, `hvac` of the former with `IsVac` the clusters of the vacuum polymers.
+* `DressedLoopForm.IsDressed.hasSum_oldData`: the old occurrences of the reference gas
+  (`eq:old-occurrences`) over the valid data, the hypothesis `hold` with `IsOld` its clusters.
 
 ## References
 
@@ -449,5 +451,26 @@ end VacuumGas
 end PreGroupingTerm
 
 end Step
+
+/-! ### The old occurrences of the reference gas over the valid data -/
+
+namespace DressedLoopForm.IsDressed
+
+variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {k : ℕ} {t : CoreTerm C G k}
+  {κ : Type*} [DecidableEq κ] [Fintype κ] {d : κ → ℕ} {γ : κ → List (Bond C.size)}
+  {F : DressedLoopForm t γ (d := d)} {π : ∀ c, UnitaryRep G (d c)} {Λ : ℝ}
+  {c : DressedLoopConstants Λ} {b : DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
+
+/-- **[WL] `eq:old-occurrences` over the valid occurrence vertices**: on a term of the class, the
+products of `(-φ_k(Γ))ⁿ / n!` over the occurrence vertices valid for a family `𝔅`, with `IsOld`
+the clusters of the reference gas and `Inc` its incompatibility, sum to `Q_k(𝔅)`: the hypothesis
+`hold` of `PreGroupingTerm.hasSum_base_of_summable_norm`. -/
+theorem hasSum_oldData (h : F.IsDressed π c b a hG) (𝔅 : Finset (TermGroup C γ t.label.ord_le)) :
+    HasSum (fun V : {V // PreGroupingTerm.IsOldData F.Incompatible F.IsReferenceCluster 𝔅 V} ↦
+        ∏ o ∈ V.1, (-F.clusterNumber o.1) ^ o.2 / o.2.factorial)
+      (F.interaction 𝔅) :=
+  h.hasSum_interaction_occurrenceVertices 𝔅
+
+end DressedLoopForm.IsDressed
 
 end CoreLean.WilsonLoop

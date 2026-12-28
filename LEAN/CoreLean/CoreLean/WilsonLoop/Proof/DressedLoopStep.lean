@@ -211,6 +211,21 @@ and a part of the operation (`def:step-factor`, `prop:r-flat-part`: `StepCoeffic
 and the operation carries scalars through (its factor is a mean), so the step and the operation
 are not separate statements about dressed loops with the normalisation of the construction.
 
+**The standing hypotheses of `thm:main`.**  The statement takes none of the hypotheses
+`Odd L`, `G.IsSimple`, `[ConnectedSpace G.carrier]` and `HasDensities` of the main theorem
+separately.  `Odd L` is a field of the setting `P` of the zero coupling
+(`ZeroCouplingSetting.odd_L`, Core `def:lattices`).  The simplicity of `𝔤` enters only the flow of the couplings (`b₀ > 0`), which
+the statement receives as the history of the tube (`ChainRunSetting.isHistory`) and the bound on
+`γ_q`.  The content of `HasDensities` used by the step (the densities of the run and the
+hypotheses of Core `prop:history-regular`, `thm:r-operation` and `thm:minimiser` at the numbers of
+the run) is in the fields of the chain-run setting `Z` (`ChainRunSetting`), and the dressing at the
+step `n` is the hypothesis.  *Connectedness is tentative*: [WL] and the Core take `G` compact and
+connected throughout, and the expansion of the words at the configuration of integration attached
+below (`StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong`, through
+`movedPair_memComplexified`) assumes `[ConnectedSpace G.carrier]`; a proof of this statement either
+derives what it uses of connectedness from the setting or needs the hypothesis, which would then be
+added here and to the statements resting on this one.
+
 **The order of `C_𝐑` and `C^𝐑_cr`.**  The cross groups which the operation makes are bounded with
 the constant `C_𝐑` of Supplement `S-prop:operation-groups`(iv), and `eq:cross-bound` bounds them by
 `C^𝐑_cr`, so the proof needs `C^𝐑_cr` chosen after `C_𝐑`, and `C_𝐑` independent of `C^𝐑_cr` and of
@@ -470,7 +485,7 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- carriers (`isValid_iff`, `dataEquiv`); so, if the sum over the terms of the factors times a
   -- contribution `h` of the base converges absolutely, the sum over the bases of `h` times the sums
   -- of the three expansions converges to it (`hasSum_base_of_summable_norm`).  For the reference
-  -- gas these sums are `Q_n(𝔅)` (`eq:old-occurrences`, above), and for the vacuum gas
+  -- gas these sums are `Q_n(𝔅)` (`eq:old-occurrences`, `hasSum_oldData`), and for the vacuum gas
   -- `Π_M e^{-Ψ(M)} Q(𝔐) / (Π_M e^{-Ψ_∘(M)} Q_∘(𝔐))` and `Q_∘(𝔐)` (`hasSum_linkData`,
   -- `hasSum_vacuumData`); with `h = Π_M e^{-Ψ_∘(M)} w`, the sum over the bases is
   -- `Σ Q_n(𝔅) Π_M e^{-Ψ(M)} Q_{n+1}(𝔐) w(𝔅, 𝔜, 𝔐)`.  Still to do: the word `w(𝔅, 𝔜, 𝔐)` of
@@ -480,6 +495,7 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   have _ := @PreGroupingTerm.hasSum_base_of_summable_norm.{0, 0}
   have _ := @PreGroupingTerm.hasSum_linkData
   have _ := @PreGroupingTerm.hasSum_vacuumData
+  have _ := @DressedLoopForm.IsDressed.hasSum_oldData.{0}
   -- The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss
   -- for the reference gas of the step `n + 1` (as `IsDressed.kp_referenceGas` gives it at the step
   -- `n` on the terms without large-field regions) makes `Σ_Γ |φ_{n+1}(Γ)|` finite.
