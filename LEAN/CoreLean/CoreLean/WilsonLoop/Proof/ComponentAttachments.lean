@@ -488,6 +488,14 @@ theorem componentAttachments : True := by
   -- the fields of the chain at a real pair (lem:kept-anchors(i)), and the case of the trivial pair
   have _ := @Label.AreSmallOld.AreRealBodyFields.spacing_mul_norm_le
   have _ := @Label.AreSmallOld.areRealBodyFields_one
+  -- the first of these fields is defined at a pair with the explicit conditions, in a frame which
+  -- is constructed (prop:membership-operation), and the numbers for which it is; then the regular
+  -- arguments at which the next field and the trivial pair are of the same kind
+  have _ := @MinimiserConstants.IsFreeDataConstants.exists_isBodyFirstDefined
+  have _ := @ArgumentNumbers.exists_chainFamilies_admitsArguments
+  have _ := @PairOn.pairConfig_frame
+  have _ := @DomainSeq.IsRegularArgument.ofCurrent
+  have _ := @DomainSeq.IsRegularArgument.trivial
   -- with it the number ω'_T at the real points of the set `𝔈_n(Y; θρ)`, for small couplings
   have _ := @MinimiserConstants.exists_hasWilsonBodyOuterBound_of_isWilsonTailBound
   -- the condition of the chain on the full configuration, from the Wilson part and at the new

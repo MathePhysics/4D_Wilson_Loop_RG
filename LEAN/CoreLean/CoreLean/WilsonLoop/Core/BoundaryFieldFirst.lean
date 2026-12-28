@@ -248,6 +248,17 @@ structure Label.AreSmallOld.IsArgumentOver {C : CubeSystem} {n : ℕ} {ℓ : Lab
   config_eq : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y) F.config
     (moveC U.toConfig ((C.spacing 0 : ℂ) • A))
 
+/-- The distance `9M_c a_n`, and two more, is at most the side `M a_n` of the cubes of `π_n`, as
+`M ≥ L²M_c`. -/
+theorem CubeSystem.nine_mul_add_two_le_pi_side (C : CubeSystem) (hL : 28 ≤ C.L) {eMc : ℕ}
+    (heMc : eMc + 2 ≤ C.eM) {n : ℕ} (hn : n ≤ C.k) :
+    9 * (C.L ^ eMc * C.L ^ n) + 2 ≤ (C.pi n hn).side := by
+  have h₁ := Nat.mul_le_mul_right (C.L ^ n) (C.pow_eMc_le_M hL heMc)
+  have h₂ : 0 < C.L ^ eMc * C.L ^ n := Nat.mul_pos (Nat.pow_pos C.L_pos) (Nat.pow_pos C.L_pos)
+  rw [C.pi_side hn]
+  rw [mul_assoc] at h₁
+  omega
+
 /-- A set of sites whose enlargement by one layer of cubes of `π_n` lies in `V` lies in `V` with the
 sites within the distance `9M_c a_n`, and one more, as `M ≥ L²M_c`. -/
 theorem CubeSystem.siteNbhd_subset_of_enlargeSites_subset (C : CubeSystem) (hL : 28 ≤ C.L)
@@ -256,10 +267,7 @@ theorem CubeSystem.siteNbhd_subset_of_enlargeSites_subset (C : CubeSystem) (hL :
     siteNbhd W (9 * (C.L ^ eMc * C.L ^ n) + 1) ⊆ V := by
   refine (siteNbhd_mono subset_rfl ?_).trans
     (((C.pi n hn).siteNbhd_subset_enlargeSites 1 _).trans h)
-  have h₁ := Nat.mul_le_mul_right (C.L ^ n) (C.pow_eMc_le_M hL heMc)
-  have h₂ : 0 < C.L ^ eMc * C.L ^ n := Nat.mul_pos (Nat.pow_pos C.L_pos) (Nat.pow_pos C.L_pos)
-  rw [C.pi_side hn, mul_one]
-  rw [mul_assoc] at h₁
+  have := C.nine_mul_add_two_le_pi_side hL heMc hn
   omega
 
 namespace Label.AreSmallOld
