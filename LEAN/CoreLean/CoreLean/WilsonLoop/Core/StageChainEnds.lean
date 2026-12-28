@@ -368,10 +368,11 @@ integral to the data of the stages** (Core, `thm:r-operation`(v), `lem:stage-coo
 `isChangeOfVariables_stageChain`, with the variables of the level `n` split into the field on the
 slab and the others (`stageSlabEquiv`), and those of the level `h` read as the data of the label on
 the bonds of `𝖻(D_j)` with an end in `Ω_j` (`stageOldEquiv`).  It carries the product of the Haar
-measure on the slab and of the measures of the other variables, on the domain of the chain and with
-the product of the densities of the stages, to the product Haar measure of the data of the stages on
-the image.  As in `isChangeOfVariables_stageChain`, the stages read the fixed fields from `V₀`
-overwritten by the variables which they keep. -/
+measure on the slab and of the measures of the other variables, on the domain of the chain
+(`stageChainDomain`) and with the product of the densities of the stages (`stageChainWeight`),
+to the product Haar measure of the data of the stages on the image.  As in
+`isChangeOfVariables_stageChain`, the stages read the fixed fields from `V₀` overwritten by the
+variables which they keep. -/
 theorem IsStageNumbers.isChangeOfVariables_stageChain_slab
     (hN : K.IsStageNumbers hr hG eMc c 𝔫 P (j + 1)) (hc : K.IsStageConstant hr hG c)
     (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (hℓ : ℓ.IsolatedRelics)
@@ -382,17 +383,10 @@ theorem IsStageNumbers.isChangeOfVariables_stageChain_slab
         (Measure.pi fun i : ↥(ℓ.stageChainIndex P.toOperationParams X
             (P.oldOrder (j + 1) + (j + 1 - P.oldOrder (j + 1))) \ ℓ.slabIndex P X) ↦
           fieldOrCoordMeasure G 𝔫.cubeTest.hG C.toScales.Bond i.1)).restrict
-        ((hX.stageSlabEquiv 𝔫.cubeTest.hG hℓ).symm ⁻¹'
-          chainDomain (X := fun m ↦
-            ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder (j + 1) + m))
-            (hX.stageChain hL 𝔫 V₀) (hX.stageStepSet hL 𝔫 V₀) 0))
-      ((fun x ↦ ∏ k ∈ range (j + 1 - P.oldOrder (j + 1)),
-        hX.stageStepWeight hL 𝔫 V₀ k (hX.stageChain hL 𝔫 V₀ (k + 1) x)) ∘
-          (hX.stageSlabEquiv 𝔫.cubeTest.hG hℓ).symm)
+        ((hX.stageSlabEquiv 𝔫.cubeTest.hG hℓ).symm ⁻¹' hX.stageChainDomain hL 𝔫 V₀))
+      (hX.stageChainWeight hL 𝔫 V₀ ∘ (hX.stageSlabEquiv 𝔫.cubeTest.hG hℓ).symm)
       ((Measure.pi fun _ ↦ haar G).restrict (hX.stageOldEquiv 𝔫.cubeTest.hG ''
-        (hX.stageChain hL 𝔫 V₀ 0 '' chainDomain (X := fun m ↦
-          ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder (j + 1) + m))
-          (hX.stageChain hL 𝔫 V₀) (hX.stageStepSet hL 𝔫 V₀) 0))) :=
+        (hX.stageChain hL 𝔫 V₀ 0 '' hX.stageChainDomain hL 𝔫 V₀))) :=
   (hN.isChangeOfVariables_stageChain hc hX hL V₀).transport
     (hX.stageSlabEquiv 𝔫.cubeTest.hG hℓ).symm.measurableEmbedding
     ((hX.measurePreserving_stageSlabEquiv 𝔫.cubeTest.hG hℓ).symm _)

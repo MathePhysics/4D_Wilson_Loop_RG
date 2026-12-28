@@ -31,6 +31,12 @@ lemma `isChangeOfVariables_chain_of_standardBorel` composes the stages.
   the variables of the chain is a change of variables (`lem:stage-coordinates`(iii)).
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageNumbers.isChangeOfVariables_stageChain`: the
   composite of the stages (`thm:r-operation`(v), `lem:stage-coordinates`(iii)).
+* `MinimiserConstants.IsStageNumbers.measurable_stageChain_uncurry`,
+  `measurableSet_stageChainDomain_uncurry`, `measurableSet_stageChainImage_uncurry`,
+  `measurable_stageChainWeight_uncurry`, and the `_uncurry` forms of the lemmas on a stage: the
+  composite, its domain, the image of the domain and its density are Borel in the data `V₀` and the
+  variables jointly, so that the changes of variables at the data of the fields which the stages
+  do not integrate can be integrated over these fields.
 
 ## References
 
@@ -101,18 +107,48 @@ theorem stageStepDomain_eq_preimage :
         {q | q.2 ∈ hX.stageCoordinateDomain hL 𝔫 m hm q.1} :=
   rfl
 
+/-- **The domains of a stage as a step of the chain are Borel in the data and the variables
+jointly.** -/
+theorem measurableSet_stageStepDomain_uncurry :
+    MeasurableSet {q : Data G C.toScales ×
+        ℓ.stageStepSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + m) hm |
+      q.2 ∈ hX.stageStepDomain hL 𝔫 hm q.1} := by
+  have hV : Measurable fun q : Data G C.toScales ×
+      ℓ.stageStepSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + m) hm ↦
+        (q.1.overwrite _ q.2.1, stageInEquiv 𝔫 hm q.2.2) :=
+    ((Data.measurable_overwrite_uncurry _).comp
+      (measurable_fst.prodMk (measurable_fst.comp measurable_snd))).prodMk
+        ((stageInEquiv 𝔫 hm).measurable.comp (measurable_snd.comp measurable_snd))
+  refine ((hX.measurableSet_stageCoordinateDomain_uncurry hL 𝔫 (m := m) (hm := hm)).preimage
+    hV).congr ?_
+  ext q
+  simp only [Set.mem_preimage, Set.mem_ofPred_eq, stageStepDomain]
+
 /-- **The domain of a stage as a step of the chain is Borel.** -/
-theorem measurableSet_stageStepDomain : MeasurableSet (hX.stageStepDomain hL 𝔫 hm V₀) := by
-  rw [stageStepDomain_eq_preimage]
-  exact (hX.measurableSet_stageCoordinateDomain_uncurry hL 𝔫).preimage
-    (((V₀.measurable_overwrite _).comp measurable_fst).prodMk
-      ((stageInEquiv 𝔫 hm).measurable.comp measurable_snd))
+theorem measurableSet_stageStepDomain : MeasurableSet (hX.stageStepDomain hL 𝔫 hm V₀) :=
+  (hX.measurableSet_stageStepDomain_uncurry hL 𝔫 hm).of_setOf_mem_prod V₀
+
+include hm in
+/-- **The domains of a stage on the variables of the chain are Borel in the data and the
+variables jointly.** -/
+theorem measurableSet_stageStepSet_uncurry :
+    MeasurableSet {q : Data G C.toScales ×
+        ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + (m + 1)) |
+      q.2 ∈ hX.stageStepSet hL 𝔫 q.1 m} := by
+  refine ((hX.measurableSet_stageStepDomain_uncurry hL 𝔫 hm).preimage
+    (measurable_fst.prodMk ((MeasurableEquiv.piFinsetUnionSplit
+      (ℓ.stageChainIndex_succ_eq (Nat.le_add_right _ _) hm)
+      (ℓ.disjoint_stageKeptIndex_stageInIndex hm)).measurable.comp measurable_snd))).congr ?_
+  ext q
+  simp only [Set.mem_preimage, Set.mem_ofPred_eq, hX.stageStepSet_of_lt hL 𝔫 _ hm,
+    MeasurableEquiv.coe_piFinsetUnionSplit, Function.comp_apply]
+  exact Iff.rfl
 
 include hm in
 /-- **The domain of a stage on the variables of the chain is Borel.** -/
-theorem measurableSet_stageStepSet : MeasurableSet (hX.stageStepSet hL 𝔫 V₀ m) := by
-  rw [hX.stageStepSet_of_lt hL 𝔫 V₀ hm, ← MeasurableEquiv.coe_piFinsetUnionSplit]
-  exact (hX.measurableSet_stageStepDomain hL 𝔫 hm V₀).preimage (MeasurableEquiv.measurable _)
+theorem measurableSet_stageStepSet : MeasurableSet (hX.stageStepSet hL 𝔫 V₀ m) :=
+  MeasurableSet.of_setOf_mem_prod (s := fun V ↦ hX.stageStepSet hL 𝔫 V m)
+    (hX.measurableSet_stageStepSet_uncurry hL 𝔫 hm) V₀
 
 end Label.IsSmallOld
 
@@ -143,35 +179,68 @@ theorem IsStageNumbers.injOn_stageMap (hN : K.IsStageNumbers hr hG eMc c 𝔫 P 
 
 /-! ### A stage on the variables which it takes -/
 
-/-- **The map of a stage is Borel in the kept and the taken variables jointly**: on its domain it is
-`Ψ(W, g_j B)` at the data overwritten by the kept variables (`measurable_stageMap_comp`). -/
+/-- **The map of a stage is Borel in the data, the kept and the taken variables jointly**: on its
+domain it is `Ψ(W, g_j B)` at the data overwritten by the kept variables
+(`measurable_stageMap_comp`). -/
+theorem IsStageNumbers.measurable_stageStepMap_uncurry (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n)
+    (hc : K.IsStageConstant hr hG c) (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
+    (hm : P.oldOrder n + m < n) :
+    Measurable (uncurry fun V₀ ↦ uncurry (hX.stageStepMap hL 𝔫 hm V₀)) := by
+  classical
+  rw [show (uncurry fun V₀ ↦ uncurry (hX.stageStepMap hL 𝔫 hm V₀)) =
+      {q : Data G C.toScales ×
+        ℓ.stageStepSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + m) hm |
+          q.2 ∈ hX.stageStepDomain hL 𝔫 hm q.1}.piecewise
+        (fun q ↦ (hX.stageOutEquiv 𝔫 hm).symm
+          (hX.stageMap hL 𝔫 m hm (q.1.overwrite _ q.2.1) (stageInEquiv 𝔫 hm q.2.2)))
+        fun _ ↦ default from rfl]
+  refine Measurable.piecewise_of_restrict (hX.measurableSet_stageStepDomain_uncurry hL 𝔫 hm) ?_
+    measurable_const
+  exact (hX.stageOutEquiv 𝔫 hm).symm.measurable.comp (hN.measurable_stageMap_comp hc hX hL hm
+    ((Data.measurable_overwrite_uncurry _).comp
+      ((measurable_fst.prodMk (measurable_fst.comp measurable_snd)).comp measurable_subtype_coe))
+    ((stageInEquiv 𝔫 hm).measurable.comp
+      ((measurable_snd.comp measurable_snd).comp measurable_subtype_coe))
+    fun q ↦ q.2)
+
+/-- **The map of a stage is Borel in the kept and the taken variables jointly**
+(`measurable_stageStepMap_uncurry`). -/
 theorem IsStageNumbers.measurable_stageStepMap (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n)
     (hc : K.IsStageConstant hr hG c) (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
     (hm : P.oldOrder n + m < n) (V₀ : Data G C.toScales) :
-    Measurable (uncurry (hX.stageStepMap hL 𝔫 hm V₀)) := by
+    Measurable (uncurry (hX.stageStepMap hL 𝔫 hm V₀)) :=
+  (hN.measurable_stageStepMap_uncurry hc hX hL hm).of_uncurry_left
+
+/-- **The density of a stage is Borel in the data, the kept and the taken variables jointly**
+(`measurable_stageDensity_comp`). -/
+theorem IsStageNumbers.measurable_stageStepDensity_uncurry
+    (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n) (hc : K.IsStageConstant hr hG c)
+    (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (hm : P.oldOrder n + m < n) :
+    Measurable (uncurry fun V₀ ↦ uncurry (hX.stageStepDensity hL 𝔫 hm V₀)) := by
   classical
-  rw [stageStepMap, uncurry_curry]
-  refine Measurable.piecewise_of_restrict (hX.measurableSet_stageStepDomain hL 𝔫 hm V₀) ?_
+  rw [show (uncurry fun V₀ ↦ uncurry (hX.stageStepDensity hL 𝔫 hm V₀)) =
+      {q : Data G C.toScales ×
+        ℓ.stageStepSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + m) hm |
+          q.2 ∈ hX.stageStepDomain hL 𝔫 hm q.1}.piecewise
+        (fun q ↦ ENNReal.ofReal
+          (hX.stageDensity hL 𝔫 m hm (q.1.overwrite _ q.2.1) (stageInEquiv 𝔫 hm q.2.2)))
+        0 from rfl]
+  refine Measurable.piecewise_of_restrict (hX.measurableSet_stageStepDomain_uncurry hL 𝔫 hm) ?_
     measurable_const
-  exact (hX.stageOutEquiv 𝔫 hm).symm.measurable.comp (hN.measurable_stageMap_comp hc hX hL hm
-    ((V₀.measurable_overwrite _).comp (measurable_fst.comp measurable_subtype_coe))
-    ((stageInEquiv 𝔫 hm).measurable.comp (measurable_snd.comp measurable_subtype_coe))
+  exact ENNReal.measurable_ofReal.comp (hN.measurable_stageDensity_comp hc hX hL hm
+    ((Data.measurable_overwrite_uncurry _).comp
+      ((measurable_fst.prodMk (measurable_fst.comp measurable_snd)).comp measurable_subtype_coe))
+    ((stageInEquiv 𝔫 hm).measurable.comp
+      ((measurable_snd.comp measurable_snd).comp measurable_subtype_coe))
     fun q ↦ q.2)
 
 /-- **The density of a stage is Borel in the kept and the taken variables jointly**
-(`measurable_stageDensity_comp`). -/
+(`measurable_stageStepDensity_uncurry`). -/
 theorem IsStageNumbers.measurable_stageStepDensity (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n)
     (hc : K.IsStageConstant hr hG c) (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
     (hm : P.oldOrder n + m < n) (V₀ : Data G C.toScales) :
-    Measurable (uncurry (hX.stageStepDensity hL 𝔫 hm V₀)) := by
-  classical
-  rw [stageStepDensity, uncurry_curry]
-  refine Measurable.piecewise_of_restrict (hX.measurableSet_stageStepDomain hL 𝔫 hm V₀) ?_
-    measurable_const
-  exact ENNReal.measurable_ofReal.comp (hN.measurable_stageDensity_comp hc hX hL hm
-    ((V₀.measurable_overwrite _).comp (measurable_fst.comp measurable_subtype_coe))
-    ((stageInEquiv 𝔫 hm).measurable.comp (measurable_snd.comp measurable_subtype_coe))
-    fun q ↦ q.2)
+    Measurable (uncurry (hX.stageStepDensity hL 𝔫 hm V₀)) :=
+  (hN.measurable_stageStepDensity_uncurry hc hX hL hm).of_uncurry_left
 
 /-- **A stage is injective in the taken variables**, at every value `p` of the kept ones
 (`injOn_stageMap`). -/
@@ -218,21 +287,42 @@ theorem IsStageNumbers.isChangeOfVariables_stageStepMap (hN : K.IsStageNumbers h
 
 /-! ### A stage on the variables of the chain -/
 
+/-- **A stage on the variables of the chain is Borel in the data and the variables jointly.** -/
+theorem IsStageNumbers.measurable_stageStep_uncurry (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n)
+    (hc : K.IsStageConstant hr hG c) (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
+    (hm : P.oldOrder n + m < n) :
+    Measurable (uncurry fun V₀ ↦ hX.stageStep hL 𝔫 V₀ m) := by
+  simp only [hX.stageStep_of_lt hL 𝔫 _ hm]
+  exact measurable_piFinsetUnionSkew_uncurry (hN.measurable_stageStepMap_uncurry hc hX hL hm)
+
 /-- **A stage on the variables of the chain is Borel.** -/
 theorem IsStageNumbers.measurable_stageStep (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n)
     (hc : K.IsStageConstant hr hG c) (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
     (hm : P.oldOrder n + m < n) (V₀ : Data G C.toScales) :
-    Measurable (hX.stageStep hL 𝔫 V₀ m) := by
-  rw [hX.stageStep_of_lt hL 𝔫 V₀ hm]
-  exact measurable_piFinsetUnionSkew (hN.measurable_stageStepMap hc hX hL hm V₀)
+    Measurable (hX.stageStep hL 𝔫 V₀ m) :=
+  (hN.measurable_stageStep_uncurry hc hX hL hm).of_uncurry_left
+
+/-- **The density of a stage on the variables of the chain is Borel in the data and the variables
+jointly.** -/
+theorem IsStageNumbers.measurable_stageStepWeight_uncurry
+    (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n) (hc : K.IsStageConstant hr hG c)
+    (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) (hm : P.oldOrder n + m < n) :
+    Measurable (uncurry fun V₀ ↦ hX.stageStepWeight hL 𝔫 V₀ m) := by
+  have h := (hN.measurable_stageStepDensity_uncurry hc hX hL hm).comp
+    (measurable_fst.prodMk ((MeasurableEquiv.piFinsetUnionSplit
+      (ℓ.stageChainIndex_succ_eq (Nat.le_add_right _ _) hm)
+      (ℓ.disjoint_stageKeptIndex_stageInIndex hm)).measurable.comp measurable_snd))
+  convert h using 1
+  ext q
+  simp only [uncurry, hX.stageStepWeight_of_lt hL 𝔫 _ hm, Function.comp_apply,
+    MeasurableEquiv.coe_piFinsetUnionSplit]
 
 /-- **The density of a stage on the variables of the chain is Borel.** -/
 theorem IsStageNumbers.measurable_stageStepWeight (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n)
     (hc : K.IsStageConstant hr hG c) (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
     (hm : P.oldOrder n + m < n) (V₀ : Data G C.toScales) :
-    Measurable (hX.stageStepWeight hL 𝔫 V₀ m) := by
-  rw [hX.stageStepWeight_of_lt hL 𝔫 V₀ hm, ← MeasurableEquiv.coe_piFinsetUnionSplit]
-  exact (hN.measurable_stageStepDensity hc hX hL hm V₀).comp (MeasurableEquiv.measurable _)
+    Measurable (hX.stageStepWeight hL 𝔫 V₀ m) :=
+  (hN.measurable_stageStepWeight_uncurry hc hX hL hm).of_uncurry_left
 
 /-- **A stage on the variables of the chain is injective on its domain.** -/
 theorem IsStageNumbers.injOn_stageStep (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n)
@@ -268,12 +358,12 @@ theorem IsStageNumbers.isChangeOfVariables_stageStep (hN : K.IsStageNumbers hr h
 /-- **The composite of the stages carries the measure of the variables of the integral of the
 component with the product of the densities of the stages to the product Haar measure of the old
 fields** (Core, `thm:r-operation`(v), `lem:stage-coordinates`(iii) at the stages `h, …, n - 1`):
-on the domain of the chain (`chainDomain`), with the density
-`∏_{h ≤ j < n} g_j^{𝖽 #D*_j} 𝒥_j`, to the product of the Haar measures of the fields of the level
-`h` on the image.  The stage `j` reads the fixed fields from `V₀` overwritten by the variables of
-the chain which it keeps.  With `V₀` the data of the label, the stage `j` reads the values of
-`def:successive-sequences`(ii); that identification, and that of the levels `n`, `h` with the
-variables of the integral and the old fields, is a step of
+on the domain of the chain (`stageChainDomain`), with the density
+`∏_{h ≤ j < n} g_j^{𝖽 #D*_j} 𝒥_j` (`stageChainWeight`), to the product of the Haar measures of
+the fields of the level `h` on the image.  The stage `j` reads the fixed fields from `V₀`
+overwritten by the variables of the chain which it keeps.  With `V₀` the data of the label, the
+stage `j` reads the values of `def:successive-sequences`(ii); that identification, and that of the
+levels `n`, `h` with the variables of the integral and the old fields, is a step of
 `ParameterConstants.TubeSetting.exists_isConstruction_rOperationData_historyDensity`.
 
 The stages are changes of variables (`isChangeOfVariables_stageStep`), injective on their domains
@@ -284,17 +374,11 @@ theorem IsStageNumbers.isChangeOfVariables_stageChain (hN : K.IsStageNumbers hr 
     (V₀ : Data G C.toScales) :
     IsChangeOfVariables (hX.stageChain hL 𝔫 V₀ 0)
       ((ℓ.stageChainMeasure P.toOperationParams X 𝔫.cubeTest.hG
-        (P.oldOrder n + (n - P.oldOrder n))).restrict
-          (chainDomain (X := fun m ↦
-            ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + m))
-            (hX.stageChain hL 𝔫 V₀) (hX.stageStepSet hL 𝔫 V₀) 0))
-      (fun x ↦ ∏ k ∈ range (n - P.oldOrder n),
-        hX.stageStepWeight hL 𝔫 V₀ k (hX.stageChain hL 𝔫 V₀ (k + 1) x))
+        (P.oldOrder n + (n - P.oldOrder n))).restrict (hX.stageChainDomain hL 𝔫 V₀))
+      (hX.stageChainWeight hL 𝔫 V₀)
       ((ℓ.stageChainMeasure P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + 0)).restrict
-        (hX.stageChain hL 𝔫 V₀ 0 ''
-          chainDomain (X := fun m ↦
-            ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + m))
-            (hX.stageChain hL 𝔫 V₀) (hX.stageStepSet hL 𝔫 V₀) 0)) := by
+        (hX.stageChain hL 𝔫 V₀ 0 '' hX.stageChainDomain hL 𝔫 V₀)) := by
+  unfold stageChainWeight stageChainDomain
   rw [range_eq_Ico]
   exact isChangeOfVariables_chain_of_standardBorel
     (π := fun m ↦ ℓ.stageChainMeasure P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + m))
@@ -304,6 +388,64 @@ theorem IsStageNumbers.isChangeOfVariables_stageChain (hN : K.IsStageNumbers hr 
     (fun _ hm ↦ hX.measurableSet_stageStepSet hL 𝔫 (by omega) V₀)
     (fun _ hm ↦ hN.isChangeOfVariables_stageStep hc hX hL (by omega) V₀)
     (fun _ hm ↦ hN.injOn_stageStep hc hX hL (by omega) V₀) (Nat.zero_le _)
+
+/-! ### The composite of the stages along the data -/
+
+/-- **The composite of the stages is Borel in the data and the variables jointly.** -/
+theorem IsStageNumbers.measurable_stageChain_uncurry (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n)
+    (hc : K.IsStageConstant hr hG c) (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
+    (hm : m ≤ n - P.oldOrder n) :
+    Measurable (uncurry fun V₀ ↦ hX.stageChain hL 𝔫 V₀ m) :=
+  measurable_chain_uncurry
+    (X := fun m ↦ ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + m))
+    (hX.stageChain_self hL 𝔫) (fun V₀ _ hk ↦ hX.stageChain_of_lt hL 𝔫 V₀ hk)
+    (fun _ hk ↦ hN.measurable_stageStep_uncurry hc hX hL (by omega)) hm
+
+/-- **The domains of the composite of the stages are Borel in the data and the variables
+jointly.** -/
+theorem IsStageNumbers.measurableSet_stageChainDomain_uncurry
+    (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n) (hc : K.IsStageConstant hr hG c)
+    (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) :
+    MeasurableSet {q : Data G C.toScales ×
+        ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + (n - P.oldOrder n)) |
+      q.2 ∈ hX.stageChainDomain hL 𝔫 q.1} :=
+  measurableSet_chainDomain_uncurry
+    (X := fun m ↦ ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + m))
+    (hX.stageChain_self hL 𝔫) (fun V₀ _ hk ↦ hX.stageChain_of_lt hL 𝔫 V₀ hk)
+    (fun _ hk ↦ hN.measurable_stageStep_uncurry hc hX hL (by omega))
+    (fun _ hk ↦ hX.measurableSet_stageStepSet_uncurry hL 𝔫 (by omega)) 0
+
+/-- **The images of the domains of the composite of the stages are Borel in the data and the old
+fields jointly** (Lusin–Souslin): the composite is injective on its domain at every data. -/
+theorem IsStageNumbers.measurableSet_stageChainImage_uncurry
+    (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n) (hc : K.IsStageConstant hr hG c)
+    (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) :
+    MeasurableSet {q : Data G C.toScales ×
+        ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + 0) |
+      q.2 ∈ hX.stageChain hL 𝔫 q.1 0 '' hX.stageChainDomain hL 𝔫 q.1} :=
+  have : MeasurableSpace.CountablySeparated (Data G C.toScales ×
+      ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + 0)) :=
+    MeasurableSpace.countablySeparated_of_separatesPoints
+  measurableSet_image_chainDomain_uncurry
+    (X := fun m ↦ ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + m))
+    (hX.stageChain_self hL 𝔫) (fun V₀ _ hk ↦ hX.stageChain_of_lt hL 𝔫 V₀ hk)
+    (fun _ hk ↦ hN.measurable_stageStep_uncurry hc hX hL (by omega))
+    (fun _ hk ↦ hX.measurableSet_stageStepSet_uncurry hL 𝔫 (by omega))
+    (fun V₀ _ hk ↦ hN.injOn_stageStep hc hX hL (by omega) V₀) (Nat.zero_le _)
+
+/-- **The density of the composite of the stages is Borel in the data and the variables
+jointly.** -/
+theorem IsStageNumbers.measurable_stageChainWeight_uncurry
+    (hN : K.IsStageNumbers hr hG eMc c 𝔫 P n) (hc : K.IsStageConstant hr hG c)
+    (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L) :
+    Measurable (uncurry fun V₀ ↦ hX.stageChainWeight hL 𝔫 V₀) := by
+  have h := Finset.measurable_prod (range (n - P.oldOrder n)) fun k hk ↦
+    (hN.measurable_stageStepWeight_uncurry hc hX hL (m := k) (by simp at hk; omega)).comp
+      (measurable_fst.prodMk (hN.measurable_stageChain_uncurry hc hX hL (m := k + 1)
+        (by simp at hk; omega)))
+  convert h using 1
+  ext q
+  simp only [uncurry, stageChainWeight, Function.comp_apply]
 
 end MinimiserConstants
 

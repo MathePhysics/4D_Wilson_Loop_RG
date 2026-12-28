@@ -53,8 +53,13 @@ The maps of the chains (`Function.chainComp`, `Function.chainDomain`) and of the
   finitely many variables, measurable in the others, which are its parameter;
   `isChangeOfVariables_piFinsetUnionSkew_of_standardBorel`: with the image measurable by
   Lusin–Souslin.
-* `measurable_chain`, `measurableSet_chainDomain`, `measurable_piFinsetUnionSkew`,
-  `MeasureTheory.measurePreserving_piFinsetUnionSplit`: measurability.
+* `measurable_chain_uncurry`, `measurableSet_chainDomain_uncurry`,
+  `measurable_piFinsetUnionSkew_uncurry`: measurability of measurable families of chains and steps,
+  in the parameter and the point jointly; `measurableSet_image_chainDomain_uncurry`: the images of
+  the domains of a family of injective chains are Borel jointly (Lusin–Souslin).
+  `measurable_chain`, `measurableSet_chainDomain`, `measurable_piFinsetUnionSkew`: their cases
+  without a parameter; `MeasureTheory.measurePreserving_piFinsetUnionSplit`.
+* `MeasurableSet.of_setOf_mem_prod`: the members of a Borel family of sets are Borel.
 * `MeasurableSet.image_prodMk_of_injOn`: the image of a Borel set under `(p, x) ↦ (p, ψ p x)` with
   injective `ψ p` is Borel (Lusin–Souslin), the measurability which
   `isChangeOfVariables_piFinsetUnionSkew` asks for.
@@ -182,6 +187,12 @@ theorem Measurable.piecewise_of_restrict {α β : Type*} [MeasurableSpace α] [M
   measurable_of_restrict_of_restrict_compl hD (by rwa [Set.domRestrict_piecewise])
     (by rw [Set.domRestrict_piecewise_compl]; exact hg.comp measurable_subtype_coe)
 
+/-- **The members of a Borel family of sets are Borel**: if the pairs `(p, x)` with `x ∈ s p` form
+a Borel set, each `s p` is Borel (`measurable_prodMk_left`). -/
+theorem MeasurableSet.of_setOf_mem_prod {α γ : Type*} [MeasurableSpace α] [MeasurableSpace γ]
+    {s : α → Set γ} (h : MeasurableSet {q : α × γ | q.2 ∈ s q.1}) (p : α) : MeasurableSet (s p) :=
+  measurable_prodMk_left h
+
 /-- **The graph map of a family of injective maps has Borel images** (Lusin–Souslin): if
 `(p, x) ↦ ψ p x` is Borel and each `ψ p` is injective on the section of a Borel set `D` at `p`, then
 the image of `D` under `(p, x) ↦ (p, ψ p x)` is Borel, for a standard Borel source. -/
@@ -207,20 +218,72 @@ variable {X : ℕ → Type*} [∀ m, MeasurableSpace (X m)] {N : ℕ} {π : ∀ 
   {f : ∀ m, X (m + 1) → X m} {d : ∀ m, X (m + 1) → ℝ≥0∞} {D : ∀ m, Set (X (m + 1))}
   {Φ : ∀ m, X N → X m}
 
-/-- The composites of a chain of measurable maps are measurable. -/
-theorem measurable_chain (hΦN : Φ N = id) (hΦ : ∀ m < N, Φ m = f m ∘ Φ (m + 1))
-    (hf : ∀ m < N, Measurable (f m)) {m : ℕ} (hm : m ≤ N) : Measurable (Φ m) := by
-  induction hm using Nat.decreasingInduction with
-  | self => rw [hΦN]; exact measurable_id
-  | of_succ m hmN ih => rw [hΦ m hmN]; exact (hf m hmN).comp ih
+section Family
 
-/-- **The domain of a chain is Borel.** -/
+variable {γ : Type*} [MeasurableSpace γ] {F : γ → ∀ m, X (m + 1) → X m}
+  {E : γ → ∀ m, Set (X (m + 1))} {Ψ : γ → ∀ m, X N → X m}
+
+/-- **The composites of a measurable family of chains are measurable** in the parameter and the
+point jointly. -/
+theorem measurable_chain_uncurry (hΨN : ∀ p, Ψ p N = id)
+    (hΨ : ∀ p, ∀ m < N, Ψ p m = F p m ∘ Ψ p (m + 1))
+    (hF : ∀ m < N, Measurable (uncurry fun p ↦ F p m)) {m : ℕ} (hm : m ≤ N) :
+    Measurable (uncurry fun p ↦ Ψ p m) := by
+  induction hm using Nat.decreasingInduction with
+  | self =>
+    rw [show (uncurry fun p ↦ Ψ p N) = Prod.snd from funext fun ⟨p, x⟩ ↦ by simp [hΨN]]
+    exact measurable_snd
+  | of_succ m hmN ih =>
+    rw [show (uncurry fun p ↦ Ψ p m) =
+        fun q ↦ uncurry (fun p ↦ F p m) (q.1, uncurry (fun p ↦ Ψ p (m + 1)) q) from
+      funext fun ⟨p, x⟩ ↦ by simp [hΨ p m hmN]]
+    exact (hF m hmN).comp (measurable_fst.prodMk ih)
+
+/-- **The domains of a measurable family of chains are Borel** in the parameter and the point
+jointly, if those of the steps are. -/
+theorem measurableSet_chainDomain_uncurry (hΨN : ∀ p, Ψ p N = id)
+    (hΨ : ∀ p, ∀ m < N, Ψ p m = F p m ∘ Ψ p (m + 1))
+    (hF : ∀ m < N, Measurable (uncurry fun p ↦ F p m))
+    (hE : ∀ m < N, MeasurableSet {q : γ × X (m + 1) | q.2 ∈ E q.1 m}) (m : ℕ) :
+    MeasurableSet {q : γ × X N | q.2 ∈ chainDomain (Ψ q.1) (E q.1) m} := by
+  rw [show {q : γ × X N | q.2 ∈ chainDomain (Ψ q.1) (E q.1) m} =
+      ⋂ k ∈ Finset.Ico m N, (fun q ↦ (q.1, Ψ q.1 (k + 1) q.2)) ⁻¹' {q | q.2 ∈ E q.1 k} by
+    ext q; simp [mem_chainDomain]]
+  exact Finset.measurableSet_biInter _ fun k hk ↦ (hE k (Finset.mem_Ico.1 hk).2).preimage
+    (measurable_fst.prodMk (measurable_chain_uncurry hΨN hΨ hF (Finset.mem_Ico.1 hk).2))
+
+/-- **The images of the domains of a measurable family of injective chains are Borel** in the
+parameter and the point jointly (Lusin–Souslin, `MeasurableSet.image_prodMk_of_injOn`), for a
+standard Borel source. -/
+theorem measurableSet_image_chainDomain_uncurry [StandardBorelSpace (γ × X N)] {m : ℕ}
+    [MeasurableSpace.CountablySeparated (γ × X m)] (hΨN : ∀ p, Ψ p N = id)
+    (hΨ : ∀ p, ∀ m < N, Ψ p m = F p m ∘ Ψ p (m + 1))
+    (hF : ∀ m < N, Measurable (uncurry fun p ↦ F p m))
+    (hE : ∀ m < N, MeasurableSet {q : γ × X (m + 1) | q.2 ∈ E q.1 m})
+    (hinj : ∀ p, ∀ m < N, InjOn (F p m) (E p m)) (hm : m ≤ N) :
+    MeasurableSet {q : γ × X m | q.2 ∈ Ψ q.1 m '' chainDomain (Ψ q.1) (E q.1) m} := by
+  have h := (measurableSet_chainDomain_uncurry hΨN hΨ hF hE m).image_prodMk_of_injOn
+    (measurable_chain_uncurry hΨN hΨ hF hm) fun p ↦ injOn_chain (hΨN p) (hΨ p) (hinj p) hm
+  convert h using 1
+  ext ⟨p, y⟩
+  simp only [mem_ofPred_eq, mem_image, Prod.mk.injEq, Prod.exists]
+  exact ⟨fun ⟨x, hx, hy⟩ ↦ ⟨p, x, hx, rfl, hy⟩, fun ⟨_, x, hx, rfl, hy⟩ ↦ ⟨x, hx, hy⟩⟩
+
+end Family
+
+/-- The composites of a chain of measurable maps are measurable (`measurable_chain_uncurry`). -/
+theorem measurable_chain (hΦN : Φ N = id) (hΦ : ∀ m < N, Φ m = f m ∘ Φ (m + 1))
+    (hf : ∀ m < N, Measurable (f m)) {m : ℕ} (hm : m ≤ N) : Measurable (Φ m) :=
+  (measurable_chain_uncurry (Ψ := fun _ : Unit ↦ Φ) (F := fun _ ↦ f) (fun _ ↦ hΦN) (fun _ ↦ hΦ)
+    (fun m hm ↦ (hf m hm).comp measurable_snd) hm).comp (measurable_prodMk_left (x := ()))
+
+/-- **The domain of a chain is Borel** (`measurableSet_chainDomain_uncurry`). -/
 theorem measurableSet_chainDomain (hΦN : Φ N = id) (hΦ : ∀ m < N, Φ m = f m ∘ Φ (m + 1))
     (hf : ∀ m < N, Measurable (f m)) (hD : ∀ m < N, MeasurableSet (D m)) (m : ℕ) :
-    MeasurableSet (chainDomain Φ D m) := by
-  simp only [chainDomain, ofPred_forall]
-  exact Finset.measurableSet_biInter _ fun k hk ↦
-    measurable_chain hΦN hΦ hf (Finset.mem_Ico.1 hk).2 (hD k (Finset.mem_Ico.1 hk).2)
+    MeasurableSet (chainDomain Φ D m) :=
+  (measurableSet_chainDomain_uncurry (Ψ := fun _ : Unit ↦ Φ) (F := fun _ ↦ f) (E := fun _ ↦ D)
+    (fun _ ↦ hΦN) (fun _ ↦ hΦ) (fun m hm ↦ (hf m hm).comp measurable_snd)
+    (fun m hm ↦ (hD m hm).preimage measurable_snd) m).preimage (measurable_prodMk_left (x := ()))
 
 namespace MeasureTheory.Measure
 
@@ -339,10 +402,21 @@ theorem MeasureTheory.measurePreserving_piFinsetUnionSplit (ν : ∀ i, Measure 
 variable {hA : A = P ∪ I} {hA' : A' = P ∪ O} {hPI : Disjoint P I} {hPO : Disjoint P O}
   {ψ : ((i : ↥P) → α i) → ((i : ↥I) → α i) → (i : ↥O) → α i}
 
+/-- **A measurable family of steps on finitely many variables is measurable** in the parameter and
+the variables jointly. -/
+theorem measurable_piFinsetUnionSkew_uncurry {γ : Type*} [MeasurableSpace γ]
+    {Ψ : γ → ((i : ↥P) → α i) → ((i : ↥I) → α i) → (i : ↥O) → α i}
+    (hΨ : Measurable (uncurry fun p ↦ uncurry (Ψ p))) :
+    Measurable (uncurry fun p ↦ piFinsetUnionSkew hA hA' hPI hPO (Ψ p)) :=
+  have he := (MeasurableEquiv.piFinsetUnionSplit hA hPI).measurable.comp measurable_snd
+  (MeasurableEquiv.piFinsetUnionSplit hA' hPO).symm.measurable.comp
+    ((measurable_fst.comp he).prodMk (hΨ.comp (measurable_fst.prodMk he)))
+
+/-- **A step on finitely many variables is measurable** (`measurable_piFinsetUnionSkew_uncurry`). -/
 theorem measurable_piFinsetUnionSkew (hψ : Measurable (uncurry ψ)) :
     Measurable (piFinsetUnionSkew hA hA' hPI hPO ψ) :=
-  (MeasurableEquiv.piFinsetUnionSplit hA' hPO).symm.measurable.comp
-    ((measurable_fst.prodMk hψ).comp (MeasurableEquiv.piFinsetUnionSplit hA hPI).measurable)
+  (measurable_piFinsetUnionSkew_uncurry (Ψ := fun _ : Unit ↦ ψ) (hψ.comp measurable_snd)).comp
+    (measurable_prodMk_left (x := ()))
 
 namespace MeasureTheory.Measure
 

@@ -31,7 +31,8 @@ measure of the old fields (`thm:r-operation`(v), `lem:stage-coordinates`(iii)) i
 * `CoreLean.WilsonLoop.Label.IsSmallOld.stageStep`: the stage `h + m` as a map from the variables of
   the level `h + m + 1` to those of the level `h + m`; `stageStepDomain` and `stageStepDensity`:
   its domain and its density.
-* `CoreLean.WilsonLoop.Label.IsSmallOld.stageChain`: the composite of the stages.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.stageChain`: the composite of the stages;
+  `stageChainDomain` and `stageChainWeight`: its domain and its density.
 
 ## Main statements
 
@@ -144,17 +145,28 @@ theorem eqOn_toBond_overwrite {V₀ V₀' : Data G S} {A : Finset (S.Bond ⊕ S.
   · rw [toBond_overwrite_of_notMem _ _ hA, toBond_overwrite_of_notMem _ _ hA]
     exact h ⟨hb, hA⟩
 
-/-- **Data overwritten by variables are Borel in the variables.** -/
-theorem measurable_overwrite (V₀ : Data G S) (A : Finset (S.Bond ⊕ S.Bond)) :
-    Measurable (V₀.overwrite (hG := hG) A) := by
+/-- **Data overwritten by variables are Borel in the data and the variables jointly.** -/
+theorem measurable_overwrite_uncurry (A : Finset (S.Bond ⊕ S.Bond)) :
+    Measurable (uncurry fun V₀ : Data G S ↦ V₀.overwrite (hG := hG) A) := by
   refine measurable_pi_iff.2 fun i ↦ measurable_pi_iff.2 fun μ ↦ measurable_pi_iff.2 fun y ↦ ?_
   by_cases h : .inl ⟨i, μ, y⟩ ∈ A
-  · rw [show (fun x ↦ V₀.overwrite A x i μ y) = fun x ↦ (x ⟨_, h⟩ : G.carrier) from
-      funext fun x ↦ V₀.toBond_overwrite_of_mem x h]
-    exact measurable_pi_apply _
-  · rw [show (fun x ↦ V₀.overwrite A x i μ y) = fun _ ↦ V₀.toBond ⟨i, μ, y⟩ from
-      funext fun x ↦ V₀.toBond_overwrite_of_notMem x h]
-    exact measurable_const
+  · rw [show (fun q ↦ uncurry (fun V₀ : Data G S ↦ V₀.overwrite (hG := hG) A) q i μ y) =
+        fun q ↦ (q.2 ⟨_, h⟩ : G.carrier) from funext fun q ↦ q.1.toBond_overwrite_of_mem q.2 h]
+    exact (measurable_pi_apply _).comp measurable_snd
+  · rw [show (fun q ↦ uncurry (fun V₀ : Data G S ↦ V₀.overwrite (hG := hG) A) q i μ y) =
+        fun q ↦ q.1 i μ y from funext fun q ↦ q.1.toBond_overwrite_of_notMem q.2 h]
+    exact ((measurable_fst.eval (a := i)).eval (a := μ)).eval (a := y)
+
+/-- **Data overwritten by variables are Borel in the variables**
+(`measurable_overwrite_uncurry`). -/
+theorem measurable_overwrite (V₀ : Data G S) (A : Finset (S.Bond ⊕ S.Bond)) :
+    Measurable (V₀.overwrite (hG := hG) A) :=
+  (measurable_overwrite_uncurry A).comp (measurable_prodMk_left (x := V₀))
+
+/-- **The data are countably separated**, as a countable product of standard Borel spaces.  Instance
+search finds it only slowly through the products with the data. -/
+instance : MeasurableSpace.CountablySeparated (Data G S) :=
+  MeasurableSpace.countablySeparated_of_separatesPoints
 
 end Data
 
@@ -168,6 +180,12 @@ variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n) (P : OperationParams)
 /-- **The variables of the chain of the stages at the level `s`** (`stageChainIndex`). -/
 abbrev stageChainSpace (s : ℕ) : Type :=
   (i : ℓ.stageChainIndex P X s) → FieldOrCoord G hG C.toScales.Bond i.1
+
+/-- **The variables of the stage `j`**: those which it keeps (`stageKeptIndex`), which it reads as
+fixed fields, and those which it takes (`stageInIndex`), its averages and coordinates. -/
+abbrev stageStepSpace (j : ℕ) (hj : j < n) : Type :=
+  ((i : ℓ.stageKeptIndex P X j hj) → FieldOrCoord G hG C.toScales.Bond i.1) ×
+    ((i : ℓ.stageInIndex P X j hj) → FieldOrCoord G hG C.toScales.Bond i.1)
 
 /-- **The measure of the variables of the chain at a level**: the product of the Haar measures of
 the gauge fields and of the Lebesgue measures of the coordinates. -/
@@ -321,6 +339,21 @@ def stageChain :
       ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + m) :=
   chainComp (X := fun m ↦ ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + m))
     (hX.stageStep hL 𝔫 V₀) (n - P.oldOrder n)
+
+/-- **The domain of the composite of the stages**: the variables of the integral of the component
+whose images pass through the domains of all the stages (`Function.chainDomain`). -/
+def stageChainDomain :
+    Set (ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG
+      (P.oldOrder n + (n - P.oldOrder n))) :=
+  chainDomain (X := fun m ↦ ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG
+    (P.oldOrder n + m)) (hX.stageChain hL 𝔫 V₀) (hX.stageStepSet hL 𝔫 V₀) 0
+
+/-- **The density of the composite of the stages** (Core, `eq:stage-jacobian` at the stages
+`h, …, n - 1`): the product of the densities of the stages along the chain. -/
+def stageChainWeight
+    (x : ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG
+      (P.oldOrder n + (n - P.oldOrder n))) : ℝ≥0∞ :=
+  ∏ k ∈ range (n - P.oldOrder n), hX.stageStepWeight hL 𝔫 V₀ k (hX.stageChain hL 𝔫 V₀ (k + 1) x)
 
 /-- Before the last stage, the step `m` of the chain changes the variables which the stage
 `h + m` takes and keeps the others (`piFinsetUnionSkew`). -/
