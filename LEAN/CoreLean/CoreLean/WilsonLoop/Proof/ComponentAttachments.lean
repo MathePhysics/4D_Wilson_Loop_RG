@@ -483,8 +483,10 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.AreBodyConfigsReal.areBodyLinksReal
   have _ := @Label.AreSmallOld.IsWilsonPartCentreAt.areBodyCentresRegular
   have _ := @HasSupportMovedMinimiser.exists_fullCentre_and_defined
-  -- the bound of the forms at the outer bonds of the links of the body, which lie off `X^{∼1}`
-  have _ := @Label.AreSmallOld.spacing_mul_norm_le_of_unitDecaysFrom
+  -- the bound of the forms at the outer bonds of the links of the body, which lie off `X^{∼1}`, for
+  -- the fields of the chain at a real pair (lem:kept-anchors(i)), and the case of the trivial pair
+  have _ := @Label.AreSmallOld.AreRealBodyFields.spacing_mul_norm_le
+  have _ := @Label.AreSmallOld.areRealBodyFields_one
   -- the condition of the chain on the full configuration, from the Wilson part and at the new
   -- background
   have _ := @Label.AreSmallOld.IsWilsonTailAt.isRegularMinimiser_full

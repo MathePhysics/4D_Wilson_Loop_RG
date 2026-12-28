@@ -18,8 +18,7 @@ outside the old region, as in the Core.
 
 * `Label.AreSmallOld.IsWilsonTailAt.plaqDev_le_of_enlargeSites_subset_bodyDomain`: the
   plaquettes of `c₁` on the body outside `X`, in the unit `a_n`.
-* `CoreLean.WilsonLoop.MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_hasWilsonTailAt`: the
-  bound.
+* `MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_hasWilsonTailAt`: the bound.
 
 ## References
 
@@ -87,9 +86,10 @@ bound `h` of the forms off `X^{∼1}`; for the fields of the chain `h` is a mult
 `e^{-½δ₅MR_n}` (`Label.AreSmallOld.spacing_mul_norm_le_of_unitDecaysFrom`).
 
 The constants come in the order of `exists_norm_wilsonBodyOuter_le_of_areBodyLinksReal`. -/
-theorem MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_hasWilsonTailAt {r : ℝ} {L : ℕ}
-    (hr : G.IsLogRadius r) (hG : G.LieInput) (K : MinimiserConstants G r L) :
-    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∃ c : ℝ, 0 < c ∧ ∃ K₁ : ℝ, 1 ≤ K₁ ∧
+theorem MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_hasWilsonTailAt {r : ℝ}
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ c : ℝ, 0 < c ∧ ∃ K₁ : ℝ, 1 ≤ K₁ ∧ ∀ K : MinimiserConstants G r L,
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
     ∀ (Q : LocalisedBackgroundConstants) {cA : ℝ}, 0 < cA →
     ∃ A : ℝ, 0 ≤ A ∧ ∃ Ko : ℝ, 1 ≤ Ko ∧ ∃ c₀ : ℝ, 0 < c₀ ∧
     ∀ {C : CubeSystem} (𝔫 : StageNumbers C G) {eMc : ℕ} {Kd : BackgroundFieldNumbers},
@@ -121,9 +121,11 @@ theorem MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_hasWilsonTailAt {r 
           (P.aStar ^ 2 * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) +
             P.aStar * (Ko * (K₁ * h + a * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)))))) +
         3 * β * (∑ _x ∈ Y, (C.spacing 0 / C.spacing n) ^ 4) * t ^ 2 := by
-  obtain ⟨Cs, hCs, cs, hcs, c, hc, K₁, hK₁, H⟩ :=
-    K.exists_norm_wilsonBodyOuter_le_of_areBodyLinksReal hr hG
-  refine ⟨Cs, hCs, cs, hcs, c, hc, K₁, hK₁, fun Q cA hcA ↦ ?_⟩
+  obtain ⟨c, hc, K₁, hK₁, H⟩ :=
+    MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_areBodyLinksReal (N := N) hr hG L
+  refine ⟨c, hc, K₁, hK₁, fun K ↦ ?_⟩
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ := H K
+  refine ⟨Cs, hCs, cs, hcs, fun Q cA hcA ↦ ?_⟩
   obtain ⟨A, hA, Ko, hKo, c₀, hc₀, H⟩ := H Q hcA
   refine ⟨A, hA, Ko, hKo, c₀, hc₀, ?_⟩
   intro C 𝔫 eMc Kd hS hMc hmin hav n P a α h hnum hnum₂ hac haa hα hαa hh hhc ℓ 𝒳 h𝒳 g β φ hsep

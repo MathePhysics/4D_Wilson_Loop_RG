@@ -30,6 +30,8 @@ plaquettes (`DomainSeq.IsRealMinimiser`), as `prop:first-configuration` and
 
 * `CoreLean.WilsonLoop.Label.AreSmallOld.AreBodyCentresRegular`, `AreBodyLinksReal`: the hypotheses
   on the centres and on the links.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.HasRealBodyLinks`: they hold at a pair, for every bound of
+  the forms.
 
 ## Main statements
 
@@ -235,6 +237,38 @@ structure AreBodyLinksReal (F F₃ F₂ : GField G C.size) (α h : ℝ) : Prop
   /-- The form of the third link. -/
   form₁ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
     H₁ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₁ b.1 b.2‖ ≤ h
+
+/-- **The centres and the links of the body at a real pair** (Core, `lem:component-hypotheses`(ii),
+`prop:lumped-real`), at the gauge field `F` of the pair and at the forms `𝐇₁`, `𝐇₂`, `𝐇₃`: the
+centres are regular with polydiscs of the size `c`, and there are gauge fields `F₃` and `F₂` for the
+first two links, with which the links are real with the constant `α` for every bound `h` of the
+forms off `X^{∼1}`.  No bound of the forms is a part of this: it comes from their decay. -/
+structure HasRealBodyLinks (F : GField G C.size) (c α : ℝ) : Prop where
+  /-- The centres are regular. -/
+  centres : h𝒳.AreBodyCentresRegular hL 𝔫 X 𝒵 f c
+  /-- The links are real, for every bound of the forms. -/
+  exists_areBodyLinksReal : ∃ F₃ F₂ : GField G C.size, ∀ {h : ℝ},
+    (∀ b ∈ bondsIn (ℓ.bodyDomain X 2 \ ℓ.componentNbhd X 1), C.spacing n * ‖H₃ b.1 b.2‖ ≤ h) →
+    (∀ b ∈ bondsIn (ℓ.bodyDomain X 1 \ ℓ.componentNbhd X 1), C.spacing n * ‖H₂ b.1 b.2‖ ≤ h) →
+    (∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
+      H₁ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₁ b.1 b.2‖ ≤ h) →
+    h𝒳.AreBodyLinksReal hL 𝔫 R s X 𝒵 f H₁ H₂ H₃ F F₃ F₂ α h
+
+variable {h𝒳 hL 𝔫 R s X 𝒵 f H₁ H₂ H₃}
+
+/-- The centres are regular with polydiscs of a larger size. -/
+theorem AreBodyCentresRegular.mono {c c' : ℝ} (h : h𝒳.AreBodyCentresRegular hL 𝔫 X 𝒵 f c)
+    (hc : c ≤ c') : h𝒳.AreBodyCentresRegular hL 𝔫 X 𝒵 f c' :=
+  { h with small := h.small.mono hc }
+
+/-- The links are real with a larger bound of the plaquettes. -/
+theorem AreBodyLinksReal.mono {F F₃ F₂ : GField G C.size} {α α' h : ℝ}
+    (H : h𝒳.AreBodyLinksReal hL 𝔫 R s X 𝒵 f H₁ H₂ H₃ F F₃ F₂ α h) (hα : α ≤ α') :
+    h𝒳.AreBodyLinksReal hL 𝔫 R s X 𝒵 f H₁ H₂ H₃ F F₃ F₂ α' h :=
+  { H with
+    first := H.first.mono hα
+    second := H.second.mono hα
+    plaqDev_le := fun i hi p hp ↦ (H.plaqDev_le i hi p hp).trans (by gcongr) }
 
 end Data
 
@@ -463,13 +497,14 @@ theorem MinimiserConstants.exists_isRealBodyChain {r : ℝ} (hr : G.IsLogRadius 
 
 for forms with `a_n‖𝐇_i‖ ≤ h` off `X^{∼1}` and links with the constant `α`, `L²α ≤ a`.
 
-The order of the constants: `C_s`, `c_s`, and the number `c` of the polydiscs and `K₁`, which depend
-on `G`, `r_G`, `L` and the numbers `K` of `thm:minimiser` only; then, for the numbers `Q` and `c_A`
-of the comparisons, `A`, `K_o` and the threshold `c₀` of `a` and `K₁h`.  The cube system, the label
-and the fields come after them. -/
-theorem MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_areBodyLinksReal {r : ℝ} {L : ℕ}
-    (hr : G.IsLogRadius r) (hG : G.LieInput) (K : MinimiserConstants G r L) :
-    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∃ c : ℝ, 0 < c ∧ ∃ K₁ : ℝ, 1 ≤ K₁ ∧
+The order of the constants: the number `c` of the polydiscs and `K₁`, which depend on `G`, `r_G` and
+`L` only, so that the numbers `K` of `thm:minimiser` can be chosen with `a^v_0 ≤ c`; then `C_s`,
+`c_s`, from `K`; then, for the numbers `Q` and `c_A` of the comparisons, `A`, `K_o` and the
+threshold `c₀` of `a` and `K₁h`.  The cube system, the label and the fields come after them. -/
+theorem MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_areBodyLinksReal {r : ℝ}
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ c : ℝ, 0 < c ∧ ∃ K₁ : ℝ, 1 ≤ K₁ ∧ ∀ K : MinimiserConstants G r L,
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧
     ∀ (Q : LocalisedBackgroundConstants) {cA : ℝ}, 0 < cA →
     ∃ A : ℝ, 0 ≤ A ∧ ∃ Ko : ℝ, 1 ≤ Ko ∧ ∃ c₀ : ℝ, 0 < c₀ ∧
     ∀ {C : CubeSystem} (𝔫 : StageNumbers C G) {eMc : ℕ} {Kd : BackgroundFieldNumbers},
@@ -506,9 +541,10 @@ theorem MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_areBodyLinksReal {r
           (aStar ^ 2 * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) +
             aStar * (Ko * (K₁ * h + a * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)))))) +
         3 * β * (∑ _x ∈ Y, (C.spacing 0 / C.spacing n) ^ 4) * t₁ ^ 2 := by
-  obtain ⟨Cs, hCs, cs, hcs, H⟩ := K.exists_norm_wilsonBodyOuter_le_of_isRealBodyChain hr hG
   obtain ⟨c, K₁, hc, hK₁, Hchain⟩ := MinimiserConstants.exists_isRealBodyChain (N := N) hr hG L
-  refine ⟨Cs, hCs, cs, hcs, c, hc, K₁, hK₁, fun Q cA hcA ↦ ?_⟩
+  refine ⟨c, hc, K₁, hK₁, fun K ↦ ?_⟩
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ := K.exists_norm_wilsonBodyOuter_le_of_isRealBodyChain hr hG
+  refine ⟨Cs, hCs, cs, hcs, fun Q cA hcA ↦ ?_⟩
   obtain ⟨A, hA, Ko, hKo, d, hd, H⟩ := H Q hcA
   have hB₃ := K.B₃_nonneg
   refine ⟨A, hA, Ko, hKo, min d (min c (c / (2 * (L : ℝ) ^ 2 * K.B₃ + 1))), by positivity, ?_⟩
