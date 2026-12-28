@@ -4,6 +4,7 @@ public import CoreLean.HolderTelescope
 public import CoreLean.NearDataPsi
 public import CoreLean.WilsonLoop.Core.GaugeFieldValues
 public import CoreLean.WilsonLoop.Core.MovedPairConfig
+public import CoreLean.WilsonLoop.Core.ProductLipschitz
 public import CoreLean.WilsonLoop.Core.ReferenceField
 
 /-!
@@ -25,7 +26,8 @@ most `m` at the sites `p` between `x` and `z`:
 
 * `norm_transport_sub_le`, `mul_norm_transport_sub_le`: a field changes by at most
   `m (|z - x|₁ a₀ / a)` along a shortest path.
-* `unitNorm_movedForm_le`: `N(𝔷; x) ≤ 2 (N(𝐀; x) + N(A'; x))`.
+* `unitNorm_movedForm_le_of_le`: `N(𝔷; x) ≤ (1 + 64 s)(N(𝐀; x) + N(A'; x))` for norms at most
+  `s ≤ 1/8`; `unitNorm_movedForm_le` is the case of the norms at most `1/512`, with the constant 2.
 * `sq_mul_gradIncrement_movedForm_le`: the increments of the first differences of `𝔷` are at most 20
   times those of `𝐀` and `A'`, up to `7680 m² (|z - x|₁ a₀ / a)`.
 * `unitNorm_le_of_eq_expU`, `sq_mul_gradIncrement_le_of_eq_expU`: the norms of the form `A` of the
@@ -149,58 +151,65 @@ theorem mul_norm_transport_sub_le (hU : IsGField G U) (ha : 0 < a) {γ : List (B
 
 /-! ### The form of a product -/
 
-/-- **The norm of the form of a product** (`lem:product` in the unit `a`):
-`N(𝔷; x) ≤ 2 (N(𝐀; x) + N(A'; x))`. -/
-theorem unitNorm_movedForm_le [NeZero N] (hU : IsGField G U) (ha : S.spacing 0 ≤ a)
-    (h : unitNorm U A a x ≤ 1 / 512) (h' : unitNorm U A' a x ≤ 1 / 512) :
+/-- **The norm of the form of a product, up to the size `1/8`** (`lem:product` in the unit `a`):
+`N(𝔷; x) ≤ (1 + 64 s)(N(𝐀; x) + N(A'; x))` if both norms are at most `s ≤ 1/8`. -/
+theorem unitNorm_movedForm_le_of_le (hU : IsGField G U) (ha : S.spacing 0 ≤ a) {s : ℝ}
+    (hs : s ≤ 1 / 8) (h : unitNorm U A a x ≤ s) (h' : unitNorm U A' a x ≤ s) :
     unitNorm U (movedForm (S.spacing 0) A A') a x ≤
-      2 * (unitNorm U A a x + unitNorm U A' a x) := by
+      (1 + 64 * s) * (unitNorm U A a x + unitNorm U A' a x) := by
   have h₀ := S.spacing_pos 0
   have ha' := h₀.trans_le ha
-  have small {M : Mat} (hM : a * ‖M‖ ≤ 1 / 512) : S.spacing 0 * ‖M‖ ≤ 1 / 512 :=
+  have hs₀ : 0 ≤ s := (unitNorm_nonneg ha'.le).trans h
+  have small {M : Mat} (hM : a * ‖M‖ ≤ s) : S.spacing 0 * ‖M‖ ≤ s :=
     (mul_le_mul_of_nonneg_right ha (norm_nonneg _)).trans hM
   have hA (ν : Fin 4) := small ((mul_norm_le_unitNorm (U := U) ha'.le ν).trans h)
   have hA' (ν : Fin 4) := small ((mul_norm_le_unitNorm (U := U) ha'.le ν).trans h')
-  have hB (μ ν : Fin 4) := small ((mul_norm_add_unit_le hU ha μ ν).trans h)
-  have hB' (μ ν : Fin 4) := small ((mul_norm_add_unit_le hU ha μ ν).trans h')
-  refine (unitNorm_le_add ha'.le (p := 2 * (a * ‖fun μ ↦ A μ x‖ + a * ‖fun μ ↦ A' μ x‖))
-    (q := 2 * (a ^ 2 * ‖fun i ↦ gradU (S.spacing 0 : ℂ) U A i x‖ +
+  -- the error of `lem:product` at two pairs of matrices of the sizes `s / a₀`
+  have key {X Y X' Y' : Mat} (hX : S.spacing 0 * ‖X‖ ≤ s) (hY : S.spacing 0 * ‖Y‖ ≤ s)
+      (hX' : S.spacing 0 * ‖X'‖ ≤ s) (hY' : S.spacing 0 * ‖Y'‖ ≤ s) :
+      ‖((S.spacing 0 : ℝ) : ℂ)⁻¹ • psi ((S.spacing 0 : ℂ) • X') ((S.spacing 0 : ℂ) • Y') -
+        ((S.spacing 0 : ℝ) : ℂ)⁻¹ • psi ((S.spacing 0 : ℂ) • X) ((S.spacing 0 : ℂ) • Y)‖ ≤
+      (1 + 64 * s) * (‖X' - X‖ + ‖Y' - Y‖) := by
+    have k := norm_inv_smul_psi_sub_sub_sub_le h₀ (hX.trans hs) (hY.trans hs) (hX'.trans hs)
+      (hY'.trans hs)
+    have k₁ := norm_le_insert' (_ - _ - (X' - X)) (Y' - Y) |>.trans (add_le_add_right k _)
+    have k₂ := norm_le_insert' (_ - _) (X' - X) |>.trans (add_le_add_right k₁ _)
+    have k₃ := mul_le_mul_of_nonneg_right hY' (norm_nonneg (X' - X))
+    have k₄ := mul_le_mul_of_nonneg_right hX (norm_nonneg (Y' - Y))
+    refine k₂.trans ?_
+    linarith
+  refine (unitNorm_le_add ha'.le
+    (p := (1 + 64 * s) * (a * ‖fun μ ↦ A μ x‖ + a * ‖fun μ ↦ A' μ x‖))
+    (q := (1 + 64 * s) * (a ^ 2 * ‖fun i ↦ gradU (S.spacing 0 : ℂ) U A i x‖ +
       a ^ 2 * ‖fun i ↦ gradU (S.spacing 0 : ℂ) U A' i x‖)) (by positivity) (by positivity)
     (fun ν ↦ ?_) fun ⟨μ, ν⟩ ↦ ?_).trans_eq (by simp only [unitNorm]; ring)
-  · have k := norm_movedForm_sub_sub_le h₀ A A' (μ := ν) (x := x) ((hA ν).trans (by norm_num))
-      ((hA' ν).trans (by norm_num))
-    have k₁ := norm_le_insert' (movedForm (S.spacing 0) A A' ν x - A' ν x) (A ν x)
-    have k₂ := norm_le_insert' (movedForm (S.spacing 0) A A' ν x) (A' ν x)
-    have k₃ := mul_le_mul_of_nonneg_right (hA' ν) (norm_nonneg (A ν x))
-    have k₄ : ‖movedForm (S.spacing 0) A A' ν x‖ ≤ 2 * (‖A ν x‖ + ‖A' ν x‖) := by
-      have := norm_nonneg (A ν x)
-      have := norm_nonneg (A' ν x)
-      linarith
-    refine (mul_le_mul_of_nonneg_left (k₄.trans (mul_le_mul_of_nonneg_left (add_le_add
-      (norm_le_pi_norm (fun μ ↦ A μ x) ν) (norm_le_pi_norm (fun μ ↦ A' μ x) ν)) zero_le_two))
+  · have k := key (X := 0) (Y := 0) (by simpa) (by simpa) (hA ν) (hA' ν)
+    rw [smul_zero, psi_zero_right (by simp), smul_zero, sub_zero, sub_zero, sub_zero] at k
+    refine (mul_le_mul_of_nonneg_left (k.trans (mul_le_mul_of_nonneg_left (add_le_add
+      (norm_le_pi_norm (fun μ ↦ A μ x) ν) (norm_le_pi_norm (fun μ ↦ A' μ x) ν)) (by positivity)))
       ha'.le).trans_eq (by ring)
-  · have k := RetainedSmallField.psi_difference (a₀ := S.spacing 0) (u := U μ x) (A₁ := A ν x)
-      (A₂ := A ν (x + unit _ μ)) (z₁ := A' ν x) (z₂ := A' ν (x + unit _ μ)) h₀ (hU μ x)
-      ((hA ν).trans (by norm_num)) ((hB μ ν).trans (by norm_num)) ((hA' ν).trans (by norm_num))
-      ((hB' μ ν).trans (by norm_num))
-    rw [norm_Ad_sub_eq, norm_Ad_sub_eq] at k
-    have k₁ := norm_le_insert' (gradU (S.spacing 0 : ℂ) U (movedForm (S.spacing 0) A A') (μ, ν) x -
-      gradU (S.spacing 0 : ℂ) U A' (μ, ν) x) (gradU (S.spacing 0 : ℂ) U A (μ, ν) x)
-    have k₂ := norm_le_insert' (gradU (S.spacing 0 : ℂ) U (movedForm (S.spacing 0) A A') (μ, ν) x)
-      (gradU (S.spacing 0 : ℂ) U A' (μ, ν) x)
-    have n₁ := norm_nonneg (gradU (S.spacing 0 : ℂ) U A (μ, ν) x)
-    have n₂ := norm_nonneg (gradU (S.spacing 0 : ℂ) U A' (μ, ν) x)
-    have k₃ := mul_le_mul_of_nonneg_right (hB' μ ν) n₁
-    have k₄ := mul_le_mul_of_nonneg_right (hA ν) n₂
-    have k₅ : ‖gradU (S.spacing 0 : ℂ) U (movedForm (S.spacing 0) A A') (μ, ν) x‖ ≤
-        2 * (‖gradU (S.spacing 0 : ℂ) U A (μ, ν) x‖ + ‖gradU (S.spacing 0 : ℂ) U A' (μ, ν) x‖) := by
-      have k' : ‖gradU (S.spacing 0 : ℂ) U (movedForm (S.spacing 0) A A') (μ, ν) x -
-          gradU (S.spacing 0 : ℂ) U A' (μ, ν) x - gradU (S.spacing 0 : ℂ) U A (μ, ν) x‖ ≤ _ := k
-      linarith
-    refine (mul_le_mul_of_nonneg_left (k₅.trans (mul_le_mul_of_nonneg_left (add_le_add
+  · have k := key (hA ν) (hA' ν)
+      (X' := Ad (U μ x) (A ν (x + unit _ μ))) (Y' := Ad (U μ x) (A' ν (x + unit _ μ)))
+      (by rw [G.opNorm_Ad (hU μ x)]; exact small ((mul_norm_add_unit_le hU ha μ ν).trans h))
+      (by rw [G.opNorm_Ad (hU μ x)]; exact small ((mul_norm_add_unit_le hU ha μ ν).trans h'))
+    rw [← Ad_smul, ← Ad_smul, ← Ad_psi, ← Ad_smul, ← movedForm_apply, ← movedForm_apply,
+      norm_Ad_sub_eq, norm_Ad_sub_eq, norm_Ad_sub_eq, ← mul_add, mul_left_comm,
+      mul_le_mul_iff_right₀ h₀] at k
+    refine (mul_le_mul_of_nonneg_left (k.trans (mul_le_mul_of_nonneg_left (add_le_add
       (norm_le_pi_norm (fun i ↦ gradU (S.spacing 0 : ℂ) U A i x) (μ, ν))
-      (norm_le_pi_norm (fun i ↦ gradU (S.spacing 0 : ℂ) U A' i x) (μ, ν))) zero_le_two))
+      (norm_le_pi_norm (fun i ↦ gradU (S.spacing 0 : ℂ) U A' i x) (μ, ν))) (by positivity)))
       (sq_nonneg a)).trans_eq (by ring)
+
+/-- **The norm of the form of a product** (`lem:product` in the unit `a`):
+`N(𝔷; x) ≤ 2 (N(𝐀; x) + N(A'; x))`. -/
+theorem unitNorm_movedForm_le (hU : IsGField G U) (ha : S.spacing 0 ≤ a)
+    (h : unitNorm U A a x ≤ 1 / 512) (h' : unitNorm U A' a x ≤ 1 / 512) :
+    unitNorm U (movedForm (S.spacing 0) A A') a x ≤
+      2 * (unitNorm U A a x + unitNorm U A' a x) := by
+  have h₀ := (S.spacing_pos 0).le.trans ha
+  refine (unitNorm_movedForm_le_of_le hU ha (by norm_num) h h').trans
+    (mul_le_mul_of_nonneg_right (by norm_num)
+      (add_nonneg (unitNorm_nonneg h₀) (unitNorm_nonneg h₀)))
 
 /-- The increments of the first differences along a shortest path from a site to itself vanish. -/
 theorem gradIncrement_of_d1_eq_zero {γ : List (Bond S.size)} (hγ : IsShortest x z γ)

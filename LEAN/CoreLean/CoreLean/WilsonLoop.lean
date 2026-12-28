@@ -1773,6 +1773,7 @@ public import CoreLean.WilsonLoop.Core.PrincipalConstraintLocality
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintNearOne
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintTranslation
 public import CoreLean.WilsonLoop.Core.ProductForm
+public import CoreLean.WilsonLoop.Core.ProductLipschitz
 public import CoreLean.WilsonLoop.Core.PropagatorNumbers
 public import CoreLean.WilsonLoop.Core.PseudoInverseFibreSymbol
 public import CoreLean.WilsonLoop.Core.QuadraticInfraredSplitting
@@ -2729,6 +2730,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealSlice
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzLinear
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzLipschitz
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SecondOrderCoefficients
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SecondOrderExpansion
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Square

@@ -74,11 +74,9 @@ gauge of the base in a box"), from the forms `Y = 𝔶₃`, `B = 𝐒₀` and `A
 def frameForm (S : Scales) (v : Site S.size → GLN) (Y B A : Form1 N S.size) : Form1 N S.size :=
   movedForm (S.spacing 0) (AdF1 v Y) (movedForm (S.spacing 0) (AdF1 v B) A)
 
-variable [NeZero N]
-
 /-- **`W₃^v = e^{ia₀𝔞}`** at a bond where `U^v = e^{ia₀A}` and the three fields are small, for
 `W₃ = e^{ia₀Y}e^{ia₀B}U`; and `𝔞` has its values in `𝔤^c`. -/
-theorem gauge_eq_expU_frameForm (hG : G.LieInput) (hv : v x ∈ G.carrier) {ν : Fin 4}
+theorem gauge_eq_expU_frameForm [NeZero N] (hG : G.LieInput) (hv : v x ∈ G.carrier) {ν : Fin 4}
     (hUA : (U.gauge v) ν x = expU ((Complex.I * (S.spacing 0 : ℂ)) • A ν x))
     (hY : Y ν x ∈ G.lieC) (hB : B ν x ∈ G.lieC) (hA : A ν x ∈ G.lieC)
     (sY : S.spacing 0 * ‖Y ν x‖ ≤ 1 / 256) (sB : S.spacing 0 * ‖B ν x‖ ≤ 1 / 256)
@@ -196,7 +194,6 @@ theorem sq_mul_gradIncrement_frameForm_le (hU : IsGField G U) (hv : ∀ x, v x �
 
 variable {θ : Site S.size → ℝ} {eMc h : ℕ} {W : Finset (Site S.size)} {𝔞 : Form1 N S.size}
 
-omit [NeZero N] in
 /-- The covariant differences of a product with a function. -/
 theorem gradU_scaleForm (μ ν : Fin 4) :
     gradU (S.spacing 0 : ℂ) U (scaleForm (fun y ↦ (θ y : ℂ)) c) (μ, ν) x =
@@ -206,7 +203,6 @@ theorem gradU_scaleForm (μ ν : Fin 4) :
   push_cast
   module
 
-omit [NeZero N] in
 /-- `a_h ‖∂θ_∂‖ ≤ 1`, with the spacing in the difference. -/
 theorem IsHoleCutoff.abs_inv_mul_sub_le (H : IsHoleCutoff S eMc h W θ) (x : Site S.size)
     (μ : Fin 4) :
@@ -218,7 +214,6 @@ theorem IsHoleCutoff.abs_inv_mul_sub_le (H : IsHoleCutoff S eMc h W θ) (x : Sit
   rw [← one_div, le_div_iff₀' hL]
   exact H.diff_le x μ
 
-omit [NeZero N] in
 /-- **The norm of `θ_∂𝔞` in the unit `a_h`** (Core, the proof of `prop:second-configuration`, the
 bound of `N(𝒜°; x)`): `N ≤ 3 (a_h / a) m`, if `N(𝔞; x) ≤ m` in a unit `a ≥ a_h`. -/
 theorem unitNorm_scaleForm_le (H : IsHoleCutoff S eMc h W θ) (ha : S.spacing h ≤ a)
@@ -253,7 +248,6 @@ theorem unitNorm_scaleForm_le (H : IsHoleCutoff S eMc h W θ) (ha : S.spacing h 
       _ ≤ 1 * (S.spacing h / a * m) + S.spacing h / a * m := by gcongr
       _ = _ := by ring
 
-omit [NeZero N] in
 /-- **The first differences of `θ_∂𝔞` along a shortest path, in the unit `a_h`** (Core, the proof of
 `prop:second-configuration`, the bound of `[𝒜°]_β(x)`): the four terms of the difference of
 `θ∇𝔞 + (∂θ)𝔞`. -/
@@ -351,27 +345,23 @@ def innerForm (θ : Site S.size → ℝ) (v : Site S.size → GLN) (𝔞 : Form1
     Form1 N S.size :=
   fun μ x ↦ -((θ x : ℂ) • Ad (v x)⁻¹ (𝔞 μ x))
 
-omit [NeZero N] in
 /-- In the gauge `v` the form `𝒜°` is `-θ_∂𝔞`. -/
 theorem AdF1_innerForm : AdF1 v (innerForm θ v 𝔞) = -scaleForm (fun y ↦ (θ y : ℂ)) 𝔞 := by
   funext μ x
   simp only [AdF1, innerForm, scaleForm_apply, Pi.neg_apply, ← neg_smul, Ad_smul, ← Ad_mul,
     mul_inv_cancel, Ad_one]
 
-omit [NeZero N] in
 /-- **`𝒜°` vanishes** on the bonds whose first end is farther than `8M_c a_h` from the hole. -/
 theorem innerForm_eq_zero (H : IsHoleCutoff S eMc h W θ)
     (hx : x ∉ siteNbhd W (8 * S.L ^ eMc * S.L ^ h)) (μ : Fin 4) : innerForm θ v 𝔞 μ x = 0 := by
   simp [innerForm, H.eq_zero x hx]
 
-omit [NeZero N] in
 /-- `𝒜°` has its values in `𝔤^c` where `𝔞` has. -/
 theorem innerForm_mem (hG : G.LieInput) (hv : v x ∈ G.carrier) {μ : Fin 4}
     (h𝔞 : 𝔞 μ x ∈ G.lieC) : innerForm θ v 𝔞 μ x ∈ G.lieC :=
   (G.lieCSubmodule hG).neg_mem ((G.lieCSubmodule hG).smul_mem _
     (GaugeGroup.Ad_mem_lieC_of_mem (G.carrier.inv_mem hv) h𝔞))
 
-omit [NeZero N] in
 /-- **The identity of (iv)** (Core, `prop:second-configuration`, after `eq:second-objects`):
 `(e^{ia₀𝒜°}W)^v = e^{ia₀(1 - θ_∂)𝔞}` at a bond where `W^v = e^{ia₀𝔞}`. -/
 theorem gauge_expMul_innerForm {W : Config N S.size} {μ : Fin 4}
@@ -390,13 +380,11 @@ theorem gauge_expMul_innerForm {W : Config N S.size} {μ : Fin 4}
   · simp only [Pi.neg_apply, scaleForm_apply, smul_neg]
     exact ((((Commute.refl (𝔞 μ x)).smul_left _).smul_left _).smul_right _).neg_left
 
-omit [NeZero N] in
 private theorem gradU_neg (i : Fin 4 × Fin 4) :
     gradU (S.spacing 0 : ℂ) U (-c) i x = -gradU (S.spacing 0 : ℂ) U c i x := by
   simp only [gradU, Dfw, Pi.neg_apply, Ad, mul_neg, neg_mul]
   module
 
-omit [NeZero N] in
 /-- `N(-c; x) = N(c; x)`. -/
 theorem unitNorm_neg : unitNorm U (-c) a x = unitNorm U c a x := by
   have h₁ : ‖fun μ ↦ (-c) μ x‖ = ‖fun μ ↦ c μ x‖ := Pi.norm_congr fun μ ↦ norm_neg (c μ x)
@@ -405,7 +393,6 @@ theorem unitNorm_neg : unitNorm U (-c) a x = unitNorm U c a x := by
     Pi.norm_congr fun i ↦ by rw [gradU_neg, norm_neg]
   rw [unitNorm, h₁, h₂, unitNorm]
 
-omit [NeZero N] in
 private theorem gradIncrement_neg {γ : List (Bond S.size)} :
     gradIncrement U (-c) x z γ = gradIncrement U c x z γ :=
   Pi.norm_congr fun i ↦ by
@@ -414,7 +401,6 @@ private theorem gradIncrement_neg {γ : List (Bond S.size)} :
     simp only [Ad, mul_neg, neg_mul]
     abel
 
-omit [NeZero N] in
 /-- **The bound of `N(𝒜°; x)`** (Core, `prop:second-configuration`(i)), in the unit `a_h` and with
 the gauge field `U`: at most `3 (a_h / a) m`, if `N(𝔞; x) ≤ m` in the unit `a` with the gauge field
 `U^v`. -/
@@ -424,7 +410,6 @@ theorem unitNorm_innerForm_le (H : IsHoleCutoff S eMc h W θ) (ha : S.spacing h 
   refine Eq.trans_le ?_ (unitNorm_scaleForm_le H ha hm)
   rw [← unitNorm_gauge _ (G.unitary _ hv), AdF1_innerForm, unitNorm_neg]
 
-omit [NeZero N] in
 /-- **The bound of `[𝒜°]_β(x)`** (Core, `prop:second-configuration`(i)), in the unit `a_h` and with
 the gauge field `U`: the increments of the first differences of `𝒜°` along the shortest paths, from
 those of `𝔞` in the unit `a` with the gauge field `U^v`. -/

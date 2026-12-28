@@ -59,7 +59,7 @@ theorem IsSecondSource.mono {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : RO
     transform := fun x hx ↦ (H.transform x hx).imp fun _ ↦
       .imp_right <| .imp_left (·.trans (by gcongr)) }
 
-omit [CompactSpace G.carrier] in
+omit [NeZero N] [CompactSpace G.carrier] in
 /-- **The form `𝔞` with its first differences** (Core, `prop:second-configuration`(iv),
 `eq:box-frame-field`): `a_n‖𝔞‖ + a_n²‖∇_{U^v}𝔞‖ ≤ 8 (Ks + τ₀ + t_Λ)` at the sites of `𝒵'' ∩ X`,
 for every component `X` in `Y₂`. -/

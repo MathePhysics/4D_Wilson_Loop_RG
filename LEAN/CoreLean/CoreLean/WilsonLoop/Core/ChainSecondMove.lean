@@ -47,7 +47,7 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 section Box
 
-variable [NeZero N] {S : Scales} {G : GaugeGroup N} {n h eMc : ℕ} {β β' t q : ℝ}
+variable {S : Scales} {G : GaugeGroup N} {n h eMc : ℕ} {β β' t q : ℝ}
   {Λ W : Finset (Site S.size)} {U : Config N S.size} {θ : Site S.size → ℝ}
   {v : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {A Y B 𝔞 : Form1 N S.size} {x : Site S.size}
 
@@ -216,7 +216,7 @@ end Region
 
 /-! ### The bounds in the setting of the second link -/
 
-variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ}
+variable {G : GaugeGroup N} {C : CubeSystem} {n : ℕ}
   {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
   {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
   {ν : FlowNumbers} {Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx} {Z : ℓ.ChainCentre G}
@@ -235,7 +235,6 @@ local notation "U₃" => SupportField.restrict (LocalisedSetting.X 𝔖₃) (Cha
 /-- The restriction of the reference field to `Y₂^∼`. -/
 local notation "U₂" => SupportField.restrict (LocalisedSetting.X 𝔖₂) (ChainCentre.base Z)
 
-omit [NeZero N] [CompactSpace G.carrier] in
 /-- The sites `Y_2^+` of the second link are not in `𝒲₁`. -/
 theorem notMem_chainNbhd_one_of_mem_plusSites {x : Site C.size} (hx : x ∈ (𝔖₂).plusSites) :
     x ∉ ℓ.chainNbhd P.toOperationParams 𝒳 1 := fun hx₁ ↦ by
@@ -248,7 +247,6 @@ theorem notMem_chainNbhd_one_of_mem_plusSites {x : Site C.size} (hx : x ∈ (�
   rw [mul_assoc] at h'
   omega
 
-omit [CompactSpace G.carrier] in
 /-- **`prop:second-configuration`(i)** (Core): `𝒜° = -θ_∂ Ad_v⁻¹𝔞` vanishes at a distance of more
 than `8M_c a_h` from `𝒲₂`, and at every site `x` of `Y_2^+` the norm `N(𝒜°; x)` and the Hölder
 number `[𝒜°]_{β_d}(x)` of the second link are at most `1300 (K s + τ₀ + t_Λ) a_h/a_n`; within the
