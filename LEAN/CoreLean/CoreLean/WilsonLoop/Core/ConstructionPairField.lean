@@ -27,6 +27,8 @@ scale, "the field of a step or a free field and the field of a twisted pair" (th
   `EvaluationRadii.IsConstant.isValidForFactorField` for constant ones.
 * `IsConstructionPair.exists_isFactorField`, `IsConstructionPair.moveField_bound`:
   **`eq:factor-field` for the field of the move**.
+* `IsConstructionPair.isLogMoveField_movedFormOn_of_isValidForFactorField` supplies the logarithm
+  for a step over a restricted parent.
 * `IsConstructionPair.spacing_zero_mul_norm_moveField_le`: `a₀‖𝔄‖ ≤ 1/32` on the bonds of `X`.
 
 ## Implementation notes
@@ -62,14 +64,6 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 section General
 
 variable {S : Scales} {G : GaugeGroup N} {X : Finset (Site S.size)}
-
-/-- **The size of a field is invariant under the gauge transformations with values in `G`** (Core
-`lem:covariance`, `lem:norms`(iii)), with the transports of the transformed gauge field. -/
-theorem IsFieldOfSize.gauge {U : SupportField G X} {j : ℕ} {ρ : ℝ} {A : Form1 N S.size}
-    (h : IsFieldOfSize S (U.extend 1).toConfig X j ρ A) (u : Site S.size → G.carrier) :
-    IsFieldOfSize S ((U.gauge u).extend 1).toConfig X j ρ (AdF1 (fun x ↦ (u x : GLN)) A) where
-  A_le b hb := by rw [norm_AdF1_apply]; exact h.A_le b hb
-  grad_le x μ ν hp := by rw [norm_Dfw_AdF1_gauge_of_subset u _ hp]; exact h.grad_le x μ ν hp
 
 /-- **The field of a product is covariant under the gauge transformations** (Core
 `lem:covariance`). -/
@@ -345,6 +339,28 @@ theorem spacing_zero_mul_norm_moveField_le (h : IsConstructionPair P D R 𝓚 o 
     ∀ b ∈ bondsIn X, C.spacing 0 * ‖𝔄 b.1 b.2‖ ≤ 1 / 32 :=
   let ⟨_, _, hl⟩ := h.exists_isFactorField hR
   hl.small
+
+/-- **The logarithm for one more step** (Core `def:evaluation-pairs`(iii)–(v),
+`lem:factor-field`(ii)). On each bond of the smaller set `Y`, the new field costs at most
+`2⁻¹⁰` in units of `a₀`, and the parent field costs at most `1/32`. Their sum is below
+`log 2`, so the canonical logarithm exponentiates to the prescribed product. -/
+theorem isLogMoveField_movedFormOn_of_isValidForFactorField
+    (h : IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄) (hR : R.IsValidForFactorField β₀ c C.k)
+    {Y : Finset (Site C.size)} {hYX : Y ⊆ X} {i : ℕ} {A : Form1 N C.size} {ψ : Form0 N C.size}
+    {κ' : ConstructionKind} {p : PairOn N Y}
+    (hf : (q.restrict hYX).IsStep P R 𝓚 κ i (SupportField.restrict Y (U.extend 1)) A ψ j κ' p) :
+    IsLogMoveField (C.spacing 0) Y A 𝔄 (movedFormOn (C.spacing 0) Y A 𝔄) := by
+  refine isLogMoveField_movedFormOn (C.spacing_pos 0) fun b hb ↦ ?_
+  have hr := hR.ρ₂_le (hf.le.trans h.le_k)
+  have hs : C.spacing i * ‖A b.1 b.2‖ ≤ R.ρ₂ i := by
+    cases hf with
+    | moved hm => exact hm.size.isFieldOfSize.A_le b hb
+    | freeField _ hp => exact hp.field_size.A_le b hb
+    | twisted _ _ _ _ ht => exact ht.A_le b hb
+  have ha := (mul_le_mul_of_nonneg_right (C.toScales.spacing_monotone (Nat.zero_le i))
+    (norm_nonneg _)).trans (hs.trans hr)
+  exact (add_le_add ha (h.spacing_zero_mul_norm_moveField_le hR b (bondsIn_mono hYX hb))).trans_lt
+    (by linarith [Real.log_two_gt_d9])
 
 end IsConstructionPair
 

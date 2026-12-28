@@ -103,7 +103,8 @@ private theorem change_layer (hβ : 0 ≤ β) (hR : R.IsValidForBaseCurrent β C
     have hf := (layer_radius_le hβ hR R.ρ₁_pos h₁ hl hlm hlt).trans (hs l hl).2.2.2
     exact ⟨(mul_le_mul_of_nonneg_left (hb m hm).1 (sq_nonneg _)).trans
       ((mul_le_mul_of_nonneg_right hsq hn.1).trans
-        ((layer_radius_le hβ hR R.ρ₀_pos hR.growth₀ hl hlm hlt).trans (hs l hl).1)),
+        ((layer_radius_le hβ hR R.ρ₀_pos (fun i g h ↦ hR.growth₀ i g h le_top)
+          hl hlm hlt).trans (hs l hl).1)),
       (mul_le_mul_of_nonneg_left (hb m hm).2.2.2 (by positivity)).trans hf,
       (mul_le_mul_of_nonneg_left (hb m hm).2.2.2 (sq_nonneg _)).trans
         ((mul_le_mul_of_nonneg_right hsq hn.2.2.2).trans hf)⟩
@@ -129,7 +130,7 @@ theorem HasExplicitConditions.restrict_of_layerBounds
     (hle : (if j < g then R.scaledBounds P.β j else bd).LeUpTo j bd')
     (he : HasExplicitConditions P Ω bd' j q (SupportField.restrict X (U'.extend 1))) :
     HasExplicitConditions P Ω bd' j (p'.restrict hXY) (SupportField.restrict X (U'.extend 1)) := by
-  obtain ⟨F, hF, hs⟩ := (h.hasLayerDivergenceConditions.restrict hd hR hXY hj
+  obtain ⟨F, hF, hs⟩ := (h.hasLayerDivergenceConditions.restrict hd (hR.mono le_top) hXY hj
     (hj.trans hg) hΩ).mono hle
   obtain ⟨A, _, hA⟩ := h
   obtain ⟨_, _, ht⟩ := he
@@ -234,7 +235,7 @@ private theorem minimiser (hR : R.IsValidForBaseCurrent P.β C.L) (hg : g ≤ C.
     Fits P R ⊤ Ω' g p' U' := by
   intro j X Ω bd q hX hj hΩ hd he
   have hle := scaled_le (P := P) hd
-  have hb := hJ.restrict (.inl rfl) hR hX hj (hj.trans hg) hΩ
+  have hb := hJ.restrict (.inl rfl) (hR.mono le_top) hX hj (hj.trans hg) hΩ
   have hJ' : HasLayerDivergenceConditions P Ω bd j (SupportField.restrict X (U'.extend 1))
       (p'.restrict hX).J := by
     rcases hj.lt_or_eq with hlt | rfl

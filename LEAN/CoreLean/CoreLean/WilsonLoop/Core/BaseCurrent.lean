@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BaseOfProduct
 public import CoreLean.WilsonLoop.Core.ChainEntries
+public import CoreLean.WilsonLoop.Core.ConstructionPairField
 public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.PairAction
 
@@ -65,27 +66,44 @@ theorem exists_mem_layerOf_of_subset {n : ℕ} {Ω Ω' : ℕ → Finset (Site n)
 variable {N : ℕ} {C : CubeSystem} {R : EvaluationRadii} {l m j g : ℕ}
 
 /-- The numerical hypotheses of Core `lem:base-current` on the evaluation radii, the layer
-parameter `β` and blocking factor `L`. The bounds on `θ` and `C_J` belong to `EvaluationRadii`. -/
-structure EvaluationRadii.IsValidForBaseCurrent (R : EvaluationRadii) (β : ℝ) (L : ℕ) : Prop where
+parameter `β` and blocking factor `L`. Growth is required through scale `k` only. At
+`k = ⊤` this is unrestricted growth. The bounds on `θ` and `C_J` belong to `EvaluationRadii`. -/
+structure EvaluationRadii.IsValidForBaseCurrent (R : EvaluationRadii) (β : ℝ) (L : ℕ)
+    (k : ℕ∞ := ⊤) : Prop where
   /-- Upper bound for the parameter of the layer factors. -/
   β_le : β ≤ 1 / 4
   /-- Lower bound for the blocking factor. -/
   eleven_le_L : 11 ≤ L
   /-- Growth of the plaquette radii between scales. -/
-  growth₀ : RadiusGrowth R.ρ₀
+  growth₀ : ∀ i g : ℕ, i < g → (g : ℕ∞) ≤ k → R.ρ₀ g ≤ 3 / 4 * 2 ^ (g - i) * R.ρ₀ i
 
-/-- The square-root estimate of Core `lem:factor-field`(i) gives the growth needed for
-`lem:base-current`. -/
-theorem EvaluationRadii.IsValidForBaseCurrent.of_sqrt {β β₀ : ℝ} {L : ℕ}
+/-- Growth through a later scale suffices for earlier scales (Core `lem:base-current`). -/
+theorem EvaluationRadii.IsValidForBaseCurrent.mono {β : ℝ} {L : ℕ} {k k' : ℕ∞}
+    (h : R.IsValidForBaseCurrent β L k) (hk : k' ≤ k) : R.IsValidForBaseCurrent β L k' :=
+  ⟨h.β_le, h.eleven_le_L, fun i g hig hg ↦ h.growth₀ i g hig (hg.trans hk)⟩
+
+/-- The square-root estimate of Core `lem:factor-field`(i) through scale `k` gives the
+growth needed for `lem:base-current`. -/
+theorem EvaluationRadii.IsValidForBaseCurrent.of_sqrt {β β₀ : ℝ} {L : ℕ} {k : ℕ∞}
     (hβ : β ≤ 1 / 4) (hL : 11 ≤ L) (hβ₀ : (1 + β₀) ^ 2 ≤ 2)
-    (h : ∀ i g : ℕ, i < g → R.ρ₀ g ≤ (1 + β₀) * Real.sqrt ((g - i : ℕ) : ℝ) * R.ρ₀ i) :
-    R.IsValidForBaseCurrent β L :=
-  ⟨hβ, hL, radiusGrowth_of_sqrt (fun i ↦ (R.ρ₀_pos i).le) hβ₀ h⟩
+    (h : ∀ i g : ℕ, i < g → (g : ℕ∞) ≤ k →
+      R.ρ₀ g ≤ (1 + β₀) * Real.sqrt ((g - i : ℕ) : ℝ) * R.ρ₀ i) :
+    R.IsValidForBaseCurrent β L k :=
+  ⟨hβ, hL, fun i g hig hg ↦ radius_le_of_sqrt (R.ρ₀_pos i).le hβ₀ hig (h i g hig hg)⟩
 
-/-- Two powers of the spacing absorb the growth of the radius between distinct layers
-(Core `lem:base-current`(i)). -/
-theorem RadiusGrowth.sq_spacing_div_mul_le {ρ : ℕ → ℝ} (h : RadiusGrowth ρ)
-    (hρ : 0 ≤ ρ l) (hL : 11 ≤ C.L) (hlm : l < m) :
+/-- The radii of Core `lem:factor-field`(ii) suffice for `lem:base-current` on the same
+range of scales. No growth is required above `k`. -/
+theorem EvaluationRadii.IsValidForFactorField.isValidForBaseCurrent {β β₀ c : ℝ} {L k : ℕ}
+    (h : R.IsValidForFactorField β₀ c k) (hβ : β ≤ 1 / 4) (hL : 11 ≤ L)
+    (hβ₀ : (1 + β₀) ^ 2 ≤ 2) : R.IsValidForBaseCurrent β L k := by
+  refine .of_sqrt hβ hL hβ₀ fun i g hig hg ↦ ?_
+  rw [Nat.cast_sub hig.le]
+  exact h.growth i g hig (Nat.cast_le.mp hg)
+
+-- Only the two radii at the layers in question enter the spacing estimate.
+private theorem sq_spacing_div_mul_le_of_growth {ρ : ℕ → ℝ}
+    (hρ : 0 ≤ ρ l) (hL : 11 ≤ C.L) (hlm : l < m)
+    (h : ρ m ≤ 3 / 4 * 2 ^ (m - l) * ρ l) :
     (C.spacing l / C.spacing m) ^ 2 * ρ m ≤ 1 / 16 * ρ l := by
   have hL' : (11 : ℝ) ≤ C.L := by exact_mod_cast hL
   have hp : (0 : ℝ) < C.L := by linarith
@@ -97,12 +115,19 @@ theorem RadiusGrowth.sq_spacing_div_mul_le {ρ : ℕ → ℝ} (h : RadiusGrowth 
         rw [← mul_pow, ← pow_mul, Nat.mul_comm, pow_mul]
         exact pow_le_pow_left₀ (by norm_num) (by nlinarith) _
   rw [C.spacing_div_spacing_eq_inv_pow hlm.le, inv_pow, inv_mul_le_iff₀ (by positivity)]
-  linarith only [h l m hlm, mul_le_mul_of_nonneg_right hpow hρ]
+  linarith only [h, mul_le_mul_of_nonneg_right hpow hρ]
+
+/-- Two powers of the spacing absorb the growth of the radius between distinct layers
+(Core `lem:base-current`(i)). -/
+theorem RadiusGrowth.sq_spacing_div_mul_le {ρ : ℕ → ℝ} (h : RadiusGrowth ρ)
+    (hρ : 0 ≤ ρ l) (hL : 11 ≤ C.L) (hlm : l < m) :
+    (C.spacing l / C.spacing m) ^ 2 * ρ m ≤ 1 / 16 * ρ l :=
+  sq_spacing_div_mul_le_of_growth hρ hL hlm (h l m hlm)
 
 /-- The `ρ⁺` bound at the old layer gives the `θρ` bound at the new layer whenever the scale
 or the layer decreases (Core `lem:base-current`(i)). -/
 theorem EvaluationRadii.size_plusBounds_le_scaledBounds {β : ℝ} (hβ₀ : 0 ≤ β)
-    (hR : R.IsValidForBaseCurrent β C.L) (hl : l ≤ j) (hlm : l ≤ m) (hlt : j < g ∨ l < m) :
+    (hR : R.IsValidForBaseCurrent β C.L m) (hl : l ≤ j) (hlm : l ≤ m) (hlt : j < g ∨ l < m) :
     (C.spacing l / C.spacing m) ^ 2 * (R.plusBounds β g).size m ≤
       (R.scaledBounds β j).size l := by
   unfold plusBounds scaledBounds scaledBy
@@ -119,7 +144,8 @@ theorem EvaluationRadii.size_plusBounds_le_scaledBounds {β : ℝ} (hβ₀ : 0 �
   · have hfac := layerFactorPlus_le_one hθ.le R.θ_lt_one.le hβ₀ (by linarith) g m
     refine (mul_le_mul_of_nonneg_left (mul_le_of_le_one_left (R.ρ₀_pos m).le hfac)
       (sq_nonneg _)).trans ?_
-    refine (hR.growth₀.sq_spacing_div_mul_le (R.ρ₀_pos l).le hR.eleven_le_L h).trans
+    refine (sq_spacing_div_mul_le_of_growth (R.ρ₀_pos l).le hR.eleven_le_L h
+      (hR.growth₀ l m h le_rfl)).trans
       (mul_le_mul_of_nonneg_right ?_ (R.ρ₀_pos l).le)
     exact (le_add_of_nonneg_right (by positivity)).trans
       (layer_sum_le R.half_le_θ R.θ_lt_one.le hβ₀ hβ hl le_rfl).2
@@ -132,7 +158,7 @@ variable [NeZero N] {G : GaugeGroup N} {P : PairSpaceParams N C G}
 theorem SecondEntryForms.isOfSizeOn_layerOf_subset {F : SecondEntryForms N C.size}
     {V : Config N C.size} (h : ∀ m ≤ g, F.IsOfSizeOn V Y (layerOf Ω' g Y m) m P.βd (bd.size m))
     (hd : bd = R.scaledBounds P.β g ∨ bd = R.plusBounds P.β g)
-    (hR : R.IsValidForBaseCurrent P.β C.L)
+    (hR : R.IsValidForBaseCurrent P.β C.L g)
     (hXY : X ⊆ Y) (hjg : j ≤ g) (hΩ : ∀ i ≤ j, Ω i ⊆ Ω' i) (hl : l ≤ j) :
     F.IsOfSizeOn V X (layerOf Ω j X l) l P.βd
       ((if j < g then R.scaledBounds P.β j else bd).size l) := by
@@ -149,7 +175,8 @@ theorem SecondEntryForms.isOfSizeOn_layerOf_subset {F : SecondEntryForms N C.siz
       · exact le_rfl
     have h0 := (R.nonnegUpTo_plusBounds P.β_pos.le P.β_lt_one.le m hmg).2.1
     refine ((hs.mono_const hp).of_scale_le hlm h0 P.βd_pos.le).mono_const
-      ((R.size_plusBounds_le_scaledBounds P.β_pos.le hR hl hlm hlt).trans ?_)
+      ((R.size_plusBounds_le_scaledBounds P.β_pos.le (hR.mono (Nat.cast_le.mpr hmg))
+        hl hlm hlt).trans ?_)
     split
     · exact le_rfl
     · obtain rfl : j = g := by omega
@@ -167,7 +194,7 @@ theorem HasLayerDivergenceConditions.restrict {U : SupportField G Y}
     {J : bondsIn Y → Matrix (Fin N) (Fin N) ℂ}
     (h : HasLayerDivergenceConditions P Ω' bd g U J)
     (hd : bd = R.scaledBounds P.β g ∨ bd = R.plusBounds P.β g)
-    (hR : R.IsValidForBaseCurrent P.β C.L)
+    (hR : R.IsValidForBaseCurrent P.β C.L g)
     (hXY : X ⊆ Y) (hjg : j ≤ g) (hj : j ≤ C.k) (hΩ : ∀ i ≤ j, Ω i ⊆ Ω' i) :
     HasLayerDivergenceConditions P Ω (if j < g then R.scaledBounds P.β j else bd) j
       (SupportField.restrict X (U.extend 1)) (fun b ↦ J ⟨b, bondsIn_mono hXY b.2⟩) := by
@@ -260,7 +287,7 @@ theorem HasBaseCurrentConditions.gauge (h : HasBaseCurrentConditions P Ω bd j q
 current after restriction gives the same second entry on the interior bonds. -/
 theorem HasBaseCurrentConditions.restrict (h : HasBaseCurrentConditions P Ω' bd g q' U' 𝔄')
     (hd : bd = R.scaledBounds P.β g ∨ bd = R.plusBounds P.β g)
-    (hR : R.IsValidForBaseCurrent P.β C.L)
+    (hR : R.IsValidForBaseCurrent P.β C.L g)
     (hXY : X ⊆ Y) (hjg : j ≤ g) (hj : j ≤ C.k) (hΩ : ∀ i ≤ j, Ω i ⊆ Ω' i) :
     HasBaseCurrentConditions P Ω (if j < g then R.scaledBounds P.β j else bd) j
       (q'.restrict hXY) (SupportField.restrict X (U'.extend 1)) 𝔄' :=
@@ -275,7 +302,7 @@ namespace IsConstructionPair
 -- Keep the stronger alternatives through a simultaneous transform. A root still reads its
 -- current, (iv) and (v) require it separately, and a move already has the smaller bound.
 private theorem baseCurrentCases (h : IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄)
-    (hc : 𝓚.HasRootCurrents P) (hR : R.IsValidForBaseCurrent P.β C.L) :
+    (hc : 𝓚.HasRootCurrents P) (hR : R.IsValidForBaseCurrent P.β C.L C.k) :
     HasBaseCurrentConditions P Ω (R.plusBounds P.β j) j q U 𝔄 ∧
       (q.EqOnInterior (q.basePair (C.spacing 0) P.setting.hG 𝔄) ∨ κ.ReadsBaseCurrent ∨
         HasBaseCurrentConditions P Ω (R.scaledBounds P.β j) j q U 𝔄) := by
@@ -299,7 +326,8 @@ private theorem baseCurrentCases (h : IsConstructionPair P D R 𝓚 o κ Ω j X 
       | twisted => exact (hκ (.inr rfl)).elim
       | moved hm =>
         have hlt := Nat.lt_succ_of_le h.le
-        have hb := ih.1.restrict (.inr rfl) hR hXY hlt.le (hlt.le.trans hp.le_k) h.label
+        have hb := ih.1.restrict (.inr rfl) (hR.mono (Nat.cast_le.mpr hp.le_k)) hXY
+          hlt.le (hlt.le.trans hp.le_k) h.label
         rw [ite_eq_left hlt] at hb
         have hs := hb.of_isMoveFieldProduct (PairOn.IsStep.moved (𝓚 := 𝓚) (κ' := κ) hm).U_eq
           h.field.product
@@ -314,7 +342,7 @@ private theorem baseCurrentCases (h : IsConstructionPair P D R 𝓚 o κ Ω j X 
 
 /-- **The current of the base in the large set** (Core `lem:base-current`(ii)). -/
 theorem hasBaseCurrentConditions (h : IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄)
-    (hc : 𝓚.HasRootCurrents P) (hR : R.IsValidForBaseCurrent P.β C.L) :
+    (hc : 𝓚.HasRootCurrents P) (hR : R.IsValidForBaseCurrent P.β C.L C.k) :
     HasBaseCurrentConditions P Ω (R.plusBounds P.β j) j q U 𝔄 :=
   (h.baseCurrentCases hc hR).1
 
@@ -322,7 +350,7 @@ theorem hasBaseCurrentConditions (h : IsConstructionPair P D R 𝓚 o κ Ω j X 
 formation as in the witness to membership of `scaledConstructionPairs`. -/
 theorem hasBaseCurrentConditions_scaled (h : IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄)
     (hs : HasScaledConditions P Ω R κ j q U 𝔄) (hc : 𝓚.HasRootCurrents P)
-    (hR : R.IsValidForBaseCurrent P.β C.L) :
+    (hR : R.IsValidForBaseCurrent P.β C.L C.k) :
     HasBaseCurrentConditions P Ω (R.scaledBounds P.β j) j q U 𝔄 := by
   rcases (h.baseCurrentCases hc hR).2 with he | hr | hb
   · exact hs.1.hasLayerDivergenceConditions.congr he.symm.2
@@ -335,7 +363,7 @@ end IsConstructionPair
 `lem:base-current`(ii),(iii)). The explicit conditions and the current bound must hold for
 one and the same witness. -/
 theorem mem_scaledConstructionPairs_iff_exists_baseCurrent (hc : 𝓚.HasRootCurrents P)
-    (hR : R.IsValidForBaseCurrent P.β C.L) :
+    (hR : R.IsValidForBaseCurrent P.β C.L C.k) :
     q ∈ scaledConstructionPairs P D R 𝓚 Ω j X ↔ ∃ o κ U 𝔄,
       IsConstructionPair P D R 𝓚 o κ Ω j X q U 𝔄 ∧
       HasExplicitConditions P Ω (R.scaledBounds P.β j) j q U ∧
@@ -366,7 +394,7 @@ theorem readsBaseCurrent {p : PairOn N X} (hf : p.IsStep P R 𝓚 κ' i U A ψ g
 variable {hXY : X ⊆ Y}
   (hf : (q'.restrict hXY).IsStep P R 𝓚 κ' i (SupportField.restrict X (U'.extend 1)) A ψ g κ q)
   (hp : IsConstructionPair P D R 𝓚 o κ' Ω' g Y q' U' 𝔄')
-  (hc : 𝓚.HasRootCurrents P) (hR : R.IsValidForBaseCurrent P.β C.L)
+  (hc : 𝓚.HasRootCurrents P) (hR : R.IsValidForBaseCurrent P.β C.L C.k)
   (hji : j ≤ i) (hΩ : ∀ l ≤ j, Ω l ⊆ Ω' l) (hXD : X ∈ D j)
   (h𝔄 : IsLogMoveField (C.spacing 0) X A 𝔄' 𝔄)
 
@@ -380,7 +408,7 @@ theorem isConstructionPair
     IsConstructionPair P D R 𝓚 o κ Ω j X q (SupportField.restrict X (U'.extend 1)) 𝔄 := by
   have hjg := hji.trans hf.le
   have hb := (hp.hasBaseCurrentConditions hc hR).restrict (.inr rfl)
-    hR hXY hjg (hjg.trans hp.le_k) hΩ
+    (hR.mono (Nat.cast_le.mpr hp.le_k)) hXY hjg (hjg.trans hp.le_k) hΩ
   refine .step A ψ hp hXY hf ⟨⟨hji, hΩ, hXD, he⟩, h𝔄, fun _ ↦ ?_⟩
   apply HasBaseCurrentConditions.of_isMoveFieldProduct _ hf.U_eq h𝔄.product
   rcases hjg.lt_or_eq with hlt | rfl
@@ -419,7 +447,7 @@ theorem scaled_iff :
       he, fun _ ↦ HasBaseCurrentConditions.of_isMoveFieldProduct ?_ hf.U_eq h𝔄.product⟩
     rcases (hji.trans hf.le).lt_or_eq with hlt | heq
     · have hb := (hp.hasBaseCurrentConditions hc hR).restrict (.inr rfl)
-        hR hXY hlt.le (hlt.le.trans hp.le_k) hΩ
+        (hR.mono (Nat.cast_le.mpr hp.le_k)) hXY hlt.le (hlt.le.trans hp.le_k) hΩ
       rwa [ite_eq_left hlt] at hb
     · exact h heq
 
@@ -436,8 +464,53 @@ theorem mem_scaledConstructionPairs_of_scaledBounds
   · exact (hlt.ne e).elim
   · subst g
     simpa using (hp.hasBaseCurrentConditions_scaled hs hc hR).restrict (.inl rfl)
-      hR hXY le_rfl hp.le_k hΩ
+      (hR.mono (Nat.cast_le.mpr hp.le_k)) hXY le_rfl hp.le_k hΩ
   · exact hb
+
+omit h𝔄 he
+
+variable {β₀ c : ℝ} (hF : R.IsValidForFactorField β₀ c C.k)
+include hF
+
+/-- Core `lem:base-current`(iii) with the logarithm supplied by `lem:factor-field`(ii)
+on the bonds of `X`, for a move, free field or twist. -/
+theorem isConstructionPair_of_isValidForFactorField
+    (he : HasExplicitConditions P Ω (R.plusBounds P.β j) j q
+      (SupportField.restrict X (U'.extend 1))) :
+    IsConstructionPair P D R 𝓚 o κ Ω j X q (SupportField.restrict X (U'.extend 1))
+      (movedFormOn (C.spacing 0) X A 𝔄') :=
+  hf.isConstructionPair hp hc hR hji hΩ hXD
+    (hp.isLogMoveField_movedFormOn_of_isValidForFactorField hF hf) he
+
+/-- Large-set membership without a choice of logarithm (Core `lem:base-current`(iii)). -/
+theorem mem_constructionPairs_of_isValidForFactorField
+    (he : HasExplicitConditions P Ω (R.plusBounds P.β j) j q
+      (SupportField.restrict X (U'.extend 1))) :
+    q ∈ constructionPairs P D R 𝓚 Ω j X :=
+  ⟨o, κ, _, _, hf.isConstructionPair_of_isValidForFactorField hp hc hR hji hΩ hXD hF he⟩
+
+include he
+
+/-- The small-set criterion of Core `lem:base-current`(iii) for the canonical logarithm.
+At equal scales the parent base still needs (E4) on `X`. -/
+theorem scaled_iff_of_isValidForFactorField :
+    (IsConstructionPair P D R 𝓚 o κ Ω j X q (SupportField.restrict X (U'.extend 1))
+        (movedFormOn (C.spacing 0) X A 𝔄') ∧
+      HasScaledConditions P Ω R κ j q (SupportField.restrict X (U'.extend 1))
+        (movedFormOn (C.spacing 0) X A 𝔄')) ↔
+      (j = g → HasBaseCurrentConditions P Ω (R.scaledBounds P.β j) j (q'.restrict hXY)
+        (SupportField.restrict X (U'.extend 1)) 𝔄') :=
+  hf.scaled_iff hp hc hR hji hΩ hXD
+    (hp.isLogMoveField_movedFormOn_of_isValidForFactorField hF hf) he
+
+/-- Small-set membership without a choice of logarithm (Core `lem:base-current`(iii)). -/
+theorem mem_scaledConstructionPairs_of_isValidForFactorField
+    (hs : j < g ∨ HasScaledConditions P Ω' R κ' g q' U' 𝔄' ∨
+      HasBaseCurrentConditions P Ω (R.scaledBounds P.β j) j (q'.restrict hXY)
+        (SupportField.restrict X (U'.extend 1)) 𝔄') :
+    q ∈ scaledConstructionPairs P D R 𝓚 Ω j X :=
+  hf.mem_scaledConstructionPairs_of_scaledBounds hp hc hR hji hΩ hXD
+    (hp.isLogMoveField_movedFormOn_of_isValidForFactorField hF hf) he hs
 
 end PairOn.IsStep
 

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.FieldSize
 public import CoreLean.WilsonLoop.Core.PairSpace
 public import CoreLean.WilsonLoop.Sanity.Gauge
 
@@ -347,12 +348,40 @@ theorem PairOn.gauge_of_forall_gauge {P : PairOn N X → Prop}
 
 end Ingredients
 
+section FieldSize
+
+variable {S : Scales} {G : GaugeGroup N} {X T : Finset (Site S.size)}
+
+/-- A unitary change of gauge preserves both bounds of (E3) on the bonds and plaquettes of
+`X` based in `T` (Core `def:evaluation-pairs`, `lem:covariance`, `lem:norms`(iii)). -/
+theorem IsFieldOfSizeOn.gauge {U : SupportField G X} {j : ℕ} {ρ : ℝ} {A : Form1 N S.size}
+    (h : IsFieldOfSizeOn S (U.extend 1).toConfig X T j ρ A) (u : Site S.size → G.carrier) :
+    IsFieldOfSizeOn S ((U.gauge u).extend 1).toConfig X T j ρ (AdF1 (fun x ↦ (u x : GLN)) A) where
+  A_le b hb hx := by rw [norm_AdF1_apply]; exact h.A_le b hb hx
+  grad_le x hx μ ν hp := by
+    rw [norm_Dfw_AdF1_gauge_of_subset u _ hp]
+    exact h.grad_le x hx μ ν hp
+
+/-- **The size of a field is invariant under the gauge transformations with values in `G`** (Core
+`lem:covariance`, `lem:norms`(iii)), with the transports of the transformed gauge field. -/
+theorem IsFieldOfSize.gauge {U : SupportField G X} {j : ℕ} {ρ : ℝ} {A : Form1 N S.size}
+    (h : IsFieldOfSize S (U.extend 1).toConfig X j ρ A) (u : Site S.size → G.carrier) :
+    IsFieldOfSize S ((U.gauge u).extend 1).toConfig X j ρ (AdF1 (fun x ↦ (u x : GLN)) A) :=
+  isFieldOfSizeOn_self_iff.1 ((isFieldOfSizeOn_self_iff.2 h).gauge u)
+
+end FieldSize
+
 /-! ### The representatives of a transformed pair -/
 
 section Representatives
 
 variable {C : CubeSystem} {G : GaugeGroup N} {βd Br : ℝ} {j : ℕ} {X : Finset (Site C.size)}
   {α₀ α₁ γ₀ : ℝ} {q : PairOn N X} {U : SupportField G X} {A' : Form1 N C.size}
+
+/-- The field bounds of Core `def:pair-space`(i),(ii) give the size at scale `j` on `X`. -/
+theorem IsPairSpaceConfigRep.isFieldOfSize (h : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A') :
+    IsFieldOfSize C.toScales (U.extend 1).toConfig X j α₁ A' :=
+  ⟨h.form_le, h.grad_le⟩
 
 /-- **The conditions on the configuration are gauge covariant** (Core, the remark after
 `def:pair-space`, for the conditions (i), (ii) and the plaquettes of (iii)): if `(U, A')` is a
@@ -369,8 +398,8 @@ theorem IsPairSpaceConfigRep.gauge (h : IsPairSpaceConfigRep C G Br j α₀ α�
     rw [plaqDev_extend_gauge_of_subset (p := (x, μ, ν)) u hp]; exact h.plaq_le x μ ν hμν hp
   box B hB hs hX := (h.box B hB hs hX).extend_gauge u hX
   form_mem b hb := GaugeGroup.Ad_mem_lieC_of_mem (u _).2 (h.form_mem b hb)
-  form_le b hb := by rw [norm_AdF1_apply]; exact h.form_le b hb
-  grad_le x μ ν hp := by rw [norm_Dfw_AdF1_gauge_of_subset u _ hp]; exact h.grad_le x μ ν hp
+  form_le := (h.isFieldOfSize.gauge u).A_le
+  grad_le := (h.isFieldOfSize.gauge u).grad_le
   plaq_pair_le x μ ν hμν hp := by
     rw [hs_plaq_toConfig_gauge_sub_one (p := (x, μ, ν)) u hp]; exact h.plaq_pair_le x μ ν hμν hp
 

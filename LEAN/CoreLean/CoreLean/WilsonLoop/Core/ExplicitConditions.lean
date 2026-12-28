@@ -77,10 +77,13 @@ theorem layer_sum_le {θ β : ℝ} (hθ : 1 / 2 ≤ θ) (hθ1 : θ ≤ 1) (hβ0 
 /-- The growth of the radii (`lem:factor-field`(i)), in the form in which it is used. -/
 def RadiusGrowth (ρ : ℕ → ℝ) : Prop := ∀ i g : ℕ, i < g → ρ g ≤ 3 / 4 * 2 ^ (g - i) * ρ i
 
-/-- The form of the core: `ρ_g ≤ (1 + β₀)(g - i)^{1/2}ρ_i` with `(1 + β₀)² ≤ 2`. -/
-theorem radiusGrowth_of_sqrt {ρ : ℕ → ℝ} (hρ : ∀ i, 0 ≤ ρ i) {β₀ : ℝ} (hβ₀ : (1 + β₀) ^ 2 ≤ 2)
-    (h : ∀ i g : ℕ, i < g → ρ g ≤ (1 + β₀) * Real.sqrt ((g - i : ℕ) : ℝ) * ρ i) : RadiusGrowth ρ := fun i g hig => by
-  refine (h i g hig).trans (mul_le_mul_of_nonneg_right ?_ (hρ i))
+/-- The square-root bound of Core `lem:factor-field`(i) implies the geometric bound
+between these two scales, independently of the radii at any other scales. -/
+theorem radius_le_of_sqrt {ρ : ℕ → ℝ} {i g : ℕ} (hρ : 0 ≤ ρ i) {β₀ : ℝ}
+    (hβ₀ : (1 + β₀) ^ 2 ≤ 2) (hig : i < g)
+    (h : ρ g ≤ (1 + β₀) * Real.sqrt ((g - i : ℕ) : ℝ) * ρ i) :
+    ρ g ≤ 3 / 4 * 2 ^ (g - i) * ρ i := by
+  refine h.trans (mul_le_mul_of_nonneg_right ?_ hρ)
   obtain ⟨s, hs⟩ : ∃ s, g - i = s + 1 := ⟨g - i - 1, by omega⟩
   rw [hs]
   have h1 : (((s + 1 : ℕ)) : ℝ) ≤ 2 ^ s := by exact_mod_cast Nat.lt_two_pow_self (n := s)
@@ -88,11 +91,18 @@ theorem radiusGrowth_of_sqrt {ρ : ℕ → ℝ} (hρ : ∀ i, 0 ≤ ρ i) {β₀
   have h3 : Real.sqrt ((s + 1 : ℕ) : ℝ) ≤ 2 ^ s := by
     refine Real.sqrt_le_iff.2 ⟨by positivity, h1.trans ?_⟩
     rw [sq]; exact le_mul_of_one_le_right (by positivity) h2
-  have h4 : 1 + β₀ ≤ 3 / 2 := abs_le_of_sq_le_sq' (by linarith only [hβ₀] : (1 + β₀) ^ 2 ≤ (3 / 2) ^ 2) (by norm_num) |>.2
+  have h4 : 1 + β₀ ≤ 3 / 2 :=
+    (abs_le_of_sq_le_sq' (by linarith only [hβ₀] : (1 + β₀) ^ 2 ≤ (3 / 2) ^ 2) (by norm_num)).2
   calc (1 + β₀) * Real.sqrt ((s + 1 : ℕ) : ℝ) ≤ 3 / 2 * Real.sqrt ((s + 1 : ℕ) : ℝ) :=
         mul_le_mul_of_nonneg_right h4 (Real.sqrt_nonneg _)
     _ ≤ 3 / 2 * 2 ^ s := mul_le_mul_of_nonneg_left h3 (by norm_num)
     _ = 3 / 4 * 2 ^ (s + 1) := by rw [pow_succ]; ring
+
+/-- The growth bound of Core `lem:factor-field`(i) implies `RadiusGrowth`. -/
+theorem radiusGrowth_of_sqrt {ρ : ℕ → ℝ} (hρ : ∀ i, 0 ≤ ρ i) {β₀ : ℝ} (hβ₀ : (1 + β₀) ^ 2 ≤ 2)
+    (h : ∀ i g : ℕ, i < g → ρ g ≤ (1 + β₀) * Real.sqrt ((g - i : ℕ) : ℝ) * ρ i) :
+    RadiusGrowth ρ :=
+  fun i g hig ↦ radius_le_of_sqrt (hρ i) hβ₀ hig (h i g hig)
 
 /-! ### The conditions -/
 

@@ -504,7 +504,7 @@ variable {D : ℕ → Set (Finset (Site C.size))} {𝓚 : ConstructionClasses C 
   (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g r ν)
   (hL : 7 ≤ C.L ^ n) (hρ₁ : ∀ i ≤ n, R.ρ₁ i ≤ 1 / 64) (hρ₂ : R.ρ₂ n ≤ 1)
   (hp : IsConstructionPair P D R 𝓚 o κ Ω n Y q U 𝔄) (hs : HasScaledConditions P Ω R κ n q U 𝔄)
-  (hc : 𝓚.HasRootCurrents P) (hR : R.IsValidForBaseCurrent P.β C.L)
+  (hc : 𝓚.HasRootCurrents P) (hR : R.IsValidForBaseCurrent P.β C.L C.k)
   (hκ : κ ≠ .twisted) (h𝓚 : C.rotationTwist n 𝒜 v g ∈ 𝓚.twist n Y U)
   (h𝔄 : IsLogMoveField (C.spacing 0) Y
     (twistField (C.spacing 0) q.toConfig (C.rotationTwist n 𝒜 v g)) 𝔄 𝔄')
@@ -542,13 +542,36 @@ theorem gauge_mem_scaledConstructionPairs_of_norm_le
     {D : ℕ → Set (Finset (Site C.size))} {𝓚 : ConstructionClasses C G} {o : ℕ∞}
     {κ : ConstructionKind} {𝔄 : Form1 N C.size}
     (hp : IsConstructionPair P D R 𝓚 o κ Ω n Y q U 𝔄) (hs : HasScaledConditions P Ω R κ n q U 𝔄)
-    (hc : 𝓚.HasRootCurrents P) (hR : R.IsValidForBaseCurrent P.β C.L)
+    (hc : 𝓚.HasRootCurrents P) (hR : R.IsValidForBaseCurrent P.β C.L C.k)
     (hκ : κ ≠ .twisted) (h𝓚 : C.rotationTwist n 𝒜 v g ∈ 𝓚.twist n Y U)
     (h𝔄 : ∀ b ∈ bondsIn Y, C.spacing 0 * ‖𝔄 b.1 b.2‖ ≤ 1 / 32) :
     q.gauge (fun x ↦ expU (I • C.rotationTwist n 𝒜 v g x)) ∈
       scaledConstructionPairs P D R 𝓚 Ω n Y :=
   h.gauge_mem_scaledConstructionPairs hL hρ₁ hρ₂ hp hs hc hR hκ h𝓚
     (h.isLogMoveField_movedFormOn hL hρ₁ hρ₂ h𝔄)
+
+/-- The formation of the rotated pair at the logarithm of the product
+(Core `prop:lumped-rotations`(ii), `lem:factor-field`(ii)). -/
+theorem isConstructionPair_of_isValidForFactorField
+    (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g r ν)
+    (hL : 7 ≤ C.L ^ n) (hρ₁ : ∀ i ≤ n, R.ρ₁ i ≤ 1 / 64)
+    {D : ℕ → Set (Finset (Site C.size))} {𝓚 : ConstructionClasses C G} {o : ℕ∞}
+    {κ : ConstructionKind} {𝔄 : Form1 N C.size}
+    (hp : IsConstructionPair P D R 𝓚 o κ Ω n Y q U 𝔄) (hs : HasScaledConditions P Ω R κ n q U 𝔄)
+    (hc : 𝓚.HasRootCurrents P) (hR : R.IsValidForBaseCurrent P.β C.L C.k) {β₀ c : ℝ}
+    (hF : R.IsValidForFactorField β₀ c C.k) (hκ : κ ≠ .twisted)
+    (h𝓚 : C.rotationTwist n 𝒜 v g ∈ 𝓚.twist n Y U) :
+    IsConstructionPair P D R 𝓚 o .twisted Ω n Y
+        (q.gauge fun x ↦ expU (I • C.rotationTwist n 𝒜 v g x)) U
+        (movedFormOn (C.spacing 0) Y
+          (twistField (C.spacing 0) q.toConfig (C.rotationTwist n 𝒜 v g)) 𝔄) ∧
+      HasScaledConditions P Ω R .twisted n
+        (q.gauge fun x ↦ expU (I • C.rotationTwist n 𝒜 v g x)) U
+        (movedFormOn (C.spacing 0) Y
+          (twistField (C.spacing 0) q.toConfig (C.rotationTwist n 𝒜 v g)) 𝔄) := by
+  have hρ₂ := (hF.ρ₂_le hn).trans (by norm_num : (1 : ℝ) / 1024 ≤ 1)
+  exact h.isConstructionPair hL hρ₁ hρ₂ hp hs hc hR hκ h𝓚
+    (h.isLogMoveField_movedFormOn hL hρ₁ hρ₂ (hp.spacing_zero_mul_norm_moveField_le hF))
 
 /-- **The rotated pair belongs to the small set** (Core `prop:lumped-rotations`(ii)), for radii
 with the hypotheses of `lem:factor-field`(ii): the field of the move of the pair is small by
@@ -560,13 +583,12 @@ theorem gauge_mem_scaledConstructionPairs_of_isValidForFactorField
     {D : ℕ → Set (Finset (Site C.size))} {𝓚 : ConstructionClasses C G} {o : ℕ∞}
     {κ : ConstructionKind} {𝔄 : Form1 N C.size}
     (hp : IsConstructionPair P D R 𝓚 o κ Ω n Y q U 𝔄) (hs : HasScaledConditions P Ω R κ n q U 𝔄)
-    (hc : 𝓚.HasRootCurrents P) (hR : R.IsValidForBaseCurrent P.β C.L) {β₀ c : ℝ}
+    (hc : 𝓚.HasRootCurrents P) (hR : R.IsValidForBaseCurrent P.β C.L C.k) {β₀ c : ℝ}
     (hF : R.IsValidForFactorField β₀ c C.k) (hκ : κ ≠ .twisted)
     (h𝓚 : C.rotationTwist n 𝒜 v g ∈ 𝓚.twist n Y U) :
     q.gauge (fun x ↦ expU (I • C.rotationTwist n 𝒜 v g x)) ∈
       scaledConstructionPairs P D R 𝓚 Ω n Y :=
-  h.gauge_mem_scaledConstructionPairs_of_norm_le hL hρ₁ ((hF.ρ₂_le hn).trans (by norm_num)) hp hs hc
-    hR hκ h𝓚 (hp.spacing_zero_mul_norm_moveField_le hF)
+  ⟨o, .twisted, U, _, h.isConstructionPair_of_isValidForFactorField hL hρ₁ hp hs hc hR hF hκ h𝓚⟩
 
 /-- **`P^w` is real if `P` is real and `g` has its values in `G`** (Core
 `prop:lumped-rotations`(ii)). -/

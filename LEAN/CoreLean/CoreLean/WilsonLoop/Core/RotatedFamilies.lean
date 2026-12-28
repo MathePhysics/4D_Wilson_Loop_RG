@@ -139,7 +139,7 @@ theorem IsConstructionFamily.rotate (hF : IsConstructionFamily P D R 𝓡 F o κ
     (hgr : ∀ z ∈ F, star z = z → ∀ y ∈ 𝒜, g z y ∈ G.carrier) (hL : 7 ≤ C.L ^ j)
     (hρ₁ : ∀ i ≤ j, R.ρ₁ i ≤ 1 / 64) (hρ₂ : R.ρ₂ j ≤ 1)
     (hs : ∀ z ∈ F, HasScaledConditions P Ω R κ j (φ z) U (𝔄 z)) (hc : 𝓚.HasRootCurrents P)
-    (hR : R.IsValidForBaseCurrent P.β C.L) (hκ : κ ≠ .twisted)
+    (hR : R.IsValidForBaseCurrent P.β C.L C.k) (hκ : κ ≠ .twisted)
     (h𝓚 : ∀ z ∈ F, C.rotationTwist j 𝒜 v (g z) ∈ 𝓚.twist j X U) (h𝔄F : IsForm1Family G F 𝔄')
     (h𝔄 : ∀ z ∈ F, IsLogMoveField (C.spacing 0) X
       (twistField (C.spacing 0) (φ z).toConfig (C.rotationTwist j 𝒜 v (g z))) (𝔄 z) (𝔄' z)) :
@@ -185,7 +185,7 @@ theorem IsConstructionFamily.rotate_movedFormOn
     (hgr : ∀ z ∈ F, star z = z → ∀ y ∈ 𝒜, g z y ∈ G.carrier) (hL : 7 ≤ C.L ^ j)
     (hρ₁ : ∀ i ≤ j, R.ρ₁ i ≤ 1 / 64) (hρ₂ : R.ρ₂ j ≤ 1)
     (hs : ∀ z ∈ F, HasScaledConditions P Ω R κ j (φ z) U (𝔄 z)) (hc : 𝓚.HasRootCurrents P)
-    (hR : R.IsValidForBaseCurrent P.β C.L) (hκ : κ ≠ .twisted)
+    (hR : R.IsValidForBaseCurrent P.β C.L C.k) (hκ : κ ≠ .twisted)
     (h𝓚 : ∀ z ∈ F, C.rotationTwist j 𝒜 v (g z) ∈ 𝓚.twist j X U)
     (h𝔄 : ∀ z ∈ F, ∀ b ∈ bondsIn X, C.spacing 0 * ‖𝔄 z b.1 b.2‖ ≤ 1 / 32) :
     IsConstructionFamily P D R 𝓡 F o .twisted Ω j X
@@ -214,7 +214,7 @@ theorem IsConstructionFamily.rotate_of_isValidForFactorField
     (hgr : ∀ z ∈ F, star z = z → ∀ y ∈ 𝒜, g z y ∈ G.carrier) (hL : 7 ≤ C.L ^ j)
     (hρ₁ : ∀ i ≤ j, R.ρ₁ i ≤ 1 / 64)
     (hs : ∀ z ∈ F, HasScaledConditions P Ω R κ j (φ z) U (𝔄 z)) (hc : 𝓚.HasRootCurrents P)
-    (hR : R.IsValidForBaseCurrent P.β C.L) {β₀ c : ℝ} (hR' : R.IsValidForFactorField β₀ c C.k)
+    (hR : R.IsValidForBaseCurrent P.β C.L C.k) {β₀ c : ℝ} (hR' : R.IsValidForFactorField β₀ c C.k)
     (hκ : κ ≠ .twisted) (h𝓚 : ∀ z ∈ F, C.rotationTwist j 𝒜 v (g z) ∈ 𝓚.twist j X U) :
     IsConstructionFamily P D R 𝓡 F o .twisted Ω j X
         (fun z ↦ (φ z).gauge fun x ↦ expU (I • C.rotationTwist j 𝒜 v (g z) x)) U
@@ -237,7 +237,7 @@ theorem IsConstructionFamily.rotate_of_isRoot
     (hgr : ∀ z ∈ F, star z = z → ∀ y ∈ 𝒜, g z y ∈ G.carrier) (hL : 7 ≤ C.L ^ j)
     (hρ₁ : ∀ i ≤ j, R.ρ₁ i ≤ 1 / 64) (hρ₂ : R.ρ₂ j ≤ 1)
     (hs : ∀ z ∈ F, HasScaledConditions P Ω R κ j (φ z) U (𝔄 z)) (hc : 𝓚.HasRootCurrents P)
-    (hR : R.IsValidForBaseCurrent P.β C.L)
+    (hR : R.IsValidForBaseCurrent P.β C.L C.k)
     (h𝓚 : ∀ z ∈ F, C.rotationTwist j 𝒜 v (g z) ∈ 𝓚.twist j X U) :
     IsConstructionFamily P D R 𝓡 F o .twisted Ω j X
         (fun z ↦ (φ z).gauge fun x ↦ expU (I • C.rotationTwist j 𝒜 v (g z) x)) U

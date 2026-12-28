@@ -440,6 +440,12 @@ variable {C : CubeSystem} {G : GaugeGroup N} {βd Br : ℝ} {Ω : ℕ → Finset
   {X : Finset (Site C.size)} {bd : LayerBounds} {q : PairOn N X} {U : SupportField G X}
   {A' : Form1 N C.size} {F : SecondEntryForms N C.size}
 
+/-- The bounds of Core `def:evaluation-pairs`(E3) are taken at the first site in layer `m`. -/
+theorem IsLayerPairRep.isFieldOfSizeOn (h : IsLayerPairRep C G βd Br Ω j bd q U A' F)
+    {m : ℕ} (hm : m ≤ j) :
+    IsFieldOfSizeOn C.toScales (U.extend 1).toConfig X (layerOf Ω j X m) m (bd.form m) A' :=
+  ⟨h.form_le m hm, h.grad_le m hm⟩
+
 /-- **The conditions on the layers are gauge covariant** (Core `def:evaluation-pairs`: "the
 explicit conditions are invariant under a gauge transformation with values in `G` which is applied
 to the pair, to its gauge field, and to the forms of (E4)"; the remark after `def:pair-space`): if
@@ -468,9 +474,8 @@ theorem IsLayerPairRep.gauge (h : IsLayerPairRep C G βd Br Ω j bd q U A' F) (h
       box_class := fun m hm B hB ↦ (h.box_class m hm B hB).extend_gauge u (hX B)
       box_top := fun B hB hΩ ↦ (h.box_top B hB hΩ).extend_gauge u (hX B)
       form_mem := fun b hb ↦ GaugeGroup.Ad_mem_lieC_of_mem (u _).2 (h.form_mem b hb)
-      form_le := fun m hm b hb hx ↦ by rw [norm_AdF1_apply]; exact h.form_le m hm b hb hx
-      grad_le := fun m hm x hx μ ν hp ↦ by
-        rw [norm_Dfw_AdF1_gauge_of_subset u _ hp]; exact h.grad_le m hm x hx μ ν hp }
+      form_le := fun _ hm ↦ ((h.isFieldOfSizeOn hm).gauge u).A_le
+      grad_le := fun _ hm ↦ ((h.isFieldOfSizeOn hm).gauge u).grad_le }
 
 /-- **A pair and its transform satisfy the conditions on the layers together** (Core
 `def:evaluation-pairs`: "a pair and such a transform of it satisfy them together"), for a gauge

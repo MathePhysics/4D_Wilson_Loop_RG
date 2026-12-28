@@ -16,8 +16,8 @@ differences are bounded by those of `λ`.
 
 ## Main definitions
 
-* `IsFieldOfSizeOn S U X T i ρ A`: `a_i ‖A‖ ≤ ρ` and `a_i² ‖∇_U A‖ ≤ ρ` at the bonds and the
-  plaquettes of `X` based at the sites of `T`: (E3) of `def:evaluation-pairs` on one layer `T`.
+* `IsFieldOfSizeOn S U X T i ρ A` (from `FieldSize`) gives `a_i ‖A‖ ≤ ρ` and `a_i² ‖∇_U A‖ ≤ ρ` on
+  bonds and plaquettes of `X` based in `T` as in (E3) of `def:evaluation-pairs`.
 * `IsTwistOfSize S U X T i μ lam`: the bounds `eq:twist-size` of `λ` near the part `T` of a layer,
   from the predicate `HasTwistBoundsOn`.
 * `twistField a 𝐔 lam`: the field `𝐀`.
@@ -61,24 +61,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 /-! ### The sizes on a layer -/
-
-/-- **The size of a `1`-form at scale `i` on a part `T` of `X`** (Core `def:evaluation-pairs`(E3)
-for one layer `T = X_i`): `a_i ‖A‖ ≤ ρ` at the bonds of `X` which begin in `T` and
-`a_i² ‖∇_U A‖ ≤ ρ` at the plaquettes of `X` based in `T`.  For `T = X` it is `IsFieldOfSize`. -/
-structure IsFieldOfSizeOn (S : Scales) (U : Config N S.size) (X T : Finset (Site S.size)) (i : ℕ)
-    (ρ : ℝ) (A : Form1 N S.size) : Prop where
-  /-- `a_i ‖A‖ ≤ ρ` at the bonds of `X` which begin in `T`. -/
-  A_le : ∀ b ∈ bondsIn X, b.2 ∈ T → S.spacing i * ‖A b.1 b.2‖ ≤ ρ
-  /-- `a_i² ‖∇_U A‖ ≤ ρ` at the plaquettes of `X` based in `T`. -/
-  grad_le : ∀ x ∈ T, ∀ μ ν, plaqCorners x μ ν ⊆ X →
-    S.spacing i ^ 2 * ‖Dfw (S.spacing 0 : ℂ) U μ (A ν) x‖ ≤ ρ
-
-theorem isFieldOfSizeOn_self_iff {S : Scales} {U : Config N S.size} {X : Finset (Site S.size)}
-    {i : ℕ} {ρ : ℝ} {A : Form1 N S.size} :
-    IsFieldOfSizeOn S U X X i ρ A ↔ IsFieldOfSize S U X i ρ A :=
-  ⟨fun h ↦ ⟨fun b hb ↦ h.A_le b hb (mem_bondsIn.1 hb).1,
-    fun x μ ν hx ↦ h.grad_le x (hx (mem_plaqCorners_self x μ ν)) μ ν hx⟩,
-    fun h ↦ ⟨fun b hb _ ↦ h.A_le b hb, fun x _ μ ν hx ↦ h.grad_le x μ ν hx⟩⟩
 
 /-- The size weakens as the bound grows. -/
 theorem IsFieldOfSizeOn.mono_const {S : Scales} {U : Config N S.size} {X T : Finset (Site S.size)}

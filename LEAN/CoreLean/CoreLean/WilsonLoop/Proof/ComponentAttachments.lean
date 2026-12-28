@@ -578,6 +578,7 @@ theorem componentAttachments : True := by
   have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs_of_isValidForFactorField
   -- The same real point along the rotations of prop:lumped-rotations(ii).
   have _ := @IsRotationSetting.hasRealPoint
+  have _ := @IsRotationSetting.hasRealPoint_of_isValidForFactorField
   have _ := @IsRotationSetting.isReal_gauge
   -- Along a family of pairs and rotations, with the gauges at the anchors which the fixed gauge
   -- field gives, the transforms form a family (prop:lumped-rotations(iv), first clause).
@@ -594,6 +595,11 @@ theorem componentAttachments : True := by
   have _ := @StepNumbers.IsAdmissible.isValidForFactorField
   have _ := @EvaluationRadii.IsConstant.isValidForFactorField
   have _ := @IsConstructionFamily.rotate_of_isValidForFactorField.{0}
+  -- lem:base-current(iii) with the logarithm supplied by lem:factor-field(ii).
+  have _ := @EvaluationRadii.IsValidForFactorField.isValidForBaseCurrent
+  have _ := @PairOn.IsStep.mem_constructionPairs_of_isValidForFactorField
+  have _ := @PairOn.IsStep.scaled_iff_of_isValidForFactorField
+  have _ := @PairOn.IsStep.mem_scaledConstructionPairs_of_isValidForFactorField
   -- The change of the background, for lem:second-pair-frame, lem:frame-admissible and
   -- prop:third-pair(iv): the forms of a second entry, their numbers, and the norms of a form.
   have _ := @SecondEntryForms.IsOfUnitSizeOn.withConfig

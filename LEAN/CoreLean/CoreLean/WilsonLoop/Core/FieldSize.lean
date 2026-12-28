@@ -23,6 +23,7 @@ numbers of a shift are therefore the size (`SecondEntryForms.IsOfSizeOn`) of the
 ## Main definitions
 
 * `CoreLean.WilsonLoop.IsFieldOfSize S U X j ρ 𝐀`: `a_j ‖𝐀‖_∞ ≤ ρ` and `a_j² ‖∇_U 𝐀‖_∞ ≤ ρ` on `X`.
+* `IsFieldOfSizeOn` restricts the bounds to bonds and plaquettes based in a given set.
 * `CoreLean.WilsonLoop.SecondEntryForms.gradForms a U 𝐀 ψ'`: the forms `(∇_U 𝐀, ψ', 0)`.
 * `CoreLean.WilsonLoop.IsShiftOfSize S U X j β ρ 𝐀 ψ'`: the five numbers of `eq:shift-domain` are
   at most `ρ`.
@@ -100,6 +101,24 @@ structure IsFieldOfSize (S : Scales) (U : Config N S.size) (X : Finset (Site S.s
   /-- `a_j² ‖∇_U 𝐀‖_∞ ≤ ρ` on the plaquettes of `X`. -/
   grad_le : ∀ x μ ν, plaqCorners x μ ν ⊆ X →
     S.spacing j ^ 2 * ‖Dfw (S.spacing 0 : ℂ) U μ (A ν) x‖ ≤ ρ
+
+/-- **The size of a `1`-form at scale `i` on a part `T` of `X`** (Core `def:evaluation-pairs`(E3)
+for one layer `T = X_i`): `a_i ‖A‖ ≤ ρ` at the bonds of `X` which begin in `T` and
+`a_i² ‖∇_U A‖ ≤ ρ` at the plaquettes of `X` based in `T`.  For `T = X` it is `IsFieldOfSize`. -/
+structure IsFieldOfSizeOn (S : Scales) (U : Config N S.size) (X T : Finset (Site S.size)) (i : ℕ)
+    (ρ : ℝ) (A : Form1 N S.size) : Prop where
+  /-- `a_i ‖A‖ ≤ ρ` at the bonds of `X` which begin in `T`. -/
+  A_le : ∀ b ∈ bondsIn X, b.2 ∈ T → S.spacing i * ‖A b.1 b.2‖ ≤ ρ
+  /-- `a_i² ‖∇_U A‖ ≤ ρ` at the plaquettes of `X` based in `T`. -/
+  grad_le : ∀ x ∈ T, ∀ μ ν, plaqCorners x μ ν ⊆ X →
+    S.spacing i ^ 2 * ‖Dfw (S.spacing 0 : ℂ) U μ (A ν) x‖ ≤ ρ
+
+theorem isFieldOfSizeOn_self_iff {S : Scales} {U : Config N S.size} {X : Finset (Site S.size)}
+    {i : ℕ} {ρ : ℝ} {A : Form1 N S.size} :
+    IsFieldOfSizeOn S U X X i ρ A ↔ IsFieldOfSize S U X i ρ A :=
+  ⟨fun h ↦ ⟨fun b hb ↦ h.A_le b hb (mem_bondsIn.1 hb).1,
+    fun x μ ν hx ↦ h.grad_le x (hx (mem_plaqCorners_self x μ ν)) μ ν hx⟩,
+    fun h ↦ ⟨fun b hb _ ↦ h.A_le b hb, fun x _ μ ν hx ↦ h.grad_le x μ ν hx⟩⟩
 
 namespace IsFieldOfSize
 

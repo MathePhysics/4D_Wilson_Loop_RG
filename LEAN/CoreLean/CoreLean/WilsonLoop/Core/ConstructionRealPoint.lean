@@ -242,7 +242,7 @@ theorem IsRotationSetting.hasRealPoint {hj : j ≤ C.k} {A' 𝔄' : Form1 N C.si
     {r ν : ℝ} (h : IsRotationSetting P R Ω j hj q U A' F 𝒜 v g r ν)
     (hL : 7 ≤ C.L ^ j) (hρ₁ : ∀ i ≤ j, R.ρ₁ i ≤ 1 / 64) (hρ₂ : R.ρ₂ j ≤ 1)
     (hp : HasRealPoint P D R 𝓡 o κ Ω j X q U 𝔄 p) (hs : HasScaledConditions P Ω R κ j q U 𝔄)
-    (hc : 𝓚.HasRootCurrents P) (hR : R.IsValidForBaseCurrent P.β C.L)
+    (hc : 𝓚.HasRootCurrents P) (hR : R.IsValidForBaseCurrent P.β C.L C.k)
     (hk : κ ≠ .twisted) (hl : C.rotationTwist j 𝒜 v g ∈ 𝓚.twist j X U)
     (ha : IsLogMoveField (C.spacing 0) X
       (twistField (C.spacing 0) q.toConfig (C.rotationTwist j 𝒜 v g)) 𝔄 𝔄') :
@@ -266,5 +266,30 @@ theorem IsRotationSetting.hasRealPoint {hj : j ≤ C.k} {A' 𝔄' : Form1 N C.si
       field := ha
       base := fun _ ↦ e.symm ▸ ht.hasBaseCurrentConditions hc hR }
   rwa [e] at key
+
+/-- Core `prop:lumped-rotations`(ii) at the canonical field of the move. The prescribed
+real point is unchanged when the twist is reset (Core `lem:real-point`). -/
+theorem IsRotationSetting.hasRealPoint_of_isValidForFactorField
+    {hj : j ≤ C.k} {A' : Form1 N C.size}
+    {F : SecondEntryForms N C.size} {𝒜 : Finset (Site C.size)}
+    {v : Site C.size → Site C.size → G.carrier} {g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    {r ν : ℝ} (h : IsRotationSetting P R Ω j hj q U A' F 𝒜 v g r ν)
+    (hL : 7 ≤ C.L ^ j) (hρ₁ : ∀ i ≤ j, R.ρ₁ i ≤ 1 / 64)
+    (hp : HasRealPoint P D R 𝓡 o κ Ω j X q U 𝔄 p) (hs : HasScaledConditions P Ω R κ j q U 𝔄)
+    (hc : 𝓚.HasRootCurrents P) (hR : R.IsValidForBaseCurrent P.β C.L C.k)
+    {β₀ c : ℝ} (hF : R.IsValidForFactorField β₀ c C.k)
+    (hk : κ ≠ .twisted) (hl : C.rotationTwist j 𝒜 v g ∈ 𝓚.twist j X U) :
+    HasRealPoint P D R 𝓡 o .twisted Ω j X
+        (q.gauge fun x ↦ expU (I • C.rotationTwist j 𝒜 v g x)) U
+        (movedFormOn (C.spacing 0) X
+          (twistField (C.spacing 0) q.toConfig (C.rotationTwist j 𝒜 v g)) 𝔄) p ∧
+      HasScaledConditions P Ω R .twisted j
+        (q.gauge fun x ↦ expU (I • C.rotationTwist j 𝒜 v g x)) U
+        (movedFormOn (C.spacing 0) X
+          (twistField (C.spacing 0) q.toConfig (C.rotationTwist j 𝒜 v g)) 𝔄) := by
+  have hρ₂ := (hF.ρ₂_le hj).trans (by norm_num : (1 : ℝ) / 1024 ≤ 1)
+  exact h.hasRealPoint hL hρ₁ hρ₂ hp hs hc hR hk hl
+    (h.isLogMoveField_movedFormOn hL hρ₁ hρ₂
+      (hp.isConstructionPair.spacing_zero_mul_norm_moveField_le hF))
 
 end CoreLean.WilsonLoop
