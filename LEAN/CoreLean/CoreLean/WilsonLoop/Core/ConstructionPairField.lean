@@ -318,9 +318,9 @@ theorem exists_isFactorField (h : IsConstructionPair P D R 𝓚 o κ Ω j X q U 
       IsFactorField G (U.extend 1).toConfig X Prod.snd l j
         (fun i ↦ factorFieldConst C.L β₀ * c * (1 / 2) ^ (j - i) * R.ρ₀ i) 𝔄 := by
   obtain ⟨l, hl⟩ := h.exists_isFormationFields
-  refine ⟨l, hl, (factor_field P.setting.hG (fun b _ ↦ (U.extend 1 b.1 b.2).2) hR.β₀_nonneg
-    hR.c_pos.le hR.c_le (g := Prod.fst) (fun e he ↦ (hl.scale_mem e he).1) hl.count_le_two
-    (fun e he ↦ ⟨(R.ρ₀_pos _).le, hR.ρ₀_le_one _ (hl.scale_mem e he).2⟩)
+  refine ⟨l, hl, (isFactorField_factorField P.setting.hG (fun b _ ↦ (U.extend 1 b.1 b.2).2)
+    hR.β₀_nonneg hR.c_pos.le hR.c_le (g := Prod.fst) (fun e he ↦ (hl.scale_mem e he).1)
+    hl.count_le_two (fun e he ↦ ⟨(R.ρ₀_pos _).le, hR.ρ₀_le_one _ (hl.scale_mem e he).2⟩)
     (fun i _ ↦ (R.ρ₀_pos i).le)
     (fun i _ e he hie ↦ hR.growth i e.1 hie (hl.scale_mem e he).2)
     (fun e he ↦ hR.ρ₂_eq e.1 (hl.scale_mem e he).2 ▸ hl.size e he) hl.mem_lieC).congr

@@ -12,8 +12,9 @@ public import CoreLean.WilsonLoop.Core.ProductForm
 * `factorField` folds the forms by `movedForm` in the order of the matrix product.
 * `factorField_of_sum_le` bounds the field and its first differences in a common unit.
 * `IsFactorField` records the value, exponential, smallness and norm conditions on `X`.
-* `factor_field` and `StepNumbers.IsAdmissible.factor_field` give the exponential identity
-  and the sum of the two supremum norms in `eq:factor-field`, with constant `factorFieldConst`.
+* `isFactorField_factorField` and `StepNumbers.IsAdmissible.isFactorField_factorField` give
+  the exponential identity and the sum of the two supremum norms in `eq:factor-field`, with
+  constant `factorFieldConst`.
 
 ## Implementation notes
 
@@ -285,7 +286,7 @@ structure IsFactorField (G : GaugeGroup N) (U : Config N S.size) (X : Finset (Si
 The indices in `l` are in product order. Each scale occurs at most twice. The estimate
 works in any order and needs only `L ≥ 3` and `β₀ ≥ 0`. The configuration `U` is required
 to be a gauge field only on the bonds of `X`. -/
-theorem factor_field [NeZero N] (hG : G.LieInput)
+theorem isFactorField_factorField [NeZero N] (hG : G.LieInput)
     (hU : ∀ b ∈ bondsIn X, U b.1 b.2 ∈ G.carrier)
     (hβ : 0 ≤ β₀) (hc : 0 ≤ c) (hc' : c ≤ 1 / 1024) {g : ι → ℕ}
     (hn : ∀ j ∈ l, n ≤ g j) (hm : ∀ k, (l.map g).count k ≤ 2)
@@ -329,7 +330,7 @@ theorem factor_field [NeZero N] (hG : G.LieInput)
 /-- **The field of a product for the admissible radii** `ρ₀ = α₀/f` (Core
 `lem:factor-field`(i) and (ii), `def:admissible`). The upper bound `α₀ ≤ f` is needed
 only at the scales used in the product. -/
-theorem StepNumbers.IsAdmissible.factor_field [NeZero N] {C : CubeSystem}
+theorem StepNumbers.IsAdmissible.isFactorField_factorField [NeZero N] {C : CubeSystem}
     {D : ThresholdData} {s : StepNumbers} (h : s.IsAdmissible D C)
     (hγ : D.γ < 1) (hq : 0 ≤ D.q₀) {f : ℝ} (hf : 0 < f)
     (hc : 0 ≤ c) (hc' : c ≤ 1 / 1024) {g : ι → ℕ}
@@ -350,7 +351,7 @@ theorem StepNumbers.IsAdmissible.factor_field [NeZero N] {C : CubeSystem}
     rw [h.α₀_eq i hi]
     have := D.Cα₀_pos
     positivity
-  refine WilsonLoop.factor_field (ρ := fun i ↦ s.α₀ i / f) hG hU D.β₀_pos.le hc hc'
+  refine WilsonLoop.isFactorField_factorField (ρ := fun i ↦ s.α₀ i / f) hG hU D.β₀_pos.le hc hc'
     (fun j hj ↦ (hg j hj).1) hm
     (fun j hj ↦ ⟨h₀ _ (hg j hj).2, (div_le_one hf).2 (hα j hj)⟩)
     (fun i hi ↦ h₀ i (hi.trans hn)) ?_ hA hC
@@ -366,7 +367,7 @@ example [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (S : Scales) :
     IsFactorField (S := S) G 1 univ (fun _ : ℕ ↦ 0) [1, 1, 2] 1
       (fun i ↦ factorFieldConst S.L (1 / 4) * (1 / 1024) * (1 / 2) ^ (1 - i) * 1)
       (factorField (S.spacing 0) (fun _ : ℕ ↦ 0) [1, 1, 2]) := by
-  refine factor_field (S := S) (g := id) (ρ := fun _ ↦ 1) (c := 1 / 1024)
+  refine isFactorField_factorField (S := S) (g := id) (ρ := fun _ ↦ 1) (c := 1 / 1024)
     (β₀ := 1 / 4) hG (fun _ _ ↦ G.carrier.one_mem) (by norm_num) (by norm_num) le_rfl
     (by simp) ?_ (by simp) (by simp) ?_
     (fun _ _ ↦ IsFieldOfSize.zero (by norm_num))

@@ -324,7 +324,7 @@ theorem componentAttachments : True := by
   -- so the hypotheses of lem:wilson-tail hold there at the real pairs over the new background, on
   -- the set `𝖻_X^{∼3}` of lem:component-hypotheses
   have _ := @MinimiserConstants.BoxConstants.HasWilsonTailCentreRuns.exists_hasWilsonTailPairRuns
-  have _ := @Label.RChoice.IsWilsonTailPairTerm.exists_hasWilsonTailAtRealPairs_restrict
+  have _ := @Label.RChoice.IsWilsonTailPairTerm.exists_hasWilsonTailAtRealPairs_bodyDomain
   -- there their constants are small with the bound (E1) of the plaquettes of the new background
   -- (def:evaluation-pairs), or with the bounds in the layers (prop:history-regular(ii))
   have _ := @Label.RChoice.ChainHyp.restrict_mem_regularFields_of_plaqDev_le
@@ -586,7 +586,7 @@ theorem componentAttachments : True := by
   have _ := @IsConstructionFamily.rotate_movedFormOn.{0}
   -- The bound of the field of the move of a pair, whose case `i = 0` is the hypothesis of the last
   -- two (lem:factor-field(ii), eq:factor-field).
-  have _ := @StepNumbers.IsAdmissible.factor_field.{0}
+  have _ := @StepNumbers.IsAdmissible.isFactorField_factorField.{0}
   have _ := @IsConstructionPair.exists_isFormationFields
   have _ := @IsConstructionPair.moveField_bound
   have _ := @IsConstructionPair.spacing_zero_mul_norm_moveField_le
