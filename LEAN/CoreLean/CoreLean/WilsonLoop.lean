@@ -3119,6 +3119,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SquareSums
 public import CoreLean.WilsonLoop.ForMathlib.Basic.Complex.BigOperators
 public import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
 public import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.Chessboard
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.EdgeForest
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.EdgeTree
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamilies
@@ -3319,6 +3320,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplitInl
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PointDensity
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Reflection
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniformAverage
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.UniqueSection
