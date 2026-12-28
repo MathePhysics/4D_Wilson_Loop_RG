@@ -406,7 +406,7 @@ theorem exists_norm_gauge_sub_one_le (hr : G.IsLogRadius r) (hG : G.LieInput) (L
     refine (hU.plaqDev_le ht p.2.1 (hq'.trans fun z hz ↦ mem_inter.2
       ⟨hYX (hTY hz), ?_⟩)).trans (mul_le_mul_of_nonneg_right htc.1 (sq_nonneg _))
     exact hTΩ z hz
-  have hZp := hW.plaqDev_le_of_mem_regularFields ha₀ (hZ.restrict_field ▸
+  have hZp := hW.plaqDev_le_of_mem_regularFields (hZ.restrict_field ▸
     (H.isMinimal_axialMinimiser (TransportRule.mean S hr hG) hZ.isRegularData).1.1) p.2.1 hxp hs
   -- the reference field is in the axial gauge of the localised sequence
   have hUax : AxialOnBlock 𝔖.D'.toSeqDom p ((U.extend 1).toConfig.cast 𝔖.D'.size_eq_N0) := by

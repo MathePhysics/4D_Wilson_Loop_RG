@@ -75,13 +75,13 @@ local notation "Y₁" => Label.bodyDomain ℓ X 0
 local notation "I₁" => Label.componentInterior ℓ X
 local notation "I₂" => Label.componentInterior ℓ X 2
 
-/-- A point of the body off `X^{∼-2}` does not lie in `𝒲₂`. -/
+/-- A point of `𝖻_X^{∼3}` off `X^{∼-2}` does not lie in `𝒲₂`. -/
 theorem AreSmallOld.notMem_chainNbhd_of_notMem_componentInterior (h𝒳 : ℓ.AreSmallOld P 𝒳)
-    (hX : X ∈ 𝒳) {x : Site C.size} (hx : x ∈ Y₁) (hxI : x ∉ I₂) : x ∉ ℓ.chainNbhd P 𝒳 2 := by
+    (hX : X ∈ 𝒳) {k : ℕ} (hk : k ≤ 3) {x : Site C.size} (hx : x ∈ ℓ.bodyDomain X k)
+    (hxI : x ∉ I₂) : x ∉ ℓ.chainNbhd P 𝒳 2 := by
   intro h
   obtain ⟨X', hX', hxX'⟩ := mem_chainNbhd.1 h
-  have hxΩ : x ∈ ℓ.Ω n := (h𝒳 X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3)
-    (mem_sdiff.2 ⟨hx, hxI⟩)
+  have hxΩ : x ∈ ℓ.Ω n := (h𝒳 X hX).bodyDomain_sdiff_subset_Ω hk (mem_sdiff.2 ⟨hx, hxI⟩)
   exact (h𝒳 X' hX').notMem_Ω_of_mem_oldNbhd_three (oldNbhd_mono (by norm_num) hxX')
     (ℓ.toDomainSeq.Ω_anti (h𝒳 X' hX').oldOrder_lt hxΩ)
 
@@ -97,7 +97,7 @@ theorem AreSmallOld.mem_outerSeqOn_Ω_iff_labelSeqOn (h𝒳 : ℓ.AreSmallOld P 
     rw [h𝒳.chainOuterSeq_Ω hL _ _ (Nat.one_le_of_lt (h𝒳 X hX).oldOrder_lt),
       chainCutΩ_of_gt (h𝒳 X hX).oldOrder_lt]
     exact mem_inter.2 ⟨h𝒳.Ω_subset_chainOldΩ n hxΩ,
-      mem_compl.2 (h𝒳.notMem_chainNbhd_of_notMem_componentInterior hX hx hxI)⟩
+      mem_compl.2 (h𝒳.notMem_chainNbhd_of_notMem_componentInterior hX (Nat.zero_le 3) hx hxI)⟩
   rcases le_or_gt j n with hj | hj
   · rw [AreSmallOld.outerSeqOn, labelSeqOn, DomainSeq.localisedSeq_Ω_of_le hj,
       DomainSeq.localisedSeq_Ω_of_le hj, mem_inter, mem_inter]
@@ -375,7 +375,7 @@ theorem exists_isRegularData_labelSeqOn_bodyDomain {r : ℝ} (hr : G.IsLogRadius
       (fun y hy ↦ (hΩ' hy (j + 1)).1) fun i hi _ b hb ↦ ?_).trans hεa
     · obtain ⟨hyY, -⟩ := mem_inter.1 (hpY hy)
       exact mem_inter.2 ⟨hyY, mem_inter.2 ⟨mem_compl.2
-        (h𝒳.notMem_chainNbhd_of_notMem_componentInterior hX hyY (h y (hcorner hy))),
+        (h𝒳.notMem_chainNbhd_of_notMem_componentInterior hX (Nat.zero_le 3) hyY (h y (hcorner hy))),
           ℓ.Ω_self_subset_supportPlus (Nat.one_le_of_lt (h𝒳 X hX).oldOrder_lt)
             ((h𝒳 X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3)
               (mem_sdiff.2 ⟨hyY, h y (hcorner hy)⟩))⟩⟩

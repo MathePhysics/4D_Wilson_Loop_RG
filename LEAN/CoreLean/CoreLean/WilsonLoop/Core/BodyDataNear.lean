@@ -4,7 +4,7 @@ public import CoreLean.WilsonLoop.Core.BodyDataRegular
 public import CoreLean.WilsonLoop.Core.CentredMinimiserRegular
 public import CoreLean.WilsonLoop.Core.ChainPairDomains
 public import CoreLean.WilsonLoop.Core.LinkRealAverages
-public import CoreLean.WilsonLoop.Core.TopLayerScale
+public import CoreLean.WilsonLoop.Core.WilsonBodyOuter
 
 /-!
 # The data of `c₁` outside the component at a real pair
@@ -22,6 +22,11 @@ of the label and of the second configuration both have the layer `n` only.
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.AreSmallOld.bondCells_subset_bodyDomain_sdiff`: the outer bonds.
+* `CoreLean.WilsonLoop.Label.IsBodySeq.bodyDomain_sdiff_subset_Ω`: off `X^{∼-2}` the domains of the
+  body lie in the last domains of the sequences of the chain.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.pairBoxData_apply_of_mem_bodyDomain_sdiff`,
+  `pairCutData_apply_of_mem_bodyDomain_sdiff`: there the data of the first two links on `T^{(n)}`
+  are the averages of the pair.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.exists_isBodyDataNear`: the condition at a second
   configuration with values in `G` and small plaquettes.
 
@@ -52,31 +57,28 @@ variable {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
 include h𝒳 hX
 
 /-- **The body off `X^{∼-2}` lies in the support of the second configuration** (Core,
-`def:chain-pair`(iv)): it lies in `𝖻_X^{∼1}`, it does not meet `𝒲₂`, and it lies in `Ω_n ⊂ W⁺`. -/
-theorem bodyDomain_sdiff_subset_secondSupport :
-    ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2 ⊆
-      ℓ.bodyDomain X 1 ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) := fun x hx ↦ by
-  obtain ⟨hxY, hxI⟩ := mem_sdiff.1 hx
-  exact mem_inter.2 ⟨bodyDomain_mono (Nat.zero_le 1) hxY, mem_inter.2 ⟨mem_compl.2
-    (h𝒳.notMem_chainNbhd_of_notMem_componentInterior hX hxY hxI),
-      ℓ.Ω_self_subset_supportPlus (Nat.one_le_of_lt (h𝒳 X hX).oldOrder_lt)
-        ((h𝒳 X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3) hx)⟩⟩
+`def:chain-pair`(iv)): it does not meet `𝒲₂`, and it lies in `Ω_n ⊂ W⁺`. -/
+theorem bodyDomain_sdiff_subset_secondSupport {k l : ℕ} (hkl : k ≤ l) (hl : l ≤ 3) :
+    ℓ.bodyDomain X k \ ℓ.componentInterior X 2 ⊆
+      ℓ.bodyDomain X l ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) :=
+  subset_inter (sdiff_subset.trans (bodyDomain_mono hkl)) (subset_inter
+    (fun _ hx ↦ mem_compl.2 (h𝒳.notMem_chainNbhd_of_notMem_componentInterior hX (hkl.trans hl)
+      (mem_sdiff.1 hx).1 (mem_sdiff.1 hx).2))
+      (((h𝒳 X hX).bodyDomain_sdiff_subset_Ω (hkl.trans hl)).trans
+        (ℓ.Ω_self_subset_supportPlus (Nat.one_le_of_lt (h𝒳 X hX).oldOrder_lt))))
 
-/-- **The body off `X^{∼-2}` lies in the last domain of the second configuration** (Core,
-`def:chain-sequences`(iii), `def:localised-sequence`): it lies in `Ω_n` and not in `𝒲₂`, and the
-localisation to `𝖻_X^{∼1}` leaves it, because of the layer of cubes between the two sets. -/
-theorem bodyDomain_sdiff_subset_outerSeqOn_Ω (hL : 28 ≤ C.L) (𝔟 : BoundaryParams C G) :
-    ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2 ⊆ (h𝒳.outerSeqOn 𝔟 hL (ℓ.bodyDomain X 1)).Ω n :=
-  fun x hx ↦ by
+omit h𝒳 hX in
+/-- **The body off `X^{∼-2}` lies in the last domain of a link on a larger domain** (Core,
+`def:chain-pair`(iii)–(v), `def:localised-sequence`): the localisation to `𝖻_X^{∼(k+1)}` leaves
+`𝖻_X^{∼k}`, because of the layer of cubes between the two sets. -/
+theorem _root_.CoreLean.WilsonLoop.Label.IsBodySeq.bodyDomain_sdiff_subset_Ω
+    {𝔟 : BoundaryParams C G} {k : ℕ} {S : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27}
+    (hS : ℓ.IsBodySeq X 𝔟 (k + 1) S) (hL : 28 ≤ C.L) :
+    ℓ.bodyDomain X k \ ℓ.componentInterior X 2 ⊆ S.Ω n := fun x hx ↦ by
   obtain ⟨hxY, hxI⟩ := mem_sdiff.1 hx
-  have hxΩ := (h𝒳 X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3) hx
-  rw [outerSeqOn, DomainSeq.localisedSeq_Ω_of_le le_rfl,
-    h𝒳.chainOuterSeq_Ω hL _ _ (Nat.one_le_of_lt (h𝒳 X hX).oldOrder_lt),
-    chainCutΩ_of_gt (h𝒳 X hX).oldOrder_lt]
-  exact mem_inter.2 ⟨mem_inter.2 ⟨h𝒳.Ω_subset_chainOldΩ n hxΩ,
-    mem_compl.2 (h𝒳.notMem_chainNbhd_of_notMem_componentInterior hX hxY hxI)⟩,
-    (h𝒳.isChainDomains_bodyDomain hX 𝔟).mem_minimalDomain (by omega) hxY
-      (by rw [Blocks.dinf_self]; exact Nat.zero_le _) le_rfl⟩
+  exact hS.subset_Ω (mem_sdiff.2 ⟨CubeSystem.mem_minimalDomain_of_enlargeSites_subset (by omega)
+    𝔟.M₁_le 𝔟.eMc_add_two_le enlargeSites_bodyDomain.subset hxY
+      (by rw [Blocks.dinf_self]; exact Nat.zero_le _) le_rfl, hxI⟩)
 
 omit h𝒳 hX in
 /-- **The blocks of an outer bond of the body lie off `X^{∼-2}`** (Core, `def:chain-pair`(v)): a
@@ -104,23 +106,39 @@ theorem bondCells_subset_bodyDomain_sdiff (hL : 28 ≤ C.L) (𝔟 : BoundaryPara
       𝔟.eMc_add_two_le le_rfl).trans (minimalDomain_mono unionSites_subset_bodyDomain n))
         (Scales.mem_bondsWithin.2 ⟨hend (.inl rfl), hend (.inr rfl)⟩))
 
-/-- **The data `𝖵^c[𝐔]` off `X^{∼-2}` are the averages of `𝐔`** (Core, `def:chain-pair`(i)): the
-boxes and the set `𝒵''` on which they are other data lie in the sets `X^{∼-2}`. -/
-theorem pairCutData_apply_of_mem_bodyDomain_sdiff {W₀ : ComplexData N C.toScales}
-    {U : Config N C.size} {b : Fin 4 × Site (C.cellNum n)}
-    (hb : b ∈ C.bondsWithin n ℓ.ord_le (ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2)) :
-    ℓ.pairCutData P 𝒳 W₀ U n b.1 b.2 = C.complexAverages U n b.1 b.2 := by
-  have hΛ : ℓ.treatedBoxRegion P 𝒳 ⊆ (ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2)ᶜ := fun x hx ↦ by
+/-- **The boxes do not reach the bonds of the body off `X^{∼-2}`** (Core, `def:chain-pair`(i)): they
+lie in the sets `X^{∼-2}` of the components, and `𝖻_X^{∼3} ∖ X^{∼-2}` lies in `Ω_n`. -/
+theorem notMem_chainBoxBonds_of_mem_bodyDomain_sdiff {k : ℕ} (hk : k ≤ 3)
+    {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ C.bondsWithin n ℓ.ord_le (ℓ.bodyDomain X k \ ℓ.componentInterior X 2)) :
+    b ∉ ℓ.chainBoxBonds P 𝒳 n ℓ.ord_le := fun h ↦ by
+  have hΛ : ℓ.treatedBoxRegion P 𝒳 ⊆ (ℓ.bodyDomain X k \ ℓ.componentInterior X 2)ᶜ := fun x hx ↦ by
     refine mem_compl.2 fun hx' ↦ ?_
     obtain ⟨X', hX', hxX'⟩ := mem_treatedBoxRegion.1 hx
     have h₁ := (h𝒳 X' hX').treatedBox_subset_componentInterior_two hxX'
     rw [← (h𝒳 X' hX').unionSites_sdiff_Ω_eq_componentInterior_two] at h₁
-    exact (mem_sdiff.1 h₁).2 ((h𝒳 X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3) hx')
+    exact (mem_sdiff.1 h₁).2 ((h𝒳 X hX).bodyDomain_sdiff_subset_Ω hk hx')
   obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
-  rw [pairCutData, ComplexData.piecewise_apply_of_notMem ℓ.ord_le fun h ↦ ?_,
-    ComplexData.piecewise_apply_of_notMem ℓ.ord_le fun h ↦ (mem_chainCutTrivialBonds.1 h).1.false]
   rcases Scales.mem_bondsMeeting.1 (mem_chainBoxBonds.1 h).2 with h | h
   exacts [mem_compl.1 (hΛ h) h₁, mem_compl.1 (hΛ h) h₂]
+
+/-- **The data `𝖵^Λ[𝐔]` off `X^{∼-2}` are the averages of `𝐔`** (Core, `def:chain-pair`(i)). -/
+theorem pairBoxData_apply_of_mem_bodyDomain_sdiff {k : ℕ} (hk : k ≤ 3)
+    {VΛ : Config N (C.cellNum n)} {U : Config N C.size} {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ C.bondsWithin n ℓ.ord_le (ℓ.bodyDomain X k \ ℓ.componentInterior X 2)) :
+    ℓ.pairBoxData P 𝒳 VΛ U n b.1 b.2 = C.complexAverages U n b.1 b.2 :=
+  ComplexData.piecewise_apply_of_notMem ℓ.ord_le
+    (h𝒳.notMem_chainBoxBonds_of_mem_bodyDomain_sdiff hX hk hb)
+
+/-- **The data `𝖵^c[𝐔]` off `X^{∼-2}` are the averages of `𝐔`** (Core, `def:chain-pair`(i)): the
+boxes and the set `𝒵''` on which they are other data lie in the sets `X^{∼-2}`. -/
+theorem pairCutData_apply_of_mem_bodyDomain_sdiff {k : ℕ} (hk : k ≤ 3)
+    {W₀ : ComplexData N C.toScales} {U : Config N C.size} {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ C.bondsWithin n ℓ.ord_le (ℓ.bodyDomain X k \ ℓ.componentInterior X 2)) :
+    ℓ.pairCutData P 𝒳 W₀ U n b.1 b.2 = C.complexAverages U n b.1 b.2 := by
+  rw [pairCutData, ComplexData.piecewise_apply_of_notMem ℓ.ord_le
+      (h𝒳.notMem_chainBoxBonds_of_mem_bodyDomain_sdiff hX hk hb),
+    ComplexData.piecewise_apply_of_notMem ℓ.ord_le fun h ↦ (mem_chainCutTrivialBonds.1 h).1.false]
 
 end Geometry
 
@@ -179,7 +197,8 @@ theorem exists_isBodyDataNear {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
   classical
   rcases Nat.eq_zero_or_pos L with rfl | hL₀
   · exact ⟨1, 1, one_pos, le_rfl, fun {C} hC ↦ absurd C.L_pos (by omega)⟩
-  obtain ⟨c₁, K₁, hc₁, hK₁, Hout⟩ := DomainSeq.exists_complexAverage_gaugedMove_real hr hG L
+  obtain ⟨c₁, K₁, hc₁, hK₁, Hout⟩ :=
+    DomainSeq.exists_complexAverage_gaugedMove_real_of_subset_Ω hr hG L
   obtain ⟨c₂, hc₂, Hreg⟩ :=
     DomainSeq.IsRegularCentre.exists_regular_of_centredMinimiser_eq (N := N) hr hG L
   refine ⟨min (min c₁ c₂) (regAvgSmallConst G r L), K₁,
@@ -205,15 +224,10 @@ theorem exists_isBodyDataNear {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     hρ.1.2 hBρ.1.2 hdef hF₂ hα hαc.1.2 hαa fun i hi p hpi ↦ hp i hi p (plaquettesIn_mono
       (inter_subset_inter subset_rfl (DomainSeq.localisedSeq_Ω_subset i)) hpi)
   set T := ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2 with hT
-  have hTW := h𝒳.bodyDomain_sdiff_subset_secondSupport hX
-  have hTΩ := h𝒳.bodyDomain_sdiff_subset_outerSeqOn_Ω hX hL 𝔫.toBoundaryParams
+  have hTW := h𝒳.bodyDomain_sdiff_subset_secondSupport hX (Nat.zero_le 1) (by norm_num)
+  have hTΩ := (h𝒳.isBodySeq_outerSeqOn hX 𝔫.toBoundaryParams hL (k := 1)
+    (by norm_num)).bodyDomain_sdiff_subset_Ω hL
   have hTℓ : T ⊆ ℓ.Ω n := (h𝒳 X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3)
-  have hsc {x} (hx : x ∈ T) :
-      (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 1)).toDomSeq.sc x = n :=
-    Blocks.DomSeq.sc_eq_of_mem_of_succ_eq_empty _ (hTΩ hx) (coe_eq_empty.2 hempty)
-  have hsc' {x} (hx : x ∈ T) : ℓ.toDomainSeq.toDomSeq.sc x = n :=
-    Blocks.DomSeq.sc_eq_of_mem_of_succ_eq_empty _ (hTℓ hx)
-      (coe_eq_empty.2 (ℓ.Ω_of_lt _ n.lt_succ_self))
   have hTU : (C.cells n ℓ.ord_le).IsUnion T :=
     isUnion_cells_bodyDomain.sdiff (isUnion_cells_componentInterior X 2)
   -- the averages of the gauged move on the outer bonds
@@ -224,14 +238,10 @@ theorem exists_isBodyDataNear {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     have hbT := bondCells_subset_bodyDomain_sdiff hL 𝔫.toBoundaryParams hb hbY hbℓ
     have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds
       (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hb
-    exact Hout rfl hmT (D := ℓ.toDomainSeq) H.two_mul_L_le H.hasCollar (U₀ := F₂)
-      (mul_nonneg K.B₃_nonneg (by positivity)) hαB.1.1 hreg
-      (DomainSeq.isBlockUnion_of_isUnion ℓ.ord_le hTU fun x hx ↦ (hsc hx).le)
-      (fun x hx ↦ (hsc' hx).trans (hsc hx).symm) (fun d hd ↦ hF₂ d (bondsIn_mono hTW hd)) ht htc.1.1
-      (fun d hd ↦ by
-        rw [DomainSeq.spacingAt, hsc' (mem_bondsIn.1 hd).1]
-        exact hH₁ d hd) (hj := hi) hbT (hbT.trans hTW)
-      ((hbT.trans hTΩ).trans (DomainSeq.Ω_anti _ hin))
+    exact Hout rfl hmT (D := ℓ.toDomainSeq) H.two_mul_L_le ℓ.ord_le (ℓ.Ω_of_lt _ n.lt_succ_self)
+      hempty H.hasCollar (U₀ := F₂) (mul_nonneg K.B₃_nonneg (by positivity)) hαB.1.1
+      (restrict_mem_regularFields_iff F₂ |>.1 hreg).1 hTU hTℓ hTΩ hTW
+      (fun d hd ↦ hF₂ d (bondsIn_mono hTW hd)) ht htc.1.1 hH₁ hi hin hbT
   choose! g hg hgn using hout
   refine ⟨Data.averages 𝔫.cubeTest.hr F₂, fun i μ y ↦ g i (μ, y),
     ?_, fun i hi b hb hbY hbI ↦ ?_, fun i hi b hb hbY hbℓ ↦ ⟨?_, ?_⟩⟩
@@ -257,7 +267,7 @@ theorem exists_isBodyDataNear {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
       refine Eq.trans ?_ (hV i hi b (hlayer hempty hTΩ) (Scales.bondsWithin_mono hTW hbT))
       rw [DomainSeq.linkData_of_mem hi
         (hlayer hempty' (hTΩ.trans (DomainSeq.localisedSeq_Ω_subset i))),
-        h𝒳.pairCutData_apply_of_mem_bodyDomain_sdiff hX hbT]
+        h𝒳.pairCutData_apply_of_mem_bodyDomain_sdiff hX (Nat.zero_le 3) hbT]
       exact (hA i hi b (hlayer h𝒳.chainNewSeq_Ω_succ (hTℓ.trans ((h𝒳.Ω_subset_chainOldΩ i).trans
         (chainOldΩ_subset_chainNewΩ i)))) hbY).symm
     rw [bondDeviation_congr e rfl, bondDeviation_self]

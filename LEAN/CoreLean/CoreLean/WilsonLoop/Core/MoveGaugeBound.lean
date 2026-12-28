@@ -27,7 +27,8 @@ block, if the plaquettes of `U` in the block are small.
   transformation of a small complex move is defined, and has values in `G^c`.
 * `CoreLean.WilsonLoop.DomainSeq.exists_moveGauge_chart` (`lem:admissible-explicit`): the gauged
   move of a field of `𝔘_W(α)` by a small complex form is defined, and for a form with values in
-  `𝔤^c` its gauge transformation has values in `G^c`.
+  `𝔤^c` its gauge transformation has values in `G^c`; `exists_moveGauge_chart_of_plaqDev_le` is the
+  form for a field of which only the plaquettes, not the current, are small.
 * `CoreLean.RetainedVariational.exists_move_of_move_chart`: the same on one block for a move of a
   small complex move of a regular field, with charts of any size.
 * `CoreLean.RetainedVariational.exists_norm_principalAdmissibleTransformation_sub_one_le`,
@@ -373,14 +374,15 @@ open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators RetainedGa
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 
 omit [NeZero N] in
-/-- **The plaquettes of a regular field on the determining blocks** (Core, `lem:support`): if the
-restriction of `U` to a set `W` with a collar lies in `𝔘_W(α)`, the plaquettes of `U` which the
-averages on the determining blocks of a positive scale read are those of `𝔘(α)`. -/
-theorem determiningBlockPlaquetteChart_of_mem_regularFields [CompactSpace G.carrier] {S : Scales}
-    {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {hG : G.LieInput}
+/-- **The plaquettes on the determining blocks** (Core, `lem:support`): if the plaquettes of `U` in
+`W ∩ Ω_j` are at most `α (a₀/a_j)²`, for a set `W` with a collar, then so are the plaquettes of `U`
+which the averages on the determining blocks of a positive scale read. -/
+theorem determiningBlockPlaquetteChart_of_plaqDev_le [CompactSpace G.carrier] {S : Scales}
+    {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
     (hRM : 2 * S.L ≤ R * S.L ^ e) {W : Finset (Site S.size)} (hW : D.HasCollar W)
     {U : GField G S.size} {α : ℝ} (hα : 0 ≤ α)
-    (hU : SupportField.restrict W U ∈ regularFields D W hG α) (p : BPt D.toSeqDom)
+    (hU : ∀ j ≤ S.k, ∀ q ∈ plaquettesIn (W ∩ D.Ω j),
+      (plaqDev U q : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2) (p : BPt D.toSeqDom)
     (hp : 1 ≤ p.val.1) :
     DeterminingBlockPlaquetteChart D.toSeqDom p (U.toConfig.cast D.size_eq_N0) α := by
   refine determiningBlock_chart_plaquettes_local D.toSeqDom p hp (by exact_mod_cast hRM) _ hα
@@ -396,28 +398,43 @@ theorem determiningBlockPlaquetteChart_of_mem_regularFields [CompactSpace G.carr
         (W : Set (Site S.size)) ∩ D.toSeqDom.ef ⁻¹' D.toSeqDom.Ω (p.val.1 - 1)) :
         z ∈ W ∩ D.Ω (p.val.1 - 1) :=
       mem_inter.2 ⟨Site.cast_mem_image_cast.1 hz.1, by simpa using D.ef_mem_toSeqDom_Ω.1 hz.2⟩
-    have h := plaqDev_extend_le_of_mem_regularFields D hG hα hU U
-      ((Nat.sub_le _ 1).trans p.property.1) (x := x) (ν := μ) (ρ := ν) (by
+    have h := plaqDev_le_of_forall_mem_plaquettesIn (by positivity)
+      (hU _ ((Nat.sub_le _ 1).trans p.property.1)) (x := x) (μ := μ) (ν := ν) (by
         simp only [plaqCorners, insert_subset_iff, singleton_subset_iff]
         obtain ⟨h₀, h₁, h₂, h₃⟩ := hx
         simp only [← Site.cast_add_unit] at h₁ h₂ h₃
         exact ⟨hmem _ h₀, hmem _ h₁, hmem _ h₂, hmem _ h₃⟩)
-    rw [SupportField.extend_restrict, ← plaqDev_cast_apply_cast D.size_eq_N0] at h
+    rw [← plaqDev_cast_apply_cast D.size_eq_N0] at h
     rw [D.a0_toSeqDom, D.sp_toSeqDom, ← GField.toConfig_cast]
     exact h
 
-/-- **The gauged move of a regular field by a small complex form is defined** (Core,
+omit [NeZero N] in
+/-- **The plaquettes of a regular field on the determining blocks** (Core, `lem:support`): if the
+restriction of `U` to a set `W` with a collar lies in `𝔘_W(α)`, the plaquettes of `U` which the
+averages on the determining blocks of a positive scale read are those of `𝔘(α)`. -/
+theorem determiningBlockPlaquetteChart_of_mem_regularFields [CompactSpace G.carrier] {S : Scales}
+    {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {hG : G.LieInput}
+    (hRM : 2 * S.L ≤ R * S.L ^ e) {W : Finset (Site S.size)} (hW : D.HasCollar W)
+    {U : GField G S.size} {α : ℝ} (hα : 0 ≤ α)
+    (hU : SupportField.restrict W U ∈ regularFields D W hG α) (p : BPt D.toSeqDom)
+    (hp : 1 ≤ p.val.1) :
+    DeterminingBlockPlaquetteChart D.toSeqDom p (U.toConfig.cast D.size_eq_N0) α :=
+  determiningBlockPlaquetteChart_of_plaqDev_le hRM hW hα
+    (restrict_mem_regularFields_iff U |>.1 hU).1 p hp
+
+/-- **The gauged move of a field with small plaquettes by a small complex form is defined** (Core,
 `lem:admissible-explicit`(iii), which assumes the operations to be defined): there is `ρ > 0`,
-depending on `G` and `L` only, such that for a field `U` whose restriction to a set `W` with a
-collar lies in `𝔘_W(α)`, `α ≤ ρ`, and a form `A` with complex values and `a_j |A(b)| ≤ ρ` at the
-sites of the scale `a_j`, the averages, the transports and the logarithms in the gauge
-transformation `g` of `𝒢(A; U) = (e^{ia₀A}U)^g` are in their open charts, and `g` has values in
-`G^c` if `A` has values in `𝔤^c`. -/
-theorem exists_moveGauge_chart [CompactSpace G.carrier] (hG : G.LieInput) (L : ℕ) :
+depending on `G` and `L` only, such that for a set `W` with a collar, a field `U` whose plaquettes
+in `W ∩ Ω_j` are at most `α (a₀/a_j)²`, `α ≤ ρ`, and a form `A` with complex values and
+`a_j |A(b)| ≤ ρ` at the sites of the scale `a_j`, the averages, the transports and the logarithms in
+the gauge transformation `g` of `𝒢(A; U) = (e^{ia₀A}U)^g` are in their open charts, and `g` has
+values in `G^c` if `A` has values in `𝔤^c`. -/
+theorem exists_moveGauge_chart_of_plaqDev_le (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) :
     ∃ ρ : ℝ, 0 < ρ ∧ ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
       [NeZero R] (D : DomainSeq S e he R), 2 * S.L ≤ R * S.L ^ e →
       ∀ (W : Finset (Site S.size)), D.HasCollar W → ∀ (U : GField G S.size) (α : ℝ), 0 ≤ α →
-      α ≤ ρ → SupportField.restrict W U ∈ regularFields D W hG α →
+      α ≤ ρ → (∀ j ≤ S.k, ∀ q ∈ plaquettesIn (W ∩ D.Ω j),
+        (plaqDev U q : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2) →
       ∀ A : Form1 N S.size,
       (∀ μ x, vectorBlockSpacing D.toSeqDom (x.cast D.size_eq_N0) * ‖A μ x‖ ≤ ρ) →
       (∀ p, PrincipalAdmissibleTransformationAnalyticChart D.toSeqDom .mean
@@ -439,7 +456,7 @@ theorem exists_moveGauge_chart [CompactSpace G.carrier] (hG : G.LieInput) (L : �
       rw [← GField.toConfig_cast]
       exact GField.isGField_toConfig _
     obtain ⟨h₁, h₂⟩ := H D.toSeqDom (hS ▸ rfl) _ α hα hα' hGF
-      (determiningBlockPlaquetteChart_of_mem_regularFields hRM hW hα hU) (Form1.cast D.size_eq_N0 A)
+      (determiningBlockPlaquetteChart_of_plaqDev_le hRM hW hα hU) (Form1.cast D.size_eq_N0 A)
       fun μ x ↦ by
         obtain ⟨x, rfl⟩ := Site.cast_surjective D.size_eq_N0 x
         rw [Form1.cast_apply_cast]
@@ -450,15 +467,37 @@ theorem exists_moveGauge_chart [CompactSpace G.carrier] (hG : G.LieInput) (L : �
     exact hLie μ y
   · exact ⟨1, one_pos, fun {S} hS ↦ absurd S.three_le_L (by omega)⟩
 
+/-- **The gauged move of a regular field by a small complex form is defined** (Core,
+`lem:admissible-explicit`(iii), which assumes the operations to be defined): there is `ρ > 0`,
+depending on `G` and `L` only, such that for a field `U` whose restriction to a set `W` with a
+collar lies in `𝔘_W(α)`, `α ≤ ρ`, and a form `A` with complex values and `a_j |A(b)| ≤ ρ` at the
+sites of the scale `a_j`, the averages, the transports and the logarithms in the gauge
+transformation `g` of `𝒢(A; U) = (e^{ia₀A}U)^g` are in their open charts, and `g` has values in
+`G^c` if `A` has values in `𝔤^c`. -/
+theorem exists_moveGauge_chart [CompactSpace G.carrier] (hG : G.LieInput) (L : ℕ) :
+    ∃ ρ : ℝ, 0 < ρ ∧ ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+      [NeZero R] (D : DomainSeq S e he R), 2 * S.L ≤ R * S.L ^ e →
+      ∀ (W : Finset (Site S.size)), D.HasCollar W → ∀ (U : GField G S.size) (α : ℝ), 0 ≤ α →
+      α ≤ ρ → SupportField.restrict W U ∈ regularFields D W hG α →
+      ∀ A : Form1 N S.size,
+      (∀ μ x, vectorBlockSpacing D.toSeqDom (x.cast D.size_eq_N0) * ‖A μ x‖ ≤ ρ) →
+      (∀ p, PrincipalAdmissibleTransformationAnalyticChart D.toSeqDom .mean
+        (U.toConfig.cast D.size_eq_N0) (AverageHolo.moveC (U.toConfig.cast D.size_eq_N0)
+          (aC D.toSeqDom • Form1.cast D.size_eq_N0 A)) p) ∧
+      ((∀ μ x, A μ x ∈ G.lieC) → ∀ x, D.moveGauge A U.toConfig x ∈ G.complexified) := by
+  obtain ⟨ρ, hρ, H⟩ := exists_moveGauge_chart_of_plaqDev_le G L
+  exact ⟨ρ, hρ, fun hS _ _ _ _ D hRM W hW U α hα hαρ hU ↦
+    H hS D hRM W hW U α hα hαρ (restrict_mem_regularFields_iff U |>.1 hU).1⟩
+
 omit [NeZero N] in
-/-- **The plaquettes of a regular field in a block of a layer** (Core, `def:regular-fields`(i),
-`def:support`): if the restriction of `U` to a set `W` with a collar lies in `𝔘_W(α)`, the
-plaquettes of `U` in a block of the scale `a_j` with a point of the layer `j` are at most `α
-(a₀/a_j)²`. -/
-theorem HasCollar.plaqDev_le_of_mem_regularFields [CompactSpace G.carrier] {S : Scales} {e : ℕ}
-    {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {hG : G.LieInput}
-    {W : Finset (Site S.size)} (hW : D.HasCollar W) {U : GField G S.size} {α : ℝ} (hα : 0 ≤ α)
-    (hU : SupportField.restrict W U ∈ regularFields D W hG α) {j : ℕ} (hj : j ≤ S.k)
+/-- **The plaquettes in a block of a layer** (Core, `def:support`): if the plaquettes of `U` in
+`W ∩ Ω_j` are at most `α (a₀/a_j)²`, for a set `W` with a collar, then so are those in a block of
+the scale `a_j` with a point of the layer `j`. -/
+theorem HasCollar.plaqDev_le [CompactSpace G.carrier] {S : Scales} {e : ℕ}
+    {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {W : Finset (Site S.size)}
+    (hW : D.HasCollar W) {U : GField G S.size} {α : ℝ} {j : ℕ} (hj : j ≤ S.k)
+    (hU : ∀ q ∈ plaquettesIn (W ∩ D.Ω j),
+      (plaqDev U q : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2)
     {y : (S.cells j hj).Idx} {x : Site S.size} (hx : x ∈ (S.cells j hj).sites y)
     (hxj : D.toDomSeq.sc x = j) :
     ∀ q ∈ plaquettesIn ((S.cells j hj).sites y),
@@ -479,9 +518,23 @@ theorem HasCollar.plaqDev_le_of_mem_regularFields [CompactSpace G.carrier] {S : 
   · have hΩ : (S.cells j hj).sites y ⊆ D.Ω j := by
       have := D.isUnion_cells hj x (hxj ▸ D.toDomSeq.mem_sc x)
       rwa [CubeGrid.mem_sites.1 hx] at this
-    have h := plaqDev_extend_le_of_mem_regularFields D hG hα hU U hj (x := q.1) (ν := q.2.1)
-      (ρ := q.2.2) (hq.trans (subset_inter ((hΩ.trans (D.Ω_anti hj0)).trans hW.Ω_one_subset) hΩ))
-    rwa [SupportField.extend_restrict] at h
+    exact hU q (mem_plaquettesIn.2 ⟨hlt,
+      hq.trans (subset_inter ((hΩ.trans (D.Ω_anti hj0)).trans hW.Ω_one_subset) hΩ)⟩)
+
+omit [NeZero N] in
+/-- **The plaquettes of a regular field in a block of a layer** (Core, `def:regular-fields`(i),
+`def:support`): if the restriction of `U` to a set `W` with a collar lies in `𝔘_W(α)`, the
+plaquettes of `U` in a block of the scale `a_j` with a point of the layer `j` are at most `α
+(a₀/a_j)²`. -/
+theorem HasCollar.plaqDev_le_of_mem_regularFields [CompactSpace G.carrier] {S : Scales} {e : ℕ}
+    {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {hG : G.LieInput}
+    {W : Finset (Site S.size)} (hW : D.HasCollar W) {U : GField G S.size} {α : ℝ}
+    (hU : SupportField.restrict W U ∈ regularFields D W hG α) {j : ℕ} (hj : j ≤ S.k)
+    {y : (S.cells j hj).Idx} {x : Site S.size} (hx : x ∈ (S.cells j hj).sites y)
+    (hxj : D.toDomSeq.sc x = j) :
+    ∀ q ∈ plaquettesIn ((S.cells j hj).sites y),
+      (plaqDev U q : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2 :=
+  hW.plaqDev_le hj ((restrict_mem_regularFields_iff U |>.1 hU).1 j hj) hx hxj
 
 omit [NeZero N] in
 /-- The bonds of the block of a point of the determining set, on upstream's lattice: a property of

@@ -52,6 +52,27 @@ section Average
 variable {G : GaugeGroup N} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R}
   {W : Finset (Site S.size)}
 
+/-- **The plaquettes on the blocks of a bond which meets `Ω_n`** (Core, `lem:layer-bonds`(ii)): if
+the plaquettes of `U` in `W ∩ Ω_j` are at most `α (a₀/a_j)²`, then those in the blocks of a bond of
+`T^{(n)}` which meets `Ω_n` and whose blocks lie in `W` are at most `L²α (a₀/a_n)²`, as the blocks
+lie in `Ω_{n-1}`. -/
+theorem DomainSeq.plaqLeOnBlocks_of_plaqDev_le (hRM : 2 * S.L ≤ R * S.L ^ e)
+    {α : ℝ} (hα : 0 ≤ α) {U : GField G S.size}
+    (hU : ∀ j ≤ S.k, ∀ q ∈ plaquettesIn (W ∩ D.Ω j),
+      (plaqDev U q : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2)
+    {n : ℕ} (hn : n ≤ S.k) {b : Fin 4 × Site (S.cellNum n)}
+    (hb : b ∈ S.bondsMeeting n hn (D.Ω n)) (hbW : S.bondCells hn b ⊆ W) :
+    S.PlaqLeOnBlocks hn b U ((S.L : ℝ) ^ 2 * α) := by
+  have hL : (1 : ℝ) ≤ S.L := Nat.one_le_cast.2 S.L_pos
+  refine Scales.plaqLeOnBlocks_iff.2 fun x ν κ hx ↦
+    (plaqDev_le_of_forall_mem_plaquettesIn (by positivity) (hU _ ((Nat.sub_le n 1).trans hn))
+      (Finset.subset_inter (hx.trans hbW)
+        (hx.trans (D.bondCells_subset_Ω_pred_of_mem_bondsMeeting hRM hn hb)))).trans ?_
+  rcases n with _ | n
+  · exact mul_le_mul_of_nonneg_right (le_mul_of_one_le_left hα (one_le_pow₀ hL)) (sq_nonneg _)
+  · rw [Nat.add_sub_cancel, ← S.spacing_zero_div_succ_sq_mul n]
+    exact (by ring : α * ((S.spacing 0 / S.spacing (n + 1)) ^ 2 * (S.L : ℝ) ^ 2) = _).le
+
 /-- **The plaquettes of a regular field on the blocks of a bond** (Core, `def:regular-fields`(i),
 `lem:layer-bonds`(ii)): for `U ∈ 𝔘_W(α)` and a bond of `T^{(n)}` which meets `Ω_n` and whose blocks
 lie in `W`, they are at most `L²α (a₀/a_n)²`, as the blocks lie in `Ω_{n-1}`. -/
@@ -59,16 +80,8 @@ theorem DomainSeq.plaqLeOnBlocks_extend_of_mem_regularFields (hRM : 2 * S.L ≤ 
     {hG : G.LieInput} {α : ℝ} (hα : 0 ≤ α) {U : SupportField G W} (hU : U ∈ regularFields D W hG α)
     (B : GField G S.size) {n : ℕ} (hn : n ≤ S.k) {b : Fin 4 × Site (S.cellNum n)}
     (hb : b ∈ S.bondsMeeting n hn (D.Ω n)) (hbW : S.bondCells hn b ⊆ W) :
-    S.PlaqLeOnBlocks hn b (U.extend B) ((S.L : ℝ) ^ 2 * α) := by
-  have hL : (1 : ℝ) ≤ S.L := Nat.one_le_cast.2 S.L_pos
-  refine Scales.plaqLeOnBlocks_iff.2 fun x ν κ hx ↦
-    (plaqDev_extend_le_of_mem_regularFields D hG hα hU B ((Nat.sub_le n 1).trans hn)
-      (Finset.subset_inter (hx.trans hbW)
-        (hx.trans (D.bondCells_subset_Ω_pred_of_mem_bondsMeeting hRM hn hb)))).trans ?_
-  rcases n with _ | n
-  · exact mul_le_mul_of_nonneg_right (le_mul_of_one_le_left hα (one_le_pow₀ hL)) (sq_nonneg _)
-  · rw [Nat.add_sub_cancel, ← S.spacing_zero_div_succ_sq_mul n]
-    exact (by ring : α * ((S.spacing 0 / S.spacing (n + 1)) ^ 2 * (S.L : ℝ) ^ 2) = _).le
+    S.PlaqLeOnBlocks hn b (U.extend B) ((S.L : ℝ) ^ 2 * α) :=
+  D.plaqLeOnBlocks_of_plaqDev_le hRM hα (((mem_regularFields_iff_extend U B).1 hU).1) hn hb hbW
 
 /-- **The average of a regular field is the holomorphic average of any continuation** (Core,
 `def:average`, `lem:average`(ii), `lem:average-domain`(ii)): there is `c > 0`, depending on `G`, `r`
