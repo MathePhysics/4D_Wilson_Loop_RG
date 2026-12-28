@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.LabelTerms
 public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Core.ArgumentGauge
+public import CoreLean.WilsonLoop.Core.ArgumentRotation
 public import CoreLean.WilsonLoop.Core.PlainChain
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
@@ -734,6 +735,11 @@ theorem componentAttachments : True := by
   have _ := @DomainSeq.axialOnBlock_gauge_argumentGauge
   have _ := @DomainSeq.argumentConfig_eq_of_axialOnBlock
   have _ := @DomainSeq.argumentConfig_gauge
+  -- The estimate of r̂ in (i), (ii), its hypotheses at the data without sources, and the last step
+  -- of lem:component-rotation.
+  have _ := @DomainSeq.exists_anchorBound_argumentRotation
+  have _ := @DomainSeq.isFrameNearArgument_of_axialOnBlock
+  have _ := @adBound_list_prod_of_room
   trivial
 
 end CoreLean.WilsonLoop

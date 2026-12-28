@@ -12,6 +12,7 @@ in the axial gauge of the localised sequence. Its argument `𝐔` need not be ax
 This file defines `u_W` for every configuration `W` and proves the block identities. It gives
 conditions for `u_W` to take values in `G` and for `u_W` and its inverse to be holomorphic.
 Applying these results to `r̂` also requires the corresponding properties of `k₁`.
+See `Core/ArgumentRotation.lean` for the conditional estimate on `r̂`.
 
 `u_W` is `1` at the points of the determining set and satisfies
 `u_W(x_i) = u_W(x_{i+1}) M^i(W)_m(x_{i+1}, x_i)` along the chains of the blocks
