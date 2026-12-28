@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ExpansionDomains
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -384,6 +385,12 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.thirdField_eq_of_cutPair
   -- the Wilson part depends on the pair on `𝖻_X^3` only (lem:wilson-part, first statement)
   have _ := @Label.AreSmallOld.wilsonPartOf_congr
+  -- the domains of the expansions about a body are those of the chain of the body if there are no
+  -- outer parameters, with `𝖻_X` as with `X^{∼3}` for the inner cubes (def:wilson-part)
+  have _ := @Cubes.pieceDomain_eq_expansionDomain.{0}
+  have _ := @Label.AreSmallOld.expansionDomain_bodyInner
+  have _ := @Label.AreSmallOld.expansionDomain_bodyCubes_empty
+  have _ := @ParamExp.stagesCoeff_empty.{0, 0}
   -- the fields with parameters vanish off the cubes on which they are formed (def:chain-fields)
   have _ := @DomainSeq.paramCubeField_apply_eq_zero
   have _ := @DomainSeq.paramCubeSourceField_apply_eq_zero

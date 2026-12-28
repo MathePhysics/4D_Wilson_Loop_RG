@@ -991,6 +991,7 @@ public import CoreLean.WilsonLoop.Core.ExpFieldChart
 public import CoreLean.WilsonLoop.Core.ExpFieldCritical
 public import CoreLean.WilsonLoop.Core.ExpFieldPlaquette
 public import CoreLean.WilsonLoop.Core.ExpFieldTranslation
+public import CoreLean.WilsonLoop.Core.ExpansionDomains
 public import CoreLean.WilsonLoop.Core.ExpansionFamily
 public import CoreLean.WilsonLoop.Core.ExpansionFamilyGrid
 public import CoreLean.WilsonLoop.Core.ExpansionFamilyLocality
