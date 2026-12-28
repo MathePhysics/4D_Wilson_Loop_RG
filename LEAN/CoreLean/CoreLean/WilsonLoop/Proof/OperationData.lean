@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.StageChainEnds
 public import CoreLean.WilsonLoop.Core.StageChainImage
 public import CoreLean.WilsonLoop.Core.StageChainLocalData
 public import CoreLean.WilsonLoop.Core.StageComponentIntegral
+public import CoreLean.WilsonLoop.Core.StageComponentIntegralSlab
 public import CoreLean.WilsonLoop.Core.StageReadLayerBonds
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
@@ -32,9 +33,9 @@ new terms needs.
   the component forms which the run carries: the integrals in the coordinates of the stages
   (`MinimiserConstants.IsStageNumbers.componentIntegral`), on a block whose rests are bounded on
   the support of the integrand (`exists_haarBlock_isRestFiniteOn_historyDensity`), the data of the
-  stages lying in the image of the chain of the stages (`mem_image_stageChain_historyDensity`), and
-  the clauses `isOverSlab_componentIntegral_historyDensity`,
-  `exists_mass_le_componentIntegral_historyDensity` and
+  stages lying in the image of the chain of the stages (`mem_image_stageChain_historyDensity`), the
+  old fields lying over the field on the slab (`isOverSlab_componentIntegral_historyDensity`), and
+  the clauses `exists_mass_le_componentIntegral_historyDensity` and
   `mass_ne_zero_componentIntegral_historyDensity` left as debts (`sorry`);
   `ParameterConstants.TubeSetting.hasROperationData_historyDensity`: so the step
   `RunData.next` drops no term of the densities of a history.
@@ -328,18 +329,14 @@ theorem mass_ne_zero_componentIntegral_historyDensity (hR : S.IsRunData 𝔇)
 over the field `V_{n+1}` on the slab** (Core, `eq:preparatory-field`, `lem:stage-coordinates`):
 where the density does not vanish, the variables of the level `n + 1` are in the domain of the
 composite of the stages, and the averages of the last stage on the slab, the field `V_{n+1}` there,
-are the field `W` on the slab from which the composite starts.
-
-`sorry`, a debt. -/
-theorem isOverSlab_componentIntegral_historyDensity (hR : S.IsRunData 𝔇)
-    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
-    (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
-    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+are the field `W` on the slab from which the composite starts
+(`MinimiserConstants.IsStageNumbers.isOverSlab_componentIntegral`).  The terms of `F_{n+1} T ϱ^h_n`
+have averaged data and states local component by component, which it needs. -/
+theorem isOverSlab_componentIntegral_historyDensity {n : ℕ} (hn : n + 1 ≤ S.k)
     (i : (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).Index)
     (X : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).term i).label.largeComponents)
-    (hS : X.1 ∈ S.historyOldComponents 𝔇 β x n hn i)
     (hXo : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).term i).label.IsSmallOld
       (𝔇.op (n + 1)).toOperationParams X)
@@ -365,10 +362,13 @@ theorem isOverSlab_componentIntegral_historyDensity (hR : S.IsRunData 𝔇)
       (historyCoeff β x n)).term i).label.nearHaarBonds (𝔇.op (n + 1)) X) → G.carrier) ×
         B.factor.Rest)}
     (hRm : MeasurableSet R) :
-    (hN.componentIntegral hc B hXo hℓ 𝔇.hL x₀ c₀ hRm).IsOverSlab := by
-  have _ := @Label.IsSmallOld.slabBonds_eq
-  have _ := @Label.IsSmallOld.slabBonds_subset_stageCoarseBonds
-  sorry
+    (hN.componentIntegral hc B hXo hℓ 𝔇.hL x₀ c₀ hRm).IsOverSlab :=
+  hN.isOverSlab_componentIntegral hc hXo hℓ 𝔇.hL x₀ c₀ hRm
+    (𝔇.stateLocal_freshForm _ hn (historyCoeff β x n) i)
+    (𝔇.componentLocal_freshForm (S.componentLocal_historyForm 𝔇 β x n _) hn
+      (historyCoeff β x n) i) hB
+    (Density.hasAveragedData_term_mulFactor_stepOpt
+      (S.hasAveragedData_historyDensity 𝔇 β x n _) _ _ i)
 
 /-- **The terms of `F_{n+1} T ϱ^h_n` have integrals over the old fields of their small and old
 components** (Core, `thm:r-operation`(i), (v), `lem:stage-coordinates`): data of the operation of
@@ -404,8 +404,9 @@ variables; `mass_ne_zero_componentIntegral_historyDensity`, and the masses are m
 cut-off).  It is a change of variables
 (`IsStageNumbers.isChangeOfVariables_componentIntegral`) onto a set which carries the integrand
 times `Π^Θ_X` (`HaarBlock.IsLocalOn.nearFields_mem_stageCarrier`), by
-`mem_image_stageChain_historyDensity`.  The other clauses are
-`isOverSlab_componentIntegral_historyDensity`, `exists_mass_le_componentIntegral_historyDensity` and
+`mem_image_stageChain_historyDensity`.  The old fields lie over the field on the slab
+(`isOverSlab_componentIntegral_historyDensity`).  The other clauses are
+`exists_mass_le_componentIntegral_historyDensity` and
 `mass_ne_zero_componentIntegral_historyDensity` (`sorry`, debts).  Tentative: the clause
 `mass_ne_zero` of `IsConstruction` is not stated in the Core (`Core/ComponentIntegral.lean`,
 implementation notes). -/
@@ -447,7 +448,7 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
       fun y hy Rb hRb ↦ hB.nearFields_mem_stageCarrier hXo _ 1 _ hs hcl
         ⟨Set.mem_univ _, Or.inl (hR'sup y hy)⟩
         (S.mem_image_stageChain_historyDensity 𝔇 β x hop hx hn i X hXo hRb)⟩,
-      S.isOverSlab_componentIntegral_historyDensity 𝔇 β x hR hop hx hreg hn hnum i X hS hXo B hB
+      S.isOverSlab_componentIntegral_historyDensity 𝔇 β x hn i X hXo B hB
         hc hN hℓ _ 1 (MeasurableSet.univ.prod (hR'm.union hR₀m)),
       S.exists_mass_le_componentIntegral_historyDensity 𝔇 β x hR hop hx hreg hn hnum i X hS hXo B
         hB hc hN hℓ _ 1 (hR'm.union hR₀m) (measure_union_lt_top hR'fin hR₀fin),
