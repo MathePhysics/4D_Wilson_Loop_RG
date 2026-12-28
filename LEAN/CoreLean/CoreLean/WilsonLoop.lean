@@ -501,6 +501,7 @@ public import CoreLean.WilsonLoop.Core.ChainSecondTransform
 public import CoreLean.WilsonLoop.Core.ChainSecondTrivial
 public import CoreLean.WilsonLoop.Core.ChainSeqOperatorsOne
 public import CoreLean.WilsonLoop.Core.ChainSequences
+public import CoreLean.WilsonLoop.Core.ChainSourceFrame
 public import CoreLean.WilsonLoop.Core.ChainSupports
 public import CoreLean.WilsonLoop.Core.ChainThirdCentre
 public import CoreLean.WilsonLoop.Core.ChainThirdField
@@ -2964,6 +2965,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SumNormS
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricEigenspaces
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricExt
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.TransverseDeterminant
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.TwoSidedMul
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.LocallyConvex.FiniteDimensional
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.ComplexificationLieAlgebra
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.DetSymmetric

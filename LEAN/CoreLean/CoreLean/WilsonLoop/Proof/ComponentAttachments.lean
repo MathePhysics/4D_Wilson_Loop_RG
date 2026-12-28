@@ -625,10 +625,13 @@ theorem componentAttachments : True := by
   -- The lemma, (i)–(iii) with one constant.
   have _ := @Label.AreSmallOld.exists_isSecondPairFrame
   -- The source of the third field, lem:cut-source-size: the lifts and the averages of eq:cut-source
-  -- are covariant under the transformation of a frame.
+  -- are covariant under the transformation of a frame, so that the source term is formed with 𝔧'.
   have _ := @SequenceOperators.exists_hasGaugeCharts
-  have _ := @SequenceOperators.IsGaugeChartAt.bondLiftAdjoint_gauge
-  have _ := @SequenceOperators.QseqStar_gauge_apply
+  have _ := @PairFrame.IsBoundedOn.norm_mul_norm_inv_le
+  have _ := @Label.AreSmallOld.isGaugeChartAt_of_eq_expMul_one
+  have _ := @Label.cutPairEntry_apply_eq_Ad
+  have _ := @Label.AreSmallOld.pairSource_cutEntry_apply
+  have _ := @Label.AreSmallOld.IsSourceFrame.cubeForce_pairSource_self
   trivial
 
 end CoreLean.WilsonLoop
