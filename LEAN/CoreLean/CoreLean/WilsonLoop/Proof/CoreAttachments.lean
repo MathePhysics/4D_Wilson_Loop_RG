@@ -907,6 +907,10 @@ theorem coreAttachments : True := by
   have _ := @Label.IsSmallOld.wilsonCount_bodyDomain_le
   -- the cubes outside the inner part of a component (def:left-behind(K4)), the number ω'_T
   have _ := @MinimiserConstants.exists_norm_wilsonBodyOuter_le_pow
+  -- its number b_out, the data of c₁ on the outer bonds of the body (def:chain-pair,
+  -- lem:two-averages), and the case of the trivial field
+  have _ := @MinimiserConstants.exists_bondDeviation_outerData_le
+  have _ := @Label.AreSmallOld.isRealBodyChain_one
   -- the averages and the minimiser in the axial gauge at unitary data (def:average,
   -- thm:background-field)
   have _ := @Scales.IsAverageDefined.mem_unitaryGroup

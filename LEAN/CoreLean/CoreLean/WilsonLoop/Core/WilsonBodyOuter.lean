@@ -15,7 +15,8 @@ The Core refers to the bracket (4) of `lem:wilson-tail`.  That bracket needs a d
 `M a_n` only.  So the bonds of the layers `i < n` of the sequence localised to `𝖻_X`, which lie near
 the complement (the *outer bonds*), can be near the plaquettes.  At these bonds the data of `c₁` are
 those of the chain, and those of `c₃^full` the averages of the pair.  The size `b_out` of their
-difference is a parameter here.  It enters the bound linearly, without the exponential factor.
+difference is a parameter here, which `Core/WilsonBodyOuterData.lean` bounds.  It enters the bound
+linearly, without the exponential factor.
 
 ## Main definitions
 
@@ -625,9 +626,10 @@ outer bonds, those of the layers `i < n` of the sequence localised to `𝖻_X`. 
 `ω'_T` to the bracket (4) of `lem:wilson-tail` and has no term with `b_out`, but the cubes of (K4)
 are at the distance `M a_n` of these bonds only (issue #339).  The bound of `b_out` has two inputs:
 `lem:two-averages` on the body cut at `X^{∼-2}`, which gives a multiple of `a_⋆ e^{-δ₂MR_n/8}` and
-of the changes of the averages at the outer bonds by the links of the chain, and for these changes
-the decay `N(𝐇_i; z) ≤ K_𝐇 e^{-½δ₅ d(z,𝒵)}` of the fields of the chain away from the treated
-components, from the proof of `lem:kept-anchors`(i).  With them the rate of `ω'_T` in `M R_n` is
+of the changes of the averages at the outer bonds by the links of the chain
+(`MinimiserConstants.exists_bondDeviation_outerData_le`), and for these changes the decay
+`N(𝐇_i; z) ≤ K_𝐇 e^{-½δ₅ d(z,𝒵)}` of the fields of the chain away from the treated components,
+from the proof of `lem:kept-anchors`(i).  With them the rate of `ω'_T` in `M R_n` is
 `min(⅛δ₂, ½δ₅)`, where the Core has `⅛δ₂`.
 
 The threshold of `lem:two-minimisers`(ii) on `b_out` is in `IsWilsonTailNumbers`, which is taken at

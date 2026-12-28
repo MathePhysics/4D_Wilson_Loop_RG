@@ -2488,6 +2488,7 @@ public import CoreLean.WilsonLoop.Core.WeightedPotentials
 public import CoreLean.WilsonLoop.Core.WilsonBasePlaquettes
 public import CoreLean.WilsonLoop.Core.WilsonComplexAbsorb
 public import CoreLean.WilsonLoop.Core.WilsonBodyOuter
+public import CoreLean.WilsonLoop.Core.WilsonBodyOuterData
 public import CoreLean.WilsonLoop.Core.WilsonComplexBound
 public import CoreLean.WilsonLoop.Core.WilsonComplexFarRegion
 public import CoreLean.WilsonLoop.Core.WilsonComplexOldRegion
