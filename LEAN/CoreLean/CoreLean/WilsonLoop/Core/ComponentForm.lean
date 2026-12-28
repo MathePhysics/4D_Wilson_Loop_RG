@@ -197,6 +197,15 @@ theorem totalWeight_congr (φ : (X : t.label.largeComponents) → f.Φ X) {V V' 
   Finset.prod_congr rfl fun X _ ↦ f.weight_congr X V V' (φ X) fun b hb ↦
     h b (CubeSystem.bondsNear_mono (Label.unionSites_subset_Z_of_mem_largeComponents X.2) hb)
 
+/-- At the order `0` there are no components (`Z₀ = ∅`), so the density `∏_X w_X` is `1`. -/
+@[simp]
+theorem totalWeight_of_ord_zero {t : DensityTerm C G 0} (f : t.ComponentForm)
+    (φ : (X : t.label.largeComponents) → f.Φ X) (V : GField G (C.cellNum 0)) :
+    f.totalWeight φ V = 1 := by
+  have hZ := Label.largeComponents_eq_empty_of_Z_eq_empty t.label.Z_zero
+  have : IsEmpty t.label.largeComponents := ⟨fun X ↦ by simpa [hZ] using X.2⟩
+  exact Finset.prod_of_isEmpty _
+
 variable {t' : DensityTerm C G n} (f' : t'.ComponentForm)
 
 /-- **The same measure on the same fields at a component** (Core, `def:local-density`(L): "the

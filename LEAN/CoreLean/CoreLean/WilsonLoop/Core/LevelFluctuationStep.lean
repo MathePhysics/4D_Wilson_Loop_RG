@@ -292,14 +292,14 @@ theorem eventually_levelFluctuationStep (hL : Odd L) (h28 : 28 ≤ L)
           {𝒞 : StepCouplings ρ' 𝒢 α₀ α₁ E₀} (X : FluctStep 𝔫 𝒢 𝒞)
           (𝒱 : LAPots 𝔫 G.lieInput_of_compactSpace R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k j mM
             ρ' α₀ α₁ E₀) (eS : 𝒢.S = P.levelSeqDom n (m + l) j j.is_le), 𝒢.Λ = univ →
-          ∀ Nt, 𝒢.OD = eS.symm ▸ P.levelOldTermData n (m + l) j j.is_le Nt →
+          𝒢.ΩD = univ → ∀ Nt, 𝒢.OD = eS.symm ▸ P.levelOldTermData n (m + l) j j.is_le Nt →
           𝒞.g = g j → 𝒞.β = β → (∀ i : Fin j, (𝒞.T (i + 1)).E = eS.symm ▸ (T i l).E) →
           𝔫.rM = rM → 𝔫.εf = t j → (∀ b, X.cut.χ b = χ j) →
           X.ZeroOrderStep →
           ∀ Ezero E : TermFamily (N := N) (P.levelSeqDom n (m + l) j j.is_le),
           eS.symm ▸ Ezero = X.zeroE 𝒢.Q.Br 𝒢.Q.one_le_Br →
           eS.symm ▸ E = X.newE 𝒱 𝒢.Q.Br 𝒢.Q.one_le_Br →
-          ∀ (D : StepData G.lieInput_of_compactSpace 𝒢.S aV0 aV1 B₃ εBF) (h : B₃ * D.ε₁ ≤ cloc)
+          ∀ (D : StepData G.lieInput_of_compactSpace 𝒢.S aV0 aV1 B₃ εBF 𝒢.W) (h : B₃ * D.ε₁ ≤ cloc)
             (Y : FluctStep 𝔫 (𝒢.withD D h) (𝒞.withD D h)), Y.cut = X.cut →
             D.U = U.toConfig.cast ((P.size_eq_N0_levelSeqDom j.is_le).trans
               (congrArg SequenceAverages.N0 eS.symm)) →
@@ -319,10 +319,10 @@ theorem eventually_levelFluctuationStep (hL : Odd L) (h28 : 28 ≤ L)
   obtain ⟨ε₁, hε₁, hd⟩ := hd ρ hρ hr₁ rM hrM
   obtain ⟨ε₂, hε₂, hI⟩ := hI ρ hρ hr₂
   refine ⟨min ε₁ ε₂, lt_min hε₁ hε₂, ?_⟩
-  intro g β χ t hg hχ n m j E₀ T hT l U hU R₀ P₀ ν κ mm cloc k mM ρ' 𝔫 𝒢 𝒞 X 𝒱 eS hΛ
+  intro g β χ t hg hχ n m j E₀ T hT l U hU R₀ P₀ ν κ mm cloc k mM ρ' 𝔫 𝒢 𝒞 X 𝒱 eS hΛ hΩ
     Nt hOD hgj hβ hterms er et hcut hzero Ezero E hez he D h Y hy hbg _ rfl
   have hid : Y.ZeroIdentity (eS.symm ▸ Ezero) := by rw [hez]; exact hzero.identity D h Y
-  have hnorm := hz j.is_le hρ.le hr₃ U hU Y eS hΛ hbg Ezero hid
+  have hnorm := hz j.is_le hρ.le hr₃ U hU Y eS hΛ hΩ hbg Ezero hid
   have hden := hd j.is_le U hU (hg j).le (hχ j).1.pos.le ((hχ j).2.trans (min_le_left _ _))
   rw [← er, ← et, ← hgj] at hden
   have hfl := hI g β χ t hg (fun i ↦ ⟨(hχ i).1, (hχ i).2.trans (min_le_right _ _)⟩) hT l U hU

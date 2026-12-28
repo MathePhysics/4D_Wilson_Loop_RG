@@ -32,7 +32,7 @@ namespace CoreLean
 
 namespace WalkFamilies
 
-open Lattices SeqDom SequenceAverages RetainedSmallField JacReal
+open Lattices SeqDom SequenceAverages RetainedUnit RetainedSmallField ActStep JacReal
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {R₀ : SeqDom}
   {P₀ : DerivedConstants hG R₀.L} {ν : SettingNumbers} {F : ActNums} {mF : ℕ} {cA CA rM : ℝ}
@@ -93,7 +93,7 @@ theorem SmallFieldFrom.exists_pinned
   refine ⟨fun {𝒢 𝒞} X ↦ ⟨?_, fun {B} hB ↦ ?_⟩, fun 𝒢 𝒞 hful hin hbs cut t₁ t₂ ↦
     Hex 𝒢 𝒞 (bgArgs_of_isFull _ hful _) hin hbs cut t₁ t₂,
     fun 𝒢 𝒞 X hful hT hQ hε₁ hχ ↦ (Hthm 𝒢 𝒞 X hful hT hQ hε₁ hχ).2.1⟩
-  · refine spaceRadii X hL hBr h₁ ?_ ?_
+  · refine spaceRadii X hL (b := b) (a₆ := a₆) hBr h₁ ?_ ?_
     · change α₁ = stepα₁ (gamF 𝔫.CA R₀.L ((R₀.L : ℝ) ^ mM) 𝔫.F.cGam' 𝔫.γ 𝔫.csp) a₆ b
       rw [qCA, qF, qγ, qcsp]
       exact e₁
