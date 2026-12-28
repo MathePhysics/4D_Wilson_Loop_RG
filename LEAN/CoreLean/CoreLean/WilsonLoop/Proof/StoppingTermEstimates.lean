@@ -24,11 +24,18 @@ whose number is `W_K(𝒞)` (`WLConstruction.stoppingValue`, [WL] `eq:two-integr
 * `ZeroCouplingSetting.WLConstruction.StoppingTermEstimates`,
   `ZeroCouplingSetting.WLConstruction.HasStoppingTermEstimates`: the estimates at the stopping step
   with these terms.
+* `ZeroCouplingSetting.WLConstruction.HasStoppingValue`,
+  `ZeroCouplingSetting.WLConstruction.HasStoppingTermBounds`,
+  `ZeroCouplingSetting.WLConstruction.HasLargeFieldWeight`: the three parts of the estimates, the
+  value of the identity (`eq:two-integrals`), the bounds of the terms (`lem:term-bound`) and the
+  weight of the large-field terms (`prop:large-field-weight`).
 
 ## Main statements
 
 * `ZeroCouplingSetting.WLConstruction.HasStoppingTermEstimates.hasStoppingEstimates`: they give
   `RGConstruction.HasStoppingEstimates`, hence the uniform bound and the nonvanishing.
+* `ZeroCouplingSetting.WLConstruction.HasStoppingValue.hasStoppingTermEstimates`: the three parts
+  give the estimates.
 
 ## Implementation notes
 
@@ -67,6 +74,10 @@ whose number is `W_K(𝒞)` (`WLConstruction.stoppingValue`, [WL] `eq:two-integr
 @[expose] public section
 
 noncomputable section
+
+open Filter
+
+open scoped Topology
 
 namespace CoreLean
 
@@ -183,6 +194,95 @@ def StoppingTermEstimates.toStoppingEstimates (S : w.StoppingTermEstimates Λsta
 theorem HasStoppingTermEstimates.hasStoppingEstimates (h : w.HasStoppingTermEstimates Λstar) :
     w.rg.HasStoppingEstimates Λstar :=
   fun mT q hq ↦ (h mT q hq).map StoppingTermEstimates.toStoppingEstimates
+
+/-! ### The three parts of the estimates
+
+[WL] proves the estimates at the stopping step in three independent parts: the value of the
+identity (`eq:two-integrals`), the bounds of the normalised dressed loops on the terms
+(`lem:term-bound`, with the bound of the leading words on `ℓ₀` of the proof of
+`prop:nonvanishing` and the quantities of `eq:nonvanishing-quantities`), and the weight of the
+large-field terms (`prop:large-field-weight`).  They share the constants `C_w` and `B_h` of the
+attached weights: `C_w = C_fam + 1` is a constant of the construction (`eq:carry-product`), and
+`prop:large-field-weight` holds for every fixed `B_h`, for `γ_q` small in terms of it. -/
+
+variable (w) in
+/-- **The number of the identity at the stopping step is `W_K(𝒞)`** ([WL] `eq:two-integrals`, the
+proof of `thm:stopping-identity`): at every torus size `m_T` and level `q` with `m_T + q ≥ 1`,
+every coupling `ḡ ∈ (0, γ₀]`, every `K ≥ j_q` and every ensemble `𝒞`, the number
+`∫ N_{K'} / (Z_K ∏ᵢ κ^{(q)}_K(Cᵢ, χᵢ))` of the run of the target (`stoppingValue`) is the
+renormalised expectation `W_K(𝒞)`.  `stoppingValue_eq_renormExpect` proves it under the hypothesis
+`HasRIntegralsSteps` of the run. -/
+def HasStoppingValue : Prop :=
+  ∀ mT q : ℕ, 1 ≤ mT + q → ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀) (K : ℕ)
+    (hK : w.rg.stoppingIndex g q ≤ K) (E : Ensemble (2 * L ^ (mT + q)) G),
+    w.stoppingValue hg hle hK E = w.rg.renormExpect mT q g E K
+
+variable (w) in
+/-- **The bounds of the terms at the stopping step with the constant `C_w`** ([WL]
+`lem:term-bound` with `B = B_E(𝒞)` of `cor:remainder-sum` and `I = I_*(𝒞)` of
+`eq:insertion-total`, the bounds of `eq:nonvanishing-quantities`, and the bound of the leading words
+on `ℓ₀` of the proof of `prop:nonvanishing`, from `cor:background-stopping` and
+`lem:flat-holonomy`): at every torus size and level with `m_T + q ≥ 1` there are quantities of the
+stopping step (`RGConstruction.StoppingQuantities`) such that for every ensemble `𝒞` at a level
+`q ≥ q_♯(c_𝒞, ḡ)` with admissible loops and every `K > j_q`, for some supplied data of the form
+of the loop on `ℓ₀` the labelled terms of the run have the bounds of `lem:term-bound`
+(`StoppingTerms.TermBound`) and, for loops of small diameter with `h_y(ḡ) P_q(Cᵢ)² ≤ m_G`, the
+bound of the leading words (`StoppingTerms.LeadingWordBound`).
+
+The quantity `δ̄_LF` of the `StoppingQuantities` is not constrained here: it is that of
+`HasLargeFieldWeight`. -/
+def HasStoppingTermBounds (Λstar Cw : ℝ) : Prop :=
+  ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∃ Q : w.rg.StoppingQuantities Λstar mT q,
+    ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀) (E : Ensemble (2 * L ^ (mT + q)) G),
+      E.Admissible Λstar → w.rg.constants.qsharp E.repConst g ≤ q →
+      ∀ (K : ℕ) (hK : w.rg.stoppingIndex g q < K), ∃ D : w.StoppingTermsData hg hle hK.le E,
+        (w.stoppingTerms hg hle hmq hK.le E D).TermBound (Q.remainderSum g E.data)
+            (Q.insertionTotal g E.data) Cw ∧
+          (E.SmallDiameter →
+            (∀ p ∈ E.loops, Q.flatRate g * (p.1.perimeter : ℝ) ^ 2 ≤ Q.flatThreshold) →
+            (w.stoppingTerms hg hle hmq hK.le E D).LeadingWordBound
+              (E.loops.map fun p ↦ p.2.repConst * Q.flatRate g * (p.1.perimeter : ℝ) ^ 2).sum)
+
+variable (w) in
+/-- **The weight of the large-field terms at the stopping step with the coefficient `B_h`** ([WL]
+`prop:large-field-weight`): at every torus size and level with `m_T + q ≥ 1` there is a number
+`δ̄_LF(ḡ) ≥ 0` which tends to zero with `ḡ` (the remark after `prop:large-field-weight`) such that
+for every ensemble `𝒞` at a level `q ≥ q_♯(c_𝒞, ḡ)` and every `K > j_q` the labelled terms of the
+run have `Z_{ℓ₀} > 0` and the bound `eq:large-field-weight` with `B_h`
+and `δ̄_LF(ḡ)` (`StoppingTerms.LargeFieldWeight`), whatever the supplied data of the form of the
+loop on `ℓ₀` (which do not enter the masses and the labels of the terms).
+
+The ensemble enters only through the level: `q ≥ q_♯(c_𝒞, ḡ)` makes the coupling `γ_q` of the
+stopping scale small ([WL]: "let `γ_q` be small depending also on `B_h`"); the masses and the labels
+of the terms do not depend on the loops, and [WL] asks nothing of them. -/
+def HasLargeFieldWeight (Bh : ℝ) : Prop :=
+  ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∃ δ : ℝ → ℝ, (∀ g, 0 ≤ δ g) ∧ Tendsto δ (𝓝[>] 0) (𝓝 0) ∧
+    ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀) (E : Ensemble (2 * L ^ (mT + q)) G),
+      w.rg.constants.qsharp E.repConst g ≤ q →
+      ∀ (K : ℕ) (hK : w.rg.stoppingIndex g q < K) (D : w.StoppingTermsData hg hle hK.le E),
+        (w.stoppingTerms hg hle hmq hK.le E D).LargeFieldWeight Bh (δ g)
+
+/-- **The estimates at the stopping step from their three parts** ([WL] §8): the value of the
+identity (`HasStoppingValue`, `eq:two-integrals`), the bounds of the terms with the constant `C_w`
+of the constants `c` of the large-field weights (`HasStoppingTermBounds`, `lem:term-bound`) and
+the weight of the large-field terms with their coefficient `B_h` (`HasLargeFieldWeight`,
+`prop:large-field-weight`) give the estimates with the labelled terms of the run
+(`HasStoppingTermEstimates`), with the quantities of the bounds of the terms and the `δ̄_LF` of the
+weight. -/
+theorem HasStoppingValue.hasStoppingTermEstimates (c : LargeFieldConstants)
+    (hv : w.HasStoppingValue) (hB : w.HasStoppingTermBounds Λstar c.weightConstant)
+    (hC : w.HasLargeFieldWeight c.historyCoefficient) :
+    w.HasStoppingTermEstimates Λstar := by
+  intro mT q hmq
+  obtain ⟨Q, hQ⟩ := hB mT q hmq
+  obtain ⟨δ, hδ₀, hδ, hLF⟩ := hC mT q hmq
+  refine ⟨{ Q, c with
+    largeFieldWeight := δ
+    largeFieldWeight_nonneg := hδ₀
+    tendsto_largeFieldWeight := hδ
+    stoppingTerms_estimates := fun g hg hle E hE hlevel K hK ↦ ?_ }⟩
+  obtain ⟨D, hT, hy⟩ := hQ g hg hle E hE hlevel K hK
+  exact ⟨hv mT q hmq g hg hle K hK.le E, D, hT, hLF g hg hle E hlevel K hK D, hy⟩
 
 end ZeroCouplingSetting.WLConstruction
 

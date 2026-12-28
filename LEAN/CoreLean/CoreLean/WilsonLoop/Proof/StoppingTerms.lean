@@ -746,6 +746,19 @@ theorem historyConstant_add_weightConstant_le :
 theorem historyCoefficient_nonneg : 0 ≤ C.historyCoefficient :=
   C.weightConstant_nonneg.trans C.weightConstant_le_historyCoefficient
 
+/-- **The constants of the large-field weights of [WL] from the constant `C_w ≥ 1` of the attached
+weights**: `C_P = 2` ([WL] `app:constants`) and `B_h = C_P + C_w + C_fam + 3 = 2 C_w + 4` with
+`C_fam = C_w - 1` (`eq:attached-weight`: "We use `B_h ≥ C_P + C_w + C_fam + 3` in Proposition
+`prop:large-field-weight`", here with equality). -/
+@[simps]
+def ofWeightConstant (Cw : ℝ) (hCw : 1 ≤ Cw) : LargeFieldConstants where
+  historyConstant := 2
+  two_le_historyConstant := le_rfl
+  weightConstant := Cw
+  one_le_weightConstant := hCw
+  historyCoefficient := 2 * Cw + 4
+  add_le_historyCoefficient := by linarith
+
 end LargeFieldConstants
 
 end WilsonLoop
