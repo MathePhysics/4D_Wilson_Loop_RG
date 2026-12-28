@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ChainCentres
-public import CoreLean.WilsonLoop.Core.DomainPlaquettes
+public import CoreLean.WilsonLoop.Core.DomainComplexAverages
 public import CoreLean.WilsonLoop.Core.FreeMinimiserRegular
 public import CoreLean.WilsonLoop.Core.LinkExtension
 public import CoreLean.WilsonLoop.Core.NestedMinimisers

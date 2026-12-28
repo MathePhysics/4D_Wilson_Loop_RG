@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComplexMove
-public import CoreLean.WilsonLoop.Core.DomainPlaquettes
+public import CoreLean.WilsonLoop.Core.DomainComplexAverages
 public import CoreLean.WilsonLoop.Core.PairExtension
 public import CoreLean.WilsonLoop.Core.PairSpaceBridge
 

@@ -755,6 +755,7 @@ public import CoreLean.WilsonLoop.Core.DifferencesPlaneWave
 public import CoreLean.WilsonLoop.Core.DirichletTorus
 public import CoreLean.WilsonLoop.Core.DivergenceForm
 public import CoreLean.WilsonLoop.Core.DomSeqNearScales
+public import CoreLean.WilsonLoop.Core.DomainComplexAverages
 public import CoreLean.WilsonLoop.Core.DomainEvaluationPairs
 public import CoreLean.WilsonLoop.Core.DomainPlaquettes
 public import CoreLean.WilsonLoop.Core.DomainSites

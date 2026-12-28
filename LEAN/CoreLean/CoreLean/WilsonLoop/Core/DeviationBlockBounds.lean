@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.AveragesRegularData
 public import CoreLean.WilsonLoop.Core.DeviationTestSetting
+public import CoreLean.WilsonLoop.Core.DomainPlaquettes
 public import CoreLean.WilsonLoop.Core.LevelMinimiserData
 public import CoreLean.WilsonLoop.Core.StepPoint
 
@@ -354,33 +354,22 @@ theorem isRegularData_averages_of_Ω_subset (ha : DeviationExplicitConstants K Q
       (deviationEps L K.B₃ a) := by
   have hL : C.L = L := hS.fits.L_eq
   subst hL
-  have hU := hS.mem_regularFields ha
   have hB := K.one_le_B₃
   have ha₀ := ha.pos
-  have hL1 : (1 : ℝ) ≤ (C.L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast C.L_pos)
-  have hbound : ∀ i ≤ n, ∀ x ν ρ, plaqCorners x ν ρ ⊆ D.Ω i →
-      (plaqDev (U'.extend V'.background) (x, ν, ρ) : ℝ) ≤
-        K.B₃ * (2 * a) * (C.spacing 0 / C.spacing i) ^ 2 := fun i hi _ _ _ hx ↦
-    plaqDev_extend_le_of_mem_regularFields D hG (by positivity) hU V'.background
-      (hi.trans hk.le) (subset_inter (subset_univ _) hx)
-  have h := isRegularData_averages hr 𝒮 hS.two_mul_L_le 𝒮.hasCollar_univ
-    (U := U'.extend V'.background) (α := 2 * (C.L : ℝ) ^ 2 * K.B₃ * a) (by positivity)
-    (by have := ha.two_mul_le_c₂; nlinarith) fun j hj x ν ρ hx ↦ by
-      have hx' := hx.trans inter_subset_right
-      rcases lt_trichotomy j (n + 1) with hj' | rfl | hj'
-      · refine (hbound j (by omega) x ν ρ (hx'.trans (h₁ j (by omega)))).trans ?_
-        calc K.B₃ * (2 * a) * (C.spacing 0 / C.spacing j) ^ 2
-            = 1 * (2 * K.B₃ * a * (C.spacing 0 / C.spacing j) ^ 2) := by ring
-          _ ≤ (C.L : ℝ) ^ 2 * (2 * K.B₃ * a * (C.spacing 0 / C.spacing j) ^ 2) :=
-            mul_le_mul_of_nonneg_right hL1 (by positivity)
-          _ = _ := by ring
-      · refine (hbound n le_rfl x ν ρ ((hx'.trans h₂).trans
-          ((deviationDomain_subset_deviationHull hk c).trans (hS.hull_subset n le_rfl)))).trans
-          (le_of_eq ?_)
-        rw [← C.toScales.spacing_zero_div_succ_sq_mul n]
-        ring
-      · have hx'' := hx' (mem_plaqCorners_self x ν ρ)
-        exact absurd (𝒮.Ω_anti (show n + 2 ≤ j by omega) hx'') (by simp [h₃])
+  have hα : 0 ≤ K.B₃ * (2 * a) := by positivity
+  have hU := DomainSeq.HasSmallPlaquettesOn.of_mem_regularFields hα
+    (hS.mem_regularFields ha) V'.background
+  have hΩ (j : ℕ) : 𝒮.Ω j ⊆ D.Ω (j - 1) := by
+    rcases lt_trichotomy j (n + 1) with hj | rfl | hj
+    · exact (h₁ j (by omega)).trans (D.Ω_anti (Nat.sub_le ..))
+    · exact h₂.trans ((deviationDomain_subset_deviationHull hk c).trans (hS.hull_subset n le_rfl))
+    · exact (𝒮.Ω_anti (show n + 2 ≤ j by omega)).trans (by rw [h₃]; exact empty_subset _)
+  have hp : 𝒮.HasSmallPlaquettesOn univ (U'.extend V'.background)
+      (K.B₃ * (2 * a) * (C.L : ℝ) ^ 2) :=
+    fun j hj _ _ _ hx ↦ hU.plaqDev_le_of_subset_Ω_pred hα hj
+      (hx.trans (inter_subset_inter Subset.rfl (hΩ j)))
+  have h := hp.isRegularData_averages hr hS.two_mul_L_le (fun _ ↦ Subset.rfl)
+    Subset.rfl 𝒮.hasCollar_univ (by positivity) (by have := ha.two_mul_le_c₂; nlinarith)
   convert h using 1
   rw [deviationEps]
   ring
