@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LocalHaarBlocksRest
+public import CoreLean.WilsonLoop.Core.RelicDensityMass
 
 /-!
 # The rests of the blocks of the operation on the support of the integrand
@@ -88,15 +89,54 @@ field near `Y` is normalised): at fixed old fields `φ₁` of `Y`, the integral 
 slice `V_n = 1` on `G_r` is at most `1`, `𝒩^r_Y` being the integral of `w^r_Y` on the slice and the
 other factors lying in `[0, 1]`.
 
-`sorry`, a debt: the slice of `fieldMeasure` is the box measure of `def:box-weight`
-(`Label.lintegral_boxDensity_glue_of_measurable`, `Label.boxNormaliser_glue`). -/
-theorem lintegral_relicDensity_relicBlock_le_one (hρ : ρ.TreatsSmallOld P.toOperationParams)
-    {Y : Finset (C.pi n t.label.ord_le).Idx} (hY : Y ∈ ρ.treated) (φ₁ : f.Φ Y) :
+The bonds with a new field of `Y` are those of its box and old Haar distributed bonds near `Y`
+(`Label.RChoice.fieldBonds_eq`, for a small and old `Y`).  `𝒩^r_Y` reads the latter, so the fields
+of the box are integrated first, at fixed values of the others
+(`Measure.lintegral_piDiracOn_le_of_forall_le`): their measure is the box measure `boxHaar` of
+`def:box-weight`(ii), against which `κ_Y` has mass at most `1`
+(`Label.lintegral_relicDensity_glue_le_one`). -/
+theorem lintegral_relicDensity_relicBlock_le_one {Y : Finset (C.pi n t.label.ord_le).Idx}
+    (hY : Y ∈ ρ.treated) (hYo : t.label.IsSmallOld P.toOperationParams Y) (φ₁ : f.Φ Y) :
     ∫⁻ v, (t.label.relicDensity P Y 𝔫 (r Y) s
         (D.relicBlock (ρ := ρ) (ρ.treated_subset hY) (φ₁, v)) : ℝ≥0∞)
       ∂Measure.piDiracOn {b : ρ.fieldBonds P Y | b.1 ∈ t.label.boxGaugeTreeAt P Y (r Y)} 1
         (haar G) ≤ 1 := by
-  sorry
+  classical
+  have hsub : t.label.treatedBoxBonds P Y ⊆ ρ.fieldBonds P Y := by
+    rw [Label.RChoice.fieldBonds_eq hY hYo]
+    exact subset_union_left
+  -- The coordinates on the bonds with an end in the box are integrated first.
+  let S : Finset (ρ.fieldBonds P Y) := univ.filter fun b ↦ b.1 ∈ t.label.treatedBoxBonds P Y
+  let e : S ≃ t.label.treatedBoxBonds P Y :=
+    { toFun i := ⟨i.1.1, (mem_filter.1 i.2).2⟩
+      invFun b := ⟨⟨b.1, hsub b.2⟩, mem_filter.2 ⟨mem_univ _, b.2⟩⟩
+      left_inv _ := rfl
+      right_inv _ := rfl }
+  refine Measure.lintegral_piDiracOn_le_of_forall_le _ _ _ S (by fun_prop) fun x ↦ ?_
+  have hmp := Measure.measurePreserving_comp_piDiracOn
+    {b : t.label.treatedBoxBonds P Y | b.1 ∈ t.label.boxGaugeTreeAt P Y (r Y)} 1 (haar G) e
+  rw [show e ⁻¹' {b | b.1 ∈ t.label.boxGaugeTreeAt P Y (r Y)} =
+    {i : S | i.1 ∈ ({b : ρ.fieldBonds P Y | b.1 ∈ t.label.boxGaugeTreeAt P Y (r Y)} : Set _)}
+    from rfl] at hmp
+  rw [← hmp.lintegral_comp (by fun_prop)]
+  refine le_of_eq_of_le (lintegral_congr fun u ↦ ?_)
+    (Label.lintegral_relicDensity_glue_le_one (𝔫 := 𝔫) (s := s)
+      (t.label.relicField Y (GField.glue _ x
+      (f.rest (Function.update D.base ⟨Y, ρ.treated_subset hY⟩ φ₁)))))
+  rw [relicBlock, ← Label.relicField_glue hYo.treatedBoxBonds_subset_regionBonds]
+  congr 3
+  funext μ z
+  by_cases hb : (μ, z) ∈ t.label.treatedBoxBonds P Y
+  · rw [GField.glue_of_mem (hsub hb), GField.glue_of_mem hb]
+    simp only [updateFinset, univ_eq_attach, mem_filter, mem_attach, hb, and_self, ↓reduceDIte,
+      comp_apply, S]
+    rfl
+  · rw [GField.glue_of_notMem hb]
+    by_cases hf : (μ, z) ∈ ρ.fieldBonds P Y
+    · rw [GField.glue_of_mem hf, GField.glue_of_mem hf]
+      simp only [updateFinset, univ_eq_attach, mem_filter, mem_attach, hb, and_false,
+        ↓reduceDIte, S]
+    · rw [GField.glue_of_notMem hf, GField.glue_of_notMem hf]
 
 /-- **The density of the measure of the fields of a component has mass at most `1` on each
 fibre** of the old fields (`lintegral_relicDensity_relicBlock_le_one`; `1` off the second
@@ -108,7 +148,8 @@ theorem lintegral_fieldDensity_le_one (hρ : ρ.TreatsSmallOld P.toOperationPara
         (haar G) ≤ 1 := by
   by_cases hY : Y ∈ ρ.treated \ ρ.first
   · simpa only [fieldDensity, hY, ↓reduceDIte] using
-      D.lintegral_relicDensity_relicBlock_le_one 𝔫 r s hρ (mem_sdiff.1 hY).1 φ₁
+      D.lintegral_relicDensity_relicBlock_le_one 𝔫 r s (mem_sdiff.1 hY).1
+        (hρ _ (mem_sdiff.1 hY).1) φ₁
   · simp [fieldDensity, hY]
 
 /-- **The fields of a component whose old rests lie in a set of finite measure have finite

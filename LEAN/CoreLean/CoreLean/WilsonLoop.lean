@@ -1966,6 +1966,7 @@ public import CoreLean.WilsonLoop.Core.RelativeAverageContinuous
 public import CoreLean.WilsonLoop.Core.RelativeAverageReference
 public import CoreLean.WilsonLoop.Core.RelicCount
 public import CoreLean.WilsonLoop.Core.RelicDensity
+public import CoreLean.WilsonLoop.Core.RelicDensityMass
 public import CoreLean.WilsonLoop.Core.ResponseOperator
 public import CoreLean.WilsonLoop.Core.ResummedTermUnion
 public import CoreLean.WilsonLoop.Core.RetainedDerivedCharts
@@ -3264,6 +3265,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegra
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral.InnerProductSpace
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Lebesgue.Add
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Marginal
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.MarginalLe
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.PiDependsOn
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Prod
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMoments
@@ -3299,6 +3301,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiComp
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiCongr
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOn
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOnFinset
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiDiracOnMarginal
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiRegroup
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplitInl
