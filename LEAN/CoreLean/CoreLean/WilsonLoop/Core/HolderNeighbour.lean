@@ -14,6 +14,8 @@ a pair of sites is counted in the layer of its first site (`def:evaluation-pairs
 ## Main statements
 
 * `HolderBoundOn.norm_Ad_val_sub_le`: the Hölder bound for the two ends of a bond.
+* `SecondEntryForms.IsOfSizeOn.norm_Ad_val_K_sub_le`, `.norm_Ad_val_ψ_sub_le`: its cases for `K` and
+  `ψ`, for any configuration.
 * `SecondEntryForms.IsOfSizeOn.sq_mul_norm_K_sub_unit_le`, `.sq_mul_norm_ψ_add_unit_le`:
   `a_j² ‖K_{νμ}(x - e_ν)‖ ≤ 2 γ` and `a_j² ‖ψ(x + e_μ)‖ ≤ 2 γ` at an interior bond `(μ, x)` of `X`
   with `x ∈ T`.
@@ -123,33 +125,38 @@ private theorem two_mul_le (hU : LatticeKappa.IsGField G U) {b : Bond S.size}
   rw [le_div_iff₀ hj] at h
   linarith [mul_le_mul_of_nonneg_left h1 hj.le]
 
+/-- **The transported difference of the values of `K` at the two plaquettes of an interior bond**
+which begins in `T` is at most `γ / a_j²`, for any configuration `U`. -/
+theorem norm_Ad_val_K_sub_le (h : F.IsOfSizeOn U X T j β γ) (hβ : 0 ≤ β)
+    {b : Fin 4 × Site S.size} (hb : b ∈ innerBondsIn X) (hbT : b.2 ∈ T) {ν : Fin 4}
+    (hν : ν ≠ b.1) : ‖Ad (U.val ⟨b.2, ν, false⟩) (F.K ν b.1 (b.2 - unit _ ν)) - F.K ν b.1 b.2‖ ≤
+      γ / S.spacing j ^ 2 := by
+  have hn : 2 < S.size := by linarith [S.four_mul_pow_lt_size (Nat.zero_le S.k), pow_zero S.L]
+  obtain ⟨h₁, h₂⟩ := mem_innerBondsIn.1 hb ν hν
+  have hγ : 0 ≤ γ := (by positivity : (0 : ℝ) ≤ _).trans (h.K_le b.2 hbT ν b.1 h₁)
+  exact h.K_holder.norm_Ad_val_sub_le hβ (by positivity) (Nat.one_le_pow _ _ S.L_pos) hn (ν, b.1)
+    ⟨b.2, ν, false⟩ hbT (h₂ (mem_plaqCorners_self _ _ _))
+    fun _ hz ↦ ofs_mem_of_mem_boxHull_plaqCell hn hν h₁ h₂ hz
+
 /-- **The value of `K` at the second plaquette of an interior bond**:
 `a_j² ‖K_{νμ}(x - e_ν)‖ ≤ 2 γ`, for a bond which begins in `T`, whichever layer contains `x - e_ν`.
 -/
 theorem sq_mul_norm_K_sub_unit_le (h : F.IsOfSizeOn U X T j β γ) (hU : LatticeKappa.IsGField G U)
     (hβ : 0 ≤ β) {b : Fin 4 × Site S.size} (hb : b ∈ innerBondsIn X) (hbT : b.2 ∈ T) {ν : Fin 4}
-    (hν : ν ≠ b.1) : S.spacing j ^ 2 * ‖F.K ν b.1 (b.2 - unit _ ν)‖ ≤ 2 * γ := by
-  have hn : 2 < S.size := by linarith [S.four_mul_pow_lt_size (Nat.zero_le S.k), pow_zero S.L]
-  obtain ⟨h₁, h₂⟩ := mem_innerBondsIn.1 hb ν hν
-  have h0 := h.K_le b.2 hbT ν b.1 h₁
-  have hγ : 0 ≤ γ := (by positivity : (0 : ℝ) ≤ _).trans h0
-  exact two_mul_le (b := ⟨b.2, ν, false⟩) (f := F.K ν b.1) hU h0
-    (h.K_holder.norm_Ad_val_sub_le hβ (by positivity) (Nat.one_le_pow _ _ S.L_pos) hn (ν, b.1)
-      ⟨b.2, ν, false⟩ hbT (h₂ (mem_plaqCorners_self _ _ _))
-      fun _ hz ↦ ofs_mem_of_mem_boxHull_plaqCell hn hν h₁ h₂ hz)
+    (hν : ν ≠ b.1) : S.spacing j ^ 2 * ‖F.K ν b.1 (b.2 - unit _ ν)‖ ≤ 2 * γ :=
+  two_mul_le (b := ⟨b.2, ν, false⟩) (f := F.K ν b.1) hU
+    (h.K_le b.2 hbT ν b.1 (mem_innerBondsIn.1 hb ν hν).1) (h.norm_Ad_val_K_sub_le hβ hb hbT hν)
 
-/-- **The value of `ψ` at the end of a bond**: `a_j² ‖ψ(x + e_μ)‖ ≤ 2 γ`, for a bond of `X` which
-begins in `T`, whichever layer contains its end. -/
-theorem sq_mul_norm_ψ_add_unit_le (h : F.IsOfSizeOn U X T j β γ) (hU : LatticeKappa.IsGField G U)
-    (hβ : 0 ≤ β) {b : Fin 4 × Site S.size} (hb : b ∈ bondsIn X) (hbT : b.2 ∈ T) :
-    S.spacing j ^ 2 * ‖F.ψ (b.2 + unit _ b.1)‖ ≤ 2 * γ := by
+/-- **The transported difference of the values of `ψ` at the ends of a bond** of `X` which begins in
+`T` is at most `γ / a_j²`, for any configuration `U`. -/
+theorem norm_Ad_val_ψ_sub_le (h : F.IsOfSizeOn U X T j β γ) (hβ : 0 ≤ β)
+    {b : Fin 4 × Site S.size} (hb : b ∈ bondsIn X) (hbT : b.2 ∈ T) :
+    ‖Ad (U.val ⟨b.2, b.1, true⟩) (F.ψ (b.2 + unit _ b.1)) - F.ψ b.2‖ ≤ γ / S.spacing j ^ 2 := by
   have hn : 2 < S.size := by linarith [S.four_mul_pow_lt_size (Nat.zero_le S.k), pow_zero S.L]
   obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
-  have h0 := h.ψ_le b.2 hbT h₁
-  have hγ : 0 ≤ γ := (by positivity : (0 : ℝ) ≤ _).trans h0
-  refine two_mul_le (b := ⟨b.2, b.1, true⟩) (f := F.ψ) hU h0
-    (h.ψ_holder.norm_Ad_val_sub_le hβ (by positivity) (Nat.one_le_pow _ _ S.L_pos) hn ()
-      ⟨b.2, b.1, true⟩ hbT h₂ fun z hz ↦ ?_)
+  have hγ : 0 ≤ γ := (by positivity : (0 : ℝ) ≤ _).trans (h.ψ_le b.2 hbT h₁)
+  refine h.ψ_holder.norm_Ad_val_sub_le hβ (by positivity) (Nat.one_le_pow _ _ S.L_pos) hn ()
+    ⟨b.2, b.1, true⟩ hbT h₂ fun z hz ↦ ?_
   rw [siteCell, Set.vadd_set_singleton, vadd_eq_add, add_zero, Set.singleton_union, boxHull_pair,
     displacement_site_plus hn ⟨b.2, b.1, true⟩] at hz
   have e : z = Pi.single b.1 (z b.1) := by
@@ -169,6 +176,14 @@ theorem sq_mul_norm_ψ_add_unit_le (h : F.IsOfSizeOn U X T j β γ) (hU : Lattic
   rcases h5 with h5 | h5 <;> rw [h5]
   · rwa [Pi.single_zero, LatticePaths.ofs_zero]
   · rwa [← GridMaps.add_unit_eq_ofs]
+
+/-- **The value of `ψ` at the end of a bond**: `a_j² ‖ψ(x + e_μ)‖ ≤ 2 γ`, for a bond of `X` which
+begins in `T`, whichever layer contains its end. -/
+theorem sq_mul_norm_ψ_add_unit_le (h : F.IsOfSizeOn U X T j β γ) (hU : LatticeKappa.IsGField G U)
+    (hβ : 0 ≤ β) {b : Fin 4 × Site S.size} (hb : b ∈ bondsIn X) (hbT : b.2 ∈ T) :
+    S.spacing j ^ 2 * ‖F.ψ (b.2 + unit _ b.1)‖ ≤ 2 * γ :=
+  two_mul_le (b := ⟨b.2, b.1, true⟩) (f := F.ψ) hU (h.ψ_le b.2 hbT (mem_bondsIn.1 hb).1)
+    (h.norm_Ad_val_ψ_sub_le hβ hb hbT)
 
 end SecondEntryForms.IsOfSizeOn
 

@@ -25,6 +25,8 @@ not farther from `x` than the end of the path.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.sq_mul_norm_transport_gradU_expMul_sub_sub_le`: the changes of the first
+  differences at `W₀` and at `U` along a shortest path differ by a small term.
 * `CoreLean.WilsonLoop.sq_mul_norm_D1_expMul_le`: the bound of `D_{W₀} c` at a site.
 * `CoreLean.WilsonLoop.sq_mul_norm_transport_D1_expMul_sub_le`: its change along a shortest path.
 * `CoreLean.WilsonLoop.LocalisedSetting.unitNorm_le_of_unitHolder_le`: the norm of a field at the
@@ -139,15 +141,16 @@ theorem sq_mul_norm_gradU_expMul_le (hU : IsGField G U) (ha : S.spacing 0 ≤ a)
         exact (sq_mul_norm_gradU_le_unitNorm ha'.le _).trans hc
     _ = _ := by ring
 
-/-- **The change of the first differences at the move `e^{ia₀A}U` along a shortest path**, with the
-transports of `U`: that of the first differences at `U` and at most `32τm (|z - x|₁ a₀ / a)`, if
+/-- **The changes of the first differences at the move `e^{ia₀A}U` and at `U`** along a shortest
+path, with the transports of `U`, differ by at most `32τm (|z - x|₁ a₀ / a)`, if
 `N(A; p) ≤ τ ≤ 1/32` and `N(c; p) ≤ m` at the sites `p` which are not farther from `x` than `z`. -/
-theorem sq_mul_norm_transport_gradU_expMul_sub_le (hU : IsGField G U) (ha : S.spacing 0 ≤ a)
+theorem sq_mul_norm_transport_gradU_expMul_sub_sub_le (hU : IsGField G U) (ha : S.spacing 0 ≤ a)
     (hτ : τ ≤ 1 / 32) (hγ : IsShortest x z γ) (hA : ∀ p, d1 x p ≤ d1 x z → unitNorm U A a p ≤ τ)
     (hc : ∀ p, d1 x p ≤ d1 x z → unitNorm U c a p ≤ m) (i : Fin 4 × Fin 4) :
     a ^ 2 * ‖Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) (expMul (S.spacing 0 : ℂ) A U) c i z) -
-        gradU (S.spacing 0 : ℂ) (expMul (S.spacing 0 : ℂ) A U) c i x‖ ≤
-      a ^ 2 * gradIncrement U c x z γ + 32 * τ * m * (S.spacing 0 * d1 x z / a) := by
+        gradU (S.spacing 0 : ℂ) (expMul (S.spacing 0 : ℂ) A U) c i x -
+        (Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U c i z) - gradU (S.spacing 0 : ℂ) U c i x)‖ ≤
+      32 * τ * m * (S.spacing 0 * d1 x z / a) := by
   have h₀ := S.spacing_pos 0
   have ha' := h₀.trans_le ha
   have hx : d1 x x ≤ d1 x z := by simp [d1_self]
@@ -159,9 +162,6 @@ theorem sq_mul_norm_transport_gradU_expMul_sub_le (hU : IsGField G U) (ha : S.sp
   · obtain rfl : γ = [] := List.eq_nil_of_length_eq_zero (hγ.2.2.trans hd)
     obtain rfl : x = z := hγ.2.1
     simp only [Config.hol, List.map_nil, List.prod_nil, Ad_one, sub_self, norm_zero, mul_zero]
-    have := norm_nonneg fun i ↦ Ad (U.hol []) (gradU (S.spacing 0 : ℂ) U c i x) -
-      gradU (S.spacing 0 : ℂ) U c i x
-    unfold gradIncrement
     positivity
   set d : ℝ := S.spacing 0 * d1 x z / a with hd'
   have hd₀ : 0 ≤ d := by positivity
@@ -208,27 +208,42 @@ theorem sq_mul_norm_transport_gradU_expMul_sub_le (hU : IsGField G U) (ha : S.sp
     (small (by rwa [G.opNorm_Ad (hU.hol_mem γ)])) (V x) (Ad (U.hol γ) (V z))
   rw [G.opNorm_Ad (hU.hol_mem γ)] at hE
   have e : Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) (expMul (S.spacing 0 : ℂ) A U) c (μ, ν) z) -
-      gradU (S.spacing 0 : ℂ) (expMul (S.spacing 0 : ℂ) A U) c (μ, ν) x =
+      gradU (S.spacing 0 : ℂ) (expMul (S.spacing 0 : ℂ) A U) c (μ, ν) x -
       (Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U c (μ, ν) z) -
-        gradU (S.spacing 0 : ℂ) U c (μ, ν) x) +
-      (efun (S.spacing 0) (Ad (U.hol γ) (A μ z)) (Ad (U.hol γ) (V z)) -
-        efun (S.spacing 0) (A μ x) (V x)) := by
+        gradU (S.spacing 0 : ℂ) U c (μ, ν) x) =
+      efun (S.spacing 0) (Ad (U.hol γ) (A μ z)) (Ad (U.hol γ) (V z)) -
+        efun (S.spacing 0) (A μ x) (V x) := by
     rw [gradU_expMul, gradU_expMul, Ad_add, RetainedSmallField.efun_Ad]
     abel
-  have hgr : ‖Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U c (μ, ν) z) -
-      gradU (S.spacing 0 : ℂ) U c (μ, ν) x‖ ≤ gradIncrement U c x z γ :=
-    norm_le_pi_norm (fun i ↦ Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U c i z) -
-      gradU (S.spacing 0 : ℂ) U c i x) (μ, ν)
   rw [e]
-  calc _ ≤ a ^ 2 * (gradIncrement U c x z γ + (8 * ‖A μ z‖ * ‖Ad (U.hol γ) (V z) - V x‖ +
-        8 * ‖Ad (U.hol γ) (A μ z) - A μ x‖ * ‖V x‖)) := by
-        gcongr; exact (norm_add_le _ _).trans (add_le_add hgr hE)
-    _ = a ^ 2 * gradIncrement U c x z γ +
-        (8 * ((a * ‖A μ z‖) * (a * ‖Ad (U.hol γ) (V z) - V x‖)) +
-          8 * ((a * ‖Ad (U.hol γ) (A μ z) - A μ x‖) * (a * ‖V x‖))) := by ring
-    _ ≤ a ^ 2 * gradIncrement U c x z γ + (8 * (τ * (3 * (m * d))) + 8 * ((τ * d) * m)) := by
-        gcongr
+  calc _ ≤ a ^ 2 * (8 * ‖A μ z‖ * ‖Ad (U.hol γ) (V z) - V x‖ +
+        8 * ‖Ad (U.hol γ) (A μ z) - A μ x‖ * ‖V x‖) := by gcongr
+    _ = 8 * ((a * ‖A μ z‖) * (a * ‖Ad (U.hol γ) (V z) - V x‖)) +
+          8 * ((a * ‖Ad (U.hol γ) (A μ z) - A μ x‖) * (a * ‖V x‖)) := by ring
+    _ ≤ 8 * (τ * (3 * (m * d))) + 8 * ((τ * d) * m) := by gcongr
     _ = _ := by ring
+
+/-- **The change of the first differences at the move `e^{ia₀A}U` along a shortest path**, with the
+transports of `U`: that of the first differences at `U` and at most `32τm (|z - x|₁ a₀ / a)`, if
+`N(A; p) ≤ τ ≤ 1/32` and `N(c; p) ≤ m` at the sites `p` which are not farther from `x` than `z`. -/
+theorem sq_mul_norm_transport_gradU_expMul_sub_le (hU : IsGField G U) (ha : S.spacing 0 ≤ a)
+    (hτ : τ ≤ 1 / 32) (hγ : IsShortest x z γ) (hA : ∀ p, d1 x p ≤ d1 x z → unitNorm U A a p ≤ τ)
+    (hc : ∀ p, d1 x p ≤ d1 x z → unitNorm U c a p ≤ m) (i : Fin 4 × Fin 4) :
+    a ^ 2 * ‖Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) (expMul (S.spacing 0 : ℂ) A U) c i z) -
+        gradU (S.spacing 0 : ℂ) (expMul (S.spacing 0 : ℂ) A U) c i x‖ ≤
+      a ^ 2 * gradIncrement U c x z γ + 32 * τ * m * (S.spacing 0 * d1 x z / a) := by
+  have h := sq_mul_norm_transport_gradU_expMul_sub_sub_le hU ha hτ hγ hA hc i
+  have hg : ‖Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U c i z) - gradU (S.spacing 0 : ℂ) U c i x‖ ≤
+      gradIncrement U c x z γ :=
+    norm_le_pi_norm (fun i ↦ Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U c i z) -
+      gradU (S.spacing 0 : ℂ) U c i x) i
+  have ht := norm_le_insert' (Ad (U.hol γ) (gradU (S.spacing 0 : ℂ)
+      (expMul (S.spacing 0 : ℂ) A U) c i z) -
+        gradU (S.spacing 0 : ℂ) (expMul (S.spacing 0 : ℂ) A U) c i x)
+    (Ad (U.hol γ) (gradU (S.spacing 0 : ℂ) U c i z) - gradU (S.spacing 0 : ℂ) U c i x)
+  refine (mul_le_mul_of_nonneg_left (ht.trans (add_le_add_left hg _)) (sq_nonneg a)).trans ?_
+  rw [mul_add]
+  exact add_le_add_right h _
 
 /-! ### The curl at a move of a gauge field -/
 

@@ -564,6 +564,15 @@ theorem componentAttachments : True := by
   have _ := @StepNumbers.IsAdmissible.isValidForFactorField
   have _ := @EvaluationRadii.IsConstant.isValidForFactorField
   have _ := @IsConstructionFamily.rotate_of_isValidForFactorField.{0}
+  -- The change of the background, for lem:second-pair-frame, lem:frame-admissible and
+  -- prop:third-pair(iv): the forms of a second entry, their numbers, and the norms of a form.
+  have _ := @SecondEntryForms.IsFormOf.withConfig
+  have _ := @SecondEntryForms.IsOfUnitSizeOn.withConfig
+  have _ := @SecondEntryForms.IsOfUnitSizeOn.withConfig_symm
+  have _ := @areCloseBackgrounds_of_norm_sub_le
+  have _ := @unitNorm_expMul_le
+  have _ := @unitNorm_le_expMul
+  have _ := @sq_mul_abs_gradIncrement_expMul_sub_le
   trivial
 
 end CoreLean.WilsonLoop
