@@ -9,13 +9,16 @@ public import CoreLean.WilsonLoop.Core.TouchConnected
 
 ## Main definitions
 
-* `Cubes.ComponentBox`, `Cubes.CoversPoints` and `Cubes.boxCount` give the boxes, coverings
+* `Cubes.RealBox`, `Cubes.CoversPoints` and `Cubes.boxCount` give the boxes, coverings
   and minimum `D_j` of the Core, in units of the side of a grid cube.
 * `CubeSystem.IsSmallComponent` and `CubeSystem.IsBigComponent` use the cutoff `σ_j`.
 * `CubeGrid.componentStep` takes the meeting cubes of the next grid and adds ten layers.
 
 ## Main statements
 
+* `Cubes.coversPoints_iff` identifies coverage with inclusion in the union of real boxes
+  on the torus, including for periods shorter than a box.
+* `Cubes.card_le_fifty_pow_four_mul_boxCount` sharpens the count to `50^4` per box.
 * `Cubes.exists_boxCover` realizes the minimum by boxes with grid corners.
 * `Cubes.card_le_mul_boxCount`, `Cubes.IsTouchConn.isSmall_of_boxCount_le_two` and
   `Cubes.IsSmall.boxCount_le` give the three size comparisons.
@@ -44,19 +47,136 @@ namespace Cubes
 /-- A box of order `j` (Core, `def:component-sizes`(ii)) on a grid of `m` cubes per side.
 Its lower corner in units of `s_j` is an arbitrary real position modulo `m`, written as its
 integer part and a fractional part in each direction. -/
-structure ComponentBox (m : ℕ) where
+structure RealBox (m : ℕ) where
   corner : Fin 4 → ZMod m
   offset : Fin 4 → Set.Ico (0 : ℝ) 1
 
 variable {m : ℕ}
 
+/-- The aligned box at the lower corner of cube `a` (Core, `def:component-sizes`(ii)). -/
+def RealBox.ofCorner (a : Fin 4 → ZMod m) : RealBox m :=
+  ⟨a, fun _ ↦ ⟨0, le_rfl, zero_lt_one⟩⟩
+
+@[simp] theorem RealBox.ofCorner_corner (a : Fin 4 → ZMod m) : (ofCorner a).corner = a := rfl
+
+@[simp] theorem RealBox.ofCorner_offset (a : Fin 4 → ZMod m) (μ : Fin 4) :
+    ((ofCorner a).offset μ : ℝ) = 0 := rfl
+
 /-- Pointwise coverage (Core, `def:component-sizes`(ii)). The integer `d` lifts the difference
 of grid indices in each direction, so the inequalities test membership in the image of a
 closed interval of length 50. The covering box may depend on the point of the cube. -/
-def CoversPoints (Z : Finset (Fin 4 → ZMod m)) (B : Finset (ComponentBox m)) : Prop :=
+def CoversPoints (Z : Finset (Fin 4 → ZMod m)) (B : Finset (RealBox m)) : Prop :=
   ∀ z ∈ Z, ∀ u : Fin 4 → Set.Icc (0 : ℝ) 1, ∃ b ∈ B, ∀ μ, ∃ d : ℤ,
     z μ = b.corner μ + d ∧ (b.offset μ : ℝ) ≤ d + (u μ : ℝ) ∧
       (d : ℝ) + (u μ : ℝ) ≤ (b.offset μ : ℝ) + 50
+
+/-! ### Closed boxes on the real torus -/
+
+/-- The image of four closed intervals of length `50 s` (Core, `def:component-sizes`(ii)).
+The grid index in `CoreLean.cube` specifies the centre. The offset of a box starts at
+the lower corner of that cube, hence the shift by half a side in each coordinate. -/
+def RealBox.toSet (b : RealBox m) (s : ℝ) : Set (Torus s m) :=
+  CoreLean.proj s m '' {x | ∀ μ, x μ ∈ Set.Icc
+    (CoreLean.lift s b.corner μ + s * ((b.offset μ : ℝ) - 1 / 2))
+    (CoreLean.lift s b.corner μ + s * ((b.offset μ : ℝ) - 1 / 2) + 50 * s)}
+
+/-- Position in a closed cube measured from its lower corner, in grid units. -/
+private noncomputable def cubePoint (s : ℝ) (z : Fin 4 → ZMod m)
+    (u : Fin 4 → Set.Icc (0 : ℝ) 1) : Torus s m :=
+  CoreLean.proj s m fun μ ↦ CoreLean.lift s z μ + s * ((u μ : ℝ) - 1 / 2)
+
+/-- The local coordinates used in `CoversPoints` parametrize the entire closed cube. -/
+private theorem cube_eq_range_cubePoint [NeZero m] {s : ℝ} (hs : 0 < s)
+    (z : Fin 4 → ZMod m) : cube s m z = Set.range (cubePoint s z) := by
+  have he : cube s m z =
+      CoreLean.proj s m '' Metric.closedBall (CoreLean.lift s z) (s / 2) :=
+    Contracted.Grid.cube_eq_image (g := Contracted.Grid.unitGrid s m hs) z
+  rw [he]
+  ext x
+  constructor
+  · rintro ⟨y, hy, rfl⟩
+    have hu (μ : Fin 4) :
+        (y μ - CoreLean.lift s z μ) / s + 1 / 2 ∈ Set.Icc (0 : ℝ) 1 := by
+      have h := (dist_le_pi_dist y (CoreLean.lift s z) μ).trans (Metric.mem_closedBall.1 hy)
+      rw [Real.dist_eq, abs_le] at h
+      rw [Set.mem_Icc, ← sub_le_iff_le_add, le_div_iff₀ hs, ← le_sub_iff_add_le, div_le_iff₀ hs]
+      constructor <;> linarith
+    refine ⟨fun μ ↦ ⟨_, hu μ⟩, congrArg (CoreLean.proj s m) ?_⟩
+    funext μ
+    dsimp only
+    rw [add_sub_cancel_right, mul_div_cancel₀ _ hs.ne', add_sub_cancel]
+  · rintro ⟨u, rfl⟩
+    refine ⟨fun μ ↦ CoreLean.lift s z μ + s * ((u μ : ℝ) - 1 / 2), ?_, rfl⟩
+    rw [Metric.mem_closedBall, dist_pi_le_iff (by positivity)]
+    intro μ
+    rw [Real.dist_eq, add_sub_cancel_left, abs_le]
+    constructor <;> linarith [mul_nonneg hs.le (u μ).property.1,
+      mul_le_mul_of_nonneg_left (u μ).property.2 hs.le]
+
+private theorem mem_box_interval_iff {s : ℝ} (hs : 0 < s) (x u v : ℝ) :
+    x + s * (v - 1 / 2) ∈ Set.Icc (x + s * (u - 1 / 2))
+      (x + s * (u - 1 / 2) + 50 * s) ↔ u ≤ v ∧ v ≤ u + 50 := by
+  rw [show x + s * (u - 1 / 2) + 50 * s = x + s * (u + 50 - 1 / 2) by ring]
+  simp only [Set.mem_Icc, add_le_add_iff_left, mul_le_mul_iff_right₀ hs, sub_le_sub_iff_right]
+
+/-- The integer differences are arbitrary lifts, so a box may wind around the torus. -/
+private theorem cubePoint_mem_toSet_iff [NeZero m] {s : ℝ} (hs : 0 < s)
+    (z : Fin 4 → ZMod m) (u : Fin 4 → Set.Icc (0 : ℝ) 1) (b : RealBox m) :
+    cubePoint s z u ∈ b.toSet s ↔ ∀ μ, ∃ d : ℤ,
+      z μ = b.corner μ + d ∧ (b.offset μ : ℝ) ≤ d + (u μ : ℝ) ∧
+      (d : ℝ) + (u μ : ℝ) ≤ (b.offset μ : ℝ) + 50 := by
+  constructor
+  · rintro ⟨x, hx, he⟩ μ
+    have hp : (x μ : AddCircle (s * m)) =
+        ((CoreLean.lift s z μ + s * ((u μ : ℝ) - 1 / 2) : ℝ) : AddCircle (s * m)) :=
+      congrFun he μ
+    rw [← sub_eq_zero, ← AddCircle.coe_sub, AddCircle.coe_eq_zero_iff] at hp
+    obtain ⟨k, hk⟩ := hp
+    rw [zsmul_eq_mul] at hk
+    let d : ℤ := ((z μ).val : ℤ) - (b.corner μ).val + k * m
+    refine ⟨d, ?_, ?_⟩
+    · simp [d]
+    · have hd : x μ = CoreLean.lift s b.corner μ + s * (d + (u μ : ℝ) - 1 / 2) := by
+        simp only [CoreLean.lift, d] at hk ⊢
+        push_cast
+        linear_combination -hk
+      apply (mem_box_interval_iff hs (CoreLean.lift s b.corner μ) _ _).1
+      rw [← hd]
+      exact hx μ
+  · intro h
+    choose d hd hlo hhi using h
+    refine ⟨fun μ ↦ CoreLean.lift s b.corner μ + s * (d μ + (u μ : ℝ) - 1 / 2),
+      fun μ ↦ (mem_box_interval_iff hs _ _ _).2 ⟨hlo μ, hhi μ⟩, ?_⟩
+    have he : CoreLean.centre s m z = CoreLean.proj s m
+        (CoreLean.lift s b.corner + fun μ ↦ s * (d μ : ℝ)) := by
+      rw [show z = b.corner + fun μ ↦ (d μ : ZMod m) from funext hd]
+      exact Contracted.Grid.centre_add_int (g := Contracted.Grid.unitGrid s m hs) b.corner d
+    funext μ
+    simp only [cubePoint, CoreLean.proj, add_sub_assoc, mul_add, ← add_assoc]
+    rw [AddCircle.coe_add]
+    conv_rhs => rw [AddCircle.coe_add]
+    exact congrArg (· + _) (congrFun he.symm μ)
+
+/-- **Pointwise covers on the real torus** (Core, `def:component-sizes`(ii)).
+This holds for every positive period, even when one box covers the whole torus. -/
+theorem coversPoints_iff [NeZero m] {s : ℝ} (hs : 0 < s)
+    {Z : Finset (Fin 4 → ZMod m)} {B : Finset (RealBox m)} :
+    CoversPoints Z B ↔ cubes s m Z ⊆ ⋃ b ∈ B, b.toSet s := by
+  constructor
+  · intro h x hx
+    obtain ⟨z, hz, hzx⟩ := Set.mem_iUnion₂.1 hx
+    rw [cube_eq_range_cubePoint hs] at hzx
+    obtain ⟨u, rfl⟩ := hzx
+    obtain ⟨b, hb, hu⟩ := h z hz u
+    exact Set.mem_iUnion₂.2 ⟨b, hb, (cubePoint_mem_toSet_iff hs z u b).2 hu⟩
+  · intro h z hz u
+    have hx : cubePoint s z u ∈ cube s m z := by
+      rw [cube_eq_range_cubePoint hs]
+      exact Set.mem_range_self u
+    obtain ⟨b, hb, hu⟩ := Set.mem_iUnion₂.1 (h (Set.mem_iUnion₂.2 ⟨z, hz, hx⟩))
+    exact ⟨b, hb, (cubePoint_mem_toSet_iff hs z u b).1 hu⟩
+
+/-! ### Minimum covers -/
 
 /-- The least cardinality of a pointwise cover, `D_j(Z)` (Core, `def:component-sizes`(ii)).
 We extend it to arbitrary unions, with value zero at the empty union. -/
@@ -70,11 +190,10 @@ variable {Z A : Finset (Fin 4 → ZMod m)}
 theorem boxCount_le_of_cover [NeZero m] (h : ∀ z ∈ Z, ∃ a ∈ A, z ∈ box a fun _ ↦ 50) :
     boxCount Z ≤ #A := by
   classical
-  let f : (Fin 4 → ZMod m) → ComponentBox m := fun a ↦ ⟨a, fun _ ↦ ⟨0, le_rfl, zero_lt_one⟩⟩
-  refine le_trans (b := #(A.image f)) (Nat.sInf_le ⟨_, ?_, rfl⟩) card_image_le
+  refine le_trans (b := #(A.image RealBox.ofCorner)) (Nat.sInf_le ⟨_, ?_, rfl⟩) card_image_le
   intro z hz u
   obtain ⟨a, ha, hza⟩ := h z hz
-  refine ⟨_, mem_image_of_mem f ha, fun μ ↦ ?_⟩
+  refine ⟨_, mem_image_of_mem RealBox.ofCorner ha, fun μ ↦ ?_⟩
   obtain ⟨d, hd, hd', he⟩ := mem_arc_iff_exists_int.1 (mem_box.1 hza μ)
   have h₀ : (0 : ℝ) ≤ d := by exact_mod_cast hd
   have h₁ : (d : ℝ) ≤ 49 := by exact_mod_cast (show d ≤ 49 by omega)
@@ -87,16 +206,15 @@ starting at each cube always suffices. -/
 theorem exists_min_cover (Z : Finset (Fin 4 → ZMod m)) :
     ∃ B, CoversPoints Z B ∧ #B = boxCount Z := by
   classical
-  let f : (Fin 4 → ZMod m) → ComponentBox m := fun a ↦ ⟨a, fun _ ↦ ⟨0, le_rfl, zero_lt_one⟩⟩
   refine Nat.sInf_mem (s := {k | ∃ B, CoversPoints Z B ∧ #B = k})
-    ⟨_, Z.image f, ?_, rfl⟩
+    ⟨_, Z.image RealBox.ofCorner, ?_, rfl⟩
   intro z hz u
-  refine ⟨_, mem_image_of_mem f hz, fun μ ↦ ⟨0, by simp [f], ?_, ?_⟩⟩
-  · simpa [f] using (u μ).property.1
-  · simpa [f] using (u μ).property.2.trans (show (1 : ℝ) ≤ 50 by norm_num)
+  refine ⟨_, mem_image_of_mem RealBox.ofCorner hz, fun μ ↦ ⟨0, by simp, ?_, ?_⟩⟩
+  · simpa using (u μ).property.1
+  · simpa using (u μ).property.2.trans (show (1 : ℝ) ≤ 50 by norm_num)
 
 /-- Test just below the upper face, beyond every fractional offset. -/
-private theorem exists_test_offset (B : Finset (ComponentBox m)) (μ : Fin 4) :
+private theorem exists_test_offset (B : Finset (RealBox m)) (μ : Fin 4) :
     ∃ u : Set.Icc (0 : ℝ) 1, (u : ℝ) < 1 ∧ ∀ b ∈ B, (b.offset μ : ℝ) < (u : ℝ) := by
   classical
   let T := insert (0 : ℝ) (B.image fun b ↦ (b.offset μ : ℝ))
@@ -121,10 +239,10 @@ theorem exists_boxCover (Z : Finset (Fin 4 → ZMod m)) :
       ∀ z ∈ Z, ∃ a ∈ A, z ∈ box a fun _ ↦ 50 := by
   obtain ⟨B, hc, hB⟩ := exists_min_cover Z
   choose u hu hlarge using exists_test_offset B
-  have h : ∀ z ∈ Z, ∃ a ∈ B.image ComponentBox.corner, z ∈ box a fun _ ↦ 50 := by
+  have h : ∀ z ∈ Z, ∃ a ∈ B.image RealBox.corner, z ∈ box a fun _ ↦ 50 := by
     intro z hz
     obtain ⟨b, hb, hbu⟩ := hc z hz u
-    refine ⟨_, mem_image_of_mem ComponentBox.corner hb, mem_box.2 fun μ ↦ ?_⟩
+    refine ⟨_, mem_image_of_mem RealBox.corner hb, mem_box.2 fun μ ↦ ?_⟩
     obtain ⟨d, he, hlo, hhi⟩ := hbu μ
     have hl : (-1 : ℝ) < d := by linarith [(b.offset μ).property.1, hu μ]
     have hr : (d : ℝ) < 50 := by linarith [hlarge μ b hb]
@@ -143,19 +261,24 @@ theorem exists_boxCover (Z : Finset (Fin 4 → ZMod m)) :
   refine le_antisymm ?_ (hA ▸ card_pos.2 ⟨a, ha⟩)
   simpa using boxCount_le_of_cover (A := {a}) (Z := {z}) (by simpa using hza)
 
-/-- **Number of cubes** (Core, `lem:component-sizes`(ii)). Rounding gives even `50^4`
-per box, without connectedness or a restriction on the period. -/
-theorem card_le_mul_boxCount (Z : Finset (Fin 4 → ZMod m)) :
-    #Z ≤ 52 ^ 4 * boxCount Z := by
+/-- **Number of cubes per aligned box** (Core, `lem:component-sizes`(ii)). Rounding
+the cover gives the sharper constant `50^4` for any union and any period. -/
+theorem card_le_fifty_pow_four_mul_boxCount (Z : Finset (Fin 4 → ZMod m)) :
+    #Z ≤ 50 ^ 4 * boxCount Z := by
   obtain ⟨A, hA, h⟩ := exists_boxCover Z
   calc
     #Z ≤ #(A.biUnion fun a ↦ box a fun _ ↦ 50) :=
       card_le_card fun z hz ↦ mem_biUnion.2 (h z hz)
     _ ≤ ∑ a ∈ A, #(box a fun _ ↦ 50) := card_biUnion_le
-    _ ≤ ∑ _ ∈ A, 52 ^ 4 := sum_le_sum fun a _ ↦ by
+    _ ≤ ∑ _ ∈ A, 50 ^ 4 := sum_le_sum fun a _ ↦ by
       refine (card_box_le a _).trans ?_
       norm_num
     _ = _ := by rw [sum_const, smul_eq_mul, hA, mul_comm]
+
+/-- **Number of cubes** with the constant of Core `lem:component-sizes`(ii). -/
+theorem card_le_mul_boxCount (Z : Finset (Fin 4 → ZMod m)) :
+    #Z ≤ 52 ^ 4 * boxCount Z :=
+  (card_le_fifty_pow_four_mul_boxCount Z).trans (Nat.mul_le_mul_right _ (by norm_num))
 
 /-- The two radius-49 neighbourhoods of touching cubes fit in a cube of side 100
 (Core, `lem:component-sizes`(ii)). -/
@@ -210,8 +333,10 @@ theorem IsTouchConn.isSmall_of_boxCount_le_two (hZ : IsTouchConn Z) (hD : boxCou
   · exact fun μ ↦ (arcLen_proj_le (show Z ⊆ X from hx) μ).trans (by norm_num)
   · exact fun μ ↦ (arcLen_proj_le (show Z ⊆ Y from hy) μ).trans (by norm_num)
 
-/-- **Halving in each direction** (Core, `lem:component-sizes`(ii)). No connectivity
-or bound on the period is needed. -/
+/-- **Halving a grid-aligned cube of side 100** (Core, `lem:component-sizes`(ii)).
+For a union of grid cubes, containment in a cube of this side is equivalent to
+containment in a grid-aligned one. In each direction one can round the lower end
+down to the grid since both ends of every contained grid interval are grid points. -/
 theorem IsSmall.boxCount_le (hZ : IsSmall 100 Z) : boxCount Z ≤ 16 := by
   obtain ⟨a, ha⟩ := isSmall_iff_exists_subset_box.1 hZ
   let f : (Fin 4 → Bool) → Fin 4 → ZMod m := fun e μ ↦
@@ -244,6 +369,25 @@ def IsSmallComponent (hj : j ≤ C.k) (Z : Finset (C.r j hj).Idx) : Prop :=
 /-- Bigness (Core, `def:component-sizes`(ii)). -/
 def IsBigComponent (hj : j ≤ C.k) (Z : Finset (C.r j hj).Idx) : Prop :=
   ¬ C.IsSmallComponent hj Z
+
+/-- At a rare step, smallness uses 78 sides (Core, `def:component-sizes`(i)–(ii)). -/
+theorem isSmallComponent_iff_of_isRareStep (hj : j < C.k) (h : C.IsRareStep j)
+    (Z : Finset (C.r j hj.le).Idx) : C.IsSmallComponent hj.le Z ↔ Cubes.IsSmall 78 Z := by
+  rw [IsSmallComponent, C.componentSigma_of_isRareStep hj h]
+
+/-- At an ordinary step, smallness uses 100 sides (Core, `def:component-sizes`(i)–(ii)). -/
+theorem isSmallComponent_iff_of_not_isRareStep (hj : j ≤ C.k) (h : ¬ C.IsRareStep j)
+    (Z : Finset (C.r j hj).Idx) : C.IsSmallComponent hj Z ↔ Cubes.IsSmall 100 Z := by
+  rw [IsSmallComponent, C.componentSigma_of_not_isRareStep h]
+
+/-- At the last order the cutoff is always 100 (Core, `def:component-sizes`(i)–(ii)). -/
+@[simp] theorem isSmallComponent_last (Z : Finset (C.r C.k le_rfl).Idx) :
+    C.IsSmallComponent le_rfl Z ↔ Cubes.IsSmall 100 Z := by
+  rw [IsSmallComponent, C.componentSigma_last]
+
+/-- Big means not small (Core, `def:component-sizes`(ii)). -/
+theorem isBigComponent_iff (hj : j ≤ C.k) (Z : Finset (C.r j hj).Idx) :
+    C.IsBigComponent hj Z ↔ ¬ C.IsSmallComponent hj Z := Iff.rfl
 
 end CubeSystem
 

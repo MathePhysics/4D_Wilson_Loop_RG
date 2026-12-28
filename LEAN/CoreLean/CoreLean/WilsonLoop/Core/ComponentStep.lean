@@ -128,8 +128,10 @@ theorem refine_componentStep_subset (h : g.side ∣ G.side) (Z : Finset g.Idx) :
 
 /-- **Every point is within eleven coarse sides of the original union** (Core,
 `lem:component-sizes`(iii)). Both closed unions are represented on the real torus of
-period `s * g.num`, where `s` is the fine side. A point is translated to the same
-relative position in a nearby fine cube of `Z`. -/
+period `s * g.num`, where `s` is the fine side. Since the grids are nested, each coarse
+cube is the union of its closed fine cubes, so refinement represents exactly the same
+set of points. A point is translated to the same relative position in a nearby fine
+cube of `Z`. -/
 theorem exists_dist_le_of_mem_componentStep (h : g.side ∣ G.side) {s : ℝ} (hs : 0 < s)
     {x : Torus s g.num} (hx : x ∈ cubes s g.num (refine g G (componentStep g G Z))) :
     ∃ y ∈ cubes s g.num Z, dist x y ≤ 11 * (s * (G.side / g.side : ℕ)) := by
@@ -326,5 +328,15 @@ theorem CubeSystem.four_mul_boxCount_componentStep_le_of_ordinary {C : CubeSyste
     rw [C.rSide_eq hj, C.rSide_eq (Nat.le_of_succ_le hj), ← mul_assoc, mul_comm (C.L : ℝ)] at hs
     exact_mod_cast mul_right_cancel₀ (C.spacing_pos 0).ne' hs
   rwa [he, Nat.mul_div_cancel_left _ (C.r j (by omega)).side_pos]
+
+/-- **Rare step from order `j`** (Core, `lem:component-sizes`(iii)). The sides agree,
+so the nested-grid estimate applies without any connectivity hypothesis. -/
+theorem CubeSystem.boxCount_componentStep_le_of_rare {C : CubeSystem}
+    {j : ℕ} (hj : j + 1 ≤ C.k) (hr : C.IsRareStep j) (Z : Finset (C.r j (by omega)).Idx) :
+    boxCount (componentStep (C.r j (by omega)) (C.r (j + 1) hj) Z) ≤ 16 * boxCount Z := by
+  refine boxCount_componentStep_le (dvd_of_eq ?_) Z
+  have hs := C.rSide_succ_of_isRareStep hj hr
+  rw [C.rSide_eq hj, C.rSide_eq (Nat.le_of_succ_le hj)] at hs
+  exact_mod_cast mul_right_cancel₀ (C.spacing_pos 0).ne' hs.symm
 
 end CoreLean.WilsonLoop
