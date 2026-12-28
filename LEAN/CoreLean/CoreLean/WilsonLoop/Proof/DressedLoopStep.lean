@@ -297,13 +297,17 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- `eq:pre-grouping` are the merge classes of its constituents (ties, arc sets which share a
   -- bond, absorption of a member), and a sum over the pairwise admissible sets of constituents is
   -- a sum over the families of compatible groups (`R` the admissibility of two constituents in
-  -- one term, not the compatibility of their domains).  The instantiation still has to
-  -- distribute the occurrence vertices of a term (`hasSum_interaction_occurrenceVertices` below)
-  -- over its groups, to make the conditions of validity which are not pairwise (`T ⊆ 𝔐`, `s(𝒞)`)
-  -- a summand vanishing off the valid terms, and to put the choices of a term (gaps, carriers)
-  -- into the data of its constituents; `thm:size-bound` gives the convergence.
+  -- one term, not the compatibility of their domains).  The instantiation still has to make the
+  -- conditions of validity which are not pairwise (`T ⊆ 𝔐`, `s(𝒞)`) a summand vanishing off the
+  -- valid terms, local to the groups, and to put the carriers of a term into the data of its
+  -- constituents; `thm:size-bound` gives the convergence.
   have _ := @Finset.tsum_pairwise_eq_tsum_isCompatibleMergeFamily.{0, 0}
   have _ := @Finset.summable_pairwise_iff_isCompatibleMergeFamily.{0, 0}
+  -- With the factor of a term multiplicative over its groups and its validity local to them, the
+  -- sum over the valid pairwise admissible sets is the sum over the families of compatible groups
+  -- of the products of the factors of the valid groups (the form of `eq:regrouped`).
+  have _ := @Finset.tsum_pairwise_mul_eq_tsum_isCompatibleMergeFamily.{0, 0}
+  have _ := @Finset.tsum_pairwise_ite_mul_eq_tsum_isCompatibleMergeFamily.{0, 0}
   -- `lem:coarse-cubes`: the domain of a group made at a step `j ≤ n`, a touch-connected union of
   -- `N` cubes of `π_j`, has a diameter of at most `N M / L` and meets at most `625 (1 + N / L)`
   -- cubes of `π_{n+1}`; this bounds the cube sets of the constituents (`lem:cube-set-sizes`(i)).

@@ -294,7 +294,10 @@ Then the sum over the pairs `(𝔅, V)` of a set of groups and a set of its occu
 (`Finset.IsCompatibleMergeFamily`, with the admissibility `OccurrenceAdmissible R`) of
 `Π_{𝒢 ∈ 𝔉} f(𝒢) · g(𝔅(𝔉))`, where `f(𝒢)` is the occurrence factor of the group, valid for its own
 members (`groupOccurrenceFactor`), and `𝔅(𝔉)` the members of all the groups.  No convergence is
-needed: the two sums are rearrangements of each other. -/
+needed: the two sums are rearrangements of each other.  The pairs `(𝔅, V)` are the pairwise
+admissible sets of constituents with valid vertices, and the rearrangement is the general one with
+a weight multiplicative over the groups
+(`Finset.tsum_pairwise_mul_eq_tsum_isCompatibleMergeFamily`). -/
 theorem tsum_sigma_occurrenceFactor_mul_eq_tsum_isCompatibleMergeFamily
     [DecidableEq (TermGroup C γ t.label.ord_le)]
     (P : OccurrenceMerging C γ t.label.ord_le)
@@ -332,15 +335,14 @@ theorem tsum_sigma_occurrenceFactor_mul_eq_tsum_isCompatibleMergeFamily
     by_contra hR
     exact hs (by simp [Set.indicator, f, hg _ hR])
   rw [h1, ← tsum_subtype_eq_of_support_subset hsupp]
-  -- the rearrangement by the merge classes, and the factor of the union of the groups
-  refine (Finset.tsum_pairwise_eq_tsum_isCompatibleMergeFamily P _
-    fun s ↦ {s | Valid s}.indicator f s.1).trans (tsum_congr fun 𝔉 ↦ ?_)
-  rw [Finset.coe_compatibleMergeClassesEquiv_symm_apply,
-    ← groupOccurrenceFactor_sup hP 𝔉.2.isMergeFamily]
-  obtain ⟨-, hdist⟩ :=
-    pairwise_occurrenceAdmissible_iff.1 (Finset.isCompatibleMergeFamily_iff.1 𝔉.2).2
+  -- on the pairwise admissible sets the summand is the occurrence factor of the set, which is
+  -- multiplicative over the groups, times the factor of its members
+  refine (tsum_congr fun s ↦ ?_).trans
+    (Finset.tsum_pairwise_mul_eq_tsum_isCompatibleMergeFamily P _ F.groupOccurrenceFactor
+      (fun s ↦ g s.toLeft) fun S hS ↦ groupOccurrenceFactor_sup hP hS.isMergeFamily)
+  obtain ⟨-, hdist⟩ := pairwise_occurrenceAdmissible_iff.1 s.2
   simp only [Set.indicator, groupOccurrenceFactor, Set.mem_ofPred_eq, Valid, f]
-  by_cases hv : F.IsOccurrenceValid (𝔉.1.sup id)
+  by_cases hv : F.IsOccurrenceValid s
   · rw [ite_eq_left ⟨⟨fun v hv' ↦ (hv v hv').1, hdist⟩, fun v hv' ↦ (hv v hv').2⟩,
       ite_eq_left hv]
   · rw [ite_eq_right fun h ↦ hv fun v hv' ↦ ⟨h.1.1 v hv', h.2 v hv'⟩, ite_eq_right hv, zero_mul]
