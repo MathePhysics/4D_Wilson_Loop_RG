@@ -208,6 +208,10 @@ theorem wlConstructionsAdmit_magneticSectors
   -- the flux classes are read from any lift, and are gauge invariant (fv:226)
   have _ := @GaugeGroup.UniversalCover.fluxClasses_eq_of_isLift
   have _ := @GaugeGroup.UniversalCover.fluxClasses_gauge
+  -- the periods of a cocycle are read on any slice, and vanish for a cocycle supported off a
+  -- slice (the uniqueness of the class on the sparse event, `lem:correction`)
+  have _ := @TorusCochain.planeSum_eq_period.{0}
+  have _ := @TorusCochain.period_eq_zero_of_forall_eq_zero.{0}
   -- the quantifiers of the clause are not vacuous: flux labellings, ordered eigenvectors of the
   -- positive compact `B_K` and extractions exist
   have _ := @FluxLabelling.nonempty

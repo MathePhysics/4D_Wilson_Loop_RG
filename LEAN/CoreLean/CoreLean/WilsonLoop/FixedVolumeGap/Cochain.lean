@@ -36,6 +36,11 @@ of a coboundary vanish (`period_coboundary`).
 * `CoreLean.WilsonLoop.TorusCochain.coboundary_coboundary`: `d ∘ d = 0`.
 * `CoreLean.WilsonLoop.TorusCochain.period_coboundary`: the periods of the coboundary of a
   `1`-cochain vanish.
+* `CoreLean.WilsonLoop.TorusCochain.planeSum_eq_period`: the sum of a `2`-cocycle over any
+  coordinate two-torus parallel to the plane `(μ, ν)` is its period (parallel two-tori are
+  homologous).
+* `CoreLean.WilsonLoop.TorusCochain.period_eq_zero_of_forall_eq_zero`: a `2`-cocycle which
+  vanishes on some coordinate two-torus has period zero in its plane.
 -/
 
 @[expose] public section
@@ -253,6 +258,106 @@ theorem period_coboundary (c : TorusCochain A n) {μ ν : Fin d} (h : μ < ν) :
 
 theorem periods_coboundary (c : TorusCochain A n) : periods (coboundary c) = 0 :=
   funext fun p ↦ period_coboundary c p.2
+
+/-! ### The periods do not depend on the slice -/
+
+/-- **The sum over the coordinate two-torus** in the plane `(μ, ν)` through `y`:
+`f ↦ ∑_{a, b} f(a e_μ + b e_ν + y)`. -/
+def planeSum (μ ν : Fin d) (y : TorusSite n) : (TorusSite n → A) →+ A where
+  toFun f := ∑ a : ZMod (n μ), ∑ b : ZMod (n ν), f (Pi.single μ a + Pi.single ν b + y)
+  map_zero' := by simp
+  map_add' f g := by simp [Finset.sum_add_distrib]
+
+theorem planeSum_apply (μ ν : Fin d) (y : TorusSite n) (f : TorusSite n → A) :
+    planeSum μ ν y f = ∑ a : ZMod (n μ), ∑ b : ZMod (n ν), f (Pi.single μ a + Pi.single ν b + y) :=
+  rfl
+
+/-- The period of `w` in the plane `(μ, ν)` is its sum over the two-torus through the origin. -/
+theorem period_eq_planeSum (w : TorusCochain A n) (μ ν : Fin d) :
+    period w μ ν = planeSum μ ν 0 (w {μ, ν}) := by
+  simp [period, planeSum_apply]
+
+/-- The sum over a two-torus through `y + e_κ` is the sum of the translate by `e_κ` through `y`. -/
+theorem planeSum_add_unit (μ ν κ : Fin d) (y : TorusSite n) (f : TorusSite n → A) :
+    planeSum μ ν (y + TorusSite.unit κ) f = planeSum μ ν y fun x ↦ f (x + TorusSite.unit κ) := by
+  simp only [planeSum_apply, add_assoc]
+
+/-- The sum over a two-torus is invariant under the translations along its first direction. -/
+theorem planeSum_comp_add_unit_left (μ ν : Fin d) (y : TorusSite n) (f : TorusSite n → A) :
+    (planeSum μ ν y fun x ↦ f (x + TorusSite.unit μ)) = planeSum μ ν y f := by
+  simp only [planeSum_apply]
+  rw [Finset.sum_comm, Finset.sum_comm (γ := ZMod (n μ))]
+  refine Finset.sum_congr rfl fun b _ ↦ Fintype.sum_equiv (Equiv.addRight 1) _ _ fun a ↦ ?_
+  simp only [Equiv.coe_addRight, TorusSite.unit, Pi.single_add]
+  abel_nf
+
+/-- The sum over a two-torus is invariant under the translations along its second direction. -/
+theorem planeSum_comp_add_unit_right (μ ν : Fin d) (y : TorusSite n) (f : TorusSite n → A) :
+    (planeSum μ ν y fun x ↦ f (x + TorusSite.unit ν)) = planeSum μ ν y f := by
+  simp only [planeSum_apply]
+  refine Finset.sum_congr rfl fun a _ ↦ Fintype.sum_equiv (Equiv.addRight 1) _ _ fun b ↦ ?_
+  simp only [Equiv.coe_addRight, TorusSite.unit, Pi.single_add]
+  abel_nf
+
+/-- **A function on the periodic lattice which is invariant under the unit translations is
+constant.** -/
+theorem _root_.CoreLean.WilsonLoop.TorusSite.apply_eq_apply_zero {β : Type*}
+    {f : TorusSite n → β} (hf : ∀ κ y, f (y + TorusSite.unit κ) = f y) (y : TorusSite n) :
+    f y = f 0 := by
+  have hk (κ : Fin d) (k : ℕ) (y : TorusSite n) : f (y + k • TorusSite.unit κ) = f y := by
+    induction k with
+    | zero => simp
+    | succ k ih => rw [succ_nsmul, ← add_assoc, hf, ih]
+  have hy : y = ∑ κ, (y κ).val • TorusSite.unit κ := by
+    conv_lhs => rw [← Finset.univ_sum_single y]
+    refine Finset.sum_congr rfl fun κ _ ↦ ?_
+    rw [TorusSite.unit, ← Pi.single_smul, nsmul_one, ZMod.natCast_zmod_val]
+  rw [hy]
+  induction (Finset.univ : Finset (Fin d)) using Finset.induction_on with
+  | empty => simp
+  | insert κ s hκ ih => rw [Finset.sum_insert hκ, add_comm, hk, ih]
+
+/-- **The periods of a `2`-cocycle do not depend on the slice** ([FV] fv:258, "parallel two-tori
+are homologous"): the sum of a `2`-cocycle `w` over the two-torus of the plane `(μ, ν)` through
+any site `y` is its period.  Translating the two-torus along `e_μ` or `e_ν` permutes its
+plaquettes; translating it along `e_κ`, `κ ∉ {μ, ν}`, changes the sum by the sum of `dw` over the
+cubes `{κ, μ, ν}` between the two slices, up to sums of differences along `e_μ` and `e_ν`, which
+vanish. -/
+theorem planeSum_eq_period {w : TorusCochain A n} (hw : IsCocycle 2 w) {μ ν : Fin d} (h : μ < ν)
+    (y : TorusSite n) : planeSum μ ν y (w {μ, ν}) = period w μ ν := by
+  rw [period_eq_planeSum]
+  refine TorusSite.apply_eq_apply_zero (f := fun y ↦ planeSum μ ν y (w {μ, ν})) (fun κ y ↦ ?_) y
+  simp only [planeSum_add_unit]
+  by_cases hκμ : κ = μ
+  · subst hκμ
+    exact planeSum_comp_add_unit_left _ _ _ _
+  by_cases hκν : κ = ν
+  · subst hκν
+    exact planeSum_comp_add_unit_right _ _ _ _
+  -- the cocycle condition on the cubes `{κ, μ, ν}`, summed over the two-torus through `y`
+  have hκ : κ ∉ ({μ, ν} : Finset (Fin d)) := by simp [hκμ, hκν]
+  set S : Finset (Fin d) := insert κ {μ, ν} with hSdef
+  have hS : S.card = 2 + 1 := by
+    rw [hSdef, Finset.card_insert_of_notMem hκ, Finset.card_pair h.ne]
+  have h0 := congrArg (planeSum μ ν y) (hw S hS)
+  have hfun : coboundary w S = ∑ i ∈ S, faceSign S i •
+      ((fun x ↦ w (S.erase i) (x + TorusSite.unit i)) - w (S.erase i)) := by
+    ext x
+    simp [coboundary_apply, Finset.sum_apply]
+  rw [hfun, map_zero, map_sum, hSdef, Finset.sum_insert hκ, Finset.sum_pair h.ne] at h0
+  simp only [map_zsmul, map_sub, planeSum_comp_add_unit_left, planeSum_comp_add_unit_right,
+    sub_self, smul_zero, add_zero] at h0
+  rw [Finset.erase_insert hκ] at h0
+  have hsign : faceSign S κ * faceSign S κ = 1 := by
+    rw [faceSign, ← mul_pow, neg_one_mul, neg_neg, one_pow]
+  rw [← sub_eq_zero, ← one_smul ℤ (_ - _), ← hsign, mul_smul, h0, smul_zero]
+
+/-- **A `2`-cocycle which vanishes on a coordinate two-torus has period zero in its plane.** -/
+theorem period_eq_zero_of_forall_eq_zero {w : TorusCochain A n} (hw : IsCocycle 2 w) {μ ν : Fin d}
+    (h : μ < ν) (y : TorusSite n)
+    (hy : ∀ a b, w {μ, ν} (Pi.single μ a + Pi.single ν b + y) = 0) : period w μ ν = 0 := by
+  rw [← planeSum_eq_period hw h y, planeSum_apply]
+  simp [hy]
 
 end TorusCochain
 
