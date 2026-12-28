@@ -2950,6 +2950,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.DetExp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Exponential
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.ExtendSingle
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.FiniteDimension
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.HilbertSchmidtNorm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InvSqrtIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible

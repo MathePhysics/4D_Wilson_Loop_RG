@@ -76,7 +76,7 @@ small `γ`, every construction at `P` with these constants at every small `γ` w
 is `and_of_eventually`; for the other, if constructions with `Y` and without `X` existed at
 arbitrarily small `γ`, the property `Q` "`Y`, and not `X` if a construction with `Y` and without
 `X` exists at the same `γ`" would contradict the predicate (a construction records `C` and `γ`
-in its constants `w.PC`).  So the five leaves below assert `X`
+in its constants `w.PC`).  So the six leaves below assert `X`
 of every construction of [WL] with `Y`, and `X` depends only on the bare couplings
 `rg.bareCoupling`.  This is true if `RGConstruction.IsWLConstruction` determines the tuning of [W]
 as far as the estimates of [FV] use it (tentative: not yet checked against [FV]
@@ -115,6 +115,11 @@ def RGConstruction.LimitVacuumGap (rg : RGConstruction G L) : Prop :=
 every `ḡ ∈ (0, γ₀]`, `m_T` and `u > 0`. -/
 def RGConstruction.MagneticSectors (rg : RGConstruction G L) : Prop :=
   rg.AtTunings fun mT β ↦ ∀ u : ℝ, 0 < u → MagneticSectorsAt G L mT u β
+
+/-- [FV]'s commutator estimate `‖[P_{m,K}, B_K]‖_HS = o(1)` (`MagneticCommutatorsVanish`, fv:278)
+for the bare couplings of `rg` at every `ḡ ∈ (0, γ₀]` and `m_T`. -/
+def RGConstruction.MagneticCommutatorsVanish (rg : RGConstruction G L) : Prop :=
+  rg.AtTunings fun mT β ↦ WilsonLoop.MagneticCommutatorsVanish G L mT β
 
 /-- The mass gap at fixed spatial volume from the four results of [FV] on the cutoff theory and
 its magnetic clause. -/
@@ -186,12 +191,36 @@ theorem wlConstructionsAdmit_limitSingularValues_one_lt
   have _ := @transfer_eq_zero_of_mem_orthogonal
   sorry
 
+/-- **[FV]'s commutator estimate** (§4, fv:278): `‖[P_{m,K}, B_K]‖²_HS → 0`
+(`MagneticCommutatorsVanish`).  Closing two half-periods, the square is the probability under
+`Pr_{K,C_R}` that the flux labels of the slices `0` and `R/2` differ.  On the sparse event of
+`lem:sparse` (marks in bounded clusters, by the chessboard estimate of [I] l. 1532 and
+`β_K → ∞` faster than `log (R/h_K)`) the field on `C_R` has a single flux class, read on every
+slice (`TorusCochain.planeSum_eq_period`, `lem:correction`), so the labels agree there; the
+complement has probability `o(1)`.  Needs [I] and the tuning of [W]. -/
+theorem wlConstructionsAdmit_magneticCommutatorsVanish
+    (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    WLConstructionsAdmit G L (fun rg ↦ BoundAndLimit rg Λstar)
+      RGConstruction.MagneticCommutatorsVanish := by
+  -- the periods of a cocycle are read on any slice, and vanish for a cocycle supported off a
+  -- slice (the uniqueness of the class on the sparse event, `lem:correction`)
+  have _ := @TorusCochain.planeSum_eq_period.{0}
+  have _ := @TorusCochain.period_eq_zero_of_forall_eq_zero.{0}
+  -- the flux classes are read from any lift, and are gauge invariant (fv:226)
+  have _ := @GaugeGroup.UniversalCover.fluxClasses_eq_of_isLift
+  have _ := @GaugeGroup.UniversalCover.fluxClasses_gauge
+  sorry
+
 /-- **The magnetic clause of [FV] `thm:main`** (fv:61–62): on each common extraction of the
 magnetic projections every spatial class survives and has a simple lowest state, and only the zero
 class attains energy zero (`MagneticSectorsAt`).  [FV] §4 (fv:222–304): the flux labels are read
 from the lifts to the universal cover (`GaugeGroup.exists_universalCover`) on the sparse event of
-`lem:sparse` with the local corrections of `lem:correction`; `‖[P_{m,K}, B_K]‖_HS = o(1)` gives the
-limiting projections, summing to the identity and commuting with `H_R`, and `eq:fluxtrace`,
+`lem:sparse` with the local corrections of `lem:correction`; the commutator estimate
+`‖[P_{m,K}, B_K]‖_HS = o(1)` (`wlConstructionsAdmit_magneticCommutatorsVanish`, a hypothesis here)
+and `∑_m P_{m,K} = 1` (`FluxLabelling.finsum_projection`) give the limiting projections, summing
+to the identity and commuting with `H_R`, and `eq:fluxtrace`,
 `eq:restricted`, `eq:order`.  §6 ("The first two levels in each class", fv:546–593) gives a
 simple lowest level in each class with `F_m ≥ 1` (so each class survives; the spatial class is
 prescribed by the twisted integral of §5, `sec:twist`), and `sec:strict` (`eq:fluxratio`,
@@ -201,17 +230,14 @@ theorem wlConstructionsAdmit_magneticSectors
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
     WLConstructionsAdmit G L (fun rg ↦ BoundAndLimit rg Λstar ∧ rg.HeatTraceBounded ∧
-      rg.SingularValuesConvergeL1 ∧ rg.LimitLevelsFinite ∧ rg.LimitVacuumGap)
-      RGConstruction.MagneticSectors := by
+      rg.SingularValuesConvergeL1 ∧ rg.LimitLevelsFinite ∧ rg.LimitVacuumGap ∧
+      rg.MagneticCommutatorsVanish) RGConstruction.MagneticSectors := by
   -- the flux sectors are labelled by the kernel of the universal cover
   have _ := @GaugeGroup.exists_universalCover
-  -- the flux classes are read from any lift, and are gauge invariant (fv:226)
-  have _ := @GaugeGroup.UniversalCover.fluxClasses_eq_of_isLift
-  have _ := @GaugeGroup.UniversalCover.fluxClasses_gauge
-  -- the periods of a cocycle are read on any slice, and vanish for a cocycle supported off a
-  -- slice (the uniqueness of the class on the sparse event, `lem:correction`)
-  have _ := @TorusCochain.planeSum_eq_period.{0}
-  have _ := @TorusCochain.period_eq_zero_of_forall_eq_zero.{0}
+  -- the magnetic projections sum to the identity at each cutoff; with the commutator estimate
+  -- (the hypothesis `rg.MagneticCommutatorsVanish`) their limits sum to the identity and commute
+  -- with `H_R`
+  have _ := @FluxLabelling.finsum_projection
   -- the quantifiers of the clause are not vacuous: flux labellings, ordered eigenvectors of the
   -- positive compact `B_K` and extractions exist
   have _ := @FluxLabelling.nonempty
@@ -248,13 +274,16 @@ theorem boundAndLimit_fixedVolumeGap
     wlConstructionsAdmit_singularValuesConvergeL1 hsimple Λstar L hΛ hOdd hL,
     wlConstructionsAdmit_limitSingularValues_pos hsimple Λstar L hΛ hOdd hL,
     wlConstructionsAdmit_limitSingularValues_one_lt hsimple Λstar L hΛ hOdd hL,
+    wlConstructionsAdmit_magneticCommutatorsVanish hsimple Λstar L hΛ hOdd hL,
     wlConstructionsAdmit_magneticSectors hsimple Λstar L hΛ hOdd hL]
-    with P ⟨CW, hCW, hwin⟩ ⟨T, hW⟩ h₁ h₂ h₃ h₄ h₅
-  have hT := h₅ T CW _ (fun _ h ↦ ⟨h.1.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩)
-    (h₄ T CW _ (fun _ h ↦ ⟨h.1.1.1.1, h.1.1.2, h.1.2, h.2⟩)
-      (h₃ T CW _ (fun _ h ↦ ⟨h.1.1.1, h.1.2, h.2⟩)
-        (h₂ T CW _ (fun _ h ↦ ⟨h.1.1, h.2⟩) (h₁ T CW _ (fun _ h ↦ h.1) (hW CW hCW hwin)))))
-  obtain ⟨w, ⟨⟨⟨⟨⟨hb, hn⟩, htr⟩, hcut⟩, hpos⟩, hgap⟩, hmag⟩ := hT.exists_wlConstruction
+    with P ⟨CW, hCW, hwin⟩ ⟨T, hW⟩ h₁ h₂ h₃ h₄ hc h₅
+  have hT := h₅ T CW _
+    (fun _ h ↦ ⟨h.1.1.1.1.1.1, h.1.1.1.1.2, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩)
+    (hc T CW _ (fun _ h ↦ h.1.1.1.1.1)
+      (h₄ T CW _ (fun _ h ↦ ⟨h.1.1.1.1, h.1.1.2, h.1.2, h.2⟩)
+        (h₃ T CW _ (fun _ h ↦ ⟨h.1.1.1, h.1.2, h.2⟩)
+          (h₂ T CW _ (fun _ h ↦ ⟨h.1.1, h.2⟩) (h₁ T CW _ (fun _ h ↦ h.1) (hW CW hCW hwin))))))
+  obtain ⟨w, ⟨⟨⟨⟨⟨⟨hb, hn⟩, htr⟩, hcut⟩, hpos⟩, hgap⟩, -⟩, hmag⟩ := hT.exists_wlConstruction
   exact ⟨T, w.PC, w.βc, w.runFamily, w.rg, w.isWLConstruction, hb, hn,
     RGConstruction.fixedVolumeGap_of htr hcut hpos hgap hmag⟩
 

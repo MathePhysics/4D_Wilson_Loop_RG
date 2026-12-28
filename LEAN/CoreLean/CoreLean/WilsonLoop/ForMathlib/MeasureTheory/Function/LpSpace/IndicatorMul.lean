@@ -21,6 +21,8 @@ On `L²` it is the orthogonal projection onto the functions vanishing off `s`.
 ## Main statements
 
 * `MeasureTheory.Lp.coeFn_indicatorL`: `𝟙_s f` is a.e. the indicator of `f`.
+* `MeasureTheory.Lp.sum_indicatorL`: the multiplications by the indicators of a finite measurable
+  partition sum to the identity.
 * `MeasureTheory.Lp.isStarProjection_indicatorL`: on `L²` it is an orthogonal projection.
 
 A Mathlib candidate, for `Mathlib/MeasureTheory/Function/LpSpace/Indicator.lean`.
@@ -78,6 +80,20 @@ theorem indicatorL_indicatorL (hs : MeasurableSet s) (f : Lp E p μ) :
 theorem isIdempotentElem_indicatorL (hs : MeasurableSet s) :
     IsIdempotentElem (indicatorL 𝕜 E p μ hs) :=
   ContinuousLinearMap.ext fun f ↦ indicatorL_indicatorL hs f
+
+/-- **Multiplications by the indicators of a finite measurable partition sum to the identity.** -/
+theorem sum_indicatorL {ι : Type*} [Fintype ι] {s : ι → Set α} (hs : ∀ i, MeasurableSet (s i))
+    (hd : Pairwise (Function.onFun Disjoint s)) (hu : ⋃ i, s i = Set.univ) :
+    ∑ i, indicatorL 𝕜 E p μ (hs i) = 1 := by
+  refine ContinuousLinearMap.ext fun f ↦ Lp.ext ?_
+  rw [sum_apply]
+  filter_upwards [Lp.coeFn_fun_finsetSum Finset.univ fun i ↦ indicatorL 𝕜 E p μ (hs i) f,
+    ae_all_iff.2 fun i ↦ coeFn_indicatorL (𝕜 := 𝕜) (hs i) f] with x hx hi
+  obtain ⟨j, hj⟩ := Set.mem_iUnion.1 (hu ▸ Set.mem_univ x)
+  rw [hx, one_apply_eq_self]
+  simp only [hi]
+  rw [Finset.sum_eq_single j (fun i _ hij ↦ Set.indicator_of_notMem
+    (Set.disjoint_left.1 (hd hij.symm) hj) _) (by simp), Set.indicator_of_mem hj]
 
 end NormedSpace
 

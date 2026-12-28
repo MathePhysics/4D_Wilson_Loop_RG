@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.FixedVolumeGap.Flux
 public import CoreLean.WilsonLoop.FixedVolumeGap.Sectors
 public import CoreLean.WilsonLoop.FixedVolumeGap.Spectrum
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.HilbertSchmidtNorm
 
 /-!
 # The magnetic clause of the mass gap at fixed spatial volume
@@ -24,6 +25,8 @@ orthogonal projections `P_m` on the limiting space, summing to the identity and 
 
 * `CoreLean.WilsonLoop.MagneticSectorsAt G L mT u β`: the magnetic clause of [FV] `thm:main` at the
   spatial period `R = 2 u L^{m_T}` for the couplings `β_K`.
+* `CoreLean.WilsonLoop.MagneticCommutatorsVanish G L mT β`: [FV]'s commutator estimate
+  `‖[P_{m,K}, B_K]‖_HS = o(1)` (fv:278), from which the limiting projections commute with `H_R`.
 
 ## Implementation notes
 
@@ -83,6 +86,21 @@ def MagneticSectorsAt (u : ℝ) (β : ℕ → ℝ) : Prop :=
         ∃ P : (CoordinatePlane 3 → c.Γ) → lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ ℂ) 2,
           (∀ m, TendstoInMatrix v (fun K ↦ (ℓ K).projection m) (map φ atTop) (P m)) ∧
             IsSectorDecomposition E P ∧ HasMagneticSectors E P
+
+/-- **The magnetic projections nearly commute with the half-period operator** ([FV] §4, fv:278):
+for every universal cover, every small threshold `δ` and every large range `D` of the flux
+classes, every flux labelling `ℓ_K` and every class `m ∈ Γ³`,
+`‖[P_{m,K}, B_K]‖²_HS → 0` as `K → ∞`.  [FV]: closing two half-periods,
+`‖[P_{m,K}, B_K]‖²_HS = 𝔼_{K,C_R} |𝟙{m(0) = m} - 𝟙{m(R/2) = m}|²`, the probability that the labels
+of the slices `0` and `R/2` of the four-dimensional cube `C_R` differ; on the sparse event of
+`lem:sparse` and `lem:correction` both slices have the single flux class of the four-dimensional
+field (the periods of a cocycle do not depend on the slice, `TorusCochain.planeSum_eq_period`), and
+the event has probability `1 - o(1)`.  Stated for every flux labelling, as `MagneticSectorsAt`. -/
+def MagneticCommutatorsVanish (β : ℕ → ℝ) : Prop :=
+  ∀ c : G.UniversalCover, ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ, 0 < δ → δ ≤ δ₀ → ∃ D₀ : ℕ, ∀ D, D₀ ≤ D →
+    ∀ (ℓ : ∀ K, FluxLabelling c δ D (spatialSides L mT K)) (m : CoordinatePlane 3 → c.Γ),
+      Tendsto (fun K ↦ ((ℓ K).projection m * halfPeriodTransfer G L mT β K -
+        halfPeriodTransfer G L mT β K * (ℓ K).projection m).hilbertSchmidtNormSq) atTop (𝓝 0)
 
 variable {G L mT}
 

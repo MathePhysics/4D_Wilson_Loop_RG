@@ -50,8 +50,9 @@ fibres.  Flux labellings exist (`FluxLabelling.nonempty`, `sorry`).
 * `CoreLean.GaugeGroup.UniversalCover.zero_mem_fluxClasses_one`: the trivial field has the flux
   class `0`.
 * `CoreLean.WilsonLoop.FluxLabelling.nonempty` (`sorry`): flux labellings exist.
-* `CoreLean.WilsonLoop.FluxLabelling.isStarProjection_projection`: the magnetic projections are
-  orthogonal projections.
+* `CoreLean.WilsonLoop.FluxLabelling.isStarProjection_projection`,
+  `CoreLean.WilsonLoop.FluxLabelling.finsum_projection`: the magnetic projections are orthogonal
+  projections, and they sum to the identity.
 
 ## Implementation notes
 
@@ -190,6 +191,15 @@ def projection (ℓ : FluxLabelling c δ D n) (m : CoordinatePlane d → c.Γ) :
 theorem isStarProjection_projection (ℓ : FluxLabelling c δ D n) (m : CoordinatePlane d → c.Γ) :
     IsStarProjection (ℓ.projection m) :=
   Lp.isStarProjection_indicatorL _
+
+/-- **The magnetic projections sum to the identity** ([FV] §4, fv:276–285): the fibres of the
+labelling are a finite measurable partition of the fields. -/
+theorem finsum_projection (ℓ : FluxLabelling c δ D n) : ∑ᶠ m, ℓ.projection m = 1 := by
+  have := Fintype.ofFinite (CoordinatePlane d → c.Γ)
+  rw [finsum_eq_sum_of_fintype]
+  refine Lp.sum_indicatorL _ (fun m m' hmm' ↦ Set.disjoint_left.2 fun U hU hU' ↦ hmm' ?_) ?_
+  · exact hU.symm.trans hU'
+  · exact Set.eq_univ_of_forall fun U ↦ Set.mem_iUnion.2 ⟨ℓ U, rfl⟩
 
 end FluxLabelling
 
