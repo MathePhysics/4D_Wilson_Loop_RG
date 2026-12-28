@@ -217,6 +217,7 @@ public import CoreLean.WilsonLoop.Core.ThirdLinkBase
 public import CoreLean.WilsonLoop.Core.ThirdLinkGauged
 public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
 public import CoreLean.WilsonLoop.Core.TreatedMeasureLocality
+public import CoreLean.WilsonLoop.Core.TwistInterpolation
 public import CoreLean.WilsonLoop.Core.TwoAverages
 public import CoreLean.WilsonLoop.Core.TwoGaugesOfBox
 public import CoreLean.WilsonLoop.Core.TwoMinimisersNear

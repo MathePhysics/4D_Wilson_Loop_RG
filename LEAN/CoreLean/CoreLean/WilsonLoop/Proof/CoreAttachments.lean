@@ -942,6 +942,12 @@ theorem coreAttachments : True := by
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_a₀v_le
   have _ := @Label.AreSmallOld.IsFirstCentre.shrink
   have _ := @FlowNumbers.shrink_radius_pos
+  -- a transformation with given values at points of a scale (lem:twist-interpolation)
+  have _ := @twistInterpolation_apply_self
+  have _ := @twistInterpolation_eq_zero
+  have _ := @twistInterpolation_mem_lieC
+  have _ := @twistInterpolation_mem_lie
+  have _ := @Scales.twistInterpolation_bounds
   trivial
 
 end CoreLean.WilsonLoop
