@@ -1959,6 +1959,7 @@ public import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
 public import CoreLean.WilsonLoop.Core.RegionStationaryTest
 public import CoreLean.WilsonLoop.Core.RegionsOfCubes
 public import CoreLean.WilsonLoop.Core.RegularAveragesUniform
+public import CoreLean.WilsonLoop.Core.RegularCellSum
 public import CoreLean.WilsonLoop.Core.RegularCentre
 public import CoreLean.WilsonLoop.Core.RegularDataBridge
 public import CoreLean.WilsonLoop.Core.RegularDataClosed
