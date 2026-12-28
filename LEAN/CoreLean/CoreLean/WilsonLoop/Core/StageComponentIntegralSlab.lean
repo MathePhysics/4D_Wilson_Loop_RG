@@ -23,8 +23,9 @@ field.
 
 ## Main statements
 
-* `Label.IsSmallOld.stageSlabEquiv_symm_apply_slab`: the field on the slab among the variables of
-  the level `n`.
+* `Label.IsSmallOld.stageSlabEquiv_symm_apply_slab`,
+  `Label.IsSmallOld.stageSlabEquiv_symm_apply_of_notMem_slab`: the field on the slab and the other
+  variables among the variables of the level `n`.
 * `MinimiserConstants.IsStageNumbers.isOverSlab_componentIntegral`: the integral of a component in
   the coordinates of the stages lies over the field on the slab, for a term whose state is local,
   whose data are averages off the domains, and a Haar block in local form.
@@ -62,8 +63,20 @@ theorem stageSlabEquiv_symm_apply_slab (hX : ℓ.IsSmallOld P.toOperationParams 
     {b : Fin 4 × Site (C.cellNum (j + 1))} (hb : b ∈ ℓ.slabBonds P X)
     (hbi : .inl ⟨j + 1, b⟩ ∈ ℓ.stageChainIndex P.toOperationParams X
       (P.oldOrder (j + 1) + (j + 1 - P.oldOrder (j + 1)))) :
-    ((hX.stageSlabEquiv hG hℓ).symm (w, o) ⟨.inl ⟨j + 1, b⟩, hbi⟩ : G.carrier) = w ⟨b, hb⟩ := by
-  exact congrArg (fun z ↦ z.1 ⟨b, hb⟩) ((hX.stageSlabEquiv hG hℓ).apply_symm_apply (w, o))
+    ((hX.stageSlabEquiv hG hℓ).symm (w, o) ⟨.inl ⟨j + 1, b⟩, hbi⟩ : G.carrier) = w ⟨b, hb⟩ :=
+  congrArg (fun z ↦ z.1 ⟨b, hb⟩) ((hX.stageSlabEquiv hG hℓ).apply_symm_apply (w, o))
+
+/-- **The other variables of the level `n`**: the variable of an index off the slab, at the field
+`w` on the slab and the other variables `o`, is `o` there. -/
+theorem stageSlabEquiv_symm_apply_of_notMem_slab (hX : ℓ.IsSmallOld P.toOperationParams X)
+    (hℓ : ℓ.IsolatedRelics) (w : ℓ.slabBonds P X → G.carrier)
+    (o : (i : ↥(ℓ.stageChainIndex P.toOperationParams X
+      (P.oldOrder (j + 1) + (j + 1 - P.oldOrder (j + 1))) \ ℓ.slabIndex P X)) →
+        FieldOrCoord G hG C.toScales.Bond i.1)
+    (i : ↥(ℓ.stageChainIndex P.toOperationParams X
+      (P.oldOrder (j + 1) + (j + 1 - P.oldOrder (j + 1))) \ ℓ.slabIndex P X)) :
+    (hX.stageSlabEquiv hG hℓ).symm (w, o) ⟨i.1, (mem_sdiff.1 i.2).1⟩ = o i :=
+  congrArg (fun z ↦ z.2 i) ((hX.stageSlabEquiv hG hℓ).apply_symm_apply (w, o))
 
 end Label.IsSmallOld
 
