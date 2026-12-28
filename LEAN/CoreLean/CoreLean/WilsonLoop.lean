@@ -2863,6 +2863,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Relative
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementMinimum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurDeterminant
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SingularValues
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.StencilAdjoint
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SumNormSub
@@ -2886,6 +2887,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.ExtendByZero
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.InfiniteSum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.Pi
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.Diagonal
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLpCongr
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLpCongrLeft
@@ -2923,6 +2925,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Mul
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NormingFamily
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.OrthonormalEigenbasisOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.RealFormBounds
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.SingularValues
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceCompression
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLog
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLogRestrict
