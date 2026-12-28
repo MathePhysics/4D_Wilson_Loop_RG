@@ -573,6 +573,9 @@ theorem componentAttachments : True := by
   have _ := @unitNorm_expMul_le
   have _ := @unitNorm_le_expMul
   have _ := @sq_mul_abs_gradIncrement_expMul_sub_le
+  -- The numbers in the units of the sites, on the layers and for smaller domains.
+  have _ := @SecondEntryForms.isOfUnitSizeOn_iff_forall_layerOf
+  have _ := @SecondEntryForms.IsOfUnitSizeOn.of_Ω_subset
   trivial
 
 end CoreLean.WilsonLoop

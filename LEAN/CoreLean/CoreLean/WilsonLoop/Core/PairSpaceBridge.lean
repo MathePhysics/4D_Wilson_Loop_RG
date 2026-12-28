@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WideClassCover
-public import CoreLean.WilsonLoop.Core.LayerPairSpace
+public import CoreLean.WilsonLoop.Core.SequenceLayers
 public import CoreLean.WilsonLoop.Core.SequenceNorms
 
 /-!
@@ -289,26 +289,6 @@ variable {C : CubeSystem} {G : GaugeGroup N} {βd Br β : ℝ} {e : ℕ} {he : e
   {D : DomainSeq C.toScales e he R} {j : ℕ} {α₀ α₁ : ℕ → ℝ} {bd : LayerBounds}
   {q : PairOn N (univ : Finset (Site C.size))} {U : SupportField G (univ : Finset (Site C.size))}
   {A' : Form1 N C.size} {F : SecondEntryForms N C.size}
-
-/-- A site lies in the layer `X_m` of the whole torus of the index `m = min(j(x), j)`, `j(x)` its
-scale (Core, `eq:layer-factor`, the remark after `def:sequence`). -/
-theorem DomainSeq.mem_layerOf_univ_min_sc (D : DomainSeq C.toScales e he R) (j : ℕ)
-    (x : Site C.size) : x ∈ layerOf D.Ω j univ (min (D.toDomSeq.sc x) j) := by
-  rcases lt_or_ge (D.toDomSeq.sc x) j with hx | hx
-  · rw [min_eq_left hx.le, layerOf_of_lt _ _ hx, univ_inter]
-    exact D.mem_sdiff_sc x
-  · rw [min_eq_right hx, layerOf_self, univ_inter, ← DomainSeq.mem_toDomSeq_Ω,
-      D.toDomSeq.mem_iff]
-    exact hx
-
-/-- For a sequence of domains with `Ω_{j+1} = ∅`, the domains `Ω_i` which contain a site have
-`i ≤ j`. -/
-theorem DomainSeq.le_of_mem_of_eq_empty (D : DomainSeq C.toScales e he R) {i : ℕ}
-    {x : Site C.size} (hx : x ∈ D.Ω i) (hj : D.Ω (j + 1) = ∅) : i ≤ j := by
-  by_contra hij
-  have := D.Ω_anti (show j + 1 ≤ i by omega) hx
-  rw [hj] at this
-  exact Finset.notMem_empty x this
 
 /-- **A pair of several scales on the whole torus satisfies upstream's `Transports.RegA`** (Core,
 `def:pair-space-layers`(iii) against the first bound of `eq:regular-complex`, as used by

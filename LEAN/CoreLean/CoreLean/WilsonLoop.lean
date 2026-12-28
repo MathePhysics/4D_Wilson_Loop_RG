@@ -1979,6 +1979,7 @@ public import CoreLean.WilsonLoop.Core.SequenceLandauFormOne
 public import CoreLean.WilsonLoop.Core.SequenceLandauGaugeOne
 public import CoreLean.WilsonLoop.Core.SequenceLandauKernelOne
 public import CoreLean.WilsonLoop.Core.SequenceLayerSlopes
+public import CoreLean.WilsonLoop.Core.SequenceLayers
 public import CoreLean.WilsonLoop.Core.SequenceMeanTransports
 public import CoreLean.WilsonLoop.Core.SequenceNorms
 public import CoreLean.WilsonLoop.Core.SequenceOperatorsAtOne
@@ -2519,6 +2520,7 @@ public import CoreLean.WilsonLoop.Core.UnitRealFormContinuity
 public import CoreLean.WilsonLoop.Core.UnitSecondOrder
 public import CoreLean.WilsonLoop.Core.UnitSecondOrderLocalMap
 public import CoreLean.WilsonLoop.Core.UnitSecondOrderOne
+public import CoreLean.WilsonLoop.Core.UnitSizeLayers
 public import CoreLean.WilsonLoop.Core.UnitTransportGauge
 public import CoreLean.WilsonLoop.Core.UnitTransportTransfer
 public import CoreLean.WilsonLoop.Core.VacuumActivityBound
