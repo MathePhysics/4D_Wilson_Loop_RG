@@ -19,11 +19,17 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Mul
 
 `Label.Formation.blockRegion` is the union of the regions of the final block of operations.
 `Label.Formation.blockShrunkRegion` takes the union after shrinking each region by two cubes.
+`Label.Formation.blockJoinRegion` takes the complement after shrinking `blockRegion` by one cube.
 
 ## Main statements
 
 * `Label.Formation.exists_blockStart_data` follows the history through the final block.
-* `Label.Formation.exists_join_region` gives the common region and its collar.
+* `Label.Formation.exists_join_region` gives data at the start of the block that agree with
+  the new data on the common region, and locates its collar in the old top layer.
+* `DomainSeq.le_siteDist_joinSeq` bounds the weighted distance from the block centre of a
+  corner to the ends of the exceptional bonds.
+* `HistoryTests.MinimiserSetting.isCritical_restrict_backgroundField` gives criticality of the
+  restricted background for its averages on the smaller sequence.
 * `MinimiserConstants.TwoMinimisersComparison.exists_joinPlaquettes` compares the two
   backgrounds on this region when both data are regular.
 
@@ -63,6 +69,11 @@ namespace Label.Formation
   | _, _, .zero => ∅
   | _, _, .step .. => ∅
   | _, _, .operation f ρ _ => f.blockShrunkRegion ∪ ρ.shrunkRegion
+
+/-- The common region `𝖸` of `lem:join-plaquettes` for the final block of operations.
+Shrink the union `𝒵` by one cube of `𝗋_n` and take the complement. -/
+def blockJoinRegion (f : ℓ.Formation) : Finset (Site C.size) :=
+  ((C.r n ℓ.ord_le).shrinkSites f.blockRegion 1)ᶜ
 
 /-- Shrinking each region before taking the union gives a subset of the twice shrunk
 union (`lem:join-plaquettes`, particular case). -/
@@ -125,27 +136,25 @@ theorem exists_blockStart_data (f : ℓ.Formation) (hV : f.HasHistory H V)
 belongs to the common part of the supports. -/
 theorem exists_join_region (f : ℓ.Formation) (hV : f.HasHistory H V)
     (hχ : H.labelTest ℓ (V n) ≠ 0) :
-    ∃ (W : Data G C.toScales) (Y : Finset (Site C.size)),
-      Y = ((C.r n ℓ.ord_le).shrinkSites f.blockRegion 1)ᶜ ∧
+    ∃ W : Data G C.toScales,
       f.blockStart.2.HasHistory H W ∧ H.labelTest f.blockStart.1 (W n) ≠ 0 ∧
-      (C.r n ℓ.ord_le).IsUnion Y ∧
-      f.blockStart.1.toDomainSeq.CollarIn Y n (C.M * C.R n * C.L ^ n) ∧
-      (∀ i, ℓ.Ω i ∩ Y = f.blockStart.1.Ω i ∩ Y) ∧ f.blockStart.1.supportPlus ⊆ ℓ.supportPlus ∧
-      W.EqOnLayers f.blockStart.1.toDomainSeq (Y ∩ f.blockStart.1.supportPlus) V ∧
+      (C.r n ℓ.ord_le).IsUnion f.blockJoinRegion ∧
+      f.blockStart.1.toDomainSeq.CollarIn f.blockJoinRegion n (C.M * C.R n * C.L ^ n) ∧
+      (∀ i, ℓ.Ω i ∩ f.blockJoinRegion = f.blockStart.1.Ω i ∩ f.blockJoinRegion) ∧
+      f.blockStart.1.supportPlus ⊆ ℓ.supportPlus ∧
+      W.EqOnLayers f.blockStart.1.toDomainSeq (f.blockJoinRegion ∩ f.blockStart.1.supportPlus) V ∧
       ∀ z ∈ ℓ.supportPlus, ℓ.toDomainSeq.toDomSeq.sc z < n →
-        z ∈ Y ∩ f.blockStart.1.supportPlus := by
+        z ∈ f.blockJoinRegion ∩ f.blockStart.1.supportPlus := by
   obtain ⟨hs, hz, hΩ, W, hW, hχW, hWV⟩ := f.exists_blockStart_data hV hχ
   let g := C.r n ℓ.ord_le
-  let Y := (g.shrinkSites f.blockRegion 1)ᶜ
   have htop : f.blockRegion ⊆ ℓ.Ω n := subset_union_right.trans (hz n le_rfl).ge
-  have hY {x} (hx : x ∈ Y) : x ∉ f.blockShrunkRegion :=
+  have hY {x} (hx : x ∈ f.blockJoinRegion) : x ∉ f.blockShrunkRegion :=
     fun h ↦ mem_compl.1 hx (CubeGrid.unionSites_mono (Cubes.shrink_anti_left (by decide) _)
       (f.blockShrunkRegion_subset h))
-  refine ⟨W, Y, rfl, hW, hχW, (g.isUnion_shrinkSites _ _).compl, ?_, ?_, ?_, ⟨?_⟩, ?_⟩
+  refine ⟨W, hW, hχW, (g.isUnion_shrinkSites _ _).compl, ?_, ?_, ?_, ⟨?_⟩, ?_⟩
   · intro x hx hx'
     rw [← C.r_side ℓ.ord_le] at hx'
-    unfold Y at hx'
-    rw [compl_compl] at hx'
+    rw [blockJoinRegion, compl_compl] at hx'
     have hxZ : x ∈ f.blockRegion := by
       refine g.unionSites_inner_subset _ (CubeGrid.unionSites_mono
         (Cubes.enlargeIter_shrink_subset 1 _) (g.siteNbhd_unionSites_subset_enlarge ?_ hx'))
@@ -173,8 +182,10 @@ namespace DomainSeq
 
 variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R}
 
-/-- The distance to a bond end near the boundary of the common region
-(`lem:join-plaquettes`, top layer). -/
+/-- In the sequence joined at the top layer `n`, the weighted distance from the block centre
+of a corner `x` below or in layer `j + 1` and outside the collar to a bond end `y` near the
+boundary is at least `27 L^{eMc} max{n - j - 2, 0} + d/2` (Core, "The comparison" in the
+proof of `lem:join-plaquettes`). -/
 theorem le_siteDist_joinSeq {Y : Finset (Site S.size)} {eMc M₁ d j : ℕ}
     {hc : eMc + 1 ≤ S.mT} {hle : eMc + 1 ≤ e}
     {hR : 27 * S.L ^ (eMc + 1) ≤ R * S.L ^ e} {hn : 1 ≤ n}
@@ -268,31 +279,23 @@ theorem CubeSystem.join_depth_le (hL : 28 ≤ C.L) (he : eMc + 2 ≤ C.eM)
   rw [mul_assoc] at hd h₁
   omega
 
-/-- A regular background in its axial gauge is critical on a smaller sequence for its
-averages (`thm:minimiser`(i), `prop:comparison`(i)). -/
-theorem HistoryTests.MinimiserSetting.background_on_subsequence {H : HistoryTests C G}
+/-- The restriction of the background to `W` is critical for its averages on the layers
+of the smaller sequence `J` (Core, `lem:join-plaquettes`, "The two configurations",
+`thm:minimiser`(i), `prop:comparison`(i)). -/
+theorem HistoryTests.MinimiserSetting.isCritical_restrict_backgroundField {H : HistoryTests C G}
     (hS : H.MinimiserSetting K hr hG eMc) (hn : 1 ≤ n) {ε : ℝ} (hε : 0 ≤ ε) (ha : ε ≤ K.a₁v)
     {V : Data G C.toScales} (hV : IsRegularData H.cubeTest.hr ℓ.toDomainSeq ℓ.supportPlus V ε)
     {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R] {J : DomainSeq C.toScales e he R}
     (hJ : K.Fits J) (hΩ : ∀ i, J.Ω i ⊆ ℓ.Ω i) {W : Finset (Site C.size)}
     (hW : J.HasCollar W) (hs : W ⊆ ℓ.supportPlus) :
-    ℓ.background H.cubeTest H.𝔱 V ∈
-      constraintSet hr ℓ.toDomainSeq ℓ.supportPlus hG (K.B₃ * ε) V ∧
-    ℓ.toDomainSeq.IsAxialGaugeOn ℓ.supportPlus H.𝔱 hr V (ℓ.background H.cubeTest H.𝔱 V) ∧
     IsCritical hr J W hG K.a₀v (Data.averages hr (ℓ.backgroundField H.cubeTest H.𝔱 V))
       (SupportField.restrict W (ℓ.backgroundField H.cubeTest H.𝔱 V)) := by
-  have hn' : n ≠ 0 := by omega
-  have ha' := ha.trans_eq hS.a₁v_eq.symm
-  have hm := (hS.minimiserHyp_supportPlus ℓ).toMinimiserUniquenessHyp
-  have hmem := hS.background_mem_regularFields hn' ℓ ha' hV
-  have hax := hm.isAxialGaugeOn_axialMinimiser H.𝔱 (hV.mono ha')
-  rw [← hm.measurableAxialMinimiser_eq, ← Label.background_of_ord_ne_zero _ _ hn'] at hax
-  have hcrit := ℓ.isCritical_background hn' _ H.𝔱 hm hε ha' hV
-  rw [max_eq_left hε] at hmem
-  rw [hS.cubeTest_eq] at hmem hax hcrit ⊢
-  refine ⟨hmem, hax, IsCritical.restrict_averages_of_Ω_subset (D := ℓ.toDomainSeq) (V := V)
-    hΩ C.two_mul_L_le_mul_pow_eM hJ.two_mul_L_le ℓ.hasCollar_supportPlus hW hs ?_⟩
+  refine IsCritical.restrict_averages_of_Ω_subset (D := ℓ.toDomainSeq) (V := V)
+    hΩ C.two_mul_L_le_mul_pow_eM hJ.two_mul_L_le ℓ.hasCollar_supportPlus hW hs ?_
   rw [Label.backgroundField, SupportField.restrict_extend]
+  have hcrit := ℓ.isCritical_background (by omega) _ H.𝔱
+    (hS.minimiserHyp_supportPlus ℓ).toMinimiserUniquenessHyp hε (ha.trans_eq hS.a₁v_eq.symm) hV
+  rw [hS.cubeTest_eq] at hcrit ⊢
   exact hcrit
 
 /-- The particular case of `lem:join-plaquettes` for two regular data sets. Both backgrounds have
@@ -376,9 +379,22 @@ theorem MinimiserConstants.TwoMinimisersComparison.exists_joinPlaquettes
   have hsub (i) : J.Ω i ⊆ ℓ.Ω i := DomainSeq.joinSeq_Ω_subset i
   have hsub' (i) : J.Ω i ⊆ ℓ'.Ω i :=
     DomainSeq.joinSeq_Ω_subset_of_inter_eq (D' := ℓ'.toDomainSeq) (hΩ i)
-  obtain ⟨hu, hax, hcrit⟩ := hS.background_on_subsequence hn hε (hch.trans ha) hV hJ hsub hW hw₁
-  obtain ⟨hu', hax', hcrit'⟩ := hS.background_on_subsequence hn hε (hch.trans ha) hV' hJ hsub'
-    hW (hw₁.trans hWW)
+  have hcrit := hS.isCritical_restrict_backgroundField hn hε (hch.trans ha) hV hJ hsub hW hw₁
+  have hcrit' := hS.isCritical_restrict_backgroundField hn hε (hch.trans ha) hV' hJ hsub' hW
+    (hw₁.trans hWW)
+  -- On each original support the background is the axial minimiser.
+  have axial {ℓ₁ : Label C n} {v : Data G C.toScales}
+      (hv : IsRegularData H.cubeTest.hr ℓ₁.toDomainSeq ℓ₁.supportPlus v ε) :
+      ℓ₁.background H.cubeTest H.𝔱 v ∈
+        constraintSet hr ℓ₁.toDomainSeq ℓ₁.supportPlus hG (K.B₃ * ε) v ∧
+      ℓ₁.toDomainSeq.IsAxialGaugeOn ℓ₁.supportPlus H.𝔱 hr v (ℓ₁.background H.cubeTest H.𝔱 v) := by
+    have hm := (hS.minimiserHyp_supportPlus ℓ₁).toMinimiserUniquenessHyp
+    rw [Label.background_of_ord_ne_zero _ _ (by omega : n ≠ 0), hm.measurableAxialMinimiser_eq]
+    rw [hS.cubeTest_eq] at hm hv ⊢
+    exact ⟨hm.axialMinimiser_mem_constraintSet H.𝔱 hε (hch.trans ha) hv,
+      hm.isAxialGaugeOn_axialMinimiser H.𝔱 (hv.mono (hch.trans ha))⟩
+  obtain ⟨hu, hax⟩ := axial hV
+  obtain ⟨hu', hax'⟩ := axial hV'
   have hreg := (isRegularData_averages_extend_of_mem_regularFields hr J hJ.two_mul_L_le hW
     ℓ.toDomainSeq hsub hw₁ hG hα hc hu.1 V.background).mono hεs
   -- On the original layer bonds the averages agree. On the remaining bonds use

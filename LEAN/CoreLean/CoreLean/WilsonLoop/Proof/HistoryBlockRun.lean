@@ -201,7 +201,7 @@ theorem MinimiserConstants.eventually_exists_blockLayerIncrement [ConnectedSpace
   -- Recover the datum at the start, and use part (i) at both ends of the block.
   let ℓ₀ := f.blockStart.1
   let ℓ' := ℓ.rLabel ρ hLR
-  obtain ⟨W, Y, -, hW, hχW, hY, hcol, hΩ, hs, hWV, hlow⟩ :=
+  obtain ⟨W, hW, hχW, hY, hcol, hΩ, hs, hWV, hlow⟩ :=
     (f.operation ρ hLR).exists_join_region hV hχ
   have hreg := hHr S 𝔇 hK' rfl rfl hR hn.toIsHistoryRegularNumbers
   have hδn (i) (hi : i ≤ n) := hn.δ_le hR hi
@@ -212,7 +212,7 @@ theorem MinimiserConstants.eventually_exists_blockLayerIncrement [ConnectedSpace
   have hupper (z) (hz : z ∈ plaqCorners x μ ν) : ℓ'.toDomainSeq.toDomSeq.sc z ≤ j + 1 := by
     rw [← hyj]
     exact ℓ'.toDomainSeq.toDomSeq.sc_le_succ_of_mem_plaqCorners ℓ'.one_le_toDomSeq_RM hμν hy hz
-  have hx₀ : plaqCorners x μ ν ⊆ Y ∩ ℓ₀.supportPlus :=
+  have hx₀ : plaqCorners x μ ν ⊆ (f.operation ρ hLR).blockJoinRegion ∩ ℓ₀.supportPlus :=
     fun z hz ↦ hlow z (hx hz) ((hupper z hz).trans_lt hjn)
   have heq (z) (hz : z ∈ plaqCorners x μ ν) :
       ℓ₀.toDomainSeq.toDomSeq.sc z = ℓ'.toDomainSeq.toDomSeq.sc z := by

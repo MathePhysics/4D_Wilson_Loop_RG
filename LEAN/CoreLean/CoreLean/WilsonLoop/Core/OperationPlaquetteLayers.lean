@@ -12,12 +12,16 @@ background after an operation in the layers `j < h(n)` by `lem:join-plaquettes`,
 new background with the old one on the old support.  The bound is asked at the plaquettes of the
 support `W⁺` of the new label, with the layers of the new label, while the bound of the old
 background holds at the plaquettes of the old support, with the old layers.  The Core passes from
-one to the other silently.  This file proves the passage: the new domains are `Ω_j ∪ 𝒵`, `𝒵` lies in
+one to the other silently.  For a single operation the new domains are `Ω_j ∪ 𝒵`, `𝒵` lies in
 the layer `n` of the new label, and the corners of a plaquette are in neighbouring layers
 (`Blocks.DomSeq.sc_le_succ_of_mem_plaqCorners`), so a plaquette with a corner in a layer of an index
 `j` with `j + 1 < n` has no corner in `𝒵`; off `𝒵^{∼-2}` the new domains, and the new support, are
 the old ones (`Label.RChoice.TreatsSmallOld.mem_rLabel_Ω_iff`,
 `Label.RChoice.TreatsSmallOld.supportPlus_rLabel_sdiff_subset`).
+
+For a whole block, `Label.Formation.exists_join_region` in `Core/JoinPlaquettesBlock.lean`
+gives agreement with the start of the block on a common region containing every site of the
+new support below layer `n`. The proof along the runs applies this to all four corners at once.
 
 ## Main statements
 
@@ -69,11 +73,10 @@ theorem sc_rLabel_eq {z : Site C.size} (hz : z ∉ ρ.shrunkRegion) :
   (ℓ.rLabel ρ hLR).sc_eq_of_forall_mem_Ω_iff (ℓ.sc_le z) fun _ hj ↦
     (hρ.mem_rLabel_Ω_iff hLR hj hz).symm
 
-/-- **A plaquette of the new support low in the layers of the new label is a plaquette of the old
-support, with the same layers** (Core, the proof of `prop:history-regular`(ii), "an operation of an
-order `n`: the background", where `lem:join-plaquettes` is applied in the layers `j < h(n)`): for
-treated components which are small and old, if a corner `y` of a plaquette lies in a layer of an
-index `j` of the new label with `j + 1 < n`, then every corner lies in a layer of an index at most
+/-- **A single operation preserves the layers of a low plaquette of the new support**
+(Core, the proof of `prop:history-regular`(ii), "an operation of an order `n`: the background").
+Suppose the treated components are small and old. If a corner `y` of a plaquette lies in
+layer `j` of the new label with `j + 1 < n`, then every corner has layer index at most
 `j + 1 < n` (`Blocks.DomSeq.sc_le_succ_of_mem_plaqCorners`), hence off `𝒵^{∼-2}`
 (`notMem_shrunkRegion_of_sc_rLabel_lt`), where the layers (`sc_rLabel_eq`) and the support
 (`supportPlus_rLabel_sdiff_subset`) of the new label are those of the old one. -/

@@ -52,6 +52,8 @@ block size `M_c` and the separation `27` when the points of `𝖸` near its comp
   `t_{i₀} + 27 M_c a_{i₀}` from `𝖸ᶜ`, with the depth `t_{i₀}` of `Ω_{i₀}(𝖸)` (`minimalDepth`;
   for `M₁ ≤ M_c` and `L ≥ 11`, `t_{i₀} ≤ 4 M_c a_{i₀}` by
   `CoreLean.WilsonLoop.minimalDepth_le_four_mul`).  It does not need `𝖸` to be a union of cubes.
+  For a block of operations `i₀ = n` and `Ω_{n+1} = ∅`, so `JoinCollar` holds automatically.
+  The comparison still uses `CollarIn` to locate the ends of the exceptional bonds.
 * The separation above `i₀` and the union property rest on a discrete intermediate value theorem
   (`CoreLean.WilsonLoop.exists_boundary_pair_dinf_le`,
   `CoreLean.WilsonLoop.CubeGrid.IsUnion.inter_of_distGE`): a path from a point of `𝖸` to a point
@@ -235,7 +237,8 @@ sequence with the block size `M = L^e ≥ M_c` and `27 M_c ≤ R M`, when `1 ≤
 within `D a_{i₀}` of `𝖸ᶜ`, `D ≥ 31 M_c + 2`) lies in `Ω_{i₀} \ Ω_{i₀+1}`: the sequence uses only
 `𝖪 ∩ Ω_{i₀+1} = ∅`, and for a collar of the width `t_{i₀} + 27 M_c a_{i₀}`, at most
 `31 M_c a_{i₀}` for `M₁ ≤ M_c` and `L ≥ 11`.
-`joinCollar_of_forall_notMem` and `joinCollar_of_collarIn` derive it from the Core's form. -/
+`joinCollar_of_forall_notMem` and `joinCollar_of_collarIn` derive it from the Core's form for
+general `i₀`. At the top layer `𝖸 ∩ Ω_{i₀+1}` is empty. -/
 def joinSeq (heMc : eMc ≤ S.mT) (heMc_le : eMc ≤ e) (hR : 27 * S.L ^ eMc ≤ R * S.L ^ e)
     (hi₀ : 1 ≤ i₀) (hK : D.JoinCollar eMc M₁ Y i₀) : DomainSeq S eMc heMc 27 where
   Ω i := D.Ω i ∩ minimalDomain S eMc M₁ Y (min i i₀)

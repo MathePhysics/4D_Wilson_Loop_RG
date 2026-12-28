@@ -13,7 +13,8 @@ compares the data of the layers of the sequence `Ω^𝖸_i = Ω_i ∩ Ω_{min{i,
 of `Ω^𝖸` with both ends in `𝖸` is a bond of the layer `l` of the given sequence, unless it has an
 end in `Ω_{l+1}` which is not in `Ω^𝖸_{l+1}`; then `l < i₀`, and this end lies outside
 `Ω_{l+1}(𝖸)`, within the depth `t_{i₀}` of `Ω_{i₀}(𝖸)` from the complement of `𝖸`.  These bonds
-form the set `S₂` of the Core, on which the two data differ.
+form the set `S₂` of the Core, on which the two data may differ. The block comparison uses
+the bound on the distance of both ends to `𝖸ᶜ` for these exceptional bonds.
 
 ## Main statements
 
@@ -57,7 +58,8 @@ variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e h
   {j : ℕ} {hj : j ≤ S.k} {b : Fin 4 × Site (S.cellNum j)}
 
 /-- **A bond with both ends in `Ω_{i₀}(𝖸)` is a bond of the layer `j` of `Ω^𝖸` if and only if it
-is one of the given sequence** (`mem_layerBonds_congr`). -/
+is one of the given sequence** (Core, `lem:join-plaquettes`, "The data"). On this inner
+domain the sequences agree at both ends, so `mem_layerBonds_congr` applies. -/
 theorem mem_joinSeq_layerBonds_iff
     (h : b ∈ S.bondsWithin j hj (minimalDomain S eMc M₁ Y i₀)) :
     b ∈ (D.joinSeq eMc M₁ Y i₀ heMc heMc_le hR hi₀ hK).layerBonds j hj ↔
