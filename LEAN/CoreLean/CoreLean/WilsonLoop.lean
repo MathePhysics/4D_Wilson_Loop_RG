@@ -3727,6 +3727,7 @@ public import CoreLean.WilsonLoop.Proof.RunLocalHaarBlocks
 public import CoreLean.WilsonLoop.Proof.RunMarks
 public import CoreLean.WilsonLoop.Proof.RunNumbers
 public import CoreLean.WilsonLoop.Proof.RunOuterVariables
+public import CoreLean.WilsonLoop.Proof.RunRestFiniteHaarBlocks
 public import CoreLean.WilsonLoop.Proof.RunTotalMass
 public import CoreLean.WilsonLoop.Proof.ScaleSums
 public import CoreLean.WilsonLoop.Proof.Segments
