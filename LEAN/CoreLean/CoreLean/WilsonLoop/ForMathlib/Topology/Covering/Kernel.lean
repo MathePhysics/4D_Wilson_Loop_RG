@@ -18,8 +18,8 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 ## Implementation notes
 
-For Weyl finiteness ([FV] `sec:flux`), we need both facts before we know compactness
-upstairs. For the first, intersect the kernel with the difference set of a compact lift
+Weyl's theorem on the fundamental group needs both facts before compactness upstairs is
+known. For the first, intersect the kernel with the difference set of a compact lift
 of the base. For the second, glue local equivariant functions using a partition of unity,
 then average their increments over the base.
 -/
@@ -32,7 +32,7 @@ open scoped Pointwise
 variable {E G : Type*} [TopologicalSpace E] [TopologicalSpace G]
 
 /-- A compact set in the image of a local homeomorphism has a compact lift whose interior
-still maps onto the given set. Used for the covering in [FV] `sec:flux`. -/
+still maps onto the given set. -/
 theorem IsLocalHomeomorph.exists_isCompact_subset_image_interior [LocallyCompactSpace G]
     {p : E → G} (hp : IsLocalHomeomorph p) {s : Set G} (hs : IsCompact s)
     (hr : s ⊆ range p) : ∃ K : Set E, IsCompact K ∧ s ⊆ p '' interior K := by
@@ -54,7 +54,7 @@ theorem IsLocalHomeomorph.exists_isCompact_subset_image_interior [LocallyCompact
 variable [Group E] [IsTopologicalGroup E]
 
 /-- A closed discrete subgroup whose translates of a compact neighbourhood cover a
-connected group is finitely generated. No normality is needed ([FV] `sec:flux`). -/
+connected group is finitely generated. No normality is needed. -/
 theorem Subgroup.fg_of_isCompact_mul [PreconnectedSpace E] (H : Subgroup E)
     (hc : IsClosed (H : Set E)) (hd : IsDiscrete (H : Set E)) {K : Set E}
     (hK : IsCompact K) (h : interior K * (H : Set E) = univ) : H.FG := by
@@ -82,7 +82,7 @@ theorem Subgroup.fg_of_isCompact_mul [PreconnectedSpace E] (H : Subgroup E)
 variable [Group G] {p : E →* G}
 
 /-- The kernel of a connected covering group of a compact Hausdorff group is finitely
-generated ([FV] `sec:flux`). -/
+generated. -/
 theorem IsCoveringMap.fg_ker [PreconnectedSpace E] [CompactSpace G] [T2Space G]
     (hp : IsCoveringMap p) (hs : Function.Surjective p) : Group.FG p.ker := by
   obtain ⟨K, hK, hk⟩ := hp.isLocalHomeomorph.exists_isCompact_subset_image_interior
@@ -96,7 +96,7 @@ theorem IsCoveringMap.fg_ker [PreconnectedSpace E] [CompactSpace G] [T2Space G]
 open Multiplicative
 
 /-- On a compact base, a character of the kernel gives an equivariant real function on
-the total space. Glue the local functions from covering charts ([FV] `sec:flux`). -/
+the total space. Glue the local functions from covering charts. -/
 theorem IsCoveringMap.exists_continuous_mul_ker [CompactSpace G] [T2Space G]
     (hp : IsCoveringMap p) (hs : Function.Surjective p) (φ : p.ker →* Multiplicative ℝ) :
     ∃ f : E → ℝ, Continuous f ∧ ∀ (x : E) (k : p.ker), f (x * k) = f x + (φ k).toAdd := by
@@ -146,7 +146,7 @@ theorem IsCoveringMap.exists_continuous_mul_ker [CompactSpace G] [T2Space G]
 
 /-- Real characters of the central kernel of a covering homomorphism onto a compact group
 extend continuously. Average the increment of an equivariant function over the base. The
-increment descends even though the function need not ([FV] `sec:flux`). -/
+increment descends even though the function need not. -/
 theorem IsCoveringMap.exists_extension_real [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
     (hp : IsCoveringMap p) (hs : Function.Surjective p) (hc : p.ker ≤ Subgroup.center E)
     (φ : p.ker →* Multiplicative ℝ) :
@@ -193,7 +193,7 @@ theorem IsCoveringMap.exists_extension_real [IsTopologicalGroup G] [CompactSpace
     simp [hk]
 
 /-- A finitely generated abelian group admitting no nonzero real character is finite.
-This is the structure theorem step in Weyl finiteness ([FV] `sec:flux`). -/
+This is the structure theorem step in Weyl finiteness. -/
 theorem CommGroup.finite_of_forall_hom_real_eq_one {A : Type*} [CommGroup A] [Group.FG A]
     (h : ∀ φ : A →* Multiplicative ℝ, φ = 1) : Finite A := by
   obtain ⟨ι, j, _, _, p, hp, e, ⟨u⟩⟩ := CommGroup.equiv_free_prod_prod_multiplicative_zmod A
@@ -211,7 +211,7 @@ theorem CommGroup.finite_of_forall_hom_real_eq_one {A : Type*} [CommGroup A] [Gr
   exact Finite.of_equiv _ u.symm.toEquiv
 
 /-- A connected cover of a compact group with no nontrivial continuous real character
-upstairs has finite kernel ([FV] `sec:flux`). -/
+upstairs has finite kernel. -/
 theorem IsCoveringMap.finite_ker_of_forall_hom_real_eq_one [IsTopologicalGroup G]
     [PreconnectedSpace E] [CompactSpace G] [T2Space G] (hp : IsCoveringMap p)
     (hs : Function.Surjective p) (h : ∀ F : E →* Multiplicative ℝ, Continuous F → F = 1) :

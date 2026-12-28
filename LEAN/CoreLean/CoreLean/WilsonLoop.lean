@@ -3489,6 +3489,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.ComplexRepresentation
 public import CoreLean.WilsonLoop.GaugeGroup.ComplexSimple
 public import CoreLean.WilsonLoop.GaugeGroup.ComplexifiedLogarithm
 public import CoreLean.WilsonLoop.GaugeGroup.Connected
+public import CoreLean.WilsonLoop.GaugeGroup.CoverCharacter
 public import CoreLean.WilsonLoop.GaugeGroup.ExpChartGenerates
 public import CoreLean.WilsonLoop.GaugeGroup.ExpChartIdentity
 public import CoreLean.WilsonLoop.GaugeGroup.ExpUnitary

@@ -1,6 +1,9 @@
 module
 
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Covering.Finite
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Covering.Kernel
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Covering.PathCover
+public import CoreLean.WilsonLoop.GaugeGroup.CoverCharacter
 public import CoreLean.WilsonLoop.GaugeGroup.ExpChartIdentity
 public import Mathlib.Analysis.Normed.Module.Connected
 
@@ -12,13 +15,18 @@ public import Mathlib.Analysis.Normed.Module.Connected
 * `CoreLean.GaugeGroup.stronglyLocallyContractibleSpace`: a compact gauge group has a basis
   of contractible neighbourhoods.
 * `CoreLean.GaugeGroup.finite_fundamentalGroup_of_isSimple`: Weyl's finiteness theorem
-  (open), the Lie-theoretic input to compactness of the cover in [FV] `sec:flux`.
+  for a simple Lie algebra, the input to compactness of the cover in [FV] `sec:flux`.
 
 ## Implementation notes
 
 By Core `lem:logarithm`(ii), translated exponentials map neighbourhoods of zero onto
 neighbourhoods of any group element. On a sufficiently small closed ball this continuous
 map is injective, hence a homeomorphism onto its image by compactness.
+
+The endpoint projection is therefore a covering. Its kernel is finitely generated and
+every real character of the kernel extends continuously to the path cover. Simplicity
+forces the extension to vanish, so the kernel is finite. Monodromy identifies the
+fundamental group with the opposite group of the kernel.
 -/
 
 @[expose] public section
@@ -65,6 +73,14 @@ Beyond an Introduction*, Chapter IV, on the fundamental group of a compact conne
 semisimple group. -/
 theorem finite_fundamentalGroup_of_isSimple [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     Finite (FundamentalGroup G.carrier 1) := by
-  sorry
+  have hp := PathCover.isCoveringMap_proj_of_stronglyLocallyContractibleSpace G.carrier
+  have : PathConnectedSpace G.carrier := pathConnectedSpace_iff_connectedSpace.mpr inferInstance
+  have hs := PathCover.surjective_proj G.carrier
+  have := hp.finite_ker_of_forall_hom_real_eq_one hs
+    (hsimple.hom_real_eq_one_of_isCoveringMap hp hs)
+  have := PathCover.simplyConnectedSpace hp
+  have e := (hp.isQuotientCoveringMap_ker hs).fundamentalGroupEquiv
+    (⟨1, map_one _⟩ : PathCover.proj G.carrier ⁻¹' {1})
+  exact Finite.of_equiv _ (MulOpposite.opEquiv.trans e.symm.toEquiv)
 
 end CoreLean.GaugeGroup
