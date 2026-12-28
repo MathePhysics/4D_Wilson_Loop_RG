@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.CubeAction
 public import CoreLean.WilsonLoop.Core.LieFormComplex
+public import CoreLean.WilsonLoop.Core.LocalisationGridRows
 public import CoreLean.WilsonLoop.Core.LocalisationNumbers
 public import CoreLean.WilsonLoop.Core.StepActionChange
 public import CoreLean.WilsonLoop.Core.StepMoveBprime
@@ -325,6 +326,10 @@ theorem exists_stepParamField [NeZero N] [ConnectedSpace G.carrier] (hG : G.LieI
   have _ := @StepLocalisationGrid.ofDomainSeq
   have _ := @LocalisationChart.vectorBlockSpacing_mul_norm_field_apply_le
   have _ := @LocalisationChart.field_eq_of_eqOn
+  -- on the old sequence the rows at the bonds `𝖻(𝒪)` are the source's `𝔟`, and the full bound
+  -- `eq:step-field-block` of `lem:step-field`(i) with its decay
+  have _ := @DomainSeq.isLevelRow_walkSeq_iff
+  have _ := @LocalisationChart.yNorm_increment_le
   -- upstream's `B'` of the step at a complex fluctuation is the move `stepMoveC`, and its value
   -- on the coordinates of the step (the proof of `lem:remainder-local`, "The fluctuation")
   have _ := @IsStepCoordinateSetting.cast_Bprime_eq_stepMoveC

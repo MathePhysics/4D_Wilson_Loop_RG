@@ -31,9 +31,11 @@ constraint field `𝔟 = a_n⁻¹B'` of a selection `E` of bonds of `T^{(n)}`
 
 * `LocalisationChart.differentiableAt_field`: the holomorphy in the parameters and the form
   (Core `lem:step-field`(i)).
+* `LocalisationChart.yNorm_increment_le`: the bound `eq:step-field-block` of Core
+  `lem:step-field`(i), with its decay `ω_M^{max(0, n - j - 1)}`.
 * `LocalisationChart.vectorBlockSpacing_mul_norm_increment_le`,
   `LocalisationChart.vectorBlockSpacing_sq_mul_norm_Dfw_increment_le`: the bounds of the field and
-  of its covariant differences in the units of the layers (Core `eq:step-field-block`), and
+  of its covariant differences in the units of the layers, without the decay, and
   `LocalisationChart.vectorBlockSpacing_mul_norm_field_apply_le` in the units of the step.
 * `LocalisationChart.field_eq_zero`, `LocalisationChart.field_eq_of_mem_component`,
   `LocalisationChart.field_eq_of_eqOn`: the support, the locality on the wall components and the
@@ -342,6 +344,18 @@ private theorem stepField (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε) :
     exact h.2.2.2 y
 
 include hradius in
+/-- **The bound `eq:step-field-block` of the field** (Core `lem:step-field`(i)): at a block
+point `y` of the scale `j`, `‖𝓗°‖_y ≤ ⅕ η ω_M^{max(0, n - j - 1)}` with
+`η = 20 C₁₉ c₁(½, δ₅) e^{112κ} √N ‖B'‖` (`‖𝔟‖_{∞,(-1)} ≤ √N ‖B'‖`) and
+`ω_M = exp(-(27/2) δ₅ M_w)`; the natural-number subtraction is the `max(0, ·)`. -/
+theorem yNorm_increment_le (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε) :
+    ∀ y, yNorm (Φ).U D.β ((D.solution D.cells s B).val - (D.solution D.cells s 0).val) y ≤
+      1 / 5 * (20 * D.C₁₉ * D.T.toContSeq.c1 (1 / 2) (D.θ / 2) * Real.exp (112 * κ) *
+        (Real.sqrt N * ‖B‖)) * Real.exp (-(27 / 2 * (D.θ / 2) * (D.T.L ^ D.T.mM : ℕ))) ^
+          (n - D.T.toDomSeq.sc y.1 - 1) :=
+  (D.stepField hradius hs hB).2
+
+include hradius in
 /-- **The field is holomorphic in the parameters and the form** (Core `lem:step-field`(i)). -/
 theorem differentiableAt_field (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε) :
     DifferentiableAt ℂ (fun p : W ↦ D.field p.1 p.2) (s, B) := by
@@ -362,7 +376,7 @@ private theorem yNorm_le (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε)
     (x : Site (SequenceAverages.N0 D.T)) :
     yNorm (Φ).U D.β ((D.solution D.cells s B).val - (D.solution D.cells s 0).val) (blkPt x) ≤
       CH * ‖B‖ := by
-  have hy := (D.stepField hradius hs hB).2 (blkPt x)
+  have hy := D.yNorm_increment_le hradius hs hB (blkPt x)
   have hω : Real.exp (-(27 / 2 * (D.θ / 2) * (D.T.L ^ D.T.mM : ℕ))) ^
       (n - D.T.toDomSeq.sc (blkPt x).1 - 1) ≤ 1 :=
     pow_le_one₀ (Real.exp_pos _).le (Real.exp_le_one_iff.2 (by
@@ -381,7 +395,8 @@ private theorem yNorm_le (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε)
 
 include hradius hbound in
 /-- **The field in the units of the layers** (Core `lem:step-field`(i), `eq:step-field-block`): at
-a site of the layer `j`, `a_j ‖𝓗°(x)‖ ≤ C_𝐇 ‖B'‖`. -/
+a site of the layer `j`, `a_j ‖𝓗°(x)‖ ≤ C_𝐇 ‖B'‖`, with the factor `ω_M^{max(0, n - j - 1)} ≤ 1` of
+`yNorm_increment_le` dropped. -/
 theorem vectorBlockSpacing_mul_norm_increment_le (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε)
     (x : Site (SequenceAverages.N0 D.T)) :
     vectorBlockSpacing D.T x *
@@ -392,7 +407,7 @@ theorem vectorBlockSpacing_mul_norm_increment_le (hs : ‖s‖ < Real.exp κ) (h
 include hradius hbound in
 /-- **The covariant differences of the field in the units of the layers** (Core
 `lem:step-field`(i), `eq:step-field-block`): at a site of the layer `j`,
-`a_j² ‖∇_𝐔 𝓗°(x)‖ ≤ C_𝐇 ‖B'‖`. -/
+`a_j² ‖∇_𝐔 𝓗°(x)‖ ≤ C_𝐇 ‖B'‖`, with the factor `ω_M^{max(0, n - j - 1)} ≤ 1` dropped. -/
 theorem vectorBlockSpacing_sq_mul_norm_Dfw_increment_le (hs : ‖s‖ < Real.exp κ)
     (hB : ‖B‖ < ε) (x : Site (SequenceAverages.N0 D.T)) :
     vectorBlockSpacing D.T x ^ 2 * ‖fun ι : Fin 4 × Fin 4 ↦ Dfw (PairConcrete.aC D.T) (Φ).U ι.1
