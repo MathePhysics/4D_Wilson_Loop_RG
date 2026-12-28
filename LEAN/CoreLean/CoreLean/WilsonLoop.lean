@@ -1425,8 +1425,11 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Add
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.BorderedInverse
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Bound
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CompCLM
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CompSeq
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.ConstrainedPseudoInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Curry
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
@@ -1474,6 +1477,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BilinTra
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedPseudoInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
@@ -1482,6 +1486,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormSqForm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpBlockSum
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
@@ -1492,6 +1497,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurDet
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SumNormSub
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricEigenspaces
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricExt
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.LocallyConvex.FiniteDimensional
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.ComplexificationLieAlgebra
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.DetSymmetric

@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjComp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
 
-@[expose] public section
-
 /-!
 # The Schur complement of a compression, and the determinant of a form completed on a range
 
@@ -83,11 +81,16 @@ form `⟪x, Δ_S x⟫` is the minimum of `⟪·, Δ ·⟫` over the coset `x + K
 coset-minimum determinant formula `LinearMap.IsPositive.det_eq_det_compress_mul_det_of_isLeast`
 (`SchurDeterminant.lean`).
 
+A Mathlib candidate, with `Analysis/InnerProductSpace/SchurDeterminant.lean`, for
+`Mathlib/Analysis/InnerProductSpace/Positive.lean`.
+
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:bare-polarisation` (Step 1),
   `S-eq:one-determinant`, `S-eq:feynman-determinant`.
 -/
+
+@[expose] public section
 
 open Function Module Submodule
 open scoped InnerProductSpace
@@ -153,6 +156,19 @@ theorem adjoint_subtype_comp_schurComplement (hu : IsUnit (A.compress K)) :
   change _ - A.compress K (Ring.inverse (A.compress K) _) = (0 : E →ₗ[𝕜] K) x
   rw [← mul_apply_eq_comp, Ring.mul_inverse_cancel _ hu, one_apply_eq_self, sub_self,
     LinearMap.zero_apply]
+
+/-- **The Schur complement of an invertible compression of an operator which vanishes on the
+orthogonal complement is `0`**: it vanishes on `K` (`schurComplement_comp_subtype`), and on `Kᗮ`
+both of its terms vanish.  For the Hessian `𝐇` at `U = 1`, which annihilates the gradients, and
+`K = (ran D)^⊥` it is the vanishing of `𝐇_S` there (Supplement `S-prop:bare-polarisation`). -/
+theorem schurComplement_eq_zero (hu : IsUnit (A.compress K)) (hA : ∀ y ∈ Kᗮ, A y = 0) :
+    A.schurComplement K = 0 := by
+  refine LinearMap.ext fun x ↦ ?_
+  obtain ⟨k, hk, y, hy, rfl⟩ := Submodule.mem_sup.1
+    (K.sup_orthogonal_of_hasOrthogonalProjection ▸ Submodule.mem_top (x := x))
+  rw [map_add, show A.schurComplement K k = 0 from
+    LinearMap.congr_fun (schurComplement_comp_subtype hu) ⟨k, hk⟩, schurComplement_apply, hA y hy]
+  simp
 
 /-- **The Schur complement of a compression which is not invertible** is the operator itself
 (`Ring.inverse` is `0` there). -/
