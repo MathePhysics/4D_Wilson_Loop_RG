@@ -206,6 +206,7 @@ public import CoreLean.WilsonLoop.Core.OperationIndex
 public import CoreLean.WilsonLoop.Core.OperationTestsOfFactor
 public import CoreLean.WilsonLoop.Core.OuterExpansion
 public import CoreLean.WilsonLoop.Core.PairData
+public import CoreLean.WilsonLoop.Core.ParameterFamilySource
 public import CoreLean.WilsonLoop.Core.ParameterFieldDecay
 public import CoreLean.WilsonLoop.Core.PieceClusters
 public import CoreLean.WilsonLoop.Core.PieceDomains

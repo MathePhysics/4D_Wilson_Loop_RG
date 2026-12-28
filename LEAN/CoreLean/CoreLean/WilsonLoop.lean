@@ -1799,6 +1799,7 @@ public import CoreLean.WilsonLoop.Core.ParameterFamilies
 public import CoreLean.WilsonLoop.Core.ParameterFamilyFields
 public import CoreLean.WilsonLoop.Core.ParameterFamilyFrames
 public import CoreLean.WilsonLoop.Core.ParameterFamilySecondEntry
+public import CoreLean.WilsonLoop.Core.ParameterFamilySource
 public import CoreLean.WilsonLoop.Core.ParameterFieldDecay
 public import CoreLean.WilsonLoop.Core.ParameterFieldOnCubes
 public import CoreLean.WilsonLoop.Core.ParameterLocalisation

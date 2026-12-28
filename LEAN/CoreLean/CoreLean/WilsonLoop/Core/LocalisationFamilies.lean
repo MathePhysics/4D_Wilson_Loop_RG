@@ -4,6 +4,7 @@ public import CoreLean.ParamFinalJ
 public import CoreLean.SecondEntry16
 public import CoreLean.WilsonLoop.Core.LocalisationWalkConstants
 public import CoreLean.WilsonLoop.Core.ParameterFamilySecondEntry
+public import CoreLean.WilsonLoop.Core.ParameterFamilySource
 
 /-!
 # The families of the localisation field
@@ -25,13 +26,14 @@ public import CoreLean.WilsonLoop.Core.ParameterFamilySecondEntry
   at every exponent `w` above it there are numbers of the field, and
   `exists_localisationWalkConstants_supplies` the same for a step. The expansions identify the
   operators at parameters one in the proof of Core `lem:remainder-local`.
-* `exists_localisationWalkConstants_suppliesFamiliesWith_isPairFunction`: the terms of these
-  families read the second entry of a quadruple, and not its forms.
+* `exists_localisationWalkConstants_suppliesFamiliesWith_readsCurrent`: the terms of these
+  families read the second entry of a quadruple, and not its forms, and those of `G̃` read a source
+  in divergence form through its current; `…_isPairFunction` is the first part alone.
 
 ## References
 
 * Core `def:parameter-operators`, `prop:parameter-field`, `lem:remainder-local`,
-  `lem:second-entry`(i).
+  `lem:second-entry`(i), `lem:local-units`(iii).
 * [WL] `sec:localisation-expansion`.
 -/
 
@@ -139,6 +141,15 @@ theorem suppliesFamiliesWith_true {W : LocalisationWalkConstants L} :
     W.SuppliesFamiliesWith hG (fun _ ↦ True) ↔ W.SuppliesFamilies hG := by
   simp only [SuppliesFamiliesWith, SuppliesFamilies, and_true]
 
+/-- Families with a further property have every weaker one. -/
+theorem SuppliesFamiliesWith.mono {W : LocalisationWalkConstants L}
+    {P Q : ∀ {T : SeqDom} {m n : ℕ} {κ : ℝ}, ParameterFamilies T hG m n κ → Prop}
+    (hf : W.SuppliesFamiliesWith hG P)
+    (hPQ : ∀ {T : SeqDom} {m n : ℕ} {κ : ℝ} (E : ParameterFamilies T hG m n κ), P E → Q E) :
+    W.SuppliesFamiliesWith hG Q :=
+  fun h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉ h₁₀ h₁₁ ↦
+    (hf h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉ h₁₀ h₁₁).imp fun E ↦ And.imp_right (hPQ E)
+
 /-- Families with a further property are families. -/
 theorem SuppliesFamiliesWith.suppliesFamilies {W : LocalisationWalkConstants L}
     {P : ∀ {T : SeqDom} {m n : ℕ} {κ : ℝ}, ParameterFamilies T hG m n κ → Prop}
@@ -199,13 +210,14 @@ end LocalisationWalkConstants
 `def:parameter-operators`, `prop:parameter-field`).  The block size `M_w = L^w` of the walks is any
 one above a cutoff which depends on `L` and `G` only, and the numbers depend on `w`; all are chosen
 before the sequence, its block size, and the parameter `κ`.  The terms of the families read the
-second entry of a quadruple only (Core `lem:second-entry`(i)). -/
-theorem exists_localisationWalkConstants_suppliesFamiliesWith_isPairFunction
+second entry of a quadruple only (Core `lem:second-entry`(i)), and those of `G̃` read a source in
+divergence form through its current only (Core `prop:parameter-field`(i)). -/
+theorem exists_localisationWalkConstants_suppliesFamiliesWith_readsCurrent
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput) (R₀ : SeqDom)
     (hL : 28 ≤ R₀.L) :
     ∃ w₀ : ℕ, ∀ w, w₀ ≤ w →
     ∃ W : LocalisationWalkConstants R₀.L, W.w = w ∧
-      W.SuppliesFamiliesWith hG ParameterFamilies.IsPairFunction := by
+      W.SuppliesFamiliesWith hG fun E ↦ E.IsPairFunction ∧ E.ReadsCurrent := by
   obtain ⟨P, -⟩ := retained_propagator_corollary_at_reference R₀ G G.isClosed_mats hG
     G.isConnected_carrier zero_lt_one
   have hRW : 2 ≤ 200 * R₀.L := by omega
@@ -250,7 +262,7 @@ theorem exists_localisationWalkConstants_suppliesFamiliesWith_isPairFunction
     hest.summable hsmall
   obtain ⟨-, -, -, -, -, hexpH, hidH⟩ := hH
   obtain ⟨-, -, -, -, -, -, hexp₀⟩ := h₀
-  obtain ⟨hfam, -, -, -, -, hexpT, hidT⟩ := hT
+  obtain ⟨hfam, -, -, hrad, hfac, hexpT, hidT⟩ := hT
   let E : ParameterFamilies T hG m n κ := {
     hM, hR, hD, RW := 200 * R₀.L, RX := 50 * R₀.L, β := 1/2, B, δ, θ := δ/4
     ccube := cc, cE, γ, a₃ := a₃ κ, a₅ := a₅ κ, c₁₂ := c, C₁₉ := C
@@ -262,10 +274,24 @@ theorem exists_localisationWalkConstants_suppliesFamiliesWith_isPairFunction
     hC, hr := hest.field }
   refine ⟨E, ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, fun Φ hadm hU hskew hψ ↦ ?_⟩,
     ⟨by omega, seProper_tKH hD hme heM G hG hRW hRXW γb _,
-      seProper_tKH0 hD hme heM G hG hRW hRXW γb _, seProper_tKGt hD hme heM G hG hRW hRXW γb _⟩⟩
+      seProper_tKH0 hD hme heM G hG hRW hRXW γb _, seProper_tKGt hD hme heM G hG hRW hRXW γb _⟩,
+    ⟨by omega, fun i ↦ (hrad i).2, hfac⟩⟩
   have hg := And.intro hadm (And.intro hU (And.intro hskew hψ))
   obtain ⟨Inv, -, -, hi, hi'⟩ := hexp₀ _ hg
   exact ⟨hexpH _ hg, hidH _ hg, ⟨Inv, hi, hi'⟩, hexpT _ hg, hidT _ hg⟩
+
+/-- **The families and numbers of the operators with parameters on a sequence of domains** (Core
+`def:parameter-operators`, `prop:parameter-field`), whose terms read the second entry of a quadruple
+only (Core `lem:second-entry`(i)). -/
+theorem exists_localisationWalkConstants_suppliesFamiliesWith_isPairFunction
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput) (R₀ : SeqDom)
+    (hL : 28 ≤ R₀.L) :
+    ∃ w₀ : ℕ, ∀ w, w₀ ≤ w →
+    ∃ W : LocalisationWalkConstants R₀.L, W.w = w ∧
+      W.SuppliesFamiliesWith hG ParameterFamilies.IsPairFunction :=
+  (exists_localisationWalkConstants_suppliesFamiliesWith_readsCurrent hG R₀ hL).imp
+    fun _ h w hw ↦ (h w hw).imp fun _ hW ↦
+      ⟨hW.1, LocalisationWalkConstants.SuppliesFamiliesWith.mono hW.2 fun _ ↦ And.left⟩
 
 /-- **The families and numbers of the operators with parameters on a sequence of domains** (Core
 `def:parameter-operators`, `prop:parameter-field`), without the statement on the second entry. -/

@@ -642,6 +642,9 @@ theorem componentAttachments : True := by
   have _ := @Label.cutPairEntry_apply_eq_Ad
   have _ := @Label.AreSmallOld.pairSource_cutEntry_apply
   have _ := @Label.AreSmallOld.IsSourceFrame.cubeForce_pairSource_self
+  -- The terms of G̃ read a source through its current, prop:parameter-field(i), (viii).
+  have _ := @Label.exists_chainFamilies_readsCurrent
+  have _ := @ParameterFamilies.ReadsCurrent.yNorm_force_le
   trivial
 
 end CoreLean.WilsonLoop

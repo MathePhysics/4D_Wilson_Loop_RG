@@ -21,7 +21,8 @@ with one choice of the frames, is `Label.AreSmallOld.exists_isBodyDefined_areBod
 ## Main statements
 
 * `Label.exists_chainFamilies`: the families of the three sequences of the chain exist, for block
-  sizes as in the Core.
+  sizes as in the Core.  By `Label.exists_chainFamilies_readsCurrent` those of the label can be
+  taken so that the source term of the third field reads the current of a source only.
 * `Label.AreSmallOld.exists_areBodyFrames`: the pairs of the second and the third field have frames.
 * `DomainSeq.isCubeFieldDefined_one`, `DomainSeq.isSmallCubeData_zero`,
   `DomainSeq.isSmallCubeSource_zero`: the conditions on one field hold at the trivial pair and the
@@ -253,9 +254,10 @@ treated has families for the new sequence, the outer part of the cut sequence an
 these numbers, and with any size `γ > 0` of the second entries such that `γ ≤ γ₀` and
 `γe^{112κ} ≤ c₁₂`, the condition of the lemmas on the fields near the boundary of their domains
 (`lem:boundary-field-first`).  Their terms read the second entries of the pairs only
-(`lem:second-entry`(i)). -/
-theorem exists_chainFamilies [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ} (hodd : Odd L)
-    (hL₀ : 28 ≤ L) :
+(`lem:second-entry`(i)), and the terms for the sources, which only the third field has, read a
+source in divergence form through its current only (`prop:parameter-field`(i)). -/
+theorem exists_chainFamilies_readsCurrent [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
+    (hodd : Odd L) (hL₀ : 28 ≤ L) :
     ∃ w₀ : ℕ, ∀ w, w₀ ≤ w → ∃ W : LocalisationWalkConstants L, W.w = w ∧
       ∀ {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
         {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
@@ -263,8 +265,9 @@ theorem exists_chainFamilies [ConnectedSpace G.carrier] (hG : G.LieInput) {L : �
         (W.data 0).IsBlockSize 1 (L ^ 𝔟.eMc) →
         (W.data 𝔟.eMc).IsBlockSize κ (L ^ C.eM) →
         ∀ {γ : ℝ}, 0 < γ → γ ≤ W.γ₀ → γ * Real.exp (112 * κ) ≤ W.c₁₂ →
-        ∃ E : ChainFamilies h𝒳 hL 𝔟 κ, E.IsSupplied W γ ∧ E.IsPairFunction := by
-  obtain ⟨w₀, h⟩ := exists_localisationWalkConstants_suppliesFamiliesWith_isPairFunction hG
+        ∃ E : ChainFamilies h𝒳 hL 𝔟 κ, E.IsSupplied W γ ∧ E.IsPairFunction ∧
+          E.label.ReadsCurrent := by
+  obtain ⟨w₀, h⟩ := exists_localisationWalkConstants_suppliesFamiliesWith_readsCurrent hG
     (.torus L hodd (by omega)) hL₀
   refine ⟨w₀, fun w hw ↦ ?_⟩
   obtain ⟨W, rfl, hW⟩ := h w hw
@@ -280,7 +283,27 @@ theorem exists_chainFamilies [ConnectedSpace G.carrier] (hG : G.LieInput) {L : �
     hMc 𝔟.eMc_le_eM hκ hM hmn hγ hγ₀ hγκ
   obtain ⟨E₁, hE₁, hS₁⟩ := LocalisationWalkConstants.SuppliesFamiliesWith.exists_reblock hW
     ℓ.toDomainSeq hCL hwe (ℓ.Ω_of_lt (n + 1) n.lt_succ_self) hκ hM le_rfl hκ hM hmn hγ hγ₀ hγκ
-  exact ⟨⟨W.w, hwc, E₃, E₂, E₁⟩, ⟨rfl, hE₃, hE₂, hE₁⟩, hS₃, hS₂, hS₁⟩
+  exact ⟨⟨W.w, hwc, E₃, E₂, E₁⟩, ⟨rfl, hE₃, hE₂, hE₁⟩, ⟨hS₃.1, hS₂.1, hS₁.1⟩, hS₁.2⟩
+
+/-- **The families of the three sequences of the chain exist** (Core `def:chain-fields`,
+`def:parameter-operators`(i), `prop:parameter-field`): `Label.exists_chainFamilies_readsCurrent`
+without the statement on the sources. -/
+theorem exists_chainFamilies [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ} (hodd : Odd L)
+    (hL₀ : 28 ≤ L) :
+    ∃ w₀ : ℕ, ∀ w, w₀ ≤ w → ∃ W : LocalisationWalkConstants L, W.w = w ∧
+      ∀ {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
+        {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
+        (𝔟 : BoundaryParams C G) {κ : ℝ}, C.L = L → 1 ≤ κ →
+        (W.data 0).IsBlockSize 1 (L ^ 𝔟.eMc) →
+        (W.data 𝔟.eMc).IsBlockSize κ (L ^ C.eM) →
+        ∀ {γ : ℝ}, 0 < γ → γ ≤ W.γ₀ → γ * Real.exp (112 * κ) ≤ W.c₁₂ →
+        ∃ E : ChainFamilies h𝒳 hL 𝔟 κ, E.IsSupplied W γ ∧ E.IsPairFunction := by
+  obtain ⟨w₀, h⟩ := exists_chainFamilies_readsCurrent hG hodd hL₀
+  refine ⟨w₀, fun w hw ↦ ?_⟩
+  obtain ⟨W, hW, H⟩ := h w hw
+  refine ⟨W, hW, fun {_ _ _ _ _} h𝒳 hL 𝔟 {_} hCL hκ hMc hM {_} hγ hγ₀ hγκ ↦ ?_⟩
+  obtain ⟨E, hE, hS, -⟩ := H h𝒳 hL 𝔟 hCL hκ hMc hM hγ hγ₀ hγκ
+  exact ⟨E, hE, hS⟩
 
 namespace AreSmallOld
 

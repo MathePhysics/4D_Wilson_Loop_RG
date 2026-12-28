@@ -284,13 +284,17 @@ theorem field_eq_of_eqOn_zSigma
     E.field Yc σ s Φ 𝔟 = E.field Yc σ s Φ 𝔟' := by
   rw [field, field, solution_eq_of_eqOn_zSigma h]
 
-private theorem IsDefinedAt.walk_subset (h : E.IsDefinedAt Yc σ s Φ) (i : E.IT)
+/-- The walks whose terms enter the operators with parameters run in `Y(σ)` (Core
+`lem:walk-expansion-parameters`(ii)). -/
+theorem IsDefinedAt.walk_subset (h : E.IsDefinedAt Yc σ s Φ) (i : E.IT)
     (hi : walkParam m n Yc (extendParam σ fun c ↦ s c) (E.ωT i) ≠ 0) :
     (E.ωT i).X ⊆ YSigma (S := T) m n Yc σ :=
   X_sub_YSigma_of_ne E.le_top (piSide_pos m n) (pf_params (m := m) (n := n) (Yc := Yc)
     (t := fun c : σ ↦ s c) fun c ↦ h.norm_lt c c.prop).2 _ hi
 
-private theorem IsDefinedAt.green_apply (h : E.IsDefinedAt Yc σ s Φ)
+/-- The operator `G̃(s)` is the sum of the terms of its family (Core `def:parameter-operators`(ii),
+`prop:parameter-field`(ii)). -/
+theorem IsDefinedAt.green_apply (h : E.IsDefinedAt Yc σ s Φ)
     (g : retainedTripleFineSpace hG (ZSigma E.hD m n Yc σ)) :
     ((E.operators Yc σ s Φ).green g).val =
       opParam m n Yc E.ωT E.KT (extendParam σ fun c ↦ s c) Φ (0, 0, g.val) := by
