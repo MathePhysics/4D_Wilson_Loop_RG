@@ -494,8 +494,8 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] [ConnectedSp
   have _ := @PreGroupingTerm.isValid_iff.{0}
   have _ := @PreGroupingTerm.dataEquiv.{0}
   have _ := @PreGroupingTerm.hasSum_base_of_summable_norm.{0, 0}
-  have _ := @PreGroupingTerm.hasSum_linkData
-  have _ := @PreGroupingTerm.hasSum_vacuumData
+  have _ := @CubeGrid.IsVacuumBounded.hasSum_linkData
+  have _ := @CubeGrid.IsVacuumBounded.hasSum_vacuumData
   have _ := @DressedLoopForm.IsDressed.hasSum_oldData.{0}
   -- The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss
   -- for the reference gas of the step `n + 1` (as `IsDressed.kp_referenceGas` gives it at the step

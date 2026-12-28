@@ -9,8 +9,8 @@ public import Mathlib.Tactic.Ring
 `Σ_{t ⊆ s} (-1)^{#t}` vanishes for a nonempty `s` (`Finset.sum_powerset_neg_one_pow_card`), so
 removing the empty set and the singletons gives
 `Σ_{t ⊆ s, #t ≥ 2} (-1)^{#t} = #s - 1` for `#s ≥ 2`, and `0` otherwise
-(`Finset.sum_powerset_filter_two_le_neg_one_pow`).  This is the inclusion–exclusion of one
-cluster in the expansion of a soft interaction of polymers (Balaban Core
+(`Finset.sum_powerset_filter_two_le_neg_one_pow_card`).  This is the inclusion–exclusion of
+one cluster in the expansion of a soft interaction of polymers (Balaban Core
 `Continuum Limit Drafts/BALABAN_CORE.tex`, the proof of `lem:marked-expansion`; [WL]
 `eq:vacuum-occurrences`): a cluster incompatible with `s(𝒞)` polymers enters with the weight
 `s(𝒞) - 1`.
@@ -19,7 +19,7 @@ A Mathlib candidate, next to `Finset.sum_powerset_neg_one_pow_card`.
 
 ## Main statements
 
-* `Finset.sum_powerset_filter_two_le_neg_one_pow`.
+* `Finset.sum_powerset_filter_two_le_neg_one_pow_card`.
 -/
 
 @[expose] public section
@@ -28,7 +28,8 @@ namespace Finset
 
 /-- **The alternating sum over the subsets with at least two elements**:
 `Σ_{t ⊆ s, #t ≥ 2} (-1)^{#t} = #s - 1` if `#s ≥ 2`, and `0` otherwise. -/
-theorem sum_powerset_filter_two_le_neg_one_pow {α R : Type*} [CommRing R] (s : Finset α) :
+theorem sum_powerset_filter_two_le_neg_one_pow_card {α R : Type*} [CommRing R]
+    (s : Finset α) :
     ∑ t ∈ s.powerset with 2 ≤ #t, (-1 : R) ^ #t = if 2 ≤ #s then (#s : R) - 1 else 0 := by
   classical
   have hs := sum_filter_add_sum_filter_not s.powerset (fun t ↦ 2 ≤ #t) fun t ↦ (-1 : ℤ) ^ #t

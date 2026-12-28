@@ -38,9 +38,10 @@ bases of the contribution times the sums of the three expansions
   and its carriers are a choice.
 * `PreGroupingTerm.hasSum_base_of_summable_norm`: **the sum over the terms as a sum over the
   bases**.
-* `PreGroupingTerm.hasSum_linkData`, `PreGroupingTerm.hasSum_vacuumData`: the link and vacuum
-  expansions of the vacuum gas (`eq:link-expansion`, `eq:vacuum-occurrences`) over the valid data,
-  the hypotheses `hlink`, `hvac` of the former with `IsVac` the clusters of the vacuum polymers.
+* `CubeGrid.IsVacuumBounded.hasSum_linkData`, `CubeGrid.IsVacuumBounded.hasSum_vacuumData`: the
+  link and vacuum expansions of the vacuum gas (`eq:link-expansion`, `eq:vacuum-occurrences`) over
+  the valid data, the hypotheses `hlink`, `hvac` of the former with `IsVac` the clusters of the
+  vacuum polymers.
 * `DressedLoopForm.IsDressed.hasSum_oldData`: the old occurrences of the reference gas
   (`eq:old-occurrences`) over the valid data, the hypothesis `hold` with `IsOld` its clusters.
 
@@ -202,7 +203,6 @@ theorem isValid_iff :
           two_le_incCount_iff.1 (hvd o.2 (mem_image_of_mem _ ho)).1
         injOn_vacuum := (mem_choiceGraphs.1 hO).2.2 }
 
-
 /-! ### The valid terms as bases with data and carriers -/
 
 variable (Inc R IsOld IsVac) in
@@ -214,24 +214,28 @@ abbrev Base : Type _ :=
 variable (γ hk hk') in
 /-- **The data of a term on a base**: its occurrence vertices, its links `(T, 𝒞)` and its vacuum
 occurrences, without their carriers. -/
-abbrev Data : Type _ :=
-  Finset (Multiset (TermGroup C γ hk) × ℕ) ×
-    (Finset (Finset (Finset (C.pi (k + 1) hk').Idx) × Multiset (Finset (C.pi (k + 1) hk').Idx)) ×
-      Finset (Multiset (Finset (C.pi (k + 1) hk').Idx)))
+@[ext]
+structure Data where
+  /-- The occurrence vertices `(Γ, n)` of the old occurrences. -/
+  occurrences : Finset (Multiset (TermGroup C γ hk) × ℕ)
+  /-- The links `(T, 𝒞)`, without their carriers. -/
+  links : Finset (Finset (Finset (C.pi (k + 1) hk').Idx) × Multiset (Finset (C.pi (k + 1) hk').Idx))
+  /-- The vacuum occurrences `𝒞`, without their carriers. -/
+  vacuum : Finset (Multiset (Finset (C.pi (k + 1) hk').Idx))
 
 variable (Inc IsOld IsVac) in
 /-- **The data valid for a base**: occurrence vertices, links and vacuum occurrences valid for
 it. -/
 def IsData (b : PreGroupingTerm γ hk hk') (x : Data γ hk hk') : Prop :=
-  IsOldData Inc IsOld b.members x.1 ∧
-    (∀ l ∈ x.2.1, IsLinkData IsVac b.polymers l) ∧ ∀ 𝒞 ∈ x.2.2, IsVacuumData IsVac b.polymers 𝒞
+  IsOldData Inc IsOld b.members x.occurrences ∧ (∀ l ∈ x.links, IsLinkData IsVac b.polymers l) ∧
+    ∀ 𝒞 ∈ x.vacuum, IsVacuumData IsVac b.polymers 𝒞
 
 /-- **The choices of the carriers** of the links and the vacuum occurrences of data on a base. -/
 def carrierChoices (b : PreGroupingTerm γ hk hk') (x : Data γ hk hk') :
     Finset (Finset (Finset (C.pi (k + 1) hk').Idx ×
         (Finset (Finset (C.pi (k + 1) hk').Idx) × Multiset (Finset (C.pi (k + 1) hk').Idx))) ×
       Finset (Finset (C.pi (k + 1) hk').Idx × Multiset (Finset (C.pi (k + 1) hk').Idx))) :=
-  x.2.1.choiceGraphs Prod.fst ×ˢ x.2.2.choiceGraphs b.vacuumCarriers
+  x.links.choiceGraphs Prod.fst ×ˢ x.vacuum.choiceGraphs b.vacuumCarriers
 
 /-- **The term of a base with occurrence vertices `V` and carried links and vacuum occurrences.** -/
 def assemble (b : PreGroupingTerm γ hk hk') (V : Finset (Multiset (TermGroup C γ hk) × ℕ))
@@ -241,14 +245,16 @@ def assemble (b : PreGroupingTerm γ hk hk') (V : Finset (Multiset (TermGroup C 
     PreGroupingTerm γ hk hk' :=
   ({ b with occurrences := V } : PreGroupingTerm γ hk hk').withCarriers c.1 c.2
 
+/-- **A valid base with valid data and a choice of the carriers assembles to a valid term**
+(`isValid_iff`). -/
 theorem isValid_assemble {b : PreGroupingTerm γ hk hk'}
     (hb : b.IsValid Inc R IsOld IsVac ∧ b.base = b)
     {x : Data γ hk hk'} (hx : IsData Inc IsOld IsVac b x) {c} (hc : c ∈ carrierChoices b x) :
-    (assemble b x.1 c).IsValid Inc R IsOld IsVac := by
+    (assemble b x.occurrences c).IsValid Inc R IsOld IsVac := by
   obtain ⟨hL, hO⟩ := mem_product.1 hc
-  have hls : (assemble b x.1 c).linkSet = x.2.1 := (mem_choiceGraphs.1 hL).1
-  have hvs : (assemble b x.1 c).vacuumSet = x.2.2 := (mem_choiceGraphs.1 hO).1
-  have hbase : (assemble b x.1 c).base = b := hb.2
+  have hls : (assemble b x.occurrences c).linkSet = x.links := (mem_choiceGraphs.1 hL).1
+  have hvs : (assemble b x.occurrences c).vacuumSet = x.vacuum := (mem_choiceGraphs.1 hO).1
+  have hbase : (assemble b x.occurrences c).base = b := hb.2
   refine isValid_iff.2 ⟨hbase ▸ hb.1, hx.1, hls ▸ hx.2.1, hls ▸ hL, hvs ▸ hx.2.2, hvs ▸ hO⟩
 
 variable (Inc R IsOld IsVac) in
@@ -261,20 +267,21 @@ def dataEquiv :
         carrierChoices p.1.1 p.2.1 where
   toFun t :=
     have h := isValid_iff.1 t.2
-    ⟨⟨⟨t.1.base, h.1, base_base _⟩, ⟨(t.1.occurrences, t.1.linkSet, t.1.vacuumSet),
+    ⟨⟨⟨t.1.base, h.1, base_base _⟩, ⟨⟨t.1.occurrences, t.1.linkSet, t.1.vacuumSet⟩,
       h.2.1, h.2.2.1, h.2.2.2.2.1⟩⟩, ⟨(t.1.links, t.1.vacuum),
       mem_product.2 ⟨h.2.2.2.1, h.2.2.2.2.2⟩⟩⟩
-  invFun p := ⟨assemble p.1.1.1 p.1.2.1.1 p.2.1, isValid_assemble p.1.1.2 p.1.2.2 p.2.2⟩
+  invFun p :=
+    ⟨assemble p.1.1.1 p.1.2.1.occurrences p.2.1, isValid_assemble p.1.1.2 p.1.2.2 p.2.2⟩
   left_inv t := rfl
   right_inv p := by
     obtain ⟨⟨⟨b, hb⟩, ⟨x, hx⟩⟩, ⟨c, hc⟩⟩ := p
     obtain ⟨hL, hO⟩ := mem_product.1 hc
     refine Sigma.subtype_ext (Sigma.subtype_ext (Subtype.ext hb.2) ?_) rfl
-    exact Prod.ext rfl (Prod.ext (mem_choiceGraphs.1 hL).1 (mem_choiceGraphs.1 hO).1)
+    exact Data.ext rfl (mem_choiceGraphs.1 hL).1 (mem_choiceGraphs.1 hO).1
 
 @[simp] theorem dataEquiv_symm_apply_coe (p) :
     ((dataEquiv Inc R IsOld IsVac).symm p : PreGroupingTerm γ hk hk') =
-      assemble p.1.1.1 p.1.2.1.1 p.2.1 :=
+      assemble p.1.1.1 p.1.2.1.occurrences p.2.1 :=
   rfl
 
 /-! ### The sum over the terms as a sum over the bases -/
@@ -290,11 +297,13 @@ occurrences (`sum_termFactor_withCarriers_eq`). -/
 theorem sum_carrierChoices_termFactor {b : PreGroupingTerm γ hk hk'}
     (hb : b.IsValid Inc R IsOld IsVac ∧ b.base = b) {x : Data γ hk hk'}
     (hx : IsData Inc IsOld IsVac b x) :
-    ∑ c ∈ carrierChoices b x, TermConstituent.termFactor u v φ (assemble b x.1 c).toConstituents =
-      (∏ o ∈ x.1, (-φ o.1) ^ o.2 / o.2.factorial) *
-        ((∏ l ∈ x.2.1, u l) * ∏ 𝒞 ∈ x.2.2, v (incCount Cubes.ClusterNotSim b.polymers 𝒞) 𝒞) := by
+    ∑ c ∈ carrierChoices b x,
+        TermConstituent.termFactor u v φ (assemble b x.occurrences c).toConstituents =
+      (∏ o ∈ x.occurrences, (-φ o.1) ^ o.2 / o.2.factorial) *
+        ((∏ l ∈ x.links, u l) *
+          ∏ 𝒞 ∈ x.vacuum, v (incCount Cubes.ClusterNotSim b.polymers 𝒞) 𝒞) := by
   rw [carrierChoices, sum_product]
-  exact sum_termFactor_withCarriers_eq (t := { b with occurrences := x.1 }) u v φ
+  exact sum_termFactor_withCarriers_eq (t := { b with occurrences := x.occurrences }) u v φ
     (fun L hL O hO ↦ isValid_assemble hb hx (c := (L, O)) (mem_product.2 ⟨hL, hO⟩))
     (fun l hl ↦ (hx.2.1 l hl).nonempty) fun 𝒞 h𝒞 ↦ (hx.2.2 𝒞 h𝒞).vacuumCarriers_nonempty
 
@@ -329,13 +338,13 @@ theorem hasSum_base_of_summable_norm (h : PreGroupingTerm γ hk hk' → K)
     TermConstituent.termFactor u v φ t.1.toConstituents * h t.1.base with hf
   -- the contribution of the data on a base, summed over the carriers
   set F : (Σ b : Base Inc R IsOld IsVac, {x : Data γ hk hk' // IsData Inc IsOld IsVac b.1 x}) →
-      K := fun p ↦ (∏ o ∈ p.2.1.1, (-φ o.1) ^ o.2 / o.2.factorial) *
-        ((∏ l ∈ p.2.1.2.1, u l) *
-          ∏ 𝒞 ∈ p.2.1.2.2, v (incCount Cubes.ClusterNotSim p.1.1.polymers 𝒞) 𝒞) * h p.1.1
+      K := fun p ↦ (∏ o ∈ p.2.1.occurrences, (-φ o.1) ^ o.2 / o.2.factorial) *
+        ((∏ l ∈ p.2.1.links, u l) *
+          ∏ 𝒞 ∈ p.2.1.vacuum, v (incCount Cubes.ClusterNotSim p.1.1.polymers 𝒞) 𝒞) * h p.1.1
     with hF
   have hfib : ∀ p, HasSum (fun c ↦ f (e.symm ⟨p, c⟩)) (F p) := fun p ↦ by
     have hc := (carrierChoices p.1.1 p.2.1).hasSum fun c ↦
-      TermConstituent.termFactor u v φ (assemble p.1.1 p.2.1.1 c).toConstituents * h p.1.1
+      TermConstituent.termFactor u v φ (assemble p.1.1 p.2.1.occurrences c).toConstituents * h p.1.1
     rw [← sum_mul, sum_carrierChoices_termFactor u v φ p.1.2 p.2.2] at hc
     convert hc using 1
     funext c
@@ -360,15 +369,10 @@ theorem hasSum_base_of_summable_norm (h : PreGroupingTerm γ hk hk' → K)
             Multiset (Finset (C.pi (k + 1) hk').Idx)) // ∀ l ∈ 𝓛, IsLinkData IsVac b.1.polymers l} ×
           {𝒪 : Finset (Multiset (Finset (C.pi (k + 1) hk').Idx)) //
             ∀ 𝒞 ∈ 𝒪, IsVacuumData IsVac b.1.polymers 𝒞}) :=
-    (Equiv.subtypeProdEquivProd (p := fun V ↦ IsOldData Inc IsOld b.1.members V)
-      (q := fun y : Finset (Finset (Finset (C.pi (k + 1) hk').Idx) ×
-          Multiset (Finset (C.pi (k + 1) hk').Idx)) ×
-            Finset (Multiset (Finset (C.pi (k + 1) hk').Idx)) ↦
-        (∀ l ∈ y.1, IsLinkData IsVac b.1.polymers l) ∧
-          ∀ 𝒞 ∈ y.2, IsVacuumData IsVac b.1.polymers 𝒞)).trans
-      (Equiv.prodCongr (Equiv.refl _)
-        (Equiv.subtypeProdEquivProd (p := fun 𝓛 ↦ ∀ l ∈ 𝓛, IsLinkData IsVac b.1.polymers l)
-          (q := fun 𝒪 ↦ ∀ 𝒞 ∈ 𝒪, IsVacuumData IsVac b.1.polymers 𝒞)))
+    { toFun x := (⟨x.1.occurrences, x.2.1⟩, ⟨x.1.links, x.2.2.1⟩, ⟨x.1.vacuum, x.2.2.2⟩)
+      invFun z := ⟨⟨z.1.1, z.2.1.1, z.2.2.1⟩, z.1.2, z.2.1.2, z.2.2.2⟩
+      left_inv _ := rfl
+      right_inv _ := rfl }
   set g : {V // IsOldData Inc IsOld b.1.members V} ×
       ({𝓛 : Finset (Finset (Finset (C.pi (k + 1) hk').Idx) ×
           Multiset (Finset (C.pi (k + 1) hk').Idx)) // ∀ l ∈ 𝓛, IsLinkData IsVac b.1.polymers l} ×
@@ -395,22 +399,26 @@ theorem hasSum_base_of_summable_norm (h : PreGroupingTerm γ hk hk' → K)
   simp only [hFg]
   exact ((e'.hasSum_iff (f := g)).2 htri).mul_right _
 
+end PreGroupingTerm
+
+end Step
+
 /-! ### The link and vacuum expansions of the vacuum gas over the valid data -/
 
-section VacuumGas
+namespace CubeGrid.IsVacuumBounded
 
-open _root_.CoreLean.PolymerGrid
+open _root_.CoreLean.PolymerGrid PreGroupingTerm
 
-variable {P : Finset (Finset (C.pi (k + 1) hk').Idx)} {H : P → ℂ} {κ' : ℝ}
-  (hH : (C.pi (k + 1) hk').IsVacuumBounded κ' H) (hP : ∀ Z ∈ P, Cubes.IsConn Z)
-  (hκ : kappaVac ≤ κ')
+variable {C : CubeSystem} {k : ℕ} {hk' : k + 1 ≤ C.k} {P : Finset (Finset (C.pi (k + 1) hk').Idx)}
+  {H : P → ℂ} {κ' : ℝ} (hH : (C.pi (k + 1) hk').IsVacuumBounded κ' H)
+  (hP : ∀ Z ∈ P, Cubes.IsConn Z) (hκ : kappaVac ≤ κ')
 include hH hP hκ
 
 /-- **[WL] `eq:link-expansion` over the valid links**: for vacuum-bounded activities `H` and `H₀`
 of the vacuum polymers `P` (rates `κ, κ₀ ≥ κ_vac`), the products of the link factors over the
 finite sets of links of `𝔐` whose clusters are clusters of `P` sum to
 `Π_M e^{-Ψ(M)} Q(𝔐) / (Π_M e^{-Ψ_∘(M)} Q_∘(𝔐))`: the hypothesis `hlink` of
-`hasSum_base_of_summable_norm`. -/
+`PreGroupingTerm.hasSum_base_of_summable_norm`. -/
 theorem hasSum_linkData {H₀ : P → ℂ} {κ₀ : ℝ} (hH₀ : (C.pi (k + 1) hk').IsVacuumBounded κ₀ H₀)
     (hκ₀ : kappaVac ≤ κ₀) (𝔐 : Finset (Finset (C.pi (k + 1) hk').Idx)) :
     HasSum (fun 𝓛 : {𝓛 : Finset (Finset (Finset (C.pi (k + 1) hk').Idx) ×
@@ -434,7 +442,7 @@ theorem hasSum_linkData {H₀ : P → ℂ} {κ₀ : ℝ} (hH₀ : (C.pi (k + 1) 
 activities `H` of the vacuum polymers `P` (rate `κ ≥ κ_vac`), the products of the factors
 `v_𝒞 = exp((s(𝒞) - 1) φ(𝒞)) - 1` over the finite sets of clusters of `P` incompatible with
 `s(𝒞) ≥ 2` members of `𝔐` sum to `Q(𝔐)`: the hypothesis `hvac` of
-`hasSum_base_of_summable_norm`. -/
+`PreGroupingTerm.hasSum_base_of_summable_norm`. -/
 theorem hasSum_vacuumData (𝔐 : Finset (Finset (C.pi (k + 1) hk').Idx)) :
     HasSum (fun 𝒪 : {𝒪 : Finset (Multiset (Finset (C.pi (k + 1) hk').Idx)) //
           ∀ 𝒞 ∈ 𝒪, IsVacuumData (Cubes.IsCluster P) 𝔐 𝒞} ↦
@@ -446,11 +454,7 @@ theorem hasSum_vacuumData (𝔐 : Finset (Finset (C.pi (k + 1) hk').Idx)) :
       (Cubes.clusterWeight_eq_zero_of_not_isCluster H h𝒞) _).2
     (hH.hasSum_vacuumOccurrences hP hκ 𝔐)
 
-end VacuumGas
-
-end PreGroupingTerm
-
-end Step
+end CubeGrid.IsVacuumBounded
 
 /-! ### The old occurrences of the reference gas over the valid data -/
 

@@ -284,7 +284,7 @@ theorem sum_mul_incSum_eq_tsum (hφ : ∀ M ∈ 𝔐, Summable fun 𝒞 ↦ ‖{
   classical
   simp only [Set.indicator_apply, Set.mem_ofPred_eq]
   rw [_root_.CoreLean.PolymerGrid.sum_powerset_ite 𝔐 (inc 𝒞) (inst := inferInstance) (φ 𝒞),
-    sum_powerset_filter_two_le_neg_one_pow, ite_mul, zero_mul]
+    sum_powerset_filter_two_le_neg_one_pow_card, ite_mul, zero_mul]
   simp only [incCount_eq_card]
 
 /-- **The expansion of the flat soft interaction** ([WL] `eq:vacuum-occurrences`): if the weights

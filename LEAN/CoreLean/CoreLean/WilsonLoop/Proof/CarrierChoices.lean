@@ -209,10 +209,10 @@ variable {K : Type*} [Field K] [CharZero K]
   (v : ℕ → Multiset (Finset (C.pi (k + 1) hk').Idx) → K) (φ : Multiset (TermGroup C γ hk) → K)
 
 /-- **The choices of the carriers have weights of sum one**, for given links and vacuum
-occurrences: if `t` carried in any way by a choice of a member of `T` for each link `(T, 𝒞) ∈ ls`
-and of a marked polymer incompatible with `𝒞` for each `𝒞 ∈ vs` is valid, the sum of the numerical
-factors over these choices is the product of the factors of the old occurrences of `t`, of `u_λ`
-over `ls` and of `v_𝒞(s(𝒞))` over `vs` (`IsValid.sum_termFactor_withCarriers`). -/
+occurrences: if `t`, carried in any way by a choice of a member of `T` for each link
+`(T, 𝒞) ∈ ls` and of a marked polymer incompatible with `𝒞` for each `𝒞 ∈ vs`, is valid, the sum of
+the numerical factors over these choices is the product of the factors of the old occurrences of
+`t`, of `u_λ` over `ls` and of `v_𝒞(s(𝒞))` over `vs` (`IsValid.sum_termFactor_withCarriers`). -/
 theorem sum_termFactor_withCarriers_eq {ls : Finset (Finset (Finset (C.pi (k + 1) hk').Idx) ×
       Multiset (Finset (C.pi (k + 1) hk').Idx))}
     {vs : Finset (Multiset (Finset (C.pi (k + 1) hk').Idx))}
