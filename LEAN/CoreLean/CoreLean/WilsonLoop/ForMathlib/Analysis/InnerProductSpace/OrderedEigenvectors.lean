@@ -2,7 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompactPositive
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SingularValueBounds
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SingularValues
 public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.Normed.Operator.Compact.Basic
 

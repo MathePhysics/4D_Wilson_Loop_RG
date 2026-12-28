@@ -9,6 +9,10 @@ import Mathlib.Analysis.Normed.Operator.Compact.FredholmAlternative
 
 ## Main statements
 
+* `ContinuousLinearMap.IsPositive.restrict`: a positive operator restricts to a positive operator
+  on an invariant subspace.
+* `ContinuousLinearMap.IsPositive.norm_mem_spectrum`: the norm of a positive operator is in its
+  spectrum.
 * `IsCompactOperator.exists_unit_eigenvector_norm` gives a unit eigenvector for the norm.
 * `IsCompactOperator.exists_eigenvector_orthogonal` applies this to the orthogonal complement
   of an invariant subspace.
@@ -20,6 +24,11 @@ import Mathlib.Analysis.Normed.Operator.Compact.FredholmAlternative
 Positivity removes the absolute value in the Rayleigh quotient formula for the norm.
 The Fredholm alternative then supplies the eigenvector when the norm is nonzero.
 The construction also works for zero restrictions, so it continues past finite rank.
+
+## References
+
+* The minimum-maximum characterisation of the eigenvalues of a compact self-adjoint operator;
+  A. Pietsch, *Eigenvalues and s-Numbers*, §2.3, for the approximation numbers.
 -/
 
 @[expose] public section
