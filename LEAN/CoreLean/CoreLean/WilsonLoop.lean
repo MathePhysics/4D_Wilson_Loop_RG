@@ -2131,6 +2131,7 @@ public import CoreLean.WilsonLoop.Core.StageChainBounds
 public import CoreLean.WilsonLoop.Core.StageChainChangeOfVariables
 public import CoreLean.WilsonLoop.Core.StageChainEnds
 public import CoreLean.WilsonLoop.Core.StageChainImage
+public import CoreLean.WilsonLoop.Core.StageChainInterior
 public import CoreLean.WilsonLoop.Core.StageChainLocalData
 public import CoreLean.WilsonLoop.Core.StageChainOpenPos
 public import CoreLean.WilsonLoop.Core.StageChainStep
@@ -3328,6 +3329,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConst
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableOrConstNe
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableSpace.Constructions
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableSpace.FinsetPiCongr
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableSpace.PiFinsetContinuous
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableSpace.PiFinsetDisjSum
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableSpace.Selection
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariables
@@ -3492,6 +3494,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.QuadraticFo
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Field
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Mul
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Star.Unitary
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Chain
 public import CoreLean.WilsonLoop.ForMathlib.Topology.ClosedGraph
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Connected.Component
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions

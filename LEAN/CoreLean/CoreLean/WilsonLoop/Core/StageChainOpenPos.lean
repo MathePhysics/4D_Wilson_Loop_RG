@@ -9,16 +9,14 @@ public import CoreLean.WilsonLoop.Proof.Haar
 The variables of the chain of the stages of the operation `𝐑` (Core,
 `Continuum Limit Drafts/BALABAN_CORE.tex`, `lem:stage-coordinates`; `Core/StageChainStep.lean`) are
 gauge fields on bonds, with the Haar measure, and coordinates in `𝔤`, with the Lebesgue measure
-(`CoreLean.WilsonLoop.FieldOrCoord`, `fieldOrCoordMeasure`).  This file gives them their topology,
-for which they are Borel spaces, and shows that their measures, and the products of these
+(`CoreLean.WilsonLoop.FieldOrCoord`, `fieldOrCoordMeasure`).  With their topology, for which they
+are Borel spaces (`Core/StageChainStep.lean`), their measures, and the products of these
 (`Label.stageChainMeasure`), charge every nonempty open set.  So a set of variables of the stages
 with nonempty interior has positive measure
 (`MeasureTheory.Measure.measure_pos_of_nonempty_interior`).
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.FieldOrCoord.instTopologicalSpace`, `FieldOrCoord.instBorelSpace`: the
-  topology of the values of the variables, that of `G` or of `𝔤`.
 * `CoreLean.WilsonLoop.isOpenPosMeasure_fieldOrCoordMeasure`: the Haar and the Lebesgue measures
   charge the nonempty open sets.
 * `CoreLean.WilsonLoop.Label.isOpenPosMeasure_stageChainMeasure`: so does the product measure of
@@ -39,17 +37,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {N : ℕ} (G : GaugeGroup N) (hG : G.LieInput) (ι : Type*)
-
-/-- **The topology of the values of a variable of the chain of the stages**: that of the gauge
-group for a gauge field, that of `𝔤` for a coordinate. -/
-instance FieldOrCoord.instTopologicalSpace : ∀ i, TopologicalSpace (FieldOrCoord G hG ι i)
-  | .inl _ => inferInstanceAs (TopologicalSpace G.carrier)
-  | .inr _ => inferInstanceAs (TopologicalSpace (GaugeGroup.LieSpace hG))
-
-/-- The σ-algebra of the values of a variable of the chain is the Borel σ-algebra. -/
-instance FieldOrCoord.instBorelSpace : ∀ i, BorelSpace (FieldOrCoord G hG ι i)
-  | .inl _ => inferInstanceAs (BorelSpace G.carrier)
-  | .inr _ => inferInstanceAs (BorelSpace (GaugeGroup.LieSpace hG))
 
 variable [CompactSpace G.carrier]
 

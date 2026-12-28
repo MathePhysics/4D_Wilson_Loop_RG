@@ -25,9 +25,10 @@ measure of the old fields (`thm:r-operation`(v), `lem:stage-coordinates`(iii)) i
 ## Main definitions
 
 * `CoreLean.WilsonLoop.FieldOrCoord`: the values of the variables, a gauge field on a bond
-  (`Sum.inl`) or a coordinate in `𝔤` (`Sum.inr`), and `fieldOrCoordMeasure`: the Haar measure and
-  the Lebesgue measure; `fieldOrCoordBall`: the values whose coordinates lie in given balls, of
-  finite measure (`fieldOrCoordMeasure_fieldOrCoordBall_lt_top`).
+  (`Sum.inl`) or a coordinate in `𝔤` (`Sum.inr`), with the topology of `G` or of `𝔤`, for which
+  it is a Borel space, and `fieldOrCoordMeasure`: the Haar measure and the Lebesgue measure;
+  `fieldOrCoordBall`: the values whose coordinates lie in given balls, of finite measure
+  (`fieldOrCoordMeasure_fieldOrCoordBall_lt_top`).
 * `CoreLean.WilsonLoop.Label.stageChainSpace`: the variables of the chain at a level, with the
   product measure `stageChainMeasure`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.stageStep`: the stage `h + m` as a map from the variables of
@@ -112,6 +113,17 @@ finite-dimensional.  So are the variables of the chain, finitely many. -/
 instance : ∀ i, StandardBorelSpace (FieldOrCoord G hG ι i)
   | .inl _ => inferInstanceAs (StandardBorelSpace G.carrier)
   | .inr _ => inferInstanceAs (StandardBorelSpace (LieSpace hG))
+
+/-- **The topology of the values of a variable of the chain of the stages**: that of the gauge
+group for a gauge field, that of `𝔤` for a coordinate. -/
+instance FieldOrCoord.instTopologicalSpace : ∀ i, TopologicalSpace (FieldOrCoord G hG ι i)
+  | .inl _ => inferInstanceAs (TopologicalSpace G.carrier)
+  | .inr _ => inferInstanceAs (TopologicalSpace (LieSpace hG))
+
+/-- The σ-algebra of the values of a variable of the chain is the Borel σ-algebra. -/
+instance FieldOrCoord.instBorelSpace : ∀ i, BorelSpace (FieldOrCoord G hG ι i)
+  | .inl _ => inferInstanceAs (BorelSpace G.carrier)
+  | .inr _ => inferInstanceAs (BorelSpace (LieSpace hG))
 
 end FieldOrCoord
 
