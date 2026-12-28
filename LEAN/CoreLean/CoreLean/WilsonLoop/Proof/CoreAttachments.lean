@@ -164,6 +164,17 @@ theorem coreAttachments : True := by
   have _ := @HasRealPoint.mem_constructionPairs
   have _ := @HasRealPoint.mem_scaledConstructionPairs
   have _ := @HasRealPoint.exists_averageBound
+  -- The families of these pairs with one formation (def:evaluation-pairs, last sentence): all
+  -- their pairs have one real point (lem:real-point), the comparison pair along a family.
+  have _ := @IsConstructionFamily.hasRealPoint.{0}
+  have _ := @IsConstructionFamily.realPoint.{0}
+  have _ := @IsConstructionFamily.isFormationFamily.{0}
+  have _ := @IsConstructionFamily.isForm1Family.{0}
+  have _ := @IsConstructionFamily.mem_constructionPairs.{0}
+  have _ := @IsConstructionFamily.comp.{0, 0}
+  have _ := @IsConstructionFamily.const.{0, 0}
+  have _ := @IsConstructionFamily.mono.{0}
+  have _ := @ConstructionClasses.RealRoots.IsLE.refl
   have _ := @mem_scaledConstructionPairs_iff_exists_baseCurrent
   have _ := @PairOn.IsFreeFieldOrTwist.mem_constructionPairs_of_plusBounds
   have _ := @PairOn.IsFreeFieldOrTwist.scaled_iff
@@ -1073,6 +1084,11 @@ theorem coreAttachments : True := by
   -- The same real point along the rotations of prop:lumped-rotations(ii).
   have _ := @IsRotationSetting.hasRealPoint
   have _ := @IsRotationSetting.isReal_gauge
+  -- Along a family of pairs and rotations, with the gauges at the anchors which the fixed gauge
+  -- field gives, the transforms form a family (prop:lumped-rotations(iv), first clause).
+  have _ := @HasLayerGauges.exists_isRotationSetting
+  have _ := @IsConstructionFamily.rotate.{0}
+  have _ := @IsConstructionFamily.rotate_of_isRoot.{0}
   trivial
 
 end CoreLean.WilsonLoop
