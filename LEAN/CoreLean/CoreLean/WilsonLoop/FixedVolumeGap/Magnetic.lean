@@ -40,8 +40,8 @@ it.  The clause is
 stated for every universal cover, every threshold `δ ∈ (0, δ₀]` and range `D ≥ D₀` of the flux
 classes, every flux labelling, every choice of the eigenvectors and every extraction along which
 all the matrix entries converge.  None of these quantifiers is vacuous: universal covers exist
-(`GaugeGroup.exists_universalCover`, `sorry`), flux labellings exist (`FluxLabelling.nonempty`,
-`sorry`), ordered eigenvectors of the positive compact operators `B_K` exist
+(`GaugeGroup.exists_universalCover`, `sorry`), flux labellings exist (`FluxLabelling.nonempty`),
+ordered eigenvectors of the positive compact operators `B_K` exist
 (`exists_isOrderedEigenvectors_halfPeriodTransfer`, from the spectral theorem
 `IsCompactOperator.exists_isOrderedEigenvectors`, `sorry`), and extractions exist
 (`exists_strictMono_tendsto_projection`: the entries are bounded by `1`, and there are countably
