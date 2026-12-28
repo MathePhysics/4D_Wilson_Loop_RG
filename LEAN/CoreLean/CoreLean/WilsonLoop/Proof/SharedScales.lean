@@ -21,7 +21,6 @@ run B.
 
 ## Main statements
 
-* `blockPreimage_injective`: the preimage under the blocking is injective.
 * `Label.AgreeShifted.left_unique`, `Label.AgreeShifted.right_unique`: the label of run A is fixed
   by the label of run B which agrees with it at the shared scales, and the label of run B with no
   large field at the extra step by that of run A; agreement at the shared scales is the graph of
@@ -50,22 +49,6 @@ open Finset
 namespace CoreLean
 
 namespace WilsonLoop
-
-/-! ### The preimage under the blocking -/
-
-/-- **The preimage under the blocking is injective**: the blocking is onto
-(`blockSite_surjective`). -/
-theorem blockPreimage_injective {n m s : ℕ} [NeZero n] (h : s * m = n)
-    (hs : Odd s) : Function.Injective (blockPreimage (m := m) s n) := fun Y Y' hY ↦ by
-  ext y
-  obtain ⟨x, rfl⟩ := blockSite_surjective h hs y
-  rw [← mem_blockPreimage, hY, mem_blockPreimage]
-
-@[simp]
-theorem blockPreimage_empty {n m s : ℕ} [NeZero n] :
-    blockPreimage (m := m) s n ∅ = ∅ := by
-  ext x
-  simp
 
 namespace Label
 

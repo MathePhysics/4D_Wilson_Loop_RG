@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
+public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.TwoRunTermEstimates
 
@@ -108,12 +109,16 @@ theorem exists_eventually_hasShiftedLabels_of_hasDensities (G : GaugeGroup N)
   have _ :=
     @ZeroCouplingSetting.WLConstruction.HasDensities.exists_isHistoryDensities_levelTubeSetting
   have _ := @ZeroCouplingSetting.WLConstruction.HasDensities.exists_isHistoryDensities_cover
-  -- The labels of matched terms agree at the shared scales, and the regions of large fields of run
-  -- B are the preimages of those of run A there (`Label.AgreeShifted`, Supplement
-  -- `S-lem:matched-terms`); the cube system with one more step is a cube system of run B
-  -- (lem:shared-parameters(i)).
-  have _ := @Label.AgreeShifted.Z_succ
-  have _ := @CubeSystem.isShift_succ
+  -- The labels of matched terms agree at the shared scales (Supplement `S-lem:matched-terms` at
+  -- every order, `TubeSetting.IsShift.exists_agreeShifted_of_mem_labels`), which gives the
+  -- statement for a construction whose run data share the operations of the two runs at the shared
+  -- scales.  The run data of a construction pin the depth, and the depths of the two runs agree
+  -- when run A has a start of the depth at the shared scale (`TubeSetting.IsShift.depth_succ`), but
+  -- the width of the operation is free in `ParameterConstants.RunFamily`: `HasSharedOperations` is
+  -- not yet a property of every construction ([WL] `lem:shared-parameters`(i), "the remaining
+  -- parameters are … functions of `ĝ_k`").
+  have _ := @ZeroCouplingSetting.WLConstruction.hasShiftedLabels_of_hasSharedOperations
+  have _ := @ParameterConstants.TubeSetting.IsShift.isShiftOperations
   sorry
 
 /-- **[WL] `lem:matched-decomposition`, last sentence, for every construction with the densities
@@ -142,16 +147,6 @@ theorem exists_eventually_hasUnshiftedLabels_of_hasDensities (G : GaugeGroup N)
   -- A region born at the extra step of run B is born at the shared scale `0`: a nonempty preimage
   -- under the blocking is born one scale later in run B than in run A.
   have _ := @Label.AgreeShifted.birthScale_blockPreimage
-  -- Item 8: the count of cor:unmatched-old in each run, which the matching gives: a component born
-  -- at the latest at the scale `j` has history volume at least `K' + 1 - j`, and a term which is
-  -- not young at the scale `j` has a component of history volume at least `K' + 2 - j`; the bounds
-  -- `m + 1` of the old pairs and `K' + 1` of the unmatched terms follow, and
-  -- `TwoRunTerms.abs_sub_add_norm_sub_le` uses them.
-  have _ := @StoppingTerms.sub_le_historyVolume_of_birthScale_le
-  have _ := @StoppingTerms.exists_le_historyVolume_of_not_isYoung
-  have _ := @TwoRunTerms.exists_le_historyVolume_of_not_isYoung
-  have _ := @TwoRunTerms.exists_le_historyVolume_of_notMem_range
-  have _ := @Label.AgreeShifted.not_isYoung_succ
   sorry
 
 /-- **[WL] `lem:matched-decomposition` for every construction with the densities of the Core.**
@@ -247,6 +242,16 @@ theorem exists_eventually_hasPairBounds_of_hasDensities (G : GaugeGroup N)
   have _ := @WLConstantConditions.min_ᾱ₀_ᾱ₁
   have _ := @WLConstantConditions.exp_mul_twoRunSum_ᾱ₀_le
   have _ := @WLConstantConditions.exists_wlThresholds_mul_ᾱ₀_le
+  -- The count of cor:unmatched-old in each run, which the matching gives: a component born
+  -- at the latest at the scale `j` has history volume at least `K' + 1 - j`, and a term which is
+  -- not young at the scale `j` has a component of history volume at least `K' + 2 - j`; the bounds
+  -- `m + 1` of the old pairs and `K' + 1` of the unmatched terms follow, and
+  -- `TwoRunTerms.abs_sub_add_norm_sub_le` uses them.
+  have _ := @StoppingTerms.sub_le_historyVolume_of_birthScale_le
+  have _ := @StoppingTerms.exists_le_historyVolume_of_not_isYoung
+  have _ := @TwoRunTerms.exists_le_historyVolume_of_not_isYoung
+  have _ := @TwoRunTerms.exists_le_historyVolume_of_notMem_range
+  have _ := @Label.AgreeShifted.not_isYoung_succ
   sorry
 
 end WilsonLoop

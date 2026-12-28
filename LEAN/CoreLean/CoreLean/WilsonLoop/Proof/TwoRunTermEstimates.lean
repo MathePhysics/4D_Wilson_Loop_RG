@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Proof.SharedParameters
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingTermsScale
 public import CoreLean.WilsonLoop.Proof.TwoRunMatching
@@ -113,9 +114,8 @@ def stoppingTermsSucc {mT q K : ℕ} (hmq : 1 ≤ mT + q) (hK : w.rg.stoppingInd
 variable {w hg hle}
 
 /-- **[WL] `lem:shared-parameters`(i) for the grids**: the cube system of run B is the shift of that
-of run A.  Both runs have the tube of `ḡ` and the torus of the theorem; the step of run B is one
-more, and its cube size at the scale `j + 1` is `R^{[(K + 1) - (j + 1)]} = R^{[K - j]}`, the cube
-size of run A at the scale `j`. -/
+of run A, as the tube settings of the two stopping steps are (`stoppingTubeSetting_isShift`,
+`ParameterConstants.TubeSetting.IsShift.cubeSystem`). -/
 theorem cubeSystem_isShift_stoppingTermsSucc {mT q K : ℕ} (hmq : 1 ≤ mT + q)
     (hK : w.rg.stoppingIndex gbar q ≤ K) (E : Ensemble (2 * L ^ (mT + q)) G)
     (DA : w.StoppingTermsData hg hle hK E)
@@ -123,14 +123,7 @@ theorem cubeSystem_isShift_stoppingTermsSucc {mT q K : ℕ} (hmq : 1 ≤ mT + q)
     (w.stoppingTerms hg hle hmq hK E DA).cubeSystem.IsShift
       (w.stoppingTermsSucc hg hle hmq hK E DB).cubeSystem := by
   rw [stoppingTermsSucc, StoppingTerms.cubeSystem_castStep]
-  refine ⟨rfl, ?_, ?_, rfl, rfl, fun j ↦ ?_⟩
-  · change K + 1 - _ = K - _ + 1
-    omega
-  · change K + 1 - (K + 1 - _) + mT = K - (K - _) + mT
-    omega
-  · change StoppingData.cubeExp _ _ (K + 1 - (j + 1)) = StoppingData.cubeExp _ _ (K - j)
-    congr 1
-    omega
+  exact (stoppingTubeSetting_isShift hK).cubeSystem
 
 /-- **The labels of the run of the target at the stopping step determine its terms**: the labelled
 terms of a density are indexed by their labels (`Density.labelledTerms`). -/
