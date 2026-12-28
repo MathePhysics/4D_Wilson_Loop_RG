@@ -72,11 +72,21 @@ structure AreBodyLinksDefined : Prop where
 
 variable {h𝒳 hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃}
 
--- In particular these domains include the real chains of `lem:component-hypotheses`(ii).
-example {F F₃ F₂ : GField G C.size} {α : ℝ}
+/-- The three links of a real chain are defined at the same centre and forms
+(Core, `def:chain-pair`(iii)–(v), `lem:component-hypotheses`(ii)). -/
+theorem AreBodyLinksReal.areBodyLinksDefined {F F₃ F₂ : GField G C.size} {α : ℝ}
     (H : h𝒳.AreBodyLinksReal hL 𝔫 R s X 𝒵 f H₁ H₂ H₃ F F₃ F₂ α) :
     h𝒳.AreBodyLinksDefined hL 𝔫 R s X 𝒵 f F.toConfig H₁ H₂ H₃ :=
   ⟨H.first.defined, H.second.defined, H.third⟩
+
+/-- At a real pair, the conclusion of `HasWilsonTailAtRealPairs` gives definedness at the
+run radius without naming the gauge fields of the first two links (Core,
+`lem:component-hypotheses`(ii), `lem:wilson-tail-complex`). -/
+theorem HasRealBodyLinks.areBodyLinksDefined {F : GField G C.size} {c α : ℝ}
+    (H : h𝒳.HasRealBodyLinks hL 𝔫 R s X 𝒵 f H₁ H₂ H₃ F c α) :
+    h𝒳.AreBodyLinksDefined hL 𝔫 R s X 𝒵 f F.toConfig H₁ H₂ H₃ := by
+  obtain ⟨_, _, h⟩ := H.exists_areBodyLinksReal
+  exact h.areBodyLinksDefined
 
 /-- **The tail is independent of the radius of the chain on the common domain**
 (Core, `def:chain-pair`, `lem:wilson-tail-complex`). The data of the next link agree once the
@@ -173,7 +183,9 @@ variable {h𝒳 hL 𝔫 R s hX 𝒵 f U C₀ δ C₂₄ Kc β rd η}
 /-- **The same estimate at the original radius of the run** (Core, `lem:wilson-tail-complex`).
 On the common domain of the three links at the two radii, for pairs over `U` on `Y` with the
 bounds `α₀, α₁` in layer units, both the exponentially small term and the coupling term of
-`HasWilsonTailAtComplexPairs` are unchanged. -/
+`HasWilsonTailAtComplexPairs` are unchanged.
+Definedness is needed at both radii because the background family restricts to a smaller
+polydisc but the bound `‖layerRows …‖ ≤ r` in each link's `layerRows_mem` gets stricter. -/
 theorem HasWilsonTailAtComplexPairs.norm_wilsonTail_sub_le {r : ℝ}
     (h : h𝒳.HasWilsonTailAtComplexPairs hL 𝔫 R s hX { 𝒵 with chain := 𝒵.chain.withRadius r }
       f U C₀ δ C₂₄ Kc β rd η)

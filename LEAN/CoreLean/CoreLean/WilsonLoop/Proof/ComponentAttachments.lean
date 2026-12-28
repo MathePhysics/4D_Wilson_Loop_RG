@@ -431,6 +431,8 @@ theorem componentAttachments : True := by
   -- its first pair can be the real pair over the base, for the comparison in
   -- prop:component-integral-complex
   have _ := @Label.AreSmallOld.isWilsonPairOver_ofConfig_zero
+  -- the real links of lem:component-hypotheses(ii) give definedness at the run radius
+  have _ := @Label.AreSmallOld.HasRealBodyLinks.areBodyLinksDefined
   -- two of its steps at a regular centre, where the proposition uses the forms at a base in the
   -- domain: (B2), and the part (B1)(iii)
   -- two steps of prop:wilson-local-complex at a regular centre, where its proof uses the forms at a
