@@ -441,7 +441,7 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- being the same in the term as in the group of the carrier (tie (ii)); so the rearrangement
   -- distributes them over the groups, as the insertions `Y_𝒢` of `def:groups-of-step` do.  The
   -- tensors `e^{-Ψ_∘(M)} H̃(M)` and the insertions of the members are the word `h`.
-  have _ := @vacuumLinkFactor.{0}
+  have _ := @linkFactor.{0, 0}
   have _ := @vacuumOccurrenceFactor.{0}
   have _ := @TermConstituent.termFactor_sup_of_isGroupFamily.{0, 0}
   have _ := @DressedLoopForm.termFactor_clusterNumber.{0}

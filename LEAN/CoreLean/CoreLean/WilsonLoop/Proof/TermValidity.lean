@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LinkedClasses
-public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.LinkThrough
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.FromMeets
 public import CoreLean.WilsonLoop.Proof.TermRegrouping
 
 /-!
@@ -107,13 +107,13 @@ if they are distinct and touch a common member of `𝔅(M)`, for the dependence 
 (`componentLinks_adj`), the linking through the cubes which meet the neighbourhoods of radius `1`
 of the dependence sets of the touched members. -/
 def componentLinks : SimpleGraph (Finset g.Idx) :=
-  SimpleGraph.linkThrough fun W : M.touched ↦ g.meeting (siteNbhd (dep W) 1)
+  SimpleGraph.fromMeets fun W : M.touched ↦ g.meeting (siteNbhd (dep W) 1)
 
 theorem componentLinks_adj {Y Y' : Finset g.Idx} :
     (M.componentLinks dep).Adj Y Y' ↔
       Y ≠ Y' ∧ ∃ W ∈ M.touched, g.TouchesSites Y (dep W) ∧ g.TouchesSites Y' (dep W) := by
-  simp only [componentLinks, SimpleGraph.linkThrough_adj, Subtype.exists, exists_prop]
-  rfl
+  simp only [componentLinks, SimpleGraph.fromMeets_adj, Subtype.exists, exists_prop,
+    CubeGrid.TouchesSites, not_disjoint_iff]
 
 /-- **The groups `𝔊(M)` of a marked polymer** ([WL] `sec:localisation-expansion`, "the groups `G`
 of the term are the classes of the equivalence relation which this generates"): the classes of its
@@ -137,7 +137,7 @@ theorem mem_part_groups_iff (hM : (wallGraph (ZMod g.num)).IsComponentFamily M.c
     Y' ∈ (M.groups dep).part Y ↔
       (wallGraph (ZMod g.num) ⊔ SimpleGraph.fromSets fun W : M.touched ↦
         g.meeting (siteNbhd (dep W) 1)).ReachableIn (M.components.sup id : Finset g.Idx) a b := by
-  rw [groups, SimpleGraph.mem_part_componentsIn, ← hM.reachableIn_linkThrough_iff hY hY' ha hb]
+  rw [groups, SimpleGraph.mem_part_componentsIn, ← hM.reachableIn_fromMeets_iff hY hY' ha hb]
   exact ⟨fun h ↦ h.2.2, fun h ↦ ⟨hY, hY', h⟩⟩
 
 variable {dep M} in
@@ -309,7 +309,7 @@ theorem IsTerm.isVac_of_mem_vacuum (h : IsTerm Inc IsOld IsVac s) (hM : .inr M �
   (h.isValidConstituent _ hM).2.2 𝒞 h𝒞
 
 /-- An occurrence vertex `(Γ, n)` of a valid term has `n ≠ 0` and a cluster `IsOld`. -/
-theorem IsTerm.isValidConstituent_inr (h : IsTerm Inc IsOld IsVac s)
+theorem IsTerm.isValidConstituent_inl_inr (h : IsTerm Inc IsOld IsVac s)
     {v : Multiset (TermGroup C γ hk) × ℕ} (hv : .inl (.inr v) ∈ s) : v.2 ≠ 0 ∧ IsOld v.1 :=
   h.isValidConstituent _ hv
 

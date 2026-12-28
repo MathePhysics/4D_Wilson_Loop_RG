@@ -326,29 +326,31 @@ theorem IsValid.mem_part_groups_marked_iff (h : t.IsValid Inc R IsOld IsVac) (hM
         (C.pi k hk).meeting (siteNbhd W.1.body 1)).ReachableIn
           (t.components.sup id : Finset (C.pi k hk).Idx) a b := by
   have hYt : Y ∈ t.components := (mem_componentsIn.1 hY).1
-  rw [← h.isComponentFamily.reachableIn_linkThrough_iff hYt hY' ha hb, MarkedConstituent.groups,
+  rw [← h.isComponentFamily.reachableIn_fromMeets_iff hYt hY' ha hb, MarkedConstituent.groups,
     SimpleGraph.mem_part_componentsIn, marked_components]
   -- a linking through a member leaves no marked polymer
   have hcl : ∀ u ∈ (t.componentsIn M : Set (Finset (C.pi k hk).Idx)),
       ∀ v ∈ (t.components : Set (Finset (C.pi k hk).Idx)),
-        (SimpleGraph.linkThrough fun W : t.members ↦
+        (SimpleGraph.fromMeets fun W : t.members ↦
           (C.pi k hk).meeting (siteNbhd W.1.body 1)).Adj u v → v ∈ t.componentsIn M := by
     intro u hu v hv huv
-    obtain ⟨-, ⟨W, hW⟩, hWu, hWv⟩ := SimpleGraph.linkThrough_adj.1 huv
+    obtain ⟨-, ⟨W, hW⟩, hWu, hWv⟩ := SimpleGraph.fromMeets_adj.1 huv
     obtain ⟨M', hM', hvM'⟩ := h.exists_cover_subset v hv
-    obtain rfl := h.eq_of_touchesSites M hM M' hM' W hW ⟨u, hu, hWu⟩
-      ⟨v, mem_componentsIn.2 ⟨hv, hvM'⟩, hWv⟩
+    obtain rfl := h.eq_of_touchesSites M hM M' hM' W hW ⟨u, hu, not_disjoint_iff.2 hWu⟩
+      ⟨v, mem_componentsIn.2 ⟨hv, hvM'⟩, not_disjoint_iff.2 hWv⟩
     exact mem_componentsIn.2 ⟨hv, hvM'⟩
   constructor
   · rintro ⟨-, -, hr⟩
     refine hr.mono (fun u v huv ↦ ?_) (coe_subset.2 (filter_subset _ _))
     obtain ⟨hne, W, hW, hWu, hWv⟩ := (MarkedConstituent.componentLinks_adj _ _).1 huv
-    exact SimpleGraph.linkThrough_adj.2 ⟨hne, ⟨W, (mem_marked_touched.1 hW).1⟩, hWu, hWv⟩
+    exact SimpleGraph.fromMeets_adj.2 ⟨hne, ⟨W, (mem_marked_touched.1 hW).1⟩,
+      not_disjoint_iff.1 hWu, not_disjoint_iff.1 hWv⟩
   · intro hr
     have hr' := hr.of_closed hY hcl
     refine ⟨hY, hr'.mem hY,
       Relation.ReflTransGen.mono (fun u v ⟨huv, hu, hv⟩ ↦ ⟨?_, hu, hv⟩) _ _ hr'⟩
-    obtain ⟨hne, ⟨W, hW⟩, hWu, hWv⟩ := SimpleGraph.linkThrough_adj.1 huv
+    obtain ⟨hne, ⟨W, hW⟩, hWu, hWv⟩ := SimpleGraph.fromMeets_adj.1 huv
+    rw [← not_disjoint_iff] at hWu hWv
     exact (MarkedConstituent.componentLinks_adj _ _).2
       ⟨hne, W, mem_marked_touched.2 ⟨hW, u, hu, hWu⟩, hWu, hWv⟩
 
@@ -500,10 +502,10 @@ theorem isValid_ofConstituents : (ofConstituents γ hk hk' s).IsValid Inc R IsOl
     fun o ho ↦ ?_, fun o ho ↦ ?_, fun o ho ↦ ?_, fun o ho o' ho' e ↦ ?_⟩
   · simp only [mem_coe, mem_ofConstituents_members] at hW hW'
     exact hs hW hW' fun e ↦ hWW' (Sum.inl_injective (Sum.inl_injective e))
-  · exact (h.isValidConstituent_inr (mem_ofConstituents_occurrences.1 hv)).1
+  · exact (h.isValidConstituent_inl_inr (mem_ofConstituents_occurrences.1 hv)).1
   · simp only [mem_coe, mem_ofConstituents_occurrences] at hv hv'
     exact hs hv hv' fun e ↦ hvv' (Sum.inr_injective (Sum.inl_injective e))
-  · exact (h.isValidConstituent_inr (mem_ofConstituents_occurrences.1 hv)).2
+  · exact (h.isValidConstituent_inl_inr (mem_ofConstituents_occurrences.1 hv)).2
   · obtain ⟨q, hq, W, hW, hqW⟩ :=
       h.carriersValid.exists_incompatible v (mem_ofConstituents_occurrences.1 hv)
     exact ⟨q, hq, W, mem_ofConstituents_members.2 hW, hqW⟩

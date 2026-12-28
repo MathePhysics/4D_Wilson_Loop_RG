@@ -18,13 +18,14 @@ A Mathlib candidate, with `ComponentFamilies.lean`.
 
 ## Main definitions
 
-* `SimpleGraph.linkThrough D`: two distinct finite sets are adjacent if a set `D i` meets both.
+* `SimpleGraph.fromMeets D`: two distinct finite sets are adjacent if a set `D i` meets both, the
+  graph `fromSets` of the family of the sets `{C | C meets D i}`.
 
 ## Main statements
 
 * `SimpleGraph.eqvGen_linkedThrough_iff`: the linking of the components of a finite set generates
   the reachability of the linking among them.
-* `SimpleGraph.IsComponentFamily.reachableIn_linkThrough_iff`: on a family of components, two
+* `SimpleGraph.IsComponentFamily.reachableIn_fromMeets_iff`: on a family of components, two
   members are joined by the linking iff two (any two) of their vertices are joined inside the union
   in `Γ ⊔ fromSets D`.
 
@@ -41,40 +42,35 @@ open Finset
 
 namespace SimpleGraph
 
-variable {α ι ι' : Type*} {D : ι → Finset α} {C C' : Finset α}
+variable {α ι S : Type*} [Membership α S] {D : ι → S} {C C' : Finset α}
 
-/-- **The linking of finite sets through a family of sets**: two distinct finite sets are adjacent
-if a set `D i` of the family meets both.  On a family of components of a graph `Γ` its classes are
-those of `Γ ⊔ fromSets D` (`IsComponentFamily.reachableIn_linkThrough_iff`). -/
-def linkThrough (D : ι → Finset α) : SimpleGraph (Finset α) :=
-  fromRel fun C C' ↦ ∃ i, ¬Disjoint C (D i) ∧ ¬Disjoint C' (D i)
+/-- **The graph of the finite sets which meet a common set of a family**: two distinct finite sets
+are adjacent if a set `D i` of the family meets both, the graph of the family of the sets
+`{C | C meets D i}` (`SimpleGraph.fromSets`).  On a family of components of a graph `Γ` its classes
+are those of `Γ ⊔ fromSets D` (`IsComponentFamily.reachableIn_fromMeets_iff`). -/
+def fromMeets (D : ι → S) : SimpleGraph (Finset α) :=
+  fromSets fun i ↦ {C : Finset α | ∃ a ∈ C, a ∈ D i}
 
-theorem linkThrough_adj :
-    (linkThrough D).Adj C C' ↔ C ≠ C' ∧ ∃ i, ¬Disjoint C (D i) ∧ ¬Disjoint C' (D i) := by
-  simp only [linkThrough, fromRel_adj, ne_eq, and_congr_right_iff]
-  exact fun _ ↦ ⟨fun h ↦ h.elim id fun ⟨i, h, h'⟩ ↦ ⟨i, h', h⟩, Or.inl⟩
-
-/-- **The linking through a subfamily** links fewer sets. -/
-theorem linkThrough_comp_le (f : ι' → ι) : linkThrough (D ∘ f) ≤ linkThrough D := fun _ _ h ↦ by
-  obtain ⟨hne, i, h⟩ := linkThrough_adj.1 h
-  exact linkThrough_adj.2 ⟨hne, f i, h⟩
+@[simp]
+theorem fromMeets_adj :
+    (fromMeets D).Adj C C' ↔ C ≠ C' ∧ ∃ i, (∃ a ∈ C, a ∈ D i) ∧ ∃ b ∈ C', b ∈ D i := by
+  simp [fromMeets]
 
 variable [DecidableEq α] {Γ : SimpleGraph α} {s : Finset α} {𝔜 : Finset (Finset α)} {a b : α}
 
 /-- **The linking of the components of a finite set** (`SimpleGraph.LinkedThrough`) generates the
-reachability of `linkThrough D` among the components. -/
+reachability of `fromMeets D` among the components. -/
 theorem eqvGen_linkedThrough_iff :
     Relation.EqvGen (Γ.LinkedThrough s D) C C' ↔
-      (linkThrough D).ReachableIn (Γ.componentsIn s).parts C C' := by
+      (fromMeets D).ReachableIn (Γ.componentsIn s).parts C C' := by
   constructor
   · intro h
     induction h with
     | rel u v huv =>
-      obtain ⟨hu, hv, i, ⟨x, hx, hxi⟩, ⟨y, hy, hyi⟩⟩ := huv
+      obtain ⟨hu, hv, i, hui, hvi⟩ := huv
       obtain rfl | hne := eq_or_ne u v
       · exact .rfl
-      · exact Adj.reachableIn (linkThrough_adj.2 ⟨hne, i, not_disjoint_iff.2 ⟨x, hx, hxi⟩,
-          not_disjoint_iff.2 ⟨y, hy, hyi⟩⟩) hu hv
+      · exact Adj.reachableIn (fromMeets_adj.2 ⟨hne, i, hui, hvi⟩) hu hv
     | refl => exact .rfl
     | symm _ _ _ ih => exact ih.symm
     | trans _ _ _ _ _ ih ih' => exact ih.trans ih'
@@ -82,18 +78,16 @@ theorem eqvGen_linkedThrough_iff :
     induction h with
     | refl => exact .refl _
     | @tail u v _ huv ih =>
-      obtain ⟨-, i, hu, hv⟩ := linkThrough_adj.1 huv.1
-      obtain ⟨x, hx, hxi⟩ := not_disjoint_iff.1 hu
-      obtain ⟨y, hy, hyi⟩ := not_disjoint_iff.1 hv
-      exact ih.trans _ _ _ (.rel _ _ ⟨huv.2.1, huv.2.2, i, ⟨x, hx, hxi⟩, ⟨y, hy, hyi⟩⟩)
+      obtain ⟨-, i, hu, hv⟩ := fromMeets_adj.1 huv.1
+      exact ih.trans _ _ _ (.rel _ _ ⟨huv.2.1, huv.2.2, i, hu, hv⟩)
 
 /-- **The linking of a family of components is that of `Γ ⊔ fromSets D`**: two members `C`, `C'`
 of a family of components of `Γ` are joined by the linking through the sets `D i` inside the family
 iff a vertex `a` of `C` and a vertex `b` of `C'` are joined inside the union of the family in
 `Γ ⊔ fromSets D`. -/
-theorem IsComponentFamily.reachableIn_linkThrough_iff (h𝔜 : Γ.IsComponentFamily 𝔜) (hC : C ∈ 𝔜)
+theorem IsComponentFamily.reachableIn_fromMeets_iff (h𝔜 : Γ.IsComponentFamily 𝔜) (hC : C ∈ 𝔜)
     (hC' : C' ∈ 𝔜) (ha : a ∈ C) (hb : b ∈ C') :
-    (linkThrough D).ReachableIn 𝔜 C C' ↔
+    (fromMeets D).ReachableIn 𝔜 C C' ↔
       (Γ ⊔ fromSets D).ReachableIn (𝔜.sup id : Finset α) a b := by
   have hparts := parts_componentsIn_sup h𝔜
   have hsub {C} (hC : C ∈ 𝔜) : C ⊆ 𝔜.sup id := le_sup (f := id) hC

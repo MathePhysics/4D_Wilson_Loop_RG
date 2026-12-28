@@ -28,7 +28,7 @@ factors of the groups (`PreGroupingTerm.hasSum_regrouping_termFactor_mul`).
 
 ## Main definitions
 
-* `vacuumLinkFactor φ φ₀ λ`: the factor `u_λ = exp((-1)^{|T|}(φ(𝒞) - φ₀(𝒞))) - 1` of a link
+* `linkFactor φ φ₀ λ`: the factor `u_λ = exp((-1)^{|T|}(φ(𝒞) - φ₀(𝒞))) - 1` of a link
   (`eq:link-factor`), for the weights `φ`, `φ₀` of the clusters at the configuration and at the
   reference data.
 * `vacuumOccurrenceFactor φ₀ s 𝒞`: the factor `v_𝒞 = exp((s - 1) φ₀(𝒞)) - 1` of a vacuum occurrence
@@ -59,7 +59,7 @@ factors of the groups (`PreGroupingTerm.hasSum_regrouping_termFactor_mul`).
   vacuum polymers at the configuration and at the reference data, which come from the vacuum
   activities of the step (`prop:marked-polymers`), and `φ_k` from the reference gas of the step
   `k` (`DressedLoopForm.clusterNumber`); here they are functions `u`, `v`, `φ`, so that the
-  multiplicativity holds for any of them.  `vacuumLinkFactor` and `vacuumOccurrenceFactor` are
+  multiplicativity holds for any of them.  `linkFactor` and `vacuumOccurrenceFactor` are
   [WL]'s formulas; formed with the weights of the clusters as multisets
   (`HardCoreGas.clusterWeight`), which vanish off the clusters, they vanish off the clusters too.
 * **The tensors** `e^{-Ψ_∘(M)} H̃(M)` of the marked polymers and the insertions of the members are
@@ -83,42 +83,42 @@ namespace CoreLean.WilsonLoop
 
 section Factors
 
-variable {P : Type*} (φ φ₀ : Multiset P → ℂ)
+variable {ι β : Type*} (φ φ₀ : ι → ℂ)
 
-/-- **The factor of a link** ([WL] `eq:link-factor`): for a link `λ = (T, 𝒞)`,
-`u_λ = exp((-1)^{|T|} y_𝒞) - 1`, `y_𝒞 = φ(𝒞) - φ₀(𝒞)` the difference of the weights of the
-cluster at the configuration and at the reference data. -/
-def vacuumLinkFactor (l : Finset P × Multiset P) : ℂ :=
+/-- **The factor of a link** ([WL] `eq:link-factor`): for a link `λ = (T, 𝒞)` of a set `T` of
+marked polymers and a cluster `𝒞`, `u_λ = exp((-1)^{|T|} y_𝒞) - 1`, `y_𝒞 = φ(𝒞) - φ₀(𝒞)` the
+difference of the weights of the cluster at the configuration and at the reference data. -/
+def linkFactor (l : Finset β × ι) : ℂ :=
   Complex.exp ((-1) ^ #l.1 * (φ l.2 - φ₀ l.2)) - 1
 
 /-- **The factor of a vacuum occurrence** ([WL] `eq:vacuum-occurrences`): for a cluster `𝒞`
 incompatible with `s` marked polymers, `v_𝒞 = exp((s - 1) φ₀(𝒞)) - 1`, `φ₀(𝒞)` the weight of the
 cluster at the reference data. -/
-def vacuumOccurrenceFactor (s : ℕ) (𝒞 : Multiset P) : ℂ :=
+def vacuumOccurrenceFactor (s : ℕ) (𝒞 : ι) : ℂ :=
   Complex.exp (((s : ℂ) - 1) * φ₀ 𝒞) - 1
 
 variable {φ φ₀}
 
 /-- **The factor of a link vanishes at the reference data** ([WL] after `eq:link-factor`). -/
-theorem vacuumLinkFactor_eq_zero {l : Finset P × Multiset P} (h : φ l.2 = φ₀ l.2) :
-    vacuumLinkFactor φ φ₀ l = 0 := by
-  simp [vacuumLinkFactor, h]
+theorem linkFactor_eq_zero {l : Finset β × ι} (h : φ l.2 = φ₀ l.2) :
+    linkFactor φ φ₀ l = 0 := by
+  simp [linkFactor, h]
 
 /-- The factor of a link whose cluster has the weight `0` at the configuration and at the
 reference data (a multiset which is not a cluster, for the weights of the clusters as multisets)
 vanishes. -/
-theorem vacuumLinkFactor_eq_zero_of_eq_zero {l : Finset P × Multiset P} (h : φ l.2 = 0)
-    (h₀ : φ₀ l.2 = 0) : vacuumLinkFactor φ φ₀ l = 0 :=
-  vacuumLinkFactor_eq_zero (h.trans h₀.symm)
+theorem linkFactor_eq_zero_of_eq_zero {l : Finset β × ι} (h : φ l.2 = 0)
+    (h₀ : φ₀ l.2 = 0) : linkFactor φ φ₀ l = 0 :=
+  linkFactor_eq_zero (h.trans h₀.symm)
 
 /-- The factor of a vacuum occurrence incompatible with one marked polymer vanishes. -/
 @[simp]
-theorem vacuumOccurrenceFactor_one (𝒞 : Multiset P) : vacuumOccurrenceFactor φ₀ 1 𝒞 = 0 := by
+theorem vacuumOccurrenceFactor_one (𝒞 : ι) : vacuumOccurrenceFactor φ₀ 1 𝒞 = 0 := by
   simp [vacuumOccurrenceFactor]
 
 /-- The factor of a vacuum occurrence whose cluster has the weight `0` at the reference data (a
 multiset which is not a cluster, for the weights of the clusters as multisets) vanishes. -/
-theorem vacuumOccurrenceFactor_eq_zero {𝒞 : Multiset P} (h : φ₀ 𝒞 = 0) (s : ℕ) :
+theorem vacuumOccurrenceFactor_eq_zero {𝒞 : ι} (h : φ₀ 𝒞 = 0) (s : ℕ) :
     vacuumOccurrenceFactor φ₀ s 𝒞 = 0 := by
   simp [vacuumOccurrenceFactor, h]
 
