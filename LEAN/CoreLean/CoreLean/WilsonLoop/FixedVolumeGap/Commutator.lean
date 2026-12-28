@@ -3,6 +3,8 @@ module
 public import CoreLean.WilsonLoop.FixedVolumeGap.Magnetic
 public import CoreLean.WilsonLoop.FixedVolumeGap.Slice
 public import CoreLean.WilsonLoop.FixedVolumeGap.Sparse
+public import CoreLean.WilsonLoop.FixedVolumeGap.TransferPower
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KernelHilbertSchmidt
 
 /-!
 # The magnetic projections nearly commute with the half-period operator
@@ -22,8 +24,9 @@ the sparse event has probability tending to one (`exists_tendsto_torusGibbs_not_
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.hilbertSchmidtNormSq_commutator_projection_halfPeriodTransfer` (`sorry`):
-  the identity of fv:278.
+* `CoreLean.WilsonLoop.hilbertSchmidtNormSq_commutator_projection_halfPeriodTransfer`: the identity
+  of fv:278, from the Hilbert–Schmidt norm of an integral operator and the transfer-matrix
+  identity (`lintegral_transferKernelPow_mul`, `sorry`).
 * `CoreLean.WilsonLoop.magneticCommutatorsVanish_of_le`: the commutator estimate
   (`MagneticCommutatorsVanish`) for every coupling sequence `β_K ≥ a K - C`, `a > 0`, and `L ≥ 2`.
 
@@ -57,6 +60,14 @@ omit [NeZero L] in
 theorem cubeSides_apply (K : ℕ) (i : Fin 4) : cubeSides L mT K i = 2 * L ^ (mT + K) :=
   Fin.cases rfl (fun _ ↦ rfl) i
 
+/-- The partition function of `C_R` is that of [WL] on the cube of side `2 L^{m_T + K}`, the
+normalisation of `B_K`. -/
+theorem torusPartitionFn_cubeSides (K : ℕ) (β : ℝ) :
+    torusPartitionFn G (cubeSides L mT K) β = partitionFunction G (2 * L ^ (mT + K)) β := by
+  rw [← torusPartitionFn_const]
+  congr 1
+  exact funext (cubeSides_apply L mT K)
+
 /-- **[FV] fv:278, closing two half-periods**: the square of the Hilbert–Schmidt norm of the
 commutator of a magnetic projection `P_{m,K}` with the half-period operator `B_K` is the
 probability, under the Gibbs measure of the four-dimensional cube `C_R`, that exactly one of the
@@ -64,13 +75,13 @@ slices at the times `0` and `R / 2` has the flux label `m`:
 `‖[P_{m,K}, B_K]‖²_HS = 𝔼_{K,C_R} |𝟙{m(0) = m} - 𝟙{m(R/2) = m}|²`.
 
 The commutator is the integral operator with the kernel `(𝟙_m(U) - 𝟙_m(V)) B_K(U, V)`, whose
-Hilbert–Schmidt norm is its `L²` norm; `B_K(U, V)² = B_K(U, V) B_K(V, U)` (the kernel is real
-and symmetric), and the integral of `B_K(U, V) B_K(V, U)` against a function of `(U, V)` is the
-integral over the fields of `C_R` of that function of its slices at `0` and `R/2`, divided by
-`Z_K(C_R)` (the kernel of `T_K^j` composes the temporal bonds of `j` steps; the case of the
-constant function is `traceNorm_transfer_pow`).  Lattice and functional analysis: the
-Hilbert–Schmidt norm of an integral operator (`hilbertSchmidtNormSq_eq_tsum_hilbertBasis`) and
-the transfer-matrix identity; no estimate of the construction is needed. -/
+Hilbert–Schmidt norm is its `L²` norm (`hilbertSchmidtNormSq_indicatorL_mul_sub_mul_indicatorL`);
+`B_K(U, V)² = B_K(U, V) B_K(V, U)`, the kernel being real and symmetric
+(`transferKernelPow_swap`), and the transfer-matrix identity
+(`lintegral_transferKernelPow_mul_eq_torusGibbs`) closes the two half-periods `j = L^{m_T + K}`
+into `C_R`, whose partition function cancels the normalisation of `B_K`.  Rests on the
+Hilbert–Schmidt norm in a Hilbert basis (`hilbertSchmidtNormSq_eq_tsum_hilbertBasis`) and the
+transfer-matrix identity (`lintegral_transferKernelPow_mul`). -/
 theorem hilbertSchmidtNormSq_commutator_projection_halfPeriodTransfer (β : ℕ → ℝ) (K : ℕ)
     {c : G.UniversalCover} {δ : ℝ} {D : ℕ} (ℓ : FluxLabelling c δ D (spatialSides L mT K))
     (m : CoordinatePlane 3 → c.Γ) :
@@ -78,11 +89,58 @@ theorem hilbertSchmidtNormSq_commutator_projection_halfPeriodTransfer (β : ℕ 
         halfPeriodTransfer G L mT β K * ℓ.projection m).hilbertSchmidtNormSq =
       torusGibbs G (cubeSides L mT K) (β K)
         {U | ¬ (ℓ (U.slice 0) = m ↔ ℓ (U.slice (L ^ (mT + K) : ℕ)) = m)} := by
-  -- the Hilbert–Schmidt norm read in a Hilbert basis, and the transfer-matrix identity, whose
-  -- case of the constant function is the trace of a power of the transfer operator
-  have _ := @ContinuousLinearMap.hilbertSchmidtNormSq_eq_tsum_hilbertBasis.{0, 0, 0, 0}
-  have _ := @traceNorm_transfer_pow
-  sorry
+  set j := L ^ (mT + K)
+  have hj : j ≠ 0 := pow_ne_zero _ (NeZero.ne L)
+  set n := spatialSides L mT K
+  set Z := partitionFunction G (2 * j) (β K)
+  have hZ : 0 < Z := by
+    have h := torusPartitionFn_pos G (cubeSides L mT K) (β K)
+    rwa [torusPartitionFn_cubeSides] at h
+  set s := ℓ.toFun ⁻¹' {m}
+  set E := {p : TorusField G n × TorusField G n | ¬ (p.1 ∈ s ↔ p.2 ∈ s)}
+  have hE : MeasurableSet E :=
+    (((ℓ.measurableSet_preimage m).preimage measurable_fst).iff
+      ((ℓ.measurableSet_preimage m).preimage measurable_snd)).compl
+  -- `B_K` is the integral operator of `Z^{-1/2} T^j(U, V)`
+  have hB : halfPeriodTransfer G L mT β K = kernelOperator (torusHaar G n)
+      (((Real.sqrt Z)⁻¹ : ℂ) • kernelPow (torusHaar G n) (transferKernel G n (β K)) j) := by
+    rw [kernelOperator_smul, ← transfer_pow G n (β K) hj]
+    rfl
+  -- its kernel squared is `Z⁻¹ T^j(U, V) T^j(V, U)`
+  have hk (p : TorusField G n × TorusField G n) :
+      ‖(((Real.sqrt Z)⁻¹ : ℂ) • kernelPow (torusHaar G n) (transferKernel G n (β K)) j) p‖ₑ ^ 2 =
+        ENNReal.ofReal Z⁻¹ * ENNReal.ofReal
+          (transferKernelPow G n (β K) j p * transferKernelPow G n (β K) j p.swap) := by
+    rw [ContinuousMap.smul_apply, smul_eq_mul, kernelPow_transferKernel, transferKernelPow_swap,
+      ← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), ← ENNReal.ofReal_mul (by positivity),
+      norm_mul, norm_inv, Complex.norm_real, Complex.norm_real, Real.norm_of_nonneg
+        (Real.sqrt_nonneg _), mul_pow, inv_pow, Real.sq_sqrt hZ.le, Real.norm_eq_abs, sq_abs, sq]
+  have hev : MeasurableSet {U : TorusField G (cubeSides L mT K) |
+      ¬ (ℓ (U.slice 0) = m ↔ ℓ (U.slice (j : ℕ)) = m)} :=
+    hE.preimage ((TorusField.continuous_slice 0).measurable.prodMk
+      (TorusField.continuous_slice _).measurable)
+  rw [hB, FluxLabelling.projection, hilbertSchmidtNormSq_indicatorL_mul_sub_mul_indicatorL]
+  calc ∫⁻ p, E.indicator (fun p ↦ ‖(((Real.sqrt Z)⁻¹ : ℂ) •
+          kernelPow (torusHaar G n) (transferKernel G n (β K)) j) p‖ₑ ^ 2) p
+          ∂(torusHaar G n).prod (torusHaar G n)
+      = ENNReal.ofReal Z⁻¹ * ∫⁻ p, E.indicator 1 p * ENNReal.ofReal
+          (transferKernelPow G n (β K) j p * transferKernelPow G n (β K) j p.swap)
+          ∂(torusHaar G n).prod (torusHaar G n) := by
+        rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+        refine lintegral_congr fun p ↦ ?_
+        by_cases hp : p ∈ E
+        · rw [Set.indicator_of_mem hp, Set.indicator_of_mem hp, hk, Pi.one_apply, one_mul]
+        · rw [Set.indicator_of_notMem hp, Set.indicator_of_notMem hp, zero_mul, mul_zero]
+    _ = ENNReal.ofReal Z⁻¹ * (ENNReal.ofReal (torusPartitionFn G (cubeSides L mT K) (β K)) *
+          ∫⁻ U, E.indicator 1 (U.slice 0, U.slice (j : ZMod (2 * j)))
+            ∂torusGibbs G (cubeSides L mT K) (β K)) := by
+        rw [lintegral_transferKernelPow_mul_eq_torusGibbs G n (β K) hj hj (two_mul j).symm
+          (measurable_one.indicator hE)]
+    _ = torusGibbs G (cubeSides L mT K) (β K)
+          {U | ¬ (ℓ (U.slice 0) = m ↔ ℓ (U.slice (j : ℕ)) = m)} := by
+        rw [torusPartitionFn_cubeSides, ← mul_assoc, ← ENNReal.ofReal_mul (inv_nonneg.2 hZ.le),
+          inv_mul_cancel₀ hZ.ne', ENNReal.ofReal_one, one_mul, ← lintegral_indicator_one hev]
+        rfl
 
 variable {G L mT}
 

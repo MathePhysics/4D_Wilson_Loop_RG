@@ -148,8 +148,11 @@ theorem transfer_isPositive {β : ℝ} (hβ : 0 ≤ β) : (transfer G m β).IsPo
 ([FV] fv:48: `Tr T_K^{lR/h_K} = Z_K(X_l)`): for `k ≥ 1`, `Tr T^k = Z(k, m)`, the partition function
 of the lattice with time side `k` and spatial sides `m`, the time direction being `0`.  For the
 positive operator `T` (`β ≥ 0`, `transfer_isPositive`) the trace norm is the trace.  Lattice and
-functional analysis: the kernel of `T^k` is the `k`-fold composite of the kernel, and its integral
-on the diagonal is `Z(k, m)` by Fubini. -/
+functional analysis: the kernel of `T^k` is the `k`-fold composite of the kernel
+(`transfer_pow`), and its integral on the diagonal is `Z(k, m)` by Fubini.  For `k = 2j` this is
+the case `f = 1` of the transfer-matrix identity (`lintegral_transferKernelPow_mul`), once
+`Tr T^{2j} = ‖T^j‖²_HS` (`T` positive) and `‖T^j‖²_HS = ∫∫ |T^j(U, V)|²`
+(`hilbertSchmidtNormSq_kernelOperator`). -/
 theorem traceNorm_transfer_pow {β : ℝ} (hβ : 0 ≤ β) (k : ℕ) [NeZero k] :
     ((transfer G m β) ^ k).traceNorm =
       ENNReal.ofReal (torusPartitionFn G (Fin.cons k m : Fin (d + 1) → ℕ) β) := by

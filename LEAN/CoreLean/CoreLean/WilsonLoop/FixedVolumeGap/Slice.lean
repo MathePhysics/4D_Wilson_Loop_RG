@@ -136,6 +136,12 @@ theorem slice_apply (U : TorusField G (Fin.cons n₀ m : Fin (d + 1) → ℕ)) (
     (x : TorusSite m) : U.slice t i x = U i.succ (TorusSite.cons t x) :=
   rfl
 
+/-- The slice at a fixed time is a continuous function of the field. -/
+@[fun_prop]
+theorem continuous_slice (t : ZMod n₀) :
+    Continuous fun U : TorusField G (Fin.cons n₀ m : Fin (d + 1) → ℕ) ↦ U.slice t :=
+  continuous_pi fun _ ↦ continuous_pi fun _ ↦ continuous_apply _ |>.comp (continuous_apply _)
+
 /-- The plaquettes of a slice are the spatial plaquettes of the field. -/
 theorem plaq_slice (U : TorusField G (Fin.cons n₀ m : Fin (d + 1) → ℕ)) (t : ZMod n₀) (μ ν : Fin d)
     (x : TorusSite m) : (U.slice t).plaq μ ν x = U.plaq μ.succ ν.succ (TorusSite.cons t x) := by
