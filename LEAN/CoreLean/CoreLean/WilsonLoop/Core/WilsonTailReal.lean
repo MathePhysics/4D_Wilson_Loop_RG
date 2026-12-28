@@ -14,10 +14,11 @@ public import CoreLean.WilsonLoop.Core.WilsonTailOuter
 * `Label.WilsonTailDataAgree`: the agreements of the data of the five configurations.
 * `Label.AreSmallOld.WilsonTailMinimisers`: they are minimisers in the axial gauge.
 * `Label.AreSmallOld.IsWilsonTailAt` collects the real configurations and data of one component.
-* `Label.wilsonLayer` gives the units of the common site count.
-* `MinimiserConstants.exists_norm_wilsonPart_sub_local_le` bounds the tail at the given forms.
-* `MinimiserConstants.exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds` is the same
-  estimate with the depth bounded by `eq:cascade-factor-bounds`.
+* `MinimiserConstants.exists_isWilsonTailNumbers`: the thresholds of the five estimates hold for
+  small regularity parameters.
+
+The bound of the tail is `MinimiserConstants.exists_norm_wilsonPart_sub_localInner_le`
+(`Core/WilsonTailUniform.lean`).
 
 ## Implementation notes
 
@@ -28,7 +29,7 @@ is input. The comparison on the five pairs needs no identity at truncated parame
 ## References
 
 Core, `lem:wilson-tail`, `def:wilson-part`, `def:chain-pair`, `def:label-data`, `def:box-pair`,
-`prop:chain-real`, `eq:cascade-factor-bounds`.
+`prop:chain-real`.
 -/
 
 @[expose] public section
@@ -172,33 +173,6 @@ local notation "B" => Label.labelSeqOn ℓ 𝔟 Y₁
 local notation "S" => 𝔟.toCubeTestParams.freeSeq n ℓ.ord_le W
 local notation "E" => h𝒳.newSeqOn 𝔟 hL Y₃
 
-variable (ℓ) in
-/-- **The units of `𝒩_𝖻`** (Core, `lem:wilson-tail`). On `X` use the label localised to
-`X`, the finer of the two label sequences. Elsewhere use the label of the body. -/
-def wilsonLayer (x : Site C.size) : ℕ :=
-  if x ∈ W then (D).toDomSeq.sc x else (B).toDomSeq.sc x
-
-/-- **Comparison of the layer indices in the five brackets** (Core, `lem:wilson-tail`).
-Each site is counted once. On `X` the localised layer is no higher than either the
-original layer or the layer of the minimal sequence. -/
-theorem wilsonLayer_le (x : Site C.size) :
-    ℓ.wilsonLayer 𝔟 X x ≤ (B).toDomSeq.sc x ∧ ℓ.wilsonLayer 𝔟 X x ≤ n ∧
-      (x ∈ W → ℓ.wilsonLayer 𝔟 X x ≤ ℓ.toDomainSeq.toDomSeq.sc x ∧
-        ℓ.wilsonLayer 𝔟 X x ≤ (S).toDomSeq.sc x) := by
-  have hd := ((D).toDomSeq.mem_iff x _).2 le_rfl
-  have hb : ℓ.wilsonLayer 𝔟 X x ≤ (B).toDomSeq.sc x := by
-    unfold wilsonLayer
-    split
-    · exact ((B).toDomSeq.mem_iff x _).1
-        (DomainSeq.localisedSeq_Ω_mono (fun _ ↦ Subset.rfl) unionSites_subset_bodyDomain _ hd)
-    · exact le_rfl
-  have hn : (B).Ω (n + 1) = ∅ := DomainSeq.localisedSeq_Ω_of_lt (Nat.lt_succ_self n)
-  refine ⟨hb, hb.trans (DomainSeq.le_of_mem_Ω hn
-    (((B).toDomSeq.mem_iff x _).2 le_rfl)), fun hx ↦ ?_⟩
-  rw [wilsonLayer, ite_eq_left hx]
-  exact ⟨ℓ.le_sc_iff.2 (DomainSeq.localisedSeq_Ω_subset _ hd),
-    ((S).toDomSeq.mem_iff _ _).1 (DomainSeq.localisedSeq_Ω_subset_minimalSeq _ hd)⟩
-
 variable [CompactSpace G.carrier] [NeZero N]
 
 /-- **The five configurations of the Wilson tail are minimisers in the axial gauge** (Core,
@@ -248,8 +222,7 @@ the shell on the grid `𝗋_n`. Only the five pairs used by the proof are needed
 Outside `W_h` the plaquettes of `c₁` have the bound `t` everywhere on the body, and those of
 `c_X^{(0)}` everywhere on `X`, as in the Core. The Wilson tail uses the first in `X^{∼1}` only, and
 the terms of the cubes of `def:left-behind`(K4) outside `X^{∼1}` use it there (`ω'_T` of
-`prop:lumped-real`); it uses the second near the complement of `X` only, where the weight
-`χ_X - χ_in` of the coupling error does not vanish. -/
+`prop:lumped-real`).  The second is a hypothesis of the lemma which its proof does not use. -/
 structure AreSmallOld.IsWilsonTailAt (aStar b t : ℝ)
     (F c₁ c₃ c₀ U₀ Uₙ : GField G C.size) (V₁ V₀ : Data G C.toScales)
     (V : GField G (C.cellNum n)) (body full box free : Config N C.size) : Prop
@@ -310,84 +283,11 @@ theorem AreSmallOld.isWilsonTailAt_one (hX : X ∈ 𝒳) {aStar : ℝ} (ha : 0 <
     | intros; exact le_rfl
     | trivial
 
-variable {h𝒳 hL 𝔟 X} {a b t : ℝ} {F c₁ c₃ c₀ U₀ Uₙ : GField G C.size}
-  {V₁ V₀ : Data G C.toScales} {V : GField G (C.cellNum n)} {body full box free : Config N C.size}
-
-namespace AreSmallOld.IsWilsonTailAt
-
-variable (h : h𝒳.IsWilsonTailAt hL 𝔟 X a b t F c₁ c₃ c₀ U₀ Uₙ V₁ V₀ V body full box free)
-include h
-
-omit [NeZero N] in
-/-- **Replacing the four values by their real representatives** (Core, `lem:wilson-tail`).
-Only the bonds in the specified supports enter the actions. -/
-theorem brackets_add_error_eq (g : ℕ → ℝ) (φ : ℕ → Site C.size → ℝ) :
-    ℓ.wilsonBrackets X g φ body full c₀.toConfig box free +
-      ℓ.wilsonCouplingError X g φ body c₀.toConfig =
-    ℓ.wilsonBrackets X g φ c₁.toConfig c₃.toConfig c₀.toConfig U₀.toConfig Uₙ.toConfig +
-      ℓ.wilsonCouplingError X g φ c₁.toConfig c₀.toConfig := by
-  have he : plaquetteActionOn W 1 box = plaquetteActionOn W 1 U₀.toConfig :=
-    plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := 1) (by rw [Config.gauge_one]; exact h.box_eq)
-  rw [← wilsonActions_sub_local_eq, ← wilsonActions_sub_local_eq,
-    weightedAction_congr_of_bondsIn h.body_eq (fun _ hx _ _ hμν ↦
-      plaqCorners_subset_bodyDomain (Set.mem_of_indicator_ne_zero hx) hμν.ne),
-    weightedAction_congr_of_bondsIn h.full_eq (fun _ hx _ _ hμν ↦
-      plaqCorners_subset_bodyDomain (Set.mem_of_indicator_ne_zero hx) hμν.ne),
-    plaquetteAction_congr_of_eqOnBondsIn (ζ := ℓ.boxActionWeight X)
-      (fun _ ↦ boxActionWeight_eq_zero_of_not_subset) h.box_eq,
-    plaquetteAction_congr_of_eqOnBondsIn (ζ := ℓ.boxActionWeight X)
-      (fun _ ↦ boxActionWeight_eq_zero_of_not_subset) h.free_eq,
-    localWilsonPart, he, localWilsonPart]
-
-/-- **The coupling error in the common count** (Core, `lem:wilson-tail`). On `X` the
-body plaquette bound also holds in the possibly finer units of the local label. -/
-theorem norm_couplingError_le (hsep : ℓ.Separated) {φ : ℕ → Site C.size → ℝ}
-    (hφ : ℓ.AreCutoffs φ) {g : ℕ → ℝ} {β : ℝ}
-    (hβ : ∀ i, P.oldOrder n ≤ i → i ≤ n → |(g (i - 1) ^ 2)⁻¹ - (g i ^ 2)⁻¹| ≤ β) :
-    ‖ℓ.wilsonCouplingError X g φ c₁.toConfig c₀.toConfig‖ ≤
-      6 * (P.depth + 1) * β * ℓ.wilsonCount P X (ℓ.wilsonLayer 𝔟 X) * t ^ 2 := by
-  have hX := h𝒳 X h.mem
-  refine hX.norm_wilsonCouplingError_le hsep hφ hβ (ℓ.wilsonLayer 𝔟 X) c₁ c₀ ?_ ?_
-  · intro p hp hx _
-    have ht := h.body_plaq p (mem_plaquettesIn.2 ⟨hp,
-      plaqCorners_subset_bodyDomain (mem_sdiff.1 hx).1 hp.ne⟩) (mem_sdiff.1 hx).2
-    have hs := C.spacing_pos
-    have ht₀ := nonneg_of_mul_nonneg_left ((plaqDev c₁ p).coe_nonneg.trans ht)
-      (pow_pos (div_pos (hs _) (hs _)) _)
-    exact ht.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀
-      (div_nonneg (hs _).le (hs _).le) (div_le_div_of_nonneg_left (hs _).le (hs _)
-        (C.spacing_monotone (wilsonLayer_le (ℓ := ℓ) 𝔟 X p.1).1)) _) ht₀)
-  · intro p hp hx hw
-    have hc := (hX.mem_sdiff_of_indicator_sub_wilsonInnerWeight_ne_zero (p := p) id hp hw).1
-    rw [wilsonLayer, ite_eq_left (mem_sdiff.1 hx).1]
-    exact h.label_plaq p (mem_plaquettesIn.2 ⟨hp, hc⟩) (mem_sdiff.1 hx).2
-
-end AreSmallOld.IsWilsonTailAt
-
 end Label
 
 namespace MinimiserConstants
 
 open Label
-
-/-- **The five signs and one common bound** (Core, `lem:wilson-tail`).
-Only the first bracket needs the extra contribution `y` of the old region. -/
-private theorem norm_five_brackets_le {u v w z q : ℂ} {A₁ A₂ A₃ A₄ A₅ g x y f e : ℝ}
-    (h₂ : 0 ≤ A₂) (h₃ : 0 ≤ A₃) (h₄ : 0 ≤ A₄) (h₅ : 0 ≤ A₅)
-    (hy : 0 ≤ y) (hf : 0 ≤ f) (he : 0 ≤ e)
-    (hu : ‖u‖ ≤ A₁ * (g * x + y) * f * e) (hv : ‖v‖ ≤ A₂ * g * x * f * e)
-    (hw : ‖w‖ ≤ A₃ * g * x * f * e) (hz : ‖z‖ ≤ A₄ * g * x * f * e)
-    (hq : ‖q‖ ≤ A₅ * g * x * f * e) :
-    ‖-u + v - w + z + q‖ ≤ (A₁ + A₂ + A₃ + A₄ + A₅) * (g * x + y) * f * e := by
-  have lift {a : ℝ} (ha : 0 ≤ a) : a * g * x * f * e ≤ a * (g * x + y) * f * e := by
-    rw [mul_assoc a g]
-    gcongr
-    exact le_add_of_nonneg_right hy
-  simp only [add_mul]
-  refine (norm_add_le _ _).trans (add_le_add ?_ (hq.trans (lift h₅)))
-  refine (norm_add_le _ _).trans (add_le_add ?_ (hz.trans (lift h₄)))
-  refine (norm_sub_le _ _).trans (add_le_add ?_ (hw.trans (lift h₃)))
-  exact (norm_add_le _ _).trans (add_le_add ((norm_neg _).le.trans hu) (hv.trans (lift h₂)))
 
 variable [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
 
@@ -473,153 +373,6 @@ theorem exists_isWilsonTailNumbers (hr : G.IsLogRadius r) (K : MinimiserConstant
     operationClass := ⟨by positivity, h₃, by linarith, by linarith⟩
     le_aCirc := by linarith
     le_radius := by linarith }
-
-/-- **The tail of the Wilson part at a real pair** (Core, `lem:wilson-tail`).
-The forms in `def:wilson-part` are given. The real minimisers at parameters one are
-identified on their supports by `IsWilsonTailAt` (`prop:chain-real` at the new background).
-The count uses the layer of the local label in `X` and that of the body elsewhere.
-The constant and the two comparison thresholds precede the lattice and the fields, and the
-thresholds also precede the comparison `Q`.
-The depth enters through the third bound of `eq:cascade-factor-bounds` at the order `n` only;
-`exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds` takes it from the structure. -/
-theorem exists_norm_wilsonPart_sub_local_le (hr : G.IsLogRadius r) (hG : G.LieInput)
-    (K : MinimiserConstants G r L) :
-    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
-    ∀ {C : CubeSystem} (𝔫 : StageNumbers C G) {eMc : ℕ} {Kd : BackgroundFieldNumbers},
-      𝔫.MinimiserSetting K hr hG eMc → K.TwoMinimisersComparison hr hG eMc Kd Q →
-    ∀ {P : ROperationParams} {b : ℝ}
-      (hnum : K.IsWilsonTailNumbers Q Kd C eMc 𝔫.cubeTest.M₁ Cs cs P.aStar b),
-      32 * Real.log C.L ≤ 27 * Q.δ₂ * (C.L : ℝ) ^ eMc →
-    ∀ {n : ℕ} {ℓ : Label C n} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
-      (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
-      {s : StepNumbers} {T : ThresholdData} {β : ℝ} {φ : ℕ → Site C.size → ℝ},
-      ℓ.Separated → ℓ.AreCutoffs φ → s.IsAdmissible T C → 𝔫.g = s.g →
-      (∀ i, P.oldOrder n ≤ i → i ≤ n → |(s.g (i - 1) ^ 2)⁻¹ - (s.g i ^ 2)⁻¹| ≤ β) →
-      (1 + T.β₀) * Real.sqrt P.depth ≤ Real.log (s.ĝ n ^ (-2 : ℤ)) →
-      T.γ ≤ Real.exp (-(9 * β)) →
-    ∀ {X : Finset (C.pi n ℓ.ord_le).Idx} {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
-      {s₀ t : ℝ} {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
-      {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
-      {H₁ H₂ H₃ : Form1 N C.size} {F c₁ c₃ c₀ U₀ Uₙ : GField G C.size}
-      {V₁ V₀ : Data G C.toScales} {V : GField G (C.cellNum n)},
-      h𝒳.IsWilsonTailAt hnum.le_L 𝔫.toBoundaryParams X P.aStar b t F c₁ c₃ c₀ U₀ Uₙ V₁ V₀ V
-        (h𝒳.bodyConfig hnum.le_L 𝔫 R s₀ X 𝒵 F.toConfig f H₁ H₂ H₃)
-        (h𝒳.fullConfig hnum.le_L 𝔫 X 𝒵 F.toConfig)
-        (𝒵.boxConfig 𝔫 R s₀ X F.toConfig) (𝒵.freeConfig 𝔫 X F.toConfig) →
-      ‖h𝒳.wilsonPart hnum.le_L 𝔫 R s₀ X φ 𝒵 F.toConfig f H₁ H₂ H₃ -
-        ℓ.localWilsonPart X 𝔫.g φ c₀.toConfig (𝒵.boxConfig 𝔫 R s₀ X F.toConfig)‖ ≤
-      A * ((𝔫.g n ^ 2)⁻¹ * ℓ.wilsonCount P.toOperationParams X
-          (ℓ.wilsonLayer 𝔫.toBoundaryParams X) +
-        P.depth * (𝔫.g n ^ 2)⁻¹ * (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4) *
-        (P.aStar + b) ^ 2 * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) +
-      6 * (P.depth + 1) * β * ℓ.wilsonCount P.toOperationParams X
-        (ℓ.wilsonLayer 𝔫.toBoundaryParams X) * t ^ 2 := by
-  obtain ⟨B₁, hb₁, d₁, hd₁, H₁⟩ := exists_norm_wilsonInner_sub_le hr hG K
-  obtain ⟨B₂, -, d₂, hd₂, H₂⟩ := exists_norm_wilsonFree_sub_le hr hG K
-  obtain ⟨B₃, -, d₃, hd₃, H₃⟩ := exists_norm_wilsonBox_sub_le hr hG K
-  obtain ⟨B₄, -, d₄, hd₄, H₄⟩ := exists_norm_wilsonOuter_sub_le hr hG K
-  obtain ⟨B₅, -, d₅, hd₅, H₅⟩ := exists_norm_wilsonCollar_sub_le hr hG K
-  refine ⟨max B₁ (max B₂ (max B₃ (max B₄ B₅))), hb₁.trans (le_max_left ..),
-    min d₁ (min d₂ (min d₃ (min d₄ d₅))), by positivity, fun Q ↦ ?_⟩
-  obtain ⟨A₁, ha₁, H₁⟩ := H₁ Q
-  obtain ⟨A₂, ha₂, H₂⟩ := H₂ Q
-  obtain ⟨A₃, ha₃, H₃⟩ := H₃ Q
-  obtain ⟨A₄, ha₄, H₄⟩ := H₄ Q
-  obtain ⟨A₅, ha₅, H₅⟩ := H₅ Q
-  refine ⟨A₁ + A₂ + A₃ + A₄ + A₅, by positivity, ?_⟩
-  intro C 𝔫 eMc Kd hS hcomp P b hnum hδ n ℓ 𝒳 h𝒳 s T β φ hsep hφ hs hg hβ hdepth hγ
-    X R s₀ t 𝒵 f J₁ J₂ J₃ F c₁ c₃ c₀ U₀ Uₙ V₁ V₀ V h
-  obtain rfl := hS.L_eq
-  obtain rfl := hS.r_eq
-  obtain rfl := hS.eMc_eq
-  have hK := hS.isMinimalOrbit
-  let 𝔟 := 𝔫.toBoundaryParams
-  let j := ℓ.wilsonLayer 𝔟 X
-  have hj := wilsonLayer_le (ℓ := ℓ) 𝔟 X
-  have hjn : ∀ x, j x ≤ n := fun x ↦ (hj x).2.1
-  have hX := h𝒳 X h.mem
-  have m₁ := h.body_min
-  have m₃ := h.full_min
-  have m₀ := h.label_min
-  have mB := h.box_min
-  have mF := h.free_min
-  have ha₀ : 𝔫.toBoundaryParams.a₀v = K.a₀v := hS.a₀v_eq
-  rw [ha₀] at m₁ m₃ m₀ mB mF
-  obtain ⟨_, ax₁⟩ := h.body_ax
-  obtain ⟨_, ax₃⟩ := h.full_ax
-  obtain ⟨_, ax₀⟩ := h.label_ax
-  obtain ⟨_, axB⟩ := h.box_ax
-  obtain ⟨_, axF⟩ := h.free_ax
-  rw [AreSmallOld.wilsonPart_sub_local_eq, h.brackets_add_error_eq, hg]
-  refine (norm_add_le _ _).trans (add_le_add ?_ (h.norm_couplingError_le hsep hφ hβ))
-  unfold wilsonBrackets
-  refine norm_five_brackets_le ha₂ ha₃ ha₄ ha₅ (by positivity) (by positivity)
-    (by positivity) ?_ ?_ ?_ ?_ ?_
-  · exact H₁ 𝔟 hK hcomp (hnum.mono (by simp) (by simp))
-      hδ h𝒳 h.mem hsep hφ hs hβ hdepth hγ (V := V₁) (V' := V₀)
-      (h.innerBonds hX hnum.le_L b).1 (h.innerBonds hX hnum.le_L b).2 h.innerData
-      m₁ m₀ ax₁ ax₀ j (fun x hx ↦ ((hj x).2.2 hx).1)
-  · exact H₂ 𝔟 hK hcomp (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff]))
-      h𝒳 h.mem (fun _ _ _ ↦ by rw [cubeData_self])
-      (fun _ _ _ _ _ ↦ (bondDeviation_self _ _).trans_le zero_le) h.freeData
-      m₃ mF ax₃ axF j hjn (s.g n)
-  · have hm : 𝔫.cubeTest.M₁ = K.M₁ := hS.M₁_eq
-    specialize H₃ hK hcomp (C := C) (he := 𝔫.cubeTest.heMc) (aStar := P.aStar) (b := b)
-    rw [← hm] at H₃
-    exact H₃ (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff])) hX
-      (h.boxBonds hX minimalSeq_Ω_succ) h.boxData mB mF axB axF j hjn (s.g n)
-  · exact H₄ 𝔟 hK hcomp (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff]))
-      h𝒳 h.mem (V := V₁) (fun c hc ↦
-        have hc := hX.mem_layerBonds_of_mem_outerRegion 𝔟 hc
-        h.body_top hnum.le_L c hc.1 hc.2.1 hc.2.2) h.outerData
-      m₃ m₁ ax₃ ax₁ j hjn (s.g n)
-  · exact H₅ 𝔟 hK hcomp (hnum.mono (by simp [le_max_iff]) (by simp [min_le_iff]))
-      hX (h.collarBonds hX) h.collarData m₀ mB ax₀ axB j (fun x hx ↦ ((hj x).2.2 hx).2) (s.g n)
-
-/-- **The tail of the Wilson part at a real pair, at the depth of the Core** (Core,
-`lem:wilson-tail`, `eq:cascade-factor-bounds`): `exists_norm_wilsonPart_sub_local_le` for the
-constants `a` of `def:admissible`, where the bounds of `lem:cascade-factor`(ii) hold at the
-order `n` for the depth of the operation. For small `γ` they hold at all orders at which a
-component can be small and old (`ParameterSystem.IsAdmissible.cascadeFactorBounds`). -/
-theorem exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (K : MinimiserConstants G r L) :
-    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧
-    ∀ {C : CubeSystem} (𝔫 : StageNumbers C G) {eMc : ℕ} {Kd : BackgroundFieldNumbers},
-      𝔫.MinimiserSetting K hr hG eMc → K.TwoMinimisersComparison hr hG eMc Kd Q →
-    ∀ {P : ROperationParams} {b : ℝ}
-      (hnum : K.IsWilsonTailNumbers Q Kd C eMc 𝔫.cubeTest.M₁ Cs cs P.aStar b),
-      32 * Real.log C.L ≤ 27 * Q.δ₂ * (C.L : ℝ) ^ eMc →
-    ∀ {n : ℕ} {ℓ : Label C n} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
-      (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
-      {s : StepNumbers} {a : AdmissibleConstants} {β κs : ℝ} {N₀ : ℕ}
-      {φ : ℕ → Site C.size → ℝ},
-      ℓ.Separated → ℓ.AreCutoffs φ → s.IsAdmissible a.thresholdData C → 𝔫.g = s.g →
-      (∀ i, P.oldOrder n ≤ i → i ≤ n → |(s.g (i - 1) ^ 2)⁻¹ - (s.g i ^ 2)⁻¹| ≤ β) →
-      a.CascadeFactorBounds C.L s.ĝ κs P.depth N₀ n →
-      a.γ ≤ Real.exp (-(9 * β)) →
-    ∀ {X : Finset (C.pi n ℓ.ord_le).Idx} {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
-      {s₀ t : ℝ} {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
-      {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
-      {H₁ H₂ H₃ : Form1 N C.size} {F c₁ c₃ c₀ U₀ Uₙ : GField G C.size}
-      {V₁ V₀ : Data G C.toScales} {V : GField G (C.cellNum n)},
-      h𝒳.IsWilsonTailAt hnum.le_L 𝔫.toBoundaryParams X P.aStar b t F c₁ c₃ c₀ U₀ Uₙ V₁ V₀ V
-        (h𝒳.bodyConfig hnum.le_L 𝔫 R s₀ X 𝒵 F.toConfig f H₁ H₂ H₃)
-        (h𝒳.fullConfig hnum.le_L 𝔫 X 𝒵 F.toConfig)
-        (𝒵.boxConfig 𝔫 R s₀ X F.toConfig) (𝒵.freeConfig 𝔫 X F.toConfig) →
-      ‖h𝒳.wilsonPart hnum.le_L 𝔫 R s₀ X φ 𝒵 F.toConfig f H₁ H₂ H₃ -
-        ℓ.localWilsonPart X 𝔫.g φ c₀.toConfig (𝒵.boxConfig 𝔫 R s₀ X F.toConfig)‖ ≤
-      A * ((𝔫.g n ^ 2)⁻¹ * ℓ.wilsonCount P.toOperationParams X
-          (ℓ.wilsonLayer 𝔫.toBoundaryParams X) +
-        P.depth * (𝔫.g n ^ 2)⁻¹ * (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4) *
-        (P.aStar + b) ^ 2 * Real.exp (-(Q.δ₂ * C.M * C.R n / 8)) +
-      6 * (P.depth + 1) * β * ℓ.wilsonCount P.toOperationParams X
-        (ℓ.wilsonLayer 𝔫.toBoundaryParams X) * t ^ 2 := by
-  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_norm_wilsonPart_sub_local_le hr hG K
-  refine ⟨Cs, hCs, cs, hcs, fun Q ↦ ?_⟩
-  obtain ⟨A, hA, H⟩ := H Q
-  refine ⟨A, hA, ?_⟩
-  intro C 𝔫 eMc Kd hS hcomp P b hnum hδ n ℓ 𝒳 h𝒳 s a β κs N₀ φ hsep hφ hs hg hβ hF hγ
-  exact H 𝔫 hS hcomp hnum hδ h𝒳 hsep hφ hs hg hβ (hF.sqrt_depth_le n (Nat.sub_le _ _) le_rfl) hγ
 
 end MinimiserConstants
 

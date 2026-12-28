@@ -7,10 +7,9 @@ public import CoreLean.WilsonLoop.Core.WilsonTailReal
 /-!
 # The Wilson tail uniformly in the order — `lem:wilson-tail`
 
-The Wilson part of a component differs from the local part `Label.localWilsonPartInner`, which has
-the change of the coupling on the inner plaquettes only, by the tail of `lem:wilson-tail` of the
-Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) without the term `A(eχ_coll, c_X^{(0)})`.  All the
-remaining terms can be counted with the layers of the label localised to the body of the component.
+The Wilson part of a component differs from its local part `Label.localWilsonPartInner` by the tail
+of `lem:wilson-tail` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`).  All its terms can be
+counted with the layers of the label localised to the body of the component.
 Near the complement of `X` these are `n`, and the number `𝒩_𝖻` of the sites of `X^∼` outside `W_h`
 in the units of these layers is at most `3 N (100 L M R_{h+1})⁴`.  So the tail is bounded uniformly
 in the order `n`, in the following sense: apart from the constants, the bounds `a_⋆ + b`, `t`,
@@ -26,10 +25,10 @@ as in the Core.
 
 ## Implementation notes
 
-`MinimiserConstants.exists_norm_wilsonPart_sub_local_le` (`Core/WilsonTailReal.lean`) is the
-statement for the local part of the Core.  Its number `𝒩_𝖻` has the layers of the sequence localised
-to `X` and is not bounded in `n` (`Label.IsSmallOld.pow_three_le_wilsonCount`): the term
-`A(eχ_coll, c_X^{(0)})` needs them, and the form of the bracket (5) which it uses.
+With the layers of the sequence localised to `X` the number `𝒩_𝖻` is not bounded in `n`
+(`Label.IsSmallOld.pow_three_le_wilsonCount`).  So the bracket (5), the only term with plaquettes
+next to the complement of `X`, is counted separately
+(`MinimiserConstants.exists_norm_wilsonCollar_sub_le_pow`).
 
 ## References
 
@@ -154,17 +153,27 @@ variable [CompactSpace G.carrier] {P : OperationParams}
   {F c₁ c₃ c₀ U₀ Uₙ : GField G C.size} {V₁ V₀ : Data G C.toScales} {V : GField G (C.cellNum n)}
   {body full box free : Config N C.size}
 
-/-- **Replacing the four values by their real representatives** (Core, `lem:wilson-tail`), without
-the coupling term of the collar. -/
+/-- **Replacing the four values by their real representatives** (Core, `lem:wilson-tail`).
+Only the bonds in the specified supports enter the actions. -/
 theorem brackets_sub_outerCoupling_eq [NeZero N]
     (h : h𝒳.IsWilsonTailAt hL 𝔟 X a b t F c₁ c₃ c₀ U₀ Uₙ V₁ V₀ V body full box free)
     (g : ℕ → ℝ) (φ : ℕ → Site C.size → ℝ) :
     ℓ.wilsonBrackets X g φ body full c₀.toConfig box free - ℓ.wilsonOuterCoupling X g φ body =
     ℓ.wilsonBrackets X g φ c₁.toConfig c₃.toConfig c₀.toConfig U₀.toConfig Uₙ.toConfig -
       ℓ.wilsonOuterCoupling X g φ c₁.toConfig := by
-  have key := h.brackets_add_error_eq g φ
-  rw [wilsonCouplingError, wilsonCouplingError] at key
-  linear_combination key
+  have he : plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) 1 box =
+      plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) 1 U₀.toConfig :=
+    plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := 1) (by rw [Config.gauge_one]; exact h.box_eq)
+  rw [← wilsonActions_sub_localInner_eq, ← wilsonActions_sub_localInner_eq,
+    weightedAction_congr_of_bondsIn h.body_eq (fun _ hx _ _ hμν ↦
+      plaqCorners_subset_bodyDomain (Set.mem_of_indicator_ne_zero hx) hμν.ne),
+    weightedAction_congr_of_bondsIn h.full_eq (fun _ hx _ _ hμν ↦
+      plaqCorners_subset_bodyDomain (Set.mem_of_indicator_ne_zero hx) hμν.ne),
+    plaquetteAction_congr_of_eqOnBondsIn (ζ := ℓ.boxActionWeight X)
+      (fun _ ↦ boxActionWeight_eq_zero_of_not_subset) h.box_eq,
+    plaquetteAction_congr_of_eqOnBondsIn (ζ := ℓ.boxActionWeight X)
+      (fun _ ↦ boxActionWeight_eq_zero_of_not_subset) h.free_eq,
+    localWilsonPartInner, he, localWilsonPartInner]
 
 /-- **The coupling term of the outer plaquettes, in the layers of the body** (Core,
 `lem:wilson-tail`): at most `3 (N+1) β_max 𝒩_𝖻 t²`. -/
@@ -263,17 +272,19 @@ open Label
 variable [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
 
 /-- **The tail of the Wilson part at a real pair, uniformly in the order** (Core, `lem:wilson-tail`,
-for the local part `Label.localWilsonPartInner`).  In the setting of
-`MinimiserConstants.exists_norm_wilsonPart_sub_local_le`, with `T = L M R_{h+1}` and the number
-`𝒩_𝖻` of the sites of `X^∼` outside `W_h` in the units of the layers of the label localised to the
-body of `X`,
+`def:wilson-part`).  The forms of the chain are given, and `IsWilsonTailAt` identifies the
+configurations of the Wilson part with real minimisers on their supports (`prop:chain-real` at the
+new background).  With `T = L M R_{h+1}` and the number `𝒩_𝖻` of the sites of `X^∼` outside `W_h` in
+the units of the layers of the label localised to the body of `X`,
 
-`|𝖶_X - W^loc'_X| ≤
+`|𝖶_X - W^loc_X| ≤
   A(g_n⁻²𝒩_𝖻 + N g_n⁻²T⁴)(a_⋆ + b)² e^{-δ₂MR_n/8} + 3(N + 1)β_max 𝒩_𝖻 t²`.
 
-This is the bound of the Core with `3` for `6`, as the term `A(eχ_coll, c_X^{(0)})` cancels.  Here
-`𝒩_𝖻 ≤ 3N(100T)⁴` (`Label.IsSmallOld.wilsonCount_bodyDomain_le`).  The two thresholds `C_s`,
-`c_s` depend on the constants of the minimisers only, and `A` also on those of their comparison. -/
+This is the bound of the Core with `3` for `6`.  Here `𝒩_𝖻 ≤ 3N(100T)⁴`
+(`Label.IsSmallOld.wilsonCount_bodyDomain_le`).  The two thresholds `C_s`, `c_s` depend on the
+constants of the minimisers only, and `A` also on those of their comparison.  The condition on the
+depth is the third bound of `eq:cascade-factor-bounds` at the order `n`
+(`AdmissibleConstants.CascadeFactorBounds.sqrt_depth_le`). -/
 theorem exists_norm_wilsonPart_sub_localInner_le (hr : G.IsLogRadius r) (hG : G.LieInput)
     (K : MinimiserConstants G r L) :
     ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ Q : LocalisedBackgroundConstants, ∃ A : ℝ, 0 ≤ A ∧

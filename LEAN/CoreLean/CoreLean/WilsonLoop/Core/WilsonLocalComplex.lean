@@ -68,8 +68,8 @@ open AverageHolo Blocks _root_.CoreLean.GaugeGroup
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
 
-/-- **The function `W^loc_X(e^{i𝔠}V; f)`** (Core, `sec:component-complex`), for the corrected local
-part `Label.localWilsonPartInner`: at the point `(𝔠, x)`, `x = (B', (g_jB_j)_j)`, it is the local
+/-- **The function `W^loc_X(e^{i𝔠}V; f)`** (Core, `sec:component-complex`), for the local part
+`Label.localWilsonPartInner`: at the point `(𝔠, x)`, `x = (B', (g_jB_j)_j)`, it is the local
 part at the configuration `c^{(0)}_X[e^{i𝔠}V; f]` and the background `U^r_0[e^{i𝔠}V]`. -/
 def Label.IsSmallOld.localWilsonFamily {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
     {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} {hG : G.LieInput}

@@ -278,9 +278,7 @@ theorem componentAttachments : True := by
   have _ := @responseRemainder_hessian_cut
   have _ := @responseRemainder_two_cut
   have _ := @RsD_Gp_cut
-  -- lem:wilson-tail at a real pair, for the local part with the inner coupling and with a bound
-  -- uniform in `n`, for prop:lumped-real; and for the local part with the coupling of the label
-  have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds
+  -- lem:wilson-tail at a real pair, with a bound uniform in `n`, for prop:lumped-real
   have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_labelConfig_le
   -- its hypotheses hold at the new background of the terms of the runs, for small couplings
   -- (lem:component-hypotheses(ii)), with the value of the Wilson part (lem:wilson-part), and all

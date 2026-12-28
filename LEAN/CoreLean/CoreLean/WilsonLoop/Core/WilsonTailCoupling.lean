@@ -8,7 +8,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailBox
 /-!
 # The coupling term of the Wilson tail at a pair — `lem:wilson-tail-complex`
 
-In `T(P) = 𝖶_X(P; f; 1) - W^loc_X(P; f)`, with the inner local part (`Label.localWilsonPartInner`),
+In `T(P) = 𝖶_X(P; f; 1) - W^loc_X(P; f)`, with the local part `Label.localWilsonPartInner`,
 the change of the coupling `e = g''(·)⁻² - g_n⁻²` remains in the term `A(eχ_out, c₁)` only
 (`Label.AreSmallOld.wilsonPart_sub_localInner_eq`).  Its weight has
 no factor `g_n⁻²`, and it has no decay: it is at most `(N+1)β_max` on the plaquettes based in `X^∼`

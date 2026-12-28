@@ -17,7 +17,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailFree
   over the sites of the shells of `X`, with the gain of the weighted distance across the layers.
 * `MinimiserConstants.exists_norm_wilsonCollar_sub_le_pow`: the sum is at most `C(L M R_n)⁴`, so
   that the bracket is exponentially small in `M R_n`, uniformly in `n`.
-* `MinimiserConstants.exists_norm_wilsonCollar_sub_le`: the form of the Core, with the count `𝒩_𝖻`.
+* `MinimiserConstants.exists_norm_wilsonCollar_sub_le`: the form with a count `𝒩_𝖻` in any layers.
 
 ## Implementation notes
 
@@ -25,7 +25,7 @@ Keep the two outer shells of `X` on the grid `𝗋_n`. The label has layer `n` t
 localisation. Both localisations retain the lower layers at the outer edge of `X`. The
 only new bonds of the restriction lie near the *inner* edge of the two shells.
 
-The form of the Core has the factor `𝒩_𝖻 e^{-δ₂MR_n/8}`.  When the layers are those of the sequences
+The last form has the factor `𝒩_𝖻 e^{-δ₂MR_n/8}`.  When the layers are those of the sequences
 localised to `X`, the count `𝒩_𝖻` contains the fine layers next to the complement of `X` and is at
 least `(M L^n)³` (`Label.IsSmallOld.pow_three_le_wilsonCount`, `Core/CollarCount.lean`), so that the
 factor is not small uniformly in `n`.  The first theorem therefore keeps the gain of the
