@@ -526,6 +526,7 @@ theorem componentAttachments : True := by
   -- prop:chain-membership(i), for the backgroundIn clause of def:density(v). This uses
   -- eventually_hasExplicitConditions_background at half radius and prop:membership-background.
   -- The layer gauges and current and membership in the minimiser class are still inputs.
+  have _ := @Label.boundarySupport_mem_domainSites
   have _ := @ParameterConstants.ChainRunSetting.eventually_isConstructionPair_background
   -- the explicit conditions for the twisted pairs (lem:membership-twist)
   have _ := @analyticAt_twistField.{0}

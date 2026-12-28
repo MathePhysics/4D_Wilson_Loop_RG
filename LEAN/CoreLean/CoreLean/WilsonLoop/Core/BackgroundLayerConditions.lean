@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.CriticalCurrent
 public import CoreLean.WilsonLoop.Core.DomainSites
 public import CoreLean.WilsonLoop.Core.HistoryLayerPlaquettes
 public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
+public import CoreLean.WilsonLoop.Core.MinimiserBoundaryParams
 public import CoreLean.WilsonLoop.Core.ScalesPlaquetteFactor
 public import CoreLean.WilsonLoop.Core.StepLayerIncrement
 public import CoreLean.WilsonLoop.Core.SupportFieldRestrict
@@ -175,17 +176,20 @@ abbrev MinimiserConstants.LayerGaugeEstimates (K : MinimiserConstants G r C.L)
       C.spacing i ^ 3 * ‖current (C.spacing 0 : ℂ) P.setting.hG U.toConfig b.1 b.2‖ ≤
         2 * (C.L : ℝ) ^ 2 * K.B₃ * α i
 
-/-- **Core `lem:layer-gauge-condition`** is a reserved lemma and is not proved here.
-`M_c = L^{eMc}` is the block size of the localised sequences for `K` in `lem:layer-gauges`,
-which need not equal the block size of the derived charts of `P`.
-The first inequality of `eq:layer-condition` in `def:minimal-sequence` gives the bound
-`L R₂ M₁ ≤ M_c` of `cor:minimiser-regular`, sufficient for the cube distances and separation.
-We use `L² M_c ≤ M` for this same block size and `28 ≤ L` for the neighbourhood at scale zero. -/
+/-- **Core `lem:layer-gauge-condition`**, assumed at the run's block size `M_c = L^{eMc}`.
+The threshold `ε_⋆` of `eq:layer-gauge-room` is for this block size, which may differ from
+the block size of the derived charts of `P`.
+
+The numerical premises below give the room for the cubes and the separation. They do not
+suffice to prove the estimates. In `lem:layer-gauges` the Core localises to block size `M_c`
+and invokes `thm:background-field`, `prop:comparison`(i), `thm:minimiser` and `thm:support`.
+Applying those results requires the remaining conditions of `eq:layer-condition`,
+`eq:layer-condition-operators` and `eq:layer-condition-walks` of `def:minimal-sequence`.
+Verifying them for the chosen constants belongs to the proof of this reserved input. -/
 def MinimiserConstants.LayerGaugeCondition (K : MinimiserConstants G r C.L)
-    (P : PairSpaceParams N C G) (εStar : ℝ) : Prop :=
-  28 ≤ C.L →
-  (∃ eMc : ℕ, eMc + 2 ≤ C.eM ∧ C.L * K.R₂ * K.M₁ ≤ C.L ^ eMc) →
-  K.LayerGaugeEstimates P εStar
+    (P : PairSpaceParams N C G) (Kd : BackgroundFieldNumbers) (eMc : ℕ) : Prop :=
+  28 ≤ C.L → eMc + 2 ≤ C.eM → C.L * (K.R₂ + 1) * K.M₁ ≤ C.L ^ eMc →
+  K.LayerGaugeEstimates P (K.εStar Kd eMc)
 
 variable {K : MinimiserConstants G r C.L} {εStar ϑ : ℝ} {X : Finset (Site C.size)}
 

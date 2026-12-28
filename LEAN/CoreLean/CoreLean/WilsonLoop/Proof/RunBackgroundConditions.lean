@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BackgroundLayerConditions
+public import CoreLean.WilsonLoop.Core.BoundarySupport
 public import CoreLean.WilsonLoop.Core.ConstructionPairs
 public import CoreLean.WilsonLoop.Proof.RunBackgroundPair
 public import CoreLean.WilsonLoop.Proof.TermDataRuns
@@ -93,6 +94,60 @@ theorem RunData.hasAxialBackground_term_fresh {C : CubeSystem} (𝔇 : RunData C
   | none => exact fun i ↦ i.elim
   | some σ => exact fun _ _ _ ↦ rfl
 
+open Finset Cubes in
+/-- **The boundary support belongs to 𝐃_j** (Core `def:other-terms`(ii), `def:localisation`).
+Each large-field neighbourhood meets the enlarged domain at its centre. Each enlarged
+relic box meets it because the closed cells of the two sets touch. -/
+theorem Label.boundarySupport_mem_domainSites {C : CubeSystem} {n j : ℕ} (ℓ : Label C n)
+    (hj : j ≤ C.k) (w k : ℕ) {X : Finset (C.pi j hj).Idx} (hX : IsConn X) :
+    ℓ.boundarySupport j hj w k X ∈ C.domainSites j := by
+  let Y := enlargeIter w X
+  let Z := Y ∩ enlargeIter k (ℓ.largeCubes j hj)
+  let R := ℓ.nearRelics j ((C.pi j hj).unionSites Y)
+  have hY : IsConn (Y ∪ enlargeIter k Z) := by
+    have he : enlargeIter k Z = Z.biUnion fun c ↦ enlargeIter k {c} := by
+      ext
+      simp [mem_enlargeIter]
+    rw [he]
+    exact (hX.enlargeIter w).union_biUnion (fun c _ ↦ (isConn_singleton c).enlargeIter k)
+      fun c hc ↦ ⟨c, mem_inter.2 ⟨(mem_inter.1 hc).1,
+        subset_enlargeIter k _ (mem_singleton_self c)⟩⟩
+  refine CubeSystem.mem_domainSites.2 ⟨hj, CubeGrid.mem_domainSites.2
+    ⟨Y ∪ enlargeIter k Z ∪ R.biUnion (fun r ↦ enlargeIter (w + 3) (C.relicCubes j hj r)),
+      hY.union_biUnion ?_ ?_, ?_⟩⟩
+  · intro r hr
+    obtain ⟨hr', hm, -⟩ := ℓ.mem_nearRelics.1 hr
+    obtain ⟨hm', c, l, hl, he⟩ := ℓ.relic_box r hr'
+    have hb : IsConn (box c l) := isConn_box ⟨c, mem_box.2 fun μ ↦ mem_arc.2
+      (by rw [sub_self, ZMod.val_zero]; exact (hl μ).1)⟩
+    have hp : C.relicPlus r ∈ (C.r r.1 hm').domainSites := by
+      rw [CubeSystem.relicPlus, dite_eq_left hm', he, CubeGrid.inner_unionSites]
+      exact CubeGrid.unionSites_mem_domainSites.2 (hb.enlargeIter 2)
+    obtain ⟨T, hT, ht⟩ := CubeGrid.mem_domainSites.1
+      (CubeGrid.domainSites_subset_of_dvd (C.pi_side_dvd_r hm') hp)
+    have hd := C.pi_side_dvd_pi_of_le hm hj
+    have heq : C.relicCubes j hj r = (C.pi r.1 hm').cover (C.pi j hj) T := by
+      refine Subset.antisymm ?_ (CubeGrid.cover_subset_meeting hd ht.le)
+      intro q hq
+      obtain ⟨x, hx, rfl⟩ := CubeGrid.mem_meeting_iff_exists_cubeOf_eq.1 hq
+      exact CubeGrid.mem_cover.2 ⟨_, CubeGrid.mem_unionSites.1 (ht.symm ▸ hx),
+        CubeGrid.parent_cubeOf hd x⟩
+    rw [heq]
+    exact (CubeGrid.IsConn.cover hd hT).enlargeIter _
+  · intro r hr
+    have h := (ℓ.mem_nearRelics.1 hr).2.2
+    unfold DistGE at h
+    push Not at h
+    obtain ⟨x, hx, y, hy, hxy⟩ := h
+    have hn : Near 1 ((C.pi j hj).cubeOf x) ((C.pi j hj).cubeOf y) :=
+      CubeGrid.near_of_dinf_le (by have := (C.pi j hj).side_pos; omega)
+    exact ⟨_, mem_inter.2 ⟨mem_union_left _ (CubeGrid.mem_unionSites.1 hx),
+      mem_enlargeIter.2 ⟨_, CubeGrid.mem_meeting_iff_exists_cubeOf_eq.2 ⟨y, hy, rfl⟩,
+        hn.symm.mono (by omega)⟩⟩⟩
+  · ext
+    simp only [CubeGrid.mem_unionSites, mem_union, mem_biUnion, Label.boundarySupport,
+      Label.largeLayers, R, Z, Y]
+
 namespace ParameterConstants.ChainRunSetting
 
 variable {P : ZeroCouplingSetting G L} {eMc : ℕ} {O : OldTestsConstants}
@@ -158,21 +213,17 @@ private theorem eventually_backgroundRoom (C : PreCouplingConstants L)
   · unfold couplingThreshold
     ring
 
-/-- **The explicit conditions along the runs**, Core `prop:chain-membership`(i), second
-statement. Fix the constants before choosing `γ`, including any divisor `f ≥ 1` and the
-positive `ε_⋆` of `lem:layer-gauge-condition`. The same smallness of `γ` works at every order
-`n + 1 ≤ k` of every chain run, at every field of every term of the density and the fresh
-density, for every `j ≤ n + 1` and `X ∈ 𝐃_j`. There is no restriction on large-field regions.
-The first statement follows by `HasExplicitConditions.minimiser_of_half` when the supplied
-minimiser class contains the background with its gauge field. -/
-theorem eventually_hasExplicitConditions_background (C : PreCouplingConstants L)
+/-- **The half-radius bound given the gauge and current estimates** (Core
+`prop:chain-membership`(i)). This form allows any fixed positive threshold for which the
+estimates hold. The run below uses the threshold at its localisation block size. -/
+theorem eventually_hasExplicitConditions_background_of_estimates (C : PreCouplingConstants L)
     (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L)
     (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants)
     (hf : 1 ≤ f) (hJ : 1 ≤ CJ) (hc : 0 < cE) (hε : 0 < εStar) :
     ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
       (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc)
       (Q : PairSpaceParams N Z.setting.cubeSystem G), Q.β ≤ 1 / 4 →
-      P.K.LayerGaugeCondition Q εStar →
+      P.K.LayerGaugeEstimates Q εStar →
       ∀ (n : ℕ) (hn : n < Z.k), ∀ t ∈ Set.range (Z.density (n + 1) hn).term ∪
         Set.range (Z.setting.historyFresh Z.runData Z.run.β Z.run.x hn).term,
       ∀ y ∈ t.history, t.testFunction Z.runData.c y ≠ 0 →
@@ -215,11 +266,7 @@ theorem eventually_hasExplicitConditions_background (C : PreCouplingConstants L)
     intro i _
     rw [hnum.B₃_eq]
     exact mul_le_mul_of_nonneg_right (le_max_left _ _) (hpos i).le
-  have hMc := Z.runData.c.L_mul_R₂_mul_M₁_le
-  rw [hnum.R₂_eq, hnum.M₁_eq] at hMc
-  have hest : P.K.LayerGaugeEstimates Q εStar :=
-    hG Z.runData.hL ⟨Z.runData.c.eMc, Z.runData.c.eMc_add_two_le, hMc⟩
-  refine hp.hasExplicitConditions hest ?_ ?_ (fun i _ ↦ mul_pos hB (hpos i)) ?_ ?_ ?_ ?_ ?_ ?_
+  refine hp.hasExplicitConditions hG ?_ ?_ (fun i _ ↦ mul_pos hB (hpos i)) ?_ ?_ ?_ ?_ ?_ ?_
     n.succ_pos le_rfl (fun _ _ ↦ Finset.Subset.refl _) hj hX
   · rw [t.backgroundField_eq, SupportField.restrict_extend, ← hnum.a₀v_eq]
     exact hcrit.1.1
@@ -253,18 +300,54 @@ theorem eventually_hasExplicitConditions_background (C : PreCouplingConstants L)
     rw [heq i]
     exact (hsmall hγ Z i).2.1
 
+/-- **The explicit conditions along the runs**, Core `prop:chain-membership`(i), second
+statement. Fix the constants before choosing `γ`, including any divisor `f ≥ 1` and the
+numbers of `thm:background-field` at block size `L^eMc`. The same smallness of `γ` works at
+every order `n + 1 ≤ k`, for every field of every term before and after the operation, every
+`j ≤ n + 1` and every `X ∈ 𝐃_j`. This includes the sets of `def:other-terms` before cutting
+by the support of the label. For an 𝐑-term use `CubeSystem.unionSites_mem_domainSites`
+with `Cubes.IsConn.enlargeIter` at width 0 or 3. For a boundary term use
+`Label.boundarySupport_mem_domainSites`. -/
+theorem eventually_hasExplicitConditions_background (C : PreCouplingConstants L)
+    (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L)
+    (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants)
+    (hf : 1 ≤ f) (hJ : 1 ≤ CJ) (hc : 0 < cE) (Kd : BackgroundFieldNumbers) :
+    ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
+      (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc)
+      (Q : PairSpaceParams N Z.setting.cubeSystem G), Q.β ≤ 1 / 4 →
+      P.K.LayerGaugeCondition Q Kd eMc →
+      ∀ (n : ℕ) (hn : n < Z.k), ∀ t ∈ Set.range (Z.density (n + 1) hn).term ∪
+        Set.range (Z.setting.historyFresh Z.runData Z.run.β Z.run.x hn).term,
+      ∀ y ∈ t.history, t.testFunction Z.runData.c y ≠ 0 →
+      ∀ j ≤ n + 1, ∀ X ∈ Z.setting.cubeSystem.domainSites j,
+        HasExplicitConditions Q t.label.Ω
+          ((Z.setting.backgroundRadii hf hJ hc).scaledBy Q.β j
+            ((Z.setting.backgroundRadii hf hJ hc).θ / 2)) j
+          (PairOn.ofCurrent (Z.scales.spacing 0) Q.setting.hG (X ∩ t.label.support)
+            (t.backgroundConfig y))
+          (SupportField.restrict (X ∩ t.label.support) (t.backgroundField y)) := by
+  filter_upwards [eventually_hasExplicitConditions_background_of_estimates C hC P eMc O Hc
+    hf hJ hc (P.K.εStar_pos Kd eMc)] with γ he hγ Z Q hβ hG
+  have hnum : Z.runData.HasPreCouplingNumbers P.K eMc O := Z.hasPreCouplingNumbers
+  have hMc := Z.runData.c.L_mul_R₂_add_one_mul_M₁_le
+  rw [hnum.R₂_eq, hnum.M₁_eq, hnum.eMc_eq] at hMc
+  have heMc := Z.runData.c.eMc_add_two_le
+  rw [hnum.eMc_eq] at heMc
+  exact he hγ Z Q hβ (hG Z.runData.hL heMc hMc)
+
 /-- **The minimiser formation along the runs**, Core `prop:chain-membership`(i), first
-statement. At `B = 0` the background itself is the first representative. The classes are
-given, with the membership of this representative in the class of kind (i) as hypothesis.
+statement. At `B = 0` the background itself is the first representative. All content of
+kind (i) of `def:evaluation-pairs` beyond the explicit conditions is assumed through
+membership of the representative and its base in the given minimiser class.
 The order `⊤` means that the formation uses no chain. -/
 theorem eventually_isConstructionPair_background (C : PreCouplingConstants L)
     (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L)
     (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants)
-    (hf : 1 ≤ f) (hJ : 1 ≤ CJ) (hc : 0 < cE) (hε : 0 < εStar) :
+    (hf : 1 ≤ f) (hJ : 1 ≤ CJ) (hc : 0 < cE) (Kd : BackgroundFieldNumbers) :
     ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
       (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc)
       (Q : PairSpaceParams N Z.setting.cubeSystem G), Q.β ≤ 1 / 4 →
-      P.K.LayerGaugeCondition Q εStar →
+      P.K.LayerGaugeCondition Q Kd eMc →
       ∀ (n : ℕ) (hn : n < Z.k), ∀ t ∈ Set.range (Z.density (n + 1) hn).term ∪
         Set.range (Z.setting.historyFresh Z.runData Z.run.β Z.run.x hn).term,
       ∀ y ∈ t.history, t.testFunction Z.runData.c y ≠ 0 →
@@ -280,7 +363,7 @@ theorem eventually_isConstructionPair_background (C : PreCouplingConstants L)
         HasScaledConditions Q t.label.Ω (Z.setting.backgroundRadii hf hJ hc) .minimiser j
           (PairOn.ofCurrent (Z.scales.spacing 0) Q.setting.hG (X ∩ t.label.support)
             (t.backgroundConfig y)) (SupportField.restrict _ (t.backgroundField y)) 0 := by
-  filter_upwards [eventually_hasExplicitConditions_background C hC P eMc O Hc hf hJ hc hε]
+  filter_upwards [eventually_hasExplicitConditions_background C hC P eMc O Hc hf hJ hc Kd]
     with γ he hγ Z Q hβ hG n hn t ht y hy hχ j hj X hX 𝓚 hr
   exact (he hγ Z Q hβ hG n hn t ht y hy hχ j hj X hX).minimiser_of_half hj
     (t.label.inter_support_mem_supportDomains hX) hr
