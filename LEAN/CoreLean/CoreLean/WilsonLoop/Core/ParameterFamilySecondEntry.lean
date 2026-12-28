@@ -131,8 +131,7 @@ theorem IsPairFunction.solution_eq (hE : E.IsPairFunction) (h : E.IsDefinedAt Yc
   have key := paramField_rep_congr hG hE.three_le E.le_top Yc σ hE.H hE.H₀ hE.Gt E.a₃ E.a₅
     (fun c ↦ s' c) (Φ := ⟨V, Φ.K, Φ.ψ, Φ.p⟩) (Φ' := ⟨V, Φ'.K, Φ'.ψ, Φ'.p⟩)
     ⟨hVG, fun _ _ _ ↦ h.skew _ _ _⟩ ⟨hVG, fun _ _ _ ↦ h'.skew _ _ _⟩ rfl (fun _ _ _ _ h ↦ h)
-    subset_rfl
-    hd.adm hd'.adm (fun μ x hx ↦ ?_) (rowsOf _ 𝔟')
+    subset_rfl hd.adm hd'.adm (fun μ x hx ↦ ?_) (rowsOf _ 𝔟')
   · rw [solution_congr h hd h₁ (fun _ _ ↦ rfl) h𝔟 h𝔟 fun _ _ ↦ rfl,
       solution_congr h' hd' h₁' (fun _ _ ↦ rfl) h𝔟' h𝔟' fun _ _ ↦ rfl,
       solution_congr hd ⟨hd.cells, hd'.norm_lt, hd.lie, hd.skew, hd.adm⟩

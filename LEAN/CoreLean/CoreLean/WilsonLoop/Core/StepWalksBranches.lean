@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.WalkFamilySecondEntry
 public import CoreLean.WilsonLoop.Core.StepWalksUpstream
+public import CoreLean.WalkIsWide
 public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 public import CoreLean.UnitFormSetting
 public import CoreLean.UnitFormDomains
@@ -190,7 +191,8 @@ theorem IsResolventWalks.exists_union_integral_qGamX {d : WalkNumbers} {c₀ a :
     have := hs.walkBlock_le_walkR hmw hC
     rwa [← hs.L_eq] at this
   exact IsResolventWalksOn.exists_union_integral hG
-    ((h₂.mono hG (fun _ _ ↦ subset_rfl) le_rfl (by linarith)).mono_set hG Ioc_subset_Icc_self)
+    ((((isResolventWalks_iff_isResolventWalksOn hG).1 h₂).mono hG (fun _ _ ↦ subset_rfl) le_rfl
+      (by linarith)).mono_set hG Ioc_subset_Icc_self)
     (h₃.mono_set hG Ioi_subset_Ici_self) hγr hw hBs hBl (by positivity)
     (hd.isLocalDomains_qGamX hG hc₀ n γ β) hsep
 
@@ -206,13 +208,13 @@ which depend on `L`, `G` and `rM` only.  With `admissible_qGam_of_subset_qGam'` 
 theorem exists_isStepCoord :
     ∃ (c a ϱ : ℝ) (mw₀ Rw : ℕ), 0 < c ∧ 0 < a ∧
       ∀ d : WalkNumbers, d.IsSmall c a → ∀ mw, mw₀ ≤ mw → ∀ S n, IsWalkStep L mw ϱ Rw S n →
-      ∀ hmw hC hM hR (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR
-        Set.univ), ∀ U,
+      ∀ hmw hC hM hR {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)]
+        (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR ΩD), ∀ U,
         WalkFamilies.Admissible hD (200 * S.L) (d.qGam G hM hR) Set.univ ⟨U, 0, 0, 0⟩ →
         ∃ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, IsStepCoord S n rM U σ := by
   obtain ⟨c, hc, hset⟩ := WalkFamilies.setting_exists G (GaugeGroup.isClosed_mats G)
     (Nat.one_le_iff_ne_zero.mpr (NeZero.ne N)) ((L - 1) / 2) (by omega) hrM
-  refine ⟨c, 1, 0, 3, 0, hc, one_pos, fun d hd mw hmw₀ S n hs hmw hC hM hR hD U hU ↦ ?_⟩
+  refine ⟨c, 1, 0, 3, 0, hc, one_pos, fun d hd mw hmw₀ S n hs hmw hC hM hR ΩD _ hD U hU ↦ ?_⟩
   have hR₂ : 2 * S.L ≤ (retainedBaseReblock (oldSeq S n) mw hmw hC).R :=
     le_trans (by rw [hs.L_eq]; nlinarith only) (hs.walkBlock_le_walkR hmw hC)
   have hRM : 2 * (S.L : ℝ) ≤
@@ -455,7 +457,7 @@ theorem exists_isResolventWalks :
   refine ⟨γU, ϱ, Rw, hγU,
     fun δI _ hδI γ hγ hγU' d hd S n hs hmw' hC hM hR hD Sb hSb _ _ _ _ ↦ ?_⟩
   obtain ⟨F, hF⟩ := H γ hγ hγU' S n hs hmw' hC hM hR hD Sb hSb
-  exact ⟨F, hF.mono hG (hd₀.qGamX_subset_of_isSmall G hd le_rfl n β) hd.aw_le
+  exact ⟨F, hF.mono hG (hd₀.qGamX_subset_of_isSmall G hd le_rfl n β) hd.aw_le le_rfl
     (hδI.trans (min_le_left _ _))⟩
 
 omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] hrM in
@@ -910,7 +912,8 @@ theorem exists_isStepWalks_coreOrder :
     fun d hd γ hγ hγU' ↦ ⟨fun S n hs hmw' hC hM hR hD Φ hΦ ↦ ?_, ?_⟩⟩
   · -- The coordinate settings exist at the quadruples of `𝔔_{ΓX}`.
     have hL := S.Lpos
-    exact H₆ d (hd.mono hc₆ ha₆) mw (hmw₆.trans hmw) S n (hs.mono hϱ₆ hRw₆) hmw' hC hM hR hD Φ.U
+    exact H₆ d (hd.mono hc₆ ha₆) mw (hmw₆.trans hmw) S n (hs.mono hϱ₆ hRw₆) hmw' hC hM hR
+      (ΩD := Set.univ) hD Φ.U
       (admissible_qGam_of_subset_qGam' hD (by change 200 * S.L ≠ 0; omega)
         (by change 200 * S.L ≠ 50 * S.L; omega) (d.qGamX_subset_qGam' G hM hR n γ β) hΦ)
   have hd' : ∀ {c' a' : ℝ}, c ≤ c' → a ≤ a' → d.IsSmall c' a' := fun hc' ha' ↦ hd.mono hc' ha'

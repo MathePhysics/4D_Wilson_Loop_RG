@@ -4,9 +4,9 @@ public import CoreLean.PairTerms13
 public import CoreLean.StepActExists
 public import CoreLean.StepActSecond
 public import CoreLean.StepNewTermsGrid
+public import CoreLean.WilsonLoop.Core.StepWalksOperators
 public import CoreLean.WilsonLoop.Core.StepWalksTransfer
 public import CoreLean.WilsonLoop.Core.WalkFamilySecondEntry
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.LogIntegral
 
 /-!
 # Upstream's walk families of a step in the form of `lem:square-root-walks`, `lem:logarithm-walks`
@@ -68,89 +68,6 @@ open Lattices SeqDom SequenceAverages SequenceIndex WalkBridge WalkLocal WalkFam
 
 variable {N : ℕ}
 
-/-! ### The data with values in `𝔤` in the two forms -/
-
-section RealData
-
-variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {n : ℕ}
-  {Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))}
-
-/-- The data on `S` with values in `𝔤` are upstream's space `realOn`. -/
-theorem mem_lieData_inter_fixedPoints_iff
-    {μ : LBond (oldSeq S n) → Matrix (Fin N) (Fin N) ℂ} :
-    μ ∈ lieData G (oldSeq S n) ∩ Function.fixedPoints (restrS S n Sb) ↔
-      μ ∈ realOn hG (sBondSet S n Sb) := by
-  rw [mem_realOn, ← restrS_eq, and_comm]
-  rfl
-
-omit [NeZero N] in
-/-- `Σ_c Re ntr(μ(c)^*ν(c)) = Re Σ_c ntr(μ(c)ν(c))` for `μ` with values in `𝔤`. -/
-theorem formB_eq_re_wpair {T : SeqDom} {μ : LBond T → Matrix (Fin N) (Fin N) ℂ}
-    (hμ : μ ∈ lieData G T) (ν : LBond T → Matrix (Fin N) (Fin N) ℂ) :
-    formB μ ν = (wpair 1 μ ν).re := by
-  have h c : (μ c).conjTranspose = μ c := (hμ c).1
-  change _ = (∑ c, (1 : LBond T → ℂ) c * ntr (μ c * ν c)).re
-  simp [formB, h]
-
-omit [NeZero N] in
-/-- The pairing of data with values in `𝔤` is real: it is their scalar product. -/
-theorem wpair_eq_formB {T : SeqDom} {μ ν : LBond T → Matrix (Fin N) (Fin N) ℂ}
-    (hμ : μ ∈ lieData G T) (hν : ν ∈ lieData G T) : wpair 1 μ ν = (formB μ ν : ℂ) := by
-  refine Complex.ext (by rw [Complex.ofReal_re, formB_eq_re_wpair hμ]) ?_
-  rw [Complex.ofReal_im]
-  simpa using BlockFormDirichlet.wpair_real (fun _ : LBond T ↦ (1 : ℝ)) μ ν (fun c ↦ (hμ c).1)
-    fun c ↦ (hν c).1
-
-variable {A X : (LBond (oldSeq S n) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
-  (LBond (oldSeq S n) → Matrix (Fin N) (Fin N) ℂ)}
-
-/-- **A form which is symmetric and positive definite on the data on `S` with values in `𝔤`** is so
-in upstream's form, the hypothesis of `UnitRoot.expT` and `UnitRoot.expL`: on the space `realOn` it
-has values in `𝔤`, and it is symmetric and positive definite for the scalar product `formB`. -/
-theorem _root_.ContinuousLinearMap.IsSymmPosDefOn.toRealOn
-    (hA : IsSymmPosDefOn (restrS S n Sb) (lieData G (oldSeq S n)) (wpair 1) A) :
-    (∀ μ ∈ realOn hG (sBondSet S n Sb), ∀ c, A μ c ∈ G.lie) ∧
-      (∀ μ ∈ realOn hG (sBondSet S n Sb), ∀ ν ∈ realOn hG (sBondSet S n Sb),
-        formB (A μ) ν = formB μ (A ν)) ∧
-      ∀ μ ∈ realOn hG (sBondSet S n Sb), μ ≠ 0 → 0 < formB (A μ) μ := by
-  have hmem {μ} := mem_lieData_inter_fixedPoints_iff (S := S) (n := n) (Sb := Sb) (μ := μ) hG
-  refine ⟨fun μ hμ ↦ (hA.mapsTo (hmem.2 hμ)).1, fun μ hμ ν hν ↦ ?_, fun μ hμ hμ0 ↦ ?_⟩
-  · rw [formB_eq_re_wpair (hA.mapsTo (hmem.2 hμ)).1, formB_eq_re_wpair (hmem.2 hμ).1,
-      hA.symm μ (hmem.2 hμ) ν (hmem.2 hν)]
-  · rw [formB_symm, formB_eq_re_wpair (hmem.2 hμ).1]
-    exact hA.pos μ (hmem.2 hμ) hμ0
-
-/-- **The inverse square root of `lem:square-root-walks` in upstream's form is one in ours**: an
-operator `X = 1_S X 1_S` which maps the data on `S` with values in `𝔤` to such data, is symmetric
-and positive definite there and satisfies `X X A = 1` there. -/
-theorem isInvSqrtOn_of_realOn (hXR : X = (restrS S n Sb).comp (X.comp (restrS S n Sb)))
-    (hmaps : ∀ μ ∈ realOn hG (sBondSet S n Sb), X μ ∈ realOn hG (sBondSet S n Sb))
-    (hsq : ∀ μ ∈ realOn hG (sBondSet S n Sb), X (X (A μ)) = μ)
-    (hsymm : ∀ μ ∈ realOn hG (sBondSet S n Sb), ∀ ν ∈ realOn hG (sBondSet S n Sb),
-      formB (X μ) ν = formB μ (X ν))
-    (hpos : ∀ μ ∈ realOn hG (sBondSet S n Sb), μ ≠ 0 → 0 < formB (X μ) μ) :
-    IsInvSqrtOn (restrS S n Sb) (lieData G (oldSeq S n)) (wpair 1) A X := by
-  have hmem {μ} := mem_lieData_inter_fixedPoints_iff (S := S) (n := n) (Sb := Sb) (μ := μ) hG
-  refine ⟨hXR, ⟨fun μ hμ ↦ hmem.2 (hmaps μ (hmem.1 hμ)), fun μ hμ ν hν ↦ ?_, fun μ hμ hμ0 ↦ ?_⟩,
-    fun μ hμ ↦ hsq μ (hmem.1 hμ)⟩
-  · rw [wpair_eq_formB hμ.1 (hmem.2 (hmaps ν (hmem.1 hν))).1,
-      wpair_eq_formB (hmem.2 (hmaps μ (hmem.1 hμ))).1 hν.1, hsymm μ (hmem.1 hμ) ν (hmem.1 hν)]
-  · have h := hpos μ (hmem.1 hμ) hμ0
-    rwa [formB_symm, formB_eq_re_wpair hμ.1] at h
-
-/-- **The logarithm of `lem:logarithm-walks` in upstream's form is one in ours**: an operator
-`X = 1_S X 1_S` which acts on the eigenvectors of `A` with values in `𝔤` by `log(l/γ_r)`. -/
-theorem isLogOn_of_realOn {γr : ℝ} (hγr : 0 < γr)
-    (hA : IsSymmPosDefOn (restrS S n Sb) (lieData G (oldSeq S n)) (wpair 1) A)
-    (hXR : X = (restrS S n Sb).comp (X.comp (restrS S n Sb)))
-    (hX : ∀ v ∈ realOn hG (sBondSet S n Sb), ∀ l : ℝ, 0 < l → A v = (l : ℂ) • v →
-      X v = ((Real.log (l / γr) : ℝ) : ℂ) • v) :
-    IsLogOn (restrS S n Sb) (lieData G (oldSeq S n)) (wpair 1) ((γr⁻¹ : ℂ) • A) X :=
-  hA.isLogOn_of_forall_apply_eq_smul (isRealFormOn_lieData hG _) hγr hXR fun μ hμ ↦
-    hX μ ((mem_lieData_inter_fixedPoints_iff hG).1 hμ)
-
-end RealData
-
 /-! ### The numbers -/
 
 /-- The numbers `c_cube`, `c_E`, `c_Γ`, `c'_Γ`, `a_w` among upstream's numbers of the families of a
@@ -196,7 +113,8 @@ open Lattices SeqDom SequenceAverages SequenceIndex WalkBridge WalkLocal Retaine
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums}
   {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k} {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM}
-  {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ} (A : ActStep hG rM F hj hmw hC γ CD)
+  {hC : RetainedBaseCells (oldSeq S n) mw} {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)]
+  {γ CD : ℝ} (A : ActStep hG rM F hj hmw hC ΩD γ CD)
   {Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))}
 
 include A in
@@ -258,10 +176,10 @@ theorem exists_isInvSqrtWalks (hRX : 32 * S.L ≤ F.RX + 9) (hSb : Sb ⊆ bStarO
     WalkTermFamily.isPairFunction_iff_seProper.2
       (seProper_stKT A.hD F.hme A.heM F.RW F.RX F.hRW F.hRXW hRX hG _ Sb F.ccube F.cE F.cGam
         F.cGam'U F.γbF F.γbU F.γr), fun Φ hΦ σ hσ hA ↦ ?_⟩
-  obtain ⟨hlie, hsymm, hpos⟩ := hA.toRealOn hG
+  obtain ⟨hlie, hsymm, hpos⟩ := real_of_isSymmPosDefOn hG hA
   obtain ⟨X, hXR, hXe, hX⟩ := P.expT Φ (isWalkQuad_iff.1 hΦ) σ hσ hlie hsymm hpos
-  exact ⟨X, isInvSqrtOn_of_realOn hG hXR (fun μ hμ ↦ (hX μ hμ).1) (fun μ hμ ↦ (hX μ hμ).2.1)
-    (fun μ hμ ↦ (hX μ hμ).2.2.2.1) fun μ hμ ↦ (hX μ hμ).2.2.2.2, hXe⟩
+  exact ⟨X, isInvSqrtOn_restrS hG hXR fun μ hμ ↦
+    ⟨(hX μ hμ).1, (hX μ hμ).2.1, (hX μ hμ).2.2.2.1, (hX μ hμ).2.2.2.2⟩, hXe⟩
 
 /-- **`lem:logarithm-walks`**: upstream's family of `log(Γ_S(𝐔, 𝐉)/γ_r)` of a step, with the
 constants `(C_log, 0, δ_I/8)`. -/
@@ -274,9 +192,9 @@ theorem exists_isLogWalks (hRX : 32 * S.L ≤ F.RX + 9) (hγr : 0 < F.γr) (hSb 
     WalkTermFamily.isPairFunction_iff_seProper.2
       (seProper_stKL A.hD F.hme A.heM F.RW F.RX F.hRW F.hRXW hRX hG _ Sb F.ccube F.cE F.cGam
         F.cGam'U F.γbF F.γbU F.γr), fun Φ hΦ σ hσ hA ↦ ?_⟩
-  obtain ⟨hlie, hsymm, hpos⟩ := hA.toRealOn hG
+  obtain ⟨hlie, hsymm, hpos⟩ := real_of_isSymmPosDefOn hG hA
   obtain ⟨X, hXR, hXe, -, hX⟩ := P.expL Φ (isWalkQuad_iff.1 hΦ) σ hσ hlie hsymm hpos
-  exact ⟨X, isLogOn_of_realOn hG hγr hA hXR hX, hXe⟩
+  exact ⟨X, isLogOn_restrS hG hγr hA hXR hX, hXe⟩
 
 end CoreLean.WalkFamilies.ActStep
 
@@ -299,8 +217,8 @@ def withRadii (H : WGrid) (hO : H.InRegion) {e m' : ℕ} (hme : m' + 1 ≤ e)
     (hT : 10 * H.S.L ^ H.S.mM < H.S.L ^ H.S.mT) (hT' : 10 * H.S'.L ^ H.S'.mM < H.S'.L ^ H.S'.mT)
     (hL : 5 ≤ H.S.L) : WGrid :=
   let B := ofSetting H.S H.S' H.n H.hn H.hk H.hL H.mw H.hmw H.hmw' H.hC H.hC' H.hR4 H.hR4' H.hM H.hR
-    H.hM' H.hR' H.X H.τ hO (fun x hx ↦ (H.hOcorr x hx).2 (hO x hx)) e m' hme heM heM' RW hRW hsz hT
-    hsz' hT' hL H.hmw4
+    H.hM' H.hR' H.hWd H.hWd' H.hD H.hD' H.X H.τ hO (fun x hx ↦ (H.hOcorr x hx).2 (hO x hx)) e m'
+    hme heM heM' RW hRW hsz hT hsz' hT' hL H.hmw4
   { H with
     e := e
     m' := m'
@@ -373,8 +291,8 @@ the steps.  Upstream's `famL_grid` with the radii of the steps in the grid setti
 (`WGrid.withRadii`). -/
 theorem _root_.CoreLean.WalkFamilies.ActStep.walkLocalityConcl [NeZero N] {G : GaugeGroup N}
     {hG : G.LieInput} {rM : ℝ} {F : ActNums} {γ CD CD' : ℝ} (H : WGrid) {hj : H.n + 1 ≤ H.S.k}
-    {hj' : H.n + 1 ≤ H.S'.k} (A : ActStep hG rM F hj H.hmw H.hC γ CD)
-    (A' : ActStep hG rM F hj' H.hmw' H.hC' γ CD') (hO : H.InRegion) (hΩ : H.S.Ω (H.n + 2) = ∅)
+    {hj' : H.n + 1 ≤ H.S'.k} (A : ActStep hG rM F hj H.hmw H.hC H.ΩD γ CD)
+    (A' : ActStep hG rM F hj' H.hmw' H.hC' H.ΩD' γ CD') (hO : H.InRegion) (hΩ : H.S.Ω (H.n + 2) = ∅)
     (hΩ' : H.S'.Ω (H.n + 2) = ∅) (hRX : 32 * H.S.L ≤ F.RX) (hRW : 30 ≤ F.RW) (hRWX : F.RW ≠ F.RX)
     (hγ : 0 < γ) (hγr : 0 < F.γr) (hT : 10 * H.S.L ^ H.S.mM < H.S.L ^ H.S.mT)
     (hT' : 10 * H.S'.L ^ H.S'.mM < H.S'.L ^ H.S'.mT)
@@ -410,8 +328,9 @@ include hL in
 and `G` only, such that for every `β ∈ (0, 1)`, every radius `r_M ∈ (0, r_max]` and every `c_J > 0`
 there are numbers `F` with `c_Γ ≤ c_J` and `m_{w,0} ≥ 4`; for every `m_w ≥ m_{w,0}` there are `ϱ`
 and `γ_U`, and for every `γ ∈ (0, γ_U]` a constant `C_D`, such that every step with block size
-`M ≥ ϱ` and `10 M < L^{m_𝕋}` has the structure.  The last condition is upstream's; it is absent from
-the Core, whose `def:sequence` asks only `M ≤ L^{m_𝕋}` (ledger entry 2693). -/
+`M ≥ ϱ` and `10 M < L^{m_𝕋}` has the structure on every wide Dirichlet domain.  The last condition
+is upstream's; it is absent from the Core, whose `def:sequence` asks only `M ≤ L^{m_𝕋}` (ledger
+entry 2693). -/
 theorem exists_actStep_of_isWalkStep (R₀ : SeqDom) (hR₀ : R₀.L = L) :
     ∃ rMax : ℝ, 0 < rMax ∧ ∀ β : ℝ, 0 < β → β < 1 → ∀ rM : ℝ, 0 < rM → rM ≤ rMax →
       ∀ cJ : ℝ, 0 < cJ → ∃ (F : ActNums) (mw₀ : ℕ) (ϱ γU : ℕ → ℝ) (CD : ℕ → ℝ → ℝ),
@@ -419,8 +338,10 @@ theorem exists_actStep_of_isWalkStep (R₀ : SeqDom) (hR₀ : R₀.L = L) :
         1 ≤ F.γr ∧ F.cGam ≤ cJ ∧ 4 ≤ mw₀ ∧ (∀ mw, 0 < γU mw) ∧
         ∀ {mw : ℕ} {S : SeqDom} {n : ℕ}, mw₀ ≤ mw → ∀ h : IsWalkStep L mw (ϱ mw) 0 S n,
           10 * S.L ^ S.mM < S.L ^ S.mT → ∀ γ : ℝ, 0 < γ → γ ≤ γU mw →
-          ∀ (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw),
-            ActStep hG rM F (S := S) (n := n) h.lt_k hmw hC γ (CD mw γ) := by
+          ∀ (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
+            {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] {hM hR},
+            GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD →
+            ActStep hG rM F (S := S) (n := n) h.lt_k hmw hC ΩD γ (CD mw γ) := by
   subst hR₀
   obtain ⟨rMax, hrMax, E⟩ := exists_actStep hG (GaugeGroup.isClosed_mats G)
     (isConnected_iff_connectedSpace.2 inferInstance) R₀ hL
@@ -431,17 +352,20 @@ theorem exists_actStep_of_isWalkStep (R₀ : SeqDom) (hR₀ : R₀.L = L) :
       ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L →
       ∀ hj : n + 1 ≤ S.k, 10 * S.L ^ S.mM < S.L ^ S.mT → 27 ≤ S.R → S.Ω (n + 2) = ∅ →
       ϱ ≤ (S.L : ℝ) ^ S.mM → ∀ (hmw : mw ≤ (oldSeq S n).mM)
-        (hC : RetainedBaseCells (oldSeq S n) mw), ActStep hG rM F hj hmw hC γ (CD γ) := by
+        (hC : RetainedBaseCells (oldSeq S n) mw) (ΩD : Set (Tor (ellT S.L S.mT)))
+        [Fact (S.IsWide ΩD)], (∀ hM hR, GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) →
+        ActStep hG rM F hj hmw hC ΩD γ (CD γ) := by
     by_cases h : mw₀ ≤ mw
     · obtain ⟨γU, ϱ, hγU, H⟩ := E mw h
       choose! CD H using H
       exact ⟨γU, ϱ, CD, hγU, fun γ hγ hγ' _ S n hSL hj hT hR hΩ ↦
-        H γ hγ hγ' S n hSL hj hT hR hΩ (Or.inl rfl)⟩
+        H γ hγ hγ' S n hSL hj hT hR hΩ⟩
     · exact ⟨1, 0, 0, one_pos, fun _ _ _ h' ↦ (h h').elim⟩
   choose γU ϱ CD hγU E' using E'
   refine ⟨F, max mw₀ 4, ϱ, γU, CD, hRW, hRX, hβF, ⟨hc', hcG, hcE, hcc, hc, haw, le_rfl⟩, hγr, hcΓ,
-    le_max_right _ _, hγU, fun {mw S n} hmw₀ h hT γ hγ hγ' hmw hC ↦ E' mw γ hγ hγ'
-      ((le_max_left _ _).trans hmw₀) S n h.L_eq h.lt_k hT h.le_R h.Ω_eq_empty ?_ hmw hC⟩
+    le_max_right _ _, hγU, fun {mw S n} hmw₀ h hT γ hγ hγ' hmw hC ΩD _ hM hR hD ↦ E' mw γ hγ hγ'
+      ((le_max_left _ _).trans hmw₀) S n h.L_eq h.lt_k hT h.le_R h.Ω_eq_empty ?_ hmw hC ΩD
+      fun _ _ ↦ hD⟩
   have := h.le_blockSize
   rw [← h.L_eq] at this
   exact_mod_cast this
@@ -455,7 +379,8 @@ include hG hL
   the local domains and of `thm:walks` (`WalkNumbers.IsSmall`) and `m_{w,0} ≥ 4`, which depend on
   `L`, `G` and `β` only, and for every `m_w` a lower bound `ϱ(m_w)` of the block size and a number
   `γ_U(m_w)`;
-* families `W` of all steps with `10 M < L^{m_𝕋}`, one for each step and set `S` of bonds, chosen
+* families `W` of all steps with `10 M < L^{m_𝕋}`, one for each step, wide Dirichlet domain and set
+  `S` of bonds, chosen
   before the numbers `d` of the local domains and `γ`,
 
 such that for all numbers `d` below the thresholds, `γ ∈ (0, γ_U]` and every radius `r_M` of the
@@ -479,12 +404,14 @@ theorem exists_isLogWalks_walkLocality :
         0 < a ∧ 4 ≤ mw₀ ∧ 0 ≤ Clog ∧ (∀ mw, 0 < γU mw) ∧
       ∃ W : ∀ {mw : ℕ} {S : SeqDom} {n : ℕ}, mw₀ ≤ mw → IsWalkStep L mw (ϱ mw) 0 S n →
           10 * S.L ^ S.mM < S.L ^ S.mT → ∀ {RW : ℕ}, RW = 200 * L → ∀ {hmw hC hM hR}
-          (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR Set.univ),
+          {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)]
+          (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD),
           Set (Fin 4 × Site (nn (hS S) S.mT S.k n)) → DataFamily hD RW N,
         (∀ {mw S n} (hmw₀ : mw₀ ≤ mw) (h : IsWalkStep L mw (ϱ mw) 0 S n)
           (hT : 10 * S.L ^ S.mM < S.L ^ S.mT) {RW} (hRW : RW = 200 * L)
-          {hmw hC hM hR} (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR
-            Set.univ), ∀ Sb ⊆ bStarO S n, ∀ d : WalkNumbers, d.IsSmall c a →
+          {hmw hC hM hR} {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)]
+          (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD), ∀ Sb ⊆ bStarO S n,
+          ∀ d : WalkNumbers, d.IsSmall c a →
           ∀ γ, 0 < γ → γ ≤ γU mw → ∀ rM, IsLogWalks hG Sb (d.qGamX G hM hR n γ β) d.aw rM γr Clog δ
             (W hmw₀ h hT hRW hD Sb)) ∧
         ∀ (H : WGrid) (hmw₀ : mw₀ ≤ H.mw) (h : IsWalkStep L H.mw (ϱ H.mw) 0 H.S H.n)
@@ -517,14 +444,14 @@ theorem exists_isLogWalks_walkLocality :
   classical
   refine ⟨F.γr, F.δI / 8, F.cGam', F.aw, F.CL, mw₀, ϱ, γU, hγr, by linarith [F.δI_pos],
     hF.cGam'_pos, hF.cGam'_le.trans hF.cGam_le_of_le, hF.aw_pos, hmw₀4, F.CL_nonneg, hγU,
-    fun {mw S n} hmw₀ h hT {RW} hRW {hmw hC hM hR} hD Sb ↦ by
+    fun {mw S n} hmw₀ h hT {RW} hRW {hmw hC hM hR} {ΩD} _ hD Sb ↦ by
       obtain rfl : F.RW = RW := hRWF.trans hRW.symm
-      exact ⟨_, (E hmw₀ h hT hmw hC).ωL Sb, if hSb : Sb ⊆ bStarO S n then
-        ((E hmw₀ h hT hmw hC).exists_isLogWalks (by have := hRX h.L_eq; omega) hγr0 hSb).choose
-        else 0, (E hmw₀ h hT hmw hC).KL Sb⟩, ?_, ?_⟩
-  · intro mw S n hmw₀ h hT RW hRW hmw hC hM hR hD Sb hSb d hd γ _ hγ rM
+      exact ⟨_, (E hmw₀ h hT hmw hC hD).ωL Sb, if hSb : Sb ⊆ bStarO S n then
+        ((E hmw₀ h hT hmw hC hD).exists_isLogWalks (by have := hRX h.L_eq; omega) hγr0 hSb).choose
+        else 0, (E hmw₀ h hT hmw hC hD).KL Sb⟩, ?_, ?_⟩
+  · intro mw S n hmw₀ h hT RW hRW hmw hC hM hR ΩD _ hD Sb hSb d hd γ _ hγ rM
     obtain rfl : F.RW = RW := hRWF.trans hRW.symm
-    have A := E hmw₀ h hT hmw hC
+    have A := E hmw₀ h hT hmw hC hD
     have hsub := ActNums.qGamX_subset_dom G (T := walkSeq S n mw hmw hC) (hM := hM) (hR := hR)
       (hRWF.trans (congrArg (200 * ·) h.L_eq.symm)) (hRXF.trans (congrArg (50 * ·) h.L_eq.symm)) hF
       hd hγ n
@@ -535,7 +462,8 @@ theorem exists_isLogWalks_walkLocality :
     exact hlog.mono hG hsub hd.aw_le le_rfl
   · intro H hmw₀ h h' hT hT' hO RW hRW Sb hSb Sb' hSb' hSS d hd γ _ hγ
     obtain rfl : F.RW = RW := hRWF.trans hRW.symm
-    exact ActStep.walkLocalityConcl H (E hmw₀ h hT H.hmw H.hC) (E hmw₀ h' hT' H.hmw' H.hC') hO
+    exact ActStep.walkLocalityConcl H (E hmw₀ h hT H.hmw H.hC H.hD)
+      (E hmw₀ h' hT' H.hmw' H.hC' H.hD') hO
       h.Ω_eq_empty h'.Ω_eq_empty (hRX h.L_eq) (by omega) (by omega) (hγU H.mw) hγr0 hT hT' hSb hSb'
       hSS (ActNums.qGamX_subset_dom G (T := H.T) (hRWF.trans (congrArg (200 * ·) h.L_eq.symm))
         (hRXF.trans (congrArg (50 * ·) h.L_eq.symm)) hF hd hγ H.n)

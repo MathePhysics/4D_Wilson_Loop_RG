@@ -212,7 +212,8 @@ theorem isResolventWalks_iff_isResolventWalksOn {γr B δ : ℝ} :
   · intro h
     refine ⟨⟨h.isDataFamilyOn, h.isPairFunction, h.continuousOn⟩, fun x hx Φ hΦ σ hσ ↦ ?_⟩
     obtain ⟨X, hX, hexp⟩ := h.isExpansion x hx Φ hΦ σ hσ
-    exact ⟨X, hX, by simpa using hexp⟩
+    have hX0 : X - (0 : ℝ → ℂ) x • restrS S n Sb = X := by simp
+    exact ⟨X, hX, hX0.symm ▸ hexp⟩
   · intro h
     exact ⟨h.isDataFamilyOn, h.isPairFunction, h.continuousOn, h.isExpansion'⟩
 

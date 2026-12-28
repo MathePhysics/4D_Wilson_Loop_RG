@@ -192,7 +192,7 @@ theorem IsDataParamFamilyOn.exists_of_reblock {s : Set ℝ} {B : ℝ → ℝ} {�
       exact ⟨F, fun x hx ↦ (hF.isDataFamilyOn x hx).isFamily,
         fun x hx ↦ (hF.isDataFamilyOn x hx).mapsToOn,
         fun x hx ↦ (hF.isDataFamilyOn x hx).isCompressedBy, hF.isPairFunction, hF.continuousOn,
-        fun x hx Φ h₁ h₂ h₃ ↦ hexp x hx Φ ⟨h₁, h₂, h₃⟩⟩) hM hR hD
+        fun x hx Φ h₁ h₂ h₃ ↦ hexp x hx Φ (.mk' h₁ h₂ h₃)⟩) hM hR hD
   exact ⟨F, ⟨fun x hx ↦ ⟨h₁ x hx, h₂ x hx, h₃ x hx⟩, h₄, h₅⟩,
     fun x hx Φ hΦ ↦ h₆ x hx Φ hΦ.admissible hΦ.walkConfig hΦ.isFormQuad⟩
 
@@ -243,8 +243,11 @@ theorem IsShiftedResolventWalksOn.exists_of_reblock {s : Set ℝ} {c : ℝ → �
       obtain ⟨F, hF⟩ := H hmw hC hM hR hD
       refine ⟨F, hF.toIsDataParamFamilyOn, fun x hx Φ hΦ σ hσ ↦ ?_⟩
       have h := hF.isExpansion x hx Φ hΦ σ hσ
-      rwa [show GammaS hG (retainedBaseReblock S m hm hCm) n Set.univ Φ.U Φ.J σ Sb = _ from
-        gammaS_retainedBaseReblock hG S n hm hCm Set.univ Φ.U Φ.J σ Sb] at h) hD
+      -- the torus of `hD` is typed by the sequence of the walks
+      rw [gammaS_retainedBaseReblock hG S n hm hCm
+        (Set.univ : Set (Tor (ellT (walkSeq (retainedBaseReblock S m hm hCm) n mw hmw hC).L
+          (walkSeq (retainedBaseReblock S m hm hCm) n mw hmw hC).mT))) Φ.U Φ.J σ Sb] at h
+      exact h) hD
   exact ⟨F, hF, hexp⟩
 
 end CoreLean.WilsonLoop

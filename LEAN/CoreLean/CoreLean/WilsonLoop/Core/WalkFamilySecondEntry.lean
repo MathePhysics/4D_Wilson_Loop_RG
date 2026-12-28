@@ -133,7 +133,8 @@ end WalkTermFamily
 
 section Resolvent
 
-variable {hD : GridDirichlet T hM hR Set.univ} {Ok : Quad T N → Prop}
+variable {ΩD : Set (Tor (ellT T.L T.mT))} [Fact (T.IsWide ΩD)] {hD : GridDirichlet T hM hR ΩD}
+  {Ok : Quad T N → Prop}
 
 /-- **`lem:unit-inverse-walks`(iv)**. The restrictions on both sides of the parametrix
 preserve `lem:second-entry`(i). -/
@@ -169,12 +170,14 @@ variable [NeZero N] {S : SeqDom} {n mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM}
   {hC : RetainedBaseCells (oldSeq S n) mw} {G : GaugeGroup N} (hG : G.LieInput)
   {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
   {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-  {hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR Set.univ}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)]
+  {hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD}
   {𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) (N := N)}
   {e m' RX : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ (walkSeq S n mw hmw hC).mM)
   (hRW : 2 ≤ RW) (hRXW : RX ≤ RW) (hRX : 32 * (walkSeq S n mw hmw hC).L ≤ RX + 9)
   (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) (γb : ℝ)
 
+omit [Fact (S.IsWide ΩD)] in
 /-- **The family used for `Γ(s)`** (Core, `def:fluctuation-activities`(iii)). On `𝔔_{ΓX}`
 take the real version of the union of the form and difference families. It satisfies (W1)–(W3)
 at the smaller rate, and `lem:second-entry`(i). -/

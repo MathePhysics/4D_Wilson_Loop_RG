@@ -51,7 +51,8 @@ variable {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} {RW : ℕ
 `lem:unit-inverse-walks`(iv); upstream's `uipKR`): each of them is restricted to `S` on both
 sides. -/
 theorem isCompressedBy_uipKR [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
-    {hD : GridDirichlet T hM hR Set.univ} {I : Type} {ω : I → RWalk hD RW}
+    {ΩD : Set (Tor (ellT T.L T.mT))} [Fact (T.IsWide ΩD)] {hD : GridDirichlet T hM hR ΩD} {I : Type}
+    {ω : I → RWalk hD RW}
     (𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N))
     (K : I → Quad T N → (LBond T → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
       (LBond T → Matrix (Fin N) (Fin N) ℂ)) (KΓ : ℕ) (Sbs : Set (LBond T)) (x : ℝ) (b : _ → ℝ) :
@@ -107,7 +108,7 @@ theorem exists_le_uiwGr (N : ℕ) [NeZero N] (R₀ : SeqDom) (CU γr : ℝ) {δU
 section Radius
 
 variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {n mw : ℕ}
-  {Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))} {r r' : ℝ}
+  {Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))} {r r' : ℝ} {ΩD : Set (Tor (ellT S.L S.mT))}
 
 /-- **`Γ_S(𝐔, 𝐉)` does not depend on the coordinate setting of the step** (Core, `def:unit-form`):
 its formula uses the reference configuration and the two sets of bonds of the setting, which are
@@ -118,7 +119,7 @@ theorem IsStepCoord.gammaS_eq {U : Config N (nn (hS S) S.mT S.k 0)}
     {τ : CoordSetting G (r0 (hS S) r') (hS S) S.mT S.k n}
     (hσ : IsStepCoord S n r U σ) (hτ : IsStepCoord S n r' U τ)
     (J : Form1 N (SequenceAverages.N0 (oldSeq S n))) :
-    GammaS hG S n Set.univ U J σ Sb = GammaS hG S n Set.univ U J τ Sb := by
+    GammaS hG S n ΩD U J σ Sb = GammaS hG S n ΩD U J τ Sb := by
   have hc : σ.cset = τ.cset := Finset.coe_injective (hσ.cset_eq.trans hτ.cset_eq.symm)
   have hb : σ.bset = τ.bset := Finset.coe_injective (hσ.bset_eq.trans hτ.bset_eq.symm)
   have hv := hσ.vref_eq.trans hτ.vref_eq.symm
@@ -130,13 +131,10 @@ theorem IsStepCoord.gammaS_eq {U : Config N (nn (hS S) S.mT S.k 0)}
   rfl
 
 variable {hmw : mw ≤ S.mM} {hC : RetainedBaseCells (oldSeq S n) mw}
-  {hM : 12 ≤ (retainedBaseReblock (oldSeq S n) mw hmw hC).L ^
-    (retainedBaseReblock (oldSeq S n) mw hmw hC).mM}
-  {hR : 12 * (retainedBaseReblock (oldSeq S n) mw hmw hC).L ≤
-    (retainedBaseReblock (oldSeq S n) mw hmw hC).R}
-  {hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR Set.univ} {RW : ℕ}
-  {𝔔 : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw hC) (hM := hM) (hR := hR)
-    (N := N)} {aw B δ : ℝ}
+  {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
+  {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
+  {hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD} {RW : ℕ}
+  {𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) (N := N)} {aw B δ : ℝ}
 
 /-- **A family of `lem:unit-form-walks`(i) at the settings of one radius is one at the settings of
 every radius**, if the pairs of its expansions have a setting of the first radius

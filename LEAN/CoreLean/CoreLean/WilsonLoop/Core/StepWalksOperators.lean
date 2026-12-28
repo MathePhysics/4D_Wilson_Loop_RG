@@ -4,6 +4,8 @@ public import CoreLean.UnitInverseIV10
 public import CoreLean.GridU17
 public import CoreLean.SRAsm
 public import CoreLean.WilsonLoop.Core.StepWalks
+public import CoreLean.WilsonLoop.Core.StepWalksParam
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.LogIntegral
 
 /-!
 # The inverse square root and the logarithm of `Γ_S` from their eigenvectors
@@ -17,7 +19,8 @@ forms agree on them, the elements of `𝔤` being Hermitian (`wpair_one_eq_formB
 * `isInvSqrtOn_restrS`: an operator with the properties in the conclusion of
   `lem:square-root-walks` is `IsInvSqrtOn`.
 * `isLogOn_restrS`: an operator which multiplies each eigenvector of `Γ_S` with the eigenvalue
-  `l > 0` by `log(l/γ_r)` is `IsLogOn` for `Γ_S/γ_r`.
+  `l > 0` by `log(l/γ_r)` is `IsLogOn` for `Γ_S/γ_r`
+  (`ContinuousLinearMap.IsSymmPosDefOn.isLogOn_of_forall_apply_eq_smul`).
 -/
 
 @[expose] public section
@@ -55,6 +58,14 @@ theorem wpair_one_eq_formB {T : SeqDom} {μ ν : LBond T → Mat} (hμ : ∀ c, 
     rw [Matrix.trace_mul_comm]
   rw [Pi.one_apply, one_mul, (hμ c).1]
   exact (Complex.conj_eq_iff_re.1 h).symm
+
+omit [NeZero N] in
+/-- `Σ_c Re ntr(μ(c)^*ν(c)) = Re Σ_c ntr(μ(c)ν(c))` for `μ` with values in `𝔤` (`ν` arbitrary). -/
+theorem formB_eq_re_wpair {T : SeqDom} {μ : LBond T → Mat} (hμ : μ ∈ lieData G T)
+    (ν : LBond T → Mat) : formB μ ν = (ConcretePairing.wpair 1 μ ν).re := by
+  have h c : (μ c).conjTranspose = μ c := (hμ c).1
+  change _ = (∑ c, (1 : LBond T → ℂ) c * ntr (μ c * ν c)).re
+  simp [formB, h]
 
 section RealForm
 
@@ -98,73 +109,19 @@ theorem isInvSqrtOn_restrS (hX : X = (restrS S n Sb).comp (X.comp (restrS S n Sb
         exact (h μ hμ).2.2.2 hμ0 }
   sq_comp_apply := fun μ hμ ↦ (h μ ((mem_lieData_inter_iff hG).1 hμ)).2.1
 
-/-- **`log(Γ_S/γ_r)`** (Core, `lem:logarithm-walks`): the eigenvectors of `Γ_S` span the data on `S`
-with values in `𝔤`, and on them `X` is the multiplication by `log(l/γ_r)`. -/
+/-- **`log(Γ_S/γ_r)`** (Core, `lem:logarithm-walks`): an operator `X = 1_S X 1_S` which multiplies
+each eigenvector of `Γ_S` with values in `𝔤` and eigenvalue `l > 0` by `log(l/γ_r)` is the logarithm
+of `Γ_S/γ_r` on the data on `S` with values in `𝔤`; the eigenvectors span these data
+(`ContinuousLinearMap.IsSymmPosDefOn.isLogOn_of_forall_apply_eq_smul`). -/
 theorem isLogOn_restrS {γr : ℝ} (hγr : 0 < γr)
     (hΓ : IsSymmPosDefOn (restrS S n Sb) (lieData G (oldSeq S n)) (ConcretePairing.wpair 1) Γ)
     (hX : X = (restrS S n Sb).comp (X.comp (restrS S n Sb)))
-    (hV : ∀ μ ∈ realOn hG (sBondSet S n Sb), X μ ∈ realOn hG (sBondSet S n Sb))
     (h : ∀ v ∈ realOn hG (sBondSet S n Sb), ∀ l : ℝ, 0 < l → Γ v = (l : ℂ) • v →
       X v = ((Real.log (l / γr) : ℝ) : ℂ) • v) :
     IsLogOn (restrS S n Sb) (lieData G (oldSeq S n)) (ConcretePairing.wpair 1)
-      ((γr⁻¹ : ℂ) • Γ) X := by
-  obtain ⟨-, h2, h3⟩ := real_of_isSymmPosDefOn hG hΓ
-  have hΓV : ∀ μ ∈ realOn hG (sBondSet S n Sb), Γ μ ∈ realOn hG (sBondSet S n Sb) := fun μ hμ ↦
-    (mem_lieData_inter_iff hG).1 (hΓ.mapsTo ((mem_lieData_inter_iff hG).2 hμ))
-  have smulE : ∀ (r : ℝ) (w : Dat), r • w = ((r : ℝ) : ℂ) • w := fun r w ↦
-    RCLike.real_smul_eq_coe_smul (K := ℂ) r w
-  obtain ⟨V, hVdef⟩ : ∃ V, V = realOn hG (sBondSet S n Sb) := ⟨_, rfl⟩
-  rw [← hVdef] at h h2 h3 hΓV hV
-  have hBs : ∀ u v : V, formBL V u v = formBL V v u := fun u v ↦ formB_symm _ _
-  have hBp : ∀ v : V, v ≠ 0 → 0 < formBL V v v := fun v hv ↦
-    formB_self_pos fun h ↦ hv (Subtype.ext h)
-  obtain ⟨k, e, l, he, heB⟩ := SRSpec.exists_eigenbasis_of_form (formBL V) hBs hBp
-    (restrictReal V Γ hΓV) fun u v ↦ h2 u u.2 v v.2
-  have heΓ : ∀ i, Γ (e i : Dat) = (l i : ℂ) • (e i : Dat) := fun i ↦ by
-    have h4 := congrArg Subtype.val (he i)
-    rw [Submodule.coe_smul, smulE] at h4
-    exact h4
-  have hl : ∀ i, 0 < l i := fun i ↦ by
-    have h4 := h3 (e i) (e i).2 fun h0 ↦ e.ne_zero i (Subtype.ext h0)
-    have h5 : formBL V (restrictReal V Γ hΓV (e i)) (e i) = l i := by
-      rw [he i, map_smul, LinearMap.smul_apply, heB i i, ite_eq_left rfl, smul_eq_mul, mul_one]
-    exact h5 ▸ h4
-  have heX : ∀ i, X (e i : Dat) = ((Real.log (l i / γr) : ℝ) : ℂ) • (e i : Dat) := fun i ↦
-    h (e i) (e i).2 (l i) (hl i) (heΓ i)
-  have heX' : ∀ i, restrictReal V X hV (e i) = Real.log (l i / γr) • e i := fun i ↦
-    Subtype.ext ((heX i).trans (smulE _ _).symm)
-  have hsymm : ∀ u v : V, formB (X u) (v : Dat) = formB (u : Dat) (X v) := by
-    have h4 : (formBL V).comp (restrictReal V X hV) = (formBL V).compl₂ (restrictReal V X hV) :=
-      LinearMap.ext_basis e e fun i j ↦ by
-        simp only [LinearMap.comp_apply, LinearMap.compl₂_apply, heX' i, heX' j, map_smul,
-          LinearMap.smul_apply, smul_eq_mul, heB i j]
-        split_ifs with h5
-        · subst h5; rfl
-        · simp
-    exact fun u v ↦ congrArg (fun F : V →ₗ[ℝ] V →ₗ[ℝ] ℝ ↦ F u v) h4
-  have hexp : ∀ v : V, NormedSpace.exp X (v : Dat) = ((γr⁻¹ : ℂ) • Γ) (v : Dat) := by
-    have h4 : ((NormedSpace.exp X : Dat →L[ℂ] Dat).toLinearMap.restrictScalars ℝ).comp V.subtype =
-        (((γr⁻¹ : ℂ) • Γ : Dat →L[ℂ] Dat).toLinearMap.restrictScalars ℝ).comp V.subtype :=
-      e.ext fun i ↦ by
-        change NormedSpace.exp X (e i : Dat) = (γr⁻¹ : ℂ) • Γ (e i : Dat)
-        rw [exp_apply_of_apply_eq_smul (heX i), heΓ i, smul_smul, ← Complex.exp_eq_exp_ℂ, ← Complex.ofReal_exp,
-          Real.exp_log (div_pos (hl i) hγr)]
-        congr 1
-        push_cast
-        ring
-    exact fun v ↦ congrArg (fun F : V →ₗ[ℝ] Dat ↦ F v) h4
-  have hmem : ∀ {μ : Dat}, μ ∈ lieData G (oldSeq S n) ∩ fixedPoints (restrS S n Sb) → μ ∈ V :=
-    fun hμ ↦ hVdef ▸ (mem_lieData_inter_iff hG).1 hμ
-  have hlie : ∀ {μ : Dat}, μ ∈ V → ∀ c, μ c ∈ G.lie := fun hμ ↦ by
-    rw [hVdef] at hμ; exact hμ.2
-  exact
-    { eq_compress := hX
-      mapsTo := fun μ hμ ↦ (mem_lieData_inter_iff hG).2 (hVdef ▸ hV μ (hmem hμ))
-      symm := fun μ hμ ν hν ↦ by
-        rw [wpair_one_eq_formB (hlie (hmem hμ)) (hlie (hV ν (hmem hν))),
-          wpair_one_eq_formB (hlie (hV μ (hmem hμ))) (hlie (hmem hν)),
-          hsymm ⟨μ, hmem hμ⟩ ⟨ν, hmem hν⟩]
-      exp_apply := fun μ hμ ↦ hexp ⟨μ, hmem hμ⟩ }
+      ((γr⁻¹ : ℂ) • Γ) X :=
+  hΓ.isLogOn_of_forall_apply_eq_smul (isRealFormOn_lieData hG _) hγr hX fun μ hμ ↦
+    h μ ((mem_lieData_inter_iff hG).1 hμ)
 
 end RealForm
 
