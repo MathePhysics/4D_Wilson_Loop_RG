@@ -355,6 +355,25 @@ def stageChainWeight
       (P.oldOrder n + (n - P.oldOrder n))) : ℝ≥0∞ :=
   ∏ k ∈ range (n - P.oldOrder n), hX.stageStepWeight hL 𝔫 V₀ k (hX.stageChain hL 𝔫 V₀ (k + 1) x)
 
+/-- **The density of a stage is finite**: it is the density of `eq:stage-jacobian` on the domain
+of the stage, and `0` off it. -/
+theorem stageStepWeight_ne_top (m : ℕ)
+    (y : ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG (P.oldOrder n + (m + 1))) :
+    hX.stageStepWeight hL 𝔫 V₀ m y ≠ ∞ := by
+  unfold stageStepWeight
+  split_ifs with hm
+  · simp only [Function.comp_apply, uncurry, stageStepDensity, Function.curry_apply]
+    unfold Set.piecewise
+    split_ifs <;> simp
+  · simp
+
+/-- **The density of the composite of the stages is finite.** -/
+theorem stageChainWeight_ne_top
+    (x : ℓ.stageChainSpace P.toOperationParams X 𝔫.cubeTest.hG
+      (P.oldOrder n + (n - P.oldOrder n))) :
+    hX.stageChainWeight hL 𝔫 V₀ x ≠ ∞ :=
+  ENNReal.prod_ne_top fun _ _ ↦ hX.stageStepWeight_ne_top hL 𝔫 V₀ _ _
+
 /-- Before the last stage, the step `m` of the chain changes the variables which the stage
 `h + m` takes and keeps the others (`piFinsetUnionSkew`). -/
 theorem stageStep_of_lt (hm : P.oldOrder n + m < n) :
