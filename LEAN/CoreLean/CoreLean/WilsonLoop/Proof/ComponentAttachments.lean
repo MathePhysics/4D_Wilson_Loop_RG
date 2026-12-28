@@ -528,6 +528,10 @@ theorem componentAttachments : True := by
   -- (lem:landau-constraint(ii)); what is left is this distance
   have _ := @Label.exists_thirdFieldRows_le
   have _ := @Label.isNearAverages_one
+  -- for this distance: in a component the last stage and the glued field have nearly the same
+  -- averages on the layers of the label (lem:third-link-identity, prop:chain-regular)
+  have _ := @Label.AreSmallOld.exists_bondDeviation_averages_chainGluedField_le
+  have _ := @Label.AreSmallOld.isGluedNear_one
   have _ := @ArgumentNumbers.exists_chainFamilies_admitsSmallArguments
   have _ := @PairFrame.ofPairGauge_one
   have _ := @ArgumentNumbers.exists_supplies
