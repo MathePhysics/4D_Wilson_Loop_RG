@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AdmissibleSystem
 public import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains
 public import CoreLean.WilsonLoop.Core.TrivialTerm
@@ -11,8 +12,9 @@ public import CoreLean.WilsonLoop.Core.TrivialTerm
 
 * `Label.exists_isSmallOld_of_isActive` constructs a separated label with a single component,
   small and old in the sense of the Core, `def:treated-components`.
-* `Label.exists_isSmallOld` gives an unconditional example. These existence statements are
-  ours. The Core gives the definition.
+* `Label.exists_isSmallOld_of_isConstructionTorus` uses the torus bounds of the construction.
+* `Label.exists_isSmallOld` gives an unconditional example on a construction torus.
+  These existence statements are ours. The Core gives the definition.
 
 ## Construction
 
@@ -22,6 +24,14 @@ of a box unchanged, giving precisely the eight and ten layers of `eq:old-compone
 
 The formation records geometric choices only. We make no assertion about the weight of a term.
 Condition (iv) of `def:treated-components` concerns density terms and is outside `Label.IsSmallOld`.
+
+## Placement of the general lemmas
+
+The general lemmas belong in the files on cubes, filling and cube systems. Move them there
+when those files are next edited. The cube and filling lemmas are `Cubes.IsBox.hull_eq`,
+`Cubes.IsBox.fill_compl` and `CubeGrid.exists_dinf_le_of_mem_enlargeIter_meet`. The system
+lemmas are `CubeSystem.cascadeRegion_eq_compl_of_isBox`, `CubeSystem.inCube_of_dinf_le` and
+`CubeSystem.InCube.mono_width`.
 
 ## References
 
@@ -128,6 +138,20 @@ theorem CubeSystem.InCube.mono_width {C : CubeSystem} {j w w' : ℕ} {A : Finset
   obtain ⟨hj, c, hc⟩ := hA
   refine ⟨hj, c, hc.trans (unionSites_mono fun x hx ↦ mem_box.2 fun μ ↦ ?_)⟩
   exact mem_arc.2 ((mem_arc.1 (mem_box.1 hx μ)).trans_le hw)
+
+/-- Among any two consecutive steps from the orders `h` through `n - 1`, at least one
+is ordinary. This is the part of the spacing of rare steps in the Core,
+`lem:component-sizes`(i), needed for the example of `def:treated-components`. -/
+def CubeSystem.NoConsecutiveRareFrom (C : CubeSystem) (h n : ℕ) : Prop :=
+  ∀ j, h ≤ j → j + 1 < n → C.R (j + 1) = C.R j ∨ C.R (j + 2) = C.R (j + 1)
+
+/-- A cube of width `w < 516` on `𝗋_i` has side strictly less than that of a construction
+torus (Core, `thm:inductive`, applied to `def:treated-components`(i)). -/
+theorem CubeSystem.IsConstructionTorus.mul_lt_size {C : CubeSystem} (h : C.IsConstructionTorus)
+    {i w : ℕ} (hi : i ≤ C.k) (hw : w < 516) :
+    w * (C.M * C.R i * C.L ^ i) < C.size := by
+  refine lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_right hw (C.one_le_M_mul_R_mul_pow i)) ?_
+  simpa only [mul_assoc] using h.le_size i hi
 
 namespace Label
 
@@ -316,8 +340,7 @@ Indeed an ordinary step divides the old radius by at least 28. A rare step can a
 at most 12 and cannot immediately follow another rare step (Core, `lem:component-sizes`
 (i), (iii), `def:treated-components`(ii)). -/
 private theorem BoxSteps.radius (b : ℓ.BoxSteps h) (hL : 28 ≤ C.L)
-    (hR : ∀ j, h ≤ j → j + 1 < n →
-      C.R (j + 1) = C.R j ∨ C.R (j + 2) = C.R (j + 1))
+    (hR : C.NoConsecutiveRareFrom h n)
     {j : ℕ} (hhj : h ≤ j) (hj : j ≤ n) (x : Site C.size) (hx : x ∈ ℓ.Z j) :
     Blocks.dinf 0 x ≤ 24 * (C.r j (hj.trans ℓ.ord_le)).side ∧
     (j < n → C.R (j + 1) ≠ C.R j → Blocks.dinf 0 x ≤ 12 * (C.r j (hj.trans ℓ.ord_le)).side) := by
@@ -366,8 +389,7 @@ The label is formed by steps, is separated, and has no other large component. -/
 theorem exists_isSmallOld_of_isActive {P : OperationParams} (hn : n ≤ C.k)
     (ha : P.IsActive C n) (hL : 28 ≤ C.L)
     (hsize : 49 * (C.M * C.R n * C.L ^ n) < C.size)
-    (hR : ∀ j, P.oldOrder n ≤ j → j + 1 < n →
-      C.R (j + 1) = C.R j ∨ C.R (j + 2) = C.R (j + 1)) :
+    (hR : C.NoConsecutiveRareFrom (P.oldOrder n) n) :
     ∃ ℓ : Label C n, ∃ X, ℓ.IsSmallOld P X ∧ ℓ.Separated ∧ ℓ.smallOldComponents P = {X} ∧
       ℓ.largeComponents = {X} ∧ Nonempty ℓ.Formation := by
   obtain ⟨ℓ, b⟩ := exists_boxSteps hL ha.one_le_oldOrder hn (P.oldOrder_le n)
@@ -425,22 +447,32 @@ theorem exists_isSmallOld_of_isActive {P : OperationParams} (hn : n ≤ C.k)
   classical
   simp [smallOldComponents, hcomp, hsmall]
 
+/-- **A single small and old component on a construction torus** (our example for the
+Core, `def:treated-components`). The torus bound of `thm:inductive` supplies the room
+for the box at every active order. -/
+theorem exists_isSmallOld_of_isConstructionTorus {P : OperationParams} (hn : n ≤ C.k)
+    (ha : P.IsActive C n) (hL : 28 ≤ C.L) (hT : C.IsConstructionTorus)
+    (hR : C.NoConsecutiveRareFrom (P.oldOrder n) n) :
+    ∃ ℓ : Label C n, ∃ X, ℓ.IsSmallOld P X ∧ ℓ.Separated ∧ ℓ.smallOldComponents P = {X} ∧
+      ℓ.largeComponents = {X} ∧ Nonempty ℓ.Formation :=
+  exists_isSmallOld_of_isActive hn ha hL (hT.mul_lt_size hn (by norm_num)) hR
+
 end Label
 
-/-- The hypotheses of `Label.exists_isSmallOld_of_isActive` are simultaneous (our example for
-the Core, `def:treated-components`). Take `R_j = L = 29` throughout, `M = L²`, `M₂ = 1`,
-`k = n = 4`, depth three, and start depth two. -/
+/-- The hypotheses of `Label.exists_isSmallOld_of_isActive` hold on a construction torus
+(our example for the Core, `def:treated-components`). Take `R_j = L = 29` throughout,
+`M = L²`, `M₂ = 1`, `k = n = 4`, depth three and start depth two. With `mT = 5` the torus
+has `2 L²` sides of the final grid per direction. -/
 theorem OperationParams.exists_active_system :
     ∃ (C : CubeSystem) (n : ℕ) (P : OperationParams), n ≤ C.k ∧ P.IsActive C n ∧ 28 ≤ C.L ∧
       49 * (C.M * C.R n * C.L ^ n) < C.size ∧
-      ∀ j, P.oldOrder n ≤ j → j + 1 < n →
-        C.R (j + 1) = C.R j ∨ C.R (j + 2) = C.R (j + 1) := by
+      C.NoConsecutiveRareFrom (P.oldOrder n) n ∧ C.IsConstructionTorus := by
   let C : CubeSystem := {
     L := 29
     odd_L := ⟨14, rfl⟩
     three_le_L := by norm_num
     k := 4
-    mT := 4
+    mT := 5
     one_le_mT := by norm_num
     eM := 2
     eM₂ := 0
@@ -451,18 +483,25 @@ theorem OperationParams.exists_active_system :
     fits := fun j hj ↦ by omega }
   let P : OperationParams := ⟨3, by norm_num, 3, le_rfl⟩
   have ha : P.IsActive C 4 := ⟨le_rfl, 2, le_rfl, by change 2 < 3; norm_num, rfl⟩
-  refine ⟨C, 4, P, le_rfl, ha, ?_, ?_, fun _ _ _ ↦ Or.inl rfl⟩
-  · change 28 ≤ 29
-    norm_num
-  · change 49 * (29 ^ 2 * 29 ^ 1 * 29 ^ 4) < 2 * 29 ^ (4 + 4)
-    norm_num
+  have hT : C.IsConstructionTorus := by
+    constructor
+    · change 20 * 29 ^ 2 * 29 ^ 4 < 2 * 29 ^ (5 + 4)
+      norm_num
+    · intro i hi
+      rw [mul_assoc 516, mul_assoc 516]
+      refine (Nat.mul_le_mul_left 516 (C.M_mul_R_mul_pow_le hi le_rfl)).trans ?_
+      change 516 * (29 ^ 2 * 29 ^ 1 * 29 ^ 4) ≤ 2 * 29 ^ (5 + 4)
+      norm_num
+  exact ⟨C, 4, P, le_rfl, ha, Nat.le_succ 28, hT.mul_lt_size le_rfl (by norm_num),
+    fun _ _ _ ↦ Or.inl rfl, hT⟩
 
-/-- **A small and old component exists**, with no hypotheses (our example for the Core,
-`def:treated-components`). -/
+/-- **A small and old component exists on a construction torus**, with no hypotheses
+(our example for the Core, `def:treated-components`). -/
 theorem Label.exists_isSmallOld :
-    ∃ (C : CubeSystem) (n : ℕ) (P : OperationParams) (ℓ : Label C n), ∃ X, ℓ.IsSmallOld P X := by
-  obtain ⟨C, n, P, hn, ha, hL, hsize, hR⟩ := OperationParams.exists_active_system
-  obtain ⟨ℓ, X, hX, -⟩ := Label.exists_isSmallOld_of_isActive hn ha hL hsize hR
-  exact ⟨C, n, P, ℓ, X, hX⟩
+    ∃ (C : CubeSystem) (n : ℕ) (P : OperationParams) (ℓ : Label C n), ∃ X,
+      ℓ.IsSmallOld P X ∧ C.IsConstructionTorus := by
+  obtain ⟨C, n, P, hn, ha, hL, -, hR, hT⟩ := OperationParams.exists_active_system
+  obtain ⟨ℓ, X, hX, -⟩ := Label.exists_isSmallOld_of_isConstructionTorus hn ha hL hT hR
+  exact ⟨C, n, P, ℓ, X, hX, hT⟩
 
 end CoreLean.WilsonLoop
