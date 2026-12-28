@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BlockGradAtGaugeField
+public import CoreLean.WilsonLoop.Core.StepFieldBlock
 
 /-!
 # The field with parameters over the gauge field of a pair
@@ -366,85 +367,6 @@ theorem fieldBounds_pairs_of_yNorm (hL : 11 ≤ S.L) (hRM : S.L ≤ S.R * S.L ^ 
 
 /-! ### The field with parameters -/
 
-open Classical in
-/-- **The sum of `eq:parameter-decay` for data at a distance** (Core `eq:summation`,
-`eq:step-field-distance`, and the proof of `lem:boundary-field-first`, "The bound"): for data of
-size `Bi` in the units at bonds whose first ends have the weighted distance of at least `D` from a
-point `y`, at most `nb` of them at one point, half of the rate gives the factor `e^{-δ₅D/2}` and the
-other half the sum over the bonds. -/
-theorem sum_exp_neg_dB_mul_le_of_card_le {δ₅ : ℝ} (hδ : 0 < δ₅)
-    (hr : S.toContSeq.r1 (1 / 2) δ₅ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)) {ι : Type*}
-    (bond : ι → SequenceIndex.LBond S) (F : Finset ι) (g : ι → ℝ) {nb : ℕ} (y : Bp S)
-    (hnb : ∀ y', (F.filter fun i ↦ layerInitialCenter (bond i) = y').card ≤ nb)
-    {Bi : ℝ} (hB0 : 0 ≤ Bi) (hB : ∀ i ∈ F, (bond i).ac * g i ≤ Bi) {D : ℝ}
-    (hD : ∀ i ∈ F, D ≤ dB S (layerInitialCenter (bond i)) y) :
-    ∑ i ∈ F, Real.exp (-(δ₅ * dB S (layerInitialCenter (bond i)) y)) * (bond i).ac * g i ≤
-      nb * S.toContSeq.c1 (1 / 2) δ₅ * Bi * Real.exp (-(δ₅ / 2 * D)) := by
-  have hterm : ∀ i ∈ F, Real.exp (-(δ₅ * dB S (layerInitialCenter (bond i)) y)) * (bond i).ac * g i ≤
-      Real.exp (-(δ₅ / 2 * D)) * Bi * Real.exp (-(δ₅ / 2 * dB S y (layerInitialCenter (bond i)))) := by
-    intro i hi
-    have hcomm : dB S y (layerInitialCenter (bond i)) = dB S (layerInitialCenter (bond i)) y :=
-      S.dF_comm _ _
-    rw [hcomm]
-    set d := dB S (layerInitialCenter (bond i)) y
-    have e : Real.exp (-(δ₅ * d)) = Real.exp (-(δ₅ / 2 * d)) * Real.exp (-(δ₅ / 2 * d)) := by
-      rw [← Real.exp_add]; ring_nf
-    have hω : Real.exp (-(δ₅ / 2 * d)) ≤ Real.exp (-(δ₅ / 2 * D)) :=
-      Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_left (hD i hi) (by positivity)))
-    rw [e]
-    calc Real.exp (-(δ₅ / 2 * d)) * Real.exp (-(δ₅ / 2 * d)) * (bond i).ac * g i
-        = Real.exp (-(δ₅ / 2 * d)) * (Real.exp (-(δ₅ / 2 * d)) * ((bond i).ac * g i)) := by ring
-      _ ≤ Real.exp (-(δ₅ / 2 * d)) * (Real.exp (-(δ₅ / 2 * D)) * Bi) :=
-          mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_left (hB i hi) (Real.exp_pos _).le).trans
-            (mul_le_mul_of_nonneg_right hω hB0)) (Real.exp_pos _).le
-      _ = _ := by ring
-  have hsum := RetainedUnit.block_summation S (δ := δ₅ / 2) (by positivity)
-    (by rw [show 2 * (δ₅ / 2) = δ₅ by ring]; exact hr) y
-  rw [show 2 * (δ₅ / 2) = δ₅ by ring] at hsum
-  have hω0 : 0 ≤ Real.exp (-(δ₅ / 2 * D)) * Bi := mul_nonneg (Real.exp_pos _).le hB0
-  calc _ ≤ ∑ i ∈ F, Real.exp (-(δ₅ / 2 * D)) * Bi *
-          Real.exp (-(δ₅ / 2 * dB S y (layerInitialCenter (bond i)))) := Finset.sum_le_sum hterm
-    _ = Real.exp (-(δ₅ / 2 * D)) * Bi * ∑ y' : Bp S,
-          ∑ i ∈ F.filter (fun i ↦ layerInitialCenter (bond i) = y'),
-            Real.exp (-(δ₅ / 2 * dB S y (layerInitialCenter (bond i)))) := by
-        rw [← Finset.mul_sum, Finset.sum_fiberwise]
-    _ = Real.exp (-(δ₅ / 2 * D)) * Bi * ∑ y' : Bp S,
-          ((F.filter fun i ↦ layerInitialCenter (bond i) = y').card : ℝ) *
-            Real.exp (-(δ₅ / 2 * dB S y y')) := by
-        congr 1
-        refine Finset.sum_congr rfl fun y' _ ↦ ?_
-        rw [Finset.sum_congr rfl (fun i hi ↦ by rw [(Finset.mem_filter.mp hi).2]), Finset.sum_const,
-          nsmul_eq_mul]
-    _ ≤ Real.exp (-(δ₅ / 2 * D)) * Bi * ∑ y' : Bp S, nb * Real.exp (-(δ₅ / 2 * dB S y y')) :=
-        mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun y' _ ↦
-          mul_le_mul_of_nonneg_right (by exact_mod_cast hnb y') (Real.exp_pos _).le) hω0
-    _ ≤ Real.exp (-(δ₅ / 2 * D)) * Bi * (nb * S.toContSeq.c1 (1 / 2) δ₅) := by
-        rw [← Finset.mul_sum]
-        exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsum nb.cast_nonneg) hω0
-    _ = _ := by ring
-
-/-- The sum over the bonds of a layer whose first ends have the weighted distance of at least `D` from
-a point `y` (Core, `eq:step-field-distance`). -/
-theorem step_field_sum_le_of_le_dist (hRM : S.L ≤ S.R * S.L ^ S.mM) {δ₅ : ℝ} (hδ : 0 < δ₅)
-    (hr : S.toContSeq.r1 (1 / 2) δ₅ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)) {ι : Type*} [Fintype ι]
-    (bond : ι → SequenceIndex.LBond S) (hinj : Function.Injective bond) (n : ℕ) (F : Finset ι) (g : ι → ℝ)
-    (hlayer : ∀ i ∈ F, (bond i).scale = n) {Bi : ℝ} (hB0 : 0 ≤ Bi)
-    (hB : ∀ i, (bond i).ac * g i ≤ Bi) (y : Bp S) {D : ℝ}
-    (hD : ∀ i ∈ F, D ≤ dB S (layerInitialCenter (bond i)) y) :
-    ∑ i ∈ F, Real.exp (-(δ₅ * dB S (layerInitialCenter (bond i)) y)) * (bond i).ac * g i ≤
-      4 * S.toContSeq.c1 (1 / 2) δ₅ * Bi * Real.exp (-(δ₅ / 2 * D)) := by
-  classical
-  refine mod_cast sum_exp_neg_dB_mul_le_of_card_le hδ hr bond F g (nb := 4) y (fun y' ↦ ?_) hB0
-    (fun i _ ↦ hB i) hD
-  have hsub : (F.filter fun i ↦ layerInitialCenter (bond i) = y').map ⟨bond, hinj⟩ ⊆
-      Finset.univ.filter fun c : SequenceIndex.LBond S ↦ layerInitialCenter c = y' ∧ c.scale = n := by
-    intro c hc
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hc
-    have hi' := Finset.mem_filter.mp hi
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi'.2, hlayer i hi'.1⟩
-  have := (Finset.card_le_card hsub).trans (fiber_scale_card_le hRM y' n)
-  rwa [Finset.card_map] at this
-
 variable [NeZero N] {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} {RW : ℕ}
 
@@ -518,25 +440,9 @@ theorem step_field_pairs {G : GaugeGroup N} (hG : G.LieInput) {m n : ℕ} {Yc : 
     rw [sc_bcB] at h1
     exact h1
   · obtain ⟨-, -, -, -, hdecay, -, -⟩ := hPF σ hσ U₀ t v hv hanti hadm ht
-    have h0l : ∀ c, (0 : retainedTripleSetRows (S := S) (ZSigma hD m n Yc σ) → Mat) c ∈ G.lieC :=
-      fun _ ↦ (G.lieCSubmodule hG).zero_mem
-    have hnn : ∀ f : retainedTripleSetRows (S := S) (ZSigma hD m n Yc σ) → Mat,
-        0 ≤ retainedTripleSetLayerNorm (ZSigma hD m n Yc σ) (fun _ ↦ 1) f := fun f ↦
-      Real.sSup_nonneg fun x ⟨c, hc⟩ ↦ by
-        rw [hc]
-        exact mul_nonneg (by
-          unfold retainedAverageLayerWeight
-          exact mul_nonneg zero_le_one (Real.rpow_nonneg c.val.ac_pos.le _)) (norm_nonneg _)
-    have hnb0 : Real.exp (112 * κp) * retainedTripleSetLayerNorm (ZSigma hD m n Yc σ) (fun _ ↦ 1)
-        (0 : retainedTripleSetRows (S := S) (ZSigma hD m n Yc σ) → Mat) ≤ c₁₂ := by
-      have hz : retainedTripleSetLayerNorm (ZSigma hD m n Yc σ) (fun _ ↦ 1)
-          (0 : retainedTripleSetRows (S := S) (ZSigma hD m n Yc σ) → Mat) = 0 := by
-        refine le_antisymm ?_ (hnn 0)
-        unfold retainedTripleSetLayerNorm
-        exact Real.sSup_nonpos fun x ⟨c, hc⟩ ↦ by rw [hc]; simp
-      rw [hz, mul_zero]
-      exact (mul_nonneg (Real.exp_pos _).le (hnn 𝔟)).trans h𝔟s
-    have hd := hdecay 𝔟 0 h𝔟l h0l h𝔟s hnb0 (blkPt x)
+    have hd := hdecay 𝔟 0 h𝔟l (fun _ ↦ (G.lieCSubmodule hG).zero_mem) h𝔟s (by
+      simpa using (mul_nonneg (Real.exp_pos _).le
+        (retainedTripleSetLayerNorm_nonneg _ _ (fun _ ↦ zero_le_one) 𝔟)).trans h𝔟s) (blkPt x)
     have hsum := step_field_sum_le_of_le_dist hRM (δ₅ := θ / 2) (by positivity) hr
       (fun c : retainedTripleSetRows (S := S) (ZSigma hD m n Yc σ) ↦ c.val) Subtype.val_injective n
       (Finset.univ.filter fun c ↦ 𝔟 c ≠

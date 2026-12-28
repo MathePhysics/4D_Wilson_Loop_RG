@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.LayerCubes
 public import CoreLean.WilsonLoop.Core.LayerRows
 public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
+public import CoreLean.WilsonLoop.Core.StepFieldBlock
 public import CoreLean.WilsonLoop.Core.ParameterFamilyFields
 public import CoreLean.WilsonLoop.Core.WallGraph
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
@@ -46,7 +47,8 @@ constraint field `𝔟 = a_n⁻¹B'` of a selection `E` of bonds of `T^{(n)}`
 
 Use `PFMono` before splitting a region. The component is its own reachable set, so
 `splitBy_reach` supplies the separation hypothesis of `PFConclusions`(iv).  The bound of
-`lem:step-field`(i) at a point of the scale `j` carries the factor `ω_M^{max(0, n - j - 1)} ≤ 1`;
+`lem:step-field`(i) at a point of the scale `j` carries the factor `ω_M^{max(0, n - j - 1)} ≤ 1`,
+`ω_M = exp(-½ δ₅ R M_w)` with the separation product `R M_w` of the old sequence (`27 M` on a step);
 it is used in the units `a_j` of the layer of the point, which on a full sequence are those of the
 step (`StepLocalisationChart`).  Changing units multiplies the field by `a_n`.
 
@@ -319,7 +321,8 @@ private theorem stepField (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε) :
       D.solution D.cells (s + w.1) 0) 0 ∧
     ∀ y, yNorm (Φ).U D.β ((D.solution D.cells s B).val - (D.solution D.cells s 0).val) y ≤
       1 / 5 * (20 * D.C₁₉ * D.T.toContSeq.c1 (1 / 2) (D.θ / 2) * Real.exp (112 * κ) *
-        (Real.sqrt N * ‖B‖)) * Real.exp (-(27 / 2 * (D.θ / 2) * (D.T.L ^ D.T.mM : ℕ))) ^
+        (Real.sqrt N * ‖B‖)) *
+        Real.exp (-(1 / 2 * (D.θ / 2) * ((D.T.R * D.T.L ^ D.T.mM : ℕ) : ℝ))) ^
           (n - D.T.toDomSeq.sc y.1 - 1) := by
   have hL := D.hL
   have hR := D.hR
@@ -341,17 +344,26 @@ private theorem stepField (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε) :
     simpa only [solution, map_add, map_zero, zero_apply, add_zero] using! hd
   · unfold solution
     rw [map_zero]
-    exact h.2.2.2 y
+    exact yNorm_paramField_sub_le hG (D.pf ∅) D.hC (by omega) D.hθ D.hr D.cells D.centres.subset
+      D.U (fun c ↦ s (D.index c)) D.v D.lie D.skew (D.adm.mono (Set.subset_univ _))
+      (fun _ ↦ (norm_le_pi_norm _ _).trans_lt hs) _ (fun c ↦ localisationRows_mem _ _ _ B c.val)
+      (D.small hradius hB D.cells)
+      (fun _ hc ↦ scale_eq_and_sc_eq_of_localisationRows_ne_zero D.Ω_succ hc)
+      (Bb := Real.sqrt N * ‖B‖) (by positivity)
+      (fun c ↦ ac_mul_norm_localisationRows_le _ _ _ B c.val) y
 
 include hradius in
 /-- **The bound `eq:step-field-block` of the field** (Core `lem:step-field`(i)): at a block
 point `y` of the scale `j`, `‖𝓗°‖_y ≤ ⅕ η ω_M^{max(0, n - j - 1)}` with
 `η = 20 C₁₉ c₁(½, δ₅) e^{112κ} √N ‖B'‖` (`‖𝔟‖_{∞,(-1)} ≤ √N ‖B'‖`) and
-`ω_M = exp(-(27/2) δ₅ M_w)`; the natural-number subtraction is the `max(0, ·)`. -/
+`ω_M = exp(-½ δ₅ R M_w)`, `R M_w` the separation product of the old sequence; on the step it is
+`27 M` (`Label.localisationGrid_separation`), and `ω_M = exp(-(27/2) δ₅ M)` is the factor of
+`eq:parameter-step-field`.  The natural-number subtraction is the `max(0, ·)`. -/
 theorem yNorm_increment_le (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε) :
     ∀ y, yNorm (Φ).U D.β ((D.solution D.cells s B).val - (D.solution D.cells s 0).val) y ≤
       1 / 5 * (20 * D.C₁₉ * D.T.toContSeq.c1 (1 / 2) (D.θ / 2) * Real.exp (112 * κ) *
-        (Real.sqrt N * ‖B‖)) * Real.exp (-(27 / 2 * (D.θ / 2) * (D.T.L ^ D.T.mM : ℕ))) ^
+        (Real.sqrt N * ‖B‖)) *
+        Real.exp (-(1 / 2 * (D.θ / 2) * ((D.T.R * D.T.L ^ D.T.mM : ℕ) : ℝ))) ^
           (n - D.T.toDomSeq.sc y.1 - 1) :=
   (D.stepField hradius hs hB).2
 
@@ -377,11 +389,11 @@ private theorem yNorm_le (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε)
     yNorm (Φ).U D.β ((D.solution D.cells s B).val - (D.solution D.cells s 0).val) (blkPt x) ≤
       CH * ‖B‖ := by
   have hy := D.yNorm_increment_le hradius hs hB (blkPt x)
-  have hω : Real.exp (-(27 / 2 * (D.θ / 2) * (D.T.L ^ D.T.mM : ℕ))) ^
+  have hω : Real.exp (-(1 / 2 * (D.θ / 2) * ((D.T.R * D.T.L ^ D.T.mM : ℕ) : ℝ))) ^
       (n - D.T.toDomSeq.sc (blkPt x).1 - 1) ≤ 1 :=
     pow_le_one₀ (Real.exp_pos _).le (Real.exp_le_one_iff.2 (by
       have := D.hθ
-      have : (0 : ℝ) ≤ (D.T.L ^ D.T.mM : ℕ) := Nat.cast_nonneg _
+      have : (0 : ℝ) ≤ ((D.T.R * D.T.L ^ D.T.mM : ℕ) : ℝ) := Nat.cast_nonneg _
       nlinarith))
   have hη : 0 ≤ 20 * D.C₁₉ * D.T.toContSeq.c1 (1 / 2) (D.θ / 2) * Real.exp (112 * κ) *
       (Real.sqrt N * ‖B‖) := by

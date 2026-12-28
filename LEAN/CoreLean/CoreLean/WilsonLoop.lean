@@ -2101,6 +2101,7 @@ public import CoreLean.WilsonLoop.Core.StepFibre
 public import CoreLean.WilsonLoop.Core.StepFibreFactors
 public import CoreLean.WilsonLoop.Core.StepField
 public import CoreLean.WilsonLoop.Core.StepFieldAnalytic
+public import CoreLean.WilsonLoop.Core.StepFieldBlock
 public import CoreLean.WilsonLoop.Core.StepFieldLocality
 public import CoreLean.WilsonLoop.Core.StepFieldMeasurability
 public import CoreLean.WilsonLoop.Core.StepFieldPairs
