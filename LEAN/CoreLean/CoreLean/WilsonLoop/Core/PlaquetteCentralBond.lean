@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.PlaquetteBonds
+public import CoreLean.WilsonLoop.Core.PlaquettePosBond
 public import CoreLean.WilsonLoop.Core.UnitAverage
 
 /-!
@@ -17,10 +17,6 @@ If a plaquette has the central bond of `c`, the shift of this bond by a unit vec
 to the plaquette is a bond which crosses from the block `B^1(c_-)` to the block `B^1(c_+)`, is not a
 central bond, and is not a bond of the plaquette.  Its fluctuation moves the central bond and no
 other bond of the plaquette, which is the use in `Core/FluctuationPlaquette.lean`.
-
-## Main definitions
-
-* `plaqPosBond μ ν x k`: the `k`-th bond of the plaquette `p_{μν}(x)`.
 
 ## Main statements
 
@@ -49,16 +45,10 @@ section Bonds
 
 variable {n : ℕ} {μ ν : Fin 4}
 
-/-- **The `k`-th bond of the plaquette `p_{μν}(x)`**, a positive bond: `(μ, x)`, `(ν, x + e_μ)`,
-`(μ, x + e_ν)`, `(ν, x)` (`plaqDir`, `plaqSite`), without the orientation in which `∂p_{μν}(x)` runs
-through it (`CoreLean.plaqBond` has the bonds of the path). -/
-def plaqPosBond (μ ν : Fin 4) (x : Site n) (k : Fin 4) : Fin 4 × Site n :=
-  (plaqDir μ ν k, x + plaqSite n μ ν k)
-
 /-- The bonds of a plaquette `p_{μν}(x)` do not leave `x` in the directions other than `μ`, `ν`. -/
 theorem plaqPosBond_snd_apply_of_ne (x : Site n) (k : Fin 4) {σ : Fin 4} (hμ : σ ≠ μ) (hν : σ ≠ ν) :
     (plaqPosBond μ ν x k).2 σ = x σ := by
-  fin_cases k <;> simp [plaqPosBond, unit, Pi.single_eq_of_ne hμ, Pi.single_eq_of_ne hν]
+  fin_cases k <;> simp [unit, Pi.single_eq_of_ne hμ, Pi.single_eq_of_ne hν]
 
 /-- **The four bonds of a plaquette are different**, on a lattice with at least two sites per
 side. -/

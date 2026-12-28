@@ -72,10 +72,11 @@ namespace CoreLean
 
 namespace WilsonLoop
 
-open Cubes CubeGrid GaugeGroup GaugeGroup.LieSpace
+open Cubes CubeGrid GaugeGroup
 
 variable {N : ℕ}
 
+open GaugeGroup.LieSpace in
 /-- **The domain `g ‖A‖_∞ ≤ a` of the fluctuations is a neighbourhood of `A = 0`** for `a > 0`. -/
 theorem fluctDomain_mem_nhds_zero {β : Type*} [Finite β] {G : GaugeGroup N}
     {hG : G.LieInput} (g : ℝ) {a : ℝ} (ha : 0 < a) :
@@ -85,6 +86,25 @@ theorem fluctDomain_mem_nhds_zero {β : Type*} [Finite β] {G : GaugeGroup N}
       |>.eventually_lt continuousAt_const (by simpa using ha)
   filter_upwards [eventually_all.2 h] with A hA
   exact fun b ↦ (hA b).le
+
+/-- **A fluctuation domain of nonzero volume contains a neighbourhood of zero** for `g > 0`
+(Core, `thm:step-identity`). For `a ≤ 0` it lies in `{0}`, null unless the space is trivial. -/
+theorem fluctDomain_mem_nhds_zero_of_volume_ne_zero {G : GaugeGroup N} {hG : G.LieInput}
+    {β : Type*} [Fintype β] {g a : ℝ} (hg : 0 < g)
+    (h : volume (fluctDomain hG (β := β) g a) ≠ 0) : fluctDomain hG (β := β) g a ∈ 𝓝 0 := by
+  rcases lt_or_ge 0 a with ha | ha
+  · exact fluctDomain_mem_nhds_zero g ha
+  have hsub : fluctDomain hG (β := β) g a ⊆ {0} := fun A hA ↦ funext fun b ↦ by
+    have hb := nonpos_of_mul_nonpos_right ((hA b).trans ha) hg
+    exact LieSpace.val_injective ((norm_le_zero_iff.1 hb).trans (map_zero _).symm)
+  rcases subsingleton_or_nontrivial (β → LieSpace hG) with hs | hs
+  · rw [(nonempty_of_measure_ne_zero h).eq_univ]
+    exact univ_mem
+  · have : NullSingletonClass (volume : Measure (β → LieSpace hG)) :=
+      Measure.IsAddHaarMeasure.nullSingletonClass _
+    exact absurd (measure_mono_null hsub (measure_singleton _)) h
+
+open GaugeGroup.LieSpace
 
 /-! ### The regions of the trivial term -/
 

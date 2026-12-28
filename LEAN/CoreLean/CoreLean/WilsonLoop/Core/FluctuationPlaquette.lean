@@ -4,9 +4,10 @@ public import CoreLean.WilsonLoop.Core.PlaquetteCentralBond
 public import CoreLean.WilsonLoop.Core.UnitAverageCrossing
 public import CoreLean.WilsonLoop.Core.UnitLinearisingSecondOrder
 public import CoreLean.WilsonLoop.GaugeGroup.ExpChartIdentity
+public import CoreLean.WilsonLoop.GaugeGroup.HSDist
 
 /-!
-# The plaquettes of the coordinates of the fluctuation are not constant
+# Plaquette deviations near zero fluctuation
 
 The coordinates `Ψ(W, B̃) = e^{i B'_W(B̃)} V^ref_W` of the fluctuation (Core,
 `Continuum Limit Drafts/BALABAN_CORE.tex`, `thm:fluctuation-coordinates`) are read here on a
@@ -63,68 +64,50 @@ variable {G : GaugeGroup N}
 
 /-! ### The holonomy of a plaquette as a function of one bond -/
 
-/-- `|a W a⁻¹ - 1| = |W - 1|` for `a ∈ G`. -/
-private theorem hs_conj_sub_one {a : GLN} (ha : a ∈ G.carrier) (W : GLN) :
-    hs (((a * W * a⁻¹ : GLN) : Mat) - 1) = hs ((W : Mat) - 1) := by
-  rw [← hs_unitary_mul (a : Mat) ((a⁻¹ : GLN) : Mat) ((W : Mat) - 1) (G.unitary a ha)
-    (G.unitary _ (G.carrier.inv_mem ha))]
-  congr 1
-  simp [mul_sub, sub_mul]
-
-/-- `|W⁻¹ - 1| = |W - 1|` for `W ∈ G`. -/
-private theorem hs_inv_sub_one {W : GLN} (hW : W ∈ G.carrier) :
-    hs (((W⁻¹ : GLN) : Mat) - 1) = hs ((W : Mat) - 1) := by
-  simpa using SupportCont.hs_inv_sub_inv (G.unitary W hW) (G.unitary 1 G.carrier.one_mem)
-
 /-- **`|U(∂p) - 1|` as a function of the value at one bond of `p`** (Core, `def:group`,
-`eq:plaquette-test`): if the value `u_k` at the bond `k` is multiplied by `g ∈ G`, the distance is
-`|g M - 1|` with an element `M` of `G` which does not depend on `g`: the holonomy, or its inverse,
+`lem:norms`(ii), `eq:plaquette-test`): if the value `u_k` at bond `k` is multiplied by `g ∈ G`,
+the distance is `|g M - 1|` with `M ∈ G` independent of `g`. The holonomy or its inverse
 is conjugate in `G` to `g M`, and the Hilbert–Schmidt norm is invariant under the unitary group. -/
 theorem exists_hs_plaqHol_update_mul_sub_one {u : Fin 4 → GLN} (hu : ∀ k, u k ∈ G.carrier)
     (k : Fin 4) : ∃ M : G.carrier, ∀ g : G.carrier,
-      hs ((plaqHol (update u k (g * u k)) : Mat) - 1) =
-        hs (((g * M : G.carrier) : GLN) - 1 : Mat) := by
-  have hi (k : Fin 4) := G.carrier.inv_mem (hu k)
-  have hmul {a b : GLN} (ha : a ∈ G.carrier) (hb : b ∈ G.carrier) := G.carrier.mul_mem ha hb
-  have hcongr {W W' : GLN} (h : W = W') : hs ((W : Mat) - 1) = hs ((W' : Mat) - 1) := by rw [h]
+      hs ((plaqHol (update u k (g * u k)) : Mat) - 1) = hsDist (g * M) 1 := by
+  let a (j : Fin 4) : G.carrier := ⟨u j, hu j⟩
   fin_cases k
-  · refine ⟨⟨u 0 * u 1 * (u 2)⁻¹ * (u 3)⁻¹, hmul (hmul (hmul (hu 0) (hu 1)) (hi 2)) (hi 3)⟩,
-      fun g ↦ hcongr ?_⟩
-    simp [plaqHol, mul_assoc]
-  · refine ⟨⟨u 1 * (u 2)⁻¹ * (u 3)⁻¹ * u 0, hmul (hmul (hmul (hu 1) (hi 2)) (hi 3)) (hu 0)⟩,
-      fun g ↦ (hcongr ?_).trans (hs_conj_sub_one (hu 0) _)⟩
-    simp [plaqHol, mul_assoc]
-  · refine ⟨⟨u 2 * (u 1)⁻¹ * (u 0)⁻¹ * u 3, hmul (hmul (hmul (hu 2) (hi 1)) (hi 0)) (hu 3)⟩,
-      fun g ↦ (hcongr ?_).trans ((hs_inv_sub_one (hmul (hmul (hu 3) (Subtype.prop _))
-        (hi 3))).trans (hs_conj_sub_one (hu 3) _))⟩
-    simp [plaqHol, mul_assoc]
-  · refine ⟨⟨u 3 * u 2 * (u 1)⁻¹ * (u 0)⁻¹, hmul (hmul (hmul (hu 3) (hu 2)) (hi 1)) (hi 0)⟩,
-      fun g ↦ (hcongr ?_).trans (hs_inv_sub_one (Subtype.prop _))⟩
-    simp [plaqHol, mul_assoc]
+  · refine ⟨a 0 * a 1 * (a 2)⁻¹ * (a 3)⁻¹, fun g ↦ ?_⟩
+    simp [plaqHol, a, mul_assoc]
+  · refine ⟨a 1 * (a 2)⁻¹ * (a 3)⁻¹ * a 0, fun g ↦ ?_⟩
+    rw [← hsDist_mul_left (a 0), ← hsDist_mul_right _ _ (a 0)⁻¹, mul_one, mul_inv_cancel]
+    simp [plaqHol, a, mul_assoc]
+  · refine ⟨a 2 * (a 1)⁻¹ * (a 0)⁻¹ * a 3, fun g ↦ ?_⟩
+    rw [← hsDist_mul_left (a 3), ← hsDist_mul_right _ _ (a 3)⁻¹, mul_one, mul_inv_cancel,
+      ← hsDist_inv_inv, inv_one]
+    simp [plaqHol, a, mul_assoc]
+  · refine ⟨a 3 * a 2 * (a 1)⁻¹ * (a 0)⁻¹, fun g ↦ ?_⟩
+    rw [← hsDist_inv_inv, inv_one]
+    simp [plaqHol, a, mul_assoc]
 
 variable {hG : G.LieInput} {r : ℝ}
 
-/-- **The distance of a plaquette from `1` is not constant along a family of fields which moves one
-bond of it through a neighbourhood** (connected `G`): let `U_X`, `X ∈ E`, be gauge fields which
-equal `V` on the bonds of `p_{μν}(x)` other than the bond `k`, and `e^{i f(X)} V` there, with a
+/-- **Moving one bond through a neighbourhood rules out a constant nonzero plaquette
+deviation** (Core, `eq:plaquette-test`, `lem:logarithm`(ii)).
+For compact connected `G`, let `U_X`, `X ∈ E`, be gauge fields which equal `V` on the bonds
+of `p_{μν}(x)` except at bond `k`, where they equal `e^{i f(X)} V`, with a
 function `f` which maps the neighbourhoods of `X₀` onto neighbourhoods of `0 ∈ 𝔤`.  Then for every
 `c ≠ 0` there are `X` arbitrarily near `X₀` with `|U_X(∂p) - 1| ≠ c`. -/
-theorem frequently_plaqDev_ne_of_nhds_le_map [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
+theorem frequently_plaqDev_ne_of_nhds_le_map [CompactSpace G.carrier] [ConnectedSpace G.carrier]
     {n : ℕ} [NeZero n] {E : Type*} [TopologicalSpace E] {X₀ : E} {U : E → GField G n}
     {V : GField G n} {μ ν : Fin 4} {x : Site n} {k : Fin 4} {f : E → LieSpace hG}
     (hf : 𝓝 0 ≤ map f (𝓝 X₀))
-    (hne : ∀ X, ∀ k' ≠ k, U X (plaqPosBond μ ν x k').1 (plaqPosBond μ ν x k').2 =
-      V (plaqPosBond μ ν x k').1 (plaqPosBond μ ν x k').2)
-    (hk : ∀ X, U X (plaqPosBond μ ν x k).1 (plaqPosBond μ ν x k).2 =
-      expChart (f X) * V (plaqPosBond μ ν x k).1 (plaqPosBond μ ν x k).2)
+    (hne : ∀ X, ∀ k' ≠ k, plaqRestrict (U X) μ ν x k' = plaqRestrict V μ ν x k')
+    (hk : ∀ X, plaqRestrict (U X) μ ν x k = expChart (f X) * plaqRestrict V μ ν x k)
     {c : ℝ} (hc : c ≠ 0) : ∃ᶠ X in 𝓝 X₀, (plaqDev (U X) (x, μ, ν) : ℝ) ≠ c := by
   obtain ⟨M, hM⟩ := exists_hs_plaqHol_update_mul_sub_one (G := G)
     (u := plaqRestrict V.toConfig μ ν x) (fun k ↦ (V _ _).2) k
-  refine (frequently_map.1 ((frequently_hs_expChart_mul_sub_one_ne (hG := hG) hr M hc).filter_mono
+  refine (frequently_map.1 ((frequently_hs_expChart_mul_sub_one_ne (hG := hG) M hc).filter_mono
     hf)).mono fun X hX ↦ ?_
   rw [coe_plaqDev, plaq_eq_plaqHol]
   refine ne_of_eq_of_ne ?_ hX
-  rw [← hM]
+  rw [← hsDist_one_right (expChart (f X) * M), ← hM]
   congr 3
   refine congrArg plaqHol (funext fun k' ↦ ?_)
   by_cases h : k' = k
@@ -192,7 +175,7 @@ theorem IsCoordinateSetting.nhds_zero_le_map_linearisedField_single {F : Config 
   rw [h0] at hmap
   exact hmap.ge
 
-/-- **The plaquettes of `Ψ(W, B̃)` are not constant near `B̃ = 0`** (Core,
+/-- **Plaquette deviations of `Ψ(W, B̃)` cannot be constant and nonzero near `B̃ = 0`** (Core,
 `thm:fluctuation-coordinates`; [WL] `sec:reference-gas`), for a connected group `G`, an odd `L ≥ 3`
 and a block lattice with at least three points per side: at a reference field `V^ref = V` which
 forms a setting of the coordinates, for every plaquette `p_{μν}(x)` whose bonds lie in `𝖻'` and
@@ -208,6 +191,7 @@ theorem IsCoordinateSetting.frequently_plaqDev_glue_fluctCoord_ne [ConnectedSpac
       (c.1, ofs (scaleSite L c.2) v) ∈ S.fine) {c : ℝ} (hc : c ≠ 0) :
     ∃ᶠ B : S.starBonds → LieSpace hG in 𝓝 0,
       (plaqDev (GField.glue S.fine (fluctCoord hG r L S V B) F') (x, μ, ν) : ℝ) ≠ c := by
+  have : CompactSpace G.carrier := hr.compactSpace hG
   have hinj := plaqPosBond_injective (x := x) (n := L * m) (by nlinarith) hμν
   -- it is enough to move `B̃` at one star bond
   suffices h : ∃ b : S.starBonds, ∃ᶠ X : LieSpace hG in 𝓝 0,
@@ -218,14 +202,15 @@ theorem IsCoordinateSetting.frequently_plaqDev_glue_fluctCoord_ne [ConnectedSpac
         (𝓝 0) := (continuous_single b).tendsto' 0 0 (Pi.single_zero b)
     exact hι.frequently h
   have hglue (u : S.fine → G.carrier) (k : Fin 4) :
-      GField.glue S.fine u F' (plaqPosBond μ ν x k).1 (plaqPosBond μ ν x k).2 = u ⟨_, hp k⟩ :=
-    GField.glue_of_mem (hp k)
+      plaqRestrict (GField.glue S.fine u F') μ ν x k = u ⟨_, hp k⟩ := by
+    rw [plaqRestrict_apply]
+    exact GField.glue_of_mem (hp k)
   -- off the bond `b`, the star bonds do not move
   have hoff (b : S.starBonds) (X : LieSpace hG) (k : Fin 4) (hk : plaqPosBond μ ν x k ∈ S.starBonds)
       (hkb : plaqPosBond μ ν x k ≠ b.1) :
-      GField.glue S.fine (fluctCoord hG r L S V (Pi.single b X)) F' (plaqPosBond μ ν x k).1
-        (plaqPosBond μ ν x k).2 = V (plaqPosBond μ ν x k).1 (plaqPosBond μ ν x k).2 := by
-    rw [hglue, fluctCoord_apply_of_mem_starBonds _ _ _ hk,
+      plaqRestrict (GField.glue S.fine (fluctCoord hG r L S V (Pi.single b X)) F') μ ν x k =
+        plaqRestrict V μ ν x k := by
+    rw [hglue, plaqRestrict_apply, fluctCoord_apply_of_mem_starBonds _ _ _ hk,
       Pi.single_eq_of_ne fun e ↦ hkb (congrArg Subtype.val e), expChart_zero, one_mul]
   by_cases hcen : ∃ k, ∃ e ∈ S.coarse, unitCentralBond L e = plaqPosBond μ ν x k
   · -- the plaquette has the central bond of `e`: move a crossing bond of `e` off the plaquette
@@ -234,21 +219,21 @@ theorem IsCoordinateSetting.frequently_plaqDev_glue_fluctCoord_ne [ConnectedSpac
       exists_crossing_of_plaqPosBond_eq_unitCentralBond hL3 (by omega) hek.symm
     have hb : (e.1, ofs (scaleSite L e.2) v) ∈ S.starBonds :=
       CoordinateSets.mem_starBonds.2 ⟨hfine e he v hv hve, fun c' _ ↦ hvcen c'⟩
-    refine ⟨⟨_, hb⟩, frequently_plaqDev_ne_of_nhds_le_map hr (V := V) (k := k)
+    refine ⟨⟨_, hb⟩, frequently_plaqDev_ne_of_nhds_le_map (V := V) (k := k)
       (hS.nhds_zero_le_map_linearisedField_single hr hL hm he hv hve hb)
       (fun X k' hk' ↦ hoff _ X k' (CoordinateSets.mem_starBonds.2 ⟨hp k', fun c' _ h ↦ hk' ?_⟩)
         (hvp k')) (fun X ↦ ?_) hc⟩
     · exact eq_of_plaqPosBond_eq_unitCentralBond hL hL3 hμν h.symm hek.symm
-    · rw [hglue, fluctCoord_apply]
+    · rw [hglue, plaqRestrict_apply, fluctCoord_apply]
       simp only [hek]
   · -- no bond of the plaquette is central: move its first bond
     push Not at hcen
     have hstar (k : Fin 4) : plaqPosBond μ ν x k ∈ S.starBonds :=
       CoordinateSets.mem_starBonds.2 ⟨hp k, hcen k⟩
-    refine ⟨⟨_, hstar 0⟩, frequently_plaqDev_ne_of_nhds_le_map hr (V := V) (k := 0) (f := id)
+    refine ⟨⟨_, hstar 0⟩, frequently_plaqDev_ne_of_nhds_le_map (V := V) (k := 0) (f := id)
       (by rw [map_id]) (fun X k' hk' ↦ hoff _ X k' (hstar k') fun h ↦ hk' (hinj h))
       (fun X ↦ ?_) hc⟩
-    rw [hglue, fluctCoord_apply_of_mem_starBonds _ _ _ (hstar 0),
+    rw [hglue, plaqRestrict_apply, fluctCoord_apply_of_mem_starBonds _ _ _ (hstar 0),
       Pi.single_eq_same, id]
 
 end CoreLean.WilsonLoop
