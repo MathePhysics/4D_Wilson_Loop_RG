@@ -70,6 +70,20 @@ open Blocks
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
 
+omit [NeZero N] in
+/-- **A field is trivial on the bonds of the layer `0` where its data are** (Core,
+`def:regular-fields`(ii)). -/
+theorem extend_apply_eq_one_of_data_eq_one {S : Scales} {e R : ℕ}
+    {he : e ≤ S.mT} {D : DomainSeq S e he R} {r : ℝ} {hr : G.IsLogRadius r}
+    {W Y : Finset (Site S.size)} {V : Data G S} {U : SupportField G W}
+    (hU : U ∈ fieldsWithData hr D W V) (hV : V.EqOnLayers D Y 1) {b : Fin 4 × Site S.size}
+    (hb : b ∈ bondsIn W) (hbY : b ∈ bondsIn Y) (h₁ : b.2 ∉ D.Ω 1) (h₂ : b.2 + unit _ b.1 ∉ D.Ω 1)
+    (B : GField G S.size) : U.extend B b.1 b.2 = 1 := by
+  rw [(SupportField.extend_of_mem B U hb).trans (SupportField.extend_of_mem V.background U hb).symm,
+    extend_background_apply_of_notMem_Ω_one hU h₁ h₂, hV.background_apply_eq hbY ⟨h₁, h₂⟩,
+    Data.background_one]
+  rfl
+
 namespace Label.AreSmallOld
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
@@ -171,14 +185,9 @@ theorem chainInnerField_eq_one (hM₁ : 0 < 𝔟.M₁)
   have hdata : (ℓ.chainInnerData P 𝒳 F).EqOnLayers (h𝒳.chainInnerSeq hL 𝔟.M₁ 𝔟.eMc_le_eM)
       (ℓ.chainNbhd P 𝒳 1)ᶜ 1 := ⟨fun j hj b _ hb₁ hb₂ ↦ chainInnerData_of_notMem hj fun h ↦
     (Scales.mem_bondsMeeting.1 h).elim (mem_compl.1 hb₁) (mem_compl.1 hb₂)⟩
-  rw [show h𝒳.chainInnerField 𝔟 hL F b.1 b.2 = _ from (SupportField.extend_of_mem 1 _ hb).trans
-      (SupportField.extend_of_mem (ℓ.chainInnerData P 𝒳 F).background _ hb).symm,
-    extend_background_apply_of_notMem_Ω_one hU.1.2 hΩ₁ hΩ₂,
-    hdata.background_apply_eq (mem_bondsIn.2
-      ⟨mem_compl.2 (h𝒳.notMem_chainNbhd_one_of_dinf_le hz₁ hd₁),
-        mem_compl.2 (h𝒳.notMem_chainNbhd_one_of_dinf_le hz₂ hd₂)⟩) ⟨hΩ₁, hΩ₂⟩,
-    Data.background_one]
-  rfl
+  exact extend_apply_eq_one_of_data_eq_one hU.1.2 hdata hb (mem_bondsIn.2
+    ⟨mem_compl.2 (h𝒳.notMem_chainNbhd_one_of_dinf_le hz₁ hd₁),
+      mem_compl.2 (h𝒳.notMem_chainNbhd_one_of_dinf_le hz₂ hd₂)⟩) hΩ₁ hΩ₂ 1
 
 omit [NeZero N] in
 /-- **The two cases at a site**: its neighbours lie in `𝒲₂`, or `𝖢₂` is trivial on the bonds between

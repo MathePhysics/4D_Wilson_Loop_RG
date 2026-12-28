@@ -30,6 +30,9 @@ its two parts on the constraint field and on the source.
   vanish, and the regularity of `V` replaces that of the reference field and the bounds of the
   forms.  The transformation is any real one, so that it can be the `𝗄₂` with which the source is
   estimated (`lem:cut-source-size`).
+* **The localisation.**  `V` is asked to be regular for the sequence of the label localised to
+  `𝖻_X^{∼1}`, which is weaker than for the sequence itself, and it is what the configuration of the
+  pair satisfies (`Core/GluedFieldRegular.lean`).  The two agree on the cubes of the field.
 * **`lem:argument-admissible`(ii)** is used through its numbers, `ArgumentNumbers.Supplies`, for the
   sequence of the label with the block size `M_c` (`Core/LabelFamilies.lean`).
 
@@ -65,8 +68,8 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
 /-- **The third field of the body is defined at a regular gauge field with its current** (Core,
 `lem:glued-admissible`(iii), at a real pair), in the gauge of any transformation `k` with values in
 `G` and for all parameters which live on the cubes of `(𝖻_X^{∼1})⁻`: if `V` is regular on `𝖻_X^{∼1}`
-for the sequence of the label, with a constant `t` which is small for the families of the field.
-This is the condition `third` of `Label.AreSmallOld.IsRealThirdField`. -/
+for the sequence of the label localised there, with a constant `t` which is small for the families
+of the field.  This is the condition `third` of `Label.AreSmallOld.IsRealThirdField`. -/
 theorem isCubeFieldDefined_bodyThird [ConnectedSpace G.carrier] (hX : X ∈ 𝒳)
     {K : ArgumentNumbers} (hK : K.Supplies 𝔫.toBoundaryParams.hG C.L) {βd t : ℝ}
     (hE : K.AdmitsArguments (ℓ.toDomainSeq.reblock 𝔫.toBoundaryParams.eMc
@@ -75,7 +78,8 @@ theorem isCubeFieldDefined_bodyThird [ConnectedSpace G.carrier] (hX : X ∈ 𝒳
     (hs : CubeSystem.IsCubeParameters κ (ℓ.labelFieldCentre 𝒳 (ℓ.bodyCubes X 1))
       (Cubes.shrink 1 (ℓ.bodyCubes X 1)) s₁)
     (hV : SupportField.restrict (ℓ.bodyDomain X 1) V ∈
-      regularFields ℓ.toDomainSeq (ℓ.bodyDomain X 1) 𝔫.toBoundaryParams.hG t)
+      regularFields (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 1)) (ℓ.bodyDomain X 1)
+        𝔫.toBoundaryParams.hG t)
     (k : Site C.size → G.carrier) :
     (ℓ.toDomainSeq.reblock E.eW E.eW_le_eM).IsCubeFieldDefined E.label
       (ℓ.labelFieldCentre 𝒳 (ℓ.bodyCubes X 1)) s₁
@@ -83,14 +87,17 @@ theorem isCubeFieldDefined_bodyThird [ConnectedSpace G.carrier] (hX : X ∈ 𝒳
           fun x ↦ k x) (Cubes.shrink 1 (ℓ.bodyCubes X 1)) := by
   have hen : 𝔫.toBoundaryParams.eMc + n ≤ C.mT + C.k :=
     CubeSystem.le_of_le_k ℓ.ord_le 𝔫.toBoundaryParams.eMc_le_eM
-  have h₁ := (h𝒳.outerSeq_Ω_inter_enlargeSites_grid_subset hL 𝔫.toBoundaryParams
+  obtain ⟨h₁, h₂⟩ := ℓ.toDomainSeq.Ω_inter_enlargeSites_grid_subset hL 𝔫.toBoundaryParams.M₁_le
+    𝔫.toBoundaryParams.eMc_add_two_le (ℓ.Ω_of_lt _ n.lt_succ_self)
+    (heMc := 𝔫.toBoundaryParams.heMc) 𝔫.toBoundaryParams.eMc_le_eM le_rfl
     (CubeGrid.enlargeSites_unionSites_subset_iff.2 (subset_refl
-      (Cubes.shrink 1 (ℓ.bodyCubes X 1)))) hen).1
+      (Cubes.shrink 1 (ℓ.bodyCubes X 1)))) hen
   refine (DomainSeq.isCubeFieldDefined_cast_iff
     (DomainSeq.reblock_separation_eq _ _ 𝔫.toBoundaryParams.eMc_le_eM E.eW_le).symm rfl
     (ℓ.toDomainSeq.toSeqDom_reblock_reblock _ E.eW_le).symm).1
       (hK.isCubeFieldDefined_ofPairGauge hen hE 𝔫.toBoundaryParams.eMc_le_eM hs
-        (labelFieldCentre_subset_shrink (h𝒳.subset_bodyCubes hX (by norm_num))) h₁ hV k)
+        (labelFieldCentre_subset_shrink (h𝒳.subset_bodyCubes hX (by norm_num))) subset_rfl
+          (restrict_mem_regularFields_of_inter_subset h₁ h₂ hV) k)
 
 omit [NeZero N] [CompactSpace G.carrier] in
 /-- **The second entry of the pair of the third field is the current of its gauge field** (Core
@@ -118,7 +125,8 @@ variable {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
 /-- **The third field of the body at a real pair, from a regular gauge field** (Core
 `prop:membership-operation`, its third field; `lem:glued-admissible`): let `V` be a gauge field
 which on the bonds of `𝖻_X^{∼1}` is the second configuration `c₂` on `𝒴`, continued by `U₂`, and
-regular there for the sequence of the label with a constant `t` which is small for the families.
+regular there for the sequence of the label, localised to `𝖻_X^{∼1}`, with a constant `t` which is
+small for the families.
 Let the frame of the third field be `(V^{k⁻¹}, 0, 0, J(V^{k⁻¹}); k)` for a transformation `k` with
 values in `G`.  Then `Label.AreSmallOld.IsRealThirdField` holds, if
 
@@ -134,7 +142,8 @@ theorem isRealThirdField_of_mem_regularFields [ConnectedSpace G.carrier] (hX : X
     (hτ : CubeSystem.IsCubeParameters κ (ℓ.labelFieldCentre 𝒳 (ℓ.bodyCubes X 1))
       (Cubes.shrink 1 (ℓ.bodyCubes X 1)) τ.s₁)
     (hV : SupportField.restrict (ℓ.bodyDomain X 1) V ∈
-      regularFields ℓ.toDomainSeq (ℓ.bodyDomain X 1) 𝔫.toBoundaryParams.hG t)
+      regularFields (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 1)) (ℓ.bodyDomain X 1)
+        𝔫.toBoundaryParams.hG t)
     (hVc : EqOnBondsIn (ℓ.bodyDomain X 1) V.toConfig (ℓ.cutPairConfig P.toOperationParams 𝒳
       (h𝒳.bodySecondConfig hL 𝔫 R s X 𝒵 E 𝔓 f τ 𝔣) 𝔣.inner))
     {k : Site C.size → G.carrier} (h𝔣 : 𝔣.second = .ofPairGauge V.toConfig

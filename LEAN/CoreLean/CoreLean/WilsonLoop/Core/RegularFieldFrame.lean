@@ -19,7 +19,9 @@ the frame `(V, 0, 0, J(V))`.
   and any families, from `lem:argument-admissible`(ii).
 * `Label.AreSmallOld.isCubeFieldDefined_bodySecond`: the case of the field `𝐇₂` of the body, on the
   cubes of `(𝖻_X^{∼2})⁻`, for a field regular on `𝖻_X^{∼2}` for the new sequence localised there.
-* `Label.AreSmallOld.outerSeq_Ω_inter_enlargeSites_grid_subset`: the change from the new sequence to
+* `DomainSeq.Ω_inter_enlargeSites_grid_subset`: on cubes with a margin in `Y` the domains of a
+  sequence are those of the sequence localised to `Y`;
+  `Label.AreSmallOld.outerSeq_Ω_inter_enlargeSites_grid_subset`: the change from the new sequence to
   the outer part of the cut sequence.
 
 ## Implementation notes
@@ -145,39 +147,31 @@ theorem ArgumentNumbers.Supplies.isCubeFieldDefined_ofPair [NeZero N] {G : Gauge
 
 /-! ### The domains of the second field -/
 
-namespace Label.AreSmallOld
-
-section Domains
-
-variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
-  {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳)
-  (hL : 28 ≤ C.L) (𝔟 : BoundaryParams C G)
-
-omit [CompactSpace G.carrier] in
-/-- **Near a set with a margin in `Y` the outer part of the cut sequence lies in the new sequence
-localised to `Y`** (Core, `def:chain-sequences`, `lem:first-frame-admissible`(iii)): let the cubes
-of `π_n` within one cube of `Z` lie in `Y`.  Then so do the cubes of the side `M_ca_n` within two
-cubes of `Z`, and on them the domains `Ω^c_i ∩ 𝒴` lie in those of the localised sequence.  The first
-is `3M_c ≤ M`, and the second holds since the distance to the complement of `Y` is more than `(4M_c
-+ 2)a_n`. -/
-theorem outerSeq_Ω_inter_enlargeSites_grid_subset {Z Y : Finset (Site C.size)}
-    (hZ : (C.pi n ℓ.ord_le).enlargeSites 1 Z ⊆ Y) (hen : 𝔟.eMc + n ≤ C.mT + C.k) :
-    (C.grid (𝔟.eMc + n) hen).enlargeSites 2 Z ⊆ Y ∧
-      ∀ j, outerSeq[h𝒳, hL, 𝔟].Ω j ∩ (C.grid (𝔟.eMc + n) hen).enlargeSites 2 Z ⊆
-        (h𝒳.newSeqOn 𝔟 hL Y).Ω j := by
-  have hside : (C.grid (𝔟.eMc + n) hen).side = C.L ^ 𝔟.eMc * C.L ^ n := pow_add _ _ _
-  have hM := Nat.mul_le_mul_right (C.L ^ n) (C.pow_eMc_le_M hL 𝔟.eMc_add_two_le)
+/-- **Near a set with a margin in `Y` a sequence is the sequence localised to `Y`** (Core,
+`def:localised-sequence`): let `D` be a sequence of the order `n`, and let the cubes of `π_n` within
+one cube of `Z` lie in `Y`.  Then so do the cubes of the side `M_ca_n` within two cubes of `Z`, and
+on them the domains of `D` lie in those of the localised sequence.  The first is `3M_c ≤ M`, and the
+second holds since the distance to the complement of `Y` is more than `(4M_c + 2)a_n`. -/
+theorem DomainSeq.Ω_inter_enlargeSites_grid_subset {C : CubeSystem} {e : ℕ} {he : e ≤ C.mT} {R : ℕ}
+    (D : DomainSeq C.toScales e he R) (hL : 28 ≤ C.L) {n : ℕ} {hn : n ≤ C.k} {eMc M₁ : ℕ}
+    (hM₁ : M₁ ≤ C.L ^ eMc) (heMc₂ : eMc + 2 ≤ C.eM) (hD : D.Ω (n + 1) = ∅) {heMc : eMc ≤ C.mT}
+    (hle : eMc ≤ e) (hR : 27 ≤ R) {Z Y : Finset (Site C.size)}
+    (hZ : (C.pi n hn).enlargeSites 1 Z ⊆ Y) (hen : eMc + n ≤ C.mT + C.k) :
+    (C.grid (eMc + n) hen).enlargeSites 2 Z ⊆ Y ∧
+      ∀ j, D.Ω j ∩ (C.grid (eMc + n) hen).enlargeSites 2 Z ⊆
+        (D.localisedSeq eMc M₁ Y heMc hle hR n hn).Ω j := by
+  have hside : (C.grid (eMc + n) hen).side = C.L ^ eMc * C.L ^ n := pow_add _ _ _
+  have hM := Nat.mul_le_mul_right (C.L ^ n) (C.pow_eMc_le_M hL heMc₂)
   rw [mul_assoc] at hM
   have hpos : 0 < C.L ^ n := Nat.pow_pos C.L_pos
-  have hLn : C.L ^ n ≤ C.L ^ 𝔟.eMc * C.L ^ n :=
-    Nat.le_mul_of_pos_left _ (Nat.pow_pos C.L_pos)
+  have hLn : C.L ^ n ≤ C.L ^ eMc * C.L ^ n := Nat.le_mul_of_pos_left _ (Nat.pow_pos C.L_pos)
   -- the sites of the enlargement are far from the complement of `Y`
-  have hfar {x : Site C.size} (hx : x ∈ (C.grid (𝔟.eMc + n) hen).enlargeSites 2 Z)
-      {z : Site C.size} (hz : z ∉ Y) : (4 * C.L ^ 𝔟.eMc + 2) * C.L ^ n < dinf z x := by
+  have hfar {x : Site C.size} (hx : x ∈ (C.grid (eMc + n) hen).enlargeSites 2 Z)
+      {z : Site C.size} (hz : z ∉ Y) : (4 * C.L ^ eMc + 2) * C.L ^ n < dinf z x := by
     obtain ⟨w, hw, hxw⟩ := mem_siteNbhd.1 (CubeGrid.enlargeSites_subset_siteNbhd _ 2 Z hx)
     have hzw : C.M * C.L ^ n < dinf z w := by
       by_contra! h
-      exact hz (hZ ((C.pi n ℓ.ord_le).siteNbhd_subset_enlargeSites 1 Z
+      exact hz (hZ ((C.pi n hn).siteNbhd_subset_enlargeSites 1 Z
         (mem_siteNbhd.2 ⟨w, hw, by rwa [mul_one, C.pi_side]⟩)))
     have := dinf_triangle z x w
     rw [hside] at hxw
@@ -190,13 +184,33 @@ theorem outerSeq_Ω_inter_enlargeSites_grid_subset {Z Y : Finset (Site C.size)}
   · obtain ⟨hxj, hx⟩ := mem_inter.1 hx
     have hj : j ≤ n := by
       by_contra! h
-      rw [subset_empty.1 ((DomainSeq.Ω_anti _ (Nat.succ_le_of_lt h)).trans_eq
-        (chainOuterSeq_Ω_succ 𝔟.M₁_le 𝔟.eMc_add_two_le))] at hxj
+      rw [subset_empty.1 ((D.Ω_anti (Nat.succ_le_of_lt h)).trans_eq hD)] at hxj
       exact notMem_empty _ hxj
-    rw [newSeqOn, DomainSeq.localisedSeq_Ω_of_le hj, mem_inter]
-    exact ⟨h𝒳.chainOuterSeq_Ω_subset_chainNewSeq_Ω hL 𝔟.M₁_le 𝔟.eMc_add_two_le j hxj,
-      CubeSystem.mem_minimalDomain_of_le_dinf (by omega) 𝔟.M₁_le 𝔟.eMc_add_two_le ℓ.ord_le
-        (fun z hz ↦ hfar hx hz) (by simp) hj⟩
+    rw [localisedSeq_Ω_of_le hj, mem_inter]
+    exact ⟨hxj, CubeSystem.mem_minimalDomain_of_le_dinf (by omega) hM₁ heMc₂ hn
+      (fun z hz ↦ hfar hx hz) (by simp) hj⟩
+
+namespace Label.AreSmallOld
+
+section Domains
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
+  {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳)
+  (hL : 28 ≤ C.L) (𝔟 : BoundaryParams C G)
+
+omit [CompactSpace G.carrier] in
+/-- **Near a set with a margin in `Y` the outer part of the cut sequence lies in the new sequence
+localised to `Y`** (Core, `def:chain-sequences`, `lem:first-frame-admissible`(iii)): the case of
+`DomainSeq.Ω_inter_enlargeSites_grid_subset` for the outer part, whose domains lie in those of the
+new sequence. -/
+theorem outerSeq_Ω_inter_enlargeSites_grid_subset {Z Y : Finset (Site C.size)}
+    (hZ : (C.pi n ℓ.ord_le).enlargeSites 1 Z ⊆ Y) (hen : 𝔟.eMc + n ≤ C.mT + C.k) :
+    (C.grid (𝔟.eMc + n) hen).enlargeSites 2 Z ⊆ Y ∧
+      ∀ j, outerSeq[h𝒳, hL, 𝔟].Ω j ∩ (C.grid (𝔟.eMc + n) hen).enlargeSites 2 Z ⊆
+        (h𝒳.newSeqOn 𝔟 hL Y).Ω j :=
+  (outerSeq[h𝒳, hL, 𝔟].Ω_inter_enlargeSites_grid_subset hL 𝔟.M₁_le 𝔟.eMc_add_two_le
+    (chainOuterSeq_Ω_succ 𝔟.M₁_le 𝔟.eMc_add_two_le) (heMc := 𝔟.heMc) le_rfl le_rfl hZ hen).imp_right
+      fun h j ↦ (h j).trans (outerSeqOn_Ω_subset_newSeqOn_Ω subset_rfl j)
 
 end Domains
 

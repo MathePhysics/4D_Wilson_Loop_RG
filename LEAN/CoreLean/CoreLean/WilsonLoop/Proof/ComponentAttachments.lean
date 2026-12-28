@@ -513,6 +513,10 @@ theorem componentAttachments : True := by
   -- field and the source, and there are families of the chain with the numerical hypotheses; for
   -- the transformation `1` the frame is the pair itself
   have _ := @Label.AreSmallOld.isRealThirdField_of_mem_regularFields
+  -- lem:glued-admissible(i) at a real pair: this gauge field is the second configuration, glued
+  -- with the inner one, and it is regular on `𝖻_X^{∼1}`
+  have _ := @MinimiserConstants.exists_forall_eventually_chainGluedField_mem_regularFields
+  have _ := @DomainSeq.IsRealMinimiser.chainGluedField_eqOnBondsIn
   have _ := @ArgumentNumbers.exists_chainFamilies_admitsSmallArguments
   have _ := @PairFrame.ofPairGauge_one
   have _ := @ArgumentNumbers.exists_supplies
