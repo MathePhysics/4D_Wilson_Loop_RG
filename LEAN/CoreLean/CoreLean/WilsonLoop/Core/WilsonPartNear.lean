@@ -44,12 +44,12 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : �
 
 /-- **The configurations of the Wilson part at a pair are minimisers near regular data, for small
 numbers** (Core, `lem:wilson-tail-complex`, `lem:wilson-configurations`), with the constants of
-`exists_hasWilsonPartMoves`: let the numbers be small, let the centres of the body be formed at the
-gauge field `U` of the base with the constants `ε_⋆ ≤ 2a_⋆`, and let the pair have small bounds.
-Then the data at the base are regular with `2a_⋆`.  Where `c₁` is defined, the five configurations
-are moves of their centres of the size `C_m b₀`, and minimisers near regular data
-(`Label.AreSmallOld.IsWilsonPartNear`) with every constant `ε'` that is at least `2a_⋆` and
-`2C₂₄M⁷r_⋄`, the size of the move of the box (`prop:box-pair`). -/
+`exists_hasWilsonPartMoves`: let the numbers be small, let the centres of the body be formed at a
+gauge field `U₀` with the constants `ε_⋆ ≤ 2a_⋆`, and let the pair have small bounds and the base
+`U`, the restriction of `U₀` to `Y ⊇ 𝖻_X^{∼2}`.  Then the data at `U₀` are regular with `2a_⋆`.
+Where `c₁` is defined, the five configurations are moves of their centres of the size `C_m b₀`, and
+minimisers near regular data (`Label.AreSmallOld.IsWilsonPartNear`) with every constant `ε'` that is
+at least `2a_⋆` and `2C₂₄M⁷r_⋄`, the size of the move of the box (`prop:box-pair`). -/
 theorem HasSupportMovedMinimiser.exists_isWilsonPartNear [ConnectedSpace G.carrier]
     (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG) (hL28 : 28 ≤ L) :
     ∃ δ ϱ : ℝ, 0 < δ ∧ ∀ {eMc : ℕ}, L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc →
@@ -66,27 +66,28 @@ theorem HasSupportMovedMinimiser.exists_isWilsonPartNear [ConnectedSpace G.carri
       ∀ {ε εs rc α τ : ℝ},
       IsWilsonPartMoveSmall C n P.toOperationParams c₁₀'' c c₀ Kc C₂₄ Cτ δ Kd.Cd ε εs rc α τ →
       εs ≤ 2 * a →
-      ∀ {Y : Finset (Site C.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U : SupportField G Y}
-        {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+      ∀ {Y : Finset (Site C.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U₀ : GField G C.size}
+        {U : SupportField G Y}, SupportField.restrict Y U₀ = U →
+      ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
         {f : Finset (C.pi n ℓ.ord_le).Idx → Label.ComponentFields C n P.toOperationParams G}
         {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG},
-      h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε εs (U.extend 1) →
+      h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε εs U₀ →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi,
         (f X).box i b ∈ G.lie ∧ ‖(f X).box i b‖ ≤ c) →
       (∀ m hm, ‖(f X).starForms ℓ X m hm‖ ≤ c) →
       ∀ {q : PairOn N Y},
       IsLayerPairOver C G (h𝒳.chainNewSeq hL).Ω n (fun _ ↦ α) (fun _ ↦ τ) U q →
-      h𝒳.WilsonTailRegular hL 𝔫.toBoundaryParams X (2 * a) (U.extend 1)
+      h𝒳.WilsonTailRegular hL 𝔫.toBoundaryParams X (2 * a) U₀
         (Label.AreSmallOld.bodyCentre 𝒳 𝔫 X 𝒵 f).data
         ((h𝒳 X hX).realLabelData hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0)
         (ℓ.boxBackgroundAt P X 𝔫 (R X) (c₉ * (C.M : ℝ)⁻¹ ^ 10)
-          (Data.averages 𝔫.cubeTest.hr (U.extend 1) n)) ∧
+          (Data.averages 𝔫.cubeTest.hr U₀ n)) ∧
       ∀ {H₁ H₂ H₃ : Form1 N C.size},
       h𝒳.IsBodyConfigDefined hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f q.toConfig H₁ H₂ H₃ →
       h𝒳.HasWilsonPartMoves hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) hX 𝒵 f
         (Cm * labelMoveSize C P.toOperationParams Kc C₂₄ rc) q.toConfig H₁ H₂ H₃ ∧
       ∀ {ε' : ℝ}, 2 * a ≤ ε' → 2 * (C₂₄ * (C.M : ℝ) ^ 7 * rc) ≤ ε' →
-        h𝒳.IsWilsonPartNear hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) hX 𝒵 f K Kd hr hG ε' (U.extend 1)
+        h𝒳.IsWilsonPartNear hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) hX 𝒵 f K Kd hr hG ε' U₀
           q.toConfig H₁ H₂ H₃ := by
   obtain ⟨δ, ϱ, hδ, HM⟩ := hS.exists_hasWilsonPartMoves hK hL28
   obtain ⟨cA, Cτ', hcA, -, HA⟩ :=
@@ -102,12 +103,13 @@ theorem HasSupportMovedMinimiser.exists_isWilsonPartNear [ConnectedSpace G.carri
   obtain ⟨cR, hcR, HR⟩ := hb.exists_wilsonTailRegular hc.one_le ha
   refine ⟨min c₁₀'' (min c₂ (min cR (2 * a / 5))), min c (min cA (min c₁₄ c₃)), by positivity,
     by positivity, ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε εs rc α τ hsm hεs Y hY U R f 𝒵 h𝒵 hB hAf q hq'
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε εs rc α τ hsm hεs Y hY U₀ U hU R f 𝒵 h𝒵 hB hAf q
+    hq'
   have ⟨βd, Br, bd, A', F, hq, hbα, hbτ⟩ := hq'
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
-  set V₀ := Data.averages 𝔫.cubeTest.hr (U.extend 1) n
+  set V₀ := Data.averages 𝔫.cubeTest.hr U₀ n
   -- the numbers
   have hrc := hsm.rc_pos
   have hrcε := hsm.rc_le
@@ -141,13 +143,13 @@ theorem HasSupportMovedMinimiser.exists_isWilsonPartNear [ConnectedSpace G.carri
           pow_mul_R_le := h5.trans (by linarith) } }
   -- the averages of the base and of the pair, and the regularity of the data at the base
   obtain ⟨hplaq, hfull, hW, -⟩ := HA rfl (𝔟 := 𝔫.toBoundaryParams) ⟨h𝔫.cubeTest_eq, hMc⟩ hK h𝒳 hL hX
-    hY (SupportField.restrict_extend 1 U) hq hα (by linarith) hτ (by linarith) hbα hbτ
+    hY hU hq hα (by linarith) hτ (by linarith) hbα hbτ
   have hV₀ : C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) ε V₀ :=
     hplaq.mono (by linarith)
   have hreg := HR h𝔫 hPa h𝒵 hεs (hfull.mono (by linarith)) hε hεa (h16.trans (by linarith))
     (h5.trans (by linarith)) hV₀ (R X)
   refine ⟨hreg, fun hdef ↦ ?_⟩
-  have hm := (HM h𝔫 h𝔱.usesAxialOrMeanTransports hPa hsm' hY h𝒵
+  have hm := (HM h𝔫 h𝔱.usesAxialOrMeanTransports hPa hsm' hY hU h𝒵
     (fun i hi b hb ↦ ⟨(hB i hi b hb).1, (hB i hi b hb).2.trans (min_le_left _ _)⟩)
     (fun m hm ↦ (hAf m hm).trans (min_le_left _ _))).2 ⟨hq', hdef⟩
   refine ⟨hm, fun {ε'} haε' hrε' ↦ ?_⟩

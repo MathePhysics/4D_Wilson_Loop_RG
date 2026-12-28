@@ -255,11 +255,11 @@ every admissible system with `ĝ_k ≤ γ₀`, for the operation with the consta
 the same gauge field `U`, with the explicit conditions of `def:evaluation-pairs` for the new
 sequence and with bounds in (E1) and (E3) of at most the radii `α_{0,i}` and `α_{1,i}` of the
 layers.
-Let the centres of the body be formed with `ε = r_⋄ = ĝ_n^{1/2}` at `U` and at real fields `f` of
-`X` of size at most `c_f`, with data of `c₁` which are regular with a constant `ε_⋆ ≤ c₀`, for
-example `ε_⋆ = 2a_⋆`, and let `c₁` be defined at both pairs.  Then each of the five configurations
-at `P` is a move of its value at `P₀` of the size `C_m b₀` within `(7/4)MR_na_n` of `X`, with `b₀`
-formed with `r_⋄`. -/
+Let the centres of the body be formed with `ε = r_⋄ = ĝ_n^{1/2}` at a gauge field `U₀` whose
+restriction to `Y` is `U` and at real fields `f` of `X` of size at most `c_f`, with data of `c₁`
+which are regular with a constant `ε_⋆ ≤ c₀`, for example `ε_⋆ = 2a_⋆`, and let `c₁` be defined at
+both pairs.  Then each of the five configurations at `P` is a move of its value at `P₀` of the size
+`C_m b₀` within `(7/4)MR_na_n` of `X`, with `b₀` formed with `r_⋄`. -/
 def MinimiserConstants.IsWilsonMoveConstants (K : MinimiserConstants G r L) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (Kd : BackgroundFieldNumbers) (eMc : ℕ) (c₉ B₈ C₂₄ Kc Cm c₀ : ℝ) : Prop :=
   ∀ aStar : ℝ, 0 < aStar → 2 * aStar ≤ c₀ → ∃ cf : ℝ, 0 < cf ∧
@@ -271,12 +271,13 @@ def MinimiserConstants.IsWilsonMoveConstants (K : MinimiserConstants G r L) (hr 
       {𝒳 : Finset (Finset (S.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
       {X : Finset (S.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳}, P.aStar = aStar →
       P.depth = S.depth a ĝ n →
-    ∀ {Y : Finset (Site S.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U : SupportField G Y}
-      {R : Finset (S.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+    ∀ {Y : Finset (Site S.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U₀ : GField G S.size}
+      {U : SupportField G Y}, SupportField.restrict Y U₀ = U →
+    ∀ {R : Finset (S.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
       {f : Finset (S.pi n ℓ.ord_le).Idx →
         Label.ComponentFields S.toCubeSystem n P.toOperationParams G}
       {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG} {εs : ℝ}, 0 ≤ εs → εs ≤ c₀ →
-      h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ √(ĝ n) εs (U.extend 1) →
+      h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ √(ĝ n) εs U₀ →
     (∀ i (hi : i ≤ S.k), ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi,
       (f X).box i b ∈ G.lie ∧ ‖(f X).box i b‖ ≤ cf) →
     (∀ m hm, ‖(f X).starForms ℓ X m hm‖ ≤ cf) →
@@ -311,13 +312,13 @@ theorem HasSupportMovedMinimiser.exists_isWilsonMoveConstants [ConnectedSpace G.
     (zero_le_one.trans hC₂₄) hδ (zero_le_one.trans Kd.one_le_Cd) c₀ Cτ a.Cα₀ a.q₀ a.Cα₁ a.q₁
   obtain ⟨γ₂, hγ₂, hα⟩ := (eventually_mem_nhdsWithin.and a.eventually_α₀_le_and_α₁_le).exists
   refine ⟨min γ₁ γ₂, lt_min hγ₁ hγ₂, ?_⟩
-  intro S ĝ hS' hSM hg hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep Y hY U R f 𝒵 εs hεs hεs₀ h𝒵 hB hA q₀ q
-    H₁ H₂ H₃ H₁' H₂' H₃' hq₀ hq
+  intro S ĝ hS' hSM hg hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep Y hY U₀ U hU R f 𝒵 εs hεs hεs₀ h𝒵 hB
+    hA q₀ q H₁ H₂ H₃ H₁' H₂' H₃' hq₀ hq
   obtain ⟨hg₁, hg₂⟩ := le_min_iff.1 hg
   have hn := ℓ.ord_le
   replace hα := hα hS' hg₂ n hn
   exact H h𝔫 h𝔱 hPa (hsm hS' h𝔫.L_eq hSM hg₁ P.toOperationParams n hn hdep hεs hεs₀
-    (S.α₀_pos n hn).le (hS'.α₀_eq n hn).le (S.α₁_pos n hn).le (hS'.α₁_eq n hn).le) hY h𝒵 hB hA
+    (S.α₀_pos n hn).le (hS'.α₀_eq n hn).le (S.α₁_pos n hn).le (hS'.α₁_eq n hn).le) hY hU h𝒵 hB hA
     (hq₀.mono (fun i hi ↦ (hα i hi).1) fun i hi ↦ (hα i hi).2)
     (hq.mono (fun i hi ↦ (hα i hi).1) fun i hi ↦ (hα i hi).2)
 

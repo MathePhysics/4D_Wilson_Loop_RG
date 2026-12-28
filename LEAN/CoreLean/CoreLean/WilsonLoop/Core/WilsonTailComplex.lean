@@ -134,16 +134,17 @@ and last `γ₀`.  "For `γ` small" is `ĝ_k ≤ γ₀`.
 The hypotheses on the pairs are those of `lem:wilson-configurations`
 (`MinimiserConstants.IsWilsonMoveConstants`): their bases have the same gauge field `U`, they
 satisfy the explicit conditions of `def:evaluation-pairs` with the radii of the system and `c₁` is
-defined at both (`Label.AreSmallOld.IsWilsonPairOver`), and the centres are formed at `U` and at
-real fields `f` of `X` of the size `c_f` with `r_⋄ = ĝ_n^{1/2}`.
+defined at both (`Label.AreSmallOld.IsWilsonPairOver`), and the centres are formed at a gauge field
+`U₀`, such as the new background, whose restriction to the set `Y ⊇ 𝖻_X^{∼2}` of the pairs is `U`,
+and at real fields `f` of `X` of the size `c_f` with `r_⋄ = ĝ_n^{1/2}`.
 
-* **The hypotheses of `lem:wilson-tail` hold at the base** `U` with vanishing forms and not at `P₀`:
-  the data of `c₁` there are regular with the constant `2a_⋆` (`IsWilsonPartCentreAt`).  The others
-  follow: the data of `c^{(0)}_X` are regular with `2a_⋆` by the same structure, those of
+* **The hypotheses of `lem:wilson-tail` hold at the base** `U₀` with vanishing forms and not at
+  `P₀`: the data of `c₁` there are regular with the constant `2a_⋆` (`IsWilsonPartCentreAt`). The
+  others follow: the data of `c^{(0)}_X` are regular with `2a_⋆` by the same structure, those of
   `c₃^full`, `U^r_0` and `U_{n,X}` for `γ` small by (E1) and `prop:box-general`, and near the
   complement of `X` the five data agree by their definition, so that `b = 0`.  A consumer has the
-  regularity from `lem:component-hypotheses`(ii) at the pair `(U, 0)`, whose conditions follow from
-  those of `P₀` and `P`, or for which `P₀` itself is this pair.
+  regularity from `lem:component-hypotheses`(ii) at the pair `(U, 0)`, whose conditions follow
+  from those of `P₀` and `P`, or for which `P₀` itself is this pair.
 * The plaquettes of `c₁` at the base are at most `2L²B₃a_⋆` in the units of the layers
   (`thm:minimiser`).  This is the number `t_X` of the bound, with the constant in `C₀`.  The Core
   uses here that `t_X` tends to zero; the factor `b₀` suffices.
@@ -179,12 +180,13 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonTail_sub_le [ConnectedSpace G
       ℓ.Separated → ∀ {φ : ℕ → Site S.size → ℝ}, ℓ.AreCutoffs φ →
       ∀ {β : ℝ}, β ≤ b → (∀ i, P.oldOrder n ≤ i → i ≤ n →
         |(S.coupling (i - 1) ^ 2)⁻¹ - (S.coupling i ^ 2)⁻¹| ≤ β) →
-      ∀ {Y : Finset (Site S.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U : SupportField G Y}
-        {R : Finset (S.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+      ∀ {Y : Finset (Site S.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U₀ : GField G S.size}
+        {U : SupportField G Y}, SupportField.restrict Y U₀ = U →
+      ∀ {R : Finset (S.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
         {f : Finset (S.pi n ℓ.ord_le).Idx →
           Label.ComponentFields S.toCubeSystem n P.toOperationParams G}
         {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG},
-      h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ √(ĝ n) (2 * aStar) (U.extend 1) →
+      h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ √(ĝ n) (2 * aStar) U₀ →
       (∀ i (hi : i ≤ S.k), ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi,
         (f X).box i b ∈ G.lie ∧ ‖(f X).box i b‖ ≤ cf) →
       (∀ m hm, ‖(f X).starForms ℓ X m hm‖ ≤ cf) →
@@ -226,8 +228,8 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonTail_sub_le [ConnectedSpace G
   obtain ⟨γ₂, hγ₂, hαle, Hcp⟩ := (eventually_mem_nhdsWithin.and (a.eventually_α₀_le_and_α₁_le.and
     (a.eventually_wilsonTail_couplings (by omega : 1 < L) b))).exists
   refine ⟨min γ₁ γ₂, lt_min hγ₁ hγ₂, ?_⟩
-  intro S ĝ hSa hSM hg hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hsys hPa hdep hsep φ hφ β hβb hβ Y hY U R f 𝒵 h𝒵
-    hB hAf q₀ q H₁ H₂ H₃ H₁' H₂' H₃' hq₀ hq
+  intro S ĝ hSa hSM hg hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hsys hPa hdep hsep φ hφ β hβb hβ Y hY U₀ U hU R
+    f 𝒵 h𝒵 hB hAf q₀ q H₁ H₂ H₃ H₁' H₂' H₃' hq₀ hq
   obtain rfl := h𝔫.L_eq
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
@@ -253,8 +255,8 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonTail_sub_le [ConnectedSpace G
   have hα₁ (i) (hi : i ≤ n) := (hαle i hi).2
   replace hq₀ := hq₀.mono hα₀ hα₁
   replace hq := hq.mono hα₀ hα₁
-  obtain ⟨hreg, hm₀⟩ := HM h𝔫 h𝔱 hPa hsm' le_rfl hY h𝒵 hB hAf hq₀.isLayerPairOver
-  obtain ⟨-, hm⟩ := HM h𝔫 h𝔱 hPa hsm' le_rfl hY h𝒵 hB hAf hq.isLayerPairOver
+  obtain ⟨hreg, hm₀⟩ := HM h𝔫 h𝔱 hPa hsm' le_rfl hY hU h𝒵 hB hAf hq₀.isLayerPairOver
+  obtain ⟨-, hm⟩ := HM h𝔫 h𝔱 hPa hsm' le_rfl hY hU h𝒵 hB hAf hq.isLayerPairOver
   replace hm₀ := hm₀ hq₀.defined
   replace hm := hm hq.defined
   -- the numbers of the brackets
@@ -275,7 +277,7 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonTail_sub_le [ConnectedSpace G
   have hβ₀ : 0 ≤ β := (abs_nonneg _).trans (hβ n hXs.oldOrder_lt.le le_rfl)
   -- the brackets at one pair
   have hbr {U' : Config N S.size} {J₁ J₂ J₃ : Form1 N S.size}
-      (h : h𝒳.IsWilsonPartNear hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hX 𝒵 f K Kd _ _ ε (U.extend 1) U'
+      (h : h𝒳.IsWilsonPartNear hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) hX 𝒵 f K Kd _ _ ε U₀ U'
         J₁ J₂ J₃) :=
     HB h𝔫 (hcomp.withCs Bs) hϱ₁ hε (hεe.trans he₁c) hnum hlog hsep hφ
       (hSa.stepNumbers.of_ref_le (hSa.ref_pos le_rfl) fun i hi ↦ hSa.ref_mono hi le_rfl) hsys.g_eq

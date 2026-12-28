@@ -14,15 +14,18 @@ sequence which lie within `(7/4)MR_na_n` of `X` and in its domain.
 
 The configurations are the four of `Core/WilsonConfigurationsTwoPairs.lean`, `U_{n,X}(M^n(𝐔))`,
 `c₃^full`, `U^r_0[𝐔]` and `c^{(0)}_X[𝐔]`, and `c₁[𝐔; f; 1]` of `Core/BodyConfigMove.lean`.  At each
-pair they are smooth moves of the fields of centres at `U` (`HasWilsonPartMoves`), and two such
-moves give the move from `P₀` to `P` (`AreWilsonPartMoves`).
+pair they are smooth moves of the fields of centres at a gauge field `U₀` which continues `U`
+(`HasWilsonPartMoves`), and two such moves give the move from `P₀` to `P` (`AreWilsonPartMoves`).
 
 ## The statement against the Core
 
 * The pairs of `𝔈_n(Y; θρ)` enter by their explicit conditions (`IsWilsonPairOver`).  That `P₀` is
   real is not used, nor its averages.
 * "Defined" is a hypothesis for `c₁` only: the definedness at the two pairs, and the regularity of
-  the data of its centre at `U`.  For the other four it is a conclusion.
+  the data of its centre at `U₀`.  For the other four it is a conclusion.
+* The centres are formed at any gauge field `U₀` of the torus which is `U` on the bonds of `Y`, as
+  the chain of the body needs a field on the whole support `W⁺ ∪ 𝒵` of the new sequence.  In the
+  Core it is the new background.
 * "For `γ` small" is `IsWilsonPartMoveSmall`.
 * For the first four the bound holds on their whole domains.  `c₁` is a move on its whole domain as
   well, with the bound of the Core near `X` and with the bound `2` elsewhere.
@@ -295,10 +298,10 @@ variable {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius 
 numbers `K_⋄, C_m, C_τ ≥ 1` and `c₀ > 0`, and for every `a_⋆ ≤ c₀/2` numbers
 `0 < c₁₀'' ≤ min (c₁₀, c₁₀')` and `c > 0`, with the property of `exists_hasWilsonMoves` and the
 following.  Let the numbers be small (`IsWilsonPartMoveSmall`), let the centres of the body be
-formed at the gauge field `U` of the base, with regular data of `c₁` (`IsWilsonPartCentreAt`), and
-let `c₁` be defined at the pair and at the forms `𝐇₁`, `𝐇₂`, `𝐇₃` (`IsWilsonPairOver`).  Then all
-configurations are smooth moves of their centres of the size `C_m b₀ ≤ 1/32`, `c₁` with this size at
-the sites within `(7/4)MR_na_n` of `X`.
+formed at a gauge field `U₀` whose restriction to `Y ⊇ 𝖻_X^{∼2}` is the field `U` of the base, with
+regular data of `c₁` (`IsWilsonPartCentreAt`), and let `c₁` be defined at the pair and at the forms
+`𝐇₁`, `𝐇₂`, `𝐇₃` (`IsWilsonPairOver`).  Then all configurations are smooth moves of their centres of
+the size `C_m b₀ ≤ 1/32`, `c₁` with this size at the sites within `(7/4)MR_na_n` of `X`.
 
 The Core states the lemma where the configurations are defined.  For the four configurations of
 `HasWilsonMoves` this is a conclusion; for `c₁` it is a hypothesis, and with it the regularity of
@@ -318,11 +321,12 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonPartMoves [ConnectedSpace G.car
         {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳}, P.aStar = a →
       ∀ {ε εs rc α τ : ℝ},
       IsWilsonPartMoveSmall C n P.toOperationParams c₁₀'' c c₀ Kc C₂₄ Cτ δ Kd.Cd ε εs rc α τ →
-      ∀ {Y : Finset (Site C.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U : SupportField G Y}
-        {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+      ∀ {Y : Finset (Site C.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U₀ : GField G C.size}
+        {U : SupportField G Y}, SupportField.restrict Y U₀ = U →
+      ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
         {f : Finset (C.pi n ℓ.ord_le).Idx → Label.ComponentFields C n P.toOperationParams G}
         {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG},
-      h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε εs (U.extend 1) →
+      h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε εs U₀ →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi,
         (f X).box i b ∈ G.lie ∧ ‖(f X).box i b‖ ≤ c) →
       (∀ m hm, ‖(f X).starForms ℓ X m hm‖ ≤ c) →
@@ -346,7 +350,7 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonPartMoves [ConnectedSpace G.car
     hCτ.trans (le_max_left _ _), by positivity, fun a ha ha₀ ↦ ?_⟩
   obtain ⟨c₁₀'', c, h₁₀, h₁₀le, h₁₀le', hc, H⟩ := H a ha (ha₀.trans (min_le_left _ _))
   refine ⟨c₁₀'', min c (min cA (1 / (32 * Cm'))), h₁₀, h₁₀le, h₁₀le', by positivity, ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε εs rc α τ hsm Y hY U R f 𝒵 h𝒵 hB hA
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε εs rc α τ hsm Y hY U₀ U hU R f 𝒵 h𝒵 hB hA
   -- the numbers
   have hrc := hsm.rc_pos
   have hC₂₄' : 0 ≤ C₂₄ := zero_le_one.trans hC₂₄
@@ -378,8 +382,8 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonPartMoves [ConnectedSpace G.car
   refine ⟨by linarith, fun {q H₁ H₂ H₃} ⟨⟨βd, Br, bd, A', F, hq, hbα, hbτ⟩, hdef⟩ ↦ ?_⟩
   -- the four configurations of `HasWilsonMoves`
   obtain ⟨hsize, hfour⟩ := H (hL := hL) (hX := hX) h𝔫 h𝔱 hPa
-    (hsm.toIsWilsonMoveSmall.mono (min_le_left _ _) (le_max_left _ _)) hY
-    (SupportField.restrict_extend 1 U) h𝒵.toIsWilsonCentreAt
+    (hsm.toIsWilsonMoveSmall.mono (min_le_left _ _) (le_max_left _ _)) hY hU
+    h𝒵.toIsWilsonCentreAt
     (fun i hi b hb ↦ ⟨(hB i hi b hb).1, (hB i hi b hb).2.trans (min_le_left _ _)⟩)
     (fun m hm ↦ (hA m hm).trans (min_le_left _ _)) hq hbα hbτ
   -- the averages of the pair on the layers of the new sequence
@@ -387,8 +391,7 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonPartMoves [ConnectedSpace G.car
   obtain rfl := h𝔫.r_eq
   obtain rfl := h𝔫.eMc_eq
   obtain ⟨-, -, -, -, havg⟩ := HA rfl (𝔟 := 𝔫.toBoundaryParams) ⟨h𝔫.cubeTest_eq, hMc⟩
-    h𝔫.isMinimalOrbit h𝒳 hL hX hY
-    (SupportField.restrict_extend 1 U) hq hα (by linarith) hsm.form_nonneg
+    h𝔫.isMinimalOrbit h𝒳 hL hX hY hU hq hα (by linarith) hsm.form_nonneg
     (hτrc.trans (hsm.rc_le.trans hεA)) hbα hbτ
   obtain ⟨H', w, h⟩ := Hbody hMc hϱ h𝔫 hX hsm.star_nonneg hstar.1
     h𝒵.body_isRegularData h𝒵.body hdef (β := Cm * b₀) (hb₀.trans hbm)
@@ -414,11 +417,11 @@ every `a_⋆ ≤ c₀/2` numbers `0 < c₁₀'' ≤ min (c₁₀, c₁₀')` and
 scales, on the order `n` or on the label, with the following property.  Let `P₀ = (𝐔₀, 𝐉₀)` and
 `P = (𝐔, 𝐉)` be pairs on `Y ⊇ 𝖻_X^{∼2}` with the explicit conditions of `def:evaluation-pairs` for
 the new sequence, whose bases have the same gauge field `U`.  Let the numbers be small, let the
-centres of the body be formed at `U` and at the real fields `f` of `X`, of size at most `c`, and let
-`c₁` be defined at both pairs.  Then each of the configurations `U_{n,X}(M^n(𝐔))`, `c₃^full`,
-`U^r_0[𝐔]`, `c^{(0)}_X[𝐔]` and `c₁[𝐔; f; 1]` at `P` is a move `(e^{ia₀A}c)^w` of its value `c` at
-`P₀`, with `a_i‖A(x)‖ + ‖w(x) - 1‖ ≤ C_m b₀` at the sites `x` of the layer `i` of its sequence which
-lie within `(7/4)MR_na_n` of `X` and in its domain.
+centres of the body be formed at a gauge field `U₀` whose restriction to `Y` is `U` and at the real
+fields `f` of `X`, of size at most `c`, and let `c₁` be defined at both pairs.  Then each of the
+configurations `U_{n,X}(M^n(𝐔))`, `c₃^full`, `U^r_0[𝐔]`, `c^{(0)}_X[𝐔]` and `c₁[𝐔; f; 1]` at `P` is
+a move `(e^{ia₀A}c)^w` of its value `c` at `P₀`, with `a_i‖A(x)‖ + ‖w(x) - 1‖ ≤ C_m b₀` at the sites
+`x` of the layer `i` of its sequence which lie within `(7/4)MR_na_n` of `X` and in its domain.
 
 The module docstring compares the statement with that of the Core. -/
 theorem HasSupportMovedMinimiser.exists_areWilsonPartMoves [ConnectedSpace G.carrier]
@@ -436,11 +439,12 @@ theorem HasSupportMovedMinimiser.exists_areWilsonPartMoves [ConnectedSpace G.car
         {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳}, P.aStar = a →
       ∀ {ε εs rc α τ : ℝ},
       IsWilsonPartMoveSmall C n P.toOperationParams c₁₀'' c c₀ Kc C₂₄ Cτ δ Kd.Cd ε εs rc α τ →
-      ∀ {Y : Finset (Site C.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U : SupportField G Y}
-        {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
+      ∀ {Y : Finset (Site C.size)}, ℓ.bodyDomain X 2 ⊆ Y → ∀ {U₀ : GField G C.size}
+        {U : SupportField G Y}, SupportField.restrict Y U₀ = U →
+      ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
         {f : Finset (C.pi n ℓ.ord_le).Idx → Label.ComponentFields C n P.toOperationParams G}
         {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG},
-      h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε εs (U.extend 1) →
+      h𝒳.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε εs U₀ →
       (∀ i (hi : i ≤ C.k), ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi,
         (f X).box i b ∈ G.lie ∧ ‖(f X).box i b‖ ≤ c) →
       (∀ m hm, ‖(f X).starForms ℓ X m hm‖ ≤ c) →
@@ -459,9 +463,9 @@ theorem HasSupportMovedMinimiser.exists_areWilsonPartMoves [ConnectedSpace G.car
   refine ⟨Kc, 64 * Cm, Cτ, c₀, hKc, by linarith, hCτ, hc₀, fun a ha ha₀ ↦ ?_⟩
   obtain ⟨c₁₀'', c, h₁₀, h₁₀le, h₁₀le', hc', H⟩ := H a ha ha₀
   refine ⟨c₁₀'', c, h₁₀, h₁₀le, h₁₀le', hc', ?_⟩
-  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε εs rc α τ hsm Y hY U R f 𝒵 h𝒵 hB hA q₀ q H₁ H₂ H₃
-    H₁' H₂' H₃' hq₀ hq
-  obtain ⟨hsize, H⟩ := H h𝔫 h𝔱 hPa hsm hY h𝒵 hB hA
+  intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε εs rc α τ hsm Y hY U₀ U hU R f 𝒵 h𝒵 hB hA q₀ q
+    H₁ H₂ H₃ H₁' H₂' H₃' hq₀ hq
+  obtain ⟨hsize, H⟩ := H h𝔫 h𝔱 hPa hsm hY hU h𝒵 hB hA
   rw [mul_assoc]
   exact (H hq₀).areWilsonPartMoves hsize (H hq)
 
