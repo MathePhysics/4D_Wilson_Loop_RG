@@ -821,6 +821,10 @@ theorem coreAttachments : True := by
   have _ := @ZeroCouplingSetting.eventually_hasBodyCentreNumbers
   -- so the conditions hold at the terms of the runs, at the centres of lem:wilson-part
   have _ := @ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns
+  -- there their constants are small with the bound (E1) of the plaquettes of the new background
+  -- (def:evaluation-pairs), or with the bounds in the layers (prop:history-regular(ii))
+  have _ := @Label.RChoice.ChainHyp.restrict_mem_regularFields_of_plaqDev_le
+  have _ := @Label.RChoice.ChainHyp.restrict_mem_regularFields_of_layerPlaquettesLE
   -- they hold at the fields of the new term, which satisfy the tests which are asked of the field
   -- after the operation, and the new background has the bound (E1) of its plaquettes there
   -- (prop:history-regular(ii))

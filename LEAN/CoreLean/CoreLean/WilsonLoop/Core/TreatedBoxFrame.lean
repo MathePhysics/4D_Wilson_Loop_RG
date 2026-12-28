@@ -30,7 +30,7 @@ conditions of the first two configurations of the body without a hypothesis on t
 
 * `CubeGrid.exists_box_of_inShortBox`: the cube `□` around a union of cubes of a grid.
 * `Label.IsSmallOld.exists_box_treatedBox`: the cube around `Λ_X`, with its neighbourhood in `X`.
-* `Label.RChoice.ChainHyp.exists_isBoxFrame_treatedBox`: the gauge of `Λ_X` at `U_n`.
+* `Label.AreSmallOld.exists_isBoxFrame_treatedBox`: the gauge of `Λ_X` for a regular field.
 * `Label.RChoice.exists_isFirstCentre_isSecondCentre_of_boxGauge`: the conditions of the two
   configurations on the centre of the body, with the gauge of the box.
 
@@ -147,56 +147,54 @@ theorem IsSmallOld.exists_box_treatedBox {C : CubeSystem} {n : ℕ} {ℓ : Label
   have h₅ : 0 < C.M * C.L ^ n := Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos n)
   omega
 
-namespace RChoice
-
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier]
 
-/-- **The gauge of the box of a component at the new background** (Core, the remark after
-`prop:second-configuration`, by `lem:box-gauge`).  There are `m₀`, `c > 0` and `B'(β)`, depending
-on `G` and `L` only, such that for `M ≥ L^{m₀}`, `R_n ≥ L` and `M B₃ε₁ ≤ c` every continuation `U`
-of the new background `U_n` has a gauge on the box `Λ_X` of a treated component, which is a frame
-with the constant `B'(β) M B₃ε₁` for every `0 < β < 1`. -/
-theorem ChainHyp.exists_isBoxFrame_treatedBox (hG : G.LieInput) {L : ℕ} (hL₅ : 5 ≤ L) :
+/-- **The gauge of the box of a component** (Core, the remark after `prop:second-configuration`, by
+`lem:box-gauge`).  There are `m₀`, `c > 0` and `B'(β)`, depending on `G` and `L` only, such that for
+`M ≥ L^{m₀}`, `R_n ≥ L` and `M α ≤ c` every gauge field in `𝔘(α)` of the new sequence, on
+`W⁺ ∪ 𝒵`, has a gauge on the box `Λ_X` of a treated component, which is a frame with the constant
+`B'(β) M α` for every `0 < β < 1`.  The new background is in `𝔘(B₃ε₁)`
+(`RChoice.ChainHyp.restrict_mem_regularFields_of_eq_chainNewMember`), and in
+`𝔘(2L²B₃ρ)` if its plaquettes have the bound (E1) with the radius `ρ`
+(`RChoice.ChainHyp.restrict_mem_regularFields_of_plaqDev_le`). -/
+theorem AreSmallOld.exists_isBoxFrame_treatedBox (hG : G.LieInput) {L : ℕ} (hL₅ : 5 ≤ L) :
     ∃ (m₀ : ℕ) (c : ℝ) (B' : ℝ → ℝ), 0 < c ∧ (∀ β, 0 ≤ B' β) ∧ ∀ {C : CubeSystem}, C.L = L →
       m₀ ≤ C.eM → ∀ {n : ℕ}, C.L ≤ C.R n → ∀ {ℓ : Label C n} {P : OperationParams}
-        {𝔟 : BoundaryParams C G} {hL : 28 ≤ C.L} {ρ : ℓ.RChoice} {hρ : ρ.TreatsSmallOld P}
-        {K' : MinimiserConstants G 𝔟.r C.L} {Kd : BackgroundFieldNumbers}
-        {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ} {V W₀ : Data G C.toScales}
-        {VΛ Vn : GField G (C.cellNum n)},
-      ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn → K'.IsMinimalOrbit 𝔟.hr 𝔟.hG →
-      C.M * (K'.B₃ * ε₁) ≤ c →
-      ∀ {U : GField G C.size},
-        SupportField.restrict (ℓ.chainNewSupport ρ.treated) U = ρ.chainNewMember 𝔟 hL hρ V Vn →
-      ∀ {X : Finset (C.pi n ℓ.ord_le).Idx}, X ∈ ρ.treated →
+        {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳} {hL : 28 ≤ C.L}
+        {α : ℝ}, 0 ≤ α → C.M * α ≤ c → ∀ {U : GField G C.size},
+        SupportField.restrict (ℓ.chainNewSupport 𝒳) U ∈
+          regularFields (h𝒳.chainNewSeq hL) (ℓ.chainNewSupport 𝒳) hG α →
+      ∀ {X : Finset (C.pi n ℓ.ord_le).Idx}, X ∈ 𝒳 →
       ∃ (v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A : Form1 N C.size), ∀ β : ℝ, 0 < β →
-        β < 1 → IsBoxFrame C.toScales G n β (B' β * (C.M * (K'.B₃ * ε₁))) (ℓ.treatedBox P X)
+        β < 1 → IsBoxFrame C.toScales G n β (B' β * (C.M * α)) (ℓ.treatedBox P X)
           U.toConfig v A := by
   obtain ⟨m₀, c, B, B', hc, hB, hB', H⟩ := exists_boxGauge_of_mem_regularFields (G := G) hG hL₅
   refine ⟨m₀, c, B', hc, fun β ↦ hB.trans (hB' β), ?_⟩
-  intro C hCL hm₀ n hR ℓ P 𝔟 hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn hH hK hεc U hU X hX
-  obtain ⟨x₀, q, hq, hq', hqn, hsub, hnbhd⟩ := (hρ X hX).exists_box_treatedBox hL hR
+  intro C hCL hm₀ n hR ℓ P 𝒳 h𝒳 hL α hα hαc U hU X hX
+  obtain ⟨x₀, q, hq, hq', hqn, hsub, hnbhd⟩ := (h𝒳 X hX).exists_box_treatedBox hL hR
   have hM : L ^ m₀ ≤ C.M := hCL ▸ Nat.pow_le_pow_right C.L_pos hm₀
   have hLn : C.L ^ n ≤ C.M * C.L ^ n := Nat.le_mul_of_pos_left _ (pow_pos C.L_pos _)
-  obtain ⟨v, A, h⟩ := H (S := C.toScales) hCL (hρ.chainNewSeq hL) hM le_rfl le_rfl ℓ.ord_le hq
+  obtain ⟨v, A, h⟩ := H (S := C.toScales) hCL (h𝒳.chainNewSeq hL) hM le_rfl le_rfl ℓ.ord_le hq
     (hq'.trans (Nat.mul_le_mul_right _ (by norm_num))) ((Nat.add_le_add_left hLn q).trans hqn)
-    (W := ℓ.chainNewSupport ρ.treated)
-    (fun x hx ↦ hρ.hasCollar_chainNewSupport hL x x hx (by simp))
+    (W := ℓ.chainNewSupport 𝒳)
+    (fun x hx ↦ h𝒳.hasCollar_chainNewSupport hL x x hx (by simp))
     (hnbhd.trans (subset_inter ((unionSites_subset_treatedRegion hX).trans subset_union_right)
-      (hρ.unionSites_subset_chainNewSeq_Ω hL hX)))
-    (mul_nonneg K'.B₃_nonneg hH.ε₁_pos.le) hεc
-    (hH.restrict_mem_regularFields_of_eq_chainNewMember hK hU)
+      (h𝒳.unionSites_subset_chainNewSeq_Ω hL hX))) hα hαc hU
   refine ⟨v, A, fun β hβ hβ₁ ↦ ((h.isBoxFrame β hβ hβ₁).mono hsub).congr_field
     ((SupportField.eqOnBondsIn_toConfig_extend_restrict _ U 1).mono
-      ((hρ X hX).treatedBox_subset_unionSites.trans
+      ((h𝒳 X hX).treatedBox_subset_unionSites.trans
         ((unionSites_subset_treatedRegion hX).trans subset_union_right)))⟩
+
+namespace RChoice
 
 /-- **The hypotheses of the first two configurations on the reference field hold at the new
 background** (Core, `prop:first-configuration`, `prop:second-configuration` and the remark after
 it): `exists_isFirstCentre_isSecondCentre` with the gauge of the box of `X`, which `lem:box-gauge`
-gives (`ChainHyp.exists_isBoxFrame_treatedBox`).  There are moreover `m₀`, `c_Λ > 0` and `B_Λ(β)`,
-depending on `G` and `L` only, such that for `M ≥ L^{m₀}`, `R_n ≥ L` and `M B₃ε₁ ≤ c_Λ` the
-hypotheses of `prop:second-configuration` hold with `t_Λ = B_Λ(β) M B₃ε₁`, the Core's
-`K_Λ M B₃ε₁`, for the exponent `β = (1 + β_d)/2`. -/
+gives (`AreSmallOld.exists_isBoxFrame_treatedBox`).  There are moreover `m₀`, `c_Λ > 0` and
+`B_Λ(β)`, depending on `G` and `L` only, with the following property for `M ≥ L^{m₀}` and
+`R_n ≥ L`.  One has `U_n ∈ 𝔘(B₃ε₁)`, and for every `α' ≤ c_R` with `U_n ∈ 𝔘(α')` and `Mα' ≤ c_Λ` the
+hypotheses of the two propositions hold with the constants `t = C_Rα'` and `t_Λ = B_Λ(β) M α'`, for
+the exponent `β = (1 + β_d)/2`.  For `α' = B₃ε₁` the latter is the Core's `K_Λ M B₃ε₁`. -/
 theorem exists_isFirstCentre_isSecondCentre_of_boxGauge {r : ℝ} (hr : G.IsLogRadius r)
     (hG : G.LieInput) {L : ℕ} (hL₅ : 5 ≤ L) :
     ∃ (m₀ : ℕ) (c A cΛ : ℝ) (BΛ : ℝ → ℝ), 0 < c ∧ 1 ≤ A ∧ 0 < cΛ ∧ (∀ β, 0 ≤ BΛ β) ∧
@@ -214,9 +212,8 @@ theorem exists_isFirstCentre_isSecondCentre_of_boxGauge {r : ℝ} (hr : G.IsLogR
       K'.IsChainNumbers 𝔫.cubeTest.hr 𝔫.cubeTest.hG PN Kd Kc c c' → 15 * N ≤ Kd.Cd' →
       K'.IsStageSetting 𝔫.cubeTest.hr 𝔫.cubeTest.hG eMc c' 𝔫 P n →
       Kc.IsSmall C.L (C.L ^ 𝔫.cubeTest.eMc) K'.M₁ α₀ α₁ →
-      ∀ {cR CR : ℝ}, K'.IsLocalReferenceConstants 𝔫.cubeTest.hG eMc cR CR → K'.B₃ * ε₁ ≤ cR →
+      ∀ {cR CR : ℝ}, K'.IsLocalReferenceConstants 𝔫.cubeTest.hG eMc cR CR →
       ∀ {ε : ℝ}, A * ((K'.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆)) * ε₁) ≤ ε → Kd.Cd' * ε ≤ K'.a₁v →
-      C.M * (K'.B₃ * ε₁) ≤ cΛ →
       ∀ {ν : FlowNumbers}, ν.a₀v = K'.a₀v → ν.a₁v = K'.a₁v → ν.radius ≤ Kd.Cd * ε →
       ν.bound = Kd.B₆ → -1 < ν.βd → ν.βd < 1 →
       ∀ {Vn : GField G (C.cellNum n)}, ρ.IsOperationField (P := P) 𝔫 R s V Vn →
@@ -225,28 +222,31 @@ theorem exists_isFirstCentre_isSecondCentre_of_boxGauge {r : ℝ} (hr : G.IsLogR
       ρ.IsNewBackgroundCentre 𝔫.toBoundaryParams hL hρ Kd ε
         ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v) W₀
         (ρ.boxesBackground 𝔫 R s P Vt) Vn (ℓ.bodyDomain X 1) (ℓ.bodyDomain X 2) 𝒵.chain →
+      SupportField.restrict (ℓ.chainNewSupport ρ.treated) 𝒵.chain.base ∈ regularFields
+        (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated) 𝔫.cubeTest.hG (K'.B₃ * ε₁) ∧
       ∀ f : ComponentFields C n P.toOperationParams G,
-      hρ.IsFirstCentre hL 𝔫 R s ν (ℓ.bodyCubes X 2) 𝒵.box
-        ⟨Data.averages 𝔫.cubeTest.hr 𝒵.chain.base, 𝒵.chain.base, Kd.Cd * ε, Kd.B₆⟩ (𝒵.chainAt f)
-          (CR * (K'.B₃ * ε₁)) ∧
+      (∀ {α' : ℝ}, 0 ≤ α' → α' ≤ cR → C.M * α' ≤ cΛ →
+        SupportField.restrict (ℓ.chainNewSupport ρ.treated) 𝒵.chain.base ∈ regularFields
+          (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated) 𝔫.cubeTest.hG α' →
+        hρ.IsFirstCentre hL 𝔫 R s ν (ℓ.bodyCubes X 2) 𝒵.box
+          ⟨Data.averages 𝔫.cubeTest.hr 𝒵.chain.base, 𝒵.chain.base, Kd.Cd * ε, Kd.B₆⟩
+            (𝒵.chainAt f) (CR * α') ∧
         hρ.IsSecondCentre hL 𝔫 R s ν (ℓ.bodyCubes X 1) 𝒵.box
           ⟨Data.averages 𝔫.cubeTest.hr 𝒵.chain.base, 𝒵.chain.base, Kd.Cd * ε, Kd.B₆⟩
-            (𝒵.chainAt f) (CR * (K'.B₃ * ε₁))
-              (BΛ ((1 + ν.βd) / 2) * (C.M * (K'.B₃ * ε₁))) ∧
+            (𝒵.chainAt f) (CR * α') (BΛ ((1 + ν.βd) / 2) * (C.M * α'))) ∧
       ∀ {aᵥ : ℝ}, K'.a₀v ≤ aᵥ → Kd.Cd * ε ≤ aᵥ → Kd.B₆ * (Kd.Cd * ε) ≤ aᵥ →
         (𝒵.chainAt f).HasSmallNumbers
           ⟨Data.averages 𝔫.cubeTest.hr 𝒵.chain.base, 𝒵.chain.base, Kd.Cd * ε, Kd.B₆⟩ ν.a₀v aᵥ := by
   obtain ⟨c, A, hc, hA, H⟩ := exists_isFirstCentre_isSecondCentre (G := G) hr L
-  obtain ⟨m₀, cΛ, BΛ, hcΛ, hBΛ, HΛ⟩ := ChainHyp.exists_isBoxFrame_treatedBox (G := G) hG hL₅
+  obtain ⟨m₀, cΛ, BΛ, hcΛ, hBΛ, HΛ⟩ := AreSmallOld.exists_isBoxFrame_treatedBox (G := G) hG hL₅
   refine ⟨m₀, c, A, cΛ, BΛ, hc, hA, hcΛ, hBΛ, ?_⟩
   intro C hCL hm₀ n hR ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd Kc eMc ε₁ α₀ α₁ a c' R s B₃ ϑ εp εb α z Vt V W₀ v Θ
-    hT PN hN hCd hO hsmall cR CR hRf hεc ε hAε hε hεΛ ν hν₀ hν₁ hνr hνb hβ hβ₁ Vn hVn X hX 𝒵 hbox
-    hchain f
-  obtain ⟨h₁, h₂, h₃⟩ := H hCL h𝔫 hT hN hCd hO hsmall hRf hεc hAε hε hν₀ hν₁ hνr hνb hVn hX hbox
-    hchain f
-  obtain ⟨w, A', hw⟩ := HΛ hCL hm₀ hR (hT.chainHyp hsmall hVn) hO.minimiserSetting.isMinimalOrbit
-    hεΛ hchain.restrict_base hX
-  exact ⟨h₁, h₂ ⟨w, A', hw _ (by linarith) (by linarith)⟩, h₃⟩
+    hT PN hN hCd hO hsmall cR CR hRf ε hAε hε ν hν₀ hν₁ hνr hνb hβ hβ₁ Vn hVn X hX 𝒵 hbox hchain
+  obtain ⟨hreg₀, H⟩ := H hCL h𝔫 hT hN hCd hO hsmall hRf hAε hε hν₀ hν₁ hνr hνb hVn hX hbox hchain
+  refine ⟨hreg₀, fun f ↦ ⟨fun hα hαc hαΛ hreg ↦ ?_, (H f).2⟩⟩
+  obtain ⟨h₁, h₂⟩ := (H f).1 hα hαc hreg
+  obtain ⟨w, A', hw⟩ := HΛ hCL hm₀ hR hα hαΛ hreg hX
+  exact ⟨h₁, h₂ ⟨w, A', hw _ (by linarith) (by linarith)⟩⟩
 
 end RChoice
 

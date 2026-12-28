@@ -15,7 +15,7 @@ numbers.
 ## Main definitions
 
 * `Label.RChoice.IsBodyCentreTerm`: the hypotheses at the fields of a term, for given centres of the
-  boxes and a given radius of the links.
+  boxes, a given radius of the links and a given bound of the regularity of the new background.
 * `ParameterConstants.TubeSetting.HasBodyCentreTerms`: they hold at the terms of a run, where the
   Wilson part has its value.
 
@@ -36,6 +36,16 @@ Wilson part needs it large against the constants of the data, and the first two 
 This `ε` belongs to the centres, at the new background.  It is not the bound of the plaquettes of a
 pair (`2ρ_{0,n}` in `lem:component-hypotheses`), which enters the error `η_c` of
 `prop:wilson-local-complex`.
+
+The constants `t` and `t_Λ` of the reference field are multiples of `α'` and `Mα'` for every number
+`α' ≤ B₃ε₁` with `U_n ∈ 𝔘(α')`.  At `α' = B₃ε₁`, which is a multiple of `a_⋆`, they do not tend to
+zero with `γ`.  They are summands of the number `ς` of `eq:second-smallness`, and
+`lem:component-hypotheses`(ii) needs `Mς` small against `a_⋆`.  In the Core this is so because the
+plaquettes of `U_n` have the bound (E1) of `def:evaluation-pairs`, with which one can take
+`α' = 2L²B₃ρ` (`Label.RChoice.ChainHyp.restrict_mem_regularFields_of_plaqDev_le`), and along the
+runs the bounds `A_j(U_n) ≤ K_b ε̄_j` of `prop:history-regular`(ii)
+(`ParameterConstants.TubeSetting.layerPlaquettesLE_of_chainNewMember_fresh`, with
+`Label.RChoice.ChainHyp.restrict_mem_regularFields_of_layerPlaquettesLE`).
 
 ## References
 
@@ -60,23 +70,24 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 background, at the fields of a term** (Core, `prop:first-configuration`,
 `prop:second-configuration`), for the data `V` of the label, the block field `Vt`, centres `z` of
 the boxes, a transformation `v` into the gauge of the boxes and reference data `W₀`, as in
-`RChoice.IsWilsonPartTerm`, and the radius `C_dε` of the links.
+`RChoice.IsWilsonPartTerm`, the radius `C_dε` of the links, and a number `α`.
 
 Let `V_n` be a field after the operation, `X` a treated component, and `𝒵` a centre of the body with
 the centres `z` of the boxes and a chain formed at the new background (`IsNewBackgroundCentre`), as
-the centres of `lem:wilson-part` are (`IsNewBackgroundBodyCentre`).  Then at the chain with any
-fields `f` of the component, on the domains `𝖻_X^{∼2}`, `𝖻_X^{∼1}` of the body, with the centre
-`(M(U_n), U_n)` of the reference field and numbers `ν` with the bound `B₆` and a radius of at most
-`C_dε`:
+the centres of `lem:wilson-part` are (`IsNewBackgroundBodyCentre`).  Then `U_n ∈ 𝔘(α)`, and at the
+chain with any fields `f` of the component, on the domains `𝖻_X^{∼2}`, `𝖻_X^{∼1}` of the body, with
+the centre `(M(U_n), U_n)` of the reference field and numbers `ν` with the bound `B₆` and a radius
+of at most `C_dε`:
 
-* the hypotheses of `prop:first-configuration` hold with the constant `t`;
-* those of `prop:second-configuration` hold with the constants `t` and `t_Λ(β_d)`;
+* for every `α' ≤ α` with `U_n ∈ 𝔘(α')` the hypotheses of `prop:first-configuration` hold with the
+  constant `t = C_Rα'`, and those of `prop:second-configuration` with `t` and
+  `t_Λ = B_Λ((1 + β_d)/2) M α'`;
 * the numbers of the centres are at most `aᵥ` (`ChainCentre.HasSmallNumbers`). -/
 def Label.RChoice.IsBodyCentreTerm {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
     {ρ : ℓ.RChoice} (hρ : ρ.TreatsSmallOld P.toOperationParams) (hL : 28 ≤ C.L)
     (𝔫 : StageNumbers C G) (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
     (z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G) (Vt : GField G (C.cellNum n))
-    (V : Data G C.toScales) (Kd : BackgroundFieldNumbers) (ε t : ℝ) (tΛ : ℝ → ℝ) (aᵥ : ℝ)
+    (V : Data G C.toScales) (Kd : BackgroundFieldNumbers) (ε α CR : ℝ) (BΛ : ℝ → ℝ) (aᵥ : ℝ)
     (v : Site C.size → G.carrier) (W₀ : Data G C.toScales) : Prop :=
   ∀ {Vn : GField G (C.cellNum n)}, ρ.IsOperationField (P := P) 𝔫 R s V Vn →
   ∀ {X : Finset (C.pi n ℓ.ord_le).Idx}, X ∈ ρ.treated →
@@ -84,14 +95,20 @@ def Label.RChoice.IsBodyCentreTerm {C : CubeSystem} {n : ℕ} {ℓ : Label C n} 
   ρ.IsNewBackgroundCentre 𝔫.toBoundaryParams hL hρ Kd ε
     ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v) W₀
     (ρ.boxesBackground 𝔫 R s P Vt) Vn (ℓ.bodyDomain X 1) (ℓ.bodyDomain X 2) 𝒵.chain →
+  SupportField.restrict (ℓ.chainNewSupport ρ.treated) 𝒵.chain.base ∈ regularFields
+    (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated) 𝔫.cubeTest.hG α ∧
   ∀ (f : ComponentFields C n P.toOperationParams G) {ν : FlowNumbers},
   ν.a₀v = 𝔫.cubeTest.a₀v → ν.a₁v = 𝔫.cubeTest.a₁v → ν.radius ≤ Kd.Cd * ε → ν.bound = Kd.B₆ →
   -1 < ν.βd → ν.βd < 1 →
-  hρ.IsFirstCentre hL 𝔫 R s ν (ℓ.bodyCubes X 2) 𝒵.box
-    ⟨Data.averages 𝔫.cubeTest.hr 𝒵.chain.base, 𝒵.chain.base, Kd.Cd * ε, Kd.B₆⟩ (𝒵.chainAt f) t ∧
-  hρ.IsSecondCentre hL 𝔫 R s ν (ℓ.bodyCubes X 1) 𝒵.box
-    ⟨Data.averages 𝔫.cubeTest.hr 𝒵.chain.base, 𝒵.chain.base, Kd.Cd * ε, Kd.B₆⟩ (𝒵.chainAt f) t
-      (tΛ ν.βd) ∧
+  (∀ {α' : ℝ}, 0 ≤ α' → α' ≤ α →
+    SupportField.restrict (ℓ.chainNewSupport ρ.treated) 𝒵.chain.base ∈ regularFields
+      (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated) 𝔫.cubeTest.hG α' →
+    hρ.IsFirstCentre hL 𝔫 R s ν (ℓ.bodyCubes X 2) 𝒵.box
+      ⟨Data.averages 𝔫.cubeTest.hr 𝒵.chain.base, 𝒵.chain.base, Kd.Cd * ε, Kd.B₆⟩ (𝒵.chainAt f)
+        (CR * α') ∧
+    hρ.IsSecondCentre hL 𝔫 R s ν (ℓ.bodyCubes X 1) 𝒵.box
+      ⟨Data.averages 𝔫.cubeTest.hr 𝒵.chain.base, 𝒵.chain.base, Kd.Cd * ε, Kd.B₆⟩ (𝒵.chainAt f)
+        (CR * α') (BΛ ((1 + ν.βd) / 2) * (C.M * α'))) ∧
   (𝒵.chainAt f).HasSmallNumbers
     ⟨Data.averages 𝔫.cubeTest.hr 𝒵.chain.base, 𝒵.chain.base, Kd.Cd * ε, Kd.B₆⟩ ν.a₀v aᵥ
 
@@ -121,9 +138,9 @@ of the boxes, reference data `W₀` and radii `ε`, `ε'` with `C'_dε, C'_dε' 
 * `prop:chain-regular` holds, with `ε₁ = α₀ = C₀a_⋆`;
 * the Wilson part of every treated component has its value at the new background, for all cutoffs
   `φ` of the coupling function (`Label.RChoice.IsWilsonPartTerm`);
-* the hypotheses of the two propositions on the reference field hold at the new background, with the
-  constants `t = C_R B₃ε₁` and `t_Λ = B_Λ((1 + β_d)/2) M B₃ε₁`
-  (`Label.RChoice.IsBodyCentreTerm`).
+* the new background is in `𝔘(B₃ε₁)`, and the hypotheses of the two propositions on the reference
+  field hold at it, with the constants `t = C_Rα'` and `t_Λ = B_Λ((1 + β_d)/2) M α'` for every
+  `α' ≤ B₃ε₁` for which it is in `𝔘(α')` (`Label.RChoice.IsBodyCentreTerm`).
 
 So they hold at one centre of the body, that of `lem:wilson-part`. -/
 def HasBodyCentreTerms (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
@@ -152,9 +169,7 @@ def HasBodyCentreTerms (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
           Kd Kc (C₀ * (𝔇.op (n + 1)).aStar) (α₁ (n + 1)) ε ε' v W₀) ∧
         Label.RChoice.IsBodyCentreTerm hρ 𝔇.hL
           (𝔇.c.stageNumbers (S.parameterSystem x).coupling) R 𝔇.s z (t.toBlock y) (t.data y) Kd ε
-          (CR * (𝔇.c.minimiser.B₃ * (C₀ * (𝔇.op (n + 1)).aStar)))
-          (fun βd ↦ BΛ ((1 + βd) / 2) *
-            (S.cubeSystem.M * (𝔇.c.minimiser.B₃ * (C₀ * (𝔇.op (n + 1)).aStar)))) aᵥ v W₀
+          (𝔇.c.minimiser.B₃ * (C₀ * (𝔇.op (n + 1)).aStar)) CR BΛ aᵥ v W₀
 
 /-- **The hypotheses of the first two configurations on the reference field along the runs, at given
 numbers** (Core, `prop:first-configuration`, `prop:second-configuration`, `lem:box-gauge`): there
@@ -235,15 +250,19 @@ theorem exists_hasBodyCentreTerms [ConnectedSpace G.carrier] {r : ℝ}
     (hPN.B₃_mul_a₁v_le.trans ((min_le_left _ _).trans (min_le_right _ _)))) hstage hdata.isSmall
       (hbound ((le_max_right _ _).trans (le_max_left _ _)) hA₂ (by rw [add_mul]; linarith)) hε
         hreal, ?_⟩
-  intro Vn hVn X hX 𝒵 hbox hchain f ν hν₀ hν₁ hνr hνb hβ hβ₁
+  intro Vn hVn X hX 𝒵 hbox hchain
   have hmin := (h.chainHyp hdata.isSmall hVn).isOfMinimiser
+  refine ⟨(h.chainHyp hdata.isSmall hVn).restrict_mem_regularFields_of_eq_chainNewMember
+    hstage.minimiserSetting.isMinimalOrbit hchain.restrict_base,
+    fun f {ν} hν₀ hν₁ hνr hνb hβ hβ₁ ↦ ?_⟩
   have ha₀ : ν.a₀v = 𝔇.c.minimiser.a₀v := hν₀.trans hmin.a₀v_eq
-  obtain ⟨h₇, h₈, h₉⟩ := Hcentre rfl hS.le_eM (hS.L_le_R _ hn) hr' h
+  obtain ⟨-, H⟩ := Hcentre rfl hS.le_eM (hS.L_le_R _ hn) hr' h
     (hPN.toIsChainNumbers.of_B₃_mul_a₁v_le (hPN.B₃_mul_a₁v_le.trans (min_le_right _ _))) hCd hstage
-    hdata.isSmall hR (hS.B₃_mul_le _ hn)
-    (hbound (le_max_right _ _) hA₃ (by rw [add_mul, add_mul]; linarith)) hε (hS.M_mul_le _ hn) ha₀
-    (hν₁.trans hmin.a₁v_eq) hνr hνb hβ hβ₁ hVn hX hbox hchain f
-  exact ⟨h₇, h₈, h₉ hS.a₀v_le hε₁ hε₂⟩
+    hdata.isSmall hR (hbound (le_max_right _ _) hA₃ (by rw [add_mul, add_mul]; linarith)) hε ha₀
+    (hν₁.trans hmin.a₁v_eq) hνr hνb hβ hβ₁ hVn hX hbox hchain
+  exact ⟨fun hα hα' ↦ (H f).1 hα (hα'.trans (hS.B₃_mul_le _ hn))
+    ((mul_le_mul_of_nonneg_left hα' (Nat.cast_nonneg _)).trans (hS.M_mul_le _ hn)),
+    (H f).2 hS.a₀v_le hε₁ hε₂⟩
 
 end ParameterConstants.TubeSetting
 

@@ -62,17 +62,19 @@ background** (Core, `prop:first-configuration`, `prop:second-configuration`), fo
 `𝖻_X^{∼2}` and `𝖻_X^{∼1}` of the body of a component `X`.  There are `c > 0` and `A ≥ 1`, depending
 on `G`, `r_G` and `L` only, with the following property.  Let `prop:chain-regular` hold at the
 fields of a term (`IsChainRegularTerm`), with the numbers of the chain; let `lem:local-reference`(i)
-hold with the numbers `c_R` and `C_R`, and `B₃ε₁ ≤ c_R`; let `A (B₃ + B₆C_d(1 + B₆))ε₁ ≤ ε` and
-`C'_dε ≤ a^v_1`; and let the radius of the numbers `ν` be at most `C_dε`, and their bound `B₆`.
+hold with the numbers `c_R` and `C_R`; let `A (B₃ + B₆C_d(1 + B₆))ε₁ ≤ ε` and `C'_dε ≤ a^v_1`; and
+let the radius of the numbers `ν` be at most `C_dε`, and their bound `B₆`.
 
 Let `𝒵` be a centre of the body with the centres `z` of the boxes and a chain formed at the new
 background (`IsNewBackgroundCentre`), such as those of `lem:wilson-part`
 (`IsNewBackgroundBodyCentre`).  Then at the chain with the fields `f` of a component, with the
 centre `(M(U_n), U_n)` of the reference field for both configurations:
 
-* the hypotheses of `prop:first-configuration` hold, with the constant `C_R B₃ε₁`;
-* those of `prop:second-configuration` hold with the same constant, if the box of `X` has a gauge as
-  in (b) of this proposition, with a constant `t_Λ`;
+* `U_n ∈ 𝔘(B₃ε₁)`;
+* for every `α' ≤ c_R` with `U_n ∈ 𝔘(α')`, for example `B₃ε₁`, the hypotheses of
+  `prop:first-configuration` hold with the constant `C_Rα'`, and those of
+  `prop:second-configuration` with the same constant, if the box of `X` has a gauge as in (b) of
+  this proposition, with a constant `t_Λ`;
 * the numbers are small (`ChainCentre.HasSmallNumbers`), if `a^v_0`, `C_dε` and `B₆C_dε` are. -/
 theorem exists_isFirstCentre_isSecondCentre {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n}
@@ -89,7 +91,7 @@ theorem exists_isFirstCentre_isSecondCentre {r : ℝ} (hr : G.IsLogRadius r) (L 
       K'.IsChainNumbers 𝔫.cubeTest.hr 𝔫.cubeTest.hG PN Kd Kc c c' → 15 * N ≤ Kd.Cd' →
       K'.IsStageSetting 𝔫.cubeTest.hr 𝔫.cubeTest.hG eMc c' 𝔫 P n →
       Kc.IsSmall C.L (C.L ^ 𝔫.cubeTest.eMc) K'.M₁ α₀ α₁ →
-      ∀ {cR CR : ℝ}, K'.IsLocalReferenceConstants 𝔫.cubeTest.hG eMc cR CR → K'.B₃ * ε₁ ≤ cR →
+      ∀ {cR CR : ℝ}, K'.IsLocalReferenceConstants 𝔫.cubeTest.hG eMc cR CR →
       ∀ {ε : ℝ}, A * ((K'.B₃ + Kd.B₆ * Kd.Cd * (1 + Kd.B₆)) * ε₁) ≤ ε → Kd.Cd' * ε ≤ K'.a₁v →
       ∀ {ν : FlowNumbers}, ν.a₀v = K'.a₀v → ν.a₁v = K'.a₁v → ν.radius ≤ Kd.Cd * ε →
       ν.bound = Kd.B₆ →
@@ -99,27 +101,33 @@ theorem exists_isFirstCentre_isSecondCentre {r : ℝ} (hr : G.IsLogRadius r) (L 
       ρ.IsNewBackgroundCentre 𝔫.toBoundaryParams hL hρ Kd ε
         ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v) W₀
         (ρ.boxesBackground 𝔫 R s P Vt) Vn (ℓ.bodyDomain X 1) (ℓ.bodyDomain X 2) 𝒵.chain →
+      SupportField.restrict (ℓ.chainNewSupport ρ.treated) 𝒵.chain.base ∈ regularFields
+        (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated) 𝔫.cubeTest.hG (K'.B₃ * ε₁) ∧
       ∀ f : ComponentFields C n P.toOperationParams G,
-      hρ.IsFirstCentre hL 𝔫 R s ν (ℓ.bodyCubes X 2) 𝒵.box
-        ⟨Data.averages 𝔫.cubeTest.hr 𝒵.chain.base, 𝒵.chain.base, Kd.Cd * ε, Kd.B₆⟩ (𝒵.chainAt f)
-          (CR * (K'.B₃ * ε₁)) ∧
-      (∀ {tΛ : ℝ}, (∃ w A', IsBoxFrame C.toScales G n ((1 + ν.βd) / 2) tΛ
+      (∀ {α' : ℝ}, 0 ≤ α' → α' ≤ cR →
+        SupportField.restrict (ℓ.chainNewSupport ρ.treated) 𝒵.chain.base ∈ regularFields
+          (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated) 𝔫.cubeTest.hG α' →
+        hρ.IsFirstCentre hL 𝔫 R s ν (ℓ.bodyCubes X 2) 𝒵.box
+          ⟨Data.averages 𝔫.cubeTest.hr 𝒵.chain.base, 𝒵.chain.base, Kd.Cd * ε, Kd.B₆⟩
+            (𝒵.chainAt f) (CR * α') ∧
+        ∀ {tΛ : ℝ}, (∃ w A', IsBoxFrame C.toScales G n ((1 + ν.βd) / 2) tΛ
           (ℓ.treatedBox P.toOperationParams X) 𝒵.chain.base.toConfig w A') →
         hρ.IsSecondCentre hL 𝔫 R s ν (ℓ.bodyCubes X 1) 𝒵.box
           ⟨Data.averages 𝔫.cubeTest.hr 𝒵.chain.base, 𝒵.chain.base, Kd.Cd * ε, Kd.B₆⟩
-            (𝒵.chainAt f) (CR * (K'.B₃ * ε₁)) tΛ) ∧
+            (𝒵.chainAt f) (CR * α') tΛ) ∧
       ∀ {aᵥ : ℝ}, K'.a₀v ≤ aᵥ → Kd.Cd * ε ≤ aᵥ → Kd.B₆ * (Kd.Cd * ε) ≤ aᵥ →
         (𝒵.chainAt f).HasSmallNumbers
           ⟨Data.averages 𝔫.cubeTest.hr 𝒵.chain.base, 𝒵.chain.base, Kd.Cd * ε, Kd.B₆⟩ ν.a₀v aᵥ := by
   obtain ⟨c, A, hc, hA, hlinks⟩ := ChainHyp.exists_isCentreFor_firstLink_secondLink (G := G) hr L
   refine ⟨c, max A (2 * (L : ℝ) ^ 2), hc, le_max_of_le_left hA, ?_⟩
   intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd Kc eMc ε₁ α₀ α₁ a c' R s B₃ ϑ εp εb α z Vt V W₀ v Θ H PN hN
-    hCd hO hsmall cR CR hR hεc ε hAε hε ν hν₀ hν₁ hνr hνb Vn hVn X hX 𝒵 hbox hchain f
+    hCd hO hsmall cR CR hR ε hAε hε ν hν₀ hν₁ hνr hνb Vn hVn X hX 𝒵 hbox hchain
   subst hCL hbox
-  have hZ := hchain.chainAt f
   obtain rfl : 𝔫.cubeTest.eMc = eMc := hO.minimiserSetting.eMc_eq
   have Hc := H.chainHyp hsmall hVn
   have hK := hO.minimiserSetting.isMinimalOrbit
+  refine ⟨Hc.restrict_mem_regularFields_of_eq_chainNewMember hK hchain.restrict_base, fun f ↦ ?_⟩
+  have hZ := hchain.chainAt f
   have h𝔱 := hO.usesMeanTransports
   have ha₀ : 𝔫.cubeTest.a₀v = K'.a₀v := Hc.isOfMinimiser.a₀v_eq
   have ha₁ : 𝔫.cubeTest.a₁v = K'.a₁v := Hc.isOfMinimiser.a₁v_eq
@@ -142,17 +150,17 @@ theorem exists_isFirstCentre_isSecondCentre {r : ℝ} (hr : G.IsLogRadius r) (L 
     (Hc.isOfMinimiser.a₁v_eq ▸ hN.B₃_mul_a₁v_le) hCd hD.isUnion₂ hD.isUnion₃ hD.toHasChainCollars
     (hρ.bodyDomain_subset_chainNewSupport hX le_rfl)
     ((mul_le_mul_of_nonneg_right (le_max_left _ _) hsum).trans hAε) hε hZ
-  refine ⟨Hc.isFirstCentre hK hN.hasSupportMovedMinimiser h𝔱
-    (Nat.ne_zero_of_lt (hρ X hX).oldOrder_lt) hR hεc hε₂ hε hν₀ hν₁ hνr hνb
+  refine ⟨fun hα hαc hreg ↦ ⟨Hc.isFirstCentre hK hN.hasSupportMovedMinimiser h𝔱
+    (Nat.ne_zero_of_lt (hρ X hX).oldOrder_lt) hR hε₂ hε hν₀ hν₁ hνr hνb
     (hρ.isConfigDomain_bodyCubes hX (by norm_num)).isConn
     (enlargeSites_bodyDomain.subset.trans (hρ.bodyDomain_subset_chainNewSupport hX le_rfl)) hZ
-    h₃.isRegularCentre fun X' hX' _ b hb ↦ ?_, fun {tΛ} hframe ↦
+    h₃.isRegularCentre (fun X' hX' _ b hb ↦ ?_) hα hαc hreg, fun {tΛ} hframe ↦
     Hc.isSecondCentre hK hN.hasSupportMovedMinimiser h𝔱 (hρ X hX).isActive.one_le_oldOrder
-      (hρ X hX).oldOrder_lt hR hεc hε₂ hε hν₀ hν₁ hνr hνb
+      (hρ X hX).oldOrder_lt hR hε₂ hε hν₀ hν₁ hνr hνb
       (hρ.isConfigDomain_bodyCubes hX (by norm_num))
       (enlargeSites_bodyDomain.subset.trans (hρ.bodyDomain_subset_chainNewSupport hX (by norm_num)))
       (hρ.bodyDomain_sdiff_chainNbhd_subset hX (by norm_num)) hZ h₂.isRegularCentre
-      (fun X' hX' _ b hb ↦ ?_) fun X' hX' h ↦ ?_, fun h₀ hr hB ↦ ?_⟩
+      (fun X' hX' _ b hb ↦ ?_) hα hαc hreg fun X' hX' h ↦ ?_⟩, fun h₀ hr hB ↦ ?_⟩
   · rw [hZ.boxField_eq]
     exact H.boxesBackground_eq_boxPairBackgroundAt hK hsmall hVn hZ.restrict_base hX' hb
   · rw [hZ.cutReference_eq]

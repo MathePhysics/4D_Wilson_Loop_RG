@@ -2,11 +2,14 @@ module
 
 public import CoreLean.WilsonLoop.Core.BodyCentres
 public import CoreLean.WilsonLoop.Core.ChainCentreNumbers
+public import CoreLean.WilsonLoop.Core.ChainNewLabelBackground
 public import CoreLean.WilsonLoop.Core.ChainOperationField
 public import CoreLean.WilsonLoop.Core.ChainRegularTerm
 public import CoreLean.WilsonLoop.Core.ChainSecondMaps
 public import CoreLean.WilsonLoop.Core.WilsonPartFields
+public import CoreLean.WilsonLoop.Core.WilsonTailAtBody
 public import CoreLean.WilsonLoop.Core.LocalReference
+public import CoreLean.WilsonLoop.Core.PairLayerAverages
 
 /-!
 # The new background is the reference field of the first two configurations
@@ -18,13 +21,23 @@ reference field, with centres for the minimisers (`Label.AreSmallOld.IsFirstCent
 proves these hypotheses there, for the domains `Y₂` and `Y₃` of the two configurations:
 
 * `U_n` is a reference field by `lem:reference-field`(i), where `lem:local-reference`(i) is a
-  hypothesis (`MinimiserConstants.IsLocalReferenceConstants`);
+  hypothesis (`MinimiserConstants.IsLocalReferenceConstants`), with the constant `C_Rα` for every
+  `α ≤ c_R` with `U_n ∈ 𝔘(α)`;
 * it is in the axial gauge of the new sequence, as a minimal configuration;
 * the centre of the reference field consists of the averages of `U_n` and of `U_n`, for both
   configurations, with the radius `C_dε` and the bound `B₆`;
 * the centres of the two links are regular with the same radius and bound, for every centre of the
   chain formed at the new background (`ChainHyp.exists_isCentreFor_firstLink_secondLink`);
 * the fields and the reference data of the boxes are those at `M^n(U_n)`.
+
+**The number `α`.**  One has `U_n ∈ 𝔘(B₃ε₁)`, where `ε₁` is a multiple of `a_⋆`
+(`ChainHyp.restrict_mem_regularFields_of_eq_chainNewMember`).  Where the plaquettes of `U_n` have
+the bound (E1) of `def:evaluation-pairs` with a radius `ρ`, one has `U_n ∈ 𝔘(2L²B₃ρ)`
+(`ChainHyp.restrict_mem_regularFields_of_plaqDev_le`), and this number tends to zero with `γ`; so
+also with the bounds of `eq:layer-plaquettes-all` in the layers
+(`ChainHyp.restrict_mem_regularFields_of_layerPlaquettesLE`).  The Core needs the second one at the
+pairs of `𝔈_n(Y; θρ)`, where the constant of the reference field is a summand of
+`eq:second-smallness`.
 
 The hypothesis (b) of `prop:second-configuration`, the gauges of the boxes (`IsBoxFrame`), is not
 proved here: in the Core it is `lem:box-gauge`.
@@ -33,6 +46,8 @@ proved here: in the Core it is `lem:box-gauge`.
 
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.fieldAverage_eq_newField`: `M^n(U_n) = V_n` in a
   treated component, for the averages of the gauge field.
+* `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.restrict_mem_regularFields_of_plaqDev_le`: `U_n` is
+  as regular as its plaquettes are small.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.isFirstCentre`: the hypotheses of
   `prop:first-configuration` on the reference field.
 * `CoreLean.WilsonLoop.Label.RChoice.ChainHyp.isSecondCentre`: those of `prop:second-configuration`,
@@ -137,6 +152,63 @@ theorem chainStep_eq_one (H : ρ.ChainHyp 𝔫.toBoundaryParams hL hρ K' Kd K �
   exact Subtype.ext ((eqOnBondsIn_toConfig_extend_restrict T U 1 _ hyT).trans
     (eqOnBondsIn_toConfig_extend_restrict _ U _ _ (bondsIn_mono hTW hyT)).symm)
 
+/-! ### The regularity from the plaquettes -/
+
+/-- **The new background is as regular as its plaquettes are small** (Core, `lem:two-minimisers`(i),
+`thm:minimiser`(i)): if `|U_n(∂p) - 1| ≤ α(a₀/a_i)²` for the plaquettes `p` in the domains `Ω_i` of
+the new sequence, `i ≤ n`, which is the condition (E1) of `def:evaluation-pairs`, and
+`2L²α ≤ a^v_1`, then `U_n ∈ 𝔘(2L²B₃α)` on `W⁺ ∪ 𝒵`.  For the averages of `U_n` are regular with
+`2L²α`, and `U_n` is the minimiser in the axial gauge for them. -/
+theorem restrict_mem_regularFields_of_plaqDev_le
+    (H : ρ.ChainHyp 𝔫.toBoundaryParams hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+    (hK : K'.IsMinimalOrbit 𝔫.toBoundaryParams.hr 𝔫.toBoundaryParams.hG) {U : GField G C.size}
+    (hU : restrict (ℓ.chainNewSupport ρ.treated) U =
+      ρ.chainNewMember 𝔫.toBoundaryParams hL hρ V Vn)
+    {α : ℝ} (hα : 0 ≤ α) (hαa : 2 * ((C.L : ℝ) ^ 2 * α) ≤ 𝔫.cubeTest.a₁v)
+    (hplaq : ∀ i ≤ n, ∀ p ∈ plaquettesIn (ℓ.chainNewSupport ρ.treated ∩ (hρ.chainNewSeq hL).Ω i),
+      (plaqDev U p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2) :
+    restrict (ℓ.chainNewSupport ρ.treated) U ∈ regularFields (hρ.chainNewSeq hL)
+      (ℓ.chainNewSupport ρ.treated) 𝔫.toBoundaryParams.hG (K'.B₃ * (2 * ((C.L : ℝ) ^ 2 * α))) := by
+  have HU := (H.isOfMinimiser.minimiserHyp_chainNewSeq hK hρ hL).toMinimiserUniquenessHyp
+  have hcollar := hρ.hasCollar_chainNewSupport hL
+  have hα₂ : 0 ≤ (C.L : ℝ) ^ 2 * α := by positivity
+  have hsmall : (C.L : ℝ) ^ 2 * α ≤ regAvgSmallConst G 𝔫.cubeTest.r C.L := by
+    have h₁ := K'.two_mul_B₃_mul_a₁v_le
+    have h₂ : 𝔫.cubeTest.a₀v ≤ regAvgSmallConst G 𝔫.cubeTest.r C.L := HU.a₀v_le
+    rw [show 𝔫.cubeTest.a₀v = K'.a₀v from H.isOfMinimiser.a₀v_eq] at h₂
+    rw [show 𝔫.cubeTest.a₁v = K'.a₁v from H.isOfMinimiser.a₁v_eq] at hαa
+    have h₃ := le_mul_of_one_le_left K'.a₁v_pos.le K'.one_le_B₃
+    linarith
+  have hreg := (hρ.chainNewSeq hL).isRegularData_averages_of_mem_Ω 𝔫.cubeTest.hr
+    HU.two_mul_L_le (fun _ ↦ subset_rfl) AreSmallOld.chainNewSeq_Ω_succ subset_rfl hcollar hα
+      hsmall hplaq
+  have hmin := HU.restrict_eq_axialMinimiser_averages hcollar HU hcollar subset_rfl
+    (fun _ ↦ subset_rfl) (H.isRegularData_new.mono H.ε₁_le_a₁v)
+    (hU.trans (by rw [RChoice.chainNewMember, HU.measurableAxialMinimiser_eq])) (hreg.mono hαa)
+  rw [hmin]
+  exact HU.axialMinimiser_mem_regularFields _ (by positivity) hαa hreg
+
+/-- **The new background is as regular as its plaquettes in the layers are small** (Core,
+`prop:history-regular`(ii), `lem:two-minimisers`(i), `thm:minimiser`(i)):
+`restrict_mem_regularFields_of_plaqDev_le` for the bounds `A_j(U_n) ≤ β_j ≤ α` of
+`eq:layer-plaquettes-all` in the layers of the new label.  Along the runs of the histories these are
+`ParameterConstants.TubeSetting.layerPlaquettesLE_of_chainNewMember_fresh`. -/
+theorem restrict_mem_regularFields_of_layerPlaquettesLE
+    (H : ρ.ChainHyp 𝔫.toBoundaryParams hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
+    (hK : K'.IsMinimalOrbit 𝔫.toBoundaryParams.hr 𝔫.toBoundaryParams.hG) {U : GField G C.size}
+    (hU : restrict (ℓ.chainNewSupport ρ.treated) U =
+      ρ.chainNewMember 𝔫.toBoundaryParams hL hρ V Vn)
+    {α : ℝ} (hα : 0 ≤ α) (hαa : 2 * ((C.L : ℝ) ^ 2 * α) ≤ 𝔫.cubeTest.a₁v) {β : ℕ → ℝ}
+    (hβ : ∀ j ≤ n, β j ≤ α)
+    (hplaq : (ℓ.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)).LayerPlaquettesLE U β) :
+    restrict (ℓ.chainNewSupport ρ.treated) U ∈ regularFields (hρ.chainNewSeq hL)
+      (ℓ.chainNewSupport ρ.treated) 𝔫.toBoundaryParams.hG (K'.B₃ * (2 * ((C.L : ℝ) ^ 2 * α))) := by
+  have hLR := C.lt_L_mul_R_of_le_L hL n
+  refine H.restrict_mem_regularFields_of_plaqDev_le hK hU hα hαa fun i _ p hp ↦
+    hplaq.plaqDev_le hα hβ ((mem_plaquettesIn.1 hp).2.trans (inter_subset_inter ?_ ?_))
+  · exact (hρ.supportPlus_rLabel hLR).ge
+  · exact (congrArg (fun D ↦ D.Ω i) (hρ.rLabel_toDomainSeq_eq_chainNewSeq hL ρ rfl hLR)).ge
+
 /-! ### The first configuration -/
 
 section First
@@ -150,14 +222,14 @@ local notation "𝔖₂" => AreSmallOld.secondSetting hρ (StageNumbers.toBounda
   (CubeGrid.unionSites (C.pi n ℓ.ord_le) Y₂)
 
 /-- **The hypotheses of `prop:first-configuration` on the reference field hold at the new
-background** (Core). -/
+background** (Core), with the constant `C_Rα` for `U_n ∈ 𝔘(α)`. -/
 theorem isFirstCentre
     (H : ρ.ChainHyp 𝔫.toBoundaryParams hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     (hK : K'.IsMinimalOrbit 𝔫.toBoundaryParams.hr 𝔫.toBoundaryParams.hG)
     (hS : HasSupportMovedMinimiser K' 𝔫.toBoundaryParams.hr 𝔫.toBoundaryParams.hG Kd)
     (h𝔱 : 𝔫.UsesMeanTransports) (hn : n ≠ 0)
     (hR : K'.IsLocalReferenceConstants 𝔫.toBoundaryParams.hG 𝔫.toBoundaryParams.eMc cR CR)
-    (hεc : K'.B₃ * ε₁ ≤ cR) (hε : 2 * ((C.L : ℝ) ^ 2 * (K'.B₃ * ε₁)) ≤ ε)
+    (hε : 2 * ((C.L : ℝ) ^ 2 * (K'.B₃ * ε₁)) ≤ ε)
     (hCd' : Kd.Cd' * ε ≤ 𝔫.cubeTest.a₁v)
     (hν₀ : ν.a₀v = 𝔫.cubeTest.a₀v) (hν₁ : ν.a₁v = 𝔫.cubeTest.a₁v) (hνr : ν.radius ≤ Kd.Cd * ε)
     (hνb : ν.bound = Kd.B₆) (hY₃ : Cubes.IsConn Y₃)
@@ -172,9 +244,12 @@ theorem isFirstCentre
           𝔫.cubeTest.a₁v (hρ.firstLink 𝔫.toBoundaryParams hL Z))
     (hbox : ∀ X ∈ ρ.treated, X ⊆ Y₃ → ∀ b ∈ ℓ.treatedBoxBonds P X,
       Z.boxField.toConfig b.1 b.2 = ℓ.boxPairBackgroundAt P X 𝔫 (R X) s (z X)
-        (fieldAverage C.toScales 𝔫.cubeTest.hr n ℓ.ord_le Z.base).toConfig b.1 b.2) :
+        (fieldAverage C.toScales 𝔫.cubeTest.hr n ℓ.ord_le Z.base).toConfig b.1 b.2)
+    {α : ℝ} (hα : 0 ≤ α) (hαc : α ≤ cR) (hreg : SupportField.restrict (ℓ.chainNewSupport ρ.treated)
+      Z.base ∈ regularFields (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated)
+        𝔫.toBoundaryParams.hG α) :
     hρ.IsFirstCentre hL 𝔫 R s ν Y₃ z
-      ⟨Data.averages 𝔫.cubeTest.hr Z.base, Z.base, Kd.Cd * ε, Kd.B₆⟩ Z (CR * (K'.B₃ * ε₁)) := by
+      ⟨Data.averages 𝔫.cubeTest.hr Z.base, Z.base, Kd.Cd * ε, Kd.B₆⟩ Z (CR * α) := by
   have hO := H.isOfMinimiser
   have hsub : (C.pi n ℓ.ord_le).unionSites Y₃ ⊆ ℓ.chainNewSupport ρ.treated :=
     ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _).trans hYW
@@ -196,8 +271,7 @@ theorem isFirstCentre
     isReferenceField := hR.isReferenceField_restrict rfl (𝔖 := 𝔖₃)
       𝔫.toBoundaryParams.eMc_le_eM le_rfl ℓ.ord_le (Nat.one_le_iff_ne_zero.2 hn)
       𝔫.toBoundaryParams.eMc_add_two_le href hsupp hYW (fun _ _ _ ↦ inter_subset_left)
-      (mul_nonneg K'.B₃_nonneg H.ε₁_pos.le) hεc
-      (H.restrict_mem_regularFields_of_eq_chainNewMember hK hZ.restrict_base)
+      hα hαc hreg
     chainStep_eq_one := by
       intro x hx m hm
       rw [← h𝔱.transport_eq]
@@ -216,14 +290,15 @@ theorem isFirstCentre
 /-! ### The second configuration -/
 
 /-- **The hypotheses of `prop:second-configuration` on the reference field hold at the new
-background** (Core), where the hypothesis (b) holds, the gauges of the boxes. -/
+background** (Core), where the hypothesis (b) holds, the gauges of the boxes; with the constant
+`C_Rα` for `U_n ∈ 𝔘(α)`. -/
 theorem isSecondCentre
     (H : ρ.ChainHyp 𝔫.toBoundaryParams hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn)
     (hK : K'.IsMinimalOrbit 𝔫.toBoundaryParams.hr 𝔫.toBoundaryParams.hG)
     (hS : HasSupportMovedMinimiser K' 𝔫.toBoundaryParams.hr 𝔫.toBoundaryParams.hG Kd)
     (h𝔱 : 𝔫.UsesMeanTransports) (h1 : 1 ≤ P.oldOrder n) (hn : P.oldOrder n < n)
     (hR : K'.IsLocalReferenceConstants 𝔫.toBoundaryParams.hG 𝔫.toBoundaryParams.eMc cR CR)
-    (hεc : K'.B₃ * ε₁ ≤ cR) (hε : 2 * ((C.L : ℝ) ^ 2 * (K'.B₃ * ε₁)) ≤ ε)
+    (hε : 2 * ((C.L : ℝ) ^ 2 * (K'.B₃ * ε₁)) ≤ ε)
     (hCd' : Kd.Cd' * ε ≤ 𝔫.cubeTest.a₁v)
     (hν₀ : ν.a₀v = 𝔫.cubeTest.a₀v) (hν₁ : ν.a₁v = 𝔫.cubeTest.a₁v) (hνr : ν.radius ≤ Kd.Cd * ε)
     (hνb : ν.bound = Kd.B₆) (hY₂ : ℓ.IsConfigDomain ρ.treated Y₂)
@@ -241,10 +316,13 @@ theorem isSecondCentre
     (hbox : ∀ X ∈ ρ.treated, X ⊆ Y₂ → ∀ b ∈ ℓ.treatedBoxBonds P X,
       Z.cutReference.toComplex n b.1 b.2 = ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X)
         (fieldAverage C.toScales 𝔫.cubeTest.hr n ℓ.ord_le Z.base).toConfig n b.1 b.2)
+    {α : ℝ} (hα : 0 ≤ α) (hαc : α ≤ cR) (hreg : SupportField.restrict (ℓ.chainNewSupport ρ.treated)
+      Z.base ∈ regularFields (hρ.chainNewSeq hL) (ℓ.chainNewSupport ρ.treated)
+        𝔫.toBoundaryParams.hG α)
     {tΛ : ℝ} (hframe : ∀ X ∈ ρ.treated, X ⊆ Y₂ → ∃ v A, IsBoxFrame C.toScales G n
       ((1 + ν.βd) / 2) tΛ (ℓ.treatedBox P.toOperationParams X) Z.base.toConfig v A) :
     hρ.IsSecondCentre hL 𝔫 R s ν Y₂ z
-      ⟨Data.averages 𝔫.cubeTest.hr Z.base, Z.base, Kd.Cd * ε, Kd.B₆⟩ Z (CR * (K'.B₃ * ε₁)) tΛ := by
+      ⟨Data.averages 𝔫.cubeTest.hr Z.base, Z.base, Kd.Cd * ε, Kd.B₆⟩ Z (CR * α) tΛ := by
   have hO := H.isOfMinimiser
   have hinter := AreSmallOld.inter_chainOuterRegion_inter_eq (P := P) hYp
   have hun := CubeGrid.isUnion_unionSites (g := C.pi n ℓ.ord_le) Y₂
@@ -278,8 +356,7 @@ theorem isSecondCentre
       𝔫.toBoundaryParams.eMc_le_eM le_rfl ℓ.ord_le (by omega)
       𝔫.toBoundaryParams.eMc_add_two_le (hO.M₁_eq ▸ href) hsupp hYW
       (fun i _ _ ↦ inter_subset_left.trans (chainOldΩ_subset_chainNewΩ i))
-      (mul_nonneg K'.B₃_nonneg H.ε₁_pos.le) hεc
-      (H.restrict_mem_regularFields_of_eq_chainNewMember hK hZ.restrict_base)
+      hα hαc hreg
     isReferenceCentre := by
       refine LocalisedSetting.isReferenceCentre_averages ?_ HY.containsLayerBlocks hνr hνb.symm
       rw [hν₀, hν₁]
