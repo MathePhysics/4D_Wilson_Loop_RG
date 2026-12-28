@@ -16,6 +16,8 @@ public import CoreLean.WilsonLoop.Core.TwoMinimisersNear
   `lem:wilson-tail`. It applies to two axial minimisers on different supports and sequences.
   `MinimiserConstants.exists_abs_action_sub_le_of_restrict_add` allows a small difference of the
   averages near the plaquettes.
+* `MinimiserConstants.exists_isTwoMinimisersSetting_of_restrict`: the part of it before the
+  comparison of the actions, the setting of `lem:two-minimisers`(ii) for the two restrictions.
 
 ## Implementation notes
 
@@ -139,19 +141,21 @@ theorem exists_isTwoMinimisersSetting_of_deviationOnLayersLe
     rw [hmax]
     exact mul_le_mul_of_nonneg_right (by linarith [Real.pi_le_four]) hδ
 
-/-- **The restriction, with a part of the difference near the plaquettes** (Core, proof of
-`lem:wilson-tail`): as `exists_abs_action_sub_le_of_restrict`, but at some bonds of the common
-sequence nothing is asked of the data; the averages of the two configurations differ there by at
-most `β`. These bonds may be near `Π`, and they add `2β` to `2 (4 C_s B₃ a_⋆ + b) e^{-½ δ₂ d}`. Only
-the bonds at which the averages differ by more than `β` have the distance `d`. -/
-theorem exists_abs_action_sub_le_of_restrict_add (hr : G.IsLogRadius r) (hG : G.LieInput) :
+/-- **The restriction to a common finer sequence** (Core, "The restriction" in the proof of
+`lem:wilson-tail`), with the constants of `cor:axial-straight`.  Let `U₁` and `U₂` be minimal in an
+axial gauge, on their supports, for data regular with `2 a_⋆`.  On a common finer sequence with the
+support `Z` let, at each bond of a layer in `Z`, their averages differ by at most `β`, or let the
+data of the two, straight continued as necessary, differ by at most `b`.  Then the restrictions to
+`Z` are in the setting of `lem:two-minimisers`(ii) for their averages, with `b₁ = 2β` and
+`b₂ = 2 (4 C_s B₃ a_⋆ + b)`.  The bonds of the second size are bonds in `Z` at which the averages
+differ by more than `β`.  Both restrictions lie in `𝔘_Z(2 B₃ a_⋆)`. -/
+theorem exists_isTwoMinimisersSetting_of_restrict (hr : G.IsLogRadius r) (hG : G.LieInput) :
     ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ {L : ℕ} {K : MinimiserConstants G r L}
       {eMc : ℕ} {Kd : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants},
-      K.IsMinimalOrbit hr hG → K.TwoMinimisersComparison hr hG eMc Kd Q → Cs ≤ Q.Cs →
+      K.IsMinimalOrbit hr hG → Cs ≤ Q.Cs →
       ∀ {aStar b β : ℝ}, 0 ≤ aStar → 2 * aStar ≤ K.a₁v → 2 * K.B₃ * aStar ≤ cs →
       K.IsOperationClass Kd eMc (2 * K.B₃ * aStar) → 0 ≤ b →
-      0 ≤ β → β ≤ r → β + b + 4 * Q.Cs * K.B₃ * aStar ≤ 4 * Q.Cs * K.B₃ * Q.aCirc →
-      4 * Q.Cs * K.B₃ * aStar + b ≤ r →
+      0 ≤ β → β ≤ r → 4 * Q.Cs * K.B₃ * aStar + b ≤ r →
       ∀ {S : Scales} {e e₁ e₂ : ℕ} {he : e ≤ S.mT} {he₁ : e₁ ≤ S.mT} {he₂ : e₂ ≤ S.mT}
       {R R₁ R₂ : ℕ} [NeZero R] [NeZero R₁] [NeZero R₂] {D : DomainSeq S e he R}
       {D₁ : DomainSeq S e₁ he₁ R₁} {D₂ : DomainSeq S e₂ he₂ R₂} {heM₁ : K.eM₁ ≤ S.mT + S.k}
@@ -171,25 +175,18 @@ theorem exists_abs_action_sub_le_of_restrict_add (hr : G.IsLogRadius r) (hG : G.
         bondDeviation (Data.averages hr U₂ i) (Data.averages hr U₁ i) c ≤ ENNReal.ofReal β ∨
         ∃ A₁ A₂, D₁.IsLayerReference hr V₁ hi c A₁ ∧ D₂.IsLayerReference hr V₂ hi c A₂ ∧
           bondDeviation A₂ A₁ c ≤ ENNReal.ofReal b) →
-      ∀ {Pl : Finset (Site S.size × Fin 4 × Fin 4)}, Pl ⊆ plaquettesIn Z.sites →
-      ∀ {w : Site S.size × Fin 4 × Fin 4 → ℝ} {w₀ : ℝ}, (∀ p ∈ Pl, 0 ≤ w p) →
-      (∀ p ∈ Pl, w p ≤ w₀) → ∀ {j : Site S.size → ℕ},
-      (∀ p ∈ Pl, ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2, j p.1 ≤ D.toDomSeq.sc z) → ∀ {d : ℝ},
-      (∀ p ∈ Pl, ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2, ∀ i (hi : i ≤ S.k), ∀ c ∈ D.layerBonds i hi,
-        c ∈ S.bondsWithin i hi Z.sites →
-        ¬ bondDeviation (Data.averages hr U₂ i) (Data.averages hr U₁ i) c ≤ ENNReal.ofReal β →
-        ∀ y ∈ bondEnds c,
-          d ≤ D.siteDist (SmallFieldBlocks.bc D.toDomSeq z) ((S.cells i hi).centre y)) →
-      |(plaquetteAction (fun p ↦ if p ∈ Pl then w p else 0) U₁.toConfig).re -
-          (plaquetteAction (fun p ↦ if p ∈ Pl then w p else 0) U₂.toConfig).re| ≤
-        6 * (10 * Q.Cc) * (2 * K.B₃ * aStar) * w₀ *
-          (∑ x ∈ Pl.image Prod.fst, (S.spacing 0 / S.spacing (j x)) ^ 4) *
-            (2 * β + 2 * (4 * Q.Cs * K.B₃ * aStar + b) * Real.exp (-(Q.δ₂ / 2 * d))) := by
+      ∃ B S₂, K.IsTwoMinimisersSetting hr hG eMc Kd Z (Data.averages hr U₁) (Data.averages hr U₂)
+          (restrict Z.sites U₁) (restrict Z.sites U₂) B S₂ (2 * β)
+          (2 * (4 * Q.Cs * K.B₃ * aStar + b)) ∧
+        (∀ i (hi : i ≤ S.k), ∀ c ∈ S₂ i, c ∈ S.bondsWithin i hi Z.sites ∧
+          ¬ bondDeviation (Data.averages hr U₂ i) (Data.averages hr U₁ i) c ≤ ENNReal.ofReal β) ∧
+        restrict Z.sites U₁ ∈ regularFields D Z.sites hG (2 * K.B₃ * aStar) ∧
+        restrict Z.sites U₂ ∈ regularFields D Z.sites hG (2 * K.B₃ * aStar) := by
   obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_bondDeviation_le_of_isLayerReference hr hG
   refine ⟨Cs, hCs, cs, hcs, ?_⟩
-  intro L K eMc Kd Q hK hcomp hCsQ aStar b β ha ha₁ hac hα hb hβ hrβ hroom hrb S e e₁ e₂ he he₁ he₂
+  intro L K eMc Kd Q hK hCsQ aStar b β ha ha₁ hac hα hb hβ hrβ hrb S e e₁ e₂ he he₁ he₂
     R R₁ R₂ _ _ _ D D₁ D₂ heM₁ Z W₁ W₂ hD heMc hR hD₁ hD₂ hΩ₁ hΩ₂ hZ₁ hZ₂ V₁ V₂ U₁ U₂
-    t₁ t₂ hV₁ hV₂ hU₁ hU₂ hax₁ hax₂ href Pl hPl w w₀ hw hw₀ j hj d hd
+    t₁ t₂ hV₁ hV₂ hU₁ hU₂ hax₁ hax₂ href
   have hcol := Z.hasCollar hD.two_le_R₂_mul
   have hblocks := Z.containsLayerBlocks hD.two_mul_L_le hD.two_le_R₂_mul
   -- Restrict criticality and the sharper regularity class separately.
@@ -236,6 +233,61 @@ theorem exists_abs_action_sub_le_of_restrict_add (hr : G.IsLogRadius r) (hG : G.
     positivity
   obtain ⟨B, S₂, hset, hS₂⟩ := exists_isTwoMinimisersSetting_of_deviationOnLayersLe
     Z hD heMc hR hc₁ hc₂ hreg hβ hrβ hδ hrb hdev
+  exact ⟨B, S₂, hset, hS₂, hu₁, hu₂⟩
+
+/-- **The restriction, with a part of the difference near the plaquettes** (Core, proof of
+`lem:wilson-tail`): as `exists_abs_action_sub_le_of_restrict`, but at some bonds of the common
+sequence nothing is asked of the data; the averages of the two configurations differ there by at
+most `β`. These bonds may be near `Π`, and they add `2β` to `2 (4 C_s B₃ a_⋆ + b) e^{-½ δ₂ d}`. Only
+the bonds at which the averages differ by more than `β` have the distance `d`. -/
+theorem exists_abs_action_sub_le_of_restrict_add (hr : G.IsLogRadius r) (hG : G.LieInput) :
+    ∃ Cs : ℝ, 1 ≤ Cs ∧ ∃ cs : ℝ, 0 < cs ∧ ∀ {L : ℕ} {K : MinimiserConstants G r L}
+      {eMc : ℕ} {Kd : BackgroundFieldNumbers} {Q : LocalisedBackgroundConstants},
+      K.IsMinimalOrbit hr hG → K.TwoMinimisersComparison hr hG eMc Kd Q → Cs ≤ Q.Cs →
+      ∀ {aStar b β : ℝ}, 0 ≤ aStar → 2 * aStar ≤ K.a₁v → 2 * K.B₃ * aStar ≤ cs →
+      K.IsOperationClass Kd eMc (2 * K.B₃ * aStar) → 0 ≤ b →
+      0 ≤ β → β ≤ r → β + b + 4 * Q.Cs * K.B₃ * aStar ≤ 4 * Q.Cs * K.B₃ * Q.aCirc →
+      4 * Q.Cs * K.B₃ * aStar + b ≤ r →
+      ∀ {S : Scales} {e e₁ e₂ : ℕ} {he : e ≤ S.mT} {he₁ : e₁ ≤ S.mT} {he₂ : e₂ ≤ S.mT}
+      {R R₁ R₂ : ℕ} [NeZero R] [NeZero R₁] [NeZero R₂] {D : DomainSeq S e he R}
+      {D₁ : DomainSeq S e₁ he₁ R₁} {D₂ : DomainSeq S e₂ he₂ R₂} {heM₁ : K.eM₁ ≤ S.mT + S.k}
+      (Z : D.Support K.eM₁ heM₁ K.R₂) (W₁ : D₁.Support K.eM₁ heM₁ K.R₂)
+      (W₂ : D₂.Support K.eM₁ heM₁ K.R₂), K.Fits D → eMc ≤ e → 27 ≤ R →
+      K.Fits D₁ → K.Fits D₂ → (∀ i, D.Ω i ⊆ D₁.Ω i) → (∀ i, D.Ω i ⊆ D₂.Ω i) →
+      Z.sites ⊆ W₁.sites → Z.sites ⊆ W₂.sites →
+      ∀ {V₁ V₂ : Data G S} {U₁ U₂ : GField G S.size} {t₁ t₂ : RetainedGauge.TransportRule},
+      IsRegularData hr D₁ W₁.sites V₁ (2 * aStar) → IsRegularData hr D₂ W₂.sites V₂ (2 * aStar) →
+      IsMinimal hr D₁ W₁.sites hG K.a₀v V₁ (restrict W₁.sites U₁) →
+      IsMinimal hr D₂ W₂.sites hG K.a₀v V₂ (restrict W₂.sites U₂) →
+      D₁.IsAxialGaugeOn W₁.sites (TransportRule.ofRetained S hr hG t₁) hr V₁
+        (restrict W₁.sites U₁) →
+      D₂.IsAxialGaugeOn W₂.sites (TransportRule.ofRetained S hr hG t₂) hr V₂
+        (restrict W₂.sites U₂) →
+      (∀ i (hi : i ≤ S.k), ∀ c ∈ D.layerBonds i hi, c ∈ S.bondsWithin i hi Z.sites →
+        bondDeviation (Data.averages hr U₂ i) (Data.averages hr U₁ i) c ≤ ENNReal.ofReal β ∨
+        ∃ A₁ A₂, D₁.IsLayerReference hr V₁ hi c A₁ ∧ D₂.IsLayerReference hr V₂ hi c A₂ ∧
+          bondDeviation A₂ A₁ c ≤ ENNReal.ofReal b) →
+      ∀ {Pl : Finset (Site S.size × Fin 4 × Fin 4)}, Pl ⊆ plaquettesIn Z.sites →
+      ∀ {w : Site S.size × Fin 4 × Fin 4 → ℝ} {w₀ : ℝ}, (∀ p ∈ Pl, 0 ≤ w p) →
+      (∀ p ∈ Pl, w p ≤ w₀) → ∀ {j : Site S.size → ℕ},
+      (∀ p ∈ Pl, ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2, j p.1 ≤ D.toDomSeq.sc z) → ∀ {d : ℝ},
+      (∀ p ∈ Pl, ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2, ∀ i (hi : i ≤ S.k), ∀ c ∈ D.layerBonds i hi,
+        c ∈ S.bondsWithin i hi Z.sites →
+        ¬ bondDeviation (Data.averages hr U₂ i) (Data.averages hr U₁ i) c ≤ ENNReal.ofReal β →
+        ∀ y ∈ bondEnds c,
+          d ≤ D.siteDist (SmallFieldBlocks.bc D.toDomSeq z) ((S.cells i hi).centre y)) →
+      |(plaquetteAction (fun p ↦ if p ∈ Pl then w p else 0) U₁.toConfig).re -
+          (plaquetteAction (fun p ↦ if p ∈ Pl then w p else 0) U₂.toConfig).re| ≤
+        6 * (10 * Q.Cc) * (2 * K.B₃ * aStar) * w₀ *
+          (∑ x ∈ Pl.image Prod.fst, (S.spacing 0 / S.spacing (j x)) ^ 4) *
+            (2 * β + 2 * (4 * Q.Cs * K.B₃ * aStar + b) * Real.exp (-(Q.δ₂ / 2 * d))) := by
+  obtain ⟨Cs, hCs, cs, hcs, H⟩ := exists_isTwoMinimisersSetting_of_restrict hr hG
+  refine ⟨Cs, hCs, cs, hcs, ?_⟩
+  intro L K eMc Kd Q hK hcomp hCsQ aStar b β ha ha₁ hac hα hb hβ hrβ hroom hrb S e e₁ e₂ he he₁ he₂
+    R R₁ R₂ _ _ _ D D₁ D₂ heM₁ Z W₁ W₂ hD heMc hR hD₁ hD₂ hΩ₁ hΩ₂ hZ₁ hZ₂ V₁ V₂ U₁ U₂
+    t₁ t₂ hV₁ hV₂ hU₁ hU₂ hax₁ hax₂ href Pl hPl w w₀ hw hw₀ j hj d hd
+  obtain ⟨B, S₂, hset, hS₂, hu₁, hu₂⟩ := H hK hCsQ ha ha₁ hac hα hb hβ hrβ hrb Z W₁ W₂ hD heMc hR
+    hD₁ hD₂ hΩ₁ hΩ₂ hZ₁ hZ₂ hV₁ hV₂ hU₁ hU₂ hax₁ hax₂ href
   have h := hcomp.abs_action_sub_le_add hset (by linarith) hα hu₁ hu₂ hPl hw hw₀ hj
     (d := d) (fun p hp z hz i hi c hc hS ↦
       hd p hp z hz i hi c hc (hS₂ i hi c hS).1 (hS₂ i hi c hS).2) U₁ U₂
