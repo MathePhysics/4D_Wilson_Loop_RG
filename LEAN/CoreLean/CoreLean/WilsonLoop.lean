@@ -360,6 +360,7 @@ public import CoreLean.WilsonLoop.Core.BoxSlice
 public import CoreLean.WilsonLoop.Core.BoxStageInvariance
 public import CoreLean.WilsonLoop.Core.BoxStencilSymbol
 public import CoreLean.WilsonLoop.Core.BoxStencilTwist
+public import CoreLean.WilsonLoop.Core.BoxSurfaceForm
 public import CoreLean.WilsonLoop.Core.BoxSymbolBounds
 public import CoreLean.WilsonLoop.Core.BoxTests
 public import CoreLean.WilsonLoop.Core.BoxTreeGauge
