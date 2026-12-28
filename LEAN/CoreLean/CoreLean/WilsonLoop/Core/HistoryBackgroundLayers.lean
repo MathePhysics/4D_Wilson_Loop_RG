@@ -75,6 +75,28 @@ variable [NeZero N] [CompactSpace G.carrier] {H : HistoryTests C G} {r : ℝ} {L
   (hS : H.MinimiserSetting K hr hG eMc)
 include hS
 
+/-- At positive order the background of regular data belongs to the constraint set
+with bound `B₃ ε` (Core, `thm:minimiser`(i), `def:density`(i)). -/
+theorem background_mem_constraintSet {m : ℕ} (hm : m ≠ 0) (ℓ : Label C m)
+    {V : Data G C.toScales} {ε : ℝ} (hε₀ : 0 ≤ ε) (hε : ε ≤ H.cubeTest.a₁v)
+    (hV : IsRegularData H.cubeTest.hr ℓ.toDomainSeq ℓ.supportPlus V ε) :
+    ℓ.background H.cubeTest H.𝔱 V ∈
+      constraintSet H.cubeTest.hr ℓ.toDomainSeq ℓ.supportPlus H.cubeTest.hG (K.B₃ * ε) V := by
+  have hM := (hS.minimiserHyp_supportPlus ℓ).toMinimiserUniquenessHyp
+  rw [Label.background_of_ord_ne_zero _ _ hm, hM.measurableAxialMinimiser_eq]
+  exact hM.axialMinimiser_mem_constraintSet H.𝔱 hε₀ hε hV
+
+/-- The background of regular data is in the axial gauge (Core, `def:axial-gauge`,
+`thm:minimiser`(i)). -/
+theorem isAxialGaugeOn_background {m : ℕ} (hm : m ≠ 0) (ℓ : Label C m)
+    {V : Data G C.toScales} {ε : ℝ} (hε : ε ≤ H.cubeTest.a₁v)
+    (hV : IsRegularData H.cubeTest.hr ℓ.toDomainSeq ℓ.supportPlus V ε) :
+    ℓ.toDomainSeq.IsAxialGaugeOn ℓ.supportPlus H.𝔱 H.cubeTest.hr V
+      (ℓ.background H.cubeTest H.𝔱 V) := by
+  have hM := (hS.minimiserHyp_supportPlus ℓ).toMinimiserUniquenessHyp
+  rw [Label.background_of_ord_ne_zero _ _ hm, hM.measurableAxialMinimiser_eq]
+  exact hM.isAxialGaugeOn_axialMinimiser H.𝔱 (hV.mono hε)
+
 /-- **The background of a label at regular data lies in `𝔘_{W⁺}(B₃ ε)` and has the data** (Core,
 `thm:minimiser`(i), `def:density`(i)), in the setting of `thm:minimiser`: at the orders `m ≥ 1`,
 for data regular on `W⁺` with a constant `ε ≤ a^v_1` (`ε` replaced by `0` if negative).  `W⁺` is a
@@ -86,12 +108,8 @@ theorem background_mem_regularFields {m : ℕ} (hm : m ≠ 0) (ℓ : Label C m)
     ℓ.background H.cubeTest H.𝔱 V ∈
       regularFields ℓ.toDomainSeq ℓ.supportPlus H.cubeTest.hG (K.B₃ * max ε 0) ∩
         fieldsWithData H.cubeTest.hr ℓ.toDomainSeq ℓ.supportPlus V := by
-  obtain ⟨W, hW⟩ := hS.exists_support_toDomainSeq_eq_supportPlus ℓ
-  have hM := (hS.minimiserHyp_supportPlus ℓ).toMinimiserUniquenessHyp
-  have hmem := hS.axialMinimiser_mem ℓ.toDomainSeq W H.𝔱 hε (hW ▸ hV)
-  rw [hW] at hmem
-  rw [Label.background_of_ord_ne_zero _ _ hm, hM.measurableAxialMinimiser_eq]
-  exact hmem
+  exact hS.background_mem_constraintSet hm ℓ (le_max_right ε 0)
+    (max_le hε (hS.minimiserHyp_supportPlus ℓ).a₁v_nonneg) (hV.mono (le_max_left _ _))
 
 /-- **The background of a label at regular data has `A_j ≤ B₃ ε` in every layer** (Core,
 `thm:minimiser`(i); the proof of `prop:history-regular`(ii), "an operation of an order `n`: the
@@ -102,8 +120,7 @@ theorem layerPlaquettesLE_backgroundField {m : ℕ} (hm : m ≠ 0) (ℓ : Label 
     {V : Data G C.toScales} {ε : ℝ} (hε₀ : 0 ≤ ε) (hε : ε ≤ H.cubeTest.a₁v)
     (hV : IsRegularData H.cubeTest.hr ℓ.toDomainSeq ℓ.supportPlus V ε) :
     ℓ.LayerPlaquettesLE (ℓ.backgroundField H.cubeTest H.𝔱 V) fun _ ↦ K.B₃ * ε := by
-  have h := (hS.background_mem_regularFields hm ℓ hε hV).1
-  rw [max_eq_left hε₀] at h
+  have h := (hS.background_mem_constraintSet hm ℓ hε₀ hε hV).1
   exact Label.layerPlaquettesLE_extend_of_mem_regularFields (mul_nonneg K.B₃_nonneg hε₀) h _
 
 end HistoryTests.MinimiserSetting
