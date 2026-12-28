@@ -3,6 +3,8 @@ module
 public import CoreLean.RelativeAverageOrder
 public import CoreLean.WilsonLoop.Core.ProductForm
 public import CoreLean.WilsonLoop.Core.ReferenceFieldLemmas
+public import CoreLean.WilsonLoop.Core.TrivialCoordinates
+public import CoreLean.WilsonLoop.Lattice.GaugeTransformMem
 
 /-!
 # The plaquettes of a configuration over a base
@@ -18,6 +20,8 @@ of the product, so that they are small by `cor:moved-plaquette`.
 * `CoreLean.WilsonLoop.hs_plaq_expMul_sub_one_le`: a plaquette of a move of a gauge field, from the
   norm `N(A; x)` at its base point.
 * `CoreLean.WilsonLoop.IsBaseRep.hs_plaq_expMul_sub_one_le`: a plaquette of `e^{ia₀𝔶}W₀`.
+* `CoreLean.WilsonLoop.IsBaseRep.exists_gField_of_eq_gauge`: a configuration `(e^{ia₀𝔶}W₀)^k` with
+  real `W₀`, `𝔶` and `k` is a gauge field with small plaquettes.
 
 ## References
 
@@ -121,5 +125,43 @@ theorem IsBaseRep.hs_plaq_expMul_sub_one_le {βd τ t m : ℝ} {U W : Config N S
   rw [hprod]
   exact (WilsonLoop.hs_plaq_expMul_sub_one_le hU hi ht htN (by linarith) hp hz).trans
     (mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _))
+
+/-- **A configuration over a real base is a gauge field with small plaquettes** (Core,
+`eq:first-configuration`, `eq:second-configuration`, `cor:moved-plaquette`): let the reference field
+`U` be regular with the constant `t`, let `W₀ = e^{ia₀𝐒₀}U` with `N(𝐒₀) ≤ τ₀` and the transformation
+`k` have values in `G`, let `𝔶` have values in `𝔤` and `N(𝔶; x) ≤ m`, and let `c = (e^{ia₀𝔶}W₀)^k`
+on the bonds of the support.  Then `c` is there a gauge field `F` with
+`|F(∂p) - 1| ≤ (t + 20(τ₀ + m))(a₀/a_i)²` in the domains `i` of the given sequence. -/
+theorem IsBaseRep.exists_gField_of_eq_gauge {βd t τ₀ m : ℝ} {U : SupportField G 𝔖.X}
+    {W c : Config N S.size} {A y : Form1 N S.size} {k : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hB : IsBaseRep 𝔖 hG βd τ₀ (U.extend 1).toConfig A W) (hU : IsReferenceField 𝔖 hG t U)
+    (hm : ∀ x ∈ 𝔖.Y, unitNorm (U.extend 1).toConfig y (𝔖.D.spacingAt x) x ≤ m)
+    (ht : 0 ≤ t) (htN : √N * t ≤ 1 / 512) (hτm : τ₀ + m ≤ 1 / 1024)
+    (hW : ∀ b ∈ bondsIn 𝔖.X, W b.1 b.2 ∈ G.carrier) (hy : ∀ b ∈ bondsIn 𝔖.X, y b.1 b.2 ∈ G.lie)
+    (hk : ∀ x ∈ 𝔖.Y, k x ∈ G.carrier)
+    (hc : EqOnBondsIn 𝔖.Y c ((expMul (S.spacing 0 : ℂ) y W).gauge k)) :
+    ∃ F : GField G S.size, EqOnBondsIn 𝔖.Y c F.toConfig ∧
+      ∀ i ≤ S.k, ∀ p ∈ plaquettesIn (𝔖.Y ∩ 𝔖.D.Ω i),
+        (plaqDev F p : ℝ) ≤ (t + 20 * (τ₀ + m)) * (S.spacing 0 / S.spacing i) ^ 2 := by
+  classical
+  have hYX := 𝔖.Y_subset_X
+  have hval (b) (hb : b ∈ bondsIn 𝔖.Y) :
+      ((expMul (S.spacing 0 : ℂ) y W).gauge k) b.1 b.2 ∈ G.carrier := by
+    obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
+    have hb' := bondsIn_mono hYX hb
+    exact Config.gauge_apply_mem (hk _ h₁) (expMul_apply_mem_carrier _ (hy b hb') (hW b hb'))
+      (hk _ h₂)
+  have hEq : EqOnBondsIn 𝔖.Y ((expMul (S.spacing 0 : ℂ) y W).gauge k) (GField.toConfig fun μ x ↦
+      if hb : (μ, x) ∈ bondsIn 𝔖.Y then ⟨_, hval _ hb⟩ else 1) := fun b hb ↦ by
+    simp [GField.toConfig, hb]
+  refine ⟨_, hc.trans hEq, ?_⟩
+  rintro i hi ⟨x, μ, ν⟩ hp
+  have hp' := (mem_plaquettesIn.1 hp).2
+  have hxY : x ∈ 𝔖.Y := (mem_inter.1 (hp' (mem_plaqCorners_self x μ ν))).1
+  rw [coe_plaqDev, ← plaq_congr_of_bondsIn hEq (hp'.trans inter_subset_left),
+    hs_plaq_gauge_sub_one (hk x hxY)]
+  exact hB.hs_plaq_expMul_sub_one_le (GField.isGField_toConfig _) ht htN hτm hp'
+    (hU.mem_regularFields.1 i hi _ (plaquettesIn_mono (inter_subset_inter hYX subset_rfl) hp))
+      (hm x hxY)
 
 end CoreLean.WilsonLoop

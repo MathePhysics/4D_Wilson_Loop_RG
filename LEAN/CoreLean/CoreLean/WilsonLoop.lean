@@ -1584,6 +1584,7 @@ public import CoreLean.WilsonLoop.Core.MomentumShift
 public import CoreLean.WilsonLoop.Core.MomentumSigma
 public import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 public import CoreLean.WilsonLoop.Core.MoveExcess
+public import CoreLean.WilsonLoop.Core.MoveGaugeBlock
 public import CoreLean.WilsonLoop.Core.MoveGaugeBound
 public import CoreLean.WilsonLoop.Core.MoveGaugeUnique
 public import CoreLean.WilsonLoop.Core.MoveOfBase

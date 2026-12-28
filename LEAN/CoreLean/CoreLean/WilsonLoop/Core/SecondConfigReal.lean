@@ -4,23 +4,27 @@ public import CoreLean.WilsonLoop.Core.BasePlaquettes
 public import CoreLean.WilsonLoop.Core.ChainSecondConfig
 
 /-!
-# The second configuration at real data
+# The first and the second configuration at real data
 
-At real data the field `𝔶₂` and the transformation `k₂` of `prop:second-configuration` of the Core
-(`Continuum Limit Drafts/BALABAN_CORE.tex`) have values in `𝔤` and in `G`, so that the second
-configuration `c₂ = (e^{ia₀𝔶₂}W₀)^{k₂}` is a gauge field on `Y₂ ∖ 𝒲₂`.  Its plaquettes are small:
-those of the reference field are, and the two moves are small in the units of the old sequence.
+At real data the fields `𝔶₃`, `𝔶₂` and the transformations `k₃`, `k₂` of `prop:first-configuration`
+and `prop:second-configuration` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) have values
+in `𝔤` and in `G`, so that the configurations `c₃ = (e^{ia₀𝔶₃}W₀)^{k₃}` and
+`c₂ = (e^{ia₀𝔶₂}W₀)^{k₂}` are gauge fields on `Y₃` and on `Y₂ ∖ 𝒲₂`.  Their plaquettes are small:
+those of the reference field are, and the two moves are small in the units of the given sequences
+(`IsBaseRep.exists_gField_of_eq_gauge`).
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Label.AreSmallOld.IsSecondConfig.unitNorm_le_mul`: `N(𝔶₂; x) ≤ K M ς`.
-* `CoreLean.WilsonLoop.Label.AreSmallOld.IsSecondConfig.exists_gField`: the second configuration as
-  a gauge field with small plaquettes.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.IsFirstConfig.unitNorm_le_mul`,
+  `IsSecondConfig.unitNorm_le_mul`: `N(𝔶₃; x) ≤ K ς` and `N(𝔶₂; x) ≤ K M ς`.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.IsFirstConfig.exists_gField`,
+  `IsSecondConfig.exists_gField`: the configurations as gauge fields with small plaquettes.
 
 ## References
 
-* Core, `prop:second-configuration`, `eq:second-configuration`, `eq:second-smallness`,
-  `cor:moved-plaquette`, the proof of `lem:component-hypotheses`(ii).
+* Core, `prop:first-configuration`, `eq:first-configuration`, `prop:second-configuration`,
+  `eq:second-configuration`, `eq:second-smallness`, `cor:moved-plaquette`, the proof of
+  `lem:component-hypotheses`(ii).
 -/
 
 @[expose] public section
@@ -71,6 +75,58 @@ local notation "𝔖₃" =>
 /-- The restriction of the reference field to `Y^∼`. -/
 local notation "U₃" => SupportField.restrict (LocalisedSetting.X 𝔖₃) (ChainCentre.base Z)
 
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- `𝔪₃(x) ≤ 2C_fl (2 + C_l) ς` (Core, `eq:first-configuration` with `eq:second-smallness`), if the
+suprema of `𝔄` and `𝐇₃` and the bound `e` of the function `E°` of the first link are at most `ς`. -/
+theorem firstBound_le_mul {ς : ℝ} {H : Form1 N C.size} (hδ : 0 ≤ ν.rate) (hCfl : 0 ≤ Cfl)
+    (hCl : 0 ≤ Cl) (he : 0 ≤ e) (heς : e ≤ ς) (h₃ : h𝒳.IsSourceBound hL 𝔫 ν Y Z 𝔄 H ς)
+    {x : Site C.size} (hx : x ∈ (𝔖₃).Y) :
+    h𝒳.firstBound hL 𝔫 ν Y Z Cfl Cl e 𝔄 H x ≤ 2 * Cfl * (2 + Cl) * ς := by
+  have h₁ := h₃ x hx
+  have h₀ := LocalisedSetting.weightedUnitNorm_nonneg (𝔖 := 𝔖₃) (δ := ν.rate)
+    (U := ((U₃).extend 1).toConfig) (c := 𝔄) (x := x)
+  have h₀' := LocalisedSetting.unitNormOn_nonneg (𝔖 := 𝔖₃)
+    (T := (𝔖₃).boundarySites n (𝔖₃).Y) (δ := ν.rate) (U := ((U₃).extend 1).toConfig)
+    (c := H) (x := x)
+  have hdec : e * (𝔖₃).bondDecay ν.rate ℓ.ord_le (C.bondsMeeting n ℓ.ord_le
+      (ℓ.treatedBoxRegion P.toOperationParams 𝒳 ∩ (𝔖₃).Y)) x ≤ ς :=
+    (mul_le_of_le_one_right he (LocalisedSetting.bondDecay_le_one hδ)).trans heς
+  have hH := mul_le_mul_of_nonneg_left ((le_add_of_nonneg_left h₀).trans h₁) hCl
+  unfold firstBound
+  rw [mul_assoc (2 * Cfl)]
+  exact mul_le_mul_of_nonneg_left (by linarith [(le_add_of_nonneg_right h₀').trans h₁])
+    (by positivity)
+
+/-- **The field `𝔶₃` is small** (Core, `eq:first-configuration` with `eq:second-smallness`):
+`N(𝔶₃; x) ≤ 2C_fl (2 + C_l) ς`, if the suprema of `𝔄` and `𝐇₃` and the bound `e` of the function
+`E°` are at most `ς`. -/
+theorem IsFirstConfig.unitNorm_le_mul {B : FlowBase N C.toScales} {k : Site C.size → GLN}
+    (h : h𝒳.IsFirstConfig hL 𝔫 ν Y Z Wp Cfl Cl e B 𝔄 A y k) {ς : ℝ} (hδ : 0 ≤ ν.rate)
+    (hCfl : 0 ≤ Cfl) (hCl : 0 ≤ Cl) (he : 0 ≤ e) (heς : e ≤ ς)
+    (h₃ : h𝒳.IsSourceBound hL 𝔫 ν Y Z 𝔄 A.form₃ ς) {x : Site C.size} (hx : x ∈ (𝔖₃).Y) :
+    unitNorm ((U₃).extend 1).toConfig y ((𝔖₃).D.spacingAt x) x ≤ 2 * Cfl * (2 + Cl) * ς :=
+  (h.unitNorm_le x hx).trans (firstBound_le_mul hδ hCfl hCl he heς h₃ hx)
+
+/-- **The first configuration at real data is a gauge field with small plaquettes** (Core,
+`prop:first-configuration`, `cor:moved-plaquette`): let the reference field be regular with the
+constant `t`, let the base `W₀ = e^{ia₀𝐒₀}U` with `N(𝐒₀) ≤ τ₀` and the transformation `k₃` have
+values in `G` and `𝔶₃` in `𝔤`, and let `N(𝔶₃; x) ≤ m`.  Then on `Y₃` the first configuration is a
+gauge field `F` with `|F(∂p) - 1| ≤ (t + 20(τ₀ + m))(a₀/a_i)²` in the domains `i` of the new
+sequence. -/
+theorem IsFirstConfig.exists_gField {B : FlowBase N C.toScales} {k : Site C.size → GLN}
+    (h : h𝒳.IsFirstConfig hL 𝔫 ν Y Z Wp Cfl Cl e B 𝔄 A y k) {βd t τ₀ m : ℝ}
+    (hU : IsReferenceField 𝔖₃ 𝔫.cubeTest.hG t U₃)
+    (hB : IsBaseRep 𝔖₃ 𝔫.cubeTest.hG βd τ₀ ((U₃).extend 1).toConfig B.form B.config)
+    (hm : ∀ x ∈ (𝔖₃).Y, unitNorm ((U₃).extend 1).toConfig y ((𝔖₃).D.spacingAt x) x ≤ m)
+    (ht : 0 ≤ t) (htN : √N * t ≤ 1 / 512) (hτm : τ₀ + m ≤ 1 / 1024)
+    (hW : ∀ b ∈ bondsIn (𝔖₃).X, B.config b.1 b.2 ∈ G.carrier)
+    (hy : ∀ b ∈ bondsIn (𝔖₃).X, y b.1 b.2 ∈ G.lie) (hk : ∀ x ∈ (𝔖₃).Y, k x ∈ G.carrier) :
+    ∃ F : GField G C.size, EqOnBondsIn (𝔖₃).Y (h𝒳.firstConfig 𝔫.toBoundaryParams hL Wp
+        ((C.pi n ℓ.ord_le).unionSites Y) Z A) F.toConfig ∧
+      ∀ i ≤ C.k, ∀ p ∈ plaquettesIn ((𝔖₃).Y ∩ (h𝒳.chainNewSeq hL).Ω i),
+        (plaqDev F p : ℝ) ≤ (t + 20 * (τ₀ + m)) * (C.spacing 0 / C.spacing i) ^ 2 :=
+  hB.exists_gField_of_eq_gauge hU hm ht htN hτm hW hy hk h.eq_gauge
+
 /-- **The field `𝔶₂` is small** (Core, `eq:second-configuration` with `eq:second-smallness`):
 `N(𝔶₂; x) ≤ 2C_fl (2C_fl (2 + C_l) + 2K + C_l) M ς`, for the constant `K` (`C₂₈`) of the bounds
 (i), (ii) of `prop:second-configuration`, if the suprema of `𝔄`, `𝐇₃` and `𝐇'₂` and the bound `e` of
@@ -95,21 +151,7 @@ theorem IsSecondConfig.unitNorm_le_mul {k : Site C.size → GLN}
   have hKς : 0 ≤ K * (C.M * ς) := by positivity
   -- the bound of the first configuration
   have hx₃ : x ∈ (𝔖₃).Y := hY (mem_sdiff.1 hx).1
-  have k₁ : h𝒳.firstBound hL 𝔫 ν Y Z Cfl Cl e 𝔄 A.form₃ x ≤ 2 * Cfl * (2 + Cl) * ς := by
-    have h₁ := h₃ x hx₃
-    have h₀ := LocalisedSetting.weightedUnitNorm_nonneg (𝔖 := 𝔖₃) (δ := ν.rate)
-      (U := ((U₃).extend 1).toConfig) (c := 𝔄) (x := x)
-    have h₀' := LocalisedSetting.unitNormOn_nonneg (𝔖 := 𝔖₃)
-      (T := (𝔖₃).boundarySites n (𝔖₃).Y) (δ := ν.rate) (U := ((U₃).extend 1).toConfig)
-      (c := A.form₃) (x := x)
-    have hdec : e * (𝔖₃).bondDecay ν.rate ℓ.ord_le (C.bondsMeeting n ℓ.ord_le
-        (ℓ.treatedBoxRegion P.toOperationParams 𝒳 ∩ (𝔖₃).Y)) x ≤ ς :=
-      (mul_le_of_le_one_right he (LocalisedSetting.bondDecay_le_one hδ)).trans heς
-    have hH := mul_le_mul_of_nonneg_left ((le_add_of_nonneg_left h₀).trans h₁) hCl
-    unfold firstBound
-    rw [mul_assoc (2 * Cfl)]
-    exact mul_le_mul_of_nonneg_left (by linarith [(le_add_of_nonneg_right h₀').trans h₁])
-      (by positivity)
+  have k₁ := firstBound_le_mul (hL := hL) (𝔫 := 𝔫) (Cfl := Cfl) hδ hCfl hCl he heς h₃ hx₃
   -- the sources of the second link
   have k₂ : (𝔖₂).weightedUnitNorm ν.rate ((U₂).extend 1).toConfig J.inner x ≤ K * (C.M * ς) :=
     LocalisedSetting.weightedUnitNorm_le_of_unitNorm_le hδ hKς (fun z hz ↦
@@ -151,31 +193,9 @@ theorem IsSecondConfig.exists_gField {k : Site C.size → GLN}
         ((C.pi n ℓ.ord_le).unionSites Y₂) ((C.pi n ℓ.ord_le).unionSites Y) Z A) F.toConfig ∧
       ∀ i ≤ C.k, ∀ p ∈ plaquettesIn ((𝔖₂).Y ∩ outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].Ω i),
         (plaqDev F p : ℝ) ≤ (t + 20 * (τ₀ + m)) * (C.spacing 0 / C.spacing i) ^ 2 := by
-  classical
-  have hYX := (𝔖₂).Y_subset_X
-  have hval (b) (hb : b ∈ bondsIn (𝔖₂).Y) :
-      ((expMul (C.spacing 0 : ℂ) y J.config).gauge k) b.1 b.2 ∈ G.carrier := by
-    obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
-    have hb' := bondsIn_mono hYX hb
-    exact Config.gauge_apply_mem (hk _ h₁) (expMul_apply_mem_carrier _ (hy b hb') (hW b hb'))
-      (hk _ h₂)
-  refine ⟨fun μ x ↦ if hb : (μ, x) ∈ bondsIn (𝔖₂).Y then ⟨_, hval _ hb⟩ else 1, ?_, ?_⟩
-  · refine h.eq_gauge.trans fun b hb ↦ ?_
-    simp [GField.toConfig, hb]
-  rintro i hi ⟨x, μ, ν⟩ hp
-  have hc := (mem_plaquettesIn.1 hp).2
-  have hxY : x ∈ (𝔖₂).Y := (mem_inter.1 (hc (mem_plaqCorners_self x μ ν))).1
-  have hΩ : outerSeq[h𝒳, hL, 𝔫.toBoundaryParams].Ω i ⊆ (𝔖₂).D.Ω i :=
-    (h𝒳.chainOuterSeq_Ω_subset_chainCutSeq_Ω _ _ _ i).trans (chainCutΩ_subset_chainOldΩ i)
-  have hEq : EqOnBondsIn (𝔖₂).Y ((expMul (C.spacing 0 : ℂ) y J.config).gauge k)
-      (GField.toConfig fun μ x ↦
-        if hb : (μ, x) ∈ bondsIn (𝔖₂).Y then ⟨_, hval _ hb⟩ else 1) := fun b hb ↦ by
-    simp [GField.toConfig, hb]
-  rw [coe_plaqDev, ← plaq_congr_of_bondsIn hEq (hc.trans inter_subset_left),
-    hs_plaq_gauge_sub_one (hk x hxY)]
-  exact hB.hs_plaq_expMul_sub_one_le (GField.isGField_toConfig _) ht htN hτm
-    (hc.trans (inter_subset_inter subset_rfl hΩ)) (hU.mem_regularFields.1 i hi _
-      (plaquettesIn_mono (inter_subset_inter hYX hΩ) hp)) (hm x hxY)
+  obtain ⟨F, hF, hFp⟩ := hB.exists_gField_of_eq_gauge hU hm ht htN hτm hW hy hk h.eq_gauge
+  exact ⟨F, hF, fun i hi p hp ↦ hFp i hi p (plaquettesIn_mono (inter_subset_inter subset_rfl
+    ((h𝒳.chainOuterSeq_Ω_subset_chainCutSeq_Ω _ _ _ i).trans (chainCutΩ_subset_chainOldΩ i))) hp)⟩
 
 end Label.AreSmallOld
 
