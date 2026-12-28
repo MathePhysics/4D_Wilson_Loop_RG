@@ -1,9 +1,13 @@
 module
 
 public import CoreLean.WilsonLoop.GaugeGroup
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Haar
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CompactIntertwiner
+public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.RegularKernel
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Star.Unitary
 public import Mathlib.LinearAlgebra.Matrix.Reindex
 public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.UrysohnsLemma
 
 /-!
 # Faithful unitary realisations of finite covers
@@ -11,13 +15,20 @@ public import Mathlib.Topology.Instances.Matrix
 ## Main statements
 
 * `ContinuousMonoidHom.exists_unitary_apply_ne_one`: the point separation part of
-  Peter–Weyl (open).
+  Peter–Weyl.
 * `CoreLean.GaugeGroup.exists_injective_unitary_of_finite_ker`: a compact Hausdorff group
   mapping continuously to a gauge group with finite kernel has a faithful unitary representation.
 * `CoreLean.GaugeGroup.exists_continuousMulEquiv_of_injective_unitary`: realise the group as a
   gauge group using the image of such a representation.
 
 ## Implementation notes
+
+For point separation at `x ≠ 1`, choose a continuous function `f` separating the points
+and use the kernel `k(a, b) = f(a * b⁻¹)`. Right translation by `x` moves a row of `k`,
+so it acts nontrivially on the range of the compact intertwiner `T` defined by `k`.
+A nonzero eigenvalue of `T† ∘L T` supplies a finite-dimensional unitary representation
+detecting `x`. This uses only integrals in one variable, even for groups without a
+countable base.
 
 For the cover in [FV] `sec:flux`, form the direct sum of the given matrix representation
 downstairs, pulled back to the cover, and one representation detecting each nonidentity element
@@ -78,13 +89,32 @@ theorem exists_unitary_eq_one_iff {E ι : Type*} [Monoid E] [TopologicalSpace E]
   rw [← map_one (ρ i)]
   exact Subtype.ext_iff.symm
 
+open MeasureTheory Representation in
 /-- **Peter–Weyl, point separation** ([FV] `lem:fill`). Continuous finite-dimensional
 unitary representations of a compact Hausdorff group separate each nonidentity element
 from the identity. See Folland, *A Course in Abstract Harmonic Analysis*, Chapter 5. -/
 theorem exists_unitary_apply_ne_one {E : Type*} [Group E] [TopologicalSpace E]
     [IsTopologicalGroup E] [CompactSpace E] [T2Space E] {x : E} (hx : x ≠ 1) :
     ∃ n, ∃ ρ : E →ₜ* unitaryGroup (Fin n) ℂ, ρ x ≠ 1 := by
-  sorry
+  let := borel E
+  have : BorelSpace E := ⟨rfl⟩
+  let μ : Measure E := Measure.haar
+  obtain ⟨f, hf, hf', -⟩ := exists_continuous_zero_one_of_isClosed
+    isClosed_singleton isClosed_singleton (Set.disjoint_singleton.mpr hx)
+  let k : C(E × E, ℂ) := ⟨fun p ↦ f (p.1 * p.2⁻¹), by fun_prop⟩
+  have hk : ∀ g a b, k (a * g, b * g) = k (a, b) := by
+    simp [k, mul_assoc]
+  have hne : k (1 * x, 1) ≠ k (1, 1) := by
+    have hx₀ : f x = 0 := hf (Set.mem_singleton x)
+    have h₁ : f 1 = 1 := hf' (Set.mem_singleton 1)
+    simp [k, hx₀, h₁]
+  have hu := isUnitary_rightRegularL2 μ
+  obtain ⟨P, hP, hxP⟩ :=
+    (isIntertwiningMap_kernelOperator μ k hk).exists_finiteDimensional_subrepresentation hu hu
+      (isCompactOperator_kernelOperator μ k) (exists_rightRegularL2_kernelOperator_ne μ k hne)
+  obtain ⟨τ, hτ⟩ := (hu.subrepresentation P).exists_unitary_eq_one_iff
+    ((isContinuous_rightRegularL2 μ).subrepresentation P)
+  exact ⟨_, τ, mt (hτ x).mp hxP⟩
 
 end ContinuousMonoidHom
 

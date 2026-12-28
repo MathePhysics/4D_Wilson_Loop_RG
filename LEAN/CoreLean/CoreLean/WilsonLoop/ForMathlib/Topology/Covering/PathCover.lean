@@ -9,7 +9,7 @@ public import Mathlib.Topology.Homotopy.LocallyContractible
 /-!
 # The universal covering group by based paths
 
-For [FV] `sec:flux`, construct the universal cover of a connected, locally path connected,
+We construct the universal cover of a connected, locally path connected,
 semilocally simply connected topological group. See Hatcher, *Algebraic Topology*, §1.3.
 
 ## Main definitions
@@ -37,7 +37,7 @@ open Filter Set Topology unitInterval
 
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
-/-- Relative homotopy respects pointwise multiplication, as needed for [FV] `sec:flux`. -/
+/-- Relative homotopy respects pointwise multiplication. -/
 theorem ContinuousMap.HomotopicRel.mul {X : Type*} [TopologicalSpace X]
     {M : Type*} [Mul M] [TopologicalSpace M] [ContinuousMul M]
     {f g f' g' : C(X, M)} {s : Set X} (hf : f.HomotopicRel f' s)
@@ -53,13 +53,13 @@ namespace PathCover
 
 variable (G)
 
-/-- Paths starting at the identity, with pointwise multiplication ([FV] `sec:flux`). -/
+/-- Paths starting at the identity, with pointwise multiplication. -/
 def paths : Subgroup C(I, G) :=
   ((Pi.evalMonoidHom _ 0).comp ContinuousMap.coeFnMonoidHom).ker
 
 @[simp] theorem mem_paths (p : C(I, G)) : p ∈ paths G ↔ p 0 = 1 := Iff.rfl
 
-/-- Loops null-homotopic relative to both endpoints ([FV] `sec:flux`). -/
+/-- Loops null-homotopic relative to both endpoints. -/
 def nullLoops : Subgroup (paths G) where
   carrier := {p | p.val.HomotopicRel 1 {0, 1}}
   one_mem' := .refl _
@@ -93,7 +93,7 @@ instance : IsTopologicalGroup (paths G) := by
 
 end PathCover
 
-/-- The path covering group of `G` ([FV] `sec:flux`), with the quotient topology. -/
+/-- The path covering group of `G`, with the quotient topology. -/
 abbrev PathCover (G : Type*) [Group G] [TopologicalSpace G] [IsTopologicalGroup G] :=
   PathCover.paths G ⧸ PathCover.nullLoops G
 
@@ -101,8 +101,7 @@ namespace PathCover
 
 variable (G)
 
-/-- The quotient identifies precisely those paths homotopic relative to both endpoints
-([FV] `sec:flux`). -/
+/-- The quotient identifies precisely those paths homotopic relative to both endpoints. -/
 theorem mk_eq_mk_iff (p q : paths G) :
     (p : PathCover G) = q ↔ p.val.HomotopicRel q.val {0, 1} := by
   rw [QuotientGroup.eq, mem_nullLoops, Subgroup.coe_mul, Subgroup.coe_inv]
@@ -113,7 +112,7 @@ theorem mk_eq_mk_iff (p q : paths G) :
   · intro h
     simpa only [inv_mul_cancel] using (ContinuousMap.HomotopicRel.refl p.val⁻¹).mul h.symm
 
-/-- The endpoint homomorphism on classes of based paths ([FV] `sec:flux`). -/
+/-- The endpoint homomorphism on classes of based paths. -/
 def proj : PathCover G →* G :=
   QuotientGroup.lift (nullLoops G)
     { toFun := fun p ↦ p.val 1, map_one' := rfl, map_mul' := fun _ _ ↦ rfl }
@@ -151,7 +150,7 @@ theorem isOpenMap_proj [LocallyPathConnectedSpace G] : IsOpenMap (proj G) := by
 variable {G}
 
 /-- Small loops being null-homotopic is enough to isolate the identity in the kernel.
-The other points of the kernel are then isolated by translation ([FV] `sec:flux`). -/
+The other points of the kernel are then isolated by translation. -/
 theorem isDiscrete_ker {U : Set G} (hU : U ∈ 𝓝 1)
     (hloop : ∀ p : Path (1 : G) 1, (∀ t, p t ∈ U) → p.Homotopic (.refl 1)) :
     IsDiscrete ((proj G).ker : Set (PathCover G)) := by
@@ -178,7 +177,7 @@ theorem isDiscrete_ker {U : Set G} (hU : U ∈ 𝓝 1)
   exact (QuotientGroup.isOpenMap_coe _ hS).preimage continuous_subtype_val
 
 /-- The endpoint is a covering map for a connected, locally path connected group
-semilocally simply connected at the identity ([FV] `sec:flux`). -/
+semilocally simply connected at the identity. -/
 theorem isCoveringMap_proj [ConnectedSpace G] [LocallyPathConnectedSpace G]
     {U : Set G} (hU : U ∈ 𝓝 1)
     (hloop : ∀ p : Path (1 : G) 1, (∀ t, p t ∈ U) → p.Homotopic (.refl 1)) :
@@ -189,7 +188,7 @@ theorem isCoveringMap_proj [ConnectedSpace G] [LocallyPathConnectedSpace G]
     (isDiscrete_ker hU hloop)).isCoveringMap
 
 /-- In particular the endpoint covers every connected group with a basis of contractible
-neighbourhoods ([FV] `sec:flux`). -/
+neighbourhoods. -/
 theorem isCoveringMap_proj_of_stronglyLocallyContractibleSpace (G : Type*) [Group G]
     [TopologicalSpace G] [IsTopologicalGroup G] [ConnectedSpace G]
     [StronglyLocallyContractibleSpace G] : IsCoveringMap (proj G) := by
@@ -200,7 +199,7 @@ theorem isCoveringMap_proj_of_stronglyLocallyContractibleSpace (G : Type*) [Grou
   obtain ⟨F, -⟩ := (isSimplyConnected_iff_exists_homotopy_refl_forall_mem.mp hs).2 1 p hp
   exact ⟨F⟩
 
-/-- The path of initial segments `s ↦ [t ↦ p(s t)]` ([FV] `sec:flux`). -/
+/-- The path of initial segments `s ↦ [t ↦ p(s t)]`. -/
 def lift (p : paths G) : Path (1 : PathCover G) p := by
   let F : C(I × I, G) := ⟨fun z ↦ p.val (z.1 * z.2), by
     apply p.val.continuous.comp (f := fun z : I × I ↦ z.1 * z.2)
@@ -236,7 +235,7 @@ instance (G : Type*) [Group G] [TopologicalSpace G] [IsTopologicalGroup G] :
     exact ⟨(lift p).symm.trans (lift q)⟩
 
 /-- A loop upstairs projects to the trivial class. Indeed the path of initial segments
-of its projection is the original loop by uniqueness of lifts ([FV] `sec:flux`). -/
+of its projection is the original loop by uniqueness of lifts. -/
 private theorem nullhomotopic (hf : IsCoveringMap (proj G)) (γ : C(I, PathCover G))
     (h₀ : γ 0 = 1) (h₁ : γ 1 = 1) : γ.HomotopicRel 1 {0, 1} := by
   let f : C(PathCover G, G) := ⟨proj G, hf.continuous⟩
@@ -251,7 +250,7 @@ private theorem nullhomotopic (hf : IsCoveringMap (proj G)) (γ : C(I, PathCover
   rw [hconst]
   exact hnull
 
-/-- The covering group by paths is simply connected ([FV] `sec:flux`). -/
+/-- The covering group by paths is simply connected. -/
 theorem simplyConnectedSpace (hf : IsCoveringMap (proj G)) :
     SimplyConnectedSpace (PathCover G) := by
   refine simply_connected_iff_loops_nullhomotopic.mpr ⟨inferInstance, fun x γ ↦ ?_⟩

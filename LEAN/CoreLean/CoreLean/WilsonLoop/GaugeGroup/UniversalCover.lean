@@ -36,9 +36,9 @@ surjective homomorphism `π : G̃ → G` which is a covering map.  Its kernel is
 The cover is part of the data: [FV]'s flux sectors are stated for every universal cover
 (`CoreLean.WilsonLoop.MagneticSectorsAt`), and any two are isomorphic.  We construct the cover by
 paths, prove compactness from finiteness of the fundamental group and transport the covering
-map to a unitary image. The two open inputs are Weyl finiteness
-(`GaugeGroup.finite_fundamentalGroup_of_isSimple`) and Peter–Weyl point separation
-(`ContinuousMonoidHom.exists_unitary_apply_ne_one`).
+map to a unitary image using Peter–Weyl point separation
+(`ContinuousMonoidHom.exists_unitary_apply_ne_one`). The remaining open input is Weyl
+finiteness (`GaugeGroup.finite_fundamentalGroup_of_isSimple`).
 -/
 
 @[expose] public section

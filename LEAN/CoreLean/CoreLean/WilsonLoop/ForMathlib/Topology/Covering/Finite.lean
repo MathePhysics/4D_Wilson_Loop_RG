@@ -15,7 +15,7 @@ public import Mathlib.Topology.Maps.Proper.Basic
 
 ## Implementation notes
 
-For [FV] `sec:flux` apply these results to the covering group by paths. Monodromy gives a
+Monodromy gives a
 surjection onto the opposite of the kernel. The saturation of a closed set is a finite
 union of translates, so the quotient map is closed and has compact fibres.
 -/
@@ -26,7 +26,7 @@ open Set Topology
 
 variable {E X : Type*} [TopologicalSpace E] [TopologicalSpace X]
 
-/-- A covering of a Hausdorff space is Hausdorff ([FV] `sec:flux`). -/
+/-- A covering of a Hausdorff space is Hausdorff. -/
 theorem IsCoveringMap.t2Space [T2Space X] {p : E → X} (hp : IsCoveringMap p) : T2Space E := by
   constructor
   intro x y hne
@@ -35,7 +35,7 @@ theorem IsCoveringMap.t2Space [T2Space X] {p : E → X} (hp : IsCoveringMap p) :
   obtain ⟨U, V, hU, hV, hx, hy, hd⟩ := t2_separation h
   exact ⟨_, _, hU.preimage hp.continuous, hV.preimage hp.continuous, hx, hy, hd.preimage _⟩
 
-/-- A quotient covering by a finite group is proper ([FV] `sec:flux`). -/
+/-- A quotient covering by a finite group is proper. -/
 theorem IsQuotientCoveringMap.isProperMap_of_finite {D : Type*} [Group D] [Finite D]
     [MulAction D E] {p : E → X} (hp : IsQuotientCoveringMap p D) : IsProperMap p := by
   refine isProperMap_iff_isClosedMap_and_compact_fibers.mpr ⟨hp.continuous, ?_, ?_⟩
@@ -61,13 +61,13 @@ theorem IsQuotientCoveringMap.isProperMap_of_finite {D : Type*} [Group D] [Finit
 variable [Group E] [Group X] [IsTopologicalGroup E] {p : E →* X}
 
 /-- A surjective covering homomorphism is a quotient covering for the action of its kernel
-by left multiplication ([FV] `sec:flux`). -/
+by left multiplication. -/
 theorem IsCoveringMap.isQuotientCoveringMap_ker (hp : IsCoveringMap p)
     (hs : Function.Surjective p) : IsQuotientCoveringMap p p.ker :=
   (hp.isQuotientMap hs).isQuotientCoveringMap_of_isDiscrete_ker_monoidHom hp.isDiscrete_ker
 
-/-- The kernel is a quotient, up to taking opposites, of the fundamental group of the base
-([FV] `sec:flux`). Thus path connectedness upstairs suffices to transfer finiteness. -/
+/-- The kernel is a quotient, up to taking opposites, of the fundamental group of the base.
+Thus path connectedness upstairs suffices to transfer finiteness. -/
 theorem IsCoveringMap.finite_ker_of_finite_fundamentalGroup [PathConnectedSpace E]
     [Finite (FundamentalGroup X 1)] (hp : IsCoveringMap p) (hs : Function.Surjective p) :
     Finite p.ker := by
@@ -76,7 +76,7 @@ theorem IsCoveringMap.finite_ker_of_finite_fundamentalGroup [PathConnectedSpace 
     (⟨1, map_one p⟩ : p ⁻¹' {1}))
   exact Finite.of_equiv _ MulOpposite.opEquiv.symm
 
-/-- A surjective covering homomorphism with finite kernel is proper ([FV] `sec:flux`). -/
+/-- A surjective covering homomorphism with finite kernel is proper. -/
 theorem IsCoveringMap.isProperMap_of_finite_ker [Finite p.ker] (hp : IsCoveringMap p)
     (hs : Function.Surjective p) : IsProperMap p :=
   (hp.isQuotientCoveringMap_ker hs).isProperMap_of_finite
