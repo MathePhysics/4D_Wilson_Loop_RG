@@ -276,7 +276,12 @@ the proof of `lem:flat-values`; Core `thm:inductive`(i)): the integrand of every
 of `ℓ₀`, read in its block coordinate (`historyBlockEquiv`), is almost everywhere equal to a
 function continuous at `V_n = 1`.
 
-`sorry`.  This is stronger than the source, which asserts the density of the whole part at
+`sorry`.  For the terms which come from the terms with the label of `ℓ₀` along the run the proof is
+that of `hasContinuousRepresentativeOn_term_historyFresh` and
+`RunData.hasContinuousRepresentativeOn_term_next` (`Proof/TrivialTermRepresentatives.lean`); what is
+open are the terms which the `𝐑`-operation forms by treating all the components of a term.
+
+This is stronger than the source, which asserts the density of the whole part at
 `V_n = 1`: it asks it of each of the Lean terms which carry the part (see the module docstring).
 It is stated through a representative, not as the continuity of the integrand itself, because the
 integrand of a term which the `𝐑`-operation forms by treating all the components of a term in the
@@ -284,9 +289,11 @@ first class (`ROperationData.rCoreTerm`) reads the densities of the integrals of
 (`HasROperationData.data`), which `ROperationData.IsConstruction` determines only almost
 everywhere.  The source's argument is plausible for each term: the stage coordinates of the Core
 have smooth Jacobians and its tests are soft, and the indicators of the treated components are
-integrated over the old fields. -/
-theorem exists_continuousAt_ae_eq_integrand_historyDensity_top (hR : S.IsRunData 𝔇)
-    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+integrated over the old fields.  The group is connected, as in the source ([WL]: `G` compact,
+connected and simple; the standing setting of the Core), which the regularity of the region of the
+fluctuations needs (`ae_stepField_mem_topReach`). -/
+theorem exists_continuousAt_ae_eq_integrand_historyDensity_top [ConnectedSpace G.carrier]
+    (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (i : (S.historyDensity 𝔇 β x n hn).Index)
@@ -307,7 +314,7 @@ The term is the new term of `(Ω_{n+1}, 𝖱, Λ_{n+1}) = (𝕋, ∅, 𝕋)` of 
 (`Label.univStepTermIndex`, `Density.label_term_mulFactor_step_univ`), times the factor `F`
 (`Density.mulFactor`), for the step data of the construction, which exist
 (`exists_isConstruction_historyDensity`).  Its continuity on `topReach (n + 1)` is that carried by
-one step (`Density.continuousAt_integrand_term_mulFactor_step_univ`, which rests on the open leaf
+one step (`Density.continuousAt_integrand_term_mulFactor_step_univ`, which rests on
 `CoreTerm.continuousAt_integrand_newStepTerm_univ_of_mem_interior`): `topReach (n + 1)` is the
 region `fibreReach` of `topReach n` for the steps of the run (`mem_topReach_succ`).  Its positivity
 at the trivial field follows from that of the old term and its continuity at `V_n = 1`
@@ -353,9 +360,9 @@ computed (`Density.exists_hasLabelValue_top_pos`).  The term is that of the triv
 treated component, so that its integrand reads no data determined only almost everywhere and its
 continuity can be asked pointwise.  The proof is an induction on the order: at the order `0` it is
 the term of `ϱ₀`, continuous everywhere (`Density.hasContinuousPositiveTopTerm_initial`); the step
-gives a term of the fresh density (`hasContinuousPositiveTopTerm_historyFresh`, with the continuity
-`sorry`, at the trivial field of the region, `one_mem_topReach`, which rests on the null level
-sets `StepIdentitySetting.ae_plaqDev_stepField_ne`), and the operation, which treats no component
+gives a term of the fresh density (`hasContinuousPositiveTopTerm_historyFresh`, at the trivial field
+of the region, `one_mem_topReach`, which rests on the null level sets
+`StepIdentitySetting.ae_plaqDev_stepField_ne`), and the operation, which treats no component
 of a term without large fields, keeps it (its weight `384^0 = 1`,
 `RunData.hasContinuousPositiveTopTerm_next`). -/
 theorem hasContinuousPositiveTopTerm_historyDensity [ConnectedSpace G.carrier] (hR : S.IsRunData 𝔇)

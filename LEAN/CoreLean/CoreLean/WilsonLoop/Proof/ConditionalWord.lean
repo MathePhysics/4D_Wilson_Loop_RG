@@ -55,7 +55,8 @@ for the run of a tube on the tori of the chain `𝔗_∞` and pins the ratios an
   a single term carries the label of `ℓ₀` and has no integrations, the word is its carried loop
   `N_n / ϱ_n` at the field over `V_n = 1`.
 * `TubeSetting.exists_hasLabelValue_historyDensity_top_pos`: **[WL] `eq:flat-value-ratio`**,
-  `N_n[1](1; ℓ₀)` exists and is positive (`sorry` at the orders `n ≥ 1`).
+  `N_n[1](1; ℓ₀)` exists and is positive (at the orders `n ≥ 1` it rests on the open
+  `exists_continuousAt_ae_eq_integrand_historyDensity_top`).
 * `ChainRun.exists_eq`: runs exist with any coefficients and history, given run data of the tube.
 * `IsStepSetting.cover`, `IsChainTorus.pow_mul`: the covers of a torus of the chain are tori of the
   chain.
@@ -179,8 +180,8 @@ sum of the values at `V_n = 1` of representatives of their integrands continuous
 (`integrable_historyDensity`), to have such representatives
 (`exists_continuousAt_ae_eq_integrand_historyDensity_top`, `sorry`), and one of them to be itself
 continuous at `V_n = 1` and positive there (`hasContinuousPositiveTopTerm_historyDensity`: it is
-continuous on the region `topReach` which the fluctuations reach, with the continuity carried by
-the step `sorry`, and the region contains `V_n = 1`, `one_mem_topReach`, by the null level sets
+continuous on the region `topReach` which the fluctuations reach, and the region contains
+`V_n = 1`, `one_mem_topReach`, by the null level sets
 `StepIdentitySetting.ae_plaqDev_stepField_ne`);
 the others are nonnegative (`isPositive_historyDensity`).  There may be several such terms: the
 operation gives the label of `ℓ₀` to a term with large fields all of whose components it treats in

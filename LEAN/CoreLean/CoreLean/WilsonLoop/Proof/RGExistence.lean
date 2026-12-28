@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.ConstantThresholds
 public import CoreLean.WilsonLoop.Proof.CoreAttachments
 public import CoreLean.WilsonLoop.Proof.RunDensities
+public import CoreLean.WilsonLoop.Proof.TrivialTermRepresentatives
 
 /-!
 # The existence of the construction of [WL], with the densities of the Core
@@ -315,6 +316,11 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- The words are quotients by the positive value N_n[1](1; ℓ₀) (eq:flat-value-ratio).
   have _ := @FlowData.hasRunRecoveredStepFactorsAt_rgConstructionOfSteps
   have _ := @ParameterConstants.TubeSetting.exists_hasLabelValue_historyDensity_top_pos
+  -- The terms with the label of ℓ₀ have densities continuous at the trivial field
+  -- (S-prop:flat-values): the order 0, the step and the operation on the terms which come from ℓ₀.
+  have _ := @Density.hasContinuousRepresentativeOn_term_initial
+  have _ := @ParameterConstants.TubeSetting.hasContinuousRepresentativeOn_term_historyFresh
+  have _ := @RunData.hasContinuousRepresentativeOn_term_next
   -- Items 5 and 6: the normalisation of the RG construction of step coefficients is the product
   -- of the step factors of def:step-factor (the number divided out in thm:stopping-identity), and
   -- that product has the coefficients of eq:mass-and-corner, with their bounds
