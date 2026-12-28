@@ -1357,6 +1357,7 @@ public import CoreLean.WilsonLoop.Core.LabelBoundaryRegion
 public import CoreLean.WilsonLoop.Core.LabelBoundarySetting
 public import CoreLean.WilsonLoop.Core.LabelBoundaryTerm
 public import CoreLean.WilsonLoop.Core.LabelComponents
+public import CoreLean.WilsonLoop.Core.LabelConfigAction
 public import CoreLean.WilsonLoop.Core.LabelConfigRealPair
 public import CoreLean.WilsonLoop.Core.LabelCutoff
 public import CoreLean.WilsonLoop.Core.LabelDataAtPair
