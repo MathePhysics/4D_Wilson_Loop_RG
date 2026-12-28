@@ -132,8 +132,7 @@ to the densities.  In the order of the target proof tree of `Proof/Construction.
   existence) and the bound `B_E(𝒞)`;
 * (U) `thm:stopping-identity`, `eq:two-integrals`, `cor:background-stopping`, `lem:term-bound`,
   `prop:large-field-weight`, `eq:nonvanishing-quantities`: the value `W_K(𝒞)` of the identity of
-  the run (proved under the hypothesis `HasRIntegralsSteps` of the run,
-  `ZeroCouplingSetting.WLConstruction.stoppingValue_eq_renormExpect`), the form of the loop on
+  the run (proved, `ZeroCouplingSetting.WLConstruction.hasStoppingValue`), the form of the loop on
   `ℓ₀`, and the predicates `StoppingTerms.TermBound`, `StoppingTerms.LargeFieldWeight`,
   `StoppingTerms.LeadingWordBound` (the derivations of `thm:uniform-bound`,
   `eq:trivial-term-from-below` and `prop:nonvanishing` from them are proved);
@@ -220,7 +219,7 @@ theorem exists_eventually_hasStoppingTermEstimates_of_hasDensities (G : GaugeGro
   -- thresholds and below the least of their bounds `γ_♯`; the weight of the large-field terms with
   -- the coefficient `B_h = 2 C_w + 4` of the constant `C_w` of the bounds of the terms.
   have := hsimple.neZero
-  have h := ((exists_eventually_hasStoppingValue_of_hasDensities G hsimple Λstar L hΛ hOdd hL).and
+  have h := ((exists_eventually_hasStoppingValue_of_hasDensities G hsimple L).and
     (exists_eventually_hasStoppingTermBounds_of_hasDensities G hsimple Λstar L hΛ hOdd hL)).and
     (exists_eventually_hasLargeFieldWeight_of_hasDensities G hsimple Λstar L hΛ hOdd hL)
   exact h.mono fun P T C eMc O Hc K _ ⟨⟨hv, Cw, hCw, hB⟩, hC⟩ ↦
@@ -289,7 +288,7 @@ theorem exists_eventually_hasTwoRunTermBounds_of_hasDensities (G : GaugeGroup N)
   -- thresholds and below the least of their bounds `γ_♯`; the weight of the large-field terms with
   -- the coefficient `B_h = 2 C_w + 4` of the constant `C_w` of the bounds of the terms.
   have := hsimple.neZero
-  have h := ((((exists_eventually_hasStoppingValue_of_hasDensities G hsimple Λstar L hΛ hOdd hL).and
+  have h := ((((exists_eventually_hasStoppingValue_of_hasDensities G hsimple L).and
     (exists_eventually_hasStoppingTermBounds_of_hasDensities G hsimple Λstar L hΛ hOdd hL)).and
     (exists_eventually_hasLargeFieldWeight_of_hasDensities G hsimple Λstar L hΛ hOdd hL)).and
     (exists_eventually_hasMatchedTerms_of_hasDensities G hsimple Λstar L hΛ hOdd hL)).and

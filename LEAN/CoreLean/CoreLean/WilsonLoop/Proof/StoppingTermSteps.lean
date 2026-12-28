@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.LargeFieldLimit
 public import CoreLean.WilsonLoop.Proof.RGExistence
+public import CoreLean.WilsonLoop.Proof.RunRIntegrals
 public import CoreLean.WilsonLoop.Proof.StoppingQuantitiesAdd
 public import CoreLean.WilsonLoop.Proof.StoppingTermParts
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
@@ -37,9 +38,10 @@ from them, with the constants `C_P = 2`, `C_w` and `B_h = 2 C_w + 4` of [WL] `ap
 The second statement is proved from its two parts, the term `ℓ₀` and the terms with large fields
 (`Proof/StoppingTermParts.lean`), and the third from the bounds of the masses of the terms
 (`exists_eventually_hasLargeFieldMassBound_of_hasDensities`, `Proof/LargeFieldMass.lean`); these
-inputs are not yet proved, nor is the first statement.  The proofs of the open statements record
-the proved infrastructure built for each, so that the dependency graph shows it until the steps
-that use it are stated.
+inputs are not yet proved.  The first statement is proved
+(`ZeroCouplingSetting.WLConstruction.hasStoppingValue`, `Proof/RunRIntegrals.lean`).  The proofs
+of the open statements record the proved infrastructure built for each, so that the dependency
+graph shows it until the steps that use it are stated.
 
 * `exists_eventually_hasStoppingValue_of_hasDensities`: [WL] `eq:two-integrals` at the stopping
   step.
@@ -85,39 +87,28 @@ variable {N : ℕ}
 
 /-- **[WL] `eq:two-integrals` at the stopping step for every construction with the densities of
 the Core** (the proof of `thm:stopping-identity`: "`Z_K(𝒞) = ∫ N_{K'}` … `∑_ℓ Z_ℓ = ∫ ϱ_{K'} = Z_K`
-… using `eq:two-integrals` and `def:renormalised-expectation`").  For a simple group, every
-`Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold of the constants such that every
+… using `eq:two-integrals` and `def:renormalised-expectation`").  For a simple group and every
+`L ≥ 1` there is a threshold of the constants such that every
 construction of [WL] at constants with the conditions of [WL] beyond it, a small bound `γ_♯`, a
 small `γ` and the densities of the Core has the value `W_K(𝒞)` of the identity at the stopping
 step (`ZeroCouplingSetting.WLConstruction.HasStoppingValue`): at every torus size and level with
 `m_T + q ≥ 1`, every `ḡ`, `K ≥ j_q` and ensemble `𝒞`, the number `∫ N_{K'} / (Z_K ∏ᵢ κ)` of the
 run of the target is `W_K(𝒞)`.
 
-`ZeroCouplingSetting.WLConstruction.stoppingValue_eq_renormExpect` proves it under one hypothesis
-on the run, `TubeSetting.HasRIntegralsSteps`: the hypotheses of Core `lem:r-integrals` for the
-terms of the run (`thm:inductive`(i)), by which the `𝐑`-operation keeps the integrals.  That
-hypothesis is not stated here as a sorried lemma, because its clause `𝒩^r_X ≠ 0` may assert more
-than the Core where the product `Π_X` of Lean does not vanish (ledger #675, #2635). -/
+The construction of [WL] has it at all constants and every `γ_♯`, `γ`
+(`ZeroCouplingSetting.WLConstruction.hasStoppingValue`): along the flow of the target the numerator
+is `∫ W_𝒞 ϱ₀` (`eq:numerator-integral`) and the total mass `∫ ϱ₀`
+(`ZeroCouplingSetting.WLConstruction.stoppingValue_eq_renormExpect`), the `𝐑`-operation keeping the
+integrals by Core `lem:r-integrals`, whose hypotheses the terms of the run satisfy
+(`ParameterConstants.TubeSetting.hasRIntegralsSteps`).  Neither the threshold, the densities of the
+Core, nor the conditions `Λ_* ≥ 2`, `L` odd and `L ≥ L₀(Λ_*)` of the other parts are used. -/
 theorem exists_eventually_hasStoppingValue_of_hasDensities (G : GaugeGroup N)
-    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
-    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
-    (hL : blockingThreshold Λstar ≤ L) :
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ) [NeZero L] :
     haveI := hsimple.neZero
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
-      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) (·.HasStoppingValue) := by
-  -- The number of the identity is `W_K(𝒞)` under the hypotheses of `lem:r-integrals` for the terms
-  -- of the run (`HasRIntegralsSteps`, ledger #675): along the flow of the target the numerator is
-  -- `∫ W_𝒞 ϱ₀` (`eq:numerator-integral`) and the total mass is `∫ ϱ₀`.
-  have _ := @ZeroCouplingSetting.WLConstruction.stoppingValue_eq_renormExpect
-  have _ := @ParameterConstants.TubeSetting.stoppingValue_eq_expect_div_of_isFlow
-  have _ := @ZeroCouplingSetting.WLConstruction.historyCoeff_flowCoeff_eq_zero
-  -- The step data exist along the run, `T ϱ = M_* ϱ` (`thm:step-density`, `eq:step-term`), and the
-  -- densities of the run of the target are densities of the Core (`HasDensities`).
-  have _ := @Density.IsDensity.toMeasure_step
-  have _ := @ParameterConstants.TubeSetting.exists_isConstruction_historyDensity
-  have _ :=
-    @ZeroCouplingSetting.WLConstruction.HasDensities.exists_isHistoryDensities_levelTubeSetting
-  sorry
+      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) (·.HasStoppingValue) :=
+  haveI := hsimple.neZero
+  .of_forall fun _ _ _ _ _ _ _ _ ↦ .of_forall fun w _ ↦ w.hasStoppingValue
 
 /-- **[WL] `lem:term-bound` with the quantities of `eq:nonvanishing-quantities` and the bound of
 the leading words on `ℓ₀`, for every construction with the densities of the Core.**  For a simple
