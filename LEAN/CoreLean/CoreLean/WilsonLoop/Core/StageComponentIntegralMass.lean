@@ -25,13 +25,11 @@ The mass is at most the bound of the density times the measure of the box times 
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.fieldOrCoordBall`: the values of the variables whose coordinates lie in
-  given balls, the gauge fields being free.
+* `CoreLean.WilsonLoop.Label.stageOtherBox`: the box of the other variables of the level `n`, of
+  finite measure.
 
 ## Main statements
 
-* `CoreLean.GaugeGroup.LieSpace.isBounded_setOf_norm_val_le`: the elements of `𝔤` of
-  bounded operator norm form a bounded set.
 * `MinimiserConstants.IsStageNumbers.exists_mass_componentIntegral_le`: the masses of the integral
   of a component in the coordinates of the stages, cut off to `univ ×ˢ R'`, are bounded uniformly
   in `W` (`thm:r-operation`(v)).
@@ -52,59 +50,11 @@ noncomputable section
 
 namespace CoreLean
 
-namespace GaugeGroup.LieSpace
-
-variable {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput}
-
-/-- **The elements of `𝔤` of bounded operator norm form a bounded set**: the inclusion
-`𝔤 → M_N(ℂ)` is injective and linear on a finite-dimensional space, hence antilipschitz. -/
-theorem isBounded_setOf_norm_val_le (ρ : ℝ) :
-    Bornology.IsBounded {B : LieSpace hG | ‖val B‖ ≤ ρ} := by
-  obtain ⟨K, -, hK⟩ := (val (hG := hG)).exists_antilipschitzWith
-    (LinearMap.ker_eq_bot.2 val_injective)
-  convert hK.isBounded_preimage (Metric.isBounded_closedBall (x := (0 : Matrix (Fin N) (Fin N) ℂ))
-    (r := ρ)) using 1
-  ext B
-  simp
-
-end GaugeGroup.LieSpace
-
 open GaugeGroup
 
 namespace WilsonLoop
 
 variable {N : ℕ}
-
-/-! ### Boxes of variables -/
-
-section FieldOrCoord
-
-variable (G : GaugeGroup N) (hG : G.LieInput) {ι : Type*}
-
-/-- **The values of the variables whose coordinates lie in balls**: a gauge field is free, a
-coordinate `B` at the index `b` satisfies `‖B‖ ≤ ρ b`, in the operator norm of `M_N(ℂ)`. -/
-def fieldOrCoordBall (ρ : ι → ℝ) : ∀ i, Set (FieldOrCoord G hG ι i)
-  | .inl _ => Set.univ
-  | .inr b => {B : LieSpace hG | ‖LieSpace.val B‖ ≤ ρ b}
-
-variable {G hG}
-
-theorem measurableSet_fieldOrCoordBall (ρ : ι → ℝ) :
-    ∀ i, MeasurableSet (fieldOrCoordBall G hG ρ i)
-  | .inl _ => MeasurableSet.univ
-  | .inr _ => (isClosed_le (LieSpace.continuous_val.norm) continuous_const).measurableSet
-
-variable [CompactSpace G.carrier]
-
-/-- **The balls of the coordinates have finite measure**, and so has the Haar measure of the gauge
-fields. -/
-theorem fieldOrCoordMeasure_fieldOrCoordBall_lt_top (ρ : ι → ℝ) :
-    ∀ i, fieldOrCoordMeasure G hG ι i (fieldOrCoordBall G hG ρ i) < ⊤
-  | .inl _ => measure_lt_top (haar G) _
-  | .inr b => (LieSpace.isBounded_setOf_norm_val_le (hG := hG) (ρ b)).measure_lt_top
-    (μ := (volume : Measure (LieSpace hG)))
-
-end FieldOrCoord
 
 namespace Label
 
@@ -112,8 +62,9 @@ variable {C : CubeSystem} {j : ℕ} (ℓ : Label C (j + 1)) (P : ROperationParam
   (X : Finset (C.pi (j + 1) ℓ.ord_le).Idx) {G : GaugeGroup N} (𝔫 : StageNumbers C G)
 
 /-- **The box of the other variables of the level `n`** (Core, `lem:stage-coordinates`(iii)): the
-averages are free, and the coordinates `B_i(b)` lie in the balls `|g_i| ‖B_i(b)‖ ≤ a_8`, in which
-the domain of the composite of the stages puts them
+averages are free, and the coordinates `B_i(b)` lie in the closed operator-norm balls of radius
+`a_8 / |g_i|`, of finite measure by construction; where `g_i ≠ 0` these are the balls
+`|g_i| ‖B_i(b)‖ ≤ a_8` of the source, in which the domain of the composite of the stages puts them
 (`MinimiserConstants.IsStageNumbers.mem_stageOtherBox_of_mem_stageChainDomain`). -/
 def stageOtherBox : Set (ℓ.stageOtherSpace P X 𝔫.cubeTest.hG) :=
   Set.univ.pi fun i ↦ fieldOrCoordBall G 𝔫.cubeTest.hG
@@ -121,6 +72,7 @@ def stageOtherBox : Set (ℓ.stageOtherSpace P X 𝔫.cubeTest.hG) :=
 
 variable {ℓ P X 𝔫}
 
+/-- The box of the other variables of the level `n` is a Borel set. -/
 theorem measurableSet_stageOtherBox : MeasurableSet (ℓ.stageOtherBox P X 𝔫) :=
   MeasurableSet.univ_pi fun i ↦ measurableSet_fieldOrCoordBall _ i.1
 

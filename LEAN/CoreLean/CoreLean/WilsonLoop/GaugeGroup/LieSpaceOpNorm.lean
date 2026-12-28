@@ -14,6 +14,8 @@ equivalent.  The exponential chart of `lem:logarithm` and `lem:haar-density` is 
 ## Main definitions
 
 * `CoreLean.GaugeGroup.LieSpace.opBall hG r`: the operator-norm ball `{X ∈ 𝔤 | ‖X‖ < r}`.
+* `CoreLean.GaugeGroup.LieSpace.opClosedBall hG r`: the closed operator-norm ball
+  `{X ∈ 𝔤 | ‖X‖ ≤ r}`.
 
 ## Main statements
 
@@ -26,6 +28,9 @@ equivalent.  The exponential chart of `lem:logarithm` and `lem:haar-density` is 
 * `CoreLean.GaugeGroup.LieSpace.volume_opBall_le`, `CoreLean.GaugeGroup.LieSpace.le_volume_opBall`:
   `ω_d (r/√N)^d ≤ |{‖X‖ < r}| ≤ ω_d r^d`, `ω_d` the volume of the unit ball of `(𝔤, |·|)` and
   `d = dim 𝔤`.
+* `CoreLean.GaugeGroup.LieSpace.isBounded_opClosedBall`,
+  `CoreLean.GaugeGroup.LieSpace.volume_opClosedBall_lt_top`: the closed operator-norm balls are
+  bounded, of finite volume.
 
 ## Implementation notes
 
@@ -158,5 +163,42 @@ theorem le_volume_opBall [NeZero N] (hr : 0 < r) :
   have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (Nat.cast_pos.2 (NeZero.pos N))
   rw [← Measure.addHaar_ball_of_pos _ 0 (div_pos hr hN)]
   exact measure_mono (ball_div_sqrt_subset_opBall r)
+
+/-! ### The closed operator-norm balls of `𝔤` -/
+
+variable (hG) in
+/-- **The closed operator-norm ball `{X ∈ 𝔤 | ‖X‖ ≤ r}` of `𝔤`** (Core, `lem:stage-coordinates`,
+`def:step-operation`): the coordinates of the stages and the outer variables of the steps lie in
+balls `g ‖X‖ ≤ a` of the operator norm. -/
+def opClosedBall (r : ℝ) : Set (LieSpace hG) := {X | ‖val X‖ ≤ r}
+
+/-- Membership in the closed operator-norm ball: `X ∈ opClosedBall hG r ↔ ‖X‖ ≤ r`. -/
+@[simp]
+theorem mem_opClosedBall {X : LieSpace hG} : X ∈ opClosedBall hG r ↔ ‖val X‖ ≤ r :=
+  Iff.rfl
+
+/-- The closed operator-norm ball `‖X‖ ≤ r` of `𝔤` is closed. -/
+theorem isClosed_opClosedBall : IsClosed (opClosedBall hG r) :=
+  isClosed_le (continuous_norm.comp continuous_val) continuous_const
+
+/-- The closed operator-norm ball `‖X‖ ≤ r` of `𝔤` is a Borel set. -/
+theorem measurableSet_opClosedBall : MeasurableSet (opClosedBall hG r) :=
+  isClosed_opClosedBall.measurableSet
+
+variable (r) in
+/-- The closed operator-norm ball `‖X‖ ≤ r` lies in the closed ball `|X| ≤ r` of `(𝔤, |·|)`
+(`|X| ≤ ‖X‖`). -/
+theorem opClosedBall_subset_closedBall : opClosedBall hG r ⊆ closedBall 0 r := fun X hX ↦
+  mem_closedBall_zero_iff.2 ((norm_le_norm_val X).trans hX)
+
+variable (r) in
+/-- The closed operator-norm ball of `𝔤` is bounded. -/
+theorem isBounded_opClosedBall : Bornology.IsBounded (opClosedBall hG r) :=
+  isBounded_closedBall.subset (opClosedBall_subset_closedBall r)
+
+variable (r) in
+/-- The closed operator-norm ball of `𝔤` has finite volume. -/
+theorem volume_opClosedBall_lt_top : volume (opClosedBall hG r) < ⊤ :=
+  (isBounded_opClosedBall r).measure_lt_top
 
 end CoreLean.GaugeGroup.LieSpace

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.StageChainVariables
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpaceOpNorm
 public import CoreLean.WilsonLoop.Core.StageMapMeasurability
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariablesChain
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.MeasurableSpace.FinsetPiCongr
@@ -25,7 +26,8 @@ measure of the old fields (`thm:r-operation`(v), `lem:stage-coordinates`(iii)) i
 
 * `CoreLean.WilsonLoop.FieldOrCoord`: the values of the variables, a gauge field on a bond
   (`Sum.inl`) or a coordinate in `𝔤` (`Sum.inr`), and `fieldOrCoordMeasure`: the Haar measure and
-  the Lebesgue measure.
+  the Lebesgue measure; `fieldOrCoordBall`: the values whose coordinates lie in given balls, of
+  finite measure (`fieldOrCoordMeasure_fieldOrCoordBall_lt_top`).
 * `CoreLean.WilsonLoop.Label.stageChainSpace`: the variables of the chain at a level, with the
   product measure `stageChainMeasure`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.stageStep`: the stage `h + m` as a map from the variables of
@@ -112,6 +114,34 @@ instance : ∀ i, StandardBorelSpace (FieldOrCoord G hG ι i)
   | .inr _ => inferInstanceAs (StandardBorelSpace (LieSpace hG))
 
 end FieldOrCoord
+
+section FieldOrCoordBall
+
+variable (G : GaugeGroup N) (hG : G.LieInput) {ι : Type*}
+
+/-- **The values of the variables whose coordinates lie in balls**: a gauge field is free, a
+coordinate at the index `b` lies in the closed operator-norm ball of radius `ρ b`
+(`LieSpace.opClosedBall`). -/
+def fieldOrCoordBall (ρ : ι → ℝ) : ∀ i, Set (FieldOrCoord G hG ι i)
+  | .inl _ => Set.univ
+  | .inr b => LieSpace.opClosedBall hG (ρ b)
+
+variable {G hG}
+
+/-- The sets of values `fieldOrCoordBall` are Borel. -/
+theorem measurableSet_fieldOrCoordBall (ρ : ι → ℝ) :
+    ∀ i, MeasurableSet (fieldOrCoordBall G hG ρ i)
+  | .inl _ => MeasurableSet.univ
+  | .inr _ => LieSpace.measurableSet_opClosedBall
+
+/-- **The balls of the coordinates have finite measure**, and so has the Haar measure of the gauge
+fields. -/
+theorem fieldOrCoordMeasure_fieldOrCoordBall_lt_top [CompactSpace G.carrier] (ρ : ι → ℝ) :
+    ∀ i, fieldOrCoordMeasure G hG ι i (fieldOrCoordBall G hG ρ i) < ⊤
+  | .inl _ => measure_lt_top (haar G) _
+  | .inr b => LieSpace.volume_opClosedBall_lt_top (ρ b)
+
+end FieldOrCoordBall
 
 /-! ### Data overwritten by variables -/
 

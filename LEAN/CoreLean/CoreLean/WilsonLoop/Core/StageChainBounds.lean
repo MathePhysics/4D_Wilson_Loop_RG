@@ -28,9 +28,10 @@ its domain and its density, uniformly in the data from which the chain starts.
   stages still to come.
 * `Label.IsSmallOld.abs_g_mul_norm_val_le_of_mem_stageChainDomain`: `g_j ‖B_j(b)‖ ≤ a_8` on the
   domain of the composite.
-* `MinimiserConstants.IsStageNumbers.exists_stageDensity_le`,
-  `MinimiserConstants.IsStageNumbers.exists_stageChainWeight_le`: the densities of the stages and
-  of their composite are bounded uniformly in the data.
+* `MinimiserConstants.IsStageNumbers.stageDensity_pos`,
+  `MinimiserConstants.IsStageNumbers.exists_stageDensity_le`,
+  `MinimiserConstants.IsStageNumbers.exists_stageChainWeight_le`: the densities of the stages are
+  positive on their domains, and they and their composite are bounded uniformly in the data.
 
 ## References
 
@@ -180,17 +181,17 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : �
   (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
 
 include hN hc in
-/-- **The density of the coordinates of a stage is nonnegative on its domain** (Core,
-`eq:stage-jacobian`, `thm:fluctuation-coordinates`(iii)): `g_j > 0` and `𝒥 ≥ 0`. -/
-theorem IsStageNumbers.stageDensity_nonneg {m : ℕ} (hm : P.oldOrder n + m < n)
+/-- **The density of the coordinates of a stage is positive on its domain** (Core,
+`eq:stage-jacobian`, `thm:fluctuation-coordinates`(iii)): `g_j > 0`, and `𝒥 > 0` at the
+fluctuations `g_j ‖B‖_∞ ≤ a_8` of a setting of the coordinates
+(`IsCoordinateSetting.fluctJacobian_pos`). -/
+theorem IsStageNumbers.stageDensity_pos {m : ℕ} (hm : P.oldOrder n + m < n)
     {V : Data G C.toScales} {p} (hp : p ∈ hX.stageCoordinateDomain hL 𝔫 m hm V) :
-    0 ≤ hX.stageDensity hL 𝔫 m hm V p := by
-  obtain ⟨M, hM⟩ := exists_fluctJacobian_le 𝔫.cubeTest.hG 𝔫.cubeTest.hr C.odd_L
-    (C.three_le_cellNum_succ (hm.trans_le ℓ.ord_le))
-    (mul_fluctCoordRadius_le 𝔫.cubeTest.hr.pos C.L_pos)
-    (S := ℓ.stageCoordinateSets P.toOperationParams X (P.oldOrder n + m) hm)
-  exact mul_nonneg (pow_nonneg (hN.g_pos hm).le _)
-    (hM _ _ ((hN.isReferenceFamily hc hX hL hm V).isCoordinateSetting p.1 hp.1) _ hp.2).1
+    0 < hX.stageDensity hL 𝔫 m hm V p :=
+  mul_pos (pow_pos (hN.g_pos hm) _)
+    (((hN.isReferenceFamily hc hX hL hm V).isCoordinateSetting p.1 hp.1).fluctJacobian_pos
+      𝔫.cubeTest.hr C.odd_L (C.three_le_cellNum_succ (hm.trans_le ℓ.ord_le))
+      (mul_fluctCoordRadius_le 𝔫.cubeTest.hr.pos C.L_pos) hp.2)
 
 include hN hc in
 /-- **The density of the coordinates of a stage is bounded on its domain, uniformly in the data**
