@@ -136,13 +136,13 @@ theorem hasFreshBoundary_of_eq {Φ : StepFrame C G} {hk : n < C.k} {u : CoreTerm
 theorem backgroundIn_newTerm (hs : StepFrame.IsSplitSetting Φ.c D f T 𝒲.B t') {Q : Set (t.stepTermField Φ.c f T Ω R Λ)} {hn₀ : n ≤ Φ.D₀.toSeqDom.k} (ht : Φ.IsStepTerm hn₀ Rf D t)
     (hf : f.StateLocal) (hΛ : (Label.StepChoice.ofCascade (ℓ := t.label) Ω R Λ).newΛ = Λ) (hR : R ⊆ t.label.regionInnerCubes Ω) (hW : (stepLabel T Ω R Λ).supportPlus ⊆ (T.W Ω).sites)
     (hε : Φ.c.historyTests.newDataConstant T.ε ≤ Φ.c.cubeTest.a₁v) (hεb : Φ.c.historyTests.newDataConstant T.ε ≤ 𝒲.cb) (h0 : n = 0 → Φ.c.historyTests.newDataConstant T.ε ≤ Φ.δd 0)
-    (hm : Measurable (t.stepTermIntegrand Φ.c D f T hs.reference Ω R t' Λ)) (φ : Site C.size → ℝ) (Rn : (hj : n + 1 ≤ C.k) → RTermFamily N (C.pi (n + 1) hj))
+    (hm : Measurable (t.stepTermIntegrand Φ.c f T hs.reference Ω R t' Λ)) (φ : Site C.size → ℝ) (Rn : (hj : n + 1 ≤ C.k) → RTermFamily N (C.pi (n + 1) hj))
     (Bn : (hj : n + 1 ≤ C.k) → BoundaryFamily N (C.pi (n + 1) hj) (n + 1) t.Pending) (e a : ℝ) (w : StepWeights (f := f) T (Ω := Ω) (R := R) (Λ := Λ))
     (hRd : (Rn hk).IsDefinedOnDeep Φ.D₀ Φ.Q₀ Φ.ρ Φ.roots) (hRw : (Rn hk).width = 0 ∨ (Rn hk).width = 3) (hRt : ∀ X ∈ Cubes.domains (C.pi (n + 1) hk).num, PairOn.trivial ∈ (Rn hk).domain X)
     (hBd : ∀ X ∈ (stepLabel T Ω R Λ).boundaryDomains (Fin.last n), ∃ lam : ℝ, (lam = 7 / 8 ∨ lam = 1) ∧
       (t.newFamilyData (.ofCascade Ω R Λ) T.hLR (Bn hk) X).IsDefined Φ.D₀ Φ.c Φ.Q₀ Φ.ρ Φ.roots Φ.Da Φ.θmv Φ.τr (Φ.fluct (t.formation.step hk (.ofCascade Ω R Λ) T.hLR)) (stepLabel T Ω R Λ).Ω (n + 1) lam)
     (hBr : BoundaryFamily.ReadsOn (π := C.pi ((Fin.last n : Fin (n + 1)) + 1) ((stepLabel T Ω R Λ).succ_le_k (Fin.last n))) (Bn hk) ((stepLabel T Ω R Λ).boundaryDomains (Fin.last n)) (stepLabel T Ω R Λ).support)
-    {y : t.stepTermField Φ.c f T Ω R Λ} (hy : y ∈ stepNewHistory D hs.reference t' Q) {F h : ScaleForms N C.size} (p : t.Pending)
+    {y : t.stepTermField Φ.c f T Ω R Λ} (hy : y ∈ stepNewHistory hs.reference t' Q) {F h : ScaleForms N C.size} (p : t.Pending)
     (hF : (fun l => Form1.cast eN (F l)) ∈ Φ.fluct (t.formation.step hk (.ofCascade Ω R Λ) T.hLR)) (hFl : ∀ l μ x, F l μ x ∈ G.lie)
     (hh : ∀ l, 1 ≤ l → l ≤ n + 1 → ∀ μ x, h l μ x ∈ G.lie ∧ ‖h l μ x‖ < Φ.c.boundaryFieldRadius l / 2) :
     (t.action.extend (stepLabel T Ω R Λ) Φ.c.collection φ Rn Bn e).BackgroundIn (stepLabel T Ω R Λ) (C.spacing 0) Φ.c.hG (Φ.Sp.regularPairs Φ.c) Φ.Sp.derived
@@ -202,11 +202,11 @@ theorem RegionPolymers.exists_boundaryFamily {𝒯 : TorusStep 𝒲 hk Rf D} {hs
     (hRf : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → Φ.IsRFamily hj (Rf j hj)) (hR : R ⊆ t.label.regionInnerCubes Ω) (hεb : Φ.c.historyTests.newDataConstant T.ε ≤ 𝒲.cb)
     (hW : (stepLabel T Ω R Λ).supportPlus ⊆ (T.W Ω).sites) (hε : Φ.c.historyTests.newDataConstant T.ε ≤ Φ.c.cubeTest.a₁v)
     (h0 : n = 0 → Φ.c.historyTests.newDataConstant T.ε ≤ Φ.δd 0)
-    (hfl : ∀ y ∈ stepNewHistory D hs.reference t' P.Q, t.stepFluct Φ.c f T Ω R Λ y ∈ (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).fluctClass G Φ.s Φ.K₁ Φ.K₂)
-    (hm : Measurable (t.stepTermIntegrand Φ.c D f T hs.reference Ω R t' Λ)) (a : ℝ) :
+    (hfl : ∀ y ∈ stepNewHistory hs.reference t' P.Q, t.stepFluct Φ.c f T Ω R Λ y ∈ (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).fluctClass G Φ.s Φ.K₁ Φ.K₂)
+    (hm : Measurable (t.stepTermIntegrand Φ.c f T hs.reference Ω R t' Λ)) (a : ℝ) :
     ∃ (φ : Site C.size → ℝ) (Bn : (hj : n + 1 ≤ C.k) → BoundaryFamily N (C.pi (n + 1) hj) (n + 1) t.Pending),
       let u := newTerm hΛ hm φ (fun _ => 𝒯.Rn) Bn (stepNewConst T Ω R Λ Φ.c.collection (𝒯.E.add 𝒯.Eg) 𝒯.Rn P.cd) a P.w P.Q
-      (∀ y ∈ stepNewHistory D hs.reference t' P.Q, ∀ X ∈ (stepLabel T Ω R Λ).boundaryDomains (Fin.last n), (Bn hk X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep hs.reference y).background.toConfig)
+      (∀ y ∈ stepNewHistory hs.reference t' P.Q, ∀ X ∈ (stepLabel T Ω R Λ).boundaryDomains (Fin.last n), (Bn hk X (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep hs.reference y).background.toConfig)
           (t.stepFluct Φ.c f T Ω R Λ y) (t.pending (t.stepTermBase Φ.c f T Ω R Λ y)) 1
           fun i ↦ (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields Φ.c.boundaryParams (fieldStep hs.reference y).background (i + 1)) =
         newBoundaryTerm (P.Pt y) (𝒯.E.add 𝒯.Eg) 𝒯.Rn (C.spacing 0) Φ.c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
@@ -215,7 +215,7 @@ theorem RegionPolymers.exists_boundaryFamily {𝒯 : TorusStep 𝒲 hk Rf D} {hs
             (t.action.R (j + 1) (t.label.succ_le_k j)).collectedBoundaryInto (stepLabel T Ω R Λ) h' hk X
               (PairOn.ofCurrent (C.spacing 0) Φ.c.hG _ (fieldStep hs.reference y).background.toConfig) else 0) ∧
       u.LastClauses Φ.c Φ.Sp ∧ Φ.HasFreshBoundary hk u ∧
-      (∀ y ∈ stepNewHistory D hs.reference t' P.Q, (t.action.extend (stepLabel T Ω R Λ) Φ.c.collection φ (fun _ => 𝒯.Rn) Bn
+      (∀ y ∈ stepNewHistory hs.reference t' P.Q, (t.action.extend (stepLabel T Ω R Λ) Φ.c.collection φ (fun _ => 𝒯.Rn) Bn
         (stepNewConst T Ω R Λ Φ.c.collection (𝒯.E.add 𝒯.Eg) 𝒯.Rn P.cd)).BackgroundIn (stepLabel T Ω R Λ) (C.spacing 0) Φ.c.hG (Φ.Sp.regularPairs Φ.c) Φ.Sp.derived
           (fieldStep hs.reference y).background.toConfig (t.stepFluct Φ.c f T Ω R Λ y) (t.pending (t.stepTermBase Φ.c f T Ω R Λ y))
           ((t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields Φ.c.boundaryParams (fieldStep hs.reference y).background)) ∧
@@ -224,7 +224,7 @@ theorem RegionPolymers.exists_boundaryFamily {𝒯 : TorusStep 𝒲 hk Rf D} {hs
   have hU : ∀ y : t.stepTermField Φ.c f T Ω R Λ, LatticeKappa.IsGField G (fieldStep hs.reference y).background.toConfig := fun _ => GField.isGField_toConfig _
   have hϑ := hs.threshold
   have hb := boundaryFields_step_lt (hT := hs.reference) (Q := P.Q) (Λ := Λ) ht hf hs hR hεb
-  have hold₁ : ∀ y ∈ stepNewHistory D hs.reference t' P.Q, HasOldField hs.reference y := fun y hy => hasOldField_of_mem hs hR hy
+  have hold₁ : ∀ y ∈ stepNewHistory hs.reference t' P.Q, HasOldField hs.reference y := fun y hy => hasOldField_of_mem hs hR hy
   have hbg := fun y hy => strict_fieldStep (Λ := Λ) hs ht hf hR hW hε hεb h0 (hold₁ y hy)
   have hreg := fun y hy => isRegularIn_fieldStep (Λ := Λ) hs ht hf hR hW hε hεb h0 (hold₁ y hy)
   have hRn := 𝒯.Rn_isBounded hRf hk
@@ -237,14 +237,14 @@ theorem RegionPolymers.exists_boundaryFamily {𝒯 : TorusStep 𝒲 hk Rf D} {hs
     have h3 : 1 ≤ C.L ^ 𝒲.ν.mc := Nat.one_le_pow _ _ C.L_pos
     have h4 := Nat.mul_le_mul_left (2 * (27 + C.L)) h3
     omega
-  have hF : ∀ y ∈ stepNewHistory D hs.reference t' P.Q, ∀ i μ x, t.stepFluct Φ.c f T Ω R Λ y i μ x ∈ G.lie := fun y hy => by
+  have hF : ∀ y ∈ stepNewHistory hs.reference t' P.Q, ∀ i μ x, t.stepFluct Φ.c f T Ω R Λ y i μ x ∈ G.lie := fun y hy => by
     obtain ⟨x, hx, hx'⟩ := exists_fluct_stepTermBase hf hs.isBoundaryChange hs.numbers (hs.outer Ω) hR hϑ (hold₁ y hy)
     exact stepFluct_mem_lie y (hx' ▸ ht.isTerm.fluct_mem x hx)
   have hcast : ∀ {m : ℕ} (e : C.size = m) (e' : m = C.size) (A : Form1 N C.size), Form1.cast e' (Form1.cast e A) = A := by rintro _ rfl _ A; rfl
-  have hF𝔉 : ∀ y ∈ stepNewHistory D hs.reference t' P.Q, (fun l => Form1.cast eN (t.stepFluct Φ.c f T Ω R Λ y l)) ∈ Φ.fluct (t.formation.step hk (.ofCascade Ω R Λ) T.hLR) := fun y hy =>
+  have hF𝔉 : ∀ y ∈ stepNewHistory hs.reference t' P.Q, (fun l => Form1.cast eN (t.stepFluct Φ.c f T Ω R Λ y l)) ∈ Φ.fluct (t.formation.step hk (.ofCascade Ω R Λ) T.hLR) := fun y hy =>
     show (fun l => Form1.cast Φ.D₀.size_eq_N0.symm (Form1.cast eN (t.stepFluct Φ.c f T Ω R Λ y l))) ∈ (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).fluctClass G Φ.s Φ.K₁ Φ.K₂ from
       Set.mem_of_eq_of_mem (funext fun l => hcast eN Φ.D₀.size_eq_N0.symm (t.stepFluct Φ.c f T Ω R Λ y l)) (hfl y hy)
-  have hb' : ∀ y ∈ stepNewHistory D hs.reference t' P.Q, ∀ l, 1 ≤ l → l ≤ n + 1 → ∀ μ x, (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields Φ.c.boundaryParams (fieldStep hs.reference y).background l μ x ∈ G.lie ∧
+  have hb' : ∀ y ∈ stepNewHistory hs.reference t' P.Q, ∀ l, 1 ≤ l → l ≤ n + 1 → ∀ μ x, (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields Φ.c.boundaryParams (fieldStep hs.reference y).background l μ x ∈ G.lie ∧
       ‖(t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields Φ.c.boundaryParams (fieldStep hs.reference y).background l μ x‖ < Φ.c.boundaryFieldRadius l / 2 := fun y hy l h1 hl μ x => by
     refine ⟨(hb y hy l μ x).1, ?_⟩
     by_cases hx : (μ, x) ∈ Sbn l
@@ -288,7 +288,7 @@ theorem RegionPolymers.exists_boundaryFamily {𝒯 : TorusStep 𝒲 hk Rf D} {hs
       rwa [show bC X i = _ from ite_eq_left hD])
     (hΛ := hΛ) (hmw := P.hmw) (hC := P.hC) (hθ := P.θ_nonneg) (hθ' := P.θ_lt) (hε := P.ε_pos) (hθr := P.rotation_le) (hτ := P.τr_le) (hν := P.ρ₁_le) (hγ₀ := P.ρ₀_le) (hν1 := P.ν₁_lt) (htγ := P.t₀_le)
     (hrb := hrbv) (h𝔉 := P.outer) (𝒟₀ := P.𝒟₀) (h𝒟f := P.pending_free) (hgood := P.good)
-    (Ωs := stepNewHistory D hs.reference t' P.Q) (F := fun y => t.stepFluct Φ.c f T Ω R Λ y) (p := fun y => t.pending (t.stepTermBase Φ.c f T Ω R Λ y))
+    (Ωs := stepNewHistory hs.reference t' P.Q) (F := fun y => t.stepFluct Φ.c f T Ω R Λ y) (p := fun y => t.pending (t.stepTermBase Φ.c f T Ω R Λ y))
     (U := fun y => (fieldStep hs.reference y.1).background.toConfig)
     (hb := fun y i => (t.formation.step hk (.ofCascade Ω R Λ) T.hLR).boundaryFields Φ.c.boundaryParams (fieldStep hs.reference y.1).background (i + 1))
     (hF := fun y => hF y.1 y.2) (hF𝔉 := fun y => hF𝔉 y.1 y.2) (hU := fun y => hU y.1) (hbl := fun y i μ x => (hb y.1 y.2 _ μ x).1)
@@ -303,11 +303,11 @@ theorem RegionPolymers.exists_boundaryFamily {𝒯 : TorusStep 𝒲 hk Rf D} {hs
   have hdeep : ∀ i : Fin n, (t.rFamily i).IsDefinedOnDeep Φ.D₀ Φ.Q₀ Φ.ρ Φ.roots := fun i => by
     obtain ⟨r, hr⟩ := ht.rTerms_defined ⟨i.succ, ∅⟩ (Nat.succ_pos _)
     exact RTermFamily.IsDefinedOnJoined.deep Φ.D₀ (t.label.succ_le_k i) hr
-  have hold : ∀ y ∈ stepNewHistory D hs.reference t' P.Q, ∀ (i : Fin n) X, IsConn X → (C.pi (i + 1) (t.label.succ_le_k i)).unionSites X ⊆ (stepLabel T Ω R Λ).innerΛ (i + 1) (t.label.succ_le_k i) →
+  have hold : ∀ y ∈ stepNewHistory hs.reference t' P.Q, ∀ (i : Fin n) X, IsConn X → (C.pi (i + 1) (t.label.succ_le_k i)).unionSites X ⊆ (stepLabel T Ω R Λ).innerΛ (i + 1) (t.label.succ_le_k i) →
       PairOn.ofCurrent (aC Φ.D₀.toSeqDom) Φ.c.hG ((t.rFamily i).sites X) (fieldStep hs.reference y).background.toConfig ∈ (t.rFamily i).domain X := fun y hy i X hX hXΛ =>
     mem_rTerm_fieldStep hs ht hf hR hW hε hεb h0 (hold₁ _ hy) (Nat.succ_pos _) (Nat.succ_le_succ i.2.le) (hdeep i) (by rcases (ht.isTerm.rTerm i).width_eq with h | h <;> omega) hX hXΛ
   -- the sum is real at the backgrounds
-  have him : ∀ y ∈ stepNewHistory D hs.reference t' P.Q, ∀ X, (newBoundaryTerm (P.Pt y) (𝒯.E.add 𝒯.Eg) 𝒯.Rn (aC (S₀).seqDom) Φ.c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
+  have him : ∀ y ∈ stepNewHistory hs.reference t' P.Q, ∀ X, (newBoundaryTerm (P.Pt y) (𝒯.E.add 𝒯.Eg) 𝒯.Rn (aC (S₀).seqDom) Φ.c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
       (fieldStep hs.reference y).background.toConfig X + ∑ i : Fin n, if hD : ((i : ℕ) + 1) + Φ.c.collection.depth C (i + 1) = n + 1 then
         (t.rFamily i).collectedBoundaryInto (stepLabel T Ω R Λ) hD hk X (PairOn.ofCurrent (aC (S₀).seqDom) Φ.c.hG ((C.pi (n + 1) hk).unionSites X) (fieldStep hs.reference y).background.toConfig) else 0).im = 0 := fun y hy X => by
     have hr : ∀ Y, (PairOn.ofCurrent (aC (S₀).seqDom) Φ.c.hG Y (fieldStep hs.reference y).background.toConfig).IsReal G := fun Y => PairOn.isReal_ofCurrent Φ.c.hG (Complex.ofReal_im _) (hU y)
@@ -331,7 +331,7 @@ theorem RegionPolymers.exists_boundaryFamily {𝒯 : TorusStep 𝒲 hk Rf D} {hs
       · exact Complex.zero_im
   rw [e] at him
   -- the numbers `P(X)` are the real parts of the parts
-  have hre : ∀ y ∈ stepNewHistory D hs.reference t' P.Q, ∀ (a : ℂ) X (q : ℂ), (newBoundaryTerm (P.Pc y) (𝒯.E.add 𝒯.Eg) 𝒯.Rn a Φ.c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
+  have hre : ∀ y ∈ stepNewHistory hs.reference t' P.Q, ∀ (a : ℂ) X (q : ℂ), (newBoundaryTerm (P.Pc y) (𝒯.E.add 𝒯.Eg) 𝒯.Rn a Φ.c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
       (fieldStep hs.reference y).background.toConfig X + q).re = (newBoundaryTerm (P.Pt y) (𝒯.E.add 𝒯.Eg) 𝒯.Rn a Φ.c.hG ((stepLabel T Ω R Λ).Λ (n + 1)) ((stepLabel T Ω R Λ).innerΛ (n + 1) hk)
         (fieldStep hs.reference y).background.toConfig X + q).re := fun y hy a X q => by
     unfold newBoundaryTerm

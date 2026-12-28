@@ -150,7 +150,7 @@ of a constant. The integrand is real and nonnegative, and so is the product of t
 theorem integrand_eq (i : o.Inner) (hba : ba.IsGood) (hcb : ∀ j < n, |(D.coupling j ^ 2)⁻¹ - (D.coupling (j + 1) ^ 2)⁻¹| ≤ b) (hD : D.IsRealOnReal G (Φ.Sp.regularPairs Φ.c) Φ.Sp.derived n)
     (hgD : Φ.s.g n ^ 2 = D.coupling n ^ 2) (hf : RegionFieldNums 𝒲 n) {Bb εb η : ℝ} (hw' : RegionWalkNums 𝒲 n ba.u Bb εb η) (hi : o.IsGoodInner i) (hP : ∀ y, o.IsInnerPot i y) {cd : ℝ}
     (hcd : ((Real.log (∫ Z, Real.exp (-(fieldStep h.split.reference y.1).innerGaussForm Λ Z / 2)) : ℝ) : ℂ) = cd + ∑ X ∈ domains (C.pi (n + 1) hk).num, (i.X y).detPolymer 𝒲.Br_eq X) :
-    t.stepTermIntegrand Φ.c D f T h.split.reference Ω R t' Λ y.1 =
+    t.stepTermIntegrand Φ.c f T h.split.reference Ω R t' Λ y.1 =
       (Φ.c.historyTests.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) (t.stepTermToBlock Φ.c f T Ω R Λ y.1) *
         (((stepLocalWeights ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m h.split.numbers.M_le h.newΛ_eq h.stateLocal t').toStepWeights h.newΛ_eq).total h.newΛ_eq y.1 : ℝ≥0) : ℝ) •
           Complex.exp (t.exponentAt Φ.c D (t.stepTermBase Φ.c f T Ω R Λ y.1) (fieldStep h.split.reference y.1).background +
@@ -165,7 +165,7 @@ theorem integrand_eq (i : o.Inner) (hba : ba.IsGood) (hcb : ∀ j < n, |(D.coupl
     (fun _ _ _ _ _ b _ => (mul_le_mul_of_nonneg_left (h.boundaryField_lt hQ y ht b).le exists_stepTermIntegrand_eq_weight_smul.choose_spec.1.le).trans hf.weight_le)
     (𝒥 := o.innerExp i hP y) (fun _ _ _ _ _ => o.innerIntegral_eq (h := h) hQ y i hba hcb hf hw' hi hP)
   rw [mul_comm (stepTermConstant h.split.reference y.1), mul_smul, o.exp_eq (h := h) y i hi hP hcd] at k
-  obtain ⟨q, hq, hq'⟩ := stepTermIntegrand_eq_ofReal h.split.reference (R := R) (t' := t') (Λ := Λ) ht.isTerm (ht.isTerm.isPositive hD) y.1
+  obtain ⟨q, hq, hq'⟩ := stepTermIntegrand_eq_ofReal h.split.reference (R := R) (t' := t') (Λ := Λ) (ht.isTerm.isPositive hD) y.1
   have hw0 : 0 ≤ Φ.c.historyTests.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω) (t.stepTermToBlock Φ.c f T Ω R Λ y.1) *
       (((stepLocalWeights ba.A ba.γr_nonneg ba.innerSet_subset ba.u.m h.split.numbers.M_le h.newΛ_eq h.stateLocal t').toStepWeights h.newΛ_eq).total h.newΛ_eq y.1 : ℝ≥0) :=
     mul_nonneg (regionTest_mem_Icc ..).1 (NNReal.coe_nonneg _)

@@ -249,6 +249,52 @@ theorem norm_stepTermIntegrand_le (Φ : GField G (C.cellNum n) → E)
 
 end Pointwise
 
+/-! ### The integrand of a new term at a real function -/
+
+section OfReal
+
+open scoped ComplexOrder
+
+variable (Ω : ℓ.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx) (t' : ℝ≥0∞)
+  (Λ : Finset (C.r (n + 1) hk).Idx)
+
+/-- `p • 𝟏_s (c • Φ)` commutes with `ℝ → ℂ`. -/
+private theorem smul_indicator_smul_ofReal {α : Type*} (p : ℝ) (s : Set α) (c Φ : α → ℝ)
+    (x : α) : p • s.indicator (fun A ↦ c A • (Φ A : ℂ)) x =
+      ((p • s.indicator (fun A ↦ c A • Φ A) x : ℝ) : ℂ) := by
+  by_cases hx : x ∈ s <;> simp [hx, Complex.real_smul]
+
+/-- **The integrand of a new term commutes with `ℝ → ℂ`**: at the complex function `Φ` of a real
+function, it is the real integrand at `Φ` (the factors other than `Φ` are real, and the integral
+over the inner variable commutes with `Complex.ofReal`, `integral_ofReal`). -/
+theorem stepTermIntegrand_ofReal (Φ : GField G (C.cellNum n) → ℝ)
+    (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier) (Vout : ℓ.stepOutBonds Ω → G.carrier)
+    (Aout : (Label.StepChoice.ofCascade Ω R Λ).outerBonds Λ → LieSpace H.cubeTest.hG) :
+    T.stepTermIntegrand Ω R t' Λ (fun V ↦ (Φ V : ℂ)) w Vout Aout =
+      (T.stepTermIntegrand (E := ℝ) Ω R t' Λ Φ w Vout Aout : ℂ) := by
+  simp only [stepTermIntegrand]
+  split_ifs
+  · simp only [BoundaryChangeStep.regionInnerIntegral, fluctFactor, stepFluctFactor]
+    rw [smul_eq_mul, Complex.ofReal_mul, Complex.real_smul]
+    congr 1
+    refine Eq.trans (integral_congr_ae (.of_forall fun Ain ↦ ?_)) integral_ofReal
+    exact smul_indicator_smul_ofReal ..
+  · simp
+
+/-- **The integrand of a new term at a nonnegative complex function is nonnegative**
+(`stepTermIntegrand_nonneg`, through `stepTermIntegrand_ofReal`). -/
+theorem stepTermIntegrand_nonneg_of_complex {Φ : GField G (C.cellNum n) → ℂ} (hΦ : ∀ V, 0 ≤ Φ V)
+    (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier) (Vout : ℓ.stepOutBonds Ω → G.carrier)
+    (Aout : (Label.StepChoice.ofCascade Ω R Λ).outerBonds Λ → LieSpace H.cubeTest.hG) :
+    0 ≤ T.stepTermIntegrand Ω R t' Λ Φ w Vout Aout := by
+  have hre : Φ = fun V ↦ ((Φ V).re : ℂ) :=
+    funext fun V ↦ Complex.eq_re_of_ofReal_le (r := 0) (by simpa using hΦ V)
+  rw [hre, stepTermIntegrand_ofReal]
+  exact Complex.zero_le_real.2
+    (stepTermIntegrand_nonneg (fun V ↦ (Complex.nonneg_iff.1 (hΦ V)).1) w Vout Aout)
+
+end OfReal
+
 /-! ### The integrand of a new term over the outer variable -/
 
 /-- **The integrand of a new term is integrable over the outer variable** (Core, implicit in the
