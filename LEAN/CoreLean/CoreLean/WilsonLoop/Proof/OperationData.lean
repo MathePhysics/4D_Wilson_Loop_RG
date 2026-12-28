@@ -1,9 +1,11 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
+public import CoreLean.WilsonLoop.Core.ComponentIntegralConstruction
 public import CoreLean.WilsonLoop.Core.ComponentNearData
 public import CoreLean.WilsonLoop.Core.StageChainEnds
 public import CoreLean.WilsonLoop.Core.StageChainLocalData
+public import CoreLean.WilsonLoop.Core.StageComponentIntegral
 public import CoreLean.WilsonLoop.Core.StageReadLayerBonds
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ChangeOfVariablesJacobian
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
@@ -26,8 +28,11 @@ new terms needs.
   stages are Haar distributed in the reference measure of a treated component, in a block which is
   in local form on the bonds of the layers which meet the component.
 * `ParameterConstants.TubeSetting.exists_isConstruction_rOperationData_historyDensity`: the terms of
-  `F_{n+1} T ϱ^h_n` have integrals over the old fields with the properties of the construction
-  (`sorry`, a debt), for the component forms which the run carries;
+  `F_{n+1} T ϱ^h_n` have integrals over the old fields with the properties of the construction, for
+  the component forms which the run carries: the integrals in the coordinates of the stages
+  (`MinimiserConstants.IsStageNumbers.componentIntegral`), with three clauses left as debts
+  (`mem_image_stageChain_historyDensity`, `exists_stageParamSet_historyDensity`,
+  `isOverSlab_componentIntegral_historyDensity`, `sorry`);
   `ParameterConstants.TubeSetting.hasROperationData_historyDensity`: so the step
   `RunData.next` drops no term of the densities of a history.
 
@@ -40,6 +45,8 @@ new terms needs.
 @[expose] public section
 
 open MeasureTheory
+
+open scoped NNReal
 
 noncomputable section
 
@@ -121,6 +128,169 @@ theorem exists_haarBlock_stageFineBonds_historyDensity {n : ℕ} (hn : n + 1 ≤
     (Finset.mem_Ico.1 k.1.2).2 (Finset.mem_inter.1 k.2.2).1 (Finset.mem_inter.1 k.2.2).2⟩)
     (fun _ _ h ↦ Label.stageHaarBond_injective (Subtype.mk.inj h)) fun _ ↦ rfl⟩
 
+/-- **The data of the stages lie in the image of the composite of the stages where the integrand
+and `Π^Θ_X` do not vanish** (Core, `lem:stage-coordinates`(ii) at the stages `h, …, n`, chained as
+in `lem:stage-coordinates`(iii)): at a field of a term of `F_{n+1} T ϱ^h_n` at which the integrand
+and `Π^Θ_X` do not vanish, the data of the label on the bonds of the data of the stages are the
+image, under the composite of the stages at the data of the label, of a point of its domain.  At
+every stage the field of the stage passes the tests of `Π^Θ_X` (`φ_m χ'_j ≠ 0`), so it lies in the
+image of the coordinates of the stage (`IsStageNumbers.mem_stageImage`), at the averages of the
+previous stage.
+
+`sorry`, a debt: the chaining of `IsStageNumbers.mem_stageImage` along the stages. -/
+theorem mem_image_stageChain_historyDensity (hR : S.IsRunData 𝔇)
+    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+    (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
+    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    (i : (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).Index)
+    (X : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.largeComponents)
+    (hS : X.1 ∈ S.historyOldComponents 𝔇 β x n hn i)
+    (hXo : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.IsSmallOld
+      (𝔇.op (n + 1)).toOperationParams X)
+    {y : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).Field}
+    (hy : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).integrand y ≠ 0) {Rb : SignedPerm (Fin 4)}
+    (hRb : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).operationGaugeFactor (𝔇.op (n + 1)) 𝔇.hL
+        (𝔇.c.stageNumbers (S.parameterSystem x).coupling) X Rb 𝔇.s y ≠ 0) :
+    (hXo.stageOldEquiv (𝔇.c.stageNumbers (S.parameterSystem x).coupling).cubeTest.hG).symm
+        (fun k ↦ (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+          (historyCoeff β x n)).term i).data y).toBond
+            (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+              (historyCoeff β x n)).term i).label.stageHaarBond
+                (𝔇.op (n + 1)).toOperationParams X k)) ∈
+      hXo.stageChain 𝔇.hL (𝔇.c.stageNumbers (S.parameterSystem x).coupling)
+          (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+            (historyCoeff β x n)).term i).data y) 0 ''
+        hXo.stageChainDomain 𝔇.hL (𝔇.c.stageNumbers (S.parameterSystem x).coupling)
+          (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+            (historyCoeff β x n)).term i).data y) := by
+  have _ := @MinimiserConstants.IsStageNumbers.mem_stageImage
+  have _ := @Label.IsSmallOld.stageCoarseBonds_inter_stageFineBonds_succ
+  have _ := @Label.IsSmallOld.stageFineBonds_oldOrder_subset_bondsMeeting_Ω
+  sorry
+
+/-- **The parameters of the integral of a component in the coordinates of the stages can be cut
+off** (Core, `thm:r-operation`(v), (vi), `lem:stage-coordinates`(iii), `def:density`(iv)): for the
+integral of a treated component of a term of `F_{n+1} T ϱ^h_n` in the coordinates of the stages
+(`IsStageNumbers.componentIntegral`), there is a measurable set `R` of parameters (the Haar field
+near `X` and the rest of the Haar block of the data of the stages) which contains the parameters of
+the fields at which the integrand and `Π^Θ_X` do not vanish, on which the masses of the integral
+are bounded, and on which the mass does not vanish where the test function of a new label in which
+`X` is of the first class does not.
+
+The set `R` is ours (`Core/StageComponentIntegral.lean`, implementation notes): the Core does not
+integrate over the parameters.  The bound of the masses is that of the Jacobians of the stages
+(`eq:stage-jacobian`, `thm:r-operation`(vi)) on the bounded domains of the coordinates, times the
+measure of `R`.  Tentative: the last clause is not stated in the Core
+(`Core/ComponentIntegral.lean`, implementation notes).
+
+`sorry`, a debt. -/
+theorem exists_stageParamSet_historyDensity (hR : S.IsRunData 𝔇)
+    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+    (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
+    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    (i : (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).Index)
+    (X : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.largeComponents)
+    (hS : X.1 ∈ S.historyOldComponents 𝔇 β x n hn i)
+    (hXo : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.IsSmallOld
+      (𝔇.op (n + 1)).toOperationParams X)
+    (B : (𝔇.freshForm (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n) i).HaarBlock X
+      (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.stageHaarIndex (𝔇.op (n + 1)).toOperationParams X)
+      (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.stageHaarBond (𝔇.op (n + 1)).toOperationParams X))
+    (hB : B.IsLocalOn (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.componentLayerBonds X)) {c : ℝ}
+    (hc : 𝔇.c.minimiser.IsStageConstant 𝔇.c.hr 𝔇.c.hG c)
+    (hN : 𝔇.c.minimiser.IsStageNumbers 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc c
+      (𝔇.c.stageNumbers (S.parameterSystem x).coupling) (𝔇.op (n + 1)) (n + 1))
+    (hℓ : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.IsolatedRelics)
+    (x₀ : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).Field)
+    (c₀ : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.stageHaarIndex (𝔇.op (n + 1)).toOperationParams X →
+      G.carrier) :
+    ∃ R, ∃ hRm : MeasurableSet R,
+      (∀ y, ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+          (historyCoeff β x n)).term i).integrand y ≠ 0 →
+        ∀ Rb, ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+            (historyCoeff β x n)).term i).operationGaugeFactor (𝔇.op (n + 1)) 𝔇.hL
+              (𝔇.c.stageNumbers (S.parameterSystem x).coupling) X Rb 𝔇.s y ≠ 0 →
+          B.localParam (𝔇.op (n + 1)) y ∈ R) ∧
+      (∃ m : ℝ≥0, ∀ W, (hN.componentIntegral hc B hXo hℓ 𝔇.hL x₀ c₀ hRm).mass W ≤ m) ∧
+      ∀ ρ : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+          (historyCoeff β x n)).term i).label.RChoice,
+        ρ.TreatsSmallOld (𝔇.op (n + 1)).toOperationParams →
+          ρ.treated ⊆ S.historyOldComponents 𝔇 β x n hn i → X.1 ∈ ρ.first →
+            ∀ᵐ W ∂(Measure.pi fun _ : ((𝔇.fresh (S.historyForm 𝔇 β x n
+                (Nat.le_of_succ_le hn)) hn (historyCoeff β x n)).term i).label.offBoxBonds
+                  (𝔇.op (n + 1)) X ↦ haar G),
+              ∀ V : GField G (S.cubeSystem.cellNum (n + 1)),
+                GField.restrict (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+                  (historyCoeff β x n)).term i).label.offBoxBonds (𝔇.op (n + 1)) X) V = W →
+                (𝔇.c.stageNumbers (S.parameterSystem x).coupling).toHistoryTests.labelTest
+                    (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+                      (historyCoeff β x n)).term i).label.rLabel ρ
+                        (S.cubeSystem.lt_L_mul_R_of_le_L 𝔇.hL (n + 1))) V ≠ 0 →
+                  (hN.componentIntegral hc B hXo hℓ 𝔇.hL x₀ c₀ hRm).mass W ≠ 0 := by
+  sorry
+
+/-- **The old fields which the integral of a component in the coordinates of the stages gives lie
+over the field `V_{n+1}` on the slab** (Core, `eq:preparatory-field`, `lem:stage-coordinates`):
+where the density does not vanish, the variables of the level `n + 1` are in the domain of the
+composite of the stages, and the averages of the last stage on the slab, the field `V_{n+1}` there,
+are the field `W` on the slab from which the composite starts.
+
+`sorry`, a debt. -/
+theorem isOverSlab_componentIntegral_historyDensity (hR : S.IsRunData 𝔇)
+    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+    (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
+    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    (i : (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).Index)
+    (X : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.largeComponents)
+    (hS : X.1 ∈ S.historyOldComponents 𝔇 β x n hn i)
+    (hXo : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.IsSmallOld
+      (𝔇.op (n + 1)).toOperationParams X)
+    (B : (𝔇.freshForm (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n) i).HaarBlock X
+      (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.stageHaarIndex (𝔇.op (n + 1)).toOperationParams X)
+      (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.stageHaarBond (𝔇.op (n + 1)).toOperationParams X))
+    (hB : B.IsLocalOn (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.componentLayerBonds X)) {c : ℝ}
+    (hc : 𝔇.c.minimiser.IsStageConstant 𝔇.c.hr 𝔇.c.hG c)
+    (hN : 𝔇.c.minimiser.IsStageNumbers 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc c
+      (𝔇.c.stageNumbers (S.parameterSystem x).coupling) (𝔇.op (n + 1)) (n + 1))
+    (hℓ : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.IsolatedRelics)
+    (x₀ : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).Field)
+    (c₀ : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.stageHaarIndex (𝔇.op (n + 1)).toOperationParams X →
+      G.carrier)
+    {R : Set (((((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.nearHaarBonds (𝔇.op (n + 1)) X) → G.carrier) ×
+        B.factor.Rest)}
+    (hRm : MeasurableSet R) :
+    (hN.componentIntegral hc B hXo hℓ 𝔇.hL x₀ c₀ hRm).IsOverSlab := by
+  have _ := @Label.IsSmallOld.slabBonds_eq
+  have _ := @Label.IsSmallOld.slabBonds_subset_stageCoarseBonds
+  sorry
+
 /-- **The terms of `F_{n+1} T ϱ^h_n` have integrals over the old fields of their small and old
 components** (Core, `thm:r-operation`(i), (v), `lem:stage-coordinates`): data of the operation of
 the order `n + 1` for the component form of the term, with the properties of the construction
@@ -138,21 +308,24 @@ The small tori are excluded by the theorem's own conditions, `20 M a_k < ℓ_�
 (`TubeSetting.Admits`) satisfy them, and the run data of the construction have `IsOperationNumbers`
 on these tori (`RunFamily.IsWLRun`).
 
-The integrals are asked in the components on which the operation acts (`historyOldComponents`).  If
-there are none there is nothing to prove (`HasROperationData.of_eq_empty`).
+The integrals are asked in the components on which the operation acts (`historyOldComponents`),
+one component at a time (`HasROperationData.of_forall_exists`).
 
 The component form is the one which the run carries (`historyForm`): its splitting sends each
 variable of an earlier step, the outer variable `A'^out` among them, to the component which its bond
 meets, with its own measure.  So the change of variables of a component concerns the fields of this
 component alone.
 
-`sorry`, a debt: the Core proves the change of variables for the terms of the construction, by
-`lem:stage-coordinates`.  The composite of the stages is a change of variables for any data `V₀`
-from which the stages read their fixed fields
-(`MinimiserConstants.IsStageNumbers.isChangeOfVariables_stageChain`); here `V₀` is identified with
-the data of the label (`def:successive-sequences`(ii)).
-Tentative: the clause `mass_ne_zero` of `IsConstruction` is not stated in the Core
-(`Core/ComponentIntegral.lean`, implementation notes). -/
+The integral of a component is the one of the Core, in the coordinates of the stages
+(`MinimiserConstants.IsStageNumbers.componentIntegral`), on the Haar block of the data of the stages
+of `exists_haarBlock_stageFineBonds_historyDensity`; it is a change of variables
+(`IsStageNumbers.isChangeOfVariables_componentIntegral`) onto a set which carries the integrand
+times `Π^Θ_X` (`HaarBlock.IsLocalOn.nearFields_mem_stageCarrier`), by
+`mem_image_stageChain_historyDensity`.  The other clauses are
+`isOverSlab_componentIntegral_historyDensity` and `exists_stageParamSet_historyDensity` (`sorry`,
+debts).  Tentative: the clause `mass_ne_zero` of
+`IsConstruction` is not stated in the Core (`Core/ComponentIntegral.lean`, implementation
+notes). -/
 theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
@@ -166,92 +339,27 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
   have : Nonempty ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).term i).Field := Density.nonempty_field_term_stepOpt
     (S.nonempty_field_historyDensity 𝔇 β x (Nat.le_of_succ_le hn)) _ i
-  by_cases hX : S.historyOldComponents 𝔇 β x n hn i = ∅
-  · exact DensityTerm.ComponentForm.HasROperationData.of_eq_empty _ hX
-  -- The coordinates of the stages (`lem:stage-coordinates`): the measure of the old fields is
-  -- disintegrated over the block field, one stage at a time.
-  have _ := @MinimiserConstants.exists_isStageReferenceConstant
-  have _ := @MinimiserConstants.IsStageReferenceConstant.isReferenceFamily
-  have _ := hop.exists_isStageConstant
-  have _ := @Label.IsSmallOld.val_stageScaledCoordinate
-  have _ := @MinimiserConstants.IsStageNumbers.integral_smul_eq.{0}
-  -- Where `φ_m χ'_j ≠ 0` the field of the stage lies in the image of its coordinates.
-  have _ := @MinimiserConstants.IsStageNumbers.mem_stageImage
-  -- How the stages are chained: the field of the stage `j + 1` is the datum of the label on the
-  -- bonds of `𝖻(D_{j+1})` with an end in `Ω_{j+1}` and the averages of the stage `j` on the others;
-  -- the field of the first stage is the datum of the label; the averages of the last stage off the
-  -- box are the field `V_{n+1}` on the slab.
-  have _ := @Label.IsSmallOld.stageCoarseBonds_inter_stageFineBonds_succ
-  have _ := @Label.IsSmallOld.stageFineBonds_oldOrder_subset_bondsMeeting_Ω
-  have _ := @Label.IsSmallOld.slabBonds_eq
-  have _ := @Label.IsSmallOld.slabBonds_subset_stageCoarseBonds
-  -- The stages compose: their composite carries the measure of the variables of the integral of
-  -- the component, with the product of the densities of the stages, to the product Haar measure of
-  -- the old fields (`thm:r-operation`(v), `lem:stage-coordinates`(iii)).  The composite holds for
-  -- every `V₀`; with `V₀` the data of the label it is the composite of the Core
-  -- (`def:successive-sequences`(ii)), and the levels `n`, `h` are the variables of the integral and
-  -- the old fields: these identifications are steps of this proof.
-  have _ := @MinimiserConstants.IsStageNumbers.isChangeOfVariables_stageChain
-  -- The ends of the chain: the variables of the level `h` are the data of the stages, which with
-  -- the rest of their Haar block are the old fields of the component, with the measure `τ_X`;
-  -- those of the level `n` are the field on the slab and the other variables of the integral.  In
-  -- these coordinates the composite of the stages carries the product of the Haar measure on the
-  -- slab and of the measures of the other variables to the product Haar measure of the data of the
-  -- stages.
-  have _ := @DensityTerm.ComponentForm.HaarBlock.measurePreserving_stageOldFieldsEquiv
-  have _ := @DensityTerm.ComponentForm.HaarBlock.stageOldFieldsEquiv_fst_apply
-  have _ := @Label.IsSmallOld.measurePreserving_stageSlabEquiv
-  have _ := @MinimiserConstants.IsStageNumbers.isChangeOfVariables_stageChain_slab
-  -- What a stage reads: its map, density and domain read the data `V₀` overwritten by the kept
-  -- variables on `stageReadBonds` only, which contain no bond of `𝖻(D_i)`, `i ≤ j`, or of `𝖼(D_i)`,
-  -- `i ≥ j`.
-  have _ := @Label.IsSmallOld.dependsOnBonds_stageMap
-  have _ := @Label.IsSmallOld.dependsOnBonds_stageDensity
-  have _ := @Label.IsSmallOld.dependsOnBonds_stageCoordinateDomain
-  have _ := @Label.IsSmallOld.disjoint_stageReadBonds_stageVariableBonds
-  have _ := @Label.IsSmallOld.disjoint_stageReadBonds_stageAverageBonds
-  -- The factorisation of the data of the label on these bonds: on `𝖣_X` the data are a measurable
-  -- function of the old fields near `X`, and for a block in local form on the bonds which the
-  -- stages read, a measurable function `localData` of the Haar field near `X` and of the rest of
-  -- the block off its bonds.  Then `V₀ := localData (W_near, r)` is a function of the parameters
-  -- which the composite keeps; on the bonds of the block it has fixed values, which the variables
-  -- of the chain overwrite before any stage reads them.  The block of the run is in local form on
-  -- the layers which meet `X` (`exists_haarBlock_stageFineBonds_historyDensity`), and the bonds
-  -- which the stages read and no earlier stage writes are such bonds, in `𝖣_X`.
-  have _ := @Label.IsSmallOld.stageReadBonds_subset
-  have _ := @Label.IsSmallOld.stageReadBonds_subset_dataBonds
-  have _ := @DensityTerm.ComponentForm.data_eqOn_nearData
-  have _ := @DensityTerm.ComponentForm.measurable_nearData
-  have _ := @DensityTerm.ComponentForm.HaarBlock.IsLocalOn.data_eqOn_localData
-  have _ := @DensityTerm.ComponentForm.HaarBlock.measurable_localData
-  have _ := @DensityTerm.ComponentForm.HaarBlock.localData_toBond
-  have _ := @DensityTerm.ComponentForm.HaarBlock.IsLocalOn.comap
-  -- So the chain at the data of the label is the chain at `V₀ := localData (localParam x)`: the
-  -- stages read the data of the chain on `stageDataReadBonds` only (`stageChain_congr`), which are
-  -- layer bonds meeting `X`, in `𝖣_X`, off the bonds of the block (`stageDataReadBonds_subset`);
-  -- the parameters `localParam x` (the Haar field near `X`, the rest of the block) do not read the
-  -- coordinates of the block, the variables of the level `h` (`localParam_congr`).
-  have _ := @DensityTerm.ComponentForm.HaarBlock.IsLocalOn.stageChain_data_eq
-  have _ := @DensityTerm.ComponentForm.HaarBlock.IsLocalOn.stageStepSet_data_eq
-  have _ := @DensityTerm.ComponentForm.HaarBlock.IsLocalOn.stageStepWeight_data_eq
-  have _ := @DensityTerm.ComponentForm.HaarBlock.localParam_congr
-  have _ := @DensityTerm.ComponentForm.HaarBlock.measurable_localParam
-  -- The density `J(W, g_j B_j) g_j^{d #D*_j}` of `eq:stage-jacobian` in the coordinates `B_j`: the
-  -- change of variables formula of Mathlib on a set where the map is injective and differentiable.
-  have _ := @MeasureTheory.Measure.isChangeOfVariables_of_hasFDerivWithinAt.{0}
-  have _ := @IsDiffeomorphOn.isChangeOfVariables.{0}
-  have _ := @MeasureTheory.Measure.IsChangeOfVariables.comp.{0, 0, 0}
-  have _ := @MeasureTheory.Measure.isChangeOfVariables_prodMk.{0, 0, 0}
-  have _ := @DensityTerm.ComponentForm.ComponentIntegral.isChangeOfVariables_iff
-  -- The fields of a stage are Haar distributed under the measure of the component, independently
-  -- of its other fields: the steps carry the Haar measure of `V^{out}_j` into the component.
-  have _ := S.exists_haarBlock_stageFineBonds_historyDensity 𝔇 β x hn i
-  have _ := @DensityTerm.ComponentForm.ROperationData.ofSmallOld
-  -- The state of the term is local component by component, so that the data which it reads at the
-  -- base values of the first class are those of the old fields.
-  have _ := S.componentLocal_historyForm 𝔇 β x n (Nat.le_of_succ_le hn)
-  have _ := @Density.componentLocal_stepOptComponentForm
-  sorry
+  -- The numbers of the stages at the order `n + 1`.
+  obtain ⟨c, hc, hstage⟩ := hop.exists_isStageConstant
+  have hN := hstage x hx (n + 1) hn
+  rw [coupling_historyDensity]
+  -- Component by component: the integral in the coordinates of the stages, on a Haar block of the
+  -- data of the stages in local form on the layers which meet the component.
+  refine DensityTerm.ComponentForm.HasROperationData.of_forall_exists fun X hS hXo ↦ ?_
+  obtain ⟨B, hB⟩ := S.exists_haarBlock_stageFineBonds_historyDensity 𝔇 β x hn i X hS
+  have hℓ := (Density.isSpaced_label_stepOpt (S.isSpaced_label_historyDensity 𝔇 β x n _) _
+    i).isolatedRelics
+  have hs := 𝔇.stateLocal_freshForm _ hn (historyCoeff β x n) i
+  have hcl := 𝔇.componentLocal_freshForm (S.componentLocal_historyForm 𝔇 β x n _) hn
+    (historyCoeff β x n) i
+  obtain ⟨R, hRm, hRmem, hmass, hne⟩ := S.exists_stageParamSet_historyDensity 𝔇 β x hR hop hx
+    hreg hn hnum i X hS hXo B hB hc hN hℓ (Classical.arbitrary _) 1
+  refine ⟨hN.componentIntegral hc B hXo hℓ 𝔇.hL (Classical.arbitrary _) 1 hRm,
+    ⟨⟨_, hN.isChangeOfVariables_componentIntegral hc B hXo hℓ 𝔇.hL _ 1 hRm,
+      fun y hy Rb hRb ↦ hB.nearFields_mem_stageCarrier hXo _ 1 R hs hcl (hRmem y hy Rb hRb)
+        (S.mem_image_stageChain_historyDensity 𝔇 β x hR hop hx hreg hn hnum i X hS hXo hy hRb)⟩,
+      S.isOverSlab_componentIntegral_historyDensity 𝔇 β x hR hop hx hreg hn hnum i X hS hXo B hB
+        hc hN hℓ _ 1 hRm, hmass, hne⟩⟩
 
 /-- **No term of the densities of a history is dropped** by the operation (Core,
 `thm:r-operation`(i); `RunData.next`, `RunData.HasROperationData`). -/

@@ -20,9 +20,9 @@ file proves the hypotheses for the terms of the runs of the construction, for sm
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.RunData.hasHistories_fresh`, `.stateLocal_freshForm`,
-  `.hasHistorySupport_fresh`: the terms of `F T ϱ` have the histories, the local states and the
-  supports of `def:density`(iv) if those of `ϱ` have.
+* `CoreLean.WilsonLoop.RunData.hasHistories_fresh`, `.hasHistorySupport_fresh`: the terms of
+  `F T ϱ` have the histories and the supports of `def:density`(iv) if those of `ϱ` have (the local
+  states: `RunData.stateLocal_freshForm`).
 * `ParameterConstants.TubeSetting.dataRegular_fresh_historyDensity`: the data of the terms of
   `F_{n+1} T ϱ^h_n` are regular on `W⁺` with `δ̄_{n+1}`, by `prop:history-regular`(i).
 * `PreCouplingConstants.eventually_isRegularData_chainOldData`: **`lem:term-data` along the runs**.
@@ -71,11 +71,6 @@ theorem hasHistories_fresh (hf : ∀ i, (f i).StateLocal) (h : ∀ i, (ϱ.term i
   (Density.hasHistories_term_stepOpt (fun _ hσ i ↦
     𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hf i) h i).mulIntegrand _
       (CoreTerm.measurable_historyFactor _ a)
-
-/-- The state of the terms of `F T ϱ` is local on the fibres (Core, `def:density`(iv)). -/
-theorem stateLocal_freshForm (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k) (a : ℝ)
-    (i : (𝔇.fresh f hk a).Index) : (𝔇.freshForm f hk a i).StateLocal :=
-  Density.stateLocal_stepOptComponentForm a _ i
 
 /-- **The terms of `F T ϱ` are carried by their history sets and the supports of their test
 functions** (Core, `def:density`(iv), `lem:step-term`), if those of `ϱ` are and the step data carry

@@ -24,6 +24,8 @@ the terms of `F T ϱ_n` on these bonds at fixed values of the fields which they 
 * `RunData.hasLocalComponentHaarBlocks_nextForm`: so have those of `𝐑 F T ϱ`.
 * `RunData.hasLocalComponentHaarBlocks_runForm`: the terms of a run have it if the forms of the
   terms of `ϱ₀` have local states.
+* `RunData.stateLocal_freshForm`, `RunData.componentLocal_freshForm`: the states of the terms of
+  `F T ϱ` are local on the fibres, and component by component if those of `ϱ` are.
 
 ## References
 
@@ -58,6 +60,19 @@ theorem hasLocalComponentHaarBlocks_freshForm {ϱ : Density C G n}
     (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hs i)
     (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hc i)
     (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hf i) i
+
+/-- The state of the terms of `F T ϱ` is local on the fibres (Core, `def:density`(iv)). -/
+theorem stateLocal_freshForm {ϱ : Density C G n} (f : ∀ i, (ϱ.term i).ComponentForm)
+    (hk : n < C.k) (a : ℝ) (i : (𝔇.fresh f hk a).Index) : (𝔇.freshForm f hk a i).StateLocal :=
+  Density.stateLocal_stepOptComponentForm a _ i
+
+/-- **The state of the terms of `F T ϱ` is local component by component** (Core,
+`def:density`(iv)) if those of the terms of `ϱ` are, in the forms `f`. -/
+theorem componentLocal_freshForm {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm}
+    (hc : ∀ i, (f i).ComponentLocal) (hk : n < C.k) (a : ℝ) (i : (𝔇.fresh f hk a).Index) :
+    (𝔇.freshForm f hk a i).ComponentLocal :=
+  Density.componentLocal_stepOptComponentForm a _
+    (fun _ hσ i ↦ 𝔇.componentForm_eq_of_mem_stepData hσ i ▸ hc i) i
 
 /-- **The terms of `𝐑 F T ϱ` have blocks in local form** if those of `ϱ` have them and have local
 states (Core, `def:r-operation`, `thm:r-operation`(v);
