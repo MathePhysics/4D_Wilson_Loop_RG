@@ -29,8 +29,9 @@ differences are bounded by those of `λ`.
   `a_i² ‖∇_U 𝐀‖ ≤ 17 μ`.
 * `isFieldOfSizeOn_movedForm_twistField`: the form `A''` with `𝐔^s = e^{ia₀A''}U` exceeds the
   bounds of `A'` by at most `169 μ`.
-* `twistField_mem_lieC`, `analyticAt_twistField`: the values in `𝔤^c`, and the holomorphy in `λ` and
-  `A'`.
+* `twistField_mem_lieC`, `twistField_mem_lie`: the values in `𝔤^c`, and in `𝔤` for real data.
+* `analyticAt_twistField_of_analyticAt`, `analyticAt_twistField`: the holomorphy in `λ` and `𝐔`, and
+  in `λ` and `A'`.
 
 ## Implementation notes
 
@@ -227,6 +228,28 @@ theorem twistField_mem_lieC {G : GaugeGroup N} (hG : G.LieInput) (hx : lam x ∈
   (GaugeGroup.lieCSubmodule hG).smul_mem _
     (psi_mem hG hx ((GaugeGroup.lieCSubmodule hG).neg_mem hx') (by rwa [norm_neg]))
 
+/-- `𝐀` has its values in `𝔤` if `λ` has and `𝐔` has its value at the bond in `G`. -/
+theorem twistField_mem_lie {G : GaugeGroup N} (hG : G.LieInput) (hV : V μ x ∈ G.carrier)
+    (hx : lam x ∈ G.lie) (hx' : lam (x + unit n μ) ∈ G.lie)
+    (h : ‖lam x‖ + ‖Ad (V μ x) (lam (x + unit n μ))‖ < 1 / 10) :
+    twistField a V lam μ x ∈ G.lie := by
+  rw [twistField, ← ofReal_inv]
+  exact G.smul_mem_lie (psi_mem_lie_of_lieInput hG hx (G.neg_mem_lie (G.Ad_mem_lie hV hx'))
+    (by rwa [norm_neg])) _
+
+/-- **`𝐀` is a holomorphic function of `λ` and `𝐔`** (Core `lem:membership-twist`(i)): for families
+`λ_t` and `𝐔_t` whose values at the ends of the bond and at the bond are analytic at `t₀`, the field
+of the transform of `𝐔_t` is analytic at `t₀`. -/
+theorem analyticAt_twistField_of_analyticAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    {lam : E → Form0 N n} {V : E → Config N n} {t₀ : E} (hx : AnalyticAt ℂ (fun t ↦ lam t x) t₀)
+    (hx' : AnalyticAt ℂ (fun t ↦ lam t (x + unit n μ)) t₀)
+    (hV : AnalyticAt ℂ (fun t ↦ (V t μ x : Mat)) t₀)
+    (h : ‖lam t₀ x‖ + ‖Ad (V t₀ μ x) (lam t₀ (x + unit n μ))‖ < Real.log 2) :
+    AnalyticAt ℂ (fun t ↦ twistField a (V t) (lam t) μ x) t₀ := by
+  have hAd : AnalyticAt ℂ (fun t ↦ -Ad (V t μ x) (lam t (x + unit n μ))) t₀ :=
+    (SFBounds.Ad_analyticAt hV hx').neg
+  exact ((analyticOnNhd_psi _ (by rwa [Set.mem_ofPred_eq, norm_neg])).comp₂ hx hAd).fun_const_smul
+
 /-- **`𝐀` is a holomorphic function of `λ` and `A'`** (Core `lem:membership-twist`(i)): for families
 `λ_t` and `A'_t` whose values at the ends of the bond and at the bond are analytic at `t₀`, the
 field of the transform of `𝐔_t = e^{iaA'_t} U` is analytic at `t₀`. -/
@@ -236,18 +259,9 @@ theorem analyticAt_twistField {E : Type*} [NormedAddCommGroup E] [NormedSpace �
     (hx' : AnalyticAt ℂ (fun t ↦ lam t (x + unit n μ)) t₀)
     (hA : AnalyticAt ℂ (fun t ↦ A' t μ x) t₀)
     (h : ‖lam t₀ x‖ + ‖Ad (expMul (a : ℂ) (A' t₀) U μ x) (lam t₀ (x + unit n μ))‖ < Real.log 2) :
-    AnalyticAt ℂ (fun t ↦ twistField a (expMul (a : ℂ) (A' t) U) (lam t) μ x) t₀ := by
-  have hexp (c : ℂ) : AnalyticAt ℂ (fun t ↦ NormedSpace.exp (c • A' t μ x)) t₀ :=
-    (NormedSpace.exp_analytic (𝕂 := ℂ) _).comp (hA.fun_const_smul (c := c))
-  have hAd : AnalyticAt ℂ
-      (fun t ↦ -Ad (expMul (a : ℂ) (A' t) U μ x) (lam t (x + unit n μ))) t₀ := by
-    have e (t : E) : -Ad (expMul (a : ℂ) (A' t) U μ x) (lam t (x + unit n μ)) =
-        -(NormedSpace.exp ((I * a) • A' t μ x) * ((U μ x : Mat) * lam t (x + unit n μ) *
-          ((U μ x)⁻¹ : GLN)) * NormedSpace.exp ((-(I * a)) • A' t μ x)) := by
-      rw [expMul, Ad_mul, Ad, expU_inv, expU_val, expU_val, neg_smul, Ad]
-    simp only [e]
-    exact (((hexp _).mul ((analyticAt_const.mul hx').mul analyticAt_const)).mul (hexp _)).neg
-  exact ((analyticOnNhd_psi _ (by rwa [Set.mem_ofPred_eq, norm_neg])).comp₂ hx hAd).fun_const_smul
+    AnalyticAt ℂ (fun t ↦ twistField a (expMul (a : ℂ) (A' t) U) (lam t) μ x) t₀ :=
+  analyticAt_twistField_of_analyticAt hx hx' (((NormedSpace.exp_analytic (𝕂 := ℂ) _).comp
+    (hA.fun_const_smul (c := I * a))).fun_mul analyticAt_const) h
 
 end Algebra
 

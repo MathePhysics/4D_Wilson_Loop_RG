@@ -23,6 +23,7 @@ in the variables `X` and `Y = -X + δ`, so that `δ = X + Y`.
   `Ad_{e^{iY}} Z`; `norm_Ad_expU_comm_le`: the commutator with a transport.
 * `norm_sub_Ad_expU_le`, `norm_psi_twist_le`, `norm_psi_twist_sub_le`: the bounds for
   `Y = -Ad_{e^{iY'}} P`, the form in which `Φ` enters the field of a twisted pair.
+* `psi_mem_lie_of_lieInput`: `Ψ(X, Y) ∈ 𝔤` for small `X, Y ∈ 𝔤`.
 
 ## References
 
@@ -69,6 +70,26 @@ theorem NearDataPsi.psi_second_diff_of_le {w₁ w₂ w₃ w₄ : Mat × Mat} (h�
       (by linarith [hn x hx])).trans (by norm_num)
   · exact (CauchyBanach.norm_fderiv2_le (by norm_num) ha hb (by linarith [hn x hx])).trans
       (by norm_num)
+
+/-- **`Ψ(X, Y) ∈ 𝔤` for `X, Y ∈ 𝔤` with `‖X‖ + ‖Y‖ < 1/10`**, the real form of `psi_mem`.
+Upstream's `RetainedUnit.psi_mem_lie_ball` has the larger ball `log 2`, for a closed group. -/
+theorem psi_mem_lie_of_lieInput {G : GaugeGroup N} (hG : G.LieInput) {X Y : Mat} (hX : X ∈ G.lie)
+    (hY : Y ∈ G.lie) (h : ‖X‖ + ‖Y‖ < 1 / 10) : psi X Y ∈ G.lie := by
+  -- the real Lie algebra `i𝔤`
+  let S : Submodule ℝ Mat := (GaugeGroup.lieSubmodule hG).map
+    ((Complex.I • LinearMap.id : Mat →ₗ[ℂ] Mat).restrictScalars ℝ)
+  have hS {Z : Mat} (hZ : Z ∈ G.lie) : Complex.I • Z ∈ S := ⟨Z, hZ, rfl⟩
+  have hlie : ∀ x ∈ S, ∀ y ∈ S, x * y - y * x ∈ S := by
+    rintro _ ⟨A, hA, rfl⟩ _ ⟨B, hB, rfl⟩
+    refine ⟨_, hG.bracket_mem A hA B hB, ?_⟩
+    simp [smul_smul, smul_sub]
+  obtain ⟨Z, hZ, e⟩ := BakerCampbellHausdorff.bch_mem_of_isScalarTower (𝕂 := ℂ)
+    (Submodule.isClosed_of_finiteDimensional S) hlie (hS hX) (hS hY)
+    (by rwa [CoreLean.norm_I_smul, CoreLean.norm_I_smul])
+  have e' : psi X Y = Z := by
+    rw [psi, ← e]
+    simp [smul_smul]
+  exact e' ▸ hZ
 
 /-- **The first bound of `eq:twist-function`**: `‖Ψ(X, Y)‖ ≤ 3 ‖X + Y‖` for `‖X‖ ≤ 1/128`, as
 `Ψ(X, -X) = 0`. -/

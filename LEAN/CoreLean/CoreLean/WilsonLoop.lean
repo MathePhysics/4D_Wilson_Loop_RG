@@ -1919,6 +1919,7 @@ public import CoreLean.WilsonLoop.Core.RetainedTildeNeg
 public import CoreLean.WilsonLoop.Core.RetainedTransportRule
 public import CoreLean.WilsonLoop.Core.RetainedUnitFormTorus
 public import CoreLean.WilsonLoop.Core.RetainedVariationalData
+public import CoreLean.WilsonLoop.Core.RotatedFamilies
 public import CoreLean.WilsonLoop.Core.RotatedPair
 public import CoreLean.WilsonLoop.Core.RotationTwist
 public import CoreLean.WilsonLoop.Core.SFCovBridge

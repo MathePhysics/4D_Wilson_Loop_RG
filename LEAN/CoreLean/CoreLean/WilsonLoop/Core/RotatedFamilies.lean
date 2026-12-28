@@ -1,0 +1,197 @@
+module
+
+public import CoreLean.WilsonLoop.Core.ConstructionFamilies
+
+/-!
+# The rotated pairs of a family
+
+Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) `prop:lumped-rotations`(iv), first clause: "along a
+family of pairs `P` of `def:evaluation-pairs` and a holomorphic family of functions `g` which
+satisfy these hypotheses with one number `ν`, the pairs `P^w` form a family of that definition". 
+The formation of the pairs is fixed along the family, and with it the gauge field `U` and the gauges
+of the sets `S_y`; so `λ_σ` is a holomorphic function of the parameter, and the pairs `P^w` are
+formed by a holomorphic family of twists.  Their real point is that of the family.
+
+## Main statements
+
+* `IsRotationSetting.norm_rotationTwist_add_lt`: the values of `λ_σ` at the two ends of a bond, the
+  second one transported by the pair, are small, at every bond of the torus.
+* `isForm0Family_rotationTwist`, `isForm1Family_twistField`: along a family of pairs and rotations
+  the `0`-forms `λ_σ` and the fields `𝐀` of the twists are families.
+* `IsConstructionFamily.rotate`: **the rotated pairs form a family** of the kind (v), with the real
+  point of the family of the pairs, in the sets with the radii `θρ`.
+* `IsConstructionFamily.rotate_of_isRoot`: the same over a family of the kinds (i) and (ii), where
+  the field of the move is the field `𝐀` of the twist.
+
+## Implementation notes
+
+* The gauges `v` of the sets `S_y` and the number `ν` do not depend on the parameter; the gauges
+  come from the condition (E2), which concerns the fixed gauge field alone.  The forms of the pairs
+  in `IsRotationSetting` exist pointwise.
+* That `λ_σ` is an admitted twist is a hypothesis on the class `𝓚.twist`, a parameter here.
+* The remaining clauses of (iv), on the term `𝖥_X`, are outside this module.
+
+## References
+
+* Core `prop:lumped-rotations`, `lem:twist-interpolation`, `lem:membership-twist`,
+  `def:evaluation-pairs`, `lem:real-point`.
+-/
+
+@[expose] public section
+
+open Finset Complex
+
+open scoped Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+open Blocks
+
+variable {N : ℕ} [NeZero N] {C : CubeSystem} {G : GaugeGroup N} {P : PairSpaceParams N C G}
+  {R : EvaluationRadii} {Ω : ℕ → Finset (Site C.size)} {j : ℕ} {hj : j ≤ C.k}
+  {X : Finset (Site C.size)} {U : SupportField G X} {𝒜 : Finset (Site C.size)}
+  {v : Site C.size → Site C.size → G.carrier} {r ν : ℝ}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+/-- **The two values of `λ_σ` at a bond are small**, the second one transported by the configuration
+of the pair (Core `prop:lumped-rotations`(ii)).  Off the bonds of `X` the configuration is `1`. -/
+theorem IsRotationSetting.norm_rotationTwist_add_lt {q : PairOn N X} {A' : Form1 N C.size}
+    {E : SecondEntryForms N C.size} {g : Site C.size → GLN}
+    (h : IsRotationSetting P R Ω j hj q U A' E 𝒜 v g r ν) (hL : 7 ≤ C.L ^ j)
+    (hρ₁ : ∀ i ≤ j, R.ρ₁ i ≤ 1 / 64) (hρ₂ : R.ρ₂ j ≤ 1) (μ : Fin 4) (x : Site C.size) :
+    ‖C.rotationTwist j 𝒜 v g x‖ +
+      ‖Ad (q.toConfig μ x) (C.rotationTwist j 𝒜 v g (x + unit _ μ))‖ < 1 / 10 := by
+  by_cases hb : (μ, x) ∈ bondsIn X
+  · obtain ⟨_, _, _, _, hx, ht⟩ := h.exists_isTwistableOn hL hρ₁ hρ₂ (mem_bondsIn.1 hb).1
+    have := ht.norm_le h.rep.toConfig_eq hb hx
+    linarith [this.1, this.2]
+  · have hn (y) : ‖C.rotationTwist j 𝒜 v g y‖ ≤ 2 * ν :=
+      (Scales.hasTwistBoundsOn_rotationTwist (X := ∅) hj hL h.mem_range (by simp [bondsIn]) h.gauge
+        h.nonneg (h.le_radius.trans h.isExponentRadius.le_half) h.bound).norm_le y (Set.mem_univ y)
+    have hq : q.toConfig μ x = 1 := by simp [PairOn.toConfig, hb]
+    rw [hq, Ad_one]
+    linarith [hn x, hn (x + unit _ μ), h.mul_le_ρ₂]
+
+section Families
+
+variable {ι : Type*} [Finite ι] {F : FormationDomain ι} {φ : (ι → ℂ) → PairOn N X}
+  {g : (ι → ℂ) → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+
+/-- **Along a holomorphic family of rotations `λ_σ` is a family of `0`-forms** (Core
+`prop:lumped-rotations`(i), (iv)): holomorphic, and with values in `𝔤` where `g` has its values in
+`G`. -/
+theorem isForm0Family_rotationTwist
+    (h : ∀ z ∈ F, ∃ A' E, IsRotationSetting P R Ω j hj (φ z) U A' E 𝒜 v (g z) r ν)
+    (hg : ∀ y ∈ 𝒜, DifferentiableOn ℂ (fun z ↦ (g z y : Mat)) F)
+    (hgr : ∀ z ∈ F, star z = z → ∀ y ∈ 𝒜, g z y ∈ G.carrier) (hL : 7 ≤ C.L ^ j) :
+    IsForm0Family G F fun z ↦ C.rotationTwist j 𝒜 v (g z) := by
+  have := Fintype.ofFinite ι
+  refine ⟨fun z hz ↦ ?_, fun z hz hzr x ↦ ?_⟩ <;> obtain ⟨_, _, hz'⟩ := h z hz
+  · have key : AnalyticAt ℂ (fun z ↦ C.rotationTwist j 𝒜 v (g z)) z :=
+      analyticAt_pi_iff.2 <| Scales.analyticAt_rotationTwist_of_analyticAt
+        (fun y hy ↦ (hg y hy).analyticOnNhd_of_finiteDimensional F.isOpen z hz)
+        (by linarith [hz'.le_radius, hz'.isExponentRadius.le_half]) hz'.bound
+    exact key.differentiableAt.differentiableWithinAt
+  · exact Scales.rotationTwist_mem_lie hj hL hz'.mem_range hz'.isExponentRadius hz'.le_radius
+      hz'.bound (hgr z hz hzr) x
+
+/-- **Along a family of pairs and rotations the fields `𝐀` with `𝐔^w = e^{ia₀𝐀}𝐔` are a family of
+`1`-forms** (Core `lem:membership-twist`(i), `prop:lumped-rotations`(iv)). -/
+theorem isForm1Family_twistField (hφ : PairOn.IsFormationFamily G F φ)
+    (h : ∀ z ∈ F, ∃ A' E, IsRotationSetting P R Ω j hj (φ z) U A' E 𝒜 v (g z) r ν)
+    (hg : ∀ y ∈ 𝒜, DifferentiableOn ℂ (fun z ↦ (g z y : Mat)) F)
+    (hgr : ∀ z ∈ F, star z = z → ∀ y ∈ 𝒜, g z y ∈ G.carrier) (hL : 7 ≤ C.L ^ j)
+    (hρ₁ : ∀ i ≤ j, R.ρ₁ i ≤ 1 / 64) (hρ₂ : R.ρ₂ j ≤ 1) :
+    IsForm1Family G F fun z ↦
+      twistField (C.spacing 0) (φ z).toConfig (C.rotationTwist j 𝒜 v (g z)) := by
+  have := Fintype.ofFinite ι
+  have hlam := isForm0Family_rotationTwist h hg hgr hL
+  refine ⟨fun z hz ↦ ?_, fun z hz hzr μ x ↦ ?_⟩ <;> obtain ⟨_, _, hz'⟩ := h z hz
+  · have hl := analyticAt_pi_iff.1
+      (hlam.differentiableOn.analyticOnNhd_of_finiteDimensional F.isOpen z hz)
+    have hq := hφ.differentiableOn.analyticOnNhd_of_finiteDimensional F.isOpen z hz
+    have key : AnalyticAt ℂ (fun z ↦
+        twistField (C.spacing 0) (φ z).toConfig (C.rotationTwist j 𝒜 v (g z))) z :=
+      analyticAt_pi_iff.2 fun μ ↦ analyticAt_pi_iff.2 fun x ↦
+        analyticAt_twistField_of_analyticAt (hl _) (hl _) (PairOn.analyticAt_toConfig hq μ x)
+          ((hz'.norm_rotationTwist_add_lt hL hρ₁ hρ₂ μ x).trans
+            (by linarith [Real.log_two_gt_d9]))
+    exact key.differentiableAt.differentiableWithinAt
+  · exact twistField_mem_lie P.setting.hG ((hφ.mem_of_star_eq z hz hzr).isGField_toConfig μ x)
+      (hlam.mem_of_star_eq z hz hzr _) (hlam.mem_of_star_eq z hz hzr _)
+      (hz'.norm_rotationTwist_add_lt hL hρ₁ hρ₂ μ x)
+
+variable {𝓚 : ConstructionClasses C G} {𝓡 : 𝓚.RealRoots} {D : ℕ → Set (Finset (Site C.size))}
+  {o : ℕ∞} {κ : ConstructionKind} {𝔄 𝔄' : (ι → ℂ) → Form1 N C.size} {p : PairOn N X}
+
+/-- **Core `prop:lumped-rotations`(iv), first clause: the rotated pairs form a family.**  Along a
+family of pairs `φ z` of `𝔈_j(X; θρ)` of one of the kinds (i)–(iv) and a holomorphic family of
+functions `g z` on the points `𝒜`, with values in `G` at the real parameters, which satisfy the
+hypotheses of the proposition with one number `ν` and the gauges `v` of the fixed gauge field `U`,
+the pairs `(φ z)^w`, `w = e^{iλ_σ}`, are a family of twisted pairs of `𝔈_j(X; θρ)` over the family
+`φ`, with the same real point.  `𝔄'` is a family of fields of the move of the rotated pairs. -/
+theorem IsConstructionFamily.rotate (hF : IsConstructionFamily P D R 𝓡 F o κ Ω j X φ U 𝔄 p)
+    (h : ∀ z ∈ F, ∃ A' E, IsRotationSetting P R Ω j hj (φ z) U A' E 𝒜 v (g z) r ν)
+    (hg : ∀ y ∈ 𝒜, DifferentiableOn ℂ (fun z ↦ (g z y : Mat)) F)
+    (hgr : ∀ z ∈ F, star z = z → ∀ y ∈ 𝒜, g z y ∈ G.carrier) (hL : 7 ≤ C.L ^ j)
+    (hρ₁ : ∀ i ≤ j, R.ρ₁ i ≤ 1 / 64) (hρ₂ : R.ρ₂ j ≤ 1)
+    (hs : ∀ z ∈ F, HasScaledConditions P Ω R κ j (φ z) U (𝔄 z)) (hc : 𝓚.HasRootCurrents P)
+    (hR : R.IsValidForBaseCurrent P.β C.L) (hκ : κ ≠ .twisted)
+    (h𝓚 : ∀ z ∈ F, C.rotationTwist j 𝒜 v (g z) ∈ 𝓚.twist j X U) (h𝔄F : IsForm1Family G F 𝔄')
+    (h𝔄 : ∀ z ∈ F, IsMoveFieldProduct (C.spacing 0) X
+      (twistField (C.spacing 0) (φ z).toConfig (C.rotationTwist j 𝒜 v (g z))) (𝔄 z) (𝔄' z)) :
+    IsConstructionFamily P D R 𝓡 F o .twisted Ω j X
+        (fun z ↦ (φ z).gauge fun x ↦ expU (I • C.rotationTwist j 𝒜 v (g z) x)) U 𝔄' p ∧
+      ∀ z ∈ F, HasScaledConditions P Ω R .twisted j
+        ((φ z).gauge fun x ↦ expU (I • C.rotationTwist j 𝒜 v (g z) x)) U (𝔄' z) := by
+  have ht (z) (hz : z ∈ F) := (h z hz).elim fun _ h' ↦ h'.elim fun _ h' ↦
+    h'.isConstructionPair hL hρ₁ hρ₂ (hF.isConstructionPair hz) (hs z hz) hc hR hκ (h𝓚 z hz)
+      (h𝔄 z hz)
+  refine ⟨?_, fun z hz ↦ (ht z hz).2⟩
+  have hspec (z) (hz : z ∈ F) := (h z hz).elim fun _ h' ↦ h'.elim fun _ h' ↦
+    And.intro (h'.twistField_spec hL hρ₁ hρ₂) h'.mul_le_ρ₂
+  have e := SupportField.restrict_extend 1 U
+  obtain ⟨x, hx, -⟩ := F.exists_real
+  have key := IsConstructionFamily.twisted (X := X) (j := j) (Ω := Ω) (𝔄 := 𝔄')
+    (fun z ↦ C.rotationTwist j 𝒜 v (g z))
+    (fun z ↦ twistField (C.spacing 0) (φ z).toConfig (C.rotationTwist j 𝒜 v (g z)))
+    hF hκ le_rfl Subset.rfl (fun _ _ ↦ Subset.rfl) (hF.isConstructionPair hx).mem_domains
+    (isForm0Family_rotationTwist h hg hgr hL)
+    (isForm1Family_twistField hF.isFormationFamily h hg hgr hL hρ₁ hρ₂) h𝔄F (e.symm ▸ h𝓚)
+    (fun z hz ↦ (hspec z hz).1.1) (fun z hz ↦ (hspec z hz).1.2.1)
+    (e.symm ▸ fun z hz ↦ (hspec z hz).1.2.2.mono_const (hspec z hz).2) h𝔄
+    (e.symm ▸ fun z hz ↦ (ht z hz).1.hasExplicitConditions)
+    (e.symm ▸ fun z hz ↦ (ht z hz).1.hasBaseCurrentConditions hc hR)
+  rwa [e] at key
+
+/-- **`prop:lumped-rotations`(iv), first clause, over a family of the kinds (i) and (ii)**, whose
+field of the move is zero: the field of the move of the rotated pairs is the field `𝐀` of the twist.
+-/
+theorem IsConstructionFamily.rotate_of_isRoot
+    (hF : IsConstructionFamily P D R 𝓡 F o κ Ω j X φ U 𝔄 p) (hκ : κ.IsRoot)
+    (h : ∀ z ∈ F, ∃ A' E, IsRotationSetting P R Ω j hj (φ z) U A' E 𝒜 v (g z) r ν)
+    (hg : ∀ y ∈ 𝒜, DifferentiableOn ℂ (fun z ↦ (g z y : Mat)) F)
+    (hgr : ∀ z ∈ F, star z = z → ∀ y ∈ 𝒜, g z y ∈ G.carrier) (hL : 7 ≤ C.L ^ j)
+    (hρ₁ : ∀ i ≤ j, R.ρ₁ i ≤ 1 / 64) (hρ₂ : R.ρ₂ j ≤ 1)
+    (hs : ∀ z ∈ F, HasScaledConditions P Ω R κ j (φ z) U (𝔄 z)) (hc : 𝓚.HasRootCurrents P)
+    (hR : R.IsValidForBaseCurrent P.β C.L)
+    (h𝓚 : ∀ z ∈ F, C.rotationTwist j 𝒜 v (g z) ∈ 𝓚.twist j X U) :
+    IsConstructionFamily P D R 𝓡 F o .twisted Ω j X
+        (fun z ↦ (φ z).gauge fun x ↦ expU (I • C.rotationTwist j 𝒜 v (g z) x)) U
+        (fun z ↦ twistField (C.spacing 0) (φ z).toConfig (C.rotationTwist j 𝒜 v (g z))) p ∧
+      ∀ z ∈ F, HasScaledConditions P Ω R .twisted j
+        ((φ z).gauge fun x ↦ expU (I • C.rotationTwist j 𝒜 v (g z) x)) U
+        (twistField (C.spacing 0) (φ z).toConfig (C.rotationTwist j 𝒜 v (g z))) := by
+  refine hF.rotate h hg hgr hL hρ₁ hρ₂ hs hc hR
+    (by rcases hκ with rfl | rfl <;> simp) h𝓚
+    (isForm1Family_twistField hF.isFormationFamily h hg hgr hL hρ₁ hρ₂) fun z hz b _ ↦ ?_
+  rw [(hF.isConstructionPair hz).moveField_eq_zero hκ,
+    show (0 : Form1 N C.size) b.1 b.2 = 0 from rfl, smul_zero, expU_zero, mul_one]
+
+end Families
+
+end CoreLean.WilsonLoop

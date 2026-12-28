@@ -109,8 +109,8 @@ namespace IsTwistableOn
 private theorem isGField (U : SupportField G X) : LatticeKappa.IsGField G (U.extend 1).toConfig :=
   fun κ y ↦ (U.extend 1 κ y).2
 
-/-- The two values of `λ` at a bond are small. -/
-private theorem norm_le (h : IsTwistableOn C βd T i b m q U A' F lam)
+/-- The two values of `λ` at a bond are small, the second one with the transport of the pair. -/
+theorem norm_le (h : IsTwistableOn C βd T i b m q U A' F lam)
     (hq : ∀ b ∈ bondsIn X, q.toConfig b.1 b.2 =
       expU ((I * C.spacing 0) • A' b.1 b.2) * (U.extend 1).toConfig b.1 b.2)
     {c : Fin 4 × Site C.size} (hc : c ∈ bondsIn X) (hcT : c.2 ∈ T) : ‖lam c.2‖ ≤ 1 / 48 ∧

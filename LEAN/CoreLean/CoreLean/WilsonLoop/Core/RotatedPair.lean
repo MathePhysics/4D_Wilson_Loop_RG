@@ -24,17 +24,19 @@ which equals `g⁻¹` on `𝒜`, is a twisted pair of `𝔈_n(Y; θρ)` over `P`
 
 ## Main statements
 
-* `IsLayerPairRep.exists_isRotationSetting`: the gauges of (i) at the anchors of a region `X`, from
-  the condition (E2) of the pair (`CubeSystem.exists_gauges_relicAnchors`).
+* `HasLayerGauges.exists_isRotationSetting`: the gauges of (i) at the anchors of a region `X`, from
+  the condition (E2) of the gauge field (`CubeSystem.exists_gauges_relicAnchors`), for all the pairs
+  with this gauge field; `IsLayerPairRep.exists_isRotationSetting`: for one pair.
 * `IsRotationSetting.isLayerPairRep`: the explicit conditions of `P^w` with the radii `θρ`.
 * `IsRotationSetting.isConstructionPair` and `IsRotationSetting.gauge_mem_scaledConstructionPairs`
   give the twisted formation over `P` and membership of `P^w` in `𝔈_n(Y; θρ)`.
 * `IsRotationSetting.isReal_gauge`: `P^w` is real if `P` is real and `g` has its values in `G`.
 
-Two clauses of `prop:lumped-rotations`(ii) remain open here. The real point of `P^w` must agree
-with the real point of `P`, and `P^w` must lie in the domain of `𝖥_X`. Parts (iii) and (iv),
-on the value of the term and its behaviour along holomorphic families, are also outside this
-module.
+The real point of `P^w` is that of `P` (`IsRotationSetting.hasRealPoint`,
+`Core/ConstructionRealPoint.lean`), and along a family the pairs `P^w` form a family
+(`prop:lumped-rotations`(iv), first clause; `IsConstructionFamily.rotate`,
+`Core/RotatedFamilies.lean`).  The clauses on the term `𝖥_X`, its domain in (ii), its values in
+(iii) and its behaviour along the families in (iv), are outside these modules.
 
 ## Implementation notes
 
@@ -169,6 +171,49 @@ structure IsRotationSetting (P : PairSpaceParams N C G) (R : EvaluationRadii)
   /-- `ν ≤ θ^a_n = c_a ρ_{2,n}`. -/
   le_anchor : ν ≤ C.anchorConst * R.ρ₂ n
 
+/-- **The gauges at the anchors of a region serve all the pairs with one gauge field**: if `U`
+satisfies (E2) for the radii `θρ`, `10 M B_r ρ_{0,n} ≤ 1`, and the sites within `11 M a_n` of the
+region `X` lie in `Y ∩ Ω_n`, there are gauges `v` of the sets `S_y` with which every pair with the
+gauge field `U` and the explicit conditions of the radii `θρ`, and every rotation `g` within the
+bounds of `prop:lumped-rotations`, satisfy its hypotheses.  Along a family of pairs the gauge field
+is fixed, and with it `v` (Core, the proof of `prop:lumped-rotations`(iv)). -/
+theorem HasLayerGauges.exists_isRotationSetting {P : PairSpaceParams N C G} {R : EvaluationRadii}
+    {Ω : ℕ → Finset (Site C.size)} {n : ℕ} (hn : n ≤ C.k) {X Y : Finset (Site C.size)}
+    {U : SupportField G Y}
+    (h : HasLayerGauges C G P.Br Ω n Y (R.scaledBounds P.β n).box (U.extend 1).toConfig)
+    (hΩ : Antitone Ω) (hY : Y ⊆ Ω 0) (hρ₀ : 10 * C.M * P.Br * R.ρ₀ n ≤ 1)
+    (hX : ∀ x ∈ X, ∀ z, dinf z x ≤ 11 * C.M * C.L ^ n → z ∈ Y ∩ Ω n) :
+    ∃ v : Site C.size → Site C.size → G.carrier, ∀ (q : PairOn N Y) (A' : Form1 N C.size)
+      (F : SecondEntryForms N C.size) (g : Site C.size → GLN) (r ν : ℝ),
+      IsLayerPairRep C G P.βd P.Br Ω n (R.scaledBounds P.β n) q U A' F →
+      HasLayerBoundsOn C P.βd (C.nearPoints n Y (C.relicAnchors (n, X))) n
+        (R.scaledBy P.β n (R.θ - R.rotationMargin n ν)) q U A' F →
+      (∀ y ∈ C.relicAnchors (n, X), g y ∈ G.complexified ⊔ G.carrier) →
+      (∀ y ∈ C.relicAnchors (n, X), AnchorBound (g y) ν) → G.IsExponentRadius r → 0 ≤ ν → ν ≤ r →
+      ν ≤ C.anchorConst * R.ρ₂ n →
+      IsRotationSetting P R Ω n hn q U A' F (C.relicAnchors (n, X)) v g r ν := by
+  obtain ⟨v, hv⟩ := CubeSystem.exists_gauges_relicAnchors h (X := X) (by
+    have h1 : 0 ≤ 10 * C.M * P.Br * R.ρ₀ n :=
+      mul_nonneg (mul_nonneg (by positivity) P.Br_nonneg) (R.ρ₀_pos n).le
+    calc 10 * C.M * P.Br * (R.θ * R.ρ₀ n) = R.θ * (10 * C.M * P.Br * R.ρ₀ n) := by ring
+      _ ≤ 1 := (mul_le_of_le_one_left h1 R.θ_lt_one.le).trans hρ₀) hX
+  exact ⟨v, fun q A' F g r ν hq hroom hg hgν hr h0 hνr hν ↦
+    { rep := hq
+      room := hroom
+      antitone := hΩ
+      subset := hY
+      mem_range := fun y hy ↦ CubeSystem.mem_range_of_mem_relicAnchors hn hy
+      near_subset := fun x hx ↦
+        have ⟨x', hx', hd⟩ := CubeSystem.exists_dinf_le_of_mem_nearPoints hn hx
+        (mem_inter.1 (hX x' hx' x hd)).2
+      gauge := hv
+      mem_complexified := hg
+      bound := hgν
+      isExponentRadius := hr
+      nonneg := h0
+      le_radius := hνr
+      le_anchor := hν }⟩
+
 /-- **The `0`-form `λ_σ` of `prop:lumped-rotations`(i) is defined at the anchors of a region `X`**:
 for a pair with the explicit conditions of the radii `θρ`, `10 M B_r ρ_{0,n} ≤ 1`, and a region `X`
 such that the sites within `11 M a_n` of `X` lie in `Y ∩ Ω_n`, there are gauges `v` of the sets
@@ -186,28 +231,9 @@ theorem IsLayerPairRep.exists_isRotationSetting {P : PairSpaceParams N C G} {R :
       (∀ y ∈ C.relicAnchors (n, X), g y ∈ G.complexified ⊔ G.carrier) →
       (∀ y ∈ C.relicAnchors (n, X), AnchorBound (g y) ν) → G.IsExponentRadius r → 0 ≤ ν → ν ≤ r →
       ν ≤ C.anchorConst * R.ρ₂ n →
-      IsRotationSetting P R Ω n hn q U A' F (C.relicAnchors (n, X)) v g r ν := by
-  obtain ⟨v, hv⟩ := CubeSystem.exists_gauges_relicAnchors h.toHasLayerGauges (X := X) (by
-    have h1 : 0 ≤ 10 * C.M * P.Br * R.ρ₀ n :=
-      mul_nonneg (mul_nonneg (by positivity) P.Br_nonneg) (R.ρ₀_pos n).le
-    calc 10 * C.M * P.Br * (R.θ * R.ρ₀ n) = R.θ * (10 * C.M * P.Br * R.ρ₀ n) := by ring
-      _ ≤ 1 := (mul_le_of_le_one_left h1 R.θ_lt_one.le).trans hρ₀) hX
-  exact ⟨v, fun g r ν hroom hg hgν hr h0 hνr hν ↦
-    { rep := h
-      room := hroom
-      antitone := hΩ
-      subset := hY
-      mem_range := fun y hy ↦ CubeSystem.mem_range_of_mem_relicAnchors hn hy
-      near_subset := fun x hx ↦
-        have ⟨x', hx', hd⟩ := CubeSystem.exists_dinf_le_of_mem_nearPoints hn hx
-        (mem_inter.1 (hX x' hx' x hd)).2
-      gauge := hv
-      mem_complexified := hg
-      bound := hgν
-      isExponentRadius := hr
-      nonneg := h0
-      le_radius := hνr
-      le_anchor := hν }⟩
+      IsRotationSetting P R Ω n hn q U A' F (C.relicAnchors (n, X)) v g r ν :=
+  let ⟨v, hv⟩ := h.toHasLayerGauges.exists_isRotationSetting hn hΩ hY hρ₀ hX
+  ⟨v, fun g r ν ↦ hv q A' F g r ν h⟩
 
 namespace IsRotationSetting
 
@@ -285,6 +311,18 @@ theorem isTwistableOn_far (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g r
     exact rotationTwist_eq_zero_of_notMem (layerOf_subset Ω n Y i hx) hx'
       (hd.trans (max_le (Nat.pow_le_pow_right C.L_pos hi) (by omega)))
 
+/-- Each site of `Y` lies in a set on which the hypotheses of `lem:membership-twist` hold. -/
+theorem exists_isTwistableOn (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g r ν)
+    (hL : 7 ≤ C.L ^ n) (hρ₁ : ∀ i ≤ n, R.ρ₁ i ≤ 1 / 64) (hρ₂ : R.ρ₂ n ≤ 1) {x : Site C.size}
+    (hx : x ∈ Y) : ∃ i T b m, x ∈ T ∧
+      IsTwistableOn C P.βd T i b m q U A' F (C.rotationTwist n 𝒜 v g) := by
+  by_cases hx' : x ∈ C.nearPoints n Y 𝒜
+  · exact ⟨_, _, _, _, hx', h.isTwistableOn_near hL (hρ₁ _ le_rfl) hρ₂⟩
+  · have := (biUnion_layerOf h.antitone n Y).symm ▸ mem_inter.2 ⟨hx, h.subset hx⟩
+    obtain ⟨i, hi, hxi⟩ := mem_biUnion.1 this
+    exact ⟨_, _, _, _, mem_singleton_self x,
+      h.isTwistableOn_far hL hρ₁ (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)) hxi hx'⟩
+
 /-- With the factor `θ - ϖ` the bounds of the transform are those with the radii `θρ`. -/
 theorem twist_scaledBy_leAt (hν : 0 ≤ ν) (hρ₁ : R.ρ₁ n ≤ 1 / 64) :
     ((R.scaledBy P.β n (R.θ - R.rotationMargin n ν)).twist fun _ ↦ 2 ^ 8 * ν).LeAt n
@@ -348,14 +386,7 @@ theorem twistField_spec (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g r �
         twistField (C.spacing 0) q.toConfig (C.rotationTwist n 𝒜 v g) b.1 b.2 ∈ G.lieC) ∧
       IsFieldOfSize C.toScales (U.extend 1).toConfig Y n (2 ^ 22 * ν)
         (twistField (C.spacing 0) q.toConfig (C.rotationTwist n 𝒜 v g)) := by
-  have key {x : Site C.size} (hx : x ∈ Y) : ∃ i T b m, x ∈ T ∧
-      IsTwistableOn C P.βd T i b m q U A' F (C.rotationTwist n 𝒜 v g) := by
-    by_cases hx' : x ∈ C.nearPoints n Y 𝒜
-    · exact ⟨_, _, _, _, hx', h.isTwistableOn_near hL (hρ₁ _ le_rfl) hρ₂⟩
-    · have := (biUnion_layerOf h.antitone n Y).symm ▸ mem_inter.2 ⟨hx, h.subset hx⟩
-      obtain ⟨i, hi, hxi⟩ := mem_biUnion.1 this
-      exact ⟨_, _, _, _, mem_singleton_self x,
-        h.isTwistableOn_far hL hρ₁ (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)) hxi hx'⟩
+  have key {x : Site C.size} (hx : x ∈ Y) := h.exists_isTwistableOn hL hρ₁ hρ₂ hx
   refine ⟨fun b ↦ ?_, fun b hb ↦ ?_, isFieldOfSizeOn_self_iff.1 (.of_forall_mem fun x hx ↦ ?_)⟩
   · obtain ⟨_, _, _, _, hx, h'⟩ := key (mem_bondsIn.1 b.2).1
     exact h'.gauge_U h.rep.toConfig_eq b hx
@@ -389,8 +420,7 @@ theorem twistField_spec (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g r �
 the gauge field of `P`: `P` is a pair of the constructions of a kind other than (v), the current of
 its base satisfies (E4) with the radii `θρ`, `λ_σ` is an admitted twist, and `𝔄'` is the field of
 the move with `e^{ia₀𝔄'} = e^{ia₀𝐀}e^{ia₀𝔄}` (`isMoveFieldProduct_movedForm` for a small `𝔄`).
-This leaves open agreement with the real point of `P`, membership in the domain of `𝖥_X`
-and parts (iii) and (iv). -/
+Membership in the domain of `𝖥_X` is not stated here. -/
 theorem isConstructionPair_of_baseCurrent
     (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g r ν)
     (hL : 7 ≤ C.L ^ n) (hρ₁ : ∀ i ≤ n, R.ρ₁ i ≤ 1 / 64) (hρ₂ : R.ρ₂ n ≤ 1)
@@ -420,8 +450,7 @@ theorem isConstructionPair_of_baseCurrent
   rwa [e] at this
 
 /-- **`P^w` belongs to `𝔈_n(Y; θρ)`** given (E4) for the current of the base of `P` (Core
-`prop:lumped-rotations`(ii)). Agreement with the real point of `P`, membership in the domain
-of `𝖥_X` and parts (iii) and (iv) remain open. -/
+`prop:lumped-rotations`(ii)). Membership in the domain of `𝖥_X` is not stated here. -/
 theorem gauge_mem_scaledConstructionPairs_of_baseCurrent
     (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g r ν)
     (hL : 7 ≤ C.L ^ n) (hρ₁ : ∀ i ≤ n, R.ρ₁ i ≤ 1 / 64) (hρ₂ : R.ρ₂ n ≤ 1)
@@ -451,8 +480,8 @@ variable {D : ℕ → Set (Finset (Site C.size))} {𝓚 : ConstructionClasses C 
 include h hL hρ₁ hρ₂ hp hs hc hR hκ h𝓚 h𝔄
 
 /-- **The rotated formation in the small set** (Core `prop:lumped-rotations`(ii)).
-The parent formation supplies the base current by `lem:base-current`(ii). Whether `P^w` has the
-real point of `P` and lies in the domain of `𝖥_X` remains open here, as do parts (iii) and (iv). -/
+The parent formation supplies the base current by `lem:base-current`(ii). Membership in the domain
+of `𝖥_X` is not stated here. -/
 theorem isConstructionPair :
     IsConstructionPair P D R 𝓚 o .twisted Ω n Y
         (q.gauge fun x ↦ expU (I • C.rotationTwist n 𝒜 v g x)) U 𝔄' ∧
@@ -462,8 +491,8 @@ theorem isConstructionPair :
     (hp.hasBaseCurrentConditions_scaled hs hc hR) h𝓚 h𝔄
 
 /-- **The rotated pair belongs to the small set** (Core `prop:lumped-rotations`(ii)),
-using `lem:base-current`(ii) on its parent. This leaves open agreement with the real point of
-`P`, membership in the domain of `𝖥_X` and parts (iii) and (iv). -/
+using `lem:base-current`(ii) on its parent. Membership in the domain of `𝖥_X` is not stated
+here. -/
 theorem gauge_mem_scaledConstructionPairs :
     q.gauge (fun x ↦ expU (I • C.rotationTwist n 𝒜 v g x)) ∈
       scaledConstructionPairs P D R 𝓚 Ω n Y :=
