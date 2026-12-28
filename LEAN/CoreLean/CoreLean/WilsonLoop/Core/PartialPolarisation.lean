@@ -37,6 +37,8 @@ A part of the sum is given by a finite set `D y` of domains for every point `y` 
 * `partialPhi_polDomains`: with all domains, `partialPhi` is upstream's `polPhi`.
 * `exists_hasNearBounds`: the terms of a family of regular terms have the facts, with
   `A = (C / min{α₀, α₁})² E₀` (upstream's `near_derivatives`).
+* `HasNearBounds.norm_sum_iteratedFDeriv_single_le`: the terms of one base point, summed over the
+  domains.
 * `HasNearBounds.norm_partialForm_single_le`: the decay from the base points.  For base points in
   a set `Y` within the block size `M` of a site `p`, the form at the fields of two single bonds
   is at most `C |Y| A e^{−ρ(|b₋ − p| + |b'₋ − p|)}`, `2ρ ≤ δ`, `2ρM ≤ 1`.
@@ -267,6 +269,39 @@ theorem norm_iteratedFDeriv_single_le [DecidableEq (LBond (zoneT S Q univ j hj))
   · exact hb₂.trans (hmax s₂ (supportDist_nonneg _ _ _ _) (by linarith))
   · exact hb₁.trans (hmax s₁ (supportDist_nonneg _ _ _ _) (by linarith))
 
+/-- **The bound of the terms of one base point at the fields of two single bonds** (Core, the proof
+of `prop:polarisation`(i)): the sum over a part `D y` of the domains of `y` is at most
+`C A e^{−ρ(|b₋ − y| + |b'₋ − y|)/a_j} |Z| |Z'|`, for `2ρ ≤ δ`, `2ρM ≤ 1` and `κ` beyond the
+threshold of `prop:polarisation`, by `eq:domain-sum`. -/
+theorem norm_sum_iteratedFDeriv_single_le [DecidableEq (LBond (zoneT S Q univ j hj))]
+    (h : HasNearBounds c E r A κ δ) (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ) {ρ : ℝ}
+    (hρ : 0 ≤ ρ) (hρδ : 2 * ρ ≤ δ) (hρM : 2 * ρ * (S.L : ℝ) ^ S.mM ≤ 1)
+    {y : Site (nn (hS S) S.mT S.k j)} (hD : D y ⊆ polDomains S hj (levelPoint S j y))
+    (b b' : LBond (zoneT S Q univ j hj)) (Z Z' : G.lieCSubmodule hG) :
+    ‖∑ X ∈ D y, iteratedFDeriv ℂ 2 (nearTerm c E X (levelPoint S j y)) 0
+        ![Pi.single b Z, Pi.single b' Z']‖ ≤
+      Real.exp 2 * (2 ^ 8 * (2 ^ (6 * 2 ^ 10) + 1)) * A *
+        Real.exp (-ρ * (dist (levelPoint S j y) b.val.2.1 / sp S.L S.k j +
+          dist (levelPoint S j y) b'.val.2.1 / sp S.L S.k j)) * (‖Z‖ * ‖Z'‖) := by
+  have hA := h.nonneg
+  generalize hBd : (2 : ℝ) ^ 8 * (2 ^ (6 * 2 ^ 10) + 1) = Bd
+  set e := Real.exp (-ρ * (dist (levelPoint S j y) b.val.2.1 / sp S.L S.k j +
+    dist (levelPoint S j y) b'.val.2.1 / sp S.L S.k j))
+  calc _ ≤ ∑ X ∈ D y, A * Real.exp 2 * e *
+            Real.exp (-(κ - 1) * linearSize S j X) * (‖Z‖ * ‖Z'‖) :=
+        norm_sum_le_of_le _ fun X hX ↦
+          h.norm_iteratedFDeriv_single_le hρ hρδ hρM (hD hX) b b' Z Z'
+    _ ≤ ∑ X ∈ polDomains S hj (levelPoint S j y), A * Real.exp 2 * e *
+            Real.exp (-(κ - 1) * linearSize S j X) * (‖Z‖ * ‖Z'‖) :=
+        Finset.sum_le_sum_of_subset_of_nonneg hD fun _ _ _ ↦ by positivity
+    _ = A * Real.exp 2 * e * (∑ X ∈ polDomains S hj (levelPoint S j y),
+            Real.exp (-(κ - 1) * linearSize S j X)) * (‖Z‖ * ‖Z'‖) := by
+        rw [Finset.mul_sum, Finset.sum_mul]
+    _ ≤ A * Real.exp 2 * e * Bd * (‖Z‖ * ‖Z'‖) := by
+        gcongr
+        exact (domain_sum_point S hj (by linarith) _).trans_eq hBd
+    _ = _ := by ring
+
 /-- **The decay of the form of a part from its base points** (Core `lem:cell-energy`, the proof,
 (Dec)): if the base points of the part lie in the set `Y` of points within the block size `M` of
 the site `p` of `T^{(j)}`, the form at the fields of two single bonds is at most
@@ -309,28 +344,10 @@ theorem norm_partialForm_single_le [DecidableEq (LBond (zoneT S Q univ j hj))]
       have := mul_le_mul_of_nonneg_left (add_le_add (htri b) (htri b')) hρ
       rw [← ht] at this
       linarith
-    calc _ ≤ ∑ X ∈ D y, A * Real.exp 2 *
-              Real.exp (-ρ * (dist (levelPoint S j y) b.val.2.1 / sp S.L S.k j +
-                dist (levelPoint S j y) b'.val.2.1 / sp S.L S.k j)) *
-              Real.exp (-(κ - 1) * linearSize S j X) * (‖Z‖ * ‖Z'‖) :=
-          norm_sum_le_of_le _ fun X hX ↦
-            h.norm_iteratedFDeriv_single_le hρ hρδ hρM (hD y hX) b b' Z Z'
-      _ ≤ ∑ X ∈ polDomains S hj (levelPoint S j y), A * Real.exp 2 *
-              Real.exp (-ρ * (dist (levelPoint S j y) b.val.2.1 / sp S.L S.k j +
-                dist (levelPoint S j y) b'.val.2.1 / sp S.L S.k j)) *
-              Real.exp (-(κ - 1) * linearSize S j X) * (‖Z‖ * ‖Z'‖) :=
-          Finset.sum_le_sum_of_subset_of_nonneg (hD y) fun _ _ _ ↦ by positivity
-      _ = A * (Real.exp 2 *
-              Real.exp (-ρ * (dist (levelPoint S j y) b.val.2.1 / sp S.L S.k j +
-                dist (levelPoint S j y) b'.val.2.1 / sp S.L S.k j))) *
-            (∑ X ∈ polDomains S hj (levelPoint S j y),
-              Real.exp (-(κ - 1) * linearSize S j X)) * (‖Z‖ * ‖Z'‖) := by
-          rw [Finset.mul_sum, Finset.sum_mul]
-          simp only [mul_assoc]
-      _ ≤ A * (Real.exp 3 * Real.exp (-ρ * t)) * Bd * (‖Z‖ * ‖Z'‖) := by
-          gcongr
-          exact (domain_sum_point S hj (by linarith) _).trans_eq hBd
-      _ = _ := by ring
+    refine (h.norm_sum_iteratedFDeriv_single_le hκ hρ hρδ hρM (hD y) b b' Z Z').trans ?_
+    rw [hBd]
+    refine le_trans (le_of_eq ?_) ((mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hexp
+      (mul_nonneg hBd0 hA)) (by positivity : 0 ≤ ‖Z‖ * ‖Z'‖)).trans_eq ?_) <;> ring
   rw [h.partialForm_eq_sum hD, ← Finset.sum_subset Y.subset_univ fun y _ hyY ↦ by
     rw [hY y hyY, Finset.sum_empty]]
   refine (norm_sum_le_of_le _ hy).trans_eq ?_

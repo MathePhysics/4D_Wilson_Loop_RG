@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 public import CoreLean.WilsonLoop.Core.RegularValues
 public import CoreLean.WilsonLoop.Core.SmoothPair
 public import CoreLean.WilsonLoop.Core.TwoPointMoments
+public import CoreLean.WilsonLoop.Proof.FamilyCoefficientBound
 public import CoreLean.WilsonLoop.Proof.FamilyTotalSetting
 
 /-!
@@ -75,8 +76,9 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   (`RegularFamily.IsRegular.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi`).
 * **The counterterm** is a part of the family.  The functions `β_j A(h_z, ·)` form a family of
   regular terms on the smaller spaces with `√N α₀ ≤ ½`, and so does the family of the lemma less its
-  counterterm (`RegularFamily.IsRegular.subAction_pairSpace`); the sum of the cell is the sum of the
-  terms of this family (`RegularFamily.cellSum_siteBox_eq_sum_sumIn`).
+  counterterm, with a multiple of `E₀` as its bound, since `|β_j| ≤ C E₀` by `prop:polarisation`(i)
+  (`DensityConstants.exists_isRegular_subAction`); the sum of the cell is the sum of the terms of
+  this family (`RegularFamily.cellSum_siteBox_eq_sum_sumIn`).
 * **The step "The moments"** of the proof is `IsCellKernel.norm_pairMoment_le`
   (`Core/TwoPointMoments.lean`).
 
@@ -185,7 +187,7 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
   have _ := @eventually_ofCurrent_zoneE_mem_pairSpace
   -- the sum of the cell is that of the terms of one family of regular terms
   have _ := @RegularFamily.cellSum_siteBox_eq_sum_sumIn
-  have _ := @RegularFamily.IsRegular.subAction_pairSpace
+  have _ := @DensityConstants.exists_isRegular_subAction
   -- the step "The kernel of the cell"
   have _ := @exists_hasNearBounds_toTermFamily
   have _ := @RegularFamily.IsRegular.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi
