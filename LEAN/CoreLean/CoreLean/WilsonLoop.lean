@@ -1960,6 +1960,7 @@ public import CoreLean.WilsonLoop.Core.SecondOrderLocality
 public import CoreLean.WilsonLoop.Core.SecondOrderReal
 public import CoreLean.WilsonLoop.Core.SecondOrderVanishing
 public import CoreLean.WilsonLoop.Core.SecondOrderVanishingMatrix
+public import CoreLean.WilsonLoop.Core.SecondPairFrame
 public import CoreLean.WilsonLoop.Core.SeedData
 public import CoreLean.WilsonLoop.Core.SeedExponentiation
 public import CoreLean.WilsonLoop.Core.SeparatedLabels

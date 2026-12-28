@@ -590,15 +590,17 @@ theorem componentAttachments : True := by
   -- The numbers in the units of the sites, on the layers and for smaller domains.
   have _ := @SecondEntryForms.isOfUnitSizeOn_iff_forall_layerOf
   have _ := @SecondEntryForms.IsOfUnitSizeOn.of_Ω_subset
-  -- The cut-off function θ_♭ and the gauge field U' of lem:second-pair-frame in one box.
+  -- The pair of the second configuration in its frame, lem:second-pair-frame: the function θ_♭, the
+  -- gauge field U', the form 𝔞'', and the plaquettes and the current of U' in (ii).
   have _ := @IsHoleCutoff.isSiteCutoff
-  have _ := @exists_isSiteCutoff
-  have _ := @trivialisedField_eq_one
-  have _ := @trivialisedField_of_eq_zero
-  have _ := @isGField_trivialisedField
-  have _ := @expU_mul_trivialisedField
-  have _ := @IsBoxFrame.hs_plaq_trivialisedField_sub_one_le
-  have _ := @IsBoxFrame.pow_mul_norm_current_trivialisedField_le
+  have _ := @Label.AreSmallOld.exists_isSiteCutoff_chainNbhd
+  have _ := @Label.secondFrameGauge_eq_one
+  have _ := @Label.IsSecondBoxes.isGField_secondFrameField
+  have _ := @Label.AreSmallOld.secondFrameField_eq
+  have _ := @Label.AreSmallOld.secondFrameField_eq_one
+  have _ := @Label.AreSmallOld.gauge_eq_expMul_secondFrameForm
+  have _ := @Label.AreSmallOld.hs_plaq_secondFrameField_sub_one_le_spacingAt
+  have _ := @Label.AreSmallOld.norm_current_secondFrameField_le_spacingAt
   trivial
 
 end CoreLean.WilsonLoop

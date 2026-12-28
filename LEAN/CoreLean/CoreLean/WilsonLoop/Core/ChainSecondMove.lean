@@ -15,7 +15,8 @@ sequence there.
 ## Main statements
 
 * `IsBoxFrame.innerForm_le`: the two bounds in one box.
-* `Label.AreSmallOld.mem_treatedBox_of_dinf_le`, `Label.AreSmallOld.sc_chainOldSeq_eq`: next to `𝒲₂`
+* `Label.AreSmallOld.exists_treatedBox_of_mem_siteNbhd`,
+  `Label.AreSmallOld.mem_treatedBox_of_dinf_le`, `Label.AreSmallOld.sc_chainOldSeq_eq`: next to `𝒲₂`
   the sites lie in the box, and those outside `𝒲₁` in the layer `h` of the old sequence.
 * `Label.AreSmallOld.IsFirstFrame.innerForm_le`: `prop:second-configuration`(i), in the norms of the
   second link.
@@ -166,6 +167,47 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
   {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) {eMc : ℕ}
 include h𝒳
 
+/-- **A neighbourhood of `𝒲₂` lies in the boxes** (Core, the proofs of `prop:second-configuration`
+and `lem:second-pair-frame`): for a site `p` within `r` of `𝒲₂` there is a component `X` whose box
+contains every site `z` with `r + |z - p|_∞ ≤ 12M_c a_h`; and `z ∈ 𝒲₃`. -/
+theorem exists_treatedBox_of_mem_siteNbhd (hL : 28 ≤ C.L) (heMc : eMc + 2 ≤ C.eM) {p : Site C.size}
+    {r : ℕ} (hp : p ∈ siteNbhd (ℓ.chainNbhd P 𝒳 2) r) :
+    ∃ X ∈ 𝒳, ∀ z, r + dinf p z ≤ 12 * (C.L ^ eMc * C.L ^ P.oldOrder n) →
+      z ∈ ℓ.treatedBox P X ∧ z ∈ ℓ.chainNbhd P 𝒳 3 := by
+  obtain ⟨w, hw, hpw⟩ := mem_siteNbhd.1 hp
+  obtain ⟨X, hX, hwX⟩ := mem_chainNbhd.1 hw
+  have hw' := sixteen_mul_le_chainWidth (n := n) (P := P) hL heMc
+  have h₀ : 0 < C.L ^ eMc * C.L ^ P.oldOrder n := mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)
+  rw [mul_assoc] at hw'
+  rw [dinf_comm] at hpw
+  refine ⟨X, hX, fun z hz ↦ ?_⟩
+  have hwz := dinf_triangle w p z
+  have hzX : z ∈ ℓ.oldNbhd X (P.oldOrder n) 3 := by
+    by_contra h
+    have := distGE_oldNbhd (ℓ := ℓ) (X := X) (h𝒳 X hX).oldOrder_lt 2 1 w hwX z (mem_compl.2 h)
+    rw [one_mul] at this
+    change chainWidth C n P ≤ _ at this
+    omega
+  have h₁ := (h𝒳 X hX).isActive.oldOrder_lt_baseOrder
+  have h₂ := (h𝒳 X hX).isActive.baseOrder_add_one_lt
+  exact ⟨oldNbhd_mono (by norm_num) ((h𝒳 X hX).oldNbhd_subset_oldNbhd le_rfl h₁ (by omega)
+    (by norm_num) hzX), mem_chainNbhd.2 ⟨X, hX, hzX⟩⟩
+
+/-- The component of `exists_treatedBox_of_mem_siteNbhd` is `X`, if `p` is a site of the box of
+`X`. -/
+theorem mem_treatedBox_of_add_dinf_le (hL : 28 ≤ C.L) (heMc : eMc + 2 ≤ C.eM)
+    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳) {p z : Site C.size} {r : ℕ}
+    (hpX : p ∈ ℓ.treatedBox P X) (hp : p ∈ siteNbhd (ℓ.chainNbhd P 𝒳 2) r)
+    (hz : r + dinf p z ≤ 12 * (C.L ^ eMc * C.L ^ P.oldOrder n)) :
+    z ∈ ℓ.treatedBox P X ∧ z ∈ ℓ.chainNbhd P 𝒳 3 := by
+  obtain ⟨X', hX', h⟩ := h𝒳.exists_treatedBox_of_mem_siteNbhd hL heMc hp
+  obtain rfl : X = X' := by
+    by_contra hne
+    exact disjoint_left.1 ((h𝒳 X hX).disjoint_unionSites (h𝒳 X' hX') hne)
+      ((h𝒳 X hX).treatedBox_subset_unionSites hpX) ((h𝒳 X' hX').treatedBox_subset_unionSites
+        (h p (by rw [dinf_self]; omega)).1)
+  exact h z hz
+
 /-- **The sites near `𝒲₂` lie in the box** (Core, the proof of `prop:second-configuration`): a site
 `z` within `4M_c a_h` of a site `p` of a box `Λ_X` which is within `8M_c a_h` of `𝒲₂` lies in `Λ_X`,
 and in `𝒲₃`. -/
@@ -174,33 +216,9 @@ theorem mem_treatedBox_of_dinf_le (hL : 28 ≤ C.L) (heMc : eMc + 2 ≤ C.eM)
     (hpX : p ∈ ℓ.treatedBox P X)
     (hp : p ∈ siteNbhd (ℓ.chainNbhd P 𝒳 2) (8 * C.L ^ eMc * C.L ^ P.oldOrder n))
     (hz : dinf p z ≤ 4 * C.L ^ eMc * C.L ^ P.oldOrder n) :
-    z ∈ ℓ.treatedBox P X ∧ z ∈ ℓ.chainNbhd P 𝒳 3 := by
-  obtain ⟨w, hw, hpw⟩ := mem_siteNbhd.1 hp
-  obtain ⟨X', hX', hwX⟩ := mem_chainNbhd.1 hw
-  have hw' := sixteen_mul_le_chainWidth (n := n) (P := P) hL heMc
-  have h₀ : 0 < C.L ^ eMc * C.L ^ P.oldOrder n := mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)
-  rw [mul_assoc] at hpw hz hw'
-  have h₁ := (h𝒳 X' hX').isActive.oldOrder_lt_baseOrder
-  have h₂ := (h𝒳 X' hX').isActive.baseOrder_add_one_lt
-  have near {y} (hy : dinf w y ≤ 12 * (C.L ^ eMc * C.L ^ P.oldOrder n)) :
-      y ∈ ℓ.oldNbhd X' (P.oldOrder n) 3 := by
-    by_contra h
-    have := distGE_oldNbhd (ℓ := ℓ) (X := X') (h𝒳 X' hX').oldOrder_lt 2 1 w hwX y
-      (mem_compl.2 h)
-    rw [one_mul] at this
-    change chainWidth C n P ≤ _ at this
-    omega
-  have box {y} (hy : y ∈ ℓ.oldNbhd X' (P.oldOrder n) 3) : y ∈ ℓ.treatedBox P X' :=
-    oldNbhd_mono (by norm_num) ((h𝒳 X' hX').oldNbhd_subset_oldNbhd le_rfl h₁ (by omega)
-      (by norm_num) hy)
-  rw [dinf_comm] at hpw
-  obtain rfl : X = X' := by
-    by_contra hne
-    exact disjoint_left.1 ((h𝒳 X hX).disjoint_unionSites (h𝒳 X' hX') hne)
-      ((h𝒳 X hX).treatedBox_subset_unionSites hpX)
-        ((h𝒳 X' hX').treatedBox_subset_unionSites (box (near (by omega))))
-  have hz' := near ((dinf_triangle w p z).trans (by omega))
-  exact ⟨box hz', mem_chainNbhd.2 ⟨X, hX, hz'⟩⟩
+    z ∈ ℓ.treatedBox P X ∧ z ∈ ℓ.chainNbhd P 𝒳 3 :=
+  h𝒳.mem_treatedBox_of_add_dinf_le hL heMc hX hpX hp
+    ((Nat.add_le_add_left hz _).trans_eq (by ring))
 
 /-- **The sites of `𝒲₃ ∖ 𝒲₁` have the scale `h` for the old sequence** (Core, the proof of
 `prop:second-configuration`: "the sites within this distance lie in the layer `h` of the old
