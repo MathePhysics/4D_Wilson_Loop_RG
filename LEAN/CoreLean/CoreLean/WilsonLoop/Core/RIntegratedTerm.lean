@@ -56,6 +56,13 @@ Let `D` be the integrals over the old fields of the components, for a component 
   vanishes at the fields without a history and not only at almost every one.  The integrals against
   the new term are those of the form of the term with all the factors in the integrand
   (`integral_rIntegrand_smul`, `Core/RIntegratedIntegral.lean`).
+* **The densities of the components of `τ_t`.**  The measure of `τ_t` is the product measure of its
+  component form with the density `∏_X w_X(V_n, φ_X)` (`def:density`(iv) and the remark after it,
+  `ComponentForm.weightAt`).  The term here does not carry this density: its component form has the
+  densities `1`, and its integrand is formed with the density of the integrals over the first class
+  alone.  The law of the old fields over the new ones carries it (`map_oldPoint`,
+  `Core/RIntegratedLaw.lean`); where the densities `w_X` are not `1`, the new term has to take them
+  into its integrand or into the densities of its components (debt).
 
 ## References
 
@@ -167,14 +174,22 @@ theorem integrand_rIntegratedTerm :
 
 /-- **The new term has a component form** (Core, `def:density`(iv), `thm:r-operation`(v)), by
 construction: its fields are the Haar distributed field `V_n` and the fields of the components of
-the new label. -/
+the new label, with the measures `fieldMeasure` and the densities `w_Y = 1`.  The factors of the
+measures of the components are in `fieldMeasure`; the densities `w_X` of the components of `τ_t`
+are not carried to the new term (see the implementation notes). -/
 def rComponentForm : (D.rIntegratedTerm hL 𝔫 r s ρ).ComponentForm where
   Φ Y := f.RField P ρ Y
   τ Y := D.fieldMeasure 𝔫 r s ρ Y
+  weight _ _ _ := 1
+  measurable_weight _ := measurable_const
+  weight_bounded _ _ := ⟨1, fun _ ↦ le_rfl⟩
+  weight_congr _ _ _ _ _ := rfl
+  rest := D.rRest hL
+  measurable_rest := D.measurable_rRest hL ρ
   split := MeasurableEquiv.refl _
-  measurePreserving_split := MeasurePreserving.id _
-  rest := D.rRest _
-  measurable_rest := D.measurable_rRest _ ρ
+  measurePreserving_split := by
+    simp only [Finset.prod_const_one, ENNReal.coe_one]
+    exact ⟨measurable_id, Measure.map_id.trans (withDensity_one (μ := D.rMeasure hL 𝔫 r s ρ)).symm⟩
   toBlock_eq _ := rfl
   rest_congr Y _ _ h _ hb := D.rRest_congr _ ρ Y h (mem_sdiff.1 hb).1 (mem_sdiff.1 hb).2
 
