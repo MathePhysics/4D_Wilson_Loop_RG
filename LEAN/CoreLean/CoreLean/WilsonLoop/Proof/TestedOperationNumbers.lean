@@ -28,6 +28,7 @@ small `γ`.
   `prop:box-background` at the parameters of every history.
 * `ParameterConstants.TubeSetting.IsTestedOperationNumbers.exists_boxBackgroundProperty`: with them
   the background of the box exists where its tests do not vanish (`prop:box-background`(i)).
+* `PreCouplingConstants.eventually_δ_lt_a₁v`: `δ̄_n < a^v_1` for all small `γ`.
 * `PreCouplingConstants.exists_eventually_isTestedOperationNumbers`: they hold for all small `γ`.
 
 ## Implementation notes
@@ -99,8 +100,9 @@ theorem _root_.CoreLean.WilsonLoop.RunData.IsTestedBoxNumbers.isBoxSmall {a : Ad
 equal one, and the configurations of the boxes are defined, where the other tests do not vanish**
 (Core, `lem:operation-tests`, `prop:preparatory`, `prop:box-background`, `eq:relic-data-room`):
 `κ_s ≤ ¼ β`; for numbers `b` of the box which give the smallness `s` and the number `M₀` of the run,
-the conditions `RunData.IsTestedBoxNumbers` at every order; and `δ̄_n ≤ 2 a_⋆`, so that data with
-a history are regular with the constant of the operation.
+the conditions `RunData.IsTestedBoxNumbers` at every order; `δ̄_n ≤ 2 a_⋆`, so that data with
+a history are regular with the constant of the operation; and `δ̄_n < a^v_1`, so that they are
+inside the domain of the minimisers.
 
 In the Core they follow from the choice of the constants in `sec:constants`: `a_⋆` is small in
 terms of the numbers of the minimisers, `M` is large, and `γ` is chosen last
@@ -117,6 +119,10 @@ structure IsTestedOperationNumbers : Prop where
   /-- `δ̄_n ≤ 2 a_⋆` (Core, the paragraph after `eq:a-star`: the numbers which are taken small
   against `a_⋆` are thresholds of the couplings, chosen after it). -/
   δ_le : ∀ n ≤ S.k, 𝔇.δ n ≤ 2 * (𝔇.op n).aStar
+  /-- `δ̄_n < a^v_1`, with `a^v_1` the constant of regular data in `thm:minimiser` (Core
+  `sec:constants`: `a^v_1` is chosen before `γ`, and `δ̄_n → 0` as `γ → 0`).  The conditions of a
+  step bound `ε_{n+1}` against `a^v_1`, but not `δ̄_n`. -/
+  δ_lt : ∀ n ≤ S.k, 𝔇.δ n < 𝔇.c.a₁v
 
 namespace IsTestedOperationNumbers
 
@@ -198,6 +204,18 @@ namespace PreCouplingConstants
 variable {L : ℕ} {rG : ℝ} {K : MinimiserConstants G rG L} {hrG : G.IsLogRadius rG}
   {hG : G.LieInput} {eMc : ℕ}
 
+/-- **The cascade thresholds lie inside the domain of the minimiser for small couplings**
+(Core `eq:cascade-factor`, `sec:constants`). This includes the last order, where no
+further step is assumed. -/
+theorem eventually_δ_lt_a₁v (C : PreCouplingConstants L) (K : MinimiserConstants G rG L) :
+    C.EventuallyForallTubeSettings fun _ S ↦ ∀ 𝔇 : RunData S.cubeSystem G,
+      S.IsRunData 𝔇 → ∀ {eMc O}, 𝔇.HasPreCouplingNumbers K eMc O →
+        ∀ n, 𝔇.δ n < 𝔇.c.a₁v := by
+  refine (C.eventually_cascadeThreshold_ref (gt_mem_nhds K.a₁v_pos)).mono ?_
+  intro γ hγ S ht 𝔇 hR eMc O hnum n
+  rw [hR.δ_eq, DensityConstants.a₁v, hnum.a₁v_eq]
+  exact ht n
+
 open ParameterConstants.TubeSetting in
 /-- **The sharp tests of the operation equal one for all small `γ`** (Core `sec:constants`,
 `lem:operation-tests`, `lem:last-tests-conditions`; [WL] `app:constants`): for numbers `K` of
@@ -227,7 +245,7 @@ theorem exists_eventually_isTestedOperationNumbers (b : K.BoxConstants hrG hG eM
     (C.toParameterConstants γ₁ hγ₁).admissibleConstants hp wlCascadeBeta wlCascadeBeta_pos
   have hbox := eventually_const_mul_le_nhds_zero (((L ^ C.m : ℕ) : ℝ) ^ 16) b.c₁₀_pos
   filter_upwards [C.eventually_cascadeThreshold_ref
-      (eventually_le_nhds (by positivity : 0 < 2 * aStar)),
+      (eventually_le_nhds (by positivity : 0 < 2 * aStar)), C.eventually_δ_lt_a₁v K,
     ((eventually_le_R 7).and
       (eventually_couplingThreshold_ref C.A₀ C.p₀ hbox)).atConstants C,
     C.eventually_mul_R_mul_couplingThreshold_ref C.p₀ (a := ((L ^ C.m : ℕ) : ℝ) ^ 5)
@@ -235,7 +253,7 @@ theorem exists_eventually_isTestedOperationNumbers (b : K.BoxConstants hrG hG eM
     C.eventually_le_cascadeFactor (5 * b.B₈ * ((L ^ C.m : ℕ) : ℝ) ^ 6 +
       4 * (1 + C.κs) * b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)),
     eventually_nhdsWithin_of_eventually_nhds (eventually_le_nhds (lt_min hγ₀ hγ₁.γ_pos))]
-    with γ hδ hbounds hbox₂ hroom hγle hγ S 𝔇 hR hnum hop hs
+    with γ hδ hδ' hbounds hbox₂ hroom hγle hγ S 𝔇 hR hnum hop hs
   obtain ⟨hR₇, hbox₁⟩ := hbounds hγ S
   -- the numbers of the box, read at the numbers of the run data
   obtain ⟨b', h₁, h₂, h₃, h₄, h₅⟩ : ∃ b' : 𝔇.BoxConstants, b'.c₉ = b.c₉ ∧ b'.B₈ = b.B₈ ∧
@@ -264,7 +282,8 @@ theorem exists_eventually_isTestedOperationNumbers (b : K.BoxConstants hrG hG eM
             exact hroom hγ S n }⟩
       δ_le := fun n _ ↦ by
         rw [hR.δ_eq, (hop n).2]
-        exact hδ hγ S n }
+        exact hδ hγ S n
+      δ_lt := fun n _ ↦ hδ' hγ S 𝔇 hR hnum n }
 
 end PreCouplingConstants
 

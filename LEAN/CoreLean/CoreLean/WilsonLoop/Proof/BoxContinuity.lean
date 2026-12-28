@@ -12,8 +12,9 @@ passing the tests of the top label serves the representatives of Supplement `S-p
 
 * `RunData.IsTestedBoxNumbers.plaquette_bound_le_δ` uses `eq:relic-data-room` to
   control the plaquette bounds for both the test and the weight by `δ̄_n`.
-* `PreCouplingConstants.eventually_δ_lt_a₁v` supplies the strict inequality needed
-  to stay inside the regular set. The tested operation numbers record `δ̄_n ≤ 2 a_⋆`.
+* `IsTestedOperationNumbers.continuousAt_boxTestFactorAt` and `.continuousAt_boxDensity` are the
+  continuity along a history. The bound `δ̄_n < a^v_1` among the numbers of the operation
+  keeps the fields inside the regular set.
 -/
 
 @[expose] public section
@@ -25,19 +26,6 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {L : ℕ}
-
-/-- **The cascade thresholds lie inside the domain of the minimiser for small couplings**
-(Core `eq:cascade-factor`, `sec:constants`). This includes the last order, where no
-further step is assumed. -/
-theorem PreCouplingConstants.eventually_δ_lt_a₁v (C : PreCouplingConstants L) {r : ℝ}
-    (K : MinimiserConstants G r L) :
-    C.EventuallyForallTubeSettings fun _ S ↦ ∀ 𝔇 : RunData S.cubeSystem G,
-      S.IsRunData 𝔇 → ∀ {eMc O}, 𝔇.HasPreCouplingNumbers K eMc O →
-        ∀ n, 𝔇.δ n < 𝔇.c.a₁v := by
-  refine (C.eventually_cascadeThreshold_ref (gt_mem_nhds K.a₁v_pos)).mono ?_
-  intro γ hγ S ht 𝔇 hR eMc O hnum n
-  rw [hR.δ_eq, DensityConstants.a₁v, hnum.a₁v_eq]
-  exact ht n
 
 namespace ParameterConstants.TubeSetting
 
@@ -81,11 +69,10 @@ variable (h : S.IsTestedOperationNumbers 𝔇) (hR : S.IsRunData 𝔇)
 include h hR hop hx
 
 /-- **Continuity of `χ_{n,Λ}` in the new field** (Core `def:box-background`(i),
-`prop:box-background`(i)) along a history with `δ̄_n < a^v_1`, at fields at which
-all the soft tests of the top label are nonzero. -/
-theorem continuousAt_boxTestFactorAt_of_δ_lt {n : ℕ} {ℓ : Label S.cubeSystem n}
+`prop:box-background`(i)) along a history, at fields at which all the soft tests of the top
+label are nonzero. -/
+theorem continuousAt_boxTestFactorAt {n : ℕ} {ℓ : Label S.cubeSystem n}
     {X : Finset (S.cubeSystem.pi n ℓ.ord_le).Idx}
-    (hδ : 𝔇.δ n < 𝔇.c.a₁v)
     (hX : ℓ.IsSmallOld (𝔇.op n).toOperationParams X) {V₀ : GField G (S.cubeSystem.cellNum n)}
     (hV : 𝔇.c.historyTests.labelTest (Label.top S.cubeSystem n ℓ.ord_le) V₀ ≠ 0) :
     ContinuousAt (ℓ.boxTestFactorAt (𝔇.op n) X
@@ -98,14 +85,13 @@ theorem continuousAt_boxTestFactorAt_of_δ_lt {n : ℕ} {ℓ : Label S.cubeSyste
     (hR.toReal_ε n).symm ▸ S.couplingThreshold_ref_pos PC.A₀_pos _ n
   refine hX.continuousAt_boxTestFactorAt hnum.minimiserSetting hn.seven_le_R hnum.κs_pos
     hnum.κs_le hε ?_ hV
-  exact (hn.five_mul_toReal_ε_le_δ hR hnum.κs_pos).trans_lt hδ
+  exact (hn.five_mul_toReal_ε_le_δ hR hnum.κs_pos).trans_lt (h.δ_lt n ℓ.ord_le)
 
 /-- **Continuity of the box density in the new field** (Core `lem:box-slice`,
-`prop:box-background`, `prop:box-denominator`) along a history with `δ̄_n < a^v_1`.
+`prop:box-background`, `prop:box-denominator`) along a history.
 The two tests in the hypotheses of the background proposition stay nonzero locally. -/
-theorem continuousAt_boxDensity_of_δ_lt {n : ℕ} {ℓ : Label S.cubeSystem n}
+theorem continuousAt_boxDensity {n : ℕ} {ℓ : Label S.cubeSystem n}
     {X : Finset (S.cubeSystem.pi n ℓ.ord_le).Idx}
-    (hδ : 𝔇.δ n < 𝔇.c.a₁v)
     (hX : ℓ.IsSmallOld (𝔇.op n).toOperationParams X) (R : SignedPerm (Fin 4))
     {V₀ : GField G (S.cubeSystem.cellNum n)}
     (hV : 𝔇.c.historyTests.labelTest (Label.top S.cubeSystem n ℓ.ord_le) V₀ ≠ 0)
@@ -120,7 +106,7 @@ theorem continuousAt_boxDensity_of_δ_lt {n : ℕ} {ℓ : Label S.cubeSystem n}
   have hε : 0 < (𝔇.c.ε n).toReal :=
     (hR.toReal_ε n).symm ▸ S.couplingThreshold_ref_pos PC.A₀_pos _ n
   have htest := hX.eventually_isBoxTested hS hn.seven_le_R hnum.κs_pos hnum.κs_le hε
-    ((hn.five_mul_toReal_ε_le_δ hR hnum.κs_pos).trans_lt hδ) hV hbox
+    ((hn.five_mul_toReal_ε_le_δ hR hnum.κs_pos).trans_lt (h.δ_lt n ℓ.ord_le)) hV hbox
   have hM : 0 < (S.cubeSystem.M : ℝ) := by
     exact_mod_cast pow_pos S.cubeSystem.L_pos S.cubeSystem.eM
   have hB := b.one_le_B₈
@@ -128,7 +114,7 @@ theorem continuousAt_boxDensity_of_δ_lt {n : ℕ} {ℓ : Label S.cubeSystem n}
   refine hX.continuousAt_boxDensity_of_boxBackgroundProperty hS R hnum.κs_pos hε
     (εb := b.C₁₄ * (S.cubeSystem.M : ℝ) ^ 7 * (S.parameterSystem x).ε n)
     (α := 5 * 𝔇.c.minimiser.B₃ * b.B₈ * (S.cubeSystem.M : ℝ) ^ 6 * (S.parameterSystem x).ε n)
-    ?_ ((hn.plaquette_bound_le_δ hR).trans_lt hδ) ?_ ?_
+    ?_ ((hn.plaquette_bound_le_δ hR).trans_lt (h.δ_lt n ℓ.ord_le)) ?_ ?_
   · positivity
   · rw [hS.cubeTest_eq]
     exact b.isCriticalClosedConstants.isClosed _ rfl _ hS.eMc_le_eM₂ _ _ _ hX.one_le _ _

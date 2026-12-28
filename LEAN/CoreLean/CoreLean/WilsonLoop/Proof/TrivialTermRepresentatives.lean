@@ -188,11 +188,10 @@ theorem hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top
   -- defined there (`lem:operation-tests`, `prop:box-background`)
   have _ := @IsTestedOperationNumbers.operationFactorsEqOne _ _ _ _ _ _ S 𝔇 htest hR hop x hx
   have _ := IsTestedOperationNumbers.exists_boxBackgroundProperty htest hR hop hx
-  -- For the box factors on the nonzero set of the new soft tests, one needs δ̄ < a^v_1.
-  -- After integration, extend the representative across the zeros of the tests.
-  have _ := @PreCouplingConstants.eventually_δ_lt_a₁v
-  have _ := @IsTestedOperationNumbers.continuousAt_boxTestFactorAt_of_δ_lt
-  have _ := @IsTestedOperationNumbers.continuousAt_boxDensity_of_δ_lt
+  -- the box factors are continuous where the new soft tests do not vanish; after the integration
+  -- the representative is extended across the zeros of the tests
+  have _ := @IsTestedOperationNumbers.continuousAt_boxTestFactorAt
+  have _ := @IsTestedOperationNumbers.continuousAt_boxDensity
   have _ := @ExpansionTerm.HasContinuousRepresentativeOn.of_isBigO.{0, 0}
   sorry
 
