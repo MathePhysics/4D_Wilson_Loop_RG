@@ -265,7 +265,7 @@ theorem Label.LayerPlaquettesLE.hasExplicitConditions
   obtain ⟨hE₂, hJ⟩ := hG ℓ ℓ' _ U α R.ρ₀ ϑ hn hm₀ hj hjn (ℓ'.inter_support_mem_supportDomains hX)
     hreg hs ha hm (fun _ _ _ _ _ hne hp ↦ h.plaqDev_le_of_subset hg hne hp)
     (fun i hi _ hx _ _ _ ↦ hΩ i (hi.trans hj) hx)
-    (fun _ hy _ hxy ↦ ℓ.mem_supportPlus_of_dinf_le
+    (fun _ hy _ hxy ↦ ℓ.mem_supportPlus_of_mem_support_of_dinf_le
       ((mem_union.1 hy).elim (fun h ↦ ℓ.Ω_one_subset_support hn h)
         fun h ↦ hW (mem_inter.1 h).2) hxy)
     (fun i _ ↦ R.ρ₀_pos i) hϑ hϑ' hbox hc

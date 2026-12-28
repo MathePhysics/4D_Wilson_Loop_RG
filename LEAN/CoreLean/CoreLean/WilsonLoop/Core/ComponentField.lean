@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoundaryFieldSame
 public import CoreLean.WilsonLoop.Core.OneLoopVertexFamily
+public import CoreLean.WilsonLoop.Core.TrivialFieldTests
 
 @[expose] public section
 
@@ -51,11 +52,6 @@ theorem Scales.measurable_fill : Measurable (S.fill j hj A : GField G (S.cellNum
   unfold Scales.fill
   split_ifs
   exacts [(measurable_pi_apply y).comp (measurable_pi_apply μ), measurable_const]
-
-theorem straightExt_one : straightExt S j hj (1 : GField G (S.cellNum j)) = 1 := by
-  funext μ x
-  unfold straightExt
-  split_ifs <;> rfl
 
 end Fill
 

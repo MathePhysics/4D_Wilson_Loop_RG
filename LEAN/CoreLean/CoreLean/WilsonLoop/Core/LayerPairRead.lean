@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ExplicitMove
 public import CoreLean.WilsonLoop.Core.LayerPairExplicit
 public import CoreLean.WilsonLoop.Core.JoinedGood
 public import CoreLean.WilsonLoop.Core.StepArgPairSpace
+public import CoreLean.WilsonLoop.Core.DeepMembershipPairs
 
 @[expose] public section
 
@@ -13,7 +14,7 @@ public import CoreLean.WilsonLoop.Core.StepArgPairSpace
 Core, `def:pair-space-layers` and the proof of `prop:chain-membership`(ii). The domain of a new boundary term lies in the space of pairs of several scales of the new label. The
 condition is put on the representatives of the arguments, so that it holds on open sets.
 
-* `IsLayerPairRep.congr_pair`, `PairOn.layerPairSpace_congr`: the space reads the first entry at the bonds of the set and the second at its interior bonds.
+* `PairOn.layerPairSpace_congr` (from `IsLayerPairRep.congr_pair`, `Core/DeepMembershipPairs.lean`): the space reads the first entry at the bonds of the set and the second at its interior bonds.
 * `layerRead`: the representatives whose pair on `Z` lies in the space; `restrict_mem_layerPairSpace`: the arguments of a step with such representatives lie in the space.
 * `isGoodAt_layerRead`: near the representatives of a joined pair all representatives have this property.
 -/
@@ -35,29 +36,11 @@ section Congr
 
 variable {C : CubeSystem} {βd Br β : ℝ} {Ωs : ℕ → Finset (Site C.size)} {j : ℕ} {Z : Finset (Site C.size)} {α₀ α₁ : ℕ → ℝ} {q q' : PairOn N Z}
 
-/-- The conditions of `def:pair-space-layers` read the first entry of the pair, and the second at the interior bonds. -/
-theorem IsLayerPairRep.congr_pair {U : SupportField G Z} {A' : Form1 N C.size} {F : SecondEntryForms N C.size} (h : IsLayerPairRep C G βd Br β Ωs j α₀ α₁ q U A' F)
-    (hU : ∀ b, q.U b = q'.U b) (hJ : ∀ b, b.1 ∈ innerBondsIn Z → q.J b = q'.J b) (hJ' : ∀ b, q'.J b ∈ G.lieC) : IsLayerPairRep C G βd Br β Ωs j α₀ α₁ q' U A' F where
-  eq b := (hU b).symm.trans (h.eq b)
-  forms := ⟨h.forms.K_mem, h.forms.K_antisymm, h.forms.ψ_mem, h.forms.p_mem, fun b hb => (hJ ⟨b, innerBondsIn_subset_bondsIn Z hb⟩ hb).symm.trans (h.forms.eq b hb)⟩
-  J_mem := hJ'
-  plaq_le := h.plaq_le
-  plaq_pair_le m hm x μ ν hμ hp hx := by
-    have e : q'.toConfig = q.toConfig := congrArg (fun V => PairOn.toConfig ⟨V, q.J⟩) (funext fun b => (hU b).symm)
-    rw [e]
-    exact h.plaq_pair_le m hm x μ ν hμ hp hx
-  size := h.size
-  box_class := h.box_class
-  box_top := h.box_top
-  form_mem := h.form_mem
-  form_le := h.form_le
-  grad_le := h.grad_le
-
 /-- **The space of several scales reads the first entry of the pair, and the second at the interior bonds.** -/
 theorem PairOn.layerPairSpace_congr [NeZero N] {P : PairSpaceParams N C G} (h : q ∈ layerPairSpace P Ωs j Z α₀ α₁) (hU : ∀ b, q.U b = q'.U b)
     (hJ : ∀ b, b.1 ∈ innerBondsIn Z → q.J b = q'.J b) (hJ' : ∀ b, q'.J b ∈ G.lieC) : q' ∈ layerPairSpace P Ωs j Z α₀ α₁ :=
   let ⟨U, A', F, k⟩ := h
-  ⟨U, A', F, k.congr_pair hU hJ hJ'⟩
+  ⟨U, A', F, k.congr_pair ⟨(funext hU).symm, fun b hb ↦ (hJ b hb).symm⟩ hJ'⟩
 
 end Congr
 
@@ -182,7 +165,7 @@ theorem isGoodAt_layerRead (hc : G.carrier ≤ G.complexified) (hρ : ρ.IsValid
     exact ⟨le_rfl, fun _ _ _ _ hT => hT⟩
   have hE₁ : ExplicitConditions (S') G Q.βd P'.Ω P'.j (C'.toTorus Z) (ρ.factor s P'.j) ρ.ρ₀ ρ.ρ₁ ρ.CJ P'.Ub P'.J P'.U F.A F.K F.ψ F.p :=
     hE'.restrict Q.βd_pos.le hbel.zero hZX (key _) (key _) (key _)
-  have hE := (ExplicitConditions.of_setDomains hE₁).gauge hG hc hu
+  have hE := (ExplicitConditions.of_setDomains hE₁).gauge hc hu
   have hfac : ∀ (B : CoverBox) l, 0 ≤ (B.side : ℝ) * a0 D.toSeqDom / sp D.toSeqDom.L D.toSeqDom.k l * P.Br := fun B l =>
     mul_nonneg (div_nonneg (mul_nonneg (Nat.cast_nonneg _) (a0_pos _).le) (Lattices.sp_pos D.toSeqDom.Lpos _).le) P.Br_nonneg
   have hg₁ : LayerGauges D.toSeqDom G P.Br P'.Ω P'.j (C'.toTorus Z) α₀ P'.U := by

@@ -70,13 +70,13 @@ variable {C : CubeSystem} {n : ℕ}
 
 /-- **`W⁺` has the collar of `def:support`** for the sequence of its label (Core, `def:density`(i),
 `def:support`(ii)): the sites within the distance `2 a₁` of `Ω₁` lie in `W⁺ = Ω₁^{∼2}`
-(`mem_supportPlus_of_dinf_le`, `2 L ≤ 2 M`); at the order `0`, `W⁺` is the torus. -/
+(`mem_supportPlus_of_mem_support_of_dinf_le`, `2 L ≤ 2 M`); at the order `0`, `W⁺` is the torus. -/
 theorem hasCollar_supportPlus (ℓ : Label C n) : ℓ.toDomainSeq.HasCollar ℓ.supportPlus := by
   intro x y hy hxy
   rcases Nat.eq_zero_or_pos n with h0 | h1
   · rw [ℓ.supportPlus_of_ord_eq_zero h0]
     exact mem_univ x
-  refine ℓ.mem_supportPlus_of_dinf_le (ℓ.Ω_one_subset_support h1 hy) (hxy.trans ?_)
+  refine ℓ.mem_supportPlus_of_mem_support_of_dinf_le (ℓ.Ω_one_subset_support h1 hy) (hxy.trans ?_)
   have h2 : C.L ^ 1 ≤ C.M := Nat.pow_le_pow_right C.L_pos (by have := C.eM₂_add_two_le; omega)
   have h3 : 2 ≤ C.L := C.one_lt_L
   nlinarith

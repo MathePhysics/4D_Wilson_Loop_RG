@@ -271,8 +271,8 @@ theorem PairTerm.pairFn_gauge {V₂ : Config N (SequenceAverages.N0 S)} {q q' : 
     show Ad ((u x)⁻¹ * u x) (H ν x) = H ν x
     rw [inv_mul_cancel, Ad_one]
   have hto : ∀ {H : Form1 N (SequenceAverages.N0 S)} {t : ℝ}, FieldBounds S i.dom n (V₂.gauge v) β t H → FieldBounds S i.dom n V₂ β t (AdF1 u H) :=
-    fun hb => by have h1 := hb.gauge (fun x => G.unitary _ (hu x)); rwa [huv] at h1
-  have hbv : FieldBounds S i.dom n (V₂.gauge v) β t H := by have h1 := hb₂.gauge (fun x => G.unitary _ (hvG x)); rwa [hvu] at h1
+    fun hb => by have h1 := hb.gauge_of_unitary (fun x => G.unitary _ (hu x)); rwa [huv] at h1
+  have hbv : FieldBounds S i.dom n (V₂.gauge v) β t H := by have h1 := hb₂.gauge_of_unitary (fun x => G.unitary _ (hvG x)); rwa [hvu] at h1
   refine eq_of_real_guarded (X := i.dom) (Xs := i.dom) (β := β) (ts := m.ts) (E := 1) hV (V₂ := V₂.gauge v)
     (fun μ x => G.carrier.mul_mem (G.carrier.mul_mem (hvG _) (hV₂ μ x)) (G.carrier.inv_mem (hvG _))) one_pos
     (Φ₁ := fun H => pairFn hG q' f (AdF1 u H)) (Φ₂ := pairFn hG q f)
@@ -356,7 +356,7 @@ theorem PairPotSetting.pairPot_gauge_real {m : MoveNums} {P P' : FinerIdx hj.le 
   refine layerPot_transform h.layerSetting hκ _ hd' hvg hskewg hu (fun x M => ?_) hg hEq h16 hrow fun i hi hX H hH h' hh hb =>
     (h.term i hi).pairFn_gauge (hterm i hi) (hP i hi) (hP' i hi) h.V_mem
       (fun μ x => G.carrier.mul_mem (G.carrier.mul_mem (huG _) (h.V_mem μ x)) (G.carrier.inv_mem (huG _))) huG (hinv i hi) (hcfg i hi hX) (hsec i hi hX) hH hh hb
-        (hb.gauge (fun x => G.unitary _ (huG x)))
+        (hb.gauge_of_unitary (fun x => G.unitary _ (huG x)))
   rw [SmallPlaquettes.norm_Ad_unitary G (huG x)]; linarith only [norm_nonneg M]
 
 end Potentials

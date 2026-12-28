@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.StepIdentityProof
+public import CoreLean.WilsonLoop.Core.StepIdentityDecomposition
 public import CoreLean.WilsonLoop.Core.StepTermSum
 
 

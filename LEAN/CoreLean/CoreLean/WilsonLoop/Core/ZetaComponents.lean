@@ -118,16 +118,16 @@ theorem mem_zetaPairs {p : Finset (C.s (n + 1) hk).Idx × Finset (C.s (n + 1) hk
 theorem notMem_D₂_iff {c : (C.r (n + 1) hk).Idx} : c ∉ ℓ.D₂ hk P ↔ c ∈ enlargeIter 1 (meet _ (C.r (n + 1) hk) P) ∨ c ∈ enlargeIter 5 (ℓ.Zp hk) := by
   rw [D₂, mem_compl, not_not, mem_union, enlargeIter_one]
 
-theorem compl_D₂ : (ℓ.D₂ hk P)ᶜ = enlargeIter 1 (meet _ (C.r (n + 1) hk) P) ∪ enlargeIter 5 (ℓ.Zp hk) := by
+theorem compl_D₂_eq_enlargeIter : (ℓ.D₂ hk P)ᶜ = enlargeIter 1 (meet _ (C.r (n + 1) hk) P) ∪ enlargeIter 5 (ℓ.Zp hk) := by
   ext c
   rw [mem_compl, notMem_D₂_iff, mem_union]
 
 theorem notMem_D₃_iff {c : (C.r (n + 1) hk).Idx} : c ∉ ℓ.D₃ hk P ↔ c ∈ enlargeIter 2 (meet _ (C.r (n + 1) hk) P) ∨ c ∈ enlargeIter 6 (ℓ.Zp hk) := by
-  rw [D₃, shrink, mem_compl, not_not, compl_D₂, enlargeIter_union, enlargeIter_enlargeIter, enlargeIter_enlargeIter, mem_union]
+  rw [D₃, shrink, mem_compl, not_not, compl_D₂_eq_enlargeIter, enlargeIter_union, enlargeIter_enlargeIter, enlargeIter_enlargeIter, mem_union]
 
 theorem notMem_newΩ_iff {c : (C.r (n + 1) hk).Idx} : c ∉ ℓ.newΩ hk P Q ↔
     c ∈ enlargeIter 2 (meet _ (C.r (n + 1) hk) Q) ∨ c ∈ enlargeIter 4 (meet _ (C.r (n + 1) hk) P) ∨ c ∈ enlargeIter 8 (ℓ.Zp hk) := by
-  rw [newΩ, mem_compl, not_not, compl_D₂, enlargeIter_union, enlargeIter_enlargeIter, enlargeIter_enlargeIter, mem_union, mem_union]
+  rw [newΩ, mem_compl, not_not, compl_D₂_eq_enlargeIter, enlargeIter_union, enlargeIter_enlargeIter, enlargeIter_enlargeIter, mem_union, mem_union]
 
 /-- The cubes which meet the part of `𝖯` in a component. -/
 theorem meet_inter_eq (hX : X ∈ touchComponents Λᶜ) (h : meet _ (C.r (n + 1) hk) P ⊆ Λᶜ) :

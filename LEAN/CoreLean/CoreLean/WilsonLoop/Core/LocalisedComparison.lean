@@ -23,7 +23,7 @@ of `Core/Sequence.lean` and fields on supports.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.DomainSeq.ef_mem_Δy_iff`, `DomainSeq.determiningBlockOfFine_scale`: the determining
+* `CoreLean.WilsonLoop.DomainSeq.ef_mem_Δy_iff_cubeOf_eq`, `DomainSeq.determiningBlockOfFine_scale`: the determining
   block of a fine site is its cell of the scale `j(x)`.
 * `CoreLean.WilsonLoop.DomainSeq.dinf_le_mul_dF`: if `Ω_{J+1} = ∅`, the weighted distance of two fine sites
   is at least their `ℓ^∞`-distance in units of `a_J` (`lem:distance`).
@@ -51,7 +51,7 @@ section Geometry
 variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R)
 
 /-- **The determining block of a point of `𝐁`** consists of the sites of its cell. -/
-theorem ef_mem_Δy_iff (p : BPt D.toSeqDom) (x : Site S.size) :
+theorem ef_mem_Δy_iff_cubeOf_eq (p : BPt D.toSeqDom) (x : Site S.size) :
     D.toSeqDom.ef (x.cast D.size_eq_N0) ∈ D.toSeqDom.Δy p.val ↔ (S.cells p.val.1 p.2.1).cubeOf x = D.bptSite p := by
   rw [SeqDom.mem_Δy, and_iff_left (D.toSeqDom.ef_mem_TL0 _), D.ef_eq_emb, Site.cast_symm_cast]
   refine Iff.trans ?_ ((S.emb_mem_cell_centre_iff (he := by have : p.val.1 ≤ S.k := p.2.1; omega)).trans CubeGrid.mem_sites)
@@ -63,14 +63,14 @@ theorem determiningBlockOfFine_scale (x : Site S.size) :
     (determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0)).val.1 = D.toDomSeq.sc x := by
   set p := determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0)
   refine (D.cubeOf_mem_layer_iff (hj := p.2.1)).1 ?_
-  rw [(D.ef_mem_Δy_iff p x).1 (mem_determiningBlockOfFine _ _)]
+  rw [(D.ef_mem_Δy_iff_cubeOf_eq p x).1 (mem_determiningBlockOfFine _ _)]
   exact D.mem_layer.2 (D.centre_bptSite_mem p)
 
 /-- The determining block of a fine site `x'` consists of the sites of its cell of the scale `j(x')`. -/
 theorem ef_mem_Δy_determiningBlockOfFine_iff (x x' : Site S.size) :
     D.toSeqDom.ef (x.cast D.size_eq_N0) ∈ D.toSeqDom.Δy (determiningBlockOfFine D.toSeqDom (x'.cast D.size_eq_N0)).val ↔
       (S.cells _ (D.toDomSeq.sc_le x')).cubeOf x = (S.cells _ (D.toDomSeq.sc_le x')).cubeOf x' := by
-  rw [ef_mem_Δy_iff, ← (D.ef_mem_Δy_iff _ x').1 (mem_determiningBlockOfFine _ _)]
+  rw [ef_mem_Δy_iff_cubeOf_eq, ← (D.ef_mem_Δy_iff_cubeOf_eq _ x').1 (mem_determiningBlockOfFine _ _)]
   have key : ∀ (j : ℕ) (hj : j ≤ S.k), j = D.toDomSeq.sc x' → ((S.cells j hj).cubeOf x = (S.cells j hj).cubeOf x' ↔
       (S.cells _ (D.toDomSeq.sc_le x')).cubeOf x = (S.cells _ (D.toDomSeq.sc_le x')).cubeOf x') := by
     rintro j hj rfl

@@ -82,12 +82,7 @@ theorem unionSites_enlarge_newRegion_subset_Λ : (C.r (n + 1) hk).unionSites (en
   rw [← hPQ]
   exact ℓ.unionSites_enlarge_newΩ_subset_Λ hk (P := P) (Q := Q)
 
-/-- The old region `Λ_n` lies in `W⁺`. -/
-theorem Λ_subset_supportPlus : ℓ.Λ n ⊆ ℓ.supportPlus := fun x hx => by
-  rcases Nat.eq_zero_or_pos n with h0 | hn
-  · rw [ℓ.supportPlus_of_ord_eq_zero h0]; exact mem_univ x
-  · refine ℓ.mem_supportPlus_of_dinf_le (y := x) (ℓ.toDomainSeq.Ω_anti hn (ℓ.Λ_subset_Ω n hx)) ?_
-    rw [Blocks.dinf_self]; exact Nat.zero_le _
+
 
 theorem regionSupport_subset : (ℓ.regionSupport hLR heM₁ h1 h2 Ω).sites ⊆ ℓ.supportPlus := by
   by_cases h0 : n = 0

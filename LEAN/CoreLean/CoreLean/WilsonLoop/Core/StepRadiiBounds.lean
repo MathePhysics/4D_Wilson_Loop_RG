@@ -16,7 +16,7 @@ and the number `η̄₀ = C_ηε^f`; the radius of its expansions is `r_s = ρ_{
 
 * `exists_fieldNums`: the source `𝔟(q; A)` is at most `C_𝔟‖gA‖` at the admissible quadruples, so that the hypotheses `FieldNums` hold.
 * `stepCη`: the number `C_η = 60C₁₉c₁(½, δ₅)e^{112κ₁}C_𝔟`; `three_mul_η₀_lt`: `3η₀ < η̄₀` for `‖gA‖ < ε^f`.
-* `stepRadius`: the number `r_s` (`eq:step-radius`); `stepRadius_conditions`: `lem:step-radii`(i), `eq:step-radii-conditions`.
+* `stepExpansionRadius`: the number `r_s` (`eq:step-radius`); `stepExpansionRadius_conditions`: `lem:step-radii`(i), `eq:step-radii-conditions`.
 * `exists_gamma_step_radii`: `lem:step-radii`(ii), the hypothesis `eq:step-radii` for a small `γ`.
 -/
 
@@ -109,29 +109,29 @@ theorem three_mul_η₀_lt {hmw' : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCel
   ring
 
 /-- **The radius `r_s = ρ_{2,n}/(2^{10}L³η̄₀)`** (`eq:step-radius`). -/
-def stepRadius (L : ℕ) (ρ₂ ηb : ℝ) : ℝ := ρ₂ / (2 ^ 10 * (L : ℝ) ^ 3 * ηb)
+def stepExpansionRadius (L : ℕ) (ρ₂ ηb : ℝ) : ℝ := ρ₂ / (2 ^ 10 * (L : ℝ) ^ 3 * ηb)
 
 /-- **`lem:step-radii`(i)** (`eq:step-radii-conditions`): the conditions on the radii if `2⁵L³η̄₀ ≤ ρ_{2,n}` and `3η₀ < η̄₀`, with
 `t_* = ½ρ_{2,n}` and `t_A + t_J ≤ ½ρ_{2,n}`. -/
-theorem stepRadius_conditions {L : ℕ} (hL : 1 ≤ L) {ρ₂ ηb η₀ tA tJ : ℝ} (hη₀ : 0 ≤ η₀) (hη : 3 * η₀ < ηb)
+theorem stepExpansionRadius_conditions {L : ℕ} (hL : 1 ≤ L) {ρ₂ ηb η₀ tA tJ : ℝ} (hη₀ : 0 ≤ η₀) (hη : 3 * η₀ < ηb)
     (hρ : 2 ^ 5 * (L : ℝ) ^ 3 * ηb ≤ ρ₂) (ht : tA + tJ ≤ 1 / 2 * ρ₂) :
-    0 < stepRadius L ρ₂ ηb ∧ 3 * (L : ℝ) ^ 3 * (1 + 76 * stepRadius L ρ₂ ηb) * η₀ < 1 / 3 * ρ₂ ∧ 4 * η₀ < 1 / 2 * ρ₂ ∧
-      tA + tJ + 2 * η₀ < ρ₂ ∧ (1 + stepRadius L ρ₂ ηb) * η₀ < 1 / 16 * ρ₂ := by
+    0 < stepExpansionRadius L ρ₂ ηb ∧ 3 * (L : ℝ) ^ 3 * (1 + 76 * stepExpansionRadius L ρ₂ ηb) * η₀ < 1 / 3 * ρ₂ ∧ 4 * η₀ < 1 / 2 * ρ₂ ∧
+      tA + tJ + 2 * η₀ < ρ₂ ∧ (1 + stepExpansionRadius L ρ₂ ηb) * η₀ < 1 / 16 * ρ₂ := by
   have hηb : 0 < ηb := by linarith only [hη₀, hη]
   have hL3 : (1 : ℝ) ≤ (L : ℝ) ^ 3 := one_le_pow₀ (by exact_mod_cast hL)
   have hL0 : (0 : ℝ) < (L : ℝ) ^ 3 := by linarith only [hL3]
   have h1 : ηb ≤ (L : ℝ) ^ 3 * ηb := le_mul_of_one_le_left hηb.le hL3
   have hρ0 : 0 < ρ₂ := by linarith only [hρ, h1, hηb]
-  have hr : 0 < stepRadius L ρ₂ ηb := div_pos hρ0 (by positivity)
-  have hrη : 2 ^ 10 * ((L : ℝ) ^ 3 * (stepRadius L ρ₂ ηb * ηb)) = ρ₂ := by
-    unfold stepRadius; field_simp
-  have h2 : stepRadius L ρ₂ ηb * η₀ ≤ stepRadius L ρ₂ ηb * ηb := mul_le_mul_of_nonneg_left (by linarith only [hη, hη₀]) hr.le
+  have hr : 0 < stepExpansionRadius L ρ₂ ηb := div_pos hρ0 (by positivity)
+  have hrη : 2 ^ 10 * ((L : ℝ) ^ 3 * (stepExpansionRadius L ρ₂ ηb * ηb)) = ρ₂ := by
+    unfold stepExpansionRadius; field_simp
+  have h2 : stepExpansionRadius L ρ₂ ηb * η₀ ≤ stepExpansionRadius L ρ₂ ηb * ηb := mul_le_mul_of_nonneg_left (by linarith only [hη, hη₀]) hr.le
   have h3 := mul_le_mul_of_nonneg_left h2 hL0.le
   have h4 : (L : ℝ) ^ 3 * η₀ ≤ (L : ℝ) ^ 3 * ηb := mul_le_mul_of_nonneg_left (by linarith only [hη, hη₀]) hL0.le
-  have h5 : stepRadius L ρ₂ ηb * ηb ≤ (L : ℝ) ^ 3 * (stepRadius L ρ₂ ηb * ηb) := le_mul_of_one_le_left (by positivity) hL3
+  have h5 : stepExpansionRadius L ρ₂ ηb * ηb ≤ (L : ℝ) ^ 3 * (stepExpansionRadius L ρ₂ ηb * ηb) := le_mul_of_one_le_left (by positivity) hL3
   refine ⟨hr, ?_, by linarith only [hη, h1, hρ, hρ0], by linarith only [hη, h1, hρ, hρ0, ht], ?_⟩
-  · have e : 3 * (L : ℝ) ^ 3 * (1 + 76 * stepRadius L ρ₂ ηb) * η₀ =
-        3 * ((L : ℝ) ^ 3 * η₀) + 228 * ((L : ℝ) ^ 3 * (stepRadius L ρ₂ ηb * η₀)) := by ring
+  · have e : 3 * (L : ℝ) ^ 3 * (1 + 76 * stepExpansionRadius L ρ₂ ηb) * η₀ =
+        3 * ((L : ℝ) ^ 3 * η₀) + 228 * ((L : ℝ) ^ 3 * (stepExpansionRadius L ρ₂ ηb * η₀)) := by ring
     rw [e]; linarith only [h3, h4, hrη, hρ, hρ0]
   · rw [add_mul, one_mul]; linarith only [h2, h5, hrη, hη, hη₀, h1, hρ, hρ0]
 

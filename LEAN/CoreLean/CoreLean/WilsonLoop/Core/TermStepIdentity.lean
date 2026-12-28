@@ -55,7 +55,8 @@ at the fibre.
 * `Density.IsDensity.complexIntegral_term_eq_integral_regionChangeSum`: the identity of the step
   for a term of a density of an order `n ≥ 1`, with `Φ` bounded and the data regular by
   `prop:history-regular`(i).
-* `Density.IsDensity.exists_norm_expExponent_le`: `Φ` is bounded.
+* `Density.IsDensity.exists_norm_expExponent_le` (`Core/DensityExponentBound.lean`): `Φ` is
+  bounded.
 
 ## Implementation notes
 
@@ -440,107 +441,6 @@ namespace Density
 open DensityTerm.ComponentForm HistoryTests
 
 variable [NeZero N] {n : ℕ} {ϱ : Density C G n} {c : DensityConstants C G} {S : DensitySpaces N C}
-
-/-- **`Φ` is bounded** (Core, the proof of `lem:step-term`, "The identity of the step": "It is
-bounded, the terms being bounded, the relic terms bounded above (`def:other-terms`(iii)), and the
-action of a configuration on the finite torus being bounded"), for every term of a density: `Φ`
-vanishes off the fields of the history set at which `χ_n(Ω_n) ≠ 0`, and there the real part of
-the exponent is bounded above, the background lying in the domains of the terms
-(`IsDensityTerm.backgroundIn`), the regular families of the density being bounded on their sets
-(`IsDensity.regular`, `IsDensity.regularC`), the `𝐑`-terms and the boundary terms on their domains
-(`IsDensityTerm.rTerm`, `IsDensityTerm.boundary`), the relic terms bounded above at the real
-arguments (`IsDensityTerm.relic`, `IsDensityTerm.fluct_mem`, `IsDensityTerm.boundaryField_mem`),
-and the action of a configuration with values in the compact group bounded on the finite torus. -/
-theorem IsDensity.exists_norm_expExponent_le (hϱ : ϱ.IsDensity c S) (i : ϱ.Index) :
-    ∃ M, ∀ x, ‖(ϱ.term i).expExponent c ϱ.couplings x‖ ≤ M := by
-  classical
-  have ht := hϱ.term i
-  set t := ϱ.term i with ht'
-  let s : Set t.Field := t.history ∩ {x | t.testFunction c x ≠ 0}
-  -- the functions which are bounded on the fields of the term
-  let B : (t.Field → ℂ) → Prop := fun f ↦ ∃ M, ∀ x ∈ s, ‖f x‖ ≤ M
-  have hadd : ∀ {f g : t.Field → ℂ}, B f → B g → B fun x ↦ f x + g x :=
-    fun ⟨M, hM⟩ ⟨M', hM'⟩ ↦ ⟨M + M', fun x hx ↦ norm_add_le_of_le (hM x hx) (hM' x hx)⟩
-  have hsub : ∀ {f g : t.Field → ℂ}, B f → B g → B fun x ↦ f x - g x :=
-    fun ⟨M, hM⟩ ⟨M', hM'⟩ ↦ ⟨M + M', fun x hx ↦ norm_sub_le_of_le (hM x hx) (hM' x hx)⟩
-  have hsum : ∀ {ι : Type} (I : Finset ι) {f : ι → t.Field → ℂ}, (∀ i ∈ I, B (f i)) →
-      B fun x ↦ ∑ i ∈ I, f i x := fun I f hf ↦ by
-    choose! M hM using hf
-    exact ⟨∑ i ∈ I, M i, fun x hx ↦ norm_sum_le_of_le _ fun i hi ↦ hM i hi x hx⟩
-  have hconst : ∀ z : ℂ, B fun _ ↦ z := fun z ↦ ⟨‖z‖, fun _ _ ↦ le_rfl⟩
-  have hbg : ∀ x ∈ s, _ := fun x hx ↦ ht.backgroundIn x hx.1 hx.2
-  -- the action on the compact space of the gauge fields
-  have hact : ∀ w : Site C.size → ℝ, B fun x ↦ weightedAction w (t.backgroundConfig x) := fun w ↦ by
-    have hc : Continuous fun F : GField G C.size ↦ weightedAction w F.toConfig :=
-      (continuous_weightedAction w).comp GField.continuous_toConfig
-    obtain ⟨M, hM⟩ := isCompact_univ.exists_bound_of_continuousOn hc.continuousOn
-    exact ⟨M, fun x _ ↦ hM (t.backgroundField x) (Set.mem_univ _)⟩
-  -- the regular part
-  have hreg : B fun x ↦ t.action.regularPart ϱ.couplings t.label (C.spacing 0) c.hG
-      (t.backgroundConfig x) := by
-    refine hsum _ fun j _ ↦ hsub (hsum _ fun z _ ↦ ?_)
-      (g := fun x ↦ ((ϱ.couplings.β (j + 1) + ϱ.couplings.βc (j + 1) : ℝ) : ℂ) *
-        weightedAction (t.action.cutoff (j + 1)) (t.backgroundConfig x)) ?_
-    · have hj := t.label.succ_le_k j
-      have hE : ∀ V : t.Field → Config N C.size,
-          (∀ x ∈ s, V x ∈ ({t.backgroundConfig x, 1} : Set _)) →
-          B (fun x ↦ (ϱ.couplings.E (j + 1) hj).sumIn (C.spacing 0) c.hG (t.label.Λ (j + 1)) (V x) z) ∧
-          B (fun x ↦ (ϱ.couplings.Ec (j + 1) hj).sumIn (C.spacing 0) c.hG (t.label.Λ (j + 1)) (V x) z) :=
-        fun V hV ↦ by
-        constructor
-        · refine hsum _ fun X hX ↦ ⟨c.E₀
-              * Real.exp (-c.κ * (C.pi (j + 1) (t.label.succ_le_k j)).linSize X), fun x hx ↦ ?_⟩
-          obtain ⟨hXd, hz, hXΛ⟩ := by simpa only [Finset.mem_filter] using hX
-          exact (hϱ.regular _ hj (Nat.succ_pos _) j.isLt).norm_le X hXd z hz _
-            ((hbg x hx).regular j X hXd hXΛ (V x) (hV x hx)).1
-        · refine hsum _ fun X hX ↦ ⟨c.Ec (j + 1)
-              * Real.exp (-c.κ * (C.pi (j + 1) (t.label.succ_le_k j)).linSize X), fun x hx ↦ ?_⟩
-          obtain ⟨hXd, hz, hXΛ⟩ := by simpa only [Finset.mem_filter] using hX
-          exact (hϱ.regularC _ hj (Nat.succ_pos _) j.isLt).norm_le X hXd z hz _
-            ((hbg x hx).regular j X hXd hXΛ (V x) (hV x hx)).2
-      have h1 := hE (fun x ↦ t.backgroundConfig x) fun x _ ↦ Or.inl rfl
-      have h2 := hE (fun _ ↦ 1) fun x _ ↦ Or.inr rfl
-      exact hadd (hsub h1.1 h2.1) (hsub h1.2 h2.2)
-    · obtain ⟨M, hM⟩ := hact (t.action.cutoff (j + 1))
-      exact ⟨_, fun x hx ↦ norm_mul_le_of_le le_rfl (hM x hx)⟩
-  -- the `𝐑`-part and the boundary part
-  have hR : B fun x ↦ t.action.rPart t.label (C.spacing 0) c.hG (t.backgroundConfig x) := by
-    refine hsum _ fun j _ ↦ hsum _ fun X hX ↦ hsub ⟨c.ϱ (j + 1)
-      * Real.exp (-c.κ * (C.pi (j + 1) (t.label.succ_le_k j)).linSize X), fun x hx ↦ ?_⟩ (hconst _)
-    exact (ht.rTerm j).norm_le X (Finset.mem_filter.1 hX).1 _
-      ((hbg x hx).rTerm j X hX _ (Or.inl rfl))
-  have hB : B fun x ↦ t.action.boundaryPart t.label (C.spacing 0) c.hG (t.backgroundConfig x)
-      (t.fluct x) (t.pending x) (t.boundaryField x) := by
-    refine hsum _ fun j _ ↦ hsum _ fun X hX ↦ ⟨c.B₀
-      * Real.exp (-c.κ * (C.pi (j + 1) (t.label.succ_le_k j)).linSize X), fun x hx ↦ ?_⟩
-    obtain ⟨ρ, hρ, -⟩ := ht.boundary j
-    exact hρ.norm_le X hX (t.fluct x) (t.pending x) _ ((hbg x hx).boundary j X hX)
-  obtain ⟨M₁, hM₁⟩ := hsub (hadd (hadd (hadd (hsub (hconst 0)
-    (hact (invCouplingSq ϱ.couplings.coupling t.action.cutoff n))) hreg) hR) hB)
-    (hconst t.action.const)
-  -- the relic terms at the real arguments
-  have hrel : ∀ r ∈ t.label.relics.attach, ∃ M : ℝ, ∀ x ∈ s,
-      ((t.action.relic r.1 (t.label.relic_scale_le_k r.2)).term
-        {(t.action.relic r.1 (t.label.relic_scale_le_k r.2)).cube}
-        (PairOn.ofCurrent (C.spacing 0) c.hG _ (t.backgroundConfig x)) (t.fluct x) (t.pending x) 1
-        fun i ↦ t.boundaryField x (i + 1)).re ≤ M := fun r _ ↦ by
-    obtain ⟨ρ, hρ, -⟩ := ht.relic r.1 r.2
-    obtain ⟨M, hM⟩ := hρ.bddAbove
-    exact ⟨M, fun x hx ↦ hM (t.fluct x) (t.pending x) _ ((hbg x hx).relic r.1 r.2)
-      ⟨PairOn.isReal_ofCurrent c.hG (Complex.ofReal_im _) (t.isGField_backgroundConfig x),
-        ht.fluct_mem x hx.1, fun _ ↦ G.carrier.one_mem,
-        fun i ↦ ht.boundaryField_mem x hx.1 (i + 1)⟩⟩
-  choose! M₂ hM₂ using hrel
-  refine ⟨Real.exp (M₁ + ∑ r ∈ t.label.relics.attach, M₂ r), fun x ↦ ?_⟩
-  by_cases hx : x ∈ s
-  · rw [CoreTerm.expExponent_of_mem hx.1 hx.2, Complex.norm_exp, CoreTerm.exponent, Complex.add_re]
-    refine Real.exp_le_exp.2 (add_le_add ((Complex.re_le_norm _).trans ?_) ?_)
-    · rw [TermAction.eval, ← zero_sub (weightedAction _ _)]
-      exact hM₁ x hx
-    · rw [TermAction.relicPart, Complex.re_sum]
-      exact Finset.sum_le_sum fun r hr ↦ hM₂ r hr x hx
-  · rw [CoreTerm.expExponent, Set.indicator_of_notMem hx, norm_zero]
-    exact (Real.exp_pos _).le
 
 variable {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L}
   {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k}

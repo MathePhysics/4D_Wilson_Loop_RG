@@ -40,13 +40,6 @@ local notation "Torus" => Tor (ellT S.L S.mT)
 local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 
-omit [NeZero N] in
-/-- The plaquettes of a set read the configuration on its bonds only. -/
-theorem plaq_congr_of_plaqIn {W : Set Fine} {U U' : Cfg} (hUU : ∀ μ x, x ∈ bondsOf W μ → U μ x = U' μ x) {μ ν : Fin 4} {x : Fine}
-    (hP : PlaqIn W μ ν x) : plaq U μ ν x = plaq U' μ ν x := by
-  obtain ⟨h0, hμ, hν, hμν⟩ := hP
-  rw [plaq_eq, plaq_eq, hUU μ x ⟨h0, hμ⟩, hUU ν (x + unit _ μ) ⟨hμ, hμν⟩, hUU μ (x + unit _ ν) ⟨hν, by rwa [add_right_comm]⟩, hUU ν x ⟨h0, hν⟩]
-
 variable {hG : G.LieInput} {Q : PairSetting hG S} {ρ : StepRadii} {r₀ r₁ c : ℝ}
 
 /-- **The explicit conditions of a representative of the space on an interior domain** (`lem:space-pairs`, `lem:minimiser-moves`, the verification of
