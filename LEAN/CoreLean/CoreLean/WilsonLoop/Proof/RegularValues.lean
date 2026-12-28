@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.RegularValues
 public import CoreLean.WilsonLoop.Core.SmoothPair
-public import CoreLean.WilsonLoop.Core.TwoPointMoments
+public import CoreLean.WilsonLoop.Proof.CellEnergy
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.RunDensities
 
@@ -120,8 +120,9 @@ theorem exists_eventually_hasRegularValues (G : GaugeGroup N) [CompactSpace G.ca
           P.ForallWLConstructionsBelow T C eMc O Hc
             (fun w ↦ ∀ S, (w.runFamily.runData S).c.IsConstructionConstants K S.ref)
             (·.HasRegularValues K P₀ βd Br eMc E₁) := by
-  -- Core `lem:cell-energy`, the step "The moments"
-  have _ := @IsCellKernel.norm_pairMoment_le (V := ℂ)
+  -- Core `lem:cell-energy`, with the covariance of the first family from its step
+  have _ := @exists_norm_cellEnergy_le
+  have _ := @Density.IsStepFamilies.isCovariantFamily
   -- Core `def:smooth-pair`: the background in the gauge of a cell is smooth
   have _ := @isSmoothPair_ofCurrent
   sorry
