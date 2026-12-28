@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.HistoryWeight
+public import CoreLean.WilsonLoop.Proof.MatchedHistoryWeight
 public import CoreLean.WilsonLoop.Proof.MatchedLabelComparison
 public import CoreLean.WilsonLoop.Proof.TwoRunTerms
 
@@ -51,10 +51,11 @@ from.
 
 ## Implementation notes
 
-* **The history volumes of the two runs.**  [WL] uses one `P = ∑_X P(X)` for a matched pair: the
-  labels of matched terms agree at the shared scales (Supplement `S-lem:matched-terms`).  Here each
-  run keeps its own history factor, and the estimate of a young pair bounds its rate by both;
-  where the history volumes of the two terms agree, this is the single bound of [WL].
+* **One history factor for a pair.**  [WL] uses one `P = ∑_X P(X)` for a matched pair: the labels
+  of matched terms agree at the shared scales (Supplement `S-lem:matched-terms`), so that matched
+  terms have the same history factor (`StoppingTerms.Matching.historyWeight_apply`,
+  `Proof/MatchedHistoryWeight.lean`, for the cube system of run B a shift of that of run A).  The
+  estimates of a young pair are stated with the history factor of the term of run A.
 * **The presentation is existential.**  `StoppingTerms.PairPresentation` asks only that the
   integrals give the masses and numerators of the two terms; it does not say that `Ω` is the space
   of the physical variables, and `Ω = Unit` with a point mass presents every pair.  The estimates
@@ -271,15 +272,16 @@ variable {B : StoppingTerms W' L (K' + 1)} (M : A.Matching B)
 history coefficient `b`** ([WL] `sec:cauchy-proof`, with `thm:lf-comparison` and Supplement
 `S-prop:dressed-loops-two-runs`): numbers `D_ℓ`, `β_ℓ`, `d_ℓ`, `σ_ℓ` and, for every nontrivial young
 pair `(ℓ, M ℓ)`, a presentation in common variables with the estimates of a pair
-(`PairPresentation.Estimate`), such that `(1 + β_ℓ) D_ℓ` is at most `θ` times the history factor
-`e^{b P}` of each of the two terms, `d_ℓ` at most `θ` times that of the term of run B, and the
-excesses `(1 + β_ℓ) σ_ℓ`, summed, at most `θ (Z_A + Z_B)` (the second statement of
-`thm:lf-comparison`). -/
+(`PairPresentation.Estimate`), such that `(1 + β_ℓ) D_ℓ` and `d_ℓ` are at most `θ` times the
+history factor `e^{b P}` of the pair, and the excesses `(1 + β_ℓ) σ_ℓ`, summed, at most
+`θ (Z_A + Z_B)` (the second statement of `thm:lf-comparison`).  The history factor is that of the
+term `ℓ` of run A, which is that of the matched term `M ℓ` of run B
+(`Matching.historyWeight_apply`). -/
 def YoungPairEstimate (b : ℝ) (m : ℕ) (θ : ℝ) : Prop :=
   ∃ D β d σ : A.expansion.Index → ℝ,
     (∀ ℓ ∈ A.youngSet m, ∃ p : A.PairPresentation B ℓ (M ℓ), p.Estimate (D ℓ) (β ℓ) (d ℓ) (σ ℓ)) ∧
     (∀ ℓ ∈ A.youngSet m, (1 + β ℓ) * D ℓ ≤ θ * A.historyWeight b ℓ ∧
-      (1 + β ℓ) * D ℓ ≤ θ * B.historyWeight b (M ℓ) ∧ d ℓ ≤ θ * B.historyWeight b (M ℓ)) ∧
+      d ℓ ≤ θ * A.historyWeight b ℓ) ∧
     Summable ((A.youngSet m).indicator fun ℓ ↦ (1 + β ℓ) * σ ℓ) ∧
     ∑' ℓ, (A.youngSet m).indicator (fun ℓ ↦ (1 + β ℓ) * σ ℓ) ℓ ≤ θ * (A.totalMass + B.totalMass)
 
@@ -294,9 +296,11 @@ variable {M}
 bounds of the pairs (`PairPresentation.Estimate.abs_mass_sub_add_norm_termNumerator_sub_le`),
 summed with the history factors `e^{b P}` by `prop:large-field-weight` in each run (`b ≤ B_h`;
 `LargeFieldWeight.summable_and_tsum_indicator_mass_mul_historyWeight_le`), are at most
-`θ (1 + 2 max(δ_A, δ_B)) (Z_A + Z_B)`. -/
+`θ (1 + 2 max(δ_A, δ_B)) (Z_A + Z_B)`, for the cube system of run B a shift of that of run A (so
+that the two terms of a pair have the same history factor, `Matching.historyWeight_apply`). -/
 theorem YoungPairEstimate.youngPairBound {b Bh δA δB θ : ℝ} {m : ℕ}
-    (h : M.YoungPairEstimate b m θ) (hA : A.LargeFieldWeight Bh δA)
+    (h : M.YoungPairEstimate b m θ) (hC : A.cubeSystem.IsShift B.cubeSystem)
+    (hA : A.LargeFieldWeight Bh δA)
     (hB : B.LargeFieldWeight Bh δB) (hb : 0 ≤ b) (hbh : b ≤ Bh) (hθ : 0 ≤ θ) :
     M.YoungPairBound m (θ * (1 + 2 * max δA δB)) := by
   classical
@@ -332,7 +336,10 @@ theorem YoungPairEstimate.youngPairBound {b Bh δA δB θ : ℝ} {m : ℕ}
         Y.indicator (fun ℓ ↦ (1 + β ℓ) * σ ℓ) ℓ := fun ℓ ↦ by
     by_cases hℓ : ℓ ∈ Y
     · obtain ⟨p, hpℓ⟩ := hp ℓ hℓ
-      obtain ⟨h₁, h₂, h₃⟩ := hrate ℓ hℓ
+      obtain ⟨h₁, h₃⟩ := hrate ℓ hℓ
+      have hw := M.historyWeight_apply hC b ℓ
+      have h₂ : (1 + β ℓ) * D ℓ ≤ θ * B.historyWeight b (M ℓ) := hw ▸ h₁
+      rw [← hw] at h₃
       have hne := M.apply_ne_trivialTerm_of_mem_youngSet hℓ
       have hbound := hpℓ.abs_mass_sub_add_norm_termNumerator_sub_le
       simp only [indicator_of_mem hℓ, gB, indicator_of_mem (show M ℓ ∈

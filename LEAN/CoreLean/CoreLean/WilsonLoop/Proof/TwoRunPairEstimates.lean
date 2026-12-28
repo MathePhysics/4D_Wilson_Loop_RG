@@ -132,7 +132,8 @@ theorem HasPairEstimates.hasPairBounds {Λstar b Bh : ℝ} (h : w.HasPairEstimat
     ((StoppingTerms.largeFieldWeight_castStep_iff (Nat.sub_add_comm (m := 1) hK.le)).2
       (hLF g hg hle E hq (K + 1) (hK.trans K.lt_succ_self) DB))
   refine ⟨cA, cB, hA, hB, h₀.trivialPairBound.mono ?_, fun M ↦
-    ((hy M).youngPairBound hLA hLB hb hbh hθ).mono ?_⟩
+    ((hy M).youngPairBound (cubeSystem_isShift_stoppingTermsSucc hmq hK.le E DA DB) hLA hLB hb hbh
+      hθ).mono ?_⟩
   · rw [hC]
     exact mul_le_mul_of_nonneg_right (le_max_left _ _) hθ
   · rw [hC, max_self, mul_comm (C * S.cauchyRate c ρ K)]
