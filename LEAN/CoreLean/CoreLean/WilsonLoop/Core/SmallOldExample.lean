@@ -339,6 +339,7 @@ private theorem BoxSteps.radius (b : ℓ.BoxSteps h) (hL : 28 ≤ C.L)
     {j : ℕ} (hhj : h ≤ j) (hj : j ≤ n) (x : Site C.size) (hx : x ∈ ℓ.Z j) :
     Blocks.dinf 0 x ≤ 24 * (C.r j (hj.trans ℓ.ord_le)).side ∧
     (j < n → C.R (j + 1) ≠ C.R j → Blocks.dinf 0 x ≤ 12 * (C.r j (hj.trans ℓ.ord_le)).side) := by
+  rw [C.noConsecutiveRareFrom_iff ℓ.ord_le] at hR
   induction hhj generalizing x with
   | refl =>
     have hs := b.start x hx
@@ -488,7 +489,7 @@ theorem OperationParams.exists_active_system :
       change 516 * (29 ^ 2 * 29 ^ 1 * 29 ^ 4) ≤ 2 * 29 ^ (5 + 4)
       norm_num
   exact ⟨C, 4, P, le_rfl, ha, Nat.le_succ 28, hT.mul_lt_size le_rfl (by norm_num),
-    fun _ _ _ ↦ Or.inl rfl, hT⟩
+    (C.noConsecutiveRareFrom_iff le_rfl).2 (fun _ _ _ ↦ Or.inl rfl), hT⟩
 
 /-- **A small and old component exists on a construction torus**, with no hypotheses
 (our example for the Core, `def:treated-components`). -/

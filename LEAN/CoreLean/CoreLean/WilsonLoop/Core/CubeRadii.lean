@@ -13,9 +13,13 @@ public import CoreLean.WilsonLoop.Core.Scales
 
 ## Main statements
 
+* `CubeSystem.R_anti` says the radii do not increase with the order.
+* `CubeSystem.R_succ_eq_or` gives the two possible relations between successive radii.
 * `CubeSystem.isRareStep_iff` identifies a rare step with the drop by a factor of `L`.
-* `CubeSystem.noConsecutiveRareFrom_iff` expresses the interval condition using rare steps.
+* `CubeSystem.noConsecutiveRareFrom_iff` expresses the interval condition by radius equalities.
 * `CubeSystem.rSide_eq` converts the side in sites to the physical side.
+* `CubeSystem.rSide_succ_of_not_isRareStep` and `CubeSystem.rSide_succ_of_isRareStep`
+  give the side after an ordinary and a rare step, respectively.
 
 ## Implementation notes
 
@@ -38,11 +42,6 @@ theorem CubeSystem.R_anti (C : CubeSystem) {i j : ℕ} (hij : i ≤ j) (hj : j �
   | base => exact le_rfl
   | succ j hij ih =>
     exact (Nat.pow_le_pow_right C.L_pos (C.eR_succ_le j (by omega))).trans (ih (by omega))
-
-/-- At least one step in every consecutive pair from `h` through `n - 1` is ordinary
-(Core `lem:component-sizes`(i), the remark after `prop:step-locality`). -/
-def CubeSystem.NoConsecutiveRareFrom (C : CubeSystem) (h n : ℕ) : Prop :=
-  ∀ j, h ≤ j → j + 1 < n → C.R (j + 1) = C.R j ∨ C.R (j + 2) = C.R (j + 1)
 
 namespace CubeSystem
 
@@ -83,11 +82,16 @@ theorem not_isRareStep_iff (hj : j + 1 ≤ C.k) :
   rw [IsRareStep, not_lt]
   exact ⟨fun h ↦ le_antisymm (C.R_anti (Nat.le_succ j) hj) h, Eq.ge⟩
 
-/-- On an interval of orders, the condition used for the widths and for the small and
-old example says that a rare step cannot follow a rare step (Core `lem:component-sizes`(i)). -/
+/-- No two steps from consecutive orders in `[h, n)` are rare (Core
+`lem:component-sizes`(i), the remark after `prop:step-locality`). -/
+def NoConsecutiveRareFrom (h n : ℕ) : Prop :=
+  ∀ j, h ≤ j → j + 1 < n → C.IsRareStep j → ¬ C.IsRareStep (j + 1)
+
+/-- Through order `k`, absence of consecutive rare steps means that the radius stays
+constant at one or both steps of each pair (Core `lem:component-sizes`(i)). -/
 theorem noConsecutiveRareFrom_iff {h n : ℕ} (hn : n ≤ C.k) :
     C.NoConsecutiveRareFrom h n ↔
-      ∀ j, h ≤ j → j + 1 < n → C.IsRareStep j → ¬ C.IsRareStep (j + 1) := by
+      ∀ j, h ≤ j → j + 1 < n → C.R (j + 1) = C.R j ∨ C.R (j + 2) = C.R (j + 1) := by
   unfold NoConsecutiveRareFrom
   refine forall_congr' fun j ↦ forall_congr' fun _ ↦ forall_congr' fun hj ↦ ?_
   rw [imp_iff_not_or, C.not_isRareStep_iff (j := j) (by omega),
@@ -130,6 +134,16 @@ theorem rSide_succ_of_R_eq_mul (h : C.R j = C.L * C.R (j + 1)) :
     C.rSide (j + 1) = C.rSide j := by
   rw [rSide, rSide, h, Nat.cast_mul, C.spacing_succ]
   ring
+
+/-- An ordinary step multiplies the physical side by `L` (Core `lem:component-sizes`(i)). -/
+theorem rSide_succ_of_not_isRareStep (hj : j + 1 ≤ C.k) (h : ¬ C.IsRareStep j) :
+    C.rSide (j + 1) = C.L * C.rSide j :=
+  C.rSide_succ_of_R_eq ((C.not_isRareStep_iff hj).1 h)
+
+/-- A rare step preserves the physical side (Core `lem:component-sizes`(i)). -/
+theorem rSide_succ_of_isRareStep (hj : j + 1 ≤ C.k) (h : C.IsRareStep j) :
+    C.rSide (j + 1) = C.rSide j :=
+  C.rSide_succ_of_R_eq_mul ((C.isRareStep_iff hj).1 h)
 
 end CubeSystem
 

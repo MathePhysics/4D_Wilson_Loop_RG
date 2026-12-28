@@ -210,6 +210,7 @@ theorem CubeSystem.width_le (C : CubeSystem) (hL : 11 ≤ C.L) {w : ℕ → ℕ}
     (hrare : C.NoConsecutiveRareFrom 0 C.k) :
     (∀ n ≤ C.k, w n ≤ 312) ∧ (∀ n < C.k, C.stepWidth n (w n) ≤ 103) ∧
       ∀ n < C.k, C.R (n + 1) = C.R n → C.stepWidth n (w n) ≤ 31 := by
+  rw [C.noConsecutiveRareFrom_iff le_rfl] at hrare
   -- before a rare step the width is at most `101`
   have key : ∀ n ≤ C.k, w n ≤ 312 ∧ (n < C.k → C.R (n + 1) ≠ C.R n → w n ≤ 101) := by
     intro n

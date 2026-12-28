@@ -122,7 +122,6 @@ theorem eventually_noConsecutiveRareFrom (hL : 1 < L) :
     ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
       ĝ S.k ≤ γ → S.L = L → ∀ h n, n ≤ S.k → S.toCubeSystem.NoConsecutiveRareFrom h n := by
   filter_upwards [a.eventually_ten_le_sub_of_rare hL] with γ hγ S ĝ h hg hSL l n hn
-  refine (S.toCubeSystem.noConsecutiveRareFrom_iff hn).2 ?_
   intro i _ hi hr hr'
   have := hγ h hg hSL (Nat.lt_succ_self i) (by omega)
     ((S.toCubeSystem.isRareStep_iff (j := i) (by omega)).1 hr)

@@ -322,8 +322,9 @@ theorem CubeSystem.four_mul_boxCount_componentStep_le_of_ordinary {C : CubeSyste
     4 * boxCount (componentStep (C.r j (by omega)) (C.r (j + 1) hj) Z) ≤ boxCount Z + 4 := by
   refine four_mul_boxCount_componentStep_le (C.r_side_dvd_r_of_le (Nat.le_succ j) hj) ?_ hZ
   have he : (C.r (j + 1) hj).side = (C.r j (by omega)).side * C.L := by
-    rw [C.r_side, C.r_side, (C.not_isRareStep_iff hj).1 ho, pow_succ]
-    ring
+    have hs := C.rSide_succ_of_not_isRareStep hj ho
+    rw [C.rSide_eq hj, C.rSide_eq (Nat.le_of_succ_le hj), ← mul_assoc, mul_comm (C.L : ℝ)] at hs
+    exact_mod_cast mul_right_cancel₀ (C.spacing_pos 0).ne' hs
   rwa [he, Nat.mul_div_cancel_left _ (C.r j (by omega)).side_pos]
 
 end CoreLean.WilsonLoop
