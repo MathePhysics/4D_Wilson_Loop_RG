@@ -85,12 +85,13 @@ theorem layerField_extend (hU : ∀ μ x, U μ x ∈ G.carrier) :
     exact congrArg (fun g : G.carrier => (g : (Matrix (Fin N) (Fin N) ℂ)ˣ)) (SupportField.extend_of_notMem 1 (layerField D Z hU) h)
 
 /-- **`prop:chain-membership`(ii), the space of several scales**: a pair on `Z` which satisfies the explicit conditions with the factors `c_{j,i}` and the radii `α₀`, `α₁`, and
-the condition (E2) with the radii `α₀`, satisfies the conditions of `def:pair-space-layers` with these radii. -/
+the condition (E2) with the radii `α₀`, satisfies the conditions of `def:pair-space-layers` with these radii
+(the bounds `LayerBounds.ofRadii β j α₀ α₁`). -/
 theorem ExplicitConditions.isLayerPairRep (hG : G.LieInput) (hj : j ≤ D.toSeqDom.k) (hΩ : ∀ i x, D.toSeqDom.ef (x.cast D.size_eq_N0) ∈ Ωt i ↔ x ∈ Ωs i)
     (h : ExplicitConditions D.toSeqDom G βd Ωt j (C'.toTorus Z) (layerFactor β j) α₀ α₁ 1 Ub J U A K ψ p)
     (hg : LayerGauges D.toSeqDom G Br Ωt j (C'.toTorus Z) α₀ U) (hα : ∀ i ≤ j, 0 ≤ layerFactor β j i * α₀ i) {q : PairOn N Z}
     (hqU : ∀ b, q.U b = Ub b.1.1 (b.1.2.cast D.size_eq_N0)) (hqJ : ∀ b, b.1 ∈ innerBondsIn Z → q.J b = J b.1.1 (b.1.2.cast D.size_eq_N0)) (hJ : ∀ b, q.J b ∈ G.lieC) :
-    IsLayerPairRep C' G βd Br β Ωs j α₀ α₁ q (layerField D Z h.real_mem) (Form1.cast D.size_eq_N0.symm (edgeA D.toSeqDom (C'.toTorus Z) A))
+    IsLayerPairRep C' G βd Br Ωs j (LayerBounds.ofRadii β j α₀ α₁) q (layerField D Z h.real_mem) (Form1.cast D.size_eq_N0.symm (edgeA D.toSeqDom (C'.toTorus Z) A))
       (SecondEntryForms.cast D.size_eq_N0.symm ⟨restrK D.toSeqDom (C'.toTorus Z) K, restrψ D.toSeqDom (C'.toTorus Z) ψ, edgeP D.toSeqDom (C'.toTorus Z) p⟩) := by
   have hX := D.ef_preimage_toTorus Z
   have hE := h.edge hj (fun _ _ hx => edgeU_of_mem hx) (edgeU_mem h.real_mem)
@@ -132,12 +133,13 @@ theorem ExplicitConditions.isLayerPairRep (hG : G.LieInput) (hj : j ≤ D.toSeqD
     have k2 := (hz _).2 h2.2
     rw [ofs_add_single, one_smul] at k2
     exact k2
-  constructor
-  · -- the representation
+  refine ⟨⟨?box_class, ?box_top⟩, ?eq, ?forms, hJ, ?plaq_le, ?plaq_pair_le, ?size, ?form_mem,
+    ?form_le, ?grad_le⟩
+  case eq => -- the representation
     intro b
     rw [hqU, hE.rep _ _ (hbond _ b.2), eA, ← D.a0_toSeqDom, edgeU_of_mem (hbond _ b.2)]
     rfl
-  · -- the forms of the second entry
+  case forms => -- the forms of the second entry
     refine ⟨fun x μ ν hp => ?_, fun x μ ν hp => ?_, fun x hx => ?_, fun b hb => ?_, fun b hb => ?_⟩
     · rw [eK]
       rcases eq_or_ne μ ν with rfl | hμ
@@ -154,21 +156,20 @@ theorem ExplicitConditions.isLayerPairRep (hG : G.LieInput) (hj : j ≤ D.toSeqD
       exact hE.p_mem _ _ (isInteriorBond_fineSet_cast hX hb)
     · rw [hqJ _ hb, eD, e0, ep, hV, ← D.a0_toSeqDom]
       exact hE.second _ _ (isInteriorBond_fineSet_cast hX hb)
-  · exact hJ
-  · -- the plaquettes of the gauge field
-    intro i hi P hP hPl
-    obtain ⟨hlt, hc⟩ := mem_plaquettesIn.1 hP
-    have k := hE.plaq_real i _ (hlay i hi _ hPl) P.2.1 P.2.2 hlt.ne (hplaq hc)
+  case plaq_le => -- the plaquettes of the gauge field
+    intro i hi x μ ν hμ hc hx
+    have k := hE.plaq_real i _ (hlay i hi _ hx) μ ν hμ (hplaq hc)
     rw [← hV, plaq_cast, D.a0_toSeqDom, hsp] at k
     exact k
-  · -- the plaquettes of the pair
+  case plaq_pair_le => -- the plaquettes of the pair
     intro i hi x μ ν hμ hc hx
     have k := hE.plaq_pair i _ (hlay i hi _ hx) μ ν hμ (hplaq hc)
     rw [D.a0_toSeqDom, hsp] at k
     rw [hqcast x μ ν hc]
     exact k
-  · -- the five numbers
+  case size => -- the five numbers
     intro i hi
+    rw [LayerBounds.ofRadii_size]
     have hs2 := pow_pos (hs i) 2
     refine ⟨fun x hx μ ν hp => ?_, fun q x x' γ hx hx' hγ hpos hd hb => ?_, fun x hx hx' => ?_, fun _ x x' γ hx hx' hγ hpos hd hb => ?_, fun b hb hx => ?_⟩
     · rw [eK]
@@ -219,7 +220,7 @@ theorem ExplicitConditions.isLayerPairRep (hG : G.LieInput) (hj : j ≤ D.toSeqD
       rwa [mul_comm] at k
     · rw [ep]
       exact hc1 i ▸ hsp i ▸ hE.p_sup i _ (hlay i hi _ hx) _ (isInteriorBond_fineSet_cast hX hb)
-  · -- the cubes of the classes
+  case box_class => -- the cubes of the classes
     intro i hi B hB
     have hB' : B.IsClassCube (D.toSeqDom.L ^ (D.toSeqDom.mM + i)) (fun l => sitesOf D.toSeqDom (Ωt l)) i := by
       refine ⟨hB.1, fun z hz => ?_, ?_⟩
@@ -230,18 +231,21 @@ theorem ExplicitConditions.isLayerPairRep (hG : G.LieInput) (hj : j ≤ D.toSeqD
     have k := hgauge (hg.box_class i hi B hB')
     rw [D.a0_toSeqDom, hsp] at k
     exact k
-  · -- the cubes of the last scale
+  case box_top => -- the cubes of the last scale
     intro B hB hB'
     have k := hgauge (hg.box_top B hB fun z hz => (mem_filter.1 ((hof j z).2 (hB' z hz))).2)
     rw [D.a0_toSeqDom, hsp] at k
     exact k
-  · intro b hb
+  case form_mem =>
+    intro b hb
     rw [eA]
     exact hE.form_mem _ _ (hbond _ hb)
-  · intro i hi b hb hx
+  case form_le =>
+    intro i hi b hb hx
     rw [eA]
     exact hsp i ▸ hE.form_sup i _ (hlay i hi _ hx) _ (hbond _ hb)
-  · intro i hi x hx μ ν hc
+  case grad_le =>
+    intro i hi x hx μ ν hc
     rw [eDf, hV, ← D.a0_toSeqDom]
     exact hsp i ▸ hE.form_grad i _ (hlay i hi _ hx) μ ν (hplaq hc)
 
