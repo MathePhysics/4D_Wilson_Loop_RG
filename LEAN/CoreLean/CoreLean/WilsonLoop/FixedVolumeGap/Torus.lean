@@ -36,6 +36,8 @@ over the positive bonds, and the partition function `Z(X) = ∫ exp (-β ∑_p s
 * `CoreLean.WilsonLoop.TorusField.gauge_const`: on that cube the gauge transform is
   `CoreLean.WilsonLoop.GField.gauge`.
 * `CoreLean.WilsonLoop.measurePreserving_gauge`: the measure `dU` is gauge invariant.
+* `CoreLean.WilsonLoop.wilsonTerm_mul_mul_inv`, `CoreLean.WilsonLoop.TorusField.plaq_gauge`: the
+  plaquette weight is a class function, and gauge transforms conjugate the plaquettes.
 
 ## Implementation notes
 
@@ -75,6 +77,11 @@ def wilsonTerm (g : G.carrier) : ℝ :=
 theorem continuous_wilsonTerm : Continuous (wilsonTerm (G := G)) := by
   unfold wilsonTerm ntr
   fun_prop
+
+/-- **The plaquette weight is a class function**: `s(g h g⁻¹) = s(h)`. -/
+theorem wilsonTerm_mul_mul_inv (g h : G.carrier) : wilsonTerm (g * h * g⁻¹) = wilsonTerm h := by
+  simp only [wilsonTerm, ntr, Subgroup.coe_mul, Subgroup.coe_inv, Units.val_mul]
+  rw [Matrix.trace_mul_cycle, Units.inv_mul, one_mul]
 
 end Term
 
@@ -118,6 +125,29 @@ def gauge (V : TorusField G n) (u : TorusSite n → G.carrier) : TorusField G n 
 theorem gauge_apply (V : TorusField G n) (u : TorusSite n → G.carrier) (μ : Fin d)
     (x : TorusSite n) : V.gauge u μ x = u x * V μ x * (u (x + TorusSite.unit μ))⁻¹ :=
   rfl
+
+@[simp]
+theorem gauge_one (V : TorusField G n) : V.gauge 1 = V := by
+  ext1 μ; ext1 x
+  simp
+
+/-- Gauge transforms compose: `(V^u)^v = V^{v u}`. -/
+theorem gauge_gauge (V : TorusField G n) (u v : TorusSite n → G.carrier) :
+    (V.gauge u).gauge v = V.gauge (v * u) := by
+  ext1 μ; ext1 x
+  simp [mul_assoc]
+
+@[simp]
+theorem gauge_gauge_inv (V : TorusField G n) (u : TorusSite n → G.carrier) :
+    (V.gauge u).gauge u⁻¹ = V := by
+  rw [gauge_gauge, inv_mul_cancel, gauge_one]
+
+/-- **The plaquette of a gauge transform is conjugate to the plaquette**:
+`V^u(∂p_{μν}(x)) = u(x) V(∂p_{μν}(x)) u(x)⁻¹`. -/
+theorem plaq_gauge (V : TorusField G n) (u : TorusSite n → G.carrier) (μ ν : Fin d)
+    (x : TorusSite n) : (V.gauge u).plaq μ ν x = u x * V.plaq μ ν x * (u x)⁻¹ := by
+  simp only [plaq, gauge_apply, add_right_comm x (TorusSite.unit ν)]
+  group
 
 variable [∀ μ, NeZero (n μ)]
 

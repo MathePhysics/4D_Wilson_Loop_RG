@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.FixedVolumeGap.FluxInvariance
 public import CoreLean.WilsonLoop.FixedVolumeGap.Statement
 public import CoreLean.WilsonLoop.MainTheorem
 
@@ -204,6 +205,9 @@ theorem wlConstructionsAdmit_magneticSectors
       RGConstruction.MagneticSectors := by
   -- the flux sectors are labelled by the kernel of the universal cover
   have _ := @GaugeGroup.exists_universalCover
+  -- the flux classes are read from any lift, and are gauge invariant (fv:226)
+  have _ := @GaugeGroup.UniversalCover.fluxClasses_eq_of_isLift
+  have _ := @GaugeGroup.UniversalCover.fluxClasses_gauge
   -- the quantifiers of the clause are not vacuous: flux labellings, ordered eigenvectors of the
   -- positive compact `B_K` and extractions exist
   have _ := @FluxLabelling.nonempty

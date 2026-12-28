@@ -2671,6 +2671,7 @@ public import CoreLean.WilsonLoop.Counterexamples.BlockMeanTransportsPermute
 public import CoreLean.WilsonLoop.FixedVolumeGap.Cochain
 public import CoreLean.WilsonLoop.FixedVolumeGap.Correlation
 public import CoreLean.WilsonLoop.FixedVolumeGap.Flux
+public import CoreLean.WilsonLoop.FixedVolumeGap.FluxInvariance
 public import CoreLean.WilsonLoop.FixedVolumeGap.Limit
 public import CoreLean.WilsonLoop.FixedVolumeGap.Magnetic
 public import CoreLean.WilsonLoop.FixedVolumeGap.MainTheorem
