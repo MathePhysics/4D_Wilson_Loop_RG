@@ -16,6 +16,8 @@ the torus (`CoreLean.WilsonLoop.TorusSite.offset_le_of_isWithin`).
 * `ZMod.natAbs_valMinAbs_intCast_le`: `|(t : ZMod m).valMinAbs| ≤ |t|`.
 * `ZMod.val_add_natCast_le_of_natAbs_valMinAbs_le`: `(z + r).val ≤ 2r` if `|z.valMinAbs| ≤ r` and
   `2r < m`.
+* `ZMod.natAbs_valMinAbs_le_of_val_add_natCast_le`: conversely `|z.valMinAbs| ≤ max D r` if
+  `(z + r).val ≤ D`.
 
 ## Implementation notes
 
@@ -40,6 +42,15 @@ theorem val_add_natCast_le_of_natAbs_valMinAbs_le {m : ℕ} [NeZero m] {z : ZMod
   have h : z + (r : ZMod m) = ((z.valMinAbs + r : ℤ) : ZMod m) := by simp
   have h₂ := ZMod.val_intCast (n := m) (z.valMinAbs + r)
   rw [← h, Int.emod_eq_of_lt (by omega) (by omega)] at h₂
+  omega
+
+/-- If `z + r` has the value `≤ D` in `[0, m)`, then `|z| ≤ max D r`: `z` is the class of the
+integer `(z + r).val - r`. -/
+theorem natAbs_valMinAbs_le_of_val_add_natCast_le {m : ℕ} [NeZero m] {z : ZMod m} {r D : ℕ}
+    (h : (z + (r : ZMod m)).val ≤ D) : z.valMinAbs.natAbs ≤ max D r := by
+  have hz : z = ((((z + (r : ZMod m)).val : ℤ) - r : ℤ) : ZMod m) := by simp
+  rw [hz]
+  refine (natAbs_valMinAbs_intCast_le _).trans ?_
   omega
 
 end ZMod

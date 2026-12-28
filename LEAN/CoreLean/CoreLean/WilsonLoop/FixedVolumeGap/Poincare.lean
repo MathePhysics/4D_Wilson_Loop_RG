@@ -33,6 +33,8 @@ such cocycles have the same flux class (`TorusCochain.IsBoxCocycleSum.periods_eq
   in a box.
 * `CoreLean.WilsonLoop.TorusCochain.periods_eq_zero_of_isCocycle`: a `2`-cocycle supported in a box
   has zero periods.
+* `CoreLean.WilsonLoop.TorusCochain.exists_coboundary_eq_of_sum_eq`: a sum of cocycles in boxes
+  is the coboundary of a cochain in the union of the boxes.
 * `CoreLean.WilsonLoop.TorusCochain.IsBoxCocycleSum.exists_coboundary_eq`,
   `CoreLean.WilsonLoop.TorusCochain.IsBoxCocycleSum.periods_eq_zero`: a sum of box cocycles is a
   coboundary, and has zero periods.
@@ -484,17 +486,34 @@ theorem isBoxCocycleSum_zero (k : ℕ) : IsBoxCocycleSum k (0 : TorusCochain A n
   ⟨0, Fin.elim0, Fin.elim0, Fin.elim0, fun b ↦ b.elim0, fun b ↦ b.elim0, fun b ↦ b.elim0,
     fun S _ ↦ by simp⟩
 
+/-- **A sum of cocycles in boxes is the coboundary of a cochain in the boxes** (`k < d`): if, on
+the `k`-cells, `w` is the sum of the `k`-cocycles `v b`, each supported in the box
+`∏_i [a_b i, a_b i + D_b i]` with `D_b i + 1 < n_i`, then `w` is, on the `k`-cells, the
+coboundary of a cochain supported in the union of the boxes (`exists_coboundary_eq_of_isCocycle`
+for each term).  [FV] (`lem:correction`, fv:248): "Fill each connected component by plaquettes in
+its bounding box". -/
+theorem exists_coboundary_eq_of_sum_eq {m : ℕ} {v : Fin m → TorusCochain A n}
+    {a : Fin m → TorusSite n} {D : Fin m → Fin d → ℕ} (hk : k < d) (hv : ∀ b, IsCocycle k (v b))
+    (hD : ∀ b i, D b i + 1 < n i)
+    (hbox : ∀ b S x, S.card = k → v b S x ≠ 0 → IsCellInBox (a b) (D b) S x)
+    (hw : ∀ S : Finset (Fin d), S.card = k → w S = ∑ b, v b S) :
+    ∃ c ∈ supported (fun S x ↦ ∃ b, IsCellInBox (a b) (D b) S x),
+      ∀ S : Finset (Fin d), S.card = k → coboundary c S = w S := by
+  choose c hcs hc using fun b ↦ exists_coboundary_eq_of_isCocycle hk (hv b) (a b) (hD b) (hbox b)
+  refine ⟨∑ b, c b, AddSubgroup.sum_mem _ fun b _ ↦ supported_mono
+    (fun S x h ↦ ⟨b, h.2⟩) (hcs b), fun S hS ↦ ?_⟩
+  rw [map_sum, Finset.sum_apply, hw S hS]
+  exact Finset.sum_congr rfl fun b _ ↦ hc b S hS
+
 /-- **A sum of box cocycles is a coboundary** on the `k`-cells, `k < d`
-(`exists_coboundary_eq_of_isCocycle` for each term).  [FV] (`lem:correction`, third sentence)
-asserts more, a *locally determined* primitive; the support of the primitive is not part of this
-statement. -/
+(`exists_coboundary_eq_of_sum_eq`).  [FV] (`lem:correction`, third sentence) asserts more, a
+*locally determined* primitive; for the cocycles supported near a sparse set of sites, the
+support of the primitive is in `IsCocycle.exists_coboundary_eq_of_support_near`. -/
 theorem IsBoxCocycleSum.exists_coboundary_eq (hk : k < d) (h : IsBoxCocycleSum k w) :
     ∃ c : TorusCochain A n, ∀ S : Finset (Fin d), S.card = k → coboundary c S = w S := by
   obtain ⟨m, v, a, D, hv, hD, hbox, hw⟩ := h
-  choose c _ hc using fun b ↦ exists_coboundary_eq_of_isCocycle hk (hv b) (a b) (hD b) (hbox b)
-  refine ⟨∑ b, c b, fun S hS ↦ ?_⟩
-  rw [map_sum, Finset.sum_apply, hw S hS]
-  exact Finset.sum_congr rfl fun b _ ↦ hc b S hS
+  obtain ⟨c, -, hc⟩ := exists_coboundary_eq_of_sum_eq hk hv hD hbox hw
+  exact ⟨c, hc⟩
 
 /-- **A sum of `2`-dimensional box cocycles has zero periods** (`d ≥ 3`), each term having zero
 periods (`periods_eq_zero_of_isCocycle`). -/

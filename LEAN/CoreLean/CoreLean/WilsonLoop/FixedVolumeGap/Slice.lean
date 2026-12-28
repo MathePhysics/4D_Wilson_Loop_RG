@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.FixedVolumeGap.Bianchi
+public import CoreLean.WilsonLoop.FixedVolumeGap.FluxExists
 public import CoreLean.WilsonLoop.FixedVolumeGap.FluxUnique
 public import CoreLean.WilsonLoop.ForMathlib.Data.Fin.Tuple.NeZero
 
@@ -349,24 +349,22 @@ such that for every range `D ≥ D₀` there is a radius `R` such that, on every
 with sides larger than `R`, a field on which no box of radius `R` contains `k` marks has a flux
 class at the range `D`.
 
-[FV]'s argument: let `z_p ∈ Γ` be the centre nearest to the lifted plaquette product (fv:226);
-for small `δ` the transported Bianchi product on a three-cell with six unmarked faces forces
-`j = dz` to vanish there, so `j` is a `3`-cocycle supported near the marks; on the sparse event
-the marks fall into clusters of bounded size, and the restriction of `j` to the neighbourhood of
-each cluster is the coboundary of a cochain `c_b` in a box (the lattice Poincaré lemma in degree
-`3 < d`, `TorusCochain.exists_coboundary_eq_of_isCocycle`); `z - c_b` is a flux cocycle.  The
-vanishing of `j` on the three-cells with six faces on their sheets is
-`exists_coboundary_eq_zero_of_mem_sheet` (by the lattice Bianchi identity
-`TorusField.plaq_bianchi`), and the clusters are those of
-`TorusCochain.IsCocycle.isBoxCocycleSum_of_support_near`.  Still missing: the existence of
-`z_p` on each unmarked plaquette (that `{s < δ}` is connected for small `δ`), and the support of
-the primitive of a sum of box cocycles. -/
+Every lift of the field has a flux cocycle (`exists_isFluxCocycle_of_isSparse`: the centres `z`
+of the unmarked plaquettes, corrected near the marks by a primitive of the current `j = dz`), and
+the field has a lift (`exists_isLift`). -/
 theorem fluxClasses_nonempty_of_isSparse (hd : 3 < d) :
     ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ, 0 < δ → δ ≤ δ₀ → ∀ k : ℕ, ∃ D₀ : ℕ, ∀ D, D₀ ≤ D → ∃ R : ℕ,
       ∀ (n : Fin d → ℕ) [∀ i, NeZero (n i)], (∀ i, R < n i) →
       ∀ U : TorusField G n, U.IsSparse δ R k → (c.fluxClasses δ D U).Nonempty := by
-  have _ := @c.exists_coboundary_eq_zero_of_mem_sheet
-  sorry
+  obtain ⟨δ₀, hδ₀, h⟩ := c.exists_isFluxCocycle_of_isSparse hd
+  refine ⟨δ₀, hδ₀, fun δ _ hδ k ↦ ?_⟩
+  obtain ⟨D₀, hD₀⟩ := h δ hδ k
+  refine ⟨D₀, fun D hD ↦ ?_⟩
+  obtain ⟨R, hR⟩ := hD₀ D hD
+  refine ⟨R, fun n _ hn U hU ↦ ?_⟩
+  obtain ⟨Ũ, hŨ⟩ := c.exists_isLift U
+  obtain ⟨w, hw⟩ := hR n hn U hU Ũ hŨ
+  exact ⟨_, Ũ, hŨ, w, hw, rfl⟩
 
 /-- **[FV] `lem:correction`, the face equation** (`eq:face`, fv:251–255: "This construction also
 works on any one spatial slice"): on the sparse event of a field on the lattice with sides

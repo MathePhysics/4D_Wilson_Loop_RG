@@ -26,8 +26,11 @@ one cluster is again a cocycle (`TorusCochain.IsCocycle.restrict`).  It lives in
   of side `2r` with the corner `y - r`.
 * `CoreLean.WilsonLoop.TorusCochain.IsFace.isWithin`: the base point of a face of a cell is within
   `1` of the base point of the cell.
-* `CoreLean.WilsonLoop.TorusCochain.IsCocycle.isBoxCocycleSum_of_support_near`: a cocycle
-  supported near a sparse set of sites is a sum of box cocycles.
+* `CoreLean.WilsonLoop.TorusCochain.IsCocycle.exists_sum_eq_of_support_near`,
+  `CoreLean.WilsonLoop.TorusCochain.IsCocycle.isBoxCocycleSum_of_support_near`: a cocycle
+  supported near a sparse set of sites is a sum of cocycles in boxes around sites of the set.
+* `CoreLean.WilsonLoop.TorusCochain.IsCocycle.exists_coboundary_eq_of_support_near`: in degree
+  `k < d`, it is the coboundary of a cochain supported near the set.
 * `CoreLean.WilsonLoop.TorusCochain.IsCocycle.isBoxCocycleSum_sub_of_eq`: two `2`-cocycles which
   agree on the plaquettes far from a sparse set of sites differ by a sum of box cocycles.
 -/
@@ -76,19 +79,25 @@ theorem IsFace.isWithin {S T : Finset (Fin d)} {x y : TorusSite n} (h : IsFace S
 
 variable {A : Type*} [AddCommGroup A]
 
-/-- **A cocycle supported near a sparse set of sites is a sum of box cocycles** ([FV] §4,
-`lem:correction`, fv:248, fv:257, in any degree and with any coefficients): if the nonzero values
-of the `k`-cocycle `w` on the `k`-cells sit within `D` of the finite set `M`, no box of radius `R`
-contains `K` sites of `M`, `(K - 1)(2D + 2) ≤ R`, and the sides exceed `2r + 2`,
-`r = (K - 2)(2D + 2) + D`, then `w` is, on the `k`-cells, a sum of `k`-cocycles supported in boxes
-which do not wrap around the torus: one for each cluster of `M` at the scale `2D + 2`, the
-restriction of `w` to the cells within `D` of the cluster, in the box of side `2r + 1` around a
-site of the cluster. -/
-theorem IsCocycle.isBoxCocycleSum_of_support_near {k : ℕ} {w : TorusCochain A n}
+/-- **A cocycle supported near a sparse set of sites is a sum of cocycles in boxes around the
+sites** ([FV] §4, `lem:correction`, fv:248, fv:257, in any degree and with any coefficients): if
+the nonzero values of the `k`-cocycle `w` on the `k`-cells sit within `D` of the finite set `M`,
+no box of radius `R` contains `K` sites of `M`, `(K - 1)(2D + 2) ≤ R`, and the sides exceed
+`2r + 2`, `r = (K - 2)(2D + 2) + D`, then `w` is, on the `k`-cells, a sum of `k`-cocycles, each
+supported in the box of side `2r + 1` with the corner `y - r` for a site `y` of `M`: one for each
+cluster of `M` at the scale `2D + 2`, the restriction of `w` to the cells within `D` of the
+cluster. -/
+theorem IsCocycle.exists_sum_eq_of_support_near {k : ℕ} {w : TorusCochain A n}
     (hw : IsCocycle k w) {M : Finset (TorusSite n)} {D K R : ℕ}
     (hsupp : ∀ S x, S.card = k → w S x ≠ 0 → ∃ y ∈ M, TorusSite.IsWithin D x y)
     (hM : ∀ y, #{x ∈ M | TorusSite.IsWithin R x y} < K) (hR : (K - 1) * (2 * D + 2) ≤ R)
-    (hn : ∀ i, 2 * ((K - 2) * (2 * D + 2) + D) + 2 < n i) : IsBoxCocycleSum k w := by
+    (hn : ∀ i, 2 * ((K - 2) * (2 * D + 2) + D) + 2 < n i) :
+    ∃ (m : ℕ) (v : Fin m → TorusCochain A n) (y : Fin m → TorusSite n),
+      (∀ b, IsCocycle k (v b)) ∧ (∀ b, y b ∈ M) ∧
+      (∀ b S x, S.card = k → v b S x ≠ 0 →
+        TorusSite.IsCellInBox (y b - fun i ↦ (((K - 2) * (2 * D + 2) + D : ℕ) : ZMod (n i)))
+          (fun _ ↦ 2 * ((K - 2) * (2 * D + 2) + D) + 1) S x) ∧
+      ∀ S : Finset (Fin d), S.card = k → w S = ∑ b, v b S := by
   classical
   set s := 2 * D + 2 with hs
   set r := (K - 2) * s + D with hr
@@ -116,9 +125,9 @@ theorem IsCocycle.isBoxCocycleSum_of_support_near {k : ℕ} {w : TorusCochain A 
     · exact absurd (restrict_apply_of_neg hS) h
   let P (b : Fin #C.parts) (_ : Finset (Fin d)) (x : TorusSite n) : Prop :=
     ∃ z ∈ cl b, TorusSite.IsWithin D x z
-  refine ⟨#C.parts, fun b ↦ TorusCochain.restrict (P b) w₀,
-    fun b ↦ (hne b).choose - fun i ↦ (r : ZMod (n i)), fun _ _ ↦ 2 * r + 1,
-    fun b ↦ hw₀.restrict ?_, fun _ i ↦ hn i, fun b S x _ hv ↦ ?_, fun S hS ↦ ?_⟩
+  refine ⟨#C.parts, fun b ↦ TorusCochain.restrict (P b) w₀, fun b ↦ (hne b).choose,
+    fun b ↦ hw₀.restrict ?_, fun b ↦ hMcl (hne b).choose_spec, fun b S x _ hv ↦ ?_,
+    fun S hS ↦ ?_⟩
   · -- the restriction to the cells near one cluster is a cocycle
     rintro T x - S y S' y' hF hF' - hw' ⟨z, hz, hyz⟩
     obtain ⟨z', hz', hyz'⟩ := hw₀_ne hw'
@@ -150,6 +159,42 @@ theorem IsCocycle.isBoxCocycleSum_of_support_near {k : ℕ} {w : TorusCochain A 
     calc w S = w₀ S := funext fun x ↦ (restrict_apply_of_pos hS).symm
       _ = (∑ b, TorusCochain.restrict (P b) w₀) S := by rw [hsum]
       _ = ∑ b, TorusCochain.restrict (P b) w₀ S := Finset.sum_apply _ _ _
+
+/-- **A cocycle supported near a sparse set of sites is a sum of box cocycles**
+(`IsCocycle.exists_sum_eq_of_support_near`): one for each cluster of `M` at the scale `2D + 2`,
+in the box of side `2r + 1`, `r = (K - 2)(2D + 2) + D`, around a site of the cluster. -/
+theorem IsCocycle.isBoxCocycleSum_of_support_near {k : ℕ} {w : TorusCochain A n}
+    (hw : IsCocycle k w) {M : Finset (TorusSite n)} {D K R : ℕ}
+    (hsupp : ∀ S x, S.card = k → w S x ≠ 0 → ∃ y ∈ M, TorusSite.IsWithin D x y)
+    (hM : ∀ y, #{x ∈ M | TorusSite.IsWithin R x y} < K) (hR : (K - 1) * (2 * D + 2) ≤ R)
+    (hn : ∀ i, 2 * ((K - 2) * (2 * D + 2) + D) + 2 < n i) : IsBoxCocycleSum k w := by
+  obtain ⟨m, v, y, hv, -, hbox, hsum⟩ := hw.exists_sum_eq_of_support_near hsupp hM hR hn
+  exact ⟨m, v, _, _, hv, fun _ i ↦ hn i, hbox, hsum⟩
+
+/-- **A cocycle supported near a sparse set of sites is the coboundary of a cochain supported
+near the sites** ([FV] §4, `lem:correction`, first sentence, fv:244–248: "there is a two-cochain
+`c_b` with `d c_b = j`, determined locally within bounded distance of the marks"), in degree
+`k < d`: under the hypotheses of `IsCocycle.exists_sum_eq_of_support_near`, `w` is, on the
+`k`-cells, the coboundary of a cochain whose nonzero values sit within `2r + 1` of `M`,
+`r = (K - 2)(2D + 2) + D`.  Each box cocycle is a coboundary in its box (the lattice Poincaré lemma,
+`TorusCochain.exists_coboundary_eq_of_sum_eq`), and the box of side `2r + 1` with the corner
+`y - r` lies within `2r + 1` of `y`. -/
+theorem IsCocycle.exists_coboundary_eq_of_support_near {k : ℕ} (hk : k < d)
+    {w : TorusCochain A n} (hw : IsCocycle k w) {M : Finset (TorusSite n)} {D K R : ℕ}
+    (hsupp : ∀ S x, S.card = k → w S x ≠ 0 → ∃ y ∈ M, TorusSite.IsWithin D x y)
+    (hM : ∀ y, #{x ∈ M | TorusSite.IsWithin R x y} < K) (hR : (K - 1) * (2 * D + 2) ≤ R)
+    (hn : ∀ i, 2 * ((K - 2) * (2 * D + 2) + D) + 2 < n i) :
+    ∃ c : TorusCochain A n,
+      (∀ S x, c S x ≠ 0 → ∃ y ∈ M, TorusSite.IsWithin (2 * ((K - 2) * (2 * D + 2) + D) + 1) x y) ∧
+      ∀ S : Finset (Fin d), S.card = k → coboundary c S = w S := by
+  obtain ⟨m, v, y, hv, hyM, hbox, hsum⟩ := hw.exists_sum_eq_of_support_near hsupp hM hR hn
+  obtain ⟨c, hc, hcw⟩ := exists_coboundary_eq_of_sum_eq hk hv (fun _ i ↦ hn i) hbox hsum
+  refine ⟨c, fun S x hx ↦ ?_, hcw⟩
+  obtain ⟨b, hb⟩ := (mem_supported.1 hc) S x hx
+  refine ⟨y b, hyM b, fun i ↦ ?_⟩
+  have h := (hb i).1
+  rw [TorusSite.offset, Pi.sub_apply, sub_sub_eq_add_sub, add_sub_right_comm] at h
+  exact (ZMod.natAbs_valMinAbs_le_of_val_add_natCast_le h).trans (max_le le_rfl (by omega))
 
 /-- **Two `2`-cocycles which agree far from a sparse set of sites differ by a sum of box
 cocycles** ([FV] §4, `lem:correction`, fv:248, fv:257: "the difference of two corrections is

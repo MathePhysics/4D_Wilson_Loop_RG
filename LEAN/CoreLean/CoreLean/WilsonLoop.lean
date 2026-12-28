@@ -2764,6 +2764,7 @@ public import CoreLean.WilsonLoop.FixedVolumeGap.Cochain
 public import CoreLean.WilsonLoop.FixedVolumeGap.Commutator
 public import CoreLean.WilsonLoop.FixedVolumeGap.Correlation
 public import CoreLean.WilsonLoop.FixedVolumeGap.Flux
+public import CoreLean.WilsonLoop.FixedVolumeGap.FluxExists
 public import CoreLean.WilsonLoop.FixedVolumeGap.FluxInvariance
 public import CoreLean.WilsonLoop.FixedVolumeGap.FluxUnique
 public import CoreLean.WilsonLoop.FixedVolumeGap.Gibbs
