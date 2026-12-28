@@ -819,6 +819,8 @@ theorem coreAttachments : True := by
   -- their conditions on the numbers hold along the runs, where `a_⋆` is chosen after `M`
   -- (sec:constants)
   have _ := @ZeroCouplingSetting.eventually_hasBodyCentreNumbers
+  -- so the conditions hold at the terms of the runs, at the centres of lem:wilson-part
+  have _ := @ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns
   -- they hold at the fields of the new term, which satisfy the tests which are asked of the field
   -- after the operation, and the new background has the bound (E1) of its plaquettes there
   -- (prop:history-regular(ii))
