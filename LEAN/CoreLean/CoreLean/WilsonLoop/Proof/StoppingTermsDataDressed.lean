@@ -130,7 +130,7 @@ theorem exists_stoppingTermsData_of_isDressed {κ₀ : ℂ} (hκ : κ₀ ≠ 0) 
   obtain ⟨z, s, hz, hs, hloop⟩ := hEi p hp
   change ‖S.stoppingLoop 𝔇 β x W hW n hn κ₀ (ϱ.trivialTerm hn) p / Complex.exp E - _‖ ≤ _
   rw [hloop, mul_div_cancel_left₀ _ (Complex.exp_ne_zero E)]
-  exact Complex.norm_exp_mul_add_sub_le hz
+  exact Complex.norm_exp_mul_add_sub_le_of_norm_le_one hz
     (CoreTerm.norm_leadingWord_le_one (ϱ.term p.1.1) π γ p.2) hs
 
 end ParameterConstants.TubeSetting
