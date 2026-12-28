@@ -262,11 +262,12 @@ that the regular terms are independent of the torus (`thm:densities`(ii),
 `lem:infinite-volume`(ii)), which the matching of the two runs uses: the proof has to derive it from
 the run, until it is a clause of `HasDensities`.
 
-The terms of two runs are not tied to the densities: the young pairs are defined from the labels of
-run A (`TwoRunTerms.IsYoung`), but the labels and the matchings, tied to the labels at the shared
-scales, are data.  For the odd `L ≥ 2^52` of this statement every pair of numbers has a
-presentation by one term in each run (`TwoRunTerms`), so that the conclusion is equivalent to
-`RGConstruction.HasTwoRunBounds` (eventually `|W_K| ≤ C` and `|W_{K+1} - W_K| ≤ 2 C a_K`).
+In the conclusion, the terms of two runs are not tied to the densities: the young pairs are defined
+from the labels of run A (`TwoRunTerms.IsYoung`), but the labels and the matchings, tied to the
+labels at the shared scales, are data.  For the odd `L ≥ 2^52` of this statement every pair of
+numbers has a presentation by one term in each run (`TwoRunTerms`), so that the conclusion is
+equivalent to `RGConstruction.HasTwoRunBounds` (eventually `|W_K| ≤ C` and
+`|W_{K+1} - W_K| ≤ 2 C a_K`).
 
 Proved with the terms of the runs of the construction
 (`ZeroCouplingSetting.WLConstruction.stoppingTerms`, `stoppingTermsSucc`) from the three parts of

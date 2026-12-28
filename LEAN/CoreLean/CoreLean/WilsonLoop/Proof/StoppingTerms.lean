@@ -48,8 +48,8 @@ estimates of a construction of [WL] with the labelled terms of its run
 * `StoppingTerms.totalMass`, `StoppingTerms.numerator`: the mass `Z = ∑_ℓ Z_ℓ` and the numerator
   `N = ∑_ℓ Z_ℓ ⟨Ŵ_ℓ⟩_ℓ` of the terms ([WL] `sec:large-field-comparison`).
 * `StoppingTerms.oldComponentFactor`: the factor of the two bounds of [WL] `lem:old-component`.
-* `StoppingTerms.copy`, `StoppingTerms.castStep`: the same terms for an equal number and an equal
-  step.
+* `StoppingTerms.castNumber`, `StoppingTerms.castStep`: the same terms for an equal number and an
+  equal step.
 * `CoreLean.WilsonLoop.LargeFieldConstants`: the constants `C_P`, `C_w`, `B_h` of the large-field
   weights with their inequalities ([WL] `eq:attached-weight`, `app:constants`), shared by the
   estimates at the stopping step and the bounds on two runs.
@@ -689,12 +689,12 @@ theorem summable_and_tsum_indicator_norm_le {B I Cw Bh CP δ p : ℝ} (hT : T.Te
 /-! ### The same terms for an equal number and an equal step
 
 The labelled terms of a run are typed by their number `W` and their step `K'`; two runs whose
-numbers or steps are equal, but not by definition, are compared through these copies. -/
+numbers or steps are equal, but not by definition, are compared through these casts. -/
 
 variable (T) in
 /-- The labelled terms `T` of the number `W`, as labelled terms of a number `W' = W`: the same
 data, with the identity of `W'`. -/
-def copy {W' : ℂ} (h : W = W') : StoppingTerms W' L K' :=
+def castNumber {W' : ℂ} (h : W = W') : StoppingTerms W' L K' :=
   { T with eq_tsum := h ▸ T.eq_tsum }
 
 variable (T) in
@@ -702,13 +702,21 @@ variable (T) in
 def castStep {K'' : ℕ} (h : K' = K'') : StoppingTerms W L K'' :=
   h ▸ T
 
-theorem termBound_copy_iff {W' : ℂ} (h : W = W') {B I Cw : ℝ} :
-    (T.copy h).TermBound B I Cw ↔ T.TermBound B I Cw := by
+@[simp]
+theorem termBound_castNumber_iff {W' : ℂ} (h : W = W') {B I Cw : ℝ} :
+    (T.castNumber h).TermBound B I Cw ↔ T.TermBound B I Cw := by
   subst h
   rfl
 
-theorem largeFieldWeight_copy_iff {W' : ℂ} (h : W = W') {Bh δ : ℝ} :
-    (T.copy h).LargeFieldWeight Bh δ ↔ T.LargeFieldWeight Bh δ := by
+@[simp]
+theorem largeFieldWeight_castNumber_iff {W' : ℂ} (h : W = W') {Bh δ : ℝ} :
+    (T.castNumber h).LargeFieldWeight Bh δ ↔ T.LargeFieldWeight Bh δ := by
+  subst h
+  rfl
+
+@[simp]
+theorem injective_label_castNumber_iff {W' : ℂ} (h : W = W') :
+    Function.Injective (T.castNumber h).label ↔ Function.Injective T.label := by
   subst h
   rfl
 
@@ -717,16 +725,24 @@ theorem castStep_rfl : T.castStep rfl = T :=
   rfl
 
 @[simp]
+theorem injective_label_castStep_iff {K'' : ℕ} (h : K' = K'') :
+    Function.Injective (T.castStep h).label ↔ Function.Injective T.label := by
+  subst h
+  rfl
+
+@[simp]
 theorem cubeSystem_castStep {K'' : ℕ} (h : K' = K'') :
     (T.castStep h).cubeSystem = T.cubeSystem := by
   subst h
   rfl
 
+@[simp]
 theorem termBound_castStep_iff {K'' : ℕ} (h : K' = K'') {B I Cw : ℝ} :
     (T.castStep h).TermBound B I Cw ↔ T.TermBound B I Cw := by
   subst h
   rfl
 
+@[simp]
 theorem largeFieldWeight_castStep_iff {K'' : ℕ} (h : K' = K'') {Bh δ : ℝ} :
     (T.castStep h).LargeFieldWeight Bh δ ↔ T.LargeFieldWeight Bh δ := by
   subst h

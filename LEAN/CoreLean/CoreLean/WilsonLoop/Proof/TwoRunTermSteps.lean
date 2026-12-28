@@ -39,11 +39,13 @@ each, so that the dependency graph shows it until the steps that use it are stat
 ## Implementation notes
 
 * **Why the matching and the pair bounds are apart.**  There is at most one matching of the terms
-  of the two runs (`StoppingTerms.Matching`: the terms of a density are indexed by their labels),
-  so the bounds of the young pairs for every matching say what [WL] says of the matching of the
-  choices.  The all-small-field pair and the other young pairs share the exponents of the
-  comparison (`ComparisonScales`: the depth `m = ⌊H/2⌋` and the rate `a_K`), which [WL] chooses once
-  (Supplement `S-def:close-densities`, `S-eq:comparison-scales`); they are one statement.
+  of the two runs (`StoppingTerms.Matching.subsingleton_of_injective_label`, with
+  `ZeroCouplingSetting.WLConstruction.injective_label_stoppingTermsSucc`: the terms of a density
+  are indexed by their labels), so the bounds of the young pairs for every matching say what [WL]
+  says of the matching of the choices.  The all-small-field pair and the other young pairs share
+  the exponents of the comparison (`ComparisonScales`: the depth `m = ⌊H/2⌋` and the rate `a_K`),
+  which [WL] chooses once (Supplement `S-def:close-densities`, `S-eq:comparison-scales`); they are
+  one statement.
 * **What the statements assert beyond [WL]** is as for
   `exists_eventually_hasTwoRunTermBounds_of_hasDensities` (`Proof/RGInduction.lean`): the
   conditions on the constants of the terms which are debts of `WLConstantConditions` are not
@@ -141,6 +143,10 @@ theorem exists_eventually_hasPairBounds_of_hasDensities (G : GaugeGroup N)
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
       P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) (·.HasPairBounds Λstar) := by
   have := hsimple.neZero
+  -- There is at most one matching of the two runs, so the bound of the young pairs for every
+  -- matching is that of the matching of the choices.
+  have _ := @StoppingTerms.Matching.subsingleton_of_injective_label
+  have _ := @ZeroCouplingSetting.WLConstruction.injective_label_stoppingTermsSucc
   -- The young pairs of the two runs agree (eq:young-old, for both terms of a pair).
   have _ := @TwoRunTerms.isYoung_iff
   -- For the young pairs, split the integrands by [WL] eq:three-piece and bound the shells of the
