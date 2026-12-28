@@ -116,7 +116,7 @@ variable [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {C : CubeSystem} {e R n
 omit [NeZero N] in
 /-- The interior bonds of a set of sites on the torus of a sequence are its interior bonds on the
 lattice. -/
-private theorem mem_innerBondsIn_of_isInteriorBond {X : Finset (Site C.size)} {μ : Fin 4}
+theorem mem_innerBondsIn_of_isInteriorBond {X : Finset (Site C.size)} {μ : Fin 4}
     {x : Site (SequenceAverages.N0 D.toSeqDom)}
     (hx : RetainedSmallField.IsInteriorBond D.toSeqDom {x | x.cast D.size_eq_N0.symm ∈ X} μ x) :
     (μ, x.cast D.size_eq_N0.symm) ∈ innerBondsIn X := by

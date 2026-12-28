@@ -644,7 +644,8 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.IsSourceFrame.cubeForce_pairSource_self
   -- The terms of G̃ read a source through its current, prop:parameter-field(i), (viii).
   have _ := @Label.exists_chainFamilies_readsCurrent
-  have _ := @ParameterFamilies.ReadsCurrent.yNorm_force_le
+  -- The bound of the lemma, from the forms of 𝔧' and their five numbers.
+  have _ := @DomainSeq.decaysFrom_cubeForce
   trivial
 
 end CoreLean.WilsonLoop
