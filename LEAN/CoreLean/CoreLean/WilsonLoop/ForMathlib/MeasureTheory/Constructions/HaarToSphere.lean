@@ -4,10 +4,9 @@ public import Mathlib.MeasureTheory.Constructions.HaarToSphere
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 public import Mathlib.Analysis.Normed.Group.BallSphere
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-
-@[expose] public section
 
 /-!
 # Polar coordinates for an additive Haar measure, and integrals over spherical shells
@@ -42,13 +41,18 @@ linear isometries and the antipodal map.
   homogeneous of degree `n`, `∫_{a < ‖x‖ ≤ b} ‖x‖^{-(d+n)} g dμ = log(b / a) · ∫_S g dσ`.
 * `MeasureTheory.setIntegral_preimage_norm_fun_norm`: radial integrands on a shell,
   `∫_{‖x‖ ∈ I} f(‖x‖) dμ = σ(S) · ∫_I r^{d-1} f(r) dr`; and the powers of the norm,
-  `MeasureTheory.setIntegral_preimage_norm_Ioc_rpow` (`p ≠ -d`),
+  `MeasureTheory.setIntegral_preimage_norm_Ioc_rpow`,
+  `MeasureTheory.setIntegral_preimage_norm_Ioo_rpow` (`p ≠ -d`),
   `MeasureTheory.setIntegral_preimage_norm_Ioc_rpow_neg_finrank` (`p = -d`, the logarithm),
   `MeasureTheory.setIntegral_preimage_norm_Ioi_rpow` (`p < -d`),
   `MeasureTheory.setIntegral_ball_norm_rpow` and `MeasureTheory.integrableOn_ball_norm_rpow`
-  (`p > -d`).
+  (`p > -d`); `MeasureTheory.integrableOn_preimage_norm_Ioi_rpow`: integrability outside a ball
+  (`p < -d`).
 * `MeasureTheory.setIntegral_closedBall_norm_rpow`: the integral of `‖x‖^p` over a closed ball;
-  the integrability is Mathlib's `locallyIntegrable_of_norm_le_rpow`.
+  the integrability is Mathlib's `locallyIntegrable_of_norm_le_rpow`;
+  `MeasureTheory.setIntegral_closedBall_norm_add_rpow_le`,
+  `MeasureTheory.integrableOn_closedBall_norm_add_rpow`: the integral of a translate, and its
+  integrability.
 * `LinearIsometryEquiv.measurePreserving_toSphere`,
   `MeasureTheory.integral_toSphere_comp_linearIsometryEquiv`: a linear isometry equivalence that
   preserves `μ` (for instance any linear isometry of `E`, `μ` additive Haar) preserves `σ`.
@@ -74,6 +78,8 @@ sides vanish.  The homogeneity hypotheses are asked only for the radii of the sh
   homogeneous function `f₂(·, ξ)` of degree `-4` over the open annulus `2|ξ| < |ℓ| < π/2`,
   `ln(π / (4|ξ|)) ∫_{S³} f₂(ω, ξ) dσ(ω)`.
 -/
+
+@[expose] public section
 
 open Set Metric MeasureTheory Measure Real
 open scoped Pointwise
@@ -326,6 +332,18 @@ theorem setIntegral_preimage_norm_Ioc_rpow {a b p : ℝ} (ha : 0 < a) (hab : a �
     integral_rpow (.inr ⟨fun h ↦ hp (by linarith), by simp [uIcc_of_le hab, ha.not_ge]⟩),
     sub_add_cancel]
 
+/-- **Powers of the norm on an open shell**: for `p ≠ -d` and `0 < a ≤ b`,
+`∫_{a < ‖x‖ < b} ‖x‖^p dμ = σ(S) (b^{p+d} - a^{p+d}) / (p + d)`, as on the half-open shell
+(`setIntegral_preimage_norm_Ioc_rpow`). -/
+theorem setIntegral_preimage_norm_Ioo_rpow {a b p : ℝ} (ha : 0 < a) (hab : a ≤ b)
+    (hp : p ≠ -(dim E : ℝ)) :
+    ∫ x in norm ⁻¹' Ioo a b, ‖x‖ ^ p ∂μ =
+      μ.toSphere.real univ * ((b ^ (p + dim E) - a ^ (p + dim E)) / (p + dim E)) := by
+  rw [← setIntegral_preimage_norm_Ioc_rpow μ ha hab hp,
+    setIntegral_preimage_norm_fun_norm μ measurableSet_Ioo (fun r hr ↦ ha.trans hr.1) (· ^ p),
+    setIntegral_preimage_norm_fun_norm μ measurableSet_Ioc (fun r hr ↦ ha.trans hr.1) (· ^ p),
+    integral_Ioc_eq_integral_Ioo]
+
 /-- **The logarithmic shell integral**: `∫_{a < ‖x‖ ≤ b} ‖x‖^{-d} dμ = σ(S) log (b / a)` for
 `0 < a ≤ b`; in `ℝ⁴`, `∫_{μ < |x| ≤ 1} |x|^{-4} dx = 2π² log μ⁻¹`. -/
 theorem setIntegral_preimage_norm_Ioc_rpow_neg_finrank {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
@@ -387,6 +405,57 @@ theorem integrableOn_ball_norm_rpow {p : ℝ} (hp : -(dim E : ℝ) < p) (r : ℝ
   refine (hint.1.mono_set Ioo_subset_Ioc_self).congr_fun
     (fun s hs ↦ (pow_smul_rpow Module.finrank_pos hs.1 p).symm) measurableSet_Ioo
 
+/-- **Powers of the norm are integrable outside a ball** for `p < -d`: there
+`‖x‖^p ≤ (1 + 1/r)^{-p} (1 + ‖x‖)^p` (`integrable_one_add_norm`). -/
+theorem integrableOn_preimage_norm_Ioi_rpow {r p : ℝ} (hr : 0 < r) (hp : p < -(dim E : ℝ)) :
+    IntegrableOn (fun x : E ↦ ‖x‖ ^ p) (norm ⁻¹' Ioi r) μ := by
+  have hint := ((integrable_one_add_norm (μ := μ) (r := -p) (by linarith)).const_mul
+    ((1 + 1 / r) ^ (-p))).integrableOn (s := norm ⁻¹' Ioi r)
+  have hp₀ : p ≤ 0 := by
+    have := (dim E).cast_nonneg (α := ℝ)
+    linarith
+  refine hint.mono' (measurable_norm.pow_const p).aestronglyMeasurable
+    ((ae_restrict_iff' (measurableSet_Ioi.preimage measurable_norm)).2
+      (.of_forall fun x hx ↦ ?_))
+  have hx : r < ‖x‖ := hx
+  have hx₀ : 0 < ‖x‖ := hr.trans hx
+  rw [Real.norm_of_nonneg (by positivity), neg_neg]
+  calc ‖x‖ ^ p = (1 + 1 / r) ^ (-p) * ((1 + 1 / r) * ‖x‖) ^ p := by
+        rw [Real.mul_rpow (by positivity) hx₀.le, ← mul_assoc, ← Real.rpow_add (by positivity),
+          neg_add_cancel, Real.rpow_zero, one_mul]
+    _ ≤ (1 + 1 / r) ^ (-p) * (1 + ‖x‖) ^ p := by
+        gcongr ?_ * ?_
+        refine Real.rpow_le_rpow_of_nonpos (by positivity) ?_ hp₀
+        have : 1 ≤ 1 / r * ‖x‖ := by
+          rw [one_div, inv_mul_eq_div, one_le_div hr]
+          exact hx.le
+        linarith
+
+omit [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] in
+/-- The translate by `-a` of the closed ball of radius `r` around `a` is the closed ball around
+`0`. -/
+private theorem preimage_add_right_closedBall (a : E) (r : ℝ) :
+    (· + a) ⁻¹' closedBall a r = closedBall (0 : E) r := by
+  simp
+
+omit [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] in
+/-- The closed ball of radius `r` around `a` lies in the closed ball of radius `r + ‖a‖`
+around `0`. -/
+private theorem closedBall_subset_closedBall_add_norm (a : E) (r : ℝ) :
+    closedBall a r ⊆ closedBall (0 : E) (r + ‖a‖) :=
+  closedBall_subset_closedBall' (by simp)
+
+/-- **Translated powers of the norm are integrable on a closed ball** for `p > -d`: the closed
+ball `‖x + a‖ ≤ r` lies in the ball of radius `r + ‖a‖ + 1` (`integrableOn_ball_norm_rpow`). -/
+theorem integrableOn_closedBall_norm_add_rpow {p r : ℝ} (hp : -(dim E : ℝ) < p) (a : E) :
+    IntegrableOn (fun x : E ↦ ‖x + a‖ ^ p) (closedBall 0 r) μ := by
+  rw [← preimage_add_right_closedBall a r]
+  exact ((measurePreserving_add_right μ a).integrableOn_comp_preimage
+    (measurableEmbedding_addRight a) (f := fun y ↦ ‖y‖ ^ p)).2
+    ((integrableOn_ball_norm_rpow μ hp (r + ‖a‖ + 1)).mono_set
+      ((closedBall_subset_closedBall_add_norm a r).trans
+        (closedBall_subset_ball (by linarith))))
+
 /-- **Powers of the norm on a closed ball**: for `p > -d` and `r ≥ 0`,
 `∫_{‖x‖ ≤ r} ‖x‖^p dμ = σ(S) r^{p+d} / (p + d)`. -/
 theorem setIntegral_closedBall_norm_rpow [Nontrivial E] {p r : ℝ} (hp : -(dim E : ℝ) < p)
@@ -395,6 +464,23 @@ theorem setIntegral_closedBall_norm_rpow [Nontrivial E] {p r : ℝ} (hp : -(dim 
       μ.toSphere.real univ * (r ^ (p + dim E) / (p + dim E)) := by
   rw [setIntegral_congr_set (Measure.addHaar_closedBall_ae_eq_ball μ 0 r),
     setIntegral_ball_norm_rpow μ hp hr]
+
+/-- **Translated powers of the norm on a closed ball**: for `p > -d`, `r ≥ 0` and any `a`,
+`∫_{‖x‖ ≤ r} ‖x + a‖^p dμ ≤ σ(S) (r + ‖a‖)^{p+d} / (p + d)`, the closed ball `‖x + a‖ ≤ r`
+lying in the closed ball of radius `r + ‖a‖`.  In `ℝ⁴` this bounds the integrals of
+`|ℓ ± ξ|^{-2}` over the inner ball `|ℓ| ≤ 2|ξ|` in the proof of `lem:infrared` of the Balaban
+supplement. -/
+theorem setIntegral_closedBall_norm_add_rpow_le [Nontrivial E] {p r : ℝ} (hp : -(dim E : ℝ) < p)
+    (hr : 0 ≤ r) (a : E) :
+    ∫ x in closedBall (0 : E) r, ‖x + a‖ ^ p ∂μ ≤
+      μ.toSphere.real univ * ((r + ‖a‖) ^ (p + dim E) / (p + dim E)) := by
+  have h := (measurePreserving_add_right μ a).setIntegral_preimage_emb
+    (measurableEmbedding_addRight a) (fun y ↦ ‖y‖ ^ p) (closedBall a r)
+  rw [preimage_add_right_closedBall] at h
+  rw [h, ← setIntegral_closedBall_norm_rpow μ hp (by positivity)]
+  exact setIntegral_mono_set ((integrableOn_ball_norm_rpow μ hp (r + ‖a‖ + 1)).mono_set
+      (closedBall_subset_ball (by linarith))) (.of_forall fun y ↦ by positivity)
+    (.of_forall fun _ hy ↦ closedBall_subset_closedBall_add_norm a r hy)
 
 omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] in
 /-- The cone `(0, 1) • A` over a subset `A` of the unit sphere is carried by a linear isometry

@@ -6,8 +6,6 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToS
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 
-@[expose] public section
-
 /-!
 # The homogeneous bubble integrand — Taylor coefficient, second difference, homogeneity
 
@@ -85,6 +83,8 @@ the bounds on the lattice numerator, the calculus `DC(m)` of second differences 
 * Balaban supplement (`BALABAN_SUPPLEMENT.tex`), `lem:infrared` and its proof: `eq:f-two`,
   `eq:second-difference-identity`, the homogeneity and the polar coordinates on the annulus.
 -/
+
+@[expose] public section
 
 open Set Metric Filter MeasureTheory Measure Module Real
 open scoped RealInnerProductSpace Topology
@@ -315,7 +315,7 @@ theorem quadraticPart_zero (ℓ ξ : E) : (0 : BubbleNumerator E V).quadraticPar
   map_zero (quadraticPartₗ V ℓ ξ)
 
 @[simp]
-theorem quadraticPart_add (ℓ ξ : E) :
+theorem quadraticPart_add (M : BubbleNumerator E V) (ℓ ξ : E) :
     (N + M).quadraticPart ℓ ξ = N.quadraticPart ℓ ξ + M.quadraticPart ℓ ξ :=
   map_add (quadraticPartₗ V ℓ ξ) N M
 
@@ -329,7 +329,7 @@ theorem quadraticPart_neg (ℓ ξ : E) : (-N).quadraticPart ℓ ξ = -N.quadrati
   map_neg (quadraticPartₗ V ℓ ξ) N
 
 @[simp]
-theorem quadraticPart_sub (ℓ ξ : E) :
+theorem quadraticPart_sub (M : BubbleNumerator E V) (ℓ ξ : E) :
     (N - M).quadraticPart ℓ ξ = N.quadraticPart ℓ ξ - M.quadraticPart ℓ ξ :=
   map_sub (quadraticPartₗ V ℓ ξ) N M
 

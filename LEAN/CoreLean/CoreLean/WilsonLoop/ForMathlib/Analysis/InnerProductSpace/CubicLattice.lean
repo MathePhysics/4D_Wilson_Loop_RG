@@ -10,8 +10,6 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.FundamentalDoma
 public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexCohomology
 public import Mathlib.Algebra.Order.Ring.Cone
 
-@[expose] public section
-
 /-!
 # The cubic lattice `2a ℤ^ι` of a Euclidean space — its cube, the distance to it
 
@@ -39,10 +37,14 @@ singularities of the symbols.
 * `EuclideanSpace.infDist_cubicLattice_of_mem_cube`: on the cube the distance to the lattice is
   the norm, `d(q) = |q|`; `EuclideanSpace.infDist_cubicLattice_le`: it is at most `a √(#ι)`
   everywhere.
-* `EuclideanSpace.cube_subset_closedBall`: the cube lies in the ball of radius `a √(#ι)`;
+* `EuclideanSpace.cube_subset_closedBall`, `EuclideanSpace.closedBall_subset_cube`: the cube lies
+  between the balls of radii `a` and `a √(#ι)`; `EuclideanSpace.lt_norm_of_notMem_cube`: a point
+  outside it has norm `> a`;
   `EuclideanSpace.isCompact_cube`, `EuclideanSpace.volume_cube`: it is compact, of volume
   `(2a)^#ι`; `EuclideanSpace.interior_cube`, `EuclideanSpace.volume_frontier_cube`: its interior
   is the open cube and its boundary is a null set.
+* `EuclideanSpace.eq_zero_of_mem_cube_of_mem_cubicLattice`: for `a > 0` the only point of the
+  lattice in the cube is `0`.
 * `EuclideanSpace.two_mul_abs_le_norm_of_mem_cubicLattice`,
   `EuclideanSpace.two_mul_abs_le_infDist_of_mem_cubicLattice`: the nonzero points of the lattice
   have norm at least `2|a|`, and a point of the lattice off a subgroup `L` of it is at distance at
@@ -71,6 +73,8 @@ singularities of the symbols.
   from `q` to `2π ℤ⁴`) and the proof of `lem:one-loop-lipschitz` ("on `[-π, π]⁴`, `d(q) = |q|`";
   "by periodicity ...").
 -/
+
+@[expose] public section
 
 open Set Metric MeasureTheory Module
 open scoped Pointwise
@@ -149,6 +153,28 @@ theorem mem_cubeIco {x : EuclideanSpace ℝ ι} : x ∈ cubeIco ι a ↔ ∀ i, 
 
 theorem cubeIco_subset_cube : cubeIco ι a ⊆ cube ι a := fun _ hx i ↦
   abs_le.2 ⟨(hx i).1, (hx i).2.le⟩
+
+/-- **The only point of the lattice `2a ℤ^ι` in the cube `[-a, a]^ι` is `0`**: a coordinate
+`2na` with `|2na| ≤ a` has `n = 0` if `a > 0`, and the cube is `{0}` or empty if `a ≤ 0`. -/
+theorem eq_zero_of_mem_cube_of_mem_cubicLattice {x : EuclideanSpace ℝ ι}
+    (hx : x ∈ cube ι a) (hx' : x ∈ cubicLattice ι a) : x = 0 := by
+  ext i
+  obtain ha | ha := le_or_gt a 0
+  · simpa using le_antisymm ((hx i).trans ha) (abs_nonneg _)
+  obtain ⟨n, hn⟩ := mem_cubicLattice.1 hx' i
+  have hi := hx i
+  rw [← hn, abs_mul, abs_of_pos (by positivity : 0 < 2 * a)] at hi
+  have hn₁ : |(n : ℝ)| < 1 := by
+    by_contra! h
+    nlinarith
+  have hn₀ : n = 0 := Int.abs_lt_one_iff.1 (by exact_mod_cast hn₁)
+  simp [← hn, hn₀]
+
+/-- A point of the cube `[-a, a]^ι` other than `0` is off the lattice `2a ℤ^ι`
+(`eq_zero_of_mem_cube_of_mem_cubicLattice`). -/
+theorem notMem_cubicLattice_of_mem_cube {x : EuclideanSpace ℝ ι}
+    (hx : x ∈ cube ι a) (h0 : x ≠ 0) : x ∉ cubicLattice ι a :=
+  fun h ↦ h0 (eq_zero_of_mem_cube_of_mem_cubicLattice hx h)
 
 /-- The lattice `2a ℤ^ι` is countable. -/
 instance countable_cubicLattice [Finite ι] : Countable (cubicLattice ι a) := by
@@ -255,6 +281,35 @@ theorem cube_subset_closedBall : cube ι a ⊆ closedBall 0 (a * √(Fintype.car
     refine (Finset.sum_le_card_nsmul _ _ (a ^ 2) fun i _ ↦ ?_).trans_eq (by simp)
     rw [Real.norm_eq_abs, sq_abs]
     exact sq_le_sq' (abs_le.1 (hx i)).1 (abs_le.1 (hx i)).2
+
+/-- A point of norm `≤ a` lies in the cube `[-a, a]^ι`. -/
+theorem mem_cube_of_norm_le {x : EuclideanSpace ℝ ι} (hx : ‖x‖ ≤ a) : x ∈ cube ι a :=
+  fun i ↦ (PiLp.norm_apply_le x i).trans hx
+
+/-- The ball of radius `a` lies in the cube `[-a, a]^ι`. -/
+theorem closedBall_subset_cube : closedBall 0 a ⊆ cube ι a := fun _ hx ↦
+  mem_cube_of_norm_le (mem_closedBall_zero_iff.1 hx)
+
+/-- A point outside the cube `[-a, a]^ι` has norm `> a`: one of its coordinates has. -/
+theorem lt_norm_of_notMem_cube {x : EuclideanSpace ℝ ι} (hx : x ∉ cube ι a) : a < ‖x‖ :=
+  not_le.1 fun h ↦ hx (mem_cube_of_norm_le h)
+
+/-- A point outside the cube `[-a, a]^ι`, `a ≥ 0`, has positive norm. -/
+theorem norm_pos_of_notMem_cube (ha : 0 ≤ a) {x : EuclideanSpace ℝ ι} (hx : x ∉ cube ι a) :
+    0 < ‖x‖ :=
+  ha.trans_lt (lt_norm_of_notMem_cube hx)
+
+omit [Fintype ι] in
+/-- The cube `[-a, a]^ι`, `a ≥ 0`, contains `0`. -/
+theorem zero_mem_cube (ha : 0 ≤ a) : (0 : EuclideanSpace ℝ ι) ∈ cube ι a := fun _ ↦ by
+  simpa using ha
+
+omit [Fintype ι] in
+/-- A point outside the cube `[-a, a]^ι`, `a ≥ 0`, is not `0`. -/
+theorem ne_zero_of_notMem_cube (ha : 0 ≤ a) {x : EuclideanSpace ℝ ι} (hx : x ∉ cube ι a) :
+    x ≠ 0 := by
+  rintro rfl
+  exact hx (zero_mem_cube ha)
 
 /-- The half-open cube is the closed cube up to a null set. -/
 theorem cubeIco_ae_eq_cube : cubeIco ι a =ᵐ[volume] cube ι a := by

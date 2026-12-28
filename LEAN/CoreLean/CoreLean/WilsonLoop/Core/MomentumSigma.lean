@@ -4,8 +4,6 @@ public import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
-@[expose] public section
-
 /-!
 # The symbols `σ_{μν}` at small momenta
 
@@ -65,6 +63,8 @@ those proofs could use the lemmas here.
 * Core `prop:momentum-space`(iii), (iv), `eq:minimal-form`, `lem:action-coefficient`(iii).
 * Supplement `S-prop:gaussian-total`, "The symbols".
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -219,12 +219,12 @@ theorem sum_box_prod_four_div_le (r : ℕ) :
 `p ∈ [-π, π]^4`, uniformly in `r`: `Δ₀(p) ≤ |p|²`, `Δ(p + l) ≥ 4` (`four_mul_sum_sq_le_Del_shift`)
 and `|u_k(p + l)|² ≤ ∏_μ 4(1 + |m_μ|)⁻²` (`uk_shift_sq_le`). -/
 theorem Del0_mul_sum_alias_le (r : ℕ) (μ : Fin 4) {p : Fin 4 → ℝ} (hp : ∀ ν, |p ν| ≤ Real.pi) :
-    Del0 p * ∑ m ∈ (box r).erase 0, phiSummand r μ p m ≤
+    Del0 p * ∑ m ∈ (box r).erase 0, phiTerm r μ m p ≤
       (4 * (Real.pi ^ 2 / 3 - 1)) ^ 4 / 4 * ∑ ν, p ν ^ 2 := by
   have hD0 := (Del0_bounds hp).2
   have hD0' : 0 ≤ Del0 p := by unfold Del0; positivity
   have hterm (m : Fin 4 → ℤ) (hm : m ∈ (box r).erase 0) :
-      phiSummand r μ p m ≤ (∏ ν, 4 / (1 + |(m ν : ℝ)|) ^ 2) / 4 := by
+      phiTerm r μ m p ≤ (∏ ν, 4 / (1 + |(m ν : ℝ)|) ^ 2) / 4 := by
     obtain ⟨hm0, hm⟩ := mem_erase.1 hm
     obtain ⟨ν, hν⟩ := Function.ne_iff.1 hm0
     have h1 : (1 : ℝ) ≤ (m ν : ℝ) ^ 2 := by
@@ -235,15 +235,15 @@ theorem Del0_mul_sum_alias_le (r : ℕ) (μ : Fin 4) {p : Fin 4 → ℝ} (hp : �
       linarith [four_mul_sum_sq_le_Del_shift r hp hm]
     have hv := pow_le_one₀ (n := 2) (norm_nonneg _)
       (vs_norm_le_one (2 * r + 1) (by omega) (shift p m μ))
-    calc phiSummand r μ p m ≤ (∏ ν, 4 / (1 + |(m ν : ℝ)|) ^ 2) * 1 / 4 := by
-          unfold phiSummand
+    calc phiTerm r μ m p ≤ (∏ ν, 4 / (1 + |(m ν : ℝ)|) ^ 2) * 1 / 4 := by
+          unfold phiTerm
           gcongr
           exact uk_shift_sq_le r hp hm
       _ = _ := by ring
   calc Del0 p * ∑ m ∈ (box r).erase 0, _
       ≤ (∑ ν, p ν ^ 2) * ∑ m ∈ box r, (∏ ν, 4 / (1 + |(m ν : ℝ)|) ^ 2) / 4 := by
         gcongr ?_ * ?_
-        · exact sum_nonneg fun m _ ↦ phiTerm_nonneg r μ p m
+        · exact sum_nonneg fun m _ ↦ phiTerm_nonneg r μ m p
         · exact (sum_le_sum hterm).trans (sum_le_sum_of_subset_of_nonneg (erase_subset _ _)
             fun _ _ _ ↦ div_nonneg (prod_nonneg fun _ _ ↦ by positivity) (by norm_num))
     _ ≤ (∑ ν, p ν ^ 2) * ((4 * (Real.pi ^ 2 / 3 - 1)) ^ 4 / 4) := by
@@ -298,14 +298,14 @@ theorem abs_Del0_mul_phi_sub_one_le (r : ℕ) (μ : Fin 4) {p : Fin 4 → ℝ}
     have h₂ := mul_le_of_le_one_left (abs_nonneg (b - 1)) ha1
     linarith
   -- the sum over the aliases
-  have hphi : Del0 p * phi r μ p = a * b * c + Del0 p * ∑ m ∈ (box r).erase 0, phiSummand r μ p m := by
-    rw [phi_eq_phiTerm_zero_add_sum_erase, phiSummand_zero, mul_add]
+  have hphi : Del0 p * phi r μ p = a * b * c + Del0 p * ∑ m ∈ (box r).erase 0, phiTerm r μ m p := by
+    rw [phi_eq_term, phiTerm_zero, mul_add]
     congr 1
     simp only [a, b, c]
     field_simp
   have hrest := Del0_mul_sum_alias_le r μ hp
-  have hrest0 : 0 ≤ Del0 p * ∑ m ∈ (box r).erase 0, phiSummand r μ p m :=
-    mul_nonneg hD0 (sum_nonneg fun m _ ↦ phiTerm_nonneg r μ p m)
+  have hrest0 : 0 ≤ Del0 p * ∑ m ∈ (box r).erase 0, phiTerm r μ m p :=
+    mul_nonneg hD0 (sum_nonneg fun m _ ↦ phiTerm_nonneg r μ m p)
   rw [hphi, add_sub_right_comm]
   refine (abs_add_le _ _).trans ?_
   rw [abs_of_nonneg hrest0]
