@@ -31,8 +31,10 @@ derives from it the parameters which the run data of a tube (`TubeSetting.IsRunD
   `TubeSetting.κs_eq_of_isRunData`: (i) for the thresholds, the radii and the softness of run data
   of the two tubes.
 * `CubeSystem.IsShift.isDepthStart_succ_iff`, `CubeSystem.IsShift.depth_succ`,
-  `TubeSetting.IsShift.depth_succ`: (i) for the depth of the operation, when the start `N₀` of
-  the depth of run A at the shared scale is a scale of its system.
+  `TubeSetting.IsShift.depth_succ`, `TubeSetting.IsShift.depth_succ_of_isActive`: (i) for the depth
+  of the operation, except at the one shared scale `j` with `L^{j+1} = R^B_0` where run A has no
+  start of the depth; in particular at every order where the operation of run A is active
+  (`OperationParams.IsActive.exists_isDepthStart`).
 * `ZeroCouplingSetting.WLConstruction.stoppingTubeSetting_isShift`: (ii), the tube settings of the
   stopping steps of the two runs of a construction are shifts.
 
@@ -40,21 +42,26 @@ derives from it the parameters which the run data of a tube (`TubeSetting.IsRunD
 
 * **The depth.**  The Core's depth reads the starts `N₀ ≤ j + 1` of the system, whose cube sizes
   are `R_0, …, R_k` (`CubeSystem.depthStart`); run B has one more cube size `R^B_0`, of its extra
-  step, and its start at `k + 1` may be `N₀ = k + 2`, with `L^{k+1} = R^B_0`, where run A has none
+  step, and its start at `j + 1` may be `N₀ = j + 2`, with `L^{j+1} = R^B_0`, where run A has none
   (`CubeSystem.IsShift.isDepthStart_succ_iff`).  [WL] `def:depth` reads `R_{k'}` for all integers
   `k' ≤ k`, through the tube (`R_{k'} = R^{[K-k']}`), so that its depth is the same in both runs;
   the depth of the Core is that of [WL] when the start is a scale of the system
-  (`TubeSetting.depth_cubeSystem`).  The equality of the depths is proved here when run A has a
-  start; otherwise it holds when `N'_k ≥ k + 3`, which [WL] does not check.
-* **What the run data do not pin.**  The width of the operation and the other numbers of the run
-  data which `TubeSetting.IsRunData` leaves free are not related by `IsShift`; [WL] chooses them as
-  functions of `ĝ_k` (the proof of `lem:shared-parameters`(i), "by the range choice following
-  `def:construction`").
+  (`TubeSetting.depth_cubeSystem`).  The depths of the two runs differ at most at the one shared
+  scale `j` with `L^{j+1} = R^B_0`, when run A has no start there; the operations of both runs are
+  inactive at that scale (an active operation has a start of the depth, and a start of run B at
+  `j + 1` below its depth is one of run A at `j`), so the formation of the labels does not read the
+  depth there.
+* **What the run data do not pin.**  The width of the operation is free in the run data of a
+  family: `TubeSetting.IsRunData` does not pin it.  The Core derives it from the scale, as the
+  width of the fresh density of the order (the remark before Core `prop:step-locality`); it is not
+  among the parameters of [WL] `lem:shared-parameters`(i), which are those of `def:tube-parameters`,
+  the depth, and the thresholds, radii, cube sizes and soft widths of the construction.
 
 ## References
 
 * [WL] `sec:two-runs`, `lem:shared-parameters`, `def:depth`, `eq:tube-couplings`.
-* Core, the remark after `def:admissible`.
+* Core, the remark after `def:admissible`, `def:treated-components`, the remark before
+  `prop:step-locality`.
 -/
 
 @[expose] public section
@@ -95,27 +102,56 @@ theorem isDepthStart_succ_iff {j N₀ : ℕ} :
       · exact ⟨h1, by omega, h3⟩
       · omega
 
-/-- **The start of the depth of run B at a shared scale is that of run A** if run A has one. -/
-theorem depthStart_succ {j : ℕ} (h : ∃ N₀, C.IsDepthStart j N₀) :
+/-- **The start of the depth of run B at a shared scale is that of run A**, if run A has a start
+there or the cube size `R^B_0` of the extra step of run B is not `L^{j+1}`: then the starts of the
+two runs are the same (`isDepthStart_succ_iff`). -/
+theorem depthStart_succ {j : ℕ} (h : (∃ N₀, C.IsDepthStart j N₀) ∨ C.L ^ (j + 1) ≠ C'.R 0) :
     C'.depthStart (j + 1) = C.depthStart j := by
-  have hA := C.isDepthStart_depthStart h
-  have hB : C'.IsDepthStart (j + 1) (C.depthStart j) := hC.isDepthStart_succ_iff.2 (Or.inl hA)
-  refine le_antisymm (C'.depthStart_le hB) ?_
-  rcases hC.isDepthStart_succ_iff.1 (C'.isDepthStart_depthStart ⟨_, hB⟩) with h' | ⟨h', -⟩
-  · exact C.depthStart_le h'
-  · rw [h']
-    have := hA.2.1
-    omega
+  by_cases hs : ∃ N₀, C.IsDepthStart j N₀
+  · have hA := C.isDepthStart_depthStart hs
+    have hB : C'.IsDepthStart (j + 1) (C.depthStart j) := hC.isDepthStart_succ_iff.2 (Or.inl hA)
+    refine le_antisymm (C'.depthStart_le hB) ?_
+    rcases hC.isDepthStart_succ_iff.1 (C'.isDepthStart_depthStart ⟨_, hB⟩) with h' | ⟨h', -⟩
+    · exact C.depthStart_le h'
+    · rw [h']
+      have := hA.2.1
+      omega
+  · have hs' : ∀ N₀, ¬ C'.IsDepthStart (j + 1) N₀ := fun N₀ hN ↦ by
+      rcases hC.isDepthStart_succ_iff.1 hN with h' | ⟨-, h'⟩
+      exacts [hs ⟨N₀, h'⟩, h.resolve_left hs h']
+    rw [depthStart, depthStart,
+      Set.eq_empty_of_forall_notMem (s := {N₀ | C'.IsDepthStart (j + 1) N₀}) hs',
+      Set.eq_empty_of_forall_notMem (s := {N₀ | C.IsDepthStart j N₀}) fun N₀ hN ↦ hs ⟨N₀, hN⟩]
 
 /-- **The depth of run B at a shared scale is that of run A** ([WL] `lem:shared-parameters`(i)) for
-reference couplings with `ĝ^B_{j+1} = ĝ^A_j`, if run A has a start of the depth at `j` (see the
-module docstring). -/
+reference couplings with `ĝ^B_{j+1} = ĝ^A_j`, if run A has a start of the depth at `j` or
+`R^B_0 ≠ L^{j+1}` (see the module docstring). -/
 theorem depth_succ (a : AdmissibleConstants) {ĝ ĝ' : ℕ → ℝ} {j : ℕ} (hĝ : ĝ' (j + 1) = ĝ j)
-    (h : ∃ N₀, C.IsDepthStart j N₀) : C'.depth a ĝ' (j + 1) = C.depth a ĝ j := by
+    (h : (∃ N₀, C.IsDepthStart j N₀) ∨ C.L ^ (j + 1) ≠ C'.R 0) :
+    C'.depth a ĝ' (j + 1) = C.depth a ĝ j := by
   rw [depth_eq_max, depth_eq_max, hC.depthStart_succ h]
   simp only [depthPrime, hC.L_eq, hĝ]
 
 end CubeSystem.IsShift
+
+/-! ### The starts of the depth of an active operation -/
+
+namespace OperationParams
+
+variable {P : OperationParams} {C : CubeSystem} {n N₀ : ℕ}
+
+/-- A start depth `N₀` of an operation of the order `n ≥ N` (Core `def:treated-components`) is a
+start of the depth of the system at `n` (the remark after Core `def:admissible`). -/
+theorem IsStartDepth.isDepthStart (h : P.IsStartDepth C n N₀) (hn : P.depth ≤ n) :
+    C.IsDepthStart n N₀ := by
+  obtain ⟨h1, h2, h3⟩ := h
+  exact ⟨h1, by omega, by rwa [show n + 1 - N₀ = n - N₀ + 1 by omega]⟩
+
+/-- **The system has a start of the depth at an order where an operation is active**. -/
+theorem IsActive.exists_isDepthStart (h : P.IsActive C n) : ∃ N₀, C.IsDepthStart n N₀ :=
+  ⟨_, h.isStartDepth.isDepthStart h.depth_lt.le⟩
+
+end OperationParams
 
 /-! ### The tube settings of two runs -/
 
@@ -195,12 +231,20 @@ theorem IsShift.δ'_succ (i i' j : ℕ) : (𝔇'.op i').δ' (j + 1) = (𝔇.op i
     h.ref_succ]
 
 /-- **[WL] `lem:shared-parameters`(i) for the depth**: the operation of run B at the shared scale
-`j` has the depth `N_j` of that of run A, when run A has a start of the depth at `j` (module
-docstring). -/
-theorem IsShift.depth_succ {j : ℕ} (hs : ∃ N₀, S.cubeSystem.IsDepthStart j N₀) :
+`j` has the depth `N_j` of that of run A, when run A has a start of the depth at `j` or
+`R^B_0 ≠ L^{j+1}` (module docstring). -/
+theorem IsShift.depth_succ {j : ℕ}
+    (hs : (∃ N₀, S.cubeSystem.IsDepthStart j N₀) ∨ S.cubeSystem.L ^ (j + 1) ≠ S'.cubeSystem.R 0) :
     (𝔇'.op (j + 1)).depth = (𝔇.op j).depth := by
   rw [hR'.depth_eq, hR.depth_eq]
   exact h.cubeSystem.depth_succ _ (h.ref_succ j) hs
+
+/-- **[WL] `lem:shared-parameters`(i) for the depth at an active order**: where the operation of run
+A is active, run A has a start of the depth (`OperationParams.IsActive.exists_isDepthStart`), and
+the operation of run B at the shared scale has the same depth. -/
+theorem IsShift.depth_succ_of_isActive {j : ℕ} (ha : (𝔇.op j).IsActive S.cubeSystem j) :
+    (𝔇'.op (j + 1)).depth = (𝔇.op j).depth :=
+  h.depth_succ hR hR' (Or.inl ha.exists_isDepthStart)
 
 end ParameterConstants.TubeSetting
 

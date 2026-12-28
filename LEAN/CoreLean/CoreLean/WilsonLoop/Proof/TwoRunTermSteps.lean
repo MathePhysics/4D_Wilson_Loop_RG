@@ -94,9 +94,11 @@ loops at a level `q ≥ q_♯(c_𝒞, ḡ)` and `K` large, every label of run A 
 at the shared scales with a label of run B at `K' + 1` with no large field at the extra step.
 
 The Supplement proves it by induction over the orders: the steps and the operations form the
-labels from the choices by rules which read the grids, the depth and the widths of the shared scale,
-which are those of run A (`lem:shared-parameters`(i)), and the trivial extra step of run B leaves
-`Ω = Λ = 𝕋` at the scale `a_0`. -/
+labels from the choices by rules which read the grids, the depth and the widths of the shared scale.
+The grids and the depth are those of run A (`lem:shared-parameters`(i)), and so are the widths,
+which the Core derives from the scale (the remark before Core `prop:step-locality`), at the scales
+where the operation of run A is active; and the trivial extra step of run B leaves `Ω = Λ = 𝕋` at
+the scale `a_0`. -/
 theorem exists_eventually_hasShiftedLabels_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
@@ -111,14 +113,14 @@ theorem exists_eventually_hasShiftedLabels_of_hasDensities (G : GaugeGroup N)
   have _ := @ZeroCouplingSetting.WLConstruction.HasDensities.exists_isHistoryDensities_cover
   -- The labels of matched terms agree at the shared scales (Supplement `S-lem:matched-terms` at
   -- every order, `TubeSetting.IsShift.exists_agreeShifted_of_mem_labels`), which gives the
-  -- statement for a construction whose run data share the operations of the two runs at the shared
-  -- scales.  The run data of a construction pin the depth, and the depths of the two runs agree
-  -- when run A has a start of the depth at the shared scale (`TubeSetting.IsShift.depth_succ`), but
-  -- the width of the operation is free in `ParameterConstants.RunFamily`: `HasSharedOperations` is
-  -- not yet a property of every construction ([WL] `lem:shared-parameters`(i), "the remaining
-  -- parameters are … functions of `ĝ_k`").
-  have _ := @ZeroCouplingSetting.WLConstruction.hasShiftedLabels_of_hasSharedOperations
-  have _ := @ParameterConstants.TubeSetting.IsShift.isShiftOperations
+  -- statement for a construction whose run data share the widths of the operations of the two runs
+  -- where the operation of run A is active.  The run data of a construction pin the depth, and the
+  -- depths of the two runs agree at these orders (`TubeSetting.IsShift.depth_succ_of_isActive`),
+  -- but the width of the operation is free in `ParameterConstants.RunFamily`: `HasSharedWidths` is
+  -- not yet a property of every construction.  The Core derives the width from the scale (the
+  -- remark before Core `prop:step-locality`).
+  have _ := @ZeroCouplingSetting.WLConstruction.hasShiftedLabels_of_hasSharedWidths
+  have _ := @ParameterConstants.TubeSetting.IsShift.toOperationParams_succ
   sorry
 
 /-- **[WL] `lem:matched-decomposition`, last sentence, for every construction with the densities
@@ -252,6 +254,15 @@ theorem exists_eventually_hasPairBounds_of_hasDensities (G : GaugeGroup N)
   have _ := @TwoRunTerms.exists_le_historyVolume_of_not_isYoung
   have _ := @TwoRunTerms.exists_le_historyVolume_of_notMem_range
   have _ := @Label.AgreeShifted.not_isYoung_succ
+  -- The thresholds, the radii and the soft width of the two runs at a shared scale are the same
+  -- ([WL] `lem:shared-parameters`(i)), which the comparison of the matched terms uses.
+  have _ := @ParameterConstants.TubeSetting.IsShift.ε_succ
+  have _ := @ParameterConstants.TubeSetting.IsShift.ϑ_succ
+  have _ := @ParameterConstants.TubeSetting.IsShift.α₀_succ
+  have _ := @ParameterConstants.TubeSetting.IsShift.α₁_succ
+  have _ := @ParameterConstants.TubeSetting.IsShift.δ_succ
+  have _ := @ParameterConstants.TubeSetting.IsShift.δ'_succ
+  have _ := @ParameterConstants.TubeSetting.κs_eq_of_isRunData
   sorry
 
 end WilsonLoop
