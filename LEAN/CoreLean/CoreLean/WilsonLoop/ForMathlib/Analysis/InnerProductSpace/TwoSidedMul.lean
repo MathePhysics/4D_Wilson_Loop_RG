@@ -17,6 +17,7 @@ of rank one give.  For a unit `u` and the conjugation `Z ↦ u Z u⁻¹` it boun
   `‖A Z B‖ ≤ K ‖Z‖` for every `Z`.
 * `Matrix.l2_opNorm_mul_l2_opNorm_le_of_forall`: the same for square matrices with the operator
   norm.
+* `Matrix.l2_opNorm_mulLeftRight` gives the exact norm of two-sided multiplication.
 -/
 
 public section
@@ -64,5 +65,13 @@ theorem l2_opNorm_mul_l2_opNorm_le_of_forall {A B : Matrix n n 𝕜} {K : ℝ} (
   have := h Z
   rwa [← l2_opNorm_toEuclideanCLM, map_mul, map_mul, mul_assoc, ← l2_opNorm_toEuclideanCLM Z]
     at this
+
+/-- The operator norm of two-sided multiplication on square matrices with the Euclidean
+operator norm. -/
+theorem l2_opNorm_mulLeftRight (A B : Matrix n n 𝕜) :
+    ‖ContinuousLinearMap.mulLeftRight 𝕜 (Matrix n n 𝕜) A B‖ = ‖A‖ * ‖B‖ :=
+  le_antisymm (ContinuousLinearMap.opNorm_mulLeftRight_apply_apply_le _ _ _ _)
+    (l2_opNorm_mul_l2_opNorm_le_of_forall (norm_nonneg _) fun Z ↦
+      (ContinuousLinearMap.mulLeftRight 𝕜 (Matrix n n 𝕜) A B).le_opNorm Z)
 
 end Matrix

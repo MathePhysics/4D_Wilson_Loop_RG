@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BondLiftCovariance
 public import CoreLean.WilsonLoop.Core.BoundaryFieldFrame
 public import CoreLean.WilsonLoop.Core.ChainLabelField
+public import CoreLean.WilsonLoop.Core.CubeSystemNumbers
 public import CoreLean.WilsonLoop.Core.ParameterFieldDecay
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.TwoSidedMul
 
@@ -188,8 +189,7 @@ theorem four_mul_hS_add_four_le_nn (h𝒳 : ℓ.AreSmallOld P 𝒳) (𝔟 : Boun
     4 * hS outerSeq[h𝒳, hL, 𝔟].toSeqDom + 4 ≤
       nn (hS outerSeq[h𝒳, hL, 𝔟].toSeqDom) outerSeq[h𝒳, hL, 𝔟].toSeqDom.mT
         outerSeq[h𝒳, hL, 𝔟].toSeqDom.k l :=
-  WalkLocal.nn_ge_of _ (show 3 ≤ C.L by omega) (show 2 ≤ C.mT by
-    have := C.eM₂_add_two_le; have := C.eM_le_mT; omega) l
+  WalkLocal.nn_ge_of _ (show 3 ≤ C.L by omega) C.two_le_mT l
 
 omit [NeZero N] in
 /-- **The charts at a contributing bond** (Core `prop:relative-average`(ii)), for a configuration
@@ -207,7 +207,7 @@ theorem isGaugeChartAt_of_hasGaugeCharts {K a : ℝ} (ha : HasGaugeCharts G C.L 
         ‖(((k z)⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ)‖ ≤ K) :
     IsGaugeChartAt (U'.cast outerSeq[h𝒳, hL, 𝔟].size_eq_N0)
       (fun z ↦ k (z.cast outerSeq[h𝒳, hL, 𝔟].size_eq_N0.symm)) c :=
-  ha _ rfl (show 2 ≤ C.mT by have := C.eM₂_add_two_le; have := C.eM_le_mT; omega) _ _ X c hc hU _
+  ha.isGaugeChartAt rfl C.two_le_mT hc hU
     fun _ hz ↦ hk _ (DomainSeq.mem_bondCells_of_mem_blocks hz)
 
 omit [NeZero N] in

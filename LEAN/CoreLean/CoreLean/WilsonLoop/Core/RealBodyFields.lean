@@ -18,7 +18,6 @@ are constructed.  What is left is a property of the frame of `𝐇₁` alone
 ## Main definitions
 
 * `Label.AreSmallOld.IsRealThirdField`: the frame of the third field, with its hypotheses.
-* `Label.ChainFamilies.AdmitsSmallArguments`: the families of the chain admit the small arguments.
 * `MinimiserConstants.IsBodyFieldsBound`: the numbers with which the first two fields are defined.
 
 ## Main statements
@@ -196,19 +195,6 @@ theorem IsRealThirdField.areRealBodyFields (h : h𝒳.IsRealThirdField hL 𝔫 R
 
 end AreSmallOld
 
-/-- **The families of the chain admit the small arguments** (Core `def:parameter-operators`(i),
-`lem:argument-admissible`(ii)): the numerical hypotheses hold for the numbers `K` and for all
-arguments with `t, α, γ₀ ≤ c`, over the new sequence for the first field and over the outer part of
-the cut sequence for the second.  There are families with this property, by
-`ArgumentNumbers.exists_chainFamilies_admitsArguments`. -/
-def ChainFamilies.AdmitsSmallArguments {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
-    {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳}
-    {hL : 28 ≤ C.L} {𝔟 : BoundaryParams C G} {κ : ℝ} (E : ChainFamilies h𝒳 hL 𝔟 κ)
-    (K : ArgumentNumbers) (c : ℝ) : Prop :=
-  ∀ {βd t α γ₀ : ℝ}, 1 / 2 ≤ βd → βd < 1 → 0 ≤ t → t ≤ c → α ≤ c → 0 ≤ γ₀ → γ₀ ≤ c →
-    K.AdmitsArguments (h𝒳.chainNewSeq hL) E.new βd t α γ₀ ∧
-      K.AdmitsArguments outerSeq[h𝒳, hL, 𝔟] E.outer βd t α γ₀
-
 end Label
 
 /-! ### The numbers -/
@@ -235,8 +221,9 @@ structure IsBodyFieldsBound (K : MinimiserConstants G r L) (hr : G.IsLogRadius r
   C₂₄_nonneg : 0 ≤ C₂₄
   /-- `C₂₉ ≥ 1`. -/
   one_le_C₂₉ : 1 ≤ C₂₉
-  /-- The first field. -/
-  first : ∃ c > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ), K.IsBodyFirstBound hr hG eMc c₉ B₈ A c C₃
+  /-- The first field has its own box constant `C₃'`.  The parameter `C₃` belongs to the
+  hypotheses on the pair for the second field. -/
+  first : ∃ c > (0 : ℝ), ∃ C₃' ≥ (1 : ℝ), K.IsBodyFirstBound hr hG eMc c₉ B₈ A c C₃'
   /-- The second field. -/
   second : ∃ c > (0 : ℝ), ∃ K𝔟 ≥ (0 : ℝ),
     K.IsBodySecondBound hr hG Kd eMc ν c₉ B₈ C₂₄ A a ϑ₁ c C₃ C₂₉ K𝔟
@@ -273,6 +260,9 @@ fields (`MinimiserConstants.IsBodyFieldsBound`), the numbers `W` of the walks wi
 bound `κ₀` of `κ₁`, and families which admit the arguments of the size `c_E`, there is `c > 0`, and
 for all constants of an admissible system and every `M` there is `γ₀ > 0`, with the following
 property at every order `n` with `ĝ_k ≤ γ₀`.
+
+The families use Hölder exponent `1/2`, so the construction must
+choose the Core's `β_d ∈ (0, 1)` in `[1/2, 1)`.
 
 Let `q` be a pair on `Y ⊇ 𝖻_X^{∼3}` over the restriction of a gauge field `U₀` of the torus, with
 the explicit conditions of `𝔈_n(Y; θρ)`, radii `ρ_{0,i} ≤ α_{0,i}`, `ρ_{1,i} ≤ α_{1,i}` and a Hölder
