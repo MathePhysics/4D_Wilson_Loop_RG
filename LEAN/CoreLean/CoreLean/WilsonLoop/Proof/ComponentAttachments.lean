@@ -504,6 +504,8 @@ theorem componentAttachments : True := by
   have _ := @PairOn.pairConfig_frame
   have _ := @DomainSeq.IsRegularArgument.ofCurrent
   have _ := @DomainSeq.IsRegularArgument.trivial
+  -- the second field is defined at a regular gauge field, in the frame of it with its current
+  have _ := @Label.AreSmallOld.isCubeFieldDefined_bodySecond
   -- with it the number ω'_T at the real points of the set `𝔈_n(Y; θρ)`, for small couplings
   have _ := @MinimiserConstants.exists_hasWilsonBodyOuterBound_of_isWilsonTailBound
   -- the condition of the chain on the full configuration, from the Wilson part and at the new

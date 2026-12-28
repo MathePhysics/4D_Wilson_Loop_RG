@@ -42,8 +42,9 @@ obtains from it the conditions of `prop:parameter-field` on the pair
   `DomainSeq.IsRegularArgument.trivial` for the trivial pair.
 * `ArgumentNumbers.exists_supplies`: `lem:argument-admissible`(ii) on cubes.  It is reserved for
   upstream and its proof is `sorry`.
-* `ArgumentNumbers.Supplies.isCubeFieldDefined`: the conditions of `prop:parameter-field` hold in
-  the frame.
+* `ArgumentNumbers.Supplies.admissible_frame`: the frame is admissible for the local domains of the
+  families of a field; `ArgumentNumbers.Supplies.isCubeFieldDefined`: the conditions of
+  `prop:parameter-field` hold in the frame.
 * `ArgumentNumbers.exists_isSmall`, `ArgumentNumbers.isWalkFor`,
   `ArgumentNumbers.admitsArguments_of_isSupplied`: the numerical hypotheses can be met.
 
@@ -562,6 +563,27 @@ theorem admitsArguments_of_isSupplied [NeZero N] {L : ℕ} {W : LocalisationWalk
   isSmall := by rwa [hE.RW_eq, hE.cE_eq, hE.γ_eq]
 
 variable {K} in
+/-- **The frame of a small argument is admissible for the local domains of given families** (Core
+`lem:argument-admissible`(ii)), on a union `Z` of cubes of the side `L^e a_n` of the sequence with
+`Z^∼ ⊆ W`: the lemma for one sequence and the radii `c'_Γ = c_Γ = c_E = c_□ = min(c_E, 1/48)`, whose
+local domains are contained in those of the families. -/
+theorem Supplies.admissible_frame [NeZero N] {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+    {D : DomainSeq S e he R} {hG : G.LieInput} (hK : K.Supplies hG S.L) {w m n : ℕ} {hw : w ≤ e}
+    {κ : ℝ} {E : ParameterFamilies (D.reblock w hw).toSeqDom hG m n κ} {βd t α γ₀ : ℝ}
+    (hE : K.AdmitsArguments D E βd t α γ₀) (hen : e + n ≤ S.mT + S.k) {Z W : Finset (Site S.size)}
+    (hZ : (S.grid (e + n) hen).IsUnion Z) (hZW : (S.grid (e + n) hen).enlargeSites 1 Z ⊆ W)
+    {q : PairOn N W} {U : SupportField G W} {A' : Form1 N S.size} {F : SecondEntryForms N S.size}
+    (h : D.IsRegularArgument hG n βd t α γ₀ Z q U A' F) :
+    WalkFamilies.Admissible E.hD E.RW
+      (QXT (hM := E.hM) (hR := E.hR) G E.ccube E.cE E.RX E.γ E.β)
+      {x | x.cast D.size_eq_N0.symm ∈ Z} ((q.frame (S.spacing 0) F Z).toQuad (D.reblock w hw)) :=
+  have hc := min_le_left E.cE (1 / 48)
+  admissible_mono_dom (hc.trans hE.cE_le) hc (RetainedUnit.admissible_QXT_of_QGamXT G le_rfl le_rfl
+    (hK D D hE.isWalkFor.Ω_succ (fun _ ↦ subset_rfl) hE.isWalkFor rfl E.hM E.hR E.hD
+      (lt_min hE.cE_pos (by norm_num)) le_rfl le_rfl le_rfl (min_le_right _ _) hE.γ_pos hE.β_pos
+        hE.β_le hE.βd_lt_one hE.t_nonneg hE.γ₀_nonneg hE.isSmall hen hZ hZW h).1)
+
+variable {K} in
 /-- **The conditions of `prop:parameter-field` at a regular argument** (Core
 `prop:membership-operation`, the first field; `lem:argument-admissible`(ii)): for a sequence with a
 block size `L^e ≤ M` and families `E` on it, the frame `(𝐔, K, ψ, p'')` of a small argument on `W`,
@@ -584,18 +606,10 @@ theorem Supplies.isCubeFieldDefined [NeZero N] [CompactSpace G.carrier] [Connect
   p_mem := h.frame_p_mem _
   skew := h.forms.restrictCells_K_antisymm
   adm := by
-    have hen : e + n ≤ C.mT + C.k := CubeSystem.le_of_le_k hn heM
-    have hdvd : (C.grid (e + n) hen).side ∣ (C.pi n hn).side :=
+    have hdvd : (C.grid (e + n) (CubeSystem.le_of_le_k hn heM)).side ∣ (C.pi n hn).side :=
       pow_dvd_pow C.L (Nat.add_le_add_right heM n)
-    -- the lemma for one sequence and `c'_Γ = c_Γ = c_E = c_□ = min(c_E, 1/48)`, whose local domains
-    -- are contained in ours
-    have hc := min_le_left E.cE (1 / 48)
-    refine GridMaps.admissible_mono (admissible_mono_dom (hc.trans hE.cE_le) hc
-      (RetainedUnit.admissible_QXT_of_QGamXT G le_rfl le_rfl
-        (hK D D hE.isWalkFor.Ω_succ (fun _ ↦ subset_rfl) hE.isWalkFor rfl E.hM E.hR E.hD
-          (lt_min hE.cE_pos (by norm_num)) le_rfl le_rfl le_rfl (min_le_right _ _) hE.γ_pos
-            hE.β_pos hE.β_le hE.βd_lt_one hE.t_nonneg hE.γ₀_nonneg hE.isSmall hen
-              ((CubeGrid.isUnion_unionSites B).of_dvd hdvd) ?_ h).1)) ?_
+    refine GridMaps.admissible_mono (hK.admissible_frame hE _
+      ((CubeGrid.isUnion_unionSites B).of_dvd hdvd) ?_ h) ?_
     · refine (CubeGrid.enlargeSites_subset_of_dvd hdvd le_rfl _).trans ?_
       rwa [CubeGrid.enlargeSites_unionSites]
     · intro x hx

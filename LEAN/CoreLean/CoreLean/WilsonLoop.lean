@@ -1915,6 +1915,7 @@ public import CoreLean.WilsonLoop.Core.RegularDataClosed
 public import CoreLean.WilsonLoop.Core.RegularDataFrontier
 public import CoreLean.WilsonLoop.Core.RegularDataLayers
 public import CoreLean.WilsonLoop.Core.RegularDataPerturbation
+public import CoreLean.WilsonLoop.Core.RegularFieldFrame
 public import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
 public import CoreLean.WilsonLoop.Core.RegularFields
 public import CoreLean.WilsonLoop.Core.RegularFieldsAntitone

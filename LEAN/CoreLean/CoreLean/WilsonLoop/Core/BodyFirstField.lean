@@ -364,8 +364,9 @@ numbers `K` of `lem:argument-admissible`, in the order of the constants of the C
 block size `L^w` of the walks above a cutoff there are the numbers `W`; for the size `γ` of the
 second entries in the local domains there is `c > 0`, which depends on `K`, `L`, `W` and `γ` only;
 and at block sizes `M_c` and `M` of `def:block-size`, on a torus with `10 M a_k < ℓ_𝕋`, there are
-families of the chain with these numbers which admit all arguments over the new sequence with
-`t, α, γ₀ ≤ c`, and whose terms read the second entries only.
+families of the chain with these numbers which admit all arguments with `t, α, γ₀ ≤ c`, over the new
+sequence for the first field and over the outer part of the cut sequence for the second, and whose
+terms read the second entries only.
 
 The condition on the torus is a part of the hypotheses of `thm:r-operation`, `20 M a_k < ℓ_𝕋`. -/
 theorem ArgumentNumbers.exists_chainFamilies_admitsArguments [NeZero N] {G : GaugeGroup N}
@@ -381,7 +382,8 @@ theorem ArgumentNumbers.exists_chainFamilies_admitsArguments [NeZero N] {G : Gau
         10 * C.L ^ C.eM < C.L ^ C.mT →
         ∃ E : Label.ChainFamilies h𝒳 hL 𝔟 κ, E.IsSupplied W γ ∧ E.IsPairFunction ∧
           ∀ {βd t α γ₀ : ℝ}, 1 / 2 ≤ βd → βd < 1 → 0 ≤ t → t ≤ c → α ≤ c → 0 ≤ γ₀ → γ₀ ≤ c →
-            K.AdmitsArguments (h𝒳.chainNewSeq hL) E.new βd t α γ₀ := by
+            K.AdmitsArguments (h𝒳.chainNewSeq hL) E.new βd t α γ₀ ∧
+              K.AdmitsArguments outerSeq[h𝒳, hL, 𝔟] E.outer βd t α γ₀ := by
   obtain ⟨w₀, h⟩ := Label.exists_chainFamilies hG hodd hL₀
   refine ⟨max w₀ (K.m₁ + 4), fun w hw ↦ ?_⟩
   obtain ⟨W, rfl, H⟩ := h w ((le_max_left _ _).trans hw)
@@ -390,12 +392,16 @@ theorem ArgumentNumbers.exists_chainFamilies_admitsArguments [NeZero N] {G : Gau
     (lt_min W.cE_pos (by norm_num : (0 : ℝ) < 1 / 48)) hγ
   refine ⟨c, hc, fun {C n ℓ P 𝒳} h𝒳 hL 𝔟 {κ} hCL hκ hMc hM hγκ hT ↦ ?_⟩
   obtain ⟨E, hE, hS⟩ := H h𝒳 hL 𝔟 hCL hκ hMc hM hγ hγ₀ hγκ
-  refine ⟨E, hE, hS, fun hβ hβ₁ ht htc hα hγ₀ hγc ↦ ?_⟩
-  refine K.admitsArguments_of_isSupplied hE.new ?_ hγ hβ hβ₁ ht hγ₀ ?_
-  · rw [hE.eW_eq]
-    exact K.isWalkFor W hCL ((le_max_right _ _).trans hw) hM ℓ.ord_le
-      Label.AreSmallOld.chainNewSeq_Ω_succ hT
-  · rw [hE.eW_eq, show C.toScales.L = L from hCL]
+  refine ⟨E, hE, hS, fun {βd t α γ₀} hβ hβ₁ ht htc hα hγ₀ hγc ↦ ?_⟩
+  have hsm' : K.IsSmall C.toScales.L (200 * L) E.eW (min W.cE (1 / 48)) γ t α γ₀ := by
+    rw [hE.eW_eq, show C.toScales.L = L from hCL]
     exact hsm _ _ _ htc hα hγc
+  have hw' := (le_max_right _ _).trans hw
+  have hTc : 10 * C.L ^ 𝔟.eMc < C.L ^ C.mT :=
+    (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.L_pos 𝔟.eMc_le_eM)).trans_lt hT
+  exact ⟨K.admitsArguments_of_isSupplied hE.new (hE.eW_eq ▸ K.isWalkFor W hCL hw' hM ℓ.ord_le
+      Label.AreSmallOld.chainNewSeq_Ω_succ hT) hγ hβ hβ₁ ht hγ₀ hsm',
+    K.admitsArguments_of_isSupplied hE.outer (hE.eW_eq ▸ K.isWalkFor W hCL hw' hMc ℓ.ord_le
+      (Label.AreSmallOld.chainOuterSeq_Ω_succ 𝔟.M₁_le 𝔟.eMc_add_two_le) hTc) hγ hβ hβ₁ ht hγ₀ hsm'⟩
 
 end CoreLean.WilsonLoop
