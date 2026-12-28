@@ -245,11 +245,11 @@ minimiser, `c₀` of `def:label-data`, enters only the local part. Each `IsWilso
 records regularity with `2a_⋆` and discrepancy at most `b` on the common layer bonds in
 the shell on the grid `𝗋_n`. Only the five pairs used by the proof are needed.
 
-The plaquettes of `c₁` have the bound `t` everywhere on the body outside `W_h`, as in the Core.
-The Wilson tail uses it in `X^{∼1}` only, and the terms of the cubes of `def:left-behind`(K4)
-outside `X^{∼1}` use it there (`ω'_T` of `prop:lumped-real`). For `c_X^{(0)}` less is asked than in
-the Core: the bound is needed only where the weight `χ_X - χ_in` of the coupling error does not
-vanish, near the complement of `X`. -/
+Outside `W_h` the plaquettes of `c₁` have the bound `t` everywhere on the body, and those of
+`c_X^{(0)}` everywhere on `X`, as in the Core. The Wilson tail uses the first in `X^{∼1}` only, and
+the terms of the cubes of `def:left-behind`(K4) outside `X^{∼1}` use it there (`ω'_T` of
+`prop:lumped-real`); it uses the second near the complement of `X` only, where the weight
+`χ_X - χ_in` of the coupling error does not vanish. -/
 structure AreSmallOld.IsWilsonTailAt (aStar b t : ℝ)
     (F c₁ c₃ c₀ U₀ Uₙ : GField G C.size) (V₁ V₀ : Data G C.toScales)
     (V : GField G (C.cellNum n)) (body full box free : Config N C.size) : Prop
@@ -281,10 +281,8 @@ structure AreSmallOld.IsWilsonTailAt (aStar b t : ℝ)
   /-- Plaquettes of `c₁` on the body outside the old region, in the layer of the base point. -/
   body_plaq : ∀ p ∈ plaquettesIn Y₁, p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
     (plaqDev c₁ p : ℝ) ≤ t * (C.spacing 0 / C.spacing ((B).toDomSeq.sc p.1)) ^ 2
-  /-- Plaquettes of `c_X^{(0)}` outside the old region, in its own layer units, where the
-  weight `χ_X - χ_in` does not vanish. -/
+  /-- Plaquettes of `c_X^{(0)}` on `X` outside the old region, in its own layer units. -/
   label_plaq : ∀ p ∈ plaquettesIn W, p.1 ∉ ℓ.oldNbhd X (P.oldOrder n) 0 →
-    ℓ.wilsonCollarWeight X p ≠ 0 →
     (plaqDev c₀ p : ℝ) ≤ t * (C.spacing 0 / C.spacing ((D).toDomSeq.sc p.1)) ^ 2
 
 /-- **The trivial field** (Core, `lem:wilson-tail`). For any positive regularity
@@ -362,7 +360,7 @@ theorem norm_couplingError_le (hsep : ℓ.Separated) {φ : ℕ → Site C.size �
   · intro p hp hx hw
     have hc := (hX.mem_sdiff_of_indicator_sub_wilsonInnerWeight_ne_zero (p := p) id hp hw).1
     rw [wilsonLayer, ite_eq_left (mem_sdiff.1 hx).1]
-    exact h.label_plaq p (mem_plaquettesIn.2 ⟨hp, hc⟩) (mem_sdiff.1 hx).2 hw
+    exact h.label_plaq p (mem_plaquettesIn.2 ⟨hp, hc⟩) (mem_sdiff.1 hx).2
 
 end AreSmallOld.IsWilsonTailAt
 

@@ -58,8 +58,9 @@ pair, the fields `f` of the term, the forms `H₁`, `H₂`, `H₃` of the links 
 `𝒵` of the body.  There are gauge fields `c₁`, `c₃`, `c₀`, `U₀`, `Uₙ` and data `V₁`, `V₀`, `V` with
 values in `G`, such that
 
-* they are minimisers for regular data which agree near the boundary of `X`, and their plaquettes
-  there are at most `t` in the units of the layers (`IsWilsonTailAt`);
+* they are minimisers for regular data which agree near the boundary of `X`, and outside `W_h` the
+  plaquettes of `c₁` on the whole body `𝖻_X`, and those of `c^{(0)}_X` on `X`, are at most `t` in
+  the units of the layers (`IsWilsonTailAt`);
 * on the bonds which the actions read, they are the configurations `c₁[P₀; f; 1]`, `c₃^full[P₀]`,
   `U^r_0[F]` and `U_{n,X}(M^n(F))` of `def:wilson-part` (`IsWilsonTailAt`), and `c^{(0)}_X[F]` of
   `def:label-data`. -/

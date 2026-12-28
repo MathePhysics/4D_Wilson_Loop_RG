@@ -196,7 +196,7 @@ theorem AreSmallOld.WilsonTailRegular.isWilsonTailAt [NeZero N] {K : MinimiserCo
     collarData := hA.collar (h𝒳 X hX) h.label h.box
     body_plaq := fun p hp _ ↦
       key H₁ h.body hM.body_min p (by rwa [inter_eq_left.2 hY₁])
-    label_plaq := fun p hp _ _ ↦ key H₀ h.label hM.label_min p hp }
+    label_plaq := fun p hp _ ↦ key H₀ h.label hM.label_min p hp }
 
 /-- **The data of the Wilson tail are regular with the constant `2a_⋆`** (Core, the proof of
 `lem:component-hypotheses`(ii)): let `thm:minimiser` hold at the numbers of `𝔟`, let `X ∈ 𝒳`, let
