@@ -84,8 +84,9 @@ def ZeroCouplingSetting.WLConstruction.HasRegularValues {G : GaugeGroup N} [NeZe
 first family, `sec:regular-values`; [WL] `thm:densities`(iii), `eq:balaban-theorem-two`).  For a
 simple group there is a threshold of the constants such that for all constants with the conditions
 of [WL] beyond it and all numbers of the spaces of pairs, with good constants of the derived
-configurations (upstream's `DerivedConstants.Good`), there is a function `E₁` of the exponent `β'`
-such that for all small `γ` the densities of the histories of every construction with these
+configurations (upstream's `DerivedConstants.Good`) and `β_d ≤ β_b` for the exponent `β_b` of
+`thm:background-field` (the Core has `β_b = ½(1 + β_d)`), there is a function `E₁` of the exponent
+`β'` such that for all small `γ` the densities of the histories of every construction with these
 constants have the bound `ZeroCouplingSetting.WLConstruction.HasRegularValues`.  The numbers
 `E₁(β')` depend on the constants and on `β'` only, not on `γ`, the torus, the tube, the history,
 the order or the term.  Not proved.
@@ -107,8 +108,8 @@ theorem exists_eventually_hasRegularValues (G : GaugeGroup N) [CompactSpace G.ca
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ) [NeZero L] :
     haveI := hsimple.neZero
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
-      ∀ P₀ : DerivedConstants G.lieInput_of_compactSpace L, P₀.Good → ∀ (βd Br : ℝ) (mc : ℕ),
-        ∃ E₁ : ℝ → ℝ, P.ForallWLConstructionsBelow T C eMc O Hc
+      ∀ P₀ : DerivedConstants G.lieInput_of_compactSpace L, P₀.Good →
+        ∀ (βd Br : ℝ) (mc : ℕ), βd ≤ P₀.βb → ∃ E₁ : ℝ → ℝ, P.ForallWLConstructionsBelow T C eMc O Hc
           (fun w ↦ ∀ S, (w.runFamily.runData S).c.IsConstructionConstants K S.ref)
           (·.HasRegularValues K P₀ βd Br mc E₁) := by
   sorry
