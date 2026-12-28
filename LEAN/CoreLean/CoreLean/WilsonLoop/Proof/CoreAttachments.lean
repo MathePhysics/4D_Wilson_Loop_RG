@@ -964,6 +964,11 @@ theorem coreAttachments : True := by
   have _ := @Scales.rotationTwist_eq_zero
   have _ := @Scales.expU_rotationTwist_mem
   have _ := @Scales.analyticAt_expU_rotationTwist.{0}
+  -- the transform of a pair by a rotation is a twisted pair (prop:lumped-rotations(ii))
+  have _ := @IsLayerPairRep.exists_isRotationSetting
+  have _ := @IsRotationSetting.isConstructionPair
+  have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs
+  have _ := @IsRotationSetting.isReal_gauge
   trivial
 
 end CoreLean.WilsonLoop
