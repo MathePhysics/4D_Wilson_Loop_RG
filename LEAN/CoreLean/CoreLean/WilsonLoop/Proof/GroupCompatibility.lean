@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.PolymerIncompatibility
 public import CoreLean.WilsonLoop.Proof.TermConstituents
 
 /-!
@@ -42,9 +43,9 @@ admissible together (`TermConstituent.groupsCompatible_iff`).
 * `TermConstituent.groupsCompatible_iff`: [WL]'s compatibility of two disjoint groups with valid
   carriers is the condition between two members of a family of compatible merge classes: not
   merged, and admissible across.
-* `TermConstituent.isCompatibleMergeFamily_iff`: the families of compatible merge classes of the
-  constituents are the families of merge-connected, admissible groups which are pairwise disjoint
-  and compatible in [WL]'s sense.
+* `TermConstituent.isCompatibleMergeFamily_iff_groupsCompatible`: the families of compatible
+  merge classes of the constituents are the families of merge-connected, admissible groups which
+  are pairwise disjoint and compatible in [WL]'s sense.
 
 ## Implementation notes
 
@@ -68,50 +69,6 @@ admissible together (`TermConstituent.groupsCompatible_iff`).
 open Finset
 
 namespace CoreLean
-
-/-! ### Incompatible unions of cubes -/
-
-namespace PolymerGrid
-
-variable {N : ℕ} {X X' Y Y' : Finset (Cube N)}
-
-/-- **Incompatibility grows with the sets.** -/
-theorem NotSim.mono (h : NotSim X X') (hX : X ⊆ Y) (hX' : X' ⊆ Y') : NotSim Y Y' :=
-  let ⟨c, hc, c', hc', h⟩ := h
-  ⟨c, hX hc, c', hX' hc', h⟩
-
-/-- **Incompatibility is symmetric.** -/
-theorem notSim_comm : NotSim X X' ↔ NotSim X' X := by
-  have h {X X' : Finset (Cube N)} : NotSim X X' → NotSim X' X := fun ⟨c, hc, c', hc', h⟩ ↦
-    ⟨c', hc', c, hc, h.elim (fun e ↦ .inl e.symm) fun h ↦ .inr h.symm⟩
-  exact ⟨h, h⟩
-
-/-- **A union is incompatible with a set iff one of its parts is.** -/
-theorem notSim_union_left : NotSim (X ∪ Y) X' ↔ NotSim X X' ∨ NotSim Y X' := by
-  simp only [NotSim, mem_union, or_and_right, exists_or]
-
-/-- **A set is incompatible with a union iff it is incompatible with one of its parts.** -/
-theorem notSim_union_right : NotSim X (Y ∪ Y') ↔ NotSim X Y ∨ NotSim X Y' := by
-  rw [notSim_comm, notSim_union_left, notSim_comm, notSim_comm (X := Y')]
-
-/-- **A union of a family is incompatible with a set iff one of its members is.** -/
-theorem notSim_sup_left {ι : Type*} {s : Finset ι} {f : ι → Finset (Cube N)} :
-    NotSim (s.sup f) X' ↔ ∃ i ∈ s, NotSim (f i) X' := by
-  simp only [NotSim, mem_sup]
-  constructor
-  · rintro ⟨c, ⟨i, hi, hc⟩, h⟩
-    exact ⟨i, hi, c, hc, h⟩
-  · rintro ⟨i, hi, c, hc, h⟩
-    exact ⟨c, ⟨i, hi, hc⟩, h⟩
-
-/-- **A set is incompatible with the union of a family iff it is incompatible with one of its
-members.** -/
-theorem notSim_sup_right {ι : Type*} {s : Finset ι} {f : ι → Finset (Cube N)} :
-    NotSim X (s.sup f) ↔ ∃ i ∈ s, NotSim X (f i) := by
-  rw [notSim_comm, notSim_sup_left]
-  simp only [notSim_comm (X' := X)]
-
-end PolymerGrid
 
 namespace WilsonLoop
 
@@ -174,7 +131,12 @@ variable (Inc R : TermGroup C γ hk → TermGroup C γ hk → Prop)
 are related by `R` and two occurrence vertices have distinct clusters (`OccurrenceAdmissible`); two
 marked polymers are compatible ("the marked polymers of `𝔐` are pairwise compatible") and carry no
 common link and no common vacuum occurrence (a link or a vacuum occurrence of a term has one
-carrier); a member or an occurrence vertex and a marked polymer are admissible together. -/
+carrier); a member or an occurrence vertex and a marked polymer are admissible together.
+
+Two marked constituents with empty polymers are admissible together (`NotSim` fails for an empty
+set); a marked polymer of a term is nonempty (`prop:marked-polymers`: `𝔊(M) ≠ ∅`, and `M` contains
+the sets `D_G` of its groups), a condition of validity of a single constituent, which belongs with
+the conditions of validity of a term local to its groups (`CarriersValid`). -/
 def Admissible : TermConstituent γ hk hk' → TermConstituent γ hk hk' → Prop
   | .inl a, .inl b => OccurrenceAdmissible R a b
   | .inr M, .inr M' =>
@@ -206,7 +168,16 @@ def Separated : TermConstituent γ hk hk' → TermConstituent γ hk hk' → Prop
 
 /-- **[WL]'s compatibility of two groups of the step `k + 1`** ([WL] `def:groups-of-step`): their
 arc sets (`ArcMergeData.arcSet` for `mergeData`) are disjoint, and the clauses of `Separated` hold
-between every constituent of the one and every constituent of the other, in both orders. -/
+between every constituent of the one and every constituent of the other, in both orders.
+
+One clause is not among [WL]'s: no component of a marked polymer of the one touches a member of
+the other (`MarkedConstituent.TouchesSites`).  [WL] derives it from the compatibility of the
+domains; with the reading of touching through the neighbourhood of radius `1` of the dependence
+set (ledger row 1234) the derivation fails, so the clause is stated (see the implementation notes
+of the module).  The compatibility is stronger than [WL]'s by exactly that enlargement, and the
+clause is to be absorbed where the groups of the step `k + 1` meet the hard core of the dressed
+loop of that step, or dropped if row 1234 is settled with touching implying incompatible
+domains. -/
 def GroupsCompatible (A B : Set (TermConstituent γ hk hk')) : Prop :=
   Disjoint ((mergeData (hk' := hk') Inc).arcSet A) ((mergeData Inc).arcSet B) ∧
     ∀ a ∈ A, ∀ b ∈ B, Separated Inc R a b ∧ Separated Inc R b a
@@ -221,7 +192,9 @@ variable (Inc) in
 /-- **The carriers of a group are valid** ([WL] `sec:groups-of-step`): every occurrence vertex of
 `A` has a group incompatible (for `Inc`) with a member of `A`, and every marked polymer of `A`
 carries its links and vacuum occurrences validly.  These conditions of validity of a term are local
-to its groups, as the ties (ii) and (v) keep the carriers with what they carry. -/
+to its groups, as the ties (ii) and (v) keep the carriers with what they carry.  The nonemptiness
+of the marked polymers of the group (see `Admissible`) is a further condition of the same kind,
+which the families of groups do not need and which is therefore not a field here. -/
 structure CarriersValid (A : Set (TermConstituent γ hk hk')) : Prop where
   /-- An occurrence vertex is incompatible with a member of the group. -/
   exists_incompatible : ∀ v, .inl (.inr v) ∈ A → ∃ q ∈ v.1, ∃ W, .inl (.inl W) ∈ A ∧ Inc q W
@@ -319,7 +292,8 @@ theorem groupsCompatible_iff (hAB : Disjoint A B) (hA : CarriersValid Inc A)
 with valid carriers, the families of compatible merge classes of the constituents (for the rule
 `mergeData` and the admissibility in one term) are the families of merge-connected groups of
 admissible constituents which are pairwise disjoint and compatible in [WL]'s sense. -/
-theorem isCompatibleMergeFamily_iff {𝔉 : Finset (Finset (TermConstituent γ hk hk'))}
+theorem isCompatibleMergeFamily_iff_groupsCompatible
+    {𝔉 : Finset (Finset (TermConstituent γ hk hk'))}
     (h𝔉 : ∀ A ∈ 𝔉, CarriersValid Inc (A : Set (TermConstituent γ hk hk'))) :
     Finset.IsCompatibleMergeFamily (mergeData (hk' := hk') Inc).merging (Admissible R) 𝔉 ↔
       (∀ A ∈ 𝔉, A.IsMergeConnected (mergeData (hk' := hk') Inc).merging ∧

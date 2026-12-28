@@ -402,7 +402,7 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] (C : PreCoup
   -- constituents (`eq:link-expansion`, `eq:vacuum-occurrences`, the weights of the carriers), and
   -- the factorisation of the word over the groups.
   have _ := @TermConstituent.groupsCompatible_iff.{0}
-  have _ := @TermConstituent.isCompatibleMergeFamily_iff.{0}
+  have _ := @TermConstituent.isCompatibleMergeFamily_iff_groupsCompatible.{0}
   -- The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss
   -- for the reference gas of the step `n + 1` (as `IsDressed.kp_referenceGas` gives it at the step
   -- `n` on the terms without large-field regions) makes `Σ_Γ |φ_{n+1}(Γ)|` finite.
