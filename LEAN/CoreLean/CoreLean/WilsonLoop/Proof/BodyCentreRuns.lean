@@ -10,8 +10,9 @@ public import CoreLean.WilsonLoop.Proof.WilsonTailRuns
 The hypotheses of `prop:first-configuration` and `prop:second-configuration` (Core,
 `Continuum Limit Drafts/BALABAN_CORE.tex`) on the reference field and the centres hold at the new
 background of the terms on which an operation of a run acts, with the value of the Wilson part of
-`lem:wilson-part` at the same centres.  What is assumed is `lem:local-reference`(i), through its
-numbers.
+`lem:wilson-part` at the same centres.  `lem:local-reference`(i) enters through its numbers: at
+given numbers of the run it is a hypothesis, and at the settings of the construction it is
+`MinimiserConstants.exists_isLocalReferenceConstants`.
 
 ## Main definitions
 
@@ -21,13 +22,17 @@ numbers.
   `prop:chain-real`, at the fields of a term.
 * `ParameterConstants.TubeSetting.HasBodyCentreTerms`: they hold at the terms of a run, where the
   Wilson part has its value.
+* `PreCouplingConstants.ExistsChoice`: there are constants chosen before `γ` with the prescriptions
+  of [WL] `app:constants` and a given property.
+* `MinimiserConstants.BoxConstants.HasBodyCentreRuns`: there are the runs with the hypotheses of
+  `lem:wilson-tail` (`MinimiserConstants.BoxConstants.HasWilsonTailRuns`), and these centres at
+  their terms.
 
 ## Main statements
 
 * `ParameterConstants.TubeSetting.exists_hasBodyCentreTerms`: at given numbers of the run.
 * `ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns`: at the settings of the construction,
-  for the runs with the hypotheses of `lem:wilson-tail`
-  (`MinimiserConstants.BoxConstants.HasWilsonTailRuns`), where `a_⋆` is chosen after `M`.
+  where `a_⋆` is chosen after `M`.
 
 ## Implementation notes
 
@@ -323,19 +328,84 @@ end ParameterConstants.TubeSetting
 
 /-! ### The choice of the constants -/
 
-/-- **All the choices of the constants for the centres of a component can be made together** (Core,
-`sec:constants`, `prop:first-configuration`, `prop:second-configuration`, `lem:box-gauge`; [WL]
-`app:constants`): the choices of `ZeroCouplingSetting.eventually_exists_hasWilsonTailRuns`, where
-the bound `a_∘` of `a_⋆` is chosen after the block size `M = L^e` of the setting and the numbers
-`c_R`, `C_R` of `lem:local-reference`(i).  For a simple group there is a function `B_Λ(r_G, β)`
-such that for every function `aᵥ > 0` of the log radius, at the settings `P` of the construction,
+variable (G) in
+/-- **There are constants chosen before `γ` with the prescriptions of [WL] `app:constants` and a
+property `p`** (Core, `sec:constants`): for the exponents `M = L^e` and `M₂ = L^{eM₂}` of the block
+sizes and the numbers `M_c = L^{eMc}` and `Q` of a step, for every `C_W ≥ 0`, every bound `ρ₀ > 0`
+of `A₁/A₀`, all lower bounds of `A₀`, `A₁` and `C^α_0` and every ratio `λ ≥ 1` of `C^α_1` and
+`C^α_0`.  These are the prescriptions of `ZeroCouplingSetting.eventually_exists_fitsStepConstants`,
+which says that they can be met. -/
+def PreCouplingConstants.ExistsChoice {L : ℕ} (e eM₂ eMc : ℕ) (Q : StepConstants)
+    (p : PreCouplingConstants L → Prop) : Prop :=
+  ∀ CW : ℝ, 0 ≤ CW → ∀ ρ₀ : ℝ, 0 < ρ₀ → ∀ a₀ a₁ aα lam : ℝ, 1 ≤ lam →
+    ∃ C : PreCouplingConstants L, C.toConstructionExponents = .wl ∧
+      C.toConstructionExponents.IsStageZero ∧
+      C.A = 2 * G.oneLoopCoefficient * Real.log L ∧ C.δ = C.A / 5 ∧ C.m = e ∧ C.eM₂ = eM₂ ∧
+      C.κs = wlCascadeBeta / 30 ∧ C.CW = CW ∧ a₀ ≤ C.A₀ ∧ a₁ ≤ C.A₁ ∧ C.A₁ ≤ ρ₀ * C.A₀ ∧
+      aα ≤ C.Cα₀ ∧ C.Cα₁ = lam * C.Cα₀ ∧ C.FitsStepConstants eMc Q ∧ p C
+
+omit [NeZero N] in
+/-- A property of the constants chosen before `γ` which follows from another one for the constants
+which have the block size `M = L^e` and fit the numbers of a step. -/
+theorem PreCouplingConstants.ExistsChoice.mono {L e eM₂ eMc : ℕ} {Q : StepConstants}
+    {p q : PreCouplingConstants L → Prop} (h : ExistsChoice G e eM₂ eMc Q p)
+    (hpq : ∀ C, C.m = e → C.FitsStepConstants eMc Q → p C → q C) :
+    ExistsChoice G e eM₂ eMc Q q := by
+  intro CW hCW ρ₀ hρ₀ a₀ a₁ aα lam hlam
+  obtain ⟨C, hwl, h₀, hCA, hCδ, hm, h₂, hκ, hCW', hA₀, hA₁, hρ, hα₀, hα₁, hfit, hp⟩ :=
+    h CW hCW ρ₀ hρ₀ a₀ a₁ aα lam hlam
+  exact ⟨C, hwl, h₀, hCA, hCδ, hm, h₂, hκ, hCW', hA₀, hA₁, hρ, hα₀, hα₁, hfit, hpq C hm hfit hp⟩
+
+/-- **The runs with the centres of a component** (Core, `sec:constants`,
+`prop:first-configuration`, `prop:second-configuration`, `lem:box-gauge`; [WL] `app:constants`), for
+the exponents `e` and `eM₂` of the block sizes `M` and `M₂`, numbers `Q` of a step, numbers of the
+box and of the chain, and the constants `C_R`, `B_Λ` and `aᵥ` of the reference field: there is
+`a_∘ > 0`, and then constants `C` chosen before `γ` (`PreCouplingConstants.ExistsChoice`), such that
 for `0 < a_⋆ ≤ a_∘` and all small `γ`
 
 * there are run data of the construction with the hypotheses of `lem:wilson-tail` at their terms
   (`MinimiserConstants.BoxConstants.HasWilsonTailRuns`);
 * at the terms of all run data with these numbers, and so of the former, the hypotheses of the first
   two configurations on the reference field hold (`TubeSetting.HasBodyCentreTerms`), on the tori
-  which admit the step `k`, with the bound `aᵥ` of the numbers of the centres.
+  which admit the step `k`, with the bound `aᵥ` of the numbers of the centres. -/
+def MinimiserConstants.BoxConstants.HasBodyCentreRuns {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L}
+    {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} (b : K.BoxConstants hr hG eMc) (e eM₂ : ℕ)
+    (Q : StepConstants) (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers)
+    (c₀ A c a C₂₄ C₀ C₁ CR : ℝ) (BΛ : ℝ → ℝ) (aᵥ : ℝ) : Prop :=
+  ∃ aCirc > 0, PreCouplingConstants.ExistsChoice (L := L) G e eM₂ eMc Q fun C ↦
+    ∀ aStar : ℝ, 0 < aStar → aStar ≤ aCirc →
+      b.HasWilsonTailRuns C Q.O Kd Kc c₀ A c a C₂₄ C₀ C₁ aStar ∧
+      C.EventuallyForallTubeSettings fun _ S ↦ ∀ (𝔇 : RunData S.cubeSystem G) {M₀ : ℝ}
+        {B₃ Cϑ Cp Cα : ℝ}, 𝔇.HasPreCouplingNumbers K eMc Q.O →
+        𝔇.c.HasOperationNumbers M₀ aStar → S.HasChainNumbers 𝔇 Kd Kc c₀ A c a C₁ →
+        S.HasThirdLinkBounds 𝔇 Kd B₃ Cϑ Cp Cα C₀ (fun n ↦ C₁ * (𝔇.op n).aStar) →
+        S.HasChainRegularTerms 𝔇 Kd B₃ Cϑ Cp Cα C₀ →
+          S.HasBodyCentreTerms 𝔇 Kd Kc B₃ Cϑ Cp Cα C₀ (fun n ↦ C₁ * (𝔇.op n).aStar) CR BΛ aᵥ c
+
+/-- **The numbers of `lem:local-reference`(i) exist at the settings of the construction** (Core,
+`sec:constants`): at the settings `P`, for every block size `M_c` with the first condition of
+`eq:layer-condition`, which the numbers of a step satisfy. -/
+theorem ZeroCouplingSetting.eventually_exists_isLocalReferenceConstants (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (L : ℕ) :
+    ∀ᶠ P in wlRegime G L, ∀ eMc : ℕ, L * (P.K.R₂ + 1) * P.K.M₁ ≤ L ^ eMc →
+      ∃ cR CR : ℝ, P.K.IsLocalReferenceConstants G.lieInput_of_compactSpace eMc cR CR :=
+  eventually_of_orbitRegime (Q := fun _ _ K ↦ ∀ eMc : ℕ, L * (K.R₂ + 1) * K.M₁ ≤ L ^ eMc →
+    ∃ cR CR : ℝ, K.IsLocalReferenceConstants G.lieInput_of_compactSpace eMc cR CR) fun _ hr ↦
+    (MinimiserConstants.exists_isLocalReferenceConstants hr G.lieInput_of_compactSpace).mono
+      fun _ ⟨_, _, _, _, _, _, h⟩ eMc heMc ↦ ⟨_, _, h eMc heMc⟩
+
+/-- **All the choices of the constants for the centres of a component can be made together** (Core,
+`sec:constants`, `prop:first-configuration`, `prop:second-configuration`, `lem:box-gauge`; [WL]
+`app:constants`): the choices of `ZeroCouplingSetting.eventually_exists_hasWilsonTailRuns`, where
+the bound `a_∘` of `a_⋆` is chosen after the block size `M = L^e` of the setting and the numbers
+`c_R`, `C_R` of `lem:local-reference`(i).  For a simple group there is a function `B_Λ(r_G, β)`
+such that for every function `aᵥ > 0` of the log radius, at the settings `P` of the construction,
+there are the runs with the centres of a component
+(`MinimiserConstants.BoxConstants.HasBodyCentreRuns`)
+
+* for some `C_R ≥ 0`, by `lem:local-reference`(i)
+  (`MinimiserConstants.exists_isLocalReferenceConstants`);
+* for the number `C_R` of any numbers with which `lem:local-reference`(i) holds.
 
 So the conditions `M ≥ L^{m₀}`, `R_n ≥ L` and `M B₃ε₁ ≤ c_Λ` of `lem:box-gauge` are met by the
 choice of the constants.  The constant `c₀` of the chain and the rate of `lem:old-tests` are below
@@ -353,22 +423,10 @@ theorem ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns (G : GaugeGroup 
       c₀ ≤ cMax P.r ∧ f₀ ⟨P.r, P.K⟩ ≤ eMc ∧ Q.O.δ₂ ≤ δ₀ ⟨P.r, P.K⟩ ∧
       P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q ∧ 0 < c ∧
       15 * N ≤ Kd.Cd' ∧ 1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧
+      (∃ CR : ℝ, 0 ≤ CR ∧
+        b.HasBodyCentreRuns P.e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CR (BΛ P.r) (aᵥ P.r)) ∧
       ∀ {cR CR : ℝ}, P.K.IsLocalReferenceConstants G.lieInput_of_compactSpace eMc cR CR →
-      ∃ aCirc > 0, ∀ CW : ℝ, 0 ≤ CW → ∀ ρ₀ : ℝ, 0 < ρ₀ → ∀ a₀ a₁ aα lam : ℝ, 1 ≤ lam →
-        ∃ C : PreCouplingConstants L, C.toConstructionExponents = .wl ∧
-          C.toConstructionExponents.IsStageZero ∧
-          C.A = 2 * G.oneLoopCoefficient * Real.log L ∧ C.δ = C.A / 5 ∧ C.m = P.e ∧ C.eM₂ = eM₂ ∧
-          C.κs = wlCascadeBeta / 30 ∧ C.CW = CW ∧ a₀ ≤ C.A₀ ∧ a₁ ≤ C.A₁ ∧ C.A₁ ≤ ρ₀ * C.A₀ ∧
-          aα ≤ C.Cα₀ ∧ C.Cα₁ = lam * C.Cα₀ ∧ C.FitsStepConstants eMc Q ∧
-          ∀ aStar : ℝ, 0 < aStar → aStar ≤ aCirc →
-            b.HasWilsonTailRuns C Q.O Kd Kc c₀ A c a C₂₄ C₀ C₁ aStar ∧
-            C.EventuallyForallTubeSettings fun _ S ↦ ∀ (𝔇 : RunData S.cubeSystem G) {M₀ : ℝ}
-              {B₃ Cϑ Cp Cα : ℝ}, 𝔇.HasPreCouplingNumbers P.K eMc Q.O →
-              𝔇.c.HasOperationNumbers M₀ aStar → S.HasChainNumbers 𝔇 Kd Kc c₀ A c a C₁ →
-              S.HasThirdLinkBounds 𝔇 Kd B₃ Cϑ Cp Cα C₀ (fun n ↦ C₁ * (𝔇.op n).aStar) →
-              S.HasChainRegularTerms 𝔇 Kd B₃ Cϑ Cp Cα C₀ →
-                S.HasBodyCentreTerms 𝔇 Kd Kc B₃ Cϑ Cp Cα C₀ (fun n ↦ C₁ * (𝔇.op n).aStar) CR
-                  (BΛ P.r) (aᵥ P.r) c := by
+        b.HasBodyCentreRuns P.e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CR (BΛ P.r) (aᵥ P.r) := by
   by_cases hL : 5 ≤ L
   swap
   · exact ⟨0, fun _ _ _ ↦ le_rfl, fun _ _ _ _ _ _ ↦ .of_forall fun P ↦
@@ -380,26 +438,28 @@ theorem ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns (G : GaugeGroup 
       (c₀ := fun r ↦ min (c₀ r) (cMax r)) (fun r hr ↦ lt_min (hc₀ r hr) (hcMax r hr))
       (A₀ := fun r Kd ↦ (1 + Kd.B₆) * A r) (fun r hr Kd ↦
         mul_pos (by linarith [Kd.B₆_nonneg]) (one_pos.trans_le (hA r hr))) f₀ hδ₀,
-    eventually_hasBodyCentreNumbers (G := G) (L := L) m₀ hcΛ haᵥ]
+    eventually_hasBodyCentreNumbers (G := G) (L := L) m₀ hcΛ haᵥ,
+    eventually_exists_isLocalReferenceConstants G L]
     with P ⟨eMc, eM₂, Q, b, Kd, Kc, c, a, C₂₄, C₀, C₁, hf, hδ, hQ, hc, hCd, hC₂₄, hC₀, hC₁, aCirc,
-      ha, H⟩ Hnum
-  refine ⟨eMc, eM₂, Q, b, Kd, Kc, min (c₀ P.r) (cMax P.r), (1 + Kd.B₆) * A P.r, c, a, C₂₄, C₀, C₁,
-    min_le_right _ _, hf, hδ, hQ, hc, hCd, hC₂₄, hC₀, hC₁, fun {cR CR} hR ↦ ?_⟩
-  -- `a_⋆` is small after `M` and `c_R`
-  obtain ⟨a₂, ha₂, Hnum⟩ := Hnum C₀ hR.pos
-  refine ⟨min aCirc a₂, lt_min ha ha₂, fun CW hCW ρ₀ hρ₀ a₀ a₁ aα lam hlam ↦ ?_⟩
-  obtain ⟨C, hwl, h₀, hCA, hCδ, hm, h₂, hκ, hCW', hA₀, hA₁, hρ, hα₀, hα₁, hfit, H⟩ :=
-    H CW hCW ρ₀ hρ₀ a₀ a₁ aα lam hlam
-  refine ⟨C, hwl, h₀, hCA, hCδ, hm, h₂, hκ, hCW', hA₀, hA₁, hρ, hα₀, hα₁, hfit,
-    fun aStar ha₀ ha' ↦ ⟨H aStar ha₀ (ha'.trans (min_le_left _ _)), ?_⟩⟩
-  filter_upwards [Hnum C hm (eMc := eMc) (O := Q.O) ha₀ (ha'.trans (min_le_right _ _))]
-    with γ Hγ hγ S 𝔇 M₀ B₃ Cϑ Cp Cα hnum hop hch hthird hreg
-  have hS := Hγ hγ S 𝔇 hnum hop
-  refine Hterms P.r P.isLogRadius hnum.r_eq hCd ?_ hC₁ (hch.mono (min_le_left _ _)
-    (mul_nonneg (by linarith [Kd.B₆_nonneg]) (one_pos.trans_le (hA _ P.isLogRadius)).le) le_rfl)
-      hS ?_ hreg hthird
-  · exact hnum.transport (p := fun _ _ K _ _ ↦ 2 * K.B₃ ≤ C₀) (hr := P.isLogRadius) hC₀
-  · exact hnum.transport (p := fun _ _ K eMc _ ↦ K.IsLocalReferenceConstants _ eMc cR CR)
-      (hr := P.isLogRadius) hR
+      ha, H⟩ Hnum Href
+  have H' {cR CR : ℝ} (hR : P.K.IsLocalReferenceConstants G.lieInput_of_compactSpace eMc cR CR) :
+      b.HasBodyCentreRuns P.e eM₂ Q Kd Kc (min (c₀ P.r) (cMax P.r)) ((1 + Kd.B₆) * A P.r) c a C₂₄
+        C₀ C₁ CR (BΛ P.r) (aᵥ P.r) := by
+    -- `a_⋆` is small after `M` and `c_R`
+    obtain ⟨a₂, ha₂, Hnum⟩ := Hnum C₀ hR.pos
+    refine ⟨min aCirc a₂, lt_min ha ha₂, PreCouplingConstants.ExistsChoice.mono H
+      fun C hm _ H aStar ha₀ ha' ↦ ⟨H aStar ha₀ (ha'.trans (min_le_left _ _)), ?_⟩⟩
+    filter_upwards [Hnum C hm (eMc := eMc) (O := Q.O) ha₀ (ha'.trans (min_le_right _ _))]
+      with γ Hγ hγ S 𝔇 M₀ B₃ Cϑ Cp Cα hnum hop hch hthird hreg
+    have hS := Hγ hγ S 𝔇 hnum hop
+    refine Hterms P.r P.isLogRadius hnum.r_eq hCd ?_ hC₁ (hch.mono (min_le_left _ _)
+      (mul_nonneg (by linarith [Kd.B₆_nonneg]) (one_pos.trans_le (hA _ P.isLogRadius)).le) le_rfl)
+        hS ?_ hreg hthird
+    · exact hnum.transport (p := fun _ _ K _ _ ↦ 2 * K.B₃ ≤ C₀) (hr := P.isLogRadius) hC₀
+    · exact hnum.transport (p := fun _ _ K eMc _ ↦ K.IsLocalReferenceConstants _ eMc cR CR)
+        (hr := P.isLogRadius) hR
+  obtain ⟨cR, CR, hR⟩ := Href eMc hQ.L_mul_R₂_add_one_mul_M₁_le
+  exact ⟨eMc, eM₂, Q, b, Kd, Kc, min (c₀ P.r) (cMax P.r), (1 + Kd.B₆) * A P.r, c, a, C₂₄, C₀, C₁,
+    min_le_right _ _, hf, hδ, hQ, hc, hCd, hC₂₄, hC₀, hC₁, ⟨CR, hR.nonneg, H' hR⟩, H'⟩
 
 end CoreLean.WilsonLoop

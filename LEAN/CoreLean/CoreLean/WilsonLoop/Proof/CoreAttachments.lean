@@ -843,6 +843,7 @@ theorem coreAttachments : True := by
   have _ := @MinimiserConstants.IsWilsonTailBound.exists_hasWilsonTailAt_of_mem
   -- its reference field, the new background, is one by lem:local-reference(i)
   -- (lem:reference-field(i)), and its averages are a regular centre on the smaller sequences
+  have _ := @MinimiserConstants.exists_isLocalReferenceConstants
   have _ := @MinimiserConstants.IsLocalReferenceConstants.isReferenceField_axialMinimiser
   have _ := @LocalisedSetting.IsRefinement.siteNbhd_subset_X
   have _ := @Label.RChoice.ChainHyp.isRegularCentre_averages_of_support

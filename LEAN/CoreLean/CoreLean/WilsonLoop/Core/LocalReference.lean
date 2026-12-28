@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.CollarFlow
 public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
+public import CoreLean.WilsonLoop.Core.MinimiserRegime
 public import CoreLean.WilsonLoop.Core.RegularFieldsRestrict
 
 /-!
@@ -12,7 +13,7 @@ Drafts/BALABAN_CORE.tex`, `sec:chain-estimates`) are made near a reference field
 (`IsReferenceField`).  `lem:local-reference`(i) says that a gauge field with small plaquettes and a
 small current is one, and `lem:reference-field`(i) concludes it for the minimal configurations of a
 coarser sequence.  This file states the first as a proposition on its two numbers `c_R` and `C_R`,
-and proves the second from it.
+states that there are such numbers, and proves the second from it.
 
 ## Main definitions
 
@@ -25,6 +26,8 @@ and proves the second from it.
   `Y'` is a refinement of the given sequence on `Y'`.
 * `CoreLean.WilsonLoop.LocalisedSetting.IsRefinement.siteNbhd_subset_X`: the set `N` of
   `lem:local-reference` is `Y°^∼`.
+* `CoreLean.WilsonLoop.MinimiserConstants.exists_isLocalReferenceConstants`:
+  **`lem:local-reference`(i)**, with the numbers of the Core (`sorry`: the maintainers' area).
 * `CoreLean.WilsonLoop.MinimiserConstants.IsLocalReferenceConstants.isReferenceField_restrict`,
   `isReferenceField_axialMinimiser`: **`lem:reference-field`(i)**.
 
@@ -119,7 +122,14 @@ with a number `α ≤ c_R`: `|U(∂p) - 1| ≤ α(a₀/a_j)²` and `‖J(U)(b)�
 the bonds in `Ω_j`.  Then `U` is a reference field with the constant `C_R α`.
 
 In the Core `c_R = c'₅/(22L³M_c)` and `C_R = 9B'₂L³R₁M₁`, with the numbers of
-`prop:landau-variants`. -/
+`prop:landau-variants`.  So `C_R` depends on `L`, `G` and the numbers `K` and not on `M_c`, `c_R`
+depends on `M_c` as well, and neither depends on the torus, the orders `n ≤ k`, the block size `M`,
+the domains or the field.
+
+This proposition is the interface which `lem:local-reference`(i) is to meet: the lemma is in the
+maintainers' area, who own its proof, and `exists_isLocalReferenceConstants` states that there are
+such numbers.  Of the Core's cases it has those with `n ≥ 1` and `M ≥ L²M_c` for the grid `π_n` of
+the side `M a_n`; the Core allows the grid of the side `(M/L)a_n`, with `M/L ≥ L M_c`, as well. -/
 structure IsLocalReferenceConstants [NeZero N] [CompactSpace G.carrier]
     (K : MinimiserConstants G r L) (hG : G.LieInput) (eMc : ℕ) (cR CR : ℝ) : Prop where
   pos : 0 < cR
@@ -130,6 +140,29 @@ structure IsLocalReferenceConstants [NeZero N] [CompactSpace G.carrier]
     𝔖.IsRefinement K.M₁ n (S.grid (eM + n) heM) Y₀ → (∃ heM₁, 𝔖.IsSupport K.eM₁ heM₁ K.R₂) →
     ∀ {α : ℝ}, 0 ≤ α → α ≤ cR → ∀ {U : SupportField G 𝔖.X}, U ∈ regularFields 𝔖.D 𝔖.X hG α →
     IsReferenceField 𝔖 hG (CR * α) U
+
+/-- **`lem:local-reference`(i)** (Core): for a compact connected group and the numbers `K` of
+`thm:minimiser` beyond some thresholds, let `R₁ ≤ R₂`, `c'₅` and `B'₂` be the numbers of
+`prop:landau-variants` for the block size `M₁` of `K`.  Then for every block size `M_c = L^{eMc}`
+with the first condition `L(R₂ + 1)M₁ ≤ M_c` of `eq:layer-condition` a regular gauge field is a
+reference field, with `c_R = c'₅/(22L³M_c)` and `C_R = 9B'₂L³R₁M₁`.
+
+As in the Core, `C_R` does not depend on `M_c`, and the proof of (i) reads no other condition on
+`M_c`.  The Core fixes `M₁` and `R₁` with `L` and `G`; here they belong to `K`, so that the three
+numbers are chosen after `K`.
+
+`sorry`: the maintainers' area, who own the proof; stated here as the interface which the
+configurations of a component use.  The Core's proof: a cube at the scale `a_j` near `Ω_j`, with the
+collar of the width `R₁M₁a_j`, lies in `Ω_{j-1}`, where `eq:local-reference` holds with `L³α` in the
+units of `a_j`.  So `prop:landau-variants` gives the gauges, for the cubes of the units with
+`M' = 3M₁` and for those of the class with `M' ≤ 22M_c`. -/
+theorem exists_isLocalReferenceConstants [NeZero N] [CompactSpace G.carrier]
+    [ConnectedSpace G.carrier] (hr : G.IsLogRadius r) (hG : G.LieInput) :
+    ∀ᶠ K in orbitRegime L hr hG, ∃ (R₁ : ℕ) (c₅ B₂ : ℝ), R₁ ≤ K.R₂ ∧ 0 < c₅ ∧ 0 ≤ B₂ ∧
+      ∀ eMc : ℕ, L * (K.R₂ + 1) * K.M₁ ≤ L ^ eMc →
+        K.IsLocalReferenceConstants hG eMc (c₅ / (22 * (L : ℝ) ^ 3 * (L : ℝ) ^ eMc))
+          (9 * B₂ * (L : ℝ) ^ 3 * R₁ * K.M₁) := by
+  sorry
 
 /-! ### `lem:reference-field`(i) -/
 
