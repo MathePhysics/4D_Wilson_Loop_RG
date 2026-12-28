@@ -1,8 +1,8 @@
 module
 
+public import CoreLean.WilsonLoop.FixedVolumeGap.BoxDecomposition
 public import CoreLean.WilsonLoop.FixedVolumeGap.FluxInvariance
-public import CoreLean.WilsonLoop.FixedVolumeGap.Cluster
-public import CoreLean.WilsonLoop.FixedVolumeGap.Poincare
+public import CoreLean.WilsonLoop.FixedVolumeGap.Sheet
 
 /-!
 # The flux class is unique on the sparse event
@@ -119,9 +119,10 @@ theorem isBoxCocycleSum_sub_of_isSparse :
       ∀ (U : TorusField G n), U.IsSparse δ R k → ∀ Ũ : TorusField c.cover n, c.IsLift Ũ U →
       ∀ w w' : TorusCochain c.Γ n, c.IsFluxCocycle δ D U Ũ w → c.IsFluxCocycle δ D U Ũ w' →
         TorusCochain.IsBoxCocycleSum 2 (w - w') := by
-  -- the marks fall into small clusters, and the difference restricts to a cocycle on each
-  have _ := @TorusSite.card_part_clusters_lt
-  have _ := @TorusCochain.IsCocycle.restrict.{0}
+  -- the two halves: flux cocycles for one lift agree away from the marks, and a cocycle
+  -- supported near a sparse set of sites is a sum of box cocycles
+  have _ := @exists_isFluxCocycle_eq
+  have _ := @TorusCochain.IsCocycle.isBoxCocycleSum_of_support_near.{0}
   sorry
 
 /-- **The flux class is unique on the sparse event** ([FV] §4, fv:264, fv:276: "the periods

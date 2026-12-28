@@ -350,6 +350,11 @@ theorem coboundary_insert {S : Finset (Fin d)} {j : Fin d} (hj : j ∉ S) (x : T
   refine Finset.sum_congr rfl fun i hi ↦ ?_
   rw [Finset.erase_insert_of_ne (ne_of_mem_of_not_mem hi hj).symm]
 
+/-- The difference of two cocycles is a cocycle. -/
+theorem IsCocycle.sub {k : ℕ} {w' : TorusCochain A n} (hw : IsCocycle k w) (hw' : IsCocycle k w') :
+    IsCocycle k (w - w') := fun S hS ↦ by
+  rw [map_sub, Pi.sub_apply, hw S hS, hw' S hS, sub_zero]
+
 /-- A cocycle minus a coboundary is a cocycle. -/
 theorem IsCocycle.sub_coboundary {k : ℕ} (hw : IsCocycle k w) (c : TorusCochain A n) :
     IsCocycle k (w - coboundary c) := fun S hS ↦ by
