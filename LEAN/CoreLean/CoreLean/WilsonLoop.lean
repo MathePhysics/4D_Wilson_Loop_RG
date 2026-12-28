@@ -2761,6 +2761,7 @@ public import CoreLean.WilsonLoop.FixedVolumeGap.Gibbs
 public import CoreLean.WilsonLoop.FixedVolumeGap.Limit
 public import CoreLean.WilsonLoop.FixedVolumeGap.Magnetic
 public import CoreLean.WilsonLoop.FixedVolumeGap.MainTheorem
+public import CoreLean.WilsonLoop.FixedVolumeGap.PartitionLower
 public import CoreLean.WilsonLoop.FixedVolumeGap.Poincare
 public import CoreLean.WilsonLoop.FixedVolumeGap.Sectors
 public import CoreLean.WilsonLoop.FixedVolumeGap.Sheet
