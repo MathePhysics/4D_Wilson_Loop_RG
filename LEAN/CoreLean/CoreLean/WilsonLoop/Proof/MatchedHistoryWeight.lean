@@ -69,7 +69,8 @@ theorem IsShift.pointCount_succ_blockPreimage (hC : C.IsShift C') (j : ℕ)
   · have hj' : j + 1 ≤ C'.k := by rw [hC.k_eq]; omega
     rw [Scales.pointCount_of_le hj', Scales.pointCount_of_le hj]
     exact (hC.isLift_cells hj hj').card_pointsIn_blockPreimage Y
-  · rw [Scales.pointCount, Scales.pointCount, dif_neg hj, dif_neg (by rw [hC.k_eq]; omega)]
+  · rw [Scales.pointCount, Scales.pointCount, dite_eq_right hj,
+      dite_eq_right (by rw [hC.k_eq]; omega)]
 
 end CubeSystem
 
