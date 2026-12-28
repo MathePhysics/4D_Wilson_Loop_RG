@@ -189,12 +189,18 @@ theorem IsConstruction.hasHistorySupport_rCoreTerm (hc : D.IsConstruction S hL �
 
 /-- **Almost every field of the part of `𝐑` on a term of the construction at which its test function
 does not vanish lies in its history set** (Core, `def:density`(iv), the last sentence):
-`ae_history_rCoreTerm` for the integrals of the construction.  The clause
-`IsConstruction.mass_ne_zero` gives it for every term `τ_t` with this property. -/
+`ae_history_rCoreTerm` for the integrals of the construction, at which the density `weightAt` of
+the measure of `τ_t` (`def:density`(iv) and the remark after it) does not vanish at almost every old
+field over almost every such field at which the density of the integrals does not.  The clause
+`IsConstruction.mass_ne_zero` gives the masses of the integrals for every term `τ_t` with this
+property; the clause `hw` on the densities of `τ_t` holds if they are `1`. -/
 theorem IsConstruction.ae_history_rCoreTerm (hc : D.IsConstruction S hL 𝔫 s)
     (hρS : ρ.treated ⊆ S) (h𝔫 : 𝔫.toHistoryTests = c.historyTests)
     (hρ : ρ.TreatsSmallOld P.toOperationParams)
-    (hae : ∀ᵐ x ∂t.measure, t.testFunction c x ≠ 0 → x ∈ t.history) :
+    (hae : ∀ᵐ x ∂t.measure, t.testFunction c x ≠ 0 → x ∈ t.history)
+    (hw : ∀ᵐ y ∂(D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).measure,
+      (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c y ≠ 0 → ∀ᵐ β ∂D.coordMeasure ρ,
+        D.density (D.rBlock y) β ≠ 0 → f.weightAt (D.oldPoint y β) ≠ 0) :
     ∀ᵐ y ∂(D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).measure,
       (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).testFunction c y ≠ 0 →
         y ∈ (D.rCoreTerm hL 𝔫 r s c 𝔱 ρ).history := by
@@ -205,8 +211,8 @@ theorem IsConstruction.ae_history_rCoreTerm (hc : D.IsConstruction S hL 𝔫 s)
   · have h (X : ρ.first) := (D.quasiMeasurePreserving_restrict_offBoxBonds
       (hL := hL) (r := r) hρ X.2).mono_left (D.rMeasure_absolutelyContinuous hL 𝔫 r s ρ) |>.ae
         (hc.mass_ne_zero ρ hρ hρS ⟨X, ρ.first_subset_largeComponents X.2⟩ X.2)
-    filter_upwards [ae_all_iff.2 h] with y hy hχ X
-    exact hy X _ rfl (by rwa [h𝔫])
+    filter_upwards [ae_all_iff.2 h, hw] with y hy hyw hχ
+    exact lintegral_density_mul_weightAt_ne_zero (fun X ↦ hy X _ rfl (by rwa [h𝔫])) (hyw hχ)
 
 end DensityTerm.ComponentForm.ROperationData
 
