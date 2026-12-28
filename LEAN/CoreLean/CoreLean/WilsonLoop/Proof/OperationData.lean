@@ -152,11 +152,16 @@ The other coordinates of the rest have finite measure: the fields of the compone
 class carry the normalised measures `w^r_Y dU / 𝒩^r_Y` of `def:component-measure` (mass at most `1`
 in each fibre), the Haar fields carry probability measures, the variables on `G_r` carry finite
 sums of Dirac masses, and the balls of the outer variables have positive finite radii
-`a_8/(2 g_j)`, since the couplings are positive (`HistoryTests.StepIdentityHyp.g_pos`).
+`a_8/(2 g_j)`, since the couplings `(√x_j)⁻¹` of a history are positive (`Tube.coupling_pos`).
+So the statement has the hypotheses of the theorem, as the other clauses do: at `x_j ≤ 0` the
+coupling is `0` and the balls of the outer variables are all of `LieSpace`.
 
 `sorry`, a debt: the blocks of the run, with their rests, followed along the run
 (`RunData.hasLocalComponentHaarBlocks_runForm`). -/
-theorem exists_haarBlock_isRestFiniteOn_historyDensity {n : ℕ} (hn : n + 1 ≤ S.k)
+theorem exists_haarBlock_isRestFiniteOn_historyDensity (hR : S.IsRunData 𝔇)
+    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+    (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
+    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     (i : (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).Index)
     (X : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
@@ -431,7 +436,7 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
   -- data of the stages in local form on the layers which meet the component.
   refine DensityTerm.ComponentForm.HasROperationData.of_forall_exists fun X hS hXo ↦ ?_
   obtain ⟨B, hB, R', hR'm, hR'fin, hR'sup⟩ :=
-    S.exists_haarBlock_isRestFiniteOn_historyDensity 𝔇 β x hn i X hS
+    S.exists_haarBlock_isRestFiniteOn_historyDensity 𝔇 β x hR hop hx hreg hn hnum i X hS
   have hℓ := (Density.isSpaced_label_stepOpt (S.isSpaced_label_historyDensity 𝔇 β x n _) _
     i).isolatedRelics
   have hs := 𝔇.stateLocal_freshForm _ hn (historyCoeff β x n) i
