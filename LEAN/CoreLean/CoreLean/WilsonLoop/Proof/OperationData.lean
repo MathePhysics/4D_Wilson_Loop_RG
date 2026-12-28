@@ -12,7 +12,7 @@ public import CoreLean.WilsonLoop.Core.StageComponentIntegralSlab
 public import CoreLean.WilsonLoop.Core.StageReadLayerBonds
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
-public import CoreLean.WilsonLoop.Proof.RunLocalHaarBlocks
+public import CoreLean.WilsonLoop.Proof.RunRestFiniteHaarBlocks
 public import CoreLean.WilsonLoop.Proof.RunLabels
 
 /-!
@@ -129,9 +129,7 @@ theorem exists_haarBlock_stageFineBonds_historyDensity {n : ℕ} (hn : n + 1 ≤
   have hXo := (Label.mem_markedOldComponents.1 hX).1
   have hℓ := (Density.isSpaced_label_stepOpt (S.isSpaced_label_historyDensity 𝔇 β x n _) _
     i).isolatedRelics
-  exact ⟨_, hB.comap (fun k ↦ ⟨_, hXo.mem_componentHaarBonds_of_mem_stageFineBonds hℓ
-    (Finset.mem_Ico.1 k.1.2).2 (Finset.mem_inter.1 k.2.2).1 (Finset.mem_inter.1 k.2.2).2⟩)
-    (fun _ _ h ↦ Label.stageHaarBond_injective (Subtype.mk.inj h)) fun _ ↦ rfl⟩
+  exact ⟨_, hB.comap _ (hXo.stageHaarComponentBond_injective hℓ) fun _ ↦ rfl⟩
 
 /-- **The data of the stages are Haar distributed in a treated component, in a block whose rests
 are bounded on the support of the integrand** (Core, `def:step-operation`, `thm:r-operation`(v),
@@ -151,18 +149,15 @@ arbitrary block may shear `A'_j` by an unbounded function of the data of the sta
 
 The other coordinates of the rest have finite measure: the fields of the components of the second
 class carry the normalised measures `w^r_Y dU / 𝒩^r_Y` of `def:component-measure` (mass at most `1`
-in each fibre), the Haar fields carry probability measures, the variables on `G_r` carry finite
-sums of Dirac masses, and the balls of the outer variables have positive finite radii
-`a_8/(2 g_j)`, since the couplings `(√x_j)⁻¹` of a history are positive (`Tube.coupling_pos`).
-So the statement has the hypotheses of the theorem, as the other clauses do: at `x_j ≤ 0` the
-coupling is `0` and the balls of the outer variables are all of `LieSpace`.
-
-`sorry`, a debt: the blocks of the run, with their rests, followed along the run
-(`RunData.hasLocalComponentHaarBlocks_runForm`). -/
-theorem exists_haarBlock_isRestFiniteOn_historyDensity (hR : S.IsRunData 𝔇)
-    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
-    (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
-    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+in each fibre, `ROperationData.lintegral_fieldDensity_le_one`), the Haar fields carry probability
+measures, the variables on `G_r` carry finite sums of Dirac masses, and the balls
+`‖A'_j(b)‖ ≤ 1/(64 g_j)` of the outer variables are bounded, since the couplings `(√x_j)⁻¹` of a
+history are positive (`Tube.coupling_pos`): at `x_j ≤ 0` the coupling is `0` and the balls of the
+outer variables are all of `LieSpace`.  The blocks of the run are followed along the run, with
+their rests (`RunData.hasRestFiniteComponentHaarBlocks_freshForm`,
+`RunData.hasRestFiniteComponentHaarBlocks_runForm`). -/
+theorem exists_haarBlock_isRestFiniteOn_historyDensity (hx : S.tube.IsHistory S.K S.k x) {n : ℕ}
+    (hn : n + 1 ≤ S.k)
     (i : (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).Index)
     (X : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
@@ -178,8 +173,18 @@ theorem exists_haarBlock_isRestFiniteOn_historyDensity (hR : S.IsRunData 𝔇)
         (historyCoeff β x n)).term i).label.componentLayerBonds X.1) ∧
       B.IsRestFiniteOn {y | ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
         (historyCoeff β x n)).term i).integrand y ≠ 0} := by
-  have _ := S.exists_haarBlock_stageFineBonds_historyDensity 𝔇 β x hn i X hX
-  sorry
+  have hg : ∀ j ≤ n, 0 < (S.parameterSystem x).coupling j := fun _ hj ↦
+    hx.coupling_pos (hj.trans (Nat.le_of_succ_le hn))
+  obtain ⟨B, hBl, hBr⟩ := 𝔇.hasRestFiniteComponentHaarBlocks_freshForm
+    (S.stateLocal_historyForm 𝔇 β x n _) (S.componentLocal_historyForm 𝔇 β x n _)
+    ((S.coupling_historyDensity 𝔇 β x n _).symm ▸ hg n le_rfl)
+    (𝔇.hasRestFiniteComponentHaarBlocks_runForm (Density.stateLocal_initialForm _)
+      (Density.componentLocal_initialForm _) _ n _ fun j hj ↦ hg j hj.le) hn _ i X
+  have hXo := (Label.mem_markedOldComponents.1 hX).1
+  have hℓ := (Density.isSpaced_label_stepOpt (S.isSpaced_label_historyDensity 𝔇 β x n _) _
+    i).isolatedRelics
+  exact ⟨_, hBl.comap _ (hXo.stageHaarComponentBond_injective hℓ) fun _ ↦ rfl,
+    hBr.comap _ _ _⟩
 
 /-- **The data of the stages lie in the image of the composite of the stages where `Π^Θ_X` does
 not vanish** (Core, `lem:stage-coordinates`(ii) at the stages `h, …, n`, chained as in
@@ -389,7 +394,7 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
   -- data of the stages in local form on the layers which meet the component.
   refine DensityTerm.ComponentForm.HasROperationData.of_forall_exists fun X hS hXo ↦ ?_
   obtain ⟨B, hB, R', hR'm, hR'fin, hR'sup⟩ :=
-    S.exists_haarBlock_isRestFiniteOn_historyDensity 𝔇 β x hR hop hx hreg hn hnum i X hS
+    S.exists_haarBlock_isRestFiniteOn_historyDensity 𝔇 β x hx hn i X hS
   have hℓ := (Density.isSpaced_label_stepOpt (S.isSpaced_label_historyDensity 𝔇 β x n _) _
     i).isolatedRelics
   have hs := 𝔇.stateLocal_freshForm _ hn (historyCoeff β x n) i

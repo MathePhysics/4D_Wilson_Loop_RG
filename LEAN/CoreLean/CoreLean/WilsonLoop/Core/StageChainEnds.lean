@@ -34,7 +34,8 @@ data of the stages (`IsStageNumbers.isChangeOfVariables_stageChain_slab`).
 ## Main definitions
 
 * `CoreLean.WilsonLoop.Label.stageHaarIndex`, `Label.stageHaarBond`: the bonds of `𝖻(D_j)` with an
-  end in `Ω_j`, `h ≤ j < n`.
+  end in `Ω_j`, `h ≤ j < n`; `Label.IsSmallOld.stageHaarComponentBond`: they are Haar distributed
+  bonds of the component.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.stageOldEquiv`: the variables of the level `h` as the data
   on these bonds.
 * `CoreLean.WilsonLoop.DensityTerm.ComponentForm.HaarBlock.stageOldFieldsEquiv`: the old fields of
@@ -106,6 +107,25 @@ theorem stageHaarBond_injective : Injective (ℓ.stageHaarBond P X) := by
   obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.1 h
   cases eq_of_heq h
   rfl
+
+/-- **The data of the stages as Haar distributed bonds of the component** (Core,
+`lem:stage-coordinates`(iii); `IsSmallOld.mem_componentHaarBonds_of_mem_stageFineBonds`), for a
+small and old component of a label whose relic regions are isolated: a block of the component on
+its Haar distributed bonds gives one on the data of the stages (`HaarBlock.comap`). -/
+def IsSmallOld.stageHaarComponentBond (hX : ℓ.IsSmallOld P X) (hℓ : ℓ.IsolatedRelics)
+    (k : ℓ.stageHaarIndex P X) : ℓ.componentHaarBonds X :=
+  ⟨ℓ.stageHaarBond P X k, hX.mem_componentHaarBonds_of_mem_stageFineBonds hℓ
+    (mem_Ico.1 k.1.2).2 (mem_inter.1 k.2.2).1 (mem_inter.1 k.2.2).2⟩
+
+@[simp]
+theorem IsSmallOld.coe_stageHaarComponentBond (hX : ℓ.IsSmallOld P X) (hℓ : ℓ.IsolatedRelics)
+    (k : ℓ.stageHaarIndex P X) :
+    (hX.stageHaarComponentBond hℓ k : C.toScales.Bond) = ℓ.stageHaarBond P X k :=
+  rfl
+
+theorem IsSmallOld.stageHaarComponentBond_injective (hX : ℓ.IsSmallOld P X)
+    (hℓ : ℓ.IsolatedRelics) : Injective (hX.stageHaarComponentBond hℓ) :=
+  fun _ _ h ↦ stageHaarBond_injective (Subtype.mk.inj h)
 
 /-- At the level `h` there are no coordinates: they are taken by the stages `j ≥ h`. -/
 @[simp]
