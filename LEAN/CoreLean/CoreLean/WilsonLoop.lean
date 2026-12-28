@@ -1502,6 +1502,7 @@ public import CoreLean.WilsonLoop.Core.LocalFactor
 public import CoreLean.WilsonLoop.Core.LocalFamilyChain
 public import CoreLean.WilsonLoop.Core.LocalFormulaSymbol
 public import CoreLean.WilsonLoop.Core.LocalHaarBlocks
+public import CoreLean.WilsonLoop.Core.LocalHaarBlocksRest
 public import CoreLean.WilsonLoop.Core.LocalQuadraticSum
 public import CoreLean.WilsonLoop.Core.LocalReference
 public import CoreLean.WilsonLoop.Core.LocalRegularTerms
@@ -2203,6 +2204,7 @@ public import CoreLean.WilsonLoop.Core.StepGluing
 public import CoreLean.WilsonLoop.Core.StepGrid
 public import CoreLean.WilsonLoop.Core.StepGrouping
 public import CoreLean.WilsonLoop.Core.StepHaarBlock
+public import CoreLean.WilsonLoop.Core.StepHaarBlockRest
 public import CoreLean.WilsonLoop.Core.StepHessianBridge
 public import CoreLean.WilsonLoop.Core.StepIdentity
 public import CoreLean.WilsonLoop.Core.StepIdentityProof
