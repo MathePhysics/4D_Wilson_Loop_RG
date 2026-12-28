@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.RegularValues
+public import CoreLean.WilsonLoop.Core.TwoPointMoments
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.RunDensities
 
@@ -118,6 +119,8 @@ theorem exists_eventually_hasRegularValues (G : GaugeGroup N) [CompactSpace G.ca
           P.ForallWLConstructionsBelow T C eMc O Hc
             (fun w ↦ ∀ S, (w.runFamily.runData S).c.IsConstructionConstants K S.ref)
             (·.HasRegularValues K P₀ βd Br eMc E₁) := by
+  -- Core `lem:cell-energy`, the step "The moments"
+  have _ := @IsCellKernel.norm_pairMoment_le (V := ℂ)
   sorry
 
 end WilsonLoop
