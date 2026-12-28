@@ -70,12 +70,6 @@ namespace SupportField
 
 variable {n : ℕ} [NeZero n] {G : GaugeGroup N}
 
-/-- On the whole lattice the extension of the restriction does not read the background. -/
-@[simp]
-theorem extend_restrict_univ (V B : GField G n) : (restrict univ V).extend B = V := by
-  funext μ x
-  simp [extend, restrict, bondsIn_univ]
-
 /-- The restriction of the gauge transform of a gauge field is the gauge transform of its
 restriction. -/
 theorem restrict_gauge (D : Finset (Site n)) (V : GField G n) (u : Site n → G.carrier) :

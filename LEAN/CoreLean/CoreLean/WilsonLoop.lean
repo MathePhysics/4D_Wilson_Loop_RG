@@ -88,6 +88,7 @@ public import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 public import CoreLean.WilsonLoop.Core.BlockAverageContinuousAt
 public import CoreLean.WilsonLoop.Core.BlockAverageLocality
 public import CoreLean.WilsonLoop.Core.BlockAverageNearOne
+public import CoreLean.WilsonLoop.Core.BlockClosedAverages
 public import CoreLean.WilsonLoop.Core.BlockFieldLog
 public import CoreLean.WilsonLoop.Core.BlockLineAverage
 public import CoreLean.WilsonLoop.Core.BlockMeanTransports
@@ -95,10 +96,12 @@ public import CoreLean.WilsonLoop.Core.BlockNormParts
 public import CoreLean.WilsonLoop.Core.BlockSeminorm
 public import CoreLean.WilsonLoop.Core.BlockSeminormKinds
 public import CoreLean.WilsonLoop.Core.BlocksPatches
+public import CoreLean.WilsonLoop.Core.BondBlocks
 public import CoreLean.WilsonLoop.Core.BondCurvature
 public import CoreLean.WilsonLoop.Core.BondDeviationNorm
 public import CoreLean.WilsonLoop.Core.BondLoops
 public import CoreLean.WilsonLoop.Core.BondPolymers
+public import CoreLean.WilsonLoop.Core.BondRegion
 public import CoreLean.WilsonLoop.Core.BondsIn
 public import CoreLean.WilsonLoop.Core.BondsInEmpty
 public import CoreLean.WilsonLoop.Core.BoundaryBondBlocks
@@ -460,6 +463,7 @@ public import CoreLean.WilsonLoop.Core.InnerVanishing
 public import CoreLean.WilsonLoop.Core.InsertionCovariance
 public import CoreLean.WilsonLoop.Core.InsertionGroups
 public import CoreLean.WilsonLoop.Core.InvariantCore
+public import CoreLean.WilsonLoop.Core.IsBlockClosed
 public import CoreLean.WilsonLoop.Core.JacobianAtBackground
 public import CoreLean.WilsonLoop.Core.JacobianBallSmall
 public import CoreLean.WilsonLoop.Core.JacobianCubesBox
@@ -650,6 +654,8 @@ public import CoreLean.WilsonLoop.Core.MoveExcess
 public import CoreLean.WilsonLoop.Core.MoveFamilies
 public import CoreLean.WilsonLoop.Core.MoveRead
 public import CoreLean.WilsonLoop.Core.MovedAverageBond
+public import CoreLean.WilsonLoop.Core.MovedAverageLevels
+public import CoreLean.WilsonLoop.Core.MovedAverageLoops
 public import CoreLean.WilsonLoop.Core.MovedPairAnalytic
 public import CoreLean.WilsonLoop.Core.MovedPath
 public import CoreLean.WilsonLoop.Core.MovedRebase
@@ -821,7 +827,9 @@ public import CoreLean.WilsonLoop.Core.RealUnitAverage
 public import CoreLean.WilsonLoop.Core.ReblockInvariance
 public import CoreLean.WilsonLoop.Core.ReducedRegions
 public import CoreLean.WilsonLoop.Core.RegionArgs
+public import CoreLean.WilsonLoop.Core.RegionBounds
 public import CoreLean.WilsonLoop.Core.RegionBoxBonds
+public import CoreLean.WilsonLoop.Core.RegionCells
 public import CoreLean.WilsonLoop.Core.RegionClass
 public import CoreLean.WilsonLoop.Core.RegionClassRead
 public import CoreLean.WilsonLoop.Core.RegionCreated
@@ -913,6 +921,7 @@ public import CoreLean.WilsonLoop.Core.SingleMark
 public import CoreLean.WilsonLoop.Core.SiteGraph
 public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 public import CoreLean.WilsonLoop.Core.SiteSets
+public import CoreLean.WilsonLoop.Core.SitesWithBlocksIn
 public import CoreLean.WilsonLoop.Core.SmallCouplings
 public import CoreLean.WilsonLoop.Core.SmallCubeAverages
 public import CoreLean.WilsonLoop.Core.SmallLiftOfFits
