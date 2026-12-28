@@ -137,8 +137,8 @@ Several terms of the density can carry the label of `ℓ₀`, each with a consta
 its own. The data have one constant, so that the quantity `insertionTotal` is the source's `I_*(𝒞) +
 2 B_E(𝒞)` (`TubeSetting.exists_stoppingTermsData_of_isDressed`). It has the bound which
 `eq:nonvanishing-quantities` asks of `I_*(𝒞)`: `B_E(𝒞) ≤ F_E(c_𝒞) h_E(ḡ) ∑ᵢ (P/r + P)(Cᵢ)` and
-`P(C)/r(C) ≤ max(2 P(C), 8) ≤ 3 P(C)` (`Loop.isolationRatio_le`), so that it tends to zero with `ḡ`
-as `I_*(𝒞)` does. -/
+`P(C)/r(C) ≤ max(2 P(C), 8) ≤ 3 P(C)` (`Loop.isolationRatio_le`, and `P(C) ≥ 3` by
+`Loop.three_le`), so that it tends to zero with `ḡ` as `I_*(𝒞)` does. -/
 def HasTrivialTermBounds (Λstar : ℝ) : Prop :=
   ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∃ Q : w.rg.StoppingQuantities Λstar mT q,
     ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀) (E : Ensemble (2 * L ^ (mT + q)) G),

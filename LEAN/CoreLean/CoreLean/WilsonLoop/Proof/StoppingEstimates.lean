@@ -267,7 +267,9 @@ structure StoppingQuantities (Λstar : ℝ) (mT q : ℕ) where
   /-- `I_*(𝒞)` at the coupling `ḡ` ([WL] `eq:insertion-total`).  The source's `I_*(𝒞)` contains
   the total `A^×(𝒞)` of the cross species (`eq:cross-total`), which depends on the distance `d_×`
   between the loops; it is a function of `EnsembleData` once `d_×` is replaced by its lower bound
-  `a_{K'} ≤ d_×`, which only enlarges it. -/
+  `a_{K'} ≤ d_×`, which only enlarges it.  In the proof of `HasStoppingTermBounds` from the
+  dressed loops of the terms this quantity is `I_*(𝒞) + 2 B_E(𝒞)`, because the terms with the label
+  of `ℓ₀` have constants of their own (`WLConstruction.HasTrivialTermBounds`). -/
   insertionTotal : ℝ → EnsembleData G → ℝ
   /-- `δ̄_LF` at the coupling `ḡ` ([WL] `prop:large-field-weight`). -/
   largeFieldWeight : ℝ → ℝ

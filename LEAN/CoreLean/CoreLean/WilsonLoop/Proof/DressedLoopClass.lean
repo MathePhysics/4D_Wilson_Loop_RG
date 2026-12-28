@@ -118,9 +118,14 @@ satisfy the clauses.
 * **The gate.**  Until the open clauses are formalised (the remaining bounds of (ii), the
   holomorphy of (iii), the torus consistency (vi) and the remaining bounds of (vii)), no
   analytic conclusion (a bound on a dressed loop, on the numerator or on the step factors) may take
-  `IsDressedLoop`, `ParameterConstants.TubeSetting.IsDressedAt` or
+  `IsDressedLoop`, `DressedLoopForm.IsDressed`, `ParameterConstants.TubeSetting.IsDressedAt` or
   `ParameterConstants.TubeSetting.IsEnsembleDressedAt` as a hypothesis: it would rest on a class
   which does not yet carry the bounds which make [WL]'s conclusions true.
+  The exception is a conclusion on the terms without large fields, which have no attached groups,
+  if it reads only clauses which are present.
+  `ParameterConstants.TubeSetting.exists_stoppingTermsData_of_isDressed` uses it: its hypothesis is
+  explicitly on the terms with `Label.NoLargeFields` only, and of the class it reads only
+  `IsDressed.norm_constant_le` (`eq:scalar-bounds`) and `IsDressed.localTerm_eq_zero`.
 * **The local terms** ([WL] (iv)) are indexed by the clusters of the reference gas of the step `j`
   which contain a group that is not interior on the term (`sec:old-regions`: a domain cube in the
   collar `𝒩_m` of `2 q_m` layers of cubes of `π_m` about `Λ_m^c`, or a member of an earlier
