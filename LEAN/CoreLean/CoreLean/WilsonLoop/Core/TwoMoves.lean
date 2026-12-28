@@ -19,7 +19,7 @@ increments; this file bounds `p` in the unit `a(x)` and joins the bounds.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.pow_mul_norm_current_sub_sub_le`: the bound of `p` in one unit.
+* `CoreLean.WilsonLoop.pow_mul_norm_current_sub_sub_le_of_unit`: the bound of `p` in one unit.
 * `CoreLean.WilsonLoop.DomainSeq.plaqDev_extend_le_of_mem_plaqCorners`: the plaquettes of a regular
   field in the unit of a corner.
 * `CoreLean.WilsonLoop.LocalisedSetting.two_moves_bounds`: `lem:two-moves`.
@@ -202,7 +202,7 @@ theorem pow_mul_norm_Ds2_expMul_sub_le (hU : IsGField G U) (ha : S.spacing 0 ≤
 form `p = J(e^{ia₀c}W₀) - J(e^{ia₀c'}W₀) - D^*_U D_{W₀}(c - c')` satisfies `a³‖p(x)‖ ≤ 1025N m`,
 for `N(A; ·) ≤ τ`, `N(c; ·) ≤ m` and `N(c'; ·) ≤ m` at the sites `x` and `x - e_ν`, and plaquettes
 of `U` there of at most `t (a₀/a)²`, if `t`, `τ` and `m` are small. -/
-theorem pow_mul_norm_current_sub_sub_le (hG : G.LieInput) (hGc : G.carrier ≤ G.complexified)
+theorem pow_mul_norm_current_sub_sub_le_of_unit (hG : G.LieInput) (hGc : G.carrier ≤ G.complexified)
     (hU : IsGField G U) (ha : S.spacing 0 ≤ a) (hAc : ∀ b ∈ bondsIn D, A b.1 b.2 ∈ G.lieC)
     (hcc : ∀ b ∈ bondsIn D, c b.1 b.2 ∈ G.lieC) (hcc' : ∀ b ∈ bondsIn D, c' b.1 b.2 ∈ G.lieC)
     (hb : (μ, x) ∈ innerBondsIn D)
@@ -367,7 +367,7 @@ theorem pow_mul_norm_current_sub_sub_le (hGc : G.carrier ≤ G.complexified)
   have e₂ : 0 ≤ (S.L : ℝ) ^ 2 * τ₀ := by positivity
   have hsum' : (S.L : ℝ) ^ 2 * t + (S.L : ℝ) ^ 2 * τ₀ + (S.L : ℝ) ^ 2 * ν ≤
     1 / (512 * Real.sqrt N) := by linarith
-  have key := WilsonLoop.pow_mul_norm_current_sub_sub_le (τ := (S.L : ℝ) ^ 2 * τ₀) (m := 5 * ν)
+  have key := pow_mul_norm_current_sub_sub_le_of_unit (τ := (S.L : ℝ) ^ 2 * τ₀) (m := 5 * ν)
     (t := (S.L : ℝ) ^ 2 * t) hG hGc hU ha
     (fun b hb ↦ hAc b (bondsIn_mono hD hb)) hyc hyc' hb (fun κ _ p hp ↦ hA' p (hnear hp))
     (fun κ _ p hp ↦ 𝔖.unitNorm_le_of_unitHolder_le hU hβ hx hy hh (hnear hp))
