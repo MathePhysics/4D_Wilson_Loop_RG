@@ -112,7 +112,7 @@ theorem exists_hasNormalisationFamilyChainOn_of_hasLevelSteps [ConnectedSpace G.
       j.is_le (D l) (hDc l) (hg.g_pos j) α.E₀_pos.le (fun _ ↦ .zero α.E₀_pos.le)
       (href l)).withD D' hD') hg rfl (fun _ ↦ RegularTerms.isFull _)
     rw [hT]
-    exact (hZ j.is_le hρ.le hρ' U hU Y rfl rfl hDU _ ((hz l).identity D' hD' Y)).total
+    exact (hZ j.is_le hρ.le hρ' U hU Y rfl rfl rfl hDU _ ((hz l).identity D' hD' Y)).total
   · rw [hT, hT]
     exact FluctStep.ZeroRegion.agreeOnSmallDomains (X := X l) (hz (l + 1)).region
       (P.isCover_levelSeqDom n (m + l) j j.is_le) rfl rfl

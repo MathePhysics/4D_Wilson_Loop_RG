@@ -112,7 +112,7 @@ variable (X : FluctStep 𝔫 𝒢 𝒞)
 (Core `def:step-setting`). -/
 theorem Vref_eq_avg : X.σ.Vref = X.avg := by
   have hU : X.qBg.U = 𝒢.D.U :=
-    congrArg Quad.U (pt_bgW (T := walkSeq 𝒢.S n 𝔫.mw X.hmw X.hC) hG 𝒢.D.U_regular.1)
+    congrArg Quad.U (pt_bgW (T := walkSeq 𝒢.S n 𝔫.mw X.hmw X.hC) hG 𝒢.D.U_G)
   exact X.bg.st.1.trans
     (congrArg (fun V ↦ RetainedUnit.Vq (hS 𝒢.S) 𝒢.S.mT 𝒢.S.k V n) hU)
 
@@ -145,7 +145,7 @@ theorem gauss_eq_integral (hΛ : 𝒢.Λ = univ)
     (hT : ∀ b : Bd 𝒢.S n, b ∈ X.σ.bStar ↔ (b.1, b.2.cast e) ∈ T)
     (Q : (T → LieSpace hG) → ℝ)
     (hQ : ∀ B A, Form1.cast e B = lieForm hG T A →
-      (RetainedUnit.unitForm hG 𝒢.S n univ 𝒢.D.U
+      (RetainedUnit.unitForm hG 𝒢.S n 𝒢.ΩD 𝒢.D.U
         (current (PairConcrete.aC (oldSeq 𝒢.S n)) hG 𝒢.D.U) X.σ (X.σ.Cmap B)).re = Q A) :
     X.gauss = ∫ A, Real.exp (-Q A / 2) := by
   have hn : n < 𝒢.S.k := 𝒢.step.lt_k

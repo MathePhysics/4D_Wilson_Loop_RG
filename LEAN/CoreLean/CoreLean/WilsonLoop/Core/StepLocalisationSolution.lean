@@ -54,7 +54,7 @@ namespace LocalisationChart
 and Core `prop:parameter-field`(ix). -/
 private theorem radii_pos (D : LocalisationChart S e hn g hG κ E) (hκ : 0 < κ) :
     0 < D.γ ∧ 0 < D.a₃ ∧ 0 < D.a₅ := by
-  obtain ⟨q, hq, -⟩ := exists_inD_enl0 D.hD 0
+  obtain ⟨q, hq, -⟩ := exists_inD_enl0 D.hD 0 (Set.mem_univ _)
   have hv := (D.adm q 0 hq (Nat.zero_le _) (Set.subset_univ _)).2
   rw [QvT, ite_eq_left rfl] at hv
   have hγ := (vx_parts hv.2).1
@@ -94,7 +94,10 @@ private theorem AtBackground.eventually_solution_one (hD : D.AtBackground W U)
       SeqDom.ac_mul_norm_localisationRows_le hG D.layer_eq E B c.val
   obtain ⟨-, hb₅, hb₄, hbr⟩ := hsmall _ (layerNorm_nonneg' _ _) (hb.trans_lt hB)
   obtain ⟨hH, hHid, ⟨I, h₀, hid⟩, hT, hTid⟩ := hD.expands
-  exact paramField_one_eq_critical hG (D.pf ∅) hκ D.hmn D.cells D.centres D.U D.v D.lie D.skew
+  have hRM : 2 * D.T.L ≤ D.T.R * D.T.L ^ D.T.mM :=
+    le_trans (by have := D.hR; omega) (Nat.le_mul_of_pos_right D.T.R (pow_pos D.T.Lpos D.T.mM))
+  exact paramField_one_eq_critical hG (D.pf ∅) hκ D.hmn hRM
+    (WalkLocal.nn_ge_of D.T D.T.three_le_L hD.two_le_mT) D.cells D.centres D.U D.v D.lie D.skew
     (D.adm.mono (Set.subset_univ _)) hH hHid I h₀ hid hT hTid hJ hsrc A.projected A.d
     (rowsOf Z (rows B)) (fun c ↦ SeqDom.localisationRows_mem _ _ _ B c.val) hb₅ hb₄ hbr hγ.le
 

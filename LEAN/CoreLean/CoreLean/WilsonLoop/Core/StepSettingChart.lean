@@ -78,6 +78,9 @@ structure LocalisationChart.AtBackground {S : Scales} {e n : ℕ} {hn : n ≤ S.
     Quad.ofPair (U.cast X.size_eq) (current (PairConcrete.aC X.T) hG (U.cast X.size_eq))
   /-- The expansions of `H`, `H₀` and `G̃` at this quadruple. -/
   expands : X.toParameterFieldData.Expands
+  /-- The torus of the old sequence has `m_𝕋 ≥ 2`, as at a step of the walks
+  (`IsWalkStep.two_le_mT`): the lattices of all the levels have at least `4h + 4` sites. -/
+  two_le_mT : 2 ≤ X.T.mT
 
 /-- **On the grid of a step the decay of the field is at most `ω_M`** (Core
 `eq:parameter-step-field`, `def:parameter-operators`(i), `def:step-setting`): on the grid of the
@@ -150,7 +153,7 @@ theorem LocalisationWalkConstants.Supplies.exists_localisationChart [ConnectedSp
   obtain ⟨X, hθ, hc₁₂, hC, hΦ, hexp⟩ := hf hs hw hest g.hmn (zero_le_one.trans hκ) hγ hγ₀ hγc
     hM hR hD _ _ hJ hu hadm
   exact ⟨hw.trans (Nat.sub_le e 1), { toStepLocalisationGrid := g, toParameterFieldData := X },
-    hg, hθ, hc₁₂, hC, hΦ, hexp⟩
+    hg, hθ, hc₁₂, hC, hΦ, hexp, hs.two_le_mT⟩
 
 end StepSetting
 

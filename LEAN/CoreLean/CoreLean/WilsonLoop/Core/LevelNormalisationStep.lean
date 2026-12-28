@@ -235,7 +235,7 @@ theorem exists_levelNormalisationStep [ConnectedSpace G.carrier] :
         {α₀ α₁ E₀ : ℝ} {𝔫 : FluctNums}
         {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k j mM}
         {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀} (X : FluctStep 𝔫 𝒢 𝒞)
-        (eS : 𝒢.S = P.levelSeqDom n m j hj), 𝒢.Λ = univ →
+        (eS : 𝒢.S = P.levelSeqDom n m j hj), 𝒢.Λ = univ → 𝒢.ΩD = univ →
         𝒢.D.U = U.toConfig.cast ((P.size_eq_N0_levelSeqDom hj).trans
           (congrArg SequenceAverages.N0 eS.symm)) →
         ∀ E : TermFamily (N := N) (P.levelSeqDom n m j hj),
@@ -247,14 +247,15 @@ theorem exists_levelNormalisationStep [ConnectedSpace G.carrier] :
   obtain ⟨β, hβ, hstep⟩ := P.exists_levelStepSetting hRM
   refine ⟨β, hβ, ?_⟩
   intro n m j hj α hα hαβ U hU hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k mM ρ α₀ α₁ E₀ 𝔫
-    𝒢 𝒞 X eS hΛ hbg E hid
+    𝒢 𝒞 X eS hΛ hΩ hbg E hid
   have eh : hG = G.lieInput_of_compactSpace := Subsingleton.elim _ _
   subst hG
-  obtain ⟨S, _⟩ := 𝒢
+  obtain ⟨S, _, _, _, _, _, _, _, _, ΩD, _⟩ := 𝒢
   change S = _ at eS
-  subst S
+  change ΩD = univ at hΩ
+  subst S hΩ
   have hO : ∀ z, z ∈ stepO (P.levelSeqDom n m j hj) j :=
-    fun z ↦ X.inner.sub (hΛ ▸ Set.mem_univ _)
+    fun z ↦ X.inner.sub (Set.eq_univ_iff_forall.1 hΛ z)
   obtain ⟨H, hreal, hf⟩ := hstep hj hα hαβ U hU hbg hO X.bg.st.2.1 X.bg.st.2.2 X.Vref_eq_avg
   have hT := H.mem_bStar_iff (Nat.succ_le_succ hj)
   have hdim := X.dim_eq_card_star hΛ _ _ hT
