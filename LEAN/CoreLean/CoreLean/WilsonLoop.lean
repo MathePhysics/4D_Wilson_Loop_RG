@@ -851,6 +851,8 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.CharacterIdempotents
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointIsometry
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointKernel
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BilinTrace
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
@@ -868,13 +870,16 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Positive
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverseBound
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.RegularisedSchur
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.RelativeTrace
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.StencilAdjoint
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SumNormSub
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricEigenspaces
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricExt
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.TransverseDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.LocallyConvex.FiniteDimensional
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.ComplexificationLieAlgebra
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.TracePower
@@ -941,6 +946,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Component
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsIn
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInCount
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
+public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Image
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Lattice.Fold
 public import CoreLean.WilsonLoop.ForMathlib.Data.Fintype.BigOperators
 public import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
@@ -957,6 +963,7 @@ public import CoreLean.WilsonLoop.ForMathlib.GroupTheory.GroupAction.Quotient
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.IsMinOn
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.RelativeTrace
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.CommutingClosed
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Complexification
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSelfAdjoint
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSingle
@@ -994,10 +1001,13 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.NonsingularInv
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.PosDef
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.StarDotProduct
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCongr
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiMapsTo
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPart
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPartCommute
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.MultilinearExt
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.ReindexOver
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.Sigma
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiUnitriangular
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.RingInverseSmulConj
@@ -1005,6 +1015,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.SesquilinearForm.PiSu
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceCompression
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceHom
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TracePi
 public import CoreLean.WilsonLoop.ForMathlib.Logic.Equiv.Fin
 public import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
 public import CoreLean.WilsonLoop.ForMathlib.Logic.Relation
