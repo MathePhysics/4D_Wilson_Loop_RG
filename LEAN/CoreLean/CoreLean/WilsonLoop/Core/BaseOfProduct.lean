@@ -10,7 +10,8 @@ Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) `def:evaluation-pairs`: in the 
 the configuration of the new pair is `e^{ia₀𝐀}𝐔`, and its field of the move is `𝔄'` with
 `e^{ia₀𝔄'} = e^{ia₀𝐀}e^{ia₀𝔄}`.  So its base `e^{-ia₀𝔄'}e^{ia₀𝐀}𝐔 = e^{-ia₀𝔄}𝐔` is that of the pair
 over which it is formed, and the condition (E4) of the current of the base, which the kinds (iv) and
-(v) ask, passes from the pair to the new one (`lem:base-current`(iii) at one scale and one domain).
+(v) ask, passes from the pair to the new one. This is the first step in the proof of
+`lem:base-current`(iii), “the pair has the base of `P'`”.
 
 ## Main statements
 
@@ -67,7 +68,8 @@ theorem HasLayerDivergenceConditions.congr {J J' : bondsIn X → Matrix (Fin N) 
   ⟨F, { hF with eq := fun b hb ↦ (hJ ⟨b, _⟩ hb).trans (hF.eq b hb) }, hs⟩
 
 /-- **(E4) of the current of the base passes to a pair which is formed over the pair** at the same
-scale and on the same domain (Core `lem:base-current`(iii)). -/
+scale and on the same domain. This is the first step in the proof of Core
+`lem:base-current`(iii), “the pair has the base of `P'`”. -/
 theorem HasBaseCurrentConditions.of_isMoveFieldProduct
     (h : HasBaseCurrentConditions P Ω bd j q U 𝔄)
     (hU : ∀ b, q'.U b = expU ((I * C.spacing 0) • A b.1.1 b.1.2) * q.U b)

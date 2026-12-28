@@ -78,11 +78,6 @@ stronger near the anchors (Core `prop:lumped-rotations`), with `C_tw = 2¹⁴` a
 def EvaluationRadii.rotationMargin (R : EvaluationRadii) (n : ℕ) (ν : ℝ) : ℝ :=
   2 * 2 ^ 14 * 2 ^ 7 * ν / R.ρ₁ n
 
-/-- The field `𝐀` of the transform by `e^{iλ}` vanishes at a bond at whose ends `λ` vanishes. -/
-theorem twistField_eq_zero {n : ℕ} {a : ℝ} {V : Config N n} {lam : Form0 N n} {μ : Fin 4}
-    {x : Site n} (hx : lam x = 0) (hx' : lam (x + unit n μ) = 0) : twistField a V lam μ x = 0 := by
-  simp [twistField, hx, hx', Ad, psi_zero_right]
-
 variable {C : CubeSystem} {G : GaugeGroup N}
 
 /-- **The gauges at the anchors of a region** (Core, the proof of `prop:lumped-rotations`(i)): if
@@ -265,8 +260,8 @@ theorem isTwistableOn_near (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g 
     simp only [EvaluationRadii.scaledBy, LayerBounds.explicit_form, layerFactor_self, mul_one]
     nlinarith
   nonneg := mul_nonneg (by norm_num) h.nonneg
-  le := by linarith [h.mul_le_ρ₂]
-  twist := .of_hasTwistBoundsOn <|
+  le_one_div_128 := by linarith [h.mul_le_ρ₂]
+  twistSize := .of_hasTwistBoundsOn <|
     ((Scales.hasTwistBoundsOn_rotationTwist hn hL h.mem_range (fun b _ ↦ isGField U b.1 b.2) h.gauge
       h.nonneg (h.le_radius.trans h.isExponentRadius.le_half) h.bound).mono subset_rfl
         (Set.subset_univ _)).mono_const (by linarith [h.nonneg]) le_rfl
@@ -282,8 +277,8 @@ theorem isTwistableOn_far (h : IsRotationSetting P R Ω n hn q U A' F 𝒜 v g r
     hi).2.2.2.trans <| (mul_le_of_le_one_left (R.ρ₁_pos i).le
       (layerFactor_le_one P.β_pos.le n i)).trans (hρ₁ i hi)
   nonneg := le_rfl
-  le := by norm_num
-  twist := .zero fun x' _ ⟨y, hy, hd⟩ ↦ by
+  le_one_div_128 := by norm_num
+  twistSize := .zero fun x' _ ⟨y, hy, hd⟩ ↦ by
     obtain rfl := mem_singleton.1 hy
     exact rotationTwist_eq_zero_of_notMem (layerOf_subset Ω n Y i hx) hx'
       (hd.trans (max_le (Nat.pow_le_pow_right C.L_pos hi) (by omega)))

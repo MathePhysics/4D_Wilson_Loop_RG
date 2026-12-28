@@ -200,6 +200,11 @@ section Algebra
 
 variable {n : ℕ} {a : ℝ} {V U : Config N n} {lam : Form0 N n} {μ : Fin 4} {x : Site n}
 
+/-- The field `𝐀` of the transform by `e^{iλ}` vanishes at a bond at whose ends `λ` vanishes. -/
+theorem twistField_eq_zero (hx : lam x = 0) (hx' : lam (x + unit n μ) = 0) :
+    twistField a V lam μ x = 0 := by
+  simp [twistField, hx, hx', Ad, psi_zero_right]
+
 theorem ofReal_smul_twistField (ha : a ≠ 0) (V : Config N n) (lam : Form0 N n) (μ : Fin 4)
     (x : Site n) :
     (a : ℂ) • twistField a V lam μ x = psi (lam x) (-Ad (V μ x) (lam (x + unit n μ))) := by

@@ -99,9 +99,9 @@ structure IsTwistableOn (C : CubeSystem) {G : GaugeGroup N} (βd : ℝ) {X : Fin
   /-- `0 ≤ m`. -/
   nonneg : 0 ≤ m
   /-- `m ≤ 1/128`. -/
-  le : m ≤ 1 / 128
+  le_one_div_128 : m ≤ 1 / 128
   /-- `eq:twist-size` near `T`. -/
-  twist : IsTwistOfSize C.toScales (U.extend 1).toConfig X T i m lam
+  twistSize : IsTwistOfSize C.toScales (U.extend 1).toConfig X T i m lam
 
 namespace IsTwistableOn
 
@@ -115,9 +115,10 @@ private theorem norm_le (h : IsTwistableOn C βd T i b m q U A' F lam)
       expU ((I * C.spacing 0) • A' b.1 b.2) * (U.extend 1).toConfig b.1 b.2)
     {c : Fin 4 × Site C.size} (hc : c ∈ bondsIn X) (hcT : c.2 ∈ T) : ‖lam c.2‖ ≤ 1 / 48 ∧
       ‖Ad (q.toConfig c.1 c.2) (lam (c.2 + unit _ c.1))‖ ≤ 1 / 48 := by
-  have h1 := h.twist.norm_le_self (mem_bondsIn.1 hc).1 hcT
-  exact ⟨h1.trans (h.le.trans (by norm_num)),
-    (spacing_zero_mul_norm_twistField_le (hq c hc) h.le h1 (h.twist.mul_norm_D0_le_self hc hcT)
+  have h1 := h.twistSize.norm_le_self (mem_bondsIn.1 hc).1 hcT
+  exact ⟨h1.trans (h.le_one_div_128.trans (by norm_num)),
+    (spacing_zero_mul_norm_twistField_le (hq c hc) h.le_one_div_128 h1
+      (h.twistSize.mul_norm_D0_le_self hc hcT)
       ((h.bounds.field.A_le c hc hcT).trans (h.form_le.trans (by norm_num)))).2⟩
 
 /-- **`𝐔^s = e^{ia₀𝐀}𝐔`** at a bond which begins in `T` (Core `lem:membership-twist`(i)). -/
@@ -151,8 +152,8 @@ theorem isFieldOfSizeOn (h : IsTwistableOn C βd T i b m q U A' F lam)
       expU ((I * C.spacing 0) • A' b.1 b.2) * (U.extend 1).toConfig b.1 b.2) :
     IsFieldOfSizeOn C.toScales (U.extend 1).toConfig X T i (2 ^ 14 * m)
       (twistField (C.spacing 0) q.toConfig lam) :=
-  (isFieldOfSizeOn_twistField (isGField U) hq h.bounds.field h.form_le h.nonneg h.le
-    h.twist).mono_const (by linarith [h.nonneg])
+  (isFieldOfSizeOn_twistField (isGField U) hq h.bounds.field h.form_le h.nonneg h.le_one_div_128
+    h.twistSize).mono_const (by linarith [h.nonneg])
 
 /-- **The product `e^{ia₀𝐀}e^{ia₀A'} = e^{ia₀A''}`** at a bond which begins in `T`, with `A''` in
 `𝔤^c`. -/
@@ -172,7 +173,7 @@ theorem expU_movedForm [NeZero N] (h : IsTwistableOn C βd T i b m q U A' F lam)
     (h.bounds.field.A_le c hc hcT).trans (h.form_le.trans (by norm_num))
   have h2 : C.spacing i * ‖twistField (C.spacing 0) q.toConfig lam c.1 c.2‖ ≤ 1 / 32 :=
     (spacing_mul_norm_twistField_le hq h.bounds.field (h.form_le.trans (by norm_num))
-      h.le h.twist hc hcT).trans (by linarith [h.le])
+      h.le_one_div_128 h.twistSize hc hcT).trans (by linarith [h.le_one_div_128])
   have h3 := RetainedSmallField.psi_bond hG (C.spacing_pos 0)
     ((mul_le_mul_of_nonneg_right h0i (norm_nonneg _)).trans h2)
     ((mul_le_mul_of_nonneg_right h0i (norm_nonneg _)).trans h1)
@@ -191,7 +192,7 @@ theorem hasLayerBoundsOn [NeZero N] (h : IsTwistableOn C βd T i b m q U A' F la
       (movedForm (C.spacing 0) (twistField (C.spacing 0) q.toConfig lam) A')
       (F.twist (C.spacing 0 : ℂ) (U.extend 1).toConfig fun x ↦ expU (I • lam x)) := by
   have hm := h.nonneg
-  have near {x : Site C.size} (hx : x ∈ T) : ‖lam x‖ ≤ m := h.twist.norm_le_self (hTX hx) hx
+  have near {x : Site C.size} (hx : x ∈ T) : ‖lam x‖ ≤ m := h.twistSize.norm_le_self (hTX hx) hx
   have grow {c b : ℝ} (hc : 0 ≤ c) (hcb : c ≤ b) : (1 + 6 * m) * c ≤ (1 + 2 ^ 14 * m) * b := by
     gcongr
     norm_num
@@ -202,18 +203,18 @@ theorem hasLayerBoundsOn [NeZero N] (h : IsTwistableOn C βd T i b m q U A' F la
     simp only [LayerBounds.twist]
     nlinarith
   · have h1 := h.bounds.plaq_pair_le x hx κ ν hκν hp
-    refine (hs_plaq_gauge_expU_sub_one_le q lam ((near hx).trans (h.le.trans (by norm_num)))
-      hp).trans ?_
+    refine (hs_plaq_gauge_expU_sub_one_le q lam
+      ((near hx).trans (h.le_one_div_128.trans (by norm_num))) hp).trans ?_
     refine le_trans ?_ ((grow (hs_nonneg _) h1).trans_eq (mul_assoc _ _ _).symm)
     gcongr
     · exact hs_nonneg _
     · exact near hx
-  · refine (isFieldOfSizeOn_movedForm_twistField (isGField U) hq h.bounds.field h.form_le hm h.le
-      h.twist).mono_const ?_
+  · refine (isFieldOfSizeOn_movedForm_twistField (isGField U) hq h.bounds.field h.form_le hm
+      h.le_one_div_128 h.twistSize).mono_const ?_
     simp only [LayerBounds.twist]
     linarith
-  · refine .of_forall_mem fun x hx ↦ ⟨_, hx, (h.bounds.size.twist (isGField U) hTX hi hβ₀ hβ h.le
-      h.twist).mono_const ?_⟩
+  · refine .of_forall_mem fun x hx ↦ ⟨_, hx, (h.bounds.size.twist (isGField U) hTX hi hβ₀ hβ
+      h.le_one_div_128 h.twistSize).mono_const ?_⟩
     have h2 := h.bounds.size.nonneg hx (hTX hx)
     simp only [LayerBounds.twist]
     gcongr
