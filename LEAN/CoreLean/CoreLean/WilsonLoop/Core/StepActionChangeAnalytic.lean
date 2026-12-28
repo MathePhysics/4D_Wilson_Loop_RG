@@ -290,7 +290,7 @@ theorem IsSmallStepData.analyticAt_stepActionChange {r : ℝ} {hr : G.IsLogRadiu
   filter_upwards [hball] with A hA
   rw [stepActionChange, stepOldBackground_eq_orderBackground,
     h𝓗.action_orderBackground_eq (h.isStepSetting.two_mul_L_le h.L_le) h.minimalOrbit_truncate _
-      hA]
+      hA (D.isLevelMove_stepMove hr hG _ a₀v a₁v n hn V g A)]
   rfl
 
 /-- **`E(1; ·)` is real analytic at `0`** (Core, the proof of `lem:remainder-local`(i): "`E_g` is

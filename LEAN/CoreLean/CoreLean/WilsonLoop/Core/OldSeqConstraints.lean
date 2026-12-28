@@ -44,7 +44,7 @@ variable {N l n : ℕ} [NeZero N] [NeZero l] {G : GaugeGroup N} {T : SeqDom}
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 /-- A sequence with no domain above the order `n` is its own old sequence of the order `n`. -/
-theorem eq_oldSeq_of_Ω_eq_empty (hΩ : ∀ j, n < j → T.Ω j = ∅) : T = oldSeq T n := by
+theorem oldSeq_eq_self (hΩ : ∀ j, n < j → T.Ω j = ∅) : oldSeq T n = T := by
   have h : T.Ω = fun j ↦ if j ≤ n then T.Ω j else ∅ := by
     funext j
     split_ifs with hj
@@ -53,6 +53,7 @@ theorem eq_oldSeq_of_Ω_eq_empty (hΩ : ∀ j, n < j → T.Ω j = ∅) : T = old
   cases T
   unfold oldSeq
   congr 1
+  exact h.symm
 
 /-- **The constraint rows of data moved on the layer `n` of an old sequence** (Core
 `prop:action-fluctuation` and the remark after it: "On the bonds of `𝒪` the constraint field is
@@ -74,7 +75,7 @@ theorem constraints_of_move (hΩ : ∀ j, n < j → T.Ω j = ∅) (hn : n ≤ T.
       V c = expU (Complex.I • B (c.levelBond hl).1 (c.levelBond hl).2) * layerData T U c) :
     RetainedNearbyConstraintDefined T V (layerData T U) ∧
       principalConstraintField T V (layerData T U) = T.localisationRows hG hl E B := by
-  have ht : ∃ Q : SeqDom, T = oldSeq Q n := ⟨T, eq_oldSeq_of_Ω_eq_empty hΩ⟩
+  have ht : ∃ Q : SeqDom, T = oldSeq Q n := ⟨T, (oldSeq_eq_self hΩ).symm⟩
   obtain ⟨Q, rfl⟩ := ht
   let A : Form1 N (nn (hS Q) Q.mT Q.k n) := fun μ x ↦ B μ (x.cast hl)
   have ha : ∀ μ x, ‖A μ x‖ < Real.log 2 := fun μ x ↦

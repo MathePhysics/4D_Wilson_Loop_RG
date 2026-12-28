@@ -24,6 +24,8 @@ the data with the field `e^{iB'}V^{(n)} = V_n` on the bonds `𝖻(𝒪)`, `B'(b)
   `e^{iB'} W = V` on the set, near `W`, and `= W` off it.
 * `CoreLean.WilsonLoop.GField.norm_val_logMoveOn_le`: `‖B'‖ ≤ (π/2) δ` if `V` is within `δ ≤ r_G` of
   `W` on the set.
+* `CoreLean.WilsonLoop.GField.isLevelMove_logMoveOn`: on a set of bonds meeting `Ω_{n+1}` it is a
+  move of the layer `n`.
 * `CoreLean.WilsonLoop.HistoryTests.DeviationTestSetting.eqOnProblem_oldMovedData`: the data with
   the field `e^{iB'}V^{(n)}` on the layer `n` are the averages of `U` where the old sequence reads
   them.
@@ -98,6 +100,14 @@ theorem norm_val_logMoveOn_le {r δ : ℝ} (hr : G.IsLogRadius r) (hδ : 0 ≤ �
       (mul_le_mul_of_nonneg_left hd (by positivity))
   · rw [logMoveOn_of_notMem hG hb]
     simpa using by positivity
+
+/-- **The move on a set of bonds meeting `Ω_{n+1}` is a move of the layer `n`**
+(`DomainSeq.IsLevelMove`, Core `prop:action-fluctuation`: `B'` lives on `𝖻(𝒪)`). -/
+theorem isLevelMove_logMoveOn {S : Scales} {e R n : ℕ} {he : e ≤ S.mT} [NeZero R]
+    {D : DomainSeq S e he R} (hn : n < S.k) {E : Finset (Fin 4 × Site (S.cellNum n))}
+    (hE : E ⊆ S.bondsMeeting n hn.le (D.Ω (n + 1))) (W V : GField G (S.cellNum n)) :
+    D.IsLevelMove n hn.le (logMoveOn hG E W V) :=
+  D.isLevelMove_of_forall_notMem hn fun _ hb ↦ logMoveOn_of_notMem hG fun h ↦ hb (hE h)
 
 end GField
 

@@ -154,6 +154,17 @@ theorem stepFineMove_apply (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG
     simp [stepFineBond, Site.cast_cast]
   · exact Function.extend_apply' _ _ _ (mt (D.exists_stepFineBond_eq_iff n hn b).1 h)
 
+/-- **A function on `𝖻(𝒪)`, extended by `0`, is a move of the layer `n`** (`IsLevelMove`, Core
+`prop:action-fluctuation`): it vanishes off the bonds meeting `Ω_{n+1}`, whose first ends lie in
+`Ω_n`. -/
+theorem isLevelMove_stepFineMove [NeZero R] (Y : (D.stepCoordinateSets n hn).fine → LieSpace hG) :
+    D.IsLevelMove n (by omega) (D.stepFineMove hG n hn Y) :=
+  D.isLevelMove_of_forall_notMem (by omega) fun b hb ↦ by
+    have h : (b.1, b.2.cast (S.L_mul_cellNum_succ (by omega)).symm) ∉
+        (D.stepCoordinateSets n hn).fine :=
+      fun h ↦ hb ((D.unitBond_mem_fine_stepCoordinateSets_iff hn).1 h)
+    rw [stepFineMove_apply, dite_eq_right h]
+
 end FineMove
 
 /-! ### The moves of the field of the layer `n` -/
@@ -171,6 +182,12 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadi
 def stepMove (g : ℝ) (A : D.StepFluct hG n hn) : Fin 4 × Site (S.cellNum n) → LieSpace hG :=
   D.stepFineMove hG n hn (linearisedField hG r S.L (D.stepCoordinateSets n hn)
     (D.stepReference hr hG 𝔱 a₀v a₁v n hn V).toConfig (g • A))
+
+/-- **The move of the coordinates is a move of the layer `n`** (`IsLevelMove`, Core
+`prop:action-fluctuation`: `B'` lives on `𝖻(𝒪)`). -/
+theorem isLevelMove_stepMove [NeZero R] (g : ℝ) (A : D.StepFluct hG n hn) :
+    D.IsLevelMove n (by omega) (D.stepMove hr hG 𝔱 a₀v a₁v n hn V g A) :=
+  D.isLevelMove_stepFineMove hG n hn _
 
 /-- **The moved field is `e^{iB'}V^{(n)}`** (Core, `eq:fluctuation-weight`): the field of the
 coordinates (`stepMovedField`) is `e^{iB'(gA)}` (`GField.expChart`, `B'(gA)` the move

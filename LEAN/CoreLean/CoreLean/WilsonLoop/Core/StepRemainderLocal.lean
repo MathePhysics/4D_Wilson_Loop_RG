@@ -235,6 +235,7 @@ theorem exists_sum_eq_neg_action_expMul [ConnectedSpace G.carrier] (hG : G.LieIn
         Real.exp (-(128 * κ₁))) by rwa [mem_ball_zero_iff, norm_toLieC_comp_eq_norm_lieForm])
     refine ⟨hT.move_mem_ball A (hA.trans_le hρ₁), ?_⟩
     obtain ⟨hH, -, -⟩ := h𝓗.isMinimal _ (hT.move_mem_ball A (hA.trans_le hρ₁))
+      (D.isLevelMove_stepMove hr hG _ a₀v a₁v n hn V 1 A)
     have him (U : Config N S.size) (hU : U.IsGaugeField) : (CoreLean.action U).im = 0 := by
       simpa using im_weightedAction_eq_zero 1 hU
     have hU := GField.isGaugeField_toConfig
@@ -371,7 +372,7 @@ theorem exists_stepActionRemainder_eq_sum_sub_taylor [ConnectedSpace G.carrier]
     intro A hA
     obtain ⟨hmem, hsum⟩ := hid A hA
     have hact := h𝓗.action_orderBackground_eq (hset.two_mul_L_le hLM) hold
-      (TransportRule.mean S hr hG) hmem
+      (TransportRule.mean S hr hG) hmem (D.isLevelMove_stepMove hr hG _ a₀v a₁v n hn V 1 A)
     rw [← stepOldBackground_eq_orderBackground] at hact
     rw [stepActionRemainder, hact, one_pow, inv_one, one_mul]
     simp only [Ftot, hι, hsum, stepBackground]

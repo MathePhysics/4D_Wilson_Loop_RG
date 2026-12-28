@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LocalisationGrid
+public import CoreLean.WilsonLoop.Core.SequenceLevelMove
 
 /-!
 # The rows of the constraint field on the old sequence of a step
@@ -15,8 +16,6 @@ bonds meeting `Ω_{n+1}`: by the separation `eq:separation` the first end of suc
 
 ## Main statements
 
-* `DomainSeq.centre_mem_Ω_of_mem_bondsMeeting`: the first end of a bond of `T^{(n)}` meeting
-  `Ω_{n+1}` lies in `Ω_n`.
 * `DomainSeq.isLevelRow_walkSeq_iff`: on the old sequence read with the block size of the walks,
   a bond of the layer `n` is a row of the selection if and only if its bond of `T^{(n)}` is in it.
 
@@ -33,29 +32,7 @@ open Lattices SequenceAverages SequenceIndex MultiscaleAverages WalkLocal Retain
   WalkFamilies
 
 variable {S : Scales} {e R n w : ℕ} {he : e ≤ S.mT} [NeZero R] (D : DomainSeq S e he R)
-  (hn : n < S.k)
-
-/-- **The first end of a bond of `T^{(n)}` meeting `Ω_{n+1}` lies in `Ω_n`** (Core `def:sequence`,
-`eq:separation`): the two ends are `L^n` apart, much less than the separation `R M L^n`.  This is
-`lem:layer-bonds`(i), which upstream proves on the level lattice of a `SeqDom`
-(`RetainedUnit.box_point_mem_Ω`). -/
-theorem DomainSeq.centre_mem_Ω_of_mem_bondsMeeting {b : Fin 4 × Site (S.cellNum n)}
-    (hb : b ∈ S.bondsMeeting n hn.le (D.Ω (n + 1))) : (S.cells n hn.le).centre b.2 ∈ D.Ω n := by
-  rcases Scales.mem_bondsMeeting.1 hb with h | h
-  · exact D.Ω_succ_subset n h
-  rcases Nat.eq_zero_or_pos n with rfl | hpos
-  · rw [D.Ω_zero]
-    exact Finset.mem_univ _
-  by_contra hc
-  have hsep := D.sep n hpos hn _ (Finset.mem_compl.2 hc) _ h
-  have hd : R * S.L ^ e * S.L ^ n + 1 ≤ S.L ^ n - 1 :=
-    hsep.trans (Nat.sub_le_sub_right ((S.cells n hn.le).dinf_centre_add_unit_le b.2 b.1) 1)
-  have hR : 1 ≤ R * S.L ^ e := Nat.one_le_iff_ne_zero.2
-    (mul_ne_zero (NeZero.ne R) (pow_ne_zero _ S.L_pos.ne'))
-  have hL := Nat.le_mul_of_pos_left (S.L ^ n) hR
-  omega
-
-variable (hw : w ≤ e)
+  (hn : n < S.k) (hw : w ≤ e)
 
 local notation "Wseq" => walkSeq D.toSeqDom n w hw (retained_base_cells hw)
 

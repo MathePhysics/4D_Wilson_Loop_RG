@@ -327,7 +327,8 @@ theorem exists_stepMovedAction_expansion [ConnectedSpace G.carrier] (hG : G.LieI
     exact hc.continuousAt.preimage_mem_nhds (Metric.isOpen_ball.mem_nhds (by simpa using ha₈))
   filter_upwards [hexp, hball] with Y hY hYb
   rw [stepMovedAction,
-    h𝓗.action_orderBackground_eq (hset.two_mul_L_le hLMc) hold (TransportRule.mean S hr hG) hYb]
+    h𝓗.action_orderBackground_eq (hset.two_mul_L_le hLMc) hold (TransportRule.mean S hr hG) hYb
+      (D.isLevelMove_stepFineMove hG n hn Y)]
   exact hY
 
 /-- **The derivatives of the moved action at `0`** (Core, `eq:action-fluctuation` read at

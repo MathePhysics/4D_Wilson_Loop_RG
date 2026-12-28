@@ -206,7 +206,7 @@ theorem IsStepParamField.isStepCubeTerms {r : ℝ} {hr : G.IsLogRadius r} {D : D
     obtain ⟨B₆', δ', hH1⟩ := hH.exists_isStepMoveField
     rw [LocalisationField.cubeTerm_one, hcs.stepMoveC_toLieC (hA.le.trans hρ)]
     exact h𝓗.phiBox_eq hH1 hold ha₁ (hcs.toLieC_stepMove_mem_ball hρ ha₈ hA)
-      (hcs.toLieC_stepMove_mem_ball hρ hε hA) _
+      (hcs.toLieC_stepMove_mem_ball hρ hε hA) (D.isLevelMove_stepMove hr hG _ a₀v a₁v n hn V 1 A) _
 
 end Terms
 

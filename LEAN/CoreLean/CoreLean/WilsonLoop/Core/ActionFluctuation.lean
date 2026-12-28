@@ -2,6 +2,7 @@ module
 
 public import CoreLean.SmallFieldBlocks
 public import CoreLean.WilsonLoop.Core.RegularFieldsMove
+public import CoreLean.WilsonLoop.Core.SequenceLevelMove
 public import CoreLean.WilsonLoop.Core.SequenceSiteDistance
 public import CoreLean.WilsonLoop.Core.StepOldBackground
 public import CoreLean.WilsonLoop.Core.TorusBackground
@@ -22,8 +23,9 @@ constraint field `𝔟` of the moved data (`lem:nearby-critical`, `thm:minimiser
 
 This file states the proposition once, for every move `B'` of the field of the layer `n` (not only
 for the coordinates of the fluctuation), as a holomorphic family `B' ↦ 𝓗(𝔟_{B'})` with the
-properties which its users read: the minimality of the moved configuration at real `B'`, and the
-decay of `thm:background-field`(iv) away from the moved bonds.
+properties which its users read: the minimality of the moved configuration at the real moves `B'`
+of the layer `n` (`DomainSeq.IsLevelMove`: vanishing at the bonds whose first end lies outside
+`Ω_n`), and the decay of `thm:background-field`(iv) away from the moved bonds.
 
 ## Main definitions
 
@@ -51,6 +53,15 @@ The proposition itself, the existence of such a field in the setting of a step, 
   end in `Ω_n` are not read by the old sequence), with values in `𝔤^c`; at real `B'` the
   minimiser of the old sequence is a `G`-valued gauge transform of `e^{ia₀𝓗(B')}U`
   (`GField.spacingMove`).
+* **The moves of the minimality.**  The Core asks the minimality at the moves `B'` on the bonds
+  `𝖻(𝒪)` meeting `Ω_{n+1}`, extended by `0`.  Here it is asked at the real moves of the layer `n`
+  (`DomainSeq.IsLevelMove`), which vanish at the bonds of `T^{(n)}` whose first end lies outside
+  `Ω_n`; they contain the Core's moves (`DomainSeq.isLevelMove_of_forall_notMem`).  At every real
+  move it would be false for the critical solution of the chart when the old sequence is not full:
+  at a bond of the layer `n` with its first end outside `Ω_n` and its second end in `Ω_n` the
+  constraint field of the chart (its rows, `Lattices.LBond.IsLevelRow`) does not read the move,
+  while the moved data do, and a loop of constrained bonds through it carries the holonomy of the
+  move.  The holomorphy, the decay and the regularity are asked at every move.
 * **The bounds.**  `thm:background-field`(iv) bounds the derivative of `𝓗` in a direction carried
   by one bond `c'` by `B₆ e^{-δ₂ d(y, c'_-)}` at the sites `x` of the block of `y ∈ Γ_j`, in the
   units `a_j`, `a_j²` of the layer of `x`.  Integrated along the segment from `0` to `B'`, one bond
@@ -143,8 +154,11 @@ the layer `n`, with values in `𝔤^c`,
   `a_j ‖𝓗(B')(x)‖ + a_j² ‖(∇_U 𝓗(B'))(x)‖ ≤ B₆ Σ_{c'} ‖B'(c')‖ e^{-δ d(y, c'_-)}`, `d` the weighted
   distance of the old sequence (`thm:background-field`(iv), integrated from `0` to `B'`);
 * at real `B'`, the moved data `oldMovedData` are regular for the old sequence with the constant
-  `a^v_1`, and `(e^{ia₀𝓗(B')}U)^w` is a minimal configuration of the old sequence for them, for a
-  gauge transformation `w` with values in `G`, `𝓗(B')` taking its values in `𝔤`. -/
+  `a^v_1`;
+* at a real move `B'` of the layer `n` (`IsLevelMove`: it vanishes at the bonds whose first end
+  lies outside `Ω_n`, as the Core's moves on `𝖻(𝒪)` do), `(e^{ia₀𝓗(B')}U)^w` is a minimal
+  configuration of the old sequence for the moved data, for a gauge transformation `w` with values
+  in `G`, `𝓗(B')` taking its values in `𝔤`. -/
 structure IsStepMoveField (a₀v a₁v : ℝ) (n : ℕ) (hn : n ≤ S.k) (V : Data G S)
     (U : GField G S.size) (a₈ B₆ δ : ℝ)
     (𝓗 : (Fin 4 × Site (S.cellNum n) → G.lieCSubmodule hG) → Form1 N S.size) : Prop where
@@ -166,10 +180,10 @@ structure IsStepMoveField (a₀v a₁v : ℝ) (n : ℕ) (hn : n ≤ S.k) (V : Da
   isRegularData : ∀ B : Fin 4 × Site (S.cellNum n) → LieSpace hG,
     (fun c ↦ LieSpace.toLieC hG (B c)) ∈ Metric.ball 0 a₈ →
       IsRegularData hr (D.truncate n) univ (oldMovedData hr hG n hn V U B) a₁v
-  /-- At real `B'` the moved configuration is minimal for the old sequence and the moved data
-  (`prop:action-fluctuation`, "The minimiser"). -/
+  /-- At a real move `B'` of the layer `n` the moved configuration is minimal for the old sequence
+  and the moved data (`prop:action-fluctuation`, "The minimiser"). -/
   isMinimal : ∀ B : Fin 4 × Site (S.cellNum n) → LieSpace hG,
-    (fun c ↦ LieSpace.toLieC hG (B c)) ∈ Metric.ball 0 a₈ →
+    (fun c ↦ LieSpace.toLieC hG (B c)) ∈ Metric.ball 0 a₈ → D.IsLevelMove n hn B →
       ∃ (hH : ∀ μ x, 𝓗 (fun c ↦ LieSpace.toLieC hG (B c)) μ x ∈ G.lie)
         (w : Site S.size → G.carrier),
         IsMinimal hr (D.truncate n) univ hG a₀v (oldMovedData hr hG n hn V U B)
@@ -206,30 +220,30 @@ theorem IsStepMoveField.congr {a₀v a₁v : ℝ} {n : ℕ} {hn : n ≤ S.k} {V 
   map_zero := (h𝓗 (Metric.mem_ball_self ha)).symm.trans h.map_zero
   norm_le B hB := h𝓗 hB ▸ h.norm_le B hB
   isRegularData := h.isRegularData
-  isMinimal B hB := by
-    obtain ⟨hH, w, hmin⟩ := h.isMinimal B hB
+  isMinimal B hB hBl := by
+    obtain ⟨hH, w, hmin⟩ := h.isMinimal B hB hBl
     have e := h𝓗 hB
     exact ⟨e ▸ hH, w, by convert hmin using 4; exact e.symm⟩
 
 /-- **`A(U_n(e^{iB'}V^{(n)})) = A(e^{ia₀𝓗(B')}U)`** (Core, `prop:action-fluctuation`, its first
-identity): for a field `𝓗` of the moves (`IsStepMoveField`) and a real move `B'` in its polydisc,
-the minimal configuration `U_n` of the old sequence in the axial gauge of the rule `𝔱`
-(`orderBackground`), for the data with the field `e^{iB'}M^n(U)` on the layer `n`, has the action
-of the configuration `e^{ia₀𝓗(B')}U` (`CoreLean.expMul`, the move of a configuration by a
-`1`-form with values in `𝔤^c`): both are minimal (`action_orderBackground_eq_of_isMinimal`), and
-the action is gauge invariant (`lem:action`(ii)). -/
+identity): for a field `𝓗` of the moves (`IsStepMoveField`) and a real move `B'` of the layer `n`
+(`IsLevelMove`) in its polydisc, the minimal configuration `U_n` of the old sequence in the axial
+gauge of the rule `𝔱` (`orderBackground`), for the data with the field `e^{iB'}M^n(U)` on the layer
+`n`, has the action of the configuration `e^{ia₀𝓗(B')}U` (`CoreLean.expMul`, the move of a
+configuration by a `1`-form with values in `𝔤^c`): both are minimal
+(`action_orderBackground_eq_of_isMinimal`), and the action is gauge invariant (`lem:action`(ii)). -/
 theorem IsStepMoveField.action_orderBackground_eq {a₀v a₁v B₃ : ℝ} {n : ℕ} {hn : n ≤ S.k}
     {V : Data G S} {U : GField G S.size} {a₈ B₆ δ : ℝ}
     {𝓗 : (Fin 4 × Site (S.cellNum n) → G.lieCSubmodule hG) → Form1 N S.size}
     (h𝓗 : D.IsStepMoveField hr hG a₀v a₁v n hn V U a₈ B₆ δ 𝓗) (hRM : 2 * S.L ≤ R * S.L ^ e)
     (H : MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃) (𝔱 : TransportRule G S)
     {B : Fin 4 × Site (S.cellNum n) → LieSpace hG}
-    (hB : (fun c ↦ LieSpace.toLieC hG (B c)) ∈ Metric.ball 0 a₈) :
+    (hB : (fun c ↦ LieSpace.toLieC hG (B c)) ∈ Metric.ball 0 a₈) (hBl : D.IsLevelMove n hn B) :
     (CoreLean.action
         (D.orderBackground hr hG 𝔱 a₀v a₁v n (oldMovedData hr hG n hn V U B)).toConfig).re =
       (CoreLean.action (CoreLean.expMul (S.spacing 0 : ℂ) (𝓗 fun c ↦ LieSpace.toLieC hG (B c))
         U.toConfig)).re := by
-  obtain ⟨hH, w, hmin⟩ := h𝓗.isMinimal B hB
+  obtain ⟨hH, w, hmin⟩ := h𝓗.isMinimal B hB hBl
   rw [action_orderBackground_eq_of_isMinimal hRM H (h𝓗.isRegularData B hB) hmin 𝔱,
     GField.spacingMove, GField.toConfig_gauge, action_gauge, GField.toConfig_move_smul _ hH]
 

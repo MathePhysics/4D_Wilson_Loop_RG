@@ -21,12 +21,12 @@ and those of the critical solution of a critical ball.
 
 ## Main statements
 
-* `DomainSeq.exists_norm_le_of_forall_analyticAt`: a map of the moves analytic on the closed
+* `DomainSeq.exists_norm_le_of_analyticOnNhd`: a map of the moves analytic on the closed
   polydisc and zero at zero has the bound of a field of the moves, with the rate `δ = 0`.
 * `DomainSeq.IsStepSetting.isRegularData_oldMovedData`: the data of the old sequence moved by
   `e^{iB'}` on the layer `n` are regular with the constant `max(ε₁, 2 max(B₃, 0) ε₁) + 4‖B'‖_∞`.
-* `MinimalOrbit.exists_isMinimal_spacingMove_criticalSolution`: at a real move which vanishes at the
-  bonds with first end outside `Ω_n`, the moved critical solution of a critical ball is minimal, up
+* `MinimalOrbit.exists_isMinimal_spacingMove_criticalSolution`: at a real move of the layer `n`
+  (`DomainSeq.IsLevelMove`), the moved critical solution of a critical ball is minimal, up
   to a gauge transformation, for the old sequence and the moved data.
 * `LocalisationChart.analyticAt_criticalSolution_bondRows`: the critical solution of a critical
   ball at the rows of a function of the bonds with values in `𝔤^c` is holomorphic on the closed
@@ -70,11 +70,12 @@ holomorphic at every move `‖B'‖_∞ ≤ a₈` and `𝓗(0) = 0`, then for so
 and every move in the open polydisc,
 `a_j ‖𝓗(B')(x)‖ + a_j² ‖(∇_U 𝓗(B'))(x)‖ ≤ B₆ Σ_c ‖B'(c)‖`, `a_j` the spacing of the layer of `x`
 in the old sequence.  The map is Lipschitz on the closed polydisc
-(`exists_norm_sub_le_mul_of_forall_analyticAt`), and the covariant difference is linear. -/
-theorem exists_norm_le_of_forall_analyticAt
+(`AnalyticOnNhd.exists_norm_sub_le_mul`), and the covariant difference is linear.  The
+conclusion keeps the factor `e^{-0 · d}` so that it is the field `IsStepMoveField.norm_le` at
+`δ = 0`. -/
+theorem exists_norm_le_of_analyticOnNhd
     {𝓗 : (Fin 4 × Site (S.cellNum n) → G.lieCSubmodule hG) → Form1 N S.size} {a₈ : ℝ}
-    (h𝓗 : ∀ B ∈ closedBall (0 : Fin 4 × Site (S.cellNum n) → G.lieCSubmodule hG) a₈,
-      AnalyticAt ℂ 𝓗 B) (h0 : 𝓗 0 = 0) (hn : n ≤ S.k) (U : GField G S.size) :
+    (h𝓗 : AnalyticOnNhd ℂ 𝓗 (closedBall 0 a₈)) (h0 : 𝓗 0 = 0) (hn : n ≤ S.k) (U : GField G S.size) :
     ∃ B₆ ≥ (0 : ℝ), ∀ B ∈ ball (0 : Fin 4 × Site (S.cellNum n) → G.lieCSubmodule hG) a₈,
       ∀ (μ ν : Fin 4) (x : Site S.size),
         S.spacing ((D.truncate n).toDomSeq.sc x) * ‖𝓗 B μ x‖ +
@@ -83,7 +84,7 @@ theorem exists_norm_le_of_forall_analyticAt
           B₆ * ∑ c : Fin 4 × Site (S.cellNum n), ‖B c‖ *
             Real.exp (-(0 * (D.truncate n).siteDist (bc (D.truncate n).toDomSeq x)
               ((S.cells n hn).centre c.2))) := by
-  obtain ⟨C, hC0, hC⟩ := exists_norm_sub_le_mul_of_forall_analyticAt h𝓗
+  obtain ⟨C, hC0, hC⟩ := h𝓗.exists_norm_sub_le_mul
   -- the spacings of the layers and the covariant differences, bounded by their sums
   set Ks := ∑ y : Site S.size, S.spacing ((D.truncate n).toDomSeq.sc y) with hKs
   let Dν : Fin 4 → (Form0 N S.size →L[ℂ] Form0 N S.size) := fun ν ↦
@@ -157,8 +158,9 @@ theorem IsStepSetting.isRegularData_oldMovedData
 `prop:action-fluctuation`, "The minimiser", `thm:critical`(iii), `eq:moved-minimiser`): at numbers
 at which `thm:minimiser` holds for the old sequence `D.truncate n`, let `U` have the data `V_o`
 (`V` with `M^n(U)` on the layer `n`), and let a real move `B'` of the layer `n`, `‖B'‖_∞ < log 2`,
-vanish at the bonds whose first end is outside `Ω_n` (in the Core `B'` lives on `𝖻(𝒪)`), with
-regular moved data `e^{iB'}V_o` (`oldMovedData`).  For a critical ball of the regularity
+vanish at the bonds whose first end is outside `Ω_n` (`DomainSeq.IsLevelMove`; in the Core `B'`
+lives on `𝖻(𝒪)`), with regular moved data `e^{iB'}V_o` (`oldMovedData`).  For a critical ball of
+the regularity
 `a ≥ ‖B'‖_∞` at `U` on the old sequence regarded with a block size `L^w`, `w ≤ e`, whose real
 moves land in `𝔘(a₀)`, `0 ≤ a₀ ≤ a^v_0, c₂`, the configuration `e^{ia₀𝓗(𝔟)}U` is, up to a gauge
 transformation, minimal for the old sequence and the moved data; `𝓗(𝔟)` is the critical solution at
@@ -177,7 +179,7 @@ theorem _root_.CoreLean.WilsonLoop.MinimalOrbit.exists_isMinimal_spacingMove_cri
     {B : Fin 4 × Site (S.cellNum n) → LieSpace hG}
     (hV : IsRegularData hr (D.truncate n) univ (oldMovedData hr hG n hn V U B) a₁v)
     (hB : ‖fun c ↦ LieSpace.toLieC hG (B c)‖ < Real.log 2)
-    (hsupp : ∀ b, (S.cells n hn).centre b.2 ∉ D.Ω n → B b = 0)
+    (hsupp : D.IsLevelMove n hn B)
     {w : ℕ} (hw : w ≤ e) {T : SeqDom} (hT : T = ((D.truncate n).reblock w hw).toSeqDom)
     (hs : S.size = SequenceAverages.N0 T) (hl : nn (hS T) T.mT T.k n = S.cellNum n)
     {U' : Config N (SequenceAverages.N0 T)} (hU' : U' = U.toConfig.cast hs)

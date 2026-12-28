@@ -46,8 +46,7 @@ step, with the locality in the moves, the bound of the action and the field at o
   `DomainSeq.exists_stepParamField_of_localisationChart`: `a_n⁻¹` times the field of the chart with
   the selection of all bonds of `T^{(n)}` (`LocalisationChart.toLocalisationField`), from the
   locality in the moves (`LocalisationChart.field_eq_of_stepMoveReads`) and the two other
-  statements of `Core/StepParamFieldChart.lean`; the field at one is proved there except at the
-  moves off the rows of the chart.
+  statements of `Core/StepParamFieldChart.lean`, all proved.
 
 ## Implementation notes
 
@@ -116,22 +115,23 @@ variable {a₀v a₁v B₃ : ℝ} {n : ℕ} {hn : n ≤ S.k} {V : Data G S} {U :
 /-- **The weighted action of the moved configuration does not depend on the field of the moves**
 (Core, `prop:action-fluctuation` with `thm:minimiser`(i′) for the old sequence and
 `lem:action`(ii)): for two fields `𝓗`, `𝓗'` of the moves at `U` (`IsStepMoveField`) and a real move
-`B'` in both polydiscs, the configurations `e^{ia₀𝓗(B')}U` and `e^{ia₀𝓗'(B')}U` have the same
-weighted action `A(ζ, ·)` for every weight `ζ`: up to gauge transformations both are minimal for
-the old sequence and the moved data, which are regular with the constant `a^v_1`, so they lie in
-one orbit of `𝒢_𝐁` (`MinimalOrbit.isMinimal_orbit`), and the weighted action is gauge invariant
-(`actionW_gauge`). -/
+`B'` of the layer `n` (`IsLevelMove`) in both polydiscs, the configurations `e^{ia₀𝓗(B')}U` and
+`e^{ia₀𝓗'(B')}U` have the same weighted action `A(ζ, ·)` for every weight `ζ`: up to gauge
+transformations both are minimal for the old sequence and the moved data, which are regular with
+the constant `a^v_1`, so they lie in one orbit of `𝒢_𝐁` (`MinimalOrbit.isMinimal_orbit`), and the
+weighted action is gauge invariant (`actionW_gauge`). -/
 theorem IsStepMoveField.actionW_expMul_eq
     (h𝓗 : D.IsStepMoveField hr hG a₀v a₁v n hn V U a₈ B₆ δ 𝓗)
     (h𝓗' : D.IsStepMoveField hr hG a₀v a₁v n hn V U a₈' B₆' δ' 𝓗')
     (hold : MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃) (ha₁ : 0 ≤ a₁v)
     {B : Fin 4 × Site (S.cellNum n) → LieSpace hG}
     (hB : (fun c ↦ LieSpace.toLieC hG (B c)) ∈ ball 0 a₈)
-    (hB' : (fun c ↦ LieSpace.toLieC hG (B c)) ∈ ball 0 a₈') (ζ : Site S.size → ℝ) :
+    (hB' : (fun c ↦ LieSpace.toLieC hG (B c)) ∈ ball 0 a₈') (hBl : D.IsLevelMove n hn B)
+    (ζ : Site S.size → ℝ) :
     actionW ζ (expMul (S.spacing 0 : ℂ) (𝓗' fun c ↦ LieSpace.toLieC hG (B c)) U.toConfig) =
       actionW ζ (expMul (S.spacing 0 : ℂ) (𝓗 fun c ↦ LieSpace.toLieC hG (B c)) U.toConfig) := by
-  obtain ⟨hH, w, hmin⟩ := h𝓗.isMinimal B hB
-  obtain ⟨hH', w', hmin'⟩ := h𝓗'.isMinimal B hB'
+  obtain ⟨hH, w, hmin⟩ := h𝓗.isMinimal B hB hBl
+  obtain ⟨hH', w', hmin'⟩ := h𝓗'.isMinimal B hB' hBl
   obtain ⟨g, -, hg⟩ := DomainSeq.restrict_univ_mem_orbit_detGauges_iff.1
     (hold.isMinimal_orbit _ a₁v ha₁ le_rfl (h𝓗.isRegularData B hB) _ _ hmin hmin')
   have hconf := congrArg GField.toConfig hg
@@ -143,17 +143,19 @@ theorem IsStepMoveField.actionW_expMul_eq
 
 /-- **The action of a cube at the moved configuration does not depend on the field of the moves**
 (`IsStepMoveField.actionW_expMul_eq`): `Φ_□(𝓗'(B')) = Φ_□(𝓗(B'))` for the action `Φ_□` of a cube
-(`DirectAction.phiBox`) at `U` with the fine spacing `a₀`. -/
+(`DirectAction.phiBox`) at `U` with the fine spacing `a₀`, at a real move `B'` of the layer `n`
+(`IsLevelMove`). -/
 theorem IsStepMoveField.phiBox_eq
     (h𝓗 : D.IsStepMoveField hr hG a₀v a₁v n hn V U a₈ B₆ δ 𝓗)
     (h𝓗' : D.IsStepMoveField hr hG a₀v a₁v n hn V U a₈' B₆' δ' 𝓗')
     (hold : MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃) (ha₁ : 0 ≤ a₁v)
     {B : Fin 4 × Site (S.cellNum n) → LieSpace hG}
     (hB : (fun c ↦ LieSpace.toLieC hG (B c)) ∈ ball 0 a₈)
-    (hB' : (fun c ↦ LieSpace.toLieC hG (B c)) ∈ ball 0 a₈') (ζ : Site S.size → ℝ) :
+    (hB' : (fun c ↦ LieSpace.toLieC hG (B c)) ∈ ball 0 a₈') (hBl : D.IsLevelMove n hn B)
+    (ζ : Site S.size → ℝ) :
     DirectAction.phiBox ζ U.toConfig (S.spacing 0) (𝓗' fun c ↦ LieSpace.toLieC hG (B c)) =
       DirectAction.phiBox ζ U.toConfig (S.spacing 0) (𝓗 fun c ↦ LieSpace.toLieC hG (B c)) := by
-  rw [DirectAction.phiBox, DirectAction.phiBox, h𝓗.actionW_expMul_eq h𝓗' hold ha₁ hB hB']
+  rw [DirectAction.phiBox, DirectAction.phiBox, h𝓗.actionW_expMul_eq h𝓗' hold ha₁ hB hB' hBl]
 
 end MoveField
 
@@ -210,7 +212,12 @@ structure IsStepParamField (a₀v a₁v : ℝ) (hn : n + 1 ≤ S.k) (V : Data G 
     (∀ c, D.stepMoveReads n hn c ⊆ ((D.stepFluctGeometry n hn).bondsIn Y : Set _) →
       B₁ c.1 c.2 = B₂ c.1 c.2) → H s B₁ = H s B₂
   /-- `H(1, ·)` is a field of the moves (`prop:action-fluctuation`; the proof of
-  `lem:remainder-local`(i)) on the ball. -/
+  `lem:remainder-local`(i)) on the ball.  The constants `B₆`, `δ` are chosen here, inside the step,
+  so the decay bound `IsStepMoveField.norm_le` carries no content: it holds with `δ = 0` for every
+  map holomorphic near the closed polydisc and vanishing at `0`
+  (`DomainSeq.exists_norm_le_of_analyticOnNhd`).  What this field asks is the holomorphy,
+  `𝓗(0) = 0`, the regularity of the moved data and the minimality; the Core's decay with `B₆`, `δ`
+  uniform in the step is `DomainSeq.exists_isStepMoveField`. -/
   exists_isStepMoveField : ∃ B₆ δ : ℝ,
     D.IsStepMoveField hr hG a₀v a₁v n (by omega) V
       (stepBackgroundField hr D univ hG (TransportRule.mean S hr hG) a₀v a₁v V) ε B₆ δ
@@ -295,7 +302,7 @@ is accordingly `a_n⁻¹` times the constant `L^n C_𝐇` of the chart
 (`LocalisationChart.field_eq_of_stepMoveReads`), the bound of the action of the cubes
 (`exists_norm_phiBox_localisationChart_le`), both proved, and the field at one as a field of the
 moves (`exists_isStepMoveField_localisationChart`, reduced there to the critical solution of
-`thm:critical`, proved except at the moves off the rows of the chart). -/
+`thm:critical`). -/
 theorem exists_stepParamField_of_localisationChart [NeZero N] [ConnectedSpace G.carrier]
     (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) (W : LocalisationWalkConstants L) {ρ : ℝ}
     (hs : HasCriticalBalls hG L W.w ρ) :

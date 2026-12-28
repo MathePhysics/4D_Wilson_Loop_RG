@@ -385,7 +385,8 @@ theorem eventually_action_expMul_eq_action_moveC [ConnectedSpace G.carrier] {r :
     hγ0 hγc (stepBackgroundField hr D Finset.univ hG (TransportRule.mean S hr hG) a₀v a₁v V) hT
     D.size_eq_N0 hdata hlie hu hfib hreg hcrit
   -- the two configurations have the action of the minimal configuration of the old sequence
-  refine (h𝓗.action_orderBackground_eq hRM hold (TransportRule.mean S hr hG) hB).symm.trans ?_
+  refine (h𝓗.action_orderBackground_eq hRM hold (TransportRule.mean S hr hG) hB
+    (D.isLevelMove_stepFineMove hG n hn Y)).symm.trans ?_
   rw [action_orderBackground_eq_of_isCritical hRM hold le_rfl (h𝓗.isRegularData _ hB)
     (hcr.mono hγa) _, action_spacingMove_of_eq _ hT D.size_eq_N0 hlie]
   -- the constraint field of the moved data is `𝔟` (`row_moved`)

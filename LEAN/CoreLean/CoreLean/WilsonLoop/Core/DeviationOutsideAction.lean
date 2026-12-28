@@ -339,6 +339,7 @@ theorem exists_deviationBackground_move [ConnectedSpace G.carrier] :
     exact fun c' ↦ (hBle c').trans_lt (by linarith)
   -- `U` and `(e^{ia₀𝓗}Ũ)^w` are minimal for the old sequence and the moved data
   obtain ⟨hH, w, hmin⟩ := h𝓗.isMinimal B hB
+    (GField.isLevelMove_logMoveOn hG hk (h𝒮.Ω_succ ▸ subset_rfl) _ _)
   have hU := (isMinimal_congr (fieldsWithData_congr
     (hS.eqOnProblem_oldMovedData ha h𝒮 hbr hcl)) _).2 (hS.isMinimal_truncate_averages ha h𝒮)
   obtain ⟨g, hg⟩ := hold.isMinimal_orbit _ K.a₁v K.a₁v_pos.le le_rfl (h𝓗.isRegularData B hB) _ _

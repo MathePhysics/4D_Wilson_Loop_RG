@@ -2041,6 +2041,7 @@ public import CoreLean.WilsonLoop.Core.SequenceLandauGaugeOne
 public import CoreLean.WilsonLoop.Core.SequenceLandauKernelOne
 public import CoreLean.WilsonLoop.Core.SequenceLayerSlopes
 public import CoreLean.WilsonLoop.Core.SequenceLayers
+public import CoreLean.WilsonLoop.Core.SequenceLevelMove
 public import CoreLean.WilsonLoop.Core.SequenceMeanTransports
 public import CoreLean.WilsonLoop.Core.SequenceNorms
 public import CoreLean.WilsonLoop.Core.SequenceOperatorsAtOne

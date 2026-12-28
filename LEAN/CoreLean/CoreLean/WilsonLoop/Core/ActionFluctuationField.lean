@@ -205,7 +205,7 @@ theorem _root_.CoreLean.RetainedVariational.IsBackgroundFieldOn.isStepMoveField
     have h := hφ.regularData _ (hreal B hB)
     rw [← hdata] at h
     exact ((isRegularData_univ_iff_of_le_avgDomainConst hr hRM hε'c).2 h).mono hε'a
-  refine ⟨fun B hB ↦ ?_, ?_, fun B hB μ ν x ↦ ?_, hregB, fun B hB ↦ ?_⟩
+  refine ⟨fun B hB ↦ ?_, ?_, fun B hB μ ν x ↦ ?_, hregB, fun B hB _ ↦ ?_⟩
   · -- the holomorphy
     exact ((LinearMap.toContinuousLinearMap (Form1.castₗ (N := N) hd.symm).toLinearMap).analyticAt
       _).comp ((hφ.analyticOnNhd _ (hmem B hB)).comp
@@ -359,7 +359,7 @@ private theorem isStepMoveField_zero_of_eq_zero (hN : N = 0) (ha₀ : 0 ≤ a₀
   have hdev : ∀ {m : ℕ} [NeZero m] (W : GField G m) p, (plaqDev W p : ℝ) = 0 := fun W p ↦ by
     rw [Subsingleton.elim W 1, plaqDev_one, NNReal.coe_zero]
   refine ⟨analyticOnNhd_const, rfl, fun B _ μ ν x ↦ ?_, fun B _ j _ p _ _ ↦ (hdev _ p).trans_le ha₁,
-    fun B _ ↦ ⟨fun _ _ ↦ G.zero_mem_lie, fun _ ↦ 1,
+    fun B _ _ ↦ ⟨fun _ _ ↦ G.zero_mem_lie, fun _ ↦ 1,
       ⟨⟨fun j _ p _ ↦ (hdev _ p).trans_le (by positivity), fun j _ b _ _ ↦
         (norm_of_subsingleton _).trans_le (div_nonneg ha₀ (pow_nonneg (S.spacing_pos _).le _))⟩,
       fun _ _ _ _ _ _ ↦ Subsingleton.elim _ _⟩, fun X _ ↦ (congrArg _ (Subsingleton.elim _ X)).le⟩⟩
