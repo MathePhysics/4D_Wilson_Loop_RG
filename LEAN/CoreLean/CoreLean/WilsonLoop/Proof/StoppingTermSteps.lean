@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.GaugeGroup.RepConstCharacter
 public import CoreLean.WilsonLoop.Proof.ConfinedHistoryVolume
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
+public import CoreLean.WilsonLoop.Proof.LargeFieldSum
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.StoppingQuantitiesAdd
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
@@ -291,15 +292,12 @@ theorem exists_eventually_hasLargeFieldWeight_of_hasDensities (G : GaugeGroup N)
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∀ Bh : ℝ, 2 ≤ Bh →
       P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
         (·.HasLargeFieldWeight Bh) := by
-  -- The masses and the labels of the terms are those of the densities of the run, which are
-  -- densities of the Core (`HasDensities`, [WL] `thm:densities`), with the coefficients of the
-  -- flow.
-  have _ :=
-    @ZeroCouplingSetting.WLConstruction.HasDensities.exists_isHistoryDensities_levelTubeSetting
-  have _ := @ParameterConstants.TubeSetting.IsHistoryDensities.isConstructionDensity
-  have _ := @ZeroCouplingSetting.WLConstruction.stoppingTerms
-  -- The history volumes of the components are defined from the labels (`eq:history-quantities`).
-  have _ := @StoppingTerms.historyVolume
+  -- The bounds of the masses of the terms (`eq:term-majorant`, `eq:history-payment`,
+  -- `eq:trivial-term-lower`), the sum over the terms (`eq:pattern-sum`) and the reduction to the
+  -- weights `e^{B_h P(X)}`.
+  have _ := @exists_eventually_hasLargeFieldMassBound_of_hasDensities
+  have _ := @DensityExpansion.HasLargeFieldMassBound.tsum_indicator_le
+  have _ := @StoppingTerms.largeFieldWeight_of_tsum_indicator_le
   sorry
 
 end WilsonLoop

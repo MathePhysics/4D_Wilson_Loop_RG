@@ -566,6 +566,7 @@ public import CoreLean.WilsonLoop.Core.ComplexMove
 public import CoreLean.WilsonLoop.Core.ComplexSecondOrderForm
 public import CoreLean.WilsonLoop.Core.ComplexStageData
 public import CoreLean.WilsonLoop.Core.ComponentBody
+public import CoreLean.WilsonLoop.Core.ComponentCredit
 public import CoreLean.WilsonLoop.Core.ComponentCubes
 public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.ComponentFactorIntegral
@@ -3061,6 +3062,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.EdgeForest
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.EdgeTree
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamilies
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentFamiliesMeeting
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentProductSum
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsIn
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInCount
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInIso
@@ -3615,6 +3617,8 @@ public import CoreLean.WilsonLoop.Proof.InsertionTotal
 public import CoreLean.WilsonLoop.Proof.InsertionTotalRun
 public import CoreLean.WilsonLoop.Proof.InverseSquare
 public import CoreLean.WilsonLoop.Proof.IteratedAverage
+public import CoreLean.WilsonLoop.Proof.LargeFieldMass
+public import CoreLean.WilsonLoop.Proof.LargeFieldSum
 public import CoreLean.WilsonLoop.Proof.LatticeInvariance
 public import CoreLean.WilsonLoop.Proof.LatticeSymmetry
 public import CoreLean.WilsonLoop.Proof.LengthsAtStep
