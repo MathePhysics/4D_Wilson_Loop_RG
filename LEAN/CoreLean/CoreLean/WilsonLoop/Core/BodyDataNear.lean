@@ -23,6 +23,8 @@ of the label and of the second configuration both have the layer `n` only.
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.AreSmallOld.bondCells_subset_bodyDomain_sdiff`: the outer bonds.
+* `CoreLean.WilsonLoop.Label.IsBodySeq.mem_bondsWithin_sdiff`: the outer bonds of a link of the body
+  lie off `X^{∼1}`.
 * `CoreLean.WilsonLoop.Label.IsBodySeq.bodyDomain_sdiff_subset_Ω`: off `X^{∼-2}` the domains of the
   body lie in the last domains of the sequences of the chain.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.pairBoxData_apply_of_mem_bodyDomain_sdiff`,
@@ -80,6 +82,36 @@ theorem _root_.CoreLean.WilsonLoop.Label.IsBodySeq.bodyDomain_sdiff_subset_Ω
   exact hS.subset_Ω (mem_sdiff.2 ⟨CubeSystem.mem_minimalDomain_of_enlargeSites_subset (by omega)
     𝔟.M₁_le 𝔟.eMc_add_two_le enlargeSites_bodyDomain.subset hxY
       (by rw [Blocks.dinf_self]; exact Nat.zero_le _) le_rfl, hxI⟩)
+
+omit h𝒳 hX in
+/-- `(X^{∼1})^{∼1} ⊆ 𝖻_X^{∼k}`, the outer operation with the cubes of `π_n` (Core,
+`def:wilson-part`). -/
+theorem _root_.CoreLean.WilsonLoop.Label.enlargeSites_componentNbhd_one_subset_bodyDomain
+    {k : ℕ} : (C.pi n ℓ.ord_le).enlargeSites 1 (ℓ.componentNbhd X 1) ⊆ ℓ.bodyDomain X k := by
+  refine (CubeGrid.enlargeSites_subset_of_dvd (C.pi_side_dvd_r ℓ.ord_le) (by norm_num) _).trans
+    (Subset.trans ?_ componentNbhd_two_subset_bodyDomain)
+  rw [componentNbhd, CubeGrid.enlargeSites_enlargeSites, componentNbhd]
+
+omit h𝒳 hX in
+/-- **The outer bonds of a link lie off `X^{∼1}`** (Core, `def:chain-pair`(iii)–(v),
+`def:localised-sequence`): the localisation to `𝖻_X^{∼k}` leaves `X^{∼1}`, because of the layer of
+cubes of `X^{∼2} ⊆ 𝖻_X^{∼k}` about it. -/
+theorem _root_.CoreLean.WilsonLoop.Label.IsBodySeq.mem_bondsWithin_sdiff
+    {𝔟 : BoundaryParams C G} {k : ℕ} {S : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27}
+    (hS : ℓ.IsBodySeq X 𝔟 k S) (hL : 28 ≤ C.L) {i : ℕ} {hi : i ≤ C.k} (hin : i < n)
+    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ S.layerBonds i hi)
+    (hbT : b ∈ C.bondsWithin i hi (ℓ.bodyDomain X k \ ℓ.componentInterior X 2)) :
+    b ∈ C.bondsWithin i hi (ℓ.bodyDomain X k \ ℓ.componentNbhd X 1) := by
+  obtain ⟨-, h₁, h₂⟩ := (DomainSeq.mem_layerBonds _).1 hb
+  obtain ⟨hz₁, hz₂⟩ := Scales.mem_bondsWithin.1 hbT
+  have key {x : Site C.size} (hx : x ∈ ℓ.bodyDomain X k \ ℓ.componentInterior X 2)
+      (hxΩ : x ∉ S.Ω (i + 1)) : x ∈ ℓ.bodyDomain X k \ ℓ.componentNbhd X 1 := by
+    obtain ⟨hxY, hxI⟩ := mem_sdiff.1 hx
+    refine mem_sdiff.2 ⟨hxY, fun h ↦ hxΩ (S.Ω_anti hin (hS.subset_Ω (mem_sdiff.2 ⟨?_, hxI⟩)))⟩
+    exact CubeSystem.mem_minimalDomain_of_enlargeSites_subset (by omega) 𝔟.M₁_le
+      𝔟.eMc_add_two_le enlargeSites_componentNbhd_one_subset_bodyDomain h
+        (by rw [Blocks.dinf_self]; exact Nat.zero_le _) le_rfl
+  exact Scales.mem_bondsWithin.2 ⟨key hz₁ h₁, key hz₂ h₂⟩
 
 omit h𝒳 hX in
 /-- **The blocks of an outer bond of the body lie off `X^{∼-2}`** (Core, `def:chain-pair`(v)): a

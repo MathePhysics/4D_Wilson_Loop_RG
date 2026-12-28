@@ -23,7 +23,8 @@ plaquettes (`DomainSeq.IsRealMinimiser`), as `prop:first-configuration` and
   `𝒵''` lie in the sets `X^{∼-2}`;
 * on the outer bonds off `X^{∼-2}`, those of the layers `i < n`, the data of a link are the averages
   of a gauged move of the configuration from which it starts, and are within `K₁h` of its averages,
-  where `h` is a bound of `a_n‖𝐇_i‖` there.
+  where `h` is a bound of `a_n‖𝐇_i‖` off `X^{∼1}`, as these bonds lie there
+  (`Label.IsBodySeq.mem_bondsWithin_sdiff`).
 
 ## Main definitions
 
@@ -211,8 +212,9 @@ of the pair and at the forms `𝐇₁`, `𝐇₂`, `𝐇₃`,
 * `c₃` and `c₂` are on their supports gauge fields `F₃` and `F₂` with small plaquettes, all with the
   constant `α`;
 * `c₁` and `c₃^full` are defined;
-* the forms have values in `𝔤` and `a_n‖𝐇_i‖ ≤ h` on the bonds of the domains off `X^{∼-2}`: `𝐇₃` on
-  `𝖻_X^{∼2}`, `𝐇₂` on `𝖻_X^{∼1}` and `𝐇₁` on `𝖻_X`. -/
+* the forms have values in `𝔤` and `a_n‖𝐇_i‖ ≤ h` on the bonds of the domains off `X^{∼1}`: `𝐇₃` on
+  `𝖻_X^{∼2}`, `𝐇₂` on `𝖻_X^{∼1}` and `𝐇₁` on `𝖻_X`.  There the outer bonds of the links lie, at the
+  distance `M R_n a_n` from the treated components. -/
 structure AreBodyLinksReal (F F₃ F₂ : GField G C.size) (α h : ℝ) : Prop
     extends h𝒳.AreBodyConfigsReal hL 𝔫 R s X 𝒵 f F.toConfig H₁ H₂ H₃ F₃ F₂ α where
   /-- The plaquettes of the pair. -/
@@ -225,13 +227,13 @@ structure AreBodyLinksReal (F F₃ F₂ : GField G C.size) (α h : ℝ) : Prop
     𝔫.cubeTest.hG (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.a₀v 𝒵.full
       (C.complexAverages F.toConfig)
   /-- The form of the first link. -/
-  form₃ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 2 \ ℓ.componentInterior X 2),
+  form₃ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 2 \ ℓ.componentNbhd X 1),
     H₃ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₃ b.1 b.2‖ ≤ h
   /-- The form of the second link. -/
-  form₂ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 1 \ ℓ.componentInterior X 2),
+  form₂ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 1 \ ℓ.componentNbhd X 1),
     H₂ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₂ b.1 b.2‖ ≤ h
   /-- The form of the third link. -/
-  form₁ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2),
+  form₁ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
     H₁ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₁ b.1 b.2‖ ≤ h
 
 end Data
@@ -282,7 +284,7 @@ theorem Label.AreSmallOld.IsWilsonTailAt.isRegularMinimiser_fullConfig {C : Cube
 bound of `ω'_T` in the proof of `prop:lumped-real`): there are `c > 0` and `K₁ ≥ 1`, depending on
 `G`, `r_G` and `L` only, such that the links of the body of `X` at a real pair satisfy
 `Label.AreSmallOld.IsRealBodyChain` with the number `η = K₁ h`, where `h` bounds the `a_n‖𝐇_i‖` off
-`X^{∼-2}`, and with every number `a ≥ L²α, a_⋆`.
+`X^{∼1}`, and with every number `a ≥ L²α, a_⋆`.
 
 The hypotheses: the numbers `𝔫` are those of `thm:minimiser`; the centres are regular
 (`Label.AreSmallOld.AreBodyCentresRegular`); the links are real with the constant `α` and forms of
@@ -388,6 +390,14 @@ theorem MinimiserConstants.exists_isRealBodyChain {r : ℝ} (hr : G.IsLogRadius 
     exact havg n ℓ.ord_le b (DomainSeq.mem_layerBonds_of_mem_bondsWithin_Ω hempty₃
       (Scales.bondsWithin_mono hΩ₃ hb)) ((C.bondCells_subset ℓ.ord_le (hT 2) h₁ h₂).trans
         sdiff_subset)
+  -- the outer bonds lie off `X^{∼1}`
+  have hT' (k : ℕ) : (C.cells n ℓ.ord_le).IsUnion (ℓ.bodyDomain X k \ ℓ.componentNbhd X 1) :=
+    isUnion_cells_bodyDomain.sdiff ((CubeGrid.isUnion_enlargeSites _ 1 _).of_dvd
+      ((C.cells_side_dvd_pi ℓ.ord_le).trans (C.pi_side_dvd_r ℓ.ord_le)))
+  have hTT (k : ℕ) : ℓ.bodyDomain X k \ ℓ.componentNbhd X 1 ⊆
+      ℓ.bodyDomain X k \ ℓ.componentInterior X 2 :=
+    sdiff_subset_sdiff subset_rfl
+      ((componentInterior_subset X).trans (ℓ.unionSites_subset_componentNbhd X))
   -- the first two links
   obtain ⟨V₃, m₃, t₃, l₃⟩ := Hlink rfl hmT ha₀v E₂.toMinimiserUniquenessHyp E₂.hasCollar hs₁.1.1
     ℓ.ord_le hempty₂ h𝒳.chainNewSeq_Ω_succ hZ.first hZ.bound_nonneg hs₂.1.1 hs₃.1.1 hl.first hα
@@ -422,23 +432,27 @@ theorem MinimiserConstants.exists_isRealBodyChain {r : ℝ} (hr : G.IsLogRadius 
     exact havg i hi b hb ((E₂.containsLayerBlocks i hi b hb h₁ h₂).trans
       inter_subset_left)
   · -- the first link starts from the pair
-    exact Hout rfl hmT ℓ.ord_le h𝒳.chainNewSeq_Ω_succ (hT 2) hnew hα hα₃
+    exact Hout rfl hmT ℓ.ord_le h𝒳.chainNewSeq_Ω_succ (hT' 2) ((hTT 2).trans hnew) hα hα₃
       (fun p hp ↦ hl.plaqDev_le n ℓ.ord_le p
-        (plaquettesIn_mono (subset_inter sdiff_subset hnew) hp))
-      (fun _ _ ↦ rfl) hh hhc.2.1 hl.form₃ hin hbT (l₃ i hi hin b hb hbT)
+        (plaquettesIn_mono (subset_inter sdiff_subset ((hTT 2).trans hnew)) hp))
+      (fun _ _ ↦ rfl) hh hhc.2.1 hl.form₃ hin
+      ((h𝒳.isBodySeq_newSeqOn hX 𝔫.toBoundaryParams hL (by norm_num)).mem_bondsWithin_sdiff hL hin
+        hb hbT) (l₃ i hi hin b hb hbT)
   · -- the second link starts from the first configuration
-    exact Hout rfl hmT ℓ.ord_le hcut' (hT 1) hcut hα hα₃
-      (fun p hp ↦ hl.first.plaqDev_le n ℓ.ord_le p
-        (plaquettesIn_mono (subset_inter (hWnew one_le_two (by norm_num)) hΩ₂) hp))
-      (hl.first.eq.mono (hWnew one_le_two (by norm_num))) hh hhc.2.1 hl.form₂ hin hbT
-      (l₂ i hi hin b hb hbT)
+    exact Hout rfl hmT ℓ.ord_le hcut' (hT' 1) ((hTT 1).trans hcut) hα hα₃
+      (fun p hp ↦ hl.first.plaqDev_le n ℓ.ord_le p (plaquettesIn_mono
+        ((hTT 1).trans (subset_inter (hWnew one_le_two (by norm_num)) hΩ₂)) hp))
+      (hl.first.eq.mono ((hTT 1).trans (hWnew one_le_two (by norm_num)))) hh hhc.2.1 hl.form₂ hin
+      ((h𝒳.isBodySeq_outerSeqOn hX 𝔫.toBoundaryParams hL (by norm_num)).mem_bondsWithin_sdiff hL hin
+        hb hbT) (l₂ i hi hin b hb hbT)
   · -- the third link starts from the second configuration
-    exact Hout rfl hmT ℓ.ord_le (ℓ.Ω_of_lt _ n.lt_succ_self) (hT 0)
-      ((h𝒳 X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3)) hα hα₃
-      (fun p hp ↦ hl.second.plaqDev_le n ℓ.ord_le p
-        (plaquettesIn_mono (subset_inter (hWout (Nat.zero_le 1)) hΩ₁) hp))
-      (hl.second.eq.mono (hWout (Nat.zero_le 1))) hh hhc.2.1 hl.form₁ hin hbT
-      (l₁ i hi b hb hbT)
+    exact Hout rfl hmT ℓ.ord_le (ℓ.Ω_of_lt _ n.lt_succ_self) (hT' 0)
+      ((hTT 0).trans ((h𝒳 X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3))) hα hα₃
+      (fun p hp ↦ hl.second.plaqDev_le n ℓ.ord_le p (plaquettesIn_mono
+        ((hTT 0).trans (subset_inter (hWout (Nat.zero_le 1)) hΩ₁)) hp))
+      (hl.second.eq.mono ((hTT 0).trans (hWout (Nat.zero_le 1)))) hh hhc.2.1 hl.form₁ hin
+      (((h𝒳 X hX).isBodySeq_labelSeqOn 𝔫.toBoundaryParams (Nat.zero_le 3)).mem_bondsWithin_sdiff hL
+        hin hb hbT) (l₁ i hi b hb hbT)
 
 /-- **The terms of the cubes outside the inner part of a component, at a real pair** (Core,
 `prop:lumped-real`, the bound of `ω'_T` in its proof): the theorem
@@ -447,7 +461,7 @@ theorem MinimiserConstants.exists_isRealBodyChain {r : ℝ} (hr : G.IsLogRadius 
 
 `b_out = K_o (K₁ h + a e^{-δ₂MR_n/8})`
 
-for forms with `a_n‖𝐇_i‖ ≤ h` off `X^{∼-2}` and links with the constant `α`, `L²α ≤ a`.
+for forms with `a_n‖𝐇_i‖ ≤ h` off `X^{∼1}` and links with the constant `α`, `L²α ≤ a`.
 
 The order of the constants: `C_s`, `c_s`, and the number `c` of the polydiscs and `K₁`, which depend
 on `G`, `r_G`, `L` and the numbers `K` of `thm:minimiser` only; then, for the numbers `Q` and `c_A`

@@ -188,11 +188,11 @@ theorem AreBodyConfigsReal.areBodyLinksReal {F F₃ F₂ : GField G C.size}
     (full : (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)).IsCentredMinimiserDefined
       𝔫.cubeTest.hG (ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.a₀v 𝒵.full
         (C.complexAverages F.toConfig))
-    (form₃ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 2 \ ℓ.componentInterior X 2),
+    (form₃ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 2 \ ℓ.componentNbhd X 1),
       H₃ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₃ b.1 b.2‖ ≤ h)
-    (form₂ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 1 \ ℓ.componentInterior X 2),
+    (form₂ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 1 \ ℓ.componentNbhd X 1),
       H₂ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₂ b.1 b.2‖ ≤ h)
-    (form₁ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2),
+    (form₁ : ∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
       H₁ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₁ b.1 b.2‖ ≤ h) :
     h𝒳.AreBodyLinksReal hL 𝔫 R s X 𝒵 f H₁ H₂ H₃ F F₃ F₂ α h where
   toAreBodyConfigsReal := H

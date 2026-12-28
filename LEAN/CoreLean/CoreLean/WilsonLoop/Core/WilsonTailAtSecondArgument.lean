@@ -64,7 +64,7 @@ With the same functions `y₃`, `k₃` the hypotheses of the bound of `ω'_T` (`
 chain of the body hold too.  The centres are regular (`Label.AreSmallOld.AreBodyCentresRegular`),
 with polydiscs which are small for every number `d` for which those of the chain are, and the links
 are real (`Label.AreSmallOld.AreBodyLinksReal`), with plaquettes of the size `max (α, C₂₉Mς)`, for
-every bound `h` of the `a_n‖𝐇_i‖` off `X^{∼-2}`. -/
+every bound `h` of the `a_n‖𝐇_i‖` off `X^{∼1}`. -/
 theorem MinimiserConstants.exists_hasWilsonTailAt_of_isSecondArgument {r : ℝ}
     (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL28 : 28 ≤ L) :
     ∃ aᵥ > (0 : ℝ), ∀ {K : MinimiserConstants G r L} {Kd Kd' : BackgroundFieldNumbers} {eMc : ℕ}
@@ -130,11 +130,11 @@ theorem MinimiserConstants.exists_hasWilsonTailAt_of_isSecondArgument {r : ℝ}
           (h𝒳.pairArguments hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 F.toConfig f H₁ H₂ H₃) →
         C.M * ς ≤ c →
         (∃ F₃ F₂ : GField G C.size, ∀ {h : ℝ},
-          (∀ b ∈ bondsIn (ℓ.bodyDomain X 2 \ ℓ.componentInterior X 2),
+          (∀ b ∈ bondsIn (ℓ.bodyDomain X 2 \ ℓ.componentNbhd X 1),
             C.spacing n * ‖H₃ b.1 b.2‖ ≤ h) →
-          (∀ b ∈ bondsIn (ℓ.bodyDomain X 1 \ ℓ.componentInterior X 2),
+          (∀ b ∈ bondsIn (ℓ.bodyDomain X 1 \ ℓ.componentNbhd X 1),
             C.spacing n * ‖H₂ b.1 b.2‖ ≤ h) →
-          (∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2),
+          (∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
             H₁ b.1 b.2 ∈ G.lie ∧ C.spacing n * ‖H₁ b.1 b.2‖ ≤ h) →
           h𝒳.AreBodyLinksReal hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f H₁ H₂ H₃ F F₃ F₂
             (max α (C₂₉ * (C.M * ς))) h) ∧
@@ -197,7 +197,7 @@ theorem MinimiserConstants.exists_hasWilsonTailAt_of_isSecondArgument {r : ℝ}
   refine ⟨?_, fun {s₁} hs₁ hs₁c hH₁ ↦ ?_⟩
   · obtain ⟨F₃, F₂, hF₃₂⟩ := hreal'
     have hXX (k : ℕ) := (sdiff_subset (s := ℓ.bodyDomain X k)
-      (t := ℓ.componentInterior X 2)).trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
+      (t := ℓ.componentNbhd X 1)).trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
     refine ⟨F₃, F₂, fun {h} h₃ h₂ h₁ ↦ AreSmallOld.AreBodyConfigsReal.areBodyLinksReal
       ⟨hF₃₂.first.mono (le_max_right _ _), hF₃₂.second.mono (le_max_right _ _)⟩
       (hsm.plaq_nonneg.trans (le_max_left _ _)) hY hq

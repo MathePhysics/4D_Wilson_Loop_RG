@@ -470,6 +470,8 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.isRealBodyChain_one
   -- the conditions on this chain, derived at a real pair (def:chain-pair)
   have _ := @MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_areBodyLinksReal
+  -- the same with the hypotheses of the Wilson tail on the real minimisers
+  have _ := @MinimiserConstants.exists_norm_wilsonBodyOuter_le_of_hasWilsonTailAt
   have _ := @Label.AreSmallOld.firstConfig_eq_centredMinimiser
   have _ := @Label.AreSmallOld.secondConfig_eq_centredMinimiser
   have _ := @Label.AreSmallOld.exists_areBodyLinksReal_one
@@ -479,6 +481,8 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.AreBodyConfigsReal.areBodyLinksReal
   have _ := @Label.AreSmallOld.IsWilsonPartCentreAt.areBodyCentresRegular
   have _ := @HasSupportMovedMinimiser.exists_fullCentre_and_defined
+  -- the bound of the forms at the outer bonds of the links of the body, which lie off `X^{∼1}`
+  have _ := @Label.AreSmallOld.spacing_mul_norm_le_of_unitDecaysFrom
   -- the condition of the chain on the full configuration, from the Wilson part and at the new
   -- background
   have _ := @Label.AreSmallOld.IsWilsonTailAt.isRegularMinimiser_full
