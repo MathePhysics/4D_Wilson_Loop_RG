@@ -354,7 +354,7 @@ in the components `X ⊆ Y₁` be `V₀`, and `|V₀(∂p) - 1| ≤ η` at the f
 `Ω₁`.  If
 `A ((B₃ + B₆C_d(1 + B₆)²)ε₁ + α₀ + B₂(C_pf α₀ + α₁) + η) ≤ ε` and `C'_dε ≤ a^v_1`,
 the third link of `Z` is a centre for `U^{(0)}_n`, whose averages are regular with
-`12 N L²(B₃ε₁ + η)`.
+`12 N L²(B₃ε₁ + η)`, and its data are regular with `ε`.
 
 For the data of the label at the new background see `exists_isCentreFor_thirdLink`. -/
 theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink_of_plaqDev_le {r : ℝ} (hr : G.IsLogRadius r)
@@ -387,7 +387,9 @@ theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink_of_plaqDev_le {r : ℝ} (h
         (∀ y ∈ plaqCorners p.1 p.2.1 p.2.2, y ∉ ℓ.Ω 1) → (plaqDev V₀.background p : ℝ) ≤ η) →
       (ℓ.labelSeqOn 𝔟 Y₁).IsCentreFor 𝔟.hr 𝔟.hG (Y₁ ∩ ℓ.chainNewSupport ρ.treated) 𝔟.a₀v 𝔟.a₁v
         (ℓ.thirdLink P ρ.treated 𝔟 Y₁ Z) (ℓ.backgroundField 𝔟.toCubeTestParams 𝔟.𝔱 V₀)
-          (2 * ((L : ℝ) ^ 2 * (6 * N * (K'.B₃ * ε₁ + η)))) := by
+          (2 * ((L : ℝ) ^ 2 * (6 * N * (K'.B₃ * ε₁ + η)))) ∧
+      IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 Y₁) (Y₁ ∩ ℓ.chainNewSupport ρ.treated)
+        (ℓ.thirdLink P ρ.treated 𝔟 Y₁ Z).data ε := by
   by_cases hG : G.LieInput
   swap
   · exact ⟨1, 1, one_pos, le_rfl, fun {_} _ {_ _ _ 𝔟} ↦ absurd 𝔟.hG hG⟩
@@ -533,7 +535,7 @@ those of `lem:label-data-background`, with `Π^Θ_X ≠ 0`.  Let `Z` be formed a
 with the radius `C_dε`, and with the data of `def:label-data` in the components.  If
 `A ((B₃ + B₆C_d(1 + B₆)²)ε₁ + α₀ + B₂(C_pf α₀ + α₁) + 2B₃a_⋆ + 4δ'_h) ≤ ε`, for the order `h` of
 the operation, and `C'_dε ≤ a^v_1`, the third link of `Z` is a centre for `U^{(0)}_n`, whose
-averages are regular with `12 N L²(B₃ε₁ + A'(2B₃a_⋆ + 4δ'_h))`.
+averages are regular with `12 N L²(B₃ε₁ + A'(2B₃a_⋆ + 4δ'_h))`, and its data are regular with `ε`.
 
 * **The numbers.**  `ε₁`, `α₀`, `α₁`, `a_⋆` and `δ'_h` are chosen after `C'_d`, so that
   `ε = a^v_1/C'_d` is possible (`MinimiserConstants.IsChainNumbers.exists_le`).
@@ -590,7 +592,10 @@ theorem RChoice.ChainHyp.exists_isCentreFor_thirdLink {r : ℝ} (hr : G.IsLogRad
         (Y₁ ∩ ℓ.chainNewSupport ρ.treated) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v
         (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams Y₁ Z)
         (ℓ.backgroundField 𝔫.cubeTest 𝔫.𝔱 V₀) (2 * ((L : ℝ) ^ 2 * (6 * N * (K'.B₃ * ε₁ +
-          A' * (K'.B₃ * (2 * P.aStar) + 4 * P.δ' (P.oldOrder n)))))) := by
+          A' * (K'.B₃ * (2 * P.aStar) + 4 * P.δ' (P.oldOrder n)))))) ∧
+      IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁)
+        (Y₁ ∩ ℓ.chainNewSupport ρ.treated)
+        (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams Y₁ Z).data ε := by
   by_cases hG : G.LieInput
   swap
   · exact ⟨1, 1, 1, one_pos, le_rfl, le_rfl, fun {_} _ {_ _ _ 𝔫} ↦ absurd 𝔫.cubeTest.hG hG⟩

@@ -486,11 +486,11 @@ theorem exists_isCentreFor_firstLink_secondLink {r : ℝ} (hr : G.IsLogRadius r)
         (2 * ((L : ℝ) ^ 2 * (K'.B₃ * ε₁))) := by
     obtain ⟨W, hW⟩ := hO.exists_support_chainNewSeq_eq_chainNewSupport hρ hL
     rw [← hW]
-    exact hcentre hCL rfl hO hK hS W 𝔟.eMc_le_eM ℓ.ord_le (𝔟.isUnion_grid_of_isUnion_pi hY₃) hε₀
+    exact (hcentre hCL rfl hO hK hS W 𝔟.eMc_le_eM ℓ.ord_le (𝔟.isUnion_grid_of_isUnion_pi hY₃) hε₀
       (hεa.trans hBc.1) hε hεa₀ (𝔟.eMc_le_eM.trans (Nat.le_add_right _ n))
       ((CubeGrid.enlargeSites_mono _ 1 inter_subset_left).trans (hY.third.trans hYW)) hB₃₁ hδ₃ h₃ε
       (H.restrict_chainBoxField_mem_regularFields hK) (by rw [hW]; exact hdev₃)
-      (by rw [hW]; exact hZ.field₃_eq) hZ.radius_eq hZ.bound_eq
+      (by rw [hW]; exact hZ.field₃_eq) hZ.radius_eq hZ.bound_eq).1
   refine ⟨hfirst, ?_⟩
   -- the second link
   have hdev₂ := hdev₂ hfirst
@@ -499,13 +499,13 @@ theorem exists_isCentreFor_firstLink_secondLink {r : ℝ} (hr : G.IsLogRadius r)
     (hY.second.trans ((CubeGrid.subset_enlargeSites _ 1 _).trans (hY.third.trans hYW)))
   obtain ⟨W, hW⟩ := hO.exists_support_toDomainSeq_eq_supportPlus ℓ
   rw [← hW]
-  exact hcentre hCL rfl hO hK hS (hρ.chainOuterInterSupport hL 𝔟.M₁_le 𝔟.eMc_add_two_le
+  exact (hcentre hCL rfl hO hK hS (hρ.chainOuterInterSupport hL 𝔟.M₁_le 𝔟.eMc_add_two_le
       (hO.M₁_eq.symm ▸ K'.M₁_pos) hO.eM₁_le_eM hO.R₂_mul_M₁_le W) le_rfl ℓ.ord_le
     (𝔟.isUnion_grid_of_isUnion_pi hY₂) hε₀ (hεa.trans hBc.1) hε hεa₀ le_rfl
     (by rw [← hW] at hnbhd; exact hnbhd.trans hW.le)
     hB₃₁ hδ₂ h₂ε (H.restrict_chainCutField_mem_regularFields hK)
     (by rw [← hW] at hdev₂; exact hdev₂)
-    (by have h := hZ.field₂_eq; rw [← hW] at h; exact h) hZ.radius_eq hZ.bound_eq
+    (by have h := hZ.field₂_eq; rw [← hW] at h; exact h) hZ.radius_eq hZ.bound_eq).1
 
 end RChoice.ChainHyp
 

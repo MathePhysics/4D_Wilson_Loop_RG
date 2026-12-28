@@ -153,8 +153,8 @@ Let `F` be a gauge field in `𝔘_𝒩(α)` for a set `𝒩` which contains the 
 the data of the centre `Z` deviate by at most `δ` from the averages of `F` at the bonds of the
 layers with both ends in `W`, and let `C(α + δ) ≤ ε`.  If the field of `Z` is the minimal
 configuration of these data in the axial gauge, continued by `F`, the radius is `C_dε` and the bound
-`B₆`, then `Z` is a centre for `F` (`DomainSeq.IsCentreFor`), and the averages of `F` are regular on
-`W` with `2L²α`.
+`B₆`, then `Z` is a centre for `F` (`DomainSeq.IsCentreFor`), the averages of `F` are regular on `W`
+with `2L²α`, and the data of `Z` with `ε`.
 
 * The averages of `F` are regular with `2L²α` (`lem:two-minimisers`(i)), and the data near them with
   `ε` (`exists_isRegularData_of_deviationOnLayersLe`).
@@ -177,7 +177,8 @@ theorem exists_isCentreFor (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
       Z.field = (axialMinimiser hr D W.sites hG (TransportRule.mean S hr hG) K.a₀v K.a₁v
         Z.data).extend F →
       Z.radius = Kd.Cd * ε → Z.bound = Kd.B₆ →
-      D.IsCentreFor hr hG W.sites K.a₀v K.a₁v Z F (2 * ((L : ℝ) ^ 2 * α)) := by
+      D.IsCentreFor hr hG W.sites K.a₀v K.a₁v Z F (2 * ((L : ℝ) ^ 2 * α)) ∧
+        IsRegularData hr D W.sites Z.data ε := by
   obtain ⟨c₀, C₀, hc₀, hC₀, hpert⟩ := exists_isRegularData_of_deviationOnLayersLe hr hG L
   refine ⟨min c₀ (min r (1 / 2)), C₀ * (2 * (L : ℝ) ^ 2 + 1),
     lt_min hc₀ (lt_min hr.pos (by norm_num)),
@@ -241,7 +242,7 @@ theorem exists_isCentreFor (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ((siteNbhd_mono subset_rfl (P.baseRadius_le S.three_le_L K.M₁_pos hM)).trans h𝒩)
     ((siteNbhd_mono H.hasCollar.Ω_one_subset le_rfl).trans h𝒩)
   have hdev := hZ.symm
-  exact {
+  exact ⟨{
     nonneg := by positivity
     le := hα₂.trans hεa₁
     isRegularData := havg
@@ -255,7 +256,8 @@ theorem exists_isCentreFor (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
           ((retainedBaseFieldBounds_iff_restrict_mem_regularFields K.a₀v_pos.le _).2 hreg) }
     dataRows_mem := hradius ▸ DomainSeq.dataRows_piecewise_mem_rowPolydisc hr hδ (hδε.trans hεr)
       (hδε.trans hε₂) (hδ₂.trans (le_mul_of_one_le_left hε Kd.one_le_Cd)) hdev
-    norm_lt := fun c ↦ (hdev.norm_toLayer_piecewise_sub_one_le hδ c).trans_lt (by linarith) }
+    norm_lt := fun c ↦ (hdev.norm_toLayer_piecewise_sub_one_le hδ c).trans_lt (by linarith) },
+    hdata⟩
 
 /-- **The centre for a sequence localised to a domain** (Core, `def:chain-pair`(iii)–(v),
 `prop:chain-real`): `exists_isCentreFor` for the sequence `D₀` with a block size at least `M_c`,
@@ -289,7 +291,9 @@ theorem exists_isCentreFor_localisedSeq (hr : G.IsLogRadius r) (L : ℕ) :
           Z.data).extend F →
       Z.radius = Kd.Cd * ε → Z.bound = Kd.B₆ →
       (D₀.localisedSeq 𝔟.eMc 𝔟.M₁ Y 𝔟.heMc hle le_rfl n hn).IsCentreFor 𝔟.hr 𝔟.hG (Y ∩ W₀.sites)
-        𝔟.a₀v 𝔟.a₁v Z F (2 * ((L : ℝ) ^ 2 * α)) := by
+        𝔟.a₀v 𝔟.a₁v Z F (2 * ((L : ℝ) ^ 2 * α)) ∧
+      IsRegularData 𝔟.hr (D₀.localisedSeq 𝔟.eMc 𝔟.M₁ Y 𝔟.heMc hle le_rfl n hn) (Y ∩ W₀.sites)
+        Z.data ε := by
   by_cases hG : G.LieInput
   swap
   · exact ⟨1, 1, one_pos, le_rfl, fun {_} _ {𝔟} ↦ absurd 𝔟.hG hG⟩

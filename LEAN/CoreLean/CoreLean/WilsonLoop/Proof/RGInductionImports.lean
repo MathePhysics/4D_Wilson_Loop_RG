@@ -267,6 +267,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailAtNewBackground
 public import CoreLean.WilsonLoop.Core.WilsonTailAtRealPair
 public import CoreLean.WilsonLoop.Core.WilsonTailAtSecondArgument
 public import CoreLean.WilsonLoop.Core.WilsonTailAtTerm
+public import CoreLean.WilsonLoop.Core.WilsonTailCentreExists
 public import CoreLean.WilsonLoop.Core.WilsonTailBox
 public import CoreLean.WilsonLoop.Core.WilsonTailCollar
 public import CoreLean.WilsonLoop.Core.WilsonTailComplex

@@ -351,18 +351,18 @@ theorem RChoice.ChainHyp.exists_isCentreFor_links {r : ℝ} (hr : G.IsLogRadius 
     rw [hZ.oldField_eq, hZ.base_eq]
     exact hDX
   by_cases hh : P.oldOrder n < n
-  · refine ⟨_, hthird rfl rfl H H₀ hα₀ hα₁ hn (hN.of_B₃_mul_a₁v_le hBc₂) hCd hO hD hYW
-      (hle (by linarith) (by linarith) (by linarith [hwc' hh])) hε h₀ hZ.field₁_eq hV hDZ ?_
-        hZ.hasLabelData⟩
+  · refine ⟨_, (hthird rfl rfl H H₀ hα₀ hα₁ hn (hN.of_B₃_mul_a₁v_le hBc₂) hCd hO hD hYW
+      (hle (by linarith) (by linarith) (by linarith [hwc' hh])) hε h₀ hZ.field₁_eq hV hDZ
+        ?_ hZ.hasLabelData).1⟩
     rw [hZ.oldField_eq, hZ.base_eq]
     exact hZ.isLabelDataCentre
   · have hno (X) : X ∉ ℓ.componentsIn ρ.treated Y₁ := fun hX ↦
       hh (hρ X (mem_componentsIn.1 hX).1).oldOrder_lt
-    exact ⟨_, hthird' rfl rfl H H₀ hα₀ hα₁ hn hK hN.toIsExpansionNumbers
+    exact ⟨_, (hthird' rfl rfl H H₀ hα₀ hα₁ hn hK hN.toIsExpansionNumbers
       hN.hasSupportBackgroundField h𝔱 (ha₁ ▸ hBc₃) hCd hD hYW le_rfl
       (hle (by linarith) (by linarith) (by linarith)) hε h₀ hZ.field₁_eq
       (hρ.oldField_eq_of_labelDataHyp hDZ) (fun X hX ↦ absurd hX (hno X))
-      fun X hX ↦ absurd hX (hno X)⟩
+      fun X hX ↦ absurd hX (hno X)).1⟩
 
 /-- **The chain at the new background** (Core, `prop:chain-real`).  There are `c > 0` and `A ≥ 1`,
 depending on `G`, `r_G` and `L` only, with the following property.  Let
