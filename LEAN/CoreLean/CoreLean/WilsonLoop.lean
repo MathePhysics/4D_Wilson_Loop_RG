@@ -1396,6 +1396,7 @@ public import CoreLean.WilsonLoop.Core.LabelNumbers
 public import CoreLean.WilsonLoop.Core.LabelShift
 public import CoreLean.WilsonLoop.Core.LabelStageAverages
 public import CoreLean.WilsonLoop.Core.LabelTermGeometry
+public import CoreLean.WilsonLoop.Core.LabelTerms
 public import CoreLean.WilsonLoop.Core.LabelValue
 public import CoreLean.WilsonLoop.Core.LabelledTerms
 public import CoreLean.WilsonLoop.Core.LandauBlochNormalisation

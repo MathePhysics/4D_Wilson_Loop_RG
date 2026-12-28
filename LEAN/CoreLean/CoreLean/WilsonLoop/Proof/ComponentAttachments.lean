@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.LabelTerms
 public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
@@ -401,6 +402,20 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.regionConfig_bodyRegions
   have _ := @Label.AreSmallOld.areRegionFrames_bodyRegions
   have _ := @Label.AreSmallOld.bodyPieceOf_empty.{0}
+  -- the terms of the effective action of a label, one by one: they add up to the exponent, the sets
+  -- of the common terms and of the own terms of two actions, and the invariance of a term as a
+  -- function of its argument (def:lower-cells, def:left-behind, def:term-pieces(iii))
+  have _ := @TermAction.sum_termAt.{0}
+  have _ := @TermAction.termAt_cell_ofCurrent.{0}
+  have _ := @TermAction.sum_commonTerms_add_sum_ownTerms.{0}
+  have _ := @TermAction.commonTerms_comm.{0}
+  have _ := @TermAction.isSameTerm_regular.{0}
+  have _ := @TermAction.isSameTerm_second.{0}
+  have _ := @TermAction.isSameTerm_rTerm.{0}
+  have _ := @TermAction.isSameTerm_cell.{0}
+  have _ := @TermAction.termAt_gauge.{0}
+  have _ := @TermAction.isFamilyInvariantAt_regular.{0}
+  have _ := @TermAction.isFamilyInvariantAt_cell.{0}
   -- the fields with parameters vanish off the cubes on which they are formed (def:chain-fields)
   have _ := @DomainSeq.paramCubeField_apply_eq_zero
   have _ := @DomainSeq.paramCubeSourceField_apply_eq_zero
