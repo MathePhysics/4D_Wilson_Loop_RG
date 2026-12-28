@@ -7,7 +7,7 @@ public import CoreLean.WilsonLoop.Core.ConstructionFamilies
 
 Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) `prop:lumped-rotations`(iv), first clause: "along a
 family of pairs `P` of `def:evaluation-pairs` and a holomorphic family of functions `g` which
-satisfy these hypotheses with one number `ν`, the pairs `P^w` form a family of that definition". 
+satisfy these hypotheses with one number `ν`, the pairs `P^w` form a family of that definition".
 The formation of the pairs is fixed along the family, and with it the gauge field `U` and the gauges
 of the sets `S_y`; so `λ_σ` is a holomorphic function of the parameter, and the pairs `P^w` are
 formed by a holomorphic family of twists.  Their real point is that of the family.

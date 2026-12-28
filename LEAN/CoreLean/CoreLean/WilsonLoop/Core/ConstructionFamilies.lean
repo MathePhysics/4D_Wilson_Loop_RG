@@ -37,9 +37,9 @@ stage, together with the one real point of the family.
 * `IsConstructionFamily.isFormationFamily`, `IsConstructionFamily.isForm1Family`: the pairs and the
   fields of the move are holomorphic, and real at the real parameters.
 * `IsConstructionFamily.realPoint`: the common real point is real and lies in the sets.
-* `IsConstructionFamily.comp`, `.const`, `.gauge`, `.mono`, `.trivial`: substitutions of the
-  parameters, constant families at real parameters, `G`-transforms, monotonicity, the trivial
-  family.
+* `IsConstructionFamily.comp`, `.const`, `.mono`: substitutions of the parameters, constant families
+  at real parameters, monotonicity.  The trivial family and the `G`-transforms of a family are
+  constructors of the definition.
 
 ## Implementation notes
 
@@ -185,12 +185,15 @@ of the formation domain `F`, and at every stage:
 
 * `trivial`: the family is constant;
 * `minimiser`: the function `B` varies: the pairs are a holomorphic family, real at the real
-  parameters, of roots with one pair `p` at `B = 0`;
+  parameters, of roots with one pair `p` at `B = 0`.  To see a family of the Core as one of these
+  needs that the minimiser is holomorphic in `B` (`lem:complex-minimisers`), which gives `hφ`;
 * `chain`: the argument and the parameters of the chain vary: the configurations are a holomorphic
   family, real at the real parameters, formed over the members of a family with the real point `p₀`,
   and one configuration `p` over `p₀` at the parameters one belongs to all of them;
 * `moved`: the field `𝐀` and the function `ψ'` vary, `p` is the restriction of the real point;
-* `freeField`: the field `𝐀` and the second entry vary, `p` has the second entry zero;
+* `freeField`: the field `𝐀` and the second entry vary, `p` has the second entry zero.  Here `hφ`
+  asks that the pairs are holomorphic: the first entry is so over a holomorphic family of roots, as
+  for `minimiser`, and the second entry by the Core's definition;
 * `twisted`: the `0`-form `λ` of the transformation `e^{iλ}` varies, and with it the field `𝐀`;
 * `gauge`: a fixed simultaneous `G`-transform.
 
@@ -306,7 +309,14 @@ variable {P : PairSpaceParams N C G} {D D' : ℕ → Set (Finset (Site C.size))}
 /-! ### The pairs of a family -/
 
 /-- **All the pairs of a family have the same real point** (Core `lem:real-point`): the real point
-`p` of the family is the real point of each of its pairs, for the formation of the family. -/
+`p` of the family is the real point of each of its pairs, for the formation of the family.
+
+At the roots and at the chains the common real point is part of the definition: the fields `hp` of
+the constructors `minimiser` and `chain` ask for one pair which `𝓡` relates to all the members.
+The induction carries it through the later stages, which is the part of the Core's assertion proved
+here.  Concrete classes `𝓚` with a correspondence `𝓡` have to supply the rest: that the minimisers
+with the same regular data have one minimiser at `B = 0`, and that the configurations of one chain,
+over arguments with one real point, have one configuration at the parameters one. -/
 theorem hasRealPoint (h : IsConstructionFamily P D R 𝓡 F o κ Ω j X φ U 𝔄 p) {z : ι → ℂ}
     (hz : z ∈ F) : HasRealPoint P D R 𝓡 o κ Ω j X (φ z) U (𝔄 z) p := by
   induction h with
@@ -357,18 +367,18 @@ theorem isForm1Family [Finite ι] (h : IsConstructionFamily P D R 𝓡 F o κ Ω
   | gauge _ u ih => exact ih.gauge u
 
 /-- **Core `lem:real-point` for a family.**  The real point of the family, which is the real point
-of each of its pairs, is a real pair of `𝔈_j(X; ρ)` with the gauge field of the bases of the pairs
-and the field of the move zero.  If one of the pairs satisfies the conditions with the radii `θρ`
-and no chain of the order `j` occurs in the formation, the real point satisfies them. -/
+of each of its pairs (`hasRealPoint`), is a real pair of `𝔈_j(X; ρ)` with the gauge field of the
+bases of the pairs and the field of the move zero.  If one of the pairs satisfies the conditions
+with the radii `θρ` and no chain of the order `j` occurs in the formation, the real point satisfies
+them. -/
 theorem realPoint (h : IsConstructionFamily P D R 𝓡 F o κ Ω j X φ U 𝔄 p) (hc : 𝓡.Conditions P D R)
     (hR : R.IsValidForBaseCurrent P.β C.L) (h₁ : RadiusGrowth R.ρ₁) :
-    (∀ z ∈ F, HasRealPoint P D R 𝓡 o κ Ω j X (φ z) U (𝔄 z) p) ∧ p.IsReal G ∧
-      IsConstructionPair P D R 𝓚 o κ Ω j X p U 0 ∧
+    p.IsReal G ∧ IsConstructionPair P D R 𝓚 o κ Ω j X p U 0 ∧
       ((∃ z ∈ F, HasScaledConditions P Ω R κ j (φ z) U (𝔄 z)) → (j : ℕ∞) < o →
         HasScaledConditions P Ω R κ j p U 0) := by
   obtain ⟨x, hx, -⟩ := F.exists_real
   obtain ⟨hr, hm, -⟩ := (h.hasRealPoint hx).realPoint hc hR h₁
-  exact ⟨fun z hz ↦ h.hasRealPoint hz, hr, hm, fun ⟨z, hz, hs⟩ ho ↦
+  exact ⟨hr, hm, fun ⟨z, hz, hs⟩ ho ↦
     ((h.hasRealPoint hz).realPoint hc hR h₁).2.2 hs ho⟩
 
 /-! ### Operations on families -/
