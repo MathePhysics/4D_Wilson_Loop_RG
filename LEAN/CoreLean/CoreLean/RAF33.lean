@@ -1,89 +1,125 @@
 module
 
 public import CoreLean.RAF32
+public import CoreLean.SupportedOrbit
 
 @[expose] public section
 
-/-! # `prop:action-fluctuation`, RAF33: (a)–(c) at the step
+/-! # `prop:action-fluctuation`, RAF33: the minimal configurations for the moved data, on a support
 
-The instance of `action_fluctuation_chart_d` (RAF32) at the old sequence `oldSeq S n`, the background `U_{n+1}` of
-the step and the data `V_o` with the moved field `e^{iB'}V^{(n)}` at scale `n`: one chart `d` for all `B'` with values in
-`𝔤`, `‖B'‖_∞ ≤ b₀`, vanishing off `𝖻(𝒪)` (the core's `B'` on `𝖻(𝒪)`); the constraint field is `ΛB'` (RAF28).
-* `action_fluctuation_step_abc`. -/
+Proof of `prop:action-fluctuation`, *the minimiser*: by the orbit clause of `thm:minimiser` on the support, a minimal
+configuration for the data `V_o` and a critical configuration of the same fibre which is regular with `a^v_0` are gauge
+transforms of each other on the support, so that they have the same action there (`lem:action`(ii)).
+* `supported_orbit_of_critical`. -/
 
 namespace CoreLean
 namespace RetainedUnit
 
 open Lattices SeqDom SequenceAverages SequenceIndex RetainedGauge RetainedVariational
-open MultiscaleAverages LatticePaths RelativeAverage AxialReference WalkLocal BlockFormDirichlet PairConcrete
-open CompressedInverse SequenceOperators ConcretePairing SFBounds
+open MultiscaleAverages LatticePaths WalkLocal BlockFormDirichlet PairConcrete
 open scoped Matrix.Norms.L2Operator
-
-set_option quotPrecheck false
 
 noncomputable section
 
 variable {N : ℕ}
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-local notation "ΩT[" S "," n "]" => (Set.univ : Set (Tor (ellT (oldSeq S n).L (oldSeq S n).mT)))
 
-/-- **`prop:action-fluctuation` (a)–(c) at the step**, at one chart of the old sequence for all moved fields. -/
-theorem action_fluctuation_step_abc {G : GaugeGroup N} [NeZero N] {hG : G.LieInput}
-    {S : SeqDom} {aV0 : ℝ} {U : Config N (SequenceAverages.N0 S)} {V : LBond S → GLN}
-    (hVG0 : ∀ c, V c ∈ G.carrier) (hmin : MinimalField S hG aV0 V U) {n : ℕ} (hn : n < S.k)
-    (hAvgG : ∀ μ x, levelPoint S n x ∈ S.Ω n ∨ levelPoint S n (x + unit _ μ) ∈ S.Ω n →
-      averaged S U n μ x ∈ G.carrier)
-    {α Cpf a₄ B_H C₆ a₅ B₅ c₄ cb CJ : ℝ}
-    (hPair : RetainedNearbyCriticalPairFAt hG (oldSeq S n) U α Cpf a₄ B_H C₆ a₅ B₅ c₄ cb CJ)
-    (hCritT : CriticalField (oldSeq S n) hG U)
-    (hΔ₂ : ∀ A C : Form1 N (SequenceAverages.N0 (oldSeq S n)),
-      pairForm1 (aC (oldSeq S n)) (dirichletDelta2 (S := oldSeq S n) hG ΩT[S, n] U
-        (current (aC (oldSeq S n)) hG U) A) C =
-      pairForm1 (aC (oldSeq S n)) A (dirichletDelta2 (S := oldSeq S n) hG ΩT[S, n] U
-        (current (aC (oldSeq S n)) hG U) C))
-    (ha₄ : 0 < a₄) {b₀ : ℝ} (hblog : b₀ < Real.log 2)
-    (hb5 : b₀ ≤ a₅) (hb4 : B_H * b₀ ≤ a₄) (hs1 : (S.L : ℝ) * B₅ * (Cpf * α + b₀) < c₄)
-    (hs2 : (1 + 10 * B₅) * (Cpf * α + b₀) ≤ cb) (hs3 : 512 * (B₅ + Real.sqrt N * Cpf) * (Cpf * α + b₀) ≤ 1)
-    (hCpf : 0 ≤ Cpf) (hα : 0 ≤ α) (hB₅ : 0 ≤ B₅) (hCJ : 0 ≤ CJ) (hBH : 0 ≤ B_H)
-    (hreg : (1 + CJ) * (1 + 10 * B₅) * (Cpf * α + b₀) ≤ aV0)
-    {L m₁ R₂ : ℕ} {aV1 B₃ ε : ℝ} {CI : ℝ → ℝ}
-    (hOrb : ∀ B' : Form1 N (nn (hS S) S.mT S.k n), (∀ μ x, B' μ x ∈ G.lie) → (∀ μ x, ‖B' μ x‖ ≤ b₀) →
-      (∀ μ x, ¬ (levelPoint S n x ∈ S.Ω (n + 1) ∨ levelPoint S n (x + unit _ μ) ∈ S.Ω (n + 1)) → B' μ x = 0) →
-      RetainedMinimalOrbitAt hG (oldSeq S n) L m₁ R₂ aV0 aV1 B₃ ε (movedData S n U B') CI) :
-    ∃ d : @RetainedCriticalSolutionData N _ G (oldSeq S n) hG U (Cpf * α) a₄ B_H C₆,
-      ∀ B' : Form1 N (nn (hS S) S.mT S.k n), (∀ μ x, B' μ x ∈ G.lie) → (∀ μ x, ‖B' μ x‖ ≤ b₀) →
-      (∀ μ x, ¬ (levelPoint S n x ∈ S.Ω (n + 1) ∨ levelPoint S n (x + unit _ μ) ∈ S.Ω (n + 1)) → B' μ x = 0) →
-      ∀ Un : Config N (SequenceAverages.N0 (oldSeq S n)),
-        MinimalField (oldSeq S n) hG aV0 (movedData S n U B') Un →
-        ActionFluctuationConclusion hG d Un (constraintRowL S n B') := by
-  obtain ⟨d, hconf, -, -, hFunc, hPot, hInv, hCur, hFine, hLay, -, -, ⟨B₁, δ₁, hFl⟩, hQc, hFA, hV⟩ := hPair
-  refine ⟨d, fun B' hBl hb hsupp Un hUn => ?_⟩
-  have hb0 : 0 ≤ b₀ := (norm_nonneg _).trans (hb 0 0)
-  have hBlog : ∀ μ x, ‖B' μ x‖ < Real.log 2 := fun μ x => (hb μ x).trans_lt hblog
-  have hN : nearbyCriticalLayerNorm (oldSeq S n)
-      (principalConstraintField (oldSeq S n) (movedData S n U B') (layerData (oldSeq S n) U)) ≤ b₀ :=
-    layerNorm_moved S hn.le U B' hBlog hb0 hb
-  have hnb0 : 0 ≤ nearbyCriticalLayerNorm (oldSeq S n)
-      (principalConstraintField (oldSeq S n) (movedData S n U B') (layerData (oldSeq S n) U)) := by
-    unfold nearbyCriticalLayerNorm
-    exact Real.sSup_nonneg fun t ⟨c, hc⟩ => hc ▸ mul_nonneg (LBond.ac_pos c).le (norm_nonneg _)
-  have hss : Cpf * α + nearbyCriticalLayerNorm (oldSeq S n)
-      (principalConstraintField (oldSeq S n) (movedData S n U B') (layerData (oldSeq S n) U)) ≤
-      Cpf * α + b₀ := by linarith
-  have hBN : 0 ≤ B₅ + Real.sqrt N * Cpf := by positivity
-  have hLD : ∀ c, layerData S U c ∈ G.carrier := fun c => by rw [hmin.1.2]; exact hVG0 c
-  have hVG : ∀ c, movedData S n U B' c ∈ G.carrier := oldData_mem_G S hn.le U B' hBl hLD hAvgG
-  have hDef : RetainedNearbyConstraintDefined (oldSeq S n) (movedData S n U B') (layerData (oldSeq S n) U) :=
-    constraintDefined_moved S U B' hBlog
-  have h := action_fluctuation_chart_d d hconf hCritT hFunc hPot hCur hInv hFine hLay hFl hQc hΔ₂ hFA ha₄ hV
-    (movedData S n U B') hVG hDef (hN.trans hb5) ((mul_le_mul_of_nonneg_left hN hBH).trans hb4)
-    (lt_of_le_of_lt (mul_le_mul_of_nonneg_left hss (by positivity)) hs1)
-    ((mul_le_mul_of_nonneg_left hss (by positivity)).trans hs2)
-    ((mul_le_mul_of_nonneg_left hss (by positivity)).trans hs3)
-    (hOrb B' hBl hb hsupp) ((mul_le_mul_of_nonneg_left hss (by positivity)).trans hreg) hUn
-  rw [row_moved S hn.le U B' hBlog] at h
-  exact h
+/-- The restriction of a gauge transform is the gauge transform of the restriction. -/
+private theorem gauge_restrict (S : SeqDom) (W : Set (Site (SequenceAverages.N0 S)))
+    (F : Config N (SequenceAverages.N0 S)) (u : Site (SequenceAverages.N0 S) → GLN) :
+    gaugeSupportedConfig S W u (restrictSupport S W F) = restrictSupport S W (F.gauge u) := by
+  funext b
+  simp only [gaugeSupportedConfig, restrictSupport, Config.gauge]
+  rw [support_config_value_on S W F _ _ b.property]
+
+/-- The principal admissible transformation of an old sequence does not depend on the block size. -/
+theorem principalAdmissibleTransformation_reblock (S : SeqDom) (n m : ℕ) (hm : m ≤ S.mM) (hC : RetainedBaseCells S m) (t : TransportRule)
+    (U₀ W : Config N (SequenceAverages.N0 S)) :
+    principalAdmissibleTransformation (oldSeq (retainedBaseReblock S m hm hC) n) t U₀ W =
+      principalAdmissibleTransformation (oldSeq S n) t U₀ W := by
+  funext x
+  have h : determiningBlockOfFine (oldSeq (retainedBaseReblock S m hm hC) n) x = determiningBlockOfFine (oldSeq S n) x :=
+    determiningBlockOfFine_eq (oldSeq (retainedBaseReblock S m hm hC) n) x _ (mem_determiningBlockOfFine (oldSeq S n) x)
+  change admissibleBlockRepresentativeWith (oldSeq (retainedBaseReblock S m hm hC) n) t
+    (fun V : GLN => Logarithm.principalLog (V : Mat)) U₀ W
+    (determiningBlockOfFine (oldSeq (retainedBaseReblock S m hm hC) n) x) 0 x = _
+  rw [h]
+  -- the factors of the levels, by induction
+  have hF : ∀ j, admissibleFactorDataWith (oldSeq (retainedBaseReblock S m hm hC) n) t
+      (fun V : GLN => Logarithm.principalLog (V : Mat)) U₀ W j =
+        admissibleFactorDataWith (oldSeq S n) t (fun V : GLN => Logarithm.principalLog (V : Mat)) U₀ W j := by
+    intro j
+    induction j with
+    | zero => rfl
+    | succ j ih =>
+      exact congrArg (fun q : Config N (nn (hS S) S.mT S.k j) × (Site (nn (hS S) S.mT S.k j) → GLN) =>
+        ((Mcfg (hS S) S.mT S.k (fun _ => True) (fun V : GLN => LogM (V : Mat)) j q.1).gauge
+            (fun y => (admissibleStepFactorWith (oldSeq S n) t (fun V : GLN => Logarithm.principalLog (V : Mat)) U₀ j q.1 y)⁻¹),
+          fun y => q.2 (up (hS S) S.mT S.k j y) *
+            admissibleStepFactorWith (oldSeq S n) t (fun V : GLN => Logarithm.principalLog (V : Mat)) U₀ j q.1 y)) ih
+  unfold admissibleBlockRepresentativeWith
+  rw [hF]
+  rfl
+
+/-- **A minimal configuration on the support is a gauge transform of the critical configuration `F^u` of the same fibre**;
+it has the action of `F` on the support, is critical there, and is regular with `B₃ε`. -/
+theorem supported_orbit_of_critical [NeZero N] {G : GaugeGroup N} {hG : G.LieInput}
+    (hComplex : G.carrier ≤ G.complexified) {S : SeqDom} {Wt : Set (Tor (ellT S.L S.mT))}
+    {aV0 B₃ ε : ℝ} {V : LBond S → GLN}
+    (hO : RetainedSupportedMinimalOrbitAt hG S (S.ef ⁻¹' Wt) V aV0 (B₃ * ε))
+    (hW : SupportCollar S (S.ef ⁻¹' Wt)) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    {F : Config N (SequenceAverages.N0 S)} (hF : LatticeKappa.IsGField G F)
+    (hFr : RetainedBaseFieldBounds (S := S) hG (S.ef ⁻¹' Wt) F aV0)
+    {u : Site (SequenceAverages.N0 S) → GLN} (hu : ∀ x, u x ∈ G.carrier) (hData : layerData S (F.gauge u) = V)
+    (hFc : SupportedCriticalField S hG (S.ef ⁻¹' Wt) (gaugeSupportedConfig S (S.ef ⁻¹' Wt) u
+      (restrictSupport S (S.ef ⁻¹' Wt) F)))
+    {U₀ : Config N (SequenceAverages.N0 S)}
+    (hAx : ∀ X : Config N (SequenceAverages.N0 S), InAxialGauge S .mean U₀ X →
+      (∃ v : Site (SequenceAverages.N0 S) → GLN, (∀ x, v x ∈ G.carrier) ∧ RetainedAxialRepresentative.FixesDetermining S v ∧
+        gaugeSupportedConfig S (S.ef ⁻¹' Wt) v (restrictSupport S (S.ef ⁻¹' Wt) (F.gauge u)) =
+          restrictSupport S (S.ef ⁻¹' Wt) X) →
+      restrictSupport S (S.ef ⁻¹' Wt) X = restrictSupport S (S.ef ⁻¹' Wt) (F.gauge u))
+    {Un : Config N (SequenceAverages.N0 S)}
+    (hUn : SupportedMinimalField S hG (S.ef ⁻¹' Wt) aV0 V (restrictSupport S (S.ef ⁻¹' Wt) Un)) :
+    actionOn S (S.ef ⁻¹' Wt) Un = actionOn S (S.ef ⁻¹' Wt) F ∧
+    (∃ w : Site (SequenceAverages.N0 S) → GLN, (∀ x, w x ∈ G.carrier) ∧ (InAxialGauge S .mean U₀ Un → w = u) ∧
+      restrictSupport S (S.ef ⁻¹' Wt) Un = restrictSupport S (S.ef ⁻¹' Wt) (F.gauge w)) ∧
+    SupportedCriticalField S hG (S.ef ⁻¹' Wt) (restrictSupport S (S.ef ⁻¹' Wt) Un) ∧
+    SupportedRegularField S hG (S.ef ⁻¹' Wt) (restrictSupport S (S.ef ⁻¹' Wt) Un) (B₃ * ε) := by
+  obtain ⟨U₁, hR₁, -, hiff, hMC⟩ := hO
+  have hUnc := hMC _ hUn
+  obtain ⟨u₂, hu₂, hD₂, e₂⟩ := (hiff _).1 ⟨hUn.1, hUn.2.1, hUnc⟩
+  -- the critical configuration `F^u` lies in the fibre and in the regular set
+  have hXG : LatticeKappa.IsGField G (F.gauge u) := fun μ x =>
+    G.carrier.mul_mem (G.carrier.mul_mem (hu _) (hF μ x)) (G.carrier.inv_mem (hu _))
+  have hXr : SupportedRegularField S hG (S.ef ⁻¹' Wt) (restrictSupport S (S.ef ⁻¹' Wt) (F.gauge u)) aV0 :=
+    retained_supported_regular_of_base_bounds hG S _ _ hXG
+      (retained_plaquette_gauge_neighbourhood hG hComplex _ F u hu hFr)
+  have hXf : restrictSupport S (S.ef ⁻¹' Wt) (F.gauge u) ∈ SupportedDataFibre S (S.ef ⁻¹' Wt) V := fun c hc =>
+    (supportSetting_restricted_data S _ hW hRM (F.gauge u) c hc).trans (congrFun hData c)
+  rw [gauge_restrict] at hFc
+  obtain ⟨u₁, hu₁, hD₁, e₁⟩ := (hiff _).1 ⟨hXf, hXr, hFc⟩
+  -- the minimal configuration as a gauge transform of `F`
+  have e : restrictSupport S (S.ef ⁻¹' Wt) Un = restrictSupport S (S.ef ⁻¹' Wt) (F.gauge (u₂ * u₁⁻¹ * u)) := by
+    rw [e₂, ← gauge_restrict, ← gaugeSupportedConfig_gaugeSupportedConfig, gauge_restrict S _ F u, e₁,
+      gaugeSupportedConfig_gaugeSupportedConfig, inv_mul_cancel_right]
+  have hw : ∃ w : Site (SequenceAverages.N0 S) → GLN, (∀ x, w x ∈ G.carrier) ∧ (InAxialGauge S .mean U₀ Un → w = u) ∧
+      restrictSupport S (S.ef ⁻¹' Wt) Un = restrictSupport S (S.ef ⁻¹' Wt) (F.gauge w) := by
+    by_cases hA : InAxialGauge S .mean U₀ Un
+    · refine ⟨u, hu, fun _ => rfl, hAx Un hA ⟨u₂ * u₁⁻¹, fun x => G.carrier.mul_mem (hu₂ x) (G.carrier.inv_mem (hu₁ x)),
+        fun p => ?_, ?_⟩⟩
+      · rw [Pi.mul_apply, Pi.inv_apply, hD₂ p, hD₁ p, inv_one, one_mul]
+      · rw [e₂, e₁, gaugeSupportedConfig_gaugeSupportedConfig, inv_mul_cancel_right]
+    · exact ⟨_, fun x => G.carrier.mul_mem (G.carrier.mul_mem (hu₂ x) (G.carrier.inv_mem (hu₁ x))) (hu x),
+        fun h => absurd h hA, e⟩
+  refine ⟨?_, hw, hUnc, ?_⟩
+  · rw [actionOn_congr S e, actionOn_gauge]
+  · have hU₁G := supportedConfigValue_isGField S G _ U₁ hR₁.1
+    have h := retained_supported_regular_of_base_bounds hG S (S.ef ⁻¹' Wt) ((supportedConfigValue S _ U₁).gauge u₂)
+      (fun μ x => G.carrier.mul_mem (G.carrier.mul_mem (hu₂ _) (hU₁G μ x)) (G.carrier.inv_mem (hu₂ _)))
+      (retained_plaquette_gauge_neighbourhood hG hComplex _ _ u₂ hu₂ hR₁.2)
+    rwa [← gauge_restrict, support_config_restrict, ← e₂] at h
 
 end
 

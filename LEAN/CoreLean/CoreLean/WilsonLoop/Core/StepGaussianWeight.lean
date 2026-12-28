@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.StepInnerOuterIntegral
+public import CoreLean.WilsonLoop.Core.UnitFormOn
 
 /-!
 # The Gaussian weight of a step as a split Gaussian — `lem:gaussian-splitting` at a step
@@ -28,7 +29,8 @@ variable `A' = A^in + A'^out` of `eq:step-operation`.
 In the namespace `HistoryTests.BoundaryChangeStep`, for a step `S` and a union `Λ` of cubes of
 `𝗋_{n+1}`:
 
-* `S.unitData`: the data of the form of the unit lattice at the pair `(U_{n+1}, J(U_{n+1}))`.
+* `S.unitData`, `S.unitForms`: the data of the form of the unit lattice at the pair `(U_{n+1}, J(U_{n+1}))` on the support, and the form with the
+  operators on the Dirichlet domain `Ω_D` of the step.
 * `S.gaussForm`: the form `Γ = C^*Δ^{(n)}C` on the functions on `𝖻^*(Ω_{n+1})`;
   `S.innerGaussForm Λ`: the same form on the functions on `𝖡^in = 𝖻^*(Λ)`.
 * `S.innerMean Λ`: the linear map `A^out ↦ a = C^{(n)}(Λ) Γ A^out` of the outer fields.
@@ -132,17 +134,27 @@ section GaussForm
 
 variable [NeZero N]
 
+/-- **The background on the support, continued by the trivial field** (Core, `def:step-setting`): the operators of the step on the Dirichlet domain read
+the background on the support `W` only. -/
+def supportBackground : GField G C.size :=
+  (SupportField.restrict S.W.sites S.background).extend 1
+
 /-- **The data of the form of the unit lattice of a step** (Core, `def:unit-form`,
 `eq:step-gaussian`): the data of the new sequence (`DomainSeq.stepData`) at the pair
-`(U_{n+1}, J(U_{n+1}))` of the background and its current. -/
+`(U_{n+1}, J(U_{n+1}))` of the background on the support and its current. -/
 def unitData : UnitFormData N C.L (C.cellNum (n + 1)) :=
-  (ℓ.step σ S.hLR).toDomainSeq.stepData H.cubeTest.r n hk S.background.toConfig
-    (current (C.spacing 0 : ℂ) S.P.hG S.background.toConfig)
+  (ℓ.step σ S.hLR).toDomainSeq.stepData H.cubeTest.r n hk S.supportBackground.toConfig
+    (current (C.spacing 0 : ℂ) S.P.hG S.supportBackground.toConfig)
+
+/-- **The form of the unit lattice of a step with its projection `C`** (Core, `def:unit-form`, `def:step-setting`), with the operators on the
+Dirichlet domain `Ω_D` of the step. -/
+def unitForms : StepForms S.P.hG (C.L * C.cellNum (n + 1)) :=
+  S.unitData.formsOn S.P.hG S.ΩD
 
 /-- **The form `Γ = C^*Δ^{(n)}C` of a step** (Core, `eq:step-gaussian`, `def:step-operation`): the
 form of the unit lattice at the background, on the functions on `𝖻^*(Ω_{n+1})`. -/
 abbrev gaussForm : QuadraticForm ℝ (S.unitBonds → LieSpace S.P.hG) :=
-  unitRealForm S.P.hG S.unitData S.unitBonds
+  unitRealForm S.P.hG S.unitForms S.unitBonds
 
 variable (Λ : Finset (C.r (n + 1) hk).Idx)
 
@@ -151,7 +163,7 @@ the form of the unit lattice at the background on the functions on `𝖡^in = �
 restriction of `gaussForm` (`gaussForm_comp_extendFluct`).  Its inverse is the covariance
 `C^{(n)}(Λ)` (`unitCovariance`). -/
 abbrev innerGaussForm : QuadraticForm ℝ (σ.innerBonds Λ → LieSpace S.P.hG) :=
-  unitRealForm S.P.hG S.unitData (σ.innerBonds Λ)
+  unitRealForm S.P.hG S.unitForms (σ.innerBonds Λ)
 
 /-- **The mean `a = C^{(n)}(Λ) Γ A^out` of the inner field** (Core, `lem:gaussian-splitting`,
 `def:inner-integral`, `lem:inner-mean`), a linear map of the outer fields on `𝖡^out`: the shift of
@@ -160,7 +172,7 @@ by zero (`innerMean_eq_unitCovariance`).  At the outer variable `A'^out` of a st
 is `S.outerField Λ A'^out`. -/
 def innerMean :
     (σ.outerBonds Λ → LieSpace S.P.hG) →ₗ[ℝ] σ.innerBonds Λ → LieSpace S.P.hG :=
-  unitInnerMean S.P.hG S.unitData (σ.innerBonds_subset_stepUnitBonds Λ) ∘ₗ
+  unitInnerMean S.P.hG S.unitForms (σ.innerBonds_subset_stepUnitBonds Λ) ∘ₗ
     extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ)
 
 /-- **The form `⟨A^out, (Γ - Γ C^{(n)}(Λ) Γ) A^out⟩` of the outer field** (Core,
@@ -169,20 +181,20 @@ the Schur complement of `Γ` along the inner fields (`unitOuterForm`), at the ou
 by zero (`outerForm_eq`).  At the outer variable `A'^out` of a step the outer field is
 `S.outerField Λ A'^out`. -/
 def outerForm : QuadraticForm ℝ (σ.outerBonds Λ → LieSpace S.P.hG) :=
-  (unitOuterForm S.P.hG S.unitData (σ.innerBonds_subset_stepUnitBonds Λ)).comp
+  (unitOuterForm S.P.hG S.unitForms (σ.innerBonds_subset_stepUnitBonds Λ)).comp
     (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ))
 
 /-- The mean at an outer field is the shift of the form at the field extended by zero. -/
 theorem innerMean_apply (A : σ.outerBonds Λ → LieSpace S.P.hG) :
     S.innerMean Λ A =
-      unitInnerMean S.P.hG S.unitData (σ.innerBonds_subset_stepUnitBonds Λ)
+      unitInnerMean S.P.hG S.unitForms (σ.innerBonds_subset_stepUnitBonds Λ)
         (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) A) :=
   rfl
 
 /-- The outer form at an outer field is the Schur complement at the field extended by zero. -/
 theorem outerForm_apply (A : σ.outerBonds Λ → LieSpace S.P.hG) :
     S.outerForm Λ A =
-      unitOuterForm S.P.hG S.unitData (σ.innerBonds_subset_stepUnitBonds Λ)
+      unitOuterForm S.P.hG S.unitForms (σ.innerBonds_subset_stepUnitBonds Λ)
         (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) A) := by
   rw [outerForm, QuadraticMap.comp_apply]
 
@@ -201,8 +213,8 @@ include hΓ
 covariance `C^{(n)}(Λ)` of the inner bonds applied to `Γ A^out` read at the inner bonds. -/
 theorem innerMean_eq_unitCovariance (A : σ.outerBonds Λ → LieSpace S.P.hG) :
     S.innerMean Λ A =
-      unitCovariance S.P.hG S.unitData (σ.innerBonds Λ)
-        (unitGamma S.P.hG S.unitData S.unitBonds
+      unitCovariance S.P.hG S.unitForms (σ.innerBonds Λ)
+        (unitGamma S.P.hG S.unitForms S.unitBonds
             (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) A) ∘
           bondInclusion (σ.innerBonds_subset_stepUnitBonds Λ)) := by
   rw [innerMean_apply]
@@ -214,15 +226,15 @@ positive definite on the inner fields, the second pairing on the inner bonds. -/
 theorem outerForm_eq (A : σ.outerBonds Λ → LieSpace S.P.hG) :
     S.outerForm Λ A =
       fluctPairing S.unitBonds _
-          (unitGamma S.P.hG S.unitData S.unitBonds
+          (unitGamma S.P.hG S.unitForms S.unitBonds
             (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) A))
           (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) A) -
         fluctPairing (σ.innerBonds Λ) _
-          (unitGamma S.P.hG S.unitData S.unitBonds
+          (unitGamma S.P.hG S.unitForms S.unitBonds
               (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) A) ∘
             bondInclusion (σ.innerBonds_subset_stepUnitBonds Λ))
-          (unitCovariance S.P.hG S.unitData (σ.innerBonds Λ)
-            (unitGamma S.P.hG S.unitData S.unitBonds
+          (unitCovariance S.P.hG S.unitForms (σ.innerBonds Λ)
+            (unitGamma S.P.hG S.unitForms S.unitBonds
                 (extendFluct S.P.hG (σ.outerBonds_subset_stepUnitBonds Λ) A) ∘
               bondInclusion (σ.innerBonds_subset_stepUnitBonds Λ))) := by
   rw [outerForm_apply, unitOuterForm_apply _ hΓ]

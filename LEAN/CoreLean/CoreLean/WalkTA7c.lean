@@ -31,9 +31,9 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 omit [NeZero N] in
 /-- The fifth enlargement of a cube of the walk lies in `X` of the reversed walk. -/
-lemma tcube5_sub_Xrev {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+lemma tcube5_sub_Xrev {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] {RW : ℕ}
     (q : Cube S hM hR) (l : List (Cube S hM hR)) (hq) (hc) {z : Cube S hM hR} (hz : z ∈ q :: l) :
-    tcube S z.1 (cubeC hM hR (q := z)) 5 ⊆ (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).X := by
+    tcube S z.1 (cubeC hM hR (q := z)) 5 ⊆ (scalarWalkRev hD RW Fact.out q l hq hc).X := by
   intro x hx
   simp only [RWalk.X, Set.mem_iUnion]
   refine ⟨(z, 0), List.mem_reverse.2 (List.mem_map_of_mem (f := fun c => (c, 0)) hz), ?_⟩
@@ -55,17 +55,17 @@ lemma walkT_congr_input {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S 
   rw [h]
 
 /-- **(W2) locality of the transposed walk terms**: `G'^T_ωD^*_{𝐔,μ}` depends on the quadruple on `X(ω)` only. -/
-theorem transposed_local (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (hM₃ : 3 ≤ S.mM)
+theorem transposed_local {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] (hM₃ : 3 ≤ S.mM)
     (hm : 2 ≤ m') (he : 2 ≤ e) (hR₀ : 21 * S.L ≤ S.L ^ (e - m')) (RW : ℕ) (q : Cube S hM hR)
     (l : List (Cube S hM hR)) (hq) (hc) (μ : Fin 4) (Φ Φ' : Quad S N)
-    (h : Φ.EqOn Φ' (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).X) :
+    (h : Φ.EqOn Φ' (scalarWalkRev hD RW Fact.out q l hq hc).X) :
     scalarDirichletWalkTLinear hM hR hme heM hD Φ.U q l * DbwL S Φ.U μ =
       scalarDirichletWalkTLinear hM hR hme heM hD Φ'.U q l * DbwL S Φ'.U μ := by
   have hUV : ∀ z ∈ q :: l, ∀ μ x, x ∈ tcube S z.1 (cubeC hM hR (q := z)) 5 →
       x + unit _ μ ∈ tcube S z.1 (cubeC hM hR (q := z)) 5 → Φ.U μ x = Φ'.U μ x := fun z hz μ x h1 h2 =>
     (h.2.1 μ x (tcube5_sub_Xrev q l hq hc hz h1) (tcube5_sub_Xrev q l hq hc hz h2)).1
   have hW : scalarDirichletWalkT hM hR hme heM hD Φ.U q l = scalarDirichletWalkT hM hR hme heM hD Φ'.U q l :=
-    scalar_dirichlet_walk_transpose_local_on_cubes hM hR hme heM hD Φ.U Φ'.U hM₃ hm he hR₀ (wideDom_univ S) q l hUV
+    scalar_dirichlet_walk_transpose_local_on_cubes hM hR hme heM hD Φ.U Φ'.U hM₃ hm he hR₀ Fact.out q l hUV
   apply LinearMap.ext
   intro k
   rw [mul_apply_eq_comp, mul_apply_eq_comp, scalar_dirichlet_walkT_linear_apply, hW,

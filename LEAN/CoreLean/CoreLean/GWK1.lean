@@ -35,7 +35,7 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 /-- `K(h_□)G_□h_□J = h_□A_s v − A_s(h_□v)`, `v = G_□h_□J`. -/
 lemma gwK_apply {G : GaugeGroup N} (hG : G.LieInput) (V : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR)
@@ -45,7 +45,36 @@ lemma gwK_apply {G : GaugeGroup N} (hG : G.LieInput) (V : Config N (SequenceAver
         Asop S hG V (HL (hWDir S hM hR hD q)
           (vectorCubeGreen hM hR hme heM hD hG V q (HL (hWDir S hM hR hD q) J))) := rfl
 
-/-- **`K(h_□)G_□h_□` on a single block**: `‖K(h_□)G_□h_□J(x, μ)‖ ≤ (b_E/M_w)e^{-ρd(y(x), y₀)}m` for `J` supported in
+/-- The indicator of the sites of `Ω_D`. -/
+def indD (S : SeqDom) (ΩD : Set (Tor (ellT S.L S.mT))) : Site (SequenceAverages.N0 S) → ℝ :=
+  (S.ef ⁻¹' ΩD).indicator 1
+
+lemma indD_of_mem {x : Site (SequenceAverages.N0 S)} (hx : S.ef x ∈ ΩD) : indD S ΩD x = 1 :=
+  Set.indicator_of_mem (show x ∈ S.ef ⁻¹' ΩD from hx) 1
+
+lemma indD_of_notMem {x : Site (SequenceAverages.N0 S)} (hx : S.ef x ∉ ΩD) : indD S ΩD x = 0 :=
+  Set.indicator_of_notMem (show x ∉ S.ef ⁻¹' ΩD from hx) 1
+
+/-- **`1_{Ω_D}K(h_□)G_□h_□`**: the commutator term cut to the sites of `Ω_D`. In the series of `G` the remainder `R_G`
+stands behind the projection `π` onto the bonds of `Ω_D`, and `π1_{Ω_D} = π`; at a site outside `Ω_D` next to its
+boundary the commutator itself need not vanish. -/
+def gwKc {G : GaugeGroup N} (hG : G.LieInput) (V : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR) :
+    Module.End ℂ (Form1 N (SequenceAverages.N0 S)) :=
+  HL (indD S ΩD) * gwK hG hM hR hme heM hD V q
+
+lemma gwKc_of_mem {G : GaugeGroup N} (hG : G.LieInput) (V : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR)
+    (J : Form1 N (SequenceAverages.N0 S)) (μ : Fin 4) {x : Site (SequenceAverages.N0 S)} (hx : S.ef x ∈ ΩD) :
+    gwKc hme heM hD hG V q J μ x = gwK hG hM hR hme heM hD V q J μ x := by
+  show ((indD S ΩD x : ℝ) : ℂ) • gwK hG hM hR hme heM hD V q J μ x = _
+  rw [indD_of_mem hx, Complex.ofReal_one, one_smul]
+
+lemma gwKc_of_notMem {G : GaugeGroup N} (hG : G.LieInput) (V : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR)
+    (J : Form1 N (SequenceAverages.N0 S)) (μ : Fin 4) {x : Site (SequenceAverages.N0 S)} (hx : S.ef x ∉ ΩD) :
+    gwKc hme heM hD hG V q J μ x = 0 := by
+  show ((indD S ΩD x : ℝ) : ℂ) • gwK hG hM hR hme heM hD V q J μ x = 0
+  rw [indD_of_notMem hx, Complex.ofReal_zero, zero_smul]
+
+/-- **`1_{Ω_D}K(h_□)G_□h_□` on a single block**: `‖1_{Ω_D}K(h_□)G_□h_□J(x, μ)‖ ≤ (b_E/M_w)e^{-ρd(y(x), y₀)}m` for `J` supported in
 `Δ(y₀)` with `‖J‖_∞ ≤ m`, `b_E = vectorEllipticConstant`. -/
 theorem gwK_single {G : GaugeGroup N} (hG : G.LieInput) (V : Config N (SequenceAverages.N0 S))
     (hM3 : 3 ≤ S.mM) (hML : 12 * S.L ^ 2 ≤ S.L ^ S.mM) (hRMS : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
@@ -64,7 +93,7 @@ theorem gwK_single {G : GaugeGroup N} (hG : G.LieInput) (V : Config N (SequenceA
     (hC10 : 0 ≤ C1) (hC1 : ∀ x y, |prof x - prof y| ≤ C1 * |x - y|) (hC20 : 0 ≤ C2)
     (hC2 : ∀ x a b, |prof (x + a + b) - prof (x + a) - prof (x + b) + prof x| ≤ C2 * (|a| * |b|))
     (hlink : ∀ μ z (Z : Mat), ‖Ad (V μ z) Z‖ ≤ 2 * ‖Z‖ ∧ ‖Ad (V μ z)⁻¹ Z‖ ≤ 2 * ‖Z‖)
-    (hP : ∀ μ x, x ∈ cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM →
+    (hP : ∀ μ x, x ∈ scalarCubeDir (S := S) hM hR hme heM hD q →
       ∀ μ' ν' y, μ' < ν' → Contains μ' ν' y μ x →
         ‖((plaq V μ' ν' y : GLN) : Mat) - 1‖ ≤
           ω * (((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L : ℝ) ^
@@ -76,7 +105,7 @@ theorem gwK_single {G : GaugeGroup N} (hG : G.LieInput) (V : Config N (SequenceA
         K * ((((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L : ℝ) ^ w.1) ^ 4)⁻¹ *
           ∑ b ∈ Bq (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) w.1 w.2.1 w.2.2, ‖F b.2 b.1‖)
     (μ : Fin 4) (x : Site (SequenceAverages.N0 S)) :
-    ‖gwK hG hM hR hme heM hD V q J μ x‖ ≤
+    ‖gwKc hme heM hD hG V q J μ x‖ ≤
       vectorEllipticConstant S N ω K ρ C1 C2 Bv Bg / (S.L : ℝ) ^ S.mM *
         Real.exp (-(ρ * S.dF (bc S.toDomSeq x) y₀.1)) * m := by
   have hbE : 0 ≤ vectorEllipticConstant S N ω K ρ C1 C2 Bv Bg := by
@@ -86,17 +115,24 @@ theorem gwK_single {G : GaugeGroup N} (hG : G.LieInput) (V : Config N (SequenceA
   have hM0 : (0 : ℝ) < (S.L : ℝ) ^ S.mM := pow_pos (by exact_mod_cast S.Lpos) _
   have hR0 : 0 ≤ vectorEllipticConstant S N ω K ρ C1 C2 Bv Bg / (S.L : ℝ) ^ S.mM *
       Real.exp (-(ρ * S.dF (bc S.toDomSeq x) y₀.1)) * m := by positivity
-  rw [gwK_apply]
+  by_cases hxΩ : S.ef x ∈ ΩD
+  swap
+  · rw [gwKc_of_notMem hme heM hD hG V q J μ hxΩ, norm_zero]
+    exact hR0
+  rw [gwKc_of_mem hme heM hD hG V q J μ hxΩ, gwK_apply]
   by_cases hxn : dist (S.ef x) (cubeC hM hR (q := q)) ≤ sM S q.1
   · have hs := sM_pos (S := S) q.1
-    have hxD : x ∈ cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM :=
-      mem_cubeD_of_near hM hR hme heM hD hq (by linarith)
+    have hC : scalarCubeDir (S := S) hM hR hme heM hD q =
+        S.ef ⁻¹' ΩD ∩ cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM := dite_eq_left hq
+    have hxD : x ∈ scalarCubeDir (S := S) hM hR hme heM hD q := by
+      rw [hC]
+      exact ⟨hxΩ, mem_cubeD_of_near hM hR hme heM hD hq (by linarith)⟩
     have hFine : 1 < SequenceAverages.N0 S := by
       rw [SequenceAverages.N0_eq]
       have hpow := Nat.one_le_pow (S.mT + S.k) S.L S.Lpos
       omega
     have hE := vector_dirichlet_elliptic_bound hG hM hR hme heM hD V (by omega : 2 ≤ S.mM) hM3 hML hRMS hn q hq
-      hRMT hFine J μ x y₀ (Set.mem_univ _) hBv hBg hm hJ hsupp hω₀ hω hK hρ hρv hKernel hC10 hC1 hC20 hC2 hlink
+      hRMT hFine J μ x y₀ hxΩ hBv hBg hm hJ hsupp hω₀ hω hK hρ hρv hKernel hC10 hC1 hC20 hC2 hlink
       (hP μ x hxD) hQ
     refine hE.trans (le_of_eq ?_)
     unfold vectorEllipticConstant

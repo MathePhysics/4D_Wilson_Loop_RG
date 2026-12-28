@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.SS6p
+public import CoreLean.SS6o
 
 @[expose] public section
 

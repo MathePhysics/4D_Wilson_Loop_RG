@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.CubeInv6
+public import CoreLean.BoxTerms8
+public import CoreLean.CubeInv5
 
 @[expose] public section
 

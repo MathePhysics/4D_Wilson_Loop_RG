@@ -1,7 +1,7 @@
 module
 
+public import CoreLean.LPV1b
 public import CoreLean.RemPhiCube
-public import CoreLean.CubicNorms
 
 @[expose] public section
 

@@ -1,6 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Core.UnitFormTermsTransport
+public import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
+public import CoreLean.WilsonLoop.Core.UnitDataDilation
 
 /-!
 # `Z^{(n)}` and the symmetries of `T^{(n+1)}`

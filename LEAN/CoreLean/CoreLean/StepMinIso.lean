@@ -170,8 +170,12 @@ theorem step_minimal_iso {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.
       · have h := hP.1
         rw [Set.mem_preimage, hT' i (not_le.1 hi)] at h
         exact absurd h (Set.notMem_empty _))
-    have hmv := regularData_moved hG S (Nat.lt_of_succ_le hn) hRM4 W hReg' hW hα0 (hLα.trans h1) hD B hB
-      (b := ‖B'‖) (fun μ x => (hBn B μ x).trans hBb) (hB'a.trans h5) fun μ x _ => Or.inl (by rw [hΩ _ le_rfl]; trivial)
+    have hChart : RetainedStraddlingRegularity.ParentAveragingChart S G W α :=
+      parentChart_of_support hG (W := Set.univ) (fun _ _ _ _ => Set.mem_univ _) hReg' hW.1
+        (regularField_baseBounds S W hα0 hW) hα0 (hLα.trans h1) hRM4
+    have hmv := (supportedRegularData_univ_iff (oldSeq S n) _ _).1 (regularData_moved S (Nat.lt_of_succ_le hn) hRM4 W hChart
+      (W := Set.univ) ((supportedRegularData_univ_iff (oldSeq S n) _ _).2 hD) B hB
+      (b := ‖B'‖) (fun μ x => (hBn B μ x).trans hBb) (hB'a.trans h5) fun μ x _ => Or.inl (by rw [hΩ _ le_rfl]; trivial))
     have hVG : ∀ c, movedData S n W B c ∈ G.carrier := fun c => by
       unfold movedData
       rw [oldData_scale_n S n _ _ _ (old_scale hΩn _)]

@@ -118,7 +118,7 @@ lemma YhG_blocks {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR �
 section Support
 
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-  (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+  {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 /-- **`𝒢_□J` is supported in the blocks of the points of `Y^h(□)`** (`3 ≤ m_M`, `L ≥ 4`). -/
 lemma gwG_YhG (hM3 : 3 ≤ S.mM) (hL4 : 4 ≤ S.L) {G : GaugeGroup N} (hG : G.LieInput)

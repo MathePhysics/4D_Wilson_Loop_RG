@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.WalkProductSetup
+public import CoreLean.P3B15
+public import CoreLean.LP3d
 public import CoreLean.LP3e
 
 @[expose] public section
@@ -86,34 +89,70 @@ variable {hG : G.LieInput} (S : SeqDom) (n : ℕ) (Q : PairSetting hG S)
 
 include hS2 hM
 
-/-- The block of a site of `Y^{∼−2}`, as a determining point of the given sequence, on whose bonds `U'|_Y` agrees with
-`U'`. -/
-theorem restrict_agrees_of_tildeNeg_two (U' : Cfg[S]) :
+/-- **The block of a site of `Y^{∼−2}` in the support lies in the support**: a block of a layer of positive index lies in
+`Ω₁`, and a block of the layer `0` is a point. -/
+theorem block_mem_support {Ys : Set (Tor (ellT S.L S.mT))} (hYs : LayerSupport S Y Ys) :
     let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
     let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-    let Yf := SeqDom.ef TY ⁻¹' Y
-    ∀ x : Fine[S], S.ef x ∈ tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y →
-      ∃ hdet : (determiningBlockOfFine TY x).val ∈ S.detSet,
-        AgreesOnDeterminingBlock S ⟨(determiningBlockOfFine TY x).val, hdet⟩ 0
-          (supportedConfigValue TY Yf (restrictSupport TY Yf U')) U' := by
-  intro SY TY Yf x hx
+    ∀ x : Fine[S], S.ef x ∈ tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y → S.ef x ∈ Ys →
+      ∀ z : Fine[S], S.ef z ∈ S.Δy (determiningBlockOfFine TY x).val → S.ef z ∈ Ys := by
+  intro SY TY x hx hxs z hz
   obtain ⟨-, hblk, hdet⟩ := block_of_tildeNeg_two S n Q hn hS2 h27 hmc hM Y x hx
+  have hxp : S.ef x ∈ S.Δy (determiningBlockOfFine TY x).val := mem_determiningBlockOfFine TY x
+  set p := (determiningBlockOfFine TY x).val with hpdef
   have hs : 0 < gridSide S (S.L ^ S.mM) n := gridSide_pos S S.mM n
   have hMpos : 0 < 2 * S.L ^ (S.mT + S.k - (S.mM + n)) := by have := S.Lpos; positivity
   have hp := ellT_eq_gridSide S (m := S.mM) (j := n) (by have := S.mM_le; omega)
-  have hsub := tildeNeg_subset S hs hMpos hp Y
-  refine ⟨hdet, fun μ z hz hz' => ?_⟩
-  exact support_config_value_on TY Yf U' μ z ⟨hsub (hblk _ hz), hsub (hblk _ hz')⟩
+  have hΓ : p.2 ∈ S.Γ p.1 := hdet.2
+  rcases Nat.eq_zero_or_pos p.1 with h0 | hpos
+  · have hq : S.ef (crd S 0 p.2) = p.2 := LayerBump.ef_crd0 (S := S) (h0 ▸ hΓ.1.2)
+    have key : ∀ w : Fine[S], S.ef w ∈ S.Δy p → w = crd S 0 p.2 := fun w hw => by
+      have h1 : dist (S.ef w) p.2 ≤ sp S.L S.k p.1 / 2 := S.mem_Δ_dist hw
+      have h2 : dist (S.ef w) (S.ef (crd S 0 p.2)) = (Blocks.dinf w (crd S 0 p.2) : ℝ) * a0 S := by
+        rw [dist_eq_norm]
+        change ‖emb S.L S.k S.mT w - emb S.L S.k S.mT (crd S 0 p.2)‖ = _
+        rw [norm_emb_sub S.Lpos (N0_eq S)]
+      have h3 : sp S.L S.k p.1 = a0 S := by rw [h0]; simp only [sp, a0, pow_zero, one_mul]
+      rw [← hq, h2, h3] at h1
+      have h4 := a0_pos S
+      have h5 : (Blocks.dinf w (crd S 0 p.2) : ℝ) < 1 := by
+        by_contra hge
+        have := mul_le_mul_of_nonneg_right (not_lt.1 hge) h4.le
+        linarith only [this, h1, h4]
+      have h6 : Blocks.dinf w (crd S 0 p.2) = 0 := by
+        have : Blocks.dinf w (crd S 0 p.2) < 1 := by exact_mod_cast h5
+        omega
+      exact SFBounds.eq_of_dinf_zero (S := S) h6
+    rw [key z hz, ← key x hxp]; exact hxs
+  · exact hYs.mem_of_omega hpos (tildeNeg_subset S hs hMpos hp Y (hblk _ hz))
+      (S.Δ_subset_Ω hdet.1 hΓ.1.2 hΓ.1.1 ((S.mem_Δy.mp hz).1))
 
-/-- **`W(y, x) = id` for `U'|_Y` at the sites of `Y^{∼−2}`.** -/
-theorem blockChainTransport_restrict_one (U' : Cfg[S]) (hAx : IsAxialGauge S U') :
+/-- The block of a site of `Y^{∼−2}`, as a determining point of the given sequence, on whose bonds `U'|_Y` agrees with
+`U'`. -/
+theorem restrict_agrees_of_tildeNeg_two {Ys : Set (Tor (ellT S.L S.mT))} (hYs : LayerSupport S Y Ys) (U' : Cfg[S]) :
     let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
     let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-    let Yf := SeqDom.ef TY ⁻¹' Y
-    ∀ x : Fine[S], S.ef x ∈ tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y →
+    let Yf := SeqDom.ef TY ⁻¹' Ys
+    ∀ x : Fine[S], S.ef x ∈ tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y → S.ef x ∈ Ys →
+      ∃ hdet : (determiningBlockOfFine TY x).val ∈ S.detSet,
+        AgreesOnDeterminingBlock S ⟨(determiningBlockOfFine TY x).val, hdet⟩ 0
+          (supportedConfigValue TY Yf (restrictSupport TY Yf U')) U' := by
+  intro SY TY Yf x hx hxs
+  obtain ⟨-, -, hdet⟩ := block_of_tildeNeg_two S n Q hn hS2 h27 hmc hM Y x hx
+  have hblk := block_mem_support S n Q hn hS2 h27 hmc hM Y hYs x hx hxs
+  refine ⟨hdet, fun μ z hz hz' => ?_⟩
+  exact support_config_value_on TY Yf U' μ z ⟨hblk _ hz, hblk _ hz'⟩
+
+/-- **`W(y, x) = id` for `U'|_Y` at the sites of `Y^{∼−2}`.** -/
+theorem blockChainTransport_restrict_one {Ys : Set (Tor (ellT S.L S.mT))} (hYs : LayerSupport S Y Ys)
+    (U' : Cfg[S]) (hAx : IsAxialGauge S U') :
+    let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
+    let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
+    let Yf := SeqDom.ef TY ⁻¹' Ys
+    ∀ x : Fine[S], S.ef x ∈ tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y → S.ef x ∈ Ys →
       blockChainTransport TY (supportedConfigValue TY Yf (restrictSupport TY Yf U')) x = 1 := by
-  intro SY TY Yf x hx
-  obtain ⟨hdet, hAg⟩ := restrict_agrees_of_tildeNeg_two S n Q hn hS2 h27 hmc hM Y U' x hx
+  intro SY TY Yf x hx hxs
+  obtain ⟨hdet, hAg⟩ := restrict_agrees_of_tildeNeg_two S n Q hn hS2 h27 hmc hM Y hYs U' x hx hxs
   set p := determiningBlockOfFine TY x with hpdef
   let p' : BPt S := ⟨p.val, hdet⟩
   have hx0 : levelPoint TY 0 x ∈ TY.Δy p.val := mem_determiningBlockOfFine TY x
@@ -122,16 +161,17 @@ theorem blockChainTransport_restrict_one (U' : Cfg[S]) (hAx : IsAxialGauge S U')
     p.val.1 (by rw [Nat.zero_add])
 
 /-- **`u = id` at the sites of `Y^{∼−2}`.** -/
-theorem gauge_one_of_tildeNeg_two (U' : Cfg[S]) (hAx : IsAxialGauge S U') :
+theorem gauge_one_of_tildeNeg_two {Ys : Set (Tor (ellT S.L S.mT))} (hYs : LayerSupport S Y Ys)
+    (U' : Cfg[S]) (hAx : IsAxialGauge S U') :
     let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
     let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-    let Yf := SeqDom.ef TY ⁻¹' Y
+    let Yf := SeqDom.ef TY ⁻¹' Ys
     let F := supportedConfigValue TY Yf (restrictSupport TY Yf U')
     AxialTransportData G TY .mean F → ∀ u : Fine[TY] → GLN, (∀ x, u x ∈ G.carrier) → FixesDetermining TY u →
       IsAxialGauge TY (F.gauge u) →
-    ∀ x : Fine[S], S.ef x ∈ tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y → u x = 1 := by
-  intro SY TY Yf F hF u hu hfix hAxu x hx
-  obtain ⟨hdet, hAg⟩ := restrict_agrees_of_tildeNeg_two S n Q hn hS2 h27 hmc hM Y U' x hx
+    ∀ x : Fine[S], S.ef x ∈ tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y → S.ef x ∈ Ys → u x = 1 := by
+  intro SY TY Yf F hF u hu hfix hAxu x hx hxs
+  obtain ⟨hdet, hAg⟩ := restrict_agrees_of_tildeNeg_two S n Q hn hS2 h27 hmc hM Y hYs U' x hx hxs
   set p := determiningBlockOfFine TY x with hpdef
   let p' : BPt S := ⟨p.val, hdet⟩
   have hSize : ∀ j < p'.val.1, 4 * hS S + 2 ≤ nn (hS S) S.mT S.k j := fun j hj =>

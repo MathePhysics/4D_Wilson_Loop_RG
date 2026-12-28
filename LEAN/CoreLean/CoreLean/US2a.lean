@@ -1,6 +1,9 @@
 module
 
-public import CoreLean.US1
+public import CoreLean.LocalUnitsProof
+public import CoreLean.KindsBlockNorm
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

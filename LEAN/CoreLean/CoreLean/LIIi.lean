@@ -1,6 +1,9 @@
 module
 
-public import CoreLean.LIIh
+public import CoreLean.LayerPairMainStatement
+public import CoreLean.LP3c
+public import CoreLean.RetainedBondProjection
+public import CoreLean.P3B8
 
 @[expose] public section
 

@@ -1,8 +1,9 @@
 module
 
-public import CoreLean.RemQH
+public import CoreLean.RemEmb
+public import CoreLean.RemT2Weight
 public import CoreLean.RemRows
-public import CoreLean.RAF17
+public import CoreLean.RemQH
 
 @[expose] public section
 
@@ -55,39 +56,40 @@ end Support
 
 /-- **`⟨B, Δ^{(n)}B⟩ = uQuad(B)` at the background** for `𝔤^c`-valued `B` supported on the fine bonds of the setting,
 which lie in `𝖻(𝒪)`. -/
-theorem unitForm_eq_uQuad (hG : G.LieInput) (S : SeqDom) {n : ℕ} (hn : n ≤ S.k) {rM : ℝ}
+theorem unitForm_eq_uQuad (hG : G.LieInput) (S : SeqDom) {n : ℕ} {Ω : Set (Tor (ellT (oldSeq S n).L (oldSeq S n).mT))} (hn : n ≤ S.k) {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n) (U : Config N (SequenceAverages.N0 (oldSeq S n)))
     (hbO : ∀ b ∈ σ.bset, b ∈ bO S n) (B : Form1 N (nn (hS S) S.mT S.k n))
-    (hBs : ∀ ν z, (ν, z) ∉ σ.bset → B ν z = 0) (hBl : ∀ ν z, B ν z ∈ G.lieC)
-    (hK : IsUnit (CompressedInverse.ckern (SequenceOperators.piF1 hG ((oldSeq S n).ef ⁻¹' Set.univ))
-      (WalkLocal.dirichletG1Operator hG Set.univ U (current (PairConcrete.aC (oldSeq S n)) hG U))))
-    (hL : IsUnit (kerLin (ι := retainedLayerBonds (oldSeq S n) Set.univ) (V := lieCE hG)
+    (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM) (hWide : S.IsWide Ω) (hBs : ∀ ν z, (ν, z) ∉ σ.bset → B ν z = 0) (hBl : ∀ ν z, B ν z ∈ G.lieC)
+    (hK : IsUnit (CompressedInverse.ckern (SequenceOperators.piF1 hG ((oldSeq S n).ef ⁻¹' Ω))
+      (WalkLocal.dirichletG1Operator hG Ω U (current (PairConcrete.aC (oldSeq S n)) hG U))))
+    (hL : IsUnit (kerLin (ι := retainedLayerBonds (oldSeq S n) Ω) (V := lieCE hG)
       (WalkLocal.retainedLayerGreenKernel hG U
-        (WalkLocal.dirichletG1 hG Set.univ U (current (PairConcrete.aC (oldSeq S n)) hG U)) (ΩD := Set.univ))))
+        (WalkLocal.dirichletG1 hG Ω U (current (PairConcrete.aC (oldSeq S n)) hG U)) (ΩD := Ω))))
     (hRD : ∀ ν : LBond (oldSeq S n) → Mat, SFBounds.RsD (oldSeq S n) hG (fun _ => True) logM U 1
-      ((oldSeq S n).ef ⁻¹' Set.univ) (SequenceOperators.Ds1L (PairConcrete.aC (oldSeq S n)) U
-        (WalkLocal.dirichletH1 hG Set.univ U (current (PairConcrete.aC (oldSeq S n)) hG U) ν)) = 0)
+      ((oldSeq S n).ef ⁻¹' Ω) (SequenceOperators.Ds1L (PairConcrete.aC (oldSeq S n)) U
+        (WalkLocal.dirichletH1 hG Ω U (current (PairConcrete.aC (oldSeq S n)) hG U) ν)) = 0)
     (hQc : ∀ A : Form1 N (SequenceAverages.N0 (oldSeq S n)),
-      SequenceOperators.piF1 hG ((oldSeq S n).ef ⁻¹' (Set.univ : Set (Tor (ellT (oldSeq S n).L (oldSeq S n).mT))))
+      SequenceOperators.piF1 hG ((oldSeq S n).ef ⁻¹' Ω)
         A = A →
-      ∀ c : retainedLayerBonds (oldSeq S n) Set.univ, Qseq (oldSeq S n) (fun _ => True) logM U A c.val ∈ G.lieC) :
-    unitForm hG S n Set.univ U (current (PairConcrete.aC (oldSeq S n)) hG U) σ B = uQuad hG S n σ U B := by
+      ∀ c : retainedLayerBonds (oldSeq S n) Ω, Qseq (oldSeq S n) (fun _ => True) logM U A c.val ∈ G.lieC) :
+    unitForm hG S n Ω U (current (PairConcrete.aC (oldSeq S n)) hG U) σ B = uQuad hG S n Ω σ U B := by
   have hBO : ∀ μ x, (μ, x) ∉ bO S n → B μ x = 0 := fun μ x hx => hBs μ x fun hb => hx (hbO _ hb)
   have hB2 : ∀ μ x, (μ, x) ∉ bO S n → σ.hmap (fun c => σ.Ct2 B c) μ x = 0 := fun μ x hx =>
     hmap_support σ _ fun hb => hx (hbO _ hb)
-  have hext := embB_eq_extend S hn B hBO
+  have hext := embB_eq_extend (Ω := Ω) S hn B hRM hWide hBO
   have hQH : ∀ c, Qseq (oldSeq S n) (fun _ => True) logM U
-      (WalkLocal.dirichletH1 hG Set.univ U (current (PairConcrete.aC (oldSeq S n)) hG U) (embB S n B)) c =
+      (WalkLocal.dirichletH1 hG Ω U (current (PairConcrete.aC (oldSeq S n)) hG U) (embB S n B)) c =
         embB S n B c := by
     intro c
-    refine QH1_self hG U _ hL hQc (embB S n B) (fun c' => ?_) (fun i x => ?_) c
+    refine QH1_self (S := oldSeq S n) hG U _ (retainedFluctuation_wideDom_of_isWide (WalkFamilies.isWide_oldSeq (S := S) n hWide)) hRM hL hQc
+      (embB S n B) (fun c' => ?_) (fun c' hc' => ?_) c
     · unfold embB
       split_ifs
       · exact (G.lieCSubmodule hG).smul_mem _ (hBl _ _)
       · exact (G.lieCSubmodule hG).zero_mem
-    · rw [hext]
-      exact lift_lieC hG U (constraintRowL S n B) i x
-  rw [unitForm_eq_gamma hG S hn U σ B hBO hB2 hK hL hRD hQH]
+    · rw [hext, WalkLocal.retainedLayerExtendL_eq]
+      simp only [extendLayerData, dif_neg hc']
+  rw [unitForm_eq_gamma hG S hn U σ B hRM hWide hBO hB2 hK hL hRD hQH]
   rfl
 
 end RetainedUnit

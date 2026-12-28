@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.US15a
+public import CoreLean.US11g
+public import CoreLean.US11h
 
 @[expose] public section
 
@@ -46,7 +47,7 @@ local notation "E3" => (Form2 N (SequenceAverages.N0 T) × Form0 N (SequenceAver
 /-- **Part (ii) on one sequence at the walk sequence** from the families of `Q`, `Q^*`, `G₁ - G`, `𝔰 ↦ G₁f_𝔰`, `Y⁻¹`,
 `𝒞^T_□`, `𝒞^U_□` and the unit-map inputs. -/
 theorem use_ii_T {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
-    (hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (T).L (T).mT))} (hD : GridDirichlet T hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
     (hR2 : 2 * S.L ≤ (T).R) (hRM : 2 * (S.L : ℝ) ≤ (((T).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ 3 ≤ S.L ^ mw)
     (hRL : 16 * (T).L ≤ (T).R) (hRM1 : (T).L ≤ (T).R * (T).L ^ (T).mM) (hM3 : 3 ≤ (T).mM)
@@ -61,9 +62,9 @@ theorem use_ii_T {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
     {P : Quad T N → Prop} (hP : ∀ Φ, P Φ → Admissible hD RW 𝔔 Set.univ Φ)
     (hQlie : ∀ Φ, P Φ → ∀ (x : Form1 N (SequenceAverages.N0 T)) (c : LBond T),
       Qseq T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U (piF1 hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹'
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) x) c ∈ G.lieC)
-    (hd : ∀ Φ, P Φ → dirichletG1 hG Set.univ Φ.U Φ.J = g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹'
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ)
+        ΩD) x) c ∈ G.lieC)
+    (hd : ∀ Φ, P Φ → dirichletG1 hG ΩD Φ.U Φ.J = g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹'
+      ΩD) Φ)
     {δ₀ θΓ Cinv γb Clf θF Cπ : ℝ} (hδ₀ : 0 < δ₀) (hθΓ : 0 < θΓ) (hCinv : 0 ≤ Cinv) (hClf : 0 ≤ Clf)
     (hθF : 0 ≤ θF) (hCπ : 0 ≤ Cπ)
     (hLD : LargeFor (S := T) (min (θΓ / 8) (δ₀ / 2 ^ 18 / 4))) (hL0 : LargeFor (S := T) δ₀)
@@ -80,31 +81,28 @@ theorem use_ii_T {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
         1 / 2)
     {IQf : Type} {ωQf : IQf → RWalk hD RW} {KQf : IQf → Quad T N → _}
     (hQf : FamE hD RW G 𝔔 (fieldKind1 β) (dataKind T) Clf 1 (δ₀ / 4) P ωQf KQf
-      (fun Φ => LinearMap.toContinuousLinearMap (Qseq T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)))
+      (fun Φ => (LinearMap.toContinuousLinearMap (Qseq T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)).comp (sigF1 N hD)))
     {IFf : Type} {ωFf : IFf → RWalk hD RW} {KFf : IFf → Quad T N → _}
     (hFf : FamE hD RW G 𝔔 sourceKind1 (fieldKind1 β) θF 1 (δ₀ / 2 ^ 18) P ωFf KFf
       (fun Φ => LinearMap.toContinuousLinearMap (g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹'
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ -
+        ΩD) Φ -
         GsD T hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹'
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) (aC_ne T))))
+        ΩD) (aC_ne T))))
     {IQsf : Type} {ωQsf : IQsf → RWalk hD RW} {KQsf : IQsf → Quad T N → _}
     (hQsf : FamE hD RW G 𝔔 (dataKind T) sourceKind1 Clf 0 (δ₀ / 4) P ωQsf KQsf
-      (fun Φ => LinearMap.toContinuousLinearMap (QseqStar T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)))
+      (fun Φ => (LinearMap.toContinuousLinearMap (QseqStar T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)).comp (sigDat N hD)))
     {IW : Type} {ωW : IW → RWalk hD RW} {KW : IW → Quad T N → _}
     (hW : FamE hD RW G 𝔔 (divKind β) (fieldKind1 β) Cπ 1 (δ₀ / 2 ^ 18) P ωW KW
       (fun Φ => LinearMap.toContinuousLinearMap (g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹'
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ ∘ₗ fSource Φ.U)))
+        ΩD) Φ ∘ₗ fSource Φ.U)))
     (hWl : ∀ i, (ωW i).last.2 = 0)
     {IY : Type} {ωY : IY → RWalk hD RW} {bY : IY → ℝ} {KY : IY → Quad T N → (LBond T → Mat) →L[ℂ] (LBond T → Mat)}
     (hY : IsWalkFamily G (dataKind T) (dataKind T) 𝔔Y Cinv (-2) (θΓ / 8) ωY bY KY)
     (hYU : ∀ κ (Φ Φ' : Quad T N), Φ.U = Φ'.U → KY κ Φ = KY κ Φ')
     (eY : ∀ Φ, P Φ → ∃ YI : (LBond T → Mat) →L[ℂ] (LBond T → Mat),
-      (yop T hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹'
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ.U +
-        zsum hG γb hD).comp YI = ContinuousLinearMap.id ℂ _ ∧
-      YI.comp (yop T hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹'
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ.U +
-        zsum hG γb hD) = ContinuousLinearMap.id ℂ _ ∧ IsWalkExpansion KY Φ YI)
+      IsInvOn (BlockFormDirichlet.retainedLayerBonds T ΩD) (yop T hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹'
+        ΩD) Φ.U +
+        zsum hG γb hD) YI ∧ IsWalkExpansion KY Φ YI)
     (hYs : ∀ κ Φ f (c : LBond T), cm c ∉ enl (ωY κ).first.1 0 → KY κ Φ f c = 0)
     (hYr : ∀ κ, (ωY κ).first.2 = 0 ∨ (ωY κ).first.2 = RX)
     {Cq K : ℝ} (hCq : 0 ≤ Cq) (hK : 0 ≤ K)
@@ -182,10 +180,10 @@ theorem use_ii_T {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
       ∀ Φ, P Φ → ∀ {rM : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n),
         σ.Vref = RetainedUnit.Vq (hS S) S.mT S.k Φ.U n → σ.cset = Finset.univ.filter (· ∈ cO S n) →
         (∀ b ∈ bStarO S n, b ∈ σ.bStar) →
-        IsWalkExpansion Kf Φ (GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U Φ.J σ Sb -
-          GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U 0 σ Sb) ∧
-        ‖GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U Φ.J σ Sb -
-          GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U 0 σ Sb‖ ≤
+        IsWalkExpansion Kf Φ (GammaS hG S n ΩD Φ.U Φ.J σ Sb -
+          GammaS hG S n ΩD Φ.U 0 σ Sb) ∧
+        ‖GammaS hG S n ΩD Φ.U Φ.J σ Sb -
+          GammaS hG S n ΩD Φ.U 0 σ Sb‖ ≤
           countND RW * C * (4 * ((T).toContSeq).c1 (1 / 2) (2 * (δT / 4 / 2 / 2))) := by
   intro δD N2 θZ θZY BI CXinv CT' δT E0 Cj C ωZ KZ ω₁ K₁ ωTT KTT I ω fT fM fU Kf
   have hδD : 0 < δD := lt_min (by positivity) (by positivity)

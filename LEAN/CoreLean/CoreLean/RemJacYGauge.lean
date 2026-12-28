@@ -1,9 +1,8 @@
 module
 
+public import CoreLean.RemUnionCube
 public import CoreLean.RemCentralGauge
 public import CoreLean.RemJcGauge
-public import CoreLean.RemJacY
-public import CoreLean.RemGaugeYGauge
 
 @[expose] public section
 
@@ -41,7 +40,7 @@ theorem box_Bprime_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed
     ∃ c Cb : ℝ, 0 < c ∧ 0 ≤ Cb ∧ ∀ (S : SeqDom), hS S = h → ∀ {n : ℕ} (hn : n < S.k) (mw : ℕ)
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM} {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ ((((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ)) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       ∀ {RW : ℕ} (𝔔 : DomFamily (S := (walkSeq S n mw hmw hC)) (hM := hM) (hR := hR) (N := N)),
@@ -61,7 +60,7 @@ theorem box_Bprime_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed
       BprimeW cset bset rM (Vq (hS S) S.mT S.k ((Quad.move U v).gauge u).U n) (AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) Bt) ν z = Ad ((u ∘ SFCov.ups (hS S) S.mT S.k n) z) (BprimeW cset bset rM (Vq (hS S) S.mT S.k (Quad.move U v).U n) Bt ν z) := by
   obtain ⟨c, Cb, hc, hCb, HC⟩ := central_Bprime_cube_gauge G hGc hN h h28 rM hrM
   refine ⟨c, Cb, hc, hCb, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 RW 𝔔 h𝔔 hG U v u hu cset bset hcO q hq hΦ hΦu yl hbox Bt
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 RW 𝔔 h𝔔 hG U v u hu cset bset hcO q hq hΦ hΦu yl hbox Bt
     hBt hBa ν z hzD
   by_cases hz : (ν, z) ∈ cb (hS S) S.mT S.k n '' (cset : Set (Fin 4 × CoarseL (hS S) S.mT S.k n))
   · obtain ⟨c₀, hc₀m, e⟩ := hz
@@ -95,7 +94,7 @@ theorem jacC_Y_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (
     ∃ c Cb : ℝ, 0 < c ∧ 0 ≤ Cb ∧ ∀ (S : SeqDom), hS S = h → ∀ {n : ℕ} (hn : n < S.k) (mw : ℕ)
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM} {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ ((((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ)) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R → 22 * S.L ^ mw < S.L ^ S.mM →
       ∀ {RW : ℕ} (𝔔 : DomFamily (S := (walkSeq S n mw hmw hC)) (hM := hM) (hR := hR) (N := N)),
@@ -123,7 +122,7 @@ theorem jacC_Y_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (
       (1 / Complex.I : ℂ) • LogM (W : Matrix (Fin N) (Fin N) ℂ) ∈ G.lie := fun W hW hWr =>
     (hL W hW rl hWr le_rfl).1
   refine ⟨min c₂ c₃, Cb, lt_min hc₂ hc₃, hCb, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 h22 RW 𝔔 h𝔔 U v u hu cset bset hcO c₀ hc₀ Ys hYs hadm
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 h22 RW 𝔔 h𝔔 U v u hu cset bset hcO c₀ hc₀ Ys hYs hadm
     hadmu g A hA hAs
   have hn4 : 4 * hS S + 2 ≤ nn (hS S) S.mT S.k n := by have := hlev n; omega
   have hgA : ∀ ν z, ((g : ℂ) • A) ν z ∈ G.lieC := fun ν z => (G.lieCSubmodule hG).smul_mem _ (hA ν z)
@@ -182,7 +181,7 @@ theorem jacB_Y_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (
     ∃ c Cb : ℝ, 0 < c ∧ 0 ≤ Cb ∧ ∀ (S : SeqDom), hS S = h → ∀ {n : ℕ} (hn : n < S.k) (mw : ℕ)
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM} {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ ((((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ)) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R → 22 * S.L ^ mw < S.L ^ S.mM →
       ∀ {RW : ℕ} (𝔔 : DomFamily (S := (walkSeq S n mw hmw hC)) (hM := hM) (hR := hR) (N := N)),
@@ -204,7 +203,7 @@ theorem jacB_Y_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (
         Complex.log (detC hG (BprimeW cset bset rM (Vq (hS S) S.mT S.k (Quad.move U v).U n) ((g : ℂ) • A) b.1 b.2)) := by
   obtain ⟨c, Cb, hc, hCb, HB⟩ := box_Bprime_gauge G hGc hN h h28 rM hrM
   refine ⟨c, Cb, hc, hCb, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 h22 RW 𝔔 h𝔔 U v u hu cset bset hcO b hbO Ys hYs hadm
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 h22 RW 𝔔 h𝔔 U v u hu cset bset hcO b hbO Ys hYs hadm
     hadmu g A hA hAs
   have hgA : ∀ ν z, ((g : ℂ) • A) ν z ∈ G.lieC := fun ν z => (G.lieCSubmodule hG).smul_mem _ (hA ν z)
   obtain ⟨q, hq, hqn, hx0, h9⟩ := cube_of_ball mw hmw hC hn hD (by omega) h22 (lbOf hn b hbO)

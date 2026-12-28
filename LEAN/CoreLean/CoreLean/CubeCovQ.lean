@@ -1,9 +1,11 @@
 module
 
-public import CoreLean.CubeCovNu
-public import CoreLean.P3B26a
 public import CoreLean.RetainedSupportRestrictionProof
-public import CoreLean.RetainedSupportCriticalCovariance
+public import CoreLean.P3B26a
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import CoreLean.WilsonLoop.Core.RetainedSupportUniv
+public import CoreLean.P3B8
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.SBW60
-public import CoreLean.WalkProdIdx
+public import CoreLean.SBW57
+public import CoreLean.SBW59
 public import CoreLean.GridSBI3
 public import CoreLean.GridRestr
 public import CoreLean.GridProd3
@@ -132,7 +132,7 @@ theorem famTransport_supKA :
     FamTransport G.τ G.hk (fun f => G.τ.transportL (N := N) G.X f) (fun f => G.τ.transportL (N := N) G.X f) 𝔔
       (fun ω => ω.X) (fun ω => ω.X) (supWalk G.hD RW) (supKA G.hme G.heM G.hD) (supWalk G.hD' RW)
       (supKA G.hme G.heM' G.hD') :=
-  (G.famTransport_supDQ 𝔔 RW none true false).congr (fun j Φ => by simp [supFac, diffSel]; rfl)
+  (G.famTransport_supDQ 𝔔 RW none true false).congr (fun j Φ => by simp [supFac, diffSel])
     (fun j Φ => by simp [supFac, diffSel]; rfl)
 
 /-- **`eq:walk-locality` for the family `a₀²G'_ω` of `𝒢 = G_a`.** -/
@@ -140,7 +140,7 @@ theorem famTransport_supKG :
     FamTransport G.τ G.hk (fun f => G.τ.transportL (N := N) G.X f) (fun f => G.τ.transportL (N := N) G.X f) 𝔔
       (fun ω => ω.X) (fun ω => ω.X) (supWalk G.hD RW) (supKG G.hme G.heM G.hD) (supWalk G.hD' RW)
       (supKG G.hme G.heM' G.hD') :=
-  (G.famTransport_supD 𝔔 RW none).congr (fun j Φ => by simp [supFac, diffSel]; rfl) (fun j Φ => by simp [supFac, diffSel]; rfl)
+  (G.famTransport_supD 𝔔 RW none).congr (fun j Φ => by simp [supFac, diffSel]) (fun j Φ => by simp [supFac, diffSel]; rfl)
 
 
 /-- **`eq:walk-locality` for the family of `R_C`** (`rc_family`), for `R_d + 2P ≤ ρ_B` and `2 ≤ R_W`: the union of the

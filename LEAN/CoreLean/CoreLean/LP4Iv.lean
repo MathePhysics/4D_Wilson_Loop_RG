@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.LP4d
+public import CoreLean.LP4x
+public import CoreLean.LP4z
 public import CoreLean.LP4Rep
 
 @[expose] public section
@@ -23,6 +26,7 @@ namespace RetainedSmallField
 
 open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators LatticePaths PairConcrete
   RetainedVariational RetainedGauge MultiscaleAverages Logarithm BlockFormDirichlet BlockPaths WalkLocal
+open SupportCont (Six)
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
@@ -37,21 +41,22 @@ theorem layerPair_iv (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
     (hn : n < S.k) → S.Ω (n + 2) = ∅ →
     (h27 : 27 ≤ S.R) → (hmc : Q.mc ≤ S.mM) → 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM →
   ∀ Y : Set (Tor (ellT S.L S.mT)), IsCubeUnion S (gridSide S (S.L ^ S.mM) n) Y →
+  ∀ Ys : Set (Tor (ellT S.L S.mT)), LayerSupport S Y Ys →
   let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
   let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-  let Yf := SeqDom.ef TY ⁻¹' Y
+  let Yf := SeqDom.ef TY ⁻¹' Ys
   ∀ α₀ α₁ : ℝ, 0 < α₀ → 0 < α₁ → (S.L : ℝ) ^ S.mM * (α₀ + α₁) ≤ cdl →
   ∀ (U V : SupportedConfig TY Yf N) (A' : supportBondSet TY Yf → Mat),
     (∀ b, U b ∈ G.carrier) → (∀ b, A' b ∈ G.lieC) → V = supportMove U A' →
-    (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) μ ν x →
+    (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) μ ν x →
       hs ((plaq (supportedConfigValue TY Yf U) μ ν x : Mat) - 1) ≤ α₀ * (a0 S / sp S.L S.k i) ^ 2) →
-    (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) →
+    (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) →
       sp S.L S.k i * ‖A' b‖ ≤ α₁) →
     (∀ l : ℕ, 1 ≤ l → l ≤ n + 1 → ∀ (hl : l ≤ S.k) (Qc : Set (Tor (ellT S.L S.mT))), IsScaleCube S (l - 1) Qc →
       tildeIter S (gridSide S (S.L ^ S.mM) (l - 1)) 8 Qc ⊆ S.Ω l →
       tildeIter S (gridSide S (S.L ^ S.mM) (l - 1)) 5 Qc ⊆ tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y →
       let Q0 := tildeIter S (gridSide S (S.L ^ S.mM) (l - 1)) 5 Qc
-      ∀ d : SupportChart hG SY Q.P Q.m₁_le Y U V,
+      ∀ d : SupportChart hG SY Q.P Q.m₁_le Ys U V,
         let U₀ : Config N (SequenceAverages.N0 S) := supportedConfigValue TY Yf d.U₀
         let UY : Config N (SequenceAverages.N0 S) := d.critical
         let W₀ := derivedMinimiser S hG Q.P Q.mc l hl Q.mc_le Q.m₁_le Q0 U₀ UY
@@ -80,7 +85,7 @@ theorem layerPair_iv (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
   obtain ⟨-, -, hR₂, -, -, -, -⟩ := hP₀'
   refine ⟨min (min cdlI cdlX) cA, Real.sqrt N * CdlI, min (1 / 8) (min cF (min cW cD)),
     lt_min (lt_min hcdlI hcdlX) hcA, by positivity, lt_min (by norm_num) (lt_min hcF (lt_min hcW hcD)), ?_⟩
-  intro cdl Cdl hcdl hcdl0 hCdl hκ S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY SY TY Yf α₀ α₁ hα₀ hα₁ hsmall U V A'
+  intro cdl Cdl hcdl hcdl0 hCdl hκ S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY Ys hYs SY TY Yf α₀ α₁ hα₀ hα₁ hsmall U V A'
     hUG hA'l hV hPl hA'b l hl1 hln hl Qc hQc h8 h5 Q0 d U₀ UY W₀
   -- the constants
   set C : ℝ := Cdl / Real.sqrt N with hCdef
@@ -94,7 +99,7 @@ theorem layerPair_iv (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
   have kF : C * cdl ≤ cF := hCc.trans ((min_le_right _ _).trans (min_le_left _ _))
   have kW : C * cdl ≤ cW := hCc.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
   have kD : C * cdl ≤ cD := hCc.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _)))
-  obtain ⟨hcol, hRM, hTh, -, hmM2, -⟩ := setting_facts G hG R₀ P₀ hP₀ S n Q hSL hSame hϱ hn h27 hmc hM Y hY
+  obtain ⟨hcol, hRM, hTh, -, hmM2, -⟩ := setting_facts G hG R₀ P₀ hP₀ S n Q hSL hSame hϱ hn h27 hmc hM Y Ys hY hYs
   have hL1 : (1 : ℝ) ≤ (S.L : ℝ) := by exact_mod_cast S.Lpos
   have hLmM : (S.L : ℝ) ^ 2 * (α₀ + α₁) ≤ cdl :=
     (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hL1 hmM2) (by positivity)).trans hsmall
@@ -111,19 +116,29 @@ theorem layerPair_iv (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
     exact mul_le_mul_of_nonneg_left hLα₁ hC0.le
   -- (i) with the constant `C`
   obtain ⟨-, hIall⟩ := hI cdl C hcdl (hcdl0.trans ((min_le_left _ _).trans (min_le_left _ _))) hCI k8 S n Q hSL
-    hSame hϱ hn hS2 h27 hmc hM Y hY α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'l hV hPl hA'b
+    hSame hϱ hn hS2 h27 hmc hM Y hY Ys hYs α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'l hV hPl hA'b
   obtain ⟨-, -, -, -, -, -, hfield, hplaqI, hcurI⟩ := hIall d
   -- the geometry of `□₀`
   have hgs : 0 < gridSide S (S.L ^ S.mM) n := gridSide_pos S S.mM n
   have hMpos : 0 < 2 * S.L ^ (S.mT + S.k - (S.mM + n)) := by have := S.Lpos; positivity
   have hp := ellT_eq_gridSide S (m := S.mM) (j := n) (by have := S.mM_le; omega)
-  have hXW : fineSet S Q0 ⊆ SeqDom.ef TY ⁻¹' tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y := fun x hx =>
-    tilde_tildeNeg_two S hgs hMpos hp Y (Or.inl (h5 hx))
   have hXl : ∀ x ∈ fineSet S Q0, S.ef x ∈ S.Ω l := fun x hx =>
     (cube_localised S n Q hn hmc hM Y hl1 hln h8 h5 _ hx).1
+  -- the part of `Y^{∼−1}` in `Ω₁`, which lies in the support
+  let Yo : Set (Site (SequenceAverages.N0 S)) :=
+    S.ef ⁻¹' (tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y ∩ S.Ω 1)
+  have hYo : ∀ x ∈ Yo, x ∈ SeqDom.ef TY ⁻¹' (tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y ∩ Ys) := fun x hx =>
+    ⟨hx.1, hYs.mem_of_omega le_rfl (tildeNeg_subset S hgs hMpos hp Y hx.1) hx.2⟩
+  have hXW : fineSet S Q0 ⊆ Yo := fun x hx =>
+    ⟨tilde_tildeNeg_two S hgs hMpos hp Y (Or.inl (h5 hx)), S.Ω_anti hl1 (hXl x hx)⟩
+  replace hfield := fun x (hx : x ∈ Yo) => hfield x (hYo x hx)
+  replace hplaqI := fun μ ν x hμν (hx : PlaqIn Yo μ ν x) =>
+    hplaqI μ ν x hμν ⟨hYo _ hx.1, hYo _ hx.2.1, hYo _ hx.2.2.1, hYo _ hx.2.2.2⟩
+  replace hcurI := fun μ x (hx : x ∈ bondsOf Yo μ) => hcurI μ x ⟨hYo _ hx.1, hYo _ hx.2⟩
+    (hYs.six hn.le (one_le_two.trans hmM2) hx.1.1 hx.2.1 hx.1.2 hx.2.2)
   have hU₀G : LatticeKappa.IsGField G U₀ := supportedConfigValue_isGField TY G Yf d.U₀ d.minimal.2.1.1
   -- the field
-  obtain ⟨-, dw, -, -, hBl, -⟩ := hPair S n Q hSL hSame hϱ hn h27 hmc hM Y hY α₀ α₁ hα₀ hα₁
+  obtain ⟨-, dw, -, -, hBl, -⟩ := hPair S n Q hSL hSame hϱ hn h27 hmc hM Y hY Ys hYs α₀ α₁ hα₀ hα₁
     (hsmall.trans (hcdl0.trans (min_le_right _ _))) U V A' hUG hA'l hV hPl hA'b
   have hHl : ∀ μ x, d.field μ x ∈ G.lieC := by
     obtain ⟨-, -, hAll⟩ := d.move
@@ -131,7 +146,7 @@ theorem layerPair_iv (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
   -- the bounds on `□₀` in the units `a_l`
   have hPlU : ∀ μ ν x, μ ≠ ν → PlaqIn (fineSet S Q0) μ ν x →
       hs ((plaq U₀ μ ν x : Mat) - 1) ≤ c₀ * (a0 S / sp S.L S.k l) ^ 2 := fun μ ν x hμν hP => by
-    have hPW : PlaqIn (SeqDom.ef TY ⁻¹' tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y) μ ν x :=
+    have hPW : PlaqIn Yo μ ν x :=
       ⟨hXW hP.1, hXW hP.2.1, hXW hP.2.2.1, hXW hP.2.2.2⟩
     have hunit : sp S.L S.k l ≤ plaqUnit S μ ν x := plaqUnit_ge_sp S fun y hy => by
       rcases hy with rfl | rfl | rfl | rfl
@@ -150,7 +165,7 @@ theorem layerPair_iv (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
         mul_nonneg (pow_nonneg (vectorBlockSpacing_pos S x).le 2) (norm_nonneg _)
       exact (mul_le_mul_of_nonneg_right hsp (norm_nonneg _)).trans ((le_add_of_nonneg_right h2).trans h1)
   -- the identity, the transports, the derived hypotheses
-  have hWeq := hX S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY α₀ α₁ hα₀ hα₁
+  have hWeq := hX S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY Ys hYs α₀ α₁ hα₀ hα₁
     (hsmall.trans (hcdl0.trans ((min_le_left _ _).trans (min_le_right _ _)))) U V A' hUG hA'l hV hPl hA'b l hl1 hln
     hl Qc hQc h8 h5 d c₀ hc₀ (hL2c₀.trans kF) hPlU
   obtain ⟨hAd2, hgc⟩ := hWF S Q hSL hSame hϱ hM l hl1 hl Qc hQc U₀ hU₀G c₀ c₁ hc₀ hc₁ (hL2c₀.trans kW)

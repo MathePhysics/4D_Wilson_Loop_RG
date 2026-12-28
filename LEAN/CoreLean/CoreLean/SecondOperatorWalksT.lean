@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.MW4c2c
 public import CoreLean.SecondOperatorWalksPerS
 
 @[expose] public section
@@ -313,7 +314,7 @@ theorem second_operator_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
   have hDen : 0 < 1 + 2 * Y0 + 2 * (X * Kπ) + 2 * Z1 + 2 * Z2 := by linarith only [hY0, hXK, hZ1, hZ2]
   refine ⟨KC2 * cse R₀, Cπ, Kπ, Clf, Cinv, 2 * Bw, max CG 0, 1 / (1 + 2 * Y0 + 2 * (X * Kπ) + 2 * Z1 + 2 * Z2),
     hCQ0, hCπ, hKπ, hClf, hCinv0, by linarith only [hBw], le_max_right _ _, by positivity, ?_⟩
-  intro γ hγ hγ₀ S hSL hmM hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep RX hRX hRXW hD
+  intro γ hγ hγ₀ S hSL hmM hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep RX hRX hRXW ΩD hD hWD
   -- the conditions linear in `γ`
   have hγK2 : γ * (1 + 2 * Y0 + 2 * (X * Kπ) + 2 * Z1 + 2 * Z2) ≤ 1 := by
     rw [le_div_iff₀ hDen] at hγ₀
@@ -388,7 +389,7 @@ theorem second_operator_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
   obtain ⟨-, ⟨bP, hPr, hPL, hPV, hPf, hPx⟩, ⟨bPd, -, -, -, hPdf, hPdx⟩, ⟨bW, hWl, hWf, hWx⟩, -⟩ :=
     hLWS γ hγ hθγ S hSL hmM hM hR hme heM hT10 he j2 k2 i2 hRe hnn hRM hsep hD
   obtain ⟨-, hii, -⟩ := hLUS S hmM hM hR hme heM
-    ⟨hSL, hT10, he, j3, k3, i3, hRe, hnn, hRM, hMst3⟩ h16 RW hD (Or.inl rfl)
+    ⟨hSL, hT10, he, j3, k3, i3, hRe, hnn, hRM, hMst3⟩ h16 RW hD Fact.out
   obtain ⟨-, -, -, ⟨bQ, hQf, hxQ⟩, -, ⟨bQs, hQsf, hxQs⟩⟩ := hii (walkZ hD RW) (fun _ => rfl)
   have hBS := hB S hM hR hme heM ⟨hSL, hT10, he, j5, k5, i5, hRe, hnn, hRM, hMst5⟩ RX RW hRX hRXW
     hsep hD
@@ -415,6 +416,11 @@ theorem second_operator_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
     linarith only [div_le_div_of_nonneg_right h1 (show (0 : ℝ) ≤ 2 ^ 6 by norm_num), h3]
   have hs1 := sow_small1 R₀ hSL RW hZ1def hZ1s
   have hs2 := sow_small2 R₀ hSL RW hZ2def hZ2s
+  -- the expansions of `Q` and `Q^*` cut to `Ω_D`
+  have hxQ' := fun Φ : Quad S N => exp_sigF1 (E := LBond S → Matrix (Fin N) (Fin N) ℂ) hD
+    (fun Φ => Qseq S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) Φ.U) Φ
+  have hxQs' := fun Φ : Quad S N => exp_sigDat (E := Form1 N (SequenceAverages.N0 S)) hD
+    (fun Φ => QseqStar S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) Φ.U) Φ
   -- `cor:landau-block-inverse` and `lem:second-operator-walks` on the sequence
   have hfin := sow_lbi_perS3 (CQ := KC2 * cse R₀) (KQ := tKQ hD) (KQs := tKQs hD)
     (KG := gwsK hme heM hD G hG 2 two_le_two_nat) (KP := tKP hme heM hD G hG RW hRW) (KPd := tKPd hme heM hD G hG RW hRW)
@@ -424,8 +430,8 @@ theorem second_operator_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsCl
     (hC2 S hSh hnn) (hQG S hSh hnn) hFr hcE1 hcE2 hcE3 hc1 hc2 hc3 ha1 ha2 hδL' hδQ hδG hr1 hr2 hlog
     (hδDdef ▸ hLD) hLΓ hL0S hBr4 hBr8 hBlog hpar hsmall
     (fun Φ hWC x c => hQ5 S hSL hR21 hnn aw ha5 Φ.U hWC x c)
-    hQf (fun q Φ Φ' h => by simp only [tKQ, h]) (fun Φ hΦ => expOn_univ (field1_rest_univ β) (hxQ Φ hΦ))
-    hQsf (fun q Φ Φ' h => by simp only [tKQs, h]) (fun Φ hΦ => expOn_univ (fun f => data_rest_univ f) (hxQs Φ hΦ))
+    hQf (fun q Φ Φ' h => by simp only [tKQ, h]) (fun Φ _ => hxQ' Φ)
+    hQsf (fun q Φ Φ' h => by simp only [tKQs, h]) (fun Φ _ => hxQs' Φ)
     hGf (fun Φ h1 h2 => hGx Φ ⟨h1, h2⟩)
     hPf hPdf hWl hWf (fun Φ h1 h2 h3 h4 => hPx Φ ⟨h1, h2, h3, h4⟩) (fun Φ h1 h2 h3 h4 => hPdx Φ ⟨h1, h2, h3, h4⟩)
     (fun Φ h1 h2 h3 h4 => hWx Φ ⟨h1, h2, h3, h4⟩)

@@ -24,7 +24,7 @@ BALABAN_CORE.tex, `thm:small-field-step`: the family is formed in the setting `�
 trivial data `V = 1`, `ε₁ = 0`.
 * `torusSeq`: the sequence `Ω_i = 𝕋` for `i ≤ j`, `Ω_i = ∅` for `i > j`, for all `L`, `k`, `m_𝕋`, `m_M`, `R`.
 * `exists_settingNumbers`: the numbers `ν` with the conditions of `small_field_step`.
-* `firstCouplings`, `coupling_threshold`: the couplings of the first step, and the condition on `g`.
+* `firstCouplings`, `firstCouplings_isFull`, `coupling_threshold`: the couplings of the first step, and the condition on `g`.
 * `exists_torus_setting`: for these numbers the torus setting with the trivial data exists for every large power `M` of `L`. -/
 
 open Set MeasureTheory Filter
@@ -90,7 +90,7 @@ def torusSeq (R₀ : SeqDom) (k mT mM R j : ℕ) (hmT : 1 ≤ mT) (hmM : mM ≤ 
 /-- **The numbers `ν`** with the conditions of `small_field_step`, which carry a pair setting for every `B_r` and `κ`. -/
 theorem exists_settingNumbers {G : GaugeGroup N} {hG : G.LieInput} {L : ℕ} (hL : 3 ≤ L) (P₀ : DerivedConstants hG L)
     (hR₂ : 1 ≤ P₀.R₂) (βd : ℝ) (hβ0 : 0 < βd) (hβb : βd ≤ P₀.βb) (RW mw : ℕ) (δ₁ : ℝ) (hδ₁ : 0 < δ₁) :
-    ∃ ν : SettingNumbers, ν.βd = βd ∧ ν.block.L = L ∧ ν.RW = RW ∧ ν.mw = mw ∧ ν.block.rates.δM ≤ δ₁ ∧ P₀.ϱ ≤ ν.layer.ϱb ∧
+    ∃ ν : SettingNumbers, ν.βd = βd ∧ ν.block.L = L ∧ ν.RW = RW ∧ ν.mw = mw ∧ ν.block.rates.δM ≤ δ₁ ∧ ν.layer.ϱb = P₀.ϱ ∧
       ∀ (Br κ : ℝ), 1 ≤ Br → 1 ≤ 2 ^ (10 : ℕ) * κ → ∃ A : PairSettingNumbers P₀, A.βd = ν.βd ∧ A.Br = Br ∧ A.layer = ν.layer ∧
         A.block = ν.block ∧ A.mc = ν.mc ∧ A.κ₁ = 2 ^ (10 : ℕ) * κ := by
   let A : ∀ Br κ₁ : ℝ, 1 ≤ Br → 1 ≤ κ₁ → PairSettingNumbers P₀ := fun Br κ₁ hBr hκ₁ =>
@@ -114,7 +114,7 @@ theorem exists_settingNumbers {G : GaugeGroup N} {hG : G.LieInput} {L : ℕ} (hL
       κ₁ := κ₁
       one_le_κ₁ := hκ₁ }
   refine ⟨⟨βd, (A 1 1 le_rfl le_rfl).layer, (A 1 1 le_rfl le_rfl).block, (A 1 1 le_rfl le_rfl).mc, mw, RW, rfl, rfl⟩, rfl, rfl, rfl,
-    rfl, (min_le_right _ _).trans (min_le_left _ _), le_rfl, fun Br κ hBr hκ => ⟨A Br _ hBr hκ, rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
+    rfl, (min_le_right _ _).trans (min_le_left _ _), rfl, fun Br κ hBr hκ => ⟨A Br _ hBr hκ, rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
 
 /-- **The torus setting with the trivial data exists** for every large power `M` of `L` and all `n < k`. -/
 theorem exists_torus_setting {G : GaugeGroup N} {hG : G.LieInput} (R₀ : SeqDom) (h49 : 49 ≤ R₀.L) {P₀ : DerivedConstants hG R₀.L}
@@ -122,7 +122,8 @@ theorem exists_torus_setting {G : GaugeGroup N} {hG : G.LieInput} (R₀ : SeqDom
     {κ Br : ℝ} {A : PairSettingNumbers P₀} (a1 : A.βd = ν.βd) (a2 : A.Br = Br) (a3 : A.layer = ν.layer) (a4 : A.block = ν.block)
     (a5 : A.mc = ν.mc) (a6 : A.κ₁ = 2 ^ (10 : ℕ) * κ) :
     ∃ m₀ : ℕ, ∀ mM : ℕ, m₀ ≤ mM → ∀ (mm cloc : ℝ), 0 < mm → 0 ≤ cloc → ∀ k n : ℕ, n < k →
-      ∃ 𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM, 𝒢.IsTorus ∧ 𝒢.Q.Br = Br ∧ 𝒢.D.V = 1 ∧ 𝒢.D.ε₁ = 0 := by
+      ∃ 𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM, 𝒢.IsTorus ∧ 𝒢.Q.Br = Br ∧ 𝒢.D.V = 1 ∧ 𝒢.D.ε₁ = 0 ∧
+        𝒢.D.U = (fun _ _ => 1) := by
   have hL1 : 1 < R₀.L := by omega
   have hL1' : (1 : ℝ) < R₀.L := by exact_mod_cast hL1
   obtain ⟨m, R, a, ha, HD⟩ := hData
@@ -141,7 +142,7 @@ theorem exists_torus_setting {G : GaugeGroup N} {hG : G.LieInput} (R₀ : SeqDom
   have hmc : S.L ^ ν.mc ≤ S.L ^ S.mM := by
     rw [← a5]; exact Nat.pow_le_pow_right R₀.Lpos (A.mc_lt_of_blockThreshold_le hthr).le
   -- the data
-  obtain ⟨D, hDV, hDε⟩ := HD S rfl ((Nat.le_add_right _ _).trans hM₂)
+  obtain ⟨D₀, hDV₀, hDε₀⟩ := HD S rfl ((Nat.le_add_right _ _).trans hM₂)
     (by
       show R ≤ 27 * R₀.L ^ (mM - m)
       have h := (Nat.lt_pow_self (n := mM - m) hL1).le
@@ -151,6 +152,16 @@ theorem exists_torus_setting {G : GaugeGroup N} {hG : G.LieInput} (R₀ : SeqDom
       have h := Nat.pow_le_pow_right R₀.Lpos hM₃
       rw [pow_one] at h
       omega) 1 0 (fun _ => G.carrier.one_mem) le_rfl ha.le (regularData_one S le_rfl)
+  have haV0 : 0 ≤ aV0 := by
+    have h := (D₀.minimal.2.1.2 0 (Nat.zero_le _)).2 0 0 (by rw [S.Ω_zero]; exact mem_univ _) (by rw [S.Ω_zero]; exact mem_univ _)
+    have h1 : 0 < sp S.L S.k 0 ^ 3 := pow_pos (Lattices.sp_pos S.Lpos 0) 3
+    exact (div_nonneg_iff.1 ((norm_nonneg _).trans h)).elim (fun h => h.1) fun h => absurd h.2 (not_le.2 h1)
+  let D : StepData hG S aV0 aV1 B₃ εBF :=
+    .ofTorus D₀.V D₀.ε₁ D₀.ε₁_nonneg D₀.ε₁_BF D₀.ε₁_small D₀.V_G D₀.regular (fun _ _ => 1)
+      (by rw [hDε₀, mul_zero]; exact regular_oneC S hG 0 le_rfl) (by rw [hDV₀]; exact minimalField_one S hG haV0)
+      (criticalField_one S hG) fun p j _ x _ => transportFromParent_oneC S j x
+  have hDV : D.V = 1 := hDV₀
+  have hDε : D.ε₁ = 0 := hDε₀
   -- the least integer `N_t`
   have hNt : {m : ℕ | ((S.L : ℝ) ^ m)⁻¹ ≤ mm}.Nonempty := by
     obtain ⟨i, hi⟩ := pow_unbounded_of_one_lt mm⁻¹ hL1'
@@ -180,13 +191,21 @@ theorem exists_torus_setting {G : GaugeGroup N} {hG : G.LieInput} (R₀ : SeqDom
             wide := hwide
             Q := PairSettingNumbers.toPairSetting S A hthr
             numbers := ⟨DerivedConstants.SameNumbers.refl P₀, a1, a3, a4, a5, a6⟩
+            ΩD := univ
+            isWide := Or.inl rfl
+            grid := fun _ _ _ _ => Or.inl rfl
+            W := univ
+            Wp := univ
+            Wp_sub := subset_rfl
+            support := WalkFamilies.isWalkSupport_univ S n ν.mw ν.RW univ
+            near_one := fun _ _ _ _ => mem_univ _
             D := D
             small := by rw [hDε, mul_zero]; exact hcloc
             OD := OD
             Nt_least := ⟨Nat.sInf_mem hNt, fun i hi => Nat.sInf_le hi⟩
             Λ := univ
             bs := bStarO S n
-            region := Or.inr ⟨hO.symm, rfl⟩ }, ⟨hΩ, rfl, rfl, ?_⟩, a2, hDV, hDε⟩
+            region := Or.inr ⟨hO.symm, rfl⟩ }, ⟨hΩ, rfl, rfl, ?_⟩, a2, hDV, hDε, rfl⟩
   · show 32 * gridSide S (S.L ^ S.mM) n ≤ 2 * (R₀.L : ℝ) ^ (mM + 1)
     have hL : (49 : ℝ) ≤ R₀.L := by exact_mod_cast h49
     have h0 : 0 ≤ (R₀.L : ℝ) ^ mM := by positivity
@@ -205,6 +224,7 @@ def firstCouplings {G : GaugeGroup N} {hG : G.LieInput} {R₀ : SeqDom} {P₀ : 
   g := g
   g_pos := hg
   T := fun j =>
+    RegularTerms.toOldFamily
     { E := fun _ _ _ => 0
       holo := (zeroTerms 𝒢.Q j α₀ α₁).holo
       gauge_inv := fun _ _ _ _ _ _ _ _ => rfl
@@ -217,6 +237,12 @@ def firstCouplings {G : GaugeGroup N} {hG : G.LieInput} {R₀ : SeqDom} {P₀ : 
   ℓr := 32 * gridSide 𝒢.S (𝒢.S.L ^ 𝒢.S.mM) 0
   ℓr_ge := le_rfl
   ref := fun j h1 h0 => absurd h0 (by omega)
+
+/-- The families `0` of the first step are given on the whole spaces, as `small_field_step` asks. -/
+theorem firstCouplings_isFull {G : GaugeGroup N} {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L} {ν : SettingNumbers}
+    {κ mm aV0 aV1 B₃ εBF cloc : ℝ} {k mM : ℕ} (ρ : RefNumbers) (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k 0 mM)
+    (α₀ α₁ : ℝ) {E₀ : ℝ} (hE : 0 ≤ E₀) (g : ℝ) (hg : 0 < g) (j : ℕ) : ((firstCouplings ρ 𝒢 α₀ α₁ hE g hg).T j).IsFull :=
+  RegularTerms.isFull _
 
 /-- **The condition `e^{-(ε^f/g)²/C₁₁} ≤ ε^f` holds for all small `g`.** -/
 theorem coupling_threshold {εf C : ℝ} (hε : 0 < εf) (hC : 0 < C) :

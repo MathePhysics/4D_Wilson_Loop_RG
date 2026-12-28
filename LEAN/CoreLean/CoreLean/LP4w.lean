@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.LP4v
+public import CoreLean.LP4l
 
 @[expose] public section
 
@@ -53,10 +53,11 @@ theorem chart_real_cube (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
       Q.P.ϱ ≤ Q.layer.ϱb → (hn : n < S.k) → S.Ω (n + 2) = ∅ → (h27 : 27 ≤ S.R) → (hmc : Q.mc ≤ S.mM) →
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM →
     ∀ Y : Set (Tor (ellT S.L S.mT)), IsCubeUnion S (gridSide S (S.L ^ S.mM) n) Y →
+  ∀ Ys : Set (Tor (ellT S.L S.mT)), LayerSupport S Y Ys →
     let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
     let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-    let Yf := SeqDom.ef TY ⁻¹' Y
-    ∀ (U V : SupportedConfig TY Yf N) (d : SupportChart hG SY Q.P Q.m₁_le Y U V),
+    let Yf := SeqDom.ef TY ⁻¹' Ys
+    ∀ (U V : SupportedConfig TY Yf N) (d : SupportChart hG SY Q.P Q.m₁_le Ys U V),
     ∀ (l : ℕ), 1 ≤ l → l ≤ n + 1 → ∀ (hl : l ≤ S.k) (Qc : Set (Tor (ellT S.L S.mT))), IsScaleCube S (l - 1) Qc →
       tildeIter S (gridSide S (S.L ^ S.mM) (l - 1)) 8 Qc ⊆ S.Ω l →
       tildeIter S (gridSide S (S.L ^ S.mM) (l - 1)) 5 Qc ⊆ tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y →
@@ -66,7 +67,7 @@ theorem chart_real_cube (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
     ∀ z : LBond TY → Mat, ‖z‖ < Q.P.C_d * d.ε₁ → (∀ c, z c ∈ G.lie) → ∀ α : ℝ, 0 ≤ α →
       (S.L : ℝ) ^ 2 * α ≤ cR →
       RetainedSupportedMinimalOrbitAt hG TY Yf
-        (retainedBackgroundMovedData (supportData hG SY Q.P Q.m₁_le Y U) z) Q.P.aV0 α →
+        (retainedBackgroundMovedData (supportData hG SY Q.P Q.m₁_le Ys U) z) Q.P.aV0 α →
       (∀ μ x, d.formB z μ x ∈ G.lie) ∧
       SupportedMinimalField TQ hG Xf Q.P.aV0 (layerData TQ (d.criticalB z)) (restrictSupport TQ Xf (d.criticalB z)) ∧
       RetainedSupportedMinimalOrbitAt hG TQ Xf (layerData TQ (d.criticalB z)) Q.P.aV0
@@ -77,7 +78,7 @@ theorem chart_real_cube (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
   have hP₀' := hP₀
   obtain ⟨-, -, -, haV0, -, -, -⟩ := hP₀'
   refine ⟨min (min cK δ) P₀.aV0, lt_min (lt_min hcK hδ) haV0, ?_⟩
-  intro S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY SY TY Yf U V d l hl1 hln hl Qc hQc h8 h5 Q0 TQ Xf z hz hzr α hα
+  intro S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY Ys hYs SY TY Yf U V d l hl1 hln hl Qc hQc h8 h5 Q0 TQ Xf z hz hzr α hα
     hαc hO
   have e_aV0 : Q.P.aV0 = P₀.aV0 := hSame.2.2.2.1
   have hL1 : (1 : ℝ) ≤ (S.L : ℝ) := by exact_mod_cast S.Lpos
@@ -86,13 +87,13 @@ theorem chart_real_cube (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
   have hαK : α ≤ cK := hαR.trans ((min_le_left _ _).trans (min_le_left _ _))
   have hαδ : α ≤ δ := hαR.trans ((min_le_left _ _).trans (min_le_right _ _))
   have hαa : α ≤ Q.P.aV0 := by rw [e_aV0]; exact hαR.trans (min_le_right _ _)
-  obtain ⟨hcol, hRM, -, -, -, -⟩ := setting_facts G hG R₀ P₀ hP₀ S n Q hSL hSame hϱ hn h27 hmc hM Y hY
+  obtain ⟨hcol, hRM, -, -, -, -⟩ := setting_facts G hG R₀ P₀ hP₀ S n Q hSL hSame hϱ hn h27 hmc hM Y Ys hY hYs
   have hcov : ∀ (V₀ : LBond TY → Matˣ) (u : Site (SequenceAverages.N0 TY) → Matˣ), (∀ x, u x ∈ G.carrier) →
       ∀ X : SupportedConfig TY Yf N, X ∈ SupportedDataFibre TY Yf V₀ → SupportedRegularField TY hG Yf X α →
         SupportedCriticalField TY hG Yf X → SupportedCriticalField TY hG Yf (gaugeSupportedConfig TY Yf u X) :=
     fun V₀ u hu X hX hXr hXc => (hCov TY hSL hRM Yf hcol α hα hαδ V₀ u hu).2.2.1 X ⟨hX, hXr⟩ hXc
   obtain ⟨hcY, hrY, -, hAlie⟩ := chart_criticalB_real hComplex d z hz hzr hO hcov
-  obtain ⟨hmin, horb⟩ := hK4 S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY l hl1 hln hl Qc hQc h8 h5 (d.criticalB z) α
+  obtain ⟨hmin, horb⟩ := hK4 S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY Ys hYs l hl1 hln hl Qc hQc h8 h5 (d.criticalB z) α
     hα hαK hαa hcY hrY
   exact ⟨hAlie, hmin, horb⟩
 

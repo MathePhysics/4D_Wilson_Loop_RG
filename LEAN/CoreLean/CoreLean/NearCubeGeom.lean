@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.NearDataDiff
+public import CoreLean.CubeGaugeDef
+public import CoreLean.LP4b
 public import CoreLean.WilsonLoop.Core.TorusLatticeVectors
 
 @[expose] public section

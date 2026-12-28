@@ -242,7 +242,7 @@ theorem inter_Z_nonempty {j : ℕ} (hj : P.oldOrder n ≤ j) (hjn : j ≤ n) :
   | zero =>
     obtain rfl : j = n := by omega
     rw [inter_eq_right.2 hX.unionSites_subset_Z, unionSites_nonempty]
-    exact (isConn_of_mem_largeComponents hX.mem_largeComponents).nonempty
+    exact nonempty_of_mem_largeComponents hX.mem_largeComponents
   | succ d ih =>
     have hj1 : j < n := by omega
     have hne := ih (j := j + 1) (by omega) hj1 (by omega)

@@ -310,7 +310,8 @@ theorem block_extension {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.m
       exact adm_const_arith hLR hlt hcEcube
     · -- (c): `𝐔^♭` as in `thm:walks`
       refine ⟨1, 0, B, α₁f, le_rfl, fun _ _ => G.carrier.one_mem, regWide_one G _ _, fun μ x _ => hBlie μ x,
-        hα₁f0, hRegS, fun μ x _ => rfl, ?_⟩
+        hα₁f0, hRegS, fun μ x _ => rfl, ?_,
+        fun μ x => G.complexified.mul_mem (Subgroup.subset_closure ⟨B μ x, hBlie μ x, rfl⟩) G.complexified.one_mem⟩
       rw [mul_zero, zero_add]
       exact hα₁w
   · -- (d)

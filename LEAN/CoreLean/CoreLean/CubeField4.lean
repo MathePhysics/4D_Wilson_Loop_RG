@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.SA2d
+public import CoreLean.LP5a
+public import CoreLean.CubeField2
 public import CoreLean.CubeField3
 
 @[expose] public section

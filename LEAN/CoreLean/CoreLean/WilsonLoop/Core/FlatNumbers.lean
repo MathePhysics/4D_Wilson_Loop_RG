@@ -1,7 +1,9 @@
 module
 
+public import CoreLean.DT2
 public import CoreLean.DT3
 public import CoreLean.LR3
+public import CoreLean.SS4a
 public import CoreLean.ShortestExists
 
 /-!

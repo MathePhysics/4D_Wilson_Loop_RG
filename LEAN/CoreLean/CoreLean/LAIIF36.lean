@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LAPairDefEq3
 public import CoreLean.LAIIF11
 public import CoreLean.LAIIF34
 public import CoreLean.LAIIF35
@@ -37,12 +38,12 @@ variable {N : ℕ} [NeZero N]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-/-- **`eq:potentials-transported` for the potentials of the space** (see the module documentation). -/
-theorem VspaceDef_grid (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed Gg.mats)
+/-- The statement of `VspaceDef_grid` for given constants. -/
+def VspaceGrid (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed Gg.mats)
     (hconn : IsConnected (Gg.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hN : 1 ≤ N) (R₀ : SeqDom)
     (hR₀ : 28 ≤ R₀.L) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) (h : ℕ) (h28 : 28 ≤ 2 * h + 1) (rM : ℝ)
-    (hrM : 0 < rM) :
-    ∃ cA cq cb Cb cF aF CctF a₆ c₁₅ aK CctK c₀K : ℝ, 0 < cA ∧ 0 < cq ∧ 0 < cb ∧ 0 ≤ Cb ∧ 0 < cF ∧ 0 < aF ∧ 0 < CctF ∧ 0 < a₆ ∧ 0 < c₁₅ ∧ 0 < aK ∧ 0 < CctK ∧ 0 < c₀K ∧
+    (hrM : 0 < rM)
+    (cA cq cb Cb cF aF CctF a₆ c₁₅ aK CctK c₀K : ℝ) : Prop :=
     ∀ cg Cg rg cq₁ Cq rq : ℝ,
     cg = LAc.ch3_1 (critical_transported Gg hG hGc hconn h (by omega)) →
     Cg = LAc.ch3_2 (critical_transported Gg hG hGc hconn h (by omega)) →
@@ -135,8 +136,8 @@ theorem VspaceDef_grid (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed Gg
       IsCubeGaugeOf Q' m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt G.hn')) k.1 C₁₇ (gg' m k))
     -- the old terms are regular terms
     {α₀ α₁ E₀ κr : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a)
-    (T : ∀ j : ℕ, RegularTerms (S := G.S) Q j α₀ α₁ E₀ κr) (hET : ∀ j, E j = (T j).E)
-    (T' : ∀ j : ℕ, RegularTerms (S := G.S') Q' j α₀ α₁ E₀ κr) (hET' : ∀ j, E' j = (T' j).E)
+    (T : ∀ j : ℕ, OldFamily (S := G.S) Q j α₀ α₁ E₀ κr) (hET : ∀ j, E j = (T j).E)
+    (T' : ∀ j : ℕ, OldFamily (S := G.S') Q' j α₀ α₁ E₀ κr) (hET' : ∀ j, E' j = (T' j).E)
     (η : ℝ) (hη : 0 < η) (hC1 : Cct * (η + C₁₇ * (G.S.L : ℝ) ^ G.S.mM * (2 * Cdl * (αl₀ + αl₁))) ≤ 1)
     (hC2 : 1 ≤ (G.S.L : ℝ) ^ OD.Nt * min α₀ α₁)
     (hC1' : Cct * (η + C₁₇ * (G.S'.L : ℝ) ^ G.S'.mM * (2 * Cdl * (αl₀ + αl₁))) ≤ 1)
@@ -196,6 +197,10 @@ theorem VspaceDef_grid (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed Gg
     (hYZ' : centreYc G.S' G.n G.mw G.hmw' G.hC' (Y.image G.cellMap) ⊆ Z')
     (q : PairOn (N := N) G.T Z)
     (c : SpaceChoice hG G.S G.n Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) q αl₀ αl₁)
+    (harg : ∀ j X z, (OldTerm.triple j X z).Mem OD → hatCells G.S G.n G.mw G.hmw G.hC hmn X ⊆ Y →
+      (restrictPairTo G.S Z X q, restrictRealTo G.S Z X c.Ux) ∈ (T j).dom.arg X)
+    (harg' : ∀ j X z, (OldTerm.triple j X z).Mem OD' → hatCells G.S' G.n G.mw G.hmw' G.hC' hmn' X ⊆ Y.image G.cellMap →
+      (restrictPairTo G.S' Z' X (pairPush hZq hZq' q), restrictRealTo G.S' Z' X (pairPush hZq hZq' ((c.Ux, c.A'X) : PairOn (N := N) G.T Z)).1) ∈ (T' j).dom.arg X)
     (hz1 : ((2 * RW + 20) * G.S.L * (G.S.L : ℝ) ^ G.mw + 2 * (G.S.L : ℝ) ^ Q.P.m₁) * Cdl₂ * (αl₀ + αl₁) ≤ c5')
     (hz1' : ((2 * RW + 20) * G.S'.L * (G.S'.L : ℝ) ^ G.mw + 2 * (G.S'.L : ℝ) ^ Q'.P.m₁) * Cdl₂ * (αl₀ + αl₁) ≤ c5')
     (hz2 : 16 * (G.S.L : ℝ) ^ (3 : ℕ) * Cdl₂ * (αl₀ + αl₁) < γ)
@@ -292,7 +297,7 @@ theorem VspaceDef_grid (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed Gg
       (OldTerm.triple j X z : OldTerm G.S).Mem OD →
       (∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ X → G.T.ef x ∈ centreYc G.S G.n G.mw G.hmw G.hC Y) →
       ∀ (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' (G.domMap j X))
-        (p : PairOn (N := N) G.T X), p ∈ pairSpace₂ Q j X α₀ α₁ →
+        (p : PairOn (N := N) G.T X), p ∈ (T j).dom.set X →
       E' j (G.domMap j X) (pairPush hXX hXX' p) (G.cellMap z) = E j X p z)
     (hO2 : ∀ x ∈ G.X, (G.S.ef x ∈ G.S.Ω (G.n + 2) ↔ G.S'.ef (G.τ.map x) ∈ G.S'.Ω (G.n + 2)))
     (hDP : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((28 * hS G.S + 7 : ℕ) : ℤ) ≤ 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ))
@@ -414,7 +419,15 @@ theorem VspaceDef_grid (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed Gg
         hG hmn' cset' bset' rM g Q' G.hn' hmc' hRS' OD' E' βo' cZ' gg' (consK12 OD' Tc')
         (Y.image G.cellMap) (pairPush hZq hZq' q) αl₀ αl₁ (G.transportNL A) =
       VspaceDef G.S G.n G.mw G.hmw G.hC G.hD ωH KH ω0 K0 ωT KT (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅
-        hG hmn cset bset rM g Q G.hn hmc hRS OD E βo cZ gg (consK12 OD Tc) Y q αl₀ αl₁ A := by
+        hG hmn cset bset rM g Q G.hn hmc hRS OD E βo cZ gg (consK12 OD Tc) Y q αl₀ αl₁ A
+
+/-- **`eq:potentials-transported` for the potentials of the space** (see the module documentation). -/
+theorem VspaceDef_grid (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed Gg.mats)
+    (hconn : IsConnected (Gg.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hN : 1 ≤ N) (R₀ : SeqDom)
+    (hR₀ : 28 ≤ R₀.L) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) (h : ℕ) (h28 : 28 ≤ 2 * h + 1) (rM : ℝ)
+    (hrM : 0 < rM) :
+    ∃ cA cq cb Cb cF aF CctF a₆ c₁₅ aK CctK c₀K : ℝ, 0 < cA ∧ 0 < cq ∧ 0 < cb ∧ 0 ≤ Cb ∧ 0 < cF ∧ 0 < aF ∧ 0 < CctF ∧ 0 < a₆ ∧ 0 < c₁₅ ∧ 0 < aK ∧ 0 < CctK ∧ 0 < c₀K ∧
+      VspaceGrid Gg hG hGc hconn hN R₀ hR₀ P₀ hP₀ h h28 rM hrM cA cq cb Cb cF aF CctF a₆ c₁₅ aK CctK c₀K := by
   have hPA := layerPair_v_pairV Gg hG hGc hconn R₀ P₀ hP₀ (cax := 1) one_pos
   have hCG := critical_transported Gg hG hGc hconn h (by omega)
   have hCQ := cube_inputs_grid Gg hG hGc hconn h (by omega) R₀ P₀ hP₀
@@ -448,7 +461,7 @@ theorem VspaceDef_grid (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed Gg
     hα₀a hα₁a T hET T' hET' η hη hC1 hC2 hC1' hC2' hββ hββ' hC₁₉ hLT hLT' h27T h27T' hθ hr hr' hc1 hc1' hL9 hL9'
     hβ0 hN0 hN0' hN4 hN4' hjY hjY' hRMS hRMS' hRMT hRMT' hbO hbO' hR2 hR2' hRMr hRMr' hML hML' hcc hs1A hs2A
     hd1A hd2A hs1A' hs2A' hd1A' hd2A' hmc hmc' hYL hYL' hYO hYO' hMw hMw' hRW hRW' hϱs hϱs' cGam cGam' hcG0
-    hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall hsmall' h6 Z Z' hZq hZq' hYZ hYZ' q c hz1 hz1' hz2 hz2' hz3
+    hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall hsmall' h6 Z Z' hZq hZq' hYZ hYZ' q c harg harg' hz1 hz1' hz2 hz2' hz3
     hz3' hJγ hAl hsmG hsmG' hSEH hSE0 hSET hSEH' hSE0' hSET' hM3 hM3' sz Mz hsz hMz hpz haz hYc hYZt sz' Mz' hsz'
     hMz' hpz' haz' hYc' hYZt' hsmT hsmT' hRWM hRWM' hZΩ hZΩ' hZc hZc' hsa1 hsa1' hsa2 hβQ hBrQ
     hZh CZ CZ' hCZ hCZ' hZcub hZcub' hNj hNj' hbw' hbwo hbwN' hblat hbside hderP hneP hFH hF0 hFT
@@ -460,7 +473,7 @@ theorem VspaceDef_grid (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed Gg
   obtain ⟨-, -, -, -, -, -, hCbd0, hRL, -⟩ := LAc.choose7' (VpairQ_fourth_concrete4 Gg hG hGc hconn hN R₀
     (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ h h28 rM hrM) hc₀E haE hCctE hcrE hCbrE hcdE hCbdE
   -- (d): the potential of the first setting at the representative `c` and its chart
-  have hd := @hK3 G.S G.n G.mw G.hmw G.hC hSh αl₀ αl₁ G.hM G.hR G.hD RW IH I0 IT ωH KH ω0 K0 ωT KT
+  have hd := @hK3 G.S G.n G.mw G.hmw G.hC hSh αl₀ αl₁ G.hM G.hR G.ΩD G.hD G.instWide RW IH I0 IT ωH KH ω0 K0 ωT KT
     (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hmn cset bset g G.hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX
     c₁₂ C₁₉ hκ hc₁₂.le (fun C => hPF _) Y
     (chartCritical G.S G.n G.mw G.hmw G.hC Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) c.chart)
@@ -482,7 +495,7 @@ theorem VspaceDef_grid (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed Gg
   obtain ⟨c', hc'U, hc'A, hc'K, hc'ψ, hc'p⟩ := hsp
   have hAl' := transportNL_mem_lieC (G := G) hG hAl
   -- (a): the potential of the second setting at the transported representative `c'` and its chart
-  have ha := @hK3 G.S' G.n G.mw G.hmw' G.hC' hSh' αl₀ αl₁ G.hM' G.hR' G.hD' RW IH' I0' IT' ωH' KH' ω0' K0' ωT' KT'
+  have ha := @hK3 G.S' G.n G.mw G.hmw' G.hC' hSh' αl₀ αl₁ G.hM' G.hR' G.ΩD' G.hD' G.instWide' RW IH' I0' IT' ωH' KH' ω0' K0' ωT' KT'
     (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hmn' cset' bset' g G.hn' hlev' h3L' hR8' hcO' κ₁ β B δ θ ccube cE
     γ RX c₁₂ C₁₉ hκ hc₁₂.le (fun C => hPF' _) (Y.image G.cellMap)
     (chartCritical G.S' G.n G.mw G.hmw' G.hC' Q' G.hn' hmc' hRS' (centreYc G.S' G.n G.mw G.hmw' G.hC' (Y.image G.cellMap))
@@ -525,9 +538,9 @@ theorem VspaceDef_grid (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed Gg
       hβp hβ1 hαl₀ hαl₁ hsmall Z Z' hZq hZq' hYZ hYZ' q c hz1 hz2 hz3 hJγ hsmG sz Mz hsz hMz hpz haz hYc hYZt hRWM
       hRWM' hZΩ hZc hsa1 hsa2 hFH hF0 hFT hmM hvd hdN hdN' hXcell hbset hcset h𝔔' hloc' hRn hRn' hMs hMs' h3s hNt hE
       hO2 hDP hYR hβo ha₅ h4 hcK hcψ hN6 hN6' hsmw hsmw' hQ' hSz hMeshQ hϱ27 hTorQ hTorQ' hsz4 hsmT hR2 hR2' hRMr
-      hRMr' hML hML' hR8 hlev hcO h𝔔b h𝔔b' hRB hβd hβd' hM6 hM6' hLS' C₁₇ hC₁₇ h16 h16' hgg hgg' hα₀ hα₁ hET hET' hββ'
+      hRMr' hML hML' hR8 hlev hcO h𝔔b h𝔔b' hRB hβd hβd' hM6 hM6' hLS' C₁₇ hC₁₇ h16 h16' hgg hgg' hα₀ hα₁ hET hET' harg hββ'
       η hη hC₁₉ hLT hLT' h27T h27T' hθ hr hr' hc1 hc1' hL9 hL9' hβ0 hN0 hN0' hN4 hN4' hjY hjY' hRMS hRMS' hRMT hRMT'
-      hbO hbO' _ _ hRL hCbd0 (hcc.trans (min_le_right _ _)) hd1A hηB hNj hNj' hPCq1 hPCq2 hcq0 hcq1 hsmF hsmF' hα₀F hα₁F hC1F hC2F hC1F' hC2F' c' hc'U hc'K hc'ψ hc'p
+      hbO hbO' _ _ hRL hCbd0 (hcc.trans (min_le_right _ _)) hd1A hηB hNj hNj' hPCq1 hPCq2 hcq0 hcq1 hsmF hsmF' hα₀F hα₁F hC1F hC2F hC1F' hC2F' c' (hc'U ▸ harg') hc'U hc'K hc'ψ hc'p
       hα₀6 hα₁6 hα88 ηh hηh0 hηhα hηh hZc' h6a h2a β₂ θ₂ γ₂ C₇ hH1 hH2 hα₀K hα₁K hx hηs hgC hgAx hgq εg hεg hAg hgO hKσ hK1σ
   exact ha.trans (hb.trans (hc.trans hd.symm))
 

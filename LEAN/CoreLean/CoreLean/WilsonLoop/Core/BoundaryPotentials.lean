@@ -43,7 +43,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 set_option hygiene false in
 local notation "gT" => wcells S n mw hmw' hC
 
-variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+variable {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {U' : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC))}
   {v : Form1 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
     Form2 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
@@ -139,7 +139,7 @@ def BoundaryTerm.reachTerm {hn : n ≤ S.k} (τ : BoundaryTerm N S n hn) :
   sum_eq _ hx := sum_stepActive hn τ.nat hx
 
 /-- **The potentials `𝐕_𝐁(Y; q, A)` of the boundary terms.** -/
-def boundaryPot (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (q : Quad (TT) N) (g : ℝ)
+def boundaryPot (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (q : Quad (TT) N) (g : ℝ)
     (A : Form1 N (nn (hS S) S.mT S.k n)) {ι : Type*} (T : Finset ι) (τ : ι → BoundaryTerm N S n hj.le)
     (Y : Finset (scaleGrid S n).Idx) : ℂ :=
   reachCauchyPot O q g A T (fun i => (τ i).reachTerm) (mem_stepSupp hj.le) Y
@@ -152,7 +152,7 @@ def nearFactor (S : SeqDom) (n : ℕ) (F : WalkNums) (d₀ : ℕ) : ℝ :=
 `e^{ia₀A'}V` on the supports; the functions `Φ_τ` are holomorphic and at most `w_τ e^{-κd_j(X)}` at the forms with numbers
 less than `t_*`, on the inner sets `t_* e^{-δ₅d₀/(4L^n)}`; `2L³η₀ ≤ η < t_*`; the near terms satisfy the hypothesis of `lem:boundary-geometry`(iv) with the numbers
 `N_i`, and the others are long and have weights of at most `B₀`. -/
-structure BoundarySetting (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
+structure BoundarySetting (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
     (U' : Config N (SequenceAverages.N0 (TT)))
     (v : Form1 N (SequenceAverages.N0 (TT)) × Form2 N (SequenceAverages.N0 (TT)) ×
       Form0 N (SequenceAverages.N0 (TT)) × Form1 N (SequenceAverages.N0 (TT))) (g : ℝ)

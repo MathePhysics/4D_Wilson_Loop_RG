@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.NearFunctionKernel
 public import CoreLean.CoverConstants
+public import CoreLean.NearGraphCoord
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 @[expose] public section
 

@@ -24,7 +24,7 @@ open Lattices SeqDom SequenceAverages SFBounds WalkBridge SequenceOperators Walk
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
 variable {N : ℕ} [NeZero N]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
@@ -55,8 +55,11 @@ lemma Zop_loc {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q) (h
     (hUU : ∀ μ x, x ∈ enl q 5 → x + unit _ μ ∈ enl q 5 → U μ x = U' μ x) (w : Fine → Mat)
     (hw : ∀ x, x ∉ cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM → w x = 0) :
     Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U w = Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U' w := by
-  obtain ⟨hNear, -, hQp⟩ := cube_local_inputs hme heM hD hq he hRMT hnT U U' hUU
-  rw [scalarCubeDir_univ hM hR hme heM hD hq] at hNear
+  -- the ball `cubeD` is the local Dirichlet domain of `□` on the torus
+  have hq₀ := inDdir_univ hD hq
+  have hCs := scalarCubeDir_univ hM hR hme heM (Or.inl rfl) hq₀
+  obtain ⟨hNear, -, hQp⟩ := cube_local_inputs hme heM (Or.inl rfl) hq₀ he hRMT hnT U U' hUU
+  rw [hCs] at hNear
   have hT : piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U) w) =
@@ -86,15 +89,15 @@ lemma Z1_loc {G : GaugeGroup N} (hG : G.LieInput) {q : Cube S hM hR}
         (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).k l)
     (U U' : Config N (SequenceAverages.N0 S))
     (hUU : ∀ μ x, x ∈ enl q 5 → x + unit _ μ ∈ enl q 5 → U μ x = U' μ x) :
-    (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
+    (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM hD hq U *
         Q1op hG hM hR hme heM hD q U : Op) =
-      Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U' * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U' *
+      Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U' * Gqaop hM hR hme heM hD hq U' *
         Q1op hG hM hR hme heM hD q U' := by
   refine LinearMap.ext fun ν => ?_
   simp only [Module.End.mul_apply]
   rw [Gqa_loc hme heM hD hq he hRMT hnT U U' hUU, Q1op_loc hme heM hD hG hq he hnn hRMT hnT U U' hUU]
   exact Zop_loc hme heM hD hq he hnn hRMT hnT U U' hUU _
-    fun x hx => Gqaop_supp hM hR hme heM (inD_of_inDdir S hM hR hD hq) U' _ hx
+    fun x hx => Gqaop_supp hM hR hme heM hD hq U' _ hx
 
 include hme heM in
 /-- **`𝒵'_□ = ZG_{a,□}²𝒬_□` reads `□̃⁵`.** -/
@@ -111,15 +114,15 @@ lemma Z2_loc {G : GaugeGroup N} (hG : G.LieInput) {q : Cube S hM hR}
         (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).k l)
     (U U' : Config N (SequenceAverages.N0 S))
     (hUU : ∀ μ x, x ∈ enl q 5 → x + unit _ μ ∈ enl q 5 → U μ x = U' μ x) :
-    (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-        Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Q1op hG hM hR hme heM hD q U : Op) =
-      Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U' * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U' *
-        Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U' * Q1op hG hM hR hme heM hD q U' := by
+    (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM hD hq U *
+        Gqaop hM hR hme heM hD hq U * Q1op hG hM hR hme heM hD q U : Op) =
+      Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U' * Gqaop hM hR hme heM hD hq U' *
+        Gqaop hM hR hme heM hD hq U' * Q1op hG hM hR hme heM hD q U' := by
   refine LinearMap.ext fun ν => ?_
   simp only [Module.End.mul_apply]
   rw [Gqa_loc hme heM hD hq he hRMT hnT U U' hUU, Q1op_loc hme heM hD hG hq he hnn hRMT hnT U U' hUU]
   exact Zop_loc hme heM hD hq he hnn hRMT hnT U U' hUU _
-    fun x hx => Gqaop_supp hM hR hme heM (inD_of_inDdir S hM hR hD hq) U' _ hx
+    fun x hx => Gqaop_supp hM hR hme heM hD hq U' _ hx
 
 end WalkFamilies
 end CoreLean

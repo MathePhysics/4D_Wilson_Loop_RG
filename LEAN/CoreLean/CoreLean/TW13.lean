@@ -1,5 +1,9 @@
 module
 
+public import CoreLean.WalkW1Bound
+public import CoreLean.SupW2
+public import CoreLean.TW4
+public import CoreLean.TW8
 public import CoreLean.TW12
 
 @[expose] public section
@@ -50,7 +54,7 @@ lemma nrmB_le_divKind (β : ℝ) (U : Config N (SequenceAverages.N0 S)) (f : Fin
   exact hparts.2.2.1 x hxt
 
 /-- **The cutoff does not increase the block norms.** -/
-lemma nrmB_cut_le (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (q : Cube S hM hR)
+lemma nrmB_cut_le {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (q : Cube S hM hR)
     (g : Fine → Mat) (p : Bp S) : nrmB S (hCDir (N := N) S hM hR hD q g) p ≤ nrmB S g p := by
   refine nrmB_le_of (nrmB_nonneg _ _) fun x hx => ?_
   change ‖((hWDir S hM hR hD q x : ℝ) : ℂ) • g x‖ ≤ _
@@ -73,7 +77,7 @@ lemma blockPiece_of_supp {g : Fine → Mat} {z : Bp S}
   · simp [blockPiece, hx]
   · rw [blockPiece_of_not_mem g z hx, h x hx]
 
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 /-- `F_□ = h_□G'_□h_□` at `U`. -/
 noncomputable def Fop (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR) : Module.End ℂ (Fine → Mat) :=
@@ -96,7 +100,7 @@ lemma Cop_apply (U : Config N (SequenceAverages.N0 S)) (g : Fine → Mat) :
 theorem first_identity (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR)
     (hK : (toDomainsDirichlet S hM hR hD).InD q →
       IsUnit (ckern (piD (scalarCubeDir hM hR hme heM hD q)) (scalarCubeOp hM hR hme heM hD U q)))
-    (g : Fine → Mat) :
+    (g : Fine → Mat) (hg : piD (S.ef ⁻¹' ΩD) g = g) :
     Fop hme heM hD U q (Lap 1 U g) =
       hCDir (N := N) S hM hR hD q (hCDir (N := N) S hM hR hD q g) +
         scalarDirichletTransposeFactor hM hR hme heM hD U q g - Fop hme heM hD U q (Cop U g) := by
@@ -105,13 +109,15 @@ theorem first_identity (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR)
   have hL : Lap 1 U g = ((SequenceAverages.a0 S : ℝ) : ℂ) ^ 2 • Lap (PairConcrete.aC S) U g := by
     funext x
     rw [Pi.smul_apply, Lap_scale' S (PairConcrete.aC S) U g x, smul_smul, e, mul_inv_cancel₀ ha, one_smul]
-  have hI := transposed_laplacian_identity hM hR hme heM hD U q hK g
+  have hI := transposed_laplacian_identity hM hR hme heM hD U q hK g hg
   simp only at hI
   have hE : scalarDirichletTransposeFactor hM hR hme heM hD U q g =
       (hCDir (N := N) S hM hR hD q * cinv (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
         (scalarCubeOp hM hR hme heM hD U q) *
         WalksG.Kp (DeltaS S.toDomSeq U (Wf S U)) (hCDir (N := N) S hM hR hD q)) g := by
-    simp only [scalarDirichletTransposeFactor, Set.preimage_univ, CoreLean.WalkLocal.piD_univ, mul_one]
+    exact congrArg (fun v => (hCDir (N := N) S hM hR hD q * cinv (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
+      (scalarCubeOp hM hR hme heM hD U q) *
+      WalksG.Kp (DeltaS S.toDomSeq U (Wf S U)) (hCDir (N := N) S hM hR hD q)) v) hg
   rw [hL, map_smul, hE, Cop_apply, map_smul]
   unfold Fop
   rw [← LinearMap.smul_apply, hI, LinearMap.smul_apply]
@@ -156,16 +162,28 @@ lemma Cop_piece_ne (U : Config N (SequenceAverages.N0 S)) (f : Fine → Mat) {z 
   rw [hz0]
   simp [Ad]
 
+omit [Fact (S.IsWide ΩD)] in
+/-- The pieces of a function which vanishes off `Ω_D` vanish off `Ω_D`. -/
+lemma piD_blockPiece {f : Fine → Mat} (hf : piD (S.ef ⁻¹' ΩD) f = f) (z : Bp S) :
+    piD (S.ef ⁻¹' ΩD) (blockPiece f z) = blockPiece f z := by
+  classical
+  funext x
+  rw [piD_apply]
+  by_cases hx : x ∈ S.ef ⁻¹' ΩD
+  · exact ite_eq_left hx
+  · have h0 : f x = 0 := by rw [← hf, piD_apply]; exact ite_eq_right hx
+    rw [ite_eq_right hx, blockPiece, h0, ite_self]
+
 /-- The three terms of `F_□Δ_𝐔g` (`first_identity`). -/
 lemma mu_split (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR)
     (hK : (toDomainsDirichlet S hM hR hD).InD q →
       IsUnit (ckern (piD (scalarCubeDir hM hR hme heM hD q)) (scalarCubeOp hM hR hme heM hD U q)))
-    (g : Fine → Mat) (p : Bp S) :
+    (g : Fine → Mat) (hg : piD (S.ef ⁻¹' ΩD) g = g) (p : Bp S) :
     nrmB S (Fop hme heM hD U q (Lap 1 U g)) p ≤
       nrmB S (hCDir (N := N) S hM hR hD q (hCDir (N := N) S hM hR hD q g)) p +
         nrmB S (scalarDirichletTransposeFactor hM hR hme heM hD U q g) p +
         nrmB S (Fop hme heM hD U q (Cop U g)) p := by
-  rw [first_identity hme heM hD U q hK g, sub_eq_add_neg]
+  rw [first_identity hme heM hD U q hK g hg, sub_eq_add_neg]
   have a1 := nrmB_add_le (hCDir (N := N) S hM hR hD q (hCDir (N := N) S hM hR hD q g) +
     scalarDirichletTransposeFactor hM hR hme heM hD U q g) (-(Fop hme heM hD U q (Cop U g))) p
   have a2 := nrmB_add_le (hCDir (N := N) S hM hR hD q (hCDir (N := N) S hM hR hD q g))
@@ -186,7 +204,7 @@ theorem mu_profile (U : Config N (SequenceAverages.N0 S))
     (q : Cube S hM hR) (hfq : CubeFrame hM hR hme heM hD U α q)
     (hK : (toDomainsDirichlet S hM hR hD).InD q →
       IsUnit (ckern (piD (scalarCubeDir hM hR hme heM hD q)) (scalarCubeOp hM hR hme heM hD U q)))
-    (f : Fine → Mat) (z : Bp S) (hz : z ∈ ptsB hM hR q)
+    (f : Fine → Mat) (hf : piD (S.ef ⁻¹' ΩD) f = f) (z : Bp S) (hz : z ∈ ptsB hM hR q)
     (hW : ∀ x ∈ Blk S.toDomSeq (S.toDomSeq.sc z.1) z.1, ∀ Z : Mat,
       ‖Ad (Wf S U z.1 x) Z‖ ≤ 2 * ‖Z‖ ∧ ‖Ad (Wf S U z.1 x)⁻¹ Z‖ ≤ 2 * ‖Z‖)
     {ρ : ℝ} (hρ : ρ = 7 / 8 * dsf0 S - 2 * (Real.log S.L / ((S.R * S.L ^ S.mM : ℕ) : ℝ))) :
@@ -200,7 +218,7 @@ theorem mu_profile (U : Config N (SequenceAverages.N0 S))
     (div_nonneg (Real.log_nonneg (by exact_mod_cast S.Lpos)) S.RMS_pos.le)
   have hds := dsf0_pos S
   obtain ⟨hkz, hkn⟩ := Cop_piece U f z hW
-  have hin := input_id_profile hme heM U hM₃ hm he hR₀ hD (wideDom_univ S) hC₁ hLip hC₂ hSecond q hfq
+  have hin := input_id_profile hme heM U hM₃ hm he hR₀ hD Fact.out hC₁ hLip hC₂ hSecond q hfq
     (Cop U (blockPiece f z)) z z
   simp only at hin
   rw [hkz, ← hεdef] at hin
@@ -208,12 +226,12 @@ theorem mu_profile (U : Config N (SequenceAverages.N0 S))
   have hin2 : ∀ p ∈ ptsB hM hR q, nrmB S (Fop hme heM hD U q (Cop U (blockPiece f z))) p ≤
       max 0 (scalarValueCoeff S N (dsf0 S)) * (S.L : ℝ) ^ 2 * aB S z ^ 2 * Real.exp (ε * S.dF z.1 p.1) *
         Real.exp (-(7 / 8 * dsf0 S * S.dF z.1 p.1)) * nrmB S (Cop U (blockPiece f z)) z := hin.2
-  have hE := transpose_factor_of_frame hM hR hme heM hD U hM₃ hm he hR₀ (wideDom_univ S) hC₁ hLip hC₂ hSecond
+  have hE := transpose_factor_of_frame hM hR hme heM hD U hM₃ hm he hR₀ Fact.out hC₁ hLip hC₂ hSecond
     hB hCoef q hfq (blockPiece f z)
   constructor
   · intro p hp
     have hpz : p ≠ z := fun h => hp (h ▸ hz)
-    refine le_antisymm ((mu_split hme heM hD U q hK _ p).trans ?_) (nrmB_nonneg _ _)
+    refine le_antisymm ((mu_split hme heM hD U q hK _ (piD_blockPiece hf z) p).trans ?_) (nrmB_nonneg _ _)
     rw [(hE p).1 hp, hin1 p hp]
     have := (nrmB_cut_le hD q _ p).trans (nrmB_cut_le hD q (blockPiece f z) p)
     rw [nrmB_blockPiece_ne f hpz] at this
@@ -251,7 +269,7 @@ theorem mu_profile (U : Config N (SequenceAverages.N0 S))
       have s2 := mul_le_mul_of_nonneg_left hkn (mul_nonneg hA0 (Real.exp_pos (-(ρ * S.dF z.1 p.1))).le)
       refine s2.trans (le_of_eq ?_)
       field_simp
-    have hs := mu_split hme heM hD U q hK (blockPiece f z) p
+    have hs := mu_split hme heM hD U q hK (blockPiece f z) (piD_blockPiece hf z) p
     have hX : 0 ≤ Real.exp (-(ρ * S.dF z.1 p.1)) * nrmB S f z := mul_nonneg (Real.exp_pos _).le hf0
     calc nrmB S (Fop hme heM hD U q (Lap 1 U (blockPiece f z))) p
         ≤ Real.exp (-(ρ * S.dF z.1 p.1)) * nrmB S f z + B * (Real.exp (-(ρ * S.dF z.1 p.1)) * nrmB S f z) +
@@ -272,12 +290,12 @@ theorem mu_zero (U : Config N (SequenceAverages.N0 S))
     (q : Cube S hM hR) (hfq : CubeFrame hM hR hme heM hD U α q)
     (hK : (toDomainsDirichlet S hM hR hD).InD q →
       IsUnit (ckern (piD (scalarCubeDir hM hR hme heM hD q)) (scalarCubeOp hM hR hme heM hD U q)))
-    (f : Fine → Mat) (z : Bp S) (hz : z ∉ ptsB hM hR q) :
+    (f : Fine → Mat) (hf : piD (S.ef ⁻¹' ΩD) f = f) (z : Bp S) (hz : z ∉ ptsB hM hR q) :
     Fop hme heM hD U q (Lap 1 U (blockPiece f z)) = 0 := by
-  have hE := transpose_factor_of_frame hM hR hme heM hD U hM₃ hm he hR₀ (wideDom_univ S) hC₁ hLip hC₂ hSecond
+  have hE := transpose_factor_of_frame hM hR hme heM hD U hM₃ hm he hR₀ Fact.out hC₁ hLip hC₂ hSecond
     hB hCoef q hfq (blockPiece f z)
-  have hF := input_id_of_frame hme heM U hM₃ hm he hR₀ hD (wideDom_univ S) hC₁ hLip hC₂ hSecond q hfq
-  refine eq_zero_of_nrmB fun p => le_antisymm ((mu_split hme heM hD U q hK _ p).trans (le_of_eq ?_))
+  have hF := input_id_of_frame hme heM U hM₃ hm he hR₀ hD Fact.out hC₁ hLip hC₂ hSecond q hfq
+  refine eq_zero_of_nrmB fun p => le_antisymm ((mu_split hme heM hD U q hK _ (piD_blockPiece hf z) p).trans (le_of_eq ?_))
     (nrmB_nonneg _ _)
   have hH : hCDir (N := N) S hM hR hD q (blockPiece f z) = 0 :=
     cutoff_zero_id hM hR hD q z hz (fun x hx => blockPiece_of_not_mem f z hx)

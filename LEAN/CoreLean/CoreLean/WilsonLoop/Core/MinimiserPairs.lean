@@ -1,6 +1,8 @@
 module
 
+public import CoreLean.CurrentRemainder
 public import CoreLean.NearDerivBase
+public import CoreLean.SS4e
 public import CoreLean.WilsonLoop.Core.BackgroundField
 public import CoreLean.WilsonLoop.Core.MovedPairs
 

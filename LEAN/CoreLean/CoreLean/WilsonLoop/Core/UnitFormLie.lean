@@ -15,7 +15,7 @@ torus.  The operators of the form of the unit lattice (Core,
 read it only there, so they map the functions with values in `𝔤` to such functions:
 
 * `h C̃^{(2)}`: at each `c ∈ 𝖼(𝒪)` the data of `lem:unit-average-bond` hold for `V^{(n)}` with a
-  form `A_c` in `𝔤` (upstream's `exists_step_bond_data_of_regularField`), so `C̃(tB)(c) ∈ 𝔤` for
+  form `A_c` in `𝔤` (upstream's `exists_step_bond_data_of_support`), so `C̃(tB)(c) ∈ 𝔤` for
   small real `t` (`Ct_mem_lie`), hence `C̃^{(2)}(B)(c) ∈ 𝔤` (`Ct2_mem_lie_of_ray`), and
   `(Lq_c)⁻¹` maps `𝔤` to itself (`inv_mem_lie`);
 * `B̃(y, x)` at the points `y` of `𝒪 ∩ T^{(n+1)}`: it reads `V^{(n)}` only on the block `B(y)`
@@ -72,7 +72,7 @@ torus with `0 ≤ α ≤ a`, every setting `σ` of the step at `U` (of any radiu
 `T^{(n)}` with values in `𝔤`, the form `h C̃^{(2)}(X)` has values in `𝔤`.
 
 At `c ∈ 𝖼(𝒪)` the data of `lem:unit-average-bond` hold for `V^{(n)}`, with the form `A_c` in `𝔤`
-(`exists_step_bond_data_of_regularField`) at a radius `r_M ≤ r_G/(16L)`; then `C̃(tX)(c) ∈ 𝔤` for
+(`exists_step_bond_data_of_support`) at a radius `r_M ≤ r_G/(16L)`; then `C̃(tX)(c) ∈ 𝔤` for
 small real `t` (`Ct_mem_lie`), so `C̃^{(2)}(X)(c) ∈ 𝔤` (`Ct2_mem_lie_of_ray`), and `(Lq_c)⁻¹`
 preserves `𝔤` (`inv_mem_lie`). -/
 theorem exists_hmap_Ct2_mem_of_isStepAt [CompactSpace G.carrier] (hG : G.LieInput) (L : ℕ) :
@@ -89,12 +89,13 @@ theorem exists_hmap_Ct2_mem_of_isStepAt [CompactSpace G.carrier] (hG : G.LieInpu
   obtain ⟨h, hh, hLh⟩ : ∃ h, 1 ≤ h ∧ (L - 1) / 2 = h := ⟨_, by omega, rfl⟩
   have hrM : 0 < r / (16 * Lr h) := div_pos hr (by have := Lr_pos h; positivity)
   obtain ⟨αul, hαul, -, H⟩ :=
-    exists_step_bond_data_of_regularField G G.isClosed_mats hG h hh (r / (16 * Lr h)) hrM
+    exists_step_bond_data_of_support G G.isClosed_mats hG h hh (r / (16 * Lr h)) hrM
   refine ⟨αul / 2, by positivity, fun S hSL n hstep U α hα hαa hU r₀ σ hσ X hX ↦ ?_⟩
   obtain rfl : hS S = h := by rw [hS, hSL, hLh]
   refine σ.hmap_mem_lie_of_qinv hG fun c hc ↦ ?_
   obtain ⟨A, hA, hAlie, -⟩ :=
-    H S rfl hstep (hSL ▸ le_rfl) U hU hα (by linarith) c ((hσ.mem_cset_iff c).1 hc)
+    H S rfl hstep (hSL ▸ le_rfl) (W := Set.univ) (fun _ _ _ _ => Set.mem_univ _) U hU.1
+      (RetainedSmallField.regularField_baseBounds S U hα hU) hα (by linarith) c ((hσ.mem_cset_iff c).1 hc)
   have hCt2 : σ.Ct2 X c ∈ G.lie := by
     rw [CoordSetting.Ct2, hσ.Vref_eq]
     refine Ct2_mem_lie_of_ray hG ?_

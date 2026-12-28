@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.FinerTerm
 public import CoreLean.WilsonLoop.Core.PotentialData
 public import CoreLean.WilsonLoop.Core.StepFieldPairs
 
@@ -109,9 +110,9 @@ theorem layerOmega_eq_walkSeq (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S
 
 /-- **`ω_M` is at most `e^{-(27/2)δ₅M}`** for a separation `R ≥ 27` (Core
 `eq:parameter-step-field`, `def:step-setting`). -/
-theorem layerOmega_le (S : SeqDom) (F : WalkNums) (hδ : 0 ≤ F.δ) (hR : 27 ≤ S.R) :
+theorem layerOmega_le (S : SeqDom) (F : WalkNums) (hR : 27 ≤ S.R) :
     layerOmega S F ≤ Real.exp (-(27 / 2 * (F.δ / 4 / 2) * ((S.L ^ S.mM : ℕ) : ℝ))) :=
-  exp_neg_half_mul_cast_mul_le (by positivity) hR _
+  exp_neg_half_mul_cast_mul_le (by have := F.δ_pos; positivity) hR _
 
 /-- **`L³ω_M ≤ 1` and `L⁴ω_M ≤ ½` from `def:block-size`** (Core l. 11650, the hypotheses of
 `lem:step-field-pairs` and `prop:weighted-potentials`): for a block size `M = L^{m_M}` of
@@ -124,15 +125,22 @@ theorem layerOmega_le_of_isBlockSize (S : SeqDom) (F : WalkNums)
     (B : RetainedSmallField.BlockSizeData) (hBL : B.L = S.L) {κ₁ : ℝ}
     (hM : B.IsBlockSize κ₁ (S.L ^ S.mM)) (hδ : B.rates.δM ≤ F.δ / 4 / 2) (hR : 27 ≤ S.R) :
     (S.L : ℝ) ^ 3 * layerOmega S F ≤ 1 ∧ (S.L : ℝ) ^ 4 * layerOmega S F ≤ 1 / 2 := by
-  have hδ0 : 0 ≤ F.δ := by linarith only [B.rates.δM_pos, hδ]
-  have hω := layerOmega_le S F hδ0 hR
+  have hω := layerOmega_le S F hR
   have h3 := B.pow_three_mul_exp_neg_le hM hδ
   have h4 := B.pow_four_mul_exp_neg_le hM hδ
   rw [hBL] at h3 h4
   exact ⟨(mul_le_mul_of_nonneg_left hω (by positivity)).trans h3,
     (mul_le_mul_of_nonneg_left hω (by positivity)).trans h4⟩
 
-variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+/-- **The smallness of `ω_M` against a power of `L`** is a condition on the block size `M = L^e` of the step, and not on that of the walks. -/
+theorem pow_layerOmega_le {S : SeqDom} {L e : ℕ} (F : WalkNums) (p : ℕ) (hL : S.L = L)
+    (he : S.mM = e) (h27 : 27 ≤ S.R)
+    (h1 : (L : ℝ) ^ p * Real.exp (-(27 / 2 * (F.δ / 4 / 2) * (L ^ e : ℕ))) ≤ 1 / 2) :
+    (L : ℝ) ^ p * layerOmega S F ≤ 1 / 2 := by
+  subst hL he
+  exact (mul_le_mul_of_nonneg_left (layerOmega_le S F h27) (by positivity)).trans h1
+
+variable {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {U' : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC))}
   {v : Form1 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
     Form2 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
@@ -181,7 +189,7 @@ theorem rangedField_pairBounds {X₀ Z₀ : Finset (scaleGrid S n).Idx} (h : Fie
     (fun c => hp _) _ (fun c => rowsProj_mem hG _ _) (h.small Z₀ subset_rfl)
     (rowsQ_support S n mw hmw' hC hj hnum.RM hnum.RMT hG O.σ.cset O.σ.bset (fun c hc => (O.σ_c c).1 hc)
       (fun b hb => (O.σ_b b).1 hb) rM g _ A)
-    hnum.Bb_nonneg (hnum.data _) hV A' (X := RetainedSmallField.fineSet S W) hin hsc hα0 hα hp'.eq hp'.sup hp'.grad).1
+    hnum.Bb_nonneg (hnum.data X₀ Z₀ h.adm) hV A' (X := RetainedSmallField.fineSet S W) hin hsc hα0 hα hp'.eq hp'.sup hp'.grad).1
   refine PairFieldBounds.toFieldBounds hj.le (mul_nonneg hη₀ (pow_nonneg (mul_nonneg (by positivity)
     (Real.exp_pos _).le) _)) ⟨hF.form, hF.grad, hF.holder⟩
 
@@ -250,7 +258,7 @@ def layerCauchyTerm {hn : n ≤ S.k} (i : FinerIdx hn) (hi : Cubes.IsConn i.2) (
   sum_eq _ hx := sum_stepActive hn i.natural hx
 
 /-- **The potential `𝐕_𝒯'(Y; q, A)`** of terms of the operation in all layers. -/
-def layerPot (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (q : Quad (TT) N) (g : ℝ)
+def layerPot (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (q : Quad (TT) N) (g : ℝ)
     (A : Form1 N (nn (hS S) S.mT S.k n)) (T : Finset (FinerIdx hj.le))
     (Φ : FinerIdx hj.le → Form1 N (SequenceAverages.N0 S) → ℂ)
     (hT : ∀ i ∈ T, Cubes.IsConn i.2 ∧ FormReads i.dom (Φ i)) (Y : Finset (scaleGrid S n).Idx) : ℂ :=
@@ -259,7 +267,7 @@ def layerPot (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ 
 /-- **The hypotheses of `cor:layer-r-potentials`**: the pair of the quadruple `q = Quad.move U' v` has the configuration
 `e^{ia₀A'}V` on the domains; the domain of the term `i` lies in the layers up to `lay i ≤ n`; the functions `Φ_i` are
 holomorphic and at most `ϱ_j e^{-κd_j(X)}` at the forms with numbers less than `t_*`; and `2L³η₀ ≤ η < t_*`. -/
-structure LayerSetting (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
+structure LayerSetting (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
     (U' : Config N (SequenceAverages.N0 (TT)))
     (v : Form1 N (SequenceAverages.N0 (TT)) × Form2 N (SequenceAverages.N0 (TT)) ×
       Form0 N (SequenceAverages.N0 (TT)) × Form1 N (SequenceAverages.N0 (TT))) (g : ℝ)

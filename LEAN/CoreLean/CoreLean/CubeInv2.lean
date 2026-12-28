@@ -1,8 +1,9 @@
 module
 
-public import CoreLean.CubeInv1
-public import CoreLean.CubeCovW
 public import CoreLean.CubeCovData
+public import CoreLean.CubeCovW
+public import CoreLean.BoxData1
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 @[expose] public section
 

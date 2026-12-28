@@ -1,6 +1,26 @@
 module
 
-public import CoreLean.LAConsRepFamily
+public import CoreLean.LAQuadSub
+public import CoreLean.LocalUnitsUnits
+public import CoreLean.P3B8
+public import CoreLean.BGA5
+public import CoreLean.RemainderTaylor
+public import CoreLean.RemWeightAlg
+public import CoreLean.WilsonLoop.Lattice.PlaqIn
+public import Mathlib.Algebra.Group.ForwardDiff
+public import Mathlib.Algebra.Lie.Semisimple.Basic
+public import Mathlib.Algebra.Lie.TraceForm
+public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+public import Mathlib.Analysis.Calculus.ImplicitContDiff
+public import Mathlib.Analysis.InnerProductSpace.NormDet
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+public import Mathlib.GroupTheory.GroupAction.Blocks
+public import Mathlib.GroupTheory.SemidirectProduct
+public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
+public import Mathlib.MeasureTheory.Measure.Complex
+public import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+public import Mathlib.MeasureTheory.Measure.Tilted
+public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
 
 @[expose] public section
 

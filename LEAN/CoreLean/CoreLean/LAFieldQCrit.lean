@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.LACritQuad
+public import CoreLean.LACentres
 public import CoreLean.LAFieldQBounds
 public import CoreLean.LACritDefs
 public import CoreLean.LAFourthGeom
@@ -44,7 +46,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 /-- **The fields at the critical quadruple on the cubes of the fourth term, at every level** (see the module
 documentation). -/
 theorem crit_fieldBounds_lvl {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -54,14 +56,14 @@ theorem crit_fieldBounds_lvl {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L �
       Form1 N (SequenceAverages.N0 (TT))) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (a₃ a₅ : ℝ) (hG : G.LieInput) (hmn : S.mM + n ≤ (TT).mT + (TT).k)
     (cset : Finset (Fin 4 × CoarseL (hS S) S.mT S.k n)) (bset : Finset (Fin 4 × FineL (hS S) S.mT S.k n))
-    (rM g : ℝ) (hn : n < S.k) (Y : Finset (Tor (ellT (TT).L (TT).mT)))
+    (rM g : ℝ) (hn : n < S.k) (Y : Finset (Tor (ellT (TT).L (TT).mT))) {Yp : Set (Tor (ellT (TT).L (TT).mT))}
     {κ₁ β B δ θ ccube cE γ : ℝ} {RX : ℕ} {c₁₂ C₁₉ : ℝ}
     (hPF : ∀ C : Finset (Tor (ellT (TT).L (TT).mT)), PFConclusions hG S.mM n (centreYc S n mw hmw' hC C) κ₁ β B δ θ
       ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅)
     (UY : Config N (SequenceAverages.N0 (TT))) (hJ : ∀ μ x, current (aC (TT)) hG UY μ x ∈ G.lieC)
     (hadmY : WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β)
       ((TT).ef ⁻¹' RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y))
-      ⟨UY, 0, 0, critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY⟩)
+      ⟨UY, 0, 0, critP (TT) hG ((TT).ef ⁻¹' Yp) UY⟩)
     (AT : Form1 N (nn (hS S) S.mT S.k n))
     (hC₁₉ : 0 ≤ C₁₉) (hL : 2 ≤ (TT).L) (h27 : 27 ≤ (TT).R) (hθ : 0 < θ)
     (hr : (TT).toContSeq.r1 (1 / 2) (θ / 2) ≤ (((TT).R * (TT).L ^ (TT).mM : ℕ) : ℝ))
@@ -85,24 +87,24 @@ theorem crit_fieldBounds_lvl {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L �
       (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S m k.1)))
         (finT σ')) (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))),
           (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))),
-          critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY)) AT)) ≤ c₁₂)
+          critP (TT) hG ((TT).ef ⁻¹' Yp) UY)) AT)) ≤ c₁₂)
     (hlayer : ∀ c, rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC
         (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S m k.1))) (finT σ'))
         (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))),
           (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))),
-          critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY)) AT) c ≠ 0 →
+          critP (TT) hG ((TT).ef ⁻¹' Yp) UY)) AT) c ≠ 0 →
         c.val.scale = n ∧ ((TT).toDomSeq).sc (layerInitialCenter c.val).1 = n)
     (hBb : ∀ c, c.val.ac * ‖rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC
         (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S m k.1))) (finT σ'))
         (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))),
           (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))),
-          critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY)) AT) c‖ ≤ Bb)
+          critP (TT) hG ((TT).ef ⁻¹' Yp) UY)) AT) c‖ ≤ Bb)
     (s : centreSigma0 S n mw hmw' hC hmn (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S m k.1)) → ℂ)
     (hs : ∀ c, ‖s c‖ < Real.exp κ₁) :
     let H := fieldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn
       (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S m k.1)) σ' cset bset rM g
       (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
-        (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY)) AT s
+        (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' Yp) UY)) AT s
     (∀ μ x, H μ x ∈ G.lieC) ∧
       RetainedSmallField.FieldBounds S (RetainedSmallField.cube4 S m k.1) m
         (RetainedSmallField.pairConfig S (RetainedSmallField.restrictPair S (RetainedSmallField.cube0 S m k.1) UY
@@ -115,16 +117,16 @@ theorem crit_fieldBounds_lvl {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L �
   have hN4m : 4 * ((TT).L ^ (m : ℕ) + 2) < SequenceAverages.N0 (TT) :=
     lt_of_le_of_lt (Nat.mul_le_mul_left 4 (Nat.add_le_add_right hpow 2)) hN4
   have hv : LieCQuad G ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
-      (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY) :=
+      (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' Yp) UY) :=
     ⟨fun _ _ => (G.lieCSubmodule hG).zero_mem, fun _ _ _ => (G.lieCSubmodule hG).zero_mem,
       fun _ => (G.lieCSubmodule hG).zero_mem, fun μ x => by
-        show critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY μ x ∈ G.lieC
+        show critP (TT) hG ((TT).ef ⁻¹' Yp) UY μ x ∈ G.lieC
         unfold critP
         split_ifs
         · exact hJ μ x
         · exact (G.lieCSubmodule hG).zero_mem⟩
   have hU : (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
-      (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY)).U = UY := by
+      (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' Yp) UY)).U = UY := by
     rw [critQuad_move]
   have hadm := hadmY.mono hYs
   rw [← critQuad_move] at hadm
@@ -147,7 +149,7 @@ theorem crit_fieldBounds_lvl {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L �
 
 /-- **The fields at the critical quadruple on the cubes of the fourth term** (see the module documentation). -/
 theorem crit_fieldBounds {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -157,14 +159,14 @@ theorem crit_fieldBounds {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (T
       Form1 N (SequenceAverages.N0 (TT))) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (a₃ a₅ : ℝ) (hG : G.LieInput) (hmn : S.mM + n ≤ (TT).mT + (TT).k)
     (cset : Finset (Fin 4 × CoarseL (hS S) S.mT S.k n)) (bset : Finset (Fin 4 × FineL (hS S) S.mT S.k n))
-    (rM g : ℝ) (hn : n < S.k) (Y : Finset (Tor (ellT (TT).L (TT).mT)))
+    (rM g : ℝ) (hn : n < S.k) (Y : Finset (Tor (ellT (TT).L (TT).mT))) {Yp : Set (Tor (ellT (TT).L (TT).mT))}
     {κ₁ β B δ θ ccube cE γ : ℝ} {RX : ℕ} {c₁₂ C₁₉ : ℝ}
     (hPF : ∀ C : Finset (Tor (ellT (TT).L (TT).mT)), PFConclusions hG S.mM n (centreYc S n mw hmw' hC C) κ₁ β B δ θ
       ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅)
     (UY : Config N (SequenceAverages.N0 (TT))) (hJ : ∀ μ x, current (aC (TT)) hG UY μ x ∈ G.lieC)
     (hadmY : WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β)
       ((TT).ef ⁻¹' RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y))
-      ⟨UY, 0, 0, critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY⟩)
+      ⟨UY, 0, 0, critP (TT) hG ((TT).ef ⁻¹' Yp) UY⟩)
     (AT : Form1 N (nn (hS S) S.mT S.k n))
     (hC₁₉ : 0 ≤ C₁₉) (hL : 2 ≤ (TT).L) (h27 : 27 ≤ (TT).R) (hθ : 0 < θ)
     (hr : (TT).toContSeq.r1 (1 / 2) (θ / 2) ≤ (((TT).R * (TT).L ^ (TT).mM : ℕ) : ℝ))
@@ -188,24 +190,24 @@ theorem crit_fieldBounds {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (T
       (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S n k.1)))
         (finT σ')) (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))),
           (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))),
-          critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY)) AT)) ≤ c₁₂)
+          critP (TT) hG ((TT).ef ⁻¹' Yp) UY)) AT)) ≤ c₁₂)
     (hlayer : ∀ c, rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC
         (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S n k.1))) (finT σ'))
         (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))),
           (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))),
-          critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY)) AT) c ≠ 0 →
+          critP (TT) hG ((TT).ef ⁻¹' Yp) UY)) AT) c ≠ 0 →
         c.val.scale = n ∧ ((TT).toDomSeq).sc (layerInitialCenter c.val).1 = n)
     (hBb : ∀ c, c.val.ac * ‖rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC
         (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S n k.1))) (finT σ'))
         (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))),
           (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))),
-          critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY)) AT) c‖ ≤ Bb)
+          critP (TT) hG ((TT).ef ⁻¹' Yp) UY)) AT) c‖ ≤ Bb)
     (s : centreSigma0 S n mw hmw' hC hmn (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S n k.1)) → ℂ)
     (hs : ∀ c, ‖s c‖ < Real.exp κ₁) :
     let H := fieldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn
       (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S n k.1)) σ' cset bset rM g
       (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
-        (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY)) AT s
+        (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' Yp) UY)) AT s
     (∀ μ x, H μ x ∈ G.lieC) ∧
       RetainedSmallField.FieldBounds S (RetainedSmallField.cube4 S n k.1) n
         (RetainedSmallField.pairConfig S (RetainedSmallField.restrictPair S (RetainedSmallField.cube0 S n k.1) UY

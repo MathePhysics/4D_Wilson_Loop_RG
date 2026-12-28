@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.LP4o
+public import CoreLean.LP4p
+public import CoreLean.LIIn
 public import CoreLean.LIIo
 
 @[expose] public section

@@ -1,9 +1,10 @@
 module
 
 public import CoreLean.SBW54
+public import CoreLean.WilsonLoop.Proof.LatticeInvariance
+public import CoreLean.GridSupTFam
 public import CoreLean.GridQ
 public import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
-public import CoreLean.WilsonLoop.Proof.LatticeInvariance
 
 @[expose] public section
 

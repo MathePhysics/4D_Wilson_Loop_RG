@@ -1,7 +1,8 @@
 module
 
+public import CoreLean.LR3
+public import CoreLean.SS4a
 public import CoreLean.DT2
-public import CoreLean.WalkUnitsH
 
 @[expose] public section
 

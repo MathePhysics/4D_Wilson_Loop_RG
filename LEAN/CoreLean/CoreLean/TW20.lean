@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.TW19
+public import CoreLean.GD14
 public import CoreLean.TW11
+public import CoreLean.TransposedOutside
 
 @[expose] public section
 
@@ -32,7 +33,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 open Classical in
 /-- **The terms `(K, f, ψ) ↦ (0, G'^T_ωΔ_𝐔f, 0)` of the reversed walks form a family of walk terms** between sources
 in divergence form (`lem:transposed-walks`(iii)). -/
-theorem family_iii (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+theorem family_iii (G : GaugeGroup N) {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^ 3 ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (hM₃ : 3 ≤ S.mM) (hm : 2 ≤ m') (he : 2 ≤ e) (hR₀ : 21 * S.L ≤ S.L ^ (e - m'))
     (hn2 : ∀ l, 4 * SequenceAverages.hS S + 2 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
@@ -85,7 +86,7 @@ theorem family_iii (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Se
         Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))),
       (∀ w, LieCQuad G (v + φ w)) →
       Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw)
-        (scalarWalk hD RW (wideDom_univ S) q l hq hc).X (Quad.move U v) →
+        (scalarWalk hD RW Fact.out q l hq hc).X (Quad.move U v) →
       AnalyticAt ℂ (fun w => LinearMap.toContinuousLinearMap
         ((((SequenceAverages.a0 S : ℝ) : ℂ)) ^ 2 • WalksG.walkTerm
           (DeltaS S.toDomSeq (Quad.move U (v + φ w)).U (Wf S (Quad.move U (v + φ w)).U)) (hCDir (N := N) S hM hR hD)
@@ -94,11 +95,11 @@ theorem family_iii (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Se
     (hCone : ∀ (ω : RWalk hD RW) (Φ : Quad S N),
       Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw) ω.X Φ →
       ∀ z : Cube S hM hR, (z, 0) ∈ ω.cubes → ConeHyp (hM := hM) (hR := hR) z Φ.U) :
-    IsWalkFamily G (divKind β) (divKind β) (Qw (hM := hM) (hR := hR) (N := N) G cw) (2 * Bw) 0 (δ0 / 2)
+    IsWalkFamily G (divKind β) (divKind β) (Qw (hM := hM) (hR := hR) (N := N) G cw) (2 * (OutC S * Bw)) 0 (δ0 / 2)
       (fun j : {w : Cube S hM hR × List (Cube S hM hR) // (toDomainsDirichlet S hM hR hD).InD w.1 ∧
         List.IsChain (scalarDirichletAdjacent hM hR hD) (w.1 :: w.2)} =>
-          scalarWalkRev hD RW (wideDom_univ S) j.1.1 j.1.2 j.2.1 j.2.2)
-      (fun j => Bw * (Cw / (S.L : ℝ) ^ S.mM) ^ j.1.2.length)
+          scalarWalkRev hD RW Fact.out j.1.1 j.1.2 j.2.1 j.2.2)
+      (fun j => OutC S * Bw * (Cw / (S.L : ℝ) ^ S.mM) ^ j.1.2.length)
       (fun j Φ => ((0 : (Fine → Mat) →L[ℂ] Form2 N (SequenceAverages.N0 S)).prod
         (((LinearMap.toContinuousLinearMap (scalarDirichletWalkTLinear hM hR hme heM hD Φ.U j.1.1 j.1.2)).comp
           (LinearMap.toContinuousLinearMap (LapM Φ.U))).prod
@@ -122,10 +123,11 @@ theorem family_iii (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Se
       have hm0 := le_max_left 0 (scalarValueCoeff S N (dsf0 S))
       positivity
     linarith
-  refine ⟨fun j => mul_nonneg hBw0 (pow_nonneg hθ0 _), ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  have hBo0 : 0 ≤ OutC S * Bw := mul_nonneg (OutC_nonneg S) hBw0
+  refine ⟨fun j => mul_nonneg hBo0 (pow_nonneg hθ0 _), ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · -- reads_last
     intro j Φ _ s
-    rw [rev_last (wideDom_univ S) j.2.1 j.2.2, iii_apply, iii_apply]
+    rw [rev_last Fact.out j.2.1 j.2.2, iii_apply, iii_apply]
     have h1 : scalarDirichletWalkTLinear hM hR hme heM hD Φ.U j.1.1 j.1.2 (Lap 1 Φ.U s.2.1) =
         scalarDirichletWalkTLinear hM hR hme heM hD Φ.U j.1.1 j.1.2
           (Lap 1 Φ.U ((divKind (N := N) (S := S) β).rest (enl j.1.1 (0 + 4)) s).2.1) := by
@@ -151,7 +153,7 @@ theorem family_iii (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Se
         scalarDirichletWalkTLinear hM hR hme heM hD Φ.U j.1.1 j.1.2 (Lap 1 Φ.U s.2.1),
         (0 : Form1 N (SequenceAverages.N0 S))) y = 0
       simp only [hl0] at hy' ⊢
-      rw [rev_first_nil (wideDom_univ S) j.2.1 (hl0 ▸ j.2.2)] at hy'
+      rw [rev_first_nil Fact.out j.2.1 (hl0 ▸ j.2.2)] at hy'
       rw [walkT_nil_eq hM hR hme heM hD]
       have e1 : (hCDir (N := N) S hM hR hD j.1.1 * cinv (piD (scalarCubeDir (S := S) hM hR hme heM hD j.1.1))
           (scalarCubeOp hM hR hme heM hD Φ.U j.1.1) * hCDir (N := N) S hM hR hD j.1.1) (Lap 1 Φ.U s.2.1) =
@@ -160,7 +162,7 @@ theorem family_iii (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Se
         (one_smul _ _).symm
       rw [e1]
       exact divKind_blk_eq_zero_of_far (hD := hD) hM₃ β Φ.U j.1.1 _ _ (by simpa using hy')
-    · rw [rev_first (wideDom_univ S) j.2.1 j.2.2 hl] at hy
+    · rw [rev_first Fact.out j.2.1 j.2.2 hl] at hy
       change (divKind (N := N) (S := S) β).blk Φ.U ((0 : Form2 N (SequenceAverages.N0 S)),
         scalarDirichletWalkTLinear hM hR hme heM hD Φ.U j.1.1 j.1.2 (Lap 1 Φ.U s.2.1),
         (0 : Form1 N (SequenceAverages.N0 S))) y = 0
@@ -169,7 +171,7 @@ theorem family_iii (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Se
   · -- bound
     intro j Φ hΦ s y hy
     have hmem : ∀ z ∈ j.1.1 :: j.1.2,
-        (z, 0) ∈ (scalarWalkRev hD RW (wideDom_univ S) j.1.1 j.1.2 j.2.1 j.2.2).cubes :=
+        (z, 0) ∈ (scalarWalkRev hD RW Fact.out j.1.1 j.1.2 j.2.1 j.2.2).cubes :=
       fun z hz => List.mem_reverse.2 (List.mem_map_of_mem (f := fun c => (c, 0)) hz)
     have hFr' : ∀ z ∈ j.1.1 :: j.1.2, ∃ V : Config N (SequenceAverages.N0 S),
         (∀ ν x, x ∈ tcube S z.1 (cubeC hM hR (q := z)) 5 →
@@ -181,14 +183,14 @@ theorem family_iii (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Se
     have hK1 : (toDomainsDirichlet S hM hR hD).InD j.1.1 →
         IsUnit (ckern (piD (scalarCubeDir hM hR hme heM hD j.1.1)) (scalarCubeOp hM hR hme heM hD Φ.U j.1.1)) := by
       intro hq
-      rw [ckern_local hme heM hD Φ.U Vq hm he hR₀ (wideDom_univ S) j.1.1 hUVq]
+      rw [ckern_local hme heM hD Φ.U Vq hm he hR₀ Fact.out j.1.1 hUVq]
       obtain ⟨-, hu, -⟩ := hDataq.cubes j.1.1 hq
       exact hu
     have hW : ∀ z ∈ ptsB hM hR j.1.1, ∀ x ∈ Blk S.toDomSeq (S.toDomSeq.sc z.1) z.1, ∀ Z : Mat,
         ‖Ad (Wf S Φ.U z.1 x) Z‖ ≤ 2 * ‖Z‖ ∧ ‖Ad (Wf S Φ.U z.1 x)⁻¹ Z‖ ≤ 2 * ‖Z‖ := fun z hz x _ Z =>
       hWadm _ Φ hΦ j.1.1 (hmem j.1.1 List.mem_cons_self) z.1 z.2
         (ptsB_mem_enl4 (hD := hD) hM₃ j.2.1 hz) x Z
-    exact transposed_bound_iii hM hR hme heM hD hLT hRM3 Φ.U hM₃ hm he hR₀ hC₁ hLip hC₂ hSecond hβ₀ hβ₁ hB hCoef
+    exact transposed_bound_all hme heM hD hLT hRM3 Φ.U hM₃ hm he hR₀ hC₁ hLip hC₂ hSecond hβ₀ hβ₁ hB hCoef
       hK0 hK hKt0 hKt hεdef hρdef hρε hsum hδ0 hδσ hθ hPos hZero j.1.1 j.1.2 j.2.1 j.2.2 hFr' hK1 hW s y hy
   · -- local_quad
     intro j Φ Φ' h
@@ -197,7 +199,7 @@ theorem family_iii (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Se
       (h.2.1 μ x (tcube5_sub_Xrev j.1.1 j.1.2 j.2.1 j.2.2 hz h1) (tcube5_sub_Xrev j.1.1 j.1.2 j.2.1 j.2.2 hz h2)).1
     have hWl : scalarDirichletWalkT hM hR hme heM hD Φ.U j.1.1 j.1.2 =
         scalarDirichletWalkT hM hR hme heM hD Φ'.U j.1.1 j.1.2 :=
-      scalar_dirichlet_walk_transpose_local_on_cubes hM hR hme heM hD Φ.U Φ'.U hM₃ hm he hR₀ (wideDom_univ S)
+      scalar_dirichlet_walk_transpose_local_on_cubes hM hR hme heM hD Φ.U Φ'.U hM₃ hm he hR₀ Fact.out
         j.1.1 j.1.2 hUV
     refine ContinuousLinearMap.ext fun s => ?_
     rw [iii_apply, iii_apply]
@@ -237,7 +239,7 @@ theorem family_iii (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Se
     have hIn : ∀ z ∈ j.1.1 :: j.1.2, (toDomainsDirichlet S hM hR hD).InD z :=
       chain_forall (fun a b h => h.2.1) j.2.1 j.2.2
     have hmem : ∀ z ∈ j.1.1 :: j.1.2,
-        (z, 0) ∈ (scalarWalkRev hD RW (wideDom_univ S) j.1.1 j.1.2 j.2.1 j.2.2).cubes :=
+        (z, 0) ∈ (scalarWalkRev hD RW Fact.out j.1.1 j.1.2 j.2.1 j.2.2).cubes :=
       fun z hz => List.mem_reverse.2 (List.mem_map_of_mem (f := fun c => (c, 0)) hz)
     have hW := LinearMap.congr_fun (walkT_cov_complex hme heM hD Φ.U u hM₃ he hn2 j.1.1 j.1.2 hIn
       (fun z hz => ⟨hCone _ Φ hΦ z (hmem z hz), hCone _ (Φ.gauge u) hΦu z (hmem z hz)⟩)) (LapM Φ.U s.2.1)
@@ -258,6 +260,6 @@ theorem family_iii (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Se
     ext <;> simp [divKind, Ad, SFCov.AdL0, AdF0]
   · -- majorant
     intro q r s hs
-    exact transposed_majorant hD (wideDom_univ S) hN' hBw0 hCw hMpos hcond q r s hs
+    exact transposed_majorant hD Fact.out hN' hBo0 hCw hMpos hcond q r s hs
 
 end CoreLean.WalkFamilies

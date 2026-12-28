@@ -14,7 +14,7 @@ in addition the coarse bonds `c'`.  This file records this, so that upstream's f
 lattice (`RetainedUnit.unitForm`, `eq:unit-form`) and `σ.Qt` are the same at two settings with
 the same coarse bonds and reference configuration, of any radii; and it names the setting of the
 step at a field (`def:step-setting`, `prop:unit-linearising`(iv)), the conclusion of upstream's
-`retained_unit_linearising_step_of_regularField`.
+`retained_unit_linearising_step_of_support`.
 
 The file imports upstream's library only, so that the statements in upstream's terms which use the
 setting of a step (`Core/UnitLatticeKernel.lean`) can be worked on inside it.
@@ -35,7 +35,7 @@ setting of a step (`Core/UnitLatticeKernel.lean`) can be worked on inside it.
   the step at the same field, of any radii, the form and `Q̃` are the same.
 * `CoreLean.RetainedUnit.exists_isStepAt_of_regularField`: at every regular field with a small
   constant whose data are `G`-valued there is a setting of the step at the field, of every radius
-  `r₀(r_M)`, `r_M > 0` (upstream's `retained_unit_linearising_step_of_regularField`).
+  `r₀(r_M)`, `r_M > 0` (upstream's `retained_unit_linearising_step_of_support`).
 
 ## References
 
@@ -119,7 +119,7 @@ its fixed field is upstream's data of `U` on the bonds of the layer `Γ_n` (`lay
 `u_c(z_c) = V^{(n)}(γ_c)` at its coarse bonds.
 
 These are the clauses of the conclusion of upstream's
-`retained_unit_linearising_step_of_regularField`, which provides such a setting at every regular
+`retained_unit_linearising_step_of_support`, which provides such a setting at every regular
 field with a small constant whose data take their values in `G`
 (`exists_isStepAt_of_regularField`).  The predicate is a property of one coordinate setting at
 one field; our `WilsonLoop.DomainSeq.IsStepSetting` is instead the setting of a whole step of the
@@ -179,7 +179,7 @@ regular with a constant `0 ≤ α₀`, `2α₀ ≤ α_ul`, whose data on the bon
 values in `G`, there is a setting of the coordinates of the step at `U` of the radius `r₀(r_M)`
 (`CoordSetting.IsStepAt`).
 
-This is upstream's `retained_unit_linearising_step_of_regularField` at the data `V = layerData U`,
+This is upstream's `retained_unit_linearising_step_of_support` at the data `V = layerData U`,
 its conclusion bundled. -/
 theorem exists_isStepAt_of_regularField [NeZero N] (G : GaugeGroup N) [CompactSpace G.carrier]
     (hG : G.LieInput) (h : ℕ) (hh : 1 ≤ h) (rM : ℝ) (hrM : 0 < rM) :
@@ -189,9 +189,10 @@ theorem exists_isStepAt_of_regularField [NeZero N] (G : GaugeGroup N) [CompactSp
         2 * α₀ ≤ αul → (∀ c, layerData S U c ∈ G.carrier) →
         ∃ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, σ.IsStepAt S U := by
   obtain ⟨αul, hαul, hle, H⟩ :=
-    retained_unit_linearising_step_of_regularField G G.isClosed_mats hG h hh rM hrM
+    retained_unit_linearising_step_of_support G G.isClosed_mats hG h hh rM hrM
   refine ⟨αul, hαul, hle, fun S hSh n Mc hstep hLMc U α₀ hU hα₀ h2α hV ↦ ?_⟩
-  obtain ⟨σ, hc, hb, hVref, hfixed, hu⟩ := H S hSh hstep hLMc U hU hα₀ h2α _ hV rfl
+  obtain ⟨σ, hc, hb, hVref, hfixed, hu⟩ := H S hSh hstep hLMc (W := Set.univ) (fun _ _ _ _ => Set.mem_univ _) U hU.1
+    (RetainedSmallField.regularField_baseBounds S U hα₀ hU) hα₀ h2α _ hV rfl
   exact ⟨σ, hc, hb, hVref, hfixed, hu⟩
 
 end RetainedUnit

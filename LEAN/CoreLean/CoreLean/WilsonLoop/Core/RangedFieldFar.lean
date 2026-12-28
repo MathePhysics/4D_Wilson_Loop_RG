@@ -55,7 +55,7 @@ local notation "fT" => tKGt F.hme O.heM O.hD G hG F.hRW F.hRXW F.γb
 set_option hygiene false in
 local notation "gT" => wcells S n mw hmw' hC
 
-variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+variable {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {U' : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC))}
   {v : Form1 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
     Form2 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
@@ -260,7 +260,7 @@ theorem rangedField_pairBounds_far {X₀ Z₀ : Finset (scaleGrid S n).Idx} {V :
     (fun c => hp _) _ (fun c => rowsProj_mem hG _ _) (h.small Z₀ subset_rfl)
     (rowsQ_support S n mw hmw' hC hj hnum.RM hnum.RMT hG O.σ.cset O.σ.bset (fun c hc => (O.σ_c c).1 hc)
       (fun b hb => (O.σ_b b).1 hb) rM g _ A)
-    hnum.Bb_nonneg (hnum.data _) hV A' (X := RetainedSmallField.fineSet S W) hin hsc hα0 hα hp'.eq hp'.sup hp'.grad).2
+    hnum.Bb_nonneg (hnum.data X₀ Z₀ h.adm) hV A' (X := RetainedSmallField.fineSet S W) hin hsc hα0 hα hp'.eq hp'.sup hp'.grad).2
     ((d₀ : ℝ) / (S.L : ℝ) ^ n) (by positivity) fun x hx c hc => key x hx c.val hc
   refine PairFieldBounds.toFieldBounds hj.le (mul_nonneg (mul_nonneg hη₀ (Real.exp_pos _).le) (pow_nonneg
       (mul_nonneg (by positivity) (Real.exp_pos _).le) _)) ⟨hF.form, hF.grad, hF.holder⟩

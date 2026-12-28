@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.LAIII32
+public import CoreLean.SecondEntry19
 public import CoreLean.LAIII27
 public import CoreLean.LAIII25
 
@@ -42,7 +43,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 
 /-- **The constituent part of the potential at a quadruple** (see the module documentation). -/
 theorem VconsQ_le {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -100,30 +101,30 @@ theorem VconsQ_le {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
       ¬ RetainedSmallField.TreatedByBox S OD (.triple j X z) → ∀ (i : RetainedSmallField.GIdx S n)
       (H₀ : Form1 N (SequenceAverages.N0 (TT))), (∀ μ x, H₀ μ x ∈ G.lieC) →
       RetainedSmallField.FieldBounds (TT) X j Ub β
-        (η₁ * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ^ (n - topX S n X - 1)) H₀ →
+        (η₁ * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ^ (n - topX S n X - 1)) H₀ →
       ‖Kf (Sum.inl (RetainedSmallField.OldTerm.triple j X z, i)) H₀‖ ≤
-        Fd * η₁ * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ^ (n - topX S n X - 1) *
+        Fd * η₁ * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ^ (n - topX S n X - 1) *
           Real.exp (-(κ * RetainedSmallField.linearSize S j X)))
     (hKBa : ∀ j z, RetainedSmallField.OldTerm.pair j z ∈ T →
       ¬ RetainedSmallField.TreatedByBox S OD (.pair j z) → ∀ (i : RetainedSmallField.GIdx S n)
       (H₀ : Form1 N (SequenceAverages.N0 (TT))), (∀ y ∈ DirectAction.cubeX S.L j z,
         sp (TT).L (TT).k j * ‖fun μ => H₀ μ y‖ ≤ ((TT).L : ℝ) ^ 2 *
-          (η₁ * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ^ (n - j - (OD.Nt + 3))) ∧
+          (η₁ * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ^ (n - j - (OD.Nt + 3))) ∧
         sp (TT).L (TT).k j ^ 2 * ‖fun ι : Fin 4 × Fin 4 => Dfw (PairConcrete.aC (TT)) Ub ι.1 (H₀ ι.2) y‖ ≤
           ((TT).L : ℝ) ^ 2 *
-            (η₁ * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ^ (n - j - (OD.Nt + 3)))) →
+            (η₁ * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ^ (n - j - (OD.Nt + 3)))) →
       ‖Kf (Sum.inl (RetainedSmallField.OldTerm.pair j z, i)) H₀‖ ≤
-        Fa * η₁ * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ^ (n - j - (OD.Nt + 3)))
+        Fa * η₁ * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ^ (n - j - (OD.Nt + 3)))
     (hKBc : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ S m) // RetainedSmallField.IsGood S m k}),
       Sum.inr ⟨m, k⟩ ∈ RetainedSmallField.consK3 S n → ∀ H₀ : Form1 N (SequenceAverages.N0 (TT)),
       (∀ μ x, H₀ μ x ∈ G.lieC) →
       RetainedSmallField.FieldBounds (TT) (RetainedSmallField.cube4 S m k.1) m Ub β
-        (η₁ * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ^ ((n - m) - 3)) H₀ →
-      ‖Kf (Sum.inr ⟨m, k⟩) H₀‖ ≤ Fc * η₁ * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ^ ((n - m) - 3))
+        (η₁ * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ^ ((n - m) - 3)) H₀ →
+      ‖Kf (Sum.inr ⟨m, k⟩) H₀‖ ≤ Fc * η₁ * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ^ ((n - m) - 3))
     -- the numbers of the sums
     (hκ : 0 < κ) (hκp : 15 * κ + 1 ≤ κp - 1) (hκ20 : 2 + 2 ^ 8 ≤ κ / 20)
     (hκd : 2 ^ 9 * (6 * Real.log 2 + 1) ≤ κ / 10) (hκκ : 5 ^ 4 * (κ + 1 + Real.log 2) ≤ κp - 1)
-    (hLω : (S.L : ℝ) ^ 4 * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ≤ 1 / 2)
+    (hLω : (S.L : ℝ) ^ 4 * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ≤ 1 / 2)
     (Y : Finset (Tor (ellT (TT).L (TT).mT))) (hYL : Y ⊆ (lat_piSide_finite (S := TT) hmn).toFinset)
     (hYne : Y.Nonempty) (hYd : RetainedSmallField.IsLocDomain S n (centreYc S n mw hmw' hC Y)) :
     ‖VconsQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g (Quad.move U v)

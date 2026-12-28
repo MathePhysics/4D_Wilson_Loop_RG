@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.SS6c
+public import CoreLean.RetainedUnitPairSum
 public import CoreLean.LACritDefs
 
 @[expose] public section

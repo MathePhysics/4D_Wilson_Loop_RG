@@ -1,9 +1,15 @@
 module
 
+public import CoreLean.DPA1
+public import CoreLean.LACritQuad
+public import CoreLean.GridDG34
+public import CoreLean.GridDG3
 public import CoreLean.LARepMove
-public import CoreLean.LARestrForms
-public import CoreLean.LAKCube20
-public import CoreLean.LAPairDefEq3
+public import CoreLean.LAPairDef
+public import CoreLean.SecondEntry25
+public import CoreLean.PairTerms3
+public import CoreLean.LAA2Final
+public import CoreLean.LAIIF21
 public import CoreLean.LAIIF27
 public import CoreLean.LARepQuadPush
 
@@ -109,7 +115,7 @@ open RetainedSmallField
 
 variable {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {n mw : ℕ} {hmw' : mw ≤ (oldSeq S n).mM}
   {hC : RetainedBaseCells (oldSeq S n) mw} {hM : 12 ≤ (WalkFamilies.walkSeq S n mw hmw' hC).L ^ (WalkFamilies.walkSeq S n mw hmw' hC).mM} {hR : 12 * (WalkFamilies.walkSeq S n mw hmw' hC).L ≤ (WalkFamilies.walkSeq S n mw hmw' hC).R}
-  {hD : GridDirichlet (WalkFamilies.walkSeq S n mw hmw' hC) hM hR (Set.univ : Set (Tor (ellT (WalkFamilies.walkSeq S n mw hmw' hC).L (WalkFamilies.walkSeq S n mw hmw' hC).mT)))} {RW : ℕ}
+  {ΩD : Set (Tor (ellT (WalkFamilies.walkSeq S n mw hmw' hC).L (WalkFamilies.walkSeq S n mw hmw' hC).mT))} {hD : GridDirichlet (WalkFamilies.walkSeq S n mw hmw' hC) hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
   {𝔔 : DomFamily (S := (WalkFamilies.walkSeq S n mw hmw' hC)) (hM := hM) (hR := hR) (N := N)} {Yc : Set (Tor (ellT S.L S.mT))}
   {U : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC))}
 
@@ -159,8 +165,7 @@ theorem adm_rep_move (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM)
     (hC : RetainedBaseCells (oldSeq S n) mw)
     {hM : 12 ≤ (WalkFamilies.walkSeq S n mw hmw' hC).L ^ (WalkFamilies.walkSeq S n mw hmw' hC).mM}
     {hR : 12 * (WalkFamilies.walkSeq S n mw hmw' hC).L ≤ (WalkFamilies.walkSeq S n mw hmw' hC).R}
-    {hD : GridDirichlet (WalkFamilies.walkSeq S n mw hmw' hC) hM hR
-      (Set.univ : Set (Tor (ellT (WalkFamilies.walkSeq S n mw hmw' hC).L (WalkFamilies.walkSeq S n mw hmw' hC).mT)))}
+    {ΩD : Set (Tor (ellT (WalkFamilies.walkSeq S n mw hmw' hC).L (WalkFamilies.walkSeq S n mw hmw' hC).mT))} {hD : GridDirichlet (WalkFamilies.walkSeq S n mw hmw' hC) hM hR ΩD} [Fact (S.IsWide ΩD)]
     {RW : ℕ} {𝔔 : DomFamily (S := WalkFamilies.walkSeq S n mw hmw' hC) (hM := hM) (hR := hR) (N := N)}
     {Z : Set (Tor (ellT S.L S.mT))} {q : RetainedSmallField.PairOn (N := N) S Z}
     {U : SupportedConfig S (RetainedSmallField.fineSet S Z) N} {A' : RetainedSmallField.XBonds S Z → Matrix (Fin N) (Fin N) ℂ}

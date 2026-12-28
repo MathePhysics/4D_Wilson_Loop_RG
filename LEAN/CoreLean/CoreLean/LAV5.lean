@@ -65,7 +65,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 /-- **The cube function of a lift vanishes when the rows of the data vanish on its region** (see the module
 documentation). -/
 theorem cubeFQ_eq_zero_of_rows {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}
@@ -162,7 +162,7 @@ theorem cubeFQ_eq_zero_of_rows {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L 
 /-- **A cube term with its centre and its parameter cubes in a union `Y` which does not meet `𝒪` vanishes** (see the
 module documentation). -/
 theorem cubeTQ_eq_zero_far {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}

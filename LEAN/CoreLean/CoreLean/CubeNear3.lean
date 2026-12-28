@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.BoxTerms9
+public import CoreLean.BoxTermsAct3
+public import CoreLean.CubeTerms5
 public import CoreLean.CubeNear2
 
 @[expose] public section
@@ -103,7 +106,7 @@ theorem cube_near_diff (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
       {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
       (∀ z ∈ X, ∀ w ∉ Z, gridSide S (S.L ^ S.mM) m / 2 ≤ dist z w) →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
       CM * Real.exp (-(1 / 2) * (P₀.δ / 2) * (S.L : ℝ) ^ S.mM) ≤ min α₀ α₁ →
       1 ≤ P₀.δ / 4 * (S.L : ℝ) ^ S.mM →
     ∀ (h Ap A₁ δA : Form1 N (SequenceAverages.N0 S)), (∀ μ x, x ∈ bondsOf (fineSet S Z) μ → Ap μ x = A₁ μ x) →

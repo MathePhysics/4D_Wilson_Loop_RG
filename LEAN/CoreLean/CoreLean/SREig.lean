@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.SRSum
+public import CoreLean.SRWeight
 public import CoreLean.SRForm
 
 @[expose] public section
@@ -27,7 +29,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-  {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+  {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
   {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)}
 
 local notation "E" => (LBond S → Mat)

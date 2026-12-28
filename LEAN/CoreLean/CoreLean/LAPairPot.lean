@@ -1,8 +1,12 @@
 module
 
-public import CoreLean.LACubeGaugeMono
-public import CoreLean.LABgPot
-public import CoreLean.LAPairGaugeZ
+public import CoreLean.BondForm
+public import CoreLean.RemVgIII
+public import CoreLean.LAPairDef
+public import CoreLean.LocalisedActionStatement
+public import CoreLean.LAStepObjs
+public import CoreLean.LAStepSum
+public import CoreLean.LAConsKfGauge
 
 @[expose] public section
 
@@ -151,21 +155,23 @@ set_option hygiene false in
 local notation "fT" => tKGt F.hme O.heM O.hD G hG F.hRW F.hRXW F.γb
 
 /-- **The objects of a step with other charts and gauges of the cubes.** -/
-def StepObjs.withCube (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
+def StepObjs.withCube {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
     (cc : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ S m) // IsGood S m k}),
       CubeChart Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1)
     (gg : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ S m) // IsGood S m k}),
       CubeGauge Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 αb αb (baseSite S m k.1))
     (cube : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ S m) // IsGood S m k}),
       BgCube Q U αb C₁₇' m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (cc m k) (gg m k)) :
-    StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇' :=
+    StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇' :=
   { O with cc := cc, gg := gg, cube := cube }
 
-/-- **The data of a pair `r` on the set `Y`** (see the module documentation), for the sets `Z` with the property `PZ`; the
+/-- **The data of a pair `r` on the set `Y`** (see the module documentation), for the sets `Z` with the property `PZ` and the pairs
+which have, with their real parts, the property `PA`; the
 chart is on the set of the cells `C`, which is `Y`. -/
 structure PairData (hG : G.LieInput) (S : SeqDom) (n : ℕ) (Q : PairSetting hG S) (hj : n < S.k) (hmc : Q.mc ≤ S.mM)
     (hRS : 27 ≤ S.R) (mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
-    (PZ : Set (Tor (ellT S.L S.mT)) → Prop) (C : Finset (Tor (ellT (TT).L (TT).mT)))
+    (PZ : Set (Tor (ellT S.L S.mT)) → Prop)
+    (PA : ∀ Z : Set (Tor (ellT S.L S.mT)), PairOn (N := N) S Z → SupportedConfig S (fineSet S Z) N → Prop) (C : Finset (Tor (ellT (TT).L (TT).mT)))
     (Y : Set (Tor (ellT S.L S.mT))) (r : PairOn (N := N) S Y) (α₀ α₁ : ℝ) where
   Z : Set (Tor (ellT S.L S.mT))
   hZ : PZ Z
@@ -175,9 +181,28 @@ structure PairData (hG : G.LieInput) (S : SeqDom) (n : ℕ) (Q : PairSetting hG 
   hq : restrictPairTo S Z Y (gaugePair S u q) = r
   c : SpaceChoice hG S n Q hj hmc hRS (centreYc S n mw hmw' hC C) q α₀ α₁
   lie : LieCQuad G (formValue S Z c.A'X, c.K, c.ψ, (repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).p)
+  arg : PA Z q c.Ux
+
+/-- **The choice of the data of a pair**: data with the trivial gauge transformation, if there are such data. -/
+def PairData.pick {hmc : Q.mc ≤ S.mM} {hRS : 27 ≤ S.R} {PZ : Set (Tor (ellT S.L S.mT)) → Prop}
+    {PA : ∀ Z : Set (Tor (ellT S.L S.mT)), PairOn (N := N) S Z → SupportedConfig S (fineSet S Z) N → Prop} {C : Finset (Tor (ellT (TT).L (TT).mT))}
+    {Y : Set (Tor (ellT S.L S.mT))} {r : PairOn (N := N) S Y} {α₀ α₁ : ℝ}
+    (h : Nonempty (PairData hG S n Q hj hmc hRS mw hmw' hC PZ PA C Y r α₀ α₁)) :
+    PairData hG S n Q hj hmc hRS mw hmw' hC PZ PA C Y r α₀ α₁ :=
+  if h1 : ∃ D : PairData hG S n Q hj hmc hRS mw hmw' hC PZ PA C Y r α₀ α₁, ∀ x, D.u x = 1 then h1.choose else h.some
+
+theorem PairData.pick_u {hmc : Q.mc ≤ S.mM} {hRS : 27 ≤ S.R} {PZ : Set (Tor (ellT S.L S.mT)) → Prop}
+    {PA : ∀ Z : Set (Tor (ellT S.L S.mT)), PairOn (N := N) S Z → SupportedConfig S (fineSet S Z) N → Prop} {C : Finset (Tor (ellT (TT).L (TT).mT))}
+    {Y : Set (Tor (ellT S.L S.mT))} {r : PairOn (N := N) S Y} {α₀ α₁ : ℝ}
+    (h : Nonempty (PairData hG S n Q hj hmc hRS mw hmw' hC PZ PA C Y r α₀ α₁))
+    (D : PairData hG S n Q hj hmc hRS mw hmw' hC PZ PA C Y r α₀ α₁) (hD : ∀ x, D.u x = 1) : ∀ x, (PairData.pick h).u x = 1 := by
+  have h1 : ∃ D : PairData hG S n Q hj hmc hRS mw hmw' hC PZ PA C Y r α₀ α₁, ∀ x, D.u x = 1 := ⟨D, hD⟩
+  have e : PairData.pick h = h1.choose := dite_eq_left h1
+  rw [e]
+  exact h1.choose_spec
 
 /-- `𝐕(Y; q, A)` for the objects `O` and gauges `gp` of the cubes. -/
-def StepObjs.PV (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) {αg₀ αg₁ : ℝ}
+def StepObjs.PV {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) {αg₀ αg₁ : ℝ}
     (gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ S m) // IsGood S m k}),
       CubeGauge Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 αg₀ αg₁ (baseSite S m k.1))
     (hmc : Q.mc ≤ S.mM) (hRS : 27 ≤ S.R) (OD : OldTermData S n) (hmn : S.mM + n ≤ (TT).mT + (TT).k) (g : ℝ)
@@ -187,13 +212,13 @@ def StepObjs.PV (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a�
     (consK12 OD (oldTerms_finite (S := S) (Nat.le_of_lt hj) OD).toFinset) C q α₀ α₁ A
 
 /-- `𝐕_g(Y; Φ, A)` at a quadruple `Φ`. -/
-def StepObjs.PVg (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
+def StepObjs.PVg {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
     (hmn : S.mM + n ≤ (TT).mT + (TT).k) (g : ℝ) (C : Finset (Tor (ellT (TT).L (TT).mT))) (Φ : Quad (TT) N)
     (A : Form1 N (nn (hS S) S.mT S.k n)) : ℂ :=
   VgQ S n mw hmw' hC O.hD wH fH w0 f0 wT fT a₃ a₅ hG hmn O.σ.cset O.σ.bset rM g (yUnion S n) Φ C A
 
 /-- The form of `𝐕_g(Y; Φ, A)`. -/
-def StepObjs.PVgF (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
+def StepObjs.PVgF {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
     (hmn : S.mM + n ≤ (TT).mT + (TT).k) (g : ℝ) (C : Finset (Tor (ellT (TT).L (TT).mT))) (Φ : Quad (TT) N)
     (A : Form1 N (nn (hS S) S.mT S.k n)) (μ ν : Fin 4) :
     (Site (nn (hS S) S.mT S.k n) → Mat) →L[ℂ] (Site (nn (hS S) S.mT S.k n) → Mat) →L[ℂ] ℂ :=
@@ -215,8 +240,12 @@ local notation "TT" => WalkFamilies.walkSeq 𝒢.S n mw hmw' hC
 variable {rM γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ : ℝ} {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM}
   {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw} {hj : n < 𝒢.S.k}
 
+/-- The restrictions of the pair `q` with the real part `U` to the domains in `Y` are arguments of the classes of the old terms. -/
+def StepCouplings.args {ρ : RefNumbers} {α₀ α₁ E₀ : ℝ} (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (Y : Set 𝒢.Tr) (Z : Set 𝒢.Tr)
+    (q : PairOn (N := N) 𝒢.S Z) (U : SupportedConfig 𝒢.S (fineSet 𝒢.S Z) N) : Prop := PairArgs 𝒢.OD 𝒞.T Y q U
+
 /-- **The potential at a representative `c` of the pair `q` on `Z`**: `𝐕`, the form of `𝐕_g`, and `𝐕'' = 𝐕 − 𝐕_g`. -/
-def pairPotAt (O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) {αg₀ αg₁ : ℝ}
+def pairPotAt {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) {αg₀ αg₁ : ℝ}
     (gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
       CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 αg₀ αg₁ (baseSite 𝒢.S m k.1))
     (hmc : 𝒢.Q.mc ≤ 𝒢.S.mM) (hRS : 27 ≤ 𝒢.S.R) (hmn : 𝒢.S.mM + n ≤ (TT).mT + (TT).k) (g : ℝ)
@@ -228,15 +257,17 @@ def pairPotAt (O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B κp c₁₂ 
   V'' A := O.PV gp hmc hRS 𝒢.OD hmn g E β C q α₀ α₁ A - O.PVg hmn g C (repQuad 𝒢.S n mw hmw' hC q c.Ux c.K c.ψ c.p) A
 
 /-- **The potential of `Y` at the pair `r` on `Y`** (see the module documentation), and `0` if `r` has no data. -/
-def pairPot (O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) {αg₀ αg₁ : ℝ}
+def pairPot {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) {αg₀ αg₁ : ℝ}
     (gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
       CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 αg₀ αg₁ (baseSite 𝒢.S m k.1))
     (hmc : 𝒢.Q.mc ≤ 𝒢.S.mM) (hRS : 27 ≤ 𝒢.S.R) (hmn : 𝒢.S.mM + n ≤ (TT).mT + (TT).k) (g : ℝ)
-    (E : ℕ → TermFamily (N := N) 𝒢.S) (β : ℕ → ℝ) (α₀ α₁ : ℝ) (Y : Set 𝒢.Tr) (r : PairOn (N := N) 𝒢.S Y) :
-    Potential 𝒢 :=
-  if h : Nonempty (PairData hG 𝒢.S n 𝒢.Q hj hmc hRS mw hmw' hC (fun Z => 𝒢.ZCond Z ∧ 𝒢.YIn Y Z) (cellsOf 𝒢.S n hmn Y) Y r
+    (E : ℕ → TermFamily (N := N) 𝒢.S) (β : ℕ → ℝ) (α₀ α₁ : ℝ)
+    (PA : ∀ Z : Set 𝒢.Tr, PairOn (N := N) 𝒢.S Z → SupportedConfig 𝒢.S (fineSet 𝒢.S Z) N → Prop) (Y : Set 𝒢.Tr)
+    (r : PairOn (N := N) 𝒢.S Y) : Potential 𝒢 :=
+  if h : Nonempty (PairData hG 𝒢.S n 𝒢.Q hj hmc hRS mw hmw' hC (fun Z => 𝒢.ZCond Z ∧ 𝒢.YIn Y Z) PA (cellsOf 𝒢.S n hmn Y) Y r
       α₀ α₁) then
-    (pairPotAt O gp hmc hRS hmn g E β (cellsOf 𝒢.S n hmn Y) h.some.q h.some.c).rotate (fun x => (h.some.u x)⁻¹)
+    (pairPotAt O gp hmc hRS hmn g E β (cellsOf 𝒢.S n hmn Y) (PairData.pick h).q (PairData.pick h).c).rotate
+      (fun x => ((PairData.pick h).u x)⁻¹)
   else ⟨0, 0, 0⟩
 
 end Pot

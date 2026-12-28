@@ -60,10 +60,10 @@ variable {C : CubeSystem} {n : ℕ} {hn : n ≤ C.k} {A : Type*}
 
 variable {σ : C.HistorySeed n hn A}
 
-/-- The body of a connected component is connected (Core, `lem:operation-seeds`, the proof of
-(i)). -/
-theorem isConn_body (h : IsConn σ.cubes) (w : ℕ) : IsConn (σ.body w) :=
-  IsConn.refine (C.pi_side_dvd_r hn) (h.enlargeIter _)
+/-- The body of a touch-connected component is connected (Core, `lem:operation-seeds`, the proof of
+(i)): it is an enlargement by at least one layer (`Cubes.IsTouchConn.isConn_enlargeIter`). -/
+theorem isConn_body (h : IsTouchConn σ.cubes) (w : ℕ) : IsConn (σ.body w) :=
+  IsConn.refine (C.pi_side_dvd_r hn) (h.isConn_enlargeIter (by omega))
 
 /-- **The number of cubes of a body** (Core, `lem:operation-seeds`, the proof of (i);
 `lem:component-geometry`(i)): for a component in a cube of `100` cubes of `𝗋_n` per side it is at
@@ -114,10 +114,10 @@ def toHistorySeed : I.Seed m P ↪ C.HistorySeed n hn A := Function.Embedding.su
 
 variable (σ : I.Seed m P)
 
-theorem isConn_cubes : IsConn (toHistorySeed I m P σ).cubes := by
+theorem isTouchConn_cubes : IsTouchConn (toHistorySeed I m P σ).cubes := by
   obtain ⟨t, h, -⟩ := σ.2
   exact CubeSystem.HistorySeed.cover_component (σ := σ.1) ▸
-    (Label.mem_markedOldComponents.1 h).1.isConn_cover
+    (Label.mem_markedOldComponents.1 h).1.isTouchConn_cover
 
 theorem isSmall_cubes : IsSmall 100 (toHistorySeed I m P σ).cubes := by
   obtain ⟨t, h, -⟩ := σ.2
@@ -148,7 +148,7 @@ variable (m P t₀) in
 noncomputable def seedFamilies (hL : I.LabelsLocal P.width) (hG : I.Glues P.width) :
     SeedFamilies (C.pi n hn).num (I.Seed m P) where
   body σ := (toHistorySeed I m P σ).body P.width
-  isConn_body σ := CubeSystem.HistorySeed.isConn_body σ.isConn_cubes _
+  isConn_body σ := CubeSystem.HistorySeed.isConn_body σ.isTouchConn_cubes _
   admissible := (Set.toFinite {F | I.IsSeedFamily P (CubeSystem.HistorySeed.oldSeeds m P) t₀
     (F.map (toHistorySeed I m P))}).toFinset
   empty_mem := by simpa using I.isSeedFamily_empty P _ t₀

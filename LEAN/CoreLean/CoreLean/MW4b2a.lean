@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.LB3
+public import CoreLean.LB1
 
 @[expose] public section
 
@@ -22,17 +22,6 @@ namespace WalkFamilies
 
 open Lattices SeqDom SequenceAverages SequenceIndex WalkBridge WalkLocal PartitionUnity SequenceOperators
   CompressedInverse ConcretePairing
-
-/-- **A two-sided inverse of `t + z` commutes with `p`** if `t = pt = tp` and `zp = pz = 0`. -/
-lemma ring_inv_comm {R : Type*} [Ring R] {p t z i : R} (hzp : z * p = 0) (hpz : p * z = 0)
-    (hpt : p * t = t) (htp : t * p = t) (h1 : (t + z) * i = 1) (h2 : i * (t + z) = 1) : i * p = p * i := by
-  have hap : (t + z) * p = t := by rw [add_mul, htp, hzp, add_zero]
-  have hpa : p * (t + z) = t := by rw [mul_add, hpt, hpz, add_zero]
-  calc i * p = i * p * ((t + z) * i) := by rw [h1, mul_one]
-    _ = i * (p * (t + z)) * i := by simp only [mul_assoc]
-    _ = i * ((t + z) * p) * i := by rw [hpa, hap]
-    _ = (i * (t + z)) * (p * i) := by simp only [mul_assoc]
-    _ = p * i := by rw [h2, one_mul]
 
 variable {N : ℕ} [NeZero N] {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {G : GaugeGroup N}
 
@@ -57,81 +46,61 @@ lemma fqs_kill (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop) (lg : (Matrix (Fi
     (pairForm1_nondegenerate (a0_pos S)).1 _ hpair
   exact cinv_of_P_zero _ _ hzero
 
-/-- **`QF` has values in `𝔤^c`**, for `F = cinv π_F X`: `π(QFA) = QFA`. -/
-lemma pi_qf (U : Config N (SequenceAverages.N0 S)) (D : Set (Site (SequenceAverages.N0 S))) (X : Module.End ℂ F1)
+/-- **`QF` has values in `𝔤^c`**, for `F = cinv π_F X`: `π(QFA) = QFA` at the bonds with both ends in `Ω_D`. -/
+lemma pi_qf (ΩD : Set (Tor (ellT S.L S.mT))) (U : Config N (SequenceAverages.N0 S)) (D : Set (Site (SequenceAverages.N0 S))) (X : Module.End ℂ F1)
     (hQ : ∀ (x : F1) (c : LBond S), Qseq S (fun _ => True) logM U (piF1 hG D x) c ∈ G.lieC) (A : F1) :
-    piFun hG (LBond S) (Qseq S (fun _ => True) logM U (cinv (piF1 hG D) X A)) =
-      Qseq S (fun _ => True) logM U (cinv (piF1 hG D) X A) := by
+    BlockFormDirichlet.piRet hG S ΩD (Qseq S (fun _ => True) logM U (cinv (piF1 hG D) X A)) =
+      restrBonds (BlockFormDirichlet.retainedLayerBonds S ΩD) (Qseq S (fun _ => True) logM U (cinv (piF1 hG D) X A)) := by
   funext c
-  show piProj hG (Qseq S (fun _ => True) logM U (cinv (piF1 hG D) X A) c) = _
+  rw [restr_apply]
+  by_cases hc : c ∈ BlockFormDirichlet.retainedLayerBonds S ΩD
+  swap
+  · rw [BlockFormDirichlet.piRet_of_notMem hG hc, ite_eq_right hc]
+  rw [BlockFormDirichlet.piRet_of_mem hG hc, ite_eq_left hc]
   have hmem : Qseq S (fun _ => True) logM U (cinv (piF1 hG D) X A) c ∈ G.lieC := by
     rw [cinv_apply]
     exact hQ _ c
   exact RelativeAverage.piProj_self hG hmem
 
 /-- **The shifted inverse commutes with `π`.** -/
-lemma inv_comm_pi (m : ℝ) (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+lemma inv_comm_pi (m : ℝ) {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
     (U : Config N (SequenceAverages.N0 S)) (D : Set (Site (SequenceAverages.N0 S))) (X : Module.End ℂ F1)
     (hQ : ∀ (x : F1) (c : LBond S), Qseq S (fun _ => True) logM U (piF1 hG D x) c ∈ G.lieC)
     (Inv : (LBond S → Mat) →L[ℂ] (LBond S → Mat))
-    (h1 : (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM U ∘ₗ cinv (piF1 hG D) X ∘ₗ
-      QseqStar S (fun _ => True) logM U) + zsum hG m hD).comp Inv = ContinuousLinearMap.id ℂ _)
-    (h2 : Inv.comp (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM U ∘ₗ cinv (piF1 hG D) X ∘ₗ
-      QseqStar S (fun _ => True) logM U) + zsum hG m hD) = ContinuousLinearMap.id ℂ _) :
-    (Inv : (LBond S → Mat) →ₗ[ℂ] (LBond S → Mat)) * piFun hG (LBond S) =
-      piFun hG (LBond S) * (Inv : (LBond S → Mat) →ₗ[ℂ] (LBond S → Mat)) := by
-  set p := piFun hG (LBond S)
-  set t := Qseq S (fun _ => True) logM U ∘ₗ cinv (piF1 hG D) X ∘ₗ QseqStar S (fun _ => True) logM U
-  set z : Module.End ℂ (LBond S → Mat) := (zsum hG m hD : (LBond S → Mat) →ₗ[ℂ] (LBond S → Mat))
-  set i : Module.End ℂ (LBond S → Mat) := (Inv : (LBond S → Mat) →ₗ[ℂ] (LBond S → Mat))
-  have hmem : ∀ v c, t v c ∈ G.lieC := fun v c => by
-    show Qseq S (fun _ => True) logM U (cinv (piF1 hG D) X _) c ∈ G.lieC
-    rw [cinv_apply]
-    exact hQ _ c
-  have hpt : p * t = t := LinearMap.ext fun f => funext fun c =>
-    RelativeAverage.piProj_self hG (hmem f c)
-  have htp : t * p = t := LinearMap.ext fun f => by
-    have hk := qfq_kill hG (fun _ => True) logM U D X hQ (f - p f) (fun c => by
-      show piProj hG (f c - piProj hG (f c)) = 0
-      rw [proj_sub' hG, piProj_idem, sub_self])
-    rw [map_sub, map_sub, map_sub, sub_eq_zero] at hk
-    exact hk.symm
-  have hzp : z * p = 0 := LinearMap.ext fun f =>
-    zsum_of_lieC hG m hD (fun c => proj_mem hG (f c))
-  have hpz : p * z = 0 := LinearMap.ext fun f => funext fun c => by
-    show piProj hG (zsum hG m hD f c) = 0
-    rw [zsum_apply hG m hD f (Set.mem_univ _), proj_smul hG, proj_sub' hG, piProj_idem, sub_self, smul_zero]
-  have h1' : (t + z) * i = 1 := LinearMap.ext fun f => by
-    have := congrArg (fun T => T f) h1
-    simpa [t, z, i] using this
-  have h2' : i * (t + z) = 1 := LinearMap.ext fun f => by
-    have := congrArg (fun T => T f) h2
-    simpa [t, z, i] using this
-  exact ring_inv_comm hzp hpz hpt htp h1' h2'
+    (hInv : IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM U ∘ₗ cinv (piF1 hG D) X ∘ₗ
+      QseqStar S (fun _ => True) logM U) + zsum hG m hD) Inv) :
+    (Inv : (LBond S → Mat) →ₗ[ℂ] (LBond S → Mat)) * BlockFormDirichlet.piRet hG S ΩD =
+      BlockFormDirichlet.piRet hG S ΩD * (Inv : (LBond S → Mat) →ₗ[ℂ] (LBond S → Mat)) :=
+  (cinv_eq_shifted_and_comm hG m hD U D X hQ Inv hInv).2
 
 /-- **`F Q^* Inv = F Q^* Inv π`**, for `Inv` a two-sided inverse of `QFQ^* + Σ𝒵`, `F = cinv π_F X`. -/
-lemma fqs_inv_pi (m : ℝ) (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+lemma fqs_inv_pi (m : ℝ) {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
     (U : Config N (SequenceAverages.N0 S)) (D : Set (Site (SequenceAverages.N0 S))) (X : Module.End ℂ F1)
     (hQ : ∀ (x : F1) (c : LBond S), Qseq S (fun _ => True) logM U (piF1 hG D x) c ∈ G.lieC)
     (Inv : (LBond S → Mat) →L[ℂ] (LBond S → Mat))
-    (h1 : (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM U ∘ₗ cinv (piF1 hG D) X ∘ₗ
-      QseqStar S (fun _ => True) logM U) + zsum hG m hD).comp Inv = ContinuousLinearMap.id ℂ _)
-    (h2 : Inv.comp (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM U ∘ₗ cinv (piF1 hG D) X ∘ₗ
-      QseqStar S (fun _ => True) logM U) + zsum hG m hD) = ContinuousLinearMap.id ℂ _) (ν : LBond S → Mat) :
+    (hInv : IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM U ∘ₗ cinv (piF1 hG D) X ∘ₗ
+      QseqStar S (fun _ => True) logM U) + zsum hG m hD) Inv) (ν : LBond S → Mat) :
     cinv (piF1 hG D) X (QseqStar S (fun _ => True) logM U (Inv ν)) =
-      cinv (piF1 hG D) X (QseqStar S (fun _ => True) logM U (Inv (piFun hG (LBond S) ν))) := by
-  have hcomm := inv_comm_pi hG m hD U D X hQ Inv h1 h2
-  set w := ν - piFun hG (LBond S) ν with hw
-  have hpw : piFun hG (LBond S) w = 0 := funext fun c => by
-    show piProj hG (ν c - piProj hG (ν c)) = 0
-    rw [proj_sub' hG, piProj_idem, sub_self]
+      cinv (piF1 hG D) X (QseqStar S (fun _ => True) logM U (Inv (BlockFormDirichlet.piRet hG S ΩD ν))) := by
+  have hcomm := inv_comm_pi hG m hD U D X hQ Inv hInv
+  set w := ν - BlockFormDirichlet.piRet hG S ΩD ν with hw
+  have hpw : BlockFormDirichlet.piRet hG S ΩD w = 0 := by
+    rw [hw, map_sub, BlockFormDirichlet.piRet_idem, sub_self]
   have hIw : ∀ c, piProj hG (Inv w c) = 0 := fun c => by
     have e := congrArg (fun T : Module.End ℂ (LBond S → Mat) => T w) hcomm
-    have e' : Inv (piFun hG (LBond S) w) = piFun hG (LBond S) (Inv w) := e
+    have e' : Inv (BlockFormDirichlet.piRet hG S ΩD w) = BlockFormDirichlet.piRet hG S ΩD (Inv w) := e
     rw [hpw, map_zero] at e'
-    exact (congrFun e'.symm c)
+    by_cases hc : c ∈ BlockFormDirichlet.retainedLayerBonds S ΩD
+    · rw [← BlockFormDirichlet.piRet_of_mem hG hc, ← e']
+      rfl
+    · -- off the retained bonds `Inv w` vanishes
+      have h0 : Inv w c = 0 := by
+        rw [hInv.supp]
+        exact (restr_apply _ _ c).trans (ite_eq_right hc)
+      rw [h0]
+      simpa using proj_smul hG 0 (0 : Mat)
   have hk := fqs_kill hG (fun _ => True) logM U D X hQ (Inv w) hIw
-  have hsplit : ν = piFun hG (LBond S) ν + w := by rw [hw]; abel
+  have hsplit : ν = BlockFormDirichlet.piRet hG S ΩD ν + w := by rw [hw]; abel
   conv_lhs => rw [hsplit]
   rw [map_add, map_add, map_add, hk, add_zero]
 

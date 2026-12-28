@@ -1,7 +1,9 @@
 module
 
-public import CoreLean.CubeTerms2
+public import CoreLean.BoxTerms3
 public import CoreLean.BoxTermsAct1
+public import CoreLean.CubeTerms1
+public import CoreLean.CubeTerms2
 
 @[expose] public section
 
@@ -39,7 +41,7 @@ theorem cube_box_term (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
     ∀ (c : ZoneChart S Q Z j (hjn.trans (Nat.le_of_succ_le hn))) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
       (∀ z ∈ X, ∀ w ∉ Z, gridSide S (S.L ^ S.mM) m / 2 ≤ dist z w) →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
     ∀ (Θ : Site (SequenceAverages.N0 S) → Matˣ), (∀ x ∈ fineSet S (cube0 S n k), Θ x ∈ G.complexified) →
       (∀ x ∈ fineSet S (cube0 S n k), ∀ Z : Mat, ‖Ad (Θ x) Z‖ ≤ 3 * ‖Z‖) →
     ∀ (h H : Form1 N (SequenceAverages.N0 S)), (∀ μ x, h μ x ∈ G.lieC) → (∀ μ x, H μ x ∈ G.lieC) →

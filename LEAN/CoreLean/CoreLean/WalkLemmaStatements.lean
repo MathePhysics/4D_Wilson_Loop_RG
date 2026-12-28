@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WalkLocalDomains
+public import CoreLean.RetainedBondProjection
 public import CoreLean.RetainedBlockComposition
 public import CoreLean.UnitWalksStatement
 public import CoreLean.WalkScalarDirichletTranspose
@@ -744,7 +745,7 @@ def ParametrixWalksStatement : Prop :=
   ∀ (Ssq : Cube S hM hR → Set (SequenceIndex.LBond S)) (Isq : Cube S hM hR → Set I)
     (hbar : Cube S hM hR → SequenceIndex.LBond S → ℝ),
     (∀ sq, Ssq sq ⊆ Sb ∧ ∀ c ∈ Ssq sq, cm c ∈ enl sq (rs + 4)) →
-    (∀ sq c, 0 ≤ hbar sq c ∧ hbar sq c ≤ 1 ∧ (c ∉ Ssq sq → hbar sq c = 0)) →
+    (∀ sq c, 0 ≤ hbar sq c ∧ hbar sq c ≤ 1 ∧ (c ∈ Sb → c ∉ Ssq sq → hbar sq c = 0)) →
     (∀ c ∈ Sb, ∑ sq ∈ Finset.univ.filter (fun sq => (toDomainsDirichlet S hM hR hD).InD sq), hbar sq c ^ 2 = 1) →
     (∀ sq c c', |hbar sq c - hbar sq c'| ≤ Ch * S.L * S.dF (cm c) (cm c') / (S.L : ℝ) ^ S.mM) →
     (∀ sq ι, ι ∉ Isq sq → ∀ Φ, Admissible hD RW 𝔔 (ω ι).X Φ → ∀ c c' Z,
@@ -1320,7 +1321,7 @@ standing for `M_w ≥ max{2N'_𝒟C_t, 64C_h²L}`): `𝔔^γ_v` (`Qv c_cube γ �
 (i) `A ↦ RD^*_𝐔A` (fields, `1`-forms, to sources) with `(C_vx, 0, (½)⁶δ₀/4)`, and `A ↦ λ_A = G'RD^*_𝐔A` (fields to fields
 with their Laplacians) with `(C_vx, 1, (½)⁷δ₀/4)`;
 (ii) `A ↦ 𝔰_A = (i[K, λ_A], ψ_s, ½m̃)` (fields to sources in divergence form) with `(C_vxγ, -1, (½)^{13}δ₀/4)`, the
-`1`-form of `𝔰_A` being `Δ'_π(𝐔, 𝐉)A`, and the `1`-form of every term depending on `K`, `ψ`, `p` through `𝐉` only.
+`1`-form of `𝔰_A` being `Δ'_π(𝐔, 𝐉)A` for the forms `A` on the bonds of `Ω_D`, and the `1`-form of every term depending on `K`, `ψ`, `p` through `𝐉` only.
 Reading: `ψ_s`, `m̃` of `eq:vertex` are specified there through `k₀`, `k_μ`, `m̃`, which `lem:vertex` determines only
 by linearity and bounds; they enter as linear maps at each quadruple with the identity `f_{𝔰_A} = Δ'_πA`. -/
 def VertexWalksStatement (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
@@ -1356,7 +1357,7 @@ def VertexWalksStatement (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
         (ψs Φ A : Form0 N (SequenceAverages.N0 S)), (1 / 2 : ℂ) • mt Φ A)
     IsWalkFamily G (fieldKind1 β) (divKind β) 𝔔 (Cvx * γ) (-1) (δ₀ / 2 ^ 15) ω b K ∧
     (∀ Φ, good Φ → ∀ A, HasSum (fun ι => K ι Φ A) (sA Φ A)) ∧
-    (∀ Φ, good Φ → ∀ A, fSource Φ.U (sA Φ A) = deltaPiD hG D Φ A) ∧
+    (∀ Φ, good Φ → ∀ A, SequenceOperators.piF1 hG D A = A → fSource Φ.U (sA Φ A) = deltaPiD hG D Φ A) ∧
     ∀ ι (Φ Φ' : Quad S N), Φ.U = Φ'.U → Φ.J = Φ'.J → Admissible hD RW 𝔔 (ω ι).X Φ →
       Admissible hD RW 𝔔 (ω ι).X Φ' → ∀ A, fSource Φ.U (K ι Φ A) = fSource Φ.U (K ι Φ' A)
 
@@ -1374,7 +1375,7 @@ divergence form to fields, `(C_G, 1, (½)⁸δ₀/4)`) and `lem:vertex-walks`(ii
 `θ_π = 2c₁(δ'_γ)LN''θ_γB'_w`, `δ'_γ = (½)^{15}δ₀/4`; the same with `W'` in the place of `W` (`C_π = C_G + θ'_π`,
 `θ'_π = 2c₁(δ'_γ)LN''θ_γC_G`);
 (iii) at every quadruple of a set on which the inputs are expansions of `G`, `𝔰 ↦ Gf_𝔰` and `A ↦ 𝔰_A` with
-`f_{𝔰_A} = Δ'_π(𝐔, 𝐉)A`, `Δ_𝖺 - Δ'_π` is invertible (on the compressed `1`-forms) and the families of (ii) are expansions
+`f_{𝔰_A} = Δ'_π(𝐔, 𝐉)A` for the forms `A` on the bonds of `Ω_D`, `Δ_𝖺 - Δ'_π` is invertible (on the compressed `1`-forms) and the families of (ii) are expansions
 of `G_π` and `𝔰 ↦ G_πf_𝔰`, the products alone of the first of `G_π - G`. -/
 def LandauWalksStatement {G : GaugeGroup N} (hG : G.LieInput) : Prop :=
   28 ≤ S.L →
@@ -1424,7 +1425,8 @@ def LandauWalksStatement {G : GaugeGroup N} (hG : G.LieInput) : Prop :=
     let Gv := SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 D (PairConcrete.aC_ne S)
     IsWalkExpansion KW Φ (LinearMap.toContinuousLinearMap Gv) →
     IsWalkExpansion KW' Φ (LinearMap.toContinuousLinearMap (Gv ∘ₗ fSource Φ.U)) →
-    IsWalkExpansion KV Φ sA → (∀ A, fSource Φ.U (sA A) = deltaPiD hG D Φ A) →
+    IsWalkExpansion KV Φ sA →
+    (∀ A, SequenceOperators.piF1 hG D A = A → fSource Φ.U (sA A) = deltaPiD hG D Φ A) →
     IsUnit (CompressedInverse.ckern (SequenceOperators.piF1 hG D)
       (SFBounds.DeltaAD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 D (PairConcrete.aC_ne S) -
         deltaPiD hG D Φ)) ∧
@@ -1795,10 +1797,11 @@ open WalkLocal SFBounds SequenceOperators PairConcrete ConcretePairing Compresse
 
 variable [NeZero N]
 
-/-- **`H = G_πQ^*(QG_πQ^*)^{-1}`** with the Dirichlet domain (`gpiD`), compressed by `piFun` on the data. -/
+/-- **`H = G_πQ^*(QG_πQ^*)^{-1}`** with the Dirichlet domain (`gpiD`), the inverse on the data with values in `𝔤^c` on
+the layer bonds with both ends in `D` (`piRet`). -/
 def hpiD {G : GaugeGroup N} (hG : G.LieInput) (D : Set Fine) (Φ : Quad S N) :
     (SequenceIndex.LBond S → Mat) →ₗ[ℂ] Form1 N (SequenceAverages.N0 S) :=
-  Hop (piFun hG (SequenceIndex.LBond S)) (gpiD hG D Φ) (Qseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)
+  Hop (BlockFormDirichlet.piRet hG S (S.ef '' D)) (gpiD hG D Φ) (Qseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)
     (QseqStar S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)
 
 /-- The functional `ν ↦ 2Σ_c a_c⁴ tr ν(c)w(c)` on the data on the layers, `tr` the normalised trace `ntr` of the
@@ -1918,7 +1921,7 @@ def MinimiserWalksStatement {G : GaugeGroup N} (hG : G.LieInput) : Prop :=
   ∀ (D : Set Fine) (Φ : Quad S N) (ν : E) (A : F1),
     let Qa := Qseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U
     let Qsa := QseqStar S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U
-    dataFunctional ν (cinv (piFun hG (SequenceIndex.LBond S)) (Qa ∘ₗ gpiD hG D Φ ∘ₗ Qsa) (Qa (gpiD hG D Φ A))) =
+    dataFunctional ν (cinv (BlockFormDirichlet.piRet hG S (S.ef '' D)) (Qa ∘ₗ gpiD hG D Φ ∘ₗ Qsa) (Qa (gpiD hG D Φ A))) =
       2 * pairForm1 (aC S) (hpiD hG D Φ ν) A
 
 end MinimiserWalks

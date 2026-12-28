@@ -1,7 +1,10 @@
 module
 
-public import CoreLean.CubeField7
+public import CoreLean.NearDataGeom
 public import CoreLean.CovGaugeProof
+public import CoreLean.CubeField4
+public import CoreLean.CubeField6
+public import CoreLean.CubeField7
 
 @[expose] public section
 

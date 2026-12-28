@@ -1,7 +1,15 @@
 module
 
-public import CoreLean.WilsonLoop.Core.PotentialData
+public import CoreLean.LAFourthConcrete4
 public import CoreLean.LAOneCentre
+public import CoreLean.WilsonLoop.Core.PotentialData
+public import CoreLean.WilsonLoop.Core.RangedField
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsIn
+public import Mathlib.Analysis.Calculus.ContDiff.RestrictScalars
+public import Mathlib.Analysis.Convex.Continuous
+public import Mathlib.Analysis.InnerProductSpace.Trace
+public import Mathlib.RingTheory.Complex
+public import Mathlib.RingTheory.TensorProduct.IsBaseChangeHom
 
 /-!
 # The form with the parameters one
@@ -77,9 +85,9 @@ theorem centreSigma0_gcells (hj : n < S.k) (hmn : S.mM + n ≤ (TT).mT + (TT).k)
     exact ⟨hL, fun h => (Finset.mem_sdiff.1 hk).2 ((hsub k).1 h)⟩
 
 /-- **The form at the parameters one** is the difference of the critical solution at the rows of `A` and at zero, for every centre. -/
-theorem StepObjs.rangedField_one (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) {md : ℕ} (hmd : md ≤ S.mM)
-    {α₀ a₄ B_H C₆ : ℝ} (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S md hmd) n) hG U α₀ a₄ B_H C₆) (g : ℝ)
-    (hκ : 1 < κp) (hmn : S.mM + n ≤ (TT).mT + (TT).k) (hγ : 0 ≤ γ) {η : ℝ} (hη : 0 < η)
+theorem StepObjs.rangedField_one {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) {md : ℕ} (hmd : md ≤ S.mM)
+    {α₀ a₄ B_H C₆ : ℝ} (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S md hmd) n) hG U α₀ a₄ B_H C₆ ΩD) (g : ℝ)
+    (hκ : 1 < κp) (hmn : S.mM + n ≤ (TT).mT + (TT).k) (hnn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) (hγ : 0 ≤ γ) {η : ℝ} (hη : 0 < η)
     (hηc : ∀ x : ℝ, 0 ≤ x → x < η → Real.exp (112 * κp) * x ≤ c₁₂ ∧ C₁₉ * Real.exp (16 * κp) * x ≤ min a₄ a₅ ∧
       C₁₉ * Real.exp (112 * κp) * (5 * ((TT).L : ℝ) ^ (4 : ℕ) * ((TT).L : ℝ) ^ (2 * F.β) * γ *
         (C₁₉ * Real.exp (16 * κp) * x) + (C₁₉ * Real.exp (16 * κp) * x) ^ (2 : ℕ)) ≤ a₄ ∧
@@ -90,11 +98,11 @@ theorem StepObjs.rangedField_one (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c
       (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG (constraintRowL S n (Bprime O.σ ((g : ℂ) • A)))) < η) :
     rangedField O (Quad.move U (bgV hG (TT) U)) g A X (Finset.univ \ X) (fun _ => 1) =
       retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d
-          (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG (constraintRowL S n (Bprime O.σ ((g : ℂ) • A)))) -
+          (rowsProj (ι := retainedLayerBonds (oldSeq S n) ΩD) hG (constraintRowL S n (Bprime O.σ ((g : ℂ) • A)))) -
         retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d 0 := by
   obtain ⟨Inv, h0, h0'⟩ := O.bg.exp0
-  haveI : NeZero (SequenceAverages.N0 (oldSeq S n)) := inferInstanceAs (NeZero (SequenceAverages.N0 S))
-  obtain ⟨-, -, h⟩ := param_one_centre S n mw hmw' hC hmd hG O.σ U d g O.hD O.pf le_rfl hκ hmn U (bgV hG (TT) U) O.bg.conf O.bg.lie
+  have : NeZero (SequenceAverages.N0 (oldSeq S n)) := inferInstanceAs (NeZero (SequenceAverages.N0 S))
+  obtain ⟨-, -, h⟩ := param_one_centre S n mw hmw' hC hmd hG O.σ U d g O.hD O.pf le_rfl hκ hmn hnn U (bgV hG (TT) U) O.bg.conf O.bg.lie
     O.bg.skew O.bg.adm O.bg.expH O.bg.idH Inv h0 h0' O.bg.expT O.bg.idT O.bg.curr O.bg.src O.bg.crit hγ hη hηc A hA
   have hrows : rowsQ S n mw hmw' hC hG O.σ.cset O.σ.bset rM g (Quad.move U (bgV hG (TT) U)) A =
       rowsAll (S := TT) (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG
@@ -105,7 +113,7 @@ theorem StepObjs.rangedField_one (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c
       (constraintRowL S n (BprimeW O.σ.cset O.σ.bset rM W ((g : ℂ) • A))))) hV
   have h1 := h (gT X)
   rw [centreSigma0_gcells hj hmn] at h1
-  unfold rangedField centreField
+  unfold rangedField rangedFieldOf centreField
   rw [hrows]
   exact h1
 

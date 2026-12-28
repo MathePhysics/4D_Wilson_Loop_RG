@@ -35,27 +35,27 @@ variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {q : (Wal
 
 include hq in
 /-- **The local bound of `D_κG'_□` at every site.** -/
-theorem local_grad [NeZero N] (U : Config N (SequenceAverages.N0 S))
+theorem local_grad {Ωq : Set (Site (SequenceAverages.N0 S))} [NeZero N] (U : Config N (SequenceAverages.N0 S))
     (B : Fin 4 → Site (SequenceAverages.N0 S) → Mat) (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
     (hu : ∀ x, ((u x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ) {α₁ η δ : ℝ}
-    (H : ScalarHyp (cubeT hM hR hq hme heM) (truncD (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM) B) α₁
-      (Wf (cubeT hM hR hq hme heM) (cfgX (truncD (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM) B))) η
-      (cubeD (S := S) hM hR hq hme heM) δ)
-    (hGp : Gp' (cubeT hM hR hq hme heM).toDomSeq U (Wf (cubeT hM hR hq hme heM) U) (cubeD (S := S) hM hR hq hme heM) =
+    (H : ScalarHyp (cubeT hM hR hq hme heM) (truncD (cubeT hM hR hq hme heM) Ωq B) α₁
+      (Wf (cubeT hM hR hq hme heM) (cfgX (truncD (cubeT hM hR hq hme heM) Ωq B))) η
+      Ωq δ)
+    (hGp : Gp' (cubeT hM hR hq hme heM).toDomSeq U (Wf (cubeT hM hR hq hme heM) U) Ωq =
       SFCov.AdL0 (cubeT hM hR hq hme heM) u *
         Gp' (cubeT hM hR hq hme heM).toDomSeq
-          (cfgX (truncD (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM) B))
-          (Wf (cubeT hM hR hq hme heM) (cfgX (truncD (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM) B)))
-          (cubeD (S := S) hM hR hq hme heM) * SFCov.AdL0 (cubeT hM hR hq hme heM) (fun x => (u x)⁻¹))
-    (hbond : ∀ μ z, z ∈ nearD (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM) →
-      U μ z = (cfgX (truncD (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM) B)).gauge u μ z)
+          (cfgX (truncD (cubeT hM hR hq hme heM) Ωq B))
+          (Wf (cubeT hM hR hq hme heM) (cfgX (truncD (cubeT hM hR hq hme heM) Ωq B)))
+          Ωq * SFCov.AdL0 (cubeT hM hR hq hme heM) (fun x => (u x)⁻¹))
+    (hbond : ∀ μ z, z ∈ nearD (cubeT hM hR hq hme heM) Ωq →
+      U μ z = (cfgX (truncD (cubeT hM hR hq hme heM) Ωq B)).gauge u μ z)
     (κ : Fin 4) (g : Site (SequenceAverages.N0 S) → Mat) {y' : Site (SequenceAverages.N0 S)}
     (hy'B : y' ∈ detB S.toDomSeq)
     (hy'c : dist (S.ef y') (cubeC hM hR (q := q)) ≤ 2 * sM S q.1) {gs : ℝ} (hgs : 0 ≤ gs)
     (hgsupp : ∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → g x = 0) (hgb : ∀ x, ‖g x‖ ≤ gs)
     (z' : Site (SequenceAverages.N0 S)) :
     ‖Dfw 1 U κ (Gp' (cubeT hM hR hq hme heM).toDomSeq U (Wf (cubeT hM hR hq hme heM) U)
-        (cubeD (S := S) hM hR hq hme heM) g) z'‖ ≤
+        Ωq g) z'‖ ≤
       Real.sqrt N * Cg (cubeT hM hR hq hme heM) δ (Csc (cubeT hM hR hq hme heM) N)
           (4 * N * ((cubeT hM hR hq hme heM).L : ℝ) ^ 4) α₁ *
         (S.L : ℝ) ^ ((cubeT hM hR hq hme heM).toDomSeq.sc z') *
@@ -75,12 +75,12 @@ theorem local_grad [NeZero N] (U : Config N (SequenceAverages.N0 S))
   set R := K * (S.L : ℝ) ^ (T.toDomSeq.sc z') *
     Real.exp (-(7 / 8 * δ * S.dF (bc T.toDomSeq z') y')) * gs with hRd
   have hR0 : 0 ≤ R := by simp only [hRd]; positivity
-  by_cases hxN : z' ∈ nearD T (cubeD (S := S) hM hR hq hme heM)
+  by_cases hxN : z' ∈ nearD T Ωq
   · -- the value in the frame of the local sequence
-    have hval : Dfw 1 U κ (Gp' T.toDomSeq U (Wf T U) (cubeD (S := S) hM hR hq hme heM) g) z' =
-        Ad (u z') (Dfw 1 (cfgX (truncD T (cubeD (S := S) hM hR hq hme heM) B)) κ
-          (Gp' T.toDomSeq (cfgX (truncD T (cubeD (S := S) hM hR hq hme heM) B))
-            (Wf T (cfgX (truncD T (cubeD (S := S) hM hR hq hme heM) B))) (cubeD (S := S) hM hR hq hme heM) lam) z') := by
+    have hval : Dfw 1 U κ (Gp' T.toDomSeq U (Wf T U) Ωq g) z' =
+        Ad (u z') (Dfw 1 (cfgX (truncD T Ωq B)) κ
+          (Gp' T.toDomSeq (cfgX (truncD T Ωq B))
+            (Wf T (cfgX (truncD T Ωq B))) Ωq lam) z') := by
       rw [hGp]
       exact Dfw_gauge_at U _ u κ z' (hbond κ z' hxN) _
     rw [hval, SupportCont.opNorm_Ad_unitary (hu z')]
@@ -164,18 +164,18 @@ theorem local_grad [NeZero N] (U : Config N (SequenceAverages.N0 S))
     · exact le_rfl
     · exact hR0
   · -- outside the neighbourhood of the Dirichlet domain the difference vanishes
-    have hx0 : z' ∉ cubeD (S := S) hM hR hq hme heM := fun h => hxN (mem_nearD_of_mem h)
+    have hx0 : z' ∉ Ωq := fun h => hxN (mem_nearD_of_mem h)
     let zT : Site (SequenceAverages.N0 T) := z'
-    have hx1 : zT + unit (SequenceAverages.N0 T) κ ∉ cubeD (S := S) hM hR hq hme heM := fun h =>
+    have hx1 : zT + unit (SequenceAverages.N0 T) κ ∉ Ωq := fun h =>
       hxN ⟨_, h, by
         have h1 := SFBounds.dinf_add_unit' T zT κ
         first
           | exact h1
           | exact (Blocks.dinf_comm _ _).trans_le h1⟩
-    have e0 := Gp'_out T.toDomSeq U (Wf T U) (cubeD (S := S) hM hR hq hme heM) g hx0
-    have e1 := Gp'_out T.toDomSeq U (Wf T U) (cubeD (S := S) hM hR hq hme heM) g hx1
+    have e0 := Gp'_out T.toDomSeq U (Wf T U) Ωq g hx0
+    have e1 := Gp'_out T.toDomSeq U (Wf T U) Ωq g hx1
     have h0 : Dfw (n := SequenceAverages.N0 T) 1 U κ
-        (Gp' T.toDomSeq U (Wf T U) (cubeD (S := S) hM hR hq hme heM) g) z' = 0 := by
+        (Gp' T.toDomSeq U (Wf T U) Ωq g) z' = 0 := by
       simp only [Dfw, inv_one, one_smul]
       rw [e0, e1, sub_zero]
       simp [Ad]

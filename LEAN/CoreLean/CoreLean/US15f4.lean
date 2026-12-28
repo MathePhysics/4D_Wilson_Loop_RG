@@ -56,7 +56,7 @@ theorem use_seq {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM
     {hR : 12 * (T).L ≤ (T).R} {RW : ℕ} (hRW2 : 2 ≤ RW) (h28 : 28 ≤ (T).L) (hsep : 27 * ((20 + 2 * RW) * (T).L) ≤ (T).R)
     (hLT : 10 < (T).L ^ (T).mT) (hM3 : 3 ≤ (T).mM) (hRM : 64 * ((T).L : ℝ) ≤ (((T).R * (T).L ^ (T).mM : ℕ) : ℝ))
     (hn : ∀ l, 4 * SequenceAverages.hS (T) + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS (T)) (T).mT (T).k l)
-    (hD : GridDirichlet (T) hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))) (RX : ℕ) (hRXW : RX ≤ RW)
+    {ΩD : Set (Tor (ellT (T).L (T).mT))} (hD : GridDirichlet (T) hM hR ΩD) [Fact (S.IsWide ΩD)] (RX : ℕ) (hRXW : RX ≤ RW)
     {β cc₀ cE₀ cEB γ γb δ₀ θΓ aw₀ aw₁ aw₂ Cπ Clf Bw Kπ Cinv CQ KC2 cC2 cq cw₁ cv cL Cent δsf δL δ₁ : ℝ}
     (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (hγ : 0 ≤ γ) (hδ₀ : 0 < δ₀) (hδ1 : δ₀ ≤ 1) (hθΓ : 0 < θΓ) (hθδ : θΓ ≤ 2 * δ₀)
     (hCπ : 0 ≤ Cπ) (hClf : 0 ≤ Clf) (hBw : 0 ≤ Bw) (hKπ : 0 ≤ Kπ) (hCent : 0 < Cent)
@@ -82,8 +82,8 @@ theorem use_seq {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM
       (((T).toContSeq).c1 (1 / 4) (min (θΓ / 8) (δ₀ / 2 ^ 18 / 4)) * ((T).L : ℝ) ^ 2 * countN2 (T).L RW * Cinv *
         (((T).toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 18 / 2) * ((T).toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 18) * (T).L *
           countN2 (T).L RW ^ 2 * Clf ^ 2 * (Kπ * γ))) ≤ 1 / 2)
-    (hQlie : ∀ Φ : Quad (T) N, WalkConfig G (T) Set.univ aw₀ Φ.U → ∀ (x : Form1 N (SequenceAverages.N0 (T))) (c : LBond (T)),
-      Qseq (T) (fun _ => True) (fun W => LogM (W : Mat)) Φ.U (piF1 hG ((T).ef ⁻¹' (Set.univ : Set (Tor (ellT (T).L (T).mT)))) x) c
+    (hQlie : ∀ Φ : Quad (T) N, WalkConfig G (T) ΩD aw₀ Φ.U → ∀ (x : Form1 N (SequenceAverages.N0 (T))) (c : LBond (T)),
+      Qseq (T) (fun _ => True) (fun W => LogM (W : Mat)) Φ.U (piF1 hG ((T).ef ⁻¹' ΩD) x) c
         ∈ G.lieC)
     -- `lem:local-units`(ii): `Qh²` and `Q^*h̄²`
     {bQ bQs : DCube hD → ℝ}
@@ -93,22 +93,22 @@ theorem use_seq {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM
       (walkZ hD RW) bQ KQ)
     (hQU : ∀ q (Φ Φ' : Quad (T) N), Φ.U = Φ'.U → KQ q Φ = KQ q Φ')
     (eQ : ∀ Φ : Quad (T) N, Admissible hD RW (Qu (hM := hM) (hR := hR) (N := N) G cL) Set.univ Φ →
-      IsWalkExpansion KQ Φ (LinearMap.toContinuousLinearMap (Qseq (T) (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)))
+      IsWalkExpansion KQ Φ ((LinearMap.toContinuousLinearMap (Qseq (T) (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)).comp (sigF1 N hD)))
     (hQsf : IsWalkFamily G (dataKind (T)) sourceKind1 (Qu (hM := hM) (hR := hR) (N := N) G cL) Clf 0 (δ₁ / 4)
       (walkZ hD RW) bQs KQs)
     (hQsU : ∀ q (Φ Φ' : Quad (T) N), Φ.U = Φ'.U → KQs q Φ = KQs q Φ')
     (eQs : ∀ Φ : Quad (T) N, Admissible hD RW (Qu (hM := hM) (hR := hR) (N := N) G cL) Set.univ Φ →
-      IsWalkExpansion KQs Φ (LinearMap.toContinuousLinearMap
-        (QseqStar (T) (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)))
+      IsWalkExpansion KQs Φ ((LinearMap.toContinuousLinearMap
+        (QseqStar (T) (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)).comp (sigDat N hD)))
     -- `thm:walk-structure` at `R_W = 2`: `G`
     {IG : Type} {ωG : IG → RWalk hD 2} {bG : IG → ℝ}
     {KG : IG → Quad (T) N → Form1 N (SequenceAverages.N0 (T)) →L[ℂ] Form1 N (SequenceAverages.N0 (T))}
     (hGf : IsWalkFamily G sourceKind1 (fieldKind1 β) (Qw (hM := hM) (hR := hR) (N := N) G cw₁) (2 * Bw) 1
       (δsf / 2 ^ 17) ωG bG KG)
     (eG : ∀ Φ : Quad (T) N, Admissible hD 2 (Qw (hM := hM) (hR := hR) (N := N) G cw₁) Set.univ Φ →
-      WalkConfig G (T) Set.univ aw₁ Φ.U →
+      WalkConfig G (T) ΩD aw₁ Φ.U →
       IsWalkExpansion KG Φ (LinearMap.toContinuousLinearMap (SFBounds.GsD (T) hG (fun _ => True)
-        (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) Φ.U 1 ((T).ef ⁻¹' (Set.univ : Set (Tor (ellT (T).L (T).mT))))
+        (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) Φ.U 1 ((T).ef ⁻¹' ΩD)
         (PairConcrete.aC_ne (T)))))
     -- `lem:landau-walks`(ii): `G_π`, `G_π − G`, `𝔰 ↦ G_πf_𝔰`
     {IP IPd IW : Type} {ωP : IP → RWalk hD RW} {bP : IP → ℝ}
@@ -126,27 +126,27 @@ theorem use_seq {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM
     (hWf : IsWalkFamily G (divKind β) (fieldKind1 β) (QvT (hM := hM) (hR := hR) (N := N) G cv γ β) Cπ 1
       (δL / 2 ^ 18) ωW bW KW)
     (eP : ∀ Φ : Quad (T) N, Admissible hD RW (QvT (hM := hM) (hR := hR) (N := N) G cv γ β) Set.univ Φ →
-      WalkConfig G (T) Set.univ aw₂ Φ.U → (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) → (∀ x, Φ.ψ x ∈ G.lieC) →
+      WalkConfig G (T) ΩD aw₂ Φ.U → (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) → (∀ x, Φ.ψ x ∈ G.lieC) →
       IsWalkExpansion KP Φ (LinearMap.toContinuousLinearMap
-        (gpiD hG ((T).ef ⁻¹' (Set.univ : Set (Tor (ellT (T).L (T).mT)))) Φ)))
+        (gpiD hG ((T).ef ⁻¹' ΩD) Φ)))
     (ePd : ∀ Φ : Quad (T) N, Admissible hD RW (QvT (hM := hM) (hR := hR) (N := N) G cv γ β) Set.univ Φ →
-      WalkConfig G (T) Set.univ aw₂ Φ.U → (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) → (∀ x, Φ.ψ x ∈ G.lieC) →
+      WalkConfig G (T) ΩD aw₂ Φ.U → (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) → (∀ x, Φ.ψ x ∈ G.lieC) →
       IsWalkExpansion KPd Φ (LinearMap.toContinuousLinearMap
-        (gpiD hG ((T).ef ⁻¹' (Set.univ : Set (Tor (ellT (T).L (T).mT)))) Φ -
+        (gpiD hG ((T).ef ⁻¹' ΩD) Φ -
           SFBounds.GsD (T) hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1
-            ((T).ef ⁻¹' (Set.univ : Set (Tor (ellT (T).L (T).mT)))) (PairConcrete.aC_ne (T)))))
+            ((T).ef ⁻¹' ΩD) (PairConcrete.aC_ne (T)))))
     (eW : ∀ Φ : Quad (T) N, Admissible hD RW (QvT (hM := hM) (hR := hR) (N := N) G cv γ β) Set.univ Φ →
-      WalkConfig G (T) Set.univ aw₂ Φ.U → (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) → (∀ x, Φ.ψ x ∈ G.lieC) →
+      WalkConfig G (T) ΩD aw₂ Φ.U → (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) → (∀ x, Φ.ψ x ∈ G.lieC) →
       IsWalkExpansion KW Φ (LinearMap.toContinuousLinearMap
-        (gpiD hG ((T).ef ⁻¹' (Set.univ : Set (Tor (ellT (T).L (T).mT)))) Φ ∘ₗ fSource Φ.U)))
+        (gpiD hG ((T).ef ⁻¹' ΩD) Φ ∘ₗ fSource Φ.U)))
     -- `lem:block-inverse-walks` (BIW4) as a function of the family of `Y`
     (hB : ∀ (CY : ℝ) {I : Type} (ωY : I → RWalk hD RW) (bY : I → ℝ)
       (KY : I → Quad (T) N → (LBond (T) → Mat) →L[ℂ] (LBond (T) → Mat)), 0 ≤ CY →
       IsWalkFamily G (dataKind (T)) (dataKind (T)) (Qu (hM := hM) (hR := hR) (N := N) G cc₀) CY 2 (δ₀ / 16) ωY bY KY →
       (∀ ι, ∀ c ∈ (ωY ι).cubes, c.2 ≤ 2) → (∀ ι (Φ Φ' : Quad (T) N), Φ.U = Φ'.U → KY ι Φ = KY ι Φ') →
       (∀ Φ : Quad (T) N, Admissible hD RW (Qu (hM := hM) (hR := hR) (N := N) G cc₀) Set.univ Φ →
-        WalkConfig G (T) Set.univ aw₀ Φ.U →
-        IsWalkExpansion KY Φ (yop (T) hG ((T).ef ⁻¹' (Set.univ : Set (Tor (ellT (T).L (T).mT)))) Φ.U)) →
+        WalkConfig G (T) ΩD aw₀ Φ.U →
+        IsWalkExpansion KY Φ (yop (T) hG ((T).ef ⁻¹' ΩD) Φ.U)) →
       4 * ((T).toContSeq).c1 (1 / 2) (δ₀ / 16 / 2) * (Real.sqrt N * (((T).L : ℝ) ^ 7 * (countND RW * CY *
         Real.exp (-(8 * (δ₀ / 16) * ((T).L : ℝ) ^ (T).mM))))) ≤ γb / 8 →
       ((T).toContSeq).c1 (1 / 2) (θΓ / 4) * countN2 (T).L RW *
@@ -160,11 +160,8 @@ theorem use_seq {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM
         IsWalkFamily G (dataKind (T)) (dataKind (T)) (QY (hM := hM) (hR := hR) (N := N) G cc₀ cEB RX)
           (8 * Cent * (1 + ((T).toContSeq).c1 (1 / 4) (θΓ / 4))) (-2) (θΓ / 8) (biPW hD hRXW ωY) b (biPK hG hD hRXW γb KY ωY) ∧
         ∀ Φ, Admissible hD RW (QY (hM := hM) (hR := hR) (N := N) G cc₀ cEB RX) Set.univ Φ →
-          WalkConfig G (T) Set.univ aw₀ Φ.U → ∃ Inv : (LBond (T) → Mat) →L[ℂ] (LBond (T) → Mat),
-            (yop (T) hG ((T).ef ⁻¹' (Set.univ : Set (Tor (ellT (T).L (T).mT)))) Φ.U + zsum hG γb hD).comp Inv =
-              ContinuousLinearMap.id ℂ _ ∧
-            Inv.comp (yop (T) hG ((T).ef ⁻¹' (Set.univ : Set (Tor (ellT (T).L (T).mT)))) Φ.U + zsum hG γb hD) =
-              ContinuousLinearMap.id ℂ _ ∧ IsWalkExpansion (biPK hG hD hRXW γb KY ωY) Φ Inv)
+          WalkConfig G (T) ΩD aw₀ Φ.U → ∃ Inv : (LBond (T) → Mat) →L[ℂ] (LBond (T) → Mat),
+            IsInvOn (BlockFormDirichlet.retainedLayerBonds (T) ΩD) (yop (T) hG ((T).ef ⁻¹' ΩD) Φ.U + zsum hG γb hD) Inv ∧ IsWalkExpansion (biPK hG hD hRXW γb KY ωY) Φ Inv)
     -- the conditions of BIW4 for the constant of the family of `Y`
     (hBs : 4 * ((T).toContSeq).c1 (1 / 2) (δ₀ / 16 / 2) * (Real.sqrt N * (((T).L : ℝ) ^ 7 * (countND RW *
       (((T).toContSeq).c1 (1 / 4) (δ₀ / 8) * ((T).toContSeq).c1 (1 / 4) (δ₀ / 4) * (T).L * countN2 (T).L RW ^ 2 *
@@ -183,34 +180,35 @@ theorem use_seq {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM
     (hδuD : δu ≤ min (θΓ / 8) (δ₀ / 2 ^ 18 / 4) / 2 ^ 4 / 4) (hδuG : 2 * δu ≤ δ₀ / 4)
     -- `lem:vector-unit` and the configurations of `thm:walks`
     {awU awg : ℝ} (hawU : aw ≤ awU) (hawg : aw ≤ awg)
-    (hKu : ∀ Φ : Quad T N, WalkConfig G T Set.univ awU Φ.U →
-      IsUnit (ckern (piF1 hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))) (DeltaAD T hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) (aC_ne T))))
-    (hcfg : ∀ Φ : Quad T N, WalkConfig G T Set.univ awg Φ.U → (∀ μ x, Φ.U μ x ∈ G.complexified) ∧
+    (hKu : ∀ Φ : Quad T N, WalkConfig G T ΩD awU Φ.U →
+      IsUnit (ckern (piF1 hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' ΩD)) (DeltaAD T hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' ΩD) (aC_ne T))))
+    (hcfg : ∀ Φ : Quad T N, WalkConfig G T ΩD awg Φ.U → (∀ μ x, Φ.U μ x ∈ G.complexified) ∧
       (∀ y ∈ detB (T).toDomSeq, ∀ x ∈ Blk (T).toDomSeq (((T).toDomSeq).sc y) y, Wf T Φ.U y x ∈ G.complexified) ∧
-      IsUnit (DeltaC T Φ.U))
+      IsUnit (CompressedInverse.ckern (piD ((T).ef ⁻¹' ΩD)) (DeltaS (T).toDomSeq Φ.U (Wf T Φ.U))))
     -- `lem:landau-walks`(i): `GΔ'_π` on `𝔔^γ_v(c_v)`
     {Kθ : ℝ} (hKθ : 0 ≤ Kθ) (hcv' : ccube ≤ cv) (haL : aw ≤ aw₂) (hδuL : δu ≤ δL / 2 ^ 16)
     {IR : Type} {ωR : IR → RWalk hD RW} {bR : IR → ℝ} {KR : IR → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] Form1 N (SequenceAverages.N0 T)}
     (hRraw : IsWalkFamily G (fieldKind1 β) (fieldKind1 β) (QvT (hM := hM) (hR := hR) (N := N) G cv γ β) (Kθ * γ) 0
       (δL / 2 ^ 16) ωR bR KR)
     (eRraw : ∀ Φ : Quad T N, Admissible hD RW (QvT (hM := hM) (hR := hR) (N := N) G cv γ β) Set.univ Φ ∧
-      WalkConfig G T Set.univ aw₂ Φ.U ∧ (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ (∀ x, Φ.ψ x ∈ G.lieC) →
-      IsWalkExpansion KR Φ (LinearMap.toContinuousLinearMap (gvD hG Φ ∘ₗ deltaPiD hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ)))
+      WalkConfig G T ΩD aw₂ Φ.U ∧ (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ (∀ x, Φ.ψ x ∈ G.lieC) →
+      ∃ Rop : Form1 N (SequenceAverages.N0 T) →L[ℂ] Form1 N (SequenceAverages.N0 T), IsWalkExpansion KR Φ Rop ∧
+        ∀ A, piF1 hG ((T).ef ⁻¹' ΩD) A = A → Rop A = gvD hG ΩD Φ (deltaPiD hG ((T).ef ⁻¹' ΩD) Φ A))
     -- `lem:local-units`(ii): `D_𝐔h²_□` on `𝔔_u(c_L)`
     {BD : ℝ} (hBD : 0 ≤ BD) (hδuD1 : 2 * δu ≤ δ₁ / 4) {bD : DCube hD → ℝ}
     {KD : DCube hD → Quad T N → (Site (SequenceAverages.N0 T) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 T)}
     (hDraw : IsWalkFamily G (fieldKind β) sourceKind1 (Qu (hM := hM) (hR := hR) (N := N) G cL) BD 0 (δ₁ / 4)
       (walkZ hD RW) bD KD)
     (eDraw : ∀ Φ : Quad T N, Admissible hD RW (Qu (hM := hM) (hR := hR) (N := N) G cL) Set.univ Φ →
-      IsWalkExpansionOn (fieldKind β) (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) KD Φ (LinearMap.toContinuousLinearMap (D0L (aC T) Φ.U)))
+      IsWalkExpansion KD Φ ((LinearMap.toContinuousLinearMap (D0L (aC T) Φ.U)).comp (sigD0 N hD)))
     -- `lem:vertex-walks`(i): `λ` on `𝔔^γ_v(c_V)`
     {cV awV δv BL : ℝ} (hBL : 0 ≤ BL) (hcV : ccube ≤ cV) (hawV : aw ≤ awV) (hδuV : 2 * δu ≤ δv)
     {IL : Type} {ωL : IL → RWalk hD RW} {bL : IL → ℝ} {KL : IL → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] (Site (SequenceAverages.N0 T) → Mat)}
     (hLraw : IsWalkFamily G (fieldKind1 β) (fieldLapKind β) (QvT (hM := hM) (hR := hR) (N := N) G cV γ β) BL 1 δv
       ωL bL KL)
     (eLraw : ∀ Φ : Quad T N, Admissible hD RW (QvT (hM := hM) (hR := hR) (N := N) G cV γ β) Set.univ Φ ∧
-      WalkConfig G T Set.univ awV Φ.U ∧ (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ (∀ x, Φ.ψ x ∈ G.lieC) →
-      IsWalkExpansion KL Φ (LinearMap.toContinuousLinearMap (lamD hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ)))
+      WalkConfig G T ΩD awV Φ.U ∧ (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ (∀ x, Φ.ψ x ∈ G.lieC) →
+      IsWalkExpansion KL Φ (LinearMap.toContinuousLinearMap (lamD hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' ΩD) Φ)))
     -- `lem:scalar-walk-expansion`(ii): the transposed scalar walks on `𝔔_w(c_s)`
     {cs aws δs Bt : ℝ} (hBt : 0 ≤ Bt) (hcs : ccube ≤ cs) (haws : aw ≤ aws) (hδus : 32 * δu ≤ δs)
     {IT : Type} {ωT3 : IT → RWalk hD RW} (W3 : IT → Config N (SequenceAverages.N0 T) → Module.End ℂ (Site (SequenceAverages.N0 T) → Mat))
@@ -218,16 +216,16 @@ theorem use_seq {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM
     (hT3raw : ∀ μ, IsWalkFamily G sourceKind (divKind β) (Qw (hM := hM) (hR := hR) (N := N) G cs) Bt 0 δs ωT3
       (b3 μ) (fun j Φ => embC (LinearMap.toContinuousLinearMap (aC T • W3 j Φ.U * DbwL T Φ.U μ))))
     (eT3raw : ∀ μ (Φ : Quad T N), Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cs) Set.univ Φ ∧
-      WalkConfig G T Set.univ aws Φ.U → IsWalkExpansion
+      WalkConfig G T ΩD aws Φ.U → IsWalkExpansion
         (fun j Φ => embC (LinearMap.toContinuousLinearMap (aC T • W3 j Φ.U * DbwL T Φ.U μ))) Φ
-        (embC (LinearMap.toContinuousLinearMap (aC T • Gp' (T).toDomSeq Φ.U (Wf T Φ.U) (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) * DbwL T Φ.U μ))))
+        (embC (LinearMap.toContinuousLinearMap (aC T • Gp' (T).toDomSeq Φ.U (Wf T Φ.U) (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' ΩD) * DbwL T Φ.U μ))))
     -- `lem:projection-walks`: `P` on `𝔔_u(c_P)`
     {cP awP δP BPP : ℝ} (hBPP : 0 ≤ BPP) (hcP : ccube ≤ cP) (hawP : aw ≤ awP) (hδuP : 32 * δu ≤ δP)
     {IPP : Type} {ωPP : IPP → RWalk hD RW} {bPP : IPP → ℝ} {KPP : IPP → Quad T N → (Site (SequenceAverages.N0 T) → Mat) →L[ℂ] (Site (SequenceAverages.N0 T) → Mat)}
     (hPraw : IsWalkFamily G sourceKind (fieldKind β) (Qu (hM := hM) (hR := hR) (N := N) G cP) BPP (-1) δP ωPP bPP KPP)
     (ePraw : ∀ Φ : Quad T N, Admissible hD RW (Qu (hM := hM) (hR := hR) (N := N) G cP) Set.univ Φ ∧
-      WalkConfig G T Set.univ awP Φ.U →
-      IsWalkExpansion KPP Φ (LinearMap.toContinuousLinearMap (PsD T hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))))))
+      WalkConfig G T ΩD awP Φ.U →
+      IsWalkExpansion KPP Φ (LinearMap.toContinuousLinearMap (PsD T hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' ΩD))))
     -- `𝒞_□` on `𝔔^γ_v(c_C)` at the rate `32δ_u`
     {cCc BC : ℝ} (hBC : 0 ≤ BC) (hcC : ccube ≤ cCc) {bCf : DCube hD → ℝ}
     (hCraw : IsWalkFamily G (fieldKind β) (divKind β) (QvT (hM := hM) (hR := hR) (N := N) G cCc γ β) BC 0 (32 * δu)
@@ -238,8 +236,8 @@ theorem use_seq {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM
     (hGWl : ∀ i, (ωGW i).last.2 = 0)
     (hGWraw : IsWalkFamily G (divKind β) (fieldKind1 β) (Qu (hM := hM) (hR := hR) (N := N) G cDd) BF 1 δd ωGW bGW KGW)
     (eGWraw : ∀ Φ : Quad T N, Admissible hD RW (Qu (hM := hM) (hR := hR) (N := N) G cDd) Set.univ Φ ∧
-      WalkConfig G T Set.univ awD Φ.U →
-      IsWalkExpansion KGW Φ (LinearMap.toContinuousLinearMap (gvD hG Φ ∘ₗ fSource Φ.U)))
+      WalkConfig G T ΩD awD Φ.U →
+      IsWalkExpansion KGW Φ (LinearMap.toContinuousLinearMap (gvD hG ΩD Φ ∘ₗ fSource Φ.U)))
     -- (ii): the rates, the unit maps and the one-cube families on `𝔔_{ΓX}`
     (hLD' : LargeFor (S := T) (min (θΓ / 8) (2 ^ 14 * δu / 2 ^ 18 / 4))) (hL0' : LargeFor (S := T) (2 ^ 14 * δu))
     {Cq K : ℝ} (hCq : 0 ≤ Cq) (hK : 0 ≤ K)
@@ -312,11 +310,13 @@ theorem use_seq {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM
     (hFr.mono hc) (fun Φ hW x c => hQlie Φ (walkConfig_mono haw hW) x c) hX
     hnk hR2 hRMw hML hRL hRMT hRW0 hRWX hδu hLu hδuD hδuG
     (fun Φ hW => hKu Φ (walkConfig_mono hawU hW)) (fun Φ hW => hcfg Φ (walkConfig_mono hawg hW))
+    (fun Φ h c hc' => remMap_contDiff_retained hD hM3 (by linarith only [hRM, (Nat.cast_nonneg (T).L : (0 : ℝ) ≤ (T).L)]) hC2
+      (hcE.trans hcE2) h hc')
     (mul_nonneg hKθ hγ) hBD hBL hBt hBPP hBC hBF
     ((hRraw.mono_dom sXv).mono_rate fk1.nonneg hδuL)
     (fun Φ h1 h2 h3 h4 => eRraw Φ ⟨h1.of_sub sXv, walkConfig_mono haL h2, h3, h4⟩)
     ((hDraw.mono_dom sXL).mono_rate fk.nonneg hδuD1)
-    (fun Φ h1 _ _ _ => expOn_univ (field_rest_univ β) (eDraw Φ (h1.of_sub sXL)))
+    (fun Φ h1 _ _ _ => eDraw Φ (h1.of_sub sXL))
     ((hLraw.mono_dom sXV).mono_rate fk1.nonneg hδuV)
     (fun Φ h1 h2 h3 h4 => eLraw Φ ⟨h1.of_sub sXV, walkConfig_mono hawV h2, h3, h4⟩)
     W3 (fun μ => ((hT3raw μ).mono_dom sXw).mono_rate sk.nonneg hδus)

@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.NestedBoxes7
-public import CoreLean.LocalUnitsProof
+public import CoreLean.NearDerivatives
+public import CoreLean.NearDataPoint
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 @[expose] public section
 

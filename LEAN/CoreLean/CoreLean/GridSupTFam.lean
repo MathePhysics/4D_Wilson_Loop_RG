@@ -38,7 +38,7 @@ lemma cm_good {c : Cube G.T G.hM G.hR} (hc : G.Good c) : G.Good' (G.cm c) := by
   have hPn : G.S.L ^ (G.mw + (c.1 : ℕ)) ≤ G.S.L ^ (G.mw + G.n) := Nat.pow_le_pow_right G.S.Lpos (by omega)
   have hsm0 := G.hsm
   have hsm0' := G.hsm'
-  refine ⟨(G.τ.inD_cubeMap_iff G.hk G.hL rfl G.hD G.hD' G.hcorr c (by omega) h0
+  refine ⟨(G.τ.inD_cubeMap_iff G.hk G.hL rfl G.hD G.hD' G.hcorr G.hDcorr c (by omega) h0
     (by show 2 * G.S.L ^ (G.mw + (c.1 : ℕ)) < _; omega) (by show 2 * G.S.L ^ (G.mw + (c.1 : ℕ)) < _; omega)).2 hc.1,
     fun y hy => ?_⟩
   have hsm : 4 * (9 + 1) * G.T.L ^ (G.T.mM + (c.1 : ℕ)) ≤ SequenceAverages.N0 G.T := by
@@ -103,11 +103,11 @@ abbrev Ix' : Type :=
     List.IsChain (scalarDirichletAdjacent G.hM' G.hR' G.hD') (w.1 :: w.2)}
 
 /-- The reversed walks of the indices. -/
-abbrev ω (RW : ℕ) (j : G.Ix) : RWalk G.hD RW := scalarWalkRev G.hD RW (wideDom_univ G.T) j.1.1 j.1.2 j.2.1 j.2.2
+abbrev ω (RW : ℕ) (j : G.Ix) : RWalk G.hD RW := scalarWalkRev G.hD RW G.wideDom j.1.1 j.1.2 j.2.1 j.2.2
 
 /-- The reversed walks of the second indices. -/
 abbrev ω' (RW : ℕ) (j : G.Ix') : RWalk G.hD' RW :=
-  scalarWalkRev G.hD' RW (wideDom_univ G.T') j.1.1 j.1.2 j.2.1 j.2.2
+  scalarWalkRev G.hD' RW G.wideDom' j.1.1 j.1.2 j.2.1 j.2.2
 
 /-- The cubes of a scalar walk: the cubes of the chain, with the radius `0`. -/
 lemma mem_cubes_rev {S0 : SeqDom} {hM0 : 12 ≤ S0.L ^ S0.mM} {hR0 : 12 * S0.L ≤ S0.R}
@@ -166,24 +166,24 @@ namespace WGrid
 variable (G : WGrid)
 
 lemma goods {RW : ℕ} (ι : {ι : G.Ix // (G.ω RW ι).X ⊆ G.X}) : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, G.Good c :=
-  fun c hc => ⟨inD_of_mem (RW := RW) (wideDom_univ G.T) _ _ ι.1.2.1 ι.1.2.2 hc,
-    (walkX_sub_iff (wideDom_univ G.T) _ _ ι.1.2.1 ι.1.2.2 G.X).1 ι.2 c hc⟩
+  fun c hc => ⟨inD_of_mem (RW := RW) G.wideDom _ _ ι.1.2.1 ι.1.2.2 hc,
+    (walkX_sub_iff G.wideDom _ _ ι.1.2.1 ι.1.2.2 G.X).1 ι.2 c hc⟩
 
 lemma goods' {RW : ℕ} (ι : {ι : G.Ix' // (G.ω' RW ι).X ⊆ G.τ.map '' G.X}) :
     ∀ c ∈ ι.1.1.1 :: ι.1.1.2, G.Good' c :=
-  fun c hc => ⟨inD_of_mem (RW := RW) (wideDom_univ G.T') _ _ ι.1.2.1 ι.1.2.2 hc,
-    (walkX_sub_iff (wideDom_univ G.T') _ _ ι.1.2.1 ι.1.2.2 _).1 ι.2 c hc⟩
+  fun c hc => ⟨inD_of_mem (RW := RW) G.wideDom' _ _ ι.1.2.1 ι.1.2.2 hc,
+    (walkX_sub_iff G.wideDom' _ _ ι.1.2.1 ι.1.2.2 _).1 ι.2 c hc⟩
 
 /-- **The bijection of the indices whose walks lie in the regions.** -/
 def eIx (RW : ℕ) : {ι : G.Ix // (G.ω RW ι).X ⊆ G.X} ≃ {ι' : G.Ix' // (G.ω' RW ι').X ⊆ G.τ.map '' G.X} where
   toFun ι := ⟨G.fwdI ι.1 (G.goods ι), by
-    rw [walkX_sub_iff]
+    refine (walkX_sub_iff (RW := RW) G.wideDom' _ _ (G.fwdI ι.1 (G.goods ι)).2.1 (G.fwdI ι.1 (G.goods ι)).2.2 _).2 ?_
     intro c' hc'
     have hc'' : c' ∈ (ι.1.1.1 :: ι.1.1.2).map G.cm := hc'
     obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hc''
     exact (G.cm_good (G.goods ι c hc)).2⟩
   invFun ι' := ⟨G.bwdI ι'.1 (G.goods' ι'), by
-    rw [walkX_sub_iff]
+    refine (walkX_sub_iff (RW := RW) G.wideDom _ _ (G.bwdI ι'.1 (G.goods' ι')).2.1 (G.bwdI ι'.1 (G.goods' ι')).2.2 _).2 ?_
     intro c hc
     have hc'' : c ∈ (ι'.1.1.1 :: ι'.1.1.2).map G.preC := hc
     obtain ⟨c', hc', rfl⟩ := List.mem_map.1 hc''
@@ -243,7 +243,7 @@ theorem famTransport_supT {N : ℕ} [NeZero N] (𝔔 : DomFamily (S := G.T) (hM 
     have hgood := G.goods ι
     -- the region of the walk and the configurations on it
     have hωX : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, enl c 9 ⊆ (G.ω RW ι.1).X :=
-      (walkX_sub_iff (wideDom_univ G.T) _ _ ι.1.2.1 ι.1.2.2 _).1 subset_rfl
+      (walkX_sub_iff G.wideDom _ _ ι.1.2.1 ι.1.2.2 _).1 subset_rfl
     have hU : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, ∀ z ∈ enl c 9, ∀ μ, z + CoreLean.unit _ μ ∈ enl c 9 →
         Φ'.U (G.τ.σ μ) (G.τ.map z) = Φ.U μ z := fun c hc z hz μ hzμ => by
       have hz1 := hωX c hc hz

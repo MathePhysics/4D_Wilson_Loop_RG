@@ -1,11 +1,10 @@
 module
 
-public import CoreLean.RetainedStepMinimiser
-public import CoreLean.P3B2
+public import CoreLean.LAPairCrit
+public import CoreLean.LAPairBg
+public import CoreLean.LAPairBgCube
 public import CoreLean.LAStepRep
-public import CoreLean.LABgCons
 public import CoreLean.LAVIl
-public import CoreLean.LAPairBounds
 public import CoreLean.LAK3Top
 
 @[expose] public section
@@ -65,20 +64,21 @@ theorem pair_bg :
       {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM}
       {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw}
       {hj : n < 𝒢.S.k} {γ B a₃ a₅ αb C₁₇ αp₀ αp₁ : ℝ}
-      {O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
       {gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
         CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁)
           (baseSite 𝒢.S m k.1)}
       {m₁ R₁ : ℕ} {CS δ₀ cQ crl cΓ c₁₁ cdp am α₀ α₁ : ℝ}
       (_ : PairStep G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM O gp m₁ R₁ CS δ₀ cQ crl cΓ c₁₁ cdp am α₀ α₁),
       cQ ≤ cu → am ≤ a₀ → 0 < am → cdp ≤ cdp' → crl ≤ crl' →
-      RegularField 𝒢.S hG 𝒢.D.U 𝒢.Q.P.aV0 →
+      RegularOn 𝒢.S hG 𝒢.W 𝒢.D.U 𝒢.Q.P.aV0 →
       (∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k})
         (q q' : PairOn (N := N) 𝒢.S (cube0 𝒢.S m k.1)) U A', q.1 = q'.1 →
         (gp m k).h q U A' = (gp m k).h q' U A' ∧ (gp m k).w q U A' = (gp m k).w q' U A') →
       (∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}) q U A',
         (gp m k).h q U A' = (O.gg m k).h q U A' ∧ (gp m k).w q U A' = (O.gg m k).w q U A') →
-    ∀ {ρ : RefNumbers} {E₀ : ℝ} (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀) (η : ℝ), 0 < η → 6 * η < c₁₅ * mm →
+    ∀ {ρ : RefNumbers} {E₀ : ℝ} (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀),
+      ∀ (η : ℝ), 0 < η → 6 * η < c₁₅ * mm →
       LAc.Cct G hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ (hS R₀) h28 rM hrM * η ≤ 1 / 2 →
     ∀ (A : 𝒢.Fld), (∀ μ x, A μ x ∈ G.lieC) →
       (∀ x, 0 ≤ x → x ≤ 3 * (𝒞.g * ‖A‖) → ∀ C ∈ ({Cb, Cb'} : Set ℝ),
@@ -86,7 +86,8 @@ theorem pair_bg :
           (crl * Real.exp (-(128 * (2 ^ (10 : ℕ) * κ)))) x) →
     ∀ (hmc : 𝒢.Q.mc ≤ 𝒢.S.mM) (hRS : 27 ≤ 𝒢.S.R) (hmn : 𝒢.S.mM + n ≤ (TT).mT + (TT).k) (Y Z : Set 𝒢.Tr), 𝒢.ZCond Z →
       𝒢.YIn Y Z → ∀ U K ψ p, 𝒢.StepRep 𝒢.Q.Br 𝒢.Q.one_le_Br Z αp₀ αp₁ (𝒢.bg Z) U 0 K ψ p →
-      (pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ Y (𝒢.bg Y)).V A =
+      𝒞.args Y Z (𝒢.bg Z) U →
+      (pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ (𝒞.args Y) Y (𝒢.bg Y)).V A =
         (bgPot O hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ Y).V A := by
   obtain ⟨cQ₁, Kf, cmf, am₁, c₁₅, Cbc, Cb, hcQ₁, hKf, hcmf, ham₁, hc₁₅, hCbc, hCb, HREP⟩ :=
     pairPot_rep G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM
@@ -117,8 +118,8 @@ theorem pair_bg :
   have hcrq : 0 < crq := hcrqE ▸ crl₀_pos (zero_le_one.trans hKq) hcmq hG hrM R₀ hc₁₂ hC₁₉ hθ one_pos le_rfl
   refine ⟨min (crl₀ Kf cmf hG rM R₀ c₁₂ C₁₉ (F.δ / 4) F.β 1 0) crq,
     lt_min (crl₀_pos (zero_le_one.trans hKf) hcmf hG hrM R₀ hc₁₂ hC₁₉ hθ one_pos le_rfl) hcrq, ?_⟩
-  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 mw hmw' hC hj γ B a₃ a₅ αb C₁₇ αp₀ αp₁ O gp m₁ R₁ CS δ₀ cQ crl cΓ c₁₁ cdp am
-    α₀ α₁ H hcQ ham ham0 hcdp hcrl hreg hgJ hgb ρ E₀ 𝒞 hE₀ η hη hη6 hηC A hAl hF hmc hRS hmn Y Z hZ hY Ur K ψ p hrep
+  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 mw hmw' hC hj γ B a₃ a₅ αb C₁₇ αp₀ αp₁ ΩD hWD O gp m₁ R₁ CS δ₀ cQ crl cΓ c₁₁ cdp am
+    α₀ α₁ H hcQ ham ham0 hcdp hcrl hreg hgJ hgb ρ E₀ 𝒞 hE₀ η hη hη6 hηC A hAl hF hmc hRS hmn Y Z hZ hY Ur K ψ p hrep hargs
   have hsz := H.sizes
   have hr := H.radii
   have hSL : 𝒢.S.L = R₀.L := 𝒢.L_eq
@@ -146,8 +147,8 @@ theorem pair_bg :
   obtain ⟨c, hcU, hcA, hcK, hcψ, hcp, hlie⟩ := HC (H.mono G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM le_rfl hcdp le_rfl)
     hmc hRS hmn hZ hY hrep
   have h1 := (HREP (H.mono G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM (hcQ.trans hcu1) le_rfl (ham.trans (min_le_left _ _)))
-    (hcrl.trans (min_le_left _ _)) 𝒞 hE₀ η hη hη6 hηC A hAl (hF1 _ (Or.inl rfl)) hmc hRS hmn Y Z hZ hY (𝒢.bg Z) c hlie
-    (fun _ => 1) fun _ => G.carrier.one_mem).1
+    (hcrl.trans (min_le_left _ _)) 𝒞 hE₀ η hη hη6 hηC A hAl (hF1 _ (Or.inl rfl)) hmc hRS hmn Y Z hZ hY (𝒢.bg Z) c hlie (hcU ▸ hargs)
+    (fun _ => 1) (fun _ => G.carrier.one_mem) (Or.inr (Or.inl fun _ => rfl))).1
   rw [gaugePair_one, adField_one] at h1
   have hbg : restrictPairTo 𝒢.S Z Y (𝒢.bg Z) = 𝒢.bg Y :=
     restrictPairTo_currentPair hG (Set.subset_union_left.trans hY.2) 𝒢.D.U
@@ -158,10 +159,10 @@ theorem pair_bg :
   -- the critical configuration at the background (`lem:layer-pair`(iii))
   have hq1 := rep_layer_hyps_S 𝒢.S 𝒢.Q n hj hmc hRS hYZ hr.pos₀.le c.rep
   obtain ⟨hUG, hA'l, hPl, hA0, hrepc⟩ := hq1
-  have hq2 := hCL 𝒢.S n 𝒢.Q hSL hSN H.ϱ_le hj hRS hmc H.M_ge Yc hcu αp₀ αp₁ hr.pos₀ hr.pos₁ hr.smG
+  have hq2 := hCL 𝒢.S n 𝒢.Q hSL hSN H.ϱ_le hj hRS hmc H.M_ge Yc hcu _ (RetainedSmallField.layerSupport_self _ _) αp₀ αp₁ hr.pos₀ hr.pos₁ hr.smG
     _ _ _ hUG hA'l (funext fun b => (hrepc b).symm) hPl hA0 c.chart
   obtain ⟨-, hUYG, -⟩ := hq2
-  have hq3 := hLP 𝒢.S n 𝒢.Q hSL hSN H.ϱ_le hj hΩ2 hRS hmc H.M_ge Yc hcu αp₀ αp₁ hr.pos₀ hr.pos₁
+  have hq3 := hLP 𝒢.S n 𝒢.Q hSL hSN H.ϱ_le hj hΩ2 hRS hmc H.M_ge Yc hcu _ (RetainedSmallField.layerSupport_self _ _) αp₀ αp₁ hr.pos₀ hr.pos₁
     (hr.sm.trans (min_le_left _ _)) _ _ _ hUG hA'l (funext fun b => (hrepc b).symm) hPl hA0
   obtain ⟨-, -, hIII, -⟩ := hq3
   have hcA0 : ∀ b, c.A'X b = 0 := fun b => by rw [hcA]; rfl
@@ -182,7 +183,11 @@ theorem pair_bg :
     show supportedConfigValue 𝒢.S (fineSet 𝒢.S Z) c.Ux b.val.1 b.val.2 = 𝒢.D.U b.val.1 b.val.2
     unfold supportedConfigValue
     exact (dite_eq_left hb).trans (hUxb ⟨b.val, hb⟩)
-  have hq4 := hIII 𝒢.D.U hreg 𝒢.D.critical hax (funext hUr)
+  have hYW : (SeqDom.ef (retainedBaseReblock (localisedSeq 𝒢.S 𝒢.Q.P.m₁ 𝒢.Q.mc (n + 1) Yc hj hmc hRS) 𝒢.Q.P.m₁
+      𝒢.Q.m₁_le (retained_base_cells 𝒢.Q.m₁_le)) ⁻¹' Yc) ⊆ 𝒢.W := fun x hx =>
+    𝒢.near x (𝒢.S.ef x) (𝒢.S.Ω_anti (Nat.succ_le_succ (Nat.zero_le n)) (hZ.2.2.sub (hYZ hx)))
+      ((dist_self _).trans_le (gridSide_pos (S := 𝒢.S) 𝒢.S.mM 1).le)
+  have hq4 := hIII 𝒢.D.U 𝒢.W 𝒢.near hYW hreg (𝒢.critical (by have := hsz.M6; omega) hsz.RM2) hax (funext hUr)
     (fun b => congrFun (congrFun hfm b.val.1) b.val.2) c.chart
   obtain ⟨hcr, htr⟩ := hq4
   have hVU := chart_facts_of_eq c.chart ((funext fun b => (hrepc b).symm : _ = supportMove _ _).trans
@@ -229,7 +234,7 @@ theorem pair_bg :
       (2 ^ (10 : ℕ) * κ) := by
     rw [hrsB, hgA]; exact (hF1 _ (Or.inl rfl)).lt.trans_le hcm
   have hq7 := hloc (pairConfig 𝒢.S (𝒢.bg Z)) 𝒢.D.U (bgV hG (TT) 𝒢.D.U) (bgV hG (TT) 𝒢.D.U) O.bg.lie O.bg.lie
-    O.bg.skew O.bg.skew O.σ.cset O.σ.bset hcO hbO (cellsOf 𝒢.S n hmn Y) hadmS hadmb hEq A A hgr hgr
+    O.bg.skew O.bg.skew O.σ.cset O.σ.bset hcO hbO (cellsOf 𝒢.S n hmn Y) hadmS hadmb (hEq.mono Set.inter_subset_left) A A hgr hgr
     (fun _ _ _ _ => rfl)
   obtain ⟨e1, e2⟩ := hq7
   -- the rows at the background and at the critical quadruple
@@ -259,7 +264,7 @@ theorem pair_bg :
     (Quad.move (S := TT) 𝒢.D.U (bgV hG (TT) 𝒢.D.U)) _ _ (consK3 𝒢.S n) ?_ _ _ _
     (consKf (S := 𝒢.S) hG 𝒢.Q 𝒢.OD (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ O.cZ 𝒢.D.U
       (bgHc 𝒢.Q (Nat.succ_le_of_lt hj) O.gg 𝒢.D.U) (bgΘc 𝒢.Q (Nat.succ_le_of_lt hj) O.gg 𝒢.D.U)) _ A _ ?_ ?_ ?_ ?_
-    (W := (TT).ef ⁻¹' Yc) (Wa := (TT).ef ⁻¹' Yc) ?_ hadm ?_ subset_rfl subset_rfl ?_ ?_ ?_ ?_) (add_assoc _ _ _)
+    (W := (TT).ef ⁻¹' Yc) (Wa := (TT).ef ⁻¹' Yc) ?_ hadm ?_ (fun _ _ _ _ h => h) subset_rfl ?_ ?_ ?_ ?_) (add_assoc _ _ _)
   · -- `K₃` and `K₁₂` are disjoint
     intro i hi
     obtain ⟨x, -, rfl⟩ := Finset.mem_map.1 hi
@@ -281,7 +286,8 @@ theorem pair_bg :
     refine hcube_bg 𝒢.S n mw hmw' hC O.hD _ _ _ _ _ _ a₃ a₅ hG hmn O.σ.cset O.σ.bset rM 𝒞.g hj hsz.lev hsz.threeL
       (by omega) hcO hκp0 hc₁₂.le (seProper_tKH _ _ _ _ _ _ _ _ _) (seProper_tKH0 _ _ _ _ _ _ _ _ _)
       (seProper_tKGt _ _ _ _ _ _ _ _ _) hmw3 (fun C => O.pf _) 𝒢.Q hRS hΩ2 (by omega) 𝒢.OD _ _ O.cZ gp O.gg hgJ hgb
-      (cellsOf 𝒢.S n hmn Y) _ _ 𝒢.D.U _ hUYG (fun μ x h1 h2 => hcr μ x ⟨h1, h2⟩)
+      (cellsOf 𝒢.S n hmn Y) (critRegion_self 𝒢.S n mw hmw' hC O.hD F.RW hj.le hsz.mM1 hmn _) _ _ 𝒢.D.U _ hUYG
+      (fun μ x h1 h2 => hcr μ x ⟨h1, h2⟩)
       (fun μ x h1 h2 => ?_) (fun μ x _ _ => congrFun (congrFun hVU.1 μ) x) _ ?_ ?_ ?_ ?_ ?_ A _ ?_ ?_ _
     · have e : chartReal 𝒢.S n 𝒢.Q hj hmc hRS Yc c.chart = chartCritical 𝒢.S n mw hmw' hC 𝒢.Q hj hmc hRS Yc c.chart :=
         hVU.2.symm

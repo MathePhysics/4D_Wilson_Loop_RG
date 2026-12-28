@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Lattice.GaugeTransform
 public import CoreLean.ParamFieldA
 
 @[expose] public section

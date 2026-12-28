@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.DomainPair5
+public import CoreLean.DomainPair6
 public import CoreLean.RegMem1
 
 @[expose] public section
@@ -36,6 +38,7 @@ namespace RetainedSmallField
 
 open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators LatticePaths PairConcrete
   RetainedVariational RetainedGauge MultiscaleAverages Logarithm BlockFormDirichlet BlockPaths WalkLocal
+open SupportCont (Six)
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
@@ -77,13 +80,13 @@ theorem layer_derived_bounds (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
   set U := restrictSupport TY Zf Ufull with hUdef
   have hΩ2 : (univSeq S n hn).Ω (n + 2) = ∅ := ite_eq_right_of_eq_false _ _ (eq_false (by omega))
   obtain ⟨⟨hNE, hI⟩, -, -, -, -⟩ := hLP (univSeq S n hn) n (Q.toUniv n hn) hSL hSame hϱ hn hΩ2 h27 hmc hM
-    Z hZ α₀ α₁ hα₀ hα₁ (hsmall.trans (min_le_left _ _)) U (restrictSupport TY Zf Vfull) A' hUG hA'l hVeq hPl hA'b
+    Z hZ Z (layerSupport_self (univSeq S n hn) Z) α₀ α₁ hα₀ hα₁ (hsmall.trans (min_le_left _ _)) U (restrictSupport TY Zf Vfull) A' hUG hA'l hVeq hPl hA'b
   have hA0b : ∀ i ≤ n + 1, ∀ b : supportBondSet TY Zf,
       b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Z ∩ (univSeq S n hn).Ω i)) →
       sp (univSeq S n hn).L (univSeq S n hn).k i * ‖(fun _ : supportBondSet TY Zf => (0 : Mat)) b‖ ≤ α₁ :=
     fun i _ b _ => by simp only [norm_zero, mul_zero]; exact hα₁.le
   obtain ⟨⟨-, hI₀⟩, -, -, -, -⟩ := hLP (univSeq S n hn) n (Q.toUniv n hn) hSL hSame hϱ hn hΩ2 h27 hmc hM
-    Z hZ α₀ α₁ hα₀ hα₁ (hsmall.trans (min_le_left _ _)) U U (fun _ => 0) hUG
+    Z hZ Z (layerSupport_self (univSeq S n hn) Z) α₀ α₁ hα₀ hα₁ (hsmall.trans (min_le_left _ _)) U U (fun _ => 0) hUG
     (fun _ => G.lie_subset_lieC G.zero_mem_lie) (supportMove_zero U).symm hPl hA0b
   -- the charts
   obtain ⟨c, hc⟩ := derivedMinimiser_localised S Q n hn hmc h27 Z Ufull Vfull hNE
@@ -108,17 +111,23 @@ theorem layer_derived_bounds (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
     have := Nat.one_le_pow Q.mc S.L S.Lpos
     nlinarith only [hM, this]
   have hsub2 : ∀ x : Site (SequenceAverages.N0 S), x ∈ fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Z) →
-      x ∈ SeqDom.ef TY ⁻¹' tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Z := fun x hx => by
+      x ∈ SeqDom.ef TY ⁻¹' (tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Z ∩ Z) := fun x hx => by
     have hs := gridSide_pos S S.mM n
     have hM0 : 0 < 2 * S.L ^ (S.mT + S.k - (S.mM + n)) := by have := S.Lpos; positivity
     have hp := ellT_eq_gridSide S (m := S.mM) (j := n) (by have := S.mM_le; omega)
-    exact tilde_tildeNeg_two S hs hM0 hp Z (Or.inl hx)
+    have h1 := tilde_tildeNeg_two S hs hM0 hp Z (Or.inl hx)
+    exact ⟨h1, tildeNeg_subset S hs hM0 hp Z h1⟩
+  have hU1 : (univSeq S n hn).Ω 1 = univ := ite_eq_left_of_eq_true _ ∅ (eq_true (by omega : 1 ≤ n + 1))
+  have hSix : ∀ (μ : Fin 4) (x : Site (SequenceAverages.N0 S)),
+      x ∈ bondsOf (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Z)) μ → Six (PlaqIn Zf) μ x := fun μ x hx =>
+    (layerSupport_self (univSeq S n hn) Z).six (S := univSeq S n hn) (Nat.le_of_lt hn) hmM (hsub2 _ hx.1).1 (hsub2 _ hx.2).1
+      (hU1.symm ▸ mem_univ _) (hU1.symm ▸ mem_univ _)
   rcases hW with rfl | rfl
   · -- `U_{n+1,Z}(𝐔; U) = c.critical.gauge c.wB`
     obtain ⟨-, -, -, hw, hw8, -, -, hplaqI, hcurI⟩ := hI c
     obtain ⟨c', hc'⟩ := chart_cast_exists hVeq c
     have hwc : ∀ z, c.wB z ∈ G.complexified := fun z => by
-      have h0 := ((hVP (univSeq S n hn) n (Q.toUniv n hn) hSL hSame hϱ hn h27 hmc hM Z hZ α₀ α₁ hα₀ hα₁
+      have h0 := ((hVP (univSeq S n hn) n (Q.toUniv n hn) hSL hSame hϱ hn h27 hmc hM Z hZ Z (layerSupport_self (univSeq S n hn) Z) α₀ α₁ hα₀ hα₁
         (hsmall.trans (min_le_right _ _)) U A' hUG hA'l hPl hA'b).1 c').2.1 z
       convert h0 using 1
       exact (congrFun hc' z).symm
@@ -144,7 +153,7 @@ theorem layer_derived_bounds (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
       have h3 := mul_le_mul_of_nonneg_left h2 (by norm_num : (0 : ℝ) ≤ 2)
       exact h1.trans (h3.trans_eq (by ring))
     · obtain ⟨-, h1⟩ := hDJ μ x hx
-      have h2 := (hcurI μ x ⟨hsub2 _ hx.1, hsub2 _ hx.2⟩).2
+      have h2 := (hcurI μ x ⟨hsub2 _ hx.1, hsub2 _ hx.2⟩ (hSix μ x hx)).2
       have hv : bondUnit (univSeq S n hn) μ x = sp S.L S.k (n + 1) := bondUnit_univSeq S n hn μ x
       have h2' : sp S.L S.k (n + 1) ^ 3 * ‖current (aC S) hG c.critical μ x‖ ≤ Cdl * (α₀ + α₁) :=
         (congrArg (fun t => t ^ 3 * ‖current (aC S) hG c.critical μ x‖) hv).symm.trans_le h2
@@ -174,7 +183,7 @@ theorem layer_derived_bounds (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
       calc hs ((plaq (supportedConfigValue TY Zf c₀.U₀) μ ν x : Mat) - 1)
           ≤ Cdl * (α₀ + α₁) * (a0 S / sp S.L S.k (n + 1)) ^ 2 := h2
         _ ≤ 2 * Cdl * (α₀ + α₁) * (a0 S / sp S.L S.k (n + 1)) ^ 2 := by linarith only [h3]
-    · have h2 := (hcurI μ x ⟨hsub2 _ hx.1, hsub2 _ hx.2⟩).1
+    · have h2 := (hcurI μ x ⟨hsub2 _ hx.1, hsub2 _ hx.2⟩ (hSix μ x hx)).1
       have hv : bondUnit (univSeq S n hn) μ x = sp S.L S.k (n + 1) := bondUnit_univSeq S n hn μ x
       have h2' : sp S.L S.k (n + 1) ^ 3 * ‖current (aC S) hG (supportedConfigValue TY Zf c₀.U₀) μ x‖ ≤
           Cdl * (α₀ + α₁) :=

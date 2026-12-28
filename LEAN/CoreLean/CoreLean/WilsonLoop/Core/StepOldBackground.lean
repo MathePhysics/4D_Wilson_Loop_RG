@@ -1,276 +1,142 @@
 module
 
-public import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
-public import CoreLean.WilsonLoop.Core.LevelMinimiserData
-public import CoreLean.WilsonLoop.Core.StepMovedFieldLog
-public import CoreLean.WilsonLoop.Core.StepUnitFormBridge
-
-/-!
-# The minimal configuration of the old sequence at the moved field — `eq:fluctuation-weight`
-
-In the setting of a step (`def:step-setting`) the expansion `eq:fluctuation-weight` compares the
-action of the minimal configuration `U_n(e^{iB'}V^{(n)})` of the old sequence `Ω_1 ⊃ ⋯ ⊃ Ω_n`, for
-the data `V` with the moved field `e^{iB'}V^{(n)}` on the layer `n` (`DomainSeq.stepOldBackground`),
-with the action of a configuration `U`.  The Core uses two facts (the remark after
-`def:step-setting`, and the proof of `lem:deviation-test-action`, "The action and the gauge
-fixing"):
-
-* the minimal configuration of the old sequence reads the datum of the layer `n` only on the bonds
-  with an end in `Ω_n`; there the moved field is `V_n` if it is `V_n` on the bonds meeting
-  `Ω_{n+1}`, being `V^{(n)} = M^n(U_{n+1})` on the others, which `U_{n+1}` gives the data `V_n`;
-* a configuration critical for the old sequence and the data `V` is, by `thm:minimiser`(ii), in the
-  orbit under `𝒢_𝐁` of the minimal one, and has its action.
-
-## Main statements
-
-* `CoreLean.WilsonLoop.DomainSeq.action_eq_of_mem_orbit_detGauges`: the action is constant on the
-  orbits of `𝒢_𝐁` (`lem:action`(ii)).
-* `CoreLean.WilsonLoop.IsCritical.action_stepBackgroundField_eq`: under `thm:minimiser`, a
-  critical configuration of the torus has the action of the minimal configuration in the axial
-  gauge, being in its `𝒢_𝐁`-orbit (`IsCritical.restrict_stepBackgroundField_mem_orbit`,
-  `Core/TorusComparison.lean`).
-* `CoreLean.WilsonLoop.DomainSeq.stepMovedField_apply_of_notMem`: off the bonds meeting
-  `Ω_{n+1}` the moved field is `V^{(n)}`.
-* `CoreLean.WilsonLoop.DomainSeq.orderBackground_update_eq`: `U_p(V)` reads the datum of the
-  order `p` on the bonds with an end in `Ω_p` only.
-* `CoreLean.WilsonLoop.DomainSeq.orderBackground_zero_eq_of_mem_fieldsWithData`: at the order `0`
-  a field with the data is `U_0(V) = V_0`.
-* `CoreLean.WilsonLoop.DomainSeq.action_orderBackground_eq_of_isCritical`,
-  `CoreLean.WilsonLoop.DomainSeq.action_orderBackground_eq_of_isMinimal`: every critical (minimal)
-  configuration of `Ω_1 ⊃ ⋯ ⊃ Ω_p` has the action of `U_p(V)`.
-* `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.action_stepOldBackground_eq`: if the moved field
-  is `V_n` on the bonds meeting `Ω_{n+1}`, then `A(U_n(e^{iB'}V^{(n)})) = A(U)` for every
-  configuration `U` critical for the old sequence and the data `V`.
-
-## References
-
-* Core, `def:step-setting` and the remark after it, `eq:fluctuation-weight`, `thm:minimiser`(ii),
-  `lem:action`(ii); the proof of `lem:deviation-test-action`, "The action and the gauge fixing".
--/
+public import CoreLean.WilsonLoop.Core.OldSequenceMinimal
+public import CoreLean.WilsonLoop.Core.StepMoveField
+public import CoreLean.WilsonLoop.Core.FieldAverageLinear
+public import CoreLean.WilsonLoop.Core.StepLandauOperators
 
 @[expose] public section
 
-open Finset
+/-!
+# The old background of a step is a minimal configuration for the moved data
+
+Core (`BALABAN_CORE.tex`), the proof of `lem:step-term` with `prop:action-fluctuation`: at the field `V_n(A) = e^{iB'(A)}V^{(n)}` of a step the background
+`U_n(A)` of the old label is a minimal configuration of the old sequence for the data with this field at scale `n`. On the support `W` of the step
+this is the configuration `U_n` of the identity (i) of `prop:localised-action`, for the data `movedData` at the background `U_{n+1}` of the step.
+
+* `Label.truncate_toDomainSeq_step`: the sequence of the new label up to the order `n` is the sequence of the old label.
+* `HistoryTests.BoundaryChangeStep.isMinimal_oldBackground`: the old background on `W` is minimal for the data `fieldData A`.
+* `HistoryTests.BoundaryChangeStep.supportedMinimalField_oldBackground`: it is the minimal field for the moved data.
+-/
+
+open Matrix Finset
+open scoped Matrix.Norms.L2Operator
 
 noncomputable section
 
-namespace CoreLean.WilsonLoop
+namespace CoreLean
 
-variable {N : ℕ}
+namespace WilsonLoop
 
-/-! ### The action on the orbits of `𝒢_𝐁` -/
+open Cubes CubeGrid GaugeGroup GaugeGroup.LieSpace
+open MultiscaleAverages Lattices SequenceIndex SequenceAverages RetainedGauge RetainedUnit RetainedVariational SeqDom BlockFormDirichlet
 
-section Orbit
+variable {N : ℕ} {G : GaugeGroup N} {C : CubeSystem}
 
-variable {G : GaugeGroup N} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-  {D : DomainSeq S e he R} {W : Finset (Site S.size)}
+/-- **The sequence of the new label up to the order `n` is the sequence of the old label** (Core, `def:step-setting`). -/
+theorem Label.truncate_toDomainSeq_step {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) :
+    (ℓ.step σ hLR).toDomainSeq.truncate n = ℓ.toDomainSeq := by
+  refine DomainSeq.ext (funext fun j ↦ ?_)
+  rcases Nat.lt_or_ge n j with h | h
+  · rw [DomainSeq.truncate_Ω_of_lt h]
+    exact (ℓ.Ω_of_lt j h).symm
+  · rw [DomainSeq.truncate_Ω_of_le h, ℓ.toDomainSeq_step_Ω hLR σ]
+    exact Function.update_of_ne (by omega) ..
 
-/-- **The action is constant on the orbits of `𝒢_𝐁`** (Core, `lem:action`(ii)): the elements of
-`𝒢_𝐁` are gauge transformations. -/
-theorem DomainSeq.action_eq_of_mem_orbit_detGauges {U U' : SupportField G W}
-    (h : U' ∈ MulAction.orbit (D.detGauges G) U) : U'.action = U.action := by
-  obtain ⟨u, -, rfl⟩ := DomainSeq.mem_orbit_detGauges_iff.1 h
-  exact SupportField.action_gauge U u
+variable [CompactSpace G.carrier]
 
-variable [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
+/-- **At the order `0` the minimal field is the datum**: if the sequence has no domain `Ω_1`, the datum `V₀` on `W` is minimal for the data `V`, once
+it is regular. -/
+theorem isMinimal_restrict_background {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} (hD : ∀ j, 1 ≤ j → D.Ω j = ∅) {r : ℝ}
+    (hr : G.IsLogRadius r) (hG : G.LieInput) {W : Finset (Site S.size)} {a : ℝ} {V : Data G S}
+    (hV : SupportField.restrict W V.background ∈ regularFields D W hG a) : IsMinimal hr D W hG a V (SupportField.restrict W V.background) := by
+  have h0 : ∀ (U : GField G S.size) (hj : 0 ≤ S.k) (b : Fin 4 × Site (S.cellNum 0)), fieldAverage S hr 0 hj U b.1 b.2 = U b.1 (b.2.cast S.cellNum_zero) :=
+    fun U hj b ↦ Scales.fieldAverage_zero_apply S hr hj S.cellNum_zero U b.1 b.2
+  have hbg : ∀ b : Fin 4 × Site (S.cellNum 0), V.background b.1 (b.2.cast S.cellNum_zero) = V 0 b.1 b.2 := fun b ↦ GField.cast_apply_cast ..
+  refine ⟨⟨hV, fun j hj b hb hb₁ hb₂ ↦ ?_⟩, fun U hU ↦ ?_⟩
+  · obtain rfl | h := Nat.eq_zero_or_pos j
+    · rw [SupportField.extend_restrict, h0, hbg]
+    · rcases (D.mem_layerBonds.1 hb).1 with h1 | h1 <;> simp [hD j h] at h1
+  · refine le_of_eq (congrArg SupportField.action (funext fun b ↦ ?_))
+    obtain ⟨⟨μ, x⟩, hbW⟩ := b
+    have hb := mem_bondsIn.1 hbW
+    have e₁ := S.centre_cells_zero_cast x
+    have e₂ := S.centre_cells_zero_cast_add_unit x μ
+    have hL : (μ, x.cast S.cellNum_zero.symm) ∈ D.layerBonds 0 (Nat.zero_le _) := D.mem_layerBonds.2
+      ⟨Or.inl (by rw [D.Ω_zero]; exact mem_univ _), by rw [hD 1 le_rfl]; exact notMem_empty _, by rw [hD 1 le_rfl]; exact notMem_empty _⟩
+    have h := hU.2 0 (Nat.zero_le _) _ hL ((congrArg (· ∈ W) e₁).mpr hb.1) ((congrArg (· ∈ W) e₂).mpr hb.2)
+    rw [h0, Site.cast_cast_symm, SupportField.extend_of_mem _ _ hbW] at h
+    have h2 := hbg (μ, x.cast S.cellNum_zero.symm)
+    rw [Site.cast_cast_symm] at h2
+    exact h2.trans h.symm
 
-/-- **A field has its averages as data, on the torus** (Core, `def:regular-fields`; the data
-`V'_0 = M^j(U)` of `prop:comparison`(i)): the restriction of `U` to the torus lies in `𝔙(M(U))` for
-every sequence, the data `Data.averages` being `M^j(U)` on every layer. -/
-theorem DomainSeq.restrict_univ_mem_fieldsWithData_averages (D : DomainSeq S e he R)
-    (U : GField G S.size) :
-    SupportField.restrict univ U ∈ fieldsWithData hr D univ (Data.averages hr U) := by
-  intro j hj b _ _ _
-  rw [SupportField.extend_restrict_univ, Data.averages_apply_of_le hr U hj]
+namespace HistoryTests.BoundaryChangeStep
 
-variable {hr} [NeZero R] {hG : G.LieInput} {a₀v a₁v B₃ : ℝ}
+variable [NeZero N] {H : HistoryTests C G} {eM₁ R₂ : ℕ} {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep eM₁ R₂ σ)
 
-/-- **A critical configuration has the action of the minimiser** (Core, `thm:minimiser`(ii) with
-`lem:action`(ii)): `restrict_stepBackgroundField_mem_orbit`, the action being constant on the
-orbits of `𝒢_𝐁`. -/
-theorem IsCritical.action_stepBackgroundField_eq (hRM : 2 * S.L ≤ R * S.L ^ e)
-    (H : MinimalOrbit hr D univ hG a₀v a₁v B₃) {V : Data G S} {ε₁ : ℝ} (hε₁₀ : 0 ≤ ε₁)
-    (hε₁ : ε₁ ≤ a₁v) (hV : IsRegularData hr D univ V ε₁) {U : GField G S.size}
-    (hU : IsCritical hr D univ hG a₀v V (SupportField.restrict univ U)) (𝔱 : TransportRule G S) :
-    (CoreLean.action (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V).toConfig).re =
-      (CoreLean.action U.toConfig).re := by
-  rw [← SupportField.action_univ, ← SupportField.action_univ]
-  exact DomainSeq.action_eq_of_mem_orbit_detGauges
-    (hU.restrict_stepBackgroundField_mem_orbit hRM H hε₁₀ hε₁ hV 𝔱)
+/-- **The old background of a step on its support is minimal for the data at the field `V_n(A)`** (Core, the proof of `lem:step-term`). At the orders
+`n ≥ 1` the support of the step is the set `W⁺` of the label, on which the theorem of the minimal orbit holds and the data are regular; at the order `0`
+the background is the datum, which is regular on the support. -/
+theorem isMinimal_oldBackground {A : S.unitBonds → LieSpace S.P.hG} (hW : n ≠ 0 → S.W.sites = ℓ.supportPlus)
+    (hWL : n ≠ 0 → ℓ.toDomainSeq.ContainsLayerBlocks ℓ.supportPlus) {B₃ : ℝ}
+    (hO : n ≠ 0 → MinimalOrbit H.cubeTest.hr ℓ.toDomainSeq ℓ.supportPlus H.cubeTest.hG H.cubeTest.a₀v H.cubeTest.a₁v B₃) (ha₁ : 0 ≤ H.cubeTest.a₁v)
+    (ha₀ : 0 ≤ H.cubeTest.a₀v) (hc : H.cubeTest.a₀v ≤ regAvgSmallConst G H.cubeTest.r C.L)
+    (hreg : n ≠ 0 → IsRegularData H.cubeTest.hr ℓ.toDomainSeq ℓ.supportPlus (S.fieldData A) H.cubeTest.a₁v)
+    (hreg₀ : n = 0 → SupportField.restrict S.W.sites (S.fieldData A).background ∈ regularFields ℓ.toDomainSeq S.W.sites H.cubeTest.hG H.cubeTest.a₀v) :
+    IsMinimal H.cubeTest.hr ℓ.toDomainSeq S.W.sites H.cubeTest.hG H.cubeTest.a₀v (S.fieldData A)
+      (SupportField.restrict S.W.sites (S.oldBackground A)) := by
+  rcases eq_or_ne n 0 with hn | hn
+  · rw [oldBackground, Label.backgroundField_of_ord_eq_zero _ _ hn]
+    exact isMinimal_restrict_background (fun j hj ↦ ℓ.Ω_of_lt j (by omega)) _ _ (hreg₀ hn)
+  · rw [hW hn, oldBackground, Label.backgroundField, SupportField.restrict_extend,
+      Label.background_eq_axialMinimiser hn (hWL hn) (hO hn) ha₁ ha₀ hc]
+    exact isMinimal_axialMinimiser C.two_mul_L_le_mul_pow_eM (hWL hn) ℓ.containsΩOneBonds_supportPlus (hO hn) ha₁ (hreg hn)
 
-end Orbit
+/-- **The old background of a step is the minimal configuration for the moved data** (Core, `prop:action-fluctuation`, the proof of `lem:step-term`):
+on the support `W` of the step the background `U_n(A)` of the old label is a minimal field of the old sequence for the data `movedData` at the
+background `U_{n+1}` of the step and the field `B'(A)`. This is the hypothesis on `U_n` in the identity (i) of `prop:localised-action`. -/
+theorem supportedMinimalField_oldBackground {A : S.unitBonds → LieSpace S.P.hG} {ε₁ : ℝ} (hR₂ : 2 ≤ R₂) (hε : 0 ≤ ε₁) (hεc : ε₁ ≤ regAvgSmallConst G H.cubeTest.r C.L)
+    (ha₀ : 0 ≤ H.cubeTest.a₀v) (hc : H.cubeTest.a₀v ≤ regAvgSmallConst G H.cubeTest.r C.L)
+    (hU : SupportField.restrict S.W.sites S.background ∈ regularFields (ℓ.step σ S.hLR).toDomainSeq S.W.sites H.cubeTest.hG ε₁)
+    (hUV : SupportField.restrict S.W.sites S.background ∈
+      fieldsWithData H.cubeTest.hr (ℓ.step σ S.hLR).toDomainSeq S.W.sites (Data.afterStep H.cubeTest.hr n hk S.V S.Vn))
+    (hX : IsMinimal H.cubeTest.hr ℓ.toDomainSeq S.W.sites H.cubeTest.hG H.cubeTest.a₀v (S.fieldData A)
+      (SupportField.restrict S.W.sites (S.oldBackground A))) :
+    SupportedMinimalField (oldSeq (ℓ.step σ S.hLR).toDomainSeq.toSeqDom n) H.cubeTest.hG
+      (Site.cast (ℓ.step σ S.hLR).toDomainSeq.size_eq_N0 '' (S.W.sites : Set (Site C.size))) H.cubeTest.a₀v
+      (movedData (ℓ.step σ S.hLR).toDomainSeq.toSeqDom n (S.supportBackground.toConfig.cast (ℓ.step σ S.hLR).toDomainSeq.size_eq_N0)
+        ((S.moveField A).cast ((ℓ.step σ S.hLR).toDomainSeq.cellNum_eq_nn hk.le)))
+      ((SupportField.restrict S.W.sites (S.oldBackground A)).toSupported (oldSeq (ℓ.step σ S.hLR).toDomainSeq.toSeqDom n)
+        ((ℓ.step σ S.hLR).toDomainSeq.size_eq_N0_oldSeq n)) := by
+  have hbg : (SupportField.restrict S.W.sites S.background).extend (Data.afterStep H.cubeTest.hr n hk S.V S.Vn).background = S.background := by
+    rw [background, HistoryTests.stepMinimiser, stepBackgroundField, SupportField.restrict_extend]
+  have hΩ : (ℓ.step σ S.hLR).toDomainSeq.Ω (n + 1) = (C.r (n + 1) hk).unionSites σ.region := by
+    rw [ℓ.toDomainSeq_step_Ω S.hLR σ, Function.update_self]
+  refine DomainSeq.supportedMinimalField_movedData (ℓ.step σ S.hLR).toDomainSeq H.cubeTest.hr H.cubeTest.hG C.two_mul_L_le_mul_pow_eM
+    (S.W.supportCollar (hR₂.trans (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _)))) hε hεc
+    (DomainSeq.regularFields_subset_of_Ω_subset _ _ ((ℓ.step σ S.hLR).toDomainSeq.truncate_Ω_subset n) _ _ _ hU) (Data.afterStep H.cubeTest.hr n hk S.V S.Vn).background ?_ ?_ ha₀ hc
+    (by rw [Label.truncate_toDomainSeq_step]; exact hX)
+  · intro j hj hjn b hb hb₁ hb₂
+    rw [hUV j hj b ?_ hb₁ hb₂, Data.afterStep_of_lt hjn, S.fieldData_of_ne A hjn.ne]
+    have h := ((ℓ.step σ S.hLR).toDomainSeq.truncate n).mem_layerBonds.1 hb
+    rw [DomainSeq.truncate_Ω_of_le hjn.le, DomainSeq.truncate_Ω_of_le (Nat.succ_le_of_lt hjn)] at h
+    exact (ℓ.step σ S.hLR).toDomainSeq.mem_layerBonds.2 h
+  · intro hj b hb hb₁ hb₂
+    rw [S.fieldData_self A, S.stepField_eq_blockField A, Form1.cast_apply_cast]
+    by_cases hbs : (b.1, b.2) ∈ C.stepBonds hk σ.region
+    · rw [S.blockField_apply_of_mem hbs, GField.coe_move_apply, S.evaluationField_eq, hbg]
+    · rw [S.blockField_apply_of_notMem hbs, S.moveField_apply_of_notMem hbs, smul_zero, expU_zero, one_mul, hUV n hj b ?_ hb₁ hb₂,
+        Data.afterStep_self]
+      have h := ((ℓ.step σ S.hLR).toDomainSeq.truncate n).mem_layerBonds.1 hb
+      rw [DomainSeq.truncate_Ω_of_le le_rfl] at h
+      have h' : ∀ x, x ∈ (ℓ.step σ S.hLR).toDomainSeq.Ω (n + 1) → x ∈ (C.r (n + 1) hk).unionSites σ.region := fun x hx ↦ hΩ ▸ hx
+      exact (ℓ.step σ S.hLR).toDomainSeq.mem_layerBonds.2
+        ⟨h.1, fun h1 ↦ hbs (C.mem_stepBonds.2 (Or.inl (h' _ h1))), fun h1 ↦ hbs (C.mem_stepBonds.2 (Or.inr (h' _ h1)))⟩
 
-/-! ### The data of the old sequence at the moved field -/
+end HistoryTests.BoundaryChangeStep
 
-namespace DomainSeq
+end WilsonLoop
 
-variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r}
-  {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
-  {hG : G.LieInput} {𝔱 : TransportRule G S} {a₀v a₁v : ℝ} {n : ℕ} {hn : n + 1 ≤ S.k}
-  {V : Data G S}
+end CoreLean
 
-/-- **Off the bonds meeting `Ω_{n+1}` the moved field is `V^{(n)}`** (Core, `eq:fluctuation-weight`,
-`thm:fluctuation-coordinates`): the coordinates move the bonds `𝖻'` of the step only, which are the
-bonds of `T^{(n)}` meeting `Ω_{n+1}` (`fine_stepCoordinateSets`). -/
-theorem stepMovedField_apply_of_notMem (g : ℝ) (A : D.StepFluct hG n hn)
-    {b : Fin 4 × Site (S.cellNum n)} (hb : b ∉ S.bondsMeeting n (by omega) (D.Ω (n + 1))) :
-    D.stepMovedField hr hG 𝔱 a₀v a₁v n hn V g A b.1 b.2 =
-      evaluationField hr D univ hG 𝔱 a₀v a₁v n hn V b.1 b.2 := by
-  rw [← D.unitBond_mem_fine_stepCoordinateSets_iff hn] at hb
-  rw [stepMovedField, GField.cast_apply_eq, GField.glue_of_notMem hb, stepReference,
-    GField.cast_apply_eq, Site.cast_cast, Site.cast_rfl]
-
-variable {a₀v a₁v B₃ : ℝ} {Mc : ℕ} {ε₁ : ℝ}
-
-/-- **On the bonds of the layer `n` the moved field is the datum `V_n`** (Core, `def:step-setting`,
-"`U_{n+1}` reproduces its data"): in the setting of a step with `L ≤ M_c` and `ε₁ ≤ a^v_1`, the
-bonds of `Γ_n` do not meet `Ω_{n+1}`, where the moved field is `V^{(n)} = M^n(U_{n+1})`
-(`stepMovedField_apply_of_notMem`), and `M^n(U_{n+1}) = V_n` on them. -/
-theorem IsStepSetting.stepMovedField_apply_of_mem_layerBonds
-    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hε₁ : ε₁ ≤ a₁v)
-    (𝔱 : TransportRule G S) (g : ℝ) (A : D.StepFluct hG n hn) {b : Fin 4 × Site (S.cellNum n)}
-    (hb : b ∈ D.layerBonds n (by omega)) :
-    D.stepMovedField hr hG 𝔱 a₀v a₁v n hn V g A b.1 b.2 = V n b.1 b.2 := by
-  have hb' : b ∉ S.bondsMeeting n (by omega) (D.Ω (n + 1)) := by
-    rw [Scales.mem_bondsMeeting, not_or]
-    exact (D.mem_layerBonds.1 hb).2
-  rw [stepMovedField_apply_of_notMem g A hb', evaluationField_eq_fieldAverage,
-    hset.fieldAverage_stepBackgroundField hLMc hε₁ 𝔱 _ hb]
-
-omit [NeZero R] in
-/-- **`U_p(V)` reads the datum of the order `p` on the bonds with an end in `Ω_p` only** (Core,
-`def:regular-data`, `def:regular-fields`(ii), `def:minimal`): the bonds of the layer `p` of the
-sequence `Ω_1 ⊃ ⋯ ⊃ Ω_p` are those with an end in `Ω_p`, and the regularity of the data reads `V_p`
-on them only; at the order `0`, `Ω_0` is the torus. -/
-theorem orderBackground_update_eq {p : ℕ} (hp : p ≤ S.k) {F : GField G (S.cellNum p)}
-    (h : ∀ b : Fin 4 × Site (S.cellNum p), (S.cells p hp).centre b.2 ∈ D.Ω p ∨
-      (S.cells p hp).centre (b.2 + unit _ b.1) ∈ D.Ω p → F b.1 b.2 = V p b.1 b.2) :
-    D.orderBackground hr hG 𝔱 a₀v a₁v p (Function.update V p F) =
-      D.orderBackground hr hG 𝔱 a₀v a₁v p V := by
-  rcases p with _ | p
-  · have hF : F = V 0 := by
-      funext μ x
-      exact h (μ, x) (.inl (by rw [D.Ω_zero]; exact mem_univ _))
-    rw [hF, Function.update_eq_self]
-  have hlt : ∀ i < p + 1, Function.update V (p + 1) F i = V i := fun i hi ↦
-    Function.update_of_ne (by omega) _ _
-  have hΩ : (D.truncate (p + 1)).Ω (p + 1) = D.Ω (p + 1) := by simp [truncate]
-  -- the data agree on the bonds of the layers of `Ω_1 ⊃ ⋯ ⊃ Ω_{p+1}`
-  have hlayer : ∀ j (hj : j ≤ S.k), ∀ b ∈ (D.truncate (p + 1)).layerBonds j hj,
-      Function.update V (p + 1) F j b.1 b.2 = V j b.1 b.2 := by
-    intro j hj b hb
-    rcases eq_or_ne j (p + 1) with rfl | hj'
-    · rw [Function.update_self]
-      exact h b (by rw [← hΩ]; exact ((truncate D (p + 1)).mem_layerBonds.1 hb).1)
-    · rw [Function.update_of_ne hj']
-  -- and on the plaquettes of the layers
-  have hreg : ∀ ε, IsRegularData hr (D.truncate (p + 1)) univ (Function.update V (p + 1) F) ε ↔
-      IsRegularData hr (D.truncate (p + 1)) univ V ε := fun ε ↦ by
-    refine isRegularData_congr fun j hj q hq ↦ ?_
-    have hjp : j ≤ p + 1 := by
-      obtain ⟨-, ⟨x, -, hx⟩, -⟩ := (D.truncate (p + 1)).mem_layerPlaquettes.1 hq
-      by_contra hjp
-      simp [truncate, show ¬ j ≤ p + 1 from hjp] at hx
-    intro b _
-    rcases hjp.lt_or_eq with hjp | rfl
-    · exact dataPlaqField_apply_congr hj (fun i hi ↦ hlt i (by omega))
-        (by rw [Function.update_of_ne (by omega)])
-    · simp only [dataPlaqField, hlt p (by omega)]
-      split_ifs with hc
-      · rw [Function.update_self]
-        exact h b (by rwa [← hΩ])
-      · rfl
-  have hback : Data.background (Function.update V (p + 1) F) = V.background := by
-    rw [Data.background, Data.background, hlt 0 (by omega)]
-  simp only [orderBackground, Nat.add_one_ne_zero, ↓reduceIte]
-  rw [stepBackgroundField, stepBackgroundField, hback,
-    axialMinimiser_congr (hreg a₁v)
-      ⟨⟨fun j hj b hb _ _ ↦ hlayer j hj b hb⟩, fun b _ ↦ by rw [hback]⟩]
-
-omit [NeZero R] in
-/-- **At the order `0` the minimal configuration is the datum**: a field on the torus with the data
-`V` of the sequence `Ω_0 = 𝕋` of the order `0` is `V_0`, which `U_0(V) = V_0`
-(`orderBackground`) is. -/
-theorem orderBackground_zero_eq_of_mem_fieldsWithData {V' : Data G S} {U : GField G S.size}
-    (hU : SupportField.restrict univ U ∈ fieldsWithData hr (D.truncate 0) univ V') :
-    D.orderBackground hr hG 𝔱 a₀v a₁v 0 V' = U := by
-  have hU0 : V'.background = U := by
-    funext μ x
-    have h := hU 0 (Nat.zero_le _) (μ, x.cast S.cellNum_zero.symm)
-      ((D.truncate 0).mem_layerBonds.2 ⟨.inl (by simp [truncate, D.Ω_zero]),
-        by simp [truncate], by simp [truncate]⟩) (mem_univ _) (mem_univ _)
-    rw [SupportField.extend_restrict_univ] at h
-    rw [Data.background, GField.cast_apply_eq, ← h]
-    exact (GField.cast_apply_eq (S.fineSize_cellNum (j := 0) (Nat.zero_le _)) U μ _).trans
-      (by simp)
-  simp only [orderBackground, ↓reduceIte, hU0]
-
-/-- **`A(U_p(V')) = A(U)` for every critical configuration `U`** (Core, `thm:minimiser`(ii) with
-`lem:action`(ii)): if `thm:minimiser` holds for the sequence `Ω_1 ⊃ ⋯ ⊃ Ω_p` (`D.truncate p`) and
-the data `V'` are regular for it with a constant `ε ≤ a^v_1`, then every configuration `U` critical
-in `𝔘(a^v_0) ∩ 𝔙(V')` has the action of `U_p(V')`: they lie in one orbit of `𝒢_𝐁`
-(`IsCritical.action_stepBackgroundField_eq`), on which the action is constant; at the order `0`,
-`U` is the datum `V'_0` (`orderBackground_zero_eq_of_mem_fieldsWithData`). -/
-theorem action_orderBackground_eq_of_isCritical {p : ℕ} (hRM : 2 * S.L ≤ R * S.L ^ e)
-    (H : MinimalOrbit hr (D.truncate p) univ hG a₀v a₁v B₃) {V' : Data G S} {ε : ℝ}
-    (hεa : ε ≤ a₁v) (hV : IsRegularData hr (D.truncate p) univ V' ε) {U : GField G S.size}
-    (hU : IsCritical hr (D.truncate p) univ hG a₀v V' (SupportField.restrict univ U))
-    (𝔱 : TransportRule G S) :
-    (CoreLean.action (D.orderBackground hr hG 𝔱 a₀v a₁v p V').toConfig).re =
-      (CoreLean.action U.toConfig).re := by
-  rcases p with _ | p
-  · rw [orderBackground_zero_eq_of_mem_fieldsWithData hU.1.2]
-  · simp only [orderBackground, Nat.add_one_ne_zero, ↓reduceIte]
-    exact hU.action_stepBackgroundField_eq hRM H hV.nonneg hεa hV 𝔱
-
-/-- **`A(U_p(V')) = A(U)` for every minimal configuration `U`** (Core, `thm:minimiser`(i′) with
-`lem:action`(ii)): if `thm:minimiser` holds for the sequence `Ω_1 ⊃ ⋯ ⊃ Ω_p` (`D.truncate p`) and
-the data `V'` are regular for it with the constant `a^v_1`, then every minimal configuration `U` of
-`V'` has the action of `U_p(V')`: `U` is critical (`MinimalOrbit.isCritical_of_isMinimal`), and
-`action_orderBackground_eq_of_isCritical` applies. -/
-theorem action_orderBackground_eq_of_isMinimal {p : ℕ} (hRM : 2 * S.L ≤ R * S.L ^ e)
-    (H : MinimalOrbit hr (D.truncate p) univ hG a₀v a₁v B₃) {V' : Data G S}
-    (hV : IsRegularData hr (D.truncate p) univ V' a₁v) {U : GField G S.size}
-    (hU : IsMinimal hr (D.truncate p) univ hG a₀v V' (SupportField.restrict univ U))
-    (𝔱 : TransportRule G S) :
-    (CoreLean.action (D.orderBackground hr hG 𝔱 a₀v a₁v p V').toConfig).re =
-      (CoreLean.action U.toConfig).re :=
-  action_orderBackground_eq_of_isCritical hRM H le_rfl hV
-    (H.isCritical_of_isMinimal hV.nonneg le_rfl hV hU) 𝔱
-
-/-- **`A(U_n(e^{iB'}V^{(n)})) = A(U)`** (Core, the remark after `def:step-setting` and the proof of
-`lem:deviation-test-action`, "The action and the gauge fixing": "`U` is a minimal configuration of
-the sequence `Σ_1 ⊃ ⋯ ⊃ Σ_n` for the data with the field `e^{iB'}V^{(n)}` on `𝖻(𝒪)` and `V^{(n)}`
-on the other bonds of the layer `n`, and all the minimal configurations for given data have the
-same action"): in the setting of a step with `L ≤ M_c` and `ε₁ ≤ a^v_1`, where `thm:minimiser`
-holds for the old sequence `Ω_1 ⊃ ⋯ ⊃ Ω_n` (`D.truncate n`) and the data `V` are regular for it
-with a constant `ε₀ ≤ a^v_1`, if the moved field at `(g, A)` is `V_n` on the bonds meeting
-`Ω_{n+1}`, then the minimal configuration `U_n(e^{iB'}V^{(n)})` of the old sequence
-(`stepOldBackground`) has the action of every configuration `U` critical for the old sequence and
-the data `V`.
-
-The moved field is `V_n` on every bond with an end in `Ω_n`: on those meeting `Ω_{n+1}` by
-hypothesis, on the others, bonds of `Γ_n`, by `stepMovedField_apply_of_mem_layerBonds`; so
-`U_n(e^{iB'}V^{(n)}) = U_n(V)` (`orderBackground_update_eq`), which has the action of `U`
-(`action_orderBackground_eq_of_isCritical`). -/
-theorem IsStepSetting.action_stepOldBackground_eq
-    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hε₁ : ε₁ ≤ a₁v)
-    (hold : MinimalOrbit hr (D.truncate n) univ hG a₀v a₁v B₃) {ε₀ : ℝ} (hε₀a : ε₀ ≤ a₁v)
-    (hreg : IsRegularData hr (D.truncate n) univ V ε₀) {U : GField G S.size}
-    (hU : IsCritical hr (D.truncate n) univ hG a₀v V (SupportField.restrict univ U))
-    (𝔱 : TransportRule G S) {g : ℝ} {A : D.StepFluct hG n hn}
-    (hA : ∀ b ∈ S.bondsMeeting n (by omega) (D.Ω (n + 1)),
-      D.stepMovedField hr hG 𝔱 a₀v a₁v n hn V g A b.1 b.2 = V n b.1 b.2) :
-    (CoreLean.action (D.stepOldBackground hr hG 𝔱 a₀v a₁v n hn V g A).toConfig).re =
-      (CoreLean.action U.toConfig).re := by
-  rw [stepOldBackground, orderBackground_update_eq (by omega) fun b hb ↦ ?_]
-  · exact action_orderBackground_eq_of_isCritical (hset.two_mul_L_le hLMc) hold hε₀a hreg hU 𝔱
-  · by_cases hbm : b ∈ S.bondsMeeting n (by omega) (D.Ω (n + 1))
-    · exact hA b hbm
-    · rw [Scales.mem_bondsMeeting, not_or] at hbm
-      exact hset.stepMovedField_apply_of_mem_layerBonds hLMc hε₁ 𝔱 g A
-        (D.mem_layerBonds.2 ⟨hb, hbm⟩)
-
-end DomainSeq
-
-end CoreLean.WilsonLoop
+end

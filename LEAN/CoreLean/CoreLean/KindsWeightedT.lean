@@ -1,8 +1,9 @@
 module
 
+public import CoreLean.WalkLemmaStatements
 public import CoreLean.KindsWeighted
-public import CoreLean.RetainedBlockComposition
-public import CoreLean.SecondOperatorWalksT
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

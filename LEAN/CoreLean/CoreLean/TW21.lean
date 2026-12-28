@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.TW20
-public import CoreLean.WalkW1Frames
+public import CoreLean.WalkW1Bound
+public import CoreLean.TW4
+public import CoreLean.TW12
 
 @[expose] public section
 
@@ -30,10 +31,11 @@ theorem identity_iii (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput
         21 * L ≤ S.L ^ (e - m') → 10 * S.L ^ S.mM < S.L ^ S.mT →
         21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
         S.toContSeq.r1 (3 / 8) (dsf0 S) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-        ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (cw : ℝ), 0 < cw →
+        ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (cw : ℝ), 0 < cw →
           864 * (S.L : ℝ) ^ 6 * (2 * cw) ≤ 1 → 486 * (S.L : ℝ) ^ 6 * (2 * cw) ≤ a →
         ∀ (q : Cube S hM hR) (Φ : Quad S N), (toDomainsDirichlet S hM hR hD).InD q →
           Φ ∈ Qw (hM := hM) (hR := hR) (N := N) G cw q 0 → ∀ f : Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ,
+          piD (S.ef ⁻¹' ΩD) f = f →
           (((SequenceAverages.a0 S : ℝ) : ℂ) ^ 2 • (hCDir (N := N) S hM hR hD q *
               cinv (piD (scalarCubeDir (S := S) hM hR hme heM hD q)) (scalarCubeOp hM hR hme heM hD Φ.U q) *
               hCDir (N := N) S hM hR hD q)) (Lap (PairConcrete.aC S) Φ.U f) =
@@ -48,7 +50,7 @@ theorem identity_iii (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput
                   (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) Φ.U 1 f) := by
   obtain ⟨m₀, hm₀, a, ha, hF⟩ := frame_walk_data (N := N) G hGc hG hconn L hL
   refine ⟨m₀, hm₀, a, ha, ?_⟩
-  intro S hSL hM hR e m' hme heM he hm hRe hTor hRM21 hsumRM hD cw hcw h1 h2 q Φ hqD hΦ f
+  intro S hSL hM hR e m' hme heM he hm hRe hTor hRM21 hsumRM ΩD hD hWD cw hcw h1 h2 q Φ hqD hΦ f hf
   have hQ : Φ ∈ QSmall G cw 9 q := by simpa only [Qw, if_pos rfl, if_true] using hΦ
   obtain ⟨α, α₁, hα, hα₁, hlt, hsm⟩ := hQ
   have hsm' : smallCfg G q.1 (enl q 9) Φ.U cw cw := smallCfg_mono_ab (by linarith) (by linarith) hsm
@@ -61,9 +63,9 @@ theorem identity_iii (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput
   have hK : (toDomainsDirichlet S hM hR hD).InD q →
       IsUnit (ckern (piD (scalarCubeDir hM hR hme heM hD q)) (scalarCubeOp hM hR hme heM hD Φ.U q)) := by
     intro hq
-    rw [ckern_local hme heM hD Φ.U V (hm₀.trans hm) he hR₀ (wideDom_univ S) q hUV]
+    rw [ckern_local hme heM hD Φ.U V (hm₀.trans hm) he hR₀ Fact.out q hUV]
     obtain ⟨-, hu, -⟩ := hdat.cubes q hq
     exact hu
-  exact transposed_laplacian_identity hM hR hme heM hD Φ.U q hK f
+  exact transposed_laplacian_identity hM hR hme heM hD Φ.U q hK f hf
 
 end CoreLean.WalkFamilies

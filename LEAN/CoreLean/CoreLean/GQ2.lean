@@ -31,7 +31,7 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 
@@ -84,7 +84,7 @@ theorem gwQ1_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {q : Cube S hM hR}
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] {q : Cube S hM hR}
         (hq : (toDomainsDirichlet S hM hR hD).InD q),
         2 * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L : ℝ) ≤
           (((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).R *
@@ -105,7 +105,7 @@ theorem gwQ1_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
   have hLr1 : (1 : ℝ) ≤ Lr := by rw [hLr]; push_cast; have : (0 : ℝ) ≤ h₀ := Nat.cast_nonneg h₀; linarith
   refine ⟨mK, hmK, min cG (min (1 / 32) (aK / (18 * Lr ^ 2))),
     lt_min hcG (lt_min (by norm_num) (by positivity)), ?_⟩
-  intro S hSh hRM hnn hM hR e m' hme heM he hm hRe hD q hq hRMT hnT U α α₁ hα hα₁ hc hU
+  intro S hSh hRM hnn hM hR e m' hme heM he hm hRe ΩD hD hWD q hq hRMT hnT U α α₁ hα hα₁ hc hU
   have hSL : S.L = 2 * h₀ + 1 := by rw [L_eq S, hSh]
   have hLS : Lr = (S.L : ℝ) := by rw [hLr, hSL]
   have hcG' : α + α₁ ≤ cG := hc.trans (min_le_left _ _)
@@ -119,9 +119,8 @@ theorem gwQ1_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
   obtain ⟨V, hVU, -, -, hWS, -⟩ := hGlob S hSh hRM hnn hM hR hme heM hD hq U hα hα₁ hcG' hU
   have hSmallV : SmallOn G S q.1 (tcube S q.1 (cubeC hM hR (q := q)) 5) V α α₁ :=
     smallOn_congr (hSmallU.mono (tcube_mono S q.1 _ (by norm_num))) hVU
-  have hloc := hKer S hSL hM hR hme heM he hm hRe' hD (wideDom_univ S)
+  have hloc := hKer S hSL hM hR hme heM he hm hRe' hD Fact.out
     V V (fun _ _ _ => rfl) α α₁ hα hα₁ h32 haK' q hq hSmallV
-  rw [scalarCubeDir_univ hM hR hme heM hD hq] at hloc
   have hUV : ∀ μ x, x ∈ enl q 5 → x + unit _ μ ∈ enl q 5 → U μ x = V μ x :=
     fun μ x h1 h2 => (hVU μ x h1 h2).symm
   have hQ := gwQ1_HB hme heM hD hG V (KcC_nonneg S N) (thetaC_pos S N).le hq hloc

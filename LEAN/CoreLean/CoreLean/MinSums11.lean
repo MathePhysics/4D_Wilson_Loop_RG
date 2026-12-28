@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.MinSums10
-public import CoreLean.ZoneOrbit
+public import CoreLean.MinSums1
 
 @[expose] public section
 

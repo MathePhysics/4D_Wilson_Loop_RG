@@ -34,12 +34,12 @@ omit [NeZero N] in
 lemma walkConfig_mono {G : GaugeGroup N} {S : SeqDom} {ΩD : Set (Tor (ellT S.L S.mT))} {a a' : ℝ} (h : a ≤ a')
     {U : Config N (SequenceAverages.N0 S)} (hU : WalkConfig G S ΩD a U) : WalkConfig G S ΩD a' U := by
   obtain ⟨U₀, α₀, A, α₁, h1, h2, h3, h4, h5, h6, h7, h8⟩ := hU
-  exact ⟨U₀, α₀, A, α₁, h1, h2, h3, h4, h5, h6, h7, h8.trans h⟩
+  exact ⟨U₀, α₀, A, α₁, h1, h2, h3, h4, h5, h6, h7, h8.1.trans h, h8.2⟩
 
 omit [NeZero N] in
 /-- Admissibility for `𝔔_w = Qw c` is monotone in `c`. -/
 lemma admissible_Qw_mono {G : GaugeGroup N} {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-    {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ} {c c' : ℝ} (h : c ≤ c')
+    {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ} {c c' : ℝ} (h : c ≤ c')
     {Y : Set (Site (SequenceAverages.N0 S))} {Φ : Quad S N}
     (hΦ : Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G c) Y Φ) :
     Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G c') Y Φ :=
@@ -55,14 +55,14 @@ theorem cube_facts_uniform (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Li
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
         (S.toContSeq).r1 1 (dirichletBlockRate S N) ≤ ((S.L ^ e : ℕ) : ℝ) →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ (q : Cube S hM hR) (hq : (toDomainsDirichlet S hM hR hD).InD q) (U : Config N (SequenceAverages.N0 S))
         (α α₁ : ℝ), 0 ≤ α → 0 ≤ α₁ → α + α₁ ≤ c → smallCfg G q.1 (enl q 9) U α α₁ → CubeIn hme heM hD hG hq U) ∧
       (∀ (q : Cube S hM hR) (_ : (toDomainsDirichlet S hM hR hD).InD q) (U : Config N (SequenceAverages.N0 S))
         (α α₁ : ℝ), 0 ≤ α → 0 ≤ α₁ → α + α₁ ≤ c → smallCfg G q.1 (enl q 9) U α α₁ →
         HasBlockBound (pointDataKind (N := N) (S := S)) pointDataKind U
           (hCDir S hM hR hD q * blockDirichletLocalInv hM hR hme heM hD hG U q * hCDir S hM hR hD q *
-            blockSiteCorner hG S (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))) :
+            blockSiteCorner hG S (S.ef ⁻¹' ΩD) :
               Module.End ℂ (Site (SequenceAverages.N0 S) → Mat))
           (enl q 4) (Real.sqrt N * (Real.sqrt N * KcC S N * SequenceAverages.a0 S ^ 4)) (-4) (thetaC S N)) ∧
       (∀ (q : Cube S hM hR) (_ : (toDomainsDirichlet S hM hR hD).InD q) (U : Config N (SequenceAverages.N0 S))
@@ -74,7 +74,7 @@ theorem cube_facts_uniform (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Li
         (α α₁ : ℝ), 0 ≤ α → 0 ≤ α₁ → α + α₁ ≤ c → smallCfg G q.1 (enl q 9) U α α₁ →
         HasBlockBound (pointDataKind (N := N) (S := S)) sourceKind U
           (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-            Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Q1op hG hM hR hme heM hD q U :
+            Gqaop hM hR hme heM hD hq U * Q1op hG hM hR hme heM hD q U :
               Module.End ℂ (Site (SequenceAverages.N0 S) → Mat)) (enl q 6)
           (zConst S (Real.sqrt N * Cv S (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4))
             (Real.sqrt N * (Real.sqrt N * (Real.sqrt N * KcC S N * SequenceAverages.a0 S ^ 4)))
@@ -83,8 +83,8 @@ theorem cube_facts_uniform (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Li
         (α α₁ : ℝ), 0 ≤ α → 0 ≤ α₁ → α + α₁ ≤ c → smallCfg G q.1 (enl q 9) U α α₁ →
         HasBlockBound (pointDataKind (N := N) (S := S)) sourceKind U
           (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-            Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-              Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Q1op hG hM hR hme heM hD q U :
+            Gqaop hM hR hme heM hD hq U *
+              Gqaop hM hR hme heM hD hq U * Q1op hG hM hR hme heM hD q U :
               Module.End ℂ (Site (SequenceAverages.N0 S) → Mat)) (enl q 6)
           (z2Const S (Real.sqrt N * Cv S (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4))
             (Real.sqrt N * (Real.sqrt N * (Real.sqrt N * KcC S N * SequenceAverages.a0 S ^ 4)))
@@ -102,7 +102,7 @@ theorem cube_facts_uniform (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Li
   obtain ⟨C₁, hC₁0, hC₁⟩ := PartitionUnity.prof_lip
   refine ⟨max m₀c (max m₀I (max m₀1 (max m₀2 m₀E))), le_trans hm₀c (le_max_left _ _),
     min cc (min cI (min c₁ (min c₂ cE))), C₁, lt_min hcc (lt_min hcI (lt_min hc₁ (lt_min hc₂ hcE))), hC₁0, ?_⟩
-  intro S hhS hmM3 hRM hnn hM hR e m' hme heM he hm h21 hr1e hD
+  intro S hhS hmM3 hRM hnn hM hR e m' hme heM he hm h21 hr1e ΩD hD hWD
   have hm2 : 2 ≤ m' := le_trans hm₀c (le_trans (le_max_left _ _) hm)
   have hcc' : min cc (min cI (min c₁ (min c₂ cE))) ≤ cc := min_le_left _ _
   have hcI' : min cc (min cI (min c₁ (min c₂ cE))) ≤ cI := (min_le_right _ _).trans (min_le_left _ _)

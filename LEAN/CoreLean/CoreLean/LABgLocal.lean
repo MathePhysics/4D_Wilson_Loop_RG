@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.LABgPot
+public import CoreLean.LAVconsLocalA
 public import CoreLean.LABgDefs
 public import CoreLean.LABgNumbers
 
@@ -40,7 +42,7 @@ theorem bg_local (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     ∀ (ν : SettingNumbers) (κ mm aV0 aV1 B₃ εBF cloc : ℝ) (k n mM : ℕ)
       (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM) (hj : n < 𝒢.S.k) (mw : ℕ)
       (hmw' : mw ≤ (oldSeq 𝒢.S n).mM) (hC : RetainedBaseCells (oldSeq 𝒢.S n) mw) (B a₃ a₅ αb C₁₇ : ℝ)
-      (O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B (κ₁ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇) (m₁ R₁ : ℕ) (CS δ₀ : ℝ),
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B (κ₁ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇) (m₁ R₁ : ℕ) (CS δ₀ : ℝ),
       StepSizes 𝒢.S n mw hmw' hC (F.δ / 4) m₁ R₁ CS δ₀ →
     ∀ (hmn : 𝒢.S.mM + n ≤ (TT).mT + (TT).k) (g : ℝ), 0 < g → ∀ (E : ℕ → TermFamily (N := N) 𝒢.S) (β : ℕ → ℝ)
       (A : 𝒢.Fld), g * ‖A‖ < εf → ∀ Y : Set 𝒢.Tr, IsLocDomain 𝒢.S n Y →
@@ -55,7 +57,7 @@ theorem bg_local (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hθ : 0 < F.δ / 4 := by have := F.δ_pos; positivity
   refine ⟨crl₀ Krl cm hG rM R₀ c₁₂ C₁₉ (F.δ / 4) F.β 1 0,
     crl₀_pos (zero_le_one.trans hK1) hcm hG hrM R₀ hc₁₂ hC₁₉ hθ one_pos le_rfl, ?_⟩
-  intro κ₁ hκ₁ γ εf hγ hεf ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 hj mw hmw' hC B a₃ a₅ αb C₁₇ O m₁ R₁ CS δ₀ hsz hmn g hg E β A
+  intro κ₁ hκ₁ γ εf hγ hεf ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 hj mw hmw' hC B a₃ a₅ αb C₁₇ ΩD hWD O m₁ R₁ CS δ₀ hsz hmn g hg E β A
     hA Y hY
   have hSh : hS 𝒢.S = hS R₀ := by change (𝒢.S.L - 1) / 2 = (R₀.L - 1) / 2; rw [𝒢.L_eq]
   have hL28 : 28 ≤ 𝒢.S.L := 𝒢.L_eq ▸ h28

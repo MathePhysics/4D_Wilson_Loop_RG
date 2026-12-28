@@ -34,11 +34,11 @@ lemma dataFunctional_comm (w ν : LBond S → Mat) : dataFunctional w ν = dataF
 
 /-- **`Δ^{(2)} = Δ^{(2)}_w`** with `w = (QG_πQ^*)^{-1}QG_π𝐉`, at every quadruple. -/
 theorem delta2D_eq {G : GaugeGroup N} (hG : G.LieInput) (D : Set (Site (SequenceAverages.N0 S))) (Φ : Quad S N) :
-    delta2D hG D Φ = delta2w Φ.U (cinv (piFun hG (LBond S))
+    delta2D hG D Φ = delta2w Φ.U (cinv (BlockFormDirichlet.piRet hG S (S.ef '' D))
       (Qseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U ∘ₗ gpiD hG D Φ ∘ₗ
         QseqStar S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)
       (Qseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U (gpiD hG D Φ Φ.J))) := by
-  set w := cinv (piFun hG (LBond S))
+  set w := cinv (BlockFormDirichlet.piRet hG S (S.ef '' D))
       (Qseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U ∘ₗ gpiD hG D Φ ∘ₗ
         QseqStar S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)
       (Qseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U (gpiD hG D Φ Φ.J)) with hw
@@ -51,6 +51,14 @@ theorem delta2D_eq {G : GaugeGroup N} (hG : G.LieInput) (D : Set (Site (Sequence
     rw [dataFunctional_comm, hw, minimiser_transpose hG D Φ, LinearMap.smul_apply, map_smul, LinearMap.smul_apply,
       smul_eq_mul]
   exact congrArg (fun β => symOp (pairForm1 (aC S)) (pairForm1_nondegenerate (a0_pos S)) β) hβ
+
+/-- `delta2D_eq` with the layer bonds of `Ω_D`. -/
+theorem delta2D_eq_dir {G : GaugeGroup N} (hG : G.LieInput) (ΩD : Set (Tor (ellT S.L S.mT))) (Φ : Quad S N) :
+    delta2D hG (S.ef ⁻¹' ΩD) Φ = delta2w Φ.U (cinv (BlockFormDirichlet.piRet hG S ΩD)
+      (Qseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U ∘ₗ gpiD hG (S.ef ⁻¹' ΩD) Φ ∘ₗ
+        QseqStar S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)
+      (Qseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U (gpiD hG (S.ef ⁻¹' ΩD) Φ Φ.J))) := by
+  rw [delta2D_eq hG (S.ef ⁻¹' ΩD) Φ, BlockFormDirichlet.piRet_image hG S ΩD]
 
 /-- **`𝐉 = f_{𝔰_𝐉}`**: the source in divergence form of the second entry `(K, ψ, p)` is `𝐉`. -/
 lemma fSource_second (Φ : Quad S N) : fSource Φ.U (Φ.K, Φ.ψ, Φ.p) = Φ.J := by

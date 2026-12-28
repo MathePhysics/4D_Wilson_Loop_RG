@@ -4,7 +4,7 @@ public import CoreLean.SmallFieldBlocks
 public import CoreLean.WilsonLoop.Core.RegularFieldsMove
 public import CoreLean.WilsonLoop.Core.SequenceLevelMove
 public import CoreLean.WilsonLoop.Core.SequenceSiteDistance
-public import CoreLean.WilsonLoop.Core.StepOldBackground
+public import CoreLean.WilsonLoop.Core.OldSequenceMovedMinimal
 public import CoreLean.WilsonLoop.Core.TorusBackground
 public import CoreLean.WilsonLoop.GaugeGroup.LieComplexification
 

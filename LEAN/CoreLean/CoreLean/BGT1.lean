@@ -1,9 +1,9 @@
 module
 
-public import CoreLean.BGA5
-public import CoreLean.RegMem7
 public import CoreLean.LCM6
 public import CoreLean.DT1
+public import CoreLean.BGA5
+public import CoreLean.RegMem5
 
 @[expose] public section
 
@@ -22,8 +22,8 @@ Lean form: `prop:landau-variants` for boxes is the box theorem `RetainedBoxGauge
 `LR₁M₁ ≤ M`, `M₁ ≤ M` (as in `regular_membership`); "`α^* ≤ c₂` and `2α^*` is a constant `ε₁` of
 `thm:background-field` on the supports `Z ⊂ X`" are the smallness conditions of `critical_membership` (`α^* ≤ c`,
 `L²α^* ≤ c`, `L²B₃·2α^* ≤ c`, `C'_d·2α^* ≤ a'^v_1`, `2α^* ≤ a^v_1`); the hypothesis `X ∈ 𝐃_j` and `j ≥ 1` are not used.
-The background `U_{n+1}` enters through its properties: values in `G`, regular with `α^b` and with `a^v_0`, critical.
-* `baseFieldBounds_of_regular_on`, `background_terms`. -/
+The background `U_{n+1}` enters through its properties: values in `G`, regular on the support of the step with `α^b` and with `a^v_0`, critical.
+* `SupportNear.ext`, `background_terms`. -/
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -39,20 +39,27 @@ open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators LatticePat
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-omit [NeZero N] in
-/-- A regular field satisfies the field bounds of the base setting on every set of sites. -/
-theorem baseFieldBounds_of_regular_on {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom)
-    (Z : Set (Site (SequenceAverages.N0 S))) {U : Config N (SequenceAverages.N0 S)} {α : ℝ} (hα : 0 ≤ α)
-    (hreg : RegularField S hG U α) : RetainedBaseFieldBounds (S := S) hG Z U α := by
-  intro j hj
-  refine ⟨fun μ ν x hP => ?_, fun μ x hx hx' _ => ?_⟩
-  · by_cases hμν : μ = ν
-    · subst hμν
-      rw [LatticePaths.plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
-      have := Lattices.sp_pos S.Lpos (k := S.k) j
-      positivity
-    exact (hreg.2 j hj).1 μ ν x hμν ⟨hP.1.2, hP.2.1.2, hP.2.2.1.2, hP.2.2.2.2⟩
-  · exact (hreg.2 j hj).2 μ x hx.2 hx'.2
+/-- **The points within `ra_j` of `X ⊂ Ω_j`, `j ≥ 1`, lie in the support**, for `Lr ≤ M`. -/
+theorem SupportNear.ext {S : SeqDom} {W : Set (Site (SequenceAverages.N0 S))} (hW : SupportNear S W) {j : ℕ}
+    (hj1 : 1 ≤ j) (hjk : j ≤ S.k) {X : Set (Tor (ellT S.L S.mT))} (hX : X ⊆ S.Ω j) {r : ℕ}
+    (hr : S.L * r ≤ S.L ^ S.mM) : fineSet S (extSet S X ((r : ℕ) * sp S.L S.k j)) ⊆ W := by
+  intro x hx
+  have hd : ((r : ℕ) : ℝ) * sp S.L S.k j ≤ ((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k (j - 1) := by
+    have e : sp S.L S.k j = S.L * sp S.L S.k (j - 1) := by
+      simp only [sp]
+      rw [show j = j - 1 + 1 by omega, pow_succ, Nat.add_sub_cancel]
+      ring
+    rw [e, ← mul_assoc, mul_comm ((r : ℕ) : ℝ)]
+    exact mul_le_mul_of_nonneg_right (by exact_mod_cast hr) (Lattices.sp_pos (k := S.k) S.Lpos (j - 1)).le
+  by_cases hj : j = 1
+  · subst hj
+    obtain ⟨v, hv, hvx⟩ := hx
+    exact hW x v (hX hv) (hvx.trans (hd.trans
+      (mul_le_mul_of_nonneg_left (Lattices.SeqDom.sp_mono S (Nat.zero_le 1)) (Nat.cast_nonneg _))))
+  · have h := extSet_subset_Omega S hjk hX hd hx
+    refine hW x (S.ef x) (S.Ω_anti (show 1 ≤ j - 1 by omega) h) ?_
+    rw [dist_self]
+    exact (gridSide_pos S S.mM 1).le
 
 /-- **`lem:background-terms`** (see the module documentation). -/
 theorem background_terms_rep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
@@ -62,14 +69,15 @@ theorem background_terms_rep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
     ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.Good →
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.P.ϱ ≤ Q.layer.ϱb → 2 * S.L ≤ S.R * S.L ^ S.mM →
       m₁ ≤ S.mM → S.L * (R₁ * S.L ^ m₁) ≤ S.L ^ S.mM →
-    ∀ (U : Config N (SequenceAverages.N0 S)), RegularField S hG U Q.P.aV0 → CriticalField S hG U →
-    ∀ αb : ℝ, 0 < αb → RegularField S hG U αb →
+    ∀ {W : Set (Site (SequenceAverages.N0 S))}, SupportNear S W →
+    ∀ (U : Config N (SequenceAverages.N0 S)), RegularOn S hG W U Q.P.aV0 → CriticalField S hG U →
+    ∀ αb : ℝ, 0 < αb → RegularOn S hG W U αb →
       20 * (S.L : ℝ) ^ 4 * (S.L : ℝ) ^ S.mM * αb ≤ c₅ →
       max 1 ((S.L : ℝ) ^ 3 * B₂) * αb ≤ c → (S.L : ℝ) ^ 2 * (max 1 ((S.L : ℝ) ^ 3 * B₂) * αb) ≤ c →
       (S.L : ℝ) ^ 2 * (Q.P.B₃ * (2 * (max 1 ((S.L : ℝ) ^ 3 * B₂) * αb))) ≤ c →
       Q.P.C_d' * (2 * (max 1 ((S.L : ℝ) ^ 3 * B₂) * αb)) ≤ Q.P.aV1' →
       2 * (max 1 ((S.L : ℝ) ^ 3 * B₂) * αb) ≤ Q.P.aV1 →
-    ∀ (j : ℕ), j ≤ S.k → ∀ (X : Set (Tor (ellT S.L S.mT))), X ⊆ S.Ω j →
+    ∀ (j : ℕ), 1 ≤ j → j ≤ S.k → ∀ (X : Set (Tor (ellT S.L S.mT))), X ⊆ S.Ω j →
     ∀ α₀ α₁ : ℝ, max 1 ((S.L : ℝ) ^ 3 * B₂) * αb ≤ α₀ → 0 < α₁ →
       PairSpaceRep Q j X α₀ α₁ α₀ (restrictPair S X U (current (aC S) hG U))
         (restrictSupport S (fineSet S X) U) 0 := by
@@ -77,8 +85,8 @@ theorem background_terms_rep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
   obtain ⟨c₅, B₂, hc₅, hB₂, hBG⟩ := regular_box_gauge hG R₀.three_le_L R₀.L_odd hSize hBox
   obtain ⟨c, hc, hCM⟩ := critical_membership_rep G hG hGc hconn (hS R₀) (by have := SequenceAverages.L_eq R₀; have := R₀.three_le_L; omega)
   refine ⟨c₅, B₂, c, hc₅, hB₂, hc, ?_⟩
-  intro S Q hSL hP hM hϱ hRMS hm₁ hRM U hRegV hCrit αb hαb hReg h20 hαc hαLc hαBc hadm haV1 j hjk X hXj α₀ α₁
-    hα₀ hα₁
+  intro S Q hSL hP hM hϱ hRMS hm₁ hRM W hWn U hRegV hCrit αb hαb hReg h20 hαc hαLc hαBc hadm haV1 j hj1 hjk X
+    hXj α₀ α₁ hα₀ hα₁
   set αs := max 1 ((S.L : ℝ) ^ 3 * B₂) * αb with hαs
   have hspj := Lattices.sp_pos (k := S.k) S.Lpos j
   have hmax1 : (1 : ℝ) ≤ max 1 ((S.L : ℝ) ^ 3 * B₂) := le_max_left _ _
@@ -86,14 +94,19 @@ theorem background_terms_rep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
   have hαs0 : 0 < αs := hαb.trans_le hbαs
   have hSh : hS S = hS R₀ := by
     have h1 := SequenceAverages.L_eq S; have h2 := SequenceAverages.L_eq R₀; omega
+  have hcol : SupportCollar S W := hWn.collar (by
+    have h1 : 1 ≤ S.L ^ Q.mc := Nat.one_le_pow _ _ S.Lpos
+    have h2 : 2 * (27 + S.L) * 1 ≤ 2 * (27 + S.L) * S.L ^ Q.mc := Nat.mul_le_mul_left _ h1
+    omega)
+  obtain ⟨hPlL, hJL⟩ := layer_of_support hcol hReg.2 hj1 hjk
   -- the plaquettes and the current on `X ⊂ Ω_j`
   have hPl : ∀ μ ν x, μ ≠ ν → PlaqIn (fineSet S X) μ ν x →
-      hs ((plaq U μ ν x : Mat) - 1) ≤ αs * (a0 S / sp S.L S.k j) ^ 2 := fun μ ν x hμν hP =>
-    ((hReg.2 j hjk).1 μ ν x hμν ⟨hXj hP.1, hXj hP.2.1, hXj hP.2.2.1, hXj hP.2.2.2⟩).trans
+      hs ((plaq U μ ν x : Mat) - 1) ≤ αs * (a0 S / sp S.L S.k j) ^ 2 := fun μ ν x _ hP =>
+    (hPlL μ ν x ⟨hXj hP.1, hXj hP.2.1, hXj hP.2.2.1, hXj hP.2.2.2⟩).trans
       (mul_le_mul_of_nonneg_right hbαs (sq_nonneg _))
   have hJ : ∀ μ x, x ∈ bondsOf (fineSet S X) μ → sp S.L S.k j ^ 3 * ‖current (aC S) hG U μ x‖ ≤ αs := by
     intro μ x hx
-    have h := (hReg.2 j hjk).2 μ x (hXj hx.1) (hXj hx.2)
+    have h := hJL μ x (hXj hx.1) (hXj hx.2)
     have hp : 0 < sp S.L S.k j ^ 3 := by positivity
     rw [le_div_iff₀ hp] at h
     nlinarith only [h, hbαs]
@@ -115,7 +128,7 @@ theorem background_terms_rep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
       refine le_of_eq_of_le ?_ h20
       ring
     have hgauge := hBG S hSL hm₁ hRM hjk hXj U hαb.le (fun μ x _ _ => hReg.1 μ x)
-      (baseFieldBounds_of_regular_on hG S _ hαb.le hReg) B hB hbud
+      (retainedBaseFieldBounds_subset (hWn.ext hj1 hjk hXj hRM) hReg.2) B hB hbud
     have hK : B₂ * (boxSide S j B / sp S.L S.k j) * ((S.L : ℝ) ^ 3 * αb) ≤
         boxSide S j B / sp S.L S.k j * Q.Br * αs := by
       have hmax2 : (S.L : ℝ) ^ 3 * B₂ ≤ max 1 ((S.L : ℝ) ^ 3 * B₂) := le_max_right _ _
@@ -128,7 +141,8 @@ theorem background_terms_rep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
       (BoxGauge.mono hgauge hK)
     exact support_config_value_on S _ U μ _ (box_bond_mem S hB hx hx')
   -- `lem:critical-membership` with `α^*`, and the monotonicity
-  have hmem := (hCM S (hSh) Q hP hM hϱ hRMS U hRegV hCrit j hjk X hXj αs hαs0 hαc hαLc hαBc hadm haV1 hPl hBoxes
+  have hmem := (hCM S (hSh) Q hP hM hϱ hRMS hcol U hRegV hCrit j hjk X hXj
+    (fun _ hx => hcol.mem hj1 (hXj hx)) αs hαs0 hαc hαLc hαBc hadm haV1 hPl hBoxes
     hJ).2 α₁ hα₁
   exact hmem.mono hα₀ le_rfl hα₀
 
@@ -140,20 +154,21 @@ theorem background_terms (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.Good →
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.P.ϱ ≤ Q.layer.ϱb → 2 * S.L ≤ S.R * S.L ^ S.mM →
       m₁ ≤ S.mM → S.L * (R₁ * S.L ^ m₁) ≤ S.L ^ S.mM →
-    ∀ (U : Config N (SequenceAverages.N0 S)), RegularField S hG U Q.P.aV0 → CriticalField S hG U →
-    ∀ αb : ℝ, 0 < αb → RegularField S hG U αb →
+    ∀ {W : Set (Site (SequenceAverages.N0 S))}, SupportNear S W →
+    ∀ (U : Config N (SequenceAverages.N0 S)), RegularOn S hG W U Q.P.aV0 → CriticalField S hG U →
+    ∀ αb : ℝ, 0 < αb → RegularOn S hG W U αb →
       20 * (S.L : ℝ) ^ 4 * (S.L : ℝ) ^ S.mM * αb ≤ c₅ →
       max 1 ((S.L : ℝ) ^ 3 * B₂) * αb ≤ c → (S.L : ℝ) ^ 2 * (max 1 ((S.L : ℝ) ^ 3 * B₂) * αb) ≤ c →
       (S.L : ℝ) ^ 2 * (Q.P.B₃ * (2 * (max 1 ((S.L : ℝ) ^ 3 * B₂) * αb))) ≤ c →
       Q.P.C_d' * (2 * (max 1 ((S.L : ℝ) ^ 3 * B₂) * αb)) ≤ Q.P.aV1' →
       2 * (max 1 ((S.L : ℝ) ^ 3 * B₂) * αb) ≤ Q.P.aV1 →
-    ∀ (j : ℕ), j ≤ S.k → ∀ (X : Set (Tor (ellT S.L S.mT))), X ⊆ S.Ω j →
+    ∀ (j : ℕ), 1 ≤ j → j ≤ S.k → ∀ (X : Set (Tor (ellT S.L S.mT))), X ⊆ S.Ω j →
     ∀ α₀ α₁ : ℝ, max 1 ((S.L : ℝ) ^ 3 * B₂) * αb ≤ α₀ → 0 < α₁ →
       restrictPair S X U (current (aC S) hG U) ∈ pairSpace₂ Q j X α₀ α₁ := by
   obtain ⟨c₅, B₂, c, hc₅, hB₂, hc, hrep⟩ := background_terms_rep G hG hGc hconn R₀ hSize hBox
-  refine ⟨c₅, B₂, c, hc₅, hB₂, hc, fun S Q hSL hP hM hϱ hRMS hm₁ hRM U hRegV hCrit αb hαb hReg h20 hαc hαLc hαBc
-    hadm haV1 j hjk X hXj α₀ α₁ hα₀ hα₁ => ⟨_, _, hrep S Q hSL hP hM hϱ hRMS hm₁ hRM U hRegV hCrit αb hαb hReg h20 hαc
-      hαLc hαBc hadm haV1 j hjk X hXj α₀ α₁ hα₀ hα₁⟩⟩
+  refine ⟨c₅, B₂, c, hc₅, hB₂, hc, fun S Q hSL hP hM hϱ hRMS hm₁ hRM W hWn U hRegV hCrit αb hαb hReg h20 hαc hαLc
+    hαBc hadm haV1 j hj1 hjk X hXj α₀ α₁ hα₀ hα₁ => ⟨_, _, hrep S Q hSL hP hM hϱ hRMS hm₁ hRM hWn U hRegV hCrit αb hαb hReg h20
+      hαc hαLc hαBc hadm haV1 j hj1 hjk X hXj α₀ α₁ hα₀ hα₁⟩⟩
 
 end RetainedSmallField
 end CoreLean

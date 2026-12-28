@@ -1,10 +1,11 @@
 module
 
-public import CoreLean.CovGaugeCharts
 public import CoreLean.CubeBlockClause
-public import CoreLean.LIIr
-public import CoreLean.DT4b
+public import CoreLean.CubeGaugeParts
 public import CoreLean.CovariantGaugeStatement
+public import CoreLean.DT4b
+public import CoreLean.CovGaugeCharts
+public import CoreLean.LIIr
 
 @[expose] public section
 

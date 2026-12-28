@@ -6,7 +6,7 @@ public import CoreLean.GD28
 
 /-! # The family of `lem:g-walks`
 
-BALABAN_CORE.tex, proof of `lem:g-walks` (l. 9958–9988), at `Ω_D = 𝕋`: the walks and the terms of the family of `G`,
+BALABAN_CORE.tex, proof of `lem:g-walks` (l. 9958–9988), on a wide Dirichlet domain `Ω_D`: the walks and the terms of the family of `G`,
 assembled through `gw_seq` from the families of the factors. These are the scalar families of `sup_src_families`
 (walks `supWalk`), the families of one cube (walks `cubeWalk` of the radius `0` or `2`), the family of the block
 inverse (walks `sbiWalk`, terms `P_𝐁 ∘ sbiOp`), and the family of `G₀` (walks `cubeWalk` of the radius `0`).
@@ -34,19 +34,19 @@ section
 variable {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 
 /-- **The indices of the family of `C`** (`ScalarBlockInverseWalksStatementT`). -/
-abbrev sbiIT (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW) : Type :=
+abbrev sbiIT {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW) : Type :=
   SbiIdx hD (supWalk hD RW) (supWalk hD RW) (cubeWalk hD RW 0 (Nat.zero_le _)) (cubeWalk hD RW 2 hRW)
     (cubeWalk hD RW 2 hRW) (cubeWalk hD RW 0 (Nat.zero_le _)) (cubeWalk hD RW 0 (Nat.zero_le _))
 
 /-- **The walks of the family of `C`** (`ScalarBlockInverseWalksStatementT`). -/
-abbrev sbiWT (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW) :=
+abbrev sbiWT {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW) :=
   sbiWalk hD (ωA := supWalk hD RW) (ωG := supWalk hD RW) (ωQ := cubeWalk hD RW 0 (Nat.zero_le _))
     (ωZ1 := cubeWalk hD RW 2 hRW) (ωZ2 := cubeWalk hD RW 2 hRW) (cubeWalk hD RW 0 (Nat.zero_le _))
     (cubeWalk hD RW 0 (Nat.zero_le _))
 
 /-- **The terms of the family of `C`** (`ScalarBlockInverseWalksStatementT`). -/
 abbrev sbiKT {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW) :=
+    {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW) :=
   sbiOp hG hme heM hD (ωA := supWalk hD RW) (ωG := supWalk hD RW) (ωQ := cubeWalk hD RW 0 (Nat.zero_le _))
     (ωZ1 := cubeWalk hD RW 2 hRW) (ωZ2 := cubeWalk hD RW 2 hRW) (ωE := cubeWalk hD RW 0 (Nat.zero_le _))
     (ωI := cubeWalk hD RW 0 (Nat.zero_le _)) (supKA hme heM hD) (supKG hme heM hD)
@@ -55,7 +55,7 @@ end
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 variable (G : GaugeGroup N) (hG : G.LieInput) (RW : ℕ) (hRW : 2 ≤ RW)
 
 /-- The walks of the families of the four directions in the family of `G`. -/

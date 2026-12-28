@@ -15,6 +15,11 @@ constraint, the form of a level.
 ## Main statements
 
 * `LinearMap.IsSymmetric.ext_of_inner_map_self`.
+
+## Implementation notes
+
+A Mathlib candidate, for `Mathlib/Analysis/InnerProductSpace/Symmetric.lean`, next to
+`LinearMap.IsSymmetric.inner_map_self_eq_zero`.
 -/
 
 @[expose] public section

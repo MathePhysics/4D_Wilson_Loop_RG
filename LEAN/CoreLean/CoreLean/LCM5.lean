@@ -1,7 +1,11 @@
 module
 
-public import CoreLean.LCM4
+public import CoreLean.LP4a
 public import CoreLean.LP4c
+public import CoreLean.LP4j
+public import CoreLean.LCM2
+public import CoreLean.LCM3
+public import CoreLean.LCM4
 public import CoreLean.LDR3
 
 @[expose] public section
@@ -98,8 +102,10 @@ theorem derived_bounds_critical {G : GaugeGroup N} {hG : G.LieInput} (hGc : IsCl
         SupportDeviationDefined hG Q' P hm Y U V → ‖supportDeviation hG Q' P hm Y U V‖ < P.C_d * ε₁ →
         RetainedSupportedMinimalOrbitAt hG T₁ Yf₁ (supportData hG Q' P hm Y U) P.aV0 (P.B₃ * ε₁) →
         ∃ d : SupportChart hG Q' P hm Y U V, d.ε₁ = ε₁)
-    (U : Config N (SequenceAverages.N0 S)) (hReg : RegularField S hG U Q.P.aV0) (hCrit : CriticalField S hG U)
-    {j : ℕ} (hjk : j ≤ S.k) (X : Set (Tor (ellT S.L S.mT))) (hXj : X ⊆ S.Ω j)
+    {W : Set (Site (SequenceAverages.N0 S))} (hcolW : SupportCollar S W)
+    (U : Config N (SequenceAverages.N0 S)) (hU : ∀ μ x, U μ x ∈ G.carrier)
+    (hReg : RetainedBaseFieldBounds (S := S) hG W U Q.P.aV0) (hCrit : CriticalField S hG U)
+    {j : ℕ} (hjk : j ≤ S.k) (X : Set (Tor (ellT S.L S.mT))) (hXj : X ⊆ S.Ω j) (hXW : fineSet S X ⊆ W)
     {α₀ : ℝ} (hα₀ : 0 < α₀) (hαL : α₀ ≤ cL) (hαm : (S.L : ℝ) ^ 2 * α₀ ≤ cmem)
     (hαs : (S.L : ℝ) ^ 2 * (Q.P.B₃ * (2 * α₀)) ≤ cSmall)
     (hadm : Q.P.C_d' * (2 * α₀) ≤ Q.P.aV1') (haV1 : 2 * α₀ ≤ Q.P.aV1)
@@ -131,7 +137,7 @@ theorem derived_bounds_critical {G : GaugeGroup N} {hG : G.LieInput} (hGc : IsCl
       (SeqDom.ef (derivedReblock S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z) ⁻¹' Z)
       (restrictSupport (derivedReblock S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z)
         (SeqDom.ef (derivedReblock S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z) ⁻¹' Z) U)) :=
-    supportedConfigValue_isGField _ G _ _ (fun b => hReg.1 b.val.1 b.val.2)
+    supportedConfigValue_isGField _ G _ _ (fun b => hU b.val.1 b.val.2)
   have hplaqZ : ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef (derivedReblock S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z) ⁻¹' Z) μ ν x →
       hs ((plaq (supportedConfigValue (derivedReblock S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z)
         (SeqDom.ef (derivedReblock S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z) ⁻¹' Z)
@@ -224,7 +230,8 @@ theorem derived_bounds_critical {G : GaugeGroup N} {hG : G.LieInput} (hGc : IsCl
         rw [show (derivedReblock S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z).Ω j' = ∅ from e] at hx
         exact hx.elim
   obtain ⟨u, hu, -, hrel⟩ := critical_derived_self (Q := derivedSeq S hG Q.P Q.mc m hmk Q.mc_le Z) (P := Q.P)
-    (hm := Q.m₁_le) (Y := Z) hGc hconn hRMS rfl rfl rfl hNest hcol hRM U haV0.le hReg hCrit
+    (hm := Q.m₁_le) (Y := Z) hGc hconn hRMS rfl rfl rfl hNest hcol hRM W hcolW
+    (fun x hx => hXW (hZX hx)) U hU hReg hCrit
     hOrbV (Classical.choice hD).toSupport
   have hWeq : ∀ μ x, x ∈ bondsOf (fineSet S Z) μ →
       derivedMinimiser S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z U U μ x = (U.gauge u) μ x := by

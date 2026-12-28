@@ -1,7 +1,7 @@
 module
 
+public import CoreLean.RemBallCells
 public import CoreLean.RemCountTerms
-public import CoreLean.RemStepCells
 
 @[expose] public section
 

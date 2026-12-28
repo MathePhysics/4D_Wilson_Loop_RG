@@ -1,9 +1,11 @@
 module
 
-public import CoreLean.SFOpBridge
-public import CoreLean.GridScalarFam
-public import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
-public import CoreLean.WilsonLoop.Proof.LatticeInvariance
+public import CoreLean.WilsonLoop.Proof.LatticeSymmetry
+public import CoreLean.GridSupT
+public import CoreLean.WilsonLoop.Core.Localisation
+public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+public import Mathlib.MeasureTheory.Measure.Complex
+public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
 
 @[expose] public section
 
@@ -108,6 +110,8 @@ theorem Gp_cube_map {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (�
     (q : (WalkBridge.toScales T hM hR).Idx) (hqn : (q.1 : ℕ) ≤ n) (hjk : (q.1 : ℕ) + 1 ≤ T.k)
     (hj : (q.1 : ℕ) ≤ T.k) (hj' : (q.1 : ℕ) ≤ T'.k)
     (href : refSite (N := SequenceAverages.N0 T) T.L T.mM q.1 q.2 ∈ X) (hci : ciSite q ∈ X)
+    {D : Set (Site (SequenceAverages.N0 T))} {D' : Set (Site (SequenceAverages.N0 T'))}
+    (hDc : ∀ x ∈ X, τ.map x ∈ D' ↔ x ∈ D)
     (U : Config N (SequenceAverages.N0 T)) (U' : Config N (SequenceAverages.N0 T'))
     (hdom : ∀ x ∈ ballC q ((cubeSpec T e m' r hme heM q.1 hj (cubeC hM hR (q := q))).ρ 0),
       ∀ i, (q.1 : ℕ) ≤ i → i ≤ (q.1 : ℕ) + 1 → (T'.ef (τ.map x) ∈ T'.Ω i ↔ T.ef x ∈ T.Ω i))
@@ -125,20 +129,21 @@ theorem Gp_cube_map {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (�
     (hN : 4 * ((Rd : ℤ) + R) < (SequenceAverages.N0 T : ℤ))
     (hN' : 4 * ((Rd : ℤ) + R) < (SequenceAverages.N0 T' : ℤ))
     (g : Site (SequenceAverages.N0 T) → Matrix (Fin N) (Fin N) ℂ) :
-    τ.transportL (ballC q ((cubeSpec T e m' r hme heM q.1 hj (cubeC hM hR (q := q))).ρ 0))
-      (cinv (SequenceOperators.piF0 hG (ballC q ((cubeSpec T e m' r hme heM q.1 hj (cubeC hM hR (q := q))).ρ 0)))
+    τ.transportL (D ∩ ballC q ((cubeSpec T e m' r hme heM q.1 hj (cubeC hM hR (q := q))).ρ 0))
+      (cinv (SequenceOperators.piF0 hG (D ∩ ballC q ((cubeSpec T e m' r hme heM q.1 hj (cubeC hM hR (q := q))).ρ 0)))
         (SequenceOperators.DeltaP (cubeSpec T e m' r hme heM q.1 hj (cubeC hM hR (q := q))).toSeqDom (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1) g) =
-      cinv (SequenceOperators.piF0 hG (ballC (hM := hM') (hR := hR') (τ.cubeMap hk q)
+      cinv (SequenceOperators.piF0 hG (D' ∩ ballC (hM := hM') (hR := hR') (τ.cubeMap hk q)
           ((cubeSpec T e m' r hme heM q.1 hj (cubeC hM hR (q := q))).ρ 0)))
         (SequenceOperators.DeltaP (cubeSpec T' e m' r hme heM' q.1 hj' (cubeC hM' hR' (q := τ.cubeMap hk q))).toSeqDom (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U' 1)
-        (τ.transportL (ballC q ((cubeSpec T e m' r hme heM q.1 hj (cubeC hM hR (q := q))).ρ 0)) g) := by
+        (τ.transportL (D ∩ ballC q ((cubeSpec T e m' r hme heM q.1 hj (cubeC hM hR (q := q))).ρ 0)) g) := by
   have hRdR : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (Rd : ℤ)) → ∀ i, |w i| ≤ (Rd : ℤ) + R := fun w hw i => by
     have := hw i; omega
-  obtain ⟨hΩX, hΩmap, hΩ'⟩ := τ.ballC_map hk hL hmM q (by omega) href hci Rd hRd
-    (fun w hw => (hbig w (hRdR w hw)).1) (by omega)
+  obtain ⟨hΩX, hΩmap, hΩ'⟩ := τ.clip_map (τ.ballC_map hk hL hmM q (by omega) href hci Rd hRd
+    (fun w hw => (hbig w (hRdR w hw)).1) (by omega)) hDc
   refine τ.cinv_map_F0 hG hΩX hΩmap hΩ' (fun x hx v => ?_) g
   -- the agreement of the operators at a site of the ball
   have hxX := hΩX hx
+  replace hx := hx.2
   have hsc := cubeSpec_sc_map (hM' := hM') (hR' := hR') τ hk hL hmM hme heM heM' q hqn hjk hj hj' href hci hxX
     (hdom x hx) (fun i hi => cubeSpec_small_rho hme heM hj _ hsmall i hi)
     (fun i hi => cubeSpec_small_rho hme heM hj _ hsmall' i hi)

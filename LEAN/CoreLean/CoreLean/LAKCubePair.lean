@@ -1,15 +1,10 @@
 module
 
-public import CoreLean.LACubeHoloPair
-public import CoreLean.BGC1
-public import CoreLean.HoloOsgood5
-public import CoreLean.LAFieldNear
-public import CoreLean.LAIVReal
-public import CoreLean.LAKActionSum
+public import CoreLean.LACubeGeom
+public import CoreLean.LACubeParts
 public import CoreLean.LAScaleSmall
-public import CoreLean.LASmallFamily
-public import CoreLean.ParameterContinuity
-public import CoreLean.LACubeScale2
+public import CoreLean.LACubeHoloPair
+public import Mathlib.Topology.UniformSpace.Ascoli
 
 @[expose] public section
 
@@ -47,7 +42,7 @@ theorem KCube_pair_differentiable (G : GaugeGroup N) (hG : G.LieInput) (hGc : Is
     ∀ (E : ℕ → TermFamily (N := N) D.S) (β : ℕ → ℝ)
       (cZ : ∀ (τ : OldTerm D.S) (hj : τ.scale ≤ D.S.k), ZoneChart D.S D.Q (box D.S n τ) τ.scale hj),
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : ∀ j : ℕ, RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
+    ∀ (T : ∀ j : ℕ, OldFamily (S := D.S) D.Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
       Cct * (D.η + D.γ₀) ≤ 1 → 1 ≤ (D.S.L : ℝ) ^ OD.Nt * min α₀ α₁ →
       DifferentiableAt ℂ (fun p : Form1 N (SequenceAverages.N0 D.S) × (XBonds D.S (cube0 D.S D.m D.k) → Matrix (Fin N) (Fin N) ℂ) =>
         KCube D.Q OD E β ⟨D.m, hDm⟩ ⟨D.k, hgood⟩ cZ (D.g.h (cubeMkPair D.m D.k p.2 D.U D.J) D.U p.2) (cubeTheta D.g (cubeMkPair D.m D.k p.2 D.U D.J) D.U p.2) p.1) (D.H, D.A') := by

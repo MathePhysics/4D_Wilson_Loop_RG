@@ -43,7 +43,7 @@ def RowsLocalBound (G : GaugeGroup N) (hG : G.LieInput) (h : ℕ) (rM c Cb : ℝ
   ∀ (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw), hS S = h →
     n < S.k →
     ∀ {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ},
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ},
     (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (TT).R →
     2 * (S.L : ℝ) ≤ (((TT).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ (3 : ℕ) ≤ S.L ^ mw → 8 ≤ S.R →
     ∀ {ccube cE γ β : ℝ} {RX : ℕ}, ccube ≤ c →
@@ -65,7 +65,7 @@ def RowsLocalBound (G : GaugeGroup N) (hG : G.LieInput) (h : ℕ) (rM c Cb : ℝ
 theorem RowsLocalBound.crit {G : GaugeGroup N} {hG : G.LieInput} {h : ℕ} {rM c Cb : ℝ} (hRL : RowsLocalBound G hG h rM c Cb)
     (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) (hSh : hS S = h)
     (hn : n < S.k) {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) (hR2 : 2 * S.L ≤ (TT).R)
     (hRMr : 2 * (S.L : ℝ) ≤ (((TT).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ (3 : ℕ) ≤ S.L ^ mw) (hR8 : 8 ≤ S.R)
     {ccube cE γ β : ℝ} {RX : ℕ} (hcc : ccube ≤ c) {D : Set (Site (SequenceAverages.N0 (TT)))}
@@ -100,7 +100,7 @@ theorem VpairQ_fourth_concrete4 (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
     RowsLocalBound G hG h rM cd Cbd ∧
     ∀ (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) (hSh : hS S = h)
     {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -116,16 +116,17 @@ theorem VpairQ_fourth_concrete4 (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
     (hPF : ∀ C : Finset (Tor (ellT (TT).L (TT).mT)), PFConclusions hG S.mM n (centreYc S n mw hmw' hC C) κ₁ β B δ θ ccube cE γ RX ωH KH ω0 K0 ωT
       KT c₁₂ C₁₉ a₃ a₅)
     (Y : Finset (Tor (ellT (TT).L (TT).mT)))
+    {Yp : Set (Tor (ellT (TT).L (TT).mT))} (hYp : CritRegion S n mw hmw' hC hD RW (centreYc S n mw hmw' hC Y) Yp)
     (UY UY' : Config N (SequenceAverages.N0 (TT))) (Tr Tr' v : Site (SequenceAverages.N0 (TT)) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
-    (hcrit : ∀ b : supportBondSet (TT) ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)), UY' b.val.1 b.val.2 = (UY.gauge v) b.val.1 b.val.2)
-    (hcur : ∀ μ x, RetainedSmallField.IsInteriorBond (TT) ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) μ x →
+    (hcrit : ∀ b : supportBondSet (TT) ((TT).ef ⁻¹' Yp), UY' b.val.1 b.val.2 = (UY.gauge v) b.val.1 b.val.2)
+    (hcur : ∀ μ x, RetainedSmallField.IsInteriorBond (TT) ((TT).ef ⁻¹' Yp) μ x →
       current (aC (TT)) hG UY' μ x = Ad (v x) (current (aC (TT)) hG UY μ x))
     (hJ : ∀ μ x, current (aC (TT)) hG UY μ x ∈ G.lieC) (hJ' : ∀ μ x, current (aC (TT)) hG UY' μ x ∈ G.lieC)
     (htr : ∀ x, Tr' x = v x * Tr x) (hgv : ∀ x, RetainedSmallField.GoodConst G (v x))
     (hadmY : WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) ((TT).ef ⁻¹' RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y))
-      ⟨UY, 0, 0, (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) UY)⟩)
+      ⟨UY, 0, 0, (critP (TT) hG ((TT).ef ⁻¹' Yp) UY)⟩)
     (hadmY' : WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) ((TT).ef ⁻¹' RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y))
-      ⟨UY', 0, 0, (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) UY')⟩)
+      ⟨UY', 0, 0, (critP (TT) hG ((TT).ef ⁻¹' Yp) UY')⟩)
     (A : Form1 N (nn (hS S) S.mT S.k n))
     (q₁ : Quad (TT) N) (K₁₂ K₃ : Finset (RetainedSmallField.ConsIdx S n)) (hK₃ : K₃ ⊆ RetainedSmallField.consK3 S n)
     (Kf₁ : RetainedSmallField.ConsIdx S n → Form1 N (SequenceAverages.N0 (TT)) → ℂ)
@@ -180,7 +181,7 @@ theorem VpairQ_fourth_concrete4 (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
             (UY.gauge g') μ x)
     -- the old terms are regular terms, and the field bounds at the critical quadruple
     {α₀ α₁ E₀ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a)
-    (T : ∀ j : ℕ, RetainedSmallField.RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T j).E)
+    (T : ∀ j : ℕ, RetainedSmallField.OldFamily (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T j).E)
     (η : ℝ) (hη : 0 < η) (hC1 : Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ 1)
     (hC2 : 1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁)
     (hββ : β = Q.βd) (hC₁₉ : 0 ≤ C₁₉) (hLT : 2 ≤ (TT).L) (h27T : 27 ≤ (TT).R) (hθ : 0 < θ)
@@ -210,7 +211,7 @@ theorem VpairQ_fourth_concrete4 (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
       YSigma (S := TT) S.mM n (centreYc S n mw hmw' hC (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S m k.1)))
         (finT σ') ⊆ (TT).ef ⁻¹' RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y) →
       ∀ c, c.val.ac * ‖rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC (hatCells S n mw hmw' hC hmn
-        (RetainedSmallField.cube0 S m k.1))) (finT σ')) (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) UY))) (transA S n Tr A)) c‖ ≤ Bb)
+        (RetainedSmallField.cube0 S m k.1))) (finT σ')) (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (critP (TT) hG ((TT).ef ⁻¹' Yp) UY))) (transA S n Tr A)) c‖ ≤ Bb)
     (hR2 : 2 * S.L ≤ (TT).R) (hRMr : 2 * (S.L : ℝ) ≤ (((TT).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ 3 ≤ S.L ^ mw)
     (hcc : ccube ≤ min cr cd) (hATl : ∀ ν z, (transA S n Tr A) ν z ∈ G.lieC)
     (hs1 : 16 * ((1 + 2 * Lr (hS S) ^ 3 * Cbr) * ‖(g : ℂ) • transA S n Tr A‖) ≤ a7 (hS S) rM)
@@ -219,17 +220,17 @@ theorem VpairQ_fourth_concrete4 (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
     (hd1' : (1 + 2 * Lr (hS S) ^ 3 * Cbd) * ‖(g : ℂ) • transA S n Tr' A‖ ≤ a7 (hS S) rM)
     (hd2 : 16 * Real.exp (112 * κ₁) * ((‖(G.lieCSubmodule hG).subtypeL.comp (RetainedSmallField.lieCProj hG)‖) * ((1 + 2 * Lr (hS S) ^ 3 * Cbd) * ‖(g : ℂ) • transA S n Tr A‖ + 2 * Lr (hS S) ^ 3 * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ 3 * Cbd) * ‖(g : ℂ) • transA S n Tr A‖) ^ 2))) ≤ c₁₂)
     (hd2' : Real.exp (112 * κ₁) * ((‖(G.lieCSubmodule hG).subtypeL.comp (RetainedSmallField.lieCProj hG)‖) * ((1 + 2 * Lr (hS S) ^ 3 * Cbd) * ‖(g : ℂ) • transA S n Tr' A‖ + 2 * Lr (hS S) ^ 3 * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ 3 * Cbd) * ‖(g : ℂ) • transA S n Tr' A‖) ^ 2))) ≤ c₁₂),
-    VpairQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g q₁ (Quad.move UY' ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) UY'))) K₁₂ K₃ (consCc S n mw hmw' hC hmn) Kf₁ (RetainedSmallField.critKf hn Q OD E βo cZ gg UY' U₀' F') Y A₁ (transA S n Tr' A) =
-      VpairQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g q₁ (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) UY))) K₁₂ K₃ (consCc S n mw hmw' hC hmn) Kf₁ (RetainedSmallField.critKf hn Q OD E βo cZ gg UY U₀ F) Y A₁ (transA S n Tr A) := by
+    VpairQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g q₁ (Quad.move UY' ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (critP (TT) hG ((TT).ef ⁻¹' Yp) UY'))) K₁₂ K₃ (consCc S n mw hmw' hC hmn) Kf₁ (RetainedSmallField.critKf hn Q OD E βo cZ gg UY' U₀' F') Y A₁ (transA S n Tr' A) =
+      VpairQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g q₁ (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (critP (TT) hG ((TT).ef ⁻¹' Yp) UY))) K₁₂ K₃ (consCc S n mw hmw' hC hmn) Kf₁ (RetainedSmallField.critKf hn Q OD E βo cZ gg UY U₀ F) Y A₁ (transA S n Tr A) := by
   obtain ⟨c₀, a, Cct, hc₀, ha, hCct, hK⟩ := VpairQ_fourth_concrete3 G hG hGc hconn hN R₀ hL11 P₀ hP₀
   obtain ⟨cr, Cbr, hcr, hCbr, HR⟩ := WalkFamilies.rows_quad_gauge_C G hGc hN h h28 rM hrM
   obtain ⟨cd, Cbd, hcd, hCbd, HD⟩ := WalkFamilies.rows_quad_data G hGc hN h h28 rM hrM
-  refine ⟨c₀, a, Cct, cr, Cbr, cd, Cbd, hc₀, ha, hCct, hcr, hCbr, hcd, hCbd, fun S n mw hmw' hC hSh hn hM hR hD RW hlev hR2 hRMr hML hR8 ccube cE γ β RX hcc m Yc σ U v hadm cset bset
+  refine ⟨c₀, a, Cct, cr, Cbr, cd, Cbd, hc₀, ha, hCct, hcr, hCbr, hcd, hCbd, fun S n mw hmw' hC hSh hn hM hR ΩD hD hWD RW hlev hR2 hRMr hML hR8 ccube cE γ β RX hcc m Yc σ U v hadm cset bset
     hcO g A hA => (HD S hSh hn mw hmw' hC hD hlev hR2 hRMr hML hR8 (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β)
       (fun q Φ hΦ => by
         simp only [QXT, QY, if_true, Set.mem_inter_iff] at hΦ
         exact qSmall_mono_c hcc hΦ.1.1) U v hadm cset bset hcO hG g).1 A hA, ?_⟩
-  intro S n mw hmw' hC hSh hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y UY UY' Tr Tr' v hcrit hcur hJ hJ' htr hgv hadmY hadmY' A q₁ K₁₂ K₃ hK₃ Kf₁ A₁ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ α₀' α₁' hα₀' hα₁' hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ U₀' F F' hUY hUY' hq hq' hder α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjm hAdK hRMS hRMT hbO Bb hBb0 hηB hBbR hR2 hRMr hML hcc hATl hs1 hs2 hd1 hd1' hd2 hd2'
+  intro S n mw hmw' hC hSh hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y Yp hYp UY UY' Tr Tr' v hcrit hcur hJ hJ' htr hgv hadmY hadmY' A q₁ K₁₂ K₃ hK₃ Kf₁ A₁ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ α₀' α₁' hα₀' hα₁' hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ U₀' F F' hUY hUY' hq hq' hder α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjm hAdK hRMS hRMT hbO Bb hBb0 hηB hBbR hR2 hRMr hML hcc hATl hs1 hs2 hd1 hd1' hd2 hd2'
   have h𝔔r : ∀ q, (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) q 0 ⊆ QSmall G cr 9 q := fun q Φ hΦ => by
     simp only [QXT, QY, if_true, Set.mem_inter_iff] at hΦ
     exact qSmall_mono_c (hcc.trans (min_le_left _ _)) hΦ.1.1
@@ -242,20 +243,19 @@ theorem VpairQ_fourth_concrete4 (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
     have h := (hgv x).norm_Ad_le Z
     have h0 := norm_nonneg Z
     linarith only [h, h0]
-  have hEq : ((Quad.move (UY.gauge v) ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (RelativeAverage.AdF v (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) UY))))).EqOn
+  have hEq : ((Quad.move (UY.gauge v) ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (RelativeAverage.AdF v (critP (TT) hG ((TT).ef ⁻¹' Yp) UY))))).EqOn
       (Quad.move UY' ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
-        (0 : Form0 N (SequenceAverages.N0 (TT))), (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) UY')))
-      ((TT).ef ⁻¹' RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y)) :=
-    (critQuad_eqOn (fun μ x hx hx' => (hcrit ⟨(μ, x), tildeNeg_two_sub_walk S n mw hmw' hC hmn _ hx,
-        tildeNeg_two_sub_walk S n mw hmw' hC hmn _ hx'⟩).symm)
+        (0 : Form0 N (SequenceAverages.N0 (TT))), (critP (TT) hG ((TT).ef ⁻¹' Yp) UY')))
+      ((TT).ef ⁻¹' Yp) :=
+    (critQuad_eqOn (fun μ x hx hx' => (hcrit ⟨(μ, x), hx, hx'⟩).symm)
       (fun μ x hx hx' => (critP_cov (TT) hG _ hcur μ x).symm))
   have hadm1' : WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β)
       ((TT).ef ⁻¹' RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y))
       (Quad.move UY' ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
-        (0 : Form0 N (SequenceAverages.N0 (TT))), (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) UY'))) := by
+        (0 : Form0 N (SequenceAverages.N0 (TT))), (critP (TT) hG ((TT).ef ⁻¹' Yp) UY'))) := by
     rw [critQuad_move]; exact hadmY'
-  have hadmg := admissible_QXT_eqOn G ccube cE RX γ β hadm1' hEq
-  exact hK (S := S) (n := n) (mw := mw) (hmw' := hmw') (hC := hC) (hD := hD) (ωH := ωH) (KH := KH) (ω0 := ω0) (K0 := K0) (ωT := ωT) (KT := KT) (a₃ := a₃) (a₅ := a₅) (hmn := hmn) (cset := cset) (bset := bset) (rM := rM) (g := g) (hn := hn) (hlev := hlev) (h3L := h3L) (hR8 := hR8) (hcO := hcO) (hκ := hκ) (hc₁₂ := hc₁₂) (hPF := hPF) (Y := Y) (UY := UY) (UY' := UY') (Tr := Tr) (Tr' := Tr') (v := v) (hcrit := hcrit) (hcur := hcur) (hJ := hJ) (hJ' := hJ') (htr := htr) (hgv := hgv) (hadmY := hadmY) (hadmY' := hadmY') (A := A) (hrowG := (fun C σ' hYs => by
+  have hadmg := admissible_QXT_eqOn_cubes G ccube cE RX γ β hadm1' hEq hYp.walk
+  exact hK (S := S) (n := n) (mw := mw) (hmw' := hmw') (hC := hC) (hD := hD) (ωH := ωH) (KH := KH) (ω0 := ω0) (K0 := K0) (ωT := ωT) (KT := KT) (a₃ := a₃) (a₅ := a₅) (hmn := hmn) (cset := cset) (bset := bset) (rM := rM) (g := g) (hn := hn) (hlev := hlev) (h3L := h3L) (hR8 := hR8) (hcO := hcO) (hκ := hκ) (hc₁₂ := hc₁₂) (hPF := hPF) (Y := Y) (hYp := hYp) (UY := UY) (UY' := UY') (Tr := Tr) (Tr' := Tr') (v := v) (hcrit := hcrit) (hcur := hcur) (hJ := hJ) (hJ' := hJ') (htr := htr) (hgv := hgv) (hadmY := hadmY) (hadmY' := hadmY') (A := A) (hrowG := (fun C σ' hYs => by
       rw [← critQuad_gauge, transA_cov S n htr A]
       exact HR S hSh hn mw hmw' hC hD hlev hR2 hRMr hML hR8 (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) h𝔔r hG UY _ v hvc (K := 16) (by norm_num) hv16
         (by rw [critQuad_move]; exact hadmY.mono hYs) (by rw [critQuad_gauge]; exact hadmg.mono hYs) cset bset hcO g

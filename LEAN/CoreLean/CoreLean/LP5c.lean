@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.P3B2
+public import CoreLean.LP3e
 public import CoreLean.LP5b
 
 @[expose] public section

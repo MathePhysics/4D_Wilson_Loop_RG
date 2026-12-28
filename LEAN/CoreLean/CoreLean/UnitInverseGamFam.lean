@@ -34,7 +34,7 @@ local notation "Dat" => (LBond S → Mat) →L[ℂ] (LBond S → Mat)
 /-- **The families of the local inverses** with the exponent `p`: `a_□Γ_□b_□` with the walks `((□, r))`. -/
 theorem gam_family_p (G : GaugeGroup N) (𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)) {RX : ℕ}
     (hRM : S.L ≤ S.R * S.L ^ S.mM) (T : Cube S hM hR → Set (LBond S))
-    (hTR : ∀ q, T q ⊆ retainedLayerBonds S ΩD) (hT0 : ∀ q c, c ∈ T q → cm c ∈ enl q 0)
+    (hTR : ∀ q, T q ⊆ retainedLayerBonds S (Set.univ : Set (Tor (ellT S.L S.mT)))) (hT0 : ∀ q c, c ∈ T q → cm c ∈ enl q 0)
     (Γ : Cube S hM hR → Quad S N → Dat) {Cent θ : ℝ} (p : ℤ) (hCent : 0 ≤ Cent) (hθ : 0 ≤ θ)
     (hΓr : ∀ q Φ, (toDomainsDirichlet S hM hR hD).InD q → Admissible hD RW 𝔔 (enl q (RX + 9)) Φ →
       (Γ q Φ).comp (restrBonds (T q)) = Γ q Φ)
@@ -119,7 +119,7 @@ theorem gam_family_p (G : GaugeGroup N) (𝔔 : DomFamily (S := S) (hM := hM) (h
     · have hy9 : y.1 ∈ enl q.1 (RX + 9) := by rw [← hcy]; exact h09 q.1 (hT0 q.1 c hcT)
       rw [apply_eq_sum_entry S]
       have hterm : ∀ c', ‖entry (Γ q.1 Φ) c c' (hMul (b q.1) f c')‖ ≤
-          (if c' ∈ retainedLayerBonds S ΩD then Gy (layerInitialCenter c') else 0) := by
+          (if c' ∈ retainedLayerBonds S (Set.univ : Set (Tor (ellT S.L S.mT))) then Gy (layerInitialCenter c') else 0) := by
         intro c'
         by_cases hc'T : c' ∈ T q.1
         · rw [if_pos (hTR q.1 hc'T)]
@@ -149,9 +149,9 @@ theorem gam_family_p (G : GaugeGroup N) (𝔔 : DomFamily (S := S) (hM := hM) (h
           split_ifs
           · exact hGy0 _
           · exact le_rfl
-      have hR8 := retainedKernel_sum_layer_first_end (ΩD := ΩD) hRM Gy hGy0
-      have hsub : ∑ c', (if c' ∈ retainedLayerBonds S ΩD then Gy (layerInitialCenter c') else 0) =
-          ∑ c' : retainedLayerBonds S ΩD, Gy (layerInitialCenter c'.val) := by
+      have hR8 := retainedKernel_sum_layer_first_end (ΩD := (Set.univ : Set (Tor (ellT S.L S.mT)))) hRM Gy hGy0
+      have hsub : ∑ c', (if c' ∈ retainedLayerBonds S (Set.univ : Set (Tor (ellT S.L S.mT))) then Gy (layerInitialCenter c') else 0) =
+          ∑ c' : retainedLayerBonds S (Set.univ : Set (Tor (ellT S.L S.mT))), Gy (layerInitialCenter c'.val) := by
         rw [← Finset.sum_filter]
         exact Finset.sum_subtype _ (fun c => by simp) _
       have hGsum : ∑ z : Bp S, Gy z = Cent * vectorBlockSpacing S y.1 ^ p *
@@ -165,9 +165,9 @@ theorem gam_family_p (G : GaugeGroup N) (𝔔 : DomFamily (S := S) (hM := hM) (h
         · ring
       calc ‖∑ c', entry (Γ q.1 Φ) c c' (hMul (b q.1) f c')‖
           ≤ ∑ c', ‖entry (Γ q.1 Φ) c c' (hMul (b q.1) f c')‖ := norm_sum_le _ _
-        _ ≤ ∑ c', (if c' ∈ retainedLayerBonds S ΩD then Gy (layerInitialCenter c') else 0) :=
+        _ ≤ ∑ c', (if c' ∈ retainedLayerBonds S (Set.univ : Set (Tor (ellT S.L S.mT))) then Gy (layerInitialCenter c') else 0) :=
             Finset.sum_le_sum fun c' _ => hterm c'
-        _ = ∑ c' : retainedLayerBonds S ΩD, Gy (layerInitialCenter c'.val) := hsub
+        _ = ∑ c' : retainedLayerBonds S (Set.univ : Set (Tor (ellT S.L S.mT))), Gy (layerInitialCenter c'.val) := hsub
         _ ≤ 8 * ∑ z : Bp S, Gy z := hR8
         _ = _ := by rw [hGsum]; ring
     · rw [apply_zero_of_not_mem (hΓl q.1 Φ q.2 hΦ) hcT, norm_zero]

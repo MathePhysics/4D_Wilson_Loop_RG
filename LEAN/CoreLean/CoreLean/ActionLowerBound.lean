@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.ActionUpperBound
+public import CoreLean.ActionLowerRem
+public import CoreLean.ActionQuadratic
 
 @[expose] public section
 

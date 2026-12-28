@@ -971,7 +971,7 @@ theorem pair_landau_kernels [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc
   have hWR := (isWide_reblock (oldSeq S n) m₁ hm₁M (WalkLocal.retained_base_cells (S := oldSeq S n) hm₁M) ΩD).2 hW
   have hDR := fun (hM' : 12 ≤ S.L ^ m₁) (hR' : 12 * S.L ≤ (WalkLocal.retainedBaseReblock (oldSeq S n) m₁ hm₁M
       (WalkLocal.retained_base_cells (S := oldSeq S n) hm₁M)).R) =>
-    gridDirichlet_reblock (oldSeq S n) m₁ hm₁M (WalkLocal.retained_base_cells (S := oldSeq S n) hm₁M) hcells hM' hR'
+    gridDirichlet_reblock (oldSeq S n) m₁ hm₁M hm₁M le_rfl (WalkLocal.retained_base_cells (S := oldSeq S n) hm₁M) hcells hM' hR'
   have hUold := regularField_oldSeq hG S n hU
   -- the numerics of the smallness
   have hM1 : (1 : ℝ) ≤ ((S.L ^ S.mM : ℕ) : ℝ) := by exact_mod_cast Nat.one_le_pow _ _ hLpos

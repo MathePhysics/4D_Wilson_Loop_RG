@@ -1,7 +1,7 @@
 module
 
+public import CoreLean.LACubeB
 public import CoreLean.LAGeom1
-public import CoreLean.LAA2ConsTerm
 public import CoreLean.LAIIF21
 public import CoreLean.LAIIF17
 public import CoreLean.LAIIF24

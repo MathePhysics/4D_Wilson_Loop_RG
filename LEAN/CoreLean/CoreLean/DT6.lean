@@ -34,26 +34,26 @@ def DirectTermsI (G : GaugeGroup N) (hG : G.LieInput) (R₀ : SeqDom) (P₀ : De
   ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ →
       Q.P.ϱ ≤ Q.layer.ϱb → 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM →
     ∀ {j : ℕ}, j ≤ S.k → ∀ {α₀ α₁ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ →
-    ∀ {E₀ κ : ℝ} (T : RegularTerms Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
+    ∀ {E₀ κ : ℝ} (T : OldFamily Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
     ∀ {z : Tor (ellT S.L S.mT)}, z ∈ S.TL j ∩ X → ∀ {h c : ℝ}, 0 < h → 0 ≤ c → h ≤ c₁₅ * min α₀ α₁ / 3 →
     ∀ {ζ : Site (SequenceAverages.N0 S) → ℝ}, ZetaBounds S X j c ζ →
       -- the bound, the vanishing, and the invariance
       (∀ {q : PairOn (N := N) S X} {U : SupportedConfig S (fineSet S X) N} {A' : XBonds S X → Mat},
-        PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) q U A' →
+        T.dom.ArgRep X q U A' →
         ∀ {H : Form1 N (SequenceAverages.N0 S)}, (∀ μ x, H μ x ∈ G.lieC) →
           FieldBounds S X j (supportedConfigValue S (fineSet S X) U) Q.βd h H → ∀ {t : ℂ}, ‖t‖ ≤ 1 →
         ‖directTerm S hG T.E z q H ζ t‖ ≤
             3 * (1 + 3 * c) * (h / (c₁₅ * min α₀ α₁)) * (E₀ * Real.exp (-κ * linearSize S j X)) ∧
           ((∀ x ∈ fineSet S X, ζ x = 0) → directTerm S hG T.E z q H ζ t = 0) ∧
-          ∀ u : Site (SequenceAverages.N0 S) → Matˣ, (∀ x, u x ∈ G.carrier) →
-            directTerm S hG T.E z (gaugePair S u q) (AdF1 u H) ζ t = directTerm S hG T.E z q H ζ t) ∧
+          (T.IsInvariant → ∀ u : Site (SequenceAverages.N0 S) → Matˣ, (∀ x, u x ∈ G.carrier) →
+            directTerm S hG T.E z (gaugePair S u q) (AdF1 u H) ζ t = directTerm S hG T.E z q H ζ t)) ∧
       -- the holomorphy
       ∀ {m : ℕ} (cc : Fin m → ℂ) (rr : Fin m → ℝ) (qf : (Fin m → ℂ) → PairOn (N := N) S X)
         (Hf : (Fin m → ℂ) → Form1 N (SequenceAverages.N0 S)) (tf : (Fin m → ℂ) → ℂ),
         DifferentiableOn ℂ (fun w => pairCoords S (qf w)) (polydisc cc rr) →
         DifferentiableOn ℂ Hf (polydisc cc rr) → DifferentiableOn ℂ tf (polydisc cc rr) →
-        (∀ w ∈ polydisc cc rr, (∃ (U : SupportedConfig S (fineSet S X) N) (A' : XBonds S X → Mat),
-          PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) (qf w) U A' ∧
+        ∀ U : SupportedConfig S (fineSet S X) N, (∀ w ∈ polydisc cc rr, (∃ A' : XBonds S X → Mat,
+          T.dom.ArgRep X (qf w) U A' ∧
           FieldBounds S X j (supportedConfigValue S (fineSet S X) U) Q.βd h (Hf w)) ∧
           (∀ μ x, Hf w μ x ∈ G.lieC) ∧ ‖tf w‖ ≤ 1) →
         DifferentiableOn ℂ (fun w => directTerm S hG T.E z (qf w) (Hf w) ζ (tf w)) (polydisc cc rr)
@@ -64,11 +64,11 @@ def DirectTermsLast (G : GaugeGroup N) (hG : G.LieInput) (R₀ : SeqDom) (P₀ :
   ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ →
       Q.P.ϱ ≤ Q.layer.ϱb → 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM →
     ∀ {j : ℕ}, j ≤ S.k → ∀ {α₀ α₁ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ →
-    ∀ {E₀ κ : ℝ} (T : RegularTerms Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
+    ∀ {E₀ κ : ℝ} (T : OldFamily Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
     ∀ {z : Tor (ellT S.L S.mT)}, z ∈ S.TL j ∩ X →
     ∀ {U₁ Un : Config N (SequenceAverages.N0 S)}, (∀ μ x, U₁ μ x ∈ G.carrier) →
     ∀ {U : SupportedConfig S (fineSet S X) N} {A' : XBonds S X → Mat},
-      PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) (currentPair S hG X U₁) U A' →
+      T.dom.ArgRep X (currentPair S hG X U₁) U A' →
     ∀ {H : Form1 N (SequenceAverages.N0 S)}, (∀ μ x, H μ x ∈ G.lie) → ∀ {h c : ℝ}, 0 < h → 0 ≤ c →
       h ≤ c₁₅ * min α₀ α₁ / 3 → FieldBounds S X j (supportedConfigValue S (fineSet S X) U) Q.βd h H →
     (∃ u : Site (SequenceAverages.N0 S) → GLN, (∀ x, u x ∈ G.carrier) ∧ Un = (expMul (aC S) H U₁).gauge u) →

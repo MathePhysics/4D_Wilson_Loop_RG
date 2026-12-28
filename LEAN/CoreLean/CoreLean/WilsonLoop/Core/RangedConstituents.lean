@@ -11,12 +11,18 @@ functions `f_𝔠` which depend also on the parameters of the cubes joined to a 
 to a set `𝒜`.
 
 * `IsRanged`: the hypotheses (a) to (d) on a constituent.
-* `IsEffective`, `rangedLink`, `rangedHull`: the effective sets `σ` and the unions `Ȳ(𝔠, σ)`.
+* `IsEffective`, `IsLink`, `linkHull`, `rangedHulls`: the effective sets `σ`, the unions of (a) for a component, and the unions
+  `Ȳ(𝔠, σ)` for all the choices of these unions.
 * `IsRanged.term_eq_zero_of_not_isEffective`, `IsRanged.term_eq_zero_of_disjoint`,
-  `IsRanged.isConn_rangedHull`, `subset_rangedHull`, `paramCubes_subset_rangedHull`,
-  `IsRanged.card_rangedHull_sdiff_le`: (i).
+  `IsRanged.isConn_of_mem_rangedHulls`, `subset_of_mem_rangedHulls`, `paramCubes_subset_of_mem_rangedHulls`,
+  `IsRanged.card_sdiff_le_of_mem_rangedHulls`: (i).
 * `rangedPotential`, `sum_rangedPotential`: (ii).
 * `norm_rangedPotential_le`: (iii), `eq:ranged-constituents`.
+
+The Core chooses for every component one union as in (a) "by a fixed rule". A rule which chooses one union does not commute with
+the grid maps which exchange axes, when the set is symmetric and the union is not, and then the potentials of `Y` and of `τ(Y)`
+differ. Here the term of `σ` is divided equally among the unions `Ȳ(𝔠, σ)` of all the choices; the sum over `Y` and the bounds
+are the same, and the definition refers to the adjacency of the cubes only.
 -/
 
 @[expose] public section
@@ -65,11 +71,9 @@ structure IsRanged (𝒜 : Finset g.Idx) (cP : ℕ) (Y₀ Yn S₀ σ₀ : Finset
 def IsEffective (𝒜 Y₀ Yn : Finset g.Idx) {σ₀ : Finset g.Idx} (σ : Finset {Δ // Δ ∈ σ₀}) : Prop :=
   ∀ C ∈ components (Y₀ ∪ paramCubes σ), IsReadComponent 𝒜 Y₀ Yn C
 
-open Classical in
-/-- The union of (a) for a cube of `Y^♮_𝔠` in the component `C`, chosen by a fixed rule. -/
-def rangedLink (Y₀ Yn : Finset g.Idx) (P : g.Idx → ℕ) (C : Finset g.Idx) : Finset g.Idx :=
-  if h : ∃ W ⊆ Yn, IsConn W ∧ (W ∩ Y₀).Nonempty ∧ ∃ q ∈ C ∩ Yn, q ∈ W ∧ #W ≤ P q + 1 then h.choose
-  else ∅
+/-- **A union of (a) for a cube of `Y^♮_𝔠` in the component `C`.** -/
+def IsLink (Y₀ Yn : Finset g.Idx) (P : g.Idx → ℕ) (C W : Finset g.Idx) : Prop :=
+  W ⊆ Yn ∧ IsConn W ∧ (W ∩ Y₀).Nonempty ∧ ∃ q ∈ C ∩ Yn, q ∈ W ∧ #W ≤ P q + 1
 
 open Classical in
 /-- The components of `Y_𝔠 ∪ ⋃σ` which do not contain `Y_𝔠`. -/
@@ -77,24 +81,38 @@ def farComponents (Y₀ : Finset g.Idx) {σ₀ : Finset g.Idx} (σ : Finset {Δ 
     Finset (Finset g.Idx) :=
   {C ∈ components (Y₀ ∪ paramCubes σ) | ¬ Y₀ ⊆ C}
 
-/-- **The union `Ȳ(𝔠, σ)`** of `Y_𝔠 ∪ ⋃σ` and of the unions of (a) for its components which do not
-contain `Y_𝔠`. -/
-def rangedHull (Y₀ Yn : Finset g.Idx) (P : g.Idx → ℕ) {σ₀ : Finset g.Idx}
-    (σ : Finset {Δ // Δ ∈ σ₀}) : Finset g.Idx :=
-  (Y₀ ∪ paramCubes σ) ∪ (farComponents Y₀ σ).biUnion (rangedLink Y₀ Yn P)
+/-- The union of `Y_𝔠 ∪ ⋃σ` and of the sets `L(C)` for its components `C` which do not contain `Y_𝔠`. -/
+def linkHull (Y₀ : Finset g.Idx) {σ₀ : Finset g.Idx} (σ : Finset {Δ // Δ ∈ σ₀}) (L : Finset g.Idx → Finset g.Idx) :
+    Finset g.Idx :=
+  (Y₀ ∪ paramCubes σ) ∪ (farComponents Y₀ σ).biUnion L
+
+open Classical in
+/-- **The unions `Ȳ(𝔠, σ)`** of `Y_𝔠 ∪ ⋃σ` and of a union of (a) for each of its components which does not contain `Y_𝔠`, for all
+the choices of these unions. -/
+def rangedHulls (Y₀ Yn : Finset g.Idx) (P : g.Idx → ℕ) {σ₀ : Finset g.Idx} (σ : Finset {Δ // Δ ∈ σ₀}) :
+    Finset (Finset g.Idx) :=
+  {Y | ∃ L, (∀ C ∈ farComponents Y₀ σ, IsLink Y₀ Yn P C (L C)) ∧ linkHull Y₀ σ L = Y}
 
 section Constituent
 
 variable {𝒜 Y₀ Yn S₀ σ₀ : Finset g.Idx} {cP Pc Dc : ℕ} {P : g.Idx → ℕ} {κ₁ K : ℝ}
-  {f : ({Δ // Δ ∈ σ₀} → ℂ) → E} {σ : Finset {Δ // Δ ∈ σ₀}} {C : Finset g.Idx}
+  {f : ({Δ // Δ ∈ σ₀} → ℂ) → E} {σ : Finset {Δ // Δ ∈ σ₀}} {C Y : Finset g.Idx}
+  {L : Finset g.Idx → Finset g.Idx}
 
-omit [NeZero n] in
-theorem subset_rangedHull : Y₀ ⊆ rangedHull Y₀ Yn P σ :=
-  subset_union_left.trans subset_union_left
+theorem mem_rangedHulls : Y ∈ rangedHulls Y₀ Yn P σ ↔
+    ∃ L, (∀ C ∈ farComponents Y₀ σ, IsLink Y₀ Yn P C (L C)) ∧ linkHull Y₀ σ L = Y := by
+  classical
+  simp [rangedHulls]
 
-omit [NeZero n] in
-theorem paramCubes_subset_rangedHull : paramCubes σ ⊆ rangedHull Y₀ Yn P σ :=
-  subset_union_right.trans subset_union_left
+theorem union_subset_of_mem_rangedHulls (h : Y ∈ rangedHulls Y₀ Yn P σ) : Y₀ ∪ paramCubes σ ⊆ Y := by
+  obtain ⟨L, -, rfl⟩ := mem_rangedHulls.1 h
+  exact subset_union_left
+
+theorem subset_of_mem_rangedHulls (h : Y ∈ rangedHulls Y₀ Yn P σ) : Y₀ ⊆ Y :=
+  subset_union_left.trans (union_subset_of_mem_rangedHulls h)
+
+theorem paramCubes_subset_of_mem_rangedHulls (h : Y ∈ rangedHulls Y₀ Yn P σ) : paramCubes σ ⊆ Y :=
+  subset_union_right.trans (union_subset_of_mem_rangedHulls h)
 
 omit [NeZero n] in
 /-- A component which does not contain the connected set `Y_𝔠` consists of cubes of `σ`. -/
@@ -161,29 +179,31 @@ theorem term_eq_zero_of_disjoint [CompleteSpace E] (hκ : 1 ≤ κ₁)
   exact iterInt_eq_zero _ _ (fun _ _ _ ↦ rfl) 0 (fun _ ↦ by simp) fun _ _ ↦ rfl
 
 omit [NormedSpace ℂ E] in
-omit [NeZero n] in
-/-- The choice of the union of (a) for an effective set. -/
-theorem rangedLink_spec (hC : (C ∩ Yn).Nonempty) :
-    IsConn (rangedLink Y₀ Yn P C) ∧ (rangedLink Y₀ Yn P C ∩ Y₀).Nonempty ∧
-      ∃ q ∈ C ∩ Yn, q ∈ rangedLink Y₀ Yn P C ∧ #(rangedLink Y₀ Yn P C) ≤ P q + 1 := by
-  have h : ∃ W ⊆ Yn, IsConn W ∧ (W ∩ Y₀).Nonempty ∧ ∃ q ∈ C ∩ Yn, q ∈ W ∧ #W ≤ P q + 1 := by
-    obtain ⟨q, hq⟩ := hC
-    obtain ⟨W, hW, hWc, hqW, hWY, hcard⟩ := hR.exists_link q (mem_inter.1 hq).2
-    exact ⟨W, hW, hWc, hWY, q, hq, hqW, hcard⟩
-  rw [rangedLink, dite_eq_left h]
-  exact h.choose_spec.2
+/-- For an effective set there is a choice of the unions of (a). -/
+theorem rangedHulls_nonempty (hσ : IsEffective 𝒜 Y₀ Yn σ) : (rangedHulls Y₀ Yn P σ).Nonempty := by
+  classical
+  have h : ∀ C, ∃ W, C ∈ farComponents Y₀ σ → IsLink Y₀ Yn P C W := fun C ↦ by
+    by_cases hC : C ∈ farComponents Y₀ σ
+    · obtain ⟨hC', hn⟩ := mem_filter.1 hC
+      obtain ⟨q, hq⟩ := ((hσ C hC').resolve_left hn).1
+      obtain ⟨W, hW, hWc, hqW, hWY, hcard⟩ := hR.exists_link q (mem_inter.1 hq).2
+      exact ⟨W, fun _ ↦ ⟨hW, hWc, hWY, q, hq, hqW, hcard⟩⟩
+    · exact ⟨∅, fun h ↦ absurd h hC⟩
+  choose L hL using h
+  exact ⟨linkHull Y₀ σ L, mem_rangedHulls.2 ⟨L, hL, rfl⟩⟩
 
 omit [NormedSpace ℂ E] in
-/-- **`Ȳ(𝔠, σ)` is connected** for an effective `σ` (`lem:ranged-constituents`(i)). -/
-theorem isConn_rangedHull (hσ : IsEffective 𝒜 Y₀ Yn σ) : IsConn (rangedHull Y₀ Yn P σ) := by
+/-- **`Ȳ(𝔠, σ)` is connected** (`lem:ranged-constituents`(i)). -/
+theorem isConn_of_mem_rangedHulls (hY : Y ∈ rangedHulls Y₀ Yn P σ) : IsConn Y := by
   classical
-  have key : rangedHull Y₀ Yn P σ = Y₀ ∪ (components (Y₀ ∪ paramCubes σ)).biUnion
-      fun C ↦ if Y₀ ⊆ C then C else C ∪ rangedLink Y₀ Yn P C := by
+  obtain ⟨L, hL, rfl⟩ := mem_rangedHulls.1 hY
+  have key : linkHull Y₀ σ L = Y₀ ∪ (components (Y₀ ∪ paramCubes σ)).biUnion
+      fun C ↦ if Y₀ ⊆ C then C else C ∪ L C := by
     ext c
     have hcov : c ∈ Y₀ ∪ paramCubes σ ↔ ∃ C ∈ components (Y₀ ∪ paramCubes σ), c ∈ C := by
       conv_lhs => rw [← biUnion_components (Y₀ ∪ paramCubes σ)]
       simp
-    rw [rangedHull, mem_union, hcov, mem_union, mem_biUnion, mem_biUnion]
+    rw [linkHull, mem_union, hcov, mem_union, mem_biUnion, mem_biUnion]
     constructor
     · rintro (⟨C, hC, hc⟩ | ⟨C, hC, hc⟩)
       · refine Or.inr ⟨C, hC, ?_⟩
@@ -200,25 +220,26 @@ theorem isConn_rangedHull (hσ : IsEffective 𝒜 Y₀ Yn σ) : IsConn (rangedHu
   refine hR.isConn.union_biUnion (fun C hC ↦ ?_) fun C hC ↦ ?_
   · split_ifs with h
     · exact isConn_of_mem_components hC
-    · obtain ⟨h1, -, q, hq, hqW, -⟩ := hR.rangedLink_spec ((hσ C hC).resolve_left h).1
+    · obtain ⟨h1, -, q, hq, hqW, -⟩ := (hL C (mem_filter.2 ⟨hC, h⟩)).2
       exact (isConn_of_mem_components hC).union h1 ⟨q, mem_inter.2 ⟨(mem_inter.1 hq).1, hqW⟩⟩
   · split_ifs with h
     · rw [inter_eq_left.2 h]; exact hR.isConn.nonempty
-    · obtain ⟨-, h2, -⟩ := hR.rangedLink_spec ((hσ C hC).resolve_left h).1
+    · obtain ⟨-, h2, -⟩ := (hL C (mem_filter.2 ⟨hC, h⟩)).2
       rw [inter_comm] at h2
       exact h2.mono (inter_subset_inter_left subset_union_right)
 
 omit [NormedSpace ℂ E] in
 /-- **`#(Ȳ(𝔠, σ) ∖ Y_𝔠) ≤ (1 + c_P) #σ`** for an effective `σ`
 (`lem:ranged-constituents`(i)). -/
-theorem card_rangedHull_sdiff_le (hσ : IsEffective 𝒜 Y₀ Yn σ) :
-    #(rangedHull Y₀ Yn P σ \ Y₀) ≤ (1 + cP) * #σ := by
+theorem card_sdiff_le_of_mem_rangedHulls (hσ : IsEffective 𝒜 Y₀ Yn σ) (hY : Y ∈ rangedHulls Y₀ Yn P σ) :
+    #(Y \ Y₀) ≤ (1 + cP) * #σ := by
   classical
-  have hlink : ∀ C ∈ farComponents Y₀ σ, #(rangedLink Y₀ Yn P C \ C) ≤ cP * #C := fun C hC ↦ by
+  obtain ⟨L, hL, rfl⟩ := mem_rangedHulls.1 hY
+  have hlink : ∀ C ∈ farComponents Y₀ σ, #(L C \ C) ≤ cP * #C := fun C hC ↦ by
     obtain ⟨hC', hn⟩ := mem_filter.1 hC
-    obtain ⟨h1, h2⟩ := (hσ C hC').resolve_left hn
-    obtain ⟨-, -, q, hq, hqW, hcard⟩ := hR.rangedLink_spec h1
-    have hlt : #(rangedLink Y₀ Yn P C \ C) < #(rangedLink Y₀ Yn P C) :=
+    have h2 := ((hσ C hC').resolve_left hn).2
+    obtain ⟨-, -, -, q, hq, hqW, hcard⟩ := hL C hC
+    have hlt : #(L C \ C) < #(L C) :=
       card_lt_card ⟨sdiff_subset, fun h ↦ (mem_sdiff.1 (h hqW)).2 (mem_inter.1 hq).1⟩
     have hP : P q ≤ cP * #C := by
       rcases le_or_gt (P q) cP with h | h
@@ -233,8 +254,8 @@ theorem card_rangedHull_sdiff_le (hσ : IsEffective 𝒜 Y₀ Yn σ) :
     rw [← card_paramCubes σ, ← card_biUnion hdisj]
     exact card_le_card (biUnion_subset.2 fun C hC ↦
       subset_paramCubes_of_mem_farComponents hR.isConn hC)
-  have hsub : rangedHull Y₀ Yn P σ \ Y₀ ⊆ paramCubes σ ∪
-      (farComponents Y₀ σ).biUnion fun C ↦ rangedLink Y₀ Yn P C \ C := fun c hc ↦ by
+  have hsub : linkHull Y₀ σ L \ Y₀ ⊆ paramCubes σ ∪
+      (farComponents Y₀ σ).biUnion fun C ↦ L C \ C := fun c hc ↦ by
     obtain ⟨hc, hcY⟩ := mem_sdiff.1 hc
     rw [mem_union, mem_biUnion]
     by_cases hcσ : c ∈ paramCubes σ
@@ -243,8 +264,8 @@ theorem card_rangedHull_sdiff_le (hσ : IsEffective 𝒜 Y₀ Yn σ) :
         (mem_union.1 h).elim hcY hcσ)
       exact Or.inr ⟨C, hC, mem_sdiff.2 ⟨hcC, fun h ↦
         hcσ (subset_paramCubes_of_mem_farComponents hR.isConn hC h)⟩⟩
-  calc #(rangedHull Y₀ Yn P σ \ Y₀)
-      ≤ #(paramCubes σ) + ∑ C ∈ farComponents Y₀ σ, #(rangedLink Y₀ Yn P C \ C) :=
+  calc #(linkHull Y₀ σ L \ Y₀)
+      ≤ #(paramCubes σ) + ∑ C ∈ farComponents Y₀ σ, #(L C \ C) :=
         (card_le_card hsub).trans ((card_union_le _ _).trans (Nat.add_le_add_left card_biUnion_le _))
     _ ≤ #σ + ∑ C ∈ farComponents Y₀ σ, cP * #C :=
         Nat.add_le_add (card_paramCubes σ).le (sum_le_sum hlink)
@@ -262,12 +283,12 @@ variable {ι : Type*} (S : Finset ι) (𝒜 : Finset g.Idx) {cP : ℕ} (Yc Yn S�
   (P : ι → g.Idx → ℕ) {Pc Dc : ι → ℕ} (f : ∀ c, ({Δ // Δ ∈ σ₀ c} → ℂ) → E) {κ₁ : ℝ} {K : ι → ℝ}
 
 open Classical in
-/-- **The potential `𝐕(Y)`**, the sum of the terms `f_{𝔠,σ}` over the pairs `(𝔠, σ)`, `σ` effective,
-with `Ȳ(𝔠, σ) = Y` (`lem:ranged-constituents`(ii)). -/
+/-- **The potential `𝐕(Y)`**, the sum over the pairs `(𝔠, σ)`, `σ` effective, for which `Y` is one of the unions `Ȳ(𝔠, σ)`, of the
+terms `f_{𝔠,σ}`, each divided by the number of these unions (`lem:ranged-constituents`(ii)). -/
 def rangedPotential (Y : Finset g.Idx) : E :=
   ∑ c ∈ S, ∑ σ : Finset {Δ // Δ ∈ σ₀ c} with
-    IsEffective 𝒜 (Yc c) (Yn c) σ ∧ rangedHull (Yc c) (Yn c) (P c) σ = Y,
-      term univ.toList σ (f c) 0
+    IsEffective 𝒜 (Yc c) (Yn c) σ ∧ Y ∈ rangedHulls (Yc c) (Yn c) (P c) σ,
+      (#(rangedHulls (Yc c) (Yn c) (P c) σ) : ℂ)⁻¹ • term univ.toList σ (f c) 0
 
 variable {𝒜 S₀}
 
@@ -285,9 +306,14 @@ theorem sum_rangedPotential [CompleteSpace E] (hκ : 1 ≤ κ₁)
     (hK c hc)).1, powerset_univ, ← sum_filter_of_ne (p := fun σ ↦ IsEffective 𝒜 (Yc c) (Yn c) σ)
     fun σ _ hσ ↦ not_not.1 fun h ↦
       hσ ((hR c hc).term_eq_zero_of_not_isEffective hκ (hf c hc) (hK c hc) h)]
-  rw [← sum_fiberwise_of_maps_to (t := domains g.num) (g := rangedHull (Yc c) (Yn c) (P c))
-    fun σ hσ ↦ mem_domains.2 ((hR c hc).isConn_rangedHull (mem_filter.1 hσ).2)]
-  exact sum_congr rfl fun Y _ ↦ by rw [filter_filter]
+  simp_rw [← filter_filter, sum_filter (p := fun σ ↦ _ ∈ rangedHulls (Yc c) (Yn c) (P c) σ)]
+  rw [sum_comm]
+  refine sum_congr rfl fun σ hσ ↦ ?_
+  have hne := (hR c hc).rangedHulls_nonempty (mem_filter.1 hσ).2
+  have hD : rangedHulls (Yc c) (Yn c) (P c) σ ⊆ domains g.num := fun Y hY ↦
+    mem_domains.2 ((hR c hc).isConn_of_mem_rangedHulls hY)
+  rw [← sum_filter, filter_mem_eq_inter, inter_eq_right.2 hD, sum_const, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul,
+    mul_inv_cancel₀ (Nat.cast_ne_zero.2 hne.card_pos.ne'), one_smul]
 
 open Classical in
 /-- **`lem:ranged-constituents`(iii)** (`eq:ranged-constituents`): for
@@ -306,19 +332,22 @@ theorem norm_rangedPotential_le [CompleteSpace E] (hκ : 1 ≤ κ₁)
   have hK0 : 0 ≤ K c := (norm_nonneg _).trans (hK c hc 0 fun _ ↦ by simp [Real.exp_pos])
   split_ifs with h
   · set T : Finset (Finset {Δ // Δ ∈ σ₀ c}) :=
-      {σ | IsEffective 𝒜 (Yc c) (Yn c) σ ∧ rangedHull (Yc c) (Yn c) (P c) σ = Y} with hT
+      {σ | IsEffective 𝒜 (Yc c) (Yn c) σ ∧ Y ∈ rangedHulls (Yc c) (Yn c) (P c) σ} with hT
     set N : ℕ := #(Y \ Yc c) with hN
     -- each term is at most `K e^{-(18κ' + 1)N}`
-    have hterm : ∀ σ ∈ T, ‖term univ.toList σ (f c) 0‖ ≤ K c * Real.exp (-(18 * κ' + 1) * N) :=
+    have hterm : ∀ σ ∈ T, ‖(#(rangedHulls (Yc c) (Yn c) (P c) σ) : ℂ)⁻¹ • term univ.toList σ (f c) 0‖ ≤
+        K c * Real.exp (-(18 * κ' + 1) * N) :=
       fun σ hσ ↦ by
         obtain ⟨-, he, hh⟩ := mem_filter.1 hσ
+        have hw : ‖(#(rangedHulls (Yc c) (Yn c) (P c) σ) : ℂ)⁻¹‖ ≤ 1 := by
+          rw [norm_inv, Complex.norm_natCast]; exact Nat.cast_inv_le_one _
+        rw [norm_smul]
+        refine (mul_le_of_le_one_left (norm_nonneg _) hw).trans ?_
         refine ((parameter_expansion_open univ.toList (nodup_toList _) (fun i ↦ by simp) hκ (f c)
           (hf c hc) (hK c hc)).2.1 σ).trans
             (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) hK0)
         have h1 : (N : ℝ) ≤ (1 + cP) * #σ := by
-          have := hR.card_rangedHull_sdiff_le he
-          rw [hh] at this
-          exact_mod_cast this
+          exact_mod_cast hR.card_sdiff_le_of_mem_rangedHulls he hh
         have h2 := mul_le_mul_of_nonneg_left h1 (show 0 ≤ 18 * κ' + 1 by linarith only [hκ'])
         have h3 := mul_le_mul_of_nonneg_right hκκ (Nat.cast_nonneg (α := ℝ) #σ)
         linarith only [h2, h3]
@@ -327,7 +356,7 @@ theorem norm_rangedPotential_le [CompleteSpace E] (hκ : 1 ≤ κ₁)
       rw [hN, ← card_powerset]
       refine card_le_card_of_injOn paramCubes (fun σ hσ ↦ ?_) fun σ _ σ' _ h ↦ map_injective _ h
       obtain ⟨-, -, hh⟩ := mem_filter.1 hσ
-      refine mem_powerset.2 fun x hx ↦ mem_sdiff.2 ⟨hh ▸ paramCubes_subset_rangedHull hx, ?_⟩
+      refine mem_powerset.2 fun x hx ↦ mem_sdiff.2 ⟨paramCubes_subset_of_mem_rangedHulls hh hx, ?_⟩
       exact disjoint_left.1 hR.disjoint (mem_paramCubes.1 hx).choose
     have h2N : (2 : ℝ) ^ N ≤ Real.exp N := by
       have : (2 : ℝ) ≤ Real.exp 1 := by linarith only [Real.add_one_le_exp (1 : ℝ)]
@@ -336,7 +365,7 @@ theorem norm_rangedPotential_le [CompleteSpace E] (hκ : 1 ≤ κ₁)
     have hd : g.linSize Y ≤ g.linSize (Yc c) + 18 * N := by
       simpa using g.linSizeRel_le_sum_linSizeRel_of_separated {c} hY Yc (by simpa using hR.isConn)
         (by simpa using h.1) (by simp) (empty_subset _)
-    calc ‖∑ σ ∈ T, term univ.toList σ (f c) 0‖
+    calc ‖∑ σ ∈ T, (#(rangedHulls (Yc c) (Yn c) (P c) σ) : ℂ)⁻¹ • term univ.toList σ (f c) 0‖
         ≤ #T • (K c * Real.exp (-(18 * κ' + 1) * N)) :=
           (norm_sum_le _ _).trans (sum_le_card_nsmul _ _ _ hterm)
       _ ≤ Real.exp N * (K c * Real.exp (-(18 * κ' + 1) * N)) := by
@@ -353,13 +382,12 @@ theorem norm_rangedPotential_le [CompleteSpace E] (hκ : 1 ≤ κ₁)
   · rw [sum_eq_zero, norm_zero]
     rintro σ hσ
     obtain ⟨-, -, hh⟩ := mem_filter.1 hσ
-    refine hR.term_eq_zero_of_disjoint hκ (hf c hc) ?_
-    have hsub : Yc c ∪ paramCubes σ ⊆ Y := hh ▸ subset_union_left
+    have hsub := union_subset_of_mem_rangedHulls hh
+    rw [hR.term_eq_zero_of_disjoint hκ (hf c hc) ?_, smul_zero]
     refine disjoint_iff_inter_eq_empty.2 (not_nonempty_iff_eq_empty.1 fun hne ↦ h ⟨?_, ?_⟩)
     · exact subset_union_left.trans hsub
     · exact hne.mono (inter_subset_inter_right hsub)
 
-omit [NeZero n] in
 /-- The numbers `𝐕(Y)` are holomorphic in further variables if the functions `f_𝔠` are (the last
 statement of `lem:ranged-constituents`). -/
 theorem analyticAt_rangedPotential {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
@@ -369,9 +397,9 @@ theorem analyticAt_rangedPotential {W : Type*} [NormedAddCommGroup W] [NormedSpa
       (O ×ˢ {s | ∀ Δ, ‖s Δ‖ < Real.exp κ₁})) (Y : Finset g.Idx) {w₀ : W} (hw₀ : w₀ ∈ O) :
     AnalyticAt ℂ (fun w ↦ rangedPotential S 𝒜 Yc Yn σ₀ P (F w) Y) w₀ :=
   Finset.analyticAt_fun_sum _ fun c hc ↦ Finset.analyticAt_fun_sum _ fun _ _ ↦
-    analyticAt_term_param hO (Real.one_lt_exp_iff.2 (zero_lt_one.trans_le hκ)) _ _ (hF c hc) hw₀
+    analyticAt_const.fun_smul
+      (analyticAt_term_param hO (Real.one_lt_exp_iff.2 (zero_lt_one.trans_le hκ)) _ _ (hF c hc) hw₀)
 
-omit [NeZero n] in
 /-- The numbers `𝐕(Y)` are continuous in further variables if the functions `f_𝔠` are (the last
 statement of `lem:ranged-constituents`). -/
 theorem continuous_rangedPotential {Q : Type*} [TopologicalSpace Q] [ProperSpace E]
@@ -381,8 +409,8 @@ theorem continuous_rangedPotential {Q : Type*} [TopologicalSpace Q] [ProperSpace
     (hc : ∀ c ∈ S, ∀ s, (∀ Δ, ‖s Δ‖ < Real.exp κ₁) → Continuous fun p ↦ F p c s)
     (Y : Finset g.Idx) : Continuous fun p ↦ rangedPotential S 𝒜 Yc Yn σ₀ P (F p) Y :=
   continuous_finsetSum _ fun c hS ↦ continuous_finsetSum _ fun _ _ ↦
-    continuous_term_polydisc (Real.one_lt_exp_iff.2 (zero_lt_one.trans_le hκ)) (hK0 c hS) _ _
-      (hF c hS) (hK c hS) (hc c hS)
+    (continuous_term_polydisc (Real.one_lt_exp_iff.2 (zero_lt_one.trans_le hκ)) (hK0 c hS) _ _
+      (hF c hS) (hK c hS) (hc c hS)).const_smul _
 
 end Potential
 

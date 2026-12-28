@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.ParamTriple
-public import CoreLean.AverageHoloLogRel
+public import CoreLean.LocalUnitsIIIFamily
+public import CoreLean.DW2a
+public import CoreLean.KindsNorms
 
 @[expose] public section
 

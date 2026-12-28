@@ -28,6 +28,12 @@ adjoints, the adjoint of the isometry being its inverse (`LinearIsometryEquiv.ad
   is the adjoint of the derivative.
 * `LinearIsometryEquiv.adjoint_smul_comp`: `(r • (e ∘ X))ᵀ = r • (Xᵀ ∘ e⁻¹)`.
 * `LinearMap.smul_adjoint_comp_comp_smul_symm_comp`: `(r • (Xᵀ ∘ e))(s • (e⁻¹ ∘ X)) = r s XᵀX`.
+
+## Implementation notes
+
+A Mathlib candidate: `ContinuousLinearMap.realAdjoint` and the lemmas on isometries next to
+`Mathlib/Analysis/InnerProductSpace/Adjoint.lean`, the derivatives in
+`Mathlib/Analysis/InnerProductSpace/Calculus.lean`.
 -/
 
 @[expose] public section

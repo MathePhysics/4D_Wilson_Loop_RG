@@ -1,9 +1,7 @@
 module
 
-public import CoreLean.RAF4
-public import CoreLean.SupportContinuation
 public import CoreLean.LP5a
-public import CoreLean.RelativeAverageG
+public import CoreLean.RetainedGaugeTruncation
 
 @[expose] public section
 

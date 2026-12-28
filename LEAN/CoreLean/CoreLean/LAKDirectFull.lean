@@ -18,7 +18,7 @@ agree (`KDirect_eq_full`): the moved pairs have the same configuration (it reads
 same second entry at the interior bonds (it is the current of the moved configuration there, `moved_second_current`,
 which reads the configuration on the plaquettes of the bond, `six_of_interior`); both lie in the space for the
 parameter `τ` near `0` (`direct_line_mem` with `𝓗` and with its restriction, whose bounds on `X` are those of `𝓗`,
-`FieldBounds.congr`), and the terms do not read the second entry at the other bonds (`RegularTerms.interior_local`). So
+`FieldBounds.congr`), and the terms do not read the second entry at the other bonds (`OldFamily.interior_local`). So
 the two functions of `τ` agree near `0`, and so do their derivatives. -/
 
 open Set Filter Topology
@@ -43,10 +43,10 @@ theorem KDirect_eq_full (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
     ∃ a₆ c₁₅ : ℝ, 0 < a₆ ∧ 0 < c₁₅ ∧ ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ →
       Q.P.ϱ ≤ Q.layer.ϱb → 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM →
     ∀ {j : ℕ}, j ≤ S.k → ∀ {α₀ α₁ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ →
-    ∀ {E₀ κ : ℝ} (T : RegularTerms Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
+    ∀ {E₀ κ : ℝ} (T : OldFamily Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
     ∀ {z : Tor (ellT S.L S.mT)}, z ∈ S.TL j ∩ X →
     ∀ {U₁ : Config N (SequenceAverages.N0 S)} {U : SupportedConfig S (fineSet S X) N} {A' : XBonds S X → Mat},
-      PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) (currentPair S hG X U₁) U A' →
+      T.dom.ArgRep X (currentPair S hG X U₁) U A' →
     ∀ {H : Form1 N (SequenceAverages.N0 S)}, (∀ μ x, H μ x ∈ G.lieC) → ∀ {h c : ℝ}, 0 < h → 0 ≤ c →
       h ≤ c₁₅ * min α₀ α₁ / 3 → FieldBounds S X j (supportedConfigValue S (fineSet S X) U) Q.βd h H →
       2 * (S.L ^ j + 2) < SequenceAverages.N0 S →
@@ -69,8 +69,8 @@ theorem KDirect_eq_full (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
   have ht' : ‖((t : ℝ) : ℂ)‖ ≤ 1 := by
     rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ht.1]
     exact ht.2
-  obtain ⟨hr, hmem⟩ := direct_line_mem hjk (fun p hp => (hB p hp).1) hq hH hh hc hhα hF hζ ht'
-  obtain ⟨-, hmem'⟩ := direct_line_mem hjk (fun p hp => (hB p hp).1) hq hH'l hh hc hhα hF' hζ ht'
+  obtain ⟨hr, hmem⟩ := direct_line_mem hjk (PP := (· ∈ T.dom.set X)) (fun p hp => (hB p ⟨U, hp⟩).1) hq hH hh hc hhα hF hζ ht'
+  obtain ⟨-, hmem'⟩ := direct_line_mem hjk (PP := (· ∈ T.dom.set X)) (fun p hp => (hB p ⟨U, hp⟩).1) hq hH'l hh hc hhα hF' hζ ht'
   -- the two moved pairs agree on the configuration and at the interior bonds
   have hA : ∀ τ : ℂ, ∀ μ x, x ∈ bondsOf (fineSet S X) μ →
       ((t : ℂ) • H' + τ • zetaField S (zetaSite i) H') μ x = ((t : ℂ) • H + τ • zetaField S (zetaSite i) H) μ x :=
@@ -110,11 +110,11 @@ theorem KDirect_division (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     ∃ a₆ c₁₅ : ℝ, 0 < a₆ ∧ 0 < c₁₅ ∧ ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ →
       Q.P.ϱ ≤ Q.layer.ϱb → 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM →
     ∀ {j : ℕ}, j ≤ S.k → ∀ {α₀ α₁ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ →
-    ∀ {E₀ κ : ℝ} (T : RegularTerms Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
+    ∀ {E₀ κ : ℝ} (T : OldFamily Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
     ∀ {z : Tor (ellT S.L S.mT)}, z ∈ S.TL j ∩ X →
     ∀ {U₁ Un : Config N (SequenceAverages.N0 S)}, (∀ μ x, U₁ μ x ∈ G.carrier) →
     ∀ {U : SupportedConfig S (fineSet S X) N} {A' : XBonds S X → Mat},
-      PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) (currentPair S hG X U₁) U A' →
+      T.dom.ArgRep X (currentPair S hG X U₁) U A' →
     ∀ {H : Form1 N (SequenceAverages.N0 S)}, (∀ μ x, H μ x ∈ G.lie) → ∀ {h c : ℝ}, 0 < h → 0 ≤ c →
       h ≤ c₁₅ * min α₀ α₁ / 3 → FieldBounds S X j (supportedConfigValue S (fineSet S X) U) Q.βd h H →
       2 * (S.L ^ j + 2) < SequenceAverages.N0 S →

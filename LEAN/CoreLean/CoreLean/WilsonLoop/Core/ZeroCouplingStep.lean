@@ -343,17 +343,15 @@ theorem exists_eventually_mul_sum_norm_sq_le_unitRealForm_levelMinimiser
   have h' := fun p hS hset hα T hT ↦ mul_sum_norm_sq_le_unitRealForm_of_le (h p hS hset hα T hT)
   obtain ⟨ε, -, hε⟩ := P.exists_eventually_isStepSetting_levelStepPoint_mul_le hj hMc ha₉
   filter_upwards [hε] with B hB
-  -- read the goal at the point of the step, comparing the forms as quadratic forms: comparing
-  -- their values, or rewriting the data inside them, unfolds the forms
-  rw [show unitRealForm G.lieInput_of_compactSpace
-      (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B)) (P.levelSets n m j hj).starBonds =
-      unitRealForm G.lieInput_of_compactSpace ((P.levelStepPoint n m j hj B ε).backgroundData
-        P.isLogRadius G.lieInput_of_compactSpace) (P.levelSets n m j hj).starBonds from
-    congrArg (unitRealForm G.lieInput_of_compactSpace · (P.levelSets n m j hj).starBonds)
-      (ZeroCouplingSetting.levelStepPoint_backgroundData P n m j hj B ε).symm]
-  exact h' (P.levelStepPoint n m j hj B ε) rfl hB.1 hB.2 (P.levelSets n m j hj).starBonds
-    ((P.levelStepPoint n m j hj B ε).D.starBonds_stepCoordinateSets j
-      (P.levelStepPoint n m j hj B ε).succ_le_k).subset
+  -- the data of the point of the step are the data of the level: the forms are compared as data, before they are evaluated
+  have e : UnitFormData.forms G.lieInput_of_compactSpace
+        ((P.levelStepPoint n m j hj B ε).backgroundData P.isLogRadius G.lieInput_of_compactSpace) =
+      UnitFormData.forms G.lieInput_of_compactSpace (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B)) :=
+    congrArg (UnitFormData.forms G.lieInput_of_compactSpace) (ZeroCouplingSetting.levelStepPoint_backgroundData P n m j hj B ε)
+  have h₁ := h (P.levelStepPoint n m j hj B ε) rfl hB.1 hB.2 (P.levelSets n m j hj).starBonds
+    ((P.levelStepPoint n m j hj B ε).D.starBonds_stepCoordinateSets j (P.levelStepPoint n m j hj B ε).succ_le_k).subset
+  exact fun v ↦ (mul_sum_norm_sq_le_unitRealForm_of_le h₁ v).trans_eq
+    (DFunLike.congr_fun (congrArg (fun d ↦ unitRealForm G.lieInput_of_compactSpace d (P.levelSets n m j hj).starBonds) e) v)
 
 /-- **At `U_{j+1}(e^{iB})`, for `B` near `0`, `Γ` is coercive with a constant uniform in the
 torus** (Core, `thm:unit-lattice`(i); at `B = 0` the inequality in the proof of Supplement

@@ -28,7 +28,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Torus" => Tor (ellT S.L S.mT)
-local notation "Ω" => (Set.univ : Set Torus)
+variable {Ω : Set (Tor (ellT S.L S.mT))}
 local notation "Rows" => (retainedLayerBonds S Ω → Mat)
 local notation "Lie[" hG "]" => lieForms (n := SequenceAverages.N0 S) hG
 local notation "logM" => (fun W : Matˣ => LogM (W : Mat))
@@ -72,12 +72,13 @@ theorem lift_lieC (hG : G.LieInput) (U : Cfg) (b : Rows) :
   · rw [Set.indicator_of_notMem hx]; exact (G.lieCSubmodule hG).zero_mem
 
 /-- `⟨𝔄, Γ𝒜₁⟩ = 0`, by the symmetry of `Γ` and `⟨𝒜₁, Γ𝔄⟩ = 0`. -/
-theorem lift_pair_Gamma_fixed (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ B₁ δ₁ : ℝ}
-    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆)
+theorem lift_pair_Gamma_fixed (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ : ℝ}
+    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆ Ω)
     (hUnits : RetainedPropagatorInvertible hG Ω U)
     (hFine : IsUnit (ckern (piF1 hG (S.ef ⁻¹' Ω)) (dirichletG1Operator hG Ω U (current (aC S) hG U))))
     (hCurrent : RetainedLandauCurrentClauses hG Ω U (current (aC S) hG U))
-    (hFl : RetainedFluctuationClaims hG Ω U 0 (current (aC S) hG U) B₁ δ₁)
+    (hWide : WideDom S (S.ef ⁻¹' Ω)) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (hCQ : retainedFluctuationQ hG Ω U ∘ₗ retainedFluctuationCovariance hG Ω U (current (aC S) hG U) = 0)
     (hQc : ∀ A : Forms, piF1 hG (S.ef ⁻¹' Ω) A = A → ∀ c : retainedLayerBonds S Ω,
       Qseq S (fun _ => True) logM U A c.val ∈ G.lieC)
     (hΔ₂ : ∀ A C : Forms, pairForm1 (aC S) (dirichletDelta2 hG Ω U (current (aC S) hG U) A) C =
@@ -89,7 +90,7 @@ theorem lift_pair_Gamma_fixed (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ B
   have hW : ∀ μ x, d.F₁ (retainedLieProjection hG (retainedCriticalLiftOne hG U b)) μ x ∈ G.lieC :=
     (mem_lieForms hG).1 ((d.fixed _ hA).2).2.2.1
   rw [Gamma_symm hG hUnits hΔ₂ (lift_lieC hG U b) hW]
-  exact fixedOne_pair_Gamma_lift hG d hUnits hFine hCurrent hFl hQc _ hA b
+  exact fixedOne_pair_Gamma_lift hG d hUnits hFine hCurrent hWide hRM hCQ hQc _ hA b
 
 /-- The algebra of the cancellations: with `⟨𝒜₁, J⟩ = ⟨𝒜₁, Γ𝔄⟩ = ⟨𝔄, Γ𝒜₁⟩ = 0`, the expansion in `B_* = 𝒜₁ + 𝔄` is
 that in `𝔄` plus `½⟨𝒜₁, Γ𝒜₁⟩`. -/
@@ -105,15 +106,16 @@ theorem combine_expansion (Γ : Module.End ℂ Forms) (A₁ A J : Forms) {X U₀
 
 /-- **`eq:action-fluctuation` at the chart**: `A(e^{ia₀𝓗₁(𝔟)}U) = A(U) + ⟨𝔄, J⟩ + ½⟨𝔄, Γ𝔄⟩ + 𝖶(𝔟)`,
 `𝖶(𝔟) = ½⟨𝒜₁, Γ𝒜₁⟩ + 𝖵_π(𝒜₁ + 𝔄)`, `𝔄 = H₁𝔟`, `𝒜₁ = 𝒜₁(𝔄)`. -/
-theorem action_fluctuation_chart (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ r B₁ δ₁ : ℝ}
-    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆)
+theorem action_fluctuation_chart (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ r : ℝ}
+    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆ Ω)
     (hFunc : RetainedFunctionalAtBackground hG Ω U (current (aC S) hG U) r d.D)
     (hCurrent : RetainedLandauCurrentClauses hG Ω U (current (aC S) hG U))
     (hUnits : RetainedPropagatorInvertible hG Ω U)
     (hFine : IsUnit (ckern (piF1 hG (S.ef ⁻¹' Ω)) (dirichletG1Operator hG Ω U (current (aC S) hG U))))
     (hLayer : IsUnit (kerLin (ι := retainedLayerBonds S Ω) (V := lieCE hG)
       (retainedLayerGreenKernel hG U (dirichletG1 hG Ω U (current (aC S) hG U)) (ΩD := Ω))))
-    (hFl : RetainedFluctuationClaims hG Ω U 0 (current (aC S) hG U) B₁ δ₁)
+    (hWide : WideDom S (S.ef ⁻¹' Ω)) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (hCQ : retainedFluctuationQ hG Ω U ∘ₗ retainedFluctuationCovariance hG Ω U (current (aC S) hG U) = 0)
     (hQc : ∀ A : Forms, piF1 hG (S.ef ⁻¹' Ω) A = A → ∀ c : retainedLayerBonds S Ω,
       Qseq S (fun _ => True) logM U A c.val ∈ G.lieC)
     (hΔ₂ : ∀ A C : Forms, pairForm1 (aC S) (dirichletDelta2 hG Ω U (current (aC S) hG U) A) C =
@@ -143,8 +145,8 @@ theorem action_fluctuation_chart (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C�
     (current (aC S) hG U)
     (action_expansion_chart hG d hFunc hCurrent b hK hl hs)
     (fixedOne_pair_current hG d hUnits hFine hLayer hGJ _ hA)
-    (fixedOne_pair_Gamma_lift hG d hUnits hFine hCurrent hFl hQc _ hA b)
-    (lift_pair_Gamma_fixed hG d hUnits hFine hCurrent hFl hQc hΔ₂ b hA)
+    (fixedOne_pair_Gamma_lift hG d hUnits hFine hCurrent hWide hRM hCQ hQc _ hA b)
+    (lift_pair_Gamma_fixed hG d hUnits hFine hCurrent hWide hRM hCQ hQc hΔ₂ b hA)
 
 end
 

@@ -32,10 +32,11 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 
 open Classical in
 /-- **`lem:remainder-local`(i) near `A = 0`, from the cube functions of the step.** -/
-theorem remainder_local_i_step (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) {rM : ℝ}
+theorem remainder_local_i_step (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM)
+    {Ω : Set (Tor (ellT (oldSeq (reblockOf S m₁ hm) n).L (oldSeq (reblockOf S m₁ hm) n).mT))} {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆ Ω)
     [NeZero (SequenceAverages.N0 (oldSeq S n))]
     (hM6 : 6 ≤ (oldSeq S n).L ^ (oldSeq S n).mM) (hnk : n ≤ (oldSeq S n).k)
     (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hj : n < S.k) (hrM : 0 < rM)
@@ -45,7 +46,7 @@ theorem remainder_local_i_step (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm
       GoodAt σ.Vref (up (hS S) S.mT S.k n y) (hS S))
     (g : ℝ) {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hreal : ∀ A : Form1 N (nn (hS S) S.mT S.k n), (∀ μ x, A μ x ∈ G.lie) → ‖A‖ < r₀ →
-      EfF hG S n m₁ hm σ U d g A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • A)) +
+      EfF hG S n m₁ hm σ U d g A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n Ω σ U (σ.Cmap ((g : ℂ) • A)) +
         ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n m₁ hm σ U d (σ.Cmap ((g : ℂ) • A)))
     -- the cells, the cubes of the step and their expansions
     {β : Type*} [DecidableEq β] (𝒰 : Finset β)
@@ -63,7 +64,7 @@ theorem remainder_local_i_step (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm
         (WalkFamilies.formP (⋃ c ∈ StepCubes.stepCells (oldSeq S n) n k,
           cell (StepCubes.stepSide (oldSeq S n) n) c)
           (retainedCriticalSolution (S := oldSeq (reblockOf S m₁ hm) n) d
-            (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG
+            (rowsProj (ι := retainedLayerBonds (oldSeq S n) Ω) hG
             (constraintRowL S n (Bprime σ ((g : ℂ) • A)))))) -
       DirectAction.phiBox (StepCubes.stepZeta (oldSeq S n) n k) U (a0 (oldSeq S n))
         (WalkFamilies.formP (⋃ c ∈ StepCubes.stepCells (oldSeq S n) n k,

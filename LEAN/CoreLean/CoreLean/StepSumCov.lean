@@ -41,15 +41,15 @@ theorem newE_withD {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
     ∃ c₀ : ℝ, 0 < c₀ ∧ ∃ γ₀ : ℝ, 0 < γ₀ ∧ ∀ {ν : SettingNumbers} {κ mm aV0 aV1 B₃ εBF cloc : ℝ} {k n mM : ℕ} {ρ : RefNumbers}
       {α₀ α₁ E₀ : ℝ} {𝔫 : FluctNums} {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM}
       {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀} (X : FluctStep 𝔫 𝒢 𝒞) (𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀)
-      {D' : StepData hG 𝒢.S aV0 aV1 B₃ εBF} {h' : B₃ * D'.ε₁ ≤ cloc} (X' : FluctStep 𝔫 (𝒢.withD D' h') (𝒞.withD D' h')),
+      {D' : StepData hG 𝒢.S aV0 aV1 B₃ εBF 𝒢.W} {h' : B₃ * D'.ε₁ ≤ cloc} (X' : FluctStep 𝔫 (𝒢.withD D' h') (𝒞.withD D' h')),
       𝔫.F.cGam ≤ c₀ → 𝔫.γ ≤ γ₀ → P₀.ϱ ≤ ν.layer.ϱb → 2 * (27 + R₀.L) * R₀.L ^ ν.mc ≤ R₀.L ^ mM →
       ∀ {χ₀ : ℝ → ℝ}, (∀ b, X.cut.χ b = χ₀) → (∀ b, X'.cut.χ b = χ₀) →
       ∀ {Br : ℝ} (hBr : 1 ≤ Br), Br ≤ 𝒢.Q.Br → ∀ {a₀ a₁ : ℝ}, X.SpaceRadii Br a₀ a₁ →
-      ∀ Z, IsLocDomain 𝒢.S (n + 1) Z → Z.Nonempty → Z ⊆ 𝒢.Λ → ∀ q ∈ pairSpace₂ (𝒢.Q.withBr Br hBr) (n + 1) Z a₀ a₁,
-      ∀ z, X'.newE 𝒱 Br hBr Z q z = X.newE 𝒱 Br hBr Z q z := by
+      ∀ Z, IsLocDomain 𝒢.S (n + 1) Z → Z.Nonempty → Z ⊆ 𝒢.Λ →
+      ∀ q U A', PairSpaceRep (𝒢.Q.withBr Br hBr) (n + 1) Z a₀ a₁ a₀ q U A' → PairArgs 𝒢.OD 𝒞.T Z q U → ∀ z, X'.newE 𝒱 Br hBr Z q z = X.newE 𝒱 Br hBr Z q z := by
   obtain ⟨c₀, hc₀, γ₀, hγ₀, H⟩ := new_terms_region hG hGc hconn hN R₀ hR₀ P₀ hP₀ hh hPG
   refine ⟨c₀, hc₀, γ₀, hγ₀, ?_⟩
-  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀ 𝔫 𝒢 𝒞 X 𝒱 D' h' X' hc hγ hϱ hM χ₀ hχ hχ' Br hBr hQ a₀ a₁ hR Z hZ hZn hZΛ q hq z
+  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀ 𝔫 𝒢 𝒞 X 𝒱 D' h' X' hc hγ hϱ hM χ₀ hχ hχ' Br hBr hQ a₀ a₁ hR Z hZ hZn hZΛ q U A' hrep ha z
   have hj : n + 1 ≤ 𝒢.S.k := 𝒢.step.lt_k
   -- the domain as a polymer
   obtain ⟨W, hW, hWc, rfl⟩ : ∃ W : Finset (scaleGrid 𝒢.S (n + 1)).Idx, W ⊆ X.ΛF ∧ (scaleGrid 𝒢.S (n + 1)).Conn W ∧ Z = X.gs W := by
@@ -102,8 +102,14 @@ theorem newE_withD {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
       subst e1
       obtain rfl := eq_of_heq he
       exact fun μ x _ _ => ⟨rfl, rfl⟩
+    have hca : ArgsCarried (𝒞.withD D' h') m.τ Z' q U := by
+      subst e1
+      intro q₂ U₂ hq₂ hU₂
+      obtain rfl := hpair q q₂ hq₂
+      obtain rfl : U₂ = U := funext fun b => hU₂ b.val.1 b.val.2 b.2 b.2
+      exact ha
     subst e2
-    exact (H X X' 𝒱 hc hγ hϱ hM m hWc hBr hQ hR q hq q' hpc (Or.inl rfl) (Or.inl rfl)).2.2 z z
+    exact (H X X' 𝒱 hc hγ hϱ hM m hWc hBr hQ hR q U A' hrep ha q' hpc hca (Or.inl rfl) (Or.inl rfl)).2.2 z z
   exact hfin _ rfl himg.symm q HEq.rfl
 
 /-! ### The comparison along a path -/
@@ -147,51 +153,57 @@ theorem im_eq_of_exp_real {f : ℝ → ℂ} (hf : Continuous f) (h : ∀ s, (Com
 
 /-! ### The property (iv) -/
 
-/-- **`thm:small-field-step`(i), the property (iv), and (iv), the reality.** The sum of the terms of the family `𝐄^{(n+1)}` of a
-step on the torus takes the same values at a minimal configuration `U` for small `𝔤`-valued data `e^{iB}` and at `rU`, for every
-isometry `r` of the torus which maps `T^{(n+1)}` onto itself (see the module documentation). If the sums of the old families are
-real up to their value at the trivial data, then so are the sums of `𝐄^{(n+1)}`: along the path the exponential of the sum is
-real, so the imaginary part of the sum is constant. -/
-theorem new_sum_covariant (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+/-- **The exponentials of the sums along a path** (the step on the covariance of the proof of `thm:small-field-step`(i)). For every small `𝔤`-valued `B` there is
+a path of minimal configurations from the trivial data to the data `e^{iB}`, which is carried by the isometries of the torus to such a path, and along which the
+exponential of the sum of the family `𝐄^{(n+1)}` of a step on the torus takes the same values as along the transformed path. The path does not depend on the old
+terms. The pairs of the configurations are representatives of the space over themselves. If the sums of the old families are real up to their value at the
+trivial data, then the exponential is real. The old terms are read at the minimal
+configurations for small real data, which are supposed to be arguments of their classes. -/
+theorem sum_exp_path (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hN : 1 ≤ N) (R₀ : SeqDom) (hR₀ : 28 ≤ R₀.L)
     (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) hh P₀) :
     ∃ cΓ γ₀ : ℝ, 0 < cΓ ∧ 0 < γ₀ ∧ ∀ {aV0 aV1 B₃ εBF : ℝ} (_ : 1 ≤ B₃) (_ : StepDataExist hG R₀.L aV0 aV1 B₃ εBF) {rM : ℝ}
       (_ : 0 < rM) (_ : ∃ r, G.IsLogRadius r ∧ rM ≤ r / (16 * Lr (hS R₀))),
     ∃ (m R : ℕ) (a₆ c₀ a : ℝ), 0 < a₆ ∧ 0 < c₀ ∧ 0 < a ∧ ∀ r : ℝ, 0 < r → ∃ εc : ℝ, 0 < εc ∧
     ∀ {ν : SettingNumbers} {κ mm cloc : ℝ} {k n mM : ℕ} {ρ : RefNumbers} {α₀ α₁ E₀ : ℝ} {𝔫 : FluctNums}
-      {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM} {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀} (X : FluctStep 𝔫 𝒢 𝒞)
-      (𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀),
+      {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM},
       𝔫.rM = rM → 𝔫.F.cGam ≤ cΓ → 𝔫.γ ≤ γ₀ → 𝔫.εf ≤ εc → 0 < cloc → 𝒢.IsTorus →
       CovNumbers P₀ ν B₃ mM m R a₆ c₀ a α₀ α₁ r 𝒢.D.ε₁ →
-      (∀ (D : StepData hG 𝒢.S aV0 aV1 B₃ εBF) (h : B₃ * D.ε₁ ≤ cloc),
-        ∃ X' : FluctStep 𝔫 (𝒢.withD D h) (𝒞.withD D h), X'.cut = X.cut) →
-      ∀ {χ₀ : ℝ → ℝ}, (∀ b, X.cut.χ b = χ₀) →
-      ∀ {Br : ℝ} (hBr : 1 ≤ Br), Br ≤ 𝒢.Q.Br → ∀ {a₀ a₁ : ℝ}, X.SpaceRadii Br a₀ a₁ → mm / 2 ≤ a₀ → a₀ ≤ a₆ → a₁ ≤ a₆ →
-      ∀ hj : n + 1 ≤ 𝒢.S.k, (∃ ε : ℝ, 0 < ε ∧ ∀ (r : TorusIsometry 𝒢.S (n + 1))
-        (B : LBond (fullSeq 𝒢.S (n + 1) hj) → Matrix (Fin N) (Fin N) ℂ), (∀ c, B c ∈ G.lie) → (∀ c, ‖B c‖ ≤ ε) →
-        ∀ U : Config N (SequenceAverages.N0 𝒢.S),
-          MinimalField (fullSeq 𝒢.S (n + 1) hj) hG 𝒢.Q.P.aV0 (fun c => expU (Complex.I • B c)) U →
-          ∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) (X.newE 𝒱 Br hBr) (isometryConfig 𝒢.S r U) z =
-            ∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) (X.newE 𝒱 Br hBr) U z) ∧
-      ((∀ j, 1 ≤ j → ∀ hjn : j ≤ n, RealSums hG 𝒢.S 𝒢.Q.P.aV0 j (hjn.trans 𝒢.step.lt_k.le) (𝒞.T j).E) →
-        RealSums hG 𝒢.S 𝒢.Q.P.aV0 (n + 1) hj (X.newE 𝒱 Br hBr)) := by
+      ∀ {Br : ℝ} (hBr : 1 ≤ Br), Br ≤ 𝒢.Q.Br → ∀ {a₀ a₁ : ℝ}, 0 < a₀ → 0 < a₁ → mm / 2 ≤ a₀ → a₀ ≤ a₆ → a₁ ≤ a₆ →
+      ∀ (hj : n + 1 ≤ 𝒢.S.k) {ε₁ : ℝ}, 0 < ε₁ → ∃ ε : ℝ, 0 < ε ∧
+      ∀ B : LBond (fullSeq 𝒢.S (n + 1) hj) → Matrix (Fin N) (Fin N) ℂ, (∀ c, B c ∈ G.lie) → (∀ c, ‖B c‖ ≤ ε) →
+      ∃ Wp : ℝ → Config N (SequenceAverages.N0 𝒢.S), Continuous Wp ∧ (∀ s, SmallMin hG 𝒢.S 𝒢.Q.P.aV0 (n + 1) hj ε₁ (Wp s)) ∧
+        (∀ U : Config N (SequenceAverages.N0 𝒢.S), MinimalField (fullSeq 𝒢.S (n + 1) hj) hG 𝒢.Q.P.aV0 (fun c => expU (Complex.I • B c)) U →
+          ∃ w : Site (SequenceAverages.N0 𝒢.S) → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, w x ∈ G.carrier) ∧ U = (Wp 1).gauge w) ∧
+        (∀ U : Config N (SequenceAverages.N0 𝒢.S), MinimalField (fullSeq 𝒢.S (n + 1) hj) hG 𝒢.Q.P.aV0 (fun _ => 1) U →
+          ∃ w : Site (SequenceAverages.N0 𝒢.S) → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, w x ∈ G.carrier) ∧ U = (Wp 0).gauge w) ∧
+        ∀ (P : SignedPerm) (t : Site (SequenceAverages.N0 𝒢.S)), 𝒢.S.ef t ∈ 𝒢.S.TL (n + 1) →
+          P.config t (Wp 0) = Wp 0 ∧ (∀ s, SmallMin hG 𝒢.S 𝒢.Q.P.aV0 (n + 1) hj ε₁ (P.config t (Wp s))) ∧
+          ∀ {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀} (X : FluctStep 𝔫 𝒢 𝒞) (𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀),
+          (∀ (D : StepData hG 𝒢.S aV0 aV1 B₃ εBF 𝒢.W) (h : B₃ * D.ε₁ ≤ cloc),
+            BgArgs 𝒢.OD 𝒞.T D.U → ∃ X' : FluctStep 𝔫 (𝒢.withD D h) (𝒞.withD D h), X'.cut = X.cut) →
+          ∀ {χ₀ : ℝ → ℝ}, (∀ b, X.cut.χ b = χ₀) → X.SpaceRadii Br a₀ a₁ →
+          (∀ W, SmallMin hG 𝒢.S 𝒢.Q.P.aV0 (n + 1) hj ε₁ W → BgArgs 𝒢.OD 𝒞.T W) → ∀ s,
+            (∀ Z, IsLocDomain 𝒢.S (n + 1) Z →
+              PairSpaceRep (𝒢.Q.withBr Br hBr) (n + 1) Z a₀ a₁ a₀ (currentPair 𝒢.S hG Z (Wp s)) (restrictSupport 𝒢.S (RetainedSmallField.fineSet 𝒢.S Z) (Wp s)) 0 ∧
+              PairSpaceRep (𝒢.Q.withBr Br hBr) (n + 1) Z a₀ a₁ a₀ (currentPair 𝒢.S hG Z (P.config t (Wp s))) (restrictSupport 𝒢.S (RetainedSmallField.fineSet 𝒢.S Z) (P.config t (Wp s))) 0) ∧
+            Complex.exp (∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) (X.newE 𝒱 Br hBr) (P.config t (Wp s)) z) = Complex.exp (∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) (X.newE 𝒱 Br hBr) (Wp s) z) ∧
+            ((∀ j, 1 ≤ j → ∀ hjn : j ≤ n, RealSums hG 𝒢.S 𝒢.Q.P.aV0 j (hjn.trans 𝒢.step.lt_k.le) (𝒞.T j).E) →
+              (Complex.exp (∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) (X.newE 𝒱 Br hBr) (Wp s) z)).im = 0) := by
   obtain ⟨cΓ, γ₁, hcΓ, hγ₁, H⟩ := step_exp_iso G hG hGc hconn hN R₀ hR₀ P₀ hP₀
   obtain ⟨c₂, hc₂, γ₂, hγ₂, HI⟩ := newE_withD hG hGc hconn hN R₀ hR₀ P₀ hP₀ hh hPG
-  obtain ⟨c₃, hc₃, γ₃, hγ₃, HT⟩ := new_terms hG hGc hconn hN R₀ hR₀ P₀ hP₀
-  refine ⟨min cΓ (min c₂ c₃), min γ₁ (min γ₂ γ₃), lt_min hcΓ (lt_min hc₂ hc₃), lt_min hγ₁ (lt_min hγ₂ hγ₃), ?_⟩
+  refine ⟨min cΓ c₂, min γ₁ γ₂, lt_min hcΓ hc₂, lt_min hγ₁ hγ₂, ?_⟩
   intro aV0 aV1 B₃ εBF hB₃1 hData rM hrM hrMG
   obtain ⟨m₁, R₁, a₆, c₀, a, ha₆, hc₀, ha, H⟩ := H hB₃1 hData hrM hrMG
   obtain ⟨m₂, R₂, a₇, ha₇, HP⟩ := data_path G hG hGc hconn R₀ P₀ hP₀ hB₃1 hData
   refine ⟨max m₁ m₂, max R₁ R₂, min a₆ a₇, c₀, a, lt_min ha₆ ha₇, hc₀, ha, fun r hr => ?_⟩
   obtain ⟨εc, hεc, H⟩ := H r hr
   refine ⟨εc, hεc, ?_⟩
-  intro ν κ mm cloc k n mM ρ α₀ α₁ E₀ 𝔫 𝒢 𝒞 X 𝒱 hrM' hcg hγ hεf hcl hT hNum hEx χ₀ hχ Br hBr hBrQ a₀ a₁ hrad hmm ha₀6 ha₁6 hj
+  intro ν κ mm cloc k n mM ρ α₀ α₁ E₀ 𝔫 𝒢 hrM' hcg hγ hεf hcl hT hNum Br hBr hBrQ a₀ a₁ hpos₀ hpos₁ hmm ha₀6 ha₁6 hj ε₁ hε₁
   have hB₃ : 0 < B₃ := zero_lt_one.trans_le hB₃1
   have hSL := 𝒢.L_eq
-  obtain ⟨hcg₁, hcg'⟩ := le_min_iff.1 hcg
-  obtain ⟨hcg₂, hcg₃⟩ := le_min_iff.1 hcg'
-  obtain ⟨hγ₁', hγ'⟩ := le_min_iff.1 hγ
-  obtain ⟨hγ₂', hγ₃'⟩ := le_min_iff.1 hγ'
+  obtain ⟨hcg₁, hcg₂⟩ := le_min_iff.1 hcg
+  obtain ⟨hγ₁', hγ₂'⟩ := le_min_iff.1 hγ
   have hL1 : 1 ≤ R₀.L := R₀.Lpos
   have hm₁ : m₁ ≤ mM := (le_max_left _ _).trans hNum.hm
   have hm₂ : m₂ ≤ mM := (le_max_right _ _).trans hNum.hm
@@ -202,39 +214,39 @@ theorem new_sum_covariant (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
   have q2 : 2 * (27 + 𝒢.S.L) * 𝒢.S.L ^ 𝒢.Q.mc ≤ 𝒢.S.L ^ 𝒢.S.mM := by rw [hSL, 𝒢.numbers.mc_eq, 𝒢.mM_eq]; exact hNum.mesh
   have q3 : 𝒢.Q.βd ≤ 𝒢.Q.P.βb := by rw [hβb, 𝒢.numbers.βd_eq]; exact hNum.βd
   -- the size of the data
-  obtain ⟨e, he, he1, he2, he3⟩ : ∃ e : ℝ, 0 < e ∧ e ≤ r ∧ B₃ * e ≤ a ∧ B₃ * e ≤ cloc :=
-    ⟨min r (min (a / B₃) (cloc / B₃)), by positivity, min_le_left _ _,
+  obtain ⟨e, he, he1, he2, he3, he4⟩ : ∃ e : ℝ, 0 < e ∧ e ≤ r ∧ B₃ * e ≤ a ∧ B₃ * e ≤ cloc ∧ e ≤ ε₁ :=
+    ⟨min (min r ε₁) (min (a / B₃) (cloc / B₃)), by positivity, (min_le_left _ _).trans (min_le_left _ _),
       (le_div_iff₀' hB₃).1 ((min_le_right _ _).trans (min_le_left _ _)),
-      (le_div_iff₀' hB₃).1 ((min_le_right _ _).trans (min_le_right _ _))⟩
+      (le_div_iff₀' hB₃).1 ((min_le_right _ _).trans (min_le_right _ _)), (min_le_left _ _).trans (min_le_right _ _)⟩
   obtain ⟨ε, hε, HP⟩ := HP 𝒢.S (𝒢.Q.withBr Br hBr) hSL 𝒢.numbers.P_eq q1 q2 q3 (by rw [𝒢.mM_eq]; exact hm₂)
-    (by rw [hSL, 𝒢.mM_eq]; exact hR₂) 𝒢.step.sep 𝒢.wide hj hT.Ω 𝒢.step.empty hrad.pos₀ hrad.pos₁
+    (by rw [hSL, 𝒢.mM_eq]; exact hR₂) 𝒢.step.sep 𝒢.wide hj hT.Ω 𝒢.step.empty hpos₀ hpos₁
     (ha₀6.trans (min_le_right _ _)) (ha₁6.trans (min_le_right _ _)) e he
   have hΛ : ∀ Z : Set 𝒢.Tr, Z ⊆ 𝒢.Λ := fun Z => by rw [hT.Λ]; exact subset_univ _
-  -- the terms, their invariance, and their holomorphy
-  have hterm := fun (Z : Set 𝒢.Tr) (hZ : IsLocDomain 𝒢.S (n + 1) Z) => HT X 𝒱 hcg₃ hγ₃' hNum.layer hNum.mesh hBr hBrQ hrad Z hZ (hΛ Z)
-  have hgauge : ∀ W : Config N (SequenceAverages.N0 𝒢.S),
-      (∀ Z, currentPair 𝒢.S hG Z W ∈ pairSpace₂ (𝒢.Q.withBr Br hBr) (n + 1) Z a₀ a₁) →
-      ∀ w : Site (SequenceAverages.N0 𝒢.S) → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, w x ∈ G.carrier) →
-      ∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) (X.newE 𝒱 Br hBr) (W.gauge w) z =
-        ∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) (X.newE 𝒱 Br hBr) W z := fun W hW w hw => by
+  refine ⟨ε, hε, fun B hB hBn => ?_⟩
+  obtain ⟨D, hcont, hDε, hDβ, hpU, hOrb, hOrb0, hIso⟩ := HP B hB hBn
+  refine ⟨fun s => (D s).U, hcont, fun s => (hpU s).2.mono he4, hOrb, hOrb0, fun P t ht =>
+    ⟨(hIso P t ht).1, fun s => ((hIso P t ht).2 s).1.2.mono he4, ?_⟩⟩
+  intro 𝒞 X 𝒱 hEx χ₀ hχ hrad hbg
+  -- the family of a step with other data, at the background of this step
+  have hdata : ∀ {D₁ : StepData hG 𝒢.S aV0 aV1 B₃ εBF 𝒢.W} {h₁ : B₃ * D₁.ε₁ ≤ cloc} (X₁ : FluctStep 𝔫 (𝒢.withD D₁ h₁) (𝒞.withD D₁ h₁)),
+      (∀ b, X₁.cut.χ b = χ₀) →
+      ∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) (X₁.newE 𝒱 Br hBr) D₁.U z =
+        ∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) (X.newE 𝒱 Br hBr) D₁.U z := fun {D₁ h₁} X₁ hχ₁ => by
     refine finsum_congr fun z => finsum_congr fun hz => finsum_congr fun Z => finsum_congr fun hZ => ?_
-    rw [← currentPair_gauge 𝒢.S hG Z W w fun x => X.lieC (hw x)]
-    exact (hterm Z hZ.1 z ⟨hz, hZ.2⟩).2.1 _ (hW Z) w hw
-  have hdata : ∀ {D₁ : StepData hG 𝒢.S aV0 aV1 B₃ εBF} {h₁ : B₃ * D₁.ε₁ ≤ cloc} (X₁ : FluctStep 𝔫 (𝒢.withD D₁ h₁) (𝒞.withD D₁ h₁)),
-      (∀ b, X₁.cut.χ b = χ₀) → ∀ W : Config N (SequenceAverages.N0 𝒢.S),
-      (∀ Z, currentPair 𝒢.S hG Z W ∈ pairSpace₂ (𝒢.Q.withBr Br hBr) (n + 1) Z a₀ a₁) →
-      ∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) (X₁.newE 𝒱 Br hBr) W z =
-        ∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) (X.newE 𝒱 Br hBr) W z := fun X₁ hχ₁ W hW => by
-    refine finsum_congr fun z => finsum_congr fun hz => finsum_congr fun Z => finsum_congr fun hZ => ?_
-    exact HI X 𝒱 X₁ hcg₂ hγ₂' hNum.layer hNum.mesh hχ hχ₁ hBr hBrQ hrad Z hZ.1 ⟨z, hZ.2⟩ (hΛ Z) _ (hW Z) z
-  -- the exponentials along a path
-  have hexp : ∀ (D : ℝ → StepData hG 𝒢.S aV0 aV1 B₃ εBF), (∀ s, (D s).ε₁ ≤ e) →
+    have hrep := (𝒱.clauses (𝒢.withD D₁ h₁)).2.2.2.2.2.1 (n + 1) (by omega) le_rfl Z hZ.1 ((hΛ Z).trans X.inner.sub) Br hBr a₀ a₁ hmm
+      hrad.pos₁
+    exact HI X 𝒱 X₁ hcg₂ hγ₂' hNum.layer hNum.mesh hχ hχ₁ hBr hBrQ hrad Z hZ.1 ⟨z, hZ.2⟩ (hΛ Z) _ _ _ hrep
+      (X₁.bgArgs.pair subset_rfl) z
+  -- the exponentials at two configurations of the path
+  have hexp : ∀ (D : ℝ → StepData hG 𝒢.S aV0 aV1 B₃ εBF 𝒢.W), (∀ s, (D s).ε₁ ≤ e) →
       (∀ s, ∃ β : Form1 N (nn (hS 𝒢.S) 𝒢.S.mT 𝒢.S.k (n + 1)), (∀ μ x, β μ x ∈ G.lie) ∧ ‖β‖ ≤ e ∧
         ∀ μ x, averaged 𝒢.S (D s).U (n + 1) μ x = expU (Complex.I • β μ x)) →
-      (∀ s Z, currentPair 𝒢.S hG Z (D s).U ∈ pairSpace₂ (𝒢.Q.withBr Br hBr) (n + 1) Z a₀ a₁) →
+      (∀ s, SmallMin hG 𝒢.S 𝒢.Q.P.aV0 (n + 1) hj e (D s).U) →
       ∀ (P : SignedPerm) (t : Site (SequenceAverages.N0 𝒢.S)), 𝒢.S.ef t ∈ 𝒢.S.TL (n + 1) →
-      (∀ s, (∀ Z, currentPair 𝒢.S hG Z (P.config t (D s).U) ∈ pairSpace₂ (𝒢.Q.withBr Br hBr) (n + 1) Z a₀ a₁) ∧
-        ∃ D' : StepData hG 𝒢.S aV0 aV1 B₃ εBF, D'.ε₁ ≤ e ∧ D'.U = P.config t (D s).U) → ∀ s, Complex.exp (∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)),
+      (∀ s, SmallMin hG 𝒢.S 𝒢.Q.P.aV0 (n + 1) hj e (P.config t (D s).U) ∧
+        ∃ D' : StepData hG 𝒢.S aV0 aV1 B₃ εBF 𝒢.W, D'.ε₁ ≤ e ∧ D'.U = P.config t (D s).U) → ∀ s, (∀ Z, IsLocDomain 𝒢.S (n + 1) Z →
+        PairSpaceRep (𝒢.Q.withBr Br hBr) (n + 1) Z a₀ a₁ a₀ (currentPair 𝒢.S hG Z ((D s).U)) (restrictSupport 𝒢.S (RetainedSmallField.fineSet 𝒢.S Z) ((D s).U)) 0 ∧
+        PairSpaceRep (𝒢.Q.withBr Br hBr) (n + 1) Z a₀ a₁ a₀ (currentPair 𝒢.S hG Z (P.config t (D s).U)) (restrictSupport 𝒢.S (RetainedSmallField.fineSet 𝒢.S Z) (P.config t (D s).U)) 0) ∧ Complex.exp (∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)),
       regularSumAt hG (n + 1) (X.newE 𝒱 Br hBr) (P.config t (D s).U) z) = Complex.exp (∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)),
         regularSumAt hG (n + 1) (X.newE 𝒱 Br hBr) (D s).U z) ∧
       ((∀ j, 1 ≤ j → ∀ hjn : j ≤ n, RealSums hG 𝒢.S 𝒢.Q.P.aV0 j (hjn.trans 𝒢.step.lt_k.le) (𝒞.T j).E) →
@@ -243,8 +255,8 @@ theorem new_sum_covariant (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
     obtain ⟨hpR, D', hD'ε, hD'U⟩ := hIso s
     have h₁ : B₃ * (D s).ε₁ ≤ cloc := (mul_le_mul_of_nonneg_left (hDε s) hB₃.le).trans he3
     have h₂ : B₃ * D'.ε₁ ≤ cloc := (mul_le_mul_of_nonneg_left hD'ε hB₃.le).trans he3
-    obtain ⟨X₁, hX₁⟩ := hEx (D s) h₁
-    obtain ⟨X₂, hX₂⟩ := hEx D' h₂
+    obtain ⟨X₁, hX₁⟩ := hEx (D s) h₁ (hbg _ ((hpU s).mono he4))
+    obtain ⟨X₂, hX₂⟩ := hEx D' h₂ (hD'U ▸ hbg _ (hpR.mono he4))
     have hχ₁ : ∀ b, X₁.cut.χ b = χ₀ := fun b => by rw [hX₁]; exact hχ b
     have hχ₂ : ∀ b, X₂.cut.χ b = χ₀ := fun b => by rw [hX₂]; exact hχ b
     obtain ⟨β, hβl, hβn, hβ⟩ := hDβ s
@@ -258,39 +270,123 @@ theorem new_sum_covariant (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
     obtain ⟨h, hre⟩ := H (𝒢 := 𝒢.withD (D s) h₁) (𝒞 := 𝒞.withD (D s) h₁) X₁ 𝒱 (D' := D') (h' := h₂) X₂ hrM' hcg₁ hγ₁' hεf
       ⟨hT.Ω, hT.Λ, hT.bs, hT.OD⟩ hN₁ hBr hBrQ ⟨hrad.pos₀, hrad.pos₁, hrad.sum, hrad.seven, hrad.three, hrad.five⟩
       ⟨hrad.pos₀, hrad.pos₁, hrad.sum, hrad.seven, hrad.three, hrad.five⟩ hmm β hβl (hβn.trans he1) hβ hχ₁ hχ₂ P t ht hD'U
-    have e₁ := hdata X₁ hχ₁ (D s).U (hpU s)
-    have e₂ := hdata X₂ hχ₂ D'.U fun Z => by rw [hD'U]; exact hpR Z
-    refine ⟨?_, fun hR => by rw [← e₁]; exact hre hR⟩
+    have e₁ := hdata X₁ hχ₁
+    have e₂ := hdata X₂ hχ₂
+    refine ⟨fun Z hZ => ⟨(𝒱.clauses (𝒢.withD (D s) h₁)).2.2.2.2.2.1 (n + 1) (by omega) le_rfl Z hZ ((hΛ Z).trans X.inner.sub) Br hBr a₀ a₁ hmm hpos₁, ?_⟩,
+      ?_, fun hR => by rw [← e₁]; exact hre hR⟩
+    · rw [← hD'U]
+      exact (𝒱.clauses (𝒢.withD D' h₂)).2.2.2.2.2.1 (n + 1) (by omega) le_rfl Z hZ ((hΛ Z).trans X.inner.sub) Br hBr a₀ a₁ hmm hpos₁
     rw [← hD'U]
     exact (congrArg Complex.exp e₂).symm.trans (h.trans (congrArg Complex.exp e₁))
-  -- the continuity along the path
-  have hcs : ∀ W : ℝ → Config N (SequenceAverages.N0 𝒢.S), Continuous W →
-      (∀ s Z, currentPair 𝒢.S hG Z (W s) ∈ pairSpace₂ (𝒢.Q.withBr Br hBr) (n + 1) Z a₀ a₁) →
-      Continuous fun s => ∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) (X.newE 𝒱 Br hBr) (W s) z := fun W hW hm =>
-    continuous_sum_path hG hj (fun Z => space_sub_manifold X.lieC) (fun Z hZ z hz => (hterm Z hZ z hz).1) hW hm
+  exact hexp (fun s => (D s).ofUniv hT.W_eq) hDε hDβ (fun s => (hpU s).2) P t ht fun s => ⟨((hIso P t ht).2 s).1.2, by
+    obtain ⟨D', h1, h2⟩ := ((hIso P t ht).2 s).2
+    exact ⟨D'.ofUniv hT.W_eq, h1, h2⟩⟩
+
+/-- **`thm:small-field-step`(i), the property (iv), and (iv), the reality.** The sum of the terms of the family `𝐄^{(n+1)}` of a
+step on the torus takes the same values at a minimal configuration `U` for small `𝔤`-valued data `e^{iB}` and at `rU`, for every
+isometry `r` of the torus which maps `T^{(n+1)}` onto itself (see the module documentation). If the sums of the old families are
+real up to their value at the trivial data, then so are the sums of `𝐄^{(n+1)}`: along the path the exponential of the sum is
+real, so the imaginary part of the sum is constant. The hypotheses on the classes of the old terms are: these can be read at the minimal
+configurations for small real data, and the sums of `𝐄^{(n+1)}` at these are invariant under the gauge transformations with values in `G` and
+continuous along paths. For families on the whole spaces see `sums_of_isFull`. -/
+theorem new_sum_covariant (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hN : 1 ≤ N) (R₀ : SeqDom) (hR₀ : 28 ≤ R₀.L)
+    (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) hh P₀) :
+    ∃ cΓ γ₀ : ℝ, 0 < cΓ ∧ 0 < γ₀ ∧ ∀ {aV0 aV1 B₃ εBF : ℝ} (_ : 1 ≤ B₃) (_ : StepDataExist hG R₀.L aV0 aV1 B₃ εBF) {rM : ℝ}
+      (_ : 0 < rM) (_ : ∃ r, G.IsLogRadius r ∧ rM ≤ r / (16 * Lr (hS R₀))),
+    ∃ (m R : ℕ) (a₆ c₀ a : ℝ), 0 < a₆ ∧ 0 < c₀ ∧ 0 < a ∧ ∀ r : ℝ, 0 < r → ∃ εc : ℝ, 0 < εc ∧
+    ∀ {ν : SettingNumbers} {κ mm cloc : ℝ} {k n mM : ℕ} {ρ : RefNumbers} {α₀ α₁ E₀ : ℝ} {𝔫 : FluctNums}
+      {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM} {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀} (X : FluctStep 𝔫 𝒢 𝒞)
+      (𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀),
+      𝔫.rM = rM → 𝔫.F.cGam ≤ cΓ → 𝔫.γ ≤ γ₀ → 𝔫.εf ≤ εc → 0 < cloc → 𝒢.IsTorus →
+      CovNumbers P₀ ν B₃ mM m R a₆ c₀ a α₀ α₁ r 𝒢.D.ε₁ →
+      (∀ (D : StepData hG 𝒢.S aV0 aV1 B₃ εBF 𝒢.W) (h : B₃ * D.ε₁ ≤ cloc),
+        BgArgs 𝒢.OD 𝒞.T D.U → ∃ X' : FluctStep 𝔫 (𝒢.withD D h) (𝒞.withD D h), X'.cut = X.cut) →
+      ∀ {χ₀ : ℝ → ℝ}, (∀ b, X.cut.χ b = χ₀) →
+      ∀ {Br : ℝ} (hBr : 1 ≤ Br), Br ≤ 𝒢.Q.Br → ∀ {a₀ a₁ : ℝ}, X.SpaceRadii Br a₀ a₁ → mm / 2 ≤ a₀ → a₀ ≤ a₆ → a₁ ≤ a₆ →
+      ∀ (hj : n + 1 ≤ 𝒢.S.k) {ε₁ : ℝ}, 0 < ε₁ →
+      (∀ W, SmallMin hG 𝒢.S 𝒢.Q.P.aV0 (n + 1) hj ε₁ W → BgArgs 𝒢.OD 𝒞.T W) →
+      (∀ W, SmallMin hG 𝒢.S 𝒢.Q.P.aV0 (n + 1) hj ε₁ W →
+        ∀ w : Site (SequenceAverages.N0 𝒢.S) → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, w x ∈ G.carrier) →
+        ∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) (X.newE 𝒱 Br hBr) (W.gauge w) z =
+          ∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) (X.newE 𝒱 Br hBr) W z) →
+      (∀ W : ℝ → Config N (SequenceAverages.N0 𝒢.S), Continuous W → (∀ s, SmallMin hG 𝒢.S 𝒢.Q.P.aV0 (n + 1) hj ε₁ (W s)) →
+        Continuous fun s => ∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) (X.newE 𝒱 Br hBr) (W s) z) →
+      (∃ ε : ℝ, 0 < ε ∧ ∀ (r : TorusIsometry 𝒢.S (n + 1))
+        (B : LBond (fullSeq 𝒢.S (n + 1) hj) → Matrix (Fin N) (Fin N) ℂ), (∀ c, B c ∈ G.lie) → (∀ c, ‖B c‖ ≤ ε) →
+        ∀ U : Config N (SequenceAverages.N0 𝒢.S),
+          MinimalField (fullSeq 𝒢.S (n + 1) hj) hG 𝒢.Q.P.aV0 (fun c => expU (Complex.I • B c)) U →
+          ∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) (X.newE 𝒱 Br hBr) (isometryConfig 𝒢.S r U) z =
+            ∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) (X.newE 𝒱 Br hBr) U z) ∧
+      ((∀ j, 1 ≤ j → ∀ hjn : j ≤ n, RealSums hG 𝒢.S 𝒢.Q.P.aV0 j (hjn.trans 𝒢.step.lt_k.le) (𝒞.T j).E) →
+        RealSums hG 𝒢.S 𝒢.Q.P.aV0 (n + 1) hj (X.newE 𝒱 Br hBr)) := by
+  obtain ⟨cΓ, γ₀, hcΓ, hγ₀, H⟩ := sum_exp_path G hG hGc hconn hN R₀ hR₀ P₀ hP₀ hh hPG
+  refine ⟨cΓ, γ₀, hcΓ, hγ₀, ?_⟩
+  intro aV0 aV1 B₃ εBF hB₃1 hData rM hrM hrMG
+  obtain ⟨m, R, a₆, c₀, a, ha₆, hc₀, ha, H⟩ := H hB₃1 hData hrM hrMG
+  refine ⟨m, R, a₆, c₀, a, ha₆, hc₀, ha, fun r hr => ?_⟩
+  obtain ⟨εc, hεc, H⟩ := H r hr
+  refine ⟨εc, hεc, ?_⟩
+  intro ν κ mm cloc k n mM ρ α₀ α₁ E₀ 𝔫 𝒢 𝒞 X 𝒱 hrM' hcg hγ hεf hcl hT hNum hEx χ₀ hχ Br hBr hBrQ a₀ a₁ hrad hmm ha₀6 ha₁6 hj ε₁ hε₁ hbg hgauge hcs
+  obtain ⟨ε, hε, H⟩ := H (ρ := ρ) (E₀ := E₀) hrM' hcg hγ hεf hcl hT hNum hBr hBrQ hrad.pos₀ hrad.pos₁ hmm ha₀6 ha₁6 hj hε₁
   refine ⟨⟨ε, hε, fun rr B hB hBn U hU => ?_⟩, fun hR => ⟨ε, hε, fun B hB hBn U U₁ hU hU₁ => ?_⟩⟩
   rotate_left
   · -- the reality: the isometry is the identity
-    obtain ⟨D, hcont, hDε, hDβ, hpU, hOrb, hOrb0, hIso⟩ := HP B hB hBn
+    obtain ⟨Wp, hcont, hWp, hOrb, hOrb0, hIso⟩ := H B hB hBn
     have ht : 𝒢.S.ef (0 : Site (SequenceAverages.N0 𝒢.S)) ∈ 𝒢.S.TL (n + 1) := 𝒢.S.ef_mem_TL_of fun ν => ⟨0, by rw [mul_zero, Int.cast_zero]; rfl⟩
-    have h1 := im_eq_of_exp_real (hcs _ hcont hpU) fun s =>
-      (hexp D hDε hDβ hpU SignedPerm.idPerm 0 ht (hIso SignedPerm.idPerm 0 ht).2 s).2 hR
+    have h1 := im_eq_of_exp_real (hcs _ hcont hWp) fun s => ((hIso SignedPerm.idPerm 0 ht).2.2 X 𝒱 hEx hχ hrad hbg s).2.2 hR
     obtain ⟨w, hw, rfl⟩ := hOrb U hU
     obtain ⟨w₁, hw₁, rfl⟩ := hOrb0 U₁ hU₁
-    rw [hgauge _ (hpU 1) w hw, hgauge _ (hpU 0) w₁ hw₁, Complex.sub_im]
+    rw [hgauge _ (hWp 1) w hw, hgauge _ (hWp 0) w₁ hw₁, Complex.sub_im]
     exact sub_eq_zero.2 h1
   obtain ⟨P, t, ht⟩ := rr
-  obtain ⟨D, hcont, hDε, hDβ, hpU, hOrb, -, hIso⟩ := HP B hB hBn
-  obtain ⟨hr0, hIso⟩ := hIso P t ht
-  have hrc : Continuous fun s => P.config t (D s).U := (P.continuous_config t).comp hcont
-  have h1 := eq_of_exp_path (hcs _ hcont hpU) (hcs _ hrc fun s Z => (hIso s).1 Z) (fun s => (hexp D hDε hDβ hpU P t ht hIso s).1)
+  obtain ⟨Wp, hcont, hWp, hOrb, -, hIso⟩ := H B hB hBn
+  obtain ⟨hr0, hrW, hIso⟩ := hIso P t ht
+  have h1 := eq_of_exp_path (hcs _ hcont hWp) (hcs _ ((P.continuous_config t).comp hcont) hrW) (fun s => (hIso X 𝒱 hEx hχ hrad hbg s).2.1)
     (congrArg (fun W => ∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) (X.newE 𝒱 Br hBr) W z) hr0)
   -- the gauge transformation
   obtain ⟨w, hw, rfl⟩ := hOrb U hU
-  have e3 : isometryConfig 𝒢.S ⟨P, t, ht⟩ ((D 1).U.gauge w) = (P.config t (D 1).U).gauge fun y => w (P.inv (y - t)) :=
+  have e3 : isometryConfig 𝒢.S ⟨P, t, ht⟩ ((Wp 1).gauge w) = (P.config t (Wp 1)).gauge fun y => w (P.inv (y - t)) :=
     P.config_gauge t _ w
-  rw [e3, hgauge _ (hIso 1).1 _ fun y => hw _, hgauge _ (hpU 1) w hw]
+  rw [e3, hgauge _ (hrW 1) _ fun y => hw _, hgauge _ (hWp 1) w hw]
   exact h1
+
+/-- **The hypotheses of `new_sum_covariant` on the sums for old terms on the whole spaces**: the sums of `𝐄^{(n+1)}` at the minimal
+configurations for small real data are invariant under the gauge transformations with values in `G` and continuous along paths. -/
+theorem sums_of_isFull (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hN : 1 ≤ N) (R₀ : SeqDom) (hR₀ : 28 ≤ R₀.L)
+    (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
+    ∃ a₆ : ℝ, 0 < a₆ ∧ ∃ c₀ : ℝ, 0 < c₀ ∧ ∃ γ₀ : ℝ, 0 < γ₀ ∧
+    ∀ {ν : SettingNumbers} {κ mm aV0 aV1 B₃ εBF cloc : ℝ} {k n mM : ℕ} {ρ : RefNumbers} {α₀ α₁ E₀ : ℝ} {𝔫 : FluctNums}
+      {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM} {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀} (X : FluctStep 𝔫 𝒢 𝒞)
+      (𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀),
+      (∀ j, (𝒞.T j).IsFull) → 𝔫.F.cGam ≤ c₀ → 𝔫.γ ≤ γ₀ → P₀.ϱ ≤ ν.layer.ϱb → 2 * (27 + R₀.L) * R₀.L ^ ν.mc ≤ R₀.L ^ mM →
+      ν.βd ≤ P₀.βb → 𝒢.Λ = univ →
+      ∀ {Br : ℝ} (hBr : 1 ≤ Br), Br ≤ 𝒢.Q.Br → ∀ {a₀ a₁ : ℝ}, X.SpaceRadii Br a₀ a₁ → a₀ ≤ a₆ → a₁ ≤ a₆ →
+      ∀ hj : n + 1 ≤ 𝒢.S.k, ∃ ε₁ : ℝ, 0 < ε₁ ∧
+      (∀ W, SmallMin hG 𝒢.S 𝒢.Q.P.aV0 (n + 1) hj ε₁ W →
+        ∀ w : Site (SequenceAverages.N0 𝒢.S) → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, w x ∈ G.carrier) →
+        ∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) (X.newE 𝒱 Br hBr) (W.gauge w) z =
+          ∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) (X.newE 𝒱 Br hBr) W z) ∧
+      ∀ W : ℝ → Config N (SequenceAverages.N0 𝒢.S), Continuous W → (∀ s, SmallMin hG 𝒢.S 𝒢.Q.P.aV0 (n + 1) hj ε₁ (W s)) →
+        Continuous fun s => ∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)), regularSumAt hG (n + 1) (X.newE 𝒱 Br hBr) (W s) z := by
+  obtain ⟨a₆, ha₆, HM⟩ := smallMin_classes G hG hGc hconn R₀ P₀ hP₀
+  obtain ⟨c₀, hc₀, γ₀, hγ₀, HT⟩ := new_terms hG hGc hconn hN R₀ hR₀ P₀ hP₀
+  refine ⟨a₆, ha₆, c₀, hc₀, γ₀, hγ₀, ?_⟩
+  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀ 𝔫 𝒢 𝒞 X 𝒱 hful hc hγ hϱ hM hβd hΛ Br hBr hBrQ a₀ a₁ hrad ha₀ ha₁ hj
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, hϱ', hβb⟩ := id 𝒢.numbers.P_eq
+  obtain ⟨ε₁, hε₁, hm⟩ := HM 𝒢.S (𝒢.Q.withBr Br hBr) 𝒢.L_eq 𝒢.numbers.P_eq
+    (by show 𝒢.Q.P.ϱ ≤ 𝒢.Q.layer.ϱb; rw [hϱ', 𝒢.numbers.layer_eq]; exact hϱ)
+    (by show 2 * (27 + 𝒢.S.L) * 𝒢.S.L ^ 𝒢.Q.mc ≤ 𝒢.S.L ^ 𝒢.S.mM; rw [𝒢.L_eq, 𝒢.numbers.mc_eq, 𝒢.mM_eq]; exact hM)
+    (by show 𝒢.Q.βd ≤ 𝒢.Q.P.βb; rw [hβb, 𝒢.numbers.βd_eq]; exact hβd) (Nat.succ_pos n) hj hrad.pos₀ hrad.pos₁ ha₀ ha₁
+  have hterm := fun (Z : Set 𝒢.Tr) (hZ : IsLocDomain 𝒢.S (n + 1) Z) =>
+    HT X 𝒱 hful hc hγ hϱ hM hBr hBrQ hrad Z hZ (hΛ ▸ subset_univ _)
+  refine ⟨ε₁, hε₁, fun W hW w hw => ?_, fun W hWc hW => ?_⟩
+  · refine finsum_congr fun z => finsum_congr fun hz => finsum_congr fun Z => finsum_congr fun hZ => ?_
+    rw [← currentPair_gauge 𝒢.S hG Z W w fun x => X.lieC (hw x)]
+    exact (hterm Z hZ.1 z ⟨hz, hZ.2⟩).2.1 _ (hm W hW Z).1 w hw
+  · exact continuous_sum_path hG hj (fun Z => space_sub_manifold X.lieC) (fun Z hZ z hz => (hterm Z hZ z hz).1) hWc
+      fun s Z => (hm (W s) (hW s) Z).1
 
 end WalkFamilies
 end CoreLean

@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.KindsBlockNorm0
+public import CoreLean.DW2a
 public import CoreLean.VW1b
 
 @[expose] public section

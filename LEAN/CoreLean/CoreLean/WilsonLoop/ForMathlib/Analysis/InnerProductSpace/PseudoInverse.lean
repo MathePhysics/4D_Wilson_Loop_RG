@@ -43,6 +43,9 @@ it is the solution `(T^* T)⁻¹ T^*` of the normal equations (`pinv_eq_of_injec
 The definition composes the orthogonal projection onto the range with the inverse of Mathlib's
 linear equivalence `LinearMap.kerComplementEquivRange` of `(ker T)ᗮ` with the range.  The
 adjoint enters only in the normal equations, where both spaces are finite-dimensional.
+
+A Mathlib candidate, for a new file `Mathlib/Analysis/InnerProductSpace/PseudoInverse.lean`, next
+to `Mathlib/Analysis/InnerProductSpace/Projection/`.
 -/
 
 @[expose] public section

@@ -1,10 +1,10 @@
 module
 
-public import CoreLean.TW3
 public import CoreLean.WalkScalarDirichlet
-public import CoreLean.WalkKerDsrc
-public import CoreLean.SFOpBridge
-public import CoreLean.SFL2Dual
+public import CoreLean.WalkFamilies
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import CoreLean.BlockFormDirichletStar
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 
@@ -139,31 +139,30 @@ lemma P0_piD (X : Set Fine) (a b : Form) : P0 (piD X a) b = P0 a (piD X b) := by
 /-- **The locality on the left from the locality on the right** for linear endomorphisms symmetric for a
 nondegenerate form (`hloc_left_of` for `Module.End`). -/
 lemma hloc_left_End {V : Type*} [AddCommGroup V] [Module ℂ V] (B : LinearMap.BilinForm ℂ V) (hB : B.Nondegenerate)
-    (Δ hq Gq : Module.End ℂ V) (hΔ : ∀ v w, B (Δ v) w = B v (Δ w)) (hh : ∀ v w, B (hq v) w = B v (hq w))
-    (hG : ∀ v w, B (Gq v) w = B v (Gq w)) (hloc : hq * Δ * Gq * hq = hq * hq) :
-    hq * Gq * Δ * hq = hq * hq := by
+    (Δ hq Gq P : Module.End ℂ V) (hP : ∀ v w, B (P v) w = B v (P w)) (hΔ : ∀ v w, B (Δ v) w = B v (Δ w)) (hh : ∀ v w, B (hq v) w = B v (hq w))
+    (hG : ∀ v w, B (Gq v) w = B v (Gq w)) (hloc : P * hq * Δ * Gq * hq = P * hq * hq) :
+    hq * Gq * Δ * hq * P = hq * hq * P := by
   refine LinearMap.ext fun v => ?_
-  have key : ∀ w, B ((hq * Gq * Δ * hq) v - (hq * hq) v) w = 0 := fun w => by
+  have key : ∀ w, B ((hq * Gq * Δ * hq * P) v - (hq * hq * P) v) w = 0 := fun w => by
     rw [map_sub, LinearMap.sub_apply, sub_eq_zero]
     simp only [Module.End.mul_apply]
-    rw [hh, hG, hΔ, hh]
+    rw [hh, hG, hΔ, hh, hP]
     have := congrArg (fun T : Module.End ℂ V => T w) hloc
     simp only [Module.End.mul_apply] at this
-    rw [this, ← hh, ← hh]
+    rw [this, ← hP, ← hh, ← hh]
   exact sub_eq_zero.1 (hB.1 _ key)
 
-/-- **`h_□G'_□Δ'h_□ = h_□²`** at `Ω_D = 𝕋`, when the compressed local operator of `□` is invertible. -/
-theorem scalar_hloc_left [NeZero N] (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+/-- **`h_□G'_□Δ'h_□π = h_□²π`**, `π` the projection to `Ω_D`, when the compressed local operator of `□` is invertible. -/
+theorem scalar_hloc_left [NeZero N] {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
     (U : Config N (SequenceAverages.N0 S)) (q : Cube)
     (hK : (toDomainsDirichlet S hM hR hD).InD q →
       IsUnit (ckern (piD (scalarCubeDir hM hR hme heM hD q)) (scalarCubeOp hM hR hme heM hD U q))) :
     hCDir (N := N) S hM hR hD q * cinv (piD (scalarCubeDir hM hR hme heM hD q)) (scalarCubeOp hM hR hme heM hD U q) *
-        DeltaS S.toDomSeq U (Wf S U) * hCDir S hM hR hD q =
-      hCDir (N := N) S hM hR hD q * hCDir S hM hR hD q := by
+        DeltaS S.toDomSeq U (Wf S U) * hCDir S hM hR hD q * piD (S.ef ⁻¹' ΩD) =
+      hCDir (N := N) S hM hR hD q * hCDir S hM hR hD q * piD (S.ef ⁻¹' ΩD) := by
   classical
   have hr := scalar_hloc_right hM hR hme heM hD U q hK
-  simp only [Set.preimage_univ, CoreLean.WalkLocal.piD_univ, one_mul] at hr
-  refine hloc_left_End P0 P0_nondeg _ _ _ (fun v w => DeltaS_symm S.toDomSeq U (Wf S U) v w)
+  refine hloc_left_End P0 P0_nondeg _ _ _ _ (P0_piD _) (fun v w => DeltaS_symm S.toDomSeq U (Wf S U) v w)
     (fun v w => P0_hmul S (hWDir S hM hR hD q) v w) (fun v w => ?_) (by simpa only [mul_assoc] using hr)
   by_cases hq : (toDomainsDirichlet S hM hR hD).InD q
   · refine cinv_symm P0 (piD_idem _) (P0_piD _) (fun a b _ _ => ?_) (hK hq) v w
@@ -179,14 +178,14 @@ theorem scalar_hloc_left [NeZero N] (hD : GridDirichlet S hM hR (Set.univ : Set 
     rw [h0, h0, map_zero, LinearMap.zero_apply, map_zero]
 
 /-- **`eq:transposed-laplacian`**: `F_□Δ_𝐔f = h_□²f + E'_□f - F_□Q'^*𝖺Q'f`, with `F_□ = a₀²h_□G'_□h_□`,
-`E'_□ = h_□G'_□K'(h_□)` at unit spacing, at a configuration at which the compressed local operator of `□` is
+`E'_□ = h_□G'_□K'(h_□)` at unit spacing, for a function `f` which vanishes off `Ω_D`, at a configuration at which the compressed local operator of `□` is
 invertible. -/
 theorem transposed_laplacian_identity [NeZero N]
-    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+    {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
     (U : Config N (SequenceAverages.N0 S)) (q : Cube)
     (hK : (toDomainsDirichlet S hM hR hD).InD q →
       IsUnit (ckern (piD (scalarCubeDir hM hR hme heM hD q)) (scalarCubeOp hM hR hme heM hD U q)))
-    (f : Form) :
+    (f : Form) (hf : piD (S.ef ⁻¹' ΩD) f = f) :
     let a0c : ℂ := ((SequenceAverages.a0 S : ℝ) : ℂ)
     let H := hCDir (N := N) S hM hR hD
     let Gl := cinv (piD (scalarCubeDir (S := S) hM hR hme heM hD q)) (scalarCubeOp hM hR hme heM hD U q)
@@ -211,7 +210,7 @@ theorem transposed_laplacian_identity [NeZero N]
     simp only [smul_add, smul_smul, hc, one_smul] at h2
     rw [← h2]; abel
   have hloc := congrArg (fun T : Module.End ℂ Form => T f) (scalar_hloc_left hM hR hme heM hD U q hK)
-  simp only [Module.End.mul_apply] at hloc
+  simp only [Module.End.mul_apply, hf] at hloc
   have hKp : H q (Δ f) = Δ (H q f) + WalksG.Kp Δ (H q) f := by
     simp only [WalksG.Kp, LinearMap.sub_apply, Module.End.mul_apply]; abel
   simp only [LinearMap.smul_apply, Module.End.mul_apply]

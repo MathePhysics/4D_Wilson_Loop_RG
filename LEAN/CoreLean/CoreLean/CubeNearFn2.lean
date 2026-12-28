@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.CubeNear3
+public import CoreLean.NearPartSpace
 public import CoreLean.CubeNearFn1
 
 @[expose] public section
@@ -54,7 +56,7 @@ theorem cube_near_function (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ → 0 < E₀ →
       2 ^ 9 * (6 * Real.log 2 + 1) + 3 ≤ κ →
       CM * Real.exp (-(1 / 2) * (P₀.δ / 2) * (S.L : ℝ) ^ S.mM) ≤ min α₀ α₁ →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (βj ℓr : ℝ),
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ) (βj ℓr : ℝ),
       Cover.IsRefCoefficient a₆p C₂₀p δp Ct Cs S Q (hjn.trans (Nat.le_of_succ_le hn)) c_u T βj ℓr →
       32 * (ngR S n j * sp S.L S.k j) ≤ ℓr →
     ∀ (h A₀ δA : Form1 N (SequenceAverages.N0 S)), (∀ μ x, A₀ μ x ∈ G.lieC) → (∀ μ x, δA μ x ∈ G.lieC) →

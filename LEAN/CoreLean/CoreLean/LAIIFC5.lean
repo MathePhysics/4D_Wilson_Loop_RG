@@ -1,9 +1,8 @@
 module
 
-public import CoreLean.RemRowsSupport
-public import CoreLean.RemRowsDecay
-public import CoreLean.RemRowsAll
+public import CoreLean.LAConsts
 public import CoreLean.LAIIFC4
+public import CoreLean.PairTerms7
 public import CoreLean.LAKCube20
 public import CoreLean.LACritCubeData
 
@@ -67,7 +66,7 @@ theorem critK_analyticAt_lift (hG : G.LieInput) (hGc : IsClosed G.mats)
     ∃ c₀ a Cct : ℝ, 0 < c₀ ∧ 0 < a ∧ 0 < Cct ∧
     ∀ (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
     {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -143,7 +142,7 @@ theorem critK_analyticAt_lift (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hUY : UY = AverageHolo.moveC U₀ (aC S • F))
     (hCD : RetainedSmallField.CritCubeData Q (Fin.last n) (Nat.succ_le_of_lt hn) k C₁₇ gk U₀ UY F)
     {α₀ α₁ E₀ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a)
-    (T' : ∀ j : ℕ, RetainedSmallField.RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T' j).E)
+    (T' : ∀ j : ℕ, RetainedSmallField.OldFamily (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T' j).E)
     (hC1 : Cct * (2 * η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ 1)
     (hC2 : 1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁),
     AnalyticAt ℂ (fun H : Form1 N (SequenceAverages.N0 S) =>
@@ -152,7 +151,7 @@ theorem critK_analyticAt_lift (hG : G.LieInput) (hGc : IsClosed G.mats)
         (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S n k.1)) σ' cset bset rM g
         (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
           (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY)) AT s) ∧
-    RetainedSmallField.ParamCont Q α₀ α₁ E₀ κ
+    RetainedSmallField.ParamCont (fun j => (T' j).dom) E₀ κ
       (fun E' β' H => RetainedSmallField.critK Q OD E' β' (Fin.last n) k cZ gk UY U₀ F H)
       (fieldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn
         (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S n k.1)) σ' cset bset rM g
@@ -160,7 +159,7 @@ theorem critK_analyticAt_lift (hG : G.LieInput) (hGc : IsClosed G.mats)
           (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY)) AT s) := by
   obtain ⟨c₀, a, Cct, hc₀, ha, hCct, hA⟩ := RetainedSmallField.critK_analyticAt G hG hGc hconn hN R₀ hL11 P₀ hP₀
   refine ⟨c₀, a, Cct, hc₀, ha, hCct, ?_⟩
-  intro S n mw hmw' hC hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset rM g hn Y κ₁ β B δ θ ccube cE γ RX
+  intro S n mw hmw' hC hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset rM g hn Y κ₁ β B δ θ ccube cE γ RX
     c₁₂ C₁₉ hPF UY hJ hadmY AT hC₁₉ hL h27 hθ hr hc1 hL9 hβ hN hN4 hjY hAdY η k hk0 σ' hYs h𝔟s s hs hRM hRMT hcO hbO hη0
     Bb hBb0 hηB hBb Q hSL hSame hϱ hM' hβd h10 hM6 hR27 hΩ2 hL15 hn1 hββ OD E βo cZ c α₀' α₁' hα₀' hα₁' hsm C₁₇ gk hgw hC₁₇ h16 hdec
     hgh U₀ F hUY hCD α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T' hET hC1 hC2

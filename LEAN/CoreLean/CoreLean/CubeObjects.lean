@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.CubeHolder
+public import CoreLean.CubeChartData
 
 @[expose] public section
 

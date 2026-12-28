@@ -30,7 +30,7 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ (Fine → Mat)
@@ -50,22 +50,22 @@ theorem gwZP_HB_frame (he : 1 ≤ e) (hM3 : 3 ≤ S.mM) {q : Cube S hM hR} (hq :
     {α₁ η δ : ℝ}
     (H : ScalarHyp (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
       (truncD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
-        (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) B) α₁
+        (scalarCubeDir (S := S) hM hR hme heM hD q) B) α₁
       (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
         (cfgX (truncD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
-          (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) B))) η
-      (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) δ)
+          (scalarCubeDir (S := S) hM hR hme heM hD q) B))) η
+      (scalarCubeDir (S := S) hM hR hme heM hD q) δ)
     (hGp : Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq V
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) V)
-        (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) =
+        (scalarCubeDir (S := S) hM hR hme heM hD q) =
       SFCov.AdL0 (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) u *
         Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq
           (cfgX (truncD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
-            (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) B))
+            (scalarCubeDir (S := S) hM hR hme heM hD q) B))
           (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
             (cfgX (truncD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
-              (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) B)))
-          (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) *
+              (scalarCubeDir (S := S) hM hR hme heM hD q) B)))
+          (scalarCubeDir (S := S) hM hR hme heM hD q) *
         SFCov.AdL0 (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (fun x => (u x)⁻¹)) :
     HasBlockBound (pointDataKind (N := N) (S := S)) sourceKind V (gwZP hme heM hD hq V) (enl q 6)
       (zPConst S (Real.sqrt N * Cv (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) δ
@@ -86,17 +86,18 @@ theorem gwZP_HB_frame (he : 1 ≤ e) (hM3 : 3 ≤ S.mM) {q : Cube S hM hR} (hq :
       by_cases h0 : inC hM hR (q := q) z = 0
       · rw [h0]; simp
       · rw [if_pos (inC_mem_enl6 h0)]
-    show (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V)
+    show (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V * Gqaop hM hR hme heM hD hq V)
         (Qsd S V (hmulL (inC hM hR (q := q)) f)) =
-      (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V)
+      (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V * Gqaop hM hR hme heM hD hq V)
         (Qsd S V (hmulL (inC hM hR (q := q)) ((pointDataKind (N := N) (S := S)).rest (enl q 6) f)))
     rw [hh]
   · refine le_antisymm ((sourceKind_le_nrmB V _ y).trans (nrmB_le_of le_rfl fun x hx => ?_)) (supSet_nonneg _ _)
     have hbx : bc S.toDomSeq x ∉ enl q 6 := by rw [bc_of_mem_blk S.toDomSeq y.2 hx]; exact hy
     rw [gwZP_apply hme heM hD hq V, Zq_vanish_far hme heM hD he hq V
-      (Gp' T.toDomSeq V (Wf T V) (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
+      (Gp' T.toDomSeq V (Wf T V) (scalarCubeDir (S := S) hM hR hme heM hD q)
         (Qsd S V (hmulL (inC hM hR (q := q)) f)))
-      (fun z hz => Gp'_supp T V (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) _ hz) hbx, norm_zero]
+      (fun z hz => Gp'_supp T V (scalarCubeDir (S := S) hM hR hme heM hD q) _
+        fun h => hz (scalarCubeDir_subset_cube hM hR hme heM hD hq h)) hbx, norm_zero]
   · refine (sourceKind_le_nrmB V _ y).trans ?_
     rw [gwZP_single_sum hme heM hD hq V f]
     refine (nrmB_sum_le _ _ _).trans ?_
@@ -144,13 +145,13 @@ lemma gwZP_loc {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q) (
     (hUU : ∀ μ x, x ∈ enl q 5 → x + unit _ μ ∈ enl q 5 → U μ x = U' μ x) :
     gwZP hme heM hD hq U = gwZP hme heM hD hq U' := by
   refine LinearMap.ext fun f => ?_
-  show Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U (Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U
+  show Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U (Gqaop hM hR hme heM hD hq U
       (Qsd S U (hmulL (inC hM hR (q := q)) f))) =
-    Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U' (Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U'
+    Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U' (Gqaop hM hR hme heM hD hq U'
       (Qsd S U' (hmulL (inC hM hR (q := q)) f)))
   rw [Gqa_loc hme heM hD hq he hRMT hnT U U' hUU, Qsd_inC_loc hD hq hnn U U' hUU f]
   exact Zop_loc hme heM hD hq he hnn hRMT hnT U U' hUU _
-    fun x hx => Gqaop_supp hM hR hme heM (inD_of_inDdir S hM hR hD hq) U' _ hx
+    fun x hx => Gqaop_supp hM hR hme heM hD hq U' _ hx
 
 end WalkFamilies
 end CoreLean

@@ -258,7 +258,7 @@ theorem exists_stepData {G : GaugeGroup N} [NeZero N] (hGc : IsClosed G.mats)
     (hReg : RegularData S D₀ ε) :
     ∃ D : StepData hG S aV0 aV1 B₃ εBF, D.V = D₀ ∧ D.ε₁ = ε := by
   obtain ⟨U, hRegU, hMin, hCrit, hAx⟩ := exists_axial_minimiser hGc hconn hG S hRM D₀ hGauge hεV haV0 hExist
-  exact ⟨⟨D₀, ε, hε0, hεBF, hsmall, hDG, hReg, U, hRegU, hMin, hCrit, hAx⟩, rfl, rfl⟩
+  exact ⟨.ofTorus D₀ ε hε0 hεBF hsmall hDG hReg U hRegU hMin hCrit hAx, rfl, rfl⟩
 
 /-- **J7.5(b), the minimiser of the step for `W` is the moved minimiser**: by the uniqueness clause of the
 background field among the critical, regular configurations in the axial gauge of `U₀`. -/

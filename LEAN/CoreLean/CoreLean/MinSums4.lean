@@ -1,9 +1,8 @@
 module
 
-public import CoreLean.LCM6
-public import CoreLean.RetainedRegularTerms
-public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 public import CoreLean.LR4
+public import CoreLean.LCM5
+public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 
 @[expose] public section
 
@@ -199,8 +198,8 @@ theorem derived_bounds_full {G : GaugeGroup N} {hG : G.LieInput} (hGc : IsClosed
       rw [show (derivedReblock S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z).Ω j' = ∅ from e] at hx
       exact hx.elim
   obtain ⟨u, hu, -, hrel⟩ := critical_derived_self (Q := derivedSeq S hG Q.P Q.mc m hmk Q.mc_le Z) (P := Q.P)
-    (hm := Q.m₁_le) (Y := Z) (S := fullSeq S m hmk) hGc hconn hRMS rfl rfl rfl hNest hcol hRM U haV0.le
-    (hRegO m hmk hmj) (hCritO m hmk hmj)
+    (hm := Q.m₁_le) (Y := Z) (S := fullSeq S m hmk) hGc hconn hRMS rfl rfl rfl hNest hcol hRM Set.univ (fun _ _ _ _ => Set.mem_univ _) (fun _ _ => Set.mem_univ _) U
+    (hRegO m hmk hmj).1 (regularField_baseBounds (fullSeq S m hmk) U haV0.le (hRegO m hmk hmj)) (hCritO m hmk hmj)
     hOrbV (Classical.choice hD).toSupport
   have hWeq : ∀ μ x, x ∈ bondsOf (fineSet S Z) μ →
       derivedMinimiser S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z U U μ x = (U.gauge u) μ x := by

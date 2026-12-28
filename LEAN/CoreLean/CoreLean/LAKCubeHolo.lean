@@ -1,12 +1,11 @@
 module
 
-public import CoreLean.LAScaleSmall
-public import CoreLean.LACubeSplit
-public import CoreLean.LAFieldNear
-public import CoreLean.HoloOsgood5
-public import CoreLean.LAIVBox
 public import CoreLean.LASmallFamily
 public import CoreLean.LACubeBg
+public import CoreLean.LAScaleSmall
+public import CoreLean.LAIVNear
+public import CoreLean.LAIVBox
+public import CoreLean.LALinRel
 
 @[expose] public section
 
@@ -52,18 +51,21 @@ theorem KCube_differentiable (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
     ∀ (E : ℕ → TermFamily (N := N) D.S) (β : ℕ → ℝ)
       (cZ : ∀ (τ : OldTerm D.S) (hj : τ.scale ≤ D.S.k), ZoneChart D.S D.Q (box D.S n τ) τ.scale hj),
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : ∀ j : ℕ, RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
+    ∀ (T : ∀ j : ℕ, OldFamily (S := D.S) D.Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
       Cct * (D.η + D.γ₀) ≤ 1 → 1 ≤ (D.S.L : ℝ) ^ OD.Nt * min α₀ α₁ →
       DifferentiableAt ℂ (fun H : Form1 N (SequenceAverages.N0 D.S) =>
         KCube D.Q OD E β ⟨D.m, hDm⟩ ⟨D.k, hgood⟩ cZ D.h D.Θ H) D.H ∧
       -- (iv): the continuity in a parameter
-      ∀ {Y : Type u} [TopologicalSpace Y] (Ef : Y → ℕ → TermFamily (N := N) D.S) (βf : Y → ℕ → ℝ)
-        (Tf : Y → ∀ j : ℕ, RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ), (∀ y j, Ef y j = (Tf y j).E) →
+      (∀ {Y : Type u} [TopologicalSpace Y] (Ef : Y → ℕ → TermFamily (N := N) D.S) (βf : Y → ℕ → ℝ)
+        (Tf : Y → ∀ j : ℕ, OldFamily (S := D.S) D.Q j α₀ α₁ E₀ κ), (∀ y j, Ef y j = (Tf y j).E) →
         (∀ j, Continuous fun y => βf y j) →
-        (∀ j X, IsLocDomain D.S j X → ∀ z, ∀ q ∈ pairSpace₂ D.Q j X α₀ α₁, (∀ b, q.1 b ∈ G.carrier) →
+        (∀ j X, IsLocDomain D.S j X → ∀ z, ∀ q, (∀ y, q ∈ (Tf y j).dom.set X) → (∀ b, q.1 b ∈ G.carrier) →
           (∀ b, q.2 b ∈ G.lie) → Continuous fun y => (Tf y j).E X q z) →
       ∀ (Hf : Y → Form1 N (SequenceAverages.N0 D.S)), Continuous Hf → ∀ y₀, Hf y₀ = D.H →
-        ContinuousAt (fun y => KCube D.Q OD (Ef y) (βf y) ⟨D.m, hDm⟩ ⟨D.k, hgood⟩ cZ D.h D.Θ (Hf y)) y₀ := by
+        ContinuousAt (fun y => KCube D.Q OD (Ef y) (βf y) ⟨D.m, hDm⟩ ⟨D.k, hgood⟩ cZ D.h D.Θ (Hf y)) y₀) ∧
+      -- the linearity in the old terms
+      ∀ 𝔡 : ∀ j : ℕ, TermDomain D.Q j α₀ α₁, LinRel 𝔡 E₀ κ (fun E' β' =>
+        KCube D.Q OD E' β' ⟨D.m, hDm⟩ ⟨D.k, hgood⟩ cZ D.h D.Θ D.H) := by
   classical
   obtain ⟨c₀₁, a₁, Cct₁, hc₀₁, ha₁, hCct₁, hH1⟩ := cube_terms_box_holo G hG hGc hconn hN R₀ hL11 P₀ hP₀
   obtain ⟨c₀₂, a₂, Cct₂, hc₀₂, ha₂, hCct₂, hH2⟩ := cube_terms_box_holo_action G hG hGc hconn hN R₀ hL11 P₀ hP₀
@@ -85,13 +87,18 @@ theorem KCube_differentiable (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
         zetaSite (S := D.S) (n := n) (some ⟨⟨D.m, hDm⟩, ⟨D.k, hgood⟩⟩) x ≠ 0,
       DifferentiableAt ℂ (fun H : Form1 N (SequenceAverages.N0 D.S) => boxInt D.Q (box D.S n τ) hc.2.2.1
         (boxFn E τ hc.2.2.1 (cZ τ hc.2.2.1)) D.h (cubeAp D.S D.m D.k D.Θ H) (cubeFieldA D.S D.Θ D.ζ H)) D.H ∧
-      ∀ {Y : Type u} [TopologicalSpace Y] (Ef : Y → ℕ → TermFamily (N := N) D.S)
-        (Tf : Y → ∀ j : ℕ, RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ), (∀ y j, Ef y j = (Tf y j).E) →
-        (∀ j X, IsLocDomain D.S j X → ∀ z, ∀ q ∈ pairSpace₂ D.Q j X α₀ α₁, (∀ b, q.1 b ∈ G.carrier) →
+      (∀ {Y : Type u} [TopologicalSpace Y] (Ef : Y → ℕ → TermFamily (N := N) D.S)
+        (Tf : Y → ∀ j : ℕ, OldFamily (S := D.S) D.Q j α₀ α₁ E₀ κ), (∀ y j, Ef y j = (Tf y j).E) →
+        (∀ j X, IsLocDomain D.S j X → ∀ z, ∀ q, (∀ y, q ∈ (Tf y j).dom.set X) → (∀ b, q.1 b ∈ G.carrier) →
           (∀ b, q.2 b ∈ G.lie) → Continuous fun y => (Tf y j).E X q z) →
       ∀ (Hf : Y → Form1 N (SequenceAverages.N0 D.S)), Continuous Hf → ∀ y₀, Hf y₀ = D.H →
         ContinuousAt (fun y => boxInt D.Q (box D.S n τ) hc.2.2.1 (boxFn (Ef y) τ hc.2.2.1 (cZ τ hc.2.2.1)) D.h
-          (cubeAp D.S D.m D.k D.Θ (Hf y)) (cubeFieldA D.S D.Θ D.ζ (Hf y))) y₀ := fun τ hc => by
+          (cubeAp D.S D.m D.k D.Θ (Hf y)) (cubeFieldA D.S D.Θ D.ζ (Hf y))) y₀) ∧
+      ∀ {ι : Type} (s : Finset ι) (c : ι → ℂ) (Ef : ι → ℕ → TermFamily (N := N) D.S) (βf : ι → ℕ → ℝ)
+        (Tf : ι → ∀ j : ℕ, OldFamily (S := D.S) D.Q j α₀ α₁ E₀ κ), (∀ i j, Ef i j = (Tf i j).E) →
+        (∀ j X q z, ∑ i ∈ s, c i * Ef i j X q z = 0) → (∀ j, ∑ i ∈ s, c i * (βf i j : ℂ) = 0) →
+        ∑ i ∈ s, c i * (termWeight (βf i) τ * boxInt D.Q (box D.S n τ) hc.2.2.1 (boxFn (Ef i) τ hc.2.2.1 (cZ τ hc.2.2.1))
+          D.h (cubeAp D.S D.m D.k D.Θ D.H) (cubeFieldA D.S D.Θ D.ζ D.H)) = 0 := fun τ hc => by
     obtain ⟨hτ, hbox, hjk, hz⟩ := hc
     obtain ⟨-, hcubes⟩ := term_geometry_iv hn hR hΩ hL OD hτ hbox
     obtain ⟨hlvm0, hZ4, -, -⟩ := hcubes ⟨D.m, hDm⟩ ⟨D.k, hgood⟩
@@ -119,8 +126,15 @@ theorem KCube_differentiable (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
           nearTerm (cZ (.triple j X z) hjk) (T j).E X z := by
         show nearTerm (cZ (.triple j X z) hjk) (E j) X z = _
         rw [hET j]
-      refine ⟨by rw [hE]; exact hd.1, fun {Y} _ Ef Tf hETf hEc Hf hHf y₀ hy₀ => ?_⟩
       obtain ⟨r, hr, hholT, hseg⟩ := hd.2
+      refine ⟨by rw [hE]; exact hd.1, fun {Y} _ Ef Tf hETf hEc Hf hHf y₀ hy₀ => ?_, fun {ι} s c Ef βf Tf hETf hrE _ => ?_⟩
+      swap
+      · -- the box functions of the families are holomorphic along the segment
+        have h := boxInt_linRel D.Q (box D.S n (.triple j X z)) hjk s c
+          (fun i => nearTerm (cZ (.triple j X z) hjk) (Ef i j) X z) D.h (cubeAp D.S D.m D.k D.Θ D.H) (cubeFieldA D.S D.Θ D.ζ D.H)
+          (fun t ht => (hseg t ht).1) (fun i t ht => by rw [hETf i j]; exact (hholT (Tf i j) _ (hseg t ht).2).1)
+          (fun B => hrE j X _ z)
+        exact (Finset.sum_congr rfl fun i _ => congrArg (c i * ·) (one_mul _)).trans h
       have hEf : ∀ y, boxFn (Ef y) (.triple j X z) hjk (cZ (.triple j X z) hjk) =
           nearTerm (cZ (.triple j X z) hjk) (Tf y j).E X z := fun y => by
         show nearTerm (cZ (.triple j X z) hjk) (Ef y j) X z = _
@@ -140,7 +154,16 @@ theorem KCube_differentiable (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
         (hα₀a.trans ((min_le_left _ _).trans (min_le_right _ _)))
         (hα₁a.trans ((min_le_left _ _).trans (min_le_right _ _))) hC1₂
         (box_scale_small D.S hsc (lt_min hα₀ hα₁) hC2 hC1₂)
-      refine ⟨hd.1, fun {Y} _ Ef Tf hETf hEc Hf hHf y₀ hy₀ => ?_⟩
+      refine ⟨hd.1, fun {Y} _ Ef Tf hETf hEc Hf hHf y₀ hy₀ => ?_, fun {ι} s c Ef βf Tf _ _ hrβ => ?_⟩
+      swap
+      · -- the box function does not depend on the family
+        refine (Finset.sum_congr rfl fun i _ => (mul_assoc _ _ _).symm).trans ((Finset.sum_mul s
+          (fun i => c i * termWeight (βf i) (.pair j z)) (boxInt D.Q (box D.S n (.pair j z)) hjk
+            (boxFn E (.pair j z) hjk (cZ (.pair j z) hjk)) D.h (cubeAp D.S D.m D.k D.Θ D.H)
+            (cubeFieldA D.S D.Θ D.ζ D.H))).symm.trans ?_)
+        refine mul_eq_zero_of_left ?_ _
+        refine (Finset.sum_congr rfl fun i _ => mul_neg _ _).trans (Finset.sum_neg_distrib _ |>.trans ?_)
+        rw [hrβ j, neg_zero]
       obtain ⟨r, hr, hholA, hseg⟩ := hd.2
       refine boxInt_continuousAt D.Q (box D.S n (.pair j z)) hjk (F := fun y =>
         boxFn (Ef y) (.pair j z) hjk (cZ (.pair j z) hjk)) (continuousOn_fderiv_const hholA) continuous_const
@@ -158,7 +181,7 @@ theorem KCube_differentiable (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
             (cubeAp D.S D.m D.k D.Θ H) (cubeFieldA D.S D.Θ D.ζ H)
         else 0) := fun E' β' H => by
     rw [KCube_eq_sum D.Q hnk OD E' β' ⟨D.m, hDm⟩ ⟨D.k, hgood⟩ cZ D.h D.Θ H, hDζ]
-  refine ⟨?_, fun {Y} _ Ef βf Tf hETf hβc hEc Hf hHf y₀ hy₀ => ?_⟩
+  refine ⟨?_, fun {Y} _ Ef βf Tf hETf hβc hEc Hf hHf y₀ hy₀ => ?_, fun 𝔡 ⦃ι⦄ s c Ef βf Tf hETf _ hrE hrβ => ?_⟩
   · rw [show (fun H : Form1 N (SequenceAverages.N0 D.S) => KCube D.Q OD E β ⟨D.m, hDm⟩ ⟨D.k, hgood⟩ cZ D.h D.Θ H) =
       _ from funext (hsum E β)]
     refine DifferentiableAt.fun_sum fun τ _ => ?_
@@ -180,9 +203,17 @@ theorem KCube_differentiable (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
         ∃ x : Site (SequenceAverages.N0 D.S), D.S.ef x ∈ box D.S n τ ∧
           zetaSite (S := D.S) (n := n) (some ⟨⟨D.m, hDm⟩, ⟨D.k, hgood⟩⟩) x ≠ 0
     · simp only [dif_pos hc]
-      exact hw.continuousAt.mul ((hterm τ hc).2 Ef Tf hETf hEc Hf hHf y₀ hy₀)
+      exact hw.continuousAt.mul ((hterm τ hc).2.1 Ef Tf hETf hEc Hf hHf y₀ hy₀)
     · simp only [dif_neg hc]
       exact continuousAt_const
+  · refine (Finset.sum_congr rfl fun i _ => (congrArg (c i * ·) (hsum (Ef i) (βf i) D.H)).trans (Finset.mul_sum _ _ _)).trans
+      (Finset.sum_comm.trans (Finset.sum_eq_zero fun τ _ => ?_))
+    by_cases hc : τ.Mem OD ∧ TreatedByBox D.S OD τ ∧ τ.scale ≤ D.S.k ∧
+        ∃ x : Site (SequenceAverages.N0 D.S), D.S.ef x ∈ box D.S n τ ∧
+          zetaSite (S := D.S) (n := n) (some ⟨⟨D.m, hDm⟩, ⟨D.k, hgood⟩⟩) x ≠ 0
+    · simp only [dif_pos hc]
+      exact (hterm τ hc).2.2 s c Ef βf Tf hETf hrE hrβ
+    · simp only [dif_neg hc, mul_zero, Finset.sum_const_zero]
 
 open Classical in
 /-- **`𝓗 ↦ 𝖪_□(P𝓗)` is analytic at a `𝔤^c`-valued field at the background** with the bounds `eq:cube-field` and room `δ`
@@ -209,7 +240,7 @@ theorem KCube_analytic_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
       (E : ℕ → TermFamily (N := N) S) (β : ℕ → ℝ)
       (cZ : ∀ (τ : OldTerm S) (hj : τ.scale ≤ S.k), ZoneChart S Q (box S n τ) τ.scale hj),
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : ∀ j : ℕ, RegularTerms (S := S) Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
+    ∀ (T : ∀ j : ℕ, OldFamily (S := S) Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
       Cct * (η + δ + C₁₇ * (S.L : ℝ) ^ S.mM * αb) ≤ 1 →
       1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁ →
       AnalyticAt ℂ (fun H : Form1 N (SequenceAverages.N0 S) =>
@@ -219,10 +250,10 @@ theorem KCube_analytic_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
           (cubeTheta g (cubeMkPair m k 0 (restrictSupport S (fineSet S (cube0 S m k)) U)
             (restrictForm S (cube0 S m k) (current (aC S) hG U))) (restrictSupport S (fineSet S (cube0 S m k)) U) 0)
           (formProj hG H)) H₀ ∧
-      ∀ {Y : Type} [TopologicalSpace Y] (Ef : Y → ℕ → TermFamily (N := N) S) (βf : Y → ℕ → ℝ)
-        (Tf : Y → ∀ j : ℕ, RegularTerms (S := S) Q j α₀ α₁ E₀ κ), (∀ y j, Ef y j = (Tf y j).E) →
+      (∀ {Y : Type} [TopologicalSpace Y] (Ef : Y → ℕ → TermFamily (N := N) S) (βf : Y → ℕ → ℝ)
+        (Tf : Y → ∀ j : ℕ, OldFamily (S := S) Q j α₀ α₁ E₀ κ), (∀ y j, Ef y j = (Tf y j).E) →
         (∀ j, Continuous fun y => βf y j) →
-        (∀ j X, IsLocDomain S j X → ∀ z, ∀ q ∈ pairSpace₂ Q j X α₀ α₁, (∀ b, q.1 b ∈ G.carrier) →
+        (∀ j X, IsLocDomain S j X → ∀ z, ∀ q, (∀ y, q ∈ (Tf y j).dom.set X) → (∀ b, q.1 b ∈ G.carrier) →
           (∀ b, q.2 b ∈ G.lie) → Continuous fun y => (Tf y j).E X q z) →
       ∀ (Hc : Y → Form1 N (SequenceAverages.N0 S)), Continuous Hc → ∀ y₀, Hc y₀ = H₀ →
         ContinuousAt (fun y => KCube Q OD (Ef y) (βf y) ⟨m, hDm⟩ ⟨k, hgood⟩ cZ
@@ -230,7 +261,13 @@ theorem KCube_analytic_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
             (restrictForm S (cube0 S m k) (current (aC S) hG U))) (restrictSupport S (fineSet S (cube0 S m k)) U) 0)
           (cubeTheta g (cubeMkPair m k 0 (restrictSupport S (fineSet S (cube0 S m k)) U)
             (restrictForm S (cube0 S m k) (current (aC S) hG U))) (restrictSupport S (fineSet S (cube0 S m k)) U) 0)
-          (formProj hG (Hc y))) y₀ := by
+          (formProj hG (Hc y))) y₀) ∧
+      ∀ 𝔡 : ∀ j : ℕ, TermDomain Q j α₀ α₁, LinRel 𝔡 E₀ κ (fun E' β' => KCube Q OD E' β' ⟨m, hDm⟩ ⟨k, hgood⟩ cZ
+          (g.h (cubeMkPair m k 0 (restrictSupport S (fineSet S (cube0 S m k)) U)
+            (restrictForm S (cube0 S m k) (current (aC S) hG U))) (restrictSupport S (fineSet S (cube0 S m k)) U) 0)
+          (cubeTheta g (cubeMkPair m k 0 (restrictSupport S (fineSet S (cube0 S m k)) U)
+            (restrictForm S (cube0 S m k) (current (aC S) hG U))) (restrictSupport S (fineSet S (cube0 S m k)) U) 0)
+          (formProj hG H₀)) := by
   obtain ⟨cζ, hcζ, hZζ⟩ := seqZeta_cubeZetaHyp
   obtain ⟨c₀, a, Cct, hc₀, ha, hCct, hKD⟩ := KCube_differentiable.{0} G hG hGc hconn hN R₀ hL11 P₀ hP₀
   refine ⟨c₀, a, Cct, hc₀, ha, hCct, fun S Q hSL hSame hϱ hM h10 hβd hβd0 hM6 U hUG αb C₁₇ hαb hC₁₇ hsm h16 m hm
@@ -257,10 +294,10 @@ theorem KCube_analytic_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
             (cubeTheta g (cubeMkPair m k 0 (restrictSupport S (fineSet S (cube0 S m k)) U)
               (restrictForm S (cube0 S m k) (current (aC S) hG U))) (restrictSupport S (fineSet S (cube0 S m k)) U) 0)
             H) (formProj hG H') ∧
-        ∀ {Y : Type} [TopologicalSpace Y] (Ef : Y → ℕ → TermFamily (N := N) S) (βf : Y → ℕ → ℝ)
-          (Tf : Y → ∀ j : ℕ, RegularTerms (S := S) Q j α₀ α₁ E₀ κ), (∀ y j, Ef y j = (Tf y j).E) →
+        (∀ {Y : Type} [TopologicalSpace Y] (Ef : Y → ℕ → TermFamily (N := N) S) (βf : Y → ℕ → ℝ)
+          (Tf : Y → ∀ j : ℕ, OldFamily (S := S) Q j α₀ α₁ E₀ κ), (∀ y j, Ef y j = (Tf y j).E) →
           (∀ j, Continuous fun y => βf y j) →
-          (∀ j X, IsLocDomain S j X → ∀ z, ∀ q ∈ pairSpace₂ Q j X α₀ α₁, (∀ b, q.1 b ∈ G.carrier) →
+          (∀ j X, IsLocDomain S j X → ∀ z, ∀ q, (∀ y, q ∈ (Tf y j).dom.set X) → (∀ b, q.1 b ∈ G.carrier) →
             (∀ b, q.2 b ∈ G.lie) → Continuous fun y => (Tf y j).E X q z) →
         ∀ (Hf : Y → Form1 N (SequenceAverages.N0 S)), Continuous Hf → ∀ y₀, Hf y₀ = formProj hG H' →
           ContinuousAt (fun y => KCube Q OD (Ef y) (βf y) ⟨m, hDm⟩ ⟨k, hgood⟩ cZ
@@ -268,7 +305,13 @@ theorem KCube_analytic_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
               (restrictForm S (cube0 S m k) (current (aC S) hG U))) (restrictSupport S (fineSet S (cube0 S m k)) U) 0)
             (cubeTheta g (cubeMkPair m k 0 (restrictSupport S (fineSet S (cube0 S m k)) U)
               (restrictForm S (cube0 S m k) (current (aC S) hG U))) (restrictSupport S (fineSet S (cube0 S m k)) U) 0)
-            (Hf y)) y₀) := fun H' hH' => by
+            (Hf y)) y₀) ∧
+        ∀ 𝔡 : ∀ j : ℕ, TermDomain Q j α₀ α₁, LinRel 𝔡 E₀ κ (fun E' β' => KCube Q OD E' β' ⟨m, hDm⟩ ⟨k, hgood⟩ cZ
+            (g.h (cubeMkPair m k 0 (restrictSupport S (fineSet S (cube0 S m k)) U)
+              (restrictForm S (cube0 S m k) (current (aC S) hG U))) (restrictSupport S (fineSet S (cube0 S m k)) U) 0)
+            (cubeTheta g (cubeMkPair m k 0 (restrictSupport S (fineSet S (cube0 S m k)) U)
+              (restrictForm S (cube0 S m k) (current (aC S) hG U))) (restrictSupport S (fineSet S (cube0 S m k)) U) 0)
+            (formProj hG H'))) := fun H' hH' => by
     set η' := η + K * ‖formProj hG H' - H₀‖ with hη'
     have hη'0 : 0 < η' := by
       have := mul_nonneg hK0 (norm_nonneg (formProj hG H' - H₀))
@@ -291,12 +334,12 @@ theorem KCube_analytic_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
       linarith only [hη', hH']
     exact (hKD D hn hR hΩ hL OD hDm hgood rfl E β cZ hα₀ hα₁ hα₀a hα₁a T hET
       ((mul_le_mul_of_nonneg_left hηγ hCct.le).trans hC1) hC2)
-  refine ⟨HoloOsgood.analyticAt_of_eventually_differentiableAt ?_, ?_⟩
+  refine ⟨HoloOsgood.analyticAt_of_eventually_differentiableAt ?_, ?_, (hDH H₀ hmem).2.2⟩
   · filter_upwards [hopen.mem_nhds hmem] with H' hH'
     obtain ⟨hd, -⟩ := hDH H' hH'
     exact DifferentiableAt.comp (f := formProj hG) H' hd (formProj hG).differentiableAt
   · intro Y _ Ef βf Tf hETf hβc hEc Hc hHc y₀ hy₀
-    obtain ⟨-, hc⟩ := hDH H₀ hmem
+    obtain ⟨-, hc, -⟩ := hDH H₀ hmem
     exact hc Ef βf Tf hETf hβc hEc (fun y => formProj hG (Hc y)) ((formProj hG).continuous.comp hHc) y₀
       (by rw [hy₀])
 

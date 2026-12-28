@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.AA4d
 public import CoreLean.AA4f
 
 @[expose] public section
@@ -36,26 +37,22 @@ theorem p''_aj (G : GaugeGroup N) {S : SeqDom} {n mw RW : ℕ} {hmw : mw ≤ (ol
     {hC : RetainedBaseCells (oldSeq S n) mw}
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
-    (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM) {Ysh : Set (Tor (ellT S.L S.mT))}
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
+    (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM) {Ysh : Set (Tor (ellT S.L S.mT))} {W : Set (Site (SequenceAverages.N0 S))}
     {q : Cube (walkSeq S n mw hmw hC) hM hR} (hq : (toDomainsDirichlet _ hM hR hD).InD q)
-    (hsub : enl q 9 ⊆ fineSet S Ysh)
+    (hsub : enl q 9 ⊆ fineSet S (Ysh ∩ latSupport S W))
     (U : Config N (SequenceAverages.N0 S)) (hU : ∀ μ x, U μ x ∈ G.carrier) (A' : Form1 N (SequenceAverages.N0 S))
     {n' : ℝ} (hn'0 : 0 ≤ n')
-    (hn' : ∀ x ∈ fineSet S Ysh, vectorBlockSpacing S x * ‖fun μ => A' μ x‖ +
-      vectorBlockSpacing S x ^ 2 * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (PairConcrete.aC S) U A' q x‖ ≤ n')
+    (hn' : FormBoundOn S (fineSet S (Ysh ∩ latSupport S W)) U A' n')
     (hn'L : (S.L : ℝ) ^ 2 * n' ≤ 1 / 48)
     {K : Form2 N (SequenceAverages.N0 S)} {ψ : Form0 N (SequenceAverages.N0 S)} {p : Form1 N (SequenceAverages.N0 S)}
-    {βd γ₀ : ℝ} (h : LocalSizeAt (tilde S (gridSide S (S.L ^ S.mM) n) Ysh) U βd γ₀ K ψ p) (hγ₀ : 0 ≤ γ₀)
+    {βd γ₀ : ℝ} (h : LocalSizeAt (Ysh ∩ latSupport S W) U βd γ₀ K ψ p) (hγ₀ : 0 ≤ γ₀)
     (μ : Fin 4) (x : Site (SequenceAverages.N0 S)) (hx : x ∈ enl q 9) (hx1 : x + unit _ μ ∈ enl q 9)
-    (hI : IsInteriorBond S (fineSet S Ysh) μ x) :
+    (hI : IsInteriorBond S (fineSet S (Ysh ∩ latSupport S W)) μ x) :
     sp S.L S.k q.1 ^ 3 * ‖p μ x + (Ds2 (PairConcrete.aC S) U K μ x -
         Ds2 (PairConcrete.aC S) (moveC U (PairConcrete.aC S • A')) K μ x) +
       (D0 (PairConcrete.aC S) U ψ μ x - D0 (PairConcrete.aC S) (moveC U (PairConcrete.aC S • A')) ψ μ x)‖ ≤
       (S.L : ℝ) ^ 3 * γ₀ + (S.L : ℝ) ^ 2 * γ₀ := by
-  set Yt := tilde S (gridSide S (S.L ^ S.mM) n) Ysh
-  have hYt : fineSet S Ysh ⊆ fineSet S Yt := fun y hy => Or.inl hy
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have ha0 := SequenceAverages.a0_pos S
   have hsp0 := Lattices.sp_pos S.Lpos (k := S.k) (q.1 : ℕ)
@@ -70,9 +67,9 @@ theorem p''_aj (G : GaugeGroup N) {S : SeqDom} {n mw RW : ℕ} {hmw : mw ≤ (ol
     linarith
   -- the sites with `a_j ≤ La`
   let X : Set (Site (SequenceAverages.N0 S)) :=
-    {y | y ∈ fineSet S Ysh ∧ sp S.L S.k q.1 ≤ (S.L : ℝ) * vectorBlockSpacing S y}
+    {y | y ∈ fineSet S (Ysh ∩ latSupport S W) ∧ sp S.L S.k q.1 ≤ (S.L : ℝ) * vectorBlockSpacing S y}
   have hB : ∀ ν y, y ∈ X → y + unit _ ν ∈ X → ‖(PairConcrete.aC S • A') ν y‖ ≤ ε :=
-    fun ν y hy _ => move_bound_near U A' hn'0 hn' ν hy.1 hy.2
+    fun ν y hy _ => move_bound_near A' hn'0 hn' ν hy.1 hy.2
   have hxX : x ∈ X := ⟨hsub hx, aj_le_L_unit hD hsz hq (r := 0) (Nat.zero_le _) hx⟩
   have hx1X : x + unit _ μ ∈ X := ⟨hsub hx1, aj_le_L_unit hD hsz hq (r := 0) (Nat.zero_le _) hx1⟩
   have hyX : ∀ ν, ν ≠ μ → x - unit _ ν ∈ X := fun ν hν => by
@@ -102,8 +99,7 @@ theorem p''_aj (G : GaugeGroup N) {S : SeqDom} {n mw RW : ℕ} {hmw : mw ≤ (ol
   have hc0 : 0 ≤ c := by positivity
   have hK : ∀ ν, ν ≠ μ → ‖K ν μ (x - unit _ ν)‖ ≤ c := fun ν hν => by
     have hy := hyX ν hν
-    have hP : PlaqIn (fineSet S Yt) ν μ (x - unit _ ν) := plaqIn_mono' hYt (plaqIn_swap (hI.2 ν hν).2)
-    have h1 := (h _ (hYt hy.1)).1 ν μ hν hP
+    have h1 := (h _ hy.1).1 ν μ hν (plaqIn_swap (hI.2 ν hν).2)
     rw [hcdef, le_div_iff₀ (by positivity)]
     calc ‖K ν μ (x - unit _ ν)‖ * sp S.L S.k q.1 ^ 2 ≤
           ‖K ν μ (x - unit _ ν)‖ * ((S.L : ℝ) ^ 2 * vectorBlockSpacing S (x - unit _ ν) ^ 2) :=
@@ -111,7 +107,7 @@ theorem p''_aj (G : GaugeGroup N) {S : SeqDom} {n mw RW : ℕ} {hmw : mw ≤ (ol
       _ = (S.L : ℝ) ^ 2 * (vectorBlockSpacing S (x - unit _ ν) ^ 2 * ‖K ν μ (x - unit _ ν)‖) := by ring
       _ ≤ (S.L : ℝ) ^ 2 * γ₀ := mul_le_mul_of_nonneg_left h1 (by positivity)
   have hψ : ‖ψ (x + unit _ μ)‖ ≤ c := by
-    have h1 := (h _ (hYt hx1X.1)).2.2.1
+    have h1 := (h _ hx1X.1).2.2.1
     rw [hcdef, le_div_iff₀ (by positivity)]
     calc ‖ψ (x + unit _ μ)‖ * sp S.L S.k q.1 ^ 2 ≤
           ‖ψ (x + unit _ μ)‖ * ((S.L : ℝ) ^ 2 * vectorBlockSpacing S (x + unit _ μ) ^ 2) :=
@@ -119,7 +115,7 @@ theorem p''_aj (G : GaugeGroup N) {S : SeqDom} {n mw RW : ℕ} {hmw : mw ≤ (ol
       _ = (S.L : ℝ) ^ 2 * (vectorBlockSpacing S (x + unit _ μ) ^ 2 * ‖ψ (x + unit _ μ)‖) := by ring
       _ ≤ (S.L : ℝ) ^ 2 * γ₀ := mul_le_mul_of_nonneg_left h1 (by positivity)
   have hp : sp S.L S.k q.1 ^ 3 * ‖p μ x‖ ≤ (S.L : ℝ) ^ 3 * γ₀ := by
-    have h1 := (h x (hYt hxX.1)).2.2.2.2 μ (isInteriorBond_mono hYt hI)
+    have h1 := (h x hxX.1).2.2.2.2 μ hI
     calc sp S.L S.k q.1 ^ 3 * ‖p μ x‖ ≤ ((S.L : ℝ) ^ 3 * vectorBlockSpacing S x ^ 3) * ‖p μ x‖ :=
           mul_le_mul_of_nonneg_right (unit_sq_le hxX.2 3) (norm_nonneg _)
       _ = (S.L : ℝ) ^ 3 * (vectorBlockSpacing S x ^ 3 * ‖p μ x‖) := by ring

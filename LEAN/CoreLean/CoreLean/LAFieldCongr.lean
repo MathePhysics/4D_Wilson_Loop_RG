@@ -1,7 +1,7 @@
 module
 
+public import CoreLean.DetSetup
 public import CoreLean.ParamFieldF
-public import CoreLean.GridDG38
 public import CoreLean.SecondEntry2
 
 @[expose] public section

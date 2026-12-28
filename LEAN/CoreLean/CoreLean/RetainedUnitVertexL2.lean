@@ -165,43 +165,78 @@ lemma piF1_univ_of_lieC (A : Forms[S]) (hA : ∀ i x, A i x ∈ G.lieC) :
   rw [Set.indicator_of_mem (by simp [bondsOf])]
   exact RelativeAverage.piProj_self hG (hA i z)
 
+open Classical in
+/-- The cut of a form to the sites of `E`. -/
+noncomputable def siteCutL (S : SeqDom) (E : Set (Site (SequenceAverages.N0 S))) : Module.End ℂ (Forms[S]) where
+  toFun f i x := if x ∈ E then f i x else 0
+  map_add' f g := by funext i x; by_cases h : x ∈ E <;> simp [h]
+  map_smul' c f := by funext i x; by_cases h : x ∈ E <;> simp [h]
+
+lemma siteCutL_mem (S : SeqDom) {E : Set (Site (SequenceAverages.N0 S))} (f : Forms[S]) (i : Fin 4) {x : Site _} (h : x ∈ E) :
+    siteCutL S E f i x = f i x := ite_eq_left h
+
+lemma siteCutL_not (S : SeqDom) {E : Set (Site (SequenceAverages.N0 S))} (f : Forms[S]) (i : Fin 4) {x : Site _} (h : x ∉ E) :
+    siteCutL S E f i x = 0 := ite_eq_right h
+
+lemma siteCutL_symm (S : SeqDom) (E : Set (Site (SequenceAverages.N0 S))) (f g : Forms[S]) :
+    pairForm1 (PairConcrete.aC S) (siteCutL S E f) g = pairForm1 (PairConcrete.aC S) f (siteCutL S E g) := by
+  rw [pairForm1_apply, pairForm1_apply]
+  unfold pair1 pair0
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun x _ => congrArg _ ?_
+  by_cases h : x ∈ E
+  · rw [siteCutL_mem S f i h, siteCutL_mem S g i h]
+  · rw [siteCutL_not S f i h, siteCutL_not S g i h, zero_mul, mul_zero]
+
 /-- **`Δ'(U)` in `ℓ²`**: if the plaquettes through each bond `(x, x + e_μ)` satisfy `‖U(∂p) - 1‖ ≤ ½` and
 `|U(∂p) - 1| ≤ ε(a₀/a(x))²`, and the transports change the operator norm by a factor of at most `2`, then
-`|⟨A, Δ'(U)A⟩| ≤ 144·252N⁴ε‖a⁻¹A‖₂²` for the forms `A` with values in `𝔤^c`. -/
+`|⟨A, Δ'(U)A⟩| ≤ 144·252N⁴ε‖a⁻¹A‖₂²` for the forms `A` with values in `𝔤^c`. The bounds of the plaquettes are needed at
+the sites of a set `E` off which `A` vanishes. -/
 theorem hessP_l2_le (S : SeqDom) (U : Config N (SequenceAverages.N0 S)) {ε : ℝ} (hε : 0 ≤ ε)
-    (hPl : ∀ (μ : Fin 4) (x : Site (SequenceAverages.N0 S)) μ' ν' y, μ' < ν' → Contains μ' ν' y μ x →
+    (E : Set (Site (SequenceAverages.N0 S)))
+    (hPl : ∀ (μ : Fin 4) (x : Site (SequenceAverages.N0 S)), x ∈ E → ∀ μ' ν' y, μ' < ν' → Contains μ' ν' y μ x →
       ‖(plaq U μ' ν' y : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 1 / 2 ∧
         hs ((plaq U μ' ν' y : Matrix (Fin N) (Fin N) ℂ) - 1) ≤
           ε * (a0 S / WalkLocal.vectorBlockSpacing S x) ^ 2)
     (hAd : ∀ (ν : Fin 4) (y : Site (SequenceAverages.N0 S)) (X : Matrix (Fin N) (Fin N) ℂ),
       ‖Ad (U ν y) X‖ ≤ 2 * ‖X‖)
-    (A : Forms[S]) (hA : ∀ i x, A i x ∈ G.lieC) :
+    (A : Forms[S]) (hA : ∀ i x, A i x ∈ G.lieC) (hAE : ∀ i x, x ∉ E → A i x = 0) :
     ‖pairForm1 (PairConcrete.aC S) A (hessPL hG S U A)‖ ≤
       (N : ℝ) ^ 2 * (144 * (252 * ((N : ℝ) * Real.sqrt N) * Real.sqrt N * ε)) * wnorm S A := by
   classical
   set a := PairConcrete.aC S
   set πU := piF1 hG (Set.univ : Set (Site (SequenceAverages.N0 S))) with hπU
-  set T : Module.End ℂ (Forms[S]) := hessPL hG S U ∘ₗ πU with hT
+  set T₀ : Module.End ℂ (Forms[S]) := hessPL hG S U ∘ₗ πU with hT₀
+  set T : Module.End ℂ (Forms[S]) := siteCutL S E ∘ₗ T₀ ∘ₗ siteCutL S E with hT
   have hn := SFBounds.one_lt_NF S
   have ha := PairConcrete.aC_ne S
   have hnorma : ‖a‖ = a0 S := by
     simp only [a, PairConcrete.aC, Complex.norm_real, Real.norm_of_nonneg (a0_pos S).le]
-  have hTA : T A = hessPL hG S U A := by
-    simp only [hT, LinearMap.comp_apply, hπU, piF1_univ_of_lieC hG A hA]
+  have hcA : siteCutL S E A = A := by
+    funext i x
+    by_cases h : x ∈ E
+    · exact siteCutL_mem S A i h
+    · rw [siteCutL_not S A i h, hAE i x h]
+  have hTA : pairForm1 a A (T A) = pairForm1 a A (hessPL hG S U A) := by
+    have e : T A = siteCutL S E (hessPL hG S U A) := by
+      simp only [hT, hT₀, LinearMap.comp_apply, hcA, hπU, piF1_univ_of_lieC hG A hA]
+    rw [e, ← siteCutL_symm S E A, hcA]
   -- the values of `Δ'` lie in `𝔤^c`, so `π` fixes them
   have hπfix (g : Forms[S]) : πU (hessPL hG S U g) = hessPL hG S U g := by
     refine piF1_univ_of_lieC hG _ fun i x => ?_
     rw [hessPL_apply]
     exact hessOp'_mem _ hG U g i x
-  have hpairT (f φ : Forms[S]) : pairForm1 a φ (T f) = hessBil a (πU f) (πU φ) U := by
-    have e1 : pairForm1 a φ (T f) = pairForm1 a (πU φ) (T f) := by
+  have hpairT (f φ : Forms[S]) : pairForm1 a φ (T₀ f) = hessBil a (πU f) (πU φ) U := by
+    have e1 : pairForm1 a φ (T₀ f) = pairForm1 a (πU φ) (T₀ f) := by
       rw [hπU, CriticalSequence.piF1_symm hG, ← hπU]
-      simp only [hT, LinearMap.comp_apply, hπfix]
+      simp only [hT₀, LinearMap.comp_apply, hπfix]
     rw [e1, pairForm1_apply]
-    simp only [hT, LinearMap.comp_apply, hessPL_apply]
+    simp only [hT₀, LinearMap.comp_apply, hessPL_apply]
     exact pair1_hessOp' a hG ha U (πU f) (fun μ x => QLieC.piF1_mem hG _ φ μ x)
-  have hsymT (f φ : Forms[S]) : pairForm1 a (T f) φ = pairForm1 a f (T φ) := by
+  have hsymT₀ (f φ : Forms[S]) : pairForm1 a (T₀ f) φ = pairForm1 a f (T₀ φ) := by
     rw [pairForm1_symm, hpairT, hpairT, hessBil_comm]
+  have hsymT (f φ : Forms[S]) : pairForm1 a (T f) φ = pairForm1 a f (T φ) := by
+    simp only [hT, LinearMap.comp_apply]
+    rw [siteCutL_symm S E, hsymT₀, siteCutL_symm S E]
   -- the cells are the sites
   set k : Site (SequenceAverages.N0 S) → Site (SequenceAverages.N0 S) → ℝ :=
     fun x z => if z ∈ starS S x then 252 * ((N : ℝ) * Real.sqrt N) * Real.sqrt N * ε else 0 with hk
@@ -227,12 +262,30 @@ theorem hessP_l2_le (S : SeqDom) (U : Config N (SequenceAverages.N0 S)) {ε : �
     fun x => ⟨x, Finset.mem_singleton_self x, fun p hp => (Finset.mem_singleton.1 hp).symm⟩
   have h := UnitSchur.cell_quadratic_le T (sym_sum_of_pairForm1 S T hsymT) (fun p => ({p} : Finset _)) hcell
     (fun x => (WalkLocal.vectorBlockSpacing S x)⁻¹) k hk0 ?_ hrow hcol A
-  · rw [hTA] at h
-    refine pairForm1_le_of_cell S (hessPL hG S U) A (h.trans_eq ?_)
+  · rw [← hTA]
+    refine pairForm1_le_of_cell S T A (h.trans_eq ?_)
     simp only [Finset.sum_singleton, inv_pow]
-  · intro x z f M hf hfs y hy i
+  · intro x z f' M hf' hfs' y hy i
     rw [Finset.mem_singleton.1 hy]
-    have hM : 0 ≤ M := (norm_nonneg _).trans (hf i x)
+    have hM : 0 ≤ M := (norm_nonneg _).trans (hf' i x)
+    by_cases hxE : x ∈ E
+    swap
+    · rw [show T f' i x = 0 from siteCutL_not S _ i hxE, norm_zero]
+      have h1 := hk0 x z
+      have h2 := WalkLocal.vectorBlockSpacing_pos S x
+      positivity
+    obtain ⟨f, hfd⟩ : ∃ f, f = siteCutL S E f' := ⟨_, rfl⟩
+    have hfe (j : Fin 4) (y' : Site (SequenceAverages.N0 S)) : f j y' = f' j y' ∨ f j y' = 0 := by
+      by_cases h : y' ∈ E
+      · exact Or.inl (by rw [hfd, siteCutL_mem S f' j h])
+      · exact Or.inr (by rw [hfd, siteCutL_not S f' j h])
+    have hf (j : Fin 4) (y' : Site (SequenceAverages.N0 S)) : ‖f j y'‖ ≤ M := by
+      rcases hfe j y' with h | h
+      · rw [h]; exact hf' j y'
+      · rw [h, norm_zero]; exact hM
+    have hfs (j : Fin 4) (y' : Site (SequenceAverages.N0 S)) (h' : y' ∉ ({z} : Finset _)) : f j y' = 0 :=
+      (hfe j y').elim (fun h => h.trans (hfs' j y' h')) id
+    rw [show T f' i x = T₀ f i x from by rw [hfd]; exact siteCutL_mem S _ i hxE]
     have hπf (j : Fin 4) (y' : Site (SequenceAverages.N0 S)) : ‖πU f j y'‖ ≤ Real.sqrt N * M :=
       (norm_piF1_le hG _ f j y').trans (mul_le_mul_of_nonneg_left (hf j y') (Real.sqrt_nonneg _))
     have hπ0 (j : Fin 4) (y' : Site (SequenceAverages.N0 S)) (hy' : y' ≠ z) : πU f j y' = 0 := by
@@ -245,7 +298,7 @@ theorem hessP_l2_le (S : SeqDom) (U : Config N (SequenceAverages.N0 S)) {ε : �
     · simp only [hk, if_pos hz]
       have hb := norm_hessOp'_le (a := a) hG ha hn U (πU f) i x (m₀ := Real.sqrt N * M)
         (ω := ε * (a0 S / WalkLocal.vectorBlockSpacing S x) ^ 2)
-        (fun μ' ν' y' h1 h2 => hPl i x μ' ν' y' h1 h2) (fun μ' ν' y' _ _ X => ⟨hAd μ' y' X, hAd ν' y' X⟩)
+        (fun μ' ν' y' h1 h2 => hPl i x hxE μ' ν' y' h1 h2) (fun μ' ν' y' _ _ X => ⟨hAd μ' y' X, hAd ν' y' X⟩)
         (fun μ' ν' y' _ _ => ⟨hπf _ _, hπf _ _, hπf _ _, hπf _ _⟩)
       refine hb.trans (le_of_eq ?_)
       rw [hnorma]

@@ -1,8 +1,7 @@
 module
 
+public import CoreLean.NearSum
 public import CoreLean.NearZoneDerived
-public import CoreLean.SchwarzCauchy
-public import CoreLean.HolomorphicEstimates
 
 @[expose] public section
 

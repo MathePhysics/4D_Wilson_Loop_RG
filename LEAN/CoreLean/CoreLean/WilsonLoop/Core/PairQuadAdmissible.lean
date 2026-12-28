@@ -751,7 +751,8 @@ variable {G : GaugeGroup N} [NeZero N] {C : CubeSystem} {he : C.eM ≤ C.mT} {R 
   {hC : RetainedBaseCells (oldSeq D.toSeqDom n) mw}
   {hM : 12 ≤ (walkSeq D.toSeqDom n mw hmw hC).L ^ (walkSeq D.toSeqDom n mw hmw hC).mM}
   {hR : 12 * (walkSeq D.toSeqDom n mw hmw hC).L ≤ (walkSeq D.toSeqDom n mw hmw hC).R}
-  (hD : GridDirichlet (walkSeq D.toSeqDom n mw hmw hC) hM hR Set.univ)
+  {ΩD : Set (Tor (ellT (walkSeq D.toSeqDom n mw hmw hC).L (walkSeq D.toSeqDom n mw hmw hC).mT))} [Fact (D.toSeqDom.IsWide ΩD)]
+  (hD : GridDirichlet (walkSeq D.toSeqDom n mw hmw hC) hM hR ΩD)
   {ccube cE cGam cGam' γ β : ℝ} {RX : ℕ}
   (hG : G.LieInput) (hs : SpaceAdmissibleSetting D n mw RW ccube cE cGam cGam' γ β βd Br α₀ α₁ γ₀)
   (hF : (C.pi (n + 1) hn).unionSites F ⊆ D.Ω (n + 1))

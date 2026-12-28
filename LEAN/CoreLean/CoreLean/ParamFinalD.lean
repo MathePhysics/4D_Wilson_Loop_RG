@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.ParamLocT
 public import CoreLean.ParamFinalC
 public import CoreLean.ParamFinalB
 

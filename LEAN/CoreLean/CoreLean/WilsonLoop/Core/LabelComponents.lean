@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.DensityExpansion
 public import CoreLean.WilsonLoop.Core.LabelShift
 public import CoreLean.WilsonLoop.Core.LinearSizeBounds
+public import CoreLean.WilsonLoop.Core.TouchConnectedParts
 
 /-!
 # The component of the region of large fields at a site — `def:density`(iv)
@@ -27,7 +28,8 @@ For a label of the order `n`:
   for `x ∈ Z_n`, and empty for the other sites;
 * `Label.componentAt_eq_iff`: it is the only component of `Z_n` which contains `x`; so two
   components with a common site are equal (`Label.eq_of_mem_unionSites_of_mem_largeComponents`);
-* `Label.componentAt_eq_of_isConn`, `Label.existsUnique_mem_largeComponents_of_isConn`: a connected
+* `Label.componentAt_eq_of_isTouchConn`, `Label.existsUnique_mem_largeComponents_of_isTouchConn`
+  and their forms `…_of_isConn` for connected unions: a touch-connected
   union of cubes of a finer grid in `Z_n` lies in exactly one component; so do the ends of a bond of
   `T^{(j)}`, `j ≤ n`, with both ends in `Z_n` (`Label.componentAt_eq_of_mem_bondsWithin`);
 * `Label.exists_mem_largeComponents_of_mem_bondsMeeting_Z`,
@@ -45,10 +47,15 @@ For a label of the order `n`:
 
 ## Implementation notes
 
-* The cubes of a component are joined by chains in which consecutive cubes share a wall (Core,
-  `def:localisation`(i); `Cubes.Linked`), not merely by touching.  The two ends of a bond lie in
-  cells which share a wall, so this makes no difference for bonds.
-* `Label.touchingPart` is `SimpleGraph.touchingPart` in the graph of the walls of the cubes, read at
+* The components of `Z_n` are those of `Label.largeComponents`: the cubes of a component are joined
+  by chains in which consecutive cubes touch (`Cubes.touchComponents`; Core,
+  `def:component-weight`(ii)).  The Core is not consistent here: `def:density`(iv) speaks of the
+  connected components of `Z_n`, and `def:localisation`(i) calls a union connected when its cubes
+  are joined by chains of cubes which share a wall.  We follow `def:component-weight`(ii), whose
+  `Z_{n+1}` is the region of large fields of the next label (a tentative entry of the deviation
+  ledger).  A connected union of cubes lies in one component either way
+  (`Label.componentAt_eq_of_isConn`), and the two ends of a bond lie in cells which share a wall.
+* `Label.touchingPart` is `SimpleGraph.touchingPart` in the graph of the touching cubes, read at
   sites.  It is a union, and so needs no choice of a site of `S`: when the sites of `S` in `Z_n` lie
   in one component, as for a bond or a component of `Z_j`, `j ≤ n`, it is that component
   (`Label.touchingPart_eq_iff`).
@@ -98,7 +105,7 @@ variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n)
 /-- **The component of `Z_n` which contains the site `x`** (Core, `def:density`(iv)), as a union of
 cubes of `π_n`; it is empty for `x ∉ Z_n`. -/
 noncomputable def componentAt (x : Site C.size) : Finset (C.pi n ℓ.ord_le).Idx :=
-  component (ℓ.largeCubes n ℓ.ord_le) ((C.pi n ℓ.ord_le).cubeOf x)
+  touchComponent (ℓ.largeCubes n ℓ.ord_le) ((C.pi n ℓ.ord_le).cubeOf x)
 
 variable {ℓ}
 
@@ -115,17 +122,17 @@ theorem cubeOf_mem_largeCubes_iff {x : Site C.size} :
 /-- **The component of a site of `Z_n` is a component of `Z_n`.** -/
 theorem componentAt_mem_largeComponents {x : Site C.size} (hx : x ∈ ℓ.Z n) :
     ℓ.componentAt x ∈ ℓ.largeComponents :=
-  mem_components.2 ⟨_, cubeOf_mem_largeCubes hx, rfl⟩
+  mem_touchComponents.2 ⟨_, cubeOf_mem_largeCubes hx, rfl⟩
 
 /-- **A site of `Z_n` lies in its component.** -/
 theorem mem_unionSites_componentAt {x : Site C.size} (hx : x ∈ ℓ.Z n) :
     x ∈ (C.pi n ℓ.ord_le).unionSites (ℓ.componentAt x) :=
-  mem_unionSites.2 (self_mem_component (cubeOf_mem_largeCubes hx))
+  mem_unionSites.2 (self_mem_touchComponent (cubeOf_mem_largeCubes hx))
 
 /-- **The component of a site is empty iff the site is not in `Z_n`.** -/
 theorem componentAt_eq_empty_iff {x : Site C.size} : ℓ.componentAt x = ∅ ↔ x ∉ ℓ.Z n :=
   ⟨fun h hx ↦ (nonempty_of_mem_largeComponents (componentAt_mem_largeComponents hx)).ne_empty h,
-    fun h ↦ component_eq_empty (mt cubeOf_mem_largeCubes_iff.1 h)⟩
+    fun h ↦ touchComponent_eq_empty (mt cubeOf_mem_largeCubes_iff.1 h)⟩
 
 /-- **The component of a site is a component of `Z_n` iff the site is in `Z_n`.** -/
 theorem componentAt_mem_largeComponents_iff {x : Site C.size} :
@@ -135,10 +142,10 @@ theorem componentAt_mem_largeComponents_iff {x : Site C.size} :
     componentAt_mem_largeComponents⟩
 
 /-- **A component of `Z_n` is the component of a site iff it contains the site**
-(`Cubes.component_eq_iff`). -/
+(`Cubes.touchComponent_eq_iff`). -/
 theorem componentAt_eq_iff {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ℓ.largeComponents)
     {x : Site C.size} : ℓ.componentAt x = X ↔ x ∈ (C.pi n ℓ.ord_le).unionSites X :=
-  (component_eq_iff hX).trans mem_unionSites.symm
+  (touchComponent_eq_iff hX).trans mem_unionSites.symm
 
 /-- Two components of `Z_n` which contain a common site are equal. -/
 theorem eq_of_mem_unionSites_of_mem_largeComponents {X Y : Finset (C.pi n ℓ.ord_le).Idx}
@@ -146,10 +153,15 @@ theorem eq_of_mem_unionSites_of_mem_largeComponents {X Y : Finset (C.pi n ℓ.or
     (hxX : x ∈ (C.pi n ℓ.ord_le).unionSites X) (hxY : x ∈ (C.pi n ℓ.ord_le).unionSites Y) : X = Y :=
   ((componentAt_eq_iff hX).2 hxX).symm.trans ((componentAt_eq_iff hY).2 hxY)
 
-/-- **A connected union of cubes of a finer grid in `Z_n` lies in one component of `Z_n`**: its
-cover by cubes of `π_n` is connected (`CubeGrid.IsConn.cover`). -/
-theorem componentAt_eq_of_isConn {g : CubeGrid C.size} (hg : g.side ∣ (C.pi n ℓ.ord_le).side)
-    {Y : Finset g.Idx} (hY : IsConn Y) (hYZ : g.unionSites Y ⊆ ℓ.Z n) {x y : Site C.size}
+/-- **A component of `Z_n` is touch-connected** (`Cubes.isTouchConn_of_mem_touchComponents`). -/
+theorem isTouchConn_of_mem_largeComponents {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : X ∈ ℓ.largeComponents) : IsTouchConn X :=
+  isTouchConn_of_mem_touchComponents hX
+
+/-- **A touch-connected union of cubes of a finer grid in `Z_n` lies in one component of `Z_n`**:
+its cover by cubes of `π_n` is touch-connected (`Cubes.IsTouchConn.cover`). -/
+theorem componentAt_eq_of_isTouchConn {g : CubeGrid C.size} (hg : g.side ∣ (C.pi n ℓ.ord_le).side)
+    {Y : Finset g.Idx} (hY : IsTouchConn Y) (hYZ : g.unionSites Y ⊆ ℓ.Z n) {x y : Site C.size}
     (hx : x ∈ g.unionSites Y) (hy : y ∈ g.unionSites Y) : ℓ.componentAt x = ℓ.componentAt y := by
   have hsub : cover g (C.pi n ℓ.ord_le) Y ⊆ ℓ.largeCubes n ℓ.ord_le := by
     rw [cover_subset_iff_unionSites hg, largeCubes, (ℓ.isUnion_Z le_rfl).unionSites_inner]
@@ -157,18 +169,35 @@ theorem componentAt_eq_of_isConn {g : CubeGrid C.size} (hg : g.side ∣ (C.pi n 
   have hmem {z : Site C.size} (hz : z ∈ g.unionSites Y) :
       (C.pi n ℓ.ord_le).cubeOf z ∈ cover g (C.pi n ℓ.ord_le) Y :=
     mem_unionSites.1 (unionSites_subset_cover hg Y hz)
-  exact (component_eq_of_mem ((IsConn.cover hg hY).subset_component hsub (hmem hx) (hmem hy))).symm
+  exact (touchComponent_eq_of_mem
+    ((hY.cover hg).subset_touchComponent hsub (hmem hx) (hmem hy))).symm
 
-/-- **A connected union of cubes of a finer grid in `Z_n` lies in exactly one component of `Z_n`**
-(`componentAt_eq_of_isConn`). -/
-theorem existsUnique_mem_largeComponents_of_isConn {g : CubeGrid C.size}
-    (hg : g.side ∣ (C.pi n ℓ.ord_le).side) {Y : Finset g.Idx} (hY : IsConn Y)
+/-- **A connected union of cubes of a finer grid in `Z_n` lies in one component of `Z_n`**
+(`componentAt_eq_of_isTouchConn`). -/
+theorem componentAt_eq_of_isConn {g : CubeGrid C.size} (hg : g.side ∣ (C.pi n ℓ.ord_le).side)
+    {Y : Finset g.Idx} (hY : IsConn Y) (hYZ : g.unionSites Y ⊆ ℓ.Z n) {x y : Site C.size}
+    (hx : x ∈ g.unionSites Y) (hy : y ∈ g.unionSites Y) : ℓ.componentAt x = ℓ.componentAt y :=
+  componentAt_eq_of_isTouchConn hg hY.isTouchConn hYZ hx hy
+
+/-- **A touch-connected union of cubes of a finer grid in `Z_n` lies in exactly one component of
+`Z_n`** (`componentAt_eq_of_isTouchConn`). -/
+theorem existsUnique_mem_largeComponents_of_isTouchConn {g : CubeGrid C.size}
+    (hg : g.side ∣ (C.pi n ℓ.ord_le).side) {Y : Finset g.Idx} (hY : IsTouchConn Y)
     (hYZ : g.unionSites Y ⊆ ℓ.Z n) :
     ∃! X, X ∈ ℓ.largeComponents ∧ g.unionSites Y ⊆ (C.pi n ℓ.ord_le).unionSites X := by
   obtain ⟨x, hx⟩ := unionSites_nonempty.2 hY.nonempty
   have hX := componentAt_mem_largeComponents (hYZ hx)
-  exact ⟨_, ⟨hX, fun y hy ↦ (componentAt_eq_iff hX).1 (componentAt_eq_of_isConn hg hY hYZ hy hx)⟩,
+  exact ⟨_, ⟨hX, fun y hy ↦
+      (componentAt_eq_iff hX).1 (componentAt_eq_of_isTouchConn hg hY hYZ hy hx)⟩,
     fun X' hX' ↦ ((componentAt_eq_iff hX'.1).2 (hX'.2 hx)).symm⟩
+
+/-- **A connected union of cubes of a finer grid in `Z_n` lies in exactly one component of `Z_n`**
+(`existsUnique_mem_largeComponents_of_isTouchConn`). -/
+theorem existsUnique_mem_largeComponents_of_isConn {g : CubeGrid C.size}
+    (hg : g.side ∣ (C.pi n ℓ.ord_le).side) {Y : Finset g.Idx} (hY : IsConn Y)
+    (hYZ : g.unionSites Y ⊆ ℓ.Z n) :
+    ∃! X, X ∈ ℓ.largeComponents ∧ g.unionSites Y ⊆ (C.pi n ℓ.ord_le).unionSites X :=
+  existsUnique_mem_largeComponents_of_isTouchConn hg hY.isTouchConn hYZ
 
 /-- **The centres of a cube of a finer grid and of its neighbour in a direction, both in `Z_n`, lie
 in one component of `Z_n`**: the two cubes share a wall. -/
@@ -253,11 +282,11 @@ theorem exists_mem_largeComponents_of_notMem_haarBonds {b : Fin 4 × Site (C.cel
 
 variable (ℓ) in
 /-- **The union of the components of `Z_n` which meet a set `S` of sites** (Core,
-`def:density`(iv)), as a union of cubes of `π_n`: the part of the cubes of `Z_n`, with the graph of
-their walls, touching the cubes which contain a site of `S` (`SimpleGraph.touchingPart`).  If the
-sites of `S` in `Z_n` lie in one component, it is that component (`touchingPart_eq_iff`). -/
+`def:density`(iv)), as a union of cubes of `π_n`: the part of the cubes of `Z_n`, in the graph of
+the touching cubes, which touches the cubes containing a site of `S` (`SimpleGraph.touchingPart`).
+If the sites of `S` in `Z_n` lie in one component, it is that component (`touchingPart_eq_iff`). -/
 noncomputable def touchingPart (S : Finset (Site C.size)) : Finset (C.pi n ℓ.ord_le).Idx :=
-  (wallGraph (ZMod _)).touchingPart (ℓ.largeCubes n ℓ.ord_le) (S.image (C.pi n ℓ.ord_le).cubeOf)
+  (touchGraph _).touchingPart (ℓ.largeCubes n ℓ.ord_le) (S.image (C.pi n ℓ.ord_le).cubeOf)
 
 section TouchingPart
 
@@ -266,13 +295,16 @@ variable {S S' : Finset (Site C.size)}
 /-- The part of `Z_n` touching a set of sites is the union of the components of its sites. -/
 theorem touchingPart_eq_biUnion : ℓ.touchingPart S = S.biUnion ℓ.componentAt := by
   ext d
-  simp only [touchingPart, SimpleGraph.mem_touchingPart, ← component_eq_part_componentsIn,
-    not_disjoint_iff, mem_image, mem_biUnion, componentAt, mem_component]
+  simp only [touchingPart, SimpleGraph.mem_touchingPart, ← touchComponent_eq_part,
+    not_disjoint_iff, mem_image, mem_biUnion, componentAt]
   constructor
-  · rintro ⟨hd, _, ⟨-, h⟩, x, hx, rfl⟩
-    exact ⟨x, hx, hd, h.symm⟩
-  · rintro ⟨x, hx, hd, h⟩
-    exact ⟨hd, _, ⟨h.symm.mem hd, h.symm⟩, x, hx, rfl⟩
+  · rintro ⟨hd, _, ha, x, hx, rfl⟩
+    exact ⟨x, hx, touchComponent_eq_of_mem ha ▸ self_mem_touchComponent hd⟩
+  · rintro ⟨x, hx, h⟩
+    have hc : (C.pi n ℓ.ord_le).cubeOf x ∈ ℓ.largeCubes n ℓ.ord_le :=
+      not_not.1 fun hc ↦ by simp [touchComponent_eq_empty hc] at h
+    exact ⟨touchComponent_subset _ _ h, _,
+      touchComponent_eq_of_mem h ▸ self_mem_touchComponent hc, x, hx, rfl⟩
 
 /-- The part touching `S` grows with `S`. -/
 theorem touchingPart_mono (h : S ⊆ S') : ℓ.touchingPart S ⊆ ℓ.touchingPart S' :=

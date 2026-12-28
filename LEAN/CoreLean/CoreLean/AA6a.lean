@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.AA5b
+public import CoreLean.SA1f
+public import CoreLean.P3B8
 
 @[expose] public section
 
@@ -37,8 +38,7 @@ theorem enl9_plaq {S : SeqDom} {n mw RW : ℕ} {hmw : mw ≤ (oldSeq S n).mM}
     {hC : RetainedBaseCells (oldSeq S n) mw}
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hnk : n < S.k) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
     {q : Cube (walkSeq S n mw hmw hC) hM hR} (hq : (toDomainsDirichlet _ hM hR hD).InD q) :
     ∃ x : Site (SequenceAverages.N0 (walkSeq S n mw hmw hC)), x ∈ enl q 9 ∧ x + unit _ 0 ∈ enl q 9 ∧ x + unit _ 1 ∈ enl q 9 ∧

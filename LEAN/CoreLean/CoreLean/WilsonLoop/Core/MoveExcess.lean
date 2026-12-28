@@ -1,10 +1,22 @@
 module
 
-public import CoreLean.SS5
 public import CoreLean.LADivRestrict
 public import CoreLean.LAFieldConfig
+public import CoreLean.LAIVDirect
+public import CoreLean.SS5
 public import CoreLean.WilsonLoop.Core.FinerGauge
 public import CoreLean.WilsonLoop.Core.RangedFieldBounds
+public import Mathlib.Algebra.Group.ForwardDiff
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import Mathlib.Analysis.InnerProductSpace.NormDet
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import Mathlib.GroupTheory.GroupAction.Blocks
+public import Mathlib.GroupTheory.SemidirectProduct
+public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
+public import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+public import Mathlib.MeasureTheory.Measure.Tilted
 
 /-!
 # The change of a pair by a move, on a small set

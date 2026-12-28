@@ -1,7 +1,10 @@
 module
 
-public import CoreLean.CubeGaugeProof
-public import CoreLean.LCM6
+public import CoreLean.CubeGaugeStatement
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import CoreLean.RetainedBondProjection
+public import CoreLean.P3B8
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 
@@ -87,7 +90,8 @@ def CovariantGaugeStatement (hG : G.LieInput) (R₀ : SeqDom) (P₀ : DerivedCon
         (pairConfig S q).gauge (cubeTheta g q U A') μ x = expU ((Complex.I * aC S) • g.h q U A' μ x)) ∧
     -- (iii), second sentence: a gauge field as in `lem:critical-membership` for a domain `X ⊃ □₀` at the scale `n + 1`
     (2 * S.L ≤ S.R * S.L ^ S.mM →
-    ∀ (Uf : Config N (SequenceAverages.N0 S)), RegularField S hG Uf Q.P.aV0 → CriticalField S hG Uf →
+    ∀ {W : Set (Site (SequenceAverages.N0 S))}, SupportCollar S W →
+    ∀ (Uf : Config N (SequenceAverages.N0 S)), RegularOn S hG W Uf Q.P.aV0 → CriticalField S hG Uf →
     ∀ (X : Set (Tor (ellT S.L S.mT))), cube0 S n k ⊆ X → X ⊆ S.Ω (n + 1) →
     ∀ α : ℝ, 0 < α → α ≤ c → (S.L : ℝ) ^ 2 * α ≤ c → (S.L : ℝ) ^ 2 * (Q.P.B₃ * (2 * α)) ≤ c →
       Q.P.C_d' * (2 * α) ≤ Q.P.aV1' → 2 * α ≤ Q.P.aV1 →

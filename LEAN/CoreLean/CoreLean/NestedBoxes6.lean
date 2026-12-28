@@ -1,8 +1,7 @@
 module
 
+public import CoreLean.BoxData2
 public import CoreLean.NestedBoxes5
-public import CoreLean.CubeAnalytic
-public import CoreLean.PrincipalMatrixLogarithmAnalytic
 
 @[expose] public section
 

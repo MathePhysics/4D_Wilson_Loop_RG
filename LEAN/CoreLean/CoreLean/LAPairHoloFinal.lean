@@ -67,7 +67,7 @@ theorem VspaceDef_family_analyticAt_Y (G : GaugeGroup N) (hG : G.LieInput) (hGc 
     Cbd = LAc.Cbd G hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ h h28 rM hrM →
     ∀ (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) (hSh : hS S = h) {αl₀ αl₁ : ℝ}
  {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
- (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+ {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
  {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
  (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
  (ω0 : I0 → RWalk hD RW)
@@ -124,7 +124,7 @@ theorem VspaceDef_family_analyticAt_Y (G : GaugeGroup N) (hG : G.LieInput) (hGc 
  (U₀ : Config N (SequenceAverages.N0 S))
  -- the old terms are regular terms, and the field bounds at the critical quadruple
  {α₀ α₁ E₀ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a)
- (T : ∀ j : ℕ, RetainedSmallField.RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T j).E)
+ (T : ∀ j : ℕ, RetainedSmallField.OldFamily (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T j).E)
  (η : ℝ) (hη : 0 < η) (hC1 : Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * (2 * Cdl * (αl₀ + αl₁))) ≤ 1)
  (hC2 : 1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁)
  (hββ : β = Q.βd) (hC₁₉ : 0 ≤ C₁₉) (hLT : 2 ≤ (TT).L) (h27T : 27 ≤ (TT).R) (hθ : 0 < θ)
@@ -242,7 +242,7 @@ theorem VspaceDef_family_analyticAt_Y (G : GaugeGroup N) (hG : G.LieInput) (hGc 
     AnalyticAt ℂ (fun p : Ep × lieForms (n := nn (hS S) S.mT S.k n) hG => VspaceDef S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g Q hn hmc hRS OD E βo cZ gg K₁₂ Y (qf p.1) αl₀ αl₁ (p.2 : Form1 N (nn (hS S) S.mT S.k n))) (t₀, A₀) := by
   intro ct cG cdl Cdl cdl₂ Cdl₂ c5' B2' ϱs Cj c₀ a Cct cr Cbr cd Cbd hctE hcGE hcdlE hCdlE hcdl₂E hCdl₂E hc5E hB2E hϱsE hCjE hc₀E haE hCctE hcrE hCbrE hcdE hCbdE
   have hK := VspaceDef_eq3 G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h h28 rM hrM ct cG cdl Cdl cdl₂ Cdl₂ c5' B2' ϱs Cj c₀ a Cct cr Cbr cd Cbd hctE hcGE hcdlE hCdlE hcdl₂E hCdl₂E hc5E hB2E hϱsE hCjE hc₀E haE hCctE hcrE hCbrE hcdE hCbdE
-  intro S n mw hmw' hC hSh αl₀ αl₁ hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hR2 hRMr hML hcc hmc SY TY Yf hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ Ep _ _ _ qf Vp hVp cf Ux A'f Kf ψf pf Ff Trf hcU hcK hcψ hcp hcR hcF hcT hrep hmem t₀ ht₀ hAf hKf hψf hpf hFl hUYc hFf hTr A₀ OA hOA hA₀ hcond Adm r hHol hadm hAr Pσ Good fld Disc hT h₁ h₃ hz1 hz2 hz3 hJγ hsmG hSEH hSE0 hSET hM3 hdisj sz Mz hsz hMz hpz haz hYc hYZt hsmT hRWM hZΩ hZc hsa1 hsa2
+  intro S n mw hmw' hC hSh αl₀ αl₁ hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hR2 hRMr hML hcc hmc SY TY Yf hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ Ep _ _ _ qf Vp hVp cf Ux A'f Kf ψf pf Ff Trf hcU hcK hcψ hcp hcR hcF hcT hrep hmem t₀ ht₀ hAf hKf hψf hpf hFl hUYc hFf hTr A₀ OA hOA hA₀ hcond Adm r hHol hadm hAr Pσ Good fld Disc hT h₁ h₃ hz1 hz2 hz3 hJγ hsmG hSEH hSE0 hSET hM3 hdisj sz Mz hsz hMz hpz haz hYc hYZt hsmT hRWM hZΩ hZc hsa1 hsa2
   -- the identity of `VspaceDef_eq3` at the representative and chart of `t`
   have key : ∀ t (ht : t ∈ Vp) (A : Form1 N (nn (hS S) S.mT S.k n)), A ∈ OA → (∀ ν z, A ν z ∈ G.lieC) →
       VspaceDef S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g Q hn hmc hRS OD E βo cZ gg K₁₂ Y (qf t)
@@ -251,7 +251,7 @@ theorem VspaceDef_family_analyticAt_Y (G : GaugeGroup N) (hG : G.LieInput) (hGc 
     obtain ⟨hηB, hs1A, hs2A, hd1A, hd2A⟩ := hcond t ht A hA hAl
     have hUYe : chartCritical S n mw hmw' hC Q hn hmc hRS (centreYc S n mw hmw' hC Y) (cf t ht).chart = (AverageHolo.moveC U₀ (aC (TT) • Ff t)) := by
       rw [← hcR t ht, ← hcF t ht]; rfl
-    rw [@hK S n mw hmw' hC hSh αl₀ αl₁ hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y (AverageHolo.moveC U₀ (aC (TT) • Ff t)) (Trf t) A (transA S n (Trf t) A) rfl K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ (Ff t) α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hηB hR2 hRMr hML hcc hs1A hs2A hd1A hd2A hmc hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ (qf t) (cf t ht) hz1 hz2 hz3 hJγ hUYe.symm (hcT t ht).symm (hcR t ht).symm (hcF t ht).symm hAl hsmG hSEH hSE0 hSET hM3 hdisj sz Mz hsz hMz hpz haz hYc hYZt hsmT hRWM hZΩ hZc hsa1 hsa2]
+    rw [@hK S n mw hmw' hC hSh αl₀ αl₁ hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y (AverageHolo.moveC U₀ (aC (TT) • Ff t)) (Trf t) A (transA S n (Trf t) A) rfl K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ (Ff t) α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hηB hR2 hRMr hML hcc hs1A hs2A hd1A hd2A hmc hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ (qf t) (cf t ht) hz1 hz2 hz3 hJγ hUYe.symm (hcT t ht).symm (hcR t ht).symm (hcF t ht).symm hAl hsmG hSEH hSE0 hSET hM3 hdisj sz Mz hsz hMz hpz haz hYc hYZt hsmT hRWM hZΩ hZc hsa1 hsa2]
     rw [hcU t ht, hcK t ht, hcψ t ht, hcp t ht]
     exact congrArg (fun q₀ => VpairQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g
       (repQuad S n mw hmw' hC (qf t) Ux (Kf t) (ψf t) (pf t)) q₀ K₁₂ (RetainedSmallField.consK3top S n) (consCc S n mw hmw' hC hmn) (RetainedSmallField.consKfP hG Q OD E βo cZ (fun X => RetainedSmallField.restrictPairTo S Z X (qf t)) (RetainedSmallField.pairConfig S (qf t)) (fun _ _ => 0) (fun _ _ _ => 1))
@@ -294,7 +294,7 @@ theorem VspaceDef_family_analyticAt (G : GaugeGroup N) (hG : G.LieInput) (hGc : 
     Cbd = LAc.Cbd G hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ h h28 rM hrM →
     ∀ (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) (hSh : hS S = h) {αl₀ αl₁ : ℝ}
  {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
- (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+ {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
  {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
  (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
  (ω0 : I0 → RWalk hD RW)
@@ -351,7 +351,7 @@ theorem VspaceDef_family_analyticAt (G : GaugeGroup N) (hG : G.LieInput) (hGc : 
  (U₀ : Config N (SequenceAverages.N0 S))
  -- the old terms are regular terms, and the field bounds at the critical quadruple
  {α₀ α₁ E₀ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a)
- (T : ∀ j : ℕ, RetainedSmallField.RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T j).E)
+ (T : ∀ j : ℕ, RetainedSmallField.OldFamily (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T j).E)
  (η : ℝ) (hη : 0 < η) (hC1 : Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * (2 * Cdl * (αl₀ + αl₁))) ≤ 1)
  (hC2 : 1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁)
  (hββ : β = Q.βd) (hC₁₉ : 0 ≤ C₁₉) (hLT : 2 ≤ (TT).L) (h27T : 27 ≤ (TT).R) (hθ : 0 < θ)
@@ -466,8 +466,8 @@ theorem VspaceDef_family_analyticAt (G : GaugeGroup N) (hG : G.LieInput) (hGc : 
     AnalyticAt ℂ (fun p : Ep × lieForms (n := nn (hS S) S.mT S.k n) hG => VspaceDef S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g Q hn hmc hRS OD E βo cZ gg K₁₂ Y (qf p.1) αl₀ αl₁ (p.2 : Form1 N (nn (hS S) S.mT S.k n))) (t₀, A₀) := by
   have H := VspaceDef_family_analyticAt_Y G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h h28 rM hrM
   intro ct cG cdl Cdl cdl₂ Cdl₂ c5' B2' ϱs Cj c₀ a Cct cr Cbr cd Cbd hctE hcGE hcdlE hCdlE hcdl₂E hCdl₂E hc5E hB2E hϱsE hCjE hc₀E haE hCctE hcrE hCbrE hcdE hCbdE
-  intro S n mw hmw' hC hSh αl₀ αl₁ hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hR2 hRMr hML hcc hmc SY TY Yf hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ Ep inst1 inst2 inst3 qf Vp hVp cf Ux A'f Kf ψf pf Ff Trf hcU hcK hcψ hcp hcR hcF hcT hrep hmem t₀ ht₀ hAf hKf hψf hpf hFl hUYc hFf hTr A₀ OA hOA hA₀ hcond Adm r hHol hadm hAr Pσ Good fld Disc hT h₁ h₃ hz1 hz2 hz3 hJγ hsmG hSEH hSE0 hSET hM3 hdisj sz Mz hsz hMz hpz haz hYc hYZt hsmT hRWM hZΩ hZc hsa1 hsa2
-  exact @H ct cG cdl Cdl cdl₂ Cdl₂ c5' B2' ϱs Cj c₀ a Cct cr Cbr cd Cbd hctE hcGE hcdlE hCdlE hcdl₂E hCdl₂E hc5E hB2E hϱsE hCjE hc₀E haE hCctE hcrE hCbrE hcdE hCbdE S n mw hmw' hC hSh αl₀ αl₁ hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hR2 hRMr hML hcc hmc hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ Ep inst1 inst2 inst3 qf Vp hVp cf Ux A'f Kf ψf pf Ff Trf hcU hcK hcψ hcp hcR hcF hcT hrep hmem t₀ ht₀ hAf hKf hψf hpf hFl hUYc hFf hTr A₀ OA hOA hA₀ hcond Adm r hHol hadm hAr Pσ Good fld Disc hT (fun i σ hi _ _ _ _ => h₁ i σ hi) (fun _ _ _ i hi _ h12 σ _ => h₃ i σ hi h12) hz1 hz2 hz3 hJγ hsmG hSEH hSE0 hSET hM3 hdisj sz Mz hsz hMz hpz haz hYc hYZt hsmT hRWM hZΩ hZc hsa1 hsa2
+  intro S n mw hmw' hC hSh αl₀ αl₁ hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hR2 hRMr hML hcc hmc SY TY Yf hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ Ep inst1 inst2 inst3 qf Vp hVp cf Ux A'f Kf ψf pf Ff Trf hcU hcK hcψ hcp hcR hcF hcT hrep hmem t₀ ht₀ hAf hKf hψf hpf hFl hUYc hFf hTr A₀ OA hOA hA₀ hcond Adm r hHol hadm hAr Pσ Good fld Disc hT h₁ h₃ hz1 hz2 hz3 hJγ hsmG hSEH hSE0 hSET hM3 hdisj sz Mz hsz hMz hpz haz hYc hYZt hsmT hRWM hZΩ hZc hsa1 hsa2
+  exact @H ct cG cdl Cdl cdl₂ Cdl₂ c5' B2' ϱs Cj c₀ a Cct cr Cbr cd Cbd hctE hcGE hcdlE hCdlE hcdl₂E hCdl₂E hc5E hB2E hϱsE hCjE hc₀E haE hCctE hcrE hCbrE hcdE hCbdE S n mw hmw' hC hSh αl₀ αl₁ hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hR2 hRMr hML hcc hmc hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ Ep inst1 inst2 inst3 qf Vp hVp cf Ux A'f Kf ψf pf Ff Trf hcU hcK hcψ hcp hcR hcF hcT hrep hmem t₀ ht₀ hAf hKf hψf hpf hFl hUYc hFf hTr A₀ OA hOA hA₀ hcond Adm r hHol hadm hAr Pσ Good fld Disc hT (fun i σ hi _ _ _ _ => h₁ i σ hi) (fun _ _ _ i hi _ h12 σ _ => h₃ i σ hi h12) hz1 hz2 hz3 hJγ hsmG hSEH hSE0 hSET hM3 hdisj sz Mz hsz hMz hpz haz hYc hYZt hsmT hRWM hZΩ hZc hsa1 hsa2
 
 end RetainedUnit
 end CoreLean

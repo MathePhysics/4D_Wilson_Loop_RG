@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.ParamFieldT
+public import CoreLean.ParamLocB
 public import CoreLean.ParamLocC
 
 @[expose] public section

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LAPairPush
 public import CoreLean.LAIIF21
 
 @[expose] public section

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.DD1b
 public import CoreLean.DD2
 
 @[expose] public section
@@ -9,7 +10,7 @@ public import CoreLean.DD2
 `lem:direct-division`: for a function `F` of the pairs on `X`, invariant under the gauge transformations with values in
 `G` and holomorphic on a neighbourhood of the pairs `(e^{ia₀tH}U_{n+1}|_X, J(e^{ia₀tH}U_{n+1})|_X)`, `t ∈ [0, 1]`, a
 configuration `U_n = (e^{ia₀H}U_{n+1})^u` with `u` `G`-valued (`thm:background-field`(iii) and `thm:minimiser`(ii) for the
-old sequence at the base `U_{n+1}`, discharged in `DD5`), and real functions `ζ_□` on the sites with `Σ_□ζ_□ = 1`:
+old sequence at the base `U_{n+1}`, discharged in `DD6`), and real functions `ζ_□` on the sites with `Σ_□ζ_□ = 1`:
 `F(U_n, J(U_n)) − F(U_{n+1}, J(U_{n+1})) = Σ_□∫_0^1 ∂/∂t_□F(e^{ia₀𝐀}U_{n+1}, J(e^{ia₀𝐀}U_{n+1}))|_{t_□=0}dt`,
 `𝐀 = (t + t_□ζ_□)H`, `ζ_□` at the first end of each bond, the pairs restricted to `X`; the second entry is
 `J(U_{n+1}) + D^*D𝐀 + 𝐅(U_{n+1}, 𝐀)` by `eq:current-expansion` (`Fcur` is defined by it); and the term of `□` vanishes

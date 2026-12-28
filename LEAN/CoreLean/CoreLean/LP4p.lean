@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.LP4o
+public import CoreLean.P3B24c
+public import CoreLean.LP4j
 
 @[expose] public section
 

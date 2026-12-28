@@ -30,7 +30,7 @@ open Lattices SeqDom SequenceAverages SequenceIndex WalkBridge WalkLocal Partiti
 section Cont
 
 variable {N : ℕ} [NeZero N] {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-  {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+  {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
 
 local notation "E" => (LBond S → Matrix (Fin N) (Fin N) ℂ)
 
@@ -106,22 +106,26 @@ theorem famTransport_stFD :
   have hρd := hρd_of W hB.1 hB.2
   have hL2 : 2 ≤ hS W.T := W.hL5_of hL5
   have hbO := W.hbO_of_region hO
-  have hBIW : W.BIWConv hG hRW γbU RX ccube cE :=
-    W.isq_pair hG γbU hsm hsm' (by omega) (fun q r => qY_sub_qu (ccube := ccube) (cE := cE) (RX := RX) q r)
-      (fun q r => qY_sub_qu (ccube := ccube) (cE := cE) (RX := RX) q r)
-      (QY_corr (hM := W.hM) (hR := W.hR) (hM' := W.hM') (hR' := W.hR') W.hL G ccube cE RX)
-      (h1 _ W.hR) (h1 _ W.hR') hδY hδY' hY hY'
+  have hBIW : W.BIWConv hG hRW γbU RX ccube cE := by
+    have h :=
+      W.isq_pair hG γbU hsm hsm' (by omega) (fun q r => qY_sub_qu (ccube := ccube) (cE := cE) (RX := RX) q r)
+        (fun q r => qY_sub_qu (ccube := ccube) (cE := cE) (RX := RX) q r)
+        (QY_corr (hM := W.hM) (hR := W.hR) (hM' := W.hM') (hR' := W.hR') W.hL G ccube cE RX)
+        (h1 _ W.hR) (h1 _ W.hR') hδY hδY' hY hY'
+    unfold WGrid.BIWConv
+    convert h using 2
   have hUY : ∀ q r, QU q r ⊆ QY (hM := W.hM) (hR := W.hR) (N := N) G ccube cE RX q r := fun q r Φ h =>
     qGam_sub_QY G ccube cE RX cGam q r (qGam'_sub_qGam G hRW0 hRWX q r h)
   have hUY' : ∀ q r, QU' q r ⊆ QY (hM := W.hM') (hR := W.hR') (N := N) G ccube cE RX q r := fun q r Φ h =>
     qGam_sub_QY G ccube cE RX cGam q r (qGam'_sub_qGam G hRW0 hRWX q r h)
   have hSb1 : ∀ (c : LBond W.T) (hc : initialFine W.T c ∈ W.X), _ := fun c hc => hSb c hc
+  have hYB := (W.famTransport_mwYB hG hRW hρd (QY_reset ccube cE RX)).mono_dom hUY
   constructor
   · exact W.famTransport_ufwKc hG hRXW γbF hL2 hΩ hΩ' hSb1 hbO hsz hT hsz' hT' hRX
       (fun q r => (hUY q r).trans fun _ h => qY_sub_qu q r h) (fun q r => (hUY' q r).trans fun _ h => qY_sub_qu q r h)
       (QGam'_corr (hM := W.hM) (hR := W.hR) (hM' := W.hM') (hR' := W.hR') W.hL G ccube cE RX cGam RW W.n cGam'U)
       (h1 _ W.hR) (h1 _ W.hR') hδY hδY' hY hY'
-      ((W.famTransport_mwYB hG hRW hρd (QY_reset ccube cE RX)).mono_dom hUY)
+      (by convert hYB using 2)
   · exact W.famTransport_uKf hG hRW hRXW γbU hL2 hRW0 hRWX hγ hρd hsm hsm' hRX hBIW (W.tKTm_supp hG hRW hRXW γbU)
       (W.uKTT_supp hG hRW hRXW γbU) hbO hSb1
 

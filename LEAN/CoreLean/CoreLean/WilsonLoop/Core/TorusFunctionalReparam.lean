@@ -17,6 +17,8 @@ a level do not depend on `(e, R)`.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.torusBackground_congr_params`: the background field does not depend on the
+  block size and the separation.
 * `CoreLean.WilsonLoop.torusGaussForm_congr_params`, `torusExponent_congr_params`,
   `torusFluctIntegral_congr_params`: the form `Γ = C^* Δ^{(n)} C`, the exponent `Σ_Y 𝐕(Y; A)`
   and the fluctuation integral of a step do not depend on the block size and the separation.
@@ -51,14 +53,24 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : �
   (hr : G.IsLogRadius r) (hG : G.LieInput) (S : Scales) {e e' : ℕ} (he : e ≤ S.mT)
   (he' : e' ≤ S.mT) {R R' : ℕ} [NeZero R] [NeZero R'] (a₀v a₁v : ℝ) (n : ℕ) (hn : n + 1 ≤ S.k)
 
+omit [NeZero N] [NeZero R] [NeZero R'] in
+/-- **The background field `U_p(W)` of the torus does not depend on the block size and the
+separation of the torus sequence**: the minimal configurations read only the domains. -/
+theorem torusBackground_congr_params (p : ℕ) (hp : p ≤ S.k) (W : GField G (S.cellNum p)) :
+    torusBackground hr hG S e he R a₀v a₁v p hp W =
+      torusBackground hr hG S e' he' R' a₀v a₁v p hp W := by
+  unfold torusBackground stepBackgroundField
+  split_ifs <;> rfl
+
 /-- **The form `Γ = C^* Δ^{(n)}(U_{n+1}) C` of a step on the torus does not depend on the block
 size and the separation of the torus sequence.** -/
 theorem torusGaussForm_congr_params (W : GField G (S.cellNum (n + 1))) :
     torusGaussForm hr hG S e he R a₀v a₁v n hn W =
-      torusGaussForm hr hG S e' he' R' a₀v a₁v n hn W :=
-  (congrArg (fun d ↦ unitRealForm hG d (torusStepSets S e he R n hn).starBonds)
-    (torusUnitData_eq_reparam hG S he he' (R' := R') r n hn _)).trans
-    (unitRealForm_reparam hG _ _ _)
+      torusGaussForm hr hG S e' he' R' a₀v a₁v n hn W := by
+  unfold torusGaussForm
+  rw [torusBackground_congr_params hr hG S he he' (R := R) (R' := R')]
+  rw [torusUnitData_eq_reparam hG S he he' (R' := R') r n hn]
+  exact unitRealForm_reparam hG _ _ _
 
 /-- **The exponent `Σ_Y 𝐕(Y; A)` of the fluctuation integral of a step on the torus does not
 depend on the block size and the separation of the torus sequence**, for a given old action. -/
@@ -91,7 +103,9 @@ theorem torusStepFunctional_congr_params (g : ℝ) (χ : ℝ → ℝ) (E : GFiel
       torusStepFunctional hr hG S e' he' R' a₀v a₁v n hn g χ E := by
   funext W
   exact congrArg₂ (fun z I ↦ Real.log z + Real.log I)
-    (gaussianNormalisation_congr_params hG S he he' (R' := R') r n hn _)
+    ((congrArg (gaussianNormalisation hG S e he R r n hn ∘ GField.toConfig)
+        (torusBackground_congr_params hr hG S he he' a₀v a₁v (n + 1) hn W)).trans
+      (gaussianNormalisation_congr_params hG S he he' (R' := R') r n hn _))
     (torusFluctIntegral_congr_params hr hG S he he' a₀v a₁v n hn g χ E W)
 
 variable (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)

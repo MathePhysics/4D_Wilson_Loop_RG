@@ -1,12 +1,10 @@
 module
 
-public import CoreLean.LAPermPair1
-public import CoreLean.LAPermGood1
+public import CoreLean.GridDG3
 public import CoreLean.LASpaceLayer
 public import CoreLean.LAPairDef
-public import CoreLean.LAChartDefs
-public import CoreLean.LP4i
-public import CoreLean.LP3d
+public import CoreLean.LAPermPair1
+public import CoreLean.LAPermGood1
 
 @[expose] public section
 

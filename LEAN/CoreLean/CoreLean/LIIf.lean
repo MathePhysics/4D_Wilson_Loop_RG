@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.LIIe
+public import CoreLean.RetainedBondProjection
 
 @[expose] public section
 

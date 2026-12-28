@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LAPairDefEq
 public import CoreLean.LAConstsT
 
 @[expose] public section
@@ -56,7 +57,7 @@ theorem VspaceDef_eq2 (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
     Cbd = LAc.Cbd G hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ h h28 rM hrM →
     ∀ (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) (hSh : hS S = h) {αl₀ αl₁ : ℝ}
  {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
- (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+ {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
  {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
  (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
  (ω0 : I0 → RWalk hD RW)
@@ -116,7 +117,7 @@ theorem VspaceDef_eq2 (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
  (U₀ : Config N (SequenceAverages.N0 S)) (F : Form1 N (SequenceAverages.N0 S))
  -- the old terms are regular terms, and the field bounds at the critical quadruple
  {α₀ α₁ E₀ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a)
- (T : ∀ j : ℕ, RetainedSmallField.RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T j).E)
+ (T : ∀ j : ℕ, RetainedSmallField.OldFamily (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T j).E)
  (η : ℝ) (hη : 0 < η) (hC1 : Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * (2 * Cdl * (αl₀ + αl₁))) ≤ 1)
  (hC2 : 1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁)
  (hββ : β = Q.βd) (hC₁₉ : 0 ≤ C₁₉) (hLT : 2 ≤ (TT).L) (h27T : 27 ≤ (TT).R) (hθ : 0 < θ)
@@ -180,7 +181,7 @@ theorem VspaceDef_eq2 (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
     LAc.choose1' (chart_Ad_bound G hG hGc hconn R₀ P₀ hP₀)
       hctE
   have hK := VspaceDef_eq G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h h28 rM hrM cG cdl Cdl cdl₂ Cdl₂ c5' B2' ϱs Cj c₀ a Cct cr Cbr cd Cbd hcGE hcdlE hCdlE hcdl₂E hCdl₂E hc5E hB2E hϱsE hCjE hc₀E haE hCctE hcrE hCbrE hcdE hCbdE
-  intro S n mw hmw' hC hSh αl₀ αl₁ hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y UY Tr A AT hAT K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ F α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hηB hR2 hRMr hML hcc hs1A hs2A hd1A hd2A hmc SY TY Yf hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ q c hz1 hz2 hz3 hJγ hUYd hTrd hU₀d hFd hAl hsmG 𝔔 hSEH hSE0 hSET hM3 hqG hadm hdisj sz Mz hsz hMz hpz haz hYc hYZt hallA hsmT
+  intro S n mw hmw' hC hSh αl₀ αl₁ hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y UY Tr A AT hAT K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ F α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hηB hR2 hRMr hML hcc hs1A hs2A hd1A hd2A hmc SY TY Yf hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ q c hz1 hz2 hz3 hJγ hUYd hTrd hU₀d hFd hAl hsmG 𝔔 hSEH hSE0 hSET hM3 hqG hadm hdisj sz Mz hsz hMz hpz haz hYc hYZt hallA hsmT
   have hYcube : RetainedSmallField.IsCubeUnion S (RetainedSmallField.gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y) := by
     rw [GridMaps.gridSide_eq_piSide]
     exact ⟨((Y : Set (Tor (ellT (TT).L (TT).mT))) : Set (Tor (ellT S.L S.mT))),
@@ -213,7 +214,7 @@ theorem VspaceDef_eq2 (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
     linarith only [hX, hd2A]
   have hηT := (small_mono_three hP hbd hb2 hCul (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 20) hC₁₉) hc1)
     (Real.exp_pos (112 * κ₁)).le) h0 hNc).trans hηB
-  exact @hK S n mw hmw' hC hSh αl₀ αl₁ hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y UY Tr A AT hAT K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ F α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hηT hR2 hRMr hML hcc hs1 hs2 hd1 hd2 hmc hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ q c hz1 hz2 hz3 hJγ hUYd hTrd hU₀d hFd hAl hsmG 𝔔 hSEH hSE0 hSET hM3 hqG hadm hdisj sz Mz hsz hMz hpz haz hYc hYZt (fun c' => ⟨hallA c', (mul_le_mul_of_nonneg_left (hN3 c') hbd).trans hd1A, (small_mono_three hP hbd hb2 hCul he (norm_nonneg _) (hN3 c')).trans hd2'⟩)
+  exact @hK S n mw hmw' hC hSh αl₀ αl₁ hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y UY Tr A AT hAT K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ F α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hηT hR2 hRMr hML hcc hs1 hs2 hd1 hd2 hmc hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ q c hz1 hz2 hz3 hJγ hUYd hTrd hU₀d hFd hAl hsmG 𝔔 hSEH hSE0 hSET hM3 hqG hadm hdisj sz Mz hsz hMz hpz haz hYc hYZt (fun c' => ⟨hallA c', (mul_le_mul_of_nonneg_left (hN3 c') hbd).trans hd1A, (small_mono_three hP hbd hb2 hCul he (norm_nonneg _) (hN3 c')).trans hd2'⟩)
 
 end RetainedUnit
 end CoreLean

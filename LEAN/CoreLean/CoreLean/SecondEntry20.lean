@@ -29,8 +29,7 @@ variable {S : SeqDom} {n : ℕ} {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : 
 
 variable {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
   {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-  {hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-    (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))} {RW RX : ℕ}
+  {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} {hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD} [Fact (S.IsWide ΩD)] {RW RX : ℕ}
   {𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) (N := N)}
   {Ok : Quad (walkSeq S n mw hmw hC) N → Prop}
   {P : USEIn (N := N) mw hmw hC hD RW RX}

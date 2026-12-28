@@ -1,7 +1,9 @@
 module
 
-public import CoreLean.SFDirichletOps
-public import CoreLean.GridLocalOp
+public import CoreLean.GridWalkScalar
+public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+public import Mathlib.MeasureTheory.Measure.Complex
+public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
 
 @[expose] public section
 

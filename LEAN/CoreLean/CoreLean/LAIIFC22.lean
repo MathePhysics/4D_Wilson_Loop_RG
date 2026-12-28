@@ -1,19 +1,16 @@
 module
 
-public import CoreLean.LAIIFC16
-public import CoreLean.AverageHoloLogRel
-public import CoreLean.LAFieldQBounds
 public import CoreLean.RemRowsSupport
-public import CoreLean.RemRowsDecay
-public import CoreLean.RemRowsData
-public import CoreLean.NearDataGeom
+public import CoreLean.LACritQuad
+public import CoreLean.LAHatCube
+public import CoreLean.LAConsGoodBg
+public import CoreLean.LAFieldQBounds
 public import CoreLean.LAPairKf3
 public import CoreLean.LAFourthGeom
 public import CoreLean.LACritQuadFamily
-public import CoreLean.LAA2ConsTerm
+public import CoreLean.LAA2Lift
 public import CoreLean.LAIIFC1
 public import CoreLean.LAIIFC19
-public import CoreLean.LAIIFC18
 
 @[expose] public section
 
@@ -83,7 +80,7 @@ theorem h3_family (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     ∃ c₀ a Cct cq Cb : ℝ, 0 < c₀ ∧ 0 < a ∧ 0 < Cct ∧ 0 < cq ∧ 0 ≤ Cb ∧
     ∀ (S : SeqDom) (hSh : hS S = h) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
     {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -139,7 +136,7 @@ theorem h3_family (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
         (AverageHolo.moveC U₀ (aC S • Ff t)) (Ff t))
     -- the regular terms and the smallness of `lem:cube-terms`, with room `3η`
     {α₀ α₁ E₀ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a)
-    (T' : ∀ j : ℕ, RetainedSmallField.RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T' j).E)
+    (T' : ∀ j : ℕ, RetainedSmallField.OldFamily (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T' j).E)
     (η : ℝ) (hη : 0 < η) (hC1 : Cct * (3 * η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ 1)
     (hC2 : 1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁) (hββ : β = Q.βd)
     -- the inputs of `fieldQ_fieldBounds`
@@ -205,7 +202,7 @@ theorem h3_family (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
   obtain ⟨c₀, a, Cct, hc₀, ha, hCct, hNear⟩ := RetainedSmallField.critK_family_near G hG hGc hconn hN R₀ hL11 P₀ hP₀
   obtain ⟨cq, Cb, hcq, hCb, HR⟩ := WalkFamilies.rows_quad_data G hGc hN h h28 rM hrM
   refine ⟨c₀, a, Cct, cq, Cb, hc₀, ha, hCct, hcq, hCb, ?_⟩
-  intro S hSh n mw hmw' hC hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev hR2 hRMr hML hR8 hcO
+  intro S hSh n mw hmw' hC hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev hR2 hRMr hML hR8 hcO
     hbO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hPF h𝔔 Y K₁₂ Q hSL hSame hϱ hMQ hβd hβd0 h10 hM6 hRS hΩ2 hLS OD E βo cZ
     α₀' α₁' hα₀' hα₁' hsm C₁₇ hC₁₇ h16 gg cc hgw hdec hgh U₀ Ep _ _ _ Ff Vp hVp t₀ ht₀ hFf Trf hFl₀ hUYc₀ hCD
     α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T' hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hNT hN4 hNm hjY hRMS hRMT

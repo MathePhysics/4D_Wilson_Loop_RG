@@ -44,10 +44,11 @@ theorem N2_map_L (S S' : SeqDom) {n : ℕ} (hk : S'.k = S.k) (hL : S'.L = S.L)
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
     {hM' : 12 ≤ (walkSeq S' n mw hmw' hC').L ^ (walkSeq S' n mw hmw' hC').mM}
     {hR' : 12 * (walkSeq S' n mw hmw' hC').L ≤ (walkSeq S' n mw hmw' hC').R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR Set.univ)
-    (hD' : GridDirichlet (walkSeq S' n mw hmw' hC') hM' hR' Set.univ)
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
+    {ΩD' : Set (Tor (ellT (walkSeq S' n mw hmw' hC').L (walkSeq S' n mw hmw' hC').mT))} (hD' : GridDirichlet (walkSeq S' n mw hmw' hC') hM' hR' ΩD')
     {X : Set (Site (SequenceAverages.N0 (walkSeq S n mw hmw hC)))}
     (τ : GridMap (walkSeq S n mw hmw hC) (walkSeq S' n mw hmw' hC') n X) (hcorr : τ.LayersCorr)
+    (hDcorr : ∀ x ∈ X, (walkSeq S' n mw hmw' hC').ef (τ.map x) ∈ ΩD' ↔ (walkSeq S n mw hmw hC).ef x ∈ ΩD)
     {x : Site (SequenceAverages.N0 (walkSeq S n mw hmw hC))} (hx : x ∈ X)
     (hbox : ∀ z, (∀ ν, |(z ν - x ν).valMinAbs| ≤ 2 * ((S.L ^ (mw + n) : ℕ) : ℤ)) → z ∈ X)
     (hsm : 8 * S.L ^ (mw + n) < SequenceAverages.N0 (walkSeq S n mw hmw hC))
@@ -141,7 +142,7 @@ theorem N2_map_L (S S' : SeqDom) {n : ℕ} (hk : S'.k = S.k) (hL : S'.L = S.L)
       rwa [hcq] at h1
     have href := hsubq (refSite_mem_enl q 0)
     have hci : ciSite q ∈ X := by rw [hcq]; exact hy
-    have hInD := (τ.inD_cubeMap_iff hk hLT hmT hD hD' hcorr q (by omega) hsubq (h2P _ hlev).1 (h2P _ hlev).2).1
+    have hInD := (τ.inD_cubeMap_iff hk hLT hmT hD hD' hcorr hDcorr q (by omega) hsubq (h2P _ hlev).1 (h2P _ hlev).2).1
       (by rw [hqq]; exact hq'')
     have hφ : (WalkBridge.toScales (walkSeq S n mw hmw hC) hM hR).φ q (WalkBridge.lift (walkSeq S n mw hmw hC) x) ≠ 0 := by
       rw [← τ.phi_map hk hLT hmT q (by omega) href hci hx, hqq]
@@ -153,7 +154,7 @@ theorem N2_map_L (S S' : SeqDom) {n : ℕ} (hk : S'.k = S.k) (hL : S'.L = S.L)
     intro q _ h
     obtain ⟨hq, hφ⟩ := ite_sq_ne_zero h
     obtain ⟨hl, hs⟩ := near q hq hφ
-    have hq' := (τ.inD_cubeMap_iff hk hLT hmT hD hD' hcorr q (by omega) hs (h2P _ hl).1 (h2P _ hl).2).2 hq
+    have hq' := (τ.inD_cubeMap_iff hk hLT hmT hD hD' hcorr hDcorr q (by omega) hs (h2P _ hl).1 (h2P _ hl).2).2 hq
     simp only [hq, hq', ite_true]
     rw [τ.phi_map hk hLT hmT q (by omega) (hs (refSite_mem_enl q 0))
       (hs (ciSite_mem_enl q 0)) hx]
@@ -167,10 +168,11 @@ theorem hpu_map_L (S S' : SeqDom) {n : ℕ} (hk : S'.k = S.k) (hL : S'.L = S.L)
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
     {hM' : 12 ≤ (walkSeq S' n mw hmw' hC').L ^ (walkSeq S' n mw hmw' hC').mM}
     {hR' : 12 * (walkSeq S' n mw hmw' hC').L ≤ (walkSeq S' n mw hmw' hC').R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR Set.univ)
-    (hD' : GridDirichlet (walkSeq S' n mw hmw' hC') hM' hR' Set.univ)
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
+    {ΩD' : Set (Tor (ellT (walkSeq S' n mw hmw' hC').L (walkSeq S' n mw hmw' hC').mT))} (hD' : GridDirichlet (walkSeq S' n mw hmw' hC') hM' hR' ΩD')
     {X : Set (Site (SequenceAverages.N0 (walkSeq S n mw hmw hC)))}
     (τ : GridMap (walkSeq S n mw hmw hC) (walkSeq S' n mw hmw' hC') n X) (hcorr : τ.LayersCorr)
+    (hDcorr : ∀ x ∈ X, (walkSeq S' n mw hmw' hC').ef (τ.map x) ∈ ΩD' ↔ (walkSeq S n mw hmw hC).ef x ∈ ΩD)
     {x : Site (SequenceAverages.N0 (walkSeq S n mw hmw hC))} (hx : x ∈ X)
     (hbox : ∀ z, (∀ ν, |(z ν - x ν).valMinAbs| ≤ 2 * ((S.L ^ (mw + n) : ℕ) : ℤ)) → z ∈ X)
     (hsm : 8 * S.L ^ (mw + n) < SequenceAverages.N0 (walkSeq S n mw hmw hC))
@@ -182,7 +184,7 @@ theorem hpu_map_L (S S' : SeqDom) {n : ℕ} (hk : S'.k = S.k) (hL : S'.L = S.L)
         (WalkBridge.lift _ (τ.map x)) =
       (toDomainsDirichlet _ hM hR hD).hpu q (WalkBridge.lift _ x) := by
   have hLT : (walkSeq S' n mw hmw' hC').L = (walkSeq S n mw hmw hC).L := hL
-  have hN := N2_map_L S S' hk hL mw hmw hmw' hC hC' hD hD' τ hcorr hx hbox hsm hsm'
+  have hN := N2_map_L S S' hk hL mw hmw hmw' hC hC' hD hD' τ hcorr hDcorr hx hbox hsm hsm'
   have hφ := τ.phi_map (hM' := hM') (hR' := hR') hk hL rfl q hq href hci hx
   unfold PartitionUnity.Domains.hpu
   rw [hN, hφ]
@@ -211,10 +213,10 @@ theorem hpu_map_L (S S' : SeqDom) {n : ℕ} (hk : S'.k = S.k) (hL : S'.L = S.L)
       constructor
       · intro h
         have hqn : (q.1 : ℕ) ≤ n := index_le_of_InD S' mw hmw' hC' hD' _ h
-        exact (τ.inD_cubeMap_iff hk hLT rfl hD hD' hcorr q hq (hsub_of hqn) (h2P hqn).1 (h2P hqn).2).1 h
+        exact (τ.inD_cubeMap_iff hk hLT rfl hD hD' hcorr hDcorr q hq (hsub_of hqn) (h2P hqn).1 (h2P hqn).2).1 h
       · intro h
         have hqn : (q.1 : ℕ) ≤ n := index_le_of_InD S mw hmw hC hD q h
-        exact (τ.inD_cubeMap_iff hk hLT rfl hD hD' hcorr q hq (hsub_of hqn) (h2P hqn).1 (h2P hqn).2).2 h
+        exact (τ.inD_cubeMap_iff hk hLT rfl hD hD' hcorr hDcorr q hq (hsub_of hqn) (h2P hqn).1 (h2P hqn).2).2 h
     by_cases hI : (toDomainsDirichlet _ hM hR hD).InD q
     · simp only [hI, hiff.2 hI, ite_true]
     · have hI' : ¬ (toDomainsDirichlet _ hM' hR' hD').InD (τ.cubeMap (hM' := hM') (hR' := hR') hk q) :=

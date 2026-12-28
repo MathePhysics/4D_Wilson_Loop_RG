@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WalkLemmaStatements
 public import CoreLean.MW2d
 
 @[expose] public section

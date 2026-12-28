@@ -1,9 +1,11 @@
 module
 
-public import CoreLean.HessianOperator
-public import CoreLean.HessianExpansion
+public import CoreLean.GridPerm
 public import CoreLean.WilsonLoop.Proof.LatticeInvariance
-public import CoreLean.GridQStar
+public import CoreLean.GridCellBase
+public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+public import Mathlib.MeasureTheory.Measure.Complex
+public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
 
 @[expose] public section
 

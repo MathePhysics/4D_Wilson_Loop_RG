@@ -6,7 +6,7 @@ public import CoreLean.GWW3
 
 /-! # `lem:g-walks`: the five terms of `D(P - P_□)𝒢_□` in the operators of the families
 
-BALABAN_CORE.tex, proof of `lem:g-walks`, "the identity" (l. 9962–9966), at `Ω_D = 𝕋` and at a configuration whose
+BALABAN_CORE.tex, proof of `lem:g-walks`, "the identity" (l. 9962–9966), on a wide Dirichlet domain `Ω_D` and at a configuration whose
 links and transports (of the sequence and of the local sequence of `□`) lie in `G^c`, with `Δ'_𝖺(𝐔)`, the local operator
 of `□`, and the block kernels of the sequence and of the local sequence invertible. With `G' = πG_a`,
 `G'_□ = πG_{a,□}` (`Gp_S_eq`, `Gp_T_eq`), `Z = a₀^{-2}Z_□`, `χ` the indicator of `□`, `χ_□` that of `□̃¹`, `E` the
@@ -78,12 +78,12 @@ end Ring
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ (Fine → Mat)
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 local notation "π0" => (piF0 hG Set.univ : Op)
 
 /-- **`ρ₂`**: `χ_□(X - Y)χ_□ = -χ_□EQ'π(G_aG_aZG_{a,□} + G_aZG_{a,□}G_{a,□})Q'^*Eχ_□`. -/
@@ -92,13 +92,13 @@ theorem gw_XY (U : Config N (SequenceAverages.N0 S)) {q : Cube S hM hR} (hq : (t
     (hWS : ∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y, Wf S U y x ∈ G.complexified)
     (hWT : let T := cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM
       ∀ y ∈ detB T.toDomSeq, ∀ x ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y, Wf T U y x ∈ G.complexified)
-    (hΔ : IsUnit (DeltaC S U))
-    (hKT : IsUnit (CompressedInverse.ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    (hΔ : IsUnit (CompressedInverse.ckern (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq U (Wf S U))))
+    (hKT : IsUnit (CompressedInverse.ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U)))) :
     let hq' := inD_of_inDdir S hM hR hD hq
-    let Ga := Gaop U
-    let Gq := Gqaop hM hR hme heM hq' U
+    let Ga := Gaop ΩD U
+    let Gq := Gqaop hM hR hme heM hD hq U
     let Z := Zop hM hR hme heM hq' U
     let E := blockSiteCorner hG S DD
     let χ₁ : Op := chiq hM hR q
@@ -110,7 +110,7 @@ theorem gw_XY (U : Config N (SequenceAverages.N0 S)) {q : Cube S hM hR} (hq : (t
   have hY : blockDirichletMixed hM hR hme heM hD hG U q = E * Qd S U * (π0 * Gq) * (π0 * Gq) * Qsd S U * E :=
     blockMixed_eq hG hM hR hme heM hD hq U hUc hWT hKT
   have hPG : π0 * Ga = Ga * π0 := (Gp_S_eq hG U hUc hWS hΔ).2
-  have hPGq : π0 * Gq = Gq * π0 := (Gp_T_eq hG hM hR hme heM hq' U hUc hWT hKT).2
+  have hPGq : π0 * Gq = Gq * π0 := (Gp_T_eq hG hM hR hme heM hD hq U hUc hWT hKT).2
   have hPP : π0 * π0 = π0 := LinearMap.ext fun v => piF0_idem hG Set.univ v
   have hdd : (Ga * Ga - Gq * Gq) * (Qsd S U * E * χ₁) =
       -(Ga * Ga * Z * Gq + Ga * Z * Gq * Gq) * (Qsd S U * E * χ₁) :=
@@ -121,13 +121,13 @@ theorem gw_XY (U : Config N (SequenceAverages.N0 S)) {q : Cube S hM hR} (hq : (t
 
 /-- **`T₁`** (core l. 9966): `(G' - G'_□)Q'^*χCχQ'G' = -πG_aZG_{a,□}Q'^*χCχQ'G'`. -/
 theorem gw_T1 (U : Config N (SequenceAverages.N0 S)) {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q)
-    (hΔ : IsUnit (DeltaC S U))
-    (hKT : IsUnit (CompressedInverse.ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    (hΔ : IsUnit (CompressedInverse.ckern (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq U (Wf S U))))
+    (hKT : IsUnit (CompressedInverse.ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U)))) :
     let hq' := inD_of_inDdir S hM hR hD hq
-    let Ga := Gaop U
-    let Gq := Gqaop hM hR hme heM hq' U
+    let Ga := Gaop ΩD U
+    let Gq := Gqaop hM hR hme heM hD hq U
     let Z := Zop hM hR hme heM hq' U
     let χ : Op := hmulL (inC hM hR (q := q))
     let Cb := blockSiteInverse hG S DD U
@@ -144,8 +144,8 @@ theorem gw_T2 (U : Config N (SequenceAverages.N0 S)) {q : Cube S hM hR} (hq : (t
     (hWS : ∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y, Wf S U y x ∈ G.complexified)
     (hWT : let T := cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM
       ∀ y ∈ detB T.toDomSeq, ∀ x ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y, Wf T U y x ∈ G.complexified)
-    (hΔ : IsUnit (DeltaC S U))
-    (hKT : IsUnit (CompressedInverse.ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    (hΔ : IsUnit (CompressedInverse.ckern (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq U (Wf S U))))
+    (hKT : IsUnit (CompressedInverse.ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U))))
     (hKb : IsUnit (ckern (piB S hG DD) (Mop (Gp S hG (fun _ => True) (fun W => LogM (W : Mat)) U 1 DD)
@@ -158,8 +158,8 @@ theorem gw_T2 (U : Config N (SequenceAverages.N0 S)) {q : Cube S hM hR} (hq : (t
     let hq' := inD_of_inDdir S hM hR hD hq
     let T := cubeT hM hR hq' hme heM
     let Dl := scalarCubeDir (S := S) hM hR hme heM hD q
-    let Ga := Gaop U
-    let Gq := Gqaop hM hR hme heM hq' U
+    let Ga := Gaop ΩD U
+    let Gq := Gqaop hM hR hme heM hD hq U
     let Z := Zop hM hR hme heM hq' U
     let χ : Op := hmulL (inC hM hR (q := q))
     let χ₁ : Op := chiq hM hR q
@@ -190,14 +190,7 @@ theorem gw_T2 (U : Config N (SequenceAverages.N0 S)) {q : Cube S hM hR} (hq : (t
   have hY : χ₁ * blockDirichletMixed hM hR hme heM hD hG U q * χ₁ = χ₁ * Xl * χ₁ := by
     rw [← hXl]
     exact block_mixed_chi hM hR hme heM hD hG U q hq
-  have hPP : π0 * π0 = π0 := LinearMap.ext fun v => piF0_idem hG Set.univ v
-  have h1 : E * Qd S U = π0 * Qd S U := corner_Qd hG S U
-  have h2 : Qd S U * π0 = π0 * Qd S U := Qd_pi_comm hG S U hWS
-  have hW : E * W = W := by
-    calc E * W = (E * Qd S U) * (π0 * Ga) := by simp only [W]; noncomm_ring
-      _ = π0 * (Qd S U * π0) * Ga := by rw [h1]; noncomm_ring
-      _ = (π0 * π0) * Qd S U * Ga := by rw [h2]; noncomm_ring
-      _ = W := by rw [hPP, ← h2]; simp only [W]; noncomm_ring
+  have hW : E * W = W := corner_Qd_pi hG Fact.out U hWS (piD_Gaop U)
   have hR2 : χ₁ * (X - blockDirichletMixed hM hR hme heM hD hG U q) * χ₁ = -R2 := by
     have k := gw_XY hG hM hR hme heM hD U hq hUc hWS hWT hΔ hKT
     convert k using 2
@@ -207,14 +200,14 @@ theorem gw_T2 (U : Config N (SequenceAverages.N0 S)) {q : Cube S hM hR} (hq : (t
 
 /-- **`T₃`** (core l. 9966): `K(G' - G'_□)𝒢_□J = -KπG_aZG_{a,□}𝒢_□J` for every operator `K`. -/
 theorem gw_T3 (U : Config N (SequenceAverages.N0 S)) {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q)
-    (hΔ : IsUnit (DeltaC S U))
-    (hKT : IsUnit (CompressedInverse.ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    (hΔ : IsUnit (CompressedInverse.ckern (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq U (Wf S U))))
+    (hKT : IsUnit (CompressedInverse.ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U)))) (K : Op)
     (J : Form1 N (SequenceAverages.N0 S)) :
     let hq' := inD_of_inDdir S hM hR hD hq
-    let Ga := Gaop U
-    let Gq := Gqaop hM hR hme heM hq' U
+    let Ga := Gaop ΩD U
+    let Gq := Gqaop hM hR hme heM hD hq U
     let Z := Zop hM hR hme heM hq' U
     let u := gwG hG hM hR hme heM hD U q J
     (K * (π0 * Ga - π0 * Gq)) u = -((K * (π0 * Ga * Z * Gq)) u) := by

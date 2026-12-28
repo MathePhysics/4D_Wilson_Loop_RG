@@ -124,7 +124,7 @@ lemma τn_central (hsN : 2 * ((((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((hS G.T 
 
 /-- The first end of the central bond of `(μ, y)` is `up y + h e_μ`. -/
 lemma cb_snd {S : SeqDom} {n : ℕ} (c : Fin 4 × CoarseL (hS S) S.mT S.k n) :
-    (cb (hS S) S.mT S.k n c).2 = ofs (MultiscaleAverages.up (hS S) S.mT S.k n c.2) (Pi.single c.1 ((hS S : ℕ) : ℤ)) :=
+    (RetainedUnit.cb (hS S) S.mT S.k n c).2 = ofs (MultiscaleAverages.up (hS S) S.mT S.k n c.2) (Pi.single c.1 ((hS S : ℕ) : ℤ)) :=
   rfl
 
 /-- The union of a bond of `T^{(n)}`. -/

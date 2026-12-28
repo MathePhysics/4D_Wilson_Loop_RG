@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.GridLocalOp
 public import CoreLean.GridRDtrans
 public import CoreLean.GridLocalLayer
 
@@ -187,12 +188,12 @@ lemma vectorCubeOp_eq [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Con
     vectorCubeOp G.hM G.hR G.hme G.heM G.hD hG U q =
         SFBounds.DeltaAD (G.DL q (G.hjT hq)).toSeqDom hG (fun _ => True)
           (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1
-          (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0))
+          (G.cb q ((G.DL q (G.hjT hq)).ρ 0))
           (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos (G.DL q (G.hjT hq)).toSeqDom).ne') ∧
       vectorCubeOp G.hM' G.hR' G.hme G.heM' G.hD' hG U' (G.cm q) =
         SFBounds.DeltaAD (G.DL' q (G.hjT' hq)).toSeqDom hG (fun _ => True)
           (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U' 1
-          (ballC (T := G.T') (hM := G.hM') (hR := G.hR') (G.cm q) ((G.DL q (G.hjT hq)).ρ 0))
+          (G.cb' (G.cm q) ((G.DL q (G.hjT hq)).ρ 0))
           (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos (G.DL' q (G.hjT' hq)).toSeqDom).ne') := by
   obtain ⟨h1, -, h3, -⟩ := G.dir_op_eq hq
   constructor
@@ -224,26 +225,26 @@ theorem deltaAD_pt [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config
     {U' : Config N (SequenceAverages.N0 G.T')} {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q)
     (hρd : (G.Rd q.1 : ℤ) + 2 * ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) ≤ G.ρB q.1)
     {x : Site (SequenceAverages.N0 G.T)}
-    (hx : x ∈ ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0))
+    (hx : x ∈ G.cb q ((G.DL q (G.hjT hq)).ρ 0))
     (v : Form1 N (SequenceAverages.N0 G.T)) (μ : Fin 4)
-    (hxe : x + unit (SequenceAverages.N0 G.T) μ ∈ ballC (T := G.T) (hM := G.hM) (hR := G.hR) q
+    (hxe : x + unit (SequenceAverages.N0 G.T) μ ∈ G.cb q
       ((G.DL q (G.hjT hq)).ρ 0)) :
     SFBounds.DeltaAD (G.DL' q (G.hjT' hq)).toSeqDom hG (fun _ => True)
         (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U' 1
-        (ballC (T := G.T') (hM := G.hM') (hR := G.hR') (G.cm q) ((G.DL q (G.hjT hq)).ρ 0))
+        (G.cb' (G.cm q) ((G.DL q (G.hjT hq)).ρ 0))
         (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos (G.DL' q (G.hjT' hq)).toSeqDom).ne')
-        (G.τ.transportF1L (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0))
-          (SequenceOperators.piF1 hG (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0)) v))
+        (G.τ.transportF1L (G.cb q ((G.DL q (G.hjT hq)).ρ 0))
+          (SequenceOperators.piF1 hG (G.cb q ((G.DL q (G.hjT hq)).ρ 0)) v))
         (G.τ.σ μ) (G.τ.map x) =
       SFBounds.DeltaAD (G.DL q (G.hjT hq)).toSeqDom hG (fun _ => True)
         (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1
-        (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0))
+        (G.cb q ((G.DL q (G.hjT hq)).ρ 0))
         (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos (G.DL q (G.hjT hq)).toSeqDom).ne')
-        (SequenceOperators.piF1 hG (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0)) v)
+        (SequenceOperators.piF1 hG (G.cb q ((G.DL q (G.hjT hq)).ρ 0)) v)
         μ x := by
-  obtain ⟨hΩX, hΩmap, hΩ'⟩ := G.ball_map hq (G.hjT hq)
-  set Ω := ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0) with hΩdef
-  set Ω' := ballC (T := G.T') (hM := G.hM') (hR := G.hR') (G.cm q) ((G.DL q (G.hjT hq)).ρ 0) with hΩ'def
+  obtain ⟨hΩX, hΩmap, hΩ'⟩ := G.cb_map hq (G.hjT hq)
+  set Ω := G.cb q ((G.DL q (G.hjT hq)).ρ 0) with hΩdef
+  set Ω' := G.cb' (G.cm q) ((G.DL q (G.hjT hq)).ρ 0) with hΩ'def
   set A := SequenceOperators.piF1 hG Ω v with hAdef
   have hNB := G.hNB _ hq.2.2.1
   have hNB' := G.hNB' _ hq.2.2.1
@@ -258,7 +259,7 @@ theorem deltaAD_pt [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config
     rw [hAdef, piF1_apply, ite_eq_right_of_eq_false _ _
       (eq_false fun (h : z ∈ Ω ∧ z + unit (SequenceAverages.N0 G.T) ρ ∈ Ω) => hzΩ h.1)]
   have hAn : ∀ ρ z, A ρ z ≠ 0 → G.NearC q (G.Rd q.1 : ℤ) z := fun ρ z hz =>
-    (G.ball_facts hq (hAΩ ρ z hz)).2.2.2.1
+    (G.ball_facts hq (G.cb_ball (hAΩ ρ z hz))).2.2.2.1
   have hJ : G.τ.transportF1L Ω A = G.τ.transportF1 G.X A := by
     funext ρ
     exact G.τ.transportL_eq_X (A _) fun z hz => by
@@ -266,7 +267,7 @@ theorem deltaAD_pt [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config
       exact hz (hAΩ _ z h0)
   have hxX := hΩX hx
   have hxeX := hΩX hxe
-  obtain ⟨-, -, -, hxc, hboxx⟩ := G.ball_facts hq hx
+  obtain ⟨-, -, -, hxc, hboxx⟩ := G.ball_facts hq (G.cb_ball hx)
   have hU : U' (G.τ.σ μ) (G.τ.map x) = U μ x := by
     have := (hboxx 0 (fun i => by simp)).2.1 μ
     rwa [ofs_zero] at this
@@ -296,7 +297,7 @@ theorem deltaAD_pt [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config
       ((congrFun (GridMap.transportF1_apply G.τ G.X _ μ) (G.τ.map x)).trans (G.τ.transportL_map_mem _ hxX hxX))
   -- `D^*` at the sites of the ball
   have hDs : ∀ z ∈ Ω, Ds1 a U' (G.τ.transportF1 G.X A) (G.τ.map z) = Ds1 a U A z := fun z hz => by
-    obtain ⟨hzX, -, -, hzc, -⟩ := G.ball_facts hq hz
+    obtain ⟨hzX, -, -, hzc, -⟩ := G.ball_facts hq (G.cb_ball hz)
     have hbz := G.box_gen hq hzc (r := ((2 : ℕ) : ℤ)) (by omega)
     refine Ds1_agreeP a (G.τ.agreeP_of_box hzX hbz (by omega) (by omega)) fun w hw ρ => ?_
     have hw2 : ∀ i, |w i| ≤ ((2 : ℕ) : ℤ) := fun i => (hw i).trans (by norm_num)
@@ -379,16 +380,16 @@ theorem vectorCubeGreen_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInp
     {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')} {q : Cube G.T G.hM G.hR}
     (hq : G.CubeOK U U' q) (hρd : (G.Rd q.1 : ℤ) + 2 * ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) ≤ G.ρB q.1)
     (g : Form1 N (SequenceAverages.N0 G.T)) :
-    G.τ.transportF1L (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0))
+    G.τ.transportF1L (G.cb q ((G.DL q (G.hjT hq)).ρ 0))
         (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q g) =
       vectorCubeGreen G.hM' G.hR' G.hme G.heM' G.hD' hG U' (G.cm q)
-        (G.τ.transportF1L (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0)) g) := by
+        (G.τ.transportF1L (G.cb q ((G.DL q (G.hjT hq)).ρ 0)) g) := by
   obtain ⟨h1, -, h3, -⟩ := G.dir_op_eq hq
   obtain ⟨o1, o2⟩ := G.vectorCubeOp_eq hG hq
-  obtain ⟨hΩX, hΩmap, hΩ'⟩ := G.ball_map hq (G.hjT hq)
+  obtain ⟨hΩX, hΩmap, hΩ'⟩ := G.cb_map hq (G.hjT hq)
   unfold vectorCubeGreen
   rw [h1, h3, o1, o2]
-  exact G.τ.cinv_map_F1 hG hΩX hΩmap hΩ' (fun x hx μ => G.ball_step hq hρd hx μ)
+  exact G.τ.cinv_map_F1 hG hΩX hΩmap hΩ' (fun x hx μ => G.ball_step hq hρd (G.cb_ball hx) μ)
     (fun x hx v μ hxe => G.deltaAD_pt hG hq hρd hx v μ hxe) g
 
 end WGrid

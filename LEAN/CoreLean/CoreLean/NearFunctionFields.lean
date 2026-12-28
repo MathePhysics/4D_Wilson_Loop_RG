@@ -1,9 +1,8 @@
 module
 
-public import CoreLean.NearFunctionArith
 public import CoreLean.NearFunctionA
-public import CoreLean.NearFunctionBnd
-public import CoreLean.NearFnSum2
+public import CoreLean.NearFunctionTerms
+public import CoreLean.NearFunctionArith
 
 @[expose] public section
 

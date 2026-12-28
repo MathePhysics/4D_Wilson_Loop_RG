@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.CubeTerms5
-public import CoreLean.LAIVNear
+public import CoreLean.CubeTerms1
+public import CoreLean.CubeTerms2
+public import Mathlib.Topology.UniformSpace.Ascoli
 
 @[expose] public section
 

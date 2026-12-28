@@ -1,7 +1,7 @@
 module
 
+public import CoreLean.BoxTerms5
 public import CoreLean.NestedBoxesAct2
-public import CoreLean.BoxTerms6
 
 @[expose] public section
 

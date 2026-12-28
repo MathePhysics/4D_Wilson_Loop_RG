@@ -14,6 +14,11 @@ with a symmetric `N`, the operators `S` and `R` occur only next to `N⁻¹`.
 
 * `HasFDerivAt.exists_comp_ringInverse_comp_adjoint`: the derivative of `S N⁻¹ R^*`, by its values.
 * `DifferentiableAt.adjoint_comp_self`: a square `f^* f` is differentiable where `f` is.
+
+## Implementation notes
+
+A Mathlib candidate, for `Mathlib/Analysis/Calculus/FDeriv/Mul.lean`, next to
+`HasFDerivAt.clm_comp`.
 -/
 
 @[expose] public section

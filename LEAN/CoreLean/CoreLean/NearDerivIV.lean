@@ -296,7 +296,7 @@ theorem near_derivatives_ii (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
     ∀ {n j : ℕ} (hnk : n ≤ S.k) (_ : 1 ≤ j) (hjn : j ≤ n) {Z X : Set (Tor (ellT S.L S.mT))},
       IsLocDomain S j X → (∀ z ∈ X, ∀ w ∉ Z, gridSide S (S.L ^ S.mM) n / 2 ≤ dist z w) →
     ∀ (c : ZoneChart S Q Z j (hjn.trans hnk)) {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
       2 * c₂₀ * min α₀ α₁ < Q.P.C_d * cubeEps S Q ∧
       (∀ B, ‖B‖ < 2 * c₂₀ * min α₀ α₁ → AnalyticAt ℂ (nearTerm c T.E X z) B ∧
         ‖nearTerm c T.E X z B‖ ≤ E₀ * Real.exp (-κ * linearSize S j X)) ∧
@@ -315,7 +315,7 @@ theorem near_derivatives_ii (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
   have hF : ∀ A, xNorm hG X j Q.βd A ≤ c₁₅ * min α₀ α₁ →
       AnalyticAt ℂ (fieldTerm hG T.E X z) A ∧ ‖fieldTerm hG T.E X z A‖ ≤ E₀ * Real.exp (-κ * linearSize S j X) :=
     fun A hA => by
-      obtain ⟨-, h2, h3, -⟩ := hFT S Q hSL hSame hϱ hM hj hα₀.le hα₁.le hα₀a hα₁a T X hXl z hz A
+      obtain ⟨-, h2, h3, -⟩ := hFT S Q hSL hSame hϱ hM hj hα₀ hα₁ hα₀a hα₁a T X hXl z hz A
         (fieldBounds_of_xNormF S hA)
       exact ⟨h2, h3⟩
   obtain ⟨hrad, -, hAn, hD, -⟩ := hCB S Q hSL hSame hM hβd hnk hj1 hjn hfar c hα₀ hα₁ hα₀a hα₁a _ hF

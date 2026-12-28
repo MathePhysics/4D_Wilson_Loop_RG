@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Lattice.Form1CutOff
+public import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 
 /-!
 # The values of the restriction of a form to the bonds of a set

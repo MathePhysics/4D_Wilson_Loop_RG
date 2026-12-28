@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.CubeTerms2
+public import CoreLean.CubeInv1
 public import CoreLean.CubeInv2
 
 @[expose] public section

@@ -56,6 +56,7 @@ structure RetainedCriticalSupportedOperatorAlgebra (hG : G.LieInput) (ΩD : Set 
     ∀ μ x, P[hG,ΩD] (dirichletDeltaPi S hG (retainedFunctionalData ΩD U J[hG,U]) A) μ x ∈ G.lie
   quadraticReal : ∀ A : Forms, (∀ μ x, A μ x ∈ G.lie) →
     ∀ c, retainedConstraintQuadratic ΩD U A A c ∈ G.lie
+  secondSymm : ∀ A A' : Forms, ⟪dirichletDelta2 hG ΩD U J[hG,U] A, A'⟫ = ⟪A, dirichletDelta2 hG ΩD U J[hG,U] A'⟫
 
 /-- Fine and layer inverses at the true current, with its physical Neumann series. -/
 structure RetainedCriticalSupportedGreenData (hG : G.LieInput) (ΩD : Set Torus) (U : Cfg) : Prop where
@@ -215,7 +216,11 @@ theorem retained_critical_supported_operator_algebra (hG : G.LieInput) (hGc : Is
   obtain ⟨hPrecision,hH,hH₁,hπR,hQR'⟩ :=
     retained_critical_reference_real_operators_on_domain hG ΩD U hU hUc hWU hUnits hQR h₂ hC₂
       hπ hLayerπ h₁ hLayer₁
-  exact ⟨hUnits,h₁,hLayer₁,hLayer₀,hc,hLayerc,hLandau,hCF,hCQ,hFix,hRange,hPrecision,hH,hH₁,hπR,hQR'⟩
+  have hSymm (A A' : Forms) : ⟪dirichletDelta2 hG ΩD U J A, A'⟫ = ⟪A, dirichletDelta2 hG ΩD U J A'⟫ := by
+    have hSwap : C2 S (fun _ => True) logM U A' A = C2 S (fun _ => True) logM U A A' :=
+      funext fun c => RemainderLink.C2_symm S _ _ U c (h₂ c) A' A
+    rw [pairForm1_symm,dirichletDelta2_pair hG ΩD U J h₂,dirichletDelta2_pair hG ΩD U J h₂,hSwap]
+  exact ⟨hUnits,h₁,hLayer₁,hLayer₀,hc,hLayerc,hLandau,hCF,hCQ,hFix,hRange,hPrecision,hH,hH₁,hπR,hQR',hSymm⟩
 
 end
 

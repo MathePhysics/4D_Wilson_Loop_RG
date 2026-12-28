@@ -22,7 +22,7 @@ term of a region is `Core/StepTermIntegrand.lean`.
 * `HistoryTests.BoundaryChangeStep.IsExpExponentAtStepField`: a function `Φ` is
   `e^{𝒲(U_n(A)) − E}` at the fields `V_n(A)` of a step at which `χ_n(Ω_n)` does not vanish.
 * `HistoryTests.StepIdentitySetting.BackgroundsRegular`: the backgrounds `U_{n+1}` of the fibres lie
-  in `𝔘(α)` on the torus (a named hypothesis, ledger #873);
+  in `𝔘(α)` on the supports of the steps;
   `StepIdentitySetting.InnerFormsPosDef`: `Γ` is positive definite on the inner fields at every
   fibre.
 * `HistoryTests.StepIdentitySetting.zetaTestWeight`: the factors
@@ -53,7 +53,7 @@ term of a region is `Core/StepTermIntegrand.lean`.
   `A' = A^in + A'^out`; `prop:boundary-change`(iii) moves them to `A = Ψ_{n+1}(A')`, where the
   tests of the step pass and `lem:old-tests`(i) gives `χ_n(Ω^∼_{n+1}) = 1`.
 * **Positivity.**  `Γ` positive definite is the named predicate `InnerFormsPosDef`, which
-  `exists_innerFormsPosDef` gives at backgrounds in `𝔘(α)` (`BackgroundsRegular`, #873).
+  `exists_innerFormsPosDef` gives at backgrounds in `𝔘(α)` on the supports (`BackgroundsRegular`).
 
 ## References
 
@@ -135,8 +135,8 @@ are read, a radius `r` and a function `Φ` of the gauge fields of `T^{(n)}`: at 
 `Φ(V_n(A))` is the exponential of the exponent `𝒲 − E` of the term at `U_n(A)`
 (`oldBackground`).  It is the hypothesis on `Φ` of the identity of a region at a fibre
 (`StepIdentitySetting.centralFactorIn_smul_regionChangeIntegral_eq`); the function `Φ` of a fibre
-of a term satisfies it when the history set of the term is complete on the fibre
-(`CoreTerm.IsDensityTerm.isExpExponentAtStepField_componentFibre`). -/
+of a term has it at almost every field of the step
+(`CoreTerm.IsDensityTerm.ae_fibreExpExponent_stepField`). -/
 def IsExpExponentAtStepField (t : CoreTerm C G n) (c : DensityConstants C G)
     (D : DensityCouplings N C) (x : t.Field) (r : ℝ) (Φ : GField G (C.cellNum n) → ℂ) : Prop :=
   ∀ A ∈ fluctDomain S.P.hG S.g r, H.labelTest ℓ (S.stepField A) ≠ 0 →
@@ -152,28 +152,21 @@ variable {H : HistoryTests C G} [NeZero N] {r : ℝ} {L : ℕ} {O : OldTestsCons
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc n : ℕ}
   {ℓ : Label C n} {hk : n < C.k} (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
 
-/-- **The backgrounds of the fibres lie in `𝔘(α)` on the torus** (Core, `thm:unit-lattice`(i),
-as the proof of `lem:step-term` applies it at the new background `U_{n+1}`): at every choice `σ`,
-every field `V^{out}_n` and every `W ∈ 𝒲`, the background of the step of the fibre
-(`fibreStep`), the minimal configuration `U_{n+1}(W, V^{out}_n)` (`background_fibreStep`), lies in
-`𝔘(α)` of the new sequence on the whole torus.  A named hypothesis (ledger #873): the background is
-the minimiser on the support of the region, continued off it by `V₀`, and the hypotheses of
-`prop:boundary-change` make the data regular on the support only; the Core does not say why the
-background lies in `𝔘` off the support.  It gives the positivity of `Γ` on the inner fields at
-every fibre (`exists_innerFormsPosDef`). -/
-def BackgroundsRegular (α : ℝ) : Prop :=
+/-- **The steps of the fibres are in the setting of `def:step-setting`, with backgrounds in `𝔘(α)` on their supports** (Core, `thm:unit-lattice`(i),
+as the proof of `lem:step-term` applies it at the new background `U_{n+1}`): at every choice `σ`, every field `V^{out}_n`, and every `W ∈ 𝒲`, the step of
+the fibre (`fibreStep`), whose background is the minimal configuration `U_{n+1}(W, V^{out}_n)` (`background_fibreStep`), satisfies `IsRegularStep`.  It
+gives the positivity of `Γ` on the inner fields at every fibre (`exists_innerFormsPosDef`). -/
+def BackgroundsRegular (mw RW : ℕ) (α : ℝ) : Prop :=
   ∀ (σ : ℓ.StepChoice hk) (Vout : ℓ.stepOutBonds σ.region → G.carrier)
     (w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier),
-    w ∈ T.regularSet σ.region Vout →
-      SupportField.restrict univ (T.fibreStep σ w Vout).background ∈
-        regularFields (ℓ.step σ T.hLR).toDomainSeq univ (T.fibreStep σ w Vout).P.hG α
+    w ∈ T.regularSet σ.region Vout → (T.fibreStep σ w Vout).IsRegularStep mw RW α
 
 /-- **`Γ` is positive definite on the inner fields at every fibre** (Core, `thm:unit-lattice`(i),
 as the proof of `lem:step-term` applies it: "with the form `Γ` positive definite on the functions
 on `𝖡^in`"): at every choice `σ`, every field `V^{out}_n`, every
 `W ∈ 𝒲` and every union `Λ`, the form `Γ` of the step of the fibre (`fibreStep`) is positive
 definite on the inner fields of `Λ`.  It holds when the backgrounds of the fibres lie in `𝔘(α)` on
-the torus with `M α` small (`exists_innerFormsPosDef`). -/
+the supports with `M α` small (`exists_innerFormsPosDef`). -/
 def InnerFormsPosDef : Prop :=
   ∀ (σ : ℓ.StepChoice hk) (Vout : ℓ.stepOutBonds σ.region → G.carrier)
     (w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier),
@@ -386,14 +379,16 @@ theorem integrableOn_fluctFactor {E : Type*} [NormedAddCommGroup E] [NormedSpace
     ((ae_restrict_iff' (measurableSet_fluctDomain _ _)).2
       (Filter.Eventually.of_forall (hc Vout w hw)))
 
-/-- **The tests of the step pass at the field of the step where the integrand of a region does not
-vanish** (Core, `def:step-regions`(i), (iii), `prop:boundary-change`(iii)), at a field `W ∈ 𝒲` at
-which `χ_{n+1}(Ω_{n+1}) ≠ 0` and the hypotheses of `prop:boundary-change` hold at the step of the
-fibre: at a variable `A' ∈ 𝒜'` at which the weight of the region does not vanish, with
-`A = Ψ_{n+1}(A')` in the domain and `ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) ≠ 0` at `V_n(A)`.  The tests
-of the fluctuation and `χ'^{loc}_n(S_{n+1})` at `A'` are those at `A`
-(`fluctPassProduct_stepChange`, `fluctFailProduct_stepChange`, `deviationTestProduct_eq`), and
-`stepTestsPass_stepField` applies. -/
+/-- **The tests of the step pass and `χ_n(Ω_n)` does not vanish at the field of the step where the integrand of a region does not
+vanish** (Core, the proof of `lem:step-term`, "The Gaussian weight": "Indeed, there
+`χ_n(Ω_n) ≠ 0`"), at a field `W ∈ 𝒲` at which `χ_{n+1}(Ω_{n+1}) ≠ 0` and the hypotheses of
+`prop:boundary-change` hold at the step of the fibre: at a variable `A' ∈ 𝒜'` at which the weight
+of the region does not vanish, with `A = Ψ_{n+1}(A')` in the domain and
+`ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) ≠ 0` at `V_n(A)`.  The tests of the fluctuation and
+`χ'^{loc}_n(S_{n+1})` at `A'` are those at `A` (`prop:boundary-change`(iii):
+`fluctPassProduct_stepChange`, `fluctFailProduct_stepChange`, `deviationTestProduct_eq`), so that
+the tests of the step pass at `V_n(A)` (`stepTestsPass_stepField`), and `χ_n(Ω_n)` is
+`χ_n(Ω_n \ Ω^∼_{n+1})` there (`lem:old-tests`(i), `labelTest_eq_regionTest_sdiff`). -/
 theorem stepTestsPass_stepField_change {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hw : w ∈ T.regularSet σ.region Vout)
     (hS : (T.fibreStep σ w Vout).Hyp B O)
@@ -406,8 +401,8 @@ theorem stepTestsPass_stepField_change {B : BoundaryChangeConstants}
     (hne : (T.fibreStep σ w Vout).regionChangeWeight (H.ϑ n) t' (ℓ.stepInnerCubes σ \ σ.R) σ.R Λ
       ((T.fibreStep σ w Vout).fluct A') ≠ 0)
     (hz : T.zetaTestWeight σ w Vout ((T.fibreStep σ w Vout).change A') ≠ 0) :
-    H.StepTestsPass ℓ σ
-      ((T.fibreStep σ w Vout).stepField ((T.fibreStep σ w Vout).change A')) := by
+    H.StepTestsPass ℓ σ ((T.fibreStep σ w Vout).stepField ((T.fibreStep σ w Vout).change A')) ∧
+      H.labelTest ℓ ((T.fibreStep σ w Vout).stepField ((T.fibreStep σ w Vout).change A')) ≠ 0 := by
   have h := T.boundaryChangeHolds hB
   obtain ⟨A, hAA⟩ : ∃ A : ℓ.regionUnitBonds σ.region → LieSpace H.cubeTest.hG,
       (T.fibreStep σ w Vout).change A' = A := ⟨_, rfl⟩
@@ -443,20 +438,16 @@ theorem stepTestsPass_stepField_change {B : BoundaryChangeConstants}
     exact right_ne_zero_of_mul hne
   unfold zetaTestWeight at hz
   rw [T.stepField_fibreStep hw] at hz
+  have hT := T.stepTestsPass_stepField σ hw hA (Φ := fun _ ↦ (1 : ℝ)) hχ (by
+    rw [fluctIntegrand, stepFluctIntegrand, stepFluctFactor, stepFieldWeight]
+    refine smul_ne_zero hweight (smul_ne_zero (mul_ne_zero (mul_ne_zero hz (Real.exp_pos _).ne')
+      (T.stepJacobianRatio_pos σ.region hw hA).ne') one_ne_zero))
   rw [T.stepField_fibreStep hw]
-  refine T.stepTestsPass_stepField σ hw hA (Φ := fun _ ↦ (1 : ℝ)) hχ ?_
-  rw [fluctIntegrand, stepFluctIntegrand, stepFluctFactor, stepFieldWeight]
-  exact smul_ne_zero hweight (smul_ne_zero (mul_ne_zero (mul_ne_zero hz (Real.exp_pos _).ne')
-    (T.stepJacobianRatio_pos σ.region hw hA).ne') one_ne_zero)
+  refine ⟨hT, ?_⟩
+  rw [T.holds.labelTest_eq_regionTest_sdiff T.hyp.numbers hT]
+  exact right_ne_zero_of_mul hz
 
-/-- **`χ_n(Ω_n)` does not vanish at the field of the step where the integrand of a region does
-not** (Core, the proof of `lem:step-term`, "The Gaussian weight": "Indeed, there
-`χ_n(Ω_n) ≠ 0`"), at a field `W ∈ 𝒲` at which `χ_{n+1}(Ω_{n+1}) ≠ 0` and the hypotheses of
-`prop:boundary-change` hold at the step of the fibre: at a variable `A' ∈ 𝒜'` at which the weight
-of the region does not vanish, with `A = Ψ_{n+1}(A')` in the domain and
-`ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) ≠ 0` at `V_n(A)`.  The tests of the step pass at `V_n(A)`
-(`stepTestsPass_stepField_change`), and `χ_n(Ω_n)` is `χ_n(Ω_n \ Ω^∼_{n+1})` there
-(`lem:old-tests`(i), `labelTest_eq_regionTest_sdiff`). -/
+/-- `χ_n(Ω_n)` does not vanish at the field of the step where the integrand of a region does not vanish (`stepTestsPass_stepField_change`). -/
 theorem labelTest_stepField_change_ne_zero {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B) (hw : w ∈ T.regularSet σ.region Vout)
     (hS : (T.fibreStep σ w Vout).Hyp B O)
@@ -469,10 +460,8 @@ theorem labelTest_stepField_change_ne_zero {B : BoundaryChangeConstants}
     (hne : (T.fibreStep σ w Vout).regionChangeWeight (H.ϑ n) t' (ℓ.stepInnerCubes σ \ σ.R) σ.R Λ
       ((T.fibreStep σ w Vout).fluct A') ≠ 0)
     (hz : T.zetaTestWeight σ w Vout ((T.fibreStep σ w Vout).change A') ≠ 0) :
-    H.labelTest ℓ ((T.fibreStep σ w Vout).stepField ((T.fibreStep σ w Vout).change A')) ≠ 0 := by
-  rw [T.holds.labelTest_eq_regionTest_sdiff T.hyp.numbers
-    (T.stepTestsPass_stepField_change hB hw hS hχ hA' hA hne hz)]
-  exact right_ne_zero_of_mul hz
+    H.labelTest ℓ ((T.fibreStep σ w Vout).stepField ((T.fibreStep σ w Vout).change A')) ≠ 0 :=
+  (T.stepTestsPass_stepField_change hB hw hS hχ hA' hA hne hz).2
 
 /-- **Where the factors of the integrand over `A` other than the tests do not vanish, neither do
 `ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1})` and `Φ` at the field `V_n(A)` of the step.** -/
@@ -491,29 +480,22 @@ namespace HistoryTests.StepIdentitySetting
 
 variable [NeZero N]
 
-/-- **`Γ` is positive definite on the inner fields at every fibre whose background lies in
-`𝔘(α)`** (Core, `thm:unit-lattice`(i), as the proof of `lem:step-term` applies it: "with the form
-`Γ` positive definite on the functions on `𝖡^in`"): for a connected `G` there is `M_c ≥ L`,
-depending on `L` and `G` only, and for every logarithm radius `r` a number `a₉ > 0`, depending on
-`L`, `G` and `r` only, such that in every setting of `thm:step-identity` with the scale factor `L`,
-the radius `r` and the block size `M ≥ M_c` whose backgrounds lie in `𝔘(α)` on the torus
-(`BackgroundsRegular`), `0 ≤ α`, `M α ≤ a₉`, the form `Γ` of the step of every fibre is positive
-definite on the inner fields of every union `Λ` (`InnerFormsPosDef`;
+/-- **`Γ` is positive definite on the inner fields at every fibre whose background lies in `𝔘(α)` on the support** (Core, `thm:unit-lattice`(i), as the
+proof of `lem:step-term` applies it: "with the form `Γ` positive definite on the functions on `𝖡^in`"): for a connected `G`, an odd `L ≥ 3`, and a
+logarithm radius `r` there are `M_c`, `m₁`, `R₁`, and `a₉ > 0`, depending on `L`, `G`, and `r` only, such that in every setting of `thm:step-identity` with
+the scale factor `L`, the radius `r`, and the block size `M ≥ M_c` which satisfies `BackgroundsRegular` with `0 < α`, `M α ≤ a₉`, and
+`(24 + 5R₁)L^{m₁} ≤ L^{m_w}`, the form `Γ` of the step of every fibre is positive definite on the inner fields of every union `Λ` (`InnerFormsPosDef`;
 `BoundaryChangeStep.exists_posDef_unitRealForm`). -/
-theorem exists_innerFormsPosDef [ConnectedSpace G.carrier] (hG : G.LieInput) (L : ℕ) :
-    ∃ Mc ≥ L, ∀ {r : ℝ}, G.IsLogRadius r → ∃ a₉ > (0 : ℝ),
+theorem exists_innerFormsPosDef [ConnectedSpace G.carrier] {r : ℝ} (hr₀ : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (hL3 : 3 ≤ L) (hLo : Odd L) :
+    ∃ (Mc m₁ R₁ : ℕ) (a₉ : ℝ), 0 < a₉ ∧
       ∀ {C : CubeSystem} {H : HistoryTests C G} {O : OldTestsConstants} {r' : ℝ} {L' : ℕ}
         {K : MinimiserConstants G r' L'} {hr : G.IsLogRadius r'} {hG' : G.LieInput} {eMc n : ℕ}
         {ℓ : Label C n} {hk : n < C.k} (T : H.StepIdentitySetting O K hr hG' eMc ℓ hk),
-        C.L = L → H.cubeTest.r = r → Mc ≤ C.M → ∀ {α : ℝ}, 0 ≤ α → (C.M : ℝ) * α ≤ a₉ →
-        T.BackgroundsRegular α → T.InnerFormsPosDef := by
-  obtain ⟨Mc, hMc, h⟩ := BoundaryChangeStep.exists_posDef_unitRealForm hG L
-  refine ⟨Mc, hMc, fun hr ↦ ?_⟩
-  obtain ⟨a₉, ha₉, h⟩ := h hr
-  refine ⟨a₉, ha₉, fun T hL hr' hM α hα hMα hU σ Vout w hw Λ ↦ ?_⟩
-  exact h (T.fibreStep σ w Vout) hL hr' hM hα hMα (hU σ Vout w hw)
-    (σ.innerBonds Λ)
-    (σ.innerBonds_subset_stepUnitBonds Λ)
+        C.L = L → H.cubeTest.r = r → Mc ≤ C.M → ∀ {mw RW : ℕ}, (24 + 5 * R₁) * C.L ^ m₁ ≤ C.L ^ mw →
+        ∀ {α : ℝ}, 0 < α → (C.M : ℝ) * α ≤ a₉ → T.BackgroundsRegular mw RW α → T.InnerFormsPosDef := by
+  obtain ⟨Mc, m₁, R₁, a₉, ha₉, h⟩ := BoundaryChangeStep.exists_posDef_unitRealForm (N := N) hr₀ hG L hL3 hLo
+  exact ⟨Mc, m₁, R₁, a₉, ha₉, fun T hL hr' hM _ _ hmw _ hα hMα hU σ Vout w hw Λ ↦ h (T.fibreStep σ w Vout) hL hr' hM hmw hα hMα (hU σ Vout w hw)
+    (σ.innerBonds Λ) (σ.innerBonds_subset_stepUnitBonds Λ)⟩
 
 end HistoryTests.StepIdentitySetting
 

@@ -185,7 +185,7 @@ theorem IsChartedBackgroundBase.continuousAt_moveGauge
     (h : D.IsChartedBackgroundBase hG W a₀v V₀ U₀ ρ B₆) {B : LBond D.toSeqDom → Mat}
     (hB : B ∈ rowPolydisc G (LBond D.toSeqDom) ρ) (x : Site S.size) :
     ContinuousAt (fun B ↦ D.moveGauge (D.backgroundForm hG W V₀ U₀ ρ B₆ B) U₀.toConfig x) B :=
-  Matrix.isEmbedding_units_val.continuousAt_iff.2 (h.analyticAt_moveGauge hB x).continuousAt
+  isInducing_units_val.continuousAt_iff.2 (h.analyticAt_moveGauge hB x).continuousAt
 
 /-! ### The gauge transformation as a function of the rows -/
 

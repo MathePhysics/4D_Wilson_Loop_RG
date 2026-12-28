@@ -74,7 +74,7 @@ lemma gwF_val_mem (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR) (A :
   exact HL_val_mem hG _ _ (vectorCubeGreen_val_mem hG hme heM hD U q _) μ x
 
 /-- **The terms of one cube `h_□G_□h_□` are `𝔤^c`-valued.** -/
-lemma oneCubeG_gwF_lieValued (hD' : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) :
+lemma oneCubeG_gwF_lieValued {ΩD : Set (Tor (ellT S.L S.mT))} (hD' : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] :
     LieValued G (fun (q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD').InD q}) Φ =>
       oneCubeG hD' (fun q _ U => gwF hM hR hme heM hD' hG U q) q.1 Φ) := by
   intro q Φ f μ x
@@ -82,7 +82,7 @@ lemma oneCubeG_gwF_lieValued (hD' : GridDirichlet S hM hR (Set.univ : Set (Tor (
   exact gwF_val_mem hG hme heM hD' Φ.U q.1 f μ x
 
 /-- **The terms of one cube vanish off `□̃⁰`** (`h_□` does). -/
-lemma oneCubeG_gwF_vanish (hD' : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+lemma oneCubeG_gwF_vanish {ΩD : Set (Tor (ellT S.L S.mT))} (hD' : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
     (q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD').InD q}) (Φ : Quad S N)
     (f : Form1 N (SequenceAverages.N0 S)) (μ : Fin 4) (x : Site (SequenceAverages.N0 S)) (hx : x ∉ enl q.1 0) :
     oneCubeG hD' (fun q _ U => gwF hM hR hme heM hD' hG U q) q.1 Φ f μ x = 0 := by

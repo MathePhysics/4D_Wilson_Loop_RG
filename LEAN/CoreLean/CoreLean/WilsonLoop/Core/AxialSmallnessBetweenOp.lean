@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AxialSmallnessOp
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 
 /-!
 # A bond between the two blocks of a coarse bond, in the operator norm, uniformly in `L`

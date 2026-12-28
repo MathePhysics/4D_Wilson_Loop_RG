@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.RegularTermsMono
 public import CoreLean.LADivRestrict
+public import CoreLean.LAPairDef
+public import CoreLean.LARestrForms
 public import CoreLean.LocalisedActionStatement
 
 @[expose] public section
@@ -14,7 +15,7 @@ BALABAN_CORE.tex, `prop:localised-action`(ii). The representatives of the pairs 
 `α*₀ = min(c_sp, Lα₀/6, α₁/(4C₁₈M))`, `α*₁ = min(c_sp, Lα₁/2)`, `B* = min(c_sp, B_rα*₀)/α*₀ ∈ [1, B_r]`. The setting with
 `B_r` replaced by `B*` has the same background and old terms (the spaces of the terms become smaller), and the potentials
 of the step are formed in it.
-* `PairSpaceRep.withBr_mono`, `pairSpace_withBr_sub`, `RegularTerms.withBr`.
+* `PairSpaceRep.withBr_mono`, `pairSpace_withBr_sub`, `OldFamily.withBr`.
 * `StepGeometry.withBr`, `StepCouplings.withBr`.
 * `topα₀`, `topα₁`, `topBr`, `LocRadii.top_le`, `StepRep.withBr_mono`.
 * `SpaceChoice.restr`: the forms `K`, `ψ` of a datum may be taken `0` off `Z`. -/
@@ -83,23 +84,39 @@ theorem pairSpace_withBr_sub {Q : PairSetting hG S} {Br : ℝ} {hBr : 1 ≤ Br} 
   exact ⟨U, A', hR.withBr_mono (Br' := Q.Br) (hBr' := Q.one_le_Br) le_rfl le_rfl le_rfl
     (mul_le_mul_of_nonneg_right hle h0)⟩
 
-/-- **The regular terms are regular terms for a smaller `B_r`.** -/
-def RegularTerms.withBr {Q : PairSetting hG S} {Br : ℝ} (hBr : 1 ≤ Br) (hle : Br ≤ Q.Br) {j : ℕ} {α₀ α₁ E₀ κ : ℝ}
-    (T : RegularTerms Q j α₀ α₁ E₀ κ) : RegularTerms (Q.withBr Br hBr) j α₀ α₁ E₀ κ where
+/-- **The class of the pairs for a smaller `B_r`**: the pairs of the class in the smaller space, with the same arguments. -/
+def TermDomain.withBr {Q : PairSetting hG S} {Br : ℝ} (hBr : 1 ≤ Br) (hle : Br ≤ Q.Br) {j : ℕ} {α₀ α₁ : ℝ}
+    (𝔡 : TermDomain Q j α₀ α₁) : TermDomain (Q.withBr Br hBr) j α₀ α₁ where
+  set X := 𝔡.set X ∩ pairSpace₂ (Q.withBr Br hBr) j X α₀ α₁
+  arg := 𝔡.arg
+  set_sub _ _ hq := hq.2
+  interior_mem X q hq q' hq' he hi := ⟨𝔡.interior_mem X q hq.1 q' (pairSpace_withBr_sub hle hq') he hi, hq'⟩
+  gauge_mem X q hq w hw h := ⟨𝔡.gauge_mem X q hq.1 w hw (pairSpace_withBr_sub hle h), h⟩
+  over X := {p | p ∈ 𝔡.over X ∧ p.1 ∈ pairSpace₂ (Q.withBr Br hBr) j X α₀ α₁}
+  over_set X q U h := ⟨𝔡.over_set X q U h.1, h.2⟩
+  over_interior X q U h q' hq' he hi := ⟨𝔡.over_interior X q U h.1 q' (pairSpace_withBr_sub hle hq') he hi, hq'⟩
+  over_gauge X q U h w hw hq := ⟨𝔡.over_gauge X q U h.1 w hw (pairSpace_withBr_sub hle hq), hq⟩
+  trivial_arg := 𝔡.trivial_arg
+  arg_interior := 𝔡.arg_interior
+  move_mem X hX q U ha A' hR A ψ hA hψ hF hψ1 hψ2 A'' h :=
+    ⟨𝔡.move_mem X hX q U ha A' (hR.withBr_mono (Br' := Q.Br) (hBr' := Q.one_le_Br) le_rfl le_rfl le_rfl
+      (mul_le_mul_of_nonneg_right hle hR.second_size.1)) A ψ hA hψ hF hψ1 hψ2 A''
+      (h.withBr_mono (Br' := Q.Br) (hBr' := Q.one_le_Br) le_rfl le_rfl le_rfl (mul_le_mul_of_nonneg_right hle h.second_size.1)), U, A'', h⟩
+
+/-- **The old terms are old terms for a smaller `B_r`.** -/
+def OldFamily.withBr {Q : PairSetting hG S} {Br : ℝ} (hBr : 1 ≤ Br) (hle : Br ≤ Q.Br) {j : ℕ} {α₀ α₁ E₀ κ : ℝ}
+    (T : OldFamily Q j α₀ α₁ E₀ κ) : OldFamily (Q.withBr Br hBr) j α₀ α₁ E₀ κ where
+  dom := T.dom.withBr hBr hle
   E := T.E
-  holo X hX z hz := (T.holo X hX z hz).mono (pairSpace_withBr_sub hle)
-  gauge_inv X hX z hz q hq := T.gauge_inv X hX z hz q (pairSpace_withBr_sub hle hq)
-  bound X hX z hz q hq := T.bound X hX z hz q (pairSpace_withBr_sub hle hq)
+  holo X hX z hz _ c r f hf U hm := T.holo X hX z hz c r f hf U fun w hw => ⟨(hm w hw).1.1, (hm w hw).2⟩
+  gauge_inv X hX z hz q hq := T.gauge_inv X hX z hz q hq.1
+  bound X hX z hz q hq := T.bound X hX z hz q hq.1
   sum_covariant hj := by
     obtain ⟨ε, hε, h⟩ := T.sum_covariant hj
-    exact ⟨ε, hε, fun r B hB hBn U hU hX hrX => h r B hB hBn U hU (fun X hXd => pairSpace_withBr_sub hle (hX X hXd))
-      (fun X hXd => pairSpace_withBr_sub hle (hrX X hXd))⟩
-  grid_covariant t ht X hX hsm z hz q hq htq :=
-    T.grid_covariant t ht X hX hsm z hz q (pairSpace_withBr_sub hle hq) (pairSpace_withBr_sub hle htq)
-  perm_covariant P hP X hX z hz q hq hq1 hq2 hPq :=
-    T.perm_covariant P hP X hX z hz q (pairSpace_withBr_sub hle hq) hq1 hq2 (pairSpace_withBr_sub hle hPq)
-  interior_local X hX z hz q hq q' hq' he hi :=
-    T.interior_local X hX z hz q (pairSpace_withBr_sub hle hq) q' (pairSpace_withBr_sub hle hq') he hi
+    exact ⟨ε, hε, fun r B hB hBn U hU hX hrX => h r B hB hBn U hU (fun X hXd => (hX X hXd).1) fun X hXd => (hrX X hXd).1⟩
+  grid_covariant t ht X hX hsm z hz q U hq htq := T.grid_covariant t ht X hX hsm z hz q U hq.1 htq.1
+  perm_covariant P hP X hX z hz q U hq hq1 hq2 hPq := T.perm_covariant P hP X hX z hz q U hq.1 hq1 hq2 hPq.1
+  interior_local X hX z hz q hq q' hq' he hi := T.interior_local X hX z hz q hq.1 q' hq'.1 he hi
 
 end RetainedSmallField
 

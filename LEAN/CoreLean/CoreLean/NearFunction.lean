@@ -1,15 +1,10 @@
 module
 
-public import CoreLean.NearFunctionArith2
-public import CoreLean.NearFunctionKernelField
-public import CoreLean.NearFunctionTermsIV
-public import CoreLean.NearFunctionFields
-public import CoreLean.NearKernelCompare
 public import CoreLean.ActionCoefficient3
-public import CoreLean.NearFunctionA
-public import CoreLean.NearFunctionBnd
-public import CoreLean.NearFnSum2
-public import CoreLean.CoverConstants
+public import CoreLean.NearFunctionTermsIV
+public import CoreLean.NearBeta
+public import CoreLean.NearFunctionArith3
+public import CoreLean.NearFunctionKernelField
 
 @[expose] public section
 
@@ -56,7 +51,7 @@ theorem near_function_hyp (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
     ∀ (hℓ : 32 * (ngR S n j * sp S.L S.k j) ≤ ellT S.L S.mT),
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ → 0 < E₀ →
       2 ^ 9 * (6 * Real.log 2 + 1) + 3 ≤ κ →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (β ℓr : ℝ),
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ) (β ℓr : ℝ),
       Cover.IsRefCoefficient a₆p C₂₀p δp Ct Cs S Q (hjn.trans (by omega)) c_u T β ℓr →
       32 * (ngR S n j * sp S.L S.k j) ≤ ℓr →
       NCHyp hG (nearGraph k Q (by omega) hjn hM hℓ)

@@ -35,14 +35,15 @@ local notation "TT" => walkSeq S n mw hmw hC
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
-  (A : ActStep hG rM F hj hmw hC γ CD) {Λ : Finset (scaleGrid S (n + 1)).Idx} {Sb : Set (Bd S n)}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD) {Λ : Finset (scaleGrid S (n + 1)).Idx} {Sb : Set (Bd S n)}
   {Pr : Type*} [NormedAddCommGroup Pr] [NormedSpace ℂ Pr] {𝓛 : Set Pr}
   {Pr' : Type*} [NormedAddCommGroup Pr'] [NormedSpace ℂ Pr'] {𝓛' : Set Pr'}
   {𝔸 : Type*} [NormedCommRing 𝔸] [NormedAlgebra ℂ 𝔸] {Gm Gm' : Type*} {κ E₀ εV t : ℝ}
 
-/-- **An activity depends on the integrands at the functions with values in `𝔤` only**, for data with different parameters and
-different marked factors. -/
-theorem actH_congr_two (d₁ : FluctData G S n Λ Sb 𝓛 𝔸 Gm κ E₀ εV t) (d₂ : FluctData G S n Λ Sb 𝓛' 𝔸 Gm' κ E₀ εV t)
+/-- **An activity depends on the integrands at the functions with values in `𝔤` only**, for data with different parameters,
+different constants, and different marked factors. -/
+theorem actH_congr_two {E₁ E₂ ε₁ ε₂ t₁ t₂ : ℝ} (d₁ : FluctData G S n Λ Sb 𝓛 𝔸 Gm κ E₁ ε₁ t₁)
+    (d₂ : FluctData G S n Λ Sb 𝓛' 𝔸 Gm' κ E₂ ε₂ t₂)
     {𝔊₁ : Finset Gm} {𝔊₂ : Finset Gm'} (hY : d₁.Y0 𝔊₁ = d₂.Y0 𝔊₂) (Z : Finset (scaleGrid S (n + 1)).Idx) (q : Quad (TT) N)
     {l₁ : Pr} {l₂ : Pr'} (h : ∀ p ∈ d₁.pairs hj 𝔊₁ Z, ∀ B : Fd N S n, (∀ μ y, B μ y ∈ G.lie) →
       d₁.actTerm 𝔊₁ l₁ p.1 (d₁.cutF 𝔊₁ p.1 p.2) B = d₂.actTerm 𝔊₂ l₂ p.1 (d₂.cutF 𝔊₂ p.1 p.2) B) :

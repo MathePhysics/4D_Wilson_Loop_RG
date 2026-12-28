@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.DW2a
+public import CoreLean.VW3c5
 public import CoreLean.VW3c6
 
 @[expose] public section
@@ -43,7 +45,7 @@ def mtK (S : SeqDom) : ℝ :=
   33 * ((S.L : ℝ) ^ 3 * ((S.L : ℝ) ^ 2 + 2 * (1 + 2 * Cpu S.L * (S.L : ℝ) ^ 4 / (S.L : ℝ) ^ S.mM)) +
     4 * (S.L : ℝ) ^ 2 * (1 + 2 * Cpu S.L * (S.L : ℝ) ^ 4 / (S.L : ℝ) ^ S.mM))
 
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 include hD in
 /-- **The sites at the distance `KL^{j(y)}` from `y`** lie within `⅔s_j + (K + 2)s_j/L²` of the centre when `y ∈ □̃⁴` and

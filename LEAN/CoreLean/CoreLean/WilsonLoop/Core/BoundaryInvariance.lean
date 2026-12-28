@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.WilsonLoop.Core.RealForms
+public import CoreLean.WilsonLoop.Core.BoundaryMembership
 public import CoreLean.WilsonLoop.Core.BoundaryIdentity
+public import CoreLean.WilsonLoop.Core.RealForms
 
 /-!
 # The invariance and the holomorphy of the potentials of the boundary terms
@@ -62,7 +63,7 @@ def ReachConstituent.withK (c : ReachConstituent N S n) (K' : Form1 N (SequenceA
 
 section Lemmata
 
-variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+variable {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {U₁ U' Ug : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC))}
   {v₁ v' vg : Form1 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
     Form2 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
@@ -101,11 +102,12 @@ theorem reachPot_transform (hκ : 0 < κp) {K' : ι → Form1 N (SequenceAverage
   refine Finset.sum_congr rfl fun i hi => Finset.sum_congr rfl fun σ _ => ?_
   obtain ⟨hiT, hiY⟩ : i ∈ T ∧ (c i).X ⊆ Y := Finset.mem_filter.1 hi
   have hXY : (c i).X ∪ (Y \ (c i).X) = Y := Finset.union_sdiff_of_subset hiY
+  refine congrArg (HSMul.hSMul _) ?_
   refine term_congr_open _ σ (Real.one_lt_exp_iff.2 hκ) fun s hs => ?_
   have hp := norm_extPar_lt (n := n) (Real.exp_pos κp) hs
   refine Eq.trans (hr i _ _ fun μ x _ => ?_) (hK i hiT hiY _ hp)
   by_cases hx : S.ef x ∈ gset S n ((c i).X ∪ (Y \ (c i).X))
-  · exact rangedField_transform (hd i hiT hiY) (hd' i hiT hiY) hvg hskewg hu hu16 hg (by rw [hXY]; exact hEq)
+  · exact rangedField_transform (hd i hiT hiY) (hd' i hiT hiY) hvg hskewg hu hu16 hg (by rw [hXY]; exact hEq.mono Set.inter_subset_left)
       (h16 i hiT hiY) (hrow i hiT hiY) hp hx μ
   · refine (rangedField_eq_zero (hd' i hiT hiY) hp hx μ).trans ?_
     show 0 = Ad (u x) (rangedField O (Quad.move U₁ v₁) g A (c i).X (Y \ (c i).X) _ μ x)
@@ -135,7 +137,7 @@ theorem analyticAt_reachPot {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E
     funext fun w => reachPot_filter _
   rw [e]
   unfold rangedPotential
-  refine Finset.analyticAt_fun_sum _ fun i hi => Finset.analyticAt_fun_sum _ fun σ _ => ?_
+  refine Finset.analyticAt_fun_sum _ fun i hi => Finset.analyticAt_fun_sum _ fun σ _ => analyticAt_const.fun_smul ?_
   obtain ⟨hiT, hiY⟩ : i ∈ T ∧ (c i).X ⊆ Y := Finset.mem_filter.1 hi
   set f : E → ({Δ // Δ ∈ (c i).Xᶜ} → ℂ) → ℂ := fun w s =>
     K w i (rangedField O (Quad.move U₁ (v₁ + φ w)) g (Aw w) (c i).X (Y \ (c i).X) (extPar s)) with hf
@@ -169,7 +171,8 @@ def BoundaryTerm.withΦ {hn : n ≤ S.k} (τ : BoundaryTerm N S n hn) (Φ' : For
 
 namespace BoundarySetting
 
-variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+variable {ΩD : Set (Tor (ellT (WalkFamilies.walkSeq S n mw hmw' hC).L (WalkFamilies.walkSeq S n mw hmw' hC).mT))} [Fact (S.IsWide ΩD)]
+  {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {U₁ U' Ug : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC))}
   {v₁ v' vg : Form1 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
     Form2 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×

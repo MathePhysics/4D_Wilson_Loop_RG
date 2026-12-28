@@ -1,15 +1,16 @@
 module
 
-public import CoreLean.US1
-public import CoreLean.VW1a
-public import CoreLean.RelativeAverageCov
-public import CoreLean.CubeObjects
-public import CoreLean.RegularAverages
-public import CoreLean.SmallPlaquettes
-public import CoreLean.LAJLocal
-public import CoreLean.LAZGeom
-public import CoreLean.GridDG38
-public import CoreLean.SecondEntry1
+public import CoreLean.GridSupT
+public import CoreLean.WilsonLoop.Core.Pairs
+public import Mathlib.Algebra.Group.ForwardDiff
+public import Mathlib.Algebra.Lie.Semisimple.Basic
+public import Mathlib.Algebra.Lie.TraceForm
+public import Mathlib.Analysis.Calculus.ImplicitContDiff
+public import Mathlib.Analysis.InnerProductSpace.NormDet
+public import Mathlib.GroupTheory.GroupAction.Blocks
+public import Mathlib.GroupTheory.SemidirectProduct
+public import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+public import Mathlib.MeasureTheory.Measure.Tilted
 
 @[expose] public section
 
@@ -173,7 +174,7 @@ theorem mem_QGamXT_gauge (hG : G.LieInput) (hle : G.carrier ≤ G.complexified) 
 omit [NeZero N] in
 /-- **Admissibility for `𝔔_ΓX` is invariant under gauge transformations with values in `G`.** -/
 theorem admissible_QGamXT_gauge (hG : G.LieInput) (hle : G.carrier ≤ G.complexified)
-    {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW' : ℕ} {ccube cE : ℝ} {RX : ℕ} {cGam : ℝ}
+    {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW' : ℕ} {ccube cE : ℝ} {RX : ℕ} {cGam : ℝ}
     {RW n : ℕ} {cGam' γ β : ℝ} {Y : Set (Site (SequenceAverages.N0 S))} {Φ : Quad S N}
     {k : Site (SequenceAverages.N0 S) → GLN} (hk : ∀ x, k x ∈ G.carrier)
     (h : Admissible hD RW' (QGamXT (hM := hM) (hR := hR) G ccube cE RX cGam RW n cGam' γ β) Y Φ) :
@@ -202,7 +203,7 @@ theorem mem_QXT_gauge (hG : G.LieInput) (hle : G.carrier ≤ G.complexified) {cc
 omit [NeZero N] in
 /-- **Admissibility for `𝔔_X` is invariant under gauge transformations with values in `G`.** -/
 theorem admissible_QXT_gauge (hG : G.LieInput) (hle : G.carrier ≤ G.complexified)
-    {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW' : ℕ} {ccube cE : ℝ} {RX : ℕ} {γ β : ℝ}
+    {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW' : ℕ} {ccube cE : ℝ} {RX : ℕ} {γ β : ℝ}
     {Y : Set (Site (SequenceAverages.N0 S))} {Φ : Quad S N} {k : Site (SequenceAverages.N0 S) → GLN}
     (hk : ∀ x, k x ∈ G.carrier) (h : Admissible hD RW' (QXT (hM := hM) (hR := hR) G ccube cE RX γ β) Y Φ) :
     Admissible hD RW' (QXT (hM := hM) (hR := hR) G ccube cE RX γ β) Y (Φ.gauge k) :=

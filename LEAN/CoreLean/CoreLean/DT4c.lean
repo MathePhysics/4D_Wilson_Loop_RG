@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.DT4b
+public import CoreLean.SS5
+public import CoreLean.DT3
+public import CoreLean.FT1
 
 @[expose] public section
 
@@ -80,6 +82,38 @@ theorem FieldBounds.smul {X : Set (Tor (ellT S.L S.mT))} {j : ℕ} {U : Config N
           sp S.L S.k j ^ 2 * (‖s‖ * holderGradOn S X j U βd H) := mul_le_mul_of_nonneg_left hle (sq_nonneg _)
       _ = ‖s‖ * (sp S.L S.k j ^ 2 * holderGradOn S X j U βd H) := by ring
       _ ≤ ρ * h := hfin (mul_nonneg (sq_nonneg _) holderNormOn_nonneg) hF.holder
+
+/-- **`FieldBounds` add.** -/
+theorem FieldBounds.add {S : SeqDom} {X : Set (Tor (ellT S.L S.mT))} {j : ℕ} {U : Config N (SequenceAverages.N0 S)}
+    {βd h₁ h₂ : ℝ} {H₁ H₂ : Form1 N (SequenceAverages.N0 S)} (hF₁ : FieldBounds S X j U βd h₁ H₁)
+    (hF₂ : FieldBounds S X j U βd h₂ H₂) : FieldBounds S X j U βd (h₁ + h₂) (H₁ + H₂) := by
+  have hsj := Lattices.sp_pos (k := S.k) S.Lpos j
+  have hg : Transports.gradU (aC S) U (H₁ + H₂) =
+      fun i y => Transports.gradU (aC S) U H₁ i y + Transports.gradU (aC S) U H₂ i y :=
+    funext fun i => funext fun y => by
+      have h := gradU_add_smul (aC S) U H₁ H₂ 1 i y
+      rwa [one_smul, one_smul] at h
+  refine ⟨?_, ?_, ?_⟩
+  · have hle : sup1On S X (H₁ + H₂) ≤ sup1On S X H₁ + sup1On S X H₂ :=
+      supOn_add_le (fun q : Fin 4 × _ => H₁ q.1 q.2) (fun q : Fin 4 × _ => H₂ q.1 q.2)
+    have m := mul_le_mul_of_nonneg_left hle hsj.le
+    rw [mul_add] at m
+    linarith only [m, hF₁.sup, hF₂.sup]
+  · have hle : supGradOn S X U (H₁ + H₂) ≤ supGradOn S X U H₁ + supGradOn S X U H₂ := by
+      unfold supGradOn
+      rw [hg]
+      exact supOn_add_le (fun q : Fin 4 × Fin 4 × _ => Transports.gradU (aC S) U H₁ (q.1, q.2.1) q.2.2)
+        (fun q : Fin 4 × Fin 4 × _ => Transports.gradU (aC S) U H₂ (q.1, q.2.1) q.2.2)
+    have m := mul_le_mul_of_nonneg_left hle (sq_nonneg (sp S.L S.k j))
+    rw [mul_add] at m
+    linarith only [m, hF₁.grad, hF₂.grad]
+  · have hle : holderGradOn S X j U βd (H₁ + H₂) ≤ holderGradOn S X j U βd H₁ + holderGradOn S X j U βd H₂ := by
+      unfold holderGradOn
+      rw [hg]
+      exact holderNormOn_add_le
+    have m := mul_le_mul_of_nonneg_left hle (sq_nonneg (sp S.L S.k j))
+    rw [mul_add] at m
+    linarith only [m, hF₁.holder, hF₂.holder]
 
 /-- **The ten inequalities of `prop:far-terms`** for `𝐀₀ = t𝓗`, `δ𝐀 = ζ𝓗`, `ψ'₀ = δψ' = 0`, and
 `r = α₂/(3(1 + 3c_ζ)h)`. -/

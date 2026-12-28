@@ -117,7 +117,7 @@ def gamU (𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)) (r : ℕ) (T
 form a family with the constants `(8C, 0, θ)`. -/
 theorem gamU_family (G : GaugeGroup N) (𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N))
     (h𝔔 : IsLocalDomains G 𝔔) {r : ℕ} (hRM : S.L ≤ S.R * S.L ^ S.mM) (T : Cube S hM hR → Set (LBond S))
-    (hTR : ∀ q, T q ⊆ retainedLayerBonds S ΩD) (hT0 : ∀ q c, c ∈ T q → cm c ∈ enl q 0)
+    (hTR : ∀ q, T q ⊆ retainedLayerBonds S (Set.univ : Set (Tor (ellT S.L S.mT)))) (hT0 : ∀ q c, c ∈ T q → cm c ∈ enl q 0)
     (F : Cube S hM hR → Quad S N → Dat) {Cent θ : ℝ} (hCent : 0 ≤ Cent) (hθ : 0 ≤ θ)
     (hFl : ∀ q Φ, (restrBonds (T q)).comp (F q Φ) = F q Φ) (hFr : ∀ q Φ, (F q Φ).comp (restrBonds (T q)) = F q Φ)
     (hinv : ∀ q Φ, (toDomainsDirichlet S hM hR hD).InD q → Admissible hD RW 𝔔 (enl q (r + 9)) Φ →
@@ -203,7 +203,7 @@ theorem unit_inverse_ii (hG : G.LieInput) (hRM : S.L ≤ S.R * S.L ^ S.mM)
     {CU δU : ℝ} (hδU : 0 ≤ δU) {I : Type} {ω : I → RWalk hD RW} {b : I → ℝ}
     {K : I → Quad S N → (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond S → Matrix (Fin N) (Fin N) ℂ)}
     (hK : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CU 0 δU ω b K) {KΓ : ℕ} (hKW : KΓ ≤ RW + 9)
-    (Sq : Cube S hM hR → Set (LBond S)) (hTR : ∀ q, Sq q ⊆ retainedLayerBonds S ΩD)
+    (Sq : Cube S hM hR → Set (LBond S)) (hTR : ∀ q, Sq q ⊆ retainedLayerBonds S (Set.univ : Set (Tor (ellT S.L S.mT))))
     (hSq0 : ∀ q c, c ∈ Sq q → cm c ∈ enl q 0) (x : ℝ) {Cent θ : ℝ}
     (hCent : 0 ≤ Cent) (hθ : 0 ≤ θ)
     (hpair : ∀ q Φ, (toDomainsDirichlet S hM hR hD).InD q → (Sq q).Nonempty →

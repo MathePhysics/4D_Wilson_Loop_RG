@@ -1,12 +1,24 @@
 module
 
-public import CoreLean.RealWalkFamiliesII
-public import CoreLean.LGStmt
-public import CoreLean.UFW2b
-public import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
-public import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
+public import CoreLean.WilsonLoop.Lattice.GaugeTransform
+public import CoreLean.BGA5
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
+public import CoreLean.GridFam
 public import CoreLean.GridBox
-public import CoreLean.GridSupTFam
+public import CoreLean.WilsonLoop.Core.Grid
+public import CoreLean.RealWalkFamiliesII
+public import Mathlib.Algebra.Group.ForwardDiff
+public import Mathlib.Algebra.Lie.Semisimple.Basic
+public import Mathlib.Algebra.Lie.TraceForm
+public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+public import Mathlib.Analysis.Calculus.ImplicitContDiff
+public import Mathlib.Analysis.InnerProductSpace.NormDet
+public import Mathlib.GroupTheory.GroupAction.Blocks
+public import Mathlib.GroupTheory.SemidirectProduct
+public import Mathlib.MeasureTheory.Measure.Complex
+public import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+public import Mathlib.MeasureTheory.Measure.Tilted
+public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
 
 @[expose] public section
 
@@ -30,8 +42,8 @@ open Lattices WalkFamilies WalkBridge PartitionUnity WalkLocal
 
 variable {N n : ℕ} {T T' : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} {hM' : 12 ≤ T'.L ^ T'.mM}
   {hR' : 12 * T'.L ≤ T'.R} {X : Set (Site (SequenceAverages.N0 T))} {RW : ℕ}
-  {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT T.L T.mT)))}
-  {hD' : GridDirichlet T' hM' hR' (Set.univ : Set (Tor (ellT T'.L T'.mT)))}
+  {ΩD : Set (Tor (ellT T.L T.mT))} {hD : GridDirichlet T hM hR ΩD} [Fact (T.IsWide ΩD)]
+  {ΩD : Set (Tor (ellT (T').L (T').mT))} {hD' : GridDirichlet T' hM' hR' ΩD} [Fact ((T').IsWide ΩD)]
 
 /-- **The conjugate of a quadruple agreeing with a transport agrees with the transport of the conjugate.** -/
 lemma GridMap.eqOn_conj (τ : GridMap T T' n X) {Y : Set (Site (SequenceAverages.N0 T))} (hY : Y ⊆ X)

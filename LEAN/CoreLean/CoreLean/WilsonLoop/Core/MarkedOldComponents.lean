@@ -107,7 +107,7 @@ untreated or made a component of the second class lies in it. -/
 theorem mem_markedOldComponents_iff (h : C.RemainingMarksIn m H 𝔥 (ℓ.Z n))
     (hH : P.IsActive C n → H ≤ P.oldOrder n) : X ∈ ℓ.markedOldComponents m P 𝔥 ↔
       ℓ.IsSmallOld P X ∧ ∀ j (hj : j ≤ C.k), P.oldOrder n ≤ j → j < n →
-        ∀ Y ∈ components (C.remainingCubes m 𝔥 j hj),
+        ∀ Y ∈ touchComponents (C.remainingCubes m 𝔥 j hj),
           ¬(C.r j hj).unionSites Y ⊆ (C.pi n hn).unionSites X :=
   mem_markedOldComponents.trans
     (and_congr_right fun hX ↦ h.hasNoRemainingMarks_iff (hH hX.isActive) hX)

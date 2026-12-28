@@ -1,9 +1,10 @@
 module
 
+public import CoreLean.GridU17
 public import CoreLean.PermCov
 public import CoreLean.GridX0
-public import CoreLean.GridDG4
 public import CoreLean.GridDG11
+public import CoreLean.GridDG4
 
 @[expose] public section
 

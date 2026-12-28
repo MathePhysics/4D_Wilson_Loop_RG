@@ -1,8 +1,9 @@
 module
 
-public import CoreLean.RetainedMinimalSequence
 public import CoreLean.DetPolymers
+public import CoreLean.GridAdj
 public import CoreLean.PermCov
+public import CoreLean.WilsonLoop.Lattice.PlaqIn
 
 @[expose] public section
 

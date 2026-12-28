@@ -1,5 +1,10 @@
 module
 
+public import CoreLean.AA6c
+public import CoreLean.P3S2
+public import CoreLean.LPV2
+public import CoreLean.LPV3a
+public import CoreLean.LPV3b
 public import CoreLean.LPV3c
 
 @[expose] public section
@@ -53,8 +58,8 @@ theorem layerPair_vi_T (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
     rwa [show Cdl₀ * (1 / (8 * Cdl₀)) = 1 / 8 by field_simp] at this
   refine ⟨cdl, 2 * (R₀.L : ℝ) ^ 3 * Cdl₀, c5A / K, K * B2A + 1,
     ((6 * R₀.L * (21 * R₀.L) * R₀.L ^ m₁A : ℕ) : ℝ), hcdl, by positivity, by positivity, by positivity, ?_⟩
-  intro S n Q hSL hSame hϱ hn hS2 h27 hmc hM2 hT10 mw RW hmw hMw hRW hϱs hC T' hM hR hD ccube cE cGam cGam' γ β RX
-    hc0 hc1 hc2 hc3 hc48 hγ hβ hβ1 Y hY SY TY Yf α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hV hA'lie hPl0 hA0 d Ym UY p''
+  intro S n Q hSL hSame hϱ hn hS2 h27 hmc hM2 hT10 mw RW hmw hMw hRW hϱs hC T' hM hR ΩD hD _ ccube cE cGam cGam' γ β RX
+    hc0 hc1 hc2 hc3 hc48 hγ hβ hβ1 Y hY Ys hYs W hWs hYW SY TY Yf α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hV hA'lie hPl0 hA0 d Ym UY p''
     Mstar 𝔔 z hz1 hz2 hz3
   have hVeq : V = supportMove U A' := funext hV
   subst hVeq
@@ -63,12 +68,12 @@ theorem layerPair_vi_T (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
     obtain ⟨-, -, e_R₂, -⟩ := hSame
     rw [e_R₂]; omega
   -- (i) at the chart
-  obtain ⟨-, hall⟩ := hI cdl Cdl₀ hcdl hcdlI le_rfl hCc S n Q hSL hSame hϱ hn hS2 h27 hmc hM2 Y hY α₀ α₁ hα₀ hα₁
+  obtain ⟨-, hall⟩ := hI cdl Cdl₀ hcdl hcdlI le_rfl hCc S n Q hSL hSame hϱ hn hS2 h27 hmc hM2 Y hY Ys hYs α₀ α₁ hα₀ hα₁
     hsmall U (supportMove U A') A' hUG hA'lie rfl hPl0 hA0
   obtain ⟨-, -, -, -, -, -, hfield, hplaq, hcur⟩ := hall d
   clear hall hI
   -- `B ∈ 𝔤^c`, `𝓗 ∈ 𝔤^c`
-  have hBlie := hDevL S n Q hSL hR₂2 hϱ hn h27 hmc hM2 Y hY α₀ α₁ hα₀ hα₁ (hsmall.trans hcdlL) U A' hUG hA'lie
+  have hBlie := hDevL S n Q hSL hR₂2 hϱ hn h27 hmc hM2 Y hY Ys hYs α₀ α₁ hα₀ hα₁ (hsmall.trans hcdlL) U A' hUG hA'lie
     hPl0 hA0
   have hHlie := (chart_field_bounds d hBlie).1
   clear hDevL
@@ -91,9 +96,9 @@ theorem layerPair_vi_T (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
       _ ≤ S.R * S.L ^ S.mM := Nat.mul_le_mul h27 h1
   have hs0 : 0 ≤ α₀ + α₁ := by linarith only [hα₀, hα₁]
   have hCs : 0 ≤ Cdl₀ * (α₀ + α₁) := by positivity
-  obtain ⟨o1, o2, o3, o4⟩ := vi_hypotheses hG hRM hn.le Y (supportedConfigValue TY Yf d.U₀) d.critical d.field
+  obtain ⟨o1, o2, o3, o4⟩ := vi_hypotheses hG hRM hn.le Y Ys W hYW (supportedConfigValue TY Yf d.U₀) d.critical d.field
     (C := Cdl₀) (s := α₀ + α₁) (α₁ := α₁) hCs hfield (fun μ ν x hμν hP => (hplaq μ ν x hμν hP).1)
-    (fun μ x hb => (hcur μ x hb).1) (fun μ x hb => (hcur μ x hb).2) β
+    (fun μ x hb h6 => (hcur μ x hb h6).1) (fun μ x hb h6 => (hcur μ x hb h6).2) β
   have hsz := vi_walk_condition Q hMw hRW
   have h126 : 6 * S.L * (21 * S.L) * S.L ^ m₁A ≤ S.L ^ mw := by
     have h : ((6 * R₀.L * (21 * R₀.L) * R₀.L ^ m₁A : ℕ) : ℝ) ≤ ((S.L ^ mw : ℕ) : ℝ) := by
@@ -138,12 +143,13 @@ theorem layerPair_vi_T (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
     linarith only [this, n3]
   -- `lem:argument-admissible`(ii)
   have hAAi := hAA S n hSL hn hS2 hT10 mw RW hmw hsz h126 hC hM hR hD ccube cE cGam cGam' γ β β RX hc0 hc1 hc2 hc3
-    hc48 hγ hβ le_rfl hβ1 (tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y) (isCubeUnion_tildeNeg S 2 Y)
-    (supportedConfigValue TY Yf d.U₀) d.field 0 0 _ _ _ _ hU0G hHlie (fun _ _ _ => by simp) o1 o2 o3 o4 n1 n2' n3'
+    hc48 hγ hβ le_rfl hβ1 (tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y) (isCubeUnion_tildeNeg S 2 Y) W hWs
+    (supportedConfigValue TY Yf d.U₀) d.field 0 0 _ _ _ _ hU0G hHlie (fun _ _ _ => by simp) o1 o2 (WalkFamilies.FormBoundOn.of_norm o3)
+    (WalkFamilies.LocalSizeAt.mono (Set.inter_subset_inter_left _ Set.subset_union_left) hβ.le o4) n1 n2' n3'
   -- the form `p''` of the lemma is that of the statement
   clear hAA
   have hpeq : ∀ q : Form1 N (SequenceAverages.N0 T'),
-      (∀ μ x, q μ x = if IsInteriorBond S (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y)) μ x then
+      (∀ μ x, q μ x = if IsInteriorBond S (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y ∩ latSupport S W)) μ x then
         current (PairConcrete.aC S) hG d.critical μ x else 0) → p'' = q := by
     intro q hq
     funext μ x
@@ -154,8 +160,8 @@ theorem layerPair_vi_T (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
     · exact absurd h1 h2
     · exact absurd h2 h1
     · rfl
-  have hval : ∀ μ x, (if IsInteriorBond S (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y)) μ x then
-      (if IsInteriorBond S (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y)) μ x then
+  have hval : ∀ μ x, (if IsInteriorBond S (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y ∩ latSupport S W)) μ x then
+      (if IsInteriorBond S (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y ∩ latSupport S W)) μ x then
         current (PairConcrete.aC S) hG d.critical μ x else 0) +
         (Ds2 (PairConcrete.aC S) (supportedConfigValue TY Yf d.U₀) 0 μ x -
           Ds2 (PairConcrete.aC S) (AverageHolo.moveC (supportedConfigValue TY Yf d.U₀)
@@ -163,7 +169,7 @@ theorem layerPair_vi_T (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
         (D0 (PairConcrete.aC S) (supportedConfigValue TY Yf d.U₀) 0 μ x -
           D0 (PairConcrete.aC S) (AverageHolo.moveC (supportedConfigValue TY Yf d.U₀)
             (PairConcrete.aC S • d.field)) 0 μ x) else 0) =
-      if IsInteriorBond S (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y)) μ x then
+      if IsInteriorBond S (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y ∩ latSupport S W)) μ x then
         current (PairConcrete.aC S) hG d.critical μ x else 0 := by
     intro μ x
     simp only [Ds2_zero, D0_zero, Pi.zero_apply, sub_self, add_zero]

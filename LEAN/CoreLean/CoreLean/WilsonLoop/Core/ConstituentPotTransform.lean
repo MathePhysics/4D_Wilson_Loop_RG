@@ -55,7 +55,7 @@ local notation "gT" => wcells S n mw hmw' hC
 
 section Lemmata
 
-variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+variable {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {U₁ Ug U' : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC))}
   {v₁ vg v' : Form1 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
     Form2 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
@@ -64,13 +64,13 @@ variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅
   {A A' : Form1 N (nn (hS S) S.mT S.k n)} {X Z : Finset (scaleGrid S n).Idx} {p : (scaleGrid S n).Idx → ℂ}
   {u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
 
-/-- **The form at a quadruple `q'` which agrees on the cubes of `X ∪ Z` with the transform by `u` of a quadruple `q`** is
+/-- **The form at a quadruple `q'` which agrees on the cubes of `X ∪ Z`, in the zone of the walks, with the transform by `u` of a quadruple `q`** is
 `Ad_u` of the form at `q` there, the data being transforms of each other on the rows of these cubes
 (`prop:parameter-field`(iv), (vi)). -/
 theorem rangedField_transform (h : FieldData O U₁ v₁ g A X Z) (h' : FieldData O U' v' g A' X Z)
     (hvg : LieCQuad G vg) (hskewg : ∀ μ ν x, vg.2.1 μ ν x = -vg.2.1 ν μ x) (hu : ∀ x, u x ∈ G.complexified)
     (hu16 : ∀ x (Y : Mat), ‖Ad (u x) Y‖ ≤ 16 * ‖Y‖) (hg : (Quad.move U₁ v₁).gauge u = Quad.move Ug vg)
-    (hEq : (Quad.move Ug vg).EqOn (Quad.move U' v') ((TT).ef ⁻¹' gset S n (X ∪ Z)))
+    (hEq : (Quad.move Ug vg).EqOn (Quad.move U' v') ((TT).ef ⁻¹' gset S n (X ∪ Z) ∩ walkZone O.hD F.RW))
     (h16 : 16 * Real.exp (112 * κp) * retainedTripleSetLayerNorm
       (ZSigma O.hD S.mM n (centreYc S n mw hmw' hC (gT X)) (gT Z)) (fun _ => 1)
         (rowsOf (ZSigma O.hD S.mM n (centreYc S n mw hmw' hC (gT X)) (gT Z))
@@ -84,7 +84,7 @@ theorem rangedField_transform (h : FieldData O U₁ v₁ g A X Z) (h' : FieldDat
       Ad (u x) (rangedField O (Quad.move U₁ v₁) g A X Z p μ x) := by
   have hadm := h.adm
   have hadm' := h'.adm
-  have hadmg := admissible_QXT_eqOn G F.ccube F.cE F.RX γ F.β hadm' hEq
+  have hadmg := admissible_QXT_eqOn_cubes G F.ccube F.cE F.RX γ F.β hadm' hEq fun q r hq hr hs => Set.subset_inter hs (enl_subset_walkZone hq hr)
   rw [← YSigma_gcells X Z] at hadm hadm' hadmg
   have hadmu := hadmg
   rw [← hg] at hadmu
@@ -107,14 +107,13 @@ theorem rangedField_transform (h : FieldData O U₁ v₁ g A X Z) (h' : FieldDat
     fun 𝔟 𝔟' h𝔟 h𝔟' h𝔟s h𝔟's hrr => by
       obtain ⟨-, -, -, -, -, hcov, -⟩ := O.pf (centreYc S n mw hmw' hC (gT X)) (gT Z) h.gcells_subset U₁
         (fun c => p (Function.invFun (gctr S n) c.1)) v₁ h.lie h.skew hadm fun c => hp _
-      obtain ⟨-, -, -, hloc, -⟩ := O.pf (centreYc S n mw hmw' hC (gT X)) (gT Z) h.gcells_subset Ug
-        (fun c => p (Function.invFun (gctr S n) c.1)) vg hvg hskewg hadmg fun c => hp _
       have h1 := hcov u hu hu16 hadmu (rowsOf (ZSigma O.hD S.mM n (centreYc S n mw hmw' hC (gT X)) (gT Z)) 𝔟) (fun c => h𝔟 c.val) h𝔟s
       rw [← hrr, hg] at h1
       have hsplit : SplitBy (hD := O.hD) (RW := F.RW) (YSigma (S := TT) S.mM n (centreYc S n mw hmw' hC (gT X)) (gT Z))
           ((TT).ef ⁻¹' gset S n (X ∪ Z)) := fun q _ r _ hq => Or.inl (by rwa [YSigma_gcells] at hq)
-      have h2 := hloc (gset S n (X ∪ Z)) U' (fun c => p (Function.invFun (gctr S n) c.1)) v' h'.lie h'.skew hadm'
-        (fun c => hp _) hsplit hEq (fun _ _ _ => rfl) _ _ (fun c => h𝔟' c.val) (fun c => h𝔟' c.val) h𝔟's h𝔟's rfl
+      have h2 := PFConclusions.local_zone (O.pf (centreYc S n mw hmw' hC (gT X))) h.gcells_subset (t := fun c => p (Function.invFun (gctr S n) c.1))
+        (t' := fun c => p (Function.invFun (gctr S n) c.1)) hvg hskewg h'.lie h'.skew hadmg hadm' (fun c => hp _) (fun c => hp _) hsplit hEq (fun _ _ _ => rfl)
+        (fun c => h𝔟' c.val) (fun c => h𝔟' c.val) h𝔟's h𝔟's rfl
       have h3 := congrFun (congrFun h2 μ) x
       refine (ite_eq_left hx).symm.trans (h3.trans ((ite_eq_left hx).trans ?_))
       exact congrFun (congrFun h1 μ) x
@@ -170,11 +169,12 @@ theorem constituentPot_transform (hκ : 0 < κp) {K' : ι → Form1 N (SequenceA
   refine Finset.sum_congr rfl fun i hi => Finset.sum_congr rfl fun σ _ => ?_
   obtain ⟨hiT, hiY⟩ : i ∈ T ∧ (c i).X ⊆ Y := Finset.mem_filter.1 hi
   have hXY : (c i).X ∪ (Y \ (c i).X) = Y := Finset.union_sdiff_of_subset hiY
+  refine congrArg (HSMul.hSMul _) ?_
   refine term_congr_open _ σ (Real.one_lt_exp_iff.2 hκ) fun s hs => ?_
   have hp := norm_extPar_lt (n := n) (Real.exp_pos κp) hs
   refine Eq.trans (hr i _ _ fun μ x _ => ?_) (hK i hiT hiY _ hp)
   by_cases hx : S.ef x ∈ gset S n ((c i).X ∪ (Y \ (c i).X))
-  · exact rangedField_transform (hd i hiT hiY) (hd' i hiT hiY) hvg hskewg hu hu16 hg (by rw [hXY]; exact hEq)
+  · exact rangedField_transform (hd i hiT hiY) (hd' i hiT hiY) hvg hskewg hu hu16 hg (by rw [hXY]; exact hEq.mono Set.inter_subset_left)
       (h16 i hiT hiY) (hrow i hiT hiY) hp hx μ
   · refine (rangedField_eq_zero (hd' i hiT hiY) hp hx μ).trans ?_
     show 0 = Ad (u x) (rangedField O (Quad.move U₁ v₁) g A (c i).X (Y \ (c i).X) _ μ x)
@@ -203,7 +203,7 @@ theorem continuous_constituentPot (hκ : 1 ≤ κp) {P : Type*} [TopologicalSpac
     funext fun q => constituentPot_filter _
   rw [e]
   unfold rangedPotential
-  refine continuous_finsetSum _ fun i hi => continuous_finsetSum _ fun σ _ => ?_
+  refine continuous_finsetSum _ fun i hi => continuous_finsetSum _ fun σ _ => Continuous.fun_const_smul ?_ _
   obtain ⟨hiT, hiY⟩ : i ∈ T ∧ (c i).X ⊆ Y := Finset.mem_filter.1 hi
   set f : P → ({Δ // Δ ∈ (c i).Xᶜ} → ℂ) → ℂ := fun q s =>
     K q i (rangedField O (Quad.move U₁ v₁) g A (c i).X (Y \ (c i).X) (extPar s)) with hf

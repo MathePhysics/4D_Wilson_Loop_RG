@@ -61,7 +61,7 @@ theorem input_factor_eq (U V : Config N (SequenceAverages.N0 S))
 configuration, for a source supported in one block. -/
 theorem terminal_hold (U V : Config N (SequenceAverages.N0 S))
     (hM₃ : 3 ≤ S.mM) (hm : 2 ≤ m') (he : 2 ≤ e) (hR₀ : 21 * S.L ≤ S.L ^ (e - m'))
-    (hwide : WideDom S (S.ef ⁻¹' ΩD)) (hΩ : ∀ x : Fine, S.ef x ∈ ΩD) (hLT : 10 < S.L ^ S.mT)
+    (hwide : WideDom S (S.ef ⁻¹' ΩD)) (hLT : 10 < S.L ^ S.mT)
     {α C₁ : ℝ} (hC₁ : 0 ≤ C₁)
     (hLip : ∀ x y, |PartitionUnity.prof x - PartitionUnity.prof y| ≤ C₁ * |x - y|)
     (q : Cube)
@@ -105,6 +105,13 @@ theorem terminal_hold (U V : Config N (SequenceAverages.N0 S))
         change H (G (H (Dd b V κ f))) = 0
         rw [h0, map_zero, map_zero]
       rw [this, Pi.zero_apply, smul_zero]
+  by_cases hpD : S.ef p.1 ∈ ΩD
+  swap
+  · have hz : (fun (_ : Unit) x => ((determiningCutoff p x : ℝ) : ℂ) • (H * G * H) (Dd b V κ f) x) =
+        fun (_ : Unit) (_ : Fine) => (0 : Mat) :=
+      piece_zero_off hM hR hme heM hD hwide q (scalarCubeOp hM hR hme heM hD V q) (H (Dd b V κ f)) hpD hcut.supported
+    rw [hz]
+    exact (holderNorm_zero_le U β).trans hRhs
   by_cases hex : ∃ x0, Blocks.dinf x0 p.1 < S.L ^ S.toDomSeq.sc p.1 ∧ hWDir S hM hR hD q x0 ≠ 0
   swap
   · rw [hzero (Or.inl hex)]
@@ -124,7 +131,7 @@ theorem terminal_hold (U V : Config N (SequenceAverages.N0 S))
     (fun μ x h1 h2 => hUV μ x (ball_tcube_of_cutoff hM hR hD hM₃ q hx0 h0 h1)
       (ball_tcube_of_cutoff hM hR hD hM₃ q hx0 h0 h2))]
   have h := scalar_dirichlet_transpose_terminal_holder hM hR hme heM hD V hM₃ hqD hC₁ hLip F hW hbond b κ
-    hy ((mem_ptsB hM hR).1 hz) (hΩ p.1) (hData.fine_size p) hβ₀ hβ₁ hA f hf hfA (determiningCutoff p)
+    hy ((mem_ptsB hM hR).1 hz) hpD (hData.fine_size p) hβ₀ hβ₁ hA f hf hfA (determiningCutoff p)
     (Z := 2 ^ 15 * (S.L : ℝ) ^ 2) (I := 1) (by positivity) zero_le_one
     (fun x hx => hcut.supported x (by exact_mod_cast hx)) hcut.norm_le
     (fun x x' hd => by

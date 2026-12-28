@@ -1,7 +1,10 @@
 module
 
+public import CoreLean.ZoneIso
+public import CoreLean.CoverPull
 public import CoreLean.CoverSetting
-public import CoreLean.PolarisationKernel
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

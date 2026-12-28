@@ -40,17 +40,19 @@ theorem enl_step (hM3 : 3 ≤ S.mM) {q : Cube S hM hR} {r : ℕ} {z : Site (Sequ
 
 variable {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD}
 
-/-- **A bond of `Z(σ)` is an interior bond of every set containing `Y(σ)`.** -/
-theorem Z_bond_interior (hM3 : 3 ≤ S.mM) {m n : ℕ} {Yc σ : Set (Tor (ellT S.L S.mT))}
-    {W : Set (Site (SequenceAverages.N0 S))} (hW : YSigma (S := S) m n Yc σ ⊆ W) {μ : Fin 4}
+/-- **A bond of `Z(σ)` is an interior bond of `W`**, if `W` contains the enlargements `□^{(9)} ⊂ Y(σ)` of the walk
+cubes. -/
+theorem Z_bond_interior_cubes (hM3 : 3 ≤ S.mM) {m n : ℕ} {Yc σ : Set (Tor (ellT S.L S.mT))}
+    {W : Set (Site (SequenceAverages.N0 S))} (hW : ∀ q : Cube S hM hR, (toDomainsDirichlet S hM hR hD).InD q →
+      enl q 9 ⊆ YSigma (S := S) m n Yc σ → enl q 9 ⊆ W) {μ : Fin 4}
     {x : Site (SequenceAverages.N0 S)} (hx : x ∈ bondsOf (S.ef ⁻¹' ZSigma hD m n Yc σ) μ) :
     IsInteriorBond S W μ x := by
-  obtain ⟨⟨q, -, hY, x', hx', hxe⟩, -⟩ := hx
+  obtain ⟨⟨q, hq, hY, x', hx', hxe⟩, -⟩ := hx
   have hx4 : x ∈ enl q 4 := by
     show dist (S.ef x) _ ≤ _
     rw [← hxe]; exact hx'
   have hin : ∀ {z : Site (SequenceAverages.N0 S)} {r : ℕ}, r ≤ 9 → z ∈ enl q r → z ∈ W := fun hr hz =>
-    hW (hY (CoreLean.WalkFamilies.enl_mono q hr hz))
+    hW q hq hY (CoreLean.WalkFamilies.enl_mono q hr hz)
   have hμ := enl_step hM3 hx4 μ
   refine ⟨⟨hin (by norm_num) hx4, hin (by norm_num) hμ.1⟩, fun ν _ => ?_⟩
   have hν := enl_step hM3 hx4 ν
@@ -61,6 +63,13 @@ theorem Z_bond_interior (hM3 : 3 ≤ S.mM) {m n : ℕ} {Yc σ : Set (Tor (ellT S
   · rw [sub_add_cancel]; exact hin (by norm_num) hx4
   · have e : x - unit _ ν + unit _ μ + unit _ ν = x + unit _ μ := by abel
     rw [e]; exact hin (by norm_num) hμ.1
+
+/-- **A bond of `Z(σ)` is an interior bond of every set containing `Y(σ)`.** -/
+theorem Z_bond_interior (hM3 : 3 ≤ S.mM) {m n : ℕ} {Yc σ : Set (Tor (ellT S.L S.mT))}
+    {W : Set (Site (SequenceAverages.N0 S))} (hW : YSigma (S := S) m n Yc σ ⊆ W) {μ : Fin 4}
+    {x : Site (SequenceAverages.N0 S)} (hx : x ∈ bondsOf (S.ef ⁻¹' ZSigma hD m n Yc σ) μ) :
+    IsInteriorBond S W μ x :=
+  Z_bond_interior_cubes hM3 (fun _ _ h => h.trans hW) hx
 
 /-- **A bond whose six plaquettes lie in `X ⊂ W` is an interior bond of `W`.** -/
 theorem six_interior {W X : Set (Site (SequenceAverages.N0 S))} (hXW : X ⊆ W) {μ : Fin 4}

@@ -74,7 +74,7 @@ theorem parametrix_walks (G : GaugeGroup N) : ParametrixWalksStatement G hD RW :
     (Finset.sum_subtype (Finset.univ.filter fun sq => (toDomainsDirichlet S hM hR hD).InD sq)
       (fun sq => by simp) (fun sq => hbar sq c ^ 2)).symm.trans (hsum c hc)
   obtain ⟨Inv, h1, h2, h3, h4⟩ := parametrix_iii_core hsep q δ A θ CΓ θΘ hδ.le hθ ω b Aι hA rs Sb Ssq Isq hbar
-    (fun sq => (hSsq sq).1) (fun sq c hc => (hbar01 sq c).2.2 hc) hsum' x Γ ω₁ hfirst₁ hF1 hF2 ωΘ hΘ hr14 hr24
+    (fun sq => (hSsq sq).1) (fun sq c hS hc => (hbar01 sq c).2.2 hS hc) hsum' x Γ ω₁ hfirst₁ hF1 hF2 ωΘ hΘ hr14 hr24
     hsmall Φ Aop hΦ hexp (fun sq => hΓ sq.1 Φ (hΦ.mono (Set.subset_univ _)))
   refine ⟨Inv, h1, h2, h3, ?_⟩
   rw [hΘeq]

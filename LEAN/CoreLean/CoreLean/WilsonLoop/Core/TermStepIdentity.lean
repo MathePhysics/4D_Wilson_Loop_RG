@@ -55,6 +55,7 @@ at the fibre.
 * `Density.IsDensity.complexIntegral_term_eq_integral_regionChangeSum`: the identity of the step
   for a term of a density of an order `n ≥ 1`, with `Φ` bounded and the data regular by
   `prop:history-regular`(i).
+* `Density.IsDensity.exists_norm_expExponent_le`: `Φ` is bounded.
 
 ## Implementation notes
 
@@ -68,31 +69,21 @@ at the fibre.
   summand to be integrable in `φ`, hence the measurability of the terms of the regions jointly in
   `φ` and the variables of the step; this is the measurability of the integrand of the new term
   `T^{(n+1)}` (survey B7d), and it is proved there.
-* **`Φ`'s gauge invariance is a named property**, `ComponentForm.IsStepGaugeInvariant`, not a
-  theorem.  The Core proves it (the proof of `lem:step-term`, from `lem:problem-covariance`,
-  `lem:axial-representative`, `lem:action`(ii) and `lem:boundary-covariance`(i)) for the function
-  `Φ` formed with the axial minimal configuration and the set of the fields whose data have a
-  history.  A term (`CoreTerm`) carries an arbitrary minimal background (`IsDensityTerm`), so the
-  invariance need not hold for every term.  It holds when the background is the axial one, which
-  `IsDensityTerm` does not ask (ledger, `ours/assumed`).  The history set is free up to a `τ`-null
-  set, which does no harm: the invariance is asked at almost every field
-  (`Label.IsStepGaugeInvariant`), as the Core means it.
-* **`prop:history-regular`(i)** is taken as the named property `HistoryNumbers.HistoryRegular`
-  (`Core/HistoryRegular.lean`), which holds along the runs.  The proposition is stated for
-  the orders `m ≥ 1`.  At `n = 0` the data `V₀` need not be regular on `W⁺ = 𝕋`; there the Core
-  takes the support `Ω₁^∼`, formed with the cubes of `𝗋₁`, on which they are regular by
-  `lem:old-tests`(i) (the third remark after that lemma; `CoreTerm.stepDataRegular_of_ord_zero`).
-  The term-level identity takes the regularity as the hypothesis `StepDataRegular`, region by
-  region.
-* **`Φ` bounded** for the terms of a density is `Density.IsDensity.exists_norm_reducedIntegrand_le`
-  (`Core/DensityExponentBound.lean`): the regular families of a density are bounded on their sets;
-  for a term alone the regular families of the couplings are unconstrained, and the term-level
-  identity takes the bound as a hypothesis.  It holds for a term of a density whose regular
-  families are in their classes (`CoreTerm.IsDensityTerm.exists_norm_expExponent_le`).
+* **`Φ`'s gauge invariance** is the property `ComponentForm.IsStepGaugeInvariant`, at almost every
+  field and for almost every transformation; it is proved for the terms with the axial background in
+  `CoreTerm.IsDensityTerm.isStepGaugeInvariant` (`Core/TermGaugeInvariance.lean`).  A term carries
+  a Borel history set which is determined up to a `τ`-null set only (`IsDensityTerm.ae_history`),
+  so the invariance at every field, as in the Core, need not hold for every term.
+* **`prop:history-regular`(i)** is the named property `HistoryTests.HistoryRegular`
+  (`Core/HistoryRegular.lean`); its hypotheses are not formalised.  The proposition is stated for
+  the orders `m ≥ 1`; at `n = 0` the regularity of the data `V₀` comes from the tests of the step
+  on the supports `Ω_1^∼`. The term-level identity asks the regularity only where the tests of the
+  step pass (`DataRegularAtStep`).
+* **`Φ` bounded** is `IsDensity.exists_norm_expExponent_le`.  It holds for the terms of a density
+  (`Density.IsDensity`, whose regular families are bounded); for a term alone the regular families
+  of the couplings are unconstrained.
 * **The supports.**  The Core reads the regularity "on the support `W⁺`, which contains
-  `Ω^∼_{n+1}` and `Λ_n`"; `thm:step-identity` asks it on the supports `W(Ω_{n+1})` of the setting,
-  and only where the weight of the region does not vanish, which is what `StepDataRegular` says.
-  Regularity on `W⁺` gives it for supports in `W⁺` (`DataRegular.stepDataRegular`).
+  `Ω^∼_{n+1}` and `Λ_n`"; `thm:step-identity` asks it on the supports `W(Ω_{n+1})` of the setting.
 
 ## References
 
@@ -207,9 +198,9 @@ end HistoryTests.StepIdentitySetting
 numbers `K` of `thm:minimiser` there is `c > 0` such that every setting of `thm:step-identity`
 with the mean transports and `ε' = 2 L² (1 + κ_s) ε̂ ≤ c` has the reference families. -/
 theorem HistoryTests.StepIdentitySetting.exists_forall_hasReferenceFamilies [NeZero N]
-    [ConnectedSpace G.carrier] {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L)
-    (hr : G.IsLogRadius r) (hG : G.LieInput) :
-    ∃ c > (0 : ℝ), ∀ {eMc : ℕ} {C : CubeSystem} {H : HistoryTests C G} {O : OldTestsConstants}
+    [ConnectedSpace G.carrier] {r : ℝ}
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ e₀ R₀ : ℕ, ∀ K : MinimiserConstants G r L, ∃ c > (0 : ℝ), e₀ ≤ K.eM₁ → R₀ ≤ K.R₂ → ∀ {eMc : ℕ} {C : CubeSystem} {H : HistoryTests C G} {O : OldTestsConstants}
       {n : ℕ} {ℓ : Label C n} {hk : n < C.k} (T : H.StepIdentitySetting O K hr hG eMc ℓ hk),
       H.UsesMeanTransports → H.newDataConstant T.ε ≤ c → T.HasReferenceFamilies := by
   obtain ⟨c, hc, h⟩ := HistoryTests.exists_isStepReferenceFamily K hr hG
@@ -217,26 +208,42 @@ theorem HistoryTests.StepIdentitySetting.exists_forall_hasReferenceFamilies [NeZ
 
 /-! ### `Φ` on the fibres -/
 
+namespace Label
+
+variable {n : ℕ} (ℓ : Label C n) {hk : n < C.k}
+
+/-- **The bonds of a step lie farther than half a cube of `𝗋_n` from `Z_n`** (Core, the proof of `lem:step-term`: the transformations of the step "are
+supported beyond this neighbourhood"): a bond with an end in `Ω_{n+1}` is not among the bonds which the densities of the components read. -/
+theorem notMem_bondsNear_Z_of_mem_stepBonds {Ω : Finset (C.r (n + 1) hk).Idx} (hΩ : Ω ∈ ℓ.newRegions hk) {b : Fin 4 × Site (C.cellNum n)}
+    (hb : b ∈ C.stepBonds hk Ω) : b ∉ C.bondsNear n ℓ.ord_le (ℓ.Z n) := by
+  rintro ⟨⟨x, hx, h1⟩, ⟨y, hy, h2⟩⟩
+  have hd := ℓ.distGE_Z_of_mem_newRegions hΩ
+  have hs : C.M * C.R n * C.L ^ n ≤ C.M * C.R (n + 1) * C.L ^ (n + 1) := C.M_mul_R_mul_pow_le (Nat.le_succ n) hk
+  have h0 := C.one_le_M_mul_R_mul_pow (n + 1)
+  have e : 8 * C.M * C.R (n + 1) * C.L ^ (n + 1) = 8 * (C.M * C.R (n + 1) * C.L ^ (n + 1)) := by ring
+  rw [C.r_side] at h1 h2
+  rcases C.mem_stepBonds.1 hb with h | h
+  · have h3 := hd _ h x hx
+    rw [e] at h3
+    omega
+  · have h3 := hd _ h y hy
+    rw [e] at h3
+    omega
+
+end Label
+
 namespace DensityTerm.ComponentForm
 
 variable [NeZero N] {n : ℕ} {t : CoreTerm C G n} (f : t.ComponentForm) (c : DensityConstants C G)
 
 /-- **`Φ` is invariant on almost every fibre under the gauge transformations of
 `thm:step-identity`** (Core, the proof of `lem:step-term`, "The identity of the step": "So
-`Φ(V^u_n) = Φ(V_n)`", at "`∏_X τ_X`-almost every value of the other fields"; [WL] the proof of
-`prop:step-identity`, "We show that `𝒲_k(V_k^u) = 𝒲_k(V_k)`" for the numerator): at almost every
-value `φ` of the fields of the components, `Φ`, the reduced integrand (`fibreReducedIntegrand`;
-on a term of a density `e^{𝒲(U_n) − E}`, on a term of the numerator its product with the
-dressed loop), is invariant on the
-extensions of `rest φ` into the Haar bonds under the gauge transformations which are `id` at the
-points of `T^{(n+1)}` and outside the blocks of the points off `Z'^{∼5}_n`
-(`Label.IsStepGaugeInvariant`).
-
-A named property (ledger, `ours/assumed`): the Core proves it for the axial background and the
-set of the fields whose data have a history (`lem:problem-covariance`, `lem:axial-representative`,
-`lem:action`(ii), `lem:boundary-covariance`(i)); a term may carry another minimal background (see
-the module docstring).  The invariance is asked at almost every field of a fibre, so that it does
-not see a null set by which the history set of the term differs from that set. -/
+`Φ(V^u_n) = Φ(V_n)`", at "`∏_X τ_X`-almost every value of the other fields"): at almost every
+value `φ` of the fields of the components, `Φ` (`fibreExpExponent`) is invariant, at almost every
+extension of `rest φ` into the Haar bonds, under almost every gauge transformation which is `id` at
+the points of `T^{(n+1)}` and outside the blocks of the points off `Z'^{∼5}_n`
+(`Label.IsStepGaugeInvariant`).  It is proved for the terms with the axial background in
+`CoreTerm.IsDensityTerm.isStepGaugeInvariant` (`Core/TermGaugeInvariance.lean`). -/
 def IsStepGaugeInvariant (hk : n < C.k) : Prop :=
   ∀ᵐ φ ∂f.componentMeasure, t.label.IsStepGaugeInvariant hk (f.rest φ) (f.fibreReducedIntegrand c φ)
 
@@ -277,6 +284,12 @@ variable [NeZero N] {n : ℕ} {t : CoreTerm C G n} {c : DensityConstants C G}
 
 variable {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L}
   {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k}
+
+/-- Where `Φ` does not vanish, the field lies in the history set and `χ_n(Ω_n)` does not vanish
+there. -/
+theorem mem_history_of_expExponent_ne_zero {x : t.Field} (hx : t.expExponent c D x ≠ 0) :
+    x ∈ t.history ∧ t.testFunction c x ≠ 0 :=
+  Set.mem_of_indicator_ne_zero hx
 
 variable (t c) in
 /-- **The data of a term are regular on the support of each region of the step** (Core, the proof of
@@ -403,7 +416,6 @@ theorem HasHistorySupport.complexIntegral_eq_integral_regionChangeSum
     t.complexIntegral (fun V ↦ (F (stepAverage C.toScales c.hr n hk V) : ℂ)) =
       ∫ φ, (T.componentFibre hT f φ).regionChangeSum t' F (f.fibreReducedIntegrand c φ)
         ∂f.componentMeasure := by
-  obtain ⟨M, hM⟩ := hΦb
   obtain ⟨cF, hcF⟩ := hFb
   have hFM : Measurable fun V ↦ (F (stepAverage C.toScales c.hr n hk V) : ℂ) :=
     Complex.measurable_ofReal.comp (hF.comp (measurable_stepAverage _ _ _ _))
@@ -428,6 +440,107 @@ namespace Density
 open DensityTerm.ComponentForm HistoryTests
 
 variable [NeZero N] {n : ℕ} {ϱ : Density C G n} {c : DensityConstants C G} {S : DensitySpaces N C}
+
+/-- **`Φ` is bounded** (Core, the proof of `lem:step-term`, "The identity of the step": "It is
+bounded, the terms being bounded, the relic terms bounded above (`def:other-terms`(iii)), and the
+action of a configuration on the finite torus being bounded"), for every term of a density: `Φ`
+vanishes off the fields of the history set at which `χ_n(Ω_n) ≠ 0`, and there the real part of
+the exponent is bounded above, the background lying in the domains of the terms
+(`IsDensityTerm.backgroundIn`), the regular families of the density being bounded on their sets
+(`IsDensity.regular`, `IsDensity.regularC`), the `𝐑`-terms and the boundary terms on their domains
+(`IsDensityTerm.rTerm`, `IsDensityTerm.boundary`), the relic terms bounded above at the real
+arguments (`IsDensityTerm.relic`, `IsDensityTerm.fluct_mem`, `IsDensityTerm.boundaryField_mem`),
+and the action of a configuration with values in the compact group bounded on the finite torus. -/
+theorem IsDensity.exists_norm_expExponent_le (hϱ : ϱ.IsDensity c S) (i : ϱ.Index) :
+    ∃ M, ∀ x, ‖(ϱ.term i).expExponent c ϱ.couplings x‖ ≤ M := by
+  classical
+  have ht := hϱ.term i
+  set t := ϱ.term i with ht'
+  let s : Set t.Field := t.history ∩ {x | t.testFunction c x ≠ 0}
+  -- the functions which are bounded on the fields of the term
+  let B : (t.Field → ℂ) → Prop := fun f ↦ ∃ M, ∀ x ∈ s, ‖f x‖ ≤ M
+  have hadd : ∀ {f g : t.Field → ℂ}, B f → B g → B fun x ↦ f x + g x :=
+    fun ⟨M, hM⟩ ⟨M', hM'⟩ ↦ ⟨M + M', fun x hx ↦ norm_add_le_of_le (hM x hx) (hM' x hx)⟩
+  have hsub : ∀ {f g : t.Field → ℂ}, B f → B g → B fun x ↦ f x - g x :=
+    fun ⟨M, hM⟩ ⟨M', hM'⟩ ↦ ⟨M + M', fun x hx ↦ norm_sub_le_of_le (hM x hx) (hM' x hx)⟩
+  have hsum : ∀ {ι : Type} (I : Finset ι) {f : ι → t.Field → ℂ}, (∀ i ∈ I, B (f i)) →
+      B fun x ↦ ∑ i ∈ I, f i x := fun I f hf ↦ by
+    choose! M hM using hf
+    exact ⟨∑ i ∈ I, M i, fun x hx ↦ norm_sum_le_of_le _ fun i hi ↦ hM i hi x hx⟩
+  have hconst : ∀ z : ℂ, B fun _ ↦ z := fun z ↦ ⟨‖z‖, fun _ _ ↦ le_rfl⟩
+  have hbg : ∀ x ∈ s, _ := fun x hx ↦ ht.backgroundIn x hx.1 hx.2
+  -- the action on the compact space of the gauge fields
+  have hact : ∀ w : Site C.size → ℝ, B fun x ↦ weightedAction w (t.backgroundConfig x) := fun w ↦ by
+    have hc : Continuous fun F : GField G C.size ↦ weightedAction w F.toConfig :=
+      (continuous_weightedAction w).comp GField.continuous_toConfig
+    obtain ⟨M, hM⟩ := isCompact_univ.exists_bound_of_continuousOn hc.continuousOn
+    exact ⟨M, fun x _ ↦ hM (t.backgroundField x) (Set.mem_univ _)⟩
+  -- the regular part
+  have hreg : B fun x ↦ t.action.regularPart ϱ.couplings t.label (C.spacing 0) c.hG
+      (t.backgroundConfig x) := by
+    refine hsum _ fun j _ ↦ hsub (hsum _ fun z _ ↦ ?_)
+      (g := fun x ↦ ((ϱ.couplings.β (j + 1) + ϱ.couplings.βc (j + 1) : ℝ) : ℂ) *
+        weightedAction (t.action.cutoff (j + 1)) (t.backgroundConfig x)) ?_
+    · have hj := t.label.succ_le_k j
+      have hE : ∀ V : t.Field → Config N C.size,
+          (∀ x ∈ s, V x ∈ ({t.backgroundConfig x, 1} : Set _)) →
+          B (fun x ↦ (ϱ.couplings.E (j + 1) hj).sumIn (C.spacing 0) c.hG (t.label.Λ (j + 1)) (V x) z) ∧
+          B (fun x ↦ (ϱ.couplings.Ec (j + 1) hj).sumIn (C.spacing 0) c.hG (t.label.Λ (j + 1)) (V x) z) :=
+        fun V hV ↦ by
+        constructor
+        · refine hsum _ fun X hX ↦ ⟨c.E₀
+              * Real.exp (-c.κ * (C.pi (j + 1) (t.label.succ_le_k j)).linSize X), fun x hx ↦ ?_⟩
+          obtain ⟨hXd, hz, hXΛ⟩ := by simpa only [Finset.mem_filter] using hX
+          exact (hϱ.regular _ hj (Nat.succ_pos _) j.isLt).norm_le X hXd z hz _
+            ((hbg x hx).regular j X hXd hXΛ (V x) (hV x hx)).1
+        · refine hsum _ fun X hX ↦ ⟨c.Ec (j + 1)
+              * Real.exp (-c.κ * (C.pi (j + 1) (t.label.succ_le_k j)).linSize X), fun x hx ↦ ?_⟩
+          obtain ⟨hXd, hz, hXΛ⟩ := by simpa only [Finset.mem_filter] using hX
+          exact (hϱ.regularC _ hj (Nat.succ_pos _) j.isLt).norm_le X hXd z hz _
+            ((hbg x hx).regular j X hXd hXΛ (V x) (hV x hx)).2
+      have h1 := hE (fun x ↦ t.backgroundConfig x) fun x _ ↦ Or.inl rfl
+      have h2 := hE (fun _ ↦ 1) fun x _ ↦ Or.inr rfl
+      exact hadd (hsub h1.1 h2.1) (hsub h1.2 h2.2)
+    · obtain ⟨M, hM⟩ := hact (t.action.cutoff (j + 1))
+      exact ⟨_, fun x hx ↦ norm_mul_le_of_le le_rfl (hM x hx)⟩
+  -- the `𝐑`-part and the boundary part
+  have hR : B fun x ↦ t.action.rPart t.label (C.spacing 0) c.hG (t.backgroundConfig x) := by
+    refine hsum _ fun j _ ↦ hsum _ fun X hX ↦ hsub ⟨c.ϱ (j + 1)
+      * Real.exp (-c.κ * (C.pi (j + 1) (t.label.succ_le_k j)).linSize X), fun x hx ↦ ?_⟩ (hconst _)
+    exact (ht.rTerm j).norm_le X (Finset.mem_filter.1 hX).1 _
+      ((hbg x hx).rTerm j X hX _ (Or.inl rfl))
+  have hB : B fun x ↦ t.action.boundaryPart t.label (C.spacing 0) c.hG (t.backgroundConfig x)
+      (t.fluct x) (t.pending x) (t.boundaryField x) := by
+    refine hsum _ fun j _ ↦ hsum _ fun X hX ↦ ⟨c.B₀
+      * Real.exp (-c.κ * (C.pi (j + 1) (t.label.succ_le_k j)).linSize X), fun x hx ↦ ?_⟩
+    obtain ⟨ρ, hρ, -⟩ := ht.boundary j
+    exact hρ.norm_le X hX (t.fluct x) (t.pending x) _ ((hbg x hx).boundary j X hX)
+  obtain ⟨M₁, hM₁⟩ := hsub (hadd (hadd (hadd (hsub (hconst 0)
+    (hact (invCouplingSq ϱ.couplings.coupling t.action.cutoff n))) hreg) hR) hB)
+    (hconst t.action.const)
+  -- the relic terms at the real arguments
+  have hrel : ∀ r ∈ t.label.relics.attach, ∃ M : ℝ, ∀ x ∈ s,
+      ((t.action.relic r.1 (t.label.relic_scale_le_k r.2)).term
+        {(t.action.relic r.1 (t.label.relic_scale_le_k r.2)).cube}
+        (PairOn.ofCurrent (C.spacing 0) c.hG _ (t.backgroundConfig x)) (t.fluct x) (t.pending x) 1
+        fun i ↦ t.boundaryField x (i + 1)).re ≤ M := fun r _ ↦ by
+    obtain ⟨ρ, hρ, -⟩ := ht.relic r.1 r.2
+    obtain ⟨M, hM⟩ := hρ.bddAbove
+    exact ⟨M, fun x hx ↦ hM (t.fluct x) (t.pending x) _ ((hbg x hx).relic r.1 r.2)
+      ⟨PairOn.isReal_ofCurrent c.hG (Complex.ofReal_im _) (t.isGField_backgroundConfig x),
+        ht.fluct_mem x hx.1, fun _ ↦ G.carrier.one_mem,
+        fun i ↦ ht.boundaryField_mem x hx.1 (i + 1)⟩⟩
+  choose! M₂ hM₂ using hrel
+  refine ⟨Real.exp (M₁ + ∑ r ∈ t.label.relics.attach, M₂ r), fun x ↦ ?_⟩
+  by_cases hx : x ∈ s
+  · rw [CoreTerm.expExponent_of_mem hx.1 hx.2, Complex.norm_exp, CoreTerm.exponent, Complex.add_re]
+    refine Real.exp_le_exp.2 (add_le_add ((Complex.re_le_norm _).trans ?_) ?_)
+    · rw [TermAction.eval, ← zero_sub (weightedAction _ _)]
+      exact hM₁ x hx
+    · rw [TermAction.relicPart, Complex.re_sum]
+      exact Finset.sum_le_sum fun r hr ↦ hM₂ r hr x hx
+  · rw [CoreTerm.expExponent, Set.indicator_of_notMem hx, norm_zero]
+    exact (Real.exp_pos _).le
 
 variable {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L}
   {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {hk : n < C.k}

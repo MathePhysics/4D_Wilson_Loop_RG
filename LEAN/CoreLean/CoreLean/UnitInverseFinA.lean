@@ -60,7 +60,7 @@ theorem uip_facts (hGc : IsClosed G.mats) (hcomp : G.carrier ≤ G.complexified)
     (hn : n < S.k) {mw : ℕ} (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR Set.univ) {RW RX KΓ : ℕ} (hRW0 : RW ≠ 0) (hRWX : RW ≠ RX)
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW RX KΓ : ℕ} (hRW0 : RW ≠ 0) (hRWX : RW ≠ RX)
     (hKW : KΓ ≤ RW) (hsep : 27 * ((20 + 2 * RW) * (walkSeq S n mw hmw hC).L) ≤ (walkSeq S n mw hmw hC).R)
     {ccube cE cGam cGam' : ℝ} (hcG' : 0 < cGam') (hc32 : cGam' ≤ 1 / 32)
     {CU δU aw : ℝ} (hCU : 0 ≤ CU) (hδU : 0 < δU) (haw : 0 < aw) {I : Type} {ω : I → RWalk hD RW} {b : I → ℝ}
@@ -74,14 +74,14 @@ theorem uip_facts (hGc : IsClosed G.mats) (hcomp : G.carrier ≤ G.complexified)
     (hπK : ∀ ι Φ, (projD hG (walkSeq S n mw hmw hC)).comp (K ι Φ) = K ι Φ)
     {rM r : ℝ} (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) (hSb : Sb ⊆ bStarO S n)
     (hexpU : ∀ Φ, Admissible hD RW (QGam (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam) Set.univ Φ →
-      WalkConfig G (walkSeq S n mw hmw hC) Set.univ aw Φ.U →
+      WalkConfig G (walkSeq S n mw hmw hC) ΩD aw Φ.U →
       (∃ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n,
         σ.Vref = RetainedUnit.Vq (hS S) S.mT S.k Φ.U n ∧ (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) ∧
           (∀ b, b ∈ σ.bset ↔ b ∈ bOext S n)) ∧
       ∀ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n,
         (σ.Vref = RetainedUnit.Vq (hS S) S.mT S.k Φ.U n ∧ (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) ∧
           (∀ b, b ∈ σ.bset ↔ b ∈ bOext S n)) →
-        IsWalkExpansion K Φ (GammaS hG S n Set.univ Φ.U 0 σ Sb))
+        IsWalkExpansion K Φ (GammaS hG S n ΩD Φ.U 0 σ Sb))
     (q : Cube (walkSeq S n mw hmw hC) hM hR)
     (hlong : ∀ ι, ¬ (ω ι).X ⊆ enl q KΓ → ∀ Φ, Admissible hD RW
         (QGam (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam) (ω ι).X Φ →
@@ -89,7 +89,7 @@ theorem uip_facts (hGc : IsClosed G.mats) (hcomp : G.carrier ≤ G.complexified)
       ∀ c' ∈ {c : LBond (walkSeq S n mw hmw hC) | c ∈ sBondSet S n Sb ∧ cm c ∈ enl q 0}, ∀ Z,
         ‖entry (K ι Φ) c c' Z‖ ≤ b ι * Real.exp (-(11 * δU * ((walkSeq S n mw hmw hC).L : ℝ) ^
           (walkSeq S n mw hmw hC).mM)) * Real.exp (-(δU / 2 * (ω ι).dist (cm c) (cm c'))) * ‖Z‖)
-    (hTL : TrivLandau hG (oldSeq S n) Set.univ) (hh : 1 ≤ hS S) (hm : 1 ≤ S.mT)
+    (hTL : TrivLandau hG (oldSeq S n) ΩD) (hh : 1 ≤ hS S) (hm : 1 ≤ S.mT)
     (hLog : ∀ W : (Matrix (Fin N) (Fin N) ℂ)ˣ, W ∈ G.carrier → ‖(W : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ r →
       (1 / Complex.I : ℂ) • LogM (W : Matrix (Fin N) (Fin N) ℂ) ∈ G.lie)
     (hrM : 0 < rM) (hrMG : rM ≤ r / (16 * Lr (hS S))) {γf : ℝ} (hγf : 0 < γf) (hγf1 : γf ≤ 1)
@@ -98,7 +98,7 @@ theorem uip_facts (hGc : IsClosed G.mats) (hcomp : G.carrier ≤ G.complexified)
       ∀ μ : LBond (oldSeq S n) → Matrix (Fin N) (Fin N) ℂ, (∀ c, μ c ∈ G.lie) →
         γf * ∑ b ∈ Finset.univ.filter (· ∈ bStarO S n), hs2 (formOfDataL S n Sb μ b.1 b.2) ≤
           (wpair (fun _ : LBond (oldSeq S n) => (1 : ℂ)) μ
-            (GammaS hG S n Set.univ RelativeAverage.oneC 0 σ Sb μ)).re)
+            (GammaS hG S n ΩD RelativeAverage.oneC 0 σ Sb μ)).re)
     {t₀ : ℝ} (ht₀ : 1 < t₀) (hthr : t₀ * (36 * cGam') ≤ min ccube (min cE cGam))
     (hsmT : 4 * ((walkSeq S n mw hmw hC).toContSeq).c1 (1 / 2) δU * (Real.sqrt N * (2 * (countND RW * CU) / t₀)) ≤
       γf / 8)
@@ -124,7 +124,7 @@ theorem uip_facts (hGc : IsClosed G.mats) (hcomp : G.carrier ≤ G.complexified)
 
 /-- **`lem:unit-inverse-walks`(i), (ii)** from the facts at the pairs: `Γ^U_□ = gamU 𝔔'_Γ R_W S_□ F'_□`. -/
 theorem uip_i_ii {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R}
-    (hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT T.L T.mT)))) {RW : ℕ} (hRM : T.L ≤ T.R * T.L ^ T.mM)
+    {ΩD : Set (Tor (ellT T.L T.mT))} (hD : GridDirichlet T hM hR ΩD) [Fact (T.IsWide ΩD)] {RW : ℕ} (hRM : T.L ≤ T.R * T.L ^ T.mM)
     {𝔔 𝔔' : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)} (h𝔔 : IsLocalDomains G 𝔔)
     (h𝔔' : IsLocalDomains G 𝔔') (hadm : ∀ Y Φ, Admissible hD RW 𝔔' Y Φ → Admissible hD RW 𝔔 Y Φ)
     {CU δU : ℝ} (hδU : 0 ≤ δU) {I : Type} {ω : I → RWalk hD RW} {b : I → ℝ}

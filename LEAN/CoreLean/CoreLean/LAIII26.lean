@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.LAFieldDecay
+public import CoreLean.SF2
+public import CoreLean.LAFieldBounds
 
 @[expose] public section
 
@@ -42,7 +43,7 @@ theorem fieldBounds_decay {G : GaugeGroup N} (hG : G.LieInput) {m n : ℕ} {Yc :
     {K0 : I0 → Quad S N → (LBond S → Mat) →L[ℂ] F1} {ωT : IT → RWalk hD RW} {KT : IT → Quad S N → Src →L[ℂ] F1}
     {c₁₂ C₁₉ a₃ a₅ : ℝ}
     (hPF : PFConclusions hG m n Yc κp β B δ θ ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅)
-    (hC : 0 ≤ C₁₉) (hL : 2 ≤ S.L) (h27 : 27 ≤ S.R) (hθ : 0 < θ)
+    (hC : 0 ≤ C₁₉) (hL : 2 ≤ S.L) (hθ : 0 < θ)
     (hr : S.toContSeq.r1 (1 / 2) (θ / 2) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (σ : Finset Torus) (hσ : (σ : Set Torus) ⊆ paramCubes (S := S) m n Yc)
     (U : Config N (SequenceAverages.N0 S)) (t : σ → ℂ) (v : Q4) (hv : LieCQuad G v)
@@ -61,16 +62,16 @@ theorem fieldBounds_decay {G : GaugeGroup N} (hG : G.LieInput) {m n : ℕ} {Yc :
       γ'.length ≤ S.L ^ i → ∀ Z : Mat, ‖Ad ((Quad.move U v).U.hol γ') Z‖ ≤ 2 * ‖Z‖) :
     RetainedSmallField.FieldBounds S X i (Quad.move U v).U β
       ((20 * C₁₉ * S.toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κp) * Bb) *
-        Real.exp (-(27 / 2 * (θ / 2) * (S.L ^ S.mM : ℕ))) ^ (n - iX - 1))
+        Real.exp (-(1 / 2 * (θ / 2) * (S.R * S.L ^ S.mM : ℕ))) ^ (n - iX - 1))
       ((paramField hG m n Yc σ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ t) (Quad.move U v) 𝔟).val -
         (paramField hG m n Yc σ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ t) (Quad.move U v) 0).val) := by
-  have hblk := (step_field_i hG hPF hC hL h27 hθ hr σ hσ U t v hv hanti hadm ht 𝔟 h𝔟l h𝔟s hlayer hBb0 hBb).2.2.2
+  have hblk := (step_field_i hG hPF hC hL hθ hr σ hσ U t v hv hanti hadm ht 𝔟 h𝔟l h𝔟s hlayer hBb0 hBb).2.2.2
   set η₀ := 20 * C₁₉ * S.toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κp) * Bb with hη₀d
-  set ω := Real.exp (-(27 / 2 * (θ / 2) * (S.L ^ S.mM : ℕ))) with hωd
+  set ω := Real.exp (-(1 / 2 * (θ / 2) * (S.R * S.L ^ S.mM : ℕ))) with hωd
   have hω0 : 0 ≤ ω := (Real.exp_pos _).le
   have hω1 : ω ≤ 1 := Real.exp_le_one_iff.2 (by
     have : (0 : ℝ) ≤ (S.L ^ S.mM : ℕ) := Nat.cast_nonneg _
-    have : 0 ≤ 27 / 2 * (θ / 2) * ((S.L ^ S.mM : ℕ) : ℝ) := by positivity
+    have : 0 ≤ 1 / 2 * (θ / 2) * ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by positivity
     linarith)
   have hη₀ : 0 ≤ η₀ := by rw [hη₀d]; positivity
   have hpow : 0 ≤ ω ^ (n - iX - 1) := pow_nonneg hω0 _

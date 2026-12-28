@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.GridU17
 public import CoreLean.SecondEntry25
 public import CoreLean.StepActBound
 
@@ -108,15 +109,15 @@ namespace ActStep
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
-  (A : ActStep hG rM F hj hmw hC γ CD) {Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD) {Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))}
 
 /-- The parameters of the cubes of `W ∖ Z'_0`, extended by zero. -/
-def ext0 (_ : ActStep hG rM F hj hmw hC γ CD) (Z : Finset (scaleGrid S n).Idx) (W : Finset (scaleGrid S (n + 1)).Idx)
+def ext0 (_ : ActStep hG rM F hj hmw hC ΩD γ CD) (Z : Finset (scaleGrid S n).Idx) (W : Finset (scaleGrid S (n + 1)).Idx)
     (s : (scaleGrid S (n + 1)).Idx → ℂ) : (scaleGrid S (n + 1)).Idx → ℂ :=
   fun C => if C ∈ W ∧ C ∉ coarseSet S hj Z then s C else 0
 
 /-- The cubes of `W ∖ Z'_0` by their centres. -/
-def σT (_ : ActStep hG rM F hj hmw hC γ CD) (Z : Finset (scaleGrid S n).Idx) (W : Finset (scaleGrid S (n + 1)).Idx) :
+def σT (_ : ActStep hG rM F hj hmw hC ΩD γ CD) (Z : Finset (scaleGrid S n).Idx) (W : Finset (scaleGrid S (n + 1)).Idx) :
     Finset (Tor (ellT S.L S.mT)) := (W \ coarseSet S hj Z).image (gctr S (n + 1))
 
 /-- The coordinates of the parameters on the centres. -/

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoundaryCounts
+public import CoreLean.WilsonLoop.Core.FinerSum
 
 /-!
 # The count of the relic terms

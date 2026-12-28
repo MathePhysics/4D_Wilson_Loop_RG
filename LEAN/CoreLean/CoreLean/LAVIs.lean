@@ -60,6 +60,18 @@ theorem retainedBaseFieldBounds_gauge {G : GaugeGroup N} {S : SeqDom} (hG : G.Li
     rw [GaugeGroup.opNorm_Ad (hu x)]
     exact h2 μ x hx hx' h6
 
+/-- **(b) is gauge covariant**, by `∇_{U^u}Ad_uA' = Ad_u∇_UA'`. -/
+theorem formBoundOn_gauge {G : GaugeGroup N} {S : SeqDom} {X : Set (Site (SequenceAverages.N0 S))} {U : Config N (SequenceAverages.N0 S)}
+    {A' : Form1 N (SequenceAverages.N0 S)} {n' : ℝ} {u : Site (SequenceAverages.N0 S) → Matˣ} (hu : ∀ x, u x ∈ G.carrier) (h : FormBoundOn S X U A' n') :
+    FormBoundOn S X (U.gauge u) (AdF1 u A') n' := fun x hx => by
+  have h1 : ‖fun μ => AdF1 u A' μ x‖ = ‖fun μ => A' μ x‖ := pi_norm_Ad (hu x) fun μ => A' μ x
+  have h2 : ∀ q, ‖Transports.gradU (aC S) (U.gauge u) (AdF1 u A') q x‖ = ‖Transports.gradU (aC S) U A' q x‖ := fun q => by
+    show ‖Dfw (aC S) (U.gauge u) q.1 (AdF0 u (A' q.2)) x‖ = _
+    rw [Dfw_gauge]
+    exact GaugeGroup.opNorm_Ad (hu x) _
+  rw [h1]
+  exact ⟨(h x hx).1, fun μ ν hP => by rw [h2]; exact (h x hx).2 μ ν hP⟩
+
 open RetainedSmallField in
 /-- **(c) is gauge covariant**: the sizes of the transformed forms at the transformed gauge field are those of the
 forms. -/
@@ -98,31 +110,18 @@ theorem layerChoice_gauge (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
       (Q : PairSetting hG S) (hSL : S.L = R₀.L) (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
       (hn : n < S.k) (hΩ2 : S.Ω (n + 2) = ∅) (hRS : 27 ≤ S.R) (hmc : Q.mc ≤ S.mM)
       (hMQ : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) (hmn : S.mM + n ≤ (TT).mT + (TT).k)
-      (Y : Finset (Tor (ellT (TT).L (TT).mT))) (hYL : Y ⊆ (lat_piSide_finite (S := TT) hmn).toFinset)
+      (Y : Finset (Tor (ellT (TT).L (TT).mT))) {W : Set (Site (SequenceAverages.N0 S))}
+      (hWn : SupportNear S W) (hYL : Y ⊆ (lat_piSide_finite (S := TT) hmn).toFinset)
       (c : ℝ) (hc : (S.L : ℝ) ^ S.mM * (c + c) ≤ cdl)
-      (q : PairOn (N := N) S (centreYc S n mw hmw' hC Y)) (d : LayerChoice S n mw hmw' hC hG Q hn hmc hRS c Y q)
+      (q : PairOn (N := N) S (centreYc S n mw hmw' hC Y)) (d : LayerChoice S n mw hmw' hC hG Q hn hmc hRS W c Y q)
       (u : Site (SequenceAverages.N0 S) → Matˣ) (hu : ∀ x, u x ∈ G.carrier),
-      ∃ d' : LayerChoice S n mw hmw' hC hG Q hn hmc hRS c Y (gaugePair S u q), d'.t = d.t ∧ d'.U = d.U.gauge u ∧
+      ∃ d' : LayerChoice S n mw hmw' hC hG Q hn hmc hRS W c Y (gaugePair S u q), d'.t = d.t ∧ d'.U = d.U.gauge u ∧
         d'.A' = AdF1 u d.A' ∧ d'.J = AdF1 u d.J ∧ d'.K = AdF2 u d.K ∧ d'.ψ = AdF0 u d.ψ ∧ d'.p = AdF1 u d.p := by
   obtain ⟨cdl, hcdl, hLC⟩ := layerChoice_nonempty G hG hGc hconn R₀ hR₀ P₀ hP₀
   refine ⟨cdl, hcdl, ?_⟩
-  intro S n mw hmw' hC Q hSL hSame hϱ hn hΩ2 hRS hmc hMQ hmn Y hYL c hc q d u hu
-  -- (b) for the transformed form: `∇_{U^u}Ad_uA' = Ad_u∇_UA'`
-  have hgrad : ∀ x, (fun q : Fin 4 × Fin 4 => Transports.gradU (aC S) (d.U.gauge u) (AdF1 u d.A') q x) =
-      fun q => Ad (u x) (Transports.gradU (aC S) d.U d.A' q x) := fun x => by
-    funext q
-    show Dfw (aC S) (d.U.gauge u) q.1 (AdF0 u (d.A' q.2)) x = _
-    rw [Dfw_gauge]
-    rfl
-  have hb : ∀ x ∈ fineSet S (centreYc S n mw hmw' hC Y), vectorBlockSpacing S x * ‖fun μ => AdF1 u d.A' μ x‖ +
-      vectorBlockSpacing S x ^ 2 * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (aC S) (d.U.gauge u) (AdF1 u d.A') q x‖ ≤
-        d.n' := fun x hx => by
-    rw [hgrad x]
-    show vectorBlockSpacing S x * ‖fun μ => Ad (u x) (d.A' μ x)‖ + _ ≤ _
-    rw [pi_norm_Ad (hu x), pi_norm_Ad (hu x)]
-    exact d.hb x hx
+  intro S n mw hmw' hC Q hSL hSame hϱ hn hΩ2 hRS hmc hMQ hmn Y W hWn hYL c hc q d u hu
   -- the second entry at the interior bonds
-  have hJ : ∀ μ x, IsInteriorBond S (fineSet S (centreYc S n mw hmw' hC Y)) μ x →
+  have hJ : ∀ μ x, IsInteriorBond S (fineSet S (centreYc S n mw hmw' hC Y ∩ latSupport S W)) μ x →
       AdF1 u d.J μ x = Ds2 (aC S) (d.U.gauge u) (AdF2 u d.K) μ x + D0 (aC S) (d.U.gauge u) (AdF0 u d.ψ) μ x +
         AdF1 u d.p μ x := fun μ x hb' => by
     rw [Ds2_gauge, D0_gauge]
@@ -142,10 +141,10 @@ theorem layerChoice_gauge (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
     show Ad (u b.val.2) (formValue S (centreYc S n mw hmw' hC Y) q.2 b.val.1 b.val.2) = Ad (u b.val.2) (d.J b.val.1 b.val.2)
     unfold formValue
     rw [dif_pos b.2, ← d.hq2]
-  exact hLC S n mw hmw' hC Q hSL hSame hϱ hn hΩ2 hRS hmc hMQ hmn Y hYL c hc (gaugePair S u q) d.t d.n' d.γ₀ d.ht
+  exact hLC S n mw hmw' hC Q hSL hSame hϱ hn hΩ2 hRS hmc hMQ hmn Y hWn hYL c hc (gaugePair S u q) d.t d.n' d.γ₀ d.ht
     d.hn' d.hγ₀ d.hsum (d.U.gauge u) (AdF1 u d.A') (AdF1 u d.J) (AdF2 u d.K) (AdF0 u d.ψ) (AdF1 u d.p)
     (fun μ x => G.carrier.mul_mem (G.carrier.mul_mem (hu x) (d.hU μ x)) (G.carrier.inv_mem (hu _)))
-    (retainedBaseFieldBounds_gauge hG hu d.ha) (fun μ x => G.Ad_mem_lieC_of_mem (hu x) (d.hA'l μ x)) hb
+    (retainedBaseFieldBounds_gauge hG hu d.ha) (fun μ x => G.Ad_mem_lieC_of_mem (hu x) (d.hA'l μ x)) (formBoundOn_gauge hu d.hb)
     (fun μ ν x => G.Ad_mem_lieC_of_mem (hu x) (d.hKl μ ν x)) (fun x => G.Ad_mem_lieC_of_mem (hu x) (d.hψl x))
     (fun μ x => G.Ad_mem_lieC_of_mem (hu x) (d.hpl μ x))
     (fun μ ν x => by show Ad (u x) (d.K ν μ x) = -Ad (u x) (d.K μ ν x); rw [d.skew, Ad_neg]) hJ

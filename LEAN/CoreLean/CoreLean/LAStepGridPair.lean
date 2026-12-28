@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LAStepRep
 public import CoreLean.LAStepGridPV
 public import CoreLean.LAStepGridClause
 
@@ -37,15 +38,15 @@ variable {G : GaugeGroup N} {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedCon
   {mw : ℕ} {hmw : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw} {hj : n < 𝒢.S.k}
   {hmw' : mw ≤ (oldSeq 𝒢'.S n).mM} {hC' : RetainedBaseCells (oldSeq 𝒢'.S n) mw} {hj' : n < 𝒢'.S.k}
   {γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ : ℝ}
-  {O : StepObjs hG rM F hj hmw hC 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
-  {O' : StepObjs hG rM F hj' hmw' hC' 𝒢'.Q 𝒢'.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇} {Z : Set 𝒢.Tr} {Z' : Set 𝒢'.Tr}
+  {ΩD : Set (Tor (ellT (WalkFamilies.walkSeq 𝒢.S n mw hmw hC).L (WalkFamilies.walkSeq 𝒢.S n mw hmw hC).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw hC ΩD 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+  {ΩD' : Set (Tor (ellT (WalkFamilies.walkSeq 𝒢'.S n mw hmw' hC').L (WalkFamilies.walkSeq 𝒢'.S n mw hmw' hC').mT))} [Fact (𝒢'.S.IsWide ΩD')] {O' : StepObjs hG rM F hj' hmw' hC' ΩD' 𝒢'.Q 𝒢'.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇} {Z : Set 𝒢.Tr} {Z' : Set 𝒢'.Tr}
 
 /-- **The transported pair is the only pair with the values of `q` at the corresponding bonds.** -/
 theorem StepGrid.pair_eq (D : StepGrid 𝒢 𝒢' O O' Z Z') {τ : GridMaps.GridMap 𝒢.S 𝒢'.S n (fineSet 𝒢.S Z)}
     (hσ : D.τ.σ = τ.σ) (hτ : ∀ x ∈ fineSet 𝒢.S Z, D.τ.map x = τ.map x) {q : PairOn (N := N) 𝒢.S Z} {q'' : PairOn (N := N) 𝒢'.S Z'}
-    (hq : PairCorr 𝒢 𝒢' τ q q'') : q'' = pairPush (G := D.W) D.sub_X D.onto_T q := by
-  have key : ∀ b : XBonds 𝒢'.S Z', q''.1 b = (pairPush (G := D.W) D.sub_X D.onto_T q).1 b ∧
-      q''.2 b = (pairPush (G := D.W) D.sub_X D.onto_T q).2 b := by
+    (hq : PairCorr 𝒢 𝒢' τ q q'') : q'' = D.push q := by
+  have key : ∀ b : XBonds 𝒢'.S Z', q''.1 b = (D.push q).1 b ∧
+      q''.2 b = (D.push q).2 b := by
     rintro ⟨⟨μ, x'⟩, hb⟩
     obtain ⟨x, hx, hxe⟩ := xbond_pre (G := D.W) D.sub_X D.onto_T ⟨(μ, x'), hb⟩
     have hxe' : τ.map x = x' := (hτ x hx.1).symm.trans hxe
@@ -90,8 +91,10 @@ theorem pair_grid (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) 
       {𝒢 𝒢' : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM} {mw : ℕ} {hmw : mw ≤ (oldSeq 𝒢.S n).mM}
       {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw} {hj : n < 𝒢.S.k} {hmw' : mw ≤ (oldSeq 𝒢'.S n).mM}
       {hC' : RetainedBaseCells (oldSeq 𝒢'.S n) mw} {hj' : n < 𝒢'.S.k} {γ B c₁₂ C₁₉ a₃ a₅ αb αp₀ αp₁ : ℝ}
-      {O : StepObjs hG rM F hj hmw hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
-      {O' : StepObjs hG rM F hj' hmw' hC' 𝒢'.Q 𝒢'.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)]
+      {O : StepObjs hG rM F hj hmw hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+      {ΩD' : Set (Tor (ellT (TT').L (TT').mT))} [Fact (𝒢'.S.IsWide ΩD')]
+      {O' : StepObjs hG rM F hj' hmw' hC' ΩD' 𝒢'.Q 𝒢'.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
       {gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
         CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁)
           (baseSite 𝒢.S m k.1)}
@@ -118,21 +121,22 @@ theorem pair_grid (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) 
     ∀ {q : PairOn (N := N) 𝒢.S Z} {q'' : PairOn (N := N) 𝒢'.S Z'}, τ.σ = 1 ∨ (𝒢.PairReal q ∧ 3 * εf ≤ εg) → PairCorr 𝒢 𝒢' τ q q'' →
     ∀ {U : SupportedConfig 𝒢.S (fineSet 𝒢.S Z) N} {A' : XBonds 𝒢.S Z → Mat} {K : Form2 N (SequenceAverages.N0 𝒢.S)}
       {ψ : Form0 N (SequenceAverages.N0 𝒢.S)} {p : Form1 N (SequenceAverages.N0 𝒢.S)},
-      𝒢.StepRep 𝒢.Q.Br 𝒢.Q.one_le_Br Z αp₀ αp₁ q U A' K ψ p →
+      𝒢.StepRep 𝒢.Q.Br 𝒢.Q.one_le_Br Z αp₀ αp₁ q U A' K ψ p → PairArgs 𝒢.OD 𝒞.T Y q U →
+      (∀ U'', RealCorr 𝒢 𝒢' τ U U'' → PairArgs 𝒢'.OD 𝒞'.T Y' q'' U'') →
       -- the dependence of the two potentials on the function
       (∀ A A₁ : 𝒢.Fld, 𝒢.IsField 𝒞.g εf A → 𝒢.IsField 𝒞.g εf A₁ → 𝒢.AgreeOn Y A A₁ →
-        (pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ Y (restrictPairTo 𝒢.S Z Y q)).V A =
-        (pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ Y (restrictPairTo 𝒢.S Z Y q)).V A₁) →
-      (∀ U₁ A₁' K₁ ψ₁ p₁, 𝒢'.StepRep 𝒢'.Q.Br 𝒢'.Q.one_le_Br Z' αp₀ αp₁ q'' U₁ A₁' K₁ ψ₁ p₁ →
+        (pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ (𝒞.args Y) Y (restrictPairTo 𝒢.S Z Y q)).V A =
+        (pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ (𝒞.args Y) Y (restrictPairTo 𝒢.S Z Y q)).V A₁) →
+      (∀ U₁ A₁' K₁ ψ₁ p₁, 𝒢'.StepRep 𝒢'.Q.Br 𝒢'.Q.one_le_Br Z' αp₀ αp₁ q'' U₁ A₁' K₁ ψ₁ p₁ → PairArgs 𝒢'.OD 𝒞'.T Y' q'' U₁ →
         ∀ A A₁ : 𝒢'.Fld, 𝒢'.IsField 𝒞'.g εf A → 𝒢'.IsField 𝒞'.g εf A₁ → 𝒢'.AgreeOn Y' A A₁ →
-        (pairPot O' gp' hmc' hRS' hmn' 𝒞'.g (fun j => (𝒞'.cutT hE₀ j).E) 𝒞'.cutβ αp₀ αp₁ Y'
+        (pairPot O' gp' hmc' hRS' hmn' 𝒞'.g (fun j => (𝒞'.cutT hE₀ j).E) 𝒞'.cutβ αp₀ αp₁ (𝒞'.args Y') Y'
           (restrictPairTo 𝒢'.S Z' Y' q'')).V A =
-        (pairPot O' gp' hmc' hRS' hmn' 𝒞'.g (fun j => (𝒞'.cutT hE₀ j).E) 𝒞'.cutβ αp₀ αp₁ Y'
+        (pairPot O' gp' hmc' hRS' hmn' 𝒞'.g (fun j => (𝒞'.cutT hE₀ j).E) 𝒞'.cutβ αp₀ αp₁ (𝒞'.args Y') Y'
           (restrictPairTo 𝒢'.S Z' Y' q'')).V A₁) →
     ∀ {A : 𝒢.Fld} {A'' : 𝒢'.Fld}, 𝒢.IsField 𝒞.g εf A → 𝒢'.IsField 𝒞'.g εf A'' → FieldCorr 𝒢 𝒢' τ Y A A'' →
-      (pairPot O' gp' hmc' hRS' hmn' 𝒞'.g (fun j => (𝒞'.cutT hE₀ j).E) 𝒞'.cutβ αp₀ αp₁ Y'
+      (pairPot O' gp' hmc' hRS' hmn' 𝒞'.g (fun j => (𝒞'.cutT hE₀ j).E) 𝒞'.cutβ αp₀ αp₁ (𝒞'.args Y') Y'
         (restrictPairTo 𝒢'.S Z' Y' q'')).V A'' =
-      (pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ Y (restrictPairTo 𝒢.S Z Y q)).V A := by
+      (pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ (𝒞.args Y) Y (restrictPairTo 𝒢.S Z Y q)).V A := by
   refine Classical.byContradiction fun hcon => ?_
   obtain ⟨a₀, εg, ha₀, hεg, HG⟩ := PV_grid G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM hh hPG β hβ0 hβ1
   obtain ⟨cQr, Kf, cmf, amr, c₁₅r, Cbc, Cb, hcQr, hKf, hcmf, hamr, hc₁₅r, hCbc, hCb, HR⟩ :=
@@ -150,9 +154,9 @@ theorem pair_grid (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) 
   intro F C₁₇ hFRW hFβ hFe hFm hRX hRWX hC₁₇
   obtain ⟨c₁₁', hc₁₁', HG⟩ := HG F C₁₇ hFRW hFβ hFe hFm hRX hRWX hC₁₇
   refine ⟨c₁₁', hc₁₁', ?_⟩
-  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 𝒢' mw hmw hC hj hmw' hC' hj' γ B c₁₂ C₁₉ a₃ a₅ αb αp₀ αp₁ O O' gp gp' m₁ R₁ CS δ₀
+  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 𝒢' mw hmw hC hj hmw' hC' hj' γ B c₁₂ C₁₉ a₃ a₅ αb αp₀ αp₁ ΩD hWD O ΩD' hWD' O' gp gp' m₁ R₁ CS δ₀
     cQ crl cΓ c₁₁ cdp am α₀ α₁ H H' hcQ hcrl ham ham0 hcdp hc₁₁ hmwY hmw4 ρ E₀ 𝒞 𝒞' hE₀ hgc hβc hBr η hη hη6 hηC εf hF hmc hRS
-    hmn hmc' hRS' hmn' Y Z Y' Z' hZ hZ' hY hY' τ hτZ hτY hT q q'' hσR hq U A' K ψ p hr hloc hloc' A A'' hA hA'' hAA
+    hmn hmc' hRS' hmn' Y Z Y' Z' hZ hZ' hY hY' τ hτZ hτY hT q q'' hσR hq U A' K ψ p hr hargs hargs' hloc hloc' A A'' hA hA'' hAA
   have hmm0 : 0 < mm := H.min_eq ▸ lt_min H.α₀_pos H.α₁_pos
   have hη1 : 6 * η < c₁₅ * mm := hη6.trans_le (mul_le_mul_of_nonneg_right (min_le_left _ _) hmm0.le)
   have hη2 : 6 * η < c₁₅r * mm := hη6.trans_le (mul_le_mul_of_nonneg_right (min_le_right _ _) hmm0.le)
@@ -180,9 +184,17 @@ theorem pair_grid (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) 
       (zero_le_one.trans (one_le_pow₀ hL1))).trans hsm
   have hr' := D.exists_rep hGc hconn hP₀ hh hPG H.ϱ_le H.M_ge hBr hZ hZ' hp0 hp1 hc0 hc1 hr
   rw [← hqe] at hr'
-  obtain ⟨c, -, -, -, -, -, hc⟩ := HC (H.mono G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM le_rfl hcd2 le_rfl) hmc hRS hmn hZ hY hr
-  obtain ⟨c', -, -, -, -, -, hc'⟩ :=
+  obtain ⟨c, hcU, hcA, -, -, -, hc⟩ := HC (H.mono G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM le_rfl hcd2 le_rfl) hmc hRS hmn hZ hY hr
+  obtain ⟨c', hcU', -, -, -, -, hc'⟩ :=
     HC (H'.mono G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM le_rfl hcd2 le_rfl) hmc' hRS' hmn' hZ' hY' hr'
+  -- the arguments of the classes
+  have hA' : PairArgs 𝒢'.OD 𝒞'.T Y' q'' (D.push (U, A')).1 := hargs' _ fun μ x h h' => by
+    have hx : D.τ.map x = τ.map x := hD x h.1
+    have key : ∀ y (_ : y = D.τ.map x) (ν : Fin 4) (_ : ν = D.τ.σ μ) (h' : (ν, y) ∈ supportBondSet 𝒢'.S (fineSet 𝒢'.S Z')),
+        (D.push (U, A')).1 ⟨(ν, y), h'⟩ = U ⟨(μ, x), h⟩ := by
+      rintro _ rfl _ rfl h'
+      exact (pairPush_corr D.sub_X D.onto_T (U, A') μ x h h').1
+    exact key _ hx.symm _ (congrArg (fun s : Equiv.Perm (Fin 4) => s μ) hσ.symm) h'
   -- the functions
   obtain ⟨A₁, hA₁, hAA₁, hB₁, hBA⟩ := D.field_corr hYZ hDY 𝒞.g_pos.le hA (hgc ▸ hA'') fun μ y y' h1 h2 h3 =>
     (congrArg (fun s : Equiv.Perm (Fin 4) => A'' (s μ) y') hσ).trans <| hAA μ y y' h1 h2 ((hD _ (hYZ (Set.mem_of_eq_of_mem (levelPoint_ups 𝒢.S hj.le y) h1))).symm.trans h3)
@@ -191,19 +203,20 @@ theorem pair_grid (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) 
   have hεf : 𝒞.g * ‖A₁‖ ≤ 3 * εf := by linarith only [hx0, hA₁.small]
   have hεf3 : εf ≤ 3 * εf := by linarith only [hx0, hA₁.small]
   have e1 := (HR (H.mono G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM (hcQ.trans (min_le_right _ _)) le_rfl
-    (ham.trans (min_le_right _ _))) hcrl 𝒞 hE₀ η hη hη2 hη4 A₁ hA₁.lieC (hF _ hx0 hεf).1 hmc hRS hmn Y Z hZ hY q c hc
-    (fun _ => 1) fun _ => G.carrier.one_mem).1
+    (ham.trans (min_le_right _ _))) hcrl 𝒞 hE₀ η hη hη2 hη4 A₁ hA₁.lieC (hF _ hx0 hεf).1 hmc hRS hmn Y Z hZ hY q c hc (hcU.symm ▸ hargs)
+    (fun _ => 1) (fun _ => G.carrier.one_mem) (Or.inr (Or.inl fun _ => rfl))).1
   have e2 := (HR (H'.mono G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM (hcQ.trans (min_le_right _ _)) le_rfl
     (ham.trans (min_le_right _ _))) hcrl 𝒞' hE₀ η hη hη2 hη4 (D.W.transportNL A₁) hB₂.lieC (hF _ (mul_nonneg 𝒞'.g_pos.le (norm_nonneg _)) (hB₂.small.le.trans hεf3)).1 hmc' hRS' hmn'
-    Y' Z' hZ' hY' _ c' hc' (fun _ => 1) fun _ => G.carrier.one_mem).1
+    Y' Z' hZ' hY' _ c' hc' (hcU'.symm ▸ hA') (fun _ => 1) (fun _ => G.carrier.one_mem) (Or.inr (Or.inl fun _ => rfl))).1
   rw [gaugePair_one, adField_one] at e1
   rw [gaugePair_one] at e2
   have e2 := (congrArg (Potential.V _) (adField_one G hG R₀ P₀ (𝒢 := 𝒢') (D.W.transportNL A₁))).symm.trans e2
   have e3 := HG H H' (hcQ.trans (min_le_left _ _)) (ham.trans (min_le_left _ _)) ham0 hcd1 hc₁₁ hmwY 𝒞 𝒞' hE₀ hgc hβc hBr η
-    hη hη1 hη3 Cbc _ (3 * εf) (fun x h1 h2 => (hF x h1 h2).2) hmc hRS hmn hmc' hRS' hmn' D hZ hZ' hY hY' hDY τ hD hσ hT q (hσR.imp_left hσ.trans) c hc A₁
+    hη hη1 hη3 Cbc _ (3 * εf) (fun x h1 h2 => (hF x h1 h2).2) hmc hRS hmn hmc' hRS' hmn' D hZ hZ' hY hY' hDY τ hD hσ hT q (hσR.imp_left hσ.trans) c hc (hcU.symm ▸ hargs)
+    (by rw [hcU, hcA, ← hqe]; exact hA') A₁
     hA₁.lieC (mul_le_mul_of_nonneg_left hA₁.small.le (by norm_num))
   have e4 := hloc A A₁ hA hA₁ hAA₁
-  have e5 := hloc' _ _ _ _ _ hr' _ A'' hB₂ hA'' hBA
+  have e5 := hloc' _ _ _ _ _ hr' hA' _ A'' hB₂ hA'' hBA
   rw [← hqe] at e3
   exact (((e5.symm.trans e2).trans e3).trans e1.symm).trans e4.symm
 

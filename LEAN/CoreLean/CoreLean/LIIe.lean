@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.RetainedLandauGaugeConstraintFactory
 public import CoreLean.LIId
 
 @[expose] public section

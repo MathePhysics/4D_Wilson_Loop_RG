@@ -67,10 +67,9 @@ lemma restr_rest (Sbs : Set (LBond S)) (X : Set (Site (SequenceAverages.N0 S)))
 /-- **The family on `S`** (`lem:unit-inverse-walks`(iv)): from a family on all the bonds which expands the inverse
 of `x + 𝒜op`, the family `1_S(⋯)1_S` with the same walks, numbers, and constants, continuous in `x`, which expands
 the inverse of `x1_S + Γ_S` on the `𝔤^c`-valued functions on `S`. -/
-theorem restrict_family (hΩ : ∀ c : LBond S, S.ef (cm c) ∈ ΩD)
-    {𝔔' : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {B θ' : ℝ} {X : Set ℝ} (hX : ∀ x ∈ X, 0 ≤ x)
-    (Sbs : Set (LBond S)) {I : Type} {K : I → Quad S N → (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
-      (LBond S → Matrix (Fin N) (Fin N) ℂ)}
+theorem restrict_family {𝔔' : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {B θ' : ℝ} {X : Set ℝ} (hX : ∀ x ∈ X, 0 ≤ x)
+    (Sbs : Set (LBond S)) (hSR : Sbs ⊆ retainedLayerBonds S ΩD) {I : Type}
+    {K : I → Quad S N → (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond S → Matrix (Fin N) (Fin N) ℂ)}
     (hKS : ∀ ι Φ, (restrBonds Sbs).comp (K ι Φ) = K ι Φ ∧ (K ι Φ).comp (restrBonds Sbs) = K ι Φ)
     (hπK : ∀ ι Φ, (projD hG S).comp (K ι Φ) = K ι Φ)
     {J : Type} {ω' : J → RWalk hD RW} {b' : J → ℝ}
@@ -81,8 +80,11 @@ theorem restrict_family (hΩ : ∀ c : LBond S, S.ef (cm c) ∈ ΩD)
       ∀ Aop : (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond S → Matrix (Fin N) (Fin N) ℂ),
         IsWalkExpansion (termA hG hD K Sbs) Φ Aop →
         ∃ Inv : (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond S → Matrix (Fin N) (Fin N) ℂ),
-          (((x : ℝ) : ℂ) • ContinuousLinearMap.id ℂ _ + Aop).comp Inv = ContinuousLinearMap.id ℂ _ ∧
-          Inv.comp (((x : ℝ) : ℂ) • ContinuousLinearMap.id ℂ _ + Aop) = ContinuousLinearMap.id ℂ _ ∧
+          ((restrBonds (retainedLayerBonds S ΩD)).comp ((((x : ℝ) : ℂ) • ContinuousLinearMap.id ℂ _ + Aop).comp
+            (restrBonds (retainedLayerBonds S ΩD)))).comp Inv = restrBonds (retainedLayerBonds S ΩD) ∧
+          Inv.comp ((restrBonds (retainedLayerBonds S ΩD)).comp ((((x : ℝ) : ℂ) • ContinuousLinearMap.id ℂ _ + Aop).comp
+            (restrBonds (retainedLayerBonds S ΩD)))) = restrBonds (retainedLayerBonds S ΩD) ∧
+          Inv = (restrBonds (retainedLayerBonds S ΩD)).comp (Inv.comp (restrBonds (retainedLayerBonds S ΩD))) ∧
           IsWalkExpansion (K' x) Φ Inv) :
     (∀ x ∈ X, IsWalkFamily G (dataKind S) (dataKind S) 𝔔' B 0 θ' ω' b'
       (fun j Φ => (restrBonds Sbs).comp ((K' x j Φ).comp (restrBonds Sbs)))) ∧
@@ -117,9 +119,9 @@ theorem restrict_family (hΩ : ∀ c : LBond S, S.ef (cm c) ∈ ΩD)
     rw [e] at h
     exact h.congr_params (by ring) (by simp) rfl
   · obtain ⟨hΓl, hΓr, hπ⟩ := expansion_props hG Sbs hKS hπK hexp
-    obtain ⟨Inv, i1, i2, i3⟩ := hinv x hx Φ hΦ _ (expansion_termA hG hD Sbs hexp)
-    obtain ⟨j1, j2⟩ := restrict_inverse hG hD hΩ Sbs Γs hΓl hΓr hπ (hX x hx) Inv i1 i2
-    exact ⟨_, j1, j2, walkExpansion_diag i3 (restrBonds Sbs) (restrBonds Sbs)⟩
+    obtain ⟨Inv, i1, i2, i3, i4⟩ := hinv x hx Φ hΦ _ (expansion_termA hG hD Sbs hexp)
+    obtain ⟨j1, j2⟩ := restrict_inverse_retained hG hD Sbs hSR Γs hΓl hΓr hπ (hX x hx) Inv i1 i2 i3
+    exact ⟨_, j1, j2, walkExpansion_diag i4 (restrBonds Sbs) (restrBonds Sbs)⟩
 
 end WalkFamilies
 end CoreLean

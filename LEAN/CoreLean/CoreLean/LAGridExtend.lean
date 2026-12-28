@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.GridDG3
+public import CoreLean.PairTerms10
 public import CoreLean.LocalisedActionStatement
 
 @[expose] public section

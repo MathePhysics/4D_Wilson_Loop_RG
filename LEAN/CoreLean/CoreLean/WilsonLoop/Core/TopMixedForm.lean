@@ -6,7 +6,7 @@ public import CoreLean.WilsonLoop.Core.LevelFeynmanVertexFamilies
 public import CoreLean.WilsonLoop.Core.LevelLandauCovariance
 public import CoreLean.WilsonLoop.Core.TopCurrentForm
 public import CoreLean.WilsonLoop.Core.TopCurrentVertices
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CovariantSMul
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
 
 /-!
 # The mixed term as a symmetrised product

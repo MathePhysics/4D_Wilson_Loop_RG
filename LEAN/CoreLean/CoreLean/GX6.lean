@@ -38,7 +38,7 @@ theorem gwRho1_family_U (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieIn
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
         (S.toContSeq).r1 1 (dirichletBlockRate S N) ≤ ((S.L ^ e : ℕ) : ℝ) →
         4 * (Real.log S.L / ((S.L ^ e : ℕ) : ℝ)) ≤ thetaC S N / 8 →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) {cw : ℝ}, cw ≤ c →
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) {cw : ℝ}, cw ≤ c →
       ∃ ω : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → RWalk hD RW,
         (∀ q, (ω q).cubes = [(q.1, 0)]) ∧
         IsWalkFamily G pointDataKind pointDataKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
@@ -52,7 +52,7 @@ theorem gwRho1_family_U (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieIn
   obtain ⟨m1, hm1, c1, hc1, hHBu⟩ := gwRho1_HB_adm G hGc hG hconn h₀ hh₀
   obtain ⟨m2, hm2, c2, hc2, hInU⟩ := cube_inputs_adm G hGc hG hconn h₀ hh₀
   refine ⟨max m1 m2, le_trans hm1 (le_max_left _ _), min c1 c2, lt_min hc1 hc2, ?_⟩
-  intro S hSh hRM21 hnn hM hR e m' hme heM he hm hRe hr1 hεT hD RW cw hcw
+  intro S hSh hRM21 hnn hM hR e m' hme heM he hm hRe hr1 hεT ΩD hD hWD RW cw hcw
   have hm1' : m1 ≤ m' := le_trans (le_max_left _ _) hm
   have hm2' : m2 ≤ m' := le_trans (le_max_right _ _) hm
   have hmm : 2 ≤ m' := hm1.trans hm1'

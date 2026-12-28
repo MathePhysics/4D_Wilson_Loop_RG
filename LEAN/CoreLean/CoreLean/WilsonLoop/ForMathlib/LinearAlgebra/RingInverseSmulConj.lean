@@ -23,6 +23,12 @@ equivalence (`LinearEquiv.ringInverse_conj`, from `map_ringInverse` for the ring
   when `Q` and `Q^*` are composed with a linear equivalence and its inverse and multiplied by
   nonzero scalars, and `LinearMap.smul_comp_comp_ringInverse_comp_comp_smul`: nor when `G` is
   multiplied by a nonzero scalar.
+
+## Implementation notes
+
+A Mathlib candidate: `Ring.inverse_smul` for `Mathlib/Algebra/GroupWithZero/Units/Lemmas.lean`,
+next to `map_ringInverse`, and the lemmas on `LinearEquiv.conj` for
+`Mathlib/Algebra/Module/Equiv/Basic.lean`.
 -/
 
 @[expose] public section

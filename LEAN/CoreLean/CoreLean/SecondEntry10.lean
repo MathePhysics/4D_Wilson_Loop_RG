@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.GridDG38
 public import CoreLean.SecondEntry9
 
 @[expose] public section

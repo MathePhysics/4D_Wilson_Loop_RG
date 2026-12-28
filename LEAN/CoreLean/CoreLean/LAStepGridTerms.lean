@@ -1,6 +1,8 @@
 module
 
 public import CoreLean.DomainPair13
+public import CoreLean.LAIIFC9
+public import CoreLean.LAPairRepMap
 public import CoreLean.LABgPot
 public import CoreLean.LAStepGridGeo
 
@@ -55,8 +57,8 @@ variable {G : GaugeGroup N} {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedCon
   {mw : ℕ} {hmw : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw} {hj : n < 𝒢.S.k}
   {hmw' : mw ≤ (oldSeq 𝒢'.S n).mM} {hC' : RetainedBaseCells (oldSeq 𝒢'.S n) mw} {hj' : n < 𝒢'.S.k}
   {γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ : ℝ}
-  {O : StepObjs hG rM F hj hmw hC 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
-  {O' : StepObjs hG rM F hj' hmw' hC' 𝒢'.Q 𝒢'.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇} {Y Z : Set 𝒢.Tr} {Z' : Set 𝒢'.Tr}
+  {ΩD : Set (Tor (ellT (WalkFamilies.walkSeq 𝒢.S n mw hmw hC).L (WalkFamilies.walkSeq 𝒢.S n mw hmw hC).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw hC ΩD 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+  {ΩD' : Set (Tor (ellT (WalkFamilies.walkSeq 𝒢'.S n mw hmw' hC').L (WalkFamilies.walkSeq 𝒢'.S n mw hmw' hC').mT))} [Fact (𝒢'.S.IsWide ΩD')] {O' : StepObjs hG rM F hj' hmw' hC' ΩD' 𝒢'.Q 𝒢'.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇} {Y Z : Set 𝒢.Tr} {Z' : Set 𝒢'.Tr}
 
 /-- **A union of cubes of `π_j`, `j ≤ n`, whose fine sites lie in `Y ∈ 𝐃_n` lies in `Y`.** -/
 theorem sub_of_sites (hY : IsLocDomain 𝒢.S n Y) (hmn : 𝒢.S.mM + n ≤ 𝒢.S.mT + 𝒢.S.k)
@@ -80,7 +82,7 @@ theorem cut_terms (D : StepGrid 𝒢 𝒢' O O' Z Z') (hY : 𝒢.YIn Y Z) (hmn :
     (hT : TermsCorr 𝒢 𝒢' 𝒞 𝒞' τ Y) (j : ℕ) (X : Set 𝒢.Tr) (z : 𝒢.Tr) (hτm : (OldTerm.triple j X z : OldTerm 𝒢.S).Mem 𝒢.OD)
     (hsub : ∀ x, 𝒢.S.ef x ∈ X → 𝒢.S.ef x ∈ Y)
     (hXX : fineSet D.W.T X ⊆ D.W.X) (hXX' : D.W.τ.map '' fineSet D.W.T X = fineSet D.W.T' (D.W.domMap j X))
-    (p : PairOn (N := N) D.W.T X) (hp : p ∈ pairSpace₂ 𝒢.Q j X α₀ α₁)
+    (p : PairOn (N := N) D.W.T X) (hp : p ∈ (𝒞.T j).dom.set X)
     (hr : τ.σ = 1 ∨ 𝒢.PairReal p) :
     (𝒞'.cutT hE₀ j).E (D.W.domMap j X) (pairPush (G := D.W) hXX hXX' p) (D.W.cellMap z) = (𝒞.cutT hE₀ j).E X p z := by
   obtain ⟨h1, h2, hz, hX, hzX, -⟩ := hτm

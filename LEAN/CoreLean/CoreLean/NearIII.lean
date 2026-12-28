@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.NearStep7b
+public import CoreLean.NearStep8
 public import CoreLean.NearP1
 public import CoreLean.NearIIIArith
 

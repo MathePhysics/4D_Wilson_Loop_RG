@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.SS6a
+public import CoreLean.RegMem3
 public import CoreLean.RegMem6
 
 @[expose] public section

@@ -2,6 +2,25 @@ module
 
 public import CoreLean.WilsonLoop.Core.GaussianTotal
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.DotProduct
+public import CoreLean.GridU17
+public import CoreLean.WilsonLoop.Core.FibreMinimiser
+public import CoreLean.WilsonLoop.Core.LevelSums
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+public import Mathlib.Analysis.Calculus.ContDiff.RestrictScalars
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
+public import Mathlib.Analysis.InnerProductSpace.Trace
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+public import Mathlib.Combinatorics.Derangements.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
+public import Mathlib.RepresentationTheory.Invariants
+public import Mathlib.RepresentationTheory.Irreducible
+public import Mathlib.RepresentationTheory.Submodule
+public import Mathlib.RingTheory.Complex
+public import Mathlib.RingTheory.TensorProduct.IsBaseChangeHom
+public import Mathlib.Topology.LocallyConstant.Algebra
 
 /-!
 # The one-loop total: the forms of the window and their estimates

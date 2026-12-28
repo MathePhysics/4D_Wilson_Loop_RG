@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.ClippedCubeFineOps
 public import CoreLean.GT5
 public import CoreLean.GU4
 public import CoreLean.SBW20
@@ -13,7 +14,7 @@ BALABAN_CORE.tex, proof of `lem:g-walks`, "terms of one cube" (l. 9968), `𝒯�
   (`localInv_loc`), `Q'_□` and its transpose `Q'^*_□` of the local sequence (`cube_local_inputs`: `Q'_□` is the same
   operator at the two configurations), and `D_κ` on the output of `πG_q`, which vanishes off the neighbours of `Ω_D^□`.
 * `gwT5_HB_adm`: at a configuration small on `□̃⁹` the frame `V` of `frame_global` agrees with `𝐔` on `□̃⁵`; at `V` the
-  frame of the local sequence (`cube_fine_ops_U`) gives the local block bounds of `G'_□` and `D_κG'_□` (`hGT_of`,
+  frame of the local sequence (`clipped_cube_fine_ops_U`) gives the local block bounds of `G'_□` and `D_κG'_□` (`hGT_of`,
   `GpT_ker`; `hDGT_of`, `GpT_ker_Dfw`) and the unit of the local kernel, `clipped_cube_block_kernel` gives the kernel
   bound of `C_□`, and the transports of the local sequence at `V` lie in `G^c` with `‖Ad‖ ≤ 2` (`frame_global`);
   `gwT5_HB_local` at `V` transfers to `𝐔` by `gwT5_loc`. The rate `ρ ≤ min(θ_C, ⅞δ_sf,0, κ_𝒢)`, the smallness
@@ -58,7 +59,7 @@ lemma t5Const_mono (S : SeqDom) (N : ℕ) {LT bGT bDT bDT' Kc cT ρ bG cS : ℝ}
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ (Fine → Mat)
@@ -104,9 +105,9 @@ lemma gwT5_loc {G : GaugeGroup N} (hG : G.LieInput) (κ : Fin 4) {q : Cube S hM 
     DdL true U' κ (gwT5op hme heM hD hG U' hq (gwG hG hM hR hme heM hD U' q J))
   rw [hop, hgG]
   obtain ⟨w, hw⟩ : ∃ w, gwT5op hme heM hD hG U' hq (gwG hG hM hR hme heM hD U' q J) =
-      ((piF0 hG Set.univ : Op) * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U') w := ⟨_, rfl⟩
+      ((piF0 hG Set.univ : Op) * Gqaop hM hR hme heM hD hq U') w := ⟨_, rfl⟩
   rw [hw]
-  set w' := ((piF0 hG Set.univ : Op) * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U') w with hw'
+  set w' := ((piF0 hG Set.univ : Op) * Gqaop hM hR hme heM hD hq U') w with hw'
   funext x
   rw [DdL_apply, DdL_apply, Dd_true, Dd_true]
   by_cases hxN : x ∈ nearD S (scalarCubeDir (S := S) hM hR hme heM hD q)
@@ -115,10 +116,9 @@ lemma gwT5_loc {G : GaugeGroup N} (hG : G.LieInput) (κ : Fin 4) {q : Cube S hM 
       have h := dinf_add_unit x κ
       omega)
     simp only [Dfw, hUU κ x h5 h5']
-  · rw [scalarCubeDir_univ hM hR hme heM hD hq] at hxN
-    have hx0 : x ∉ cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM := fun h =>
+  · have hx0 : x ∉ scalarCubeDir (S := S) hM hR hme heM hD q := fun h =>
       hxN (mem_nearD_of_mem h)
-    have hx1 : x + unit _ κ ∉ cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM := fun h =>
+    have hx1 : x + unit _ κ ∉ scalarCubeDir (S := S) hM hR hme heM hD q := fun h =>
       hxN ⟨_, h, by
         have h1 := SFBounds.dinf_add_unit' S x κ
         first
@@ -136,18 +136,18 @@ lemma GpT_val {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverag
       ∀ x ∈ Blk (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq
         (((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq).sc y) y,
         Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U y x ∈ G.complexified)
-    (hKT : IsUnit (CompressedInverse.ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    (hKT : IsUnit (CompressedInverse.ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U))))
     (v : Fine → Mat) :
-    GpT hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U v =
+    GpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U v =
       ((SequenceAverages.a0 S : ℝ) : ℂ) ^ 2 • piF0 hG Set.univ
         (Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
           (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U)
-          (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) v) := by
-  have h1 : GpT hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U =
-      (piF0 hG Set.univ : Op) * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U :=
-    (Gp_T_eq hG hM hR hme heM (inD_of_inDdir S hM hR hD hq) U hUc hWT hKT).1
+          (scalarCubeDir (S := S) hM hR hme heM hD q) v) := by
+  have h1 : GpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U =
+      (piF0 hG Set.univ : Op) * Gqaop hM hR hme heM hD hq U :=
+    (Gp_T_eq hG hM hR hme heM hD hq U hUc hWT hKT).1
   rw [h1]
   simp only [Module.End.mul_apply, Gqaop, LinearMap.smul_apply, map_smul]
   rfl
@@ -162,7 +162,7 @@ theorem gwT5_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {q : Cube S hM hR}
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] {q : Cube S hM hR}
         (hq : (toDomainsDirichlet S hM hR hD).InD q),
         2 * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L : ℝ) ≤
           (((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).R *
@@ -199,7 +199,7 @@ theorem gwT5_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
                 (4 * N * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L : ℝ) ^ 4) a))
             (KcC S N) cT ρ bG cS) 0 (ρ / 2 / 2 / 2 / 2 / 2) := by
   have hL3 : 3 ≤ 2 * h₀ + 1 := by omega
-  obtain ⟨mC, hmC, aC, KoW, CW', haC, hcube⟩ := cube_fine_ops_U G hGc hG (NeZero.pos N) hconn (2 * h₀ + 1) hL3
+  obtain ⟨mC, hmC, aC, KoW, CW', haC, hcube⟩ := clipped_cube_fine_ops_U G hGc hG (NeZero.pos N) hconn (2 * h₀ + 1) hL3
   obtain ⟨mK, hmK, aK, haK, hKer⟩ := clipped_cube_block_kernel G hGc hG hconn (2 * h₀ + 1) hL3
   obtain ⟨cG, hcG, hGlob⟩ := frame_global G hGc hG hconn h₀ hh₀
   set Lr : ℝ := ((2 * h₀ + 1 : ℕ) : ℝ) with hLr
@@ -207,7 +207,7 @@ theorem gwT5_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
   refine ⟨max mC mK, le_trans hmC (le_max_left _ _),
     min cG (min (1 / 32) (min (aC / (18 * Lr ^ 2)) (aK / (18 * Lr ^ 2)))), aC,
     lt_min hcG (lt_min (by norm_num) (lt_min (by positivity) (by positivity))), haC.le, ?_⟩
-  intro S hSh hM3 hRM hnn hM hR e m' hme heM he hm hRe hD q hq hRMT hnT U α α₁ hα hα₁ hc hU ρ cT cS bG κG hρ hρθ
+  intro S hSh hM3 hRM hnn hM hR e m' hme heM he hm hRe ΩD hD hWD q hq hRMT hnT U α α₁ hα hα₁ hc hU ρ cT cS bG κG hρ hρθ
     hρδ hbG hρκ hεT hsumT hsum hGB
   have hSL : S.L = 2 * h₀ + 1 := by rw [L_eq S, hSh]
   have hLS : Lr = (S.L : ℝ) := by rw [hLr, hSL]
@@ -232,13 +232,12 @@ theorem gwT5_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
   obtain ⟨V, hVU, hVc, -, -, hWT⟩ := hGlob S hSh hRM hnn hM hR hme heM hD hq U hα hα₁ hcG' hU
   have hSmallV : SmallOn G S q.1 (tcube S q.1 (cubeC hM hR (q := q)) 5) V α α₁ :=
     smallOn_congr (hSmallU.mono (tcube_mono S q.1 _ (by norm_num))) hVU
-  obtain ⟨B, u, huG, -, -, hKT, hGp, H, -, -, hbond⟩ := hcube S hM hR hme heM (r := 0)
-    (inD_of_inDdir S hM hR hD hq) (by norm_num) he hSL (le_trans (le_max_left _ _) hm) hRe' V α α₁ hα hα₁ h32
+  obtain ⟨B, u, huG, -, -, hKT, hGp, H, hbond⟩ := hcube S hM hR hme heM hD Fact.out hq
+    he hSL (le_trans (le_max_left _ _) hm) hRe' V α α₁ hα hα₁ h32
     haC' hSmallV
   have hu : ∀ x, ((u x : GLN) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ := fun x => G.unitary _ (huG x)
-  have hloc := hKer S hSL hM hR hme heM he (le_trans (le_max_right _ _) hm) hRe' hD (wideDom_univ S)
+  have hloc := hKer S hSL hM hR hme heM he (le_trans (le_max_right _ _) hm) hRe' hD Fact.out
     V V (fun _ _ _ => rfl) α α₁ hα hα₁ h32 haK' q hq hSmallV
-  rw [scalarCubeDir_univ hM hR hme heM hD hq] at hloc
   set T := cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM with hTd
   have hWTc : ∀ y ∈ detB T.toDomSeq, ∀ x ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y, Wf T V y x ∈ G.complexified :=
     fun y hy x _ => (hWT y hy x).1

@@ -126,16 +126,16 @@ lemma inC_Qd_blkI [NeZero N] (U : Config N (SequenceAverages.N0 S)) (F : Site (S
 open scoped Classical in
 include hq in
 /-- **`χC_□χ` from `□` to `□`**, from a kernel bound of the local block inverse. -/
-theorem inCq_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
+theorem inCq_BB {Ωq : Set (Site (SequenceAverages.N0 S))} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
     {Kc θ : ℝ} (hKc : 0 ≤ Kc) (hθ : 0 ≤ θ)
     (hloc : ∀ (b b' : SequenceIndex.BPt (cubeT hM hR hq hme heM)) (Z : Mat),
       hs (blockInvD (cubeT hM hR hq hme heM) hG (fun _ => True) (fun W => LogM (W : Mat)) U 1
-          (cubeD (S := S) hM hR hq hme heM) (Pi.single b' Z) b) ≤
+          Ωq (Pi.single b' Z) b) ≤
         Kc * (((S.L : ℝ) ^ (4 * ((cubeT hM hR hq hme heM).toDomSeq).sc (ptOfBP (cubeT hM hR hq hme heM) b))))⁻¹ *
           (Real.exp (-(θ * (cubeT hM hR hq hme heM).dF (ptOfBP (cubeT hM hR hq hme heM) b)
             (ptOfBP (cubeT hM hR hq hme heM) b'))) * hs Z)) :
     BB (aB S) (dB S)
-      (fun f => hmul (inC hM hR (q := q)) (CqD hM hR hq hme heM hG U (hmul (inC hM hR (q := q)) f)))
+      (fun f => hmul (inC hM hR (q := q)) (CqX hM hR hq hme heM Ωq hG U (hmul (inC hM hR (q := q)) f)))
       (nrmD S) (nrmD S) (inF hM hR (q := q)) (inF hM hR (q := q)) (Real.sqrt N * Kc) (-4) θ := by
   have hb : 0 ≤ Real.sqrt N * Kc := mul_nonneg (Real.sqrt_nonneg _) hKc
   have hT := Cq_kernel_T hM hR hq hme heM hG U hKc hloc

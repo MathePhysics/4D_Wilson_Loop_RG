@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.DomainPair5
-public import CoreLean.LP3a
+public import CoreLean.DomainPair2
+public import CoreLean.DomainPair4
 
 @[expose] public section
 
@@ -85,7 +85,7 @@ theorem domainPair_U0_bounds (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
       sp (univSeq S n hn).L (univSeq S n hn).k i * ‖(fun _ : supportBondSet TY Yf => (0 : Mat)) b‖ ≤ α₁ :=
     fun i _ b _ => by simp only [norm_zero, mul_zero]; exact hα₁.le
   obtain ⟨-, -, -, -, hV⟩ := hLP (univSeq S n hn) n (Q.toUniv n hn) hSL hSame hϱ hn hΩ2 h27 hmc hM
-    Y hY α₀ α₁ hα₀ hα₁ hsmall U U (fun _ => 0) hUG (fun _ => G.lie_subset_lieC G.zero_mem_lie) (supportMove_zero U).symm hPl hA0b
+    Y hY Y (layerSupport_self (univSeq S n hn) Y) α₀ α₁ hα₀ hα₁ hsmall U U (fun _ => 0) hUG (fun _ => G.lie_subset_lieC G.zero_mem_lie) (supportMove_zero U).symm hPl hA0b
   -- the chart at `(U, U)` with `d.U₀`, and the chart of the derived minimiser
   obtain ⟨d₀, hd₀⟩ := chart_self d
   obtain ⟨c₀, hc₀⟩ := derivedMinimiser_localised S Q n hn hmc h27 Y (supportedConfigValue S (fineSet S X) Ux)

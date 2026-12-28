@@ -1,5 +1,10 @@
 module
 
+public import CoreLean.CubeRealHyps
+public import CoreLean.CubeFixedChart
+public import CoreLean.CubeAnalyticB
+public import CoreLean.CubeBall
+public import CoreLean.CubeIdentityComplex
 public import CoreLean.CubeFactsExplicit
 
 @[expose] public section

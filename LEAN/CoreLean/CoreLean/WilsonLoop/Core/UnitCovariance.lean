@@ -139,6 +139,18 @@ theorem fluctPairing_lieAd {G : GaugeGroup N} {hG : G.LieInput} {n : ℕ}
 
 /-! ### The form, its operator `Γ`, the covariance and the Gaussian measure -/
 
+/-- **A form of the unit lattice with its projection `C`** (Core, `def:unit-form`(iii), `def:unit-average`(iii)): the symmetric bilinear form `Δ^{(n)}`
+of a step on the forms of the unit lattice with `n` sites per side, and the linear map `C` along which it is read. The Gaussian weight of a step depends on
+its data through these two only. They are given by a pair on the torus (`UnitFormData.forms`), and by the operators on the Dirichlet domain of a step on a
+support (`def:step-setting`). The parameter `hG` names the Lie algebra on which the form is read. -/
+structure StepForms {N : ℕ} {G : GaugeGroup N} (_hG : G.LieInput) (n : ℕ) where
+  /-- The bilinear form `Δ^{(n)}`. -/
+  form : LinearMap.BilinForm ℂ (Form1 N n)
+  /-- The projection `C`. -/
+  proj : Form1 N n →ₗ[ℂ] Form1 N n
+  /-- The form is symmetric. -/
+  isSymm : form.IsSymm
+
 section UnitCovariance
 
 variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {L m : ℕ} [NeZero (L * m)]
@@ -155,12 +167,25 @@ theorem UnitFormData.proj_apply (B : Form1 N (L * m)) :
     d.proj B = unitProj d.r L d.config d.sets.coarse B :=
   rfl
 
+/-- The form of the unit lattice of the data, with its projection. -/
+def UnitFormData.forms : StepForms hG (L * m) :=
+  ⟨unitForm hG d, d.proj, isSymm_unitForm⟩
+
+/-- The data of a pair on the torus give a form of the unit lattice with its projection. -/
+instance : CoeDep (UnitFormData N L m) d (StepForms hG (L * m)) :=
+  ⟨d.forms hG⟩
+
+end UnitCovariance
+
+section Covariance
+
+variable {G : GaugeGroup N} (hG : G.LieInput) {n : ℕ} (d : StepForms hG n) (T : Finset (Fin 4 × Site n))
+
 /-- **The form `B̃ ↦ ⟨C B̃, Δ^{(n)} C B̃⟩` of the unit lattice** (Core, `def:unit-form`(iii)) on the
-functions on a set `T` of bonds with values in `𝔤`, extended by zero, at the pair `(𝐔, 𝐉)` of
-the data: the real part of the form of the unit lattice `unitForm` at `C B̃`, `C = d.proj` the
-projection of `def:unit-average`(iii) at `V^{(n)} = M^n(𝐔)`. -/
+functions on a set `T` of bonds with values in `𝔤`, extended by zero: the real part of the form of the
+unit lattice at `C B̃`, `C = d.proj` the projection of `def:unit-average`(iii) at `V^{(n)} = M^n(𝐔)`. -/
 def unitRealForm : QuadraticForm ℝ (T → LieSpace hG) :=
-  lieQuadForm hG (unitForm hG d) d.proj T
+  lieQuadForm hG d.form d.proj T
 
 /-- **The operator `Γ_T`** (Core, `def:unit-walks`(iii)) of the form of the unit lattice on the
 functions on `T`, with respect to the pairing `Σ_b tr B̃(b) B̃'(b)`
@@ -182,7 +207,13 @@ def unitGaussian : Measure (T → LieSpace hG) :=
 variable {hG d T}
 
 /-- The value of the form: the real part of `⟨C B̃, Δ^{(n)} C B̃⟩`. -/
-theorem unitRealForm_apply (B : T → LieSpace hG) :
+theorem unitRealForm_eq (B : T → LieSpace hG) :
+    unitRealForm hG d T B = (d.form (d.proj (lieForm hG T B)) (d.proj (lieForm hG T B))).re :=
+  rfl
+
+/-- The value of the form of a pair on the torus: the real part of `⟨C B̃, Δ^{(n)} C B̃⟩`. -/
+theorem unitRealForm_apply [NeZero N] {L m : ℕ} [NeZero (L * m)] {d : UnitFormData N L m} {T : Finset (Fin 4 × Site (L * m))}
+    (B : T → LieSpace hG) :
     unitRealForm hG d T B =
       (unitForm hG d (d.proj (lieForm hG T B)) (d.proj (lieForm hG T B))).re :=
   rfl
@@ -191,8 +222,8 @@ theorem unitRealForm_apply (B : T → LieSpace hG) :
 `Σ_b tr B̃(b) (Γ_T B̃')(b) = ⟨C B̃, Δ^{(n)} C B̃'⟩` (its real part). -/
 theorem fluctPairing_unitGamma (B B' : T → LieSpace hG) :
     fluctPairing T (LieSpace hG) (unitGamma hG d T B) B' =
-      (unitForm hG d (d.proj (lieForm hG T B)) (d.proj (lieForm hG T B'))).re := by
-  rw [unitGamma, fluctPairing_formOperator, unitRealForm, associated_lieQuadForm isSymm_unitForm]
+      (d.form (d.proj (lieForm hG T B)) (d.proj (lieForm hG T B'))).re := by
+  rw [unitGamma, fluctPairing_formOperator, unitRealForm, associated_lieQuadForm d.isSymm]
 
 /-- **`C^{(n)} = Γ^{-1}`** (the remark after `def:unit-walks`: "for `S = 𝖻^*(Λ)` the inverse of
 `Γ_S` is the covariance `C^{(n)}(Λ)`"). -/
@@ -229,7 +260,7 @@ theorem map_unitGaussian_eq_multivariateGaussian {ι : Type*} [Fintype ι] [Deci
           (piOrthonormalCoords T b).symm.toLinearMap)) :=
   map_gaussianOfForm_eq_multivariateGaussian_formCovariance hQ b
 
-end UnitCovariance
+end Covariance
 
 /-! ### Transport along an equality of sizes -/
 
@@ -267,8 +298,13 @@ theorem blockKernel_unitGamma_cast (d : UnitFormData N L m) (eL : L = L') (e : m
     {T' : Finset (Fin 4 × Site (L' * m'))} (hT : T' = T.map (Site.bondCastEquiv h).toEmbedding)
     {b b' : T} {c c' : T'} (hc : c.1 = Site.bondCastEquiv h b.1)
     (hc' : c'.1 = Site.bondCastEquiv h b'.1) :
-    blockKernel (unitGamma hG (d.cast eL e) T') c c' = blockKernel (unitGamma hG d T) b b' :=
-  blockKernel_cast hG (fun _ _ _ d T ↦ unitGamma hG d T) d eL e h hT hc hc'
+    blockKernel (unitGamma hG (d.cast eL e) T') c c' = blockKernel (unitGamma hG d T) b b' := by
+  subst eL e
+  simp only [Site.bondCastEquiv_rfl, Equiv.refl_toEmbedding, Finset.map_refl] at hT
+  subst hT
+  obtain rfl : c = b := Subtype.ext (by simpa using hc)
+  obtain rfl : c' = b' := Subtype.ext (by simpa using hc')
+  simp only [UnitFormData.cast_rfl, Site.bondCastEquiv_rfl, Equiv.refl_toEmbedding, Finset.map_refl]
 
 /-- **The kernels of the covariance `C^{(n)}` are invariant under the transport of the block
 lattice** (Core, `def:unit-form`(iii)): the case `Φ = unitCovariance` of `blockKernel_cast`. -/
@@ -278,8 +314,13 @@ theorem blockKernel_unitCovariance_cast (d : UnitFormData N L m) (eL : L = L') (
     {b b' : T} {c c' : T'} (hc : c.1 = Site.bondCastEquiv h b.1)
     (hc' : c'.1 = Site.bondCastEquiv h b'.1) :
     blockKernel (unitCovariance hG (d.cast eL e) T') c c' =
-      blockKernel (unitCovariance hG d T) b b' :=
-  blockKernel_cast hG (fun _ _ _ d T ↦ unitCovariance hG d T) d eL e h hT hc hc'
+      blockKernel (unitCovariance hG d T) b b' := by
+  subst eL e
+  simp only [Site.bondCastEquiv_rfl, Equiv.refl_toEmbedding, Finset.map_refl] at hT
+  subst hT
+  obtain rfl : c = b := Subtype.ext (by simpa using hc)
+  obtain rfl : c' = b' := Subtype.ext (by simpa using hc')
+  simp only [UnitFormData.cast_rfl, Site.bondCastEquiv_rfl, Equiv.refl_toEmbedding, Finset.map_refl]
 
 end Cast
 

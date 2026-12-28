@@ -51,7 +51,7 @@ def rowsQ (hG : G.LieInput) (cset : Finset (Fin 4 × CoarseL (hS S) S.mT S.k n))
 /-- **The centred cube function of a lift `σ'` at a quadruple**: `Φ_□(ℋ(s|_{σ'}; 𝔟)|_{Y_c(□)}) − Φ_□(ℋ(s|_{σ'}; 0)|_{Y_c(□)})`
 with the function with parameters of `σ'`. -/
 def cubeFQ {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -79,7 +79,7 @@ def cubeFQ {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
 open Classical in
 /-- **`𝐕_g(Y; Φ, A)`**: the cube terms of the lifts, the gauge-fixing terms at `Mⁿ(Φ.U)`, with the unions `Y_y`. -/
 def VgQ {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -115,10 +115,11 @@ open Classical in
 /-- **`lem:remainder-local`(i) with the local terms at a quadruple**: at the background quadruple, near `A = 0`,
 `𝐏^{(n)}(g; A) = Σ_Y(𝐕_g(Y; q, A) + 𝐕_J(Y; q, A))` with `VgQ`, `VJQ` at `q = Quad.move U' v`, if
 `V^{ref} = Mⁿ(U)` (`remainder_local_i`, `cube_term_sigma`, `Vg_congr`). -/
-theorem remainder_local_iQ {md : ℕ} (hmd : md ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
+theorem remainder_local_iQ {md : ℕ} (hmd : md ≤ S.mM)
+    {ΩD : Set (Tor (ellT (oldSeq (reblockOf S md hmd) n).L (oldSeq (reblockOf S md hmd) n).mT))} (hG : G.LieInput) {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S md hmd) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S md hmd) n) hG U α₀ a₄ B_H C₆ ΩD)
     [NeZero (SequenceAverages.N0 (oldSeq S n))]
     (hM6 : 6 ≤ (oldSeq S n).L ^ (oldSeq S n).mM) (hnk : n ≤ (oldSeq S n).k)
     (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hj : n < S.k) (hrM : 0 < rM)
@@ -128,11 +129,11 @@ theorem remainder_local_iQ {md : ℕ} (hmd : md ≤ S.mM) (hG : G.LieInput) {rM 
       GoodAt σ.Vref (up (hS S) S.mT S.k n y) (hS S))
     (g : ℝ) {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hreal : ∀ A : Form1 N (nn (hS S) S.mT S.k n), (∀ μ x, A μ x ∈ G.lie) → ‖A‖ < r₀ →
-      EfF hG S n md hmd σ U d g A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • A)) +
+      EfF hG S n md hmd σ U d g A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n ΩD σ U (σ.Cmap ((g : ℂ) • A)) +
         ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n md hmd σ U d (σ.Cmap ((g : ℂ) • A)))
     -- the walk sequence and the families of `prop:parameter-field`
     {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}
@@ -144,6 +145,7 @@ theorem remainder_local_iQ {md : ℕ} (hmd : md ≤ S.mM) (hG : G.LieInput) {rM 
     (hPF : ∀ Yc, PFConclusions hG S.mM n Yc κ₁ β B δ θ ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅)
     (hLoc : ∀ Yc, PFLocalisation hG S.mM n Yc κ₁ β ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ a₃ a₅)
     (hc₁₂ : 0 < c₁₂) {κp : ℝ} (hκ1 : 1 ≤ κp) (hκ₁ : κp < κ₁) (hmn : S.mM + n ≤ (TT).mT + (TT).k)
+    (hnn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
     -- the background quadruple and the expansions of `prop:parameter-field`(i) there
     (U' : Config N (SequenceAverages.N0 (TT)))
     (v : Form1 N (SequenceAverages.N0 (TT)) × Form2 N (SequenceAverages.N0 (TT)) ×
@@ -151,30 +153,30 @@ theorem remainder_local_iQ {md : ℕ} (hmd : md ≤ S.mM) (hG : G.LieInput) {rM 
     (hUe : (Quad.move U' v).U = U) (hv : LieCQuad G v) (hskew : ∀ μ ν x, v.2.1 μ ν x = -v.2.1 ν μ x)
     (hadm : WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) Set.univ (Quad.move U' v))
     (hexpH : IsWalkExpansion KH (Quad.move U' v)
-      (LinearMap.toContinuousLinearMap (hpiD hG ((TT).ef ⁻¹' Set.univ) (Quad.move U' v))))
-    (hHid : hpiD hG ((TT).ef ⁻¹' Set.univ) (Quad.move U' v) =
-      dirichletHpi hG Set.univ (Quad.move U' v).U (Quad.move U' v).J)
+      (LinearMap.toContinuousLinearMap (hpiD hG ((TT).ef ⁻¹' ΩD) (Quad.move U' v))))
+    (hHid : hpiD hG ((TT).ef ⁻¹' ΩD) (Quad.move U' v) =
+      dirichletHpi (S := TT) hG ΩD (Quad.move U' v).U (Quad.move U' v).J)
     (Inv : (LBond (TT) → Mat) →L[ℂ] (LBond (TT) → Mat))
     (hexp0 : IsWalkExpansion K0 (Quad.move U' v)
       ((LinearMap.toContinuousLinearMap (SFBounds.GsD (TT) hG (fun _ => True)
         (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (Quad.move U' v).U 1
-        ((TT).ef ⁻¹' Set.univ) (PairConcrete.aC_ne (TT)))).comp
+        ((TT).ef ⁻¹' ΩD) (PairConcrete.aC_ne (TT)))).comp
         ((LinearMap.toContinuousLinearMap (QseqStar (TT) (fun _ => True)
           (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (Quad.move U' v).U)).comp
           Inv)))
-    (hH0id : ∀ ν, dirichletH0 hG Set.univ (Quad.move U' v).U ν = SFBounds.GsD (TT) hG (fun _ => True)
+    (hH0id : ∀ ν, dirichletH0 (S := TT) hG ΩD (Quad.move U' v).U ν = SFBounds.GsD (TT) hG (fun _ => True)
       (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (Quad.move U' v).U 1
-      ((TT).ef ⁻¹' Set.univ) (PairConcrete.aC_ne (TT)) (QseqStar (TT) (fun _ => True)
+      ((TT).ef ⁻¹' ΩD) (PairConcrete.aC_ne (TT)) (QseqStar (TT) (fun _ => True)
         (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (Quad.move U' v).U
         (Inv (projD hG (TT) ν))))
     (hexpT : IsWalkExpansion KT (Quad.move U' v)
-      ((LinearMap.toContinuousLinearMap (gtD hG ((TT).ef ⁻¹' Set.univ) (Quad.move U' v))).comp
+      ((LinearMap.toContinuousLinearMap (gtD hG ((TT).ef ⁻¹' ΩD) (Quad.move U' v))).comp
         (LinearMap.toContinuousLinearMap (fSource (Quad.move U' v).U))))
-    (hTid : gtD hG ((TT).ef ⁻¹' Set.univ) (Quad.move U' v) =
-      retainedSecondProjectedGreen hG Set.univ (Quad.move U' v).U (Quad.move U' v).J)
+    (hTid : gtD hG ((TT).ef ⁻¹' ΩD) (Quad.move U' v) =
+      retainedSecondProjectedGreen (S := TT) hG ΩD (Quad.move U' v).U (Quad.move U' v).J)
     (hJ : (Quad.move U' v).J = current (PairConcrete.aC (TT)) hG (Quad.move U' v).U)
     (hsrc : retainedTripleSource (Quad.move U' v).U v.2 = current (PairConcrete.aC (TT)) hG (Quad.move U' v).U)
-    (hcrit : retainedSecondProjectedGreen hG Set.univ (Quad.move U' v).U
+    (hcrit : retainedSecondProjectedGreen (S := TT) hG ΩD (Quad.move U' v).U
       (current (PairConcrete.aC (TT)) hG (Quad.move U' v).U) (current (PairConcrete.aC (TT)) hG (Quad.move U' v).U) = 0)
     (ha₃ : 0 < a₃) (ha₄ : 0 < a₄) (ha₅ : 0 < a₅) (hγ0 : 0 ≤ γ)
     -- the centred cube functions
@@ -210,7 +212,7 @@ theorem remainder_local_iQ {md : ℕ} (hmd : md ≤ S.mM) (hG : G.LieInput) {rM 
             VJQ S n mw hmw' hC hG σ.cset σ.bset rM g Yr (Quad.move U' v) Y A) := by
   classical
   obtain ⟨r, hr, H⟩ := remainder_local_i S n mw hmw' hC hmd hG σ U d hM6 hnk hh hmT hj hrM hW hcritA hgood g hr₀
-    hreal hD hPF hLoc hc₁₂ hκ1 hκ₁ hmn U' v hUe hv hskew hadm hexpH hHid Inv hexp0 hH0id hexpT hTid hJ hsrc hcrit ha₃
+    hreal hD hPF hLoc hc₁₂ hκ1 hκ₁ hmn hnn U' v hUe hv hskew hadm hexpH hHid Inv hexp0 hH0id hexpT hTid hJ hsrc hcrit ha₃
     ha₄ ha₅ hγ0 F hF Yy hYy Yr hYr
   have hκ₁0 : 0 < κ₁ := by linarith only [hκ1, hκ₁]
   have hE := Real.exp_pos (112 * κ₁)
@@ -256,7 +258,7 @@ theorem remainder_local_iQ {md : ℕ} (hmd : md ≤ S.mM) (hG : G.LieInput) {rM 
       intro σ₁ _
       have h1 := tripleLayerNorm_rowsOf_le (S := TT) (ZSigma hD S.mM n (stepYc S n mw hmw' hC k) σ₁)
         (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG (constraintRowL S n (Bprime σ ((g : ℂ) • A'))))
-      have h2 := mul_le_mul_of_nonneg_left (h1.trans hsm.le) hE.le
+      have h2 := mul_le_mul_of_nonneg_left (h1.trans (hsm Set.univ).le) hE.le
       rw [mul_div_cancel₀ _ hE.ne'] at h2
       exact h2
     have HS := cube_term_sigma (S := TT) hG (hPF (stepYc S n mw hmw' hC k)) (hMono (stepYc S n mw hmw' hC k)) hκ₁0

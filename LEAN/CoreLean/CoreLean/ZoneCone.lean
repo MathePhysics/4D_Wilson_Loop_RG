@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.PolarisationChart
 public import CoreLean.ZoneIso
 public import CoreLean.NearDerivatives
 public import CoreLean.NearDataPoint

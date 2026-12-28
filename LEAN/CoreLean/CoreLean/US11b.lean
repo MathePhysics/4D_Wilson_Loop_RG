@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.US11a
-public import CoreLean.UnitFormFamilies
+public import CoreLean.UnitFormIndex
+public import CoreLean.MW2f1
+public import CoreLean.US8e
 
 @[expose] public section
 
@@ -36,8 +37,8 @@ theorem jterm_unit_inputs {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClose
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))}
+      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 4 ≤ S.R →
       ∀ {RW : ℕ} (𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) (N := N)),
@@ -70,7 +71,7 @@ theorem jterm_unit_inputs {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClose
   obtain ⟨c₃, hc₃, hMB⟩ := RetainedUnit.moved_bond_analytic_small G hGc hN h hh 1 one_pos
   refine ⟨min c₁ (min c₂ c₃), 2 * Lr h ^ 3, 3 * Cb', lt_min hc₁ (lt_min hc₂ hc₃),
     by have := Lr_pos h; positivity, by positivity, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR4 RW 𝔔 h𝔔 ω
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR4 RW 𝔔 h𝔔 ω
   subst hSh
   have hq0 : (toDomainsDirichlet _ hM hR hD).InD ω.first.1 := (ω.mem _ ω.first_mem).1
   have hX9 : enl (S := walkSeq S n mw hmw hC) ω.first.1 (0 + 9) ⊆ ω.X := RWalk.enl_sub_X ω ω.first_mem (by omega)

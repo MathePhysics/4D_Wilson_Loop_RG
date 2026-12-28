@@ -207,6 +207,12 @@ end Scales
 
 namespace CubeSystem
 
+/-- Two cubes of a box are joined by a chain of cubes of the box in which consecutive cubes share
+a wall: `Cubes.isConn_box`. -/
+theorem linked_box {m : ℕ} [NeZero m] {a : Fin 4 → ZMod m} {l : Fin 4 → ℕ}
+    {c d : Fin 4 → ZMod m} (hc : c ∈ box a l) (hd : d ∈ box a l) : Linked (box a l) c d :=
+  (isConn_box ⟨c, hc⟩).linked hc hd
+
 variable {C : CubeSystem} {ord : ℕ} {hk : ord < C.k} {Ω : Finset (C.r (ord + 1) hk).Idx}
   {R : Finset (C.s (ord + 1) hk).Idx} {F F' : Finset (Fin 4 × Site (C.cellNum ord))}
 

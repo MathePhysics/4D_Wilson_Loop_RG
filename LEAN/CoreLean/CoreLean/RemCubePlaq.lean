@@ -17,12 +17,12 @@ The proof of `lem:remainder-local`, "The action as a sum over the cubes": "On a 
 at most `C(a₀/a_j)²` by Lemma `small-plaquettes`"; `fBox_bound` asks at the first corners `x` of the plaquettes of the
 cube of the step that the transports of the bonds at `x` have `‖Ad^{±1}‖ ≤ 2` and that the plaquettes are within
 `α(a₀/a(x))²` of `id`, `a(x) = max(a₀, a_{j(x)}/L)`. At a quadruple in `QSmall c 9 q`, small on `□̃⁹` at the scale `j` of
-`q`, and a site `x ∈ □̃⁰`:
+`q`, and a site `x ∈ □̃⁵`:
 * the configuration is `e^{iB}U₀` on the bonds of `□̃⁹`, with `U₀ ∈ G` there (`U₀` is a gauge transform of `e^{iA}`,
   `A ∈ 𝔤`) and `L^j‖B‖ ≤ α₁`, so `‖Ad^{±1}‖ ≤ 2` (`Ad_bond_le`);
 * the plaquette at `x` lies in `□̃⁹` and is that of `e^{iB}U₀'` with `U₀'` equal to `U₀` on the bonds of `□̃⁹` and to
   `id` elsewhere, a `G`-field, so `|𝐔(∂p) − 1| ≤ 10(α + α₁)L^{-2j}` (`smallWith_plaq_moved`);
-* `j(x) ≤ j + 1` (`scale_of_enl0`), so `a(x) ≤ a₀L^j` and `L^{-2j} ≤ (a₀/a(x))²` (`cube_plaq_small`).
+* `j(x) ≤ j + 1` (`sc_le_of_near10`), so `a(x) ≤ a₀L^j` and `L^{-2j} ≤ (a₀/a(x))²` (`cube_plaq_small`).
 * `mem_enl9_of_corner`, `cube_plaq_small`. -/
 
 open scoped Classical Matrix.Norms.L2Operator
@@ -39,10 +39,10 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {S : SeqDom} {hM : 12 ≤ S.L ^
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-- **The corners of a plaquette at a site of `□̃⁰` lie in `□̃⁹`.** -/
-lemma mem_enl9_of_corner (q : Cube S hM hR) {x : Site (SequenceAverages.N0 S)} (hx : x ∈ enl q 0)
+/-- **The corners of a plaquette at a site of `□̃⁵` lie in `□̃⁹`.** -/
+lemma mem_enl9_of_corner (q : Cube S hM hR) {x : Site (SequenceAverages.N0 S)} (hx : x ∈ enl q 5)
     {z : Site (SequenceAverages.N0 S)} (hz : dist (S.ef z) (S.ef x) ≤ 2 * SequenceAverages.a0 S) : z ∈ enl q 9 := by
-  have hx' : dist (S.ef x) (cubeC hM hR (q := q)) ≤ (((0 : ℕ) : ℝ) + 1) * sM S q.1 := hx
+  have hx' : dist (S.ef x) (cubeC hM hR (q := q)) ≤ (((5 : ℕ) : ℝ) + 1) * sM S q.1 := hx
   show dist (S.ef z) (cubeC hM hR (q := q)) ≤ (((9 : ℕ) : ℝ) + 1) * sM S q.1
   have ha : SequenceAverages.a0 S ≤ sM S q.1 := by
     have h1 : SequenceAverages.a0 S ≤ sp S.L S.k (q.1 : ℕ) := by
@@ -64,10 +64,10 @@ lemma mem_enl9_of_corner (q : Cube S hM hR) {x : Site (SequenceAverages.N0 S)} (
 
 /-- **A small quadruple at the plaquettes of a site of a cube**: the transports of the bonds at `x` have
 `‖Ad^{±1}‖ ≤ 2`, and the plaquettes at `x` are within `10c(a₀/a(x))²` of `id`. -/
-theorem cube_plaq_small (hN : 1 ≤ N) (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
-    (hR2 : 2 * S.L ≤ S.R) {c : ℝ} (hcN : Real.sqrt N * (10 * c) ≤ 1 / 512) (hc4 : c ≤ 1 / 512)
+theorem cube_plaq_small (hN : 1 ≤ N) {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
+    {c : ℝ} (hcN : Real.sqrt N * (10 * c) ≤ 1 / 512) (hc4 : c ≤ 1 / 512)
     {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q) {Φ : Quad S N} (hΦ : Φ ∈ QSmall G c 9 q)
-    {x : Site (SequenceAverages.N0 S)} (hx : x ∈ enl q 0) (μ ν : Fin 4) :
+    {x : Site (SequenceAverages.N0 S)} (hx : x ∈ enl q 5) (μ ν : Fin 4) :
     (∀ Z : Mat, ‖Ad (Φ.U μ x) Z‖ ≤ 2 * ‖Z‖) ∧
       hs (((plaq Φ.U μ ν x : GLN) : Mat) - 1) ≤ 10 * c * (SequenceAverages.a0 S / plaqUnit (S := S) x) ^ 2 := by
   obtain ⟨α, α₁, hα, hα₁, hαc, U0, B, hUB, hSW⟩ := hΦ
@@ -148,7 +148,11 @@ theorem cube_plaq_small (hN : 1 ≤ N) (hD : GridDirichlet S hM hR (Set.univ : S
   rw [hpc]
   refine hplaq.trans ?_
   -- the units: `L^{-2j} ≤ (a₀/a(x))²`
-  have hsc := (scale_of_enl0 hD hq hR2 hx).2
+  have hsc : S.toDomSeq.sc x ≤ (q.1 : ℕ) + 1 := sc_le_of_near10 hD hq (by
+    have h : dist (S.ef x) (cubeC hM hR (q := q)) ≤ (((5 : ℕ) : ℝ) + 1) * sM S q.1 := hx
+    have h0 := sM_pos (S := S) q.1
+    push_cast at h
+    linarith only [h, h0])
   have hpu : plaqUnit (S := S) x ≤ SequenceAverages.a0 S * (S.L : ℝ) ^ j := by
     unfold plaqUnit
     refine max_le (le_mul_of_one_le_right ha0.le hL1) ?_

@@ -151,7 +151,8 @@ theorem KAction_bound_loc : ∃ cζ : ℝ, 0 < cζ ∧
 theorem KAction_bound_bg {G : GaugeGroup N} (hG : G.LieInput) : ∃ cζ : ℝ, 0 < cζ ∧
     ∀ (S : SeqDom) (n : ℕ), n + 1 ≤ S.k → 27 ≤ S.R → S.Ω (n + 2) = ∅ → S.L ^ 3 ≤ S.L ^ S.mM →
     ∀ (D : OldTermData S n) (j : ℕ) (z : Site (SequenceAverages.N0 S)), (OldTerm.pair j z).Mem D →
-    ∀ (β : ℝ) (i : GIdx S n) (U : Config N (SequenceAverages.N0 S)) (α : ℝ), RegularField S hG U α → 0 ≤ α →
+    ∀ (β : ℝ) (i : GIdx S n) (U : Config N (SequenceAverages.N0 S)) (α : ℝ) {W : Set (Site (SequenceAverages.N0 S))},
+      SupportNear S W → RegularOn S hG W U α → 0 ≤ α →
     ∀ (H : Form1 N (SequenceAverages.N0 S)) (h : ℝ), 0 ≤ h →
       Real.sqrt N * ((S.L : ℝ) ^ 2 * α) ≤ 1 / 512 → (2 + cζ) * h ≤ 1 / 512 →
       (∀ y ∈ DirectAction.cubeX S.L j z, sp S.L S.k j * ‖fun μ => H μ y‖ ≤ h ∧
@@ -159,21 +160,23 @@ theorem KAction_bound_bg {G : GaugeGroup N} (hG : G.LieInput) : ∃ cζ : ℝ, 0
       ‖KAction β (D.φ j) j z i U H‖ ≤
         |β| * (28800 * Real.sqrt N * (2 + cζ) * ((S.L : ℝ) ^ 2 * α + (2 + cζ) * h) * h) := by
   obtain ⟨cζ, hcζ, hloc⟩ := KAction_bound_loc (N := N)
-  refine ⟨cζ, hcζ, fun S n hn hR hΩ hML D j z hτ β i U α hreg hα H h hh hsm hρ hH => ?_⟩
+  refine ⟨cζ, hcζ, fun S n hn hR hΩ hML D j z hτ β i U α W hW hreg hα H h hh hsm hρ hH => ?_⟩
   have hj1 : 1 ≤ j := hτ.1
   have hjk : j ≤ S.k := by obtain ⟨-, h2, -⟩ := hτ; omega
   have hML2 : S.L ^ 2 ≤ S.L ^ S.mM :=
     le_trans (Nat.pow_le_pow_right S.Lpos (by norm_num)) hML
   have hsub : ∀ y ∈ DirectAction.cubeX S.L j z, S.ef y ∈ S.Ω (j - 1) := fun y hy =>
     cubeX_sub_omega S hn hR hML2 D hτ hy
+  have hsubW : ∀ y ∈ DirectAction.cubeX S.L j z, y ∈ W := fun y hy => cubeX_sub_support S hn hR hML2 hW D hτ hy
   refine hloc S n hn hR hΩ hML D j z hτ β i U α (fun μ y _ _ Z => ?_) (fun μ ν y hμν hP => ?_) hα H h hh hsm hρ hH
   · -- the transports of a configuration with values in `G`
     rw [SmallPlaquettes.norm_Ad_unitary G (hreg.1 μ y)]
     linarith only [norm_nonneg Z]
   · -- `eq:plaquette-regular` for the index `j − 1`
-    have hP' : PlaqIn (S.ef ⁻¹' S.Ω (j - 1)) μ ν y :=
-      ⟨hsub _ hP.1, hsub _ hP.2.1, hsub _ hP.2.2.1, hsub _ hP.2.2.2⟩
-    refine ((hreg.2 (j - 1) (by omega)).1 μ ν y hμν hP').trans (le_of_eq ?_)
+    have hP' : PlaqIn (W ∩ S.toDomSeq.Ω (j - 1)) μ ν y :=
+      ⟨⟨hsubW _ hP.1, hsub _ hP.1⟩, ⟨hsubW _ hP.2.1, hsub _ hP.2.1⟩, ⟨hsubW _ hP.2.2.1, hsub _ hP.2.2.1⟩,
+        ⟨hsubW _ hP.2.2.2, hsub _ hP.2.2.2⟩⟩
+    refine ((hreg.2 (j - 1) (by omega)).1 μ ν y hP').trans (le_of_eq ?_)
     rw [WalkFamilies.sp_eq_a0 (j - 1)]
     have e : (S.L : ℝ) ^ j = (S.L : ℝ) * (S.L : ℝ) ^ (j - 1) := by
       rw [← pow_succ', Nat.sub_add_cancel hj1]

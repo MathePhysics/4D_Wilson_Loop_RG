@@ -1,10 +1,11 @@
 module
 
-public import CoreLean.US15f7
+public import CoreLean.LB1
+public import CoreLean.USE0
 
 @[expose] public section
 
-/-! # `lem:space-admissible` (core l. 11125): the statement on the torus
+/-! # `lem:space-admissible` (core l. 11125): the statement on a wide Dirichlet domain `Ω_D`
 
 `WalkLemmaStatements.SpaceAdmissibleStatement` with the repairs of FINDINGS (9 Dec 2026, 15:53 and 15:58):
 * the walk sequence `walkSeq S n m_w` with the Dirichlet domain the torus and the domains `QGamXT`, `QXT` (those of the
@@ -50,15 +51,14 @@ def BoxGaugeG (G : GaugeGroup N) (S : SeqDom) (U : Config N (SequenceAverages.N0
       sp S.L S.k j ^ 2 * ‖((a0 S : ℂ))⁻¹ • (A ν (x + coverUnit μ) - A ν x)‖ ≤ K)
 
 open Classical in
-/-- **`lem:space-admissible`** (core l. 11125) on the torus, with the repairs of the module documentation. -/
+/-- **`lem:space-admissible`** (core l. 11125) on a wide Dirichlet domain `Ω_D`, with the repairs of the module documentation. -/
 def SpaceAdmissibleStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   ∀ (S : SeqDom) (n : ℕ), 28 ≤ S.L → n < S.k → S.Ω (n + 2) = ∅ →
   ∀ (mw RW : ℕ) (hmw : mw ≤ (oldSeq S n).mM), (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM →
   ∀ (hC : RetainedBaseCells (oldSeq S n) mw),
   ∀ (hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM)
     (hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R)
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
   ∀ (ccube cE cGam cGam' γ β βd : ℝ) (RX : ℕ), 0 < cGam' → cGam' ≤ cGam → cGam ≤ cE → cE ≤ ccube →
     ccube ≤ 1 / 48 → 0 < γ → 0 < β → β ≤ βd → βd < 1 →
   let 𝔔 := QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β

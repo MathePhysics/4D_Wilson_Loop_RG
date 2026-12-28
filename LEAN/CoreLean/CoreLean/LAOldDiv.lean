@@ -53,9 +53,10 @@ theorem old_terms_division_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClos
       Q.βd ≤ Q.P.βb → 6 ≤ S.L ^ S.mM → 2 * S.L ≤ S.R * S.L ^ S.mM →
     ∀ {n : ℕ} (hn : n + 1 ≤ S.k), 27 ≤ S.R → S.Ω (n + 2) = ∅ → 15 ≤ S.L →
       4 * (S.L ^ n + 2) < SequenceAverages.N0 S →
+    ∀ {W : Set (Site (SequenceAverages.N0 S))}, SupportCollar S W →
     ∀ (OD : OldTermData S n) (U₀ U₁ : Config N (SequenceAverages.N0 S)),
-      RegularField S hG U₀ Q.P.aV0 → CriticalField S hG U₀ →
-      RegularField (oldSeq S n) hG U₁ Q.P.aV0 → CriticalField (oldSeq S n) hG U₁ →
+      RegularOn S hG W U₀ Q.P.aV0 → CriticalField S hG U₀ →
+      RegularOn (oldSeq S n) hG W U₁ Q.P.aV0 → CriticalField (oldSeq S n) hG U₁ →
     ∀ (H : Form1 N (SequenceAverages.N0 S)) (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ),
       (∀ x, u x ∈ G.carrier) → (∀ μ x, H μ x ∈ G.lie) → U₁ = (expMul (aC S) H U₀).gauge u →
     ∀ (αb C₁₇ η : ℝ), 0 < αb → 0 ≤ C₁₇ → 0 < η →
@@ -69,7 +70,7 @@ theorem old_terms_division_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClos
       (∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (stepQ S m) // IsGood S m k}), 1 ≤ (m : ℕ) →
         FieldBounds S (cube4 S m k.1) m U₀ Q.βd η H) →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : ∀ j : ℕ, RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (E : ℕ → TermFamily (N := N) S), (∀ j, E j = (T j).E) →
+    ∀ (T : ∀ j : ℕ, OldFamily (S := S) Q j α₀ α₁ E₀ κ) (E : ℕ → TermFamily (N := N) S), (∀ j, E j = (T j).E) →
     ∀ (β : ℕ → ℝ) (cZ : ∀ (τ : OldTerm S) (hj : τ.scale ≤ S.k), ZoneChart S Q (box S n τ) τ.scale hj),
       Cg * (η + C₁₇ * (S.L : ℝ) ^ S.mM * αb) < ρ * min α₀ α₁ →
       (∀ j X z, (OldTerm.triple j X z).Mem OD → ¬ TreatedByBox S OD (.triple j X z) →
@@ -93,7 +94,7 @@ theorem old_terms_division_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClos
   obtain ⟨c₀₂, a₂, Cg₂, ρ₂, hc₀₂, ha₂, hCg₂, hρ₂, hP⟩ := box_term_identity_pair G hG hGc hconn hN R₀ hL11 P₀ hP₀
   refine ⟨min c₀₁ c₀₂, min a₁ a₂, max Cg₁ Cg₂, min ρ₁ ρ₂, lt_min hc₀₁ hc₀₂, lt_min ha₁ ha₂,
     lt_max_of_lt_left hCg₁, lt_min hρ₁ hρ₂, ?_⟩
-  intro S Q hSL hSame hϱ hM h10 hβd hM6 hRMS n hn hR hΩ hL hN4 OD U₀ U₁ hreg₀ hcrit₀ hreg₁ hcrit₁ H u hu hHr hU₁
+  intro S Q hSL hSame hϱ hM h10 hβd hM6 hRMS n hn hR hΩ hL hN4 W hcolW OD U₀ U₁ hreg₀ hcrit₀ hreg₁ hcrit₁ H u hu hHr hU₁
     αb C₁₇ η hαb hC₁₇ hη hsm h16 cc gg hBg hF α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T E hET β cZ hsmall hdirT
   have hηγ : 0 ≤ η + C₁₇ * (S.L : ℝ) ^ S.mM * αb := by have := S.Lpos; positivity
   have hmα : 0 ≤ min α₀ α₁ := (lt_min hα₀ hα₁).le
@@ -136,11 +137,11 @@ theorem old_terms_division_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClos
       rw [Fintype.sum_sigma]
       cases τ with
       | triple j X z =>
-        exact hT S Q hSL hSame hϱ hM h10 hβd hM6 hRMS hn hR hΩ hL hN4 OD U₀ U₁ hreg₀ hcrit₀ hreg₁ hcrit₁ H u hu hHr
+        exact hT S Q hSL hSame hϱ hM h10 hβd hM6 hRMS hn hR hΩ hL hN4 hcolW OD U₀ U₁ hreg₀ hcrit₀ hreg₁ hcrit₁ H u hu hHr
           hU₁ αb C₁₇ η hαb hC₁₇ hη (hsm.trans (min_le_left _ _)) h16 cc gg hBg hF hα₀ hα₁
           (hα₀a.trans (min_le_left _ _)) (hα₁a.trans (min_le_left _ _)) T E hET β cZ hs₁ j X z hτ hb
       | pair j z =>
-        exact hP S Q hSL hSame hϱ hM h10 hβd hM6 hRMS hn hR hΩ hL hN4 OD U₀ U₁ hreg₀ hcrit₀ hreg₁ hcrit₁ H u hu hHr
+        exact hP S Q hSL hSame hϱ hM h10 hβd hM6 hRMS hn hR hΩ hL hN4 hcolW OD U₀ U₁ hreg₀ hcrit₀ hreg₁ hcrit₁ H u hu hHr
           hU₁ αb C₁₇ η hαb hC₁₇ hη (hsm.trans (min_le_right _ _)) h16 cc gg hBg hF hα₀ hα₁
           (hα₀a.trans (min_le_right _ _)) (hα₁a.trans (min_le_right _ _)) E β cZ hs₂ j z hτ hb)
   rw [key, Fintype.sum_sigma]

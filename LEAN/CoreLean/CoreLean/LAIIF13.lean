@@ -401,8 +401,8 @@ theorem consFQ_lift_at (hG : GG.LieInput) {RW : ℕ} {IH I0 IT IH' I0' IT' : Typ
     (fun c hcL hcX => extendParam_lift_corr hmM hmn hmn' hvd hdN hdN' hY C hCY w hcL hcX) hsH hs0 hsT
   refine consFQ_centre_at hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' c₄ κ κ' Bc a₅ hmn hmn' C (C.image G.cellMap) _ _
     cset bset cset' bset' rM g (Quad.move U v) (Quad.move U' v') K K' A _ _ hZX hZZ hFP hFP' ha₅ h4
-    (hΦ.qBox4 hmarg hZY) (rows_cubeOK (fun x hx => hmarg x (hZY hx))
-      (fun z hz μ _ => (hΦ.1 z hz).1 μ) (hΦ.2.mono hZY)) hops hB₁ hB₀ hf ?_ hK
+    (hΦ.qBox4 hmarg hZY) (rows_cubeOK (zSigma_cubes G.hD G.S.mM G.n hCY hLY) hmarg
+      (fun z hz μ _ => (hΦ.1 z hz).1 μ) hΦ.2) hops hB₁ hB₀ hf ?_ hK
   exact rowsQ_rows_transport hG hZX hZZ cset bset cset' bset' hbset hcset hsN hsN' rM g _ _ hRn hRn' D hD hsD hsD'
     (fun c hsc => hrowsY c.val (hZY c.prop) hsc) A
 

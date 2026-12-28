@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ArcIndex
 public import CoreLean.WilsonLoop.Core.DeepMembership
+public import CoreLean.WilsonLoop.Core.DeepMembershipPairs
 public import CoreLean.WilsonLoop.Core.PairSpaceBridge
 public import CoreLean.WilsonLoop.Core.PointTwist
 public import CoreLean.WilsonLoop.Core.SpaceBounds

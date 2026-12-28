@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.US8h
 public import CoreLean.US11c
 
 @[expose] public section
@@ -44,7 +45,7 @@ local notation "E3" => (Form2 N (SequenceAverages.N0 T) × Form0 N (SequenceAver
 
 /-- **The family of the terms of the current** at a family `(𝒯_κ)` as in `family_hwb`. -/
 theorem jterm_family_T {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
-    {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW : ℕ}
+    {ΩD : Set (Tor (ellT (T).L (T).mT))} {hD : GridDirichlet T hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
     (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
     (hR2 : 2 * S.L ≤ (T).R) (hRM : 2 * (S.L : ℝ) ≤ (((T).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ 3 ≤ S.L ^ mw)
     (hRL : 16 * (T).L ≤ (T).R) (hRM1 : (T).L ≤ (T).R * (T).L ^ (T).mM) (hM3 : 3 ≤ (T).mM)

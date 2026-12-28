@@ -49,7 +49,7 @@ local notation "fT" => tKGt F.hme O.heM O.hD G hG F.hRW F.hRXW F.γb
 set_option hygiene false in
 local notation "gT" => wcells S n mw hmw' hC
 
-variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇} {g : ℝ}
+variable {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇} {g : ℝ}
   {A₁ A₂ : Form1 N (nn (hS S) S.mT S.k n)} {X Y Z : Finset (scaleGrid S n).Idx}
 
 /-- The form with parameters reads `A` at the bonds of `T^{(n)}` in `X ∪ Z`. -/
@@ -64,7 +64,7 @@ theorem rangedField_congr_data (h3L : 3 * S.L ≤ S.L ^ mw) (hR8 : 8 ≤ S.R) (h
   have h := rowsQ_local S n mw hmw' hC hj hlev O.hD h3L hR8 hG O.σ.cset O.σ.bset (fun c hc => (O.σ_c c).1 hc) rM g
     (m := S.mM) (Yc := centreYc S n mw hmw' hC (gT X)) (σ := gT Z) q.U q.U (fun _ _ _ _ => rfl) A₁ A₂
     (fun μ z hz hz' => hA μ z (e ▸ hz) (e ▸ hz')) q q rfl rfl
-  unfold rangedField centreField
+  unfold rangedField rangedFieldOf centreField
   rw [h]
 
 /-- **The potential of `Y` is a function of `A` on the bonds in `Y`.** -/
@@ -83,7 +83,7 @@ theorem constituentPot_congr_data (h3L : 3 * S.L ≤ S.L ^ mw) (hR8 : 8 ≤ S.R)
     exact hA μ z hz hz'
   unfold rangedPotential
   refine Finset.sum_congr rfl fun i hi => Finset.sum_congr rfl fun σ _ => ?_
-  exact congrArg (fun F => term (E := ℂ) Finset.univ.toList σ F 0) (h i hi)
+  exact congrArg (fun F => _ • term (E := ℂ) Finset.univ.toList σ F 0) (h i hi)
 
 /-- **`prop:r-potentials`(ii)**: `𝐕_𝐑(Y; A)` is a function of `A` on the bonds in `Y`. -/
 theorem finerPot_congr_data (h3L : 3 * S.L ≤ S.L ^ mw) (hR8 : 8 ≤ S.R)

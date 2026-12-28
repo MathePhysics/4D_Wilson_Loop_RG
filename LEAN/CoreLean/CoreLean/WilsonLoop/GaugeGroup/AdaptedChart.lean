@@ -683,8 +683,8 @@ It is `integral_smul_eq` for `ℝ`-valued functions. -/
 theorem integral_eq {f : (κ → G.carrier) → ℝ} (hf : Measurable f) (hfb : ∃ C, ∀ W, |f W| ≤ C)
     {F : (β → G.carrier) → ℝ} (hF : Measurable F) (hFb : ∃ C, ∀ V, |F V| ≤ C)
     (hF0 : ∀ V, V ∉ uncurry Ψ '' 𝒲 ×ˢ 𝔅 → F V = 0) :
-    ∫ V, f (M V) * F V ∂(Measure.pi fun _ ↦ haar G) =
-      ∫ W in 𝒲, f W * ∫ B in 𝔅, F (Ψ W B) * chartJacobian hG e Ψ D W B
+    ∫ V, f (M V) • F V ∂(Measure.pi fun _ ↦ haar G) =
+      ∫ W in 𝒲, f W • ∫ B in 𝔅, chartJacobian hG e Ψ D W B • F (Ψ W B)
         ∂volume ∂(Measure.pi fun _ ↦ haar G) := by
   obtain ⟨C, hC⟩ := hFb
   simpa only [smul_eq_mul, mul_comm (chartJacobian hG e Ψ D _ _)] using

@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.OldTerms
-public import CoreLean.DT3
 public import CoreLean.DomainSum
+public import CoreLean.ScalePartitionIV
+public import CoreLean.OldTerms
 
 @[expose] public section
 

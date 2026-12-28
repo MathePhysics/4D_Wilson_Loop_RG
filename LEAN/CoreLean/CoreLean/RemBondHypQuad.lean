@@ -32,8 +32,7 @@ theorem bondHyp_of_QSmall {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClose
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw →
       ∀ {r : ℕ}, r ≤ 8 → r + 3 ≤ S.R → ∀ (q : Cube (walkSeq S n mw hmw hC) hM hR),
@@ -44,7 +43,7 @@ theorem bondHyp_of_QSmall {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClose
         BondHyp G (hS S) rM (RetainedUnit.cm (hS S) S.mT S.k n c'.1) c'.1.1 (Vq (hS S) S.mT S.k Φ.U n) u A := by
   obtain ⟨cb, hcb, HB⟩ := bondHyp_small G hGc hN h hh hrM
   refine ⟨cb, hcb, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML r hr8 hRr q hq Φ hΦ c' hx0
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML r hr8 hRr q hq Φ hΦ c' hx0
   obtain ⟨α, α₁, hα, hα₁, hαc, U0, B, hUB0, hSW, hbox⟩ :=
     bond_small_of_admissible G S hn mw hmw hC hD hlev hR2 hRM hML hr8 hRr q hq Φ hΦ c' hx0
   exact HB (walkSeq S n mw hmw hC) hSh hlev hn.le hα hα₁ hαc hSW Φ.U hUB0 _ _ hbox

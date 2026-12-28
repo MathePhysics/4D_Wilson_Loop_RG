@@ -1,9 +1,11 @@
 module
 
-public import CoreLean.CubeInv3
-public import CoreLean.CovGaugeII
-public import CoreLean.CovGaugeIII
-public import CoreLean.CubeAxialChar
+public import CoreLean.CubeBlockClause
+public import CoreLean.CubeGaugeParts
+public import CoreLean.CovariantGaugeStatement
+public import CoreLean.DT4b
+public import CoreLean.CovGaugeCharts
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 @[expose] public section
 

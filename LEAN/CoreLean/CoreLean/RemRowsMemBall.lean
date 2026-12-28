@@ -1,8 +1,11 @@
 module
 
-public import CoreLean.RemRowsSmall
+public import CoreLean.NearDerivChart
+public import CoreLean.ActionChartFacts
+public import CoreLean.OldTerms
+public import CoreLean.RemDMap
 public import CoreLean.RemRealForms
-public import CoreLean.RemEfReal
+public import CoreLean.RemRows
 
 @[expose] public section
 
@@ -32,14 +35,15 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 /-- **`ΛB'(B)` is `𝔤^c`-valued** for `𝔤^c`-valued `B` with `‖B‖ < a₈`, at a real setting. -/
-theorem rows_mem_lieC_ball (hG : G.LieInput) (hGc : IsClosed G.mats) (S : SeqDom) (n : ℕ) {rM : ℝ}
+theorem rows_mem_lieC_ball (hG : G.LieInput) (hGc : IsClosed G.mats) (S : SeqDom) (n : ℕ)
+    {Ω : Set (Tor (ellT S.L S.mT))} {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n) (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hj : n < S.k)
     (hreal : σ.IsReal) {r : ℝ}
     (hLog : ∀ W : GLN, W ∈ G.carrier → ‖(W : Mat) - 1‖ ≤ r → (1 / Complex.I : ℂ) • LogM (W : Mat) ∈ G.lie)
     (hrM : 0 < rM) (hrMG : rM ≤ r / (16 * Lr (hS S))) {a8 : ℝ}
     (ha8 : (2 + 4 * Lr (hS S) ^ 3 * Cul (hS S) rM) * a8 ≤ a7 (hS S) rM)
     {B : Form1 N (nn (hS S) S.mT S.k n)} (hB : ∀ ν z, B ν z ∈ G.lieC) (hBr : ‖B‖ < a8)
-    (c : retainedLayerBonds (oldSeq S n) Set.univ) :
+    (c : retainedLayerBonds (oldSeq S n) Ω) :
     constraintRowL S n (Bprime σ B) c ∈ G.lieC := by
   set ι := (G.lieCSubmodule hG).subtypeL
   set P := RetainedSmallField.lieCProj hG
@@ -70,7 +74,7 @@ theorem rows_mem_lieC_ball (hG : G.LieInput) (hGc : IsClosed G.mats) (S : SeqDom
   -- every functional of the component along the complement vanishes
   have hzero : ∀ φ : StrongDual ℂ Mat, φ (Q (constraintRowL S n (Bprime σ B) c)) = 0 := by
     intro φ
-    set ψ : (retainedLayerBonds (oldSeq S n) Set.univ → Mat) →L[ℂ] ℂ :=
+    set ψ : (retainedLayerBonds (oldSeq S n) Ω → Mat) →L[ℂ] ℂ :=
       (φ.comp Q).comp (ContinuousLinearMap.proj c)
     have hf : AnalyticOnNhd ℂ (fun B₀ : Form1 N (nn (hS S) S.mT S.k n) => ψ (constraintRowL S n (Bprime σ B₀)))
         (ball 0 a8) := fun B₀ hB₀ => (ψ.comp (constraintRowL S n)).analyticAt _ |>.comp (hBa B₀ hB₀)

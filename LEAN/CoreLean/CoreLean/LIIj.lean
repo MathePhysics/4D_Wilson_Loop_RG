@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.UnitLatticeIVIso
 public import CoreLean.LIIi
 
 @[expose] public section

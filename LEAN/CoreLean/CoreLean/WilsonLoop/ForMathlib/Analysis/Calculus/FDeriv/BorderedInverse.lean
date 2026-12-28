@@ -57,6 +57,11 @@ bilinear pairing of complex spaces.  The operator `R` allows for a constraint on
 subspace, on whose complement the inverse is regularised.  It is not the projection `R` of
 Supplement `S-eq:pbg-propagators`, which enters only through the operator `T = G⁻¹`.
 
+A Mathlib candidate, for a new file `Mathlib/Analysis/Calculus/FDeriv/BorderedInverse.lean`
+next to `Mathlib/Analysis/Calculus/FDeriv/Mul.lean` (the derivative of `Ring.inverse`); the
+algebra of the blocks would go to `Mathlib/Topology/Algebra/Module/` with
+`ContinuousLinearMap.IsInvertible`.
+
 ## References
 
 * Supplement `S-eq:pbg-propagators`: for `T = G⁻¹`, `P = Q^*` and `R = 0` the blocks are

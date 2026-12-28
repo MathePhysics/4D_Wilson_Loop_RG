@@ -57,7 +57,7 @@ theorem part1_triple (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
       {j : ℕ} (hj1 : 1 ≤ j) (hjm : j ≤ D.m)
       (c₀' : ZoneChart D.S D.Q (cube0 D.S D.m D.k) j (hjm.trans (Nat.le_of_succ_le D.hm)))
       {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a → 0 ≤ E₀ →
-    ∀ (T : RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ), E j = T.E →
+    ∀ (T : OldFamily (S := D.S) D.Q j α₀ α₁ E₀ κ), E j = T.E →
       CM * Real.exp (-(1 / 2) * (P₀.δ / 2) * (D.S.L : ℝ) ^ D.S.mM) ≤ min α₀ α₁ →
       1 ≤ P₀.δ / 4 * (D.S.L : ℝ) ^ D.S.mM →
       Cct * (D.η + D.γ₀) ≤ 1 → Cct * (sp D.S.L D.S.k j / sp D.S.L D.S.k D.m) * (D.η + D.γ₀) ≤ min α₀ α₁ →
@@ -271,7 +271,7 @@ theorem part3_triple (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
     ∀ (E : ℕ → TermFamily (N := N) D.S) (βw : ℕ → ℝ)
       (cZ : ∀ (τ : OldTerm D.S) (hj : τ.scale ≤ D.S.k), ZoneChart D.S D.Q (box D.S n τ) τ.scale hj)
       {j : ℕ} (hj1 : 1 ≤ j) (hjm : j ≤ D.m) {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ), E j = T.E →
+    ∀ (T : OldFamily (S := D.S) D.Q j α₀ α₁ E₀ κ), E j = T.E →
       Cct * (D.η + D.γ₀) ≤ 1 → Cct * (sp D.S.L D.S.k j / sp D.S.L D.S.k D.m) * (D.η + D.γ₀) ≤ min α₀ α₁ →
     ∀ {X : Set (Tor (ellT D.S.L D.S.mT))} {z : Tor (ellT D.S.L D.S.mT)},
       InKCube OD ⟨D.m, hDm⟩ ⟨D.k, hgood⟩ (.triple j X z) →

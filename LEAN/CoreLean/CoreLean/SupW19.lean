@@ -64,20 +64,20 @@ variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 
 omit [NeZero N] in
 /-- **A transposed walk term vanishes where the cutoff of the first cube of its reversed walk vanishes.** -/
-lemma walkT_zero_of_first (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {RW : ℕ}
+lemma walkT_zero_of_first {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] {RW : ℕ}
     (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR) (l : List (Cube S hM hR))
     (hq : (toDomainsDirichlet S hM hR hD).InD q) (hc : List.IsChain (scalarDirichletAdjacent hM hR hD) (q :: l))
     (g : Fine → Mat) {x : Fine}
-    (hx : hWDir S hM hR hD (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).first.1 x = 0) :
+    (hx : hWDir S hM hR hD (scalarWalkRev hD RW Fact.out q l hq hc).first.1 x = 0) :
     scalarDirichletWalkTLinear hM hR hme heM hD U q l g x = 0 := by
   rcases hl : l.reverse with _ | ⟨qn, m⟩
   · have hl0 : l = [] := List.reverse_eq_nil_iff.1 hl
     subst hl0
-    rw [rev_first_nil (wideDom_univ S) hq hc] at hx
+    rw [rev_first_nil Fact.out hq hc] at hx
     rw [walkT_nil_eq hM hR hme heM hD]
     change (hWDir S hM hR hD q x : ℂ) • (_ : Mat) = 0
     rw [hx, Complex.ofReal_zero, zero_smul]
-  · rw [rev_first (wideDom_univ S) hq hc hl] at hx
+  · rw [rev_first Fact.out hq hc hl] at hx
     rw [walkT_cons_eq hM hR hme heM hD U q qn l m hl, Pi.smul_apply, transposeFactor_eq hme heM hD]
     change ((-1 : ℂ) ^ l.length) • ((hWDir S hM hR hD qn x : ℂ) • (_ : Mat)) = 0
     rw [hx, Complex.ofReal_zero, zero_smul, smul_zero]
@@ -85,7 +85,7 @@ lemma walkT_zero_of_first (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT
 omit [NeZero N] in
 open Classical in
 /-- **(W1) the input of `fac·G'^T_ω𝒟'` is read on `□̃⁴` of the last cube of the reversed walk.** -/
-lemma supT_reads_last (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (hM₃ : 3 ≤ S.mM)
+lemma supT_reads_last {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] (hM₃ : 3 ≤ S.mM)
     {RW : ℕ} (𝒟' : Option (Bool × Fin 4)) (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR)
     (l : List (Cube S hM hR)) (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (hc : List.IsChain (scalarDirichletAdjacent hM hR hD) (q :: l)) (f : Fine → Mat) :
@@ -93,9 +93,9 @@ lemma supT_reads_last (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L
         diffSel U 𝒟')) f =
       LinearMap.toContinuousLinearMap (supFac S 𝒟' • (scalarDirichletWalkTLinear hM hR hme heM hD U q l *
         diffSel U 𝒟')) ((sourceKind (N := N) (S := S)).rest
-          (enl (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).last.1
-            ((scalarWalkRev hD RW (wideDom_univ S) q l hq hc).last.2 + 4)) f) := by
-  rw [rev_last (wideDom_univ S) hq hc]
+          (enl (scalarWalkRev hD RW Fact.out q l hq hc).last.1
+            ((scalarWalkRev hD RW Fact.out q l hq hc).last.2 + 4)) f) := by
+  rw [rev_last Fact.out hq hc]
   show supFac S 𝒟' • scalarDirichletWalkTLinear hM hR hme heM hD U q l (diffSel U 𝒟' f) =
     supFac S 𝒟' • scalarDirichletWalkTLinear hM hR hme heM hD U q l (diffSel U 𝒟' _)
   congr 1
@@ -106,17 +106,17 @@ lemma supT_reads_last (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L
 
 omit [NeZero N] in
 /-- **`fac·G'^T_ω𝒟'` reads its argument at the sites whose block centres lie in `□̃⁴` of its last cube.** -/
-lemma supT_hread (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {RW : ℕ}
+lemma supT_hread {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] {RW : ℕ}
     (𝒟' : Option (Bool × Fin 4)) (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR)
     (l : List (Cube S hM hR)) (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (hc : List.IsChain (scalarDirichletAdjacent hM hR hD) (q :: l)) (g g' : Fine → Mat)
-    (h : ∀ x, SmallFieldBlocks.bc S.toDomSeq x ∈ enl (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).last.1 4 →
+    (h : ∀ x, SmallFieldBlocks.bc S.toDomSeq x ∈ enl (scalarWalkRev hD RW Fact.out q l hq hc).last.1 4 →
       g x = g' x) :
     LinearMap.toContinuousLinearMap (supFac S 𝒟' • (scalarDirichletWalkTLinear hM hR hme heM hD U q l *
         diffSel U 𝒟')) g =
       LinearMap.toContinuousLinearMap (supFac S 𝒟' • (scalarDirichletWalkTLinear hM hR hme heM hD U q l *
         diffSel U 𝒟')) g' := by
-  rw [rev_last (wideDom_univ S) hq hc] at h
+  rw [rev_last Fact.out hq hc] at h
   show supFac S 𝒟' • scalarDirichletWalkTLinear hM hR hme heM hD U q l (diffSel U 𝒟' g) =
     supFac S 𝒟' • scalarDirichletWalkTLinear hM hR hme heM hD U q l (diffSel U 𝒟' g')
   congr 1
@@ -126,11 +126,11 @@ lemma supT_hread (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT
 omit [NeZero N] in
 /-- **`fac·G'^T_ω𝒟'` vanishes on the blocks of the points of `𝐁` outside `□̃⁴` of the first cube of the reversed
 walk**, at every configuration. -/
-lemma supT_hvan (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (hM₃ : 3 ≤ S.mM) {RW : ℕ}
+lemma supT_hvan {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] (hM₃ : 3 ≤ S.mM) {RW : ℕ}
     (𝒟' : Option (Bool × Fin 4)) (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR)
     (l : List (Cube S hM hR)) (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (hc : List.IsChain (scalarDirichletAdjacent hM hR hD) (q :: l)) (f : Fine → Mat) (y : Bp S)
-    (hy : y.1 ∉ enl (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).first.1 4) (x : Fine) (hx : x ∈ blockOf y) :
+    (hy : y.1 ∉ enl (scalarWalkRev hD RW Fact.out q l hq hc).first.1 4) (x : Fine) (hx : x ∈ blockOf y) :
     LinearMap.toContinuousLinearMap (supFac S 𝒟' • (scalarDirichletWalkTLinear hM hR hme heM hD U q l *
       diffSel U 𝒟')) f x = 0 := by
   have hxy : Blocks.dinf x y.1 < S.L ^ S.toDomSeq.sc y.1 := by exact_mod_cast SFBounds.dinf_lt_of_blk S hx
@@ -139,21 +139,21 @@ lemma supT_hvan (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)
 
 omit [NeZero N] in
 /-- **(W1) the output of `fac·G'^T_ω𝒟'` vanishes off the first cube of the reversed walk.** -/
-lemma supT_vanish (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (hM₃ : 3 ≤ S.mM) {RW : ℕ}
+lemma supT_vanish {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] (hM₃ : 3 ≤ S.mM) {RW : ℕ}
     (𝒟' : Option (Bool × Fin 4)) (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR)
     (l : List (Cube S hM hR)) (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (hc : List.IsChain (scalarDirichletAdjacent hM hR hD) (q :: l)) (f : Fine → Mat) (y : Bp S)
-    (hy : y.1 ∉ enl (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).first.1
-      ((scalarWalkRev hD RW (wideDom_univ S) q l hq hc).first.2 + 4)) :
+    (hy : y.1 ∉ enl (scalarWalkRev hD RW Fact.out q l hq hc).first.1
+      ((scalarWalkRev hD RW Fact.out q l hq hc).first.2 + 4)) :
     (sourceKind (N := N) (S := S)).blk U (LinearMap.toContinuousLinearMap (supFac S 𝒟' •
       (scalarDirichletWalkTLinear hM hR hme heM hD U q l * diffSel U 𝒟')) f) y = 0 := by
-  have hr0 : (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).first.2 = 0 := by
+  have hr0 : (scalarWalkRev hD RW Fact.out q l hq hc).first.2 = 0 := by
     rcases hl : l.reverse with _ | ⟨qn, m⟩
     · have hl0 : l = [] := List.reverse_eq_nil_iff.1 hl
       subst hl0
-      rw [rev_first_nil (wideDom_univ S) hq hc]
-    · rw [rev_first (wideDom_univ S) hq hc hl]
-  have hy' : y.1 ∉ enl (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).first.1 4 := by simpa [hr0] using hy
+      rw [rev_first_nil Fact.out hq hc]
+    · rw [rev_first Fact.out hq hc hl]
+  have hy' : y.1 ∉ enl (scalarWalkRev hD RW Fact.out q l hq hc).first.1 4 := by simpa [hr0] using hy
   refine le_antisymm (supSet_le_of _ _ le_rfl fun x hx => ?_)
     ((sourceKind_isBlockNorm (N := N) (S := S)).nonneg U _ y)
   rw [supT_hvan hme heM hD hM₃ 𝒟' U q l hq hc f y hy' x (Finset.mem_coe.1 hx)]

@@ -1,33 +1,11 @@
 module
 
 public import CoreLean.DomainPair1
-public import CoreLean.BGT1
-public import CoreLean.DomainPair8
-public import CoreLean.LAA2Holo
-public import CoreLean.LAA2StepIII
-public import CoreLean.LABoxPairMem
-public import CoreLean.LAChartTransport
-public import CoreLean.LAConn4
-public import CoreLean.LAConsTermLocal
-public import CoreLean.LACubeTQTransport
-public import CoreLean.LADivRestrict
-public import CoreLean.LAFamilyLin
-public import CoreLean.LAIIFC16
-public import CoreLean.LAIII1
-public import CoreLean.LAIII2
-public import CoreLean.LAIII20
-public import CoreLean.LAIII28
-public import CoreLean.LAIII3
-public import CoreLean.LAOneCentre
-public import CoreLean.LAPairHolo
-public import CoreLean.LASpaceLayer
-public import CoreLean.LAStepTerms
-public import CoreLean.LAVIa
-public import CoreLean.LAVIc
-public import CoreLean.LAVpairSplit
-public import CoreLean.LAIII39
-public import CoreLean.LAConsts
-public import CoreLean.PairTerms5
+public import CoreLean.GridU17
+public import CoreLean.GridDG3
+public import CoreLean.LATilde
+public import CoreLean.LAConn1
+public import Mathlib.Topology.UniformSpace.Ascoli
 
 @[expose] public section
 

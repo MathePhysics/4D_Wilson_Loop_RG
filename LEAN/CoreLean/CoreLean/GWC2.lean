@@ -101,7 +101,7 @@ end General
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 /-- **(W2), locality of `Q = DP_□D^*`**: it reads `𝐔` on the bonds of `□̃⁵`. -/
 lemma gwQ_loc5 {G : GaugeGroup N} (hG : G.LieInput) {q : Cube S hM hR}
@@ -128,7 +128,7 @@ lemma gwQ_loc5 {G : GaugeGroup N} (hG : G.LieInput) {q : Cube S hM hR}
       (scalarCubeDir (S := S) hM hR hme heM hD q) := by
     rw [scalarCubeDir_eq hM hR hme heM hD hq]
     exact cube_small_field_clipped_wide hM hR hme heM (inD_of_inDdir S hM hR hD hq) he (by norm_num)
-      (wideDom_univ S)
+      Fact.out
   have hag := (cube_small_field_operators_agree (S := cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hG
     (scalarCubeDir (S := S) hM hR hme heM hD q) U U' hRMT hnT hWideD hNear).projection
   refine LinearMap.ext fun w => ?_

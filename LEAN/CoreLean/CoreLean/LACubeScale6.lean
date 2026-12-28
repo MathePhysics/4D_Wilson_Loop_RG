@@ -50,7 +50,7 @@ theorem KCube_scale_core (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a → 0 < E₀ →
       2 ^ 9 * (6 * Real.log 2 + 1) + 3 ≤ κ →
       CM * Real.exp (-(1 / 2) * (P₀.δ / 2) * (D.S.L : ℝ) ^ D.S.mM) ≤ min α₀ α₁ →
-    ∀ (T : RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ), E j = T.E →
+    ∀ (T : OldFamily (S := D.S) D.Q j α₀ α₁ E₀ κ), E j = T.E →
     ∀ (βj ℓr : ℝ), Cover.IsRefCoefficient a₆p C₂₀p δp Ct Cs D.S D.Q (hjm.trans (Nat.le_of_succ_le D.hm)) c_u T βj ℓr →
       32 * (ngR D.S D.m j * sp D.S.L D.S.k j) ≤ ℓr → βw j = (N : ℝ) * βj →
       C * (D.η + D.γ₀) ≤ 1 → C * (sp D.S.L D.S.k j / sp D.S.L D.S.k D.m) * (D.η + D.γ₀) ≤ min α₀ α₁ →

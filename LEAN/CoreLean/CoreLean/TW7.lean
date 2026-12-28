@@ -33,7 +33,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 theorem transposed_walk_pos_id (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^ 3 ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (U Vn : Config N (SequenceAverages.N0 S))
     (hM₃ : 3 ≤ S.mM) (hm : 2 ≤ m') (he : 2 ≤ e) (hR₀ : 21 * S.L ≤ S.L ^ (e - m'))
-    (hwide : WideDom S (S.ef ⁻¹' ΩD)) (hΩ : ∀ x : Fine, S.ef x ∈ ΩD)
+    (hwide : WideDom S (S.ef ⁻¹' ΩD))
     {α C₁ C₂ : ℝ} (hC₁ : 0 ≤ C₁)
     (hLip : ∀ x y, |PartitionUnity.prof x - PartitionUnity.prof y| ≤ C₁ * |x - y|)
     (hC₂ : 0 ≤ C₂)
@@ -90,7 +90,7 @@ theorem transposed_walk_pos_id (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^
       scalarDirichletTransposeFactor hM hR hme heM hD U qn (WalksG.applyE F m (T k)),
     (0 : Form1 N (SequenceAverages.N0 S))) y ≤ _
   rw [hterm]
-  have hout := output_stage hM hR hme heM hD hLT hRM3 U Vn hM₃ hm he hR₀ hwide hΩ hC₁ hLip hC₂ hSecond qn
+  have hout := output_stage hM hR hme heM hD hLT hRM3 U Vn hM₃ hm he hR₀ hwide hC₁ hLip hC₂ hSecond qn
     hUVn hDatan hVTn hβ₀ hβ₁ hB hCoef hK0 hK ((SequenceAverages.a0 S : ℂ) ^ 2 * (-1 : ℂ) ^ n) (ptsB hM hR q) w y
   refine hout.trans ?_
   have hc : ‖(SequenceAverages.a0 S : ℂ) ^ 2 * (-1 : ℂ) ^ n‖ = SequenceAverages.a0 S ^ 2 := by

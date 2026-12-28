@@ -1,7 +1,11 @@
 module
 
-public import CoreLean.PolarisationPhiWard
+public import CoreLean.PolarisationChart
+public import CoreLean.NearDerivatives
+public import CoreLean.RegularTermsMono
+public import CoreLean.DomainSum
 public import CoreLean.PolarisationDecayGeom
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 @[expose] public section
 
@@ -15,7 +19,7 @@ distance bound of `eq:cube-count`, and `eq:domain-sum`.
 We bound the polarisation `Π(B₁, B₂) = D²Φ(0)[B₁, B₂]` (`polForm`) for fields `B₁`, `B₂` supported on the bonds `b`,
 `b'`; the coefficients `Π(b, b')` follow in `PolarisationCoefficients`. The bonds of the sequence of
 `def:polarisation` are the bonds of `T^{(j)}` (`zone_univ_scale`). With `K = C₂₀/min{α₀, α₁}` (the constants capped at
-`a₆`, `RegularTerms.mono`), `δ = δ_P/2` the rate of `prop:near-derivatives`, `δ'' = min{δ, M⁻¹}`, `D = |b₋ − b'₋|_∞/a_j`
+`a₆`, `OldFamily.mono`), `δ = δ_P/2` the rate of `prop:near-derivatives`, `δ'' = min{δ, M⁻¹}`, `D = |b₋ − b'₋|_∞/a_j`
 and `t_y = |y − b₋|_∞/a_j`, each term `(y, X)`, `y ∈ T^{(j)} ∩ X`, `X ∈ 𝐃_j`, is at most
 `K²E₀e^{−κd_j(X)}min_i e^{−δ dist(X, B_i)}|B₁||B₂| ⩽ K²E₀e^{3/2}e^{−δ''D/4}e^{−δ''t_y/2}e^{−(κ − 3/4)d_j(X)}|B₁||B₂|`
 (`decay_arith`: `max{s₁, s₂} ⩾ ¼(s₁ + s₂) + ½s₁`, `s₁ + s₂ ⩾ D − M(d + 2)`, `s₁ ⩾ t_y − M(d + 2)`, `δ''M ⩽ 1`); the sum
@@ -100,7 +104,7 @@ theorem polarisation_decay (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd ≤ Q.P.βb →
     ∀ {j : ℕ} (_ : 1 ≤ j) (hj : j ≤ S.k) (c : ZoneChart S Q univ j hj) {α₀ α₁ E₀ κ : ℝ},
       0 < α₀ → 0 < α₁ → 0 < E₀ → 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ →
-      ∀ T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ,
+      ∀ T : OldFamily (S := S) Q j α₀ α₁ E₀ κ,
       ∀ (B₁ B₂ : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG) (b b' : LBond (zoneT S Q univ j hj)),
         (∀ cb, B₁ cb ≠ 0 → cb = b) → (∀ cb, B₂ cb ≠ 0 → cb = b') →
         ‖polForm S c T.E B₁ B₂‖ ≤

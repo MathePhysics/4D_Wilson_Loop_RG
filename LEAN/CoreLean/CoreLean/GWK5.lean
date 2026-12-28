@@ -43,7 +43,7 @@ variable {E₁ E₂ : Type} [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [Fi
   [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] [FiniteDimensional ℂ E₂]
 
 /-- **`one_cube_family_gen` with the locality on `□̃^{r+9}`.** -/
-theorem one_cube_family_gen9 {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))}
+theorem one_cube_family_gen9 {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)]
     (G : GaugeGroup N) (r : ℕ) (hr : r ≤ RW)
     (κ₁ : ObjKind (N := N) (S := S) E₁) (κ₂ : ObjKind (N := N) (S := S) E₂) (cw b : ℝ) (p : ℤ) (δ : ℝ) (hb : 0 ≤ b)
     (hδ : 0 < δ) (hn : ∀ U f y, 0 ≤ κ₁.blk U f y)
@@ -103,7 +103,7 @@ end OneCube9
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 /-- **(W2), covariance of `K(h_□)G_□h_□`.** -/
 theorem gwK_gauge {G : GaugeGroup N} (hG : G.LieInput) {q : Cube S hM hR}

@@ -95,7 +95,7 @@ has `‖M^i(U)(b) - 1‖ ≤ C_ax α₀`, and a bond from `B¹(ỹ)` to `B¹(ỹ
   (`Core/AxialGauge.lean`); `plaqDev_fieldAverage_le_two_mul_pow_of_le` next to
   `plaqDev_fieldAverage_le_two_mul_of_le_uniform` (`Core/RegularAveragesUniform.lean`); and the
   lemmas `fieldAverage_straightExt_*`, `fieldAverage_succ_straightExt_*` next to
-  `fieldAverage_straightExt` (`Core/StraightAverages.lean`, with `Scales.cubeOf_cellsOn` of
+  `fieldAverage_straightExt` (`Core/StraightAverages.lean`, with `Scales.cubeOf_cellsOn_eq_cubeOf_centre` of
   `Core/StraightPlaquettes.lean`).
 
 ## References
@@ -187,7 +187,7 @@ omit [NeZero N] in
 /-- **The averages of a straight extension at a bond** (Core, `lem:chain-transport`(iii)): for
 `i ≤ j` and a bond `(ρ, y)` of `T^{(i)}`, `M^i(Q^{s*}_j W)(ρ, y)` is `1` if the two ends lie in
 one block of the order `j`, and `W` at the bond of `T^{(j)}` from the block of `y` otherwise
-(`fieldAverage_straightExt`, `Scales.cubeOf_cellsOn`). -/
+(`fieldAverage_straightExt`, `Scales.cubeOf_cellsOn_eq_cubeOf_centre`). -/
 theorem fieldAverage_straightExt_apply {S : Scales} (hr : G.IsLogRadius r) {i j : ℕ}
     (hij : i ≤ j) (hj : j ≤ S.k) (W : GField G (S.cellNum j)) (ρ : Fin 4)
     (y : Site (S.cellNum i)) :
@@ -196,7 +196,7 @@ theorem fieldAverage_straightExt_apply {S : Scales} (hr : G.IsLogRadius r) {i j 
           (S.cells j hj).cubeOf ((S.cells i (hij.trans hj)).centre (y + unit _ ρ)) then 1
       else W ρ ((S.cells j hj).cubeOf ((S.cells i (hij.trans hj)).centre y)) := by
   have e : ∀ z : Site (S.cellNum i), (S.cellsOn hij hj).cubeOf z =
-      (S.cells j hj).cubeOf ((S.cells i (hij.trans hj)).centre z) := Scales.cubeOf_cellsOn hij hj
+      (S.cells j hj).cubeOf ((S.cells i (hij.trans hj)).centre z) := Scales.cubeOf_cellsOn_eq_cubeOf_centre hij hj
   rw [(fieldAverage_straightExt S hr hij hj W).1]
   by_cases h : (S.cells j hj).cubeOf ((S.cells i (hij.trans hj)).centre y) =
       (S.cells j hj).cubeOf ((S.cells i (hij.trans hj)).centre (y + unit _ ρ))

@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.LALayerPot
-public import CoreLean.LAPairChartFam
+public import CoreLean.LAVIj
+public import CoreLean.LAFourthGeom
+public import CoreLean.LocalisedActionStatement
 
 @[expose] public section
 
@@ -30,8 +31,30 @@ variable {N : ℕ} [NeZero N]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
+/-- **The fields and the transports of a chart as functions of a form on the fine lattice**: if they are holomorphic at the
+restriction of `A` to the bonds of the support, then they are holomorphic at `A` as functions of the form. -/
+theorem chart_restrict_analyticAt {G : GaugeGroup N} {hG : G.LieInput} {Q : SeqDom} {P : DerivedConstants hG Q.L}
+    {hm : P.m₁ ≤ Q.mM} {Y : Set (Tor (ellT Q.L Q.mT))}
+    {U V : SupportedConfig (retainedBaseReblock Q P.m₁ hm (retained_base_cells hm))
+      (SeqDom.ef (retainedBaseReblock Q P.m₁ hm (retained_base_cells hm)) ⁻¹' Y) N}
+    (d : SupportChart hG Q P hm Y U V) (A : Form1 N (SequenceAverages.N0 Q))
+    (hF : AnalyticAt ℂ (fun A'' => d.fieldAt (supportMove U A'')) (fun b => A b.val.1 b.val.2))
+    (hT : ∀ x, AnalyticAt ℂ (fun A'' => ((d.transportAt (supportMove U A'') x : Matˣ) : Mat)) (fun b => A b.val.1 b.val.2)) :
+    AnalyticAt ℂ (fun A₁ : Form1 N (SequenceAverages.N0 Q) => d.fieldAt (supportMove U fun b => A₁ b.val.1 b.val.2)) A ∧
+      ∀ x, AnalyticAt ℂ (fun A₁ : Form1 N (SequenceAverages.N0 Q) =>
+        ((d.transportAt (supportMove U fun b => A₁ b.val.1 b.val.2) x : Matˣ) : Mat)) A := by
+  have hR : AnalyticAt ℂ (fun A₁ : Form1 N (SequenceAverages.N0 Q) =>
+      fun b : supportBondSet (retainedBaseReblock Q P.m₁ hm (retained_base_cells hm))
+        (SeqDom.ef (retainedBaseReblock Q P.m₁ hm (retained_base_cells hm)) ⁻¹' Y) => A₁ b.val.1 b.val.2) A :=
+    analyticAt_pi_iff.2 fun b => ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Site (SequenceAverages.N0 Q) => Mat)
+      b.val.2).comp (ContinuousLinearMap.proj (R := ℂ)
+        (φ := fun _ : Fin 4 => Site (SequenceAverages.N0 Q) → Mat) b.val.1)).analyticAt _
+  exact ⟨hF.comp_of_eq hR rfl, fun x => (hT x).comp_of_eq hR rfl⟩
+
 set_option hygiene false in
 local notation "Yc" => centreYc 𝒢.S n mw hmw' hC C
+set_option hygiene false in
+local notation "Ys" => centreYc 𝒢.S n mw hmw' hC C ∩ latSupport 𝒢.S 𝒢.Wp
 set_option hygiene false in
 local notation "SY" => localisedSeq 𝒢.S 𝒢.Q.P.m₁ 𝒢.Q.mc (n + 1) (Yc) hn hmc hRS
 set_option hygiene false in
@@ -50,13 +73,13 @@ theorem exists_layer_family (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
       IsCubeUnion 𝒢.S (gridSide 𝒢.S (𝒢.S.L ^ 𝒢.S.mM) n) (centreYc 𝒢.S n mw hmw' hC C) →
     ∀ (c : ℝ), 0 < c → (𝒢.S.L : ℝ) ^ 𝒢.S.mM * (c + c) ≤ cdf →
     ∀ {q : PairOn (N := N) 𝒢.S (centreYc 𝒢.S n mw hmw' hC C)}
-      (d : LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hn hmc hRS c C q),
+      (d : LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hn hmc hRS 𝒢.Wp c C q),
       ∃ (Ff : Form1 N (SequenceAverages.N0 𝒢.S) → Form1 N (SequenceAverages.N0 𝒢.S))
         (Tf : Form1 N (SequenceAverages.N0 𝒢.S) → Site (SequenceAverages.N0 𝒢.S) → Matˣ),
         AnalyticAt ℂ Ff d.A' ∧ (∀ x, AnalyticAt ℂ (fun A₁ => ((Tf A₁ x : Matˣ) : Mat)) d.A') ∧
         ∀ᶠ A₁ in 𝓝 d.A', ∀ (q₁ : PairOn (N := N) 𝒢.S (centreYc 𝒢.S n mw hmw' hC C))
-          (d₁ : LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hn hmc hRS c C q₁), d₁.U = d.U → d₁.A' = A₁ →
-          ∃ d₂ : LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hn hmc hRS c C q₁, d₂.U = d₁.U ∧ d₂.A' = d₁.A' ∧ d₂.K = d₁.K ∧
+          (d₁ : LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hn hmc hRS 𝒢.Wp c C q₁), d₁.U = d.U → d₁.A' = A₁ →
+          ∃ d₂ : LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hn hmc hRS 𝒢.Wp c C q₁, d₂.U = d₁.U ∧ d₂.A' = d₁.A' ∧ d₂.K = d₁.K ∧
             d₂.ψ = d₁.ψ ∧ d₂.p = d₁.p ∧
             chartReal 𝒢.S n 𝒢.Q hn hmc hRS (centreYc 𝒢.S n mw hmw' hC C) d₂.chart =
               chartReal 𝒢.S n 𝒢.Q hn hmc hRS (centreYc 𝒢.S n mw hmw' hC C) d.chart ∧
@@ -81,8 +104,10 @@ theorem exists_layer_family (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
     obtain ⟨-, -, e, -⟩ := hSame
     obtain ⟨-, -, h, -⟩ := hP₀
     rw [e]; omega
-  obtain ⟨hcol, hRM, hmT, hmM2⟩ := layerPair_TY_facts 𝒢.S n 𝒢.Q hn hRS hmc hMQ (Yc) hY hR₂2 hϱ
-  obtain ⟨hUG, hA'l, hPl₀, hA0₀⟩ := layer_hyps_vi 𝒢.S n 𝒢.Q hn hmc hRS (fun _ hx => Or.inl hx) d.hU d.ha d.hA'l d.hb
+  obtain ⟨hcol, hRM, hmT, hmM2⟩ := layerPair_TY_facts 𝒢.S n 𝒢.Q hn hRS hmc hMQ (Yc) hY _ (layerSupport_inter 𝒢.S 𝒢.nearP _) hR₂2 hϱ
+  obtain ⟨hUG, hA'l, hPl₀, hA0₀⟩ := layer_hyps_vi
+    (Yt := tilde 𝒢.S (gridSide 𝒢.S (𝒢.S.L ^ 𝒢.S.mM) n) (Yc) ∩ latSupport 𝒢.S 𝒢.Wp) 𝒢.S n 𝒢.Q hn hmc hRS
+    (fun x (hx : x ∈ Ys) => ⟨Or.inl hx.1, hx.2⟩) d.hU d.ha d.hA'l d.hb
   have hsum := d.hsum
   have ht := d.ht
   have hn' := d.hn'
@@ -90,15 +115,16 @@ theorem exists_layer_family (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
   have hPl := fun i hi μ ν x hμν hP => (hPl₀ i hi μ ν x hμν hP).trans
     (mul_le_mul_of_nonneg_right (by linarith only [hsum, hn', hγ₀] : d.t ≤ c) (sq_nonneg _))
   have hA0 := fun i hi b hb' => (hA0₀ i hi b hb').trans (by linarith only [hsum, ht, hγ₀] : d.n' ≤ c)
-  have hq : ∀ {q₁ : PairOn (N := N) 𝒢.S (Yc)} (d₁ : LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hn hmc hRS c C q₁),
-      restrictSupport (TY) (SeqDom.ef (TY) ⁻¹' (Yc)) (pairConfig 𝒢.S q₁) =
-        supportMove (restrictSupport (TY) (SeqDom.ef (TY) ⁻¹' (Yc)) d₁.U) (fun b => d₁.A' b.val.1 b.val.2) := fun {q₁} d₁ => by
+  have hq : ∀ {q₁ : PairOn (N := N) 𝒢.S (Yc)} (d₁ : LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hn hmc hRS 𝒢.Wp c C q₁),
+      restrictSupport (TY) (SeqDom.ef (TY) ⁻¹' (Ys)) (pairConfig 𝒢.S q₁) =
+        supportMove (restrictSupport (TY) (SeqDom.ef (TY) ⁻¹' (Ys)) d₁.U) (fun b => d₁.A' b.val.1 b.val.2) := fun {q₁} d₁ => by
     funext b
-    have e1 : pairConfig 𝒢.S q₁ b.val.1 b.val.2 = q₁.1 ⟨(b.val.1, b.val.2), b.2⟩ := dite_eq_left b.2
+    have e1 : pairConfig 𝒢.S q₁ b.val.1 b.val.2 = q₁.1 ⟨(b.val.1, b.val.2), ⟨b.2.1.1, b.2.2.1⟩⟩ :=
+      dite_eq_left (⟨b.2.1.1, b.2.2.1⟩ : _ ∧ _)
     show pairConfig 𝒢.S q₁ b.val.1 b.val.2 = _
     rw [e1, d₁.hq1]
     rfl
-  obtain ⟨hPl', hA0'⟩ := layerPair_hyps 𝒢.S n 𝒢.Q hn hRS hmc (Yc) _ _ c c hPl hA0
+  obtain ⟨hPl', hA0'⟩ := layerPair_hyps 𝒢.S n 𝒢.Q hn hRS hmc (Yc) _ _ _ c c hPl hA0
   have hTh : hS (TY) = hS R₀ := by
     change (𝒢.S.L - 1) / 2 = (R₀.L - 1) / 2; rw [hSL]
   have hL1 : (1 : ℝ) ≤ 𝒢.S.L := by exact_mod_cast 𝒢.S.Lpos
@@ -113,36 +139,37 @@ theorem exists_layer_family (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
       linarith only [this]
     linarith only [h1, h2, hlog]
   have hDan := HD _ hTh hmT _ hcol hRM _ hUG _ hA'l c c hc0.le hc0 sD0 sD1 hPl' hA0'
-  obtain ⟨-, -, hBlie⟩ := HB (SY) 𝒢.Q.P 𝒢.Q.m₁_le (Yc) hTh hcol hRM hmT _ hUG _ hA'l c c hc0.le hc0 sB0 sB1 hK2 hPl' hA0'
+  obtain ⟨-, -, hBlie⟩ := HB (SY) 𝒢.Q.P 𝒢.Q.m₁_le (Ys) hTh hcol hRM hmT _ hUG _ hA'l c c hc0.le hc0 sB0 sB1 hK2 hPl' hA0'
   have hV := hq d
-  obtain ⟨-, hL2⟩ := (HL 𝒢.S n 𝒢.Q hSL hSame hϱ hn hΩ2 hRS hmc hMQ (Yc) hY c c hc0 hc0 hsm1 _ _ _ hUG hA'l hV hPl hA0).1
+  obtain ⟨-, hL2⟩ := (HL 𝒢.S n 𝒢.Q hSL hSame hϱ hn hΩ2 hRS hmc hMQ (Yc) hY _ (layerSupport_inter 𝒢.S 𝒢.nearP _) c c hc0 hc0 hsm1 _ _ _ hUG hA'l hV hPl hA0).1
   obtain ⟨-, hTan, -⟩ := hL2 d.chart
   have hBan := chart_deviation_analyticAt d.chart _ hV hDan
   have hFan := chart_field_analyticAt d.chart _ hV (hV ▸ hBlie) hBan
   -- the restriction of the forms to the bonds of `Y`
   have hR : AnalyticAt ℂ (fun A₁ : Form1 N (SequenceAverages.N0 𝒢.S) =>
-      fun b : supportBondSet (TY) (SeqDom.ef (TY) ⁻¹' (Yc)) => A₁ b.val.1 b.val.2) d.A' :=
+      fun b : supportBondSet (TY) (SeqDom.ef (TY) ⁻¹' (Ys)) => A₁ b.val.1 b.val.2) d.A' :=
     analyticAt_pi_iff.2 fun b => ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Site (SequenceAverages.N0 𝒢.S) => Mat)
       b.val.2).comp (ContinuousLinearMap.proj (R := ℂ)
         (φ := fun _ : Fin 4 => Site (SequenceAverages.N0 𝒢.S) → Mat) b.val.1)).analyticAt _
-  refine ⟨fun A₁ => d.chart.fieldAt (supportMove (restrictSupport (TY) (SeqDom.ef (TY) ⁻¹' (Yc)) d.U)
+  have hres := chart_restrict_analyticAt d.chart d.A' hFan hTan
+  refine ⟨fun A₁ => d.chart.fieldAt (supportMove (restrictSupport (TY) (SeqDom.ef (TY) ⁻¹' (Ys)) d.U)
       fun b => A₁ b.val.1 b.val.2),
-    fun A₁ => d.chart.transportAt (supportMove (restrictSupport (TY) (SeqDom.ef (TY) ⁻¹' (Yc)) d.U)
+    fun A₁ => d.chart.transportAt (supportMove (restrictSupport (TY) (SeqDom.ef (TY) ⁻¹' (Ys)) d.U)
       fun b => A₁ b.val.1 b.val.2),
-    hFan.comp_of_eq hR rfl, fun x => (hTan x).comp_of_eq hR rfl, ?_⟩
+    hres.1, hres.2, ?_⟩
   -- the deviation is defined and small near `A'`
   have hdef := d.chart.defined
   obtain ⟨e₁, he₁⟩ : ∃ e₁, e₁ = 𝒢.Q.P.C_d * d.chart.ε₁ := ⟨_, rfl⟩
   have hsma := d.chart.small.trans_eq he₁.symm
   rw [hV] at hdef hsma
   have hev1 := (hBan.continuousAt.norm.eventually_lt continuousAt_const hsma)
-  have hev2 : ∀ᶠ A'' in 𝓝 (fun b : supportBondSet (TY) (SeqDom.ef (TY) ⁻¹' (Yc)) => d.A' b.val.1 b.val.2),
-      SupportDeviationDefined hG (SY) 𝒢.Q.P 𝒢.Q.m₁_le (Yc)
-        (restrictSupport (TY) (SeqDom.ef (TY) ⁻¹' (Yc)) d.U) (supportMove (restrictSupport (TY) (SeqDom.ef (TY) ⁻¹' (Yc)) d.U) A'') := by
+  have hev2 : ∀ᶠ A'' in 𝓝 (fun b : supportBondSet (TY) (SeqDom.ef (TY) ⁻¹' (Ys)) => d.A' b.val.1 b.val.2),
+      SupportDeviationDefined hG (SY) 𝒢.Q.P 𝒢.Q.m₁_le (Ys)
+        (restrictSupport (TY) (SeqDom.ef (TY) ⁻¹' (Ys)) d.U) (supportMove (restrictSupport (TY) (SeqDom.ef (TY) ⁻¹' (Ys)) d.U) A'') := by
     unfold SupportDeviationDefined
     refine Filter.eventually_all.2 fun cb => Filter.eventually_imp_distrib_left.2 fun hcb => ?_
     have hM : ContinuousAt (fun A'' => supportDeviationMatrix hG (SY) 𝒢.Q.P
-        𝒢.Q.m₁_le (Yc) (restrictSupport (TY) (SeqDom.ef (TY) ⁻¹' (Yc)) d.U) (supportMove (restrictSupport (TY) (SeqDom.ef (TY) ⁻¹' (Yc)) d.U) A'') cb)
+        𝒢.Q.m₁_le (Ys) (restrictSupport (TY) (SeqDom.ef (TY) ⁻¹' (Ys)) d.U) (supportMove (restrictSupport (TY) (SeqDom.ef (TY) ⁻¹' (Ys)) d.U) A'') cb)
         (fun b => d.A' b.val.1 b.val.2) := by
       unfold supportDeviationMatrix
       exact ((hDan cb).mul analyticAt_const).continuousAt

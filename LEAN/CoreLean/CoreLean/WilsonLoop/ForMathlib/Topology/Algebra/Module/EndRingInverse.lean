@@ -28,6 +28,11 @@ of the operators of a lattice on the functions on a cell, carry only their modul
   continuous and invertible (`ContinuousOn.ringInverse`, for any monoid with zero).
 * `ContinuousLinearMap.coe_ringInverse`, `LinearMap.toContinuousLinearMap_ringInverse`: in finite
   dimension the inverse of a continuous endomorphism is its inverse as an endomorphism.
+
+## Implementation notes
+
+A Mathlib candidate, for `Mathlib/Topology/Instances/Matrix.lean`, next to
+`continuousAt_matrix_inv`, or for `Mathlib/Topology/Algebra/Module/FiniteDimension.lean`.
 -/
 
 @[expose] public section

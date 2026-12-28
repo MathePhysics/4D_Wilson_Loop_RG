@@ -1,11 +1,8 @@
 module
 
-public import CoreLean.CubeField2
-public import CoreLean.ContourGauge
-public import CoreLean.LP5a
 public import CoreLean.SA1c
-public import CoreLean.RegularAverages
-public import CoreLean.HolderCube
+public import CoreLean.ContourGauge
+public import CoreLean.P3B8
 
 @[expose] public section
 

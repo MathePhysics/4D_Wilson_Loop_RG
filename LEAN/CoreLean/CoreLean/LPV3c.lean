@@ -1,6 +1,52 @@
 module
 
-public import CoreLean.LPV3b
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Tactic.Bound
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.Tactic.Positivity
+public import CoreLean.WalkProduct
+public import CoreLean.PotentialOrders
+public import BakerCampbellHausdorff.AnalyticLog
+public import BakerCampbellHausdorff.Dexp
+public import BakerCampbellHausdorff.LogExp
+public import HaarChartDensity
+public import HaarChartDensity.ChangeOfVariables
+public import Mathlib.Algebra.CharP.Pi
+public import Mathlib.Algebra.GroupWithZero.Action.Pointwise.Finset
+public import Mathlib.Algebra.Order.Archimedean.Real.Hom
+public import Mathlib.Algebra.Order.Field.GeomSum
+public import Mathlib.Algebra.Ring.Action.Pointwise.Finset
+public import Mathlib.Algebra.Ring.IsFormallyReal
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Analysis.Calculus.Rademacher
+public import Mathlib.Analysis.Complex.TaylorSeries
+public import Mathlib.Analysis.Normed.Module.ContinuousInverse
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+public import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Data.Nat.Dist
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Data.Set.Finite.List
+public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.MeasureTheory.Measure.Hausdorff
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+public import Mathlib.NumberTheory.ZetaValues
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.Order.Interval.Finset.Box
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.RingTheory.Etale.Weakly
+public import Mathlib.RingTheory.PicardGroup
+public import Mathlib.RingTheory.RegularLocalRing.Defs
+public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
+public import Mathlib.Topology.Algebra.Star.Unitary
+public import Mathlib.Topology.Homotopy.Lifting
+public import Mathlib.Topology.UniformSpace.Uniformizable
 
 @[expose] public section
 

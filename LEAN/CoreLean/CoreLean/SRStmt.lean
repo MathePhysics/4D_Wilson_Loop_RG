@@ -53,12 +53,12 @@ theorem square_root_walks_perS {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom}
     {hmw : mw' ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw'}
     {hM : 12 ≤ (walkSeq S n mw' hmw hC).L ^ (walkSeq S n mw' hmw hC).mM}
     {hR : 12 * (walkSeq S n mw' hmw hC).L ≤ (walkSeq S n mw' hmw hC).R}
-    {hD : GridDirichlet (walkSeq S n mw' hmw hC) hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+    {ΩD : Set (Tor (ellT (walkSeq S n mw' hmw hC).L (walkSeq S n mw' hmw hC).mT))} {hD : GridDirichlet (walkSeq S n mw' hmw hC) hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
     (h28 : 28 ≤ (walkSeq S n mw' hmw hC).L)
     (hsep : 27 * ((20 + 2 * RW) * (walkSeq S n mw' hmw hC).L) ≤ (walkSeq S n mw' hmw hC).R)
     (hRM : (walkSeq S n mw' hmw hC).L ≤ (walkSeq S n mw' hmw hC).R * (walkSeq S n mw' hmw hC).L ^
       (walkSeq S n mw' hmw hC).mM)
-    (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) {rM : ℝ}
+    (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) (hSb : ∀ b ∈ Sb, levelPoint S n b.2 ∈ ΩD) {rM : ℝ}
     {𝔔X : DomFamily (S := walkSeq S n mw' hmw hC) (hM := hM) (hR := hR) (N := N)} (hloc : IsLocalDomains G 𝔔X)
     (good : Quad (walkSeq S n mw' hmw hC) N → Prop)
     (hgood : ∀ Φ, good Φ → Admissible hD RW 𝔔X Set.univ Φ)
@@ -77,7 +77,7 @@ theorem square_root_walks_perS {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom}
       (LBond (walkSeq S n mw' hmw hC) → Mat)}
     (hK : IsWalkFamily G (dataKind (walkSeq S n mw' hmw hC)) (dataKind (walkSeq S n mw' hmw hC)) 𝔔X CU 0 δU ω b K)
     (hKS : ∀ ι Φ, (restrS S n Sb).comp (K ι Φ) = K ι Φ ∧ (K ι Φ).comp (restrS S n Sb) = K ι Φ)
-    (hKe : ∀ Φ, good Φ → ∀ σ, goodσ Φ σ → IsWalkExpansion K Φ (GammaS hG S n Set.univ Φ.U 0 σ Sb))
+    (hKe : ∀ Φ, good Φ → ∀ σ, goodσ Φ σ → IsWalkExpansion K Φ (GammaS hG S n ΩD Φ.U 0 σ Sb))
     -- the family of `lem:unit-second-entry`(ii)
     {I' : Type} {ω' : I' → RWalk hD RW} {b' : I' → ℝ}
     {K' : I' → Quad (walkSeq S n mw' hmw hC) N → (LBond (walkSeq S n mw' hmw hC) → Mat) →L[ℂ]
@@ -86,7 +86,7 @@ theorem square_root_walks_perS {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom}
       K')
     (hK'S : ∀ ι Φ, (restrS S n Sb).comp (K' ι Φ) = K' ι Φ ∧ (K' ι Φ).comp (restrS S n Sb) = K' ι Φ)
     (hK'e : ∀ Φ, good Φ → ∀ σ, goodσ Φ σ →
-      IsWalkExpansion K' Φ (GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb))
+      IsWalkExpansion K' Φ (GammaS hG S n ΩD Φ.U Φ.J σ Sb - GammaS hG S n ΩD Φ.U 0 σ Sb))
     -- the family of `lem:unit-second-entry`(iii)
     {J₁ : Type} {ω₁ : J₁ → RWalk hD RW} {b₁ : J₁ → ℝ}
     {K₁ : ℝ → J₁ → Quad (walkSeq S n mw' hmw hC) N → (LBond (walkSeq S n mw' hmw hC) → Mat) →L[ℂ]
@@ -98,9 +98,9 @@ theorem square_root_walks_perS {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom}
       ∃ Inv : (LBond (walkSeq S n mw' hmw hC) → Mat) →L[ℂ] (LBond (walkSeq S n mw' hmw hC) → Mat),
         Inv = (restrS S n Sb).comp (Inv.comp (restrS S n Sb)) ∧
         (∀ μ : LBond (walkSeq S n mw' hmw hC) → Mat, (∀ c, μ c ∈ G.lieC) → (∀ c, Inv μ c ∈ G.lieC) ∧
-          ((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb :
+          ((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n ΩD Φ.U Φ.J σ Sb :
             (LBond (oldSeq S n) → Mat) →L[ℂ] (LBond (oldSeq S n) → Mat)) (Inv μ) = restrS S n Sb μ ∧
-          Inv (((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb :
+          Inv (((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n ΩD Φ.U Φ.J σ Sb :
             (LBond (oldSeq S n) → Mat) →L[ℂ] (LBond (oldSeq S n) → Mat)) μ) = restrS S n Sb μ) ∧
         IsWalkExpansion (K₁ x) Φ Inv) :
     let ωS := Sum.elim ω₁ (lfW hD ω ω')
@@ -117,28 +117,33 @@ theorem square_root_walks_perS {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom}
               (1 + 2 * CU))))) 0 (δI / 8) ωS bS Ksq ∧
       (∀ l Φ, (restrS S n Sb).comp (Ksq l Φ) = Ksq l Φ ∧ (Ksq l Φ).comp (restrS S n Sb) = Ksq l Φ) ∧
       ∀ Φ, good Φ → ∀ σ, goodσ Φ σ →
-        (∀ μ ∈ realOn hG (sBondSet S n Sb), ∀ c, GammaS hG S n Set.univ Φ.U Φ.J σ Sb μ c ∈ G.lie) →
+        (∀ μ ∈ realOn hG (sBondSet S n Sb), ∀ c, GammaS hG S n ΩD Φ.U Φ.J σ Sb μ c ∈ G.lie) →
         (∀ μ ∈ realOn hG (sBondSet S n Sb), ∀ ν ∈ realOn hG (sBondSet S n Sb),
-          formB (GammaS hG S n Set.univ Φ.U Φ.J σ Sb μ) ν = formB μ (GammaS hG S n Set.univ Φ.U Φ.J σ Sb ν)) →
-        (∀ μ ∈ realOn hG (sBondSet S n Sb), μ ≠ 0 → 0 < formB (GammaS hG S n Set.univ Φ.U Φ.J σ Sb μ) μ) →
+          formB (GammaS hG S n ΩD Φ.U Φ.J σ Sb μ) ν = formB μ (GammaS hG S n ΩD Φ.U Φ.J σ Sb ν)) →
+        (∀ μ ∈ realOn hG (sBondSet S n Sb), μ ≠ 0 → 0 < formB (GammaS hG S n ΩD Φ.U Φ.J σ Sb μ) μ) →
         ∃ Sq : (LBond (walkSeq S n mw' hmw hC) → Mat) →L[ℂ] (LBond (walkSeq S n mw' hmw hC) → Mat),
           Sq = (restrS S n Sb).comp (Sq.comp (restrS S n Sb)) ∧ IsWalkExpansion Ksq Φ Sq ∧
           ∀ μ ∈ realOn hG (sBondSet S n Sb), Sq μ ∈ realOn hG (sBondSet S n Sb) ∧
-            Sq (Sq (GammaS hG S n Set.univ Φ.U Φ.J σ Sb μ)) = μ ∧
-            Sq (GammaS hG S n Set.univ Φ.U Φ.J σ Sb μ) = GammaS hG S n Set.univ Φ.U Φ.J σ Sb (Sq μ) ∧
+            Sq (Sq (GammaS hG S n ΩD Φ.U Φ.J σ Sb μ)) = μ ∧
+            Sq (GammaS hG S n ΩD Φ.U Φ.J σ Sb μ) = GammaS hG S n ΩD Φ.U Φ.J σ Sb (Sq μ) ∧
             (∀ ν ∈ realOn hG (sBondSet S n Sb), formB (Sq μ) ν = formB μ (Sq ν)) ∧
             (μ ≠ 0 → 0 < formB (Sq μ) μ) := by
   intro ωSx Ksqx
   have hRS := restrS_eq (N := N) S n Sb
+  have hSD : ∀ c ∈ sBondSet S n Sb, (walkSeq S n mw' hmw hC).ef (cm c) ∈ ΩD := fun c hc => by
+    obtain ⟨b, hb, h⟩ := hc
+    have h1 : (walkSeq S n mw' hmw hC).ef (cm c) = c.1.2.1 := BlockFormDirichlet.LayerBump.ef_initialFine _ c
+    rw [h1, ← congrArg (fun p => p.2.1) h]
+    exact hSb b hb
   simp only [hRS] at hKS hK'S hK₁e ⊢
   obtain ⟨bS, hfam, hKsqS, hexp⟩ := square_root_core hG h28 hsep hRM hloc hCU hCI hδI hIU hγ hγr hθ hr
-    (sBondSet S n Sb) hK hK' hK₁ hc₁
+    (sBondSet S n Sb) hSD hK hK' hK₁ hc₁
   refine ⟨bS, hfam, hKsqS, fun Φ hΦ σ hσ hreal hsymm hpos => ?_⟩
   obtain ⟨h0l, h0r⟩ := restr_of_expansion _ _ (fun ι => hKS ι Φ) (hKe Φ hΦ σ hσ)
   obtain ⟨hJl, hJr⟩ := restr_of_expansion _ _ (fun ι => hK'S ι Φ) (hK'e Φ hΦ σ hσ)
   exact hexp Φ (hgood Φ hΦ) _ _ h0l h0r (comp_of_sub h0l hJl) (comp_of_sub' h0r hJr)
-    (fun ν c => gammaS_mem_lieC hG S n Set.univ Φ.U 0 σ Sb ν c)
-    (fun ν c => gammaS_mem_lieC hG S n Set.univ Φ.U Φ.J σ Sb ν c)
+    (fun ν c => gammaS_mem_lieC hG S n ΩD Φ.U 0 σ Sb ν c)
+    (fun ν c => gammaS_mem_lieC hG S n ΩD Φ.U Φ.J σ Sb ν c)
     (hKe Φ hΦ σ hσ) (hK'e Φ hΦ σ hσ) (fun x hx => hK₁e x hx Φ hΦ σ hσ) hreal hsymm hpos
 
 end WalkFamilies

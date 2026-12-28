@@ -42,7 +42,7 @@ variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 
 open Classical in
 /-- **Positive length, no difference.** -/
-theorem supT_case_cons_id (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (hM₃ : 3 ≤ S.mM)
+theorem supT_case_cons_id {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] (hM₃ : 3 ≤ S.mM)
     (hm : 2 ≤ m') (he : 2 ≤ e) (hR₀ : 21 * S.L ≤ S.L ^ (e - m')) {RW : ℕ} {α C₁ C₂ B c δ Bt θ : ℝ}
     (hC₁ : 0 ≤ C₁)
     (hLip : ∀ x y, |PartitionUnity.prof x - PartitionUnity.prof y| ≤ C₁ * |x - y|)
@@ -64,13 +64,13 @@ theorem supT_case_cons_id (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT
     SequenceAverages.a0 S ^ 2 * nrmB S (scalarDirichletWalkTLinear hM hR hme heM hD U q l f) y ≤
       Bt * θ ^ l.length * vectorBlockSpacing S y.1 ^ 2 *
         ∑ y' ∈ Finset.univ.filter (fun y' : Bp S => y'.1 ∈ enl q (0 + 4)),
-          Real.exp (-(δ * (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).dist y.1 y'.1)) *
+          Real.exp (-(δ * (scalarWalkRev hD RW Fact.out q l hq hc).dist y.1 y'.1)) *
             (sourceKind (N := N) (S := S)).blk U f y' := by
-  set D := fun z : Bp S => (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).dist y.1 z.1
+  set D := fun z : Bp S => (scalarWalkRev hD RW Fact.out q l hq hc).dist y.1 z.1
   set A := max 0 (scalarValueCoeff S N (dsf0 S)) * (S.L : ℝ) ^ 2 * aB S y ^ 2
   set r := (7 / 8 * dsf0 S - 2 * (Real.log S.L / ((S.R * S.L ^ S.mM : ℕ) : ℝ))) / 2
-  have h1 := supT_cons_id hme heM U hM₃ hm he hR₀ hD (wideDom_univ S) hC₁ hLip hC₂ hSecond hB hCoef hρε hsum
-    q qn l m hl hfr hfn hfq f y D (fun z _ => rev_isLow (wideDom_univ S) hM₃ hq hc hl y z hy9)
+  have h1 := supT_cons_id hme heM U hM₃ hm he hR₀ hD Fact.out hC₁ hLip hC₂ hSecond hB hCoef hρε hsum
+    q qn l m hl hfr hfn hfq f y D (fun z _ => rev_isLow Fact.out hM₃ hq hc hl y z hy9)
   have hc0 : 0 ≤ c := by
     obtain ⟨y₀⟩ : Nonempty (Bp S) := ⟨y⟩
     exact (Finset.sum_nonneg fun z _ => (Real.exp_pos _).le).trans (hsum y₀)
@@ -100,7 +100,7 @@ theorem supT_case_cons_id (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT
 
 open Classical in
 /-- **Positive length, a difference.** -/
-theorem supT_case_cons_D (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (hM₃ : 3 ≤ S.mM)
+theorem supT_case_cons_D {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] (hM₃ : 3 ≤ S.mM)
     (hm : 2 ≤ m') (he : 2 ≤ e) (hR₀ : 21 * S.L ≤ S.L ^ (e - m')) {RW : ℕ} {α C₁ C₂ B c J δ Bt θ : ℝ}
     (hC₁ : 0 ≤ C₁)
     (hLip : ∀ x y, |PartitionUnity.prof x - PartitionUnity.prof y| ≤ C₁ * |x - y|)
@@ -126,12 +126,12 @@ theorem supT_case_cons_D (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT 
     SequenceAverages.a0 S ^ 1 * nrmB S (scalarDirichletWalkTLinear hM hR hme heM hD U q l (Dd b U κ f)) y ≤
       Bt * θ ^ l.length * vectorBlockSpacing S y.1 ^ 1 *
         ∑ y' ∈ Finset.univ.filter (fun y' : Bp S => y'.1 ∈ enl q (0 + 4)),
-          Real.exp (-(δ * (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).dist y.1 y'.1)) *
+          Real.exp (-(δ * (scalarWalkRev hD RW Fact.out q l hq hc).dist y.1 y'.1)) *
             (sourceKind (N := N) (S := S)).blk U f y' := by
-  set D := fun z : Bp S => (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).dist y.1 z.1
+  set D := fun z : Bp S => (scalarWalkRev hD RW Fact.out q l hq hc).dist y.1 z.1
   set A := J * S.L * aB S y
-  have h1 := supT_cons_D hme heM U Vq hM₃ hm he hR₀ hD (wideDom_univ S) hC₁ hLip hC₂ hSecond hB hCoef hJ0 hJ hρε
-    hsum q qn l m hl hfr hfn hUVq hDataq b κ f y D (fun z _ => rev_isLow (wideDom_univ S) hM₃ hq hc hl y z hy9)
+  have h1 := supT_cons_D hme heM U Vq hM₃ hm he hR₀ hD Fact.out hC₁ hLip hC₂ hSecond hB hCoef hJ0 hJ hρε
+    hsum q qn l m hl hfr hfn hUVq hDataq b κ f y D (fun z _ => rev_isLow Fact.out hM₃ hq hc hl y z hy9)
   have hc0 : 0 ≤ c := by
     obtain ⟨y₀⟩ : Nonempty (Bp S) := ⟨y⟩
     exact (Finset.sum_nonneg fun z _ => (Real.exp_pos _).le).trans (hsum y₀)

@@ -1,8 +1,7 @@
 module
 
-public import CoreLean.ParamLocD
-public import CoreLean.ParamFieldT
 import all CoreLean.RetainedLandauDivergenceInverse
+public import CoreLean.ParamFieldT
 
 @[expose] public section
 

@@ -1,7 +1,15 @@
 module
 
-public import CoreLean.KindsWeightedT
-public import CoreLean.SFShellDecay
+public import CoreLean.RetainedTripleFixedPointStatement
+public import CoreLean.RetainedBlockComposition
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import HaarChartDensity
+public import HaarChartDensity.ChangeOfVariables
+public import Mathlib.Algebra.Order.Archimedean.Real.Hom
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.RingTheory.Etale.Weakly
+public import Mathlib.RingTheory.PicardGroup
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

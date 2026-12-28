@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.BGA2
 public import CoreLean.WilsonLoop.Core.ExplicitConditions
 
 /-!
@@ -186,7 +187,7 @@ theorem ExplicitConditions.smallPairOn {βd : ℝ} {Ω : ℕ → Set Torus} (h0 
 for scale `j` and `X` is the condition (E2) of the hypothesis. The number `b` is the room which the move leaves: the factors are
 `θc_{j,i} - b2^{-(n-i)}`, and the proposition is the case `b = 0`. -/
 theorem explicitConditions_step (hG : G.LieInput) (hComplex : G.carrier ≤ G.complexified) (Q : PairSetting hG S) (hL : 28 ≤ S.L)
-    (hM : 1 ≤ S.mM) {n j : ℕ} (hn : n + 1 ≤ S.k) (hjn : j ≤ n) {ΩY ΩX : ℕ → Set Torus} (hY0 : ΩY 0 = Set.univ)
+    (hM : 1 ≤ S.mM) {n j : ℕ} (hn : n ≤ S.k) (hjn : j ≤ n) {ΩY ΩX : ℕ → Set Torus} (hY0 : ΩY 0 = Set.univ)
     (hX0 : ΩX 0 = Set.univ) (hsep : ∀ i < n, ∀ y ∈ ΩY (i + 1), ∀ z, dist y z ≤ 3 * sp S.L S.k (i + 1) → z ∈ ΩY i)
     (hsub : ∀ i ≤ j, ΩX i ⊆ ΩY i) {X Y : Set Torus} (hXY : X ⊆ Y) {θ β : ℝ} (hθ : 1 / 2 ≤ θ) (hθ1 : θ ≤ 1) (hβ0 : 0 ≤ β)
     (hβ : β ≤ 1 / 4) {ρ₀ ρ₁ : ℕ → ℝ} (hρ₀ : ∀ i, 0 ≤ ρ₀ i) (hρ₁ : ∀ i, 0 ≤ ρ₁ i) (hgr₀ : RadiusGrowth ρ₀) (hgr₁ : RadiusGrowth ρ₁)

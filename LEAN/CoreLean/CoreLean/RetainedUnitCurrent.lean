@@ -452,16 +452,19 @@ lemma embB_scale (S : SeqDom) (n : ℕ) (F : Form1 N (nn (hS S) S.mT S.k n)) (c 
 
 open Classical in
 /-- **Step 6 of `thm:unit-lattice`(i), the term of the current**:
-`|⟨H₁ a_n^{-1}hC̃^{(2)}(B), J⟩| ≤ 4B₀εc·(16L³/r₀²)·8Σ_b ‖B(b)‖²`. -/
-theorem unit_current_le {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) (n : ℕ) (hn : n < S.k)
-    (ΩD : Set (Tor (ellT S.L S.mT))) (U' V : Config N (SequenceAverages.N0 (oldSeq S n)))
+`|⟨H₁ a_n^{-1}hC̃^{(2)}(B), J⟩| ≤ 4B₀εc·(16L³/r₀²)·8Σ_b ‖B(b)‖²`. The minimiser enters through the bounds of its columns, and
+the current through its bounds at the bonds of the Dirichlet domain, off which the minimiser vanishes. -/
+theorem unit_current_le_of_columns {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) (n : ℕ) (hn : n < S.k)
+    (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 (oldSeq S n)))
     (J : Forms[oldSeq S n]) {rM : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (hh : 1 ≤ hS S) (hm : 1 ≤ S.mT) (hrM : 0 < rM) (B : Form1 N (nn (hS S) S.mT S.k n))
-    {δ B₀ ε c : ℝ} {Bβ : ℝ → ℝ} (hB₀ : 0 ≤ B₀) (hε : 0 ≤ ε)
-    (hK : WalkLocal.RetainedLandauMinimiserKernelBounds (S := oldSeq S n) (G := G) ΩD U' V
-      (WalkLocal.dirichletH1 (S := oldSeq S n) hG ΩD V J) δ B₀ Bβ)
+    {δ B₀ ε c : ℝ} (hB₀ : 0 ≤ B₀) (hε : 0 ≤ ε)
+    (hcol : ∀ (p : BlockFormDirichlet.retainedLayerBonds (oldSeq S n) ΩD) (Z : Matrix (Fin N) (Fin N) ℂ), Z ∈ G.lieC →
+      ∀ (y : WalkLocal.Bp (oldSeq S n)) (x : Site (SequenceAverages.N0 (oldSeq S n))), x ∈ blockC (oldSeq S n) y → ∀ i,
+      ‖WalkLocal.dirichletH1 (S := oldSeq S n) hG ΩD V J (Pi.single p.val Z) i x‖ ≤
+        B₀ * Real.exp (-(δ / 2 * WalkLocal.dB (oldSeq S n) y (WalkLocal.layerInitialCenter p.val))) * ‖Z‖)
     (hν : ∀ p, embB S n (σ.hmap fun c => σ.Ct2 B c) p ∈ G.lieC)
-    (hJ : ∀ i x, WalkLocal.vectorBlockSpacing (oldSeq S n) x ^ 3 * ‖J i x‖ ≤ ε)
+    (hJ : ∀ i x, x ∈ SequenceOperators.bondsOf ((oldSeq S n).ef ⁻¹' ΩD) i → WalkLocal.vectorBlockSpacing (oldSeq S n) x ^ 3 * ‖J i x‖ ≤ ε)
     (hsum : ∀ q : WalkLocal.Bp (oldSeq S n), ∑ y : WalkLocal.Bp (oldSeq S n),
       Real.exp (-(δ / 2 * WalkLocal.dB (oldSeq S n) y q)) * WalkLocal.aB (oldSeq S n) y ≤
         c * WalkLocal.aB (oldSeq S n) q) :
@@ -476,11 +479,33 @@ theorem unit_current_le {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) (n : �
         B₀ * Real.exp (-(δ / 2 * WalkLocal.dB (oldSeq S n) y (WalkLocal.layerInitialCenter p))) * ‖ν p‖ := by
     intro p y x hx i
     by_cases hp : p ∈ BlockFormDirichlet.retainedLayerBonds (oldSeq S n) ΩD
-    · exact minimiser_column_le hG (oldSeq S n) ΩD U' V H hK ⟨p, hp⟩ (hν p) y x hx i
+    · exact hcol ⟨p, hp⟩ _ (hν p) y x hx i
     · rw [hH, dirichletH1_single_of_not_retained hG (oldSeq S n) ΩD J V p hp]
       simp only [Pi.zero_apply, norm_zero]
       positivity
-  have h1 := current_term_le (oldSeq S n) H J ν WalkLocal.layerInitialCenter hB₀ hε hker hJ hsum
+  -- the current cut off to the bonds of the Dirichlet domain
+  obtain ⟨J', hJ'd⟩ : ∃ J' : Forms[oldSeq S n], J' = fun i x => if x ∈ SequenceOperators.bondsOf ((oldSeq S n).ef ⁻¹' ΩD) i then J i x else 0 :=
+    ⟨_, rfl⟩
+  have hH0 : ∀ i x, x ∉ SequenceOperators.bondsOf ((oldSeq S n).ef ⁻¹' ΩD) i → H ν i x = 0 := fun i x hx => by
+    have e : SequenceOperators.piF1 hG ((oldSeq S n).ef ⁻¹' ΩD) (H ν) = H ν :=
+      CompressedInverse.P_cinv (SequenceOperators.piF1_idem hG ((oldSeq S n).ef ⁻¹' ΩD)) _
+    rw [← e]
+    show (SequenceOperators.bondsOf ((oldSeq S n).ef ⁻¹' ΩD) i).indicator (fun x => CoreLean.piProj hG (H ν i x)) x = 0
+    rw [Set.indicator_of_notMem hx]
+  have hJe : pairForm1 (PairConcrete.aC (oldSeq S n)) (H ν) J = pairForm1 (PairConcrete.aC (oldSeq S n)) (H ν) J' := by
+    rw [pairForm1_apply, pairForm1_apply]
+    unfold pair1 pair0
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun x _ => congrArg _ ?_
+    by_cases hx : x ∈ SequenceOperators.bondsOf ((oldSeq S n).ef ⁻¹' ΩD) i
+    · rw [hJ'd]; simp only [hx, ite_true]
+    · rw [hH0 i x hx, zero_mul, zero_mul]
+  have hJ' : ∀ i x, WalkLocal.vectorBlockSpacing (oldSeq S n) x ^ 3 * ‖J' i x‖ ≤ ε := fun i x => by
+    rw [hJ'd]
+    by_cases hx : x ∈ SequenceOperators.bondsOf ((oldSeq S n).ef ⁻¹' ΩD) i
+    · simp only [hx, ite_true]; exact hJ i x hx
+    · simp only [hx, ite_false, norm_zero, mul_zero]; exact hε
+  have h1 := current_term_le (oldSeq S n) H J' ν WalkLocal.layerInitialCenter hB₀ hε hker hJ' hsum
+  rw [← hJe] at h1
   have h2 : ∑ p, a0 (oldSeq S n) * WalkLocal.aB (oldSeq S n) (WalkLocal.layerInitialCenter p) * ‖ν p‖ ≤
       ∑ p : LBond (oldSeq S n), p.ac * ‖ν p‖ := by
     refine Finset.sum_le_sum fun p _ => ?_
@@ -502,6 +527,27 @@ theorem unit_current_le {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) (n : �
       exact nonneg_of_mul_nonneg_left (h0.trans hs) haB
     positivity
   exact h1.trans (mul_le_mul_of_nonneg_left (h2.trans (h3.trans (h4.trans h5))) hcoef)
+
+open Classical in
+/-- The term of the current from the kernel bounds of the minimiser, `eq:minimiser-kernel`, and the bounds of the current. -/
+theorem unit_current_le {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) (n : ℕ) (hn : n < S.k)
+    (ΩD : Set (Tor (ellT S.L S.mT))) (U' V : Config N (SequenceAverages.N0 (oldSeq S n)))
+    (J : Forms[oldSeq S n]) {rM : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
+    (hh : 1 ≤ hS S) (hm : 1 ≤ S.mT) (hrM : 0 < rM) (B : Form1 N (nn (hS S) S.mT S.k n))
+    {δ B₀ ε c : ℝ} {Bβ : ℝ → ℝ} (hB₀ : 0 ≤ B₀) (hε : 0 ≤ ε)
+    (hK : WalkLocal.RetainedLandauMinimiserKernelBounds (S := oldSeq S n) (G := G) ΩD U' V
+      (WalkLocal.dirichletH1 (S := oldSeq S n) hG ΩD V J) δ B₀ Bβ)
+    (hν : ∀ p, embB S n (σ.hmap fun c => σ.Ct2 B c) p ∈ G.lieC)
+    (hJ : ∀ i x, WalkLocal.vectorBlockSpacing (oldSeq S n) x ^ 3 * ‖J i x‖ ≤ ε)
+    (hsum : ∀ q : WalkLocal.Bp (oldSeq S n), ∑ y : WalkLocal.Bp (oldSeq S n),
+      Real.exp (-(δ / 2 * WalkLocal.dB (oldSeq S n) y q)) * WalkLocal.aB (oldSeq S n) y ≤
+        c * WalkLocal.aB (oldSeq S n) q) :
+    ‖pairForm1 (PairConcrete.aC (oldSeq S n))
+        (WalkLocal.dirichletH1 (S := oldSeq S n) hG ΩD V J (embB S n (σ.hmap fun c => σ.Ct2 B c))) J‖ ≤
+      4 * B₀ * ε * c * (16 * Lr (hS S) ^ 3 / r0 (hS S) rM ^ 2 *
+        (8 * ∑ b : Fin 4 × Site (nn (hS S) S.mT S.k n), ‖B b.1 b.2‖ ^ 2)) :=
+  unit_current_le_of_columns hG S n hn ΩD V J σ hh hm hrM B hB₀ hε
+    (fun p _ hZ y x hx i => minimiser_column_le hG (oldSeq S n) ΩD U' V _ hK p hZ y x hx i) hν (fun i x _ => hJ i x) hsum
 
 end RetainedUnit
 end CoreLean

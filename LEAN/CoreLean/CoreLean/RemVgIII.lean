@@ -41,7 +41,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 
 /-- **The operator `𝒬(Y; Φ, A)` of `𝐕_g(Y; Φ, A)`.** -/
 def VgQForm {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -83,8 +83,7 @@ theorem VgQ_iii {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) 
       (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       22 * S.L ^ mw < S.L ^ S.mM →
@@ -164,7 +163,7 @@ theorem VgQ_iii {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) 
   obtain ⟨c, hcd⟩ : ∃ c : ℝ, c = min (min c₁ (min c₂ c₃)) c₀ := ⟨_, rfl⟩
   have hcpos : 0 < c := hcd ▸ lt_min (lt_min hc₁ (lt_min hc₂ hc₃)) hc₀
   refine ⟨c, Cb₁, Cb₂, Cb₃, c', hcpos, hCb₁, hCb₂, hCb₃, hc', ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 h22 RW hG ccube cE γ β RX h𝔔 hloc κp B δ θ IH I0
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 h22 RW hG ccube cE γ β RX h𝔔 hloc κp B δ θ IH I0
     IT ωH KH ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅ hPF hκ hL2 hRMs hRMT hθ hr hC₁₉ hM6 h66 hmM1 hRMo hRM1o hωL hγs κ₁ hκ₁ hκ₁p
     hmn U v hv hs cset bset hcO hbO g hg Yy Y hYy hadm r₁ hr₁ hr₁a hr₁s hr₂a hr₂c hr₃a hr₃s hr₃n
   have hcc₁ : c ≤ c₁ := hcd ▸ (min_le_left _ _).trans (min_le_left _ _)
@@ -346,8 +345,7 @@ theorem VgQ_iii_bound {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.
       (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       22 * S.L ^ mw < S.L ^ S.mM →
@@ -415,7 +413,7 @@ theorem VgQ_iii_bound {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.
             Real.exp (640 * κ₁) * ((S.L : ℝ) ^ S.mM) ^ 4 * (g * ‖A‖) * Real.exp (-(κ₁ - 2) * Y.card) := by
   obtain ⟨c, Cb₁, Cb₂, Cb₃, c', hc, hCb₁, hCb₂, hCb₃, hc', H⟩ := VgQ_iii G hGc hN h h28 rM hrM
   refine ⟨c, Cb₁, Cb₂, Cb₃, c', hc, hCb₁, hCb₂, hCb₃, hc', ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 h22 RW hG ccube cE γ β RX h𝔔 hloc κp B δ θ IH I0
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 h22 RW hG ccube cE γ β RX h𝔔 hloc κp B δ θ IH I0
     IT ωH KH ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅ hPF hκ hL2 hRMs hRMT hθ hr hC₁₉ hM6 h66 hmM1 hRMo hRM1o hωL hγs κ₁ hκ₁ hκ₁p
     hmn U v hv hs cset bset hcO hbO g hg Yy Y hYy hadm r₁ hr₁ hr₁a hr₁s hr₂a hr₂c hr₃a hr₃s hr₃n hg0 hκ₁2 crl hcrl
     hr₁d hY16 hnB A hA b b'

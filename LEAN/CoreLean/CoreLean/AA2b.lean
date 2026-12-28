@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.AA2a
 public import CoreLean.P3B14a
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

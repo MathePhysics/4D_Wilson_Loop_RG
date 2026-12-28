@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.US3b
+public import CoreLean.PB1
+public import CoreLean.MW4c0
 
 @[expose] public section
 
@@ -22,7 +23,7 @@ namespace WalkFamilies
 open Lattices SeqDom SequenceAverages WalkBridge WalkLocal PartitionUnity
 
 variable {N : ℕ} [NeZero N] {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-  {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ} {G : GaugeGroup N}
+  {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ} {G : GaugeGroup N}
   {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {P : Quad S N → Prop}
 
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.CubeLayer
 public import CoreLean.CubeChartData
 
 @[expose] public section

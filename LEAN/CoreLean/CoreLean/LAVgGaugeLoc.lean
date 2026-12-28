@@ -1,8 +1,12 @@
 module
 
-public import CoreLean.RemVgGauge
+public import CoreLean.SupportUniv
+public import CoreLean.BGA5
 public import CoreLean.RemVgLocal
+public import CoreLean.WilsonLoop.Core.VariationalCovariance
+public import CoreLean.RemVgGauge
 public import CoreLean.LAGFormGauge
+public import CoreLean.WilsonLoop.Lattice.PlaqIn
 
 @[expose] public section
 
@@ -37,8 +41,7 @@ theorem VgQ_gauge_loc {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.
       (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       22 * S.L ^ mw < S.L ^ S.mM →
@@ -96,7 +99,7 @@ theorem VgQ_gauge_loc {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.
           Form0 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)) × Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw hC))),
       LieCQuad G v' → (∀ μ ν x, v'.2.1 μ ν x = -v'.2.1 ν μ x) →
       Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) ((walkSeq S n mw hmw hC).ef ⁻¹' (⋃ c ∈ (Y : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))), cell (piSide (S := walkSeq S n mw hmw hC) S.mM n) c)) (Quad.move U' v') →
-      (Quad.move U' v').EqOn ((Quad.move U v).gauge u) ((walkSeq S n mw hmw hC).ef ⁻¹' (⋃ c ∈ (Y : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))), cell (piSide (S := walkSeq S n mw hmw hC) S.mM n) c)) →
+      (Quad.move U' v').EqOn ((Quad.move U v).gauge u) ((walkSeq S n mw hmw hC).ef ⁻¹' (⋃ c ∈ (Y : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))), cell (piSide (S := walkSeq S n mw hmw hC) S.mM n) c) ∩ walkZone hD RW) →
       ∀ {r₁ : ℝ}, 0 < r₁ →
       (1 + 2 * Lr (hS S) ^ 3 * Cb₁) * r₁ < a7 (hS S) rM →
       Real.exp (112 * κp) * (‖(G.lieCSubmodule hG).subtypeL.comp (RetainedSmallField.lieCProj hG)‖ * ((1 + 2 * Lr (hS S) ^ 3 * Cb₁) * r₁ + 2 * Lr (hS S) ^ 3 * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ 3 * Cb₁) * r₁) ^ 2))) ≤ c₁₂ →
@@ -125,7 +128,7 @@ theorem VgQ_gauge_loc {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.
   obtain ⟨cl, Cl₁, Cl₃, hcl, hCl₁, hCl₃, HL⟩ := VgQ_local G hGc hN h h28 rM hrM
   refine ⟨c, Cb₁, Cb₂, c', Cb₃, Cbg, Cg1, Cg2, c'', hc, hCb₁, hCb₂, hc', hCb₃, hCbg, hCg1, hCg2, hc'', cl, Cl₁, Cl₃,
     hcl, hCl₁, hCl₃, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 h22 RW hG ccube cE γ β RX h𝔔 h𝔔l hloc κp B δ θ IH I0
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 h22 RW hG ccube cE γ β RX h𝔔 h𝔔l hloc κp B δ θ IH I0
     IT ωH KH ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅ hPF hκ hL2 hRMs hRMT hθ hr hC₁₉ hM6 h66 hmM1 hRMo hRM1o hωL hγs κ₁ hκ₁ hκ₁p
     hmn U v hv hs cset bset hcO hbO g hg Yy Y hYy hadm u hu hadmu U' v' hv' hs' hadm' hEq r₁ hr₁ hr₁a hr₁s hr₂a hr₂c
     hr₃a hr16 hrga hrg1 hrg2 hrgc hl1a hl1s hl3a hl3s A hA hAm
@@ -153,7 +156,7 @@ theorem VgQ_gauge_loc {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.
   have hadm2 : Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) ((walkSeq S n mw hmw hC).ef ⁻¹' (⋃ c ∈ (Y : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))), cell (piSide (S := walkSeq S n mw hmw hC) S.mM n) c))
       (Quad.move (U.gauge u) (AdF u v.1, fun μ ν x => Ad (u x) (v.2.1 μ ν x), fun x => Ad (u x) (v.2.2.1 x), AdF u v.2.2.2)) := by
     rw [← e]; exact hadmu
-  have hEq2 : (Quad.move U' v').EqOn (Quad.move (U.gauge u) (AdF u v.1, fun μ ν x => Ad (u x) (v.2.1 μ ν x), fun x => Ad (u x) (v.2.2.1 x), AdF u v.2.2.2)) ((walkSeq S n mw hmw hC).ef ⁻¹' (⋃ c ∈ (Y : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))), cell (piSide (S := walkSeq S n mw hmw hC) S.mM n) c)) := by
+  have hEq2 : (Quad.move U' v').EqOn (Quad.move (U.gauge u) (AdF u v.1, fun μ ν x => Ad (u x) (v.2.1 μ ν x), fun x => Ad (u x) (v.2.2.1 x), AdF u v.2.2.2)) ((walkSeq S n mw hmw hC).ef ⁻¹' (⋃ c ∈ (Y : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))), cell (piSide (S := walkSeq S n mw hmw hC) S.mM n) c) ∩ walkZone hD RW) := by
     rw [← e]; exact hEq
   -- the locality of `𝐕_g` (`VgQ_local`), then its invariance (`VgQ_gauge`)
   rw [HL S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 h22 hM6 hG h𝔔l hloc hPF hκ hmn U' (U.gauge u) v' (AdF u v.1, fun μ ν x => Ad (u x) (v.2.1 μ ν x), fun x => Ad (u x) (v.2.2.1 x), AdF u v.2.2.2) hv' hv2 hs'

@@ -8,7 +8,7 @@ public import CoreLean.UnitFormIndex
 
 @[expose] public section
 
-/-! # `lem:unit-form-walks` (core l. 10673), on the torus: the statement
+/-! # `lem:unit-form-walks` (core l. 10673), on a wide Dirichlet domain `Ω_D`: the statement
 
 The statement of the core for `Ω_D = 𝕋` (SECTION10_PLAN.md, 7 Dec 2026), in the frame of the repaired block inverse
 (`BlockInverseWalksStatementT`): the inputs of `lem:block-inverse-walks` (the walk setting of the walk sequence `T`, the
@@ -42,7 +42,7 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 open Classical in
-/-- **`lem:unit-form-walks`** (core l. 10673), on the torus (see the module documentation). -/
+/-- **`lem:unit-form-walks`** (core l. 10673), on a wide Dirichlet domain `Ω_D` (see the module documentation). -/
 def UnitFormWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ ccube : ℝ, 0 < ccube → ∀ rM : ℝ, 0 < rM →
   ∃ (m₀ e₀ mw : ℕ) (Mst aw cE γb δ₀ θΓ Cent cGam CU δU : ℝ), 0 < aw ∧ 0 < cE ∧ 0 < γb ∧ 0 < δ₀ ∧ 0 < θΓ ∧
@@ -54,17 +54,17 @@ def UnitFormWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   let T := walkSeq S n mw' hmw hC
   ∀ (hM : 12 ≤ T.L ^ T.mM) (hR : 12 * T.L ≤ T.R) {e m' : ℕ}, m' + 1 ≤ e → e + 1 ≤ T.mM →
     WalkSetting R₀ m₀ e₀ mw Mst T e m' → 27 * ((20 + 2 * RW) * T.L) ≤ T.R →
-  ∀ (hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT T.L T.mT)))),
+  ∀ {ΩD : Set (Tor (ellT T.L T.mT))} (hD : GridDirichlet T hM hR ΩD) [Fact (S.IsWide ΩD)],
   let 𝔔u := Qu (hM := hM) (hR := hR) G ccube
   let 𝔔 := QGam (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam
-  let D := T.ef ⁻¹' (Set.univ : Set (Tor (ellT T.L T.mT)))
+  let D := T.ef ⁻¹' ΩD
   let δY := δ₀ / 16
   let Mw : ℝ := (T.L : ℝ) ^ T.mM
   ∀ (CY : ℝ) {J : Type} (ωY : J → RWalk hD RW) (bY : J → ℝ)
     (KY : J → Quad T N → (LBond T → Mat) →L[ℂ] (LBond T → Mat)), 0 ≤ CY →
     IsWalkFamily G (dataKind T) (dataKind T) 𝔔u CY 2 δY ωY bY KY →
     (∀ ι, ∀ c ∈ (ωY ι).cubes, c.2 = 0) → (∀ ι (Φ Φ' : Quad T N), Φ.U = Φ'.U → KY ι Φ = KY ι Φ') →
-    (∀ Φ : Quad T N, Admissible hD RW 𝔔u Set.univ Φ → WalkConfig G T Set.univ aw Φ.U →
+    (∀ Φ : Quad T N, Admissible hD RW 𝔔u Set.univ Φ → WalkConfig G T ΩD aw Φ.U →
       IsWalkExpansion KY Φ (yop T hG D Φ.U)) →
     4 * (T.toContSeq).c1 (1 / 2) (δY / 2) * (Real.sqrt N * ((T.L : ℝ) ^ 7 * (countND RW * CY *
       Real.exp (-(11 * δY * Mw))))) ≤ γb / 8 →
@@ -75,7 +75,7 @@ def UnitFormWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   ∀ Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)), Sb ⊆ bStarO S n →
   let E := LBond T → Mat
   let R := restrS S n Sb
-  let good := fun Φ : Quad T N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G T Set.univ aw Φ.U
+  let good := fun Φ : Quad T N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G T ΩD aw Φ.U
   let goodσ := fun (Φ : Quad T N) (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n) =>
     σ.Vref = RetainedUnit.Vq (hS S) S.mT S.k Φ.U n ∧ (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) ∧
       (∀ b, b ∈ σ.bset ↔ b ∈ bOext S n)
@@ -89,7 +89,7 @@ def UnitFormWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
     (∀ ι Φ, R.comp (K ι Φ) = K ι Φ ∧ (K ι Φ).comp R = K ι Φ) ∧
     (∀ ι Φ, (projD hG T).comp (K ι Φ) = K ι Φ) ∧
     (∀ Φ, good Φ → (∃ σ, goodσ Φ σ) ∧
-      ∀ σ, goodσ Φ σ → IsWalkExpansion K Φ (GammaS hG S n Set.univ Φ.U 0 σ Sb)) ∧
+      ∀ σ, goodσ Φ σ → IsWalkExpansion K Φ (GammaS hG S n ΩD Φ.U 0 σ Sb)) ∧
     (∀ ι Φ, Admissible hD RW 𝔔 (ω ι).X Φ → ∀ c c' Z,
       ‖entry (K ι Φ) c c' Z‖ ≤ b ι * Real.exp (-(δU * (ω ι).dist (cm c) (cm c'))) * ‖Z‖) ∧
     -- (ii)
@@ -118,7 +118,7 @@ def UnitFormWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
         ‖entry (K ι Φ) c c' Z‖ ≤ b ι * Real.exp (-(11 * δU * Mw)) *
           Real.exp (-(δU / 2 * (ω ι).dist (cm c) (cm c'))) * ‖Z‖) ∧
       ∀ Φ, good Φ → ∀ σ, goodσ Φ σ →
-        let Aq := (restrBonds Sq).comp (((x : ℂ) • R + GammaS hG S n Set.univ Φ.U 0 σ Sb).comp (restrBonds Sq))
+        let Aq := (restrBonds Sq).comp (((x : ℂ) • R + GammaS hG S n ΩD Φ.U 0 σ Sb).comp (restrBonds Sq))
         ∀ c ∈ Sq, ∀ c' ∈ Sq, ∀ Z, ‖entry Aq c c' Z - entry (F Φ) c c' Z‖ ≤
           countND RW * CU * Real.exp (-(11 * δU * Mw)) * Real.exp (-(δU / 2 * T.dF (cm c) (cm c'))) * ‖Z‖
 

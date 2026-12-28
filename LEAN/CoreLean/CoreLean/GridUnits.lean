@@ -127,12 +127,44 @@ variable (G : WGrid)
 lemma vectorCubeGreen_supp [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config N (SequenceAverages.N0 G.T)}
     {U' : Config N (SequenceAverages.N0 G.T')} {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q)
     (g : Form1 N (SequenceAverages.N0 G.T)) (μ : Fin 4) {z : Site (SequenceAverages.N0 G.T)}
-    (hz : z ∉ ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0)) :
+    (hz : z ∉ G.cb q ((G.DL q (G.hjT hq)).ρ 0)) :
     vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q g μ z = 0 := by
   obtain ⟨h1, -, -, -⟩ := G.dir_op_eq hq
   unfold vectorCubeGreen
   rw [h1]
   exact cinv_piF1_supp hG _ _ g μ hz
+
+/-- **`G_□` under the transport on `X`**, on any form: `G_□` reads its argument at the bonds of its Dirichlet set and
+has its values there. -/
+lemma vectorCubeGreen_X [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config N (SequenceAverages.N0 G.T)}
+    {U' : Config N (SequenceAverages.N0 G.T')} {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q)
+    (hρd : (G.Rd q.1 : ℤ) + 2 * ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) ≤ G.ρB q.1)
+    (w : Form1 N (SequenceAverages.N0 G.T)) :
+    vectorCubeGreen G.hM' G.hR' G.hme G.heM' G.hD' hG U' (G.cm q) (G.τ.transportF1 G.X w) =
+      G.τ.transportF1 G.X (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q w) := by
+  classical
+  obtain ⟨-, -, h3, -⟩ := G.dir_op_eq hq
+  obtain ⟨hΩX, -, hΩ'⟩ := G.cb_map hq (G.hjT hq)
+  have hP : SequenceOperators.piF1 hG (G.cb' (G.cm q) ((G.DL q (G.hjT hq)).ρ 0)) (G.τ.transportF1 G.X w) =
+      SequenceOperators.piF1 hG (G.cb' (G.cm q) ((G.DL q (G.hjT hq)).ρ 0))
+        (G.τ.transportF1L (G.cb q ((G.DL q (G.hjT hq)).ρ 0)) w) := by
+    funext ν' y
+    obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν'
+    rw [piF1_apply, piF1_apply]
+    split_ifs with hy
+    · obtain ⟨x, hx, rfl⟩ := hΩ' y hy.1
+      rw [GridMap.transportF1_apply, GridMap.transportF1L_apply, G.τ.transportL_map_mem _ (hΩX hx) (hΩX hx),
+        G.τ.transportL_map_mem _ (hΩX hx) hx]
+    · rfl
+  have e1 : vectorCubeGreen G.hM' G.hR' G.hme G.heM' G.hD' hG U' (G.cm q) (G.τ.transportF1 G.X w) =
+      vectorCubeGreen G.hM' G.hR' G.hme G.heM' G.hD' hG U' (G.cm q)
+        (G.τ.transportF1L (G.cb q ((G.DL q (G.hjT hq)).ρ 0)) w) := by
+    unfold vectorCubeGreen
+    rw [h3, ← cinv_P (SequenceOperators.piF1_idem hG _) (G.τ.transportF1 G.X w), hP,
+      cinv_P (SequenceOperators.piF1_idem hG _)]
+  rw [e1, ← G.vectorCubeGreen_transport hG hq hρd w]
+  funext ν
+  exact G.τ.transportL_eq_X _ fun z hz => G.vectorCubeGreen_supp hG hq w _ hz
 
 /-- **`eq:walk-locality` for `𝒰_□ = h_□G_□h_□f_𝔰`** (`lem:local-units`(iii)), for `R_d + 2P ≤ ρ_B`. -/
 theorem famTransport_luU [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
@@ -151,9 +183,6 @@ theorem famTransport_luU [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
     obtain ⟨hs, hs'⟩ := G.hsuppX hok
     have hP12 := G.P_ge_12 q.1.1
     have h3 := G.hρB3 _ hok.2.2.1
-    set Ω := ballC (T := G.T) (hM := G.hM) (hR := G.hR) q.1 ((G.DL q.1 (G.hjT hok)).ρ 0) with hΩdef
-    have hΩsub : ∀ z, hWDir _ G.hM G.hR G.hD q.1 z ≠ 0 → z ∈ Ω := fun z hz =>
-      enl_zero_subset_ballC G.hme G.heM q.1 (G.hjT hok) (hWDir_ne_enl G.hD q.1 hz)
     -- the inner factor `h_□f_𝔰`
     have hin : HL (hWDir _ G.hM' G.hR' G.hD' (G.cm q.1)) (fSource Φ'.U (G.τ.transportSrc G.X s)) =
         G.τ.transportF1 G.X (HL (hWDir _ G.hM G.hR G.hD q.1) (fSource Φ.U s)) := by
@@ -165,23 +194,12 @@ theorem famTransport_luU [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
       have hzc := G.enl0_near hok (hWDir_ne_enl G.hD q.1 hz)
       exact G.fSource_pt s hzX (G.box_gen hok hzc (r := ((2 : ℕ) : ℤ)) (by omega)) ν
     set w := HL (hWDir _ G.hM G.hR G.hD q.1) (fSource Φ.U s) with hwdef
-    have hwΩ : G.τ.transportF1 G.X w = G.τ.transportF1L Ω w := by
-      funext ν
-      refine (G.τ.transportL_eq_X (w _) fun z hz => ?_).symm
-      show ((hWDir _ G.hM G.hR G.hD q.1 z : ℝ) : ℂ) • fSource Φ.U s _ z = 0
-      by_cases h0 : hWDir _ G.hM G.hR G.hD q.1 z = 0
-      · rw [h0]; simp
-      · exact absurd (hΩsub z h0) hz
-    have hGΩ : G.τ.transportF1L Ω (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG Φ.U q.1 w) =
-        G.τ.transportF1 G.X (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG Φ.U q.1 w) := by
-      funext ν
-      exact G.τ.transportL_eq_X _ fun z hz => G.vectorCubeGreen_supp hG hok w _ hz
     show HL (hWDir _ G.hM' G.hR' G.hD' (G.cm q.1))
         (vectorCubeGreen G.hM' G.hR' G.hme G.heM' G.hD' hG Φ'.U (G.cm q.1)
           (HL (hWDir _ G.hM' G.hR' G.hD' (G.cm q.1)) (fSource Φ'.U (G.τ.transportSrc G.X s)))) =
       G.τ.transportF1 G.X (HL (hWDir _ G.hM G.hR G.hD q.1)
         (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG Φ.U q.1 w))
-    rw [hin, hwΩ, ← G.vectorCubeGreen_transport hG hok (hρd _ hok.2.2.1) w, hGΩ, G.HL_transport hok]
+    rw [hin, G.vectorCubeGreen_X hG hok (hρd _ hok.2.2.1) w, G.HL_transport hok]
 
 end WGrid
 

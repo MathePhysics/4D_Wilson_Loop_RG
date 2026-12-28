@@ -1,15 +1,16 @@
 module
 
+public import CoreLean.WalkIsWide
 public import CoreLean.WalkLemmaStatements
 public import CoreLean.WalkUnitsS
 
 @[expose] public section
 
-/-! # The statement of `lem:transposed-walks` at `Ω_D = 𝕋`
+/-! # The statement of `lem:transposed-walks` on a wide Dirichlet domain `Ω_D`
 
 BALABAN_CORE.tex, l. 10105–10121. `TransposedWalksStatementT` is `TransposedWalksStatement` (`WalkLemmaStatements.lean`)
-in the setting of `ScalarWalkExpansionStatementT`: the torus is the Dirichlet domain, the hypothesis
-`WideDom S (S.ef ⁻¹' Ω_D)` holds there and is dropped, and the conditions on the sequence are those of
+in the setting of `ScalarWalkExpansionStatementT`: the Dirichlet domain is wide (`IsWide`),
+and the conditions on the sequence are those of
 `ScalarWalkExpansionStatementT`, with the condition `M_w ≥ 2N'_𝒟C_t` of the lemma (`N'_𝒟 ≤ 5⁴ + 3⁴ + (2L + 3)⁴`).
 (i) the terms `a₀²G'_ω` form a family from sources to fields with their Laplacians, `(C_t, 1, δ₀/2)`, an expansion of
 `a₀²G'`; (ii) `k ↦ (0, a₀²G'^T_ωk, 0)`, reversed walks, from sources to sources in divergence form, `(C_t, 1, δ₀/2)`,
@@ -30,7 +31,7 @@ open Lattices SeqDom SequenceAverages WalkBridge WalkLocal PartitionUnity SmallF
 variable {N : ℕ} [NeZero N]
 
 open Classical in
-/-- **`lem:transposed-walks`** (core l. 10105) at `Ω_D = 𝕋`. -/
+/-- **`lem:transposed-walks`** (core l. 10105) on a wide Dirichlet domain `Ω_D`. -/
 def TransposedWalksStatementT (G : GaugeGroup N) : Prop :=
   ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 →
   ∃ (m₀ e₀ mw : ℕ) (aw cw Ct δ0 : ℝ), 0 < aw ∧ 0 < cw ∧ 1 ≤ Ct ∧ 0 < δ0 ∧
@@ -40,18 +41,18 @@ def TransposedWalksStatementT (G : GaugeGroup N) : Prop :=
     (∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
     21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
     2 * ((5 : ℝ) ^ 4 + 3 ^ 4 + (2 * (S.L : ℝ) + 3) ^ 4) * Ct ≤ (S.L : ℝ) ^ S.mM →
-  ∀ (RW : ℕ) (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
+  ∀ (RW : ℕ) {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)],
   let 𝔔 := Qw (hM := hM) (hR := hR) (N := N) G cw
   let a0c : ℂ := ((SequenceAverages.a0 S : ℝ) : ℂ)
   let Gloc := fun (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR) =>
     cinv (piD (scalarCubeDir (S := S) hM hR hme heM hD q)) (scalarCubeOp hM hR hme heM hD U q)
   let Δ := fun U : Config N (SequenceAverages.N0 S) => DeltaS S.toDomSeq U (SFBounds.Wf S U)
   let Glat := fun U : Config N (SequenceAverages.N0 S) =>
-    cinv (piD (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT))))) (Δ U)
+    cinv (piD (S.ef ⁻¹' ΩD)) (Δ U)
   let H := hCDir (N := N) S hM hR hD
   let J := {w : Cube S hM hR × List (Cube S hM hR) // (toDomainsDirichlet S hM hR hD).InD w.1 ∧
     List.IsChain (scalarDirichletAdjacent hM hR hD) (w.1 :: w.2)}
-  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ aw Φ.U
+  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S ΩD aw Φ.U
   let F0 := Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ
   let E3 := Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)
   let emb := fun T : F0 →L[ℂ] F0 =>
@@ -71,7 +72,7 @@ def TransposedWalksStatementT (G : GaugeGroup N) : Prop :=
     (∃ b : J → ℝ, IsWalkFamily G sourceKind (divKind β) 𝔔 Ct 1 (δ0 / 2) ω b K) ∧
     ∀ Φ, good Φ → IsWalkExpansion K Φ (emb (LinearMap.toContinuousLinearMap (a0c ^ 2 • Glat Φ.U)))) ∧
   -- (iii)
-  (∀ q Φ, (toDomainsDirichlet S hM hR hD).InD q → Φ ∈ 𝔔 q 0 → ∀ f : F0,
+  (∀ q Φ, (toDomainsDirichlet S hM hR hD).InD q → Φ ∈ 𝔔 q 0 → ∀ f : F0, piD (S.ef ⁻¹' ΩD) f = f →
     (a0c ^ 2 • (H q * Gloc Φ.U q * H q)) (Lap (PairConcrete.aC S) Φ.U f) =
       H q (H q f) + (H q * Gloc Φ.U q * WalksG.Kp (Δ Φ.U) (H q)) f -
         (a0c ^ 2 • (H q * Gloc Φ.U q * H q))

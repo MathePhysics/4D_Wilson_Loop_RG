@@ -42,6 +42,9 @@ The adjoint is conjugate linear, so the derivatives are real also over `ℂ`.  T
 projections onto the kernels of a family of maps onto, over `ℝ`, is in
 `Analysis/Calculus/FDeriv/StarProjection.lean`.
 
+A Mathlib candidate, for `Mathlib/Analysis/InnerProductSpace/Calculus.lean`, with the other
+derivatives of the constructions of inner product spaces.
+
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:current-terms` (d), `S-lem:coercive-step`,

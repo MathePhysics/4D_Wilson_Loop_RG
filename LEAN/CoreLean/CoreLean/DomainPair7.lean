@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.LP3g
+public import CoreLean.P3B30b
+public import CoreLean.LP3f
 
 @[expose] public section
 
@@ -220,14 +221,14 @@ theorem layerPair_iii_Y (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
   refine ⟨min cdl₁ (cax / D), lt_min hcdl₁ (div_pos hcax hD), ?_⟩
   intro cdl hcdl S n Q hSL hSame hϱ hn h27 hmc hM Y hY hY2 SY TY Yf Ym2 α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'
     hV hPl hA'b U' hReg hCrit hAx hUeq hA0 d
-  obtain ⟨-, -, ε₁, hε₁0, hε₁, hOrb⟩ := hCE S n Q hSL hSame hϱ hn h27 hmc hM Y hY α₀ α₁ hα₀ hα₁
+  obtain ⟨-, -, ε₁, hε₁0, hε₁, hOrb⟩ := hCE S n Q hSL hSame hϱ hn h27 hmc hM Y hY Y (layerSupport_self _ Y) α₀ α₁ hα₀ hα₁
     (hsmall.trans (hcdl.trans (min_le_left _ _))) U A' hUG hPl hA'b
   -- the numbers of the setting
   have e_R₂ : Q.P.R₂ = P₀.R₂ := hSame.2.2.1
   have e_aV0 : Q.P.aV0 = P₀.aV0 := hSame.2.2.2.1
   have e_B₃ : Q.P.B₃ = P₀.B₃ := hSame.2.2.2.2.2.1
   have hR₂2 : 2 ≤ Q.P.R₂ := by rw [e_R₂]; have := R₀.three_le_L; nlinarith
-  obtain ⟨hcol, hRM, -, hmM2⟩ := layerPair_TY_facts S n Q hn h27 hmc hM Y hY hR₂2 hϱ
+  obtain ⟨hcol, hRM, -, hmM2⟩ := layerPair_TY_facts S n Q hn h27 hmc hM Y hY Y (layerSupport_self _ Y) hR₂2 hϱ
   -- `A' = 0`, so `𝐔 = U`
   have hA'0 : A' = fun _ => 0 := funext hA0
   have hVU : V = U := by rw [hV, hA'0, supportMove_zero]
@@ -245,7 +246,8 @@ theorem layerPair_iii_Y (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
     fun c hc => supportSetting_restricted_data TY Yf hcol hRM U' c hc
   have hOrb' := orbit_congr hdata hOrb
   obtain ⟨hMinR, hRegR⟩ := restrict_minimal_of_critical G hG hGc hconn (S := S) hRMS TY rfl rfl rfl
-    (fun j x hx => localisedDomain_subset S Q.P.m₁ Q.mc (n + 1) Y j hx) Yf hcol hRM U' haV0' hReg hCrit hOrb'
+    (fun j x hx => localisedDomain_subset S Q.P.m₁ Q.mc (n + 1) Y j hx) Yf hcol hRM Set.univ (fun _ _ _ _ => Set.mem_univ _) (fun _ _ => Set.mem_univ _) U'
+    hReg.1 (regularField_baseBounds S U' haV0' hReg) hCrit hOrb'
   have hMinR' : SupportedMinimalField TY hG Yf Q.P.aV0 (layerData TY U') (restrictSupport TY Yf U') := hMinR
   have hRegR' : SupportedRegularField TY hG Yf (restrictSupport TY Yf U') (Q.P.B₃ * ε₁) := hRegR
   have hMin0 : SupportedMinimalField TY hG Yf Q.P.aV0 (layerData TY U') d.U₀ :=

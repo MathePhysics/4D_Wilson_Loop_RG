@@ -25,7 +25,7 @@ This file reads our setting of a step in upstream's terms: the sequence `D.toSeq
 the mean rule `TransportRule.mean S hr hG` of the step, the background is in upstream's axial
 gauge of the mean transports (`IsStepSetting.axialOnBlock_stepBackground`), so that our setting
 of a step is upstream's data of a step (`IsStepSetting.toStepData`).  Upstream's step
-(`RetainedUnit.retained_unit_linearising_step_of_regularField`) gives a setting of the coordinates
+(`RetainedUnit.retained_unit_linearising_step_of_support`) gives a setting of the coordinates
 at every field of `𝔘(α)` (`exists_coordSetting_of_mem_regularFields`, the setting of the step at
 the field, `CoordSetting.IsStepAt`), in particular at the background
 (`exists_coordSetting_stepBackground`), for every transport rule.  With
@@ -96,7 +96,7 @@ at that setting (`CoordSetting.IsStepAt.unitForm_stepData_eq_unitForm`,
   given regular data with upstream's minimiser; ours is our background.
 * **No `StepData` is needed for the setting of the coordinates.**  Upstream's proof of
   `prop:unit-linearising`(iv) reads only the regularity of `U_{n+1}` and its data, and is stated
-  for those (`RetainedUnit.retained_unit_linearising_step_of_regularField`); the setting of the
+  for those (`RetainedUnit.retained_unit_linearising_step_of_support`); the setting of the
   coordinates of this file is obtained from that form, for every transport rule.
 * **The number.**  The number `a` of `exists_coordSetting_of_mem_regularFields` is
   `min(α_ul/2, c₂)`, upstream's `α_ul` at `h = (L - 1)/2` and `r_M = r_G/(16L)` (`avgHoloRadius`);
@@ -310,23 +310,16 @@ upstream's structure which `IsStepSetting` does not record. -/
 def IsStepSetting.toStepData (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc)
     (hB₃ : 1 ≤ B₃) (hc : B₃ * ε₁ ≤ regAvgSmallConst G r S.L) (ha₀ : 0 ≤ a₀v)
     (hc₀ : a₀v ≤ regAvgSmallConst G r S.L) {εBF : ℝ} (hεBF : ε₁ ≤ εBF) :
-    StepData hG D.toSeqDom a₀v a₁v B₃ εBF where
-  V := V.toLayer D
-  ε₁ := ε₁
-  ε₁_nonneg := hset.nonneg
-  ε₁_BF := hεBF
-  ε₁_small := hset.four_mul_le
-  V_G _ := (V _ _ _).2
-  regular := (isRegularData_univ_iff_of_le_avgDomainConst hr (hset.two_mul_L_le hLMc)
+    StepData hG D.toSeqDom a₀v a₁v B₃ εBF :=
+  .ofTorus (V.toLayer D) ε₁ hset.nonneg hεBF hset.four_mul_le (fun _ ↦ (V _ _ _).2)
+    ((isRegularData_univ_iff_of_le_avgDomainConst hr (hset.two_mul_L_le hLMc)
       ((le_mul_of_one_le_left hset.nonneg hB₃).trans
-        (hc.trans (regAvgSmallConst_le_avgDomainConst G)))).1 hset.isRegularData
-  U := (D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V).cast D.size_eq_N0
-  U_regular := hset.regularField_stepBackground hLMc (by linarith)
-    (hset.le_a₁v_of_one_le hB₃) _
-  minimal := hset.minimalField_stepBackground hLMc (hset.le_a₁v_of_one_le hB₃) ha₀ hc₀ _
-  critical := hset.criticalField_stepBackground hLMc (hset.le_a₁v_of_one_le hB₃) _
-  axial := hset.axialOnBlock_stepBackground hLMc (by linarith) (hset.le_a₁v_of_one_le hB₃)
-    hc
+        (hc.trans (regAvgSmallConst_le_avgDomainConst G)))).1 hset.isRegularData)
+    ((D.stepBackground hr hG (TransportRule.mean S hr hG) a₀v a₁v V).cast D.size_eq_N0)
+    (hset.regularField_stepBackground hLMc (by linarith) (hset.le_a₁v_of_one_le hB₃) _)
+    (hset.minimalField_stepBackground hLMc (hset.le_a₁v_of_one_le hB₃) ha₀ hc₀ _)
+    (hset.criticalField_stepBackground hLMc (hset.le_a₁v_of_one_le hB₃) _)
+    (hset.axialOnBlock_stepBackground hLMc (by linarith) (hset.le_a₁v_of_one_le hB₃) hc)
 
 /-- **Upstream's data of a step at the steps with small data** (Core, `def:step-setting`(iii),
 with the mean transports): there is a number `α > 0`, depending on `L`, `G`
@@ -381,7 +374,7 @@ configuration is `V^{(n)} = M^n(U)` (with upstream's holomorphic averages, `aver
 upstream's (`IsStepAt.unitForm_stepData_eq_unitForm`, `IsStepAt.unitForm_stepData_eq_unitBil`,
 `IsStepAt.unitQ_stepData_eq_Qt`, `Core/StepUnitFormSetting.lean`).
 
-Upstream's `retained_unit_linearising_step_of_regularField` in the form
+Upstream's `retained_unit_linearising_step_of_support` in the form
 `RetainedUnit.exists_isStepAt_of_regularField`, at `U`, which is upstream's regular
 field (`restrict_univ_mem_regularFields_iff`) and whose data take their values in `G`
 (`DomainSeq.layerData_mem`, `𝔘(α)` lying in the domain of the averages of the constraints for

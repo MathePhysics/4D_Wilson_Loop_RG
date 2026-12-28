@@ -29,7 +29,7 @@ open Lattices SeqDom SequenceAverages WalkBridge WalkLocal PartitionUnity Sequen
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
@@ -61,7 +61,7 @@ theorem gwRho1_HB_frame (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U) (piF0 hG Set.univ f))
     (hloc : ∀ (b b' : SequenceIndex.BPt (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (Z : Mat),
       hs (blockInvD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hG (fun _ => True)
-          (fun W => LogM (W : Mat)) U 1 (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
+          (fun W => LogM (W : Mat)) U 1 (scalarCubeDir (S := S) hM hR hme heM hD q)
           (Pi.single b' Z) b) ≤
         KcC S N * (((S.L : ℝ) ^ (4 * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq).sc
           (ptOfBP (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) b))))⁻¹ *
@@ -72,7 +72,6 @@ theorem gwRho1_HB_frame (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR
       (rho1Const S N) 0 (thetaC S N / 4) := by
   have hqt := inD_of_inDdir S hM hR hD hq
   have hX := Xl_BB hG hM hR hme heM hD U q hq hlRM hframe hK hWT hcommT
-  rw [scalarCubeDir_univ hM hR hme heM hD hq] at hX
   have hθ := thetaC_pos S N
   have hη : 0 < dirichletBlockRate S N := div_pos hθ (by norm_num)
   have hm : (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).R *
@@ -106,7 +105,7 @@ theorem gwRho1_HB_frame (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR
     linarith
   have hBB := rho1X_BB hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U
     (blockSiteOp hG (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
-      (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U)
+      (scalarCubeDir (S := S) hM hR hme heM hD q) U)
     (KcC_nonneg S N) (xlConst_nonneg S N) hθ.le le_rfl hδq hloc
     (by rw [show ((2 : ℤ) + 2) = 4 by norm_num]; exact hX) hεT' hsumT
   exact gwRho1_HB_of_BB hG hM hR hme heM hD U hq (rho1Const_nonneg S N) hBB

@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.WalkFamilySum
+public import CoreLean.GWG1
+public import CoreLean.PW2
 public import CoreLean.VW2a
 
 @[expose] public section
@@ -25,7 +28,7 @@ namespace WalkFamilies
 open Lattices SeqDom SequenceAverages WalkBridge WalkLocal PartitionUnity
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM}
-  {hR : 12 * S.L ≤ S.R} {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+  {hR : 12 * S.L ≤ S.R} {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "F0" => Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ

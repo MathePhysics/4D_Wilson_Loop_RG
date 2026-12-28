@@ -42,7 +42,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 
 /-- **The cube function of a lift is holomorphic in the parameters** on the polydisc of the radius `e^κ`. -/
 theorem cubeFQ_analyticAt_s {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}
@@ -113,7 +113,7 @@ theorem cubeFQ_analyticAt_s {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤
 /-- **The term of a lift is local**: at two quadruples admissible on `Y(σ')` which agree there, and at `A`, `A'`
 which agree at the bonds with both ends in `Y(σ')`, with small data. -/
 theorem cube_term_local {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}
@@ -142,7 +142,8 @@ theorem cube_term_local {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT
       (YSigma (S := TT) S.mM n (stepYc S n mw hmw' hC k) (finT σ' : Set (Tor (ellT (TT).L (TT).mT))))
       (Quad.move U₂ v₂))
     (hEq : (Quad.move U₁ v₁).EqOn (Quad.move U₂ v₂)
-      (YSigma (S := TT) S.mM n (stepYc S n mw hmw' hC k) (finT σ' : Set (Tor (ellT (TT).L (TT).mT)))))
+      (YSigma (S := TT) S.mM n (stepYc S n mw hmw' hC k) (finT σ' : Set (Tor (ellT (TT).L (TT).mT))) ∩
+        walkZone hD RW))
     (A₁ A₂ : Form1 N (nn (hS S) S.mT S.k n))
     (hA : ∀ μ z, levelPoint S n z ∈ stepYc S n mw hmw' hC k ∪
         ⋃ c ∈ (finT σ' : Set (Tor (ellT (TT).L (TT).mT))), cell (piSide (S := TT) S.mM n) c →
@@ -159,8 +160,12 @@ theorem cube_term_local {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT
       term l τ (cubeFQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn k σ' cset bset rM g (Quad.move U₂ v₂) A₂)
         0 := by
   have hR1 : 1 < Real.exp κp := Real.one_lt_exp_iff.2 hκ
-  have hrows := rowsQ_local S n mw hmw' hC hn hlev hD h3L hR8 hG cset bset hcO rM g (Quad.move U₁ v₁).U (Quad.move U₂ v₂).U
-    (fun κ x h1 h2 => (hEq.2.1 κ x h1 h2).1) A₁ A₂ hA (Quad.move U₁ v₁) (Quad.move U₂ v₂) rfl rfl
+  have hrows := rowsQ_local_cubes S n mw hmw' hC hn hlev hD h3L hR8 hG cset bset hcO rM g (Quad.move U₁ v₁).U
+    (Quad.move U₂ v₂).U
+    (fun q hq h9 κ x h1 h2 => (hEq.2.1 κ x ⟨h9 h1, enl_subset_walkZone hq (Nat.zero_le RW) h1⟩
+      ⟨h9 h2, enl_subset_walkZone hq (Nat.zero_le RW) h2⟩).1) A₁ A₂
+    (fun _ _ h9 μ z ⟨_, hx, hxe⟩ ⟨_, hx', hxe'⟩ => hA μ z (hxe ▸ h9 hx) (hxe' ▸ h9 hx'))
+    (Quad.move U₁ v₁) (Quad.move U₂ v₂) rfl rfl
   refine term_congr_on l τ hR1
     (fun p hp => cubeFQ_analyticAt_s S n mw hmw' hC hD hG hPF hmn k σ' hσ' cset bset rM g U₁ v₁ hv₁ hs₁ hadm₁ A₁ h𝔟₁ p hp)
     (fun p hp => cubeFQ_analyticAt_s S n mw hmw' hC hD hG hPF hmn k σ' hσ' cset bset rM g U₂ v₂ hv₂ hs₂ hadm₂ A₂ h𝔟₂ p hp)

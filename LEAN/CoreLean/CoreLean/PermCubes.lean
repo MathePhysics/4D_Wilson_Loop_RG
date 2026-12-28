@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.UnitFormLocal
 public import CoreLean.PermSeq
 
 @[expose] public section

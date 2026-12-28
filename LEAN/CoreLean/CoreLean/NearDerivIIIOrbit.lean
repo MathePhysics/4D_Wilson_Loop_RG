@@ -252,12 +252,12 @@ theorem near_real_invariance (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
     ∀ {n j : ℕ} (hnk : n ≤ S.k) (hj1 : 1 ≤ j) (hjn : j ≤ n) {Z X : Set (Tor (ellT S.L S.mT))},
       IsCubeUnion S (gridSide S (S.L ^ S.mM) (j - 1)) Z → IsLocDomain S j X →
       (∀ z ∈ X, ∀ w ∉ Z, gridSide S (S.L ^ S.mM) n / 2 ≤ dist z w) →
-    ∀ (c : ZoneChart S Q Z j (hjn.trans hnk)) {α₀ α₁ E₀ κ : ℝ} (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ),
+    ∀ (c : ZoneChart S Q Z j (hjn.trans hnk)) {α₀ α₁ E₀ κ : ℝ} (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ),
     ∀ z ∈ S.TL j ∩ X, ∀ B₁ B₂ : LBond (zoneT S Q Z j (hjn.trans hnk)) → G.lieCSubmodule hG,
       (∀ cb, (B₁ cb : Mat) ∈ G.lie) → (∀ cb, (B₂ cb : Mat) ∈ G.lie) → ‖B₁‖ ≤ r₃ → ‖B₂‖ ≤ r₃ →
       ‖B₁‖ < Q.P.C_d * cubeEps S Q → ‖B₂‖ < Q.P.C_d * cubeEps S Q →
       restrictPair S X (zoneE c (dataL hG _ B₁)) (current (aC S) hG (zoneE c (dataL hG _ B₁))) ∈
-        pairSpace₂ Q j X α₀ α₁ →
+        T.dom.set X →
     ∀ g : Site (SequenceAverages.N0 (zoneT S Q Z j (hjn.trans hnk))) → Matˣ, (∀ x, g x ∈ G.carrier) →
       gaugeLayerData (zoneT S Q Z j (hjn.trans hnk))
           (retainedBackgroundMovedData (zoneV0 S Q Z j (hjn.trans hnk)) (dataL hG _ B₁)) g =
@@ -283,7 +283,7 @@ theorem near_real_invariance (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
       exact dif_pos hb
     exact h.trans (congrArg (fun M => w b.2 * M * (w (b.2 + unit (SequenceAverages.N0 S) b.1))⁻¹) hv)
   exact term_gauge_of_bonds S T hXl hz (zoneE c (dataL hG _ B₁)) (zoneE c (dataL hG _ B₂)) w hwG hComplex hYW
-    (interior_of_far S Q hM hn1 hfar) hp₁
+    (interior_of_far S Q hM hn1 hfar) hp₁ (zoneE_pair_real c X hB₁c hB₁)
 
 end RetainedSmallField
 end CoreLean

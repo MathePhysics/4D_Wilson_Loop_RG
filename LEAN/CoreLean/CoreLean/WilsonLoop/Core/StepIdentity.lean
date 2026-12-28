@@ -19,9 +19,8 @@ points of `T^{(n+1)}` off `Z'^{∼5}_n`, and a bounded Borel function `f` of the
         (𝒥 / 𝒥|_{A=0}) Φ(V_n) dA dW dV^{out}_n`,
 
 where on the right `V_n` is the field `eq:step-field` (`Core/StepField.lean`).  This file defines
-the factors and the terms of the right side and the hypotheses.  The theorem and its proof from the
-steps of the Core's proof are in `Core/StepIdentityProof.lean`
-(`HistoryTests.integral_labelTest_eq_sum_step`).
+the factors and the terms of the right side and the hypotheses; the theorem is
+`HistoryTests.integral_labelTest_eq_sum_step` (`Core/StepIdentityProof.lean`).
 
 ## Main definitions
 
@@ -581,6 +580,8 @@ structure StepIdentitySetting [NeZero N] (O : OldTestsConstants) (K : MinimiserC
   /-- A support of the sequence of each region. -/
   W : ∀ Ω : ℓ.newRegions hk,
     (ℓ.stepSeq hyp.numbers.lt_eight_mul_L_mul_R Ω).Support K.eM₁ minimiserSetting.eM₁_le K.R₂
+  /-- The Dirichlet domains `Ω_D` of the operators of the steps to the regions (`def:step-setting`). -/
+  ΩD : ℓ.newRegions hk → Set (Tor (Lattices.ellT C.L C.mT))
   /-- The data of the label on the other layers. -/
   V : Data G C.toScales
   /-- The fixed field. -/

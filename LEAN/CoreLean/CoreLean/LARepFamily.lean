@@ -1,7 +1,8 @@
 module
 
+public import CoreLean.SRFam
+public import CoreLean.LAPairRepInst
 public import CoreLean.LADiffFamily
-public import CoreLean.LARepMove
 
 @[expose] public section
 

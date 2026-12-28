@@ -29,13 +29,13 @@ open scoped Classical
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {RW : ℕ}
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
 
 /-- `S'_□`: the bonds with the first end in `□̃⁰` for `□ ∈ 𝒟`, and `∅` for the other cubes. -/
 def SsqU (q : Cube S hM hR) : Set (LBond S) :=
-  if (toDomainsDirichlet S hM hR hD).InD q then sBonds (sq0 (ΩD := (Set.univ : Set (Tor (ellT S.L S.mT)))) q) else ∅
+  if (toDomainsDirichlet S hM hR hD).InD q then sBonds (sq0 (ΩD := ΩD) q) else ∅
 
-lemma SsqU_sub (q : Cube S hM hR) : SsqU hD q ⊆ retainedLayerBonds S (Set.univ : Set (Tor (ellT S.L S.mT))) := by
+lemma SsqU_sub (q : Cube S hM hR) : SsqU hD q ⊆ retainedLayerBonds S ΩD := by
   intro c hc
   unfold SsqU at hc
   split_ifs at hc with hq
@@ -46,14 +46,14 @@ lemma SsqU_mem (q : Cube S hM hR) (c : LBond S) (hc : c ∈ SsqU hD q) :
     (toDomainsDirichlet S hM hR hD).InD q ∧ cm c ∈ enl q 0 := by
   unfold SsqU at hc
   split_ifs at hc with hq
-  · exact ⟨hq, mem_sBonds_sq0_univ.mp hc⟩
+  · exact ⟨hq, (mem_sBonds_sq0 hc).2⟩
   · exact absurd hc (Set.notMem_empty c)
 
 lemma mem_SsqU {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q) {c : LBond S}
-    (hc : cm c ∈ enl q 0) : c ∈ SsqU hD q := by
+    (hcD : c ∈ retainedLayerBonds S ΩD) (hc : cm c ∈ enl q 0) : c ∈ SsqU hD q := by
   unfold SsqU
   rw [if_pos hq]
-  exact mem_sBonds_sq0_univ.mpr hc
+  exact ⟨hcD, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hc⟩⟩
 
 /-- `1_TF''_□ = F''_□ = F''_□1_T` for the block form on `T_□`. -/
 lemma FAU_restr {I : Type} (K : I → Quad S N → (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
@@ -127,7 +127,7 @@ abbrev uipKR (𝔔' : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)) {I : Ty
 /-- **`lem:unit-inverse-walks`(iii), (iv) for the family `𝒜` on all the bonds**: a family on `𝔔'_Γ` with
 `(8C(1 + c₁(¼, θ/4)), 0, θ/8)` whose walks and numbers do not depend on `x ∈ X`, whose terms are continuous in `x`,
 and which at every pair admissible on the torus where `𝒜` is an expansion of `𝒜op` is an expansion of the inverse
-of `x + 𝒜op`. -/
+of `x + 𝒜op` on the retained bonds of `Ω_D`. -/
 theorem unit_inverse_par_walks (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     {𝔔 𝔔' : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} (h𝔔 : IsLocalDomains G 𝔔)
     (h𝔔' : IsLocalDomains G 𝔔') (h𝔔sub : ∀ q r, 𝔔' q r ⊆ 𝔔 q r)
@@ -166,8 +166,11 @@ theorem unit_inverse_par_walks (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
         ∀ Aop : (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond S → Matrix (Fin N) (Fin N) ℂ),
           IsWalkExpansion (termA hG hD K Sbs) Φ Aop →
           ∃ Inv : (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond S → Matrix (Fin N) (Fin N) ℂ),
-            (((x : ℝ) : ℂ) • ContinuousLinearMap.id ℂ _ + Aop).comp Inv = ContinuousLinearMap.id ℂ _ ∧
-            Inv.comp (((x : ℝ) : ℂ) • ContinuousLinearMap.id ℂ _ + Aop) = ContinuousLinearMap.id ℂ _ ∧
+            ((restrBonds (retainedLayerBonds S ΩD)).comp ((((x : ℝ) : ℂ) • ContinuousLinearMap.id ℂ _ + Aop).comp
+              (restrBonds (retainedLayerBonds S ΩD)))).comp Inv = restrBonds (retainedLayerBonds S ΩD) ∧
+            Inv.comp ((restrBonds (retainedLayerBonds S ΩD)).comp ((((x : ℝ) : ℂ) • ContinuousLinearMap.id ℂ _ + Aop).comp
+              (restrBonds (retainedLayerBonds S ΩD)))) = restrBonds (retainedLayerBonds S ΩD) ∧
+            Inv = (restrBonds (retainedLayerBonds S ΩD)).comp (Inv.comp (restrBonds (retainedLayerBonds S ΩD))) ∧
             IsWalkExpansion (K' x) Φ Inv := by
   intro ωP KP
   have hRM : S.L ≤ S.R * S.L ^ S.mM := L_le_RM hR
@@ -179,20 +182,21 @@ theorem unit_inverse_par_walks (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
   have hAent := fun ι Φ hΦ c c' Z => entry_le_of_family hRM hA ι Φ hΦ c c' Z
   -- the sets `S'_□` and the functions `h̄_□`
   let hbar : Cube S hM hR → LBond S → ℝ := fun sq c => hWDir S hM hR hD sq (cm c)
-  have hbar01 : ∀ sq c, 0 ≤ hbar sq c ∧ hbar sq c ≤ 1 ∧ (c ∉ SsqU hD sq → hbar sq c = 0) := fun sq c => by
+  have hbar01 : ∀ sq c, 0 ≤ hbar sq c ∧ hbar sq c ≤ 1 ∧
+      (c ∈ retainedLayerBonds S ΩD → c ∉ SsqU hD sq → hbar sq c = 0) := fun sq c => by
     have h := (toDomainsDirichlet S hM hR hD).pu_mem sq (WalkBridge.lift S (cm c))
     have h' : 0 ≤ hWDir S hM hR hD sq (cm c) ∧ hWDir S hM hR hD sq (cm c) ≤ 1 := h
-    refine ⟨h'.1, h'.2, fun hc => ?_⟩
+    refine ⟨h'.1, h'.2, fun hcD hc => ?_⟩
     by_cases hq : (toDomainsDirichlet S hM hR hD).InD sq
-    · exact hWDir_zero_of_not_mem0 hD (fun h0 => hc (mem_SsqU hD hq h0))
+    · exact hWDir_zero_of_not_mem0 hD (fun h0 => hc (mem_SsqU hD hq hcD h0))
     · exact CoreLean.WalkFamilies.hWDir_eq_zero hD hq _
-  have hsum : ∀ c ∈ (Set.univ : Set (LBond S)), ∑ sq ∈ Finset.univ.filter
-      (fun sq => (toDomainsDirichlet S hM hR hD).InD sq), hbar sq c ^ 2 = 1 := fun c _ => by
+  have hsum : ∀ c ∈ retainedLayerBonds S ΩD, ∑ sq ∈ Finset.univ.filter
+      (fun sq => (toDomainsDirichlet S hM hR hD).InD sq), hbar sq c ^ 2 = 1 := fun c hc => by
     rw [Finset.sum_filter_of_ne (fun sq _ h => by
       by_contra hq
       exact h (by simp only [hbar, CoreLean.WalkFamilies.hWDir_eq_zero hD hq]; ring))]
-    exact hWDir_sum S hM hR hD (Set.mem_univ _)
-  have hsum' : ∀ c ∈ (Set.univ : Set (LBond S)), ∑ d : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq},
+    exact hWDir_sum S hM hR hD (cm_mem_of_retained hc)
+  have hsum' : ∀ c ∈ retainedLayerBonds S ΩD, ∑ d : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq},
       hbar d.1 c ^ 2 = 1 := fun c hc =>
     (Finset.sum_subtype (Finset.univ.filter fun sq => (toDomainsDirichlet S hM hR hD).InD sq)
       (fun sq => by simp) (fun sq => hbar sq c ^ 2)).symm.trans (hsum c hc)
@@ -264,13 +268,15 @@ theorem unit_inverse_par_walks (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
   have hone : ∀ (q : Cube S hM hR) (c : LBond S), |(fun _ _ => (1 : ℝ)) q c| ≤ 1 := fun q c => by simp
   have fam1 : ∀ x ∈ X, IsWalkFamily G (dataKind S) (dataKind S) 𝔔' (8 * Cent) 0 θ ω₁ (fun _ => 8 * Cent)
       (fun sq Φ => (hMul (hbar sq.1)).comp ((Γx x sq.1 Φ).comp (hMul (hbar sq.1)))) := fun x hx => by
-    have h := unit_inverse_par hG hD hRM h𝔔 h𝔔' hadm hδU.le hK hKW Sbs (SsqU hD) (SsqU_sub hD)
+    have h := unit_inverse_par hG hD hRM h𝔔 h𝔔' hadm hδU.le hK hKW Sbs (SsqU hD)
+      (fun _ _ _ => ⟨Set.mem_univ _, Set.mem_univ _⟩)
       (fun q c hc => (SsqU_mem hD q c hc).2) (hX x hx) hCent hθ.le (hpair x hx) hbar hbar ha ha ω₁ hω₁
     rw [← hΓx x] at h
     exact h
   have fam2 : ∀ x ∈ X, IsWalkFamily G (dataKind S) (dataKind S) 𝔔' (8 * Cent) 0 θ ω₁ (fun _ => 8 * Cent)
       (fun sq Φ => (Γx x sq.1 Φ).comp (hMul (hbar sq.1))) := fun x hx => by
-    have h := unit_inverse_par hG hD hRM h𝔔 h𝔔' hadm hδU.le hK hKW Sbs (SsqU hD) (SsqU_sub hD)
+    have h := unit_inverse_par hG hD hRM h𝔔 h𝔔' hadm hδU.le hK hKW Sbs (SsqU hD)
+      (fun _ _ _ => ⟨Set.mem_univ _, Set.mem_univ _⟩)
       (fun q c hc => (SsqU_mem hD q c hc).2) (hX x hx) hCent hθ.le (hpair x hx) (fun _ _ => (1 : ℝ)) hbar hone
       ha ω₁ hω₁
     rw [← hΓx x] at h
@@ -344,7 +350,8 @@ theorem unit_inverse_par_walks (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
             termA hG hD K Sbs ι.1 Φ).comp (restrBonds (SsqU hD sq.1)))) = restrBonds (SsqU hD sq.1) ∧
         Γx x sq.1 Φ = (Γx x sq.1 Φ).comp (restrBonds (SsqU hD sq.1)) := by
       intro sq
-      have hF := Fpar_eq_FAU hG hD (fun _ => Set.mem_univ _) hRM hsepR hδU.le hK Sbs hKS h32 sq.2 (SsqU hD sq.1)
+      have hF := Fpar_eq_FAU hG hD hRM hsepR hδU.le hK Sbs hKS h32 sq.2 (SsqU hD sq.1)
+        (fun c hc => cm_mem_of_retained (SsqU_sub hD sq.1 hc))
         (fun c hc => (SsqU_mem hD sq.1 c hc).2) x Φ ((hadm _ _ hΦ).mono (Set.subset_univ _))
       obtain ⟨Γ₀, -, hΓ₀, i1, i2, i3⟩ := hloc x hx sq Φ (hΦ.mono (Set.subset_univ _))
       have hF' : (restrBonds (SsqU hD sq.1)).comp ((((x : ℝ) : ℂ) • ContinuousLinearMap.id ℂ _ +
@@ -353,14 +360,14 @@ theorem unit_inverse_par_walks (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
           FAU hG hD K ω KΓ Sbs (SsqU hD) x sq.1 Φ := hF
       rw [hF', hΓ₀]
       exact ⟨i1, i2, i3.symm⟩
-    obtain ⟨Inv, i1, i2, -, i4⟩ := parametrix_iii_core hsep 0 δU (1 * Real.sqrt N * CU + (1 + Real.sqrt N)) θ
+    obtain ⟨Inv, i1, i2, i3, i4⟩ := parametrix_iii_core hsep 0 δU (1 * Real.sqrt N * CU + (1 + Real.sqrt N)) θ
       (8 * Cent) _ hδU.le hθ (Sum.elim ω (walkZ hD RW))
-      (Sum.elim (fun ι => 1 * Real.sqrt N * b ι) fun _ => 1 + Real.sqrt N) (termA hG hD K Sbs) hA RW Set.univ
-      (SsqU hD) (fun sq => {ι | (Sum.elim ω (walkZ hD RW) ι).X ⊆ enl sq KΓ}) hbar (fun sq => Set.subset_univ _)
-      (fun sq c hc => (hbar01 sq c).2.2 hc) hsum' (((x : ℝ) : ℂ)) (Γx x) ω₁ hfirst₁ (fam1 x hx) (fam2 x hx) ωΘ
+      (Sum.elim (fun ι => 1 * Real.sqrt N * b ι) fun _ => 1 + Real.sqrt N) (termA hG hD K Sbs) hA RW
+      (retainedLayerBonds S ΩD)
+      (SsqU hD) (fun sq => {ι | (Sum.elim ω (walkZ hD RW) ι).X ⊆ enl sq KΓ}) hbar
+      (fun sq => SsqU_sub hD sq) (fun sq c hcD hc => (hbar01 sq c).2.2 hcD hc) hsum' (((x : ℝ) : ℂ)) (Γx x) ω₁ hfirst₁ (fam1 x hx) (fam2 x hx) ωΘ
       (hΘall (Γx x) (fam2 x hx)) hr14 hr24 hsmall Φ Aop hΦ hexp hΓ
-    simp only [restr_univ, ContinuousLinearMap.comp_id, ContinuousLinearMap.id_comp] at i1 i2
-    exact ⟨Inv, i1, i2, i4⟩
+    exact ⟨Inv, i1, i2, i3, i4⟩
 
 end WalkFamilies
 end CoreLean

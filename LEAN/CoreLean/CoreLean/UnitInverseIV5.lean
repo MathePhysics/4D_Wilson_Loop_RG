@@ -46,14 +46,14 @@ lemma tsum_restr {ι : Type*} {K : ι → (LBond S → Matrix (Fin N) (Fin N) �
 
 /-- **The local operator of the parametrix is the block form** at a pair admissible on `□̃^{K_Γ}`, `□ ∈ 𝒟`, on a set
 `T` of bonds with the first ends in `□̃⁰`. -/
-theorem Fpar_eq_FAU (hΩ : ∀ c : LBond S, S.ef (cm c) ∈ ΩD) (hRM : S.L ≤ S.R * S.L ^ S.mM)
+theorem Fpar_eq_FAU (hRM : S.L ≤ S.R * S.L ^ S.mM)
     (hsepR : (27 * ((20 + 2 * RW) * S.L) : ℝ) ≤ S.R) {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)}
     {CU δU : ℝ} (hδU : 0 ≤ δU) {I : Type} {ω : I → RWalk hD RW} {b : I → ℝ}
     {K : I → Quad S N → (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond S → Matrix (Fin N) (Fin N) ℂ)}
     (hK : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CU 0 δU ω b K) (Sbs : Set (LBond S))
     (hKS : ∀ ι Φ, (restrBonds Sbs).comp (K ι Φ) = K ι Φ ∧ (K ι Φ).comp (restrBonds Sbs) = K ι Φ)
     {KΓ : ℕ} (h32 : 32 * S.L ≤ KΓ) {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q)
-    (T : Set (LBond S)) (hT : ∀ c ∈ T, cm c ∈ enl q 0) (x : ℝ) (Φ : Quad S N)
+    (T : Set (LBond S)) (hΩ : ∀ c ∈ T, S.ef (cm c) ∈ ΩD) (hT : ∀ c ∈ T, cm c ∈ enl q 0) (x : ℝ) (Φ : Quad S N)
     (hΦ : Admissible hD RW 𝔔 (enl q KΓ) Φ) :
     (restrBonds T).comp ((((x : ℝ) : ℂ) • ContinuousLinearMap.id ℂ (LBond S → Matrix (Fin N) (Fin N) ℂ) +
         ∑' ι : ↥{ι : I ⊕ DCube hD | (Sum.elim ω (walkZ hD RW) ι).X ⊆ enl q KΓ},
@@ -62,7 +62,7 @@ theorem Fpar_eq_FAU (hΩ : ∀ c : LBond S, S.ef (cm c) ∈ ΩD) (hRM : S.L ≤ 
         (((x : ℝ) : ℂ) + 1) • restrBonds {c | c ∈ T ∧ c ∉ Sbs} := by
   have hsum := trunc_summable hRM hδU hK {ι | (ω ι).X ⊆ enl q KΓ} (enl q KΓ) (fun ι h => h) Φ hΦ
   rw [FA_eq_split hG hD hsepR K ω Sbs h32 hq T hT _ Φ hsum]
-  exact FA_decomp hG hD hΩ Sbs T _ (tsum_restr Sbs (fun t => hKS t.1 Φ) hsum) x
+  exact FA_decomp hG hD Sbs T hΩ _ (tsum_restr Sbs (fun t => hKS t.1 Φ) hsum) x
 
 /-- **The inverse of the block form** at a pair where `Γ^U_□` inverts `F'_□` on `S_□ = S ∩ T_□` (or `S_□ = ∅`),
 with the entries of (i), for `x ≥ 0` and `C ≥ 1`. -/

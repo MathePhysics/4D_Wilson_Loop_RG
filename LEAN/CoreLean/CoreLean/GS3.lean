@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.ClippedCubeFineOps
 public import CoreLean.GS2
 public import CoreLean.SBW31
 
@@ -8,7 +9,7 @@ public import CoreLean.SBW31
 /-! # `lem:g-walks`: `𝒵^{ρ′}_□` at the configurations small on `□̃⁹`, (W2), and its family
 
 BALABAN_CORE.tex, proof of `lem:g-walks`, "terms of one cube" (l. 9968). At a configuration small on `□̃⁹`, as for `𝒵'_□`
-(`Z2_HB_adm`): the frame `V` of `frame_global`, the frame of the local sequence (`cube_fine_ops_U`), the kernel bound of
+(`Z2_HB_adm`): the frame `V` of `frame_global`, the frame of the local sequence (`clipped_cube_fine_ops_U`), the kernel bound of
 `C_□` (`clipped_cube_block_kernel`), the clipped frame and the unit of the local operator
 (`clipped_scalar_frame_and_bonds`), `DeltaS_comm_pi`, and the summations at the rate `θ_C/2` give `gwZR2_HB_frame`,
 transferred by `gwZR2_loc`. Holomorphy: `𝒬¹_□` (`gwQ1E_analyticAt`), the two `G'_□` (`cubeGp'_analyticAt`) and `Z_□`
@@ -42,7 +43,7 @@ theorem gwZR2_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
         (S.toContSeq).r1 1 (dirichletBlockRate S N) ≤ ((S.L ^ e : ℕ) : ℝ) →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {q : Cube S hM hR}
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] {q : Cube S hM hR}
         (hq : (toDomainsDirichlet S hM hR hD).InD q),
         2 * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L : ℝ) ≤
           (((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).R *
@@ -62,7 +63,7 @@ theorem gwZR2_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput
             (Real.sqrt N * max 0 (scalarValueCoeff S N (dsf0 S))) (thetaC S N)) (-2) (thetaC S N / 2 / 2) := by
   have hL3 : 3 ≤ 2 * h₀ + 1 := by omega
   obtain ⟨mK, hmK, aK, haK, hKer⟩ := clipped_cube_block_kernel G hGc hG hconn (2 * h₀ + 1) hL3
-  obtain ⟨mC, hmC, aC, KoW, CW', haC, hcube⟩ := cube_fine_ops_U G hGc hG (NeZero.pos N) hconn (2 * h₀ + 1) hL3
+  obtain ⟨mC, hmC, aC, KoW, CW', haC, hcube⟩ := clipped_cube_fine_ops_U G hGc hG (NeZero.pos N) hconn (2 * h₀ + 1) hL3
   obtain ⟨mF, hmF, aF, haF, hFrame⟩ := clipped_scalar_frame_and_bonds G hGc hG hconn (2 * h₀ + 1) hL3
   obtain ⟨cG, hcG, hGlob⟩ := frame_global G hGc hG hconn h₀ hh₀
   set Lr : ℝ := ((2 * h₀ + 1 : ℕ) : ℝ) with hLr
@@ -70,7 +71,7 @@ theorem gwZR2_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput
   refine ⟨max mK (max mC mF), le_trans hmK (le_max_left _ _),
     min cG (min (1 / 32) (min (aK / (18 * Lr ^ 2)) (min (aC / (18 * Lr ^ 2)) (aF / (18 * Lr ^ 2))))),
     lt_min hcG (lt_min (by norm_num) (lt_min (by positivity) (lt_min (by positivity) (by positivity)))), ?_⟩
-  intro S hSh hM3 hRM hnn hM hR e m' hme heM he hm hRe hlRM hD q hq hRMT hnT U α α₁ hα hα₁ hc hU
+  intro S hSh hM3 hRM hnn hM hR e m' hme heM he hm hRe hlRM ΩD hD hWD q hq hRMT hnT U α α₁ hα hα₁ hc hU
   have hSL : S.L = 2 * h₀ + 1 := by rw [L_eq S, hSh]
   have hLS : Lr = (S.L : ℝ) := by rw [hLr, hSL]
   have hcG' : α + α₁ ≤ cG := hc.trans (min_le_left _ _)
@@ -102,15 +103,14 @@ theorem gwZR2_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput
   have hSmallV : SmallOn G S q.1 (tcube S q.1 (cubeC hM hR (q := q)) 5) V α α₁ :=
     smallOn_congr (hSmallU.mono (tcube_mono S q.1 _ (by norm_num))) hVU
   -- the kernel bound of `C_□` at `V`
-  have hloc := hKer S hSL hM hR hme heM he hmK' hRe' hD (wideDom_univ S)
+  have hloc := hKer S hSL hM hR hme heM he hmK' hRe' hD Fact.out
     V V (fun _ _ _ => rfl) α α₁ hα hα₁ h32 haK' q hq hSmallV
-  rw [scalarCubeDir_univ hM hR hme heM hD hq] at hloc
   -- the frame of the local sequence at `V`
-  obtain ⟨B, u, huG, -, -, -, hGp, H, -, -, -⟩ := hcube S hM hR hme heM (r := 0) (inD_of_inDdir S hM hR hD hq)
-    (by norm_num) he hSL hmC' hRe' V α α₁ hα hα₁ h32 haC' hSmallV
+  obtain ⟨B, u, huG, -, -, -, hGp, H, -⟩ := hcube S hM hR hme heM hD Fact.out hq
+    he hSL hmC' hRe' V α α₁ hα hα₁ h32 haC' hSmallV
   have hu : ∀ x, ((u x : GLN) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ := fun x => G.unitary _ (huG x)
   -- the clipped frame and the unit of the local operator at `V`
-  obtain ⟨hKV, hFr⟩ := hFrame S hSL hM hR hme heM he hmF' hRe' hD (wideDom_univ S)
+  obtain ⟨hKV, hFr⟩ := hFrame S hSL hM hR hme heM he hmF' hRe' hD Fact.out
     V V (fun _ _ _ => rfl) α α₁ hα hα₁ h32 haF' q hq hSmallV
   obtain ⟨F, -⟩ := hFr
   have hKV' : IsUnit (ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
@@ -179,7 +179,7 @@ theorem gwZR2_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ (Fine → Mat)
@@ -203,21 +203,21 @@ theorem gwZR2_analyticAt {G : GaugeGroup N} (hG : G.LieInput) {q : Cube S hM hR}
           (fun W => LogM (W : Mat)) (Quad.move U v).U)
         (QpseqStar (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (fun _ => True)
           (fun W => LogM (W : Mat)) (Quad.move U v).U))))
-    (hK : IsUnit (ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    (hK : IsUnit (ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (Quad.move U v).U
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Quad.move U v).U))))
     (f : Fine → Mat) :
     AnalyticAt ℂ (fun v' => gwZR2 hme heM hD hG hq (Quad.move U v').U f) v := by
   have hG' : AnalyticAt ℂ (fun v' => eclm (Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq
       (Quad.move U v').U (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Quad.move U v').U)
-      (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))) v :=
+      (scalarCubeDir (S := S) hM hR hme heM hD q))) v :=
     eclm_analyticAt (cubeGp'_analyticAt hme heM hD hq he hmM U v hQG hK)
   have hw1 := clm_apply_analyticAt hG' (gwQ1E_analyticAt hme heM hD hG hq he hmM hnn U v hQG hKF hKM f)
   have hw2 := clm_apply_analyticAt hG' hw1
   simp only [gwZR2_apply hme heM hD hG hq]
   exact (Zq_analyticAt hme heM hD hq he hmM hnn U v hQG _ hw2
     (fun v' x hx => Gp'_supp (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) _
-      (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) _ hx)).fun_const_smul
+      (scalarCubeDir (S := S) hM hR hme heM hD q) _ (fun h => hx (scalarCubeDir_subset_cube hM hR hme heM hD hq h)))).fun_const_smul
 
 /-- **`𝒵^{ρ′}_□` is covariant** under the cone conditions near `□` at both configurations. -/
 lemma gwZR2_gauge {G : GaugeGroup N} (hG : G.LieInput) {q : Cube S hM hR}
@@ -234,17 +234,17 @@ lemma gwZR2_gauge {G : GaugeGroup N} (hG : G.LieInput) {q : Cube S hM hR}
   have hG2 := cubeGp'_gauge hme heM hD hq he hmM U u hQU hQV
     (Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
       (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U)
-      (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (gwQ1E hme heM hD hG U q f))
+      (scalarCubeDir (S := S) hM hR hme heM hD q) (gwQ1E hme heM hD hG U q f))
   have h1 := (congrArg (Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (U.gauge u)
     (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (U.gauge u))
-    (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) hQ1).trans hG1
+    (scalarCubeDir (S := S) hM hR hme heM hD q)) hQ1).trans hG1
   have h2 := (congrArg (Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (U.gauge u)
     (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (U.gauge u))
-    (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) h1).trans hG2
+    (scalarCubeDir (S := S) hM hR hme heM hD q)) h1).trans hG2
   have hZ2 := (congrArg (Zq hM hR (inD_of_inDdir S hM hR hD hq) hme heM (U.gauge u)) h2).trans
     (Zq_gauge hme heM hD hq he hmM hn2 U u hQU hQV _
       (fun x hx => Gp'_supp (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U
-        (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) _ hx))
+        (scalarCubeDir (S := S) hM hR hme heM hD q) _ (fun h => hx (scalarCubeDir_subset_cube hM hR hme heM hD hq h))))
   rw [gwZR2_apply hme heM hD hG hq, gwZR2_apply hme heM hD hG hq]
   refine (congrArg (fun g => (((SequenceAverages.a0 S : ℝ) : ℂ) ^ 2) • g) hZ2).trans ?_
   funext x

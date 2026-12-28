@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BlockPoint
 public import CoreLean.WilsonLoop.Core.ComparisonAverages
 public import CoreLean.WilsonLoop.Core.ComparisonNumbers
+public import CoreLean.WilsonLoop.Core.LinearisedMoveAverages
 public import CoreLean.WilsonLoop.Core.PlaquetteActionExpansion
 public import CoreLean.WilsonLoop.Core.WeightedActionGradient
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MemSubmodule

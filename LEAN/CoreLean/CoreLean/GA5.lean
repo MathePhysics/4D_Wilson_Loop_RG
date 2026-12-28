@@ -33,7 +33,7 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ (Fine → Mat)
@@ -101,7 +101,7 @@ theorem gwA_analyticAt {G : GaugeGroup N} (hG : G.LieInput) (κ : Fin 4) {q : Cu
     (hmM : 2 ≤ (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).mM)
     (hnn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
     (U : Config N (SequenceAverages.N0 S)) (v : Mv) (hQG : ConeHyp q (Quad.move U v).U)
-    (hK : IsUnit (ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    (hK : IsUnit (ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (Quad.move U v).U
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Quad.move U v).U))))
     (f : Fine → Mat) :
@@ -109,7 +109,7 @@ theorem gwA_analyticAt {G : GaugeGroup N} (hG : G.LieInput) (κ : Fin 4) {q : Cu
   have hg := Qsd_inC_analyticAt hD hq hnn U v hQG f
   have hG' : AnalyticAt ℂ (fun v' => eclm (Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq
       (Quad.move U v').U (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Quad.move U v').U)
-      (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))) v :=
+      (scalarCubeDir (S := S) hM hR hme heM hD q))) v :=
     eclm_analyticAt (cubeGp'_analyticAt hme heM hD hq he hmM U v hQG hK)
   have hw := (clm_apply_analyticAt hG' hg).fun_const_smul (c := a2)
   have hpw := linear_analyticAt (piF0 hG Set.univ : Op) hw
@@ -129,7 +129,7 @@ lemma gwA_gauge {G : GaugeGroup N} (hG : G.LieInput) (κ : Fin 4) {q : Cube S hM
   have hGp := cubeGp'_gauge hme heM hD hq he hmM U u hQU hQV (Qsd S U (hmulL (inC hM hR (q := q)) f))
   set w := Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
     (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U)
-    (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Qsd S U (hmulL (inC hM hR (q := q)) f)) with hw
+    (scalarCubeDir (S := S) hM hR hme heM hD q) (Qsd S U (hmulL (inC hM hR (q := q)) f)) with hw
   have hpi : (piF0 hG Set.univ : Op) (a2 • fun x => Ad (u x) (w x)) =
       fun x => Ad (u x) ((piF0 hG Set.univ : Op) (a2 • w) x) := by
     funext x
@@ -143,7 +143,7 @@ lemma gwA_gauge {G : GaugeGroup N} (hG : G.LieInput) (κ : Fin 4) {q : Cube S hM
   show Dfw 1 (U.gauge u) κ ((piF0 hG Set.univ : Op)
       (a2 • Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (U.gauge u)
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (U.gauge u))
-        (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
+        (scalarCubeDir (S := S) hM hR hme heM hD q)
         (Qsd S (U.gauge u) (hmulL (inC hM hR (q := q)) (fun x => Ad (u x) (f x)))))) x =
     Ad (u x) (Dfw 1 U κ ((piF0 hG Set.univ : Op) (a2 • w)) x)
   rw [hQ]

@@ -1,7 +1,25 @@
 module
 
-public import CoreLean.LAStepFamilies
-public import CoreLean.LAIII38
+public import CoreLean.UnitFormLocal
+public import CoreLean.NearGraphCoord
+public import CoreLean.US15f3
+public import CoreLean.BGA5
+public import CoreLean.NearGraph
+public import Mathlib.Algebra.Group.ForwardDiff
+public import Mathlib.Algebra.Lie.Semisimple.Basic
+public import Mathlib.Algebra.Lie.TraceForm
+public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+public import Mathlib.Analysis.Calculus.ImplicitContDiff
+public import Mathlib.Analysis.InnerProductSpace.NormDet
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+public import Mathlib.GroupTheory.GroupAction.Blocks
+public import Mathlib.GroupTheory.SemidirectProduct
+public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
+public import Mathlib.MeasureTheory.Measure.Complex
+public import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+public import Mathlib.MeasureTheory.Measure.Tilted
+public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
+public import Mathlib.Topology.UniformSpace.Ascoli
 
 @[expose] public section
 
@@ -9,7 +27,7 @@ public import CoreLean.LAIII38
 
 BALABAN_CORE.tex, `prop:localised-action`: the conditions on `L`, `M_w`, and `M` of its parts (i), (iii), (iv), collected
 in one structure. Those on `M = L^{m_M}` are lower bounds, so that they hold for every `M` above one number which depends
-on `L`, `M_w`, and the numbers of the parts (`exists_stepSizes`); the condition on `M_w` is a lower bound too.
+on `L`, `M_w`, and the numbers of the parts (`exists_stepSizes`); of `M_w` only `M_w ≥ L³` is asked.
 * `StepSizes`, `exists_stepSizes`. -/
 
 open Set
@@ -46,7 +64,7 @@ structure StepSizes (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (h
   LRM : (S.L : ℝ) < ((S.R * S.L ^ S.mM : ℕ) : ℝ)
   RM1 : 1 ≤ S.R * S.L ^ S.mM
   exp8 : Real.exp (-(θ / 4 * (((TT).R * (TT).L ^ (TT).mM : ℕ) : ℝ))) * ((S.L : ℝ) ^ 8) ≤ 1
-  exp4 : (S.L : ℝ) ^ 4 * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ≤ 1 / 2
+  exp4 : (S.L : ℝ) ^ 4 * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ≤ 1 / 2
   R27T : 27 ≤ (TT).R
   c1nn : 0 ≤ (TT).toContSeq.c1 (1 / 2) (θ / 2)
   N4 : 4 * (S.L ^ n + 2) < SequenceAverages.N0 S
@@ -67,9 +85,7 @@ theorem exists_stepSizes (R₀ : SeqDom) (h28 : 28 ≤ R₀.L) {θ : ℝ} (hθ :
       10 * S.L ^ S.mM < S.L ^ S.mT → 32 * gridSide S (S.L ^ S.mM) n ≤ ellT S.L S.mT → X ≤ (S.L : ℝ) ^ S.mM →
       ∀ (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw), StepSizes S n mw hmw' hC θ m₁ R₁ C δ₀ := by
   have hL1 : (1 : ℝ) < R₀.L := by exact_mod_cast (show 1 < R₀.L by omega)
-  obtain ⟨p, hp⟩ := pow_unbounded_of_one_lt ((4 * Real.log R₀.L + 1) * 4 / (27 * θ)) hL1
-  refine ⟨max 3 p, fun m₁ R₁ C mw hmw => ?_⟩
-  have hmw3 : 3 ≤ mw := (le_max_left _ _).trans hmw
+  refine ⟨3, fun m₁ R₁ C mw hmw3 => ?_⟩
   refine ⟨max ((67 * R₀.L ^ mw * R₀.L + R₀.L ^ (m₁ + 1) + R₀.L * (R₁ * R₀.L ^ m₁) : ℕ) : ℝ)
     (max (R₀.toContSeq.r1 (1 / 4) θ) (max C (4 / δ₀))), ?_, ?_⟩
   · refine lt_max_of_lt_left ?_
@@ -79,7 +95,7 @@ theorem exists_stepSizes (R₀ : SeqDom) (h28 : 28 ≤ R₀.L) {θ : ℝ} (hθ :
   obtain ⟨x1, hX⟩ := max_le_iff.1 hX
   obtain ⟨x2, hX⟩ := max_le_iff.1 hX
   obtain ⟨x3, x4⟩ := max_le_iff.1 hX
-  rw [← hSL] at x1 h28 hp hL1
+  rw [← hSL] at x1 h28 hL1
   have hLp := S.Lpos
   have x1 : 67 * S.L ^ mw * S.L + S.L ^ (m₁ + 1) + S.L * (R₁ * S.L ^ m₁) ≤ S.L ^ S.mM := by exact_mod_cast x1
   have hmwS : mw ≤ S.mM := hmw'
@@ -160,18 +176,18 @@ theorem exists_stepSizes (R₀ : SeqDom) (h28 : 28 ≤ R₀.L) {θ : ℝ} (hθ :
       rw [show (8 : ℝ) * Real.log S.L = ((8 : ℕ) : ℝ) * Real.log S.L by norm_num, Real.exp_nat_mul, Real.exp_log hLr0]
     rw [h2, ← Real.exp_add, Real.exp_le_one_iff]
     linarith only [h1, hlog0]
-  · -- the condition on `M_w`
-    have h1 : (S.L : ℝ) ^ p ≤ (S.L : ℝ) ^ mw := pow_le_pow_right₀ hL1.le ((le_max_right _ _).trans hmw)
-    have h2 := hp.le.trans h1
-    rw [div_le_iff₀ (by linarith only [hθ])] at h2
+  · -- `L⁴e^{-¼θRM} ≤ ½` from `RM ≥ r₁(¼, θ)`: a condition on `M`, not on `M_w`
+    have h1 : (16 * Real.log S.L + 4) / (1 / 4 * θ) ≤ (((TT).R * (TT).L ^ (TT).mM : ℕ) : ℝ) :=
+      (le_max_right _ _).trans r14
+    rw [div_le_iff₀ (by linarith only [hθ])] at h1
     have h3 : (S.L : ℝ) ^ 4 = Real.exp (4 * Real.log S.L) := by
       rw [show (4 : ℝ) * Real.log S.L = ((4 : ℕ) : ℝ) * Real.log S.L by norm_num, Real.exp_nat_mul, Real.exp_log hLr0]
-    have h4 : (1 : ℝ) / 2 = Real.exp (-Real.log 2) := by
+    have h4 : Real.exp (-Real.log 2) = 1 / 2 := by
       rw [Real.exp_neg, Real.exp_log two_pos, one_div]
     have h5 : Real.log 2 ≤ 1 := by linarith only [Real.log_two_lt_d9]
-    have h6 : (((TT).L ^ (TT).mM : ℕ) : ℝ) = (S.L : ℝ) ^ mw := by push_cast; rfl
-    rw [h6, h3, h4, ← Real.exp_add, Real.exp_le_exp]
-    linarith only [h2, h5]
+    rw [h3, ← Real.exp_add]
+    refine (Real.exp_le_exp.2 ?_).trans_eq h4
+    linarith only [h1, h5, hlog0]
   · unfold Summation.ContSeq.c1; positivity
   · -- the fine lattice
     rw [N0_eq]

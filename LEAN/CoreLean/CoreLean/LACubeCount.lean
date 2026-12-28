@@ -1,12 +1,9 @@
 module
 
 public import CoreLean.RemCountTerms
-public import CoreLean.DomainSum
-public import CoreLean.NearActionField
-public import CoreLean.CubeGeometry
-public import CoreLean.LACubeTerms
 public import CoreLean.GridCellBase
 public import CoreLean.GridCells
+public import CoreLean.LACubeSplit
 
 @[expose] public section
 

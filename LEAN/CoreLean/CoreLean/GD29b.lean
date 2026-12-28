@@ -43,7 +43,7 @@ theorem nfA (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW),
       ∀ {cw δ : ℝ}, cw ≤ c → δ ≤ 7 / 8 * dsf0 R₀ →
       ∃ b : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → ℝ,
         IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
@@ -55,7 +55,7 @@ theorem nfA (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
     have := dsf0_pos R₀
     unfold nAf
     positivity
-  intro S hSL hSh hM3 hRM hnn hM hR e m' hme heM he hm h21 hD RW hRW cw δ hcw hδ
+  intro S hSL hSh hM3 hRM hnn hM hR e m' hme heM he hm h21 ΩD hD hWD RW hRW cw δ hcw hδ
   obtain ⟨ω, hcω, hf, -⟩ := hU S hSh hRM hnn hM hR hme heM he hm h21 hD RW hRW hcw
   obtain rfl : ω = (cubeWalk hD RW 2 hRW) := funext fun q => RWalk.ext_cubes (hcω q)
   refine ⟨_, (hf.src_in.mono_rate (fun U f y => sourceKind_nonneg U f y) ?_).congr_params ?_ rfl rfl⟩
@@ -71,7 +71,7 @@ theorem nfB (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW),
       ∀ {cw δ : ℝ}, cw ≤ c → δ ≤ thetaC R₀ N / 2 →
       (S.toContSeq).r1 (1 / 2) (thetaC R₀ N / 2) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       4 * (Real.log S.L / ((S.R * S.L ^ S.mM : ℕ) : ℝ)) ≤ 1 / 2 * thetaC R₀ N / 2 →
@@ -87,7 +87,7 @@ theorem nfB (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
     have : 0 < xiC N := by unfold xiC; positivity
     unfold nBf nAf
     positivity
-  intro S hSL hSh hM3 hRM hnn hM hR e m' hme heM he hm h21 hD RW hRW cw δ hcw hδ hr hlog
+  intro S hSL hSh hM3 hRM hnn hM hR e m' hme heM he hm h21 ΩD hD hWD RW hRW cw δ hcw hδ hr hlog
   have hθ := thetaC_congrL hSL N
   have hsum : ∀ y : Bp S, ∑ z : Bp S, Real.exp (-(1 / 2 * thetaC S N / 2 * dB S y z)) ≤
       (S.toContSeq).c1 (1 / 2) (thetaC S N / 2) := fun y => by
@@ -111,7 +111,7 @@ theorem nfZP (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW),
       ∀ {cw δ : ℝ}, cw ≤ c → δ ≤ 7 / 8 * dsf0 R₀ / 2 →
       ∃ b : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → ℝ,
         IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
@@ -123,7 +123,7 @@ theorem nfZP (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
     have := dsf0_pos R₀
     unfold nZPf
     positivity
-  intro S hSL hSh hM3 hRM hnn hM hR e m' hme heM he hm h21 hD RW hRW cw δ hcw hδ
+  intro S hSL hSh hM3 hRM hnn hM hR e m' hme heM he hm h21 ΩD hD hWD RW hRW cw δ hcw hδ
   obtain ⟨ω, hcω, hf, -⟩ := hU S hSh hM3 hRM hnn hM hR hme heM he hm h21 hD RW hRW hcw
   obtain rfl : ω = (cubeWalk hD RW 2 hRW) := funext fun q => RWalk.ext_cubes (hcω q)
   refine ⟨_, (hf.src_in.mono_rate (fun U f y => sourceKind_nonneg U f y) ?_).mono_const ?_⟩
@@ -140,7 +140,7 @@ theorem nfQ1 (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW),
       ∀ {cw δ : ℝ}, cw ≤ c → δ ≤ thetaC R₀ N →
       ∃ b : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → ℝ,
         IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
@@ -151,7 +151,7 @@ theorem nfQ1 (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
   · have : 0 < xiC N := by unfold xiC; positivity
     unfold nQ1
     positivity
-  intro S hSL hSh hM3 hRM hnn hM hR e m' hme heM he hm h21 hD RW hRW cw δ hcw hδ
+  intro S hSL hSh hM3 hRM hnn hM hR e m' hme heM he hm h21 ΩD hD hWD RW hRW cw δ hcw hδ
   obtain ⟨ω, hcω, hf, -⟩ := hU S hSh hRM hnn hM hR hme heM he hm h21 hD RW hcw
   obtain rfl : ω = (cubeWalk hD RW 0 (Nat.zero_le _)) := funext fun q => RWalk.ext_cubes (hcω q)
   refine ⟨_, (hf.src_in.mono_rate (fun U f y => sourceKind_nonneg U f y) ?_).congr_params (q1_const N S) rfl rfl⟩
@@ -166,7 +166,7 @@ theorem nfZR (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW),
       ∀ {cw δ : ℝ}, cw ≤ c → δ ≤ thetaC R₀ N / 2 / 2 →
       (R₀.toContSeq).r1 1 (dirichletBlockRate R₀ N) ≤ ((S.L ^ e : ℕ) : ℝ) →
       ∃ b : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → ℝ,
@@ -181,7 +181,7 @@ theorem nfZR (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
     have : 0 < xiC N := by unfold xiC; positivity
     unfold nZRf
     positivity
-  intro S hSL hSh hM3 hRM hnn hM hR e m' hme heM he hm h21 hD RW hRW cw δ hcw hδ hre
+  intro S hSL hSh hM3 hRM hnn hM hR e m' hme heM he hm h21 ΩD hD hWD RW hRW cw δ hcw hδ hre
   obtain ⟨ω, hcω, hf, -⟩ := hU S hSh hM3 hRM hnn hM hR hme heM he hm h21
     (by rw [CoreLean.WalkLocal.dirichletBlockRate_congr hSL, r1_congrL hSL]; exact hre) hD RW hRW hcw
   obtain rfl : ω = (cubeWalk hD RW 2 hRW) := funext fun q => RWalk.ext_cubes (hcω q)
@@ -199,7 +199,7 @@ theorem nfZR2 (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW),
       ∀ {cw δ : ℝ}, cw ≤ c → δ ≤ thetaC R₀ N / 2 / 2 →
       (R₀.toContSeq).r1 1 (dirichletBlockRate R₀ N) ≤ ((S.L ^ e : ℕ) : ℝ) →
       ∃ b : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → ℝ,
@@ -216,7 +216,7 @@ theorem nfZR2 (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
     have : 0 < xiC N := by unfold xiC; positivity
     unfold nZR2f
     positivity
-  intro S hSL hSh hM3 hRM hnn hM hR e m' hme heM he hm h21 hD RW hRW cw δ hcw hδ hre
+  intro S hSL hSh hM3 hRM hnn hM hR e m' hme heM he hm h21 ΩD hD hWD RW hRW cw δ hcw hδ hre
   obtain ⟨ω, hcω, hf, -⟩ := hU S hSh hM3 hRM hnn hM hR hme heM he hm h21
     (by rw [CoreLean.WalkLocal.dirichletBlockRate_congr hSL, r1_congrL hSL]; exact hre) hD RW hRW hcw
   obtain rfl : ω = (cubeWalk hD RW 2 hRW) := funext fun q => RWalk.ext_cubes (hcω q)
@@ -234,7 +234,7 @@ theorem nfRho (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW),
       ∀ {cw δ : ℝ}, cw ≤ c → δ ≤ thetaC R₀ N / 4 →
       (R₀.toContSeq).r1 1 (dirichletBlockRate R₀ N) ≤ ((S.L ^ e : ℕ) : ℝ) →
       4 * (Real.log S.L / ((S.L ^ e : ℕ) : ℝ)) ≤ thetaC R₀ N / 8 →
@@ -250,7 +250,7 @@ theorem nfRho (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
     have : 0 < xiC N := by unfold xiC; positivity
     unfold nRhof
     positivity
-  intro S hSL hSh hM3 hRM hnn hM hR e m' hme heM he hm h21 hD RW hRW cw δ hcw hδ hre hlog
+  intro S hSL hSh hM3 hRM hnn hM hR e m' hme heM he hm h21 ΩD hD hWD RW hRW cw δ hcw hδ hre hlog
   obtain ⟨ω, hcω, hf, -⟩ := hU S hSh hRM hnn hM hR hme heM he hm h21
     (by rw [CoreLean.WalkLocal.dirichletBlockRate_congr hSL, r1_congrL hSL]; exact hre) (by rw [thetaC_congrL hSL]; exact hlog) hD RW (le_refl c)
   obtain rfl : ω = (cubeWalk hD RW 0 (Nat.zero_le _)) := funext fun q => RWalk.ext_cubes (hcω q)

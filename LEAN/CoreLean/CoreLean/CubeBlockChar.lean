@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.CubeWBound
+public import CoreLean.CubeAxialChar
+public import CoreLean.CubeMeanCharts
 
 @[expose] public section
 

@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.AA2d
+public import CoreLean.GridMW1
 public import CoreLean.GridDom2
 
 @[expose] public section
@@ -43,7 +43,7 @@ lemma admissible_fam_mono {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet 
 /-- **The terms of `I_□` are summable** at a quadruple admissible on `□̃^{32L}` for a family of local domains inside
 that of `(𝒴_ι)`: the terms `𝒴_ι` by the bounds of their family (`trunc_summable`), the complement terms being
 finitely many. -/
-theorem isq_summable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {GG : GaugeGroup N}
+theorem isq_summable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] {GG : GaugeGroup N}
     (hG : GG.LieInput) {RW : ℕ} (m : ℝ) (hRM : S.L ≤ S.R * S.L ^ S.mM) {𝔔u 𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)}
     (h𝔔 : ∀ q r, 𝔔 q r ⊆ 𝔔u q r) {B : ℝ} {p : ℤ} {δ : ℝ} (hδ : 0 ≤ δ) {I : Type} {ωY : I → RWalk hD RW} {b : I → ℝ}
     {KY : I → Quad S N → (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond S → Matrix (Fin N) (Fin N) ℂ)}

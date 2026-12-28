@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.CoverOrbit
+public import CoreLean.CoverZone
 
 @[expose] public section
 

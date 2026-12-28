@@ -1,11 +1,17 @@
 module
 
+public import CoreLean.WalkIsWideStep
+public import CoreLean.BGA5
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
+public import CoreLean.WilsonLoop.Core.Scales
 public import CoreLean.StepActGeom
-public import CoreLean.StepUnitCoord
+public import CoreLean.StepUnitReal
 public import CoreLean.StepUnitRoot
-public import CoreLean.ParametrixII
-public import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
-public import CoreLean.GridBIW2
+public import CoreLean.NearGraph
+public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import Mathlib.MeasureTheory.Measure.Complex
+public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
 
 @[expose] public section
 
@@ -83,11 +89,12 @@ abbrev ActNums.dom (F : ActNums) (G : GaugeGroup N) (γ : ℝ) {T : SeqDom} (n :
 /-- **A step with the walk families of its unit lattice** (see the module documentation); `γ` is the coupling of the
 local domains and `C_D` the constant of the family of `Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)`. -/
 structure ActStep {G : GaugeGroup N} (hG : G.LieInput) (rM : ℝ) (F : ActNums) {S : SeqDom} {n : ℕ} (hj : n + 1 ≤ S.k)
-    {mw : ℕ} (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) (γ CD : ℝ) : Prop where
+    {mw : ℕ} (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
+    (ΩD : Set (Tor (ellT S.L S.mT))) [Fact (S.IsWide ΩD)] (γ CD : ℝ) : Prop where
   hM : 12 ≤ (TT).L ^ (TT).mM
   hR : 12 * (TT).L ≤ (TT).R
   heM : F.e + 1 ≤ (TT).mM
-  hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))
+  hD : GridDirichlet (TT) hM hR ΩD
   hsep : 27 * ((20 + 2 * F.RW) * (TT).L) ≤ (TT).R
   loc : IsLocalDomains G (F.dom G γ (T := TT) n (hM := hM) (hR := hR))
   CD_nonneg : 0 ≤ CD
@@ -143,7 +150,7 @@ namespace ActStep
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
-  (A : ActStep hG rM F hj hmw hC γ CD) (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD) (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
 
 /-! ### The real versions of the families -/
 
@@ -227,7 +234,7 @@ theorem lieT (hSb : Sb ⊆ bStarO S n) (ι) (Φ : Quad (TT) N) : PresLie G (A.KT
 
 /-! ### The parameters -/
 
-lemma hmn (_ : ActStep hG rM F hj hmw hC γ CD) : S.mM + 1 + n ≤ (TT).mT + (TT).k := by
+lemma hmn (_ : ActStep hG rM F hj hmw hC ΩD γ CD) : S.mM + 1 + n ≤ (TT).mT + (TT).k := by
   have h1 := S.mM_le
   show S.mM + 1 + n ≤ S.mT + S.k
   omega
@@ -255,7 +262,7 @@ theorem cf_le (Z : Finset (scaleGrid S n).Idx) {s : (scaleGrid S (n + 1)).Idx �
 
 /-- The set `Z^-` of a union `Z` of cubes of `π_{n+1}`: the sites of `Z` whose distance from the complement of `Z` in the
 torus is at least `a₀`. -/
-def Zm (_ : ActStep hG rM F hj hmw hC γ CD) (W : Finset (scaleGrid S (n + 1)).Idx) :
+def Zm (_ : ActStep hG rM F hj hmw hC ΩD γ CD) (W : Finset (scaleGrid S (n + 1)).Idx) :
     Set (Site (SequenceAverages.N0 (TT))) :=
   {x | (TT).ef x ∈ gset S (n + 1) W ∧ ∀ y : Tor (ellT (TT).L (TT).mT), y ∉ gset S (n + 1) W →
     SequenceAverages.a0 (TT) ≤ dist ((TT).ef x) y}

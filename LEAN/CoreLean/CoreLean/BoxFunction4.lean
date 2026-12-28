@@ -1,7 +1,7 @@
 module
 
+public import CoreLean.BoxFunction2
 public import CoreLean.BoxFunction3
-public import CoreLean.NearTermCompare2
 
 @[expose] public section
 
@@ -87,7 +87,7 @@ theorem box_term_critical (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
     ∀ (c : ZoneChart S Q Z j (hjn.trans hnk)) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
       (∀ z ∈ X, ∀ w ∉ Z, gridSide S (S.L ^ S.mM) n / 2 ≤ dist z w) →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
     ∀ (S' : SeqDom) (hL : S'.L = (zoneT S Q Z j (hjn.trans hnk)).L)
       (hk : S'.k = (zoneT S Q Z j (hjn.trans hnk)).k) (hm : S'.mT = (zoneT S Q Z j (hjn.trans hnk)).mT)
       (W₁ : Set (Site (SequenceAverages.N0 S'))) (U : Config N (SequenceAverages.N0 S')),
@@ -171,11 +171,11 @@ theorem box_term_critical (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
   have hnB' : ‖B'‖ = ‖B‖ := by
     rw [hB']; unfold liftLie; simp only [Pi.norm_def]; rfl
   have hp₁ : restrictPair S X (zoneE c (dataL hG _ B')) (current (aC S) hG (zoneE c (dataL hG _ B'))) ∈
-      pairSpace₂ Q j X α₀ α₁ := by
+      T.dom.set X := by
     have hxB := hx B' (by rw [hnB']; exact hBq)
     have hxB' : xNormF S X j Q.βd (liftForm hG (zoneHK c B')) ≤ c₁₅f * min α₀ α₁ :=
       hxB.trans (by rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hqc hmn0.le)
-    have h := (hFT S Q hSL hSame hϱ hM (hjn.trans hnk) hα₀.le hα₁.le hα₀f hα₁f T X hXl z hz (zoneHK c B')
+    have h := (hFT S Q hSL hSame hϱ hM (hjn.trans hnk) hα₀ hα₁ hα₀f hα₁f T X hXl z hz (zoneHK c B')
       (fieldBounds_of_xNormF S hxB')).1
     rw [zoneE_eq c (by rw [hnB']; exact hBc)]
     exact h
@@ -183,6 +183,7 @@ theorem box_term_critical (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
     (retained_comparison_lattice_size S' (zoneT S Q Z j (hjn.trans hnk)) hL hk hm ▸ U) w⁻¹
     (fun x => G.carrier.inv_mem (hwG x)) hComplex
     (fun b hb => by rw [dataL_liftLie]; exact hYW b hb) (interior_of_far S Q hM (hj1.trans hjn) hfar) hp₁
+    (zoneE_pair_real c X (by rw [hnB']; exact hBc) fun cb => hBl cb)
   unfold nearTerm
   exact hterm.symm
 

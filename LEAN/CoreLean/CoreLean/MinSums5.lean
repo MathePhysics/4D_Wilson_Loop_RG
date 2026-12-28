@@ -27,7 +27,8 @@ The bounds at `id^w`: `‖Ad_w𝓗‖ = ‖𝓗‖` (`Ad_w` is an isometry of th
 the bounds over `X` read the real part on the bonds of `X` only (`supGradOn_restrict`, `holderGradOn_congrU`: the
 paths of the Hölder quotients run in the boxes of their pairs, `hol_of_pairBox`).
 
-* `holderGradOn_congrU`, `holderNormOn_gauge_unitary`, `fieldBounds_pureGauge`, `gauge_field_pair_mem`. -/
+* `holderGradOn_congrU`, `holderNormOn_gauge_unitary`, `fieldBounds_pureGauge`, `gauge_field_pair_mem`,
+  `gauge_field_pair_classes`. -/
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -287,6 +288,34 @@ theorem gauge_field_pair_mem (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
     rw [current_gauge_of_mem_carrier (aC S) hG _ hw]
     exact GaugeGroup.Ad_mem_lieC hG (hComplex (hw _)) ((fieldPair_manifold hG X A) b).2
   exact pairSpace₂_of_interior S hmv h1 h2 hmem
+
+/-- **The pair of `(e^{ia₀𝐀})^w` lies in every class of pairs**, under the hypotheses of `gauge_field_pair_mem`. -/
+theorem gauge_field_pair_classes (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set Matˣ)) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
+    ∃ a₆ c₁₅ : ℝ, 0 < a₆ ∧ 0 < c₁₅ ∧ ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ →
+      Q.P.ϱ ≤ Q.layer.ϱb → 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM →
+    ∀ {j : ℕ}, j ≤ S.k → ∀ {α₀ α₁ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ →
+    ∀ (X : Set (Tor (ellT S.L S.mT))) (A : Fin 4 → Site (SequenceAverages.N0 S) → G.lieCSubmodule hG),
+      FieldBounds S X j (fun _ _ => 1) Q.βd (c₁₅ * min α₀ α₁) (liftForm hG A) →
+    ∀ w : Site (SequenceAverages.N0 S) → GLN, (∀ x, w x ∈ G.carrier) →
+      InClasses Q j X α₀ α₁ (currentPair S hG X ((expMul (aC S) (liftForm hG A) (fun _ _ => 1)).gauge w)) := by
+  obtain ⟨a, c, ha, hc, h⟩ := gauge_field_pair_mem G hG hGc hconn R₀ P₀ hP₀
+  obtain ⟨a', c', ha', hc', h'⟩ := field_pair_mem_dom G hG hGc hconn R₀ P₀ hP₀
+  refine ⟨min a a', min c c', lt_min ha ha', lt_min hc hc', ?_⟩
+  intro S Q hSL hSame hϱ hM j hj α₀ α₁ hα₀ hα₁ hα₀a hα₁a X A hF w hw
+  have hm := (lt_min hα₀ hα₁).le
+  have b : ∀ {x : ℝ}, min c c' ≤ x → FieldBounds S X j (fun _ _ => 1) Q.βd (x * min α₀ α₁) (liftForm hG A) := fun hx =>
+    have hx' := mul_le_mul_of_nonneg_right hx hm
+    ⟨hF.sup.trans hx', hF.grad.trans hx', hF.holder.trans hx'⟩
+  have h1 := h S Q hSL hSame hϱ hM hj hα₀ hα₁ (hα₀a.trans (min_le_left _ _)) (hα₁a.trans (min_le_left _ _)) X A (b (min_le_left _ _)) w hw
+  have h2 : InClasses Q j X α₀ α₁ (currentPair S hG X (expMul (aC S) (liftForm hG A) (fun _ _ => 1))) :=
+    ⟨(h' S Q hSL hSame hϱ hM hj hα₀.le hα₁.le (hα₀a.trans (min_le_right _ _)) (hα₁a.trans (min_le_right _ _)) (.full Q j α₀ α₁) X A
+      (b (min_le_right _ _))).1, fun 𝔡 => (h' S Q hSL hSame hϱ hM hj hα₀.le hα₁.le (hα₀a.trans (min_le_right _ _))
+        (hα₁a.trans (min_le_right _ _)) 𝔡 X A (b (min_le_right _ _))).2⟩
+  have e := currentPair_gauge S hG X (expMul (aC S) (liftForm hG A) (fun _ _ => 1)) w fun x =>
+    AverageHolo.carrier_le_complexified G hGc hconn (hw x)
+  rw [← e] at h1 ⊢
+  exact h2.gauge hw h1
 
 end RetainedSmallField
 end CoreLean

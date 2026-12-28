@@ -185,13 +185,13 @@ theorem near_derivatives_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM →
     ∀ {Z X : Set (Tor (ellT S.L S.mT))} {j : ℕ} (hj : j ≤ S.k), IsLocDomain S j X →
     ∀ (c : ZoneChart S Q Z j hj) {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X, ∀ m : ℕ,
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X, ∀ m : ℕ,
       iteratedFDeriv ℂ m (nearTerm c T.E X z) 0 =
         (ftaylorSeries ℂ (movedTerm hG T.E X z) 0).taylorComp (ftaylorSeries ℂ (zoneHK c) 0) m := by
   obtain ⟨a₆, c₁₅, ha₆, hc₁₅, hFT⟩ := field_term_facts G hG hGc hconn R₀ P₀ hP₀
   refine ⟨a₆, ha₆, fun S Q hSL hSame hϱ hM Z X j hj hXl c α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T z hz m => ?_⟩
   refine near_i_core c T.E X z Q.βd_pos.le Q.βd_lt_one.le (mul_pos hc₁₅ (lt_min hα₀ hα₁)) (fun A hA => ?_) m
-  obtain ⟨-, h2, -, h4⟩ := hFT S Q hSL hSame hϱ hM hj hα₀.le hα₁.le hα₀a hα₁a T X hXl z hz A
+  obtain ⟨-, h2, -, h4⟩ := hFT S Q hSL hSame hϱ hM hj hα₀ hα₁ hα₀a hα₁a T X hXl z hz A
     (fieldBounds_of_xNormF S hA)
   exact ⟨h2, h4⟩
 

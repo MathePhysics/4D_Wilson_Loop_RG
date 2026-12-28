@@ -26,7 +26,7 @@ open Lattices SeqDom SequenceAverages SFBounds WalkBridge SequenceOperators Walk
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
 variable {N : ℕ} [NeZero N]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
@@ -57,7 +57,7 @@ lemma localInv_loc {G : GaugeGroup N} (hG : G.LieInput) {q : Cube S hM hR}
   have hWideD : WideDom T (scalarCubeDir (S := S) hM hR hme heM hD q) := by
     rw [scalarCubeDir_eq hM hR hme heM hD hq]
     exact cube_small_field_clipped_wide hM hR hme heM (inD_of_inDdir S hM hR hD hq) he (by norm_num)
-      (wideDom_univ S)
+      Fact.out
   have hag := cube_small_field_operators_agree (S := T) hG (scalarCubeDir (S := S) hM hR hme heM hD q) U U' hRMT hnT
     hWideD hNear
   have hL : ∀ W : Config N (SequenceAverages.N0 S), blockDirichletLocalInv hM hR hme heM hD hG W q =

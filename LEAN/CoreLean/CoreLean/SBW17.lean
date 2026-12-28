@@ -44,7 +44,7 @@ theorem frame_global (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput
       21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-        (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {q : Cube S hM hR}
+        {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] {q : Cube S hM hR}
         (hq : (toDomainsDirichlet S hM hR hD).InD q) (U : Config N (SequenceAverages.N0 S)) {α α₁ : ℝ},
         0 ≤ α → 0 ≤ α₁ → α + α₁ ≤ c → smallCfg G q.1 (enl q 9) U α α₁ →
         ∃ V : Config N (SequenceAverages.N0 S),
@@ -63,7 +63,7 @@ theorem frame_global (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput
   set Lr : ℝ := ((2 * h₀ + 1 : ℕ) : ℝ) with hLr
   have hLr1 : (1 : ℝ) ≤ Lr := by rw [hLr]; push_cast; have : (0 : ℝ) ≤ h₀ := Nat.cast_nonneg h₀; linarith
   refine ⟨min (1 / 64) (cW / (18 * Lr ^ 2)), lt_min (by norm_num) (by positivity), ?_⟩
-  intro S hSh hRM hnn hM hR e m' hme heM hD q hq U α α₁ hα hα₁ hc hU
+  intro S hSh hRM hnn hM hR e m' hme heM ΩD hD hWD q hq U α α₁ hα hα₁ hc hU
   have hLS : Lr = (S.L : ℝ) := by rw [hLr, L_eq S, hSh]
   have hc64 : α + α₁ ≤ 1 / 64 := hc.trans (min_le_left _ _)
   have hcW' : α + α₁ ≤ cW / (18 * (S.L : ℝ) ^ 2) := by rw [← hLS]; exact hc.trans (min_le_right _ _)
@@ -125,9 +125,9 @@ theorem frame_global (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput
     have e1 : 9 * (S.L : ℝ) ^ 2 * (cW / (18 * (S.L : ℝ) ^ 2)) = cW / 2 := by
       field_simp; ring
     nlinarith
-  obtain ⟨hWS, hWT⟩ := hWf S hSh hRM hnn hGG (wideDom_univ S) U₀ 0 le_rfl hreg hU₀G (by simp; exact hcW.le) A hAc
+  obtain ⟨hWS, hWT⟩ := hWf S hSh hRM hnn hGG Fact.out U₀ 0 le_rfl hreg hU₀G (by simp; exact hcW.le) A hAc
     (9 * S.L * (α + α₁)) (by positivity) hscale hα1L V (fun μ x _ _ => hV μ x)
-  refine ⟨V, ?_, ?_, ?_, hWS, hWT hM hR hme heM hD hq⟩
+  refine ⟨V, ?_, ?_, ?_, hWS, hWT hM hR hme heM (Or.inl rfl) (inDdir_univ hD hq)⟩
   · -- the agreement on `□̃⁵`
     intro μ x hx hxμ
     show w x * AverageHolo.moveC 1 B μ x * (w (x + unit _ μ))⁻¹ = U μ x

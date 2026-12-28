@@ -1,10 +1,15 @@
 module
 
+public import CoreLean.UnitFormDomains
+public import CoreLean.MW4c2c
+public import CoreLean.US15f4
+public import CoreLean.US15f5
+public import CoreLean.US15f6
 public import CoreLean.US15f7a
 
 @[expose] public section
 
-/-! # `lem:unit-second-entry` (core l. 10780) on the torus: the proof
+/-! # `lem:unit-second-entry` (core l. 10780) on a wide Dirichlet domain `Ω_D`: the proof
 
 `unit_second_entry_T' : UnitSecondEntryStatementT' G hG` (see `US15f6` for the choice of the numbers), in three
 declarations: the choice of the constants before `m_M`, those after `m_M` (`use_after_mM`), and the proof on one
@@ -201,12 +206,11 @@ theorem use_perS_final {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28
         (mw₁ + mw₂ + mw₃ + mw₅ + mw₆ + mw₇ + mw₈ + mw₉ + mw₁₀ + mw₁₁ + 3 + n0 + nΓ + nD + n38 + nM3 + nM5 + nBs +
           nBp + nCw + nu + nD' + n0' + n3) 0 (walkSeq S n mw' hmw hC) e m' →
       27 * ((20 + 2 * RW) * (walkSeq S n mw' hmw hC).L) ≤ (walkSeq S n mw' hmw hC).R →
-    ∀ (hD : GridDirichlet (walkSeq S n mw' hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw' hmw hC).L (walkSeq S n mw' hmw hC).mT)))),
+    ∀ {ΩD : Set (Tor (ellT (walkSeq S n mw' hmw hC).L (walkSeq S n mw' hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw' hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
     ∀ Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)), Sb ⊆ bStarO S n →
     USEAt mw' hmw hC hG hD hme heM RW RX hRW (by show 50 * R₀.L ≤ 200 * R₀.L; omega)
     ccube cE cGam cGam' γ β aw rM γr CinvU θU (XO + XO' + 2 * Bw + max CG 0 + Ĉ) δI Sb γb := by
-  intro RX RW δI rM S n hSL hnk hR12 mw' hmw hC hmM hM hR e m' hme heM hWSet hsep hD Sb hSb
+  intro RX RW δI rM S n hSL hnk hR12 mw' hmw hC hmM hM hR e m' hme heM hWSet hsep ΩD hD hWD Sb hSb
   -- the walk sequence
   obtain ⟨hTL, hT10, he, hm, he₀, hmwT, hRe, hnn, hRM, -⟩ := hWSet
   obtain ⟨j1, j2, j3, j4, j5, j6, j7, j8, j9, j10, j11⟩ := idx11 hm
@@ -292,7 +296,7 @@ theorem use_perS_final {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28
     ⟨bW, hWl, hWf, hWx⟩, -⟩ :=
     hLWS γ hγ hθγ _ hTL hmM hM hR hme heM hT10 he j2 k2 i2 hRe hnn hRM hsep hD
   obtain ⟨-, hii, -⟩ := hLUS _ hmM hM hR hme heM
-    ⟨hTL, hT10, he, j3, k3, i3, hRe, hnn, hRM, hMst3⟩ h16 RW hD (Or.inl rfl)
+    ⟨hTL, hT10, he, j3, k3, i3, hRe, hnn, hRM, hMst3⟩ h16 RW hD (isWide_oldSeq (S := S) n Fact.out)
   obtain ⟨⟨bD, hDf, hDx⟩, -, -, ⟨bQ, hQf, hxQ⟩, -, ⟨bQs, hQsf, hxQs⟩⟩ := hii (walkZ hD RW) (fun _ => rfl)
   have hRX : 32 * (walkSeq S n mw' hmw hC).L ≤ RX := by show 32 * _ ≤ 50 * R₀.L; omega
   have hRXW : RX ≤ RW := by show 50 * R₀.L ≤ 200 * R₀.L; omega
@@ -385,6 +389,15 @@ theorem use_perS_final {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28
   have hYv' : γ * useY R₀ (200 * R₀.L) θΓ Cinv Clf δu Θ XO Ĉ θU CinvU ≤ 1 / 2 := hYvdef ▸ hγYv
   obtain ⟨hYT, hCIT⟩ := use_num_W hTL N (200 * R₀.L) hΘdef hXOdef hXO'def hĈdef hYv'
   dsimp only [RX, RW, δI] at hRXW ⊢
+  -- the expansions of `Q`, `Q^*`, and `D_0` cut to `Ω_D`
+  have hxQ' := fun Φ : Quad (walkSeq S n mw' hmw hC) N => exp_sigF1 (E := LBond (walkSeq S n mw' hmw hC) → Mat) hD
+    (fun Φ => Qseq (walkSeq S n mw' hmw hC) (fun _ => True) (fun W => LogM (W : Mat)) Φ.U) Φ
+  have hxQs' := fun Φ : Quad (walkSeq S n mw' hmw hC) N => exp_sigDat
+    (E := Form1 N (SequenceAverages.N0 (walkSeq S n mw' hmw hC))) hD
+    (fun Φ => QseqStar (walkSeq S n mw' hmw hC) (fun _ => True) (fun W => LogM (W : Mat)) Φ.U) Φ
+  have hxD0' := fun Φ : Quad (walkSeq S n mw' hmw hC) N => exp_sigD0
+    (E := Form1 N (SequenceAverages.N0 (walkSeq S n mw' hmw hC))) hD
+    (fun Φ => D0L (aC (walkSeq S n mw' hmw hC)) Φ.U) Φ
   have hfin := use_seq (CI := XO + XO' + 2 * Bw + max CG 0 + Ĉ) (β := β) (γ := γ) (Cπ := Cπ) (Kπ := Kπ) (cv := cv) (δL := δL) (bP := bP) (bPd := bPd) (bW := bW)
     (ωT3 := supWalkRev hD (200 * R₀.L)) (KQ := uaKQ hD) (KQs := uaKQs hD) (ωG := gwsW hD 2 two_le_two_nat)
     (KG := gwsK hme heM hD G hG 2 two_le_two_nat) (ωPd := uaωPd hD (200 * R₀.L) hRW) (KPd := uaKPd hG hD hme heM (200 * R₀.L) hRW)
@@ -396,8 +409,8 @@ theorem use_perS_final {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28
     (hC2 _ hTSh hnn) (hQG _ hTSh hnn) hFr hcE1 hcE2 hcE3 hc1 hc2 hc3 ha1 ha2 hδL' hδQ hδG hr1 hr2 hlog
     (hδDdef ▸ hLD) hLΓ hL0S hBr4 hBr8 hBlog hpar hsmall
     (fun Φ hWC x c => hQ5 _ hTL hR21 hnn aw₀ ha5 Φ.U hWC x c)
-    hQf (fun q Φ Φ' h => by simp only [uaKQ, h]) (fun Φ hΦ => expOn_univ (field1_rest_univ β) (hxQ Φ hΦ))
-    hQsf (fun q Φ Φ' h => by simp only [uaKQs, h]) (fun Φ hΦ => expOn_univ (fun f => data_rest_univ f) (hxQs Φ hΦ))
+    hQf (fun q Φ Φ' h => by simp only [uaKQ, h]) (fun Φ _ => hxQ' Φ)
+    hQsf (fun q Φ Φ' h => by simp only [uaKQs, h]) (fun Φ _ => hxQs' Φ)
     hGf (fun Φ h1 h2 => hGx Φ ⟨h1, h2⟩)
     hPf hPdf hWl hWf (fun Φ h1 h2 h3 h4 => hPx Φ ⟨h1, h2, h3, h4⟩) (fun Φ h1 h2 h3 h4 => hPdx Φ ⟨h1, h2, h3, h4⟩)
     (fun Φ h1 h2 h3 h4 => hWx Φ ⟨h1, h2, h3, h4⟩)
@@ -413,7 +426,7 @@ theorem use_perS_final {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28
       obtain ⟨g1, g2, -, g4⟩ := hgoodS _ hTL hTSh hM hR hme heM i11 hT10 he j11 hRe hRM hnn hD Φ.U hW
       exact ⟨g1, g2, g4⟩)
     hKθ (hcc.trans hc2) (haw.trans ha2) (by linarith only [hu3]) hRf hRx
-    hClf (by linarith only [hu4]) hDf hDx
+    hClf (by linarith only [hu4]) hDf (fun Φ _ => hxD0' Φ)
     hCvx (hcc.trans hcV₀) (haw.trans haV) (by linarith only [hu5]) hLf hLx
     hBt (hcc.trans hcs₀) (haw.trans has) (by linarith only [hu6])
     (uaW3 hD hme heM)
@@ -517,8 +530,7 @@ theorem use_after_mM {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28 :
         (mw₁ + mw₂ + mw₃ + mw₅ + mw₆ + mw₇ + mw₈ + mw₉ + mw₁₀ + mw₁₁ + 3 + n0 + nΓ + nD + n38 + nM3 + nM5 + nBs +
           nBp + nCw + nu + nD' + n0' + n3) 0 (walkSeq S n mw' hmw hC) e m' →
       27 * ((20 + 2 * RW) * (walkSeq S n mw' hmw hC).L) ≤ (walkSeq S n mw' hmw hC).R →
-    ∀ (hD : GridDirichlet (walkSeq S n mw' hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw' hmw hC).L (walkSeq S n mw' hmw hC).mT)))),
+    ∀ {ΩD : Set (Tor (ellT (walkSeq S n mw' hmw hC).L (walkSeq S n mw' hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw' hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
     ∀ Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)), Sb ⊆ bStarO S n →
     USEAt mw' hmw hC hG hD hme heM RW RX hRW (by show 50 * R₀.L ≤ 200 * R₀.L; omega)
     ccube cE cGam cGam' γ β aw rM γr CinvU θU CI δI Sb γb := by
@@ -607,7 +619,7 @@ theorem use_after_mM {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28 :
     (hYv := hYv) (hDen := hDen) (γ := γ) (hγ := hγ) (hγU := hγU)
 
 open Classical in
-/-- **`lem:unit-second-entry`** (core l. 10780) on the torus. -/
+/-- **`lem:unit-second-entry`** (core l. 10780) on a wide Dirichlet domain `Ω_D`. -/
 theorem unit_second_entry_T' {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) : UnitSecondEntryStatementT' G hG := by
   intro R₀ h28 β hβ0 hβ1 CinvU θU γr hCinvU hθU hγr

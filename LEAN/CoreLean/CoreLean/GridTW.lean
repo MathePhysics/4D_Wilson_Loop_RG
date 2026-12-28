@@ -1,9 +1,10 @@
 module
 
 public import CoreLean.TransposedWalksStatementT
+public import CoreLean.VW4g4a
+public import CoreLean.WilsonLoop.Proof.LatticeInvariance
 public import CoreLean.GridScalarFam
 public import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
-public import CoreLean.WilsonLoop.Proof.LatticeInvariance
 
 @[expose] public section
 

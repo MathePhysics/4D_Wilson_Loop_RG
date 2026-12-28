@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.WalkSupportSet
+public import CoreLean.LPV1a
+public import CoreLean.P3B15
 public import CoreLean.LPV1b
 
 @[expose] public section
@@ -31,26 +34,29 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 open Classical in
 /-- **The hypotheses of `lem:argument-admissible`(ii) from (i)** (see the module documentation). -/
 theorem vi_hypotheses {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
-    {n : ℕ} (hnk : n ≤ S.k) (Y : Set (Tor (ellT S.L S.mT)))
+    {n : ℕ} (hnk : n ≤ S.k) (Y Ys : Set (Tor (ellT S.L S.mT)))
+    (W : Set (Site (SequenceAverages.N0 S))) (hYW : Y ∩ latSupport S W ⊆ Ys)
     (U₀ UY : Config N (SequenceAverages.N0 S)) (H : Form1 N (SequenceAverages.N0 S)) {C s α₁ : ℝ} (hCs : 0 ≤ C * s)
-    (hfield : ∀ x ∈ fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y), ∀ μ ν,
+    (hfield : ∀ x ∈ fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y ∩ Ys), ∀ μ ν,
       vectorBlockSpacing S x * ‖H μ x‖ + vectorBlockSpacing S x ^ 2 *
         ‖(((SequenceAverages.a0 S : ℝ) : ℂ))⁻¹ • (Ad (U₀ ν x) (H μ (x + unit _ ν)) - H μ x)‖ ≤ C * α₁)
-    (hplaq : ∀ μ ν x, μ ≠ ν → PlaqIn (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y)) μ ν x →
+    (hplaq : ∀ μ ν x, μ ≠ ν → PlaqIn (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y ∩ Ys)) μ ν x →
       hs ((plaq U₀ μ ν x : Mat) - 1) ≤ C * s * (SequenceAverages.a0 S / plaqUnit S μ ν x) ^ 2)
-    (hcur0 : ∀ μ x, x ∈ bondsOf (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y)) μ →
+    (hcur0 : ∀ μ x, x ∈ bondsOf (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y ∩ Ys)) μ →
+      SupportCont.Six (PlaqIn (fineSet S Ys)) μ x →
       bondUnit S μ x ^ 3 * ‖current (PairConcrete.aC S) hG U₀ μ x‖ ≤ C * s)
-    (hcurY : ∀ μ x, x ∈ bondsOf (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y)) μ →
+    (hcurY : ∀ μ x, x ∈ bondsOf (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y ∩ Ys)) μ →
+      SupportCont.Six (PlaqIn (fineSet S Ys)) μ x →
       bondUnit S μ x ^ 3 * ‖current (PairConcrete.aC S) hG UY μ x‖ ≤ C * s) (βd : ℝ) :
     let Ysh := tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y
-    let Yt := tilde S (gridSide S (S.L ^ S.mM) n) Ysh
+    let Yt := tilde S (gridSide S (S.L ^ S.mM) n) Ysh ∩ latSupport S W
     let p : Form1 N (SequenceAverages.N0 S) := fun μ x =>
-      if IsInteriorBond S (fineSet S Ysh) μ x then current (PairConcrete.aC S) hG UY μ x else 0
+      if IsInteriorBond S (fineSet S (Ysh ∩ latSupport S W)) μ x then current (PairConcrete.aC S) hG UY μ x else 0
     (∀ μ ν x, μ ≠ ν → PlaqIn (fineSet S Yt) μ ν x →
       hs ((plaq U₀ μ ν x : Mat) - 1) ≤ (S.L : ℝ) ^ 3 * (C * s) * (SequenceAverages.a0 S / vectorBlockSpacing S x) ^ 2) ∧
     (∀ μ x, IsInteriorBond S (fineSet S Yt) μ x →
       vectorBlockSpacing S x ^ 3 * ‖current (PairConcrete.aC S) hG U₀ μ x‖ ≤ (S.L : ℝ) ^ 3 * (C * s)) ∧
-    (∀ x ∈ fineSet S Ysh, vectorBlockSpacing S x * ‖fun μ => H μ x‖ +
+    (∀ x ∈ fineSet S (Ysh ∩ latSupport S W), vectorBlockSpacing S x * ‖fun μ => H μ x‖ +
       vectorBlockSpacing S x ^ 2 * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (PairConcrete.aC S) U₀ H q x‖ ≤
         2 * (C * α₁)) ∧
     LocalSizeAt Yt U₀ βd ((S.L : ℝ) ^ 3 * (C * s)) 0 0 p := by
@@ -60,9 +66,16 @@ theorem vi_hypotheses {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} (hRM : 2
     simp only [gridSide]; exact mul_pos hLM (Lattices.sp_pos S.Lpos (k := S.k) n)
   have hp := ellT_eq_grid S hnk
   have hM0 : 0 < 2 * S.L ^ (S.mT + S.k - (S.mM + n)) := Nat.mul_pos (by norm_num) (pow_pos S.Lpos _)
-  have hYt1 : fineSet S Yt ⊆ fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y) := fun x hx =>
-    tilde_tildeNeg_two S hs hM0 hp Y hx
-  have hsh : fineSet S Ysh ⊆ fineSet S Yt := fun x hx => Or.inl hx
+  have hYt1 : fineSet S Yt ⊆ fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y ∩ Ys) := fun x hx =>
+    have h1 := tilde_tildeNeg_two S hs hM0 hp Y hx.1
+    ⟨h1, hYW ⟨tildeNeg_subset S hs hM0 hp Y h1, hx.2⟩⟩
+  have hSix : ∀ μ x, IsInteriorBond S (fineSet S Yt) μ x → SupportCont.Six (PlaqIn (fineSet S Ys)) μ x :=
+    fun μ x hI ν hν => by
+      have h1 := hI.2 ν hν
+      have hf : ∀ y ∈ fineSet S Yt, y ∈ fineSet S Ys := fun y hy => (hYt1 hy).2
+      exact ⟨⟨hf _ h1.1.1, hf _ h1.1.2.2.1, hf _ h1.1.2.1, by rw [add_right_comm]; exact hf _ h1.1.2.2.2⟩,
+        ⟨hf _ h1.2.1, hf _ h1.2.2.2.1, hf _ h1.2.2.1, by rw [add_right_comm]; exact hf _ h1.2.2.2.2⟩⟩
+  have hsh : fineSet S (Ysh ∩ latSupport S W) ⊆ fineSet S Yt := fun x hx => ⟨Or.inl hx.1, hx.2⟩
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have hL3 : (S.L : ℝ) ^ 2 ≤ (S.L : ℝ) ^ 3 := pow_le_pow_right₀ hL1 (by norm_num)
   have ha0 := SequenceAverages.a0_pos S
@@ -80,10 +93,10 @@ theorem vi_hypotheses {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} (hRM : 2
         mul_le_mul_of_nonneg_right h3 (norm_nonneg _)
       _ = (S.L : ℝ) ^ 3 * (bondUnit S μ x ^ 3 * ‖current (PairConcrete.aC S) hG V μ x‖) := by ring
       _ ≤ (S.L : ℝ) ^ 3 * (C * s) := mul_le_mul_of_nonneg_left h (by positivity)
-  refine ⟨fun μ ν x hμν hP => ?_, fun μ x hI => hbond U₀ μ x hI (hcur0 μ x ⟨hYt1 hI.1.1, hYt1 hI.1.2⟩),
+  refine ⟨fun μ ν x hμν hP => ?_, fun μ x hI => hbond U₀ μ x hI (hcur0 μ x ⟨hYt1 hI.1.1, hYt1 hI.1.2⟩ (hSix μ x hI)),
     fun x hx => ?_, localSize_of_p U₀ βd (by positivity) p fun x _ μ hI => ?_⟩
   · -- the plaquettes
-    have hP1 : PlaqIn (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y)) μ ν x :=
+    have hP1 : PlaqIn (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y ∩ Ys)) μ ν x :=
       ⟨hYt1 hP.1, hYt1 hP.2.1, hYt1 hP.2.2.1, hYt1 hP.2.2.2⟩
     have hu := plaqUnit_ge S hRM x hμν
     have hv := vectorBlockSpacing_pos S x
@@ -139,10 +152,10 @@ theorem vi_hypotheses {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} (hRM : 2
       linarith
     linarith
   · -- the second entry `p`
-    by_cases hI' : IsInteriorBond S (fineSet S Ysh) μ x
+    by_cases hI' : IsInteriorBond S (fineSet S (Ysh ∩ latSupport S W)) μ x
     · have e : p μ x = current (PairConcrete.aC S) hG UY μ x := by simp only [p, if_pos hI']
       rw [e]
-      exact hbond UY μ x hI (hcurY μ x ⟨hYt1 hI.1.1, hYt1 hI.1.2⟩)
+      exact hbond UY μ x hI (hcurY μ x ⟨hYt1 hI.1.1, hYt1 hI.1.2⟩ (hSix μ x hI))
     · have e : p μ x = 0 := by simp only [p, if_neg hI']
       rw [e, norm_zero, mul_zero]; positivity
 

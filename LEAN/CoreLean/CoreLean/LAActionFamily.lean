@@ -1,9 +1,7 @@
 module
 
-public import CoreLean.PairDirichletQuadraticAnalytic
-public import CoreLean.LACubeTerms
-public import CoreLean.HoloOsgood5
-public import CoreLean.LAKActionSum
+public import CoreLean.DA4
+public import CoreLean.LAConstituents
 
 @[expose] public section
 

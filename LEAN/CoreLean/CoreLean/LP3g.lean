@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.P3B30b
 public import CoreLean.LP3f
 
 @[expose] public section
@@ -39,20 +40,22 @@ theorem layerPair_iii (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
     (hn : n < S.k) → S.Ω (n + 2) = ∅ →
     (h27 : 27 ≤ S.R) → (hmc : Q.mc ≤ S.mM) → 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM →
   ∀ Y : Set (Tor (ellT S.L S.mT)), IsCubeUnion S (gridSide S (S.L ^ S.mM) n) Y →
+  ∀ Ys : Set (Tor (ellT S.L S.mT)), LayerSupport S Y Ys →
   let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
   let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-  let Yf := SeqDom.ef TY ⁻¹' Y
-  let Ym2 := SeqDom.ef TY ⁻¹' tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y
+  let Yf := SeqDom.ef TY ⁻¹' Ys
+  let Ym2 := SeqDom.ef TY ⁻¹' (tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y ∩ Ys)
   ∀ α₀ α₁ : ℝ, 0 < α₀ → 0 < α₁ → (S.L : ℝ) ^ S.mM * (α₀ + α₁) ≤ cdl →
   ∀ (U V : SupportedConfig TY Yf N) (A' : supportBondSet TY Yf → Mat),
     (∀ b, U b ∈ G.carrier) → (∀ b, A' b ∈ G.lieC) → V = supportMove U A' →
-    (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) μ ν x →
+    (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) μ ν x →
       hs ((plaq (supportedConfigValue TY Yf U) μ ν x : Mat) - 1) ≤ α₀ * (a0 S / sp S.L S.k i) ^ 2) →
-    (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) →
+    (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) →
       sp S.L S.k i * ‖A' b‖ ≤ α₁) →
-    (∀ U' : Config N (SequenceAverages.N0 S), RetainedGauge.RegularField S hG U' Q.P.aV0 →
+    (∀ (U' : Config N (SequenceAverages.N0 S)) (W : Set (Site (SequenceAverages.N0 S))), SupportNear S W →
+      Yf ⊆ W → RegularOn S hG W U' Q.P.aV0 →
       CriticalField S hG U' → IsAxialGauge S U' → U = restrictSupport TY Yf U' → (∀ b, A' b = 0) →
-      ∀ d : SupportChart hG SY Q.P Q.m₁_le Y U V,
+      ∀ d : SupportChart hG SY Q.P Q.m₁_le Ys U V,
         (∀ μ x, x ∈ bondsOf Ym2 μ → d.critical μ x = U' μ x) ∧ ∀ x ∈ Ym2, d.transport x = 1) := by
   classical
   have hh : 1 ≤ hS R₀ := by
@@ -67,16 +70,16 @@ theorem layerPair_iii (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
   set D : ℝ := L ^ 2 * P₀.B₃ * (4 + 2 * K) with hDdef
   have hD : 0 < D := by positivity
   refine ⟨min cdl₁ (cax / D), lt_min hcdl₁ (div_pos hcax hD), ?_⟩
-  intro cdl hcdl S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY SY TY Yf Ym2 α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'
-    hV hPl hA'b U' hReg hCrit hAx hUeq hA0 d
-  obtain ⟨-, -, ε₁, hε₁0, hε₁, hOrb⟩ := hCE S n Q hSL hSame hϱ hn h27 hmc hM Y hY α₀ α₁ hα₀ hα₁
+  intro cdl hcdl S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY Ys hYs SY TY Yf Ym2 α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'
+    hV hPl hA'b U' W hWn hYW hReg hCrit hAx hUeq hA0 d
+  obtain ⟨-, -, ε₁, hε₁0, hε₁, hOrb⟩ := hCE S n Q hSL hSame hϱ hn h27 hmc hM Y hY Ys hYs α₀ α₁ hα₀ hα₁
     (hsmall.trans (hcdl.trans (min_le_left _ _))) U A' hUG hPl hA'b
   -- the numbers of the setting
   have e_R₂ : Q.P.R₂ = P₀.R₂ := hSame.2.2.1
   have e_aV0 : Q.P.aV0 = P₀.aV0 := hSame.2.2.2.1
   have e_B₃ : Q.P.B₃ = P₀.B₃ := hSame.2.2.2.2.2.1
   have hR₂2 : 2 ≤ Q.P.R₂ := by rw [e_R₂]; have := R₀.three_le_L; nlinarith
-  obtain ⟨hcol, hRM, -, hmM2⟩ := layerPair_TY_facts S n Q hn h27 hmc hM Y hY hR₂2 hϱ
+  obtain ⟨hcol, hRM, -, hmM2⟩ := layerPair_TY_facts S n Q hn h27 hmc hM Y hY Ys hYs hR₂2 hϱ
   -- `A' = 0`, so `𝐔 = U`
   have hA'0 : A' = fun _ => 0 := funext hA0
   have hVU : V = U := by rw [hV, hA'0, supportMove_zero]
@@ -87,14 +90,14 @@ theorem layerPair_iii (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
   have hRMS : 2 * S.L ≤ S.R * S.L ^ S.mM :=
     calc 2 * S.L ≤ 27 * S.L := Nat.mul_le_mul_right _ (by norm_num)
       _ ≤ S.R * S.L ^ S.mM := Nat.mul_le_mul h27 (Nat.le_self_pow hmM0 S.L)
-  have haV0' : 0 ≤ Q.P.aV0 := by rw [e_aV0]; exact haV0.le
   -- `prop:comparison`(i): `U'|_Y` is minimal for its data
   have hdata : ∀ c ∈ retainedLayerBonds TY (TY.ef '' Yf),
-      supportData hG SY Q.P Q.m₁_le Y (restrictSupport TY Yf U') c = layerData TY U' c :=
+      supportData hG SY Q.P Q.m₁_le Ys (restrictSupport TY Yf U') c = layerData TY U' c :=
     fun c hc => supportSetting_restricted_data TY Yf hcol hRM U' c hc
   have hOrb' := orbit_congr hdata hOrb
   obtain ⟨hMinR, hRegR⟩ := restrict_minimal_of_critical G hG hGc hconn (S := S) hRMS TY rfl rfl rfl
-    (fun j x hx => localisedDomain_subset S Q.P.m₁ Q.mc (n + 1) Y j hx) Yf hcol hRM U' haV0' hReg hCrit hOrb'
+    (fun j x hx => localisedDomain_subset S Q.P.m₁ Q.mc (n + 1) Y j hx) Yf hcol hRM W
+    (hWn.collar (by have := S.three_le_L; exact this.trans (Nat.le_self_pow hmM0 S.L))) hYW U' hReg.1 hReg.2 hCrit hOrb'
   have hMinR' : SupportedMinimalField TY hG Yf Q.P.aV0 (layerData TY U') (restrictSupport TY Yf U') := hMinR
   have hRegR' : SupportedRegularField TY hG Yf (restrictSupport TY Yf U') (Q.P.B₃ * ε₁) := hRegR
   have hMin0 : SupportedMinimalField TY hG Yf Q.P.aV0 (layerData TY U') d.U₀ :=
@@ -142,23 +145,18 @@ theorem layerPair_iii (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
       (by rw [e_B₃]; exact mul_nonneg hB₃0 hε₁0) hε hRegR'
   -- `u = id` on `Y^{∼−2}`
   have hAxu : IsAxialGauge TY (F.gauge u) := hU0 ▸ d.axial
-  have hu1 := gauge_one_of_tildeNeg_two S n Q hn hS2 h27 hmc hM Y U' hAx hF u hu hfix hAxu
-  have hs : 0 < gridSide S (S.L ^ S.mM) n := gridSide_pos S S.mM n
-  have hMpos : 0 < 2 * S.L ^ (S.mT + S.k - (S.mM + n)) := by have := S.Lpos; positivity
-  have hp := ellT_eq_gridSide S (m := S.mM) (j := n) (by have := S.mM_le; omega)
-  have h21 : tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y ⊆ Y := fun z hz =>
-    tildeNeg_subset S hs hMpos hp Y (tilde_tildeNeg_two S hs hMpos hp Y (Or.inl hz))
+  have hu1 := gauge_one_of_tildeNeg_two S n Q hn hS2 h27 hmc hM Y hYs U' hAx hF u hu hfix hAxu
   refine ⟨fun μ x hx => ?_, fun x hx => ?_⟩
   · have e1 : d.critical μ x = (F.gauge u) μ x := by rw [chart_critical_self d, hU0]
-    have h1 : u x = 1 := hu1 x hx.1
-    have h2 : u (x + unit _ μ) = 1 := hu1 _ hx.2
-    have h3 : F μ x = U' μ x := support_config_value_on TY Yf U' μ x ⟨h21 hx.1, h21 hx.2⟩
+    have h1 : u x = 1 := hu1 x hx.1.1 hx.1.2
+    have h2 : u (x + unit _ μ) = 1 := hu1 _ hx.2.1 hx.2.2
+    have h3 : F μ x = U' μ x := support_config_value_on TY Yf U' μ x ⟨hx.1.2, hx.2.2⟩
     rw [e1]
     simp only [Config.gauge]
     rw [h1, h2, one_mul, inv_one, mul_one]
     exact h3
   · rw [chart_transport_self d x]
-    exact blockChainTransport_restrict_one S n Q hn hS2 h27 hmc hM Y U' hAx x hx
+    exact blockChainTransport_restrict_one S n Q hn hS2 h27 hmc hM Y hYs U' hAx x hx.1 hx.2
 
 end RetainedSmallField
 end CoreLean

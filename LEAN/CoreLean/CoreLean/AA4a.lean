@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.AA3d
 public import CoreLean.SA2f
 
 @[expose] public section

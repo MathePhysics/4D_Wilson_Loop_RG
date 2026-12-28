@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.US8h
+public import CoreLean.UnitFormGammaFamily
+public import CoreLean.WalkEnds0
 
 @[expose] public section
 
@@ -38,8 +39,8 @@ local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 theorem gammaJ_family (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
     (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD)
+    [Fact (S.IsWide ΩD)] {RW : ℕ}
     (h28 : 28 ≤ (walkSeq S n mw hmw hC).L)
     (hsep : 27 * ((20 + 2 * RW) * (walkSeq S n mw hmw hC).L) ≤ (walkSeq S n mw hmw hC).R)
     (hRMT : 2 * ((walkSeq S n mw hmw hC).L : ℝ) ≤
@@ -51,6 +52,8 @@ theorem gammaJ_family (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw
       (((walkSeq S n mw hmw hC).R * (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM : ℕ) : ℝ))
     (hr2 : ((walkSeq S n mw hmw hC).toContSeq).r1 (1 / 4) (δ / 2) ≤
       (((walkSeq S n mw hmw hC).R * (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM : ℕ) : ℝ))
+    -- the bonds of `𝖻(𝒪)` start in `Ω_D`
+    (hbO : StepInDomain S n ΩD)
     (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) {ωT ωK ωU : DCube hD → RWalk hD RW}
     (hT : IsWalkFamily G (dataKind (walkSeq S n mw hmw hC)) (dataKind (walkSeq S n mw hmw hC)) 𝔔 BT 0 δ ωT
       (fun _ => BT) (fun q Φ => (hMul (hsq hD q.1)).comp (chatT S n (RetainedUnit.Vq (hS S) S.mT S.k Φ.U n))))
@@ -114,10 +117,17 @@ theorem gammaJ_family (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw
     hpi zero_le_one 0 ?_ ?_ ?_ ?_ ?_
   · refine ⟨_, hcub, hdiag, ?_⟩
     intro Φ hΦ Xop Jop hXe hJe
+    -- a bond of the layers with the base point outside `Ω_D` carries no bond of `𝖻(𝒪)`
+    have hoff : ∀ c : LBond (walkSeq S n mw hmw hC), (walkSeq S n mw hmw hC).ef (WalkFamilies.cm c) ∉ ΩD → ¬ FromBO S n c := by
+      rintro c hc' ⟨b, hb, hbc⟩
+      refine hc' ?_
+      have e : (walkSeq S n mw hmw hC).ef (WalkFamilies.cm c) = c.1.2.1 := LayerBump.ef_initialFine _ c
+      rw [e, ← congrArg (fun p => p.2.1) hbc]
+      exact (hbO b hb).1
     have hTe := hsq_expansion hD (fun Φ' : Quad (walkSeq S n mw hmw hC) N =>
-      chatT S n (RetainedUnit.Vq (hS S) S.mT S.k Φ'.U n)) Φ
+      chatT S n (RetainedUnit.Vq (hS S) S.mT S.k Φ'.U n)) Φ fun f c hc' => chatT_of_not hn _ f (hoff c hc')
     have hUe := hsq_expansion hD (fun Φ' : Quad (walkSeq S n mw hmw hC) N =>
-      chat S n (RetainedUnit.Vq (hS S) S.mT S.k Φ'.U n)) Φ
+      chat S n (RetainedUnit.Vq (hS S) S.mT S.k Φ'.U n)) Φ fun f c hc' => liftFL_of_not (hoff c hc') _
     have hIe := walkExpansion_diag hXe ((((sp S.L S.k n) ^ 2 : ℝ) : ℂ) • restrS S n (bO S n))
       ((projD hG (walkSeq S n mw hmw hC)).comp (restrS S n (bO S n)))
     have h3 := hexp Φ _ _ _ hΦ hTe (IsWalkExpansion.sum hIe hJe) hUe

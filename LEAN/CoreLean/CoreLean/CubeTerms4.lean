@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.CubeTerms3
+public import CoreLean.IntHolo
+public import CoreLean.CubeTerms2
 
 @[expose] public section
 

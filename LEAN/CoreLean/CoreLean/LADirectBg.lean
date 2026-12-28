@@ -55,9 +55,10 @@ theorem direct_term_identity_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.P.Good → 2 * S.L ≤ S.R * S.L ^ S.mM →
       m₁ ≤ S.mM → S.L * (R₁ * S.L ^ m₁) ≤ S.L ^ S.mM → 27 ≤ S.R → S.L ^ 2 ≤ S.L ^ S.mM →
     ∀ {n : ℕ} (hn : n + 1 ≤ S.k), S.Ω (n + 2) = ∅ →
+    ∀ {W : Set (Site (SequenceAverages.N0 S))}, SupportNear S W →
     ∀ (OD : OldTermData S n) (U₀ U₁ : Config N (SequenceAverages.N0 S)),
-      RegularField S hG U₀ Q.P.aV0 → CriticalField S hG U₀ →
-    ∀ αb : ℝ, 0 < αb → RegularField S hG U₀ αb →
+      RegularOn S hG W U₀ Q.P.aV0 → CriticalField S hG U₀ →
+    ∀ αb : ℝ, 0 < αb → RegularOn S hG W U₀ αb →
       20 * (S.L : ℝ) ^ 4 * (S.L : ℝ) ^ S.mM * αb ≤ c₅ →
       max 1 ((S.L : ℝ) ^ 3 * B₂) * αb ≤ cbt → (S.L : ℝ) ^ 2 * (max 1 ((S.L : ℝ) ^ 3 * B₂) * αb) ≤ cbt →
       (S.L : ℝ) ^ 2 * (Q.P.B₃ * (2 * (max 1 ((S.L : ℝ) ^ 3 * B₂) * αb))) ≤ cbt →
@@ -67,9 +68,9 @@ theorem direct_term_identity_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
       (∀ x, u x ∈ G.carrier) → (∀ μ x, H μ x ∈ G.lie) → U₁ = (expMul (aC S) H U₀).gauge u →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ →
       max 1 ((S.L : ℝ) ^ 3 * B₂) * αb ≤ α₀ / 2 →
-    ∀ (T : ∀ j : ℕ, RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (E : ℕ → TermFamily (N := N) S), (∀ j, E j = (T j).E) →
+    ∀ (T : ∀ j : ℕ, OldFamily (S := S) Q j α₀ α₁ E₀ κ) (E : ℕ → TermFamily (N := N) S), (∀ j, E j = (T j).E) →
     ∀ (β : ℕ → ℝ) (j : ℕ) (X : Set (Tor (ellT S.L S.mT))) (z : Tor (ellT S.L S.mT)),
-      (OldTerm.triple j X z).Mem OD →
+      (OldTerm.triple j X z).Mem OD → (currentPair S hG X U₀, restrictSupport S (fineSet S X) U₀) ∈ (T j).dom.arg X →
     ∀ η' : ℝ, 0 < η' → η' ≤ c₁₅ * min α₀ α₁ / 3 → FieldBounds S X j U₀ Q.βd η' H →
       4 * (S.L ^ j + 2) < SequenceAverages.N0 S →
       OldTerm.value hG OD E β (.triple j X z) U₁ - OldTerm.value hG OD E β (.triple j X z) U₀ =
@@ -79,14 +80,14 @@ theorem direct_term_identity_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
   obtain ⟨a₆, c₁₅, ha₆, hc₁₅, hKD⟩ := KDirect_division G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨cζ, hcζ, hTG⟩ := term_geometry_v
   refine ⟨c₅, B₂, cbt, a₆, c₁₅, cζ, hc₅, hB₂, hcbt, ha₆, hc₁₅, hcζ, ?_⟩
-  intro S Q hSL hSame hϱ hM hPg hRMS hm₁ hRM hR hML n hn hΩ OD U₀ U₁ hreg₀ hcrit₀ αb hαb hregα h20 hαc hαLc hαBc
-    hadm haV1 H u hu hHr hU₁ α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a hαbα T E hET β j X z hτ η' hη' hηc hF hN
+  intro S Q hSL hSame hϱ hM hPg hRMS hm₁ hRM hR hML n hn hΩ W hWn OD U₀ U₁ hreg₀ hcrit₀ αb hαb hregα h20 hαc hαLc hαBc
+    hadm haV1 H u hu hHr hU₁ α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a hαbα T E hET β j X z hτ harg η' hη' hηc hF hN
   have hτ' := hτ
   obtain ⟨hj1, hjn, hzZ, hXl, hzX, hXΛ⟩ := hτ
   have hjk : j ≤ S.k := by omega
   have hnk : n ≤ S.k := by omega
   have hXΩ : X ⊆ S.Ω j := fun w hw => (OD.Λ_sub j hj1 hjn).2 (hXΛ hw)
-  have hrep := hBT S Q hSL hPg hM hϱ hRMS hm₁ hRM U₀ hreg₀ hcrit₀ αb hαb hregα h20 hαc hαLc hαBc hadm haV1 j hjk X
+  have hrep := hBT S Q hSL hPg hM hϱ hRMS hm₁ hRM hWn U₀ hreg₀ hcrit₀ αb hαb hregα h20 hαc hαLc hαBc hadm haV1 j hj1 hjk X
     hXΩ (α₀ / 2) (α₁ / 2) hαbα (by positivity)
   have hFr : FieldBounds S X j (supportedConfigValue S (fineSet S X) (restrictSupport S (fineSet S X) U₀)) Q.βd η' H :=
     hF.congr_config hN fun μ x hx => (configValue_on S (restrictSupport S (fineSet S X) U₀) hx).symm
@@ -97,7 +98,7 @@ theorem direct_term_identity_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
       exact ZetaBounds.of_vanish hcζ.le fun x hx => hi x (hXΛ hx)
   have hζ1 : ∀ y, ∑ i : GIdx S n, zetaSite i y = 1 := fun y => (scale_partition_i (S := S) hnk (S.ef y)).2.2
   have hid := hKD S Q hSL hSame hϱ hM hjk hα₀.le hα₁.le hα₀a hα₁a (T j) hXl ⟨(OD.Zs_sub j hzZ).1, hzX⟩
-    (fun μ x => hreg₀.1 μ x) hrep hHr hη' hcζ.le hηc hFr (by omega) ⟨u, hu, hU₁⟩ hζB hζ1
+    (fun μ x => hreg₀.1 μ x) ⟨hrep, harg⟩ hHr hη' hcζ.le hηc hFr (by omega) ⟨u, hu, hU₁⟩ hζB hζ1
   show E j X (restrictPair S X U₁ (current (aC S) hG U₁)) z - E j X (restrictPair S X U₀ (current (aC S) hG U₀)) z =
     ∑ i : GIdx S n, KDirect (n := n) hG (E j) z i (currentPair S hG X U₀) H
   rw [hET j]

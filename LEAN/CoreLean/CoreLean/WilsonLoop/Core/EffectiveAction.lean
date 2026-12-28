@@ -228,51 +228,53 @@ variable (G)
 /-- **The terms of a term action of the order `ord` take real values at the real arguments of
 their domains** (ledger #80; see `PairOn.IsRealOn`; for the relic terms, Core
 `def:other-terms`(iii)): the families of the scales `1 ≤ j ≤ ord` and the relic terms of the
-scales `1 ≤ m ≤ ord`, the ones which the effective action of a term of the order `ord` reads.
-The families of the other scales are not constrained. -/
-structure IsRealOnReal (ord : ℕ) : Prop where
+set `𝔯` of relic regions, the ones which the effective action of a term of the order `ord` with
+the relic regions `𝔯` reads.  The other families and relic terms are not constrained. -/
+structure IsRealOnReal (ord : ℕ) (𝔯 : Finset (ℕ × Finset (Site C.size))) : Prop where
   /-- The `𝐑`-terms are real at the real pairs of their domains. -/
   rTerm : ∀ j hj, 1 ≤ j → j ≤ ord → (T.R j hj).IsRealOnReal G
   /-- The boundary terms are real at the real arguments of their domains. -/
   boundary : ∀ j hj, 1 ≤ j → j ≤ ord → (T.B j hj).IsRealOnReal G
   /-- The relic terms are real at the real arguments of their domains. -/
-  relic : ∀ r hr, 1 ≤ r.1 → r.1 ≤ ord → (T.relic r hr).term.IsRealAt G {(T.relic r hr).cube}
+  relic : ∀ r hr, r ∈ 𝔯 → (T.relic r hr).term.IsRealAt G {(T.relic r hr).cube}
 
 /-- At the order `0` there is nothing to ask. -/
-theorem isRealOnReal_zero : T.IsRealOnReal G 0 :=
+theorem isRealOnReal_zero : T.IsRealOnReal G 0 ∅ :=
   ⟨fun _ _ h1 h0 ↦ absurd (h1.trans h0) (by norm_num),
     fun _ _ h1 h0 ↦ absurd (h1.trans h0) (by norm_num),
-    fun _ _ h1 h0 ↦ absurd (h1.trans h0) (by norm_num)⟩
+    fun _ _ h ↦ absurd h (notMem_empty _)⟩
 
 variable {G T}
 
 /-- The reality up to the order `m` gives the reality up to every lower order. -/
-theorem IsRealOnReal.mono {m m' : ℕ} (h : T.IsRealOnReal G m) (hm : m' ≤ m) :
-    T.IsRealOnReal G m' :=
+theorem IsRealOnReal.mono {m m' : ℕ} {𝔯 : Finset (ℕ × Finset (Site C.size))}
+    (h : T.IsRealOnReal G m 𝔯) (hm : m' ≤ m) : T.IsRealOnReal G m' 𝔯 :=
   ⟨fun j hj h1 h' ↦ h.rTerm j hj h1 (h'.trans hm),
     fun j hj h1 h' ↦ h.boundary j hj h1 (h'.trans hm),
-    fun r hr h1 h' ↦ h.relic r hr h1 (h'.trans hm)⟩
+    h.relic⟩
 
 /-- The `𝐑`-terms of the scale `j + 1` of a term with a label of the order `m`, `j : Fin m`, are
 real at the real pairs of their domains. -/
-theorem IsRealOnReal.rTerm_succ (h : T.IsRealOnReal G m) (j : Fin m) :
+theorem IsRealOnReal.rTerm_succ {𝔯 : Finset (ℕ × Finset (Site C.size))}
+    (h : T.IsRealOnReal G m 𝔯) (j : Fin m) :
     (T.R (j + 1) (ℓ.succ_le_k j)).IsRealOnReal G :=
   h.rTerm _ _ (Nat.succ_pos _) j.isLt
 
 /-- The boundary terms of the scale `j + 1` of a term with a label of the order `m`, `j : Fin m`,
 are real at the real arguments of their domains. -/
-theorem IsRealOnReal.boundary_succ (h : T.IsRealOnReal G m) (j : Fin m) :
+theorem IsRealOnReal.boundary_succ {𝔯 : Finset (ℕ × Finset (Site C.size))}
+    (h : T.IsRealOnReal G m 𝔯) (j : Fin m) :
     (T.B (j + 1) (ℓ.succ_le_k j)).IsRealOnReal G :=
   h.boundary _ _ (Nat.succ_pos _) j.isLt
 
 variable {ℓ} in
 /-- The relic terms of the relic regions of a label of the order `m` are real at the real
 arguments of their domains. -/
-theorem IsRealOnReal.relic_mem (h : T.IsRealOnReal G m) {r : ℕ × Finset (Site C.size)}
+theorem IsRealOnReal.relic_mem (h : T.IsRealOnReal G m ℓ.relics) {r : ℕ × Finset (Site C.size)}
     (hr : r ∈ ℓ.relics) :
     (T.relic r (ℓ.relic_scale_le_k hr)).term.IsRealAt G
       {(T.relic r (ℓ.relic_scale_le_k hr)).cube} :=
-  h.relic _ _ (ℓ.relic_scale _ hr).1 (ℓ.relic_scale _ hr).2
+  h.relic _ _ hr
 
 /-- **The background lies in the domains of the terms** (Core, `def:density`(v), and the spaces of
 the regular terms, on which these are defined): the pairs `(U|_X, J(U)|_X)` of the background `U`
@@ -369,7 +371,7 @@ domains of the terms (Core, `def:density`(v)) and all the families of terms take
 the real arguments of their domains (ledger #80: the exponent of a term of a density is real at
 the real configurations). -/
 theorem im_eval_eq_zero {𝔘 𝔓 : (j : ℕ) → (hj : j ≤ C.k) → PairSets N (C.pi j hj)}
-    (hD : D.IsRealOnReal G 𝔘 𝔓 m) (hT : T.IsRealOnReal G m) (ha : a.im = 0) {U : Config N C.size}
+    (hD : D.IsRealOnReal G 𝔘 𝔓 m) (hT : T.IsRealOnReal G m ℓ.relics) (ha : a.im = 0) {U : Config N C.size}
     (hU : LatticeKappa.IsGField G U) {F : ScaleForms N C.size} (hF : ∀ i μ x, F i μ x ∈ G.lie)
     {p : P} {h : ScaleForms N C.size} (hh : ∀ i μ x, h i μ x ∈ G.lie)
     (hmem : T.BackgroundIn ℓ a hG 𝔘 𝔓 U F p h) : (T.eval D ℓ a hG U F p h).im = 0 := by
@@ -407,7 +409,7 @@ theorem im_eval_eq_zero {𝔘 𝔓 : (j : ℕ) → (hj : j ≤ C.k) → PairSets
 fluctuation and boundary fields with values in `𝔤`, when the background lies in the domains of
 the relic terms (Core, `def:density`(v)) and these take real values at the real arguments of
 their domains (Core, `def:other-terms`(iii)). -/
-theorem im_relicPart_eq_zero (hT : T.IsRealOnReal G m) (ha : a.im = 0) {U : Config N C.size}
+theorem im_relicPart_eq_zero (hT : T.IsRealOnReal G m ℓ.relics) (ha : a.im = 0) {U : Config N C.size}
     (hU : LatticeKappa.IsGField G U) {F : ScaleForms N C.size} (hF : ∀ i μ x, F i μ x ∈ G.lie)
     {p : P} {h : ScaleForms N C.size} (hh : ∀ i μ x, h i μ x ∈ G.lie)
     (hmem : ∀ r (hr : r ∈ ℓ.relics), (PairOn.ofCurrent a hG _ U, 1, fun i : Fin _ ↦ h (i + 1)) ∈

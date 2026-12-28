@@ -1,10 +1,7 @@
 module
 
-public import CoreLean.LAKDirectFull
-public import CoreLean.UnitInverseIV7
-public import CoreLean.LACubeTerms
-public import CoreLean.HoloOsgood5
-public import CoreLean.LAKActionSum
+public import CoreLean.LAKBounds
+public import CoreLean.BGA5
 
 @[expose] public section
 
@@ -12,7 +9,7 @@ public import CoreLean.LAKActionSum
 
 BALABAN_CORE.tex, proof of `prop:localised-action`(vi): the second entry of a pair in the layers is given by its forms at the
 interior bonds of `Y` only, and a term `X ⊂ Y` may meet the boundary of `Y`. The terms do not depend on the second entry at the
-bonds of `X` which are not interior (`RegularTerms.interior_local`), so the function `𝖪_𝔠` of the first kind is the same at
+bonds of `X` which are not interior (`OldFamily.interior_local`), so the function `𝖪_𝔠` of the first kind is the same at
 the pair with the second entry `0` at these bonds.
 * `cutSecond`, `PairSpaceRep.cutSecond` : the pair with the second entry cut off, and its representatives.
 * `cutSecond_coords_differentiableAt`.
@@ -69,6 +66,12 @@ theorem PairSpaceRep.cutSecond {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom}
       hD.K_sup, hD.K_holder, hD.ψ_sup, hD.ψ_holder, hD.p_sup, hD.K_skew⟩
   derived := h.derived
 
+/-- The arguments stay arguments if the second entry is cut off. -/
+theorem TermDomain.ArgRep.cutSecond {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} {Q : PairSetting hG S} {j : ℕ}
+    {X : Set (Tor (ellT S.L S.mT))} {α₀ α₁ : ℝ} {𝔡 : TermDomain Q j α₀ α₁} {q : PairOn (N := N) S X} {U : SupportedConfig S (fineSet S X) N}
+    {A' : XBonds S X → Mat} (h : 𝔡.ArgRep X q U A') : 𝔡.ArgRep X (RetainedSmallField.cutSecond S X q) U A' :=
+  ⟨h.rep.cutSecond, 𝔡.arg_interior X q U h.arg _ rfl fun _ hb => ite_eq_left hb⟩
+
 omit [NeZero N] in
 /-- The coordinates of the pairs cut off are differentiable where the configurations and the second entries at the interior
 bonds are. -/
@@ -88,11 +91,11 @@ def DirectTermsCut (G : GaugeGroup N) (hG : G.LieInput) (R₀ : SeqDom) (P₀ : 
   ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ →
       Q.P.ϱ ≤ Q.layer.ϱb → 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM →
     ∀ {j : ℕ}, j ≤ S.k → ∀ {α₀ α₁ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ →
-    ∀ {E₀ κ : ℝ} (T : RegularTerms Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
+    ∀ {E₀ κ : ℝ} (T : OldFamily Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
     ∀ {z : Tor (ellT S.L S.mT)}, z ∈ S.TL j ∩ X → ∀ {h c : ℝ}, 0 < h → 0 ≤ c → h ≤ c₁₅ * min α₀ α₁ / 3 →
     ∀ {n : ℕ} (i : GIdx S n), ZetaBounds S X j c (zetaSite i) → 2 * (S.L ^ j + 2) < SequenceAverages.N0 S →
     ∀ {q : PairOn (N := N) S X} {U : SupportedConfig S (fineSet S X) N} {A' : XBonds S X → Mat},
-      PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) q U A' →
+      T.dom.ArgRep X q U A' →
     ∀ {H : Form1 N (SequenceAverages.N0 S)}, (∀ μ x, H μ x ∈ G.lieC) →
       FieldBounds S X j (supportedConfigValue S (fineSet S X) U) Q.βd h H →
       KDirect (n := n) hG T.E z i q H = KDirect (n := n) hG T.E z i (cutSecond S X q) H
@@ -122,8 +125,8 @@ theorem directTermsCut (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
   have ht' : ‖((t : ℝ) : ℂ)‖ ≤ 1 := by
     rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ht.1]
     exact ht.2
-  obtain ⟨hr, hmem⟩ := direct_line_mem hjk (fun p hp => (hB p hp).1) hq hH'l hh hc hhα hF' hζ ht'
-  obtain ⟨-, hmem'⟩ := direct_line_mem hjk (fun p hp => (hB p hp).1) hq.cutSecond hH'l hh hc hhα hF' hζ ht'
+  obtain ⟨hr, hmem⟩ := direct_line_mem hjk (PP := (· ∈ T.dom.set X)) (fun p hp => (hB p ⟨U, hp⟩).1) hq hH'l hh hc hhα hF' hζ ht'
+  obtain ⟨-, hmem'⟩ := direct_line_mem hjk (PP := (· ∈ T.dom.set X)) (fun p hp => (hB p ⟨U, hp⟩).1) hq.cutSecond hH'l hh hc hhα hF' hζ ht'
   have hEq : (fun τ : ℂ => T.E X (movedPair S hG q
       ((t : ℂ) • restrictH X H + τ • zetaField S (zetaSite i) (restrictH X H)) 0) z) =ᶠ[𝓝 0]
       fun τ : ℂ => T.E X (movedPair S hG (cutSecond S X q)

@@ -3,6 +3,7 @@ module
 public import CoreLean.CubeSmallField
 public import CoreLean.NearLocal
 public import CoreLean.RetainedAdmissiblePairComplete
+public import CoreLean.RetainedAdmissiblePairLocal
 public import CoreLean.WilsonLoop.Core.MovedAverageBond
 
 /-!
@@ -67,7 +68,7 @@ theorem admissibleBlockFieldSize_le {S : SeqDom} {p : BPt S} {H : Forms[S]} {t :
   rw [le_div_iff₀ ha, mul_comm]
   exact hH μ x hx hx'
 
-/-- The fine points of the two blocks of the order `n + 1`. -/
+/-- The fine points of the two blocks. -/
 def twoBlocks (S : SeqDom) (p₁ p₂ : BPt S) : Set Fine[S] := {x | S.ef x ∈ S.Δy p₁.val ∨ S.ef x ∈ S.Δy p₂.val}
 
 /-- The site of a point of `T^{(n)}` lies in its block. -/
@@ -78,35 +79,90 @@ theorem ups_mem_blockN (S : SeqDom) {n : ℕ} (hn : n ≤ S.k) (y : Level[S, n])
   rw [e, dist_self]
   exact (half_pos (Lattices.sp_pos S.Lpos _)).le
 
-/-- **The setting of `lem:admissible-pair`** with the number `c` for the sizes: the gauge field `U₀` with small plaquettes on
-the domains, and the forms `A` and `𝐇` with values in `𝔤ᶜ` and small numbers in the units of the layers. -/
-structure SmallMove (G : GaugeGroup N) (S : SeqDom) (c : ℝ) (U₀ : Cfg[S]) (A H : Forms[S]) (α : ℝ) : Prop where
+/-- **The setting of `lem:admissible-pair`** with the number `c` for the sizes: the gauge field `U₀`, which on each determining block agrees with a gauge field
+with small plaquettes there, and the forms `A` and `𝐇` with values in `𝔤ᶜ` and small numbers in the units of the layers. -/
+structure GlobalMove (G : GaugeGroup N) (S : SeqDom) (c : ℝ) (U₀ : Cfg[S]) (A H : Forms[S]) (α : ℝ) : Prop where
   nonneg : 0 ≤ α
   le : (S.L : ℝ) ^ 2 * α ≤ c
   gauge : LatticeKappa.IsGField G U₀
-  plaq : ∀ j ≤ S.k, ∀ μ ν x, μ ≠ ν → PlaqIn (S.ef ⁻¹' S.Ω j) μ ν x →
-    hs ((plaq U₀ μ ν x : Mat) - 1) ≤ α * (a0 S / sp S.L S.k j) ^ 2
+  chart : ∀ p : BPt S, 1 ≤ p.val.1 → ∃ V : Cfg[S], LatticeKappa.IsGField G V ∧ AgreesOnDeterminingBlock S p 0 V U₀ ∧ DeterminingBlockPlaquetteChart S p V α
   mem : ∀ μ x, A μ x ∈ G.lieC ∧ H μ x ∈ G.lieC
   size : ∀ μ x, vectorBlockSpacing S x * ‖A μ x‖ ≤ c ∧ vectorBlockSpacing S x * ‖H μ x‖ ≤ c
 
-/-- The two blocks `Bⁿ(b_±)` of a bond `b = (μ, y)` of `T^{(n)}` lie in the blocks `Δ(p₁)`, `Δ(p₂)` of the order `n + 1`. -/
+/-- The two blocks `Bⁿ(b_±)` of a bond `b = (μ, y)` of `T^{(n)}` lie in the blocks `Δ(p₁)`, `Δ(p₂)`, each of the order `n + 1` or `n`: a bond of `𝖻^*(Ω_{n+1})` can have one end
+outside `Ω_{n+1}`, a point of `Γ_n` (`FINDINGS.md`, F641). -/
 structure BondBlocks (S : SeqDom) (n : ℕ) (p₁ p₂ : BPt S) (μ : Fin 4) (y : Level[S, n]) : Prop where
   le : n + 1 ≤ S.k
-  order₁ : p₁.val.1 = n + 1
-  order₂ : p₂.val.1 = n + 1
+  order₁ : p₁.val.1 = n + 1 ∨ p₁.val.1 = n
+  order₂ : p₂.val.1 = n + 1 ∨ p₂.val.1 = n
   subset₁ : ∀ x ∈ blockN S n y, S.ef x ∈ S.Δy p₁.val
   subset₂ : ∀ x ∈ blockN S n (y + unit _ μ), S.ef x ∈ S.Δy p₂.val
+
+/-- The two blocks of a bond at which the boundary field is transported: they belong to the set `𝔅` of blocks, and the plaquettes of `U₀` with corners in the two blocks are small, also those which
+meet both blocks. -/
+structure MoveBlocks (S : SeqDom) (U₀ : Cfg[S]) (α : ℝ) (𝔅 : Set (BPt S)) (n : ℕ) (p₁ p₂ : BPt S) (μ : Fin 4) (y : Level[S, n]) : Prop extends BondBlocks S n p₁ p₂ μ y where
+  mem₁ : p₁ ∈ 𝔅
+  mem₂ : p₂ ∈ 𝔅
+  plaq : ∀ ρ ν x, x ∈ twoBlocks S p₁ p₂ → x + unit _ ρ ∈ twoBlocks S p₁ p₂ → x + unit _ ν ∈ twoBlocks S p₁ p₂ →
+    x + unit _ ρ + unit _ ν ∈ twoBlocks S p₁ p₂ → hs (((CoreLean.plaq U₀ ρ ν x : GLN) : Mat) - 1) ≤ α * (((S.L : ℝ) ^ 2)⁻¹) ^ n
+
+/-- The plaquettes on the two blocks of a bond are small, if those on a set `Z` which contains them are small in
+the units of the domain `Ω_n`. -/
+theorem BondBlocks.move {S : SeqDom} {U₀ : Cfg[S]} {α : ℝ} (hα : 0 ≤ α) {n : ℕ} {p₁ p₂ : BPt S} {μ : Fin 4} {y : Level[S, n]}
+    (hb : BondBlocks S n p₁ p₂ μ y) {𝔅 : Set (BPt S)} (h₁ : p₁ ∈ 𝔅) (h₂ : p₂ ∈ 𝔅) {Z : Set Fine[S]} (hZ : twoBlocks S p₁ p₂ ⊆ Z)
+    (hP : ∀ ρ ν x, ρ ≠ ν → PlaqIn (Z ∩ S.ef ⁻¹' S.Ω n) ρ ν x →
+      hs (((CoreLean.plaq U₀ ρ ν x : GLN) : Mat) - 1) ≤ α * (a0 S / sp S.L S.k n) ^ 2) : MoveBlocks S U₀ α 𝔅 n p₁ p₂ μ y := by
+  refine ⟨hb, h₁, h₂, fun ρ ν x h0 h1 h2 h3 => ?_⟩
+  have ha0 : 0 < a0 S := a0_pos S
+  have hsp : sp S.L S.k n = (S.L : ℝ) ^ n * a0 S := by simp [sp, a0]
+  have hΩ : ∀ p : BPt S, p.val.1 = n + 1 ∨ p.val.1 = n → S.Δy p.val ⊆ S.Ω n := fun p hp =>
+    (RetainedSmallField.Δy_subset_Ω_of_det S p).trans (S.Ω_anti (by omega))
+  have hQΩ : ∀ x ∈ twoBlocks S p₁ p₂, S.ef x ∈ S.Ω n := by
+    rintro x (hx | hx)
+    · exact hΩ p₁ hb.order₁ hx
+    · exact hΩ p₂ hb.order₂ hx
+  by_cases hρν : ρ = ν
+  · subst hρν
+    rw [LatticePaths.plaq_self, Units.val_one, sub_self, show CoreLean.hs (0 : Mat) = 0 from SupportCont.hs_zero]
+    positivity
+  · refine (hP ρ ν x hρν ⟨⟨hZ h0, hQΩ _ h0⟩, ⟨hZ h1, hQΩ _ h1⟩, ⟨hZ h2, hQΩ _ h2⟩, ⟨hZ h3, hQΩ _ h3⟩⟩).trans (mul_le_mul_of_nonneg_left ?_ hα)
+    have e : a0 S / sp S.L S.k n = ((S.L : ℝ) ^ n)⁻¹ := by
+      rw [hsp, mul_comm, div_mul_eq_div_div, div_self ha0.ne', one_div]
+    rw [e, inv_pow, inv_pow, ← pow_mul, ← pow_mul, mul_comm n 2]
+
+/-- **The admissible transformations of small fields**, for a configuration with small plaquettes on the determining blocks of the positive
+orders only: outside a support the configuration is not regular. -/
+theorem exists_admissiblePair_of_charts [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (h : ℕ) (hh : 1 ≤ h) :
+    ∃ c₄ c₄' cSmall C₁ C₂ : ℝ, 0 < c₄ ∧ 0 < c₄' ∧ 0 < cSmall ∧ 0 < C₁ ∧ 0 < C₂ ∧
+      cSmall ≤ c₄' / Lr h ∧ cSmall ≤ 1 / 64 ∧ cSmall ≤ (4 * Lr h * C₂)⁻¹ ∧
+      ∀ (S : SeqDom), hS S = h → ∀ (U₀ : Cfg[S]) (A H : Forms[S]) (α : ℝ), 0 ≤ α → (S.L : ℝ) ^ 2 * α ≤ cSmall →
+        LatticeKappa.IsGField G U₀ → (∀ p : BPt S, 1 ≤ p.val.1 → ∃ V : Cfg[S], LatticeKappa.IsGField G V ∧ AgreesOnDeterminingBlock S p 0 V U₀ ∧ DeterminingBlockPlaquetteChart S p V α) →
+        (∀ μ x, A μ x ∈ G.lieC ∧ H μ x ∈ G.lieC) →
+        (∀ μ x, vectorBlockSpacing S x * ‖A μ x‖ ≤ cSmall / 4 ∧ vectorBlockSpacing S x * ‖H μ x‖ ≤ cSmall / 4) →
+        AdmissiblePairAt G S U₀ A H c₄ C₁ C₂ ∧ ∀ x : Fine[S], pairTransformation S U₀ A H x ∈ G.complexified := by
+  obtain ⟨r, hr, -, hComplex⟩ := pairTransformation_mem_complexified_of_real_chart G hGc
+  obtain ⟨c₄, c₄', cSmall, C₁, C₂, hc₄, hc₄', hc, hC₁, hC₂, h₁, h₂, h₃, hField⟩ :=
+    retained_admissible_pair_small_fields_of_local_charts G hGc h hh hr
+  refine ⟨c₄, c₄', cSmall, C₁, C₂, hc₄, hc₄', hc, hC₁, hC₂, h₁, h₂, h₃, fun S hS U₀ A H α hα hαc hU₀ hCh hLie hNorm => ?_⟩
+  obtain ⟨D, hOpen, hConvex, hZero, hMem⟩ := exists_pair_weighted_open_chart (N := N) S (cSmall / 2) (by positivity)
+  have hD : (A, H) ∈ D := (hMem (A, H)).2 fun μ x =>
+    ⟨(hNorm μ x).1.trans_lt (by linarith only [hc]), (hNorm μ x).2.trans_lt (by linarith only [hc])⟩
+  have hFields := fun (p : Forms[S] × Forms[S]) (hp : p ∈ D) =>
+    hField S hS U₀ p.1 p.2 α hα hαc hU₀ hCh fun μ x => ⟨((hMem p).1 hp μ x).1.le, ((hMem p).1 hp μ x).2.le⟩
+  exact ⟨(hFields (A, H) hD).1, fun x => hComplex S U₀ D hOpen hConvex hZero x (fun p hp => (hFields p hp).1.holomorphic x)
+    (fun p hp => (hFields p hp).2 x) (fun p hp hA hH => (hFields p hp).1.real hA hH x) (A, H) hD (fun μ y => (hLie μ y).1)
+    fun μ y => (hLie μ y).2⟩
 
 /-- **`lem:boundary-transport`(i)**: the logarithm is defined, the bound `eq:boundary-transport-bound`, and the holomorphy, with
 constants which depend on `L` and `G` only. -/
 theorem exists_fieldTransport [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (h : ℕ) (hh : 1 ≤ h) :
     ∃ c C c₄ C₁ C₂ : ℝ, 0 < c ∧ 0 < C ∧ ∀ (S : SeqDom), hS S = h → 11 ≤ S.L →
       2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-      ∀ (U₀ : Cfg[S]) (A H : Forms[S]) (α : ℝ), SmallMove G S c U₀ A H α →
+      ∀ (U₀ : Cfg[S]) (A H : Forms[S]) (α : ℝ), GlobalMove G S c U₀ A H α →
       AdmissiblePairAt G S U₀ A H c₄ C₁ C₂ ∧
-      ∀ (n : ℕ) (p₁ p₂ : BPt S) (μ : Fin 4) (y : Level[S, n]), BondBlocks S n p₁ p₂ μ y →
+      ∀ (n : ℕ) (p₁ p₂ : BPt S) (μ : Fin 4) (y : Level[S, n]), MoveBlocks S U₀ α Set.univ n p₁ p₂ μ y →
       ∀ (t : ℝ), 0 ≤ t → t ≤ c →
-      (∀ ρ x, x ∈ twoBlocks S p₁ p₂ → x + unit _ ρ ∈ twoBlocks S p₁ p₂ → sp S.L S.k (n + 1) * ‖H ρ x‖ ≤ t) →
+      (∀ ρ x, x ∈ twoBlocks S p₁ p₂ → x + unit _ ρ ∈ twoBlocks S p₁ p₂ → vectorBlockSpacing S x * ‖H ρ x‖ ≤ t) →
       (∀ x ∈ twoBlocks S p₁ p₂, ‖(pairTransformation S U₀ A H x : Mat) - 1‖ ≤ C * t ∧
         ‖(((pairTransformation S U₀ A H x)⁻¹ : GLN) : Mat) - 1‖ ≤ C * t) ∧
       ∀ (b : Mat), ‖b‖ ≤ 1 / 16 →
@@ -116,7 +172,7 @@ theorem exists_fieldTransport [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.ma
             pairTransformation S U₀ A H (SFCov.ups (hS S) S.mT S.k n y) : GLN) : Mat) - 1‖ ≤ 1 / 4 ∧
         ‖fieldTransport S U₀ A H n μ y b - b‖ ≤ C * t ∧
         AnalyticAt ℂ (fun z : Forms[S] × Forms[S] × Mat => fieldTransport S U₀ z.1 z.2.1 n μ y z.2.2) (A, H, b) := by
-  obtain ⟨c₄, c₄', cSmall, C₁, C₂, hc₄, -, hcS, hC₁, hC₂, -, -, -, hPair⟩ := retained_admissible_pair G hGc h hh
+  obtain ⟨c₄, c₄', cSmall, C₁, C₂, hc₄, -, hcS, hC₁, hC₂, -, -, -, hPair⟩ := exists_admissiblePair_of_charts G hGc h hh
   obtain ⟨c₁, K, hc₁, hK, hMove⟩ := exists_averaged_move G hGc h hh
   obtain ⟨c₂, hc₂, hGood⟩ := exists_qgood_move G hGc h hh
   set P := pairSizeConstant c₄ C₁ C₂ with hPdef
@@ -133,71 +189,58 @@ theorem exists_fieldTransport [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.ma
   have hc0 : 0 < c := by
     refine lt_min (lt_min ?_ hc₁) (lt_min (lt_min ?_ ?_) (lt_min ?_ ?_)) <;> positivity
   refine ⟨c, 48 * D, c₄, C₁, C₂, hc0, by positivity, ?_⟩
-  rintro S hSh hL hRM U₀ A H α ⟨hα, hαc, hU₀, hPla, hLie, hNorm⟩
-  have hPA := (hPair S hSh hL hRM U₀ A H α hα (hαc.trans (by linarith only [k1, hcS])) hU₀ hPla hLie
+  rintro S hSh hL hRM U₀ A H α ⟨hα, hαc, hU₀, hCh, hLie, hNorm⟩
+  have hPA := (hPair S hSh U₀ A H α hα (hαc.trans (by linarith only [k1, hcS])) hU₀ hCh hLie
     fun μ x => ⟨(hNorm μ x).1.trans k1, (hNorm μ x).2.trans k1⟩).1
   refine ⟨hPA, ?_⟩
-  rintro n p₁ p₂ μ y ⟨hn, hp₁, hp₂, hy, hy'⟩ t ht htc hHt
+  rintro n p₁ p₂ μ y ⟨⟨hn, hp₁, hp₂, hy, hy'⟩, -, -, hQP⟩ t ht htc hHt
   have hn' : n ≤ S.k := (Nat.le_succ n).trans hn
   set Q := twoBlocks S p₁ p₂ with hQ
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have ha0 : 0 < a0 S := a0_pos S
   have hsp : ∀ j : ℕ, sp S.L S.k j = (S.L : ℝ) ^ j * a0 S := fun j => by simp [sp, a0]
-  have hsple : (S.L : ℝ) ^ n * a0 S ≤ sp S.L S.k (n + 1) := by
-    rw [hsp]
-    exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hL1 (Nat.le_succ n)) ha0.le
+  have hpn : ∀ p : BPt S, p.val.1 = n + 1 ∨ p.val.1 = n → ∀ x, S.ef x ∈ S.Δy p.val → vectorBlockSpacing S x = sp S.L S.k p.val.1 ∧ (S.L : ℝ) ^ n * a0 S ≤ vectorBlockSpacing S x := by
+    intro p hp x hx
+    have h1 := determiningBlock_local_spacing S p x hx
+    refine ⟨h1, ?_⟩
+    rw [h1, hsp]
+    exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hL1 (by omega)) ha0.le
+  have hvb : ∀ x ∈ Q, (S.L : ℝ) ^ n * a0 S ≤ vectorBlockSpacing S x := by
+    rintro x (hx | hx)
+    · exact (hpn p₁ hp₁ x hx).2
+    · exact (hpn p₂ hp₂ x hx).2
   have hnormC : ∀ (E : Forms[S]) (ρ : Fin 4) (x : Fine[S]), ‖(aC S • E) ρ x‖ = a0 S * ‖E ρ x‖ := fun E ρ x => by
     show ‖aC S • E ρ x‖ = _
     rw [norm_smul]
     congr 1
     simp [aC, abs_of_pos ha0]
-  have hscale : ∀ (E : Forms[S]) (ρ : Fin 4) (x : Fine[S]) (s : ℝ), sp S.L S.k (n + 1) * ‖E ρ x‖ ≤ s →
-      (S.L : ℝ) ^ n * ‖(aC S • E) ρ x‖ ≤ s := fun E ρ x s hs => by
+  have hscale : ∀ (E : Forms[S]) (ρ : Fin 4) (x : Fine[S]) (s : ℝ), x ∈ Q → vectorBlockSpacing S x * ‖E ρ x‖ ≤ s →
+      (S.L : ℝ) ^ n * ‖(aC S • E) ρ x‖ ≤ s := fun E ρ x s hx hs => by
     rw [hnormC, ← mul_assoc]
-    exact (mul_le_mul_of_nonneg_right hsple (norm_nonneg _)).trans hs
-  have hvb : ∀ x ∈ Q, vectorBlockSpacing S x = sp S.L S.k (n + 1) := by
-    rintro x (hx | hx)
-    · rw [determiningBlock_local_spacing S p₁ x hx, hp₁]
-    · rw [determiningBlock_local_spacing S p₂ x hx, hp₂]
-  have hQA : ∀ ρ x, x ∈ Q → sp S.L S.k (n + 1) * ‖A ρ x‖ ≤ c := fun ρ x hx => hvb x hx ▸ (hNorm ρ x).1
-  have hQH : ∀ ρ x, x ∈ Q → sp S.L S.k (n + 1) * ‖H ρ x‖ ≤ c := fun ρ x hx => hvb x hx ▸ (hNorm ρ x).2
-  have hQΩ : ∀ x ∈ Q, S.ef x ∈ S.Ω (n + 1) := by
-    rintro x (hx | hx)
-    · exact hp₁ ▸ RetainedSmallField.Δy_subset_Ω_of_det S p₁ hx
-    · exact hp₂ ▸ RetainedSmallField.Δy_subset_Ω_of_det S p₂ hx
+    exact (mul_le_mul_of_nonneg_right (hvb x hx) (norm_nonneg _)).trans hs
   have hαc' : α ≤ c := by
     have h1 : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := one_le_pow₀ hL1
     exact (le_mul_of_one_le_left hα h1).trans hαc
-  have hQP : ∀ ρ ν x, x ∈ Q → x + unit _ ρ ∈ Q → x + unit _ ν ∈ Q → x + unit _ ρ + unit _ ν ∈ Q →
-      hs (((plaq U₀ ρ ν x : GLN) : Mat) - 1) ≤ α * (((S.L : ℝ) ^ 2)⁻¹) ^ n := by
-    intro ρ ν x h0 h1 h2 h3
-    by_cases hρν : ρ = ν
-    · subst hρν
-      rw [LatticePaths.plaq_self, Units.val_one, sub_self, show hs (0 : Mat) = 0 from SupportCont.hs_zero]
-      positivity
-    · refine (hPla (n + 1) hn ρ ν x hρν ⟨hQΩ _ h0, hQΩ _ h1, hQΩ _ h2, hQΩ _ h3⟩).trans ?_
-      refine mul_le_mul_of_nonneg_left ?_ hα
-      have e : a0 S / sp S.L S.k (n + 1) = ((S.L : ℝ) ^ (n + 1))⁻¹ := by
-        rw [hsp, mul_comm, div_mul_eq_div_div, div_self ha0.ne', one_div]
-      rw [e, inv_pow, inv_pow, ← pow_mul, ← pow_mul]
-      exact inv_anti₀ (by positivity) (pow_le_pow_right₀ hL1 (by omega))
   have hbl : blockN S n y ⊆ Q := fun x hx => Or.inl (hy x hx)
   have hbl' : blockN S n (y + unit _ μ) ⊆ Q := fun x hx => Or.inr (hy' x hx)
   obtain ⟨hm, hAd⟩ := hMove S hSh n hn' Q U₀ hU₀ (aC S • A) (aC S • H) α c t hα (hαc'.trans k2) hc0.le k2 ht
-    (htc.trans k2) hQP (fun ρ x hx _ => hscale A ρ x _ (hQA ρ x hx)) (fun ρ x hx hx' => hscale H ρ x _ (hHt ρ x hx hx'))
+    (htc.trans k2) hQP (fun ρ x hx _ => hscale A ρ x _ hx (hNorm ρ x).1) (fun ρ x hx hx' => hscale H ρ x _ hx (hHt ρ x hx hx'))
     μ y hbl hbl'
   have hPc : ∀ s : ℝ, s ≤ c → P * s ≤ 1 := fun s hs => by
     have := (le_div_iff₀ hP0).1 (hs.trans k4); linarith only [this]
   -- the transformation at the two ends
-  have hu : ∀ (p : BPt S), p.val.1 = n + 1 → (∀ x, S.ef x ∈ S.Δy p.val → x ∈ Q) → ∀ x : Fine[S], S.ef x ∈ S.Δy p.val →
+  have hu : ∀ (p : BPt S), p.val.1 = n + 1 ∨ p.val.1 = n → (∀ x, S.ef x ∈ S.Δy p.val → x ∈ Q) → ∀ x : Fine[S], S.ef x ∈ S.Δy p.val →
       ‖(pairTransformation S U₀ A H x : Mat) - 1‖ ≤ 12 * C₁ * t ∧
       ‖(((pairTransformation S U₀ A H x)⁻¹ : GLN) : Mat) - 1‖ ≤ 12 * C₁ * t := by
     intro p hp hpQ x hx
+    rcases Nat.eq_zero_or_pos p.val.1 with hp0 | hp0
+    · rw [pairTransformation_scale_zero S U₀ A H p hp0 x hx, _root_.inv_one, Units.val_one, sub_self, norm_zero]
+      exact ⟨by positivity, by positivity⟩
     have s1 : admissibleBlockFieldSize S p H ≤ t := admissibleBlockFieldSize_le ht fun ρ z h0 h1 => by
-      rw [hp]; exact hHt ρ z (hpQ _ h0) (hpQ _ h1)
+      rw [← (hpn p hp z h0).1]; exact hHt ρ z (hpQ _ h0) (hpQ _ h1)
     have s2 : admissibleBlockFieldSize S p A ≤ c := admissibleBlockFieldSize_le hc0.le fun ρ z h0 _ => by
-      rw [hp]; exact hQA ρ z (hpQ _ h0)
-    obtain ⟨h1, h2, -⟩ := hPA.size p (by omega) (hPc _ (s1.trans htc)) (hPc _ s2) x hx
+      rw [← (hpn p hp z h0).1]; exact (hNorm ρ z).1
+    obtain ⟨h1, h2, -⟩ := hPA.size p hp0 (hPc _ (s1.trans htc)) (hPc _ s2) x hx
     have h3 := mul_le_mul_of_nonneg_left s1 (by positivity : 0 ≤ 12 * C₁)
     exact ⟨h1.trans h3, h2.trans h3⟩
   have hC₁t : 0 ≤ C₁ * t := by positivity
@@ -239,15 +282,15 @@ theorem exists_fieldTransport [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.ma
     have h1 := Real.log_two_gt_d9
     linarith only [gA ρ x, gH ρ x, k5, h1]
   have q1 := hGood S hSh n hn' Q U₀ hU₀ (aC S • A) α c hα (hαc'.trans (by linarith only [k3, hc₂])) hc0.le
-    (by linarith only [k3, hc₂]) hQP (fun ρ x hx _ => hscale A ρ x _ (hQA ρ x hx)) μ y hbl hbl'
+    (by linarith only [k3, hc₂]) hQP (fun ρ x hx _ => hscale A ρ x _ hx (hNorm ρ x).1) μ y hbl hbl'
   have q2 : SFCov.QGood1 (hS S) S.mT S.k (moveC (moveC U₀ (aC S • A)) (aC S • H)) n μ y := by
     rw [hWeq]
     refine hGood S hSh n hn' Q U₀ hU₀ _ α (10 * c) hα (hαc'.trans (by linarith only [k3, hc₂])) (by positivity)
       (by linarith only [k3]) hQP (fun ρ x hx _ => ?_) μ y hbl hbl'
     have h1 := CubeSmallField.norm_psi_le9 (X' := (aC S • H) ρ x) (Y' := (aC S • A) ρ x) (by linarith only [gH ρ x, k5])
       (by linarith only [gA ρ x, k5])
-    have h2 := hscale A ρ x _ (hQA ρ x hx)
-    have h3 := hscale H ρ x _ (hQH ρ x hx)
+    have h2 := hscale A ρ x _ hx (hNorm ρ x).1
+    have h3 := hscale H ρ x _ hx (hNorm ρ x).2
     have h4 := mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ (S.L : ℝ) ^ n)
     linarith only [h2, h3, h4]
   have aU : ∀ ν x, AnalyticAt ℂ (fun z : Forms[S] × Forms[S] × Mat =>
@@ -273,6 +316,21 @@ theorem exists_fieldTransport [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.ma
   exact analyticAt_boundaryTransport am' (inv_analyticAt am) (au _) (inv_analyticAt (au _))
     (analyticAt_snd.comp analyticAt_snd) (hlog.trans_lt (by norm_num))
 
+/-- The average of the order `n` at a bond reads the configuration on the two blocks which contain the blocks of its ends. -/
+theorem averaged_congr_of_bondBlocks [NeZero N] {S : SeqDom} (hmT : 2 ≤ S.mT) {n : ℕ} {p₁ p₂ : BPt S} {μ : Fin 4} {y : Level[S, n]}
+    (hb : BondBlocks S n p₁ p₂ μ y) {F F' : Cfg[S]}
+    (hF : ∀ ρ x, x ∈ twoBlocks S p₁ p₂ → x + unit _ ρ ∈ twoBlocks S p₁ p₂ → F ρ x = F' ρ x) : averaged S F n μ y = averaged S F' n μ y := by
+  have hn : n ≤ S.k := (Nat.le_succ n).trans hb.le
+  have hbl : blockN S n y ⊆ twoBlocks S p₁ p₂ := fun x hx => Or.inl (hb.subset₁ x hx)
+  have hbl' : blockN S n (y + unit _ μ) ⊆ twoBlocks S p₁ p₂ := fun x hx => Or.inr (hb.subset₂ x hx)
+  cases n with
+  | zero => exact hF μ y (hbl (ups_mem_blockN S hn y)) (hbl' (ups_mem_blockN S hn (y + unit _ μ)))
+  | succ d =>
+    refine RetainedSmallField.averaged_region_congr S hmT hn μ y F F' fun ρ x h0 h1 => ?_
+    have e := img_mem_of_blocks S hn hbl hbl' h1
+    rw [img_add_single'] at e
+    exact hF ρ _ (img_mem_of_blocks S hn hbl hbl' h0) e
+
 /-- **`lem:boundary-transport`(i), the locality**: the transported field reads `U₀`, `A`, and `𝐇` on the bonds of the two blocks
 only. -/
 theorem fieldTransport_congr [NeZero N] {S : SeqDom} (hmT : 2 ≤ S.mT) {n : ℕ} {p₁ p₂ : BPt S} {μ : Fin 4}
@@ -287,15 +345,7 @@ theorem fieldTransport_congr [NeZero N] {S : SeqDom} (hmT : 2 ≤ S.mT) {n : ℕ
   have hbl : blockN S n y ⊆ twoBlocks S p₁ p₂ := fun x hx => Or.inl (hy x hx)
   have hbl' : blockN S n (y + unit _ μ) ⊆ twoBlocks S p₁ p₂ := fun x hx => Or.inr (hy' x hx)
   have key : ∀ F F' : Cfg[S], (∀ ρ x, x ∈ twoBlocks S p₁ p₂ → x + unit _ ρ ∈ twoBlocks S p₁ p₂ → F ρ x = F' ρ x) →
-      averaged S F n μ y = averaged S F' n μ y := by
-    intro F F' hF
-    cases n with
-    | zero => exact hF μ y (hbl (ups_mem_blockN S hn y)) (hbl' (ups_mem_blockN S hn (y + unit _ μ)))
-    | succ d =>
-      refine RetainedSmallField.averaged_region_congr S hmT hn μ y F F' fun ρ x h0 h1 => ?_
-      have e := img_mem_of_blocks S hn hbl hbl' h1
-      rw [img_add_single'] at e
-      exact hF ρ _ (img_mem_of_blocks S hn hbl hbl' h0) e
+      averaged S F n μ y = averaged S F' n μ y := fun F F' hF => averaged_congr_of_bondBlocks hmT hb hF
   have e1 : ∀ ρ x, x ∈ twoBlocks S p₁ p₂ → x + unit _ ρ ∈ twoBlocks S p₁ p₂ →
       moveC U₀ (aC S • A) ρ x = moveC U₀' (aC S • A') ρ x := fun ρ x h0 h1 => by
     simp only [moveC, Pi.smul_apply, hU ρ x h0 h1, hA ρ x h0 h1]

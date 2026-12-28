@@ -30,7 +30,7 @@ local notation "T" => walkSeq S n mw hmw hC
 
 /-- **A cube of the index `n` at the first end of a bond of `𝖻(𝒪)`, inside the ball of the radius `½Ma_n`.** -/
 theorem cube_of_ball (hn : n < S.k) {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
-    (hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))) (hR3 : 3 ≤ S.R)
+    {ΩD : Set (Tor (ellT (T).L (T).mT))} (hD : GridDirichlet T hM hR ΩD) [Fact (S.IsWide ΩD)] (hR3 : 3 ≤ S.R)
     (h22 : 22 * S.L ^ mw < S.L ^ S.mM) (c : LBond (oldSeq S n)) (hc : FromBO S n c)
     (Ys : Set (Site (SequenceAverages.N0 T)))
     (hYs : ∀ y : Site (SequenceAverages.N0 T),
@@ -38,7 +38,12 @@ theorem cube_of_ball (hn : n < S.k) {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).
         ((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k n / 2 → y ∈ Ys) :
     ∃ q : Cube T hM hR, (toDomainsDirichlet _ hM hR hD).InD q ∧ (q.1 : ℕ) = n ∧
       LayerBump.initialFine (oldSeq S n) c ∈ enl (S := T) q 0 ∧ enl (S := T) q 9 ⊆ Ys := by
-  obtain ⟨q, hq, hx⟩ := exists_inD_enl0 hD (LayerBump.initialFine (oldSeq S n) c)
+  -- the first end lies in `Ω_D`
+  have hxD : (T).ef (LayerBump.initialFine (oldSeq S n) c) ∈ ΩD := by
+    have h1 := (retained_of_fromBO (hmw := hmw) (hC := hC) hn (stepIn_walk (ΩD := ΩD) hmw hC hn hR) hc).1
+    have e : (T).ef (LayerBump.initialFine (oldSeq S n) c) = c.1.2.1 := LayerBump.ef_initialFine (oldSeq S n) c
+    rw [e]; exact h1
+  obtain ⟨q, hq, hx⟩ := exists_inD_enl0 hD (LayerBump.initialFine (oldSeq S n) c) hxD
   have hqn := index_eq_of_enl S hn mw hmw hC hD 0 (by omega) q hq c hc hx
   refine ⟨q, hq, hqn, hx, fun y hy => hYs y ?_⟩
   have hd0 : dist ((T).ef (LayerBump.initialFine (oldSeq S n) c)) (cubeC hM hR (q := q)) ≤

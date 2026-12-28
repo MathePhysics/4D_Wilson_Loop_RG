@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.SecondEntry21
+public import CoreLean.GridU17
+public import CoreLean.RealWalkFamiliesII
+public import CoreLean.SecondEntry12
 
 @[expose] public section
 

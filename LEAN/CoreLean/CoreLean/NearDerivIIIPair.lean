@@ -1,9 +1,6 @@
 module
 
-public import CoreLean.NearDerivIV
-public import CoreLean.DD2
-public import CoreLean.DT4a
-public import CoreLean.Hessian
+public import CoreLean.NearDerivII
 
 @[expose] public section
 
@@ -68,18 +65,57 @@ theorem pair_gauge_of_bonds (hG : G.LieInput) {X : Set (Tor (ellT S.L S.mT))}
     rw [formValue_on S _ hb]
     rfl
 
+variable {S} in
+/-- **The field of the chart at real data has its values in `𝔤`** (`thm:background-field`(iii)). -/
+theorem zoneHK_mem_lie {hG : G.LieInput} {Q : PairSetting hG S} {Z : Set (Tor (ellT S.L S.mT))} {j : ℕ}
+    {hj : j ≤ S.k} (c : ZoneChart S Q Z j hj) {B : LBond (zoneT S Q Z j hj) → G.lieCSubmodule hG}
+    (hB : ‖B‖ < Q.P.C_d * cubeEps S Q) (hBr : ∀ cb, ((B cb : G.lieCSubmodule hG) : Mat) ∈ G.lie) (μ : Fin 4)
+    (x : Site (SequenceAverages.N0 S)) : ((zoneHK c B μ x : G.lieCSubmodule hG) : Mat) ∈ G.lie := by
+  have hBd : ‖dataL hG _ B‖ < Q.P.C_d * cubeEps S Q := by rw [norm_dataL]; exact hB
+  obtain ⟨-, -, hAll⟩ := c.move
+  obtain ⟨-, -, -, -, -, -, -, -, hre, -⟩ := hAll (dataL hG _ B) hBd (fun cb => (B cb).2)
+  have hr := (hre fun cb => by rw [dataL_apply]; exact hBr cb).1 μ x
+  have e := congrFun (congrFun (zoneHK_lift c hB) μ) x
+  have e' : liftFormL hG (zoneHK c B) μ x = ((zoneHK c B μ x : G.lieCSubmodule hG) : Mat) := rfl
+  rw [← e', e]
+  exact hr
+
+omit [NeZero N] in
+variable {S} in
+/-- **The pair of `e^{ia₀𝐀}` on `X` is real for a `𝔤`-valued form `𝐀`.** -/
+theorem fieldPair_real (hG : G.LieInput) (X : Set (Tor (ellT S.L S.mT)))
+    {A : Fin 4 → Site (SequenceAverages.N0 S) → G.lieCSubmodule hG}
+    (hA : ∀ μ x, ((A μ x : G.lieCSubmodule hG) : Mat) ∈ G.lie) :
+    (∀ b, (fieldPair hG X (liftForm hG A)).1 b ∈ G.carrier) ∧ (∀ b, (fieldPair hG X (liftForm hG A)).2 b ∈ G.lie) := by
+  have hE : ∀ μ x, expMul (aC S) (liftForm hG A) (fun _ _ => 1) μ x ∈ G.carrier := fun μ x => by
+    change expU ((Complex.I * aC S) • liftForm hG A μ x) * 1 ∈ G.carrier
+    rw [mul_one, mul_smul]
+    exact expU_mem_of_lie (G.smul_mem_lie (hA μ x) (a0 S))
+  exact ⟨fun b => hE _ _, fun b => current_mem_lie hG (a0 S) hE _ _⟩
+
+variable {S} in
+/-- **The pair of the configuration `e^{ia₀𝓗(B)}` of a chart at real data is real.** -/
+theorem zoneE_pair_real {hG : G.LieInput} {Q : PairSetting hG S} {Z : Set (Tor (ellT S.L S.mT))} {j : ℕ}
+    {hj : j ≤ S.k} (c : ZoneChart S Q Z j hj) (X : Set (Tor (ellT S.L S.mT))) {B : LBond (zoneT S Q Z j hj) → G.lieCSubmodule hG}
+    (hB : ‖B‖ < Q.P.C_d * cubeEps S Q) (hBr : ∀ cb, ((B cb : G.lieCSubmodule hG) : Mat) ∈ G.lie) :
+    (∀ b, (restrictPair S X (zoneE c (dataL hG _ B)) (current (aC S) hG (zoneE c (dataL hG _ B)))).1 b ∈ G.carrier) ∧
+      ∀ b, (restrictPair S X (zoneE c (dataL hG _ B)) (current (aC S) hG (zoneE c (dataL hG _ B)))).2 b ∈ G.lie := by
+  rw [zoneE_eq c hB]
+  exact fieldPair_real hG X (A := zoneHK c B) fun μ x => zoneHK_mem_lie c hB hBr μ x
+
 /-- **The terms at gauge-related pairs agree.** -/
 theorem term_gauge_of_bonds {hG : G.LieInput} {Q : PairSetting hG S} {j : ℕ} {α₀ α₁ E₀ κ : ℝ}
-    (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))} (hXl : IsLocDomain S j X)
+    (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))} (hXl : IsLocDomain S j X)
     {z : Tor (ellT S.L S.mT)} (hz : z ∈ S.TL j ∩ X) {Wf : Set (Site (SequenceAverages.N0 S))}
     (Y₁ Y₂ : Config N (SequenceAverages.N0 S)) (w : Site (SequenceAverages.N0 S) → Matˣ) (hwG : ∀ x, w x ∈ G.carrier)
     (hComplex : G.carrier ≤ G.complexified)
     (hYW : ∀ b ∈ supportBondSet S Wf, Y₂ b.1 b.2 = (Y₁.gauge w) b.1 b.2)
     (hX : ∀ μ x, x ∈ bondsOf (fineSet S X) μ → IsInteriorBond S Wf μ x)
-    (h₁ : restrictPair S X Y₁ (current (aC S) hG Y₁) ∈ pairSpace₂ Q j X α₀ α₁) :
+    (h₁ : restrictPair S X Y₁ (current (aC S) hG Y₁) ∈ T.dom.set X)
+    (hr : (∀ b, (restrictPair S X Y₁ (current (aC S) hG Y₁)).1 b ∈ G.carrier) ∧ ∀ b, (restrictPair S X Y₁ (current (aC S) hG Y₁)).2 b ∈ G.lie) :
     T.E X (restrictPair S X Y₂ (current (aC S) hG Y₂)) z = T.E X (restrictPair S X Y₁ (current (aC S) hG Y₁)) z := by
   rw [pair_gauge_of_bonds S hG Y₁ Y₂ w (fun x => hComplex (hwG x)) hYW hX]
-  exact T.gauge_inv X hXl z hz _ h₁ w hwG
+  exact T.gauge_inv X hXl z hz _ h₁ hr.1 hr.2 w hwG
 
 end RetainedSmallField
 end CoreLean

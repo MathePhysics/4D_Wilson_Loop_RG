@@ -56,7 +56,7 @@ theorem cube_box_identity_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
     ∀ (cZ : ZoneChart S Q Z j (hjn.trans (Nat.le_of_succ_le hm))) {X : Set (Tor (ellT S.L S.mT))},
       IsLocDomain S j X → (∀ z ∈ X, ∀ w ∉ Z, gridSide S (S.L ^ S.mM) m' / 2 ≤ dist z w) →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
       Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * αb) ≤ 1 →
       Cct * (sp S.L S.k j / sp S.L S.k m) * (η + C₁₇ * (S.L : ℝ) ^ S.mM * αb) ≤ min α₀ α₁ →
     ∀ rZ : ℝ, Cct * (sp S.L S.k j / sp S.L S.k m) * (η + C₁₇ * (S.L : ℝ) ^ S.mM * αb) < rZ → rZ ≤ rB →

@@ -1,8 +1,9 @@
 module
 
-public import CoreLean.LAConsGood
-public import CoreLean.LACentres
 public import CoreLean.LACubeScaleSites
+public import CoreLean.LAConsGood
+public import CoreLean.WilsonLoop.Core.StepPoint
+public import CoreLean.LACentres
 public import CoreLean.LAOldConstituents
 public import CoreLean.LACritKFamily
 
@@ -68,7 +69,7 @@ theorem le_sc_walk {j : ℕ} (hjn : j ≤ n) {x : Site (SequenceAverages.N0 (TT)
 
 /-- **The hypotheses on the constituents at the background** (see the module documentation). -/
 theorem consGood_bg {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -115,7 +116,7 @@ theorem consGood_bg {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
     (hn : n + 1 ≤ S.k) (hRS : 27 ≤ S.R) (hΩ : S.Ω (n + 2) = ∅) (hLS : 15 ≤ S.L)
     (T : Finset (RetainedSmallField.OldTerm S)) (hT : ∀ τ ∈ T, τ.Mem OD)
     -- the holomorphy of the constituents at the fields with bounds
-    {η₁ η₃ α₀ α₁ E₀ κ : ℝ}
+    {η₁ η₃ α₀ α₁ E₀ κ : ℝ} {𝔡 : ∀ j : ℕ, RetainedSmallField.TermDomain Q j α₀ α₁}
     (hη₁ : 20 * C₁₉ * (TT).toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κ₁) * Bb ≤ η₁)
     (hη₃ : 20 * C₁₉ * (TT).toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κ₁) * Bb ≤ η₃)
     (hA1 : ∀ j X z, (RetainedSmallField.OldTerm.triple j X z).Mem OD →
@@ -123,21 +124,21 @@ theorem consGood_bg {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
       (H₀ : Form1 N (SequenceAverages.N0 S)), (∀ μ x, H₀ μ x ∈ G.lieC) →
       RetainedSmallField.FieldBounds S X j U₀ β η₁ H₀ →
       AnalyticAt ℂ (RetainedSmallField.consKf (S := S) hG Q OD E βs cZ U₀ hc Θc (.inl (.triple j X z, i))) H₀ ∧
-      RetainedSmallField.ParamCont Q α₀ α₁ E₀ κ
+      RetainedSmallField.ParamCont 𝔡 E₀ κ
         (fun E' β' => RetainedSmallField.consKf (S := S) hG Q OD E' β' cZ U₀ hc Θc (.inl (.triple j X z, i))) H₀)
     (hA3 : ∀ x : (Σ m : Fin (n + 1), {k : Fin 4 → Fin (StepCubes.stepQ S m) // RetainedSmallField.IsGood S m k}),
       1 ≤ (x.1 : ℕ) → (∃ y, RetainedSmallField.zetaSite (S := S) (n := n) (some ⟨x.1, x.2⟩) y ≠ 0) →
       ∀ H₀ : Form1 N (SequenceAverages.N0 S), (∀ μ x, H₀ μ x ∈ G.lieC) →
       RetainedSmallField.FieldBounds S (RetainedSmallField.cube4 S x.1 x.2.1) x.1 U₀ β η₃ H₀ →
       AnalyticAt ℂ (RetainedSmallField.consKf (S := S) hG Q OD E βs cZ U₀ hc Θc (.inr x)) H₀ ∧
-      RetainedSmallField.ParamCont Q α₀ α₁ E₀ κ
+      RetainedSmallField.ParamCont 𝔡 E₀ κ
         (fun E' β' => RetainedSmallField.consKf (S := S) hG Q OD E' β' cZ U₀ hc Θc (.inr x)) H₀) :
     ∀ i ∈ RetainedSmallField.consK12 OD T ∪ RetainedSmallField.consK3 S n,
       ConsGood S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g (Quad.move U' v) A κ₁ κp
         (consCc S n mw hmw' hC hmn i) (RetainedSmallField.consKf (S := S) hG Q OD E βs cZ U₀ hc Θc i) ∧
       ∀ σ : Finset (Tor (ellT (TT).L (TT).mT)), σ ⊆ centreSigma0 S n mw hmw' hC hmn (consCc S n mw hmw' hC hmn i) →
       ∀ t : σ → ℂ, (∀ c, ‖t c‖ < Real.exp κ₁) →
-        RetainedSmallField.ParamCont Q α₀ α₁ E₀ κ
+        RetainedSmallField.ParamCont 𝔡 E₀ κ
           (fun E' β' => RetainedSmallField.consKf (S := S) hG Q OD E' β' cZ U₀ hc Θc i)
           ((paramField hG S.mM n (centreYc S n mw hmw' hC (consCc S n mw hmw' hC hmn i)) σ ωH KH ω0 K0 ωT KT a₃ a₅
               (extendParam σ t) (Quad.move U' v)
@@ -183,9 +184,8 @@ theorem consGood_bg {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
         (fun Xf => RetainedSmallField.KAction_formP_sites (βs j) (OD.φ j) j z i' U₀
           (fun y hy => ef_mem_centreYc_hat S n mw hmw' hC hmn (RetainedSmallField.actCube S j z) y ⟨y, hy, rfl⟩) Xf)
         (fun σ _ t _ => RetainedSmallField.KAction_analyticAt (βs j) (OD.φ j) j z i' U₀ _), fun σ _ t _ => ?_⟩
-      intro Y' _ Ef βf Tf _ hβc _ Hc hHc y₀ _
-      exact ((RetainedSmallField.KAction_param_continuous (hβc j) (OD.φ j) j z i' _).comp
-        (continuous_id.prodMk hHc)).continuousAt
+      exact ⟨fun {_} _ Ef βf Tf _ _ hβc _ Hc hHc y₀ _ => ((RetainedSmallField.KAction_param_continuous (hβc j) (OD.φ j) j z i' _).comp
+        (continuous_id.prodMk hHc)).continuousAt, RetainedSmallField.KAction_linRel (OD.φ j) j z i' _ _⟩
   · obtain ⟨x, hx, rfl⟩ := Finset.mem_map.1 h
     obtain ⟨-, hm1, hζ⟩ := Finset.mem_filter.1 hx
     have hmn' : (x.1 : ℕ) ≤ n := Nat.lt_succ_iff.1 x.1.2

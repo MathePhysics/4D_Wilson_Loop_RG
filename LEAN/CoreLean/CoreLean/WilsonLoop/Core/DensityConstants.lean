@@ -19,23 +19,23 @@ structure, with the numbers of the tests and of the boundary fields which are fo
 * `DensityConstants.cubeTest`, `DensityConstants.boundaryParams`, `DensityConstants.historyTests`,
   `DensityConstants.historyNumbers`: the numbers of the plaquette tests, of the boundary fields
   and of the tests of the histories.
-* `DensityConstants.rotationRadius`, `DensityConstants.fieldRadius`,
-  `DensityConstants.boundaryRadii`: the common radii `θ_i = c_θ g_{i-1} / ε_{i-1}` and
-  `𝔡_i = c_h g_{i-1}² / ε_{i-1}` of the boundary and relic terms (`def:density`(v),
-  `thm:step-density`), for the couplings `g_j` of the system of parameters.
+* `DensityConstants.boundaryRadii`: the common radii `θ_i`, `𝔡_i` of the boundary and relic terms
+  (`def:density`(v)); `DensityConstants.HasCouplingRadii`: the radii
+  `θ_i = c_θ g_{i-1} / ε_{i-1}`, `𝔡_i = c_h g_{i-1}² / ε_{i-1}` of `thm:step-density`.
 
 ## Implementation notes
 
-* **The radii are formed with the couplings.**  The Core's radii `θ_i`, `𝔡_i` are constants of a
-  density for a given system of parameters, and `thm:step-density` takes them proportional to
-  `g_{i-1}` and `g_{i-1}²`.  The couplings are shared data of a density, and the numbers of a run
-  are those of all the histories of a tube, whose couplings differ; so the radii cannot be numbers
-  of `DensityConstants`, and are functions of the couplings with the numbers `c_θ`, `c_h`.  The
-  radii of `thm:step-density` are the only ones the Core uses (the proof of `thm:inductive`).
-* **The radii of a scale do not depend on the order of the density**: `θ_i` and `𝔡_i` read the
-  coupling `g_{i-1}` and the threshold `ε_{i-1}` only (`DensityConstants.rotationRadius_congr`).
-  So the terms which a step creates at the scale `n + 1` have the radii of the scales `i ≤ n` of
-  the old terms and the additional radii `θ_{n+1}`, `𝔡_{n+1}` (`thm:step-density`(iii)).
+* **The radii are constants of the density** (`def:density`: "two sequences of radii `(θ_i)`,
+  `(𝔡_i)` in `(0, 1]`", with the factor `f_R`): `rotationRadius`, `boundaryFieldRadius`, `fR`.
+  `thm:step-density` takes `θ_i = c_θ g_{i-1}/ε_{i-1}` and `𝔡_i = c_h g_{i-1}²/ε_{i-1}`
+  (`DensityConstants.HasCouplingRadii`), a property of the constants for one sequence of
+  couplings.  The terms which a step creates at the scale `n + 1` have the radii of the scales
+  `i ≤ n` of the old terms and the additional radii `θ_{n+1}`, `𝔡_{n+1}`
+  (`thm:step-density`(iii)), as both densities share the constants.
+* The constants of a run serve the histories of a tube, whose couplings may differ; with radii
+  fixed in the constants, `HasCouplingRadii` holds for one sequence of couplings only (the system's,
+  `RunData.IsConstructionSetting.hasCouplingRadii`).  An earlier version formed the radii from
+  the couplings of each density; which of the two the tube argument needs is open.
 
 ## References
 
@@ -75,14 +75,11 @@ the collection (`CollectionRadii`).  The numbers `ρ̄`, `ᾱ^c_0`, `ᾱ^c_1` en
 
 **The common radii.**  The Core counts among the constants of a density two sequences of radii
 `θ_i`, `𝔡_i ∈ (0, 1]`, which all its boundary and relic terms use (`def:density`(v)), and takes
-`θ_i = c_θ g_{i-1} / ε_{i-1}` and `𝔡_i = c_h g_{i-1}² / ε_{i-1}` in the step, in the operation
-and in `thm:inductive` (`thm:step-density`; the proof of `thm:inductive`: "We fix the radii of
-`thm:step-density` throughout").  These radii depend on the couplings `g_j` of the system of
-parameters, which are not among the numbers of this structure: they are shared data of a density
-(`DensityCouplings.coupling`), and the numbers of a run are the same for all the histories of a
-tube.  So the structure holds `c_θ` and `c_h`, and the radii are formed from them with the
-couplings (`DensityConstants.rotationRadius`, `DensityConstants.fieldRadius`): a density here has
-the radii of `thm:step-density`, not two free sequences.
+The radii `θ_i`, `𝔡_i` of the boundary and relic terms are two sequences of numbers, as in
+`def:density`(v) ("the constants include two sequences of radii"), and the factor `f_R` is a number
+of the density.  `thm:step-density` fixes `θ_i = c_θ g_{i-1} / ε_{i-1}` and
+`𝔡_i = c_h g_{i-1}² / ε_{i-1}` for the couplings `g_j` of the system of parameters; this is the
+hypothesis `DensityConstants.HasCouplingRadii`, stated where it is used.
 
 As in the Core ("here they are independent data, and the relations which the theorems need are
 stated where they are used", after `def:parameters`), the relations among the numbers are not
@@ -141,13 +138,18 @@ structure DensityConstants where
   ϱ : ℕ → ℝ
   /-- The bound `B₀` of the boundary terms. -/
   B₀ : ℝ
-  /-- The number `c_θ` of the radii of rotation `θ_i = c_θ g_{i-1} / ε_{i-1}` of the boundary and
-  relic terms (Core, `thm:step-density`, `def:density`(v)). -/
-  cθ : ℝ
-  /-- The number `c_h` of the radii of the boundary fields `𝔡_i = c_h g_{i-1}² / ε_{i-1}` of the
-  boundary and relic terms (Core, `thm:step-density`, `def:density`(v); not the number `c_h` of
-  Core `prop:history-regular`). -/
-  ch : ℝ
+  /-- The factor `f_R > 1` by which the terms which a step creates are defined beyond the radii
+  `α_{0,j}`, `α_{1,j}` (Core, `def:density`, `sec:labels`): the domains of the `𝐑`-terms, the
+  boundary terms and the relic terms lie in the spaces with the radii `f_R α_{0,j}`, `f_R α_{1,j}`. -/
+  fR : ℝ
+  /-- The radii of rotation `θ_i` of the boundary and relic terms, the same for the families of all
+  the scales (Core, `def:density`(v)). `thm:step-density` takes `θ_i = c_θ g_{i-1}/ε_{i-1}`
+  (`DensityConstants.HasCouplingRadii`). -/
+  rotationRadius : ℕ → ℝ
+  /-- The radii `𝔡_i` of the boundary fields of these terms, the same for the families of all the
+  scales (Core, `def:density`(v)). `thm:step-density` takes `𝔡_i = c_h g_{i-1}²/ε_{i-1}`
+  (`DensityConstants.HasCouplingRadii`). -/
+  boundaryFieldRadius : ℕ → ℝ
   /-- The radii `ρ`, the number `θ` and the numbers `ρ̄` of the collection (Core,
   `def:collection`). -/
   collection : CollectionRadii
@@ -231,59 +233,39 @@ def historyNumbers : HistoryNumbers C G where
 
 /-! ### The common radii of the boundary and relic terms -/
 
-/-- **The radius of rotation `θ_i = c_θ g_{i-1} / ε_{i-1}`** of the boundary and relic terms of a
-density, `i ≥ 1` (Core, `def:density`(v), `thm:step-density`), for the couplings `g_j` of the
-system of parameters. -/
-def rotationRadius (g : ℕ → ℝ) (i : ℕ) : ℝ :=
-  c.cθ * g (i - 1) / (c.ε (i - 1)).toReal
+/-- **The radii of `thm:step-density`** (Core): `θ_i = c_θ g_{i-1}/ε_{i-1}` and
+`𝔡_i = c_h g_{i-1}²/ε_{i-1}` for `1 ≤ i`, for numbers `c_θ`, `c_h` fixed in the construction and
+the couplings `g_j` of the system of parameters. `def:density`(v) takes any radii. -/
+structure HasCouplingRadii (cθ ch : ℝ) (g : ℕ → ℝ) : Prop where
+  /-- `θ_{i+1} = c_θ g_i / ε_i`. -/
+  rotationRadius_succ : ∀ i, c.rotationRadius (i + 1) = cθ * g i / (c.ε i).toReal
+  /-- `𝔡_{i+1} = c_h g_i² / ε_i`. -/
+  boundaryFieldRadius_succ : ∀ i, c.boundaryFieldRadius (i + 1) = ch * g i ^ 2 / (c.ε i).toReal
 
-/-- **The radius of the boundary fields `𝔡_i = c_h g_{i-1}² / ε_{i-1}`** of the boundary and relic
-terms of a density, `i ≥ 1` (Core, `def:density`(v), `thm:step-density`), for the couplings `g_j`
-of the system of parameters. -/
-def fieldRadius (g : ℕ → ℝ) (i : ℕ) : ℝ :=
-  c.ch * g (i - 1) ^ 2 / (c.ε (i - 1)).toReal
+/-- `θ_{i+1} > 0` for `c_θ > 0`, a positive coupling `g_i` and a positive finite threshold `ε_i`. -/
+theorem HasCouplingRadii.rotationRadius_succ_pos {cθ ch : ℝ} {g : ℕ → ℝ}
+    (h : c.HasCouplingRadii cθ ch g) {i : ℕ} (hc : 0 < cθ) (hg : 0 < g i)
+    (hε : 0 < (c.ε i).toReal) : 0 < c.rotationRadius (i + 1) := by
+  rw [h.rotationRadius_succ]
+  exact div_pos (mul_pos hc hg) hε
 
-/-- `θ_{i+1} = c_θ g_i / ε_i`. -/
-theorem rotationRadius_succ (g : ℕ → ℝ) (i : ℕ) :
-    c.rotationRadius g (i + 1) = c.cθ * g i / (c.ε i).toReal :=
-  rfl
-
-/-- `𝔡_{i+1} = c_h g_i² / ε_i`. -/
-theorem fieldRadius_succ (g : ℕ → ℝ) (i : ℕ) :
-    c.fieldRadius g (i + 1) = c.ch * g i ^ 2 / (c.ε i).toReal :=
-  rfl
-
-/-- The radius of rotation `θ_i` reads the coupling `g_{i-1}` only. -/
-theorem rotationRadius_congr {g g' : ℕ → ℝ} {i : ℕ} (h : g (i - 1) = g' (i - 1)) :
-    c.rotationRadius g i = c.rotationRadius g' i := by
-  rw [rotationRadius, rotationRadius, h]
-
-/-- The radius of the boundary fields `𝔡_i` reads the coupling `g_{i-1}` only. -/
-theorem fieldRadius_congr {g g' : ℕ → ℝ} {i : ℕ} (h : g (i - 1) = g' (i - 1)) :
-    c.fieldRadius g i = c.fieldRadius g' i := by
-  rw [fieldRadius, fieldRadius, h]
-
-/-- `θ_i > 0` for `c_θ > 0`, a positive coupling `g_{i-1}` and a positive finite threshold
-`ε_{i-1}`. -/
-theorem rotationRadius_pos {g : ℕ → ℝ} {i : ℕ} (hc : 0 < c.cθ) (hg : 0 < g (i - 1))
-    (hε : 0 < (c.ε (i - 1)).toReal) : 0 < c.rotationRadius g i :=
-  div_pos (mul_pos hc hg) hε
-
-/-- `𝔡_i > 0` for `c_h > 0`, a positive coupling `g_{i-1}` and a positive finite threshold
-`ε_{i-1}`. -/
-theorem fieldRadius_pos {g : ℕ → ℝ} {i : ℕ} (hc : 0 < c.ch) (hg : 0 < g (i - 1))
-    (hε : 0 < (c.ε (i - 1)).toReal) : 0 < c.fieldRadius g i :=
-  div_pos (mul_pos hc (pow_pos hg 2)) hε
+/-- `𝔡_{i+1} > 0` for `c_h > 0`, a positive coupling `g_i` and a positive finite threshold
+`ε_i`. -/
+theorem HasCouplingRadii.boundaryFieldRadius_succ_pos {cθ ch : ℝ} {g : ℕ → ℝ}
+    (h : c.HasCouplingRadii cθ ch g) {i : ℕ} (hc : 0 < ch) (hg : 0 < g i)
+    (hε : 0 < (c.ε i).toReal) : 0 < c.boundaryFieldRadius (i + 1) := by
+  rw [h.boundaryFieldRadius_succ]
+  exact div_pos (mul_pos hc (pow_pos hg 2)) hε
 
 /-- **The numbers of the families of boundary terms and of the relic terms of a density** (Core,
 `def:density`(v): "all boundary and relic terms at scale `j` use the same radii `θ_i`, `𝔡_i` for
 `1 ≤ i ≤ j`, with their respective margins"): the common radii of rotation and of the boundary
-fields, for the couplings `g_j` of the system of parameters, with a margin `λ`. -/
+fields, with a margin `λ`. -/
 @[simps]
-def boundaryRadii (g : ℕ → ℝ) (margin : ℝ) : BoundaryRadii where
-  rotation := c.rotationRadius g
+def boundaryRadii (margin : ℝ) : BoundaryRadii where
+  rotation := c.rotationRadius
   margin := margin
-  field := c.fieldRadius g
+  field := c.boundaryFieldRadius
 
 end DensityConstants
 

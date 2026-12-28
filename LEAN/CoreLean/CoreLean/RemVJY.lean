@@ -34,8 +34,7 @@ theorem VJQ_Y {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc : I
       (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       22 * S.L ^ mw < S.L ^ S.mM →
@@ -82,7 +81,7 @@ theorem VJQ_Y {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc : I
   obtain ⟨c₁, Cb₁, hc₁, hCb₁, HC⟩ := jacC_Y G hG hGc hN h h28 rM hrM
   obtain ⟨c₂, Cb₂, rd, Cd₂, hc₂, hCb₂, hrd, hCd₂, HB⟩ := jacB_Y G hG hGc hN h h28 rM hrM
   refine ⟨min c₁ c₂, Cb₁, Cb₂, rd, Cd₂, lt_min hc₁ hc₂, hCb₁, hCb₂, hrd, hCd₂, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 h22 RW 𝔔 h𝔔 U v W _ _ φ cset bset hcO hbO g Yr Y Ys
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 h22 RW 𝔔 h𝔔 U v W _ _ φ cset bset hcO hbO g Yr Y Ys
     hballC hballB w₀ hadm A₀ hA1 hdet hA2 hAd
   have h𝔔1 : ∀ q, 𝔔 q 0 ⊆ QSmall G c₁ 9 q := fun q _ hx => qSmall_mono_c (min_le_left _ _) (h𝔔 q hx)
   have h𝔔2 : ∀ q, 𝔔 q 0 ⊆ QSmall G c₂ 9 q := fun q _ hx => qSmall_mono_c (min_le_right _ _) (h𝔔 q hx)

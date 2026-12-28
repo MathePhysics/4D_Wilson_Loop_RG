@@ -36,7 +36,7 @@ theorem cube_inputs_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieIn
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {q : Cube S hM hR}
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] {q : Cube S hM hR}
         (hq : (toDomainsDirichlet S hM hR hD).InD q)
       (U : Config N (SequenceAverages.N0 S)) {α α₁ : ℝ}, 0 ≤ α → 0 ≤ α₁ → α + α₁ ≤ c →
         smallCfg G q.1 (enl q 9) U α α₁ →
@@ -52,7 +52,7 @@ theorem cube_inputs_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieIn
               (fun W => LogM (W : Mat)) U)
             (QpseqStar (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (fun _ => True)
               (fun W => LogM (W : Mat)) U))) ∧
-        IsUnit (ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+        IsUnit (ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
           (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
             (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U))) := by
   have hL3 : 3 ≤ 2 * h₀ + 1 := by omega
@@ -64,7 +64,7 @@ theorem cube_inputs_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieIn
   refine ⟨max mU mF, le_trans hmU (le_max_left _ _),
     min cq (min (1 / 32) (min (aU / (18 * Lr ^ 2)) (aF / (18 * Lr ^ 2)))),
     lt_min hcq (lt_min (by norm_num) (lt_min (by positivity) (by positivity))), ?_⟩
-  intro S hSh hnn hM hR e m' hme heM he hm hRe hD q hq U α α₁ hα hα₁ hc hU
+  intro S hSh hnn hM hR e m' hme heM he hm hRe ΩD hD hWD q hq U α α₁ hα hα₁ hc hU
   have hSL : S.L = 2 * h₀ + 1 := by rw [L_eq S, hSh]
   have hLS : Lr = (S.L : ℝ) := by rw [hLr, hSL]
   have hpos : 0 < 18 * Lr ^ 2 := by positivity
@@ -85,17 +85,17 @@ theorem cube_inputs_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieIn
   have hc' := fun (T : SeqDom) (hT : hS T = hS S) => hQG T (hT.trans hSh)
   have hCone : ConeHyp q U := coneHyp_of_smallCfg hc' hnn q hα hα₁ hcq' hU
   -- the units of the concrete layer and of the block operator
-  obtain ⟨hKF, hKM⟩ := hUnits S hSL hM hR hme heM he (le_trans (le_max_left _ _) hm) hRe' hD (wideDom_univ S)
+  obtain ⟨hKF, hKM⟩ := hUnits S hSL hM hR hme heM he (le_trans (le_max_left _ _) hm) hRe' hD Fact.out
     U U (fun _ _ _ => rfl) α α₁ hα hα₁ h32 haU' q hq hSmall5
   -- the unit of the fine `Δ'_𝖺` of the local sequence
-  obtain ⟨hKV, -⟩ := hFrame S hSL hM hR hme heM he (le_trans (le_max_right _ _) hm) hRe' hD (wideDom_univ S)
+  obtain ⟨hKV, -⟩ := hFrame S hSL hM hR hme heM he (le_trans (le_max_right _ _) hm) hRe' hD Fact.out
     U U (fun _ _ _ => rfl) α α₁ hα hα₁ h32 haF' q hq hSmall5
   have hop : scalarCubeOp hM hR hme heM hD U q =
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U) :
         Module.End ℂ (Site (SequenceAverages.N0 S) → Mat)) := by
     simp only [scalarCubeOp, dite_eq_left hq]
-  rw [hop, scalarCubeDir_univ hM hR hme heM hD hq] at hKV
+  rw [hop] at hKV
   exact ⟨hCone, hKF, hKM, hKV⟩
 
 end WalkFamilies

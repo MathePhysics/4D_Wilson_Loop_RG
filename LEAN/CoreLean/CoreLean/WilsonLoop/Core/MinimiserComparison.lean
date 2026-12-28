@@ -245,7 +245,8 @@ private theorem exists_isRestrictionComparison_of_eq [ConnectedSpace G.carrier]
     (h.ε_le_εMax.trans (min_le_left _ _)) ?_
   · obtain ⟨Ω, Z, U₀, hΩ, F, F₀, -, -, hcomp, htwo, ⟨r', hr', hmove⟩, horb⟩ := key
     exact isRestrictionComparison_of_retainedSupportComparisonAt hG hr hRM'
-      (W.supportCollar hM) hdom hval haMax h.ε_nonneg hr' rfl hcomp htwo hmove horb
+      (W.supportCollar hM) hdom hval haMax h.ε_nonneg hr' rfl hcomp htwo hmove
+      fun B hB hBl ↦ ⟨(horb B hB hBl).1, (horb B hB hBl).2.1⟩
   · exact Scales.toTorus_mono (h.Ω_subset j) hx
   · replace hx := (D'.ef_preimage_toTorus W.sites).subset hx
     exact Set.image_mono (Finset.coe_subset.2 h.W_subset) hx

@@ -44,7 +44,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 `C_S` (of the centre, in the uses) and is holomorphic at the differences of the fields formed with the parameters of
 `σ` on the polydisc of the radius `e^{κ₁}`; `ConsGood` gives it for every `σ ⊂ σ₀` (`ConsGood.at`). -/
 def ConsGoodAt {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -67,7 +67,7 @@ def ConsGoodAt {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
 
 /-- `ConsGood` gives `ConsGoodAt` at every `σ ⊂ σ₀`. -/
 theorem ConsGood.at {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    {hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))} {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} {hD : GridDirichlet (TT) hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}
@@ -87,7 +87,7 @@ theorem ConsGood.at {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
 
 /-- **The bound of one term of a constituent from the data on `Y(σ)`** (see the module documentation). -/
 theorem consTQ_bound_loc {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -230,7 +230,7 @@ theorem ad_le_two_of_mem {n' : ℕ} [NeZero n'] {Ub : Config N n'} (hUbG : ∀ �
 /-- **The terms of a constituent from a bound of its function at the fields with bounds, from the data on `Y(σ)`**
 (see the module documentation). -/
 theorem consTQ_bound_field_loc {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -276,7 +276,7 @@ theorem consTQ_bound_field_loc {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L 
       (∀ b ∈ γ', b.site ∈ RetainedSmallField.fineSet (TT) X ∧ b.plus ∈ RetainedSmallField.fineSet (TT) X) →
       γ'.length ≤ (TT).L ^ i → ∀ Z : Mat, ‖Ad (Ub.hol γ') Z‖ ≤ 2 * ‖Z‖)
     {η : ℝ} (hη : 20 * C₁₉ * (TT).toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κ₁) * Bb *
-      Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ^ (n - iX - 1) ≤ η)
+      Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ^ (n - iX - 1) ≤ η)
     -- the bound of the function at the fields with bounds
     {F₀ : ℝ} (hKB : ∀ H₀ : Form1 N (SequenceAverages.N0 (TT)), (∀ μ x, H₀ μ x ∈ G.lieC) →
       RetainedSmallField.FieldBounds (TT) X i Ub β η H₀ → ‖K H₀‖ ≤ F₀) :
@@ -300,7 +300,7 @@ theorem consTQ_bound_field_loc {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L 
   refine consTQ_bound_loc S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn C cset bset rM g U v K A hPF hc₁₂ hκ1 hκ₁
     hv hskew h𝔟 σ hσ hadm h𝔟s CS hK hKan fun t ht => ?_
   have ht' : ∀ c, ‖t c‖ < Real.exp κ₁ := fun c => (ht c).trans (Real.exp_lt_exp.2 hκ₁)
-  have hFB := fieldBounds_decay hG hPF hC₁₉ hL h27 hθ hr σ hσP U t v hv hskew hadm ht'
+  have hFB := fieldBounds_decay hG hPF hC₁₉ hL hθ hr σ hσP U t v hv hskew hadm ht'
     (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) σ)
       (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move U v) A))
     (fun c => h𝔟 c.val) h𝔟s hlayer hBb0 hBb hc1 hL9 hβ hN iX hj hAd

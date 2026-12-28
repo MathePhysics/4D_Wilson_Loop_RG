@@ -1,6 +1,17 @@
 module
 
-public import CoreLean.GridDom1
+public import CoreLean.GridBox
+public import CoreLean.GridLocalLayer
+public import CoreLean.WilsonLoop.Lattice.PlaqIn
+public import Mathlib.Algebra.Group.ForwardDiff
+public import Mathlib.Algebra.Lie.Semisimple.Basic
+public import Mathlib.Algebra.Lie.TraceForm
+public import Mathlib.Analysis.Calculus.ImplicitContDiff
+public import Mathlib.Analysis.InnerProductSpace.NormDet
+public import Mathlib.GroupTheory.GroupAction.Blocks
+public import Mathlib.GroupTheory.SemidirectProduct
+public import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+public import Mathlib.MeasureTheory.Measure.Tilted
 
 @[expose] public section
 
@@ -79,6 +90,8 @@ def restrict (X₀ : Set (Site (SequenceAverages.N0 G.T))) (h : X₀ ⊆ G.X) : 
     τ := G.τ.restrict h
     hcorr := (fun x hx i => G.hcorr x (h hx) i)
     hOcorr := (fun x hx => G.hOcorr x (h hx))
+    hDcorr := (fun x hx => G.hDcorr x (h hx))
+    hDstep := (fun x hx => G.hDstep x (h hx))
     hpu := (fun q hq hqn hbox z hz hze => G.hpu q hq hqn (fun w hw => h (hbox w hw)) z (h hz) hze)
     hlb := (fun c hc => G.hlb c (h hc))
     hlb' := (fun c' w hw he => G.hlb' c' w (h hw) he) }

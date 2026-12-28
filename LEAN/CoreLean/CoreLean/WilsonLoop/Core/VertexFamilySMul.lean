@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.VertexCalculusSmul
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CovariantSMul
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMapSMul
 public import CoreLean.WilsonLoop.Core.VertexFamily
 

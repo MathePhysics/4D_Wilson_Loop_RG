@@ -265,7 +265,7 @@ theorem admissible_pull {𝔔 : DomFamily (S := G.T) (hM := G.hM) (hR := G.hR) (
   have hPn : G.S.L ^ (G.mw + (q.1 : ℕ)) ≤ G.S.L ^ (G.mw + G.n) := Nat.pow_le_pow_right G.S.Lpos (by omega)
   have hsm0 := G.hsm
   have hsm0' := G.hsm'
-  have hq' := (G.τ.inD_cubeMap_iff G.hk G.hL rfl G.hD G.hD' G.hcorr q (by omega) h0
+  have hq' := (G.τ.inD_cubeMap_iff G.hk G.hL rfl G.hD G.hD' G.hcorr G.hDcorr q (by omega) h0
     (by show 2 * G.S.L ^ (G.mw + (q.1 : ℕ)) < _; omega) (by show 2 * G.S.L ^ (G.mw + (q.1 : ℕ)) < _; omega)).2 hq
   have hsub' : enl (G.cm q) (r + 9) ⊆ G.τ.map '' Y := fun y hy => by
     obtain ⟨x, hx, rfl⟩ := G.pre_exists hg (hsub.trans hY) hsa hy

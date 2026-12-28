@@ -101,14 +101,15 @@ theorem Z_subset_Z_step : ℓ.Z n ⊆ (ℓ.step σ hLR).Z (n + 1) :=
   step_Z_of_ne σ hLR n.lt_succ_self.ne ▸ (ℓ.step σ hLR).Z_mono n.le_succ
 
 /-- **A component of `Z_n` lies in exactly one component of `Z_{n+1}`** (Core, `def:density`(iv) for
-the new term of `lem:step-term`): it is connected and lies in `Z_{n+1}`
-(`existsUnique_mem_largeComponents_of_isConn`). -/
+the new term of `lem:step-term`): it is touch-connected and lies in `Z_{n+1}`
+(`existsUnique_mem_largeComponents_of_isTouchConn`). -/
 theorem existsUnique_mem_largeComponents_step {Y : Finset (C.pi n ℓ.ord_le).Idx}
     (hY : Y ∈ ℓ.largeComponents) :
     ∃! X, X ∈ (ℓ.step σ hLR).largeComponents ∧
       (C.pi n ℓ.ord_le).unionSites Y ⊆ (C.pi (n + 1) hk).unionSites X :=
-  existsUnique_mem_largeComponents_of_isConn (ℓ := ℓ.step σ hLR) (C.grid_side_dvd _ _ (by omega))
-    (isConn_of_mem_largeComponents hY)
+  existsUnique_mem_largeComponents_of_isTouchConn (ℓ := ℓ.step σ hLR)
+    (C.grid_side_dvd _ _ (by omega))
+    (isTouchConn_of_mem_largeComponents hY)
     ((unionSites_subset_Z_of_mem_largeComponents hY).trans (Z_subset_Z_step σ hLR))
 
 /-- **A bond of `T^{(n)}` with no end in `Ω_{n+1}` has both ends in `Z_{n+1}`**, in particular a

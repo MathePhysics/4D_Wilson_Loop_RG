@@ -69,7 +69,9 @@ theorem _root_.CoreLean.RetainedSmallField.BgCube.mono_C {S : SeqDom} {Q : PairS
   exact ⟨wr, wc, hwr, fun x hx => ⟨(hw x hx).1, (hw x hx).2.trans
     (mul_le_mul_of_nonneg_right hC (mul_nonneg hM (add_nonneg hαb hαb)))⟩⟩
 
-/-- **The objects of the step exist** (see the module documentation). -/
+/-- **The objects of the step exist** (see the module documentation). The gauges of the cubes for the pairs may be taken as any gauges with a property `Pg`
+which does not mention the background, and the charts of the boxes are chosen from the pair setting alone: with these the potentials of the pairs do not
+depend on the background. -/
 theorem exists_stepPot (β : ℝ) (hβ0 : 0 < β) (hβ1 : β < 1) (hβb : β ≤ P₀.βb) (mB RB RW : ℕ) (hRW : 32 * R₀.L < RW)
     (cu : ℝ) (hcu : 0 < cu) (mlow : ℕ) :
     ∃ (F : WalkNums) (mw₀ : ℕ), F.RW = RW ∧ F.β = β ∧ F.e = F.m' + 2 ∧ mlow ≤ F.m' ∧ 32 * R₀.L ≤ F.RX ∧ F.RW ≠ F.RX ∧
@@ -77,7 +79,9 @@ theorem exists_stepPot (β : ℝ) (hβ0 : 0 < β) (hβ1 : β < 1) (hβb : β ≤
     ∀ mw : ℕ, mw₀ ≤ mw → ∃ (B c₁₂ C₁₉ C₁₇ c₀ : ℝ) (R3 R5 : ℝ → ℝ), 0 < c₁₂ ∧ 0 ≤ C₁₉ ∧ 0 ≤ C₁₇ ∧ 0 < c₀ ∧ c₀ ≤ 1 ∧
       (∀ κp, 0 < R3 κp ∧ 0 < R5 κp) ∧
     ∀ CS crl c₁₁ cdp am cs cα : ℝ, 0 < crl → crl ≤ c₀ → 0 < c₁₁ → 0 < cdp → 0 < am → 0 < cs → 0 < cα →
-    ∃ c₁ X : ℝ, 0 < c₁ ∧ ∀ {ν : SettingNumbers} {κ mm aV0 aV1 B₃ εBF cloc : ℝ} {k n mM : ℕ}
+    ∃ (c₁ X : ℝ) (Pg : ∀ {S : SeqDom} (Q : PairSetting hG S) {n : ℕ} (hj : n < S.k) (a₀ a₁ : ℝ),
+        (∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ S m) // IsGood S m k}),
+          CubeGauge Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 a₀ a₁ (baseSite S m k.1)) → Prop), 0 < c₁ ∧ ∀ {ν : SettingNumbers} {κ mm aV0 aV1 B₃ εBF cloc : ℝ} {k n mM : ℕ}
       (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM) (γ cΓ c αp₀ αp₁ α₀ α₁ : ℝ),
       ν.βd = β → ν.RW = RW → ν.mw = mw → P₀.ϱ ≤ ν.layer.ϱb → 2 ≤ κ → X ≤ (R₀.L : ℝ) ^ mM →
       2 ^ (14 : ℕ) * (2 ^ (10 : ℕ) * κ + 1 / 2) ≤ F.δ * (R₀.L : ℝ) ^ mM →
@@ -86,9 +90,12 @@ theorem exists_stepPot (β : ℝ) (hβ0 : 0 < β) (hβ1 : β < 1) (hβb : β ≤
       0 < cloc → (R₀.L : ℝ) ^ mM * cloc ≤ c₁ * min mm (min γ cΓ) → cloc ≤ αp₁ →
       0 < c → (R₀.L : ℝ) ^ mM * c ≤ c₁ * min mm (min γ cΓ) → c ≤ αp₀ → c ≤ αp₁ →
       6 * αp₀ ≤ R₀.L * α₀ → 2 * αp₁ ≤ R₀.L * α₁ → (R₀.L : ℝ) ^ mM * (𝒢.Q.Br * αp₀ + αp₁) ≤ c₁ * min γ cΓ →
-      Nonempty (StepPot G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM mB RB
+      (∃ gp, Pg 𝒢.Q 𝒢.step.lt_k (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁) gp) ∧
+      ∀ gp, Pg 𝒢.Q 𝒢.step.lt_k (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁) gp →
+      ∃ D : StepPot G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM mB RB
         ⟨F, mw, B, c₁₂, C₁₉, C₁₇, CS, cu, crl, c₁₁, cdp, am, cs, cα⟩ 𝒢 (R3 (2 ^ (10 : ℕ) * κ + 1 / 2))
-        (R5 (2 ^ (10 : ℕ) * κ + 1 / 2)) γ cΓ c αp₀ αp₁ α₀ α₁) := by
+        (R5 (2 ^ (10 : ℕ) * κ + 1 / 2)) γ cΓ c αp₀ αp₁ α₀ α₁,
+        D.gp = gp ∧ D.O.cZ = fun τ hj => Classical.choice ⟨D.O.cZ τ hj⟩ := by
   obtain ⟨F, C₁₇o, mwo, f1, f2, f3, f4, f5, f6, -, HO⟩ := exists_stepObjs G hG hGc hconn hN R₀ hR₀ P₀ hP₀ hrM β hβ0 hβ1 hβb
     RW (32 * R₀.L) (by have := R₀.Lpos; omega) le_rfl hRW.le cu hcu mlow
   obtain ⟨mws, HS⟩ := exists_stepSizes R₀ hR₀ (θ := F.δ / 4) (by linarith only [F.δ_pos]) P₀.δ_pos
@@ -130,7 +137,10 @@ theorem exists_stepPot (β : ℝ) (hβ0 : 0 < β) (hβ1 : β < 1) (hβb : β ≤
       ((ev 2 P₀.aV1 haV1).and ((ev (C₁₇p * 2) (1 / 2) one_half_pos).and ((ev (Kd * (3 * Cdl)) c₁₁p hc₁₁p).and
       ((ev (C₁₇p * (Kd * (3 * Cdl))) (1 / 2) one_half_pos).and self_mem_nhdsWithin)))))))))))))).exists
   have hc₁ : 0 < c₁ := hc₁
-  refine ⟨c₁, max M₀ (max Xs Xz), hc₁, ?_⟩
+  refine ⟨c₁, max M₀ (max Xs Xz), fun {S} Q {n} hj a₀ a₁ gp => ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ S m) // IsGood S m k}),
+    ∃ (c : CubeChart Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1)
+      (g : CubeGauge Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (Kd * a₀) (Kd * a₁) (baseSite S m k.1)) (g0 : a₀ ≤ Kd * a₀) (g1 : a₁ ≤ Kd * a₁),
+      gp m k = g.mono g0 g1 ∧ IsPairCube Q cbg C₁₇p m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 c g, hc₁, ?_⟩
   intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 γ cΓ c αp₀ αp₁ α₀ α₁ n1 n2 n3 n4 hκ hX hδM hmm hα₀ hα₁ hmin hγ hγle hcΓ hcΓ1
     hcΓE hcl0 hMcl hclp hc0 hMc hcp₀ hcp₁ hsix htwo hMα
   obtain ⟨hX0, hX⟩ := max_le_iff.1 hX
@@ -200,12 +210,19 @@ theorem exists_stepPot (β : ℝ) (hβ0 : 0 < β) (hβ1 : β < 1) (hβb : β ≤
     linarith only [this]
   have hy1 : (R₀.L : ℝ) ^ mM * (αp₀ + αp₁) ≤ c₁ := hy.trans (mul_le_of_le_one_right hc₁.le ((min_le_left _ _).trans hγ1))
   -- the background
-  have hreg : RegularField 𝒢.S hG 𝒢.D.U cloc := regularField_mono 𝒢.D.U_regular 𝒢.small
-  have hreg0 : RegularField 𝒢.S hG 𝒢.D.U 𝒢.Q.P.aV0 :=
-    regularField_mono hreg (by rw [e_aV0]; have := key zero_le_one a6; linarith only [this])
-  have hdata : ∀ c, layerData 𝒢.S 𝒢.D.U c ∈ G.carrier := fun c => by rw [𝒢.D.minimal.1.2]; exact 𝒢.D.V_G c
-  have hland := HZ 𝒢.S n hSL hj 𝒢.wide hRS (𝒢.step.empty _ (by omega)) (by rw [hLM]; exact hXz) hmw' hC 𝒢.D.U cloc hcl0.le
-    (by have := key zero_le_one a2; linarith only [this]) hreg 𝒢.D.critical
+  have hM3 : 3 ≤ 𝒢.S.L ^ 𝒢.S.mM := (by omega : 3 ≤ 𝒢.S.L).trans ((Nat.le_mul_of_pos_right _ (pow_pos hLp mw)).trans
+    ((Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ (by omega))).trans hRWM))
+  have hcol : SupportCollar 𝒢.S 𝒢.W := 𝒢.collar hM3
+  have hcrit : CriticalField 𝒢.S hG 𝒢.D.U := 𝒢.D.critical_of_collar hcol hRM2
+  have hWs : IsWalkSupport 𝒢.S n mw RW 𝒢.ΩD 𝒢.W := by rw [← n3, ← n2]; exact 𝒢.supportW
+  have hWp : IsWalkSupport 𝒢.S n mw RW 𝒢.ΩD 𝒢.Wp := by rw [← n3, ← n2]; exact 𝒢.support
+  have hGr : ∀ hM hR, GridDirichlet (walkSeq 𝒢.S n mw hmw' hC) hM hR 𝒢.ΩD := by subst n3; exact 𝒢.grid hmw' hC
+  have hreg : RetainedBaseFieldBounds (S := 𝒢.S) hG 𝒢.W 𝒢.D.U cloc := 𝒢.field_bounds
+  have hreg0 : RetainedBaseFieldBounds (S := 𝒢.S) hG 𝒢.W 𝒢.D.U 𝒢.Q.P.aV0 :=
+    retainedBaseFieldBounds_mono hreg (by rw [e_aV0]; have := key zero_le_one a6; linarith only [this])
+  have hland := HZ 𝒢.S n hSL hj 𝒢.wide hRS (𝒢.step.empty _ (by omega)) (by rw [hLM]; exact hXz) hmw' hC 𝒢.ΩD 𝒢.isWide
+    hGr _ 𝒢.W hWs 𝒢.D.U cloc hcl0.le
+    (by have := key zero_le_one a2; linarith only [this]) 𝒢.D.U_G 𝒢.D.U_outside hreg hcrit
   have hϱ : 𝒢.Q.P.ϱ ≤ 𝒢.Q.layer.ϱb := by rw [e_ϱ, e_layer]; exact n4
   have hβQ : 𝒢.Q.βd = β := e_β.trans n1
   have hγκ : γ * Real.exp (112 * (2 ^ (10 : ℕ) * κ + 1 / 2)) ≤ c₁₂ := by
@@ -216,11 +233,15 @@ theorem exists_stepPot (β : ℝ) (hβ0 : 0 < β) (hβ1 : β < 1) (hβb : β ≤
     norm_num
     linarith only [hκ]
   obtain ⟨O⟩ := HO γ hγ (hγ2.trans (min_le_left _ _)) 𝒢.S n hSL hj 𝒢.wide hRS 𝒢.step.empty (by rw [hLM]; exact hX0) hmw' hC
-    𝒢.Q e_P hϱ hMQ (hβQ.trans f3.symm |>.trans f3) 𝒢.D.U cloc hcl0 (by
+    𝒢.ΩD hGr 𝒢.Q e_P hϱ hMQ (hβQ.trans f3.symm |>.trans f3) 𝒢.W hWs (𝒢.near_three hM3) 𝒢.D.U cloc hcl0 (by
       rw [hLM]
       refine hMcl.trans (mul_le_mul (by linarith only [a1]) (le_min (hmin3.trans hγ1) hmin3)
-        (le_min hmm0.le (le_min hγ.le hcΓ.le)) hcαo.le)) hreg 𝒢.D.critical hdata hland (2 ^ (10 : ℕ) * κ + 1 / 2)
+        (le_min hmm0.le (le_min hγ.le hcΓ.le)) hcαo.le)) 𝒢.D.U_G hreg hcrit hland (2 ^ (10 : ℕ) * κ + 1 / 2)
     (by linarith only [hκ]) (by rw [hLM]; exact hδM) hγκ
+  -- the charts of the boxes are chosen from the pair setting alone
+  obtain ⟨O, hO⟩ : ∃ O' : StepObjs hG rM F hj hmw' hC 𝒢.ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ (R3 (2 ^ (10 : ℕ) * κ + 1 / 2))
+      (R5 (2 ^ (10 : ℕ) * κ + 1 / 2)) cloc C₁₇o, O'.cZ = fun τ hj => Classical.choice ⟨O'.cZ τ hj⟩ :=
+    ⟨{ O with cZ := fun τ hj => Classical.choice ⟨O.cZ τ hj⟩ }, rfl⟩
   -- the gauges of the cubes
   have hKC : 0 < Kd * Cdl := by linarith only [hKdC]
   have h0 : cloc ≤ Kd * (2 * Cdl * (αp₀ + αp₁)) := by
@@ -234,19 +255,24 @@ theorem exists_stepPot (β : ℝ) (hβ0 : 0 < β) (hβ1 : β < 1) (hβb : β ≤
     have h3 : 0 ≤ (R₀.L : ℝ) ^ mM * (Kd * Cdl) * αp₀ := by positivity
     linarith only [h2, h3]
   have hcub := fun (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}) =>
-    HP 𝒢.S 𝒢.Q hSL e_P hϱ hMQ 𝒢.wide hRM2 𝒢.Q.βd_pos.le (by rw [hβQ]; exact hβb) 𝒢.D.U hreg0 𝒢.D.critical cloc hcl0 hreg
-      (by rw [hLM]; have := keyM zero_le_two a7; linarith only [this]) (by linarith only [key zero_le_two a7, hcl0])
-      (by rw [hLr]; exact key (by positivity) a8)
-      (by rw [hLr, e_B₃]; have := key (by positivity) a9; linarith only [this])
-      (by rw [e_Cd', e_aV1']; have := key (by positivity) a10; linarith only [this])
-      (by rw [e_aV1]; exact key zero_le_two a11)
-      (by rw [hLM]; have := keyM (by positivity) a12; linarith only [this]) h0 h1
+    HP 𝒢.S 𝒢.Q hSL e_P hϱ hMQ 𝒢.wide hRM2 𝒢.Q.βd_pos.le (by rw [hβQ]; exact hβb) (hcl0.le.trans h0) (hcl0.le.trans h1)
       (by rw [hLM]; exact hrad.trans a13)
       (by rw [hLM]; have h := mul_le_mul_of_nonneg_left hrad hC₁₇p.le; linarith only [h, a14])
-      m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 k.2
-  choose cc g hcg hgof hbg hgJ using hcub
+      m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1
   have g0 : 2 * Cdl * (αp₀ + αp₁) ≤ Kd * (2 * Cdl * (αp₀ + αp₁)) := le_mul_of_one_le_left (by positivity) hKd1
   have g1 : Cdl * αp₁ ≤ Kd * (Cdl * αp₁) := le_mul_of_one_le_left (by positivity) hKd1
+  refine ⟨?_, fun gp hgp => ?_⟩
+  · choose cc g hg using hcub
+    exact ⟨fun m k => (g m k).mono g0 g1, fun m k => ⟨cc m k, g m k, g0, g1, rfl, hg m k⟩⟩
+  choose cc g _ _ hgp hg using hgp
+  obtain rfl : gp = fun m k => (g m k).mono g0 g1 := funext fun m => funext fun k => hgp m k
+  have hbg := fun m k => (hg m k).bg hcol 𝒢.D.U 𝒢.D.U_G hreg0 hcrit cloc hcl0 hreg
+    (by rw [hLM]; have := keyM zero_le_two a7; linarith only [this]) (by linarith only [key zero_le_two a7, hcl0])
+    (by rw [hLr]; exact key (by positivity) a8)
+    (by rw [hLr, e_B₃]; have := key (by positivity) a9; linarith only [this])
+    (by rw [e_Cd', e_aV1']; have := key (by positivity) a10; linarith only [this])
+    (by rw [e_aV1]; exact key zero_le_two a11)
+    (by rw [hLM]; have := keyM (by positivity) a12; linarith only [this]) h0 h1 k.2
   have hSz := HS 𝒢.S n hSL hj hRS 𝒢.wide 𝒢.torus (by rw [hLM]; exact hXs) hmw' hC
   have hrw3 : (2 * F.RW + 20) * 𝒢.S.L * (𝒢.S.L : ℝ) ^ mw + 2 * (𝒢.S.L : ℝ) ^ 𝒢.Q.P.m₁ ≤ 3 * (𝒢.S.L : ℝ) ^ 𝒢.S.mM := by
     rw [f1]; linarith only [hsz, hm1M]
@@ -263,6 +289,7 @@ theorem exists_stepPot (β : ℝ) (hβ0 : 0 < β) (hβ1 : β < 1) (hβb : β ≤
                ϱs_le := by
                  have h2 : mw ≤ 𝒢.S.L ^ mw := (Nat.lt_pow_self (by omega)).le
                  exact (Nat.le_ceil _).trans (by exact_mod_cast hmwϱ.trans h2)
+               support := by rw [f1]; exact hWp
                RWM := by rw [f1]; exact hRWM
                κ_ge := hκ, γ_pos := hγ, γ_le := hγle, cΓ_pos := hcΓ, cΓ_le := hcΓE, c₁₂_pos := hc₁₂, C₁₉_nonneg := hC₁₉
                C₁₇_nonneg := by positivity
@@ -273,19 +300,20 @@ theorem exists_stepPot (β : ℝ) (hβ0 : 0 < β) (hβ1 : β < 1) (hβb : β ≤
                six := by rw [hLr]; exact hsix
                two := by rw [hLr]; exact htwo
                α₀_pos := hα₀, α₁_pos := hα₁, min_eq := hmin, mm_le := hmm
-               gp_w := fun m k q U A' => (hcg m k q U A').1
-               gp_of := fun m k => isCubeGaugeOf_mono_radii (hgof m k) g0 g1 hC₁₇p.le le_rfl le_rfl }
+               gp_w := fun m k q U A' => ((hg m k).eq q U A').1
+               gp_of := fun m k => isCubeGaugeOf_mono_radii (hg m k).of g0 g1 hC₁₇p.le le_rfl le_rfl }
            layer := HL 𝒢.S 𝒢.Q mw F.RW mm γ cΓ αp₀ αp₁ c hSL hmwl hrw3
              (by rw [f1]; linarith only [hsz, hLw]) hmm0 hγ hγ1 hcΓ hcΓ1 hc0 hcp₀ hcp₁
              (by rw [hLM]; exact hMc.trans (mul_le_mul_of_nonneg_right (by linarith only [a3])
                (le_min hmm0.le (le_min hγ.le hcΓ.le))))
              (by rw [hLM]; exact hy.trans (mul_le_mul_of_nonneg_right (by linarith only [a3]) (le_min hγ.le hcΓ.le)))
-           hmc := hmc, hRS := hRS, hmn := hSz.cells, reg0 := hreg0, reg := hreg, cloc_pos := hcl0
+           hmc := hmc, hRS := hRS, hmn := hSz.cells, collar := hcol, support := by rw [f1]; exact hWs, reg0 := ⟨𝒢.D.U_G, hreg0⟩
+           reg := ⟨𝒢.D.U_G, hreg⟩, crit := hcrit, cloc_pos := hcl0
            cloc_le := by have := key zero_le_one a6; linarith only [this]
            bg_sm := hMcl.trans (mul_le_mul (by linarith only [a5]) (min_le_left _ _)
              (le_min hmm0.le (le_min hγ.le hcΓ.le)) hcα.le)
-           gJ := fun m k q q' U A' h => hgJ m k q q' U A' h
-           gb := fun m k q U A' => ⟨rfl, rfl⟩ }⟩
+           gJ := fun m k q q' U A' h => (hg m k).congr q q' U A' h
+           gb := fun m k q U A' => ⟨rfl, rfl⟩ }, rfl, hO⟩
 
 end RetainedUnit
 end CoreLean

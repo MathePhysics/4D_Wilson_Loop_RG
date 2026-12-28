@@ -70,7 +70,8 @@ The existence of the numbers,
   proof, `c_bc ≤ 1/64` and `C₁₃ ≥ 24` (the Core: `C₁₃ ≥ max{12, 2 C_Ψ + 5 ‖φ₁'‖_∞}` with
   `C_Ψ = 64`; with upstream's `C_Ψ = 256` the move of `ψ_b` is at most `5h`, and `24 h ≤ ϑ_n`
   replaces `12 h ≤ ϑ_n`, `boundaryChange_apply_eq_or`).  The rate of the bound (i) is a rate
-  `δ ≤ δ₂` of `lem:old-tests` (ledger #513): the proposition holds at `O.withδ₂ δ`.
+  `δ ≤ δ₂` of `lem:old-tests` (ledger #513): the proposition holds at numbers `O'` with a smaller
+  `c₈` and a smaller rate.
 * **The boundary field** is the field of a configuration, `Label.stepBoundaryFieldLie`
   (`eq:covariant-boundary-field`) at `U_{n+1}`, the field which the densities read
   (`def:other-terms`(ii)); it is `eq:boundary-field` where the transports are trivial

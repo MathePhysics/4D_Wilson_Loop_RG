@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.OldTerms
 public import CoreLean.ParamLocalisationD
 public import CoreLean.RemEf
 
@@ -44,13 +45,13 @@ theorem tripleLayerNorm_rowsOf_le (Z : Set Torus) (r : retainedLayerBonds S (Set
   exact le_csSup (Set.finite_range _).bddAbove ⟨⟨c.val, Set.mem_univ _, Set.mem_univ _⟩, rfl⟩
 
 /-- **The projection onto the `𝔤^c`-valued rows multiplies the layer norm by at most its norm.** -/
-theorem layerNorm_rowsProj_le {G : GaugeGroup N} (hG : G.LieInput) (r : retainedLayerBonds S (Set.univ : Set Torus) → Mat) :
-    retainedLinearisingLayerNorm Set.univ (fun _ => 1) (RetainedUnit.rowsProj hG r) ≤
+theorem layerNorm_rowsProj_le {G : GaugeGroup N} (hG : G.LieInput) {Ω : Set Torus} (r : retainedLayerBonds S Ω → Mat) :
+    retainedLinearisingLayerNorm Ω (fun _ => 1) (RetainedUnit.rowsProj hG r) ≤
       ‖(G.lieCSubmodule hG).subtypeL.comp (RetainedSmallField.lieCProj hG)‖ *
-        retainedLinearisingLayerNorm Set.univ (fun _ => 1) r := by
+        retainedLinearisingLayerNorm Ω (fun _ => 1) r := by
   set K := ‖(G.lieCSubmodule hG).subtypeL.comp (RetainedSmallField.lieCProj hG)‖
   have hK : 0 ≤ K := norm_nonneg _
-  have hr := retainedLinearisingLayerNorm_nonneg (S := S) Set.univ (fun _ => 1) (fun _ => zero_le_one) r
+  have hr := retainedLinearisingLayerNorm_nonneg (S := S) Ω (fun _ => 1) (fun _ => zero_le_one) r
   refine Real.sSup_le (fun t ⟨c, hc⟩ => ?_) (mul_nonneg hK hr)
   rw [← hc]
   have hw : 0 ≤ retainedAverageLayerWeight S (fun _ => 1) (-1) c.val :=
@@ -58,12 +59,12 @@ theorem layerNorm_rowsProj_le {G : GaugeGroup N} (hG : G.LieInput) (r : retained
   have h1 : ‖RetainedUnit.rowsProj hG r c‖ ≤ K * ‖r c‖ :=
     ((G.lieCSubmodule hG).subtypeL.comp (RetainedSmallField.lieCProj hG)).le_opNorm (r c)
   have h2 : retainedAverageLayerWeight S (fun _ => 1) (-1) c.val * ‖r c‖ ≤
-      retainedLinearisingLayerNorm Set.univ (fun _ => 1) r :=
+      retainedLinearisingLayerNorm Ω (fun _ => 1) r :=
     le_csSup (Set.finite_range _).bddAbove ⟨c, rfl⟩
   calc retainedAverageLayerWeight S (fun _ => 1) (-1) c.val * ‖RetainedUnit.rowsProj hG r c‖
       ≤ retainedAverageLayerWeight S (fun _ => 1) (-1) c.val * (K * ‖r c‖) := mul_le_mul_of_nonneg_left h1 hw
     _ = K * (retainedAverageLayerWeight S (fun _ => 1) (-1) c.val * ‖r c‖) := by ring
-    _ ≤ K * retainedLinearisingLayerNorm Set.univ (fun _ => 1) r := mul_le_mul_of_nonneg_left h2 hK
+    _ ≤ K * retainedLinearisingLayerNorm Ω (fun _ => 1) r := mul_le_mul_of_nonneg_left h2 hK
 
 end WalkFamilies
 end CoreLean

@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.US15f7
+public import CoreLean.P3Y
+public import CoreLean.P3V0
 public import CoreLean.P3V2b
 
 @[expose] public section
@@ -73,7 +76,7 @@ theorem ulv_perS {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28 : 28 
       (mw₁ + mw₃ + mwF + mwI + mwU + n0 + nBs + nBp + nI1 + nI2) M₁ R₁ (max (max MstF MstI) (max MstU Mst₃)) ϱb
       ccube cE cGam cGam' aw γr (50 * R₀.L) (200 * R₀.L) mM (two_le_200L R₀) (by omega)
       (CU + CI * γU + 2 * CinvU) (min δU (min δD θU / 2 ^ 24)) γU γb γbU cGam'U := by
-  intro γ hγ hγU' S n hSL hn hR12 hM1 hR1 hϱ h10 hΩ2 hWide mw' hmw hC hTm hM hR e m' hme heM hWSv hsep hD Sb hSb
+  intro γ hγ hγU' S n hSL hn hR12 hM1 hR1 hϱ h10 hΩ2 hWide mw' hmw hC hTm hM hR e m' hme heM hWSv hsep ΩD hD _ Sb hSb
   dsimp only
   obtain ⟨B₀, hB₀⟩ : ∃ b : ℝ, b = CU + CI * γU + 2 * CinvU := ⟨_, rfl⟩
   have hB₀2 : 2 * CinvU ≤ B₀ := by rw [hB₀]; have := mul_nonneg hCI hγU.le; linarith
@@ -103,7 +106,14 @@ theorem ulv_perS {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28 : 28 
     have h : (120 : ℝ) ≤ ((walkSeq S n mw' hmw hC).L : ℝ) ^ (walkSeq S n mw' hmw hC).mT := by exact_mod_cast h120
     show (16 : ℝ) ≤ 2 * ((walkSeq S n mw' hmw hC).L : ℝ) ^ (walkSeq S n mw' hmw hC).mT
     linarith only [h]
-  obtain ⟨-, hii, -⟩ := hLUS (walkSeq S n mw' hmw hC) hTm hM hR hme heM hWS3 h16 (200 * R₀.L) hD (Or.inl rfl)
+  obtain ⟨-, hii, -⟩ := hLUS (walkSeq S n mw' hmw hC) hTm hM hR hme heM hWS3 h16 (200 * R₀.L) hD (isWide_oldSeq (S := S) n Fact.out)
+  -- the expansions of `Q` and `Q^*` cut to `Ω_D`
+  have hxQ' := fun Φ : Quad (walkSeq S n mw' hmw hC) N => exp_sigF1
+    (E := LBond (walkSeq S n mw' hmw hC) → Matrix (Fin N) (Fin N) ℂ) hD
+    (fun Φ => Qseq (walkSeq S n mw' hmw hC) (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) Φ.U) Φ
+  have hxQs' := fun Φ : Quad (walkSeq S n mw' hmw hC) N => exp_sigDat
+    (E := Form1 N (SequenceAverages.N0 (walkSeq S n mw' hmw hC))) hD
+    (fun Φ => QseqStar (walkSeq S n mw' hmw hC) (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) Φ.U) Φ
   obtain ⟨-, -, -, ⟨bQ, hQf, hxQ⟩, -, ⟨bQs, hQsf, hxQs⟩⟩ := hii (walkZ hD (200 * R₀.L)) (fun _ => rfl)
   -- `M` large for `δ₀`
   have hL0T : LargeFor (S := (walkSeq S n mw' hmw hC)) δ₀ := hn0 (walkSeq S n mw' hmw hC) hTL (by omega) hRM
@@ -123,8 +133,8 @@ theorem ulv_perS {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h28 : 28 
   obtain ⟨bY, hYf, hradY, hindY, hexpY⟩ := y_family_perS hG (RW := 200 * R₀.L) (KQ := uaKQ hD) (KQs := uaKQs hD) (ωG := gwsW hD 2 two_le_two_nat)
     (KG := gwsK hme heM hD G hG 2 two_le_two_nat) (two_le_200L R₀) hsep hD hClf hBw hδ₀
     hcc2 hcc3 ha2 hδ₀1 hδG hBr4 hBr8 hBlog hQf (fun q Φ Φ' h => by simp only [uaKQ, h])
-    (fun Φ hΦ => expOn_univ (field1_rest_univ β) (hxQ Φ hΦ)) hQsf (fun q Φ Φ' h => by simp only [uaKQs, h])
-    (fun Φ hΦ => expOn_univ (fun f => data_rest_univ f) (hxQs Φ hΦ)) hGf (fun Φ h1 h2 => hGx Φ ⟨h1, h2⟩)
+    (fun Φ _ => hxQ' Φ) hQsf (fun q Φ Φ' h => by simp only [uaKQs, h])
+    (fun Φ _ => hxQs' Φ) hGf (fun Φ h1 h2 => hGx Φ ⟨h1, h2⟩)
   have hMwT : ∀ {k : ℕ} {x : ℝ}, (∀ S : SeqDom, S.L = R₀.L → k ≤ S.mM → x ≤ (S.L : ℝ) ^ S.mM) → k ≤ (walkSeq S n mw' hmw hC).mM →
       x ≤ ((walkSeq S n mw' hmw hC).L : ℝ) ^ (walkSeq S n mw' hmw hC).mM := fun h hk => h (walkSeq S n mw' hmw hC) hTL hk
   have hsmE := mw_bs (S := (walkSeq S n mw' hmw hC)) (N := N) R₀ hTL (200 * R₀.L) hδ₀ hγb hCYdef hK1 hK1def (hMwT hnBs (by omega))

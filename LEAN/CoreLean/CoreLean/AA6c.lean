@@ -1,5 +1,11 @@
 module
 
+public import CoreLean.AA0
+public import CoreLean.AA2a
+public import CoreLean.AA2f
+public import CoreLean.AA3d
+public import CoreLean.AA4g
+public import CoreLean.AA5b
 public import CoreLean.AA6b
 
 @[expose] public section
@@ -35,30 +41,35 @@ theorem argument_admissible_ii_T (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
   obtain ⟨cB, BB, hcB, hBB, hCube⟩ := cube_box_gauge hG R₀.L m₁ hL3 R₀.L_odd hSize hBox
   have hL0 : (0 : ℝ) < R₀.L := by exact_mod_cast R₀.Lpos
   refine ⟨cB / (R₀.L : ℝ) ^ 3, BB * (R₀.L : ℝ) ^ 3, m₁, by positivity, by positivity, ?_⟩
-  intro S n hSL hnk _ hT10 mw RW hmw hsz h126 hC hM hR hD ccube cE cGam cGam' γ β βd RX hc0 hc1 hc2 hc3 hc48 _
-    hβ hββ hβd 𝔔 Ysh hYsh Yt a U A' K ψ p t n' γ₀ hUG hA'lie hKa hPl hJ hn' hLS Ub aC p'' Mstar Φ hM5 hcG h16
+  intro S n hSL hnk _ hT10 mw RW hmw hsz h126 hC hM hR ΩD hD _ ccube cE cGam cGam' γ β βd RX hc0 hc1 hc2 hc3 hc48 _
+    hβ hββ hβd 𝔔 Ysh hYsh W hWs Yt a U A' K ψ p t n' γ₀ hUG hA'lie hKa hPl hJ hn' hLS Ub aC p'' Mstar Φ hM5 hcG h16
   have hSLr : (S.L : ℝ) = R₀.L := by exact_mod_cast hSL
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have hL4 : 4 ≤ S.L := by rw [hSL]; omega
   have hc' : cGam' ≤ 1 / 48 := hc1.trans (hc2.trans (hc3.trans hc48))
   have hMstar0 : 0 ≤ Mstar := by positivity
+  have hinW : ∀ qc r, (toDomainsDirichlet (walkSeq S n mw hmw hC) hM hR hD).InD qc → r ≤ RW →
+      enl qc (r + 9) ⊆ fineSet S Ysh → enl qc (r + 9) ⊆ fineSet S (Ysh ∩ latSupport S W) :=
+    fun qc r hqc hr hY x hx => ⟨hY hx, ef_mem_latSupport.2 (hWs.enl_subset hqc hr hx)⟩
   -- the smallness, for the forms `A'` and `A'_R + izA'_I`
   have hsmall : ∀ (A'' : Form1 N (SequenceAverages.N0 S)) (n'' : ℝ), (∀ μ x, A'' μ x ∈ G.lieC) → 0 ≤ n'' →
-      (∀ x ∈ fineSet S Ysh, vectorBlockSpacing S x * ‖fun μ => A'' μ x‖ + vectorBlockSpacing S x ^ 2 *
-        ‖fun q : Fin 4 × Fin 4 => Transports.gradU (PairConcrete.aC S) U A'' q x‖ ≤ n'') →
+      FormBoundOn S (fineSet S (Ysh ∩ latSupport S W)) U A'' n'' →
       2 * (S.L : ℝ) ^ 2 * (BB * (R₀.L : ℝ) ^ 3) * Mstar * t + (S.L : ℝ) ^ 2 * n'' < cGam' →
       ∀ Φ' : Quad (walkSeq S n mw hmw hC) N, Φ'.U = moveC U (PairConcrete.aC S • A'') →
       ∀ qc r, (toDomainsDirichlet (walkSeq S n mw hmw hC) hM hR hD).InD qc → r ≤ RW →
         enl qc (r + 9) ⊆ fineSet S Ysh → Φ' ∈ QSmall G cGam' (r + 9) qc := by
     intro A'' n'' hlie hn0 hn hc Φ' hΦ' qc r hqc hr hY
-    have hsub9 : enl qc 9 ⊆ fineSet S Ysh := fun x hx => hY (by
+    have hsub9 : enl qc 9 ⊆ fineSet S (Ysh ∩ latSupport S W) := fun x hx => hinW qc r hqc hr hY (by
       refine (show dist _ _ ≤ (((9 : ℕ) : ℝ) + 1) * sM _ qc.1 from hx).trans
         (mul_le_mul_of_nonneg_right ?_ (sM_pos _).le)
       push_cast; linarith [(Nat.cast_nonneg r : (0 : ℝ) ≤ r)])
     obtain ⟨ht, -, -⟩ := argument_signs hG hD hnk hsz hqc hsub9 U A' K ψ p hPl hn' hLS
     have hField := argumentRegular_baseBounds (Z := fineSet S Yt) hG U ht hPl hJ
     have hw : Odd (S.L ^ (m₁ + (qc.1 : ℕ))) := S.L_odd.pow
-    obtain ⟨hM'le, hgauge⟩ := hCube hD hSL hnk hT10 hsz h126 hYsh U ht hUG hField hqc hr hY hw
+    obtain ⟨hM'le, hgauge⟩ := hCube hD hSL hnk hT10 hsz h126 U ht hUG hField hqc hr hw
+      fun x hx => ⟨⟨(bigBox_points hD hnk hT10 hsz h126 hYsh hqc hr hY hw hx).1,
+        ef_mem_latSupport.2 (bigBox_support hD hnk hT10 hsz h126 hWs hqc hr hw hx).1⟩,
+        (bigBox_points hD hnk hT10 hsz h126 hYsh hqc hr hY hw hx).2⟩
     set M' := (Finset.univ.sup (boxOf (S.L ^ (m₁ + (qc.1 : ℕ))) hw.pos (cubeLo hM hR qc (r + 9))
       (cubeHi hM hR qc (r + 9)) (cubeLo_le_hi hM hR qc (r + 9))).cells) * S.L ^ m₁ with hM'def
     have hM'R : (M' : ℝ) ≤ Mstar := by
@@ -77,7 +88,7 @@ theorem argument_admissible_ii_T (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
         _ ≤ cB := h2
     obtain ⟨u, A, hu, hA, hg, hKb⟩ := hgauge hbudget
     have hK0 : 0 ≤ BB * M' * ((S.L : ℝ) ^ 3 * t) := by positivity
-    refine qSmall_of_argument G hG hD hnk hT10 hsz hqc hr hY U A'' hlie hn0 hn hw hK0 u A hu hA hg hKb Φ' hΦ' ?_
+    refine qSmall_of_argument G hG hD hnk hT10 hsz hqc hr (hinW qc r hqc hr hY) U A'' hlie hn0 hn hw hK0 u A hu hA hg hKb Φ' hΦ' ?_
     have hL2 : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := one_le_pow₀ hL1
     have h3 : 2 * (BB * M' * ((S.L : ℝ) ^ 3 * t)) ≤ 2 * (S.L : ℝ) ^ 2 * (BB * (R₀.L : ℝ) ^ 3) * Mstar * t := by
       rw [← hSLr]
@@ -96,15 +107,16 @@ theorem argument_admissible_ii_T (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
     linarith
   refine ⟨(admissible_of_parts G hD RW n RX hc1 hc2 hc3 (fineSet S Ysh) Φ ?_ ?_).1, fun z hcz h16z => ?_⟩
   · intro qc r hqc hr hY
-    have hsub9 : enl qc 9 ⊆ fineSet S Ysh := fun x hx => hY (by
+    have hsub9 : enl qc 9 ⊆ fineSet S (Ysh ∩ latSupport S W) := fun x hx => hinW qc r hqc hr hY (by
       refine (show dist _ _ ≤ (((9 : ℕ) : ℝ) + 1) * sM _ qc.1 from hx).trans
         (mul_le_mul_of_nonneg_right ?_ (sM_pos _).le)
       push_cast; linarith [(Nat.cast_nonneg r : (0 : ℝ) ≤ r)])
     obtain ⟨-, hn'0, -⟩ := argument_signs hG hD hnk hsz hqc hsub9 U A' K ψ p hPl hn' hLS
     exact hsmall A' n' hA'lie hn'0 hn' hcG Φ rfl qc r hqc hr hY
   · intro qc hqc hY
+    replace hY := hinW qc 0 hqc (Nat.zero_le _) hY
     obtain ⟨ht, hn'0, hγ₀⟩ := argument_signs hG hD hnk hsz hqc hY U A' K ψ p hPl hn' hLS
-    have hv := vx_of_argument G hD hnk hT10 hsz hYsh hqc hY U hUG A' hn'0 hn' (hn'L n' ht hcG) K ψ p hKa hβ.le hββ
+    have hv := vx_of_argument G hD hnk hT10 hsz hWs hYsh hqc hY U hUG A' hn'0 hn' (hn'L n' ht hcG) K ψ p hKa hβ.le hββ
       hβd.le hLS hγ₀ hL4
     have : 6 * (S.L : ℝ) ^ 3 * γ₀ ≤ 16 * (S.L : ℝ) ^ 3 * γ₀ := by
       have : 0 ≤ (S.L : ℝ) ^ 3 * γ₀ := by positivity
@@ -115,23 +127,24 @@ theorem argument_admissible_ii_T (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
     refine (admissible_of_parts G hD RW n RX hc1 hc2 hc3 (fineSet S Ysh)
       (Quad.mix (S := walkSeq S n mw hmw hC) U A' K ψ p'' z) ?_ ?_).1
     · intro qc r hqc hr hY
-      have hsub9 : enl qc 9 ⊆ fineSet S Ysh := fun x hx => hY (by
+      have hsub9 : enl qc 9 ⊆ fineSet S (Ysh ∩ latSupport S W) := fun x hx => hinW qc r hqc hr hY (by
         refine (show dist _ _ ≤ (((9 : ℕ) : ℝ) + 1) * sM _ qc.1 from hx).trans
           (mul_le_mul_of_nonneg_right ?_ (sM_pos _).le)
         push_cast; linarith [(Nat.cast_nonneg r : (0 : ℝ) ≤ r)])
       obtain ⟨-, hn'0, -⟩ := argument_signs hG hD hnk hsz hqc hsub9 U A' K ψ p hPl hn' hLS
       refine hsmall (fun μ x => mixMat z (A' μ x)) ((1 + ‖z‖) * n')
         (fun μ x => mixMat_mem_lieC G hG z (hA'lie μ x)) (by positivity)
-        (fun x hx => formBound_mix G hUG A' z x (hn' x hx)) ?_ _ rfl qc r hqc hr hY
+        (formBound_mix G hUG A' z hn') ?_ _ rfl qc r hqc hr hY
       have e : (S.L : ℝ) ^ 2 * ((1 + ‖z‖) * n') = (S.L : ℝ) ^ 2 * (1 + ‖z‖) * n' := by ring
       rw [e]; exact hcz
     · intro qc hqc hY
+      replace hY := hinW qc 0 hqc (Nat.zero_le _) hY
       obtain ⟨ht, hn'0, hγ₀⟩ := argument_signs hG hD hnk hsz hqc hY U A' K ψ p hPl hn' hLS
       have hcz' : 2 * (S.L : ℝ) ^ 2 * (BB * (R₀.L : ℝ) ^ 3) * Mstar * t + (S.L : ℝ) ^ 2 * ((1 + ‖z‖) * n') <
           cGam' := by
         have e : (S.L : ℝ) ^ 2 * ((1 + ‖z‖) * n') = (S.L : ℝ) ^ 2 * (1 + ‖z‖) * n' := by ring
         rw [e]; exact hcz
-      have hv := vx_of_argument_mix G hD hnk hT10 hsz hYsh hqc hY U hUG A' hn'0 hn' z
+      have hv := vx_of_argument_mix G hD hnk hT10 hsz hWs hYsh hqc hY U hUG A' hn'0 hn' z
         (hn'L _ ht hcz') K ψ p hKa hβ.le hββ hβd.le hLS hγ₀ hL4
       have : 6 * (S.L : ℝ) ^ 3 * ((1 + ‖z‖) * γ₀) ≤ 16 * (S.L : ℝ) ^ 3 * (1 + ‖z‖) * γ₀ := by
         have : 0 ≤ (S.L : ℝ) ^ 3 * ((1 + ‖z‖) * γ₀) := by positivity

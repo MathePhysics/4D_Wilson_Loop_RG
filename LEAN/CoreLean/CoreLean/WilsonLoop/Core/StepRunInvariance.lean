@@ -4,7 +4,7 @@ public import CoreLean.WilsonLoop.Core.CarriedFactor
 public import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
 public import CoreLean.WilsonLoop.Core.GaugeActionAE
 public import CoreLean.WilsonLoop.Core.StepComponentForm
-
+public import CoreLean.WilsonLoop.Core.StepTermComponentForm
 /-!
 # The step keeps the gauge invariance of a term — `lem:step-term` (statement)
 

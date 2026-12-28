@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.SupW1
+public import CoreLean.MW2a
 public import CoreLean.MW2e5
 
 @[expose] public section

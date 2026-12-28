@@ -1,9 +1,7 @@
 module
 
 public import CoreLean.NearPartData
-public import CoreLean.NearFunctionTermsIV
-public import CoreLean.LocalUnitsCubeGeom
-public import CoreLean.BlockFormBumpAverage
+public import CoreLean.NearFunctionTerms
 
 @[expose] public section
 

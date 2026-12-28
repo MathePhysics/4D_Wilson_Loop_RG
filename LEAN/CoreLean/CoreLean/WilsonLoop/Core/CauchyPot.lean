@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ConstituentPot
 public import CoreLean.WilsonLoop.Core.ConstituentPotHolo
 
 /-!
@@ -86,14 +87,14 @@ def CauchyTerm.constituent (τ : CauchyTerm N S n κ ζ S₀) (hS₀ : ∀ i x, 
       · exact Or.inr (h μ x (hS₀ i x hx))
 
 /-- **The potential `𝐕_𝒯'(Y; q, A)`** (`prop:cauchy-potentials`(iv)) of the terms `τ_i`, `i ∈ T`. -/
-def cauchyPot (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (q : Quad (TT) N) (g : ℝ)
+def cauchyPot {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (q : Quad (TT) N) (g : ℝ)
     (A : Form1 N (nn (hS S) S.mT S.k n)) {ι : Type*} (T : Finset ι) (τ : ι → CauchyTerm N S n κ ζ S₀)
     (hS₀ : ∀ i x, ζ i x ≠ 0 → S.ef x ∈ gset S n (S₀ i)) (Y : Finset (scaleGrid S n).Idx) : ℂ :=
   constituentPot O q g A (T.sigma fun j => (τ j).𝒢) (fun c => (τ c.1).constituent hS₀ c.2) Y
 
 section Lemmata
 
-variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+variable {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {U₁ : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC))}
   {v₁ : Form1 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
     Form2 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×

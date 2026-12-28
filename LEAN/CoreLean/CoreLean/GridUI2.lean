@@ -46,7 +46,7 @@ lemma errOp_intertwine {S S' : SeqDom} (J : (LBond S → Mat) →ₗ[ℂ] (LBond
 
 /-- **The error terms of the parametrix of `(x + Γ_S)^{-1}`** (`uipK`): `errOp(𝒜_ι)Γ''_□h̄_□`. -/
 abbrev uiErrK {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {GG : GaugeGroup N} (hG : GG.LieInput)
-    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     (𝔔' : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)) {I : Type}
     (K : I → Quad S N → (LBond S → Mat) →L[ℂ] (LBond S → Mat)) (ω : I → RWalk hD RW) (KΓ : ℕ)
     (Sbs : Set (LBond S)) (x : ℝ) :

@@ -36,14 +36,14 @@ theorem cube_terms_box_holo (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
     ∀ (cZ : ZoneChart D.S D.Q Z j (hjn.trans (Nat.le_of_succ_le D.hm))) {X : Set (Tor (ellT D.S.L D.S.mT))},
       IsLocDomain D.S j X → (∀ z ∈ X, ∀ w ∉ Z, gridSide D.S (D.S.L ^ D.S.mM) m' / 2 ≤ dist z w) →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ), ∀ z ∈ D.S.TL j ∩ X,
+    ∀ (T : OldFamily (S := D.S) D.Q j α₀ α₁ E₀ κ), ∀ z ∈ D.S.TL j ∩ X,
       Cct * (D.η + D.γ₀) ≤ 1 → Cct * (sp D.S.L D.S.k j / sp D.S.L D.S.k D.m) * (D.η + D.γ₀) ≤ min α₀ α₁ →
       DifferentiableAt ℂ (fun H : Form1 N (SequenceAverages.N0 D.S) =>
         boxInt D.Q Z (hjn.trans (Nat.le_of_succ_le D.hm)) (nearTerm cZ T.E X z) D.h
           (cubeAp D.S D.m D.k D.Θ H) (cubeFieldA D.S D.Θ D.ζ H)) D.H ∧
       -- the data along the segment lie in a polydisc on which the box functions of all terms are holomorphic
       ∃ r : ℝ, 0 < r ∧
-        (∀ T' : RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ, ∀ B, ‖B‖ < r → AnalyticAt ℂ (nearTerm cZ T'.E X z) B ∧
+        (∀ T' : OldFamily (S := D.S) D.Q j α₀ α₁ E₀ κ, ∀ B, ‖B‖ < r → AnalyticAt ℂ (nearTerm cZ T'.E X z) B ∧
           ‖nearTerm cZ T'.E X z B‖ ≤ E₀ * Real.exp (-κ * linearSize D.S j X)) ∧
         ∀ t ∈ Icc (0 : ℝ) 1, AnalyticAt ℂ (fun p : Form1 N (SequenceAverages.N0 D.S) × Form1 N (SequenceAverages.N0 D.S) => boxB D.Q Z j (hjn.trans (Nat.le_of_succ_le D.hm)) p.1 p.2)
             (D.h, (t : ℂ) • cubeAp D.S D.m D.k D.Θ D.H) ∧

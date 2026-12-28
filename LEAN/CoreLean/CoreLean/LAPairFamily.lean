@@ -1,6 +1,8 @@
 module
 
+public import CoreLean.CoverPolarisation
 public import CoreLean.LAVgFamily
+public import CoreLean.LAConsRepFamily
 public import CoreLean.LAConsMoveFamily
 public import CoreLean.LACritQuadFamily
 public import CoreLean.LATransFamily
@@ -65,7 +67,7 @@ theorem sub_enl2Cells (hmn : S.mM + n ≤ (TT).mT + (TT).k) {Y₀ : Finset (Tor 
 
 /-- **The potential at a pair along a holomorphic family, the third kind at `Y`** (see the module documentation). -/
 theorem VpairQ_family_analyticAt_Y {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] HF)
     (ω0 : I0 → RWalk hD RW)
@@ -187,7 +189,7 @@ theorem VpairQ_family_analyticAt_Y {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT
 /-- **The potential at a pair along a holomorphic family**, with `h₃` for every constituent and lift (a corollary of
 `VpairQ_family_analyticAt_Y`). -/
 theorem VpairQ_family_analyticAt {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] HF)
     (ω0 : I0 → RWalk hD RW)

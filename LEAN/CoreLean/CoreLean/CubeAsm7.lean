@@ -1,7 +1,10 @@
 module
 
-public import CoreLean.CubeAsm6
-public import CoreLean.RetainedAdmissiblePairTransports
+public import CoreLean.BoxFunction5
+public import CoreLean.BoxFunction6
+public import CoreLean.CubeInv3
+public import CoreLean.CubeInv4
+public import CoreLean.CubeAsm2
 
 @[expose] public section
 
@@ -142,7 +145,7 @@ theorem cube_terms_v_box (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     ∀ (cZ : ZoneChart S Q Z j (hjn.trans (Nat.le_of_succ_le hn))) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
       (∀ z ∈ X, ∀ w ∉ Z, gridSide S (S.L ^ S.mM) m / 2 ≤ dist z w) →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
       Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ 1 →
       Cct * (sp S.L S.k j / sp S.L S.k n) * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ min α₀ α₁ →
       boxInt Q Z (hjn.trans (Nat.le_of_succ_le hn)) (nearTerm cZ T.E X z)

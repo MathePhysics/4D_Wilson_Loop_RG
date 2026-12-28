@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.WalkEnds0
+public import CoreLean.LW1b
 public import CoreLean.MW4c0
 
 @[expose] public section

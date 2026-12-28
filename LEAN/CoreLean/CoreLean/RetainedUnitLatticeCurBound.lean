@@ -58,7 +58,8 @@ theorem curBil_symm_re_le (S : SeqDom) (n : ℕ) (hn : n < S.k) (ΩD : Set (Tor 
       |(curBil hG S n ΩD U (current (aC (oldSeq S n)) hG U) σ X X).re| ≤
         (64 * N * B₀ * c * (16 * Lr (hS S) ^ 3 / r0 (hS S) rM ^ 2)) * ε *
           ∑ b ∈ Finset.univ.filter (· ∈ bO S n), hs2 (X b.1 b.2) := fun X hX hX0 =>
-    hcur_step hG S n hn ΩD U σ hh hm hGc hr hLog hrM X hX hX0 hB₀ hε hc hK hJ hsum
+    hcur_step hG S n hn ΩD U σ hh hm hGc hr hLog hrM X hX hX0 hB₀ hε hc
+      (fun p _ hZ y x hx i => minimiser_column_le hG (oldSeq S n) ΩD _ _ _ hK p hZ y x hx i) (fun i x _ => hJ i x) hsum
   have hsB : ∀ μ x, (B + B') μ x ∈ G.lie := fun μ x => G.add_mem_lie hGc (hB μ x) (hB' μ x)
   have hsB0 : ∀ σ z, (σ, z) ∉ bO S n → (B + B') σ z = 0 := fun σ z h' => by
     simp only [Pi.add_apply, hB0 σ z h', hB0' σ z h', add_zero]

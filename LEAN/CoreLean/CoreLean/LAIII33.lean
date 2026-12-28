@@ -60,9 +60,10 @@ theorem triple_bound_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.P.Good → 2 * S.L ≤ S.R * S.L ^ S.mM → 0 ≤ Q.βd →
       m₁ ≤ S.mM → S.L * (R₁ * S.L ^ m₁) ≤ S.L ^ S.mM → 27 ≤ S.R → S.L ^ 2 ≤ S.L ^ S.mM →
     ∀ {n : ℕ}, n + 1 ≤ S.k → S.Ω (n + 2) = ∅ → 4 * (S.L ^ n + 2) < SequenceAverages.N0 S →
+    ∀ {W : Set (Site (SequenceAverages.N0 S))}, SupportNear S W →
     ∀ (OD : OldTermData S n) (U₀ : Config N (SequenceAverages.N0 S)),
-      RegularField S hG U₀ Q.P.aV0 → CriticalField S hG U₀ →
-    ∀ αb : ℝ, 0 < αb → RegularField S hG U₀ αb →
+      RegularOn S hG W U₀ Q.P.aV0 → CriticalField S hG U₀ →
+    ∀ αb : ℝ, 0 < αb → RegularOn S hG W U₀ αb →
       20 * (S.L : ℝ) ^ 4 * (S.L : ℝ) ^ S.mM * αb ≤ c₅ →
       max 1 ((S.L : ℝ) ^ 3 * B₂) * αb ≤ cbt → (S.L : ℝ) ^ 2 * (max 1 ((S.L : ℝ) ^ 3 * B₂) * αb) ≤ cbt →
       (S.L : ℝ) ^ 2 * (Q.P.B₃ * (2 * (max 1 ((S.L : ℝ) ^ 3 * B₂) * αb))) ≤ cbt →
@@ -70,16 +71,17 @@ theorem triple_bound_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
       2 * (max 1 ((S.L : ℝ) ^ 3 * B₂) * αb) ≤ Q.P.aV1 →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ → 0 ≤ E₀ →
       max 1 ((S.L : ℝ) ^ 3 * B₂) * αb ≤ α₀ / 2 →
-    ∀ (T : ∀ j : ℕ, RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (E : ℕ → TermFamily (N := N) S), (∀ j, E j = (T j).E) →
+    ∀ (T : ∀ j : ℕ, OldFamily (S := S) Q j α₀ α₁ E₀ κ) (E : ℕ → TermFamily (N := N) S), (∀ j, E j = (T j).E) →
     ∀ (β : ℕ → ℝ) (cZ : ∀ (τ : OldTerm S) (hj : τ.scale ≤ S.k), ZoneChart S Q (box S n τ) τ.scale hj)
       (hc : ∀ (m : Fin (n + 1)) (_ : {k : Fin 4 → Fin (stepQ S m) // IsGood S m k}), Form1 N (SequenceAverages.N0 S))
       (Θc : ∀ (m : Fin (n + 1)) (_ : {k : Fin 4 → Fin (stepQ S m) // IsGood S m k}),
         Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
       (j : ℕ) (X : Set (Tor (ellT S.L S.mT))) (z : Tor (ellT S.L S.mT)), (OldTerm.triple j X z).Mem OD →
+      (currentPair S hG X U₀, restrictSupport S (fineSet S X) U₀) ∈ (T j).dom.arg X →
     (∀ (i : GIdx S n) (H₀ : Form1 N (SequenceAverages.N0 S)) (η : ℝ), 0 ≤ η → η < c₁₅ * min α₀ α₁ / 3 →
       (∀ μ x, H₀ μ x ∈ G.lieC) → FieldBounds S X j U₀ Q.βd η H₀ →
       AnalyticAt ℂ (consKf hG Q OD E β cZ U₀ hc Θc (Sum.inl (OldTerm.triple j X z, i))) H₀ ∧
-      ParamCont Q α₀ α₁ E₀ κ (fun E' β' => consKf hG Q OD E' β' cZ U₀ hc Θc (Sum.inl (OldTerm.triple j X z, i))) H₀) ∧
+      ParamCont (fun j => (T j).dom) E₀ κ (fun E' β' => consKf hG Q OD E' β' cZ U₀ hc Θc (Sum.inl (OldTerm.triple j X z, i))) H₀) ∧
     ∀ (i : GIdx S n) (H₀ : Form1 N (SequenceAverages.N0 S)) (η : ℝ), 0 < η → η ≤ c₁₅ * min α₀ α₁ / 3 →
       (∀ μ x, H₀ μ x ∈ G.lieC) → FieldBounds S X j U₀ Q.βd η H₀ →
       ‖consKf hG Q OD E β cZ U₀ hc Θc (Sum.inl (OldTerm.triple j X z, i)) H₀‖ ≤
@@ -87,8 +89,8 @@ theorem triple_bound_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
   obtain ⟨c₅, B₂, cbt, a₆, c₁₅, cζ, hc₅, hB₂, hcbt, ha₆, hc₁₅, hcζ, hDB⟩ :=
     direct_term_bg G hG hGc hconn R₀ P₀ hP₀ hSize hBox
   refine ⟨c₅, B₂, cbt, a₆, c₁₅, cζ, hc₅, hB₂, hcbt, ha₆, hc₁₅, hcζ, ?_⟩
-  intro S Q hSL hSame hϱ hMQ hPg hRMS hβd0 hm₁ hRM₁ hRS hML n hn hΩ hN4 OD U₀ hreg₀ hcrit₀ αb hαb hregα h20 hαc
-    hαLc hαBc hadmB haV1 α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a hE₀ hαbα T E hET β cZ hc Θc j X z hmem
+  intro S Q hSL hSame hϱ hMQ hPg hRMS hβd0 hm₁ hRM₁ hRS hML n hn hΩ hN4 W hWn OD U₀ hreg₀ hcrit₀ αb hαb hregα h20 hαc
+    hαLc hαBc hadmB haV1 α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a hE₀ hαbα T E hET β cZ hc Θc j X z hmem harg
   -- the scale of the term is at most `n`, so the torus is large enough at scale `j`
   have hjn : j ≤ n := hmem.2.1
   have hNj : 4 * (S.L ^ j + 2) < SequenceAverages.N0 S := by
@@ -97,9 +99,9 @@ theorem triple_bound_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
   have hm : 0 < c₁₅ * min α₀ α₁ := mul_pos hc₁₅ (lt_min hα₀ hα₁)
   have hm3 : 0 < c₁₅ * min α₀ α₁ / 3 := by positivity
   -- `direct_term_bg` with the field of the step `0` and the trivial gauge transformation
-  have hDB' := hDB S Q hSL hSame hϱ hMQ hPg hRMS hβd0 hm₁ hRM₁ hRS hML hn hΩ OD U₀
+  have hDB' := hDB S Q hSL hSame hϱ hMQ hPg hRMS hβd0 hm₁ hRM₁ hRS hML hn hΩ hWn OD U₀
     ((expMul (aC S) 0 U₀).gauge (fun _ => 1)) hreg₀ hcrit₀ αb hαb hregα h20 hαc hαLc hαBc hadmB haV1 0 (fun _ => 1)
-    (fun _ => G.carrier.one_mem) (fun _ _ => G.zero_mem_lie) rfl hα₀ hα₁ hα₀a hα₁a hαbα T E hET β j X z hmem
+    (fun _ => G.carrier.one_mem) (fun _ _ => G.zero_mem_lie) rfl hα₀ hα₁ hα₀a hα₁a hαbα T E hET β j X z hmem harg
     (c₁₅ * min α₀ α₁ / 3) hm3 le_rfl (fieldBounds_zero S X j U₀ Q.βd hm3.le) hNj
   refine ⟨fun i H₀ η hη hηc hH₀ hFB => hDB'.2.1 i H₀ η hη hηc hH₀ hFB, fun i H₀ η hη hηc hH₀ hFB => ?_⟩
   have hb := hDB'.2.2 i H₀ η hη hηc hE₀ hH₀ hFB

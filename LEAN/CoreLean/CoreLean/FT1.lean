@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.SS7c
+public import CoreLean.SS4e
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

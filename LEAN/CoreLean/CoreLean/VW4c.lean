@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.SBW4
+public import CoreLean.VW2a
+public import CoreLean.VW3d4
 public import CoreLean.VW4b
 
 @[expose] public section
@@ -29,45 +32,52 @@ open Lattices SeqDom SequenceAverages WalkBridge WalkLocal PartitionUnity SmallF
 open SequenceOperators ConcretePairing SFBounds PairConcrete SmallFieldBlocks SequenceSymmetry BlockFormDirichlet
   SequenceIndex
 
-variable {N : ℕ} [NeZero N] {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
+variable {N : ℕ} [NeZero N] {S : SeqDom} {ΩD : Set (Tor (ellT S.L S.mT))} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
-/-! ### The partition of unity on the torus -/
+/-! ### The partition of unity on `Ω_D` -/
 
 omit [NeZero N] in
-/-- **`Σ_{□ ∈ 𝒟}h_□²l = l`** for `0`-forms on the torus. -/
-lemma sum_hhL (l : Fine → Mat) : ∑ q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}, hhL hD q.1 l = l := by
+/-- **`Σ_{□ ∈ 𝒟}h_□²l = l`** for `0`-forms which vanish outside `Ω_D`. -/
+lemma sum_hhL (l : Fine → Mat) (hl : ∀ x, S.ef x ∉ ΩD → l x = 0) : ∑ q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}, hhL hD q.1 l = l := by
   funext x
   rw [Finset.sum_apply]
   change ∑ q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}, ((hWDir S hM hR hD q.1 x : ℝ) : ℂ) • (((hWDir S hM hR hD q.1 x : ℝ) : ℂ) • l x) = l x
   simp only [smul_smul, ← pow_two, ← Complex.ofReal_pow]
-  rw [← Finset.sum_smul, ← Complex.ofReal_sum, hWDir_sum_D hD (Set.mem_univ _), Complex.ofReal_one, one_smul]
+  by_cases hx : S.ef x ∈ ΩD
+  · rw [← Finset.sum_smul, ← Complex.ofReal_sum, hWDir_sum_D hD hx, Complex.ofReal_one, one_smul]
+  · rw [hl x hx]
+    simp only [smul_zero, Finset.sum_const_zero]
 
 omit [NeZero N] in
-/-- **`Σ_{□ ∈ 𝒟}h_□²A = A`** for `1`-forms on the torus. -/
-lemma sum_hhA (A : Form1 N (SequenceAverages.N0 S)) : ∑ q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}, hhA hD q.1 A = A := by
+/-- **`Σ_{□ ∈ 𝒟}h_□²A = A`** for `1`-forms which vanish at the sites outside `Ω_D`. -/
+lemma sum_hhA (A : Form1 N (SequenceAverages.N0 S)) (hA : ∀ ν x, S.ef x ∉ ΩD → A ν x = 0) : ∑ q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}, hhA hD q.1 A = A := by
   funext ν x
   rw [Finset.sum_apply, Finset.sum_apply]
   change ∑ q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}, ((hWDir S hM hR hD q.1 x : ℝ) : ℂ) • (((hWDir S hM hR hD q.1 x : ℝ) : ℂ) • A ν x) = A ν x
   simp only [smul_smul, ← pow_two, ← Complex.ofReal_pow]
-  rw [← Finset.sum_smul, ← Complex.ofReal_sum, hWDir_sum_D hD (Set.mem_univ _), Complex.ofReal_one, one_smul]
+  by_cases hx : S.ef x ∈ ΩD
+  · rw [← Finset.sum_smul, ← Complex.ofReal_sum, hWDir_sum_D hD hx, Complex.ofReal_one, one_smul]
+  · rw [hA ν x hx]
+    simp only [smul_zero, Finset.sum_const_zero]
 
 omit [NeZero N] in
 /-- The terms of one cube of a linear map on `0`-forms sum to the map. -/
-lemma sum_lin0 {E : Type*} [AddCommGroup E] [Module ℂ E] (F : (Fine → Mat) →ₗ[ℂ] E) (l : Fine → Mat) :
+lemma sum_lin0 {E : Type*} [AddCommGroup E] [Module ℂ E] (F : (Fine → Mat) →ₗ[ℂ] E) (l : Fine → Mat)
+    (hl : ∀ x, S.ef x ∉ ΩD → l x = 0) :
     ∑ q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}, F (hhL hD q.1 l) = F l := by
-  rw [← map_sum, sum_hhL]
+  rw [← map_sum, sum_hhL hD l hl]
 
 omit [NeZero N] in
 /-- The terms of one cube of a linear map on `1`-forms sum to the map. -/
 lemma sum_lin1 {E : Type*} [AddCommGroup E] [Module ℂ E] (F : Form1 N (SequenceAverages.N0 S) →ₗ[ℂ] E)
-    (A : Form1 N (SequenceAverages.N0 S)) : ∑ q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}, F (hhA hD q.1 A) = F A := by
-  rw [← map_sum, sum_hhA]
+    (A : Form1 N (SequenceAverages.N0 S)) (hA : ∀ ν x, S.ef x ∉ ΩD → A ν x = 0) : ∑ q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}, F (hhA hD q.1 A) = F A := by
+  rw [← map_sum, sum_hhA hD A hA]
 
 /-! ### `RG'Δ_𝐔w = Rw` -/
 
@@ -143,12 +153,12 @@ lemma brk_fixed {G : GaugeGroup N} (hG : G.LieInput) [NeZero N] (D : Set Fine) (
 and `Y = G_aπ(½k + Δ_𝐔(-(i/2)w))`, `i w + Y - PY = ψ_s`. -/
 theorem psi_expansion {G : GaugeGroup N} (hG : G.LieInput) (Φ : Quad S N) (hUc : ∀ μ x, Φ.U μ x ∈ G.complexified)
     (hWS : ∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y, Wf S Φ.U y x ∈ G.complexified)
-    (hΔ : IsUnit (DeltaC S Φ.U)) (hMD : UnitMD S hG (quadData DD Φ)) (hψ : ∀ x, Φ.ψ x ∈ G.lieC)
+    (hΔ : IsUnit (CompressedInverse.ckern (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq Φ.U (Wf S Φ.U)))) (hMD : UnitMD S hG (quadData DD Φ)) (hψ : ∀ x, Φ.ψ x ∈ G.lieC)
     (A : Form1 N (SequenceAverages.N0 S)) :
     let lam := lamD hG DD Φ A
     let w : Fine → Mat := fun x => brk (Φ.ψ x) (lam x)
     let kk := k0V (aC S) Φ.U A lam Φ.K Φ.ψ Φ.p + Ds1L (aC S) Φ.U (kV (aC S) Φ.U A lam Φ.K Φ.ψ Φ.p)
-    let Y := Gaop Φ.U (piF0 hG Set.univ ((1 / 2 : ℂ) • kk + Lap (aC S) Φ.U ((-(I / 2)) • w)))
+    let Y := Gaop ΩD Φ.U (piF0 hG Set.univ ((1 / 2 : ℂ) • kk + Lap (aC S) Φ.U ((-(I / 2)) • w)))
     I • w + Y - PsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD Y =
       landauDivergencePsi hG (quadData DD Φ) Φ.K Φ.ψ Φ.p A := by
   intro lam w kk Y
@@ -157,12 +167,12 @@ theorem psi_expansion {G : GaugeGroup N} (hG : G.LieInput) (Φ : Quad S N) (hUc 
   set P := PsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD
   obtain ⟨hG1, hG2⟩ := Gp_S_eq hG Φ.U hUc hWS hΔ
   have hY : Y = Gpo ((1 / 2 : ℂ) • kk + Lap (aC S) Φ.U ((-(I / 2)) • w)) := by
-    change ((Gaop Φ.U * piF0 hG Set.univ : Module.End ℂ (Fine → Mat)) _) = _
+    change ((Gaop ΩD Φ.U * piF0 hG Set.univ : Module.End ℂ (Fine → Mat)) _) = _
     rw [← hG2, ← hG1]
   have hlam : piF0 hG DD lam = lam := dirichletGaugeFunction_supported hG (quadData DD Φ) A
   have hw : piF0 hG DD w = w := brk_fixed hG DD Φ.ψ lam hlam hψ
-  have hQw := scalar_average_retained S hG Φ.U DD (fun x _ => Set.mem_preimage.2 (Set.mem_univ _)) hWS w hw
-  have hRL := Rop_Gp_lap hG Φ.U (unitG'_univ hG Φ hUc hWS hΔ) hMD hw hQw
+  have hQw := scalar_average_retained S hG Φ.U DD (fun x hx => ((Fact.out : WideDom S DD).hwide x hx).1) hWS w hw
+  have hRL := Rop_Gp_lap hG Φ.U (unitG'_dir hG Φ hUc hWS hΔ) hMD hw hQw
   have hRY : Y - P Y = R Y := by
     change Y - P Y = piF0 hG DD Y - P Y
     have hsupp : ∀ v, piF0 hG DD (Gpo v) = Gpo v := fun v => P_cinv (fun f => piF0_idem hG DD f) v

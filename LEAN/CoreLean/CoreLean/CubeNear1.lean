@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.CubeReal3
-public import CoreLean.BoxTermsAct3
+public import CoreLean.BoxFunction5
+public import CoreLean.BoxFunction6
+public import CoreLean.BoxTerms8
 
 @[expose] public section
 
@@ -51,7 +52,7 @@ theorem near_term_point (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
       (c' : ZoneChart S Q (cube0 S n k) j (hjn.trans (Nat.le_of_succ_le hn)))
       {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X → X ⊆ cube3 S n k →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
       CM * Real.exp (-(1 / 2) * (P₀.δ / 2) * (S.L : ℝ) ^ S.mM) ≤ min α₀ α₁ →
       1 ≤ P₀.δ / 4 * (S.L : ℝ) ^ S.mM →
     ∀ (h A δA : Form1 N (SequenceAverages.N0 S)), (∀ μ x, A μ x ∈ G.lieC) → (∀ μ x, δA μ x ∈ G.lieC) →

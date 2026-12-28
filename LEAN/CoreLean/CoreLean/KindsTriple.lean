@@ -1,5 +1,9 @@
 module
 
+public import CoreLean.WalkAS7
+public import CoreLean.DW2a
+public import CoreLean.KindsWeightedT
+public import CoreLean.KindsData
 public import CoreLean.KindsSources
 
 @[expose] public section

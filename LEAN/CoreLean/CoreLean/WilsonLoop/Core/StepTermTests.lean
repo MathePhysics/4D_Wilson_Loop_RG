@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepInnerHistory
-
+public import CoreLean.WilsonLoop.Core.InnerFieldHistory
 /-!
 # The tests of the step in the measure of a new term — `def:density`(iv), `lem:step-term`
 

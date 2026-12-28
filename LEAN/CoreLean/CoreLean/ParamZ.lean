@@ -1,9 +1,9 @@
 module
 
-public import CoreLean.LieParam
-public import CoreLean.MW2e3
+public import CoreLean.BlockExtensionFinal
 public import CoreLean.SupW9
-public import CoreLean.CubicNorms
+public import CoreLean.MW2e3
+public import CoreLean.LieParam
 public import CoreLean.KindsTriple
 
 @[expose] public section

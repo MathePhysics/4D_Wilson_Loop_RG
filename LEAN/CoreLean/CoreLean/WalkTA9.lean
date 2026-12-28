@@ -54,12 +54,12 @@ lemma transposed_apply {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S h
     mul_apply_eq_comp, LinearMap.smul_apply, hD1]
 
 /-- **(W1) of the second statement: the output vanishes off the first cube of the reversed walk.** -/
-theorem transposed_vanishes_first (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+theorem transposed_vanishes_first {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
     (hM₃ : 3 ≤ S.mM) {RW : ℕ} (β : ℝ) (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR)
     (l : List (Cube S hM hR)) (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (hc : List.IsChain (scalarDirichletAdjacent hM hR hD) (q :: l)) (μ : Fin 4) (c : ℂ) (f : Fine → Mat) (y : Bp S)
-    (hy : y.1 ∉ enl (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).first.1
-      ((scalarWalkRev hD RW (wideDom_univ S) q l hq hc).first.2 + 4)) :
+    (hy : y.1 ∉ enl (scalarWalkRev hD RW Fact.out q l hq hc).first.1
+      ((scalarWalkRev hD RW Fact.out q l hq hc).first.2 + 4)) :
     (divKind (N := N) (S := S) β).blk U (((0 : (Fine → Mat) →L[ℂ] Form2 N (SequenceAverages.N0 S)).prod
         ((LinearMap.toContinuousLinearMap (c • scalarDirichletWalkTLinear hM hR hme heM hD U q l * DbwL S U μ)).prod
           (0 : (Fine → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 S)))) f) y = 0 := by
@@ -67,16 +67,16 @@ theorem transposed_vanishes_first (hD : GridDirichlet S hM hR (Set.univ : Set (T
   rcases hl : l.reverse with _ | ⟨qn, m⟩
   · have hl0 : l = [] := List.reverse_eq_nil_iff.1 hl
     subst hl0
-    rw [rev_first_nil (wideDom_univ S) hq hc] at hy
+    rw [rev_first_nil Fact.out hq hc] at hy
     rw [walkT_nil_eq hM hR hme heM hD]
     exact divKind_blk_eq_zero_of_far (hD := hD) hM₃ β U q c _ hy
-  · rw [rev_first (wideDom_univ S) hq hc hl] at hy
+  · rw [rev_first Fact.out hq hc hl] at hy
     rw [walkT_cons_eq hM hR hme heM hD U q qn l m hl, smul_smul, transposeFactor_eq hme heM hD]
     exact divKind_blk_eq_zero_of_far (hD := hD) hM₃ β U qn _ _ hy
 
 open Classical in
 /-- **(W1) of the second statement: the input is read on the last cube of the reversed walk.** -/
-theorem transposed_reads_last (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+theorem transposed_reads_last {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
     (hM₃ : 3 ≤ S.mM) {RW : ℕ} (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR)
     (l : List (Cube S hM hR)) (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (hc : List.IsChain (scalarDirichletAdjacent hM hR hD) (q :: l)) (μ : Fin 4) (c : ℂ) (f : Fine → Mat) :
@@ -86,16 +86,16 @@ theorem transposed_reads_last (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (
       ((0 : (Fine → Mat) →L[ℂ] Form2 N (SequenceAverages.N0 S)).prod
         ((LinearMap.toContinuousLinearMap (c • scalarDirichletWalkTLinear hM hR hme heM hD U q l * DbwL S U μ)).prod
           (0 : (Fine → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 S))))
-        ((sourceKind (N := N) (S := S)).rest (enl (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).last.1
-          ((scalarWalkRev hD RW (wideDom_univ S) q l hq hc).last.2 + 4)) f) := by
-  rw [rev_last (wideDom_univ S) hq hc, transposed_apply hme heM hD, transposed_apply hme heM hD]
+        ((sourceKind (N := N) (S := S)).rest (enl (scalarWalkRev hD RW Fact.out q l hq hc).last.1
+          ((scalarWalkRev hD RW Fact.out q l hq hc).last.2 + 4)) f) := by
+  rw [rev_last Fact.out hq hc, transposed_apply hme heM hD, transposed_apply hme heM hD]
   have h := walkT_congr_input hme heM hD U q l (cutoff_Dbw_rest (hD := hD) hM₃ q U μ f)
   exact congrArg (fun t => ((0 : Form2 N (SequenceAverages.N0 S)), c • t, (0 : Form1 N (SequenceAverages.N0 S)))) h
 
 open Classical in
 /-- **(W1) of the second statement: the bound** of the block norm of a term of the reversed walk at a configuration
 with frames of the cubes of the walk. -/
-theorem transposed_bound (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+theorem transposed_bound {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
     (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^ 3 ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (U : Config N (SequenceAverages.N0 S)) (hM₃ : 3 ≤ S.mM) (hm : 2 ≤ m') (he : 2 ≤ e)
     (hR₀ : 21 * S.L ≤ S.L ^ (e - m')) {RW : ℕ}
@@ -129,20 +129,19 @@ theorem transposed_bound (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT 
       RetainedScalarWalkData S hM hR hme heM hD V α ∧ (∀ y : Bp S, VectorBlockTransports S V y 2) ∧
       CubeFrame hM hR hme heM hD U α z)
     (f : Fine → Mat) (y : Bp S)
-    (hy : y.1 ∈ enl (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).first.1
-      ((scalarWalkRev hD RW (wideDom_univ S) q l hq hc).first.2 + 4)) :
+    (hy : y.1 ∈ enl (scalarWalkRev hD RW Fact.out q l hq hc).first.1
+      ((scalarWalkRev hD RW Fact.out q l hq hc).first.2 + 4)) :
     (divKind (N := N) (S := S) β).blk U (((0 : (Fine → Mat) →L[ℂ] Form2 N (SequenceAverages.N0 S)).prod
         ((LinearMap.toContinuousLinearMap (((SequenceAverages.a0 S : ℝ) : ℂ) •
           scalarDirichletWalkTLinear hM hR hme heM hD U q l * DbwL S U μ)).prod
           (0 : (Fine → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 S)))) f) y ≤
       Bw * θ ^ l.length * WalkLocal.vectorBlockSpacing S y.1 ^ (0 : ℤ) *
         ∑ y' ∈ Finset.univ.filter (fun y' : Bp S =>
-          y'.1 ∈ enl (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).last.1
-            ((scalarWalkRev hD RW (wideDom_univ S) q l hq hc).last.2 + 4)),
-          Real.exp (-(δ * (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).dist y.1 y'.1)) *
+          y'.1 ∈ enl (scalarWalkRev hD RW Fact.out q l hq hc).last.1
+            ((scalarWalkRev hD RW Fact.out q l hq hc).last.2 + 4)),
+          Real.exp (-(δ * (scalarWalkRev hD RW Fact.out q l hq hc).dist y.1 y'.1)) *
             (sourceKind (N := N) (S := S)).blk U f y' := by
-  have hwide := wideDom_univ S
-  have hΩ : ∀ x : Fine, S.ef x ∈ (Set.univ : Set (Tor (ellT S.L S.mT))) := fun _ => Set.mem_univ _
+  have hwide : SFBounds.WideDom S (S.ef ⁻¹' ΩD) := Fact.out
   have hε : 0 ≤ Real.log S.L / ((S.R * S.L ^ S.mM : ℕ) : ℝ) :=
     div_nonneg (Real.log_nonneg (by exact_mod_cast S.Lpos)) S.RMS_pos.le
   have hds := dsf0_pos S
@@ -156,20 +155,20 @@ theorem transposed_bound (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT 
     push_cast at h4 ⊢; linarith
   -- the sum over the points of the last cube
   have hS2 : 0 ≤ ∑ y' ∈ Finset.univ.filter (fun y' : Bp S => y'.1 ∈ enl q (0 + 4)),
-      Real.exp (-(δ * (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).dist y.1 y'.1)) *
+      Real.exp (-(δ * (scalarWalkRev hD RW Fact.out q l hq hc).dist y.1 y'.1)) *
         (sourceKind (N := N) (S := S)).blk U f y' :=
     Finset.sum_nonneg fun z _ => mul_nonneg (Real.exp_pos _).le ((sourceKind_isBlockNorm (N := N) (S := S)).nonneg U f z)
-  rw [rev_last (wideDom_univ S) hq hc, zpow_zero, mul_one, transposed_apply hme heM hD]
+  rw [rev_last Fact.out hq hc, zpow_zero, mul_one, transposed_apply hme heM hD]
   rcases hl : l.reverse with _ | ⟨qn, m⟩
   · have hl0 : l = [] := List.reverse_eq_nil_iff.1 hl
     subst hl0
-    rw [rev_first_nil (wideDom_univ S) hq hc] at hy
+    rw [rev_first_nil Fact.out hq hc] at hy
     rw [walkT_nil_eq hM hR hme heM hD]
     obtain ⟨Vq, hUVq, hDataq, hVTq, -⟩ := hFr q List.mem_cons_self
     have hδρ : δ ≤ 7 / 8 * dsf0 S := by linarith
-    have hz := transposed_walk_zero hM hR hme heM hD hLT hRM3 U Vq hM₃ hm he hR₀ hwide hΩ hC₁ hLip q hUVq hDataq
+    have hz := transposed_walk_zero hM hR hme heM hD hLT hRM3 U Vq hM₃ hm he hR₀ hwide hC₁ hLip q hUVq hDataq
       hVTq hβ₀ hβ₁ hJ0 hJ hKt0 hKt hδ0 hδρ false μ f y
-      (fun z => (scalarWalkRev hD RW (wideDom_univ S) q [] hq hc).dist y.1 z.1)
+      (fun z => (scalarWalkRev hD RW Fact.out q [] hq hc).dist y.1 z.1)
       (fun z _ => rev_isLow_nil hwide hM₃ hq hc y z (hy9 q hy))
     refine hz.trans ?_
     have hZ0 : 0 ≤ J * (S.L : ℝ) ^ 2 * Real.exp (7 / 8 * dsf0 S * (8 * (S.L : ℝ) ^ 3)) + 96 * (S.L : ℝ) ^ 2 *
@@ -179,9 +178,9 @@ theorem transposed_bound (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT 
       positivity
     rw [List.length_nil, pow_zero, mul_one]
     exact (mul_le_mul_of_nonneg_left (sum_ptsB_le_enl hM₃ hq U f
-      (fun z => δ * (scalarWalkRev hD RW (wideDom_univ S) q [] hq hc).dist y.1 z.1)) hZ0).trans
+      (fun z => δ * (scalarWalkRev hD RW Fact.out q [] hq hc).dist y.1 z.1)) hZ0).trans
       (mul_le_mul_of_nonneg_right hZero hS2)
-  · rw [rev_first (wideDom_univ S) hq hc hl] at hy
+  · rw [rev_first Fact.out hq hc hl] at hy
     have hlen : l.length = m.length + 1 := by
       rw [← List.length_reverse, hl]
       rfl
@@ -193,9 +192,9 @@ theorem transposed_bound (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT 
     obtain ⟨Vn, hUVn, hDatan, hVTn, -⟩ := hFr qn (hml qn List.mem_cons_self)
     obtain ⟨Vq, hUVq, hDataq, -, -⟩ := hFr q List.mem_cons_self
     rw [walkT_cons_eq hM hR hme heM hD U q qn l m hl, smul_smul]
-    have hp := transposed_walk_pos hM hR hme heM hD hLT hRM3 U Vn Vq hM₃ hm he hR₀ hwide hΩ hC₁ hLip hC₂ hSecond
+    have hp := transposed_walk_pos hM hR hme heM hD hLT hRM3 U Vn Vq hM₃ hm he hR₀ hwide hC₁ hLip hC₂ hSecond
       q qn m hfr hUVn hDatan hVTn hUVq hDataq hβ₀ hβ₁ hB hCoef hK0 hK hJ0 hJ hρε hsum false μ l.length f y
-      (fun z => (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).dist y.1 z.1)
+      (fun z => (scalarWalkRev hD RW Fact.out q l hq hc).dist y.1 z.1)
       (fun z _ => rev_isLow hwide hM₃ hq hc hl y z (hy9 qn hy))
     refine hp.trans ?_
     have hE := (Real.exp_pos (dsf0 S * (8 * (S.L : ℝ) ^ 3))).le
@@ -213,16 +212,16 @@ theorem transposed_bound (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT 
           mul_le_mul hPos (pow_le_pow_left₀ hBc0 hθ _) (pow_nonneg hBc0 _) (hKp0.trans hPos)
         _ = Bw * θ ^ l.length := by rw [hlen]; ring
     have hS : ∑ z ∈ ptsB hM hR q, Real.exp (-((7 / 8 * dsf0 S -
-        Real.log S.L / ((S.R * S.L ^ S.mM : ℕ) : ℝ)) / 2 * (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).dist y.1 z.1)) *
+        Real.log S.L / ((S.R * S.L ^ S.mM : ℕ) : ℝ)) / 2 * (scalarWalkRev hD RW Fact.out q l hq hc).dist y.1 z.1)) *
           nrmB S f z ≤
         ∑ y' ∈ Finset.univ.filter (fun y' : Bp S => y'.1 ∈ enl q (0 + 4)),
-          Real.exp (-(δ * (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).dist y.1 y'.1)) *
+          Real.exp (-(δ * (scalarWalkRev hD RW Fact.out q l hq hc).dist y.1 y'.1)) *
             (sourceKind (N := N) (S := S)).blk U f y' := by
       refine le_trans (Finset.sum_le_sum fun z _ => mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 (neg_le_neg
         (mul_le_mul_of_nonneg_right hδσ (CoreLean.WalkFamilies.RWalk.dist_nonneg _ _ _)))) (nrmB_nonneg _ _)) ?_
-      exact sum_ptsB_le_enl hM₃ hq U f (fun z => δ * (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).dist y.1 z.1)
+      exact sum_ptsB_le_enl hM₃ hq U f (fun z => δ * (scalarWalkRev hD RW Fact.out q l hq hc).dist y.1 z.1)
     have hS1 : 0 ≤ ∑ z ∈ ptsB hM hR q, Real.exp (-((7 / 8 * dsf0 S -
-        Real.log S.L / ((S.R * S.L ^ S.mM : ℕ) : ℝ)) / 2 * (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).dist y.1 z.1)) *
+        Real.log S.L / ((S.R * S.L ^ S.mM : ℕ) : ℝ)) / 2 * (scalarWalkRev hD RW Fact.out q l hq hc).dist y.1 z.1)) *
           nrmB S f z :=
       Finset.sum_nonneg fun z _ => mul_nonneg (Real.exp_pos _).le (nrmB_nonneg _ _)
     have hL0 : 0 ≤ (B + 96 * (S.L : ℝ) ^ 2 * (K * Real.exp (dsf0 S * (8 * (S.L : ℝ) ^ 3)) + 257 * B)) *

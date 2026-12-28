@@ -9,10 +9,10 @@ activity at `q^u` for the integrand `Φ` is the activity at `q` for the integran
 -/
 module
 
-public import CoreLean.GaussOrth
 public import CoreLean.RemRowsGauge
 public import CoreLean.LADomGauge
-public import CoreLean.StepActPairCongr
+public import CoreLean.GaussOrth
+public import CoreLean.StepActLin
 
 @[expose] public section
 
@@ -185,7 +185,7 @@ namespace ActStep
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
-  (A : ActStep hG rM F hj hmw hC γ CD) {Z : Finset (scaleGrid S (n + 1)).Idx} {q : Quad (TT) N}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD) {Z : Finset (scaleGrid S (n + 1)).Idx} {q : Quad (TT) N}
   (hq : Admissible A.hD F.RW (F.dom G γ (T := TT) n (hM := A.hM) (hR := A.hR)) (A.Zm Z) q)
   (hle : G.carrier ≤ G.complexified)
   {u : Site (SequenceAverages.N0 (TT)) → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hu : ∀ x, u x ∈ G.carrier)

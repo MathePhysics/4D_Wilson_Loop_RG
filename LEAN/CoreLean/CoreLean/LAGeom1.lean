@@ -9,6 +9,7 @@ public import CoreLean.LACubeChartConfig
 public import CoreLean.LACubeScaleSites
 public import CoreLean.LACubeTQTransport
 public import CoreLean.LAFieldNear
+public import CoreLean.LAFieldConfig
 public import CoreLean.LAIVReal
 public import CoreLean.LAKActionSum
 public import CoreLean.LAKDirectFull

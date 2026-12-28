@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.LAConsGood
+public import CoreLean.LieLeaves
+public import CoreLean.LAField
+public import CoreLean.LAFieldUniform
 public import CoreLean.LAFieldConfig
 
 @[expose] public section
@@ -39,7 +41,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 
 /-- **The field of a lift: values in `𝔤^c` and the bounds `eq:cube-field`** (see the module documentation). -/
 theorem fieldQ_fieldBounds {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -95,7 +97,7 @@ theorem fieldQ_fieldBounds {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ 
       (w : Form1 N (SequenceAverages.N0 (TT))) μ x ∈ G.lieC := fun Ω w μ x => by
     obtain ⟨y, hy⟩ := w.2
     rw [← hy]; exact piF1_val_mem hG _ y μ x
-  have hFB := fieldBounds_uniform hG hPF hC₁₉ hL h27 hθ hr (finT σ') hσ U (restrLift σ' s) v hv hskew hadm
+  have hFB := fieldBounds_uniform hG hPF hC₁₉ hL hθ hr (finT σ') hσ U (restrLift σ' s) v hv hskew hadm
     (fun c => hs _) (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (finT σ'))
       (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move U v) A)) (fun c => rowsProj_mem hG _ _) h𝔟s hlayer hBb0 hBb
     hc1 hL9 hβ hN hj hAd

@@ -1,5 +1,9 @@
 module
 
+public import CoreLean.MW4b1
+public import CoreLean.US8h
+public import CoreLean.DetBound
+public import CoreLean.GridU17
 public import CoreLean.SecondEntry13
 
 @[expose] public section
@@ -91,7 +95,7 @@ local notation "Dat" => (LBond (oldSeq S n) → Mat)
 /-- **The currents `𝒥_κ` have the property (i)** when the terms `𝒯_κ` have it and act on sources through their
 `1`-forms on the last cube. -/
 theorem seProper_jTerm {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
-    {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW : ℕ}
+    {ΩD : Set (Tor (ellT (T).L (T).mT))} {hD : GridDirichlet T hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
     {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)} {Ok : Quad T N → Prop} {J : Type}
     {ωT : J → RWalk hD RW}
     {KT : J → Quad T N → (Form2 N (SequenceAverages.N0 T) × Form0 N (SequenceAverages.N0 T) ×

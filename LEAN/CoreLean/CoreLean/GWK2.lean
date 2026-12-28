@@ -70,7 +70,7 @@ theorem gwK_single_small (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieI
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {q : Cube S hM hR}
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] {q : Cube S hM hR}
         (hq : (toDomainsDirichlet S hM hR hD).InD q) (V : Config N (SequenceAverages.N0 S)) {α₀ α₁ : ℝ},
         0 ≤ α₀ → 0 ≤ α₁ → α₀ + α₁ ≤ 1 / 32 → 18 * (S.L : ℝ) ^ 2 * (α₀ + α₁) ≤ a →
         18 * (S.L : ℝ) ^ 2 * (α₀ + α₁) * S.L ≤ cQ → Ko * (18 * (S.L : ℝ) ^ 2 * (α₀ + α₁) * S.L) ≤ cQ →
@@ -82,7 +82,7 @@ theorem gwK_single_small (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieI
           (∀ x a b, |prof (x + a + b) - prof (x + a) - prof (x + b) + prof x| ≤ C2 * (|a| * |b|)) →
         ∀ (J : Form1 N (SequenceAverages.N0 S)) (y₀ : Bp S) {m : ℝ}, 0 ≤ m → (∀ μ x, ‖J μ x‖ ≤ m) →
           (∀ μ x, bc S.toDomSeq x ≠ y₀.1 → J μ x = 0) → ∀ μ x,
-          ‖gwK hG hM hR hme heM hD V q J μ x‖ ≤
+          ‖gwKc hme heM hD hG V q J μ x‖ ≤
             vectorEllipticConstant S N (10 * (18 * (S.L : ℝ) ^ 2 * (α₀ + α₁)) * S.L) 3
               (7 / 8 * dsf1 (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) N) C1 C2
               (gwKv (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) N KoW CW' Koₜ Cₜ
@@ -96,15 +96,14 @@ theorem gwK_single_small (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieI
     (2 * h₀ + 1) hL3
   obtain ⟨cQ, Ko, CQ, hcQ, hKo, hCQ, hQat⟩ := Qat_dirichlet_bound_of_agree h₀ hh₀ G hGc
   refine ⟨m₀, hm₀, a, cQ, Ko, CQ, KoW, CW', Koₜ, Cₜ, ha, hcQ, hKo, hCQ, ?_⟩
-  intro S hSh hM3 hML hRMS hn hM hR e m' hme heM he hmm hRe hD q hq V α₀ α₁ hα₀ hα₁ h32 ha' hc1 hc2 hc3 h512 hω
+  intro S hSh hM3 hML hRMS hn hM hR e m' hme heM he hmm hRe ΩD hD hWD q hq V α₀ α₁ hα₀ hα₁ h32 ha' hc1 hc2 hc3 h512 hω
     hsmall hlink C1 C2 hC10 hC1 hC20 hC2 J y₀ m hm hJ hsupp μ x
   have hSL : S.L = 2 * h₀ + 1 := by rw [L_eq S, hSh]
   have hRe' : 21 * (2 * h₀ + 1) ≤ S.L ^ (e - m') := by rw [← hSL]; exact hRe
   have hαnn : 0 ≤ 18 * (S.L : ℝ) ^ 2 * (α₀ + α₁) := by positivity
   -- the kernel
-  have hker := (hKer S hSL hM hR hme heM he hmm hRe' hD (wideDom_univ S) V V (fun _ _ _ => rfl) α₀ α₁ hα₀ hα₁ h32
+  have hker := (hKer S hSL hM hR hme heM he hmm hRe' hD Fact.out V V (fun _ _ _ => rfl) α₀ α₁ hα₀ hα₁ h32
     ha' q hq hsmall).abs
-  rw [scalarCubeDir_univ hM hR hme heM hD hq] at hker
   have hker' : ClippedVectorKernel (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) V
       (vectorCubeGreen hM hR hme heM hD hG V q)
       (gwKv (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) N KoW CW' Koₜ Cₜ (18 * (S.L : ℝ) ^ 2 * (α₀ + α₁)))
@@ -113,7 +112,7 @@ theorem gwK_single_small (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieI
     rw [vectorCubeGreen_cubeT hme heM hD hG V hq]
     exact hker
   -- the clipped data
-  obtain ⟨hW, B, u, huG, -, hreg, hU⟩ := clipped_cube_data_of_agree hM hR hme heM hD G hG (wideDom_univ S) he hq V V
+  obtain ⟨hW, B, u, huG, -, hreg, hU⟩ := clipped_cube_data_of_agree hM hR hme heM hD G hG Fact.out he hq V V
     (fun _ _ _ => rfl) hα₀ hα₁ h32 hsmall
   have hu : ∀ z, ((u z : GLN) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ := fun z => G.unitary _ (huG z)
   have hRMT2 := cubeT_RM hme heM hD hq he
@@ -127,17 +126,15 @@ theorem gwK_single_small (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieI
     exact_mod_cast (by omega : 18 * S.L ≤ S.L ^ e)
   have hnT := cubeT_nT hme heM hD hq (hm₀.trans hmm)
   -- the curvature
-  have hP : ∀ μ x, x ∈ cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM →
+  have hP : ∀ μ x, x ∈ scalarCubeDir (S := S) hM hR hme heM hD q →
       ∀ μ' ν' y, μ' < ν' → Contains μ' ν' y μ x →
         ‖((plaq V μ' ν' y : GLN) : Mat) - 1‖ ≤
           (10 * (18 * (S.L : ℝ) ^ 2 * (α₀ + α₁)) * S.L) *
             (((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L : ℝ) ^
               (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq.sc x)⁻¹ := by
     intro μ x hx μ' ν' y _ hc
-    have hx' : x ∈ scalarCubeDir (S := S) hM hR hme heM hD q := by
-      rw [scalarCubeDir_univ hM hR hme heM hD hq]; exact hx
     exact dirichlet_plaquette_curvature_bound_at_site (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) G hRMT2
-      hW hreg hαnn h512 V u hu hU hx' hc
+      hW hreg hαnn h512 V u hu hU hx hc
   -- the averaging derivative
   have hQ := hQat (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hSh hRMT2 hnT hW hreg hαnn hc1 hc2 hc3 u hu V hU
   have hρ := (mul_pos (by norm_num : (0 : ℝ) < 7 / 8) (dsf1_pos (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) N)).le

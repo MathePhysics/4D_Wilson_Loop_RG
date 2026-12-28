@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.FieldPairMem
+public import CoreLean.CoverOrbit
 public import CoreLean.CoverCount
 
 @[expose] public section
@@ -16,7 +18,7 @@ configurations `E(B) = e^{ia₀𝓗(B)}` and `E'(B ∘ p)` of the charts satisfy
 `Φ'_s(B ∘ p) = DΦ_s(B)` with `D` the number of the deck translations (`cover_small_terms`):
 * `E'(B ∘ p) = (E(B) ∘ p)^w` with `w` with values in `G` (`cover_orbit`), and the pair of `E(B) ∘ p` on a set `X'` is a
   pair `(e^{ia₀𝐀}, J(e^{ia₀𝐀}))|_{X'}` (`pullC_expMul`), in `𝔘^c_j(X'; α₀, α₁)` (`field_pair_mem`), so the terms at
-  the two pairs agree (`currentPair_gauge`, `RegularTerms.gauge_inv`);
+  the two pairs agree (`currentPair_gauge`, `OldFamily.gauge_inv`);
 * the pair of `E(B) ∘ p` is the pull-back of the pair of `E(B)` on `p(X')` (`currentPair_pull`), which lies in
   `𝔘^c_j(p(X'); α₀, α₁)` (`field_pair_mem`), so the agreement on the small domains applies;
 * the sum over the small domains of `𝕋'` of a function of the images is `D` times the sum on `𝕋`
@@ -66,19 +68,19 @@ theorem cover_small_terms (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
     ∀ {d : ℕ} (hc : IsCover S S' d) {j : ℕ}, 1 ≤ j → ∀ (hj : j ≤ S.k) (hj' : j ≤ S'.k)
       (c : ZoneChart S Q univ j hj) (c' : ZoneChart S' Q' univ j hj') {α₀ α₁ E₀ κ E₀' κ' : ℝ},
       0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ →
-      ∀ (F : RegularTerms Q j α₀ α₁ E₀ κ) (F' : RegularTerms Q' j α₀ α₁ E₀' κ'),
+      ∀ (F : OldFamily Q j α₀ α₁ E₀ κ) (F' : OldFamily Q' j α₀ α₁ E₀' κ'),
       gridSide S (S.L ^ S.mM) j < ellT S.L S.mT / 2 →
       (∀ X' : Set (Tor (ellT S'.L S'.mT)), IsLocDomain S' j X' → SmallIn (ellT S'.L S'.mT) (ellT S.L S.mT) X' →
         IsLocDomain S j (torCovT (coverMul hc) '' X') ∧
-        ∀ z' ∈ S'.TL j ∩ X', ∀ q ∈ pairSpace₂ Q j (torCovT (coverMul hc) '' X') α₀ α₁,
-          pullPair hc X' q ∈ pairSpace₂ Q' j X' α₀ α₁ →
+        ∀ z' ∈ S'.TL j ∩ X', ∀ q ∈ F.dom.set (torCovT (coverMul hc) '' X'),
+          pullPair hc X' q ∈ F'.dom.set X' →
           F'.E X' (pullPair hc X' q) z' = F.E (torCovT (coverMul hc) '' X') q (torCovT (coverMul hc) z')) →
     ∃ ε : ℝ, 0 < ε ∧ ∀ B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG, (∀ cb, (B cb : Mat) ∈ G.lie) → ‖B‖ < ε →
       polPhiSm S' c' F'.E (ellT S.L S.mT) (liftData Q Q' hj hj' hc B) =
         ((Finset.univ.filter fun y' : Site (nn (hS S') S'.mT S'.k j) =>
           criticalRegularPeriodReduction (coverDvd hc j) y' = 0).card : ℂ) * polPhiSm S c F.E (ellT S.L S.mT) B := by
   classical
-  obtain ⟨a₆, c₁₅, ha₆, hc₁₅, hFPM⟩ := field_pair_mem G hG hGc hconn R₀ P₀ hP₀
+  obtain ⟨a₆, c₁₅, ha₆, hc₁₅, hFPM⟩ := field_pair_mem_dom G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨r₃, hr₃, hOrb⟩ := cover_orbit G hG hGc hconn R₀ P₀ hP₀
   have hComplex := AverageHolo.carrier_le_complexified G hGc hconn
   refine ⟨a₆, ha₆, ?_⟩
@@ -114,9 +116,9 @@ theorem cover_small_terms (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
   have hβ1' : Q'.βd ≤ 1 := Q'.βd_lt_one.le
   -- the pairs of `E(B)` on `𝕋`
   have hE : zoneE (S := S) c (dataL hG _ B) = expMul (aC S) (liftForm hG A) (fun _ _ => 1) := zoneE_eq c h₂
-  have hm1 : ∀ X, currentPair S hG X (zoneE (S := S) c (dataL hG _ B)) ∈ pairSpace₂ Q j X α₀ α₁ := fun X => by
+  have hm1 : ∀ X, IsLocDomain S j X → currentPair S hG X (zoneE (S := S) c (dataL hG _ B)) ∈ F.dom.set X := fun X hX => by
     rw [hE]
-    refine hFPM S Q hSL hSame hϱ hM hj hα₀.le hα₁.le hα₀a hα₁a X A (fieldBounds_of_xNormF S ?_)
+    refine hFPM S Q hSL hSame hϱ hM hj hα₀.le hα₁.le hα₀a hα₁a F.dom X A (fieldBounds_of_xNormF S ?_) |>.2 hX
     refine (xNormF_le_norm S X j hβ0 hβ1 _).trans ?_
     refine (mul_le_mul_of_nonneg_left (norm_liftForm_le S hG A)
       ((Lattices.sp_pos (k := S.k) S.Lpos j).le.trans (le_max_left _ _))).trans ?_
@@ -130,10 +132,10 @@ theorem cover_small_terms (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
     rw [hE, pullC_expMul, haC]; rfl
   have hA'n : ‖A'‖ ≤ ‖A‖ := (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun μ =>
     (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun x => (norm_le_pi_norm (A μ) (red x)).trans (norm_le_pi_norm A μ)
-  have hm2 : ∀ X', currentPair S' hG X' (pullC (coverDvd hc 0) (zoneE (S := S) c (dataL hG _ B))) ∈
-      pairSpace₂ Q' j X' α₀ α₁ := fun X' => by
+  have hm2 : ∀ X', IsLocDomain S' j X' → currentPair S' hG X' (pullC (coverDvd hc 0) (zoneE (S := S) c (dataL hG _ B))) ∈
+      F'.dom.set X' := fun X' hX' => by
     rw [hpull]
-    refine hFPM S' Q' hSL' hSame' hϱ' hM' hj' hα₀.le hα₁.le hα₀a hα₁a X' A' (fieldBounds_of_xNormF S' ?_)
+    refine hFPM S' Q' hSL' hSame' hϱ' hM' hj' hα₀.le hα₁.le hα₀a hα₁a F'.dom X' A' (fieldBounds_of_xNormF S' ?_) |>.2 hX'
     refine (xNormF_le_norm S' X' j hβ0' hβ1' _).trans ?_
     refine (mul_le_mul_of_nonneg_left ((norm_liftForm_le S' hG A').trans hA'n)
       ((Lattices.sp_pos (k := S'.k) S'.Lpos j).le.trans (le_max_left _ _))).trans ?_
@@ -149,17 +151,21 @@ theorem cover_small_terms (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
     intro y' X' hX'
     rw [Finset.mem_filter, mem_polDomains] at hX'
     obtain ⟨⟨hXl, hyX⟩, hsm⟩ := hX'
-    obtain ⟨-, hag⟩ := hagree X' hXl hsm
+    obtain ⟨hXi, hag⟩ := hagree X' hXl hsm
+    have hr : _ ∧ _ := currentPair_real hG X' (S := S') (U := pullC (coverDvd hc 0) (zoneE (S := S) c (dataL hG _ B))) fun μ x => by
+      show (zoneE (S := S) c (dataL hG _ B) : Config N (SequenceAverages.N0 S)) μ (red x) ∈ G.carrier
+      rw [hE]
+      exact expMul_mem_carrier' (fun _ _ => G.carrier.one_mem) (fun μ x => zoneHK_mem_lie c h₂ hBl μ x) μ _
     have hz : levelPoint S' j y' ∈ S'.TL j ∩ X' := ⟨levelPoint_mem_lattice S' hj' y', hyX⟩
     show F'.E X' (currentPair S' hG X' (zoneE (S := S') c' (dataL hG _ (liftData Q Q' hj hj' hc B))))
       (levelPoint S' j y') = _
     have e1 : (zoneE (S := S') c' (dataL hG _ (liftData Q Q' hj hj' hc B)) : Config N (SequenceAverages.N0 S')) =
         (pullC (coverDvd hc 0) (zoneE (S := S) c (dataL hG _ B))).gauge w := hw
     rw [e1, ← currentPair_gauge S' hG X' _ w fun x => hComplex (hwG x),
-      F'.gauge_inv X' hXl _ hz _ (hm2 X') w hwG, currentPair_pull hc hG X']
-    refine hag _ hz _ (hm1 _) ?_
+      F'.gauge_inv X' hXl _ hz _ (hm2 X' hXl) hr.1 hr.2 w hwG, currentPair_pull hc hG X']
+    refine hag _ hz _ (hm1 _ hXi) ?_
     rw [← currentPair_pull hc hG X']
-    exact hm2 X'
+    exact hm2 X' hXl
   unfold polPhiSm
   rw [Finset.sum_congr rfl fun y' _ => Finset.sum_congr rfl fun X' hX' => hterm y' X' hX']
   exact sum_small_cover hc hj hj' hss (fun X' h1 h2 => (hagree X' h1 h2).1)

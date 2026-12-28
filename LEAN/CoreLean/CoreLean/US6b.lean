@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.US6a
+public import CoreLean.LB1
+public import CoreLean.PB2
 
 @[expose] public section
 
@@ -24,42 +25,42 @@ namespace WalkFamilies
 open Lattices SeqDom SequenceAverages SequenceIndex WalkLocal SFBounds BlockFormDirichlet WalkBridge PartitionUnity
   SequenceOperators CompressedInverse RetainedUnit ConcretePairing PairConcrete
 
-variable {N : ℕ} [NeZero N] {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
+variable {N : ℕ} [NeZero N] {S : SeqDom} {ΩD : Set (Tor (ellT S.L S.mT))} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
   {G : GaugeGroup N} (hG : G.LieInput)
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 local notation "E" => LBond S → Mat
 
 /-- **The two definitions of `H = G_πQ^*(QG_πQ^*)^{-1}` agree** where the shifted block form `QG_πQ^* + Σ𝒵` is
 invertible and `Q` maps the compressed forms to `𝔤^c`. -/
-theorem hpiD_eq_dirichletHpi (m : ℝ) (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+theorem hpiD_eq_dirichletHpi (m : ℝ) (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
     (Φ : Quad S N) (hQ : ∀ (x : Form1 N (SequenceAverages.N0 S)) (c : LBond S),
       Qseq S (fun _ => True) logM Φ.U (piF1 hG DD x) c ∈ G.lieC)
     (Inv : E →L[ℂ] E)
-    (h1 : (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM Φ.U ∘ₗ gpiD hG DD Φ ∘ₗ
-      QseqStar S (fun _ => True) logM Φ.U) + zsum hG m hD).comp Inv = ContinuousLinearMap.id ℂ E)
-    (h2 : Inv.comp (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM Φ.U ∘ₗ gpiD hG DD Φ ∘ₗ
-      QseqStar S (fun _ => True) logM Φ.U) + zsum hG m hD) = ContinuousLinearMap.id ℂ E) :
-    hpiD hG DD Φ = dirichletHpi hG Set.univ Φ.U Φ.J := by
+    (hInv : IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM Φ.U ∘ₗ gpiD hG DD Φ ∘ₗ
+      QseqStar S (fun _ => True) logM Φ.U) + zsum hG m hD) Inv) :
+    hpiD hG DD Φ = dirichletHpi hG ΩD Φ.U Φ.J := by
   set X := DeltaAD S hG (fun _ => True) logM Φ.U 1 DD (aC_ne S) - deltaPiD hG DD Φ with hX
-  have hc := cinv_eq_shifted hG m hD Φ.U DD X hQ Inv h1 h2
+  have hc := cinv_eq_shifted hG m hD Φ.U DD X hQ Inv hInv
   refine LinearMap.ext fun ν => ?_
-  have hl := layerInverse_eq_shifted_cinv S hG X m hD Φ.U hQ Inv h2 ν
+  unfold hpiD
+  rw [BlockFormDirichlet.piRet_image]
+  have hl := layerInverse_eq_shifted_cinv S hG X m hD Φ.U hQ Inv hInv ν
   show cinv (piF1 hG DD) X (QseqStar S (fun _ => True) logM Φ.U
-      (cinv (piFun hG (LBond S)) (Qseq S (fun _ => True) logM Φ.U ∘ₗ cinv (piF1 hG DD) X ∘ₗ
+      (cinv (BlockFormDirichlet.piRet hG S ΩD) (Qseq S (fun _ => True) logM Φ.U ∘ₗ cinv (piF1 hG DD) X ∘ₗ
         QseqStar S (fun _ => True) logM Φ.U) ν)) =
     cinv (piF1 hG DD) X (QseqStar S (fun _ => True) logM Φ.U
-      (retainedLayerInverseL hG Set.univ Φ.U (cinv (piF1 hG DD) X) ν))
+      (retainedLayerInverseL hG ΩD Φ.U (cinv (piF1 hG DD) X) ν))
   rw [hc, hl]
-  rfl
+  exact congrArg (fun v => cinv (piF1 hG DD) X (QseqStar S (fun _ => True) logM Φ.U v)) (hInv.app_piRet hG ν)
 
 /-- **The two definitions of `Δ^{(2)}` agree** where those of `H` do. -/
-theorem delta2D_eq_dirichlet (Φ : Quad S N) (hH : hpiD hG DD Φ = dirichletHpi hG Set.univ Φ.U Φ.J) :
-    delta2D hG DD Φ = dirichletDelta2 hG Set.univ Φ.U Φ.J := by
+theorem delta2D_eq_dirichlet (Φ : Quad S N) (hH : hpiD hG DD Φ = dirichletHpi hG ΩD Φ.U Φ.J) :
+    delta2D hG DD Φ = dirichletDelta2 hG ΩD Φ.U Φ.J := by
   have hf : ((pairForm1 (aC S)).flip Φ.J) ∘ₗ ((2 : ℂ) • hpiD hG DD Φ) =
-      (2 : ℂ) • pairLB S N (dirichletHpiTransposeCurrent hG Set.univ Φ.U Φ.J) := by
+      (2 : ℂ) • pairLB S N (dirichletHpiTransposeCurrent hG ΩD Φ.U Φ.J) := by
     refine LinearMap.ext fun w => ?_
     simp only [LinearMap.comp_apply, LinearMap.smul_apply, map_smul, smul_eq_mul]
     rw [dirichletHpiTransposeCurrent, transpose_spec, pairForm1_symm, hH]
@@ -68,14 +69,14 @@ theorem delta2D_eq_dirichlet (Φ : Quad S N) (hH : hpiD hG DD Φ = dirichletHpi 
       ((C2 S (fun _ => True) logM Φ.U).compr₂ (((pairForm1 (aC S)).flip Φ.J) ∘ₗ ((2 : ℂ) • hpiD hG DD Φ))) =
     symOp (pairForm1 (aC S)) (pairForm1_nondegenerate (a0_pos S))
       ((C2 S (fun _ => True) logM Φ.U).compr₂
-        ((2 : ℂ) • pairLB S N (dirichletHpiTransposeCurrent hG Set.univ Φ.U Φ.J)))
+        ((2 : ℂ) • pairLB S N (dirichletHpiTransposeCurrent hG ΩD Φ.U Φ.J)))
   rw [hf]
 
 /-- **The two definitions of `G₁` agree** where those of `Δ^{(2)}` do. -/
-theorem dirichletG1_eq_g1D (Φ : Quad S N) (h : delta2D hG DD Φ = dirichletDelta2 hG Set.univ Φ.U Φ.J) :
-    dirichletG1 hG Set.univ Φ.U Φ.J = g1D hG DD Φ := by
+theorem dirichletG1_eq_g1D (Φ : Quad S N) (h : delta2D hG DD Φ = dirichletDelta2 hG ΩD Φ.U Φ.J) :
+    dirichletG1 hG ΩD Φ.U Φ.J = g1D hG DD Φ := by
   show cinv (piF1 hG DD) (DeltaAD S hG (fun _ => True) logM Φ.U 1 DD (aC_ne S) -
-      (deltaPiD hG DD Φ + pcalTD hG DD Φ ∘ₗ dirichletDelta2 hG Set.univ Φ.U Φ.J ∘ₗ pcalD hG DD Φ)) =
+      (deltaPiD hG DD Φ + pcalTD hG DD Φ ∘ₗ dirichletDelta2 hG ΩD Φ.U Φ.J ∘ₗ pcalD hG DD Φ)) =
     cinv (piF1 hG DD) (DeltaAD S hG (fun _ => True) logM Φ.U 1 DD (aC_ne S) - deltaPiD hG DD Φ -
       pcalTD hG DD Φ ∘ₗ delta2D hG DD Φ ∘ₗ pcalD hG DD Φ)
   rw [h, sub_sub]

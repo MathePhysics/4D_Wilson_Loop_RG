@@ -1,19 +1,21 @@
 module
 
+public import CoreLean.BlockInverseIV
+public import CoreLean.ParamZ
 public import CoreLean.ParamOne
-public import CoreLean.WalkHloc
 
 @[expose] public section
 
-/-! # `lem:remainder-local`(i), RL3-1: the set `Z(σ₀)` on the torus
+/-! # `lem:remainder-local`(i), RL3-1: the set `Z(σ₀)` of all the cubes
 
-The proof of `lem:remainder-local`(i) takes the expansion of `eq:parameter-localisation` at `s = (1, …, 1)` on the
-whole torus, with `σ₀` the cells of `π_n` not contained in the centre: then `Y(σ₀)` is the torus, and `Z(σ₀)`, the union
-of the cubes `□̃⁴` of the cubes `□ ∈ 𝒟` with `□̃⁹ ⊆ Y(σ₀)`, contains every fine site, since every fine site lies in
-`□̃⁰` of a cube `□ ∈ 𝒟` (a cube whose function `h_□` does not vanish there, `Σ_□h_□² = 1`).
-* `exists_inD_enl0`: every fine site lies in `□̃⁰` of a cube of `𝒟`;
+The proof of `lem:remainder-local`(i) takes the expansion of `eq:parameter-localisation` at `s = (1, …, 1)`, with `σ₀` the
+cells of `π_n` not contained in the centre: then `Y(σ₀)` is the torus, and `Z(σ₀)`, the union of the cubes `□̃⁴` of the
+cubes `□ ∈ 𝒟(Ω_D)` with `□̃⁹ ⊆ Y(σ₀)`, contains every fine site of the Dirichlet domain `Ω_D`, since every such site lies in
+`□̃⁰` of a cube `□ ∈ 𝒟(Ω_D)` (a cube whose function `h_□` does not vanish there, `Σ_□h_□² = 1` on `Ω_D`).
+* `exists_inD_enl0`: every fine site of `Ω_D` lies in `□̃⁰` of a cube of `𝒟(Ω_D)`;
 * `YSigma_all`: `Y(σ₀) = T^{(0)}`;
-* `ef_mem_ZSigma_all`, `ZSigma_all_rows`: every fine site and the first end of every bond of the layers lie in `Z(σ₀)`. -/
+* `ef_mem_ZSigma_all`, `ZSigma_all_rows`: every fine site of `Ω_D` and the first end of every layer bond of `Ω_D` lie in
+  `Z(σ₀)`. -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -28,30 +30,16 @@ variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 
 local notation "Torus" => Tor (ellT S.L S.mT)
 
-/-- **Every fine site lies in `□̃⁰` of a cube `□ ∈ 𝒟`** (on the torus): a cube whose function `h_□` does not vanish
-at the site, by `Σ_□h_□² = 1`. -/
-theorem exists_inD_enl0 (hD : GridDirichlet S hM hR (Set.univ : Set Torus)) (x : Site (SequenceAverages.N0 S)) :
-    ∃ q : Cube S hM hR, (toDomainsDirichlet S hM hR hD).InD q ∧ x ∈ enl q 0 := by
-  have hsum := hW_sum S hM hR x
-  obtain ⟨q, -, hq⟩ : ∃ q ∈ (Finset.univ : Finset (WalkBridge.toScales S hM hR).Idx), hW S hM hR q x ≠ 0 := by
-    by_contra h
-    push_neg at h
-    rw [Finset.sum_eq_zero fun q hq => by rw [h q hq]; ring] at hsum
-    exact zero_ne_one hsum
-  refine ⟨q, ?_, ?_⟩
-  · have hin : (WalkBridge.toDomains S hM hR).InD q := by
-      by_contra hn
-      apply hq
-      show (WalkBridge.toDomains S hM hR).hpu q (WalkBridge.lift S x) = 0
-      unfold Domains.hpu
-      rw [if_neg hn]
-    obtain ⟨ε, h1, h2, -⟩ := hin
-    exact ⟨ε, h1, h2, fun _ _ _ => Set.mem_univ _⟩
-  · have hd := dist_lt_of_hW_ne hM hR hq
-    have hpos := sM_pos (S := S) q.1
-    show dist (S.ef x) (cubeC hM hR (q := q)) ≤ (((0 : ℕ) : ℝ) + 1) * sM S q.1
-    push_cast
-    linarith
+/-- **Every fine site of `Ω_D` lies in `□̃⁰` of a cube `□ ∈ 𝒟(Ω_D)`**: a cube whose function `h_□` does not vanish at the
+site, by `Σ_□h_□² = 1` on `Ω_D`. -/
+theorem exists_inD_enl0 {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) (x : Site (SequenceAverages.N0 S))
+    (hxD : S.ef x ∈ ΩD) : ∃ q : Cube S hM hR, (toDomainsDirichlet S hM hR hD).InD q ∧ x ∈ enl q 0 := by
+  classical
+  by_contra h
+  push Not at h
+  have h1 := hWDir_sum_D hD hxD
+  rw [Finset.sum_eq_zero fun q _ => by rw [hWDir_zero_of_not_mem0 hD (h q.1 q.2), zero_pow two_ne_zero]] at h1
+  exact zero_ne_one h1
 
 /-- **`Y(σ₀) = T^{(0)}`**: the cells of `π_n` cover the torus, and a cell not contained in the centre is a cell of
 `σ₀`. -/
@@ -63,25 +51,27 @@ theorem YSigma_all (m n : ℕ) (Yc : Set Torus) :
   · exact Or.inl (hY hxy)
   · exact Or.inr (Set.mem_biUnion ⟨hy, hY⟩ hxy)
 
-/-- **Every fine site lies in `Z(σ₀)`.** -/
-theorem ef_mem_ZSigma_all (hD : GridDirichlet S hM hR (Set.univ : Set Torus)) (m n : ℕ) (Yc : Set Torus)
-    (x : Site (SequenceAverages.N0 S)) :
+/-- **Every fine site of `Ω_D` lies in `Z(σ₀)`.** -/
+theorem ef_mem_ZSigma_all {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) (m n : ℕ) (Yc : Set Torus)
+    (x : Site (SequenceAverages.N0 S)) (hxD : S.ef x ∈ ΩD) :
     S.ef x ∈ ZSigma hD m n Yc (paramCubes (S := S) m n Yc) := by
-  obtain ⟨q, hq, hx⟩ := exists_inD_enl0 hD x
+  obtain ⟨q, hq, hx⟩ := exists_inD_enl0 hD x hxD
   refine ⟨q, hq, ?_, x, CoreLean.WalkFamilies.enl_mono q (by norm_num) hx, rfl⟩
   rw [YSigma_all]
   exact Set.subset_univ _
 
-/-- `S.ef⁻¹' Z(σ₀)` is every fine site. -/
-theorem ef_preimage_ZSigma_all (hD : GridDirichlet S hM hR (Set.univ : Set Torus)) (m n : ℕ) (Yc : Set Torus) :
-    S.ef ⁻¹' ZSigma hD m n Yc (paramCubes (S := S) m n Yc) = Set.univ :=
-  Set.eq_univ_of_forall fun x => ef_mem_ZSigma_all hD m n Yc x
+/-- `S.ef⁻¹' Z(σ₀)` contains the fine sites of `Ω_D`. -/
+theorem ef_preimage_ZSigma_all {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) (m n : ℕ) (Yc : Set Torus) :
+    S.ef ⁻¹' ΩD ⊆ S.ef ⁻¹' ZSigma hD m n Yc (paramCubes (S := S) m n Yc) :=
+  fun x hx => ef_mem_ZSigma_all hD m n Yc x hx
 
-/-- **The first end of every bond of the layers lies in `Z(σ₀)`.** -/
-theorem ZSigma_all_rows (hD : GridDirichlet S hM hR (Set.univ : Set Torus)) (m n : ℕ) (Yc : Set Torus)
-    (c : LBond S) : c.1.2.1 ∈ ZSigma hD m n Yc (paramCubes (S := S) m n Yc) := by
-  rw [← BlockFormDirichlet.LayerBump.ef_initialFine S c]
-  exact ef_mem_ZSigma_all hD m n Yc _
+/-- **The first end of every layer bond of `Ω_D` lies in `Z(σ₀)`.** -/
+theorem ZSigma_all_rows {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) (m n : ℕ) (Yc : Set Torus)
+    (c : LBond S) (hc : c ∈ BlockFormDirichlet.retainedLayerBonds S ΩD) :
+    c.1.2.1 ∈ ZSigma hD m n Yc (paramCubes (S := S) m n Yc) := by
+  have hx := BlockFormDirichlet.LayerBump.ef_initialFine S c
+  rw [← hx]
+  exact ef_mem_ZSigma_all hD m n Yc _ (by rw [hx]; exact hc.1)
 
 end WalkFamilies
 end CoreLean

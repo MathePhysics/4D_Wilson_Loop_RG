@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.WilsonLoop.Core.StepInnerHistory
-public import CoreLean.WilsonLoop.Core.StepTermTests
+public import CoreLean.WilsonLoop.Core.InnerFieldHistory
 public import CoreLean.WilsonLoop.Core.LabelCutoff
+public import CoreLean.WilsonLoop.Core.StepTermTests
 public import CoreLean.WilsonLoop.Core.TermConstruction
 
 /-!

@@ -474,8 +474,8 @@ theorem integral_smul_eq_integral_fluctCoord {E : Type*} [NormedAddCommGroup E] 
     congrArg (· • _) (chartJacobian_eq_fluctJacobian hL hm hV ha₈' hW hB)
 
 /-- **`thm:fluctuation-coordinates`(iii), `eq:fluctuation-jacobian`**: for a bounded Borel function
-`Φ` of the gauge fields on `𝖻'` which vanishes outside the image of `Ψ` and a bounded Borel function
-`f` of the gauge fields on `𝖼'`,
+`Φ` of the gauge fields on `𝖻'`, with values in a real normed space, which vanishes outside the image
+of `Ψ`, and a bounded Borel function `f` of the gauge fields on `𝖼'`,
 
 `∫ f(M(V_j)) Φ(V_j) dV_j = ∫_𝒲 f(W) ∫_{‖B̃‖_∞ ≤ a_8} Φ(Ψ(W, B̃)) 𝒥(W, B̃) dB̃ dW`.
 

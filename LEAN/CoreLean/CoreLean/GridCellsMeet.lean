@@ -1,6 +1,9 @@
 module
 
+public import CoreLean.XPlus
+public import CoreLean.GridSupTFam
 public import CoreLean.GridCellsPi
+public import CoreLean.WilsonLoop.Lattice.PlaqIn
 
 @[expose] public section
 

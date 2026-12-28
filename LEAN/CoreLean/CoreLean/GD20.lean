@@ -87,7 +87,7 @@ lemma D0L_sum (a : ℂ) (U : Config N (SequenceAverages.N0 S)) :
 section RG
 
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD' : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD' : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 variable (G) (hG : G.LieInput) (RW) (cw : ℝ)
 
 set_option quotPrecheck false in
@@ -103,7 +103,7 @@ abbrev rgW {Id : Fin 4 → Type} (ωd : ∀ κ, Id κ → RWalk hD' RW) (ωK ωC
 /-- **The terms of the family of `R_G`'s summands.** -/
 abbrev rgK {Id : Fin 4 → Type} (Kd : ∀ κ, Id κ → Quad S N → Forms →L[ℂ] (Fine → Mat)) :
     (QD ⊕ QD) ⊕ (((Id 0 ⊕ Id 1) ⊕ Id 2) ⊕ Id 3) → Quad S N → Forms →L[ℂ] Forms :=
-  Sum.elim (Sum.elim (fun q Φ => oneCubeG hD' (fun q _ U => gwK hG hM hR hme heM hD' U q) q.1 Φ)
+  Sum.elim (Sum.elim (fun q Φ => oneCubeG hD' (fun q _ U => gwKc hme heM hD' hG U q) q.1 Φ)
       (fun q Φ => oneCubeG hD' (fun q _ U => gwC hG hM hR hme heM hD' U q) q.1 Φ))
     (Sum.elim (Sum.elim (Sum.elim (fun ι Φ => (a0c⁻¹ • iotaL S N 0).comp (Kd 0 ι Φ))
       (fun ι Φ => (a0c⁻¹ • iotaL S N 1).comp (Kd 1 ι Φ))) (fun ι Φ => (a0c⁻¹ • iotaL S N 2).comp (Kd 2 ι Φ)))
@@ -118,22 +118,22 @@ theorem gw_RG_family {P : Quad S N → Prop} {δ : ℝ} (Bd : Fin 4 → ℝ) {Id
         (cl (gwG hG hM hR hme heM hD' Φ.U q.1))))
     {ωK : QD → RWalk hD' RW} {bK : QD → ℝ} {BK : ℝ}
     (hK : IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind1 (QW) BK 0 δ ωK bK
-      (fun q Φ => oneCubeG hD' (fun q _ U => gwK hG hM hR hme heM hD' U q) q.1 Φ))
+      (fun q Φ => oneCubeG hD' (fun q _ U => gwKc hme heM hD' hG U q) q.1 Φ))
     {ωC : QD → RWalk hD' RW} {bC : QD → ℝ} {BC : ℝ}
     (hC : IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind1 (QW) BC 0 δ ωC bC
       (fun q Φ => oneCubeG hD' (fun q _ U => gwC hG hM hR hme heM hD' U q) q.1 Φ)) :
     HasFamE G sourceKind1 sourceKind1 (QW)
       (BK + BC + (‖a0c⁻¹‖ * Bd 0 + ‖a0c⁻¹‖ * Bd 1 + ‖a0c⁻¹‖ * Bd 2 + ‖a0c⁻¹‖ * Bd 3)) 0 δ P (rgW (hD' := hD') (RW := RW) ωd ωK ωC)
       (rgK (G := G) (hme := hme) (heM := heM) (hD' := hD') (hG := hG) Kd)
-      (fun Φ => ∑ q : QD, (cl (gwK hG hM hR hme heM hD' Φ.U q.1) + cl (gwC hG hM hR hme heM hD' Φ.U q.1) +
+      (fun Φ => ∑ q : QD, (cl (gwKc hme heM hD' hG Φ.U q.1) + cl (gwC hG hM hR hme heM hD' Φ.U q.1) +
         (cl (D0L a0c Φ.U)).comp ((cl (gwTerms hG hM hR hme heM hD' Φ.U q.2)).comp
           (cl (gwG hG hM hR hme heM hD' Φ.U q.1))))) := by
   have hKf : HasFamE G sourceKind1 sourceKind1 (QW) BK 0 δ P ωK
-      (fun q Φ => oneCubeG hD' (fun q _ U => gwK hG hM hR hme heM hD' U q) q.1 Φ)
-      (fun Φ => ∑ q : QD, cl (gwK hG hM hR hme heM hD' Φ.U q.1)) := by
+      (fun q Φ => oneCubeG hD' (fun q _ U => gwKc hme heM hD' hG U q) q.1 Φ)
+      (fun Φ => ∑ q : QD, cl (gwKc hme heM hD' hG Φ.U q.1)) := by
     refine ⟨bK, hK, fun Φ _ f => ?_⟩
     have h := hasSum_fintype (fun q : QD =>
-      (oneCubeG hD' (fun q _ U => gwK hG hM hR hme heM hD' U q) q.1 Φ) f)
+      (oneCubeG hD' (fun q _ U => gwKc hme heM hD' hG U q) q.1 Φ) f)
     simpa only [oneCubeG_sub, ContinuousLinearMap.sum_apply] using h
   have hCf : HasFamE G sourceKind1 sourceKind1 (QW) BC 0 δ P ωC
       (fun q Φ => oneCubeG hD' (fun q _ U => gwC hG hM hR hme heM hD' U q) q.1 Φ)

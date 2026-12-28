@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LAA2ConsTerm
 public import CoreLean.WilsonLoop.Core.FinerTerm
 
 /-!
@@ -40,14 +41,14 @@ variable {hG : G.LieInput} {S : SeqDom} {n : ℕ} {rM : ℝ} {F : WalkNums} {hj 
 set_option hygiene false in
 local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 /-- **The potential `𝐕_𝐑(Y; A)`** of `prop:r-potentials`, at the configuration `V` of the background. -/
-def finerPot (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (q : Quad (TT) N) (g : ℝ)
+def finerPot {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (q : Quad (TT) N) (g : ℝ)
     (A : Form1 N (nn (hS S) S.mT S.k n)) (V : Config N (SequenceAverages.N0 S)) (T : Finset (FinerIdx hj.le))
     (f : FinerIdx hj.le → Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) → ℂ)
     (hT : ∀ i ∈ T, Cubes.IsConn i.2 ∧ ReadsOn i.dom (f i)) (Y : Finset (scaleGrid S n).Idx) : ℂ :=
   cauchyPot O q g A T.attach (fun i => finerCauchyTerm hG V i.1 (hT i.1 i.2).1 (f i.1) (hT i.1 i.2).2)
     (mem_stepSupp hj.le) Y
 
-variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+variable {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {U' : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC))}
   {v : Form1 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
     Form2 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
@@ -60,7 +61,7 @@ variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅
 
 /-- **The hypotheses of `prop:r-potentials`**: the data of the field at the background with the centres `X̂`, its numbers,
 the terms with the bounds `ϱ_j e^{-κd_j(X)}`, and the numbers `η₀ ≤ η < t_*` and `c_ζ`. -/
-structure FinerSetting (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
+structure FinerSetting (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
     (U' : Config N (SequenceAverages.N0 (TT)))
     (v : Form1 N (SequenceAverages.N0 (TT)) × Form2 N (SequenceAverages.N0 (TT)) ×
       Form0 N (SequenceAverages.N0 (TT)) × Form1 N (SequenceAverages.N0 (TT))) (g : ℝ)

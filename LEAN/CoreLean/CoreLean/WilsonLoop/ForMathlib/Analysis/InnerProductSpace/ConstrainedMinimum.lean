@@ -53,6 +53,9 @@ inverse (`LinearMap.IsPositive.exists_rightInverse_forall_le`, `SchurDeterminant
 form is positive definite and the minimiser and the minimum are given in closed form, which makes
 them amenable to calculus (`analyticAt_inverse`).
 
+A Mathlib candidate, with `Analysis/InnerProductSpace/SchurDeterminant.lean`, for
+`Mathlib/Analysis/InnerProductSpace/Positive.lean`.
+
 ## References
 
 * Core (`BALABAN_CORE.tex`) `eq:unit-form`; Supplement (`BALABAN_SUPPLEMENT.tex`)

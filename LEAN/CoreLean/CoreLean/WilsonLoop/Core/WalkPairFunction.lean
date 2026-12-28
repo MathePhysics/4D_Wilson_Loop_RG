@@ -9,7 +9,8 @@ public import CoreLean.WilsonLoop.Core.WalkTermFamily
 
 * `WalkFamilies.Quad.IsCore` gives the conditions on torus representatives in
   `lem:second-entry`(i).
-* `WalkTermFamily.IsPairFunction` compares terms at two such representatives.
+* `WalkTermFamily.IsPairFunction.mono`: `WalkTermFamily.IsPairFunction` (in `WalkTermFamily`)
+  for smaller local domains.
 
 ## Implementation notes
 
@@ -45,25 +46,6 @@ namespace WalkTermFamily
 
 variable {hD : GridDirichlet T hM hR ΩD} {RW : ℕ} {E₁ E₂ : Type*} [NormedAddCommGroup E₁]
   [NormedSpace ℂ E₁] [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] {G : GaugeGroup N}
-
-/-- **`lem:second-entry`(i)** for terms with values in sources, fields or data.
-Two admissible quadruples of the Core give the same term if their configurations agree
-everywhere and their second entries agree at the bonds whose six incident plaquettes lie
-in `X(ω)` (`eq:same-second-entry`). For configurations agreeing on the bonds of `X(ω)`
-only, see `IsPairFunction.eq_of_local` in `WalkFamilySecondEntry`. -/
-def IsPairFunction (F : WalkTermFamily hD RW N E₁ E₂) (G : GaugeGroup N)
-    (𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)) : Prop :=
-  ∀ ι Φ Φ', Φ.IsCore G → Φ'.IsCore G → WalkFamilies.Admissible hD RW 𝔔 (F.walk ι).X Φ →
-    WalkFamilies.Admissible hD RW 𝔔 (F.walk ι).X Φ' → SameSecondEntryOn Φ Φ' (F.walk ι).X →
-      F.term ι Φ = F.term ι Φ'
-
-/-- The union of two families whose terms depend on the second entry only depends on the second
-entry only. -/
-theorem IsPairFunction.union {F F' : WalkTermFamily hD RW N E₁ E₂}
-    {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)}
-    (h : F.IsPairFunction G 𝔔) (h' : F'.IsPairFunction G 𝔔) :
-    (F.union F').IsPairFunction G 𝔔 :=
-  Sum.rec h h'
 
 /-- A family whose terms depend on the second entry only, at the quadruples admissible for `𝔔'`,
 does so at those admissible for smaller local domains. -/

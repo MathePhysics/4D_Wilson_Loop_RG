@@ -120,7 +120,7 @@ theorem clipped_cube_unitG (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Li
   rw [hc]
   exact hKG
 
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 /-- **`𝒢_□(𝐔^u)Ad_uJ = Ad_u𝒢_□(𝐔)J`** given the covariance of `G_□`. -/
 lemma gwG_gauge {G : GaugeGroup N} (hG : G.LieInput) (q : Cube S hM hR) (U : Config N (SequenceAverages.N0 S))
@@ -162,13 +162,12 @@ theorem gwG_analyticAt {G : GaugeGroup N} (hG : G.LieInput) {q : Cube S hM hR}
   have hn := hn_of_mM _ hT2
   have hPts := cubeT_pts_good hme heM hD hq he _ hQG
   have hLB := cubeT_cone hme heM hD hq he _ hQG
-  rw [scalarCubeDir_univ hM hR hme heM hD hq] at hKF hKM hKG
   obtain ⟨hGs, -⟩ := propagators_analyticAt_cone hG (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
-    (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hn (fun v' => (Quad.move U v').U)
+    (scalarCubeDir (S := S) hM hR hme heM hD q) hn (fun v' => (Quad.move U v').U)
     (move_val_analyticAt U v) hPts hLB hKF hKM hKG
   have eG : ∀ W : Config N (SequenceAverages.N0 S), vectorCubeGreen hM hR hme heM hD hG W q =
       GsD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hG (fun _ => True) (fun W => LogM (W : Mat)) W 1
-        (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
+        (scalarCubeDir (S := S) hM hR hme heM hD q)
         (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)).ne') :=
     fun W => vectorCubeGreen_cubeT hme heM hD hG W hq
   have hV : ∀ A : Form1 N (SequenceAverages.N0 S),

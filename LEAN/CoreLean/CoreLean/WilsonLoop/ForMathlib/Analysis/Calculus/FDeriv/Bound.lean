@@ -24,6 +24,12 @@ operators built from the factors, without a new computation for each.
 * `HasFDerivBound.pinv`, `.comp_pinv`, `.comp_adjoint_pinv`, `.dualConstraint`,
   `.pinv_comp_adjoint_pinv`, `.constrainedCov`, `.ringInverse_adjoint_comp_self`: the rules for
   coercive families.
+
+## Implementation notes
+
+A Mathlib candidate: the definition and the algebraic rules for a new file
+`Mathlib/Analysis/Calculus/FDeriv/Bound.lean`, the rules for coercive families with the
+derivatives of the pseudo-inverse in `Mathlib/Analysis/InnerProductSpace/Calculus.lean`.
 -/
 
 @[expose] public section

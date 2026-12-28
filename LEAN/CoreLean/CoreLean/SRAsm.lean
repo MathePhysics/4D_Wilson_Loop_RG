@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.SRLarge
+public import CoreLean.SRSpec
+public import CoreLean.SRScalar
 public import CoreLean.SREig
 
 @[expose] public section
@@ -36,7 +39,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-  {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+  {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
 
 local notation "E" => (LBond S → Mat)
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
@@ -51,6 +54,7 @@ theorem square_root_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) �
     (hθ : (S.toContSeq).c1 (1 / 2) (δI / 4) * countN2 S.L RW *
       ((S.toContSeq).c1 (1 / 4) δI * countN2 S.L RW * CIγ * (1 + 2 * CU)) ≤ 1 / 2)
     (hr : (S.toContSeq).r1 (1 / 4) (δI / 4) ≤ RM) (Sset : Set (LBond S))
+    (hSD : ∀ c ∈ Sset, S.ef (cm c) ∈ ΩD)
     {I : Type} {ω : I → RWalk hD RW} {b : I → ℝ} {Γf : I → Quad S N → E →L[ℂ] E}
     (hΓ : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CU 0 δU ω b Γf)
     {I' : Type} {ω' : I' → RWalk hD RW} {b' : I' → ℝ} {Γ'f : I' → Quad S N → E →L[ℂ] E}
@@ -91,7 +95,7 @@ theorem square_root_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) �
   have hγ0 : 0 < γr := by linarith
   have hδ8 : 0 ≤ δI / 8 := by positivity
   obtain ⟨b₂, hK₂, hK₂c, hK₂e⟩ :=
-    large_family hG h28 hsep hRM hCU hCI hδI hIU hγ hγr hθ hr Sset hΓ hΓ'
+    large_family hG h28 hsep hRM hCU hCI hδI hIU hγ hγr hθ hr Sset hSD hΓ hΓ'
   let K₂ := lfK hD Sset ω Γf ω' Γ'f
   obtain ⟨b₁', hS⟩ := weighted_family (hD := hD) hRM hloc (a := γr) hγ0.le hδI.le hK₁ hc₁
   obtain ⟨b₂', hL⟩ := weighted_family (hD := hD) hRM hloc (a := 1 / γr) (by positivity) hδ8 hK₂ hK₂c

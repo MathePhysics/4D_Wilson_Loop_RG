@@ -81,6 +81,9 @@ form `⟪x, Δ_S x⟫` is the minimum of `⟪·, Δ ·⟫` over the coset `x + K
 coset-minimum determinant formula `LinearMap.IsPositive.det_eq_det_compress_mul_det_of_isLeast`
 (`SchurDeterminant.lean`).
 
+A Mathlib candidate, with `Analysis/InnerProductSpace/SchurDeterminant.lean`, for
+`Mathlib/Analysis/InnerProductSpace/Positive.lean`.
+
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:bare-polarisation` (Step 1),

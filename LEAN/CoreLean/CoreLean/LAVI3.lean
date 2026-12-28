@@ -43,7 +43,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 set_option hygiene false in
 /-- The second to fourth entries of the critical quadruple. -/
 local notation "VY" => ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
-  (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY)
+  (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' Yp) UY)
 
 set_option hygiene false in
 /-- The sets `Y₀` with `Y₀^{∼2} = Y`. -/
@@ -52,7 +52,7 @@ local notation "FY" => (lat_piSide_finite (S := TT) hmn).toFinset.powerset.filte
 
 set_option hygiene false in
 /-- The decay factor `ω`. -/
-local notation "ωM" => Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ)))
+local notation "ωM" => Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ)))
 
 /-- **The bound of the constituents of the third kind at the critical pair in the layers** (see the module
 documentation). -/
@@ -65,7 +65,7 @@ theorem third_layer_le (hG : G.LieInput) (hGc : IsClosed G.mats)
     ∃ (c₀ a Cct C C₂₀ c₁₅ CM : ℝ) (pns : ℕ), 0 < c₀ ∧ 0 < a ∧ 0 < Cct ∧ 0 < C ∧ 0 < C₂₀ ∧ 0 < c₁₅ ∧ 0 < CM ∧
     ∀ (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
     {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -75,7 +75,7 @@ theorem third_layer_le (hG : G.LieInput) (hGc : IsClosed G.mats)
       Form1 N (SequenceAverages.N0 (TT))) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (a₃ a₅ : ℝ) (hmn : S.mM + n ≤ (TT).mT + (TT).k)
     (cset : Finset (Fin 4 × CoarseL (hS S) S.mT S.k n)) (bset : Finset (Fin 4 × FineL (hS S) S.mT S.k n))
-    (rM g : ℝ) (hn : n < S.k) (Y : Finset (Tor (ellT (TT).L (TT).mT)))
+    (rM g : ℝ) (hn : n < S.k) (Y : Finset (Tor (ellT (TT).L (TT).mT))) {Yp : Set (Tor (ellT (TT).L (TT).mT))}
     {κ₁ B δ θ ccube cE γ : ℝ} {RX : ℕ} {c₁₂ C₁₉ : ℝ}
     (hPF : ∀ C : Finset (Tor (ellT (TT).L (TT).mT)), PFConclusions hG S.mM n (centreYc S n mw hmw' hC C) κ₁ β B δ θ
       ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅)
@@ -84,24 +84,24 @@ theorem third_layer_le (hG : G.LieInput) (hGc : IsClosed G.mats)
     (UY : Config N (SequenceAverages.N0 (TT))) (hJ : ∀ μ x, current (aC (TT)) hG UY μ x ∈ G.lieC)
     (hadmY : WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β)
       ((TT).ef ⁻¹' RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y))
-      ⟨UY, 0, 0, critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY⟩)
+      ⟨UY, 0, 0, critP (TT) hG ((TT).ef ⁻¹' Yp) UY⟩)
     (AT : Form1 N (nn (hS S) S.mT S.k n))
     -- the rows of the constraint field at the critical quadruple
     (h𝔟 : ∀ c, rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))),
       (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))),
-      critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY)) AT c ∈ G.lieC)
+      critP (TT) hG ((TT).ef ⁻¹' Yp) UY)) AT c ∈ G.lieC)
     (h𝔟s : ∀ Cc σ : Finset (Tor (ellT (TT).L (TT).mT)),
       YSigma (S := TT) S.mM n (centreYc S n mw hmw' hC Cc) (σ : Set (Tor (ellT (TT).L (TT).mT))) ⊆
         (TT).ef ⁻¹' RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y) →
       Real.exp (112 * κ₁) * retainedTripleSetLayerNorm (ZSigma hD S.mM n (centreYc S n mw hmw' hC Cc) σ) (fun _ => 1)
         (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC Cc) σ) (rowsQ S n mw hmw' hC hG cset bset rM g
           (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
-            (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY))
+            (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' Yp) UY))
           AT)) ≤ c₁₂)
     (hlayer : ∀ (Z : Set (Tor (ellT (TT).L (TT).mT))) c,
       rowsOf Z (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))),
         (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))),
-        critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY)) AT) c ≠ 0 →
+        critP (TT) hG ((TT).ef ⁻¹' Yp) UY)) AT) c ≠ 0 →
         c.val.scale = n ∧ ((TT).toDomSeq).sc (layerInitialCenter c.val).1 = n)
     {Bb η : ℝ} (hBb0 : 0 ≤ Bb)
     (hBb : ∀ Cc σ : Finset (Tor (ellT (TT).L (TT).mT)),
@@ -109,7 +109,7 @@ theorem third_layer_le (hG : G.LieInput) (hGc : IsClosed G.mats)
         (TT).ef ⁻¹' RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y) →
       ∀ c, c.val.ac * ‖rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC Cc) σ) (rowsQ S n mw hmw' hC hG cset bset rM g
         (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
-          (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY)) AT) c‖
+          (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' Yp) UY)) AT) c‖
         ≤ Bb)
     (hη : 20 * C₁₉ * (TT).toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κ₁) * Bb ≤ η)
     -- the setting of the walks
@@ -165,7 +165,7 @@ theorem third_layer_le (hG : G.LieInput) (hGc : IsClosed G.mats)
     {α₀ α₁ E₀ κ Bβ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a) (hE₀ : 0 < E₀)
     (hBβp : 0 ≤ Bβ) (hκ9 : 2 ^ 9 * (6 * Real.log 2 + 1) + 3 ≤ κ)
     (hCM' : CM * Real.exp (-(1 / 2) * (P₀.δ / 2) * (S.L : ℝ) ^ S.mM) ≤ min α₀ α₁)
-    (T' : ∀ j : ℕ, RetainedSmallField.RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T' j).E)
+    (T' : ∀ j : ℕ, RetainedSmallField.OldFamily (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T' j).E)
     (βj ℓr : ℕ → ℝ)
     (hRef : ∀ j (hj : j ≤ S.k), Cover.IsRefCoefficient a₆p C₂₀p δp Ct Cs S Q hj (c_u j hj) (T' j) (βj j) (ℓr j))
     (hℓr : ∀ m ≤ n, ∀ j, 32 * (RetainedSmallField.ngR S m j * sp S.L S.k j) ≤ ℓr j) (hβw : ∀ j, βo j = (N : ℝ) * βj j)
@@ -179,13 +179,13 @@ theorem third_layer_le (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hNt : (S.L : ℝ) ^ OD.Nt ≤ S.L / min α₀ α₁)
     -- the numbers of the sum
     {κe d : ℝ} (hκe : 0 ≤ κe) (hκκ : 5 ^ 4 * (κe + 1 + Real.log 2) ≤ κp - 1)
-    (hLω : (S.L : ℝ) ^ 4 * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ≤ 1 / 2) (hd0 : 0 ≤ d) (hdY : d ≤ Y.card),
+    (hLω : (S.L : ℝ) ^ 4 * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ≤ 1 / 2) (hd0 : 0 ≤ d) (hdY : d ≤ Y.card),
     (‖∑ Y₀ ∈ (lat_piSide_finite (S := TT) hmn).toFinset.powerset.filter
           (fun Y₀ => enl2Cells S n mw hmw' hC hmn Y₀ = Y),
         ∑ i ∈ (RetainedSmallField.consK3 S n).filter (fun i => consCc S n mw hmw' hC hmn i ⊆ Y₀),
           consTQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn (consCc S n mw hmw' hC hmn i) cset bset rM g
             (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
-              (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY))
+              (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' Yp) UY))
             (RetainedSmallField.critKf (S := S) hn Q OD E βo cZ gg UY U₀ F i) (Y₀ \ consCc S n mw hmw' hC hmn i) AT‖ ≤
       Real.exp (14 ^ 4 * κp) * (4 ^ 4 * 5 * (S.L : ℝ) ^ 12 *
         (RetainedSmallField.cubeFc C C₂₀ c₁₅ (min α₀ α₁) P₀.δ (S.L : ℝ) ((S.L : ℝ) ^ S.mM) β κ E₀ Bβ pns * η)) *
@@ -201,37 +201,37 @@ theorem third_layer_le (hG : G.LieInput) (hGc : IsClosed G.mats)
             ((Y₀ \ consCc S n mw hmw' hC hmn i : Finset (Tor (ellT (TT).L (TT).mT))) :
               Set (Tor (ellT (TT).L (TT).mT))))
           (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
-            (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY)) ∧
+            (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' Yp) UY)) ∧
         Real.exp (112 * κ₁) * retainedTripleSetLayerNorm
           (ZSigma hD S.mM n (centreYc S n mw hmw' hC (consCc S n mw hmw' hC hmn i)) ↑(Y₀ \ consCc S n mw hmw' hC hmn i))
           (fun _ => 1)
           (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC (consCc S n mw hmw' hC hmn i))
             ↑(Y₀ \ consCc S n mw hmw' hC hmn i)) (rowsQ S n mw hmw' hC hG cset bset rM g
             (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
-              (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY))
+              (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' Yp) UY))
             AT)) ≤ c₁₂ ∧
         ConsGoodAt S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG cset bset rM g
           (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
-            (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY))
+            (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' Yp) UY))
           AT κ₁ (consCc S n mw hmw' hC hmn i) (RetainedSmallField.critKf (S := S) hn Q OD E βo cZ gg UY U₀ F i)
           (Y₀ \ consCc S n mw hmw' hC hmn i) ∧
         ∀ t : (Y₀ \ consCc S n mw hmw' hC hmn i : Finset (Tor (ellT (TT).L (TT).mT))) → ℂ,
           (∀ c, ‖t c‖ < Real.exp κ₁) →
-          RetainedSmallField.ParamCont Q α₀ α₁ E₀ κ
+          RetainedSmallField.ParamCont (fun j => (T' j).dom) E₀ κ
             (fun E' β' H => RetainedSmallField.critKf (S := S) hn Q OD E' β' cZ gg UY U₀ F i H)
             ((paramField hG S.mM n (centreYc S n mw hmw' hC (consCc S n mw hmw' hC hmn i))
                 (Y₀ \ consCc S n mw hmw' hC hmn i) ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam _ t)
                 (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
-                  (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY))
+                  (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' Yp) UY))
                 (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC (consCc S n mw hmw' hC hmn i))
                   ↑(Y₀ \ consCc S n mw hmw' hC hmn i)) (rowsQ S n mw hmw' hC hG cset bset rM g
                   (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
-                    (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY))
+                    (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' Yp) UY))
                   AT))).val -
               (paramField hG S.mM n (centreYc S n mw hmw' hC (consCc S n mw hmw' hC hmn i))
                 (Y₀ \ consCc S n mw hmw' hC hmn i) ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam _ t)
                 (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
-                  (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY))
+                  (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' Yp) UY))
                 (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC (consCc S n mw hmw' hC hmn i))
                   ↑(Y₀ \ consCc S n mw hmw' hC hmn i)) 0)).val) := by
   obtain ⟨c₀₁, a₁, Cct, hc₀₁, ha₁, hCct, hA⟩ := RetainedSmallField.critK_analyticAt G hG hGc hconn hN R₀ hL11 P₀ hP₀
@@ -239,7 +239,7 @@ theorem third_layer_le (hG : G.LieInput) (hGc : IsClosed G.mats)
     RetainedSmallField.critK_bound G hG hGc hconn hN R₀ hL11 P₀ hP₀ hsimple ha₆p hC₂₀p hδp hCt hCs hPol β hβ0 hβ1
   refine ⟨min c₀₁ c₀₂, min a₁ a₂, Cct, C, C₂₀, c₁₅, CM, pns, lt_min hc₀₁ hc₀₂, lt_min ha₁ ha₂, hCct, hCpos, hC₂₀, hc₁₅,
     hCM, ?_⟩
-  intro S n mw hmw' hC hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset rM g hn Y κ₁ B δ θ ccube cE γ RX
+  intro S n mw hmw' hC hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset rM g hn Y Yp κ₁ B δ θ ccube cE γ RX
     c₁₂ C₁₉ hPF hc₁₂ κp hκ1 hκ₁ UY hJ hadmY AT h𝔟 h𝔟s hlayer Bb η hBb0 hBb hη hC₁₉ hL h27 hθ hr hc1 hL9 hN' hN4
     hAdY hη0 Q hSL hSame hϱ hM' hββ hβb h10 hM6 hR27 hΩ2 hL15 OD E βo cZ α₀' α₁' hα₀' hα₁' hsm C₁₇ hC₁₇ h16 gg hgg
     U₀ F hUY hqd c₀c c_u hCM_M hδM hℓ hsmall α₀ α₁ E₀ κ Bβ hα₀ hα₁ hα₀a hα₁a hE₀ hBβp hκ9 hCM' T' hET βj ℓr hRef hℓr
@@ -253,7 +253,7 @@ theorem third_layer_le (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hv : LieCQuad G VY :=
     ⟨fun _ _ => (G.lieCSubmodule hG).zero_mem, fun _ _ _ => (G.lieCSubmodule hG).zero_mem,
       fun _ => (G.lieCSubmodule hG).zero_mem, fun μ x => by
-        change critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY μ x ∈ G.lieC
+        change critP (TT) hG ((TT).ef ⁻¹' Yp) UY μ x ∈ G.lieC
         unfold critP
         split_ifs
         · exact hJ μ x
@@ -273,7 +273,7 @@ theorem third_layer_le (hG : G.LieInput) (hGc : IsClosed G.mats)
   -- the decay factor `ω ∈ [0, 1]`
   have hω0 : 0 ≤ ωM := (Real.exp_pos _).le
   have hω1 : ωM ≤ 1 := Real.exp_le_one_iff.2 (by
-    have : 0 ≤ 27 / 2 * (θ / 2) * (((TT).L ^ (TT).mM : ℕ) : ℝ) := by positivity
+    have : 0 ≤ 1 / 2 * (θ / 2) * (((TT).R * (TT).L ^ (TT).mM : ℕ) : ℝ) := by positivity
     linarith only [this])
   have h21 : RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y) ⊆
       RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 1 (centreYc S n mw hmw' hC Y) :=
@@ -347,7 +347,7 @@ theorem third_layer_le (hG : G.LieInput) (hGc : IsClosed G.mats)
       AnalyticAt ℂ (RetainedSmallField.critKf (S := S) hn Q OD E βo cZ gg UY U₀ F (Sum.inr ⟨m, k⟩))
         (fieldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn
           (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S m k.1)) σ' cset bset rM g (Quad.move UY VY) AT p) ∧
-      RetainedSmallField.ParamCont Q α₀ α₁ E₀ κ
+      RetainedSmallField.ParamCont (fun j => (T' j).dom) E₀ κ
         (fun E' β' H => RetainedSmallField.critKf (S := S) hn Q OD E' β' cZ gg UY U₀ F (Sum.inr ⟨m, k⟩) H)
         (fieldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn
           (hatCells S n mw hmw' hC hmn (RetainedSmallField.cube0 S m k.1)) σ' cset bset rM g (Quad.move UY VY) AT p) := by
@@ -385,7 +385,7 @@ theorem third_layer_le (hG : G.LieInput) (hGc : IsClosed G.mats)
         (Y₀ \ consCc S n mw hmw' hC hmn i) ∧
       ∀ t : (Y₀ \ consCc S n mw hmw' hC hmn i : Finset (Tor (ellT (TT).L (TT).mT))) → ℂ,
         (∀ c, ‖t c‖ < Real.exp κ₁) →
-        RetainedSmallField.ParamCont Q α₀ α₁ E₀ κ
+        RetainedSmallField.ParamCont (fun j => (T' j).dom) E₀ κ
           (fun E' β' H => RetainedSmallField.critKf (S := S) hn Q OD E' β' cZ gg UY U₀ F i H)
           ((paramField hG S.mM n (centreYc S n mw hmw' hC (consCc S n mw hmw' hC hmn i))
               (Y₀ \ consCc S n mw hmw' hC hmn i) ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam _ t) (Quad.move UY VY)
@@ -415,7 +415,7 @@ theorem third_layer_le (hG : G.LieInput) (hGc : IsClosed G.mats)
       ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g (Quad.move UY VY) AT κ₁ (consCc S n mw hmw' hC hmn (Sum.inr ⟨m, k⟩)) Pr
       hσ0
     refine ⟨hσ0, hadm, h𝔟s _ _ hYs1, ⟨Set.univ, fun X => by rw [hu], fun t ht => ?_⟩,
-      hFQ (fun H => RetainedSmallField.ParamCont Q α₀ α₁ E₀ κ
+      hFQ (fun H => RetainedSmallField.ParamCont (fun j => (T' j).dom) E₀ κ
         (fun E' β' H' => RetainedSmallField.critKf (S := S) hn Q OD E' β' cZ gg UY U₀ F (Sum.inr ⟨m, k⟩) H') H)
         (fun p hp => (hAn' p hp).2)⟩
     rw [hu, hu]

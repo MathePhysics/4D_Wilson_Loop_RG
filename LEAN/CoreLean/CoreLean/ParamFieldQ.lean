@@ -1,6 +1,16 @@
 module
 
-public import CoreLean.ParamFieldP
+public import CoreLean.RetainedPotentialGradient
+public import CoreLean.WilsonLoop.Lattice.GaugeTransform
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import HaarChartDensity
+public import HaarChartDensity.ChangeOfVariables
+public import Mathlib.Algebra.Order.Archimedean.Real.Hom
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.RingTheory.Etale.Weakly
+public import Mathlib.RingTheory.PicardGroup
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

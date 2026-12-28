@@ -123,7 +123,7 @@ variable {E₁ E₂ : Type} [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [Fi
   [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] [FiniteDimensional ℂ E₂]
 
 /-- The term of one cube as a continuous linear map between arbitrary spaces, `0` off `𝒟`. -/
-def oneCubeG (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+def oneCubeG {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
     (op : ∀ q : Cube S hM hR, (toDomainsDirichlet S hM hR hD).InD q →
       Config N (SequenceAverages.N0 S) → E₁ →ₗ[ℂ] E₂) (q : Cube S hM hR) (Φ : Quad S N) : E₁ →L[ℂ] E₂ :=
   if hq : (toDomainsDirichlet S hM hR hD).InD q then LinearMap.toContinuousLinearMap (op q hq Φ.U) else 0
@@ -131,7 +131,7 @@ def oneCubeG (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
 /-- **The terms of one cube between arbitrary spaces form a family of walk terms on `𝔔_w`** with the walks `((□, r))`,
 an expansion of their sum, given locality on the bonds of `□̃⁵`, holomorphy along the moves, covariance and the block
 bound in `□̃^{r+4}` at the configurations small on `□̃⁹`. -/
-theorem one_cube_family_gen {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))}
+theorem one_cube_family_gen {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
     (G : GaugeGroup N) (r : ℕ) (hr : r ≤ RW)
     (κ₁ : ObjKind (N := N) (S := S) E₁) (κ₂ : ObjKind (N := N) (S := S) E₂) (cw b : ℝ) (p : ℤ) (δ : ℝ) (hb : 0 ≤ b)
     (hδ : 0 < δ) (hn : ∀ U f y, 0 ≤ κ₁.blk U f y)

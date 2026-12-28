@@ -1,8 +1,14 @@
 module
 
-public import CoreLean.AA1
-public import CoreLean.RetainedBasePairSetting
 public import CoreLean.RetainedUnitLatticeStageC
+public import CoreLean.RetainedPairGeometry
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import CoreLean.RetainedBondProjection
+public import CoreLean.RetainedPairSpaceLayers
+public import Mathlib.Algebra.Order.Archimedean.Real.Hom
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.RingTheory.Etale.Weakly
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

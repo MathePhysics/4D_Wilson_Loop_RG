@@ -1,9 +1,8 @@
 module
 
-public import CoreLean.GridOps
-public import CoreLean.KindsData
-public import CoreLean.LATripleTransport
+public import CoreLean.WilsonLoop.Lattice.Form1Single
 public import CoreLean.GridDetLoc1
+public import CoreLean.LATripleTransport
 
 @[expose] public section
 

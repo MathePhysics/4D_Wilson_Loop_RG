@@ -27,6 +27,12 @@ For the dual constraint `S = (Q B⁺)^*` of a family `Q(t)`,
 * `norm_fderiv_minimiser_le`, `norm_fderiv_ringInverse_dualConstraint_le`,
   `norm_fderiv_constrainedCov_dualConstraint_le`: the three bounds for the dual constraint.
 
+## Implementation notes
+
+A Mathlib candidate, with `Analysis/Calculus/FDeriv/PseudoInverse.lean`, for
+`Mathlib/Analysis/InnerProductSpace/Calculus.lean`, with the other derivatives of the
+constructions of inner product spaces.
+
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:current-terms` (d), `S-lem:coercive-step`,

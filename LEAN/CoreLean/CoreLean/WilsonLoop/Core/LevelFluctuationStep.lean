@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.LevelNormalisationStep
 public import CoreLean.WilsonLoop.Core.MovedMinimiserBridge
+public import CoreLean.WilsonLoop.Core.OldFamilyTotal
 public import CoreLean.WilsonLoop.Core.OldTermSum
 public import CoreLean.WilsonLoop.Core.StepFluctuationDensity
 

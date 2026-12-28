@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.ActionTorusForm
 public import CoreLean.ActionKernelSum
 
 @[expose] public section

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.ParamFinalC
 public import CoreLean.RemCubeDiff
 
 @[expose] public section

@@ -45,7 +45,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 
 /-- **The constituents of the second kind at a quadruple** (see the module documentation). -/
 theorem second_quad_le {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -107,15 +107,15 @@ theorem second_quad_le {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT)
       hatCells S n mw hmw' hC hmn (RetainedSmallField.actCube S j z) ⊆ Y → ∀ (i : RetainedSmallField.GIdx S n)
       (H₀ : Form1 N (SequenceAverages.N0 (TT))), (∀ y ∈ DirectAction.cubeX S.L j z,
         sp (TT).L (TT).k j * ‖fun μ => H₀ μ y‖ ≤ ((TT).L : ℝ) ^ 2 *
-          (η₁ * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ^ (n - j - (OD.Nt + 3))) ∧
+          (η₁ * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ^ (n - j - (OD.Nt + 3))) ∧
         sp (TT).L (TT).k j ^ 2 * ‖fun ι : Fin 4 × Fin 4 => Dfw (PairConcrete.aC (TT)) Ub ι.1 (H₀ ι.2) y‖ ≤
           ((TT).L : ℝ) ^ 2 *
-            (η₁ * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ^ (n - j - (OD.Nt + 3)))) →
+            (η₁ * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ^ (n - j - (OD.Nt + 3)))) →
       ‖Kf (Sum.inl (RetainedSmallField.OldTerm.pair j z, i)) H₀‖ ≤
-        Fa * η₁ * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ^ (n - j - (OD.Nt + 3)))
+        Fa * η₁ * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ^ (n - j - (OD.Nt + 3)))
     -- the numbers of the sum over the action terms
     {κ : ℝ} (hκ : 0 ≤ κ) (hκp : κ + 1 ≤ κp - 1)
-    (hLω : (S.L : ℝ) ^ 4 * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ≤ 1 / 2) :
+    (hLω : (S.L : ℝ) ^ 4 * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ≤ 1 / 2) :
     ∑ τ ∈ T.filter (IsPairIn S n mw hmw' hC hmn OD Y),
         ∑ i, ‖consTQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn (consCc S n mw hmw' hC hmn (Sum.inl (τ, i)))
           cset bset rM g (Quad.move U v) (Kf (Sum.inl (τ, i)))
@@ -123,7 +123,7 @@ theorem second_quad_le {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT)
       ((4 ^ 4 * (2 * (S.L ^ 3 + 3) ^ 4 + 1) : ℕ) : ℝ) * (Fa * η₁) * Real.exp (256 * κp) *
         (16 * (S.L : ℝ) ^ (4 * S.mM) * ((OD.Nt + 3 + 2 : ℕ) * (S.L : ℝ) ^ (4 * (OD.Nt + 3)))) *
         Real.exp (-(κ * RetainedSmallField.linearSize S n (centreYc S n mw hmw' hC Y))) := by
-  set ω := Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) with hωd
+  set ω := Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) with hωd
   have hω0 : 0 ≤ ω := (Real.exp_pos _).le
   have hCG : (0 : ℝ) ≤ ((4 ^ 4 * (2 * (S.L ^ 3 + 3) ^ 4 + 1) : ℕ) : ℝ) := Nat.cast_nonneg _
   have hM2 : 2 ≤ S.L ^ S.mM := by

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.VW3d3
+public import CoreLean.WideScale
 
 @[expose] public section
 
@@ -35,7 +36,7 @@ variable {N : ℕ} [NeZero N] {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 include hD in
 /-- **One step of `h_□`**: `|h_□(x') − h_□(x)| ≤ C_{pu}a₀/s_j` for `|x' − x|_∞ ≤ 1`, and the same for `h_□²` with
@@ -81,13 +82,13 @@ include hD in
 /-- **The second difference of `h_□²` along `±e_μ`**:
 `|h²(x + e_μ) + h²(x − e_μ) − 2h²(x)| ≤ 2(C_{pu}a₀/s_j)² + 2C_{sec}L²a₀²/s_j²`, from
 `a² + b² − 2c² = (a − c)² + (b − c)² + 2c(a + b − 2c)`. -/
-lemma hsq_second (q : Cube S hM hR) (x : Fine) (μ : Fin 4) :
+lemma hsq_second (q : Cube S hM hR) {x : Fine} (hxD : S.ef x ∈ ΩD) (μ : Fin 4) :
     |hWDir S hM hR hD q (x + unit _ μ) ^ 2 + hWDir S hM hR hD q (x - unit _ μ) ^ 2 - 2 * hWDir S hM hR hD q x ^ 2| ≤
       2 * (Cpu S.L * SequenceAverages.a0 S / sM S q.1) ^ 2 +
         2 * (Csec * (S.L : ℝ) ^ 2 * SequenceAverages.a0 S ^ 2 / sM S q.1 ^ 2) := by
   have hC1 := prof_lip.choose_spec
   have hC2 := prof_second.choose_spec
-  have hsec := hWDir_second_sh hD hC1.1 hC1.2 hC2.1 hC2.2 q (x := x) (Set.mem_univ _) true μ false μ
+  have hsec := hWDir_second_sh hD hC1.1 hC1.2 hC2.1 hC2.2 q hxD true μ false μ
   have e1 : x + sh true μ + sh false μ = x := by simp [sh]
   have e2 : x + sh true μ = x + unit _ μ := by simp [sh]
   have e3 : x + sh false μ = x - unit _ μ := by simp [sh, sub_eq_add_neg]
@@ -170,14 +171,14 @@ lemma lap_le_lapField (U : Config N (SequenceAverages.N0 S)) (β : ℝ) (l : Fin
 
 /-- The constant of the Laplacian of `h_□²λ`. -/
 def CR (S : SeqDom) : ℝ :=
-  1 + 4 * (6 * Cpu S.L * S.L + (2 * Cpu S.L ^ 2 + 2 * Csec * (S.L : ℝ) ^ 2) * (S.L : ℝ) ^ 2)
+  1 + 4 * (10 * Cpu S.L * S.L + (2 * Cpu S.L ^ 2 + 2 * Csec * (S.L : ℝ) ^ 2) * (S.L : ℝ) ^ 2)
 
 omit hD in
 /-- The arithmetic of the Laplacian bound. -/
 lemma lapR_arith {L C Cs M w vb t : ℝ} (hL : 0 ≤ L) (hC : 0 ≤ C) (hCs : 0 ≤ Cs) (hM : 0 ≤ M) (hw : 0 ≤ w)
     (hvb : 0 ≤ vb) (hvw : vb * w = 1) (ht0 : 0 ≤ t) (ht : t ≤ L * w) :
-    w * M + 4 * (2 * C * t * M + 2 * C * t * (2 * M) + (2 * C ^ 2 + 2 * Cs * L ^ 2) * t ^ 2 * (vb * M)) ≤
-      (1 + 4 * (6 * C * L + (2 * C ^ 2 + 2 * Cs * L ^ 2) * L ^ 2)) * w * M := by
+    w * M + 4 * (6 * C * t * M + 2 * C * t * (2 * M) + (2 * C ^ 2 + 2 * Cs * L ^ 2) * t ^ 2 * (vb * M)) ≤
+      (1 + 4 * (10 * C * L + (2 * C ^ 2 + 2 * Cs * L ^ 2) * L ^ 2)) * w * M := by
   have ht2 : t ^ 2 * vb ≤ L ^ 2 * w := by
     have h1 : t ^ 2 ≤ (L * w) ^ 2 := pow_le_pow_left₀ ht0 ht 2
     calc t ^ 2 * vb ≤ (L * w) ^ 2 * vb := mul_le_mul_of_nonneg_right h1 hvb
@@ -189,7 +190,7 @@ lemma lapR_arith {L C Cs M w vb t : ℝ} (hL : 0 ≤ L) (hC : 0 ≤ C) (hCs : 0 
   rw [e1]
   have h3 : (2 * C ^ 2 + 2 * Cs * L ^ 2) * (t ^ 2 * vb) * M ≤ (2 * C ^ 2 + 2 * Cs * L ^ 2) * (L ^ 2 * w) * M :=
     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ht2 hK) hM
-  have h4 : 6 * C * t * M ≤ 6 * C * (L * w) * M := by gcongr
+  have h4 : 10 * C * t * M ≤ 10 * C * (L * w) * M := by gcongr
   nlinarith
 
 include hD in
@@ -330,12 +331,11 @@ theorem L_vals (hM3 : 3 ≤ S.mM) (hRM3 : 8 * (S.L : ℝ) ^ 3 ≤ ((S.R * S.L ^ 
               ‖Dbw (PairConcrete.aC S) U μ l x‖ +
             (SequenceAverages.a0 S ^ 2)⁻¹ * |hWDir S hM hR hD q (x + unit _ μ) ^ 2 +
               hWDir S hM hR hD q (x - unit _ μ) ^ 2 - 2 * hWDir S hM hR hD q x ^ 2| * ‖l x‖ ≤
-          2 * Cpu S.L * s⁻¹ * M + 2 * Cpu S.L * s⁻¹ * (2 * M) +
+          6 * Cpu S.L * s⁻¹ * M + 2 * Cpu S.L * s⁻¹ * (2 * M) +
             (2 * Cpu S.L ^ 2 + 2 * Csec * (S.L : ℝ) ^ 2) * s⁻¹ ^ 2 *
               (SequenceAverages.a0 S * aB S y * M) := fun μ => by
         have h1 := (hsq_step hD q (dinf_add_unit x μ)).2
         have h2 := (hsq_step hD q (dinf_sub_unit_le x μ)).2
-        have h3 := hsq_second hD q x μ
         have hCp := Cpu_nonneg S.L
         have hCs := Csec_nonneg
         have hia : (SequenceAverages.a0 S)⁻¹ * (2 * P) = 2 * Cpu S.L * s⁻¹ := by
@@ -356,14 +356,36 @@ theorem L_vals (hM3 : 3 ≤ S.mM) (hRM3 : 8 * (S.L : ℝ) ^ 3 ≤ ((S.R * S.L ^ 
           exact mul_le_mul (mul_le_mul_of_nonneg_left h2 hi0) (hDb μ) (norm_nonneg _) (by positivity)
         have t3 : (SequenceAverages.a0 S ^ 2)⁻¹ * |hWDir S hM hR hD q (x + unit _ μ) ^ 2 +
             hWDir S hM hR hD q (x - unit _ μ) ^ 2 - 2 * hWDir S hM hR hD q x ^ 2| * ‖l x‖ ≤
-            (2 * Cpu S.L ^ 2 + 2 * Csec * (S.L : ℝ) ^ 2) * s⁻¹ ^ 2 * (SequenceAverages.a0 S * aB S y * M) := by
-          rw [← hia2]
-          exact mul_le_mul (mul_le_mul_of_nonneg_left h3 hi1) hval (norm_nonneg _) (by positivity)
+            (2 * Cpu S.L ^ 2 + 2 * Csec * (S.L : ℝ) ^ 2) * s⁻¹ ^ 2 * (SequenceAverages.a0 S * aB S y * M) +
+              4 * Cpu S.L * s⁻¹ * M := by
+          by_cases hxD : S.ef x ∈ ΩD
+          · have h4 : 0 ≤ 4 * Cpu S.L * s⁻¹ * M := by positivity
+            refine le_trans ?_ (le_add_of_nonneg_right h4)
+            rw [← hia2]
+            exact mul_le_mul (mul_le_mul_of_nonneg_left (hsq_second hD q hxD μ) hi1) hval (norm_nonneg _) (by positivity)
+          · -- off the domain the scale is `0`, and the first differences suffice
+            have h4 : 0 ≤ (2 * Cpu S.L ^ 2 + 2 * Csec * (S.L : ℝ) ^ 2) * s⁻¹ ^ 2 *
+                (SequenceAverages.a0 S * aB S y * M) := by positivity
+            refine le_trans ?_ (le_add_of_nonneg_left h4)
+            have hs0 : aB S y = 1 := by
+              unfold aB
+              rw [← sc_of_mem_blk S y.2 hx', scale_zero_of_not_mem Fact.out hxD (x := x) (by rw [dinf_self'' S]; omega), pow_zero]
+            have h5 : |hWDir S hM hR hD q (x + unit _ μ) ^ 2 + hWDir S hM hR hD q (x - unit _ μ) ^ 2 -
+                2 * hWDir S hM hR hD q x ^ 2| ≤ 4 * P := by
+              have h6 := abs_add_le (hWDir S hM hR hD q (x + unit _ μ) ^ 2 - hWDir S hM hR hD q x ^ 2)
+                (hWDir S hM hR hD q (x - unit _ μ) ^ 2 - hWDir S hM hR hD q x ^ 2)
+              rw [show hWDir S hM hR hD q (x + unit _ μ) ^ 2 + hWDir S hM hR hD q (x - unit _ μ) ^ 2 -
+                2 * hWDir S hM hR hD q x ^ 2 = (hWDir S hM hR hD q (x + unit _ μ) ^ 2 - hWDir S hM hR hD q x ^ 2) +
+                (hWDir S hM hR hD q (x - unit _ μ) ^ 2 - hWDir S hM hR hD q x ^ 2) by ring]
+              exact h6.trans ((add_le_add h1 h2).trans (le_of_eq (by ring)))
+            rw [hs0, mul_one] at hval
+            refine (mul_le_mul (mul_le_mul_of_nonneg_left h5 hi1) hval (norm_nonneg _) (by positivity)).trans (le_of_eq ?_)
+            simp only [P]; field_simp
         linarith
       have hsum := Finset.sum_le_sum fun μ (_ : μ ∈ (Finset.univ : Finset (Fin 4))) => hterm μ
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
       have htot : ‖Lap (PairConcrete.aC S) U (hmul (fun z => hWDir S hM hR hD q z ^ 2) l) x‖ ≤
-          (SequenceAverages.a0 S * aB S y)⁻¹ * M + 4 * (2 * Cpu S.L * s⁻¹ * M + 2 * Cpu S.L * s⁻¹ * (2 * M) +
+          (SequenceAverages.a0 S * aB S y)⁻¹ * M + 4 * (6 * Cpu S.L * s⁻¹ * M + 2 * Cpu S.L * s⁻¹ * (2 * M) +
             (2 * Cpu S.L ^ 2 + 2 * Csec * (S.L : ℝ) ^ 2) * s⁻¹ ^ 2 * (SequenceAverages.a0 S * aB S y * M)) := by
         have h0 := norm_sub_norm_le (Lap (PairConcrete.aC S) U (hmul (fun z => hWDir S hM hR hD q z ^ 2) l) x)
           (((hWDir S hM hR hD q x ^ 2 : ℝ) : ℂ) • Lap (PairConcrete.aC S) U l x)

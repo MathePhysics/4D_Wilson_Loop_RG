@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.RemCubeTermQuad
+public import CoreLean.ParamTermHolo
+public import CoreLean.RemCubeQuad
+public import Mathlib.MeasureTheory.Measure.Tilted
 
 @[expose] public section
 

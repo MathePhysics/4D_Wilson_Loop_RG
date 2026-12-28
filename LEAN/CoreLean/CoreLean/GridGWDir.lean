@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.GridDiag
+public import CoreLean.GD27
 public import CoreLean.GridRC
+public import CoreLean.GridDiag
 
 @[expose] public section
 

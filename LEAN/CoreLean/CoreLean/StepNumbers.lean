@@ -9,8 +9,9 @@ public import CoreLean.StepCov
 BALABAN_CORE.tex, `thm:small-field-step`: the numbers
 `ᾱ₁ = ½min{γ^f(M), a₆, b/C₁₈}`, `ᾱ₀ = ᾱ₁/(5max{1, C₁₈}MB_r)`, `E₀ = max{1, 3C_det, 66d(M+1)⁴e^{15κ}}`.
 * `stepα₁`, `stepα₀`, `stepE₀`, and `FluctStep.E₀new_eq`: the constant of the bound of the family is `E₀`.
-* `step_numbers`: "The numbers" of the proof, the existence of `M''`: since `γ^f(M) ≥ c_γM^{-5}`, the condition
-  `C₂₀e^{-½δ₆M} ≤ ᾱ₀` holds for all large `M`.
+* `step_numbers_linear`: "The numbers" of the proof, the size of `M''`: since `γ^f(M) ≥ c min{γ, 1}M^{-5}`, the condition
+  `C₂₀e^{-½δ₆M} ≤ ᾱ₀` holds for every `M ≥ C(1 + log B_r + log⁺γ⁻¹)`; `step_numbers`: it holds for all large `M`.
+* `gammaKappa`, `exists_log_gammaKappa_le`: the number `γ_κ`, with `log γ_κ⁻¹ ≤ C(1 + κ)`.
 * `spaceRadii`: the radii `ᾱ₀`, `ᾱ₁` satisfy `eq:fluctuation-space-radii`.
 * `StepTerms`: the properties (i)–(vi) of `def:regular-terms` and the locality (vii) of a family (`StepTerms.toRegularTerms`).
 * `isInner_univ`, `bStarΛ_univ`: the region `Λ = 𝕋` of the torus setting. -/
@@ -82,60 +83,104 @@ def stepE₀ (F : ActNums) (d L m : ℕ) (κ : ℝ) : ℝ :=
   max 1 (max (3 * (2 * (((L ^ (m + 1) : ℕ) : ℝ) + 1) ^ 4 * (d : ℝ) * Real.exp (17 * (23 / 20 * κ + 2 + 1)) * countND F.RW * F.CL))
     (66 * (d : ℝ) * (((L ^ m : ℕ) : ℝ) + 1) ^ 4 * Real.exp (15 * κ)))
 
+/-- **The numbers of the proof exist for every `M ≥ C(1 + log B_r + log⁺γ⁻¹)`**: `C₂₀e^{-½δ₆M} ≤ ᾱ₀`, with `C` independent of `γ` and `B_r`. -/
+theorem step_numbers_linear {L : ℕ} (hL : 2 ≤ L) {CA cg cs cΓ a₆ b C₂₀ δ₆ : ℝ} (hCA : 0 ≤ CA) (hcg : 0 < cg) (hcs : 0 < cs) (hcΓ : 0 < cΓ)
+    (ha₆ : 0 < a₆) (hb : 0 < b) (hC₂₀ : 0 < C₂₀) (hδ : 0 < δ₆) (C₁₈ : ℝ) :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ γ : ℝ, 0 < γ → ∀ Br : ℝ, 1 ≤ Br → ∀ M : ℝ, C * (1 + (Real.log Br + max 0 (Real.log γ⁻¹))) ≤ M →
+      C₂₀ * Real.exp (-(δ₆ / 2) * M) ≤ stepα₀ (stepα₁ (gamF CA L M cg γ (cs * min γ cΓ / M ^ (2 : ℕ))) a₆ b) C₁₈ M Br := by
+  have hL0 : (0 : ℝ) < L := by exact_mod_cast (show 0 < L by omega)
+  have hmx : 0 < max 1 C₁₈ := zero_lt_one.trans_le (le_max_left _ _)
+  obtain ⟨c, hc⟩ : ∃ c : ℝ, c = min (min (min (L * cg) 1 / (8 * (1 + CA))) (cs * min 1 cΓ / 2)) (min a₆ b) := ⟨_, rfl⟩
+  have hc0 : 0 < c := by rw [hc]; positivity
+  have hc1 : c ≤ min (L * cg) 1 / (8 * (1 + CA)) := hc.trans_le ((min_le_left _ _).trans (min_le_left _ _))
+  have hc2 : c ≤ cs * min 1 cΓ / 2 := hc.trans_le ((min_le_left _ _).trans (min_le_right _ _))
+  have hc3 : c ≤ min a₆ b := hc.trans_le (min_le_right _ _)
+  obtain ⟨D, hD, H⟩ := exists_linear_pow_mul_exp 6 (half_pos hδ) (C₂₀ * (10 * max 1 C₁₈) / c)
+  refine ⟨D, hD, fun γ hγ Br hBr M hM => ?_⟩
+  have hB0 : 0 < Br := zero_lt_one.trans_le hBr
+  have hlB : 0 ≤ Real.log Br := Real.log_nonneg hBr
+  have hs : 0 ≤ Real.log Br + max 0 (Real.log γ⁻¹) := add_nonneg hlB (le_max_left _ _)
+  have hM1 : 1 ≤ M := (one_le_mul_of_one_le_of_one_le hD (by linarith only [hs])).trans hM
+  have hM0 : 0 < M := zero_lt_one.trans_le hM1
+  -- `u = min{γ, 1}`, and `e^{-log B_r - log⁺γ⁻¹} ≤ u/B_r`
+  obtain ⟨u, hu⟩ : ∃ u : ℝ, u = min γ 1 := ⟨_, rfl⟩
+  have hu0 : 0 < u := by rw [hu]; exact lt_min hγ one_pos
+  have hu1 : u ≤ 1 := hu.trans_le (min_le_right _ _)
+  have huγ : u ≤ γ := hu.trans_le (min_le_left _ _)
+  have hexp : Real.exp (-(Real.log Br + max 0 (Real.log γ⁻¹))) ≤ u / Br := by
+    rw [neg_add, Real.exp_add, Real.exp_neg, Real.exp_log hB0, div_eq_inv_mul, hu]
+    refine mul_le_mul_of_nonneg_left (le_min ?_ (Real.exp_le_one_iff.2 (neg_nonpos.2 (le_max_left _ _)))) (by positivity)
+    calc Real.exp (-max 0 (Real.log γ⁻¹)) ≤ Real.exp (-Real.log γ⁻¹) := Real.exp_le_exp.2 (neg_le_neg (le_max_right _ _))
+      _ = γ := by rw [Real.log_inv, neg_neg, Real.exp_log hγ]
+  -- the lower bound of `γ^f(M)`
+  have hlow : c * u / M ^ (5 : ℕ) ≤ min (gamF CA L M cg γ (cs * min γ cΓ / M ^ (2 : ℕ))) (min a₆ b) := by
+    have h5 : 1 ≤ M ^ (5 : ℕ) := one_le_pow₀ hM1
+    have hcu : 0 < c * u := mul_pos hc0 hu0
+    refine le_min (le_min ?_ ?_) (((div_le_self hcu.le h5).trans (mul_le_of_le_one_right hc0.le hu1)).trans hc3)
+    · have hm0 : 0 < min (L * cg) γ := by positivity
+      have h1 : 8 * M * (1 + CA * M ^ (4 : ℕ)) ≤ 8 * (1 + CA) * M ^ (5 : ℕ) := by
+        have h2 : 1 + CA * M ^ (4 : ℕ) ≤ (1 + CA) * M ^ (4 : ℕ) := by linarith only [one_le_pow₀ (n := 4) hM1]
+        calc 8 * M * (1 + CA * M ^ (4 : ℕ)) ≤ 8 * M * ((1 + CA) * M ^ (4 : ℕ)) := mul_le_mul_of_nonneg_left h2 (by positivity)
+          _ = 8 * (1 + CA) * M ^ (5 : ℕ) := by ring
+      have h3 : min (L * cg) 1 * u ≤ min (L * cg) γ :=
+        le_min ((mul_le_of_le_one_right (by positivity) hu1).trans (min_le_left _ _))
+          ((mul_le_of_le_one_left hu0.le (min_le_right _ _)).trans huγ)
+      calc c * u / M ^ (5 : ℕ) ≤ min (L * cg) 1 / (8 * (1 + CA)) * u / M ^ (5 : ℕ) :=
+            div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hc1 hu0.le) (by positivity)
+        _ = min (L * cg) 1 * u / (8 * (1 + CA) * M ^ (5 : ℕ)) := by rw [div_mul_eq_mul_div, div_div]
+        _ ≤ min (L * cg) γ / (8 * (1 + CA) * M ^ (5 : ℕ)) := div_le_div_of_nonneg_right h3 (by positivity)
+        _ ≤ _ := div_le_div_of_nonneg_left hm0.le (by positivity) h1
+    · have h3 : min 1 cΓ * u ≤ min γ cΓ :=
+        le_min ((mul_le_of_le_one_left hu0.le (min_le_left _ _)).trans huγ) ((mul_le_of_le_one_right (by positivity) hu1).trans (min_le_right _ _))
+      calc c * u / M ^ (5 : ℕ) ≤ cs * min 1 cΓ / 2 * u / M ^ (5 : ℕ) :=
+            div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hc2 hu0.le) (by positivity)
+        _ = cs * (min 1 cΓ * u) / 2 / M ^ (5 : ℕ) := by ring
+        _ ≤ cs * min γ cΓ / 2 / M ^ (5 : ℕ) :=
+            div_le_div_of_nonneg_right (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left h3 hcs.le) two_pos.le) (by positivity)
+        _ ≤ cs * min γ cΓ / 2 / M ^ (2 : ℕ) :=
+            div_le_div_of_nonneg_left (by positivity) (by positivity) (pow_le_pow_right₀ hM1 (by norm_num))
+        _ = cs * min γ cΓ / M ^ (2 : ℕ) / 2 := div_right_comm _ _ _
+  -- the exponential
+  have h1 := (H _ hs M hM).trans hexp
+  have h2 : Real.exp (-(δ₆ / 2) * M) ≤ c / (C₂₀ * (10 * max 1 C₁₈)) * (u / Br) / M ^ (6 : ℕ) := by
+    rw [le_div_iff₀ (by positivity)]
+    calc Real.exp (-(δ₆ / 2) * M) * M ^ (6 : ℕ)
+        = c / (C₂₀ * (10 * max 1 C₁₈)) * (C₂₀ * (10 * max 1 C₁₈) / c * (M ^ (6 : ℕ) * Real.exp (-(δ₆ / 2) * M))) := by field_simp
+      _ ≤ _ := mul_le_mul_of_nonneg_left h1 (by positivity)
+  unfold stepα₀ stepα₁
+  calc C₂₀ * Real.exp (-(δ₆ / 2) * M) ≤ C₂₀ * (c / (C₂₀ * (10 * max 1 C₁₈)) * (u / Br) / M ^ (6 : ℕ)) := mul_le_mul_of_nonneg_left h2 hC₂₀.le
+    _ = 1 / 2 * (c * u / M ^ (5 : ℕ)) / (5 * max 1 C₁₈ * M * Br) := by field_simp; ring
+    _ ≤ _ := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hlow (by norm_num)) (by positivity)
+
 /-- **The numbers of the proof exist**: for all large powers `M` of `L`, `C₂₀e^{-½δ₆M} ≤ ᾱ₀`. -/
 theorem step_numbers {L : ℕ} (hL : 2 ≤ L) {CA cg γ cs a₆ b C₁₈ Br C₂₀ δ₆ : ℝ} (hCA : 0 ≤ CA) (hcg : 0 < cg) (hγ : 0 < γ)
     (hcs : 0 < cs) (ha₆ : 0 < a₆) (hb : 0 < b) (hBr : 1 ≤ Br) (hC₂₀ : 0 < C₂₀) (hδ : 0 < δ₆) :
     ∃ m₀ : ℕ, ∀ m : ℕ, m₀ ≤ m → C₂₀ * Real.exp (-(δ₆ / 2) * (L : ℝ) ^ m) ≤
       stepα₀ (stepα₁ (gamF CA L ((L : ℝ) ^ m) cg γ (cs / ((L : ℝ) ^ m) ^ (2 : ℕ))) a₆ b) C₁₈ ((L : ℝ) ^ m) Br := by
   have hL1 : (1 : ℝ) < L := by exact_mod_cast (show 1 < L by omega)
-  have hL0 : (0 : ℝ) < L := zero_lt_one.trans hL1
-  have hB0 : 0 < Br := zero_lt_one.trans_le hBr
-  -- the lower bound of `γ^f(M)`
-  obtain ⟨c, hc⟩ : ∃ c : ℝ, c = min (min (min (L * cg) γ / (8 * (1 + CA))) (cs / 2)) (min a₆ b) := ⟨_, rfl⟩
-  have hc0 : 0 < c := by rw [hc]; positivity
-  have hc1 : c ≤ min (L * cg) γ / (8 * (1 + CA)) := hc.trans_le ((min_le_left _ _).trans (min_le_left _ _))
-  have hc2 : c ≤ cs / 2 := hc.trans_le ((min_le_left _ _).trans (min_le_right _ _))
-  have hc3 : c ≤ min a₆ b := hc.trans_le (min_le_right _ _)
-  have hlow : ∀ M : ℝ, 1 ≤ M → c / M ^ (5 : ℕ) ≤ min (gamF CA L M cg γ (cs / M ^ (2 : ℕ))) (min a₆ b) := fun M hM => by
-    have hM0 : 0 < M := zero_lt_one.trans_le hM
-    have h5 : 1 ≤ M ^ (5 : ℕ) := one_le_pow₀ hM
-    refine le_min (le_min ?_ ?_) ((div_le_self hc0.le h5).trans hc3)
-    · have hm0 : 0 < min (L * cg) γ := by positivity
-      have h1 : 8 * M * (1 + CA * M ^ (4 : ℕ)) ≤ 8 * (1 + CA) * M ^ (5 : ℕ) := by
-        have h2 : 1 + CA * M ^ (4 : ℕ) ≤ (1 + CA) * M ^ (4 : ℕ) := by linarith only [one_le_pow₀ (n := 4) hM]
-        calc 8 * M * (1 + CA * M ^ (4 : ℕ)) ≤ 8 * M * ((1 + CA) * M ^ (4 : ℕ)) := mul_le_mul_of_nonneg_left h2 (by positivity)
-          _ = 8 * (1 + CA) * M ^ (5 : ℕ) := by ring
-      calc c / M ^ (5 : ℕ) ≤ min (L * cg) γ / (8 * (1 + CA)) / M ^ (5 : ℕ) := div_le_div_of_nonneg_right hc1 (by positivity)
-        _ = min (L * cg) γ / (8 * (1 + CA) * M ^ (5 : ℕ)) := div_div _ _ _
-        _ ≤ _ := div_le_div_of_nonneg_left hm0.le (by positivity) h1
-    · calc c / M ^ (5 : ℕ) ≤ cs / 2 / M ^ (5 : ℕ) := div_le_div_of_nonneg_right hc2 (by positivity)
-        _ ≤ cs / 2 / M ^ (2 : ℕ) :=
-            div_le_div_of_nonneg_left (by positivity) (by positivity) (pow_le_pow_right₀ hM (by norm_num))
-        _ = cs / M ^ (2 : ℕ) / 2 := div_right_comm _ _ _
-  -- the exponential
-  obtain ⟨x, hx⟩ : ∃ x : ℝ, x = c / (10 * max 1 C₁₈ * Br) / C₂₀ := ⟨_, rfl⟩
-  have hmx : 0 < max 1 C₁₈ := zero_lt_one.trans_le (le_max_left _ _)
-  have hx0 : 0 < x := by rw [hx]; positivity
-  have hlim : Tendsto (fun M : ℝ => M ^ (6 : ℕ) * Real.exp (-(δ₆ / 2) * M)) atTop (𝓝 0) := by
-    have h := (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 6).comp (tendsto_id.const_mul_atTop (half_pos hδ))
-    have h2 := h.const_mul (((δ₆ / 2) ^ (6 : ℕ))⁻¹)
-    rw [mul_zero] at h2
-    refine h2.congr fun M => ?_
-    show ((δ₆ / 2) ^ (6 : ℕ))⁻¹ * ((δ₆ / 2 * M) ^ (6 : ℕ) * Real.exp (-(δ₆ / 2 * M))) = _
-    rw [mul_pow, ← neg_mul, mul_assoc, inv_mul_cancel_left₀ (by positivity)]
-  have hev := (hlim.comp (tendsto_pow_atTop_atTop_of_one_lt hL1)).eventually (Iio_mem_nhds hx0)
-  obtain ⟨m₀, hm₀⟩ := eventually_atTop.1 hev
+  have hu : 0 < min γ 1 := lt_min hγ one_pos
+  obtain ⟨C, -, H⟩ := step_numbers_linear hL hCA hcg (div_pos hcs hu) one_pos ha₆ hb hC₂₀ hδ C₁₈
+  obtain ⟨m₀, hm₀⟩ := pow_unbounded_of_one_lt (C * (1 + (Real.log Br + max 0 (Real.log γ⁻¹)))) hL1
   refine ⟨m₀, fun m hm => ?_⟩
-  obtain ⟨M, hM⟩ : ∃ M : ℝ, M = (L : ℝ) ^ m := ⟨_, rfl⟩
-  have hM1 : 1 ≤ M := by rw [hM]; exact one_le_pow₀ hL1.le
-  have hM0 : 0 < M := zero_lt_one.trans_le hM1
-  have h1 : M ^ (6 : ℕ) * Real.exp (-(δ₆ / 2) * M) < x := by rw [hM]; exact hm₀ m hm
-  rw [← hM]
-  have h2 : Real.exp (-(δ₆ / 2) * M) ≤ x / M ^ (6 : ℕ) := (le_div_iff₀' (by positivity)).2 h1.le
-  unfold stepα₀ stepα₁
-  calc C₂₀ * Real.exp (-(δ₆ / 2) * M) ≤ C₂₀ * (x / M ^ (6 : ℕ)) := mul_le_mul_of_nonneg_left h2 hC₂₀.le
-    _ = 1 / 2 * (c / M ^ (5 : ℕ)) / (5 * max 1 C₁₈ * M * Br) := by rw [hx]; field_simp; ring
-    _ ≤ _ := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (hlow M hM1) (by norm_num)) (by positivity)
+  have h := H γ hγ Br hBr ((L : ℝ) ^ m) (hm₀.le.trans (pow_le_pow_right₀ hL1.le hm))
+  rwa [div_mul_cancel₀ _ hu.ne'] at h
+
+/-- `γ_κ = min{γ₀, c_rle^{-2^{17}κ}}`, with `γ₀` the smallest of the numbers in its definition which do not depend on `κ`. -/
+def gammaKappa (γ₀ crl κ : ℝ) : ℝ := min γ₀ (crl * Real.exp (-128 * (2 ^ (10 : ℕ) * κ)))
+
+/-- **`log γ_κ⁻¹ ≤ C(1 + κ)`.** -/
+theorem exists_log_gammaKappa_le {γ₀ crl : ℝ} (hcrl : 0 < crl) :
+    ∃ C : ℝ, 0 < C ∧ ∀ κ : ℝ, 0 ≤ κ → Real.log (gammaKappa γ₀ crl κ)⁻¹ ≤ C * (1 + κ) := by
+  obtain ⟨C, hC0, h1, h2, h3⟩ : ∃ C : ℝ, 0 ≤ C ∧ Real.log γ₀⁻¹ ≤ C ∧ Real.log crl⁻¹ ≤ C ∧ (0 : ℝ) ≤ C :=
+    ⟨max 0 (max (Real.log γ₀⁻¹) (Real.log crl⁻¹)), le_max_left _ _, (le_max_left _ _).trans (le_max_right _ _),
+      (le_max_right _ _).trans (le_max_right _ _), le_max_left _ _⟩
+  refine ⟨C + 2 ^ 17, by positivity, fun κ hκ => ?_⟩
+  have h4 : 0 ≤ C * κ := mul_nonneg hC0 hκ
+  unfold gammaKappa
+  rcases min_choice γ₀ (crl * Real.exp (-128 * (2 ^ (10 : ℕ) * κ))) with h | h
+  · rw [h]; linarith only [h1, h4, hκ]
+  · rw [h, mul_inv, Real.log_mul (inv_ne_zero hcrl.ne') (inv_ne_zero (Real.exp_pos _).ne'), ← Real.exp_neg, Real.log_exp]
+    linarith only [h2, h4, hκ]
 
 /-! ### The region of the torus setting -/
 

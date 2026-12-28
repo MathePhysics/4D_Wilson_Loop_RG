@@ -33,37 +33,37 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 variable {G : GaugeGroup N} (hG : G.LieInput)
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "cl" => LinearMap.toContinuousLinearMap
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 
 /-- The chains of linked indices of the family of `R` (the indices of the series `Σ_{n ≥ 1} R^n`). -/
-abbrev gwChainIdx {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ} {IR : Type}
+abbrev gwChainIdx {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ} {IR : Type}
     (ωR : IR → RWalk hD RW) : Type :=
   {l : List IR // l ≠ [] ∧ l.IsChain fun ι ι' => (ωR ι).Linked (ωR ι')}
 
 /-- The walk of a chain of the family of `R`. -/
-abbrev gwChainW {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ} {IR : Type}
+abbrev gwChainW {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ} {IR : Type}
     (ωR : IR → RWalk hD RW) (j : gwChainIdx ωR) : RWalk hD RW :=
   chainRW ωR j.1 j.2.1 j.2.2
 
 /-- The term of a chain of the family of `R`: `R_{ι₁}⋯R_{ι_n}`. -/
-abbrev gwChainK {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ} {IR : Type}
+abbrev gwChainK {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ} {IR : Type}
     {ωR : IR → RWalk hD RW} (KR : IR → Quad S N → Forms →L[ℂ] Forms) (j : gwChainIdx ωR) (Φ : Quad S N) :
     Forms →L[ℂ] Forms :=
   j.1.foldr (fun ι T => (KR ι Φ).comp T) (ContinuousLinearMap.id ℂ Forms)
 
 /-- **The walks of the family of `G`**: those of `G₀` and of the products of `G₀` with the chains of `R`. -/
-abbrev gwGW {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ} {I0 IR : Type}
+abbrev gwGW {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ} {I0 IR : Type}
     (ω0 : I0 → RWalk hD RW) (ωR : IR → RWalk hD RW) : I0 ⊕ ProdIdx ω0 (gwChainW ωR) → RWalk hD RW :=
   Sum.elim ω0 (prodW ω0 (gwChainW ωR))
 
 /-- **The terms of the family of `G`**: `G₀` and `G₀R_{ι₁}⋯R_{ι_n}`. -/
-abbrev gwGK {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ} {I0 IR : Type}
+abbrev gwGK {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ} {I0 IR : Type}
     {ω0 : I0 → RWalk hD RW} {ωR : IR → RWalk hD RW} (K0 : I0 → Quad S N → Forms →L[ℂ] Forms)
     (KR : IR → Quad S N → Forms →L[ℂ] Forms) : I0 ⊕ ProdIdx ω0 (gwChainW ωR) → Quad S N → Forms →L[ℂ] Forms :=
   Sum.elim K0 (prodK K0 (gwChainK KR))

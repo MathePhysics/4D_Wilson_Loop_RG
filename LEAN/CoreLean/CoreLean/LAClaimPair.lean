@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LAClaimBg
 public import CoreLean.LAClaimAux
 public import CoreLean.LAPairStepBg
 public import CoreLean.LAPairStepHolo
@@ -43,15 +44,15 @@ def pairClause (aV0 aV1 B₃ εBF : ℝ) :
     StepClause G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM mB RB aV0 aV1 B₃ εBF :=
   fun _ q C₁₀ εf E₀ _ _ _ _ _ _ _ 𝒢 _ _ _ _ _ αp₀ αp₁ α₀ α₁ D =>
     ∀ (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀) (Z : Set 𝒢.Tr), 𝒢.ZCond Z → ∀ Y, 𝒢.YIn Y Z →
-    ∀ q' U A' K ψ p, 𝒢.StepRep 𝒢.Q.Br 𝒢.Q.one_le_Br Z αp₀ αp₁ q' U A' K ψ p → ∀ A, 𝒢.IsField 𝒞.g εf A →
+    ∀ q' U A' K ψ p, 𝒢.StepRep 𝒢.Q.Br 𝒢.Q.one_le_Br Z αp₀ αp₁ q' U A' K ψ p → 𝒞.args Y Z q' U → ∀ A, 𝒢.IsField 𝒞.g εf A →
       (D.Vp 𝒞 hE₀ Y (restrictPairTo 𝒢.S Z Y q')).Bounds Y C₁₀ E₀ εf q A ∧
       (∀ A₁, 𝒢.IsField 𝒞.g εf A₁ → 𝒢.AgreeOn Y A A₁ →
         (D.Vp 𝒞 hE₀ Y (restrictPairTo 𝒢.S Z Y q')).Each fun f => f A = f A₁) ∧
-      ∀ w : Site (SequenceAverages.N0 𝒢.S) → GLN, (∀ x, w x ∈ G.carrier) →
+      ((∀ j, (𝒞.T j).IsInvariant) ∨ 𝒢.PairReal q' → ∀ w : Site (SequenceAverages.N0 𝒢.S) → GLN, (∀ x, w x ∈ G.carrier) →
         (D.Vp 𝒞 hE₀ Y (restrictPairTo 𝒢.S Z Y (gaugePair 𝒢.S w q'))).V (𝒢.adField w A) =
             (D.Vp 𝒞 hE₀ Y (restrictPairTo 𝒢.S Z Y q')).V A ∧
           (D.Vp 𝒞 hE₀ Y (restrictPairTo 𝒢.S Z Y (gaugePair 𝒢.S w q'))).V'' (𝒢.adField w A) =
-            (D.Vp 𝒞 hE₀ Y (restrictPairTo 𝒢.S Z Y q')).V'' A
+            (D.Vp 𝒞 hE₀ Y (restrictPairTo 𝒢.S Z Y q')).V'' A)
 
 /-- **The holomorphy at the pairs of (ii).** -/
 def pairHoloClause (aV0 aV1 B₃ εBF : ℝ) :
@@ -63,6 +64,7 @@ def pairHoloClause (aV0 aV1 B₃ εBF : ℝ) :
       (K : (Fin m → ℂ) → Form2 N (SequenceAverages.N0 𝒢.S)) (ψ : (Fin m → ℂ) → Form0 N (SequenceAverages.N0 𝒢.S))
       (p : (Fin m → ℂ) → Form1 N (SequenceAverages.N0 𝒢.S)) (A : (Fin m → ℂ) → 𝒢.Fld),
       AnalyticOnNhd ℂ A' Ω → AnalyticOnNhd ℂ K Ω → AnalyticOnNhd ℂ ψ Ω → AnalyticOnNhd ℂ p Ω → AnalyticOnNhd ℂ A Ω →
+      (∀ z ∈ Ω, 𝒞.args Y Z (q' z) U) →
       (∀ z ∈ Ω, 𝒢.StepRep 𝒢.Q.Br 𝒢.Q.one_le_Br Z αp₀ αp₁ (q' z) U (A' z) (K z) (ψ z) (p z) ∧ 𝒢.IsField 𝒞.g εf (A z)) →
       AnalyticOnNhd ℂ (fun z => (D.Vp 𝒞 hE₀ Y (restrictPairTo 𝒢.S Z Y (q' z))).V (A z)) Ω ∧
       AnalyticOnNhd ℂ (fun z => (D.Vp 𝒞 hE₀ Y (restrictPairTo 𝒢.S Z Y (q' z))).V'' (A z)) Ω
@@ -72,18 +74,22 @@ def pairBgClause (aV0 aV1 B₃ εBF : ℝ) :
     StepClause G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM mB RB aV0 aV1 B₃ εBF :=
   fun _ _ _ εf E₀ _ _ _ _ _ _ _ 𝒢 _ _ _ _ _ αp₀ αp₁ α₀ α₁ D =>
     ∀ (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀) (Z : Set 𝒢.Tr), 𝒢.ZCond Z → ∀ Y, 𝒢.YIn Y Z →
-    ∀ U K ψ p, 𝒢.StepRep 𝒢.Q.Br 𝒢.Q.one_le_Br Z αp₀ αp₁ (𝒢.bg Z) U 0 K ψ p → ∀ A, 𝒢.IsRealField 𝒞.g εf A →
+    ∀ U K ψ p, 𝒢.StepRep 𝒢.Q.Br 𝒢.Q.one_le_Br Z αp₀ αp₁ (𝒢.bg Z) U 0 K ψ p → 𝒞.args Y Z (𝒢.bg Z) U → ∀ A, 𝒢.IsRealField 𝒞.g εf A →
       (D.Vp 𝒞 hE₀ Y (𝒢.bg Y)).V A = (D.Vb 𝒞 hE₀ Y).V A
 
-/-- **(iv) at the real pairs of (ii).** -/
+/-- **(iv) at the real pairs of (ii)**, and the linearity in the old terms at all pairs. -/
 def pairContClause (aV0 aV1 B₃ εBF : ℝ) :
     StepClause G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM mB RB aV0 aV1 B₃ εBF :=
-  fun _ _ _ εf E₀ _ _ _ _ _ _ _ 𝒢 _ _ _ _ _ αp₀ αp₁ α₀ α₁ D =>
+  fun _ _ _ εf E₀ _ _ _ _ _ n _ 𝒢 _ _ _ _ _ αp₀ αp₁ α₀ α₁ D =>
     ∀ {Pm : Type} [TopologicalSpace Pm] (𝒞 : Pm → StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀), Couplings.Cont 𝒢 𝒞 →
     ∀ (h₀ : Pm) (A : 𝒢.Fld), 𝒢.IsField (𝒞 h₀).g εf A → ∀ (Z : Set 𝒢.Tr), 𝒢.ZCond Z → ∀ Y, 𝒢.YIn Y Z →
-    ∀ q' U A' K ψ p, 𝒢.StepRep 𝒢.Q.Br 𝒢.Q.one_le_Br Z αp₀ αp₁ q' U A' K ψ p →
-      (∀ b, q'.1 b ∈ G.carrier) → (∀ b, q'.2 b ∈ G.lie) →
-      ContinuousAt (fun h => (D.Vp (𝒞 h) hE₀ Y (restrictPairTo 𝒢.S Z Y q')).V A) h₀
+    ∀ q' U A' K ψ p, 𝒢.StepRep 𝒢.Q.Br 𝒢.Q.one_le_Br Z αp₀ αp₁ q' U A' K ψ p → (∀ x, (𝒞 x).args Y Z q' U) →
+      ((∀ b, q'.1 b ∈ G.carrier) → (∀ b, q'.2 b ∈ G.lie) →
+      ContinuousAt (fun h => (D.Vp (𝒞 h) hE₀ Y (restrictPairTo 𝒢.S Z Y q')).V A) h₀) ∧
+      ∀ (s : Finset Pm) (c : Pm → ℂ), (∀ x ∈ s, (𝒞 x).g = (𝒞 h₀).g) → ∑ x ∈ s, c x = 0 →
+        (∀ j, 1 ≤ j → j ≤ n → ∀ X, ∀ q, ∀ z ∈ 𝒢.S.TL j ∩ X, ∑ x ∈ s, c x * ((𝒞 x).T j).E X q z = 0) →
+        (∀ j, 1 ≤ j → j ≤ n → ∑ x ∈ s, c x * ((𝒞 x).β j : ℂ) = 0) →
+        ∑ x ∈ s, c x * (D.Vp (𝒞 x) hE₀ Y (restrictPairTo 𝒢.S Z Y q')).V A = 0
 
 /-- The zero potential has the bounds. -/
 theorem Potential.zero_bounds {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L} {ν : SettingNumbers}
@@ -134,25 +140,25 @@ theorem pair_claim (hsimple : SimpleLie hG) (hρ₆ : 0 < ρ.a₆) (hρC : 0 < �
   obtain ⟨εg, hεg, HF⟩ := exists_stepField G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM (K.F.δ / 4) K.C₁₉
     (2 ^ (10 : ℕ) * κ + 1 / 2) Cbc Cb h12 hη (mul_pos hcrl0 hexp)
   refine ⟨min εb εg, lt_min hεb hεg, ?_⟩
-  intro εf hεf hεfl E₀ hE₀ ν cloc k n 𝒢 cΓ c αp₀ αp₁ α₀ α₁ D 𝒞 hE₀' Z hZ Y hY q' U A' Kq ψ p hr A hA
+  intro εf hεf hεfl E₀ hE₀ ν cloc k n 𝒢 cΓ c αp₀ αp₁ α₀ α₁ D 𝒞 hE₀' Z hZ Y hY q' U A' Kq ψ p hr hargs A hA
   by_cases hYn : Y.Nonempty
   · simp only [D.Vp_eq 𝒞 hE₀' hYn]
     have hF : ∀ x : ℝ, 0 ≤ x → x ≤ εf → _ := fun x h0 hx => HF x h0 (hx.trans (hεfl.trans (min_le_right _ _)))
-    obtain ⟨cs, -, -, -, -, -, hl⟩ := HC (PairStep.mono G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM D.step le_rfl
+    obtain ⟨cs, hcU, -, -, -, -, hl⟩ := HC (PairStep.mono G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM D.step le_rfl
       (hcdp.trans (min_le_left _ _)) le_rfl) D.hmc D.hRS D.hmn hZ hY hr
     obtain ⟨b1, b2⟩ := HB εf hεf (hεfl.trans (min_le_left _ _)) mM hE α₀ α₁ E₀ hE₀ D.step hCS (hcQ.trans (min_le_left _ _))
       (hcrl.trans (min_le_left _ _)) hc₁₁ ham0 (ham.trans (min_le_left _ _)) 𝒞 hE₀' η Cbc Cb _ hη hη1 hF D.hmc D.hRS D.hmn
-      Y hYn (restrictPairTo 𝒢.S Z Y q') ⟨⟨Z, ⟨hZ, hY⟩, q', fun _ => 1, fun _ => G.carrier.one_mem, by rw [gaugePair_one], cs, hl⟩⟩
+      Y hYn (restrictPairTo 𝒢.S Z Y q') ⟨⟨Z, ⟨hZ, hY⟩, q', fun _ => 1, fun _ => G.carrier.one_mem, by rw [gaugePair_one], cs, hl, hcU.symm ▸ hargs⟩⟩
       A hA
     exact ⟨b1.mono G hC₁₀b.le hC hq hE₀' hεf.le, b2, HR
       (PairStep.mono G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM D.step (hcQ.trans (min_le_right _ _))
       (hcdp.trans (min_le_right _ _)) (ham.trans (min_le_right _ _))) (hcrl.trans (min_le_right _ _)) 𝒞 hE₀' η hη hη2 hη1 A
-      hA.lieC (hF _ (StepGeometry.IsField.nonneg G 𝒞 A) hA.small.le) D.hmc D.hRS D.hmn Y Z hZ hY q' U A' Kq ψ p hr⟩
+      hA.lieC (hF _ (StepGeometry.IsField.nonneg G 𝒞 A) hA.small.le) D.hmc D.hRS D.hmn Y Z hZ hY q' U A' Kq ψ p hr hargs⟩
   · simp only [D.Vp_empty 𝒞 hE₀' hYn]
     exact ⟨Potential.zero_bounds G 𝒢 Y q A (hC₁₀b.le.trans hC) hE₀' hεf.le, fun A₁ _ _ => ⟨rfl, by
       show (1 / 2 : ℂ) * ∑ b, ∑ b', (0 : Mat →L[ℂ] Mat →L[ℂ] ℂ) (A b.1 b.2) (A b'.1 b'.2) =
         1 / 2 * ∑ b, ∑ b', (0 : Mat →L[ℂ] Mat →L[ℂ] ℂ) (A₁ b.1 b.2) (A₁ b'.1 b'.2)
-      simp, rfl⟩, fun w _ => ⟨rfl, rfl⟩⟩
+      simp, rfl⟩, fun _ w _ => ⟨rfl, rfl⟩⟩
 
 theorem pair_holo_claim (aV0 aV1 B₃ εBF : ℝ) :
     StepClaim G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM βd mB RB aV0 aV1 B₃ εBF
@@ -172,11 +178,11 @@ theorem pair_holo_claim (aV0 aV1 B₃ εBF : ℝ) :
   obtain ⟨ρ₁, hρ₁, HF⟩ := exists_stepField_finset G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM (K.F.δ / 4) K.C₁₉
     (2 ^ (10 : ℕ) * κ + 1 / 2) Cbc h12 hη (mul_pos hcrl0 hexp) Cbs
   refine ⟨ρ₁ / 6, by positivity, ?_⟩
-  intro εf hεf hεfl E₀ hE₀ ν cloc k n 𝒢 cΓ c αp₀ αp₁ α₀ α₁ D 𝒞 hE₀' Z hZ Y hY m Ω hΩ U q' A' Kq ψ p A h1 h2 h3 h4 h5 h6
+  intro εf hεf hεfl E₀ hE₀ ν cloc k n 𝒢 cΓ c αp₀ αp₁ α₀ α₁ D 𝒞 hE₀' Z hZ Y hY m Ω hΩ U q' A' Kq ψ p A h1 h2 h3 h4 h5 hargs h6
   by_cases hYn : Y.Nonempty
   · simp only [D.Vp_eq 𝒞 hE₀' hYn]
     exact HH D.step hcQ ham ham0 hcdp hcrl hc₁₁ 𝒞 hE₀' η hη hη2 hη1 hη3 ρ₁ hρ₁ HF D.hmc D.hRS D.hmn Y Z hZ hY m Ω hΩ U q' A' Kq
-      ψ p A h1 h2 h3 h4 h5 fun z hz => ⟨(h6 z hz).1, (h6 z hz).2.lieC, by
+      ψ p A h1 h2 h3 h4 h5 hargs fun z hz => ⟨(h6 z hz).1, (h6 z hz).2.lieC, by
         have := (h6 z hz).2.small
         linarith only [this, hεfl]⟩
   · simp only [D.Vp_empty 𝒞 hE₀' hYn]
@@ -200,11 +206,11 @@ theorem pair_bg_claim (aV0 aV1 B₃ εBF : ℝ) :
   obtain ⟨ρ₁, hρ₁, HF⟩ := exists_stepField_finset G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM (K.F.δ / 4) K.C₁₉
     (2 ^ (10 : ℕ) * κ + 1 / 2) Cbc h12 hη (mul_pos hcrl0 hexp) {Cb, Cb'}
   refine ⟨ρ₁ / 3, by positivity, ?_⟩
-  intro εf hεf hεfl E₀ hE₀ ν cloc k n 𝒢 cΓ c αp₀ αp₁ α₀ α₁ D 𝒞 hE₀' Z hZ Y hY U Kq ψ p hr A hA
+  intro εf hεf hεfl E₀ hE₀ ν cloc k n 𝒢 cΓ c αp₀ αp₁ α₀ α₁ D 𝒞 hE₀' Z hZ Y hY U Kq ψ p hr hargs A hA
   by_cases hYn : Y.Nonempty
   · rw [D.Vp_eq 𝒞 hE₀' hYn, D.Vb_eq 𝒞 hE₀' hYn]
     refine HH D.step hcQ ham ham0 hcdp hcrl D.reg0 D.gJ D.gb 𝒞 hE₀' η hη hη2 hη1 A hA.1.lieC (fun x h0 hx C hC => HF x h0 ?_ C ?_)
-      D.hmc D.hRS D.hmn Y Z hZ hY U Kq ψ p hr
+      D.hmc D.hRS D.hmn Y Z hZ hY U Kq ψ p hr hargs
     · have := hA.1.small
       linarith only [this, hεfl, hx]
     · simpa using hC
@@ -231,14 +237,14 @@ theorem pair_cont_claim (hsimple : SimpleLie hG) (hρ₆ : 0 < ρ.a₆) (hρC : 
   obtain ⟨εg, hεg, HF⟩ := exists_stepField G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM (K.F.δ / 4) K.C₁₉
     (2 ^ (10 : ℕ) * κ + 1 / 2) Cbc Cb h12 hη (mul_pos hcrl0 hexp)
   refine ⟨min εb εg, lt_min hεb hεg, ?_⟩
-  intro εf hεf hεfl E₀ hE₀ ν cloc k n 𝒢 cΓ c αp₀ αp₁ α₀ α₁ D Pm _ 𝒞 hE₀' hCc h₀ A hA Z hZ Y hY q' U A' Kq ψ p hr hq1 hq2
+  intro εf hεf hεfl E₀ hE₀ ν cloc k n 𝒢 cΓ c αp₀ αp₁ α₀ α₁ D Pm _ 𝒞 hE₀' hCc h₀ A hA Z hZ Y hY q' U A' Kq ψ p hr hargs
   by_cases hYn : Y.Nonempty
   · simp only [D.Vp_eq _ hE₀' hYn]
     exact HB εf hεf (hεfl.trans (min_le_left _ _)) mM hE α₀ α₁ E₀ hE₀ D.step hCS hcQ hcrl hc₁₁ hcdp ham0 ham 𝒞 hE₀' hCc h₀ η
       hη hη2 hη1 (fun x h0 hx => HF x h0 (hx.trans (hεfl.trans (min_le_right _ _)))) D.hmc D.hRS D.hmn Y hYn Z hZ hY q' U A' Kq
-      ψ p hr hq1 hq2 A hA.lieC hA.small
+      ψ p hr hargs A hA.lieC hA.small
   · simp only [D.Vp_empty _ hE₀' hYn]
-    exact continuousAt_const
+    exact ⟨fun _ _ => continuousAt_const, fun s c _ _ _ _ => Finset.sum_eq_zero fun x _ => mul_zero _⟩
 
 end RetainedUnit
 end CoreLean

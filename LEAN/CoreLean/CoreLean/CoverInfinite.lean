@@ -53,12 +53,12 @@ def CoveringProperty (G : GaugeGroup N) (hG : G.LieInput) (R₀ : SeqDom) (P₀ 
     ∀ {d : ℕ} (hc : IsCover S S' d) {j : ℕ}, 1 ≤ j → ∀ (hj : j ≤ S.k) (hj' : j ≤ S'.k)
       (c : ZoneChart S Q univ j hj) (c' : ZoneChart S' Q' univ j hj') {α₀ α₁ E₀ κ : ℝ},
       0 < α₀ → 0 < α₁ → 0 < E₀ → 2 ^ 9 * (6 * Real.log 2 + 1) + 2 + 2 ^ 7 ≤ κ →
-      ∀ (F : RegularTerms Q j α₀ α₁ E₀ κ) (F' : RegularTerms Q' j α₀ α₁ E₀ κ),
+      ∀ (F : OldFamily Q j α₀ α₁ E₀ κ) (F' : OldFamily Q' j α₀ α₁ E₀ κ),
       32 * (S.L : ℝ) ^ S.mM * sp S.L S.k j ≤ ellT S.L S.mT →
       (∀ X' : Set (Tor (ellT S'.L S'.mT)), IsLocDomain S' j X' → SmallIn (ellT S'.L S'.mT) (ellT S.L S.mT) X' →
         IsLocDomain S j (torCovT (coverMul hc) '' X') ∧
-        ∀ z' ∈ S'.TL j ∩ X', ∀ q ∈ pairSpace₂ Q j (torCovT (coverMul hc) '' X') α₀ α₁,
-          pullPair hc X' q ∈ pairSpace₂ Q' j X' α₀ α₁ →
+        ∀ z' ∈ S'.TL j ∩ X', ∀ q ∈ F.dom.set (torCovT (coverMul hc) '' X'),
+          pullPair hc X' q ∈ F'.dom.set X' →
           F'.E X' (pullPair hc X' q) z' = F.E (torCovT (coverMul hc) '' X') q (torCovT (coverMul hc) z')) →
       ∀ (P : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ)
         (P' : LBond (zoneT S' Q' univ j hj') → LBond (zoneT S' Q' univ j hj') → ℂ),
@@ -113,7 +113,7 @@ def polC9 (a₆ C₂₀ δ Ct α₀ α₁ E₀ M : ℝ) : ℝ :=
 polarisation `P` of the family (unique by `prop_polarisation`),
 `|β − β(𝐄)| ⩽ C_*M⁶C₉E₀e^{−δ₄ℓ_r/(4a_j)}`, `δ₄ = ¼min{δ, M^{−1}}`. -/
 def IsRefCoefficient (a₆ C₂₀ δ Ct Cs : ℝ) (S : SeqDom) {hG : G.LieInput} (Q : PairSetting hG S) {j : ℕ}
-    (hj : j ≤ S.k) (c : ZoneChart S Q univ j hj) {α₀ α₁ E₀ κ : ℝ} (F : RegularTerms Q j α₀ α₁ E₀ κ)
+    (hj : j ≤ S.k) (c : ZoneChart S Q univ j hj) {α₀ α₁ E₀ κ : ℝ} (F : OldFamily Q j α₀ α₁ E₀ κ)
     (β ℓr : ℝ) : Prop :=
   ℓr ≤ ellT S.L S.mT ∧
     ∀ P : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ,
@@ -135,13 +135,13 @@ theorem infinite_volume_coefficient (G : GaugeGroup N) (hG : G.LieInput) (hGc : 
     ∀ (hc : ∀ m, IsCover (S m) (S (m + 1)) 1) {j : ℕ}, 1 ≤ j → ∀ (hj : ∀ m, j ≤ (S m).k)
       (c : ∀ m, ZoneChart (S m) (Q m) univ j (hj m)) {α₀ α₁ E₀ κ : ℝ},
       0 < α₀ → 0 < α₁ → 0 < E₀ → 2 ^ 9 * (6 * Real.log 2 + 1) + 2 + 2 ^ 7 ≤ κ →
-      ∀ (F : ∀ m, RegularTerms (Q m) j α₀ α₁ E₀ κ),
+      ∀ (F : ∀ m, OldFamily (Q m) j α₀ α₁ E₀ κ),
       32 * ((S 0).L : ℝ) ^ (S 0).mM * sp (S 0).L (S 0).k j ≤ ellT (S 0).L (S 0).mT →
       (∀ m, ∀ X' : Set (Tor (ellT (S (m + 1)).L (S (m + 1)).mT)), IsLocDomain (S (m + 1)) j X' →
         SmallIn (ellT (S (m + 1)).L (S (m + 1)).mT) (ellT (S m).L (S m).mT) X' →
         IsLocDomain (S m) j (torCovT (coverMul (hc m)) '' X') ∧
-        ∀ z' ∈ (S (m + 1)).TL j ∩ X', ∀ q ∈ pairSpace₂ (Q m) j (torCovT (coverMul (hc m)) '' X') α₀ α₁,
-          pullPair (hc m) X' q ∈ pairSpace₂ (Q (m + 1)) j X' α₀ α₁ →
+        ∀ z' ∈ (S (m + 1)).TL j ∩ X', ∀ q ∈ (F m).dom.set (torCovT (coverMul (hc m)) '' X'),
+          pullPair (hc m) X' q ∈ (F (m + 1)).dom.set X' →
           (F (m + 1)).E X' (pullPair (hc m) X' q) z' =
             (F m).E (torCovT (coverMul (hc m)) '' X') q (torCovT (coverMul (hc m)) z')) →
       ∀ (P : ∀ m, LBond (zoneT (S m) (Q m) univ j (hj m)) → LBond (zoneT (S m) (Q m) univ j (hj m)) → ℂ),

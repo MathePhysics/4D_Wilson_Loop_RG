@@ -1,21 +1,10 @@
 module
 
-public import CoreLean.HoloOsgood5
-public import CoreLean.LACentres
-public import CoreLean.LACubeChartConfig
-public import CoreLean.LACubeScaleSites
-public import CoreLean.LAFieldNear
-public import CoreLean.LAIVReal
-public import CoreLean.LAKActionSum
-public import CoreLean.LAKDirectFull
-public import CoreLean.LAScaleSmall
-public import CoreLean.ParameterContinuity
-public import CoreLean.LACritQuad
 public import CoreLean.LAFieldCongr
-public import CoreLean.LABoxTermBg
 public import CoreLean.LADomMap
 public import CoreLean.LACentreTerms
 public import CoreLean.LAWalkParamImage
+public import Mathlib.Topology.UniformSpace.Ascoli
 
 @[expose] public section
 
@@ -96,7 +85,7 @@ section Ops
 
 /-- **The walks with a nonvanishing parameter at a centre lie in `Y(σ)`, hence in `X̂`**, in either setting
 (`walkParam_sub_YSigma`). -/
-lemma walk_sub_of_param {RW : ℕ} {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} {hD : GridDirichlet T hM hR Set.univ}
+lemma walk_sub_of_param {RW : ℕ} {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} {ΩD : Set (Tor (ellT T.L T.mT))} {hD : GridDirichlet T hM hR ΩD} [Fact (T.IsWide ΩD)]
     {m n : ℕ} (hmn : m + n ≤ T.mT + T.k) {Yc : Set (Tor (ellT T.L T.mT))} {σ : Finset (Tor (ellT T.L T.mT))}
     {t : σ → ℂ} {W : Set (Site (SequenceAverages.N0 T))} (hYW : YSigma (S := T) m n Yc σ ⊆ W) (w : RWalk hD RW)
     (h : walkParam (S := T) m n Yc (extendParam σ t) w ≠ 0) : w.X ⊆ W :=

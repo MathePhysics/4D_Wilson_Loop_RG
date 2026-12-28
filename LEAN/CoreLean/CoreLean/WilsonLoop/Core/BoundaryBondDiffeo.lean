@@ -1,8 +1,9 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoundaryBondDerivative
-public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+public import CoreLean.WilsonLoop.Core.BoundaryBondMapDerivative
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
+public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 
 /-!
 # The map of a bond is a diffeomorphism — `prop:boundary-change`(ii)

@@ -1,9 +1,10 @@
 module
 
-public import CoreLean.WilsonLoop.Core.CauchyConstituents
-public import CoreLean.LAConn6
-public import CoreLean.LAIII39
+public import CoreLean.GridU17
 public import CoreLean.LAIII8
+public import CoreLean.LAIII39
+public import CoreLean.LAConn6
+public import CoreLean.WilsonLoop.Core.CauchyConstituents
 
 /-!
 # The potentials of terms with the bound of Cauchy
@@ -68,7 +69,7 @@ theorem linearSize_le_centre_add (hmn : S.mM + n ≤ (TT).mT + (TT).k) (hnk : n 
 /-- **The form `𝓗°(s)`** of the centre with the cubes `C`, for the parameters `s` of the cubes of `σ`, at a
 quadruple `q` and a function `A` (`eq:parameter-step-field`). -/
 def centreField {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet (TT) hM hR ΩD) {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -89,7 +90,7 @@ def centreField {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
 /-- **The potential `𝐕_𝒯'(Y; q, A)`** (`eq:cauchy-potentials-definition`): the terms `τ ∈ T` with the centres
 `Cc τ` and the functions `Φ τ`, the cubes `𝒢 τ` with the functions `ζ`. -/
 def cauchyPotential {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -108,7 +109,7 @@ def cauchyPotential {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
 
 /-- The potential is the sum over the constituents `(τ, □)` with `X̂_τ ⊂ Y`. -/
 theorem cauchyPotential_eq {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -138,7 +139,7 @@ theorem cauchyPotential_eq {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ 
 /-- **The potential vanishes unless `Y` is the set of the cubes of a domain** (`prop:cauchy-potentials`(ii)),
 the centres being connected. -/
 theorem cauchyPotential_eq_zero {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -165,7 +166,7 @@ the sites of `CS τ`, they are holomorphic at the forms `t 𝓗°(s)`, `0 ≤ t 
 cubes of `Y` outside the centre with `|s(Δ)| < e^{κ₁}`, and `B τ` bounds the functions of the constituents there
 (`B τ = K_τ/r` by `norm_cauchyConstituent_le`). The quadruple is admissible on `Y` only. -/
 theorem norm_cauchyPotential_le {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -263,7 +264,7 @@ theorem norm_cauchyPotential_le {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L
 `Σ_τ (Φ_τ(𝓗°(1, …, 1)) - Φ_τ(0))`, the quadruple being admissible on the torus; the form `𝓗°` of `τ` is that of its
 centre with the parameters of all the cubes outside it. -/
 theorem sum_cauchyPotential {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)

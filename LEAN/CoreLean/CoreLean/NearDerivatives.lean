@@ -1,9 +1,7 @@
 module
 
-public import CoreLean.NearDerivIIIComplex
 public import CoreLean.NearDerivIV
-public import CoreLean.NearDerivI
-public import CoreLean.Logarithm
+public import CoreLean.NearDerivIIIOrbit
 public import CoreLean.RetainedWard
 public import CoreLean.NearDerivWard
 
@@ -143,7 +141,7 @@ theorem near_derivatives (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     ∀ {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
       (∀ z ∈ X, ∀ w ∉ Z, gridSide S (S.L ^ S.mM) n / 2 ≤ dist z w) →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
       -- (i)
       (∀ m : ℕ, iteratedFDeriv ℂ m (nearTerm c T.E X z) 0 =
         (ftaylorSeries ℂ (movedTerm hG T.E X z) 0).taylorComp (ftaylorSeries ℂ (zoneHK c) 0) m) ∧
@@ -229,7 +227,7 @@ theorem near_derivatives (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
   have hF : ∀ A, xNorm hG X j Q.βd A ≤ c₁₅ * mn →
       AnalyticAt ℂ (fieldTerm hG T.E X z) A ∧ ‖fieldTerm hG T.E X z A‖ ≤ E₀ * Real.exp (-κ * linearSize S j X) :=
     fun A hA => by
-      obtain ⟨-, h2, h3, -⟩ := hFT S Q hSL hSame hϱ hM hj hα₀.le hα₁.le hα₀6 hα₁6 T X hXl z hz A
+      obtain ⟨-, h2, h3, -⟩ := hFT S Q hSL hSame hϱ hM hj hα₀ hα₁ hα₀6 hα₁6 T X hXl z hz A
         (fieldBounds_of_xNormF S hA)
       exact ⟨h2, h3⟩
   obtain ⟨hrad, hxs, hAn, hD, hIV⟩ := hCB S Q hSL hSame hM hβd hnk hj1 hjn hfar c hα₀ hα₁ hα₀6 hα₁6 _ hF
@@ -251,8 +249,8 @@ theorem near_derivatives (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
           expU (Complex.I • (B₂ cb : Mat))) →
         nearTerm c T.E X z B₂ = nearTerm c T.E X z B₁ := fun B₁ B₂ hB₁ hB₂ hB₁n hB₂n g hg hrel => by
     have hp₁ : restrictPair S X (zoneE c (dataL hG _ B₁)) (current (aC S) hG (zoneE c (dataL hG _ B₁))) ∈
-        pairSpace₂ Q j X α₀ α₁ := by
-      have h := (hFT S Q hSL hSame hϱ hM hj hα₀.le hα₁.le hα₀6 hα₁6 T X hXl z hz (zoneHK c B₁)
+        T.dom.set X := by
+      have h := (hFT S Q hSL hSame hϱ hM hj hα₀ hα₁ hα₀6 hα₁6 T X hXl z hz (zoneHK c B₁)
         (fieldBounds_of_xNormF S (hxs B₁ hB₁n))).1
       rw [zoneE_eq c (hB₁n.trans hrad)]
       exact h
@@ -306,7 +304,7 @@ theorem near_derivatives (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
   refine ⟨near_i_core c T.E X z Q.βd_pos.le Q.βd_lt_one.le (mul_pos hc₁₅ hmn0) (fun A hA => ?_), hrad, hAnT,
     fun m hm1 hm5 B hB v i₀ => ?_, hReal, hCx, ?_, fun hyp => ⟨fun B hBN hB => ?_,
       fun m hm1 hm5 B hBN hB v i₀ => ?_⟩⟩
-  · obtain ⟨-, h2, -, h4⟩ := hFT S Q hSL hSame hϱ hM hj hα₀.le hα₁.le hα₀6 hα₁6 T X hXl z hz A
+  · obtain ⟨-, h2, -, h4⟩ := hFT S Q hSL hSame hϱ hM hj hα₀ hα₁ hα₀6 hα₁6 T X hXl z hz A
       (fieldBounds_of_xNormF S hA)
     exact ⟨h2, h4⟩
   · have hB2 : ‖B‖ < 2 * c₂₀ * mn := by

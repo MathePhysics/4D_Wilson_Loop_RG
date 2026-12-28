@@ -1,22 +1,9 @@
 module
 
-public import CoreLean.LACubeTerms
-public import CoreLean.BGC1
-public import CoreLean.HoloOsgood5
-public import CoreLean.LACentres
-public import CoreLean.LACubeChartConfig
-public import CoreLean.LACubeScaleSites
-public import CoreLean.LAFieldNear
-public import CoreLean.LAIVReal
-public import CoreLean.LAKActionSum
-public import CoreLean.LAKDirectFull
-public import CoreLean.LAScaleSmall
-public import CoreLean.LASmallFamily
-public import CoreLean.ParameterContinuity
-public import CoreLean.LACritQuad
-public import CoreLean.SecondEntry1
+public import CoreLean.CoverPolarisation
 public import CoreLean.LADomMap
 public import CoreLean.LAStepCubeTerm
+public import Mathlib.Topology.UniformSpace.Ascoli
 
 @[expose] public section
 
@@ -74,6 +61,15 @@ lemma zSigma_sub_cells {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ 
       ⋃ c ∈ Y, cell (piSide (S := T) m n) c := by
   rintro t ⟨q, -, hq9, x, hx, rfl⟩
   exact ySigma_sub_cells m n hC hσ (hq9 (enl_mono q (by norm_num) hx))
+
+/-- **The cubes of `Z(σ)`**: a point of `Z(σ)` lies in `□̃⁴` of a cube of `𝒟(Ω_D)` with `□̃⁹` in the cells of `Y`. -/
+lemma zSigma_cubes {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} {ΩD : Set (Tor (ellT T.L T.mT))}
+    (hD : GridDirichlet T hM hR ΩD) (m n : ℕ) {C σ Y : Finset (Tor (ellT T.L T.mT))} (hC : C ⊆ Y) (hσ : σ ⊆ Y) :
+    ∀ t ∈ ZSigma hD m n (⋃ c ∈ C, cell (piSide (S := T) m n) c) (σ : Set (Tor (ellT T.L T.mT))),
+      ∃ q : Cube T hM hR, (toDomainsDirichlet T hM hR hD).InD q ∧
+        (∀ z ∈ enl q 9, T.ef z ∈ ⋃ c ∈ Y, cell (piSide (S := T) m n) c) ∧ ∃ x ∈ enl q 4, T.ef x = t := by
+  rintro t ⟨q, hq, hq9, x, hx, e⟩
+  exact ⟨q, hq, fun z hz => ySigma_sub_cells m n hC hσ (hq9 hz), x, hx, e⟩
 
 /-- **The parameters of the lift of a point of the polydisc lie in the polydisc.** -/
 lemma norm_restrLift_extendSig_lt {T : SeqDom} {σ₀ : Finset (Tor (ellT T.L T.mT))} (σ : Finset σ₀) {R : ℝ}

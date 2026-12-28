@@ -11,8 +11,9 @@ of `lem:fluctuation-identity`(iii) of BALABAN_CORE.tex, at the step).
 -/
 module
 
-public import CoreLean.WalkConn
-public import CoreLean.StepActMean
+public import CoreLean.ContractedComps
+public import CoreLean.StepActData
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 
 @[expose] public section
 
@@ -87,7 +88,7 @@ namespace ActStep
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
-  (A : ActStep hG rM F hj hmw hC γ CD)
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD)
 
 omit [NeZero N] in
 lemma coarseSet_union (Y₁ Y₂ : Finset (scaleGrid S n).Idx) :
@@ -310,7 +311,7 @@ theorem gen_eq {K' : I → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] (LBond
 /-- A term of the second family of `Γ_S` is `1_SπM1_S` with `M` independent of `S`. -/
 lemma useFams_sub {S : SeqDom} {n mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
     {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    {hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))} {RW RX : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} {hD : GridDirichlet (TT) hM hR ΩD} [Fact (S.IsWide ΩD)] {RW RX : ℕ}
     (P : USEIn (N := N) mw hmw hC hD RW RX) (Sb : Set (Bd S n)) (ι : (useFams mw hmw hC hG Sb P).I) (Φ : Quad (TT) N) :
     ∃ M : (LBond (TT) → Mat) →L[ℂ] (LBond (TT) → Mat), ∀ S' : Set (Bd S n),
       (useFams mw hmw hC hG S' P).K ι Φ = ((restrS S n S').comp (projD hG (TT))).comp (M.comp (restrS S n S')) :=

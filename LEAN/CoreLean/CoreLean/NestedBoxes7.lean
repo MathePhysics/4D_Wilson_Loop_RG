@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.NestedBoxes6
+public import CoreLean.NestedBoxes5
 
 @[expose] public section
 

@@ -70,11 +70,11 @@ theorem blockSiteOp_analyticAt {E : Type*} [NormedAddCommGroup E] [NormedSpace �
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ (Fine → Mat)
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 local notation "Mv" => Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
   Form1 N (SequenceAverages.N0 S)
 
@@ -182,40 +182,41 @@ theorem Z12_analyticAt {G : GaugeGroup N} (hG : G.LieInput) {q : Cube S hM hR}
           (fun W => LogM (W : Mat)) (Quad.move U v).U)
         (QpseqStar (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (fun _ => True)
           (fun W => LogM (W : Mat)) (Quad.move U v).U))))
-    (hK : IsUnit (ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    (hK : IsUnit (ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (Quad.move U v).U
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Quad.move U v).U))))
     (f : Fine → Mat) :
     AnalyticAt ℂ (fun v' => (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) (Quad.move U v').U *
-      Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) (Quad.move U v').U *
+      Gqaop hM hR hme heM hD hq (Quad.move U v').U *
         Q1op hG hM hR hme heM hD q (Quad.move U v').U : Op) f) v ∧
     AnalyticAt ℂ (fun v' => (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) (Quad.move U v').U *
-      Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) (Quad.move U v').U *
-        Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) (Quad.move U v').U *
+      Gqaop hM hR hme heM hD hq (Quad.move U v').U *
+        Gqaop hM hR hme heM hD hq (Quad.move U v').U *
           Q1op hG hM hR hme heM hD q (Quad.move U v').U : Op) f) v := by
   have hG' : AnalyticAt ℂ (fun v' => eclm (Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq
       (Quad.move U v').U (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Quad.move U v').U)
-      (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))) v :=
+      (scalarCubeDir (S := S) hM hR hme heM hD q))) v :=
     eclm_analyticAt (cubeGp'_analyticAt hme heM hD hq he hmM U v hQG hK)
   have hQ := Q1op_analyticAt hme heM hD hG hq he hmM hnn U v hQG hKF hKM f
   have hw1 : AnalyticAt ℂ (fun v' => Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq
       (Quad.move U v').U (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Quad.move U v').U)
-      (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
+      (scalarCubeDir (S := S) hM hR hme heM hD q)
       (Q1op hG hM hR hme heM hD q (Quad.move U v').U f)) v := clm_apply_analyticAt hG' hQ
   have hw2 : AnalyticAt ℂ (fun v' => Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq
       (Quad.move U v').U (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Quad.move U v').U)
-      (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
+      (scalarCubeDir (S := S) hM hR hme heM hD q)
       (Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq
         (Quad.move U v').U (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Quad.move U v').U)
-        (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
+        (scalarCubeDir (S := S) hM hR hme heM hD q)
         (Q1op hG hM hR hme heM hD q (Quad.move U v').U f))) v := clm_apply_analyticAt hG' hw1
   have hsupp : ∀ (g : Fine → Mat) (U' : Config N (SequenceAverages.N0 S)) x,
       x ∉ cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM →
       Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U'
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U')
-        (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) g x = 0 :=
+        (scalarCubeDir (S := S) hM hR hme heM hD q) g x = 0 :=
     fun g U' x hx => Gp'_supp (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U'
-      (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) g hx
+      (scalarCubeDir (S := S) hM hR hme heM hD q) g
+      (fun h => hx (scalarCubeDir_subset_cube hM hR hme heM hD hq h))
   refine ⟨?_, ?_⟩
   · simp only [Z1_apply hG hM hR hme heM hD hq]
     exact Zq_analyticAt hme heM hD hq he hmM hnn U v hQG _ hw1 (fun v' x hx => hsupp _ _ x hx)

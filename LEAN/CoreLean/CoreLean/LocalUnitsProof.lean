@@ -766,13 +766,13 @@ lemma Dsh2_le_zero (hD : GridDirichlet S hM hR ΩD) {q : Cube S hM hR} (hq : (to
     _ ≤ 2 * (776 * max C 3 * S.L + 3) * WalkLocal.retainedBlockNorm U β (.field 4) A y :=
         mul_le_mul_of_nonneg_right hr hN
 
-/-- **The neighbouring block of a backward bond**: for `x ∈ Δ(y)` with `h_□(x - e_μ) ≠ 0`, the point `y' = bc(x - e_μ)`
+/-- **The neighbouring block of a backward bond**: for `x ∈ Δ(y)` with `x - e_μ` within `s_j` of the centre of `□`, the point `y' = bc(x - e_μ)`
 lies in `□̃⁴` and `d(y, y') ≤ 4L(L + 2)` (`dF_le_near` with `c = L + 2`; the scales of neighbouring sites differ by at
 most `1`, `DomSeq.far`). -/
 lemma bc_near (hD : GridDirichlet S hM hR ΩD) {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (y : WalkLocal.Bp S) {x : Site (SequenceAverages.N0 S)}
     (hx : x ∈ SmallFieldBlocks.Blk S.toDomSeq (S.toDomSeq.sc y.1) y.1) (μ : Fin 4)
-    (h0 : hWDir S hM hR hD q (x - unit _ μ) ≠ 0) :
+    (hzc : dist (S.ef (x - unit _ μ)) (cubeC hM hR (q := q)) < sM S q.1) :
     SmallFieldBlocks.bc S.toDomSeq (x - unit _ μ) ∈ enl q 4 ∧
       S.dF y.1 (SmallFieldBlocks.bc S.toDomSeq (x - unit _ μ)) ≤ 4 * S.L * (S.L + 2) := by
   set z := x - unit _ μ with hzdef
@@ -781,7 +781,6 @@ lemma bc_near (hD : GridDirichlet S hM hR ΩD) {q : Cube S hM hR} (hq : (toDomai
   have ha0 := SequenceAverages.a0_pos S
   have hs := sM_pos (S := S) q.1
   have h12 := a0_le_sM (S := S) q.1 hM
-  have hzc := dist_lt_of_hW_ne hM hR (q := q) (dir_cutoff_ne_zero hM hR hD h0)
   have hscz : S.toDomSeq.sc z ≤ (q.1 : ℕ) + 1 :=
     WalkLocal.sc_le_of_near hM hR (inD_of_inDdir S hM hR hD hq) (by linarith)
   have hzb := SFBounds.mem_blk_bc S z
@@ -969,7 +968,8 @@ lemma Dsh2_le_of (hD : GridDirichlet S hM hR ΩD) {q : Cube S hM hR} (hq : (toDo
   by_cases h0 : hWDir S hM hR hD q (x - unit _ μ) = 0
   · have h1 := Dsh2_le_zero hD hq hC0 hC Φ.U β A y hx μ h0
     linarith
-  · obtain ⟨hy4, hd⟩ := bc_near hD hq y hx μ h0
+  · obtain ⟨hy4, hd⟩ := bc_near hD hq y hx μ
+      ((dist_lt_of_hW_ne hM hR (q := q) (dir_cutoff_ne_zero hM hR hD h0)).trans (by linarith [sM_pos (S := S) q.1]))
     have h1 := Dsh2_le hD hq hC0 hC hc hΦ β A y hx μ
     have h2 := hMn ⟨_, SFBounds.bc_mem_detB S _⟩ hy4 hd
     linarith

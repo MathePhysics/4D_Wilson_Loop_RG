@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.RetainedUnitLinearisingStep
-public import CoreLean.RAF3
+public import CoreLean.WalkIsWideStep
+public import CoreLean.LACubeBg
 public import CoreLean.ZoneChartAll
 public import CoreLean.LAStepSizes
 public import CoreLean.LAStepBg
@@ -73,12 +73,12 @@ local notation "fT" => tKGt F.hme heM hD G hG F.hRW F.hRXW F.γb
 
 /-- **The objects of a step at the background `U`** (see the module documentation). -/
 structure StepObjs (hG : G.LieInput) (rM : ℝ) (F : WalkNums) {S : SeqDom} {n : ℕ} (hj : n < S.k) {mw : ℕ}
-    (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) (Q : PairSetting hG S)
-    (U : Config N (SequenceAverages.N0 S)) (γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ : ℝ) where
+    (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) (ΩD : Set (Tor (ellT (TT).L (TT).mT)))
+    [Fact (S.IsWide ΩD)] (Q : PairSetting hG S) (U : Config N (SequenceAverages.N0 S)) (γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ : ℝ) where
   hM : 12 ≤ (TT).L ^ (TT).mM
   hR : 12 * (TT).L ≤ (TT).R
   heM : F.e + 1 ≤ (TT).mM
-  hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))
+  hD : GridDirichlet (TT) hM hR ΩD
   /-- the conclusions of `prop:parameter-field` -/
   pf : ∀ Yc, PFConclusions hG S.mM n Yc κp F.β B F.δ (F.δ / 4) F.ccube F.cE γ F.RX wH fH w0 f0 wT fT c₁₂ C₁₉ a₃ a₅
   loc : ∀ Yc, PFLocalisation hG S.mM n Yc κp F.β F.ccube F.cE γ F.RX wH fH w0 f0 wT fT c₁₂ a₃ a₅
@@ -123,15 +123,17 @@ theorem exists_stepObjs (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
     ∀ γ : ℝ, 0 < γ → γ ≤ γ₀ →
     ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → ∀ hj : n < S.k, 10 * S.L ^ S.mM < S.L ^ S.mT → 27 ≤ S.R →
       (∀ j, n + 1 < j → S.Ω j = ∅) → M₀ ≤ (S.L : ℝ) ^ S.mM →
-    ∀ (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
-      (Q : PairSetting hG S), Q.P.SameNumbers P₀ → Q.P.ϱ ≤ Q.layer.ϱb →
+    ∀ (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) (ΩD : Set (Tor (ellT (TT).L (TT).mT)))
+      [Fact (S.IsWide ΩD)], (∀ hM hR, GridDirichlet (TT) hM hR ΩD) → ∀ (Q : PairSetting hG S), Q.P.SameNumbers P₀ → Q.P.ϱ ≤ Q.layer.ϱb →
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd = β →
+    ∀ (W : Set (Site (SequenceAverages.N0 S))), IsWalkSupport S n mw RW ΩD W →
+      (∀ x, ∀ y ∈ S.Ω 1, dist (S.ef x) y ≤ 3 * sp S.L S.k 1 → x ∈ W) →
     ∀ (U : Config N (SequenceAverages.N0 S)) (αb : ℝ), 0 < αb → (S.L : ℝ) ^ S.mM * αb ≤ cα * min 1 γ →
-      RegularField S hG U αb → CriticalField S hG U → (∀ c, layerData S U c ∈ G.carrier) →
-      retainedSecondProjectedGreen (S := TT) hG Set.univ U (current (PairConcrete.aC (TT)) hG U)
+      (∀ μ x, U μ x ∈ G.carrier) → RetainedBaseFieldBounds (S := S) hG W U αb → CriticalField S hG U →
+      retainedSecondProjectedGreen (S := TT) hG ΩD U (current (PairConcrete.aC (TT)) hG U)
         (current (PairConcrete.aC (TT)) hG U) = 0 →
     ∀ κp : ℝ, 0 ≤ κp → 2 ^ 14 * κp ≤ F.δ * (S.L : ℝ) ^ S.mM → γ * Real.exp (112 * κp) ≤ c₁₂ →
-      Nonempty (StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ (R3 κp) (R5 κp) αb C₁₇) := by
+      Nonempty (StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ (R3 κp) (R5 κp) αb C₁₇) := by
   have hLp := R₀.Lpos
   have hhR : 1 ≤ hS R₀ := by change 1 ≤ (R₀.L - 1) / 2; omega
   obtain ⟨m', e, mw₀, hme, aw, ccube, cE, γb, δ, hml, he2, haw, hcc, hccu, hcE, hcEc, -, hδ, HF⟩ :=
@@ -148,7 +150,7 @@ theorem exists_stepObjs (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
   obtain rfl : hme = F.hme := rfl
   obtain ⟨mw₁, HB⟩ := step_background_adm G hG hGc hconn R₀ h28 F.RW
   obtain ⟨c₁₁, C₁₇, cbg, hc₁₁, hC₁₇, hcbg, HC⟩ := bgCube_exists G hG hGc hconn hN R₀ (by omega) P₀ hP₀
-  obtain ⟨αul, hαul, -, Hσ⟩ := retained_unit_linearising_step_of_regularField G hGc hG (hS R₀) hhR rM hrM
+  obtain ⟨αul, hαul, -, Hσ⟩ := retained_unit_linearising_step_of_support G hGc hG (hS R₀) hhR rM hrM
   obtain ⟨εR, hεR, hReg⟩ := RetainedRegionalRegularAverages.retained_regional_regular_averages G hGc (hS R₀) hhR
   obtain ⟨δg, hδg, HV⟩ := goodAt_step G hG hGc (hS R₀) hhR
   obtain ⟨-, -, -, haV0, haV1, hB₃, -⟩ := id hP₀
@@ -172,7 +174,7 @@ theorem exists_stepObjs (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
       ((ev ((R₀.L : ℝ) ^ 2) εR hεR).and self_mem_nhdsWithin)))))))))))).exists
   have hcα : 0 < cα := hcα
   refine ⟨max M₀ M₁, B, γ₀, c₁₂, C₁₉, cα, R3, R5, hB, hγ₀, hc₁₂, hC₁₉, hcα, hR35, ?_⟩
-  intro γ hγ hγ₀' S n hSL hj h10 h27 hΩ hM₀ hmw' hC Q hSame hϱ hMQ hQβ U αb hαb hαc hreg hcrit hdataG hland κp hκp hδM hγκ
+  intro γ hγ hγ₀' S n hSL hj h10 h27 hΩ hM₀ hmw' hC ΩD hWD hDc Q hSame hϱ hMQ hQβ W hWs hW1 U αb hαb hαc hUG hreg hcrit hland κp hκp hδM hγκ
   have hSh : hS S = hS R₀ := by change (S.L - 1) / 2 = (R₀.L - 1) / 2; rw [hSL]
   have hLr : (S.L : ℝ) = (R₀.L : ℝ) := by rw [hSL]
   have hM1 : (1 : ℝ) ≤ (S.L : ℝ) ^ S.mM := one_le_pow₀ (by exact_mod_cast S.Lpos)
@@ -192,22 +194,26 @@ theorem exists_stepObjs (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
       _ ≤ _ := hMQ
   have hRM : S.L ^ S.mM ≤ S.R * S.L ^ S.mM := Nat.le_mul_of_pos_left _ (by omega)
   have hRM27 : 27 * S.L ^ S.mM ≤ S.R * S.L ^ S.mM := Nat.mul_le_mul_right _ h27
-  obtain ⟨hM, hR, heM, hD, -, hPF, H⟩ := HF γ hγ hγ₀' S n hSL hj h10 ((le_max_left _ _).trans hM₀) hmw' hC
-  obtain ⟨hadm, hW⟩ := HB γ hγ S n hSL hj h10 ((le_max_right _ _).trans hM₀) hmw' hC hM hR hD F.β F.RX U αb hαb.le hreg
+  obtain ⟨hM, hR, heM, hD, -, hPF, H⟩ := HF γ hγ hγ₀' S n hSL hj h10 ((le_max_left _ _).trans hM₀) hmw' hC ΩD hDc
+  obtain ⟨hadm, hW⟩ := HB γ hγ S n hSL hj h10 ((le_max_right _ _).trans hM₀) hmw' hC hM hR hD F.β F.RX W hWs U αb hαb.le
+    hUG hreg
     (by
       have h1 : αb ≤ cα * min 1 γ := hαy.trans hαc
       exact h1.trans (mul_le_mul_of_nonneg_right (by linarith only [a1]) (lt_min one_pos hγ).le))
   -- the coordinate setting
   have hstep : IsStepSequence S n (S.L ^ S.mM) := ⟨hj, hΩ, le_rfl, h27⟩
-  obtain ⟨σ, hσc, hσb, hσV, -, -⟩ := Hσ S hSh hstep (by omega) U hreg hαb.le (key (by norm_num) a10)
+  have hdataG : ∀ c, layerData S U c ∈ G.carrier := (parentChart_of_support hG hW1 (hSh.symm ▸ hReg) hUG hreg hαb.le
+    (by rw [hLr]; exact key (by positivity) a12) (by omega)).layerData_mem
+  have hcol : SupportCollar S W := supportCollar_of_three hW1
+  obtain ⟨σ, hσc, hσb, hσV, -, -⟩ := Hσ S hSh hstep (by omega) hW1 U hUG hreg hαb.le (key (by norm_num) a10)
     (layerData S U) hdataG rfl
-  have hσr : σ.IsReal := vref_isReal S hG hj U (hSh.symm ▸ hReg) hreg hαb.le
+  have hσr : σ.IsReal := vref_isReal S hG hj U (hSh.symm ▸ hReg) hW1 hUG hreg hαb.le
     (by rw [hLr]; exact key (by positivity) a12) (by omega) σ hσV hσb
-  have hgood := HV S hSh (by omega) hj (hΩ _ (by omega)) U αb hαb.le (by rw [hLr]; exact key (by positivity) a11) hreg
+  have hgood := HV S hSh (by omega) hj (hΩ _ (by omega)) hcol U αb hαb.le (by rw [hLr]; exact key (by positivity) a11) hUG hreg
   -- the cubes
   have hcub := fun (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ S m) // IsGood S m k}) =>
-    HC S Q hSL hSame hϱ hMQ h10 (by omega) (by rw [hQβ]; exact hβ0.le) (by rw [hQβ]; exact hβb) U
-      (regularField_mono hreg (by rw [e_aV0]; linarith only [key zero_le_one a9])) hcrit αb hαb hreg
+    HC S Q hSL hSame hϱ hMQ h10 (by omega) (by rw [hQβ]; exact hβ0.le) (by rw [hQβ]; exact hβb) hcol U hUG
+      (retainedBaseFieldBounds_mono hreg (by rw [e_aV0]; linarith only [key zero_le_one a9])) hcrit αb hαb hreg
       (by have := keyM zero_le_two a2; linarith only [this]) (by linarith only [key zero_le_two a2, hαb])
       (by rw [hLr]; exact key (by positivity) a3)
       (by rw [hLr, e_B₃]; have := key (by positivity) a4; linarith only [this])
@@ -233,7 +239,7 @@ theorem exists_stepObjs (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
            loc := fun Yc => (H' Yc).2.1
            mono := fun Yc => (H' Yc).2.2
            fam := ⟨aw, hPF⟩, κp_nonneg := hκp, rate := hδM
-           bg := stepBg_of_families hG hGc (TT) F.hme heM hD F.hRW F.hRXW hPF U hreg.1 hW hadm hland
+           bg := stepBg_of_families hG hGc (TT) F.hme heM hD F.hRW F.hRXW hPF U hUG hW hadm hland
            σ := σ, σ_ref := hσV, σ_c := hσc, σ_b := hσb, σ_real := hσr
            σ_good := fun y hy => by rw [hσV]; exact hgood y hy
            cc := cc, gg := gg, cube := hcub

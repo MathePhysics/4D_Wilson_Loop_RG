@@ -80,7 +80,7 @@ local notation "WT" => walkSeq S n mw hmw hC
 
 /-- **`lem:unit-localised-positivity`(i)** (see the module documentation). -/
 theorem unit_localised_positivity_i (hG : G.LieInput) {hM : 12 ≤ (WT).L ^ (WT).mM} {hR : 12 * (WT).L ≤ (WT).R}
-    (hD : GridDirichlet (WT) hM hR (Set.univ : Set (Tor (ellT (WT).L (WT).mT)))) (hR3 : 3 ≤ S.R) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (WT).L (WT).mT))} (hD : GridDirichlet (WT) hM hR ΩD) [Fact (S.IsWide ΩD)] (hR3 : 3 ≤ S.R) {RW : ℕ}
     (hsep : 27 * ((20 + 2 * RW) * (WT).L) ≤ (WT).R)
     (𝔔 𝔔' 𝔔X : DomFamily (S := WT) (hM := hM) (hR := hR) (N := N))
     (hX : ∀ q r, 𝔔X q r ⊆ 𝔔 q r) (hX' : ∀ q r, 𝔔X q r ⊆ 𝔔' q r)
@@ -259,8 +259,10 @@ theorem unit_localised_positivity_i (hG : G.LieInput) {hM : 12 ≤ (WT).L ^ (WT)
   -- the double commutators
   have hdc := ulp_dc hD hsep Sset n hRn A hCU hδU hentA hr1 hc2 μ
   have hsumQ : ∀ c ∈ Rf, ∑ q ∈ (Finset.univ : Finset {q : Cube (WT) hM hR //
-      (toDomainsDirichlet (WT) hM hR hD).InD q}), hWDir (WT) hM hR hD q.1 (cm c) ^ 2 = 1 := fun c _ =>
-    hWDir_sum_D (x := cm c) hD (Set.mem_univ _)
+      (toDomainsDirichlet (WT) hM hR hD).InD q}), hWDir (WT) hM hR hD q.1 (cm c) ^ 2 = 1 := fun c hc => by
+    obtain ⟨b, hb, hbc⟩ := (Finset.mem_filter.1 hc).2
+    exact hWDir_sum_D (x := cm c) hD (cm_mem_of_retained (retained_of_fromBO hn (stepIn_walk hmw hC hn hR)
+      ⟨b, Set.sdiff_subset (hSb hb), hbc⟩))
   have hdc' : ‖∑ c ∈ Rf, ∑ c' ∈ Rf, ((1 / 2 * ∑ q ∈ (Finset.univ : Finset {q : Cube (WT) hM hR //
       (toDomainsDirichlet (WT) hM hR hD).InD q}), (hWDir (WT) hM hR hD q.1 (cm c) -
         hWDir (WT) hM hR hD q.1 (cm c')) ^ 2 : ℝ) : ℂ) *

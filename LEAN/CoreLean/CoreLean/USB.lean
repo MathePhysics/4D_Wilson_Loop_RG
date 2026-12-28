@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.US9a
+public import CoreLean.UnitFormLocal
 
 @[expose] public section
 
@@ -36,26 +36,27 @@ local notation "O" => oldSeq S n
 
 variable (U : Config N (SequenceAverages.N0 (walkSeq S n mw hmw hC)))
   (J : Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)))
+  (ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))
 
 /-- The data of the step at `T`. -/
-abbrev dT : Data T N := ⟨fun _ => True, logM, U, J, 1, SeqDom.ef T ⁻¹' Set.univ⟩
+abbrev dT : Data T N := ⟨fun _ => True, logM, U, J, 1, SeqDom.ef T ⁻¹' ΩD⟩
 /-- The data of the step at the old sequence. -/
-abbrev dO : Data O N := ⟨fun _ => True, logM, U, J, 1, SeqDom.ef O ⁻¹' Set.univ⟩
+abbrev dO : Data O N := ⟨fun _ => True, logM, U, J, 1, SeqDom.ef O ⁻¹' ΩD⟩
 
-theorem bridge_gauge : dirichletGaugeFunction T hG (dT mw hmw hC U J) = dirichletGaugeFunction O hG (dO mw hmw hC U J) :=
+theorem bridge_gauge : dirichletGaugeFunction T hG (dT mw hmw hC U J ΩD) = dirichletGaugeFunction O hG (dO mw hmw hC U J ΩD) :=
   rfl
 
-theorem bridge_DeltaAD : DeltaAD T hG (fun _ => True) logM U 1 (SeqDom.ef T ⁻¹' Set.univ) (aC_ne T) =
-    DeltaAD O hG (fun _ => True) logM U 1 (SeqDom.ef O ⁻¹' Set.univ) (aC_ne O) := rfl
+theorem bridge_DeltaAD : DeltaAD T hG (fun _ => True) logM U 1 (SeqDom.ef T ⁻¹' ΩD) (aC_ne T) =
+    DeltaAD O hG (fun _ => True) logM U 1 (SeqDom.ef O ⁻¹' ΩD) (aC_ne O) := rfl
 
-theorem bridge_Pcal : dirichletPcal (S := T) hG (dT mw hmw hC U J) = dirichletPcal (S := O) hG (dO mw hmw hC U J) := rfl
+theorem bridge_Pcal : dirichletPcal (S := T) hG (dT mw hmw hC U J ΩD) = dirichletPcal (S := O) hG (dO mw hmw hC U J ΩD) := rfl
 
-theorem bridge_PcalT : dirichletPcalT (S := T) hG (dT mw hmw hC U J) = dirichletPcalT (S := O) hG (dO mw hmw hC U J) :=
+theorem bridge_PcalT : dirichletPcalT (S := T) hG (dT mw hmw hC U J ΩD) = dirichletPcalT (S := O) hG (dO mw hmw hC U J ΩD) :=
   rfl
 
-theorem bridge_DeltaPi : dirichletDeltaPi T hG (dT mw hmw hC U J) = dirichletDeltaPi O hG (dO mw hmw hC U J) := rfl
+theorem bridge_DeltaPi : dirichletDeltaPi T hG (dT mw hmw hC U J ΩD) = dirichletDeltaPi O hG (dO mw hmw hC U J ΩD) := rfl
 
-theorem bridge_Gpi : dirichletGpi T hG (dT mw hmw hC U J) = dirichletGpi O hG (dO mw hmw hC U J) := by
+theorem bridge_Gpi : dirichletGpi T hG (dT mw hmw hC U J ΩD) = dirichletGpi O hG (dO mw hmw hC U J ΩD) := by
   unfold dirichletGpi
   rw [bridge_DeltaPi]
   rfl
@@ -64,47 +65,47 @@ theorem bridge_Gpi : dirichletGpi T hG (dT mw hmw hC U J) = dirichletGpi O hG (d
 theorem bridge_Qs : QseqStar T (fun _ => True) logM U = QseqStar O (fun _ => True) logM U := rfl
 
 theorem bridge_rLI (F : Module.End ℂ (Form1 N (SequenceAverages.N0 T))) :
-    retainedLayerInverseL (S := T) hG Set.univ U F = retainedLayerInverseL (S := O) hG Set.univ U F := rfl
+    retainedLayerInverseL (S := T) hG ΩD U F = retainedLayerInverseL (S := O) hG ΩD U F := rfl
 
-theorem bridge_Hpi : dirichletHpi (S := T) hG Set.univ U J = dirichletHpi (S := O) hG Set.univ U J := by
+theorem bridge_Hpi : dirichletHpi (S := T) hG ΩD U J = dirichletHpi (S := O) hG ΩD U J := by
   let fT := fun F : Module.End ℂ (Form1 N (SequenceAverages.N0 T)) =>
-    F ∘ₗ QseqStar T (fun _ => True) logM U ∘ₗ retainedLayerInverseL (S := T) hG Set.univ U F
+    F ∘ₗ QseqStar T (fun _ => True) logM U ∘ₗ retainedLayerInverseL (S := T) hG ΩD U F
   let fO := fun F : Module.End ℂ (Form1 N (SequenceAverages.N0 O)) =>
-    F ∘ₗ QseqStar O (fun _ => True) logM U ∘ₗ retainedLayerInverseL (S := O) hG Set.univ U F
+    F ∘ₗ QseqStar O (fun _ => True) logM U ∘ₗ retainedLayerInverseL (S := O) hG ΩD U F
   have hf : fT = fO := rfl
-  have h2 : fT (dirichletGpi T hG (dT mw hmw hC U J)) = fT (dirichletGpi O hG (dO mw hmw hC U J)) :=
-    congrArg fT (bridge_Gpi hG mw hmw hC U J)
-  have h3 : fT (dirichletGpi O hG (dO mw hmw hC U J)) = fO (dirichletGpi O hG (dO mw hmw hC U J)) :=
+  have h2 : fT (dirichletGpi T hG (dT mw hmw hC U J ΩD)) = fT (dirichletGpi O hG (dO mw hmw hC U J ΩD)) :=
+    congrArg fT (bridge_Gpi hG mw hmw hC U J ΩD)
+  have h3 : fT (dirichletGpi O hG (dO mw hmw hC U J ΩD)) = fO (dirichletGpi O hG (dO mw hmw hC U J ΩD)) :=
     congrFun hf _
   exact h2.trans h3
 
-theorem bridge_HpiT : dirichletHpiTransposeCurrent (S := T) hG Set.univ U J =
-    dirichletHpiTransposeCurrent (S := O) hG Set.univ U J := by
+theorem bridge_HpiT : dirichletHpiTransposeCurrent (S := T) hG ΩD U J =
+    dirichletHpiTransposeCurrent (S := O) hG ΩD U J := by
   unfold dirichletHpiTransposeCurrent
   rw [bridge_Hpi]
   rfl
 
-theorem bridge_Delta2 : dirichletDelta2 (S := T) hG Set.univ U J = dirichletDelta2 (S := O) hG Set.univ U J := by
+theorem bridge_Delta2 : dirichletDelta2 (S := T) hG ΩD U J = dirichletDelta2 (S := O) hG ΩD U J := by
   unfold dirichletDelta2
   rw [bridge_HpiT]
   rfl
 
-theorem bridge_Delta2pi : dirichletDelta2pi (S := T) hG Set.univ U J = dirichletDelta2pi (S := O) hG Set.univ U J := by
+theorem bridge_Delta2pi : dirichletDelta2pi (S := T) hG ΩD U J = dirichletDelta2pi (S := O) hG ΩD U J := by
   unfold dirichletDelta2pi
   rw [bridge_Delta2]
   rfl
 
-theorem bridge_G1Op : dirichletG1Operator (S := T) hG Set.univ U J = dirichletG1Operator (S := O) hG Set.univ U J := by
+theorem bridge_G1Op : dirichletG1Operator (S := T) hG ΩD U J = dirichletG1Operator (S := O) hG ΩD U J := by
   unfold dirichletG1Operator
   rw [bridge_Delta2pi]
   rfl
 
-theorem bridge_G1 : dirichletG1 (S := T) hG Set.univ U J = dirichletG1 (S := O) hG Set.univ U J := by
+theorem bridge_G1 : dirichletG1 (S := T) hG ΩD U J = dirichletG1 (S := O) hG ΩD U J := by
   unfold dirichletG1
   rw [bridge_G1Op]
   rfl
 
-theorem bridge_H1 : dirichletH1 (S := T) hG Set.univ U J = dirichletH1 (S := O) hG Set.univ U J := by
+theorem bridge_H1 : dirichletH1 (S := T) hG ΩD U J = dirichletH1 (S := O) hG ΩD U J := by
   unfold dirichletH1
   rw [bridge_G1]
   rfl

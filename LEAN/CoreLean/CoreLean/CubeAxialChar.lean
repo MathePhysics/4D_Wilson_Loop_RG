@@ -1,8 +1,6 @@
 module
 
-public import CoreLean.CubeCovData
-public import CoreLean.RetainedMeanTransportCovariance
-public import CoreLean.LP3c
+public import CoreLean.LIIn
 
 @[expose] public section
 

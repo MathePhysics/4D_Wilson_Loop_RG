@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.LAClaimBg
+public import CoreLean.LAPairNums
 
 @[expose] public section
 
@@ -53,23 +53,6 @@ theorem exists_stepField_finset (θ C₁₉ κp Cbc : ℝ) {c₁₂ η r : ℝ} 
     · exact h x h0 (hx.trans (min_le_left _ _)) C hC
 
 variable {G}
-
-theorem restrictPairTo_fst_mem {S : SeqDom} {Z Y : Set (Tor (ellT S.L S.mT))} {q : PairOn (N := N) S Z}
-    (h : ∀ b, q.1 b ∈ G.carrier) (b) : (restrictPairTo S Z Y q).1 b ∈ G.carrier := by
-  show pairConfig S q b.val.1 b.val.2 ∈ G.carrier
-  unfold pairConfig supportedConfigValue
-  split_ifs with hb
-  · exact h _
-  · exact G.carrier.one_mem
-
-omit [NeZero N] in
-theorem restrictPairTo_snd_mem {S : SeqDom} {Z Y : Set (Tor (ellT S.L S.mT))} {q : PairOn (N := N) S Z} {M : Set Mat}
-    (h0 : (0 : Mat) ∈ M) (h : ∀ b, q.2 b ∈ M) (b) : (restrictPairTo S Z Y q).2 b ∈ M := by
-  show formValue S Z q.2 b.val.1 b.val.2 ∈ M
-  unfold formValue
-  split_ifs with hb
-  · exact h _
-  · exact h0
 
 end RetainedUnit
 end CoreLean

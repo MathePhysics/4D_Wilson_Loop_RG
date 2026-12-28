@@ -9,7 +9,7 @@ public import CoreLean.LABgPot
 /-! # The old terms of a step at small radii
 
 The parts (i) and (iii) of `prop:localised-action` need `α₀, α₁ ≤ a`, and the statement bounds `𝗆 = min{α₀, α₁}` only. The
-terms restrict to the radii `min{α₀, a}`, `min{α₁, a}` (`RegularTerms.mono`), whose minimum is `𝗆` again for `𝗆 ≤ a`, and the
+terms restrict to the radii `min{α₀, a}`, `min{α₁, a}` (`OldFamily.mono`), whose minimum is `𝗆` again for `𝗆 ≤ a`, and the
 condition of `def:reference-coefficient` reads `min{α₀, α₁, a₆}` only.
 * `isRefCoefficient_mono` : the coefficients of the restricted terms.
 * `StepCouplings.exists_small` : the cut terms with the small radii, their coefficients, and the bound of these. -/
@@ -28,7 +28,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 
 theorem isRefCoefficient_mono {hG : G.LieInput} {a₆ C₂₀ δ Ct Cs : ℝ} {S : SeqDom} {Q : PairSetting hG S} {j : ℕ}
     {hj : j ≤ S.k} {c : ZoneChart S Q univ j hj} {α₀ α₁ α₀' α₁' E₀ κ : ℝ} (h0 : α₀' ≤ α₀) (h1 : α₁' ≤ α₁)
-    (hmin : min (min α₀' a₆) (min α₁' a₆) = min (min α₀ a₆) (min α₁ a₆)) (T : RegularTerms Q j α₀ α₁ E₀ κ) {β ℓr : ℝ}
+    (hmin : min (min α₀' a₆) (min α₁' a₆) = min (min α₀ a₆) (min α₁ a₆)) (T : OldFamily Q j α₀ α₁ E₀ κ) {β ℓr : ℝ}
     (h : Cover.IsRefCoefficient a₆ C₂₀ δ Ct Cs S Q hj c T β ℓr) :
     Cover.IsRefCoefficient a₆ C₂₀ δ Ct Cs S Q hj c (T.mono h0 h1) β ℓr := by
   refine ⟨h.1, fun P hP => (h.2 P hP).trans_eq ?_⟩
@@ -47,9 +47,10 @@ theorem StepCouplings.exists_small (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E�
     (hβd : 𝒢.Q.βd ≤ 𝒢.Q.P.βb) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hmm : min α₀ α₁ = mm) {a : ℝ} (ha : 0 < a) (haρ : a ≤ ρ.a₆)
     (hma : mm ≤ a) (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ) :
     min (min α₀ a) (min α₁ a) = mm ∧
-    ∃ (T : ∀ j, RegularTerms 𝒢.Q j (min α₀ a) (min α₁ a) E₀ κ)
+    ∃ (T : ∀ j, OldFamily 𝒢.Q j (min α₀ a) (min α₁ a) E₀ κ)
       (c_u : ∀ j (hj : j ≤ 𝒢.S.k), ZoneChart 𝒢.S 𝒢.Q univ j hj) (ℓr : ℕ → ℝ),
       (∀ j, (𝒞.cutT (zero_le_one.trans hE₀) j).E = (T j).E) ∧
+      (∀ j, (T j).dom = (𝒞.T j).dom.mono (min_le_left α₀ a) (min_le_left α₁ a)) ∧
       (∀ j (hj : j ≤ 𝒢.S.k), Cover.IsRefCoefficient ρ.a₆ ρ.C₂₀ ρ.δ₆ ρ.Ct ρ.Cs 𝒢.S 𝒢.Q hj (c_u j hj) (T j)
         (𝒞.cutβ j / N) (ℓr j)) ∧
       (∀ m : Fin (n + 1), ∀ j, 32 * (ngR 𝒢.S m j * sp 𝒢.S.L 𝒢.S.k j) ≤ ℓr j) ∧
@@ -62,7 +63,7 @@ theorem StepCouplings.exists_small (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E�
     rw [min_min_min_comm, min_self, hm1, min_min_min_comm, min_self, hmm]
   obtain ⟨c_u, ℓr, hc, hℓ⟩ := 𝒞.exists_ref hGc hP₀ hsimple hCt.le hCs hE0 hϱ hMQ h28
   have hT := fun j hj => isRefCoefficient_mono (min_le_left α₀ a) (min_le_left α₁ a) hmin (𝒞.cutT hE0 j) (hc j hj)
-  refine ⟨hm1, fun j => (𝒞.cutT hE0 j).mono (min_le_left _ _) (min_le_left _ _), c_u, ℓr, fun _ => rfl, hT, hℓ,
+  refine ⟨hm1, fun j => (𝒞.cutT hE0 j).mono (min_le_left _ _) (min_le_left _ _), c_u, ℓr, fun _ => rfl, fun _ => rfl, hT, hℓ,
     fun j hj1 hjn => ?_⟩
   have hjk : j ≤ 𝒢.S.k := hjn.trans 𝒢.step.lt_k.le
   have hN : (0 : ℝ) < N := Nat.cast_pos.2 (Nat.pos_of_ne_zero (NeZero.ne N))

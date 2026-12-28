@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.CubeTerms1
+public import CoreLean.NearPartLocal
+public import CoreLean.BoxData1
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 @[expose] public section
 

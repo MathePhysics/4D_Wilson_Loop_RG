@@ -1,13 +1,13 @@
 module
 
-public import CoreLean.WilsonLoop.Core.FinerField
+public import CoreLean.CloseTransports
+public import CoreLean.CubeBall
 public import CoreLean.LAPermDirect2
-public import CoreLean.SS4e
 public import CoreLean.SA2d
 public import CoreLean.SA2g
-public import CoreLean.CubeBall
+public import CoreLean.SS4e
 public import CoreLean.SecondEntry25
-public import CoreLean.CloseTransports
+public import CoreLean.WilsonLoop.Core.FinerField
 public import CoreLean.WilsonLoop.GaugeGroup.LieProduct
 
 /-!
@@ -20,7 +20,7 @@ moved pair is the pair of a quintuple with small numbers, so a term at a scale `
 The term is known to be invariant at real pairs only (F615). The pair is therefore placed in the family of the pairs over the
 lines `𝓗₁ + z𝓗₂` through the Hermitian parts of the forms `A'`, `K`, `ψ`, `p`: they are real at real `z`, and `z = i` is the pair.
 
-* `BaseNums`: the numbers of the forms of the base; `BaseNums.line`: three times those numbers along the line.
+* `BaseNums`: the numbers of the forms of the base; `BaseFam`: a family of forms which joins the base to real forms.
 * `liftQuint`, `BaseNums.num`: the quintuple of the moved pair in the gauge `v`, and its numbers.
 * `PairFam`: a function which is holomorphic and bounded along the family; `PairFam.norm_sub_le`: `prop:finer-explicit`.
 -/
@@ -534,63 +534,115 @@ lemma matLine_real (hG : G.LieInput) {M : Mat} (hM : M ∈ G.lieC) (r : ℝ) : m
   obtain ⟨p1, p2, -⟩ := GaugeGroup.lieC_parts hG hM
   exact hG.add_mem _ p1 _ (G.smul_mem_lie p2 r)
 
-/-- The pair of the base at a real point of the line is real. -/
-theorem BaseNums.line_real (hG : G.LieInput) (h : BaseNums G S X n β t U P) (hU : ∀ μ x, U μ x ∈ G.carrier) (r : ℝ) :
-    (∀ μ x, (P.line r).cfg U μ x ∈ G.carrier) ∧ ∀ μ x, (P.line r).second U μ x ∈ G.lie := by
+/-- The forms of the base have values in `𝔤`. -/
+structure BaseForms.IsReal (G : GaugeGroup N) (P : BaseForms N S) : Prop where
+  A : ∀ μ x, P.A μ x ∈ G.lie
+  K : ∀ μ ν x, P.K μ ν x ∈ G.lie
+  ψ : ∀ x, P.ψ x ∈ G.lie
+  p : ∀ μ x, P.p μ x ∈ G.lie
+
+/-- The pair of real forms over a gauge field is real. -/
+theorem BaseForms.IsReal.pair_mem (hG : G.LieInput) (h : P.IsReal G) (hU : ∀ μ x, U μ x ∈ G.carrier) :
+    (∀ μ x, P.cfg U μ x ∈ G.carrier) ∧ ∀ μ x, P.second U μ x ∈ G.lie := by
   have hsub : ∀ {Y Z : Mat}, Y ∈ G.lie → Z ∈ G.lie → Y - Z ∈ G.lie := fun hY hZ => by
     rw [sub_eq_add_neg]; exact hG.add_mem _ hY _ (G.neg_mem_lie hZ)
   have hs : ∀ {Y : Mat}, Y ∈ G.lie → (aC S)⁻¹ • Y ∈ G.lie := fun {Y} hY => by
     have ec : (aC S)⁻¹ = (((a0 S)⁻¹ : ℝ) : ℂ) := (Complex.ofReal_inv _).symm
     rw [ec]; exact G.smul_mem_lie hY _
-  refine ⟨expMul_mem_carrier (a0 S) (fun μ x => matLine_real hG (h.A_mem μ x) r) hU, fun μ x => ?_⟩
-  have h1 : Ds2 (aC S) U (P.line r).K μ x ∈ G.lie := by
-    have h0 : (0 : Mat) ∈ G.lie := by simpa using G.smul_mem_lie (matLine_real hG (h.ψ_mem x) r) 0
-    have key : ∀ s : Finset (Fin 4), (∑ ν ∈ s, if ν ≠ μ then Dbw (aC S) U ν ((P.line r).K ν μ) x else 0) ∈ G.lie := fun s => by
+  refine ⟨expMul_mem_carrier (a0 S) h.A hU, fun μ x => ?_⟩
+  have h1 : Ds2 (aC S) U P.K μ x ∈ G.lie := by
+    have h0 : (0 : Mat) ∈ G.lie := by simpa using G.smul_mem_lie (h.ψ x) 0
+    have key : ∀ s : Finset (Fin 4), (∑ ν ∈ s, if ν ≠ μ then Dbw (aC S) U ν (P.K ν μ) x else 0) ∈ G.lie := fun s => by
       induction s using Finset.induction_on with
       | empty => rw [Finset.sum_empty]; exact h0
       | insert ν s hν ih =>
         rw [Finset.sum_insert hν]
         refine hG.add_mem _ ?_ _ ih
         split_ifs
-        · exact hs (hsub (G.Ad_mem_lie (G.carrier.inv_mem (hU _ _)) (matLine_real hG (h.K_mem _ _ _) r))
-            (matLine_real hG (h.K_mem _ _ _) r))
+        · exact hs (hsub (G.Ad_mem_lie (G.carrier.inv_mem (hU _ _)) (h.K _ _ _)) (h.K _ _ _))
         · exact h0
     exact key _
-  exact hG.add_mem _ (hG.add_mem _ h1 _ (hs (hsub (G.Ad_mem_lie (hU _ _) (matLine_real hG (h.ψ_mem _) r))
-    (matLine_real hG (h.ψ_mem _) r)))) _ (matLine_real hG (h.p_mem μ x) r)
+  exact hG.add_mem _ (hG.add_mem _ h1 _ (hs (hsub (G.Ad_mem_lie (hU _ _) (h.ψ _)) (h.ψ _)))) _ (h.p μ x)
 
 omit [NeZero N] in
 lemma analyticAt_matLine {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (M : Mat) {z : E → ℂ} {e : E}
     (hz : AnalyticAt ℂ z e) : AnalyticAt ℂ (fun e => matLine M (z e)) e :=
   analyticAt_const.add (hz.smul analyticAt_const)
 
-/-- **A function of the pairs which is holomorphic, and bounded by `ϱ`, at the moved pairs over the pairs of the line** through the
-Hermitian parts of the forms `P`, for `|z| < 2` and the fields with values in `𝔤^c` whose numbers at the scale `n` are less than
-`t_*`; the real ones among these pairs lie in the set `𝔇`. -/
+/-! ### Families of forms which join a base to real forms -/
+
+/-- The neighbourhood `{|Re z| < ε, |Im z| < 1 + ε}` of the segment from `-i` to `i`. -/
+def segNhd (ε : ℝ) : Set ℂ := {z | |z.re| < ε ∧ |z.im| < 1 + ε}
+
+lemma isOpen_segNhd (ε : ℝ) : IsOpen (segNhd ε) :=
+  (isOpen_lt Complex.continuous_re.abs continuous_const).inter (isOpen_lt Complex.continuous_im.abs continuous_const)
+
+lemma I_mem_segNhd {ε : ℝ} (hε : 0 < ε) : Complex.I ∈ segNhd ε := by
+  refine ⟨?_, ?_⟩
+  · rw [Complex.I_re, abs_zero]; exact hε
+  · rw [Complex.I_im, abs_one]; linarith only [hε]
+
+lemma star_mem_segNhd {ε : ℝ} {z : ℂ} (hz : z ∈ segNhd ε) : star z ∈ segNhd ε := by
+  refine ⟨?_, ?_⟩
+  · show |(star z).re| < ε
+    rw [Complex.star_def, Complex.conj_re]; exact hz.1
+  · show |(star z).im| < 1 + ε
+    rw [Complex.star_def, Complex.conj_im, abs_neg]; exact hz.2
+
+lemma convex_segNhd (ε : ℝ) : Convex ℝ (segNhd ε) := by
+  have h1 : Convex ℝ {z : ℂ | |z.re| < ε} := by
+    have e : {z : ℂ | |z.re| < ε} = Complex.reLm ⁻¹' Metric.ball (0 : ℝ) ε := by
+      ext z; rw [Set.mem_preimage, mem_ball_zero_iff, Real.norm_eq_abs]; rfl
+    rw [e]; exact (convex_ball _ _).linear_preimage _
+  have h2 : Convex ℝ {z : ℂ | |z.im| < 1 + ε} := by
+    have e : {z : ℂ | |z.im| < 1 + ε} = Complex.imLm ⁻¹' Metric.ball (0 : ℝ) (1 + ε) := by
+      ext z; rw [Set.mem_preimage, mem_ball_zero_iff, Real.norm_eq_abs]; rfl
+    rw [e]; exact (convex_ball _ _).linear_preimage _
+  exact h1.inter h2
+
+/-- **A family of forms through `P`** (Core, `def:other-terms`, "Continuation along a formation"): the forms are holomorphic functions of a number `z`
+near the segment from `-i` to `i`, they have values in `𝔤` at the real numbers, they are the forms `P` at `z = i`, and their numbers are at most `t`. -/
+structure BaseFam (G : GaugeGroup N) (S : SeqDom) (X : Set (Tor (ellT S.L S.mT))) (n : ℕ) (β t : ℝ) (U : Config N (SequenceAverages.N0 S))
+    (P : BaseForms N S) (ε : ℝ) (Pf : ℂ → BaseForms N S) : Prop where
+  pos : 0 < ε
+  anA : ∀ z ∈ segNhd ε, ∀ μ x, AnalyticAt ℂ (fun z => (Pf z).A μ x) z
+  anK : ∀ z ∈ segNhd ε, ∀ μ ν x, AnalyticAt ℂ (fun z => (Pf z).K μ ν x) z
+  anψ : ∀ z ∈ segNhd ε, ∀ x, AnalyticAt ℂ (fun z => (Pf z).ψ x) z
+  anp : ∀ z ∈ segNhd ε, ∀ μ x, AnalyticAt ℂ (fun z => (Pf z).p μ x) z
+  at_I : Pf Complex.I = P
+  real : ∀ r : ℝ, (r : ℂ) ∈ segNhd ε → (Pf r).IsReal G
+  nums : ∀ z ∈ segNhd ε, BaseNums G S X n β t U (Pf z)
+
+/-- **A function of the pairs which is holomorphic along a family of moved pairs** through the pair of the forms `P` over `U`: the pairs of a family of
+forms through `P` with the numbers `t₁`, moved by the fields with values in `𝔤^c` whose numbers at the scale `n` are less than `t_*`; the real ones among
+these pairs, and all those over `P`, lie in the set `𝔇`, and at the latter the function is bounded by `ϱ`. -/
 structure PairFam (hG : G.LieInput) (S : SeqDom) (X : Set (Tor (ellT S.L S.mT))) (n : ℕ) (β : ℝ)
-    (U : Config N (SequenceAverages.N0 S)) (P : BaseForms N S) (ts : ℝ)
+    (U : Config N (SequenceAverages.N0 S)) (P : BaseForms N S) (t₁ ts : ℝ)
     (𝔇 : Set (Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)))
     (f : Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) → ℂ) (ϱ : ℝ) : Prop where
-  holo : ∀ A : Form1 N (SequenceAverages.N0 S), (∀ ν x, A ν x ∈ G.lieC) → ∀ h < ts, FieldBounds S X n U β h A →
-    ∀ z : ℂ, ‖z‖ < 2 → AnalyticAt ℂ (fun e : Form1 N (SequenceAverages.N0 S) × ℂ =>
-      f (pairMove hG ((P.line e.2).cfg U, (P.line e.2).second U) (projF hG S e.1))) (A, z)
+  fam : ∃ (ε : ℝ) (Pf : ℂ → BaseForms N S), BaseFam G S X n β t₁ U P ε Pf ∧
+    (∀ A : Form1 N (SequenceAverages.N0 S), (∀ ν x, A ν x ∈ G.lieC) → ∀ h < ts, FieldBounds S X n U β h A → ∀ z ∈ segNhd ε,
+      AnalyticAt ℂ (fun e : Form1 N (SequenceAverages.N0 S) × ℂ => f (pairMove hG ((Pf e.2).cfg U, (Pf e.2).second U) (projF hG S e.1))) (A, z)) ∧
+    ∀ A : Form1 N (SequenceAverages.N0 S), (∀ ν x, A ν x ∈ G.lie) → ∀ h < ts, FieldBounds S X n U β h A → ∀ r : ℝ, (r : ℂ) ∈ segNhd ε →
+      pairMove hG ((Pf r).cfg U, (Pf r).second U) A ∈ 𝔇
+  mem : ∀ A : Form1 N (SequenceAverages.N0 S), (∀ ν x, A ν x ∈ G.lieC) → ∀ h < ts, FieldBounds S X n U β h A →
+    pairMove hG (P.cfg U, P.second U) A ∈ 𝔇
   bound : ∀ A : Form1 N (SequenceAverages.N0 S), (∀ ν x, A ν x ∈ G.lieC) → ∀ h < ts, FieldBounds S X n U β h A →
-    ∀ z : ℂ, ‖z‖ < 2 → ‖f (pairMove hG ((P.line z).cfg U, (P.line z).second U) A)‖ ≤ ϱ
-  mem : ∀ A : Form1 N (SequenceAverages.N0 S), (∀ ν x, A ν x ∈ G.lie) → ∀ h < ts, FieldBounds S X n U β h A →
-    ∀ r : ℝ, ‖(r : ℂ)‖ < 2 → pairMove hG ((P.line r).cfg U, (P.line r).second U) A ∈ 𝔇
+    ‖f (pairMove hG (P.cfg U, P.second U) A)‖ ≤ ϱ
 
 /-- **`prop:finer-explicit`**, the first bound of `eq:finer-derivative` at the moved pairs over a general pair, with the number
-`T ≥ max{2t_*, 12t₁ + 2t_A}`. -/
+`T ≥ max{2t_*, 4t₁ + 2t_A}`, `t₁` being the number of the family through the forms of the pair. -/
 theorem PairFam.norm_sub_le {ts ϱ ϱ' : ℝ} {𝔇 : Set (Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))}
     {f : Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) → ℂ} {x₀ : Site (SequenceAverages.N0 S)}
-    {crd : Site (SequenceAverages.N0 S) → Fin 4 → ℤ} {δ : ℝ} (hF : PairFam hG S X n β U P ts 𝔇 f ϱ) (hsimple : G.IsSimple)
+    {crd : Site (SequenceAverages.N0 S) → Fin 4 → ℤ} {δ : ℝ} (hF : PairFam hG S X n β U P t ts 𝔇 f ϱ) (hsimple : G.IsSimple)
     (hjn : j ≤ n) (hn : n ≤ S.k) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) {w₀ : QWeights} {Λ : ℝ} (hw₀ : w₀.Le N Λ)
-    (hf : TrivTerm hG X j β w₀ 𝔇 f ϱ') (hg : BoxGeom S X j δ x₀ crd) (hP : BaseNums G S X n β t U P)
-    (hv : GaugeOn G S X n tA U v A₀) (ht : 3 * t ≤ 1 / 256) (htA : tA ≤ 1 / 256) {T : ℝ} (h1 : 2 * ts ≤ T)
-    (h2 : 12 * t + 2 * tA ≤ T) (hT : FinerCond S j n δ Λ T) {A : Form1 N (SequenceAverages.N0 S)} (hA : ∀ ν x, A ν x ∈ G.lieC)
-    {h : ℝ} (hh : h < ts) (hAb : FieldBounds S X n U β h A) {z : ℂ} (hz : ‖z‖ < 2) :
-    ‖f (pairMove hG ((P.line z).cfg U, (P.line z).second U) A) - f (1, 0)‖ ≤
+    (hf : TrivTerm hG X j β w₀ 𝔇 f ϱ') (hg : BoxGeom S X j δ x₀ crd)
+    (hv : GaugeOn G S X n tA U v A₀) (ht : t ≤ 1 / 256) (htA : tA ≤ 1 / 256) {T : ℝ} (h1 : 2 * ts ≤ T)
+    (h2 : 4 * t + 2 * tA ≤ T) (hT : FinerCond S j n δ Λ T) {A : Form1 N (SequenceAverages.N0 S)} (hA : ∀ ν x, A ν x ∈ G.lieC)
+    {h : ℝ} (hh : h < ts) (hAb : FieldBounds S X n U β h A) :
+    ‖f (pairMove hG (P.cfg U, P.second U) A) - f (1, 0)‖ ≤
       32 * ϱ' * (Λ * δ * T) ^ 2 / ((S.L : ℝ) ^ (n - j)) ^ 4 := by
+  obtain ⟨ε, Pf, hB, hFa, hFm⟩ := hF.fam
   obtain ⟨C, hC0, hC⟩ := exists_fieldBounds_fieldOf hG X n U β
   obtain ⟨fl, hfl⟩ : ∃ fl : (FIdx hG S ⊕ Unit → ℂ) → Form1 N (SequenceAverages.N0 S),
       ∀ w, fl w = fieldOf hG S fun i => w (.inl i) := ⟨_, fun _ => rfl⟩
@@ -604,14 +656,15 @@ theorem PairFam.norm_sub_le {ts ϱ ϱ' : ℝ} {𝔇 : Set (Config N (SequenceAve
     exact AnalyticAt.comp (x := w) (f := fun w : FIdx hG S ⊕ Unit → ℂ => fun i => w (.inl i)) (analyticAt_fieldOf _ ν x) e
   have z_an : ∀ w, AnalyticAt ℂ (fun w : FIdx hG S ⊕ Unit → ℂ => w (.inr ())) w := fun w =>
     (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : FIdx hG S ⊕ Unit => ℂ) (.inr ())).analyticAt w
-  obtain ⟨Ω, hΩ⟩ : ∃ Ω : Set (FIdx hG S ⊕ Unit → ℂ), Ω = {w | (∃ h < ts, FieldBounds S X n U β h (fl w)) ∧ ‖w (.inr ())‖ < 2} :=
+  obtain ⟨Ω, hΩ⟩ : ∃ Ω : Set (FIdx hG S ⊕ Unit → ℂ), Ω = {w | (∃ h < ts, FieldBounds S X n U β h (fl w)) ∧ w (.inr ()) ∈ segNhd ε} :=
     ⟨_, rfl⟩
-  have hΩ' : ∀ w, w ∈ Ω ↔ (∃ h < ts, FieldBounds S X n U β h (fl w)) ∧ ‖w (.inr ())‖ < 2 := fun w => by rw [hΩ]; rfl
+  have hΩ' : ∀ w, w ∈ Ω ↔ (∃ h < ts, FieldBounds S X n U β h (fl w)) ∧ w (.inr ()) ∈ segNhd ε := fun w => by rw [hΩ]; rfl
   have ho : IsOpen Ω := by
     refine Metric.isOpen_iff.2 fun w hw => ?_
     obtain ⟨⟨h₁, a1, a2⟩, a3⟩ := (hΩ' w).1 hw
     have hC1 : 0 < C + 1 := by linarith only [hC0]
-    refine ⟨min ((ts - h₁) / (C + 1)) (2 - ‖w (.inr ())‖), lt_min (div_pos (sub_pos.2 a1) hC1) (sub_pos.2 a3), fun w' hw' => ?_⟩
+    obtain ⟨d, hd, hdb⟩ := Metric.isOpen_iff.1 (isOpen_segNhd ε) _ a3
+    refine ⟨min ((ts - h₁) / (C + 1)) d, lt_min (div_pos (sub_pos.2 a1) hC1) hd, fun w' hw' => ?_⟩
     rw [Metric.mem_ball, dist_eq_norm, lt_min_iff, lt_div_iff₀ hC1] at hw'
     have b0 : ‖fun i : FIdx hG S => (w' - w) (.inl i)‖ ≤ ‖w' - w‖ :=
       (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun i => norm_le_pi_norm (w' - w) (.inl i)
@@ -622,11 +675,9 @@ theorem PairFam.norm_sub_le {ts ϱ ϱ' : ℝ} {𝔇 : Set (Config N (SequenceAve
       have e : fl w + fieldOf hG S (fun i => (w' - w) (.inl i)) = fl w' := by
         rw [← hfl (w' - w), ← fl_add, add_sub_cancel]
       rwa [e] at h3
-    · have b1 := norm_le_pi_norm (w' - w) (.inr ())
-      have b2 : ‖w' (.inr ())‖ ≤ ‖w (.inr ())‖ + ‖(w' - w) (.inr ())‖ := by
-        have := norm_add_le (w (.inr ())) ((w' - w) (.inr ()))
-        rwa [Pi.sub_apply, add_sub_cancel] at this
-      linarith only [b1, b2, hw'.2]
+    · refine hdb ?_
+      rw [Metric.mem_ball, dist_eq_norm]
+      exact (norm_le_pi_norm (w' - w) (.inr ())).trans_lt hw'.2
   have hc : Convex ℝ Ω := by
     intro w hw w' hw' a b ha hb hab
     obtain ⟨⟨h₁, a1, a2⟩, a3⟩ := (hΩ' w).1 hw
@@ -644,20 +695,15 @@ theorem PairFam.norm_sub_le {ts ϱ ϱ' : ℝ} {𝔇 : Set (Config N (SequenceAve
     · have e : a • w + b • w' = (a : ℂ) • w + (b : ℂ) • w' := rfl
       rw [e, fl_add, fl_smul, fl_smul]
       exact (a2.smul na.le).add (a2'.smul nb.le)
-    · have e : (a • w + b • w') (.inr ()) = (a : ℂ) * w (.inr ()) + (b : ℂ) * w' (.inr ()) := rfl
-      rw [e]
-      refine (norm_add_le _ _).trans_lt ?_
-      rw [norm_mul, norm_mul, na, nb]; exact key a3 a3'
+    · exact convex_segNhd ε a3 a3' ha hb hab
   have hst : ∀ w ∈ Ω, star w ∈ Ω := fun w hw => by
     obtain ⟨⟨h₁, a1, a2⟩, a3⟩ := (hΩ' w).1 hw
     refine (hΩ' _).2 ⟨⟨h₁, a1, ?_⟩, ?_⟩
     · have e : fl (star w) = fun ν x => (fl w ν x)ᴴ := by rw [hfl, hfl]; exact fieldOf_star _
       rw [e]; exact a2.conjTranspose hv.hU
-    · show ‖star (w (.inr ()))‖ < 2
-      rwa [norm_star]
+    · exact star_mem_segNhd a3
   -- the family of the quintuples
-  have hN : ∀ w ∈ Ω, BaseNums G S X n β (3 * t) U (P.line (w (.inr ()))) := fun w hw =>
-    hP.line hG hv.hU ((hΩ' w).1 hw).2.le
+  have hN : ∀ w ∈ Ω, BaseNums G S X n β t U (Pf (w (.inr ()))) := fun w hw => hB.nums _ ((hΩ' w).1 hw).2
   have hzr : ∀ w : FIdx hG S ⊕ Unit → ℂ, star w = w → ∃ r : ℝ, w (.inr ()) = r := fun w hw => by
     have h3 : star (w (.inr ())) = w (.inr ()) := congrFun hw (.inr ())
     exact ⟨_, (Complex.conj_eq_iff_re.1 h3).symm⟩
@@ -665,71 +711,71 @@ theorem PairFam.norm_sub_le {ts ϱ ϱ' : ℝ} {𝔇 : Set (Config N (SequenceAve
     rw [hfl]; exact fieldOf_lie (funext fun i => congrFun hw (.inl i))
   have hAd : ∀ (x : Fine) {M : Mat}, M ∈ G.lieC → Ad (v x) M ∈ G.lieC := fun x _ hM =>
     GaugeGroup.Ad_mem_lieC_of_mem_lieCStabilizer (GaugeGroup.carrier_le_lieCStabilizer (hv.hv x)) hM
-  have hBan : ∀ w ∈ Ω, ∀ ν x, AnalyticAt ℂ (fun w => liftB X v A₀ (P.line (w (.inr ()))).A ν x) w := fun w hw ν x => by
+  have hBan : ∀ w ∈ Ω, ∀ ν x, AnalyticAt ℂ (fun w => liftB X v A₀ (Pf (w (.inr ()))).A ν x) w := fun w hw ν x => by
     unfold liftB
     by_cases hx : x ∈ bondsOf (fineSet S X) ν
     · simp only [hx, ↓reduceIte]
       obtain ⟨b1, b2⟩ := (hN w hw).args hv ht htA hx
       refine (analyticAt_psi_comp ?_ analyticAt_const (by linarith only [b1, b2])).fun_const_smul
-      exact (SFBounds.Ad_analyticAt analyticAt_const (analyticAt_matLine _ (z_an w))).fun_const_smul
+      exact (SFBounds.Ad_analyticAt analyticAt_const (AnalyticAt.comp (x := w) (f := fun w : FIdx hG S ⊕ Unit → ℂ => w (.inr ())) (hB.anA _ ((hΩ' w).1 hw).2 ν x) (z_an w))).fun_const_smul
     · simp only [hx, ↓reduceIte]; exact analyticAt_const
-  have hKan : ∀ w μ ν x, AnalyticAt ℂ (fun w : FIdx hG S ⊕ Unit → ℂ => AdF2 v (P.line (w (.inr ()))).K μ ν x) w := fun w μ ν x =>
-    SFBounds.Ad_analyticAt analyticAt_const (analyticAt_matLine _ (z_an w))
-  have hψan : ∀ w x, AnalyticAt ℂ (fun w : FIdx hG S ⊕ Unit → ℂ => AdF0 v (P.line (w (.inr ()))).ψ x) w := fun w x =>
-    SFBounds.Ad_analyticAt analyticAt_const (analyticAt_matLine _ (z_an w))
-  have hpan : ∀ w ∈ Ω, ∀ μ x, AnalyticAt ℂ (fun w => liftp X U v A₀ (P.line (w (.inr ()))) μ x) w := fun w hw μ x => by
-    have c1 : AnalyticAt ℂ (fun w : FIdx hG S ⊕ Unit → ℂ => Ad (v x) ((P.line (w (.inr ()))).p μ x)) w :=
-      SFBounds.Ad_analyticAt analyticAt_const (analyticAt_matLine (P.p μ x) (z_an w))
+  have hKan : ∀ w ∈ Ω, ∀ μ ν x, AnalyticAt ℂ (fun w : FIdx hG S ⊕ Unit → ℂ => AdF2 v (Pf (w (.inr ()))).K μ ν x) w := fun w hw μ ν x =>
+    SFBounds.Ad_analyticAt analyticAt_const (AnalyticAt.comp (x := w) (f := fun w : FIdx hG S ⊕ Unit → ℂ => w (.inr ())) (hB.anK _ ((hΩ' w).1 hw).2 μ ν x) (z_an w))
+  have hψan : ∀ w ∈ Ω, ∀ x, AnalyticAt ℂ (fun w : FIdx hG S ⊕ Unit → ℂ => AdF0 v (Pf (w (.inr ()))).ψ x) w := fun w hw x =>
+    SFBounds.Ad_analyticAt analyticAt_const (AnalyticAt.comp (x := w) (f := fun w : FIdx hG S ⊕ Unit → ℂ => w (.inr ())) (hB.anψ _ ((hΩ' w).1 hw).2 x) (z_an w))
+  have hpan : ∀ w ∈ Ω, ∀ μ x, AnalyticAt ℂ (fun w => liftp X U v A₀ (Pf (w (.inr ()))) μ x) w := fun w hw μ x => by
+    have c1 : AnalyticAt ℂ (fun w : FIdx hG S ⊕ Unit → ℂ => Ad (v x) ((Pf (w (.inr ()))).p μ x)) w :=
+      SFBounds.Ad_analyticAt analyticAt_const (AnalyticAt.comp (x := w) (f := fun w : FIdx hG S ⊕ Unit → ℂ => w (.inr ())) (hB.anp _ ((hΩ' w).1 hw).2 μ x) (z_an w))
     have c2 : ∀ V : Config N (SequenceAverages.N0 S),
-        AnalyticAt ℂ (fun w : FIdx hG S ⊕ Unit → ℂ => Ds2 (aC S) V (AdF2 v (P.line (w (.inr ()))).K) μ x) w := fun V =>
-      analyticAt_Ds2 (U := fun _ => V) (K := fun w : FIdx hG S ⊕ Unit → ℂ => AdF2 v (P.line (w (.inr ()))).K)
-        (fun _ _ => analyticAt_const) (hKan w) μ x
-    have c3 : AnalyticAt ℂ (fun w : FIdx hG S ⊕ Unit → ℂ => D0 (aC S) (U.gauge v) (AdF0 v (P.line (w (.inr ()))).ψ) μ x) w :=
-      analyticAt_D0 (U := fun _ => U.gauge v) (ψ := fun w : FIdx hG S ⊕ Unit → ℂ => AdF0 v (P.line (w (.inr ()))).ψ)
-        analyticAt_const (hψan w)
+        AnalyticAt ℂ (fun w : FIdx hG S ⊕ Unit → ℂ => Ds2 (aC S) V (AdF2 v (Pf (w (.inr ()))).K) μ x) w := fun V =>
+      analyticAt_Ds2 (U := fun _ => V) (K := fun w : FIdx hG S ⊕ Unit → ℂ => AdF2 v (Pf (w (.inr ()))).K)
+        (fun _ _ => analyticAt_const) (hKan w hw) μ x
+    have c3 : AnalyticAt ℂ (fun w : FIdx hG S ⊕ Unit → ℂ => D0 (aC S) (U.gauge v) (AdF0 v (Pf (w (.inr ()))).ψ) μ x) w :=
+      analyticAt_D0 (U := fun _ => U.gauge v) (ψ := fun w : FIdx hG S ⊕ Unit → ℂ => AdF0 v (Pf (w (.inr ()))).ψ)
+        analyticAt_const (hψan w hw)
     have c4 : AnalyticAt ℂ (fun w : FIdx hG S ⊕ Unit → ℂ =>
-        D0 (aC S) (expMul (aC S) (liftB X v A₀ (P.line (w (.inr ()))).A) 1) (AdF0 v (P.line (w (.inr ()))).ψ) μ x) w :=
-      analyticAt_D0 (U := fun w : FIdx hG S ⊕ Unit → ℂ => expMul (aC S) (liftB X v A₀ (P.line (w (.inr ()))).A) 1)
-        (ψ := fun w : FIdx hG S ⊕ Unit → ℂ => AdF0 v (P.line (w (.inr ()))).ψ)
-        (analyticAt_expMul (U := fun _ => 1) (hBan w hw μ x) analyticAt_const) (hψan w)
+        D0 (aC S) (expMul (aC S) (liftB X v A₀ (Pf (w (.inr ()))).A) 1) (AdF0 v (Pf (w (.inr ()))).ψ) μ x) w :=
+      analyticAt_D0 (U := fun w : FIdx hG S ⊕ Unit → ℂ => expMul (aC S) (liftB X v A₀ (Pf (w (.inr ()))).A) 1)
+        (ψ := fun w : FIdx hG S ⊕ Unit → ℂ => AdF0 v (Pf (w (.inr ()))).ψ)
+        (analyticAt_expMul (U := fun _ => 1) (hBan w hw μ x) analyticAt_const) (hψan w hw)
     exact (c1.add ((c2 (U.gauge v)).sub (c2 1))).add (c3.sub c4)
   have hAan : ∀ w ν x, AnalyticAt ℂ (fun w => AdF1 v (fl w) ν x) w := fun w ν x =>
     SFBounds.Ad_analyticAt analyticAt_const (fl_an w ν x)
-  have hQa : ∀ w ∈ Ω, AnQuint (fun w => liftQuint X U v A₀ (P.line (w (.inr ()))) (fl w)) w := fun w hw =>
-    { A := hAan w, B := hBan w hw, K := hKan w, ψ := hψan w, p := hpan w hw }
-  have hQl : ∀ w ∈ Ω, (liftQuint X U v A₀ (P.line (w (.inr ()))) (fl w)).InLie G := fun w hw => by
+  have hQa : ∀ w ∈ Ω, AnQuint (fun w => liftQuint X U v A₀ (Pf (w (.inr ()))) (fl w)) w := fun w hw =>
+    { A := hAan w, B := hBan w hw, K := hKan w hw, ψ := hψan w hw, p := hpan w hw }
+  have hQl : ∀ w ∈ Ω, (liftQuint X U v A₀ (Pf (w (.inr ()))) (fl w)).InLie G := fun w hw => by
     have h3 := hN w hw
     refine ⟨fun ν x => hAd x (fl_mem w ν x), liftB_mem hG h3 hv ht htA, fun μ ν x => hAd x (h3.K_mem μ ν x),
       fun x => hAd x (h3.ψ_mem x), liftp_mem hG h3 hv ht htA, fun μ ν x => ?_⟩
-    show Ad (v x) ((P.line (w (.inr ()))).K ν μ x) = -Ad (v x) ((P.line (w (.inr ()))).K μ ν x)
+    show Ad (v x) ((Pf (w (.inr ()))).K ν μ x) = -Ad (v x) ((Pf (w (.inr ()))).K μ ν x)
     rw [h3.skew μ ν x, Ad_neg]
-  have hQn : ∀ w ∈ Ω, (liftQuint X U v A₀ (P.line (w (.inr ()))) (fl w)).Num X n β T T := fun w hw => by
+  have hQn : ∀ w ∈ Ω, (liftQuint X U v A₀ (Pf (w (.inr ()))) (fl w)).Num X n β T T := fun w hw => by
     obtain ⟨⟨h₁, a1, a2⟩, -⟩ := (hΩ' w).1 hw
     exact (hN w hw).num hv ht htA hn hβ1 (a2.mono_h a1.le) h1 (by linarith only [h2])
-  have hQr : ∀ w ∈ Ω, star w = w → ∀ ν, (liftQuint X U v A₀ (P.line (w (.inr ()))) (fl w)).A ν x₀ ∈ G.lie ∧
-      (liftQuint X U v A₀ (P.line (w (.inr ()))) (fl w)).B ν x₀ ∈ G.lie := fun w hw hwr ν => by
+  have hQr : ∀ w ∈ Ω, star w = w → ∀ ν, (liftQuint X U v A₀ (Pf (w (.inr ()))) (fl w)).A ν x₀ ∈ G.lie ∧
+      (liftQuint X U v A₀ (Pf (w (.inr ()))) (fl w)).B ν x₀ ∈ G.lie := fun w hw hwr ν => by
     obtain ⟨r, hr⟩ := hzr w hwr
     refine ⟨G.Ad_mem_lie (hv.hv x₀) (hfr w hwr ν x₀), ?_⟩
     have hx := hg.base ν
     obtain ⟨b1, b2⟩ := (hN w hw).args hv ht htA hx
-    show liftB X v A₀ (P.line (w (.inr ()))).A ν x₀ ∈ G.lie
+    show liftB X v A₀ (Pf (w (.inr ()))).A ν x₀ ∈ G.lie
     rw [liftB, ite_eq_left hx]
     have ec : (aC S)⁻¹ = (((a0 S)⁻¹ : ℝ) : ℂ) := (Complex.ofReal_inv _).symm
     rw [ec]
     refine G.smul_mem_lie (GaugeGroup.psi_mem_lie hG (G.smul_mem_lie (G.Ad_mem_lie (hv.hv x₀) ?_) _) (G.smul_mem_lie (hv.hA ν x₀) _)
       (by linarith only [b1, b2])) _
-    show matLine (P.A ν x₀) (w (.inr ())) ∈ G.lie
-    rw [hr]; exact matLine_real hG (hP.A_mem ν x₀) r
+    show (Pf (w (.inr ()))).A ν x₀ ∈ G.lie
+    rw [hr]; exact (hB.real r (hr ▸ ((hΩ' w).1 hw).2)).A ν x₀
   -- the family of the pairs
   obtain ⟨q, hq⟩ : ∃ q : (FIdx hG S ⊕ Unit → ℂ) → Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S),
-      ∀ w, q w = pairMove hG ((P.line (w (.inr ()))).cfg U, (P.line (w (.inr ()))).second U) (fl w) := ⟨_, fun _ => rfl⟩
+      ∀ w, q w = pairMove hG ((Pf (w (.inr ()))).cfg U, (Pf (w (.inr ()))).second U) (fl w) := ⟨_, fun _ => rfl⟩
   have hqa : AnalyticOnNhd ℂ (fun w => f (q w)) Ω := fun w hw => by
     obtain ⟨⟨h₁, a1, a2⟩, a3⟩ := (hΩ' w).1 hw
-    have h3 := hF.holo (fl w) (fl_mem _) h₁ a1 a2 (w (.inr ())) a3
+    have h3 := hFa (fl w) (fl_mem _) h₁ a1 a2 (w (.inr ())) a3
     have h4 : AnalyticAt ℂ (fun w => (fl w, w (.inr ()))) w :=
       (analyticAt_pi_iff.2 fun ν => analyticAt_pi_iff.2 fun x => fl_an w ν x).prod (z_an w)
     have h5 : (fun w => f (q w)) = (fun e : Form1 N (SequenceAverages.N0 S) × ℂ =>
-        f (pairMove hG ((P.line e.2).cfg U, (P.line e.2).second U) (projF hG S e.1))) ∘ fun w => (fl w, w (.inr ())) := by
+        f (pairMove hG ((Pf e.2).cfg U, (Pf e.2).second U) (projF hG S e.1))) ∘ fun w => (fl w, w (.inr ())) := by
       funext w
       show _ = f (pairMove hG _ (projF hG S (fl w)))
       rw [projF_of_mem (fl_mem _), hq]
@@ -739,27 +785,29 @@ theorem PairFam.norm_sub_le {ts ϱ ϱ' : ℝ} {𝔇 : Set (Config N (SequenceAve
     obtain ⟨r, hr⟩ := hzr w hwr
     have a4 := hfr w hwr
     rw [hr] at a3
-    obtain ⟨c1, c2⟩ := hP.line_real hG hv.hU r
+    obtain ⟨c1, c2⟩ := (hB.real r a3).pair_mem hG hv.hU
     have c3 := expMul_mem_carrier (a0 S) a4 c1
     have hsub : ∀ {Y Z : Mat}, Y ∈ G.lie → Z ∈ G.lie → Y - Z ∈ G.lie := fun hY hZ => by
       rw [sub_eq_add_neg]; exact hG.add_mem _ hY _ (G.neg_mem_lie hZ)
-    have e : q w = pairMove hG ((P.line r).cfg U, (P.line r).second U) (fl w) := by rw [hq, hr]
+    have e : q w = pairMove hG ((Pf r).cfg U, (Pf r).second U) (fl w) := by rw [hq, hr]
     rw [e]
-    refine ⟨hF.mem _ a4 h₁ a1 a2 r a3, c3, fun μ x => ?_⟩
-    have e2 : movedSecond S hG ((P.line r).cfg U) ((P.line r).second U) (fl w) 0 μ x = (P.line r).second U μ x +
-        (current (aC S) hG (expMul (aC S) (fl w) ((P.line r).cfg U)) μ x - current (aC S) hG ((P.line r).cfg U) μ x) := by
-      have e5 : D0 (aC S) ((P.line r).cfg U) (0 : Form0 N (SequenceAverages.N0 S)) μ x = 0 := by simp [D0, Dfw, Ad]
+    refine ⟨hFm _ a4 h₁ a1 a2 r a3, c3, fun μ x => ?_⟩
+    have e2 : movedSecond S hG ((Pf r).cfg U) ((Pf r).second U) (fl w) 0 μ x = (Pf r).second U μ x +
+        (current (aC S) hG (expMul (aC S) (fl w) ((Pf r).cfg U)) μ x - current (aC S) hG ((Pf r).cfg U) μ x) := by
+      have e5 : D0 (aC S) ((Pf r).cfg U) (0 : Form0 N (SequenceAverages.N0 S)) μ x = 0 := by simp [D0, Dfw, Ad]
       rw [movedSecond, e5, Fcur]; abel
-    show movedSecond S hG ((P.line r).cfg U) ((P.line r).second U) (fl w) 0 μ x ∈ G.lie
+    show movedSecond S hG ((Pf r).cfg U) ((Pf r).second U) (fl w) 0 μ x ∈ G.lie
     rw [e2]
     exact hG.add_mem _ (c2 μ x) _ (hsub (current_mem_lie hG (a0 S) c3 μ x) (current_mem_lie hG (a0 S) c1 μ x))
   obtain ⟨w', hw'⟩ := exists_fieldOf (hG := hG) hA
-  have hflw : fl (Sum.elim w' fun _ => z) = A := by rw [hfl]; exact hw'
-  have hmem : (Sum.elim w' fun _ => z) ∈ Ω := (hΩ' _).2 ⟨⟨h, hh, by rw [hflw]; exact hAb⟩, hz⟩
+  have hflw : fl (Sum.elim w' fun _ => Complex.I) = A := by rw [hfl]; exact hw'
+  have hmem : (Sum.elim w' fun _ => Complex.I) ∈ Ω := (hΩ' _).2 ⟨⟨h, hh, by rw [hflw]; exact hAb⟩, I_mem_segNhd hB.pos⟩
   have h3 := hf.family_scale_le hsimple hjn hn hβ0 hβ1 hw₀ hg hT ho hc hst hQa hQl hQn hQr hqa hqr hv.hv
     (fun w hw _ μ x hx => by rw [hq]; exact liftQuint_cfg (hG := hG) (hN w hw) hv ht htA (fl w) hx)
     (fun w hw _ μ x hx => by rw [hq]; exact liftQuint_second (hG := hG) (hN w hw) hv ht htA (fl w) hx) hmem
   rw [hq, hflw] at h3
+  have e : Pf ((Sum.elim w' fun _ => Complex.I) (.inr ())) = P := hB.at_I
+  rw [e] at h3
   exact h3
 
 end CoreLean.WilsonLoop

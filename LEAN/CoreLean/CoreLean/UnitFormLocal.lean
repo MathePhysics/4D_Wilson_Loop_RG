@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.RAF2
 public import CoreLean.UnitFormTerms
 public import CoreLean.RetainedUnitCircCone
 public import CoreLean.UnitObjectsProof
@@ -355,13 +356,95 @@ abbrev walkSeq (S : SeqDom) (n mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : Re
     SeqDom :=
   retainedBaseReblock (oldSeq S n) mw hmw hC
 
+omit [NeZero N] in
+/-- A domain which is wide for a sequence is wide for its old sequence. -/
+lemma isWide_oldSeq {S : SeqDom} (n : ℕ) {ΩD : Set (Tor (ellT S.L S.mT))} (h : S.IsWide ΩD) : (oldSeq S n).IsWide ΩD := by
+  rcases h with h | h
+  · exact Or.inl h
+  · refine Or.inr fun z ⟨y, hy, hd⟩ => h z ⟨y, ?_, hd⟩
+    have hy' : y ∈ (if 1 ≤ n then S.Ω 1 else ∅) := hy
+    split_ifs at hy' with h1
+    · exact hy'
+    · exact absurd hy' (Set.notMem_empty y)
+
+/-- **The Dirichlet domain of a step** (core, "The support of the step"): it is wide for the new sequence, hence for the
+walk sequence of the old one. -/
+instance fact_isWide_walkSeq (S : SeqDom) (n mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
+    (ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))) [h : Fact (S.IsWide ΩD)] :
+    Fact ((walkSeq S n mw hmw hC).IsWide ΩD) := ⟨isWide_oldSeq n h.out⟩
+
+instance fact_isWide_oldSeq (S : SeqDom) (n : ℕ) (ΩD : Set (Tor (ellT (oldSeq S n).L (oldSeq S n).mT)))
+    [h : Fact (S.IsWide ΩD)] : Fact ((oldSeq S n).IsWide ΩD) := ⟨isWide_oldSeq n h.out⟩
+
+/-- **The bonds of `𝖻(𝒪)` start in the domain**: the Dirichlet domain of the step contains `Ω₁` of the new sequence with a
+collar ("The support of the step", after `def:step-setting`), so that the bonds of `𝖻(𝒪)` lie in it. -/
+def StepInDomain (S : SeqDom) (n : ℕ) (ΩD : Set (Tor (ellT S.L S.mT))) : Prop :=
+  ∀ b ∈ bO S n, levelPoint S n b.2 ∈ ΩD ∧ levelPoint S n (b.2 + unit _ b.1) ∈ ΩD
+
+omit [NeZero N] in
+/-- The bonds of `𝖻(𝒪)` have both ends in every domain which is wide for the new sequence: for `n ≥ 1` in `Ω_n ⊆ Ω₁`, by
+the separation of `Ω_{n+1}` from the complement of `Ω_n`, for `n = 0` within `a₀` of `Ω₁`. -/
+lemma stepIn_of_isWide {S : SeqDom} {n : ℕ} (hn : n < S.k) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    {ΩD : Set (Tor (ellT S.L S.mT))} (h : S.IsWide ΩD) : StepInDomain S n ΩD := by
+  rcases h with h | h
+  · exact fun b _ => ⟨h ▸ Set.mem_univ _, h ▸ Set.mem_univ _⟩
+  have hs0 := Lattices.sp_pos (k := S.k) S.Lpos n
+  have hs1 := Lattices.sp_pos (k := S.k) S.Lpos 1
+  have hin : ∀ z ∈ S.Ω 1, z ∈ ΩD := fun z hz => h z ⟨z, hz, by rw [dist_self]; positivity⟩
+  have hsp : sp S.L S.k (n + 1) = (S.L : ℝ) * sp S.L S.k n := by simp only [sp]; ring
+  have hL : (3 : ℝ) ≤ S.L := by exact_mod_cast S.three_le_L
+  have hL' := mul_le_mul_of_nonneg_right hL hs0.le
+  -- a point within `a_n` of `Ω_{n+1}` lies in `Ω_D`
+  have key : ∀ z y, y ∈ S.Ω (n + 1) → dist z y ≤ sp S.L S.k n → z ∈ ΩD := fun z y hy hd => by
+    rcases Nat.eq_zero_or_pos n with rfl | hn0
+    · exact h z ⟨y, hy, hd.trans (by have := S.sp_mono_one; linarith)⟩
+    · have h1 : z ∈ S.Ω n := by
+        simpa using S.layer_bonds_i_two hRM (Nat.succ_le_of_lt hn) hy (hd.trans (by rw [hsp]; linarith))
+      exact hin z (S.Ω_anti hn0 h1)
+  intro b hb
+  have hd := CoreLean.RetainedUnit.dist_levelPoint_succ S hn.le b.2 b.1
+  rcases hb with hb | hb
+  · exact ⟨key _ _ hb (by rw [dist_self]; exact hs0.le), key _ _ hb (by rwa [dist_comm])⟩
+  · exact ⟨key _ _ hb hd, key _ _ hb (by rw [dist_self]; exact hs0.le)⟩
+
+omit [NeZero N] in
+/-- The bonds of the layers which carry the bonds of `𝖻(𝒪)` are retained in `Ω_D`. -/
+lemma retained_of_fromBO {S : SeqDom} {n mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
+    (hn : n < S.k) {ΩD : Set (Tor (ellT S.L S.mT))} (hbO : StepInDomain S n ΩD) {c : LBond (walkSeq S n mw hmw hC)}
+    (hc : FromBO S n c) : c ∈ BlockFormDirichlet.retainedLayerBonds (walkSeq S n mw hmw hC) ΩD := by
+  obtain ⟨b, hb, hbc⟩ := hc
+  have e1 : c.1.1 = n := (congrArg (fun p => p.1) hbc).symm
+  have e2 : c.1.2.1 = levelPoint S n b.2 := (congrArg (fun p => p.2.1) hbc).symm
+  have e3 : c.1.2.2 = b.1 := (congrArg (fun p => p.2.2) hbc).symm
+  have hst : S.bend n (levelPoint S n b.2) b.1 = levelPoint S n (b.2 + unit _ b.1) := by
+    rw [RetainedInteriorStraddling.levelPoint_step S hn.le]
+    dsimp only [SeqDom.bend]
+    congr 1
+    funext i
+    simp [SequenceIndex.step, Pi.single_apply]
+  refine ⟨by rw [e2]; exact (hbO b hb).1, ?_⟩
+  show S.bend c.1.1 c.1.2.1 c.1.2.2 ∈ ΩD
+  rw [e1, e2, e3, hst]
+  exact (hbO b hb).2
+
+omit [NeZero N] in
+/-- `stepIn_of_isWide` with the condition on the walk sequence: the products `RL^{m_M}` of the two sequences agree. -/
+lemma stepIn_walk {S : SeqDom} {n mw : ℕ} (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
+    (hn : n < S.k) (hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R)
+    {ΩD : Set (Tor (ellT S.L S.mT))} [h : Fact (S.IsWide ΩD)] : StepInDomain S n ΩD := by
+  have hR' : 12 * S.L ≤ S.R * S.L ^ (S.mM - mw) := hR
+  have hmw' : mw ≤ S.mM := hmw
+  refine stepIn_of_isWide hn ?_ h.out
+  calc 2 * S.L ≤ S.R * S.L ^ (S.mM - mw) := by omega
+    _ ≤ S.R * S.L ^ (S.mM - mw) * S.L ^ mw := Nat.le_mul_of_pos_right _ (pow_pos S.Lpos _)
+    _ = S.R * S.L ^ S.mM := by rw [mul_assoc, ← pow_add, Nat.sub_add_cancel hmw']
+
 /-- **A box containing the first end of a bond `c ∈ 𝖻(𝒪)` in the support of `h̄_□` lies in `□̃⁴`**: the first end
 is a site of the scale `≥ n - 1` in the support of `h_□` (`layer_scale`, `box_sub_enl4`). -/
 theorem box_of_hW_at (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
     (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hR2 : 2 * S.L ≤ (walkSeq S n mw hmw hC).R)
     (hRM : 2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ 3 ≤ S.L ^ mw)
     (q : Cube (walkSeq S n mw hmw hC) hM hR) (hq : (toDomainsDirichlet _ hM hR hD).InD q)
@@ -386,8 +469,7 @@ central bond is carried by `c` contains the first end of `c`, a site of the scal
 theorem box_of_hW (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
     (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) (hR2 : 2 * S.L ≤ (walkSeq S n mw hmw hC).R)
     (hRM : 2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ 3 ≤ S.L ^ mw)
     (q : Cube (walkSeq S n mw hmw hC) hM hR) (hq : (toDomainsDirichlet _ hM hR hD).InD q)
@@ -410,8 +492,7 @@ within `⅔M_wa_j` of the centre and within `a_n` of a point of `𝒪 = Ω_{n+1}
 theorem index_eq_of_hW (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
     (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hR3 : 3 ≤ S.R) (q : Cube (walkSeq S n mw hmw hC) hM hR) (hq : (toDomainsDirichlet _ hM hR hD).InD q)
     (c : LBond (oldSeq S n)) (hc : FromBO S n c)
     (hW : hWDir _ hM hR hD q (LayerBump.initialFine (oldSeq S n) c) ≠ 0) : (q.1 : ℕ) = n := by
@@ -494,8 +575,7 @@ theorem index_eq_of_hW (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : m
 theorem termCU_local (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
     (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) (hR2 : 2 * S.L ≤ (walkSeq S n mw hmw hC).R)
     (hRM : 2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ 3 ≤ S.L ^ mw)
     (q : Cube (walkSeq S n mw hmw hC) hM hR) (hq : (toDomainsDirichlet _ hM hR hD).InD q)
@@ -529,8 +609,7 @@ pairings `⟨μ, Ĉδ_cZ⟩`, and `Ĉδ_cZ` reads the configuration on the boxes
 theorem termCT_local (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
     (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) (hR2 : 2 * S.L ≤ (walkSeq S n mw hmw hC).R)
     (hRM : 2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ 3 ≤ S.L ^ mw)
     (q : Cube (walkSeq S n mw hmw hC) hM hR) (hq : (toDomainsDirichlet _ hM hR hD).InD q)
@@ -576,8 +655,7 @@ lies in the box of `y`, and the box lies in `□̃⁴` (`box_of_hW_at`). -/
 theorem termKU_local (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
     (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) (hR2 : 2 * S.L ≤ (walkSeq S n mw hmw hC).R)
     (hRM : 2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ 3 ≤ S.L ^ mw)
     (q : Cube (walkSeq S n mw hmw hC) hM hR) (hq : (toDomainsDirichlet _ hM hR hD).InD q)
@@ -637,8 +715,7 @@ in `□̃⁴` (`box_of_hW_at`). -/
 theorem termCT_reads (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
     (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) (hR2 : 2 * S.L ≤ (walkSeq S n mw hmw hC).R)
     (hRM : 2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ 3 ≤ S.L ^ mw)
     (q : Cube (walkSeq S n mw hmw hC) hM hR) (hq : (toDomainsDirichlet _ hM hR hD).InD q)
@@ -698,8 +775,7 @@ open scoped Classical in
 theorem termKU_reads (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
     (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) (hR2 : 2 * S.L ≤ (walkSeq S n mw hmw hC).R)
     (hRM : 2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ 3 ≤ S.L ^ mw)
     (q : Cube (walkSeq S n mw hmw hC) hM hR) (hq : (toDomainsDirichlet _ hM hR hD).InD q)
@@ -753,8 +829,7 @@ theorem termKU_reads (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw 
 theorem termCU_reads (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
     (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) (hR2 : 2 * S.L ≤ (walkSeq S n mw hmw hC).R)
     (hRM : 2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ 3 ≤ S.L ^ mw)
     (q : Cube (walkSeq S n mw hmw hC) hM hR) (hq : (toDomainsDirichlet _ hM hR hD).InD q)

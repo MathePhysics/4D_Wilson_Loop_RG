@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LAConsts
 public import CoreLean.LAIII36
 public import CoreLean.LAIII35
 public import CoreLean.LAIII33
@@ -61,7 +62,7 @@ theorem VconsQ_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     ∀ (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
     -- the walk sequence, the families of `prop:parameter-field`, and the background quadruple
     {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -106,13 +107,15 @@ theorem VconsQ_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.P.Good → Q.βd = βh → βh ≤ P₀.βb → Q.βd ≤ Q.P.βb → βp = Q.βd →
     ∀ (OD : RetainedSmallField.OldTermData S n) {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ →
       α₀ ≤ a₆ → α₁ ≤ a₆ → α₀ ≤ a → α₁ ≤ a → α₀ ≤ a₂ → α₁ ≤ a₂ → 0 < E₀ →
-    ∀ (Tt : ∀ j : ℕ, RetainedSmallField.RegularTerms (S := S) Q j α₀ α₁ E₀ κ)
+    ∀ (Tt : ∀ j : ℕ, RetainedSmallField.OldFamily (S := S) Q j α₀ α₁ E₀ κ)
       (E : ℕ → RetainedSmallField.TermFamily (N := N) S), (∀ j, E j = (Tt j).E) → ∀ (βs : ℕ → ℝ)
       (cZ : ∀ (τ : RetainedSmallField.OldTerm S) (hj : τ.scale ≤ S.k),
         RetainedSmallField.ZoneChart S Q (RetainedSmallField.box S n τ) τ.scale hj),
     -- the background and its cubes
-    RegularField S hG U Q.P.aV0 → CriticalField S hG U →
-    ∀ {αb C₁₇ : ℝ}, 0 < αb → 0 ≤ C₁₇ → RegularField S hG U αb →
+    ∀ {W : Set (Site (SequenceAverages.N0 S))}, RetainedSmallField.SupportNear S W →
+    RetainedSmallField.RegularOn S hG W U Q.P.aV0 → CriticalField S hG U →
+    RetainedSmallField.BgArgs OD Tt U →
+    ∀ {αb C₁₇ : ℝ}, 0 < αb → 0 ≤ C₁₇ → RetainedSmallField.RegularOn S hG W U αb →
       (S.L : ℝ) ^ S.mM * (αb + αb) ≤ c₀ → (S.L : ℝ) ^ S.mM * (αb + αb) ≤ c₀₂ →
       16 * (C₁₇ * ((S.L : ℝ) ^ S.mM * (αb + αb))) ≤ 1 →
       20 * (S.L : ℝ) ^ 4 * (S.L : ℝ) ^ S.mM * αb ≤ c₅ →
@@ -158,7 +161,7 @@ theorem VconsQ_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     -- the numbers of the sums
       15 * κ + 1 ≤ κp - 1 → 2 + 2 ^ 8 ≤ κ / 20 → 2 ^ 9 * (6 * Real.log 2 + 1) ≤ κ / 10 →
       5 ^ 4 * (κ + 1 + Real.log 2) ≤ κp - 1 →
-      (S.L : ℝ) ^ 4 * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ≤ 1 / 2 →
+      (S.L : ℝ) ^ 4 * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ≤ 1 / 2 →
     ∀ (Y : Finset (Tor (ellT (TT).L (TT).mT))), Y ⊆ (lat_piSide_finite (S := TT) hmn).toFinset → Y.Nonempty →
       RetainedSmallField.IsLocDomain S n (centreYc S n mw hmw' hC Y) →
       ‖VconsQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g (Quad.move U' v)
@@ -186,7 +189,7 @@ theorem VconsQ_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
         (bgHc Q (Nat.succ_le_of_lt hj) gg U) (bgΘc Q (Nat.succ_le_of_lt hj) gg U) i) ∧
     ∀ σ : Finset (Tor (ellT (TT).L (TT).mT)), σ ⊆ centreSigma0 S n mw hmw' hC hmn (consCc S n mw hmw' hC hmn i) →
     ∀ t : σ → ℂ, (∀ c, ‖t c‖ < Real.exp κ₁) →
-      RetainedSmallField.ParamCont Q α₀ α₁ E₀ κ
+      RetainedSmallField.ParamCont (fun j => (Tt j).dom) E₀ κ
         (fun E' β' => RetainedSmallField.consKf (S := S) hG Q OD E' β' cZ U
           (bgHc Q (Nat.succ_le_of_lt hj) gg U) (bgΘc Q (Nat.succ_le_of_lt hj) gg U) i)
         ((paramField hG S.mM n (centreYc S n mw hmw' hC (consCc S n mw hmw' hC hmn i)) σ ωH KH ω0 K0 ωT KT a₃ a₅
@@ -204,10 +207,10 @@ theorem VconsQ_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
   obtain ⟨c₀₂, a₂, Cct, hc₀₂, ha₂, hCct, hKA⟩ := RetainedSmallField.KCube_analytic_bg G hG hGc hconn hN R₀ hL11 P₀ hP₀
   refine ⟨c₅, B₂, cbt, a₆, c₁₅, cζ, cζ', c₀, a, C, C₂₀, c₁₅', CM, pns, c₀₂, a₂, Cct, hc₅, hB₂, hcbt, ha₆, hc₁₅, hcζ,
     hcζ', hc₀, ha, hC0, hC₂₀, hc₁₅', hCM, hc₀₂, ha₂, hCct, ?_⟩
-  intro S n mw hmw' hC hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset rM g U' v A κ₁ βp B δ θ ccube cE γ RX
+  intro S n mw hmw' hC hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset rM g U' v A κ₁ βp B δ θ ccube cE γ RX
     c₁₂ C₁₉ hPF hLoc hMono hc₁₂ κp hκ1 hκ₁ hv hskew hadm h𝔟 h𝔟s U hUe hC₁₉ hL2T h27T hθ hr1 hlayer Bb hBb0 hBb hc1
     hL9T hN4 hj hRS hΩ hLS hML hML3 hRMS h10 hM6 hm₁ hRM₁ Q hSL hSame hϱ hMQ hPg hββ hβb hβd hβp OD α₀ α₁ E₀ κ hα₀ hα₁
-    hα₀₆ hα₁₆ hα₀a hα₁a hα₀₂ hα₁₂ hE₀ Tt E hET βs cZ hreg₀ hcrit₀ αb C₁₇ hαb hC₁₇ hregα hsm hsm₂ h16 h20 hαc hαLc hαBc
+    hα₀₆ hα₁₆ hα₀a hα₁a hα₀₂ hα₁₂ hE₀ Tt E hET βs cZ W hWn hreg₀ hcrit₀ hargs αb C₁₇ hαb hC₁₇ hregα hsm hsm₂ h16 h20 hαc hαLc hαBc
     hadmB haV1 hαbα hsα cc gg hBg c₀' c_u hCL hδ h32 h3 hκ9 hCMe βj ℓr hRef hℓr hβw Bβ hBβ0 hBβ η₁ hη₁ hη₁0 hη₁c
     hCct1 hCct2 hCη hCη' hLNt hsh hκp hκ20 hκd hκκ hLω Y hYL hYne hYd
   subst hβp
@@ -221,25 +224,25 @@ theorem VconsQ_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     have h1 : S.L ^ i ≤ S.L ^ n := Nat.pow_le_pow_right hLpos hi
     omega
   -- the numbers `ω^p`
-  set ω := Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) with hωd
+  set ω := Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) with hωd
   have hω0 : 0 < ω := Real.exp_pos _
   have hω1 : ω ≤ 1 := by
     refine Real.exp_le_one_iff.2 ?_
-    have : 0 ≤ 27 / 2 * (θ / 2) * (((TT).L ^ (TT).mM : ℕ) : ℝ) := by positivity
+    have : 0 ≤ 1 / 2 * (θ / 2) * (((TT).R * (TT).L ^ (TT).mM : ℕ) : ℝ) := by positivity
     linarith only [this]
   have hωp : ∀ p : ℕ, 0 < ω ^ p ∧ ω ^ p ≤ 1 := fun p => ⟨pow_pos hω0 p, pow_le_one₀ hω0.le hω1⟩
   -- the constituent functions
   set Kf := RetainedSmallField.consKf (S := S) hG Q OD E βs cZ U (bgHc Q hn gg U) (bgΘc Q hn gg U) with hKfd
   have hTBi := fun j X z (hτ : (RetainedSmallField.OldTerm.triple j X z).Mem OD) =>
-    hTB S Q hSL hSame hϱ hMQ hPg hRMS hβd0 hm₁ hRM₁ hRS hML hn hΩ hN4 OD U hreg₀ hcrit₀ αb hαb hregα h20 hαc hαLc
-      hαBc hadmB haV1 hα₀ hα₁ hα₀₆ hα₁₆ hE₀.le hαbα Tt E hET βs cZ (bgHc Q hn gg U) (bgΘc Q hn gg U) j X z hτ
+    hTB S Q hSL hSame hϱ hMQ hPg hRMS hβd0 hm₁ hRM₁ hRS hML hn hΩ hN4 hWn OD U hreg₀ hcrit₀ αb hαb hregα h20 hαc hαLc
+      hαBc hadmB haV1 hα₀ hα₁ hα₀₆ hα₁₆ hE₀.le hαbα Tt E hET βs cZ (bgHc Q hn gg U) (bgΘc Q hn gg U) j X z hτ (hargs j X z hτ)
   have hgood := consGood_bg S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g U' v A hPF hc₁₂ hκ1 hκ₁
     hv hskew hadm h𝔟 h𝔟s hUe hUG hC₁₉ hL2T h27T hθ hr1 hlayer hBb0 hBb hc1 hL9T hβd0 hN4 Q OD E βs cZ
     (bgHc Q hn gg U) (bgΘc Q hn gg U) hn hRS hΩ hLS _ hT hη₁ hη₁
     (fun j X z hτ _ i H₀ hH₀ hF => (hTBi j X z hτ).1 i H₀ η₁ hη₁0.le hη₁c hH₀ hF)
-    (fun x hm1 _ H₀ hH₀ hF => hKA S Q hSL hSame hϱ hMQ h10 hβd hβd0 hM6 U hUG αb C₁₇ hαb hC₁₇ hsm₂ h16 x.1
+    (fun x hm1 _ H₀ hH₀ hF => (hKA S Q hSL hSame hϱ hMQ h10 hβd hβd0 hM6 U hUG αb C₁₇ hαb hC₁₇ hsm₂ h16 x.1
       (Nat.lt_of_lt_of_le x.1.2 hn) hm1 x.2.1 x.2.2 (cc x.1 x.2) (gg x.1 x.2) (hBg x.1 x.2 hm1) H₀ η₁ η₁ hη₁0 hη₁0
-      hH₀ (hNle x.1 (Nat.lt_succ_iff.1 x.1.2)) hF hn hRS hΩ hLS OD x.1.2 E βs cZ hα₀ hα₁ hα₀₂ hα₁₂ Tt hET hCct1 hCct2)
+      hH₀ (hNle x.1 (Nat.lt_succ_iff.1 x.1.2)) hF hn hRS hΩ hLS OD x.1.2 E βs cZ hα₀ hα₁ hα₀₂ hα₁₂ Tt hET hCct1 hCct2).imp_right fun h => ⟨fun {_} _ Ef βf Tf hE _ => h.1 Ef βf Tf hE, h.2 _⟩)
   -- the functions of the pairs which are not constituents vanish
   have hK0d : ∀ j X z (i : RetainedSmallField.GIdx S n),
       (∀ x : Site (SequenceAverages.N0 S), S.ef x ∈ X → RetainedSmallField.zetaSite i x = 0) →
@@ -281,7 +284,7 @@ theorem VconsQ_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     have hτ := hT _ hτT
     have hp := hωp (n - j - (OD.Nt + 3))
     exact hPB S n hn hRS hΩ hML3 Q OD E βs cZ U (bgHc Q hn gg U) (bgΘc Q hn gg U) j z hτ Bβ (hBβ j hτ.1 hτ.2.1) αb
-      hregα hαb.le hsα η₁ _ hη₁0.le hp.1.le hp.2 hsh i H₀ hH₀
+      hWn hregα hαb.le hsα η₁ _ hη₁0.le hp.1.le hp.2 hsh i H₀ hH₀
   -- `eq:constituent-cube`
   have hKBc : ∀ (m : Fin (n + 1))
       (k : {k : Fin 4 → Fin (StepCubes.stepQ S m) // RetainedSmallField.IsGood S m k}),

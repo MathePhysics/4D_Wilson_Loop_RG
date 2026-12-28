@@ -1,8 +1,6 @@
 module
 
 public import CoreLean.RemBprimeLocal
-public import CoreLean.UnitFormLocal
-public import CoreLean.US8e
 
 @[expose] public section
 

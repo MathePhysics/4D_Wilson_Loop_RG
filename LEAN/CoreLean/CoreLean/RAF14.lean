@@ -27,7 +27,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Torus" => Tor (ellT S.L S.mT)
-local notation "Ω" => (Set.univ : Set Torus)
+variable {Ω : Set (Tor (ellT S.L S.mT))}
 local notation "Rows" => (retainedLayerBonds S Ω → Mat)
 
 omit [NeZero N] in
@@ -37,7 +37,7 @@ theorem expMul_eq_moveC (U : Cfg) (A : Forms) : expMul (aC S) A U = AverageHolo.
 
 /-- **`A(e^{ia₀𝓗₁(𝔟)}U) = A(U) + ⟨B_*, J⟩ + ½⟨B_*, ΓB_*⟩ + 𝖵_π(B_*)`.** -/
 theorem action_expansion_chart (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ r : ℝ}
-    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆ Ω)
     (hFunc : RetainedFunctionalAtBackground hG Ω U (current (aC S) hG U) r d.D)
     (hCurrent : RetainedLandauCurrentClauses hG Ω U (current (aC S) hG U)) (b : Rows)
     (hK : retainedFunctionalGauge hG Ω U (retainedCriticalSolutionOne d b) = 0)

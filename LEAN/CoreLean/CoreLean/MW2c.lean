@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.LW3
+public import CoreLean.DW2a
+public import CoreLean.VW3c5
+public import CoreLean.VW3e1
 
 @[expose] public section
 

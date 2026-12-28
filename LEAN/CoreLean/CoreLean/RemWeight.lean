@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.ReblockOps
+public import CoreLean.RemP
 public import CoreLean.RemGammaSymm
 
 @[expose] public section
@@ -33,55 +35,63 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 /-- `⟨H₁b, 𝐉⟩` of the old sequence with the block size `M₁` is that of the old sequence. -/
-theorem linPart_reblock (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) (U : Config N (SequenceAverages.N0 (oldSeq S n)))
-    (b : BlockFormDirichlet.retainedLayerBonds (oldSeq S n) Set.univ → Mat) :
-    linPart (S := oldSeq (reblockOf S m₁ hm) n) hG U b =
-      pairForm1 (aC (oldSeq S n)) (retainedCriticalLiftOne (S := oldSeq S n) hG U b) (current (aC (oldSeq S n)) hG U) :=
-  congrArg (fun H : (BlockFormDirichlet.retainedLayerBonds (oldSeq S n) Set.univ → Mat) →ₗ[ℂ]
+theorem linPart_reblock (S : SeqDom) {Ω : Set (Tor (ellT S.L S.mT))} (n m₁ : ℕ) (hm : m₁ ≤ S.mM) (U : Config N (SequenceAverages.N0 (oldSeq S n)))
+    (b : BlockFormDirichlet.retainedLayerBonds (oldSeq S n) Ω → Mat) :
+    linPart (S := oldSeq (reblockOf S m₁ hm) n) (Ω := Ω) hG U b =
+      pairForm1 (aC (oldSeq S n)) (retainedCriticalLiftOne (S := oldSeq S n) (ΩD := Ω) hG U b) (current (aC (oldSeq S n)) hG U) :=
+  congrArg (fun H : (BlockFormDirichlet.retainedLayerBonds (oldSeq S n) Ω → Mat) →ₗ[ℂ]
       Form1 N (SequenceAverages.N0 (oldSeq S n)) =>
-    pairForm1 (aC (oldSeq S n)) (H b) (current (aC (oldSeq S n)) hG U)) (liftOne_reblock hG S n m₁ hm U)
+    pairForm1 (aC (oldSeq S n)) (H b) (current (aC (oldSeq S n)) hG U)) (liftOne_reblock (Ω := Ω) hG S n m₁ hm U)
 
 /-- `½⟨H₁b, Δ₁H₁b⟩` of the old sequence with the block size `M₁` is that of the old sequence. -/
-theorem quadPart_reblock (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) (U : Config N (SequenceAverages.N0 (oldSeq S n)))
-    (b : BlockFormDirichlet.retainedLayerBonds (oldSeq S n) Set.univ → Mat) :
-    quadPart (S := oldSeq (reblockOf S m₁ hm) n) hG U b =
-      1 / 2 * pairForm1 (aC (oldSeq S n)) (retainedCriticalLiftOne (S := oldSeq S n) hG U b)
-        (GammaOp hG U (retainedCriticalLiftOne (S := oldSeq S n) hG U b)) :=
-  congrArg₂ (fun (H : (BlockFormDirichlet.retainedLayerBonds (oldSeq S n) Set.univ → Mat) →ₗ[ℂ]
-      Form1 N (SequenceAverages.N0 (oldSeq S n))) (Γ : Module.End ℂ (Form1 N (SequenceAverages.N0 (oldSeq S n)))) =>
-    1 / 2 * pairForm1 (aC (oldSeq S n)) (H b) (Γ (H b))) (liftOne_reblock hG S n m₁ hm U) (gammaOp_reblock hG S n m₁ hm U)
+theorem quadPart_reblock (S : SeqDom) {Ω : Set (Tor (ellT S.L S.mT))} (n m₁ : ℕ) (hm : m₁ ≤ S.mM) (U : Config N (SequenceAverages.N0 (oldSeq S n)))
+    (b : BlockFormDirichlet.retainedLayerBonds (oldSeq S n) Ω → Mat) :
+    quadPart (S := oldSeq (reblockOf S m₁ hm) n) (Ω := Ω) hG U b =
+      1 / 2 * pairForm1 (aC (oldSeq S n)) (retainedCriticalLiftOne (S := oldSeq S n) (ΩD := Ω) hG U b)
+        (GammaOp (S := oldSeq S n) hG Ω U (retainedCriticalLiftOne (S := oldSeq S n) (ΩD := Ω) hG U b)) := by
+  have h1 : retainedCriticalLiftOne (S := oldSeq (reblockOf S m₁ hm) n) (ΩD := Ω) hG U b =
+      retainedCriticalLiftOne (S := oldSeq S n) (ΩD := Ω) hG U b :=
+    congrArg (fun H : (BlockFormDirichlet.retainedLayerBonds (oldSeq S n) Ω → Mat) →ₗ[ℂ]
+      Form1 N (SequenceAverages.N0 (oldSeq S n)) => H b) (liftOne_reblock (Ω := Ω) hG S n m₁ hm U)
+  have h2 := LinearMap.congr_fun (gammaOp_reblock (Ω := Ω) hG S n m₁ hm U)
+  change 1 / 2 * pairForm1 (aC (oldSeq S n)) (retainedCriticalLiftOne (S := oldSeq (reblockOf S m₁ hm) n) (ΩD := Ω) hG U b)
+    (GammaOp (S := oldSeq (reblockOf S m₁ hm) n) hG Ω U
+      (retainedCriticalLiftOne (S := oldSeq (reblockOf S m₁ hm) n) (ΩD := Ω) hG U b)) = _
+  rw [h1]
+  exact congrArg (fun X : Form1 N (SequenceAverages.N0 (oldSeq S n)) => 1 / 2 * pairForm1 (aC (oldSeq S n))
+    (retainedCriticalLiftOne (S := oldSeq S n) (ΩD := Ω) hG U b) X) (h2 _)
 
-/-- **`eq:fluctuation-weight` without the Jacobian**: in the setting of `fluctRemainder`, for a configuration `Un`
-whose action is that of `prop:action-fluctuation` at `𝔟 = ΛB'`, with the unit form at the background as in
+/-- **`eq:fluctuation-weight` without the Jacobian**: in the setting of `fluctRemainder`, for the values
+`aₙ`, `a₀` of an action with the expansion of `prop:action-fluctuation` at `𝔟 = ΛB'`, with the unit form at the background as in
 `unitForm_eq_gamma`, `⟨H₁ΛB, 𝐉⟩ = 0`, and `Δ₁` symmetric on the lifts,
-`−g⁻²(A(Un) − A(U) + 𝐆(e^{iB'}V)) + 𝒥 = −½g⁻²⟨B, Δ^{(n)}B⟩ + 𝐏^{(n)}(g; A)`, `𝒥 = Σ_cJ_c + Σ_b log detC(B'(b))`. -/
-theorem fluctuation_weight_core (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) {rM : ℝ}
+`−g⁻²(aₙ − a₀ + 𝐆(e^{iB'}V)) + 𝒥 = −½g⁻²⟨B, Δ^{(n)}B⟩ + 𝐏^{(n)}(g; A)`, `𝒥 = Σ_cJ_c + Σ_b log detC(B'(b))`. -/
+theorem fluctuation_weight_core (S : SeqDom) {Ω : Set (Tor (ellT S.L S.mT))} (n m₁ : ℕ) (hm : m₁ ≤ S.mM) {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆)
-    (g : ℝ) (A : Form1 N (nn (hS S) S.mT S.k n)) (Un : Config N (SequenceAverages.N0 (oldSeq S n))) :
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆ Ω)
+    (g : ℝ) (A : Form1 N (nn (hS S) S.mT S.k n)) (aₙ a₀ : ℂ) :
     let B := σ.Cmap ((g : ℂ) • A)
     let hD := σ.hmap (Dset σ (a7 (hS S) rM) B)
     let B' := B - hD
-    let Λ := constraintRowL S n
+    let Λ := constraintRowL S n (ΩD := Ω)
     let J := current (aC (oldSeq S n)) hG U
-    let L1 := retainedCriticalLiftOne (S := oldSeq S n) hG U
+    let L1 := retainedCriticalLiftOne (S := oldSeq S n) (ΩD := Ω) hG U
     let pr := pairForm1 (aC (oldSeq S n))
-    action Un = action U + (linPart (S := oldSeq (reblockOf S m₁ hm) n) hG U (Λ B') +
-        quadPart (S := oldSeq (reblockOf S m₁ hm) n) hG U (Λ B') + Wfun hG d (Λ B')) →
-    unitForm hG S n Set.univ U J σ B = pr (L1 (Λ B)) (GammaOp (S := oldSeq S n) hG U (L1 (Λ B))) -
+    aₙ = a₀ + (linPart (S := oldSeq (reblockOf S m₁ hm) n) (Ω := Ω) hG U (Λ B') +
+        quadPart (S := oldSeq (reblockOf S m₁ hm) n) (Ω := Ω) hG U (Λ B') + Wfun hG d (Λ B')) →
+    unitForm hG S n Ω U J σ B = pr (L1 (Λ B)) (GammaOp (S := oldSeq S n) hG Ω U (L1 (Λ B))) -
         2 * pr (L1 (Λ (σ.hmap fun c => σ.Ct2 B c))) J + G2 S n σ.Vref B →
     pr (L1 (Λ B)) J = 0 →
-    (∀ x y, pr (L1 x) (GammaOp (S := oldSeq S n) hG U (L1 y)) = pr (L1 y) (GammaOp (S := oldSeq S n) hG U (L1 x))) →
-    -((g : ℂ) ^ 2)⁻¹ * (action Un - action U + gaugeFix S n σ.Vref B') +
+    (∀ x y, pr (L1 x) (GammaOp (S := oldSeq S n) hG Ω U (L1 y)) = pr (L1 y) (GammaOp (S := oldSeq S n) hG Ω U (L1 x))) →
+    -((g : ℂ) ^ 2)⁻¹ * (aₙ - a₀ + gaugeFix S n σ.Vref B') +
         ((∑ c ∈ σ.cset, Jc σ hG B c) + ∑ b ∈ σ.bset, Complex.log (detC hG (B' b.1 b.2))) =
-      -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * unitForm hG S n Set.univ U J σ B + fluctRemainder hG S n m₁ hm σ U d g A := by
+      -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * unitForm hG S n Ω U J σ B + fluctRemainder hG S n m₁ hm σ U d g A := by
   intro B hD B' Λ J L1 pr hact hunit hzero hsym
   have hP : fluctRemainder hG S n m₁ hm σ U d g A =
       (∑ c ∈ σ.cset, Jc σ hG B c) + (∑ b ∈ σ.bset, Complex.log (detC hG (B' b.1 b.2))) +
       ((g : ℂ) ^ 2)⁻¹ * (pr (L1 (Λ (σ.hmap fun c => Dset σ (a7 (hS S) rM) B c - σ.Ct2 B c))) J +
-        pr (L1 (Λ B)) (GammaOp (S := oldSeq S n) hG U (L1 (Λ hD))) -
-        1 / 2 * pr (L1 (Λ hD)) (GammaOp (S := oldSeq S n) hG U (L1 (Λ hD)))) -
+        pr (L1 (Λ B)) (GammaOp (S := oldSeq S n) hG Ω U (L1 (Λ hD))) -
+        1 / 2 * pr (L1 (Λ hD)) (GammaOp (S := oldSeq S n) hG Ω U (L1 (Λ hD)))) -
       ((g : ℂ) ^ 2)⁻¹ * (Wfun hG d (Λ B') + (gaugeFix S n σ.Vref B' - 1 / 2 * G2 S n σ.Vref B)) := by
     unfold fluctRemainder
     dsimp only
@@ -98,11 +108,12 @@ theorem fluctuation_weight_core (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM)
     rw [hsplit, map_sub, map_add]
   have hΛD : Λ hD = Λ hC2 + Λ hD3 := by rw [hsplit, map_add]
   -- the action in the terms of the lift on the old sequence
-  have hact' : action Un - action U = pr (L1 (Λ B')) J + 1 / 2 * pr (L1 (Λ B')) (GammaOp (S := oldSeq S n) hG U (L1 (Λ B'))) +
+  have hact' : aₙ - a₀ = pr (L1 (Λ B')) J + 1 / 2 * pr (L1 (Λ B')) (GammaOp (S := oldSeq S n) hG Ω U (L1 (Λ B'))) +
       Wfun hG d (Λ B') := by
     rw [hact, linPart_reblock hG S n m₁ hm U (Λ B'), quadPart_reblock hG S n m₁ hm U (Λ B')]
+    simp only [L1, pr, J]
     ring
-  set W := Wfun hG d (Λ B') with hW
+  set wW := Wfun hG d (Λ B') with hwW
   set 𝒢 := gaugeFix S n σ.Vref B' with h𝒢
   set G₂ := G2 S n σ.Vref B with hG₂
   have hs1 := hsym (Λ hC2) (Λ B)

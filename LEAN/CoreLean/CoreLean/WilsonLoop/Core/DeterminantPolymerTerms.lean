@@ -1,8 +1,9 @@
 module
 
+public import CoreLean.WilsonLoop.Core.SupportBridge
 public import CoreLean.WilsonLoop.Core.CubeParameters
 public import CoreLean.WilsonLoop.Core.DeterminantPolymers
-public import CoreLean.WilsonLoop.Core.StepWalks
+public import CoreLean.WilsonLoop.Core.StepWalksParam
 public import CoreLean.WilsonLoop.Core.WalkParametersHolomorphy
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceCompression
 
@@ -618,15 +619,15 @@ end LogTrace
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} {n mw : ℕ}
   {hmw : mw ≤ S.mM} {hC : RetainedBaseCells (oldSeq S n) mw}
-  {hM : 12 ≤ (retainedBaseReblock (oldSeq S n) mw hmw hC).L ^
-    (retainedBaseReblock (oldSeq S n) mw hmw hC).mM}
-  {hR : 12 * (retainedBaseReblock (oldSeq S n) mw hmw hC).L ≤
-    (retainedBaseReblock (oldSeq S n) mw hmw hC).R}
-  {hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR Set.univ} {RW : ℕ}
+  {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^
+    (walkSeq S n mw hmw hC).mM}
+  {hR : 12 * (walkSeq S n mw hmw hC).L ≤
+    (walkSeq S n mw hmw hC).R}
+  {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD} {RW : ℕ}
   {Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))}
-  {𝔔 : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw hC) (hM := hM) (hR := hR) (N := N)}
+  {𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) (N := N)}
   {aw rM γr B δ : ℝ} {F : DataFamily hD RW N} {m : ℕ}
-  {g : CubeGrid (SequenceAverages.N0 (retainedBaseReblock (oldSeq S n) mw hmw hC))} {ρ : ℕ}
+  {g : CubeGrid (SequenceAverages.N0 (walkSeq S n mw hmw hC))} {ρ : ℕ}
   {κ₁ : ℝ}
 
 /-- **The functions `𝗅_c` of the family of the logarithm** (Core, the proof of
@@ -646,7 +647,7 @@ defined on the torus in (a) and on `X⁻` in (b): a walk with a nonvanishing par
 `X⁺(ω)` in `X`, hence `X(ω) ⊆ X⁻` (`WalkFamilies.RWalk.X_subset_innerSites_of_cubeParam_ne_zero`).
 The weight bound is `eq:parameter-walks` for these parameters (`norm_cubeParam_le`). -/
 theorem IsLogWalks.logTrace_analytic_bound (hF : IsLogWalks hG Sb 𝔔 aw rM γr B δ F)
-    (hset : DeterminantSetting (retainedBaseReblock (oldSeq S n) mw hmw hC) RW m n g ρ κ₁ δ)
+    (hset : DeterminantSetting (walkSeq S n mw hmw hC) RW m n g ρ κ₁ δ)
     (c : LBond (oldSeq S n)) :
     (∀ Φ, WalkFamilies.Admissible hD RW 𝔔 Set.univ Φ →
       AnalyticOnNhd ℂ (F.logTrace hG Φ g ρ c) (ball 0 (Real.exp (κ₁ + 1)))) ∧
@@ -677,8 +678,7 @@ walk ((W1)), and the cubes of `π_{n+1}` which meet its set `X⁺(ω)` form a co
 contains `𝗄_c` and lies in `𝗄_c ∪ ⋃σ`; so `𝗅_c(s)` depends on `s(Δ)` only for the cubes `Δ` of the
 component of `𝗄_c` in `𝗄_c ∪ ⋃σ` (`IsBondComponentLocal`). -/
 theorem IsLogWalks.isBondComponentLocal_logTrace (hF : IsLogWalks hG Sb 𝔔 aw rM γr B δ F)
-    {Φ : Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N}
-    (hΦ : WalkFamilies.Admissible hD RW 𝔔 Set.univ Φ) :
+    {Φ : Quad (walkSeq S n mw hmw hC) N} (hΦ : WalkFamilies.Admissible hD RW 𝔔 Set.univ Φ) :
     IsBondComponentLocal (layerBondsOf S n Sb) (fun c ↦ g.cubeOf (cm c))
       (F.logTrace hG Φ g ρ) :=
   hF.isFamily.isBondComponentLocal_logTrace hG hΦ _
@@ -694,15 +694,15 @@ on `S` do not depend on the logarithm (`entryTrace_eq_of_isLogOn`).  That `Σ_c 
 trace of `X` on the real space of the data on `S` with values in `𝔤`, and the Gaussian integral of
 `eq:determinant-polymers`, are the next step. -/
 theorem IsLogWalks.sum_determinantPolymerTerm_of_isLogOn (hF : IsLogWalks hG Sb 𝔔 aw rM γr B δ F)
-    (hset : DeterminantSetting (retainedBaseReblock (oldSeq S n) mw hmw hC) RW m n g ρ κ₁ δ)
-    {Φ : Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N} (hΦ : IsWalkQuad G hD RW 𝔔 aw Φ)
+    (hset : DeterminantSetting (walkSeq S n mw hmw hC) RW m n g ρ κ₁ δ)
+    {Φ : Quad (walkSeq S n mw hmw hC) N} (hΦ : IsWalkQuad G hD RW 𝔔 aw Φ)
     {σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n} (hσ : IsStepCoord S n rM Φ.U σ)
     (hpos : IsSymmPosDefOn (restrS S n Sb) (lieData G (oldSeq S n)) (ConcretePairing.wpair 1)
-      (GammaS hG S n Set.univ Φ.U Φ.J σ Sb))
+      (GammaS hG S n ΩD Φ.U Φ.J σ Sb))
     {X : (LBond (oldSeq S n) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
       (LBond (oldSeq S n) → Matrix (Fin N) (Fin N) ℂ)}
     (hX : IsLogOn (restrS S n Sb) (lieData G (oldSeq S n)) (ConcretePairing.wpair 1)
-      ((γr⁻¹ : ℂ) • GammaS hG S n Set.univ Φ.U Φ.J σ Sb) X) :
+      ((γr⁻¹ : ℂ) • GammaS hG S n ΩD Φ.U Φ.J σ Sb) X) :
     ∑ Y, F.determinantPolymerTerm hG Φ g ρ (layerBondsOf S n Sb) Y =
       -(1 / 2 : ℂ) * ∑ c ∈ layerBondsOf S n Sb, entryTrace hG X c := by
   obtain ⟨X₀, hX₀, hexp⟩ := hF.isExpansion Φ hΦ σ hσ hpos
@@ -717,15 +717,15 @@ sum over the polymers `Y` of `π_{n+1}` (`Cubes.domains`), the other unions cont
 (`lem:determinant-polymers`(i), `IsLogWalks.isBondComponentLocal_logTrace`). -/
 theorem IsLogWalks.sum_domains_determinantPolymerTerm_of_isLogOn
     (hF : IsLogWalks hG Sb 𝔔 aw rM γr B δ F)
-    (hset : DeterminantSetting (retainedBaseReblock (oldSeq S n) mw hmw hC) RW m n g ρ κ₁ δ)
-    {Φ : Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N} (hΦ : IsWalkQuad G hD RW 𝔔 aw Φ)
+    (hset : DeterminantSetting (walkSeq S n mw hmw hC) RW m n g ρ κ₁ δ)
+    {Φ : Quad (walkSeq S n mw hmw hC) N} (hΦ : IsWalkQuad G hD RW 𝔔 aw Φ)
     {σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n} (hσ : IsStepCoord S n rM Φ.U σ)
     (hpos : IsSymmPosDefOn (restrS S n Sb) (lieData G (oldSeq S n)) (ConcretePairing.wpair 1)
-      (GammaS hG S n Set.univ Φ.U Φ.J σ Sb))
+      (GammaS hG S n ΩD Φ.U Φ.J σ Sb))
     {X : (LBond (oldSeq S n) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
       (LBond (oldSeq S n) → Matrix (Fin N) (Fin N) ℂ)}
     (hX : IsLogOn (restrS S n Sb) (lieData G (oldSeq S n)) (ConcretePairing.wpair 1)
-      ((γr⁻¹ : ℂ) • GammaS hG S n Set.univ Φ.U Φ.J σ Sb) X) :
+      ((γr⁻¹ : ℂ) • GammaS hG S n ΩD Φ.U Φ.J σ Sb) X) :
     ∑ Y ∈ Cubes.domains g.num, F.determinantPolymerTerm hG Φ g ρ (layerBondsOf S n Sb) Y =
       -(1 / 2 : ℂ) * ∑ c ∈ layerBondsOf S n Sb, entryTrace hG X c := by
   rw [← hF.sum_determinantPolymerTerm_of_isLogOn hset hΦ hσ hpos hX]
@@ -739,9 +739,9 @@ most `m'` bonds of `S` (the Core's `4(LM + 1)⁴`), then at every quadruple admi
 `|𝖤^d(X)| ≤ ½ m' F e^{κ₁ - 1} #X e^{-(κ₁ - 1)#X}`, `F = dim 𝔤 e^{16(κ₁ + 1)} N_𝒟 C_log`; the
 Core's `C_det = 2(LM + 1)⁴ dim 𝔤 e^{17(κ₁ + 1)} N_𝒟 C_log` bounds `½ m' F e^{κ₁ - 1}`. -/
 theorem IsLogWalks.norm_determinantPolymerTerm_le (hF : IsLogWalks hG Sb 𝔔 aw rM γr B δ F)
-    (hset : DeterminantSetting (retainedBaseReblock (oldSeq S n) mw hmw hC) RW m n g ρ κ₁ δ)
+    (hset : DeterminantSetting (walkSeq S n mw hmw hC) RW m n g ρ κ₁ δ)
     {m' : ℕ} (hm' : ∀ Δ, #{c ∈ layerBondsOf S n Sb | g.cubeOf (cm c) = Δ} ≤ m')
-    {X : Finset g.Idx} {Φ : Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N}
+    {X : Finset g.Idx} {Φ : Quad (walkSeq S n mw hmw hC) N}
     (hΦ : WalkFamilies.Admissible hD RW 𝔔 (g.innerSites X) Φ) :
     ‖F.determinantPolymerTerm hG Φ g ρ (layerBondsOf S n Sb) X‖ ≤
       1 / 2 * m' * (Module.finrank ℂ (GaugeGroup.lieCSubmodule hG) * Real.exp (16 * (κ₁ + 1)) *

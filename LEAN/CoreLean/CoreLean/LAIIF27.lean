@@ -1,30 +1,10 @@
 module
 
-public import CoreLean.LACubeTerms
-public import CoreLean.BGC1
-public import CoreLean.HoloOsgood5
-public import CoreLean.LAA2Holo
-public import CoreLean.LACentres
-public import CoreLean.LAConsTermLocal
-public import CoreLean.LACubeChartConfig
-public import CoreLean.LACubeScaleSites
-public import CoreLean.LACubeTQTransport
-public import CoreLean.LAFieldNear
-public import CoreLean.LAIVReal
-public import CoreLean.LAKActionSum
-public import CoreLean.LAKDirectFull
-public import CoreLean.LAScaleSmall
-public import CoreLean.LASmallFamily
-public import CoreLean.LAStepTerms
-public import CoreLean.LAVpairSplit
-public import CoreLean.ParameterContinuity
 public import CoreLean.LACritDefs
-public import CoreLean.LASrcTransport
-public import CoreLean.LACubeB
-public import CoreLean.LAPairPush
+public import CoreLean.LAPotTransport
 public import CoreLean.LALevelTransport
-public import CoreLean.LADivMap
 public import CoreLean.LALocalPreds
+public import Mathlib.Topology.UniformSpace.Ascoli
 
 @[expose] public section
 

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.NearDataFT
 public import CoreLean.NearDataG
 
 @[expose] public section

@@ -56,7 +56,7 @@ theorem continuous_conv {G : GaugeGroup N} (S : SeqDom) (n : ℕ) : Continuous (
 def StepData.ofReblock {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) (S : SeqDom) (m : ℕ) (hm : m ≤ S.mM)
     {aV0 aV1 B₃ εBF : ℝ} (D : StepData hG (retainedBaseReblock S m hm (retained_base_cells hm)) aV0 aV1 B₃ εBF) :
     StepData hG S aV0 aV1 B₃ εBF :=
-  ⟨D.V, D.ε₁, D.ε₁_nonneg, D.ε₁_BF, D.ε₁_small, D.V_G, D.regular, D.U, D.U_regular, D.minimal, D.critical, D.axial⟩
+  .ofTorus D.V D.ε₁ D.ε₁_nonneg D.ε₁_BF D.ε₁_small D.V_G D.regular D.U D.U_regular D.minimal D.critical D.axial
 
 /-- Continuity within a set through an injective continuous change of variables. -/
 theorem continuousWithinAt_of_comp_injective {X Z Y : Type*} [TopologicalSpace X] [TopologicalSpace Z]

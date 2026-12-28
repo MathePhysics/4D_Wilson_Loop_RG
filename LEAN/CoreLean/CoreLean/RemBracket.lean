@@ -1,8 +1,9 @@
 module
 
 public import CoreLean.RemDMap
+public import CoreLean.RemP
 public import CoreLean.RemGaugeCubic
-public import CoreLean.RemWeight
+public import CoreLean.RemWeightAlg
 
 @[expose] public section
 
@@ -174,27 +175,29 @@ theorem cubic_gauge_hD (S : SeqDom) (n : ℕ) {rM : ℝ} (σ : CoordSetting G (r
 
 /-- **The bracket of `g⁻²` in `𝐏^{(n)}`** as a function of `B`: `⟨H₁ΛhD̃₃(B), 𝐉⟩ + ⟨H₁ΛB, Δ₁H₁ΛhD̃(B)⟩
 − ½⟨H₁ΛhD̃(B), Δ₁H₁ΛhD̃(B)⟩ − 𝖶(ΛB') − (𝐆(B') − ½𝐆^{(2)}(B))`, `B' = B − hD̃(B)`. -/
-def gBracket (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) {rM : ℝ}
+def gBracket (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM)
+    {Ω : Set (Tor (ellT (oldSeq (reblockOf S m₁ hm) n).L (oldSeq (reblockOf S m₁ hm) n).mT))} {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆ Ω)
     (B : Form1 N (nn (hS S) S.mT S.k n)) : ℂ :=
   let hD := σ.hmap (Dset σ (a7 (hS S) rM) B)
   let hD3 := σ.hmap (fun c => Dset σ (a7 (hS S) rM) B c - σ.Ct2 B c)
   let B' := B - hD
   let Λ := constraintRowL S n
-  let H₁ := retainedCriticalLiftOne (S := oldSeq S n) hG U
+  let H₁ := retainedCriticalLiftOne (S := oldSeq S n) (ΩD := Ω) hG U
   let J := current (aC (oldSeq S n)) hG U
   let pr := ConcretePairing.pairForm1 (aC (oldSeq S n))
-  let Γ := GammaOp (S := oldSeq S n) hG U
+  let Γ := GammaOp (S := oldSeq S n) hG Ω U
   (pr (H₁ (Λ hD3)) J + pr (H₁ (Λ B)) (Γ (H₁ (Λ hD))) - 1 / 2 * pr (H₁ (Λ hD)) (Γ (H₁ (Λ hD)))) -
     (Wfun hG d (constraintRowL S n B') + (gaugeFix S n σ.Vref B' - 1 / 2 * G2 S n σ.Vref B))
 
 /-- `𝐏^{(n)}(g; A) = 𝒥(B) + g⁻²·gBracket(B)` at `B = gCA`, `𝒥` the terms of the Jacobian. -/
-theorem fluctRemainder_eq_bracket (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) {rM : ℝ}
+theorem fluctRemainder_eq_bracket (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM)
+    {Ω : Set (Tor (ellT (oldSeq (reblockOf S m₁ hm) n).L (oldSeq (reblockOf S m₁ hm) n).mT))} {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆ Ω)
     (g : ℝ) (A : Form1 N (nn (hS S) S.mT S.k n)) :
     fluctRemainder hG S n m₁ hm σ U d g A =
       (∑ c ∈ σ.cset, Jc σ hG (σ.Cmap ((g : ℂ) • A)) c) +
@@ -208,20 +211,21 @@ theorem fluctRemainder_eq_bracket (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) 
 /-- **The bracket of `g⁻²` vanishes to the third order in `B`** (`lem:remainder-local`(i), proof), where `𝖶` is
 holomorphic at `0` and vanishes to the third order there (`prop:action-fluctuation`(c)) and the transports of `V^{ref}`
 from the blocks of `Γ_{n+1}` are good. -/
-theorem gBracket_cubic (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) {rM : ℝ}
+theorem gBracket_cubic (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM)
+    {Ω : Set (Tor (ellT (oldSeq (reblockOf S m₁ hm) n).L (oldSeq (reblockOf S m₁ hm) n).mT))} {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆ Ω)
     (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hj : n < S.k) (hrM : 0 < rM)
     (hW : AnalyticAt ℂ (Wfun hG d) 0 ∧ RetainedPotentialCubic (Wfun hG d))
     (hgood : ∀ y : Site (nn (hS S) S.mT S.k (n + 1)), levelPoint S (n + 1) y ∈ S.Γ (n + 1) →
       GoodAt σ.Vref (up (hS S) S.mT S.k n y) (hS S)) :
     RetainedPotentialCubic (gBracket hG S n m₁ hm σ U d) ∧ ContDiffAt ℂ 2 (gBracket hG S n m₁ hm σ U d) 0 := by
-  set Λ := constraintRowL (N := N) S n
-  set H₁ := retainedCriticalLiftOne (S := oldSeq S n) hG U
+  set Λ := constraintRowL (N := N) S n (ΩD := Ω)
+  set H₁ := retainedCriticalLiftOne (S := oldSeq S n) (ΩD := Ω) hG U
   set J := current (aC (oldSeq S n)) hG U
   set pr := ConcretePairing.pairForm1 (N := N) (n := SequenceAverages.N0 (oldSeq S n)) (aC (oldSeq S n))
-  set Γ := GammaOp (S := oldSeq S n) hG U
+  set Γ := GammaOp (S := oldSeq S n) hG Ω U
   set ℓ : Form1 N (nn (hS S) S.mT S.k n) →L[ℂ] ℂ :=
     LinearMap.toContinuousLinearMap ((pr.flip J) ∘ₗ (H₁ ∘ₗ Λ.toLinearMap))
   set β : Form1 N (nn (hS S) S.mT S.k n) →L[ℂ] Form1 N (nn (hS S) S.mT S.k n) →L[ℂ] ℂ :=
@@ -231,14 +235,14 @@ theorem gBracket_cubic (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ 
   obtain ⟨c1, d1⟩ := cubic_hD3 σ hh hmT hj hrM ℓ
   obtain ⟨⟨c2, d2⟩, ⟨c3, d3⟩⟩ := cubic_bil_hD σ hh hmT hj hrM β
   set Λ' : Form1 N (nn (hS S) S.mT S.k n) →L[ℂ]
-      (retainedLayerBonds (oldSeq (reblockOf S m₁ hm) n) Set.univ → Matrix (Fin N) (Fin N) ℂ) := constraintRowL S n
+      (retainedLayerBonds (oldSeq (reblockOf S m₁ hm) n) Ω → Matrix (Fin N) (Fin N) ℂ) := constraintRowL S n (ΩD := Ω)
   obtain ⟨c4, d4⟩ := cubic_comp_hD σ hh hmT hj hrM Λ' (f := Wfun hG d) hW.1 hW.2
   obtain ⟨c5, d5⟩ := cubic_gauge_hD S n σ hh hmT hj hrM hgood
   have pA : ∀ X, ℓ X = pr (H₁ (Λ X)) J := fun X => rfl
   have pB : ∀ X Y, β X Y = pr (H₁ (Λ X)) (Γ (H₁ (Λ Y))) := fun X Y => by
     simp only [β, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
       LinearMap.compl₂_apply, ContinuousLinearMap.coe_coe]
-  have pC : ∀ X, Wfun hG d (Λ' X) = Wfun hG d (constraintRowL S n X) := fun X => rfl
+  have pC : ∀ X, Wfun hG d (Λ' X) = Wfun hG d (constraintRowL S n (ΩD := Ω) X) := fun X => rfl
   have e : gBracket hG S n m₁ hm σ U d = fun B =>
       (ℓ (σ.hmap fun c => Dset σ (a7 (hS S) rM) B c - σ.Ct2 B c) + β B (σ.hmap (Dset σ (a7 (hS S) rM) B)) -
         1 / 2 * β (σ.hmap (Dset σ (a7 (hS S) rM) B)) (σ.hmap (Dset σ (a7 (hS S) rM) B))) -

@@ -177,8 +177,7 @@ lemma dF_ge_dist (T : SeqDom) {n : ℕ} (hn : T.Ω (n + 1) = ∅) (x x' : Site (
 theorem walk_far (S : SeqDom) {n mw : ℕ} (hnk : n + 1 ≤ S.k) (hmw : mw ≤ (oldSeq S n).mM)
     (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     {RW : ℕ} (h28 : 28 ≤ S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM) (hM12 : 12 ≤ S.L ^ S.mM)
     {Z : Finset (scaleGrid S n).Idx} {q : Cube (walkSeq S n mw hmw hC) hM hR}
     (hq : (toDomainsDirichlet (walkSeq S n mw hmw hC) hM hR hD).InD q) {r : ℕ} (hr : r ≤ RW)

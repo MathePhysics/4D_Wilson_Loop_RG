@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.NearKernelIdent
 public import CoreLean.NearKernelTorusZ4
 
 @[expose] public section

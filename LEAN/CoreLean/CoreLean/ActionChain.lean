@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.ActionKerTensor
-public import CoreLean.PolarisationChart
+public import CoreLean.NearDerivBase
+public import CoreLean.ActionKerMoments
 
 @[expose] public section
 

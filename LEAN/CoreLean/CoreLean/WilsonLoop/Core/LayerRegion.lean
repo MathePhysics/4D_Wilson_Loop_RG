@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.SA2b
 public import CoreLean.WilsonLoop.Core.CrossingBonds
 
 /-!

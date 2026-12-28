@@ -71,7 +71,7 @@ construction (`RunData`): they are interfaces to the Core's sections "The Step o
   `lem:old-tests`, `θ` and `ρ̄` of the collection, `δ̄_j`, the depth and `δ'_j`.  The common radii
   of the boundary and relic terms are those of `thm:step-density`, `θ_i = c_θ g_{i−1} / ε_{i−1}`
   and `𝔡_i = c_h g_{i−1}² / ε_{i−1}`, with `c_θ`, `c_h` of `DensityConstructionConstants`
-  (`RunData.IsConstructionSetting.rotationRadius_succ`, `.fieldRadius_succ`).  Not pinned, each
+  (`RunData.IsConstructionSetting.rotationRadius_succ`, `.boundaryFieldRadius_succ`).  Not pinned, each
   a debt: the radii `ρ_i` of the collection (functions of the system, `prop:chain-membership`), the
   width of the operations (the Core takes it from the locality of the fresh density), the factor
   `K_m` beyond `K_m ≥ 1` (ledger #1991), the leastness of the block size `M_c`
@@ -262,7 +262,7 @@ reference couplings `ĝ` (Core `sec:labels`, `thm:collected-step`, `def:collecti
 terms, the bounds `ϱ_j = ĝ_j^{κ₀}` of the `𝐑`-terms and `E^c_j = E^c_0 ĝ_j^{κ₀−4}` of the second
 family (`TermConstants.Ec`), the numbers `θ`, `ρ̄` of the collection, and the numbers `c_θ`, `c_h`
 of the common radii of the boundary and relic terms (`thm:step-density`,
-`DensityConstants.rotationRadius`, `DensityConstants.fieldRadius`).  For the run data of a
+`DensityConstants.rotationRadius`, `DensityConstants.boundaryFieldRadius`).  For the run data of a
 family with the bounds of `K.terms` this is
 `ParameterConstants.RunFamily.HasTermBounds.isConstructionConstants`. -/
 structure IsConstructionConstants (c : DensityConstants C G) (K : DensityConstructionConstants)
@@ -285,10 +285,6 @@ structure IsConstructionConstants (c : DensityConstants C G) (K : DensityConstru
   θ_eq : c.collection.θ = K.θ
   /-- The numbers `ρ̄` of the collection. -/
   ρbar_eq : (c.collection.ρbar₀, c.collection.ρbar₁, c.collection.ρbar₂) = K.ρbar
-  /-- The number `c_θ` of the radii of rotation. -/
-  cθ_eq : c.cθ = K.cθ
-  /-- The number `c_h` of the radii of the boundary fields. -/
-  ch_eq : c.ch = K.ch
 
 /-- **The coefficient `β(𝐄)` of a family of regular terms of the scale `j + 1`** (Core
 `def:polarisation`, `eq:coefficient`), at the numbers of `c`: the coefficient
@@ -456,6 +452,9 @@ structure IsConstructionSetting (𝔇 : RunData C G) (K : DensityConstructionCon
   isSystemConstants : 𝔇.c.IsSystemConstants P a ĝ
   /-- The constants of the densities are those of the construction. -/
   isConstructionConstants : 𝔇.c.IsConstructionConstants K ĝ
+  /-- The radii of rotation and of the boundary fields are those of `thm:step-density`:
+  `θ_{i+1} = c_θ g_i / ε_i`, `𝔡_{i+1} = c_h g_i² / ε_i` with the couplings of the system. -/
+  hasCouplingRadii : 𝔇.c.HasCouplingRadii K.cθ K.ch P.coupling
   /-- The numbers of `thm:minimiser` have its conclusion. -/
   isMinimalOrbit : 𝔇.c.minimiser.IsMinimalOrbit 𝔇.c.hr 𝔇.c.hG
   /-- `O` are numbers of `lem:old-tests`. -/
@@ -507,7 +506,7 @@ theorem IsConstructionSetting.mem_oldComponents_run_iff {𝔇 : RunData C G}
       ((𝔇.fresh (𝔇.runForm f₀ b n (Nat.le_of_succ_le hn)) hn b').term i).label.IsSmallOld
           (𝔇.op (n + 1)).toOperationParams X ∧
         ∀ j (hj : j ≤ C.k), (𝔇.op (n + 1)).oldOrder (n + 1) ≤ j → j < n + 1 →
-          ∀ Y ∈ Cubes.components (C.remainingCubes .historyMark
+          ∀ Y ∈ Cubes.touchComponents (C.remainingCubes .historyMark
               (𝔇.freshMarks (𝔇.runForm f₀ b n (Nat.le_of_succ_le hn)) hn
                 (𝔇.runMarks f₀ b n (Nat.le_of_succ_le hn)) b' i) j hj),
             ¬(C.r j hj).unionSites Y ⊆ (C.pi (n + 1) hn).unionSites X :=
@@ -520,23 +519,21 @@ parameters and the number `c_θ` of the constants of the construction. -/
 theorem IsConstructionSetting.rotationRadius_succ {𝔇 : RunData C G}
     {K : DensityConstructionConstants} {a : AdmissibleConstants} {P : ParameterSystem}
     {ĝ : ℕ → ℝ} (h : 𝔇.IsConstructionSetting K a P ĝ) {i : ℕ} (hi : i ≤ C.k) :
-    𝔇.c.rotationRadius P.coupling (i + 1) = K.cθ * P.coupling i / P.ε i := by
+    𝔇.c.rotationRadius (i + 1) = K.cθ * P.coupling i / P.ε i := by
   have hε := h.isSystemConstants.ε_eq i hi
   obtain rfl := h.toCubeSystem_eq
-  rw [DensityConstants.rotationRadius_succ, h.isConstructionConstants.cθ_eq, hε,
-    ENNReal.toReal_ofReal (P.ε_pos i hi).le]
+  rw [h.hasCouplingRadii.rotationRadius_succ, hε, ENNReal.toReal_ofReal (P.ε_pos i hi).le]
 
 /-- **The radii of the boundary fields are those of `thm:step-density`** in the setting of the
 construction: `𝔡_{i+1} = c_h g_i² / ε_i` for `i ≤ k`, with the couplings and the thresholds of the
 system of parameters and the number `c_h` of the constants of the construction. -/
-theorem IsConstructionSetting.fieldRadius_succ {𝔇 : RunData C G}
+theorem IsConstructionSetting.boundaryFieldRadius_succ {𝔇 : RunData C G}
     {K : DensityConstructionConstants} {a : AdmissibleConstants} {P : ParameterSystem}
     {ĝ : ℕ → ℝ} (h : 𝔇.IsConstructionSetting K a P ĝ) {i : ℕ} (hi : i ≤ C.k) :
-    𝔇.c.fieldRadius P.coupling (i + 1) = K.ch * P.coupling i ^ 2 / P.ε i := by
+    𝔇.c.boundaryFieldRadius (i + 1) = K.ch * P.coupling i ^ 2 / P.ε i := by
   have hε := h.isSystemConstants.ε_eq i hi
   obtain rfl := h.toCubeSystem_eq
-  rw [DensityConstants.fieldRadius_succ, h.isConstructionConstants.ch_eq, hε,
-    ENNReal.toReal_ofReal (P.ε_pos i hi).le]
+  rw [h.hasCouplingRadii.boundaryFieldRadius_succ, hε, ENNReal.toReal_ofReal (P.ε_pos i hi).le]
 
 end RunData
 
@@ -763,12 +760,10 @@ present step term (ledger #920; see the module docstring).
 `𝔡_i = c_h g_{i−1}² / ε_{i−1}` in `def:density`(v)"; (iii): the boundary terms at scale `n + 1`
 are defined "with the same radii through scale `n` and the additional radii `θ_{n+1}`,
 `𝔡_{n+1}`").  The boundary and relic terms of `ϱ_n` and of `F_{n+1} T ϱ_n` have the common radii of
-the constants `𝔇.c` for the couplings of the system (`CoreTerm.IsDensityTerm.boundary`, `.relic`,
-`DensityConstants.boundaryRadii`), which in the setting of the construction are these
-(`IsConstructionSetting.rotationRadius_succ`, `.fieldRadius_succ`).  The radii of the scales
-`i ≤ n` are the same for the two densities, as they read the couplings and the thresholds below
-`n` only, which `D` and `D₀` share (`DensityConstants.rotationRadius_congr`); so the new terms
-keep the old radii and add `θ_{n+1}`, `𝔡_{n+1}`.  The conclusion asks that the new radii
+the constants `𝔇.c` (`CoreTerm.IsDensityTerm.boundary`, `.relic`, `DensityConstants.boundaryRadii`),
+which in the setting of the construction are these (`IsConstructionSetting.rotationRadius_succ`,
+`.boundaryFieldRadius_succ`).  The two densities share the constants, so the new terms keep the
+old radii and add `θ_{n+1}`, `𝔡_{n+1}`.  The conclusion asks that the new radii
 `θ_{n+1} = c_θ g_n / ε_n` and `𝔡_{n+1} = c_h g_n² / ε_n` lie in `(0, 1]`
 (`BoundaryRadii.IsValid`, a part of `BoundaryFamily.IsBoundaryShape`), so the proposition fails,
 whatever the step term, unless `c_θ` and `c_h` are positive and small: the Core fixes them small

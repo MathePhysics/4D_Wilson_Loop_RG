@@ -69,7 +69,7 @@ lemma hold_scale0 {S : SeqDom} (V : Config N (SequenceAverages.N0 S)) (p : Bp S)
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
 
 /-- **The Hölder norm of a piece at a point of scale `0`.** -/
 theorem ff_hold_zero {G : GaugeGroup N} (hG : G.LieInput) (hML : 12 * S.L ^ 2 ≤ S.L ^ S.mM)
@@ -212,7 +212,7 @@ theorem ff_hold_pos {G : GaugeGroup N} (hG : G.LieInput) (hM3 : 3 ≤ S.mM)
     exact (holderNorm_zero_le V β).trans hRHS
   have hSrc : ∀ i x, bc S.toDomSeq x ≠ z.1 → J i x = 0 := fun i x hx =>
     hJz i x fun hm => hx (bc_of_mem_blk _ z.2 hm)
-  have hf := vector_dirichlet_factor_forward_holder hM hR hme heM hD hG V hM3 (wideDom_univ S)
+  have hf := vector_dirichlet_factor_forward_holder hM hR hme heM hD hG V hM3 Fact.out
     (by have hL1 : (1 : ℝ) ≤ S.L := (by exact_mod_cast S.Lpos)
         have h12 : (S.L : ℝ) ≤ (S.L : ℝ) ^ 2 := le_self_pow₀ hL1 (by norm_num)
         linarith only [hRM8, h12])

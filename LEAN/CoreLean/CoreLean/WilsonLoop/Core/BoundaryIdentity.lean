@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoundaryMembership
+public import CoreLean.WilsonLoop.Core.BoundaryMoveFn
 public import CoreLean.WilsonLoop.Core.BoundaryPotentials
 public import CoreLean.WilsonLoop.Core.FinerGauge
 
@@ -10,7 +11,8 @@ public import CoreLean.WilsonLoop.Core.FinerGauge
 `prop:boundary-potentials`(iii) (Core, `BALABAN_CORE.tex`): the potentials have the sum of the differences of the boundary terms at
 `(U_n, J(U_n))`, with the boundary fields of `U_n`, and at `(U_{n+1}, J(U_{n+1}))`, with those of `U_{n+1}`.
 
-* `BoundaryFamily.InteriorLocal`: the term reads the second entry of a pair at the interior bonds of its support only.
+* `BoundaryFamily.InteriorLocal`: the term reads the second entry of a pair at the interior bonds of its support only, by the
+  definition of the boundary terms of a density (`BoundaryFamily.ReadsOn.interiorLocal`).
 * `boundaryMoveFn_eq_config`: at a real form `ℋ` the function `Φ_τ` is the term at the configuration `(e^{ia₀ℋ}U_{n+1})^w`,
   `w = u_ℋ`, although `Φ_τ` reads the form on the blocks which meet the support only.
 * `boundaryValue_of_move`: the boundary field of `U_n` is `Ad_w𝒯_ℋ` of that of `U_{n+1}`.
@@ -53,22 +55,36 @@ def BoundaryFamily.InteriorLocal (B : BoundaryFamily N π j P) (X : Finset π.Id
     q.U = q'.U → (∀ b, IsInteriorBond S (B.support X : Set Fine[S]) b.1.1 b.1.2 → q.J b = q'.J b) →
       ((q, r, h) ∈ B.domain X F p ↔ (q', r, h) ∈ B.domain X F p) ∧ B X q F p r h = B X q' F p r h
 
+/-- An interior bond of a finite set of sites, in the notation of the pair spaces. -/
+theorem isInteriorBond_of_mem {X : Finset Fine[S]} {b : Fin 4 × Fine[S]} (hb : b ∈ innerBondsIn X) :
+    IsInteriorBond S (X : Set Fine[S]) b.1 b.2 :=
+  ⟨mem_bondsIn.1 (innerBondsIn_subset_bondsIn X hb), fun ν hν =>
+    ⟨(plaqIn_coe_iff.2 (mem_innerBondsIn.1 hb ν hν).1).swap, (plaqIn_coe_iff.2 (mem_innerBondsIn.1 hb ν hν).2).swap⟩⟩
+
+/-- **The boundary terms of a density** have the property `InteriorLocal`: the clause on the interior bonds of `X^♮ ∩ W` in
+`BoundaryFamily.ReadsOn`, an interior bond of a subset being interior in the larger set. -/
+theorem BoundaryFamily.ReadsOn.interiorLocal {B : BoundaryFamily N π j P} {𝒟 : Set (Finset π.Idx)} {W : Finset Fine[S]}
+    (h : B.ReadsOn 𝒟 W) {X : Finset π.Idx} (hX : X ∈ 𝒟) : B.InteriorLocal X := fun F p q q' r hf hU hJ =>
+  h X hX F p r hf q q' ⟨funext fun b => congrFun hU _, fun _ hb =>
+    hJ _ (isInteriorBond_of_mem (innerBondsIn_mono Finset.inter_subset_left hb))⟩
+
 /-- **`Φ_τ` at a real form** is the term at the configuration `U_n = (e^{ia₀ℋ}𝐔)^w`, `w = u_ℋ`, with its current, at the rotation `r`
 and at the boundary field `h' = Ad_w𝒯_ℋh`. The set `W` of the bonds at which `Φ_τ` reads the form contains the bonds of the blocks which
 meet the support and those of the two blocks of a bond of the boundary field. -/
 theorem boundaryMoveFn_eq_config {h₀ : ℕ} {c C : ℝ} (K : MoveConst G h₀ c C) (hS : MoveSeq h₀ S) (hG : G.LieInput)
     {B : BoundaryFamily N π j P} {𝒟 : Set (Finset π.Idx)} {𝔘 : (X : Finset π.Idx) → Set (PairOn N (B.support X))}
     {Ω : ℕ → Finset Fine[S]} {ρ : BoundaryRadii} {geo : BoundaryGeometry π} {Sb : ℕ → Set (Fin 4 × Fine[S])}
-    {adm : Set (Fine[S] → GLN)} (hB : B.IsBoundaryShape G 𝒟 𝔘 Ω ρ geo Sb adm) {X : Finset π.Idx} (hX : X ∈ 𝒟)
+    {adm : Finset π.Idx → Set (Fine[S] → GLN)} (hB : B.IsBoundaryShape G 𝒟 𝔘 Ω ρ geo Sb adm) {X : Finset π.Idx} (hX : X ∈ 𝒟)
     (hint : B.InteriorLocal X) {F : ScaleForms N (SequenceAverages.N0 S)} (hF : ∀ i μ x, F i μ x ∈ G.lie) {p : P} {U₀ : Cfg[S]}
-    {A D ℋ : Forms[S]} {α : ℝ} {W : Set (Fin 4 × Fine[S])} (hs : SmallMove G S c U₀ A (moveForm hG S W ℋ) α)
+    {A D ℋ : Forms[S]} {α : ℝ} {W : Set (Fin 4 × Fine[S])} {𝔅 : Set (BPt S)} (hs : SmallMove G S c U₀ A (moveForm hG S W ℋ) α 𝔅)
+    (hY : ∀ x ∈ B.support X, x ∈ blockSet S 𝔅)
     (hA : ∀ ν x, A ν x ∈ G.lie) (hD : ∀ ν x, D ν x ∈ G.lie) (hℋ : ∀ ν x, ℋ ν x ∈ G.lie)
     (hWY : ∀ μ x, x ∈ B.support X → x + unit _ μ ∈ B.support X → (μ, x) ∈ W)
     (hWb : ∀ x ∈ B.support X, ∀ p : BPt S, S.ef x ∈ S.Δy p.val → ∀ μ z, S.ef z ∈ S.Δy p.val →
       S.ef (z + unit _ μ) ∈ S.Δy p.val → (μ, z) ∈ W)
-    {h h' : Fin j → Forms[S]} {r : Fine[S] → GLN} (hr : ∀ x, r x ∈ G.carrier) (hadm : r ∈ adm)
+    {h h' : Fin j → Forms[S]} {r : Fine[S] → GLN} (hr : ∀ x, r x ∈ G.carrier) (hadm : r ∈ adm X)
     (hWf : ∀ (i : Fin j) μ x, (μ, x) ∈ geo.boundaryBondsIn Sb (B.support X) (i + 1) → x ∈ B.support X ∧ ∃ p₁ p₂ : BPt S,
-      BondBlocks S i p₁ p₂ μ (crd S i (S.ef x)) ∧ ∀ ν z, z ∈ twoBlocks S p₁ p₂ → z + unit _ ν ∈ twoBlocks S p₁ p₂ → (ν, z) ∈ W)
+      MoveBlocks S U₀ α 𝔅 i p₁ p₂ μ (crd S i (S.ef x)) ∧ ∀ ν z, z ∈ twoBlocks S p₁ p₂ → z + unit _ ν ∈ twoBlocks S p₁ p₂ → (ν, z) ∈ W)
     (hh' : ∀ i μ x, h' i μ x ∈ G.lie)
     (hhh : ∀ (i : Fin j) μ x, (μ, x) ∈ geo.boundaryBondsIn Sb (B.support X) (i + 1) →
       h' i μ x = Ad (pairTransformation S U₀ A ℋ x) (fieldTransport S U₀ A ℋ i μ (crd S i (S.ef x)) (h i μ x)))
@@ -87,10 +103,10 @@ theorem boundaryMoveFn_eq_config {h₀ : ℕ} {c C : ℝ} (K : MoveConst G h₀ 
     rw [hcut]; unfold cutForm; exact ite_eq_left hx
   set H' := moveForm hG S W ℋ with hH'
   set w := pairTransformation S U₀ A ℋ with hwdef
-  set w' := pairTransformation S U₀ A H' with hw'def
-  have hw' : ∀ x, w' x ∈ G.carrier := K.real S hS U₀ A H' α hs hA hcl
+  set w' := moveGauge S U₀ A H' (B.support X) with hw'def
+  have hw' : ∀ x, w' x ∈ G.carrier := moveGauge_mem_carrier K hS hs hY (fun ν x _ _ => hA ν x) fun ν x _ _ => hcl ν x
   -- the two transformations agree on the support
-  have hww : ∀ x ∈ B.support X, w' x = w x := fun x hx =>
+  have hww : ∀ x ∈ B.support X, w' x = w x := fun x hx => (moveGauge_of_mem U₀ A H' hx).trans <|
     pairTransformation_local S U₀ U₀ A H' A ℋ (determiningBlockOfFine S x) (fun _ _ _ _ => rfl) (fun _ _ _ _ => rfl)
       (fun μ z h1 h2 => hcW μ z (hWb x hx _ (mem_determiningBlockOfFine S x) μ z h1 h2)) x (mem_determiningBlockOfFine S x)
   have hexp : ∀ E : Forms[S], (∀ ν x, E ν x ∈ G.lie) → ∀ ν x, expU (Complex.I • (aC S • E) ν x) ∈ G.carrier :=
@@ -106,7 +122,7 @@ theorem boundaryMoveFn_eq_config {h₀ : ℕ} {c C : ℝ} (K : MoveConst G h₀ 
     show moveField S U₀ A H' (geo.boundaryBondsIn Sb (B.support X)) h i μ x = Ad (w' x)⁻¹ (h' i μ x)
     have e1 : fieldTransport S U₀ A H' i μ (crd S i (S.ef x)) (h i μ x) =
         fieldTransport S U₀ A ℋ i μ (crd S i (S.ef x)) (h i μ x) :=
-      fieldTransport_congr hS.mT_le hbb (fun _ _ _ _ => rfl) (fun _ _ _ _ => rfl) (fun ν z h1 h2 => hcW ν z (hW2 ν z h1 h2)) _
+      fieldTransport_congr hS.mT_le hbb.toBondBlocks (fun _ _ _ _ => rfl) (fun _ _ _ _ => rfl) (fun ν z h1 h2 => hcW ν z (hW2 ν z h1 h2)) _
     unfold moveField
     rw [ite_eq_left hx, e1, hhh i μ x hx, hww x hxY, Ad_inv_Ad]
   obtain ⟨hd1, hv1⟩ := hB.boundary_local X hX F p T.1 T.2.1 T.2.2 h'' hbd
@@ -119,7 +135,7 @@ theorem boundaryMoveFn_eq_config {h₀ : ℕ} {c C : ℝ} (K : MoveConst G h₀ 
     funext i μ x
     show Ad (w' x) (Ad (w' x)⁻¹ (h' i μ x)) = h' i μ x
     rw [Ad_Ad_inv']
-  have hd2 := hB.gauge_mem X hX F p _ hd1' w' hw' (by show w' * T.2.1 ∈ adm; rw [hrot]; exact hadm)
+  have hd2 := hB.gauge_mem X hX F p _ hd1' w' hw' (by show w' * T.2.1 ∈ adm X; rw [hrot]; exact hadm)
   have hreal : BoundaryFamily.IsRealArg G T.1 F T.2.1 h'' :=
     ⟨fun b => ⟨hmem H' hcl _ _, hG.add_mem _ (current_mem_lie hG (a0 S) (hmem H' hcl) _ _) _ (hD _ _)⟩, hF,
       fun x => G.carrier.mul_mem (G.carrier.inv_mem (hw' x)) (hr x), fun i μ x => G.Ad_mem_lie (G.carrier.inv_mem (hw' x)) (hh' i μ x)⟩
@@ -167,7 +183,7 @@ open SequenceIndex RetainedVariational WalkFamilies WalkBridge Finset
 variable {hG : G.LieInput} {S : SeqDom} {n : ℕ} {rM : ℝ} {F : WalkNums} {hj : n < S.k} {mw : ℕ}
   {hmw' : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {Q : PairSetting hG S}
   {U : Config N (SequenceAverages.N0 S)} {γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ : ℝ}
-  {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+  {ΩD : Set (Tor (ellT (WalkFamilies.walkSeq S n mw hmw' hC).L (WalkFamilies.walkSeq S n mw hmw' hC).mT))} [Fact (S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {U' : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC))}
   {v : Form1 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
     Form2 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×

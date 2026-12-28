@@ -875,7 +875,7 @@ end ScalarHyp
 section FwTorus
 
 open PartitionUnity RegularAverages AxialStraightLattice BoxGeometry ConcretePairing SequenceOperators CompressedInverse
-/-- **`thm:small-field`(vi), the interchanged source `‖hG'∇λ‖₂`, `‖h∇G'∇λ‖₂`, on the torus**: for `λ = (λ_μ)`
+/-- **`thm:small-field`(vi), the interchanged source `‖hG'∇λ‖₂`, `‖h∇G'∇λ‖₂`, on a wide Dirichlet domain `Ω_D`**: for `λ = (λ_μ)`
 supported in `Δ(y')`, `∇λ = Σ_μD_{𝐔,μ}λ_μ` at the spacing `a₀`, and `h` supported in `Δ(y)`. -/
 theorem Gp_l2_fw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
     ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))

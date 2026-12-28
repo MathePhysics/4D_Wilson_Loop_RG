@@ -75,9 +75,33 @@ theorem famTransport_uGP (𝔔 : DomFamily (S := G.T) (hM := G.hM) (hR := G.hR) 
     FamTransport G.τ G.hk (G.τ.transportF1 (N := N) G.X) (G.τ.transportF1 (N := N) G.X) 𝔔 (fun ω => ω.X)
       (fun ω => ω.X) (uωGP G.mw G.hmw G.hC (G.uP hG hRW hRXW γb)) (uKGP G.mw G.hmw G.hC hG (G.uP hG hRW hRXW γb))
       (uωGP G.mw G.hmw' G.hC' (G.uP' hG hRW hRXW γb)) (uKGP G.mw G.hmw' G.hC' hG (G.uP' hG hRW hRXW γb)) := by
+  have h := G.famTransport_gpt (RW := RW) hG 𝔔 hρd hRW
   unfold uωGP uKGP uωGr uKGr uP uP' useAtIn
   dsimp only
-  exact G.famTransport_gpt hG 𝔔 hρd hRW
+  convert h using 2
+
+/-- **`eq:walk-locality` for the family of `G` at the reset quadruple**, lifted to `R_W`, at the inputs of the proof. -/
+theorem famTransport_uGr (𝔔 : DomFamily (S := G.T) (hM := G.hM) (hR := G.hR) (N := N))
+    (hρd : ∀ j ≤ G.n, (G.Rd j : ℤ) + 2 * ((G.S.L ^ (G.mw + j) : ℕ) : ℤ) ≤ G.ρB j) :
+    FamTransport G.τ G.hk (G.τ.transportF1 (N := N) G.X) (G.τ.transportF1 (N := N) G.X) 𝔔 (fun ω => ω.X)
+      (fun ω => ω.X) (uωGr G.mw G.hmw G.hC (G.uP hG hRW hRXW γb)) (uKGr G.mw G.hmw G.hC (G.uP hG hRW hRXW γb))
+      (uωGr G.mw G.hmw' G.hC' (G.uP' hG hRW hRXW γb)) (uKGr G.mw G.hmw' G.hC' (G.uP' hG hRW hRXW γb)) := by
+  have h := G.famTransport_reset ((G.famTransport_gws hG hρd (fun _ _ => Set.univ) two_le_two_nat).lift hRW)
+    (𝔔 := 𝔔) fun _ _ _ _ _ _ _ _ => Set.mem_univ _
+  unfold uωGr uKGr uP uP' useAtIn
+  dsimp only
+  convert h using 2
+
+/-- **`eq:walk-locality` for the family of `𝔰 ↦ Gf_𝔰`** at the inputs of the proof. -/
+theorem famTransport_uGW (𝔔 : DomFamily (S := G.T) (hM := G.hM) (hR := G.hR) (N := N))
+    (hρd : ∀ j ≤ G.n, (G.Rd j : ℤ) + 2 * ((G.S.L ^ (G.mw + j) : ℕ) : ℤ) ≤ G.ρB j) :
+    FamTransport G.τ G.hk (G.τ.transportSrc G.X) (G.τ.transportF1 (N := N) G.X) 𝔔 (fun ω => ω.X)
+      (fun ω => ω.X) (G.uP hG hRW hRXW γb).ωGW (G.uP hG hRW hRXW γb).KGW (G.uP' hG hRW hRXW γb).ωGW
+      (G.uP' hG hRW hRXW γb).KGW := by
+  have h := G.famTransport_dw hG hρd 𝔔 hRW
+  unfold uP uP' useAtIn
+  dsimp only
+  convert h using 2
 
 variable {ccube cE cGam cGam' γ β : ℝ}
 
@@ -102,7 +126,7 @@ theorem famTransport_uD2 :
     fun q r _ h => qGamXT_sub_qXT hRW0 hRWX q r h
   unfold uωD2 uKD2 uωTm uKTm uωM uKM uωY uKY uωYB uωGr uKGr uP uP' useAtIn
   dsimp only
-  exact hΔ
+  convert hΔ using 2
 
 /-- **`eq:walk-locality` for the family of `ℛ^{(1)} = ℛ ∪ G𝒫^TΔ^{(2)}𝒫`** on `𝔔_{ΓX}`. -/
 theorem famTransport_uR1 :
@@ -114,8 +138,9 @@ theorem famTransport_uR1 :
       (G.uP' hG hRW hRXW γb).ωR (G.uP' hG hRW hRXW γb).KR := by
     unfold uP uP' useAtIn
     dsimp only
-    exact (G.famTransport_lwR hG hRW (c := ccube) (β := β) hγ hρd).mono_dom (𝔔₀ := QG)
+    have h := (G.famTransport_lwR hG hRW (c := ccube) (β := β) hγ hρd).mono_dom (𝔔₀ := QG)
       fun q r _ h => qGamXT_sub_qvT q r h
+    convert h using 2
   unfold uωR1 uKR1
   exact hR.sumElim (G.famTransport_prodW (G.famTransport_prodW (G.famTransport_uGP hG hRW hRXW γb QG hρd)
     (G.famTransport_uD2 hG hRW hRXW γb hRW0 hRWX hγ hρd hsm hsm' hRX hS hsupp))
@@ -144,10 +169,9 @@ theorem famTransport_uO :
     FamTransport G.τ G.hk (G.τ.transportF1 (N := N) G.X) (G.τ.transportF1 (N := N) G.X) QG (fun ω => ω.X)
       (fun ω => ω.X) (uωO G.mw G.hmw G.hC (G.uP hG hRW hRXW γb)) (uKO G.mw G.hmw G.hC hG (G.uP hG hRW hRXW γb))
       (uωO G.mw G.hmw' G.hC' (G.uP' hG hRW hRXW γb)) (uKO G.mw G.hmw' G.hC' hG (G.uP' hG hRW hRXW γb)) := by
-  have hGr := G.famTransport_reset ((G.famTransport_gws hG hρd (fun _ _ => Set.univ) two_le_two_nat).lift hRW)
-    (𝔔 := QG) fun _ _ _ _ _ _ _ _ => Set.mem_univ _
   unfold uωO uKO
-  exact G.famTransport_prodW (G.famTransport_uSer hG hRW hRXW γb hRW0 hRWX hγ hρd hsm hsm' hRX hS hsupp) hGr
+  exact G.famTransport_prodW (G.famTransport_uSer hG hRW hRXW γb hRW0 hRWX hγ hρd hsm hsm' hRX hS hsupp)
+    (G.famTransport_uGr hG hRW hRXW γb QG hρd)
 
 /-- **`eq:walk-locality` for the family of `lem:unit-second-entry`(i) with `𝔰 ↦ Gf_𝔰`** on `𝔔_{ΓX}`. -/
 theorem famTransport_uO' :
@@ -156,7 +180,7 @@ theorem famTransport_uO' :
       (uωO' G.mw G.hmw' G.hC' (G.uP' hG hRW hRXW γb)) (uKO' G.mw G.hmw' G.hC' hG (G.uP' hG hRW hRXW γb)) := by
   unfold uωO' uKO'
   exact G.famTransport_prodW (G.famTransport_uSer hG hRW hRXW γb hRW0 hRWX hγ hρd hsm hsm' hRX hS hsupp)
-    (G.famTransport_dw hG hρd QG hRW)
+    (G.famTransport_uGW hG hRW hRXW γb QG hρd)
 
 /-- **`eq:walk-locality` for the family of `𝒵 = Qh²(Σℛ^{(1)n})GQ^*h̄²`** on `𝔔_{ΓX}`. -/
 theorem famTransport_uZ :
@@ -174,8 +198,14 @@ theorem famTransport_uK1 :
     FamTransport G.τ G.hk G.transportD G.transportD QG (fun ω => ω.X)
       (fun ω => ω.X) (uω₁ G.mw G.hmw G.hC (G.uP hG hRW hRXW γb)) (uK₁ G.mw G.hmw G.hC hG (G.uP hG hRW hRXW γb))
       (uω₁ G.mw G.hmw' G.hC' (G.uP' hG hRW hRXW γb)) (uK₁ G.mw G.hmw' G.hC' hG (G.uP' hG hRW hRXW γb)) := by
-  have hY := (G.famTransport_mwY hG hRW hRXW γb hρd (QY_reset ccube cE RX) hsm hsm' hRX hS.1 hS.2).mono_dom
+  have hY₀ := (G.famTransport_mwY hG hRW hRXW γb hρd (QY_reset ccube cE RX) hsm hsm' hRX hS.1 hS.2).mono_dom
     (𝔔₀ := QG) fun q r _ h => (qGamXT_sub_qXT hRW0 hRWX q r h).1
+  have hY : FamTransport G.τ G.hk G.transportD G.transportD QG (fun ω => ω.X)
+      (fun ω => ω.X) (uωY G.mw G.hmw G.hC (G.uP hG hRW hRXW γb)) (uKY G.mw G.hmw G.hC hG (G.uP hG hRW hRXW γb))
+      (uωY G.mw G.hmw' G.hC' (G.uP' hG hRW hRXW γb)) (uKY G.mw G.hmw' G.hC' hG (G.uP' hG hRW hRXW γb)) := by
+    unfold uωY uKY uωYB uωGr uKGr uP uP' useAtIn
+    dsimp only
+    convert hY₀ using 2
   unfold uω₁ uK₁
   exact G.famTransport_pb hY (G.famTransport_uZ hG hRW hRXW γb hRW0 hRWX hγ hρd hsm hsm' hRX hS hsupp)
 
@@ -186,7 +216,7 @@ theorem famTransport_uTT :
       (uωTT G.mw G.hmw' G.hC' (G.uP' hG hRW hRXW γb)) (uKTT G.mw G.hmw' G.hC' hG (G.uP' hG hRW hRXW γb)) := by
   unfold uωTT uKTT
   exact G.famTransport_trip3 (G.famTransport_uK1 hG hRW hRXW γb hRW0 hRWX hγ hρd hsm hsm' hRX hS hsupp)
-    (G.famTransport_luQ QG RW) ((G.famTransport_dw hG hρd QG hRW).sumElim
+    (G.famTransport_luQ QG RW) ((G.famTransport_uGW hG hRW hRXW γb QG hρd).sumElim
       (G.famTransport_uO' hG hRW hRXW γb hRW0 hRWX hγ hρd hsm hsm' hRX hS hsupp))
 
 end WGrid

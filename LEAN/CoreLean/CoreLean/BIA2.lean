@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.BlockInverseTransfer
+public import CoreLean.BlockInverseAux
+public import CoreLean.BlockInverseGamFam
 public import CoreLean.BRI2
 
 @[expose] public section

@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.RemVgLocal
-public import CoreLean.RemVJY
+public import CoreLean.RemVQuadDef
+public import Mathlib.MeasureTheory.Measure.Tilted
 
 @[expose] public section
 
@@ -57,8 +57,7 @@ theorem VgQ_zero {N : ℕ} [NeZero N] {G : GaugeGroup N} (S : SeqDom) (n mw : �
     (hC : RetainedBaseCells (oldSeq S n) mw)
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (walkSeq S n mw hmw hC) N → (LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
       Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)))

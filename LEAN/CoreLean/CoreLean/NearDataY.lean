@@ -1,8 +1,9 @@
 module
 
+public import CoreLean.NearData
+public import CoreLean.NearDataLat
 public import CoreLean.NearDataShift
 public import CoreLean.NearDataRect
-public import CoreLean.NearDataLat
 
 @[expose] public section
 

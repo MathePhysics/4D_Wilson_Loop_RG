@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoundaryBondDerivative
+public import CoreLean.WilsonLoop.Core.BoundaryBondMapDerivative
 public import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
@@ -31,7 +32,7 @@ Jacobian of a step to the outer variable.
   the field `δ = Ψ_{n+1}(A') - A'` (`lem:change-terms`(ii)).
 * `exists_norm_val_fderiv_boundaryBondMap_sub_le`: the derivative of `ψ_b` is within
   `C ‖H(b)‖/ϑ` of the identity (the proof of `lem:change-terms`(i) and of
-  `prop:boundary-change`(ii)), from `Core/BoundaryBondDerivative.lean`.
+  `prop:boundary-change`(ii)), from `Core/BoundaryBondMapDerivative.lean`.
 * `exists_pos_det_fderiv_boundaryBondMap_and_abs_boundaryJacobianTerm_le`: the positivity of the
   Jacobians and the bound `eq:change-jacobian` (`lem:change-terms`(i)), from the derivative bound.
 * `exists_abs_det_fderiv_boundaryBondMap_le`, `exists_abs_det_fderiv_boundaryChange_le`: the
@@ -53,14 +54,13 @@ Jacobian of a step to the outer variable.
   `lem:jacobian-factor`, which is defined everywhere, so that `|det DΨ_{n+1}| = exp Σ_b 𝗃_b`
   wherever the maps `ψ_b` have invertible derivatives (`abs_det_fderiv_boundaryChange_eq_exp_sum`),
   the form that `eq:change-terms` uses.
-* **Complex boundary fields are not covered** (a debt): the Core takes `h` with values in `𝔤^c`,
-  and states the holomorphy of `𝗃_b` in `h(b)`, that it is real for real `h`, the bound
-  `eq:change-jacobian` and (ii) at complex `h`.  The map `ψ_b` (`boundaryShift`) takes a boundary
-  field with values in `𝔤` only, and the real `log |det|` will need a complex counterpart.
+* **Complex boundary fields** `h` with values in `𝔤^c` are in `Core/ChangeTermsComplex.lean`:
+  `complexJacobianTerm`, holomorphic in `h`, with the bound `eq:change-jacobian`; at values in `𝔤` it
+  is `boundaryJacobianTerm`.
 * **Everything rests on the derivative of `ψ_b`.**  `exists_norm_val_fderiv_boundaryBondMap_sub_le`
   is the bound `‖Dψ_b - 1‖ ≤ C ‖H(b)‖/ϑ` of the Core's proof, from the derivatives of `Ψ` in its
   two arguments (`eq:product-lipschitz`) and the bound of the derivative of `ω_b`
-  (`Core/BoundaryBondDerivative.lean`).  The positivity of the Jacobians, the bound of
+  (`Core/BoundaryBondMapDerivative.lean`).  The positivity of the Jacobians, the bound of
   `log |det|` and the bound of `|det|` follow from it by `LinearMap.det_pos_of_norm_comp_sub_le`,
   `LinearMap.abs_log_abs_det_le_of_norm_comp_sub_le` and
   `LinearMap.abs_det_le_of_norm_comp_sub_le`.
@@ -120,7 +120,7 @@ variable (g ϑ : ℝ) (Sb Tb : Set β) (H : β → LieSpace hG) (b : β) (X : Li
 with values in `𝔤`: `𝗃_b(X, H(b)) = log |det Dψ_b(X)|`, the logarithm of the absolute value of
 the Jacobian of the map `ψ_b` of the bond `b` (`boundaryBondMap`) at `X`.  The Core's
 `tr log Dψ_b` is this number where `‖Dψ_b - 1‖ ≤ 1/2` (see the module docstring); the case of a
-complex boundary field is a debt. -/
+complex boundary field is `complexJacobianTerm`. -/
 def boundaryJacobianTerm : ℝ :=
   Real.log |(fderiv ℝ (boundaryBondMap g ϑ Sb Tb H b) X).det|
 
@@ -187,8 +187,8 @@ variable {A : β → LieSpace hG}
 `C_Ψ = 256` of `eq:product-lipschitz`): `g ‖δ(b)‖ ≤ (1 + 256 g ‖A'(b)‖) ‖H(b)‖` for
 `δ = Ψ_{n+1}(A') - A'`, `g > 0`, `g ‖A'(b)‖ ≤ 1/32` and `‖H(b)‖ ≤ 1/32`.  The change vanishes off
 `𝖲` (`boundaryChange_apply_of_notMem`) and where `ω_b(A'(b)) = 0`
-(`boundaryChange_apply_of_weight_eq_zero`).  The Core states (ii) also at a boundary field with
-values in `𝔤^c`, which is not covered (see the module docstring). -/
+(`boundaryChange_apply_of_weight_eq_zero`).  At a boundary field with
+values in `𝔤^c` it is `mul_norm_boundaryShift_complex_sub_le`. -/
 theorem mul_norm_val_boundaryChange_sub_le (hg : 0 < g) (hA : g * ‖val (A b)‖ ≤ 1 / 32)
     (hH : ‖val (H b)‖ ≤ 1 / 32) :
     g * ‖val (boundaryChange g ϑ Sb Tb H A b) - val (A b)‖ ≤

@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.LocalUnitsHolo
-public import CoreLean.RemCubeQuad
+public import CoreLean.DetHolo
 public import CoreLean.LACritQuad
 public import CoreLean.SecondEntry25
 public import CoreLean.PairTerms7

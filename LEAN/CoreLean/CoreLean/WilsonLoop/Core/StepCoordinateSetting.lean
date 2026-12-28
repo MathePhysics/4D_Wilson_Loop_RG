@@ -93,7 +93,7 @@ with small plaquettes in the two blocks of the bond, and the case of a step.
   straight path `γ_c = LatticePaths.segZ μ c₋ (L / 2)`.  The agreement of `V^{(n)}` with the data
   on the layer `Γ_n` is `config_stepData_stepBackground` with the data of the step.
 * **The upstream form.**  Upstream states and proves the case of a step in its own terms as
-  `CoreLean.RetainedUnit.retained_unit_linearising_step_of_regularField`
+  `CoreLean.RetainedUnit.retained_unit_linearising_step_of_support`
   (`RetainedUnitLinearisingStep.lean`): a `CoordSetting` on `cO S n`, `bO S n` with `Vref`
   upstream's holomorphic `V^{(n)}`, with `A` in `𝔤^c`.  At the background of our step it gives
   `CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_stepBackground` (`Core/StepDataBridge.lean`),
@@ -398,7 +398,7 @@ it follows from `4 B_3 ε₁ ≤ a^v_1` (`IsStepSetting.four_mul_le`) and `1 ≤
 
 The same clause in upstream's `CoordSetting`, with upstream's holomorphic averages, is
 `exists_coordSetting_stepBackground` (`Core/StepDataBridge.lean`), from upstream's
-`CoreLean.RetainedUnit.retained_unit_linearising_step_of_regularField` (see the module
+`CoreLean.RetainedUnit.retained_unit_linearising_step_of_support` (see the module
 docstring). -/
 theorem exists_isNearTrivialWith_stepBackground
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :

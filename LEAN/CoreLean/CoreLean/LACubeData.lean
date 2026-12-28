@@ -1,7 +1,9 @@
 module
 
-public import CoreLean.LACubeRows
+public import CoreLean.GridDG16
+public import CoreLean.GridDG18
 public import CoreLean.LADirFixed
+public import CoreLean.LACubeRows
 
 @[expose] public section
 

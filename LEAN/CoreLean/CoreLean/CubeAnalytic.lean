@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.CubeFixedChart
+public import CoreLean.CubeContourHolo
 
 @[expose] public section
 

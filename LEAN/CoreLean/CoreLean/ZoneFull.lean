@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.PolarisationChart
-public import CoreLean.RetainedRegularTerms
-public import CoreLean.RetainedSupportOrbit
+public import CoreLean.WilsonLoop.Lattice.ConfigHol
+public import CoreLean.NearDerivBase
+public import CoreLean.PolarisationSeq
 
 @[expose] public section
 

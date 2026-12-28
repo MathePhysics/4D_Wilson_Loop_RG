@@ -1,6 +1,9 @@
 module
 
-public import CoreLean.RemEf
+public import CoreLean.RAF28
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 
@@ -23,21 +26,21 @@ open Lattices SeqDom SequenceAverages SequenceIndex RetainedGauge RetainedVariat
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 
 /-- **`ΛB` is `𝔤`-valued for `𝔤`-valued `B`.** -/
-theorem constraintRow_mem_lie (S : SeqDom) (n : ℕ) {B : Form1 N (nn (hS S) S.mT S.k n)}
-    (hB : ∀ μ x, B μ x ∈ G.lie) (c : retainedLayerBonds (oldSeq S n) Set.univ) :
+theorem constraintRow_mem_lie (S : SeqDom) (n : ℕ) {Ω : Set (Tor (ellT S.L S.mT))} {B : Form1 N (nn (hS S) S.mT S.k n)}
+    (hB : ∀ μ x, B μ x ∈ G.lie) (c : retainedLayerBonds (oldSeq S n) Ω) :
     constraintRowL S n B c ∈ G.lie := by
-  rw [constraintRowL_apply]
+  rw [show constraintRowL S n B c = _ from constraintRowL_apply S n B c]
   split_ifs
   · rw [← Complex.ofReal_inv]; exact G.smul_mem_lie (hB _ _) _
   · exact G.zero_mem_lie
 
 /-- **The layer norm of `ΛB` is at most `‖B‖`.** -/
-theorem layerNorm_constraintRow_le (S : SeqDom) (n : ℕ) (B : Form1 N (nn (hS S) S.mT S.k n)) :
-    retainedLinearisingLayerNorm (S := oldSeq S n) Set.univ (fun _ => 1) (constraintRowL S n B) ≤ ‖B‖ := by
-  refine (retainedLinearisingLayerNorm_le Set.univ (fun _ => 1) _ (norm_nonneg B)).2 fun c => ?_
+theorem layerNorm_constraintRow_le (S : SeqDom) (n : ℕ) {Ω : Set (Tor (ellT S.L S.mT))} (B : Form1 N (nn (hS S) S.mT S.k n)) :
+    retainedLinearisingLayerNorm (S := oldSeq S n) Ω (fun _ => 1) (constraintRowL S n B) ≤ ‖B‖ := by
+  refine (retainedLinearisingLayerNorm_le (S := oldSeq S n) Ω (fun _ => 1) _ (norm_nonneg B)).2 fun c => ?_
   have hac := LBond.ac_pos c.val
   simp only [retainedAverageLayerWeight, neg_neg, Real.rpow_one, one_mul]
-  rw [constraintRowL_apply]
+  rw [show constraintRowL S n B c = _ from constraintRowL_apply S n B c]
   split_ifs
   · rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hac, ← mul_assoc,
       mul_inv_cancel₀ hac.ne', one_mul]

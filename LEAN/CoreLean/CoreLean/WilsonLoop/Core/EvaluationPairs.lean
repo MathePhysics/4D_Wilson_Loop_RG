@@ -1,8 +1,9 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ExplicitStep
-public import CoreLean.WilsonLoop.Core.BoundaryMoveFn
 public import CoreLean.DT4a
+public import CoreLean.WilsonLoop.Core.BoundaryMoveFn
+public import CoreLean.WilsonLoop.Core.ExplicitStep
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 
 /-!
 # The pairs of the constructions and the pairs of the step
@@ -173,7 +174,7 @@ theorem evalPair_move {hG : G.LieInput} (hComplex : G.carrier ≤ G.complexified
   refine ⟨.moved hP.kind hP.explicit hPj hjn hΩ hX hA, hE2, ?_⟩
   obtain ⟨-, A', K, ψ, p, hq⟩ := hP.explicit
   rw [hPj] at hq
-  have h := explicitConditions_step hG hComplex Q hL hM hn hjn hsep.zero hΩ0 (fun i hi => hsep.sep i (by omega)) hΩ hX hρ.half_le
+  have h := explicitConditions_step hG hComplex Q hL hM (Nat.le_of_succ_le hn) hjn hsep.zero hΩ0 (fun i hi => hsep.sep i (by omega)) hΩ hX hρ.half_le
     hρ.lt_one.le hρ.β_nonneg hρ.β_le hρ.ρ₀_nonneg hρ.ρ₁_nonneg hρ.growth₀ hρ.growth₁ le_rfl hρ.one_le_CJ hρ.one_le_Cα hρ.c_nonneg hρ.ρ₀_le
     (hρ.step.trans_eq (sub_zero _).symm) hρ.small hq hA.form_mem hA.form hA.fun_mem hA.fun_sup hA.fun_holder
   simp only [zero_mul, sub_zero] at h

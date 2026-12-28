@@ -211,14 +211,14 @@ theorem unit_inverse_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClose
   obtain ⟨hγf0, hγf1, hCent1, hcG'0, hc256, hc32, ht₀', hthr, hθU0, hθU4, hθ1, hθ8a, hθ8b, hθ8c, hpow, hA, hθx,
     hsmT0⟩ := uiw_numbers (N := N) R₀ hccube hcE hcGam hCU hδU
   have hLr := Lr_pos (hS R₀)
-  refine ⟨0, 0, 0, max M₁a M₁b, max R₁a R₁b, uiwMst N R₀ CU δU, max ϱa ϱbb, r / (16 * Lr (hS R₀)),
+  refine ⟨0, 0, max M₁a M₁b, max M₁a M₁b, max R₁a R₁b, uiwMst N R₀ CU δU, max ϱa ϱbb, r / (16 * Lr (hS R₀)),
     Cpu R₀.L * (R₀.L : ℝ) ^ 2, uiwCG N R₀ ccube cE cGam CU δU, div_pos hr0 (mul_pos (by norm_num) hLr), ?_, hcG'0,
     ?_⟩
   · have h3 := three_le_Cpu R₀.L
     have hL1 : (1 : ℝ) ≤ (R₀.L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast R₀.Lpos)
     exact one_le_mul_of_one_le_of_one_le (by linarith only [h3]) hL1
   intro RX RW γf c1 ND γr κU θU CΓU CinvU AU rM hrM hrMmax S n hSL hn hR12 hM1 hR1 hϱ h10 hΩ2 hWide mw' hmw
-    hC T hM hR e m' hme heM hWS hsep hD Mw θΘU hsmE Sb hSb 𝔔 𝔔' E R goodσ KΓ Sq hbar I ω b K h𝔔 hK hind hrad
+    hC T hM hR e m' hme heM hWS hsep ΩD hD hWD Mw θΘU hsmE Sb hSb 𝔔 𝔔' E R goodσ KΓ Sq hbar I ω b K h𝔔 hK hind hrad
     hRK hπK hexpU hentK hlongK Iq F
   have hγf0' : 0 < γf := hγf0
   have hγf1' : γf ≤ 1 := hγf1
@@ -227,7 +227,7 @@ theorem unit_inverse_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClose
   have hθU4' : θU ≤ δU / 4 := hθU4
   have hθ1' : θU ≤ 1 := hθ1
   -- the basic facts
-  obtain ⟨hTL, h10T, -, -, -, -, -, hlevT, hRM21, hMstT⟩ := hWS
+  obtain ⟨hTL, h10T, -, -, -, hmwM, -, hlevT, hRM21, hMstT⟩ := hWS
   have hTLr : (T.L : ℝ) = R₀.L := by exact_mod_cast hTL
   have hRM1 : T.L ≤ T.R * T.L ^ T.mM := L_le_RM hR
   have hL1 : (1 : ℝ) ≤ T.L := by exact_mod_cast T.Lpos
@@ -266,8 +266,12 @@ theorem unit_inverse_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClose
   have hmax6 : 6 * S.L * R₁a * M₁a ≤ S.R * S.L ^ S.mM ∧ 6 * S.L * R₁b * M₁b ≤ S.R * S.L ^ S.mM :=
     ⟨le_trans (Nat.mul_le_mul (Nat.mul_le_mul_left _ (le_max_left _ _)) (le_max_left _ _)) hR1,
       le_trans (Nat.mul_le_mul (Nat.mul_le_mul_left _ (le_max_right _ _)) (le_max_right _ _)) hR1⟩
-  have hTriv' := hTriv S n hSL ((le_max_left _ _).trans hM1) hmax6.1 ((le_max_left _ _).trans hϱ) h10 Set.univ
-    hWide (Or.inl rfl)
+  -- `M₁ ≤ L^{m_w}`, and the domain is the torus or a union of cubes of the walk grid
+  have hM1w : max M₁a M₁b ≤ S.L ^ mw' :=
+    (Nat.lt_pow_self (by omega : 1 < S.L)).le.trans (Nat.pow_le_pow_right S.Lpos hmwM)
+  have hcells := cells_of_gridDirichlet T hM hR hD
+  have hTriv' := hTriv S n hSL mw' hmw ((le_max_left _ _).trans hM1w) hmax6.1 ((le_max_left _ _).trans hϱ) h10 ΩD
+    (isWide_oldSeq n hWD.out) hcells
   have hcomp := AverageHolo.carrier_le_complexified G hGc hconn
   -- the lower bound `γ_f` at the trivial pair
   have hlow : ∀ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, σ.Vref = RelativeAverage.oneC →
@@ -275,10 +279,10 @@ theorem unit_inverse_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClose
       ∀ μ : LBond (oldSeq S n) → Matrix (Fin N) (Fin N) ℂ, (∀ c, μ c ∈ G.lie) →
         γf * ∑ b ∈ Finset.univ.filter (· ∈ bStarO S n), hs2 (formOfDataL S n Sb μ b.1 b.2) ≤
           (wpair (fun _ : LBond (oldSeq S n) => (1 : ℂ)) μ
-            (GammaS hG S n Set.univ RelativeAverage.oneC 0 σ Sb μ)).re := by
+            (GammaS hG S n ΩD RelativeAverage.oneC 0 σ Sb μ)).re := by
     intro σ hV hc hbs μ hμ
-    have h := hLow S n hn hSL ((le_max_right _ _).trans hM1) hmax6.2 ((le_max_right _ _).trans hϱ) h10 hRM4 hΩ2
-      hWide σ hV hc hbs hh hmT (le_trans (by omega : 4 * hS S + 2 ≤ 4 * hS S + 4) (hlevT n)) hLog hrM hrMG hSb μ hμ
+    have h := hLow S n hn hSL mw' hmw ((le_max_right _ _).trans hM1w) hmax6.2 ((le_max_right _ _).trans hϱ) h10 hRM4 hΩ2
+      ΩD hWD.out hcells σ hV hc hbs hh hmT (le_trans (by omega : 4 * hS S + 2 ≤ 4 * hS S + 4) (hlevT n)) hLog hrM hrMG hSb μ hμ
     have e : ((2 * hS S + 1 : ℕ) : ℝ) = R₀.L := by rw [← L_eq S, hSL]
     rw [e] at h
     exact h

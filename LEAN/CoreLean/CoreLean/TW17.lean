@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.TW9
+public import CoreLean.TW13
+public import CoreLean.TW14
 public import CoreLean.TW16
 
 @[expose] public section
@@ -23,7 +26,7 @@ open scoped Matrix.Norms.L2Operator
 variable {N : ℕ} [NeZero N] {S : SeqDom}
 variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
@@ -69,7 +72,7 @@ theorem len0_iii (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^ 3 ≤ ((S.R *
     (hKt0 : 0 ≤ Kt)
     (hKt : scalarTransposeTerminalHolderCoeffId S N (dsf0 S) α β C₁ (2 ^ 15 * (S.L : ℝ) ^ 2) 1 ≤ Kt)
     (s : Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))
-    (y : Bp S) :
+    (hs : piD (S.ef ⁻¹' ΩD) s.2.1 = s.2.1) (y : Bp S) :
     (divKind (N := N) (S := S) β).blk U ((0 : Form2 N (SequenceAverages.N0 S)),
         scalarDirichletWalkTLinear hM hR hme heM hD U q [] (Lap 1 U s.2.1),
         (0 : Form1 N (SequenceAverages.N0 S))) y ≤
@@ -84,8 +87,7 @@ theorem len0_iii (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^ 3 ≤ ((S.R *
           Real.log S.L / ((S.R * S.L ^ S.mM : ℕ) : ℝ)) * S.dF y.1 p.1)) *
           (divKind (N := N) (S := S) β).blk U s p := by
   classical
-  have hwide := wideDom_univ S
-  have hΩ : ∀ x : Fine, S.ef x ∈ (Set.univ : Set (Tor (ellT S.L S.mT))) := fun _ => Set.mem_univ _
+  have hwide : SFBounds.WideDom S (S.ef ⁻¹' ΩD) := Fact.out
   have hds := dsf0_pos S
   have ha0 := SequenceAverages.a0_pos S
   have hL0 : (0 : ℝ) < S.L := by exact_mod_cast S.Lpos
@@ -101,7 +103,7 @@ theorem len0_iii (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^ 3 ≤ ((S.R *
       (hCDir (N := N) S hM hR hD q (hCDir (N := N) S hM hR hD q f) +
         scalarDirichletTransposeFactor hM hR hme heM hD U q f) - Fop hme heM hD U q (Cop U f) := by
     rw [walkT_nil_eq hM hR hme heM hD]
-    exact first_identity hme heM hD U q hK1 f
+    exact first_identity hme heM hD U q hK1 f hs
   rw [hT]
   refine (divKind_psi_sub_le β U _ _ y).trans ?_
   have hsplit := divKind_psi_add_le β U (hCDir (N := N) S hM hR hD q (hCDir (N := N) S hM hR hD q f))
@@ -136,7 +138,7 @@ theorem len0_iii (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^ 3 ≤ ((S.R *
       (B + 96 * (S.L : ℝ) ^ 2 * (K * Real.exp (dsf0 S * (8 * (S.L : ℝ) ^ 3)) + 257 * B)) * S.L *
         ∑ p ∈ ptsB hM hR q, Real.exp (-((7 / 8 * dsf0 S - lam) * S.dF y.1 p.1)) *
           (divKind (N := N) (S := S) β).blk U s p := by
-    have hout := output_stage hM hR hme heM hD hLT hRM3 U Vq hM₃ hm he hR₀ hwide hΩ hC₁ hLip hC₂ hSecond q
+    have hout := output_stage hM hR hme heM hD hLT hRM3 U Vq hM₃ hm he hR₀ hwide hC₁ hLip hC₂ hSecond q
       hUVq hDataq hVTq hβ₀ hβ₁ hB hCoef hK0 hK (1 : ℂ) (Finset.univ : Finset Unit) (fun _ => f) y
     rw [norm_one, one_mul, Finset.univ_unique, Finset.sum_singleton] at hout
     have hE1 : scalarDirichletTransposeFactor hM hR hme heM hD U q f =
@@ -183,7 +185,7 @@ theorem len0_iii (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^ 3 ≤ ((S.R *
       Fop hme heM hD U q (Cop U f), (0 : Form1 N (SequenceAverages.N0 S))) y ≤
       4 * Zt * S.L * ∑ p ∈ ptsB hM hR q, Real.exp (-((7 / 8 * dsf0 S - lam) * S.dF y.1 p.1)) *
         (divKind (N := N) (S := S) β).blk U s p := by
-    have hz := terminal_stage_id hM hR hme heM hD hLT hRM3 U Vq hM₃ hm he hR₀ hwide hΩ hC₁ hLip hC₂ hSecond q
+    have hz := terminal_stage_id hM hR hme heM hD hLT hRM3 U Vq hM₃ hm he hR₀ hwide hC₁ hLip hC₂ hSecond q
       hUVq hDataq hVTq hβ₀ hβ₁ hKt0 hKt (1 : ℂ) (Cop U f) y
     dsimp only at hz
     rw [norm_one, one_mul, ← hZt] at hz

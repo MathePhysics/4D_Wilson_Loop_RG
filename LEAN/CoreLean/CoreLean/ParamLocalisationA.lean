@@ -1,7 +1,11 @@
 module
 
-public import CoreLean.ParamMonoF
+public import CoreLean.NearDerivComp
+public import CoreLean.WalkConn
 public import CoreLean.DetSetup
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

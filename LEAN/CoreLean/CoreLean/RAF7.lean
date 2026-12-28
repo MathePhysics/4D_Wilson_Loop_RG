@@ -1,8 +1,12 @@
 module
 
-public import CoreLean.RAF6
-public import CoreLean.RetainedPrincipalConstraint
-public import CoreLean.ChartLog
+public import CoreLean.RAF4
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import Mathlib.Algebra.Order.Archimedean.Real.Hom
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.RingTheory.Etale.Weakly
+public import Mathlib.RingTheory.PicardGroup
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

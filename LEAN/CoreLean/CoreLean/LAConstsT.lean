@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LAConsts
 public import CoreLean.LATransBound
 
 @[expose] public section

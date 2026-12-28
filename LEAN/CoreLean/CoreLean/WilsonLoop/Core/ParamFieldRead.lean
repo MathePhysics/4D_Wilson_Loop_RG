@@ -1,6 +1,9 @@
 module
 
 public import CoreLean.LAExpansion2
+public import CoreLean.ParamLocalisationE
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
 
 /-!
 # The parameters which the field with parameters reads

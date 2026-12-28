@@ -30,7 +30,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 
@@ -63,12 +63,14 @@ theorem Zq_vanish_far [NeZero N] (he : 1 ≤ e) {q : Cube S hM hR} (hq : (toDoma
     {x : Fine} (hx : bc S.toDomSeq x ∉ enl q 6) :
     Zq hM hR (inD_of_inDdir S hM hR hD hq) hme heM U w x = 0 := by
   classical
-  have hCs := scalarCubeDir_univ hM hR hme heM hD hq
+  -- the ball `cubeD` is the local Dirichlet domain of `□` on the torus
+  have hq₀ := inDdir_univ hD hq
+  have hCs := scalarCubeDir_univ hM hR hme heM (Or.inl rfl) hq₀
   -- a site within `2` of a point near `Ω_D^□` lies in `□̃⁵`
   have hmem5 : ∀ y x', y ∈ nearD S (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) →
       Blocks.dinf x' y ≤ 2 → x' ∈ enl q 5 := fun y x' hy hxy => by
     rw [← hCs] at hy
-    exact nearD_cubeDir_mem hme heM hD hq S hy hxy
+    exact nearD_cubeDir_mem hme heM _ hq₀ S hy hxy
   -- `x` is not within `1` of `Ω_D^□`
   have hfar1 : ∀ z, Blocks.dinf x z ≤ 1 → w z = 0 := fun z hz => by
     refine hw z fun hzC => hx ?_

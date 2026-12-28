@@ -35,7 +35,7 @@ open Classical in
 theorem terminal_stage_id (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^ 3 ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (U V : Config N (SequenceAverages.N0 S))
     (hM₃ : 3 ≤ S.mM) (hm : 2 ≤ m') (he : 2 ≤ e) (hR₀ : 21 * S.L ≤ S.L ^ (e - m'))
-    (hwide : WideDom S (S.ef ⁻¹' ΩD)) (hΩ : ∀ x : Fine, S.ef x ∈ ΩD)
+    (hwide : WideDom S (S.ef ⁻¹' ΩD))
     {α C₁ C₂ : ℝ} (hC₁ : 0 ≤ C₁)
     (hLip : ∀ x y, |PartitionUnity.prof x - PartitionUnity.prof y| ≤ C₁ * |x - y|)
     (hC₂ : 0 ≤ C₂)
@@ -182,7 +182,7 @@ theorem terminal_stage_id (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^ 3 �
     refine (SFBounds.holderNorm_sum_le S (ptsB hM hR q) _).trans ?_
     rw [hSk, Finset.mul_sum]
     refine Finset.sum_le_sum fun z _ => ?_
-    refine (terminal_hold_id hM hR hme heM hD V V hM₃ hm he hR₀ hwide hΩ hLT hC₁ hLip q (fun _ _ _ _ => rfl)
+    refine (terminal_hold_id hM hR hme heM hD V V hM₃ hm he hR₀ hwide hLT hC₁ hLip q (fun _ _ _ _ => rfl)
       hData hβ₀ hβ₁ hK0 hK z (blockPiece k z) (fun x hx => blockPiece_of_not_mem k z hx)
       (nrmB_nonneg _ _) (norm_blockPiece_le k z) p).trans ?_
     have hs := hshift2 p z0 hz0y hz0p z

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.BoxFunction6
 public import CoreLean.BoxDivision2
 
 @[expose] public section
@@ -60,9 +61,10 @@ theorem box_division_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
       (∀ x : Site (SequenceAverages.N0 S'), (zoneT S Q Z j (hjn.trans hnk)).ef
         (retained_comparison_lattice_size S' (zoneT S Q Z j (hjn.trans hnk)) hL hk hm ▸ x) ∈ Z →
           S'.ef x ∈ S'.Ω j) →
+    ∀ {W : Set (Site (SequenceAverages.N0 S'))}, SupportCollar S' W →
     ∀ (U₀ U₁ : Config N (SequenceAverages.N0 S')),
-      RegularField S' hG U₀ Q.P.aV0 → CriticalField S' hG U₀ →
-      RegularField S' hG U₁ Q.P.aV0 → CriticalField S' hG U₁ →
+      RegularOn S' hG W U₀ Q.P.aV0 → CriticalField S' hG U₀ →
+      RegularOn S' hG W U₁ Q.P.aV0 → CriticalField S' hG U₁ →
     ∀ (H : Form1 N (SequenceAverages.N0 S)) (u : Site (SequenceAverages.N0 S) → Matˣ), (∀ x, u x ∈ G.carrier) →
       (retained_comparison_lattice_size S' (zoneT S Q Z j (hjn.trans hnk)) hL hk hm ▸ U₁ :
           Config N (SequenceAverages.N0 S)) =
@@ -93,8 +95,7 @@ theorem box_division_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
   refine ⟨aF, 2 * c₂₀, min rF (min r₃ (P₀.C_d * (P₀.aV1' / P₀.C_d'))), haF, by positivity,
     lt_min hrF (lt_min hr₃ (by positivity)), ?_⟩
   intro S Q hSL hSame hϱ hM hβd n j hnk hj1 hjn Z hZ c z hfarA α₀ α₁ hα₀ hα₁ hα₀a hα₁a β φ hφ
-    S' hL hk hm hRMS hZΩ U₀ U₁ hreg₀ hcrit₀ hreg₁ hcrit₁ H u hu hU₁ ι _ ζ hζ rZ hrB hrc hsmall
-  have haV0 : 0 ≤ Q.P.aV0 := by rw [hSame.2.2.2.1]; exact hP₀.2.2.2.1.le
+    S' hL hk hm hRMS hZΩ W hcolU U₀ U₁ hreg₀ hcrit₀ hreg₁ hcrit₁ H u hu hU₁ ι _ ζ hζ rZ hrB hrc hsmall
   have hCdQ : Q.P.C_d * cubeEps S Q = P₀.C_d * (P₀.aV1' / P₀.C_d') := by
     unfold cubeEps
     rw [hSame.2.2.2.2.2.2.1, hSame.2.2.2.2.2.2.2.1, hSame.2.2.2.2.2.2.2.2.2.1]
@@ -124,9 +125,8 @@ theorem box_division_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
   beta_reduce at hs₀ hs₁
   rw [hC0] at hs₀
   rw [hC1] at hs₁
-  -- the identification by `lem:box-function`(ii) on the support `𝕋` of the old sequence
-  have hcolU : SupportCollar S' (Set.univ : Set (Site (SequenceAverages.N0 S'))) := fun _ _ _ _ => mem_univ _
-  have hE : ∀ (U : Config N (SequenceAverages.N0 S')), RegularField S' hG U Q.P.aV0 → CriticalField S' hG U →
+  -- the identification by `lem:box-function`(ii) on the support `W` of the old sequence
+  have hE : ∀ (U : Config N (SequenceAverages.N0 S')), RegularOn S' hG W U Q.P.aV0 → CriticalField S' hG U →
       ∀ (v : Site (SequenceAverages.N0 S) → Matˣ) (B : LBond (zoneT S Q Z j (hjn.trans hnk)) → Mat),
       SmallInGauge Q Z j (hjn.trans hnk) rZ
         (retained_comparison_lattice_size S' (zoneT S Q Z j (hjn.trans hnk)) hL hk hm ▸ U) v B →
@@ -136,9 +136,13 @@ theorem box_division_action (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
           (retained_comparison_lattice_size S' (zoneT S Q Z j (hjn.trans hnk)) hL hk hm ▸ U) :=
     fun U hreg hcr v B hs => by
       refine Eq.trans ?_ (actionW_mul_of_one φ _ hφ _).symm
-      exact hcrit S' hL hk hm Set.univ U hcolU hRMS
-        ((retained_support_critical_iff S' hG Set.univ hcolU hRMS U).1 hcr) (regularField_baseBounds S' U haV0 hreg)
-        (fun i x _ => hreg.1 i x) hZΩ (fun _ _ => mem_univ _) rZ v B hrF' hs
+      exact hcrit S' hL hk hm W U hcolU hRMS
+        ((retained_support_critical_iff S' hG W hcolU hRMS U).1 hcr) hreg.2
+        (fun i x _ => hreg.1 i x) hZΩ
+        (fun x hx => hcolU.mem hj1 (hZΩ _ (by
+          have e : ∀ {a b : ℕ} (h : a = b) (y : Site b), h ▸ (h.symm ▸ y : Site a) = y := by
+            intro a b h y; subst h; rfl
+          rw [e]; exact hx))) rZ v B hrF' hs
   -- `U_n = C(1)^u`
   have hs₁' := ((hgauge rZ hrF' _ v₁ _ hs₁).2 u hu)
   rw [← hU₁] at hs₁'

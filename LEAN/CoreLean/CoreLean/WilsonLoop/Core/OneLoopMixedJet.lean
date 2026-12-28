@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ComponentField
+public import CoreLean.WilsonLoop.Core.ComponentVertexFamilies
 public import CoreLean.WilsonLoop.Core.OneLoopJet
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.MixedJet
 

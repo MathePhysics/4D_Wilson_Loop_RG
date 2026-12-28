@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.NestedBoxes1
-public import CoreLean.CubeWBound
+public import CoreLean.NearDerivDecay
+public import CoreLean.NearChartOrbit
 
 @[expose] public section
 

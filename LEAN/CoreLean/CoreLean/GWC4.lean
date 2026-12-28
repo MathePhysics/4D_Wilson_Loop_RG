@@ -39,7 +39,7 @@ theorem gwC_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
         (S.toContSeq).r1 1 (gwCrate S N / 64) ≤ ((S.L ^ e : ℕ) : ℝ) →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {q : Cube S hM hR}
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] {q : Cube S hM hR}
         (hq : (toDomainsDirichlet S hM hR hD).InD q)
         (U : Config N (SequenceAverages.N0 S)) {α α₁ : ℝ}, 0 ≤ α → 0 ≤ α₁ → α + α₁ ≤ c →
         smallCfg G q.1 (enl q 9) U α α₁ →
@@ -55,7 +55,7 @@ theorem gwC_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
   obtain ⟨c, hcd⟩ : ∃ c : ℝ, c = min cG (min (1 / 32) (a / (18 * Lr ^ 2))) := ⟨_, rfl⟩
   have hcpos : 0 < c := by rw [hcd]; exact lt_min hcG (lt_min (by norm_num) (by positivity))
   refine ⟨m₀, hm₀, c, hcpos, KoW, CW', Koₜ, Cₜ, C1, hC10, ?_⟩
-  intro S hSh hRM21 hnn hM3 hM hR e m' hme heM he hmm hRe hr1 hD q hq U α α₁ hα hα₁ hc hU
+  intro S hSh hRM21 hnn hM3 hM hR e m' hme heM he hmm hRe hr1 ΩD hD hWD q hq U α α₁ hα hα₁ hc hU
   have hSL : S.L = 2 * h₀ + 1 := by rw [L_eq S, hSh]
   have hLS : Lr = (S.L : ℝ) := by rw [hLr, hSL]
   have hcG' : α + α₁ ≤ cG := hc.trans (hcd ▸ min_le_left _ _)

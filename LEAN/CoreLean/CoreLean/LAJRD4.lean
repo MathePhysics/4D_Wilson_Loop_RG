@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.GridOps
+public import CoreLean.GridGWDir2
 public import CoreLean.GridX0
 public import CoreLean.GridDG5
 public import CoreLean.LAJRD2

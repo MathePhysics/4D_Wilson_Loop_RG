@@ -9,6 +9,7 @@ of BALABAN_CORE.tex, at the step).
 module
 
 public import CoreLean.ParamTermMul
+public import CoreLean.StepActH
 public import CoreLean.StepActFact
 
 @[expose] public section
@@ -146,7 +147,7 @@ section Integral
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
-  (A : ActStep hG rM F hj hmw hC γ CD) {Λ : Finset (scaleGrid S (n + 1)).Idx} {Sb : Set (Bd S n)}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD) {Λ : Finset (scaleGrid S (n + 1)).Idx} {Sb : Set (Bd S n)}
   {Pr : Type*} [NormedAddCommGroup Pr] [NormedSpace ℂ Pr] {𝓛 : Set Pr} {𝔸 : Type*} [NormedCommRing 𝔸] [NormedAlgebra ℂ 𝔸]
   [NormOneClass 𝔸] [CompleteSpace 𝔸] {Gm : Type*} {κ E₀ εV t : ℝ} (d : FluctData G S n Λ Sb 𝓛 𝔸 Gm κ E₀ εV t)
 
@@ -180,7 +181,7 @@ theorem ActStep.forms_all {cA CA Cr : ℝ} (hc : ActConst F N (Module.finrank �
   exact ⟨⟨hQ.mem, hQ.low, fun x => (hQ.im x).trans (mul_le_mul_of_nonneg_right hη (len_nonneg x))⟩,
     fun z => nsq_transpose_le _ ((norm_reM_le _).trans (hB1.trans hb)) z, fun z => nsq_transpose_le _ (hB2.trans hb₂) z⟩
 
-lemma ActStep.AdmT.mono {A : ActStep hG rM F hj hmw hC γ CD} {W W' : Finset (scaleGrid S (n + 1)).Idx} {CA : ℝ}
+lemma ActStep.AdmT.mono {A : ActStep hG rM F hj hmw hC ΩD γ CD} {W W' : Finset (scaleGrid S (n + 1)).Idx} {CA : ℝ}
     {U : Config N (SequenceAverages.N0 (TT))} {w : QuadCoord hG (S := TT)} (h : A.AdmT W CA U w) (hW : W' ⊆ W) :
     A.AdmT W' CA U w := fun t ht => (h t ht).mono (A.Zm_mono hW)
 

@@ -131,16 +131,16 @@ theorem Hp_tendsto (hR : ∀ h, (X h).Radii Br a₀ a₁) (h₀ : Pm) {Z : Finse
     (hq₂ : ∀ b, q.2 b ∈ G.lie) {U : SupportedConfig 𝒢.S (RetainedSmallField.fineSet 𝒢.S ((X h₀).gs Z)) N}
     {A' : XBonds 𝒢.S ((X h₀).gs Z) → Matrix (Fin N) (Fin N) ℂ} {K : Form2 N (SequenceAverages.N0 𝒢.S)}
     {ψ : Form0 N (SequenceAverages.N0 𝒢.S)} {p : Form1 N (SequenceAverages.N0 𝒢.S)}
-    (r : 𝒢.StepRep Br hBr ((X h₀).gs Z) a₀ a₁ q U A' K ψ p) :
+    (r : 𝒢.StepRep Br hBr ((X h₀).gs Z) a₀ a₁ q U A' K ψ p) (ha : ∀ h, PairArgs 𝒢.OD (𝒞 h).T ((X h₀).gs Z) q U) :
     Tendsto (fun h => (X h).Hp 𝒱 hZ hZc q) (𝓝 h₀) (𝓝 ((X h₀).Hp 𝒱 hZ hZc q)) := by
-  have e : ∀ h, (X h).Hp 𝒱 hZ hZc q = (X h₀).A.actH ((RepFam.one (X h) hBr hQ (hR h) r).data 𝒱 hZ hZc) ∅ Z
+  have e : ∀ h, (X h).Hp 𝒱 hZ hZc q = (X h₀).A.actH ((RepFam.one (X h) hBr hQ (hR h) r (ha h)).data 𝒱 hZ hZc) ∅ Z
       (pt hG ((X h₀).Ur U) ((X h₀).repW q U A' K ψ p)) 0 := fun h =>
-    ((X h).Hp_rep 𝒱 hZ hZc (RepFam.one (X h) hBr hQ (hR h) r) (mem_univ 0)).trans
-      (congrArg (fun Φ => (X h).A.actH ((RepFam.one (X h) hBr hQ (hR h) r).data 𝒱 hZ hZc) ∅ Z Φ 0) ((X h).pt_repW r).symm)
+    ((X h).Hp_rep 𝒱 hZ hZc (RepFam.one (X h) hBr hQ (hR h) r (ha h)) (mem_univ 0)).trans
+      (congrArg (fun Φ => (X h).A.actH ((RepFam.one (X h) hBr hQ (hR h) r (ha h)).data 𝒱 hZ hZc) ∅ Z Φ 0) ((X h).pt_repW r).symm)
   rw [e h₀]
   refine (tendsto_congr e).2 ?_
   refine actH_tendsto (X h₀).A (X h₀).act ((X h₀).Ur_mem r.rep.real_mem) (X h₀).bs_sub isOpen_univ (fun h => (X h).cond.1)
-    (fun h => (RepFam.one (X h) hBr hQ (hR h) r).data 𝒱 hZ hZc) (fun h => funext fun g => g.elim) (fun h g => g.elim)
+    (fun h => (RepFam.one (X h) hBr hQ (hR h) r (ha h)).data 𝒱 hZ hZc) (fun h => funext fun g => g.elim) (fun h g => g.elim)
     ((X h₀).adm_repW hZ (hR h₀) r) (mem_univ 0) (fun b => ?_) (fun Y _ B hB => ?_) (fun g => g.elim) ∅
   · have h1 := cut_tendsto hG hcont.1 (𝒞 h₀).g_pos (hχ b)
     filter_upwards [h1] with z hz
@@ -154,7 +154,7 @@ theorem Hp_tendsto (hR : ∀ h, (X h).Radii Br a₀ a₁) (h₀ : Pm) {Z : Finse
     by_cases hY : 𝒢.YIn (gset 𝒢.S n Y) ((X h₀).gs Z)
     · simp only [hY, ite_true]
       exact ((𝒱.clauses 𝒢).2.1 𝒞 hcont h₀ B hA).2.1 Br hBr hQ a₀ a₁ ((hR h₀).loc hBr) ((X h₀).gs Z) ((X h₀).zcond hZ hZc) _ hY
-        q U A' K ψ p r hq₁ hq₂
+        q U A' K ψ p r (fun h => (ha h).anti (subset_union_left.trans hY.2)) hq₁ hq₂
     · simp only [hY, ite_false]
       exact tendsto_const_nhds
 
@@ -162,9 +162,9 @@ include hcont hcut hχ hBr hQ in
 /-- **`𝖤(W; q)` at a real pair of the space is continuous in the couplings.** -/
 theorem Ep_tendsto (hR : ∀ h, (X h).SpaceRadii Br a₀ a₁) {r : ℝ} (hr : G.IsLogRadius r) (hγ : 𝔫.γ ≤ Real.log (1 + r) / 3) (h₀ : Pm)
     {W : Finset (scaleGrid 𝒢.S (n + 1)).Idx} (hW : W ⊆ (X h₀).ΛF) {q : PairOn (N := N) 𝒢.S ((X h₀).gs W)}
-    (hq : q ∈ pairSpace₂ (𝒢.Q.withBr Br hBr) (n + 1) ((X h₀).gs W) a₀ a₁) (hq₁ : ∀ b, q.1 b ∈ G.carrier) (hq₂ : ∀ b, q.2 b ∈ G.lie) :
+    {U : SupportedConfig 𝒢.S (RetainedSmallField.fineSet 𝒢.S ((X h₀).gs W)) N} {A' : XBonds 𝒢.S ((X h₀).gs W) → Matrix (Fin N) (Fin N) ℂ}
+    (h : PairSpaceRep (𝒢.Q.withBr Br hBr) (n + 1) ((X h₀).gs W) a₀ a₁ a₀ q U A') (ha : ∀ h, PairArgs 𝒢.OD (𝒞 h).T ((X h₀).gs W) q U) (hq₁ : ∀ b, q.1 b ∈ G.carrier) (hq₂ : ∀ b, q.2 b ∈ G.lie) :
     Tendsto (fun h => (X h).Ep 𝒱 hW q) (𝓝 h₀) (𝓝 ((X h₀).Ep 𝒱 hW q)) := by
-  obtain ⟨U, A', h⟩ := hq
   have hε0 : 0 ≤ PolymerGrid.c7 * Real.exp (-3 * (11 / 10 * κ)) := (X h₀).eps_nonneg.trans (X h₀).thr₁
   refine polyE_tendsto (X h₀).kap_le.1 hε0 le_rfl (fun h' Z _ => ((X h').HW_le 𝒱 hW q Z).trans
     (mul_le_mul_of_nonneg_right (X h').thr₁ (Real.exp_pos _).le)) fun Z hZc hZ => ?_
@@ -173,6 +173,7 @@ theorem Ep_tendsto (hR : ∀ h, (X h).SpaceRadii Br a₀ a₁) {r : ℝ} (hr : G
   have h1 := Hp_tendsto X 𝒱 hcont hcut hχ hBr hQ (fun h' => (hR h').radii_of hBr) h₀ (hZ.trans hW) hZc
     (fun b => (congrArg (· ∈ G.carrier) (dite_eq_left (bond_mem_of_subset 𝒢.S (gset_mono hZ) b))).mpr (hq₁ _))
     (fun b => (congrArg (· ∈ G.lie) (dite_eq_left (bond_mem_of_subset 𝒢.S (gset_mono hZ) b))).mpr (hq₂ _)) r'
+    fun h' => ((ha h').anti (gset_mono hZ)).restrict (gset_mono hZ)
   have e : ∀ h', (X h').HW 𝒱 hW q Z = (X h').Hp 𝒱 (hZ.trans hW) hZc (restrictPairTo 𝒢.S ((X h₀).gs W) ((X h₀).gs Z) q) :=
     fun h' => dite_eq_left ⟨hZc, hZ⟩
   rw [e h₀]
@@ -185,7 +186,8 @@ include hcont hcut hχ hBr hQ in
 `𝐄^{(n+1)}_h(Z, q, z)` is continuous in the parameter `h`. -/
 theorem newE_continuous (hR : ∀ h, (X h).SpaceRadii Br a₀ a₁) {r : ℝ} (hr : G.IsLogRadius r) (hγ : 𝔫.γ ≤ Real.log (1 + r) / 3)
     {Z : Set 𝒢.Tr} (hZ : IsLocDomain 𝒢.S (n + 1) Z) (hZΛ : Z ⊆ 𝒢.Λ) {q : PairOn (N := N) 𝒢.S Z}
-    (hq : q ∈ pairSpace₂ (𝒢.Q.withBr Br hBr) (n + 1) Z a₀ a₁) (hq₁ : ∀ b, q.1 b ∈ G.carrier) (hq₂ : ∀ b, q.2 b ∈ G.lie) (z : 𝒢.Tr) :
+    {U : SupportedConfig 𝒢.S (RetainedSmallField.fineSet 𝒢.S Z) N} {A' : XBonds 𝒢.S Z → Matrix (Fin N) (Fin N) ℂ}
+    (hq : PairSpaceRep (𝒢.Q.withBr Br hBr) (n + 1) Z a₀ a₁ a₀ q U A') (ha : ∀ h, PairArgs 𝒢.OD (𝒞 h).T Z q U) (hq₁ : ∀ b, q.1 b ∈ G.carrier) (hq₂ : ∀ b, q.2 b ∈ G.lie) (z : 𝒢.Tr) :
     Continuous fun h => (X h).newE 𝒱 Br hBr Z q z := by
   refine continuous_iff_continuousAt.2 fun h₀ => ?_
   have hj : n + 1 ≤ 𝒢.S.k := 𝒢.step.lt_k
@@ -195,7 +197,7 @@ theorem newE_continuous (hR : ∀ h, (X h).SpaceRadii Br a₀ a₁) {r : ℝ} (h
     rw [e, (X h₀).gset_ΛF]
     exact hZΛ
   refine Tendsto.const_mul _ ?_
-  have h1 := Ep_tendsto X 𝒱 hcont hcut hχ hBr hQ hR hr hγ h₀ hW hq hq₁ hq₂
+  have h1 := Ep_tendsto X 𝒱 hcont hcut hχ hBr hQ hR hr hγ h₀ hW hq ha hq₁ hq₂
   have e : ∀ h, (X h).stepSum 𝒱 Br hBr ((X h₀).gs W) q = (X h).Ep 𝒱 hW q + (X h₀).Ed Br hBr ((X h₀).gs W) q +
       (X h₀).Zd Br hBr ((X h₀).gs W) q := fun h =>
     congrArg (· + (X h₀).Ed Br hBr ((X h₀).gs W) q + (X h₀).Zd Br hBr ((X h₀).gs W) q) (congrFun ((X h).Et_gs 𝒱 hW) q)

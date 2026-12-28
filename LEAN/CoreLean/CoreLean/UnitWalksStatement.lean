@@ -78,7 +78,8 @@ def GammaS (S : SeqDom) (n : ℕ) (ΩD : Set (Tor (ellT S.L S.mT))) (U : Config 
 
 /-- **A configuration as in `thm:walks`** (the hypotheses of `retained_walk_series_and_holder_bounds`, for the old
 sequence `T` with its Dirichlet domain): `𝐔 = e^{iA}U₀` near the domain, `U₀` with values in `G` and regular on the
-wide class with `α₀`, `A` with values in `𝔤^c` and covariantly regular with `α₁`, `L^{m_M}α₀ + α₁ ≤ a_w`. -/
+wide class with `α₀`, `A` with values in `𝔤^c` and covariantly regular with `α₁`, `L^{m_M}α₀ + α₁ ≤ a_w`; and `𝐔` has
+values in `G^c` at all bonds. -/
 def WalkConfig (G : GaugeGroup N) (T : SeqDom) (ΩD : Set (Tor (ellT T.L T.mT))) (aw : ℝ)
     (U : Config N (SequenceAverages.N0 T)) : Prop :=
   ∃ (U₀ : Config N (SequenceAverages.N0 T)) (α₀ : ℝ) (A : Form1 N (SequenceAverages.N0 T)) (α₁ : ℝ),
@@ -86,7 +87,7 @@ def WalkConfig (G : GaugeGroup N) (T : SeqDom) (ΩD : Set (Tor (ellT T.L T.mT)))
     (∀ μ x, x ∈ SFBounds.nearD T (T.ef ⁻¹' ΩD) → A μ x ∈ G.lieC) ∧ 0 ≤ α₁ ∧
     RegCovFieldOn T (SFBounds.nearD T (T.ef ⁻¹' ΩD)) U₀ A α₁ ∧
     (∀ μ x, x ∈ SFBounds.nearD T (T.ef ⁻¹' ΩD) → U μ x = expU (Complex.I • A μ x) * U₀ μ x) ∧
-    (T.L : ℝ) ^ T.mM * α₀ + α₁ ≤ aw
+    (T.L : ℝ) ^ T.mM * α₀ + α₁ ≤ aw ∧ ∀ μ x, U μ x ∈ G.complexified
 
 open Classical in
 /-- **The restriction `1_S`** of the data on the layers to the layer bonds of the bonds of `S`. -/

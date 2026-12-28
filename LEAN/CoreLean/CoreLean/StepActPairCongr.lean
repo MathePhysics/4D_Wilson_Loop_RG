@@ -33,7 +33,7 @@ local notation "TT" => walkSeq S n mw hmw hC
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
-  (A : ActStep hG rM F hj hmw hC γ CD) (hRX : 32 * S.L ≤ F.RX + 9)
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD) (hRX : 32 * S.L ≤ F.RX + 9)
 
 lemma zero_smul_two {T : SeqDom} (B B' : (LBond T → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond T → Matrix (Fin N) (Fin N) ℂ)) :
     (0 : ℂ) • B = (0 : ℂ) • B' := by
@@ -51,7 +51,7 @@ namespace ActStep
 omit [NeZero N] A in
 /-- **Admissibility for `𝔔_ΓX` on `W` depends only on the quadruple on `W`.** -/
 theorem admissible_eqOn {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R}
-    {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT T.L T.mT)))} {RW' : ℕ} {ccube cE : ℝ} {RX : ℕ} {cGam : ℝ}
+    {ΩD : Set (Tor (ellT T.L T.mT))} {hD : GridDirichlet T hM hR ΩD} [Fact (T.IsWide ΩD)] {RW' : ℕ} {ccube cE : ℝ} {RX : ℕ} {cGam : ℝ}
     {RW n : ℕ} {cGam' γ β : ℝ} {W : Set (Site (SequenceAverages.N0 T))} {Φ Φ' : Quad T N}
     (h : Admissible hD RW' (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) W Φ)
     (hE : Φ'.EqOn Φ W) :

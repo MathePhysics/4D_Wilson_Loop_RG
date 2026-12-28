@@ -1,62 +1,33 @@
 module
 
 public import CoreLean.RetainedDataExtension
+public import CoreLean.SupportContinuation
+public import CoreLean.WilsonLoop.Core.AverageDomain
 public import CoreLean.WilsonLoop.Core.BlockAverageNearOne
+public import CoreLean.WilsonLoop.Core.CentralBond
 public import CoreLean.WilsonLoop.Core.CentralBondAverage
+public import CoreLean.WilsonLoop.Core.LayerDeviation
 public import CoreLean.WilsonLoop.Core.StepCascade
+public import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
+public import CoreLean.WilsonLoop.Core.UnitAverageEstimates
 public import CoreLean.WilsonLoop.Lattice.BondEnds
 
+@[expose] public section
+
 /-!
-# The averages of close fields, and the central bond
+# Two fields which are close off the central bonds and have the same averages
 
-Two gauge fields whose values on the bonds of the two blocks of a bond `c` of the coarse lattice
-are within `δ` of each other have averages at `c` within `C δ`, when the loops of `c` are small
-(Core `prop:relative-average-order`(vi) for one step; `eq:average`).  With `lem:central-bond` this
-gives the form of `eq:old-tests-central` in the proof of Core `lem:old-tests`(i): if two fields `V`,
-`R` have *the same* average at `c` and are within `δ` of each other on the bonds of the two blocks
-other than the central bond `b_0`, then they are within `C δ` of each other on `b_0` too.
+Core, `eq:old-tests-central` in the proof of `lem:old-tests`(i), which uses `lem:central-bond` and `prop:relative-average-order`(vi).  If two gauge fields on `T^{(n)}` are within `t` of one another
+at the bonds of a union of blocks which are not central bonds, if they have the same averages at the bonds of `T^{(n+1)}` there, and if the plaquettes of one of them are small, then they are within
+`K t` of one another at all the bonds of the set.
 
-## Main statements
-
-* `CoreLean.WilsonLoop.norm_blockAverage_mul_inv_sub_one_le_of_avgLoopsAt`: the averages of two
-  fields whose loops and whose bonds are near each other.
-* `CoreLean.WilsonLoop.exists_norm_blockAverage_mul_inv_sub_one_le`: the averages of two close
-  fields.
-* `CoreLean.WilsonLoop.exists_norm_unitCentralBond_sub_one_le_of_blockAverage_eq`: the central bond
-  of two close fields with the same average.
-* `CoreLean.WilsonLoop.exists_norm_centralBondAt_sub_one_le_of_stepAverage_eq`: the same for two
-  fields of `T^{(n)}` and a bond of `T^{(n+1)}` (`Scales.centralBondAt`), of which one has small
-  plaquettes in the two blocks.
-* `CoreLean.WilsonLoop.exists_apply_centralBondAt_eq_of_stepAverage_eq`: two fields of `T^{(n)}`
-  with the same average at `c` which agree at the other bonds of the two blocks agree at `b_0`.
-* `CoreLean.WilsonLoop.Scales.centralBondAt_mem_bondsWithin_bondCells_iff`: the central bond of `c`
-  is the only central bond with both ends in the two blocks of `c`.
-
-## Implementation notes
-
-* The hypothesis on the reference field is on its loops (`Config.AvgLoopsAt`), not on its plaquettes
-  as in `prop:relative-average-order`: with small loops the logarithm in `eq:average-exponent` is
-  Lipschitz, and no gauge is needed.  Small plaquettes in the two blocks give small loops, with the
-  factor `4 √N L²` (`Scales.avgLoopsAt_of_plaqDev_le`).  The constants depend on `L`, `G` and `r_G`
-  only.
-* `prop:relative-average-order`(vi) for the averages of all orders is
-  `exists_bondDeviation_fieldAverage_move_move_le` (`Core/MovedAverageDeviation.lean`): there the
-  second field is a moved field `e^{iA} e^{iA'} U`, given with its form `A`, which is small at every
-  bond of the blocks.  Here the average is of order one and two fields are given, without a form of
-  which one is a move, as the two fields of `eq:old-tests-central` are.
-* Upstream's `RetainedDataExtension.dataExtension_avgM_reference_stability` is the comparison with
-  one reference field, the straight one (`AxialReference.V0`), all of whose loops are `1`.
-* Both fields have values in `G`.  The complex case of `prop:relative-average-order` is not treated
-  here.
-
-## References
-
-* Core (`BALABAN_CORE.tex`), `def:average`, `prop:relative-average-order`(vi), `lem:central-bond`,
-  `lem:old-tests` (`eq:old-tests-central`).
+* `plaqDev_le_add_four_mul`: the plaquettes of two fields which are close are close.
+* `exists_norm_sub_le_unitCentralBond`: the statement at one bond of the block lattice.
+* `Scales.exists_norm_sub_le_of_stepStarBonds`: the statement on a union of blocks.
 -/
 
-@[expose] public section
+open Finset
 
 open scoped Matrix.Norms.L2Operator
 
@@ -64,353 +35,200 @@ noncomputable section
 
 namespace CoreLean
 
-variable {N : ℕ}
+namespace WilsonLoop
+
+open CubeGrid BlockHolonomies
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-open LatticePaths LatticeKappa
+/-- **The plaquettes of two fields which are close on the bonds of the plaquette are close.** -/
+theorem plaqDev_le_add_four_mul {n : ℕ} [NeZero n] {U V : GField G n} {t : ℝ} {p : Site n × Fin 4 × Fin 4}
+    (h : ∀ σ w, w ∈ plaqCorners p.1 p.2.1 p.2.2 → w + unit n σ ∈ plaqCorners p.1 p.2.1 p.2.2 → ‖((U σ w : GLN) : Mat) - (V σ w : GLN)‖ ≤ t) :
+    (plaqDev U p : ℝ) ≤ plaqDev V p + 4 * t := by
+  obtain ⟨x, μ, ν⟩ := p
+  have hN : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
+  have hu : ∀ (F : GField G n) (W : GLN), W ∈ [F.toConfig μ x, F.toConfig ν (x + unit n μ), F.toConfig μ (x + unit n ν), F.toConfig ν x] →
+      (W : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ := fun F W hW => by
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hW
+    rcases hW with rfl | rfl | rfl | rfl <;> exact G.unitary _ (SetLike.coe_mem _)
+  have h1 := SupportCont.hs_plaq_sub_le U.toConfig V.toConfig μ ν x (hu U) (hu V)
+  have hb : ∀ σ w, w ∈ plaqCorners x μ ν → w + unit n σ ∈ plaqCorners x μ ν → hs (((U.toConfig σ w : GLN) : Mat) - ((V.toConfig σ w : GLN) : Mat)) ≤ t := fun σ w a b =>
+    (hs_le_opNorm hN _).trans (h σ w a b)
+  have c1 : x ∈ plaqCorners x μ ν := by simp [plaqCorners]
+  have c2 : x + unit n μ ∈ plaqCorners x μ ν := by simp [plaqCorners]
+  have c3 : x + unit n ν ∈ plaqCorners x μ ν := by simp [plaqCorners]
+  have c4 : x + unit n μ + unit n ν ∈ plaqCorners x μ ν := by simp [plaqCorners]
+  have b1 := hb μ x c1 c2
+  have b2 := hb ν _ c2 c4
+  have b3 := hb μ _ c3 (add_right_comm x (unit n μ) (unit n ν) ▸ c4)
+  have b4 := hb ν x c1 c3
+  have h2 := hs_add_le (((plaq U.toConfig μ ν x : GLN) : Mat) - ((plaq V.toConfig μ ν x : GLN) : Mat)) (((plaq V.toConfig μ ν x : GLN) : Mat) - 1)
+  rw [sub_add_sub_cancel] at h2
+  rw [coe_plaqDev, coe_plaqDev]
+  linarith only [h1, h2, b1, b2, b3, b4]
 
-namespace Average
+/-- The distance of the quotient of two elements of `G` from `1` is their distance. -/
+theorem norm_coe_mul_inv_sub_one (X Y : G.carrier) : ‖((X * Y⁻¹ : G.carrier) : GLN).val - 1‖ = ‖((X : GLN) : Mat) - (Y : GLN)‖ := by
+  rw [Subgroup.coe_mul, Subgroup.coe_inv]
+  exact LatticeKappa.norm_mul_inv_sub_one'' (G.unitary _ Y.2)
 
-variable {ι : Type*} [Fintype ι] {P P' : ι → Type*} [∀ x, Fintype (P x)] [∀ x, Fintype (P' x)]
+variable [CompactSpace G.carrier] {r : ℝ}
 
-/-- **The averages of two close families of transports** (`eq:average`): if the loops of both
-families are in `G` and in the ball of radius `r_G`, on which the logarithm has the Lipschitz
-constant `K`, corresponding loops are within `δ` of each other, and the straight transports have
-`‖k k₂⁻¹ - 1‖ ≤ δ'`, then the averages have `‖M M₂⁻¹ - 1‖ ≤ K δ + δ'`. -/
-theorem norm_avg_mul_inv_sub_one_le {G : GaugeGroup N} (hG : G.LieInput) {r : ℝ}
-    (hr : G.IsLogRadius r) {K : NNReal}
-    (hK : LipschitzOnWith K (LogM (N := N)) (Metric.closedBall 1 r))
-    {g g₂ : ∀ x, P x → GLN} {h h₂ : ι → GLN} {g' g₂' : ∀ x, P' x → GLN} {k k₂ : GLN}
-    (hl : ∀ x Γ Γ', loop g h g' k x Γ Γ' ∈ G.carrier)
-    (hl₂ : ∀ x Γ Γ', loop g₂ h₂ g₂' k₂ x Γ Γ' ∈ G.carrier)
-    (hb : ∀ x Γ Γ', InBall r (loop g h g' k x Γ Γ'))
-    (hb₂ : ∀ x Γ Γ', InBall r (loop g₂ h₂ g₂' k₂ x Γ Γ')) {δ δ' : ℝ} (hδ : 0 ≤ δ)
-    (hd : ∀ x Γ Γ', ‖(loop g h g' k x Γ Γ' : Mat) - loop g₂ h₂ g₂' k₂ x Γ Γ'‖ ≤ δ)
-    (hk : ‖((k * k₂⁻¹ : GLN) : Mat) - 1‖ ≤ δ') :
-    ‖((avg (InBall r) logU g h g' k * (avg (InBall r) logU g₂ h₂ g₂' k₂)⁻¹ : GLN) : Mat) - 1‖ ≤
-      K * δ + δ' := by
-  have hβ : IsSelfAdjoint (beta logU g h g' k) :=
-    (GaugeGroup.beta_logU_mem_lie hG hr g h g' k hl hb).1
-  have hβ₂ : IsSelfAdjoint (beta logU g₂ h₂ g₂' k₂) :=
-    (GaugeGroup.beta_logU_mem_lie hG hr g₂ h₂ g₂' k₂ hl₂ hb₂).1
-  -- the exponents
-  have hsub : ‖beta logU g h g' k - beta logU g₂ h₂ g₂' k₂‖ ≤ K * δ := by
-    have e : beta logU g h g' k - beta logU g₂ h₂ g₂' k₂ = ∑ x, ∑ Γ, ∑ Γ', wt P P' x •
-        ((1 / Complex.I : ℂ) •
-          (logU (loop g h g' k x Γ Γ') - logU (loop g₂ h₂ g₂' k₂ x Γ Γ'))) := by
-      simp only [beta, smul_sub, Finset.sum_sub_distrib]
-    rw [e]
-    refine norm_wsum_le _ (by positivity) fun x Γ Γ' ↦ ?_
-    rw [norm_smul, one_div, norm_inv, Complex.norm_I, inv_one, one_mul]
-    refine (hK.norm_sub_le (mem_closedBall_iff_norm.2 (hb x Γ Γ'))
-      (mem_closedBall_iff_norm.2 (hb₂ x Γ Γ'))).trans ?_
-    gcongr
-    exact hd x Γ Γ'
-  have hE := isU_expU_I_smul hβ
-  have hE₂ := isU_expU_I_smul hβ₂
-  -- `M M₂⁻¹ = e^{iβ} (k k₂⁻¹) e^{-iβ₂}`
-  set E := expU (Complex.I • beta logU g h g' k)
-  set E₂ := expU (Complex.I • beta logU g₂ h₂ g₂' k₂)
-  have e : avg (InBall r) logU g h g' k * (avg (InBall r) logU g₂ h₂ g₂' k₂)⁻¹ =
-      E * (k * k₂⁻¹) * E₂⁻¹ := by
-    rw [avg, avg, ite_eq_left hb, ite_eq_left hb₂]
-    change E * k * (E₂ * k₂)⁻¹ = _
-    group
-  rw [e, norm_mul_inv_sub_one'' hE₂]
-  calc ‖((E * (k * k₂⁻¹) : GLN) : Mat) - E₂‖
-      = ‖(E : Mat) * (((k * k₂⁻¹ : GLN) : Mat) - 1) + ((E : Mat) - E₂)‖ := by
-        rw [Units.val_mul]; congr 1; noncomm_ring
-    _ ≤ ‖((k * k₂⁻¹ : GLN) : Mat) - 1‖ + ‖(E : Mat) - E₂‖ := by
-        refine (norm_add_le _ _).trans ?_
-        rw [CStarRing.norm_mem_unitary_mul _ hE]
-    _ ≤ δ' + K * δ := add_le_add hk ((norm_expU_sub_expU_le hβ hβ₂).trans hsub)
-    _ = _ := add_comm _ _
-
-end Average
-
-namespace WilsonLoop
-
-open BlockPaths AverageHolo CoreLean.Average CubeGrid
-
-variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
-
-omit [CompactSpace G.carrier] in
-/-- The transports of two fields along a path in the two blocks of a bond, which are within `δ` of
-each other on the bonds of these blocks, are within `|γ| δ` of each other. -/
-theorem norm_hol_mul_inv_sub_one_le_of_blockPair {n : ℕ} [NeZero (L * n)] {μ : Fin 4} {y : Site n}
-    {V R : GField G (L * n)} {δ : ℝ}
-    (hd : ∀ b ∈ Form1.bondsIn (blockPair L μ y),
-      ‖(((V b.1 b.2 * (R b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ δ)
-    (γ : List (Bond (L * n))) (hγ : ∀ t ∈ γ, blockPair L μ y t.site ∧ blockPair L μ y t.plus) :
-    ‖((V.toConfig.hol γ * (R.toConfig.hol γ)⁻¹ : GLN) : Mat) - 1‖ ≤ γ.length * δ :=
-  hol_ratio V.isGaugeField_toConfig R.isGaugeField_toConfig γ fun t ht ↦
-    RetainedVariational.dataExtension_oriented_ratio _ _ V.isGaugeField_toConfig
-      R.isGaugeField_toConfig {w | blockPair L μ y w} (fun σ w hw hw' ↦ hd (σ, w) ⟨hw, hw'⟩) t
-      (hγ t ht).1 (hγ t ht).2
-
-omit [CompactSpace G.carrier] in
-/-- **The loops of a bond `c` for two close fields** are within `6 L δ` of each other, if the fields
-are within `δ` of each other on the bonds of the two blocks of `c`: a loop has at most `6 L`
-bonds. -/
-theorem norm_hol_lpathZ_sub_le_of_blockPair {n : ℕ} [NeZero (L * n)] (hL : Odd L) (hn : 2 ≤ n)
-    {μ : Fin 4} {y : Site n} {V R : GField G (L * n)} {δ : ℝ} (hδ : 0 ≤ δ)
-    (hd : ∀ b ∈ Form1.bondsIn (blockPair L μ y),
-      ‖(((V b.1 b.2 * (R b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ δ)
-    (x : Pts (L / 2)) (Γ Γ' : Ords (offP (L / 2) x)) :
-    ‖((V.toConfig.hol (lpathZ (scaleSite L y) μ (L : ℤ) (offP (L / 2)) (ordG (L / 2)) x Γ Γ') :
-        GLN) : Mat) -
-      R.toConfig.hol (lpathZ (scaleSite L y) μ (L : ℤ) (offP (L / 2)) (ordG (L / 2)) x Γ Γ')‖ ≤
-        6 * L * δ := by
-  rw [← norm_mul_inv_sub_one'' (G.unitary _ (R.isGField_toConfig.hol_mem _))]
-  refine (norm_hol_mul_inv_sub_one_le_of_blockPair hd _
-    fun t ht ↦ blockPair_of_mem_lpathZ hL hn ht).trans ?_
-  gcongr
-  exact_mod_cast length_lpathZ_le hL (scaleSite L y) μ x Γ Γ'
-
-omit [CompactSpace G.carrier] in
-/-- **The loops of a close field are small**: if the loops of `c` for `R` are within `c₀` of `1`,
-and `V` is within `δ` of `R` on the bonds of the two blocks of `c`, then the loops of `c` for `V`
-are within `c₀ + 6 L δ` of `1`. -/
-theorem _root_.CoreLean.Config.AvgLoopsAt.of_close {n : ℕ} [NeZero (L * n)] (hL : Odd L)
-    (hn : 2 ≤ n) {μ : Fin 4} {y : Site n} {V R : GField G (L * n)} {c₀ δ : ℝ} (hδ : 0 ≤ δ)
-    (hd : ∀ b ∈ Form1.bondsIn (blockPair L μ y),
-      ‖(((V b.1 b.2 * (R b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ δ)
-    (hR : R.toConfig.AvgLoopsAt c₀ L μ y) : V.toConfig.AvgLoopsAt (c₀ + 6 * L * δ) L μ y :=
-  fun x Γ Γ' ↦ (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans
-    ((add_le_add (norm_hol_lpathZ_sub_le_of_blockPair hL hn hδ hd x Γ Γ') (hR x Γ Γ')).trans_eq
-      (add_comm _ _))
-
-/-- **The averages of two fields from their loops and bonds** (Core, `def:average`): let the loops
-of `c` for both fields lie in the ball of radius `r_G`, on which the logarithm has the Lipschitz
-constant `K`, let corresponding loops be within `ε` of each other, and let the fields be within `δ`
-of each other on the bonds of the two blocks of `c`.  Then `‖M(V)(c) M(R)(c)⁻¹ - 1‖ ≤ K ε + L δ`.
-The factor of `δ` is the length of the straight path of `c`. -/
-theorem norm_blockAverage_mul_inv_sub_one_le_of_avgLoopsAt (hr : G.IsLogRadius r) {K : NNReal}
-    (hK : LipschitzOnWith K (LogM (N := N)) (Metric.closedBall 1 r)) (hL : Odd L) {n : ℕ}
-    [NeZero (L * n)] (hn : 2 ≤ n) {μ : Fin 4} {y : Site n} {V R : GField G (L * n)} {ε δ : ℝ}
-    (hε : 0 ≤ ε) (hV : V.toConfig.AvgLoopsAt r L μ y) (hR : R.toConfig.AvgLoopsAt r L μ y)
-    (hl : ∀ (x : Pts (L / 2)) (Γ Γ' : Ords (offP (L / 2) x)),
-      ‖((V.toConfig.hol (lpathZ (scaleSite L y) μ (L : ℤ) (offP (L / 2)) (ordG (L / 2)) x Γ Γ') :
-          GLN) : Mat) -
-        R.toConfig.hol (lpathZ (scaleSite L y) μ (L : ℤ) (offP (L / 2)) (ordG (L / 2)) x Γ Γ')‖ ≤ ε)
-    (hd : ∀ b ∈ Form1.bondsIn (blockPair L μ y),
-      ‖(((V b.1 b.2 * (R b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ δ) :
-    ‖(((blockAverage G hr L V μ y * (blockAverage G hr L R μ y)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤
-      K * ε + L * δ := by
-  have hstr : ‖((V.toConfig.hol (segZ μ (scaleSite L y) (L : ℤ)) *
-      (R.toConfig.hol (segZ μ (scaleSite L y) (L : ℤ)))⁻¹ : GLN) : Mat) - 1‖ ≤ L * δ := by
-    have h := norm_hol_mul_inv_sub_one_le_of_blockPair hd (segZ μ (scaleSite L y) (L : ℤ))
-      (blockPair_of_mem_blockPaths hL hn μ y 0).2.2.2
-    rwa [length_segZ, Int.natAbs_natCast] at h
-  exact norm_avg_mul_inv_sub_one_le G.lieInput_of_compactSpace hr hK (δ := ε) (δ' := L * δ)
-    (g := fun x Γ ↦ V.toConfig.hol (stair (scaleSite L y) (offP (L / 2) x) (ordG (L / 2) x Γ) 0))
-    (h := fun x ↦ V.toConfig.hol (segZ μ (ofs (scaleSite L y) (offP (L / 2) x)) (L : ℤ)))
-    (g' := fun x Γ ↦ V.toConfig.hol (stair (ofs (scaleSite L y) (Pi.single μ (L : ℤ)))
-      (offP (L / 2) x) (ordG (L / 2) x Γ) 0))
-    (k := V.toConfig.hol (segZ μ (scaleSite L y) (L : ℤ)))
-    (g₂ := fun x Γ ↦ R.toConfig.hol (stair (scaleSite L y) (offP (L / 2) x) (ordG (L / 2) x Γ) 0))
-    (h₂ := fun x ↦ R.toConfig.hol (segZ μ (ofs (scaleSite L y) (offP (L / 2) x)) (L : ℤ)))
-    (g₂' := fun x Γ ↦ R.toConfig.hol (stair (ofs (scaleSite L y) (Pi.single μ (L : ℤ)))
-      (offP (L / 2) x) (ordG (L / 2) x Γ) 0))
-    (k₂ := R.toConfig.hol (segZ μ (scaleSite L y) (L : ℤ)))
-    (fun x Γ Γ' ↦ by rw [loop_eq_holZ]; exact V.isGField_toConfig.hol_mem _)
-    (fun x Γ Γ' ↦ by rw [loop_eq_holZ]; exact R.isGField_toConfig.hol_mem _)
-    (fun x Γ Γ' ↦ by rw [loop_eq_holZ]; exact hV x Γ Γ')
-    (fun x Γ Γ' ↦ by rw [loop_eq_holZ]; exact hR x Γ Γ') hε
-    (fun x Γ Γ' ↦ by rw [loop_eq_holZ, loop_eq_holZ]; exact hl x Γ Γ') hstr
-
-/-- **The averages of two close fields** (Core `prop:relative-average-order`(vi) for one step):
-for odd `L` there are numbers `c₀ > 0` and `C`, which depend on `L`, `G` and `r_G` only, such that
-for a bond `c` of the coarse lattice and gauge fields `V`, `R` with `‖V(b) R(b)⁻¹ - 1‖ ≤ δ ≤ c₀` on
-the bonds of the two blocks of `c`, if the loops of `c` for `R` are within `c₀` of `1`, then
-`‖M(V)(c) M(R)(c)⁻¹ - 1‖ ≤ C δ`. -/
-theorem exists_norm_blockAverage_mul_inv_sub_one_le (hr : G.IsLogRadius r) (hL : Odd L) :
-    ∃ c > 0, ∃ C ≥ (0 : ℝ), ∀ {n : ℕ} [NeZero (L * n)], 2 ≤ n → ∀ (μ : Fin 4) (y : Site n)
-      (V R : GField G (L * n)) {δ : ℝ}, 0 ≤ δ → δ ≤ c →
-      (∀ b ∈ Form1.bondsIn (blockPair L μ y),
-        ‖(((V b.1 b.2 * (R b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ δ) →
-      R.toConfig.AvgLoopsAt c L μ y →
-        ‖(((blockAverage G hr L V μ y * (blockAverage G hr L R μ y)⁻¹ : G.carrier) : GLN) : Mat) -
-          1‖ ≤ C * δ := by
-  obtain ⟨K, hK⟩ := hr.exists_lipschitzOnWith_logM
-  have hr₀ := hr.pos
-  refine ⟨r / (1 + 6 * L), by positivity, K * (6 * L) + L, by positivity, ?_⟩
-  intro n _ hn μ y V R δ hδ₀ hδ hd hR
-  have hcr : r / (1 + 6 * L) * (1 + 6 * (L : ℝ)) = r := div_mul_cancel₀ _ (by positivity)
-  have hcr' : r / (1 + 6 * L) ≤ r := div_le_self hr₀.le (by linarith [Nat.cast_nonneg (α := ℝ) L])
-  have hbV : V.toConfig.AvgLoopsAt r L μ y := fun x Γ Γ' ↦
-    (hR.of_close hL hn hδ₀ hd x Γ Γ').trans <| by
-      have : 6 * (L : ℝ) * δ ≤ 6 * L * (r / (1 + 6 * L)) := by gcongr
-      linarith
-  exact (norm_blockAverage_mul_inv_sub_one_le_of_avgLoopsAt hr hK hL hn (by positivity) hbV
-    (fun x Γ Γ' ↦ (hR x Γ Γ').trans hcr')
-    (norm_hol_lpathZ_sub_le_of_blockPair hL hn hδ₀ hd) hd).trans_eq (by ring)
-
-/-- **The central bond of two close fields with the same average** (Core, `lem:old-tests`(i),
-`eq:old-tests-central`): for odd `L` there are numbers `c₀ > 0` and `C`, which depend on `L`, `G`
-and `r_G` only, with the following property.  Let `V`, `R` be gauge fields with
-`‖V(b) R(b)⁻¹ - 1‖ ≤ δ ≤ c₀` on the bonds of the two blocks of a bond `c` of the coarse lattice
-other than its central bond `b_0`, with `M(V)(c) = M(R)(c)`, and let the loops of `c` for `R` be
-within `c₀` of `1`.  Then `‖V(b_0) R(b_0)⁻¹ - 1‖ ≤ C δ`.
-
-The proof is the Core's: `lem:central-bond` (`exists_norm_unitCentralBond_sub_one_le`) for `V` and
-the field `Ũ` which is `R` on `b_0` and `V` on the other bonds; the average of `Ũ` is close to that
-of `R` (`exists_norm_blockAverage_mul_inv_sub_one_le`), which is that of `V`. -/
-theorem exists_norm_unitCentralBond_sub_one_le_of_blockAverage_eq (hr : G.IsLogRadius r)
-    (hL : Odd L) :
-    ∃ c > 0, ∃ C ≥ (0 : ℝ), ∀ {n : ℕ} [NeZero (L * n)], 2 ≤ n → ∀ (c' : Fin 4 × Site n)
-      (V R : GField G (L * n)) {δ : ℝ}, 0 ≤ δ → δ ≤ c →
-      (∀ b ∈ Form1.bondsIn (blockPair L c'.1 c'.2), b ≠ unitCentralBond L c' →
-        ‖(((V b.1 b.2 * (R b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ δ) →
-      R.toConfig.AvgLoopsAt c L c'.1 c'.2 →
-      blockAverage G hr L V c'.1 c'.2 = blockAverage G hr L R c'.1 c'.2 →
-        ‖(((V (unitCentralBond L c').1 (unitCentralBond L c').2 *
-          (R (unitCentralBond L c').1 (unitCentralBond L c').2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤
-            C * δ := by
-  obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_norm_blockAverage_mul_inv_sub_one_le hr hL
-  obtain ⟨c₉, hc₉, -, H₉⟩ := exists_norm_unitCentralBond_sub_one_le hr hL
-  refine ⟨min c₁ (min (c₉ / (1 + 6 * L)) (c₉ / (C₁ + 1))), by positivity,
-    Real.pi * (L : ℝ) ^ 3 * C₁, by positivity, ?_⟩
-  intro n _ hn c' V R δ hδ₀ hδ hd hR hM
-  set c := min c₁ (min (c₉ / (1 + 6 * L)) (c₉ / (C₁ + 1))) with hc
-  have h₁ : c ≤ c₁ := min_le_left _ _
-  have h₂ : c * (1 + 6 * L) ≤ c₉ :=
-    (le_div_iff₀ (by positivity)).1 ((min_le_right _ _).trans (min_le_left _ _))
-  have h₃ : c * (C₁ + 1) ≤ c₉ :=
-    (le_div_iff₀ (by positivity)).1 ((min_le_right _ _).trans (min_le_right _ _))
-  -- the field `Ũ`
+/-- **Two fields which are close off the central bond of `c` and have the same average at `c`** (Core, `eq:old-tests-central`) are close at the central bond. -/
+theorem exists_norm_sub_le_unitCentralBond (hr : G.IsLogRadius r) {L : ℕ} (hL : Odd L) (hL1 : 1 < L) :
+    ∃ c₀ K : ℝ, 0 < c₀ ∧ 1 ≤ K ∧ ∀ {m : ℕ} [NeZero m] [NeZero (L * m)], 3 ≤ m → 2 * L + 2 ≤ L * m → ∀ (U V : GField G (L * m)) (c : Fin 4 × Site m) {t α : ℝ},
+      0 ≤ t → t ≤ c₀ → 0 ≤ α → α ≤ c₀ →
+      (∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → (σ, w) ≠ unitCentralBond L c → ‖((U σ w : GLN) : Mat) - (V σ w : GLN)‖ ≤ t) →
+      PlaqBoundHS V.toConfig {z | blockPair L c.1 c.2 z} α →
+      blockAverage G hr L U c.1 c.2 = blockAverage G hr L V c.1 c.2 →
+      ‖((U c.1 (unitCentralBond L c).2 : GLN) : Mat) - (V c.1 (unitCentralBond L c).2 : GLN)‖ ≤ K * t := by
   classical
-  set U' : GField G (L * n) := fun σ w ↦ if (σ, w) = unitCentralBond L c' then R σ w else V σ w
-    with hU'
-  have hbU' : U' (unitCentralBond L c').1 (unitCentralBond L c').2 =
-      R (unitCentralBond L c').1 (unitCentralBond L c').2 := ite_eq_left rfl
-  have hd' : ∀ b ∈ Form1.bondsIn (blockPair L c'.1 c'.2),
-      ‖(((U' b.1 b.2 * (R b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ δ := fun b hbc ↦ by
-    by_cases hb : b = unitCentralBond L c'
-    · rw [show U' b.1 b.2 = R b.1 b.2 from ite_eq_left hb, mul_inv_cancel]
-      simpa using hδ₀
-    · rw [show U' b.1 b.2 = V b.1 b.2 from ite_eq_right hb]
-      exact hd b hbc hb
-  -- the loops of `Ũ`
-  have hloop : U'.toConfig.AvgLoopsAt c₉ L c'.1 c'.2 := fun x Γ Γ' ↦
-    (hR.of_close hL hn hδ₀ hd' x Γ Γ').trans (by nlinarith)
-  -- the averages
-  have hav := H₁ hn c'.1 c'.2 U' R hδ₀ (hδ.trans h₁) hd' fun x Γ Γ' ↦ (hR x Γ Γ').trans h₁
-  have hav' : ‖(((blockAverage G hr L V c'.1 c'.2 * (blockAverage G hr L U' c'.1 c'.2)⁻¹ :
-      G.carrier) : GLN) : Mat) - 1‖ ≤ C₁ * δ := by
-    refine le_of_eq_of_le ?_ hav
-    have e : (((blockAverage G hr L V c'.1 c'.2 * (blockAverage G hr L U' c'.1 c'.2)⁻¹ :
-        G.carrier) : GLN)) = ((blockAverage G hr L U' c'.1 c'.2 *
-          (blockAverage G hr L R c'.1 c'.2)⁻¹ : G.carrier) : GLN)⁻¹ := by
-      rw [hM, ← Subgroup.coe_inv, mul_inv_rev, inv_inv]
-    rw [e, norm_inv_sub_one' (G.unitary _ (Subtype.prop _))]
-  have h := H₉ hn c' V U' (fun b _ hb ↦ (ite_eq_right hb).symm) hloop
-    (hav'.trans (by nlinarith))
-  rw [hbU'] at h
-  refine h.trans ?_
-  rw [mul_assoc _ C₁]
-  gcongr
+  obtain ⟨c₉, hc₉, -, Hcb⟩ := exists_centralBond (N := N) G hr hL hL1
+  obtain ⟨β, hβ, Hnt⟩ := exists_isNearTrivialWith_of_plaqBoundHS G hr.pos hL
+  have hr₀ := unitRadius_pos hr.pos hL.pos
+  set r₀ := unitRadius r L with hr₀d
+  have hLp : (0 : ℝ) < L := by exact_mod_cast hL.pos
+  have hsN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N))
+  set q : ℝ := Real.sqrt N * (4 * (L : ℝ) ^ 2) with hq
+  have hq0 : 0 < q := by positivity
+  refine ⟨min (min β (c₉ / (5 * q))) (min (r / 1) (min (r₀ / 8) (c₉ * r₀ / 8))), max 1 (Real.pi * (L : ℝ) ^ 4 * (8 / r₀)),
+    lt_min (lt_min hβ (by positivity)) (lt_min (by have := hr.pos; positivity) (lt_min (by positivity) (by positivity))), le_max_left _ _, ?_⟩
+  intro m _ _ hm h2L U V c t α ht0 ht hα0 hα hUV hP havg
+  have htβ := hα.trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hq5 : ∀ {s : ℝ}, s ≤ min (min β (c₉ / (5 * q))) (min (r / 1) (min (r₀ / 8) (c₉ * r₀ / 8))) → s * (5 * q) ≤ c₉ := fun h =>
+    (le_div_iff₀ (by positivity)).1 (h.trans ((min_le_left _ _).trans (min_le_right _ _)))
+  have htr : t ≤ r := (ht.trans ((min_le_right _ _).trans (min_le_left _ _))).trans_eq (div_one r)
+  have ht8 : t ≤ r₀ / 8 := ht.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
+  have ht9 : t ≤ c₉ * r₀ / 8 := ht.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _)))
+  -- the field which is `U` on the two blocks, but `V` at the central bond
+  set T : GField G (L * m) := fun σ w => if blockPair L c.1 c.2 w ∧ blockPair L c.1 c.2 (w + unit _ σ) ∧ (σ, w) ≠ unitCentralBond L c then U σ w else V σ w with hT
+  have hTV : ∀ σ w, ‖((T σ w : GLN) : Mat) - (V σ w : GLN)‖ ≤ t := fun σ w => by
+    by_cases h : blockPair L c.1 c.2 w ∧ blockPair L c.1 c.2 (w + unit _ σ) ∧ (σ, w) ≠ unitCentralBond L c
+    · rw [show T σ w = U σ w from ite_eq_left h]; exact hUV σ w h.1 h.2.1 h.2.2
+    · rw [show T σ w = V σ w from ite_eq_right h, sub_self, norm_zero]; exact ht0
+  have hTb : T c.1 (unitCentralBond L c).2 = V c.1 (unitCentralBond L c).2 := ite_eq_right fun h => h.2.2 rfl
+  -- its loops are near `1`
+  have hloops : T.toConfig.AvgLoopsAt c₉ L c.1 c.2 := by
+    refine T.avgLoopsAt_of_plaqBoundHS hL (α := α + 4 * t) (by positivity) ?_ c.1 c.2 fun μ ν z hz => ?_
+    · have h1 := hq5 ht
+      have h2 := hq5 hα
+      have h3 : Real.sqrt N * (4 * (L : ℝ) ^ 2 * (α + 4 * t)) = q * α + 4 * (q * t) := by rw [hq]; ring
+      linarith only [h1, h2, h3]
+    · have h1 := plaqDev_le_add_four_mul (U := T) (V := V) (p := (z, μ, ν)) fun σ w _ _ => hTV σ w
+      have h2 : (plaqDev V (z, μ, ν) : ℝ) ≤ α := hP μ ν z ⟨blockPair_of_mem_regB hL h2L hz.1, blockPair_of_mem_regB hL h2L hz.2.1, blockPair_of_mem_regB hL h2L hz.2.2.1, blockPair_of_mem_regB hL h2L hz.2.2.2⟩
+      exact h1.trans (add_le_add_left h2 _)
+  -- its average is near that of `V`
+  obtain ⟨u, A, hA, -, -⟩ := Hnt h2L V.toConfig c (fun σ w _ _ => GField.isGField_toConfig _ σ w) hα0 htβ hP
+  set B : Form1 N (L * m) := fun σ w => (1 / Complex.I : ℂ) • LogM (((T σ w * (V σ w)⁻¹ : G.carrier) : GLN) : Mat) with hB
+  have hgr : ∀ σ w, ‖(((T σ w * (V σ w)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ t := fun σ w => (norm_coe_mul_inv_sub_one _ _).trans_le (hTV σ w)
+  have hBn : ‖B‖ ≤ 2 * t := by
+    refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun σ => (pi_norm_le_iff_of_nonneg (by positivity)).2 fun w => ?_
+    refine (hr.norm_smul_logM_le (T σ w * (V σ w)⁻¹).2 ((hgr σ w).trans htr)).trans ?_
+    exact mul_le_mul (by linarith only [Real.pi_le_four]) (hgr σ w) (norm_nonneg _) (by norm_num)
+  have hmove : AverageHolo.moveC V.toConfig B = T.toConfig := by
+    funext σ w
+    have h3 : expU (Complex.I • B σ w) = ((T σ w * (V σ w)⁻¹ : G.carrier) : GLN) := Units.ext (by
+      rw [expU_val, hB, smul_smul, mul_one_div_cancel Complex.I_ne_zero, one_smul, exp_LogM (((hgr σ w).trans htr).trans_lt hr.lt_one)])
+    show expU (Complex.I • B σ w) * (V σ w : GLN) = (T σ w : GLN)
+    rw [h3]; simp
+  have hbn : blockNorm L c B ≤ 2 * t := (blockNorm_le_norm c B).trans hBn
+  have hbn0 := blockNorm_nonneg (L := L) c B
+  have hbr : blockNorm L c B ≤ r₀ / 4 := hbn.trans (by linarith only [ht8])
+  have hm2 : 2 ≤ m := (by norm_num : 2 ≤ 3).trans hm
+  have hX4 := norm_blockAverage_mul_inv_sub_one_le hr hL hm2 hA (B := B) (hbr.trans_lt (by linarith only [hr₀]))
+  set X : Mat := (((AverageHolo.moveC V.toConfig B).blockAverage r L c.1 c.2 * (V.toConfig.blockAverage r L c.1 c.2)⁻¹ : GLN) : Mat) with hX
+  have hlog : ‖LogM X‖ ≤ 4 / r₀ * t := by
+    have h1 : LogM X = Complex.I • unitAvgLog r L V.toConfig B c.1 c.2 := by
+      rw [unitAvgLog, smul_smul, mul_one_div_cancel Complex.I_ne_zero, one_smul]
+    rw [h1, norm_smul, Complex.norm_I, one_mul, unitAvgLog_apply_eq_add]
+    have h2 := norm_unitQ_apply_le hr hL hm2 hA B
+    have h3 := norm_unitC_apply_le hr hL hm2 hA hbr
+    have h4 : 4 * blockNorm L c B ^ 2 / r₀ ^ 2 ≤ blockNorm L c B / r₀ := by
+      rw [div_le_div_iff₀ (by positivity) hr₀]
+      have h5 : blockNorm L c B * (4 * blockNorm L c B) ≤ blockNorm L c B * r₀ := mul_le_mul_of_nonneg_left (by linarith only [hbr]) hbn0
+      have h6 := mul_le_mul_of_nonneg_right h5 hr₀.le
+      linarith only [h6]
+    have h5 : blockNorm L c B / r₀ ≤ 2 * t / r₀ := div_le_div_of_nonneg_right hbn hr₀.le
+    refine (norm_add_le _ _).trans ((add_le_add h2 (h3.trans h4)).trans ?_)
+    have h6 : 4 / r₀ * t = 2 * t / r₀ + 2 * t / r₀ := by ring
+    linarith only [h5, h6]
+  have hX1 : ‖X - 1‖ ≤ 8 / r₀ * t := by
+    have h1 := RegularAverages.norm_LogM_sub_le (hX4.trans (by norm_num : (1 / 4 : ℝ) ≤ 1 / 2))
+    have h2 : ‖X - 1‖ ≤ ‖LogM X‖ + ‖LogM X - (X - 1)‖ := by
+      have := norm_sub_le (LogM X) (LogM X - (X - 1)); rwa [sub_sub_cancel] at this
+    have h3 : 2 * ‖X - 1‖ ^ 2 ≤ 2 * (1 / 4 * ‖X - 1‖) := by
+      rw [sq]; exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hX4 (norm_nonneg _)) (by norm_num)
+    have h4 : 8 / r₀ * t = 2 * (4 / r₀ * t) := by ring
+    linarith only [h1, h2, h3, h4, hlog]
+  have hav : ‖((blockAverage G hr L U c.1 c.2 * (blockAverage G hr L T c.1 c.2)⁻¹ : G.carrier) : GLN).val - 1‖ ≤ 8 / r₀ * t := by
+    rw [havg, norm_coe_mul_inv_sub_one, norm_sub_rev, ← norm_coe_mul_inv_sub_one]
+    rw [hX, hmove] at hX1
+    exact hX1
+  have h8 : 8 / r₀ * t ≤ c₉ := by
+    have h1 := mul_le_mul_of_nonneg_left ht9 (by positivity : 0 ≤ 8 / r₀)
+    refine h1.trans_eq ?_
+    field_simp
+  have key := Hcb hm2 U T c (fun ρ z hz hne => (ite_eq_left ⟨hz.1, hz.2, hne⟩).symm) c₉ le_rfl (fun x Γ Γ' => hloops x Γ Γ') (hav.trans h8)
+  rw [norm_coe_mul_inv_sub_one, hTb] at key
+  refine key.trans (((mul_le_mul_of_nonneg_left hav (by positivity)).trans_eq (by ring)).trans (mul_le_mul_of_nonneg_right (le_max_right 1 (Real.pi * (L : ℝ) ^ 4 * (8 / r₀))) ht0))
 
-/-! ### The central bonds of a step -/
-
-namespace Scales
-
-variable {S : Scales} {n : ℕ} {hn : n + 1 ≤ S.k}
-
-/-- **The central bond of `c` is the only central bond in the two blocks of `c`** (Core, the proof
-of `lem:old-tests`(i), "The central bonds": "the bonds of `T^{(n)}` with both ends in them, other
-than `b_0`, belong to `(□''^{∼2})^*`"): the ends of the central bond of `c'` lie in the blocks of
-the ends of `c'`. -/
-theorem centralBondAt_mem_bondsWithin_bondCells_iff {c c' : Fin 4 × Site (S.cellNum (n + 1))} :
-    S.centralBondAt n hn c' ∈ S.bondsWithin n (by omega) (S.bondCells hn c) ↔ c' = c := by
-  have key : ∀ y : Site (S.cellNum (n + 1)), (S.cells (n + 1) hn).centre y ∈ S.bondCells hn c ↔
-      y = c.2 ∨ y = c.2 + unit _ c.1 := fun y ↦
-    mem_bondCells.trans (by rw [CubeGrid.cubeOf_centre (g := S.cells (n + 1) hn) y]; rfl)
-  refine (centralBondAt_mem_bondsWithin_iff (S.isUnion_bondCells hn c)).trans
-    (mem_bondsWithin.trans ((and_congr (key _) (key _)).trans ?_))
-  refine ⟨fun h ↦ bond_eq_of_ends_eq (S.three_le_cellNum_succ hn) h.1 h.2, ?_⟩
-  rintro rfl
-  exact ⟨Or.inl rfl, Or.inr rfl⟩
-
-end Scales
-
-/-- **The central bond of two close fields of `T^{(n)}` with the same average** (Core,
-`lem:old-tests`(i), `eq:old-tests-central`): there are numbers `c₀ > 0` and `C`, which depend on
-`L`, `G` and `r_G` only, with the following property.  Let `V`, `R` be gauge fields of `T^{(n)}`
-with `‖V(b) R(b)⁻¹ - 1‖ ≤ δ ≤ c₀` on the bonds with both ends in the two blocks of a bond `c` of
-`T^{(n+1)}` other than its central bond `b_0`, with `M(V)(c) = M(R)(c)`, and let the plaquettes of
-`R` with corners in these blocks be at most `c₀`.  Then `‖V(b_0) R(b_0)⁻¹ - 1‖ ≤ C δ`.  The loops of
-`c` for `R` are small by `lem:average-domain`(i) (`Scales.avgLoopsAt_of_plaqDev_le`). -/
-theorem exists_norm_centralBondAt_sub_one_le_of_stepAverage_eq (hr : G.IsLogRadius r) (L : ℕ) :
-    ∃ c₀ > 0, ∃ C ≥ (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {n : ℕ} (hn : n + 1 ≤ S.k)
-      (c : Fin 4 × Site (S.cellNum (n + 1))) (V R : GField G (S.cellNum n)) {δ : ℝ},
-      0 ≤ δ → δ ≤ c₀ →
-      (∀ b ∈ S.bondsWithin n (by omega) (S.bondCells hn c), b ≠ S.centralBondAt n hn c →
-        ‖(((V b.1 b.2 * (R b.1 b.2)⁻¹ : G.carrier) : GLN) : Mat) - 1‖ ≤ δ) →
-      (∀ p : Site (S.cellNum n) × Fin 4 × Fin 4,
-        DomainSeq.plaqCornerSites n (by omega) p ⊆ S.bondCells hn c → (plaqDev R p : ℝ) ≤ c₀) →
-      stepAverage S hr n hn V c.1 c.2 = stepAverage S hr n hn R c.1 c.2 →
-        ‖(((V (S.centralBondAt n hn c).1 (S.centralBondAt n hn c).2 *
-          (R (S.centralBondAt n hn c).1 (S.centralBondAt n hn c).2)⁻¹ : G.carrier) : GLN) : Mat) -
-            1‖ ≤ C * δ := by
-  by_cases hL : Odd L
+/-- **Two fields which are close off the central bonds of a union of blocks and have the same averages there are close** (Core, `eq:old-tests-central`): for a union `X` of blocks of `T^{(n+1)}`. -/
+theorem Scales.exists_norm_sub_le_of_stepStarBonds (hr : G.IsLogRadius r) (L : ℕ) :
+    ∃ c₀ K : ℝ, 0 < c₀ ∧ 1 ≤ K ∧ ∀ {S : Scales}, S.L = L → ∀ {n : ℕ} (hn : n + 1 ≤ S.k) {X : Finset (Site S.size)}, (S.cells (n + 1) hn).IsUnion X →
+      ∀ {V V' : GField G (S.cellNum n)} {t α : ℝ}, 0 ≤ t → t ≤ c₀ → 0 ≤ α → α ≤ c₀ →
+      (∀ b ∈ S.stepStarBonds n hn X, b ∈ S.bondsWithin n (Nat.le_of_succ_le hn) X → ‖((V b.1 b.2 : GLN) : Mat) - (V' b.1 b.2 : GLN)‖ ≤ t) →
+      (∀ p : Site (S.cellNum n) × Fin 4 × Fin 4, DomainSeq.plaqCornerSites n (Nat.le_of_succ_le hn) p ⊆ X → (plaqDev V' p : ℝ) ≤ α) →
+      (∀ c ∈ S.bondsWithin (n + 1) hn X, stepAverage S hr n hn V c.1 c.2 = stepAverage S hr n hn V' c.1 c.2) →
+      ∀ b ∈ S.bondsWithin n (Nat.le_of_succ_le hn) X, ‖((V b.1 b.2 : GLN) : Mat) - (V' b.1 b.2 : GLN)‖ ≤ K * t := by
+  by_cases hL : Odd L ∧ 1 < L
   swap
-  · exact ⟨1, one_pos, 0, le_rfl, fun {S} hS ↦ absurd (hS ▸ S.odd_L) hL⟩
-  obtain ⟨c₁, hc₁, C, hC, h⟩ := exists_norm_unitCentralBond_sub_one_le_of_blockAverage_eq hr hL
-  have hden : 0 < Real.sqrt N * (4 * (L : ℝ) ^ 2) + 1 := by positivity
-  refine ⟨min c₁ (c₁ / (Real.sqrt N * (4 * (L : ℝ) ^ 2) + 1)), by positivity, C, hC, ?_⟩
-  intro S hS n hn c V R δ hδ₀ hδ hd hP hM
-  subst hS
-  set c₀ := min c₁ (c₁ / (Real.sqrt N * (4 * (S.L : ℝ) ^ 2) + 1)) with hc₀
-  have hc₀₀ : 0 < c₀ := by positivity
-  have hsmall : Real.sqrt N * (4 * (S.L : ℝ) ^ 2 * c₀) ≤ c₁ := by
-    have := (le_div_iff₀ hden).1 (min_le_right c₁ _ : c₀ ≤ _)
-    nlinarith
-  have e := (S.L_mul_cellNum_succ (j := n) (by omega)).symm
-  have hcast : ∀ w : Site (S.L * S.cellNum (n + 1)),
-      w.cast e.symm = fun σ ↦ ((w σ).val : ZMod (S.cellNum n)) :=
-    fun w ↦ Site.cast_eq_natCast_val ..
-  have hloops := S.avgLoopsAt_of_plaqDev_le hn (S.isUnion_bondCells hn c) le_rfl (V := R) hc₀₀.le
-    hsmall c.1 c.2 (S.centre_mem_bondCells_left hn c) (S.centre_mem_bondCells_right hn c) hP
-  have key := h (S.two_le_cellNum _) c (V.cast e) (R.cast e) hδ₀ (hδ.trans (min_le_left _ _))
-    (fun ⟨σ, w⟩ ⟨hw, hw'⟩ hb ↦ ?_) hloops hM
-  · rwa [GField.cast_apply_eq, GField.cast_apply_eq] at key
-  · rw [GField.cast_apply_eq, GField.cast_apply_eq]
-    refine hd (σ, w.cast e.symm) (Scales.mem_bondsWithin.2 ⟨?_, ?_⟩) fun hb' ↦ hb ?_
-    · rw [hcast]
-      exact S.centre_natCast_val_mem_bondCells hn hw
-    · have h' := S.centre_natCast_val_mem_bondCells hn hw'
-      rwa [← hcast, Site.cast_add_unit] at h'
-    · exact Prod.ext (congrArg Prod.fst hb' : σ = _)
-        (Site.cast_injective _ (congrArg Prod.snd hb' : w.cast e.symm = _))
-
-/-- **The average determines the central bond** (Core, `lem:central-bond`; the case `δ = 0` of
-`exists_norm_centralBondAt_sub_one_le_of_stepAverage_eq`): there is a number `c₀ > 0`, which depends
-on `L`, `G` and `r_G` only, with the following property.  Let `V`, `R` be gauge fields of `T^{(n)}`
-which agree on the bonds with both ends in the two blocks of a bond `c` of `T^{(n+1)}` other than
-its central bond `b_0`, with `M(V)(c) = M(R)(c)`, and let the plaquettes of `R` with corners in
-these blocks be at most `c₀`.  Then `V(b_0) = R(b_0)`. -/
-theorem exists_apply_centralBondAt_eq_of_stepAverage_eq (hr : G.IsLogRadius r) (L : ℕ) :
-    ∃ c₀ > 0, ∀ {S : Scales}, S.L = L → ∀ {n : ℕ} (hn : n + 1 ≤ S.k)
-      (c : Fin 4 × Site (S.cellNum (n + 1))) (V R : GField G (S.cellNum n)),
-      (∀ b ∈ S.bondsWithin n (by omega) (S.bondCells hn c), b ≠ S.centralBondAt n hn c →
-        V b.1 b.2 = R b.1 b.2) →
-      (∀ p : Site (S.cellNum n) × Fin 4 × Fin 4,
-        DomainSeq.plaqCornerSites n (by omega) p ⊆ S.bondCells hn c → (plaqDev R p : ℝ) ≤ c₀) →
-      stepAverage S hr n hn V c.1 c.2 = stepAverage S hr n hn R c.1 c.2 →
-        V (S.centralBondAt n hn c).1 (S.centralBondAt n hn c).2 =
-          R (S.centralBondAt n hn c).1 (S.centralBondAt n hn c).2 := by
-  obtain ⟨c₀, hc₀, C, -, h⟩ := exists_norm_centralBondAt_sub_one_le_of_stepAverage_eq hr L
-  refine ⟨c₀, hc₀, fun {S} hS {n} hn c V R hVR hP hM ↦ ?_⟩
-  have key := h hS hn c V R le_rfl hc₀.le (fun b hb hne ↦ ?_) hP hM
-  · rw [mul_zero] at key
-    exact mul_inv_eq_one.1
-      (Subtype.ext (Units.ext (sub_eq_zero.1 (norm_le_zero_iff.1 key))))
-  · rw [hVR b hb hne, mul_inv_cancel]
-    simp
+  · exact ⟨1, 1, one_pos, le_rfl, fun {S} hS => absurd ⟨hS ▸ S.odd_L, hS ▸ S.one_lt_L⟩ hL⟩
+  obtain ⟨c₀, K, hc₀, hK, H⟩ := exists_norm_sub_le_unitCentralBond (N := N) (G := G) hr hL.1 hL.2
+  refine ⟨c₀, K, hc₀, hK, ?_⟩
+  intro S hSL n hn X hX V V' t α ht0 ht hα0 hα hstar hP hav b hb
+  subst hSL
+  by_cases hbs : b ∈ S.stepStarBonds n hn X
+  · exact (hstar b hbs hb).trans (le_mul_of_one_le_left ht0 hK)
+  have hbm : b ∈ S.bondsMeeting n (Nat.le_of_succ_le hn) X := mem_bondsMeeting.2 (.inl (mem_bondsWithin.1 hb).1)
+  obtain ⟨c, rfl⟩ : ∃ c, S.centralBondAt n hn c = b := by
+    by_contra hne
+    exact hbs (mem_stepStarBonds.2 ⟨hbm, fun c _ h => hne ⟨c, h⟩⟩)
+  have hc := (centralBondAt_mem_bondsWithin_iff hX).1 hb
+  have e : S.L * S.cellNum (n + 1) = S.cellNum n := S.L_mul_cellNum_succ (by omega)
+  have hm : 3 ≤ S.cellNum (n + 1) := S.three_le_cellNum_succ hn
+  have hmem : ∀ {w : Site (S.L * S.cellNum (n + 1))}, blockPair S.L c.1 c.2 w → (S.cells n (Nat.le_of_succ_le hn)).centre (w.cast e : Site (S.cellNum n)) ∈ X := fun {w} hw => by
+    have h : blockPair S.L c.1 c.2 ((w.cast e : Site (S.cellNum n)).cast e.symm) := by rwa [Site.cast_symm_cast e w]
+    exact centre_mem_of_blockPair hX hc h
+  have h1 : ∀ σ w, blockPair S.L c.1 c.2 w → blockPair S.L c.1 c.2 (w + unit _ σ) → (σ, w) ≠ unitCentralBond S.L c →
+      ‖(((V.cast e.symm) σ w : GLN) : Mat) - ((V'.cast e.symm) σ w : GLN)‖ ≤ t := fun σ w h1 h2 hne => by
+    have hw2 : (S.cells n (Nat.le_of_succ_le hn)).centre ((w.cast e : Site (S.cellNum n)) + unit (S.cellNum n) σ) ∈ X := by
+      have h := hmem h2
+      rwa [Site.cast_add_unit e w σ] at h
+    have hns : (σ, w.cast e) ∈ S.stepStarBonds n hn X := mem_stepStarBonds.2 ⟨mem_bondsMeeting.2 (.inl (hmem h1)), fun c' _ (h : S.centralBondAt n hn c' = (σ, w.cast e)) => by
+      have h4 : (unitCentralBond S.L c').1 = σ := congrArg Prod.fst h
+      have h5 : (unitCentralBond S.L c').2.cast e = w.cast e := congrArg Prod.snd h
+      have h3 : unitCentralBond S.L c' = (σ, w) := Prod.ext h4 (Site.cast_injective e h5)
+      by_cases hcc : c' = c
+      · exact hne (hcc ▸ h3.symm)
+      · exact not_blockPair_unitCentralBond S.odd_L hm hcc (by rw [h3, show c'.1 = σ from h4]; exact ⟨h1, h2⟩)⟩
+    have h6 := hstar (σ, w.cast e) hns (mem_bondsWithin.2 ⟨hmem h1, hw2⟩)
+    rw [GField.cast_apply_eq, GField.cast_apply_eq]
+    exact h6
+  have h2 : PlaqBoundHS (V'.cast e.symm).toConfig {z | blockPair S.L c.1 c.2 z} α := (plaqBoundHS_cast_iff e.symm V' _ α).2 fun μ ν z hz => by
+    refine hP (z, μ, ν) ?_
+    simp only [DomainSeq.plaqCornerSites, Finset.insert_subset_iff, Finset.singleton_subset_iff]
+    exact ⟨centre_mem_of_blockPair hX hc hz.1, centre_mem_of_blockPair hX hc hz.2.1, centre_mem_of_blockPair hX hc hz.2.2.1, centre_mem_of_blockPair hX hc hz.2.2.2⟩
+  have h3 := hav c hc
+  unfold stepAverage at h3
+  have h4 := H hm (S.two_mul_L_add_two_le hn) (V.cast e.symm) (V'.cast e.symm) c ht0 ht hα0 hα h1 h2 h3
+  rw [GField.cast_apply_eq, GField.cast_apply_eq] at h4
+  exact h4
 
 end WilsonLoop
 
 end CoreLean
+
+end

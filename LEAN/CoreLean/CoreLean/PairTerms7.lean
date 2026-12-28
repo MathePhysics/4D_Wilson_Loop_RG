@@ -1,7 +1,8 @@
 module
 
+public import CoreLean.PresLieBase
+public import CoreLean.DetGauge
 public import CoreLean.PairTerms6
-public import CoreLean.RemCountTerms
 public import CoreLean.PairTerms5
 public import CoreLean.LADomGauge
 public import CoreLean.LAGaugeJ

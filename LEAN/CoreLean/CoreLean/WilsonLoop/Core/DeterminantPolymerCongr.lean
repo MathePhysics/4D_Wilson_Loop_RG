@@ -92,7 +92,7 @@ term by term. -/
 theorem IsPairFunction.determinantPolymerTerm_congr
     {𝔔 : WalkFamilies.DomFamily (S := T) (hM := hM) (hR := hR) (N := N)}
     (hF : F.IsPairFunction G 𝔔) (hρ : 1 ≤ ρ) {Sb : Finset (LBond T)} {X : Finset g.Idx}
-    {Φ Φ' : Quad T N} (ho : Φ.IsCore G) (ho' : Φ'.IsCore G)
+    {Φ Φ' : Quad T N} (hO : VOk G Φ) (hO' : VOk G Φ')
     (hΦ : WalkFamilies.Admissible hD RW 𝔔 (g.innerSites X) Φ)
     (hΦ' : WalkFamilies.Admissible hD RW 𝔔 (g.innerSites X) Φ') (hU : Φ.U = Φ'.U)
     (hJ : ∀ μ x, (∀ ν, ν ≠ μ → LatticePaths.PlaqIn (g.innerSites X) μ ν x ∧
@@ -104,7 +104,7 @@ theorem IsPairFunction.determinantPolymerTerm_congr
       (Yc := {g.cubeOf (cm c)}) (σ := X.erase (g.cubeOf (cm c)))
       (fun Δ hΔ hΔσ ↦ piecewise_eq_of_notMem _ _ _ hΔσ) (F.walk ι) hι
     rwa [singleton_union, insert_erase hcX] at this
-  refine hF ι Φ Φ' ho ho' (fun q r hq hr hqr ↦ hΦ q r hq hr (hqr.trans hsub))
+  refine hF ι Φ Φ' hO hO' (fun q r hq hr hqr ↦ hΦ q r hq hr (hqr.trans hsub))
     (fun q r hq hr hqr ↦ hΦ' q r hq hr (hqr.trans hsub)) ⟨hU, fun μ x hx ↦ hJ μ x fun ν hν ↦ ?_⟩
   exact ⟨LatticePaths.PlaqIn.mono (hx ν hν).1 hsub, LatticePaths.PlaqIn.mono (hx ν hν).2 hsub⟩
 

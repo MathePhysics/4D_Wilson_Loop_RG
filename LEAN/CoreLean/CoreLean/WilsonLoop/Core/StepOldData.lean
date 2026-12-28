@@ -3,8 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.CubeUnion
 public import CoreLean.WilsonLoop.Core.GridParentCentre
 public import CoreLean.WilsonLoop.Core.RegularDataLayers
-public import CoreLean.WilsonLoop.Core.StepOldBackground
-
+public import CoreLean.WilsonLoop.Core.OldSequenceMovedMinimal
 /-!
 # The data of the old sequence of a step — the remark after `def:step-setting`
 

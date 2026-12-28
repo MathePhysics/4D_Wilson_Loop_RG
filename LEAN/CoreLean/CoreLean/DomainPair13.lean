@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.DomainPair12
+public import CoreLean.DomainPair5
+public import CoreLean.DomainPair6
+public import CoreLean.RegMem1
 
 @[expose] public section
 
@@ -119,7 +121,7 @@ theorem domainPair_i_ii_v (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
   have hVeq' : V = supportMove U A' := funext fun b => (hVeq b).symm
   have hΩ2 : (univSeq S n hn).Ω (n + 2) = ∅ := ite_eq_right_of_eq_false _ _ (eq_false (by omega))
   obtain ⟨⟨hNE, hI⟩, hII, -, -, hV⟩ := hLP (univSeq S n hn) n (Q.toUniv n hn) hSL hSame hϱ hn hΩ2 h27 hmc hM
-    Y hY α₀ α₁ hα₀ hα₁ (hsmall.trans k1) U V A' hUG hA'l hVeq' hPl hA'b
+    Y hY Y (layerSupport_self (univSeq S n hn) Y) α₀ α₁ hα₀ hα₁ (hsmall.trans k1) U V A' hUG hA'l hVeq' hPl hA'b
   -- the smallness
   have hL1 : (1 : ℝ) ≤ (S.L : ℝ) := by exact_mod_cast S.Lpos
   have hM1 : (1 : ℝ) ≤ (S.L : ℝ) ^ S.mM := one_le_pow₀ hL1
@@ -138,7 +140,9 @@ theorem domainPair_i_ii_v (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
       hR d
     refine ⟨hA1, hA2, hreal, fun x => (hw x).trans hCl, hC8, hAd, fun x hx μ ν => ?_, fun μ ν x hμν hP => ?_,
       fun μ x hx => ?_⟩
-    · have h1 := hfield x hx μ ν
+    · have h1 := hfield x ⟨hx, tildeNeg_subset S (gridSide_pos S S.mM n)
+        (by have := S.Lpos; positivity : 0 < 2 * S.L ^ (S.mT + S.k - (S.mM + n)))
+        (ellT_eq_gridSide S (m := S.mM) (j := n) (by have := S.mM_le; omega)) Y hx⟩ μ ν
       rw [vectorBlockSpacing_univSeq S n hn x] at h1
       exact h1.trans hCl
     · refine ⟨hU0P μ ν x hμν hP, (hUYP μ ν x hμν hP).trans ?_⟩

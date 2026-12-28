@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.LAKCube20
+public import CoreLean.LAConstsT
 public import CoreLean.LAIIF28
 public import CoreLean.LAIIF38
 public import CoreLean.LAIIF19
@@ -130,8 +132,8 @@ theorem VspaceDef_grid_b (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
       IsCubeGaugeOf Q' m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt G.hn')) k.1 C₁₇ (gg' m k))
     -- the old terms are regular terms
     {α₀ α₁ E₀ κr E₀' κr' : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a)
-    (T : ∀ j : ℕ, RegularTerms (S := G.S) Q j α₀ α₁ E₀ κr) (hET : ∀ j, E j = (T j).E)
-    (T' : ∀ j : ℕ, RegularTerms (S := G.S') Q' j α₀ α₁ E₀' κr') (hET' : ∀ j, E' j = (T' j).E)
+    (T : ∀ j : ℕ, OldFamily (S := G.S) Q j α₀ α₁ E₀ κr) (hET : ∀ j, E j = (T j).E)
+    (T' : ∀ j : ℕ, OldFamily (S := G.S') Q' j α₀ α₁ E₀' κr') (hET' : ∀ j, E' j = (T' j).E)
     (η : ℝ) (hη : 0 < η) (hC1 : Cct * (η + C₁₇ * (G.S.L : ℝ) ^ G.S.mM * (2 * Cdl * (αl₀ + αl₁))) ≤ 1)
     (hC2 : 1 ≤ (G.S.L : ℝ) ^ OD.Nt * min α₀ α₁)
     (hC1' : Cct * (η + C₁₇ * (G.S'.L : ℝ) ^ G.S'.mM * (2 * Cdl * (αl₀ + αl₁))) ≤ 1)
@@ -321,28 +323,28 @@ theorem VspaceDef_grid_b (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
   have hPl' := hRL'.2.2.1
   have hA0' := hRL'.2.2.2.1
   have hrep' := hRL'.2.2.2.2
-  have hCL1 := hCL G.S G.n Q hSL hSame hϱ G.hn hRS hmc hMQ _ hYcube αl₀ αl₁ hαl₀ hαl₁ hsmG _ _ _ hUG
+  have hCL1 := hCL G.S G.n Q hSL hSame hϱ G.hn hRS hmc hMQ _ hYcube _ (RetainedSmallField.layerSupport_self _ _) αl₀ αl₁ hαl₀ hαl₁ hsmG _ _ _ hUG
     hA'l (funext fun b => (hrep b).symm) hPl hA0 c.chart
   have hcritG := hCL1.2.1
   have htrG := hCL1.2.2
-  have hCL2 := hCL G.S' G.n Q' hSL' hSame' hϱ' G.hn' hRS' hmc' hMQ' _ hYcube' αl₀ αl₁ hαl₀ hαl₁ hsmG'
+  have hCL2 := hCL G.S' G.n Q' hSL' hSame' hϱ' G.hn' hRS' hmc' hMQ' _ hYcube' _ (RetainedSmallField.layerSupport_self _ _) αl₀ αl₁ hαl₀ hαl₁ hsmG'
     _ _ _ hUG' hA'l' (funext fun b => (hrep' b).symm) hPl' hA0' c'.chart
   have hcritG' := hCL2.2.1
   have htrG' := hCL2.2.2
-  have hPA1 := hPairA G.S G.n Q hSL hSame hϱ G.hn hRS hmc hMQ _ hYcube αl₀ αl₁ hαl₀ hαl₁ hsmA _ _ _ hUG hA'l
+  have hPA1 := hPairA G.S G.n Q hSL hSame hϱ G.hn hRS hmc hMQ _ hYcube _ (RetainedSmallField.layerSupport_self _ _) αl₀ αl₁ hαl₀ hαl₁ hsmA _ _ _ hUG hA'l
     (funext fun b => (hrep b).symm) hPl hA0
   have hDA := hPA1.1
   have hlw := (hDA c.chart).1
   have hwc := (hDA c.chart).2.1
-  have hDA' := (hPairA G.S' G.n Q' hSL' hSame' hϱ' G.hn' hRS' hmc' hMQ' _ hYcube' αl₀ αl₁ hαl₀ hαl₁ hsmA' _ _ _
+  have hDA' := (hPairA G.S' G.n Q' hSL' hSame' hϱ' G.hn' hRS' hmc' hMQ' _ hYcube' _ (RetainedSmallField.layerSupport_self _ _) αl₀ αl₁ hαl₀ hαl₁ hsmA' _ _ _
     hUG' hA'l' (funext fun b => (hrep' b).symm) hPl' hA0').1
   have hlw' := (hDA' c'.chart).1
   have hwc' := (hDA' c'.chart).2.1
-  have hLP1 := hLP G.S G.n Q hSL hSame hϱ G.hn hΩ2 hRS hmc hMQ _ hYcube αl₀ αl₁ hαl₀ hαl₁
+  have hLP1 := hLP G.S G.n Q hSL hSame hϱ G.hn hΩ2 hRS hmc hMQ _ hYcube _ (RetainedSmallField.layerSupport_self _ _) αl₀ αl₁ hαl₀ hαl₁
     (hsmall.trans (min_le_left _ _)) _ _ _ hUG hA'l (funext fun b => (hrep b).symm) hPl hA0
   have hIV := hLP1.2.2.2.1
   have hwB := (hLP1.1.2 c.chart).2.2.2.1
-  have hLP2 := hLP G.S' G.n Q' hSL' hSame' hϱ' G.hn' hΩ2' hRS' hmc' hMQ' _ hYcube' αl₀ αl₁ hαl₀
+  have hLP2 := hLP G.S' G.n Q' hSL' hSame' hϱ' G.hn' hΩ2' hRS' hmc' hMQ' _ hYcube' _ (RetainedSmallField.layerSupport_self _ _) αl₀ αl₁ hαl₀
     hαl₁ (hsmall'.trans (min_le_left _ _)) _ _ _ hUG' hA'l' (funext fun b => (hrep' b).symm) hPl' hA0'
   have hIV' := hLP2.2.2.2.1
   have hwB' := (hLP2.1.2 c'.chart).2.2.2.1
@@ -485,7 +487,8 @@ theorem VspaceDef_grid_b (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
       (ωH := ωH') (KH := KH') (ω0 := ω0') (K0 := K0') (ωT := ωT') (KT := KT')
       (a₃ := retainedLinearisingRadius G.T.L c₄ κ κ' Bc) (a₅ := a₅) (hmn := hmn') (cset := cset') (bset := bset') (g := g)
       (hn := G.hn') (hlev := hlev') (h3L := h3L') (hR8 := hR8') (hcO := hcO') (hκ := hκ) (hc₁₂ := hc₁₂.le)
-      (hPF := fun C => hPF' _) (Y := Y.image G.cellMap) (UY := G.cfgT (chartCritical G.S G.n G.mw G.hmw G.hC Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) c.chart)) (UY' := (chartCritical G.S' G.n G.mw G.hmw' G.hC' Q' G.hn' hmc' hRS' (centreYc G.S' G.n G.mw G.hmw' G.hC' (Y.image G.cellMap)) c'.chart)) (Tr := (G.transT (G.unitT c.chart.wB) (fun y => c'.chart.wB y * (chartTransport G.S' G.n G.mw G.hmw' G.hC' Q' G.hn' hmc' hRS' (centreYc G.S' G.n G.mw G.hmw' G.hC' (Y.image G.cellMap)) c'.chart) y))) (Tr' := (chartTransport G.S' G.n G.mw G.hmw' G.hC' Q' G.hn' hmc' hRS' (centreYc G.S' G.n G.mw G.hmw' G.hC' (Y.image G.cellMap)) c'.chart))
+      (hPF := fun C => hPF' _) (Y := Y.image G.cellMap)
+      (hYp := critRegion_self G.S' G.n G.mw G.hmw' G.hC' G.hD' RW G.hn'.le hmM1' hmn' _) (UY := G.cfgT (chartCritical G.S G.n G.mw G.hmw G.hC Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) c.chart)) (UY' := (chartCritical G.S' G.n G.mw G.hmw' G.hC' Q' G.hn' hmc' hRS' (centreYc G.S' G.n G.mw G.hmw' G.hC' (Y.image G.cellMap)) c'.chart)) (Tr := (G.transT (G.unitT c.chart.wB) (fun y => c'.chart.wB y * (chartTransport G.S' G.n G.mw G.hmw' G.hC' Q' G.hn' hmc' hRS' (centreYc G.S' G.n G.mw G.hmw' G.hC' (Y.image G.cellMap)) c'.chart) y))) (Tr' := (chartTransport G.S' G.n G.mw G.hmw' G.hC' Q' G.hn' hmc' hRS' (centreYc G.S' G.n G.mw G.hmw' G.hC' (Y.image G.cellMap)) c'.chart))
       (v := (fun y => (c'.chart.wB y)⁻¹ * (G.unitT c.chart.wB) y)) (hcrit := hCT.1) (hcur := hCT.2) (hJ := hJt) (hJ' := fun μ x => current_mem _ hG hcritG' μ x) (htr := htr) (hgv := hgv)
       (hadmY := hadmT)
       (hadmY' := adm_crit_mk hG 2 hDP2.2.1) (A := G.transportNL A)

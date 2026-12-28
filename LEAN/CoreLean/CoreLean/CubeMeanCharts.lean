@@ -1,6 +1,18 @@
 module
 
-public import CoreLean.CubeAxialChar
+public import CoreLean.RetainedAdmissibleTransformation
+public import CoreLean.RetainedInteriorAveragesStep
+public import CoreLean.WalkAverageCharts
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import HaarChartDensity
+public import HaarChartDensity.ChangeOfVariables
+public import Mathlib.Algebra.Order.Archimedean.Real.Hom
+public import Mathlib.Analysis.Normed.Module.ContinuousInverse
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.RingTheory.Etale.Weakly
+public import Mathlib.RingTheory.PicardGroup
+public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

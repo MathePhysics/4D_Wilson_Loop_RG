@@ -2,6 +2,7 @@ module
 
 public import CoreLean.BlockExtensionFinal
 public import CoreLean.BlockWalksLong
+public import CoreLean.GridU17
 public import CoreLean.WalkProductII
 public import CoreLean.WilsonLoop.Core.BlockSeminorm
 public import CoreLean.WilsonLoop.Core.WalkParameterBound

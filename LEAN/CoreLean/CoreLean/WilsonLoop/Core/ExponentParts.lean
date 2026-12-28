@@ -50,7 +50,7 @@ structure IsExponentPart (𝒜 : Set (Form1 N (nn (hS S) S.mT S.k n))) (κ ε : 
   sum : ∀ A ∈ 𝒜, ∑ Y ∈ Cubes.domains (scaleCells S n), V Y A = E A
   bound : ∀ Y, Cubes.IsConn Y → ∀ A ∈ 𝒜, ‖V Y A‖ ≤ ε * Real.exp (-(4 / 5 * κ * linearSize S n (gset S n Y)))
   cont : ∀ Y, Cubes.IsConn Y → ContinuousOn (V Y) 𝒜
-  congr : ∀ Y, ∀ A₁ A₂ : Form1 N (nn (hS S) S.mT S.k n), (∀ μ z, levelPoint S n z ∈ gset S n Y →
+  congr : ∀ Y, Cubes.IsConn Y → ∀ A₁ ∈ 𝒜, ∀ A₂ ∈ 𝒜, (∀ μ z, levelPoint S n z ∈ gset S n Y →
     levelPoint S n (z + unit _ μ) ∈ gset S n Y → A₁ μ z = A₂ μ z) → V Y A₁ = V Y A₂
 
 theorem IsExponentPart.add {𝒜 : Set (Form1 N (nn (hS S) S.mT S.k n))} {κ ε₁ ε₂ : ℝ}
@@ -61,9 +61,9 @@ theorem IsExponentPart.add {𝒜 : Set (Form1 N (nn (hS S) S.mT S.k n))} {κ ε�
   sum A hA := by rw [Finset.sum_add_distrib, h₁.sum A hA, h₂.sum A hA]
   bound Y hY A hA := (norm_add_le _ _).trans ((add_le_add (h₁.bound Y hY A hA) (h₂.bound Y hY A hA)).trans_eq (add_mul _ _ _).symm)
   cont Y hY := (h₁.cont Y hY).add (h₂.cont Y hY)
-  congr Y A₁ A₂ h := by rw [h₁.congr Y A₁ A₂ h, h₂.congr Y A₁ A₂ h]
+  congr Y hY A₁ hA₁ A₂ hA₂ h := by rw [h₁.congr Y hY A₁ hA₁ A₂ hA₂ h, h₂.congr Y hY A₁ hA₁ A₂ hA₂ h]
 
-variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+variable {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {U' : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC))}
   {v : Form1 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
     Form2 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
@@ -95,7 +95,7 @@ theorem isExponentPart_finer {𝔇 : FinerIdx hj.le → Set (Config N (SequenceA
   have hκ1 : 1 ≤ κp := by linarith only [hκ, hκp, hkc]
   refine ⟨fun A hA => (h A hA).sum_finerPot_eq hκ1 (hℋ A hA) (hone A hA) (hu A hA) (hUn A hA) (hmem A hA),
     fun Y hY A hA => (h A hA).norm_finerPot_le_rate hY hκ hκp hη, fun Y _ => continuousOn_iff_continuous_domRestrict.2 ?_,
-    fun Y A₁ A₂ hA => finerPot_congr_data h3L hR8 hlev _ hA _ T f hT⟩
+    fun Y _ A₁ _ A₂ _ hA => finerPot_congr_data h3L hR8 hlev _ hA _ T f hT⟩
   exact continuous_constituentPot_data (a := fun y : 𝒜 => y.1) (zero_lt_one.trans_le hκ1)
     (fun y _ _ _ => continuousAt_rowsOf (ContinuousAt.comp (x := y) (f := Subtype.val) (hrow y.1 y.2) continuous_subtype_val.continuousAt))
     (fun y c _ _ => (h y.1 y.2).data c.1.1 c.1.2 _ Finset.sdiff_disjoint)
@@ -120,7 +120,7 @@ theorem isExponentPart_layer {Φ : FinerIdx hj.le → Form1 N (SequenceAverages.
   have hκ1 : 1 ≤ κp := by linarith only [hκ, hκp, hkc]
   refine ⟨fun A hA => ((h A hA univ).sum_layerPot hκ1).trans (Finset.sum_congr rfl fun i hi => by rw [hone A hA i hi]),
     fun Y hY A hA => (h A hA Y).norm_layerPot_le_rate hY hε0 hε hκ hκp hη, fun Y _ => continuousOn_iff_continuous_domRestrict.2 ?_,
-    fun Y A₁ A₂ hA => constituentPot_congr_data h3L hR8 hlev _ hA _ _⟩
+    fun Y _ A₁ _ A₂ _ hA => constituentPot_congr_data h3L hR8 hlev _ hA _ _⟩
   exact continuous_constituentPot_data (a := fun y : 𝒜 => y.1) (zero_lt_one.trans_le hκ1)
     (fun y _ _ _ => continuousAt_rowsOf (ContinuousAt.comp (x := y) (f := Subtype.val) (hrow y.1 y.2) continuous_subtype_val.continuousAt))
     (fun y c _ hY => (h y.1 y.2 Y).data c.1.1 c.1.2 hY)
@@ -145,7 +145,7 @@ theorem isExponentPart_weighted {w : Site (SequenceAverages.N0 S) → ℝ} {βw 
   have hκ1 : 1 ≤ κp := by linarith only [hκ, hκp]
   refine ⟨fun A hA => (h A hA univ).sum_weightedPot hκ1 (hone A hA) (hUn A hA), fun Y hY A hA => ?_,
     fun Y _ => continuousOn_iff_continuous_domRestrict.2 ?_,
-    fun Y A₁ A₂ hA => weightedPot_congr_data h3L hR8 hlev _ hA w⟩
+    fun Y _ A₁ _ A₂ _ hA => weightedPot_congr_data h3L hR8 hlev _ hA w⟩
   · refine ((h A hA Y).norm_weightedPot_le hY (κ' := 4 / 5 * κ + 1) (by linarith only [hκ])
       (by linarith only [hκ, hκp])).trans_eq ?_
     rw [add_sub_cancel_right]
@@ -175,7 +175,7 @@ theorem isExponentPart_boundary {ι : Type*} {T : Finset ι} {τ : ι → Bounda
   have hκ1 : 1 ≤ κp := by linarith only [hκ, hκp, hkc]
   refine ⟨fun A hA => (h A hA univ).sum_boundaryPot_eq hκ1 (hone A hA) (h₁ A hA) h₀,
     fun Y hY A hA => (h A hA Y).norm_boundaryPot_le_rate hY hκ hκp hη, fun Y _ => continuousOn_iff_continuous_domRestrict.2 ?_,
-    fun Y A₁ A₂ hA => boundaryPot_congr_data h3L hR8 hlev _ hA τ⟩
+    fun Y _ A₁ _ A₂ _ hA => boundaryPot_congr_data h3L hR8 hlev _ hA τ⟩
   exact continuous_reachPot_data (a := fun y : 𝒜 => y.1) (zero_lt_one.trans_le hκ1)
     (fun y _ _ _ => continuousAt_rowsOf (ContinuousAt.comp (x := y) (f := Subtype.val) (hrow y.1 y.2) continuous_subtype_val.continuousAt))
     (fun y c hc hY => (h y.1 y.2 Y).data c.1 (Finset.mem_sigma.1 hc).1 hY)

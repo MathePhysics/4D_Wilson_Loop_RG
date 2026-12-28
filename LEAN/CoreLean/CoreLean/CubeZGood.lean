@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.CubeMeanCharts
 public import CoreLean.UnitFormCov
-public import CoreLean.RetainedUnitLatticeInverse
+public import CoreLean.P3B20
+public import CoreLean.CubeMeanCharts
 
 @[expose] public section
 

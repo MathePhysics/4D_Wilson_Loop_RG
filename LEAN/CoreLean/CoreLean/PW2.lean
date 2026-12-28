@@ -1,7 +1,10 @@
 module
 
-public import CoreLean.PW1
 public import CoreLean.WalkProdIdx
+public import CoreLean.KindsBlockNorm0
+public import CoreLean.SBW46
+public import CoreLean.WalkEnds0
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 
@@ -24,7 +27,7 @@ namespace WalkFamilies
 open Lattices SeqDom SequenceAverages WalkBridge WalkLocal PartitionUnity
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-  {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+  {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "F0" => Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ

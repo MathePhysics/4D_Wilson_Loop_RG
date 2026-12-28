@@ -1,395 +1,251 @@
 module
 
+public import CoreLean.LP5a
+public import CoreLean.WilsonLoop.Core.CoarseAverage
 public import CoreLean.WilsonLoop.Core.ComplexAverage
 public import CoreLean.WilsonLoop.Core.DataRows
 public import CoreLean.WilsonLoop.Core.GridParentCentre
 public import CoreLean.WilsonLoop.Core.StraightRows
+public import CoreLean.WilsonLoop.Core.TransportedData
 
 /-!
-# Data with complex values, and the averages of a complex straight extension
+# The data of the configurations of the walks at a complex configuration
 
-The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:box-pair`, `def:chain-pair`,
-`def:label-data`) continues the data of a sequence of domains to complex configurations `𝐔`: data
-on the bonds of the layers with values in `G^c`.  On the bonds of a localisation which are not bonds
-of the given sequence they are the averages `M^i(Q^{s*}_n V)` of the straight extension of a
-configuration `V` of `T^{(n)}`.  This file has such data, and the remark after `def:cube-minimiser`
-for complex configurations: these averages are straight extensions of `V`, so that they are
-holomorphic in `V` with no condition on its size.
-
-## Main definitions
-
-* `CoreLean.WilsonLoop.ComplexData`: data with values in `GL_N(ℂ)` on all the lattices `T^{(j)}`;
-  `CoreLean.WilsonLoop.Data.toComplex`: gauge data as complex data;
-  `CoreLean.WilsonLoop.ComplexData.toLayer`: their values on the bonds of the layers;
-  `CoreLean.WilsonLoop.ComplexData.bondRows`: `(1/i) log(V V₀⁻¹)`.
-* `CoreLean.WilsonLoop.Config.gridExt`, `CoreLean.WilsonLoop.Scales.complexStraightExt`: the
-  straight extension of a configuration relative to a grid, and `Q^{s*}_n V`.
-* `CoreLean.WilsonLoop.Scales.complexStraightData`: the data `M^i(Q^{s*}_n V)`.
-
-## Main statements
-
-* `CoreLean.WilsonLoop.Config.blockAverage_gridExt`,
-  `CoreLean.WilsonLoop.Scales.complexAverage_complexStraightExt`: the averages of a straight
-  extension are straight extensions.
-* `CoreLean.WilsonLoop.Scales.complexStraightData_self`: `M^n(Q^{s*}_n V) = V`.
-* `CoreLean.WilsonLoop.toComplex_cubeData_apply`: for a gauge field `V` the data
-  `complexStraightData` are the data `cubeData` of the Core on the scales `i ≤ n`.
-* `CoreLean.WilsonLoop.Scales.analyticAt_complexStraightData`: they are holomorphic in `V`.
-
-## Implementation notes
-
-* **Data on all bonds.**  As for gauge data (`CoreLean.WilsonLoop.Data`), complex data are given on
-  all the lattices `T^{(j)}`, and only their values on the bonds of the layers enter.
-* **`G^c`.**  The values are in `GL_N(ℂ)`; that they lie in `G^c` is a statement about the data.
-* **One step of the average** is `Config.blockAverage_of_eq_V0`, as for gauge fields
-  (`blockAverage_gridExt`), and where the straight extension leaves a cube is read off from the case
-  of a gauge field (`gridExt_eq_V0`), at the constant field `-1`.
-
-## References
-
-* Core, `def:cube-minimiser` and the remark after it, `def:average`, `def:chain-pair`,
-  `def:label-data`.
+Core, `def:component-weight`(iii), (v): the data on the layers formed from the averages `M^{n+1}(𝐔)` and `M^n(𝐔)` of a complex configuration `𝐔`: at a bond which
+meets `Ω` the straight value of `M^{n+1}(𝐔)`, with the mean transport of `M^n(𝐔)` at an end outside `Ω`, and at the other bonds the straight value of `M^n(𝐔)`.
+At a gauge field it is `transportedData`; at `𝐔 = e^{iX}F` it lies in `G^c`, differs from the data of `F` by a term of the order of `X`, and is holomorphic in `X`
+(the proof of `lem:component-weight`(iv), "The configurations of the walks at the pair").
 -/
 
 @[expose] public section
-
-open Matrix CoreLean.MultiscaleAverages
 
 open scoped Matrix.Norms.L2Operator
 
 noncomputable section
 
-namespace CoreLean.WilsonLoop
+namespace CoreLean
 
 variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-! ### Complex data -/
+namespace WilsonLoop
 
-/-- **Data with complex values** for the scales `S`: a configuration with values in `GL_N(ℂ)` on
-every lattice `T^{(j)}` (Core, `def:chain-pair`: data with values in `G^c`).  Only the values on the
-bonds of the layers enter. -/
-abbrev ComplexData (N : ℕ) (S : Scales) := (j : ℕ) → Config N (S.cellNum j)
+open MultiscaleAverages RetainedGauge GaugeGroup Lattices LatticePaths AverageHolo
 
-variable {G : GaugeGroup N} {S : Scales}
+/-- **The straight extension** of a complex configuration relative to the cubes of a grid. -/
+def gridExtC {n : ℕ} (g : CubeGrid n) (V : Config N g.num) : Config N n := fun μ x => if g.cubeOf x = g.cubeOf (x + unit n μ) then 1 else V μ (g.cubeOf x)
 
-/-- Gauge data as complex data. -/
-def Data.toComplex (V : Data G S) : ComplexData N S := fun j ↦ (V j).toConfig
+/-- **The factor of the data at an end `z` of a bond** at a complex configuration `V` of `T^{(n)}`: the mean transport of `V` outside `Ω`, and `1` in `Ω`. -/
+def cOuterTransport (S : Scales) (Ω : Finset (Site S.size)) (n : ℕ) (hn : n + 1 ≤ S.k) (V : Config N (S.cellNum n)) (z : Site S.size) : GLN :=
+  if z ∈ Ω then 1 else S.meanTrans hn V ((S.cells n (Nat.le_of_succ_le hn)).cubeOf z)
 
-@[simp]
-theorem Data.toComplex_apply (V : Data G S) (j : ℕ) (μ : Fin 4) (y : Site (S.cellNum j)) :
-    V.toComplex j μ y = V j μ y :=
-  rfl
+/-- **The data of the configurations of the walks at a complex configuration** (see the module documentation). -/
+def cData (S : Scales) (Ω : Finset (Site S.size)) (n : ℕ) (hn : n + 1 ≤ S.k) (V : Config N (nn S.blockRadius S.mT S.k 0)) (i : ℕ) (μ : Fin 4)
+    (y : Site (S.cellNum i)) : GLN :=
+  if hi : i ≤ n + 1 then
+    if (μ, y) ∈ S.bondsMeeting i (hi.trans hn) Ω then
+      (cOuterTransport S Ω n hn (S.cAverage (Nat.le_of_succ_le hn) V) ((S.cells i (hi.trans hn)).centre y))⁻¹ * gridExtC (S.cellsOn hi hn) (S.cAverage hn V) μ y *
+        cOuterTransport S Ω n hn (S.cAverage (Nat.le_of_succ_le hn) V) ((S.cells i (hi.trans hn)).centre (y + unit _ μ))
+    else if hi' : i ≤ n then gridExtC (S.cellsOn hi' (Nat.le_of_succ_le hn)) (S.cAverage (Nat.le_of_succ_le hn) V) μ y else 1
+  else 1
 
-/-- Data with values in `G` are determined by their embedding. -/
-theorem Data.toComplex_injective :
-    Function.Injective (Data.toComplex : Data G S → ComplexData N S) :=
-  fun _ _ h ↦ funext fun j ↦ GField.toConfig_injective (congrFun h j)
+/-- The product `a⁻¹bc` at matrices near matrices of norm at most one with inverses of norm at most one. -/
+theorem norm_inv_mul_mul_sub_le {a b c a₀ b₀ c₀ : GLN} {ε : ℝ} (hε : ε ≤ 1 / 2) (ha₀ : ‖((a₀⁻¹ : GLN) : Mat)‖ ≤ 1) (hb₀ : ‖(b₀ : Mat)‖ ≤ 1) (hc₀ : ‖(c₀ : Mat)‖ ≤ 1)
+    (ha : ‖(a : Mat) - a₀‖ ≤ ε) (hb : ‖(b : Mat) - b₀‖ ≤ ε) (hc : ‖(c : Mat) - c₀‖ ≤ ε) :
+    ‖((a⁻¹ * b * c : GLN) : Mat) - (a₀⁻¹ * b₀ * c₀ : GLN)‖ ≤ 10 * ε := by
+  have hε0 : 0 ≤ ε := (norm_nonneg _).trans ha
+  -- the inverse
+  have h1 : ((a⁻¹ : GLN) : Mat) - ((a₀⁻¹ : GLN) : Mat) = -(((a⁻¹ : GLN) : Mat) * ((a : Mat) - a₀) * ((a₀⁻¹ : GLN) : Mat)) := by
+    rw [mul_sub, sub_mul, Units.inv_mul, one_mul, mul_assoc, Units.mul_inv, mul_one]; abel
+  have h2 : ‖((a⁻¹ : GLN) : Mat) - ((a₀⁻¹ : GLN) : Mat)‖ ≤ ‖((a⁻¹ : GLN) : Mat)‖ * ε := by
+    rw [h1, norm_neg]
+    calc _ ≤ ‖((a⁻¹ : GLN) : Mat)‖ * ‖(a : Mat) - a₀‖ * ‖((a₀⁻¹ : GLN) : Mat)‖ := (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
+      _ ≤ ‖((a⁻¹ : GLN) : Mat)‖ * ε * 1 := mul_le_mul (mul_le_mul_of_nonneg_left ha (norm_nonneg _)) ha₀ (norm_nonneg _) (by positivity)
+      _ = _ := mul_one _
+  have h3 : ‖((a⁻¹ : GLN) : Mat)‖ ≤ 2 := by
+    have h4 := norm_add_le (((a⁻¹ : GLN) : Mat) - ((a₀⁻¹ : GLN) : Mat)) ((a₀⁻¹ : GLN) : Mat)
+    rw [sub_add_cancel] at h4
+    have h5 := mul_le_mul_of_nonneg_left hε (norm_nonneg ((a⁻¹ : GLN) : Mat))
+    linarith only [h2, h4, h5, ha₀]
+  have h4 : ‖((a⁻¹ : GLN) : Mat) - ((a₀⁻¹ : GLN) : Mat)‖ ≤ 2 * ε := h2.trans (mul_le_mul_of_nonneg_right h3 hε0)
+  have h5 : ‖(b : Mat)‖ ≤ 3 / 2 := by
+    have h6 := norm_add_le ((b : Mat) - b₀) b₀
+    rw [sub_add_cancel] at h6
+    linarith only [h6, hb, hb₀, hε]
+  have h6 : ‖(c : Mat)‖ ≤ 3 / 2 := by
+    have h7 := norm_add_le ((c : Mat) - c₀) c₀
+    rw [sub_add_cancel] at h7
+    linarith only [h7, hc, hc₀, hε]
+  have h7 : ((a⁻¹ * b * c : GLN) : Mat) - (a₀⁻¹ * b₀ * c₀ : GLN) = (((a⁻¹ : GLN) : Mat) - ((a₀⁻¹ : GLN) : Mat)) * ((b : Mat) * c) +
+      ((a₀⁻¹ : GLN) : Mat) * (((b : Mat) - b₀) * c) + ((a₀⁻¹ : GLN) : Mat) * ((b₀ : Mat) * ((c : Mat) - c₀)) := by
+    simp only [Units.val_mul]
+    noncomm_ring
+  rw [h7]
+  have p1 : ‖(((a⁻¹ : GLN) : Mat) - ((a₀⁻¹ : GLN) : Mat)) * ((b : Mat) * c)‖ ≤ 2 * ε * (3 / 2 * (3 / 2)) :=
+    (norm_mul_le _ _).trans (mul_le_mul h4 ((norm_mul_le _ _).trans (mul_le_mul h5 h6 (norm_nonneg _) (by norm_num))) (norm_nonneg _) (by positivity))
+  have p2 : ‖((a₀⁻¹ : GLN) : Mat) * (((b : Mat) - b₀) * c)‖ ≤ 1 * (ε * (3 / 2)) :=
+    (norm_mul_le _ _).trans (mul_le_mul ha₀ ((norm_mul_le _ _).trans (mul_le_mul hb h6 (norm_nonneg _) hε0)) (norm_nonneg _) zero_le_one)
+  have p3 : ‖((a₀⁻¹ : GLN) : Mat) * ((b₀ : Mat) * ((c : Mat) - c₀))‖ ≤ 1 * (1 * ε) :=
+    (norm_mul_le _ _).trans (mul_le_mul ha₀ ((norm_mul_le _ _).trans (mul_le_mul hb₀ hc (norm_nonneg _) zero_le_one)) (norm_nonneg _) zero_le_one)
+  refine ((norm_add_le _ _).trans (add_le_add_left (norm_add_le _ _) _)).trans ?_
+  linarith only [p1, p2, p3, hε0]
 
-namespace ComplexData
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
 
-/-- **The field `(1/i) log(V V₀⁻¹)` of two complex data** at the bonds of the lattices (Core,
-`def:box-fluctuation`(i): `B' = (1/i) log V'`, `V' = V^{(N)} V₀⁻¹`), as a field on the bonds of
-each scale (`bondRows`). -/
-def bondRows (V V₀ : ComplexData N S) (i : ℕ) : Fin 4 × Site (S.cellNum i) → Mat :=
-  WilsonLoop.bondRows (V i) (V₀ i)
+/-- **The data at `e^{iX}F`** (see the module documentation). -/
+theorem exists_cData_moved [NeZero N] (hG : G.LieInput) (hcx : G.carrier ≤ G.complexified) (hr : G.IsLogRadius r) (L : ℕ) :
+    ∃ c K : ℝ, 0 < c ∧ 0 < K ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {n : ℕ} (hn : n + 1 ≤ S.k) (Ω : Finset (Site S.size)) {Y : Finset (Site S.size)},
+      (∀ hg : 1 + (n + 1) ≤ S.mT + S.k, (S.grid (1 + (n + 1)) hg).IsUnion Y) → ∀ {F : GField G S.size} {a : ℝ}, 0 ≤ a → (S.L : ℝ) ^ 2 * a ≤ c →
+      (∀ y ν σ, plaqCorners y ν σ ⊆ Y → (plaqDev F (y, ν, σ) : ℝ) ≤ a * (S.spacing 0 / S.spacing n) ^ 2) →
+      ∀ {i : ℕ} (hi : i ≤ n + 1) (μ : Fin 4) (y : Site (S.cellNum i)), (S.cells i (hi.trans hn)).centre y ∈ Y → (S.cells i (hi.trans hn)).centre (y + unit _ μ) ∈ Y →
+        (i ≤ n ∨ (μ, y) ∈ S.bondsMeeting i (hi.trans hn) Ω) →
+      let D₀ := transportedData S hr (TransportRule.mean S hr hG) Ω n hn (fieldAverage S hr (n + 1) hn F) (fieldAverage S hr n (Nat.le_of_succ_le hn) F) i μ y
+      cData S Ω n hn (F.cast S.size_eq_nn).toConfig i μ y = D₀ ∧
+      ∀ X : Fin 4 → Site (nn S.blockRadius S.mT S.k 0) → Mat, (∀ ρ z, X ρ z ∈ G.lieC) → ∀ t : ℝ, 0 < t → t ≤ c → ‖X‖ < t * ((S.L : ℝ) ^ (n + 1))⁻¹ →
+        cData S Ω n hn (moveC (F.cast S.size_eq_nn).toConfig X) i μ y ∈ G.complexified ∧
+        ‖((cData S Ω n hn (moveC (F.cast S.size_eq_nn).toConfig X) i μ y : GLN) : Mat) - (D₀ : GLN)‖ ≤ K * t ∧
+        AnalyticAt ℂ (fun X' => ((cData S Ω n hn (moveC (F.cast S.size_eq_nn).toConfig X') i μ y : GLN) : Mat)) X := by
+  obtain ⟨c₁, K₁, hc₁, hK₁, H₁⟩ := exists_cAverage_moved (N := N) hG hr L
+  obtain ⟨c₂, K₂, hc₂, hK₂, H₂⟩ := exists_meanTrans_moved (N := N) hG hcx hr L
+  set K : ℝ := 2 * K₁ + K₂ with hK
+  have hK0 : 0 < K := by positivity
+  refine ⟨min (min c₁ c₂) (1 / (2 * K)), 10 * K, lt_min (lt_min hc₁ hc₂) (by positivity), by positivity, ?_⟩
+  rintro S rfl hmT n hn Ω Y hY F a ha hac hP i hi μ y hy hy' hcase D₀
+  have hnk : n ≤ S.k := Nat.le_of_succ_le hn
+  have hik : i ≤ S.k := hi.trans hn
+  have hL2 : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast S.L_pos)
+  have haL : a ≤ (S.L : ℝ) ^ 2 * a := le_mul_of_one_le_left ha hL2
+  have ha₁ := hac.trans ((min_le_left _ _).trans (min_le_left _ _))
+  have ha₂ := hac.trans ((min_le_left _ _).trans (min_le_right _ _))
+  have hP' : ∀ y ν σ, plaqCorners y ν σ ⊆ Y → (plaqDev F (y, ν, σ) : ℝ) ≤ (S.L : ℝ) ^ 2 * a * (S.spacing 0 / S.spacing (n + 1)) ^ 2 := fun y ν σ h => by
+    refine (hP y ν σ h).trans (le_of_eq ?_)
+    rw [← S.spacing_zero_div_succ_sq_mul n]; ring
+  obtain ⟨b, hb, hb1, hb2⟩ := S.exists_bondCells_of_isUnion hi hn (g := S.grid (1 + (n + 1)) (by omega)) (Scales.grid_side_dvd _ _ (by omega)) (by
+      show 3 ≤ S.L ^ (1 + (n + 1)) / S.L ^ (n + 1)
+      rw [Nat.pow_div (by omega) S.L_pos, Nat.add_sub_cancel, pow_one]
+      exact S.three_le_L) (hY (by omega)) μ y hy hy'
+  set F₀ : Config N (nn S.blockRadius S.mT S.k 0) := (F.cast S.size_eq_nn).toConfig with hF₀
+  have hone : ‖(1 : Mat)‖ ≤ 1 := opNorm_one_le
+  have hun : ∀ g : G.carrier, ‖((g : GLN) : Mat)‖ ≤ 1 := fun g => by
+    have h1 := opNorm_unitary_mul _ 1 1 (G.unitary _ g.2) (Submonoid.one_mem _)
+    rw [mul_one, mul_one] at h1
+    exact h1.trans_le hone
+  -- the straight values at an order `j ∈ {n, n + 1}`
+  have hstr : ∀ {j : ℕ} (hij : i ≤ j) (hj : j ≤ S.k) {a' : ℝ}, j ≤ n + 1 → 0 ≤ a' → a' ≤ c₁ → (S.cells j hj).IsUnion (S.bondCells hn b) →
+      (∀ y ν σ, plaqCorners y ν σ ⊆ Y → (plaqDev F (y, ν, σ) : ℝ) ≤ a' * (S.spacing 0 / S.spacing j) ^ 2) →
+      gridExtC (S.cellsOn hij hj) (S.cAverage hj F₀) μ y = gridExt (S.cellsOn hij hj) (fieldAverage S hr j hj F) μ y ∧
+      ∀ X : Fin 4 → Site (nn S.blockRadius S.mT S.k 0) → Mat, (∀ ρ z, X ρ z ∈ G.lieC) → ∀ t : ℝ, 0 < t → t ≤ min (min c₁ c₂) (1 / (2 * K)) →
+        ‖X‖ < t * ((S.L : ℝ) ^ (n + 1))⁻¹ →
+        gridExtC (S.cellsOn hij hj) (S.cAverage hj (moveC F₀ X)) μ y ∈ G.complexified ∧
+        ‖((gridExtC (S.cellsOn hij hj) (S.cAverage hj (moveC F₀ X)) μ y : GLN) : Mat) - (gridExt (S.cellsOn hij hj) (fieldAverage S hr j hj F) μ y : GLN)‖ ≤ K * t ∧
+        AnalyticAt ℂ (fun X' => ((gridExtC (S.cellsOn hij hj) (S.cAverage hj (moveC F₀ X')) μ y : GLN) : Mat)) X := by
+    intro j hij hj a' hjn ha' ha'c hWj hPj
+    unfold gridExtC gridExt
+    by_cases hcub : (S.cellsOn hij hj).cubeOf y = (S.cellsOn hij hj).cubeOf (y + unit _ μ)
+    · simp only [ite_eq_left hcub]
+      refine ⟨rfl, fun X _ t ht _ _ => ⟨Subgroup.one_mem _, ?_, analyticAt_const⟩⟩
+      refine le_of_eq_of_le ?_ (mul_pos hK0 ht).le
+      exact norm_sub_eq_zero_iff.2 rfl
+    · simp only [ite_eq_right hcub]
+      have hc : ∀ w : Site (S.cellNum i), (S.cells j hj).cubeOf ((S.cells i hik).centre w) = (S.cellsOn hij hj).cubeOf w := fun w =>
+        (CubeGrid.cubeOf_centre_eq_parent (S.cells_side_dvd_cells hik hj hij) w).trans (S.cubeOf_cellsOn hij hj w).symm
+      have hst := ((S.cellsOn hij hj).cubeOf_add_unit y μ).resolve_left fun h => hcub h.symm
+      have hsub : S.bondCells hj (μ, (S.cellsOn hij hj).cubeOf y) ⊆ S.bondCells hn b := by
+        refine S.bondCells_subset hj hWj ?_ ?_
+        · have h1 := (hWj.mem_iff_centre _).1 hb1
+          rwa [hc] at h1
+        · have h1 := (hWj.mem_iff_centre _).1 hb2
+          exact (congrArg (fun t => (S.cells j hj).centre t ∈ S.bondCells hn b) ((hc _).trans hst)).mp h1
+      obtain ⟨h1, h2⟩ := H₁ rfl hmT hj (μ, (S.cellsOn hij hj).cubeOf y) (F := F) ha' ha'c fun w ν σ h => hPj w ν σ (h.trans (hsub.trans hb))
+      refine ⟨h1, fun X hX t ht htc hXn => ?_⟩
+      have hXn' : ‖X‖ < t * ((S.L : ℝ) ^ j)⁻¹ := hXn.trans_le (mul_le_mul_of_nonneg_left
+        (inv_anti₀ (pow_pos (by exact_mod_cast S.L_pos) _) (pow_le_pow_right₀ (by exact_mod_cast S.L_pos) hjn)) ht.le)
+      obtain ⟨⟨A, hA, h3, h4⟩, h5⟩ := h2 X hX t ht (htc.trans ((min_le_left _ _).trans (min_le_left _ _))) hXn'
+      refine ⟨?_, ?_, h5⟩
+      · rw [h3]
+        exact Subgroup.mul_mem _ (Subgroup.subset_closure ⟨A, hA, rfl⟩) (hcx (fieldAverage S hr j hj F μ _).2)
+      · rw [h3, Units.val_mul, expU_val]
+        have h6 : K * t ≤ 1 / 2 := by
+          have h7 := mul_le_mul_of_nonneg_left (htc.trans (min_le_right _ _)) hK0.le
+          have h8 : K * (1 / (2 * K)) = 1 / 2 := by field_simp
+          exact h7.trans_eq h8
+        have h7 : 2 * (K₁ * t) ≤ K * t := by rw [hK, ← mul_assoc]; exact mul_le_mul_of_nonneg_right (by linarith only [hK₂]) ht.le
+        have h8 : ‖Complex.I • A‖ ≤ K₁ * t := by rw [norm_smul, Complex.norm_I, one_mul]; exact h4
+        have h9 := RetainedSmallField.norm_exp_sub_one_le_two (h8.trans (by linarith only [h6, h7, mul_pos hK₁ ht]))
+        rw [show NormedSpace.exp (Complex.I • A) * ((fieldAverage S hr j hj F μ ((S.cellsOn hij hj).cubeOf y) : GLN) : Mat) - (fieldAverage S hr j hj F μ ((S.cellsOn hij hj).cubeOf y) : GLN) =
+          (NormedSpace.exp (Complex.I • A) - 1) * ((fieldAverage S hr j hj F μ ((S.cellsOn hij hj).cubeOf y) : GLN) : Mat) by rw [sub_mul, one_mul]]
+        calc _ ≤ 2 * (K₁ * t) * 1 := (norm_mul_le _ _).trans (mul_le_mul (h9.trans (mul_le_mul_of_nonneg_left h8 zero_le_two)) (hun _) (norm_nonneg _) (by positivity))
+          _ ≤ K * t := (mul_one _).trans_le h7
+  -- the factors at the ends
+  have hout : ∀ z ∈ S.bondCells hn b, cOuterTransport S Ω n hn (S.cAverage hnk F₀) z = outerTransport (TransportRule.mean S hr hG) Ω n hn (fieldAverage S hr n hnk F) z ∧
+      ∀ X : Fin 4 → Site (nn S.blockRadius S.mT S.k 0) → Mat, (∀ ρ z, X ρ z ∈ G.lieC) → ∀ t : ℝ, 0 < t → t ≤ min (min c₁ c₂) (1 / (2 * K)) →
+        ‖X‖ < t * ((S.L : ℝ) ^ (n + 1))⁻¹ →
+        cOuterTransport S Ω n hn (S.cAverage hnk (moveC F₀ X)) z ∈ G.complexified ∧
+        ‖((cOuterTransport S Ω n hn (S.cAverage hnk (moveC F₀ X)) z : GLN) : Mat) - (outerTransport (TransportRule.mean S hr hG) Ω n hn (fieldAverage S hr n hnk F) z : GLN)‖ ≤ K * t ∧
+        AnalyticAt ℂ (fun X' => ((cOuterTransport S Ω n hn (S.cAverage hnk (moveC F₀ X')) z : GLN) : Mat)) X := by
+    intro z hz
+    unfold cOuterTransport outerTransport
+    by_cases hzΩ : z ∈ Ω
+    · simp only [ite_eq_left hzΩ]
+      refine ⟨rfl, fun X _ t ht _ _ => ⟨Subgroup.one_mem _, ?_, analyticAt_const⟩⟩
+      refine le_of_eq_of_le ?_ (mul_pos hK0 ht).le
+      exact norm_sub_eq_zero_iff.2 rfl
+    · simp only [ite_eq_right hzΩ]
+      have hpar : CubeGrid.parent (S.cells n hnk) (S.cells (n + 1) hn) ((S.cells n hnk).cubeOf z) = (S.cells (n + 1) hn).cubeOf z :=
+        CubeGrid.parent_cubeOf (S.cells_side_dvd_cells hnk hn n.le_succ) z
+      obtain ⟨h1, h2⟩ := H₂ rfl hmT hn b (F := F) ha (haL.trans ha₂) (fun w ν σ h => hP w ν σ (h.trans hb)) ((S.cells n hnk).cubeOf z)
+        (by rw [hpar]; exact Scales.mem_bondCells.1 hz)
+      refine ⟨h1, fun X hX t ht htc hXn => ?_⟩
+      have hXn' : ‖X‖ < t * ((S.L : ℝ) ^ n)⁻¹ := hXn.trans_le (mul_le_mul_of_nonneg_left
+        (inv_anti₀ (pow_pos (by exact_mod_cast S.L_pos) _) (pow_le_pow_right₀ (by exact_mod_cast S.L_pos) n.le_succ)) ht.le)
+      obtain ⟨h3, h4, h5⟩ := h2 X hX t ht (htc.trans ((min_le_left _ _).trans (min_le_right _ _))) hXn'
+      exact ⟨h3, h4.trans (mul_le_mul_of_nonneg_right (by rw [hK]; linarith only [hK₁]) ht.le), h5⟩
+  have hWn : (S.cells n hnk).IsUnion (S.bondCells hn b) := (S.isUnion_bondCells hn b).of_dvd (S.cells_side_dvd_cells hnk hn n.le_succ)
+  by_cases hm : (μ, y) ∈ S.bondsMeeting i hik Ω
+  · obtain ⟨s1, s2⟩ := hstr hi hn le_rfl (by positivity) ha₁ (S.isUnion_bondCells hn b) hP'
+    obtain ⟨p1, p2⟩ := hout _ hb1
+    obtain ⟨q1, q2⟩ := hout _ hb2
+    have hD : D₀ = (outerTransport (TransportRule.mean S hr hG) Ω n hn (fieldAverage S hr n hnk F) ((S.cells i hik).centre y))⁻¹ *
+        gridExt (S.cellsOn hi hn) (fieldAverage S hr (n + 1) hn F) μ y *
+        outerTransport (TransportRule.mean S hr hG) Ω n hn (fieldAverage S hr n hnk F) ((S.cells i hik).centre (y + unit _ μ)) := by
+      show transportedData S hr _ Ω n hn _ _ i μ y = _
+      rw [transportedData_of_mem hik hm, mixedData_of_mem hik hm, (fieldAverage_straightExt S hr hi hn _).1]
+    have hcD : ∀ V : Config N (nn S.blockRadius S.mT S.k 0), cData S Ω n hn V i μ y = (cOuterTransport S Ω n hn (S.cAverage hnk V) ((S.cells i hik).centre y))⁻¹ * gridExtC (S.cellsOn hi hn) (S.cAverage hn V) μ y *
+        cOuterTransport S Ω n hn (S.cAverage hnk V) ((S.cells i hik).centre (y + unit _ μ)) := fun V => (dite_eq_left hi).trans (ite_eq_left hm)
+    refine ⟨?_, fun X hX t ht htc hXn => ?_⟩
+    · rw [hcD, hD, s1, p1, q1]; rfl
+    obtain ⟨s3, s4, s5⟩ := s2 X hX t ht htc hXn
+    obtain ⟨p3, p4, p5⟩ := p2 X hX t ht htc hXn
+    obtain ⟨q3, q4, q5⟩ := q2 X hX t ht htc hXn
+    have h6 : K * t ≤ 1 / 2 := by
+      have h7 := mul_le_mul_of_nonneg_left (htc.trans (min_le_right _ _)) hK0.le
+      have h8 : K * (1 / (2 * K)) = 1 / 2 := by field_simp
+      exact h7.trans_eq h8
+    refine ⟨?_, ?_, ?_⟩
+    · rw [hcD]; exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ p3) s3) q3
+    · rw [hcD, hD, mul_assoc 10 K t]
+      exact norm_inv_mul_mul_sub_le h6 (hun (outerTransport (TransportRule.mean S hr hG) Ω n hn (fieldAverage S hr n hnk F) ((S.cells i hik).centre y))⁻¹) (hun _) (hun _) p4 s4 q4
+    · simp only [hcD, Units.val_mul]
+      refine (AnalyticAt.fun_mul ?_ s5).fun_mul q5
+      have h7 := (analyticAt_inverse (𝕜 := ℂ) (cOuterTransport S Ω n hn (S.cAverage hnk (moveC F₀ X)) ((S.cells i hik).centre y))).comp_of_eq p5 rfl
+      refine h7.congr (Filter.Eventually.of_forall fun X' => ?_)
+      exact Ring.inverse_unit _
+  · have hin : i ≤ n := hcase.resolve_right hm
+    obtain ⟨s1, s2⟩ := hstr hin hnk n.le_succ ha (haL.trans ha₁) hWn hP
+    have hD : D₀ = gridExt (S.cellsOn hin hnk) (fieldAverage S hr n hnk F) μ y := by
+      show transportedData S hr _ Ω n hn _ _ i μ y = _
+      rw [transportedData_of_notMem hik hm, mixedData_of_notMem hik hm, (fieldAverage_straightExt S hr hin hnk _).1]
+    have hcD : ∀ V : Config N (nn S.blockRadius S.mT S.k 0), cData S Ω n hn V i μ y = gridExtC (S.cellsOn hin hnk) (S.cAverage hnk V) μ y := fun V =>
+      (dite_eq_left hi).trans ((ite_eq_right hm).trans (dite_eq_left hin))
+    refine ⟨by rw [hcD, hD, s1], fun X hX t ht htc hXn => ?_⟩
+    obtain ⟨s3, s4, s5⟩ := s2 X hX t ht htc hXn
+    simp only [hcD, hD]
+    exact ⟨s3, s4.trans (mul_le_mul_of_nonneg_right (by linarith only [hK0]) ht.le), s5⟩
 
-/-- At values in `G` the field `bondRows` is the logarithm `bondLog` of the deviation. -/
-theorem bondRows_toComplex {V W : Data G S} {V₀ : ComplexData N S} {i : ℕ}
-    {b : Fin 4 × Site (S.cellNum i)} (h : V₀ i b.1 b.2 = W i b.1 b.2) :
-    bondRows V.toComplex V₀ i b = bondLog (V i) (W i) b := by
-  simp only [bondRows, WilsonLoop.bondRows, layerRows, h]
-  rfl
+end WilsonLoop
 
-section Layer
+end CoreLean
 
-variable {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R) [NeZero R]
-
-/-- **The values of complex data on the bonds of the layers**, as for gauge data
-(`Data.toLayer`). -/
-def toLayer (V : ComplexData N S) (c : SequenceIndex.LBond D.toSeqDom) : GLN :=
-  V c.scale c.1.2.2 (D.lbondSite c)
-
-variable {D} {V V' : ComplexData N S}
-
-@[simp]
-theorem toLayer_toLBond (V : ComplexData N S) {j : ℕ} (hj : j ≤ S.k)
-    (b : Fin 4 × Site (S.cellNum j)) (hb : b ∈ D.layerBonds j hj) :
-    V.toLayer D (D.toLBond hj b hb) = V j b.1 b.2 := by
-  rw [toLayer, D.lbondSite_toLBond]
-  rfl
-
-@[simp]
-theorem toLayer_toComplex (V : Data G S) : V.toComplex.toLayer D = V.toLayer D :=
-  rfl
-
-/-- Data agree on the layers if they agree at the bonds of every layer. -/
-theorem toLayer_eq_toLayer_iff : V.toLayer D = V'.toLayer D ↔
-    ∀ (j : ℕ) (hj : j ≤ S.k), ∀ b ∈ D.layerBonds j hj, V j b.1 b.2 = V' j b.1 b.2 := by
-  refine ⟨fun h j hj b hb ↦ ?_, fun h ↦ funext fun c ↦ h _ c.2.1 _ (D.mem_layerBonds_lbondSite c)⟩
-  simpa only [toLayer_toLBond] using congrFun h (D.toLBond hj b hb)
-
-end Layer
-
-end ComplexData
-
-/-! ### The straight extension of a configuration -/
-
-namespace Config
-
-variable {n : ℕ}
-
-/-- **The straight extension of a configuration relative to a grid of cubes** (Core,
-`def:cube-minimiser`(i)), as `CoreLean.WilsonLoop.gridExt` for a gauge field: `1` on a bond inside a
-cube, and `V(μ, c)` on a bond in the direction `μ` which leaves the cube `c`. -/
-def gridExt (g : CubeGrid n) (V : Config N g.num) : Config N n :=
-  fun μ x ↦ if g.cubeOf x = g.cubeOf (x + unit n μ) then 1 else V μ (g.cubeOf x)
-
-variable {g : CubeGrid n} {V : Config N g.num} {μ : Fin 4} {x : Site n}
-
-theorem gridExt_of_eq (h : g.cubeOf x = g.cubeOf (x + unit n μ)) : gridExt g V μ x = 1 := by
-  simp [gridExt, h]
-
-theorem gridExt_of_ne (h : g.cubeOf x ≠ g.cubeOf (x + unit n μ)) :
-    gridExt g V μ x = V μ (g.cubeOf x) := by
-  simp [gridExt, h]
-
-/-- The straight extension of a gauge field as a configuration. -/
-theorem toConfig_gridExt (g : CubeGrid n) (V : GField G g.num) :
-    (WilsonLoop.gridExt g V).toConfig = gridExt g V.toConfig := by
-  funext μ x
-  simp only [GField.toConfig, gridExt, WilsonLoop.gridExt]
-  split_ifs <;> rfl
-
-theorem cast_gridExt {n' : ℕ} (g : CubeGrid n) (h : n = n') (V : Config N g.num) :
-    (gridExt g V).cast h = gridExt (g.cast h) V := by
-  subst h
-  rfl
-
-/-- The straight extension reads the side of the grid only. -/
-theorem gridExt_congr {g g' : CubeGrid n} (hs : g.side = g'.side) (hnum : g.num = g'.num)
-    (V : Config N g.num) : gridExt g V = gridExt g' (V.cast hnum) := by
-  obtain ⟨side, num, _, _⟩ := g
-  obtain ⟨side', num', _, _⟩ := g'
-  obtain rfl : side = side' := hs
-  obtain rfl : num = num' := hnum
-  rfl
-
-/-- The group `{1, -1}`. -/
-private def signGroup : GaugeGroup 1 where
-  carrier :=
-    { carrier := {x | x = 1 ∨ x = -1}
-      one_mem' := Or.inl rfl
-      mul_mem' := by rintro _ _ (rfl | rfl) (rfl | rfl) <;> simp
-      inv_mem' := by rintro _ (rfl | rfl) <;> simp }
-  unitary := by rintro _ (rfl | rfl) <;> simp [Matrix.mem_unitaryGroup_iff]
-
-section OneStep
-
-open BlockPaths AxialReference
-
-variable {h p : ℕ} [NeZero p] [NeZero ((2 * h + 1) * p)]
-
-/-- Near a bond from `L y` in the direction `μ`, the bonds which leave a cube of a grid of side
-`L s` are those which go in the direction `μ` from one block of the bond to the other, if the bond
-leaves a cube of the grid of side `s` of the block lattice. -/
-private theorem cubeOf_ne_iff (hn : 4 * h + 4 ≤ (2 * h + 1) * p) (g : CubeGrid ((2 * h + 1) * p))
-    (s : ℕ) (hs : g.side = (2 * h + 1) * s) (μ : Fin 4) (y : Site p)
-    (w : Site ((2 * h + 1) * p)) (σ : Fin 4)
-    (hw : Bm (scaleSite (2 * h + 1) y) h w ∨ Bp (scaleSite (2 * h + 1) y) h μ w)
-    (hw' : Bm (scaleSite (2 * h + 1) y) h (w + unit _ σ) ∨
-      Bp (scaleSite (2 * h + 1) y) h μ (w + unit _ σ)) :
-    g.cubeOf w ≠ g.cubeOf (w + unit _ σ) ↔
-      (σ = μ ∧ Bm (scaleSite (2 * h + 1) y) h w ∧
-        Bp (scaleSite (2 * h + 1) y) h μ (w + unit _ μ)) ∧
-      (g.coarsen (2 * h + 1) s (by omega) rfl hs).cubeOf y ≠
-        (g.coarsen (2 * h + 1) s (by omega) rfl hs).cubeOf (y + unit p μ) := by
-  have key := gridExt_eq_V0 hn g s hs (G := signGroup) (fun _ _ ↦ ⟨-1, Or.inr rfl⟩) μ y w σ hw hw'
-  have h1 : (1 : (Matrix (Fin 1) (Fin 1) ℂ)ˣ) ≠ -1 := fun h ↦ by
-    have := congrArg (fun U : (Matrix (Fin 1) (Fin 1) ℂ)ˣ ↦ (U : Matrix (Fin 1) (Fin 1) ℂ) 0 0) h
-    norm_num at this
-  simp only [GField.toConfig, WilsonLoop.gridExt, AxialReference.V0] at key
-  split_ifs at key <;> simp_all
-
-/-- **One step of the average of a straight extension** (Core, the remark after
-`def:cube-minimiser`) for configurations with values in `GL_N(ℂ)`: the average of the straight
-extension relative to a grid of side `L s` is the straight extension relative to the grid of side
-`s` of the block lattice, and every loop of every bond lies in every ball about `1`. -/
-theorem blockAverage_gridExt {r : ℝ} (hr : 0 ≤ r) (hn : 4 * h + 4 ≤ (2 * h + 1) * p)
-    (g : CubeGrid ((2 * h + 1) * p)) (s : ℕ) (hs : g.side = (2 * h + 1) * s)
-    (V : Config N g.num) :
-    (gridExt g V).blockAverage r (2 * h + 1) =
-        gridExt (g.coarsen (2 * h + 1) s (by omega) rfl hs) V ∧
-      (gridExt g V).AvgLoopsIn r (2 * h + 1) := by
-  have key := fun μ y ↦ Config.blockAverage_of_eq_V0 hr hn (gridExt g V) μ y
-    (gridExt (g.coarsen (2 * h + 1) s (by omega) rfl hs) V μ y) fun w σ hw hw' ↦ by
-      have hiff := cubeOf_ne_iff hn g s hs μ y w σ hw hw'
-      rw [AxialReference.V0]
-      split_ifs with hc
-      · obtain ⟨rfl, hm, hp⟩ := hc
-        by_cases h₁ : g.cubeOf w = g.cubeOf (w + unit _ σ)
-        · refine (gridExt_of_eq h₁).trans (gridExt_of_eq (not_not.1 fun h₂ ↦ ?_)).symm
-          exact hiff.2 ⟨⟨rfl, hm, hp⟩, h₂⟩ h₁
-        · exact (gridExt_of_ne h₁).trans ((congrArg (V σ)
-            (cubeOf_eq_coarsen_cubeOf g s hs (blockIdx_of_bm hm))).trans
-              (gridExt_of_ne (hiff.1 h₁).2).symm)
-      · exact gridExt_of_eq (not_not.1 fun h₁ ↦ hc (hiff.1 h₁).1)
-  refine ⟨funext fun μ ↦ funext fun y ↦ (key μ y).2, fun μ y ↦ ?_⟩
-  generalize hk : (2 * h + 1) / 2 = k
-  obtain rfl : k = h := by omega
-  exact (key μ y).1
-
-end OneStep
-
-end Config
-
-/-! ### The averages of the straight extension of a configuration of `T^{(n)}` -/
-
-namespace Scales
-
-variable {n : ℕ} (hn : n ≤ S.k)
-
-/-- **The straight extension `Q^{s*}_n V`** of a configuration `V` of `T^{(n)}` with values in
-`GL_N(ℂ)` (Core, `def:cube-minimiser`(i)). -/
-def complexStraightExt (S : Scales) (n : ℕ) (hn : n ≤ S.k) (V : Config N (S.cellNum n)) :
-    Config N S.size :=
-  Config.gridExt (S.cells n hn) V
-
-theorem toConfig_straightExt (V : GField G (S.cellNum n)) :
-    (straightExt S n hn V).toConfig = S.complexStraightExt n hn V.toConfig :=
-  Config.toConfig_gridExt (S.cells n hn) V
-
-private theorem Mpow_gridExt {j : ℕ} (hj : j ≤ n) (V : Config N (S.cellNum n)) :
-    Mpow S.blockRadius S.mT S.k (fun _ ↦ True) (fun W : GLN ↦ LogM (W : Mat))
-        ((S.complexStraightExt n hn V).cast S.size_eq_nn) j =
-      Config.gridExt ((S.cellsOn hj hn).cast (cellNum_eq_nn (hj.trans hn))) V := by
-  induction j with
-  | zero =>
-    exact (Config.cast_gridExt (S.cells n hn) S.size_eq_nn V).trans <|
-      Config.gridExt_congr (g := (S.cells n hn).cast S.size_eq_nn)
-        (g' := (S.cellsOn hj hn).cast (cellNum_eq_nn (hj.trans hn)))
-        (by simp [CubeGrid.cast, cellsOn, CubeGrid.coarsen]) rfl V
-  | succ j ih =>
-    have hjk : j < S.k := by omega
-    have hL := S.L_eq_two_mul_blockRadius_add_one
-    set g := (S.cellsOn (Nat.le_of_succ_le hj) hn).cast (cellNum_eq_nn hjk.le)
-    have hside : (g.cast (nn_succ S.blockRadius S.mT S.k j hjk)).side =
-        (2 * S.blockRadius + 1) * S.L ^ (n - (j + 1)) := by
-      change S.L ^ (n - j) = _
-      rw [← hL, ← pow_succ', show n - (j + 1) + 1 = n - j by omega]
-    have : NeZero ((2 * S.blockRadius + 1) * nn S.blockRadius S.mT S.k (j + 1)) :=
-      ⟨by rw [← nn_succ _ _ _ _ hjk]; exact NeZero.ne _⟩
-    have h4 : 4 * S.blockRadius + 4 ≤
-        (2 * S.blockRadius + 1) * nn S.blockRadius S.mT S.k (j + 1) := by
-      have h := S.two_mul_L_add_two_le (i := j + 1) hjk
-      rw [cellNum_eq_nn hjk, hL] at h
-      exact (by omega : _ ≤ 2 * (2 * S.blockRadius + 1) + 2).trans h
-    obtain ⟨h₁, h₂⟩ := Config.blockAverage_gridExt (r := 0) le_rfl h4 _ _ hside V
-    have e := Config.cast_gridExt g (nn_succ S.blockRadius S.mT S.k j hjk) V
-    rw [Mpow, ih (Nat.le_of_succ_le hj)]
-    exact (Mcfg_LogM_of_avgLoopsIn (r := 0) hjk _ (e.symm ▸ h₂)).trans
-      ((congrArg (Config.blockAverage 0 _) e).trans h₁)
-
-/-- **The averages of the straight extension** (Core, the remark after `def:cube-minimiser`) for
-configurations with values in `GL_N(ℂ)`: for `j ≤ n`, `M^j(Q^{s*}_n V)` is the straight extension of
-`V` to `T^{(j)}`. -/
-theorem complexAverage_complexStraightExt {j : ℕ} (hj : j ≤ n) (V : Config N (S.cellNum n)) :
-    S.complexAverage j (hj.trans hn) (S.complexStraightExt n hn V) =
-      Config.gridExt (S.cellsOn hj hn) V := by
-  funext μ y
-  rw [complexAverage, Mpow_gridExt hn hj]
-  exact (congrFun₂ (Config.cast_gridExt (S.cellsOn hj hn) (cellNum_eq_nn (hj.trans hn)) V) μ _).symm
-    |>.trans (Config.cast_apply_cast _ _ _ _)
-
-/-- **The data `M^j(Q^{s*}_n V)`** of the straight extension of a configuration `V` of `T^{(n)}`
-(Core, `def:label-data`(i): the outer bonds of a localisation), as `cubeData` for a gauge field; `1`
-beyond `k`. -/
-def complexStraightData (S : Scales) (n : ℕ) (hn : n ≤ S.k) (V : Config N (S.cellNum n)) :
-    ComplexData N S :=
-  fun j ↦ if hj : j ≤ S.k then S.complexAverage j hj (S.complexStraightExt n hn V) else 1
-
-theorem complexStraightData_of_le {j : ℕ} (hj : j ≤ n) (V : Config N (S.cellNum n)) :
-    S.complexStraightData n hn V j = Config.gridExt (S.cellsOn hj hn) V := by
-  rw [complexStraightData, dite_eq_left (hj.trans hn), complexAverage_complexStraightExt]
-
-/-- **The data `M^j(Q^{s*}_n V)` read `V` at one bond or not at all**, `j ≤ n`: at the bond `(μ, y)`
-of `T^{(j)}` they are `1` if both ends of the bond lie in one cell of `T^{(n)}`, and `V(μ, z)` if
-not, `z` the cell of the first end. -/
-theorem complexStraightData_apply {j : ℕ} (hj : j ≤ n) (V : Config N (S.cellNum n)) (μ : Fin 4)
-    (y : Site (S.cellNum j)) :
-    S.complexStraightData n hn V j μ y =
-      if (S.cells n hn).cubeOf ((S.cells j (hj.trans hn)).centre y) =
-          (S.cells n hn).cubeOf ((S.cells j (hj.trans hn)).centre (y + unit _ μ)) then 1
-      else V μ ((S.cells n hn).cubeOf ((S.cells j (hj.trans hn)).centre y)) := by
-  have h := cubeOf_cellsOn hj hn y
-  exact (congrFun₂ (complexStraightData_of_le hn hj V) μ y).trans <| if_congr
-    (iff_of_eq (congrArg₂ Eq h (cubeOf_cellsOn hj hn (y + unit _ μ)))) rfl (congrArg (V μ) h)
-
-/-- **`M^n(Q^{s*}_n V) = V`** (Core, the remark after `def:cube-minimiser`), for a configuration. -/
-theorem complexStraightData_self (V : Config N (S.cellNum n)) :
-    S.complexStraightData n hn V n = V := by
-  have h (y : Site (S.cellNum n)) : (S.cells n hn).cubeOf ((S.cells n hn).centre y) = y :=
-    (S.cells n hn).cubeOf_centre y
-  have hn₁ := S.two_mul_L_add_two_le hn
-  funext μ y
-  refine (complexStraightData_apply hn le_rfl V μ y).trans
-    ((ite_eq_right fun e ↦ ?_).trans (congrArg (V μ) (h y)))
-  have e' : unit (S.cellNum n) μ = 0 := left_eq_add.1 ((h y).symm.trans (e.trans (h _)))
-  have : Fact (1 < S.cellNum n) := ⟨by nlinarith [S.three_le_L]⟩
-  exact one_ne_zero ((congrFun e' μ).symm.trans (Pi.single_eq_same μ 1)).symm
-
-/-- **The bond of `T^{(n)}` which the data `M^j(Q^{s*}_n V)` read** (Core,
-`lem:chain-transport`(iii)): if the ends of a bond of `T^{(j)}` in a union `Z` of cells of
-`T^{(n)}`, `j ≤ n`, lie in different cells, the bond of `T^{(n)}` between these cells lies in `Z`.
--/
-theorem mem_bondsWithin_of_cubeOf_ne {Z : Finset (Site S.size)} (hZ : (S.cells n hn).IsUnion Z)
-    {j : ℕ} (hj : j ≤ n) {b : Fin 4 × Site (S.cellNum j)}
-    (hb : b ∈ S.bondsWithin j (hj.trans hn) Z)
-    (h : (S.cells n hn).cubeOf ((S.cells j (hj.trans hn)).centre b.2) ≠
-      (S.cells n hn).cubeOf ((S.cells j (hj.trans hn)).centre (b.2 + unit _ b.1))) :
-    (b.1, (S.cells n hn).cubeOf ((S.cells j (hj.trans hn)).centre b.2)) ∈
-      S.bondsWithin n hn Z := by
-  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
-  refine Scales.mem_bondsWithin.2 ⟨(hZ.mem_iff_centre _).1 h₁, ?_⟩
-  have e := ((S.cellsOn hj hn).cubeOf_add_unit b.2 b.1).resolve_left fun h' ↦ h <| by
-    exact ((Scales.cubeOf_cellsOn hj hn _).symm.trans h'.symm).trans
-      (Scales.cubeOf_cellsOn hj hn _)
-  rw [Scales.cubeOf_cellsOn hj hn, Scales.cubeOf_cellsOn hj hn] at e
-  exact (congrArg (fun z ↦ (S.cells n hn).centre z ∈ Z) e).mp ((hZ.mem_iff_centre _).1 h₂)
-
-/-- **The data `M^j(Q^{s*}_n V)` on the bonds in a union `Z` of cells of `T^{(n)}` are holomorphic
-in `V` on the bonds of `T^{(n)}` in `Z`** (Core, `def:cube-minimiser`(i)). -/
-theorem analyticAt_complexStraightData_of_mem_bondsWithin
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    {Z : Finset (Site S.size)} (hZ : (S.cells n hn).IsUnion Z)
-    {V : E → Config N (S.cellNum n)} {e₀ : E}
-    (hV : ∀ b ∈ S.bondsWithin n hn Z, AnalyticAt ℂ (fun e ↦ (V e b.1 b.2 : Mat)) e₀) {j : ℕ}
-    (hj : j ≤ n) {b : Fin 4 × Site (S.cellNum j)} (hb : b ∈ S.bondsWithin j (hj.trans hn) Z) :
-    AnalyticAt ℂ (fun e ↦ (S.complexStraightData n hn (V e) j b.1 b.2 : Mat)) e₀ := by
-  simp only [complexStraightData_apply hn hj]
-  split_ifs with h
-  · exact analyticAt_const
-  · exact hV (b.1, _) (mem_bondsWithin_of_cubeOf_ne hn hZ hj hb h)
-
-/-- **The data `M^j(Q^{s*}_n V)` are holomorphic in `V`** on the scales `j ≤ n`. -/
-theorem analyticAt_complexStraightData {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    {V : E → Config N (S.cellNum n)} {e₀ : E}
-    (hV : ∀ μ z, AnalyticAt ℂ (fun e ↦ (V e μ z : Mat)) e₀) {j : ℕ} (hj : j ≤ n) (μ : Fin 4)
-    (y : Site (S.cellNum j)) :
-    AnalyticAt ℂ (fun e ↦ (S.complexStraightData n hn (V e) j μ y : Mat)) e₀ :=
-  analyticAt_complexStraightData_of_mem_bondsWithin hn CubeGrid.isUnion_univ (fun _ _ ↦ hV _ _) hj
-    (b := (μ, y)) (mem_bondsWithin.2 ⟨Finset.mem_univ _, Finset.mem_univ _⟩)
-
-end Scales
-
-/-- **The data of a cube as complex data**: for a gauge field `V` of `T^{(n)}` the data
-`M^j(Q^{s*}_n V)`, `j ≤ n`, are the data `cubeData` of the Core (`def:cube-minimiser`(ii)). -/
-theorem toComplex_cubeData_apply [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
-    (C : CubeSystem) {n : ℕ} (hn : n ≤ C.k) (V : GField G (C.cellNum n)) {j : ℕ} (hj : j ≤ n) :
-    (cubeData C hr n hn V).toComplex j = C.complexStraightData n hn V.toConfig j := by
-  rw [Scales.complexStraightData_of_le hn hj, Data.toComplex, cubeData_eq_gridExt C hr hn V hj]
-  exact Config.toConfig_gridExt (C.cellsOn hj hn) V
-
-end CoreLean.WilsonLoop
+end

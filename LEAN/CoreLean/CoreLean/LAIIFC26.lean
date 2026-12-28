@@ -36,7 +36,7 @@ theorem KDirectP_family_analyticAt {hG : G.LieInput} {R₀ : SeqDom} {P₀ : Der
     (hDT : DirectTermsI G hG R₀ P₀ a₆ c₁₅) (hDC : DirectTermsCut G hG R₀ P₀ a₆ c₁₅) {S : SeqDom} (Q : PairSetting hG S) (hSL : S.L = R₀.L)
     (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM)
     {j : ℕ} (hj : j ≤ S.k) {α₀ α₁ : ℝ} (hα₀ : 0 ≤ α₀) (hα₁ : 0 ≤ α₁) (hα₀a : α₀ ≤ a₆) (hα₁a : α₁ ≤ a₆)
-    {E₀ κ : ℝ} (T : RegularTerms Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))} (hX : IsLocDomain S j X)
+    {E₀ κ : ℝ} (T : OldFamily Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))} (hX : IsLocDomain S j X)
     {z : Tor (ellT S.L S.mT)} (hz : z ∈ S.TL j ∩ X) {h c : ℝ} (hh : 0 < h) (hc : 0 ≤ c)
     (hhα : h ≤ c₁₅ * min α₀ α₁ / 3) {n : ℕ} (i : GIdx S n) (hζ : ZetaBounds S X j c (zetaSite i))
     {Wp : Type} [NormedAddCommGroup Wp] [NormedSpace ℂ Wp] [FiniteDimensional ℂ Wp]
@@ -44,7 +44,7 @@ theorem KDirectP_family_analyticAt {hG : G.LieInput} {R₀ : SeqDom} {P₀ : Der
     (hqf : ∀ e ∈ Vw, DifferentiableAt ℂ (fun e' => pairCoords S (cutSecond S X (qf e'))) e)
     {U : SupportedConfig S (fineSet S X) N}
     (hrepF : ∀ e ∈ Vw, ∃ A' : XBonds S X → Matrix (Fin N) (Fin N) ℂ,
-      PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) (qf e) U A')
+      T.dom.ArgRep X (qf e) U A')
     (hN : 2 * (S.L ^ j + 2) < SequenceAverages.N0 S)
     (hN4 : 4 * (S.L ^ j + 2) < SequenceAverages.N0 S) (hβd : 0 ≤ Q.βd)
     {Ub : Config N (SequenceAverages.N0 S)} (hUbG : ∀ μ x, Ub μ x ∈ G.carrier)
@@ -72,7 +72,7 @@ theorem KDirectP_family_analyticAt {hG : G.LieInput} {R₀ : SeqDom} {P₀ : Der
     rw [hP0, sub_self, norm_zero, mul_zero, hδ]; linarith
   -- the bounds of the fields near `H₀`
   have hWF : ∀ e ∈ (Prod.fst ⁻¹' Vw) ∩ {e : Wp × Form1 N (SequenceAverages.N0 S) | K * ‖formProj hG e.2 - H₀‖ < δ},
-      ∃ A' : XBonds S X → Matrix (Fin N) (Fin N) ℂ, PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) (qf e.1) U A' ∧
+      ∃ A' : XBonds S X → Matrix (Fin N) (Fin N) ℂ, T.dom.ArgRep X (qf e.1) U A' ∧
         FieldBounds S X j (supportedConfigValue S (fineSet S X) U) Q.βd (h / cs) (formProj hG e.2) := fun e he => by
     obtain ⟨A', hq⟩ := hrepF e.1 he.1
     refine ⟨A', hq, ?_⟩
@@ -84,7 +84,7 @@ theorem KDirectP_family_analyticAt {hG : G.LieInput} {R₀ : SeqDom} {P₀ : Der
   -- the constituent at the pairs with the second entry cut off
   refine (KDirect_family_analyticAt hDT Q hSL hSame hϱ hM hj hα₀ hα₁ hα₀a hα₁a T hX hz hh hc hhα i hζ
     (fun e => cutSecond S X (qf e)) hN hcs hW (fun e he => hqf e.1 he.1)
-    (fun e he => (hWF e he).elim fun A' h => ⟨U, A', h.1.cutSecond, h.2⟩) hmem).congr ?_
+    (fun e he => (hWF e he).elim fun A' h => ⟨A', h.1.cutSecond, h.2⟩) hmem).congr ?_
   filter_upwards [hW.mem_nhds hmem] with e he
   obtain ⟨A', hq, hFe⟩ := hWF e he
   exact (hDC S Q hSL hSame hϱ hM hj hα₀ hα₁ hα₀a hα₁a T hX hz hh hc hhα i hζ hN hq (formProj_mem hG e.2)
@@ -109,7 +109,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 /-- **The constituent of the first kind along a family of pairs is holomorphic at the fields of the lifts** (see the
 module documentation). -/
 theorem KDirect_fieldQ_family_analyticAt {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -154,7 +154,7 @@ theorem KDirect_fieldQ_family_analyticAt {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12
     (Q : RetainedSmallField.PairSetting hG S) (hSL : S.L = R₀.L) (hSame : Q.P.SameNumbers P₀)
     (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM' : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) (hjk : j ≤ S.k)
     {α₀ α₁ : ℝ} (hα₀ : 0 ≤ α₀) (hα₁ : 0 ≤ α₁) (hα₀a : α₀ ≤ a₆) (hα₁a : α₁ ≤ a₆)
-    {E₀ κ : ℝ} (T : RetainedSmallField.RegularTerms Q j α₀ α₁ E₀ κ) (hX : RetainedSmallField.IsLocDomain S j X)
+    {E₀ κ : ℝ} (T : RetainedSmallField.OldFamily Q j α₀ α₁ E₀ κ) (hX : RetainedSmallField.IsLocDomain S j X)
     {z : Tor (ellT S.L S.mT)} (hz : z ∈ S.TL j ∩ X) {h c : ℝ} (hh : 0 < h) (hc : 0 ≤ c)
     (hhα : h ≤ c₁₅ * min α₀ α₁ / 3) (i : RetainedSmallField.GIdx S n)
     (hζ : RetainedSmallField.ZetaBounds S X j c (RetainedSmallField.zetaSite i))
@@ -164,7 +164,7 @@ theorem KDirect_fieldQ_family_analyticAt {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12
     (hqf : ∀ e ∈ Vw, DifferentiableAt ℂ (fun e' => RetainedSmallField.pairCoords S (RetainedSmallField.cutSecond S X (qf e'))) e)
     {Urep : SupportedConfig S (RetainedSmallField.fineSet S X) N}
     (hrepF : ∀ e ∈ Vw, ∃ A'rep : RetainedSmallField.XBonds S X → Mat,
-      RetainedSmallField.PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) (qf e) Urep A'rep)
+      T.dom.ArgRep X (qf e) Urep A'rep)
     -- the form of the quadruple on `X`
     {α : ℝ} (hα0 : 0 ≤ α) (hα : α ≤ 1 / 88)
     (hA1 : ∀ μ y, y ∈ RetainedSmallField.fineSet (TT) X → y + unit _ μ ∈ RetainedSmallField.fineSet (TT) X →

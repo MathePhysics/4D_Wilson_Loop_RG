@@ -1,8 +1,9 @@
 module
 
+public import CoreLean.CubeBlockClause
+public import CoreLean.CubeGaugeParts
 public import CoreLean.CovGaugeCharts
 public import CoreLean.CovGaugeChain
-public import CoreLean.CubeBlockClause
 
 @[expose] public section
 

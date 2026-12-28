@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.NearDerivatives
-public import CoreLean.TermGeometry3
+public import CoreLean.NearDerivIIIComplex
 
 @[expose] public section
 

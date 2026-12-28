@@ -1,6 +1,8 @@
 module
 
+public import CoreLean.BlockInverseIV
 public import CoreLean.SecondEntry1
+public import CoreLean.WilsonLoop.Lattice.PlaqIn
 
 @[expose] public section
 

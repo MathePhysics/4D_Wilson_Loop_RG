@@ -1,7 +1,7 @@
 module
 
+public import CoreLean.LP4e
 public import CoreLean.CubeAxialChar
-public import CoreLean.LP4g
 public import CoreLean.CovariantGaugeStatement
 
 @[expose] public section

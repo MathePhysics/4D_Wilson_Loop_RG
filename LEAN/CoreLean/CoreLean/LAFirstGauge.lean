@@ -47,8 +47,7 @@ theorem first_two_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput
       (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       22 * S.L ^ mw < S.L ^ S.mM →
@@ -87,7 +86,7 @@ theorem first_two_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput
         LieCQuad G ((0 : Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw hC))), Φ.K, Φ.ψ, Φ.p) → (∀ μ ν x, Φ.K μ ν x = -Φ.K ν μ x) →
         LieCQuad G ((0 : Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw hC))), Ψ.K, Ψ.ψ, Ψ.p) → (∀ μ ν x, Ψ.K μ ν x = -Ψ.K ν μ x) →
         WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) (YSet S n mw hmw hC Y) Φ → WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) (YSet S n mw hmw hC Y) Ψ →
-        Ψ.EqOn (Φ.gauge u) (YSet S n mw hmw hC Y) →
+        Ψ.EqOn (Φ.gauge u) (YSet S n mw hmw hC Y ∩ walkZone hD RW) →
       ∀ A : Form1 N (nn (hS S) S.mT S.k n), (∀ μ z, A μ z ∈ G.lieC) → ‖(g : ℂ) • A‖ < (rStarRL K cm hG rM S n mw hmw hC c₁₂ C₁₉ θ β a₄ B_H κ₁) →
         VgQ S n mw hmw hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g (yUnion S n) Ψ Y
             (AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A) =
@@ -97,7 +96,7 @@ theorem first_two_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput
   obtain ⟨c₀, K, cm, cQ, CJ₁, CJ₂, CdJ, hc₀, hcm, -, -, -, -, -, hK1, hRL⟩ :=
     remainder_local G hG hGc hconn hN h h28 rM hrM
   refine ⟨c₀, K, cm, hc₀, hcm, hK1, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 h22 RW ccube cE γ β RX h𝔔 hloc κp B δ θ IH I0 IT ωH KH ω0 K0
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 h22 RW ccube cE γ β RX h𝔔 hloc κp B δ θ IH I0 IT ωH KH ω0 K0
     ωT KT c₁₂ C₁₉ a₃ a₅ hPF hκp hL2 hRMS hRMT hθ hr hC₁₉ h6 h66 hmM hLR hRL1 hexp κ₁ hκ₁ hκpE hc₁₂ a₄ B_H ha₄ hBH hγ
     hmn g hg cset bset hcO hbO Y Φ Ψ u hu hvΦ hskΦ hvΨ hskΨ hadmΦ hadmΨ hEq A hA hgA
   obtain ⟨-, -, -, hLoc, -, hInv, -⟩ := hRL S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 h22 h𝔔 hloc hPF hκp hL2 hRMS
@@ -128,7 +127,7 @@ theorem first_two_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput
 /-- **The field `𝓗°` has its values in `𝔤^c`.** -/
 theorem fieldQ_mem_lieC {N : ℕ} [NeZero N] {G : GaugeGroup N} {S : SeqDom} {n mw : ℕ} {hmw' : mw ≤ (oldSeq S n).mM}
     {hC : RetainedBaseCells (oldSeq S n) mw} {hM : 12 ≤ (walkSeq S n mw hmw' hC).L ^ (walkSeq S n mw hmw' hC).mM} {hR : 12 * (walkSeq S n mw hmw' hC).L ≤ (walkSeq S n mw hmw' hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw' hC) hM hR (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw' hC).L (walkSeq S n mw hmw' hC).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw' hC).L (walkSeq S n mw hmw' hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw' hC) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (walkSeq S n mw hmw' hC) N → (LBond (walkSeq S n mw hmw' hC) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw' hC)))
     (ω0 : I0 → RWalk hD RW)
@@ -156,7 +155,7 @@ theorem cons_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mat
     (rM : ℝ) (hrM : 0 < rM) :
     ∃ cr Cb : ℝ, 0 < cr ∧ 0 ≤ Cb ∧ ∀ (S : SeqDom), hS S = h → ∀ {n : ℕ} (hn : n < S.k) (mw : ℕ)
     (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw' hC).L ^ (walkSeq S n mw hmw' hC).mM} {hR : 12 * (walkSeq S n mw hmw' hC).L ≤ (walkSeq S n mw hmw' hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw' hC) hM hR (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw' hC).L (walkSeq S n mw hmw' hC).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw' hC).L (walkSeq S n mw hmw' hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw' hC) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (walkSeq S n mw hmw' hC) N → (LBond (walkSeq S n mw hmw' hC) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw' hC)))
     (ω0 : I0 → RWalk hD RW)
@@ -177,7 +176,7 @@ theorem cons_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mat
       LieCQuad G ((0 : Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw' hC))), Φ.K, Φ.ψ, Φ.p) → (∀ μ ν x, Φ.K μ ν x = -Φ.K ν μ x) →
       LieCQuad G ((0 : Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw' hC))), Ψ.K, Ψ.ψ, Ψ.p) → (∀ μ ν x, Ψ.K μ ν x = -Ψ.K ν μ x) →
     ∀ (W : Set (Tor (ellT (walkSeq S n mw hmw' hC).L (walkSeq S n mw hmw' hC).mT))), centreYc S n mw hmw' hC Y₀ ⊆ W →
-      Ψ.EqOn (Φ.gauge u) ((walkSeq S n mw hmw' hC).ef ⁻¹' W) →
+      Ψ.EqOn (Φ.gauge u) ((walkSeq S n mw hmw' hC).ef ⁻¹' W ∩ walkZone hD RW) →
       WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) ((walkSeq S n mw hmw' hC).ef ⁻¹' W) Φ →
       WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) ((walkSeq S n mw hmw' hC).ef ⁻¹' W) Ψ →
     ∀ A : Form1 N (nn (hS S) S.mT S.k n), (∀ ν z, A ν z ∈ G.lieC) →
@@ -194,7 +193,7 @@ theorem cons_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mat
         consTQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn C cset bset rM g Φ K σ A := by
   obtain ⟨cr, Cb, hcr, hCb, HR⟩ := WalkFamilies.rows_quad_gauge_C G hGc hN h h28 rM hrM
   refine ⟨cr, Cb, hcr, hCb, ?_⟩
-  intro S hSh n hn mw hmw' hC hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn hlev hR2 hRM hML hR8 h3L ccube cE γ
+  intro S hSh n hn mw hmw' hC hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn hlev hR2 hRM hML hR8 h3L ccube cE γ
     β RX h𝔔 cset bset hcO g κ₁ B δ θ c₁₂ C₁₉ hκ hc₁₂ C Y₀ σ hCY hσY hPF Φ Ψ u hu hvΦ hskΦ hvΨ hskΨ W hYW hEq hadmΦ
     hadmΨ A hA hsA1 hsA2 hsm CS hCS K K' hK' P hKK hP
   have hle := AverageHolo.carrier_le_complexified G hGc hconn
@@ -224,8 +223,9 @@ theorem cons_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mat
       exact Set.mem_iUnion₂.2 ⟨c, hσY hc', hxc⟩
   -- the rows at `Ψ` and at `Φ^u` agree on `Y(σ)` (`rowsQ_local`)
   have hrU : ∀ hσ : σ ⊆ centreSigma0 S n mw hmw' hC hmn C, (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (finT (liftF (centreSigma0 S n mw hmw' hC hmn C) σ))) (rowsQ S n mw hmw' hC hG cset bset rM g Ψ (AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A))) = (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (finT (liftF (centreSigma0 S n mw hmw' hC hmn C) σ))) (rowsQ S n mw hmw' hC hG cset bset rM g (Φ.gauge u) (AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A))) := fun hσ =>
-    rowsQ_local S n mw hmw' hC hn hlev hD h3L hR8 hG cset bset hcO rM g _ _ (fun κ x hx hx' =>
-      (hEq.2.1 κ x (hYσW hσ hx) (hYσW hσ hx')).1) _ _ (fun _ _ _ _ => rfl) _ _ rfl rfl
+    rowsQ_local_cubes S n mw hmw' hC hn hlev hD h3L hR8 hG cset bset hcO rM g _ _ (fun q hq h9 κ x hx hx' =>
+      (hEq.2.1 κ x ⟨hYσW hσ (h9 hx), enl_subset_walkZone hq (Nat.zero_le RW) hx⟩
+        ⟨hYσW hσ (h9 hx'), enl_subset_walkZone hq (Nat.zero_le RW) hx'⟩).1) _ _ (fun _ _ _ _ _ _ _ => rfl) _ _ rfl rfl
   -- the rows at `Φ^u` are `Ad_u` of those at `Φ` (`rows_quad_gauge_C`, `‖Ad_u‖ = 1`)
   have hAd1 : ∀ z (Y : Matrix (Fin N) (Fin N) ℂ), ‖Ad (u z) Y‖ ≤ 1 * ‖Y‖ := fun z Y => by
     rw [GaugeGroup.opNorm_Ad (hu z), one_mul]
@@ -252,7 +252,8 @@ theorem cons_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mat
     (by rw [quad_eq_move, quad_eq_move]; exact hEq.symm) A (AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A)
     (fun hσ => by rw [quad_eq_move]; exact hadmΦ.mono (hYσW hσ))
     (fun hσ => by rw [quad_eq_move]; exact hadmu.mono (hYσW hσ))
-    (fun hσ => by rw [quad_eq_move]; exact hadmΨ.mono (hYσW hσ)) hYσW
+    (fun hσ => by rw [quad_eq_move]; exact hadmΨ.mono (hYσW hσ))
+    (fun hσ _ _ _ _ hq => Or.inl (hq.trans (hYσW hσ)))
     (fun hσ => by rw [quad_eq_move, quad_eq_move]; exact hrow hσ)
     (fun hσ => by rw [quad_eq_move, quad_eq_move]; exact congrArg (rowP _ W) (hrU hσ))
     (fun _ c => rowsProj_mem hG _ _) (fun _ c => rowsProj_mem hG _ _) (fun _ c => rowsProj_mem hG _ _)

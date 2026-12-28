@@ -1,6 +1,8 @@
 module
 
+public import CoreLean.WalkFamilies
 public import CoreLean.GridMaps
+public import CoreLean.LocalUnitsUnits
 
 @[expose] public section
 

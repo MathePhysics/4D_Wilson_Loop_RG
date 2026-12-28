@@ -114,8 +114,9 @@ theorem famTransport_uM :
       (uωY G.mw G.hmw' G.hC' (G.uP' hG hRW hRXW γb)) (uKY G.mw G.hmw' G.hC' hG (G.uP' hG hRW hRXW γb)) := by
     unfold uωY uKY uωYB uωGr uKGr uP uP' useAtIn
     dsimp only
-    exact (G.famTransport_mwY hG hRW hRXW γb hρd (QY_reset ccube cE RX) hsm hsm' hRX hBIW.1 hBIW.2).mono_dom
+    have h := (G.famTransport_mwY hG hRW hRXW γb hρd (QY_reset ccube cE RX) hsm hsm' hRX hBIW.1 hBIW.2).mono_dom
       (𝔔₀ := QG) fun q r _ h => (qGamXT_sub_qXT hRW0 hRWX q r h).1
+    convert h using 2
   have hJ := G.famTransport_pbJ hY (G.famTransport_uZ hG hRW hRXW γb hRW0 hRWX hγ hρd hsm hsm' hRX hBIW hsupp)
   have hJ1 := (hJ.comp_right (T₁ := G.transportD) ((projD hG G.T).comp (restrS G.S G.n (bO G.S G.n)))
     ((projD hG G.T').comp (restrS G.S' G.n (bO G.S' G.n))) fun g => by

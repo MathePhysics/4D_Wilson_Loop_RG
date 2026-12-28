@@ -238,27 +238,27 @@ theorem comm_kernel_T [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Confi
 
 open scoped Classical in
 /-- **The kernel of `C'_□` in the local sequence**, from a kernel bound of the local block inverse. -/
-theorem Cq_kernel_T [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
+theorem Cq_kernel_T {Ωq : Set (Site (SequenceAverages.N0 S))} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
     {Kc θ : ℝ} (hKc : 0 ≤ Kc)
     (hloc : ∀ (b b' : SequenceIndex.BPt (cubeT hM hR hq hme heM)) (Z : Mat),
       hs (blockInvD (cubeT hM hR hq hme heM) hG (fun _ => True) (fun W => LogM (W : Mat)) U 1
-          (cubeD (S := S) hM hR hq hme heM) (Pi.single b' Z) b) ≤
+          Ωq (Pi.single b' Z) b) ≤
         Kc * (((S.L : ℝ) ^ (4 * ((cubeT hM hR hq hme heM).toDomSeq).sc (ptOfBP (cubeT hM hR hq hme heM) b))))⁻¹ *
           (Real.exp (-(θ * (cubeT hM hR hq hme heM).dF (ptOfBP (cubeT hM hR hq hme heM) b)
             (ptOfBP (cubeT hM hR hq hme heM) b'))) * hs Z)) :
-    BB (aB (cubeT hM hR hq hme heM)) (dB (cubeT hM hR hq hme heM)) (CqD hM hR hq hme heM hG U)
+    BB (aB (cubeT hM hR hq hme heM)) (dB (cubeT hM hR hq hme heM)) (CqX hM hR hq hme heM Ωq hG U)
       (nrmD (cubeT hM hR hq hme heM)) (nrmD (cubeT hM hR hq hme heM)) Finset.univ Finset.univ
       (Real.sqrt N * Kc) (-4) θ := by
   classical
   set T := cubeT hM hR hq hme heM
-  set C := blockInvD T hG (fun _ => True) (fun W => LogM (W : Mat)) U 1 (cubeD (S := S) hM hR hq hme heM) with hCd
+  set C := blockInvD T hG (fun _ => True) (fun W => LogM (W : Mat)) U 1 Ωq with hCd
   have hL : (0 : ℝ) < S.L := by exact_mod_cast S.Lpos
   have hsN := Real.sqrt_nonneg (N : ℝ)
   intro ν y
   refine ⟨fun hy => absurd (Finset.mem_univ y) hy, fun _ => ?_⟩
   set b := toBP T y.1 y.2 with hbd
   have hpb : ptOfBP T b = y.1 := ptOfBP_toBP T y.1 y.2
-  have hval : (CqD hM hR hq hme heM hG U ν) y.1 = C (RpL T ν) b := dif_pos y.2
+  have hval : (CqX hM hR hq hme heM Ωq hG U ν) y.1 = C (RpL T ν) b := dif_pos y.2
   set μ := RpL T ν with hμd
   have hdec : μ = ∑ b' : SequenceIndex.BPt T, Pi.single b' (μ b') := (Finset.univ_sum_single μ).symm
   have hCsum : C μ b = ∑ b' : SequenceIndex.BPt T, C (Pi.single b' (μ b')) b := by
@@ -287,7 +287,7 @@ theorem Cq_kernel_T [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config 
     unfold aB
     rw [zpow_neg, show ((4 : ℤ)) = ((4 : ℕ) : ℤ) by norm_num, zpow_natCast, ← pow_mul, mul_comm]
   have hK0 : 0 ≤ Real.sqrt N * Kc * ((S.L : ℝ) ^ (4 * (T.toDomSeq).sc y.1))⁻¹ := by positivity
-  show ‖(CqD hM hR hq hme heM hG U ν) y.1‖ ≤ _
+  show ‖(CqX hM hR hq hme heM Ωq hG U ν) y.1‖ ≤ _
   rw [hval, hCsum, hpow]
   calc ‖∑ b' : SequenceIndex.BPt T, C (Pi.single b' (μ b')) b‖
       ≤ ∑ b' : SequenceIndex.BPt T, ‖C (Pi.single b' (μ b')) b‖ := norm_sum_le _ _

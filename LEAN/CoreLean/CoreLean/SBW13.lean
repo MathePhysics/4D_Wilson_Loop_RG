@@ -29,7 +29,7 @@ open Lattices SeqDom SequenceAverages SFBounds WalkBridge SequenceOperators Walk
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
 variable {N : ℕ} [NeZero N]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
@@ -78,7 +78,7 @@ lemma cube_local_inputs {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD)
       (scalarCubeDir (S := S) hM hR hme heM hD q) := by
     rw [scalarCubeDir_eq hM hR hme heM hD hq]
     exact cube_small_field_clipped_wide hM hR hme heM (inD_of_inDdir S hM hR hD hq) he (by norm_num)
-      (wideDom_univ S)
+      Fact.out
   refine ⟨hNear, hWideD, ?_⟩
   exact Qpseq_local' hRMT hnT (fun x hx => (hWideD.hwide x hx).1) hWideD
     (fun i x hx _ => hNear i x (mem_nearD_of_mem hx))
@@ -121,9 +121,8 @@ lemma Gqa_loc {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q) (h
         (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).k l)
     (U U' : Config N (SequenceAverages.N0 S))
     (hUU : ∀ μ x, x ∈ enl q 5 → x + unit _ μ ∈ enl q 5 → U μ x = U' μ x) :
-    Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U = Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U' := by
+    Gqaop hM hR hme heM hD hq U = Gqaop hM hR hme heM hD hq U' := by
   obtain ⟨hNear, -, hQp⟩ := cube_local_inputs hme heM hD hq he hRMT hnT U U' hUU
-  rw [scalarCubeDir_univ hM hR hme heM hD hq] at hNear
   unfold Gqaop
   exact congrArg (fun A => (((SequenceAverages.a0 S : ℝ) : ℂ) ^ 2) • A)
     (Gp'_local' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) _ U U' hNear hQp)

@@ -332,7 +332,7 @@ theorem newPoint_resampleAct (w : ℓ⁺.gaugeGroup G)
       (siteNbhd_mono (fun y hy ↦ mem_sdiff.2
         ⟨Label.unionSites_subset_Z_of_mem_largeComponents hY.1 hy, fun hy' ↦ by
           obtain ⟨X, hX, hyX⟩ := ρ.mem_firstRegion.1 hy'
-          exact disjoint_left.1 (Cubes.disjoint_of_mem_components
+          exact disjoint_left.1 (Cubes.disjoint_of_mem_touchComponents
             (ρ.first_subset_largeComponents hX) hY.1 fun h ↦ hY.2 (h ▸ hX))
               (CubeGrid.mem_unionSites.1 hyX) (CubeGrid.mem_unionSites.1 hy)⟩) le_rfl hx)
     rw [Label.RChoice.boxCut_apply_of_notMem_firstNbhd hx',

@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.LAConsTQFamily
+public import CoreLean.LAPairCrit
 public import CoreLean.LAStepRep
-public import CoreLean.LAPairBounds
+public import CoreLean.LAConsTQFamily
 public import CoreLean.LAPairChartFam
 public import CoreLean.LAIIFC25
 
@@ -110,7 +110,7 @@ local notation "TS" => WalkFamilies.walkSeq S n mw hmw' hC
 /-- **The potential at a pair with fewer constituents of the first two kinds**: the functions of those left out vanish. -/
 theorem VpairQ_sub_K12 (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM)
     (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (TS).L ^ (TS).mM} {hR : 12 * (TS).L ≤ (TS).R}
-    (hD : GridDirichlet (TS) hM hR (Set.univ : Set (Tor (ellT (TS).L (TS).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TS).L (TS).mT))} (hD : GridDirichlet (TS) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TS) N → (LBond (TS) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TS)))
     (ω0 : I0 → RWalk hD RW)
@@ -144,7 +144,7 @@ theorem F12_sub {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBa
 term: the functions of the others vanish. -/
 theorem PV_F12 {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw}
     {hj : n < 𝒢.S.k} {γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αg₀ αg₁ : ℝ}
-    (O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇)
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇)
     (gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
       CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 αg₀ αg₁ (baseSite 𝒢.S m k.1))
     (hmc : 𝒢.Q.mc ≤ 𝒢.S.mM) (hRS : 27 ≤ 𝒢.S.R) (hmn : 𝒢.S.mM + n ≤ (TT).mT + (TT).k) (g : ℝ)
@@ -174,14 +174,15 @@ theorem pair_holo :
       {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM}
       {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw}
       {hj : n < 𝒢.S.k} {γ B a₃ a₅ αb αp₀ αp₁ : ℝ}
-      {O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
       {gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
         CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁)
           (baseSite 𝒢.S m k.1)}
       {m₁ R₁ : ℕ} {CS δ₀ cQ crl cΓ c₁₁ cdp am α₀ α₁ : ℝ}
       (_ : PairStep G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM O gp m₁ R₁ CS δ₀ cQ crl cΓ c₁₁ cdp am α₀ α₁),
       cQ ≤ cu → am ≤ a₀ → 0 < am → cdp ≤ cdp' → crl ≤ crl' → c₁₁ ≤ c₁₁' →
-    ∀ {ρ : RefNumbers} {E₀ : ℝ} (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀) (η : ℝ), 0 < η → 6 * η < c₁₅ * mm →
+    ∀ {ρ : RefNumbers} {E₀ : ℝ} (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀),
+      ∀ (η : ℝ), 0 < η → 6 * η < c₁₅ * mm →
       LAc.Cct G hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ (hS R₀) h28 rM hrM * η ≤ 1 / 2 →
       Cct' * (3 * η) ≤ 1 / 2 →
     ∀ ρ₁ : ℝ, 0 < ρ₁ → (∀ x, 0 ≤ x → x ≤ ρ₁ → ∀ C ∈ Cbs,
@@ -193,9 +194,10 @@ theorem pair_holo :
       (K : (Fin m → ℂ) → Form2 N (SequenceAverages.N0 𝒢.S)) (ψ : (Fin m → ℂ) → Form0 N (SequenceAverages.N0 𝒢.S))
       (p : (Fin m → ℂ) → Form1 N (SequenceAverages.N0 𝒢.S)) (A : (Fin m → ℂ) → 𝒢.Fld),
       AnalyticOnNhd ℂ A' Ω → AnalyticOnNhd ℂ K Ω → AnalyticOnNhd ℂ ψ Ω → AnalyticOnNhd ℂ p Ω → AnalyticOnNhd ℂ A Ω →
+      (∀ z ∈ Ω, 𝒞.args Y Z (q' z) U) →
       (∀ z ∈ Ω, 𝒢.StepRep 𝒢.Q.Br 𝒢.Q.one_le_Br Z αp₀ αp₁ (q' z) U (A' z) (K z) (ψ z) (p z) ∧
         (∀ μ x, A z μ x ∈ G.lieC) ∧ 6 * (𝒞.g * ‖A z‖) < ρ₁) →
-      let V := pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ Y
+      let V := pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ (𝒞.args Y) Y
       AnalyticOnNhd ℂ (fun z => (V (restrictPairTo 𝒢.S Z Y (q' z))).V (A z)) Ω ∧
       AnalyticOnNhd ℂ (fun z => (V (restrictPairTo 𝒢.S Z Y (q' z))).V'' (A z)) Ω := by
   obtain ⟨cQ₁, Kf, cmf, am₁, c₁₅a, Cbc, Cb, hcQ₁, hKf, hcmf, ham₁, hc₁₅a, hCbc, hCb, HREP⟩ :=
@@ -246,9 +248,9 @@ theorem pair_holo :
   refine ⟨min (crl₀ Kf cmf hG rM R₀ c₁₂ C₁₉ (F.δ / 4) F.β 1 0) crq, min c₀' (1 / (2 * (Cct' * (C₁₇ + 1)))),
     lt_min (crl₀_pos (zero_le_one.trans hKf) hcmf hG hrM R₀ hc₁₂ hC₁₉ hθ one_pos le_rfl) hcrq,
     lt_min hc₀' (one_div_pos.2 hC2), ?_⟩
-  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 mw hmw' hC hj γ B a₃ a₅ αb αp₀ αp₁ O gp m₁ R₁ CS δ₀ cQ crl cΓ c₁₁ cdp am
+  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 mw hmw' hC hj γ B a₃ a₅ αb αp₀ αp₁ ΩD hWD O gp m₁ R₁ CS δ₀ cQ crl cΓ c₁₁ cdp am
     α₀ α₁ H hcQ ham ham0 hcdp hcrl hc₁₁ ρ E₀ 𝒞 hE₀ η hη hη6 hηC hηC' ρ₁ hρ₁ hF hmc hRS hmn Y Z hZ hY m Ω hΩ U q' A'
-    K ψ p A hA' hK hψ hp hA hall V
+    K ψ p A hA' hK hψ hp hA hargs hall V
   have hsz := H.sizes
   have hr := H.radii
   have hSL : 𝒢.S.L = R₀.L := 𝒢.L_eq
@@ -284,19 +286,19 @@ theorem pair_holo :
     (lt_min H.α₀_pos H.α₁_pos).le))
   have hη6b : 6 * η < c₁₅b / 3 * mm := hη6.trans_le (mul_le_mul_of_nonneg_right (min_le_right _ _) (H.min_eq ▸
     (lt_min H.α₀_pos H.α₁_pos).le))
-  have hPV : ∀ z ∈ Ω, ∀ c : SpaceChoice hG 𝒢.S n 𝒢.Q hj hmc hRS Yc (q' z) αp₀ αp₁,
+  have hPV : ∀ z ∈ Ω, ∀ c : SpaceChoice hG 𝒢.S n 𝒢.Q hj hmc hRS Yc (q' z) αp₀ αp₁, c.Ux = U →
       LieCQuad G (formValue 𝒢.S Z c.A'X, c.K, c.ψ, (repQuad 𝒢.S n mw hmw' hC (q' z) c.Ux c.K c.ψ c.p).p) →
       (V (restrictPairTo 𝒢.S Z Y (q' z))).V (A z) =
         O.PV gp hmc hRS 𝒢.OD hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ (cellsOf 𝒢.S n hmn Y) (q' z) αp₀ αp₁ (A z) ∧
       (V (restrictPairTo 𝒢.S Z Y (q' z))).V'' (A z) =
         O.PV gp hmc hRS 𝒢.OD hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ (cellsOf 𝒢.S n hmn Y) (q' z) αp₀ αp₁ (A z) -
           O.PVg hmn 𝒞.g (cellsOf 𝒢.S n hmn Y) (repQuad 𝒢.S n mw hmw' hC (q' z) c.Ux c.K c.ψ c.p) (A z) := by
-    intro z hz c hl
+    intro z hz c hcU hl
     have hx0 : 0 ≤ 𝒞.g * ‖A z‖ := mul_nonneg 𝒞.g_pos.le (norm_nonneg _)
     have h := HREP (H.mono G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM (hcQ.trans hcu1) le_rfl (ham.trans ha1))
       (hcrl.trans (min_le_left _ _)) 𝒞 hE₀ η hη hη6a hηC (A z) (hall z hz).2.1
-      (hF _ hx0 (by linarith only [hx0, (hall z hz).2.2]) _ hmem1) hmc hRS hmn Y Z hZ hY (q' z) c hl
-      (fun _ => 1) fun _ => G.carrier.one_mem
+      (hF _ hx0 (by linarith only [hx0, (hall z hz).2.2]) _ hmem1) hmc hRS hmn Y Z hZ hY (q' z) c hl (hcU ▸ hargs z hz)
+      (fun _ => 1) (fun _ => G.carrier.one_mem) (Or.inr (Or.inl fun _ => rfl))
     rw [gaugePair_one, adField_one] at h
     exact h
   suffices hmain : ∀ z₀ ∈ Ω, AnalyticAt ℂ (fun z => (V (restrictPairTo 𝒢.S Z Y (q' z))).V (A z)) z₀ ∧
@@ -328,7 +330,7 @@ theorem pair_holo :
       ∀ μ x, (cf z hz).chart.critical μ x ∈ G.complexified := by
     intro z hz
     obtain ⟨hUG, hA'l, hPl, hA0, hrepc⟩ := rep_layer_hyps_S 𝒢.S 𝒢.Q n hj hmc hRS hYZ hr.pos₀.le (cf z hz).rep
-    obtain ⟨h1, h2, -⟩ := hCL 𝒢.S n 𝒢.Q hSL hSN H.ϱ_le hj hRS hmc H.M_ge Yc hcu αp₀ αp₁ hr.pos₀ hr.pos₁ hr.smG
+    obtain ⟨h1, h2, -⟩ := hCL 𝒢.S n 𝒢.Q hSL hSN H.ϱ_le hj hRS hmc H.M_ge Yc hcu _ (RetainedSmallField.layerSupport_self _ _) αp₀ αp₁ hr.pos₀ hr.pos₁ hr.smG
       _ _ _ hUG hA'l (funext fun b => (hrepc b).symm) hPl hA0 (cf z hz).chart
     exact ⟨h1, h2⟩
   -- the forms of the representatives
@@ -462,7 +464,8 @@ theorem pair_holo :
       (Finset.mem_powerset.1 (cellsOf_mem_powerset hmn Y)) hYO H.Mw_eq H.RW_eq H.ϱs_le
       cΓ cΓ H.cΓ_pos le_rfl H.cΓ_le F.cE_le (hF256.trans (by norm_num)) H.γ_pos F.β_pos F.β_lt hr.pos₀ hr.pos₁ hr.sm hr.h6
       Z hYZ q' hVp cf U A' (fun z => restrK 𝒢.S Z (K z)) (fun z => restrψ 𝒢.S Z (ψ z)) p (fun z => Ff (A' z))
-      (fun z => Tf (A' z)) hcU hcK hcψ hcp hcR hcF hcT hrepV hmemV hz₀V (hA' z₀ hz₀) hK₀ hψ₀ (hp z₀ hz₀)
+      (fun z => Tf (A' z)) hcU hcK hcψ hcp hcR hcF hcT hrepV
+      (fun z hz j X x hτ hX => hargs z (hVps hz).2 j X x hτ (hX.trans hU.le)) hmemV hz₀V (hA' z₀ hz₀) hK₀ hψ₀ (hp z₀ hz₀)
       (fun z hz => hcF z hz ▸ (hchart z hz).1)
       (fun z hz => by
         have h := (hchart z hz).2
@@ -521,9 +524,9 @@ theorem pair_holo :
       (cellsOf 𝒢.S n hmn Y) (q' z) αp₀ αp₁ X) h
   refine ⟨hPVz.congr ?_, (hPVz.sub hVgz).congr ?_⟩
   · filter_upwards [hVp.mem_nhds hz₀V] with z hz
-    exact (hPV z (hVps hz).2 (cf z hz) (hcl z hz)).1.symm
+    exact (hPV z (hVps hz).2 (cf z hz) (hcU z hz) (hcl z hz)).1.symm
   · filter_upwards [hVp.mem_nhds hz₀V] with z hz
-    have h := (hPV z (hVps hz).2 (cf z hz) (hcl z hz)).2
+    have h := (hPV z (hVps hz).2 (cf z hz) (hcU z hz) (hcl z hz)).2
     rw [hcU z hz, hcK z hz, hcψ z hz, hcp z hz] at h
     exact h.symm
 

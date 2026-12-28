@@ -1,9 +1,10 @@
 module
 
+public import CoreLean.DT3
+public import CoreLean.SmallPlaquettes
+public import CoreLean.WilsonLoop.Core.ConstantShift
 public import CoreLean.WilsonLoop.Core.FlatNumbers
 public import CoreLean.WilsonLoop.Core.LinearGauge
-public import CoreLean.SmallPlaquettes
-public import CoreLean.DT3
 
 /-!
 # The numbers of a field in a gauge

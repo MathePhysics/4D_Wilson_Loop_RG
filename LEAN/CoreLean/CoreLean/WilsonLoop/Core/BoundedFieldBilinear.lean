@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoundedMomentumFunction
 public import CoreLean.WilsonLoop.Core.ComponentField
+public import CoreLean.WilsonLoop.Core.ComponentVertexFamilies
 public import CoreLean.WilsonLoop.Core.OneLoopReindex
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMapSMul
 

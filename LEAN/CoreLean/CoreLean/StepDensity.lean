@@ -62,7 +62,7 @@ end ComplexGauss
 namespace WalkFamilies
 
 open Lattices SeqDom SequenceAverages SequenceIndex WalkBridge WalkLocal PartitionUnity MultiscaleAverages
-  RetainedGauge RetainedUnit SequenceOperators CompressedInverse ConcretePairing RetainedSmallField ComplexGauss
+  RetainedGauge RetainedUnit RetainedVariational SequenceOperators CompressedInverse ConcretePairing RetainedSmallField ComplexGauss
   ConjAlgebra ActStep Contracted Contracted.Grid
 
 variable {N : ℕ} [NeZero N]
@@ -229,7 +229,7 @@ variable {G : GaugeGroup N} {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedCon
 /-- **The exponent of the density** at a field `A` and a minimal configuration `U_n` for the moved data. -/
 def _root_.CoreLean.RetainedUnit.StepGeometry.dExp (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM) (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) {rM : ℝ}
     (σ : CoordSetting G (r0 (hS 𝒢.S) rM) (hS 𝒢.S) 𝒢.S.mT 𝒢.S.k n) (A : 𝒢.Fld) (Un : Config N (SequenceAverages.N0 𝒢.S)) : ℂ :=
-  -((𝒞.g : ℂ) ^ 2)⁻¹ * (action Un - action 𝒢.D.U + gaugeFix 𝒢.S n σ.Vref (Bprime σ ((𝒞.g : ℂ) • A))) +
+  -((𝒞.g : ℂ) ^ 2)⁻¹ * (actionOn (oldSeq 𝒢.S n) 𝒢.W Un - actionOn (oldSeq 𝒢.S n) 𝒢.W 𝒢.D.U + gaugeFix 𝒢.S n σ.Vref (Bprime σ ((𝒞.g : ℂ) • A))) +
       ((∑ c ∈ σ.cset, Jc σ hG (σ.Cmap ((𝒞.g : ℂ) • A)) c) +
         ∑ b ∈ σ.bset, Complex.log (detC hG (Bprime σ ((𝒞.g : ℂ) • A) b.1 b.2))) +
     ∑ᶠ (τ : OldTerm 𝒢.S) (_ : τ.Mem 𝒢.OD),
@@ -247,7 +247,7 @@ def cutP (x : EuclideanSpace ℝ (Cix hG (ulpS 𝒢.S 𝔫.mw X.hmw X.hC 𝒢.bs
 /-- `⟨A, ΓA⟩` at the field with the coordinates `x`. -/
 def quadF (x : EuclideanSpace ℝ (Cix hG (ulpS 𝒢.S 𝔫.mw X.hmw X.hC 𝒢.bs))) : ℝ :=
   formB (cvec hG (ulpS 𝒢.S 𝔫.mw X.hmw X.hC 𝒢.bs) (cV (WithLp.ofLp x)))
-    (GB hG X.qBg X.σ 𝒢.bs (cvec hG (ulpS 𝒢.S 𝔫.mw X.hmw X.hC 𝒢.bs) (cV (WithLp.ofLp x))))
+    (GB hG 𝒢.ΩD X.qBg X.σ 𝒢.bs (cvec hG (ulpS 𝒢.S 𝔫.mw X.hmw X.hC 𝒢.bs) (cV (WithLp.ofLp x))))
 
 /-- **The integrand** with respect to the Lebesgue measure of the coordinates. -/
 def dens (x : EuclideanSpace ℝ (Cix hG (ulpS 𝒢.S 𝔫.mw X.hmw X.hC 𝒢.bs))) : ℂ :=
@@ -258,7 +258,7 @@ def dens (x : EuclideanSpace ℝ (Cix hG (ulpS 𝒢.S 𝔫.mw X.hmw X.hC 𝒢.bs
 theorem gauss_mul_integral : (X.gauss : ℂ) * X.integral 𝒱 = ∫ x, X.dens 𝒱 x := by
   obtain ⟨Sq, hSq, -⟩ := bg_ops X.A X.bg X.bs_sub
   have hP := mreal_posDef hG _ hSq X.bg.symm X.bg.pos
-  have hq : ∀ x, -(1 / 2) * (WithLp.ofLp x ⬝ᵥ (mreal hG (ulpS 𝒢.S 𝔫.mw X.hmw X.hC 𝒢.bs) (GB hG X.qBg X.σ 𝒢.bs) *ᵥ
+  have hq : ∀ x, -(1 / 2) * (WithLp.ofLp x ⬝ᵥ (mreal hG (ulpS 𝒢.S 𝔫.mw X.hmw X.hC 𝒢.bs) (GB hG 𝒢.ΩD X.qBg X.σ 𝒢.bs) *ᵥ
       WithLp.ofLp x)) = -(X.quadF x) / 2 := fun x => by
     refine (congrArg (fun r : ℝ => -(1 / 2) * r) ((formB_cvec hG (R := ulpS 𝒢.S 𝔫.mw X.hmw X.hC 𝒢.bs) _ _).symm.trans
       (congrArg (formB _) (cvec_mreal hG hSq (WithLp.ofLp x))))).trans ?_
@@ -275,10 +275,10 @@ theorem gauss_mul_integral : (X.gauss : ℂ) * X.integral 𝒱 = ∫ x, X.dens �
 /-- **`⟨A, ΓA⟩` is the unit form** at `CA`, for every setting of the bonds with the sets of the step at `V^{(n)}`. -/
 theorem quadF_eq {σ : CoordSetting G (r0 (hS 𝒢.S) 𝔫.rM) (hS 𝒢.S) 𝒢.S.mT 𝒢.S.k n} (hσ : σ.Vref = 𝒢.D.Vn n)
     (hcs : ∀ c, c ∈ σ.cset ↔ c ∈ cO 𝒢.S n) (hbs : ∀ b ∈ bStarO 𝒢.S n, b ∈ σ.bStar) (x) :
-    (X.quadF x : ℂ) = unitForm hG 𝒢.S n Set.univ 𝒢.D.U (current (PairConcrete.aC (oldSeq 𝒢.S n)) hG 𝒢.D.U) σ
+    (X.quadF x : ℂ) = unitForm hG 𝒢.S n 𝒢.ΩD 𝒢.D.U (current (PairConcrete.aC (oldSeq 𝒢.S n)) hG 𝒢.D.U) σ
       (σ.Cmap (X.field x)) := by
   have hn : n < 𝒢.S.k := 𝒢.step.lt_k
-  have hUG : ∀ μ x, 𝒢.D.U μ x ∈ G.carrier := 𝒢.D.U_regular.1
+  have hUG : ∀ μ x, 𝒢.D.U μ x ∈ G.carrier := 𝒢.D.U_G
   have hpt := pt_bgW (T := walkSeq 𝒢.S n 𝔫.mw X.hmw X.hC) hG hUG
   have hU : X.qBg.U = 𝒢.D.U := congrArg Quad.U hpt
   have hSbO : 𝒢.bs ⊆ bO 𝒢.S n := X.bs_sub.trans Set.sdiff_subset
@@ -293,15 +293,15 @@ theorem quadF_eq {σ : CoordSetting G (r0 (hS 𝒢.S) 𝔫.rM) (hS 𝒢.S) 𝒢.
   have hμl : ∀ c, μ c ∈ G.lie := ((mem_realOn hG).1 hμr).2
   have hfield : X.field x = formOfDataL 𝒢.S n 𝒢.bs μ := by rw [hμ]; exact fldR_eq_form hG hn hSbO _
   have hoff : ∀ ν z, (ν, z) ∉ bStarO 𝒢.S n → X.field x ν z = 0 := fun ν z h => X.field_off x fun h' => h (X.bs_sub h')
-  have h1 := gammaS_pair hG hn Set.univ X.qBg.U X.qBg.J X.σ hSbO hμl μ
-  have h2 : (X.quadF x : ℂ) = ∑ c, ntr (μ c * GammaS hG 𝒢.S n Set.univ X.qBg.U X.qBg.J X.σ 𝒢.bs μ c) := by
+  have h1 := gammaS_pair hG hn 𝒢.ΩD X.qBg.U X.qBg.J X.σ hSbO hμl μ
+  have h2 : (X.quadF x : ℂ) = ∑ c, ntr (μ c * GammaS hG 𝒢.S n 𝒢.ΩD X.qBg.U X.qBg.J X.σ 𝒢.bs μ c) := by
     unfold quadF formB
     rw [← hμ, Complex.ofReal_sum]
     refine Finset.sum_congr rfl fun c _ => ?_
     have h3 := (GaugeGroup.mem_lie_iff.1 (hμl c)).2
     have h4 := (GaugeGroup.mem_lie_iff.1 (X.bg.real μ hμr c)).2
     have h5 := SFBounds.ntr_herm_im h3 h4
-    show (((ntr ((μ c)ᴴ * GB hG X.qBg X.σ 𝒢.bs μ c)).re : ℝ) : ℂ) = ntr (μ c * GB hG X.qBg X.σ 𝒢.bs μ c)
+    show (((ntr ((μ c)ᴴ * GB hG 𝒢.ΩD X.qBg X.σ 𝒢.bs μ c)).re : ℝ) : ℂ) = ntr (μ c * GB hG 𝒢.ΩD X.qBg X.σ 𝒢.bs μ c)
     rw [h3]
     exact Complex.ext (Complex.ofReal_re _) ((Complex.ofReal_im _).trans h5.symm)
   refine h2.trans (h1.trans ?_)
@@ -310,18 +310,19 @@ theorem quadF_eq {σ : CoordSetting G (r0 (hS 𝒢.S) 𝔫.rM) (hS 𝒢.S) 𝒢.
   have hJ : X.qBg.J = current (PairConcrete.aC (oldSeq 𝒢.S n)) hG 𝒢.D.U :=
     (congrArg Quad.J hpt).trans (quad_J (T := walkSeq 𝒢.S n 𝔫.mw X.hmw X.hC) 𝒢.D.U _)
   rw [← hfield]
-  refine (unitBil_eq_unitBilV hG X.σ hcX Set.univ X.qBg.U X.qBg.J _ _).trans ?_
-  refine (congrArg₂ (fun V B => unitBilV hG 𝒢.S n Set.univ X.qBg.U X.qBg.J V B B) (hσX.trans hσ.symm) hc1).trans ?_
-  refine (unitBil_eq_unitBilV hG σ hcσ Set.univ X.qBg.U X.qBg.J _ _).symm.trans ?_
-  exact congrArg₂ (fun U J => unitBil hG 𝒢.S n Set.univ U J σ (σ.Cmap (X.field x)) (σ.Cmap (X.field x))) hU hJ
+  refine (unitBil_eq_unitBilV hG X.σ hcX 𝒢.ΩD X.qBg.U X.qBg.J _ _).trans ?_
+  refine (congrArg₂ (fun V B => unitBilV hG 𝒢.S n 𝒢.ΩD X.qBg.U X.qBg.J V B B) (hσX.trans hσ.symm) hc1).trans ?_
+  refine (unitBil_eq_unitBilV hG σ hcσ 𝒢.ΩD X.qBg.U X.qBg.J _ _).symm.trans ?_
+  exact congrArg₂ (fun U J => unitBil hG 𝒢.S n 𝒢.ΩD U J σ (σ.Cmap (X.field x)) (σ.Cmap (X.field x))) hU hJ
 
 /-- **The density in the invariant form** (see the module documentation), for one setting `σ` of the bonds at `V^{(n)}`. -/
 theorem dens_eq : ∃ σ : CoordSetting G (r0 (hS 𝒢.S) 𝔫.rM) (hS 𝒢.S) 𝒢.S.mT 𝒢.S.k n,
     σ.Vref = 𝒢.D.Vn n ∧ (∀ c, c ∈ σ.cset ↔ c ∈ cO 𝒢.S n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bO 𝒢.S n) ∧ σ.IsReal ∧
     ∀ x, 𝒢.IsRealField 𝒞.g 𝔫.εf (X.field x) →
-      ∀ Un, RetainedVariational.MinimalField (oldSeq 𝒢.S n) hG aV0 (movedData 𝒢.S n 𝒢.D.U (Bprime σ ((𝒞.g : ℂ) • X.field x))) Un →
+      ∀ Un, SupportedMinimalField (oldSeq 𝒢.S n) hG 𝒢.W aV0 (movedData 𝒢.S n 𝒢.D.U (Bprime σ ((𝒞.g : ℂ) • X.field x)))
+          (restrictSupport (oldSeq 𝒢.S n) 𝒢.W Un) →
         X.dens 𝒱 x = (X.cutP x : ℂ) * Complex.exp (𝒢.dExp 𝒞 σ (X.field x) Un) := by
-  obtain ⟨m₁, hm, σ, α, a₄, B_H, C₆, d, h1, h2, h3, h4, -, h6, h7⟩ := ((𝒱.clauses 𝒢).1 𝒞).1
+  obtain ⟨m₁, hm, σ, α, a₄, B_H, C₆, d, h1, h2, h3, h4, -, h6, h7⟩ := ((𝒱.clauses 𝒢).1 𝒞 X.bgArgs).1
   refine ⟨σ, h1, h2, h3, h4, fun x hx Un hUn => ?_⟩
   have hbs : ∀ b ∈ bStarO 𝒢.S n, b ∈ σ.bStar := fun b hb =>
     ⟨(h3 b).2 hb.1, fun ⟨c, hc, e⟩ => hb.2 ⟨c, (h2 c).1 hc, e⟩⟩
@@ -329,15 +330,15 @@ theorem dens_eq : ∃ σ : CoordSetting G (r0 (hS 𝒢.S) 𝔫.rM) (hS 𝒢.S) �
   have e7 := h7 _ hx Un hUn
   have hg : (𝒞.g : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 𝒞.g_pos.ne'
   -- `⟨CgA, ΔCgA⟩ = g²⟨A, ΓA⟩`
-  have hq : unitForm hG 𝒢.S n Set.univ 𝒢.D.U (current (PairConcrete.aC (oldSeq 𝒢.S n)) hG 𝒢.D.U) σ
+  have hq : unitForm hG 𝒢.S n 𝒢.ΩD 𝒢.D.U (current (PairConcrete.aC (oldSeq 𝒢.S n)) hG 𝒢.D.U) σ
       (σ.Cmap ((𝒞.g : ℂ) • X.field x)) = (𝒞.g : ℂ) ^ 2 * (X.quadF x : ℂ) := by
     rw [X.quadF_eq h1 h2 hbs x]
     have e1 : σ.Cmap ((𝒞.g : ℂ) • X.field x) = (𝒞.g : ℂ) • σ.Cmap (X.field x) := (CmapL σ).map_smul _ _
     have gen : ∀ (F : 𝒢.Fld →ₗ[ℂ] 𝒢.Fld →ₗ[ℂ] ℂ) (c : ℂ) (v : 𝒢.Fld), F (c • v) (c • v) = c ^ 2 * F v v := fun F c v => by
       rw [map_smul, map_smul, LinearMap.smul_apply, smul_eq_mul, smul_eq_mul]
       ring
-    exact (congrArg (fun B => unitForm hG 𝒢.S n Set.univ 𝒢.D.U (current (PairConcrete.aC (oldSeq 𝒢.S n)) hG 𝒢.D.U) σ B) e1).trans
-      (gen (unitBilL hG 𝒢.S n Set.univ 𝒢.D.U (current (PairConcrete.aC (oldSeq 𝒢.S n)) hG 𝒢.D.U) σ) _ _)
+    exact (congrArg (fun B => unitForm hG 𝒢.S n 𝒢.ΩD 𝒢.D.U (current (PairConcrete.aC (oldSeq 𝒢.S n)) hG 𝒢.D.U) σ B) e1).trans
+      (gen (unitBilL hG 𝒢.S n 𝒢.ΩD 𝒢.D.U (current (PairConcrete.aC (oldSeq 𝒢.S n)) hG 𝒢.D.U) σ) _ _)
   rw [hq] at e6
   have hs : (((Real.exp (-(X.quadF x) / 2) : ℝ) : ℂ) *
       Complex.exp (∑ᶠ (Y : Set 𝒢.Tr) (_ : 𝒢.YMeets Y), (𝒱.Vb 𝒢 𝒞 Y).V (X.field x))) =
@@ -357,16 +358,60 @@ end FluctStep
 
 /-! ### Two steps related by an isometry -/
 
+/-- The data of a step on the torus as data on a support which is the torus. -/
+@[simps V ε₁ U]
+def _root_.CoreLean.RetainedUnit.StepData.ofUniv {S : SeqDom} {W : Set (Site (SequenceAverages.N0 S))} (hW : W = Set.univ) (D : StepData hG S aV0 aV1 B₃ εBF) : StepData hG S aV0 aV1 B₃ εBF W where
+  V := D.V
+  ε₁ := D.ε₁
+  ε₁_nonneg := D.ε₁_nonneg
+  ε₁_BF := D.ε₁_BF
+  ε₁_small := D.ε₁_small
+  V_G := D.V_G
+  regular_on := by subst hW; exact D.regular_on
+  U := D.U
+  U_G := D.U_G
+  U_outside := by subst hW; exact D.U_outside
+  U_regular_on := by subst hW; exact D.U_regular_on
+  minimal_on := by subst hW; exact D.minimal_on
+  critical_on := by subst hW; exact D.critical_on
+  axial := D.axial
+
+/-- If the support is the torus, then `U_{n+1}` is regular. -/
+theorem _root_.CoreLean.RetainedUnit.StepData.U_regular_of_univ {S : SeqDom} {W : Set (Site (SequenceAverages.N0 S))} (hW : W = Set.univ) (D : StepData hG S aV0 aV1 B₃ εBF W) :
+    RegularField S hG D.U (B₃ * D.ε₁) := by
+  subst hW
+  exact D.U_regular
+
+/-- If the support is the torus, then `U_{n+1}` is critical. -/
+theorem _root_.CoreLean.RetainedUnit.StepData.critical_of_univ {S : SeqDom} {W : Set (Site (SequenceAverages.N0 S))} (hW : W = Set.univ) (D : StepData hG S aV0 aV1 B₃ εBF W) :
+    CriticalField S hG D.U := by
+  subst hW
+  exact D.critical
+
+/-- On a support which is the torus, a minimal configuration of the torus is a minimal configuration on the support. -/
+theorem supportedMinimalField_of_univ {T : SeqDom} {W : Set (Site (SequenceAverages.N0 T))} (hW : W = Set.univ) {a : ℝ}
+    {V : LBond T → (Matrix (Fin N) (Fin N) ℂ)ˣ} {U : Config N (SequenceAverages.N0 T)} (hU : RetainedVariational.MinimalField T hG a V U) :
+    SupportedMinimalField T hG W a V (restrictSupport T W U) := by
+  subst hW
+  exact (supportedMinimalField_restrictSupport_univ_iff T hG (StepData.nonneg_of_regular hU.2.1) _ _).2 hU
+
+/-- On a support which is the torus, the action of the support is the action, for configurations with values in `G`. -/
+theorem actionOn_of_univ {T : SeqDom} {W : Set (Site (SequenceAverages.N0 T))} (hW : W = Set.univ) {U : Config N (SequenceAverages.N0 T)}
+    (hU : LatticeKappa.IsGField G U) : actionOn T W U = action U := by
+  subst hW
+  exact (congrArg Complex.ofReal (supportAction_univ T U)).trans
+    (Complex.ext (Complex.ofReal_re _) ((Complex.ofReal_im _).trans (action_im_zero_of_real T G hU).symm))
+
 /-- The geometry of a step with other data. -/
 abbrev _root_.CoreLean.RetainedUnit.StepGeometry.withD (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM)
-    (D : StepData hG 𝒢.S aV0 aV1 B₃ εBF) (h : B₃ * D.ε₁ ≤ cloc) : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM :=
+    (D : StepData hG 𝒢.S aV0 aV1 B₃ εBF 𝒢.W) (h : B₃ * D.ε₁ ≤ cloc) : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM :=
   { 𝒢 with D := D, small := h }
 
 /-- **The integrals of two steps agree** if the settings differ by the data only, the cut-offs are those of one function, and
 the exponents of the densities correspond under an isometry, for one minimal configuration at each side. -/
 theorem FluctStep.integral_iso {𝔫 : FluctNums} {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM}
     {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀} (X : FluctStep 𝔫 𝒢 𝒞) (𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀)
-    {D' : StepData hG 𝒢.S aV0 aV1 B₃ εBF} {h' : B₃ * D'.ε₁ ≤ cloc} {𝒞' : StepCouplings ρ (𝒢.withD D' h') α₀ α₁ E₀}
+    {D' : StepData hG 𝒢.S aV0 aV1 B₃ εBF 𝒢.W} {h' : B₃ * D'.ε₁ ≤ cloc} {𝒞' : StepCouplings ρ (𝒢.withD D' h') α₀ α₁ E₀}
     (X' : FluctStep 𝔫 (𝒢.withD D' h') 𝒞') (hg : 𝒞'.g = 𝒞.g) {χ₀ : ℝ → ℝ} (hχ : ∀ b, X.cut.χ b = χ₀) (hχ' : ∀ b, X'.cut.χ b = χ₀)
     (P : SignedPerm) {t : Site (SequenceAverages.N0 𝒢.S)} (ht : 𝒢.S.ef t ∈ 𝒢.S.TL (n + 1))
     (hΩ : ∀ i z, z ∈ 𝒢.S.Ω i ↔ P.applyT z + 𝒢.S.ef t ∈ 𝒢.S.Ω i)
@@ -375,9 +420,10 @@ theorem FluctStep.integral_iso {𝔫 : FluctNums} {𝒢 : StepGeometry hG R₀ P
       σ.Vref = 𝒢.D.Vn n → (∀ c, c ∈ σ.cset ↔ c ∈ cO 𝒢.S n) → (∀ b, b ∈ σ.bset ↔ b ∈ bO 𝒢.S n) → σ.IsReal →
       σ'.Vref = D'.Vn n → (∀ c, c ∈ σ'.cset ↔ c ∈ cO 𝒢.S n) → (∀ b, b ∈ σ'.bset ↔ b ∈ bO 𝒢.S n) → σ'.IsReal →
       ∀ A, 𝒢.IsRealField 𝒞.g 𝔫.εf A →
-        ∃ Un Un', RetainedVariational.MinimalField (oldSeq 𝒢.S n) hG aV0 (movedData 𝒢.S n 𝒢.D.U (Bprime σ ((𝒞.g : ℂ) • A))) Un ∧
-          RetainedVariational.MinimalField (oldSeq 𝒢.S n) hG aV0 (movedData 𝒢.S n D'.U (Bprime σ' ((𝒞.g : ℂ) •
-            RetainedUnit.isoForm P (SignedPerm.levelTrans 𝒢.S n t) (𝒢.D.Vn n) A))) Un' ∧
+        ∃ Un Un', SupportedMinimalField (oldSeq 𝒢.S n) hG 𝒢.W aV0 (movedData 𝒢.S n 𝒢.D.U (Bprime σ ((𝒞.g : ℂ) • A)))
+            (restrictSupport (oldSeq 𝒢.S n) 𝒢.W Un) ∧
+          SupportedMinimalField (oldSeq 𝒢.S n) hG 𝒢.W aV0 (movedData 𝒢.S n D'.U (Bprime σ' ((𝒞.g : ℂ) •
+            RetainedUnit.isoForm P (SignedPerm.levelTrans 𝒢.S n t) (𝒢.D.Vn n) A))) (restrictSupport (oldSeq 𝒢.S n) 𝒢.W Un') ∧
           (𝒢.withD D' h').dExp 𝒞' σ' (RetainedUnit.isoForm P (SignedPerm.levelTrans 𝒢.S n t) (𝒢.D.Vn n) A) Un' = 𝒢.dExp 𝒞 σ A Un) :
     (X'.gauss : ℂ) * X'.integral 𝒱 = (X.gauss : ℂ) * X.integral 𝒱 := by
   have hn : n < 𝒢.S.k := 𝒢.step.lt_k

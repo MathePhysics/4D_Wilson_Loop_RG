@@ -264,8 +264,8 @@ lemma central_corr (ν : Fin 4) {w : Site (nn (hS G.T) G.T.mT G.T.k G.n)}
     (hw : upN (hS G.T) G.T.mT G.T.k G.n w ∈ G.X)
     (hu : upN (hS G.T) G.T.mT G.T.k G.n (ofs w (-(Pi.single ν ((hS G.T : ℕ) : ℤ)))) ∈ G.X)
     (hv : upN (hS G.T) G.T.mT G.T.k G.n (ofs w (Pi.single ν (((hS G.T : ℕ) : ℤ) + 1))) ∈ G.X) :
-    (∃ c ∈ cO G.S G.n, cb (hS G.S) G.S.mT G.S.k G.n c = (ν, w)) ↔
-      (∃ c' ∈ cO G.S' G.n, cb (hS G.S') G.S'.mT G.S'.k G.n c' = (G.τ.σ ν, G.τn w)) := by
+    (∃ c ∈ cO G.S G.n, RetainedUnit.cb (hS G.S) G.S.mT G.S.k G.n c = (ν, w)) ↔
+      (∃ c' ∈ cO G.S' G.n, RetainedUnit.cb (hS G.S') G.S'.mT G.S'.k G.n c' = (G.τ.σ ν, G.τn w)) := by
   have hk1 : G.n + 1 ≤ G.S.k := G.hjk
   have hk1' : G.n + 1 ≤ G.S'.k := by have := G.hjk; rw [G.hk]; exact this
   set w₀ : Fin 4 → ℤ := -(Pi.single ν ((hS G.T : ℕ) : ℤ)) with hw₀

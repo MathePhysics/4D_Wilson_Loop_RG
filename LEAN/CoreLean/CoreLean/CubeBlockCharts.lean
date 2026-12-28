@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.CubeObjects
 public import CoreLean.CubeBlockChar
 
 @[expose] public section

@@ -29,7 +29,9 @@ supported minimiser, with the uniform constants of its moved chart. The
 cutoff `aV0` may be taken below any `aMax > 0`. The moved chart itself is
 returned on a radius `r' > r`, and for real `B` with `‖B‖ ≤ r` the moved
 data are regular with the uniform constant `ε'` and their critical fields are
-the orbit of one minimiser, which is regular with the constant `B₃ * ε'`. -/
+the orbit of one minimiser, which is regular with the constant `B₃ * ε'`.
+The moved data are also given with the values of the moved form in the Lie algebra and of
+the principal admissible transformation in the group. -/
 theorem retained_minimiser_comparison_and_two_moves (R : SeqDom) (hG : G.LieInput)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ)) (mMin : ℕ)
     {C_d : ℝ} (hC_d : 1 ≤ C_d) {aMax : ℝ} (haMax : 0 < aMax) :
@@ -61,7 +63,10 @@ theorem retained_minimiser_comparison_and_two_moves (R : SeqDom) (hG : G.LieInpu
       ∀ B : LBond T → Mat, ‖B‖ ≤ r → (∀ c, B c ∈ G.lie) →
         SupportedRegularData T W (retainedBackgroundMovedData V₀ B) ε' ∧
           RetainedSupportedMinimalOrbitAt hG T W (retainedBackgroundMovedData V₀ B) aV0
-            (B₃ * ε') := by
+            (B₃ * ε') ∧
+        (∀ i x, retainedSupportMovedForm hG W Ω hΩ U₀ V₀ D F₀ B i x ∈ G.lie) ∧
+        ∀ x, principalAdmissibleTransformation T .mean U₀
+          (AverageHolo.moveC U₀ (aC T • retainedSupportMovedForm hG W Ω hΩ U₀ V₀ D F₀ B)) x ∈ G.carrier := by
   let L := R.L
   have hL : 3 ≤ L := R.three_le_L
   have hLp : 0 < (L : ℝ) := by exact_mod_cast R.Lpos
@@ -216,7 +221,10 @@ theorem retained_minimiser_comparison_and_two_moves (R : SeqDom) (hG : G.LieInpu
       (heSmall.trans ((min_le_right _ _).trans (min_le_left _ _)))
       hReg hCrit hNest hSub hOrbitBase hChart
   exact ⟨Ω,Z,Q,hΩ,D,F₀,hRegion,hCdBall,hCompare,hMoves,⟨_,hrLt,hMoved⟩,
-    fun B hB => hMovedOrbit B (hB.trans_lt hrLt)⟩
+    fun B hB hLie => by
+      have hReal := (hMoved.2.2 B (hB.trans_lt hrLt) fun c => G.lie_subset_lieC (hLie c)).2.2.2.2.2.2.2.2.1 hLie
+      exact ⟨(hMovedOrbit B (hB.trans_lt hrLt) hLie).1, (hMovedOrbit B (hB.trans_lt hrLt) hLie).2, hReal.1,
+        hReal.2.1⟩⟩
 
 end
 

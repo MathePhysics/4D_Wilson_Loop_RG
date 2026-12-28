@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.LAChartTransport
-public import CoreLean.GridDG23
+public import CoreLean.GridGWDir2
+public import CoreLean.GridDG6
 public import CoreLean.LACubeNorm
 
 @[expose] public section

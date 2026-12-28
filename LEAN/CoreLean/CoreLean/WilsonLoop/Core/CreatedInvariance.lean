@@ -1,11 +1,12 @@
 module
 
-public import CoreLean.StepActPairCongr
-public import CoreLean.StepActGauge
-public import CoreLean.StepRate
-public import CoreLean.LARowsGaugeC
 public import CoreLean.LAJLocal
+public import CoreLean.LARowsGaugeC
+public import CoreLean.StepActGauge
+public import CoreLean.StepActPairCongr
+public import CoreLean.StepRate
 public import CoreLean.WilsonLoop.Core.CreatedTerms
+public import CoreLean.WilsonLoop.Core.RealForms
 
 /-!
 # The invariance and the locality of the created terms
@@ -18,7 +19,7 @@ at a quadruple which represents on `X'` the same pair as the transform `q^u` of 
 * `ActStep.SamePair.mono`: the restriction to a smaller set.
 * `Em_zero_gauge`: the functions `𝖤(X')`.
 * `exists_rows_transform`: the rows at a quadruple which agrees with `q^u` on a set.
-* `CreatedSetting.createdPot_gauge`: the potentials `𝐕_𝐑`; `createdTerm_gauge`: the new terms.
+* `createdTerm_gauge`: the new terms; for the potentials `𝐕_𝐑` see `CreatedSetting.createdPot_pair` in `PairLocality`.
 -/
 
 @[expose] public section
@@ -107,11 +108,11 @@ variable {Pr Pr' : Type*} [NormedAddCommGroup Pr] [NormedSpace ℂ Pr] [NormedAd
 
 omit [NeZero N] in
 /-- **The integrands of two data without marked factors agree** at `Ad_uB` and `B`, if the cut-offs do and if the potentials of the
-domains `Y` with `Y^{∼3} ⊂ Z` do at the small real fields. -/
-theorem actTerm_gauge_data (hj : n + 1 ≤ S.k) (d₁ : FluctData G S n Λ Sb 𝓛 ℂ Gm κ E₀ ε t) (d₂ : FluctData G S n Λ Sb 𝓛' ℂ Gm' κ E₀ ε t)
+domains `Y` with `Y^{∼3} ⊂ Z` do at the small real fields; the constants of the two data may differ. -/
+theorem actTerm_gauge_data (hj : n + 1 ≤ S.k) {E₁ ε₁ t₁ : ℝ} (d₁ : FluctData G S n Λ Sb 𝓛 ℂ Gm κ E₁ ε₁ t₁) (d₂ : FluctData G S n Λ Sb 𝓛' ℂ Gm' κ E₀ ε t)
     (ht : 0 < t) {u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hu : ∀ x, u x ∈ G.carrier)
     (hχ : ∀ b, ∀ X ∈ G.lie, ∀ v ∈ G.carrier, d₁.χ b (Ad v X) = d₂.χ b X) {l₁ : Pr} {l₂ : Pr'} {Z : Finset (scaleGrid S (n + 1)).Idx}
-    (hV : ∀ Y, (scaleGrid S n).Conn Y → coarseSet S hj Y ⊆ Z → ∀ B ∈ SmallFd G (S₀ S n Sb Y) t,
+    (hV : ∀ Y, CoreLean.WalkFamilies.Meets Λ Y → coarseSet S hj Y ⊆ Z → ∀ B ∈ SmallFd G (S₀ S n Sb Y) t,
       d₁.V Y l₁ (AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) B) = d₂.V Y l₂ B)
     {p : Finset (Finset (scaleGrid S n).Idx) × Finset (Bd S n)} (hp : p ∈ d₁.pairs hj ∅ Z) (B : Fd N S n)
     (hB : ∀ μ y, B μ y ∈ G.lie) :
@@ -155,14 +156,14 @@ theorem actTerm_gauge_data (hj : n + 1 ≤ S.k) (d₁ : FluctData G S n Λ Sb �
     · rfl
     · exact (map_zero (RelativeAverage.AdL _)).symm
   have hYZ : coarseSet S hj Y ⊆ Z := (coarseSet_mono (hYs.trans Finset.subset_union_left)).trans hcov.1
-  rw [hcomm, hV Y (hD Y hY).1 hYZ _ hcut]
+  rw [hcomm, hV Y (hD Y hY) hYZ _ hcut]
 
 end Terms
 
 section Functions
 
 variable {rM : ℝ} {Fa : ActNums} {hj : n + 1 ≤ S.k} {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
-  {γa CD : ℝ} (𝒮 : ActStep hG rM Fa hj hmw hC γa CD)
+  {γa CD : ℝ} {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (𝒮 : ActStep hG rM Fa hj hmw hC ΩD γa CD)
 
 set_option hygiene false in
 local notation "TT" => WalkFamilies.walkSeq S n mw hmw hC
@@ -197,7 +198,7 @@ theorem Em_zero_gauge (hRX : 32 * S.L ≤ Fa.RX + 9) (hle : G.carrier ≤ G.comp
   have hZ : Z.1 ⊆ X' := (Finset.mem_filter.1 Z.2).2
   rw [ActStep.actHm_zero, ActStep.actHm_zero, ActStep.actH_pair hRX (SamePair_mono 𝒮 hZ hs) hSb d₁ ∅ l₁]
   exact ActStep.actH_gauge 𝒮 (hq.mono (ActStep.Zm_mono 𝒮 hZ)) hle hu hSb d₁ d₂ rfl fun p hp B hB =>
-    actTerm_gauge_data hj d₁ d₂ ht hu hχ (fun Y hY hYZ => hV Y hY (hYZ.trans hZ)) hp B hB
+    actTerm_gauge_data hj d₁ d₂ ht hu hχ (fun Y hY hYZ => hV Y hY.1 (hYZ.trans hZ)) hp B hB
 
 end Functions
 
@@ -227,14 +228,14 @@ theorem quadJ_eqOn {S : SeqDom} {Φ Φ' : Quad S N} {W : Set (Site (SequenceAver
     Ds2 (PairConcrete.aC S) Φ.U Φ.K μ x + D0 (PairConcrete.aC S) Φ.U Φ.ψ μ x + Φ.p μ x
   rw [h1, h2, (h.2.1 μ x hI.1.1 hI.1.2).2]
 
-/-- **The rows at a quadruple which agrees on `X ∪ Z` with the transform `q^u`**, and at the field `Ad_uA`, are the transforms of those at
+/-- **The rows at a quadruple which agrees on `X ∪ Z`, in the zone of the walks, with the transform `q^u`**, and at the field `Ad_uA`, are the transforms of those at
 `q` and `A`. -/
 theorem exists_rows_transform (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (h : ℕ) (h28 : 28 ≤ 2 * h + 1) (rM : ℝ)
     (hrM : 0 < rM) :
     ∃ c Cb : ℝ, 0 < c ∧ 0 ≤ Cb ∧ ∀ {hG : G.LieInput} {S : SeqDom} {n : ℕ} {F : WalkNums} {hj : n < S.k} {mw : ℕ}
       {hmw' : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {Q : PairSetting hG S}
       {U : Config N (SequenceAverages.N0 S)} {γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ : ℝ}
-      (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇), hS S = h →
+      {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇), hS S = h →
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw' hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw' hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 3 * S.L ≤ S.L ^ mw → 8 ≤ S.R →
       (∀ q, QXT (hM := O.hM) (hR := O.hR) (N := N) G F.ccube F.cE F.RX γ F.β q 0 ⊆ QSmall G c 9 q) → G.carrier ≤ G.complexified →
@@ -244,7 +245,7 @@ theorem exists_rows_transform (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1
         {A : Form1 N (nn (hS S) S.mT S.k n)} {X Z : Finset (scaleGrid S n).Idx}
         {u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ}, (∀ x, u x ∈ G.carrier) →
         FieldData O U₁ v₁ g A X Z → (∀ ν z, A ν z ∈ G.lieC) →
-          (Quad.move U' v').EqOn ((Quad.move U₁ v₁).gauge u) ((walkSeq S n mw hmw' hC).ef ⁻¹' gset S n (X ∪ Z)) →
+          (Quad.move U' v').EqOn ((Quad.move U₁ v₁).gauge u) ((walkSeq S n mw hmw' hC).ef ⁻¹' gset S n (X ∪ Z) ∩ walkZone O.hD F.RW) →
           (1 + 2 * Lr (hS S) ^ 3 * Cb) * ‖(g : ℂ) • A‖ ≤ a7 (hS S) rM →
           Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ 3 * Cb) * ‖(g : ℂ) • A‖) ^ 2 ≤ a7 (hS S) rM →
           ∀ b : retainedTripleSetRows (S := walkSeq S n mw hmw' hC)
@@ -253,7 +254,7 @@ theorem exists_rows_transform (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1
               Ad (u (BlockFormDirichlet.LayerBump.initialFine (walkSeq S n mw hmw' hC) b.val))
                 (rowsQ S n mw hmw' hC hG O.σ.cset O.σ.bset rM g (Quad.move U₁ v₁) A b.val) := by
   obtain ⟨c, Cb, hc, hCb, hR⟩ := rows_quad_gauge_C G hGc hN h h28 rM hrM
-  refine ⟨c, Cb, hc, hCb, fun {hG S n F hj mw hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇} O hSh hlev hR2 hRM hML h3L hR8 h𝔔 hle
+  refine ⟨c, Cb, hc, hCb, fun {hG S n F hj mw hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ ΩD} _ O hSh hlev hR2 hRM hML h3L hR8 h𝔔 hle
     {U₁ U' v₁ v' g A X Z u} hu hd hA hEq hA1 hA2 b => ?_⟩
   have hadm := hd.adm
   have hadmu := admissible_QXT_gauge (S := walkSeq S n mw hmw' hC) (hD := O.hD) (RW' := F.RW) (ccube := F.ccube) (cE := F.cE)
@@ -262,9 +263,9 @@ theorem exists_rows_transform (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1
   have h1 := hR S hSh hj mw hmw' hC O.hD hlev hR2 hRM hML hR8 _ h𝔔 hG U₁ v₁ u (fun x => hle (hu x)) le_rfl (fun z Y => by
     rw [SmallPlaquettes.norm_Ad_unitary G (hu z), one_mul]) hadm hadmu O.σ.cset O.σ.bset (fun c hc => (O.σ_c c).1 hc) g A hA
       (by rw [one_mul]; exact hA1) (by rw [one_mul]; exact hA2)
-  have h2 := rowsQ_local S n mw hmw' hC hj hlev O.hD h3L hR8 hG O.σ.cset O.σ.bset (fun c hc => (O.σ_c c).1 hc) rM g _ _
-    (fun κ x hx hx' => (hEq.2.1 κ x hx hx').1) (AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A) (AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A)
-      (fun _ _ _ _ => rfl) (Quad.move U' v') ((Quad.move U₁ v₁).gauge u) rfl rfl
+  have h2 := rowsQ_local_cubes S n mw hmw' hC hj hlev O.hD h3L hR8 hG O.σ.cset O.σ.bset (fun c hc => (O.σ_c c).1 hc) rM g _ _
+    (fun q hq h9 κ x hx hx' => (hEq.2.1 κ x ⟨h9 hx, enl_subset_walkZone hq (Nat.zero_le _) hx⟩ ⟨h9 hx', enl_subset_walkZone hq (Nat.zero_le _) hx'⟩).1) (AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A) (AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A)
+      (fun _ _ _ _ _ _ _ => rfl) (Quad.move U' v') ((Quad.move U₁ v₁).gauge u) rfl rfl
   exact congrFun (h2.trans h1) b
 
 /-! ### The potentials and the new terms -/
@@ -294,7 +295,8 @@ variable {Pr Pr' : Type*} {𝓛 : Set Pr} {𝓛' : Set Pr'} {w : Pr → QuadCoor
   {w' : Pr' → QuadCoord hG (S := WalkFamilies.walkSeq S n mw hmw' hC)}
   {U₁ U' : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC))} {g : ℝ} {T : Finset (FinerIdx hj.le)}
   {f : FinerIdx hj.le → Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) → ℂ}
-  {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+  {ΩD : Set (Tor (ellT (WalkFamilies.walkSeq S n mw hmw' hC).L (WalkFamilies.walkSeq S n mw hmw' hC).mT))} [Fact (S.IsWide ΩD)]
+  {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {𝔇 : FinerIdx hj.le → Set (Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))}
   {V : Pr → Config N (SequenceAverages.N0 S)} {V' : Pr' → Config N (SequenceAverages.N0 S)}
   {A' : Pr → Form1 N (SequenceAverages.N0 S)} {A'' : Pr' → Form1 N (SequenceAverages.N0 S)} {α : ℝ}
@@ -302,65 +304,13 @@ variable {Pr Pr' : Type*} {𝓛 : Set Pr} {𝓛' : Set Pr'} {w : Pr → QuadCoor
   {ϱ : Fin (n + 1) → ℝ} {X' : Finset (scaleGrid S (n + 1)).Idx} {Sb : Set (Bd S n)} {t : ℝ}
   {u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
 
-/-- **The potentials `𝐕_𝐑(Y; q', Ad_uA) = 𝐕_𝐑(Y; q, A)`** (`prop:r-potentials-pairs`(i)) at a quadruple `q'` which agrees on `X'` with
-the transform `q^u`, over real pairs; the terms are invariant at real pairs. The hypothesis on the rows is `exists_rows_transform`. -/
-theorem CreatedSetting.createdPot_gauge (h : CreatedSetting O U₁ w g T f 𝔇 V A' α P m κ Bb η cζ ϱ X' Sb 𝓛 t)
-    (h' : CreatedSetting O U' w' g T f 𝔇 V' A'' α P' m κ Bb η cζ ϱ X' Sb 𝓛' t) (hκ : 0 < κp)
-    (hT : ∀ i ∈ T, Cubes.IsConn i.2 ∧ ReadsOn i.dom (f i)) {l : Pr} (hl : l ∈ 𝓛) {l' : Pr'} (hl' : l' ∈ 𝓛')
-    (hu : ∀ x, u x ∈ G.carrier) (hle : G.carrier ≤ G.complexified) (hV : V' l' = (V l).gauge u) (hP : ∀ i ∈ T, (P l i).IsReal G)
-    (hP' : ∀ i ∈ T, (P' l' i).IsReal G) (hinv : ∀ i ∈ T, RealInvariant G i.dom (𝔇 i) (f i))
-    (hEq : (WalkFamilies.pt hG U' (w' l')).EqOn ((WalkFamilies.pt hG U₁ (w l)).gauge u) ((TT).ef ⁻¹' gset S (n + 1) X'))
-    (h16 : ∀ Y, Cubes.IsConn Y → coarseSet S hj Y ⊆ X' → ∀ A ∈ SmallFd G (S₀ S n Sb Y) t, ∀ i ∈ T, i.hat ⊆ Y →
-      16 * Real.exp (112 * κp) * retainedTripleSetLayerNorm
-        (ZSigma O.hD S.mM n (centreYc S n mw hmw' hC (gT i.hat)) (gT (Y \ i.hat))) (fun _ => 1)
-          (rowsOf (ZSigma O.hD S.mM n (centreYc S n mw hmw' hC (gT i.hat)) (gT (Y \ i.hat)))
-            (rowsQ S n mw hmw' hC hG O.σ.cset O.σ.bset rM g (WalkFamilies.pt hG U₁ (w l)) A)) ≤ c₁₂)
-    (hrow : ∀ Y, Cubes.IsConn Y → coarseSet S hj Y ⊆ X' → ∀ A ∈ SmallFd G (S₀ S n Sb Y) t, ∀ i ∈ T, i.hat ⊆ Y →
-      ∀ b : retainedTripleSetRows (S := TT) (ZSigma O.hD S.mM n (centreYc S n mw hmw' hC (gT i.hat)) (gT (Y \ i.hat))),
-        rowsQ S n mw hmw' hC hG O.σ.cset O.σ.bset rM g (WalkFamilies.pt hG U' (w' l')) (AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A) b.val =
-          Ad (u (BlockFormDirichlet.LayerBump.initialFine (TT) b.val))
-            (rowsQ S n mw hmw' hC hG O.σ.cset O.σ.bset rM g (WalkFamilies.pt hG U₁ (w l)) A b.val))
-    {Y : Finset (scaleGrid S n).Idx} (hY : Cubes.IsConn Y) {A : Fd N S n} (hA : A ∈ SmallFd G (S₀ S n Sb Y) t) :
-    createdPot O U' w' g T f hT X' Y l' (AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A) = createdPot O U₁ w g T f hT X' Y l A := by
-  unfold createdPot
-  split_ifs with hX
-  swap
-  · rfl
-  have s1 := h.setting l hl Y hY hX A hA
-  have hA' : AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A ∈ SmallFd G (S₀ S n Sb Y) t :=
-    smallFd_adF (u := u ∘ SFCov.ups (hS S) S.mT S.k n) (fun x => hu _) hA
-  have s2 := h'.setting l' hl' Y hY hX _ hA'
-  rw [hV] at s2
-  -- the transform as a quadruple
-  obtain ⟨q, hq⟩ : ∃ q, q = WalkFamilies.pt hG U₁ (w l) := ⟨_, rfl⟩
-  have hvq : LieCQuad G ((0 : Form1 N (SequenceAverages.N0 (TT))), (q.gauge u).K, (q.gauge u).ψ, (q.gauge u).p) := by
-    rw [hq]
-    have h1 := lieCQuad_liftQ hG (w l)
-    exact ⟨fun _ _ => (G.lieCSubmodule hG).zero_mem, fun μ ν x => GaugeGroup.Ad_mem_lieC hG (hle (hu x)) (h1.2.1 μ ν x),
-      fun x => GaugeGroup.Ad_mem_lieC hG (hle (hu x)) (h1.2.2.1 x), fun μ x => GaugeGroup.Ad_mem_lieC hG (hle (hu x)) (h1.2.2.2 μ x)⟩
-  have hsk : ∀ μ ν x, (q.gauge u).K μ ν x = -(q.gauge u).K ν μ x := fun μ ν x => by
-    show Ad (u x) (q.K μ ν x) = -Ad (u x) (q.K ν μ x)
-    have h1 : q.K μ ν x = -q.K ν μ x := by rw [hq]; exact h.skew l hl μ ν x
-    rw [h1, Ad, Ad, Matrix.mul_neg, Matrix.neg_mul]
-  have hsub : ∀ {x}, (TT).ef x ∈ gset S n Y → (TT).ef x ∈ gset S (n + 1) X' := fun {x} hx =>
-    (gset_subset_iff hj).2 hX (gset_enlarge_subset hj Y ((gset_subset_iff hj.le).2 (Cubes.subset_enlargeIter 3 Y) hx))
-  have hdom : ∀ i : FinerIdx hj.le, i.hat ⊆ Y → ∀ {x : Site (SequenceAverages.N0 S)}, x ∈ RetainedSmallField.fineSet S i.dom →
-      x ∈ (TT).ef ⁻¹' gset S (n + 1) X' := fun i hi x hx => i.dom_subset_coarse ((coarseSet_mono hi).trans hX) hx
-  have e := s1.pairPot_gauge_real (ϱ' := fun i => ϱ i.1 * Real.exp (-(κ * i.size))) (Ug := (q.gauge u).U) (vg := (0, (q.gauge u).K, (q.gauge u).ψ, (q.gauge u).p)) hκ
-    s2.term s2.data hP hP' hinv hvq hsk hu (fun x => hle (hu x)) (by rw [quad_eq_move, hq]; rfl)
-    (by rw [quad_eq_move, hq]; exact (hEq.mono fun x hx => hsub hx).symm) (h16 Y hY hX A hA) (hrow Y hY hX A hA)
-    (fun i hi hiY μ x hx => (hEq.2.1 μ x (hdom i hiY hx.1) (hdom i hiY hx.2)).1)
-    (fun i hi hiY μ x hx => (quadJ_eqOn hEq (isInteriorBond_mono (fun x hx => hdom i hiY hx) hx)).trans
-      (congrFun (congrFun (WalkFamilies.J_gauge (S := TT) (WalkFamilies.pt hG U₁ (w l)) u) μ) x))
-  exact e
-
 variable [NormedAddCommGroup Pr] [NormedSpace ℂ Pr] [NormedAddCommGroup Pr'] [NormedSpace ℂ Pr'] [FiniteDimensional ℂ Pr]
-  [FiniteDimensional ℂ Pr'] {Fa : ActNums} {γa CD : ℝ} (𝒮 : ActStep hG rM Fa hj hmw' hC γa CD)
+  [FiniteDimensional ℂ Pr'] {Fa : ActNums} {γa CD : ℝ} (𝒮 : ActStep hG rM Fa hj hmw' hC ΩD γa CD)
   {Λ : Finset (scaleGrid S (n + 1)).Idx} {Gm Gm' : Type*} {E₀ εV εV' εW : ℝ}
 
 /-- **`cor:step-r-invariance`(i)**: the new terms at `q'` and at `q`, where `q'` represents on `X'` the same pair as the transform `q^u` by a
 gauge transformation with values in `G`. The two systems of data have the same cut-offs, functions of the norms, and potentials with
-`𝐕(Y; q', Ad_uA) = 𝐕(Y; q, A)` and `𝐕_𝐑(Y; q', Ad_uA) = 𝐕_𝐑(Y; q, A)` (`CreatedSetting.createdPot_gauge`). For `u = 1` this is the locality
+`𝐕(Y; q', Ad_uA) = 𝐕(Y; q, A)` and `𝐕_𝐑(Y; q', Ad_uA) = 𝐕_𝐑(Y; q, A)` (`CreatedSetting.createdPot_pair`). For `u = 1` this is the locality
 of the new term. -/
 theorem createdTerm_gauge (hRX : 32 * S.L ≤ Fa.RX + 9) (hle : G.carrier ≤ G.complexified) (hSb : Sb ⊆ bStarO S n) (ht : 0 < t)
     (d₁ : FluctData G S n Λ Sb 𝓛' ℂ Gm' κ E₀ εV (5 / 3 * t)) (d₂ : FluctData G S n Λ Sb 𝓛 ℂ Gm κ E₀ εV (5 / 3 * t))

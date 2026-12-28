@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.NearFnSplit
-public import CoreLean.NearActionV
+public import CoreLean.NearFunctionDef
+public import CoreLean.NearTermCompare
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 @[expose] public section
 
@@ -52,7 +53,7 @@ theorem nf_terms (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     ∀ {n : ℕ} (_ : n + 1 ≤ S.k) (k : Fin 4 → Fin (stepQ S n)) {j : ℕ} (_ : 1 ≤ j) (_ : j ≤ n) (hj : j ≤ S.k)
       (c : ZoneChart S Q (cube0 S n k) j hj), 2 ≤ ngR S n j →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ → c₁₅ * min α₀ α₁ ≤ 1 / 32 →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (βj : ℝ) (i : NFIdx S hj n k),
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ) (βj : ℝ) (i : NFIdx S hj n k),
       2 * c₂₀ * min α₀ α₁ < Q.P.C_d * cubeEps S Q ∧
       (∀ B, ‖B‖ < 2 * c₂₀ * min α₀ α₁ → AnalyticAt ℂ (nfW c T.E βj i) B ∧
         ‖nfW c T.E βj i B‖ ≤ nfPhi E₀ κ (|βj| * (1600 * (c₁₅ * min α₀ α₁) ^ 2)) i) ∧

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.ActionReal
 public import CoreLean.ActionProject
 
 @[expose] public section

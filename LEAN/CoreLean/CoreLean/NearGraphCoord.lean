@@ -1,9 +1,10 @@
 module
 
-public import CoreLean.NearDerivatives
+public import CoreLean.CubeGaugeDef
 public import CoreLean.RetainedNearSetting
-public import CoreLean.StepCubePartition
-public import CoreLean.CubeLayer
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.ParamLocI
+public import CoreLean.PairCurrentVertex
 
 @[expose] public section
 

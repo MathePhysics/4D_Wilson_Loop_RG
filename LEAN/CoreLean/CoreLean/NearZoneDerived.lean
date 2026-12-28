@@ -1,5 +1,11 @@
 module
 
+public import CoreLean.NearConj
+public import CoreLean.LP4Gb
+public import CoreLean.LP4y
+public import CoreLean.NearRep
+public import CoreLean.NearTheta
+public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 public import CoreLean.NearZoneReal
 
 @[expose] public section

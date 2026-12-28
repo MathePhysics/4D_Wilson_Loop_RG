@@ -276,56 +276,56 @@ theorem Gp_clip_ker_Dbw [NeZero N] (T : SeqDom)
   simp only [hΛd, dif_pos z.2]
   ring
 /-- **The block bound of `D_κG'_□` at the walk configuration** on the blocks of the local sequence. -/
-theorem GpT_ker_Dfw [NeZero N] (U : Config N (SequenceAverages.N0 S)) (B : Fin 4 → Site (SequenceAverages.N0 S) → Mat)
+theorem GpT_ker_Dfw {Ωq : Set (Site (SequenceAverages.N0 S))} [NeZero N] (U : Config N (SequenceAverages.N0 S)) (B : Fin 4 → Site (SequenceAverages.N0 S) → Mat)
     (u : Site (SequenceAverages.N0 S) → GLN) (hu : ∀ x, ((u x : GLN) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
     {α₁ η δ : ℝ}
-    (H : ScalarHyp (cubeT hM hR hq hme heM) (truncD (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM) B) α₁
-      (Wf (cubeT hM hR hq hme heM) (cfgX (truncD (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM) B))) η
-      (cubeD (S := S) hM hR hq hme heM) δ)
-    (hGp : Gp' (cubeT hM hR hq hme heM).toDomSeq U (Wf (cubeT hM hR hq hme heM) U) (cubeD (S := S) hM hR hq hme heM) =
+    (H : ScalarHyp (cubeT hM hR hq hme heM) (truncD (cubeT hM hR hq hme heM) Ωq B) α₁
+      (Wf (cubeT hM hR hq hme heM) (cfgX (truncD (cubeT hM hR hq hme heM) Ωq B))) η
+      Ωq δ)
+    (hGp : Gp' (cubeT hM hR hq hme heM).toDomSeq U (Wf (cubeT hM hR hq hme heM) U) Ωq =
       SFCov.AdL0 (cubeT hM hR hq hme heM) u *
         Gp' (cubeT hM hR hq hme heM).toDomSeq
-          (cfgX (truncD (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM) B))
-          (Wf (cubeT hM hR hq hme heM) (cfgX (truncD (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM) B)))
-          (cubeD (S := S) hM hR hq hme heM) * SFCov.AdL0 (cubeT hM hR hq hme heM) (fun x => (u x)⁻¹))
-    (hbond : ∀ μ z, z ∈ nearD (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM) →
-      U μ z = (cfgX (truncD (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM) B)).gauge u μ z)
+          (cfgX (truncD (cubeT hM hR hq hme heM) Ωq B))
+          (Wf (cubeT hM hR hq hme heM) (cfgX (truncD (cubeT hM hR hq hme heM) Ωq B)))
+          Ωq * SFCov.AdL0 (cubeT hM hR hq hme heM) (fun x => (u x)⁻¹))
+    (hbond : ∀ μ z, z ∈ nearD (cubeT hM hR hq hme heM) Ωq →
+      U μ z = (cfgX (truncD (cubeT hM hR hq hme heM) Ωq B)).gauge u μ z)
     (κ : Fin 4) (μ : Site (SequenceAverages.N0 (cubeT hM hR hq hme heM)) → Mat) (y : Bp (cubeT hM hR hq hme heM)) :
     nrmB (cubeT hM hR hq hme heM) (Dfw 1 U κ (Gp' (cubeT hM hR hq hme heM).toDomSeq U (Wf (cubeT hM hR hq hme heM) U)
-        (cubeD (S := S) hM hR hq hme heM) μ)) y ≤
+        Ωq μ)) y ≤
       Real.sqrt N * Cg (cubeT hM hR hq hme heM) δ (Csc (cubeT hM hR hq hme heM) N)
           (4 * N * ((cubeT hM hR hq hme heM).L : ℝ) ^ 4) α₁ *
         ((cubeT hM hR hq hme heM).L : ℝ) ^ ((cubeT hM hR hq hme heM).toDomSeq).sc y.1 *
         ∑ y' : Bp (cubeT hM hR hq hme heM),
           Real.exp (-(7 / 8 * δ * (cubeT hM hR hq hme heM).dF y.1 y'.1)) * nrmB (cubeT hM hR hq hme heM) μ y' :=
-  Gp_clip_ker_Dfw (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM)
+  Gp_clip_ker_Dfw (cubeT hM hR hq hme heM) Ωq
     U B u hu H hGp hbond κ μ y
 
 open scoped Classical in
 /-- **The block bound of `G'_□D^*_ν` at the walk configuration** on the blocks of the local sequence. -/
-theorem GpT_ker_Dbw [NeZero N] (U : Config N (SequenceAverages.N0 S)) (B : Fin 4 → Site (SequenceAverages.N0 S) → Mat)
+theorem GpT_ker_Dbw {Ωq : Set (Site (SequenceAverages.N0 S))} [NeZero N] (U : Config N (SequenceAverages.N0 S)) (B : Fin 4 → Site (SequenceAverages.N0 S) → Mat)
     (u : Site (SequenceAverages.N0 S) → GLN) (hu : ∀ x, ((u x : GLN) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
     {α₁ η δ : ℝ}
-    (H : ScalarHyp (cubeT hM hR hq hme heM) (truncD (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM) B) α₁
-      (Wf (cubeT hM hR hq hme heM) (cfgX (truncD (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM) B))) η
-      (cubeD (S := S) hM hR hq hme heM) δ)
-    (hGp : Gp' (cubeT hM hR hq hme heM).toDomSeq U (Wf (cubeT hM hR hq hme heM) U) (cubeD (S := S) hM hR hq hme heM) =
+    (H : ScalarHyp (cubeT hM hR hq hme heM) (truncD (cubeT hM hR hq hme heM) Ωq B) α₁
+      (Wf (cubeT hM hR hq hme heM) (cfgX (truncD (cubeT hM hR hq hme heM) Ωq B))) η
+      Ωq δ)
+    (hGp : Gp' (cubeT hM hR hq hme heM).toDomSeq U (Wf (cubeT hM hR hq hme heM) U) Ωq =
       SFCov.AdL0 (cubeT hM hR hq hme heM) u *
         Gp' (cubeT hM hR hq hme heM).toDomSeq
-          (cfgX (truncD (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM) B))
-          (Wf (cubeT hM hR hq hme heM) (cfgX (truncD (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM) B)))
-          (cubeD (S := S) hM hR hq hme heM) * SFCov.AdL0 (cubeT hM hR hq hme heM) (fun x => (u x)⁻¹))
-    (hbond : ∀ μ z, z ∈ nearD (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM) →
-      U μ z = (cfgX (truncD (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM) B)).gauge u μ z)
+          (cfgX (truncD (cubeT hM hR hq hme heM) Ωq B))
+          (Wf (cubeT hM hR hq hme heM) (cfgX (truncD (cubeT hM hR hq hme heM) Ωq B)))
+          Ωq * SFCov.AdL0 (cubeT hM hR hq hme heM) (fun x => (u x)⁻¹))
+    (hbond : ∀ μ z, z ∈ nearD (cubeT hM hR hq hme heM) Ωq →
+      U μ z = (cfgX (truncD (cubeT hM hR hq hme heM) Ωq B)).gauge u μ z)
     (ν : Fin 4) (μ : Site (SequenceAverages.N0 (cubeT hM hR hq hme heM)) → Mat) (y : Bp (cubeT hM hR hq hme heM)) :
     nrmB (cubeT hM hR hq hme heM) (Gp' (cubeT hM hR hq hme heM).toDomSeq U (Wf (cubeT hM hR hq hme heM) U)
-        (cubeD (S := S) hM hR hq hme heM) (Dbw 1 U ν μ)) y ≤
+        Ωq (Dbw 1 U ν μ)) y ≤
       Real.sqrt N * Cv (cubeT hM hR hq hme heM) δ (Csc (cubeT hM hR hq hme heM) N)
           (4 * N * ((cubeT hM hR hq hme heM).L : ℝ) ^ 4) *
         ((cubeT hM hR hq hme heM).L : ℝ) ^ ((cubeT hM hR hq hme heM).toDomSeq).sc y.1 *
         ∑ y' : Bp (cubeT hM hR hq hme heM),
           Real.exp (-(7 / 8 * δ * (cubeT hM hR hq hme heM).dF y.1 y'.1)) * nrmB (cubeT hM hR hq hme heM) μ y' :=
-  Gp_clip_ker_Dbw (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM)
+  Gp_clip_ker_Dbw (cubeT hM hR hq hme heM) Ωq
     U B u hu H hGp hbond ν μ y
 
 end WalkLocal

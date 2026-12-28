@@ -6,10 +6,10 @@ public import CoreLean.GWDefs
 
 @[expose] public section
 
-/-! # The statement of `lem:g-walks` at `Ω_D = 𝕋`
+/-! # The statement of `lem:g-walks` on a wide Dirichlet domain `Ω_D`
 
 BALABAN_CORE.tex, l. 9951–9954. `GWalksStatementT` is the second clause of `WalkStructureStatement`
-(`WalkLemmaStatements.lean`) with the torus as the Dirichlet domain, in the setting of `ScalarBlockInverseWalksStatementT`
+(`WalkLemmaStatements.lean`) with a wide Dirichlet domain (`IsWide`), in the setting of `ScalarBlockInverseWalksStatementT`
 ("under the hypotheses of Lemma `lem:scalar-block-inverse-walks`"):
 * `R_W` and the Hölder exponent `β` of the field norm are quantified before the constants: the condition
   `c₁(¼, 2^{-11}δ)N''θ_G ≤ ½` involves `N''`, which grows with `R_W` (in the core `R_W = 200L`, FINDINGS 8 Dec 2026,
@@ -30,7 +30,7 @@ open Lattices SeqDom SequenceAverages WalkBridge WalkLocal PartitionUnity SmallF
 variable {N : ℕ} [NeZero N]
 
 open Classical in
-/-- **`lem:g-walks`** (core l. 9951) at `Ω_D = 𝕋`: there is a family of walk terms on `𝔔_w`, from sources to fields,
+/-- **`lem:g-walks`** (core l. 9951) on a wide Dirichlet domain `Ω_D`: there is a family of walk terms on `𝔔_w`, from sources to fields,
 with the constants `(2B_w, 1, 2^{-12}δ_sf)`, whose walks begin with a cube of the radius `0` (the first factors are the
 terms `h_□G_□h_□`, proof of `prop:parameter-field`(i)), which is an expansion of `G` at every admissible quadruple on `T^{(0)}` whose
 configuration is as in `thm:walks`. -/
@@ -43,12 +43,12 @@ def GWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
     (∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
     21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
     27 * ((20 + 2 * RW) * S.L) ≤ S.R →
-  ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
+  ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)],
   let 𝔔 := Qw (hM := hM) (hR := hR) (N := N) G cw
-  let D := S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+  let D := S.ef ⁻¹' ΩD
   let Gv := fun U : Config N (SequenceAverages.N0 S) => LinearMap.toContinuousLinearMap
     (SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1 D (PairConcrete.aC_ne S))
-  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ aw Φ.U
+  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S ΩD aw Φ.U
   ∃ b : gwsIdx hD RW hRW → ℝ,
     (∀ ι, (gwsW hD RW hRW ι).first.2 = 0) ∧ LieValued G (gwsK hme heM hD G hG RW hRW) ∧
     (∀ i Φ f μ x, x ∉ enl (gwsW hD RW hRW i).first.1 0 → (gwsK hme heM hD G hG RW hRW) i Φ f μ x = 0) ∧

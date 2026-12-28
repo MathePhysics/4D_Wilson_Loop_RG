@@ -107,8 +107,8 @@ theorem boxInt_map_full_triple (hGc : IsClosed Gg.mats) (hconn : IsConnected (Gg
     (hZ' : IsCubeUnion G.S' (gridSide G.S' (G.S'.L ^ G.S'.mM) (j - 1)) Z')
     {α₀ α₁ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a)
     -- the terms
-    {E₀ κ : ℝ} (T : RegularTerms (S := G.S) Q j α₀ α₁ E₀ κ)
-    (T' : RegularTerms (S := G.S') (Q.transport G.S' G.hL hSmM hmcS) j α₀ α₁ E₀ κ)
+    {E₀ κ : ℝ} (T : OldFamily (S := G.S) Q j α₀ α₁ E₀ κ)
+    (T' : OldFamily (S := G.S') (Q.transport G.S' G.hL hSmM hmcS) j α₀ α₁ E₀ κ)
     (E : ℕ → TermFamily (N := N) G.S) (E' : ℕ → TermFamily (N := N) G.S') (hET : E j = T.E) (hET' : E' j = T'.E)
     {X : Set (Tor (ellT G.S.L G.S.mT))} {X' : Set (Tor (ellT G.S'.L G.S'.mT))}
     (hXl : IsLocDomain G.S j X) (hXl' : IsLocDomain G.S' j X')

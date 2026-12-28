@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.CubeReal2
-public import CoreLean.BoxData2
-public import CoreLean.BoxDivision2
+public import CoreLean.BoxDivision1
+public import CoreLean.BoxTerms1
+public import CoreLean.CubeTerms1
 
 @[expose] public section
 

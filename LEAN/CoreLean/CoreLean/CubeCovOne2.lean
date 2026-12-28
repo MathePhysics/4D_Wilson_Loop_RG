@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.MW2f3a
 public import CoreLean.CubeCovOne
 
 @[expose] public section

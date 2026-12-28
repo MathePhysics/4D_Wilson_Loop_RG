@@ -17,7 +17,8 @@ Core (`BALABAN_CORE.tex`) `lem:space-bounds`, in the form in which `prop:r-poten
 its forms on every subset of `Y`, and its real part has a gauge `GaugeOn` on every union of `2⁴` cubes of `π_n` in `Y`.
 
 * `restrictPairTo_self`, `restrictRealTo_self`, `restrictFormTo_self`: the restriction to the set itself.
-* `PairConditions.exists_baseForms`: the forms and their numbers.
+* `pairForms`, `PairConditions.pairForms_spec`, `PairConditions.exists_baseForms`: the forms and their numbers; `BaseNums.finer`: the numbers at the
+  finer scale.
 * `octantBox`, `mem_octantBox`, `octantBox_pairBox`: the box of the covering space over `2⁴` cubes of `π_n`.
 * `exists_gaugeOn_octant`: the gauge on it, carried to the torus.
 * `PairConditions.exists_spaceNumbers`: `lem:space-bounds` for the terms whose cubes lie in `Y`, in the form of the clauses `cfg`, `second`,
@@ -56,22 +57,33 @@ theorem restrictPairTo_self (q : RetainedSmallField.PairOn (N := N) S Y) : restr
 
 /-! ### The forms and their numbers -/
 
-/-- **The forms of a pair with the conditions (i)–(iii) of the pair space at the scale `n`**: a family of forms on the torus which gives the
-pair on `Y` and has the numbers of the conditions on every subset of `Y`. -/
-theorem PairConditions.exists_baseForms (h : PairConditions Q n Y α₀ α₁ γ₀ q U A') (hn : 2 * (S.L ^ n + 2) < SequenceAverages.N0 S) :
-    ∃ P : BaseForms N S,
-      (∀ μ, ∀ x ∈ bondsOf (RetainedSmallField.fineSet S Y) μ,
-        pairConfig S q μ x = P.cfg (supportedConfigValue S (RetainedSmallField.fineSet S Y) U) μ x) ∧
+/-- The forms `(A', K, ψ, p)` of a pair on `Y`, continued by zero. -/
+def pairForms (S : SeqDom) (Y : Set (Tor (ellT S.L S.mT))) (A' : XBonds S Y → Matrix (Fin N) (Fin N) ℂ) (K : Form2 N (SequenceAverages.N0 S))
+    (ψ : Form0 N (SequenceAverages.N0 S)) (p : Form1 N (SequenceAverages.N0 S)) : BaseForms N S :=
+  ⟨formValue S Y A', fun μ ν x => if μ ≠ ν ∧ PlaqIn (RetainedSmallField.fineSet S Y) μ ν x then K μ ν x else 0,
+    fun x => if x ∈ RetainedSmallField.fineSet S Y then ψ x else 0,
+    fun μ x => if IsInteriorBond S (RetainedSmallField.fineSet S Y) μ x then p μ x else 0⟩
+
+/-- **The forms of a pair with the conditions (i)–(iii) of the pair space at the scale `n`**, for given forms of its second entry: they give
+the pair on `Y` and have the numbers of the conditions on every subset of `Y`. -/
+theorem PairConditions.pairForms_spec (h : PairConditions Q n Y α₀ α₁ γ₀ q U A') (hγ : 0 ≤ γ₀) {K : Form2 N (SequenceAverages.N0 S)}
+    {ψ : Form0 N (SequenceAverages.N0 S)} {p : Form1 N (SequenceAverages.N0 S)}
+    (hD : DivergenceFormsOn S hG Q.βd Y (supportedConfigValue S (RetainedSmallField.fineSet S Y) U) n γ₀ (formValue S Y q.2) K ψ p)
+    (hn : 2 * (S.L ^ n + 2) < SequenceAverages.N0 S) :
+    (∀ μ, ∀ x ∈ bondsOf (RetainedSmallField.fineSet S Y) μ,
+        pairConfig S q μ x = (pairForms S Y A' K ψ p).cfg (supportedConfigValue S (RetainedSmallField.fineSet S Y) U) μ x) ∧
       (∀ μ x, IsInteriorBond S (RetainedSmallField.fineSet S Y) μ x →
-        formValue S Y q.2 μ x = P.second (supportedConfigValue S (RetainedSmallField.fineSet S Y) U) μ x) ∧
-      ∀ X ⊆ Y, BaseNums G S X n Q.βd (max α₁ γ₀) (supportedConfigValue S (RetainedSmallField.fineSet S Y) U) P := by
+        formValue S Y q.2 μ x = (pairForms S Y A' K ψ p).second (supportedConfigValue S (RetainedSmallField.fineSet S Y) U) μ x) ∧
+      ∀ X ⊆ Y, BaseNums G S X n Q.βd (max α₁ γ₀) (supportedConfigValue S (RetainedSmallField.fineSet S Y) U)
+        (pairForms S Y A' K ψ p) := by
   obtain ⟨V, hV⟩ : ∃ V, V = supportedConfigValue S (RetainedSmallField.fineSet S Y) U := ⟨_, rfl⟩
-  obtain ⟨hγ, K, ψ, p, hD⟩ := h.second_size
   have hs := Lattices.sp_pos (k := S.k) S.Lpos n
   obtain ⟨W, hW⟩ : ∃ W, W = RetainedSmallField.fineSet S Y := ⟨_, rfl⟩
   rw [← hV] at hD
-  obtain ⟨P, hP⟩ : ∃ P : BaseForms N S, P = ⟨formValue S Y A', fun μ ν x => if μ ≠ ν ∧ PlaqIn W μ ν x then K μ ν x else 0,
-    fun x => if x ∈ W then ψ x else 0, fun μ x => if IsInteriorBond S W μ x then p μ x else 0⟩ := ⟨_, rfl⟩
+  obtain ⟨P, hP⟩ : ∃ P : BaseForms N S, P = pairForms S Y A' K ψ p := ⟨_, rfl⟩
+  rw [← hP]
+  have hP : P = ⟨formValue S Y A', fun μ ν x => if μ ≠ ν ∧ PlaqIn W μ ν x then K μ ν x else 0,
+    fun x => if x ∈ W then ψ x else 0, fun μ x => if IsInteriorBond S W μ x then p μ x else 0⟩ := by rw [hW]; exact hP
   have eA : P.A = formValue S Y A' := by rw [hP]
   have eK : ∀ μ ν x, μ ≠ ν → PlaqIn W μ ν x → P.K μ ν x = K μ ν x := fun μ ν x h1 h2 => by rw [hP]; exact ite_eq_left ⟨h1, h2⟩
   have eK0 : ∀ μ ν x, ¬ (μ ≠ ν ∧ PlaqIn W μ ν x) → P.K μ ν x = 0 := fun μ ν x h1 => by rw [hP]; exact ite_eq_right h1
@@ -82,7 +94,7 @@ theorem PairConditions.exists_baseForms (h : PairConditions Q n Y α₀ α₁ γ
   clear hP
   subst hW
   rw [← hV]
-  refine ⟨P, fun μ x hx => ?_, fun μ x hx => ?_, fun X hX => ?_⟩
+  refine ⟨fun μ x hx => ?_, fun μ x hx => ?_, fun X hX => ?_⟩
   · have e1 : pairConfig S q μ x = q.1 ⟨(μ, x), hx⟩ := configValue_on S q.1 hx
     have e2 : V μ x = U ⟨(μ, x), hx⟩ := by rw [hV]; exact configValue_on S U hx
     have e3 : P.A μ x = A' ⟨(μ, x), hx⟩ := by rw [eA]; exact formValue_on S A' hx
@@ -168,6 +180,55 @@ theorem PairConditions.exists_baseForms (h : PairConditions Q n Y α₀ α₁ γ
         le_supOn (P := fun q : Fin 4 × Site (SequenceAverages.N0 S) => IsInteriorBond S (RetainedSmallField.fineSet S Y) q.1 q.2)
           (f := fun q => ‖p q.1 q.2‖) (a := (μ, x)) hx'
       exact ((mul_le_mul_of_nonneg_left h1 (pow_pos hs 3).le).trans hD.p_sup).trans b2
+
+/-- A pair with the conditions (i)–(iii) of the pair space has forms as in `PairConditions.pairForms_spec`. -/
+theorem PairConditions.exists_baseForms (h : PairConditions Q n Y α₀ α₁ γ₀ q U A') (hn : 2 * (S.L ^ n + 2) < SequenceAverages.N0 S) :
+    ∃ P : BaseForms N S,
+      (∀ μ, ∀ x ∈ bondsOf (RetainedSmallField.fineSet S Y) μ,
+        pairConfig S q μ x = P.cfg (supportedConfigValue S (RetainedSmallField.fineSet S Y) U) μ x) ∧
+      (∀ μ x, IsInteriorBond S (RetainedSmallField.fineSet S Y) μ x →
+        formValue S Y q.2 μ x = P.second (supportedConfigValue S (RetainedSmallField.fineSet S Y) U) μ x) ∧
+      ∀ X ⊆ Y, BaseNums G S X n Q.βd (max α₁ γ₀) (supportedConfigValue S (RetainedSmallField.fineSet S Y) U) P := by
+  obtain ⟨hγ, K, ψ, p, hD⟩ := h.second_size
+  exact ⟨_, PairConditions.pairForms_spec h hγ hD hn⟩
+
+/-- **The numbers of the forms at the scale `n`** are at most `1/L` times those at the scale `n + 1`. -/
+theorem BaseNums.finer {X : Set (Tor (ellT S.L S.mT))} {β t : ℝ} (hβ : 0 ≤ β) {V : Config N (SequenceAverages.N0 S)} {P : BaseForms N S}
+    (h : BaseNums G S X (n + 1) β t V P) : BaseNums G S X n β (t / S.L) V P := by
+  have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
+  have hL0 : (0 : ℝ) < S.L := zero_lt_one.trans_le hL
+  have hs := Lattices.sp_pos (k := S.k) S.Lpos n
+  have e : sp S.L S.k (n + 1) = S.L * sp S.L S.k n := by unfold sp; rw [pow_succ]; ring
+  -- a bound in the unit `a_{n+1}` gives one in the unit `a_n`
+  have hgo : ∀ {i : ℕ}, 1 ≤ i → ∀ {a b : ℝ}, 0 ≤ a → a ≤ b → sp S.L S.k (n + 1) ^ i * b ≤ t → sp S.L S.k n ^ i * a ≤ t / S.L :=
+    fun {i} hi {a b} ha hab hb => by
+      rw [le_div_iff₀ hL0]
+      refine le_trans ?_ hb
+      rw [e, mul_pow]
+      have h1 : (S.L : ℝ) ≤ (S.L : ℝ) ^ i := le_self_pow₀ hL (by omega)
+      have h2 : sp S.L S.k n ^ i * a ≤ sp S.L S.k n ^ i * b := mul_le_mul_of_nonneg_left hab (pow_pos hs i).le
+      have h3 : 0 ≤ sp S.L S.k n ^ i * b := mul_nonneg (pow_pos hs i).le (ha.trans hab)
+      calc sp S.L S.k n ^ i * a * S.L ≤ sp S.L S.k n ^ i * b * S.L := mul_le_mul_of_nonneg_right h2 hL0.le
+        _ ≤ sp S.L S.k n ^ i * b * (S.L : ℝ) ^ i := mul_le_mul_of_nonneg_left h1 h3
+        _ = (S.L : ℝ) ^ i * sp S.L S.k n ^ i * b := by ring
+  have hpw : S.L ^ n ≤ S.L ^ (n + 1) := Nat.pow_le_pow_right S.Lpos (Nat.le_succ n)
+  -- the weights of the Hölder quotients
+  have hw : ∀ {x x' : Site (SequenceAverages.N0 S)}, x ≠ x' → 0 ≤ ((Blocks.d1 x x' : ℝ) / (S.L : ℝ) ^ n) ^ (-β) ∧
+      ((Blocks.d1 x x' : ℝ) / (S.L : ℝ) ^ n) ^ (-β) ≤ ((Blocks.d1 x x' : ℝ) / (S.L : ℝ) ^ (n + 1)) ^ (-β) := fun {x x'} hx => by
+    have hd : 0 < (Blocks.d1 x x' : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero fun h0 => hx (Transports.eq_of_d1_eq_zero h0)
+    refine ⟨Real.rpow_nonneg (by positivity) _, Real.rpow_le_rpow_of_nonpos (by positivity) ?_ (neg_nonpos.2 hβ)⟩
+    exact div_le_div_of_nonneg_left hd.le (by positivity) (pow_le_pow_right₀ hL (Nat.le_succ n))
+  have h1 : ∀ {a b : ℝ}, 0 ≤ a → a ≤ b → sp S.L S.k (n + 1) * b ≤ t → sp S.L S.k n * a ≤ t / S.L := fun ha hab hb => by
+    simpa only [pow_one] using hgo (i := 1) le_rfl ha hab (by simpa only [pow_one] using hb)
+  exact ⟨h.A_mem, h.K_mem, h.ψ_mem, h.p_mem, h.skew, div_nonneg h.nonneg hL0.le, fun μ x hx => h1 (norm_nonneg _) le_rfl (h.A_sup μ x hx),
+    fun μ ν x hx => hgo (by norm_num) (norm_nonneg _) le_rfl (h.A_grad μ ν x hx),
+    fun μ ν x hne hx => hgo (by norm_num) (norm_nonneg _) le_rfl (h.K_sup μ ν x hne hx),
+    fun μ ν x x' γ hne hb hxx hd hs' => hgo (by norm_num) (mul_nonneg (hw hxx).1 (norm_nonneg _))
+      (mul_le_mul_of_nonneg_right (hw hxx).2 (norm_nonneg _)) (h.K_holder μ ν x x' γ hne hb hxx (hd.trans hpw) hs'),
+    fun x hx => hgo (by norm_num) (norm_nonneg _) le_rfl (h.ψ_sup x hx),
+    fun x x' γ hb hxx hd hs' => hgo (by norm_num) (mul_nonneg (hw hxx).1 (norm_nonneg _))
+      (mul_le_mul_of_nonneg_right (hw hxx).2 (norm_nonneg _)) (h.ψ_holder x x' γ hb hxx (hd.trans hpw) hs'),
+    fun μ x hx => hgo (by norm_num) (norm_nonneg _) le_rfl (h.p_sup μ x hx)⟩
 
 /-! ### The box over an octant -/
 

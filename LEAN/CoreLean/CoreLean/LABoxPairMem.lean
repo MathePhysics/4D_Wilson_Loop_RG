@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.BoxFunction5
+public import CoreLean.NearDerivatives
 
 @[expose] public section
 
@@ -37,10 +37,10 @@ theorem zone_pair_mem (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
     ∀ (c : ZoneChart S Q Z j (hjn.trans hnk)) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
       (∀ z ∈ X, ∀ w ∉ Z, gridSide S (S.L ^ S.mM) n / 2 ≤ dist z w) →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (_ : RegularTerms (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
     ∀ B : LBond (zoneT S Q Z j (hjn.trans hnk)) → G.lieCSubmodule hG, ‖B‖ < 2 * c₂₀ * min α₀ α₁ →
       ‖B‖ < Q.P.C_d * cubeEps S Q →
-      restrictPair S X (zoneE c (dataL hG _ B)) (current (aC S) hG (zoneE c (dataL hG _ B))) ∈ pairSpace₂ Q j X α₀ α₁ := by
+      restrictPair S X (zoneE c (dataL hG _ B)) (current (aC S) hG (zoneE c (dataL hG _ B))) ∈ T.dom.set X := by
   classical
   obtain ⟨a₆, c₁₅, c₂₀, C₂₀, ha₆, hc₁₅, hc₂₀, -, hND⟩ := near_derivatives G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨a₆f, c₁₅f, ha₆f, hc₁₅f, hFT⟩ := field_term_facts G hG hGc hconn R₀ P₀ hP₀
@@ -65,7 +65,7 @@ theorem zone_pair_mem (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
   rw [min_self] at hx
   have hxB' : xNormF S X j Q.βd (liftForm hG (zoneHK c B)) ≤ c₁₅f * min α₀ α₁ :=
     (hx B hq₁).trans (by rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hqc hmn0.le)
-  have h := (hFT S Q hSL hSame hϱ hM (hjn.trans hnk) hα₀.le hα₁.le hα₀f hα₁f T X hXl z hz (zoneHK c B)
+  have h := (hFT S Q hSL hSame hϱ hM (hjn.trans hnk) hα₀ hα₁ hα₀f hα₁f T X hXl z hz (zoneHK c B)
     (fieldBounds_of_xNormF S hxB')).1
   rw [zoneE_eq c hBr]
   exact h

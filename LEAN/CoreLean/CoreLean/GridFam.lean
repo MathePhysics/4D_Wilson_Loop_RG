@@ -1,11 +1,10 @@
 module
 
-public import CoreLean.GridPerm
-public import CoreLean.WalkLemmaStatements
-public import CoreLean.WalkProductI
+public import CoreLean.WalkProductII
 public import CoreLean.GridTransport
 public import CoreLean.GridWalks
-public import CoreLean.ParamLocR
+public import CoreLean.GridPerm
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

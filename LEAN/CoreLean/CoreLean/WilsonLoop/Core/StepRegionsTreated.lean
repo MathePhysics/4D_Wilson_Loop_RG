@@ -121,7 +121,7 @@ theorem oldCubes_nonempty {j : ℕ} (hhj : P.oldOrder n ≤ j) (hj : j < n) :
     induction d with
     | zero =>
       rintro i hi hhi rfl
-      obtain ⟨c, hc⟩ := (isConn_of_mem_largeComponents hX.mem_largeComponents).nonempty
+      obtain ⟨c, hc⟩ := nonempty_of_mem_largeComponents hX.mem_largeComponents
       have := hX.unionSites_eq_oldNbhd ▸ mem_unionSites.2 ((cubeOf_centre c).symm ▸ hc)
       obtain ⟨q, hq, -⟩ := mem_enlargeIter.1 ((mem_oldNbhd_iff hi).1 this)
       exact ⟨q, hq⟩

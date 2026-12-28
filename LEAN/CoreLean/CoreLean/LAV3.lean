@@ -1,10 +1,9 @@
 module
 
-public import CoreLean.LAVcons
-public import CoreLean.ParamLocE
-public import CoreLean.LAFieldCongr
-public import CoreLean.LAEnl2Geom
-public import CoreLean.LAFourthSum
+public import CoreLean.RemRowsSupport
+public import CoreLean.WilsonLoop.Lattice.PlaqIn
+public import CoreLean.WilsonLoop.Core.SequenceSupport
+public import CoreLean.WilsonLoop.Core.VariationalCovariance
 public import CoreLean.LAIIFC1
 public import CoreLean.LAV2
 
@@ -85,7 +84,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 /-- **A term of a constituent with its centre and its parameter cubes in a union `Y` which does not meet `𝒪`
 vanishes** (see the module documentation). -/
 theorem consTQ_eq_zero_far {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}
@@ -165,7 +164,7 @@ theorem consTQ_eq_zero_far {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ 
 /-- **The constituent part of the potential vanishes at a union which does not meet `𝒪`** (see the module
 documentation). -/
 theorem VconsQ_eq_zero_far {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}

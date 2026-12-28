@@ -62,7 +62,7 @@ theorem localised_action_iv_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
     ∀ (S : SeqDom), hS S = h → ∀ {n : ℕ} (hj : n < S.k) (mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM)
       (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-      (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))),
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)],
     -- the sizes of `remainder_local`
     (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (TT).R →
     2 * (S.L : ℝ) ≤ (((TT).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R → 22 * S.L ^ mw < S.L ^ S.mM →
@@ -112,17 +112,20 @@ theorem localised_action_iv_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.P.Good → Q.βd = βh → βh ≤ P₀.βb → Q.βd ≤ Q.P.βb → β = Q.βd →
     ∀ (OD : RetainedSmallField.OldTermData S n) {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ →
       α₀ ≤ a₆ → α₁ ≤ a₆ → α₀ ≤ a → α₁ ≤ a → α₀ ≤ a₂ → α₁ ≤ a₂ → 0 < E₀ →
-    ∀ (Ttf : P → ∀ j : ℕ, RetainedSmallField.RegularTerms (S := S) Q j α₀ α₁ E₀ κ)
+    ∀ (Ttf : P → ∀ j : ℕ, RetainedSmallField.OldFamily (S := S) Q j α₀ α₁ E₀ κ)
       (Ef : P → ℕ → RetainedSmallField.TermFamily (N := N) S), (∀ x j, Ef x j = (Ttf x j).E) →
+      (∀ x x' j, (Ttf x j).dom = (Ttf x' j).dom) →
       -- the continuity in the parameter: of the old terms at the real pairs, and of the coefficients
-      (∀ j X, RetainedSmallField.IsLocDomain S j X → ∀ z, ∀ q' ∈ RetainedSmallField.pairSpace₂ Q j X α₀ α₁,
+      (∀ j X, RetainedSmallField.IsLocDomain S j X → ∀ z, ∀ q', (∀ x, q' ∈ (Ttf x j).dom.set X) →
         (∀ b, q'.1 b ∈ G.carrier) → (∀ b, q'.2 b ∈ G.lie) → Continuous fun x => (Ttf x j).E X q' z) →
     ∀ (βsf : P → ℕ → ℝ), (∀ j, Continuous fun x => βsf x j) →
     ∀       (cZ : ∀ (τ : RetainedSmallField.OldTerm S) (hj : τ.scale ≤ S.k),
         RetainedSmallField.ZoneChart S Q (RetainedSmallField.box S n τ) τ.scale hj),
     -- the background and its cubes
-    RegularField S hG U Q.P.aV0 → CriticalField S hG U →
-    ∀ {αb C₁₇ : ℝ}, 0 < αb → 0 ≤ C₁₇ → RegularField S hG U αb →
+    ∀ {W : Set (Site (SequenceAverages.N0 S))}, RetainedSmallField.SupportNear S W →
+    RetainedSmallField.RegularOn S hG W U Q.P.aV0 → CriticalField S hG U →
+    (∀ x, RetainedSmallField.BgArgs OD (Ttf x) U) →
+    ∀ {αb C₁₇ : ℝ}, 0 < αb → 0 ≤ C₁₇ → RetainedSmallField.RegularOn S hG W U αb →
       (S.L : ℝ) ^ S.mM * (αb + αb) ≤ c₀ → (S.L : ℝ) ^ S.mM * (αb + αb) ≤ c₀₂ →
       16 * (C₁₇ * ((S.L : ℝ) ^ S.mM * (αb + αb))) ≤ 1 →
       20 * (S.L : ℝ) ^ 4 * (S.L : ℝ) ^ S.mM * αb ≤ c₅ →
@@ -157,7 +160,7 @@ theorem localised_action_iv_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
     -- the numbers `κ` and `q`
       4 * κ ≤ κ₁ - 2 → 15 * κ + 1 ≤ κ₁ - 1 → 2 + 2 ^ 8 ≤ κ / 20 → 2 ^ 9 * (6 * Real.log 2 + 1) ≤ κ / 10 →
       5 ^ 4 * (κ + 1 + Real.log 2) ≤ κ₁ - 1 →
-      (S.L : ℝ) ^ 4 * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ≤ 1 / 2 →
+      (S.L : ℝ) ^ 4 * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ≤ 1 / 2 →
     ∀ q : ℕ, 4 ≤ q →
     -- the radius `ε` and the size `η₁`
     ∀ ε η₁ : ℝ, 0 < ε → ε ≤ rStarRL Krl cm hG rM S n mw hmw' hC c₁₂ C₁₉ θ β a₄ B_H κ₁ / 2 →
@@ -196,11 +199,11 @@ theorem localised_action_iv_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
   refine ⟨c₀r, Krl, cm, cQ, CJ₁, CJ₂, CdJ, c₅, B₂, cbt, a₆, c₁₅, cζ, cζ', c₀, a, C, C₂₀, c₁₅', CM, pns, c₀₂, a₂, Cct,
     hc₀r, hcm, hcQ, hCJ₁, hCJ₂, hCdJ, hK1, hc₅, hB₂, hcbt, ha₆, hc₁₅, hcζ, hcζ', hc₀, ha, hC0, hC₂₀, hc₁₅', hCM, hc₀₂,
     ha₂, hCct, ?_⟩
-  intro S hSh n hj mw hmw' hC hM hR hD hlev hR2 hRM hML3w hR8 h22 RW ccube cE γ β RX hQS hLD κp B δ θ IH I0 IT ωH KH
+  intro S hSh n hj mw hmw' hC hM hR ΩD hD hWD hlev hR2 hRM hML3w hR8 h22 RW ccube cE γ β RX hQS hLD κp B δ θ IH I0 IT ωH KH
     ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅ hPF hLoc hMono hκp0 hL2 hRMS hRMT hθ hr14 hC₁₉ hM6o h66 hmMo hLRo hRLo hexpθ κ₁ hκ₁2 hκp
     hc₁₂ a₄ B_H ha₄ hBH hγ hmn P _ gf hgf hg0 U' v hv hskew hadm σ hh hmT hVref hcO hbO U hUe hL2T h27T hr1 hc1 hL9T
     hN4 hRS hΩ hLS hML hML3 h10 hM6 hm₁ hRM₁ Q hSL hSame hϱ hMQ hPg hββ hβb hβd hβp OD α₀ α₁ E₀ κ hα₀ hα₁ hα₀₆ hα₁₆
-    hα₀a hα₁a hα₀₂ hα₁₂ hE₀ Ttf Ef hET hEc βsf hβc cZ hreg₀ hcrit₀ αb C₁₇ hαb hC₁₇ hregα hsm hsm₂ h16 h20 hαc hαLc
+    hα₀a hα₁a hα₀₂ hα₁₂ hE₀ Ttf Ef hET hdom hEc βsf hβc cZ W hWn hreg₀ hcrit₀ hargs αb C₁₇ hαb hC₁₇ hregα hsm hsm₂ h16 h20 hαc hαLc
     hαBc hadmB haV1 hαbα hsα cc gg hBg c₀' c_u hCL hδ h32 h3 hκ9 hCMe βjf ℓr hRef hℓr hβw Bβ hBβ0 hBβ hκ4 hκ15 hκ20
     hκd hκκ hLω q hq ε η₁ hε hεr ha7ε hc₁₂ε hη₁ hη₁0 hη₁c hCct1 hCct2 hCη hCη' hLNt hsh A x₀ hA Y hYL hYne hYd
   -- the open set `O` of the parameters with `g‖A‖ < ε`, and (iii) at its parameters
@@ -212,17 +215,17 @@ theorem localised_action_iv_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
     hLA S hSh hj mw hmw' hC hD hlev hR2 hRM hML3w hR8 h22 hQS hLD hPF hLoc hMono hκp0 hL2 hRMS hRMT hθ hr14 hC₁₉ hM6o
       h66 hmMo hLRo hRLo hexpθ hκ₁2 hκp hc₁₂ ha₄ hBH hγ hmn (gf x) (hg0 x) U' v hv hskew hadm σ hh hmT hVref hcO hbO U
       hUe hL2T h27T hr1 hc1 hL9T hN4 hRS hΩ hLS hML hML3 h10 hM6 hm₁ hRM₁ Q hSL hSame hϱ hMQ hPg hββ hβb hβd hβp OD
-      hα₀ hα₁ hα₀₆ hα₁₆ hα₀a hα₁a hα₀₂ hα₁₂ hE₀ (Ttf x) (Ef x) (hET x) (βsf x) cZ hreg₀ hcrit₀ hαb hC₁₇ hregα hsm hsm₂
+      hα₀ hα₁ hα₀₆ hα₁₆ hα₀a hα₁a hα₀₂ hα₁₂ hE₀ (Ttf x) (Ef x) (hET x) (βsf x) cZ hWn hreg₀ hcrit₀ (hargs x) hαb hC₁₇ hregα hsm hsm₂
       h16 h20 hαc hαLc hαBc hadmB haV1 hαbα hsα cc gg hBg c₀' (c_u x) hCL hδ h32 h3 hκ9 hCMe (βjf x) (ℓr x) (hRef x) (hℓr x)
       (hβw x) hBβ0 (hBβ x) hκ4 hκ15 hκ20 hκd hκκ hLω q hq ε η₁ hε hεr ha7ε hc₁₂ε hη₁ hη₁0 hη₁c hCct1 hCct2 hCη hCη'
       hLNt hsh A hx.le Y hYL hYne hYd
   -- the parameter `(x, H)` of the functions of the constituents: `E(x)`, `β_o(x)` and the field `H`
   have hβc' : ∀ j, Continuous fun y : P × Form1 N (SequenceAverages.N0 (TT)) => βsf y.1 j := fun j =>
     (hβc j).comp continuous_fst
-  have hEc' : ∀ j X, RetainedSmallField.IsLocDomain S j X → ∀ z, ∀ q' ∈ RetainedSmallField.pairSpace₂ Q j X α₀ α₁,
+  have hEc' : ∀ j X, RetainedSmallField.IsLocDomain S j X → ∀ z, ∀ q', (∀ y : P × Form1 N (SequenceAverages.N0 (TT)), q' ∈ (Ttf y.1 j).dom.set X) →
       (∀ b, q'.1 b ∈ G.carrier) → (∀ b, q'.2 b ∈ G.lie) →
       Continuous fun y : P × Form1 N (SequenceAverages.N0 (TT)) => (Ttf y.1 j).E X q' z :=
-    fun j X hX z q' hq' h1 h2 => (hEc j X hX z q' hq' h1 h2).comp continuous_fst
+    fun j X hX z q' hq' h1 h2 => (hEc j X hX z q' (fun x => hq' (x, 0)) h1 h2).comp continuous_fst
   -- every term of a constituent is continuous at `x₀` (`consTQ_continuousAt`)
   have hterm : ∀ i ∈ RetainedSmallField.consK12 OD
       (RetainedSmallField.oldTerms_finite (S := S) (Nat.le_of_lt hj) OD).toFinset ∪ RetainedSmallField.consK3 S n,
@@ -241,8 +244,8 @@ theorem localised_action_iv_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
       (fun x hx => ConsGood.at S n mw hmw' hC (hf x hx).1 hτ) (fun x hx t ht => ?_)
     · exact ((rowsOfL _).continuous.continuousAt.comp
         ((((hL x hx).2.2.2.1 hx).2.2).comp hgf.continuousAt)).continuousWithinAt
-    · exact (hf x hx).2 τ hτ t ht (fun y : P × Form1 N (SequenceAverages.N0 (TT)) => Ef y.1) (fun y => βsf y.1)
-        (fun y => Ttf y.1) (fun y j => hET y.1 j) hβc' hEc' Prod.snd continuous_snd _ rfl
+    · exact ((hf x hx).2 τ hτ t ht).1 (fun y : P × Form1 N (SequenceAverages.N0 (TT)) => Ef y.1) (fun y => βsf y.1)
+        (fun y => Ttf y.1) (fun y j => hET y.1 j) (fun y j => hdom y.1 x j) hβc' hEc' Prod.snd continuous_snd _ rfl
   have hc := (hL x₀ hx₀).2.2.2.1 hA
   unfold VconsQ Vcons
   refine ((hc.1.comp hgf.continuousAt).add (hc.2.1.comp hgf.continuousAt)).add

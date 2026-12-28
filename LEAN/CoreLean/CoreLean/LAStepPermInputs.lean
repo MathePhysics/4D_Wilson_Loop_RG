@@ -1,12 +1,12 @@
 module
 
-public import CoreLean.LAPairBounds
+public import CoreLean.LAPairCrit
+public import CoreLean.LAStepGridRep
+public import CoreLean.LAStepGridTerms
 public import CoreLean.LAPermGauge
 public import CoreLean.LAPermGoodAll
 public import CoreLean.LAPermInputs
-public import CoreLean.LAStepGridRep
 public import CoreLean.LAStepGridSizes
-public import CoreLean.LAStepGridTerms
 
 @[expose] public section
 
@@ -52,22 +52,22 @@ theorem cut_terms_centre {ν : SettingNumbers} {κ mm aV0 aV1 B₃ εBF cloc : �
     {𝒢 𝒢' : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM} {rM : ℝ} {F : WalkNums} {mw : ℕ} {hmw : mw ≤ (oldSeq 𝒢.S n).mM}
     {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw} {hj : n < 𝒢.S.k} {hmw' : mw ≤ (oldSeq 𝒢'.S n).mM}
     {hC' : RetainedBaseCells (oldSeq 𝒢'.S n) mw} {hj' : n < 𝒢'.S.k} {γ B κ₁ c₁₂ C₁₉ a₃ a₅ αb C₁₇ : ℝ}
-    {O : StepObjs hG rM F hj hmw hC 𝒢.Q 𝒢.D.U γ B κ₁ c₁₂ C₁₉ a₃ a₅ αb C₁₇}
-    {O' : StepObjs hG rM F hj' hmw' hC' 𝒢'.Q 𝒢'.D.U γ B κ₁ c₁₂ C₁₉ a₃ a₅ αb C₁₇} {Y Z : Set 𝒢.Tr} {Z' : Set 𝒢'.Tr}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw hC ΩD 𝒢.Q 𝒢.D.U γ B κ₁ c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+    {ΩD' : Set (Tor (ellT 𝒢'.S.L 𝒢'.S.mT))} [Fact (𝒢'.S.IsWide ΩD')] {O' : StepObjs hG rM F hj' hmw' hC' ΩD' 𝒢'.Q 𝒢'.D.U γ B κ₁ c₁₂ C₁₉ a₃ a₅ αb C₁₇} {Y Z : Set 𝒢.Tr} {Z' : Set 𝒢'.Tr}
     (D : StepGrid 𝒢 𝒢' O O' Z Z') (hY : 𝒢.YIn Y Z) (hmn : 𝒢.S.mM + n ≤ 𝒢.S.mT + 𝒢.S.k)
     {ρ : RefNumbers} {α₀ α₁ E₀ : ℝ} (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (𝒞' : StepCouplings ρ 𝒢' α₀ α₁ E₀) (hE₀ : 0 ≤ E₀)
     (τ : GridMaps.GridMap 𝒢.S 𝒢'.S n (fineSet 𝒢.S Z)) (hτ : ∀ x ∈ fineSet 𝒢.S Z, D.τ.map x = τ.map x)
-    (hσ : D.τ.σ = τ.σ) (hT : TermsCorr 𝒢 𝒢' 𝒞 𝒞' τ Y) {b₀ b₁ : ℝ} (h₀ : b₀ ≤ α₀) (h₁ : b₁ ≤ α₁)
+    (hσ : D.τ.σ = τ.σ) (hT : TermsCorr 𝒢 𝒢' 𝒞 𝒞' τ Y)
     (j : ℕ) (X : Set (Tor (ellT D.W.T.L D.W.T.mT))) (z : Tor (ellT D.W.T.L D.W.T.mT))
     (hτm : (OldTerm.triple j X z : OldTerm D.W.S).Mem 𝒢.OD)
     (hs : ∀ x : Site (SequenceAverages.N0 D.W.T), D.W.T.ef x ∈ X →
       D.W.T.ef x ∈ centreYc D.W.S D.W.n D.W.mw D.W.hmw D.W.hC (cellsOf 𝒢.S n hmn Y))
     (hXX : fineSet D.W.T X ⊆ D.W.X) (hXX' : D.W.τ.map '' fineSet D.W.T X = fineSet D.W.T' (D.W.domMap j X))
-    (p : PairOn (N := N) D.W.T X) (hp : p ∈ pairSpace₂ 𝒢.Q j X b₀ b₁) (hr : D.W.τ.σ = 1 ∨ 𝒢.PairReal p) :
+    (p : PairOn (N := N) D.W.T X) (hp : p ∈ (𝒞.T j).dom.set X) (hr : D.W.τ.σ = 1 ∨ 𝒢.PairReal p) :
     (𝒞'.cutT hE₀ j).E (D.W.domMap j X) (pairPush (G := D.W) hXX hXX' p) (D.W.cellMap z) = (𝒞.cutT hE₀ j).E X p z :=
   D.cut_terms hY hmn 𝒞 𝒞' hE₀ τ hτ hσ hT j X z hτm
     (fun y hy => (cubesOf_cellsOf hmn hY.1.isCubeUnion : centreYc 𝒢.S n mw hmw hC (cellsOf 𝒢.S n hmn Y) = Y) ▸ hs y hy) hXX hXX' p
-    (pairSpace_mono h₀ h₁ hp) (hr.imp_left fun h => hσ.symm.trans h)
+    hp (hr.imp_left fun h => hσ.symm.trans h)
 
 end StepGrid
 
@@ -79,8 +79,8 @@ theorem perm_step_inputs (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS
       {𝒢 𝒢' : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM} {mw : ℕ} {hmw : mw ≤ (oldSeq 𝒢.S n).mM}
       {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw} {hj : n < 𝒢.S.k} {hmw' : mw ≤ (oldSeq 𝒢'.S n).mM}
       {hC' : RetainedBaseCells (oldSeq 𝒢'.S n) mw} {hj' : n < 𝒢'.S.k} {γ B c₁₂ C₁₉ a₃ a₅ αb αp₀ αp₁ : ℝ}
-      {O : StepObjs hG rM F hj hmw hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
-      {O' : StepObjs hG rM F hj' hmw' hC' 𝒢'.Q 𝒢'.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+      {ΩD' : Set (Tor (ellT 𝒢'.S.L 𝒢'.S.mT))} [Fact (𝒢'.S.IsWide ΩD')] {O' : StepObjs hG rM F hj' hmw' hC' ΩD' 𝒢'.Q 𝒢'.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
       {gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
         CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁)
           (baseSite 𝒢.S m k.1)}
@@ -105,8 +105,10 @@ theorem perm_step_inputs (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS
     ∀ (τ : GridMaps.GridMap 𝒢.S 𝒢'.S n (fineSet 𝒢.S Z)), (∀ x ∈ fineSet 𝒢.S Z, D.τ.map x = τ.map x) → D.τ.σ = τ.σ →
       TermsCorr 𝒢 𝒢' 𝒞 𝒞' τ Y → ∀ (q : PairOn (N := N) 𝒢.S Z), 𝒢.PairReal q →
     ∀ (c : SpaceChoice hG 𝒢.S n 𝒢.Q hj hmc hRS (centreYc 𝒢.S n mw hmw hC (cellsOf 𝒢.S n hmn Y)) q αp₀ αp₁),
-      PairSpaceRep 𝒢'.Q (n + 1) Z' αp₀ αp₁ αp₀ (pairPush (G := D.W) D.sub_X D.onto_T q)
-        (pairPush (G := D.W) (N := N) D.sub_X D.onto_T (c.Ux, c.A'X)).1 (pairPush (G := D.W) (N := N) D.sub_X D.onto_T (c.Ux, c.A'X)).2 →
+      PairArgs 𝒢.OD 𝒞.T Y q c.Ux →
+      PairArgs 𝒢'.OD 𝒞'.T Y' (D.push q) (D.push (c.Ux, c.A'X)).1 →
+      PairSpaceRep 𝒢'.Q (n + 1) Z' αp₀ αp₁ αp₀ (D.push q)
+        (D.push (c.Ux, c.A'X)).1 (D.push (c.Ux, c.A'X)).2 →
       (D.W.BgGood (tildeNeg D.W.T (piSide (S := D.W.T) D.W.S.mM D.W.n) 2 (centreYc D.W.S D.W.n D.W.mw D.W.hmw D.W.hC (cellsOf 𝒢.S n hmn Y)))
           (chartCritical D.W.S D.W.n D.W.mw D.W.hmw D.W.hC 𝒢.Q D.W.hn hmc hRS (centreYc D.W.S D.W.n D.W.mw D.W.hmw D.W.hC (cellsOf 𝒢.S n hmn Y)) c.chart) ∧
         AxGood (retainedBaseReblock (minimalSeq D.W.T 𝒢.Q.P.m₁ 𝒢.Q.mc (centreYc D.W.S D.W.n D.W.mw D.W.hmw D.W.hC (cellsOf 𝒢.S n hmn Y))
@@ -137,9 +139,9 @@ theorem perm_step_inputs (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS
     simp only [min_le_iff, le_refl, true_or, or_true, and_self]
   refine hcon ⟨cI, hcI, ?_⟩
   clear hcon
-  intro F C₁₇ hC₁₇ ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 𝒢' mw hmw hC hj hmw' hC' hj' γ B c₁₂ C₁₉ a₃ a₅ αb αp₀ αp₁ O O' gp gp' m₁ R₁ CS δ₀
+  intro F C₁₇ hC₁₇ ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 𝒢' mw hmw hC hj hmw' hC' hj' γ B c₁₂ C₁₉ a₃ a₅ αb αp₀ αp₁ ΩD hWD O ΩD' hWD' O' gp gp' m₁ R₁ CS δ₀
     cQ crl cΓ c₁₁ cdp am α₀ α₁ H H' hFc hFg0 ham6 ham0 ρ E₀ 𝒞 𝒞' hE₀ hβo η hη hη70 hy hC1I0 hNtm h6r h2r hNt hBr hMesh hϱ27 hMM hdv' hmc
-    hRS hmn hRS' hmn' Y Z Y' Z' D hZ hZ' hY hY' hYY τ hτ hσ hTe q hR c hrep
+    hRS hmn hRS' hmn' Y Z Y' Z' D hZ hZ' hY hY' hYY τ hτ hσ hTe q hR c hA hA' hrep
   have hLL := L_same 𝒢 𝒢'
   have hkk := k_same 𝒢 𝒢'
   have hSL : 𝒢.S.L = R₀.L := 𝒢.L_eq
@@ -197,12 +199,13 @@ theorem perm_step_inputs (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS
     (oldTerms_finite (S := 𝒢.S) (Nat.le_of_lt hj) 𝒢.OD).toFinset (fun τ => Set.Finite.mem_toFinset _) hmc hsz.lev
     (D.sizesA hmM2 H.M_ge 𝒢.Q.m₁_le) hMesh hϱ27 (hwd 𝒢.S 𝒢.wide rfl rfl) (hwd 𝒢'.S 𝒢'.wide hLL hMM) hNj hNj' hPq.1 hPq.2 hα₀m hα₁m
     ((min_le_right _ _).trans (ham)) ((min_le_right _ _).trans (ham)) (fun j => (𝒞.cutT hE₀ j).E)
-    (fun j => (𝒞'.cutT hE₀ j).E) (fun j X z hτm hs hXX hXX' p hp h1 h2 =>
-      D.cut_terms_centre hY hmn 𝒞 𝒞' hE₀ τ hτ hσ hTe (min_le_left _ _) (min_le_left _ _) j X z hτm hs hXX hXX' p hp (Or.inr ⟨h1, h2⟩))
-    (fun j => (𝒞.cutT hE₀ j).mono (min_le_left _ _) (min_le_left _ _)) (fun _ => rfl)
-    (fun j => (𝒞'.cutT hE₀ j).mono (min_le_left _ _) (min_le_left _ _)) (fun _ => rfl) 𝒞.cutβ 𝒞'.cutβ hβo O.cZ O'.cZ hp0 hp1
+    (fun j => (𝒞'.cutT hE₀ j).E) (fun j X => (𝒞.T j).dom.set X) (fun j X z hτm hs hXX hXX' p hp h1 h2 =>
+      D.cut_terms_centre hY hmn 𝒞 𝒞' hE₀ τ hτ hσ hTe j X z hτm hs hXX hXX' p hp (Or.inr ⟨h1, h2⟩))
+    (fun j => (𝒞.cutT hE₀ j).mono (min_le_left _ _) (min_le_left _ _)) (fun _ => rfl) (fun _ _ _ hq => hq.1)
+    (fun j => (𝒞'.cutT hE₀ j).mono (min_le_left _ _) (min_le_left _ _)) (fun _ => rfl)
+    𝒞.cutβ 𝒞'.cutβ hβo O.cZ O'.cZ hp0 hp1
     (hy.trans i1) gp gp' hC₁₇ hη hr.h16 hC1I hNtm H.gp_of H'.gp_of (by rw [hmin]; exact hη7) h6r h2r D.sub_X D.onto_T
-    (hU.le.trans hYZ) (hU'.le.trans hYZ') hZ.2.1.isCubeUnion hZ'.2.1.isCubeUnion q hR.1 hR.2 c hrep
+    (hU.le.trans hYZ) (hU'.le.trans hYZ') hZ.2.1.isCubeUnion hZ'.2.1.isCubeUnion q hR.1 hR.2 c (PairArgs.hat hmn fun j X z hm hX => hA j X z hm (hX.trans hU.le)) (PairArgs.hat hmn' fun j X z hm hX => hA' j X z hm (hX.trans hU'.le)) hrep
   refine ⟨hS3, hS2, fun O₁ hO₁ => ?_⟩
   have hadm := pair_adm G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM H hFc hmc hRS hmn hZ hY c
   exact HGg D.W hSh hsz.lev hsz.RT2 hsz.RTw hsz.L3w ((Nat.le_of_ble_eq_true rfl).trans hRS) hsz.w22 _ (fun q' => qXT_zero_sub hFg q') _

@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.RemEgReal
-public import CoreLean.CubicCauchy
+public import CoreLean.RemT2Weight
+public import CoreLean.RemT2Sub
 
 @[expose] public section
 
@@ -28,28 +28,29 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 /-- **`E(A) − T₂E(A) = g⁻²·gBracket(gCA)`** at a `𝔤^c`-valued `A` where `E(A) = Ẽ(A)`, for a function `E` which is
 twice differentiable at `0` and agrees with `Ẽ` on the `𝔤^c`-valued forms near `0` (`E` is `E_g` composed with a
 projection onto the `𝔤^c`-valued forms, where `E_g` is holomorphic only along them). -/
-theorem EgF_sub_T2 (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) {rM : ℝ}
+theorem EgF_sub_T2 (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM)
+    {Ω : Set (Tor (ellT (oldSeq (reblockOf S m₁ hm) n).L (oldSeq (reblockOf S m₁ hm) n).mT))} {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆ Ω)
     (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hj : n < S.k) (hrM : 0 < rM)
     (hW : AnalyticAt ℂ (Wfun hG d) 0 ∧ RetainedPotentialCubic (Wfun hG d))
     (hgood : ∀ y : Site (nn (hS S) S.mT S.k (n + 1)), levelPoint S (n + 1) y ∈ S.Γ (n + 1) →
       GoodAt σ.Vref (up (hS S) S.mT S.k n y) (hS S))
     (g : ℝ) (Ef : Form1 N (nn (hS S) S.mT S.k n) → ℂ) (hEgC : ContDiffAt ℂ 2 Ef 0)
     (hloc : ∀ᶠ w : ↥(lieForms (n := nn (hS S) S.mT S.k n) hG) in 𝓝 0,
-      Ef (w : Form1 N _) = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • (w : Form1 N _))) +
+      Ef (w : Form1 N _) = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n Ω σ U (σ.Cmap ((g : ℂ) • (w : Form1 N _))) +
         ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n m₁ hm σ U d (σ.Cmap ((g : ℂ) • (w : Form1 N _))))
     (A : Form1 N (nn (hS S) S.mT S.k n)) (hA : A ∈ lieForms hG)
-    (hAeq : Ef A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • A)) +
+    (hAeq : Ef A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n Ω σ U (σ.Cmap ((g : ℂ) • A)) +
         ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n m₁ hm σ U d (σ.Cmap ((g : ℂ) • A))) :
     Ef A - T2 Ef A =
       ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n m₁ hm σ U d (σ.Cmap ((g : ℂ) • A)) := by
   set Et : Form1 N (nn (hS S) S.mT S.k n) → ℂ := fun A =>
-    -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • A)) +
+    -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n Ω σ U (σ.Cmap ((g : ℂ) • A)) +
       ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n m₁ hm σ U d (σ.Cmap ((g : ℂ) • A))
   -- `Ẽ` is twice differentiable at `0`
-  obtain ⟨Q, hQ⟩ := uQuad_eq_bil hG S n σ U hh hmT hj hrM
+  obtain ⟨Q, hQ⟩ := uQuad_eq_bil (Ω := Ω) hG S n σ U hh hmT hj hrM
   set L : Form1 N (nn (hS S) S.mT S.k n) →L[ℂ] Form1 N (nn (hS S) S.mT S.k n) :=
     (LinearMap.toContinuousLinearMap (CmapL σ)).comp ((g : ℂ) • ContinuousLinearMap.id ℂ _)
   have hL : ∀ A, L A = σ.Cmap ((g : ℂ) • A) := fun A => rfl

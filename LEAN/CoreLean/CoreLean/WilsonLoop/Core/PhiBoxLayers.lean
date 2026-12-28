@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.DD1a
 public import CoreLean.FBoxBound
 public import CoreLean.RetainedLandauGaugeData
 public import CoreLean.WilsonLoop.Core.SeqDomBridge
@@ -242,7 +243,7 @@ theorem phiBox_sub_le_card_mul_of_yNorm (hRM : (S.L : ℝ) < ((S.R * S.L ^ S.mM 
           plaqUnit (S := S) x ^ 2 * ‖Dcov U Δ (a0 S) μ ν x‖ ≤ 2 * d x ∧
           plaqUnit (S := S) x ^ 2 * ‖Dcov U Δ (a0 S) ν μ x‖ ≤ 2 * d x) := by
     intro x hζx
-    refine ⟨le_max_left _ _, hα, hdpos x, by linarith [hdle x], hsm, fun μ ν hμν ↦ ?_⟩
+    refine ⟨le_max_left _ _, hα, hdpos x, by linarith [hdle x], hsm, fun μ ν hμν ↦ Or.inr ?_⟩
     obtain ⟨hU1, hU2, hU3⟩ := hU x hζx μ ν hμν
     obtain ⟨a1, a2, a3, a4, a5, a6⟩ := plaq_bonds_of_yNorm hRM hRM1 U β A₀ x μ ν
     obtain ⟨b1, b2, b3, b4, b5, b6⟩ := plaq_bonds_of_yNorm hRM hRM1 U β Δ x μ ν

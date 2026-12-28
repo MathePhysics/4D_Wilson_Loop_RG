@@ -1,9 +1,8 @@
 module
 
+public import CoreLean.GridPerm
+public import CoreLean.GridCellBase
 public import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
-public import CoreLean.RelativeAverageLinear
-public import CoreLean.MultiscaleAverages
-public import CoreLean.GridSupTFam
 
 @[expose] public section
 

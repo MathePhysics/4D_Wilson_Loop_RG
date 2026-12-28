@@ -1,9 +1,8 @@
 module
 
-public import CoreLean.OldTerms
-public import CoreLean.DT4c
-public import CoreLean.DA4
-public import CoreLean.CubeAsm3
+public import CoreLean.CubeTerms1
+public import CoreLean.CubeTerms2
+public import CoreLean.DA3
 
 @[expose] public section
 

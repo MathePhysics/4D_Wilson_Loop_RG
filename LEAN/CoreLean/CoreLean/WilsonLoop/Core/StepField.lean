@@ -24,7 +24,7 @@ This file defines these variables and the field, for a region `Ω_{n+1}` of the 
 * `CoreLean.WilsonLoop.Label.stepOutBonds`: the bonds of `V^{out}_n`;
   `Label.stepCoordinateSets`: the sets `𝖼(Ω_{n+1})`, `𝖻(Ω_{n+1})` of the coordinates.
 * `CoreLean.WilsonLoop.Label.IsStepGaugeInvariant`: the invariance of the factor `Φ` of the
-  theorem.
+  theorem, at almost every field and for almost every transformation.
 * `CoreLean.WilsonLoop.HistoryTests.stepNewField`: the field `(W, M(V^{out}_n))` of `T^{(n+1)}`;
   `stepNewData`: the data of `lem:old-tests`(ii) with `W` in the place of `V_{n+1}` on
   `𝖼(Ω_{n+1})`; `stepRegularSet`: the set `𝒲`; `stepEvaluationFieldAt`: the field `V^{(n)}_W`;
@@ -235,6 +235,8 @@ theorem unitBond_mem_fine_stepCoordinateSets_iff (Ω : ℓ.newRegions hk)
 /-! ### The invariance of `Φ` -/
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier]
+
+variable [CompactSpace G.carrier]
 
 variable (hk) in
 /-- **The invariance of the factor `Φ` of `thm:step-identity`** (Core): on the gauge fields of

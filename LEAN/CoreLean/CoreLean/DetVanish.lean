@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.GD14
+public import CoreLean.VW4d1
+public import CoreLean.WalkConn
 public import CoreLean.DetBound
 
 @[expose] public section
@@ -32,7 +35,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-  {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+  {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Torus" => Tor (ellT S.L S.mT)

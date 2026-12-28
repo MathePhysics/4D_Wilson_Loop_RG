@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.SecondEntry19
+public import CoreLean.SecondEntry10
 
 @[expose] public section
 
@@ -26,7 +26,7 @@ namespace WalkFamilies
 open Lattices SeqDom SequenceAverages WalkBridge WalkLocal PartitionUnity
 
 variable {N : ℕ} [NeZero N] {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-  (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {e m' : ℕ} (hme : m' + 1 ≤ e)
+  {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] {e m' : ℕ} (hme : m' + 1 ≤ e)
   (heM : e + 1 ≤ S.mM) {G : GaugeGroup N} (hG : G.LieInput) (RW : ℕ) (hRW : 2 ≤ RW)
 
 /-- `lem:sup-walks`: `a₀²Q'G'_ω`. -/

@@ -42,7 +42,7 @@ variable {G : GaugeGroup N} {hG : G.LieInput}
 theorem StepObjs.continuousAt_rowsQ {S : SeqDom} {n : ℕ} {rM : ℝ} {F : WalkNums} {hj : n < S.k} {mw : ℕ}
     {hmw' : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {Q : PairSetting hG S}
     {U : Config N (SequenceAverages.N0 S)} {γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ : ℝ}
-    (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hrM : 0 < rM)
+    {ΩD : Set (Tor (ellT (WalkFamilies.walkSeq S n mw hmw' hC).L (WalkFamilies.walkSeq S n mw hmw' hC).mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hrM : 0 < rM)
     {q : Quad (WalkFamilies.walkSeq S n mw hmw' hC) N} (hq : q.U = U) {g a8 : ℝ}
     (ha8 : (2 + 4 * Lr (hS S) ^ 3 * Cul (hS S) rM) * a8 ≤ a7 (hS S) rM) {A : Form1 N (nn (hS S) S.mT S.k n)}
     (hA : ‖(g : ℂ) • A‖ < a8) :
@@ -95,7 +95,7 @@ theorem finsum_yMeets_eq (hΛ₀ : gset 𝒢.S (n + 1) Λ₀ = 𝒢.Λ) (f : Set
 
 /-- **`prop:inner-exponent`, the identity**: `Θ(A^in + A^out) = Θ^out + Σ_Y 𝐕°(Y; A^in)`, where `Θ^out` is the sum of the potentials at `A^out`
 over the domains which do not meet `Λ'`. -/
-theorem inner_exponent_sum (hbs : 𝒢.bs = bStarO 𝒢.S n) (hΛ₀ : gset 𝒢.S (n + 1) Λ₀ = 𝒢.Λ) (hΛ' : Λ' ⊆ Λ₀)
+theorem inner_exponent_sum (hargs : BgArgs 𝒢.OD 𝒞.T 𝒢.D.U) (hbs : 𝒢.bs = bStarO 𝒢.S n) (hΛ₀ : gset 𝒢.S (n + 1) Λ₀ = 𝒢.Λ) (hΛ' : Λ' ⊆ Λ₀)
     (hεf : 0 < 𝔫.εf) (htin : 0 < tin) (hin : 𝒞.g * tin ≤ 𝔫.εf) (hout : 𝒞.g * tout ≤ 𝔫.εf)
     (hAout : Aout ∈ SmallFd G (bStarO 𝒢.S n \ innerBonds 𝒢 Λ') tout)
     (hp : IsExponentPart {A : 𝒢.Fld | 𝒢.IsRealField 𝒞.g 𝔫.εf A} κ ε E V) {A : 𝒢.Fld}
@@ -106,7 +106,7 @@ theorem inner_exponent_sum (hbs : 𝒢.bs = bStarO 𝒢.S n) (hΛ₀ : gset 𝒢
         ∑ Y ∈ (Cubes.domains (scaleCells 𝒢.S n)).filter (fun Y ↦ Disjoint (gset 𝒢.S n Y) (gset 𝒢.S (n + 1) Λ')), V Y Aout) +
         ∑ Y ∈ Finset.univ.filter (Meets Λ'), (bgPotential 𝒱 𝒢 𝒞 Y (A + Aout) + V Y (A + Aout)) := by
   have hr := isRealField_add hbs hεf hin hout hAout hA
-  have h1 := outer_potentials_sum (𝒱 := 𝒱) hbs hΛ₀ hΛ' hεf htin hin hout hAout hA
+  have h1 := outer_potentials_sum (𝒱 := 𝒱) hargs hbs hΛ₀ hΛ' hεf htin hin hout hAout hA
   have h2 : ∑ᶠ (Y : Set 𝒢.Tr) (_ : 𝒢.YMeets Y), (𝒱.Vb 𝒢 𝒞 Y).V (A + Aout) =
       ∑ Y ∈ Finset.univ.filter (Meets Λ₀), bgPotential 𝒱 𝒢 𝒞 Y (A + Aout) :=
     finsum_yMeets_eq hΛ₀ fun Y ↦ (𝒱.Vb 𝒢 𝒞 Y).V (A + Aout)
@@ -122,7 +122,9 @@ theorem inner_exponent_sum (hbs : 𝒢.bs = bStarO 𝒢.S n) (hΛ₀ : gset 𝒢
       (fun Y ↦ Disjoint (gset 𝒢.S n Y) (gset 𝒢.S (n + 1) Λ')) fun Y ↦ V Y (A + Aout)]
     refine congrArg₂ (fun a b : ℂ ↦ a + b) (Finset.sum_congr rfl fun Y hY ↦ ?_) (Finset.sum_congr ?_ fun _ _ ↦ rfl)
     · have hd := (Finset.mem_filter.1 hY).2
-      refine hp.congr Y _ _ fun μ z hz _ ↦ ?_
+      have hr0 : 𝒢.IsRealField 𝒞.g 𝔫.εf Aout := (congrArg (𝒢.IsRealField 𝒞.g 𝔫.εf) (zero_add Aout)).mp
+        (isRealField_add hbs hεf hin hout hAout ⟨fun _ _ ↦ G.zero_mem_lie, fun _ _ _ ↦ rfl, fun _ _ ↦ (norm_zero (E := Matrix (Fin N) (Fin N) ℂ)).trans_lt htin⟩)
+      refine hp.congr Y (Cubes.mem_domains.1 (Finset.mem_filter.1 hY).1) _ hr _ hr0 fun μ z hz _ ↦ ?_
       rw [Pi.add_apply, Pi.add_apply, hA.2.1 μ z fun h ↦ Set.disjoint_left.1 hd hz h.2.1, zero_add]
     · exact hf
   rw [h2, h1, h3, Finset.sum_add_distrib]
@@ -130,7 +132,7 @@ theorem inner_exponent_sum (hbs : 𝒢.bs = bStarO 𝒢.S n) (hΛ₀ : gset 𝒢
 
 /-- **`prop:inner-exponent`, the bounds**: the potentials `𝐕°(Y; A^in)` of the domains which meet `Λ'` have the form and the bounds of
 `def:fluctuation-data`(ii) with the constant `ε°_V`, the sum of that of `lem:outer-potentials` and of `ε/E₀`. -/
-theorem inner_exponent_isPot (hbs : 𝒢.bs = bStarO 𝒢.S n) (hΛ₀ : gset 𝒢.S (n + 1) Λ₀ = 𝒢.Λ) (hΛ' : Λ' ⊆ Λ₀)
+theorem inner_exponent_isPot (hargs : BgArgs 𝒢.OD 𝒞.T 𝒢.D.U) (hbs : 𝒢.bs = bStarO 𝒢.S n) (hΛ₀ : gset 𝒢.S (n + 1) Λ₀ = 𝒢.Λ) (hΛ' : Λ' ⊆ Λ₀)
     (hM : 6 ≤ (𝒢.S.L : ℝ) ^ 𝒢.S.mM) (hκ : 1 ≤ κ) (hE : 1 ≤ E₀) (hC : 0 < 𝔫.C₁₀) (hεf : 0 < 𝔫.εf)
     (htin : 0 < tin) (htout : 0 < tout) (hin : 𝒞.g * tin ≤ 𝔫.εf) (hout : 𝒞.g * tout ≤ 𝔫.εf)
     (hAout : Aout ∈ SmallFd G (bStarO 𝒢.S n \ innerBonds 𝒢 Λ') tout) (hε : 0 ≤ ε)
@@ -138,7 +140,7 @@ theorem inner_exponent_isPot (hbs : 𝒢.bs = bStarO 𝒢.S n) (hΛ₀ : gset �
     {Pr : Type*} [NormedAddCommGroup Pr] [NormedSpace ℂ Pr] (𝓛 : Set Pr) :
     IsPot G Λ' (innerBonds 𝒢 Λ') 𝓛 κ E₀ (outerPotentialConst 𝔫 ((𝒢.S.L : ℝ) ^ 𝒢.S.mM) tin tout + ε / E₀) tin
       (fun Y _ A ↦ bgPotential 𝒱 𝒢 𝒞 Y (A + Aout) + V Y (A + Aout)) := by
-  have h := outer_potentials_isPot (𝒱 := 𝒱) hbs hΛ₀ hΛ' hM hκ hE hC hεf htin htout hin hout hAout 𝓛
+  have h := outer_potentials_isPot (𝒱 := 𝒱) hargs hbs hΛ₀ hΛ' hM hκ hE hC hεf htin htout hin hout hAout 𝓛
   have hE0 : 0 < E₀ := zero_lt_one.trans_le hE
   have hsub : ∀ Y, ∀ A ∈ SmallFd G (S₀ 𝒢.S n (innerBonds 𝒢 Λ') Y) tin, 𝒢.IsRealField 𝒞.g 𝔫.εf (A + Aout) := fun Y A hA ↦
     isRealField_add hbs hεf hin hout hAout ⟨hA.1, fun μ y h ↦ hA.2.1 μ y fun h' ↦ h h'.1, hA.2.2⟩

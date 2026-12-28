@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.UnitLatticeStatements
 public import CoreLean.SA1d
 
 @[expose] public section

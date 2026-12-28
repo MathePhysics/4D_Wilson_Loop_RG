@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.DetDefs
+public import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+public import CoreLean.WilsonLoop.Core.VariationalCovariance
 public import CoreLean.GridCellsPi
 public import CoreLean.GridX0
 
@@ -76,7 +79,7 @@ end Gen
 section Param
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-  {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ} {m n : ℕ}
+  {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ} {m n : ℕ}
   (hmn : m + n ≤ S.mT + S.k)
 
 /-- **The coefficient of a walk at the parameters `1_σ`**: `1` if the cells of `σ₀(b)` which meet `X⁺(ω)` lie in

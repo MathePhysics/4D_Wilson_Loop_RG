@@ -39,7 +39,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 
 /-- **`ConsGood` from the locality and the holomorphy of `𝖪`** (see the module documentation). -/
 theorem consGood_of_analytic {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -130,7 +130,7 @@ them with `η₀ ⩽ η`, `η₀ = 20C₁₉c₁e^{112κ₁}B_𝔟` (`fieldBound
 `i`). The second conjunct records these bounds of the field differences themselves, with their values in `𝔤^c`, for the
 continuity in a parameter of `prop:localised-action`(iv). -/
 theorem consGood_of_fieldBounds {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -221,7 +221,7 @@ theorem consGood_of_fieldBounds {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L
         γ'.length ≤ (TT).L ^ i → ∀ Z : Mat, ‖Ad ((Quad.move U v).U.hol γ') Z‖ ≤ 2 * ‖Z‖ := fun γ' _ _ Z => by
       rw [hUe, SmallPlaquettes.norm_Ad_unitary G (WalkFamilies.hol_mem_G G fun t _ => WalkFamilies.val_mem_G G hUbG t)]
       linarith [norm_nonneg Z]
-    have hFB := fieldBounds_uniform hG hPF hC₁₉ hL h27 hθ hr σ hσP U t v hv hskew
+    have hFB := fieldBounds_uniform hG hPF hC₁₉ hL hθ hr σ hσP U t v hv hskew
       (hadm.mono (YSigma_mono (Finset.coe_subset.2 hσ))) ht
       (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) σ)
         (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move U v) A))

@@ -204,25 +204,25 @@ lemma ciota_transport {c c' : ℂ} (hc : c' = c) (κ : Fin 4)
   · rw [Pi.smul_apply, map_smul, Pi.smul_apply]
   · rw [smul_zero, smul_zero, map_zero]
 
-/-- **`π` on `1`-forms under the transport on `X`.** -/
+/-- **`π` on `1`-forms with the restriction to `Ω_D` under the transport on `X`.** -/
 lemma piL1_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) (A : Form1 N (SequenceAverages.N0 G.T)) :
-    piL1 hG G.T' (G.τ.transportF1 G.X A) = G.τ.transportF1 G.X (piL1 hG G.T A) := by
+    piL1 hG G.T' G.ΩD' (G.τ.transportF1 G.X A) = G.τ.transportF1 G.X (piL1 hG G.T G.ΩD A) := by
   classical
-  have hF1 : ∀ {m : ℕ} [NeZero m] (B : Form1 N m) (μ : Fin 4) (y : Site m),
-      SequenceOperators.piF1 hG Set.univ B μ y = piProj hG (B μ y) := fun B μ y => by
-    rw [piF1_apply, if_pos ⟨Set.mem_univ _, Set.mem_univ _⟩]
   funext μ' y
   obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
   rw [GridMap.transportF1_apply]
-  show SequenceOperators.piF1 hG Set.univ (G.τ.transportF1 G.X A) (G.τ.σ μ) y =
-    G.τ.transportL G.X (SequenceOperators.piF1 hG Set.univ A μ) y
-  rw [hF1, GridMap.transportF1_apply]
+  show SequenceOperators.piF1 hG (G.T'.ef ⁻¹' G.ΩD') (G.τ.transportF1 G.X A) (G.τ.σ μ) y =
+    G.τ.transportL G.X (SequenceOperators.piF1 hG (G.T.ef ⁻¹' G.ΩD) A μ) y
+  rw [piF1_apply, GridMap.transportF1_apply]
   by_cases hy : ∃ x, x ∈ G.X ∩ G.X ∧ G.τ.map x = y
   · obtain ⟨x, ⟨hxX, -⟩, rfl⟩ := hy
-    show piProj hG (G.τ.transportL G.X (A μ) (G.τ.map x)) = _
-    rw [G.τ.transportL_map_mem _ hxX hxX, G.τ.transportL_map_mem _ hxX hxX, hF1]
-  · show piProj hG (G.τ.transportL G.X (A μ) y) = _
-    rw [G.τ.transportL_nmem _ hy, G.τ.transportL_nmem _ hy, piProj_zero]
+    have hc : (G.τ.map x ∈ G.T'.ef ⁻¹' G.ΩD' ∧ G.τ.map x + unit _ (G.τ.σ μ) ∈ G.T'.ef ⁻¹' G.ΩD') ↔
+        (x ∈ G.T.ef ⁻¹' G.ΩD ∧ x + unit _ μ ∈ G.T.ef ⁻¹' G.ΩD) := and_congr (G.hDcorr x hxX) (G.hDstep x hxX μ)
+    rw [G.τ.transportL_map_mem _ hxX hxX, G.τ.transportL_map_mem _ hxX hxX, piF1_apply]
+    by_cases h : x ∈ G.T.ef ⁻¹' G.ΩD ∧ x + unit _ μ ∈ G.T.ef ⁻¹' G.ΩD
+    · rw [if_pos h, if_pos (hc.2 h)]
+    · rw [if_neg h, if_neg fun h' => h (hc.1 h')]
+  · rw [G.τ.transportL_nmem _ hy, G.τ.transportL_nmem _ hy, piProj_zero, ite_self]
 
 /-- **The negative of a family** of maps to sites. -/
 theorem famTransport_neg {E₁ E₁' : Type*} [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [NormedAddCommGroup E₁']
@@ -844,8 +844,8 @@ theorem famTransport_god [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
       WalkImage G.τ G.hk (ω₂ b) (ω₂' b') → ((ω₁ a).Linked (ω₂ b) ↔ (ω₁' a').Linked (ω₂' b')) :=
     fun _ _ _ _ ha hb ha' _ h₁ h₂ => G.linked_corr ha hb ha' h₁ h₂
   -- the family of `πR_Gπ`
-  have hR := ((G.famTransport_rg hG hρd 𝔔 hRW hdir).comp_right (piL1 hG G.T) (piL1 hG G.T')
-    fun A => G.piL1_transport hG A).comp_left (piL1 hG G.T) (piL1 hG G.T') fun A => G.piL1_transport hG A
+  have hR := ((G.famTransport_rg hG hρd 𝔔 hRW hdir).comp_right (piL1 hG G.T G.ΩD) (piL1 hG G.T' G.ΩD')
+    fun A => G.piL1_transport hG A).comp_left (piL1 hG G.T G.ΩD) (piL1 hG G.T' G.ΩD') fun A => G.piL1_transport hG A
   -- its chains
   have hS := FamTransport.chains hR (gwChainW _) (fun _ => rfl) (gwChainW _) (fun _ => rfl)
     (fun j => RWalk.X_of_flatten _ j.1 rfl) (fun j => RWalk.X_of_flatten _ j.1 rfl) (fun _ h => h) hl

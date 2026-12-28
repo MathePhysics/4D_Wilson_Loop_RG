@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.SS6b
+public import CoreLean.RetainedUnitPairSum
+public import CoreLean.LP5b
 public import CoreLean.LP4m
-public import CoreLean.P3B26c
 
 @[expose] public section
 

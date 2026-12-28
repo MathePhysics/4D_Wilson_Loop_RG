@@ -41,8 +41,7 @@ theorem VgQ_local {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
       (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       22 * S.L ^ mw < S.L ^ S.mM → 6 ≤ (oldSeq S n).L ^ (oldSeq S n).mM →
@@ -94,7 +93,7 @@ theorem VgQ_local {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
         (Quad.move U₂ v₂) →
       (Quad.move U₁ v₁).EqOn (Quad.move U₂ v₂)
         ((walkSeq S n mw hmw hC).ef ⁻¹' (⋃ c ∈ (Y : Set (Tor (ellT (walkSeq S n mw hmw hC).L
-          (walkSeq S n mw hmw hC).mT))), cell (piSide (S := walkSeq S n mw hmw hC) S.mM n) c)) →
+          (walkSeq S n mw hmw hC).mT))), cell (piSide (S := walkSeq S n mw hmw hC) S.mM n) c) ∩ walkZone hD RW) →
       ∀ (A₁ A₂ : Form1 N (nn (hS S) S.mT S.k n)) {r₁ : ℝ},
       (1 + 2 * Lr (hS S) ^ 3 * Cb₁) * r₁ < a7 (hS S) rM →
       Real.exp (112 * κp) * (‖(G.lieCSubmodule hG).subtypeL.comp (RetainedSmallField.lieCProj hG)‖ *
@@ -116,7 +115,7 @@ theorem VgQ_local {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
   obtain ⟨c₂, Cb₂, c', hc₂, hCb₂, hc', HGY⟩ := gaugeY_Y G hGc hN h h28 rM hrM
   obtain ⟨c₃, Cb₃, hc₃, hCb₃, HRD⟩ := rows_quad_data G hGc hN h h28 rM hrM
   refine ⟨min c₁ (min c₂ c₃), Cb₁, Cb₃, lt_min hc₁ (lt_min hc₂ hc₃), hCb₁, hCb₃, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 h22 hM6 RW hG ccube cE γ β RX h𝔔 hloc κp B δ θ IH I0
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 h22 hM6 RW hG ccube cE γ β RX h𝔔 hloc κp B δ θ IH I0
     IT ωH KH ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅ hPF hκ hmn U₁ U₂ v₁ v₂ hv₁ hv₂ hs₁ hs₂ cset bset hcO g Yy Y hYy hadm₁
     hadm₂ hEq A₁ A₂ r₁ hr₁a hr₁s hr₃a hr₃s hA₁ hA₂ hA
   have h𝔔1 : ∀ q, QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β q 0 ⊆ QSmall G c₁ 9 q := fun q _ hx =>
@@ -229,7 +228,7 @@ theorem VgQ_local {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
             A₀ hK
           exact (mul_le_mul_of_nonneg_left (hb.trans (hmono _ hx0 (le_of_lt hA₀))) (Real.exp_pos _).le).trans hr₃s
         refine ⟨cube_term_local S n mw hmw hC hD hn hlev h3L hR8 hG hPF hκ hM6 hmn k σ' hσ'P cset bset hcO rM g
-          U₁ U₂ v₁ v₂ hv₁ hv₂ hs₁ hs₂ (hadm₁.mono hsub) (hadm₂.mono hsub) (hEq.mono hsub) A A'
+          U₁ U₂ v₁ v₂ hv₁ hv₂ hs₁ hs₂ (hadm₁.mono hsub) (hadm₂.mono hsub) (hEq.mono (Set.inter_subset_inter_left _ hsub)) A A'
           (fun μ z hz hz' => (projBonds_eq_iff S n C A A').1 hPAA μ z (htor hz) (htor hz'))
           (hsmall U₁ v₁ hadm₁ A hA') (hsmall U₂ v₂ hadm₂ A' hA'') l σ', ?_⟩
         -- holomorphy at `0`: `cube_term_rows` at the constant family
@@ -286,7 +285,8 @@ theorem VgQ_local {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
           gaugeYW S n cset bset rM (Vq (hS S) S.mT S.k (Quad.move U₂ v₂).U n) g y A' := by
       intro A _ A' _ hPAA
       refine gaugeYW_local mw hmw hC hn hlev hD h3L hR8 cset bset hcO rM g hq hqn y hbox
-        (fun κ x h1 h2 => (hEq.2.1 κ x (h9 h1) (h9 h2)).1) (fun μ z hz hz' => ?_)
+        (fun κ x h1 h2 => (hEq.2.1 κ x ⟨h9 h1, enl_subset_walkZone hq (Nat.zero_le RW) h1⟩
+          ⟨h9 h2, enl_subset_walkZone hq (Nat.zero_le RW) h2⟩).1) (fun μ z hz hz' => ?_)
       obtain ⟨x, hx, hxe⟩ := levelPoint_mem_of_block (walkSeq S n mw hmw hC) hn.le z (hz.trans h9)
       obtain ⟨x', hx', hxe'⟩ := levelPoint_mem_of_block (walkSeq S n mw hmw hC) hn.le (z + unit _ μ) (hz'.trans h9)
       exact (projBonds_eq_iff S n C A A').1 hPAA μ z (hxe ▸ hx) (hxe' ▸ hx')

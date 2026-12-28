@@ -1,11 +1,9 @@
 module
 
-public import CoreLean.StepOldInv
-public import CoreLean.StepFullSeq
 public import CoreLean.LAStepChart
-public import CoreLean.LACubeSplit
-public import CoreLean.RetainedUnitLatticeFinal
-public import CoreLean.RAF3
+public import CoreLean.StepOldInv
+public import CoreLean.StepPairMin
+public import CoreLean.StepFullSeq
 public import CoreLean.StepPartsReal
 public import CoreLean.StepMinIso
 public import CoreLean.StepOldSum
@@ -77,7 +75,7 @@ theorem exponent_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
         ∑ b ∈ σ.bset, Complex.log (detC hG (Bprime σ X b.1 b.2)) ∧
       ((gaugeFix S n σ.Vref (Bprime σ X)).im = 0 ∧ (∑ c ∈ σ.cset, Jc σ hG (σ.Cmap X) c).im = 0 ∧
         (∑ b ∈ σ.bset, Complex.log (detC hG (Bprime σ X b.1 b.2))).im = 0) ∧
-      ∀ (D : OldTermData S n), D.IsTorus → ∀ {E₀ κ : ℝ} (F : ∀ j : ℕ, RegularTerms Q j α₀ α₁ E₀ κ) (β : ℕ → ℝ),
+      ∀ (D : OldTermData S n), D.IsTorus → ∀ {E₀ κ : ℝ} (F : ∀ j : ℕ, OldFamily Q j α₀ α₁ E₀ κ) (β : ℕ → ℝ),
         ∑ᶠ (τ : OldTerm S) (_ : τ.Mem D), (τ.value hG D (fun j => (F j).E) β (P.config t Un) -
             τ.value hG D (fun j => (F j).E) β (P.config t U)) =
           ∑ᶠ (τ : OldTerm S) (_ : τ.Mem D), (τ.value hG D (fun j => (F j).E) β Un - τ.value hG D (fun j => (F j).E) β U) ∧
@@ -225,10 +223,14 @@ theorem exponent_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
     have h := I.gaugeFix_config (B' := Bprime σ X) fun y hy => ?_
     · rwa [hV] at h ⊢
     refine ⟨?_, ?_, ?_, ?_⟩
-    · rw [hV]; exact hGood S hSh hRM hnk hΩ2 U α hα hUL hU y hy
-    · rw [hV']; exact hGood S hSh hRM hnk hΩ2 _ α hα hUL hUrot y hy
-    · rw [hV, ← hAn]; exact hGood S hSh hRM hnk hΩ2 _ αn hαn hαn' hUn y hy
-    · rw [hV', hV, ← hAr]; exact hGood S hSh hRM hnk hΩ2 _ αr hαr hαr' hUr y hy
+    · rw [hV]; exact hGood S hSh hRM hnk hΩ2 (W := Set.univ) (fun _ _ _ _ => Set.mem_univ _) U α hα hUL hU.1
+        (RetainedSmallField.regularField_baseBounds S _ hα hU) y hy
+    · rw [hV']; exact hGood S hSh hRM hnk hΩ2 (W := Set.univ) (fun _ _ _ _ => Set.mem_univ _) _ α hα hUL hUrot.1
+        (RetainedSmallField.regularField_baseBounds S _ hα hUrot) y hy
+    · rw [hV, ← hAn]; exact hGood S hSh hRM hnk hΩ2 (W := Set.univ) (fun _ _ _ _ => Set.mem_univ _) _ αn hαn hαn' hUn.1
+        (RetainedSmallField.regularField_baseBounds S _ hαn hUn) y hy
+    · rw [hV', hV, ← hAr]; exact hGood S hSh hRM hnk hΩ2 (W := Set.univ) (fun _ _ _ _ => Set.mem_univ _) _ αr hαr hαr' hUr.1
+        (RetainedSmallField.regularField_baseBounds S _ hαr hUr) y hy
   · rw [hCm]
     have h := I.sum_Jc_config hG hGc hComplex hrG.pos hLog (B := σ.Cmap X) (hCn.trans_lt (by linarith only [h7]))
       fun μ z => G.lie_subset_lieC (Cmap_mem_lie σ hh hmT hnk hG hGc hreal hLog hrM hrMG' hXl μ z)
@@ -238,8 +240,10 @@ theorem exponent_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
     rwa [hV] at h
   · -- the gauge-fixing function is real
     refine gaugeFix_im (G := G) (fun μ x => by rw [hV]; exact hAvG n (Nat.le_succ n) μ x) hB'l fun y hy => ⟨?_, ?_⟩
-    · rw [hV]; exact hGood S hSh hRM hnk hΩ2 U α hα hUL hU y hy
-    · rw [hV, ← hAn]; exact hGood S hSh hRM hnk hΩ2 _ αn hαn hαn' hUn y hy
+    · rw [hV]; exact hGood S hSh hRM hnk hΩ2 (W := Set.univ) (fun _ _ _ _ => Set.mem_univ _) U α hα hUL hU.1
+        (RetainedSmallField.regularField_baseBounds S _ hα hU) y hy
+    · rw [hV, ← hAn]; exact hGood S hSh hRM hnk hΩ2 (W := Set.univ) (fun _ _ _ _ => Set.mem_univ _) _ αn hαn hαn' hUn.1
+        (RetainedSmallField.regularField_baseBounds S _ hαn hUn) y hy
   · rw [Complex.im_sum]
     exact Finset.sum_eq_zero fun c hc₁ => Jc_im σ hh hmT hnk hG hGc hreal hLog hrM hrMG' hc₁
       (Cmap_mem_lie σ hh hmT hnk hG hGc hreal hLog hrM hrMG' hXl) hCn

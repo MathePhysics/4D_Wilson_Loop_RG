@@ -1,11 +1,6 @@
 module
 
-public import CoreLean.StepPairMin
-public import CoreLean.RAF28
 public import CoreLean.CubeCovGc
-public import CoreLean.RAF7
-public import CoreLean.RetainedStepMinimiser
-public import CoreLean.RetainedInteriorStraddling
 
 @[expose] public section
 

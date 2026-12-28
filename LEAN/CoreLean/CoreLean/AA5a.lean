@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.AA4g
+public import CoreLean.SA2g
+public import CoreLean.AA3c
+public import CoreLean.P3B8
 
 @[expose] public section
 
@@ -92,40 +94,29 @@ theorem localSize_mix (G : GaugeGroup N) {S : SeqDom} {X : Set (Tor (ellT S.L S.
       _ ≤ (1 + ‖z‖) * γ₀ := mul_le_mul_of_nonneg_left (h5 μ hI) hz
 
 /-- **The bound of the mixed form `A'_R + izA'_I`.** -/
-theorem formBound_mix (G : GaugeGroup N) {S : SeqDom} {U : Config N (SequenceAverages.N0 S)}
-    (hU : ∀ μ x, U μ x ∈ G.carrier) (A' : Form1 N (SequenceAverages.N0 S)) (z : ℂ) (x : Site (SequenceAverages.N0 S))
-    {n' : ℝ}
-    (hn' : vectorBlockSpacing S x * ‖fun μ => A' μ x‖ +
-      vectorBlockSpacing S x ^ 2 * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (PairConcrete.aC S) U A' q x‖ ≤ n') :
-    vectorBlockSpacing S x * ‖fun μ => mixMat z (A' μ x)‖ + vectorBlockSpacing S x ^ 2 *
-      ‖fun q : Fin 4 × Fin 4 => Transports.gradU (PairConcrete.aC S) U (fun μ y => mixMat z (A' μ y)) q x‖ ≤
-      (1 + ‖z‖) * n' := by
+theorem formBound_mix (G : GaugeGroup N) {S : SeqDom} {X : Set (Site (SequenceAverages.N0 S))} {U : Config N (SequenceAverages.N0 S)}
+    (hU : ∀ μ x, U μ x ∈ G.carrier) (A' : Form1 N (SequenceAverages.N0 S)) (z : ℂ) {n' : ℝ} (hn' : FormBoundOn S X U A' n') :
+    FormBoundOn S X U (fun μ x => mixMat z (A' μ x)) ((1 + ‖z‖) * n') := by
+  intro x hx
   have hz : (0 : ℝ) ≤ 1 + ‖z‖ := by positivity
   have ha := vectorBlockSpacing_pos S x
-  have h1 : ‖fun μ => mixMat z (A' μ x)‖ ≤ (1 + ‖z‖) * ‖fun μ => A' μ x‖ :=
-    (pi_norm_le_iff_of_nonneg (by positivity)).2 fun μ =>
-      (mixMat_norm_le z _).trans (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun μ => A' μ x) μ) hz)
-  have hgrad : ∀ q : Fin 4 × Fin 4, Transports.gradU (PairConcrete.aC S) U (fun μ y => mixMat z (A' μ y)) q x =
-      mixMat z (Transports.gradU (PairConcrete.aC S) U A' q x) := by
-    intro q
-    have hW : ((U q.1 x : _) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ := G.unitary _ (hU _ _)
+  have h1 : vectorBlockSpacing S x * ‖fun μ => mixMat z (A' μ x)‖ ≤ (1 + ‖z‖) * (vectorBlockSpacing S x * ‖fun μ => A' μ x‖) := by
+    refine (mul_le_mul_of_nonneg_left ((pi_norm_le_iff_of_nonneg (by positivity)).2 fun μ => (mixMat_norm_le z _).trans
+      (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun μ => A' μ x) μ) hz)) ha.le).trans_eq (mul_left_comm _ _ _)
+  refine ⟨h1.trans (mul_le_mul_of_nonneg_left (hn' x hx).1 hz), fun μ ν hP => ?_⟩
+  have hgrad : Transports.gradU (PairConcrete.aC S) U (fun μ y => mixMat z (A' μ y)) (μ, ν) x =
+      mixMat z (Transports.gradU (PairConcrete.aC S) U A' (μ, ν) x) := by
+    have hW : ((U μ x : _) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ := G.unitary _ (hU _ _)
     simp only [Transports.gradU, Dfw]
     rw [Ad_mixMat hW, mixMat_sub]
     have e : (PairConcrete.aC S)⁻¹ = (((SequenceAverages.a0 S)⁻¹ : ℝ) : ℂ) := by
       simp [PairConcrete.aC]
     rw [e, mixMat_real_smul]
-  have h2 : ‖fun q : Fin 4 × Fin 4 => Transports.gradU (PairConcrete.aC S) U (fun μ y => mixMat z (A' μ y)) q x‖ ≤
-      (1 + ‖z‖) * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (PairConcrete.aC S) U A' q x‖ :=
-    (pi_norm_le_iff_of_nonneg (by positivity)).2 fun q => by
-      rw [hgrad]
-      exact (mixMat_norm_le z _).trans (mul_le_mul_of_nonneg_left
-        (norm_le_pi_norm (fun q : Fin 4 × Fin 4 => Transports.gradU (PairConcrete.aC S) U A' q x) q) hz)
-  calc _ ≤ vectorBlockSpacing S x * ((1 + ‖z‖) * ‖fun μ => A' μ x‖) + vectorBlockSpacing S x ^ 2 *
-        ((1 + ‖z‖) * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (PairConcrete.aC S) U A' q x‖) :=
-        add_le_add (mul_le_mul_of_nonneg_left h1 ha.le) (mul_le_mul_of_nonneg_left h2 (by positivity))
-    _ = (1 + ‖z‖) * (vectorBlockSpacing S x * ‖fun μ => A' μ x‖ + vectorBlockSpacing S x ^ 2 *
-        ‖fun q : Fin 4 × Fin 4 => Transports.gradU (PairConcrete.aC S) U A' q x‖) := by ring
-    _ ≤ (1 + ‖z‖) * n' := mul_le_mul_of_nonneg_left hn' hz
+  have h2 : vectorBlockSpacing S x ^ 2 * ‖Transports.gradU (PairConcrete.aC S) U (fun μ y => mixMat z (A' μ y)) (μ, ν) x‖ ≤
+      (1 + ‖z‖) * (vectorBlockSpacing S x ^ 2 * ‖Transports.gradU (PairConcrete.aC S) U A' (μ, ν) x‖) := by
+    rw [hgrad]
+    exact (mul_le_mul_of_nonneg_left (mixMat_norm_le z _) (sq_nonneg _)).trans_eq (mul_left_comm _ _ _)
+  exact ((add_le_add h1 h2).trans_eq (mul_add _ _ _).symm).trans (mul_le_mul_of_nonneg_left ((hn' x hx).2 μ ν hP) hz)
 
 end WalkFamilies
 end CoreLean

@@ -1,10 +1,9 @@
 module
 
-public import CoreLean.CubeDerivedAxial
-public import CoreLean.LP5l
 public import CoreLean.LIIh
 public import CoreLean.LIIi
-public import CoreLean.LP3e
+public import CoreLean.CubeObjects
+public import CoreLean.CubeDerivedAxial
 
 @[expose] public section
 

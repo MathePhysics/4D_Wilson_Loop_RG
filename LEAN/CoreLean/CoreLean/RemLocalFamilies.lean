@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.OldTerms
 public import CoreLean.RemEf
 public import CoreLean.RemPhiCube
 
@@ -109,15 +110,16 @@ open Classical in
 /-- **`−g⁻²(Σ_□F_□(A, 1) + Σ_yG_y(A) − c₀) = E_f(A)`**, where the value of the centred cube function at the parameters
 `1` is `Φ_□(𝐇|_{Y_c(□)}) − Φ_□(𝐇₀|_{Y_c(□)})` with the critical field `𝐇 = ℋ(PΛB')` and `𝐇₀ = ℋ(0)`
 (`prop:parameter-field`(i), `paramField_one_eq_critical`), and `c₀ = A(e^{ia₀𝐇₀}U) − A(U)`. -/
-theorem hone_of_one (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) {rM : ℝ}
+theorem hone_of_one (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM)
+    {Ω : Set (Tor (ellT (oldSeq (reblockOf S m₁ hm) n).L (oldSeq (reblockOf S m₁ hm) n).mT))} {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆ Ω)
     [NeZero (SequenceAverages.N0 (oldSeq S n))]
     (hM6 : 6 ≤ (oldSeq S n).L ^ (oldSeq S n).mM) (hnk : n ≤ (oldSeq S n).k) (g : ℝ)
     (A : Form1 N (nn (hS S) S.mT S.k n)) (Fone : (Fin 4 → Fin (StepCubes.stepQ (oldSeq S n) n)) → ℂ)
     (Hc H0 : Form1 N (SequenceAverages.N0 (oldSeq S n)))
-    (hHc : Hc = retainedCriticalSolution d (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG
+    (hHc : Hc = retainedCriticalSolution d (rowsProj (ι := retainedLayerBonds (oldSeq S n) Ω) hG
       (constraintRowL S n (Bprime σ ((g : ℂ) • A)))))
     (hF1 : ∀ k, Fone k = DirectAction.phiBox (StepCubes.stepZeta (oldSeq S n) n k) U (a0 (oldSeq S n))
       (WalkFamilies.formP (⋃ c ∈ StepCubes.stepCells (oldSeq S n) n k,

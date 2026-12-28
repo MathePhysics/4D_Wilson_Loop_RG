@@ -1,12 +1,8 @@
 module
 
-public import CoreLean.LAPairQY
-public import CoreLean.RelativeAverageCov
-public import CoreLean.AverageHoloLogRel
-public import CoreLean.WalkProductI
-public import CoreLean.GridUIP
-public import CoreLean.GridReal
 public import CoreLean.GridDom1
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
 
 @[expose] public section
 
@@ -45,7 +41,7 @@ theorem Quad.EqOn.symm {Φ Φ' : Quad S N} {X : Set (Site (SequenceAverages.N0 S
 
 /-- **Admissibility for `𝔔_X` on `W` depends only on the quadruple on `W`.** -/
 theorem admissible_QXT_eqOn [NeZero N] {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-    {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ} (G : GaugeGroup N)
+    {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ} (G : GaugeGroup N)
     (ccube cE : ℝ) (RX : ℕ) (γ β : ℝ) {W : Set (Site (SequenceAverages.N0 S))} {Φ Φ' : Quad S N}
     (h : Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) W Φ) (hE : Φ'.EqOn Φ W) :
     Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) W Φ' := by
@@ -54,6 +50,15 @@ theorem admissible_QXT_eqOn [NeZero N] {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L �
     ⟨1, id, fun _ hy => hy, fun _ _ _ _ => rfl, fun _ _ _ _ _ => rfl⟩
   exact GridMaps.QXT_corr (S := S) (S' := S) rfl rfl G ccube cE RX γ β q q r rfl
     ⟨1, id, fun _ hy => hy, fun _ _ _ _ => rfl, fun _ _ _ _ _ => rfl⟩ Φ Φ' (hE.mono hsub) (h q r hq hr hsub)
+
+/-- **Admissibility passes to a quadruple which agrees on the enlargements of the cubes of the walks in `W`.** -/
+theorem admissible_QXT_eqOn_cubes [NeZero N] {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
+    {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ} (G : GaugeGroup N)
+    (ccube cE : ℝ) (RX : ℕ) (γ β : ℝ) {W W' : Set (Site (SequenceAverages.N0 S))} {Φ Φ' : Quad S N}
+    (h : Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) W Φ) (hE : Φ'.EqOn Φ W')
+    (hW : ∀ q r, (toDomainsDirichlet S hM hR hD).InD q → r ≤ RW → enl q (r + 9) ⊆ W → enl q (r + 9) ⊆ W') :
+    Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) W Φ' := fun q r hq hr hsub =>
+  admissible_QXT_eqOn G ccube cE RX γ β (h.mono hsub) (hE.mono (hW q r hq hr hsub)) q r hq hr subset_rfl
 
 /-- **The quadruple `(𝐔, 0, 0, p)`.** -/
 theorem critQuad_move (U : Config N (SequenceAverages.N0 S)) (p : Form1 N (SequenceAverages.N0 S)) :

@@ -1,5 +1,10 @@
 module
 
+public import CoreLean.WilsonLoop.Lattice.GaugeTransform
+public import CoreLean.BGA5
+public import CoreLean.GridCubes
+public import CoreLean.GridBox
+public import CoreLean.WilsonLoop.Core.Localisation
 public import CoreLean.PermCubes
 
 @[expose] public section
@@ -53,9 +58,8 @@ lemma mem_enl_perm (q : WalkFamilies.Cube (S := WalkFamilies.walkSeq S n mw hmw 
 
 /-- **The permuted walk**: the image cubes with the same radii. -/
 def permWalk {RW : ℕ}
-    (hD : GridDirichlet (WalkFamilies.walkSeq S n mw hmw hC) hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
-    (hD' : GridDirichlet (walkPerm S σ n mw hmw hC) hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
-    (ω : RWalk hD RW) : RWalk hD' RW where
+    (ω : RWalk (Or.inl rfl : GridDirichlet (WalkFamilies.walkSeq S n mw hmw hC) hM hR Set.univ) RW) :
+    RWalk (Or.inl rfl : GridDirichlet (walkPerm S σ n mw hmw hC) hM hR Set.univ) RW where
   cubes := ω.cubes.map fun c => (ePerm _ σ c.1, c.2)
   ne := by simpa using ω.ne
   mem := fun c hc => by
@@ -70,17 +74,13 @@ def permWalk {RW : ℕ}
 variable {S σ n mw hmw hC}
 
 lemma permWalk_cubes {RW : ℕ}
-    {hD : GridDirichlet (WalkFamilies.walkSeq S n mw hmw hC) hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))}
-    {hD' : GridDirichlet (walkPerm S σ n mw hmw hC) hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))}
-    (ω : RWalk hD RW) : (permWalk S σ n mw hmw hC hD hD' ω).cubes = ω.cubes.map fun c => (ePerm _ σ c.1, c.2) :=
+    (ω : RWalk (Or.inl rfl : GridDirichlet (WalkFamilies.walkSeq S n mw hmw hC) hM hR Set.univ) RW) : (permWalk S σ n mw hmw hC ω).cubes = ω.cubes.map fun c => (ePerm _ σ c.1, c.2) :=
   rfl
 
 /-- **The set of the permuted walk is the image of the set of the walk.** -/
 lemma permWalk_X {RW : ℕ}
-    {hD : GridDirichlet (WalkFamilies.walkSeq S n mw hmw hC) hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))}
-    {hD' : GridDirichlet (walkPerm S σ n mw hmw hC) hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))}
-    (ω : RWalk hD RW) (x : Site (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw hC))) :
-    AverageHolo.permSite σ x ∈ (permWalk S σ n mw hmw hC hD hD' ω).X ↔ x ∈ ω.X := by
+    (ω : RWalk (Or.inl rfl : GridDirichlet (WalkFamilies.walkSeq S n mw hmw hC) hM hR Set.univ) RW) (x : Site (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw hC))) :
+    AverageHolo.permSite σ x ∈ (permWalk S σ n mw hmw hC ω).X ↔ x ∈ ω.X := by
   constructor
   · intro h
     obtain ⟨c, hc, hx⟩ := mem_iUnion₂.1 h

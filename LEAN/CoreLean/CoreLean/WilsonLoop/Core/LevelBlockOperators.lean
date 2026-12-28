@@ -5,6 +5,8 @@ public import CoreLean.WilsonLoop.Core.PolarisationSum
 public import CoreLean.WilsonLoop.Core.UnitAverageNearOne
 public import CoreLean.WilsonLoop.Core.UnitCentralMapAnalytic
 public import CoreLean.WilsonLoop.Core.UnitProjOne
+public import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
 
 /-!
 # The operators of the levels as families in the field of the top level

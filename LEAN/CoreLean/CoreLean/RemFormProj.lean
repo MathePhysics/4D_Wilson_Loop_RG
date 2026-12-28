@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.RemEf
-public import CoreLean.UnitLatticeIVSecond
+public import CoreLean.NearDerivChart
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
 
 @[expose] public section
 

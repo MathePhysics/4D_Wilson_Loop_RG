@@ -49,6 +49,30 @@ structure RetainedCriticalSupportedBackgroundAt (hG : G.LieInput) {L : ℕ}
       RetainedPlaquetteCriticalSupportedConclusion hG Ω U D F₀ F₁ α' a₅ B₅ ∧
       RetainedSupportedFirstSolutionAnalyticAt hG Ω U D F₁ Bd a₄
 
+/-- **The facts of `thm:critical` at one chart `d` on the domain `Ω`** (`def:critical-solutions` with the Dirichlet
+conditions of `thm:support`): the real critical reconstructions, the algebra of the operators at the background, the
+functional and `𝖵_π`, and the analyticity of the two solutions and of the first fixed point. -/
+structure RetainedCriticalSupportedFacts {hG : G.LieInput} {U : Cfg[S]} {Ω : Set (Torus[S])} {α₀ a₄ B_H C₆ : ℝ}
+    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆ Ω) (a₅ B₅ : ℝ) : Prop where
+  lift : d.B = B_H
+  conf : RetainedPlaquetteCriticalSupportedConclusion hG Ω U d.D d.F₀ d.F₁ α₀ a₅ B₅
+  algebra : RetainedCriticalSupportedOperatorAlgebra hG Ω U
+  func : RetainedFunctionalAtBackground hG Ω U (current (aC S) hG U)
+    (retainedLinearisingRadius S.L d.c₄ d.κ d.κ' d.B) d.D
+  pot : RetainedPotentialProperties hG (retainedLinearisingRadius S.L d.c₄ d.κ d.κ' d.B)
+    (fun A : lieForms (n := SequenceAverages.N0 S) hG =>
+      retainedPotentialPi hG Ω U (current (aC S) hG U) d.D A.val)
+  sol : ∀ b : retainedLayerBonds S Ω → Mat, (∀ c, b c ∈ G.lieC) →
+    d.B*retainedLinearisingLayerNorm Ω (fun _ => 1) b ≤ a₄ →
+      AnalyticAt ℂ (retainedCriticalSolution d) b ∧ AnalyticAt ℂ (retainedCriticalSolutionOne d) b
+  one : ∀ A : lieForms (n := SequenceAverages.N0 S) hG, n[S,U,A.val] ≤ a₄ → AnalyticAt ℂ d.F₁ A ∧
+    ∀ᶠ B in 𝓝 A, retainedDivergenceFixedMapOne hG Ω U (current (aC S) hG U) d.D B
+      (retainedLieProjection hG (d.F₁ B)) = d.F₁ B
+  averageReal : ∀ A : Forms[S], (∀ i x, A i x ∈ G.lie) →
+    ∀ c, Qseq S (fun _ => True) (fun W : Matˣ => LogM (W : Mat)) U A c ∈ G.lie
+  average : ∀ A : Forms[S], piF1 hG (S.ef ⁻¹' Ω) A = A →
+    ∀ c : retainedLayerBonds S Ω, Qseq S (fun _ => True) (fun W : Matˣ => LogM (W : Mat)) U A c.val ∈ G.lieC
+
 theorem RetainedCriticalSupportedBackgroundAt.reconstruct (hG : G.LieInput) {L : ℕ}
     {P : RetainedPropagatorCorollaryParameters L} {Ω : Set (Torus[S])} {U : Cfg[S]}
     {α α' β θ Bd c₄ κ κ' a₄ a₅ B₅ t : ℝ}
@@ -116,7 +140,9 @@ private theorem retained_critical_supported_common_grid (R : SeqDom) (hG : G.Lie
       ((((R.L : ℝ)^m₁+1)*α' ≤ a₅ →
         RetainedPlaquetteCriticalSupportedAt hG Ω V α' a₄ B_H C₆ a₅ B₅ ∧
         (Ω = Set.univ → RetainedCriticalConfigurationsAt hG V α' a₄ B_H C₆ a₅ B₅) ∧
-        RetainedCriticalSupportedBackgroundAt hG P Ω V α α' β θ B_H c₄ κ κ' a₄ a₅ B₅ t)) ∧
+        RetainedCriticalSupportedBackgroundAt hG P Ω V α α' β θ B_H c₄ κ κ' a₄ a₅ B₅ t ∧
+        (∃ d : RetainedCriticalSolutionData hG V α' a₄ B_H C₆ Ω, RetainedCriticalSupportedFacts d a₅ B₅) ∧
+        S.toDomSeq.RegWide G S.mM V α' (dirichletRegularSites S Ω) true)) ∧
       (SupportedCriticalField S hG (S.ef ⁻¹' Ω) (restrictSupport S (S.ef ⁻¹' Ω) V) →
         RetainedSupportedZeroSliceAt hG Ω V a₄ rReal)) := by
   obtain ⟨P,m₁,R₁,ρBase,cBase,cBox,BBox,θ,CQ,κRef,γb,CT₀,Bd,c₄,κ,κ',a₃',a₄,C₄,C₆,c_ap,C_ap,
@@ -309,7 +335,9 @@ private theorem retained_critical_supported_common_grid (R : SeqDom) (hG : G.Lie
   have hAt (hSmall : ((L : ℝ)^m₁+1)*α' ≤ a₅) :
       RetainedPlaquetteCriticalSupportedAt (S := T) hG Ω V α' a₄ Bd C₆ a₅ B₅ ∧
         (Ω = Set.univ → RetainedCriticalConfigurationsAt (S := T) hG V α' a₄ Bd C₆ a₅ B₅) ∧
-        RetainedCriticalSupportedBackgroundAt (S := T) hG P Ω V α α' β θ Bd c₄ κ κ' a₄ a₅ B₅ t := by
+        RetainedCriticalSupportedBackgroundAt (S := T) hG P Ω V α α' β θ Bd c₄ κ κ' a₄ a₅ B₅ t ∧
+        (∃ d : RetainedCriticalSolutionData (S := T) hG V α' a₄ Bd C₆ Ω, RetainedCriticalSupportedFacts d a₅ B₅) ∧
+        T.toDomSeq.RegWide G T.mM V α' (dirichletRegularSites T Ω) true := by
     have hα₅' : α ≤ a₅ := by
       have hLpow : 0 ≤ (L : ℝ)^m₁ := by positivity
       have h := le_mul_of_one_le_left (hα.trans hα') (show 1 ≤ (L : ℝ)^m₁+1 by linarith only [hLpow])
@@ -349,7 +377,7 @@ private theorem retained_critical_supported_common_grid (R : SeqDom) (hG : G.Lie
       rw [hBg] at hGreen
       exact hNorm T hTL hRM hDChart.size Ω Z hDChart.wide hC m₁ R₁ hZ' U A α α' nb P.rate hα
         hα' (hαη.trans hηN') hnb hRate.le hU hBase hGreen hAr hK hCritA hA hρSmall
-    obtain ⟨hα'sm,D,F₀,F₁,hLin,hPair,hLift,hFixed,hConclusion,hFixedChart,hFirst⟩ :=
+    obtain ⟨hα'sm,D,F₀,F₁,hLin,hPair,hLift,hFixed,hConclusion,hFixedChart,hFirst,hFunc,hPot,hOne⟩ :=
       retained_critical_supported_at_of_reference_with_reconstructions (S := T) hG hGc Ω V p hV hUc hAlg hDChart.wide hC hTsize hRM hn hp
         hα hα'a hBd hC₆ ha₄ hθ hθRate hRate.le hc₄ hκ hκ' hC₂ hC₃ hκeq hκ'eq hRem hOps hF hγ hAvg hQR hQcomplex
         ht ((min_le_right _ _ : t ≤ tN).trans htLog) hβN.le (min_le_left _ _) hβs hChartT hCorr hSupChart
@@ -370,14 +398,25 @@ private theorem retained_critical_supported_common_grid (R : SeqDom) (hG : G.Lie
     have hBackground : RetainedCriticalSupportedBackgroundAt (S := T) hG P Ω V α α' β θ Bd c₄ κ κ' a₄ a₅ B₅ t :=
       ⟨hV,hRows,hChartT,⟨hDChart.size,hDChart.separationLayer⟩,hGreen,hNested,
         ⟨κRef,γb,CT₀,CQ,hOps⟩,⟨D,F₀,F₁,hFixedChart,hConclusion,hFirst⟩⟩
-    exact ⟨hSupported,hTorus,hBackground⟩
+    have hFacts : ∃ d : RetainedCriticalSolutionData (S := T) hG V α' a₄ Bd C₆ Ω, RetainedCriticalSupportedFacts d a₅ B₅ :=
+      ⟨⟨Bd,θ/2,c₄,κ,κ',D,F₀,F₁,hα'sm,hrT,hPair,hLin,hLift,hFixed⟩,
+        ⟨rfl,hConclusion,hAlg,hFunc,hPot,fun b hb hbn => ⟨hFixedChart.analytic b hb hbn,hFirst b hb hbn⟩,hOne,hQR,
+          hQcomplex⟩⟩
+    have hαC : α₀ ≤ α' := by
+      dsimp only [α₀,α']
+      rw [hSL]
+      exact mul_le_mul_of_nonneg_right (le_max_right _ _) hα
+    exact ⟨hSupported,hTorus,hBackground,hFacts,
+      retained_plaquette_fields_regWide_mono T T.mM V (dirichletRegularSites T Ω) hαC hReg⟩
   exact retained_critical_supported_same_grid S hMS.symm hm
     (P := fun T eTor eFine =>
       let ΩT : Set (Torus[T]) := eTor.symm ▸ Ω
       let VT : Cfg[T] := eFine.symm ▸ V
       ((((L : ℝ)^m₁+1)*α' ≤ a₅ → RetainedPlaquetteCriticalSupportedAt hG ΩT VT α' a₄ Bd C₆ a₅ B₅ ∧
           (ΩT = Set.univ → RetainedCriticalConfigurationsAt hG VT α' a₄ Bd C₆ a₅ B₅) ∧
-          RetainedCriticalSupportedBackgroundAt hG P ΩT VT α α' β θ Bd c₄ κ κ' a₄ a₅ B₅ t)) ∧
+          RetainedCriticalSupportedBackgroundAt hG P ΩT VT α α' β θ Bd c₄ κ κ' a₄ a₅ B₅ t ∧
+          (∃ d : RetainedCriticalSolutionData hG VT α' a₄ Bd C₆ ΩT, RetainedCriticalSupportedFacts d a₅ B₅) ∧
+          T.toDomSeq.RegWide G T.mM VT α' (dirichletRegularSites T ΩT) true)) ∧
       (SupportedCriticalField T hG (T.ef ⁻¹' ΩT) (restrictSupport T (T.ef ⁻¹' ΩT) VT) →
         RetainedSupportedZeroSliceAt hG ΩT VT a₄ (t/2)))
     ⟨hAt,hZeroAt⟩
@@ -453,7 +492,40 @@ theorem retained_critical_supported_uniform_with_zero_slice_and_background_at_ex
     exact (hAt S hSL hMS hSep hTor hLarge Ω hWide hCollar hGrid Z hZ U α hα hαc hU hB).2
   · refine ⟨P,ρ,c,BBox,θ,B_H,c₄,κ,κ',a₄,a₅,B₅,t,hmP,hRP,hc,hBBox,hRate,hθ,hθRate,hBd,hc₄,hκ,hκ',ha₄,ha₅,hB₅,ht,?_⟩
     intro S hSL hMS hSep hTor hLarge Ω hWide hCollar hGrid Z hZ U α hα hαc hU hB V α' hSmall
-    exact ((hAt S hSL hMS hSep hTor hLarge Ω hWide hCollar hGrid Z hZ U α hα hαc hU hB).1 hSmall).2.2
+    exact ((hAt S hSL hMS hSep hTor hLarge Ω hWide hCollar hGrid Z hZ U α hα hαc hU hB).1 hSmall).2.2.1
+  · intro S hSL hMS hSep hTor hLarge Ω hWide hCollar hGrid Z hZ U α hα hαc hU hB V α' hSmall
+    have h := (hAt S hSL hMS hSep hTor hLarge Ω hWide hCollar hGrid Z hZ U α hα hαc hU hB).1 hSmall
+    exact ⟨h.1,h.2.1⟩
+
+/-- **The facts of the chart on the domains of the common grid**, with the constants chosen in advance. -/
+def RetainedSupportedChartFactsOnGrid (hG : G.LieInput) (L m₁ R₁ : ℕ) : Prop :=
+  ∃ (ρ c Cpf a₄ B_H C₆ a₅ B₅ : ℝ),
+    0 < c ∧ 1 ≤ Cpf ∧ 0 < a₄ ∧ 0 < B_H ∧ 1 ≤ C₆ ∧ 0 < a₅ ∧ 0 ≤ B₅ ∧
+    ∀ (S : SeqDom), S.L = L → S.mM = m₁ →
+      ρ ≤ ((S.R*S.L^S.mM : ℕ) : ℝ) → 16 ≤ ellT S.L S.mT → 10*S.L^m₁ < S.L^S.mT →
+    ∀ (Ω : Set (Torus[S])), S.IsWide Ω → SupportCollar S (S.ef ⁻¹' Ω) →
+      (∃ C : Set (Torus[S]), C ⊆ Lat (ellT S.L S.mT) (sM S 0) ∧ Ω = ⋃ x ∈ C, cell (sM S 0) x) →
+    ∀ (Z : Set (Fine[S])), RetainedBaseNeighbourhood S m₁ R₁ Ω Z →
+    ∀ (U : Cfg[S]) (α : ℝ), 0 ≤ α → α ≤ c →
+      (∀ i x, SupportCont.BondOf Z i x → U i x ∈ G.carrier) →
+      RetainedBaseFieldBounds (S := S) hG Z U α →
+    let V := retainedBaseGaugeExtension (S := S) Z U
+    ((L : ℝ)^m₁+1)*(Cpf*α) ≤ a₅ →
+      (∃ d : RetainedCriticalSolutionData hG V (Cpf*α) a₄ B_H C₆ Ω, RetainedCriticalSupportedFacts d a₅ B₅) ∧
+      S.toDomSeq.RegWide G S.mM V (Cpf*α) (dirichletRegularSites S Ω) true
+
+/-- The critical charts of the supports with the facts of the chart on the same grid. -/
+theorem retained_critical_supported_uniform_with_chart_facts (R : SeqDom) (hG : G.LieInput)
+    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ)) (mMin : ℕ) :
+    RetainedPlaquetteCriticalProviderWith hG R.L mMin (fun m₁ R₁ => RetainedSupportedChartFactsOnGrid hG R.L m₁ R₁) := by
+  obtain ⟨P,m₁,R₁,ρ,c,cBox,BBox,a₄,B_H,C₆,a₅,B₅,rReal,θ,c₄,κ,κ',t,hmMin,hm₁,hR₁,hmP,hRP,hc,hcBox,hBBox,
+    ha₄,hBH,hC₆,ha₅,hB₅,_,hBox,_,_,_,_,_,_,_,_,hAt⟩ :=
+      retained_critical_supported_common_grid R hG hGc hconn mMin (β := 1/2) (by norm_num) (by norm_num)
+  refine ⟨P,m₁,R₁,ρ,c,cBox,BBox,a₄,B_H,C₆,a₅,B₅,hmMin,hm₁,hR₁,hmP,hRP,hc,hcBox,hBBox,
+    ha₄,hBH,hC₆,ha₅,hB₅,hBox,⟨ρ,c,retainedPlaquetteCoefficient R.L R₁ BBox,a₄,B_H,C₆,a₅,B₅,hc,le_max_left _ _,ha₄,hBH,
+      hC₆,ha₅,hB₅,?_⟩,?_⟩
+  · intro S hSL hMS hSep hTor hLarge Ω hWide hCollar hGrid Z hZ U α hα hαc hU hB V hSmall
+    exact ((hAt S hSL hMS hSep hTor hLarge Ω hWide hCollar hGrid Z hZ U α hα hαc hU hB).1 hSmall).2.2.2
   · intro S hSL hMS hSep hTor hLarge Ω hWide hCollar hGrid Z hZ U α hα hαc hU hB V α' hSmall
     have h := (hAt S hSL hMS hSep hTor hLarge Ω hWide hCollar hGrid Z hZ U α hα hαc hU hB).1 hSmall
     exact ⟨h.1,h.2.1⟩

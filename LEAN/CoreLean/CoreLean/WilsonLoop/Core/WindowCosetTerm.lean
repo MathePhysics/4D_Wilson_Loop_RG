@@ -3,6 +3,8 @@ module
 public import CoreLean.WilsonLoop.Core.LevelBlockFinrank
 public import CoreLean.WilsonLoop.Core.LevelOperatorBounds
 public import CoreLean.WilsonLoop.Core.WindowIdentity
+public import CoreLean.WilsonLoop.Core.PolarisationSum
+public import CoreLean.WilsonLoop.Core.LevelBlockFinrank
 public import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockNorm
 
 /-!

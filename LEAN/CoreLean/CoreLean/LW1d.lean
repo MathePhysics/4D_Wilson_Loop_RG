@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LW1a
 public import CoreLean.LW1c
 
 @[expose] public section
@@ -38,7 +39,7 @@ local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 theorem lw_iii_eq (hG : G.LieInput) (D : Set Fine) (Φ : Quad S N) (sA : F1 →L[ℂ] E3)
     (hKG : IsUnit (ckern (SequenceOperators.piF1 hG D)
       (SFBounds.DeltaAD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 D (PairConcrete.aC_ne S))))
-    (hsA : ∀ A, fSource Φ.U (sA A) = deltaPiD hG D Φ A) (Inv : F1 →L[ℂ] F1)
+    (hsA : ∀ A, SequenceOperators.piF1 hG D A = A → fSource Φ.U (sA A) = deltaPiD hG D Φ A) (Inv : F1 →L[ℂ] F1)
     (h1 : (ContinuousLinearMap.id ℂ F1 - (LinearMap.toContinuousLinearMap
       (SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 D (PairConcrete.aC_ne S) ∘ₗ
         fSource Φ.U)).comp sA).comp Inv = ContinuousLinearMap.id ℂ F1)
@@ -50,24 +51,11 @@ theorem lw_iii_eq (hG : G.LieInput) (D : Set Fine) (Φ : Quad S N) (sA : F1 →L
         deltaPiD hG D Φ)) ∧
     gpiD hG D Φ = (Inv : F1 →ₗ[ℂ] F1) *
       SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 D (PairConcrete.aC_ne S) := by
-  set Δ := SFBounds.DeltaAD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 D (PairConcrete.aC_ne S)
-  set P := SequenceOperators.piF1 hG D
-  have hT : ∀ A, ((LinearMap.toContinuousLinearMap
+  refine cinv_perturb_on (R := (((LinearMap.toContinuousLinearMap
       (SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 D (PairConcrete.aC_ne S) ∘ₗ
-        fSource Φ.U)).comp sA) A = (cinv P Δ * deltaPiD hG D Φ) A := fun A => by
-    show cinv P Δ (fSource Φ.U (sA A)) = cinv P Δ (deltaPiD hG D Φ A)
-    rw [hsA]
-  have h1' : (1 - cinv P Δ * deltaPiD hG D Φ) * (Inv : F1 →ₗ[ℂ] F1) = 1 := LinearMap.ext fun A => by
-    have := congrArg (fun T : F1 →L[ℂ] F1 => T A) h1
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.sub_apply, ContinuousLinearMap.id_apply,
-      hT] at this
-    simpa using this
-  have h2' : (Inv : F1 →ₗ[ℂ] F1) * (1 - cinv P Δ * deltaPiD hG D Φ) = 1 := LinearMap.ext fun A => by
-    have := congrArg (fun T : F1 →L[ℂ] F1 => T A) h2
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.sub_apply, ContinuousLinearMap.id_apply,
-      hT] at this
-    simpa using this
-  exact cinv_perturb (fun A => SequenceOperators.piF1_idem hG D A) hKG h1' h2'
+        fSource Φ.U)).comp sA : F1 →L[ℂ] F1) : F1 →ₗ[ℂ] F1)) (fun A => SequenceOperators.piF1_idem hG D A) hKG
+    (fun A hA => ?_) (LinearMap.ext fun A => DFunLike.congr_fun h1 A) (LinearMap.ext fun A => DFunLike.congr_fun h2 A)
+  exact congrArg (SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 D (PairConcrete.aC_ne S)) (hsA A hA)
 
 /-- **`lem:landau-walks`** on one sequence. -/
 theorem landau_perS (hG : G.LieInput) (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (β : ℝ) {δ₀ γ : ℝ}
@@ -110,7 +98,8 @@ theorem landau_perS (hG : G.LieInput) (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 *
         (SFBounds.DeltaAD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 D (PairConcrete.aC_ne S))) →
       IsWalkExpansion KW Φ (LinearMap.toContinuousLinearMap Gv) →
       IsWalkExpansion KW' Φ (LinearMap.toContinuousLinearMap (Gv ∘ₗ fSource Φ.U)) →
-      IsWalkExpansion KV Φ sA → (∀ A, fSource Φ.U (sA A) = deltaPiD hG D Φ A) →
+      IsWalkExpansion KV Φ sA →
+      (∀ A, SequenceOperators.piF1 hG D A = A → fSource Φ.U (sA A) = deltaPiD hG D Φ A) →
       IsUnit (ckern (SequenceOperators.piF1 hG D)
         (SFBounds.DeltaAD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 D (PairConcrete.aC_ne S) -
           deltaPiD hG D Φ)) ∧

@@ -1,10 +1,8 @@
 module
 
 public import CoreLean.ActionGaugeAverages
-public import CoreLean.ActionLowerRem
-public import CoreLean.NearDerivIIIOrbit
-public import CoreLean.SS6c
-public import CoreLean.OpNorm
+public import CoreLean.ActionLowerData
+public import CoreLean.ActionPhi
 
 @[expose] public section
 

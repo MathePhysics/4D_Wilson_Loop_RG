@@ -1,8 +1,9 @@
 module
 
-public import CoreLean.NearHolo
+public import CoreLean.NearSetting
 public import CoreLean.NearRep
 public import CoreLean.NearLocal
+public import CoreLean.WilsonLoop.Lattice.ConfigHol
 
 @[expose] public section
 

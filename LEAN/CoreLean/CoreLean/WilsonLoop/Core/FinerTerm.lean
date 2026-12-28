@@ -1,9 +1,10 @@
 module
 
+public import CoreLean.WilsonLoop.Core.RangedFieldBounds
 public import CoreLean.WilsonLoop.Core.CauchyPot
+public import CoreLean.WilsonLoop.Core.FinerSum
 public import CoreLean.WilsonLoop.Core.FinerCubes
 public import CoreLean.WilsonLoop.Core.FinerField
-public import CoreLean.WilsonLoop.Core.RangedFieldBounds
 
 /-!
 # The terms of finer scales on a domain of the interior

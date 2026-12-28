@@ -1,8 +1,12 @@
 module
 
+public import CoreLean.US15f7
+public import CoreLean.LR5
+public import CoreLean.ULPF
+public import CoreLean.P3Y
+public import CoreLean.P3V0
 public import CoreLean.P3V2b
-public import CoreLean.ULPJ
-public import CoreLean.SRStmt
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 
@@ -39,23 +43,23 @@ local notation "WT" => walkSeq S n mw hmw hC
 variable {hM : 12 ≤ (WT).L ^ (WT).mM} {hR : 12 * (WT).L ≤ (WT).R}
 
 /-- The walks of the family of `Γ_S(𝐔, 0)` of `lem:unit-form-walks`(i). -/
-abbrev stωF (hD : GridDirichlet (WT) hM hR (Set.univ : Set (Tor (ellT (WT).L (WT).mT)))) (RW RX : ℕ) (hRW2 : 2 ≤ RW)
+abbrev stωF {ΩD : Set (Tor (ellT (WT).L (WT).mT))} (hD : GridDirichlet (WT) hM hR ΩD) [Fact (S.IsWide ΩD)] (RW RX : ℕ) (hRW2 : 2 ≤ RW)
     (hRXW : RX ≤ RW) := ufwW hD hRXW (ulvωY hD RW hRW2)
 
 /-- The terms of the family of `Γ_S(𝐔, 0)` of `lem:unit-form-walks`(i). -/
 abbrev stKF {G : GaugeGroup N} (hG : G.LieInput)
-    (hD : GridDirichlet (WT) hM hR (Set.univ : Set (Tor (ellT (WT).L (WT).mT)))) {e m' : ℕ} (hme : m' + 1 ≤ e)
+    {ΩD : Set (Tor (ellT (WT).L (WT).mT))} (hD : GridDirichlet (WT) hM hR ΩD) [Fact (S.IsWide ΩD)] {e m' : ℕ} (hme : m' + 1 ≤ e)
     (heM : e + 1 ≤ (WT).mM) (RW RX : ℕ) (hRW2 : 2 ≤ RW) (hRXW : RX ≤ RW) (γbF : ℝ)
     (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) :=
   ufwK hG hD hRXW γbF (ulvωY hD RW hRW2) (ulvKY hG hD hme heM RW hRW2) Sb
 
 /-- The walks of the family of `(x + Γ_S(𝐔, 0))^{-1}` of `lem:unit-inverse-walks`(iv). -/
-abbrev stω₀ (hD : GridDirichlet (WT) hM hR (Set.univ : Set (Tor (ellT (WT).L (WT).mT)))) (RW RX : ℕ) (hRW2 : 2 ≤ RW)
+abbrev stω₀ {ΩD : Set (Tor (ellT (WT).L (WT).mT))} (hD : GridDirichlet (WT) hM hR ΩD) [Fact (S.IsWide ΩD)] (RW RX : ℕ) (hRW2 : 2 ≤ RW)
     (hRXW : RX ≤ RW) := uipW hD (stωF hD RW RX hRW2 hRXW) (RW - 20 * (WT).L)
 
 /-- The terms of the family of `(x + Γ_S(𝐔, 0))^{-1}` of `lem:unit-inverse-walks`(iv). -/
 abbrev stK₀ {G : GaugeGroup N} (hG : G.LieInput)
-    (hD : GridDirichlet (WT) hM hR (Set.univ : Set (Tor (ellT (WT).L (WT).mT)))) {e m' : ℕ} (hme : m' + 1 ≤ e)
+    {ΩD : Set (Tor (ellT (WT).L (WT).mT))} (hD : GridDirichlet (WT) hM hR ΩD) [Fact (S.IsWide ΩD)] {e m' : ℕ} (hme : m' + 1 ≤ e)
     (heM : e + 1 ≤ (WT).mM) (RW RX : ℕ) (hRW2 : 2 ≤ RW) (hRXW : RX ≤ RW) (ccube cE cGam cGam'U γbF : ℝ)
     (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) :=
   uipKR hG hD (QGam' (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam'U)
@@ -64,14 +68,14 @@ abbrev stK₀ {G : GaugeGroup N} (hG : G.LieInput)
 
 /-- The families of `lem:unit-second-entry` at the step. -/
 abbrev stFU {G : GaugeGroup N} (hG : G.LieInput)
-    (hD : GridDirichlet (WT) hM hR (Set.univ : Set (Tor (ellT (WT).L (WT).mT)))) {e m' : ℕ} (hme : m' + 1 ≤ e)
+    {ΩD : Set (Tor (ellT (WT).L (WT).mT))} (hD : GridDirichlet (WT) hM hR ΩD) [Fact (S.IsWide ΩD)] {e m' : ℕ} (hme : m' + 1 ≤ e)
     (heM : e + 1 ≤ (WT).mM) (RW RX : ℕ) (hRW2 : 2 ≤ RW) (hRXW : RX ≤ RW) (γbU : ℝ)
     (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) : USEFams (N := N) mw hmw hC hD RW :=
   useAtFams mw hmw hC hG hD hme heM RW RX hRW2 hRXW Sb γbU
 
 /-- The walks of the family of `(x + Γ_S(𝐔, 𝐉))^{-1}` of `lem:unit-second-entry`(iii). -/
 abbrev stω₁ {G : GaugeGroup N} (hG : G.LieInput)
-    (hD : GridDirichlet (WT) hM hR (Set.univ : Set (Tor (ellT (WT).L (WT).mT)))) {e m' : ℕ} (hme : m' + 1 ≤ e)
+    {ΩD : Set (Tor (ellT (WT).L (WT).mT))} (hD : GridDirichlet (WT) hM hR ΩD) [Fact (S.IsWide ΩD)] {e m' : ℕ} (hme : m' + 1 ≤ e)
     (heM : e + 1 ≤ (WT).mM) (RW RX : ℕ) (hRW2 : 2 ≤ RW) (hRXW : RX ≤ RW) (γbU : ℝ)
     (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) :=
   Sum.elim (stω₀ hD RW RX hRW2 hRXW) (prodW (stω₀ hD RW RX hRW2 hRXW)
@@ -79,7 +83,7 @@ abbrev stω₁ {G : GaugeGroup N} (hG : G.LieInput)
 
 /-- The terms of the family of `(x + Γ_S(𝐔, 𝐉))^{-1}` of `lem:unit-second-entry`(iii). -/
 abbrev stK₁ {G : GaugeGroup N} (hG : G.LieInput)
-    (hD : GridDirichlet (WT) hM hR (Set.univ : Set (Tor (ellT (WT).L (WT).mT)))) {e m' : ℕ} (hme : m' + 1 ≤ e)
+    {ΩD : Set (Tor (ellT (WT).L (WT).mT))} (hD : GridDirichlet (WT) hM hR ΩD) [Fact (S.IsWide ΩD)] {e m' : ℕ} (hme : m' + 1 ≤ e)
     (heM : e + 1 ≤ (WT).mM) (RW RX : ℕ) (hRW2 : 2 ≤ RW) (hRXW : RX ≤ RW) (ccube cE cGam cGam'U γbF γbU : ℝ)
     (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) (x : ℝ) :=
   Sum.elim (stK₀ hG hD hme heM RW RX hRW2 hRXW ccube cE cGam cGam'U γbF Sb x)
@@ -92,9 +96,9 @@ abbrev stK₁ {G : GaugeGroup N} (hG : G.LieInput)
           (stK₀ hG hD hme heM RW RX hRW2 hRXW ccube cE cGam cGam'U γbF Sb x))))
 
 /-- The good quadruples of the unit-lattice families. -/
-def stGood {G : GaugeGroup N} (hD : GridDirichlet (WT) hM hR (Set.univ : Set (Tor (ellT (WT).L (WT).mT)))) (RW : ℕ)
+def stGood {G : GaugeGroup N} {ΩD : Set (Tor (ellT (WT).L (WT).mT))} (hD : GridDirichlet (WT) hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ)
     (𝔔 : DomFamily (S := WT) (hM := hM) (hR := hR) (N := N)) (aw : ℝ) (Φ : Quad (WT) N) : Prop :=
-  Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G (WT) Set.univ aw Φ.U ∧
+  Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G (WT) ΩD aw Φ.U ∧
     (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC
 
 /-- The coordinate settings at a quadruple. -/
@@ -105,7 +109,7 @@ open Classical in
 /-- **The families of the unit lattice on the walk sequence of a step** for a set `S` of bonds (see the module
 documentation). -/
 structure UnitPieces {G : GaugeGroup N} (hG : G.LieInput)
-    (hD : GridDirichlet (WT) hM hR (Set.univ : Set (Tor (ellT (WT).L (WT).mT)))) {e m' : ℕ} (hme : m' + 1 ≤ e)
+    {ΩD : Set (Tor (ellT (WT).L (WT).mT))} (hD : GridDirichlet (WT) hM hR ΩD) [Fact (S.IsWide ΩD)] {e m' : ℕ} (hme : m' + 1 ≤ e)
     (heM : e + 1 ≤ (WT).mM) (RW RX : ℕ) (hRW2 : 2 ≤ RW) (hRXW : RX ≤ RW)
     (ccube cE cGam cGam' cGam'U γ β aw rM γr γbF γbU CU δU CD δI CinvU γf : ℝ)
     (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) : Prop where
@@ -116,6 +120,15 @@ structure UnitPieces {G : GaugeGroup N} (hG : G.LieInput)
   /-- the family of `Γ_S(𝐔, 0)` on the larger local domains `𝔔_Γ(c_E, c_Γ)` of `lem:unit-form-walks` -/
   famF₀ : ∃ b, IsWalkFamily G (dataKind (WT)) (dataKind (WT)) (QGam (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam)
     CU 0 δU (stωF hD RW RX hRW2 hRXW) b (stKF hG hD hme heM RW RX hRW2 hRXW γbF Sb)
+  /-- the walks have radii at most `2` or equal to `R_X` (`lem:unit-form-walks`(i)) -/
+  radF : ∀ ι, ∀ c ∈ (stωF hD RW RX hRW2 hRXW ι).cubes, c.2 ≤ 2 ∨ c.2 = RX
+  /-- the coordinate settings exist and the family is an expansion of `Γ_S(𝐔, 0)` at the quadruples on the larger local
+  domains `𝔔_Γ` of `lem:unit-form-walks`(i) -/
+  expF₀ : ∀ Φ, Admissible hD RW (QGam (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam) Set.univ Φ →
+    WalkConfig G (WT) ΩD aw Φ.U →
+    (∃ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, stσ Φ σ) ∧
+    ∀ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, stσ Φ σ →
+      IsWalkExpansion (stKF hG hD hme heM RW RX hRW2 hRXW γbF Sb) Φ (GammaS hG S n ΩD Φ.U 0 σ Sb)
   cG'_le : cGam' ≤ cGam'U
   /-- the family of `Γ_S(𝐔, 0)` -/
   famF : ∃ b, IsWalkFamily G (dataKind (WT)) (dataKind (WT))
@@ -128,7 +141,7 @@ structure UnitPieces {G : GaugeGroup N} (hG : G.LieInput)
   expF : ∀ Φ, stGood (G := G) hD RW (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) aw Φ →
     (∃ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, stσ Φ σ) ∧
     ∀ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, stσ Φ σ →
-      IsWalkExpansion (stKF hG hD hme heM RW RX hRW2 hRXW γbF Sb) Φ (GammaS hG S n Set.univ Φ.U 0 σ Sb)
+      IsWalkExpansion (stKF hG hD hme heM RW RX hRW2 hRXW γbF Sb) Φ (GammaS hG S n ΩD Φ.U 0 σ Sb)
   /-- the family of `Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)` -/
   famD : ∃ b, IsWalkFamily G (dataKind (WT)) (dataKind (WT))
     (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) CD 0 δI
@@ -141,7 +154,7 @@ structure UnitPieces {G : GaugeGroup N} (hG : G.LieInput)
   expD : ∀ Φ, stGood (G := G) hD RW (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) aw Φ →
     ∀ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, stσ Φ σ →
       IsWalkExpansion (stFU hG hD hme heM RW RX hRW2 hRXW γbU Sb).K Φ
-        (GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb)
+        (GammaS hG S n ΩD Φ.U Φ.J σ Sb - GammaS hG S n ΩD Φ.U 0 σ Sb)
   /-- the family of `(x + Γ_S(𝐔, 𝐉))^{-1}` -/
   famK : ∃ b, ∀ x ∈ Set.Icc (0 : ℝ) γr, IsWalkFamily G (dataKind (WT)) (dataKind (WT))
     (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) (2 * CinvU) 0 δI
@@ -156,9 +169,9 @@ structure UnitPieces {G : GaugeGroup N} (hG : G.LieInput)
     ∀ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, stσ Φ σ →
     ∃ Inv : (LBond (WT) → Mat) →L[ℂ] (LBond (WT) → Mat), Inv = (restrS S n Sb).comp (Inv.comp (restrS S n Sb)) ∧
       (∀ μ : LBond (WT) → Mat, (∀ c, μ c ∈ G.lieC) → (∀ c, Inv μ c ∈ G.lieC) ∧
-        ((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb :
+        ((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n ΩD Φ.U Φ.J σ Sb :
           (LBond (oldSeq S n) → Mat) →L[ℂ] (LBond (oldSeq S n) → Mat)) (Inv μ) = restrS S n Sb μ ∧
-        Inv (((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb :
+        Inv (((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n ΩD Φ.U Φ.J σ Sb :
           (LBond (oldSeq S n) → Mat) →L[ℂ] (LBond (oldSeq S n) → Mat)) μ) = restrS S n Sb μ) ∧
       IsWalkExpansion (stK₁ hG hD hme heM RW RX hRW2 hRXW ccube cE cGam cGam'U γbF γbU Sb x) Φ Inv
   /-- the positivity of the partial sums (`lem:unit-localised-positivity`(i)) -/
@@ -203,7 +216,7 @@ def ULPiBody {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (rMax β ccube
   let T := walkSeq S n mw' hmw hC
   ∀ (hM : 12 ≤ T.L ^ T.mM) (hR : 12 * T.L ≤ T.R) {e m' : ℕ}, m' + 1 ≤ e → e + 1 ≤ T.mM →
     WalkSetting R₀ m₀ e₀ mw Mst T e m' → 27 * ((20 + 2 * RW) * T.L) ≤ T.R →
-  ∀ (hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT T.L T.mT)))),
+  ∀ {ΩD : Set (Tor (ellT T.L T.mT))} (hD : GridDirichlet T hM hR ΩD) [Fact (S.IsWide ΩD)],
   let Mw : ℝ := (T.L : ℝ) ^ T.mM
   4 * Real.sqrt N * ND * CU * c1 (1 / 2) (δU / 2) * Real.exp (-(11 * δU * Mw)) ≤ γf / 8 →
   ∀ Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)), Sb ⊆ bStarO S n →
@@ -225,8 +238,8 @@ def ULPiBody {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (rMax β ccube
     (∀ ι, ∀ c ∈ (ω ι).cubes, c.2 ≤ 2 ∨ c.2 = RX) →
     (∀ ι Φ, R.comp (K ι Φ) = K ι Φ ∧ (K ι Φ).comp R = K ι Φ) →
     (∀ ι Φ, (projD hG T).comp (K ι Φ) = K ι Φ) →
-    (∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → WalkConfig G T Set.univ aw Φ.U → (∃ σ, goodσ Φ σ) ∧
-      ∀ σ, goodσ Φ σ → IsWalkExpansion K Φ (GammaS hG S n Set.univ Φ.U 0 σ Sb)) →
+    (∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → WalkConfig G T ΩD aw Φ.U → (∃ σ, goodσ Φ σ) ∧
+      ∀ σ, goodσ Φ σ → IsWalkExpansion K Φ (GammaS hG S n ΩD Φ.U 0 σ Sb)) →
     (∀ ι Φ, Admissible hD RW 𝔔 (ω ι).X Φ → ∀ c c' Z,
       ‖entry (K ι Φ) c c' Z‖ ≤ b ι * Real.exp (-(δU * (ω ι).dist (cm c) (cm c'))) * ‖Z‖) →
     (∀ q : Cube T hM hR, (toDomainsDirichlet T hM hR hD).InD q → (q.1 : ℕ) = n →
@@ -321,12 +334,11 @@ theorem unit_pieces_perS {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h
         (mw₁ + mw₃ + mwF + mwI + mwU + n0 + nBs + nBp + nI1 + nI2 + nI0 + nP + mwP)
         (max (max (max MstF MstI) (max MstU Mst₃)) MstP) (walkSeq S n mw' hmw hC) e m' →
       27 * ((20 + 2 * (200 * R₀.L)) * (walkSeq S n mw' hmw hC).L) ≤ (walkSeq S n mw' hmw hC).R →
-    ∀ (hD : GridDirichlet (walkSeq S n mw' hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw' hmw hC).L (walkSeq S n mw' hmw hC).mT)))),
+    ∀ {ΩD : Set (Tor (ellT (walkSeq S n mw' hmw hC).L (walkSeq S n mw' hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw' hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
     ∀ Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)), Sb ⊆ bStarO S n →
       UnitPieces hG hD hme heM (200 * R₀.L) (50 * R₀.L) (two_le_200L R₀) (by omega) ccube cE cGam cGam' cGam'U γ β aw rM
         γr γb γbU CU δU (CI * γ) (min δD θU / 2 ^ 24) CinvU γf Sb := by
-  intro γ hγ hγU' hγP S n hSL hn hR12 hM1' hR1 hR1P hϱ' h10 hΩ2 hWide mw' hmw hC hTm hM hR e m' hme heM hWSv hsep hD Sb hSb
+  intro γ hγ hγU' hγP S n hSL hn hR12 hM1' hR1 hR1P hϱ' h10 hΩ2 hWide mw' hmw hC hTm hM hR e m' hme heM hWSv hsep ΩD hD hWD Sb hSb
   have hM1 : M₁ ≤ S.L ^ S.mM := by omega
   have hM1P : M₁P ≤ S.L ^ S.mM := by omega
   have hϱ : ϱb ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := (le_max_left _ _).trans hϱ'
@@ -376,8 +388,15 @@ theorem unit_pieces_perS {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h
     have h : (120 : ℝ) ≤ ((walkSeq S n mw' hmw hC).L : ℝ) ^ (walkSeq S n mw' hmw hC).mT := by exact_mod_cast h120
     show (16 : ℝ) ≤ 2 * ((walkSeq S n mw' hmw hC).L : ℝ) ^ (walkSeq S n mw' hmw hC).mT
     linarith only [h]
-  obtain ⟨-, hii, -⟩ := hLUS (walkSeq S n mw' hmw hC) hTm hM hR hme heM hWS3 h16 (200 * R₀.L) hD (Or.inl rfl)
+  obtain ⟨-, hii, -⟩ := hLUS (walkSeq S n mw' hmw hC) hTm hM hR hme heM hWS3 h16 (200 * R₀.L) hD Fact.out
   obtain ⟨-, -, -, ⟨bQ, hQf, hxQ⟩, -, ⟨bQs, hQsf, hxQs⟩⟩ := hii (walkZ hD (200 * R₀.L)) (fun _ => rfl)
+  -- the expansions of `Q` and `Q^*` cut to `Ω_D`
+  have hxQ' := fun Φ : Quad (walkSeq S n mw' hmw hC) N => exp_sigF1
+    (E := LBond (walkSeq S n mw' hmw hC) → Matrix (Fin N) (Fin N) ℂ) hD
+    (fun Φ => Qseq (walkSeq S n mw' hmw hC) (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) Φ.U) Φ
+  have hxQs' := fun Φ : Quad (walkSeq S n mw' hmw hC) N => exp_sigDat
+    (E := Form1 N (SequenceAverages.N0 (walkSeq S n mw' hmw hC))) hD
+    (fun Φ => QseqStar (walkSeq S n mw' hmw hC) (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) Φ.U) Φ
   -- `M` large for `δ₀`
   have hL0T : LargeFor (S := (walkSeq S n mw' hmw hC)) δ₀ := hn0 (walkSeq S n mw' hmw hC) hTL (by omega) hRM
   have hL1T : (1 : ℝ) ≤ (walkSeq S n mw' hmw hC).L := by exact_mod_cast (walkSeq S n mw' hmw hC).Lpos
@@ -396,8 +415,8 @@ theorem unit_pieces_perS {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h
   obtain ⟨bY, hYf, hradY, hindY, hexpY⟩ := y_family_perS hG (RW := 200 * R₀.L) (KQ := uaKQ hD) (KQs := uaKQs hD) (ωG := gwsW hD 2 two_le_two_nat)
     (KG := gwsK hme heM hD G hG 2 two_le_two_nat) (two_le_200L R₀) hsep hD hClf hBw hδ₀
     hcc2 hcc3 ha2 hδ₀1 hδG hBr4 hBr8 hBlog hQf (fun q Φ Φ' h => by simp only [uaKQ, h])
-    (fun Φ hΦ => expOn_univ (field1_rest_univ β) (hxQ Φ hΦ)) hQsf (fun q Φ Φ' h => by simp only [uaKQs, h])
-    (fun Φ hΦ => expOn_univ (fun f => data_rest_univ f) (hxQs Φ hΦ)) hGf (fun Φ h1 h2 => hGx Φ ⟨h1, h2⟩)
+    (fun Φ _ => hxQ' Φ) hQsf (fun q Φ Φ' h => by simp only [uaKQs, h])
+    (fun Φ _ => hxQs' Φ) hGf (fun Φ h1 h2 => hGx Φ ⟨h1, h2⟩)
   have hMwT : ∀ {k : ℕ} {x : ℝ}, (∀ S : SeqDom, S.L = R₀.L → k ≤ S.mM → x ≤ (S.L : ℝ) ^ S.mM) → k ≤ (walkSeq S n mw' hmw hC).mM →
       x ≤ ((walkSeq S n mw' hmw hC).L : ℝ) ^ (walkSeq S n mw' hmw hC).mM := fun h hk => h (walkSeq S n mw' hmw hC) hTL hk
   have hsmE := mw_bs (S := (walkSeq S n mw' hmw hC)) (N := N) R₀ hTL (200 * R₀.L) hδ₀ hγb hCYdef hK1 hK1def (hMwT hnBs (by omega))
@@ -455,6 +474,8 @@ theorem unit_pieces_perS {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (h
   exact
     { famY := ⟨_, _, bY, by positivity, hYf⟩
       famF₀ := ⟨bF, hfamF.mono_dom hsubQ⟩
+      radF := hradF
+      expF₀ := fun Φ hΦ hWC => hexpF Φ ⟨hΦ.of_sub hsubQ, hWC⟩
       cG'_le := hcG'1
       famF := ⟨bF, hfamF.mono_dom fun q r Φ h => hsubQ q r Φ (hsubX q r Φ h)⟩
       restrF := hRF

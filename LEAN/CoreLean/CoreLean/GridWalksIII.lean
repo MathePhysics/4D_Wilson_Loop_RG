@@ -1,8 +1,9 @@
 module
 
-public import CoreLean.LGStmt
-public import CoreLean.RealWalkFamiliesII
+public import CoreLean.GridLocalUnits
 public import CoreLean.GridParam
+public import CoreLean.RealWalkFamiliesII
+public import CoreLean.LGStmt
 
 @[expose] public section
 

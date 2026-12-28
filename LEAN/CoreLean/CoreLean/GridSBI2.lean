@@ -22,11 +22,17 @@ open Lattices WalkLocal WalkFamilies WalkBridge PartitionUnity RetainedUnit Latt
 
 variable {N : ℕ}
 
-/-- The points of `𝐁` with their blocks in the torus are the fixed points of `bc`. -/
-lemma mem_BD_univ_iff (S : SeqDom) (y : Site (SequenceAverages.N0 S)) :
-    y ∈ SFBounds.BD S (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))) ↔ bc S.toDomSeq y = y := by
-  rw [mem_BD_iff]
-  exact ⟨fun h => h.1, fun h => ⟨h, fun _ _ => trivial⟩⟩
+/-- The points of `𝐁` with their blocks in a wide domain are the fixed points of `bc` in the domain: the blocks of the
+positive scales lie in it. -/
+lemma mem_BD_wide_iff (S : SeqDom) {D : Set (Site (SequenceAverages.N0 S))} (hW : SFBounds.WideDom S D)
+    (y : Site (SequenceAverages.N0 S)) : y ∈ SFBounds.BD S D ↔ bc S.toDomSeq y = y ∧ y ∈ D := by
+  constructor
+  · intro h
+    have h' := (mem_BD_iff S D y).1 h
+    exact ⟨h'.1, h'.2 y h'.1⟩
+  · rintro ⟨hb, hy⟩
+    have hd := (mem_detB_iff_bc _ y).2 hb
+    exact (SFBounds.mem_BD S).2 ⟨hd, by_contra fun hnot => (point_of_not_blk_subset hW hd hnot).1 hy⟩
 
 namespace WGrid
 
@@ -37,8 +43,8 @@ lemma corner_pt [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config N 
     {U' : Config N (SequenceAverages.N0 G.T')} {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q)
     (f : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ) {x : Site (SequenceAverages.N0 G.T)}
     (hx : G.NearC q (G.Rd q.1 : ℤ) x) :
-    blockSiteCorner hG G.T' (G.T'.ef ⁻¹' Set.univ) (G.τ.transportL G.X f) (G.τ.map x) =
-      blockSiteCorner hG G.T (G.T.ef ⁻¹' Set.univ) f x := by
+    blockSiteCorner hG G.T' (G.T'.ef ⁻¹' G.ΩD') (G.τ.transportL G.X f) (G.τ.map x) =
+      blockSiteCorner hG G.T (G.T.ef ⁻¹' G.ΩD) f x := by
   classical
   have hNB := G.hNB _ hq.2.2.1
   have hNB' := G.hNB' _ hq.2.2.1
@@ -57,19 +63,21 @@ lemma corner_pt [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config N 
   have hiff : bc G.T'.toDomSeq (G.τ.map x) = G.τ.map x ↔ bc G.T.toDomSeq x = x :=
     ⟨fun h => G.τ.injOn hbX hxX (hbc.symm.trans h), fun h => hbc.trans (congrArg G.τ.map h)⟩
   rw [blockSiteCorner_apply, blockSiteCorner_apply, G.τ.transportL_map_mem f hxX hxX]
-  by_cases hb : bc G.T.toDomSeq x = x
-  · rw [ite_eq_left_of_eq_true _ _ (eq_true ((mem_BD_univ_iff G.T x).2 hb)),
-      ite_eq_left_of_eq_true _ _ (eq_true ((mem_BD_univ_iff G.T' _).2 (hiff.2 hb)))]
-  · rw [ite_eq_right_of_eq_false _ _ (eq_false fun h => hb ((mem_BD_univ_iff G.T x).1 h)),
-      ite_eq_right_of_eq_false _ _ (eq_false fun h => hb (hiff.1 ((mem_BD_univ_iff G.T' _).1 h)))]
+  have hiffD : (bc G.T'.toDomSeq (G.τ.map x) = G.τ.map x ∧ G.τ.map x ∈ G.T'.ef ⁻¹' G.ΩD') ↔
+      (bc G.T.toDomSeq x = x ∧ x ∈ G.T.ef ⁻¹' G.ΩD) := and_congr hiff (G.hDcorr x hxX)
+  by_cases hb : bc G.T.toDomSeq x = x ∧ x ∈ G.T.ef ⁻¹' G.ΩD
+  · rw [ite_eq_left_of_eq_true _ _ (eq_true ((mem_BD_wide_iff G.T Fact.out x).2 hb)),
+      ite_eq_left_of_eq_true _ _ (eq_true ((mem_BD_wide_iff G.T' Fact.out _).2 (hiffD.2 hb)))]
+  · rw [ite_eq_right_of_eq_false _ _ (eq_false fun h => hb ((mem_BD_wide_iff G.T Fact.out x).1 h)),
+      ite_eq_right_of_eq_false _ _ (eq_false fun h => hb (hiffD.1 ((mem_BD_wide_iff G.T' Fact.out _).1 h)))]
 
 /-- **`E` of the walk sequence commutes with the transport on `X`** on the functions supported within `R_d` of the centre
 of a cube with `CubeOK`. -/
 lemma corner_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config N (SequenceAverages.N0 G.T)}
     {U' : Config N (SequenceAverages.N0 G.T')} {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q)
     (f : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ) (hf : ∀ x, f x ≠ 0 → G.NearC q (G.Rd q.1 : ℤ) x) :
-    blockSiteCorner hG G.T' (G.T'.ef ⁻¹' Set.univ) (G.τ.transportL G.X f) =
-      G.τ.transportL G.X (blockSiteCorner hG G.T (G.T.ef ⁻¹' Set.univ) f) := by
+    blockSiteCorner hG G.T' (G.T'.ef ⁻¹' G.ΩD') (G.τ.transportL G.X f) =
+      G.τ.transportL G.X (blockSiteCorner hG G.T (G.T.ef ⁻¹' G.ΩD) f) := by
   classical
   have hp0 : piProj hG (0 : Matrix (Fin N) (Fin N) ℂ) = 0 := by simpa using proj_smul hG 0 (0 : Matrix (Fin N) (Fin N) ℂ)
   funext y
@@ -142,50 +150,50 @@ variable (G : WGrid)
 theorem localOp_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config N (SequenceAverages.N0 G.T)}
     {U' : Config N (SequenceAverages.N0 G.T')} {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q)
     (g : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ) :
-    G.τ.transportL (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0))
+    G.τ.transportL (G.cb q ((G.DL q (G.hjT hq)).ρ 0))
         (blockDirichletLocalOp G.hM G.hR G.hme G.heM G.hD hG U q g) =
       blockDirichletLocalOp G.hM' G.hR' G.hme G.heM' G.hD' hG U' (G.cm q)
-        (G.τ.transportL (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0)) g) := by
+        (G.τ.transportL (G.cb q ((G.DL q (G.hjT hq)).ρ 0)) g) := by
   obtain ⟨h1, -, h3, -⟩ := G.dir_op_eq hq
-  obtain ⟨hΩX, hΩmap, hΩ'⟩ := G.ball_map hq (G.hjT hq)
+  obtain ⟨hΩX, hΩmap, hΩ'⟩ := G.cb_map hq (G.hjT hq)
   obtain ⟨hfac, hRN, hRN', hGp⟩ := G.loc_ingr hG hq
   have e1 : blockDirichletLocalOp G.hM G.hR G.hme G.heM G.hD hG U q =
       blockSiteOp hG (G.DL q (G.hjT hq)).toSeqDom
-        (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0)) U := by
+        (G.cb q ((G.DL q (G.hjT hq)).ρ 0)) U := by
     unfold blockDirichletLocalOp
     exact (dite_eq_left_of_eq_true (eq_true hq.1)).trans
       (congrArg (fun Ω => blockSiteOp hG (G.DL q (G.hjT hq)).toSeqDom Ω U) h1)
   have e2 : blockDirichletLocalOp G.hM' G.hR' G.hme G.heM' G.hD' hG U' (G.cm q) =
       blockSiteOp hG (G.DL' q (G.hjT' hq)).toSeqDom
-        (ballC (T := G.T') (hM := G.hM') (hR := G.hR') (G.cm q) ((G.DL q (G.hjT hq)).ρ 0)) U' := by
+        (G.cb' (G.cm q) ((G.DL q (G.hjT hq)).ρ 0)) U' := by
     unfold blockDirichletLocalOp
     exact (dite_eq_left_of_eq_true (eq_true hq.2.1)).trans
       (congrArg (fun Ω => blockSiteOp hG (G.DL' q (G.hjT' hq)).toSeqDom Ω U') h3)
   rw [e1, e2]
-  exact blockK_transport_gen (G.τ.transportL (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0)))
+  exact blockK_transport_gen (G.τ.transportL (G.cb q ((G.DL q (G.hjT hq)).ρ 0)))
     (PB := PBs (G.DL q (G.hjT hq)).toSeqDom hG
-      (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0)))
+      (G.cb q ((G.DL q (G.hjT hq)).ρ 0)))
     (Gp := SequenceOperators.Gp (G.DL q (G.hjT hq)).toSeqDom hG (fun _ => True)
       (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1
-      (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0)))
+      (G.cb q ((G.DL q (G.hjT hq)).ρ 0)))
     (Qs := Qsd (G.DL q (G.hjT hq)).toSeqDom U) (Q := Qd (G.DL q (G.hjT hq)).toSeqDom U)
     (PB' := PBs (G.DL' q (G.hjT' hq)).toSeqDom hG
-      (ballC (T := G.T') (hM := G.hM') (hR := G.hR') (G.cm q) ((G.DL q (G.hjT hq)).ρ 0)))
+      (G.cb' (G.cm q) ((G.DL q (G.hjT hq)).ρ 0)))
     (Gp' := SequenceOperators.Gp (G.DL' q (G.hjT' hq)).toSeqDom hG (fun _ => True)
       (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U' 1
-      (ballC (T := G.T') (hM := G.hM') (hR := G.hR') (G.cm q) ((G.DL q (G.hjT hq)).ρ 0)))
+      (G.cb' (G.cm q) ((G.DL q (G.hjT hq)).ρ 0)))
     (Qs' := Qsd (G.DL' q (G.hjT' hq)).toSeqDom U') (Q' := Qd (G.DL' q (G.hjT' hq)).toSeqDom U')
     (PBs_idem (G.DL q (G.hjT hq)).toSeqDom hG
-      (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0)))
+      (G.cb q ((G.DL q (G.hjT hq)).ρ 0)))
     (PBs_transport hG G.τ (G.DL q (G.hjT hq)) (G.DL' q (G.hjT' hq)) hΩX hΩmap hΩ'
       (fun y hy => G.inBD_iff hq hy)) hGp
     (fun g' => PBQd_transport hG G.τ G.hk G.hL (G.DL q (G.hjT hq)) (G.DL' q (G.hjT' hq)) U U' hΩX hΩmap hΩ'
-      (fun y hy => G.inBD_iff hq hy) (G.R q.1) hfac hRN hRN' _
+      (fun y hy => G.inBD_iff hq hy) (G.R q.1) (fun y hy => hfac y (G.cb_ball hy)) hRN hRN' _
       (fun z hz => Gp_supp (G.DL q (G.hjT hq)).toSeqDom hG (fun _ => True)
         (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1
-        (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0)) g' hz))
+        (G.cb q ((G.DL q (G.hjT hq)).ρ 0)) g' hz))
     (fun v hv => Qsd_transport_PB hG G.τ G.hk G.hL (G.DL q (G.hjT hq)) (G.DL' q (G.hjT' hq)) U U' hΩX hΩmap hΩ'
-      (fun y hy => G.inBD_iff hq hy) (G.R q.1) hfac hRN hRN' v hv) g
+      (fun y hy => G.inBD_iff hq hy) (G.R q.1) (fun y hy => hfac y (G.cb_ball hy)) hRN hRN' v hv) g
 
 end WGrid
 

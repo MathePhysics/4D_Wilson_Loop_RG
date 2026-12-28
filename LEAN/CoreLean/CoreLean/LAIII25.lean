@@ -42,7 +42,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 
 /-- **The constituents of the third kind at a quadruple** (see the module documentation). -/
 theorem third_quad_le {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -112,11 +112,11 @@ theorem third_quad_le {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).
       Sum.inr ⟨m, k⟩ ∈ K3 → consCc S n mw hmw' hC hmn (Sum.inr ⟨m, k⟩) ⊆ Y₀ → ∀ H₀ : Form1 N (SequenceAverages.N0 (TT)),
       (∀ μ x, H₀ μ x ∈ G.lieC) →
       RetainedSmallField.FieldBounds (TT) (RetainedSmallField.cube4 S m k.1) m Ub β
-        (η₁ * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ^ ((n - m) - 3)) H₀ →
-      ‖Kf (Sum.inr ⟨m, k⟩) H₀‖ ≤ Fc * η₁ * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ^ ((n - m) - 3))
+        (η₁ * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ^ ((n - m) - 3)) H₀ →
+      ‖Kf (Sum.inr ⟨m, k⟩) H₀‖ ≤ Fc * η₁ * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ^ ((n - m) - 3))
     -- the numbers of the sums
     {κ d : ℝ} (hκ : 0 ≤ κ) (hκκ : 5 ^ 4 * (κ + 1 + Real.log 2) ≤ κp - 1)
-    (hLω : (S.L : ℝ) ^ 4 * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ≤ 1 / 2)
+    (hLω : (S.L : ℝ) ^ 4 * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ≤ 1 / 2)
     (hd0 : 0 ≤ d) (hdY : d ≤ Y.card) :
     ‖∑ Y₀ ∈ (lat_piSide_finite (S := TT) hmn).toFinset.powerset.filter
           (fun Y₀ => enl2Cells S n mw hmw' hC hmn Y₀ = Y),
@@ -124,7 +124,7 @@ theorem third_quad_le {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).
           consTQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn (consCc S n mw hmw' hC hmn i) cset bset rM g
             (Quad.move U v) (Kf i) (Y₀ \ consCc S n mw hmw' hC hmn i) A‖ ≤
       Real.exp (14 ^ 4 * κp) * (4 ^ 4 * 5 * (S.L : ℝ) ^ 12 * (Fc * η₁)) * Real.exp (-(κ * d)) := by
-  set ω := Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) with hωd
+  set ω := Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) with hωd
   have hω0 : 0 ≤ ω := (Real.exp_pos _).le
   have hnk : n ≤ S.k := by omega
   -- the weights of the cubes

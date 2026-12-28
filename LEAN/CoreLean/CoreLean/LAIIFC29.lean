@@ -194,7 +194,7 @@ theorem VpairQ_three_grid_K (hG : GG.LieInput) (hGc : IsClosed GG.mats)
     (hα₀a_a : α₀_a ≤ a₆)
     (hα₁a_a : α₁_a ≤ a₆)
     (hα₁88_a : α₁_a / 2 ≤ 1 / 88)
-    (T'_a : ∀ j : ℕ, RetainedSmallField.RegularTerms (S := G.S) Q j α₀_a α₁_a E₀_a κ_a)
+    (T'_a : ∀ j : ℕ, RetainedSmallField.OldFamily (S := G.S) Q j α₀_a α₁_a E₀_a κ_a)
     (hET_a : ∀ j, E j = (T'_a j).E)
     {h_a : ℝ}
     (hh_a : 0 < h_a)
@@ -211,6 +211,8 @@ theorem VpairQ_three_grid_K (hG : GG.LieInput) (hGc : IsClosed GG.mats)
     (h6_a : 6 * α₀'_a ≤ G.S.L * α₀_a)
     (h2_a : 2 * α₁'_a ≤ G.S.L * α₁_a)
     (hrep_a : RetainedSmallField.PairSpaceRep Q (G.n + 1) Zq α₀'_a α₁'_a α₀'_a q Ux_a A'_a)
+    (harg_a : ∀ j X z, (RetainedSmallField.OldTerm.triple j X z).Mem OD → hatCells G.S G.n G.mw G.hmw G.hC hmn X ⊆ Y →
+      (restrictPairTo G.S Zq X q, restrictRealTo G.S Zq X Ux_a) ∈ (T'_a j).dom.arg X)
     (hUG_a : ∀ μ x, U μ x ∈ GG.carrier)
     (hUZ_a : ∀ μ x, x ∈ SequenceOperators.bondsOf (RetainedSmallField.fineSet G.S Zq) μ →
       U μ x = supportedConfigValue G.S (RetainedSmallField.fineSet G.S Zq) Ux_a μ x)
@@ -252,7 +254,7 @@ theorem VpairQ_three_grid_K (hG : GG.LieInput) (hGc : IsClosed GG.mats)
     (hα₀a_b : α₀_b ≤ a₆)
     (hα₁a_b : α₁_b ≤ a₆)
     (hα₁88_b : α₁_b / 2 ≤ 1 / 88)
-    (T'_b : ∀ j : ℕ, RetainedSmallField.RegularTerms (S := G.S') Q' j α₀_b α₁_b E₀_b κ_b)
+    (T'_b : ∀ j : ℕ, RetainedSmallField.OldFamily (S := G.S') Q' j α₀_b α₁_b E₀_b κ_b)
     (hET_b : ∀ j, E' j = (T'_b j).E)
     {h_b : ℝ}
     (hh_b : 0 < h_b)
@@ -269,6 +271,8 @@ theorem VpairQ_three_grid_K (hG : GG.LieInput) (hGc : IsClosed GG.mats)
     (h6_b : 6 * α₀'_b ≤ G.S'.L * α₀_b)
     (h2_b : 2 * α₁'_b ≤ G.S'.L * α₁_b)
     (hrep_b : RetainedSmallField.PairSpaceRep Q' (G.n + 1) Zq' α₀'_b α₁'_b α₀'_b (pairPush hZq hZq' q) Ux_b A'_b)
+    (harg_b : ∀ j X z, (RetainedSmallField.OldTerm.triple j X z).Mem OD' → hatCells G.S' G.n G.mw G.hmw' G.hC' hmn' X ⊆ Y.image G.cellMap →
+      (restrictPairTo G.S' Zq' X (pairPush hZq hZq' q), restrictRealTo G.S' Zq' X Ux_b) ∈ (T'_b j).dom.arg X)
     (hUG_b : ∀ μ x, U' μ x ∈ GG.carrier)
     (hUZ_b : ∀ μ x, x ∈ SequenceOperators.bondsOf (RetainedSmallField.fineSet G.S' Zq') μ →
       U' μ x = supportedConfigValue G.S' (RetainedSmallField.fineSet G.S' Zq') Ux_b μ x)
@@ -325,7 +329,7 @@ theorem VpairQ_three_grid_K (hG : GG.LieInput) (hGc : IsClosed GG.mats)
           cset bset rM g (Quad.move U v) ((consKfP hG Q OD E β cZ (fun X => restrictPairTo G.T Zq X q) (pairConfig G.T q) hc Θc) k) (Y \ consCc G.S G.n G.mw G.hmw G.hC hmn k) A := by
   obtain ⟨a₆, c₁₅, ha₆, hc₁₅, HF⟩ := RetainedUnit.consKfP_analyticAt_F12 hG hGc hconn R₀ P₀ hP₀
   refine ⟨a₆, c₁₅, ha₆, hc₁₅, ?_⟩
-  intro G hN h28 RW IH I0 IT IH' I0' IT' ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' 𝔔 hFH hF0 hFT hmM hvd hdN hdN' hmn hmn' hXcell hsz hTM hsz' hTM' c₄ κ κ' Bc a₅ ha₅ h4 κp βp Bp δ θ ccube cE γ RX c₁₂ C₁₉ hκ hPF hPF' cset bset cset' bset' hbset hcset rM g hrM hc₁₂ hlev' hR8' h𝔔' hloc' hcO' hRn hRn' U v hv hs U' v' hv' hs' Y hΦ hR hadmQ hadm𝔔 hMs hMs' h3s OD OD' hNt T T' hT hT' Q Q' E E' hE β β' hβ cZ cZ' hc Θc hc' Θc' Zq Zq' hZq hZq' q A hO2 hDP O hO hA hgO h𝔟K h𝔟K' hC₁₉_a hL_a h27_a hθ_a hr_a hc1_a hL9_a hβ_a hβ1_a hRM_a hRMT_a hcO_a hbO_a η_a hη_a hN4n_a hN2n_a hSL_a hSame_a hϱ_a hM'_a hn_a hR27_a hΩ2_a hML_a hβd_a hββ_a α₀_a α₁_a E₀_a κ_a hα₀_a hα₁_a hα₀a_a hα₁a_a hα₁88_a T'_a hET_a h_a hh_a hhα_a hηh_a hZq_a hYZ_a Ux_a A'_a α₀'_a α₁'_a hα₀'_a hα₁'_a h6_a h2_a hrep_a hUG_a hUZ_a hAZ_a hC₁₉_b hL_b h27_b hθ_b hr_b hc1_b hL9_b hβ_b hβ1_b hRM_b hRMT_b hbO_b η_b hη_b hN4n_b hN2n_b hSL_b hSame_b hϱ_b hM'_b hn_b hR27_b hΩ2_b hML_b hβd_b hββ_b α₀_b α₁_b E₀_b κ_b hα₀_b hα₁_b hα₀a_b hα₁a_b hα₁88_b T'_b hET_b h_b hh_b hhα_b hηh_b hZq_b hYZ_b Ux_b A'_b α₀'_b α₁'_b hα₀'_b hα₁'_b h6_b h2_b hrep_b hUG_b hUZ_b hAZ_b hinK h𝔟S h𝔟S' hinS
+  intro G hN h28 RW IH I0 IT IH' I0' IT' ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' 𝔔 hFH hF0 hFT hmM hvd hdN hdN' hmn hmn' hXcell hsz hTM hsz' hTM' c₄ κ κ' Bc a₅ ha₅ h4 κp βp Bp δ θ ccube cE γ RX c₁₂ C₁₉ hκ hPF hPF' cset bset cset' bset' hbset hcset rM g hrM hc₁₂ hlev' hR8' h𝔔' hloc' hcO' hRn hRn' U v hv hs U' v' hv' hs' Y hΦ hR hadmQ hadm𝔔 hMs hMs' h3s OD OD' hNt T T' hT hT' Q Q' E E' hE β β' hβ cZ cZ' hc Θc hc' Θc' Zq Zq' hZq hZq' q A hO2 hDP O hO hA hgO h𝔟K h𝔟K' hC₁₉_a hL_a h27_a hθ_a hr_a hc1_a hL9_a hβ_a hβ1_a hRM_a hRMT_a hcO_a hbO_a η_a hη_a hN4n_a hN2n_a hSL_a hSame_a hϱ_a hM'_a hn_a hR27_a hΩ2_a hML_a hβd_a hββ_a α₀_a α₁_a E₀_a κ_a hα₀_a hα₁_a hα₀a_a hα₁a_a hα₁88_a T'_a hET_a h_a hh_a hhα_a hηh_a hZq_a hYZ_a Ux_a A'_a α₀'_a α₁'_a hα₀'_a hα₁'_a h6_a h2_a hrep_a harg_a hUG_a hUZ_a hAZ_a hC₁₉_b hL_b h27_b hθ_b hr_b hc1_b hL9_b hβ_b hβ1_b hRM_b hRMT_b hbO_b η_b hη_b hN4n_b hN2n_b hSL_b hSame_b hϱ_b hM'_b hn_b hR27_b hΩ2_b hML_b hβd_b hββ_b α₀_b α₁_b E₀_b κ_b hα₀_b hα₁_b hα₀a_b hα₁a_b hα₁88_b T'_b hET_b h_b hh_b hhα_b hηh_b hZq_b hYZ_b Ux_b A'_b α₀'_b α₁'_b hα₀'_b hα₁'_b h6_b h2_b hrep_b harg_b hUG_b hUZ_b hAZ_b hinK h𝔟S h𝔟S' hinS
   have hsm := hsm11_of G hTM
   have hsm' := hsm11_of' G hmM hTM'
   have hsmw := G.hsm_of hsz hTM
@@ -339,10 +343,10 @@ theorem VpairQ_three_grid_K (hG : GG.LieInput) (hGc : IsClosed GG.mats)
   have hsmP' : 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ) < (SequenceAverages.N0 G.T' : ℤ) := by
     linarith only [hsm', hP0]
   have hadmQ' := admissible_cells_push hmM hmn hR hsmP hsmP' hsmw hsmw' hΦ hadmQ
-  have hF1 := HF G.S G.n G.mw G.hmw G.hC G.hD ωH KH ω0 K0 ωT KT (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hmn cset bset rM g U v A Y (fun _ => hPF _) hv hs hadmQ hC₁₉_a hL_a h27_a hθ_a hr_a hc1_a hL9_a hβ_a hβ1_a hRM_a hRMT_a hcO_a hbO_a (retainedLinearisingLayerNorm_nonneg _ _ (fun _ => zero_le_one) _) hη_a hN4n_a hN2n_a Q hSL_a hSame_a hϱ_a hM'_a hn_a hR27_a hΩ2_a hML_a hβd_a hββ_a OD T hT E β cZ (pairConfig G.T q) hc Θc hα₀_a hα₁_a hα₀a_a hα₁a_a hα₁88_a T'_a hET_a hh_a hhα_a hηh_a hZq_a hYZ_a q Ux_a A'_a hα₀'_a hα₁'_a h6_a h2_a hrep_a hUG_a hUZ_a hAZ_a
+  have hF1 := HF G.S G.n G.mw G.hmw G.hC G.hD ωH KH ω0 K0 ωT KT (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hmn cset bset rM g U v A Y (fun _ => hPF _) hv hs hadmQ hC₁₉_a hL_a h27_a hθ_a hr_a hc1_a hL9_a hβ_a hβ1_a hRM_a hRMT_a hcO_a hbO_a (retainedLinearisingLayerNorm_nonneg _ _ (fun _ => zero_le_one) _) hη_a hN4n_a hN2n_a Q hSL_a hSame_a hϱ_a hM'_a hn_a hR27_a hΩ2_a hML_a hβd_a hββ_a OD T hT E β cZ (pairConfig G.T q) hc Θc hα₀_a hα₁_a hα₀a_a hα₁a_a hα₁88_a T'_a hET_a hh_a hhα_a hηh_a hZq_a hYZ_a q Ux_a A'_a hα₀'_a hα₁'_a h6_a h2_a hrep_a harg_a hUG_a hUZ_a hAZ_a
   replace hF1 := fun k hk hnp Cc hCc h𝔟 p hp => (hF1 k hk hnp Cc hCc h𝔟
     (fun c => (layerNorm_ge _ _ c).trans (tripleLayerNorm_rowsOf_le _ _)) p hp).1
-  have hF2 := HF G.S' G.n G.mw G.hmw' G.hC' G.hD' ωH' KH' ω0' K0' ωT' KT' (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hmn' cset' bset' rM g U' v' (G.transportNL A) (Y.image G.cellMap) (fun _ => hPF' _) hv' hs' hadmQ' hC₁₉_b hL_b h27_b hθ_b hr_b hc1_b hL9_b hβ_b hβ1_b hRM_b hRMT_b hcO' hbO_b (retainedLinearisingLayerNorm_nonneg _ _ (fun _ => zero_le_one) _) hη_b hN4n_b hN2n_b Q' hSL_b hSame_b hϱ_b hM'_b hn_b hR27_b hΩ2_b hML_b hβd_b hββ_b OD' T' hT' E' β' cZ' (pairConfig G.T' (pairPush hZq hZq' q)) hc' Θc' hα₀_b hα₁_b hα₀a_b hα₁a_b hα₁88_b T'_b hET_b hh_b hhα_b hηh_b hZq_b hYZ_b (pairPush hZq hZq' q) Ux_b A'_b hα₀'_b hα₁'_b h6_b h2_b hrep_b hUG_b hUZ_b hAZ_b
+  have hF2 := HF G.S' G.n G.mw G.hmw' G.hC' G.hD' ωH' KH' ω0' K0' ωT' KT' (retainedLinearisingRadius G.T.L c₄ κ κ' Bc) a₅ hmn' cset' bset' rM g U' v' (G.transportNL A) (Y.image G.cellMap) (fun _ => hPF' _) hv' hs' hadmQ' hC₁₉_b hL_b h27_b hθ_b hr_b hc1_b hL9_b hβ_b hβ1_b hRM_b hRMT_b hcO' hbO_b (retainedLinearisingLayerNorm_nonneg _ _ (fun _ => zero_le_one) _) hη_b hN4n_b hN2n_b Q' hSL_b hSame_b hϱ_b hM'_b hn_b hR27_b hΩ2_b hML_b hβd_b hββ_b OD' T' hT' E' β' cZ' (pairConfig G.T' (pairPush hZq hZq' q)) hc' Θc' hα₀_b hα₁_b hα₀a_b hα₁a_b hα₁88_b T'_b hET_b hh_b hhα_b hηh_b hZq_b hYZ_b (pairPush hZq hZq' q) Ux_b A'_b hα₀'_b hα₁'_b h6_b h2_b hrep_b harg_b hUG_b hUZ_b hAZ_b
   replace hF2 := fun k hk hnp Cc hCc h𝔟 p hp => (hF2 k hk hnp Cc hCc h𝔟
     (fun c => (layerNorm_ge _ _ c).trans (tripleLayerNorm_rowsOf_le _ _)) p hp).1
   obtain ⟨H1, H2⟩ := hKan₁_grid hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' hmM hvd hdN hdN' hmn hmn' hTM hTM' cset bset cset' bset' rM g U v U' v' hR hMs hMs' h3s OD OD' hNt T T' hT hT' Q Q' E E' β β' cZ cZ' hc Θc hc' Θc' hZq hZq' q A hF1 hF2 h𝔟K h𝔟K'

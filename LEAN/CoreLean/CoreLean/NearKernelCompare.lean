@@ -1,11 +1,11 @@
 module
 
-public import CoreLean.NearKernelIdent
-public import CoreLean.NearFunctionInv
-public import CoreLean.NearFunctionWard
+public import CoreLean.ActionWard
 public import CoreLean.NearCrossTerms
 public import CoreLean.NearFarPairs
-public import CoreLean.ActionWard
+public import CoreLean.NearCoeffIdentity
+public import CoreLean.NearKernelIdent
+public import CoreLean.NearFunctionInv
 
 @[expose] public section
 
@@ -76,7 +76,7 @@ theorem kernel_compare (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
       (c : ZoneChart S Q (cube0 S n k) j hj) (c_u : ZoneChart S Q univ j hj), 3 ≤ ngR S n j →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ → c₁₅ * min α₀ α₁ ≤ 1 / 32 → 0 < E₀ →
       2 ^ 9 * (6 * Real.log 2 + 1) + 3 ≤ κ →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (βj : ℝ)
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ) (βj : ℝ)
       (P Pa : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ),
       (∀ B₁ B₂ : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG,
         polForm S c_u T.E B₁ B₂ = ∑ b, ∑ b', P b b' * Matrix.trace ((B₁ b : Mat) * (B₂ b' : Mat))) →

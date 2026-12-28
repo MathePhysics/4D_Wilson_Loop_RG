@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.NestedBoxes7
 public import CoreLean.NestedBoxes9
 
 @[expose] public section
@@ -99,7 +100,7 @@ theorem nested_ii (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
       {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
       (∀ z ∈ X, ∀ w ∉ Z, gridSide S (S.L ^ S.mM) m / 2 ≤ dist z w) →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
       CM * Real.exp (-(1 / 2) * (P₀.δ / 2) * (S.L : ℝ) ^ S.mM) ≤ min α₀ α₁ →
     ∀ rZ : ℝ, 0 < rZ → rZ ≤ rB → rZ ≤ cq * min α₀ α₁ →
     ∀ B : LBond (zoneT S Q Z' j (hjn.trans hnk)) → G.lieCSubmodule hG,

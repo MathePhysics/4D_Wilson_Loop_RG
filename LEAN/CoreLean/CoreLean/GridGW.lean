@@ -41,28 +41,12 @@ theorem gwF_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
     (u : Form1 N (SequenceAverages.N0 G.T)) :
     gwF G.hM' G.hR' G.hme G.heM' G.hD' hG U' (G.cm q) (G.τ.transportF1 G.X u) =
       G.τ.transportF1 G.X (gwF G.hM G.hR G.hme G.heM G.hD hG U q u) := by
-  set Ω := ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0) with hΩdef
-  have hΩsub : ∀ z, hWDir _ G.hM G.hR G.hD q z ≠ 0 → z ∈ Ω := fun z hz =>
-    enl_zero_subset_ballC G.hme G.heM q (G.hjT hq) (hWDir_ne_enl G.hD q hz)
-  -- the inner factor `h_□u`, carried by the ball of `G_□`
-  set w := HL (hWDir _ G.hM G.hR G.hD q) u with hwdef
-  have hwΩ : G.τ.transportF1 G.X w = G.τ.transportF1L Ω w := by
-    funext ν
-    refine (G.τ.transportL_eq_X (w _) fun z hz => ?_).symm
-    show ((hWDir _ G.hM G.hR G.hD q z : ℝ) : ℂ) • u _ z = 0
-    by_cases h0 : hWDir _ G.hM G.hR G.hD q z = 0
-    · rw [h0]; simp
-    · exact absurd (hΩsub z h0) hz
-  -- `G_□w` vanishes off the ball
-  have hGΩ : G.τ.transportF1L Ω (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q w) =
-      G.τ.transportF1 G.X (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q w) := by
-    funext ν
-    exact G.τ.transportL_eq_X _ fun z hz => G.vectorCubeGreen_supp hG hq w _ hz
   show HL (hWDir _ G.hM' G.hR' G.hD' (G.cm q))
       (vectorCubeGreen G.hM' G.hR' G.hme G.heM' G.hD' hG U' (G.cm q)
         (HL (hWDir _ G.hM' G.hR' G.hD' (G.cm q)) (G.τ.transportF1 G.X u))) =
-    G.τ.transportF1 G.X (HL (hWDir _ G.hM G.hR G.hD q) (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q w))
-  rw [G.HL_transport hq, hwΩ, ← G.vectorCubeGreen_transport hG hq hρd w, hGΩ, G.HL_transport hq]
+    G.τ.transportF1 G.X (HL (hWDir _ G.hM G.hR G.hD q) (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q
+      (HL (hWDir _ G.hM G.hR G.hD q) u)))
+  rw [G.HL_transport hq, G.vectorCubeGreen_X hG hq hρd, G.HL_transport hq]
 
 /-- **The multiplication by `inC` (the indicator of the ball of the radius `M a_j` about the centre) under the
 transport on `X`.** -/
@@ -113,9 +97,9 @@ theorem ZG_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)} {U' : C
     (hρd : (G.Rd q.1 : ℤ) + 2 * ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) ≤ G.ρB q.1)
     (v : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ) :
     Zop G.hM' G.hR' G.hme G.heM' (inD_of_inDdir _ G.hM' G.hR' G.hD' hq.2.1) U'
-        (Gqaop G.hM' G.hR' G.hme G.heM' (inD_of_inDdir _ G.hM' G.hR' G.hD' hq.2.1) U' (G.τ.transportL G.X v)) =
+        (Gqaop G.hM' G.hR' G.hme G.heM' G.hD' hq.2.1 U' (G.τ.transportL G.X v)) =
       G.τ.transportL G.X (Zop G.hM G.hR G.hme G.heM (inD_of_inDdir _ G.hM G.hR G.hD hq.1) U
-        (Gqaop G.hM G.hR G.hme G.heM (inD_of_inDdir _ G.hM G.hR G.hD hq.1) U v)) := by
+        (Gqaop G.hM G.hR G.hme G.heM G.hD hq.1 U v)) := by
   have ha : (((SequenceAverages.a0 G.T' : ℝ) : ℂ) ^ 2)⁻¹ = (((SequenceAverages.a0 G.T : ℝ) : ℂ) ^ 2)⁻¹ := by
     rw [G.a0_eq]
   obtain ⟨hGa, hGs⟩ := G.Gqa_transport hq v
@@ -124,7 +108,7 @@ theorem ZG_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)} {U' : C
       (inD_of_inDdir _ G.hM' G.hR' G.hD' hq.2.1) U' (G.τ.transportL G.X _) =
     G.τ.transportL G.X ((((SequenceAverages.a0 G.T : ℝ) : ℂ) ^ 2)⁻¹ • ZqL G.hM G.hR G.hme G.heM
       (inD_of_inDdir _ G.hM G.hR G.hD hq.1) U _)
-  rw [ha, G.ZqL_transport hq hρd _ fun z hz => (G.ball_facts hq (hGs z hz)).2.2.2.1, map_smul]
+  rw [ha, G.ZqL_transport hq hρd _ fun z hz => (G.ball_facts hq (G.cb_ball (hGs z hz))).2.2.2.1, map_smul]
 
 /-- **`a₀²Z_□G'_□G'_□` under the transport on `X`**, on any function. -/
 theorem ZGG_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
@@ -132,11 +116,11 @@ theorem ZGG_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)} {U' : 
     (hρd : (G.Rd q.1 : ℤ) + 2 * ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) ≤ G.ρB q.1)
     (v : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ) :
     Zop G.hM' G.hR' G.hme G.heM' (inD_of_inDdir _ G.hM' G.hR' G.hD' hq.2.1) U'
-        (Gqaop G.hM' G.hR' G.hme G.heM' (inD_of_inDdir _ G.hM' G.hR' G.hD' hq.2.1) U'
-          (Gqaop G.hM' G.hR' G.hme G.heM' (inD_of_inDdir _ G.hM' G.hR' G.hD' hq.2.1) U' (G.τ.transportL G.X v))) =
+        (Gqaop G.hM' G.hR' G.hme G.heM' G.hD' hq.2.1 U'
+          (Gqaop G.hM' G.hR' G.hme G.heM' G.hD' hq.2.1 U' (G.τ.transportL G.X v))) =
       G.τ.transportL G.X (Zop G.hM G.hR G.hme G.heM (inD_of_inDdir _ G.hM G.hR G.hD hq.1) U
-        (Gqaop G.hM G.hR G.hme G.heM (inD_of_inDdir _ G.hM G.hR G.hD hq.1) U
-          (Gqaop G.hM G.hR G.hme G.heM (inD_of_inDdir _ G.hM G.hR G.hD hq.1) U v))) := by
+        (Gqaop G.hM G.hR G.hme G.heM G.hD hq.1 U
+          (Gqaop G.hM G.hR G.hme G.heM G.hD hq.1 U v))) := by
   rw [(G.Gqa_transport hq v).1]
   exact G.ZG_transport hq hρd _
 
@@ -160,21 +144,11 @@ theorem gwQ1A_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : C
     (f : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ) :
     gwQ1A G.hme G.heM' G.hD' hG U' (G.cm q) (G.τ.transportL G.X f) =
       G.τ.transportL G.X (gwQ1A G.hme G.heM G.hD hG U q f) := by
-  have hsM := sM_pos (S := G.T) q.1
-  have hball : ∀ z, hmulL (inC G.hM G.hR (q := q)) f z ≠ 0 →
-      z ∈ ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0) := fun z hz => by
-    refine G.mem_ball_of_le2 hq ?_
-    by_contra hfar
-    apply hz
-    show ((inC G.hM G.hR (q := q) z : ℝ) : ℂ) • f z = 0
-    unfold inC
-    rw [if_neg fun h => hfar (by linarith)]
-    simp
   show chiq (N := N) G.hM' G.hR' (G.cm q) (blockDirichletLocalInv G.hM' G.hR' G.hme G.heM' G.hD' hG U' (G.cm q)
       (hmulL (inC G.hM' G.hR' (q := G.cm q)) (G.τ.transportL G.X f))) =
     G.τ.transportL G.X (chiq (N := N) G.hM G.hR q (blockDirichletLocalInv G.hM G.hR G.hme G.heM G.hD hG U q
       (hmulL (inC G.hM G.hR (q := q)) f)))
-  rw [G.inC_transport hq, G.localInv_X hG hq _ hball,
+  rw [G.inC_transport hq, G.localInv_X hG hq,
     show chiq (N := N) G.hM' G.hR' (G.cm q) = hmulL (chiC G.hM' G.hR' (q := G.cm q)) from rfl, G.chi_transport hq]
   rfl
 
@@ -193,8 +167,8 @@ theorem gwQ1EA_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : 
     unfold chiC
     rw [if_neg hfar]
     simp
-  show blockSiteCorner hG G.T' (G.T'.ef ⁻¹' Set.univ) (gwQ1A G.hme G.heM' G.hD' hG U' (G.cm q) (G.τ.transportL G.X f)) =
-    G.τ.transportL G.X (blockSiteCorner hG G.T (G.T.ef ⁻¹' Set.univ) (gwQ1A G.hme G.heM G.hD hG U q f))
+  show blockSiteCorner hG G.T' (G.T'.ef ⁻¹' G.ΩD') (gwQ1A G.hme G.heM' G.hD' hG U' (G.cm q) (G.τ.transportL G.X f)) =
+    G.τ.transportL G.X (blockSiteCorner hG G.T (G.T.ef ⁻¹' G.ΩD) (gwQ1A G.hme G.heM G.hD hG U q f))
   rw [G.gwQ1A_transport hG hq f, G.corner_transport hG hq _ hnear]
 
 end WGrid

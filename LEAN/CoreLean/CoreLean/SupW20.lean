@@ -48,10 +48,10 @@ lemma cutoff_diffSel_local {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 
 /-- **(W2) locality of `fac·G'^T_ω𝒟'`**: it depends on the quadruple on `X(ω)` only. -/
-theorem supT_local (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (hM₃ : 3 ≤ S.mM)
+theorem supT_local {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] (hM₃ : 3 ≤ S.mM)
     (hm : 2 ≤ m') (he : 2 ≤ e) (hR₀ : 21 * S.L ≤ S.L ^ (e - m')) (RW : ℕ) (𝒟' : Option (Bool × Fin 4))
     (q : Cube S hM hR) (l : List (Cube S hM hR)) (hq) (hc) (Φ Φ' : Quad S N)
-    (h : Φ.EqOn Φ' (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).X) :
+    (h : Φ.EqOn Φ' (scalarWalkRev hD RW Fact.out q l hq hc).X) :
     LinearMap.toContinuousLinearMap (supFac S 𝒟' • (scalarDirichletWalkTLinear hM hR hme heM hD Φ.U q l *
       diffSel Φ.U 𝒟')) =
     LinearMap.toContinuousLinearMap (supFac S 𝒟' • (scalarDirichletWalkTLinear hM hR hme heM hD Φ'.U q l *
@@ -60,7 +60,7 @@ theorem supT_local (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.
       x + unit _ μ ∈ tcube S z.1 (cubeC hM hR (q := z)) 5 → Φ.U μ x = Φ'.U μ x := fun z hz μ x h1 h2 =>
     (h.2.1 μ x (tcube5_sub_Xrev q l hq hc hz h1) (tcube5_sub_Xrev q l hq hc hz h2)).1
   have hW : scalarDirichletWalkT hM hR hme heM hD Φ.U q l = scalarDirichletWalkT hM hR hme heM hD Φ'.U q l :=
-    scalar_dirichlet_walk_transpose_local_on_cubes hM hR hme heM hD Φ.U Φ'.U hM₃ hm he hR₀ (wideDom_univ S) q l hUV
+    scalar_dirichlet_walk_transpose_local_on_cubes hM hR hme heM hD Φ.U Φ'.U hM₃ hm he hR₀ Fact.out q l hUV
   refine ContinuousLinearMap.ext fun f => ?_
   have hC := cutoff_diffSel_local hD hM₃ q Φ.U Φ'.U 𝒟' f (hUV q List.mem_cons_self)
   simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.smul_apply, mul_apply_eq_comp]

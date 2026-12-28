@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.CubeCovOne2
+public import CoreLean.CubeCovNu
 public import CoreLean.CubeCovQ
 
 @[expose] public section

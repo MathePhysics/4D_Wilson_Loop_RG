@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.LAIII29
-public import CoreLean.LAIIFC28
-public import CoreLean.LAIII41
+public import CoreLean.LAIII39
+public import CoreLean.PairTerms3
+public import CoreLean.LAIIFC22
 
 @[expose] public section
 
@@ -38,7 +38,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 
 /-- **`ConsGoodAt` from the holomorphy at the fields of the lift** (see the module documentation). -/
 theorem consGoodAt_of_fieldQ {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)

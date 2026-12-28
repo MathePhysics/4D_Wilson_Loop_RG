@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.TW13
 public import CoreLean.FamE
 
 @[expose] public section
@@ -110,19 +111,22 @@ theorem hproj_family [NeZero N] (RW : ℕ) {G : GaugeGroup N} (𝔔 : DomFamily 
   · exact hproj_bound hD q.1 μ Φ.U f y
   · exact hproj_cov hD q.1 μ u f
 
-/-- **`Σ_□h²_□s_μ = s_μ`** on the torus. -/
-lemma hproj_sum (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (μ : Fin 4) (s : F1) :
+/-- **`Σ_□h²_□s_μ = s_μ`** for `s_μ` which vanishes outside `Ω_D`. -/
+lemma hproj_sum {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (μ : Fin 4) (s : F1)
+    (hs : ∀ x, S.ef x ∉ ΩD → s μ x = 0) :
     ∑ q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}, hprojL hD q.1 μ s = s μ := by
   funext x
   rw [Finset.sum_apply]
   simp only [hprojL_apply, h2D, ← Finset.sum_smul]
-  rw [← Complex.ofReal_sum, hWDir_sum_D hD (Set.mem_univ _), Complex.ofReal_one, one_smul]
+  by_cases hx : S.ef x ∈ ΩD
+  · rw [← Complex.ofReal_sum, hWDir_sum_D hD hx, Complex.ofReal_one, one_smul]
+  · rw [hs x hx, smul_zero]
 
 end HProj
 
 section Fam
 
-variable [NeZero N] {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+variable [NeZero N] {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
   {G : GaugeGroup N} {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {P : Quad S N → Prop}
 
 variable {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [NormedAddCommGroup E₂] [NormedSpace ℂ E₂]

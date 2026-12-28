@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.WalkSupportSet
+public import CoreLean.AA2d
 public import CoreLean.AA3c
 
 @[expose] public section
@@ -32,16 +34,14 @@ theorem qSmall_of_argument (G : GaugeGroup N) (hG : G.LieInput) {S : SeqDom} {n 
     {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hnk : n < S.k) (hT10 : 10 * S.L ^ S.mM < S.L ^ S.mT) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
-    {Ysh : Set (Tor (ellT S.L S.mT))}
+    {Ysh : Set (Tor (ellT S.L S.mT))} {W : Set (Site (SequenceAverages.N0 S))}
     {q : Cube (walkSeq S n mw hmw hC) hM hR} (hq : (toDomainsDirichlet _ hM hR hD).InD q) {r : ℕ} (hr : r ≤ RW)
-    (hsub : enl q (r + 9) ⊆ fineSet S Ysh)
+    (hsub : enl q (r + 9) ⊆ fineSet S (Ysh ∩ latSupport S W))
     (U : Config N (SequenceAverages.N0 S)) (A' : Form1 N (SequenceAverages.N0 S)) (hA'lie : ∀ μ x, A' μ x ∈ G.lieC)
     {n' : ℝ} (hn'0 : 0 ≤ n')
-    (hn' : ∀ x ∈ fineSet S Ysh, vectorBlockSpacing S x * ‖fun μ => A' μ x‖ +
-      vectorBlockSpacing S x ^ 2 * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (PairConcrete.aC S) U A' q x‖ ≤ n')
+    (hn' : FormBoundOn S (fineSet S (Ysh ∩ latSupport S W)) U A' n')
     {m₁ : ℕ} (hw : Odd (S.L ^ (m₁ + (q.1 : ℕ)))) {K : ℝ} (hK0 : 0 ≤ K)
     (u : CoverSite → GLN) (A : Fin 4 → CoverSite → Mat)
     (hu : ∀ x ∈ (boxOf (S.L ^ (m₁ + (q.1 : ℕ))) hw.pos (cubeLo hM hR q (r + 9)) (cubeHi hM hR q (r + 9))
@@ -82,8 +82,8 @@ theorem qSmall_of_argument (G : GaugeGroup N) (hG : G.LieInput) {S : SeqDom} {n 
     (fun μ x => (GaugeGroup.mem_lieCSubmodule hG).1
       (Submodule.smul_mem _ _ ((GaugeGroup.mem_lieCSubmodule hG).2 (hA'lie μ x))))
     (β := (S.L : ℝ) ^ 2 * n')
-    (fun μ x hx _ => formB_value S A' U hn'0 (hsite x hx) (hn' x (hsub hx)) μ)
-    (fun μ μ' ν x hx _ _ _ _ => formB_combined S A' U (hsite x hx) (hn' x (hsub hx)) μ μ' ν)
+    (fun μ x hx _ => formB_value S A' hn'0 (hsite x hx) (hn' x (hsub hx)).1 μ)
+    (fun μ μ' ν x hx _ h2 h3 h4 => formB_combined S A' U (hsite x hx) μ μ' ν ((hn' x (hsub hx)).2 μ' ν ⟨hsub hx, hsub h3, hsub h2, hsub h4⟩))
     hK0
   refine ⟨K + K, (S.L : ℝ) ^ 2 * n', by positivity, by positivity, by linarith, U, PairConcrete.aC S • A',
     fun μ x _ _ => by rw [hΦ]; rfl, hSW⟩

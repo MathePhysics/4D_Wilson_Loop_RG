@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.LAVIg
-public import CoreLean.LAIVPair
+public import CoreLean.LAIVCons
 
 @[expose] public section
 
@@ -55,7 +55,7 @@ theorem localised_action_vi_cont (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
     ∀ (S : SeqDom), hS S = h → ∀ {n : ℕ} (hj : n < S.k) (mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM)
       (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-      (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))),
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)],
     -- the sizes of `remainder_local` and of `rows_quad_data`
     (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (TT).R →
     2 * (S.L : ℝ) ≤ (((TT).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R → 22 * S.L ^ mw < S.L ^ S.mM →
@@ -85,7 +85,7 @@ theorem localised_action_vi_cont (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
       (∀ x, 0 < gf x) →
     ∀ (cset : Finset (Fin 4 × CoarseL (hS S) S.mT S.k n)) (bset : Finset (Fin 4 × FineL (hS S) S.mT S.k n)),
       (∀ c ∈ cset, c ∈ cO S n) → (∀ b ∈ bset, b ∈ bO S n) →
-    ∀ (Y : Finset (Tor (ellT (TT).L (TT).mT))),
+    ∀ (Y : Finset (Tor (ellT (TT).L (TT).mT))) {Yp : Set (Tor (ellT (TT).L (TT).mT))},
     -- the numbers of the sums of `VconsQ_pair`
     2 ≤ (TT).L → 27 ≤ (TT).R → (TT).toContSeq.r1 (1 / 2) (θ / 2) ≤ (((TT).R * (TT).L ^ (TT).mM : ℕ) : ℝ) →
     0 ≤ (TT).toContSeq.c1 (1 / 2) (θ / 2) → 9 ≤ (TT).L →
@@ -101,11 +101,11 @@ theorem localised_action_vi_cont (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
         RetainedSmallField.ZoneChart S Q (RetainedSmallField.box S n τ) τ.scale hj)
       {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ → α₀ ≤ a₆' → α₁ ≤ a₆' → α₀ ≤ a → α₁ ≤ a → 0 < E₀ →
       α₁ / 2 ≤ 1 / 88 →
-    ∀ (T'f : P → ∀ j : ℕ, RetainedSmallField.RegularTerms (S := S) Q j α₀ α₁ E₀ κ),
-      (∀ x j, Ef x j = (T'f x j).E) →
+    ∀ (T'f : P → ∀ j : ℕ, RetainedSmallField.OldFamily (S := S) Q j α₀ α₁ E₀ κ),
+      (∀ x j, Ef x j = (T'f x j).E) → (∀ x x' j, (T'f x j).dom = (T'f x' j).dom) →
       -- the continuity in the parameter: of the coefficients, and of the old terms at the real pairs
       (∀ j, Continuous fun x => βof x j) →
-      (∀ j X, RetainedSmallField.IsLocDomain S j X → ∀ z, ∀ q' ∈ RetainedSmallField.pairSpace₂ Q j X α₀ α₁,
+      (∀ j X, RetainedSmallField.IsLocDomain S j X → ∀ z, ∀ q', (∀ x, q' ∈ (T'f x j).dom.set X) →
         (∀ b, q'.1 b ∈ G.carrier) → (∀ b, q'.2 b ∈ G.lie) → Continuous fun x => (T'f x j).E X q' z) →
     ∀ {Bβ : ℝ}, 0 ≤ Bβ → (∀ x j, 1 ≤ j → j ≤ n → |βof x j| ≤ Bβ) →
     -- the pair `𝐔 = e^{ia₀A'}U` with a gauge field `U`, and its forms
@@ -114,8 +114,8 @@ theorem localised_action_vi_cont (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
       (K : Form2 N (SequenceAverages.N0 S)) (ψ : Form0 N (SequenceAverages.N0 S)) (p : Form1 N (SequenceAverages.N0 S)),
       (∀ b, q.1 b = expU ((Complex.I * PairConcrete.aC S) • A' b) * Ux b) → (∀ b, Ux b ∈ G.carrier) →
     -- its restrictions to the domains of the terms treated directly are representatives of their spaces
-      (∀ j X z, (RetainedSmallField.OldTerm.triple j X z).Mem OD → hatCells S n mw hmw' hC hmn X ⊆ Y →
-        X ⊆ Zq ∧ RetainedSmallField.PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2)
+      (∀ x j X z, (RetainedSmallField.OldTerm.triple j X z).Mem OD → hatCells S n mw hmw' hC hmn X ⊆ Y →
+        X ⊆ Zq ∧ (T'f x j).dom.ArgRep X
           (RetainedSmallField.restrictPairTo S Zq X q) (RetainedSmallField.restrictRealTo S Zq X Ux)
           (RetainedSmallField.restrictFormTo S Zq X A')) →
     -- the transports and the plaquettes of `𝐔` on the cubes of the action terms
@@ -135,7 +135,7 @@ theorem localised_action_vi_cont (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
     ∀ (UY : Config N (SequenceAverages.N0 (TT))), (∀ μ x, current (aC (TT)) hG UY μ x ∈ G.lieC) →
       WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ βh)
         ((TT).ef ⁻¹' RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y))
-        ⟨UY, 0, 0, critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY⟩ →
+        ⟨UY, 0, 0, critP (TT) hG ((TT).ef ⁻¹' Yp) UY⟩ →
       (∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ S m) // RetainedSmallField.IsGood S m k}),
         RetainedSmallField.cube0 S m k.1 ⊆
           RetainedSmallField.tildeNeg (TT) (piSide (S := TT) S.mM n) 2 (centreYc S n mw hmw' hC Y) →
@@ -185,7 +185,7 @@ theorem localised_action_vi_cont (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
     -- the numbers `κ` and `q`
       4 * κ ≤ κ₁ - 2 → 15 * κ + 1 ≤ κ₁ - 1 → 2 + 2 ^ 8 ≤ κ / 20 → 2 ^ 9 * (6 * Real.log 2 + 1) ≤ κ / 10 →
       5 ^ 4 * (κ + 1 + Real.log 2) ≤ κ₁ - 1 →
-      (S.L : ℝ) ^ 4 * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ≤ 1 / 2 →
+      (S.L : ℝ) ^ 4 * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ≤ 1 / 2 →
     ∀ qM : ℕ, 4 ≤ qM →
     -- the radius `ε` and the size `η₁`
     ∀ ε η₁ : ℝ, 0 < ε → ε ≤ rStarRL Krl cm hG rM S n mw hmw' hC c₁₂ C₁₉ θ βh a₄ B_H κ₁ / 2 →
@@ -211,7 +211,7 @@ theorem localised_action_vi_cont (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
       ContinuousAt (fun x => VpairQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM (gf x)
         (repQuad S n mw hmw' hC q Ux K ψ p)
         (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
-          (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY))
+          (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' Yp) UY))
         K₁₂ (RetainedSmallField.consK3 S n) (consCc S n mw hmw' hC hmn)
         (fun i => RetainedSmallField.consKfP (S := S) hG Q OD (Ef x) (βof x) cZ
           (fun X => RetainedSmallField.restrictPairTo S Zq X q) (RetainedSmallField.pairConfig S q) (fun _ _ => 0)
@@ -225,11 +225,11 @@ theorem localised_action_vi_cont (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
   refine ⟨c₀r, Krl, cm, cQ, CJ₁, CJ₂, CdJ, cr, Cb, a₆, c₁₅, cζ, a₆', c₁₅', cζ', c₀, a, Cct, C, C₂₀, c₁₅'', CM, pns,
     hc₀r, hcm, hcQ, hCJ₁, hCJ₂, hCdJ, hK1, hcr, hCb, ha₆, hc₁₅, hcζ, ha₆', hc₁₅', hcζ', hc₀, ha, hCct, hC0, hC₂₀,
     hc₁₅'', hCM, ?_⟩
-  intro S hSh n hj mw hmw' hC hM hR hD hlev hR2 hRM hML3w hR8 h22 RW ccube cE γ RX hQS hQSr hLD κp B δ θ IH I0 IT ωH
+  intro S hSh n hj mw hmw' hC hM hR ΩD hD hWD hlev hR2 hRM hML3w hR8 h22 RW ccube cE γ RX hQS hQSr hLD κp B δ θ IH I0 IT ωH
     KH ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅ hPF hκp0 hL2 hRMS hRMT hθ hr14 hC₁₉ hM6o h66 hmMo hLRo hRLo hexpθ κ₁ hκ₁2 hκp hc₁₂ a₄
-    B_H ha₄ hBH hγ hmn P _ gf hgf hg0 cset bset hcO hbO Y hL2T h27T hr1 hc1 hL9T hN' hN4T hN4 hRS hΩ hLS hML hML3 h10
+    B_H ha₄ hBH hγ hmn P _ gf hgf hg0 cset bset hcO hbO Y Yp hL2T h27T hr1 hc1 hL9T hN' hN4T hN4 hRS hΩ hLS hML hML3 h10
     hM6 Q hSL hSame hϱ hMQ hββ hβb OD Ef βof cZ α₀ α₁ E₀ κ hα₀ hα₁ hα₀₆ hα₁₆ hα₀₆' hα₁₆' hα₀a hα₁a hE₀ hα₁88 T'f
-    hET hβc hEc Bβ hBβ0 hBβ Zq q Ux A' K ψ p hrepR hUmem hrepX αa hαa hsαa hact hv hskew hadm UY hJ hadmY
+    hET hdom hβc hEc Bβ hBβ0 hBβ Zq q Ux A' K ψ p hrepR hUmem hrepX αa hαa hsαa hact hv hskew hadm UY hJ hadmY
     hAdY αg₀ αg₁ hαg₀ hαg₁ hsm C₁₇ hC₁₇ h16 gg hgg U₀ F hUY hqd c₀c c_u hCM_M hδM hℓ hsmall hκ9 hCM' βjf ℓr hRef
     hℓr hβw hκ4 hκ15 hκ20 hκd hκκ hLω qM hqM ε η₁ hε hεr ha7ε hc₁₂ε hη₁ hη₁0 hη₁c hη₁c' hsh hC1 hC2 hC1' hC2' hNt A AT
     x₀ hA hAT hYL hYne hYd K₁₂ hK hq₁r hq₂r
@@ -246,7 +246,7 @@ theorem localised_action_vi_cont (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
     hLA S hSh hj mw hmw' hC hD hlev hR2 hRM hML3w hR8 h22 hQS hQSr hLD hPF hκp0 hL2 hRMS hRMT hθ hr14 hC₁₉ hM6o h66
       hmMo hLRo hRLo hexpθ hκ₁2 hκp hc₁₂ ha₄ hBH hγ hmn (gf x) (hg0 x) cset bset hcO hbO Y hL2T h27T hr1 hc1 hL9T hN'
       hN4T hN4 hRS hΩ hLS hML hML3 h10 hM6 Q hSL hSame hϱ hMQ hββ hβb OD (Ef x) (βof x) cZ hα₀ hα₁ hα₀₆ hα₁₆ hα₀₆'
-      hα₁₆' hα₀a hα₁a hE₀ hα₁88 (T'f x) (hET x) hBβ0 (hBβ x) q Ux A' K ψ p hrepR hUmem hrepX hαa hsαa hact hv
+      hα₁₆' hα₀a hα₁a hE₀ hα₁88 (T'f x) (hET x) hBβ0 (hBβ x) q Ux A' K ψ p hrepR hUmem (hrepX x) hαa hsαa hact hv
       hskew hadm UY hJ hadmY hAdY hαg₀ hαg₁ hsm C₁₇ hC₁₇ h16 gg hgg U₀ F hUY hqd c₀c (c_u x) hCM_M hδM hℓ hsmall hκ9
       hCM' (βjf x) (ℓr x) (hRef x) (hℓr x) (hβw x) hκ4 hκ15 hκ20 hκd hκκ hLω qM hqM ε η₁ hε hεr ha7ε hc₁₂ε hη₁ hη₁0 hη₁c hη₁c'
       hsh hC1 hC2 hC1' hC2' hNt A AT hx.1.le hx.2.le hYL hYne hYd K₁₂ hK
@@ -257,10 +257,10 @@ theorem localised_action_vi_cont (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
     simp [RetainedSmallField.consK3] at hi
   -- the critical quadruple has `𝔤^c`-valued entries and a zero second entry
   have hvY : LieCQuad G ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
-      (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY) :=
+      (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' Yp) UY) :=
     ⟨fun _ _ => (G.lieCSubmodule hG).zero_mem, fun _ _ _ => (G.lieCSubmodule hG).zero_mem,
       fun _ => (G.lieCSubmodule hG).zero_mem, fun μ x => by
-        change critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY μ x ∈ G.lieC
+        change critP (TT) hG ((TT).ef ⁻¹' Yp) UY μ x ∈ G.lieC
         unfold critP
         split_ifs
         · exact hJ μ x
@@ -268,10 +268,10 @@ theorem localised_action_vi_cont (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
   -- the parameter `(x, H)` of the functions of the constituents: `E(x)`, `β_o(x)` and the field `H`
   have hβc' : ∀ j, Continuous fun y : P × Form1 N (SequenceAverages.N0 (TT)) => βof y.1 j := fun j =>
     (hβc j).comp continuous_fst
-  have hEc' : ∀ j X, RetainedSmallField.IsLocDomain S j X → ∀ z, ∀ q' ∈ RetainedSmallField.pairSpace₂ Q j X α₀ α₁,
+  have hEc' : ∀ j X, RetainedSmallField.IsLocDomain S j X → ∀ z, ∀ q', (∀ y : P × Form1 N (SequenceAverages.N0 (TT)), q' ∈ (T'f y.1 j).dom.set X) →
       (∀ b, q'.1 b ∈ G.carrier) → (∀ b, q'.2 b ∈ G.lie) →
       Continuous fun y : P × Form1 N (SequenceAverages.N0 (TT)) => (T'f y.1 j).E X q' z :=
-    fun j X hX z q' hq' h1 h2 => (hEc j X hX z q' hq' h1 h2).comp continuous_fst
+    fun j X hX z q' hq' h1 h2 => (hEc j X hX z q' (fun x => hq' (x, 0)) h1 h2).comp continuous_fst
   unfold VpairQ Vcons
   refine (((hL x₀ hx₀).2.2.2.1 hA hAT).1.comp hgf.continuousAt).add
     (((hL x₀ hx₀).2.2.2.1 hA hAT).2.1.comp hgf.continuousAt) |>.add
@@ -296,8 +296,8 @@ theorem localised_action_vi_cont (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
     · rw [← hq₁]
       exact (hf x hx).2.2.2.1
     · rw [← hq₁]
-      exact (hf x hx).2.2.2.2 hq₁r hq₂r t ht (fun y : P × Form1 N (SequenceAverages.N0 (TT)) => Ef y.1)
-        (fun y => βof y.1) (fun y => T'f y.1) (fun y j => hET y.1 j) hβc' hEc' Prod.snd continuous_snd _ rfl
+      exact (((hf x hx).2.2.2.2 t ht).1 hq₁r hq₂r).1 (fun y : P × Form1 N (SequenceAverages.N0 (TT)) => Ef y.1)
+        (fun y => βof y.1) (fun y => T'f y.1) (fun y j => hET y.1 j) (fun y j => hdom y.1 x j) hβc' hEc' Prod.snd continuous_snd _ rfl
   · -- a constituent of the third kind, at `q^Y` and `A^T`
     simp only [if_neg (hK3 i (Finset.mem_filter.1 hi).1)]
     have hf := fun x (hx : x ∈ {x | ‖(gf x : ℂ) • A‖ < ε ∧ ‖(gf x : ℂ) • AT‖ < ε}) =>
@@ -309,8 +309,8 @@ theorem localised_action_vi_cont (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
       (fun x hx => ((((hL x hx).2.2.2.1 hx.1 hx.2).2.2 _ _ (hf x₀ hx₀).2.1).2.comp
         hgf.continuousAt).continuousWithinAt)
       (fun x hx => (hf x hx).2.2.2.1) (fun x hx t ht => ?_)
-    exact (hf x hx).2.2.2.2 t ht (fun y : P × Form1 N (SequenceAverages.N0 (TT)) => Ef y.1) (fun y => βof y.1)
-      (fun y => T'f y.1) (fun y j => hET y.1 j) hβc' hEc' Prod.snd continuous_snd _ rfl
+    exact ((hf x hx).2.2.2.2 t ht).1 (fun y : P × Form1 N (SequenceAverages.N0 (TT)) => Ef y.1) (fun y => βof y.1)
+      (fun y => T'f y.1) (fun y j => hET y.1 j) (fun y j => hdom y.1 x j) hβc' hEc' Prod.snd continuous_snd _ rfl
 
 end RetainedUnit
 end CoreLean

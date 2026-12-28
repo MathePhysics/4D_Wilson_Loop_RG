@@ -58,6 +58,26 @@ namespace WilsonLoop
 
 variable {N : ℕ}
 
+/-! ### The supports of a step -/
+
+namespace Label
+
+variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ}
+  (ℓ : Label C n) {hk : n < C.k}
+  (hLR : 27 < 8 * C.L * C.R (n + 1)) (Ω : ℓ.newRegions hk) {r : ℝ} {L : ℕ}
+  {K : MinimiserConstants G r L} {heM₁ : K.eM₁ ≤ C.mT + C.k}
+
+/-- **A support of the sequence of a step contains the blocks of the bonds meeting `Ω_{n+1}`**
+(Core, the remark after `def:support`): of the bonds of `T^{(i)}`, `i ≤ n + 1`, for a sequence
+which fits the numbers of `thm:minimiser` (`DomainSeq.Support.bondCells_subset_sites`). -/
+theorem bondCells_subset_support (W : (ℓ.stepSeq hLR Ω).Support K.eM₁ heM₁ K.R₂)
+    (hK : K.Fits (ℓ.stepSeq hLR Ω)) {i : ℕ} (hi : i ≤ C.k) (hin : i ≤ n + 1)
+    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ C.bondsMeeting i hi ((ℓ.stepSeq hLR Ω).Ω (n + 1))) :
+    C.bondCells hi b ⊆ W.sites :=
+  W.bondCells_subset_sites hK.two_mul_L_le hK.two_le_R₂_mul hi (by omega) hin hb
+
+end Label
+
 /-! ### The case of a step -/
 
 namespace HistoryTests
@@ -77,6 +97,85 @@ theorem continuous_stepNewData (Vo : GField G (C.cellNum n)) :
 
 variable [NeZero N] {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L} {hr : G.IsLogRadius r}
   {hG : G.LieInput}
+
+/-- **`V^{(n)}_W` is the fixed field `V^{out}_n` on `𝖿'`** (Core, the proof of
+`thm:fluctuation-coordinates`, the case of a step), for `W ∈ 𝒲` and `ε' ≤ a^v_1` in the setting
+of `thm:minimiser` (`DomainSeq.fieldAverage_cast_apply_of_mem_fixedBonds`). -/
+theorem stepEvaluationFieldAt_cast_apply_of_mem_fixedBonds (hS : H.MinimiserSetting K hr hG eMc)
+    (hε : H.newDataConstant ε ≤ H.cubeTest.a₁v) (hw : w ∈ H.stepRegularSet ℓ hLR Ω W.sites V ε Vo)
+    {b : Fin 4 × Site (C.L * C.cellNum (n + 1))}
+    (hb : b ∈ (ℓ.stepCoordinateSets hLR Ω).fixedBonds) :
+    (H.stepEvaluationFieldAt ℓ hLR Ω W.sites V w Vo).cast
+        (C.L_mul_cellNum_succ (by omega)).symm b.1 b.2 =
+      Vo.cast (C.L_mul_cellNum_succ (by omega)).symm b.1 b.2 := by
+  have hK := hS.fits (by norm_num) (ℓ.stepSeq hLR Ω)
+  have h := (ℓ.stepSeq hLR Ω).fieldAverage_cast_apply_of_mem_fixedBonds hk hK.two_mul_L_le
+    (hS.axialMinimiser_mem _ W H.𝔱 hε hw).2
+    (fun c hc ↦ ℓ.bondCells_subset_support hLR Ω W hK hk le_rfl hc) hb
+  rwa [stepNewData, Data.withStep_self] at h
+
+/-- **The averages of `V^{(n)}_W` on `𝖼(Ω_{n+1})` are `W`** (Core, the proof of
+`thm:fluctuation-coordinates`, the case of a step: `M(V^{(n)}_W)(c) = M^{n+1}(U_{n+1})(c) = W(c)`),
+for `W ∈ 𝒲` and `ε' ≤ a^v_1` in the setting of `thm:minimiser`: `c` is a bond of the layer
+`Γ_{n+1}`, where `U_{n+1}` has the data `W`
+(`DomainSeq.fieldAverage_succ_apply_of_mem_fieldsWithData`, `Label.stepSeq_Ω_add_two`). -/
+theorem coarseAverage_stepEvaluationFieldAt (hS : H.MinimiserSetting K hr hG eMc)
+    (hε : H.newDataConstant ε ≤ H.cubeTest.a₁v)
+    (hw : w ∈ H.stepRegularSet ℓ hLR Ω W.sites V ε Vo) :
+    coarseAverage H.cubeTest.hr (ℓ.stepCoordinateSets hLR Ω)
+      ((H.stepEvaluationFieldAt ℓ hLR Ω W.sites V w Vo).cast
+        (C.L_mul_cellNum_succ (by omega)).symm) = w := by
+  funext c
+  have h := (ℓ.stepSeq hLR Ω).fieldAverage_succ_apply_of_mem_fieldsWithData hk
+    (hS.axialMinimiser_mem _ W H.𝔱 hε hw).2 (Label.stepSeq_Ω_add_two Ω) c.2
+    (ℓ.bondCells_subset_support hLR Ω W (hS.fits (by norm_num) (ℓ.stepSeq hLR Ω)) hk le_rfl c.2)
+  rw [fieldAverage_succ, stepNewData, Data.withStep_succ, stepNewField,
+    GField.glue_of_mem c.2] at h
+  exact h
+
+/-- **`W ↦ V^{(n)}_W` on `𝖻(Ω_{n+1})` is continuous on `𝒲`** (Core, the proof of
+`thm:fluctuation-coordinates`, the case of a step, from `thm:background-field`(iii)), for
+`ε' ≤ a^v_1` in the setting of `thm:minimiser`, if the minimiser is continuous on the data regular
+with the constant `ε'` (`MinimiserConstants.IsMinimalOrbit.exists_continuousOn_axialMinimiser`).
+At a bond of `𝖻(Ω_{n+1})`, `M^n(U_{n+1})` reads `U_{n+1}` on the blocks of order `n` of the bond,
+which lie in `W ∩ Ω_{n-1}`, where `U_{n+1} ∈ 𝔘(B_3 ε')` has the plaquettes of the domain of the
+averages (`mem_fineAvgDomainOn_of_plaqDev_le_of_cells`, for `B_3 ε' < a^v_0 ≤ c₂`), on which the
+average is continuous (`continuousOn_evaluationField_apply`). -/
+theorem continuousOn_restrict_stepEvaluationFieldAt (hS : H.MinimiserSetting K hr hG eMc)
+    (hε : H.newDataConstant ε ≤ H.cubeTest.a₁v)
+    (hcont : ContinuousOn (axialMinimiser H.cubeTest.hr (ℓ.stepSeq hLR Ω) W.sites H.cubeTest.hG
+      H.𝔱 H.cubeTest.a₀v H.cubeTest.a₁v)
+      {V' | IsRegularData H.cubeTest.hr (ℓ.stepSeq hLR Ω) W.sites V' (H.newDataConstant ε)}) :
+    ContinuousOn (fun w ↦ GField.restrict (ℓ.stepCoordinateSets hLR Ω).fine
+        ((H.stepEvaluationFieldAt ℓ hLR Ω W.sites V w Vo).cast
+          (C.L_mul_cellNum_succ (by omega)).symm))
+      (H.stepRegularSet ℓ hLR Ω W.sites V ε Vo) := by
+  have hK := hS.fits (by norm_num) (ℓ.stepSeq hLR Ω)
+  have hα : 0 ≤ K.B₃ * max (H.newDataConstant ε) 0 := mul_nonneg K.B₃_nonneg (le_max_right _ _)
+  have hB₃ : K.B₃ * max (H.newDataConstant ε) 0 ≤ regAvgSmallConst G H.cubeTest.r C.L := by
+    refine (K.B₃_mul_lt_a₀v (max_le (hS.a₁v_eq ▸ hε) K.a₁v_pos.le)).le.trans ?_
+    rw [← hS.a₀v_eq]
+    exact (hS.minimiserHyp _ W).a₀v_le
+  refine continuousOn_pi.2 fun b ↦ ?_
+  -- the bond of `𝖻(Ω_{n+1})` as a bond of `T^{(n)}`, whose blocks lie in `W ∩ Ω_{n-1}`
+  have hb : (b.1.1, b.1.2.cast (C.L_mul_cellNum_succ (by omega))) ∈
+      C.bondsMeeting n (by omega) ((ℓ.stepSeq hLR Ω).Ω (n + 1)) :=
+    (DomainSeq.mem_fine_stepCoordinateSets_iff _ hk).1 b.2
+  have hXW := ℓ.bondCells_subset_support hLR Ω W hK (by omega) (by omega) hb
+  have hXΩ : C.bondCells (by omega) (b.1.1, b.1.2.cast (C.L_mul_cellNum_succ (by omega))) ⊆
+      (ℓ.stepSeq hLR Ω).Ω (n - 1) :=
+    (ℓ.stepSeq hLR Ω).bondCells_subset_Ω_pred_of_mem_bondsMeeting hK.two_mul_L_le _
+      (Scales.bondsMeeting_mono ((ℓ.stepSeq hLR Ω).Ω_anti n.le_succ) hb)
+  refine ((continuousOn_evaluationField_apply hk hcont
+    (b.1.1, b.1.2.cast (C.L_mul_cellNum_succ (by omega))) fun V' hV' ↦ ?_).comp
+    (H.continuous_stepNewData ℓ hLR Ω V Vo).continuousOn fun _ hw ↦ hw).congr fun w _ ↦ ?_
+  · exact mem_fineAvgDomainOn_of_plaqDev_le_of_cells C.toScales H.cubeTest.hr _
+      (C.isUnion_bondCells _ _) hα hB₃ fun x ν ρ hx ↦
+        plaqDev_extend_le_of_mem_regularFields _ H.cubeTest.hG hα
+          (hS.axialMinimiser_mem _ W H.𝔱 hε hV').1 _ (by omega)
+          (Finset.subset_inter (hx.trans hXW) (hx.trans hXΩ))
+  · simp only [GField.restrict_apply, GField.cast_apply_eq]
+    rfl
 
 variable (K hr hG) in
 /-- **`c` is a number of the case of a step of `thm:fluctuation-coordinates`** for the numbers `K`

@@ -1,28 +1,22 @@
 module
 
+public import CoreLean.BGA5
+public import CoreLean.RemVQuadDef
 public import CoreLean.RemRowsData
-public import CoreLean.LACubeTerms
-public import CoreLean.BGC1
-public import CoreLean.HoloOsgood5
-public import CoreLean.LAA2Holo
-public import CoreLean.LACentres
-public import CoreLean.LAConsTermLocal
-public import CoreLean.LACubeChartConfig
-public import CoreLean.LACubeScaleSites
-public import CoreLean.LACubeTQTransport
-public import CoreLean.LAFieldCongrLocal
-public import CoreLean.LAFieldNear
-public import CoreLean.LAIVReal
-public import CoreLean.LAKActionSum
-public import CoreLean.LAKDirectFull
-public import CoreLean.LAPairQY
-public import CoreLean.LAScaleSmall
-public import CoreLean.LASmallFamily
-public import CoreLean.LAStepTerms
-public import CoreLean.LATripleTransport
-public import CoreLean.LAVpairSplit
-public import CoreLean.ParameterContinuity
-public import CoreLean.SecondEntry1
+public import CoreLean.WilsonLoop.Core.Grid
+public import Mathlib.Algebra.Group.ForwardDiff
+public import Mathlib.Algebra.Lie.Semisimple.Basic
+public import Mathlib.Algebra.Lie.TraceForm
+public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+public import Mathlib.Analysis.Calculus.ImplicitContDiff
+public import Mathlib.Analysis.InnerProductSpace.NormDet
+public import Mathlib.GroupTheory.GroupAction.Blocks
+public import Mathlib.GroupTheory.SemidirectProduct
+public import Mathlib.MeasureTheory.Measure.Complex
+public import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+public import Mathlib.MeasureTheory.Measure.Tilted
+public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
+public import Mathlib.Topology.UniformSpace.Ascoli
 
 @[expose] public section
 
@@ -78,8 +72,7 @@ theorem rows_bound (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (h 
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       ∀ {RW : ℕ} (𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) (N := N)),
@@ -102,7 +95,7 @@ theorem rows_bound (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (h 
   
   obtain ⟨c, Cb, hc, hCb, H⟩ := rows_quad_data G hGc hN h h28 rM hrM
   refine ⟨c, Cb, hc, hCb, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 RW 𝔔 h𝔔 m Yc σ U v hadm cset bset hcO hG g κp c₁₂ A hA1 hA2
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 RW 𝔔 h𝔔 m Yc σ U v hadm cset bset hcO hG g κp c₁₂ A hA1 hA2
   have hb : retainedTripleSetLayerNorm (S := walkSeq S n mw hmw hC)
         (ZSigma hD m n Yc ↑σ) (fun _ => 1)
         (rowsOf (ZSigma hD m n Yc ↑σ) (rowsQ S n mw hmw hC hG cset bset rM g (Quad.move U v) A)) ≤

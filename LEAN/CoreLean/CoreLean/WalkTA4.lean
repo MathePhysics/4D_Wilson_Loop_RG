@@ -118,6 +118,38 @@ lemma ball_tcube_of_cutoff (hM₃ : 3 ≤ S.mM) (r : Cube) {p : Bp S} {x0 : Fine
   push_cast
   linarith
 
+/-- **The piece of `h_□G'_□g` at a block off a wide `Ω_D` vanishes**: the scale of the block is zero, so that the cutoff
+of the block lives at its point, and `G'_□` has its values in the functions which vanish off `Ω_D`. -/
+lemma piece_zero_off (hwide : WideDom S (S.ef ⁻¹' ΩD)) (q : Cube) (T : Module.End ℂ (Fine → Mat)) (g : Fine → Mat)
+    {p : Bp S} (hp : S.ef p.1 ∉ ΩD) {ζ : Fine → ℝ}
+    (hζ : ∀ x, S.L ^ S.toDomSeq.sc p.1 ≤ Blocks.dinf x p.1 → ζ x = 0) :
+    (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) •
+      (hCDir (N := N) S hM hR hD q * cinv (piD (scalarCubeDir (S := S) hM hR hme heM hD q)) T) g x) =
+      fun (_ : Unit) (_ : Fine) => (0 : Mat) := by
+  classical
+  funext _ x
+  have hsc : S.toDomSeq.sc p.1 = 0 := by
+    by_contra h
+    refine hp ((hwide.hwide p.1 ?_).1)
+    rw [← S.mem_toDomSeq_Ω]
+    exact (S.toDomSeq.mem_iff p.1 1).2 (by omega)
+  by_cases hx : S.ef x ∈ ΩD
+  · have hne : 1 ≤ Blocks.dinf x p.1 := by
+      by_contra h
+      exact hp (eq_of_dinf_zero S (by omega : Blocks.dinf x p.1 = 0) ▸ hx)
+    rw [hζ x (by rw [hsc, pow_zero]; exact hne), Complex.ofReal_zero, zero_smul]
+  · have h0 : cinv (piD (scalarCubeDir (S := S) hM hR hme heM hD q)) T g x = 0 := by
+      rw [← P_cinv (piD_idem (N := N) _) g, piD_apply]
+      refine ite_eq_right fun h => hx ?_
+      by_cases hq : (toDomainsDirichlet S hM hR hD).InD q
+      · have hC : scalarCubeDir (S := S) hM hR hme heM hD q =
+          S.ef ⁻¹' ΩD ∩ cubeDir hM hR hme heM (r := 0) (inD_of_inDdir S hM hR hD hq) := dite_eq_left hq
+        exact (hC ▸ h).1
+      · have hC : scalarCubeDir (S := S) hM hR hme heM hD q = ∅ := dite_eq_right hq
+        exact absurd (hC ▸ h) (Set.notMem_empty x)
+    change ((ζ x : ℝ) : ℂ) • ((hWDir S hM hR hD q x : ℂ) • cinv (piD (scalarCubeDir (S := S) hM hR hme heM hD q)) T g x) = 0
+    rw [h0, smul_zero, smul_zero]
+
 variable [NeZero N]
 
 /-- **The values of the output transposed factor near `y`** at a configuration agreeing on `□̃⁵` with a frame
@@ -174,7 +206,7 @@ theorem output_factor_val (U V : Config N (SequenceAverages.N0 S))
 frame configuration. -/
 theorem output_factor_hold (U V : Config N (SequenceAverages.N0 S))
     (hM₃ : 3 ≤ S.mM) (hm : 2 ≤ m') (he : 2 ≤ e) (hR₀ : 21 * S.L ≤ S.L ^ (e - m'))
-    (hwide : WideDom S (S.ef ⁻¹' ΩD)) (hΩ : ∀ x : Fine, S.ef x ∈ ΩD) (hLT : 10 < S.L ^ S.mT)
+    (hwide : WideDom S (S.ef ⁻¹' ΩD)) (hLT : 10 < S.L ^ S.mT)
     {α C₁ C₂ : ℝ} (hC₁ : 0 ≤ C₁)
     (hLip : ∀ x y, |PartitionUnity.prof x - PartitionUnity.prof y| ≤ C₁ * |x - y|)
     (hC₂ : 0 ≤ C₂)
@@ -195,6 +227,17 @@ theorem output_factor_hold (U V : Config N (SequenceAverages.N0 S))
   rw [transpose_factor_local hM hR hme heM hD U V hM₃ hm he hR₀ hwide r hUV]
   let E := scalarDirichletTransposeFactor hM hR hme heM hD V r
   have hcut := determiningCutoff_holder (S := S) hData.region_size p hβ₀.le hβ₁.le
+  have hR0 : 0 ≤ K * ∑ z ∈ ptsB hM hR r, Real.exp (-(dsf0 S * S.dF p.1 z.1)) * nrmB S w z :=
+    mul_nonneg hK0 (Finset.sum_nonneg fun z _ => mul_nonneg (Real.exp_pos _).le (nrmB_nonneg _ _))
+  by_cases hpD : S.ef p.1 ∈ ΩD
+  swap
+  · let K' : Module.End ℂ (Fine → Mat) := WalksG.Kp (DeltaS S.toDomSeq V (Wf S V)) (hCDir (N := N) S hM hR hD r)
+    have hz : (fun (_ : Unit) x => ((determiningCutoff p x : ℝ) : ℂ) • E w x) =
+        fun (_ : Unit) (_ : Fine) => (0 : Mat) :=
+      piece_zero_off hM hR hme heM hD hwide r (scalarCubeOp hM hR hme heM hD V r) (K' (piD (S.ef ⁻¹' ΩD) w)) hpD
+        hcut.supported
+    rw [hz]
+    exact (holderNorm_zero_le U β).trans hR0
   by_cases hex : ∃ x0, Blocks.dinf x0 p.1 < S.L ^ S.toDomSeq.sc p.1 ∧ hWDir S hM hR hD r x0 ≠ 0
   · obtain ⟨x0, hx0, h0⟩ := hex
     have hqD : (toDomainsDirichlet S hM hR hD).InD r := by
@@ -207,7 +250,7 @@ theorem output_factor_hold (U V : Config N (SequenceAverages.N0 S))
       (fun μ x h1 h2 => hUV μ x (ball_tcube_of_cutoff hM hR hD hM₃ r hx0 h0 h1)
         (ball_tcube_of_cutoff hM hR hD hM₃ r hx0 h0 h2))]
     refine (scalar_dirichlet_transpose_factor_holder_blocks hM hR hme heM hD V hM₃ hqD hC₁ hLip hC₂ hSecond F hW
-      hbond p hy (hΩ p.1) (hData.fine_size p) hβ₀ hβ₁ w (determiningCutoff p)
+      hbond p hy hpD (hData.fine_size p) hβ₀ hβ₁ w (determiningCutoff p)
       (Z := 2 ^ 15 * (S.L : ℝ) ^ 2) (I := 1) (by positivity) zero_le_one
       (fun x hx => hcut.supported x (by exact_mod_cast hx)) hcut.norm_le
       (fun x x' hd => by

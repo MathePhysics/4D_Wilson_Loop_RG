@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.DW3
+public import CoreLean.LocalUnitsAverages
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

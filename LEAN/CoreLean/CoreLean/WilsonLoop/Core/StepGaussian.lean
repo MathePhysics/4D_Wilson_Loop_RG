@@ -239,8 +239,7 @@ end ExtendFluct
 section UnitForm
 
 variable {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput}
-variable [NeZero N] {L m : ℕ} [NeZero (L * m)] (d : UnitFormData N L m)
-  {T T' : Finset (Fin 4 × Site (L * m))}
+variable {n : ℕ} [NeZero n] (d : StepForms hG n) {T T' : Finset (Fin 4 × Site n)}
 
 /-- **The form of the unit lattice on `T'` is the restriction of the form on `T ⊇ T'`**
 (Core, `def:unit-form`(iii)): `⟨C B̃, Δ^{(n)} C B̃⟩` reads the function `B̃` extended by zero. -/

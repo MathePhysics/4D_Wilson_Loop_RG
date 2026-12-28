@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.ScalePartitionIV
+public import CoreLean.NearDerivComp
+public import CoreLean.ScaleZetaFactors
 public import CoreLean.NearActionTerm
 
 @[expose] public section

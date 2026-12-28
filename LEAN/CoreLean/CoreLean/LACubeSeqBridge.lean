@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.UnitFormLocal
 public import CoreLean.LAChartUnique
 
 @[expose] public section

@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.SmallPlaquettes
-public import CoreLean.LATransBound
+public import CoreLean.LANormDefs
 
 @[expose] public section
 

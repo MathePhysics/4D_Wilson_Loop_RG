@@ -1,13 +1,8 @@
 module
 
-public import CoreLean.NearCubeGeom
-public import CoreLean.LP4Rep
-public import CoreLean.DomainPair8
-public import CoreLean.LASpaceLayer
-public import CoreLean.PairTerms6
-public import CoreLean.LAConsts
+public import CoreLean.LAFourthGeom
 public import CoreLean.LACellPre
-public import CoreLean.PairTerms5
+public import CoreLean.LAConsMapK12
 public import CoreLean.LAIIF22
 public import CoreLean.LAIIF26
 

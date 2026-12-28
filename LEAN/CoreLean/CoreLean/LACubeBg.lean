@@ -1,10 +1,10 @@
 module
 
+public import CoreLean.ActionChartFacts
+public import CoreLean.GridFam
 public import CoreLean.LAFieldConfig
 public import CoreLean.LACubeZeta
-public import CoreLean.NearDataGeom
 public import CoreLean.LACubeDataBg
-public import CoreLean.GridFam
 public import CoreLean.LACubeScale7
 
 @[expose] public section
@@ -110,17 +110,19 @@ theorem bgCube_exists (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
     ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ →
       Q.P.ϱ ≤ Q.layer.ϱb → 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → 10 * S.L ^ S.mM < S.L ^ S.mT →
       2 * S.L ≤ S.R * S.L ^ S.mM → 0 ≤ Q.βd → Q.βd ≤ P₀.βb →
-    ∀ (U : Config N (SequenceAverages.N0 S)), RegularField S hG U Q.P.aV0 → CriticalField S hG U →
-    ∀ αb : ℝ, 0 < αb → RegularField S hG U αb →
+    ∀ {W : Set (Site (SequenceAverages.N0 S))}, SupportCollar S W →
+    ∀ (U : Config N (SequenceAverages.N0 S)), (∀ μ x, U μ x ∈ G.carrier) →
+      RetainedBaseFieldBounds (S := S) hG W U Q.P.aV0 → CriticalField S hG U →
+    ∀ αb : ℝ, 0 < αb → RetainedBaseFieldBounds (S := S) hG W U αb →
       (S.L : ℝ) ^ S.mM * (αb + αb) ≤ cbg → αb ≤ cbg → (S.L : ℝ) ^ 2 * αb ≤ cbg →
       (S.L : ℝ) ^ 2 * (Q.P.B₃ * (2 * αb)) ≤ cbg → Q.P.C_d' * (2 * αb) ≤ Q.P.aV1' → 2 * αb ≤ Q.P.aV1 →
       (S.L : ℝ) ^ S.mM * (αb + αb) ≤ c₁₁ → C₁₇ * ((S.L : ℝ) ^ S.mM * (αb + αb)) ≤ 1 / 2 →
     ∀ (m : ℕ) (hn : m + 1 ≤ S.k) (k : Fin 4 → Fin (stepQ S m)), IsGood S m k →
     ∃ (c : CubeChart Q m hn k) (g : CubeGauge Q m hn k αb αb (baseSite S m k)), BgCube Q U αb C₁₇ m hn k c g := by
   obtain ⟨c₁₁, C₁₇, cbg, hc₁₁, hC₁₇, hcbg, hBG⟩ := cube_data_background G hG hGc hconn hN R₀ hL11 P₀ hP₀
-  refine ⟨c₁₁, C₁₇, cbg, hc₁₁, hC₁₇, hcbg, fun S Q hSL hSame hϱ hM h10 hRM hβd0 hβdb U hreg hcrit αb hαb hregα
+  refine ⟨c₁₁, C₁₇, cbg, hc₁₁, hC₁₇, hcbg, fun S Q hSL hSame hϱ hM h10 hRM hβd0 hβdb W hW U hUG hreg hcrit αb hαb hregα
     hb1 hb2 hb3 hb4 hb5 hb6 hc11 hc17 m hn k hgood => ?_⟩
-  obtain ⟨c, g, hgw, hdec, hq, hh1, hh2, hh3, hland, hgauge, hΘ, h𝔥⟩ := hBG S Q hSL hSame hϱ hM h10 hRM hβd0 hβdb U
+  obtain ⟨c, g, hgw, hdec, hq, hh1, hh2, hh3, hland, hgauge, hΘ, h𝔥⟩ := hBG S Q hSL hSame hϱ hM h10 hRM hβd0 hβdb hW U hUG
     hreg hcrit αb hαb hregα hb1 hb2 hb3 hb4 hb5 hb6 hc11 hc17 m hn k hgood
   exact ⟨c, g, ⟨hgw, hdec, hq, hh1, hh2, hh3, hland, hgauge, hΘ, h𝔥⟩⟩
 
@@ -155,7 +157,7 @@ theorem KCube_background (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     ∀ {α₀ α₁ E₀ κ Bβ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a → 0 < E₀ → 0 ≤ Bβ →
       2 ^ 9 * (6 * Real.log 2 + 1) + 3 ≤ κ →
       CM * Real.exp (-(1 / 2) * (P₀.δ / 2) * (S.L : ℝ) ^ S.mM) ≤ min α₀ α₁ →
-    ∀ (T : ∀ j : ℕ, RegularTerms (S := S) Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
+    ∀ (T : ∀ j : ℕ, OldFamily (S := S) Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
     ∀ (βj ℓr : ℕ → ℝ),
       (∀ j (hj : j ≤ S.k), Cover.IsRefCoefficient a₆p C₂₀p δp Ct Cs S Q hj (c_u j hj) (T j) (βj j) (ℓr j)) →
       (∀ j, 32 * (ngR S m j * sp S.L S.k j) ≤ ℓr j) → (∀ j, βw j = (N : ℝ) * βj j) →

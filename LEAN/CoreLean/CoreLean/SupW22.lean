@@ -41,11 +41,11 @@ variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 
 /-- **`fac·𝒟G'_ω` vanishes on the blocks of the points of `𝐁` outside `□̃⁴` of the first cube**, at every
 configuration. -/
-lemma supD_hvan (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (hM₃ : 3 ≤ S.mM) {RW : ℕ}
+lemma supD_hvan {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] (hM₃ : 3 ≤ S.mM) {RW : ℕ}
     (𝒟 : Option (Bool × Fin 4)) (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR)
     (l : List (Cube S hM hR)) (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (hc : List.IsChain (scalarDirichletAdjacent hM hR hD) (q :: l)) (f : Fine → Mat) (y : Bp S)
-    (hy : y.1 ∉ enl (scalarWalk hD RW (wideDom_univ S) q l hq hc).first.1 4) (x : Fine) (hx : x ∈ blockOf y) :
+    (hy : y.1 ∉ enl (scalarWalk hD RW Fact.out q l hq hc).first.1 4) (x : Fine) (hx : x ∈ blockOf y) :
     LinearMap.toContinuousLinearMap (supFac S 𝒟 • (diffSel U 𝒟 *
       WalksG.walkTerm (DeltaS S.toDomSeq U (Wf S U)) (hCDir (N := N) S hM hR hD)
         (fun r => cinv (piD (scalarCubeDir (S := S) hM hR hme heM hD r)) (scalarCubeOp hM hR hme heM hD U r))
@@ -55,11 +55,11 @@ lemma supD_hvan (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)
 
 omit [NeZero N] in
 /-- **`fac·𝒟G'_ω` reads its argument at the sites whose block centres lie in `□̃⁴` of the last cube.** -/
-lemma supD_hread (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {RW : ℕ}
+lemma supD_hread {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] {RW : ℕ}
     (𝒟 : Option (Bool × Fin 4)) (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR)
     (l : List (Cube S hM hR)) (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (hc : List.IsChain (scalarDirichletAdjacent hM hR hD) (q :: l)) (g g' : Fine → Mat)
-    (h : ∀ x, SmallFieldBlocks.bc S.toDomSeq x ∈ enl (scalarWalk hD RW (wideDom_univ S) q l hq hc).last.1 4 →
+    (h : ∀ x, SmallFieldBlocks.bc S.toDomSeq x ∈ enl (scalarWalk hD RW Fact.out q l hq hc).last.1 4 →
       g x = g' x) :
     LinearMap.toContinuousLinearMap (supFac S 𝒟 • (diffSel U 𝒟 *
       WalksG.walkTerm (DeltaS S.toDomSeq U (Wf S U)) (hCDir (N := N) S hM hR hD)

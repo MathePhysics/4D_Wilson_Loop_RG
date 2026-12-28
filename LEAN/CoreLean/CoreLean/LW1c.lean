@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.WalkProdIdx
+public import CoreLean.WalkFamilySum
 public import CoreLean.LW1b
 
 @[expose] public section

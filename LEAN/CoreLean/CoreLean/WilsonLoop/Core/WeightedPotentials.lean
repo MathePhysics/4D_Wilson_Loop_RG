@@ -1,9 +1,10 @@
 module
 
+public import CoreLean.WilsonLoop.Core.PotentialData
 public import CoreLean.WilsonLoop.Core.LayerPotentials
-public import CoreLean.WilsonLoop.Core.WeightedAction
 public import CoreLean.WilsonLoop.Core.LinearSizeCard
 public import CoreLean.WilsonLoop.Core.CubeLayers
+public import CoreLean.WilsonLoop.Core.WeightedAction
 
 /-!
 # The potentials of the action with a weight
@@ -45,7 +46,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 set_option hygiene false in
 local notation "gT" => wcells S n mw hmw' hC
 
-variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+variable {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {U' : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC))}
   {v : Form1 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
     Form2 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
@@ -78,7 +79,7 @@ theorem rangedField_block {X₀ Z₀ : Finset (scaleGrid S n).Idx} (h : FieldDat
       (fun c => rowsProj_mem hG _ _) (h.small Z₀ subset_rfl)
       (rowsQ_support S n mw hmw' hC hj hnum.RM hnum.RMT hG O.σ.cset O.σ.bset
         (fun c hc => (O.σ_c c).1 hc) (fun b hb => (O.σ_b b).1 hb) rM g _ A)
-      hnum.Bb_nonneg (hnum.data _) (blkPt x)
+      hnum.Bb_nonneg (hnum.data X₀ Z₀ h.adm) (blkPt x)
   rw [e] at h1
   generalize 1 / 5 * FieldNums.η₀ hmw' hC F κp C₁₉ Bb *
     layerOmega S F ^ (n - oldScale S n mw hmw' hC x - 1) = K at h1 ⊢
@@ -164,7 +165,7 @@ theorem formReads_weightTerm {hn : n ≤ S.k} (w : Site (SequenceAverages.N0 S) 
     rw [h0, Complex.ofReal_zero, zero_mul, zero_mul]
 
 /-- **The potential `𝐕_w(Y; q, A)`.** -/
-def weightedPot (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (q : Quad (TT) N) (g : ℝ)
+def weightedPot (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (q : Quad (TT) N) (g : ℝ)
     (A : Form1 N (nn (hS S) S.mT S.k n)) (w : Site (SequenceAverages.N0 S) → ℝ) (Y : Finset (scaleGrid S n).Idx) : ℂ :=
   layerPot O q g A (cubeTerms hj.le) (weightTerm S n mw hmw' hC w q.U)
     (fun i hi => ⟨isConn_of_mem_cubeTerms hi, formReads_weightTerm w q.U i⟩) Y
@@ -248,8 +249,8 @@ theorem sum_weight_layers_le {L ω : ℝ} (hL3 : 3 ≤ L) (hω : 0 ≤ ω) (hLω
 
 /-- **The hypotheses of `prop:weighted-potentials` and `cor:weighted-potentials-pairs`** at a quadruple `q = Quad.move U' v`
 with the configuration `𝐔`, for the domain `Y`: at the sites of the scale `i` in the cubes `Q` with `X̂_τ ⊂ Y` the adjoint
-action of `𝐔` is bounded by `2`, `|𝐔(∂p) - 1| ≤ α (a₀/a_i)²`, and `|w| ≤ (n - i + 1) β̄`; and `L⁴ω_M ≤ 1/2`. -/
-structure WeightSetting (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
+action of `𝐔` is bounded by `2`, `|𝐔(∂p) - 1| ≤ α (a₀/a_i)²` where `w ≠ 0`, and `|w| ≤ (n - i + 1) β̄`; and `L⁴ω_M ≤ 1/2`. -/
+structure WeightSetting (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
     (U' : Config N (SequenceAverages.N0 (TT)))
     (v : Form1 N (SequenceAverages.N0 (TT)) × Form2 N (SequenceAverages.N0 (TT)) ×
       Form0 N (SequenceAverages.N0 (TT)) × Form1 N (SequenceAverages.N0 (TT))) (g : ℝ)
@@ -258,9 +259,9 @@ structure WeightSetting (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C�
   data : ∀ i ∈ cubeTerms hj.le, i.hat ⊆ Y → FieldData O U' v g A i.hat (Y \ i.hat)
   nums : FieldNums O (Quad.move U' v) g A Bb
   Lω : (S.L : ℝ) ^ 4 * layerOmega S F ≤ 1 / 2
-  Ad_le : ∀ i ∈ cubeTerms hj.le, i.hat ⊆ Y → ∀ x ∈ weightSites S n mw hmw' hC i, ∀ μ, ∀ Z : Mat,
+  Ad_le : ∀ i ∈ cubeTerms hj.le, i.hat ⊆ Y → ∀ x ∈ weightSites S n mw hmw' hC i, w x ≠ 0 → ∀ μ, ∀ Z : Mat,
     ‖Ad ((Quad.move U' v).U μ x) Z‖ ≤ 2 * ‖Z‖
-  plaq_le : ∀ i ∈ cubeTerms hj.le, i.hat ⊆ Y → ∀ x ∈ weightSites S n mw hmw' hC i, ∀ μ ν, μ ≠ ν →
+  plaq_le : ∀ i ∈ cubeTerms hj.le, i.hat ⊆ Y → ∀ x ∈ weightSites S n mw hmw' hC i, w x ≠ 0 → ∀ μ ν, μ ≠ ν →
     hs (((plaq (n := SequenceAverages.N0 S) (Quad.move U' v).U μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1) ≤
       α * (SequenceAverages.a0 S / sp S.L S.k i.1) ^ 2
   w_le : ∀ i ∈ cubeTerms hj.le, i.hat ⊆ Y → ∀ x ∈ weightSites S n mw hmw' hC i, |w x| ≤ ((n - i.1 : ℕ) + 1) * βw
@@ -391,15 +392,19 @@ theorem norm_constituent_le {i : FinerIdx hj.le} (hi : i ∈ cubeTerms hj.le) (h
         (ρ * ε) * (Real.sqrt N * α + 10 * (ρ * ε)) := fun t ht => by
     rw [Set.uIoc_of_le zero_le_one] at ht
     have ht1 : ‖((t : ℝ) : ℂ)‖ ≤ 1 := by rw [Complex.norm_real, Real.norm_of_nonneg ht.1.le]; exact ht.2
-    have hb := weighted_action_bound (n := SequenceAverages.N0 S) (NeZero.one_le) (weightSites S n mw hmw' hC i)
+    have hsub : #((weightSites S n mw hmw' hC i).filter fun x => w x ≠ 0) ≤ #(weightSites S n mw hmw' hC i) := Finset.card_filter_le _ _
+    have hb := weighted_action_bound (n := SequenceAverages.N0 S) (NeZero.one_le) ((weightSites S n mw hmw' hC i).filter fun x => w x ≠ 0)
       (w := cutWeight S n mw hmw' hC w i) (w₀ := ((n - i.1 : ℕ) + 1) * βw) (by positivity)
       (fun x hx => by
-        have e : cutWeight S n mw hmw' hC w i x = w x := ite_eq_left hx
-        rw [e]; exact h.w_le i hi hY x hx) (fun x hx => ite_eq_right hx) (Quad.move U' v).U H (StepCubes.stepZeta S n k)
+        have e : cutWeight S n mw hmw' hC w i x = w x := ite_eq_left (Finset.mem_filter.1 hx).1
+        rw [e]; exact h.w_le i hi hY x (Finset.mem_filter.1 hx).1) (fun x hx => ite_eq_right_iff.2 fun h1 =>
+          by_contra fun h2 => hx (Finset.mem_filter.2 ⟨h1, h2⟩)) (Quad.move U' v).U H (StepCubes.stepZeta S n k)
       (h := 1 / 5 * (S.L : ℝ) ^ 2 * η₀ * ε) (c := cζ) ha0 haa (by positivity) hc hα h.α_le
-      (by rw [hρe]; exact (mul_le_of_le_one_right hρ0 hε1).trans h.small) (h.Ad_le i hi hY) (h.plaq_le i hi hY)
-      (fun x hx μ => (h.field_le hi hY hp hx).1 μ) (fun x hx μ ν _ => (h.field_le hi hY hp hx).2.1 μ ν)
-      (fun x hx μ ν _ => (h.field_le hi hY hp hx).2.2 μ ν)
+      (by rw [hρe]; exact (mul_le_of_le_one_right hρ0 hε1).trans h.small) (fun x hx => h.Ad_le i hi hY x (Finset.mem_filter.1 hx).1 (Finset.mem_filter.1 hx).2)
+      (fun x hx => h.plaq_le i hi hY x (Finset.mem_filter.1 hx).1 (Finset.mem_filter.1 hx).2)
+      (fun x hx μ => (h.field_le hi hY hp (Finset.mem_filter.1 hx).1).1 μ)
+      (fun x hx μ ν _ => (h.field_le hi hY hp (Finset.mem_filter.1 hx).1).2.1 μ ν)
+      (fun x hx μ ν _ => (h.field_le hi hY hp (Finset.mem_filter.1 hx).1).2.2 μ ν)
       (fun x => ⟨StepCubes.stepZeta_nonneg S n k x, StepCubes.stepZeta_le_one S n k x⟩)
       (fun x _ μ => by
         have hu : ∀ y, y ∈ RetainedSmallField.fineSet S (Set.univ : Set (Tor (ellT S.L S.mT))) := fun y => Set.mem_univ _
@@ -417,7 +422,8 @@ theorem norm_constituent_le {i : FinerIdx hj.le} (hi : i ∈ cubeTerms hj.le) (h
         -DirectAction.Da (SequenceAverages.a0 S) (cutWeight S n mw hmw' hC w i) (Quad.move U' v).U H
           (StepCubes.stepZeta S n k) t := deriv.fun_neg
     rw [e, norm_neg]
-    exact hb
+    refine hb.trans ?_
+    gcongr
   have h1 := intervalIntegral.norm_integral_le_of_norm_le_const hD
   rw [sub_zero, abs_one, mul_one] at h1
   refine h1.trans ?_

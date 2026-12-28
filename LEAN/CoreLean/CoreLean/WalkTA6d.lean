@@ -73,7 +73,7 @@ lemma walkT_nil_eq (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR) (g 
 theorem transposed_walk_pos (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^ 3 ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (U Vn Vq : Config N (SequenceAverages.N0 S))
     (hM₃ : 3 ≤ S.mM) (hm : 2 ≤ m') (he : 2 ≤ e) (hR₀ : 21 * S.L ≤ S.L ^ (e - m'))
-    (hwide : WideDom S (S.ef ⁻¹' ΩD)) (hΩ : ∀ x : Fine, S.ef x ∈ ΩD)
+    (hwide : WideDom S (S.ef ⁻¹' ΩD))
     {α C₁ C₂ : ℝ} (hC₁ : 0 ≤ C₁)
     (hLip : ∀ x y, |PartitionUnity.prof x - PartitionUnity.prof y| ≤ C₁ * |x - y|)
     (hC₂ : 0 ≤ C₂)
@@ -130,7 +130,7 @@ theorem transposed_walk_pos (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^ 3 
       scalarDirichletTransposeFactor hM hR hme heM hD U qn (WalksG.applyE F m (T (Dd b U κ k))),
     (0 : Form1 N (SequenceAverages.N0 S))) y ≤ _
   rw [hterm]
-  have hout := output_stage hM hR hme heM hD hLT hRM3 U Vn hM₃ hm he hR₀ hwide hΩ hC₁ hLip hC₂ hSecond qn
+  have hout := output_stage hM hR hme heM hD hLT hRM3 U Vn hM₃ hm he hR₀ hwide hC₁ hLip hC₂ hSecond qn
     hUVn hDatan hVTn hβ₀ hβ₁ hB hCoef hK0 hK ((SequenceAverages.a0 S : ℂ) * (-1 : ℂ) ^ n) (ptsB hM hR q) w y
   refine hout.trans ?_
   have hc : ‖(SequenceAverages.a0 S : ℂ) * (-1 : ℂ) ^ n‖ = SequenceAverages.a0 S := by
@@ -190,7 +190,7 @@ theorem transposed_walk_pos (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^ 3 
 theorem transposed_walk_zero (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^ 3 ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (U Vq : Config N (SequenceAverages.N0 S))
     (hM₃ : 3 ≤ S.mM) (hm : 2 ≤ m') (he : 2 ≤ e) (hR₀ : 21 * S.L ≤ S.L ^ (e - m'))
-    (hwide : WideDom S (S.ef ⁻¹' ΩD)) (hΩ : ∀ x : Fine, S.ef x ∈ ΩD)
+    (hwide : WideDom S (S.ef ⁻¹' ΩD))
     {α C₁ : ℝ} (hC₁ : 0 ≤ C₁)
     (hLip : ∀ x y, |PartitionUnity.prof x - PartitionUnity.prof y| ≤ C₁ * |x - y|)
     (q : Cube S hM hR)
@@ -212,7 +212,7 @@ theorem transposed_walk_zero (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^ 3
       (J * (S.L : ℝ) ^ 2 * E + 96 * (S.L : ℝ) ^ 2 * (Kt * (S.L : ℝ) ^ 2 * E + 257 * (J * (S.L : ℝ) ^ 2 * E))) *
         ∑ z ∈ ptsB hM hR q, Real.exp (-(σ * Dω z)) * nrmB S k z := by
   intro E
-  have h := terminal_stage hM hR hme heM hD hLT hRM3 U Vq hM₃ hm he hR₀ hwide hΩ hC₁ hLip q hUVq hDataq hVTq
+  have h := terminal_stage hM hR hme heM hD hLT hRM3 U Vq hM₃ hm he hR₀ hwide hC₁ hLip q hUVq hDataq hVTq
     hβ₀ hβ₁ hJ0 hJ hKt0 hKt (SequenceAverages.a0 S : ℂ) b κ k y
   refine h.trans ?_
   have hc : ‖(SequenceAverages.a0 S : ℂ)‖ = SequenceAverages.a0 S := by

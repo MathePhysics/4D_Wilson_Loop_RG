@@ -432,8 +432,8 @@ theorem distGE_Z_sdiff :
   obtain ⟨hyZ, hyX⟩ := mem_sdiff.1 hy
   have hc : (C.pi n ℓ.ord_le).cubeOf y ∈ ℓ.largeCubes n ℓ.ord_le :=
     ℓ.mem_largeCubes.2 ((ℓ.isUnion_Λ n le_rfl).compl y hyZ)
-  rw [← biUnion_components (ℓ.largeCubes n ℓ.ord_le), mem_biUnion] at hc
-  obtain ⟨X', hX', hyX'⟩ := hc
+  obtain ⟨X', hX', hyX'⟩ : ∃ X' ∈ ℓ.largeComponents, (C.pi n ℓ.ord_le).cubeOf y ∈ X' :=
+    ⟨_, mem_touchComponents.2 ⟨_, hc, rfl⟩, self_mem_touchComponent hc⟩
   have hne : X' ≠ X := by
     rintro rfl
     exact hyX (mem_unionSites.2 hyX')
@@ -453,7 +453,7 @@ second class (Core, the text after `lem:r-integrals`). -/
 theorem isRelicBox : C.IsRelicBox n ((C.pi n ℓ.ord_le).unionSites X) := by
   have hbox := hX.isBox_inter n hX.oldOrder_lt.le le_rfl
   rw [inter_eq_right.2 hX.unionSites_subset_Z] at hbox
-  obtain ⟨d, hd⟩ := (isConn_of_mem_largeComponents hX.mem_largeComponents).nonempty
+  obtain ⟨d, hd⟩ := nonempty_of_mem_largeComponents hX.mem_largeComponents
   exact C.isRelicBox_of_isBox ℓ.ord_le hX.isUnion_r
     ⟨(C.pi n ℓ.ord_le).centre d, mem_unionSites.2 (by rwa [cubeOf_centre])⟩ hbox hX.inCube
 

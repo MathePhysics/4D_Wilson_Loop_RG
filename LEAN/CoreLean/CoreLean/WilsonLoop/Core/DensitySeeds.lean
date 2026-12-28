@@ -236,14 +236,15 @@ theorem mem_largeCubes_iff (hL : I.LabelsLocal P.width) (h : I.IsSeedTerm P 𝒮
     have hcσ' := enlargeIter_mono_left (by omega : P.width ≤ 2 * P.width + 2) _ hcσ
     constructor
     · refine fun hc ↦ Or.inr ⟨σ, hσ, by_contra fun hcc ↦ ?_⟩
-      have hfree := (h.isSmallOld σ hσ).free (component _ c) (mem_components.2 ⟨c, hc, rfl⟩)
-        fun he ↦ hcc (CubeSystem.HistorySeed.mem_component.1 (he ▸ self_mem_component hc))
+      have hfree := (h.isSmallOld σ hσ).free (touchComponent _ c)
+        (mem_touchComponents.2 ⟨c, hc, rfl⟩)
+        fun he ↦ hcc (CubeSystem.HistorySeed.mem_component.1 (he ▸ self_mem_touchComponent hc))
       rw [CubeSystem.HistorySeed.cover_component] at hfree
       exact disjoint_left.1 hfree hcσ' (subset_enlargeIter _ _
-        (mem_cover.2 ⟨c, self_mem_component hc, rfl⟩))
+        (mem_cover.2 ⟨c, self_mem_touchComponent hc, rfl⟩))
     · rintro (hc | ⟨ρ, hρ, hc⟩)
       · exact absurd hcσ' (h.notMem_of_near hσ hc (near_refl _ _))
-      · exact subset_of_mem_components (h.isSmallOld ρ hρ).mem_largeComponents
+      · exact subset_of_mem_touchComponents (h.isSmallOld ρ hρ).mem_largeComponents
           (CubeSystem.HistorySeed.mem_component.2 hc)
   · push Not at hK
     have hag := hL.agreeIn_of_enlargeIter (t := t) (t' := t₀)
@@ -409,13 +410,13 @@ theorem isSmallOld_glued (hL : I.LabelsLocal P.width) (hσ : σ ∈ F₁ ∪ E')
   refine disjoint_left.2 fun Q hQσ hQX ↦ ?_
   obtain ⟨R, hR, hRQ⟩ := mem_enlargeIter.1 hQX
   obtain ⟨c, hc, rfl⟩ := mem_cover.1 hR
-  rcases mem_largeCubes_glued h h' hd hagK hagK' hL (subset_of_mem_components hX' hc) with
+  rcases mem_largeCubes_glued h h' hd hagK hagK' hL (subset_of_mem_touchComponents hX' hc) with
     hc₀ | ⟨ρ, hρ, hcρ⟩
   · exact (mem_union.1 hσ).elim (fun hσ ↦ h.notMem_of_near (mem_union_left _ hσ) hc₀ hRQ hQσ)
       fun hσ ↦ h'.notMem_of_near hσ hc₀ hRQ hQσ
   · have hXρ : X' = ρ.component := by
       by_contra hXρ
-      exact disjoint_left.1 (disjoint_of_mem_components hX' (hcomp ρ hρ) hXρ) hc
+      exact disjoint_left.1 (disjoint_of_mem_touchComponents hX' (hcomp ρ hρ) hXρ) hc
         (CubeSystem.HistorySeed.mem_component.2 hcρ)
     exact disjoint_left.1 (disjoint_enlargeIter_glued h h' hd hσ hρ (hXρ ▸ hne)) hQσ
       (mem_enlargeIter.2 ⟨_, hcρ, hRQ⟩)
@@ -528,7 +529,7 @@ theorem exists_agreeOn_base (h : I.IsSeedTerm P 𝒮 t₀ F t) : ∃ K : Finset 
   · rw [← cover_subset_iff_unionSites (C.pi_side_dvd_r hn)]
     refine fun Q hQ ↦ mem_filter.2 ⟨mem_univ _, fun σ hσ hQσ ↦ ?_⟩
     obtain ⟨c, hc, rfl⟩ := mem_cover.1 hQ
-    exact h.notMem_of_near hσ (subset_of_mem_components hX hc) (near_refl _ _)
+    exact h.notMem_of_near hσ (subset_of_mem_touchComponents hX hc) (near_refl _ _)
       (enlargeIter_mono_left (by omega) _ hQσ)
   · refine CubeSystem.agreeOn_unionSites_iff.2 fun q hq ↦ h.index_eq fun σ hσ hqσ ↦ ?_
     obtain ⟨Q, hQ, hQq⟩ := mem_enlargeIter.1 hq

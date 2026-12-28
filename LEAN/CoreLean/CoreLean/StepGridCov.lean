@@ -6,13 +6,12 @@ and the domains `X` with a lift in a cube of a side of less than `½ℓ_𝕋`, a
 * `exists_lift_margin`: a lift of a site of a union of cubes, with the margin of half a cell in the box;
 * `exists_transMap`: the restriction of the translation to `X` is a grid map;
 * `fineSet_trans`, `cubeUnion_trans`, `cubeUnion_unique`: the image of a union of cubes;
-* `old_space_map`: the step on the pairs of `prop:activity-locality` at a scale `j ≤ n`;
-* `transCorr`: the property (v) of the old families gives the hypothesis of (ii);
-* `new_grid_covariant`: the theorem.
+* `old_rep_map`: the step on the pairs of `prop:activity-locality` at a scale `j ≤ n`, with the transports of the gauge fields.
+The theorem is `new_grid_covariant` (StepSymCov).
 -/
 module
 
-public import CoreLean.StepNewTermsGrid
+public import CoreLean.StepActGridPair
 
 @[expose] public section
 
@@ -253,31 +252,76 @@ lemma translatePair_apply (t : Site (SequenceAverages.N0 S)) {X : Set (Tor (ellT
 
 end Trans
 
+/-! ### The pairs with corresponding values -/
+
+section Push
+
+variable {G : WGrid} {X : Set (Tor (ellT G.T.L G.T.mT))} {X' : Set (Tor (ellT G.T'.L G.T'.mT))}
+  (hXX : RetainedSmallField.fineSet G.T X ⊆ G.X)
+  (hXX' : G.τ.map '' RetainedSmallField.fineSet G.T X = RetainedSmallField.fineSet G.T' X')
+
+include hXX hXX' in
+/-- Every bond of the image of a set is the image of a bond of the set. -/
+lemma _root_.CoreLean.GridMaps.WGrid.exists_bond (b : XBonds G.T' X') :
+    ∃ (μ : Fin 4) (x : Site (SequenceAverages.N0 G.T)) (_ : (μ, x) ∈ supportBondSet G.T (RetainedSmallField.fineSet G.T X))
+      (h' : (G.τ.σ μ, G.τ.map x) ∈ supportBondSet G.T' (RetainedSmallField.fineSet G.T' X')), b = ⟨(G.τ.σ μ, G.τ.map x), h'⟩ := by
+  obtain ⟨⟨μ', y⟩, hb⟩ := b
+  obtain ⟨μ, rfl⟩ := G.τ.σ.surjective μ'
+  obtain ⟨x, hx, rfl⟩ := hXX'.ge hb.1
+  refine ⟨μ, x, (GridMaps.WGrid.supportBond_map_iff hXX (hXX hx) μ).1 ?_, hb, rfl⟩
+  rw [hXX']; exact hb
+
+/-- **A pair whose values correspond to those of `q` is the transport of `q`.** -/
+lemma _root_.CoreLean.GridMaps.WGrid.eq_pairPush (q : PairOn (N := N) G.T X) (q' : PairOn (N := N) G.T' X')
+    (h : ∀ μ x (h : (μ, x) ∈ supportBondSet G.T (RetainedSmallField.fineSet G.T X))
+      (h' : (G.τ.σ μ, G.τ.map x) ∈ supportBondSet G.T' (RetainedSmallField.fineSet G.T' X')),
+      q'.1 ⟨(G.τ.σ μ, G.τ.map x), h'⟩ = q.1 ⟨(μ, x), h⟩ ∧ q'.2 ⟨(G.τ.σ μ, G.τ.map x), h'⟩ = q.2 ⟨(μ, x), h⟩) :
+    q' = GridMaps.WGrid.pairPush hXX hXX' q := by
+  refine Prod.ext (funext fun b => ?_) (funext fun b => ?_) <;>
+    obtain ⟨μ, x, hb, hb', rfl⟩ := GridMaps.WGrid.exists_bond hXX hXX' b
+  · exact (h μ x hb hb').1.trans (GridMaps.WGrid.pairPush_corr hXX hXX' q μ x hb hb').1.symm
+  · exact (h μ x hb hb').2.trans (GridMaps.WGrid.pairPush_corr hXX hXX' q μ x hb hb').2.symm
+
+/-- **A gauge field whose values correspond to those of the first entry of `q`** is the first entry of the transport. -/
+lemma _root_.CoreLean.GridMaps.WGrid.eq_pairPush_fst (q : PairOn (N := N) G.T X)
+    (U' : SupportedConfig G.T' (RetainedSmallField.fineSet G.T' X') N)
+    (h : ∀ μ x (h : (μ, x) ∈ supportBondSet G.T (RetainedSmallField.fineSet G.T X))
+      (h' : (G.τ.σ μ, G.τ.map x) ∈ supportBondSet G.T' (RetainedSmallField.fineSet G.T' X')),
+      U' ⟨(G.τ.σ μ, G.τ.map x), h'⟩ = q.1 ⟨(μ, x), h⟩) :
+    U' = (GridMaps.WGrid.pairPush hXX hXX' q).1 := by
+  refine funext fun b => ?_
+  obtain ⟨μ, x, hb, hb', rfl⟩ := GridMaps.WGrid.exists_bond hXX hXX' b
+  exact (h μ x hb hb').trans (GridMaps.WGrid.pairPush_corr hXX hXX' q μ x hb hb').1.symm
+
+end Push
+
 /-! ### The old terms -/
 
 variable {G : GaugeGroup N} {hG : G.LieInput}
 
 /-- **The step on the pairs of `prop:activity-locality`, with `j ≤ n` in the place of `n + 1`**: a grid map of a polymer `W` carries
-the pairs of `𝔘^c_j(X'; α₀, α₁)`, `X' ⊂ W` a domain at scale `j`, to pairs of the space of the image. -/
-theorem old_space_map (hG : G.LieInput) (hGc : IsClosed G.mats)
+the representatives of `𝔘^c_j(X'; α₀, α₁)`, `X' ⊂ W` a domain at scale `j`, to representatives of the space of the image, with the transports of their
+gauge fields. -/
+theorem old_rep_map (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L)
     (hP₀ : P₀.Good) (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) hh P₀) : ∃ γ₀ : ℝ, 0 < γ₀ ∧
     ∀ {ν : SettingNumbers} {κ mm aV0 aV1 B₃ εBF cloc : ℝ} {k n mM : ℕ} {ρ : RefNumbers} {α₀ α₁ E₀ : ℝ} {𝔫 : FluctNums}
       {𝒢 𝒢' : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM} {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀}
       {𝒞' : StepCouplings ρ 𝒢' α₀ α₁ E₀} (X : FluctStep 𝔫 𝒢 𝒞) (X' : FluctStep 𝔫 𝒢' 𝒞'),
       𝔫.γ ≤ γ₀ → P₀.ϱ ≤ ν.layer.ϱb → 2 * (27 + R₀.L) * R₀.L ^ ν.mc ≤ R₀.L ^ mM → 𝒢'.Q.Br = 𝒢.Q.Br →
-      X.SpaceRadii 𝒢.Q.Br α₀ α₁ →
+      ∀ {a₀ a₁ : ℝ}, X.SpaceRadii 𝒢.Q.Br a₀ a₁ →
       ∀ {W : Finset (scaleGrid 𝒢.S (n + 1)).Idx} (D : ActGrid X.A X'.A W), ∀ j, 1 ≤ j → j ≤ n → ∀ Y ⊆ X.gs W, IsLocDomain 𝒢.S j Y →
-      ∀ Y', IsLocDomain 𝒢'.S j Y' → MapsOnto 𝒢 𝒢' D.τ Y Y' → ∀ q ∈ pairSpace₂ 𝒢.Q j Y α₀ α₁,
-      ∀ q' : PairOn (N := N) 𝒢'.S Y', PairCorr 𝒢 𝒢' D.τ q q' → q' ∈ pairSpace₂ 𝒢'.Q j Y' α₀ α₁ := by
+      ∀ Y', IsLocDomain 𝒢'.S j Y' → MapsOnto 𝒢 𝒢' D.τ Y Y' → ∀ q U A', PairSpaceRep 𝒢.Q j Y a₀ a₁ a₀ q U A' →
+      ∀ (q' : PairOn (N := N) 𝒢'.S Y') (U' : SupportedConfig 𝒢'.S (RetainedSmallField.fineSet 𝒢'.S Y') N), PairCorr 𝒢 𝒢' D.τ q q' →
+        RealCorr 𝒢 𝒢' D.τ U U' → ∃ A'', PairSpaceRep 𝒢'.Q j Y' a₀ a₁ a₀ q' U' A'' := by
   haveI := RetainedUnit.compactSpace_carrier G hGc
   obtain ⟨r, hr⟩ := GaugeGroup.exists_isLogRadius G
   have hr0 : 0 < r := hr.pos
   have hc := (rep_dev_lieC G hG hGc R₀ P₀ hP₀).choose_spec.1
   refine ⟨min (rep_dev_lieC G hG hGc R₀ P₀ hP₀).choose (Real.log (1 + r) / 3), lt_min hc
     (div_pos (Real.log_pos (by linarith only [hr0])) (by norm_num)), ?_⟩
-  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀ 𝔫 𝒢 𝒢' 𝒞 𝒞' X X' hγ hϱ₀ hM₀ hBrE hR W D j hj1 hjn Y hYW hY Y' hY' hon q hq
-    q' hqq
+  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ _ _ E₀ 𝔫 𝒢 𝒢' 𝒞 𝒞' X X' hγ hϱ₀ hM₀ hBrE α₀ α₁ hR W D j hj1 hjn Y hYW hY Y' hY' hon q U A' hrep
+    q' U' hqq hUU
   have hγc := hγ.trans (min_le_left _ _)
   have hγr := hγ.trans (min_le_right _ _)
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, e_ϱ, -⟩ := id 𝒢.numbers.P_eq
@@ -349,7 +393,6 @@ theorem old_space_map (hG : G.LieInput) (hGc : IsClosed G.mats)
       (StepGrid.pow_dvd_N0 𝒢.S hj (by omega)) hdN' hy μ
     exact Int.natCast_dvd_natCast.1 ((Int.ModEq.dvd_iff hm).1 (Int.natCast_dvd_natCast.2 h1))
   -- the representative and its forms
-  obtain ⟨U, A', hrep⟩ := hq
   obtain ⟨-, K, ψ, p, hdiv⟩ := hrep.second_size
   have hU : ∀ μ x, supportedConfigValue 𝒢.S (RetainedSmallField.fineSet 𝒢.S Y) U μ x ∈ G.carrier := fun μ x => by
     unfold supportedConfigValue
@@ -402,158 +445,11 @@ theorem old_space_map (hG : G.LieInput) (hGc : IsClosed G.mats)
     (StepGrid.boxWidth_same _) (StepGrid.boxWidth_odd _) (ebw ▸ hdN') hlat (StepGrid.boxSide_same _) (r := (U, A')) hrep hbox
     (hdiv.congr_forms hN2 (restrK_agree K) (restrψ_agree ψ)) hskew
     ((rep_dev_lieC G hG hGc R₀ P₀ hP₀).choose_spec.2 𝒢.S 𝒢.Q 𝒢.L_eq 𝒢.numbers.P_eq hϱ hM h0.le h1 hc0 hc1 hrep)
-  -- the pair is the transport
-  have key : ∀ b : XBonds 𝒢'.S Y', q'.1 b = (GridMaps.WGrid.pairPush (G := D.W) hYX hon q).1 b ∧
-      q'.2 b = (GridMaps.WGrid.pairPush (G := D.W) hYX hon q).2 b := by
-    rintro ⟨⟨μ', y⟩, hb⟩
-    obtain ⟨μ, rfl⟩ := D.τ.σ.surjective μ'
-    obtain ⟨x, hx, rfl⟩ := hon.ge hb.1
-    have hbx : (μ, x) ∈ supportBondSet 𝒢.S (RetainedSmallField.fineSet 𝒢.S Y) := by
-      refine (GridMaps.WGrid.supportBond_map_iff (G := D.W) (W := RetainedSmallField.fineSet 𝒢.S Y) hYX (hYX hx) μ).1 ?_
-      have hon' : D.W.τ.map '' RetainedSmallField.fineSet 𝒢.S Y = RetainedSmallField.fineSet 𝒢'.S Y' := hon
-      rw [hon']; exact hb
-    obtain ⟨h1, h2⟩ := hqq μ x hbx hb
-    obtain ⟨h3, h4⟩ := GridMaps.WGrid.pairPush_corr (G := D.W) hYX hon q μ x hbx hb
-    exact ⟨h1.trans h3.symm, h2.trans h4.symm⟩
-  have e : q' = GridMaps.WGrid.pairPush (G := D.W) hYX hon q :=
-    Prod.ext (funext fun b => (key b).1) (funext fun b => (key b).2)
-  rw [e]
-  exact ⟨_, _, h.1⟩
-
-/-- **The hypothesis of `thm:small-field-step`(ii) on the old families for a translation is their property (v).** -/
-theorem transCorr {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L} {ν : SettingNumbers} {κ mm aV0 aV1 B₃ εBF cloc : ℝ} {k n mM : ℕ}
-    {ρ : RefNumbers} {α₀ α₁ E₀ : ℝ} {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM} {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀}
-    {Z : Set 𝒢.Tr} (hsm : SmallLift 𝒢.S Z) {X₀ : Set (Site (SequenceAverages.N0 𝒢.S))} (τ : GridMap 𝒢.S 𝒢.S n X₀) (hσ : τ.σ = 1)
-    {t : Site (SequenceAverages.N0 𝒢.S)} (hτ : ∀ x, τ.map x = x + t) (ht : Blocks.InLat 𝒢.S.L (𝒢.S.mM + (n + 1)) t)
-    (hsp : ∀ j, 1 ≤ j → j ≤ n → ∀ Y ⊆ Z, IsLocDomain 𝒢.S j Y → ∀ Y', IsLocDomain 𝒢.S j Y' → MapsOnto 𝒢 𝒢 τ Y Y' →
-      ∀ q ∈ pairSpace₂ 𝒢.Q j Y α₀ α₁, ∀ q' : PairOn (N := N) 𝒢.S Y', PairCorr 𝒢 𝒢 τ q q' → q' ∈ pairSpace₂ 𝒢.Q j Y' α₀ α₁) :
-    TermsCorr 𝒢 𝒢 𝒞 𝒞 τ Z := by
-  intro j h1 h2 Y hYZ hY Y' hY' hon x hxY hxT q hq q' hqq _
-  have hmap : τ.map = fun x => x + t := funext hτ
-  have htj : Blocks.InLat 𝒢.S.L (𝒢.S.mM + j) t := fun μ => isMul_of_dvd (pow_dvd_pow _ (by omega)) (ht μ)
-  have hmn : 𝒢.S.mM + j ≤ 𝒢.S.mT + 𝒢.S.k := by have := 𝒢.S.mM_le; have := 𝒢.step.lt_k; omega
-  have hcu : IsCubeUnion 𝒢.S (gridSide 𝒢.S (𝒢.S.L ^ 𝒢.S.mM) j) ((fun z => z + 𝒢.S.ef t) '' Y) :=
-    cubeUnion_trans hY.isCubeUnion (mem_lat_of_inLat 𝒢.S (m := 𝒢.S.mM) (n := j) htj)
-  have hfs : RetainedSmallField.fineSet 𝒢.S Y' = RetainedSmallField.fineSet 𝒢.S ((fun z => z + 𝒢.S.ef t) '' Y) := by
-    rw [fineSet_trans, ← hmap]; exact hon.symm
-  obtain rfl : Y' = (fun z => z + 𝒢.S.ef t) '' Y :=
-    (cubeUnion_sub hmn hY'.isCubeUnion hcu hfs.subset).antisymm (cubeUnion_sub hmn hcu hY'.isCubeUnion hfs.ge)
-  have hb : ∀ b : XBonds 𝒢.S ((fun z => z + 𝒢.S.ef t) '' Y), q'.1 b = (translatePair 𝒢.S t q).1 b ∧
-      q'.2 b = (translatePair 𝒢.S t q).2 b := by
-    rintro ⟨⟨μ, y⟩, hb⟩
-    obtain ⟨x, hx, rfl⟩ := (fineSet_trans t Y).subset hb.1
-    obtain ⟨y', hy', he⟩ := (fineSet_trans t Y).subset hb.2
-    have hxy : y' = x + unit _ μ := by
-      have he' : y' + t = x + t + unit _ μ := he
-      exact add_right_cancel (he'.trans (add_right_comm x t _))
-    have hbx : (μ, x) ∈ supportBondSet 𝒢.S (RetainedSmallField.fineSet 𝒢.S Y) := ⟨hx, hxy ▸ hy'⟩
-    obtain ⟨h3, h4⟩ := translatePair_apply t q hbx hb
-    have key : ∀ ν y (_ : ν = μ) (_ : y = x + t)
-        (h' : (ν, y) ∈ supportBondSet 𝒢.S (RetainedSmallField.fineSet 𝒢.S ((fun z => z + 𝒢.S.ef t) '' Y))),
-        q'.1 ⟨(ν, y), h'⟩ = q.1 ⟨(μ, x), hbx⟩ ∧ q'.2 ⟨(ν, y), h'⟩ = q.2 ⟨(μ, x), hbx⟩ →
-        q'.1 ⟨(μ, x + t), hb⟩ = q.1 ⟨(μ, x), hbx⟩ ∧ q'.2 ⟨(μ, x + t), hb⟩ = q.2 ⟨(μ, x), hbx⟩ := by
-      rintro _ _ rfl rfl h' h; exact h
-    have hσμ : τ.σ μ = μ := by rw [hσ]; rfl
-    have hbτ : (τ.σ μ, τ.map x) ∈ supportBondSet 𝒢.S (RetainedSmallField.fineSet 𝒢.S ((fun z => z + 𝒢.S.ef t) '' Y)) := by
-      rw [hσμ, hτ x]; exact hb
-    obtain ⟨h5, h6⟩ := key _ _ hσμ (hτ x) hbτ (hqq μ x hbx hbτ)
-    exact ⟨h5.trans h3.symm, h6.trans h4.symm⟩
-  have e : q' = translatePair 𝒢.S t q := Prod.ext (funext fun b => (hb b).1) (funext fun b => (hb b).2)
-  have hsm' : SmallLift 𝒢.S Y := by
-    obtain ⟨c, s, hs, h⟩ := hsm
-    exact ⟨c, s, hs, hYZ.trans h⟩
-  have hq' := hsp j h1 h2 Y hYZ hY _ hY' hon q hq q' hqq
-  rw [e] at hq' ⊢
-  rw [hτ x, SFBounds.ef_add]
-  exact (𝒞.T j).grid_covariant t htj Y hY hsm' _ ⟨hxT, hxY⟩ q hq hq'
-
-/-! ### The new terms -/
-
-/-- **`thm:small-field-step`(i), the property (v).** In a step on the torus, `Λ = 𝕋`, with one cut-off function for all bonds, let `t` be
-a vector of `Ma_{n+1}ℤ⁴` and `Z` a domain at scale `n + 1` which has a lift in a cube of a side of less than `½ℓ_𝕋`. The translate `r_*q`
-of a pair `q` of the space of `Z` lies in the space of `rZ`, and `𝐄^{(n+1)}(rZ, r_*q, z') = 𝐄^{(n+1)}(Z, q, z)`. -/
-theorem new_grid_covariant (hG : G.LieInput) (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hN : 1 ≤ N) (R₀ : SeqDom) (hR₀ : 28 ≤ R₀.L)
-    (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) hh P₀) :
-    ∃ c₀ : ℝ, 0 < c₀ ∧ ∃ γ₀ : ℝ, 0 < γ₀ ∧ ∀ {ν : SettingNumbers} {κ mm aV0 aV1 B₃ εBF cloc : ℝ} {k n mM : ℕ} {ρ : RefNumbers}
-      {α₀ α₁ E₀ : ℝ} {𝔫 : FluctNums} {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM}
-      {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀} (X : FluctStep 𝔫 𝒢 𝒞) (𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀),
-      𝔫.F.cGam ≤ c₀ → 𝔫.γ ≤ γ₀ → P₀.ϱ ≤ ν.layer.ϱb → 2 * (27 + R₀.L) * R₀.L ^ ν.mc ≤ R₀.L ^ mM →
-      𝒢.Λ = univ → (∀ b b', X.cut.χ b = X.cut.χ b') → X.SpaceRadii 𝒢.Q.Br α₀ α₁ →
-      ∀ {Br : ℝ} (hBr : 1 ≤ Br), Br ≤ 𝒢.Q.Br → ∀ {a₀ a₁ : ℝ}, X.SpaceRadii Br a₀ a₁ →
-      ∀ t : Site (SequenceAverages.N0 𝒢.S), Blocks.InLat 𝒢.S.L (𝒢.S.mM + (n + 1)) t → ∀ Z, IsLocDomain 𝒢.S (n + 1) Z → Z.Nonempty →
-      SmallLift 𝒢.S Z → ∀ q ∈ pairSpace₂ (𝒢.Q.withBr Br hBr) (n + 1) Z a₀ a₁,
-      translatePair 𝒢.S t q ∈ pairSpace₂ (𝒢.Q.withBr Br hBr) (n + 1) ((fun z => z + 𝒢.S.ef t) '' Z) a₀ a₁ ∧
-      ∀ z z', X.newE 𝒱 Br hBr ((fun z => z + 𝒢.S.ef t) '' Z) (translatePair 𝒢.S t q) z' = X.newE 𝒱 Br hBr Z q z := by
-  obtain ⟨c₀, hc₀, γ₁, hγ₁, H₁⟩ := new_terms_region hG hGc hconn hN R₀ hR₀ P₀ hP₀ hh hPG
-  obtain ⟨γ₂, hγ₂, H₂⟩ := old_space_map hG hGc hconn R₀ P₀ hP₀ hh hPG
-  refine ⟨c₀, hc₀, min γ₁ γ₂, lt_min hγ₁ hγ₂, ?_⟩
-  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀ 𝔫 𝒢 𝒞 X 𝒱 hc hγ hϱ hM hΛ hχ hRo Br hBr hQ a₀ a₁ hR t ht Z hZ hZn hsm q hq
-  have hj : n + 1 ≤ 𝒢.S.k := 𝒢.step.lt_k
-  -- the domain as a polymer
-  obtain ⟨W, hW, hWc, rfl⟩ : ∃ W : Finset (scaleGrid 𝒢.S (n + 1)).Idx, W ⊆ X.ΛF ∧ (scaleGrid 𝒢.S (n + 1)).Conn W ∧ Z = X.gs W := by
-    have e : gset 𝒢.S (n + 1) (scaleCubesIn 𝒢.S hj Z) = Z := gset_cubesIn hj hZ.isCubeUnion
-    refine ⟨_, (gset_subset_iff hj).1 ?_, conn_cubesIn hj hZ hZn, e.symm⟩
-    rw [e, X.gset_ΛF, hΛ]
-    exact subset_univ _
-  -- the translation as a grid map
-  obtain ⟨τ, hσ, hτ⟩ := exists_transMap 𝒢.S 𝒢.step.lt_k hZ.isCubeUnion hsm ht
-  have hsub' : ∀ x ∈ gfine 𝒢.S (n + 1) W, 𝒢.S.ef (τ.map x) ∈ 𝒢.Λ := fun x _ => hΛ ▸ mem_univ _
-  have hpots : ∀ T : TermsCorr 𝒢 𝒢 𝒞 𝒞 τ (X.gs W), ∃ m : StepMap X X 𝒱 W, m.τ = τ := fun T =>
-    ⟨{ sub := hW
-       τ := τ
-       sub' := hsub'
-       Br_eq := rfl
-       g_eq := rfl
-       cut := fun μ y y' _ _ _ _ => hχ _ _
-       pots := potsCorr_of_terms X 𝒱 hW τ rfl (fun _ _ _ => rfl) rfl T }, rfl⟩
-  let D : ActGrid X.A X.A W :=
-    { hk := rfl
-      hL := rfl
-      hmM := rfl
-      wide := 𝒢.wide
-      wide' := 𝒢.wide
-      R4 := (by norm_num : 4 ≤ 27).trans 𝒢.step.sep
-      R4' := (by norm_num : 4 ≤ 27).trans 𝒢.step.sep
-      τ := τ
-      sub := fun _ hx => X.inner.sub (X.gset_ΛF.subset (gset_mono hW hx))
-      sub' := fun x hx => X.inner.sub (hsub' x hx)
-      RW_ge := X.walks.1
-      mw_ge := X.walks.2.1
-      hΩ := 𝒢.step.empty _ (Nat.lt_succ_self _)
-      hΩ' := 𝒢.step.empty _ (Nat.lt_succ_self _)
-      RX_ge := X.walks.2.2.1
-      RWX := X.walks.2.2.2.1
-      γ_pos := X.dom.2.2.2.2.2.1
-      γr_pos := X.walks.2.2.2.2 }
-  obtain ⟨m, rfl⟩ := hpots (transCorr hsm τ hσ hτ ht (H₂ X X (hγ.trans (min_le_right _ _)) hϱ hM rfl hRo D))
-  -- the image
-  have hmap : m.τ.map = fun x => x + t := funext hτ
-  have hmn : 𝒢.S.mM + (n + 1) ≤ 𝒢.S.mT + 𝒢.S.k := by have := 𝒢.S.mM_le; omega
-  have hcu : IsCubeUnion 𝒢.S (gridSide 𝒢.S (𝒢.S.L ^ 𝒢.S.mM) (n + 1)) ((fun z => z + 𝒢.S.ef t) '' X.gs W) :=
-    cubeUnion_trans hZ.isCubeUnion (mem_lat_of_inLat 𝒢.S (m := 𝒢.S.mM) (n := n + 1) ht)
-  have hfs : RetainedSmallField.fineSet 𝒢.S (X.gs (m.im W)) =
-      RetainedSmallField.fineSet 𝒢.S ((fun z => z + 𝒢.S.ef t) '' X.gs W) := by
-    rw [fineSet_trans, ← hmap]; exact m.D.image_gfine.symm
-  have hcu' := isCubeUnion_gset (S := 𝒢.S) hj (m.im W)
-  have himg : (fun z => z + 𝒢.S.ef t) '' X.gs W = X.gs (m.im W) :=
-    (cubeUnion_sub hmn hcu hcu' hfs.ge).antisymm (cubeUnion_sub hmn hcu' hcu hfs.subset)
-  have hpc : ∀ Z' (_ : (fun z => z + 𝒢.S.ef t) '' X.gs W = Z') (q' : PairOn (N := N) 𝒢.S Z'), HEq q' (translatePair 𝒢.S t q) →
-      PairCorr 𝒢 𝒢 m.τ q q' := by
-    rintro _ rfl q' he μ x h h'
-    obtain rfl := eq_of_heq he
-    have key : ∀ ν y (_ : ν = μ) (_ : y = x + t) (h' : (ν, y) ∈ supportBondSet 𝒢.S (RetainedSmallField.fineSet 𝒢.S
-        ((fun z => z + 𝒢.S.ef t) '' X.gs W))),
-        (translatePair 𝒢.S t q).1 ⟨(ν, y), h'⟩ = q.1 ⟨(μ, x), h⟩ ∧ (translatePair 𝒢.S t q).2 ⟨(ν, y), h'⟩ = q.2 ⟨(μ, x), h⟩ := by
-      rintro _ _ rfl rfl h'; exact translatePair_apply t q h h'
-    exact key _ _ (by rw [hσ]; rfl) (hτ x) h'
-  have hfin : ∀ Z' (_ : (fun z => z + 𝒢.S.ef t) '' X.gs W = Z') (_ : Z' = X.gs (m.im W)) (q' : PairOn (N := N) 𝒢.S Z'),
-      HEq q' (translatePair 𝒢.S t q) → q' ∈ pairSpace₂ (𝒢.Q.withBr Br hBr) (n + 1) Z' a₀ a₁ ∧
-        ∀ z z', X.newE 𝒱 Br hBr Z' q' z' = X.newE 𝒱 Br hBr (X.gs W) q z := by
-    rintro Z' hZ' rfl q' he
-    obtain ⟨h1, -, h2⟩ := H₁ X X 𝒱 hc (hγ.trans (min_le_left _ _)) hϱ hM m hWc hBr hQ hR q hq q' (hpc _ hZ' q' he) (Or.inl hσ) (Or.inl hσ)
-    exact ⟨h1, h2⟩
-  exact hfin _ rfl himg _ HEq.rfl
+  -- the pair and the representative are the transports
+  have e := WGrid.eq_pairPush (G := D.W) hYX hon q q' hqq
+  have eU := WGrid.eq_pairPush_fst (G := D.W) hYX hon (U, A') U' hUU
+  rw [e, eU]
+  exact ⟨_, h.1⟩
 
 end WalkFamilies
 end CoreLean

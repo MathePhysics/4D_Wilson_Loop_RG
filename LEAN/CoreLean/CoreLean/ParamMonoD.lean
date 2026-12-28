@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.ParamMonoB
 public import CoreLean.ParamMonoC
 
 @[expose] public section

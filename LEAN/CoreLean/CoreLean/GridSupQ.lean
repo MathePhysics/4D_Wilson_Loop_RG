@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.SupWalksStatementT
+public import CoreLean.GridSupD
 public import CoreLean.GridQ
 
 @[expose] public section
@@ -85,7 +85,7 @@ lemma hC_agree {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (Sequence
     (h : ∀ x ∈ enl q 0, a (G.τ.map x) = b (G.τ.map x)) :
     hCDir (N := N) _ G.hM' G.hR' G.hD' (G.cm q) a = hCDir (N := N) _ G.hM' G.hR' G.hD' (G.cm q) b := by
   funext y
-  rw [hCDir_eq_mulOp, hCDir_eq_mulOp]
+  rw [hCDir_eq_mulOp G.hD', hCDir_eq_mulOp G.hD']
   show ((hWDir _ G.hM' G.hR' G.hD' (G.cm q) y : ℝ) : ℂ) • a y = ((hWDir _ G.hM' G.hR' G.hD' (G.cm q) y : ℝ) : ℂ) • b y
   by_cases h0 : hWDir _ G.hM' G.hR' G.hD' (G.cm q) y = 0
   · rw [h0, Complex.ofReal_zero, zero_smul, zero_smul]
@@ -118,7 +118,7 @@ theorem walkTerm_transport [NeZero N] (U : Config N (SequenceAverages.N0 G.T))
   obtain ⟨hs, hs'⟩ := G.hsuppX hq
   have hh : hCDir (N := N) _ G.hM' G.hR' G.hD' (G.cm q) (G.τ.transportL G.X ((l.map (G.EF U)).prod v)) =
       G.τ.transportL G.X (hCDir (N := N) _ G.hM G.hR G.hD q ((l.map (G.EF U)).prod v)) := by
-    rw [hCDir_eq_mulOp, hCDir_eq_mulOp]
+    rw [hCDir_eq_mulOp G.hD', hCDir_eq_mulOp G.hD]
     exact mul_transport G.τ _ _ (fun z hz => ⟨hs z hz, hs z hz, hs z hz⟩) hs' (G.hmapH hq) _
   rw [e1, e2, G.prodE_transport U U' l q hc v, ← hh]
   exact G.F hq _
@@ -148,7 +148,7 @@ lemma walkT_supp [NeZero N] (U : Config N (SequenceAverages.N0 G.T)) (q : Cube G
   · refine hWDir_ne_enl G.hD q fun h0 => hz ?_
     unfold scalarDirichletWalkTLinear
     simp only [List.length_nil, pow_zero, one_smul, List.reverse_nil, List.map_nil, List.prod_nil, one_mul,
-      mul_apply_eq_comp, hCDir_eq_mulOp]
+      mul_apply_eq_comp, hCDir_eq_mulOp G.hD]
     show ((hWDir _ G.hM G.hR G.hD q z : ℝ) : ℂ) • _ = 0
     rw [h0, Complex.ofReal_zero, zero_smul]
   · simp only [List.concat_eq_append] at hz ⊢
@@ -159,7 +159,7 @@ lemma walkT_supp [NeZero N] (U : Config N (SequenceAverages.N0 G.T)) (q : Cube G
     rw [LinearMap.smul_apply, Pi.smul_apply, List.reverse_append, List.reverse_singleton, List.singleton_append,
       List.map_cons, List.prod_cons, mul_apply_eq_comp, mul_apply_eq_comp]
     unfold scalarDirichletTransposeFactor
-    simp only [mul_apply_eq_comp, hCDir_eq_mulOp]
+    simp only [mul_apply_eq_comp, hCDir_eq_mulOp G.hD]
     show _ • (((hWDir _ G.hM G.hR G.hD c z : ℝ) : ℂ) • _) = 0
     rw [h0, Complex.ofReal_zero, zero_smul, smul_zero]
 
@@ -172,7 +172,7 @@ lemma walkTerm_supp [NeZero N] (U : Config N (SequenceAverages.N0 G.T)) (q : Cub
         (scalarCubeOp G.hM G.hR G.hme G.heM G.hD U r)) q l v x ≠ 0) : x ∈ enl q 0 := by
   refine hWDir_ne_enl G.hD q fun h0 => hx ?_
   simp only [WalksG.walkTerm, mul_apply_eq_comp]
-  rw [hCDir_eq_mulOp]
+  rw [hCDir_eq_mulOp G.hD]
   show ((hWDir _ G.hM G.hR G.hD q x : ℝ) : ℂ) • _ = 0
   rw [h0, Complex.ofReal_zero, zero_smul]
 
@@ -361,7 +361,7 @@ theorem famTransport_supTQ {N : ℕ} [NeZero N] (𝔔 : DomFamily (S := G.T) (hM
     have hgood := G.goods ι
     -- the region of the walk and the configurations on it
     have hωX : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, enl c 9 ⊆ (G.ω RW ι.1).X :=
-      (walkX_sub_iff (wideDom_univ G.T) _ _ ι.1.2.1 ι.1.2.2 _).1 subset_rfl
+      (walkX_sub_iff G.wideDom _ _ ι.1.2.1 ι.1.2.2 _).1 subset_rfl
     have hU : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, ∀ z ∈ enl c 9, ∀ μ, z + CoreLean.unit _ μ ∈ enl c 9 →
         Φ'.U (G.τ.σ μ) (G.τ.map z) = Φ.U μ z := fun c hc z hz μ hzμ => by
       have hz1 := hωX c hc hz
@@ -418,7 +418,7 @@ theorem famTransport_supDQ {N : ℕ} [NeZero N] (𝔔 : DomFamily (S := G.T) (hM
     have hgood := G.goods ⟨ι.1, hX⟩
     -- the region of the walk and the configurations on it
     have hωX : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, enl c 9 ⊆ (G.ωD RW ι.1).X :=
-      (walkX_sub_iff (RW := RW) (wideDom_univ G.T) _ _ ι.1.2.1 ι.1.2.2 _).1 (walkX_eq_rev _ _ _ _ _).symm.subset
+      (walkX_sub_iff (RW := RW) G.wideDom _ _ ι.1.2.1 ι.1.2.2 _).1 (walkX_eq_rev _ _ _ _ _).symm.subset
     have hU : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, ∀ z ∈ enl c 9, ∀ μ, z + CoreLean.unit _ μ ∈ enl c 9 →
         Φ'.U (G.τ.σ μ) (G.τ.map z) = Φ.U μ z := fun c hc z hz μ hzμ => by
       have hz1 := hωX c hc hz

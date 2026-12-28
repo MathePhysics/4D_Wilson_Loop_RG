@@ -38,7 +38,7 @@ theorem uip_iv (S : SeqDom) (n : ℕ) (hn : n < S.k) {mw : ℕ} (hmw : mw ≤ (o
     (hC : RetainedBaseCells (oldSeq S n) mw)
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR Set.univ) {RW RX KΓ : ℕ} (hRW0 : RW ≠ 0) (hRWX : RW ≠ RX)
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW RX KΓ : ℕ} (hRW0 : RW ≠ 0) (hRWX : RW ≠ RX)
     (hsep : 27 * ((20 + 2 * RW) * (walkSeq S n mw hmw hC).L) ≤ (walkSeq S n mw hmw hC).R)
     (h32 : 32 * (walkSeq S n mw hmw hC).L ≤ KΓ) (hKW : KΓ ≤ RW + 9) (hR4 : 4 ≤ S.R)
     {ccube cE cGam cGam' : ℝ} (hc256 : cGam' ≤ 1 / 256)
@@ -54,8 +54,8 @@ theorem uip_iv (S : SeqDom) (n : ℕ) (hn : n < S.k) {mw : ℕ} (hmw : mw ≤ (o
     (hRK : ∀ ι Φ, (restrS S n Sb).comp (K ι Φ) = K ι Φ ∧ (K ι Φ).comp (restrS S n Sb) = K ι Φ)
     {rM : ℝ} (goodσ : Quad (walkSeq S n mw hmw hC) N → CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n → Prop)
     (hexpU : ∀ Φ, Admissible hD RW (QGam (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam) Set.univ Φ →
-      WalkConfig G (walkSeq S n mw hmw hC) Set.univ aw Φ.U → (∃ σ, goodσ Φ σ) ∧
-      ∀ σ, goodσ Φ σ → IsWalkExpansion K Φ (GammaS hG S n Set.univ Φ.U 0 σ Sb))
+      WalkConfig G (walkSeq S n mw hmw hC) ΩD aw Φ.U → (∃ σ, goodσ Φ σ) ∧
+      ∀ σ, goodσ Φ σ → IsWalkExpansion K Φ (GammaS hG S n ΩD Φ.U 0 σ Sb))
     (hlongK : ∀ q : Cube (walkSeq S n mw hmw hC) hM hR, (toDomainsDirichlet _ hM hR hD).InD q → (q.1 : ℕ) = n →
       {c : LBond (walkSeq S n mw hmw hC) | c ∈ sBondSet S n Sb ∧ cm c ∈ enl q 0}.Nonempty → ∀ ι,
       ¬ (ω ι).X ⊆ enl q KΓ → ∀ Φ, Admissible hD RW (QGam (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam)
@@ -98,17 +98,17 @@ theorem uip_iv (S : SeqDom) (n : ℕ) (hn : n < S.k) {mw : ℕ} (hmw : mw ≤ (o
       (∀ j Φ, ContinuousOn (fun x => K' x j Φ) (Set.Icc 0 γr)) ∧
       (∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ j Φ, PresLie G (K' x j Φ)) ∧
       ∀ Φ, Admissible hD RW (QGam' (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam') Set.univ Φ →
-        WalkConfig G (walkSeq S n mw hmw hC) Set.univ aw Φ.U → ∀ σ, goodσ Φ σ →
-        ‖GammaS hG S n Set.univ Φ.U 0 σ Sb‖ ≤ γr - 1 ∧
+        WalkConfig G (walkSeq S n mw hmw hC) ΩD aw Φ.U → ∀ σ, goodσ Φ σ →
+        ‖GammaS hG S n ΩD Φ.U 0 σ Sb‖ ≤ γr - 1 ∧
         ∀ x ∈ Set.Icc (0 : ℝ) γr, ∃ Inv : (LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
             (LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ),
           Inv = (restrS S n Sb).comp (Inv.comp (restrS S n Sb)) ∧
           (∀ μ : LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ, (∀ c, μ c ∈ G.lieC) →
             (∀ c, Inv μ c ∈ G.lieC) ∧
-            ((x : ℂ) • restrS S n Sb + GammaS hG S n Set.univ Φ.U 0 σ Sb :
+            ((x : ℂ) • restrS S n Sb + GammaS hG S n ΩD Φ.U 0 σ Sb :
               (LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
                 (LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ)) (Inv μ) = restrS S n Sb μ ∧
-            Inv (((x : ℂ) • restrS S n Sb + GammaS hG S n Set.univ Φ.U 0 σ Sb :
+            Inv (((x : ℂ) • restrS S n Sb + GammaS hG S n ΩD Φ.U 0 σ Sb :
               (LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
                 (LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ)) μ) = restrS S n Sb μ) ∧
           IsWalkExpansion (K' x) Φ Inv := by
@@ -124,6 +124,11 @@ theorem uip_iv (S : SeqDom) (n : ℕ) (hn : n < S.k) {mw : ℕ} (hmw : mw ≤ (o
     have h := hRK ι Φ
     rw [hRS] at h
     exact h
+  -- the bonds of `S` are retained
+  have hSR : {c : LBond (walkSeq S n mw hmw hC) | c ∈ sBondSet S n Sb} ⊆
+      BlockFormDirichlet.retainedLayerBonds (walkSeq S n mw hmw hC) ΩD := fun c hc => by
+    obtain ⟨b, hb, hbc⟩ := hc
+    exact retained_of_fromBO hn (stepIn_walk hmw hC hn hR) ⟨b, (hSb hb).1, hbc⟩
   -- the long terms of the statement, on `S_□` (the cubes meeting `S` have the index `n`)
   have hlongK' : ∀ q, (toDomainsDirichlet (walkSeq S n mw hmw hC) hM hR hD).InD q → ∀ ι, ¬ (ω ι).X ⊆ enl q KΓ →
       ∀ Φ, Admissible hD RW (QGam (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam) (ω ι).X Φ → ∀ c c',
@@ -147,7 +152,7 @@ theorem uip_iv (S : SeqDom) (n : ℕ) (hn : n < S.k) {mw : ℕ} (hmw : mw ≤ (o
     intro x hx q Φ hq hne hΦ
     have hSeq : {c | c ∈ {c : LBond (walkSeq S n mw hmw hC) | c ∈ sBondSet S n Sb} ∧ c ∈ SsqU hD q} =
         {c | c ∈ sBondSet S n Sb ∧ cm c ∈ enl q 0} :=
-      Set.ext fun c => ⟨fun h => ⟨h.1, (SsqU_mem hD q c h.2).2⟩, fun h => ⟨h.1, mem_SsqU hD hq h.2⟩⟩
+      Set.ext fun c => ⟨fun h => ⟨h.1, (SsqU_mem hD q c h.2).2⟩, fun h => ⟨h.1, mem_SsqU hD hq (hSR h.1) h.2⟩⟩
     rw [hSeq] at hne
     obtain ⟨p1, p2, p3, p4, -, -, p7⟩ := hPF q x Φ hq hne hx.1 hx.2 hΦ
     simp only [hSeq]
@@ -157,8 +162,8 @@ theorem uip_iv (S : SeqDom) (n : ℕ) (hn : n < S.k) {mw : ℕ} (hmw : mw ≤ (o
     (fun q r => qGam'_sub hRW0 hRWX q r) hδU hK ({c : LBond (walkSeq S n mw hmw hC) | c ∈ sBondSet S n Sb}) hKS h32
     hKW (Real.exp_pos (-(11 * δU * ((walkSeq S n mw hmw hC).L : ℝ) ^ (walkSeq S n mw hmw hC).mM))).le hlongK'
     (Set.Icc 0 γr) (fun x hx => hx.1) hCent1 hθU0 (by linarith) hθ1 hpairIV hMc hsm
-  obtain ⟨r1, r2, r3⟩ := restrict_family hG hD (fun _ => Set.mem_univ _) (X := Set.Icc 0 γr) (fun x hx => hx.1)
-    ({c : LBond (walkSeq S n mw hmw hC) | c ∈ sBondSet S n Sb}) hKS hπK hfam hcont hinv
+  obtain ⟨r1, r2, r3⟩ := restrict_family hG hD (X := Set.Icc 0 γr) (fun x hx => hx.1)
+    ({c : LBond (walkSeq S n mw hmw hC) | c ∈ sBondSet S n Sb}) hSR hKS hπK hfam hcont hinv
   refine ⟨b',
     fun x hx => (r1 x hx).congr_params hCinv.symm rfl rfl, r2,
     fun x hx j Φ => presLie_comp (presLie_restr hG _) (presLie_comp

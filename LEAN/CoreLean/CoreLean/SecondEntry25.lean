@@ -1,7 +1,11 @@
 module
 
-public import CoreLean.SecondEntry22
+public import CoreLean.NearTheta
+public import CoreLean.WilsonLoop.Lattice.Glue
+public import CoreLean.RealWalkFamiliesII
+public import CoreLean.SecondEntry12
 public import CoreLean.SecondEntry24
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 
 @[expose] public section
 

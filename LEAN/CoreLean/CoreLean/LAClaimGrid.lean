@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.LAClaimPair
+public import CoreLean.LAStepBundle
+public import CoreLean.LAClaimAux
 public import CoreLean.LAStepGridPair
 
 @[expose] public section
@@ -47,10 +48,11 @@ def gridClause (aV0 aV1 B₃ εBF : ℝ) :
     ∀ {q : PairOn (N := N) 𝒢.S Z} {q'' : PairOn (N := N) 𝒢'.S Z'}, τ.σ = 1 ∨ 𝒢.PairReal q → PairCorr 𝒢 𝒢' τ q q'' →
     ∀ {U : SupportedConfig 𝒢.S (fineSet 𝒢.S Z) N} {A' : XBonds 𝒢.S Z → Mat} {K : Form2 N (SequenceAverages.N0 𝒢.S)}
       {ψ : Form0 N (SequenceAverages.N0 𝒢.S)} {p : Form1 N (SequenceAverages.N0 𝒢.S)},
-      𝒢.StepRep 𝒢.Q.Br 𝒢.Q.one_le_Br Z αp₀ αp₁ q U A' K ψ p →
+      𝒢.StepRep 𝒢.Q.Br 𝒢.Q.one_le_Br Z αp₀ αp₁ q U A' K ψ p → PairArgs 𝒢.OD 𝒞.T Y q U →
+      (∀ U'', RealCorr 𝒢 𝒢' τ U U'' → PairArgs 𝒢'.OD 𝒞'.T Y' q'' U'') →
       (∀ A A₁ : 𝒢.Fld, 𝒢.IsField 𝒞.g εf A → 𝒢.IsField 𝒞.g εf A₁ → 𝒢.AgreeOn Y A A₁ →
         (D.Vp 𝒞 hE₀ Y (restrictPairTo 𝒢.S Z Y q)).V A = (D.Vp 𝒞 hE₀ Y (restrictPairTo 𝒢.S Z Y q)).V A₁) →
-      (∀ U₁ A₁' K₁ ψ₁ p₁, 𝒢'.StepRep 𝒢'.Q.Br 𝒢'.Q.one_le_Br Z' αp₀ αp₁ q'' U₁ A₁' K₁ ψ₁ p₁ →
+      (∀ U₁ A₁' K₁ ψ₁ p₁, 𝒢'.StepRep 𝒢'.Q.Br 𝒢'.Q.one_le_Br Z' αp₀ αp₁ q'' U₁ A₁' K₁ ψ₁ p₁ → PairArgs 𝒢'.OD 𝒞'.T Y' q'' U₁ →
         ∀ A A₁ : 𝒢'.Fld, 𝒢'.IsField 𝒞'.g εf A → 𝒢'.IsField 𝒞'.g εf A₁ → 𝒢'.AgreeOn Y' A A₁ →
         (D'.Vp 𝒞' hE₀ Y' (restrictPairTo 𝒢'.S Z' Y' q'')).V A =
           (D'.Vp 𝒞' hE₀ Y' (restrictPairTo 𝒢'.S Z' Y' q'')).V A₁) →
@@ -93,7 +95,7 @@ theorem grid_claim (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀)
     (2 ^ (10 : ℕ) * κ + 1 / 2) Cbc h12 hη (mul_pos hcrl0 hexp) {Cb, Cb'}
   refine ⟨min (ρ₁ / 3) (εg / 3), by positivity, ?_⟩
   intro εf hεf hεfl0 E₀ hE₀ ν cloc k n 𝒢 cΓ c αp₀ αp₁ α₀ α₁ D 𝒢' D' 𝒞 𝒞' hE₀' hg hβ hBr Y Z Y' Z' hZ hZ' hY hY' τ hτZ hτY hT
-    q₁ q'' hσ hq U A' Kq ψ p hr hloc hloc' A A'' hA hA'' hAA
+    q₁ q'' hσ hq U A' Kq ψ p hr hargs hargs' hloc hloc' A A'' hA hA'' hAA
   have hεfl := hεfl0.trans (min_le_left _ _)
   have hεf3 := hεfl0.trans (min_le_right _ _)
   by_cases hYn : Y.Nonempty
@@ -107,7 +109,7 @@ theorem grid_claim (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀)
       hg hβ hBr η hη hη2 hη1 εf
       (fun x h0 hx => ⟨HF x h0 (by linarith only [hx, hεfl]) Cb (by simp), HF x h0 (by linarith only [hx, hεfl]) Cb' (by simp)⟩)
       D.hmc D.hRS D.hmn D'.hmc D'.hRS D'.hmn hZ hZ' hY hY' τ hτZ hτY hT
-      (hσ.imp_right fun h => ⟨h, by linarith only [hεf3]⟩) hq hr hloc hloc' hA hA'' hAA
+      (hσ.imp_right fun h => ⟨h, by linarith only [hεf3]⟩) hq hr hargs hargs' hloc hloc' hA hA'' hAA
   · have hYn' : ¬ Y'.Nonempty := fun h => by
       obtain ⟨x, hx⟩ := fineSet_nonempty hY'.1 h
       rw [← hτY] at hx

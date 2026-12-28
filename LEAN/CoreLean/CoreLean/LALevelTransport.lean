@@ -108,8 +108,8 @@ theorem gaugeYW_transport (cset : Finset (Fin 4 × CoarseL (hS G.S) G.S.mT G.S.k
       ((G.τ.σ ν, ofs (up (hS G.S') G.S'.mT G.S'.k G.n y') (v ∘ G.τ.σ.symm)) ∈ bStarW cset' bset' ↔
         (ν, ofs (up (hS G.S) G.S.mT G.S.k G.n y) v) ∈ bStarW cset bset))
     (hcO : ∀ u : Fin 4 → ℤ, (∀ i, |u i| ≤ ((4 * hS G.S + 1 + 8 * hS G.S + 2 : ℕ) : ℤ)) → ∀ μ,
-      (∃ c ∈ cset, cb (hS G.S) G.S.mT G.S.k G.n c = (μ, ofs (up (hS G.S) G.S.mT G.S.k G.n y) u)) ↔
-        (∃ c' ∈ cset', cb (hS G.S') G.S'.mT G.S'.k G.n c' = (G.τ.σ μ, ofs (up (hS G.S') G.S'.mT G.S'.k G.n y') (u ∘ G.τ.σ.symm))))
+      (∃ c ∈ cset, RetainedUnit.cb (hS G.S) G.S.mT G.S.k G.n c = (μ, ofs (up (hS G.S) G.S.mT G.S.k G.n y) u)) ↔
+        (∃ c' ∈ cset', RetainedUnit.cb (hS G.S') G.S'.mT G.S'.k G.n c' = (G.τ.σ μ, ofs (up (hS G.S') G.S'.mT G.S'.k G.n y') (u ∘ G.τ.σ.symm))))
     (B : Form1 N (nn (hS G.S) G.S.mT G.S.k G.n))
     (hg : G.τ.σ = 1 ∨ GoodAt (Vq (hS G.T) G.T.mT G.T.k U G.n) (up (hS G.S) G.S.mT G.S.k G.n y) (hS G.S) ∧
       GoodAt (AverageHolo.moveC (Vq (hS G.T) G.T.mT G.T.k U G.n)

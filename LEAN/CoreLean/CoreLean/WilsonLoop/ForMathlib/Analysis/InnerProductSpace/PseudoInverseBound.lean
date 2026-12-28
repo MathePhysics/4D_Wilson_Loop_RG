@@ -41,6 +41,11 @@ The last bound for the parts of a sum of squares does not need the pseudo-invers
 * `ContinuousLinearMap.norm_pinv_le`, `ContinuousLinearMap.norm_ringInverse_adjoint_comp_self_le`:
   the bounds of the operator norms.
 
+## Implementation notes
+
+A Mathlib candidate, with `Analysis/InnerProductSpace/PseudoInverse.lean`, for a new file
+`Mathlib/Analysis/InnerProductSpace/PseudoInverse.lean`.
+
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:top-level` (c), where the energies of the

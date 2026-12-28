@@ -1,11 +1,10 @@
 module
 
-public import CoreLean.AA2b
-public import CoreLean.CubeGeometry
 public import CoreLean.NearZoneReal
-public import CoreLean.RemRowsSupport
 public import CoreLean.LABoxGeom
-public import CoreLean.GridCellBase
+public import CoreLean.BGA5
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
 
 @[expose] public section
 

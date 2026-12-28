@@ -39,7 +39,7 @@ local notation "TT" => walkSeq S n mw hmw hC
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
-  (A : ActStep hG rM F hj hmw hC γ CD) {Λ : Finset (scaleGrid S (n + 1)).Idx} {Sb : Set (Bd S n)}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD) {Λ : Finset (scaleGrid S (n + 1)).Idx} {Sb : Set (Bd S n)}
 
 /-- **`𝖤(X)`**, the function `eq:polymer-logarithm` of activities `H(Z)`, `Z ⊆ X`. -/
 def polyE (S : SeqDom) (n : ℕ) (H : Finset (scaleGrid S (n + 1)).Idx → ℂ) (X : Finset (scaleGrid S (n + 1)).Idx) : ℂ :=
@@ -137,6 +137,37 @@ structure LAPots (𝔫 : FluctNums) (hG : G.LieInput) (R₀ : SeqDom) (P₀ : De
     (Y : Set 𝒢.Tr), PairOn (N := N) 𝒢.S Y → Potential 𝒢
   clauses : LAClauses 𝔫.rM 𝔫.a₈ 𝔫.εf 𝔫.C₁₀ 𝔫.csp 𝔫.cly 𝔫.C₁₈ 𝔫.q Vb Vp Vl
 
+/-- The same numbers with the threshold `ε^f`. -/
+abbrev FluctNums.withThreshold (𝔫 : FluctNums) (εf : ℝ) : FluctNums := { 𝔫 with εf := εf }
+
+/-- **The potentials of `prop:localised-action` for all the thresholds up to `ε₀`**: one system of functions. -/
+structure LAFamily (𝔫 : FluctNums) (ε₀ : ℝ) (hG : G.LieInput) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L) (ν : SettingNumbers)
+    (κ mm aV0 aV1 B₃ εBF cloc : ℝ) (k n mM : ℕ) (ρ : RefNumbers) (α₀ α₁ E₀ : ℝ) where
+  Vb : ∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM) (_ : StepCouplings ρ 𝒢 α₀ α₁ E₀),
+    Set 𝒢.Tr → Potential 𝒢
+  Vp : ∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM) (_ : StepCouplings ρ 𝒢 α₀ α₁ E₀)
+    (Y : Set 𝒢.Tr), PairOn (N := N) 𝒢.S Y → Potential 𝒢
+  Vl : ∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM) (_ : StepCouplings ρ 𝒢 α₀ α₁ E₀)
+    (Y : Set 𝒢.Tr), PairOn (N := N) 𝒢.S Y → Potential 𝒢
+  clauses : ∀ εf : ℝ, 0 < εf → εf ≤ ε₀ → LAClauses 𝔫.rM 𝔫.a₈ εf 𝔫.C₁₀ 𝔫.csp 𝔫.cly 𝔫.C₁₈ 𝔫.q Vb Vp Vl
+
+namespace LAFamily
+
+variable {𝔫 : FluctNums} {ε₀ : ℝ} {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L} {ν : SettingNumbers}
+  {κ mm aV0 aV1 B₃ εBF cloc : ℝ} {k n mM : ℕ} {ρ : RefNumbers} {α₀ α₁ E₀ : ℝ}
+
+/-- The potentials with one threshold. -/
+@[reducible] def pots (𝒱 : LAFamily 𝔫 ε₀ hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀) {εf : ℝ} (h : 0 < εf) (h' : εf ≤ ε₀) :
+    LAPots (𝔫.withThreshold εf) hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀ :=
+  ⟨𝒱.Vb, 𝒱.Vp, 𝒱.Vl, 𝒱.clauses εf h h'⟩
+
+/-- The potentials for the thresholds up to a smaller number. -/
+@[reducible] def mono (𝒱 : LAFamily 𝔫 ε₀ hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀) {ε₁ : ℝ} (h : ε₁ ≤ ε₀) :
+    LAFamily 𝔫 ε₁ hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀ :=
+  ⟨𝒱.Vb, 𝒱.Vp, 𝒱.Vl, fun εf h0 h1 => 𝒱.clauses εf h0 (h1.trans h)⟩
+
+end LAFamily
+
 variable {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L} {ν : SettingNumbers}
   {κ mm aV0 aV1 B₃ εBF cloc : ℝ} {k n mM : ℕ} {ρ : RefNumbers} {α₀ α₁ E₀ : ℝ}
 
@@ -146,7 +177,7 @@ structure FluctStep (𝔫 : FluctNums) (𝒢 : StepGeometry hG R₀ P₀ ν κ m
     (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) where
   hmw : 𝔫.mw ≤ (oldSeq 𝒢.S n).mM
   hC : RetainedBaseCells (oldSeq 𝒢.S n) 𝔫.mw
-  A : ActStep hG 𝔫.rM 𝔫.F 𝒢.step.lt_k hmw hC 𝔫.γ 𝔫.CD
+  A : ActStep hG 𝔫.rM 𝔫.F 𝒢.step.lt_k hmw hC 𝒢.ΩD 𝔫.γ 𝔫.CD
   act : ActConst 𝔫.F N (Module.finrank ℝ (HS hG)) 𝔫.cA 𝔫.CA 𝔫.Cr
   L49 : 49 ≤ 𝒢.S.L
   hκ : kappaL ≤ κ
@@ -177,6 +208,8 @@ structure FluctStep (𝔫 : FluctNums) (𝒢 : StepGeometry hG R₀ P₀ ν κ m
   dom : 0 < 𝔫.F.cGam' ∧ 𝔫.F.cGam' ≤ 𝔫.F.cGam ∧ 𝔫.F.cGam ≤ 𝔫.F.cE ∧ 𝔫.F.cE ≤ 𝔫.F.ccube ∧ 𝔫.F.ccube ≤ 1 / 48 ∧ 0 < 𝔫.γ ∧
     0 < 𝔫.F.β ∧ 𝔫.F.β ≤ ν.βd ∧ ν.βd < 1
   lieC : G.carrier ≤ G.complexified
+  /-- the pairs of the background are arguments of the classes of the old terms -/
+  bgArgs : BgArgs 𝒢.OD 𝒞.T 𝒢.D.U
 
 namespace FluctStep
 
@@ -198,8 +231,8 @@ def C₁₁ (_ : FluctStep 𝔫 𝒢 𝒞) : ℝ := c11n 𝔫.cA E₀ κ 𝒢.S.
 def dBg : FluctData G 𝒢.S n X.ΛF 𝒢.bs (Set.univ : Set (Fin 0 → ℂ)) ℂ PEmpty.{1} κ E₀
     (𝔫.C₁₀ * 𝔫.εf * ((𝒢.S.L : ℝ) ^ 𝒢.S.mM) ^ 𝔫.q) (𝔫.εf / 𝒞.g) :=
   WalkFamilies.StepGeometry.data 𝒢 𝒢.step.lt_k 𝒞.g_pos X.εf_pos X.cut X.ΛF subset_rfl 𝔫.q Set.univ (fun Y _ => 𝒱.Vb 𝒢 𝒞 (gset 𝒢.S n Y))
-    (fun _ hY _ _ B hB => (((𝒱.clauses 𝒢).1 𝒞).2.2 _ (yMeets_gset 𝒢.step.lt_k.le X.gset_ΛF hY) B hB).1)
-    (fun _ hY _ _ => ((𝒱.clauses 𝒢).1 𝒞).2.1 _ (yMeets_gset 𝒢.step.lt_k.le X.gset_ΛF hY))
+    (fun _ hY _ _ B hB => (((𝒱.clauses 𝒢).1 𝒞 X.bgArgs).2.2 _ (yMeets_gset 𝒢.step.lt_k.le X.gset_ΛF hY) B hB).1)
+    (fun _ hY _ _ => ((𝒱.clauses 𝒢).1 𝒞 X.bgArgs).2.1 _ (yMeets_gset 𝒢.step.lt_k.le X.gset_ΛF hY))
     (fun _ _ _ _ => analyticOnNhd_const)
 
 /-- The background quadruple. -/
@@ -213,7 +246,7 @@ def H (Z : Finset (scaleGrid 𝒢.S (n + 1)).Idx) : ℂ := X.A.actH (X.dBg 𝒱)
 def E (W : Finset (scaleGrid 𝒢.S (n + 1)).Idx) : ℂ := polyE 𝒢.S n (X.H 𝒱) W
 
 /-- **The Gaussian measure `μ_{C^{(n)}(Λ)}`** in the coordinates of `𝖻^*(Λ)`, and the field with given coordinates. -/
-def μ : Measure (EuclideanSpace ℝ (Cix hG (ulpS 𝒢.S 𝔫.mw X.hmw X.hC 𝒢.bs))) := bgM hG X.qBg X.σ 𝒢.bs
+def μ : Measure (EuclideanSpace ℝ (Cix hG (ulpS 𝒢.S 𝔫.mw X.hmw X.hC 𝒢.bs))) := bgM hG 𝒢.ΩD X.qBg X.σ 𝒢.bs
 
 /-- The field on `𝖻^*(Λ)` with the coordinates `x`. -/
 def field (x : EuclideanSpace ℝ (Cix hG (ulpS 𝒢.S 𝔫.mw X.hmw X.hC 𝒢.bs))) : 𝒢.Fld :=
@@ -297,7 +330,7 @@ theorem integral_eq : X.integral 𝒱 = X.A.bgInt (X.dBg 𝒱).vac ∅ X.qBg X.�
     rw [X.finsum_yMeets]
     refine Finset.sum_congr rfl fun Y hY => ?_
     have hB := cut_real hA 𝒞.g_pos X.εf_pos Y
-    refine ((((𝒱.clauses 𝒢).1 𝒞).2.2 _ (yMeets_gset 𝒢.step.lt_k.le X.gset_ΛF (Finset.mem_filter.1 hY).2) _ hA).2 _ hB ?_).1
+    refine ((((𝒱.clauses 𝒢).1 𝒞 X.bgArgs).2.2 _ (yMeets_gset 𝒢.step.lt_k.le X.gset_ΛF (Finset.mem_filter.1 hY).2) _ hA).2 _ hB ?_).1
     intro μ y h1 h2
     by_cases h : (μ, y) ∈ 𝒢.bs
     · exact (ite_eq_left ⟨h, h1, h2⟩).symm
@@ -332,7 +365,7 @@ theorem background_iii {Z : Finset (scaleGrid 𝒢.S (n + 1)).Idx} (hZ : (scaleG
   have hκ0 : 0 ≤ κ := (by unfold kappaL; norm_num : (0 : ℝ) ≤ kappaL).trans X.hκ
   have hs : 2 ^ 9 * epsH0 𝔫.cA E₀ (𝔫.C₁₀ * 𝔫.εf * ((𝒢.S.L : ℝ) ^ 𝒢.S.mM) ^ 𝔫.q) κ 𝒢.S.L ((𝒢.S.L : ℝ) ^ 𝒢.S.mM)
       (𝔫.εf / 𝒞.g) ≤ 1 := by linarith only [h0, h1, h2]
-  have h := (actH_le X.A (X.dBg 𝒱) X.act hcond 𝒢.D.U_regular.1 X.bs_sub isOpen_univ hZ
+  have h := (actH_le X.A (X.dBg 𝒱) X.act hcond 𝒢.D.U_G X.bs_sub isOpen_univ hZ
     (w := fun _ => bgW hG (T := walkSeq 𝒢.S n 𝔫.mw X.hmw X.hC) 𝒢.D.U) analyticOnNhd_const
     (fun _ _ => X.adm Z 𝔫.CA) hs).2 0 (Set.mem_univ _)
   refine h.trans (mul_le_mul h1 (Real.exp_le_exp.2 ?_) (Real.exp_pos _).le (h0.trans (by linarith only [h0, h1])))
@@ -347,7 +380,7 @@ lemma H_zero {Z : Finset (scaleGrid 𝒢.S (n + 1)).Idx} (hZ : ¬ MeetsC X.ΛF Z
 theorem background_i : X.integral 𝒱 =
     Cluster.Xi (PolymerGrid.incP (polyΛ X.ΛF)) Finset.univ (fun Z => X.H 𝒱 Z.1) := by
   rw [X.integral_eq 𝒱]
-  refine (polymer_sum X.A (X.dBg 𝒱) X.act X.cond.1 𝒢.D.U_regular.1 X.bs_sub isOpen_univ
+  refine (polymer_sum X.A (X.dBg 𝒱) X.act X.cond.1 𝒢.D.U_G X.bs_sub isOpen_univ
     (w := fun _ => bgW hG (T := walkSeq 𝒢.S n 𝔫.mw X.hmw X.hC) 𝒢.D.U) analyticOnNhd_const
     (fun _ _ => X.adm Finset.univ 𝔫.CA) (Set.mem_univ 0) X.hSΛ X.bg).trans ?_
   exact Xim_empty _ _

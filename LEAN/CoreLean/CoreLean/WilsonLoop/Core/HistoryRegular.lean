@@ -137,6 +137,19 @@ theorem DataRegular.mono {ε₁ ε₁' : ℝ} (h : t.DataRegular c ε₁) (hε :
     t.DataRegular c ε₁' :=
   fun x hx hχ ↦ (h x hx hχ).mono hε
 
+variable (t c) in
+/-- **The data of a term are regular where the tests of a step pass**: for every choice `σ` of the step from the order `n`, on the support `W(Ω_{n+1})`, with the constant `ε₁`, at the fields of the
+history set at which `χ_n(Ω_n)` and the factors of the tests of `σ` do not vanish. This is what `thm:step-identity` uses. For `n ≥ 1` it follows from `DataRegular` for supports in `W⁺`
+(`DataRegular.atStep`); for `n = 0`, where no test function restricts the plaquettes of `V_0`, it follows from the tests of the step for the supports `Ω_1^∼` (Core, `thm:step-identity`). -/
+def DataRegularAtStep {hk : n < C.k} (W : t.label.newRegions hk → Finset (Site C.size)) (ε₁ : ℝ) : Prop :=
+  ∀ x ∈ t.history, t.testFunction c x ≠ 0 → ∀ σ : t.label.StepChoice hk, c.historyTests.StepTestsPass t.label σ (t.data x n) →
+    IsRegularData c.hr t.label.toDomainSeq (W σ.region) (t.data x) ε₁
+
+/-- Data which are regular on `W⁺` are regular on the supports of a step in `W⁺`. -/
+theorem DataRegular.atStep {ε₁ : ℝ} (h : t.DataRegular c ε₁) {hk : n < C.k} {W : t.label.newRegions hk → Finset (Site C.size)} (hW : ∀ Ω, W Ω ⊆ t.label.supportPlus) :
+    t.DataRegularAtStep c W ε₁ :=
+  fun x hx hχ σ _ ↦ (h x hx hχ).mono_set (hW σ.region)
+
 end CoreTerm
 
 end WilsonLoop

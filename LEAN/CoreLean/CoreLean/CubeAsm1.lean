@@ -1,9 +1,10 @@
 module
 
-public import CoreLean.CubeInv4
-public import CoreLean.NearStep6
-public import CoreLean.CubeHRep
-public import CoreLean.CubeGaugeChartStatement
+public import CoreLean.LP4Gb
+public import CoreLean.NearTheta
+public import CoreLean.CovGaugeCharts
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

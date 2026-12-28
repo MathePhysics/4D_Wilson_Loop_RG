@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.LP4Gb
+public import CoreLean.LPV1a
+public import CoreLean.P3B16
+public import CoreLean.LP5e
 
 @[expose] public section
 

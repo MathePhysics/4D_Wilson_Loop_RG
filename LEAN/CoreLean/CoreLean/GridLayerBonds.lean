@@ -1,9 +1,10 @@
 module
 
-public import CoreLean.SA1a
-public import CoreLean.SeqDomFine
-public import CoreLean.GridScalarFam
-public import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
+public import CoreLean.GridSupT
+public import CoreLean.WilsonLoop.Core.SiteSets
+public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+public import Mathlib.MeasureTheory.Measure.Complex
+public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
 
 @[expose] public section
 

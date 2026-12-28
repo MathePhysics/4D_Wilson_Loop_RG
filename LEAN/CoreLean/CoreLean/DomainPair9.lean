@@ -1,9 +1,6 @@
 module
 
-public import CoreLean.DomainPair8
-public import CoreLean.NearTheta
-public import CoreLean.NearZoneDerived
-public import CoreLean.LP4x
+public import CoreLean.DomainPair1
 
 @[expose] public section
 

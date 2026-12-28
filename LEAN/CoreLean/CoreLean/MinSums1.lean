@@ -2,6 +2,7 @@ module
 
 public import CoreLean.MinSums5
 public import CoreLean.PolarisationIso
+public import CoreLean.OldFamilyFull
 public import CoreLean.NearDerivIIIOrbit
 
 @[expose] public section
@@ -67,6 +68,35 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 section Full
 
 variable {G : GaugeGroup N} (S : SeqDom) {hG : G.LieInput} (Q : PairSetting hG S) {j : ℕ} (hj : j ≤ S.k)
+
+/-- **The invariance of a term at the pairs of a gauge field with values in `G`** which lie in the classes. -/
+theorem OldFamily.gauge_currentPair {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} {Q : PairSetting hG S} {j : ℕ} {α₀ α₁ E₀ κ : ℝ}
+    (T : OldFamily Q j α₀ α₁ E₀ κ) (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    {X : Set (Tor (ellT S.L S.mT))} (hX : IsLocDomain S j X) {z : Tor (ellT S.L S.mT)} (hz : z ∈ S.TL j ∩ X)
+    {U : Config N (SequenceAverages.N0 S)} (hUG : ∀ μ x, U μ x ∈ G.carrier) (hU : InClasses Q j X α₀ α₁ (currentPair S hG X U))
+    {w : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hw : ∀ x, w x ∈ G.carrier) :
+    T.E X (currentPair S hG X (U.gauge w)) z = T.E X (currentPair S hG X U) z := by
+  rw [← currentPair_gauge S hG X U w fun x => AverageHolo.carrier_le_complexified G hGc hconn (hw x)]
+  exact T.gauge_inv X hX z hz _ (hU.2 T.dom hX) (fun _ => hUG _ _) (fun _ => current_mem_lie hG (a0 S) hUG _ _) w hw
+
+/-- The sum of the terms at a point is invariant under the transformations with values in `G`. -/
+theorem OldFamily.regularSumAt_gauge {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} {Q : PairSetting hG S} {j : ℕ} {α₀ α₁ E₀ κ : ℝ}
+    (T : OldFamily Q j α₀ α₁ E₀ κ) (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    {U : Config N (SequenceAverages.N0 S)} (hUG : ∀ μ x, U μ x ∈ G.carrier) (hU : ∀ X, InClasses Q j X α₀ α₁ (currentPair S hG X U))
+    {w : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hw : ∀ x, w x ∈ G.carrier) {z : Tor (ellT S.L S.mT)} (hz : z ∈ S.TL j) :
+    regularSumAt hG j T.E (U.gauge w) z = regularSumAt hG j T.E U z :=
+  finsum_congr fun X => finsum_congr fun hX => T.gauge_currentPair hGc hconn hX.1 ⟨hz, hX.2⟩ hUG (hU X) hw
+
+/-- A configuration with a transform with values in `G` has its values in `G`. -/
+theorem real_of_gauge {G : GaugeGroup N} {n : ℕ} [NeZero n] {U V : Config N n} {w : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hw : ∀ x, w x ∈ G.carrier) (h : V = U.gauge w) (hV : ∀ μ x, V μ x ∈ G.carrier) (μ : Fin 4) (x : Site n) : U μ x ∈ G.carrier := by
+  have h1 := hV μ x
+  rw [h] at h1
+  have h2 := G.carrier.mul_mem (G.carrier.mul_mem (G.carrier.inv_mem (hw x)) h1) (hw (x + unit n μ))
+  have e : (w x)⁻¹ * U.gauge w μ x * w (x + unit n μ) = U μ x := by
+    simp only [Config.gauge]
+    group
+  rwa [e] at h2
 
 /-- **A minimal configuration of `fullSeq` is a minimal configuration of the supported problem of the minimal sequence
 of `𝕋` on all the fine sites** (the converse of `minimalField_full_of_zone`). -/
@@ -239,12 +269,12 @@ theorem minimal_sums_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
       α₀ ≤ a₆ → α₁ ≤ a₆ →
     ∃ ϱ : ℝ, ϱ = min (κ * min α₀ α₁) (Q.P.C_d * cubeEps S Q) ∧ 0 < ϱ ∧
       (∀ B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG, ‖B‖ < ϱ →
-        ∀ X, currentPair S hG X (zoneE (S := S) c (dataL hG _ B)) ∈ pairSpace₂ Q j X α₀ α₁) ∧
+        ∀ X, InClasses Q j X α₀ α₁ (currentPair S hG X (zoneE (S := S) c (dataL hG _ B)))) ∧
       (∀ B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG, (∀ cb, (B cb : Mat) ∈ G.lie) → ‖B‖ < ϱ →
         MinimalField (fullSeq S j hj) hG Q.P.aV0
           (fun c' => expU (Complex.I • dataL hG _ B ((zoneFullBond S Q hj).symm c')))
           ((zoneEc c (dataL hG _ B)).gauge (zoneU S Q hj c (dataL hG _ B)))) ∧
-      ∀ {E₀ κ : ℝ} (F : RegularTerms Q j α₀ α₁ E₀ κ),
+      ∀ {E₀ κ : ℝ} (F : OldFamily Q j α₀ α₁ E₀ κ),
         (∀ B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG, ‖B‖ < ϱ → AnalyticAt ℂ (polPhi S c F.E) B) ∧
         ∀ B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG, (∀ cb, (B cb : Mat) ∈ G.lie) → ‖B‖ < ϱ →
         ∀ U : Config N (SequenceAverages.N0 (zoneT S Q univ j hj)),
@@ -254,7 +284,7 @@ theorem minimal_sums_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
             U = (zoneEc c (dataL hG _ B)).gauge w) ∧
           ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j F.E U z = polPhi S c F.E B := by
   classical
-  obtain ⟨a₆f, c₁₅, ha₆f, hc₁₅, hFPM⟩ := gauge_field_pair_mem G hG hGc hconn R₀ P₀ hP₀
+  obtain ⟨a₆f, c₁₅, ha₆f, hc₁₅, hFPM⟩ := gauge_field_pair_classes G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨a₆w, c₂₀, ha₆w, hc₂₀, hWD⟩ := polarisation_ward_data G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨r₃, hr₃, hOrb⟩ := zone_minimal_orbit G hG hGc hconn R₀ P₀ hP₀
   have hFL := zone_field_linear G hG hGc hconn R₀ P₀ hP₀
@@ -297,7 +327,7 @@ theorem minimal_sums_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
     linarith only [h1, e]
   -- the memberships
   have hmemE : ∀ B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG, ‖B‖ < ϱ →
-      ∀ X, currentPair S hG X (zoneE (S := S) c (dataL hG _ B)) ∈ pairSpace₂ Q j X α₀ α₁ := fun B hB X => by
+      ∀ X, InClasses Q j X α₀ α₁ (currentPair S hG X (zoneE (S := S) c (dataL hG _ B))) := fun B hB X => by
     have hBr : ‖B‖ < Q.P.C_d * cubeEps S Q := hB.trans_le hϱr
     have hFB := hFL S Q hSL hSame hϱb hM hβd hj1 hj c B hBr X
     have hFB' : FieldBounds S X j (fun _ _ => 1) Q.βd (c₁₅ * min α₀ α₁) (liftForm hG (zoneHK c B)) := by
@@ -350,8 +380,7 @@ theorem minimal_sums_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
     refine finsum_congr fun X => finsum_congr fun hX => ?_
     rw [hUw]
     show F.E X (currentPair S hG X ((zoneE (S := S) c (dataL hG _ B)).gauge w)) z = _
-    rw [← currentPair_gauge S hG X _ w fun x => hComplex (hwG x)]
-    exact F.gauge_inv X hX.1 z ⟨hz, hX.2⟩ _ (hmemE B hB X) w hwG
+    exact F.gauge_currentPair hGc hconn hX.1 ⟨hz, hX.2⟩ (real_of_gauge hwG hUw hU.1.1) (hmemE B hB X) hwG
 
 end RetainedSmallField
 end CoreLean

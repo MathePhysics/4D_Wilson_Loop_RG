@@ -1,11 +1,8 @@
 module
 
-public import CoreLean.CubeReal
 public import CoreLean.LP3b
-public import CoreLean.LP4p
 public import CoreLean.LP4f
-public import CoreLean.LP5c
-public import CoreLean.P3B2
+public import CoreLean.CubeChartData
 
 @[expose] public section
 

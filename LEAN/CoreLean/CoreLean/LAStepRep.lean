@@ -1,8 +1,9 @@
 module
 
-public import CoreLean.LAPairCrit
+public import CoreLean.LAPairStep
 public import CoreLean.LAStepChoice
 public import CoreLean.LAIIF28
+public import CoreLean.LABgCons
 
 @[expose] public section
 
@@ -13,6 +14,7 @@ the radii `α'₀`, `α'₁` has a chart on `Y`, and its forms `K`, `ψ` can be 
 all of its forms have their values in `𝔤^c`. Hence the potential `pairPot` can be read at it (`pairPot_rep`), and the
 invariance `eq:localised-action-invariance` is the reading at `q^w` and at `q`.
 * `gaugePair_one`, `adField_one`.
+* `BgArgs.pair` : the pairs of the background on a set are arguments of the classes if those on the domains of the terms are.
 * `PairStep.mono`.
 * `exists_stepChoice` : the data of a representative of the step.
 * `pair_gauge` : the invariance of the potentials of the pairs of the step. -/
@@ -37,20 +39,18 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 local notation "Cdl" => LAc.Cdl G hG hGc hconn R₀ hR₀ P₀ hP₀
 
-omit [NeZero N] in
-/-- `q^1 = q`. -/
-theorem gaugePair_one {S : SeqDom} {X : Set (Tor (ellT S.L S.mT))} (q : PairOn (N := N) S X) :
-    gaugePair S (fun _ => (1 : GLN)) q = q := by
-  refine Prod.ext (funext fun b => ?_) (funext fun b => ?_)
-  · show 1 * pairConfig S q b.val.1 b.val.2 * (1 : GLN)⁻¹ = q.1 b
-    rw [one_mul, _root_.inv_one, mul_one]
-    exact dite_eq_left b.2
-  · show Ad (1 : GLN) (formValue S X q.2 b.val.1 b.val.2) = q.2 b
-    rw [Ad_one]
-    exact dite_eq_left b.2
-
 variable {ν : SettingNumbers} {κ mm aV0 aV1 B₃ εBF cloc : ℝ} {k n mM : ℕ}
   {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM}
+
+/-- The background on a set `Z` with the arguments of the domains in `Y ⊆ Z`. -/
+theorem _root_.CoreLean.RetainedSmallField.BgArgs.pair {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} {n : ℕ} {Q : PairSetting hG S} {α₀ α₁ E₀ κ : ℝ}
+    {OD : OldTermData S n} {T : ∀ j : ℕ, OldFamily (S := S) Q j α₀ α₁ E₀ κ} {U : Config N (SequenceAverages.N0 S)} (h : BgArgs OD T U)
+    {Y Z : Set (Tor (ellT S.L S.mT))} (hYZ : Y ⊆ Z) : PairArgs OD T Y (currentPair S hG Z U) (restrictSupport S (fineSet S Z) U) := by
+  intro j X z hτ hX
+  have e : restrictRealTo S Z X (restrictSupport S (fineSet S Z) U) = restrictSupport S (fineSet S X) U :=
+    funext fun b => support_config_value_on S (fineSet S Z) U b.val.1 b.val.2 ⟨hYZ (hX b.2.1), hYZ (hX b.2.2)⟩
+  rw [e, restrictPairTo_currentPair hG (hX.trans hYZ) U]
+  exact h j X z hτ
 
 /-- `Ad_1A = A`. -/
 theorem adField_one (A : 𝒢.Fld) : 𝒢.adField (fun _ => (1 : GLN)) A = A :=
@@ -78,7 +78,7 @@ theorem StepGeometry.period_large (h28' : 28 ≤ R₀.L) (hj : n < 𝒢.S.k) :
 /-- **The numbers of the pairs of a step with larger bounds.** -/
 theorem PairStep.mono {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw}
     {hj : n < 𝒢.S.k} {γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ : ℝ}
-    {O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
     {gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
       CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁)
         (baseSite 𝒢.S m k.1)}
@@ -100,7 +100,7 @@ theorem exists_stepChoice : ∃ cdp : ℝ, 0 < cdp ∧
       {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM}
       {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw}
       {hj : n < 𝒢.S.k} {γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ : ℝ}
-      {O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
       {gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
         CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁)
           (baseSite 𝒢.S m k.1)}
@@ -116,7 +116,7 @@ theorem exists_stepChoice : ∃ cdp : ℝ, 0 < cdp ∧
         LieCQuad G (formValue 𝒢.S Z c.A'X, c.K, c.ψ, (repQuad 𝒢.S n mw hmw' hC q c.Ux c.K c.ψ c.p).p) := by
   obtain ⟨cdp, hcdp, HC⟩ := exists_spaceChoice G hG hGc hconn R₀ hR₀ P₀ hP₀
   refine ⟨cdp, hcdp, ?_⟩
-  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 F mw hmw' hC hj γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ O gp m₁ R₁ CS δ₀ cQ crl cΓ c₁₁
+  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 F mw hmw' hC hj γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ ΩD hWD O gp m₁ R₁ CS δ₀ cQ crl cΓ c₁₁
     am α₀ α₁ H hmc hRS hmn Y Z hZ hY q U A' K ψ p hr
   have hU : Yc = Y := cubesOf_cellsOf hmn hY.1.isCubeUnion
   have hYZ : Yc ⊆ Z := hU.le.trans (Set.subset_union_left.trans hY.2)
@@ -137,22 +137,24 @@ theorem pair_gauge :
       {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM}
       {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw}
       {hj : n < 𝒢.S.k} {γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ : ℝ}
-      {O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
       {gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
         CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁)
           (baseSite 𝒢.S m k.1)}
       {m₁ R₁ : ℕ} {CS δ₀ crl cΓ c₁₁ α₀ α₁ : ℝ}
       (_ : PairStep G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM O gp m₁ R₁ CS δ₀ cQ crl cΓ c₁₁ cdp am α₀ α₁),
       crl ≤ crl₀ Kf cmf hG rM R₀ c₁₂ C₁₉ (F.δ / 4) F.β 1 0 →
-    ∀ {ρ : RefNumbers} {E₀ : ℝ} (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀) (η : ℝ), 0 < η → 6 * η < c₁₅ * mm →
+    ∀ {ρ : RefNumbers} {E₀ : ℝ} (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀),
+      ∀ (η : ℝ), 0 < η → 6 * η < c₁₅ * mm →
       LAc.Cct G hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ (hS R₀) h28 rM hrM * η ≤ 1 / 2 →
     ∀ (A : 𝒢.Fld), (∀ μ x, A μ x ∈ G.lieC) →
       StepField G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM (F.δ / 4) c₁₂ C₁₉ (2 ^ (10 : ℕ) * κ + 1 / 2) Cbc Cb η
         (crl * Real.exp (-(128 * (2 ^ (10 : ℕ) * κ)))) (𝒞.g * ‖A‖) →
     ∀ (hmc : 𝒢.Q.mc ≤ 𝒢.S.mM) (hRS : 27 ≤ 𝒢.S.R) (hmn : 𝒢.S.mM + n ≤ (TT).mT + (TT).k) (Y Z : Set 𝒢.Tr), 𝒢.ZCond Z →
       𝒢.YIn Y Z → ∀ (q' : PairOn (N := N) 𝒢.S Z) U A' K ψ p, 𝒢.StepRep 𝒢.Q.Br 𝒢.Q.one_le_Br Z αp₀ αp₁ q' U A' K ψ p →
-    ∀ w : Site (SequenceAverages.N0 𝒢.S) → GLN, (∀ x, w x ∈ G.carrier) →
-      let V := pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ Y
+      𝒞.args Y Z q' U →
+      ((∀ j, (𝒞.T j).IsInvariant) ∨ 𝒢.PairReal q') → ∀ w : Site (SequenceAverages.N0 𝒢.S) → GLN, (∀ x, w x ∈ G.carrier) →
+      let V := pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ (𝒞.args Y) Y
       (V (restrictPairTo 𝒢.S Z Y (gaugePair 𝒢.S w q'))).V (𝒢.adField w A) = (V (restrictPairTo 𝒢.S Z Y q')).V A ∧
       (V (restrictPairTo 𝒢.S Z Y (gaugePair 𝒢.S w q'))).V'' (𝒢.adField w A) =
         (V (restrictPairTo 𝒢.S Z Y q')).V'' A := by
@@ -160,12 +162,12 @@ theorem pair_gauge :
     pairPot_rep G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM
   obtain ⟨cdp, hcdp, HC⟩ := exists_stepChoice G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM
   refine ⟨cQ, Kf, cmf, am, c₁₅, Cbc, Cb, cdp, h1, h2, h3, h4, h5, h6, h7, hcdp, ?_⟩
-  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 F mw hmw' hC hj γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ O gp m₁ R₁ CS δ₀ crl cΓ c₁₁
-    α₀ α₁ H hcrl ρ E₀ 𝒞 hE₀ η hη hη6 hηC A hAl hF hmc hRS hmn Y Z hZ hY q' U A' K ψ p hrep w hw
-  obtain ⟨c, -, -, -, -, -, hl⟩ := HC H hmc hRS hmn hZ hY hrep
-  have hw1 := HR H hcrl 𝒞 hE₀ η hη hη6 hηC A hAl hF hmc hRS hmn Y Z hZ hY q' c hl w hw
-  have h11 := HR H hcrl 𝒞 hE₀ η hη hη6 hηC A hAl hF hmc hRS hmn Y Z hZ hY q' c hl (fun _ => 1)
-    fun _ => G.carrier.one_mem
+  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 F mw hmw' hC hj γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ ΩD hWD O gp m₁ R₁ CS δ₀ crl cΓ c₁₁
+    α₀ α₁ H hcrl ρ E₀ 𝒞 hE₀ η hη hη6 hηC A hAl hF hmc hRS hmn Y Z hZ hY q' U A' K ψ p hrep harg hinv w hw
+  obtain ⟨c, rfl, -, -, -, -, hl⟩ := HC H hmc hRS hmn hZ hY hrep
+  have hw1 := HR H hcrl 𝒞 hE₀ η hη hη6 hηC A hAl hF hmc hRS hmn Y Z hZ hY q' c hl harg w hw (hinv.imp id Or.inr)
+  have h11 := HR H hcrl 𝒞 hE₀ η hη hη6 hηC A hAl hF hmc hRS hmn Y Z hZ hY q' c hl harg (fun _ => 1)
+    (fun _ => G.carrier.one_mem) (Or.inr (Or.inl fun _ => rfl))
   rw [gaugePair_one, adField_one] at h11
   exact ⟨hw1.1.trans h11.1.symm, hw1.2.trans h11.2.symm⟩
 

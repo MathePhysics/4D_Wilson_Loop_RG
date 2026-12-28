@@ -239,15 +239,16 @@ theorem unit_form_trivial_iii_C_reblock (hGc : IsClosed G.mats) {L M₁ R₁ : �
     (trivial_landau_reblock hG hT (oldSeq S n) m hmM hL hM hRm hϱ h10 ΩD hW hD) hΩD σ hσ hcs hbs hh hm hreal
     hLog hrM hrMG Bt hBt
 
-/-- A Dirichlet domain which is the torus or a union of cells of side `L^{m_M}a₀` (`def:dirichlet-domain`(i)) is a
-union of cells of the walk grid of every reblock `retainedBaseReblock T m`: since `L` is odd, a cell of side
-`L^{m_M}a₀` centred at a lattice point is the union of the cells of side `L^m a₀` centred at the points of the finer
+/-- A Dirichlet domain which is the torus or a union of cells of side `L^{m_c}a₀`, `m ≤ m_c ≤ m_M`
+(`def:dirichlet-domain`(i)) is a union of cells of the walk grid of the reblock `retainedBaseReblock T m`: since `L` is odd, a cell of side
+`L^{m_c}a₀` centred at a lattice point is the union of the cells of side `L^m a₀` centred at the points of the finer
 lattice in it (`cell_eq_biUnion`). -/
-theorem gridDirichlet_reblock (T : SeqDom) (m : ℕ) (hm : m ≤ T.mM) (hC : WalkLocal.RetainedBaseCells T m)
+theorem gridDirichlet_reblock (T : SeqDom) (m : ℕ) (hm : m ≤ T.mM) {mc : ℕ} (hmc : m ≤ mc) (hmcM : mc ≤ T.mM)
+    (hC : WalkLocal.RetainedBaseCells T m)
     {ΩD : Set (Tor (ellT T.L T.mT))}
     (hΩ : ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT T.L T.mT)),
-      C ⊆ Lattices.Lat (ellT T.L T.mT) (((T.L ^ T.mM : ℕ) : ℝ) * sp T.L T.k 0) ∧
-      ΩD = ⋃ c ∈ C, Lattices.cell (((T.L ^ T.mM : ℕ) : ℝ) * sp T.L T.k 0) c)
+      C ⊆ Lattices.Lat (ellT T.L T.mT) (((T.L ^ mc : ℕ) : ℝ) * sp T.L T.k 0) ∧
+      ΩD = ⋃ c ∈ C, Lattices.cell (((T.L ^ mc : ℕ) : ℝ) * sp T.L T.k 0) c)
     (hM' : 12 ≤ T.L ^ m) (hR' : 12 * T.L ≤ (WalkLocal.retainedBaseReblock T m hm hC).R) :
     WalkBridge.GridDirichlet (WalkLocal.retainedBaseReblock T m hm hC) hM' hR' ΩD := by
   rcases hΩ with hΩ | ⟨C, hCL, hΩ⟩
@@ -259,7 +260,7 @@ theorem gridDirichlet_reblock (T : SeqDom) (m : ℕ) (hm : m ≤ T.mM) (hC : Wal
   rw [hΩ] at hy
   obtain ⟨c, hc, hyc⟩ := Set.mem_iUnion₂.mp hy
   have hcell := Lattices.cell_eq_biUnion (M := 2 * T.L ^ (T.mT + (T.k - 0) - m))
-    (H := Blocks.half T.L (T.mM - m)) (a := ((T.L ^ T.mM : ℕ) : ℝ) * sp T.L T.k 0)
+    (H := Blocks.half T.L (mc - m)) (a := ((T.L ^ mc : ℕ) : ℝ) * sp T.L T.k 0)
     (a' := ((T.L ^ m : ℕ) : ℝ) * sp T.L T.k 0)
     (by push_cast; exact mul_pos (pow_pos hL _) (Lattices.sp_pos T.Lpos _))
     (Nat.mul_pos (by decide) (pow_pos T.Lpos _)) (by
@@ -271,8 +272,8 @@ theorem gridDirichlet_reblock (T : SeqDom) (m : ℕ) (hm : m ≤ T.mM) (hC : Wal
       ring) (by
       rw [Blocks.two_half_add_one T.L_odd]
       push_cast
-      have hpow : (T.L : ℝ) ^ (T.mM - m) * (T.L : ℝ) ^ m = (T.L : ℝ) ^ T.mM := by
-        rw [← pow_add, Nat.sub_add_cancel hm]
+      have hpow : (T.L : ℝ) ^ (mc - m) * (T.L : ℝ) ^ m = (T.L : ℝ) ^ mc := by
+        rw [← pow_add, Nat.sub_add_cancel hmc]
       rw [← hpow]
       ring) (hCL hc)
   have hyc' := hyc
@@ -288,10 +289,27 @@ theorem gridDirichlet_reblock (T : SeqDom) (m : ℕ) (hm : m ≤ T.mM) (hC : Wal
       ((T.L ^ m : ℕ) : ℝ) * sp T.L T.k 0 / 2 → z ∈ ΩD
   rw [hxq]
   refine ⟨hyx, fun z hz => ?_⟩
-  have hz' : z ∈ Lattices.cell (((T.L ^ T.mM : ℕ) : ℝ) * sp T.L T.k 0) c := by
+  have hz' : z ∈ Lattices.cell (((T.L ^ mc : ℕ) : ℝ) * sp T.L T.k 0) c := by
     rw [hcell]; exact Set.mem_iUnion₂.mpr ⟨x, hx, hz⟩
   rw [hΩ]
   exact Set.mem_iUnion₂.mpr ⟨c, hc, hz'⟩
+
+/-- A union of cells of the walk grid of a sequence is a union of cells of side `L^{m_c}a₀`, `m ≤ m_c ≤ m_M` with centres in the lattice of
+this spacing. -/
+theorem cells_of_gridDirichlet (T : SeqDom) (hM : 12 ≤ T.L ^ T.mM) (hR : 12 * T.L ≤ T.R)
+    {ΩD : Set (Tor (ellT T.L T.mT))} (hD : WalkBridge.GridDirichlet T hM hR ΩD) :
+    ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT T.L T.mT)),
+      C ⊆ Lattices.Lat (ellT T.L T.mT) (((T.L ^ T.mM : ℕ) : ℝ) * sp T.L T.k 0) ∧
+      ΩD = ⋃ c ∈ C, Lattices.cell (((T.L ^ T.mM : ℕ) : ℝ) * sp T.L T.k 0) c := by
+  rcases hD with hD | hD
+  · exact Or.inl hD
+  refine Or.inr ⟨{c | c ∈ Lattices.Lat (ellT T.L T.mT) (((T.L ^ T.mM : ℕ) : ℝ) * sp T.L T.k 0) ∧
+    Lattices.cell (((T.L ^ T.mM : ℕ) : ℝ) * sp T.L T.k 0) c ⊆ ΩD}, fun c hc => hc.1, ?_⟩
+  refine Set.Subset.antisymm (fun y hy => ?_) fun y hy => ?_
+  · obtain ⟨g, hyg, hg⟩ := hD y hy
+    exact Set.mem_iUnion₂.mpr ⟨_, ⟨fun ν => ⟨g ν, rfl⟩, fun z hz => hg z hz⟩, hyg⟩
+  · obtain ⟨c, hc, hyc⟩ := Set.mem_iUnion₂.mp hy
+    exact hc.2 hyc
 
 /-- Wideness does not see the block size: the reblock has the domains of `T`. -/
 lemma isWide_reblock (T : SeqDom) (m : ℕ) (hm : m ≤ T.mM) (hC : WalkLocal.RetainedBaseCells T m)
@@ -301,19 +319,19 @@ lemma isWide_reblock (T : SeqDom) (m : ℕ) (hm : m ≤ T.mM) (hC : WalkLocal.Re
 open Classical in
 /-- **`lem:unit-form-trivial`(iii), the last statement, in the step setting**: `re⟨CB̃, Δ^{(n)}CB̃⟩ ≥
 γ_fΣ_{b ∈ 𝖻^*(𝒪)}|B̃(b)|²`, from the Landau theorem with the block size `M₁ = L^{m}` of its hypotheses, for a wide
-Dirichlet domain of the old sequence which is the torus or a union of cells of side `L^{m_M}a₀`
+Dirichlet domain of the old sequence which is the torus or a union of cells of side `L^{m_c}a₀`, `m ≤ m_c ≤ m_M`
 (`def:dirichlet-domain`), under the order conditions `M₁ ≤ L^m`, `R₁L^m ≤ RL^{m_M}`, `10L^m < L^{m_T}` in place
 of `R₁ ≤ R`. -/
 theorem unit_form_trivial_iii_C_step (hGc : IsClosed G.mats) {L M₁ R₁ : ℕ} {ϱb ā₀ cPair c₄ cRS cDiv : ℝ}
     (hT : WalkLocal.RetainedLandauOperatorsLargeTorusTheorem hG L M₁ R₁ ϱb ā₀ cPair c₄ cRS cDiv)
-    (S : SeqDom) (n : ℕ) (hn : n < S.k) (m : ℕ) (hmM : m ≤ S.mM) (hL : S.L = L) (hM : M₁ ≤ S.L ^ m)
+    (S : SeqDom) (n : ℕ) (hn : n < S.k) (m : ℕ) {mc : ℕ} (hmc : m ≤ mc) (hmcM : mc ≤ S.mM) (hL : S.L = L) (hM : M₁ ≤ S.L ^ m)
     (hRm : R₁ * S.L ^ m ≤ S.R * S.L ^ S.mM) (hϱ : ϱb ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (h10 : 10 * S.L ^ m < S.L ^ S.mT)
     (hRM4 : 4 * S.L ≤ S.R * S.L ^ S.mM) (hΩ2 : S.Ω (n + 2) = ∅)
     (ΩD : Set (Tor (ellT S.L S.mT))) (hW : (oldSeq S n).IsWide ΩD)
     (hΩcells : ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT S.L S.mT)),
-      C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) ∧
-      ΩD = ⋃ c ∈ C, Lattices.cell (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) c)
+      C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ mc : ℕ) : ℝ) * sp S.L S.k 0) ∧
+      ΩD = ⋃ c ∈ C, Lattices.cell (((S.L ^ mc : ℕ) : ℝ) * sp S.L S.k 0) c)
     (hΩD : ∀ z, (∃ Y₀ ∈ S.Ω (n + 1), dist z Y₀ ≤ 3 * sp S.L S.k (n + 1)) → z ∈ ΩD)
     {rM r : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n) (hσ : σ.Vref = RelativeAverage.oneC)
     (hcs : ∀ c, c ∈ σ.cset ↔ c ∈ cO S n) (hbs : ∀ b, b ∈ σ.bset ↔ b ∈ bO S n)
@@ -325,39 +343,39 @@ theorem unit_form_trivial_iii_C_step (hGc : IsClosed G.mats) {L M₁ R₁ : ℕ}
     ((120 : ℝ) * 2 ^ 17 * ((2 * hS S + 1 : ℕ) : ℝ) ^ 16)⁻¹ *
         ∑ b ∈ Finset.univ.filter (· ∈ σ.bStar), hs2 (Bt b.1 b.2) ≤
       (unitForm hG S n ΩD RelativeAverage.oneC 0 σ (σ.Cmap Bt)).re :=
-  unit_form_trivial_iii_C_reblock hG hGc hT S n hn m hmM hL hM hRm hϱ h10 hRM4 hΩ2 ΩD
-    ((isWide_reblock (oldSeq S n) m hmM _ ΩD).2 hW)
-    (fun hM' hR' => gridDirichlet_reblock (oldSeq S n) m hmM _ hΩcells hM' hR') hΩD σ hσ hcs hbs hh hm hreal
+  unit_form_trivial_iii_C_reblock hG hGc hT S n hn m (hmc.trans hmcM) hL hM hRm hϱ h10 hRM4 hΩ2 ΩD
+    ((isWide_reblock (oldSeq S n) m (hmc.trans hmcM) _ ΩD).2 hW)
+    (fun hM' hR' => gridDirichlet_reblock (oldSeq S n) m (hmc.trans hmcM) hmc hmcM _ hΩcells hM' hR') hΩD σ hσ hcs hbs hh hm hreal
     hLog hrM hrMG Bt hBt
 
 /-- The operators at the trivial pair in the step setting: the Landau theorem at the reblock
 `retainedBaseReblock (oldSeq S n) m`, for a wide Dirichlet domain which is the torus or a union of cells of side
-`L^{m_M}a₀`. -/
+`L^{m_c}a₀`, `m ≤ m_c ≤ m_M`. -/
 theorem trivLandau_step {L M₁ R₁ : ℕ} {ϱb ā₀ cPair c₄ cRS cDiv : ℝ}
     (hT : WalkLocal.RetainedLandauOperatorsLargeTorusTheorem hG L M₁ R₁ ϱb ā₀ cPair c₄ cRS cDiv)
-    (S : SeqDom) (n : ℕ) (m : ℕ) (hmM : m ≤ S.mM) (hL : S.L = L) (hM : M₁ ≤ S.L ^ m)
+    (S : SeqDom) (n : ℕ) (m : ℕ) {mc : ℕ} (hmc : m ≤ mc) (hmcM : mc ≤ S.mM) (hL : S.L = L) (hM : M₁ ≤ S.L ^ m)
     (hRm : R₁ * S.L ^ m ≤ S.R * S.L ^ S.mM) (hϱ : ϱb ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (h10 : 10 * S.L ^ m < S.L ^ S.mT)
     (ΩD : Set (Tor (ellT S.L S.mT))) (hW : (oldSeq S n).IsWide ΩD)
     (hΩcells : ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT S.L S.mT)),
-      C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) ∧
-      ΩD = ⋃ c ∈ C, Lattices.cell (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) c) :
+      C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ mc : ℕ) : ℝ) * sp S.L S.k 0) ∧
+      ΩD = ⋃ c ∈ C, Lattices.cell (((S.L ^ mc : ℕ) : ℝ) * sp S.L S.k 0) c) :
     TrivLandau hG (oldSeq S n) ΩD :=
-  trivial_landau_reblock hG hT (oldSeq S n) m hmM hL hM hRm hϱ h10 ΩD
-    ((isWide_reblock (oldSeq S n) m hmM _ ΩD).2 hW)
-    (fun hM' hR' => gridDirichlet_reblock (oldSeq S n) m hmM _ hΩcells hM' hR')
+  trivial_landau_reblock hG hT (oldSeq S n) m (hmc.trans hmcM) hL hM hRm hϱ h10 ΩD
+    ((isWide_reblock (oldSeq S n) m (hmc.trans hmcM) _ ΩD).2 hW)
+    (fun hM' hR' => gridDirichlet_reblock (oldSeq S n) m (hmc.trans hmcM) hmc hmcM _ hΩcells hM' hR')
 
 /-- **`lem:unit-form-trivial`(i) in the step setting**: `re⟨B, Δ^{(n)}B⟩ ≥ re⟨DA, DA⟩ + re𝐆^{(2)}(B)` with
 `A = H₁B`. -/
 theorem unitForm_trivial_step {L M₁ R₁ : ℕ} {ϱb ā₀ cPair c₄ cRS cDiv : ℝ}
     (hT : WalkLocal.RetainedLandauOperatorsLargeTorusTheorem hG L M₁ R₁ ϱb ā₀ cPair c₄ cRS cDiv)
-    (S : SeqDom) (n : ℕ) (m : ℕ) (hmM : m ≤ S.mM) (hL : S.L = L) (hM : M₁ ≤ S.L ^ m)
+    (S : SeqDom) (n : ℕ) (m : ℕ) {mc : ℕ} (hmc : m ≤ mc) (hmcM : mc ≤ S.mM) (hL : S.L = L) (hM : M₁ ≤ S.L ^ m)
     (hRm : R₁ * S.L ^ m ≤ S.R * S.L ^ S.mM) (hϱ : ϱb ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (h10 : 10 * S.L ^ m < S.L ^ S.mT)
     (ΩD : Set (Tor (ellT S.L S.mT))) (hW : (oldSeq S n).IsWide ΩD)
     (hΩcells : ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT S.L S.mT)),
-      C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) ∧
-      ΩD = ⋃ c ∈ C, Lattices.cell (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) c)
+      C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ mc : ℕ) : ℝ) * sp S.L S.k 0) ∧
+      ΩD = ⋃ c ∈ C, Lattices.cell (((S.L ^ mc : ℕ) : ℝ) * sp S.L S.k 0) c)
     {rM : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n) (hσ : σ.Vref = RelativeAverage.oneC)
     (B : Form1 N (nn (hS S) S.mT S.k n)) (hB : ∀ μ x, B μ x ∈ G.lie)
     (hsupp : ∀ c, c ∉ BlockFormDirichlet.retainedLayerBonds (oldSeq S n) ΩD → embB S n B c = 0) :
@@ -368,18 +386,18 @@ theorem unitForm_trivial_step {L M₁ R₁ : ℕ} {ϱb ā₀ cPair c₄ cRS cDiv
           (WalkLocal.dirichletH1 (S := oldSeq S n) hG ΩD RelativeAverage.oneC 0 (embB S n B)))).re +
         (G2 S n RelativeAverage.oneC B).re ≤
       (unitForm hG S n ΩD RelativeAverage.oneC 0 σ B).re :=
-  unitForm_trivial_of hG S n ΩD (trivLandau_step hG hT S n m hmM hL hM hRm hϱ h10 ΩD hW hΩcells) σ hσ B hB hsupp
+  unitForm_trivial_of hG S n ΩD (trivLandau_step hG hT S n m hmc hmcM hL hM hRm hϱ h10 ΩD hW hΩcells) σ hσ B hB hsupp
 
 /-- **`lem:unit-form-trivial`(ii) in the step setting**: `re⟨B, Δ^{(n)}B⟩ ≥ Σ_{p ∈ P}|(∂B)(p)|² + re𝐆^{(2)}(B)`. -/
 theorem unitForm_trivial_circ_step {L M₁ R₁ : ℕ} {ϱb ā₀ cPair c₄ cRS cDiv : ℝ}
     (hT : WalkLocal.RetainedLandauOperatorsLargeTorusTheorem hG L M₁ R₁ ϱb ā₀ cPair c₄ cRS cDiv)
-    (S : SeqDom) (n : ℕ) (hn : n < S.k) (m : ℕ) (hmM : m ≤ S.mM) (hL : S.L = L) (hM : M₁ ≤ S.L ^ m)
+    (S : SeqDom) (n : ℕ) (hn : n < S.k) (m : ℕ) {mc : ℕ} (hmc : m ≤ mc) (hmcM : mc ≤ S.mM) (hL : S.L = L) (hM : M₁ ≤ S.L ^ m)
     (hRm : R₁ * S.L ^ m ≤ S.R * S.L ^ S.mM) (hϱ : ϱb ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (h10 : 10 * S.L ^ m < S.L ^ S.mT)
     (ΩD : Set (Tor (ellT S.L S.mT))) (hW : (oldSeq S n).IsWide ΩD)
     (hΩcells : ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT S.L S.mT)),
-      C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) ∧
-      ΩD = ⋃ c ∈ C, Lattices.cell (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) c)
+      C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ mc : ℕ) : ℝ) * sp S.L S.k 0) ∧
+      ΩD = ⋃ c ∈ C, Lattices.cell (((S.L ^ mc : ℕ) : ℝ) * sp S.L S.k 0) c)
     {rM : ℝ} (σ : CoordSetting G (r0 (SequenceAverages.hS S) rM) (SequenceAverages.hS S) S.mT S.k n)
     (hσ : σ.Vref = RelativeAverage.oneC)
     (B : Form1 N (nn (SequenceAverages.hS S) S.mT S.k n)) (hB : ∀ μ x, B μ x ∈ G.lie)
@@ -389,34 +407,35 @@ theorem unitForm_trivial_circ_step {L M₁ R₁ : ℕ} {ϱb ā₀ cPair c₄ cRS
     (hP : ∀ p ∈ P, p.1 < p.2.1 ∧ RetPlaq S n ΩD p.1 p.2.1 p.2.2) :
     ∑ p ∈ P, hs2 (circ B p.1 p.2.1 p.2.2) + (G2 S n RelativeAverage.oneC B).re ≤
       (unitForm hG S n ΩD RelativeAverage.oneC 0 σ B).re :=
-  unitForm_trivial_circ_of hG S n hn ΩD (trivLandau_step hG hT S n m hmM hL hM hRm hϱ h10 ΩD hW hΩcells) σ hσ
+  unitForm_trivial_circ_of hG S n hn ΩD (trivLandau_step hG hT S n m hmc hmcM hL hM hRm hϱ h10 ΩD hW hΩcells) σ hσ
     B hB hB0 hsupp P hP
 
 /-- **The operators at the trivial pair, unconditionally**: `thm:landau-operators` (`retained_landau_operators`)
 gives `M₁`, `R₁`, `ϱ_b` depending on `L` only, and for every sequence with this `L` and `M = L^{m_M}` satisfying the
 core's conditions `M ≥ M₁`, `RM ≥ 6LR₁M₁` (proof of `lem:unit-form-trivial`(iii)), `ϱ_b ≤ RM`, `10M < L^{m_T}`, and
-every wide Dirichlet domain of the old sequence which is the torus or a union of cells of side `Ma₀`, the operators
+every wide Dirichlet domain of the old sequence which is the torus or a union of cells of side `L^{m_c}a₀`, `M₁ ≤ L^{m_c} ≤ M`, the operators
 exist at the trivial pair. The Landau theorem is applied at the reblock of the least exponent `m` with `L^m ≥ M₁`;
 then `m ≤ m_M` and `L^m ≤ LM₁`, so `R₁L^m ≤ RM`. -/
 theorem trivLandau_final (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (R₀ : SeqDom) :
-    ∃ M₁ R₁ : ℕ, ∃ ϱb : ℝ, ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → M₁ ≤ S.L ^ S.mM →
+    ∃ M₁ R₁ : ℕ, ∃ ϱb : ℝ, ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L →
+      ∀ mc ≤ S.mM, M₁ ≤ S.L ^ mc →
       6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱb ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 10 * S.L ^ S.mM < S.L ^ S.mT →
       ∀ ΩD : Set (Tor (ellT S.L S.mT)), (oldSeq S n).IsWide ΩD →
       (ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT S.L S.mT)),
-        C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) ∧
-        ΩD = ⋃ c ∈ C, Lattices.cell (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) c) →
+        C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ mc : ℕ) : ℝ) * sp S.L S.k 0) ∧
+        ΩD = ⋃ c ∈ C, Lattices.cell (((S.L ^ mc : ℕ) : ℝ) * sp S.L S.k 0) c) →
       TrivLandau hG (oldSeq S n) ΩD := by
   classical
   obtain ⟨M₁, R₁, hM₁, -, ϱb, hT⟩ := WalkLocal.retained_landau_operators R₀ G hGc hG hconn
     (ā₀ := 1) (cPair := 1) (c₄ := 1) (cRS := 1) (cDiv := 1) one_pos one_pos one_pos one_pos one_pos
-  refine ⟨M₁, R₁, ϱb, fun S n hL hMM hRM hϱ h10 ΩD hW hΩcells => ?_⟩
+  refine ⟨M₁, R₁, ϱb, fun S n hL mc hmcM hMM hRM hϱ h10 ΩD hW hΩcells => ?_⟩
   have hL1 : 1 < S.L := by have := S.three_le_L; omega
   -- the reblock exponent: the least `m` with `M₁ ≤ L^m`
   have hex : ∃ m, M₁ ≤ S.L ^ m := ⟨M₁, (Nat.lt_pow_self hL1).le⟩
   set m := Nat.find hex with hmdef
   have hM : M₁ ≤ S.L ^ m := Nat.find_spec hex
-  have hmM : m ≤ S.mM := Nat.find_min' hex hMM
+  have hmc : m ≤ mc := Nat.find_min' hex hMM
   -- by minimality, `L^m ≤ LM₁`
   have hLm : S.L ^ m ≤ S.L * M₁ := by
     rcases Nat.eq_zero_or_pos m with h0 | hpos
@@ -430,20 +449,21 @@ theorem trivLandau_final (hGc : IsClosed G.mats)
       _ ≤ 6 * S.L * R₁ * M₁ := by nlinarith
       _ ≤ S.R * S.L ^ S.mM := hRM
   have h10' : 10 * S.L ^ m < S.L ^ S.mT :=
-    lt_of_le_of_lt (Nat.mul_le_mul_left 10 (Nat.pow_le_pow_right S.Lpos hmM)) h10
-  exact trivLandau_step hG hT S n m hmM hL hM hRm hϱ h10' ΩD hW hΩcells
+    lt_of_le_of_lt (Nat.mul_le_mul_left 10 (Nat.pow_le_pow_right S.Lpos (hmc.trans hmcM))) h10
+  exact trivLandau_step hG hT S n m hmc hmcM hL hM hRm hϱ h10' ΩD hW hΩcells
 
 /-- **`lem:unit-form-trivial`(i), final**: uniform constants from `thm:landau-operators`, then for every sequence of
 the step with large block exponent and every wide grid Dirichlet domain, `re⟨B, Δ^{(n)}B⟩ ≥ re⟨DA, DA⟩ +
 re𝐆^{(2)}(B)` with `A = H₁B`. -/
 theorem unitForm_trivial_final (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (R₀ : SeqDom) :
-    ∃ M₁ R₁ : ℕ, ∃ ϱb : ℝ, ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → M₁ ≤ S.L ^ S.mM →
+    ∃ M₁ R₁ : ℕ, ∃ ϱb : ℝ, ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L →
+      ∀ mc ≤ S.mM, M₁ ≤ S.L ^ mc →
       6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱb ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 10 * S.L ^ S.mM < S.L ^ S.mT →
       ∀ ΩD : Set (Tor (ellT S.L S.mT)), (oldSeq S n).IsWide ΩD →
       (ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT S.L S.mT)),
-        C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) ∧
-        ΩD = ⋃ c ∈ C, Lattices.cell (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) c) →
+        C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ mc : ℕ) : ℝ) * sp S.L S.k 0) ∧
+        ΩD = ⋃ c ∈ C, Lattices.cell (((S.L ^ mc : ℕ) : ℝ) * sp S.L S.k 0) c) →
       ∀ {rM : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n), σ.Vref = RelativeAverage.oneC →
       ∀ (B : Form1 N (nn (hS S) S.mT S.k n)), (∀ μ x, B μ x ∈ G.lie) →
       (∀ c, c ∉ BlockFormDirichlet.retainedLayerBonds (oldSeq S n) ΩD → embB S n B c = 0) →
@@ -455,19 +475,20 @@ theorem unitForm_trivial_final (hGc : IsClosed G.mats)
           (G2 S n RelativeAverage.oneC B).re ≤
         (unitForm hG S n ΩD RelativeAverage.oneC 0 σ B).re := by
   obtain ⟨M₁, R₁, ϱb, h⟩ := trivLandau_final hG hGc hconn R₀
-  exact ⟨M₁, R₁, ϱb, fun S n hL hmM hRm hϱ h10 ΩD hW hΩcells _ σ hσ B hB hsupp =>
-    unitForm_trivial_of hG S n ΩD (h S n hL hmM hRm hϱ h10 ΩD hW hΩcells) σ hσ B hB hsupp⟩
+  exact ⟨M₁, R₁, ϱb, fun S n hL mc hmcM hmM hRm hϱ h10 ΩD hW hΩcells _ σ hσ B hB hsupp =>
+    unitForm_trivial_of hG S n ΩD (h S n hL mc hmcM hmM hRm hϱ h10 ΩD hW hΩcells) σ hσ B hB hsupp⟩
 
 /-- **`lem:unit-form-trivial`(ii), final**: `re⟨B, Δ^{(n)}B⟩ ≥ Σ_{p ∈ P}|(∂B)(p)|² + re𝐆^{(2)}(B)`, with the
 constants of `trivLandau_final`. -/
 theorem unitForm_trivial_circ_final (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (R₀ : SeqDom) :
-    ∃ M₁ R₁ : ℕ, ∃ ϱb : ℝ, ∀ (S : SeqDom) (n : ℕ), n < S.k → S.L = R₀.L → M₁ ≤ S.L ^ S.mM →
+    ∃ M₁ R₁ : ℕ, ∃ ϱb : ℝ, ∀ (S : SeqDom) (n : ℕ), n < S.k → S.L = R₀.L →
+      ∀ mc ≤ S.mM, M₁ ≤ S.L ^ mc →
       6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱb ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 10 * S.L ^ S.mM < S.L ^ S.mT →
       ∀ ΩD : Set (Tor (ellT S.L S.mT)), (oldSeq S n).IsWide ΩD →
       (ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT S.L S.mT)),
-        C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) ∧
-        ΩD = ⋃ c ∈ C, Lattices.cell (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) c) →
+        C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ mc : ℕ) : ℝ) * sp S.L S.k 0) ∧
+        ΩD = ⋃ c ∈ C, Lattices.cell (((S.L ^ mc : ℕ) : ℝ) * sp S.L S.k 0) c) →
       ∀ {rM : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n), σ.Vref = RelativeAverage.oneC →
       ∀ (B : Form1 N (nn (hS S) S.mT S.k n)), (∀ μ x, B μ x ∈ G.lie) →
       (∀ b : Fin 4 × Site (nn (hS S) S.mT S.k n), b ∉ RetainedUnit.bO S n → B b.1 b.2 = 0) →
@@ -477,21 +498,22 @@ theorem unitForm_trivial_circ_final (hGc : IsClosed G.mats)
       ∑ p ∈ P, hs2 (circ B p.1 p.2.1 p.2.2) + (G2 S n RelativeAverage.oneC B).re ≤
         (unitForm hG S n ΩD RelativeAverage.oneC 0 σ B).re := by
   obtain ⟨M₁, R₁, ϱb, h⟩ := trivLandau_final hG hGc hconn R₀
-  exact ⟨M₁, R₁, ϱb, fun S n hn hL hmM hRm hϱ h10 ΩD hW hΩcells _ σ hσ B hB hB0 hsupp P hP =>
-    unitForm_trivial_circ_of hG S n hn ΩD (h S n hL hmM hRm hϱ h10 ΩD hW hΩcells) σ hσ B hB hB0 hsupp P hP⟩
+  exact ⟨M₁, R₁, ϱb, fun S n hn hL mc hmcM hmM hRm hϱ h10 ΩD hW hΩcells _ σ hσ B hB hB0 hsupp P hP =>
+    unitForm_trivial_circ_of hG S n hn ΩD (h S n hL mc hmcM hmM hRm hϱ h10 ΩD hW hΩcells) σ hσ B hB hB0 hsupp P hP⟩
 
 open Classical in
 /-- **`lem:unit-form-trivial`(iii), final**: both inequalities of (iii) with the constants of `trivLandau_final`,
 and the last statement `re⟨CB̃, Δ^{(n)}CB̃⟩ ≥ γ_fΣ_{b ∈ 𝖻^*(𝒪)}|B̃(b)|²`. -/
 theorem unit_form_trivial_iii_final (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (R₀ : SeqDom) :
-    ∃ M₁ R₁ : ℕ, ∃ ϱb : ℝ, ∀ (S : SeqDom) (n : ℕ), n < S.k → S.L = R₀.L → M₁ ≤ S.L ^ S.mM →
+    ∃ M₁ R₁ : ℕ, ∃ ϱb : ℝ, ∀ (S : SeqDom) (n : ℕ), n < S.k → S.L = R₀.L →
+      ∀ mc ≤ S.mM, M₁ ≤ S.L ^ mc →
       6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱb ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 10 * S.L ^ S.mM < S.L ^ S.mT →
       4 * S.L ≤ S.R * S.L ^ S.mM → S.Ω (n + 2) = ∅ →
       ∀ ΩD : Set (Tor (ellT S.L S.mT)), (oldSeq S n).IsWide ΩD →
       (ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT S.L S.mT)),
-        C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) ∧
-        ΩD = ⋃ c ∈ C, Lattices.cell (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) c) →
+        C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ mc : ℕ) : ℝ) * sp S.L S.k 0) ∧
+        ΩD = ⋃ c ∈ C, Lattices.cell (((S.L ^ mc : ℕ) : ℝ) * sp S.L S.k 0) c) →
       (∀ z, (∃ Y₀ ∈ S.Ω (n + 1), dist z Y₀ ≤ 3 * sp S.L S.k (n + 1)) → z ∈ ΩD) →
       (∀ {rM : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n), σ.Vref = RelativeAverage.oneC →
         ∀ (B : Form1 N (nn (hS S) S.mT S.k n)), (∀ μ x, B μ x ∈ G.lie) →
@@ -512,8 +534,8 @@ theorem unit_form_trivial_iii_final (hGc : IsClosed G.mats)
             ∑ b ∈ Finset.univ.filter (· ∈ σ.bStar), hs2 (Bt b.1 b.2) ≤
           (unitForm hG S n ΩD RelativeAverage.oneC 0 σ (σ.Cmap Bt)).re) := by
   obtain ⟨M₁, R₁, ϱb, h⟩ := trivLandau_final hG hGc hconn R₀
-  refine ⟨M₁, R₁, ϱb, fun S n hn hL hmM hRm hϱ h10 hRM4 hΩ2 ΩD hW hΩcells hΩD => ?_⟩
-  have hTL := h S n hL hmM hRm hϱ h10 ΩD hW hΩcells
+  refine ⟨M₁, R₁, ϱb, fun S n hn hL mc hmcM hmM hRm hϱ h10 hRM4 hΩ2 ΩD hW hΩcells hΩD => ?_⟩
+  have hTL := h S n hL mc hmcM hmM hRm hϱ h10 ΩD hW hΩcells
   exact ⟨fun σ hσ B hB hB0 hQ => unit_form_trivial_iii_of hG S n hn hRM4 hΩ2 ΩD hTL hΩD σ hσ B hB hB0 hQ,
     fun σ hσ hcs hbs hh hm hreal hLog hrM hrMG Bt hBt =>
       unit_form_trivial_iii_C_of hG hGc S n hn hRM4 hΩ2 ΩD hTL hΩD σ hσ hcs hbs hh hm hreal hLog hrM hrMG Bt hBt⟩

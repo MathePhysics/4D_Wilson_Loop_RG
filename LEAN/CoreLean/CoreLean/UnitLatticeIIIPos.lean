@@ -56,19 +56,40 @@ lemma levelPoint_mem_of_blockN (S : SeqDom) {n : ℕ} (hn : n ≤ S.k) {z : Site
   exact h
 
 /-- **`Mⁿ(U)` is a gauge field on `bOext`**: on `𝖻(𝒪)` (an end in `Ω_{n+1} ⊆ Ω_n`) and on the bonds of the blocks
-`B¹(c)`, `c ∈ 𝖼(𝒪)` (whose ends lie in `Ω_n`, `blockN_inBc_omega`), by `retained_average_mem_G_on_domain_bond`. -/
-lemma averaged_mem_G_bOext (S : SeqDom) (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S)) {ε α₀ : ℝ}
-    (hRegional : RetainedRegionalRegularAverages.RegionalAveragesAt G (hS S) ε)
-    (hU : RetainedGauge.RegularField S hG U α₀) (hα₀ : 0 ≤ α₀) (hαε : (S.L : ℝ) ^ 2 * α₀ ≤ ε)
-    (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) {n : ℕ} (hn : n < S.k) {b : Fin 4 × Site (nn (hS S) S.mT S.k n)}
+`B¹(c)`, `c ∈ 𝖼(𝒪)` (within `(3h + 1)a_n` of `c₋`), by `averaged_mem_G_near`, for a background which is regular near `Ω_{n+1}`. -/
+lemma averaged_mem_G_bOext (S : SeqDom) (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S)) {ε α₀ : ℝ} {n : ℕ}
+    {W : Set (Site (SequenceAverages.N0 S))} (hRegional : RetainedRegionalRegularAverages.RegionalAveragesAt G (hS S) ε)
+    (hU : RegularNear hG S n W U α₀) (hα₀ : 0 ≤ α₀) (hαε : (S.L : ℝ) ^ 2 * α₀ ≤ ε)
+    (hRM5 : (5 : ℝ) * S.L ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)) (hn : n < S.k) {b : Fin 4 × Site (nn (hS S) S.mT S.k n)}
     (hb : b ∈ bOext S n) : RetainedGauge.averaged S U n b.1 b.2 ∈ G.carrier := by
-  refine RetainedStraddlingRegularity.retained_average_mem_G_on_domain_bond S hG U hRegional hU hα₀ hαε hRM hn.le
-    b.2 b.1 ?_
+  have hsp := Lattices.sp_pos (k := S.k) S.Lpos n
+  have h1 : (1 : ℝ) ≤ hS S := by
+    exact_mod_cast (by have := S.three_le_L; have := SequenceAverages.L_eq S; omega : 1 ≤ hS S)
+  have h2 := mul_le_mul_of_nonneg_right h1 hsp.le
+  have hspL : sp S.L S.k (n + 1) = (2 * (hS S : ℝ) + 1) * sp S.L S.k n := by
+    have hL : (S.L : ℝ) = 2 * (hS S : ℝ) + 1 := by exact_mod_cast SequenceAverages.L_eq S
+    unfold sp; rw [pow_succ, ← hL]; ring
   rcases hb with hb | ⟨c, hc, hbc⟩
-  · rcases hb with h1 | h2
-    · exact Or.inl (S.Ω_succ n h1)
-    · exact Or.inr (S.Ω_succ n h2)
-  · exact Or.inl (levelPoint_mem_of_blockN S hn.le (blockN_inBc_omega S hn hRM hc hbc.1))
+  · rcases hb with hb | hb
+    · exact averaged_mem_G_near hG hU hRegional hα₀ hαε hRM5 hn _ _ hb (by
+        rw [dist_self, hspL]; linarith only [h2, hsp])
+    · have h3 := dist_step_le S n b.1 (RetainedGauge.levelPoint S n b.2)
+      rw [← RetainedInteriorStraddling.levelPoint_step S hn.le b.2 b.1] at h3
+      exact averaged_mem_G_near hG hU hRegional hα₀ hαε hRM5 hn _ _ hb (by rw [hspL]; linarith only [h2, h3, hsp])
+  · obtain ⟨Y, hY, hdY⟩ := cO_near S hn hc
+    have hrep : ∀ σ, |((rep (cm (hS S) S.mT S.k n c) (hS S) b.2 σ : ℤ) : ℝ)| ≤ 3 * (hS S : ℝ) + 1 := fun σ => by
+      obtain ⟨h1, h2⟩ := rep_bounds_of_inBc hbc.1 σ
+      rw [abs_le]
+      constructor
+      · have : -(3 * (hS S : ℤ) + 1) ≤ rep (cm (hS S) S.mT S.k n c) (hS S) b.2 σ := by omega
+        exact_mod_cast this
+      · exact_mod_cast h2
+    have h3 := dist_ofs_le S hn.le (cm (hS S) S.mT S.k n c) _ (by positivity) hrep
+    rw [StraightExtension.ofs_rep] at h3
+    have h4 := dist_triangle (RetainedGauge.levelPoint S n b.2) (RetainedGauge.levelPoint S n (cm (hS S) S.mT S.k n c)) Y
+    have h5 : dist (RetainedGauge.levelPoint S n (cm (hS S) S.mT S.k n c)) Y ≤ (2 * (hS S : ℝ) + 1) * sp S.L S.k n := hdY
+    exact averaged_mem_G_near hG hU hRegional hα₀ hαε hRM5 hn _ _ hY (by
+      rw [hspL]; linarith only [h2, h3, h4, h5, hsp])
 
 open Classical in
 /-- **The coordinate setting of the step at a configuration `V` of `T^{(n)}`** with `b' = 𝖻(𝒪)`
@@ -310,6 +331,10 @@ theorem bg_coercive [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClo
     have : 6 * S.L * 1 * 1 ≤ 6 * S.L * max R₁c 1 * max M₁c 1 :=
       Nat.mul_le_mul (Nat.mul_le_mul_left _ (le_max_right _ _)) (le_max_right _ _)
     omega
+  have hRM5 : (5 : ℝ) * S.L ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
+    have : 6 * S.L * 1 * 1 ≤ 6 * S.L * max R₁c 1 * max M₁c 1 :=
+      Nat.mul_le_mul (Nat.mul_le_mul_left _ (le_max_right _ _)) (le_max_right _ _)
+    exact_mod_cast (by omega : 5 * S.L ≤ S.R * S.L ^ S.mM)
   have hαS : α₀ ≤ cS := hα₀a.trans ((min_le_right _ _).trans (min_le_left _ _))
   have hαε : (S.L : ℝ) ^ 2 * α₀ ≤ ε := by
     have h1 := hα₀a.trans ((min_le_right _ _).trans (min_le_right _ _))
@@ -355,7 +380,7 @@ theorem bg_coercive [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClo
     rw [hA]
     exact Classical.choose_spec (hBH c' hc')
   have hV : ∀ b ∈ bOext S n, RetainedGauge.averaged S U n b.1 b.2 ∈ G.carrier := fun b hb =>
-    averaged_mem_G_bOext S hG U hRegS hU hα₀.le hαε hRM4 hn hb
+    averaged_mem_G_bOext S hG U hRegS (regularNear_of_regularField hG n hα₀.le hU) hα₀.le hαε hRM5 hn hb
   -- the coercivity of (i) at the real setting
   have hrMG : rM ≤ r / (16 * Lr (hS S)) := by rw [hhS]
   have hLog : ∀ W : GLN, W ∈ G.carrier → ‖(W : Mat) - 1‖ ≤ r → (1 / Complex.I : ℂ) • LogM (W : Mat) ∈ G.lie :=

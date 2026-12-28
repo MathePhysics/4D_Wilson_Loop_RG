@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.GridAxGood
-public import CoreLean.GridDG28
+public import CoreLean.GridDG27
 public import CoreLean.LACriticalGrid
 
 @[expose] public section

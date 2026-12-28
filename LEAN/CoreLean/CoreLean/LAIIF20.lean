@@ -2,6 +2,7 @@ module
 
 public import CoreLean.LAVgCongr
 public import CoreLean.LAZGeom
+public import CoreLean.GridDG34
 public import CoreLean.LAA2Final
 
 @[expose] public section

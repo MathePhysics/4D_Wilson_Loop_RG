@@ -4,7 +4,7 @@ public import CoreLean.RAF32
 public import CoreLean.RemRows
 public import CoreLean.WilsonLoop.Core.ActionFluctuation
 public import CoreLean.WilsonLoop.Core.StepActionChange
-public import CoreLean.WilsonLoop.Core.StepChart
+public import CoreLean.WilsonLoop.Core.UniformCriticalChart
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.TaylorBigO
 
 /-!

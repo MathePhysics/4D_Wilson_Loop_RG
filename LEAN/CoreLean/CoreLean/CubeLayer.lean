@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.CubeChartBase
+public import CoreLean.CubeGaugeStatement
 public import CoreLean.P3B14b
+public import CoreLean.CubeChartBase
 
 @[expose] public section
 

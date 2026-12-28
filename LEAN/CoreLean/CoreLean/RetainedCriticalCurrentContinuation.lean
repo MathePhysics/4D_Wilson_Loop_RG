@@ -245,6 +245,9 @@ theorem retained_critical_supported_fixed_reference (hG : G.LieInput) (ΩD : Set
       (∀ A : Lie[hG], n A.val ≤ a₄ →
         RetainedDivergenceFixedOnBall hG U a₄ (retainedDivergenceFixedMapZero hG ΩD U J D A) (F₀ A) ∧
         RetainedDivergenceFixedOnBall hG U a₄ (retainedDivergenceFixedMapOne hG ΩD U J D A) (F₁ A)) ∧
+      (∀ A : Lie[hG], n A.val ≤ a₄ → AnalyticAt ℂ F₁ A ∧
+        ∀ᶠ B in nhds A,
+          retainedDivergenceFixedMapOne hG ΩD U J D B (retainedLieProjection hG (F₁ B)) = F₁ B) ∧
       let A₀ := retainedDivergenceFixedSolution hG ΩD U J D F₀ H₀
       let A₁ := retainedDivergenceFixedSolution hG ΩD U J D F₁ H₁
       ∀ b : Rows[ΩD], (∀ c, b c ∈ G.lieC) → B*nb b ≤ a₄ →
@@ -278,7 +281,7 @@ theorem retained_critical_supported_fixed_reference (hG : G.LieInput) (ΩD : Set
   have hLift : retainedLinearisingHpi hG ΩD U J = retainedLinearisingHpi hG ΩD U p := by
     unfold retainedLinearisingHpi
     rw [hH]
-  refine ⟨D₀,f₀,f₁,?_,?_,?_,?_⟩
+  refine ⟨D₀,f₀,f₁,?_,?_,?_,?_,?_⟩
   · unfold RetainedLinearisingAt at hBase ⊢
     dsimp only
     rw [hMove,hH]
@@ -290,6 +293,16 @@ theorem retained_critical_supported_fixed_reference (hG : G.LieInput) (ΩD : Set
   · intro A hA
     obtain ⟨h₀,h₁,_⟩ := hBalls A hA
     exact ⟨by rw [hMap₀]; exact h₀,by rw [hMap₁]; exact h₁⟩
+  · intro A hA
+    obtain ⟨_,_,_,hAn,_,hEv,_⟩ := hBalls A hA
+    have hParam : AnalyticAt ℂ (fun B : Lie[hG] => (q₀,B)) A := analyticAt_const.prod analyticAt_id
+    refine ⟨hAn.comp hParam,?_⟩
+    have hT : Filter.Tendsto (fun B : Lie[hG] => (q₀,B)) (nhds A) (nhds (q₀,A)) :=
+      hParam.continuousAt.tendsto
+    filter_upwards [hT.eventually hEv] with B hB
+    rw [hMove,CoreLean.WalkLocal.retained_divergence_value_only_current] at hB
+    rw [hMap₁]
+    exact hB
   · intro A₀ A₁ b hb hn
     let H₁' := dirichletH1 hG ΩD U p ∘ₗ retainedLayerExtendL ΩD
     have hL₁ : H₁ = H₁' := by

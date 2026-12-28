@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.PolarisationKernel
 public import CoreLean.PolarisationProp
 public import CoreLean.WilsonLoop.Core.Polarisation
 public import CoreLean.WilsonLoop.Core.PolarisationHolomorphic
@@ -227,14 +228,14 @@ theorem _root_.CoreLean.RetainedSmallField.RegularTerms.contDiffAt_polPhi
   obtain ⟨a₆, c₂₀, ha₆, hc₂₀, hWD⟩ := polarisation_ward_data G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨hAn, -⟩ := hWD S Q hL hSame hϱ hM hβd hj1
     hj c (lt_min hα₀ ha₆) (lt_min hα₁ ha₆) (min_le_right _ _) (min_le_right _ _)
-    (T.mono (min_le_left _ _) (min_le_left _ _))
+    (T.mono (min_le_left _ _) (min_le_left _ _)).toOldFamily
   have hpos : 0 < 2 * c₂₀ * min (min α₀ a₆) (min α₁ a₆) := by
     have := lt_min (lt_min hα₀ ha₆) (lt_min hα₁ ha₆)
     positivity
   rw [polPhi_eq_sum]
   refine AnalyticAt.contDiffAt (Finset.analyticAt_fun_sum _ fun y _ ↦
     Finset.analyticAt_fun_sum _ fun X hX ↦ ?_)
-  simpa using hAn y X hX 0 (by rwa [norm_zero])
+  exact hAn y X hX 0 (by rwa [norm_zero])
 
 namespace RegularTermsPresentation
 
@@ -257,8 +258,10 @@ inclusion `zoneField` of the real fields into upstream's complex fields. -/
 theorem ofReal_polarisation [NeZero c] (hΦ : ContDiffAt ℂ 2 (polPhi r.S r.chart r.terms.E) 0)
     (B₁ B₂ : Fin 4 × Site c → GaugeGroup.LieSpace hG) :
     (polarisation f B₁ B₂ : ℂ) = polForm r.S r.chart r.terms.E
-      (zoneField r.S r.Q r.le_k r.nn_eq B₁) (zoneField r.S r.Q r.le_k r.nn_eq B₂) :=
-  ofReal_polarisation_eq_iteratedFDeriv _ r.const hΦ r.eventuallyEq B₁ B₂
+      (zoneField r.S r.Q r.le_k r.nn_eq B₁) (zoneField r.S r.Q r.le_k r.nn_eq B₂) := by
+  have h := ofReal_polarisation_eq_iteratedFDeriv (F := f) (Φ := polPhi r.S r.chart r.terms.E) (zoneField r.S r.Q r.le_k r.nn_eq) r.const hΦ
+  have h2 := h (r.eventuallyEq.mono fun B hB => hB) B₁ B₂
+  rw [h2, polForm]
 
 /-- **Our kernel of `f` is `N` times the real part of upstream's kernel**: if the polarisation of
 the family has the coefficients `P` (`def:polarisation`(ii), with the trace form `Tr XY`), then

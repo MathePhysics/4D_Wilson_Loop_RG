@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.Filling
 public import CoreLean.WilsonLoop.Core.GridCounts
 public import CoreLean.WilsonLoop.Core.Sequence
+public import CoreLean.WilsonLoop.Core.TouchGraph
 
 /-!
 # Labels
@@ -45,7 +46,7 @@ data of the analytic part and are not recorded.
 * `CoreLean.WilsonLoop.Label.toDomainSeq`: the sequence of domains of a label.
 * `CoreLean.WilsonLoop.Label.Separated`, `CoreLean.WilsonLoop.Label.ConfinedRelics`.
 * `CoreLean.WilsonLoop.Label.innerΛ`, `CoreLean.WilsonLoop.Label.enlargedZ`: `Λ_j^{∼-1}` (with the
-  operation of `𝗋_j`) and `Z_j^∼` (with that of `π_j`), the regions of the effective action of a
+  operation of `𝗋_j`) and `Z_j^∼` (with the same operation), the regions of the effective action of a
   term (Core, `def:density`(i), `def:other-terms`(ii)).
 * `CoreLean.WilsonLoop.Label.IsCutoff`, `CoreLean.WilsonLoop.Label.AreCutoffs`: the cut-off
   functions `φ_j` of the position-dependent coupling (Core, `def:density`(i)), one and all.
@@ -288,9 +289,25 @@ theorem unionSites_largeCubes_subset (j : ℕ) (hj : j ≤ C.k) :
     (C.pi j hj).unionSites (ℓ.largeCubes j hj) ⊆ ℓ.Z j :=
   CubeGrid.unionSites_inner_subset _
 
-/-- `Z_j^∼`: the region `Z_j` of large fields enlarged by one layer of cubes of `π_j`. -/
+/-- `Z_j^∼`: the region `Z_j` of large fields enlarged by one layer of cubes of `𝗋_j`: the cubes
+of `𝗋_j` which touch a cube of `𝗋_j` which is not contained in `Λ_j`.  The operation is that of
+`𝗋_j`, as for `Λ_j^{∼-1}`: the proof of `thm:step-density` uses that a domain which does not meet
+`Z_j^∼` lies in `Λ_j^{∼-1}` (`compl_innerΛ`), and `lem:boundary-geometry` takes the domains with a
+point within `M R_j a_j` of `Z_j`. -/
 def enlargedZ (j : ℕ) (hj : j ≤ C.k) : Finset (Site C.size) :=
-  (C.pi j hj).unionSites (Cubes.enlarge (ℓ.largeCubes j hj))
+  (C.r j hj).unionSites (Cubes.enlargeIter 1 ((C.r j hj).inner (ℓ.Λ j))ᶜ)
+
+/-- `Z_j^∼` is the complement of `Λ_j^{∼-1}`. -/
+theorem compl_innerΛ (j : ℕ) (hj : j ≤ C.k) : (ℓ.innerΛ j hj)ᶜ = ℓ.enlargedZ j hj := by
+  ext x
+  rw [mem_compl, innerΛ, enlargedZ, CubeGrid.shrinkSites, CubeGrid.mem_unionSites,
+    CubeGrid.mem_unionSites, Cubes.shrink, mem_compl, not_not]
+
+/-- A set which does not meet `Z_j^∼` lies in `Λ_j^{∼-1}`. -/
+theorem subset_innerΛ_of_disjoint {j : ℕ} {hj : j ≤ C.k} {X : Finset (Site C.size)}
+    (h : Disjoint X (ℓ.enlargedZ j hj)) : X ⊆ ℓ.innerΛ j hj := by
+  rw [← ℓ.compl_innerΛ] at h
+  exact disjoint_compl_right_iff.1 h
 
 /-- **The cut-off function of the scale `j`** (Core, `def:density`(i); [WL] after
 `eq:position-coupling`): `φ_j` has values in `[0, 1]`, vanishes outside `Λ_j`, and equals one on
@@ -521,29 +538,28 @@ namespace Label
 variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n)
 
 /-- **The connected components of the region `Z_n` of large fields** (Core, `def:density`(iv)), as
-unions of cubes of `π_n`. -/
+unions of cubes of `π_n`: `Z_n` is a union of closed cubes, whose components are the maximal unions of cubes joined by chains of touching cubes (Core,
+`def:component-weight`(ii); two components have no point in common). -/
 noncomputable def largeComponents : Finset (Finset (C.pi n ℓ.ord_le).Idx) :=
-  Cubes.components (ℓ.largeCubes n ℓ.ord_le)
+  Cubes.touchComponents (ℓ.largeCubes n ℓ.ord_le)
 
 variable {ℓ}
 
-/-- A component of `Z_n` is a connected union of cubes. -/
-theorem isConn_of_mem_largeComponents {X : Finset (C.pi n ℓ.ord_le).Idx}
-    (hX : X ∈ ℓ.largeComponents) : Cubes.IsConn X :=
-  Cubes.isConn_of_mem_components hX
+/-- A component of `Z_n` is not empty. -/
+theorem nonempty_of_mem_largeComponents {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : X ∈ ℓ.largeComponents) : X.Nonempty :=
+  Cubes.nonempty_of_mem_touchComponents hX
 
 /-- A component of `Z_n` lies in `Z_n`. -/
 theorem unionSites_subset_Z_of_mem_largeComponents {X : Finset (C.pi n ℓ.ord_le).Idx}
     (hX : X ∈ ℓ.largeComponents) : (C.pi n ℓ.ord_le).unionSites X ⊆ ℓ.Z n := by
-  obtain ⟨c, -, rfl⟩ := Cubes.mem_components.1 hX
-  exact (CubeGrid.unionSites_mono (Cubes.component_subset _ c)).trans
-    (ℓ.unionSites_largeCubes_subset _ _)
+  exact (CubeGrid.unionSites_mono (Cubes.subset_of_mem_touchComponents hX)).trans (ℓ.unionSites_largeCubes_subset _ _)
 
 /-- **Distinct components of `Z_n` are disjoint.** -/
 theorem disjoint_unionSites_of_mem_largeComponents {X Y : Finset (C.pi n ℓ.ord_le).Idx}
     (hX : X ∈ ℓ.largeComponents) (hY : Y ∈ ℓ.largeComponents) (hXY : X ≠ Y) :
     Disjoint ((C.pi n ℓ.ord_le).unionSites X) ((C.pi n ℓ.ord_le).unionSites Y) := by
-  have hd := Cubes.disjoint_of_mem_components hX hY hXY
+  have hd := Cubes.disjoint_of_mem_touchComponents hX hY hXY
   exact disjoint_left.2 fun x hx hx' ↦ disjoint_left.1 hd (CubeGrid.mem_unionSites.1 hx)
     (CubeGrid.mem_unionSites.1 hx')
 
@@ -551,18 +567,12 @@ variable (ℓ) in
 /-- **There are no components at the order of the label exactly when there are no large fields
 there.** -/
 theorem largeComponents_eq_empty_iff : ℓ.largeComponents = ∅ ↔ ℓ.Z n = ∅ := by
-  rw [largeComponents, Cubes.components, image_eq_empty, largeCubes,
+  rw [largeComponents, Cubes.touchComponents_eq_empty_iff, largeCubes,
     (ℓ.isUnion_Z le_rfl).inner_eq_empty_iff]
 
 /-- Without large fields at the order `n` there are no components. -/
 theorem largeComponents_eq_empty_of_Z_eq_empty (h : ℓ.Z n = ∅) : ℓ.largeComponents = ∅ :=
   (largeComponents_eq_empty_iff ℓ).2 h
-
-/-- A component of the region of large fields is a nonempty union of cubes. -/
-theorem nonempty_of_mem_largeComponents {X : Finset (C.pi n ℓ.ord_le).Idx}
-    (hX : X ∈ ℓ.largeComponents) : X.Nonempty := by
-  obtain ⟨c, hc, rfl⟩ := Cubes.mem_components.1 hX
-  exact ⟨c, Cubes.self_mem_component hc⟩
 
 /-- **The sets of two labels agree in a set `S`** (Core, `def:local-density`(L)): the domains
 `Ω_j`, the sets `Λ_j` and the sets `S_j` of the two labels have the same intersections with `S`. -/

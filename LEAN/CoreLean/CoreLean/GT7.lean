@@ -31,7 +31,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ (Fine → Mat)
@@ -44,22 +44,22 @@ local notation "Mv" => Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAvera
 lemma an_piGq {G : GaugeGroup N} (hG : G.LieInput) {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (he : 2 ≤ e) (hmM : 2 ≤ (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).mM)
     (U : Config N (SequenceAverages.N0 S)) (v : Mv) (hQG : ConeHyp q (Quad.move U v).U)
-    (hK : IsUnit (ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    (hK : IsUnit (ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (Quad.move U v).U
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Quad.move U v).U))))
     {w : Mv → Fine → Mat} (hw : AnalyticAt ℂ w v) :
     AnalyticAt ℂ (fun v' => ((piF0 hG Set.univ : Op) *
-      Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) (Quad.move U v').U) (w v')) v := by
+      Gqaop hM hR hme heM hD hq (Quad.move U v').U) (w v')) v := by
   have hG' : AnalyticAt ℂ (fun v' => eclm (Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq
       (Quad.move U v').U (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Quad.move U v').U)
-      (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))) v :=
+      (scalarCubeDir (S := S) hM hR hme heM hD q))) v :=
     eclm_analyticAt (cubeGp'_analyticAt hme heM hD hq he hmM U v hQG hK)
   have h := linear_analyticAt (piF0 hG Set.univ : Op) ((clm_apply_analyticAt hG' hw).fun_const_smul (c := a2))
   have e : (fun v' => ((piF0 hG Set.univ : Op) *
-      Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) (Quad.move U v').U) (w v')) = fun v' =>
+      Gqaop hM hR hme heM hD hq (Quad.move U v').U) (w v')) = fun v' =>
       (piF0 hG Set.univ : Op) (a2 • eclm (Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq
         (Quad.move U v').U (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Quad.move U v').U)
-        (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (w v')) := by
+        (scalarCubeDir (S := S) hM hR hme heM hD q)) (w v')) := by
     funext v'
     simp only [Module.End.mul_apply, Gqaop, LinearMap.smul_apply] <;> rfl
   rw [e]
@@ -149,7 +149,7 @@ invertible. -/
 theorem gwT5_analyticAt {G : GaugeGroup N} (hG : G.LieInput) (κ : Fin 4) {q : Cube S hM hR}
     (hq : (toDomainsDirichlet S hM hR hD).InD q) (he : 2 ≤ e) (hm2 : 2 ≤ m')
     (U : Config N (SequenceAverages.N0 S)) (v : Mv) (hGw : GwIn hme heM hD hG hq (Quad.move U v).U)
-    (hK : IsUnit (ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    (hK : IsUnit (ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (Quad.move U v).U
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Quad.move U v).U))))
     (J : Forms) :

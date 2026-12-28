@@ -1,10 +1,13 @@
 module
 
-public import CoreLean.StepActLAData
-public import CoreLean.StepActGridSum
-public import CoreLean.StepActMeanW
 public import CoreLean.RemRowsData
+public import CoreLean.StepActGridSum
+public import CoreLean.StepActLAData
+public import CoreLean.StepActMeanW
+public import CoreLean.WilsonLoop.Core.EffectiveTerms
 public import CoreLean.WilsonLoop.Core.ExponentParts
+public import CoreLean.WilsonLoop.Core.PairInvariance
+public import CoreLean.WilsonLoop.Core.PotentialContinuity
 public import CoreLean.WilsonLoop.Core.RealForms
 
 /-!
@@ -89,7 +92,7 @@ theorem exists_analyticAt_rowsOf (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN 
     ∃ c Cb : ℝ, 0 < c ∧ 0 ≤ Cb ∧ ∀ {hG : G.LieInput} {S : SeqDom} {n : ℕ} {F : WalkNums} {hj : n < S.k} {mw : ℕ}
       {hmw' : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {Q : PairSetting hG S}
       {U : Config N (SequenceAverages.N0 S)} {γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ : ℝ}
-      (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇), hS S = h →
+      {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇), hS S = h →
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw' hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw' hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       (∀ q, QXT (hM := O.hM) (hR := O.hR) (N := N) G F.ccube F.cE F.RX γ F.β q 0 ⊆ QSmall G c 9 q) →
@@ -100,7 +103,7 @@ theorem exists_analyticAt_rowsOf (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN 
             rowsOf (ZSigma O.hD S.mM n (centreYc S n mw hmw' hC (wcells S n mw hmw' hC X)) (wcells S n mw hmw' hC Z))
               (rowsQ S n mw hmw' hC hG O.σ.cset O.σ.bset rM g (Quad.move U₁ (liftQ hG p.1)) p.2)) (w₀, A₀) := by
   obtain ⟨c, Cb, hc, hCb, hR⟩ := rows_quad_data G hGc hN h h28 rM hrM
-  refine ⟨c, Cb, hc, hCb, fun {hG S n F hj mw hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇} O hSh hlev hR2 hRM hML hR8 h𝔔 U₁ {g w₀ A₀ X Z}
+  refine ⟨c, Cb, hc, hCb, fun {hG S n F hj mw hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ ΩD} _ O hSh hlev hR2 hRM hML hR8 h𝔔 U₁ {g w₀ A₀ X Z}
     hd hA => ?_⟩
   have hadm := hd.adm
   rw [← YSigma_gcells X Z] at hadm
@@ -135,14 +138,14 @@ theorem ReadsOn.formReads_pairFn {X : Set (Tor (ellT S.L S.mT))} {f : Config N (
     FormReads X (pairFn hG q f) := fun H H' hH =>
   hf.pairMove (fun _ _ _ => rfl) (fun _ _ _ => rfl) fun μ x hx => by rw [projF_apply, projF_apply, hH μ x hx.1]
 
-theorem layerPot_congr_quad {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇} {q q' : Quad (TT) N} (e : q = q')
+theorem layerPot_congr_quad {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇} {q q' : Quad (TT) N} (e : q = q')
     {A : Form1 N (nn (hS S) S.mT S.k n)} {Φ Φ' : FinerIdx hj.le → Form1 N (SequenceAverages.N0 S) → ℂ} (e' : Φ = Φ')
     (hT : ∀ i ∈ T, Cubes.IsConn i.2 ∧ FormReads i.dom (Φ i)) (hT' : ∀ i ∈ T, Cubes.IsConn i.2 ∧ FormReads i.dom (Φ' i))
     {Y : Finset (scaleGrid S n).Idx} : layerPot O q g A T Φ hT Y = layerPot O q' g A T Φ' hT' Y := by
   subst e; subst e'; rfl
 
 /-- **The potentials `𝐕_𝐑(Y; q, A)`** of the domains `Y` with `Y^{∼3} ⊂ X'`, for the quadruples `q(λ)`, and zero for the others. -/
-def createdPot (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
+def createdPot {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
     (U₁ : Config N (SequenceAverages.N0 (TT))) (w : Pr → QuadCoord hG (S := TT)) (g : ℝ) (T : Finset (FinerIdx hj.le))
     (f : FinerIdx hj.le → Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) → ℂ)
     (hT : ∀ i ∈ T, Cubes.IsConn i.2 ∧ ReadsOn i.dom (f i)) (X' : Finset (scaleGrid S (n + 1)).Idx)
@@ -153,7 +156,7 @@ def createdPot (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a�
 /-- **The hypotheses of `prop:step-r-family` on the terms of the operation**: at every quadruple `q(λ)`, for all the domains `Y` with
 `Y^{∼3} ⊂ X'` and all the real fields on the bonds of `𝖲` in `Y` with `‖A(b)‖ < t`, the hypotheses of `prop:r-potentials-pairs` hold with
 the same numbers; the rows and the terms are holomorphic in the quadruple. -/
-structure CreatedSetting (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
+structure CreatedSetting {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
     (U₁ : Config N (SequenceAverages.N0 (TT))) (w : Pr → QuadCoord hG (S := TT)) (g : ℝ) (T : Finset (FinerIdx hj.le))
     (f : FinerIdx hj.le → Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) → ℂ)
     (𝔇 : FinerIdx hj.le → Set (Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)))
@@ -177,7 +180,7 @@ def createdConst (S : SeqDom) (m : MoveNums) (η cζ σϱ : ℝ) : ℝ :=
 
 namespace CreatedSetting
 
-variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+variable {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {𝔇 : FinerIdx hj.le → Set (Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))}
   {V : Pr → Config N (SequenceAverages.N0 S)} {A' : Pr → Form1 N (SequenceAverages.N0 S)} {α : ℝ}
   {P : Pr → FinerIdx hj.le → BaseForms N S} {m : MoveNums} {κ Bb η cζ : ℝ} {ϱ : Fin (n + 1) → ℝ}
@@ -262,7 +265,8 @@ end CreatedSetting
 
 /-! ### The new terms -/
 
-variable [NormedAddCommGroup Pr] [NormedSpace ℂ Pr] {Fa : ActNums} {γa CD : ℝ} (𝒮 : ActStep hG rM Fa hj hmw' hC γa CD)
+variable [NormedAddCommGroup Pr] [NormedSpace ℂ Pr] {Fa : ActNums} {γa CD : ℝ}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (𝒮 : ActStep hG rM Fa hj hmw' hC ΩD γa CD)
   {Λ : Finset (scaleGrid S (n + 1)).Idx} {Sb : Set (Bd S n)} {Gm : Type*} {κ E₀ εV εV' t : ℝ}
 
 /-- **The new term `𝐑^{(n+1)}(X', q(λ))`** (`eq:step-r-family`): the difference of the functions `𝖤(X')` for two systems of data, those
@@ -292,7 +296,7 @@ theorem shiftBd_mono {d : FluctData G S n Λ Sb 𝓛 ℂ Gm κ E₀ εV (5 / 3 *
 
 theorem thM_zero (F : ActNums) (N : ℕ) (Cr M : ℝ) : thM F N Cr M 0 = 0 := by unfold thM; ring
 
-variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+variable {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {𝔇 : FinerIdx hj.le → Set (Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))}
   {V : Pr → Config N (SequenceAverages.N0 S)} {A' : Pr → Form1 N (SequenceAverages.N0 S)} {α : ℝ}
   {P : Pr → FinerIdx hj.le → BaseForms N S} {m : MoveNums} {Bb η cζ : ℝ} {ϱ : Fin (n + 1) → ℝ}

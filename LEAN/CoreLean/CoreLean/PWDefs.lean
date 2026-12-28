@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.DivergenceFactorCut
 public import CoreLean.WS1
 public import CoreLean.LocalUnitsFinal
 public import CoreLean.WalkProdIdx
@@ -24,7 +25,7 @@ open Lattices SeqDom SequenceAverages WalkBridge WalkLocal PartitionUnity Sequen
   SmallFieldDecay SFBounds CompressedInverse WalkIdentities ConcretePairing
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM}
-  {hR : 12 * S.L ≤ S.R} {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+  {hR : 12 * S.L ≤ S.R} {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine" => Site (SequenceAverages.N0 S)
@@ -42,24 +43,24 @@ abbrev pwC {I : Type*} (KC : I → Quad S N → (Fine → Mat) →L[ℂ] (Fine �
   fun ι Φ => (PB S N).comp (KC ι Φ)
 
 /-- The terms `Q'h²_□`. -/
-abbrev pwQ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) :
+abbrev pwQ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] :
     DCube hD → Quad S N → (Fine → Mat) →L[ℂ] (Fine → Mat) :=
   fun q Φ => cl (Qd S Φ.U * hmulL (fun x => hWDir S hM hR hD q.1 x ^ 2))
 
 /-- The terms `Q'^*h²_□`. -/
-abbrev pwQs (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) :
+abbrev pwQs {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] :
     DCube hD → Quad S N → (Fine → Mat) →L[ℂ] (Fine → Mat) :=
   fun q Φ => cl (Qsd S Φ.U * hmulL (fun x => hWDir S hM hR hD q.1 x ^ 2))
 
 /-- The terms `D_𝐔h²_□`. -/
-abbrev pwD (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) :
+abbrev pwD {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] :
     DCube hD → Quad S N → (Fine → Mat) →L[ℂ] F1 :=
   fun q Φ => cl (D0L (PairConcrete.aC S) Φ.U ∘ₗ hmulL (fun x => hWDir S hM hR hD q.1 x ^ 2))
 
-/-- The terms `D^*_𝐔h²_□`. -/
-abbrev pwDs (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) :
+/-- The terms `1_{Ω_D}h²_□D^*_𝐔`. -/
+abbrev pwDs {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] :
     DCube hD → Quad S N → F1 →L[ℂ] (Fine → Mat) :=
-  fun q Φ => cl (Ds1L (PairConcrete.aC S) Φ.U ∘ₗ HL (fun x => hWDir S hM hR hD q.1 x ^ 2))
+  fun q Φ => cl (hmulL (h2c hD q.1) ∘ₗ Ds1L (PairConcrete.aC S) Φ.U)
 
 /-- **The walks of the family of `P`**: the composed walks of `G'`, `Q'^*h²`, `C`, `Q'h²`, `G'`. -/
 abbrev pwPW {IG IC : Type} (ωG : IG → RWalk hD RW) (ωC : IC → RWalk hD RW) :=

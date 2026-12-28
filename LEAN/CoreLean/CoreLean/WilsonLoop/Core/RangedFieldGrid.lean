@@ -1,10 +1,12 @@
 module
 
+public import CoreLean.LAA2Final
 public import CoreLean.LAIIF13
 public import CoreLean.LAIIFC13
-public import CoreLean.LAA2Final
+public import CoreLean.LAStepGridGeo
 public import CoreLean.LAStepGridPV
 public import CoreLean.LAStepLift
+public import CoreLean.WilsonLoop.Core.RangedField
 public import CoreLean.WilsonLoop.Core.RangedFieldBounds
 
 /-!
@@ -48,7 +50,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 
 /-- **The field with a centre as the field of a lift.** -/
 theorem centreField_eq_fieldQ {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] (hD : GridDirichlet (TT) hM hR ΩD) {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -56,13 +58,14 @@ theorem centreField_eq_fieldQ {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L �
     (ωT : IT → RWalk hD RW)
     (KT : IT → Quad (TT) N → (Form2 N (SequenceAverages.N0 (TT)) × Form0 N (SequenceAverages.N0 (TT)) ×
       Form1 N (SequenceAverages.N0 (TT))) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
-    (a₃ a₅ : ℝ) (hG : G.LieInput) (hmn : S.mM + n ≤ (TT).mT + (TT).k) (C σ : Finset (Tor (ellT (TT).L (TT).mT)))
-    (σ' : Finset (centreSigma0 S n mw hmw' hC hmn C)) (hσ : finT σ' = σ)
+    (a₃ a₅ : ℝ) (hG : G.LieInput) (hmn : S.mM + n ≤ (TT).mT + (TT).k) (C C₀ σ : Finset (Tor (ellT (TT).L (TT).mT)))
+    (hC₀ : C₀ = C) (σ' : Finset (centreSigma0 S n mw hmw' hC hmn C)) (hσ : finT σ' = σ)
     (cset : Finset (Fin 4 × CoarseL (hS S) S.mT S.k n)) (bset : Finset (Fin 4 × FineL (hS S) S.mT S.k n))
     (rM g : ℝ) (Φ : Quad (TT) N) (A : Form1 N (nn (hS S) S.mT S.k n)) (s : centreSigma0 S n mw hmw' hC hmn C → ℂ)
     (t : σ → ℂ) (ht : ∀ (c : centreSigma0 S n mw hmw' hC hmn C) (hc : c.1 ∈ σ), t ⟨c.1, hc⟩ = s c) :
-    centreField S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG cset bset rM g Φ C σ t A =
+    centreField S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG cset bset rM g Φ C₀ σ t A =
       fieldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn C σ' cset bset rM g Φ A s := by
+  subst hC₀
   subst hσ
   have e : t = restrLift σ' s := by
     funext c
@@ -79,8 +82,8 @@ variable {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L} {
   {mw : ℕ} {hmw : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw} {hj : n < 𝒢.S.k}
   {hmw' : mw ≤ (oldSeq 𝒢'.S n).mM} {hC' : RetainedBaseCells (oldSeq 𝒢'.S n) mw} {hj' : n < 𝒢'.S.k}
   {γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ : ℝ}
-  {O : StepObjs hG rM F hj hmw hC 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
-  {O' : StepObjs hG rM F hj' hmw' hC' 𝒢'.Q 𝒢'.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇} {Z : Set 𝒢.Tr} {Z' : Set 𝒢'.Tr}
+  {ΩD : Set (Tor (ellT (WalkFamilies.walkSeq 𝒢.S n mw hmw hC).L (WalkFamilies.walkSeq 𝒢.S n mw hmw hC).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw hC ΩD 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+  {ΩD' : Set (Tor (ellT (WalkFamilies.walkSeq 𝒢'.S n mw hmw' hC').L (WalkFamilies.walkSeq 𝒢'.S n mw hmw' hC').mT))} [Fact (𝒢'.S.IsWide ΩD')] {O' : StepObjs hG rM F hj' hmw' hC' ΩD' 𝒢'.Q 𝒢'.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇} {Z : Set 𝒢.Tr} {Z' : Set 𝒢'.Tr}
 
 set_option hygiene false in
 local notation "TT" => WalkFamilies.walkSeq 𝒢.S n mw hmw hC
@@ -111,17 +114,25 @@ local notation "wT'" => tωGt O'.hD F.hRW F.hRXW
 set_option hygiene false in
 local notation "fT'" => tKGt F.hme O'.heM O'.hD G hG F.hRW F.hRXW F.γb
 
-/-- **The correspondence of the three families of walks** on the domains `𝔔_ΓX`, the conclusion of `StepGrid.transports`. -/
-def _root_.CoreLean.RetainedUnit.StepGrid.WalksCorr (D : StepGrid 𝒢 𝒢' O O' Z Z') (cΓ : ℝ) : Prop :=
-  GridMaps.FamTransport D.W.τ D.W.hk (D.W.transportD (N := N)) (D.W.transportF1L D.W.X)
+/-- **The correspondence of the three families of walks** on the domains `𝔔_ΓX`, the conclusion of `StepGrid.transports`.  The types of
+the families are given in the setting of the step, in which `StepObjs.pf` states them, so that both are the same terms (a definition instead of a
+structure would replace the proofs in them by auxiliary lemmata). -/
+structure _root_.CoreLean.RetainedUnit.StepGrid.WalksCorr (D : StepGrid 𝒢 𝒢' O O' Z Z') (cΓ : ℝ) : Prop where
+  H : GridMaps.FamTransport D.W.τ D.W.hk (D.W.transportD (N := N)) (D.W.transportF1L D.W.X)
     (QGamXT (hM := D.W.hM) (hR := D.W.hR) (N := N) G F.ccube F.cE F.RX cΓ F.RW D.W.n cΓ γ F.β) (fun ω => ω.X)
-    (fun ω => ω.X) wH fH wH' fH' ∧
-  GridMaps.FamTransport D.W.τ D.W.hk (D.W.transportD (N := N)) (D.W.transportF1L D.W.X)
+    (fun ω => ω.X)
+    (wH : _ → RWalk O.hD F.RW) (fH : _ → Quad (TT) N → (LBond (TT) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
+    (wH' : _ → RWalk O'.hD F.RW) (fH' : _ → Quad (TT') N → (LBond (TT') → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] Form1 N (SequenceAverages.N0 (TT')))
+  H₀ : GridMaps.FamTransport D.W.τ D.W.hk (D.W.transportD (N := N)) (D.W.transportF1L D.W.X)
     (QGamXT (hM := D.W.hM) (hR := D.W.hR) (N := N) G F.ccube F.cE F.RX cΓ F.RW D.W.n cΓ γ F.β) (fun ω => ω.X)
-    (fun ω => ω.X) w0 f0 w0' f0' ∧
-  GridMaps.FamTransport D.W.τ D.W.hk (D.W.transportSrcL (N := N) D.W.X) (D.W.transportF1L D.W.X)
+    (fun ω => ω.X)
+    (w0 : _ → RWalk O.hD F.RW) (f0 : _ → Quad (TT) N → (LBond (TT) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
+    (w0' : _ → RWalk O'.hD F.RW) (f0' : _ → Quad (TT') N → (LBond (TT') → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] Form1 N (SequenceAverages.N0 (TT')))
+  G : GridMaps.FamTransport D.W.τ D.W.hk (D.W.transportSrcL (N := N) D.W.X) (D.W.transportF1L D.W.X)
     (QGamXT (hM := D.W.hM) (hR := D.W.hR) (N := N) G F.ccube F.cE F.RX cΓ F.RW D.W.n cΓ γ F.β) (fun ω => ω.X)
-    (fun ω => ω.X) wT fT wT' fT'
+    (fun ω => ω.X)
+    (wT : _ → RWalk O.hD F.RW) (fT : _ → Quad (TT) N → (Form2 N (SequenceAverages.N0 (TT)) × Form0 N (SequenceAverages.N0 (TT)) × Form1 N (SequenceAverages.N0 (TT))) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
+    (wT' : _ → RWalk O'.hD F.RW) (fT' : _ → Quad (TT') N → (Form2 N (SequenceAverages.N0 (TT')) × Form0 N (SequenceAverages.N0 (TT')) × Form1 N (SequenceAverages.N0 (TT'))) →L[ℂ] Form1 N (SequenceAverages.N0 (TT')))
 
 /-- `L^n (28h + 7) ≤ 2L^{m_M+n}`, the condition on the radii of the rows. -/
 theorem _root_.CoreLean.RetainedUnit.StepGrid.rows_radius (D : StepGrid 𝒢 𝒢' O O' Z Z') :
@@ -275,8 +286,18 @@ theorem _root_.CoreLean.RetainedUnit.StepGrid.fieldQ_carried (D : StepGrid 𝒢 
   have hsm1 := hsmall _ (finT_liftF (sub_centreSigma0 𝒢.S n mw hmw hC hmn C (fun c hc => hR.lat c (hCY hc)) hR.lat))
   have hc₁₂ : 0 ≤ c₁₂ := le_trans (mul_nonneg (Real.exp_pos _).le
     (retainedTripleSetLayerNorm_nonneg _ _ (fun _ => zero_le_one) _)) hsm1
-  have hin := liftInputs_at (G := D.W) hG wH fH w0 f0 wT fT wH' fH' w0' f0' wT' fT' c₄ κ₄ κ₅ _ a₅ O.σ.cset O.σ.bset rM g U₁ v₁
-    (Quad.move U' v') A _ _ _ _ _ _ (O.pf _) hc₁₂ hσP hv hs ha1 ht1 hsm1 hl1 hl2.1
+  -- the families are read off the conclusions of `prop:parameter-field`, so that they are not compared twice
+  have hpf : ∀ Yc, PFConclusions (S := D.W.T) (hD := D.W.hD) hG D.W.S.mM D.W.n Yc κp F.β B F.δ (F.δ / 4) F.ccube F.cE γ
+      F.RX _ _ _ _ _ _ c₁₂ C₁₉ (retainedLinearisingRadius D.W.T.L c₄ κ₄ κ₅ (C₁₉ * Real.exp (16 * κp))) a₅ := O.pf
+  have hpf' : ∀ Yc, PFConclusions (S := D.W.T') (hD := D.W.hD') hG D.W.S'.mM D.W.n Yc κp F.β B F.δ (F.δ / 4) F.ccube F.cE γ
+      F.RX _ _ _ _ _ _ c₁₂ C₁₉ (retainedLinearisingRadius D.W.T.L c₄ κ₄ κ₅ (C₁₉ * Real.exp (16 * κp))) a₅ := O'.pf
+  have hin := liftInputs_at (G := D.W) hG _ _ _ _ _ _ _ _ _ _ _ _ c₄ κ₄ κ₅ _ a₅ O.σ.cset O.σ.bset rM g U₁ v₁
+    (Quad.move U' v') A (centreYc D.W.S D.W.n D.W.mw D.W.hmw D.W.hC C) (finT (liftF (centreSigma0 D.W.S D.W.n D.W.mw D.W.hmw D.W.hC hmn C) (Y \ C)))
+    (restrLift (liftF (centreSigma0 D.W.S D.W.n D.W.mw D.W.hmw D.W.hC hmn C) (Y \ C)) (extendSig (liftF (centreSigma0 D.W.S D.W.n D.W.mw D.W.hmw D.W.hC hmn C) (Y \ C)) w))
+    (centreYc D.W.S' D.W.n D.W.mw D.W.hmw' D.W.hC' (C.image D.W.cellMap)) (finT (liftF (centreSigma0 D.W.S' D.W.n D.W.mw D.W.hmw' D.W.hC' hmn' (C.image D.W.cellMap)) (Y.image D.W.cellMap \ C.image D.W.cellMap)))
+    (extendParam (finT (liftF (centreSigma0 D.W.S' D.W.n D.W.mw D.W.hmw' D.W.hC' hmn' (C.image D.W.cellMap)) (Y.image D.W.cellMap \ C.image D.W.cellMap))) (restrLift (liftF (centreSigma0 D.W.S' D.W.n D.W.mw D.W.hmw' D.W.hC' hmn' (C.image D.W.cellMap)) (Y.image D.W.cellMap \ C.image D.W.cellMap)) (extendSig (liftF (centreSigma0 D.W.S' D.W.n D.W.mw D.W.hmw' D.W.hC' hmn' (C.image D.W.cellMap)) (Y.image D.W.cellMap \ C.image D.W.cellMap))
+      (w ∘ (centreLiftEquiv (G := D.W) hMM hmn hmn' D.vdvd D.dvd_N0 D.dvd_N0' hR.good C hCY).symm))))
+    (hpf _) hc₁₂ hσP hv hs ha1 ht1 hsm1 hl1 hl2.1
   have hsN : 2 * ((((2 * hS D.W.T + 1) ^ D.W.n : ℕ) : ℤ) * ((hS D.W.T : ℕ) : ℤ)) < (SequenceAverages.N0 D.W.T : ℤ) := by
     linarith only [hQh, h6, hP0]
   have hsN' : 2 * ((((2 * hS D.W.T + 1) ^ D.W.n : ℕ) : ℤ) * ((hS D.W.T : ℕ) : ℤ)) < (SequenceAverages.N0 D.W.T' : ℤ) := by
@@ -287,24 +308,124 @@ theorem _root_.CoreLean.RetainedUnit.StepGrid.fieldQ_carried (D : StepGrid 𝒢 
     linarith only [hQD, h6', hP0]
   have hRn : 2 * ((7 * hS D.W.S + 2 : ℕ) : ℤ) < (nn (hS D.W.S) D.W.S.mT D.W.S.k D.W.n : ℤ) := D.rows_nn.1
   have hRn' : 2 * ((7 * hS D.W.S + 2 : ℕ) : ℤ) < (nn (hS D.W.S') D.W.S'.mT D.W.S'.k D.W.n : ℤ) := D.rows_nn.2
-  have hT := hW
-  unfold StepGrid.WalksCorr at hT
   refine of_forall_eq_one (P := D.W.Carried _ _) fun K' hK' => ?_
-  -- The body of `WalksCorr` carries its proof arguments (`O.hM`, `O.hR`, …) as the auxiliary
-  -- lemmas `WalksCorr._proof_n` into which they were abstracted, while the families below carry
-  -- them directly. The walk families are built from abbreviations, so at reducible or default
-  -- transparency `isDefEq` unfolds them level by level instead of comparing arguments (minutes
-  -- for each family). With no unfolding the two sides are compared by congruence, and the proof
-  -- arguments agree by proof irrelevance.
-  exact consFQ_lift_at (G := D.W) (RW := F.RW)
-    (𝔔 := QGamXT (hM := D.W.hM) (hR := D.W.hR) (N := N) G F.ccube F.cE F.RX cΓ F.RW D.W.n cΓ γ
-      F.β) hG
-    wH fH w0 f0 wT fT wH' fH' w0' f0' wT' fT' (by with_unfolding_none exact hT.1)
-    (by with_unfolding_none exact hT.2.1) (by with_unfolding_none exact hT.2.2) hMM D.vdvd
-    D.dvd_N0 D.dvd_N0' hmn hmn' (D.cells_near hZ) hsmw ha₅ h4 hκ O.pf O'.pf O.σ.cset O.σ.bset O'.σ.cset O'.σ.bset
+  have hres := consFQ_lift_at (G := D.W) (RW := F.RW)
+    (𝔔 := QGamXT (hM := D.W.hM) (hR := D.W.hR) (N := N) G F.ccube F.cE F.RX cΓ F.RW D.W.n cΓ γ F.β) hG _ _ _ _ _ _ _ _ _ _ _ _ hW.H hW.H₀ hW.G hMM D.vdvd
+    D.dvd_N0 D.dvd_N0' hmn hmn' (D.cells_near hZ) hsmw ha₅ h4 hκ hpf hpf' O.σ.cset O.σ.bset O'.σ.cset O'.σ.bset
     D.bset_corr D.cset_corr hsN hsN' rM g hRn hRn' (17 * hS D.W.S + 4) le_rfl hsD hsD' U₁ v₁ hv hs U' v' hv' hs' hΦ hR.good hR.deepP
     hsmP hsmP' hR.marg11 hrowsY hadm hadm' hadmΓ A C hCY (fun _ => 1)
     K' w hw hin hK'
+  -- the same equation in the setting of the step, with the families of `hres`; they are then the families of the goal, without unfolding
+  have hres' : K' (fieldQ 𝒢'.S n mw hmw' hC' O'.hD _ _ _ _ _ _ (retainedLinearisingRadius 𝒢.S.L c₄ κ₄ κ₅ (C₁₉ * Real.exp (16 * κp))) a₅ hG hmn'
+      (C.image D.W.cellMap) (liftF (centreSigma0 𝒢'.S n mw hmw' hC' hmn' (C.image D.W.cellMap)) (Y.image D.W.cellMap \ C.image D.W.cellMap))
+      O'.σ.cset O'.σ.bset rM g (Quad.move U' v') (D.W.transportNL A)
+      (extendSig _ (w ∘ (centreLiftEquiv (G := D.W) (StepGrid.mM_same 𝒢 𝒢') hmn hmn' D.vdvd
+        D.dvd_N0 D.dvd_N0' hR.good C hCY).symm))) = 1 := hres
+  with_unfolding_none exact hres'
+
+set_option hygiene false in
+local notation "gT" => wcells 𝒢.S n mw hmw hC
+set_option hygiene false in
+local notation "gT'" => wcells 𝒢'.S n mw hmw' hC'
+
+/-- The images of the cells of `Y \ C` are parameters of the image of the centre `C`. -/
+theorem _root_.CoreLean.RetainedUnit.StepGrid.sub_centreSigma0_image (D : StepGrid 𝒢 𝒢' O O' Z Z')
+    (hmn' : 𝒢'.S.mM + n ≤ (TT').mT + (TT').k) {Y C : Finset (Tor (ellT (TT).L (TT).mT))} (hR : YRegion D.W Y) (hCY : C ⊆ Y) :
+    Y.image D.W.cellMap \ C.image D.W.cellMap ⊆ centreSigma0 𝒢'.S n mw hmw' hC' hmn' (C.image D.W.cellMap) := by
+  have hl : ∀ c' ∈ Y.image D.W.cellMap, c' ∈ Lat (ellT (TT').L (TT').mT) (piSide (S := TT') 𝒢'.S.mM n) := fun c' hc' => by
+    obtain ⟨d, hd, rfl⟩ := Finset.mem_image.1 hc'
+    rw [StepGrid.mM_same 𝒢 𝒢']
+    exact D.W.cellMap_lat D.vdvd D.dvd_N0 D.dvd_N0' (hR.good d hd).1 (hR.good d hd).2
+  exact sub_centreSigma0 𝒢'.S n mw hmw' hC' hmn' _ (fun c hc => hl c (Finset.image_subset_image hCY hc)) hl
+
+/-- **The parameters of the image lift**: a function `p'` on the cubes of the second torus with `p'(φ(c)) = p(c)` has at the cell of a
+parameter of the image lift the value of `p` at the corresponding cell. -/
+theorem _root_.CoreLean.RetainedUnit.StepGrid.param_image (D : StepGrid 𝒢 𝒢' O O' Z Z')
+    (hmn : 𝒢.S.mM + n ≤ (TT).mT + (TT).k) (hmn' : 𝒢'.S.mM + n ≤ (TT').mT + (TT').k)
+    {Y C : Finset (Tor (ellT (TT).L (TT).mT))} (hR : YRegion D.W Y) (hCY : C ⊆ Y) {W : Finset (scaleGrid 𝒢.S n).Idx}
+    (φ : (scaleGrid 𝒢.S n).Idx → (scaleGrid 𝒢'.S n).Idx) (hφ : ∀ c ∈ W, gctr 𝒢'.S n (φ c) = D.W.cellMap (gctr 𝒢.S n c))
+    {p : (scaleGrid 𝒢.S n).Idx → ℂ} {p' : (scaleGrid 𝒢'.S n).Idx → ℂ} (hpp : ∀ c ∈ W, p' (φ c) = p c)
+    (hYC : Y \ C = gT W)
+    (i' : liftF (centreSigma0 𝒢'.S n mw hmw' hC' hmn' (C.image D.W.cellMap)) (Y.image D.W.cellMap \ C.image D.W.cellMap)) :
+    p' (Function.invFun (gctr 𝒢'.S n) i'.1.1) = p (Function.invFun (gctr 𝒢.S n)
+      ((centreLiftEquiv (G := D.W) (StepGrid.mM_same 𝒢 𝒢') hmn hmn' D.vdvd D.dvd_N0 D.dvd_N0' hR.good C hCY).symm i').1.1) := by
+  obtain ⟨i, rfl⟩ := (centreLiftEquiv (G := D.W) (StepGrid.mM_same 𝒢 𝒢') hmn hmn' D.vdvd D.dvd_N0 D.dvd_N0' hR.good C hCY).surjective i'
+  rw [Equiv.symm_apply_apply]
+  obtain ⟨k, hk, hki⟩ := Finset.mem_image.1 (hYC ▸ (mem_liftF_iff i.1).1 i.2 : i.1.1 ∈ gT W)
+  have h1 : ((centreLiftEquiv (G := D.W) (StepGrid.mM_same 𝒢 𝒢') hmn hmn' D.vdvd D.dvd_N0 D.dvd_N0' hR.good C hCY) i).1.1 =
+      D.W.cellMap i.1.1 := rfl
+  rw [h1, ← hki, invFun_gctr hj.le]
+  exact (congrArg (fun c => p' (Function.invFun (gctr 𝒢'.S n) c)) (hφ k hk)).symm.trans
+    ((congrArg p' (invFun_gctr hj'.le (φ k))).trans (hpp k hk))
+
+/-- **The images of the cubes under an index map are the images of the cells.** -/
+theorem _root_.CoreLean.RetainedUnit.StepGrid.wcells_image (D : StepGrid 𝒢 𝒢' O O' Z Z')
+    (φ : (scaleGrid 𝒢.S n).Idx → (scaleGrid 𝒢'.S n).Idx) (X : Finset (scaleGrid 𝒢.S n).Idx)
+    (hφ : ∀ c ∈ X, gctr 𝒢'.S n (φ c) = D.W.cellMap (gctr 𝒢.S n c)) :
+    gT' (X.image φ) = (gT X).image D.W.cellMap := by
+  refine (Finset.image_image (s := X) (f := φ) (g := gctr 𝒢'.S n)).trans
+    (Eq.trans ?_ (Finset.image_image (s := X) (f := gctr 𝒢.S n) (g := D.W.cellMap)).symm)
+  exact Finset.image_congr fun c hc => hφ c hc
+
+/-- **The field `rangedField` under a grid map**: the fields of a centre `X` with the parameters of the cubes of `W`, and of the images
+under the index map `φ` of the cubes, are carried into each other. -/
+theorem _root_.CoreLean.RetainedUnit.StepGrid.rangedField_carried (D : StepGrid 𝒢 𝒢' O O' Z Z') {cΓ : ℝ} (hW : D.WalksCorr cΓ)
+    (hZ : 𝒢.ZCond Z) (h27 : 27 ≤ 𝒢.S.R) (h27' : 27 ≤ 𝒢'.S.R) (hγ : 0 ≤ γ) (hcc : F.ccube ≤ 1 / 256) (hκ : 0 < κp) (hC₁₉ : 0 ≤ C₁₉)
+    (hmn : 𝒢.S.mM + n ≤ (TT).mT + (TT).k) (hmn' : 𝒢'.S.mM + n ≤ (TT').mT + (TT').k)
+    {X W : Finset (scaleGrid 𝒢.S n).Idx} (hR : YRegion D.W (gT (X ∪ W)))
+    (φ : (scaleGrid 𝒢.S n).Idx → (scaleGrid 𝒢'.S n).Idx) (hφ : ∀ c ∈ X ∪ W, gctr 𝒢'.S n (φ c) = D.W.cellMap (gctr 𝒢.S n c))
+    {U₁ : Config N (SequenceAverages.N0 (TT))}
+    {v₁ : Form1 N (SequenceAverages.N0 (TT)) × Form2 N (SequenceAverages.N0 (TT)) × Form0 N (SequenceAverages.N0 (TT)) ×
+      Form1 N (SequenceAverages.N0 (TT))}
+    {U' : Config N (SequenceAverages.N0 (TT'))}
+    {v' : Form1 N (SequenceAverages.N0 (TT')) × Form2 N (SequenceAverages.N0 (TT')) × Form0 N (SequenceAverages.N0 (TT')) ×
+      Form1 N (SequenceAverages.N0 (TT'))} {g : ℝ} {A : Form1 N (nn (hS 𝒢.S) 𝒢.S.mT 𝒢.S.k n)}
+    (h : FieldData O U₁ v₁ g A X W) (hv' : LieCQuad G v') (hs' : ∀ μ ν x, v'.2.1 μ ν x = -v'.2.1 ν μ x)
+    (hΦ : D.W.QuadCorr (gset 𝒢.S n (X ∪ W)) (Quad.move U₁ v₁) (Quad.move U' v'))
+    (hadmΓ : WalkFamilies.Admissible O.hD F.RW
+      (QGamXT (hM := O.hM) (hR := O.hR) (N := N) G F.ccube F.cE F.RX cΓ F.RW n cΓ γ F.β)
+      ((TT).ef ⁻¹' gset 𝒢.S n (X ∪ W)) (Quad.move U₁ v₁))
+    {p : (scaleGrid 𝒢.S n).Idx → ℂ} {p' : (scaleGrid 𝒢'.S n).Idx → ℂ} (hp : ∀ c ∈ W, ‖p c‖ < Real.exp κp)
+    (hpp : ∀ c ∈ W, p' (φ c) = p c) :
+    D.W.Carried (ZSigma O.hD 𝒢.S.mM n (centreYc 𝒢.S n mw hmw hC (gT X)) (gT W : Set (Tor (ellT (TT).L (TT).mT))))
+      (rangedField (S := 𝒢.S) O (Quad.move U₁ v₁) g A X W p)
+      (rangedField (S := 𝒢'.S) O' (Quad.move U' v') g (D.W.transportNL A) (X.image φ) (W.image φ) p') := by
+  have hCY : gT X ⊆ gT (X ∪ W) := gcells_mono Finset.subset_union_left
+  have hWY : gT W ⊆ gT (X ∪ W) := gcells_mono Finset.subset_union_right
+  have hdis : Disjoint (gT W) (gT X) := (Finset.disjoint_image (gctr_injective hj.le)).2 h.disj
+  have hYC : gT (X ∪ W) \ gT X = gT W := by
+    have e : gT (X ∪ W) = gT X ∪ gT W := gcells_union X W
+    rw [e, Finset.union_sdiff_left, Finset.sdiff_eq_self_of_disjoint hdis]
+  have hsub := sub_centreSigma0 𝒢.S n mw hmw hC hmn (gT X) (fun c hc => hR.lat c (hCY hc)) hR.lat
+  have hfin := (finT_liftF hsub).trans hYC
+  have hX' := D.wcells_image φ X fun c hc => hφ c (Finset.mem_union_left _ hc)
+  have hW' := D.wcells_image φ W fun c hc => hφ c (Finset.mem_union_right _ hc)
+  have hYC' : (gT (X ∪ W)).image D.W.cellMap \ (gT X).image D.W.cellMap = gT' (W.image φ) := by
+    rw [image_sdiff_good (fun c hc => goodCell_of_lat (hR.good c hc).1 (hR.good c hc).2) hCY, hYC, hW']
+  have hset : (⋃ c ∈ gT (X ∪ W), cell (piSide (S := TT) 𝒢.S.mM n) c) = gset 𝒢.S n (X ∪ W) := (gset_eq_gcells (X ∪ W)).symm
+  have key := D.fieldQ_carried hW hZ h27 h27' hγ hcc hκ hC₁₉ hmn hmn' hR hCY h.lie h.skew hv' hs'
+    (by rw [hset]; exact hΦ) (by rw [hset]; exact h.adm) (by rw [hset]; exact hadmΓ) g A
+    (fun σ hσ => by rw [hσ, hYC]; exact h.small W (Finset.Subset.refl _))
+    (fun i => p (Function.invFun (gctr 𝒢.S n) i.1.1)) (fun i => by
+      have hi : i.1.1 ∈ gT W := hYC ▸ (mem_liftF_iff i.1).1 i.2
+      obtain ⟨k, hk, hki⟩ := Finset.mem_image.1 hi
+      rw [← hki, invFun_gctr hj.le]
+      exact hp k hk)
+  rw [hfin] at key
+  have e1 := centreField_eq_fieldQ O.hD wH fH w0 f0 wT fT a₃ a₅ hG hmn (gT X) (gT X) (gT W) rfl _ hfin O.σ.cset O.σ.bset rM g
+    (Quad.move U₁ v₁) A _ (fun c => p (Function.invFun (gctr 𝒢.S n) c.1)) fun c hc =>
+      (extendSig_apply (liftF (centreSigma0 𝒢.S n mw hmw hC hmn (gT X)) (gT (X ∪ W) \ gT X))
+        (fun i => p (Function.invFun (gctr 𝒢.S n) i.1.1)) ⟨c, (mem_liftF_iff c).2 (hYC.symm ▸ hc)⟩).symm
+  have e2 := centreField_eq_fieldQ O'.hD wH' fH' w0' f0' wT' fT' a₃ a₅ hG hmn' ((gT X).image D.W.cellMap) (gT' (X.image φ))
+    (gT' (W.image φ)) hX' _ ((finT_liftF (D.sub_centreSigma0_image hmn' hR hCY)).trans hYC') O'.σ.cset O'.σ.bset rM g
+    (Quad.move U' v') (D.W.transportNL A) _ (fun c => p' (Function.invFun (gctr 𝒢'.S n) c.1)) fun c hc =>
+      (D.param_image hmn hmn' hR hCY φ (fun c hc => hφ c (Finset.mem_union_right _ hc)) hpp hYC
+        ⟨c, (mem_liftF_iff c).2 (hYC'.symm ▸ hc)⟩).trans (extendSig_apply _
+          ((fun i => p (Function.invFun (gctr 𝒢.S n) i.1.1)) ∘ (centreLiftEquiv (G := D.W) (StepGrid.mM_same 𝒢 𝒢') hmn hmn'
+            D.vdvd D.dvd_N0 D.dvd_N0' hR.good (gT X) hCY).symm) ⟨c, (mem_liftF_iff c).2 (hYC'.symm ▸ hc)⟩).symm
+  unfold rangedField rangedFieldOf
+  rw [e1, e2]
+  exact key
 
 end Grid
 

@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.NearBeta
-public import CoreLean.NearKernelZ4
+public import CoreLean.NearGraphCoord
 public import CoreLean.NearKernelMom
+public import CoreLean.NearTorusKernel
 
 @[expose] public section
 

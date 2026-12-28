@@ -1,9 +1,7 @@
 module
 
-public import CoreLean.CubeChartField
-public import CoreLean.LP4q
-public import CoreLean.P3B8
-public import CoreLean.P3B13a
+public import CoreLean.CubeData
+public import CoreLean.CubeChartBase
 
 @[expose] public section
 

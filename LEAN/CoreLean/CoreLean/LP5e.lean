@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.LP5d
+public import CoreLean.LayerPairMainStatement
+public import CoreLean.LP5b
 
 @[expose] public section
 

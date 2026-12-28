@@ -32,13 +32,13 @@ open scoped Classical
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ (Fine → Mat)
 local notation "CL" => (Fine → Mat) →L[ℂ] (Fine → Mat)
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 
 omit [NeZero N] in
 /-- An expansion of an operator is an expansion of an equal operator. -/
@@ -48,13 +48,13 @@ lemma expansion_of_eq {I : Type*} {K : I → Quad S N → CL} {Φ : Quad S N} {A
 include hme heM in
 /-- The term of `rc_family` formed with the one-cube families is `rcTermAt`. -/
 lemma rcTerm_oneCube (q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}) (Φ : Quad S N) :
-    rcTerm hD q.1 (LinearMap.toContinuousLinearMap (Qd S Φ.U * Gaop Φ.U))
-      (LinearMap.toContinuousLinearMap (Gaop Φ.U))
+    rcTerm hD q.1 (LinearMap.toContinuousLinearMap (Qd S Φ.U * Gaop ΩD Φ.U))
+      (LinearMap.toContinuousLinearMap (Gaop ΩD Φ.U))
       (oneCubeT (hD := hD) (fun q _ U => Q1op hG hM hR hme heM hD q U) q.1 Φ)
       (oneCubeT (hD := hD) (fun q hq U => (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-        Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Q1op hG hM hR hme heM hD q U : Op)) q.1 Φ)
+        Gqaop hM hR hme heM hD hq U * Q1op hG hM hR hme heM hD q U : Op)) q.1 Φ)
       (oneCubeT (hD := hD) (fun q hq U => (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-        Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
+        Gqaop hM hR hme heM hD hq U * Gqaop hM hR hme heM hD hq U *
           Q1op hG hM hR hme heM hD q U : Op)) q.1 Φ)
       (oneCubeT (hD := hD) (fun q _ U => Ecomm hG hM hR hme heM hD q U) q.1 Φ) =
       rcTermAt hG hme heM hD q.2 Φ.U := by
@@ -99,9 +99,9 @@ abbrev sbiR {RW : ℕ} {IA IG : Type} {ωA : IA → RWalk hD RW} {ωG : IG → R
     (KA : IA → Quad S N → CL) (KG : IG → Quad S N → CL) : RcIdx ωA ωG ωQ ωZ1 ωZ2 → Quad S N → CL :=
   rcOp hD KA KG (fun q => oneCubeT (hD := hD) (fun q _ U => Q1op hG hM hR hme heM hD q U) q.1)
     (fun q => oneCubeT (hD := hD) (fun q hq U => (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-      Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Q1op hG hM hR hme heM hD q U : Op)) q.1)
+      Gqaop hM hR hme heM hD hq U * Q1op hG hM hR hme heM hD q U : Op)) q.1)
     (fun q => oneCubeT (hD := hD) (fun q hq U => (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-      Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
+      Gqaop hM hR hme heM hD hq U * Gqaop hM hR hme heM hD hq U *
         Q1op hG hM hR hme heM hD q U : Op)) q.1)
     (fun q => oneCubeT (hD := hD) (fun q _ U => Ecomm hG hM hR hme heM hD q U) q.1)
 
@@ -135,11 +135,11 @@ theorem sbi_family (RW : ℕ) (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S
     (hZ1 : IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
       BZ1 (-4) δ ωZ1 (fun _ => BZ1)
       (fun q => oneCubeT (hD := hD) (fun q hq U => (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-        Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Q1op hG hM hR hme heM hD q U : Op)) q.1))
+        Gqaop hM hR hme heM hD hq U * Q1op hG hM hR hme heM hD q U : Op)) q.1))
     (hZ2 : IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
       BZ2 (-2) δ ωZ2 (fun _ => BZ2)
       (fun q => oneCubeT (hD := hD) (fun q hq U => (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-        Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
+        Gqaop hM hR hme heM hD hq U * Gqaop hM hR hme heM hD hq U *
           Q1op hG hM hR hme heM hD q U : Op)) q.1))
     (hE : IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
       BE 0 δ ωE (fun _ => BE)
@@ -170,16 +170,16 @@ theorem sbi_family (RW : ℕ) (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S
       IsWalkFamily G (pointDataKind (N := N) (S := S)) pointDataKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
         (2 * BI) (-4) (δ / 4 / 2 / 2) (sbiWalk hD ωE ωI) b (sbiOp hG hme heM hD KA KG) ∧
       ∀ Φ : Quad S N, Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw) Set.univ Φ →
-        IsWalkExpansion KA Φ (LinearMap.toContinuousLinearMap (Qd S Φ.U * Gaop Φ.U)) →
-        IsWalkExpansion KG Φ (LinearMap.toContinuousLinearMap (Gaop Φ.U)) →
+        IsWalkExpansion KA Φ (LinearMap.toContinuousLinearMap (Qd S Φ.U * Gaop ΩD Φ.U)) →
+        IsWalkExpansion KG Φ (LinearMap.toContinuousLinearMap (Gaop ΩD Φ.U)) →
         (∀ μ x, Φ.U μ x ∈ G.complexified) →
         (∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y, Wf S Φ.U y x ∈ G.complexified) →
         (∀ (q : Cube S hM hR) (hq : (toDomainsDirichlet S hM hR hD).InD q),
           let T := cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM
           ∀ y ∈ detB T.toDomSeq, ∀ x ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y, Wf T Φ.U y x ∈ G.complexified) →
-        IsUnit (DeltaC S Φ.U) →
+        IsUnit (CompressedInverse.ckern (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq Φ.U (Wf S Φ.U))) →
         (∀ (q : Cube S hM hR) (hq : (toDomainsDirichlet S hM hR hD).InD q),
-          IsUnit (CompressedInverse.ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+          IsUnit (CompressedInverse.ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
             (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq Φ.U
               (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) Φ.U)))) →
         (∀ (q : (WalkBridge.toScales S hM hR).Idx) (hq : (toDomainsDirichlet S hM hR hD).InD q),
@@ -213,13 +213,13 @@ theorem sbi_family (RW : ℕ) (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S
     nlinarith [mul_nonneg (sub_nonneg.2 hθ2) hBI])
   refine ⟨_, hU.to_pt, fun Φ hadm hAx hGx hUc hWS hWT hΔ hKT hKl => ?_⟩
   have hsum : (∑ q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q},
-      rcTerm hD q.1 (LinearMap.toContinuousLinearMap (Qd S Φ.U * Gaop Φ.U))
-        (LinearMap.toContinuousLinearMap (Gaop Φ.U))
+      rcTerm hD q.1 (LinearMap.toContinuousLinearMap (Qd S Φ.U * Gaop ΩD Φ.U))
+        (LinearMap.toContinuousLinearMap (Gaop ΩD Φ.U))
         (oneCubeT (hD := hD) (fun q _ U => Q1op hG hM hR hme heM hD q U) q.1 Φ)
         (oneCubeT (hD := hD) (fun q hq U => (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-          Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Q1op hG hM hR hme heM hD q U : Op)) q.1 Φ)
+          Gqaop hM hR hme heM hD hq U * Q1op hG hM hR hme heM hD q U : Op)) q.1 Φ)
         (oneCubeT (hD := hD) (fun q hq U => (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-          Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
+          Gqaop hM hR hme heM hD hq U * Gqaop hM hR hme heM hD hq U *
             Q1op hG hM hR hme heM hD q U : Op)) q.1 Φ)
         (oneCubeT (hD := hD) (fun q _ U => Ecomm hG hM hR hme heM hD q U) q.1 Φ)) =
       LinearMap.toContinuousLinearMap ((-∑ q, rcSummand hG hme heM hD q Φ.U) * blockSiteCorner hG S DD) := by

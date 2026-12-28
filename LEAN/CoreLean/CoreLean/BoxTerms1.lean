@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.NestedBoxes10
-public import CoreLean.BoxData3
+public import CoreLean.BoxFunction1
+public import CoreLean.BoxData2
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 @[expose] public section
 

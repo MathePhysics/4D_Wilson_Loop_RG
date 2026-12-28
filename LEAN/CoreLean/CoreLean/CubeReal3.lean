@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.CubeTerms5
 public import CoreLean.CubeReal2
 
 @[expose] public section
@@ -67,7 +68,7 @@ theorem cube_box_real (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
     ∀ (c : ZoneChart S Q Z j (hjn.trans (Nat.le_of_succ_le hn))) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
       (∀ z ∈ X, ∀ w ∉ Z, gridSide S (S.L ^ S.mM) m / 2 ≤ dist z w) →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
     ∀ (Θ : Site (SequenceAverages.N0 S) → Matˣ), (∀ x, Θ x ∈ G.carrier) →
       (∀ x ∈ fineSet S (cube0 S n k), Θ x ∈ G.complexified) →
       (∀ x ∈ fineSet S (cube0 S n k), ∀ Z : Mat, ‖Ad (Θ x) Z‖ ≤ 3 * ‖Z‖) →

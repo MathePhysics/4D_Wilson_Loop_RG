@@ -1,13 +1,13 @@
 module
 
+public import CoreLean.CubeFieldNorm
+public import CoreLean.CubeHolder
+public import CoreLean.CubeBlockClause
+public import CoreLean.CubeHoloReal
+public import CoreLean.CubeFactor
+public import CoreLean.CubeCovClause
 public import CoreLean.CubeGaugeParts
 public import CoreLean.CubeGaugeChartStatement
-public import CoreLean.CubeHolder
-public import CoreLean.CubeFieldNorm
-public import CoreLean.CubeBlockClause
-public import CoreLean.CubeIdentityRep
-public import CoreLean.CubeHRep
-public import CoreLean.CubeFactor
 
 @[expose] public section
 

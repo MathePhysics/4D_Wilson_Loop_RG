@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.US9c
+public import CoreLean.US11d
 public import CoreLean.US11e
 
 @[expose] public section
@@ -43,7 +45,7 @@ local notation "E3" => (Form2 N (SequenceAverages.N0 T) × Form0 N (SequenceAver
 
 /-- **Part (ii) on one sequence** from the families of its factors. -/
 theorem second_ii_from {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
-    {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW : ℕ}
+    {ΩD : Set (Tor (ellT (T).L (T).mT))} {hD : GridDirichlet T hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
     (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
     (hR2 : 2 * S.L ≤ (T).R) (hRM : 2 * (S.L : ℝ) ≤ (((T).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ 3 ≤ S.L ^ mw)
     (hRL : 16 * (T).L ≤ (T).R) (hRM1 : (T).L ≤ (T).R * (T).L ^ (T).mM) (hM3 : 3 ≤ (T).mM)
@@ -87,20 +89,21 @@ theorem second_ii_from {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
     {ID : Type} {ωD : ID → RWalk hD RW} {bD : ID → ℝ} {KD : ID → Quad T N → Dat →L[ℂ] Dat} {BI : ℝ} (hBI : 0 ≤ BI)
     (hDf : IsWalkFamily G (dataKind T) (dataKind T) 𝔔 BI (-2) (δT / 4) ωD bD KD)
     (m : ℝ) (Inv₁ Inv₀ : Quad T N → (LBond T → Mat) →L[ℂ] (LBond T → Mat))
-    (hd : ∀ Φ, P Φ → dirichletG1 hG Set.univ Φ.U Φ.J = g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ)
+    (hd : ∀ Φ, P Φ → dirichletG1 hG ΩD Φ.U Φ.J = g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' ΩD) Φ)
     (hQl : ∀ Φ, P Φ → ∀ (x : Form1 N (SequenceAverages.N0 T)) (c : LBond T),
-      Qseq T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U (piF1 hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) x) c ∈ G.lieC)
-    (h₁ : ∀ Φ, P Φ → (Inv₁ Φ).comp (LinearMap.toContinuousLinearMap (Qseq T (fun _ => True)
-      (fun W => LogM (W : Mat)) Φ.U ∘ₗ g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ ∘ₗ QseqStar T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U) +
-      zsum hG m hD) = ContinuousLinearMap.id ℂ _)
-    (h₀ : ∀ Φ, P Φ → (Inv₀ Φ).comp (yop T hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ.U + zsum hG m hD) = ContinuousLinearMap.id ℂ _)
-    (hc : ∀ Φ, P Φ → cinv (piFun hG (LBond T)) (Qseq T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U ∘ₗ
-      g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ ∘ₗ QseqStar T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U) =
+      Qseq T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U (piF1 hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' ΩD) x) c ∈ G.lieC)
+    (h₁ : ∀ Φ, P Φ → IsInvOn (BlockFormDirichlet.retainedLayerBonds T ΩD) (LinearMap.toContinuousLinearMap (Qseq T (fun _ => True)
+      (fun W => LogM (W : Mat)) Φ.U ∘ₗ g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' ΩD) Φ ∘ₗ QseqStar T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U) +
+      zsum hG m hD) (Inv₁ Φ))
+    (h₀ : ∀ Φ, P Φ → IsInvOn (BlockFormDirichlet.retainedLayerBonds T ΩD)
+      (yop T hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' ΩD) Φ.U + zsum hG m hD) (Inv₀ Φ))
+    (hc : ∀ Φ, P Φ → cinv (BlockFormDirichlet.piRet hG T ΩD) (Qseq T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U ∘ₗ
+      g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' ΩD) Φ ∘ₗ QseqStar T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U) =
         ((Inv₁ Φ : (LBond T → Mat) →L[ℂ] (LBond T → Mat)) : (LBond T → Mat) →ₗ[ℂ] (LBond T → Mat)) *
-          piFun hG (LBond T))
+          BlockFormDirichlet.piRet hG T ΩD)
     (hIe : ∀ Φ, P Φ → IsWalkExpansion KD Φ (Inv₁ Φ - Inv₀ Φ))
     (hTe : ∀ Φ, P Φ → HasSum (fun t => KT t Φ (Φ.K, Φ.ψ, Φ.p))
-      (Inv₁ Φ (Qseq T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U (g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ Φ.J))))
+      (Inv₁ Φ (Qseq T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U (g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' ΩD) Φ Φ.J))))
     (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) (hSb : Sb ⊆ bStarO S n)
     (hr1 : ((T).toContSeq).r1 (1 / 4) (δT / 4) ≤ (((T).R * (T).L ^ (T).mM : ℕ) : ℝ))
     (hr2 : ((T).toContSeq).r1 (1 / 4) (δT / 4 / 2) ≤ (((T).R * (T).L ^ (T).mM : ℕ) : ℝ))
@@ -131,24 +134,24 @@ theorem second_ii_from {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
       ∀ Φ, P Φ → ∀ {rM : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n),
         σ.Vref = RetainedUnit.Vq (hS S) S.mT S.k Φ.U n → σ.cset = Finset.univ.filter (· ∈ cO S n) →
         (∀ b ∈ bStarO S n, b ∈ σ.bStar) →
-        IsWalkExpansion Kf Φ (GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U Φ.J σ Sb -
-          GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U 0 σ Sb) ∧
-        ‖GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U Φ.J σ Sb -
-          GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U 0 σ Sb‖ ≤
+        IsWalkExpansion Kf Φ (GammaS hG S n ΩD Φ.U Φ.J σ Sb -
+          GammaS hG S n ΩD Φ.U 0 σ Sb) ∧
+        ‖GammaS hG S n ΩD Φ.U Φ.J σ Sb -
+          GammaS hG S n ΩD Φ.U 0 σ Sb‖ ≤
           countND RW * C * (4 * ((T).toContSeq).c1 (1 / 2) (2 * (δT / 4 / 2 / 2))) := by
   intro E0 Cj C I ω fT fM fU Kf
   have jfam := jterm_family_T mw hmw hC hn hlev hR2 hRM hML hRL hRM1 hM3 hLT β hβ0 hβ1 hγ hFrame h𝔔X hfT hlast
     hvanT hCq hK hδ hδ1 hk hr hU hholo
   have hJe : ∀ Φ, P Φ → IsWalkExpansion (fun t Φ => jTerm mw hmw hC (ωT t) (KT t) Φ) Φ
       (jop S n (RetainedUnit.Vq (hS S) S.mT S.k Φ.U n)
-        (Inv₁ Φ (Qseq T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U (g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ Φ.J)))) :=
+        (Inv₁ Φ (Qseq T (fun _ => True) (fun W => LogM (W : Mat)) Φ.U (g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' ΩD) Φ Φ.J)))) :=
     fun Φ hΦ ν => jTerm_expansion mw hmw hC β hfT (fun t => (hP Φ hΦ).mono (Set.subset_univ _)) (hTe Φ hΦ) ν
   have hc1 := c1_pos T (α := 1 / 4) (δ := δT) (by norm_num) hδ
   have hcse := cse_nonneg T
   have hCj : 0 ≤ Cj * CT' := mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (mul_nonneg (by norm_num)
     (mul_nonneg (mul_nonneg hCq hK) (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hcse hγ) (by positivity))
       hc1.le) (Real.exp_pos _).le)))) hCT
-  exact second_ii_core hG S hn mw hmw hC hD h28 hsep hRMT hRM1 (by linarith) hr1 hr2 Sb (ωK := ωTc) hTc hUc hDf jfam
+  exact second_ii_core hG S hn mw hmw hC hD h28 hsep hRMT hRM1 (by linarith) hr1 hr2 (stepIn_walk hmw hC hn hR) Sb (ωK := ωTc) hTc hUc hDf jfam
     hBTc hBUc hBI hCj hr3 hSb m P hP Inv₁ Inv₀ hd hQl h₁ h₀ hc hIe hJe
 
 end WalkFamilies

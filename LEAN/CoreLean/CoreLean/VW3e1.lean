@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.VW3d4
+public import CoreLean.RetainedUnitLatticeKernel
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

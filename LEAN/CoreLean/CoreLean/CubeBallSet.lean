@@ -1,6 +1,10 @@
 module
 
-public import CoreLean.CubeBall
+public import CoreLean.CubeGaugeDef
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import CoreLean.RetainedBondProjection
+public import CoreLean.P3B8
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

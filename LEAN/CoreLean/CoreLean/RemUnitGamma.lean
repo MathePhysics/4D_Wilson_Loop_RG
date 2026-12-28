@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.RemP
-public import CoreLean.RAF16b
+public import CoreLean.RAF27
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
 
 @[expose] public section
 
@@ -28,26 +29,26 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "logM" => (fun W : Matˣ => LogM (W : Mat))
 
-/-- **`⟨μ, ((QG₁Q^*)^{-1} − 𝖺)μ⟩ = ⟨H₁μ, ΓH₁μ⟩`** at the pair `(U, J(U))` on the torus, where `G₁` and the inverse of the
+/-- **`⟨μ, ((QG₁Q^*)^{-1} − 𝖺)μ⟩ = ⟨H₁μ, ΓH₁μ⟩`** at the pair `(U, J(U))` on a Dirichlet domain, where `G₁` and the inverse of the
 layer kernel exist, the Landau gauge identities hold, and `QH₁μ = μ`. -/
-theorem firstForm_eq_gamma (S : SeqDom) (U : Config N (SequenceAverages.N0 S))
-    (hK : IsUnit (ckern (piF1 hG (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))))
-      (dirichletG1Operator hG Set.univ U (current (aC S) hG U))))
-    (hL : IsUnit (kerLin (ι := BlockFormDirichlet.retainedLayerBonds S Set.univ) (V := lieCE hG)
-      (retainedLayerGreenKernel hG U (dirichletG1 hG Set.univ U (current (aC S) hG U)) (ΩD := Set.univ))))
-    (hRD : ∀ ν : LBond S → Mat, SFBounds.RsD S hG (fun _ => True) logM U 1 (S.ef ⁻¹' Set.univ)
-      (Ds1L (aC S) U (dirichletH1 hG Set.univ U (current (aC S) hG U) ν)) = 0)
+theorem firstForm_eq_gamma (S : SeqDom) {Ω : Set (Tor (ellT S.L S.mT))} (U : Config N (SequenceAverages.N0 S))
+    (hK : IsUnit (ckern (piF1 hG (S.ef ⁻¹' Ω))
+      (dirichletG1Operator hG Ω U (current (aC S) hG U))))
+    (hL : IsUnit (kerLin (ι := BlockFormDirichlet.retainedLayerBonds S Ω) (V := lieCE hG)
+      (retainedLayerGreenKernel hG U (dirichletG1 hG Ω U (current (aC S) hG U)) (ΩD := Ω))))
+    (hRD : ∀ ν : LBond S → Mat, SFBounds.RsD S hG (fun _ => True) logM U 1 (S.ef ⁻¹' Ω)
+      (Ds1L (aC S) U (dirichletH1 hG Ω U (current (aC S) hG U) ν)) = 0)
     (μ : LBond S → Mat)
-    (hQH : ∀ c, Qseq S (fun _ => True) logM U (dirichletH1 hG Set.univ U (current (aC S) hG U) μ) c = μ c) :
-    pairLB S N μ (((retainedLayerInverseL hG Set.univ U (dirichletG1 hG Set.univ U (current (aC S) hG U)) -
+    (hQH : ∀ c, Qseq S (fun _ => True) logM U (dirichletH1 hG Ω U (current (aC S) hG U) μ) c = μ c) :
+    pairLB S N μ (((retainedLayerInverseL hG Ω U (dirichletG1 hG Ω U (current (aC S) hG U)) -
         mulW (fun c : LBond S => (((c.ac : ℝ) : ℂ) ^ 2)⁻¹)) : Module.End ℂ (LBond S → Mat)) μ) =
-      pairForm1 (aC S) (dirichletH1 hG Set.univ U (current (aC S) hG U) μ)
-        (GammaOp hG U (dirichletH1 hG Set.univ U (current (aC S) hG U) μ)) := by
+      pairForm1 (aC S) (dirichletH1 hG Ω U (current (aC S) hG U) μ)
+        (GammaOp hG Ω U (dirichletH1 hG Ω U (current (aC S) hG U) μ)) := by
   set J := current (aC S) hG U
-  set H := dirichletH1 hG Set.univ U J μ
-  have h1 := unit_first_term hG S Set.univ U J hK hL μ
+  set H := dirichletH1 hG Ω U J μ
+  have h1 := unit_first_term hG S Ω U J hK hL μ
   have hR := hRD μ
-  have hΓ := Gamma_eq hG U J H
+  have hΓ := Gamma_eq (Ω := Ω) hG U J H
   -- the constraint term
   have hQ : pairForm1 (aC S) H (constraintOp S (fun _ => True) logM U ((1 : ℝ) : ℂ) H) =
       pairLB S N μ (mulW (fun c : LBond S => (((c.ac : ℝ) : ℂ) ^ 2)⁻¹) μ) := by

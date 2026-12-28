@@ -57,9 +57,9 @@ theorem isConfigDomain_bodyCubes {k : ℕ} (hk : k ≤ 3) :
   isConn := by
     rw [bodyCubes, componentNbhd, ← (h𝒳 X hX).unionSites_cover, CubeGrid.enlargeSites_unionSites,
       ← CubeGrid.unionSites_refine (C.pi_side_dvd_r ℓ.ord_le), CubeGrid.meeting_unionSites]
-    exact (CubeGrid.IsConn.refine (C.pi_side_dvd_r ℓ.ord_le) ((CubeGrid.IsConn.cover
-      (C.pi_side_dvd_r ℓ.ord_le) (isConn_of_mem_largeComponents
-        (h𝒳 X hX).mem_largeComponents)).enlargeIter 2)).enlargeIter k
+    exact (CubeGrid.IsConn.refine (C.pi_side_dvd_r ℓ.ord_le)
+      (((isTouchConn_of_mem_largeComponents (h𝒳 X hX).mem_largeComponents).cover
+        (C.pi_side_dvd_r ℓ.ord_le)).isConn_enlargeIter two_ne_zero)).enlargeIter k
   subset_of_nonempty_inter := h𝒳.subset_bodyCubes hX hk
 
 /-- **`𝖻_X^{∼1}` and `𝖻_X^{∼2}` are the domains of the second and of the first configuration**

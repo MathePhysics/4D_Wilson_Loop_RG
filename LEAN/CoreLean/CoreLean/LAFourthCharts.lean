@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LAFourthRep
 public import CoreLean.LACritDefs
 
 @[expose] public section
@@ -37,7 +38,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 /-- **The fourth term of the potential at the critical pairs of two real parts, at the charts** (see the module
 documentation). -/
 theorem VpairQ_fourth_charts {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -53,7 +54,8 @@ theorem VpairQ_fourth_charts {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L �
     (hPF : ∀ C : Finset (Tor (ellT (TT).L (TT).mT)), PFConclusions hG S.mM n (centreYc S n mw hmw' hC C) κ₁ β B δ θ ccube cE γ RX ωH KH ω0 K0 ωT
       KT c₁₂ C₁₉ a₃ a₅)
     (Yset : Set (Tor (ellT (TT).L (TT).mT))) (Ym : Set (Site (SequenceAverages.N0 (TT))))
-    (hYm : Ym ⊆ (TT).ef ⁻¹' Yset)
+    (hYm : ∀ q r, (toDomainsDirichlet (TT) hM hR hD).InD q → r ≤ RW → enl (S := TT) q (r + 9) ⊆ Ym →
+      enl (S := TT) q (r + 9) ⊆ (TT).ef ⁻¹' Yset)
     (UY UY' : Config N (SequenceAverages.N0 (TT))) (Tr Tr' v : Site (SequenceAverages.N0 (TT)) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
     (hcrit : ∀ b : supportBondSet (TT) ((TT).ef ⁻¹' Yset), UY' b.val.1 b.val.2 = (UY.gauge v) b.val.1 b.val.2)
     (hcur : ∀ μ x, RetainedSmallField.IsInteriorBond (TT) ((TT).ef ⁻¹' Yset) μ x →

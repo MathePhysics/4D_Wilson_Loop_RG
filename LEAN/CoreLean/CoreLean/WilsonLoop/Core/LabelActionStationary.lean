@@ -138,7 +138,7 @@ theorem SupportField.continuousAt_of_forall {m : ℕ} [NeZero m] {W : Finset (Si
     [TopologicalSpace E] {U : E → SupportField G W} {p₀ : E}
     (h : ∀ b, ContinuousAt (fun p ↦ ((U p b : GLN) : Mat)) p₀) : ContinuousAt U p₀ :=
   continuousAt_pi.2 fun b ↦ Topology.IsInducing.subtypeVal.continuousAt_iff.2
-    (Matrix.isEmbedding_units_val.continuousAt_iff.2 (h b))
+    (isInducing_units_val.continuousAt_iff.2 (h b))
 
 variable {L : ℕ}
 

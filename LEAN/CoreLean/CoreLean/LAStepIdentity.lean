@@ -1,8 +1,6 @@
 module
 
-public import CoreLean.RemRowsLocal
-public import CoreLean.RemDMap
-public import CoreLean.LAVIh
+public import CoreLean.PairTerms4
 public import CoreLean.LAConn6
 public import CoreLean.LAStepSum
 
@@ -99,7 +97,7 @@ theorem cubeTQ_eq_zero_of_not_wconn (hmn : S.mM + n ≤ (TT).mT + (TT).k) {W : T
 
 /-- **`𝐕_g(Y)` and `𝐕_J(Y)` vanish at a union which is not wall-connected.** -/
 theorem VgQ_VJQ_eq_zero_of_not_wconn {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -129,7 +127,7 @@ theorem VgQ_VJQ_eq_zero_of_not_wconn {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (
 documentation). -/
 theorem background_sum (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
     {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) (h3L : 3 * S.L ≤ S.L ^ mw)
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] (h3L : 3 * S.L ≤ S.L ^ mw)
     (hR8 : 8 ≤ S.R) (hM2 : 2 ≤ S.L ^ S.mM) (hL2 : 2 ≤ S.L) {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}

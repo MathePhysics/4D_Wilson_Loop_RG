@@ -65,7 +65,7 @@ theorem phiBox_lipschitz (hN : 1 ≤ N) (U : Config N n) (A₀ Δ : Form1 N n) (
     (hζ0 : ∀ x, 0 ≤ ζ x) {η ρ : ℝ} (hη : 0 < η) (hρ : 0 < ρ) (hρs : ρ ≤ 1 / 512)
     (a α d : Site n → ℝ)
     (hx : ∀ x, ζ x ≠ 0 → η ≤ a x ∧ 0 ≤ α x ∧ 0 < d x ∧ 4 * d x ≤ ρ ∧ Real.sqrt N * α x ≤ 1 / 512 ∧
-      ∀ μ ν : Fin 4, μ < ν →
+      ∀ μ ν : Fin 4, μ < ν → (Δ μ x = 0 ∧ Δ ν (x + unit n μ) = 0 ∧ Δ μ (x + unit n ν) = 0 ∧ Δ ν x = 0) ∨
         (∀ Z : Mat, ‖Ad (U μ x) Z‖ ≤ 2 * ‖Z‖) ∧ (∀ Z : Mat, ‖Ad (U ν x) Z‖ ≤ 2 * ‖Z‖) ∧
         hs (((plaq U μ ν x : GLN) : Mat) - 1) ≤ α x * (η / a x) ^ 2 ∧
         (a x * ‖A₀ μ x‖ ≤ ρ / 2 ∧ a x * ‖A₀ ν (x + unit n μ)‖ ≤ ρ / 2 ∧ a x * ‖A₀ μ (x + unit n ν)‖ ≤ ρ / 2 ∧
@@ -96,7 +96,15 @@ theorem phiBox_lipschitz (hN : 1 ≤ N) (U : Config N n) (A₀ Δ : Form1 N n) (
       if μ < ν then ζ x * (42 * d x * (Real.sqrt N * α x + 10 * ρ) * (η / a x) ^ 4) else 0 := by
     intro μ ν
     split_ifs with hμν
-    · obtain ⟨h1, h2, h3, h4, h5⟩ := hpl μ ν hμν
+    · obtain ⟨z1, z2, z3, z4⟩ | ⟨h1, h2, h3, h4, h5⟩ := hpl μ ν hμν
+      · -- the increment vanishes on the bonds of the plaquette
+        have hb : ∀ κ z, Δ κ z = 0 → expMul (η : ℂ) (A₀ + Δ) U κ z = expMul (η : ℂ) A₀ U κ z := fun κ z h => by
+          simp only [expMul, Pi.add_apply, h, add_zero]
+        have hp : plaq (expMul (η : ℂ) (A₀ + Δ) U) μ ν x = plaq (expMul (η : ℂ) A₀ U) μ ν x := by
+          rw [plaq_eq, plaq_eq, hb μ x z1, hb ν _ z2, hb μ _ z3, hb ν x z4]
+        unfold actionTerm
+        rw [hp, sub_self, mul_zero, norm_zero]
+        exact mul_nonneg (hζ0 x) (by have := hdx.le; have : 0 ≤ η / a x := div_nonneg hη.le (hη.le.trans hax); positivity)
       rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (hζ0 x)]
       exact mul_le_mul_of_nonneg_left
         (plaquette_lipschitz hN U A₀ Δ μ ν x hη hax hαx hρ hdx h4d h1 h2 h3 hsm hρs h4 h5) (hζ0 x)

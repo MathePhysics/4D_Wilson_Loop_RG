@@ -1,7 +1,9 @@
 module
 
-public import CoreLean.CubeNear3
-public import CoreLean.NearPartSpace
+public import CoreLean.NearDerivIIIComplex
+public import CoreLean.NearActionV
+public import CoreLean.NearPartData
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 @[expose] public section
 

@@ -1,9 +1,9 @@
 module
 
-public import CoreLean.SS7c
-public import CoreLean.SA2d
 public import CoreLean.SA2g
 public import CoreLean.CubeCovGc
+public import CoreLean.SS5
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

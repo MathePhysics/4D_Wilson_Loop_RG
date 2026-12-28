@@ -1,9 +1,10 @@
 module
 
-public import CoreLean.LAStepCut
-public import CoreLean.LAVcons
-public import CoreLean.RemVgIII
 public import CoreLean.BondForm
+public import CoreLean.LAStepCut
+public import CoreLean.RemVgIII
+public import CoreLean.SecondEntry19
+public import CoreLean.LALocalI
 public import CoreLean.LocalisedActionStatement
 public import CoreLean.LAStepObjs
 public import CoreLean.LAConn6
@@ -44,7 +45,7 @@ variable {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L} {
 namespace StepCouplings
 
 /-- **The old terms at the scales `1 ≤ j ≤ n`**, and `0` at the others. -/
-def cutT (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀) (j : ℕ) : RegularTerms 𝒢.Q j α₀ α₁ E₀ κ :=
+def cutT (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀) (j : ℕ) : OldFamily 𝒢.Q j α₀ α₁ E₀ κ :=
   cutTerms hE₀ (1 ≤ j ∧ j ≤ n) (𝒞.T j)
 
 /-- **The coefficients at the scales `1 ≤ j ≤ n`**, and `0` at the others. -/
@@ -176,14 +177,14 @@ set_option hygiene false in
 local notation "fT" => tKGt F.hme O.heM O.hD G hG F.hRW F.hRXW F.γb
 
 /-- `𝐕_g(Y; A)` at the background, `C` the cells of `Y`. -/
-def StepObjs.Vg (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
+def StepObjs.Vg {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
     (hmn : S.mM + n ≤ (TT).mT + (TT).k) (g : ℝ) (C : Finset (Tor (ellT (TT).L (TT).mT)))
     (A : Form1 N (nn (hS S) S.mT S.k n)) : ℂ :=
   VgQ S n mw hmw' hC O.hD wH fH w0 f0 wT fT a₃ a₅ hG hmn O.σ.cset O.σ.bset rM g (yUnion S n)
     (Quad.move (S := TT) U (bgV hG (TT) U)) C A
 
 /-- The form of `𝐕_g(Y; A)` at the background. -/
-def StepObjs.VgF (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
+def StepObjs.VgF {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
     (hmn : S.mM + n ≤ (TT).mT + (TT).k) (g : ℝ) (C : Finset (Tor (ellT (TT).L (TT).mT)))
     (A : Form1 N (nn (hS S) S.mT S.k n)) (μ ν : Fin 4) :
     (Site (nn (hS S) S.mT S.k n) → Mat) →L[ℂ] (Site (nn (hS S) S.mT S.k n) → Mat) →L[ℂ] ℂ :=
@@ -191,12 +192,12 @@ def StepObjs.VgF (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a
     (Quad.move (S := TT) U (bgV hG (TT) U)) C A μ ν
 
 /-- `𝐕_J(Y; A)` at the background. -/
-def StepObjs.VJ (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (g : ℝ)
+def StepObjs.VJ {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (g : ℝ)
     (C : Finset (Tor (ellT (TT).L (TT).mT))) (A : Form1 N (nn (hS S) S.mT S.k n)) : ℂ :=
   VJQ S n mw hmw' hC hG O.σ.cset O.σ.bset rM g (rUnion S n) (Quad.move (S := TT) U (bgV hG (TT) U)) C A
 
 /-- The part `𝐕_c(Y; A)` of the constituents at the background. -/
-def StepObjs.Vc (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (OD : OldTermData S n)
+def StepObjs.Vc {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (OD : OldTermData S n)
     (hmn : S.mM + n ≤ (TT).mT + (TT).k) (g : ℝ) (E : ℕ → TermFamily (N := N) S) (β : ℕ → ℝ)
     (C : Finset (Tor (ellT (TT).L (TT).mT))) (A : Form1 N (nn (hS S) S.mT S.k n)) : ℂ :=
   VconsQ S n mw hmw' hC O.hD wH fH w0 f0 wT fT a₃ a₅ hG hmn O.σ.cset O.σ.bset rM g
@@ -217,7 +218,7 @@ variable {rM γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ : ℝ} {F : WalkNums
 
 /-- **The potential of the background** for the objects `O` of the step, a coupling `g`, families `E`, and coefficients
 `β`: `𝐕 = 𝐕_g + (𝐕_J + 𝐕_c)`, the form of `𝐕_g`, and `𝐕'' = 𝐕_J + 𝐕_c`. -/
-def bgPot (O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
+def bgPot {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
     (hmn : 𝒢.S.mM + n ≤ (TT).mT + (TT).k) (g : ℝ) (E : ℕ → TermFamily (N := N) 𝒢.S) (β : ℕ → ℝ) (Y : Set 𝒢.Tr) :
     Potential 𝒢 where
   V A := O.Vg hmn g (cellsOf 𝒢.S n hmn Y) A +
@@ -226,7 +227,7 @@ def bgPot (O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁
   V'' A := O.VJ g (cellsOf 𝒢.S n hmn Y) A + O.Vc 𝒢.OD hmn g E β (cellsOf 𝒢.S n hmn Y) A
 
 /-- The quadratic form of `bgPot`, over pairs of directions. -/
-theorem bgPot_quad (O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
+theorem bgPot_quad {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
     (hmn : 𝒢.S.mM + n ≤ (TT).mT + (TT).k) (g : ℝ) (E : ℕ → TermFamily (N := N) 𝒢.S) (β : ℕ → ℝ) (Y : Set 𝒢.Tr)
     (A : 𝒢.Fld) : (bgPot O hmn g E β Y).quad A =
       1 / 2 * ∑ μ, ∑ μ', O.VgF hmn g (cellsOf 𝒢.S n hmn Y) A μ μ' (A μ) (A μ') :=

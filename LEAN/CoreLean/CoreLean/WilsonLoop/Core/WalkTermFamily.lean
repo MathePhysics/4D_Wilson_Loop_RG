@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.RealWalkFamiliesI
+public import CoreLean.SRFam
+public import CoreLean.SecondEntry12
 public import CoreLean.WalkFamilySum
 public import CoreLean.WalkLemmaStatements
 
@@ -349,6 +352,31 @@ def SameSecondEntryOn (Φ Φ' : Quad T N) (X : Set (Site (SequenceAverages.N0 T)
   Φ.U = Φ'.U ∧ ∀ μ x, (∀ ν, ν ≠ μ →
     LatticePaths.PlaqIn X μ ν x ∧ LatticePaths.PlaqIn X μ ν (x - CoreLean.unit _ ν)) →
       Φ.J μ x = Φ'.J μ x
+
+namespace WalkTermFamily
+
+variable {hD : GridDirichlet T hM hR ΩD} {RW : ℕ} {E₁ E₂ : Type*} [NormedAddCommGroup E₁]
+  [NormedSpace ℂ E₁] [NormedAddCommGroup E₂] [NormedSpace ℂ E₂]
+
+/-- **The terms depend on the second entry and not on its forms** (Core, `lem:second-entry`(i), for
+a family whose terms have their values in sources, fields or data): at two quadruples on the set
+`X(ω(ι))` of a walk which are admissible for `𝔔` and have the same configuration and the same
+second entry there (`SameSecondEntryOn`), the term is the same.  The quadruples are those of the Core:
+the configuration has values in `G^c` and `K` is a `2`-form, `K_{νμ} = -K_{μν}` (`WalkFamilies.VOk`). -/
+def IsPairFunction (F : WalkTermFamily hD RW N E₁ E₂) (G : GaugeGroup N)
+    (𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)) : Prop :=
+  ∀ ι Φ Φ', VOk G Φ → VOk G Φ' → WalkFamilies.Admissible hD RW 𝔔 (F.walk ι).X Φ →
+    WalkFamilies.Admissible hD RW 𝔔 (F.walk ι).X Φ' → SameSecondEntryOn Φ Φ' (F.walk ι).X →
+      F.term ι Φ = F.term ι Φ'
+
+/-- The union of two families whose terms depend on the second entry only depends on the second
+entry only. -/
+theorem IsPairFunction.union {F F' : WalkTermFamily hD RW N E₁ E₂} {G : GaugeGroup N}
+    {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)} (h : F.IsPairFunction G 𝔔)
+    (h' : F'.IsPairFunction G 𝔔) : (F.union F').IsPairFunction G 𝔔 :=
+  Sum.rec h h'
+
+end WalkTermFamily
 
 /-- **A family of walk terms depending on a parameter** `x ∈ X` (Core, `thm:unit-lattice`(v),
 `lem:unit-second-entry`(iii): the families of the resolvents `(x + Γ_S)^{-1}`, "whose constants do

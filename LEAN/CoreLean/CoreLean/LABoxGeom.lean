@@ -1,8 +1,7 @@
 module
 
-public import CoreLean.BGA7
-public import CoreLean.LACubeSplit
-public import CoreLean.ParamLocR
+public import CoreLean.OldTerms
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 @[expose] public section
 

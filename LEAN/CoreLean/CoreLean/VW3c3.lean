@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.VW3b2
 public import CoreLean.VW3c2
 
 @[expose] public section
@@ -86,7 +87,7 @@ lemma hold_conv {U : Config N (SequenceAverages.N0 S)} (y : Bp S) {β : ℝ} (h�
           mul_le_mul hfar hnorm (norm_nonneg _) (by positivity)
       _ ≤ S.L * (A₁ + (Γ + 1) * A₀) := by nlinarith
 
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 /-- **The supremum of `h_□²λ` on `Δ̃(y)`**: at most `L²a₀a_yM`. -/
 lemma hsq_sup (q : Cube S hM hR) (U : Config N (SequenceAverages.N0 S)) (β : ℝ) (u : Fine → Mat) (y : Bp S)

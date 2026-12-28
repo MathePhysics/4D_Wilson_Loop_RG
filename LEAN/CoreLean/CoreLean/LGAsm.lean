@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.PresLie
+public import CoreLean.LGCon
 public import CoreLean.LGInt
 public import CoreLean.SRAsm
 
@@ -35,7 +37,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-  {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+  {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
 
 local notation "E" => (LBond S → Mat)
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
@@ -50,6 +52,7 @@ theorem log_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     (hθ : (S.toContSeq).c1 (1 / 2) (δI / 4) * countN2 S.L RW *
       ((S.toContSeq).c1 (1 / 4) δI * countN2 S.L RW * CIγ * (1 + 2 * CU)) ≤ 1 / 2)
     (hr : (S.toContSeq).r1 (1 / 4) (δI / 4) ≤ RM) (Sset : Set (LBond S))
+    (hSD : ∀ c ∈ Sset, S.ef (cm c) ∈ ΩD)
     {I : Type} {ω : I → RWalk hD RW} {b : I → ℝ} {Γf : I → Quad S N → E →L[ℂ] E}
     (hΓ : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CU 0 δU ω b Γf)
     {I' : Type} {ω' : I' → RWalk hD RW} {b' : I' → ℝ} {Γ'f : I' → Quad S N → E →L[ℂ] E}
@@ -97,7 +100,7 @@ theorem log_core (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     funext c
     simp [dataKind, Ad]
   obtain ⟨bL, hex1, hT₀l, hT₀, hT₀e⟩ :=
-    log_large_core hG h28 hsep hRM hCU hCI hδI hIU hγ hγr hθ hr Sset hΓ hΓ' hΓl hΓ'l
+    log_large_core hG h28 hsep hRM hCU hCI hδI hIU hγ hγr hθ hr Sset hSD hΓ hΓ' hΓl hΓ'l
   let ωL := lgL hD ω ω'
   let T₀ := lgT0 hD Sset ω Γf ω' Γ'f (1 / γr)
   let ex := lgE hD ω ω'

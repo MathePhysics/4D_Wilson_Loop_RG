@@ -67,9 +67,14 @@ variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {q : (WalkBridge.toSca
 local notation "TT" => cubeT hM hR hq hme heM
 
 /-- `G'_□` as an endomorphism of the site functions of the given sequence. -/
-def GpT [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S)) :
+def GpX (Ωq : Set (Site (SequenceAverages.N0 S))) [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S)) :
     Module.End ℂ (Site (SequenceAverages.N0 S) → Mat) :=
-  Gp TT hG (fun _ => True) (fun W => LogM (W : Mat)) U 1 (cubeD (S := S) hM hR hq hme heM)
+  Gp TT hG (fun _ => True) (fun W => LogM (W : Mat)) U 1 Ωq
+
+/-- `GpX` for the cube of `□` as the Dirichlet set. -/
+abbrev GpT [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S)) :
+    Module.End ℂ (Site (SequenceAverages.N0 S) → Mat) :=
+  GpX hM hR hq hme heM (cubeD (S := S) hM hR hq hme heM) hG U
 
 /-- `Q'_□` carried to the site functions of the given sequence. -/
 def QdT [NeZero N] (U : Config N (SequenceAverages.N0 S)) : Module.End ℂ (Site (SequenceAverages.N0 S) → Mat) :=

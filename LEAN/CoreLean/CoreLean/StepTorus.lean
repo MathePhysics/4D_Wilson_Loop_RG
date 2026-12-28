@@ -261,12 +261,12 @@ local notation "TT" => walkSeq S n mw hmw hC
 /-- **The logarithm of `Γ_S/γ_r` at the background** is the sum of the family of its walks. -/
 theorem ActStep.log_ops {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
     {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
-    (A : ActStep hG rM F hj hmw hC γ CD) {Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))} {Φ : Quad (TT) N}
+    {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD) {Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))} {Φ : Quad (TT) N}
     {σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n} (h : A.Bg Sb Φ σ) (hSb : Sb ⊆ bStarO S n) :
     ∃ Lg : (LBond (TT) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond (TT) → Matrix (Fin N) (Fin N) ℂ),
       IsWalkExpansion (A.KL Sb) Φ Lg ∧
       (∀ μ ∈ realOn hG (ulpS S mw hmw hC Sb), Lg μ ∈ realOn hG (ulpS S mw hmw hC Sb)) ∧
-      ∀ v ∈ realOn hG (ulpS S mw hmw hC Sb), ∀ l : ℝ, 0 < l → GB hG Φ σ Sb v = (l : ℂ) • v →
+      ∀ v ∈ realOn hG (ulpS S mw hmw hC Sb), ∀ l : ℝ, 0 < l → GB hG ΩD Φ σ Sb v = (l : ℂ) • v →
         Lg v = ((Real.log (l / F.γr) : ℝ) : ℂ) • v := by
   obtain ⟨Lg, -, h1, h2, h3⟩ := (A.fam Sb hSb).2.expL Φ h.good σ h.st h.real h.symm h.pos
   exact ⟨Lg, h1, h2, h3⟩
@@ -323,8 +323,8 @@ theorem Ed_bg (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Mat
   have hΩ : Z ⊆ 𝒢.S.Ω (n + 1) := hZΛ.trans X.inner.sub
   rw [PairTerms.EdPair_eq hGc hconn (X.det Br hBr).hSE (X.det Br hBr).Sset hΩ hZc C]
   have e : X.qBg = ⟨𝒢.D.U, 0, 0, current (PairConcrete.aC (walkSeq 𝒢.S n 𝔫.mw X.hmw X.hC)) hG 𝒢.D.U⟩ :=
-    pt_bgW (T := walkSeq 𝒢.S n 𝔫.mw X.hmw X.hC) hG 𝒢.D.U_regular.1
-  have hvok : WalkFamilies.VOk G X.qBg := ⟨fun μ x => by rw [e]; exact X.lieC (𝒢.D.U_regular.1 μ x), X.bg.good.2.2.1⟩
+    pt_bgW (T := walkSeq 𝒢.S n 𝔫.mw X.hmw X.hC) hG 𝒢.D.U_G
+  have hvok : WalkFamilies.VOk G X.qBg := ⟨fun μ x => by rw [e]; exact X.lieC (𝒢.D.U_G μ x), X.bg.good.2.2.1⟩
   have hOk : ∀ Φ Φ' : Quad (X.pset Br hBr).T N, WalkFamilies.VOk G Φ → WalkFamilies.VOk G Φ' →
       WalkFamilies.VOk G ⟨Φ.U, Φ'.K, Φ'.ψ, Φ'.p⟩ := fun Φ Φ' h h' => ⟨h.1, h'.2⟩
   refine Ed_congr_local hG (X.pset Br hBr).hmn (X.det Br hBr).hSE (X.det Br hBr).hK.local_quad (X.det Br hBr).hloc hOk
@@ -341,7 +341,7 @@ theorem Ed_bg (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Mat
     exact (congrFun (congrFun (quad_J (T := walkSeq 𝒢.S n 𝔫.mw X.hmw X.hC) 𝒢.D.U _) μ) x).symm
 
 /-- **The Gaussian integral** `∫e^{-½⟨A, ΓA⟩}dA` of the step, over the `𝔤`-valued functions on `𝖻^*(Λ)`. -/
-def gauss : ℝ := gaussInt hG (ulpS 𝒢.S 𝔫.mw X.hmw X.hC 𝒢.bs) (GB hG X.qBg X.σ 𝒢.bs)
+def gauss : ℝ := gaussInt hG (ulpS 𝒢.S 𝔫.mw X.hmw X.hC 𝒢.bs) (GB hG 𝒢.ΩD X.qBg X.σ 𝒢.bs)
 
 /-- The number `#𝖻^*(Λ)` of the bonds. -/
 def nBonds : ℕ := (Finset.univ.filter fun b : LBond (walkSeq 𝒢.S n 𝔫.mw X.hmw X.hC) => b ∈ sBondSet 𝒢.S n 𝒢.bs).card
@@ -366,7 +366,7 @@ theorem sum_Ed {Br : ℝ} (hBr : 1 ≤ Br) : 0 < X.gauss ∧ ((Real.log X.gauss 
   have hs := X.bg.symm
   have hp := X.bg.pos
   obtain ⟨Lg, hexp, hLV, hLe⟩ := X.A.log_ops X.bg X.bs_sub
-  have hg : X.gauss = gaussInt hG R (GB hG X.qBg X.σ 𝒢.bs) := by rw [hR]; rfl
+  have hg : X.gauss = gaussInt hG R (GB hG 𝒢.ΩD X.qBg X.σ 𝒢.bs) := by rw [hR]; rfl
   rw [← hR] at hSq hs hp hLV hLe
   subst hS
   have hκ : 1 ≤ (X.det Br hBr).κ₁ := le_trans (by norm_num) (X.det Br hBr).hκ₁
@@ -374,7 +374,7 @@ theorem sum_Ed {Br : ℝ} (hBr : 1 ≤ Br) : 0 < X.gauss ∧ ((Real.log X.gauss 
     (Fintype.equivFin (Cix hG (X.Sb Br hBr : Set (LBond (walkSeq 𝒢.S n 𝔫.mw X.hmw X.hC)))))
   obtain ⟨-, h⟩ := determinant_polymers_iii hG (X.pset Br hBr).hmn (X.pset Br hBr).h4L (X.pset Br hBr).hMwm (X.pset Br hBr).hΩT
     (X.det Br hBr).hsep (X.pset Br hBr).hRM (X.det Br hBr).hK (X.det Br hBr).hδ (fun ι Φ => (X.det Br hBr).hKl ι Φ) hκ
-    (X.det Br hBr).hδM (X.det Br hBr).Sset (Φ := X.qBg) X.bg.good.1 (GB hG X.qBg X.σ 𝒢.bs) hSq hs hp X.walks.2.2.2.2 Lg hexp hLV hLe
+    (X.det Br hBr).hδM (X.det Br hBr).Sset (Φ := X.qBg) X.bg.good.1 (GB hG 𝒢.ΩD X.qBg X.σ 𝒢.bs) hSq hs hp X.walks.2.2.2.2 Lg hexp hLV hLe
     ((Module.Basis.ofEquivFun (coordE hG _).symm).reindex (Fintype.equivFin _)) (fun i => (he i i).trans (ite_eq_left rfl))
     (fun i j hij => (he i j).trans (ite_eq_right hij))
   have hf : ∀ {α : Type} [Fintype α] (p : α → Prop) (I : DecidablePred p) (a : α), p a ↔ a ∈ @Finset.filter α p I Finset.univ :=
@@ -452,7 +452,7 @@ theorem exp_zc (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Ma
   obtain ⟨hV, hcs, -⟩ := X.bg.st
   have hcO : ∀ c : Bd 𝒢.S (n + 1), c ∈ X.σ.cset := fun c =>
     (hcs c).2 (Or.inl (X.inner.sub (hΛ ▸ Set.mem_univ _)))
-  have hU : X.qBg.U = 𝒢.D.U := congrArg Quad.U (pt_bgW (T := walkSeq 𝒢.S n 𝔫.mw X.hmw X.hC) hG 𝒢.D.U_regular.1)
+  have hU : X.qBg.U = 𝒢.D.U := congrArg Quad.U (pt_bgW (T := walkSeq 𝒢.S n 𝔫.mw X.hmw X.hC) hG 𝒢.D.U_G)
   have hV' : X.σ.Vref = X.avg := hV.trans (congrArg (fun V => RetainedUnit.Vq (hS 𝒢.S) 𝒢.S.mT 𝒢.S.k V n) hU)
   have hh : 1 ≤ hS 𝒢.S := by have := SequenceAverages.L_eq 𝒢.S; have := X.L49; omega
   have hm : 1 ≤ 𝒢.S.mT := le_trans (by norm_num) (X.pset 1 le_rfl).two_le_mT
@@ -505,8 +505,7 @@ theorem torus_identity {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.ma
               (σ₀ * |LinearMap.det (restrR hG (JacF.Lq X.avg (X.bot c) c.1 (hS 𝒢.S)) (JacF.Lq_mem_lie (hq c)))|)⁻¹ : ℝ) : ℂ) *
             (X.gauss : ℂ) * X.integral 𝒱 := by
   obtain ⟨c₀, hc₀, r, hr, H₂⟩ := det_terms hG hGc hconn hN R₀ hR₀
-  obtain ⟨γ₀, hγ₀, H₁⟩ := fluctuation_space hG hGc hconn R₀ P₀ hP₀
-  refine ⟨c₀, hc₀, min γ₀ (Real.log (1 + r) / 3), lt_min hγ₀ (div_pos (Real.log_pos (by linarith only [hr.pos])) (by norm_num)), ?_⟩
+  refine ⟨c₀, hc₀, Real.log (1 + r) / 3, div_pos (Real.log_pos (by linarith only [hr.pos])) (by norm_num), ?_⟩
   intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀ 𝔫 𝒢 𝒞 X 𝒱 hc hγ hϱ hM hΛ Br hBr hQ a₀ a₁ hR hmm
   have hj : n + 1 ≤ 𝒢.S.k := 𝒢.step.lt_k
   obtain ⟨hq, hZ⟩ := X.exp_zc hGc hconn hΛ
@@ -523,15 +522,14 @@ theorem torus_identity {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.ma
     have hne : (X.gs W).Nonempty := by
       obtain ⟨c, hc⟩ := hWc.nonempty
       exact ⟨_, mem_iUnion₂.2 ⟨c, hc, refSite_mem_cell 𝒢.S (n + 1) c⟩⟩
-    have hrep := (𝒱.clauses 𝒢).2.2.2.2.2 (n + 1) (by omega) le_rfl (X.gs W) hd (hsub.trans X.inner.sub) Br hBr a₀ a₁ hmm hR.pos₁
+    have hrep := (𝒱.clauses 𝒢).2.2.2.2.2.1 (n + 1) (by omega) le_rfl (X.gs W) hd (hsub.trans X.inner.sub) Br hBr a₀ a₁ hmm hR.pos₁
     have hmem : 𝒢.bg (X.gs W) ∈ pairSpace₂ (𝒢.Q.withBr Br hBr) (n + 1) (X.gs W) a₀ a₁ := ⟨_, _, hrep⟩
-    obtain ⟨-, -, d₁, -⟩ := H₂ X hc (hγ.trans (min_le_right _ _)) hBr hR _ hsub hd hne
-    obtain ⟨-, -, -, hE, -⟩ := H₁ X 𝒱 (hγ.trans (min_le_left _ _)) hϱ hM hWF hBr hQ hR _ rfl _ _ _ (Or.inr ⟨rfl, rfl, rfl⟩)
-    have h1 : X.Et 𝒱 (X.gs W) (𝒢.bg (X.gs W)) = X.E 𝒱 W := by rw [X.Et_gs 𝒱 hWF]; exact hE ⟨_, hrep⟩
+    obtain ⟨-, -, d₁, -⟩ := H₂ X hc hγ hBr hR _ hsub hd hne
+    have h1 : X.Et 𝒱 (X.gs W) (𝒢.bg (X.gs W)) = X.E 𝒱 W := by rw [X.Et_gs 𝒱 hWF]; exact X.Ep_bg 𝒱 hWF hBr hQ hR hr hγ hrep
     have h2 : X.Ed Br hBr (X.gs W) (𝒢.bg (X.gs W)) = WalkFamilies.Ed hG (X.pset Br hBr).hmn (X.det Br hBr).ω (X.det Br hBr).K
         (X.det Br hBr).Sset ((X.pset Br hBr).cen (X.gs W)) X.qBg :=
       (d₁ _ hmem).trans (X.Ed_bg hGc hconn hBr hsub hd.isCubeUnion
-        (X.space_sub hBr hR hr (hγ.trans (min_le_right _ _)) _ hmem))
+        (X.space_sub hBr hR hr hγ _ hmem))
     show X.Et 𝒱 (X.gs W) (𝒢.bg (X.gs W)) + X.Ed Br hBr (X.gs W) (𝒢.bg (X.gs W)) + X.Zd Br hBr (X.gs W) (𝒢.bg (X.gs W)) = _
     rw [h1, h2]
   obtain ⟨-, ⟨L, -, -, -, hL1, hL2⟩, -⟩ := X.background_log 𝒱

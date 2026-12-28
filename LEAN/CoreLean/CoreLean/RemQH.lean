@@ -2,6 +2,7 @@ module
 
 public import CoreLean.RetainedFluctuationPropagatorLayer
 public import CoreLean.RAF21
+public import CoreLean.RetainedLandauOperatorsMinimiser
 public import CoreLean.RelativeAverageG
 
 @[expose] public section
@@ -27,26 +28,27 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 
-/-- **`QH₁μ = μ`** on the torus, for `𝔤^c`-valued `μ` with `H₁μ` `𝔤^c`-valued. -/
+/-- **`QH₁μ = μ`** on a wide Dirichlet domain, for `𝔤^c`-valued `μ` which vanishes off the retained layer bonds. -/
 theorem QH1_self (hG : G.LieInput) (V : Config N (SequenceAverages.N0 S)) (J : Forms)
-    (hLayer : IsUnit (kerLin (ι := retainedLayerBonds S (Set.univ : Set (Tor (ellT S.L S.mT)))) (V := lieCE hG)
-      (retainedLayerGreenKernel hG V (dirichletG1 hG Set.univ V J) (ΩD := Set.univ))))
-    (hQc : ∀ A : Forms, piF1 hG (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))) A = A →
-      ∀ c : retainedLayerBonds S (Set.univ : Set (Tor (ellT S.L S.mT))), Qseq S (fun _ => True) logM V A c.val ∈ G.lieC)
-    (μ : LBond S → Mat) (hμ : ∀ c, μ c ∈ G.lieC) (hH : ∀ i x, dirichletH1 hG Set.univ V J μ i x ∈ G.lieC)
-    (c : LBond S) : Qseq S (fun _ => True) logM V (dirichletH1 hG Set.univ V J μ) c = μ c := by
+    {Ω : Set (Tor (ellT S.L S.mT))} (hWide : WideDom S (S.ef ⁻¹' Ω)) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (hLayer : IsUnit (kerLin (ι := retainedLayerBonds S Ω) (V := lieCE hG)
+      (retainedLayerGreenKernel hG V (dirichletG1 hG Ω V J) (ΩD := Ω))))
+    (hQc : ∀ A : Forms, piF1 hG (S.ef ⁻¹' Ω) A = A →
+      ∀ c : retainedLayerBonds S Ω, Qseq S (fun _ => True) logM V A c.val ∈ G.lieC)
+    (μ : LBond S → Mat) (hμ : ∀ c, μ c ∈ G.lieC) (hμ0 : ∀ c, c ∉ retainedLayerBonds S Ω → μ c = 0)
+    (c : LBond S) : Qseq S (fun _ => True) logM V (dirichletH1 hG Ω V J μ) c = μ c := by
   classical
-  have hc : c ∈ retainedLayerBonds S (Set.univ : Set (Tor (ellT S.L S.mT))) := ⟨Set.mem_univ _, Set.mem_univ _⟩
-  have hF : piF1 hG (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))) (dirichletH1 hG Set.univ V J μ) =
-      dirichletH1 hG Set.univ V J μ := by
-    rw [Set.preimage_univ]
-    exact piF1_univ_lieC hG hH
-  have h := congrArg (fun T : (LBond S → Mat) →ₗ[ℂ] (LBond S → Mat) => T μ c)
-    (retainedFluctuation_QH1 hG Set.univ V J hLayer)
-  simp only [retainedFluctuationQ, LinearMap.comp_apply, retainedLayerExtendL, retainedLayerRestrictL,
-    LinearMap.pi_apply, dif_pos hc, LinearMap.proj_apply, piFun, LinearMap.coe_mk, AddHom.coe_mk] at h
-  rw [hF, RelativeAverage.piProj_self hG (hμ c), RelativeAverage.piProj_self hG (hQc _ hF ⟨c, hc⟩)] at h
-  exact h
+  have hF : piF1 hG (S.ef ⁻¹' Ω) (dirichletH1 hG Ω V J μ) = dirichletH1 hG Ω V J μ :=
+    P_cinv (piF1_idem hG (S.ef ⁻¹' Ω)) _
+  by_cases hc : c ∈ retainedLayerBonds S Ω
+  · have h := congrArg (fun T : (LBond S → Mat) →ₗ[ℂ] (LBond S → Mat) => T μ c)
+      (retainedFluctuation_QH1 hG Ω V J hLayer)
+    simp only [retainedFluctuationQ, LinearMap.comp_apply, retainedLayerExtendL, retainedLayerRestrictL,
+      LinearMap.pi_apply, dif_pos hc, LinearMap.proj_apply, piFun, LinearMap.coe_mk, AddHom.coe_mk] at h
+    rw [hF, RelativeAverage.piProj_self hG (hμ c), RelativeAverage.piProj_self hG (hQc _ hF ⟨c, hc⟩)] at h
+    exact h
+  · rw [hμ0 c hc]
+    exact retained_landau_Qseq_zero_off_layer hG Ω hRM hWide V _ hF c hc
 
 end
 

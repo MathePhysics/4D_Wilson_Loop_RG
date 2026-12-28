@@ -51,15 +51,15 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 /-- **The layer norm of the data is linear in `‖B‖`**: `B_𝔟 ⩽ P(1 + K)(1 + Ka₇)‖B‖` for `(1 + K)‖B‖ ⩽ a₇`,
 `K = 2L³C_ul`, `P` the norm of the projection onto `𝔤^c` (`rows_layerNorm_le`). -/
-theorem rows_linear {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) (n : ℕ) {rM : ℝ}
+theorem rows_linear {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) (n : ℕ) {ΩD : Set (Tor (ellT S.L S.mT))} {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n) (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hj : n < S.k)
     (hrM : 0 < rM) (B : Form1 N (nn (hS S) S.mT S.k n))
     (hB : (1 + 2 * Lr (hS S) ^ 3 * Cul (hS S) rM) * ‖B‖ ≤ a7 (hS S) rM) :
-    retainedLinearisingLayerNorm (S := oldSeq S n) Set.univ (fun _ => 1)
-        (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG (constraintRowL S n (Bprime σ B))) ≤
+    retainedLinearisingLayerNorm (S := oldSeq S n) ΩD (fun _ => 1)
+        (rowsProj (ι := retainedLayerBonds (oldSeq S n) ΩD) hG (constraintRowL S n (Bprime σ B))) ≤
       ‖(G.lieCSubmodule hG).subtypeL.comp (RetainedSmallField.lieCProj hG)‖ *
         (1 + 2 * Lr (hS S) ^ 3 * Cul (hS S) rM) * (1 + 2 * Lr (hS S) ^ 3 * Cul (hS S) rM * a7 (hS S) rM) * ‖B‖ := by
-  have h := rows_layerNorm_le hG S n σ hh hmT hj hrM B hB
+  have h := rows_layerNorm_le hG S n (Ω := ΩD) σ hh hmT hj hrM B hB
   set K := 2 * Lr (hS S) ^ 3 * Cul (hS S) rM with hKd
   have hK : 0 ≤ K := by have := (Lr_pos (hS S)).le; have : 0 ≤ Cul (hS S) rM := by unfold Cul; positivity
                         positivity
@@ -112,7 +112,7 @@ theorem localised_action_iii_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
     ∀ (S : SeqDom), hS S = h → ∀ {n : ℕ} (hj : n < S.k) (mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM)
       (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-      (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))),
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)],
     -- the sizes of `remainder_local`
     (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (TT).R →
     2 * (S.L : ℝ) ≤ (((TT).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R → 22 * S.L ^ mw < S.L ^ S.mM →
@@ -161,13 +161,15 @@ theorem localised_action_iii_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.P.Good → Q.βd = βh → βh ≤ P₀.βb → Q.βd ≤ Q.P.βb → β = Q.βd →
     ∀ (OD : RetainedSmallField.OldTermData S n) {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ →
       α₀ ≤ a₆ → α₁ ≤ a₆ → α₀ ≤ a → α₁ ≤ a → α₀ ≤ a₂ → α₁ ≤ a₂ → 0 < E₀ →
-    ∀ (Tt : ∀ j : ℕ, RetainedSmallField.RegularTerms (S := S) Q j α₀ α₁ E₀ κ)
+    ∀ (Tt : ∀ j : ℕ, RetainedSmallField.OldFamily (S := S) Q j α₀ α₁ E₀ κ)
       (E : ℕ → RetainedSmallField.TermFamily (N := N) S), (∀ j, E j = (Tt j).E) → ∀ (βs : ℕ → ℝ)
       (cZ : ∀ (τ : RetainedSmallField.OldTerm S) (hj : τ.scale ≤ S.k),
         RetainedSmallField.ZoneChart S Q (RetainedSmallField.box S n τ) τ.scale hj),
     -- the background and its cubes
-    RegularField S hG U Q.P.aV0 → CriticalField S hG U →
-    ∀ {αb C₁₇ : ℝ}, 0 < αb → 0 ≤ C₁₇ → RegularField S hG U αb →
+    ∀ {W : Set (Site (SequenceAverages.N0 S))}, RetainedSmallField.SupportNear S W →
+    RetainedSmallField.RegularOn S hG W U Q.P.aV0 → CriticalField S hG U →
+    RetainedSmallField.BgArgs OD Tt U →
+    ∀ {αb C₁₇ : ℝ}, 0 < αb → 0 ≤ C₁₇ → RetainedSmallField.RegularOn S hG W U αb →
       (S.L : ℝ) ^ S.mM * (αb + αb) ≤ c₀ → (S.L : ℝ) ^ S.mM * (αb + αb) ≤ c₀₂ →
       16 * (C₁₇ * ((S.L : ℝ) ^ S.mM * (αb + αb))) ≤ 1 →
       20 * (S.L : ℝ) ^ 4 * (S.L : ℝ) ^ S.mM * αb ≤ c₅ →
@@ -201,7 +203,7 @@ theorem localised_action_iii_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
     -- the numbers `κ` and `q`
       4 * κ ≤ κ₁ - 2 → 15 * κ + 1 ≤ κ₁ - 1 → 2 + 2 ^ 8 ≤ κ / 20 → 2 ^ 9 * (6 * Real.log 2 + 1) ≤ κ / 10 →
       5 ^ 4 * (κ + 1 + Real.log 2) ≤ κ₁ - 1 →
-      (S.L : ℝ) ^ 4 * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ≤ 1 / 2 →
+      (S.L : ℝ) ^ 4 * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ≤ 1 / 2 →
     ∀ q : ℕ, 4 ≤ q →
     -- the radius `ε` and the size `η₁`
     ∀ ε η₁ : ℝ, 0 < ε → ε ≤ rStarRL Krl cm hG rM S n mw hmw' hC c₁₂ C₁₉ θ β a₄ B_H κ₁ / 2 →
@@ -276,7 +278,7 @@ theorem localised_action_iii_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
           (bgHc Q (Nat.succ_le_of_lt hj) gg U) (bgΘc Q (Nat.succ_le_of_lt hj) gg U) i) ∧
       ∀ τ : Finset (Tor (ellT (TT).L (TT).mT)), τ ⊆ centreSigma0 S n mw hmw' hC hmn (consCc S n mw hmw' hC hmn i) →
       ∀ t : τ → ℂ, (∀ c, ‖t c‖ < Real.exp κp) →
-        RetainedSmallField.ParamCont Q α₀ α₁ E₀ κ
+        RetainedSmallField.ParamCont (fun j => (Tt j).dom) E₀ κ
           (fun E' β' => RetainedSmallField.consKf (S := S) hG Q OD E' β' cZ U
             (bgHc Q (Nat.succ_le_of_lt hj) gg U) (bgΘc Q (Nat.succ_le_of_lt hj) gg U) i)
           ((paramField hG S.mM n (centreYc S n mw hmw' hC (consCc S n mw hmw' hC hmn i)) τ ωH KH ω0 K0 ωT KT a₃ a₅
@@ -294,11 +296,11 @@ theorem localised_action_iii_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
   refine ⟨c₀r, Krl, cm, cQ, CJ₁, CJ₂, CdJ, c₅, B₂, cbt, a₆, c₁₅, cζ, cζ', c₀, a, C, C₂₀, c₁₅', CM, pns, c₀₂, a₂, Cct,
     hc₀r, hcm, hcQ, hCJ₁, hCJ₂, hCdJ, hK1, hc₅, hB₂, hcbt, ha₆, hc₁₅, hcζ, hcζ', hc₀, ha, hC0, hC₂₀, hc₁₅', hCM, hc₀₂,
     ha₂, hCct, ?_⟩
-  intro S hSh n hj mw hmw' hC hM hR hD hlev hR2 hRM hML3w hR8 h22 RW ccube cE γ β RX hQS hLD κp B δ θ IH I0 IT ωH KH
+  intro S hSh n hj mw hmw' hC hM hR ΩD hD hWD hlev hR2 hRM hML3w hR8 h22 RW ccube cE γ β RX hQS hLD κp B δ θ IH I0 IT ωH KH
     ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅ hPF hLoc hMono hκp0 hL2 hRMS hRMT hθ hr14 hC₁₉ hM6o h66 hmMo hLRo hRLo hexpθ κ₁ hκ₁2
     hκp hc₁₂ a₄ B_H ha₄ hBH hγ hmn g hg U' v hv hskew hadm σ hh hmT hVref hcO hbO U hUe hL2T h27T hr1 hc1 hL9T hN4
     hRS hΩ hLS hML hML3 h10 hM6 hm₁ hRM₁ Q hSL hSame hϱ hMQ hPg hββ hβb hβd hβp OD α₀ α₁ E₀ κ hα₀ hα₁ hα₀₆ hα₁₆ hα₀a
-    hα₁a hα₀₂ hα₁₂ hE₀ Tt E hET βs cZ hreg₀ hcrit₀ αb C₁₇ hαb hC₁₇ hregα hsm hsm₂ h16 h20 hαc hαLc hαBc hadmB haV1
+    hα₁a hα₀₂ hα₁₂ hE₀ Tt E hET βs cZ W hWn hreg₀ hcrit₀ hargs αb C₁₇ hαb hC₁₇ hregα hsm hsm₂ h16 h20 hαc hαLc hαBc hadmB haV1
     hαbα hsα cc gg hBg c₀' c_u hCL hδ h32 h3 hκ9 hCMe βj ℓr hRef hℓr hβw Bβ hBβ0 hBβ hκ4 hκ15 hκ20 hκd hκκ hLω q hq
     ε η₁ hε hεr ha7ε hc₁₂ε hη₁ hη₁0 hη₁c hCct1 hCct2 hCη hCη' hLNt hsh A hA Y hYL hYne hYd
   -- `remainder_local` at this setting, on `Y(Y) ⊂ 𝕋`
@@ -349,13 +351,18 @@ theorem localised_action_iii_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
     -- the data `𝔟(A)` of the step: those of `σ`
     have hB7 : (1 + 2 * Lr (hS S) ^ 3 * Cul (hS S) rM) * ‖(g : ℂ) • A‖ ≤ a7 (hS S) rM :=
       le_trans (mul_le_mul_of_nonneg_left hA (by positivity)) ha7ε
-    have hlin := rows_linear hG S n σ hh hmT hj hrM ((g : ℂ) • A) hB7
-    rw [Bprime_eq_W, hVref] at hlin
     have hCB : 0 ≤ ‖(G.lieCSubmodule hG).subtypeL.comp (RetainedSmallField.lieCProj hG)‖ *
         (1 + 2 * Lr (hS S) ^ 3 * Cul (hS S) rM) * (1 + 2 * Lr (hS S) ^ 3 * Cul (hS S) rM * a7 (hS S) rM) := by
       have := (a7_pos (h := hS S) hrM).le
       positivity
-    have hlinε := hlin.trans (mul_le_mul_of_nonneg_left hA hCB)
+    have hlinε : retainedLinearisingLayerNorm (S := oldSeq S n) Set.univ (fun _ => (1 : ℝ))
+        (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG (constraintRowL S n
+          (BprimeW σ.cset σ.bset rM (Vq (hS S) S.mT S.k (Quad.move U' v).U n) ((g : ℂ) • A)))) ≤
+        ‖(G.lieCSubmodule hG).subtypeL.comp (RetainedSmallField.lieCProj hG)‖ *
+          (1 + 2 * Lr (hS S) ^ 3 * Cul (hS S) rM) * (1 + 2 * Lr (hS S) ^ 3 * Cul (hS S) rM * a7 (hS S) rM) * ε := by
+      have hlin := rows_linear hG S n (ΩD := Set.univ) σ hh hmT hj hrM ((g : ℂ) • A) hB7
+      rw [Bprime_eq_W, hVref] at hlin
+      exact hlin.trans (mul_le_mul_of_nonneg_left hA hCB)
     have hBb0 := retainedLinearisingLayerNorm_nonneg (S := oldSeq S n) Set.univ (fun _ => (1 : ℝ))
       (fun _ => zero_le_one) (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG (constraintRowL S n
         (BprimeW σ.cset σ.bset rM (Vq (hS S) S.mT S.k (Quad.move U' v).U n) ((g : ℂ) • A))))
@@ -371,7 +378,7 @@ theorem localised_action_iii_bg (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
       (fun Z c h => rowsQ_support S n mw hmw' hC hj hRMS hRMT hG σ.cset σ.bset hcO hbO rM g _ _ c h) hBb0
       (fun Z c => (layerNorm_ge Z _ c).trans (tripleLayerNorm_rowsOf_le Z _)) hc1 hL9T hN4 hj hRS hΩ hLS hML hML3
       hRMS h10 hM6 hm₁ hRM₁ Q hSL hSame hϱ hMQ hPg hββ hβb hβd hβp OD hα₀ hα₁ hα₀₆ hα₁₆ hα₀a hα₁a hα₀₂ hα₁₂ hE₀ Tt E
-      hET βs cZ hreg₀ hcrit₀ hαb hC₁₇ hregα hsm hsm₂ h16 h20 hαc hαLc hαBc hadmB haV1 hαbα hsα cc gg hBg c₀' c_u hCL
+      hET βs cZ hWn hreg₀ hcrit₀ hargs hαb hC₁₇ hregα hsm hsm₂ h16 h20 hαc hαLc hαBc hadmB haV1 hαbα hsα cc gg hBg c₀' c_u hCL
       hδ h32 h3 hκ9 hCMe βj ℓr hRef hℓr hβw hBβ0 hBβ hη hη₁0 hη₁c hCct1 hCct2 hCη hCη' hLNt hsh hκ15 hκ20 hκd hκκ
       hLω Y hYL hYne hYd
     -- `𝐕_J`: `|𝐕_J| ⩽ K_J g‖A‖ ⩽ K_J ε`, and `𝐕_J = 0` for `#(Y) > 16`

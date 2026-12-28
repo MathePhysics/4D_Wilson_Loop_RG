@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.RetainedLandauGaugeFixedPoint
 public import CoreLean.LIIa
 
 @[expose] public section

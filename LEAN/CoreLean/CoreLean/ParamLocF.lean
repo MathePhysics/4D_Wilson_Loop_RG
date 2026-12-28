@@ -1,6 +1,11 @@
 module
 
-public import CoreLean.ParamLocE
+public import CoreLean.RetainedCubePairOperatorLocality
+public import CoreLean.RetainedTripleSetLocality
+public import CoreLean.ParamLocA
+public import CoreLean.RetainedBondProjection
+public import CoreLean.WilsonLoop.Core.RetainedSupportUniv
+public import CoreLean.P3B8
 
 @[expose] public section
 

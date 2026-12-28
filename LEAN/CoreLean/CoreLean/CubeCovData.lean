@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.CubeRealIdentity
 public import CoreLean.CubeTreeCov
 
 @[expose] public section

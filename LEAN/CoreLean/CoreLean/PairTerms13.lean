@@ -1,10 +1,6 @@
 module
 
-public import CoreLean.LAPairGeom
-public import CoreLean.LAPairQY
-public import CoreLean.LAVgCongr
-public import CoreLean.PairTerms6
-public import CoreLean.PairTerms5
+public import CoreLean.PairTerms3
 public import CoreLean.GridMk
 
 @[expose] public section
@@ -69,6 +65,10 @@ structure PTGrid (P : Setting) (X : Set (Tor (ellT P.S.L P.S.mT))) where
   /-- the fine sites of `X` and their images lie in the regions `𝒪 = Ω_{n+1}` -/
   hO : ∀ x ∈ fineSet P.S X, P.S.ef x ∈ P.S.Ω (P.n + 1)
   hO' : ∀ x ∈ fineSet P.S X, S'.ef (τ.map x) ∈ S'.Ω (P.n + 1)
+  /-- the Dirichlet domain of the second setting -/
+  ΩD' : Set (Tor (ellT S'.L S'.mT))
+  hWd' : S'.IsWide ΩD'
+  hD' : WalkBridge.GridDirichlet (walkSeq S' P.n P.mw hmw' hC') hM' hR' ΩD'
 
 namespace PTGrid
 
@@ -88,7 +88,9 @@ def P' : Setting where
   hC := Γd.hC'
   hM := Γd.hM'
   hR := Γd.hR'
-  hD := Or.inl rfl
+  ΩD := Γd.ΩD'
+  hWd := Γd.hWd'
+  hD := Γd.hD'
   ccube := P.ccube
   cE := P.cE
   cGam := P.cGam
@@ -112,7 +114,7 @@ def P' : Setting where
 /-- The bundled setting of `WGrid.ofSetting`. -/
 def base : WGrid :=
   WGrid.ofSetting P.S Γd.S' P.n P.hn Γd.hk Γd.hLL P.mw P.hmw Γd.hmw' P.hC Γd.hC' Γd.hR4 Γd.hR4' P.hM P.hR Γd.hM'
-    Γd.hR' (fineSet P.S X) Γd.τ Γd.hO Γd.hO' 1 0 le_rfl (by have := Γd.hmw4; show 1 + 1 ≤ P.mw; omega)
+    Γd.hR' P.hWd Γd.hWd' P.hD Γd.hD' (fineSet P.S X) Γd.τ Γd.hO Γd.hO' 1 0 le_rfl (by have := Γd.hmw4; show 1 + 1 ≤ P.mw; omega)
     (by have := Γd.hmw4; show 1 + 1 ≤ P.mw; omega) P.RW Γd.hRW P.hMw Γd.hT Γd.hMw' Γd.hT'
     (by have := P.hL; omega) Γd.hmw4
 
@@ -142,12 +144,18 @@ def grid : WGrid where
   hR := P.hR
   hM' := Γd.hM'
   hR' := Γd.hR'
-  hD := Or.inl rfl
-  hD' := Or.inl rfl
+  ΩD := P.ΩD
+  ΩD' := Γd.ΩD'
+  hWd := P.hWd
+  hWd' := Γd.hWd'
+  hD := P.hD
+  hD' := Γd.hD'
   X := fineSet P.S X
   τ := Γd.τ
   hcorr := Γd.base.hcorr
   hOcorr := Γd.base.hOcorr
+  hDcorr := Γd.base.hDcorr
+  hDstep := Γd.base.hDstep
   hsm := Γd.base.hsm
   hsm' := Γd.base.hsm'
   hsm40 := Γd.base.hsm40

@@ -1,8 +1,8 @@
 module
 
+public import CoreLean.DomainPair1
+public import CoreLean.DomainPair3
 public import CoreLean.DomainPair7
-public import CoreLean.DomainPair6
-public import CoreLean.LCM3
 
 @[expose] public section
 

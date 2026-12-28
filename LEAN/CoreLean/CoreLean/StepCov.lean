@@ -37,7 +37,7 @@ variable {G : GaugeGroup N} {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedCon
 
 /-- The couplings and the old terms of a step with other data. -/
 abbrev _root_.CoreLean.RetainedUnit.StepCouplings.withD {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM} (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀)
-    (D : StepData hG 𝒢.S aV0 aV1 B₃ εBF) (h : B₃ * D.ε₁ ≤ cloc) : StepCouplings ρ (𝒢.withD D h) α₀ α₁ E₀ where
+    (D : StepData hG 𝒢.S aV0 aV1 B₃ εBF 𝒢.W) (h : B₃ * D.ε₁ ≤ cloc) : StepCouplings ρ (𝒢.withD D h) α₀ α₁ E₀ where
   g := 𝒞.g
   g_pos := 𝒞.g_pos
   T := 𝒞.T
@@ -53,6 +53,12 @@ structure _root_.CoreLean.RetainedUnit.StepGeometry.IsTorus (𝒢 : StepGeometry
   Λ : 𝒢.Λ = Set.univ
   bs : 𝒢.bs = bStarO 𝒢.S n
   OD : 𝒢.OD.IsTorus
+
+/-- The support of a step on the torus is the torus: it contains the points near `Ω_1 = 𝕋`. -/
+theorem _root_.CoreLean.RetainedUnit.StepGeometry.IsTorus.W_eq {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM} (h : 𝒢.IsTorus) :
+    𝒢.W = Set.univ :=
+  Set.eq_univ_of_forall fun x => 𝒢.near x (𝒢.S.ef x) (by rw [h.Ω 1 (by omega)]; trivial)
+    (by rw [dist_self]; exact mul_nonneg (Nat.cast_nonneg _) (Lattices.sp_pos 𝒢.S.Lpos 1).le)
 
 /-- The numbers of the theorems of this file: `(m, R)` bounds the block size, `(a₆, c₀, a)` the radii and the data, and `ρ` the
 size of the data. -/
@@ -87,7 +93,7 @@ theorem step_integral_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
     ∃ (m R : ℕ) (a₆ c₀ a : ℝ), 0 < a₆ ∧ 0 < c₀ ∧ 0 < a ∧ ∀ r : ℝ, 0 < r → ∃ εc : ℝ, 0 < εc ∧
     ∀ {ν : SettingNumbers} {κ mm cloc : ℝ} {k n mM : ℕ} {ρ : RefNumbers} {α₀ α₁ E₀ : ℝ} {𝔫 : FluctNums}
       {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM} {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀} (X : FluctStep 𝔫 𝒢 𝒞)
-      (𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀) {D' : StepData hG 𝒢.S aV0 aV1 B₃ εBF}
+      (𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀) {D' : StepData hG 𝒢.S aV0 aV1 B₃ εBF 𝒢.W}
       {h' : B₃ * D'.ε₁ ≤ cloc} (X' : FluctStep 𝔫 (𝒢.withD D' h') (𝒞.withD D' h')),
       𝔫.rM = rM → 𝔫.εf ≤ εc → 𝒢.IsTorus → CovNumbers P₀ ν B₃ mM m R a₆ c₀ a α₀ α₁ r 𝒢.D.ε₁ →
       ∀ B : Form1 N (nn (hS 𝒢.S) 𝒢.S.mT 𝒢.S.k (n + 1)), (∀ μ x, B μ x ∈ G.lie) → ‖B‖ ≤ r →
@@ -118,7 +124,7 @@ theorem step_integral_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
   obtain ⟨hAvG, hI, hExp⟩ := H 𝒢.S 𝒢.Q hSL 𝒢.numbers.P_eq (by rw [hϱ, 𝒢.numbers.layer_eq]; exact hN.layer)
     (by rw [hSL, 𝒢.numbers.mc_eq, 𝒢.mM_eq]; exact hN.mesh) (by rw [hβb, 𝒢.numbers.βd_eq]; exact hN.βd)
     (by rw [𝒢.mM_eq]; exact hN.hm) (by rw [hSL, 𝒢.mM_eq]; exact hN.hR) 𝒢.wide hn hT.Ω 𝒢.step.empty 𝒢.D.U (B₃ * 𝒢.D.ε₁)
-    (mul_nonneg hB₃.le 𝒢.D.ε₁_nonneg) hN.ε₁_le 𝒢.D.U_regular 𝒢.D.critical
+    (mul_nonneg hB₃.le 𝒢.D.ε₁_nonneg) hN.ε₁_le (StepData.U_regular_of_univ hT.W_eq 𝒢.D) (StepData.critical_of_univ hT.W_eq 𝒢.D)
   have hExp := hExp hN.α₀_pos hN.α₁_pos hN.α₀_le hN.α₁_le r hr.le hN.r_le hN.r_le_a
     (by rw [hCd]; unfold cubeEps; rw [haV, hCd']; exact hN.r_le_eps) B hB hBn hBU P t ht
   have hΩ : ∀ i z, z ∈ 𝒢.S.Ω i ↔ P.applyT z + 𝒢.S.ef t ∈ 𝒢.S.Ω i := fun i z => by
@@ -150,10 +156,11 @@ theorem step_integral_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
         RetainedUnit.isoForm P (SignedPerm.levelTrans 𝒢.S n t) (averaged 𝒢.S 𝒢.D.U n) ((𝒞.g : ℂ) • A) :=
       ((P.isoFormL (SignedPerm.levelTrans 𝒢.S n t) (averaged 𝒢.S 𝒢.D.U n)).map_smul (𝒞.g : ℂ) A).symm
     obtain ⟨Un, hM1, hM2, e1, e2, e3, -, e4⟩ := hE σ σ' s1 s2 s3 s4 s1' s2' s3' A hA
-    refine ⟨Un, P.config t Un, hM1, ?_, ?_⟩
-    · rw [hVn, hsm, hD']; exact hM2
+    refine ⟨Un, P.config t Un, supportedMinimalField_of_univ (T := oldSeq 𝒢.S n) hT.W_eq hM1, ?_, ?_⟩
+    · refine supportedMinimalField_of_univ (T := oldSeq 𝒢.S n) hT.W_eq ?_
+      rw [hVn, hsm, hD']; exact hM2
     · unfold StepGeometry.dExp
-      show -((𝒞.g : ℂ) ^ 2)⁻¹ * (action (P.config t Un) - action D'.U + gaugeFix 𝒢.S n σ'.Vref (Bprime σ' ((𝒞.g : ℂ) •
+      show -((𝒞.g : ℂ) ^ 2)⁻¹ * (actionOn (oldSeq 𝒢.S n) 𝒢.W (P.config t Un) - actionOn (oldSeq 𝒢.S n) 𝒢.W D'.U + gaugeFix 𝒢.S n σ'.Vref (Bprime σ' ((𝒞.g : ℂ) •
           RetainedUnit.isoForm P (SignedPerm.levelTrans 𝒢.S n t) (averaged 𝒢.S 𝒢.D.U n) A))) +
         ((∑ c ∈ σ'.cset, Jc σ' hG (σ'.Cmap ((𝒞.g : ℂ) •
             RetainedUnit.isoForm P (SignedPerm.levelTrans 𝒢.S n t) (averaged 𝒢.S 𝒢.D.U n) A)) c) +
@@ -161,14 +168,16 @@ theorem step_integral_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
             RetainedUnit.isoForm P (SignedPerm.levelTrans 𝒢.S n t) (averaged 𝒢.S 𝒢.D.U n) A) b.1 b.2))) +
         ∑ᶠ (τ : OldTerm 𝒢.S) (_ : τ.Mem 𝒢.OD), (τ.value hG 𝒢.OD (fun j => (𝒞.T j).E) 𝒞.β (P.config t Un) -
           τ.value hG 𝒢.OD (fun j => (𝒞.T j).E) 𝒞.β D'.U) = _
-      rw [hsm, hD', e1, e2, e3, (e4 𝒢.OD hT.OD 𝒞.T 𝒞.β).1, P.action_config, P.action_config]
+      rw [(actionOn_of_univ (T := oldSeq 𝒢.S n) hT.W_eq hM2.1.1).trans (P.action_config t Un), ((actionOn_of_univ (T := oldSeq 𝒢.S n) hT.W_eq D'.U_G).trans (congrArg _ hD')).trans (P.action_config t 𝒢.D.U),
+        actionOn_of_univ (T := oldSeq 𝒢.S n) hT.W_eq hM1.1.1, actionOn_of_univ (T := oldSeq 𝒢.S n) hT.W_eq 𝒢.D.U_G, hsm, hD', e1, e2, e3, (e4 𝒢.OD hT.OD 𝒞.T 𝒞.β).1]
+      rfl
   · -- the determinants
     intro hq hq' σ₀
-    have hσ : ∀ {D₁ : StepData hG 𝒢.S aV0 aV1 B₃ εBF} {h₁ : B₃ * D₁.ε₁ ≤ cloc} (Y : FluctStep 𝔫 (𝒢.withD D₁ h₁) (𝒞.withD D₁ h₁)),
+    have hσ : ∀ {D₁ : StepData hG 𝒢.S aV0 aV1 B₃ εBF 𝒢.W} {h₁ : B₃ * D₁.ε₁ ≤ cloc} (Y : FluctStep 𝔫 (𝒢.withD D₁ h₁) (𝒞.withD D₁ h₁)),
         Y.σ.Vref = averaged 𝒢.S D₁.U n ∧ Y.σ.cset = Finset.univ.filter (· ∈ cO 𝒢.S n) ∧
           ∀ b, b ∈ Y.σ.bset ↔ b ∈ bO 𝒢.S n := fun {D₁ h₁} Y => by
       have hU : (pt hG D₁.U (bgW hG (T := walkSeq 𝒢.S n 𝔫.mw Y.hmw Y.hC) D₁.U)).U = D₁.U :=
-        congrArg Quad.U (pt_bgW (T := walkSeq 𝒢.S n 𝔫.mw Y.hmw Y.hC) hG D₁.U_regular.1)
+        congrArg Quad.U (pt_bgW (T := walkSeq 𝒢.S n 𝔫.mw Y.hmw Y.hC) hG D₁.U_G)
       refine ⟨Y.bg.st.1.trans (congrArg (fun V => RetainedUnit.Vq (hS 𝒢.S) 𝒢.S.mT 𝒢.S.k V n) hU),
         (setting_hyps Y.bg.st.2.1 Y.bg.st.2.2).1, fun b => (Y.bg.st.2.2 b).trans (iff_of_true (Or.inl ?_) ?_)⟩
       all_goals
@@ -191,15 +200,15 @@ theorem step_integral_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
       by_cases hx : ∀ b ∈ 𝒢.bs, 𝒞.g * ‖X.field x b.1 b.2‖ < 𝔫.εf
       · have hF : 𝒢.IsRealField 𝒞.g 𝔫.εf (X.field x) := X.field_real x hx
         obtain ⟨Un, hM1, -, -, -, -, ⟨f1, f2, f3⟩, e4⟩ := hE σ σ' s1 s2 s3 s4 s1' s2' s3' _ hF
-        have a1 : (action Un).im = 0 := action_im_zero_of_real 𝒢.S G hM1.1.1
-        have a2 : (action 𝒢.D.U).im = 0 := action_im_zero_of_real 𝒢.S G 𝒢.D.U_regular.1
+        have a1 : (actionOn (oldSeq 𝒢.S n) 𝒢.W Un).im = 0 := actionOn_im _ _ _
+        have a2 : (actionOn (oldSeq 𝒢.S n) 𝒢.W 𝒢.D.U).im = 0 := actionOn_im _ _ _
         have hg : -((𝒞.g : ℂ) ^ 2)⁻¹ = ((-(𝒞.g ^ 2)⁻¹ : ℝ) : ℂ) := by push_cast; ring
         have h1 : (𝒢.dExp 𝒞 σ (X.field x) Un).im = 0 := by
           unfold StepGeometry.dExp
           rw [Complex.add_im, Complex.add_im, Complex.add_im, f2, f3, (e4 𝒢.OD hT.OD 𝒞.T 𝒞.β).2 hR, hg, Complex.im_ofReal_mul,
             Complex.add_im, Complex.sub_im, a1, a2, f1]
           ring
-        rw [hd x hF Un hM1, Complex.im_ofReal_mul, Complex.exp_im, h1, Real.sin_zero, mul_zero, mul_zero]
+        rw [hd x hF Un (supportedMinimalField_of_univ (T := oldSeq 𝒢.S n) hT.W_eq hM1), Complex.im_ofReal_mul, Complex.exp_im, h1, Real.sin_zero, mul_zero, mul_zero]
       · have h0 : X.cutP x = 0 := by
           push Not at hx
           obtain ⟨b, hb, hbx⟩ := hx
@@ -220,7 +229,7 @@ theorem step_exp_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
     ∃ (m R : ℕ) (a₆ c₀ a : ℝ), 0 < a₆ ∧ 0 < c₀ ∧ 0 < a ∧ ∀ r : ℝ, 0 < r → ∃ εc : ℝ, 0 < εc ∧
     ∀ {ν : SettingNumbers} {κ mm cloc : ℝ} {k n mM : ℕ} {ρ : RefNumbers} {α₀ α₁ E₀ : ℝ} {𝔫 : FluctNums}
       {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM} {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀} (X : FluctStep 𝔫 𝒢 𝒞)
-      (𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀) {D' : StepData hG 𝒢.S aV0 aV1 B₃ εBF}
+      (𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀) {D' : StepData hG 𝒢.S aV0 aV1 B₃ εBF 𝒢.W}
       {h' : B₃ * D'.ε₁ ≤ cloc} (X' : FluctStep 𝔫 (𝒢.withD D' h') (𝒞.withD D' h')),
       𝔫.rM = rM → 𝔫.F.cGam ≤ cΓ → 𝔫.γ ≤ γ₀ → 𝔫.εf ≤ εc → 𝒢.IsTorus →
       CovNumbers P₀ ν B₃ mM m R a₆ c₀ a α₀ α₁ r 𝒢.D.ε₁ →

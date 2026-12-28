@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.VW3c5
+public import CoreLean.SupW2
+public import CoreLean.TW12
 
 @[expose] public section
 
@@ -121,7 +122,7 @@ lemma near_dF (K : ℕ) (hRM : 4 * (K + 1 + (S.L : ℝ) ^ 2) * S.L ≤ ((S.R * S
     _ ≤ 4 * (K + 1 + (S.L : ℝ) ^ 2) * S.L := by gcongr; exact pow_ratio_le _
     _ = 4 * S.L * (K + 1 + (S.L : ℝ) ^ 2) := by ring
 
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 /-- **The forward differences of `h_□²λ`**: `‖D_{𝐔,μ}(h_□²λ)(x)‖ ≤ (1 + 2C_{pu}L⁴/M_w)N_{y'}(λ)` for the block of `x`. -/
 lemma dfw_hsq_le (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)) (q : Cube S hM hR)

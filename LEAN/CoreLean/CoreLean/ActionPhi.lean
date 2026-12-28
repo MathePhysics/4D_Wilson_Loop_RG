@@ -1,8 +1,7 @@
 module
 
+public import CoreLean.NearDerivChart
 public import CoreLean.ActionIdentity
-public import CoreLean.CubicGradient
-public import CoreLean.ZoneSelf
 
 @[expose] public section
 

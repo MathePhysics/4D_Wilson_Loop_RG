@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.SS6a
 public import CoreLean.LP4u
 
 @[expose] public section

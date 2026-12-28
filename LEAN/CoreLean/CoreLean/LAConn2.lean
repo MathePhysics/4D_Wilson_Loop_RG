@@ -1,8 +1,8 @@
 module
 
+public import CoreLean.GridDG3
+public import CoreLean.LACentres
 public import CoreLean.LAConn1
-public import CoreLean.ParamLocR
-public import CoreLean.LAIII7
 
 @[expose] public section
 

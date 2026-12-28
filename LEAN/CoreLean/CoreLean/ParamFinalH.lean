@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.ParamFinalD
+public import CoreLean.ParamFinalF
 public import CoreLean.ParamFinalG
 
 @[expose] public section

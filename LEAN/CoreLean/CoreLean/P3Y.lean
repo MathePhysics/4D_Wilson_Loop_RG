@@ -1,6 +1,9 @@
 module
 
-public import CoreLean.MW4c2b
+public import CoreLean.AveragingCut
+public import CoreLean.SBW64
+public import CoreLean.MW4c0
+public import CoreLean.MW4c2a
 
 @[expose] public section
 
@@ -31,7 +34,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 /-- **The family of `Y` on one sequence.** -/
 theorem y_family_perS {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM}
     {hR : 12 * S.L ≤ S.R} {RW : ℕ} (hRW2 : 2 ≤ RW) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
-    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+    {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
     {β ccube cL cw₁ aw aw₁ Clf Bw δ₀ δ₁ δsf : ℝ} (hClf : 0 ≤ Clf) (hBw : 0 ≤ Bw) (hδ₀ : 0 < δ₀)
     (hc1 : ccube ≤ cw₁) (hc3 : ccube ≤ cL) (ha1 : aw ≤ aw₁) (hδQ : δ₀ ≤ δ₁) (hδG : δ₀ / 4 ≤ δsf / 2 ^ 17)
     (hBr4 : (S.toContSeq).r1 (1 / 4) (δ₀ / 4) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
@@ -44,21 +47,21 @@ theorem y_family_perS {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
       (walkZ hD RW) bQ KQ)
     (hQU : ∀ q (Φ Φ' : Quad S N), Φ.U = Φ'.U → KQ q Φ = KQ q Φ')
     (eQ : ∀ Φ : Quad S N, Admissible hD RW (Qu (hM := hM) (hR := hR) (N := N) G cL) Set.univ Φ →
-      IsWalkExpansion KQ Φ (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)))
+      IsWalkExpansion KQ Φ ((LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)).comp (sigF1 N hD)))
     (hQsf : IsWalkFamily G (dataKind S) sourceKind1 (Qu (hM := hM) (hR := hR) (N := N) G cL) Clf 0 (δ₁ / 4)
       (walkZ hD RW) bQs KQs)
     (hQsU : ∀ q (Φ Φ' : Quad S N), Φ.U = Φ'.U → KQs q Φ = KQs q Φ')
     (eQs : ∀ Φ : Quad S N, Admissible hD RW (Qu (hM := hM) (hR := hR) (N := N) G cL) Set.univ Φ →
-      IsWalkExpansion KQs Φ (LinearMap.toContinuousLinearMap
-        (QseqStar S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)))
+      IsWalkExpansion KQs Φ ((LinearMap.toContinuousLinearMap
+        (QseqStar S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)).comp (sigDat N hD)))
     {IG : Type} {ωG : IG → RWalk hD 2} {bG : IG → ℝ}
     {KG : IG → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ] Form1 N (SequenceAverages.N0 S)}
     (hGf : IsWalkFamily G sourceKind1 (fieldKind1 β) (Qw (hM := hM) (hR := hR) (N := N) G cw₁) (2 * Bw) 1
       (δsf / 2 ^ 17) ωG bG KG)
     (eG : ∀ Φ : Quad S N, Admissible hD 2 (Qw (hM := hM) (hR := hR) (N := N) G cw₁) Set.univ Φ →
-      WalkConfig G S Set.univ aw₁ Φ.U →
+      WalkConfig G S ΩD aw₁ Φ.U →
       IsWalkExpansion KG Φ (LinearMap.toContinuousLinearMap (SFBounds.GsD S hG (fun _ => True)
-        (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) Φ.U 1 (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT))))
+        (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) Φ.U 1 (S.ef ⁻¹' ΩD)
         (PairConcrete.aC_ne S)))) :
     let ωY := tripleWalk (walkZ hD RW) (fun ι => (ωG ι).lift hRW2) (walkZ hD RW)
     let KY := fun (t : TripleIdx (walkZ hD RW) (fun ι => (ωG ι).lift hRW2) (walkZ hD RW)) (Φ : Quad S N) =>
@@ -69,8 +72,8 @@ theorem y_family_perS {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
           Clf ^ 2 * (2 * Bw)) 2 (δ₀ / 16) ωY bY KY ∧
       (∀ ι, ∀ c ∈ (ωY ι).cubes, c.2 ≤ 2) ∧ (∀ ι (Φ Φ' : Quad S N), Φ.U = Φ'.U → KY ι Φ = KY ι Φ') ∧
       (∀ Φ : Quad S N, Admissible hD RW (Qu (hM := hM) (hR := hR) (N := N) G ccube) Set.univ Φ →
-        WalkConfig G S Set.univ aw Φ.U →
-        IsWalkExpansion KY Φ (yop S hG (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))) Φ.U)) := by
+        WalkConfig G S ΩD aw Φ.U →
+        IsWalkExpansion KY Φ (yop S hG (S.ef ⁻¹' ΩD) Φ.U)) := by
   intro ωY KY
   have suL : ∀ q r Φ, Φ ∈ Qu (hM := hM) (hR := hR) (N := N) G ccube q r →
       Φ ∈ Qu (hM := hM) (hR := hR) (N := N) G cL q r := fun q r Φ h => Qu_mono' G hc3 q r h
@@ -107,7 +110,8 @@ theorem y_family_perS {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {hM : 12
     rw [hQU _ _ _ h, reset_U KG _ _ _ h, hQsU _ _ _ h]
   · exact IsWalkExpansion.of_eq (block_walks_expansion (hD := hD) hsep hδ₀ hBr4 hBr8 hBlog hQu hGu hQsu
       Φ _ _ _ hΦ (eQ Φ (hΦ.of_sub suL)) (IsWalkExpansion.reset (eG Φ.reset (hadmG Φ hΦ) (walkConfig_mono ha1 hWC)))
-      (eQs Φ (hΦ.of_sub suL))) (ContinuousLinearMap.ext fun _ => rfl)
+      (eQs Φ (hΦ.of_sub suL)))
+      (Eq.trans (qgq_sig hG hD _ _ (cinv_piF1_supp hG _) Φ.U) (ContinuousLinearMap.ext fun _ => rfl))
 
 end WalkFamilies
 end CoreLean

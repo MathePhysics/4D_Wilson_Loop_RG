@@ -30,10 +30,11 @@ second order terms of a covariant family, as used for the one-loop integrands of
 * `Representation.fderiv_fderiv_apply_of_covariant`: the second derivative is covariant.
 * `Representation.IsCovariantNear.comp`, `Representation.IsCovariantNear.add`,
   `Representation.IsCovariantNear.neg`, `Representation.IsCovariantNear.sub`,
-  `Representation.IsCovariantNear.add_const`: the composites, sums and differences of covariant
-  families, and their sums with intertwining maps, are covariant.
-* `Representation.IsCovariantNear.congr_of_eventuallyEq`: covariance near `0` depends only on the
-  germ at `0`.
+  `Representation.IsCovariantNear.const_smul`, `Representation.IsCovariantNear.add_const`: the
+  composites, sums, differences and multiples of covariant families, and their sums with
+  intertwining maps, are covariant.
+* `Representation.IsCovariantNear.congr_of_eventuallyEq`, `Representation.IsCovariantNear.congr`:
+  covariance near `0` depends only on the germ at `0`.
 * `Representation.IsCovariantNear.isIntertwiningMap_apply_zero`: the value at `0` of a family
   covariant near `0` commutes with the representations.
 * `Representation.IsCovariantNear.adjoint`: the transposes of a covariant family are covariant,
@@ -156,6 +157,14 @@ theorem IsCovariantNear.sub {B : E → V →L[𝕜] W} (hA : τ.IsCovariantNear 
 
 omit [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 V]
   [FiniteDimensional 𝕜 W] in
+/-- **The multiples of covariant families are covariant.** -/
+theorem IsCovariantNear.const_smul (hA : τ.IsCovariantNear ρ σ A x₀) (r : 𝕜) :
+    τ.IsCovariantNear ρ σ (fun x ↦ r • A x) x₀ := fun g ↦ by
+  filter_upwards [hA g] with x hx
+  rw [ContinuousLinearMap.toLinearMap_smul, ContinuousLinearMap.toLinearMap_smul, hx, map_smul]
+
+omit [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 V]
+  [FiniteDimensional 𝕜 W] in
 /-- **Covariance near `0` depends only on the germ at `0`**: the representation `τ` fixes `0`, so
 when it is continuous at `0`, `B(τ_g x) = A(τ_g x)` for `x` near `0` when `B = A` near `0`.  On a
 finite-dimensional `E` the continuity is automatic (`LinearMap.continuous_of_finiteDimensional`). -/
@@ -164,6 +173,13 @@ theorem IsCovariantNear.congr_of_eventuallyEq {B : E → V →L[𝕜] W} (hA : �
   have hτ : Filter.Tendsto (τ g) (𝓝 0) (𝓝 0) := by simpa only [map_zero] using (hτ g).tendsto
   filter_upwards [hA g, h, hτ.eventually h] with x hx hBA hτBA
   rw [hτBA, hx, hBA]
+
+omit [FiniteDimensional 𝕜 V] [FiniteDimensional 𝕜 W] in
+/-- **The covariance near `0` is a property of the germ at `0`**, on a finite-dimensional space,
+where the representation `τ` is continuous (`IsCovariantNear.congr_of_eventuallyEq`). -/
+theorem IsCovariantNear.congr (hA : τ.IsCovariantNear ρ σ A 0) {B : E → V →L[𝕜] W}
+    (h : B =ᶠ[𝓝 0] A) : τ.IsCovariantNear ρ σ B 0 :=
+  hA.congr_of_eventuallyEq (fun g ↦ (τ g).continuous_of_finiteDimensional.continuousAt) h
 
 omit [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 V]
   [FiniteDimensional 𝕜 W] in

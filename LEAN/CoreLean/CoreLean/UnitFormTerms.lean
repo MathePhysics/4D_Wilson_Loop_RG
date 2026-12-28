@@ -34,24 +34,27 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 variable {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R}
 
 /-- `h̄_□²`. -/
-def hsq (hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT T.L T.mT)))) (q : Cube T hM hR) (c : LBond T) : ℝ :=
+def hsq {ΩD : Set (Tor (ellT T.L T.mT))} (hD : GridDirichlet T hM hR ΩD) [Fact (T.IsWide ΩD)] (q : Cube T hM hR) (c : LBond T) : ℝ :=
   hWDir T hM hR hD q (cm c) ^ 2
 
-/-- **`Σ_□h̄_□²A = A`** on the torus. -/
-lemma sum_hsq_comp (hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT T.L T.mT))))
-    (A : (LBond T → Mat) →L[ℂ] (LBond T → Mat)) :
+/-- **`Σ_□h̄_□²A = A`** for an operator whose values vanish at the bonds with the base point outside `Ω_D`. -/
+lemma sum_hsq_comp {ΩD : Set (Tor (ellT T.L T.mT))} (hD : GridDirichlet T hM hR ΩD) [Fact (T.IsWide ΩD)]
+    (A : (LBond T → Mat) →L[ℂ] (LBond T → Mat)) (hA : ∀ f c, T.ef (cm c) ∉ ΩD → A f c = 0) :
     ∑ q : {q : Cube T hM hR // (toDomainsDirichlet T hM hR hD).InD q}, (hMul (hsq hD q.1)).comp A = A := by
   ext f c : 2
   rw [ContinuousLinearMap.sum_apply, Finset.sum_apply]
   simp only [ContinuousLinearMap.comp_apply, hMul_apply, hsq]
-  rw [← Finset.sum_smul, ← Complex.ofReal_sum, hWDir_sum_D hD (Set.mem_univ _), Complex.ofReal_one, one_smul]
+  by_cases hc : T.ef (cm c) ∈ ΩD
+  · rw [← Finset.sum_smul, ← Complex.ofReal_sum, hWDir_sum_D hD hc, Complex.ofReal_one, one_smul]
+  · simp only [hA f c hc, smul_zero, Finset.sum_const_zero]
 
 /-- The terms of one cube sum to the operator: `Σ_□𝒯_□ = A` for `𝒯_□ = h̄_□²A`, as an expansion. -/
-lemma hsq_expansion (hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT T.L T.mT))))
-    (A : Quad T N → (LBond T → Mat) →L[ℂ] (LBond T → Mat)) (Φ : Quad T N) :
+lemma hsq_expansion {ΩD : Set (Tor (ellT T.L T.mT))} (hD : GridDirichlet T hM hR ΩD) [Fact (T.IsWide ΩD)]
+    (A : Quad T N → (LBond T → Mat) →L[ℂ] (LBond T → Mat)) (Φ : Quad T N)
+    (hA : ∀ f c, T.ef (cm c) ∉ ΩD → A Φ f c = 0) :
     IsWalkExpansion (fun (q : {q : Cube T hM hR // (toDomainsDirichlet T hM hR hD).InD q}) Φ =>
       (hMul (hsq hD q.1)).comp (A Φ)) Φ (A Φ) := fun f => by
-  have h := sum_hsq_comp hD (A Φ)
+  have h := sum_hsq_comp hD (A Φ) hA
   have hs := hasSum_fintype (fun q : {q : Cube T hM hR // (toDomainsDirichlet T hM hR hD).InD q} =>
     (hMul (hsq hD q.1)).comp (A Φ) f)
   rwa [← ContinuousLinearMap.sum_apply, h] at hs
@@ -59,7 +62,7 @@ lemma hsq_expansion (hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT T.L T
 /-- **(W1) the outputs of `h̄_□²A` vanish off `□̃⁴`**: the block point of a bond of the layers is its first end
 (`layerInitialCenter_val`), at which `h_□` vanishes off `□̃⁰` (`hWDir_zero_of_not_mem0`). -/
 lemma hsq_blk_zero (hRM : T.L ≤ T.R * T.L ^ T.mM)
-    (hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT T.L T.mT)))) (q : Cube T hM hR)
+    {ΩD : Set (Tor (ellT T.L T.mT))} (hD : GridDirichlet T hM hR ΩD) [Fact (T.IsWide ΩD)] (q : Cube T hM hR)
     (A : (LBond T → Mat) →L[ℂ] (LBond T → Mat)) (U : Config N (SequenceAverages.N0 T)) (f : LBond T → Mat)
     (y : WalkLocal.Bp T) (hy : y.1 ∉ enl q 4) :
     (dataKind T).blk U ((hMul (hsq hD q)).comp A f) y = 0 := by

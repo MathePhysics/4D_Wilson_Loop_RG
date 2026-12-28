@@ -1,10 +1,12 @@
 module
 
-public import CoreLean.WilsonLoop.Core.FinerGeometry
-public import CoreLean.StepActGridSet
-public import CoreLean.PairTerms10
-public import CoreLean.LAIII9
 public import CoreLean.CubeField6
+public import CoreLean.LAIII9
+public import CoreLean.PairTerms10
+public import CoreLean.StepActGridSet
+public import CoreLean.WilsonLoop.Core.FinerGeometry
+public import CoreLean.WilsonLoop.Core.FinerNumbers
+public import CoreLean.WilsonLoop.Core.StepGrid
 
 /-!
 # The cubes of the terms of finer scales

@@ -38,7 +38,7 @@ theorem pair_bound_bg {G : GaugeGroup N} (hG : G.LieInput) : ∃ cζ : ℝ, 0 < 
       (Θc : ∀ (m : Fin (n + 1)) (_ : {k : Fin 4 → Fin (stepQ S m) // IsGood S m k}),
         Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
       (j : ℕ) (z : Site (SequenceAverages.N0 S)), (OldTerm.pair j z).Mem OD →
-    ∀ (Bβ : ℝ), |β j| ≤ Bβ → ∀ α : ℝ, RegularField S hG U₀ α → 0 ≤ α →
+    ∀ (Bβ : ℝ), |β j| ≤ Bβ → ∀ (α : ℝ) {W : Set (Site (SequenceAverages.N0 S))}, SupportNear S W → RegularOn S hG W U₀ α → 0 ≤ α →
       Real.sqrt N * ((S.L : ℝ) ^ 2 * α) ≤ 1 / 512 →
     ∀ h₁ w : ℝ, 0 ≤ h₁ → 0 ≤ w → w ≤ 1 → (2 + cζ) * ((S.L : ℝ) ^ 2 * h₁) ≤ 1 / 512 →
     ∀ (i : GIdx S n) (H : Form1 N (SequenceAverages.N0 S)),
@@ -49,7 +49,7 @@ theorem pair_bound_bg {G : GaugeGroup N} (hG : G.LieInput) : ∃ cζ : ℝ, 0 < 
           (S.L : ℝ) ^ 2) * h₁ * w := by
   obtain ⟨cζ, hcζ, hKA⟩ := KAction_bound_bg (N := N) hG
   refine ⟨cζ, hcζ, ?_⟩
-  intro S n hn hR hΩ hML Q OD E β cZ U₀ hc Θc j z hmem Bβ hBβ α hreg hα hsα h₁ w hh₁ hw0 hw1 hsh i H hH
+  intro S n hn hR hΩ hML Q OD E β cZ U₀ hc Θc j z hmem Bβ hBβ α W hWn hreg hα hsα h₁ w hh₁ hw0 hw1 hsh i H hH
   have hL2 : (0 : ℝ) ≤ (S.L : ℝ) ^ 2 := by positivity
   set h := (S.L : ℝ) ^ 2 * (h₁ * w) with hhd
   have hh0 : 0 ≤ h := mul_nonneg hL2 (mul_nonneg hh₁ hw0)
@@ -58,7 +58,7 @@ theorem pair_bound_bg {G : GaugeGroup N} (hG : G.LieInput) : ∃ cζ : ℝ, 0 < 
     mul_le_mul_of_nonneg_left (mul_le_of_le_one_right hh₁ hw1) hL2
   have hc2 : 0 ≤ 2 + cζ := by linarith only [hcζ]
   have hsh' : (2 + cζ) * h ≤ 1 / 512 := (mul_le_mul_of_nonneg_left hhL hc2).trans hsh
-  have hb := hKA S n hn hR hΩ hML OD j z hmem (β j) i U₀ α hreg hα H h hh0 hsα hsh' hH
+  have hb := hKA S n hn hR hΩ hML OD j z hmem (β j) i U₀ α hWn hreg hα H h hh0 hsα hsh' hH
   have ha : 0 ≤ 28800 * Real.sqrt N * (2 + cζ) := mul_nonneg (by positivity) hc2
   have hP : (S.L : ℝ) ^ 2 * α + (2 + cζ) * h ≤ (S.L : ℝ) ^ 2 * α + (2 + cζ) * ((S.L : ℝ) ^ 2 * h₁) := by
     linarith only [mul_le_mul_of_nonneg_left hhL hc2]

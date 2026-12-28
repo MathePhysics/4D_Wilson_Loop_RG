@@ -10,8 +10,8 @@ public import CoreLean.RetainedLandauBoxRegular
 `prop:landau-variants` (`RetainedBoxGaugeTheorem`, with `R₁ = 21L`) on the cover box `□^g` of `□̃^{r+9}` at the cell
 width `w = L^{m₁+j}`, with the side `M' = max cells · L^{m₁} ≤ 2(r + 10)L^{m_w} + 2L^{m₁} ≤ M_⋆` in the unit `a_j`
 (`boxCells_le`), the gauge field `U` reduced from the cover, and the number `L³t`: the cover bounds of the plaquettes
-and the currents on `□^e` come from `retained_base_cover_field_bounds`, the points of `□^e` lying in
-`Y^{♯∼} ∩ Ω_{j−1}` (AA2e).
+and the currents on `□^e` come from `retained_base_cover_field_bounds` on a set `Z` for which the points of `□^e` lie in
+`Z ∩ Ω_{j−1}` (AA2e: `Z = Y^{♯∼}`, and `Z` a support of the step).
 * `boxCells_le`, `cube_box_gauge`. -/
 
 open scoped Matrix.Norms.L2Operator
@@ -57,16 +57,16 @@ theorem cube_box_gauge {G : GaugeGroup N} (hG : G.LieInput) (L m₁ : ℕ) (hL3 
     ∀ {S : SeqDom} {n mw RW : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       S.L = L → n < S.k → 10 * S.L ^ S.mM < S.L ^ S.mT → (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM →
       6 * S.L * (21 * S.L) * S.L ^ m₁ ≤ S.L ^ mw →
-      ∀ {Ysh : Set (Tor (ellT S.L S.mT))}, IsCubeUnion S (gridSide S (S.L ^ S.mM) n) Ysh →
       ∀ (U : Config N (SequenceAverages.N0 S)) {t : ℝ}, 0 ≤ t → (∀ μ x, U μ x ∈ G.carrier) →
-      RetainedBaseFieldBounds (S := S) hG (fineSet S (tilde S (gridSide S (S.L ^ S.mM) n) Ysh)) U t →
+      ∀ {Z : Set (Site (SequenceAverages.N0 S))}, RetainedBaseFieldBounds (S := S) hG Z U t →
       ∀ {q : Cube (walkSeq S n mw hmw hC) hM hR}, (toDomainsDirichlet _ hM hR hD).InD q → ∀ {r : ℕ}, r ≤ RW →
-      enl q (r + 9) ⊆ fineSet S Ysh →
       ∀ (hw : Odd (S.L ^ (m₁ + (q.1 : ℕ)))),
+      (∀ x ∈ (boxOf (S.L ^ (m₁ + (q.1 : ℕ))) hw.pos (cubeLo hM hR q (r + 9)) (cubeHi hM hR q (r + 9))
+        (cubeLo_le_hi hM hR q (r + 9))).fineSites (S.L ^ (m₁ + (q.1 : ℕ))) (21 * S.L * S.L ^ (m₁ + (q.1 : ℕ))),
+        projZ S x ∈ Z ∩ S.toDomSeq.Ω ((q.1 : ℕ) - 1)) →
       let B := boxOf (S.L ^ (m₁ + (q.1 : ℕ))) hw.pos (cubeLo hM hR q (r + 9)) (cubeHi hM hR q (r + 9))
         (cubeLo_le_hi hM hR q (r + 9))
       let M' := (Finset.univ.sup B.cells) * S.L ^ m₁
@@ -82,7 +82,7 @@ theorem cube_box_gauge {G : GaugeGroup N} (hG : G.LieInput) (L m₁ : ℕ) (hL3 
             (BB * M' * ((S.L : ℝ) ^ 3 * t)) A) := by
   obtain ⟨cB, BB, hcB, hBB, hG'⟩ := hBox hL3 hOdd hSize
   refine ⟨cB, BB, hcB, hBB, ?_⟩
-  intro S n mw RW hmw hC hM hR hD hSL hnk hT10 hsz h126 Ysh hY U t ht hUG hField q hq r hr hsub hw B M'
+  intro S n mw RW hmw hC hM hR ΩD hD hWD hSL hnk hT10 hsz h126 U t ht hUG Z hField q hq r hr hw hZ B M'
   subst hSL
   have hj : (q.1 : ℕ) ≤ n := scale_le_of_InD hD hq
   have hjk : (q.1 : ℕ) ≤ S.k := by omega
@@ -99,8 +99,7 @@ theorem cube_box_gauge {G : GaugeGroup N} (hG : G.LieInput) (L m₁ : ℕ) (hL3 
   -- the cover bounds
   have hP : ∀ x ∈ B.fineSites (S.L ^ (m₁ + (q.1 : ℕ))) (21 * S.L * S.L ^ (m₁ + (q.1 : ℕ))),
       reduceCover (SequenceAverages.N0 S) x ∈
-        fineSet S (tilde S (gridSide S (S.L ^ S.mM) n) Ysh) ∩ S.toDomSeq.Ω ((q.1 : ℕ) - 1) :=
-    fun x hx => bigBox_points hD hnk hT10 hsz h126 hY hq hr hsub hw hx
+        Z ∩ S.toDomSeq.Ω ((q.1 : ℕ) - 1) := hZ
   have hLocal := retained_base_cover_field_bounds (S := S) hG ht hField hjk hP
   have hle : ∀ μ, B.cells μ * S.L ^ m₁ ≤ M' := fun μ =>
     Nat.mul_le_mul_right _ (Finset.le_sup (Finset.mem_univ μ))

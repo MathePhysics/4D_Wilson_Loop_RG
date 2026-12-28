@@ -1,8 +1,8 @@
 module
 
+public import CoreLean.ActionKerTensor
 public import CoreLean.ActionChainDecay
 public import CoreLean.CoverInfinite
-public import CoreLean.PolTorusComplex
 
 @[expose] public section
 

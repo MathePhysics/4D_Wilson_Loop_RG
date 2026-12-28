@@ -45,12 +45,17 @@ def XqD [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceA
     RpL (cubeT hM hR hq hme heM)
 
 /-- **The local block inverse carried to the sites**: `extB_□C_□RpL_□`. -/
-def CqD [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S)) :
+def CqX (Ωq : Set (Site (SequenceAverages.N0 S))) [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S)) :
     Module.End ℂ (Site (SequenceAverages.N0 S) → Mat) :=
   extBL (cubeT hM hR hq hme heM) ∘ₗ
     blockInvD (cubeT hM hR hq hme heM) hG (fun _ => True) (fun W => LogM (W : Mat)) U 1
-      (cubeD (S := S) hM hR hq hme heM) ∘ₗ
+      Ωq ∘ₗ
     RpL (cubeT hM hR hq hme heM)
+
+/-- `CqX` for the cube of `□` as the Dirichlet set. -/
+abbrev CqD [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S)) :
+    Module.End ℂ (Site (SequenceAverages.N0 S) → Mat) :=
+  CqX hM hR hq hme heM (cubeD (S := S) hM hR hq hme heM) hG U
 
 include hq in
 /-- **Near the cube the points of the two determining sets coincide.** -/

@@ -1,329 +1,263 @@
 module
 
-public import CoreLean.CubeRepCharts
-public import CoreLean.RAF34
-public import CoreLean.SeqDomExponents
-public import CoreLean.WilsonLoop.Core.StepDataBridge
-
-/-!
-# The uniform chart of `thm:critical`, and the chart of the old sequence of a step
-
-`thm:critical` and `lem:nearby-critical` (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`) give,
-at a regular critical configuration `U` with a small constant `α`, the chart `𝓗`, `𝓗₁`, `H₁`, `𝒜₁`
-of the critical configurations near `U`, with numbers which depend on `L` and `G` only.  This file
-states that chart once, on every sequence with a fixed block exponent `m` and a large separation
-(`CriticalChartNumbers.IsUniform`), and specialises it to the old sequence of a step.
-
-In the proof of `prop:action-fluctuation` the functions of `sec:critical-point` are those of the old
-sequence `𝕋 ⊃ Ω_1 ⊃ ⋯ ⊃ Ω_n`, regarded with a block size `M₁`, at the pair
-`(U_{n+1}, J(U_{n+1}))`: `U_{n+1}` is critical for the old sequence and lies in `𝔘(B₃ε₁)` (the
-remark after `def:step-setting`).
-
-The chart is upstream's: a `RetainedCriticalSolutionData` `d`, with the facts of `thm:critical` at
-`d` (`RetainedUnit.ChartFacts`: the conclusions of the theorem, the operators of the functional,
-the symmetry of `Δ^{(2)}`, the criticality of the base) and the conclusion of
-`lem:nearby-critical` for all nearby data (`RetainedUnit.NearbyClause`).
-
-## Main definitions
-
-* `CoreLean.WilsonLoop.CriticalChartNumbers`: the block exponent `m`, the separation `ρ`, the
-  bound `a` on the constant of the base, and the numbers of `thm:critical` and
-  `lem:nearby-critical`.
-* `CoreLean.WilsonLoop.CriticalChartNumbers.ChartAt`: the chart at a configuration, at these
-  numbers.
-* `CoreLean.WilsonLoop.CriticalChartNumbers.IsUniform`: the chart at every regular critical
-  configuration with `α ≤ a` of every sequence with the scale factor `L`, the block exponent `m`
-  and the separations `ρ ≤ RM`, `21L ≤ R`.
-* `CoreLean.WilsonLoop.CriticalChartNumbers.stepBlockSize`: the bound `M_c` on the block size of a
-  step for which the old sequence, regarded with the block size `L^m`, has these separations.
-
-## Main statements
-
-* `CoreLean.WilsonLoop.le_of_nearbyRegularConst_lt`: the constant `(1 + C_J)(1 + 10B₅) C_pf α` of
-  the critical configurations of `lem:nearby-critical` bounds `α`.
-* `CoreLean.WilsonLoop.CriticalChartNumbers.exists_isUniform`: the numbers exist, with the block
-  exponent above any given bound, and depend on `L`, `G` and that bound only (Core,
-  `thm:critical`, `lem:nearby-critical`).
-* `CoreLean.WilsonLoop.CriticalChartNumbers.IsUniform.exists_chartAt_oldSeq`: the chart of the old
-  sequence of upstream's step, regarded with the block size `L^m`.
-* `CoreLean.WilsonLoop.CriticalChartNumbers.IsUniform.exists_chartAt_of_isMinimal`,
-  `CoreLean.WilsonLoop.CriticalChartNumbers.IsUniform.exists_chartAt_stepBackground`: the chart of
-  the old sequence at a minimal configuration of our setting of a step (`DomainSeq.IsStepSetting`),
-  and at its background `U_{n+1}`, with the constant `max(B₃, 0) ε₁`, for all numbers `a^v_0`,
-  `a^v_1`, `B₃`.
-
-## Implementation notes
-
-* **The order of the choices.**  Upstream's `RetainedUnit.action_fluctuation` chooses the numbers
-  of `thm:minimiser` together with the chart.  Here the numbers of the chart come first, and the
-  smallness of the base enters only through `α ≤ a`; the numbers `a^v_0`, `a^v_1`, `B₃` of a step
-  are arbitrary, and the condition is `max(B₃, 0) ε₁ ≤ a`.  The users of the chart (the expansion
-  of the action in the fluctuation, `DomainSeq.exists_action_expMul_moveField_expansion`) choose
-  their radii after it, with the positive numbers which `CriticalChartNumbers` records.
-* **The block size.**  The chart lives on the old sequence regarded with the block size `L^m`, `m`
-  the exponent of upstream's common charts (`retained_nearby_common_charts_at_least_F`), not the
-  exponent `m₁` of `thm:minimiser` with which the Core regards the old sequence.  This suffices:
-  the chart is a statement about the critical configurations near `U`, which do not depend on the
-  block size, and the uniqueness in `thm:critical`(ii) identifies the two charts on the real data.
-  The bound `M_c = max(L^{m+3}, ⌈ρ⌉)` gives `m ≤ m_M` (recorded in the conclusion), the separations
-  of the reblocked sequence, and `10 L^m < L^{m_𝕋}` (`SeqDom.ten_mul_pow_lt_pow_mT`).
-* **`CriticalBall`.**  `exists_criticalBall` (`Core/CriticalBall.lean`) builds its chart from the
-  starting chart of upstream, which records `d.B = B_H` for the analyticity on a ball of complex
-  rows.  Upstream's common charts `RetainedNearbyCriticalPairFAt` do not record it, so that
-  `CriticalBall` is not derived from `IsUniform` here.
-
-## References
-
-* Core, `thm:critical`, `lem:nearby-critical`, `prop:action-fluctuation` and its proof ("The
-  minimiser", "The functional"), the remark after `def:step-setting`, `thm:minimiser`(i).
--/
+public import CoreLean.WilsonLoop.Core.StepBoundaryChange
 
 @[expose] public section
 
-open scoped Matrix.Norms.L2Operator Topology
-open Filter
+/-!
+# The change of variables of the step — the second part of `thm:step-identity`
+
+The integral over the fields on the Haar distributed bonds of a label is an integral over the field
+`V^{out}_n`, over `W ∈ 𝒲` and over the fluctuation `A` on `𝖻^*(Ω_{n+1})` with
+`g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n`, for an integrand which vanishes off the image of the coordinates
+`eq:step-field`.
+
+## Main statements
+
+* `GField.integral_glue_eq_integral_integral`: the splitting of the product Haar measure on a set
+  `B` of bonds along a subset `D`.
+* `setIntegral_lieForm_ball`: the substitution `B̃ = g A`.
+* `HistoryTests.StepIdentitySetting.integral_smul_eq_integral_stepField`: the change of variables.
+
+## References
+
+* Core, `thm:step-identity`, proof, "The change of variables"; `thm:fluctuation-coordinates`(iii).
+-/
+
+open Finset MeasureTheory
+
+open scoped ENNReal Matrix.Norms.L2Operator Pointwise
 
 noncomputable section
 
-namespace CoreLean.WilsonLoop
+namespace CoreLean
 
-open RetainedUnit Lattices SeqDom SequenceAverages SequenceIndex RetainedGauge RetainedVariational
-  MultiscaleAverages WalkLocal
+namespace WilsonLoop
 
-variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
+open Cubes CubeGrid GaugeGroup GaugeGroup.LieSpace
 
-/-- **The numbers of the uniform chart** (Core, `thm:critical`, `lem:nearby-critical`): the block
-exponent `m`, the separation `ρ`, the bound `a > 0` on the constant of the base, and the numbers
-`C_pf ≥ 1`, `a₄ > 0`, `B_H > 0`, `C₆ ≥ 1`, `a₅ > 0`, `B₅ ≥ 0`, `c₄ > 0`, `c_b > 0`, `C_J ≥ 0` of the
-two statements. -/
-structure CriticalChartNumbers where
-  /-- The block exponent of the sequences of the chart. -/
-  m : ℕ
-  /-- The lower bound on the product `RM` of the separation and the block size. -/
-  ρ : ℝ
-  /-- The bound on the constant of the base. -/
-  a : ℝ
-  /-- The constant `C_pf` of the regularity of the base in the chart. -/
-  Cpf : ℝ
-  /-- The radius `a₄` of the lift. -/
-  a₄ : ℝ
-  /-- The bound `B_H` of the linear lift. -/
-  B_H : ℝ
-  /-- The constant `C₆` of the fixed points. -/
-  C₆ : ℝ
-  /-- The radius `a₅` of the constraint fields. -/
-  a₅ : ℝ
-  /-- The constant `B₅` of `lem:nearby-critical`. -/
-  B₅ : ℝ
-  /-- The bound `c₄` of `lem:nearby-critical`. -/
-  c₄ : ℝ
-  /-- The bound `c_b` of `lem:nearby-critical`. -/
-  cb : ℝ
-  /-- The constant `C_J` of `lem:nearby-critical`. -/
-  CJ : ℝ
-  a_pos : 0 < a
-  one_le_Cpf : 1 ≤ Cpf
-  a₄_pos : 0 < a₄
-  B_H_pos : 0 < B_H
-  one_le_C₆ : 1 ≤ C₆
-  a₅_pos : 0 < a₅
-  B₅_nonneg : 0 ≤ B₅
-  c₄_pos : 0 < c₄
-  cb_pos : 0 < cb
-  CJ_nonneg : 0 ≤ CJ
+variable {N : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- **The class of the critical configurations of `lem:nearby-critical` contains the base class**
-(Core, proof of `lem:nearby-critical`, "The plaquettes": `α₀ ≤ C_pf α₀ ≤ s`): for `C_pf ≥ 1`,
-`B₅, C_J ≥ 0` (`one_le_Cpf`, `B₅_nonneg`, `CJ_nonneg`) and `α ≥ 0`,
-`α ≤ (1 + C_J)(1 + 10B₅) C_pf α`, so a bound `c` on the latter bounds `α`. -/
-theorem le_of_nearbyRegularConst_lt {α Cpf B₅ CJ c : ℝ} (hα : 0 ≤ α) (hCpf : 1 ≤ Cpf)
-    (hB₅ : 0 ≤ B₅) (hCJ : 0 ≤ CJ) (h : (1 + CJ) * (1 + 10 * B₅) * (Cpf * α) < c) : α ≤ c := by
-  have h₁ : 1 ≤ (1 + CJ) * (1 + 10 * B₅) :=
-    one_le_mul_of_one_le_of_one_le (by linarith) (by linarith)
-  calc α ≤ Cpf * α := le_mul_of_one_le_left hα hCpf
-    _ ≤ (1 + CJ) * (1 + 10 * B₅) * (Cpf * α) :=
-      le_mul_of_one_le_left (mul_nonneg (zero_le_one.trans hCpf) hα) h₁
-    _ ≤ c := h.le
+/-! ### The splitting of the Haar measure -/
 
-namespace CriticalChartNumbers
+/-- **The product Haar measure on a set `B` of bonds splits along a subset `D`**: the integral over
+the fields on `B`, completed by `F`, is the integral over the fields on `B \ D` and those on `D`. -/
+theorem GField.integral_glue_eq_integral_integral {G : GaugeGroup N} [CompactSpace G.carrier]
+    {m : ℕ} [NeZero m] {B D : Finset (Fin 4 × Site m)} (hD : D ⊆ B) (F : GField G m)
+    {Ψ : GField G m → E} (hΨ : StronglyMeasurable Ψ) (hΨb : ∃ c, ∀ V, ‖Ψ V‖ ≤ c) :
+    ∫ v : B → G.carrier, Ψ (GField.glue B v F) ∂(Measure.pi fun _ ↦ haar G) =
+      ∫ vo : ↥(B \ D) → G.carrier, ∫ u : D → G.carrier,
+        Ψ (GField.glue D u (GField.glue (B \ D) vo F))
+          ∂(Measure.pi fun _ ↦ haar G) ∂(Measure.pi fun _ ↦ haar G) := by
+  have key : ∀ {s t : Finset (Fin 4 × Site m)} (h : Disjoint s t),
+      ∫ v : ↥(s ∪ t) → G.carrier, Ψ (GField.glue (s ∪ t) v F) ∂(Measure.pi fun _ ↦ haar G) =
+        ∫ vo : s → G.carrier, ∫ u : t → G.carrier, Ψ (GField.glue t u (GField.glue s vo F))
+          ∂(Measure.pi fun _ ↦ haar G) ∂(Measure.pi fun _ ↦ haar G) := by
+    intro s t h
+    obtain ⟨c, hc⟩ := hΨb
+    have hg : ∀ p : (s → G.carrier) × (t → G.carrier),
+        GField.glue (s ∪ t) (MeasurableEquiv.piFinsetUnion (fun _ ↦ G.carrier) h p) F =
+          GField.glue t p.2 (GField.glue s p.1 F) := fun p ↦ by
+      funext μ x
+      by_cases ht : (μ, x) ∈ t
+      · rw [GField.glue_of_mem ht, GField.glue_of_mem (mem_union_right s ht)]
+        exact Equiv.piFinsetUnion_right (fun _ ↦ G.carrier) h ht _
+      by_cases hs : (μ, x) ∈ s
+      · rw [GField.glue_of_notMem ht, GField.glue_of_mem hs, GField.glue_of_mem (mem_union_left t hs)]
+        exact Equiv.piFinsetUnion_left (fun _ ↦ G.carrier) h hs _
+      · rw [GField.glue_of_notMem ht, GField.glue_of_notMem hs,
+          GField.glue_of_notMem fun hu ↦ (mem_union.1 hu).elim hs ht]
+    rw [← (measurePreserving_piFinsetUnion h fun _ ↦ haar G).integral_comp']
+    simp only [hg]
+    refine integral_prod (fun p : (s → G.carrier) × (t → G.carrier) ↦
+      Ψ (GField.glue t p.2 (GField.glue s p.1 F))) (.of_bound
+        (hΨ.comp_measurable ?_).aestronglyMeasurable c (.of_forall fun _ ↦ hc _))
+    exact (GField.measurable_glue t).comp
+      (measurable_snd.prodMk ((GField.measurable_glue_left F).comp measurable_fst))
+  have h := key (sdiff_disjoint : Disjoint (B \ D) D)
+  rwa [sdiff_union_of_subset hD] at h
 
-variable (K : CriticalChartNumbers)
+/-! ### The substitution `B̃ = g A` -/
 
-/-- **The chart at `U`** (Core, `thm:critical`, `lem:nearby-critical`): a chart `d` of
-`thm:critical` of the sequence `T` at `(U, J(U))` with the constant `C_pf α` of the base, with the
-facts of `thm:critical` at `d` (`RetainedUnit.ChartFacts`) and the conclusion of
-`lem:nearby-critical` for all nearby data (`RetainedUnit.NearbyClause`). -/
-def ChartAt (hG : G.LieInput) (T : SeqDom) (U : Config N (SequenceAverages.N0 T)) (α : ℝ) :
-    Prop :=
-  ∃ d : RetainedCriticalSolutionData (S := T) hG U (K.Cpf * α) K.a₄ K.B_H K.C₆,
-    ChartFacts d K.a₅ K.B₅ ∧ NearbyClause hG T d α K.Cpf K.a₅ K.B₅ K.c₄ K.cb K.CJ
+/-- **The substitution `B̃ = g A`** (Core, the proof of `thm:step-identity`): the integral over the
+functions `B̃` on a set `S` of bonds with `‖B̃‖_∞ ≤ a` is `g^{dim 𝔤 · #S}` times the integral over
+the functions `A` with `g ‖A‖_∞ ≤ a`.  The two sets of bonds are equal, not the same expression. -/
+theorem setIntegral_lieForm_ball {G : GaugeGroup N} (hG : G.LieInput) {m : ℕ} [NeZero m]
+    {S S' : Finset (Fin 4 × Site m)} (hS : S = S') {g a : ℝ} (hg : 0 < g) (ha : 0 ≤ a)
+    (h : (S → LieSpace hG) → E) :
+    ∫ B in {B : S → LieSpace hG | ‖lieForm hG S B‖ ≤ a}, h B =
+      g ^ (#S' * Module.finrank ℝ (LieSpace hG)) • ∫ A in fluctDomain hG (β := S') g a,
+        h fun b ↦ g • A ⟨b.1, hS ▸ b.2⟩ := by
+  subst hS
+  have hset : g • fluctDomain hG (β := S) g a = {B : S → LieSpace hG | ‖lieForm hG S B‖ ≤ a} := by
+    ext B
+    rw [Set.mem_smul_set_iff_inv_smul_mem₀ hg.ne', mem_fluctDomain, Set.mem_ofPred,
+      norm_lieForm_le_iff ha]
+    refine forall_congr' fun b ↦ ?_
+    rw [Pi.smul_apply, map_smul, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hg.le),
+      mul_inv_cancel_left₀ hg.ne']
+  have hd : Module.finrank ℝ (S → LieSpace hG) = #S * Module.finrank ℝ (LieSpace hG) := by
+    rw [Module.finrank_pi_fintype, sum_const, card_univ, Fintype.card_coe, smul_eq_mul]
+  have h1 := Measure.setIntegral_comp_smul_of_pos (volume : Measure (S → LieSpace hG)) h
+    (fluctDomain hG g a) hg
+  rw [hset, hd] at h1
+  rw [← smul_inv_smul₀ (pow_pos hg (#S * Module.finrank ℝ (LieSpace hG))).ne'
+    (∫ B in {B : S → LieSpace hG | ‖lieForm hG S B‖ ≤ a}, h B), ← h1]
+  rfl
 
-/-- **The uniform chart** (Core, `thm:critical`, `lem:nearby-critical`, with numbers depending on
-`L` and `G` only): every sequence `T` with the scale factor `L`, the block exponent `m`, the
-separations `ρ ≤ RM` and `21L ≤ R`, and `10M < L^{m_𝕋}`, has the chart (`ChartAt`) at every
-critical configuration of `𝔘(α)`, `0 ≤ α ≤ a`. -/
-def IsUniform (hG : G.LieInput) (L : ℕ) : Prop :=
-  ∀ T : SeqDom, T.L = L → T.mM = K.m → K.ρ ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) → 21 * T.L ≤ T.R →
-    10 * T.L ^ T.mM < T.L ^ T.mT →
-    ∀ (U : Config N (SequenceAverages.N0 T)) (α : ℝ), 0 ≤ α → α ≤ K.a →
-      RegularField T hG U α → CriticalField T hG U → K.ChartAt hG T U α
+/-! ### The change of variables of a region -/
 
-/-- **The uniform chart exists** (Core, `thm:critical`, `lem:nearby-critical`): for a compact
-connected group, every `L` and every lower bound `w₀` on the block exponent there are numbers,
-depending on `L`, `G` and `w₀` only, with `IsUniform` and `w₀ ≤ m`.
+namespace HistoryTests
 
-The proof: upstream's common charts at a block exponent `m ≥ 1` (`thm:critical` and
-`lem:nearby-critical` with uniform numbers, `retained_nearby_common_charts_at_least_F`), with the
-symmetry of `Δ^{(2)}` (`delta2_symm_side`) above its exponent. -/
-theorem exists_isUniform [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput)
-    (L w₀ : ℕ) : ∃ K : CriticalChartNumbers, w₀ ≤ K.m ∧ K.IsUniform hG L := by
-  by_cases hT : ∃ T : SeqDom, T.L = L
-  swap
-  · refine ⟨
-      { m := w₀, ρ := 0, a := 1, Cpf := 1, a₄ := 1, B_H := 1, C₆ := 1, a₅ := 1, B₅ := 0,
-        c₄ := 1, cb := 1, CJ := 0, a_pos := one_pos, one_le_Cpf := le_rfl, a₄_pos := one_pos,
-        B_H_pos := one_pos, one_le_C₆ := le_rfl, a₅_pos := one_pos, B₅_nonneg := le_rfl,
-        c₄_pos := one_pos, cb_pos := one_pos, CJ_nonneg := le_rfl },
-      le_rfl, fun T hTL ↦ (hT ⟨T, hTL⟩).elim⟩
-  obtain ⟨T, rfl⟩ := hT
-  have hGc := G.isClosed_mats
-  have hconn := G.isConnected_carrier
-  obtain ⟨a₃, m_ch, ha₃, hside⟩ := delta2_symm_side hG hGc hconn T.L T.three_le_L
-  obtain ⟨m, R₁, ρs, cBox, Cpf, a₄, B_H, C₆, a₅, B₅, c₄, cb, CJ, -, -, hm₁, -, -, -, hcBox, hCpf,
-    ha₄, hBH, hC₆, ha₅, hB₅, hc₄, hcb, hCJ, -, -, -, -, hNear⟩ :=
-    retained_nearby_common_charts_at_least_F T hG (max (max m_ch 1) w₀) hGc hconn
-  -- the bound `a` on the constant of the base
-  have small : ∀ᶠ a : ℝ in 𝓝[>] 0,
-      (20 * (T.L : ℝ) + 3 * R₁) * (T.L : ℝ) ^ m * (T.L : ℝ) ^ 3 * a < cBox ∧
-      (((T.L ^ m : ℕ) : ℝ) + 1) * Cpf * a < a₅ ∧ (T.L : ℝ) ^ 2 * a < c₄ ∧
-      (T.L : ℝ) ^ m * (Cpf * a) < a₃ := by
-    apply Eventually.filter_mono nhdsWithin_le_nhds
-    simp only [eventually_and]
-    repeat' apply And.intro
-    all_goals
-      apply ContinuousAt.eventually_lt (by fun_prop) continuousAt_const
-      simp [hcBox, ha₅, hc₄, ha₃]
-  obtain ⟨a, ha, hbox, h5, h4, h3⟩ := (eventually_mem_nhdsWithin.and small).exists
-  refine ⟨
-    { m, ρ := max ρs (4 * T.L), a, Cpf, a₄, B_H, C₆, a₅, B₅, c₄, cb, CJ, a_pos := ha,
-      one_le_Cpf := hCpf, a₄_pos := ha₄, B_H_pos := hBH, one_le_C₆ := hC₆, a₅_pos := ha₅,
-      B₅_nonneg := hB₅, c₄_pos := hc₄, cb_pos := hcb, CJ_nonneg := hCJ },
-    le_of_max_le_right hm₁, ?_⟩
-  intro T' hTL hm hρ h21 hT10 U α hα0 hαa hU hC
-  dsimp only at hm hρ hαa ⊢
-  have hTL' : (T'.L : ℝ) = T.L := by exact_mod_cast hTL
-  have hle : ∀ {c : ℝ}, 0 ≤ c → c * α ≤ c * a := fun hc ↦ mul_le_mul_of_nonneg_left hαa hc
-  have hbox' : (20 * (T'.L : ℝ) + 3 * R₁) * (T'.L : ℝ) ^ m * (T'.L : ℝ) ^ 3 * α ≤ cBox := by
-    rw [hTL']; exact (hle (by positivity)).trans hbox.le
-  have h5' : (((T'.L ^ m : ℕ) : ℝ) + 1) * Cpf * α ≤ a₅ := by
-    rw [hTL]; exact (hle (by positivity)).trans h5.le
-  have h4' : (T'.L : ℝ) ^ 2 * α ≤ c₄ := by rw [hTL']; exact (hle (by positivity)).trans h4.le
-  obtain ⟨hRW, hPair⟩ :=
-    hNear T' hTL hm (by rw [hTL', ← hm]; exact hρ) hT10 U α hα0 hU hbox' h5' h4'
-  -- the symmetry of `Δ^{(2)}`
-  have hmT : 2 ≤ T'.mT := by
-    by_contra h
-    have h1 : T'.L ^ T'.mT ≤ T'.L ^ T'.mM := Nat.pow_le_pow_right T'.Lpos (by
-      rw [hm]; have := le_of_max_le_right (le_of_max_le_left hm₁); omega)
-    omega
-  have hRW' : T'.toDomSeq.RegWide G T'.mM U (Cpf * α) Set.univ := fun j hj c s hc hZ ↦ by
-    obtain ⟨u, A, h1, h2, h3, -⟩ := hRW j hj c s hc hZ
-    exact ⟨u, A, h1, h2, h3, fun h' ↦ by cases h'⟩
-  have hsm : (T'.L : ℝ) ^ T'.mM * (Cpf * α) ≤ a₃ := by
-    rw [hm, hTL']
-    exact (mul_le_mul_of_nonneg_left (hle (by positivity)) (by positivity)).trans h3.le
-  have hΔ₂ := hside T' hTL hT10 (hm ▸ le_of_max_le_left (le_of_max_le_left hm₁)) h21
-    (RetainedSmallField.level_size_all T' hmT) Set.univ (Or.inl rfl) (fun _ _ ↦ Or.inl rfl) U
-    (Cpf * α) (by positivity) hU.1 hRW' hsm
-  obtain ⟨d, hconf, -, -, hFunc, hPot, hInv, hCur, hFine, hLay, -, hSol, hFl, hQc, hFA, hV⟩ :=
-    hPair
-  exact ⟨d, ⟨hconf, hC, hFunc, hPot, hInv, hCur, hFine, hLay, hSol, hFl, hQc, hFA, hΔ₂⟩, hV⟩
+namespace StepIdentitySetting
 
-/-! ### The old sequence of a step -/
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : HistoryTests C G}
+  [NeZero N] {r : ℝ} {L : ℕ} {O : OldTestsConstants} {K : MinimiserConstants G r L}
+  {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+  (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
 
-/-- **The block size of the steps** for the uniform chart: `M_c = max(L^{m+3}, ⌈ρ⌉)`.  A step with
-the block size `M ≥ M_c` has `m + 3 ≤ m_M`, so that its old sequence regarded with the block size
-`L^m` has the separations of `IsUniform` and `10 L^m < L^{m_𝕋}`. -/
-def stepBlockSize (L : ℕ) : ℕ := max (L ^ (K.m + 3)) ⌈K.ρ⌉₊
+/-- The field on `𝖻(Ω_{n+1})`, given on the unit lattice of `T^{(n+1)}`, completed by a field
+`Vo` of `T^{(n)}`: the field of which the coordinates of the fluctuation are read. -/
+def fineField (Ω : ℓ.newRegions hk) (Vj : (ℓ.stepCoordinateSets T.hLR Ω).fine → G.carrier)
+    (Vo : GField G (C.cellNum n)) : GField G (C.cellNum n) :=
+  (GField.glue (ℓ.stepCoordinateSets T.hLR Ω).fine Vj
+    (Vo.cast (C.L_mul_cellNum_succ (by omega)).symm)).cast (C.L_mul_cellNum_succ (by omega))
 
-/-- The block size of the steps is at least the scale factor: `L ≤ M_c`. -/
-theorem le_stepBlockSize (L : ℕ) : L ≤ K.stepBlockSize L :=
-  (Nat.le_self_pow (by omega) L).trans (le_max_left _ _)
+/-- The fields on `𝖻(Ω_{n+1})` in `T^{(n)}` are those on this set in the unit lattice of `T^{(n+1)}`, by a map which preserves the product Haar
+measures. -/
+theorem exists_measurePreserving_fineField (Ω : ℓ.newRegions hk) :
+    ∃ φ : ((ℓ.stepCoordinateSets T.hLR Ω).fine → G.carrier) ≃ᵐ (C.stepBonds hk Ω → G.carrier),
+      MeasurePreserving φ (Measure.pi fun _ ↦ haar G) (Measure.pi fun _ ↦ haar G) ∧
+        ∀ Vj Vo, GField.glue (C.stepBonds hk Ω) (φ Vj) Vo = T.fineField Ω Vj Vo := by
+  let e : C.stepBonds hk Ω ≃ (ℓ.stepCoordinateSets T.hLR Ω).fine :=
+    (C.unitBond n hk).subtypeEquiv fun _ ↦
+      (ℓ.unitBond_mem_fine_stepCoordinateSets_iff T.hLR Ω).symm
+  refine ⟨_, measurePreserving_arrowCongr' (fun _ : (ℓ.stepCoordinateSets T.hLR Ω).fine ↦ haar G)
+    (fun _ : C.stepBonds hk Ω ↦ haar G) e.symm (MeasurableEquiv.refl G.carrier) fun _ ↦ .id _, fun Vj Vo ↦ ?_⟩
+  funext μ x
+  by_cases h : (μ, x) ∈ C.stepBonds hk Ω
+  · have hf := (ℓ.unitBond_mem_fine_stepCoordinateSets_iff T.hLR Ω).2 h
+    rw [C.unitBond_apply] at hf
+    rw [GField.glue_of_mem h, fineField, GField.cast_apply_eq, GField.glue_of_mem hf]
+    rfl
+  · have hf := (ℓ.unitBond_mem_fine_stepCoordinateSets_iff T.hLR Ω).not.2 h
+    rw [C.unitBond_apply] at hf
+    rw [GField.glue_of_notMem h, fineField, GField.cast_apply_eq, GField.glue_of_notMem hf,
+      GField.cast_apply_eq, Site.cast_symm_cast]
 
-variable {K} {hG : G.LieInput} {L : ℕ}
+/-- The integral over the fields on `𝖻(Ω_{n+1})` in `T^{(n)}` is the integral over the fields on
+this set in the unit lattice of `T^{(n+1)}`. -/
+theorem integral_glue_stepBonds (Ω : ℓ.newRegions hk) (Vo : GField G (C.cellNum n))
+    (Ψ : GField G (C.cellNum n) → E) :
+    ∫ u : C.stepBonds hk Ω → G.carrier, Ψ (GField.glue (C.stepBonds hk Ω) u Vo)
+        ∂(Measure.pi fun _ ↦ haar G) =
+      ∫ Vj : (ℓ.stepCoordinateSets T.hLR Ω).fine → G.carrier, Ψ (T.fineField Ω Vj Vo)
+        ∂(Measure.pi fun _ ↦ haar G) := by
+  obtain ⟨φ, hφ, he⟩ := T.exists_measurePreserving_fineField Ω
+  rw [← hφ.integral_comp']
+  exact integral_congr_ae (.of_forall fun Vj ↦ congrArg Ψ (he Vj Vo))
 
-/-- **The chart of the old sequence of a step** (Core, the proof of `prop:action-fluctuation`, "The
-minimiser" and "The functional", the remark after `def:step-setting`): at a uniform chart
-(`IsUniform`), for every sequence `S` of upstream's step of the order `n` with the scale factor `L`
-and the block size `M ≥ M_c` (`stepBlockSize`), every critical configuration `U` of `S` in `𝔘(α)`,
-`0 ≤ α ≤ a`, has the chart of the old sequence regarded with the block size `L^m` (`reblockOf`,
-`oldSeq`): `U` is critical (`critical_oldSeq`) and regular (`regularField_oldSeq`) there. -/
-theorem IsUniform.exists_chartAt_oldSeq (hK : K.IsUniform hG L) {S : SeqDom} {n : ℕ}
-    (hSL : S.L = L) (hstep : IsStepSequence S n (K.stepBlockSize L))
-    {U : Config N (SequenceAverages.N0 S)} {α : ℝ} (hα0 : 0 ≤ α) (hαa : α ≤ K.a)
-    (hU : RegularField S hG U α) (hC : CriticalField S hG U) :
-    ∃ hm : K.m ≤ S.mM, K.ChartAt hG (oldSeq (reblockOf S K.m hm) n) U α := by
-  have hL1 : 1 < S.L := by have := S.three_le_L; omega
-  have hMpow : S.L ^ (K.m + 3) ≤ S.L ^ S.mM :=
-    (congrArg (· ^ (K.m + 3)) hSL).trans_le ((le_max_left _ _).trans hstep.block)
-  have hm3 : K.m + 3 ≤ S.mM := (Nat.pow_le_pow_iff_right hL1).1 hMpow
-  have hm : K.m ≤ S.mM := by omega
-  refine ⟨hm, ?_⟩
-  have hRR := retainedBaseReblock_R_mul_pow_mM S hm (retained_base_cells hm)
-  have hRM4 : 4 * S.L ≤ S.R * S.L ^ S.mM := hstep.four_mul_L_le (hSL ▸ K.le_stepBlockSize L)
-  have h21 : 21 * S.L ≤ S.R * S.L ^ (S.mM - K.m) := by
-    have h1 : S.L ≤ S.L ^ (S.mM - K.m) := Nat.le_self_pow (by omega) _
-    nlinarith [hstep.sep]
-  have hρ : K.ρ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
-    have h1 : ⌈K.ρ⌉₊ ≤ S.R * S.L ^ S.mM :=
-      ((le_max_right _ _).trans hstep.block).trans (Nat.le_mul_of_pos_left _ S.one_le_R)
-    exact (Nat.le_ceil K.ρ).trans (by exact_mod_cast h1)
-  exact hK (oldSeq (reblockOf S K.m hm) n) hSL rfl (hρ.trans_eq (congrArg Nat.cast hRR.symm)) h21
-    (S.ten_mul_pow_lt_pow_mT hMpow) U α hα0 hαa (regularField_oldSeq hG _ n hU)
-    (critical_oldSeq hG _ hstep.lt_k (hstep.empty (n + 2) (by omega)) (by omega) hC)
+/-- The field on `𝖻(Ω_{n+1})` completed by `Vo` equals `Vo` off `𝖻(Ω_{n+1})`. -/
+theorem fineField_mem_extensions (Ω : ℓ.newRegions hk)
+    (Vj : (ℓ.stepCoordinateSets T.hLR Ω).fine → G.carrier) (Vo : GField G (C.cellNum n)) :
+    T.fineField Ω Vj Vo ∈ GField.extensions (C.stepBonds hk Ω) Vo := fun b hb ↦ by
+  have hf := (ℓ.unitBond_mem_fine_stepCoordinateSets_iff T.hLR Ω).not.2 hb
+  rw [C.unitBond_apply] at hf
+  rw [fineField, GField.cast_apply_eq, GField.glue_of_notMem hf, GField.cast_apply_eq,
+    Site.cast_symm_cast]
 
-/-! ### The chart at a minimal configuration of a step -/
+/-- The field on `𝖻(Ω_{n+1})` completed by `Vo`, at a bond of `𝖻(Ω_{n+1})`. -/
+theorem fineField_apply (Ω : ℓ.newRegions hk)
+    (Vj : (ℓ.stepCoordinateSets T.hLR Ω).fine → G.carrier) (Vo : GField G (C.cellNum n))
+    (b : (ℓ.stepCoordinateSets T.hLR Ω).fine) :
+    T.fineField Ω Vj Vo ((C.unitBond n hk).symm b.1).1 ((C.unitBond n hk).symm b.1).2 = Vj b := by
+  have hb : (((C.unitBond n hk).symm b.1).1, ((C.unitBond n hk).symm b.1).2.cast
+      (C.L_mul_cellNum_succ (by omega)).symm) = b.1 := (C.unitBond n hk).apply_symm_apply b.1
+  have hf : (((C.unitBond n hk).symm b.1).1, ((C.unitBond n hk).symm b.1).2.cast
+      (C.L_mul_cellNum_succ (by omega)).symm) ∈ (ℓ.stepCoordinateSets T.hLR Ω).fine :=
+    hb.symm ▸ b.2
+  rw [fineField, GField.cast_apply_eq, GField.glue_of_mem hf]
+  exact congrArg Vj (Subtype.ext hb)
 
-variable [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {S : Scales} {e : ℕ}
-  {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
-  {a₀v a₁v B₃ ε₁ : ℝ} {n : ℕ} {V : Data G S}
+/-- The average of a field on `𝖻(Ω_{n+1})` completed by `Vo` is the field `(W, M(Vo))`
+(`stepNewField`) at its averages `W` on `𝖼(Ω_{n+1})`. -/
+theorem stepAverage_fineField (Ω : ℓ.newRegions hk)
+    (Vj : (ℓ.stepCoordinateSets T.hLR Ω).fine → G.carrier) (Vo : GField G (C.cellNum n)) :
+    stepAverage C.toScales H.cubeTest.hr n hk (T.fineField Ω Vj Vo) =
+      H.stepNewField ℓ T.hLR Ω (coarseAverage H.cubeTest.hr (ℓ.stepCoordinateSets T.hLR Ω)
+        (GField.glue (ℓ.stepCoordinateSets T.hLR Ω).fine Vj
+          (Vo.cast (C.L_mul_cellNum_succ (by omega)).symm))) Vo := by
+  funext μ y
+  rw [stepNewField]
+  by_cases hμy : (μ, y) ∈ (ℓ.stepCoordinateSets T.hLR Ω).coarse
+  · rw [GField.glue_of_mem hμy]
+    simp only [stepAverage, fineField, GField.cast_cast, GField.cast_rfl, coarseAverage]
+  · rw [GField.glue_of_notMem hμy]
+    exact H.stepAverage_apply_congr_of_notMem_coarse
+      (T.fineField_mem_extensions Ω Vj Vo) hμy
 
-/-- **The chart at a minimal configuration of a step** (Core, the proof of
-`prop:action-fluctuation`, "The minimiser": `lem:nearby-critical` at the old sequence, with
-`U₀ = U_{n+1}` and `α₀ = B₃ε₁`): at a uniform chart, in our setting of a step of the order `n` with
-the bound `stepBlockSize`, the scale factor `L`, `ε₁ ≤ a^v_1` and `max(B₃, 0) ε₁ ≤ a`, every
-minimal configuration `U` of the torus for the data `V` has the chart of the old sequence regarded
-with the block size `L^m`, with the constant `max(B₃, 0) ε₁` of the base.  The numbers `a^v_0`,
-`a^v_1`, `B₃` are arbitrary.
+/-- **The change of variables of a region** (Core, the proof of `thm:step-identity`, "The change
+of variables"): for a bounded Borel function `Ψ` of the gauge fields of `T^{(n)}` which vanishes at
+every field off the image of the coordinates of the fluctuation with `W ∈ 𝒲` and
+`‖B̃‖_∞ ≤ (π/2) C₁₂ ε_n`, and a bounded Borel function `f` of the gauge fields of `T^{(n+1)}`, the
+integral of `f(M(V_n)) Ψ(V_n)` over the fields on the Haar distributed bonds is the integral over
+`V^{out}_n`, `W ∈ 𝒲`, and the fluctuations `A` of
+`f(W, M(V^{out}_n)) g_n^{dim 𝔤 · #𝖻^*(Ω_{n+1})} 𝒥(W, g_n A) Ψ` at the field `eq:step-field`. -/
+theorem integral_smul_eq_integral_stepField (Ω : ℓ.newRegions hk)
+    {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f) (hfb : ∃ c, ∀ V', |f V'| ≤ c)
+    {Ψ : GField G (C.cellNum n) → E} (hΨ : StronglyMeasurable Ψ) (hΨb : ∃ c, ∀ V, ‖Ψ V‖ ≤ c)
+    (hΨ0 : ∀ (Vout : ℓ.stepOutBonds Ω → G.carrier)
+      (Vj : (ℓ.stepCoordinateSets T.hLR Ω).fine → G.carrier),
+      Ψ (T.fineField Ω Vj (T.outField Ω Vout)) ≠ 0 → ∃ w ∈ T.regularSet Ω Vout,
+        ∃ B : (ℓ.stepCoordinateSets T.hLR Ω).starBonds → LieSpace H.cubeTest.hG,
+          ‖lieForm H.cubeTest.hG _ B‖ ≤ H.stepRadius O n ∧
+          fluctCoord H.cubeTest.hG H.cubeTest.r C.L (ℓ.stepCoordinateSets T.hLR Ω)
+            (H.stepReference ℓ T.hLR Ω (T.W Ω).sites T.V w (T.outField Ω Vout)) B = Vj) :
+    ∫ Vj : ℓ.haarBonds → G.carrier,
+        f (stepAverage C.toScales H.cubeTest.hr n hk (GField.glue ℓ.haarBonds Vj T.F)) •
+          Ψ (GField.glue ℓ.haarBonds Vj T.F) ∂(Measure.pi fun _ ↦ haar G) =
+      ∫ Vout : ℓ.stepOutBonds Ω → G.carrier, ∫ w in T.regularSet Ω Vout,
+        f (H.stepNewField ℓ T.hLR Ω w (T.outField Ω Vout)) •
+          T.g ^ (#(ℓ.regionUnitBonds Ω) * Module.finrank ℝ (LieSpace H.cubeTest.hG)) •
+            (∫ A in fluctDomain H.cubeTest.hG T.g (H.stepRadius O n),
+              fluctJacobian H.cubeTest.hG H.cubeTest.r C.L (ℓ.stepCoordinateSets T.hLR Ω)
+                  (H.stepReference ℓ T.hLR Ω (T.W Ω).sites T.V w (T.outField Ω Vout)).toConfig
+                  (H.stepScaledFluct ℓ T.hLR Ω T.g A) •
+                Ψ (H.stepField ℓ T.hLR Ω (T.W Ω).sites T.V T.g A w (T.outField Ω Vout)))
+        ∂(Measure.pi fun _ ↦ haar G) ∂(Measure.pi fun _ ↦ haar G) := by
+  have hM := measurable_stepAverage (G := G) C.toScales H.cubeTest.hr n hk
+  obtain ⟨cf, hcf⟩ := hfb
+  obtain ⟨cΨ, hcΨ⟩ := hΨb
+  have h1 : StronglyMeasurable fun V : GField G (C.cellNum n) ↦
+      f (stepAverage C.toScales H.cubeTest.hr n hk V) • Ψ V :=
+    (hf.comp hM).stronglyMeasurable.smul hΨ
+  rw [GField.integral_glue_eq_integral_integral (ℓ.stepBonds_subset_haarBonds Ω) T.F h1
+    ⟨cf * cΨ, fun V ↦ by
+      rw [norm_smul, Real.norm_eq_abs]
+      exact mul_le_mul (hcf _) (hcΨ V) (norm_nonneg _) ((abs_nonneg _).trans (hcf (stepAverage
+        C.toScales H.cubeTest.hr n hk V)))⟩]
+  refine integral_congr_ae (.of_forall fun Vout ↦ ?_)
+  refine (T.integral_glue_stepBonds Ω (T.outField Ω Vout) fun V ↦
+    f (stepAverage C.toScales H.cubeTest.hr n hk V) • Ψ V).trans ?_
+  simp only [T.stepAverage_fineField]
+  have hfine : Measurable fun Vj ↦ T.fineField Ω Vj (T.outField Ω Vout) :=
+    (GField.continuous_cast _).measurable.comp (GField.measurable_glue_left _)
+  refine (integral_smul_eq_integral_fluctCoord (hG := H.cubeTest.hG) (f := fun w ↦ f (H.stepNewField ℓ T.hLR Ω w
+    (T.outField Ω Vout))) (Φ := fun Vj ↦ Ψ (T.fineField Ω Vj (T.outField Ω Vout))) C.odd_L
+    (C.three_le_cellNum_succ hk) (T.isStepReferenceFamily Ω Vout) T.hyp.mul_stepRadius_le
+    (hΨ.comp_measurable hfine) ⟨cΨ, fun _ ↦ hcΨ _⟩ (fun Vj h ↦ ?_)
+    (hf.comp (GField.measurable_glue_left _)) ⟨cf, fun _ ↦ hcf _⟩).trans ?_
+  · by_contra h0
+    obtain ⟨w, hw, B, hB, he⟩ := hΨ0 Vout Vj h0
+    exact h w hw B hB he
+  · refine integral_congr_ae (.of_forall fun w ↦ congrArg (f _ • ·) ?_)
+    exact setIntegral_lieForm_ball H.cubeTest.hG
+      (ℓ.starBonds_stepCoordinateSets T.hLR Ω) T.hyp.g_pos (H.stepRadius_nonneg O n) _
 
-`U` is regular with the constant `B₃ε₁` and critical (`thm:minimiser`(i),
-`MinimalOrbit.mem_regularFields_of_isMinimal`, `MinimalOrbit.criticalField_of_isMinimal`), and
-the sequence of the step is upstream's (`IsStepSetting.isStepSequence`). -/
-theorem IsUniform.exists_chartAt_of_isMinimal (hK : K.IsUniform hG L) (hSL : S.L = L)
-    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ (K.stepBlockSize L) n V ε₁) (hn : n + 1 ≤ S.k)
-    (hε₁ : ε₁ ≤ a₁v) (ha : max B₃ 0 * ε₁ ≤ K.a) {U : GField G S.size}
-    (hU : IsMinimal hr D Finset.univ hG a₀v V (SupportField.restrict Finset.univ U)) :
-    ∃ hm : K.m ≤ D.toSeqDom.mM, K.ChartAt hG (oldSeq (reblockOf D.toSeqDom K.m hm) n)
-      (U.toConfig.cast D.size_eq_N0) (max B₃ 0 * ε₁) := by
-  have hα : 0 ≤ max B₃ 0 * ε₁ := hset.max_mul_nonneg
-  have hreg := (restrict_univ_mem_regularFields_iff hG hα U).1
-    (regularFields_mono (mul_le_mul_of_nonneg_right (le_max_left _ _) hset.nonneg)
-      (hset.minimalOrbit.mem_regularFields_of_isMinimal hset.nonneg hε₁ hset.isRegularData hU))
-  exact hK.exists_chartAt_oldSeq hSL (hset.isStepSequence hn) hα ha hreg
-    (hset.minimalOrbit.criticalField_of_isMinimal hset.nonneg hε₁ hset.isRegularData hU)
+end StepIdentitySetting
 
-/-- **The chart at the background of a step** (Core, the proof of `prop:action-fluctuation`: the
-functions of `sec:critical-point` are those of the old sequence at the pair
-`(U_{n+1}, J(U_{n+1}))`): `exists_chartAt_of_isMinimal` at the background `U_{n+1}` of a transport
-rule, which is minimal (`IsStepSetting.isMinimal_stepBackgroundField`). -/
-theorem IsUniform.exists_chartAt_stepBackground (hK : K.IsUniform hG L) (hSL : S.L = L)
-    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ (K.stepBlockSize L) n V ε₁) (hn : n + 1 ≤ S.k)
-    (hε₁ : ε₁ ≤ a₁v) (ha : max B₃ 0 * ε₁ ≤ K.a) (𝔱 : TransportRule G S) :
-    ∃ hm : K.m ≤ D.toSeqDom.mM, K.ChartAt hG (oldSeq (reblockOf D.toSeqDom K.m hm) n)
-      ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast D.size_eq_N0) (max B₃ 0 * ε₁) :=
-  hK.exists_chartAt_of_isMinimal hSL hset hn hε₁ ha
-    (hset.isMinimal_stepBackgroundField (hSL ▸ K.le_stepBlockSize L) hε₁ 𝔱)
+end HistoryTests
 
-end CriticalChartNumbers
+end WilsonLoop
 
-end CoreLean.WilsonLoop
+end CoreLean

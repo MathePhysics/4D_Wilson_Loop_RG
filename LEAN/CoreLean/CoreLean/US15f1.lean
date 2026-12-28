@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.US15e2
+public import CoreLean.US15e1
 
 @[expose] public section
 
@@ -70,7 +70,7 @@ lemma FrameProviderD.mono {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L �
 
 /-- **The outputs of `use_mw_X` at smaller `c_cube`, `c_E`, `a_w`.** -/
 theorem hX_mono {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
-    (hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))) {RW RX : ℕ}
+    {ΩD : Set (Tor (ellT (T).L (T).mT))} (hD : GridDirichlet T hM hR ΩD) [Fact (S.IsWide ΩD)] {RW RX : ℕ}
     (β : ℝ) {ccube cE γ γb δ₀ θΓ aw Clf Bw Cinv Cπ KC2 cc₀ cE₀ aw₀ : ℝ} (hc : ccube ≤ cc₀) (hcE : cE ≤ cE₀)
     (haw : aw ≤ aw₀)
     {bQ bQs : DCube hD → ℝ} {KQ : DCube hD → Quad T N → Form1 N (SequenceAverages.N0 T) →L[ℂ] (LBond T → Mat)}
@@ -91,9 +91,9 @@ theorem hX_mono {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM
   have sQY : ∀ q r Φ, Φ ∈ QY (hM := hM) (hR := hR) (N := N) G ccube cE RX q r →
       Φ ∈ QY (hM := hM) (hR := hR) (N := N) G cc₀ cE₀ RX q r := fun q r _ h =>
     QY_mono_cE G hcE RX q r (QY_mono_c G hc RX q r h)
-  have hPP : ∀ Φ : Quad T N, (fun Φ : Quad T N => Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) Set.univ Φ ∧ WalkConfig G T Set.univ aw Φ.U ∧ (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC) Φ →
+  have hPP : ∀ Φ : Quad T N, (fun Φ : Quad T N => Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) Set.univ Φ ∧ WalkConfig G T ΩD aw Φ.U ∧ (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC) Φ →
       (Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G cc₀ cE₀ RX γ β) Set.univ Φ ∧
-        WalkConfig G T Set.univ aw₀ Φ.U ∧ (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC) :=
+        WalkConfig G T ΩD aw₀ Φ.U ∧ (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC) :=
     fun Φ h => ⟨h.1.of_sub sQX, walkConfig_mono haw h.2.1, h.2.2.1, h.2.2.2⟩
   delta USEX
   intro δD N2 CXinv₀ CT₀ CΔs ωGr₀ KGr₀ ωYB₀ ωY₀ KY₀ ωM₀ KM₀ ωTm₀ KTm₀

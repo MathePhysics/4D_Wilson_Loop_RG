@@ -66,7 +66,7 @@ namespace ActGrid
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S S' : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {hj' : n + 1 ≤ S'.k} {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
   {hmw' : mw ≤ (oldSeq S' n).mM} {hC' : RetainedBaseCells (oldSeq S' n) mw} {γ CD CD' : ℝ}
-  {A : ActStep hG rM F hj hmw hC γ CD} {A' : ActStep hG rM F hj' hmw' hC' γ CD'}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] {A : ActStep hG rM F hj hmw hC ΩD γ CD} {ΩD' : Set (Tor (ellT S'.L S'.mT))} [Fact (S'.IsWide ΩD')] {A' : ActStep hG rM F hj' hmw' hC' ΩD' γ CD'}
   {P : Finset (scaleGrid S (n + 1)).Idx} (D : ActGrid A A' P)
 
 /-- **The restriction of the grid map to a part `Z` of `P`.** -/
@@ -197,7 +197,8 @@ end ActGrid
 
 /-- Data with equal numbers `ε_V`, `t`. -/
 lemma recast_data {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k} {mw : ℕ}
-    {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ} (A : ActStep hG rM F hj hmw hC γ CD)
+    {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
+    {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD)
     {Λ : Finset (scaleGrid S (n + 1)).Idx} {Sb : Set (Bd S n)} {Pr : Type*} [NormedAddCommGroup Pr] [NormedSpace ℂ Pr]
     {𝓛 : Set Pr} {κ E₀ εV εV' t t' : ℝ} (d : FluctData G S n Λ Sb 𝓛 ℂ PEmpty.{1} κ E₀ εV' t') (h : εV' = εV) (ht : t' = t) :
     ∃ d₁ : FluctData G S n Λ Sb 𝓛 ℂ PEmpty.{1} κ E₀ εV t, d₁.χ = d.χ ∧ d₁.V = d.V ∧
@@ -247,14 +248,32 @@ section Maps
 variable (X : FluctStep 𝔫 𝒢 𝒞) (X' : FluctStep 𝔫 𝒢' 𝒞')
   (𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀)
 
+/-- **The transports of a pair and of its gauge field are arguments** of the classes of the old terms of the second setting, on `Z'`. -/
+def ArgsCarried {X₀ : Set (Site (SequenceAverages.N0 𝒢.S))} (𝒞' : StepCouplings ρ 𝒢' α₀ α₁ E₀) (τ : GridMap 𝒢.S 𝒢'.S n X₀) {Z : Set 𝒢.Tr}
+    (Z' : Set 𝒢'.Tr) (q : PairOn (N := N) 𝒢.S Z) (U : SupportedConfig 𝒢.S (RetainedSmallField.fineSet 𝒢.S Z) N) : Prop :=
+  ∀ (q' : PairOn (N := N) 𝒢'.S Z') (U' : SupportedConfig 𝒢'.S (RetainedSmallField.fineSet 𝒢'.S Z') N), PairCorr 𝒢 𝒢' τ q q' →
+    RealCorr 𝒢 𝒢' τ U U' → PairArgs 𝒢'.OD 𝒞'.T Z' q' U'
+
+/-- **The classes of the old terms are carried by a grid map** on the domains in `Z`, at the real pairs if the directions are permuted. -/
+def SetsCarried {X₀ : Set (Site (SequenceAverages.N0 𝒢.S))} (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (𝒞' : StepCouplings ρ 𝒢' α₀ α₁ E₀)
+    (τ : GridMap 𝒢.S 𝒢'.S n X₀) (Z : Set 𝒢.Tr) : Prop :=
+  ∀ j, 1 ≤ j → j ≤ n → ∀ Y ⊆ Z, IsLocDomain 𝒢.S j Y → ∀ Y', IsLocDomain 𝒢'.S j Y' → MapsOnto 𝒢 𝒢' τ Y Y' → ∀ q ∈ (𝒞.T j).dom.set Y,
+    τ.σ = 1 ∨ 𝒢.PairReal q → ∀ q' : PairOn (N := N) 𝒢'.S Y', PairCorr 𝒢 𝒢' τ q q' → q' ∈ pairSpace₂ 𝒢'.Q j Y' α₀ α₁ → q' ∈ (𝒞'.T j).dom.set Y'
+
+/-- The classes of the full families are carried by every grid map. -/
+theorem setsCarried_of_isFull {X₀ : Set (Site (SequenceAverages.N0 𝒢.S))} (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) {𝒞' : StepCouplings ρ 𝒢' α₀ α₁ E₀}
+    (h : ∀ j, (𝒞'.T j).IsFull) (τ : GridMap 𝒢.S 𝒢'.S n X₀) (Z : Set 𝒢.Tr) : SetsCarried 𝒞 𝒞' τ Z :=
+  fun j _ _ _ _ _ Y' _ _ _ _ _ _ _ hq' => ((h j).set_eq Y').ge hq'
+
 /-- **`eq:potentials-transported`**: `𝐕(τ(Y); τ_*q, τ_*A) = 𝐕(Y; q, A)` for the domains `Y ∈ 𝐃_n` with `Y^∼ ⊆ Z`, `Z ⊆ W` a polymer,
-the pairs `q` on `Z` with a representative, and the real functions `A`. -/
+the pairs `q` on `Z` with a representative which are arguments of the classes of the old terms, as their transports are, and the real functions `A`. -/
 def PotsCorr (W : Finset (scaleGrid 𝒢.S (n + 1)).Idx) {X₀ : Set (Site (SequenceAverages.N0 𝒢.S))}
     (τ : GridMap 𝒢.S 𝒢'.S n X₀) : Prop :=
   ∀ (Br : ℝ) (hBr : 1 ≤ Br), Br ≤ 𝒢.Q.Br → ∀ a₀ a₁, X.Radii Br a₀ a₁ →
     ∀ Z : Finset (scaleGrid 𝒢.S (n + 1)).Idx, (scaleGrid 𝒢.S (n + 1)).Conn Z → Z ⊆ W → ∀ Z' : Set 𝒢'.Tr, 𝒢'.ZCond Z' →
       MapsOnto 𝒢 𝒢' τ (X.gs Z) Z' → ∀ (Y : Set 𝒢.Tr) (Y' : Set 𝒢'.Tr), 𝒢.YIn Y (X.gs Z) → 𝒢'.YIn Y' Z' → MapsOnto 𝒢 𝒢' τ Y Y' →
-        ∀ q U A' K ψ p, 𝒢.StepRep Br hBr (X.gs Z) a₀ a₁ q U A' K ψ p → ∀ q' : PairOn (N := N) 𝒢'.S Z', PairCorr 𝒢 𝒢' τ q q' →
+        ∀ q U A' K ψ p, 𝒢.StepRep Br hBr (X.gs Z) a₀ a₁ q U A' K ψ p → PairArgs 𝒢.OD 𝒞.T (X.gs Z) q U →
+          ∀ q' : PairOn (N := N) 𝒢'.S Z', PairCorr 𝒢 𝒢' τ q q' → (∀ U', RealCorr 𝒢 𝒢' τ U U' → PairArgs 𝒢'.OD 𝒞'.T Z' q' U') →
           τ.σ = 1 ∨ 𝒢.PairReal q → ∀ A A'', 𝒢.IsRealField 𝒞.g 𝔫.εf A → 𝒢'.IsRealField 𝒞'.g 𝔫.εf A'' → FieldCorr 𝒢 𝒢' τ Y A A'' →
             (𝒱.Vp 𝒢' 𝒞' Y' (restrictPairTo 𝒢'.S Z' Y' q')).V A'' = (𝒱.Vp 𝒢 𝒞 Y (restrictPairTo 𝒢.S (X.gs Z) Y q)).V A
 
@@ -262,11 +281,12 @@ def PotsCorr (W : Finset (scaleGrid 𝒢.S (n + 1)).Idx) {X₀ : Set (Site (Sequ
 theorem potsCorr_of_terms {W : Finset (scaleGrid 𝒢.S (n + 1)).Idx} (hW : W ⊆ X.ΛF)
     (τ : GridMap 𝒢.S 𝒢'.S n (gfine 𝒢.S (n + 1) W)) (hg : 𝒞'.g = 𝒞.g) (hβ : ∀ j, 1 ≤ j → j ≤ n → 𝒞'.β j = 𝒞.β j)
     (hQ : 𝒢'.Q.Br = 𝒢.Q.Br) (hT : TermsCorr 𝒢 𝒢' 𝒞 𝒞' τ (X.gs W)) : PotsCorr (𝒞' := 𝒞') X 𝒱 W τ := by
-  intro Br hBr hBrQ a₀ a₁ hr Z hZc hZW Z' hZ' hZZ Y Y' hY hY' hYY q U A' K ψ p h q' hqq hσ A A'' hA hA'' hAA
+  intro Br hBr hBrQ a₀ a₁ hr Z hZc hZW Z' hZ' hZZ Y Y' hY hY' hYY q U A' K ψ p h ha q' hqq ha' hσ A A'' hA hA'' hAA
   have hYW : Y ⊆ X.gs W := (Set.subset_union_left.trans hY.2).trans (gset_mono hZW)
   exact ((((𝒱.clauses 𝒢).2.2.1 𝒞 Br hBr hBrQ a₀ a₁ (hr.loc hBr) (X.gs Z) (X.zcond (hZW.trans hW) hZc) Y hY).1 q U A' K ψ p h
-    A hA.1).2.2.2 𝒢' 𝒞' hg hβ hQ (τ.restrict (Set.preimage_mono (gset_mono hZW))) Z' Y' hσ hZ' hY' hZZ hYY
-      (fun j h1 h2 X₁ hX₁ => hT j h1 h2 X₁ (hX₁.trans hYW)) q' hqq A'' hA''.1 hAA)
+    (ha.anti (Set.subset_union_left.trans hY.2)) A hA.1).2.2.2 𝒢' 𝒞' hg hβ hQ (τ.restrict (Set.preimage_mono (gset_mono hZW))) Z' Y' hσ hZ' hY' hZZ hYY
+      (fun j h1 h2 X₁ hX₁ => hT j h1 h2 X₁ (hX₁.trans hYW)) q' hqq
+      (fun U' hU => (ha' U' hU).anti (Set.subset_union_left.trans hY'.2)) A'' hA''.1 hAA)
 
 /-- **The hypotheses of `prop:activity-locality`** (see the module documentation). -/
 structure StepMap (W : Finset (scaleGrid 𝒢.S (n + 1)).Idx) where
@@ -359,6 +379,13 @@ lemma eq_push {Z : Finset (scaleGrid 𝒢.S (n + 1)).Idx} (hZ : Z ⊆ W) {q : Pa
     obtain ⟨h3, h4⟩ := m.push_corr hZ q μ x hbx hb
     exact ⟨h1.trans h3.symm, h2.trans h4.symm⟩
   exact Prod.ext (funext fun b => (key b).1) (funext fun b => (key b).2)
+
+/-- A gauge field on `τ(Z)` which corresponds to `U` is `τ_*U`. -/
+lemma eq_push_real {Z : Finset (scaleGrid 𝒢.S (n + 1)).Idx} (hZ : Z ⊆ W) {U : SupportedConfig 𝒢.S (RetainedSmallField.fineSet 𝒢.S (X.gs Z)) N}
+    (A' : XBonds 𝒢.S (X.gs Z) → Matrix (Fin N) (Fin N) ℂ) {U' : SupportedConfig 𝒢'.S (RetainedSmallField.fineSet 𝒢'.S (X'.gs (m.im Z))) N}
+    (h : RealCorr 𝒢 𝒢' m.τ U U') : U' = (m.push hZ (U, A')).1 :=
+  congrArg Prod.fst (m.eq_push hZ (q := (U, A')) (q' := (U', (m.push hZ (U, A')).2)) fun μ x hb hb' =>
+    ⟨h μ x hb hb', (m.push_corr hZ (U, A') μ x hb hb').2⟩)
 
 /-- **The transported representative**: `τ_*q` satisfies (i)-(iv) of `def:pair-space` on `τ(Z)` with the same radii ("the pairs" in
 the proof of `prop:activity-locality`). -/
@@ -551,7 +578,8 @@ theorem Hp_push (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (M
     (hc1 : (𝒢.S.L : ℝ) * a₁ ≤ (rep_dev_lieC G hG hGc R₀ P₀ hP₀).choose) {q : PairOn (N := N) 𝒢.S (X.gs Z)}
     {U : SupportedConfig 𝒢.S (RetainedSmallField.fineSet 𝒢.S (X.gs Z)) N} {A' : XBonds 𝒢.S (X.gs Z) → Matrix (Fin N) (Fin N) ℂ}
     {K : Form2 N (SequenceAverages.N0 𝒢.S)} {ψ : Form0 N (SequenceAverages.N0 𝒢.S)}
-    {p : Form1 N (SequenceAverages.N0 𝒢.S)} (h : 𝒢.StepRep Br hBr (X.gs Z) a₀ a₁ q U A' K ψ p)
+    {p : Form1 N (SequenceAverages.N0 𝒢.S)} (h : 𝒢.StepRep Br hBr (X.gs Z) a₀ a₁ q U A' K ψ p) (ha : PairArgs 𝒢.OD 𝒞.T (X.gs Z) q U)
+    (ha' : PairArgs 𝒢'.OD 𝒞'.T (X'.gs (m.im Z)) (m.push hZ q) (m.push hZ (U, A')).1)
     -- for permuted directions the pair is real, and the averages of the pair are good on the region of the walks
     (hgood : m.τ.σ = 1 ∨ 𝒢.PairReal q ∧ ∀ x ∈ (m.D.restr hZ).W.inn.X, GridMaps.SGoodCOn (S := walkSeq 𝒢.S n 𝔫.mw X.hmw X.hC) (m.D.restr hZ).W.inn.X (pairConfig 𝒢.S q) x
       ((walkSeq 𝒢.S n 𝔫.mw X.hmw X.hC).toDomSeq.sc x + 1)) :
@@ -559,18 +587,18 @@ theorem Hp_push (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (M
   have hZc' : (scaleGrid 𝒢'.S (n + 1)).Conn (m.im Z) := (m.im_conn hZ).2 hZc
   have h' := m.rep_map hGc hconn hP₀ hh hPG hϱ hM hZ hBr hr.pos₀ hr.pos₁ hc0 hc1 h
   have hQ' : Br ≤ 𝒢'.Q.Br := by rw [m.Br_eq]; exact hQ
-  have e1 := X.Hp_rep 𝒱 (hZ.trans m.sub) hZc (FluctStep.RepFam.one X hBr hQ hr h) (mem_univ 0)
-  have e1' := X'.Hp_rep 𝒱 (m.im_sub hZ) hZc' (FluctStep.RepFam.one X' hBr hQ' (hr.other X') h') (mem_univ 0)
+  have e1 := X.Hp_rep 𝒱 (hZ.trans m.sub) hZc (FluctStep.RepFam.one X hBr hQ hr h ha) (mem_univ 0)
+  have e1' := X'.Hp_rep 𝒱 (m.im_sub hZ) hZc' (FluctStep.RepFam.one X' hBr hQ' (hr.other X') h' ha') (mem_univ 0)
   refine e1'.trans (Eq.trans ?_ e1.symm)
-  obtain ⟨d₁, hχ, hV, hH⟩ := recast_data X'.A ((FluctStep.RepFam.one X' hBr hQ' (hr.other X') h').data 𝒱 (m.im_sub hZ) hZc')
+  obtain ⟨d₁, hχ, hV, hH⟩ := recast_data X'.A ((FluctStep.RepFam.one X' hBr hQ' (hr.other X') h' ha').data 𝒱 (m.im_sub hZ) hZc')
     (εV := 𝔫.C₁₀ * 𝔫.εf * ((𝒢.S.L : ℝ) ^ 𝒢.S.mM) ^ 𝔫.q) (t := 𝔫.εf / 𝒞.g)
     (by rw [StepGrid.L_same 𝒢 𝒢', StepGrid.mM_same 𝒢 𝒢']) (by rw [m.g_eq])
   -- the sums over the coverings correspond
-  have T0 := (m.D.restr hZ).sumCorr (d := (FluctStep.RepFam.one X hBr hQ hr h).data 𝒱 (hZ.trans m.sub) hZc) (d' := d₁)
+  have T0 := (m.D.restr hZ).sumCorr (d := (FluctStep.RepFam.one X hBr hQ hr h ha).data 𝒱 (hZ.trans m.sub) hZc) (d' := d₁)
     (𝔊₁ := ∅) (𝔊₂ := ∅) X.bs_sub X'.bs_sub (m.corr hZ) (hZ.trans m.sub) (m.im_sub hZ)
     (by rw [Finset.biUnion_empty]; exact Finset.empty_subset _) (by rw [Finset.biUnion_empty, Finset.biUnion_empty, Finset.image_empty])
   have hχT : ∀ b b', (m.D.restr hZ).BRel b b' → b ∈ 𝒢.bs →
-      d₁.χ b' = ((FluctStep.RepFam.one X hBr hQ hr h).data 𝒱 (hZ.trans m.sub) hZc).χ b := fun b b' hbb hb => by
+      d₁.χ b' = ((FluctStep.RepFam.one X hBr hQ hr h ha).data 𝒱 (hZ.trans m.sub) hZc).χ b := fun b b' hbb hb => by
     obtain ⟨e2, e3⟩ := (m.D.restr hZ).brel_ups hbb
     obtain ⟨x, hx, l1, -⟩ := (m.D.restr hZ).brel_end hbb
     obtain ⟨y, hy, l2, -⟩ := (m.D.restr hZ).brel_end' hbb
@@ -584,7 +612,7 @@ theorem Hp_push (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (M
   have hVT : ∀ Y, Meets X.ΛF Y → coarseSet 𝒢.S 𝒢.step.lt_k Y ⊆ Z → ∀ l ∈ (Set.univ : Set (Fin 0 → ℂ)),
       ∀ B ∈ SmallFd G (S₀ 𝒢.S n 𝒢.bs Y) (𝔫.εf / 𝒞.g), ∀ B' ∈ SmallFd G (S₀ 𝒢'.S n 𝒢'.bs (Y.image (m.D.φ n))) (𝔫.εf / 𝒞.g),
       (∀ b b', (m.D.restr hZ).BRel b b' → B' b'.1 b'.2 = B b.1 b.2) → d₁.V (Y.image (m.D.φ n)) l B' =
-        ((FluctStep.RepFam.one X hBr hQ hr h).data 𝒱 (hZ.trans m.sub) hZc).V Y l B := fun Y hY hYc l _ B hB B' hB' hBB => by
+        ((FluctStep.RepFam.one X hBr hQ hr h ha).data 𝒱 (hZ.trans m.sub) hZc).V Y l B := fun Y hY hYc l _ B hB B' hB' hBB => by
     have hYs : Y ⊆ fineSet 𝒢.step.lt_k Z := subset_fineSet 𝒢.step.lt_k hYc
     have hYi : 𝒢.YIn (gset 𝒢.S n Y) (X.gs Z) := FluctStep.yIn_of_covers (X := X) hY.1 (Finset.Subset.refl _) hYc
     have hYc' : coarseSet 𝒢'.S 𝒢'.step.lt_k (Y.image (m.D.φ n)) ⊆ m.im Z :=
@@ -600,9 +628,10 @@ theorem Hp_push (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (M
     unfold FluctStep.Wp
     rw [ite_eq_left hYi, ite_eq_left hYi']
     exact m.pots Br hBr hQ a₀ a₁ hr Z hZc hZ (X'.gs (m.im Z)) (X'.zcond (m.im_sub hZ) hZc') (m.D.restr hZ).image_gfine _ _ hYi hYi'
-      (m.maps_fine hZ hYs hYZ hYZ') q U A' K ψ p h (m.push hZ q) (m.push_corr hZ q) (hgood.imp_right (·.1)) B B'
+      (m.maps_fine hZ hYs hYZ hYZ') q U A' K ψ p h ha (m.push hZ q) (m.push_corr hZ q)
+      (fun U' hU => (m.eq_push_real hZ A' hU).symm ▸ ha') (hgood.imp_right (·.1)) B B'
       (isRealField_of_small 𝒞.g_pos X.εf_pos (Set.Subset.refl _) hB) hBr' (m.fieldCorr hZ hYc hYc' hYZ hB hB' hBB)
-  have T : TermCorr 𝒢.step.lt_k 𝒢'.step.lt_k ((FluctStep.RepFam.one X hBr hQ hr h).data 𝒱 (hZ.trans m.sub) hZc) d₁ ∅ ∅
+  have T : TermCorr 𝒢.step.lt_k 𝒢'.step.lt_k ((FluctStep.RepFam.one X hBr hQ hr h ha).data 𝒱 (hZ.trans m.sub) hZc) d₁ ∅ ∅
       ((m.D.restr hZ).φ n) ((m.D.restr hZ).ψ n) ((m.D.restr hZ).φ (n + 1)) ((m.D.restr hZ).ψ (n + 1)) Z
       (Z.image ((m.D.restr hZ).φ (n + 1))) (m.D.restr hZ).BRel id :=
     { toSumCorr := T0
@@ -656,7 +685,8 @@ lemma polyE_image {S S' : SeqDom} {n : ℕ} {φ : (scaleGrid S (n + 1)).Idx → 
 
 /-- **`prop:activity-locality`(i).** Let `τ` be a grid map on a union `W ⊆ Λ` of cubes of `π_{n+1}` with `τ(W) ⊆ Λ'` between two steps with
 the same numbers, with corresponding cut-offs and with `eq:potentials-transported` (`StepMap`; `potsCorr_of_terms` gives it from the
-terms of the old action). For a small number `γ` of the walks, a pair `q` of the space of `W`, and a pair `q'` on `τ(W)` with the values
+terms of the old action). For a small number `γ` of the walks, a pair `q` of the space of `W` which is an argument of the classes of the old
+terms, as its transport is, and a pair `q'` on `τ(W)` with the values
 of `q` at the corresponding bonds: `q'` belongs to the space of `τ(W)` with the same radii; `𝖧'(τ(Z); q') = 𝖧(Z; q)` for the
 polymers `Z ⊆ W`; and `𝖤'(τ(W); q') = 𝖤(W; q)`. -/
 theorem activity_locality (hG : G.LieInput) (hGc : IsClosed G.mats)
@@ -669,8 +699,8 @@ theorem activity_locality (hG : G.LieInput) (hGc : IsClosed G.mats)
       𝔫.γ ≤ γ₀ → P₀.ϱ ≤ ν.layer.ϱb → 2 * (27 + R₀.L) * R₀.L ^ ν.mc ≤ R₀.L ^ mM →
       ∀ {W : Finset (scaleGrid 𝒢.S (n + 1)).Idx} (m : StepMap X X' 𝒱 W) {Br : ℝ} (hBr : 1 ≤ Br), Br ≤ 𝒢.Q.Br →
       ∀ {a₀ a₁ : ℝ}, X.SpaceRadii Br a₀ a₁ →
-      ∀ q ∈ pairSpace₂ (𝒢.Q.withBr Br hBr) (n + 1) (X.gs W) a₀ a₁, ∀ q' : PairOn (N := N) 𝒢'.S (X'.gs (m.im W)),
-      PairCorr 𝒢 𝒢' m.τ q q' → m.PairGood q →
+      ∀ q U A', PairSpaceRep (𝒢.Q.withBr Br hBr) (n + 1) (X.gs W) a₀ a₁ a₀ q U A' → PairArgs 𝒢.OD 𝒞.T (X.gs W) q U →
+      ∀ q' : PairOn (N := N) 𝒢'.S (X'.gs (m.im W)), PairCorr 𝒢 𝒢' m.τ q q' → ArgsCarried 𝒞' m.τ (X'.gs (m.im W)) q U → m.PairGood q →
       q' ∈ pairSpace₂ (𝒢'.Q.withBr Br hBr) (n + 1) (X'.gs (m.im W)) a₀ a₁ ∧
       (∀ Z (hZ : Z ⊆ W) (hZc : (scaleGrid 𝒢.S (n + 1)).Conn Z),
         X'.Hp 𝒱 (m.im_sub hZ) ((m.im_conn hZ).2 hZc) (restrictPairTo 𝒢'.S (X'.gs (m.im W)) (X'.gs (m.im Z)) q') =
@@ -682,7 +712,7 @@ theorem activity_locality (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hc := (rep_dev_lieC G hG hGc R₀ P₀ hP₀).choose_spec.1
   refine ⟨min (rep_dev_lieC G hG hGc R₀ P₀ hP₀).choose (Real.log (1 + r) / 3), lt_min hc
     (div_pos (Real.log_pos (by linarith only [hr0])) (by norm_num)), ?_⟩
-  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀ 𝔫 𝒢 𝒢' 𝒞 𝒞' X X' 𝒱 hγ hϱ hM W m Br hBr hQ a₀ a₁ hR q hq q' hqq hgood
+  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀ 𝔫 𝒢 𝒢' 𝒞 𝒞' X X' 𝒱 hγ hϱ hM W m Br hBr hQ a₀ a₁ hR q U A' hrep ha q' hqq hca hgood
   have hγc := hγ.trans (min_le_left _ _)
   have hγr := hγ.trans (min_le_right _ _)
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, e_ϱ, -⟩ := id 𝒢.numbers.P_eq
@@ -706,13 +736,18 @@ theorem activity_locality (hG : G.LieInput) (hGc : IsClosed G.mats)
     linarith only [h2, hs, hγc, p0, p1]
   have hj : n + 1 ≤ 𝒢.S.k := 𝒢.step.lt_k
   have hrad := hR.radii_of hBr
-  obtain ⟨U, A', hrep⟩ := hq
+  have hac := hca q' (m.push (Finset.Subset.refl W) (U, A')).1 hqq fun μ x h h' => (m.push_corr (Finset.Subset.refl W) (U, A') μ x h h').1
   have key : ∀ Z (hZ : Z ⊆ W) (hZc : (scaleGrid 𝒢.S (n + 1)).Conn Z),
       X'.Hp 𝒱 (m.im_sub hZ) ((m.im_conn hZ).2 hZc) (restrictPairTo 𝒢'.S (X'.gs (m.im W)) (X'.gs (m.im Z)) q') =
         X.Hp 𝒱 (hZ.trans m.sub) hZc (restrictPairTo 𝒢.S (X.gs W) (X.gs Z) q) := fun Z hZ hZc => by
     obtain ⟨K, ψ, p, h⟩ := hR.exists_stepRep hBr hr hγr (hrep.restrict (gset_mono hZ) hj)
-    rw [m.eq_push hZ (pairCorr_restrict (gset_mono hZ) (gset_mono (Finset.image_subset_image hZ)) hqq)]
-    exact m.Hp_push hGc hconn hP₀ hh hPG hϱ' hM' hZ hZc hBr hQ hrad hc0 hc1 h (hgood.imp_right fun g => ⟨pairReal_restrict g.1, g.2 Z hZ⟩)
+    have hZ' := gset_mono (S := 𝒢'.S) (n := n + 1) (Finset.image_subset_image (f := m.D.φ (n + 1)) hZ)
+    have e1 := m.eq_push hZ (pairCorr_restrict (gset_mono hZ) hZ' hqq)
+    have e2 := congrArg Prod.fst (m.eq_push hZ (pairCorr_restrict (gset_mono hZ) hZ' (m.push_corr (Finset.Subset.refl W) (U, A'))))
+    have h3 := (hac.anti hZ').restrict hZ'
+    have h4 := (congrArg (fun V => PairArgs 𝒢'.OD 𝒞'.T (X'.gs (m.im Z)) (restrictPairTo 𝒢'.S (X'.gs (m.im W)) (X'.gs (m.im Z)) q') V) e2).mp h3
+    rw [e1] at h4 ⊢
+    exact m.Hp_push hGc hconn hP₀ hh hPG hϱ' hM' hZ hZc hBr hQ hrad hc0 hc1 h ((ha.anti (gset_mono hZ)).restrict (gset_mono hZ)) h4 (hgood.imp_right fun g => ⟨pairReal_restrict g.1, g.2 Z hZ⟩)
   refine ⟨?_, key, ?_⟩
   · obtain ⟨K, ψ, p, h⟩ := hR.exists_stepRep hBr hr hγr hrep
     have h' := m.rep_map hGc hconn hP₀ hh hPG hϱ' hM' (Finset.Subset.refl W) hBr h0 h1 hc0 hc1 h

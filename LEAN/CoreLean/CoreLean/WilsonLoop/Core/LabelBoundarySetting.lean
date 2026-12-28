@@ -32,7 +32,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {C : CubeSystem} {n : ℕ} {R�
 namespace Label
 
 /-- **A boundary term of a label** for a step: the pair `(j, X)` with `X ∈ 𝐃_j`, which contains a site near `Z_j`, the width, the range,
-and the function of the move, which reads the form on the bonds of the blocks which meet the support. -/
+and the function of the move, which reads the form on the bonds of the blocks which meet the part `X^♮ ∩ W` of the support in the support `W` of the label (`def:label`). -/
 structure TermData (N : ℕ) (D : DomainSeq C.toScales C.eM C.eM_le_mT R₀) (ℓ : Label C n) (hn : n + 1 ≤ C.k) where
   scale : Fin (n + 1)
   X : Finset (C.pi scale ((Nat.lt_succ_iff.1 scale.2).trans (Nat.le_of_succ_le hn))).Idx
@@ -44,7 +44,7 @@ structure TermData (N : ℕ) (D : DomainSeq C.toScales C.eM C.eM_le_mT R₀) (�
   r_le : r ≤ C.R scale / 8 + 4
   near_large : ∃ y ∈ (C.pi scale ((Nat.lt_succ_iff.1 scale.2).trans (Nat.le_of_succ_le hn))).unionSites X, ∃ z ∈ ℓ.Z scale,
     dinf y z ≤ 2 * (C.M * C.R scale * C.L ^ (scale : ℕ))
-  reads : FormReads (S := D.toSeqDom) (C.toScales.toTorus (D.blockHull n (ℓ.boundarySupport scale _ w r X))) Φ
+  reads : FormReads (S := D.toSeqDom) (C.toScales.toTorus (D.blockHull n (ℓ.boundarySupport scale _ w r X ∩ ℓ.support))) Φ
 
 namespace TermData
 
@@ -53,8 +53,10 @@ variable {D : DomainSeq C.toScales C.eM C.eM_le_mT R₀} {ℓ : Label C n} {hn :
 /-- The support `X^♮`. -/
 def supp (t : TermData N D ℓ hn) : Finset (Site C.size) := ℓ.boundarySupport t.scale _ t.w t.r t.X
 
-/-- The set `X_τ` of the blocks which meet the support. -/
-def dom (t : TermData N D ℓ hn) : Finset (Site C.size) := D.blockHull n t.supp
+/-- The set `X_τ` of the blocks which meet the support, in the support of the label. -/
+def dom (t : TermData N D ℓ hn) : Finset (Site C.size) := D.blockHull n (t.supp ∩ ℓ.support)
+
+theorem dom_subset (t : TermData N D ℓ hn) : t.dom ⊆ D.blockHull n t.supp := DomainSeq.blockHull_mono Finset.inter_subset_left
 
 /-- The sites of `X_τ` which lie near `Z_n`. -/
 def inner (t : TermData N D ℓ hn) : Finset (Site C.size) :=
@@ -68,13 +70,13 @@ def toTerm (t : TermData N D ℓ hn) (hL : 15 ≤ C.L) (hR : 11 ≤ C.R (n + 1))
     (hΩ : DistGE (8 * (C.M * C.R (n + 1) * C.L ^ (n + 1))) (D.Ω (n + 1)) (ℓ.Z n)) :
     BoundaryTerm N D.toSeqDom n (Nat.le_of_succ_le hn) :=
   ℓ.boundaryTerm hn hL hR hΩ t.scale t.X t.isConn t.w_le t.r_le t.dom t.inner (Finset.filter_subset _ _)
-    (fun _ hx => DomainSeq.cubeOf_eq_of_mem_blockHull (Nat.le_of_succ_le hn) hx) (DomainSeq.topLayer_le (D := D) t.supp) t.Φ t.reads
+    (fun _ hx => DomainSeq.cubeOf_eq_of_mem_blockHull (Nat.le_of_succ_le hn) (t.dom_subset hx)) (DomainSeq.topLayer_le (D := D) t.supp) t.Φ t.reads
 
 /-- The sites of `X_τ` of a near term have a distance of at least `4MR_{n+1}a_{n+1} + 2a_n` from `Ω_{n+1}`. -/
 theorem near_dist (t : TermData N D ℓ hn) (hΩ : DistGE (8 * reach C n) (D.Ω (n + 1)) (ℓ.Z n)) (ht : t.near) :
     ∀ x ∈ fineSet D.toSeqDom (C.toScales.toTorus t.dom), ∀ z ∈ D.toSeqDom.Ω (n + 1),
       ((4 * reach C n + 2 * C.L ^ n : ℕ) : ℝ) * eta C.L C.k ≤ dist (D.toSeqDom.ef x) z :=
-  IsNear.dist_le hΩ ht fun _ hx => DomainSeq.dinf_le_of_mem_blockHull hx
+  IsNear.dist_le hΩ ht fun _ hx => DomainSeq.dinf_le_of_mem_blockHull (t.dom_subset hx)
 
 /-- The sites of the inner set have this distance for every term. -/
 theorem inner_dist (t : TermData N D ℓ hn) (hΩ : DistGE (8 * reach C n) (D.Ω (n + 1)) (ℓ.Z n)) :
@@ -98,7 +100,7 @@ end TermData
 variable {D : DomainSeq C.toScales C.eM C.eM_le_mT R₀} {hG : G.LieInput} {rM : ℝ} {F : WalkNums} {hn : n + 1 ≤ C.k} {mw : ℕ}
   {hmw' : mw ≤ (oldSeq D.toSeqDom n).mM} {hC : RetainedBaseCells (oldSeq D.toSeqDom n) mw} {Q : PairSetting hG D.toSeqDom}
   {U : Config N (SequenceAverages.N0 D.toSeqDom)} {γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ : ℝ}
-  {O : StepObjs hG rM F (S := D.toSeqDom) (n := n) hn hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+  {ΩD : Set (Tor (ellT D.toSeqDom.L D.toSeqDom.mT))} [Fact (D.toSeqDom.IsWide ΩD)] {O : StepObjs hG rM F (S := D.toSeqDom) (n := n) hn hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {U' : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq D.toSeqDom n mw hmw' hC))}
   {v : Form1 N (SequenceAverages.N0 (WalkFamilies.walkSeq D.toSeqDom n mw hmw' hC)) ×
     Form2 N (SequenceAverages.N0 (WalkFamilies.walkSeq D.toSeqDom n mw hmw' hC)) ×
@@ -147,7 +149,8 @@ theorem boundarySetting (ℓ : Label C n) (hL : 15 ≤ C.L) (hR : ∀ i ≤ n + 
   pair := hpair
   layer i _ x hx := by
     obtain ⟨y, rfl⟩ := exists_cast_eq D x
-    have h1 : y ∈ (τ i).dom := Scales.emb_mem_toTorus.1 (D.ef_cast_eq_emb y ▸ hx)
+    have h0 : y ∈ (τ i).dom := Scales.emb_mem_toTorus.1 (D.ef_cast_eq_emb y ▸ hx)
+    have h1 := (τ i).dom_subset h0
     exact DomainSeq.oldScale_le_topLayer hmw' hC h1
   term := hterm
   w_nonneg := hw

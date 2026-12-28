@@ -1,9 +1,11 @@
 module
 
+public import CoreLean.LAPairDef
 public import CoreLean.LACubeB
 public import CoreLean.LAA2Final
 public import CoreLean.LAIIF30
 public import CoreLean.GridDG38A
+public import CoreLean.LAIIF10
 public import CoreLean.LAIIF21
 
 @[expose] public section

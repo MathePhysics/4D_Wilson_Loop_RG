@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.ParamFieldQ
 public import CoreLean.DT4b
+public import CoreLean.ParamFieldP
+public import CoreLean.ParamFieldQ
 
 @[expose] public section
 

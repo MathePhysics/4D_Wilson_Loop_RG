@@ -27,7 +27,7 @@ variable {N : ℕ} [NeZero N]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-variable {S : SeqDom}
+variable {S : SeqDom} {ΩD : Set (Tor (ellT S.L S.mT))}
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 
@@ -45,7 +45,7 @@ lemma vbs_le_one (x : Fine) : vectorBlockSpacing S x ≤ 1 := by
   exact pow_le_pow_right₀ hL hk
 
 /-- **A family with the exponent `p'` is a family with every `p ≤ p'`.** -/
-lemma IsWalkFamily.mono_p {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {ΩD : Set (Tor (ellT S.L S.mT))}
+lemma IsWalkFamily.mono_p {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
     {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {G : GaugeGroup N}
     {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {E₁ E₂ : Type*} [NormedAddCommGroup E₁]
     [NormedSpace ℂ E₁] [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] {κ₁ : ObjKind (S := S) E₁}
@@ -60,7 +60,7 @@ lemma IsWalkFamily.mono_p {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {ΩD 
 
 variable {G : GaugeGroup N} (hG : G.LieInput)
 
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 
 omit [NeZero N] in
 /-- **`C P_𝐁 = C`**: the block inverse reads its argument at the points of `𝐁`. -/

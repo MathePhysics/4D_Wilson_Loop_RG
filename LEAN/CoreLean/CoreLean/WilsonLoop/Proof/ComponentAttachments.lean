@@ -210,7 +210,7 @@ theorem componentAttachments : True := by
   have _ := @Density.HistoryIndexing.IsSeedTerm.hasNoRemainingMarks
   have _ := @CubeSystem.HasNoRemainingMarks.congr
   -- and as the condition on the remaining components of the earlier orders
-  have _ := @Label.mem_components_remainingCubes_operationIndex
+  have _ := @Label.mem_touchComponents_remainingCubes_operationIndex
   have _ := @Label.remainingMarksIn_operationIndex
   have _ := @Label.StepTermIndex.remainingMarksIn_index
   have _ := @CubeSystem.remainingMarksIn_zero
@@ -221,11 +221,9 @@ theorem componentAttachments : True := by
   have _ := @ParameterConstants.TubeSetting.IsRunData.mem_oldComponents_historyDensity_iff
   have _ := @RunData.IsConstructionSetting.mem_oldComponents_run_iff
   -- the common radii of the boundary and relic terms of the densities are those of
-  -- thm:step-density in the setting of the construction, and do not depend on the order
+  -- thm:step-density in the setting of the construction
   have _ := @RunData.IsConstructionSetting.rotationRadius_succ
-  have _ := @RunData.IsConstructionSetting.fieldRadius_succ
-  have _ := @DensityConstants.rotationRadius_congr
-  have _ := @DensityConstants.fieldRadius_congr
+  have _ := @RunData.IsConstructionSetting.boundaryFieldRadius_succ
   have _ := @Density.HistoryIndexing.index_step_eq
   have _ := @Density.HistoryIndexing.index_operation_eq
   have _ := @Density.HistoryIndexing.operation_locality_markedOldComponents

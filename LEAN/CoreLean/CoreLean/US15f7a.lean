@@ -1,6 +1,9 @@
 module
 
-public import CoreLean.US15f6
+public import CoreLean.LW2a
+public import CoreLean.MW2e10
+public import CoreLean.FamE
+public import CoreLean.US8c
 
 @[expose] public section
 
@@ -39,10 +42,10 @@ def WSBody {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (β : ℝ) (RW :
     (∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
     21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
     27 * ((20 + 2 * RW) * S.L) ≤ S.R →
-  ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
+  ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)],
   let 𝔔 := Qw (hM := hM) (hR := hR) (N := N) G cw
-  let D := S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
-  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ aw Φ.U
+  let D := S.ef ⁻¹' ΩD
+  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S ΩD aw Φ.U
   let Cinv := fun U : Config N (SequenceAverages.N0 S) => LinearMap.toContinuousLinearMap (blockSiteInverse hG S D U)
   let Gv := fun U : Config N (SequenceAverages.N0 S) => LinearMap.toContinuousLinearMap
     (SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1 D (PairConcrete.aC_ne S))
@@ -76,10 +79,10 @@ def LWBody {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (β : ℝ) (RW :
     (∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
     21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
     27 * ((20 + 2 * RW) * S.L) ≤ S.R →
-  ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
+  ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)],
   let 𝔔 := QvT (hM := hM) (hR := hR) (N := N) G ccube γ β
-  let D := S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
-  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ aw Φ.U ∧
+  let D := S.ef ⁻¹' ΩD
+  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S ΩD aw Φ.U ∧
     (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC
   let F1 := Form1 N (SequenceAverages.N0 S)
   let E3 := Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)
@@ -89,7 +92,8 @@ def LWBody {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (β : ℝ) (RW :
   (∃ b : ProdIdx (dwTW hD RW hRW) (vwTIIW hD RW hRW) → ℝ,
     IsWalkFamily G (fieldKind1 β) (fieldKind1 β) 𝔔 (Kθ * γ) 0 (δ₀ / 2 ^ 16) (lwTRW hD RW hRW) b
     (lwTRK hG hme heM hD RW hRW) ∧
-    ∀ Φ, good Φ → IsWalkExpansion (lwTRK hG hme heM hD RW hRW) Φ (LinearMap.toContinuousLinearMap (Gv Φ.U ∘ₗ deltaPiD hG D Φ))) ∧
+    ∀ Φ, good Φ → ∃ Rop : F1 →L[ℂ] F1, IsWalkExpansion (lwTRK hG hme heM hD RW hRW) Φ Rop ∧
+      ∀ A, SequenceOperators.piF1 hG D A = A → Rop A = Gv Φ.U (deltaPiD hG D Φ A)) ∧
   -- (ii)
   (∃ b : gwsIdx hD RW hRW ⊕ lwJP (dwTW hD RW hRW) (vwTIIW hD RW hRW) (gwsW hD RW hRW) → ℝ,
     IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 Cπ 1 (δ₀ / 2 ^ 18) (Sum.elim (gwsW hD RW hRW) (lwJPW (dwTW hD RW hRW) (vwTIIW hD RW hRW) (gwsW hD RW hRW))) b
@@ -173,7 +177,7 @@ def FWBody {G : GaugeGroup N} (hG : G.LieInput) (L : ℕ) (m₀ : ℕ) (a : ℝ)
         21 * L ≤ S.L ^ (e - m') → 10 * S.L ^ S.mM < S.L ^ S.mT →
         21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
         S.toContSeq.r1 (3 / 8) (dsf0 S) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-        ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+        ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
           (q : (WalkBridge.toScales S hM hR).Idx), (WalkBridge.toDomains S hM hR).InD q →
         ∀ (U : Config N (SequenceAverages.N0 S)) {α α₁ : ℝ}, 0 ≤ α → 0 ≤ α₁ →
           864 * (S.L : ℝ) ^ 6 * (α + α₁) ≤ 1 → 486 * (S.L : ℝ) ^ 6 * (α + α₁) ≤ a →
@@ -204,27 +208,27 @@ def QGBody {G : GaugeGroup N} (hG : G.LieInput) (h : ℕ) (c : ℝ) : Prop :=
 def Q5Body {G : GaugeGroup N} (hG : G.LieInput) (L : ℕ) (a : ℝ) : Prop :=
   ∀ S : SeqDom, S.L = L → 21 * S.L ≤ S.R →
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
-      ∀ aw : ℝ, aw ≤ a → ∀ U : Config N (SequenceAverages.N0 S),
-        WalkConfig G S (Set.univ : Set (Tor (ellT S.L S.mT))) aw U →
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)],
+      ∀ aw : ℝ, aw ≤ a → ∀ U : Config N (SequenceAverages.N0 S), WalkConfig G S ΩD aw U →
         ∀ (x : Form1 N (SequenceAverages.N0 S)) (c : LBond S),
-          Qseq S (fun _ => True) logM U (piF1 hG (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))) x) c ∈ G.lieC
+          Qseq S (fun _ => True) logM U (piF1 hG (S.ef ⁻¹' ΩD) x) c ∈ G.lieC
 
 /-- The body of the statement of `BlockInverseWalksStatementT3` after its constants. -/
 def BIWBody {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (β ccube aw δ₀ : ℝ) (m₀ e₀ mw : ℕ) (Mst cE γb θΓ Cent : ℝ) : Prop :=
   ∀ S : SeqDom, ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
     WalkSetting R₀ m₀ e₀ mw Mst S e m' →
   ∀ (RX RW : ℕ), 32 * S.L ≤ RX → ∀ (hRXW : RX ≤ RW), 27 * ((20 + 2 * RW) * S.L) ≤ S.R →
-  ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
+  ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)],
   let 𝔔u := Qu (hM := hM) (hR := hR) G ccube
   let 𝔔 := QY (hM := hM) (hR := hR) G ccube cE RX
-  let D := S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+  let D := S.ef ⁻¹' ΩD
   let δY := δ₀ / 16
   let Mw : ℝ := (S.L : ℝ) ^ S.mM
   ∀ (CY : ℝ) {I : Type} (ωY : I → RWalk hD RW) (bY : I → ℝ)
     (KY : I → Quad S N → (LBond S → Mat) →L[ℂ] (LBond S → Mat)), 0 ≤ CY →
     IsWalkFamily G (dataKind S) (dataKind S) 𝔔u CY 2 δY ωY bY KY →
     (∀ ι, ∀ c ∈ (ωY ι).cubes, c.2 ≤ 2) → (∀ ι (Φ Φ' : Quad S N), Φ.U = Φ'.U → KY ι Φ = KY ι Φ') →
-    (∀ Φ : Quad S N, Admissible hD RW 𝔔u Set.univ Φ → WalkConfig G S Set.univ aw Φ.U →
+    (∀ Φ : Quad S N, Admissible hD RW 𝔔u Set.univ Φ → WalkConfig G S ΩD aw Φ.U →
       IsWalkExpansion KY Φ (yop S hG D Φ.U)) →
     4 * (S.toContSeq).c1 (1 / 2) (δY / 2) * (Real.sqrt N * ((S.L : ℝ) ^ 7 * (countND RW * CY *
       Real.exp (-(8 * δY * Mw))))) ≤ γb / 8 →
@@ -232,7 +236,7 @@ def BIWBody {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (β ccube aw δ
   IsLocalDomains G 𝔔 ∧
   -- (i)
   (∀ q Φ, (toDomainsDirichlet S hM hR hD).InD q → Admissible hD RW 𝔔 (enl q (RX + 9)) Φ →
-    let T := sBonds (sq0 (ΩD := Set.univ) q)
+    let T := sBonds (sq0 (ΩD := ΩD) q)
     IsUnit (Fsh hD RW hG γb KY ωY q Φ + compRestr T) ∧
     (Fsh hD RW hG γb KY ωY q Φ).comp (Γsh hD RW hG γb KY ωY q Φ) = restrBonds T ∧
     (Γsh hD RW hG γb KY ωY q Φ).comp (Fsh hD RW hG γb KY ωY q Φ) = restrBonds T ∧
@@ -259,10 +263,9 @@ def BIWBody {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (β ccube aw δ
       (∀ j, ((biPW hD hRXW ωY) j).first.2 = RX) ∧
       IsWalkFamily G (dataKind S) (dataKind S) 𝔔 (8 * Cent * (1 + (S.toContSeq).c1 (1 / 4) (θΓ / 4))) (-2)
         (θΓ / 8) (biPW hD hRXW ωY) b (biPK hG hD hRXW γb KY ωY) ∧
-      ∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → WalkConfig G S Set.univ aw Φ.U →
+      ∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → WalkConfig G S ΩD aw Φ.U →
         ∃ Inv : (LBond S → Mat) →L[ℂ] (LBond S → Mat),
-          (yop S hG D Φ.U + zsum hG γb hD).comp Inv = ContinuousLinearMap.id ℂ _ ∧
-          Inv.comp (yop S hG D Φ.U + zsum hG γb hD) = ContinuousLinearMap.id ℂ _ ∧ IsWalkExpansion (biPK hG hD hRXW γb KY ωY) Φ Inv)
+          IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (yop S hG D Φ.U + zsum hG γb hD) Inv ∧ IsWalkExpansion (biPK hG hD hRXW γb KY ωY) Φ Inv)
 
 /-- The body of the statement of `VertexWalksStatementT` after its constants. -/
 def VWBody {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (β : ℝ) (RW : ℕ) (hRW : 2 ≤ RW) (m₀ e₀ mw : ℕ) (aw ccube δ₀ : ℝ) (mM : ℕ) (Cvx : ℝ) : Prop :=
@@ -273,10 +276,10 @@ def VWBody {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (β : ℝ) (RW :
     (∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
     21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
     27 * ((20 + 2 * RW) * S.L) ≤ S.R →
-  ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
+  ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)],
   let 𝔔 := QvT (hM := hM) (hR := hR) (N := N) G ccube γ β
-  let D := S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
-  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ aw Φ.U ∧
+  let D := S.ef ⁻¹' ΩD
+  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S ΩD aw Φ.U ∧
     (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC
   let F1 := Form1 N (SequenceAverages.N0 S)
   let E3 := Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)
@@ -302,7 +305,7 @@ def VWBody {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (β : ℝ) (RW :
     IsWalkFamily G (fieldKind1 β) (divKind β) 𝔔 (Cvx * γ) (-1) (δ₀ / 2 ^ 15) (vwTIIW hD RW hRW) b
       (vwTIIK hG hme heM hD RW hRW) ∧
     (∀ Φ, good Φ → ∀ A, HasSum (fun ι => (vwTIIK hG hme heM hD RW hRW) ι Φ A) (sA Φ A)) ∧
-    (∀ Φ, good Φ → ∀ A, fSource Φ.U (sA Φ A) = deltaPiD hG D Φ A) ∧
+    (∀ Φ, good Φ → ∀ A, SequenceOperators.piF1 hG D A = A → fSource Φ.U (sA Φ A) = deltaPiD hG D Φ A) ∧
     ∀ ι (Φ Φ' : Quad S N), Φ.U = Φ'.U → Φ.J = Φ'.J → (∀ μ x, Φ.U μ x ∈ G.complexified) →
       (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) →
       (∀ μ ν x, Φ'.K ν μ x = -Φ'.K μ ν x) → Admissible hD RW 𝔔 ((vwTIIW hD RW hRW) ι).X Φ →
@@ -316,17 +319,17 @@ def SWEBody {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (β : ℝ) (m�
     (∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
     21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
     2 * ((5 : ℝ) ^ 4 + 3 ^ 4 + (2 * (S.L : ℝ) + 3) ^ 4) * Cw ≤ (S.L : ℝ) ^ S.mM →
-  ∀ (RW : ℕ) (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
+  ∀ (RW : ℕ) {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))],
   let 𝔔 := Qw (hM := hM) (hR := hR) (N := N) G cw
   let a0c : ℂ := ((SequenceAverages.a0 S : ℝ) : ℂ)
   let Gloc := fun (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR) =>
     cinv (piD (scalarCubeDir (S := S) hM hR hme heM hD q)) (scalarCubeOp hM hR hme heM hD U q)
   let Δ := fun U : Config N (SequenceAverages.N0 S) => DeltaS S.toDomSeq U (SFBounds.Wf S U)
   let Gp := fun U : Config N (SequenceAverages.N0 S) =>
-    a0c ^ 2 • cinv (piD (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT))))) (Δ U)
+    a0c ^ 2 • cinv (piD (S.ef ⁻¹' ΩD)) (Δ U)
   let J := {w : Cube S hM hR × List (Cube S hM hR) // (toDomainsDirichlet S hM hR hD).InD w.1 ∧
     List.IsChain (scalarDirichletAdjacent hM hR hD) (w.1 :: w.2)}
-  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ aw Φ.U
+  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S ΩD aw Φ.U
   let Mw : ℝ := (S.L : ℝ) ^ S.mM
   -- (i) the walks of `G'`
   (∃ ω : J → RWalk hD RW, (∀ j, (ω j).cubes = (j.1.1 :: j.1.2).map fun q => (q, 0)) ∧
@@ -356,11 +359,11 @@ def PWBody {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (β : ℝ) (RW :
     (∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
     21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
     27 * ((20 + 2 * RW) * S.L) ≤ S.R →
-  ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
+  ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)],
   let 𝔔 := Qu (hM := hM) (hR := hR) (N := N) G cu
-  let D := S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+  let D := S.ef ⁻¹' ΩD
   let a := PairConcrete.aC S
-  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ au Φ.U
+  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S ΩD au Φ.U
   let Pop := fun U : Config N (SequenceAverages.N0 S) =>
     SFBounds.PsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1 D
   (∃ b : ProdIdx (supWalk hD RW) (prodW (walkZ hD RW) (prodW (sbiWT hD RW hRW) (prodW (walkZ hD RW)
@@ -384,10 +387,10 @@ def DWBody {G : GaugeGroup N} (hG : G.LieInput) (R₀ : SeqDom) (β : ℝ) (RW :
     (∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
     21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
     27 * ((20 + 2 * RW) * S.L) ≤ S.R →
-  ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
+  ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)],
   let 𝔔 := Qu (hM := hM) (hR := hR) (N := N) G cu
-  let D := S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
-  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ au Φ.U
+  let D := S.ef ⁻¹' ΩD
+  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S ΩD au Φ.U
   let Gv := fun U : Config N (SequenceAverages.N0 S) =>
     SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1 D (PairConcrete.aC_ne S)
   ∃ b : dwTI hD RW hRW → ℝ,
@@ -404,12 +407,12 @@ def VUBody {G : GaugeGroup N} (hG : G.LieInput) (R : SeqDom) (m₀ e₀ m_w : �
         21 * R.L ≤ S.L ^ (e - m') →
         (∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
         21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-        ∀ (_hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
-          (U : Config N (SequenceAverages.N0 S)), WalkConfig G S Set.univ a_w U →
+        ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (_hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
+          (U : Config N (SequenceAverages.N0 S)), WalkConfig G S ΩD a_w U →
         (∀ μ x, U μ x ∈ G.complexified) ∧
-        IsUnit (ckern (piF1 hG (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))))
+        IsUnit (ckern (piF1 hG (S.ef ⁻¹' ΩD))
           (DeltaAD S hG (fun _ => True) (fun W => LogM (W : Mat)) U 1
-            (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT))))
+            (S.ef ⁻¹' ΩD)
             (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne')))
 
 /-- The body of the statement of `good_config` after its constants. -/
@@ -419,14 +422,14 @@ def GCBody {G : GaugeGroup N} (hG : G.LieInput) (h₀ L : ℕ) (m0 mw : ℕ) (aw
         m0 ≤ m' → 21 * L ≤ S.L ^ (e - m') →
         21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
         (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
-        ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
-          (U : Config N (SequenceAverages.N0 S)), WalkConfig G S Set.univ aw U →
+        ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
+          (U : Config N (SequenceAverages.N0 S)), WalkConfig G S ΩD aw U →
         (∀ μ x, U μ x ∈ G.complexified) ∧
         (∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y, Wf S U y x ∈ G.complexified) ∧
         (∀ (q : Cube S hM hR) (hq : (toDomainsDirichlet S hM hR hD).InD q),
           let T := cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM
           ∀ y ∈ detB T.toDomSeq, ∀ x ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y, Wf T U y x ∈ G.complexified) ∧
-        IsUnit (DeltaC S U)
+        IsUnit (CompressedInverse.ckern (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq U (Wf S U)))
 
 /-- The body of the statement of `termCT_family` after its constants. -/
 def CTBody {G : GaugeGroup N} (hG : G.LieInput) (h : ℕ) (c Cb : ℝ) : Prop :=
@@ -434,8 +437,7 @@ def CTBody {G : GaugeGroup N} (hG : G.LieInput) (h : ℕ) (c Cb : ℝ) : Prop :=
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 3 ≤ S.R →
       16 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R →
@@ -455,8 +457,7 @@ def CUBody {G : GaugeGroup N} (hG : G.LieInput) (h : ℕ) (c Cb : ℝ) : Prop :=
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 3 ≤ S.R →
       16 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R →
@@ -476,8 +477,7 @@ def JUBody {G : GaugeGroup N} (hG : G.LieInput) (h : ℕ) (c Cq K : ℝ) : Prop 
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 4 ≤ S.R →
       ∀ {RW : ℕ} (𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) (N := N)),

@@ -391,10 +391,9 @@ theorem exists_isSmallOld_of_isActive {P : OperationParams} (hn : n ≤ C.k)
   obtain ⟨ℓ, b⟩ := exists_boxSteps hL ha.one_le_oldOrder hn (P.oldOrder_le n)
   let X := ℓ.largeCubes n ℓ.ord_le
   have hX : (C.pi n ℓ.ord_le).unionSites X = ℓ.Z n := (ℓ.isUnion_Z le_rfl).unionSites_inner
-  have hcomp : ℓ.largeComponents = {X} := by
-    apply components_eq_singleton
-    exact (isBox_largeCubes le_rfl (b.isBox n b.le le_rfl)).isConn
-      ((ℓ.isUnion_Z le_rfl).inner_nonempty b.nonempty)
+  have hcomp : ℓ.largeComponents = {X} :=
+    isTouchConn_iff_touchComponents_eq.1 ((isBox_largeCubes le_rfl (b.isBox n b.le le_rfl)).isConn
+      ((ℓ.isUnion_Z le_rfl).inner_nonempty b.nonempty)).isTouchConn
   have hbox : ∀ j, P.oldOrder n ≤ j → j ≤ n → C.InCube j 49 (ℓ.Z j) := by
     intro j hhj hj
     exact CubeSystem.inCube_of_dinf_le (r := 24) (z := 0) (hj.trans hn)

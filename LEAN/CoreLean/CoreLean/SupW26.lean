@@ -24,21 +24,21 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 omit [NeZero N] in
 /-- The first cube of a reversed walk has radius `0`. -/
-lemma rev_first_snd {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+lemma rev_first_snd {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] {RW : ℕ}
     (q : Cube S hM hR) (l : List (Cube S hM hR)) (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (hc : List.IsChain (scalarDirichletAdjacent hM hR hD) (q :: l)) :
-    (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).first.2 = 0 := by
+    (scalarWalkRev hD RW Fact.out q l hq hc).first.2 = 0 := by
   rcases hl : l.reverse with _ | ⟨qn, m⟩
   · have hl0 : l = [] := List.reverse_eq_nil_iff.1 hl
     subst hl0
-    rw [rev_first_nil (wideDom_univ S) hq hc]
-  · rw [rev_first (wideDom_univ S) hq hc hl]
+    rw [rev_first_nil Fact.out hq hc]
+  · rw [rev_first Fact.out hq hc hl]
 
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 
 open Classical in
 /-- **The terms `Lq·fac G'^T_ω𝒟'·Rq` form a family** with the constant and the numbers multiplied by `2^{lQ+rQ}`. -/
-theorem supT_fam (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+theorem supT_fam (G : GaugeGroup N) {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
     (hM₃ : 3 ≤ S.mM) (hm : 2 ≤ m') (he : 2 ≤ e) (hR₀ : 21 * S.L ≤ S.L ^ (e - m'))
     (hn2 : ∀ l, 4 * SequenceAverages.hS S + 2 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
     (hnn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
@@ -77,7 +77,7 @@ theorem supT_fam (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Set 
         Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))),
       (∀ w, LieCQuad G (v + φ w)) →
       Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw)
-        (scalarWalk hD RW (wideDom_univ S) q l hq hc).X (Quad.move U v) →
+        (scalarWalk hD RW Fact.out q l hq hc).X (Quad.move U v) →
       AnalyticAt ℂ (fun w => LinearMap.toContinuousLinearMap
         ((((SequenceAverages.a0 S : ℝ) : ℂ)) ^ 2 • WalksG.walkTerm
           (DeltaS S.toDomSeq (Quad.move U (v + φ w)).U (Wf S (Quad.move U (v + φ w)).U)) (hCDir (N := N) S hM hR hD)
@@ -99,7 +99,7 @@ theorem supT_fam (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Set 
       ((2 : ℝ) ^ (lQ.toNat + rQ.toNat) * (2 * Bt)) (supExp 𝒟') δ
       (fun j : {w : Cube S hM hR × List (Cube S hM hR) // (toDomainsDirichlet S hM hR hD).InD w.1 ∧
         List.IsChain (scalarDirichletAdjacent hM hR hD) (w.1 :: w.2)} =>
-          scalarWalkRev hD RW (wideDom_univ S) j.1.1 j.1.2 j.2.1 j.2.2)
+          scalarWalkRev hD RW Fact.out j.1.1 j.1.2 j.2.1 j.2.2)
       (fun j => (2 : ℝ) ^ (lQ.toNat + rQ.toNat) * (Bt * (Cw / (S.L : ℝ) ^ S.mM) ^ j.1.2.length))
       (fun j Φ => LinearMap.toContinuousLinearMap ((if lQ then Qd S Φ.U else 1) *
         (supFac S 𝒟' • (scalarDirichletWalkTLinear hM hR hme heM hD Φ.U j.1.1 j.1.2 * diffSel Φ.U 𝒟')) *
@@ -110,7 +110,7 @@ theorem supT_fam (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Set 
       (toDomainsDirichlet S hM hR hD).InD w.1 ∧ List.IsChain (scalarDirichletAdjacent hM hR hD) (w.1 :: w.2)})
       (Φ : Quad S N) => supFac S 𝒟' • (scalarDirichletWalkTLinear hM hR hme heM hD Φ.U j.1.1 j.1.2 *
         diffSel Φ.U 𝒟')) h0 hnn
-    (fun j => rev_first_snd j.1.1 j.1.2 j.2.1 j.2.2) (fun j => by rw [rev_last (wideDom_univ S) j.2.1 j.2.2])
+    (fun j => rev_first_snd j.1.1 j.1.2 j.2.1 j.2.2) (fun j => by rw [rev_last Fact.out j.2.1 j.2.2])
     (fun j Φ f y hy x hx => supT_hvan hme heM hD hM₃ 𝒟' Φ.U j.1.1 j.1.2 j.2.1 j.2.2 f y hy x hx)
     (fun j Φ g g' h => supT_hread hme heM hD 𝒟' Φ.U j.1.1 j.1.2 j.2.1 j.2.2 g g' h)
     (fun j Φ hΦ => hW2all _ Φ hΦ) (fun j Φ hΦ => hQGall _ Φ hΦ) lQ rQ

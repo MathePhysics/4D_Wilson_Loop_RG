@@ -1,9 +1,9 @@
 module
 
-public import CoreLean.NearActionCompare
-public import CoreLean.NearFunctionDef
 public import CoreLean.PolarisationSum
-public import CoreLean.NearTorusIdent
+public import CoreLean.NearFunctionDef
+public import CoreLean.NearActionCompare
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 @[expose] public section
 
@@ -98,7 +98,7 @@ theorem near_compose (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
     ∀ {n : ℕ} (_ : n + 1 ≤ S.k) (k : Fin 4 → Fin (stepQ S n)) {j : ℕ} (_ : 1 ≤ j) (_ : j ≤ n) (hj : j ≤ S.k)
       (c_u : ZoneChart S Q univ j hj) (c : ZoneChart S Q (cube0 S n k) j hj), 2 ≤ ngR S n j →
       ∀ {α₀ α₁ E₀ κ' : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-      ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ') (βj : ℝ),
+      ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ') (βj : ℝ),
       ∀ B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG, ‖B‖ < min r₀ (κ * min α₀ α₁) →
         Wsum (nfW c T.E βj) (projL hG (calB (k := k) c_u B)) = fNear n k c_u T.E βj B := by
   classical

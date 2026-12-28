@@ -38,6 +38,12 @@ no coercivity, so it holds with one constant also where the norm of `C` is not b
 * `ContinuousLinearMap.norm_comp_constrainedCov_comp_adjoint_le`,
   `ContinuousLinearMap.re_inner_constrainedCov_le`: the energy estimates.
 
+## Implementation notes
+
+A Mathlib candidate, with `Analysis/InnerProductSpace/PseudoInverse.lean` and
+`Analysis/InnerProductSpace/PseudoInverseBound.lean`, for a new file
+`Mathlib/Analysis/InnerProductSpace/PseudoInverse.lean`.
+
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:top-level` (c), "The term `H^* K' C_G K' H` at

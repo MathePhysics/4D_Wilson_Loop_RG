@@ -30,7 +30,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ (Fine → Mat)
@@ -42,20 +42,20 @@ lemma DdL_GpT_off {G : GaugeGroup N} (hG : G.LieInput) (κ : Fin 4) (U : Config 
     (hUc : ∀ μ x, U μ x ∈ G.complexified) {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (hWT : ∀ y ∈ detB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq,
       ∀ x ∈ Blk (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq).sc y) y, Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U y x ∈ G.complexified)
-    (hKT : IsUnit (CompressedInverse.ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    (hKT : IsUnit (CompressedInverse.ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U))))
-    (w : Fine → Mat) {x : Fine} (hx : x ∉ nearD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) :
-    DdL true U κ (GpT hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U w) x = 0 := by
-  have hP : ((piF0 hG Set.univ : Op) * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U) = GpT hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U :=
-    (Gp_T_eq hG hM hR hme heM (inD_of_inDdir S hM hR hD hq) U hUc hWT hKT).1.symm
+    (w : Fine → Mat) {x : Fine} (hx : x ∉ nearD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (scalarCubeDir (S := S) hM hR hme heM hD q)) :
+    DdL true U κ (GpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U w) x = 0 := by
+  have hP : ((piF0 hG Set.univ : Op) * Gqaop hM hR hme heM hD hq U) = GpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U :=
+    (Gp_T_eq hG hM hR hme heM hD hq U hUc hWT hKT).1.symm
   have hp0 : piProj hG (0 : Mat) = 0 := by simpa using proj_smul hG 0 (0 : Mat)
-  set w' := Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U) (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) w with hw'
-  have e1 : ((piF0 hG Set.univ : Op) * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U) w = a2 • piF0 hG Set.univ w' := by
+  set w' := Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U) (scalarCubeDir (S := S) hM hR hme heM hD q) w with hw'
+  have e1 : ((piF0 hG Set.univ : Op) * Gqaop hM hR hme heM hD hq U) w = a2 • piF0 hG Set.univ w' := by
     simp only [Module.End.mul_apply, Gqaop, LinearMap.smul_apply, map_smul]
     rfl
   have e4 : DdL true U κ (a2 • piF0 hG Set.univ w') = a2 • piF0 hG Set.univ (Dfw 1 U κ w') :=
     (Dd_smul' true U κ _ _).trans (congrArg _ (Dd_comm_pi hG U hUc true κ _))
-  have h0 := Dfw_Gp'_off (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U) (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) κ w hx
+  have h0 := Dfw_Gp'_off (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U) (scalarCubeDir (S := S) hM hR hme heM hD q) κ w hx
   have h0' : Dfw 1 U κ w' x = 0 := h0
   rw [← hP, e1, e4]
   show a2 • (piF0 hG Set.univ (Dfw 1 U κ w')) x = 0
@@ -68,17 +68,17 @@ lemma gwT5_vanish (hM3 : 3 ≤ S.mM) {G : GaugeGroup N} (hG : G.LieInput) (κ : 
     (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (hWT : ∀ y ∈ detB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq,
       ∀ x ∈ Blk (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq).sc y) y, Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U y x ∈ G.complexified)
-    (hKT : IsUnit (CompressedInverse.ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    (hKT : IsUnit (CompressedInverse.ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U))))
     (J : Forms) (y : Bp S) (hy : y.1 ∉ enl q 6) :
     (sourceKind (N := N) (S := S)).blk U (gwT5 hme heM hD hG κ U hq J) y = 0 := by
   refine le_antisymm ((sourceKind_le_nrmB U _ y).trans (nrmB_le_of le_rfl fun x hx => ?_)) (supSet_nonneg _ _)
   have hbx : bc S.toDomSeq x = y.1 := bc_of_mem_blk S.toDomSeq y.2 hx
-  have hxN : x ∉ nearD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) := by
+  have hxN : x ∉ nearD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (scalarCubeDir (S := S) hM hR hme heM hD q) := by
     intro hxN
     obtain ⟨z, hz, hxz⟩ := hxN
     have h5 : x ∈ enl q 5 := nearD_cubeDir_mem hme heM hD hq S (x := x) (x' := x)
-      ⟨z, by rwa [scalarCubeDir_univ hM hR hme heM hD hq], hxz⟩ (by rw [dinf_self'']; omega)
+      ⟨z, hz, hxz⟩ (by rw [dinf_self'']; omega)
     have h6 := CoreLean.WalkFamilies.bc_enl6 hD hq h5
     rw [hbx] at h6
     exact hy h6
@@ -94,21 +94,21 @@ theorem T5a_top_BB {G : GaugeGroup N} (hG : G.LieInput) (κ : Fin 4) (U : Config
       ∀ x ∈ Blk (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq).sc y) y, ∀ Z : Mat,
         ‖Ad (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U y x) Z‖ ≤ 2 * ‖Z‖ ∧ ‖Ad (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U y x)⁻¹ Z‖ ≤ 2 * ‖Z‖)
     {bGT Kc θ bDT ρ cT : ℝ} (hbGT : 0 ≤ bGT) (hKc : 0 ≤ Kc) (hbDT : 0 ≤ bDT) (hρ : 0 ≤ ρ) (hθ : ρ ≤ θ)
-    (hGT : BB (aB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (GpT hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) Finset.univ
+    (hGT : BB (aB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (GpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) Finset.univ
       Finset.univ bGT 2 ρ)
-    (hDGT : BB (aB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (fun g => DdL true U κ (GpT hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U g)) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    (hDGT : BB (aB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (fun g => DdL true U κ (GpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U g)) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
       (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) Finset.univ Finset.univ bDT 1 ρ)
     (hloc : ∀ (b b' : SequenceIndex.BPt (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (Z : Mat),
       hs (blockInvD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hG (fun _ => True) (fun W => LogM (W : Mat)) U 1
-          (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Pi.single b' Z) b) ≤
+          (scalarCubeDir (S := S) hM hR hme heM hD q) (Pi.single b' Z) b) ≤
         Kc * (((S.L : ℝ) ^ (4 * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq).sc (ptOfBP (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) b))))⁻¹ *
           (Real.exp (-(θ * (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).dF (ptOfBP (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) b) (ptOfBP (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) b'))) * hs Z))
     (hεT : 32 * (Real.log (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L / ((((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).R * (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L ^ (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).mM : ℕ) : ℝ))) ≤ ρ)
     (hsumT : ∀ y : Bp (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM), ∑ z : Bp (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM), Real.exp (-(ρ / 16 * dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) y z)) ≤ cT) :
     BB (aB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
-      (fun f => DdL true U κ (GpT hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U (QsdT hM hR (inD_of_inDdir S hM hR hD hq) hme heM U
-        (hmul (fun z => 1 - inC hM hR (q := q) z) (CqD hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U (QdT hM hR (inD_of_inDdir S hM hR hD hq) hme heM U
-          (GpT hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U (hmul (blkI S (inF8 q)) f))))))))
+      (fun f => DdL true U κ (GpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U (QsdT hM hR (inD_of_inDdir S hM hR hD hq) hme heM U
+        (hmul (fun z => 1 - inC hM hR (q := q) z) (CqX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U (QdT hM hR (inD_of_inDdir S hM hR hD hq) hme heM U
+          (GpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U (hmul (blkI S (inF8 q)) f))))))))
       (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) Finset.univ
       (Finset.univ.filter fun y' : Bp (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) => blkI S (inF8 q) y'.1 ≠ 0)
       (cT * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L : ℝ) ^ 2 * (bDT * 2 * (cT * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L : ℝ) ^ 2 * (Real.sqrt N * Kc * (2 * bGT)) * Real.exp (-(ρ / 2 / 2 * (1 / 8 * (S.L : ℝ) ^ S.mM / (S.L : ℝ) ^ 3)))))) (-1) (ρ / 2 / 2 / 2) := by
@@ -131,21 +131,21 @@ theorem T5b_top_BB {G : GaugeGroup N} (hG : G.LieInput) (κ : Fin 4) (U : Config
       ∀ x ∈ Blk (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq).sc y) y, ∀ Z : Mat,
         ‖Ad (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U y x) Z‖ ≤ 2 * ‖Z‖ ∧ ‖Ad (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U y x)⁻¹ Z‖ ≤ 2 * ‖Z‖)
     {bGT Kc θ bDT ρ cT : ℝ} (hbGT : 0 ≤ bGT) (hKc : 0 ≤ Kc) (hbDT : 0 ≤ bDT) (hρ : 0 ≤ ρ) (hθ : ρ ≤ θ)
-    (hGT : BB (aB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (GpT hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) Finset.univ
+    (hGT : BB (aB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (GpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) Finset.univ
       Finset.univ bGT 2 ρ)
-    (hDGT : BB (aB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (fun g => DdL true U κ (GpT hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U g)) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    (hDGT : BB (aB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (fun g => DdL true U κ (GpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U g)) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
       (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) Finset.univ Finset.univ bDT 1 ρ)
     (hloc : ∀ (b b' : SequenceIndex.BPt (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (Z : Mat),
       hs (blockInvD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hG (fun _ => True) (fun W => LogM (W : Mat)) U 1
-          (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Pi.single b' Z) b) ≤
+          (scalarCubeDir (S := S) hM hR hme heM hD q) (Pi.single b' Z) b) ≤
         Kc * (((S.L : ℝ) ^ (4 * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq).sc (ptOfBP (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) b))))⁻¹ *
           (Real.exp (-(θ * (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).dF (ptOfBP (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) b) (ptOfBP (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) b'))) * hs Z))
     (hεT : 32 * (Real.log (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L / ((((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).R * (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L ^ (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).mM : ℕ) : ℝ))) ≤ ρ)
     (hsumT : ∀ y : Bp (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM), ∑ z : Bp (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM), Real.exp (-(ρ / 16 * dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) y z)) ≤ cT) :
     BB (aB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
-      (fun f => DdL true U κ (GpT hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U (QsdT hM hR (inD_of_inDdir S hM hR hD hq) hme heM U
-        (hmul (inC hM hR (q := q)) (CqD hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U (hmul (fun z => 1 - inC hM hR (q := q) z)
-          (QdT hM hR (inD_of_inDdir S hM hR hD hq) hme heM U (GpT hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U (hmul (blkI S (inF8 q)) f)))))))))
+      (fun f => DdL true U κ (GpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U (QsdT hM hR (inD_of_inDdir S hM hR hD hq) hme heM U
+        (hmul (inC hM hR (q := q)) (CqX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U (hmul (fun z => 1 - inC hM hR (q := q) z)
+          (QdT hM hR (inD_of_inDdir S hM hR hD hq) hme heM U (GpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U (hmul (blkI S (inF8 q)) f)))))))))
       (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) Finset.univ
       (Finset.univ.filter fun y' : Bp (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) => blkI S (inF8 q) y'.1 ≠ 0)
       (cT * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L : ℝ) ^ 2 * (bDT * 2 * (cT * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L : ℝ) ^ 2 * (Real.sqrt N * Kc * (2 * bGT * Real.exp (-(ρ / 2 * (1 / 8 * (S.L : ℝ) ^ S.mM / (S.L : ℝ) ^ 3)))))))) (-1) (ρ / 2 / 2 / 2) := by
@@ -166,19 +166,19 @@ theorem gwT5_bound (hM3 : 3 ≤ S.mM) {G : GaugeGroup N} (hG : G.LieInput) (κ :
     (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (hWT : ∀ y ∈ detB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq,
       ∀ x ∈ Blk (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq).sc y) y, Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U y x ∈ G.complexified)
-    (hKT : IsUnit (CompressedInverse.ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    (hKT : IsUnit (CompressedInverse.ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U))))
     (hWST : ∀ y ∈ detB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq,
       ∀ x ∈ Blk (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq).sc y) y, ∀ Z : Mat,
         ‖Ad (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U y x) Z‖ ≤ 2 * ‖Z‖ ∧ ‖Ad (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U y x)⁻¹ Z‖ ≤ 2 * ‖Z‖)
     {bGT Kc θ bDT ρ cT : ℝ} (hbGT : 0 ≤ bGT) (hKc : 0 ≤ Kc) (hbDT : 0 ≤ bDT) (hρ : 0 ≤ ρ) (hθ : ρ ≤ θ)
-    (hGT : BB (aB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (GpT hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) Finset.univ
+    (hGT : BB (aB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (GpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) Finset.univ
       Finset.univ bGT 2 ρ)
-    (hDGT : BB (aB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (fun g => DdL true U κ (GpT hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U g)) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    (hDGT : BB (aB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (fun g => DdL true U κ (GpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U g)) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
       (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) Finset.univ Finset.univ bDT 1 ρ)
     (hloc : ∀ (b b' : SequenceIndex.BPt (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (Z : Mat),
       hs (blockInvD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hG (fun _ => True) (fun W => LogM (W : Mat)) U 1
-          (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Pi.single b' Z) b) ≤
+          (scalarCubeDir (S := S) hM hR hme heM hD q) (Pi.single b' Z) b) ≤
         Kc * (((S.L : ℝ) ^ (4 * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq).sc (ptOfBP (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) b))))⁻¹ *
           (Real.exp (-(θ * (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).dF (ptOfBP (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) b) (ptOfBP (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) b'))) * hs Z))
     (hεT : 32 * (Real.log (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L / ((((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).R * (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L ^ (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).mM : ℕ) : ℝ))) ≤ ρ)
@@ -202,15 +202,15 @@ theorem gwT5_bound (hM3 : 3 ≤ S.mM) {G : GaugeGroup N} (hG : G.LieInput) (κ :
   have hbA : 0 ≤ (cT * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L : ℝ) ^ 2 * (bDT * 2 * (cT * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L : ℝ) ^ 2 * (Real.sqrt N * Kc * (2 * bGT)) * Real.exp (-(ρ / 2 / 2 * (1 / 8 * (S.L : ℝ) ^ S.mM / (S.L : ℝ) ^ 3)))))) := by positivity
   have hbB : 0 ≤ (cT * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L : ℝ) ^ 2 * (bDT * 2 * (cT * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L : ℝ) ^ 2 * (Real.sqrt N * Kc * (2 * bGT * Real.exp (-(ρ / 2 * (1 / 8 * (S.L : ℝ) ^ S.mM / (S.L : ℝ) ^ 3)))))))) := by positivity
   have hA := nrmB_given_of_local hme heM hD hq
-    (Top := fun h => DdL true U κ (GpT hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U (QsdT hM hR (inD_of_inDdir S hM hR hD hq) hme heM U
-        (hmul (fun z => 1 - inC hM hR (q := q) z) (CqD hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U (QdT hM hR (inD_of_inDdir S hM hR hD hq) hme heM U
-          (GpT hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U h)))))))
+    (Top := fun h => DdL true U κ (GpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U (QsdT hM hR (inD_of_inDdir S hM hR hD hq) hme heM U
+        (hmul (fun z => 1 - inC hM hR (q := q) z) (CqX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U (QdT hM hR (inD_of_inDdir S hM hR hD hq) hme heM U
+          (GpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U h)))))))
     hbA hδ hεT' (T5a_top_BB hme heM hD hG κ U hq hWST hbGT hKc hbDT hρ hθ hGT hDGT hloc hεT hsumT)
     (gwG hG hM hR hme heM hD U q J) y
   have hB := nrmB_given_of_local hme heM hD hq
-    (Top := fun h => DdL true U κ (GpT hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U (QsdT hM hR (inD_of_inDdir S hM hR hD hq) hme heM U
-        (hmul (inC hM hR (q := q)) (CqD hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U (hmul (fun z => 1 - inC hM hR (q := q) z)
-          (QdT hM hR (inD_of_inDdir S hM hR hD hq) hme heM U (GpT hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U h))))))))
+    (Top := fun h => DdL true U κ (GpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U (QsdT hM hR (inD_of_inDdir S hM hR hD hq) hme heM U
+        (hmul (inC hM hR (q := q)) (CqX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U (hmul (fun z => 1 - inC hM hR (q := q) z)
+          (QdT hM hR (inD_of_inDdir S hM hR hD hq) hme heM U (GpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U h))))))))
     hbB hδ hεT' (T5b_top_BB hme heM hD hG κ U hq hWST hbGT hKc hbDT hρ hθ hGT hDGT hloc hεT hsumT)
     (gwG hG hM hR hme heM hD U q J) y
   have hS := sum_gwG_le hme heM hD hG U hbG (by positivity : (0 : ℝ) ≤ ρ / 2 / 2 / 2 / 2) hκG hGB hsum J y
@@ -234,19 +234,19 @@ theorem gwT5_HB_local (hM3 : 3 ≤ S.mM) {G : GaugeGroup N} (hG : G.LieInput) (�
     (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (hWT : ∀ y ∈ detB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq,
       ∀ x ∈ Blk (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq).sc y) y, Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U y x ∈ G.complexified)
-    (hKT : IsUnit (CompressedInverse.ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    (hKT : IsUnit (CompressedInverse.ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U))))
     (hWST : ∀ y ∈ detB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq,
       ∀ x ∈ Blk (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq).sc y) y, ∀ Z : Mat,
         ‖Ad (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U y x) Z‖ ≤ 2 * ‖Z‖ ∧ ‖Ad (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U y x)⁻¹ Z‖ ≤ 2 * ‖Z‖)
     {bGT Kc θ bDT ρ cT : ℝ} (hbGT : 0 ≤ bGT) (hKc : 0 ≤ Kc) (hbDT : 0 ≤ bDT) (hρ : 0 ≤ ρ) (hθ : ρ ≤ θ)
-    (hGT : BB (aB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (GpT hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) Finset.univ
+    (hGT : BB (aB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (GpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) Finset.univ
       Finset.univ bGT 2 ρ)
-    (hDGT : BB (aB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (fun g => DdL true U κ (GpT hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U g)) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    (hDGT : BB (aB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (fun g => DdL true U κ (GpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U g)) (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
       (nrmB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) Finset.univ Finset.univ bDT 1 ρ)
     (hloc : ∀ (b b' : SequenceIndex.BPt (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (Z : Mat),
       hs (blockInvD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hG (fun _ => True) (fun W => LogM (W : Mat)) U 1
-          (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Pi.single b' Z) b) ≤
+          (scalarCubeDir (S := S) hM hR hme heM hD q) (Pi.single b' Z) b) ≤
         Kc * (((S.L : ℝ) ^ (4 * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq).sc (ptOfBP (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) b))))⁻¹ *
           (Real.exp (-(θ * (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).dF (ptOfBP (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) b) (ptOfBP (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) b'))) * hs Z))
     (hεT : 32 * (Real.log (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L / ((((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).R * (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L ^ (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).mM : ℕ) : ℝ))) ≤ ρ)

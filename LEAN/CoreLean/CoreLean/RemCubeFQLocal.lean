@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.RemVQuadDef
-public import CoreLean.RemPhiStepLocal
+public import CoreLean.WalkZone
 public import CoreLean.ParamLocalisationC
 
 @[expose] public section
@@ -39,7 +39,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 
 /-- **The cube function of a lift is local on `Y(σ')`.** -/
 theorem cubeFQ_local {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}
@@ -66,7 +66,7 @@ theorem cubeFQ_local {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R
       (YSigma (S := TT) S.mM n (stepYc S n mw hmw' hC k) (finT σ' : Set (Tor (ellT (TT).L (TT).mT))))
       (Quad.move U₂ v₂))
     (hEq : (Quad.move U₁ v₁).EqOn (Quad.move U₂ v₂)
-      (YSigma (S := TT) S.mM n (stepYc S n mw hmw' hC k) (finT σ' : Set (Tor (ellT (TT).L (TT).mT)))))
+      (YSigma (S := TT) S.mM n (stepYc S n mw hmw' hC k) (finT σ' : Set (Tor (ellT (TT).L (TT).mT))) ∩ walkZone hD RW))
     (A₁ A₂ : Form1 N (nn (hS S) S.mT S.k n))
     (h𝔟₁ : Real.exp (112 * κp) * retainedTripleSetLayerNorm (ZSigma hD S.mM n (stepYc S n mw hmw' hC k) (finT σ'))
       (fun _ => 1) (rowsOf (ZSigma hD S.mM n (stepYc S n mw hmw' hC k) (finT σ'))
@@ -93,7 +93,7 @@ theorem cubeFQ_local {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R
   have hYC : YSigma (S := TT) S.mM n (stepYc S n mw hmw' hC k) (finT σ' : Set (Tor (ellT (TT).L (TT).mT))) =
       (TT).ef ⁻¹' C := rfl
   have ht : ∀ c, ‖restrLift σ' s c‖ < Real.exp κp := fun c => hs _
-  obtain ⟨-, -, -, hiv, -⟩ := hPF (stepYc S n mw hmw' hC k) (finT σ') hσ' U₁ (restrLift σ' s) v₁ hv₁ hs₁ hadm₁ ht
+  have hzone := fun 𝔟 hL hsm => PFConclusions.near_zone (𝔟 := 𝔟) (hPF (stepYc S n mw hmw' hC k)) hσ' hv₁ hs₁ hadm₁ ht hL hsm
   have hsplit : SplitBy (hD := hD) (RW := RW)
       (YSigma (S := TT) S.mM n (stepYc S n mw hmw' hC k) (finT σ' : Set (Tor (ellT (TT).L (TT).mT))))
       ((TT).ef ⁻¹' C) := fun q _ r _ hq => Or.inl (hYC ▸ hq)
@@ -114,15 +114,17 @@ theorem cubeFQ_local {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R
     have h' := mul_le_mul_of_nonneg_left h (Real.exp_pos (112 * κp)).le
     linarith only [h', hc₁₂]
   -- the parts of the two fields on `Y(σ')` agree, for the data and for `0`
-  have e𝔟 := hiv C U₂ (restrLift σ' s) v₂ hv₂ hs₂ hadm₂ ht hsplit hEq (fun _ _ _ => rfl)
-    (rowsOf (ZSigma hD S.mM n (stepYc S n mw hmw' hC k) (finT σ'))
+  have hloc := fun {𝔟 𝔟'} => PFConclusions.local_zone (𝔟 := 𝔟) (𝔟' := 𝔟') (hPF (stepYc S n mw hmw' hC k)) hσ' hv₁ hs₁ hv₂ hs₂ hadm₁ hadm₂
+    ht ht hsplit hEq fun _ _ _ => rfl
+  have e𝔟 := hloc
+    (𝔟 := rowsOf (ZSigma hD S.mM n (stepYc S n mw hmw' hC k) (finT σ'))
       (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move U₁ v₁) A₁))
-    (rowsOf (ZSigma hD S.mM n (stepYc S n mw hmw' hC k) (finT σ'))
+    (𝔟' := rowsOf (ZSigma hD S.mM n (stepYc S n mw hmw' hC k) (finT σ'))
       (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move U₂ v₂) A₂))
     (fun c => rowsProj_mem hG _ _) (fun c => rowsProj_mem hG _ _) h𝔟₁ h𝔟₂ hrow
-  have e0 := hiv C U₂ (restrLift σ' s) v₂ hv₂ hs₂ hadm₂ ht hsplit hEq (fun _ _ _ => rfl)
-    (rowsOf (ZSigma hD S.mM n (stepYc S n mw hmw' hC k) (finT σ')) (0 : LBond (TT) → Mat))
-    (rowsOf (ZSigma hD S.mM n (stepYc S n mw hmw' hC k) (finT σ')) (0 : LBond (TT) → Mat)) h0L h0L h0s h0s rfl
+  have e0 := hloc
+    (𝔟 := rowsOf (ZSigma hD S.mM n (stepYc S n mw hmw' hC k) (finT σ')) (0 : LBond (TT) → Mat))
+    (𝔟' := rowsOf (ZSigma hD S.mM n (stepYc S n mw hmw' hC k) (finT σ')) (0 : LBond (TT) → Mat)) h0L h0L h0s h0s rfl
   -- `Y_c(□) ⊂ Y(σ')`
   have hCk : (⋃ c ∈ StepCubes.stepCells (oldSeq S n) n k, cell (StepCubes.stepSide (oldSeq S n) n) c) ⊆ C := by
     intro x hx
@@ -134,10 +136,13 @@ theorem cubeFQ_local {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R
   have hU : ∀ κ z, (oldSeq S n).ef z ∈ ⋃ c ∈ StepCubes.stepCells (oldSeq S n) n k,
         cell (StepCubes.stepSide (oldSeq S n) n) c →
       (oldSeq S n).ef (z + unit _ κ) ∈ ⋃ c ∈ StepCubes.stepCells (oldSeq S n) n k,
-        cell (StepCubes.stepSide (oldSeq S n) n) c → (Quad.move U₁ v₁).U κ z = (Quad.move U₂ v₂).U κ z :=
-    fun κ z h1 h2 => (hEq.2.1 κ z (hCk h1) (hCk h2)).1
+        cell (StepCubes.stepSide (oldSeq S n) n) c → z ∈ walkZone hD RW → z + unit _ κ ∈ walkZone hD RW →
+          (Quad.move U₁ v₁).U κ z = (Quad.move U₂ v₂).U κ z :=
+    fun κ z h1 h2 h3 h4 => (hEq.2.1 κ z ⟨hCk h1, h3⟩ ⟨hCk h2, h4⟩).1
   unfold cubeFQ
   have eA : ∀ 𝔞₁ 𝔞₂ : retainedTripleSetRows (ZSigma hD S.mM n (stepYc S n mw hmw' hC k) (finT σ')) → Mat,
+      (∀ c, 𝔞₁ c ∈ G.lieC) → Real.exp (112 * κp) *
+        retainedTripleSetLayerNorm (ZSigma hD S.mM n (stepYc S n mw hmw' hC k) (finT σ')) (fun _ => 1) 𝔞₁ ≤ c₁₂ →
       formP C (paramField hG S.mM n (stepYc S n mw hmw' hC k) (finT σ') ωH KH ω0 K0 ωT KT a₃ a₅
         (extendParam (finT σ') (restrLift σ' s)) (Quad.move U₂ v₂) 𝔞₂).val =
       formP C (paramField hG S.mM n (stepYc S n mw hmw' hC k) (finT σ') ωH KH ω0 K0 ωT KT a₃ a₅
@@ -150,7 +155,7 @@ theorem cubeFQ_local {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R
         (formP (⋃ c ∈ StepCubes.stepCells (oldSeq S n) n k, cell (StepCubes.stepSide (oldSeq S n) n) c)
           (paramField hG S.mM n (stepYc S n mw hmw' hC k) (finT σ') ωH KH ω0 K0 ωT KT a₃ a₅
             (extendParam (finT σ') (restrLift σ' s)) (Quad.move U₂ v₂) 𝔞₂).val) := by
-    intro 𝔞₁ 𝔞₂ he
+    intro 𝔞₁ 𝔞₂ hL hsm he
     have hF : formP (⋃ c ∈ StepCubes.stepCells (oldSeq S n) n k, cell (StepCubes.stepSide (oldSeq S n) n) c)
           (paramField hG S.mM n (stepYc S n mw hmw' hC k) (finT σ') ωH KH ω0 K0 ωT KT a₃ a₅
             (extendParam (finT σ') (restrLift σ' s)) (Quad.move U₁ v₁) 𝔞₁).val =
@@ -167,8 +172,19 @@ theorem cubeFQ_local {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R
         exact h1.symm
       · simp only [formP, hx, ↓reduceIte]
     rw [hF]
-    exact StepCubes.phiBox_step_local (oldSeq S n) hM6 k _ _ _ _ _ fun κ z h1 h2 => ⟨hU κ z h1 h2, rfl⟩
-  rw [eA _ _ e𝔟, eA _ _ e0]
+    -- the form vanishes at the bonds which do not start in `Z(σ')`, so `Φ_□` reads `𝐔` in the zone only
+    refine StepCubes.phiBox_step_zone (oldSeq S n) hM6 k (walkZone (S := TT) hD RW) _ _ _ _ _ (fun _ _ _ _ => rfl) hU
+      fun κ z hz z' hz' => ?_
+    rw [← hF] at hz
+    refine hzone 𝔞₁ hL hsm κ z (fun h0 => hz ?_) z' hz'
+    unfold formP
+    split_ifs
+    · exact h0
+    · rfl
+  exact congrArg₂ (· - ·)
+    (eA (rowsOf (ZSigma hD S.mM n (stepYc S n mw hmw' hC k) (finT σ'))
+      (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move U₁ v₁) A₁)) _ (fun c => rowsProj_mem hG _ _) h𝔟₁ e𝔟)
+    (eA _ _ h0L h0s e0)
 
 end Quad
 

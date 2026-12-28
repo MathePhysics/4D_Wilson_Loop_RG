@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ComparisonAction
 public import CoreLean.WilsonLoop.Core.ComparisonAverages
+public import CoreLean.WilsonLoop.Core.LinearisedMoveAverages
 public import CoreLean.WilsonLoop.Core.RegionStationaryTest
 
 /-!

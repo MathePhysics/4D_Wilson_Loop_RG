@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.CubeGeometry
-public import CoreLean.LAIII18
+public import CoreLean.LAIII12
 
 @[expose] public section
 

@@ -34,8 +34,8 @@ theorem rows_small_ball (hG : G.LieInput) (S : SeqDom) (n : ℕ) {rM : ℝ}
     ∃ ρ > 0, ∀ A : Form1 N (nn (hS S) S.mT S.k n), ‖A‖ < ρ →
       ‖σ.Cmap ((g : ℂ) • A)‖ < a7 (hS S) rM ∧
       (1 + 2 * Lr (hS S) ^ 3 * Cul (hS S) rM) * ‖(g : ℂ) • A‖ ≤ a7 (hS S) rM ∧
-      retainedLinearisingLayerNorm (S := oldSeq S n) Set.univ (fun _ => 1)
-        (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG (constraintRowL S n (Bprime σ ((g : ℂ) • A)))) <
+      ∀ Ω : Set (Tor (ellT S.L S.mT)), retainedLinearisingLayerNorm (S := oldSeq S n) Ω (fun _ => 1)
+        (rowsProj (ι := retainedLayerBonds (oldSeq S n) Ω) hG (constraintRowL S n (Bprime σ ((g : ℂ) • A)))) <
         η := by
   set K := 2 * Lr (hS S) ^ 3 * Cul (hS S) rM
   set P := ‖(G.lieCSubmodule hG).subtypeL.comp (RetainedSmallField.lieCProj hG)‖
@@ -53,7 +53,7 @@ theorem rows_small_ball (hG : G.LieInput) (S : SeqDom) (n : ℕ) {rM : ℝ}
   obtain ⟨h1, h2⟩ := hball (show dist A 0 < ρ by rwa [dist_zero_right])
   have hB : (1 + K) * ‖(g : ℂ) • A‖ ≤ a7 (hS S) rM := h2.le
   exact ⟨(norm_Cmap_le σ hh hmT hj hrM _).trans_lt h2, hB,
-    (rows_layerNorm_le hG S n σ hh hmT hj hrM _ hB).trans_lt h1⟩
+    fun Ω => (rows_layerNorm_le hG S n σ hh hmT hj hrM _ hB).trans_lt h1⟩
 
 /-- **The conditions on the layer norm `x` of the data** of `prop:parameter-field`(iii) (`E₁₁₂x ≤ c₁₂`) and of the
 critical solution (`paramField_one_eq_critical`) hold for `0 ≤ x < η`. -/

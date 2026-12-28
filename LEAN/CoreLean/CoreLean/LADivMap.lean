@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.CubeField3
 public import CoreLean.LADivRestrict
 public import CoreLean.LAHolderMap
 public import CoreLean.LASupMap

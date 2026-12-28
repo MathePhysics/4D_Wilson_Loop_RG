@@ -1,6 +1,8 @@
 module
 
 public import CoreLean.LAPotentials
+public import Mathlib.Analysis.Analytic.Constructions
+public import Mathlib.Analysis.CStarAlgebra.Classes
 
 @[expose] public section
 

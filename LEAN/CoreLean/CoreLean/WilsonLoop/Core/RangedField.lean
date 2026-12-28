@@ -12,7 +12,7 @@ For the objects of a step, a quadruple `q`, and a function `A` on the bonds: the
 of cubes of `π_n` and the parameters of the cubes of a set `Z`, both given by the indices of the cubes
 (`prop:cauchy-potentials`, Core, `BALABAN_CORE.tex`).
 
-* `rangedField`: the form; `FieldData`: the hypotheses on the quadruple and on the data on the cubes of `X ∪ Z`.
+* `rangedFieldOf`: the form as a function of data without a background; `rangedField`: the form at the objects of a step; `FieldData`: the hypotheses on the quadruple and on the data on the cubes of `X ∪ Z`.
 * `rangedField_restrict`: at parameters which vanish outside `W ⊂ Z` it is the form with the parameters of `W`.
 * `rangedField_eq_zero`: it vanishes outside the cubes of `X ∪ Z`.
 * `rangedField_congr`: at the sites of the cubes of `R ⊂ X ∪ Z` it depends on the parameters of the cubes linked to `R`
@@ -62,16 +62,26 @@ def wcells (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : Retai
 set_option hygiene false in
 local notation "gT" => wcells S n mw hmw' hC
 
-/-- **The form `𝓗°(s)`** with the centre the cubes of `X` and the parameters `s` of the cubes of `Z`. -/
-def rangedField (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (q : Quad (TT) N) (g : ℝ)
+/-- **The form `𝓗°(s)` as a function of data without a background**: the walks and the sets of bonds of the coordinates. -/
+def rangedFieldOf (hG : G.LieInput) (rM : ℝ) (F : WalkNums) (a₃ a₅ : ℝ) {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R} (heM : F.e + 1 ≤ (TT).mM)
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] (hD : GridDirichlet (TT) hM hR ΩD) (cs : Finset (Fin 4 × CoarseL (hS S) S.mT S.k n))
+    (bs : Finset (Fin 4 × FineL (hS S) S.mT S.k n)) (q : Quad (TT) N) (g : ℝ)
     (A : Form1 N (nn (hS S) S.mT S.k n)) (X Z : Finset (scaleGrid S n).Idx) (p : (scaleGrid S n).Idx → ℂ) :
     Form1 N (SequenceAverages.N0 S) :=
-  centreField S n mw hmw' hC O.hD wH fH w0 f0 wT fT a₃ a₅ hG O.σ.cset O.σ.bset rM g q (gT X) (gT Z)
+  centreField S n mw hmw' hC hD (trip3W (tωP hD F.RW F.hRW) (walkZ hD F.RW) (tωM hD F.hRW F.hRXW))
+    (tKH F.hme heM hD G hG F.hRW F.hRXW F.γb) (trip3W (tωG hD F.hRW) (walkZ hD F.RW) (tωY hD F.hRW F.hRXW)) (tKH0 F.hme heM hD G hG F.hRW F.hRXW F.γb)
+    (tωGt hD F.hRW F.hRXW) (tKGt F.hme heM hD G hG F.hRW F.hRXW F.γb) a₃ a₅ hG cs bs rM g q (gT X) (gT Z)
     (fun c => p (Function.invFun (gctr S n) c.1)) A
+
+/-- **The form `𝓗°(s)`** with the centre the cubes of `X` and the parameters `s` of the cubes of `Z`. -/
+def rangedField {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (q : Quad (TT) N) (g : ℝ)
+    (A : Form1 N (nn (hS S) S.mT S.k n)) (X Z : Finset (scaleGrid S n).Idx) (p : (scaleGrid S n).Idx → ℂ) :
+    Form1 N (SequenceAverages.N0 S) :=
+  rangedFieldOf hG rM F a₃ a₅ O.heM O.hD O.σ.cset O.σ.bset q g A X Z p
 
 /-- **The hypotheses on the quadruple `(e^{iηa}U', K, ψ, p)` and on `A`** on the cubes of `X ∪ Z`: the quadruple is
 admissible there, and the data `𝔟(q; A)` are small on the cubes of `X` and of the subsets of `Z`. -/
-structure FieldData (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
+structure FieldData {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
     (U' : Config N (SequenceAverages.N0 (TT)))
     (v : Form1 N (SequenceAverages.N0 (TT)) × Form2 N (SequenceAverages.N0 (TT)) ×
       Form0 N (SequenceAverages.N0 (TT)) × Form1 N (SequenceAverages.N0 (TT))) (g : ℝ)
@@ -89,7 +99,7 @@ structure FieldData (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁�
 
 section Lemmata
 
-variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+variable {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {U' : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC))}
   {v : Form1 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
     Form2 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
@@ -170,7 +180,7 @@ theorem zero_mem_lieC (hG : G.LieInput) (c : LBond (TT)) : (0 : LBond (TT) → M
 /-- The form reads the parameters of the cubes of `Z` only. -/
 theorem rangedField_params (q : Quad (TT) N) (hpp : ∀ c ∈ Z, p c = p' c) :
     rangedField O q g A X Z p = rangedField O q g A X Z p' := by
-  unfold rangedField
+  unfold rangedField rangedFieldOf
   refine congrArg (fun s => centreField S n mw hmw' hC O.hD wH fH w0 f0 wT fT a₃ a₅ hG O.σ.cset O.σ.bset rM g q (gT X)
     (gT Z) s A) (funext fun ⟨c, hc⟩ => ?_)
   obtain ⟨k, hk, rfl⟩ := Finset.mem_image.1 hc

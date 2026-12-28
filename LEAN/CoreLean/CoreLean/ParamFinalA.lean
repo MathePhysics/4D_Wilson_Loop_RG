@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.KindsNorms
-public import CoreLean.ParamLocT
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

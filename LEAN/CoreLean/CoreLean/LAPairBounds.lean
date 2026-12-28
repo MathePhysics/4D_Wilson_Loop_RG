@@ -99,7 +99,7 @@ theorem pair_bounds (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.
       {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM}
       {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw}
       {hj : n < 𝒢.S.k} {γ B a₃ a₅ αb αp₀ αp₁ : ℝ}
-      {O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
       {gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
         CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁)
           (baseSite 𝒢.S m k.1)}
@@ -112,12 +112,12 @@ theorem pair_bounds (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.
         (2 ^ (10 : ℕ) * κ + 1 / 2) Cbc Cb η r x) →
     ∀ (hmc : 𝒢.Q.mc ≤ 𝒢.S.mM) (hRS : 27 ≤ 𝒢.S.R) (hmn : 𝒢.S.mM + n ≤ (TT).mT + (TT).k) (Y : Set 𝒢.Tr), Y.Nonempty →
     ∀ (r₁ : PairOn (N := N) 𝒢.S Y),
-      Nonempty (PairData hG 𝒢.S n 𝒢.Q hj hmc hRS mw hmw' hC (fun Z => 𝒢.ZCond Z ∧ 𝒢.YIn Y Z) (cellsOf 𝒢.S n hmn Y) Y r₁
+      Nonempty (PairData hG 𝒢.S n 𝒢.Q hj hmc hRS mw hmw' hC (fun Z => 𝒢.ZCond Z ∧ 𝒢.YIn Y Z) (𝒞.args Y) (cellsOf 𝒢.S n hmn Y) Y r₁
         αp₀ αp₁) →
     ∀ A : 𝒢.Fld, 𝒢.IsField 𝒞.g εf A →
-      (pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ Y r₁).Bounds Y C₁₀ E₀ εf pq A ∧
+      (pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ (𝒞.args Y) Y r₁).Bounds Y C₁₀ E₀ εf pq A ∧
       ∀ A₁ : 𝒢.Fld, 𝒢.IsField 𝒞.g εf A₁ → 𝒢.AgreeOn Y A A₁ →
-        (pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ Y r₁).Each fun f => f A = f A₁ := by
+        (pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ (𝒞.args Y) Y r₁).Each fun f => f A = f A₁ := by
   have hLp := R₀.Lpos
   have hL1 : (1 : ℝ) < (R₀.L : ℝ) := by exact_mod_cast (show 1 < R₀.L by omega)
   have hP₀δ : 0 < P₀.δ := P₀.δ_pos
@@ -218,7 +218,7 @@ theorem pair_bounds (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.
       1 * (3 * (2 * (hS R₀ : ℝ) + 1) ^ 4) * Real.exp 32) * Real.exp (640 * (2 ^ (10 : ℕ) * κ)) := ⟨_, rfl⟩
   have hCQ0 : 0 < CQ := by rw [hCQ]; positivity
   refine ⟨3 * (CQ + CV), εe / 3, by positivity, by positivity, ?_⟩
-  intro εf hεf hεfle mM hmM α₀ α₁ E₀ hE₀1 ν aV0 aV1 B₃ εBF cloc k n 𝒢 mw hmw' hC hj γ B a₃ a₅ αb αp₀ αp₁ O gp m₁ R₁ CS cQ crl
+  intro εf hεf hεfle mM hmM α₀ α₁ E₀ hE₀1 ν aV0 aV1 B₃ εBF cloc k n 𝒢 mw hmw' hC hj γ B a₃ a₅ αb αp₀ αp₁ ΩD hWD O gp m₁ R₁ CS cQ crl
     cΓ c₁₁ cdp am H hCS hcQu hcrl1 hc₁₁ ham0 hama 𝒞 hE₀ η Cbc Cb r hη hηC hF hmc hRS hmn Y hYne r₁ hne
   obtain ⟨ε, hεE⟩ : ∃ ε, ε = 3 * εf := ⟨_, rfl⟩
   have hε : 0 < ε := by rw [hεE]; positivity
@@ -251,7 +251,7 @@ theorem pair_bounds (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.
   have hFu : F.ccube ≤ cu := H.ccube_le.trans hcQu
   have hF256 : F.ccube ≤ 1 / 256 := hFu.trans hcu5
   -- the old terms
-  obtain ⟨hm1', T, c_u, ℓr, hTE, hcuR, hℓr, hβw⟩ := 𝒞.exists_small hGc hP₀ hsimple hρδ hρt (zero_le_one.trans hρs) hE₀1
+  obtain ⟨hm1', T, c_u, ℓr, hTE, hTd, hcuR, hℓr, hβw⟩ := 𝒞.exists_small hGc hP₀ hsimple hρδ hρt (zero_le_one.trans hρs) hE₀1
     hPol H.ϱ_le H.M_ge hR₀ H.βd_le H.α₀_pos H.α₁_pos H.min_eq has0 has4 hmma (by linarith only [hκ15, hlog1])
   have hNtm : 1 ≤ (𝒢.S.L : ℝ) ^ 𝒢.OD.Nt * min (min α₀ as) (min α₁ as) := by
     have h0 : (0 : ℝ) < (𝒢.S.L : ℝ) ^ 𝒢.OD.Nt := pow_pos (by exact_mod_cast 𝒢.S.Lpos) _
@@ -286,7 +286,7 @@ theorem pair_bounds (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.
     linarith only [h1, h2, hc₁₁s, hc₁₁'0]
   have t2 : C * (Kη * ε + w) ≤ 1 := by linarith only [q7, hw2, hmm1]
   -- the data of the pair
-  obtain ⟨Dt, hDt⟩ : ∃ Dt, Dt = hne.some := ⟨_, rfl⟩
+  obtain ⟨Dt, hDt⟩ : ∃ Dt, Dt = PairData.pick hne := ⟨_, rfl⟩
   have hZ := Dt.hZ.1
   have hYI := Dt.hZ.2
   obtain ⟨q₀, hq₀⟩ : ∃ q₀, q₀ = Dt.q := ⟨_, rfl⟩
@@ -310,6 +310,8 @@ theorem pair_bounds (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.
     obtain ⟨y, hy⟩ := hYne
     rw [← h2] at hy
     simp at hy
+  have hPA : PairArgs 𝒢.OD T Yc Dt.q Dt.c.Ux := fun j X z hτ hX => by
+    rw [hTd j]; exact Dt.arg j X z hτ (hX.trans hU.le)
   -- the quadruple of the representative as a moved quadruple
   obtain ⟨U, v, e, hvl, hvs⟩ : ∃ (U : Config N (SequenceAverages.N0 (TT))) (v : Form1 N (SequenceAverages.N0 (TT)) ×
       Form2 N (SequenceAverages.N0 (TT)) × Form0 N (SequenceAverages.N0 (TT)) × Form1 N (SequenceAverages.N0 (TT))),
@@ -357,7 +359,7 @@ theorem pair_bounds (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.
       (by have := (min_le_right α₁ as).trans has5; linarith only [this]) T hTE
       (Bβ := N * refCb ρ.C₂₀ ρ.δ₆ ρ.Ct ρ.Cs mm * ((R₀.L : ℝ) ^ mM) ^ 10 * E₀) (by positivity) hBβ
       hZ.2.1.isCubeUnion (hU.le.trans (Set.subset_union_left.trans hYI.2)) Dt.q Dt.c.Ux Dt.c.A'X Dt.c.K Dt.c.ψ Dt.c.p
-      hr.pos₀.le hr.pos₁.le h6r h2r hr.le1 hr.sq Dt.c.rep Dt.lie (fun μ ν x => Dt.c.skew ν μ x) hadm
+      hr.pos₀.le hr.pos₁.le h6r h2r hr.le1 hr.sq Dt.c.rep (hPA.hat hmn) Dt.lie (fun μ ν x => Dt.c.skew ν μ x) hadm
       (chartCritical 𝒢.S n mw hmw' hC 𝒢.Q hj hmc hRS Yc Dt.c.chart) hcJ hcA
       (fun hn1 x hx => by
         have h := le_sc_walk 𝒢.S n mw hmw' hC le_rfl (𝒢.S.Ω_anti (Nat.le_succ n) (hYO hx))
@@ -502,7 +504,7 @@ theorem pair_bounds (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.
     exact add_right_cancel (h1.symm.trans h2)
   -- the potential of the pair is the rotated one
   intro A hA
-  have hPE : pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ Y r₁ =
+  have hPE : pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ (𝒞.args Y) Y r₁ =
       P.rotate (fun x => (Dt.u x)⁻¹) := by
     rw [hP, hDt]; exact dite_eq_left hne
   have huG : ∀ x, (Dt.u x)⁻¹ ∈ G.carrier := fun x => G.carrier.inv_mem (Dt.hu x)

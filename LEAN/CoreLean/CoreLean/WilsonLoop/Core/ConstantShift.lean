@@ -1,10 +1,11 @@
 module
 
-public import CoreLean.HolomorphicEstimates
 public import CoreLean.CurrentRemainder
-public import CoreLean.UnitFormInverse
-public import CoreLean.SS6c
+public import CoreLean.HolomorphicEstimates
 public import CoreLean.RetainedPairGeometry
+public import CoreLean.SS6c
+public import CoreLean.UnitFormInverse
+public import CoreLean.VW4e2
 
 /-!
 # The current under a constant change of the field

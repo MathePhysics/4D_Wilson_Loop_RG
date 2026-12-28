@@ -122,6 +122,54 @@ theorem path_division (hG : G.LieInput) (X : Set (Tor (ellT S.L S.mT))) {U : Con
   rw [hΨ]
   simp only [hoff]
 
+omit [NeZero N] in
+/-- **The division of the change of a function of the configurations along the path** over a partition of unity, for
+a function whose composition with the path is of class `C¹` near the diagonal (as `path_division`). -/
+theorem config_path_division (S : SeqDom) (F : Config N (SequenceAverages.N0 S) → ℂ) (U : Config N (SequenceAverages.N0 S))
+    (H : Form1 N (SequenceAverages.N0 S)) {ι : Type*} [Fintype ι] (ζ : ι → Site (SequenceAverages.N0 S) → ℝ)
+    (hζ : ∀ y, ∑ i, ζ i y = 1)
+    (hsmooth : ∀ t ∈ Icc (0 : ℝ) 1,
+      ContDiffAt ℝ 1 (fun x => F (expMul (aC S) (fldL S ζ H x) U)) (t • (1 : ι → ℝ))) :
+    F (expMul (aC S) H U) - F U =
+      ∑ i, ∫ t in (0 : ℝ)..1, deriv (fun r : ℝ =>
+        F (expMul (aC S) (fun μ y => ((t + r * ζ i y : ℝ) : ℂ) • H μ y) U)) 0 := by
+  classical
+  obtain ⟨Ψ, hΨ⟩ : ∃ Ψ : (ι → ℝ) → ℂ, Ψ = fun x => F (expMul (aC S) (fldL S ζ H x) U) := ⟨_, rfl⟩
+  have hdiag : ∀ t : ℝ, fldL S ζ H (t • (1 : ι → ℝ)) = (t : ℂ) • H := fun t => by
+    funext μ y
+    rw [fldL_apply]
+    simp only [Pi.smul_apply, Pi.one_apply, smul_eq_mul, mul_one]
+    rw [← Finset.mul_sum, hζ, mul_one]
+  have hoff : ∀ (t r : ℝ) (i : ι), fldL S ζ H (t • (1 : ι → ℝ) + r • Pi.single i 1) =
+      fun μ y => ((t + r * ζ i y : ℝ) : ℂ) • H μ y := fun t r i => by
+    funext μ y
+    rw [fldL_apply]
+    congr 2
+    simp only [Pi.add_apply, Pi.smul_apply, Pi.one_apply, smul_eq_mul, mul_one, add_mul, Finset.sum_add_distrib]
+    rw [← Finset.mul_sum, hζ, mul_one]
+    congr 1
+    rw [Finset.sum_eq_single i (fun j _ hj => by rw [Pi.single_eq_of_ne hj]; ring) (by simp)]
+    simp
+  have hsmooth' : ∀ t ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 1 Ψ (t • (1 : ι → ℝ)) := fun t ht => by
+    rw [hΨ]; exact hsmooth t ht
+  have hcs : Continuous (fun s : ℝ => s • (1 : ι → ℝ)) := continuous_id.smul continuous_const
+  have hdiv := CubeDivision.cube_division_c Finset.univ Ψ (fun t => fderiv ℝ Ψ (t • (1 : ι → ℝ))) 1
+    (fun i => Pi.single i 1) (Finset.univ_sum_single (fun _ => (1 : ℝ)))
+    (fun t ht => ((hsmooth' t ht).differentiableAt one_ne_zero).hasFDerivAt)
+    (fun t ht => (ContinuousAt.comp (f := fun s : ℝ => s • (1 : ι → ℝ)) (x := t)
+      ((hsmooth' t ht).continuousAt_fderiv one_ne_zero) hcs.continuousAt).continuousWithinAt)
+  have h1 : Ψ 1 = F (expMul (aC S) H U) := by
+    have e := hdiag 1
+    rw [one_smul, Complex.ofReal_one, one_smul] at e
+    rw [hΨ]; beta_reduce; rw [e]
+  have h0 : Ψ 0 = F U := by
+    rw [hΨ]; beta_reduce; rw [map_zero, expMul_zero']
+  rw [h1, h0] at hdiv
+  rw [hdiv]
+  refine Finset.sum_congr rfl fun i _ => intervalIntegral.integral_congr fun t _ => ?_
+  rw [hΨ]
+  simp only [hoff]
+
 end RetainedSmallField
 end CoreLean
 

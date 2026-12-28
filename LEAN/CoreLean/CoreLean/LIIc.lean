@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.RetainedLandauGaugeCorrectionAssembly
 public import CoreLean.LIIb
 
 @[expose] public section

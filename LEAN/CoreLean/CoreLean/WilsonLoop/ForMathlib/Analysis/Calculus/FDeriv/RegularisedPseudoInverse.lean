@@ -26,6 +26,11 @@ kernel of `T`.  So the derivative of `T' (T'^*T' + S)⁻¹ T'^*` at `T` has no a
 * `ContinuousLinearMap.regPinv_eq_pinv`.
 * `ContinuousLinearMap.hasFDerivAt_regPinv`, `ContinuousLinearMap.hasFDerivAt_comp_regPinv`.
 
+## Implementation notes
+
+A Mathlib candidate, with `Analysis/Calculus/FDeriv/PseudoInverse.lean`, for
+`Mathlib/Analysis/InnerProductSpace/Calculus.lean`.
+
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-prop:current-terms` (c), (d), `S-sec:symbols`

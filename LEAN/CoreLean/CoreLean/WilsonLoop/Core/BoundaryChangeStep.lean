@@ -288,6 +288,8 @@ structure BoundaryChangeStep (eM₁ R₂ : ℕ) {n : ℕ} {ℓ : Label C n} {hk 
   heM₁ : eM₁ ≤ C.mT + C.k
   /-- The support of the new sequence. -/
   W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂
+  /-- The Dirichlet domain `Ω_D` of the operators of the step (`def:step-setting`). -/
+  ΩD : Set (Tor (Lattices.ellT C.L C.mT))
   /-- The number `ε̂`. -/
   ε : ℝ
   /-- The coupling `g = g_n`. -/

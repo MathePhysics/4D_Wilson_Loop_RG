@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.BoxTerms5
 public import CoreLean.CubeAsm7
 
 @[expose] public section

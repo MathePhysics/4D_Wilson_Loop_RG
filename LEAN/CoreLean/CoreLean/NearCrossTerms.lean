@@ -1,7 +1,8 @@
 module
 
+public import CoreLean.PolarisationSum
+public import CoreLean.PolarisationDecayGeom
 public import CoreLean.NearFunctionTerms
-public import CoreLean.NearD2Compare
 
 @[expose] public section
 
@@ -91,7 +92,7 @@ theorem cross_term_bound (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     ∀ {n : ℕ} (_ : n + 1 ≤ S.k) (k : Fin 4 → Fin (stepQ S n)) {j : ℕ} (_ : 1 ≤ j) (_ : j ≤ n) (hj : j ≤ S.k)
       (c : ZoneChart S Q (cube0 S n k) j hj), 3 ≤ ngR S n j →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ → c₁₅ * min α₀ α₁ ≤ 1 / 32 → 0 ≤ E₀ →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (βj : ℝ)
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ) (βj : ℝ)
       (a w : LBond (zoneT S Q (cube0 S n k) j hj) → G.lieCSubmodule hG),
       (∀ cb, a cb ≠ 0 → cb.val.2.1 ∉ cube4 S n k) →
       ‖iteratedFDeriv ℂ 2 (Wsum (nfW c T.E βj)) 0 ![a, w]‖ ≤

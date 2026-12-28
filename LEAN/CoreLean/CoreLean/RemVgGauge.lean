@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.RemCubeTermRows
+public import CoreLean.RemGaugeY
 public import CoreLean.RemVgTermsGauge
 public import CoreLean.RemT2Gauge
 public import CoreLean.RemFormProj
@@ -38,8 +40,7 @@ theorem VgQ_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
       (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       22 * S.L ^ mw < S.L ^ S.mM →
@@ -112,7 +113,7 @@ theorem VgQ_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
     VgQ_terms_gauge G hGc hconn hN h h28 rM hrM
   refine ⟨min (min c₁ c₂) cT, Cb₁, Cb₂, c', Cb₃, Cbg, Cg1, Cg2, c'', lt_min (lt_min hc₁ hc₂) hcT, hCb₁, hCb₂, hc',
     hCb₃, hCbg, hCg1, hCg2, hc'', ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 h22 RW hG ccube cE γ β RX h𝔔 hloc κp B δ θ IH I0
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 h22 RW hG ccube cE γ β RX h𝔔 hloc κp B δ θ IH I0
     IT ωH KH ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅ hPF hκ hL2 hRMs hRMT hθ hr hC₁₉ hM6 h66 hmM1 hRMo hRM1o hωL hγs κ₁ hκ₁ hκ₁p
     hmn U v hv hs cset bset hcO hbO g hg Yy Y hYy hadm u hu hadmu r₁ hr₁ hr₁a hr₁s hr₂a hr₂c hr₃a hr16 hrga hrg1 hrg2
     hrgc A hA hAm

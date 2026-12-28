@@ -63,7 +63,7 @@ variable (ρ : RefNumbers) (βd : ℝ) (mB RB : ℕ)
 def bgClause (a₈ aV0 aV1 B₃ εBF : ℝ) :
     StepClause G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM mB RB aV0 aV1 B₃ εBF :=
   fun _ q C₁₀ εf E₀ _ _ _ _ _ _ _ 𝒢 _ _ _ _ _ _ _ α₀ α₁ D =>
-    ∀ (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀), IdentityAt 𝒢 𝒞 rM a₈ εf (D.Vb 𝒞 hE₀) ∧
+    ∀ (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀), BgArgs 𝒢.OD 𝒞.T 𝒢.D.U → IdentityAt 𝒢 𝒞 rM a₈ εf (D.Vb 𝒞 hE₀) ∧
       ∀ Y, 𝒢.YMeets Y → ∀ A, 𝒢.IsRealField 𝒞.g εf A →
         (D.Vb 𝒞 hE₀ Y).Bounds Y C₁₀ E₀ εf q A ∧
         ∀ A', 𝒢.IsRealField 𝒞.g εf A' → 𝒢.AgreeOn Y A A' → (D.Vb 𝒞 hE₀ Y).Each fun f => f A = f A'
@@ -73,7 +73,7 @@ def bgContClause (aV0 aV1 B₃ εBF : ℝ) :
     StepClause G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM mB RB aV0 aV1 B₃ εBF :=
   fun _ _ _ εf E₀ _ _ _ _ _ _ _ 𝒢 _ _ _ _ _ _ _ α₀ α₁ D =>
     ∀ {Pm : Type} [TopologicalSpace Pm] (𝒞 : Pm → StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀), Couplings.Cont 𝒢 𝒞 →
-    ∀ (h₀ : Pm) (A : 𝒢.Fld), (𝒞 h₀).g * ‖A‖ < εf → ∀ Y, 𝒢.YMeets Y →
+    (∀ x, BgArgs 𝒢.OD (𝒞 x).T 𝒢.D.U) → ∀ (h₀ : Pm) (A : 𝒢.Fld), (𝒞 h₀).g * ‖A‖ < εf → ∀ Y, 𝒢.YMeets Y →
       ContinuousAt (fun h => (D.Vb (𝒞 h) hE₀ Y).V A) h₀
 
 variable {ρ βd}
@@ -82,16 +82,17 @@ theorem bg_claim (hsimple : SimpleLie hG) (hρ₆ : 0 < ρ.a₆) (hρC : 0 < ρ.
     (hρs : 1 ≤ ρ.Cs) (hPol : Cover.PolarisationProperty G hG R₀ P₀ ρ.a₆ ρ.C₂₀ ρ.δ₆ ρ.Ct) (hβ0 : 0 < βd)
     (hβb : βd ≤ P₀.βb) (hβ1 : βd ≤ 1) {rL : ℝ}
     (hLog : ∀ W : GLN, W ∈ G.carrier → ‖(W : Mat) - 1‖ ≤ rL → (1 / Complex.I : ℂ) • LogM (W : Mat) ∈ G.lie)
-    (hrMG : rM ≤ rL / (16 * Lr (hS R₀))) :
-    ∃ aV0 aV1 B₃ εs a₈ : ℝ, 0 < aV1 ∧ 1 ≤ B₃ ∧ 0 < εs ∧ 0 < a₈ ∧ StepDataExist hG R₀.L aV0 aV1 B₃ εs ∧
+    (hrMG : rM ≤ rL / (16 * Lr (hS R₀))) {ā : ℝ} (hā : 0 < ā) (C : ℝ) :
+    ∃ aV0 aV1 B₃ εs a₈ : ℝ, 0 < aV1 ∧ 1 ≤ B₃ ∧ 0 < εs ∧ 0 < a₈ ∧ OrbitBound ā C aV0 aV1 B₃ ∧ StepDataExist hG R₀.L aV0 aV1 B₃ εs ∧
+      StepFieldsExist hG R₀ rM aV0 aV1 B₃ εs ∧
       StepClaim G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM βd mB RB aV0 aV1 B₃ εs
         (bgClause G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM ρ mB RB a₈ aV0 aV1 B₃ εs) := by
   obtain ⟨cub, mb, Rb, CSb, ab, CEb, δEb, qb, hcub, hab, -, hCEb, hδEb, HB⟩ :=
     bg_bounds G hG hGc hconn hN R₀ hR₀ P₀ hP₀ hsimple hrM ρ hρ₆ hρC hρδ hρt hρs hPol hβ0 hβb hβ1
-  obtain ⟨md, R₂, aV0, aV1, B₃, εs, a₈, cui, mi, Ri, ai, haV1, hB₃, hεs, ha₈, hcui, hai, hSD, HI⟩ :=
-    bg_identity G hG hGc hconn hN R₀ hR₀ P₀ hP₀ hrM hLog hrMG
+  obtain ⟨md, R₂, Nw, aV0, aV1, B₃, εs, a₈, cui, mi, Ri, ai, haV1, hB₃, hεs, ha₈, hcui, hai, hbd, hSD, hFE, HI⟩ :=
+    bg_identity G hG hGc hconn hN R₀ hR₀ P₀ hP₀ hrM hLog hrMG hā C
   obtain ⟨cul, hcul, HL⟩ := bg_local G hG hGc hconn hN R₀ hR₀ P₀ hrM
-  refine ⟨aV0, aV1, B₃, εs, a₈, haV1, hB₃, hεs, ha₈, hSD, min ab (min ai 1), CEb, δEb, qb, 0, lt_min hab (lt_min hai one_pos),
+  refine ⟨aV0, aV1, B₃, εs, a₈, haV1, hB₃, hεs, ha₈, hbd, hSD, hFE, min ab (min ai 1), CEb, δEb, qb, 0, lt_min hab (lt_min hai one_pos),
     hCEb, hδEb, fun RW _ => ⟨min cub (min cui (min cul (1 / 256))), 0,
       lt_min hcub (lt_min hcui (lt_min hcul (by norm_num))), fun F _ hFβ _ _ _ _ hFc => ?_⟩⟩
   have hF1 := hFc.trans (min_le_left _ _)
@@ -101,7 +102,12 @@ theorem bg_claim (hsimple : SimpleLie hG) (hρ₆ : 0 < ρ.a₆) (hρC : 0 < ρ.
   have hθ : 0 < F.δ / 4 := by have := F.δ_pos; positivity
   obtain ⟨mw1, Z1⟩ := exists_stepSizes R₀ hR₀ hθ P₀.δ_pos
   obtain ⟨mw2, Z2⟩ := exists_stepSizes R₀ hR₀ hθ P₀.δ_pos
-  refine ⟨max mw1 mw2, fun mw hmw c₁₂ C₁₉ C₁₇ h12 h19 h17 => ?_⟩
+  obtain ⟨mw3, hmw3⟩ : ∃ m : ℕ, Nw ≤ R₀.L ^ m := ⟨Nw, (Nat.lt_pow_self (by omega)).le⟩
+  refine ⟨max (max mw1 mw2) (max md mw3), fun mw hmw c₁₂ C₁₉ C₁₇ h12 h19 h17 => ?_⟩
+  have hmdw : md ≤ mw := (le_max_left _ _).trans ((le_max_right _ _).trans hmw)
+  have hNw : Nw ≤ R₀.L ^ mw :=
+    hmw3.trans (Nat.pow_le_pow_right R₀.Lpos ((le_max_right _ _).trans ((le_max_right _ _).trans hmw)))
+  replace hmw := (le_max_left _ _).trans hmw
   obtain ⟨X1, -, Z1⟩ := Z1 mb Rb CSb mw ((le_max_left _ _).trans hmw)
   obtain ⟨X2, -, Z2⟩ := Z2 mi Ri 0 mw ((le_max_right _ _).trans hmw)
   obtain ⟨crlb, cαb, hcrlb, hcαb, HB⟩ := HB F hFβ hF1 hF4 c₁₂ C₁₉ C₁₇ h12 h19 h17
@@ -122,7 +128,7 @@ theorem bg_claim (hsimple : SimpleLie hG) (hρ₆ : 0 < ρ.a₆) (hρC : 0 < ρ.
   obtain ⟨εi, hεi, HI⟩ := HI (2 ^ (10 : ℕ) * κ) hκ2 mm hmm (hma.trans ((min_le_right _ _).trans (min_le_left _ _)))
     (hma.trans ((min_le_right _ _).trans (min_le_right _ _))) a₃ a₅ h3 h5 γ hγ hγi
   refine ⟨min εb (min εi (crll * Real.exp (-(128 * (2 ^ (10 : ℕ) * κ))))), lt_min hεb (lt_min hεi (by positivity)),
-    fun εf hεf hεfl E₀ hE₀ ν cloc k n 𝒢 cΓ c αp₀ αp₁ α₀ α₁ D 𝒞 hE₀' => ?_⟩
+    fun εf hεf hεfl E₀ hE₀ ν cloc k n 𝒢 cΓ c αp₀ αp₁ α₀ α₁ D 𝒞 hE₀' hargs => ?_⟩
   have hνβ : ν.βd = βd := by rw [← 𝒢.numbers.βd_eq, ← D.step.βF, hFβ]
   have hϱ : P₀.ϱ ≤ ν.layer.ϱb := by
     have h := D.step.ϱ_le
@@ -132,10 +138,10 @@ theorem bg_claim (hsimple : SimpleLie hG) (hρ₆ : 0 < ρ.a₆) (hρC : 0 < ρ.
   have hα1 := D.step.α₁_pos
   have hBb := D.bg_sm.trans (mul_le_mul_of_nonneg_right (hcα.trans (min_le_left _ _)) hmm.le)
   have hBi := D.bg_sm.trans (mul_le_mul_of_nonneg_right (hcα.trans (min_le_right _ _)) hmm.le)
-  have h1 : ∀ A : 𝒢.Fld, 𝒞.g * ‖A‖ < εf → ∀ Y : Set 𝒢.Tr, IsLocDomain 𝒢.S n Y → Y.Nonempty → _ :=
+  have h1 : ∀ A : 𝒢.Fld, 𝒞.g * ‖A‖ < εf → ∀ Y : Set 𝒢.Tr, IsLocDomain 𝒢.S n Y → Y.Nonempty → _ := fun A hA =>
     HB εf hεf (hεfl.trans (min_le_left _ _)) γ hγb mM hE α₀ α₁ E₀ hα0 hα1 D.step.min_eq hE₀ ν hνβ hϱ aV0 aV1 B₃ εs cloc k n
       𝒢 cloc D.cloc_pos hBb D.reg D.cloc_le D.step.M_ge D.hj K.mw D.hmw' D.hC K.B a₃ a₅ D.O
-      (D.sizes_of Z1 ((le_max_left _ _).trans hX)) D.hmn 𝒞 hE₀'
+      (D.sizes_of Z1 ((le_max_left _ _).trans hX)) D.hmn 𝒞 hE₀' A hA hargs
   obtain ⟨Y₀, hY₀, hY₀n⟩ := exists_cube_domain 𝒢.S n
   have hrows : ∀ A : 𝒢.Fld, 𝒞.g * ‖A‖ < εf → D.O.RowsLe 𝒞.g A ∧
       D.O.TermsGood 𝒢.OD D.hmn 𝒞.g (fun j => (𝒞.cutT hE₀' j).E) 𝒞.cutβ (2 ^ (10 : ℕ) * κ) A := fun A hA =>
@@ -155,8 +161,8 @@ theorem bg_claim (hsimple : SimpleLie hG) (hρ₆ : 0 < ρ.a₆) (hρC : 0 < ρ.
   have hid : IdentityAt 𝒢 𝒞 rM a₈ εf (bgPot D.O D.hmn 𝒞.g (fun j => (𝒞.cutT hE₀' j).E) 𝒞.cutβ) :=
     HI εf (hεfl.trans ((min_le_right _ _).trans (min_le_left _ _))) ν κ ρ α₀ α₁ E₀ hα0 hα1 D.step.min_eq
       (hνβ.le.trans hβb) (hνβ ▸ hβ0.le) (hFβ.trans hνβ.symm) hϱ cloc k n mM 𝒢 cloc D.cloc_pos hBi 𝒢.small D.step.M_ge
-      hmd hR2 D.hj K.mw D.hmw' D.hC K.B D.O 0 P₀.δ
-      (D.sizes_of Z2 (((le_max_left _ _).trans (le_max_right _ _)).trans hX)) D.hmn 𝒞 hE₀' fun A hA => hrows A hA.1.small
+      hmd hR2 D.hj K.mw D.hmw' D.hC K.B hmdw (by rw [𝒢.L_eq]; exact hNw) D.support D.O 0 P₀.δ
+      (D.sizes_of Z2 (((le_max_left _ _).trans (le_max_right _ _)).trans hX)) D.hmn 𝒞 hE₀' hargs fun A hA => hrows A hA.1.small
   refine ⟨?_, fun Y hY A hA => ?_⟩
   · obtain ⟨m, hm, σ, α, a₄, BH, C₆, d, i1, i2, i3, i4, i5, i6⟩ := hid
     exact ⟨m, hm, σ, α, a₄, BH, C₆, d, i1, i2, i3, i4, i5, i6.1, fun A hA Un hU => (i6.2 A hA Un hU).trans
@@ -192,7 +198,7 @@ theorem bg_cont_claim (hsimple : SimpleLie hG) (hρ₆ : 0 < ρ.a₆) (hρC : 0 
   have hexp := Real.exp_pos (-(128 * (2 ^ (10 : ℕ) * κ)))
   obtain ⟨εb, hεb, HB⟩ := HB κ hκ mm hmm (hmma.trans ham)
   refine ⟨0, fun q _ C₁₀ _ mM hE hX a₃ a₅ γ h3 h5 hγ hγl => ⟨εb, hεb, ?_⟩⟩
-  intro εf hεf hεfl E₀ hE₀ ν cloc k n 𝒢 cΓ c αp₀ αp₁ α₀ α₁ D Pm _ 𝒞 hE₀' hC h₀ A hA Y hY
+  intro εf hεf hεfl E₀ hE₀ ν cloc k n 𝒢 cΓ c αp₀ αp₁ α₀ α₁ D Pm _ 𝒞 hE₀' hC hargs h₀ A hA Y hY
   have hνβ : ν.βd = βd := by rw [← 𝒢.numbers.βd_eq, ← D.step.βF, hFβ]
   have hϱ : P₀.ϱ ≤ ν.layer.ϱb := by
     have h := D.step.ϱ_le
@@ -202,7 +208,7 @@ theorem bg_cont_claim (hsimple : SimpleLie hG) (hρ₆ : 0 < ρ.a₆) (hρC : 0 
   have h := HB εf hεf hεfl γ (hγl.trans (mul_le_mul_of_nonneg_right hcrl hexp.le)) mM hE α₀ α₁ E₀ D.step.α₀_pos D.step.α₁_pos
     D.step.min_eq hE₀ ν hνβ hϱ aV0 aV1 B₃ εBF cloc k n 𝒢 cloc D.cloc_pos
     (D.bg_sm.trans (mul_le_mul_of_nonneg_right hcα hmm.le)) D.reg D.cloc_le D.step.M_ge D.hj K.mw D.hmw' D.hC K.B a₃ a₅ D.O
-    (D.sizes_of Z1 hX) D.hmn 𝒞 hE₀' hC h₀ A hA Y hY.1 hYn
+    (D.sizes_of Z1 hX) D.hmn 𝒞 hE₀' hC h₀ A hA hargs Y hY.1 hYn
   simp only [D.Vb_eq _ hE₀' hYn]
   exact h
 

@@ -400,6 +400,7 @@ def toBoundaryChangeStep (σ : ℓ.StepChoice hk) (Vn : GField G (C.cellNum n)) 
   V := T.V
   heM₁ := T.minimiserSetting.eM₁_le
   W := T.support σ
+  ΩD := T.ΩD σ.region
   ε := T.ε
   g := T.g
   a₈ := T.a₈

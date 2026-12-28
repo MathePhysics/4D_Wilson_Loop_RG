@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.GridDom1
+public import CoreLean.VW4g4a
+public import CoreLean.ParamLocR
 public import CoreLean.SecondEntry2
 public import CoreLean.SecondEntry6
 
@@ -65,7 +66,7 @@ lemma JAgree.near {Y : Set Fine} {q : Cube S hM hR} {r : ℕ} (hY : enl q (r + 2
     Φ'.J μ x = Φ.J μ x :=
   (h.mono hY) μ x (six_of_near hx)
 
-variable {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+variable {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
 
 omit [NeZero N] in
 /-- The set of the walk `(□)` of radius `0` is `□̃⁹`. -/

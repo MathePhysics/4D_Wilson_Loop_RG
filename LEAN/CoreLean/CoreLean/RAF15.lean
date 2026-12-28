@@ -26,7 +26,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Torus" => Tor (ellT S.L S.mT)
-local notation "Ω" => (Set.univ : Set Torus)
+variable {Ω : Set (Tor (ellT S.L S.mT))}
 local notation "Lie[" hG "]" => lieForms (n := SequenceAverages.N0 S) hG
 
 /-- `⟨𝔊X, J⟩ = 0` when `𝔊J = 0`. -/
@@ -41,7 +41,7 @@ theorem covariance_pair_current (hG : G.LieInput) {U : Cfg} {J : Forms}
 
 /-- **`⟨𝒜₁, J⟩ = 0`.** -/
 theorem fixedOne_pair_current (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆ Ω)
     (hUnits : RetainedPropagatorInvertible hG Ω U)
     (hFine : IsUnit (ckern (piF1 hG (S.ef ⁻¹' Ω)) (dirichletG1Operator hG Ω U (current (aC S) hG U))))
     (hLayer : IsUnit (kerLin (ι := retainedLayerBonds S Ω) (V := lieCE hG)

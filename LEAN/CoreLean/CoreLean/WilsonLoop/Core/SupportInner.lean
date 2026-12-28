@@ -53,7 +53,7 @@ theorem gridDirichlet_inner (S : SeqDom) (m R₁ : ℕ) (hm : m ≤ S.mM)
   have hR' : 12 * T.L ≤ (retainedBaseReblock T T.mM le_rfl (retained_base_cells le_rfl)).R := by
     change 12 * T.L ≤ T.R * T.L ^ (T.mM - T.mM)
     simpa using hR
-  refine gridDirichlet_reblock T T.mM le_rfl _ (Or.inr ?_) hM hR'
+  refine gridDirichlet_reblock T T.mM le_rfl le_rfl le_rfl _ (Or.inr ?_) hM hR'
   have he : ((T.L ^ T.mM : ℕ) : ℝ) * sp T.L T.k 0 =
       (S.L : ℝ) ^ m * SequenceAverages.a0 S := by
     simp [T, retainedBaseReblock, sp, SequenceAverages.a0]

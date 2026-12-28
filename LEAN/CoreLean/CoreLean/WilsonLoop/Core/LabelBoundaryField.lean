@@ -157,6 +157,69 @@ namespace Label
 
 variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] {ord : ℕ}
 
+/-- **The outer region of the step to the order `n + 1`**: `Λ_n` for `n ≥ 1`, and for `n = 0` the set `Ω₁^∼`, formed with the cubes of `𝗋₁`.
+For `n = 0` the set `Λ₀ = 𝕋` contains the region of the large fields of the first step, where the data are not regular; `Ω₁^∼` is the support on
+which `lem:old-tests` proves the regularity of the bare field (`FINDINGS.md`, F627). -/
+def outerRegion (ℓ : Label C ord) (n : ℕ) : Finset (Site C.size) :=
+  if h : n = 0 ∧ 1 ≤ C.k then (C.r 1 h.2).unionSites (Cubes.enlargeIter 1 ((C.r 1 h.2).inner (ℓ.Ω 1))) else ℓ.Λ n
+
+theorem outerRegion_of_one_le (ℓ : Label C ord) {n : ℕ} (hn : 1 ≤ n) : ℓ.outerRegion n = ℓ.Λ n :=
+  dite_eq_right fun h ↦ absurd h.1 (by omega)
+
+theorem outerRegion_zero (ℓ : Label C ord) (hk : 1 ≤ C.k) :
+    ℓ.outerRegion 0 = (C.r 1 hk).unionSites (Cubes.enlargeIter 1 ((C.r 1 hk).inner (ℓ.Ω 1))) :=
+  dite_eq_left ⟨rfl, hk⟩
+
+theorem outerRegion_subset (ℓ : Label C ord) (n : ℕ) : ℓ.outerRegion n ⊆ ℓ.Λ n := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · rw [ℓ.Λ_zero]; exact subset_univ _
+  · rw [ℓ.outerRegion_of_one_le hn]
+
+/-- The outer region is a union of cubes of every grid whose side divides that of the cubes of `Λ_n`, or of `𝗋₁` for `n = 0`. -/
+theorem isUnion_outerRegion (ℓ : Label C ord) {n : ℕ} (hn : n ≤ ord) {g : CubeGrid C.size} (h1 : g.side ∣ (C.pi n (hn.trans ℓ.ord_le)).side)
+    (h0 : n = 0 → ∀ hk : 1 ≤ C.k, g.side ∣ (C.r 1 hk).side) : g.IsUnion (ℓ.outerRegion n) := by
+  unfold outerRegion
+  split_ifs with h
+  · exact (CubeGrid.isUnion_unionSites _).of_dvd (h0 h.1 h.2)
+  · exact (ℓ.isUnion_Λ n hn).of_dvd h1
+
+/-- **The outer region of a step with the new domain `Ω`**: `Λ_n` for `n ≥ 1`, and `Ω^∼` for `n = 0`. -/
+def stepOuter (ℓ₀ : Label C n) {hk : n < C.k} (Ω : ℓ₀.newRegions hk) : Finset (Site C.size) :=
+  if n = 0 then (C.r (n + 1) hk).unionSites (Cubes.enlargeIter 1 ↑Ω) else ℓ₀.Λ n
+
+/-- The outer region of the label which the choice `σ` forms. -/
+theorem outerRegion_step {ℓ₀ : Label C n} {hk : n < C.k} (σ : ℓ₀.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) :
+    (ℓ₀.step σ hLR).outerRegion n = ℓ₀.stepOuter σ.region := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · rw [outerRegion_zero _ hk, step_Ω_succ, CubeGrid.inner_unionSites]
+    exact (ite_eq_left rfl).symm
+  · rw [outerRegion_of_one_le _ hn, step_Λ_of_ne _ _ (by omega)]
+    exact (ite_eq_right (by omega)).symm
+
+/-- The outer region of a step reads the choice through its region only. -/
+theorem outerRegion_step_of_region_eq {ℓ₀ : Label C n} {hk : n < C.k} {σ σ' : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)}
+    (h : σ.region = σ'.region) : (ℓ₀.step σ hLR).outerRegion n = (ℓ₀.step σ' hLR).outerRegion n := by
+  rw [outerRegion_step, outerRegion_step, h]
+
+/-- **The new domain of a step is far from the complement of the outer region**: a site of `Ω_{n+1}` and a site outside the outer region are at a
+distance greater than the side `M R_{n+1} a_{n+1}` of a cube of `𝗋_{n+1}`. For `n ≥ 1` the distance is eight such sides. -/
+theorem side_lt_dinf_of_notMem_outerRegion {ℓ₀ : Label C n} {hk : n < C.k} {σ : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)}
+    {x z : Site C.size} (hx : x ∈ (C.r (n + 1) hk).unionSites σ.region) (hz : z ∉ (ℓ₀.step σ hLR).outerRegion n) :
+    (C.r (n + 1) hk).side < Blocks.dinf x z := by
+  have hs0 : 0 < (C.r (n + 1) hk).side := by
+    rw [C.r_side (j := n + 1) hk, CubeSystem.M, CubeSystem.R]
+    exact Nat.mul_pos (Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)) (pow_pos C.L_pos _)
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · rw [outerRegion_zero _ hk, step_Ω_succ, CubeGrid.inner_unionSites] at hz
+    have h := (C.r (0 + 1) hk).distGE_unionSites (r := 1) (X := σ.region) (Y := (Cubes.enlargeIter 1 σ.region)ᶜ)
+      (fun c hc c' hc' hn ↦ mem_compl.1 hc' (Cubes.mem_enlargeIter.2 ⟨c, hc, hn⟩)) x hx z
+      (by rw [CubeGrid.unionSites_compl]; exact mem_compl.2 hz)
+    omega
+  · rw [outerRegion_of_one_le _ hn, step_Λ_of_ne _ _ (by omega)] at hz
+    have h := ℓ₀.distGE_Z_of_mem_newRegions σ.region.2 x hx z (mem_compl.2 hz)
+    have hs : 8 * C.M * C.R (n + 1) * C.L ^ (n + 1) = 8 * (C.r (n + 1) hk).side := by rw [C.r_side (j := n + 1) hk]; ring
+    omega
+
 variable (P : BoundaryParams C G) (ℓ : Label C ord) (n : ℕ) (hn : n + 1 ≤ C.k)
 
 /-- **The sequence of the label localised to `𝖸`, of the order `n + 1`** (Core,
@@ -438,12 +501,15 @@ variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier]
 /-- **The bonds `𝖲_i` of a formed label** (Core, `def:other-terms`(ii)): for each index `i`, the
 bonds of `def:boundary-field`(ii) of the step which formed the regions of the index `i`, by their
 records; a step to the order `n + 1` sets `𝖲_{n+1}` to the bonds `Label.boundaryBonds (n + 1)` of
-the label it forms, an operation keeps them, and the empty label has none. -/
+the label it forms, and the empty label has none.  An operation removes the bonds in the treated
+components `𝒵`: the bonds of `𝖲_i` lie in the layer `i` of the label, on which its fluctuation field
+of the scale `i` is defined, and `𝒵` lies in the domains `Λ_i`, `i < n`, of the new label
+(`FINDINGS.md`, F631). -/
 def boundaryBonds : {n : ℕ} → {ℓ : Label C n} → ℓ.Formation → ℕ → Set (Fin 4 × Site C.size)
   | _, _, .zero => fun _ ↦ ∅
   | _, _, @Formation.step _ n ℓ f _ σ hLR =>
       Function.update f.boundaryBonds (n + 1) ((ℓ.step σ hLR).boundaryBonds (n + 1))
-  | _, _, .operation f _ _ => f.boundaryBonds
+  | _, _, .operation f ρ _ => fun i ↦ {b | b ∈ f.boundaryBonds i ∧ b.2 ∉ ρ.region}
 
 variable (P : BoundaryParams C G)
 
@@ -451,14 +517,14 @@ variable (P : BoundaryParams C G)
 last sentence; `eq:covariant-boundary-field`) at a configuration `𝐔` of `T^{(0)}`, by recursion on
 the formation: a step from a label `ℓ` of the order `n` sets the field of the index `n + 1` to the
 boundary field `Label.stepBoundaryField` of the label `ℓ.step σ` it forms (with the sets of that
-label: `Λ_n`, `Λ_{n+1}`, `Ω_1, …, Ω_{n+1}`, `S_{n+1}`), an operation keeps the fields, and the
-empty label has none.  In a density they are taken at the background (`CoreTerm.IsDensityTerm`). -/
+label: `Λ_n`, `Λ_{n+1}`, `Ω_1, …, Ω_{n+1}`, `S_{n+1}`), an operation keeps the fields outside the
+treated components, and the empty label has none.  In a density they are taken at the background (`CoreTerm.IsDensityTerm`). -/
 def boundaryFields :
     {n : ℕ} → {ℓ : Label C n} → ℓ.Formation → GField G C.size → ScaleForms N C.size
   | _, _, .zero, _ => 0
   | _, _, @Formation.step _ n ℓ f hk σ hLR, F =>
       Function.update (boundaryFields f F) (n + 1) ((ℓ.step σ hLR).stepBoundaryField P n hk F)
-  | _, _, .operation f _ _, F => boundaryFields f F
+  | _, _, .operation f ρ _, F => fun i μ x ↦ if x ∈ ρ.region then 0 else boundaryFields f F i μ x
 
 variable {P}
 
@@ -477,10 +543,10 @@ theorem boundaryBonds_step_of_ne {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation)
     (f.step hk σ hLR).boundaryBonds i = f.boundaryBonds i :=
   Function.update_of_ne hi ..
 
-@[simp]
-theorem boundaryBonds_operation {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation) (ρ : ℓ.RChoice)
-    (hLR : 27 < C.L * C.R n) : (f.operation ρ hLR).boundaryBonds = f.boundaryBonds :=
-  rfl
+theorem mem_boundaryBonds_operation {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation) (ρ : ℓ.RChoice)
+    (hLR : 27 < C.L * C.R n) {i : ℕ} {b : Fin 4 × Site C.size} :
+    b ∈ (f.operation ρ hLR).boundaryBonds i ↔ b ∈ f.boundaryBonds i ∧ b.2 ∉ ρ.region :=
+  Iff.rfl
 
 @[simp]
 theorem boundaryFields_zero (F : GField G C.size) :
@@ -501,12 +567,11 @@ theorem boundaryFields_step_of_ne {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation
     (hi : i ≠ n + 1) : (f.step hk σ hLR).boundaryFields P F i = f.boundaryFields P F i :=
   Function.update_of_ne hi ..
 
-/-- An operation keeps the boundary fields. -/
-@[simp]
+/-- An operation keeps the boundary fields outside the treated components. -/
 theorem boundaryFields_operation {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation) (ρ : ℓ.RChoice)
-    (hLR : 27 < C.L * C.R n) (F : GField G C.size) :
-    (f.operation ρ hLR).boundaryFields P F = f.boundaryFields P F :=
-  rfl
+    (hLR : 27 < C.L * C.R n) (F : GField G C.size) (i : ℕ) (μ : Fin 4) {x : Site C.size} (hx : x ∉ ρ.region) :
+    (f.operation ρ hLR).boundaryFields P F i μ x = f.boundaryFields P F i μ x :=
+  ite_eq_right hx
 
 /-- **The boundary field of the index `i` vanishes off the bonds `𝖲_i`** of the step which formed
 the regions of the index `i`: the terms read it there only (`def:other-terms`(ii)). -/
@@ -521,7 +586,11 @@ theorem boundaryFields_eq_zero_of_notMem {n : ℕ} {ℓ : Label C n} (f : ℓ.Fo
       rw [boundaryFields_step_self, Label.stepBoundaryField_of_notMem hx]
     · rw [boundaryBonds_step_of_ne _ _ _ _ hi] at hx
       rw [boundaryFields_step_of_ne _ _ _ _ _ hi, ih hx]
-  | operation f ρ hLR ih => exact ih hx
+  | operation f ρ hLR ih =>
+    by_cases h : x ∈ ρ.region
+    · exact ite_eq_left h
+    · rw [boundaryFields_operation f ρ hLR F i μ h]
+      exact ih fun hb ↦ hx ⟨hb, h⟩
 
 /-- **The boundary fields of a formed label are a Borel function of the configuration**
 (`Label.measurable_stepBoundaryField`, by induction on the formation). -/
@@ -532,7 +601,13 @@ theorem measurable_boundaryFields {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation
   | zero => exact measurable_const
   | @step n ℓ f hk σ hLR ih =>
     exact measurable_update'.comp (ih.prodMk ((ℓ.step σ hLR).measurable_stepBoundaryField P n hk))
-  | operation f ρ hLR ih => exact ih
+  | operation f ρ hLR ih =>
+    refine measurable_pi_iff.2 fun i ↦ measurable_pi_iff.2 fun μ ↦ measurable_pi_iff.2 fun x ↦ ?_
+    by_cases h : x ∈ ρ.region
+    · simp only [boundaryFields, ite_eq_left h]
+      exact measurable_const
+    · simp only [boundaryFields, ite_eq_right h]
+      exact (measurable_pi_apply x).comp ((measurable_pi_apply μ).comp ((measurable_pi_apply i).comp ih))
 
 /-- The bonds `𝖲_i` of the indices above the order of the label are empty. -/
 theorem boundaryBonds_of_lt {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation) {i : ℕ} (hi : n < i) :
@@ -540,7 +615,7 @@ theorem boundaryBonds_of_lt {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation) {i :
   induction f generalizing i with
   | zero => rfl
   | @step n ℓ f hk σ hLR ih => rw [boundaryBonds_step_of_ne _ _ _ _ (by omega), ih (by omega)]
-  | operation f ρ hLR ih => exact ih hi
+  | operation f ρ hLR ih => exact Set.eq_empty_of_forall_notMem fun b hb ↦ Set.notMem_empty b (ih hi ▸ hb.1)
 
 /-- The boundary fields of the indices above the order of the label vanish. -/
 theorem boundaryFields_of_lt {n : ℕ} {ℓ : Label C n} (f : ℓ.Formation) (F : GField G C.size)

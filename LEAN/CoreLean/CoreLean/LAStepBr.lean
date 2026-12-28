@@ -50,14 +50,26 @@ theorem identityAt_ofBr {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀} {hle : B
 
 theorem cont_withBr {Pm : Type} [TopologicalSpace Pm] {𝒞 : Pm → StepCouplings ρ 𝒢 α₀ α₁ E₀} (hle : Br ≤ 𝒢.Q.Br)
     (h : Couplings.Cont 𝒢 𝒞) : Couplings.Cont (𝒢.withBr Br hBr) fun p => (𝒞 p).withBr Br hBr hle :=
-  ⟨h.1, h.2.1, fun j h1 h2 X hX z hz q hq => h.2.2 j h1 h2 X hX z hz q (pairSpace_withBr_sub hle hq)⟩
+  ⟨h.1, h.2.1, fun j h1 h2 X hX z hz q hq => h.2.2.1 j h1 h2 X hX z hz q fun p => (hq p).1,
+    fun p p' j => congrArg (TermDomain.withBr hBr hle) (h.2.2.2 p p' j)⟩
+
+theorem _root_.CoreLean.RetainedSmallField.OldFamily.IsInvariant.withBr {S : SeqDom} {Q : PairSetting hG S} {j : ℕ} {κ' : ℝ} {Br' : ℝ} (hBr' : 1 ≤ Br') (hle : Br' ≤ Q.Br)
+    {T : OldFamily Q j α₀ α₁ E₀ κ'} (h : T.IsInvariant) : (T.withBr hBr' hle).IsInvariant :=
+  fun X hX z hz q hq w hw => h X hX z hz q hq.1 w hw
+
+theorem _root_.CoreLean.RetainedSmallField.OldFamily.IsFull.withBr {S : SeqDom} {Q : PairSetting hG S} {j : ℕ} {κ' : ℝ} {Br' : ℝ} (hBr' : 1 ≤ Br') (hle : Br' ≤ Q.Br)
+    {T : OldFamily Q j α₀ α₁ E₀ κ'} (h : T.IsFull) : (T.withBr hBr' hle).IsFull :=
+  ⟨fun X => by
+    show T.dom.set X ∩ pairSpace₂ (Q.withBr Br' hBr') j X α₀ α₁ = _
+    rw [h.set_eq X]
+    exact inter_eq_right.2 (pairSpace_withBr_sub hle), h.arg, h.inv.withBr hBr' hle⟩
 
 theorem termsCorr_withBr {Br' : ℝ} {hBr' : 1 ≤ Br'} {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀}
     {𝒞' : StepCouplings ρ 𝒢' α₀ α₁ E₀} (hle : Br ≤ 𝒢.Q.Br) (hle' : Br' ≤ 𝒢'.Q.Br) {X₀ : Set (Site (SequenceAverages.N0 𝒢.S))} {τ : GridMaps.GridMap 𝒢.S 𝒢'.S n X₀} {Y : Set 𝒢.Tr}
     (h : TermsCorr 𝒢 𝒢' 𝒞 𝒞' τ Y) :
     TermsCorr (𝒢.withBr Br hBr) (𝒢'.withBr Br' hBr') (𝒞.withBr Br hBr hle) (𝒞'.withBr Br' hBr' hle') τ Y :=
   fun j h1 h2 X hX hXd X' hX' hm x hx hx' q hq q' hc hs =>
-    h j h1 h2 X hX hXd X' hX' hm x hx hx' q (pairSpace_withBr_sub hle hq) q' hc hs
+    h j h1 h2 X hX hXd X' hX' hm x hx hx' q hq.1 q' hc hs
 
 theorem layerRep_withBr {Y : Set 𝒢.Tr} {t n' γ₀' : ℝ} {q : PairOn (N := N) 𝒢.S (tilde 𝒢.S 𝒢.side Y)}
     {U : SupportedConfig 𝒢.S (fineSet 𝒢.S (tilde 𝒢.S 𝒢.side Y)) N} {A' : Form1 N (SequenceAverages.N0 𝒢.S)}

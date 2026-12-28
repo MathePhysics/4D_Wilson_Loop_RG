@@ -47,7 +47,7 @@ variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 
 open Classical in
 /-- **Length `0`, no difference.** -/
-theorem supT_case_nil_id (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (hM₃ : 3 ≤ S.mM)
+theorem supT_case_nil_id {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] (hM₃ : 3 ≤ S.mM)
     (hm : 2 ≤ m') (he : 2 ≤ e) (hR₀ : 21 * S.L ≤ S.L ^ (e - m')) {RW : ℕ} {α C₁ C₂ δ Bt θ : ℝ} (hC₁ : 0 ≤ C₁)
     (hLip : ∀ x y, |PartitionUnity.prof x - PartitionUnity.prof y| ≤ C₁ * |x - y|)
     (hC₂ : 0 ≤ C₂)
@@ -61,14 +61,14 @@ theorem supT_case_nil_id (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT 
     SequenceAverages.a0 S ^ 2 * nrmB S (scalarDirichletWalkTLinear hM hR hme heM hD U q [] f) y ≤
       Bt * θ ^ ([] : List (Cube S hM hR)).length * vectorBlockSpacing S y.1 ^ 2 *
         ∑ y' ∈ Finset.univ.filter (fun y' : Bp S => y'.1 ∈ enl q (0 + 4)),
-          Real.exp (-(δ * (scalarWalkRev hD RW (wideDom_univ S) q [] hq hc).dist y.1 y'.1)) *
+          Real.exp (-(δ * (scalarWalkRev hD RW Fact.out q [] hq hc).dist y.1 y'.1)) *
             (sourceKind (N := N) (S := S)).blk U f y' := by
-  have h1 := supT_nil_id hme heM U hM₃ hm he hR₀ hD (wideDom_univ S) hC₁ hLip hC₂ hSecond q hfq f y
-  set D := fun z : Bp S => (scalarWalkRev hD RW (wideDom_univ S) q [] hq hc).dist y.1 z.1
+  have h1 := supT_nil_id hme heM U hM₃ hm he hR₀ hD Fact.out hC₁ hLip hC₂ hSecond q hfq f y
+  set D := fun z : Bp S => (scalarWalkRev hD RW Fact.out q [] hq hc).dist y.1 z.1
   have h2 : ∑ z ∈ ptsB hM hR q, Real.exp (-(7 / 8 * dsf0 S * S.dF y.1 z.1)) * nrmB S f z ≤
       ∑ z ∈ ptsB hM hR q, Real.exp (-(δ * D z)) * nrmB S f z :=
     Finset.sum_le_sum fun z _ => mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 (neg_le_neg
-      ((mul_le_mul_of_nonneg_left (rev_isLow_nil (wideDom_univ S) hM₃ hq hc y z hy9) hδ0).trans
+      ((mul_le_mul_of_nonneg_left (rev_isLow_nil Fact.out hM₃ hq hc y z hy9) hδ0).trans
         (mul_le_mul_of_nonneg_right hδρ (S.dF_nonneg _ _))))) (nrmB_nonneg _ _)
   have h3 := sum_ptsB_le_enl hM₃ hq U f (fun z => δ * D z)
   have hS1 : 0 ≤ ∑ z ∈ ptsB hM hR q, Real.exp (-(δ * D z)) * nrmB S f z :=
@@ -86,7 +86,7 @@ theorem supT_case_nil_id (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT 
 
 open Classical in
 /-- **Length `0`, a difference.** -/
-theorem supT_case_nil_D (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (hM₃ : 3 ≤ S.mM)
+theorem supT_case_nil_D {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] (hM₃ : 3 ≤ S.mM)
     (hm : 2 ≤ m') (he : 2 ≤ e) (hR₀ : 21 * S.L ≤ S.L ^ (e - m')) {RW : ℕ} {α C₁ J δ Bt θ : ℝ} (hC₁ : 0 ≤ C₁)
     (hLip : ∀ x y, |PartitionUnity.prof x - PartitionUnity.prof y| ≤ C₁ * |x - y|)
     (hJ0 : 0 ≤ J) (hJ : Real.sqrt N * Cuw1 S S N (dsf0 S) α C₁ 0 ≤ J)
@@ -100,14 +100,14 @@ theorem supT_case_nil_D (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S
     SequenceAverages.a0 S ^ 1 * nrmB S (scalarDirichletWalkTLinear hM hR hme heM hD U q [] (Dd b U κ f)) y ≤
       Bt * θ ^ ([] : List (Cube S hM hR)).length * vectorBlockSpacing S y.1 ^ 1 *
         ∑ y' ∈ Finset.univ.filter (fun y' : Bp S => y'.1 ∈ enl q (0 + 4)),
-          Real.exp (-(δ * (scalarWalkRev hD RW (wideDom_univ S) q [] hq hc).dist y.1 y'.1)) *
+          Real.exp (-(δ * (scalarWalkRev hD RW Fact.out q [] hq hc).dist y.1 y'.1)) *
             (sourceKind (N := N) (S := S)).blk U f y' := by
-  have h1 := supT_nil_D hme heM U Vq hM₃ hm he hR₀ hD (wideDom_univ S) hC₁ hLip hJ0 hJ q hUVq hDataq b κ f y
-  set D := fun z : Bp S => (scalarWalkRev hD RW (wideDom_univ S) q [] hq hc).dist y.1 z.1
+  have h1 := supT_nil_D hme heM U Vq hM₃ hm he hR₀ hD Fact.out hC₁ hLip hJ0 hJ q hUVq hDataq b κ f y
+  set D := fun z : Bp S => (scalarWalkRev hD RW Fact.out q [] hq hc).dist y.1 z.1
   have h2 : ∑ z ∈ ptsB hM hR q, Real.exp (-(7 / 8 * dsf0 S * S.dF y.1 z.1)) * nrmB S f z ≤
       ∑ z ∈ ptsB hM hR q, Real.exp (-(δ * D z)) * nrmB S f z :=
     Finset.sum_le_sum fun z _ => mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 (neg_le_neg
-      ((mul_le_mul_of_nonneg_left (rev_isLow_nil (wideDom_univ S) hM₃ hq hc y z hy9) hδ0).trans
+      ((mul_le_mul_of_nonneg_left (rev_isLow_nil Fact.out hM₃ hq hc y z hy9) hδ0).trans
         (mul_le_mul_of_nonneg_right hδρ (S.dF_nonneg _ _))))) (nrmB_nonneg _ _)
   have h3 := sum_ptsB_le_enl hM₃ hq U f (fun z => δ * D z)
   have hS1 : 0 ≤ ∑ z ∈ ptsB hM hR q, Real.exp (-(δ * D z)) * nrmB S f z :=

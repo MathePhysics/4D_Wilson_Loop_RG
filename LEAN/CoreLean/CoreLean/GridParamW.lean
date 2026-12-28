@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.GridBig
+public import CoreLean.GridLink
 public import CoreLean.GridParam
 
 @[expose] public section

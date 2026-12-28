@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.SecondEntry10
+public import CoreLean.SecondEntry2
 
 @[expose] public section
 

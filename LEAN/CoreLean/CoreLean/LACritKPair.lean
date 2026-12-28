@@ -70,7 +70,7 @@ theorem critK_pair_differentiable (G : GaugeGroup N) (hG : G.LieInput) (hGc : Is
       (hgauge : ∀ μ x, x ∈ bondsOf (fineSet S (cube0 S m k.1)) μ →
         (pairConfig S (restrictPair S (cube0 S m k.1) UY (current (aC S) hG UY))).gauge (cubeTheta g (restrictPair S (cube0 S m k.1) UY (current (aC S) hG UY)) (restrictSupport S (fineSet S (cube0 S m k.1)) U₀) (restrictForm S (cube0 S m k.1) F)) μ x = expU ((Complex.I * aC S) • g.h (restrictPair S (cube0 S m k.1) UY (current (aC S) hG UY)) (restrictSupport S (fineSet S (cube0 S m k.1)) U₀) (restrictForm S (cube0 S m k.1) F) μ x))
       {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : ∀ j : ℕ, RegularTerms (S := S) Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
+    ∀ (T : ∀ j : ℕ, OldFamily (S := S) Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
     ∀ (H : Form1 N (SequenceAverages.N0 S)) (η : ℝ), 0 < η → (∀ μ x, H μ x ∈ G.lieC) →
       FieldBounds S (cube4 S m k.1) m (pairConfig S (restrictPair S (cube0 S m k.1) UY (current (aC S) hG UY))) Q.βd η H →
       Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ 1 → 1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁ →
@@ -79,13 +79,16 @@ theorem critK_pair_differentiable (G : GaugeGroup N) (hG : G.LieInput) (hGc : Is
           (cubeTheta g (cubeMkPair m k.1 p.2 (restrictSupport S (fineSet S (cube0 S m k.1)) U₀) (restrictForm S (cube0 S m k.1) (current (aC S) hG UY))) (restrictSupport S (fineSet S (cube0 S m k.1)) U₀) p.2) p.1)
         (H, restrictForm S (cube0 S m k.1) F) ∧
       -- (iv): the continuity in a parameter
-      ∀ {Y : Type u} [TopologicalSpace Y] (Ef : Y → ℕ → TermFamily (N := N) S) (βf : Y → ℕ → ℝ)
-        (Tf : Y → ∀ j : ℕ, RegularTerms (S := S) Q j α₀ α₁ E₀ κ), (∀ y j, Ef y j = (Tf y j).E) →
+      (∀ {Y : Type u} [TopologicalSpace Y] (Ef : Y → ℕ → TermFamily (N := N) S) (βf : Y → ℕ → ℝ)
+        (Tf : Y → ∀ j : ℕ, OldFamily (S := S) Q j α₀ α₁ E₀ κ), (∀ y j, Ef y j = (Tf y j).E) →
         (∀ j, Continuous fun y => βf y j) →
-        (∀ j X, IsLocDomain S j X → ∀ z, ∀ q ∈ pairSpace₂ Q j X α₀ α₁, (∀ b, q.1 b ∈ G.carrier) →
+        (∀ j X, IsLocDomain S j X → ∀ z, ∀ q, (∀ y, q ∈ (Tf y j).dom.set X) → (∀ b, q.1 b ∈ G.carrier) →
           (∀ b, q.2 b ∈ G.lie) → Continuous fun y => (Tf y j).E X q z) →
       ∀ (Hc : Y → Form1 N (SequenceAverages.N0 S)), Continuous Hc → ∀ y₀, formProj hG (Hc y₀) = H →
-        ContinuousAt (fun y => critK Q OD (Ef y) (βf y) m k cZ g UY U₀ F (Hc y)) y₀ := by
+        ContinuousAt (fun y => critK Q OD (Ef y) (βf y) m k cZ g UY U₀ F (Hc y)) y₀) ∧
+      -- the linearity in the old terms
+      ∀ (𝔡 : ∀ j : ℕ, TermDomain Q j α₀ α₁) (H' : Form1 N (SequenceAverages.N0 S)), formProj hG H' = H →
+        LinRel 𝔡 E₀ κ (fun E' β' => critK Q OD E' β' m k cZ g UY U₀ F H') := by
   obtain ⟨c₀₁, a₁, Cct₁, hc₀₁, ha₁, hCct₁, hV⟩ := KCube_pair_differentiable G hG hGc hconn hN R₀ hL11 P₀ hP₀
   obtain ⟨c₀₂, a₂, Cct₂, hc₀₂, ha₂, hCct₂, hKD⟩ := KCube_differentiable.{u} G hG hGc hconn hN R₀ hL11 P₀ hP₀
   obtain ⟨cζ, -, hZ⟩ := seqZeta_cubeZetaHyp
@@ -116,9 +119,19 @@ theorem critK_pair_differentiable (G : GaugeGroup N) (hG : G.LieInput) (hGc : Is
   have hC₂ := hC (le_max_right Cct₁ Cct₂)
   refine ⟨hV (D.relax (min_le_left c₀₁ c₀₂)) hn hR hΩ hL OD m.isLt k.2 rfl E β cZ hα₀ hα₁
     (hα₀a.trans (min_le_left _ _)) (hα₁a.trans (min_le_left _ _)) T hET hC₁.1 hC₁.2,
-    fun {Y} _ Ef βf Tf hETf hβc hEc Hc hHc y₀ hy₀ => ?_⟩
+    fun {Y} _ Ef βf Tf hETf hβc hEc Hc hHc y₀ hy₀ => ?_, fun 𝔡 H' hH' => ?_⟩
+  swap
+  · have hL := (hKD (D.relax (min_le_right c₀₁ c₀₂)) hn hR hΩ hL OD m.isLt k.2 rfl E β cZ hα₀ hα₁
+      (hα₀a.trans (min_le_right _ _)) (hα₁a.trans (min_le_right _ _)) T hET hC₂.1 hC₂.2).2.2 𝔡
+    have hcrit : (fun E' β' => critK Q OD E' β' m k cZ g (AverageHolo.moveC U₀ (aC S • F)) U₀ F H') =
+        fun E' β' => KCube Q OD E' β' ⟨m, m.isLt⟩ ⟨k.1, k.2⟩ cZ D.h D.Θ H := funext fun E' => funext fun β' => by
+      unfold critK
+      rw [e, hH']
+      rfl
+    rw [hcrit]
+    exact hL
   have hK := (hKD (D.relax (min_le_right c₀₁ c₀₂)) hn hR hΩ hL OD m.isLt k.2 rfl E β cZ hα₀ hα₁
-    (hα₀a.trans (min_le_right _ _)) (hα₁a.trans (min_le_right _ _)) T hET hC₂.1 hC₂.2).2 Ef βf Tf hETf hβc hEc
+    (hα₀a.trans (min_le_right _ _)) (hα₁a.trans (min_le_right _ _)) T hET hC₂.1 hC₂.2).2.1 Ef βf Tf hETf hβc hEc
     (fun y => formProj hG (Hc y)) ((formProj hG).continuous.comp hHc) y₀ hy₀
   have hcrit : (fun y => critK Q OD (Ef y) (βf y) m k cZ g (AverageHolo.moveC U₀ (aC S • F)) U₀ F (Hc y)) =
       fun y => KCube Q OD (Ef y) (βf y) ⟨m, m.isLt⟩ ⟨k.1, k.2⟩ cZ D.h D.Θ (formProj hG (Hc y)) := funext fun y => by

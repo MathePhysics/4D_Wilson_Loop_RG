@@ -24,7 +24,7 @@ open Lattices SeqDom SmallFieldBlocks SmallFieldDecay SFBounds SequenceOperators
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
@@ -69,22 +69,22 @@ theorem Z2_HB_frame (he : 1 ≤ e) (hM3 : 3 ≤ S.mM) {q : Cube S hM hR} (hq : (
     {α₁ η δ : ℝ}
     (H : ScalarHyp (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
       (truncD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
-        (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) B) α₁
+        (scalarCubeDir (S := S) hM hR hme heM hD q) B) α₁
       (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
         (cfgX (truncD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
-          (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) B))) η
-      (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) δ)
+          (scalarCubeDir (S := S) hM hR hme heM hD q) B))) η
+      (scalarCubeDir (S := S) hM hR hme heM hD q) δ)
     (hGp : Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq V
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) V)
-        (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) =
+        (scalarCubeDir (S := S) hM hR hme heM hD q) =
       SFCov.AdL0 (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) u *
         Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq
           (cfgX (truncD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
-            (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) B))
+            (scalarCubeDir (S := S) hM hR hme heM hD q) B))
           (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
             (cfgX (truncD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
-              (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) B)))
-          (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) *
+              (scalarCubeDir (S := S) hM hR hme heM hD q) B)))
+          (scalarCubeDir (S := S) hM hR hme heM hD q) *
         SFCov.AdL0 (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (fun x => (u x)⁻¹))
     (hθδ : θ ≤ 7 / 8 * δ) (hθd : θ ≤ 7 / 8 * dsf0 S)
     (hsum : ∀ y : Bp S, ∑ z : Bp S, Real.exp (-(θ / 2 * dB S y z)) ≤ c)
@@ -92,8 +92,8 @@ theorem Z2_HB_frame (he : 1 ≤ e) (hM3 : 3 ≤ S.mM) {q : Cube S hM hR} (hq : (
       ∑ z : Bp (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM),
         Real.exp (-(θ / 2 * dB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) y z)) ≤ cT) :
     HasBlockBound (pointDataKind (N := N) (S := S)) sourceKind V
-      (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V *
-        Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V * Q1op hG hM hR hme heM hD q V : Op) (enl q 6)
+      (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V * Gqaop hM hR hme heM hD hq V *
+        Gqaop hM hR hme heM hD hq V * Q1op hG hM hR hme heM hD q V : Op) (enl q 6)
       (z2Const S (Real.sqrt N * Cv (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) δ
           (Csc (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) N)
           (4 * N * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L : ℝ) ^ 4))
@@ -121,21 +121,21 @@ theorem Z2_HB_frame (he : 1 ≤ e) (hM3 : 3 ≤ S.mM) {q : Cube S hM hR} (hq : (
     have hsupp : ∀ z, z ∉ cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM →
         Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq V
           (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) V)
-          (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
+          (scalarCubeDir (S := S) hM hR hme heM hD q)
           (Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq V
             (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) V)
-            (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Q1op hG hM hR hme heM hD q V f)) z = 0 :=
+            (scalarCubeDir (S := S) hM hR hme heM hD q) (Q1op hG hM hR hme heM hD q V f)) z = 0 :=
       fun z hz => Gp'_supp (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) V
-        (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) _ hz
+        (scalarCubeDir (S := S) hM hR hme heM hD q) _ (fun h => hz (scalarCubeDir_subset_cube hM hR hme heM hD hq h))
     have hbx : bc S.toDomSeq x ∉ enl q 6 := by rw [bc_of_mem_blk S.toDomSeq y.2 hx]; exact hy
     rw [Z2_apply hG hM hR hme heM hD hq, Pi.smul_apply, Zq_vanish_far hme heM hD he hq V _ hsupp hbx, smul_zero,
       norm_zero]
   · -- the sum over single data
     have hdec : (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V *
-        Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V *
+        Gqaop hM hR hme heM hD hq V * Gqaop hM hR hme heM hD hq V *
           Q1op hG hM hR hme heM hD q V : Op) f =
         ∑ y' : Bp S, (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V *
-          Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V *
+          Gqaop hM hR hme heM hD hq V * Gqaop hM hR hme heM hD hq V *
             Q1op hG hM hR hme heM hD q V : Op) (Pi.single y'.1 (f y'.1)) := by
       simp only [Module.End.mul_apply]
       rw [Q1op_single_sum hG hM hR hme heM hD q V f, map_sum, map_sum, map_sum]
@@ -153,7 +153,7 @@ theorem Z2_HB_frame (he : 1 ≤ e) (hM3 : 3 ≤ S.mM) {q : Cube S hM hR} (hq : (
         by_contra h
         exact h6 (h46 (mem_enl4_of_hW hM hR hD q h))
       have e0 : (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V *
-          Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V *
+          Gqaop hM hR hme heM hD hq V * Gqaop hM hR hme heM hD hq V *
             Q1op hG hM hR hme heM hD q V : Op) (Pi.single y'.1 (f y'.1)) = 0 := by
         simp only [Module.End.mul_apply, Q1op_single_zero hG hM hR hme heM hD q V y'.1 (f y'.1) h0, map_zero]
       rw [e0]

@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.SA2a
+public import CoreLean.GridVWFam
 public import CoreLean.GridGamOf
 
 @[expose] public section
@@ -54,22 +56,48 @@ lemma lbond_pre (c' : LBond G.T') {z : Site (SequenceAverages.N0 G.T)} (hz : z �
     (he : initialFine G.T' c' = G.τ.map z) : ∃ c, ∃ hc : initialFine G.T c ∈ G.X, G.lbMap c hc = c' :=
   ⟨G.mkBond c' hz he, by rw [G.initialFine_mkBond]; exact hz, G.lbMap_mkBond c' hz he⟩
 
-/-- The bonds `S_□` of a cube of `𝒟`: those with the first end in `□̃⁰`. -/
+/-- The bonds `S_□` of a cube of `𝒟`: the retained bonds with the first end in `□̃⁰`. -/
 lemma mem_biSsq {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {q : Cube S hM hR}
+    {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] {q : Cube S hM hR}
     (hq : (toDomainsDirichlet S hM hR hD).InD q) (c : LBond S) :
-    c ∈ biSsq hD q ↔ initialFine S c ∈ enl q 0 := by
+    c ∈ biSsq hD q ↔ c ∈ BlockFormDirichlet.retainedLayerBonds S ΩD ∧ initialFine S c ∈ enl q 0 := by
   classical
   unfold biSsq
   rw [if_pos hq]
   constructor
   · intro h
-    exact (mem_sBonds_sq0 h).2
+    exact mem_sBonds_sq0 h
   · intro h
-    refine ⟨⟨Set.mem_univ _, Set.mem_univ _⟩, ?_⟩
+    refine ⟨h.1, ?_⟩
     unfold sq0
     rw [Finset.mem_filter]
-    exact ⟨Finset.mem_univ _, h⟩
+    exact ⟨Finset.mem_univ _, h.2⟩
+
+omit [NeZero N] in
+/-- The bonds of the layers of the positive scales are retained in a wide domain. -/
+lemma retained_of_isWide {S : SeqDom} (hR : 12 * S.L ≤ S.R) {ΩD : Set (Tor (ellT S.L S.mT))} (h : S.IsWide ΩD)
+    (c : LBond S) (hc : 0 < c.scale) : c ∈ BlockFormDirichlet.retainedLayerBonds S ΩD := by
+  refine BlockFormDirichlet.retained_of_scale_pos S ΩD ?_ (fun x hx z hz => ?_) c hc
+  · exact (by omega : 2 * S.L ≤ S.R).trans (Nat.le_mul_of_pos_right _ (pow_pos S.Lpos _))
+  · rcases h with h | h
+    · exact h ▸ Set.mem_univ _
+    · exact h z ⟨x, hx, hz.trans (by have := SeqDom.sp_pos (k := S.k) S.Lpos 1; linarith)⟩
+
+omit [NeZero N] in
+/-- A bond with the first end in `X` is retained if and only if its image is. -/
+lemma retained_iff (c : LBond G.T) (hc : initialFine G.T c ∈ G.X) :
+    G.lbMap c hc ∈ BlockFormDirichlet.retainedLayerBonds G.T' G.ΩD' ↔
+      c ∈ BlockFormDirichlet.retainedLayerBonds G.T G.ΩD := by
+  rcases Nat.eq_zero_or_pos c.scale with h0 | h0
+  · show (G.T'.ef (G.τ.map (initialFine G.T c)) ∈ G.ΩD' ∧
+        G.T'.bend c.1.1 (G.T'.ef (G.τ.map (initialFine G.T c))) (G.τ.σ c.1.2.2) ∈ G.ΩD') ↔
+      (c.1.2.1 ∈ G.ΩD ∧ G.T.bend c.1.1 c.1.2.1 c.1.2.2 ∈ G.ΩD)
+    have e : c.1.2.1 = G.T.ef (initialFine G.T c) := (ef_initialFine G.T c).symm
+    have e0 : c.1.1 = 0 := h0
+    rw [e, e0, ← SFBounds.ef_add_unit, ← SFBounds.ef_add_unit]
+    exact and_congr (G.hDcorr _ hc) (G.hDstep _ hc _)
+  · exact iff_of_true (retained_of_isWide G.hR' (isWide_oldSeq G.n G.hWd') _ h0)
+      (retained_of_isWide G.hR (isWide_oldSeq G.n G.hWd) c h0)
 
 variable {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
   {q : Cube G.T G.hM G.hR}
@@ -79,7 +107,7 @@ lemma biSsq_iff (hq : G.CubeOK U U' q) (c : LBond G.T) (hc : initialFine G.T c �
     G.lbMap c hc ∈ biSsq G.hD' (G.cm q) ↔ c ∈ biSsq G.hD q := by
   obtain ⟨hD1, hD2, hqn, href, hci, -⟩ := hq
   rw [mem_biSsq G.hD' hD2, mem_biSsq G.hD hD1, G.initialFine_lbMap]
-  exact (G.τ.mem_enl_map G.hk G.hL rfl q (by omega) href hci 0 hc).symm
+  exact and_congr (G.retained_iff c hc) (G.τ.mem_enl_map G.hk G.hL rfl q (by omega) href hci 0 hc).symm
 
 /-- **The restriction to `S_□` under the transport of the data.** -/
 lemma restrBiS_transport (hq : G.CubeOK U U' q) (f : LBond G.T → Mat) :
@@ -146,7 +174,7 @@ lemma biS_surj (hq : G.CubeOK U U' q) (w : LBond G.T' → Mat) (hw : restrBonds 
   have hpre : ∀ c' ∈ biSsq G.hD' (G.cm q), ∃ c, ∃ hc : initialFine G.T c ∈ G.X, G.lbMap c hc = c' := by
     intro c' hc'
     obtain ⟨hD1, hD2, hqn, href, hci, -⟩ := id hq
-    have hmem := (mem_biSsq G.hD' hD2 c').1 hc'
+    have hmem := ((mem_biSsq G.hD' hD2 c').1 hc').2
     have hsub : enl q 0 ⊆ G.X := G.enl0_X hq
     have hsm4 : 4 * (0 + 1) * G.T.L ^ (G.T.mM + (q.1 : ℕ)) ≤ SequenceAverages.N0 G.T := by
       have := G.hsm
@@ -192,7 +220,7 @@ lemma biS_inj (hq : G.CubeOK U U' q) (u : LBond G.T → Mat) (hu : restrBonds (b
   funext c
   rw [← hu, restr_apply]
   split_ifs with hm
-  · have hc : initialFine G.T c ∈ G.X := G.enl0_X hq ((mem_biSsq G.hD hq.1 c).1 hm)
+  · have hc : initialFine G.T c ∈ G.X := G.enl0_X hq ((mem_biSsq G.hD hq.1 c).1 hm).2
     have := congrFun h0 (G.lbMap c hc)
     rwa [G.transportD_map] at this
   · rfl

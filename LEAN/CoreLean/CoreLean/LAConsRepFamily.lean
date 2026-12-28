@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.LARepFamily2
+public import CoreLean.LAQuadSub
+public import CoreLean.LARepMove
+public import CoreLean.LARepFamily
 
 @[expose] public section
 

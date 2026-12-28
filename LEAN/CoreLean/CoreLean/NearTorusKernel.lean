@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.NearKernelMom
-public import CoreLean.PolarisationProp
+public import CoreLean.PolarisationKernel
 public import CoreLean.PolTorusComplex
+public import CoreLean.VanishingMoments
 
 @[expose] public section
 

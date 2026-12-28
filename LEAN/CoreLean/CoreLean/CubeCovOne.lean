@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.CubeFactor
+public import CoreLean.CubeContourBall
 
 @[expose] public section
 

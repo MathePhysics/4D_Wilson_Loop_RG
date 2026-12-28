@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.US5a
+public import CoreLean.PB1
 
 @[expose] public section
 
@@ -56,11 +56,10 @@ theorem pbi_split (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
       IsWalkFamily G (dataKind S) (dataKind S) 𝔔
         ((S.toContSeq).c1 (1 / 4) (δD / 4) * (S.L : ℝ) ^ (0 : ℤ).natAbs * countN2 S.L RW * Cinv * (2 * θZY))
         (-2) (δD / 8) (pbJPW ωY ωZ) bP (fun w Φ => pbK (ωY := ωY) (ωZ := ωZ) KY KZ (Sum.inr w) Φ) ∧
-      ∀ (Φ : Quad S N) (Yop Yinv Zop : E →L[ℂ] E), Admissible hD RW 𝔔 Set.univ Φ →
-        Yop.comp Yinv = ContinuousLinearMap.id ℂ E → Yinv.comp Yop = ContinuousLinearMap.id ℂ E →
+      ∀ (T : Set (SequenceIndex.LBond S)) (Φ : Quad S N) (Yop Yinv Zop : E →L[ℂ] E), Admissible hD RW 𝔔 Set.univ Φ →
+        IsInvOn T Yop Yinv →
         IsWalkExpansion KY Φ Yinv → IsWalkExpansion KZ Φ Zop →
-        ∃ Inv : E →L[ℂ] E, (Yop + Zop).comp Inv = ContinuousLinearMap.id ℂ E ∧
-          Inv.comp (Yop + Zop) = ContinuousLinearMap.id ℂ E ∧ IsWalkExpansion (fun w Φ => pbK (ωY := ωY) (ωZ := ωZ) KY KZ (Sum.inr w) Φ) Φ (Inv - Yinv) := by
+        ∃ Inv : E →L[ℂ] E, IsInvOn T (Yop + Zop) Inv ∧ IsWalkExpansion (fun w Φ => pbK (ωY := ωY) (ωZ := ωZ) KY KZ (Sum.inr w) Φ) Φ (Inv - Yinv) := by
   intro δD θZY E
   let RM : ℝ := ((S.R * S.L ^ S.mM : ℕ) : ℝ)
   let JW := {t : IZ × IY // (ωZ t.1).Linked (ωY t.2)}
@@ -132,14 +131,13 @@ theorem pbi_split (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     show (ωY w.1.1).cubes ++ (w.1.2.map fun t => (ωW t).cubes).flatten = _
     simp only [hcW]
   refine ⟨_, hfPe.congr_walks' hwe, ?_⟩
-  intro Φ Yop Yinv Zop hΦ hYY1 hYY2 hYx hZx
+  intro T Φ Yop Yinv Zop hΦ hYY hYx hZx
   have hWx : IsWalkExpansion KW Φ (-(Zop.comp Yinv)) := fun f => by
     have := (hxW Φ Zop Yinv hΦ hZx hYx f).neg
     simpa only [KW, ContinuousLinearMap.neg_apply] using this
   obtain ⟨Inv', h1, h2, hprod⟩ := hx3 Φ _ hΦ hWx
   have hPx := (hxP Φ Yinv _ hΦ hYx hprod).equiv e
-  obtain ⟨i1, i2⟩ := pb_inverse (Yop := Yop) (Yinv := Yinv) (Zop := Zop) (Inv' := Inv') hYY1 hYY2 h1 h2
-  refine ⟨Yinv.comp Inv', i1, i2, ?_⟩
+  refine ⟨Yinv.comp Inv', hYY.perturb h1 h2, ?_⟩
   have heq : Yinv.comp Inv' - Yinv = Yinv.comp (Inv' - ContinuousLinearMap.id ℂ E) := by
     rw [ContinuousLinearMap.comp_sub, ContinuousLinearMap.comp_id]
   rw [heq]

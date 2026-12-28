@@ -285,8 +285,8 @@ theorem exists_mem_largeComponents_of_mem_Z (ℓ : Label C ord) {x : Site C.size
   set c := (C.pi ord ℓ.ord_le).cubeOf x
   have hc : c ∈ ℓ.largeCubes ord ℓ.ord_le :=
     CubeGrid.mem_inner.2 ((ℓ.isUnion_Z le_rfl) x hx)
-  exact ⟨_, Cubes.mem_components.2 ⟨c, hc, rfl⟩,
-    CubeGrid.mem_unionSites.2 (Cubes.self_mem_component hc)⟩
+  exact ⟨_, Cubes.mem_touchComponents.2 ⟨c, hc, rfl⟩,
+    CubeGrid.mem_unionSites.2 (Cubes.self_mem_touchComponent hc)⟩
 
 end Label
 

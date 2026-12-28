@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.TW17
-public import CoreLean.SupW20
-public import CoreLean.SFGaugeTransfer
+public import CoreLean.WalkTA2
+public import CoreLean.WalkTA7b
+public import CoreLean.TW1
 
 @[expose] public section
 

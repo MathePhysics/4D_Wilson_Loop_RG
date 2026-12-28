@@ -1,7 +1,9 @@
 module
 
+public import CoreLean.CubeGaugeProof
 public import CoreLean.CovGaugeProof
-public import CoreLean.LACubeDataBg
+public import CoreLean.BGA5
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 @[expose] public section
 

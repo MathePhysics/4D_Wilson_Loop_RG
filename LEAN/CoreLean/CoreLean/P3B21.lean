@@ -37,26 +37,26 @@ theorem a0_le_plaqUnit (S : SeqDom) (μ ν : Fin 4) (x : Site (SequenceAverages.
 theorem layerPair_critical_plaq (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set Matˣ)) (S : SeqDom) (n : ℕ)
     (Q : PairSetting hG S) (hn : n < S.k) (hS2 : S.Ω (n + 2) = ∅) (h27 : 27 ≤ S.R) (hmc : Q.mc ≤ S.mM)
-    (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) (Y : Set (Tor (ellT S.L S.mT))) :
+    (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) (Y Ys : Set (Tor (ellT S.L S.mT))) :
     let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
     let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-    let Yf := SeqDom.ef TY ⁻¹' Y
-    let Ym1 := SeqDom.ef TY ⁻¹' tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y
-    ∀ (U V : SupportedConfig TY Yf N) (d : SupportChart hG SY Q.P Q.m₁_le Y U V) {ε₁ : ℝ},
-      RetainedSupportedMinimalOrbitAt hG TY Yf (supportData hG SY Q.P Q.m₁_le Y U) Q.P.aV0 (Q.P.B₃ * ε₁) →
-      (∀ c, supportDeviation hG SY Q.P Q.m₁_le Y U V c ∈ G.lieC) →
+    let Yf := SeqDom.ef TY ⁻¹' Ys
+    let Ym1 := SeqDom.ef TY ⁻¹' (tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y ∩ Ys)
+    ∀ (U V : SupportedConfig TY Yf N) (d : SupportChart hG SY Q.P Q.m₁_le Ys U V) {ε₁ : ℝ},
+      RetainedSupportedMinimalOrbitAt hG TY Yf (supportData hG SY Q.P Q.m₁_le Ys U) Q.P.aV0 (Q.P.B₃ * ε₁) →
+      (∀ c, supportDeviation hG SY Q.P Q.m₁_le Ys U V c ∈ G.lieC) →
       0 ≤ Q.P.B₃ * ε₁ → Real.sqrt N * (Q.P.B₃ * ε₁) ≤ 1 / 512 →
-      2 * Q.P.Cmm * ‖supportDeviation hG SY Q.P Q.m₁_le Y U V‖ ≤ 1 / 512 →
+      2 * Q.P.Cmm * ‖supportDeviation hG SY Q.P Q.m₁_le Ys U V‖ ≤ 1 / 512 →
       ∀ μ ν x, μ ≠ ν → PlaqIn Ym1 μ ν x →
         hs ((plaq d.critical μ ν x : Mat) - 1) ≤
-          (Q.P.B₃ * ε₁ + 10 * (2 * Q.P.Cmm * ‖supportDeviation hG SY Q.P Q.m₁_le Y U V‖)) *
+          (Q.P.B₃ * ε₁ + 10 * (2 * Q.P.Cmm * ‖supportDeviation hG SY Q.P Q.m₁_le Ys U V‖)) *
             (a0 S / plaqUnit S μ ν x) ^ 2 := by
   intro SY TY Yf Ym1 U V d ε₁ hOrbit hBlie hα0 hsm hρs μ ν x hμν hx
-  set ρ := 2 * Q.P.Cmm * ‖supportDeviation hG SY Q.P Q.m₁_le Y U V‖ with hρdef
+  set ρ := 2 * Q.P.Cmm * ‖supportDeviation hG SY Q.P Q.m₁_le Ys U V‖ with hρdef
   set a := plaqUnit S μ ν x with hadef
   let U₀ : Config N (SequenceAverages.N0 S) := supportedConfigValue TY Yf d.U₀
-  have hP0 := layerPair_U0_plaq G hG hGc hconn S n Q hn hS2 h27 hmc hM Y U V d hOrbit μ ν x hμν hx
-  have hF := layerPair_field G hG S n Q hn hS2 h27 hmc hM Y U V d hBlie
+  have hP0 := layerPair_U0_plaq G hG hGc hconn S n Q hn hS2 h27 hmc hM Y Ys U V d hOrbit μ ν x hμν hx
+  have hF := layerPair_field G hG S n Q hn hS2 h27 hmc hM Y Ys U V d hBlie
   -- `U₀` is a gauge field
   have hcrit : SupportedCriticalField TY hG Yf d.U₀ := by
     obtain ⟨-, -, -, -, hc⟩ := hOrbit

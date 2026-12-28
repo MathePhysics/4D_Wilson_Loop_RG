@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.ParamLocalisationC
 public import CoreLean.ParamTermCongr
+public import CoreLean.ParamMonoF
+public import CoreLean.ParamLocalisationC
 
 @[expose] public section
 

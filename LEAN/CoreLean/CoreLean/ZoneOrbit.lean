@@ -1,8 +1,8 @@
 module
 
+public import CoreLean.ZoneCritical
 public import CoreLean.ZoneRegular
 public import CoreLean.SupportUniv
-public import CoreLean.NearDerivIIIOrbit
 
 @[expose] public section
 

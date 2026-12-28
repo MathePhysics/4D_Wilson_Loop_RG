@@ -1,8 +1,9 @@
 module
 
+public import CoreLean.NearDerivChart
+public import CoreLean.RemEgReal
 public import CoreLean.RemBracketHolo
-public import CoreLean.RemEgLie
-public import CoreLean.RAF14
+public import CoreLean.RemRealForms
 
 @[expose] public section
 
@@ -48,38 +49,41 @@ lemma rowsProj_mem (hG : G.LieInput) {ι : Type*} (b : ι → Mat) (c : ι) : ro
   exact (RetainedSmallField.lieCProj hG (b c)).2
 
 /-- **`E_f(A) = −g⁻²(A(e^{ia₀ℋ(P𝔟)}U) − A(U) + 𝐆(B'))`**, `𝔟 = ΛB'`, `P` the projection onto the `𝔤^c`-valued rows. -/
-def EfF (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) {rM : ℝ}
+def EfF (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM)
+    {Ω : Set (Tor (ellT (oldSeq (reblockOf S m₁ hm) n).L (oldSeq (reblockOf S m₁ hm) n).mT))} {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆ Ω)
     (g : ℝ) (A : Form1 N (nn (hS S) S.mT S.k n)) : ℂ :=
   let B := σ.Cmap ((g : ℂ) • A)
   let B' := B - σ.hmap (Dset σ (a7 (hS S) rM) B)
   (-((g : ℂ) ^ 2)⁻¹) * (action (AverageHolo.moveC U (aC (oldSeq S n) •
-      retainedCriticalSolution d (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG
+      retainedCriticalSolution d (rowsProj (ι := retainedLayerBonds (oldSeq S n) Ω) hG
         (constraintRowL S n B')))) - action U + gaugeFix S n σ.Vref B')
 
 /-- **`E_f = E_g` where the constraint field is `𝔤^c`-valued.** -/
-theorem EfF_eq_EgF (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) {rM : ℝ}
+theorem EfF_eq_EgF (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM)
+    {Ω : Set (Tor (ellT (oldSeq (reblockOf S m₁ hm) n).L (oldSeq (reblockOf S m₁ hm) n).mT))} {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆ Ω)
     (g : ℝ) (A : Form1 N (nn (hS S) S.mT S.k n))
-    (hb : ∀ c, constraintRowL S n (σ.Cmap ((g : ℂ) • A) -
+    (hb : ∀ c, constraintRowL S n (ΩD := Ω) (σ.Cmap ((g : ℂ) • A) -
       σ.hmap (Dset σ (a7 (hS S) rM) (σ.Cmap ((g : ℂ) • A)))) c ∈ G.lieC) :
     EfF hG S n m₁ hm σ U d g A = EgF hG S n m₁ hm σ U d g A := by
   unfold EfF EgF
   dsimp only
-  rw [rowsProj_of_mem hG hb]
+  rw [rowsProj_of_mem (ι := retainedLayerBonds (oldSeq S n) Ω) hG hb]
 
 
 open Classical in
 /-- **`E_f` is holomorphic at `0`**, where the critical solution is holomorphic at the `𝔤^c`-valued data of its chart
 and the transports of `V^{ref}` from the blocks of `Γ_{n+1}` are good. -/
-theorem EfF_analyticAt (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) {rM : ℝ}
+theorem EfF_analyticAt (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM)
+    {Ω : Set (Tor (ellT (oldSeq (reblockOf S m₁ hm) n).L (oldSeq (reblockOf S m₁ hm) n).mT))} {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆ Ω)
     (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hj : n < S.k) (hrM : 0 < rM)
     (hcrit : AnalyticAt ℂ (retainedCriticalSolution d) 0)
     (hgood : ∀ y : Site (nn (hS S) S.mT S.k (n + 1)), levelPoint S (n + 1) y ∈ S.Γ (n + 1) →
@@ -102,8 +106,8 @@ theorem EfF_analyticAt (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ 
     simp only [smul_zero]
     rw [show σ.Cmap 0 = 0 from map_zero (CmapL σ), (hD_order_two σ hh hmT hj hrM).1, sub_zero]
   set Λ' : Form1 N (nn (hS S) S.mT S.k n) →L[ℂ]
-      (retainedLayerBonds (oldSeq (reblockOf S m₁ hm) n) Set.univ → Matrix (Fin N) (Fin N) ℂ) :=
-    (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG).comp (constraintRowL S n)
+      (retainedLayerBonds (oldSeq (reblockOf S m₁ hm) n) Ω → Matrix (Fin N) (Fin N) ℂ) :=
+    (rowsProj (ι := retainedLayerBonds (oldSeq S n) Ω) hG).comp (constraintRowL S n)
   have hX : AnalyticAt ℂ (fun A => retainedCriticalSolution d (Λ' (Φ A))) 0 :=
     AnalyticAt.comp_of_eq (g := retainedCriticalSolution d) (f := fun A => Λ' (Φ A)) hcrit
       ((Λ'.analyticAt _).comp hΦa) (by simp only [hΦ0, map_zero])
@@ -135,19 +139,20 @@ theorem EfF_analyticAt (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ 
 
 /-- **`E_f = Ẽ` on the `𝔤^c`-valued forms of a ball** (F598): both are holomorphic at `0` and they agree at the
 `𝔤`-valued forms near `0`. -/
-theorem EfF_eq_Et (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) {rM : ℝ}
+theorem EfF_eq_Et (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM)
+    {Ω : Set (Tor (ellT (oldSeq (reblockOf S m₁ hm) n).L (oldSeq (reblockOf S m₁ hm) n).mT))} {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆ Ω)
     (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hj : n < S.k) (hrM : 0 < rM)
     (hcrit : AnalyticAt ℂ (retainedCriticalSolution d) 0) (hW : AnalyticAt ℂ (Wfun hG d) 0)
     (hgood : ∀ y : Site (nn (hS S) S.mT S.k (n + 1)), levelPoint S (n + 1) y ∈ S.Γ (n + 1) →
       GoodAt σ.Vref (up (hS S) S.mT S.k n y) (hS S)) (g : ℝ) {r₀ : ℝ} (hr₀ : 0 < r₀)
     (hreal : ∀ A : Form1 N (nn (hS S) S.mT S.k n), (∀ μ x, A μ x ∈ G.lie) → ‖A‖ < r₀ →
-      EfF hG S n m₁ hm σ U d g A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • A)) +
+      EfF hG S n m₁ hm σ U d g A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n Ω σ U (σ.Cmap ((g : ℂ) • A)) +
         ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n m₁ hm σ U d (σ.Cmap ((g : ℂ) • A))) :
     ∃ r > 0, r ≤ r₀ ∧ ∀ A : Form1 N (nn (hS S) S.mT S.k n), A ∈ lieForms hG → ‖A‖ < r →
-      EfF hG S n m₁ hm σ U d g A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • A)) +
+      EfF hG S n m₁ hm σ U d g A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n Ω σ U (σ.Cmap ((g : ℂ) • A)) +
         ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n m₁ hm σ U d (σ.Cmap ((g : ℂ) • A)) := by
   set L : Form1 N (nn (hS S) S.mT S.k n) →L[ℂ] Form1 N (nn (hS S) S.mT S.k n) :=
     (LinearMap.toContinuousLinearMap (CmapL σ)).comp ((g : ℂ) • ContinuousLinearMap.id ℂ _)
@@ -155,9 +160,9 @@ theorem EfF_eq_Et (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S
   have hEa := EfF_analyticAt hG S n m₁ hm σ U d hh hmT hj hrM hcrit hgood g
   have hgB : AnalyticAt ℂ (gBracket hG S n m₁ hm σ U d) (L 0) := by
     rw [map_zero]; exact gBracket_analyticAt hG S n m₁ hm σ U d hh hmT hj hrM hW hgood
-  have hTa : AnalyticAt ℂ (fun A => -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (L A) +
+  have hTa : AnalyticAt ℂ (fun A => -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n Ω σ U (L A) +
       ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n m₁ hm σ U d (L A)) 0 :=
-    (analyticAt_const.mul ((uQuad_analyticAt hG S n σ U hh hmT hj hrM (L 0)).comp (L.analyticAt 0))).add
+    (analyticAt_const.mul ((uQuad_analyticAt (Ω := Ω) hG S n σ U hh hmT hj hrM (L 0)).comp (L.analyticAt 0))).add
       (analyticAt_const.mul (hgB.comp (L.analyticAt 0)))
   obtain ⟨r₁, hr₁, hE₁⟩ := hEa.exists_ball_analyticOnNhd
   obtain ⟨r₂, hr₂, hE₂⟩ := hTa.exists_ball_analyticOnNhd

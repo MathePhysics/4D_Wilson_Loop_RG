@@ -1,6 +1,10 @@
 module
 
-public import CoreLean.DW1
+public import CoreLean.LocalUnitsEnvelopes
+public import CoreLean.KindsBlockNorm
+public import CoreLean.SupW2
+public import CoreLean.GWG2
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

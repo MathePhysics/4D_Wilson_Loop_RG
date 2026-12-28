@@ -150,6 +150,24 @@ are stated relative to such a family (see the module docstring). -/
 abbrev PairSets (π : CubeGrid n) := (X : Finset π.Idx) → Set (PairOn N (π.unionSites X))
 
 variable (N) in
+/-- **A family of sets of pairs with their gauge fields** on the unions of cubes of the grid `π` (Core, `def:derived-terms`): a pair `q` of the constructions is formed over a gauge
+field `U`, its real part; `(q, U) ∈ 𝔒 X` reads `U` at the bonds of `X`. -/
+abbrev PairSetsOver (π : CubeGrid n) := (X : Finset π.Idx) → Set (PairOn N (π.unionSites X) × Config N n)
+
+/-- The pairs of a family of sets of pairs with their gauge fields: the sets `𝔓_j(X)`. -/
+def overPairs {π : CubeGrid n} (𝔒 : PairSetsOver N π) : PairSets N π := fun X => {q | ∃ U, (q, U) ∈ 𝔒 X}
+
+/-- **The transport of a configuration along a symmetry of the lattice** (Core, `def:grid-maps`(iii)): the value at the image of an oriented bond is the value at the bond, as for the
+configuration of a pair (`PairOn.transport`). -/
+def LatticeSymm.moveConfig (h : LatticeSymm n) (U : Config N n) : Config N n := fun μ x =>
+  if h.sign (h.perm.symm μ) then U (h.preBond (μ, x)).1 (h.preBond (μ, x)).2 else (U (h.preBond (μ, x)).1 (h.preBond (μ, x)).2)⁻¹
+
+/-- **Two pairs agree up to the second entry at the bonds which are not interior** (Core, `def:other-terms`, the sentence after
+(iii)): the configurations are equal, and the second entries are equal at the interior bonds of `X`. -/
+def PairOn.EqInner {X : Finset (Site n)} (q q' : PairOn N X) : Prop :=
+  q.U = q'.U ∧ ∀ b : bondsIn X, b.1 ∈ innerBondsIn X → q.J b = q'.J b
+
+variable (N) in
 /-- **A family of regular terms at a scale** (Core, `def:regular-terms`): a function
 `𝐄(X, ·, z)` of the pairs on the bonds of `X`, for every union `X` of cubes of the grid `π = π_j`
 and every point `z` of the lattice of the cells of `c` (the grid `π^1_j` of the cells of
@@ -219,21 +237,35 @@ def PermutationCovariant (𝔘 : PairSets N π) : Prop :=
         E (X.image (LatticeSymm.coordPerm σ).site)
           (q.transport (π.liftSymm (.coordPerm σ)) (π.unionSites_image_site _ X)) z' = E X q z
 
+/-- **A function of the pairs which is holomorphic near a set `D`** (Core, the paragraph before `def:pair-families`): on an open subset of
+the ambient space which contains `D` the function itself agrees, on the pairs with values in `G^c` and `𝔤^c`, with holomorphic functions of the
+coordinates. A function holomorphic on `D` (`PairOn.HolomorphicOn`) is the restriction of such a function; the terms of a density are functions of
+all pairs, and their values near `D` are those of the extension. -/
+def _root_.CoreLean.WilsonLoop.PairOn.HolomorphicNear (G : GaugeGroup N) {X : Finset (Site n)} (D : Set (PairOn N X)) (f : PairOn N X → ℂ) : Prop :=
+  ∃ O, IsOpen O ∧ PairOn.toAmbient '' D ⊆ O ∧ ∀ q : PairOn N X, q.MemComplexified G → q.toAmbient ∈ O →
+    ∃ V ∈ nhds q.toAmbient, ∃ H, DifferentiableOn ℂ H V ∧
+      ∀ p : PairOn N X, p.MemComplexified G → p.toAmbient ∈ V → p.toAmbient ∈ O → f p = H p.toAmbient
+
+theorem _root_.CoreLean.WilsonLoop.PairOn.HolomorphicNear.holomorphicOn {G : GaugeGroup N} {X : Finset (Site n)} {D : Set (PairOn N X)}
+    {f : PairOn N X → ℂ} (hf : PairOn.HolomorphicNear G D f) : PairOn.HolomorphicOn G D f :=
+  let ⟨O, hO, hD, h⟩ := hf
+  ⟨O, hO, hD, f, fun _ _ ↦ rfl, h⟩
+
 /-- **A family of regular terms with the bound `E₀ e^{-κ d_j(X)}` on the spaces `𝔘`** (Core,
 `def:regular-terms`): at every domain `X ∈ 𝐃_j` and every point `z ∈ T^{(j)} ∩ X`, the term is
-(i) holomorphic on the set `𝔘 X`, (ii) invariant under the gauge transformations with values in
+(i) holomorphic near the set `𝔘 X`, (ii) invariant under the gauge transformations with values in
 `G`, (iii) bounded there by `E₀ e^{-κ d_j(X)}`, with the linear size `d_j(X)`, (v) covariant
 under the translations of the grid and (vi) under the signed permutations of the coordinates, at
 the real pairs.  The spaces of the Core are `𝔘 X = 𝔘^c_j(X; α₀, α₁)`.
 
 Core clause (iv), the covariance of the sums over the torus under its isometries at the minimal
 configurations of the sequence with `Ω₁ = ⋯ = Ω_j = 𝕋`, is a property of the family read through
-the minimisers of a cube system rather than of its terms one by one; it is stated separately
-(ledger #85). -/
+the minimisers of a cube system rather than of its terms one by one; it is the clause
+`RegularFamily.SumCovariant` (`Core/RegularSumCovariant.lean`) of `Density.IsDensity`. -/
 structure IsRegular (𝔘 : PairSets N π) (E₀ κ : ℝ) : Prop where
-  /-- (i) Locality and analyticity: holomorphic on `𝔘^c_j(X; α₀, α₁)`. -/
-  holomorphicOn : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X),
-    PairOn.HolomorphicOn G (𝔘 X) fun q ↦ E X q z
+  /-- (i) Locality and analyticity: holomorphic near `𝔘^c_j(X; α₀, α₁)`. -/
+  holomorphicNear : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X),
+    PairOn.HolomorphicNear G (𝔘 X) fun q ↦ E X q z
   /-- (ii) Gauge invariance under the gauge transformations with values in `G`. -/
   gauge_invariant : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X), ∀ q ∈ 𝔘 X,
     ∀ w : Site n → GLN, (∀ x, w x ∈ G.carrier) → E X (q.gauge w) z = E X q z
@@ -246,42 +278,34 @@ structure IsRegular (𝔘 : PairSets N π) (E₀ κ : ℝ) : Prop where
   pairs. -/
   permutationCovariant : E.PermutationCovariant G 𝔘
 
-/-- **A family of regular terms on the pairs of the constructions** (Core, `def:derived-terms`),
-with the sets `𝔓 X = 𝔓_j(X)` and the classes `𝒜 X` of the families of the pairs of
-`𝔈°_j(X; ρ̄)`: at every domain and point, the term (i) reads the second entry at the interior
-bonds of `X` only, at the pairs of `𝔓 X` (`PairOn.InteriorLocalOn`), and is holomorphic along the
-families of `𝒜 X` in `𝔓 X`, (ii) is equal at two pairs of `𝔓 X` which are transforms of each other
-by a gauge transformation with values in `G`, (iii) is bounded on `𝔓 X` by `E₀ e^{-κ d_j(X)}`,
-(v) is covariant under the translations of the grid and (vi) under the signed permutations of the
-coordinates, at the real pairs.  Core clause (iv) is stated separately, as for `IsRegular` (ledger
-#85).
-
-The term is a total function of the pairs on `X`; the Core's domain, a set of pairs which contains
-`𝔓_j(X)` and on which membership and value depend on the second entry at the interior bonds only,
-is the saturation of `𝔓 X` (`PairOn.InteriorSaturated`), and clause (i) asks the value there. -/
-structure IsRegularAlong (𝒜 : (X : Finset π.Idx) → Set (PolydiscFamily (PairOn N (π.unionSites X))))
-    (𝔓 : PairSets N π) (E₀ κ : ℝ) : Prop where
-  /-- (i) The domain and the value depend on the second entry only at the interior bonds of `X`:
-  at every pair with values in `G^c` and `𝔤^c` which agrees with a pair of `𝔓_j(X)` at the
-  interior bonds the term takes the value there
-  (`PairOn.interiorLocalOn_iff_exists_interiorSaturated`). -/
-  interiorLocalOn : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X),
-    PairOn.InteriorLocalOn G (𝔓 X) fun q ↦ E X q z
-  /-- (i) Holomorphic along the families of the constructions in `𝔓_j(X)`. -/
-  holomorphicAlong : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X),
-    PairOn.HolomorphicAlong G (𝒜 X) (𝔓 X) fun q ↦ E X q z
-  /-- (ii) Equal values at two pairs of `𝔓_j(X)` related by a gauge transformation with values
-  in `G`. -/
-  gauge_invariant : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X), ∀ q ∈ 𝔓 X,
-    ∀ w : Site n → GLN, (∀ x, w x ∈ G.carrier) → q.gauge w ∈ 𝔓 X → E X (q.gauge w) z = E X q z
+/-- **A family of regular terms on the pairs of the constructions** (Core, `def:derived-terms`), with the sets `𝔒 X` of the pairs of `𝔓_j(X)` with their gauge fields: at every domain
+and point, the term (i) is holomorphic along the families of the pairs over one gauge field and depends on the second entry at the interior bonds only, (ii) is equal at two pairs of
+`𝔓_j(X)` with values in `G` and `𝔤` which are transforms of each other by a gauge transformation with values in `G`, (iii) is bounded on `𝔓_j(X)` by `E₀ e^{-κ d_j(X)}`, and is covariant
+(v) under the translations of the grid and (vi) under the permutations of the coordinates, at the real pairs. In (v) and (vi) the transport of the pair is a pair of the set with the
+transport of its gauge field (`FINDINGS.md`, F629). Core clause (iv) is stated separately, as for `IsRegular` (ledger #85). -/
+structure IsRegularAlong (𝔒 : PairSetsOver N π) (E₀ κ : ℝ) : Prop where
+  /-- (i) Holomorphic along the families of pairs over one gauge field. -/
+  holomorphicAlong : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X), ∀ U : Config N n,
+    PairOn.HolomorphicAlong G Set.univ {q | (q, U) ∈ 𝔒 X} fun q ↦ E X q z
+  /-- (i) The value depends on the second entry at the interior bonds only. -/
+  interior_local : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X), ∀ q ∈ overPairs 𝔒 X, ∀ q' ∈ overPairs 𝔒 X, q.EqInner q' → E X q z = E X q' z
+  /-- (ii) Equal values at two real pairs of `𝔓_j(X)` related by a gauge transformation with values
+  in `G`. At complex pairs the equality holds along the families which are real at real parameters. -/
+  gauge_invariant : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X), ∀ q ∈ overPairs 𝔒 X,
+    q.IsReal G → ∀ w : Site n → GLN, (∀ x, w x ∈ G.carrier) → q.gauge w ∈ overPairs 𝔒 X → E X (q.gauge w) z = E X q z
   /-- (iii) The bound `|𝐄'(X, q, z)| ≤ E'₀ e^{-κ d_j(X)}` on `𝔓_j(X)`. -/
-  norm_le : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X), ∀ q ∈ 𝔓 X,
+  norm_le : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X), ∀ q ∈ overPairs 𝔒 X,
     ‖E X q z‖ ≤ E₀ * Real.exp (-κ * π.linSize X)
   /-- (v) Covariance of the terms under the translations of the grid. -/
-  translationCovariant : E.TranslationCovariant 𝔓
-  /-- (vi) Covariance of the terms under the signed permutations of the coordinates, at the real
-  pairs. -/
-  permutationCovariant : E.PermutationCovariant G 𝔓
+  translationCovariant : ∀ X ∈ Cubes.domains π.num, FitsHalfTorus (π.unionSites X) → ∀ u : π.Idx, ∀ z ∈ c.pointsIn (π.unionSites X), ∀ z' : c.Idx,
+    c.centre z' = π.centre u + c.centre z → ∀ q U, (q, U) ∈ 𝔒 X →
+      (q.translate (π.centre u) (π.unionSites_vadd u X), (LatticeSymm.translation (π.centre u)).moveConfig U) ∈ 𝔒 (u +ᵥ X) →
+        E (u +ᵥ X) (q.translate (π.centre u) (π.unionSites_vadd u X)) z' = E X q z
+  /-- (vi) Covariance of the terms under the permutations of the coordinates, at the real pairs. -/
+  permutationCovariant : ∀ σ : Equiv.Perm (Fin 4), ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X), ∀ z' : c.Idx,
+    c.centre z' = (LatticeSymm.coordPerm σ).site (c.centre z) → ∀ q U, (q, U) ∈ 𝔒 X → q.IsReal G →
+      (q.transport (π.liftSymm (.coordPerm σ)) (π.unionSites_image_site _ X), (π.liftSymm (.coordPerm σ)).moveConfig U) ∈ 𝔒 (X.image (LatticeSymm.coordPerm σ).site) →
+        E (X.image (LatticeSymm.coordPerm σ).site) (q.transport (π.liftSymm (.coordPerm σ)) (π.unionSites_image_site _ X)) z' = E X q z
 
 variable {E G}
 
@@ -311,31 +335,34 @@ theorem IsRegular.interiorLocalOn (hG : G.LieInput) {𝔘 : PairSets N π} {E₀
     (hE : E.IsRegular G 𝔘 E₀ κ) (h𝔘 : ∀ X ∈ Cubes.domains π.num, PairOn.InteriorSaturated G (𝔘 X))
     {X : Finset π.Idx} (hX : X ∈ Cubes.domains π.num) {z : c.Idx}
     (hz : z ∈ c.pointsIn (π.unionSites X)) : PairOn.InteriorLocalOn G (𝔘 X) fun q ↦ E X q z :=
-  (hE.holomorphicOn X hX z hz).interiorLocalOn hG (h𝔘 X hX) (hE.norm_le X hX z hz)
+  (hE.holomorphicNear X hX z hz).holomorphicOn.interiorLocalOn hG (h𝔘 X hX) (hE.norm_le X hX z hz)
 
 /-- **A family of regular terms is a family of regular terms on the pairs of the constructions**
-for every family of sets inside its spaces and every class of families (Core, the remark after
+for every family of sets inside its spaces (Core, the remark after
 `def:derived-terms`: "a family of regular terms with the constants `(α₀, α₁, E'₀, κ)` is such a
-family for every `ρ̄`"), on spaces `𝔘` whose membership depends on the second entry at the
-interior bonds only, as that of the spaces `𝔘^c_j(X; α₀, α₁)` of the Core does
-(`IsRegular.interiorLocalOn`). -/
-theorem IsRegular.isRegularAlong (hG : G.LieInput) {𝔘 𝔓 : PairSets N π} {E₀ κ : ℝ}
-    (hE : E.IsRegular G 𝔘 E₀ κ)
-    (h𝔘 : ∀ X ∈ Cubes.domains π.num, PairOn.InteriorSaturated G (𝔘 X))
-    (𝒜 : (X : Finset π.Idx) → Set (PolydiscFamily (PairOn N (π.unionSites X))))
-    (h𝔓 : ∀ X, 𝔓 X ⊆ 𝔘 X) : E.IsRegularAlong G 𝒜 𝔓 E₀ κ where
-  interiorLocalOn X hX _ hz := (hE.interiorLocalOn hG h𝔘 hX hz).mono (h𝔓 X)
-  holomorphicAlong X hX z hz := ((hE.holomorphicOn X hX z hz).mono (h𝔓 X)).holomorphicAlong
-  gauge_invariant X hX z hz q hq w hw _ := hE.gauge_invariant X hX z hz q (h𝔓 X hq) w hw
-  norm_le X hX z hz q hq := hE.norm_le X hX z hz q (h𝔓 X hq)
-  translationCovariant := hE.translationCovariant.mono h𝔓
-  permutationCovariant := hE.permutationCovariant.mono h𝔓
+family for every `ρ̄`"), if its terms depend on the second entry at the interior bonds only. -/
+theorem IsRegular.isRegularAlong {𝔘 : PairSets N π} {𝔒 : PairSetsOver N π} {E₀ κ : ℝ} (hE : E.IsRegular G 𝔘 E₀ κ) (h𝔒 : ∀ X, overPairs 𝔒 X ⊆ 𝔘 X)
+    (hI : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X), ∀ q ∈ 𝔘 X, ∀ q' ∈ 𝔘 X, q.EqInner q' → E X q z = E X q' z) : E.IsRegularAlong G 𝔒 E₀ κ where
+  holomorphicAlong X hX z hz U := ((hE.holomorphicNear X hX z hz).holomorphicOn.mono fun q hq => h𝔒 X ⟨U, hq⟩).holomorphicAlong
+  interior_local X hX z hz q hq q' hq' h := hI X hX z hz q (h𝔒 X hq) q' (h𝔒 X hq') h
+  gauge_invariant X hX z hz q hq _ w hw _ := hE.gauge_invariant X hX z hz q (h𝔒 X hq) w hw
+  norm_le X hX z hz q hq := hE.norm_le X hX z hz q (h𝔒 X hq)
+  translationCovariant X hX hs u z hz z' hz' q U hq hq' := hE.translationCovariant X hX hs u z hz z' hz' q (h𝔒 X ⟨U, hq⟩) (h𝔒 _ ⟨_, hq'⟩)
+  permutationCovariant σ X hX z hz z' hz' q U hq hr hq' := hE.permutationCovariant σ X hX z hz z' hz' q (h𝔒 X ⟨U, hq⟩) hr (h𝔒 _ ⟨_, hq'⟩)
+
+/-- The terms are holomorphic along the families whose pairs have one gauge field. -/
+theorem IsRegularAlong.along {𝔒 : PairSetsOver N π} {E₀ κ : ℝ} (hE : E.IsRegularAlong G 𝔒 E₀ κ) {X : Finset π.Idx} (hX : X ∈ Cubes.domains π.num) {z : c.Idx}
+    (hz : z ∈ c.pointsIn (π.unionSites X)) :
+    PairOn.HolomorphicAlong G {φ | ∃ U, ∀ w ∈ φ.domain, (φ.toFun w, U) ∈ 𝔒 X} (overPairs 𝔒 X) fun q ↦ E X q z := by
+  rintro φ ⟨U, hU⟩ hφ hm
+  exact hE.holomorphicAlong X hX z hz U φ (Set.mem_univ _) hφ fun w hw => ⟨hU w hw, (hm hw).2⟩
 
 /-- **The vanishing family is a family of regular terms**, with every nonnegative bound, on every
 family of sets of pairs. -/
 theorem isRegular_zero (𝔘 : PairSets N π) {E₀ : ℝ} (hE₀ : 0 ≤ E₀) (κ : ℝ) :
     (0 : RegularFamily N π c).IsRegular G 𝔘 E₀ κ where
-  holomorphicOn _ _ _ _ := holomorphicOnSet_const 0
+  holomorphicNear _ _ _ _ := ⟨Set.univ, isOpen_univ, Set.subset_univ _, fun _ _ _ ↦
+    ⟨Set.univ, Filter.univ_mem, fun _ ↦ 0, differentiableOn_const _, fun _ _ _ _ ↦ rfl⟩⟩
   gauge_invariant _ _ _ _ _ _ _ _ := rfl
   norm_le _ _ _ _ _ _ := by simpa using mul_nonneg hE₀ (Real.exp_pos _).le
   translationCovariant := translationCovariant_zero 𝔘
@@ -412,14 +439,15 @@ theorem sites_image (h : LatticeSymm π.num) (X : Finset π.Idx) :
 invariant under the gauge transformations with values in `G` and contains the trivial pair; the
 term is holomorphic along the families of its domain, takes the same value at two pairs of its
 domain with values in `G` and `𝔤` which are transforms of each other by a gauge transformation
-with values in `G`, is bounded there by `ϱ e^{-κ d_j(X)}`, and is covariant under the
-translations which preserve the grid `ρ = 𝗋_j`:
+with values in `G`, depends on the second entry at the interior bonds of `X^{∼w}` only, is bounded there by `ϱ e^{-κ d_j(X)}`, and is covariant under the translations which preserve the grid `ρ = 𝗋_j`:
 if `X^{∼w}` is the projection of a set in a cube of a side of less than half the period, then
 `𝐑(rX, r_* q) = 𝐑(X, q)` for every pair `q` on `X^{∼w}` whenever one of the two sides is defined;
-and `𝐑(rX, r_* q) = 𝐑(X, q)` for the translations and coordinate permutations `r` of the torus
-which preserve `𝗋_j`, with the
+and `𝐑(rX, r_* q) = 𝐑(X, q)` for the coordinate permutations `r` of the torus, and for their
+compositions with the translations which preserve `𝗋_j` if `X^{∼w}` is such a projection, with the
 transport `r_*` of `def:grid-maps`(iii) (`PairOn.transport`), at the pairs `q` with values in `G`
-and `𝔤`, whenever one of the two sides is defined.  These isometries are the maps
+and `𝔤`, whenever one of the two sides is defined.  (The core states this for the translations of
+every `X`; its proof uses the clause (v) of the regular terms, which holds for these `X` only, and
+nothing uses the other domains; see `FINDINGS.md`, F636.)  These isometries are the maps
 `x ↦ P x + t` with a permutation matrix `P` and a centre `t` of a cube
 of `𝗋_j`; they are the lifts `π.liftSymm h` of the symmetries `h` of the lattice of the cubes of
 `π_j` whose shift has its centre among the centres of `𝗋_j`. -/
@@ -427,8 +455,9 @@ structure IsBounded (𝔘 : (X : Finset π.Idx) → Set (PairOn N (R.sites X))) 
     (ϱ κ : ℝ) : Prop where
   /-- The width is `0` or `3`. -/
   width_eq : R.width = 0 ∨ R.width = 3
-  /-- The domain lies in the space `𝔘 X`. -/
-  domain_subset : ∀ X ∈ Cubes.domains π.num, R.domain X ⊆ 𝔘 X
+  /-- The pairs of the domain with second entries in `𝔤^c` lie in the space `𝔘 X`. (In the core every pair has its second entry in `𝔤^c`; here the
+  domain contains with a pair also those which differ from it at the bonds which are not interior, by any matrix, `interior_local`.) -/
+  domain_subset : ∀ X ∈ Cubes.domains π.num, ∀ q ∈ R.domain X, (∀ b, q.J b ∈ G.lieC) → q ∈ 𝔘 X
   /-- The domain is invariant under the gauge transformations with values in `G`. -/
   gauge_mem : ∀ X ∈ Cubes.domains π.num, ∀ q ∈ R.domain X, ∀ w : Site n → GLN,
     (∀ x, w x ∈ G.carrier) → q.gauge w ∈ R.domain X
@@ -441,6 +470,9 @@ structure IsBounded (𝔘 : (X : Finset π.Idx) → Set (PairOn N (R.sites X))) 
   in `G`. -/
   gauge_invariant : ∀ X ∈ Cubes.domains π.num, ∀ q ∈ R.domain X, q.IsReal G → ∀ u : Site n → GLN,
     (∀ x, u x ∈ G.carrier) → R X (q.gauge u) = R X q
+  /-- The domain and the value depend on the second entry at the interior bonds of `X^{∼w}` only. -/
+  interior_local : ∀ X ∈ Cubes.domains π.num, ∀ q q' : PairOn N (R.sites X), q.EqInner q' →
+    (q ∈ R.domain X ↔ q' ∈ R.domain X) ∧ R X q = R X q'
   /-- The bound `|𝐑(X, q)| ≤ ϱ e^{-κ d_j(X)}` on the domain. -/
   norm_le : ∀ X ∈ Cubes.domains π.num, ∀ q ∈ R.domain X, ‖R X q‖ ≤ ϱ * Real.exp (-κ * π.linSize X)
   /-- Covariance under the translations which preserve `𝗋_j`, whenever one side is defined. -/
@@ -449,10 +481,12 @@ structure IsBounded (𝔘 : (X : Finset π.Idx) → Set (PairOn N (R.sites X))) 
       (q ∈ R.domain X ∨ q.translate (π.centre u) (R.sites_vadd u X) ∈ R.domain (u +ᵥ X)) →
         q ∈ R.domain X ∧ q.translate (π.centre u) (R.sites_vadd u X) ∈ R.domain (u +ᵥ X) ∧
           R (u +ᵥ X) (q.translate (π.centre u) (R.sites_vadd u X)) = R X q
-  /-- Covariance under the translations and the coordinate permutations of the torus which preserve
-  `𝗋_j`, at the real pairs, whenever one side is defined. -/
+  /-- Covariance under the coordinate permutations of the torus, and under their compositions with
+  the translations which preserve `𝗋_j` if `X^{∼w}` fits in half the torus, at the real pairs,
+  whenever one side is defined. -/
   isometryCovariant : ∀ X ∈ Cubes.domains π.num, ∀ h : LatticeSymm π.num, (∀ μ, h.sign μ = true) →
-    π.centre h.shift ∈ Set.range ρ.centre → ∀ q : PairOn N (R.sites X), q.IsReal G →
+    π.centre h.shift ∈ Set.range ρ.centre → (FitsHalfTorus (R.sites X) ∨ h.shift = 0) →
+    ∀ q : PairOn N (R.sites X), q.IsReal G →
       (q ∈ R.domain X ∨ q.transport (π.liftSymm h) (R.sites_image h X) ∈
         R.domain (X.image h.site)) →
         q ∈ R.domain X ∧ q.transport (π.liftSymm h) (R.sites_image h X) ∈
@@ -535,11 +569,12 @@ variable (G : GaugeGroup N)
 /-- **A rotation for a boundary term at scale `j` with the support `S`** (Core,
 `def:other-terms`(ii), `eq:rotation-bound`): a complex gauge transformation `r` of the sites of
 `S`, with values in `G^c`, such that `‖Ad_{r(x)}^{±1}‖ ≤ 1 + λ θ_i 2^{-(j-i)}` at every site `x`
-of `S` in a layer `Ω_i \ Ω_{i+1}`, `1 ≤ i ≤ j`, of the sequence `Ω` of the label.  Its values off
-`S` do not enter. -/
+of `S` in a layer `Ω_i \ Ω_{i+1}`, `1 ≤ i ≤ j`, of the sequence `Ω` of the label, and at the sites of
+`S` outside `Ω₁` with `i = 1`: a bond of `𝖻(Ω₁)` can start there, and the outer field is rotated at
+the first end of its bond (`FINDINGS.md`, F640).  Its values off `S` do not enter. -/
 def IsRotation (Ω : ℕ → Finset (Site n)) (ρ : BoundaryRadii) (j : ℕ) (S : Finset (Site n))
     (r : Site n → GLN) : Prop :=
-  ∀ x ∈ S, r x ∈ G.complexified ∧ ∀ i, 1 ≤ i → i ≤ j → x ∈ Ω i → x ∉ Ω (i + 1) →
+  ∀ x ∈ S, r x ∈ G.complexified ∧ ∀ i, 1 ≤ i → i ≤ j → (x ∈ Ω i ∨ i = 1) → x ∉ Ω (i + 1) →
     AdBound (r x) (1 + ρ.margin * ρ.rotation i * 2⁻¹ ^ (j - i))
 
 /-- **A boundary field for a term at scale `j`** (Core, `def:other-terms`(ii),
@@ -731,20 +766,20 @@ def IsRealArg {S : Finset (Site n)} (q : PairOn N S) (F : ScaleForms N n) (r : S
 `def:other-terms`(ii)), at the domains `X ∈ 𝒟`, inside the spaces `𝔘̃ X = 𝔘̃^c_j(X^♮; α̃₀, α̃₁)`
 of `def:pair-space-layers`, with the sequence `Ω` of the label, the numbers `ρ` of the family, the
 sets `geo` of the label (`BoundaryGeometry`), the sets `S i = 𝖲_i` of bonds of the boundary
-fields, and a set `adm` of rotations at which the domain is asked to be invariant under the gauge
-transformations with values in `G` (all rotations, `Set.univ`, for a term which does not depend on
-pending variables; the rotations with `eq:anchor-rotation` at the anchors for a relic term which
-does, `def:other-terms`(iii), `BoundaryFamily.anchoredRotations`):
+fields, and for every domain `X` a set `adm X` of rotations at which the domain of the term is asked to be invariant under
+the gauge transformations with values in `G` (all rotations, `Set.univ`, for a term which does not depend on pending variables;
+the rotations with `eq:anchor-rotation` at the anchors of the relic regions for a term which does, `def:other-terms`(iii),
+`BoundaryFamily.anchoredRotations`):
 
 * the width is `0` or `3`, the range is at most `⌊R_j/8⌋ + 4`, and the numbers have their ranges;
-* the support is the support `X^♮` of the label for the width and the range of the family, and
-  contains `X^{∼w}`;
+* the support is the support `X^♮` of the label for the width and the range of the family (which
+  contains `X^{∼w}` for the sets of a label);
 * for all fluctuation fields `F` and pending variables `p` the pairs of the domain lie in `𝔘̃ X`,
   and its rotations and boundary fields are admissible (the boundary fields on the bonds of `𝖲_i`
   in `X^♮`);
 * the domain is mapped to itself by the simultaneous gauge transformations `u` with values in `G`
   of the pair, the rotation and the boundary field, for which the new rotation `u r` lies in
-  `adm`;
+  `adm X`;
 * the term is holomorphic jointly in the pair, the rotation and the boundary field along the
   families of its domain with values in `G^c × G^c × 𝔤^c`, and invariant at real arguments under the
   simultaneous gauge transformations with values in `G` at which both sides are defined;
@@ -755,7 +790,7 @@ does, `def:other-terms`(iii), `BoundaryFamily.anchoredRotations`):
 structure IsBoundaryShape (𝒟 : Set (Finset π.Idx))
     (𝔘 : (X : Finset π.Idx) → Set (PairOn N (B.support X))) (Ω : ℕ → Finset (Site n))
     (ρ : BoundaryRadii) (geo : BoundaryGeometry π) (S : ℕ → Set (Fin 4 × Site n))
-    (adm : Set (Site n → GLN)) : Prop where
+    (adm : Finset π.Idx → Set (Site n → GLN)) : Prop where
   /-- The width is `0` or `3`. -/
   width_eq : B.width = 0 ∨ B.width = 3
   /-- The range is at most `⌊R_j/8⌋ + 4`. -/
@@ -765,10 +800,8 @@ structure IsBoundaryShape (𝒟 : Set (Finset π.Idx))
   /-- The support is the support `X^♮` of the label, for the width and the range of the
   family. -/
   support_eq : ∀ X ∈ 𝒟, B.support X = geo.support B.width B.range X
-  /-- The support contains `X^{∼w}`. -/
-  enlarge_subset_support : ∀ X ∈ 𝒟, π.unionSites (Cubes.enlargeIter B.width X) ⊆ B.support X
-  /-- The pairs of the domain lie in the space `𝔘 X`. -/
-  domain_subset : ∀ X ∈ 𝒟, ∀ F p, ∀ t ∈ B.domain X F p, t.1 ∈ 𝔘 X
+  /-- The pairs of the domain with second entries in `𝔤^c` lie in the space `𝔘 X`, as for the `𝐑`-terms. -/
+  domain_subset : ∀ X ∈ 𝒟, ∀ F p, ∀ t ∈ B.domain X F p, (∀ b, t.1.J b ∈ G.lieC) → t.1 ∈ 𝔘 X
   /-- The rotations and boundary fields of the domain are admissible. -/
   domain_admissible : ∀ X ∈ 𝒟, ∀ F p, ∀ t ∈ B.domain X F p,
     IsRotation G Ω ρ j (B.support X) t.2.1 ∧
@@ -776,7 +809,7 @@ structure IsBoundaryShape (𝒟 : Set (Finset π.Idx))
   /-- The domain is invariant under the gauge transformations `u` with values in `G` for which
   the rotation `u r` is admissible. -/
   gauge_mem : ∀ X ∈ 𝒟, ∀ F p, ∀ t ∈ B.domain X F p, ∀ u : Site n → GLN,
-    (∀ x, u x ∈ G.carrier) → u * t.2.1 ∈ adm →
+    (∀ x, u x ∈ G.carrier) → u * t.2.1 ∈ adm X →
       (t.1.gauge u, u * t.2.1, adForms u t.2.2) ∈ B.domain X F p
   /-- Holomorphic jointly in the pair, the rotation and the boundary field. -/
   holomorphicAlong : ∀ X ∈ 𝒟, ∀ F p,
@@ -816,7 +849,7 @@ structure IsBoundaryShape (𝒟 : Set (Finset π.Idx))
 structure IsBounded (𝒟 : Set (Finset π.Idx))
     (𝔘 : (X : Finset π.Idx) → Set (PairOn N (B.support X))) (Ω : ℕ → Finset (Site n))
     (ρ : BoundaryRadii) (geo : BoundaryGeometry π) (S : ℕ → Set (Fin 4 × Site n))
-    (adm : Set (Site n → GLN)) (B₀ κ : ℝ) :
+    (adm : Finset π.Idx → Set (Site n → GLN)) (B₀ κ : ℝ) :
     Prop extends B.IsBoundaryShape G 𝒟 𝔘 Ω ρ geo S adm where
   /-- The bound `|𝐁(X, q, Ad_r F, h)| ≤ B₀ e^{-κ d_j(X)}` on the domain. -/
   norm_le : ∀ X ∈ 𝒟, ∀ F p, ∀ t ∈ B.domain X F p,
@@ -825,10 +858,11 @@ structure IsBounded (𝒟 : Set (Finset π.Idx))
 /-- **The terms read the pairs on `X^♮ ∩ W` only** (Core, `def:label`: for a domain `X` of a term
 with a label of the support `W`, a pair on `X` is a pair on the bonds of `X ∩ W`): at the domains
 of `𝒟`, the domain and the value of a boundary term depend on the pair through its restriction
-to the bonds of `X^♮ ∩ W` only. -/
+to the bonds of `X^♮ ∩ W` only, and on the second entry only at the interior bonds of `X^♮ ∩ W`
+(`def:other-terms`, the sentence after (iii)). -/
 def ReadsOn (𝒟 : Set (Finset π.Idx)) (W : Finset (Site n)) : Prop :=
   ∀ X ∈ 𝒟, ∀ F p r h, ∀ q q' : PairOn N (B.support X),
-    q.restrict inter_subset_left = q'.restrict (inter_subset_left (s₂ := W)) →
+    (q.restrict inter_subset_left).EqInner (q'.restrict (inter_subset_left (s₂ := W))) →
       ((q, r, h) ∈ B.domain X F p ↔ (q', r, h) ∈ B.domain X F p) ∧ B X q F p r h = B X q' F p r h
 
 /-- **The term of the domain `X` takes real values at the real arguments of its domain**
@@ -847,7 +881,7 @@ only, the Core's boundary field being a function on these bonds
 theorem IsBoundaryShape.im_eq_zero {𝒟 : Set (Finset π.Idx)}
     {𝔘 : (X : Finset π.Idx) → Set (PairOn N (B.support X))} {Ω : ℕ → Finset (Site n)}
     {ρ : BoundaryRadii} {geo : BoundaryGeometry π} {S : ℕ → Set (Fin 4 × Site n)}
-    {adm : Set (Site n → GLN)} (hB : B.IsBoundaryShape G 𝒟 𝔘 Ω ρ geo S adm)
+    {adm : Finset π.Idx → Set (Site n → GLN)} (hB : B.IsBoundaryShape G 𝒟 𝔘 Ω ρ geo S adm)
     (hR : B.IsRealOnReal G) {X : Finset π.Idx}
     (hX : X ∈ 𝒟) {F : ScaleForms N n} {p : P} {q : PairOn N (B.support X)} {r : Site n → GLN}
     {h : Fin j → Form1 N n} (ht : (q, r, h) ∈ B.domain X F p) (hq : q.IsReal G)
@@ -866,20 +900,32 @@ theorem IsBoundaryShape.im_eq_zero {𝒟 : Set (Finset π.Idx)}
   · simpa [h', hb] using G.zero_mem_lie
 
 /-- **The term of the domain `X` does not depend on the pending variables**: its domain is the same
-at all values of the pending variables, and so are its values on the domain (Core,
-`def:other-terms`(iii): "a term which depends on pending variables"). -/
+at all values of the pending variables, and so are its values (Core,
+`def:other-terms`(iii): "a term which depends on pending variables"). The values off the domain, which have no
+meaning in the Core, are included, so that every function formed with the term is free of the pending variables. -/
 def PendingFree (X : Finset π.Idx) : Prop :=
-  ∀ F p p', B.domain X F p = B.domain X F p' ∧
-    ∀ t ∈ B.domain X F p, B X t.1 F p t.2.1 t.2.2 = B X t.1 F p' t.2.1 t.2.2
+  ∀ F p p', B.domain X F p = B.domain X F p' ∧ ∀ q r h, B X q F p r h = B X q F p' r h
 
 theorem zero_pendingFree (X : Finset π.Idx) : (0 : BoundaryFamily N π j P).PendingFree X :=
-  fun _ _ _ ↦ ⟨rfl, fun _ _ ↦ rfl⟩
+  fun _ _ _ ↦ ⟨rfl, fun _ _ _ ↦ rfl⟩
 
 /-- A family whose domains and terms do not involve the pending variables is pending-free. -/
 theorem pendingFree_of_forall {X : Finset π.Idx}
     (h : ∀ F p p', B.domain X F p = B.domain X F p' ∧ ∀ q r h, B X q F p r h = B X q F p' r h) :
     B.PendingFree X :=
-  fun F p p' ↦ ⟨(h F p p').1, fun t _ ↦ (h F p p').2 t.1 t.2.1 t.2.2⟩
+  h
+
+/-- **The terms read the rotation through the rotated fluctuation fields and the anchors only** (Core, `def:other-terms`(ii): the term is
+`𝐁(X, q, Ad_r F, h)`, a function of the rotated fields; (iii): for a term which depends on pending variables, `Ad_r F` stands, as far as these are
+concerned, for an argument which depends on `r` through its values at the anchors of the region): the rotations `r` and `rs` give the same value if
+`s` has its values in `G`, keeps the fluctuation fields of the scales `1 ≤ i ≤ j` on `X^♮`, and is `1` at the sites of `anchors X`. The domain itself is
+constrained by the bound `eq:rotation-bound` at every site of `X^♮`, so both rotations are asked to lie in it. The set `anchors X` consists of the
+anchors of the regions on whose pending variables the term of `X` may depend; it is empty if there is no such region. The clause is stated for `s` with
+values in `G`, which is what a step uses: a term of an earlier scale is read at a rotation `u⁻¹r`, and `u⁻¹rs` differs from it by the same `s`. -/
+def ReadsRotatedFields (𝒟 : Set (Finset π.Idx)) (anchors : Finset π.Idx → Finset (Site n)) : Prop :=
+  ∀ X ∈ 𝒟, ∀ F p q r s h, (∀ x, s x ∈ G.carrier) → (q, r, h) ∈ B.domain X F p → (q, r * s, h) ∈ B.domain X F p →
+    (∀ i, 1 ≤ i → i ≤ j → ∀ μ, ∀ x ∈ B.support X, Ad (s x) (F i μ x) = F i μ x) →
+      (∀ y ∈ anchors X, s y = 1) → B X q F p (r * s) h = B X q F p r h
 
 /-- **The admissible rotations of a term with anchors** (Core, `def:other-terms`(iii)): every
 rotation if the term of the domain `X` does not depend on the pending variables; otherwise the
@@ -912,18 +958,17 @@ anchors `y` of the region (`anchors`), with `θa = θ^a_m`; the invariance of it
 gauge transformations `u` with values in `G` is then asked at the `u` for which `u r` satisfies
 `eq:anchor-rotation` only (`anchoredRotations`).
 
-Partial: the anchor condition `eq:anchor-move` on the pairs of a term which depends on the pending
-variables (it needs the field of the move of the pairs of `def:evaluation-pairs`), and the
-anchor conditions of the boundary terms of the later scales which depend on the pending variables
-of the region (they need the pending variables of each region, S3g), are not yet stated (ledger
-#88). -/
+The anchor condition `eq:anchor-move` is no clause of this structure: the Core requires such a term to be defined at the pairs with
+that condition only, and no term is required to be defined on a whole space, so the condition enters where the domain of a term is shown to
+contain a pair (`BoundaryRead.IsAnchored.contains`). The rotations of the boundary terms of the later scales which depend on the pending
+variables of the region are those of `CoreTerm.boundaryRotations`. -/
 structure IsRelicTerm (cube : π.Idx) (𝔘 : (X : Finset π.Idx) → Set (PairOn N (B.support X)))
     (Ω : ℕ → Finset (Site n)) (ρ : BoundaryRadii) (geo : BoundaryGeometry π)
     (S : ℕ → Set (Fin 4 × Site n))
     (𝒜 : Set (PolydiscFamily (PairOn N (B.support {cube}) × (Site n → GLN) × (Fin j → Form1 N n))))
     (B₀ 𝒩 : ℝ) (anchors : Finset (Site n)) (θa : ℝ) : Prop
     extends B.IsBoundaryShape G {{cube}} 𝔘 Ω ρ geo S
-      (B.anchoredRotations {cube} anchors (ρ.margin * θa)) where
+      (fun X ↦ B.anchoredRotations X anchors (ρ.margin * θa)) where
   /-- The margin is `7/8`. -/
   margin_eq : ρ.margin = 7 / 8
   /-- Real at the real arguments of the domain. -/
@@ -940,6 +985,16 @@ structure IsRelicTerm (cube : π.Idx) (𝔘 : (X : Finset π.Idx) → Set (PairO
   rotations with `‖r(y)^{±1} - 1‖ ≤ λ θ^a_m` at the anchors only. -/
   anchor_rotation : ¬ B.PendingFree {cube} → ∀ F p, ∀ t ∈ B.domain {cube} F p, ∀ y ∈ anchors,
     AnchorBound (t.2.1 y) (ρ.margin * θa)
+
+/-- **Two values of the term of `X` along a family of the class `𝒜` differ by at most `b`**, for the families of
+the domain of the term (the clause `dist_le` of a relic term). -/
+def VariesBy (X : Finset π.Idx)
+    (𝒜 : Set (PolydiscFamily (PairOn N (B.support X) × (Site n → GLN) × (Fin j → Form1 N n))))
+    (b : ℝ) : Prop :=
+  ∀ F p, ∀ φ ∈ 𝒜, φ.IsHolomorphic (B.tripleEmbedding X) →
+    Set.MapsTo φ.toFun φ.domain (B.domain X F p) → ∀ s ∈ φ.domain, ∀ s' ∈ φ.domain,
+      ‖B X (φ.toFun s).1 F p (φ.toFun s).2.1 (φ.toFun s).2.2 -
+        B X (φ.toFun s').1 F p (φ.toFun s').2.1 (φ.toFun s').2.2‖ ≤ b
 
 end BoundaryFamily
 

@@ -1,8 +1,6 @@
 module
 
-public import CoreLean.LP5n
 public import CoreLean.LAPairPush
-public import CoreLean.LACriticalGrid
 
 @[expose] public section
 

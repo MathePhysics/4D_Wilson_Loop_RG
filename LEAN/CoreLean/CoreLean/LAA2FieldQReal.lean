@@ -45,7 +45,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 /-- **The field of a lift has the bounds `eq:direct-field` with respect to the real part `U` of the configuration**
 (`fieldQ_fieldBounds` with `fieldBounds_uniform_real`): the number is `2η`. -/
 theorem fieldQ_fieldBounds_real {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -107,7 +107,7 @@ theorem fieldQ_fieldBounds_real {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L
       (w : Form1 N (SequenceAverages.N0 (TT))) μ x ∈ G.lieC := fun Ω w μ x => by
     obtain ⟨y, hy⟩ := w.2
     rw [← hy]; exact piF1_val_mem hG _ y μ x
-  have hFB := fieldBounds_uniform_real hG hPF hC₁₉ hL h27 hθ hr (finT σ') hσ U (restrLift σ' s) v hv hskew hadm
+  have hFB := fieldBounds_uniform_real hG hPF hC₁₉ hL hθ hr (finT σ') hσ U (restrLift σ' s) v hv hskew hadm
     (fun c => hs _) (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (finT σ'))
       (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move U v) A)) (fun c => rowsProj_mem hG _ _) h𝔟s hlayer hBb0 hBb
     hc1 hL9 hβ hN hj hAd hU hβ1 hα0 hα hN4 hA1 hA2
@@ -165,7 +165,7 @@ respect to `U` with `2η < h` (`fieldQ_fieldBounds_real`, `lem:step-field`(ii), 
 configuration of the quadruple bounded by `moved_hol_le_two`), and by Corollary
 `cor:direct-terms`(i) `𝖪_𝔠 ∘ P` is holomorphic there (`KDirectP_analyticAt`). -/
 theorem KDirect_fieldQ_analyticAt {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -209,13 +209,13 @@ theorem KDirect_fieldQ_analyticAt {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT)
     (Q : RetainedSmallField.PairSetting hG S) (hSL : S.L = R₀.L) (hSame : Q.P.SameNumbers P₀)
     (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM' : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) (hjk : j ≤ S.k)
     {α₀ α₁ : ℝ} (hα₀ : 0 ≤ α₀) (hα₁ : 0 ≤ α₁) (hα₀a : α₀ ≤ a₆) (hα₁a : α₁ ≤ a₆)
-    {E₀ κ : ℝ} (T : RetainedSmallField.RegularTerms Q j α₀ α₁ E₀ κ) (hX : RetainedSmallField.IsLocDomain S j X)
+    {E₀ κ : ℝ} (T : RetainedSmallField.OldFamily Q j α₀ α₁ E₀ κ) (hX : RetainedSmallField.IsLocDomain S j X)
     {z : Tor (ellT S.L S.mT)} (hz : z ∈ S.TL j ∩ X) {h c : ℝ} (hh : 0 < h) (hc : 0 ≤ c)
     (hhα : h ≤ c₁₅ * min α₀ α₁ / 3) (i : RetainedSmallField.GIdx S n)
     (hζ : RetainedSmallField.ZetaBounds S X j c (RetainedSmallField.zetaSite i))
     {q : RetainedSmallField.PairOn (N := N) S X} {Urep : SupportedConfig S (RetainedSmallField.fineSet S X) N}
     {A'rep : RetainedSmallField.XBonds S X → Mat}
-    (hq : RetainedSmallField.PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) q Urep A'rep) (hα₁88 : α₁ / 2 ≤ 1 / 88)
+    (hq : T.dom.ArgRep X q Urep A'rep) (hα₁88 : α₁ / 2 ≤ 1 / 88)
     (hAX : ∀ μ x, x ∈ SequenceOperators.bondsOf (RetainedSmallField.fineSet S X) μ →
       v.1 μ x = RetainedSmallField.formValue S X A'rep μ x)
     (hN2 : 2 * (S.L ^ j + 2) < SequenceAverages.N0 S) (hβd : 0 ≤ Q.βd) (hββ : β = Q.βd)
@@ -231,7 +231,7 @@ theorem KDirect_fieldQ_analyticAt {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT)
     RetainedSmallField.FieldBounds S X j U Q.βd (2 * η)
       (fieldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn C σ' cset bset rM g (Quad.move U v) A p) := by
   have hU : U.IsGaugeField := fun μ x => G.unitary _ (hUG μ x)
-  obtain ⟨hA1, hA2⟩ := pairRep_form_bounds S hq hUU hAX
+  obtain ⟨hA1, hA2⟩ := pairRep_form_bounds S hq.rep hUU hAX
   have hα0 : 0 ≤ α₁ / 2 := by linarith only [hα₁]
   have hN : 4 * (TT).L ^ j < SequenceAverages.N0 (TT) := by omega
   have hAd := RetainedSmallField.moved_hol_le_two (S := TT) (X := X) (i := j) hU hα0 hα₁88 hA1

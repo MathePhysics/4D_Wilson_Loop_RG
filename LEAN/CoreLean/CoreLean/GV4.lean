@@ -41,7 +41,7 @@ theorem gwRho1_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInpu
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
         (S.toContSeq).r1 1 (dirichletBlockRate S N) ≤ ((S.L ^ e : ℕ) : ℝ) →
         4 * (Real.log S.L / ((S.L ^ e : ℕ) : ℝ)) ≤ thetaC S N / 8 →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {q : Cube S hM hR}
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] {q : Cube S hM hR}
         (hq : (toDomainsDirichlet S hM hR hD).InD q),
         2 * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L : ℝ) ≤
           (((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).R *
@@ -64,7 +64,7 @@ theorem gwRho1_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInpu
   refine ⟨max mF mK, le_trans hmF (le_max_left _ _),
     min cG (min (1 / 32) (min (aF / (18 * Lr ^ 2)) (aK / (18 * Lr ^ 2)))),
     lt_min hcG (lt_min (by norm_num) (lt_min (by positivity) (by positivity))), ?_⟩
-  intro S hSh hRM hnn hM hR e m' hme heM he hm hRe hlRM hεT hD q hq hRMT hnT U α α₁ hα hα₁ hc hU
+  intro S hSh hRM hnn hM hR e m' hme heM he hm hRe hlRM hεT ΩD hD hWD q hq hRMT hnT U α α₁ hα hα₁ hc hU
   have hSL : S.L = 2 * h₀ + 1 := by rw [L_eq S, hSh]
   have hLS : Lr = (S.L : ℝ) := by rw [hLr, hSL]
   have hcG' : α + α₁ ≤ cG := hc.trans (min_le_left _ _)
@@ -89,7 +89,7 @@ theorem gwRho1_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInpu
   have hSmallV : SmallOn G S q.1 (tcube S q.1 (cubeC hM hR (q := q)) 5) V α α₁ :=
     smallOn_congr (hSmallU.mono (tcube_mono S q.1 _ (by norm_num))) hVU
   -- the clipped frame and the unit at `V`
-  obtain ⟨hKV, hFr⟩ := hFrame S hSL hM hR hme heM he (le_trans (le_max_left _ _) hm) hRe' hD (wideDom_univ S)
+  obtain ⟨hKV, hFr⟩ := hFrame S hSL hM hR hme heM he (le_trans (le_max_left _ _) hm) hRe' hD Fact.out
     V V (fun _ _ _ => rfl) α α₁ hα hα₁ h32 haF' q hq hSmallV
   obtain ⟨F, -⟩ := hFr
   have hKV' : IsUnit (ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
@@ -103,9 +103,8 @@ theorem gwRho1_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInpu
     rw [hop] at hKV
     exact hKV
   -- the kernel bound of `C_□` at `V`
-  have hloc := hKer S hSL hM hR hme heM he (le_trans (le_max_right _ _) hm) hRe' hD (wideDom_univ S)
+  have hloc := hKer S hSL hM hR hme heM he (le_trans (le_max_right _ _) hm) hRe' hD Fact.out
     V V (fun _ _ _ => rfl) α α₁ hα hα₁ h32 haK' q hq hSmallV
-  rw [scalarCubeDir_univ hM hR hme heM hD hq] at hloc
   -- the transports and the commutation of `π` for the local sequence at `V`
   have hWT' : ∀ y ∈ detB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq,
       ∀ x ∈ Blk (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq
@@ -122,7 +121,7 @@ theorem gwRho1_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInpu
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 open scoped Classical in
 /-- **The family of `ρ₁ = χ₁X_□(1 − χ₁)C_□χ`** with the radius `0`, data → data. -/

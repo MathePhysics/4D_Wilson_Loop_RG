@@ -232,6 +232,44 @@ theorem components_eq_singleton (h : IsConn X) : components X = {X} := by
   · rintro rfl
     exact ⟨c0, hc0, hcomp c0 hc0⟩
 
+/-! ### The components for the relation of touching -/
+
+section TouchComponents
+
+variable {X Y Y' : Finset (Fin 4 → ZMod m)} {c c' : Fin 4 → ZMod m}
+
+open Classical in
+/-- **The component of a cube for the relation of touching** (Core, `def:component-weight`(ii)): the cubes of `X` which are joined to `c` by a chain of
+cubes of `X` in which consecutive cubes touch.  (`Cubes.component` joins cubes by common walls.) -/
+noncomputable def touchComponent (X : Finset (Fin 4 → ZMod m)) (c : Fin 4 → ZMod m) : Finset (Fin 4 → ZMod m) :=
+  X.filter (Relation.ReflTransGen (fun u v => Touch u v ∧ u ∈ X ∧ v ∈ X) c)
+
+omit [NeZero m] in
+theorem mem_touchComponent : c' ∈ touchComponent X c ↔ c' ∈ X ∧ Relation.ReflTransGen (fun u v => Touch u v ∧ u ∈ X ∧ v ∈ X) c c' := by
+  classical exact Finset.mem_filter
+
+theorem touchComponent_subset (X : Finset (Fin 4 → ZMod m)) (c : Fin 4 → ZMod m) : touchComponent X c ⊆ X :=
+  fun _ h => (mem_touchComponent.1 h).1
+
+theorem self_mem_touchComponent (hc : c ∈ X) : c ∈ touchComponent X c :=
+  mem_touchComponent.2 ⟨hc, Relation.ReflTransGen.refl⟩
+
+/-- Touching cubes of `X` have the same component. -/
+theorem touchComponent_eq (hc : c ∈ X) (hc' : c' ∈ X) (h : Touch c c') : touchComponent X c' = touchComponent X c := by
+  ext d
+  rw [mem_touchComponent, mem_touchComponent]
+  exact and_congr Iff.rfl ⟨fun h1 => Relation.ReflTransGen.head ⟨h, hc, hc'⟩ h1, fun h1 => Relation.ReflTransGen.head ⟨Near.symm h, hc', hc⟩ h1⟩
+
+/-- The component of a cube is the component of each of its cubes. -/
+theorem touchComponent_eq_of_mem (h : c' ∈ touchComponent X c) : touchComponent X c' = touchComponent X c := by
+  obtain ⟨-, h1⟩ := mem_touchComponent.1 h
+  induction h1 with
+  | refl => rfl
+  | tail h2 h3 ih => exact (touchComponent_eq h3.2.1 h3.2.2 h3.1).trans (ih (mem_touchComponent.2 ⟨h3.2.1, h2⟩))
+
+
+end TouchComponents
+
 end Cubes
 
 /-! ### The linear size -/

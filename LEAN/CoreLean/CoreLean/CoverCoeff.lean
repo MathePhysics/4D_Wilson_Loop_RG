@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.PolarisationKernel
+public import CoreLean.CoverExtend
 public import CoreLean.CoverDecay
 
 @[expose] public section

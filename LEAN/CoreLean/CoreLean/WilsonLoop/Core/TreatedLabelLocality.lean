@@ -198,7 +198,7 @@ theorem notMem_Z_sdiff_of_near (hX : ℓ.IsSmallOld P X) {j : ℕ} (hj : j ≤ n
   obtain ⟨hyZ, hyX⟩ := mem_sdiff.1 hy
   have hc : (C.pi n ℓ.ord_le).cubeOf y ∈ ℓ.largeCubes n ℓ.ord_le :=
     ℓ.mem_largeCubes.2 ((ℓ.isUnion_Z le_rfl) y hyZ)
-  rw [← biUnion_components (ℓ.largeCubes n ℓ.ord_le), mem_biUnion] at hc
+  rw [← biUnion_touchComponents (ℓ.largeCubes n ℓ.ord_le), mem_biUnion] at hc
   obtain ⟨X', hX', hyX'⟩ := hc
   have hne : X' ≠ X := by
     rintro rfl

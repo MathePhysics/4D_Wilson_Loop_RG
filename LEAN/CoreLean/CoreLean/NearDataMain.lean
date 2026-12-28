@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.NearDataY
 public import CoreLean.NearDataRet
 
 @[expose] public section

@@ -1,7 +1,8 @@
 module
 
+public import CoreLean.WalkHolderTE2
+public import CoreLean.WalkScalarDirichletMixedHolderOutput
 public import CoreLean.TW5
-public import CoreLean.WalkScalarDirichletTransposeWalk
 
 @[expose] public section
 

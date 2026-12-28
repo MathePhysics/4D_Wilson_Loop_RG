@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.CauchyPot
 public import CoreLean.WilsonLoop.Core.DomainSum
 public import CoreLean.WilsonLoop.Core.LinearSizeBounds
+public import CoreLean.WilsonLoop.Core.StepGrid
 
 /-!
 # The sum over the domains of the finer scales

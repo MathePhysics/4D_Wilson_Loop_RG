@@ -41,13 +41,13 @@ theorem minimal_sums (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
     ∃ ϱ : ℝ, ϱ = min (κ * min α₀ α₁) (Q.P.C_d * cubeEps S Q) ∧ 0 < ϱ ∧
       -- (i): the pairs `𝔭_X(B)` lie in the spaces
       (∀ B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG, ‖B‖ < ϱ →
-        ∀ X, currentPair S hG X (zoneE (S := S) c (dataL hG _ B)) ∈ pairSpace₂ Q j X α₀ α₁) ∧
+        ∀ X, InClasses Q j X α₀ α₁ (currentPair S hG X (zoneE (S := S) c (dataL hG _ B)))) ∧
       -- (i): `U_j(e^{iB})` is a minimal configuration of `𝖲_j` for `e^{iB}`
       (∀ B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG, (∀ cb, (B cb : Mat) ∈ G.lie) → ‖B‖ < ϱ →
         MinimalField (fullSeq S j hj) hG Q.P.aV0
           (fun c' => expU (Complex.I • dataL hG _ B ((zoneFullBond S Q hj).symm c')))
           ((zoneEc c (dataL hG _ B)).gauge (zoneU S Q hj c (dataL hG _ B)))) ∧
-      ∀ {E₀ κ : ℝ} (F : RegularTerms Q j α₀ α₁ E₀ κ),
+      ∀ {E₀ κ : ℝ} (F : OldFamily Q j α₀ α₁ E₀ κ),
         -- (i): `𝗌` is holomorphic on the polydisc
         (∀ B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG, ‖B‖ < ϱ → AnalyticAt ℂ (polPhi S c F.E) B) ∧
         -- (i): the minimal configurations and the sums

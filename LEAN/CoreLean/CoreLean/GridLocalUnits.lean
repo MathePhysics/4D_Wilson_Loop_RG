@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.BlockInverseInst
+public import CoreLean.DivergenceFactorCut
+public import CoreLean.GridScalarFam
 public import CoreLean.GridSupQ
 
 @[expose] public section
@@ -414,37 +415,76 @@ theorem famTransport_luD [NeZero N] (𝔔 : DomFamily (S := G.T) (hM := G.hM) (h
     show ((SequenceAverages.a0 G.T' : ℝ) : ℂ)⁻¹ • _ = ((SequenceAverages.a0 G.T : ℝ) : ℂ)⁻¹ • _
     rw [G.a0_eq]
 
-/-- **`eq:walk-locality` for `D^*_𝐔h²_□`** (`lem:local-units`(ii)). -/
-theorem famTransport_luDs [NeZero N] (𝔔 : DomFamily (S := G.T) (hM := G.hM) (hR := G.hR) (N := N)) (RW : ℕ) :
+/-- A difference operator of the transport of any function, at the image of a site of `□̃⁰`. -/
+lemma diffSel_near {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
+    {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q) (g : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ)
+    {z : Site (SequenceAverages.N0 G.T)} (hzX : z ∈ G.X) (hz : z ∈ enl q 0) (𝒟 : Option (Bool × Fin 4)) :
+    diffSel U' (permSel G.τ.σ 𝒟) (G.τ.transportL G.X g) (G.τ.map z) = diffSel U 𝒟 g z := by
+  have hP : 1 ≤ G.S.L ^ (G.mw + G.n) := Nat.one_le_pow _ _ G.S.Lpos
+  have hR1 : (1 : ℤ) ≤ (G.R q.1 : ℤ) := by
+    have := G.hRR _ hq.2.2.1 0 (Nat.zero_le _)
+    omega
+  have hN : (2 : ℤ) < (SequenceAverages.N0 G.T : ℤ) := by
+    have h : 8 * G.S.L ^ (G.mw + G.n) < SequenceAverages.N0 G.T := G.hsm
+    omega
+  have hN' : (2 : ℤ) < (SequenceAverages.N0 G.T' : ℤ) := by
+    have h : 8 * G.S.L ^ (G.mw + G.n) < SequenceAverages.N0 G.T' := G.hsm'
+    omega
+  have hb := G.box_near hq hz
+  have hNw : (2 : ℤ) < (SequenceAverages.N0 (walkSeq G.S G.n G.mw G.hmw G.hC) : ℤ) := hN
+  have hNw' : (2 : ℤ) < (SequenceAverages.N0 (walkSeq G.S' G.n G.mw G.hmw' G.hC') : ℤ) := hN'
+  have hm : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ 1) →
+      G.τ.map (LatticePaths.ofs z v) = LatticePaths.ofs (G.τ.map z) (v ∘ G.τ.σ.symm) := fun v hv =>
+    G.τ.map_ofs hzX (hb v fun i => (hv i).trans hR1).1 (fun i => by have := hv i; omega)
+      fun i => by have := hv i; omega
+  refine diffSel_agreeP (fun v hv μ => ?_) (fun v hv => ?_) 𝒟
+  · have hv1 : ∀ i, |v i| ≤ 1 := fun i => by simpa using hv i
+    rw [← hm v hv1]
+    exact (hb v fun i => (hv1 i).trans hR1).2.1 μ
+  · rw [← hm v hv]
+    exact G.τ.transportL_map_mem g (hb v fun i => (hv i).trans hR1).1 (hb v fun i => (hv i).trans hR1).1
+
+/-- **`1_{Ω_D}h²_□`** at the sites of `X`. -/
+lemma h2c_map {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
+    {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q) {z : Site (SequenceAverages.N0 G.T)} (hz : z ∈ G.X)
+    (h1 : h2c G.hD q z ≠ 0 ∨ h2c G.hD' (G.cm q) (G.τ.map z) ≠ 0) :
+    h2c G.hD' (G.cm q) (G.τ.map z) = h2c G.hD q z := by
+  have hc : (G.T').ef (G.τ.map z) ∈ G.ΩD' ↔ (G.T).ef z ∈ G.ΩD := G.hDcorr z hz
+  have h := G.hmapH hq z hz (h1.imp (fun h h0 => h (h2c_zero G.hD h0)) fun h h0 => h (h2c_zero G.hD' h0))
+  unfold h2c h2D
+  rw [h]
+  by_cases hx : (G.T).ef z ∈ G.ΩD
+  · rw [ite_eq_left hx, ite_eq_left (hc.2 hx)]
+  · rw [ite_eq_right hx, ite_eq_right fun h => hx (hc.1 h)]
+
+/-- **`eq:walk-locality` for `1_{Ω_D}h²_□D^*_𝐔`** (`lem:local-units`(ii)). -/
+theorem famTransport_cutDs [NeZero N] (𝔔 : DomFamily (S := G.T) (hM := G.hM) (hR := G.hR) (N := N)) (RW : ℕ) :
     FamTransport G.τ G.hk (G.τ.transportF1 (N := N) G.X) (fun f => G.τ.transportL (N := N) G.X f) 𝔔
       (fun ω => ω.X) (fun ω => ω.X) (G.ω1 RW)
       (fun q Φ => LinearMap.toContinuousLinearMap
-        (SequenceOperators.Ds1L (PairConcrete.aC G.T) Φ.U ∘ₗ HL (fun x => hWDir _ G.hM G.hR G.hD q.1 x ^ 2)))
+        (hmulL (h2c G.hD q.1) ∘ₗ SequenceOperators.Ds1L (PairConcrete.aC G.T) Φ.U))
       (G.ω1' RW)
       (fun q Φ => LinearMap.toContinuousLinearMap
-        (SequenceOperators.Ds1L (PairConcrete.aC G.T') Φ.U ∘ₗ HL (fun x => hWDir _ G.hM' G.hR' G.hD' q.1 x ^ 2))) :=
+        (hmulL (h2c G.hD' q.1) ∘ₗ SequenceOperators.Ds1L (PairConcrete.aC G.T') Φ.U)) :=
   G.famTransport_one _ _ 𝔔 RW _ _ fun q q' hq' Φ Φ' hok A => by
     obtain ⟨c', hc'⟩ := q'
     simp only at hq'
     subst hq'
     simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.comp_apply]
-    have hH : HL (fun x => hWDir _ G.hM' G.hR' G.hD' (G.cm q.1) x ^ 2) (G.τ.transportF1 G.X A) =
-        G.τ.transportF1 G.X (HL (fun x => hWDir _ G.hM G.hR G.hD q.1 x ^ 2) A) := by
-      funext ν'
-      obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν'
-      rw [GridMap.transportF1_apply]
-      refine Eq.trans ?_ (G.h2_transport hok (A ν))
-      exact congrArg (hmulL fun x => hWDir _ G.hM' G.hR' G.hD' (G.cm q.1) x ^ 2) (GridMap.transportF1_apply G.τ G.X A ν)
-    rw [hH]
-    show Ds1 (PairConcrete.aC G.T') Φ'.U _ = G.τ.transportL G.X (Ds1 (PairConcrete.aC G.T) Φ.U _)
-    rw [Ds1_eq, Ds1_eq, map_sum]
+    obtain ⟨hs, hs'⟩ := G.hsuppX hok
+    refine mul_transport' G.τ (h2c G.hD q.1) (h2c G.hD' (G.cm q.1))
+      (fun z hz => ⟨hs z fun h0 => hz (h2c_zero G.hD h0), hs z fun h0 => hz (h2c_zero G.hD h0)⟩)
+      (fun y hy => hs' y fun h0 => hy (h2c_zero G.hD' h0)) (fun z hz h1 => G.h2c_map hok hz h1)
+      (SequenceOperators.Ds1L (PairConcrete.aC G.T) Φ.U A) _ fun z hzX hz => ?_
+    have hze : z ∈ enl q.1 0 := hWDir_ne_enl G.hD q.1 fun h0 => hz (h2c_zero G.hD h0)
+    show Ds1 (PairConcrete.aC G.T') Φ'.U _ (G.τ.map z) = Ds1 (PairConcrete.aC G.T) Φ.U A z
+    rw [Ds1_eq, Ds1_eq, Finset.sum_apply, Finset.sum_apply]
     refine (Equiv.sum_comp G.τ.σ _).symm.trans (Finset.sum_congr rfl fun μ _ => ?_)
-    rw [map_smul, GridMap.transportF1_apply]
+    rw [GridMap.transportF1_apply]
     show ((SequenceAverages.a0 G.T' : ℝ) : ℂ)⁻¹ • diffSel Φ'.U (permSel G.τ.σ (some (true, μ)))
-        (G.τ.transportL G.X (hmulL (fun x => hWDir _ G.hM G.hR G.hD q.1 x ^ 2) (A μ))) =
-      ((SequenceAverages.a0 G.T : ℝ) : ℂ)⁻¹ • G.τ.transportL G.X (diffSel Φ.U (some (true, μ))
-        (hmulL (fun x => hWDir _ G.hM G.hR G.hD q.1 x ^ 2) (A μ)))
-    rw [G.diffSel_transport hok _ (G.h2_supp q.1 (A μ)) _, G.a0_eq]
+        (G.τ.transportL G.X (A μ)) (G.τ.map z) =
+      ((SequenceAverages.a0 G.T : ℝ) : ℂ)⁻¹ • diffSel Φ.U (some (true, μ)) (A μ) z
+    rw [G.diffSel_near hok (A μ) hzX hze, G.a0_eq]
 
 /-- **`eq:walk-locality` for `Q'h²_□`** (`lem:local-units`(ii)). -/
 theorem famTransport_luQd [NeZero N] (𝔔 : DomFamily (S := G.T) (hM := G.hM) (hR := G.hR) (N := N)) (RW : ℕ) :

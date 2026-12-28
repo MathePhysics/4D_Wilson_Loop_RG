@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.ParamLocalisationE
 public import CoreLean.SF2
 public import CoreLean.SF4
 

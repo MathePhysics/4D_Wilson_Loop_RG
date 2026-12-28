@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LACubeDataRep
 public import CoreLean.LAKCube19
 
 @[expose] public section
@@ -152,14 +153,15 @@ theorem hKC_grid_gauge {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg
       {αl₀ αl₁ : ℝ} (hαl₀ : 0 < αl₀) (hαl₁ : 0 < αl₁) (hsml : (G.S.L : ℝ) ^ G.S.mM * (αl₀ + αl₁) ≤ cdl)
       {α₀ α₁ : ℝ} (hα₀e : α₀ = 2 * Cdl * (αl₀ + αl₁)) (hα₁e : α₁ = Cdl * αl₁)
       (E : ℕ → TermFamily (N := N) G.S) (E' : ℕ → TermFamily (N := N) G.S')
+      (𝒟 : ∀ (_ : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))), Set (PairOn (N := N) G.T X))
       (hE : ∀ (j : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))) (z : Tor (ellT G.T.L G.T.mT)),
         (OldTerm.triple j X z : OldTerm G.S).Mem OD →
         (∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ X → G.T.ef x ∈ centreYc G.S G.n G.mw G.hmw G.hC Y) →
         ∀ (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' (G.domMap j X))
-          (p : PairOn (N := N) G.T X), p ∈ pairSpace₂ Q j X αt₀ αt₁ →
+          (p : PairOn (N := N) G.T X), p ∈ 𝒟 j X →
         E' j (G.domMap j X) (pairPush hXX hXX' p) (G.cellMap z) = E j X p z)
-      (hreg : ∀ j, 1 ≤ j → j ≤ G.n → ∃ (E₀ κ : ℝ) (T : RegularTerms (S := G.S) Q j αt₀ αt₁ E₀ κ)
-        (T' : RegularTerms (S := G.S') Q' j αt₀ αt₁ E₀ κ), E j = T.E ∧ E' j = T'.E)
+      (hreg : ∀ j, 1 ≤ j → j ≤ G.n → ∃ (E₀ κ : ℝ) (T : OldFamily (S := G.S) Q j αt₀ αt₁ E₀ κ)
+        (T' : OldFamily (S := G.S') Q' j αt₀ αt₁ E₀ κ), E j = T.E ∧ E' j = T'.E ∧ ∀ X, T.dom.set X ⊆ 𝒟 j X)
       (β β' : ℕ → ℝ) (hβ : ∀ j, β' j = β j)
       (cZ : ∀ (τ : OldTerm G.S) (hj : τ.scale ≤ G.S.k), ZoneChart G.S Q (box G.S G.n τ) τ.scale hj)
       (cZ' : ∀ (τ : OldTerm G.S') (hj : τ.scale ≤ G.S'.k), ZoneChart G.S' Q' (box G.S' G.n τ) τ.scale hj)
@@ -260,14 +262,14 @@ theorem hKC_grid_gauge {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg
   obtain ⟨a, Cct, c₀, cdl, Cdl, ha, hCct, hc₀, hcdl, hCdl, hcdlE, hCdlE, hK⟩ := hKC_grid_layer (hG := hG) hGc hconn hN R₀ hR₀ P₀ hP₀
   refine ⟨a, Cct, c₀, cdl, Cdl, ha, hCct, hc₀, hcdl, hCdl, hcdlE, hCdlE, ?_⟩
   intro G _ hmM hvd hdN hdN' hTM hTM' hmn hmn' hMs hMs' h3s Y hR OD OD' hNt hR27 hΩ2 hL15 hn1 Q hmcS Q' hQ' hSL hSame
-    hϱ hM hβd hmc αt₀ αt₁ hα₀ hα₁ hα₀a hα₁a αl₀ αl₁ hαl₀ hαl₁ hsml α₀ α₁ hα₀e hα₁e E E' hE hreg β β' hβ cZ cZ' gg gg'
+    hϱ hM hβd hmc αt₀ αt₁ hα₀ hα₁ hα₀a hα₁a αl₀ αl₁ hαl₀ hαl₁ hsml α₀ α₁ hα₀e hα₁e E E' 𝒟 hE hreg β β' hβ cZ cZ' gg gg'
     Uc U₀ Fc Uc' U₀' Fc' C₁₇ η hC₁₇ hη hx hηs hNtm hgg hgg'
   choose ch hch using fun c : {k : Fin 4 → Fin (stepQ G.S (Fin.last G.n)) // IsGood G.S (Fin.last G.n) k} =>
     hgg (Fin.last G.n) c
   choose ch' hch' using fun c : {k : Fin 4 → Fin (stepQ G.S' (Fin.last G.n)) // IsGood G.S' (Fin.last G.n) k} =>
     hgg' (Fin.last G.n) c
   exact hK G hmM hvd hdN hdN' hTM hTM' hmn hmn' hMs hMs' h3s hR OD OD' hNt hR27 hΩ2 hL15 hn1 Q hmcS Q' hQ' hSL hSame
-    hϱ hM hβd hmc hα₀ hα₁ hα₀a hα₁a hαl₀ hαl₁ hsml hα₀e hα₁e E E' hE hreg β β' hβ cZ cZ' gg gg' Uc U₀ Fc Uc' U₀' Fc'
+    hϱ hM hβd hmc hα₀ hα₁ hα₀a hα₁a hαl₀ hαl₁ hsml hα₀e hα₁e E E' 𝒟 hE hreg β β' hβ cZ cZ' gg gg' Uc U₀ Fc Uc' U₀' Fc'
     ch ch' (fun c q U A' => ((hch c).1 q U A').1) (fun c q U A' => ((hch c).1 q U A').2)
     (fun c q U A' => ((hch' c).1 q U A').1) (fun c q U A' => ((hch' c).1 q U A').2) hC₁₇ hη hx hηs hNtm
     (fun c => (hch c).2.1)

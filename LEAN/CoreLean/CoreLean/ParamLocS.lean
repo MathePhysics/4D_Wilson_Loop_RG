@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.ParamLocR
+public import CoreLean.KindsData
+public import CoreLean.ParamLocA
 
 @[expose] public section
 

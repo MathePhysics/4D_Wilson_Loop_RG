@@ -66,7 +66,7 @@ theorem gwF_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
       S.toContSeq.r1 (3 / 8) (dsf0 S) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {q : Cube S hM hR}
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] {q : Cube S hM hR}
         (hq : (toDomainsDirichlet S hM hR hD).InD q)
         (U : Config N (SequenceAverages.N0 S)) {α α₁ : ℝ}, 0 ≤ α → 0 ≤ α₁ → α + α₁ ≤ c →
         smallCfg G q.1 (enl q 9) U α α₁ →
@@ -96,7 +96,7 @@ theorem gwF_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
       (by positivity))))
   refine ⟨max m₁ (max m₂ m₃), le_trans hm₁ (le_max_left _ _), c, hcpos, KoW, CW', Koₜ, Cₜ, KoW₂, CW₂, Koₜ₂, Cₜ₂,
     C1, C2, hC10, hC20, ?_⟩
-  intro S hSh hML hM3 hTor hRM21 hsum hM hR e m' hme heM he hmm hRe hD q hq U α α₁ hα hα₁ hc hU
+  intro S hSh hML hM3 hTor hRM21 hsum hM hR e m' hme heM he hmm hRe ΩD hD hWD q hq U α α₁ hα hα₁ hc hU
   have hSL : S.L = 2 * h₀ + 1 := by rw [L_eq S, hSh]
   have hLS : Lr = (S.L : ℝ) := by rw [hLr, hSL]
   have hRe' : 21 * (2 * h₀ + 1) ≤ S.L ^ (e - m') := by rw [← hSL]; exact hRe
@@ -140,17 +140,17 @@ theorem gwF_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
     hSmallV.le_params (by linarith) le_rfl
   have hsc : c - α₁ + α₁ = c := sub_add_cancel c α₁
   -- the kernels at `V`
-  have hker := (hKer S hSL hM hR hme heM he hm1 hRe' hD (wideDom_univ S) V V (fun _ _ _ => rfl) (c - α₁) α₁
+  have hker := (hKer S hSL hM hR hme heM he hm1 hRe' hD Fact.out V V (fun _ _ _ => rfl) (c - α₁) α₁
     (by linarith) hα₁ (by rw [hsc]; exact h32) (by rw [hsc]; exact hca₁) q hq hSmallV').abs
-  rw [scalarCubeDir_univ hM hR hme heM hD hq, hsc] at hker
+  rw [hsc] at hker
   have hker' : ClippedVectorKernel (cubeT hM hR hq' hme heM) V (vectorCubeGreen hM hR hme heM hD hG V q)
       (gwKv (cubeT hM hR hq' hme heM) N KoW CW' Koₜ Cₜ (18 * (S.L : ℝ) ^ 2 * c))
       (gwKg (cubeT hM hR hq' hme heM) N KoW CW' Koₜ Cₜ (18 * (S.L : ℝ) ^ 2 * c)) := by
     rw [vectorCubeGreen_cubeT hme heM hD hG V hq]
     exact hker
-  have hhol := cvsghk_abs (hHol S hSL hM hR hme heM he hm2 hRe' hD (wideDom_univ S) V V (fun _ _ _ => rfl)
+  have hhol := cvsghk_abs (hHol S hSL hM hR hme heM he hm2 hRe' hD Fact.out V V (fun _ _ _ => rfl)
     (c - α₁) α₁ (by linarith) hα₁ (by rw [hsc]; exact h32) (by rw [hsc]; exact hca₂) q hq hSmallV')
-  rw [scalarCubeDir_univ hM hR hme heM hD hq, hsc] at hhol
+  rw [hsc] at hhol
   have hhol' : ClippedVectorGradientHolderKernel (cubeT hM hR hq' hme heM) V
       (vectorCubeGreen hM hR hme heM hD hG V q) β (7 / 8 * dsf1 (cubeT hM hR hq' hme heM) N)
       (gwFh (cubeT hM hR hq' hme heM) N KoW₂ CW₂ Koₜ₂ Cₜ₂ (18 * (S.L : ℝ) ^ 2 * c) β) := by

@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.TW23
-public import CoreLean.TW2
 public import CoreLean.SupW22
+public import CoreLean.TW20
+public import CoreLean.TW23
 
 @[expose] public section
 
@@ -61,9 +61,9 @@ theorem transposed_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Li
     have : 0 ≤ BbOf R₀ N C₁ C₂ * R₀.toContSeq.c1 (3 / 16) (dsf0 R₀) := mul_nonneg hBb0 hc10
     linarith
   refine ⟨max (max (max m₀A m₀B) (max m₀F m₀H)) (max m₀L m₀I), e₀A, max (max m_wA 3) mT, awA, cw,
-    max (max 1 Cw2) (max (2 * BiL) (max (2 * BId) (2 * B3))), 3 / 8 * dsf0 R₀, hawA, hcw0,
+    max (max 1 Cw2) (max (2 * BiL) (max (2 * BId) (2 * (OutC R₀ * B3)))), 3 / 8 * dsf0 R₀, hawA, hcw0,
     le_trans (le_max_left _ _) (le_max_left _ _), by have := dsf0_pos R₀; positivity, ?_⟩
-  intro S hSL hM hR e m' hme heM hT he hm he₀ hmw hRe hnn hRM hsize RW hD
+  intro S hSL hM hR e m' hme heM hT he hm he₀ hmw hRe hnn hRM hsize RW ΩD hD hWD
   intro 𝔔 a0c Gloc Δ Glat H J good F0 E3 emb psi LapC
   -- the thresholds at `S`
   have hm₀A' : m₀A ≤ m' :=
@@ -126,7 +126,7 @@ theorem transposed_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Li
   have hαS : alphaW S cw ≤ 1 := by unfold alphaW; rw [hLS]; exact hα1
   have hN' := card_scalar_dirichlet_adjacent_le hM hR hD
   -- the constants at `S`
-  set Ct := max (max 1 Cw2) (max (2 * BiL) (max (2 * BId) (2 * B3))) with hCtdef
+  set Ct := max (max 1 Cw2) (max (2 * BiL) (max (2 * BId) (2 * (OutC R₀ * B3)))) with hCtdef
   have hCwS : CwOf S N C₁ C₂ = CwOf R₀ N C₁ C₂ := CwOf_congr hSL N C₁ C₂
   have hCw2S : Cw2 = CwOf S N C₁ C₂ + BbOf S N C₁ C₂ * S.toContSeq.c1 (3 / 16) (dsf0 S) := by
     rw [hCw2, hCwS, BbOf_congr hSL, CoreLean.SFBounds.c1_congr hSL, hds]
@@ -152,7 +152,7 @@ theorem transposed_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Li
         Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))),
       (∀ w, LieCQuad G (v + φ w)) →
       Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw)
-        (scalarWalk hD RW (wideDom_univ S) q l hq hc).X (Quad.move U v) →
+        (scalarWalk hD RW Fact.out q l hq hc).X (Quad.move U v) →
       AnalyticAt ℂ (fun w => LinearMap.toContinuousLinearMap
         ((((SequenceAverages.a0 S : ℝ) : ℂ)) ^ 2 • WalksG.walkTerm
           (DeltaS S.toDomSeq (Quad.move U (v + φ w)).U (Wf S (Quad.move U (v + φ w)).U)) (hCDir (N := N) S hM hR hD)
@@ -190,13 +190,13 @@ theorem transposed_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Li
       (toDomainsDirichlet S hM hR hD).InD =>
       WalksG.walkTerm (DeltaS S.toDomSeq Φ.U (Wf S Φ.U)) (hCDir (N := N) S hM hR hD)
         (fun r => cinv (piD (scalarCubeDir (S := S) hM hR hme heM hD r)) (scalarCubeOp hM hR hme heM hD Φ.U r))
-        j.1.1 j.1.2 f) (cinv (piD (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT))))) (DeltaS S.toDomSeq Φ.U
+        j.1.1 j.1.2 f) (cinv (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq Φ.U
           (Wf S Φ.U)) f) := fun Φ hgood f => by
     have h := hSum S hSL hM hR hme heM hT he hm₀A' he₀ hmwA' hRe hnn hRM hD Φ.U hgood.2 1 f
     simpa only [one_smul] using h
   refine ⟨?_, ?_, ?_, ?_⟩
   · -- (i) the walks of `G'` with their Laplacians
-    refine ⟨fun j => scalarWalk hD RW (wideDom_univ S) j.1.1 j.1.2 j.2.1 j.2.2, fun j => rfl, ?_⟩
+    refine ⟨fun j => scalarWalk hD RW Fact.out j.1.1 j.1.2 j.2.1 j.2.2, fun j => rfl, ?_⟩
     intro K
     have hCwle : Cw S N (dsf0 S) (alphaW S cw) C₁ C₂ ≤ |Cw S N (dsf0 S) 1 C₁ C₂| :=
       (Cw_mono S hαS C₁ C₂ hC₂).trans (le_abs_self _)
@@ -238,7 +238,7 @@ theorem transposed_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Li
     · intro Φ hgood f
       exact hSum S hSL hM hR hme heM hT he hm₀A' he₀ hmwA' hRe hnn hRM hD Φ.U hgood.2 (a0c ^ 2) f
   · -- (ii) the transposed walks with the identity source
-    refine ⟨fun j => scalarWalkRev hD RW (wideDom_univ S) j.1.1 j.1.2 j.2.1 j.2.2, fun j => rfl, ?_⟩
+    refine ⟨fun j => scalarWalkRev hD RW Fact.out j.1.1 j.1.2 j.2.1 j.2.2, fun j => rfl, ?_⟩
     intro K
     have hρε2 : 0 < 7 / 8 * dsf0 S - 2 * (Real.log S.L / ((S.R * S.L ^ S.mM : ℕ) : ℝ)) := by
       linarith only [hε, hds0]
@@ -274,10 +274,10 @@ theorem transposed_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Li
         rfl
       · rfl
   · -- (iii) the identity
-    intro q Φ hq hΦ f
-    exact hId S hSL hM hR hme heM he hm₀I' hRe hT hRM hr38 hD cw hcw0 h864S h486IS q Φ hq hΦ f
+    intro q Φ hq hΦ f hf
+    exact hId S hSL hM hR hme heM he hm₀I' hRe hT hRM hr38 hD cw hcw0 h864S h486IS q Φ hq hΦ f hf
   · -- (iii) the family
-    refine ⟨fun j => scalarWalkRev hD RW (wideDom_univ S) j.1.1 j.1.2 j.2.1 j.2.2, fun j => rfl, ?_⟩
+    refine ⟨fun j => scalarWalkRev hD RW Fact.out j.1.1 j.1.2 j.2.1 j.2.2, fun j => rfl, ?_⟩
     intro K
     set lam := Real.log S.L / ((S.R * S.L ^ S.mM : ℕ) : ℝ) with hlam
     have hρε3 : 0 < (7 / 8 * dsf0 S - 3 * lam) - lam := by linarith only [hε, hds0]
@@ -293,7 +293,7 @@ theorem transposed_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Li
       hK0 (hK_bound S N hcw0.le hβ0 hβ1 hC₂) (le_max_left _ _) hKt (ρ := 7 / 8 * dsf0 S - 3 * lam) (ε := lam)
       rfl rfl hρε3 hsum3 hδ0' hδσ3 hθ hPos3 (hZero3_of N cw β C₁ C₂) hN' hCw2S0 hcondS hFrS hWadm hHoloS hcone
     refine ⟨⟨_, hfam.mono_const ?_⟩, ?_⟩
-    · rw [hB3S]
+    · rw [hB3S, OutC_congr hSL]
       exact le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) (le_max_right _ _)
     · intro Φ hgood s _ _
       have hT := walkT_hasSum hme heM hD Φ.U _ (cinv_transpP _ Φ.U) (hFat Φ hgood) (LapM Φ.U s.2.1)

@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.MW4c1d
+public import CoreLean.VW4g3
+public import CoreLean.MW4c1a
 
 @[expose] public section
 
@@ -13,7 +14,7 @@ a quadruple admissible for the radii up to `R_W` is admissible for the radii up 
 domains `𝔔_Y ⊆ 𝔔_u ⊆ 𝔔_w` for smaller constants, the closure of `𝔔_u`, `𝔔_w`, `𝔔_Y` under the reset `(𝐔, 0, 0, 0)`, and
 the restriction of data to `Ω_D = 𝕋`.
 * `RWalk.lift`, `Admissible.down`, `IsWalkFamily.lift`, `lift_radius`, `reset_U`, `QY_mono_cE`, `QY_sub_Qu`,
-  `Qu_mono'`, `Qu_sub_Qw`, `Qu_reset`, `Qw_reset`, `QY_reset`, `data_rest_univ`, `frameD_of_vw`. -/
+  `Qu_mono'`, `Qu_sub_Qw`, `Qu_reset`, `Qw_reset`, `QY_reset`, `frameD_of_vw`. -/
 
 open scoped Matrix.Norms.L2Operator
 
@@ -110,14 +111,8 @@ lemma Qw_reset (G : GaugeGroup N) (c : ℝ) (q : Cube S hM hR) (r : ℕ) (Φ : Q
   · exact h
   · exact Set.mem_univ _
 
-/-- **The data restricted to `Ω_D = 𝕋`** are the data. -/
-lemma data_rest_univ (ν : SequenceIndex.LBond S → Matrix (Fin N) (Fin N) ℂ) :
-    (dataKind (N := N) S).rest (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))) ν = ν := by
-  funext c
-  simp [dataKind]
-
 /-- **`vwFrameHyp` is `FrameProviderD`** (the same frames at the cubes of `𝒟`). -/
-lemma frameD_of_vw {G : GaugeGroup N} {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {c : ℝ}
+lemma frameD_of_vw {G : GaugeGroup N} {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {c : ℝ}
     (h : vwFrameHyp hD G c) : FrameProviderD G hD c := fun q Φ hq hΦ => h q Φ hq hΦ
 
 end WalkFamilies

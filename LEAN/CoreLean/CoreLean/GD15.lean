@@ -30,11 +30,11 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ (Fine → Mat)
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 local notation "cl" => LinearMap.toContinuousLinearMap
 local notation "RY" Y => restCLM S N (⋃ y ∈ Y, (blockOf y : Set (Site (SequenceAverages.N0 S))))
 
@@ -97,9 +97,9 @@ lemma gwA_chi {G : GaugeGroup N} (hG : G.LieInput) (κ : Fin 4) (U : Config N (S
     congr 1
     funext w
     exact inC_idem hM hR w
-  show (DdL true U κ * ((piF0 hG Set.univ : Op) * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U) * Qsd S U)
+  show (DdL true U κ * ((piF0 hG Set.univ : Op) * Gqaop hM hR hme heM hD hq U) * Qsd S U)
       (hmulL (inC hM hR (q := q)) (hmulL (inC hM hR (q := q)) g)) =
-    (DdL true U κ * ((piF0 hG Set.univ : Op) * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U) * Qsd S U)
+    (DdL true U κ * ((piF0 hG Set.univ : Op) * Gqaop hM hR hme heM hD hq U) * Qsd S U)
       (hmulL (inC hM hR (q := q)) g)
   rw [hχ]
 
@@ -122,38 +122,38 @@ lemma rest_gwG (hM3 : 3 ≤ S.mM) (hL4 : 4 ≤ S.L) [NeZero N] {G : GaugeGroup N
 theorem gwTerms_DG (hM3 : 3 ≤ S.mM) (hL4 : 4 ≤ S.L) {G : GaugeGroup N} (hG : G.LieInput)
     (U : Config N (SequenceAverages.N0 S)) (hUc : ∀ μ x, U μ x ∈ G.complexified)
     (hWS : ∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y, Wf S U y x ∈ G.complexified)
-    (hΔ : IsUnit (DeltaC S U)) {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q) (κ : Fin 4) :
+    (hΔ : IsUnit (CompressedInverse.ckern (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq U (Wf S U)))) {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q) (κ : Fin 4) :
     (cl (DdL true U κ * gwTerms hG hM hR hme heM hD U hq)).comp (cl (gwG hG hM hR hme heM hD U q)) =
-      -(((cl (DdL true U κ * (piF0 hG Set.univ * Gaop U))).comp ((cl (gwZP hme heM hD hq U)).comp
+      -(((cl (DdL true U κ * (piF0 hG Set.univ * Gaop ΩD U))).comp ((cl (gwZP hme heM hD hq U)).comp
           ((cl (blockSiteInverse hG S DD U)).comp ((RY (YinC q)).comp
-            (cl (Qd S U * (piF0 hG Set.univ * Gaop U))))))).comp (cl (gwG hG hM hR hme heM hD U q))) +
+            (cl (Qd S U * (piF0 hG Set.univ * Gaop ΩD U))))))).comp (cl (gwG hG hM hR hme heM hD U q))) +
         ((cl (gwA hme heM hD hG κ U hq)).comp ((cl (blockSiteInverse hG S DD U)).comp
-          ((cl (gwRho1 hG hM hR hme heM hD U q)).comp (cl (Qd S U * (piF0 hG Set.univ * Gaop U)))))).comp
+          ((cl (gwRho1 hG hM hR hme heM hD U q)).comp (cl (Qd S U * (piF0 hG Set.univ * Gaop ΩD U)))))).comp
           (cl (gwG hG hM hR hme heM hD U q)) +
         ((cl (gwA hme heM hD hG κ U hq)).comp ((cl (blockSiteInverse hG S DD U)).comp
           ((RY {y : Bp S | WalkLocal.chiC hM hR (q := q) y.1 ≠ 0}).comp
-            ((cl (Qd S U * (piF0 hG Set.univ * Gaop U))).comp ((cl (Gaop U)).comp
-              ((cl (gwZR hme heM hD hG hq U)).comp (cl (Qd S U * (piF0 hG Set.univ * Gaop U))))))))).comp
+            ((cl (Qd S U * (piF0 hG Set.univ * Gaop ΩD U))).comp ((cl (Gaop ΩD U)).comp
+              ((cl (gwZR hme heM hD hG hq U)).comp (cl (Qd S U * (piF0 hG Set.univ * Gaop ΩD U))))))))).comp
           (cl (gwG hG hM hR hme heM hD U q)) +
         ((cl (gwA hme heM hD hG κ U hq)).comp ((cl (blockSiteInverse hG S DD U)).comp
           ((RY {y : Bp S | WalkLocal.chiC hM hR (q := q) y.1 ≠ 0}).comp
-            ((cl (Qd S U * (piF0 hG Set.univ * Gaop U))).comp
-              ((cl (gwZR2 hme heM hD hG hq U)).comp (cl (Qd S U * (piF0 hG Set.univ * Gaop U)))))))).comp
+            ((cl (Qd S U * (piF0 hG Set.univ * Gaop ΩD U))).comp
+              ((cl (gwZR2 hme heM hD hG hq U)).comp (cl (Qd S U * (piF0 hG Set.univ * Gaop ΩD U)))))))).comp
           (cl (gwG hG hM hR hme heM hD U q)) -
         ((cl (gwA hme heM hD hG κ U hq)).comp ((RY (YinC q)).comp ((cl (blockSiteInverse hG S DD U)).comp
           ((RY {y : Bp S | WalkLocal.chiC hM hR (q := q) y.1 = 0}).comp
-            ((cl (Qd S U * (piF0 hG Set.univ * Gaop U))).comp ((cl (piF0 hG Set.univ * Gaop U)).comp
-              ((cl (gwQ1E hme heM hD hG U q)).comp (cl (Qd S U * (piF0 hG Set.univ * Gaop U)))))))))).comp
+            ((cl (Qd S U * (piF0 hG Set.univ * Gaop ΩD U))).comp ((cl (piF0 hG Set.univ * Gaop ΩD U)).comp
+              ((cl (gwQ1E hme heM hD hG U q)).comp (cl (Qd S U * (piF0 hG Set.univ * Gaop ΩD U)))))))))).comp
           (cl (gwG hG hM hR hme heM hD U q)) -
-        (cl (gwB hme heM hD hG κ U hq)).comp ((cl (piF0 hG Set.univ * Gaop U)).comp
+        (cl (gwB hme heM hD hG κ U hq)).comp ((cl (piF0 hG Set.univ * Gaop ΩD U)).comp
           (cl (gwZU hme heM hD hG hq U))) +
-        ((cl (DdL true U κ * (piF0 hG Set.univ * Gaop U) * Qsd S U)).comp ((RY (YoutC q)).comp
+        ((cl (DdL true U κ * (piF0 hG Set.univ * Gaop ΩD U) * Qsd S U)).comp ((RY (YoutC q)).comp
           ((cl (blockSiteInverse hG S DD U)).comp ((ContinuousLinearMap.id ℂ (Fine → Mat)).comp
-            ((cl (Qd S U * (piF0 hG Set.univ * Gaop U))).comp ((RY (YhG q)).comp (RY (YhG q)))))))).comp
+            ((cl (Qd S U * (piF0 hG Set.univ * Gaop ΩD U))).comp ((RY (YhG q)).comp (RY (YhG q)))))))).comp
           (cl (gwG hG hM hR hme heM hD U q)) +
-        ((cl (DdL true U κ * (piF0 hG Set.univ * Gaop U) * Qsd S U)).comp ((RY (YinC q)).comp
+        ((cl (DdL true U κ * (piF0 hG Set.univ * Gaop ΩD U) * Qsd S U)).comp ((RY (YinC q)).comp
           ((cl (blockSiteInverse hG S DD U)).comp ((RY (YoutC q)).comp
-            ((cl (Qd S U * (piF0 hG Set.univ * Gaop U))).comp ((RY (YhG q)).comp (RY (YhG q)))))))).comp
+            ((cl (Qd S U * (piF0 hG Set.univ * Gaop ΩD U))).comp ((RY (YhG q)).comp (RY (YhG q)))))))).comp
           (cl (gwG hG hM hR hme heM hD U q)) -
         cl (gwT5 hme heM hD hG κ U hq) := by
   have hQv : ∀ v : Fine → Mat, ∀ x, x ∉ detB S.toDomSeq → Qd S U v x = 0 := fun v x hx => Qd_vanish U v hx
@@ -176,7 +176,7 @@ theorem gwTerms_DG (hM3 : 3 ≤ S.mM) (hL4 : 4 ≤ S.L) {G : GaugeGroup N} (hG :
   have e8 : ∀ J, (RY (YhG q)) (gwG hG hM hR hme heM hD U q J) = gwG hG hM hR hme heM hD U q J :=
     fun J => rest_gwG hme heM hD hM3 hL4 hG U hq J
   have e9 : ∀ J, gwZU hme heM hD hG hq U J =
-      (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U)
+      (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM hD hq U)
         (gwG hG hM hR hme heM hD U q J) := fun J => rfl
   have e10 : ∀ J, gwT5 hme heM hD hG κ U hq J =
       (DdL true U κ * gwT5op hme heM hD hG U hq) (gwG hG hM hR hme heM hD U q J) := fun J => rfl
