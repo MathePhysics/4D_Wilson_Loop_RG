@@ -38,13 +38,13 @@ converge along the extraction to those of `P_m` (`TendstoInMatrix`).  The choice
 eigenvectors inside a degenerate eigenspace is free, as [FV]'s "extraction of the matrices" leaves
 it.  The clause quantifies over every universal cover, every threshold `δ ∈ (0, δ₀]` and range
 `D ≥ D₀` of the flux classes, every flux labelling, every choice of the eigenvectors and every
-extraction along which all the matrix entries converge.
-
-For the groups of [FV], existence of a universal cover is stated in
-`GaugeGroup.exists_universalCover` (`sorry`).  Each cover admits flux labellings
-(`FluxLabelling.nonempty`).  For an infinite group and `β_K ≥ 0`,
+extraction along which all the matrix entries converge.  None of these quantifiers is vacuous:
+universal covers exist (`GaugeGroup.exists_universalCover`, from
+`GaugeGroup.finite_fundamentalGroup_of_isSimple` and
+`ContinuousMonoidHom.exists_unitary_apply_ne_one`), flux labellings exist
+(`FluxLabelling.nonempty`), and for an infinite group and `β_K ≥ 0`,
 `exists_isOrderedEigenvectors_halfPeriodTransfer` applies the spectral theorem
-`IsCompactOperator.exists_isOrderedEigenvectors` to `B_K`.  The positivity input
+`IsCompactOperator.exists_isOrderedEigenvectors` to `B_K`; its positivity input
 `transfer_isPositive` remains open.  A common extraction exists
 (`exists_strictMono_tendsto_projection`) since the countably many entries are bounded by `1`.
 
