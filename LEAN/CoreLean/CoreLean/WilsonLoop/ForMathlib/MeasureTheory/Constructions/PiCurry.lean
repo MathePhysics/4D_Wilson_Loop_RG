@@ -3,7 +3,7 @@ module
 public import Mathlib.MeasureTheory.Constructions.Pi
 
 /-!
-# Currying and commuting the factors of a finite product of measures
+# Rearranging the factors of finite products of measures
 
 A finite product of measures indexed by a sigma type `Σ i, κ i` is the iterated product
 `∏_i ∏_{j ∈ κ i}`: currying `(Σ i, κ i) → X` into `∀ i, κ i → X` carries the one to the other
@@ -27,6 +27,10 @@ These are the finite, σ-finite counterparts of Mathlib's `Measure.infinitePi_ma
   `∏_i ∏_j μ i j`.
 * `MeasureTheory.measurePreserving_piComm`: `Function.swap` carries `∏_a ∏_b μ a b` to
   `∏_b ∏_a μ a b`.
+* `MeasureTheory.measurePreserving_castAdd_natAdd`: a product over `Fin (m + n)` is the product of
+  the products over the first `m` and the last `n` indices.
+* `MeasureTheory.Measure.measurePreserving_prodProdProdComm`: `(μa ⊗ μb) ⊗ (μc ⊗ μd)` is carried
+  to `(μa ⊗ μc) ⊗ (μb ⊗ μd)`.
 -/
 
 @[expose] public section
@@ -114,4 +118,38 @@ theorem measurePreserving_piComm (μ : ι → κ → Measure Y) [∀ i j, SigmaF
       (Equiv.prodComm ι κ)).comp ((measurePreserving_curry μ).symm _))
   exact h
 
+/-- **Splitting a finite product of measures over `Fin (m + n)`**: `x ↦ (x ∘ castAdd, x ∘ natAdd)`
+carries `∏_{i < m + n} μ i` to `(∏_{i < m} μ i) ⊗ (∏_{i < n} μ (m + i))`. -/
+theorem measurePreserving_castAdd_natAdd {m n : ℕ} {X : Fin (m + n) → Type*}
+    [∀ i, MeasurableSpace (X i)] (μ : ∀ i, Measure (X i)) [∀ i, SigmaFinite (μ i)] :
+    MeasurePreserving (fun x : ∀ i, X i ↦ (fun i ↦ x (Fin.castAdd n i), fun i ↦ x (Fin.natAdd m i)))
+      (Measure.pi μ)
+      ((Measure.pi fun i ↦ μ (Fin.castAdd n i)).prod (Measure.pi fun i ↦ μ (Fin.natAdd m i))) := by
+  have h := (measurePreserving_sumPiEquivProdPi fun i ↦ μ (finSumFinEquiv i)).comp
+    ((measurePreserving_piCongrLeft μ finSumFinEquiv).symm _)
+  exact h
+
 end MeasureTheory
+
+namespace MeasureTheory.Measure
+
+variable {α β γ δ : Type*} [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ]
+  [MeasurableSpace δ] (μa : Measure α) (μb : Measure β) (μc : Measure γ) (μd : Measure δ)
+  [SFinite μa] [SFinite μb] [SFinite μc] [SFinite μd]
+
+/-- **Rearranging a product of four measures**: `((a, b), (c, d)) ↦ ((a, c), (b, d))` carries
+`(μa ⊗ μb) ⊗ (μc ⊗ μd)` to `(μa ⊗ μc) ⊗ (μb ⊗ μd)`. -/
+theorem measurePreserving_prodProdProdComm :
+    MeasurePreserving (fun p : (α × β) × (γ × δ) ↦ ((p.1.1, p.2.1), (p.1.2, p.2.2)))
+      ((μa.prod μb).prod (μc.prod μd)) ((μa.prod μc).prod (μb.prod μd)) := by
+  -- `(b, (c, d)) ↦ (c, (b, d))`
+  have hmid : MeasurePreserving (fun q : β × (γ × δ) ↦ (q.2.1, (q.1, q.2.2)))
+      (μb.prod (μc.prod μd)) (μc.prod (μb.prod μd)) :=
+    (measurePreserving_prodAssoc μc μb μd).comp
+      ((measurePreserving_swap.prod (MeasurePreserving.id μd)).comp
+        ((measurePreserving_prodAssoc μb μc μd).symm _))
+  have h := ((measurePreserving_prodAssoc μa μc (μb.prod μd)).symm _).comp
+    (((MeasurePreserving.id μa).prod hmid).comp (measurePreserving_prodAssoc μa μb (μc.prod μd)))
+  exact h
+
+end MeasureTheory.Measure

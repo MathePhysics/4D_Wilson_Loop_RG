@@ -26,7 +26,7 @@ the sparse event has probability tending to one (`exists_tendsto_torusGibbs_not_
 
 * `CoreLean.WilsonLoop.hilbertSchmidtNormSq_commutator_projection_halfPeriodTransfer`: the identity
   of fv:278, from the Hilbert–Schmidt norm of an integral operator and the transfer-matrix
-  identity (`lintegral_transferKernelPow_mul`, `sorry`).
+  identity (`lintegral_transferKernelPow_mul`).
 * `CoreLean.WilsonLoop.magneticCommutatorsVanish_of_le`: the commutator estimate
   (`MagneticCommutatorsVanish`) for every coupling sequence `β_K ≥ a K - C`, `a > 0`, and `L ≥ 2`.
 

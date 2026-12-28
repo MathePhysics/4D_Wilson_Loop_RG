@@ -3,7 +3,7 @@ module
 public import CoreLean.WilsonLoop.FixedVolumeGap.Gibbs
 public import CoreLean.WilsonLoop.FixedVolumeGap.Slice
 public import CoreLean.WilsonLoop.FixedVolumeGap.Transfer
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KernelComp
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KernelChain
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiCurry
 public import Mathlib.MeasureTheory.Integral.Pi
 
@@ -43,7 +43,7 @@ identity behind `eq:restricted` and `eq:fluxtrace`.
 * `CoreLean.WilsonLoop.measurePreserving_slice_temporal`: `dU`, slice by slice.
 * `CoreLean.WilsonLoop.lintegral_transferKernelPow_mul`: the transfer-matrix identity, from the two
   statements above and the composition of a kernel around a cycle
-  (`MeasureTheory.lintegral_mul_prod_kernel_cycle`, `sorry`).
+  (`MeasureTheory.lintegral_mul_prod_kernel_cycle`).
 -/
 
 @[expose] public section

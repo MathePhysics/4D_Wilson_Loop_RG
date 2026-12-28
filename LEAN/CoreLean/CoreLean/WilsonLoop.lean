@@ -2980,6 +2980,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertS
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidtBasis
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.InnerSubseq
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.InverseLowerBound
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KernelChain
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KernelComp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KernelHilbertSchmidt
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KernelOperator
