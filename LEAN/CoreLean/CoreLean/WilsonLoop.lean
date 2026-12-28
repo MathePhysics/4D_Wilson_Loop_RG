@@ -1216,6 +1216,7 @@ public import CoreLean.WilsonLoop.Core.LayerPairSpace
 public import CoreLean.WilsonLoop.Core.LayerPotentials
 public import CoreLean.WilsonLoop.Core.LayerRegion
 public import CoreLean.WilsonLoop.Core.LayerRegularData
+public import CoreLean.WilsonLoop.Core.LayerRows
 public import CoreLean.WilsonLoop.Core.LayerRowsFamily
 public import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 public import CoreLean.WilsonLoop.Core.LayerSchur

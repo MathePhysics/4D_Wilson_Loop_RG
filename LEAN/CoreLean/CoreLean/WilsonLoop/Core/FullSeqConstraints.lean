@@ -40,7 +40,7 @@ theorem constraints_of_move (hf : T.IsFull n) (hG : G.LieInput)
     (hm : ∀ c, let b := ((hf.lbondEquiv c).1, (hf.lbondEquiv c).2.cast hl)
       V c = expU (Complex.I • (if b ∈ E then B b.1 b.2 else 0)) * layerData T U c) :
     RetainedNearbyConstraintDefined T V (layerData T U) ∧
-      principalConstraintField T V (layerData T U) = hf.localisationRows hG hl E B := by
+      principalConstraintField T V (layerData T U) = T.localisationRows hG hl E B := by
   have ht : ∃ Q : SeqDom, T = oldSeq Q n := by
     refine ⟨T, ?_⟩
     have hΩ : T.Ω = fun j ↦ if j ≤ n then T.Ω j else ∅ := by

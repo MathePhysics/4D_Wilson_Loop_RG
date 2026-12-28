@@ -294,7 +294,8 @@ field is that of the chart of `StepLocalisationChart` (`exists_stepLocalisationF
 (`StepLocalisationChart.AtBackground.field_one`) and its locality (`paramField_congr_reach`).  For
 a general sequence of domains the operators with parameters live on the layers of the old sequence,
 and the chart has to be built on them: the grid of `StepLocalisationGrid` asks the old sequence to
-be full (`StepLocalisationGrid.full`).  The setting of the localisation expansion
+be full (`StepLocalisationGrid.full`).  The constraint field `𝔟` itself is defined on the layer `n`
+of any sequence (`Lattices.SeqDom.localisationRows`).  The setting of the localisation expansion
 `HistoryTests.BoundaryChangeStep.IsLocalisationSetting` is a setting of a step of the tests without
 large fields, so that the general setting of a step does not reduce to it. -/
 theorem exists_stepParamField [NeZero N] [ConnectedSpace G.carrier] (hG : G.LieInput) {L : ℕ}
@@ -312,6 +313,9 @@ theorem exists_stepParamField [NeZero N] [ConnectedSpace G.carrier] (hG : G.LieI
   -- the field of the localisation expansion in the setting of [WL], which the field is to come
   -- from on the steps whose old sequence is full
   have _ := @exists_stepLocalisationField
+  -- the constraint field `𝔟 = a_n⁻¹B'` on the layer `n` of a general old sequence, whose nonzero
+  -- rows satisfy the hypothesis of `lem:step-field`(i); the chart is to be built on it
+  have _ := @Lattices.SeqDom.scale_eq_and_sc_eq_of_localisationRows_ne_zero
   sorry
 
 end DomainSeq

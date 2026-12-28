@@ -127,7 +127,7 @@ variable {S : H.BoundaryChangeStep e R σ} {hG : G.LieInput} {κ ε CH : ℝ}
     Real.exp (112 * κ) * Real.sqrt N ≤ CH)
 
 local notation "Z" A:max => ZSigma D.hD C.eM n ∅ A
-local notation "rows" => D.full.localisationRows hG D.layer_eq (C.stepBonds hk σ.region)
+local notation "rows" => D.T.localisationRows hG D.layer_eq (C.stepBonds hk σ.region)
 local notation "Φ" => Quad.move (S := D.T) D.U D.v
 
 /-- The field of Core `prop:parameter-field` on a set of centres, with the parameters and
@@ -152,7 +152,7 @@ private theorem small {B : Coarse} (hB : ‖B‖ < ε) (A : Finset (TorOf D.T)) 
   refine le_trans ?_ (mul_le_mul_of_nonneg_left hB.le (Real.sqrt_nonneg _))
   refine (retainedTripleSetLayerNorm_le _ _ _ (by positivity)).2 fun c ↦ ?_
   simpa only [rowsOf, retainedAverageLayerWeight, neg_neg, Real.rpow_one, one_mul] using
-    D.full.ac_mul_norm_localisationRows_le hG D.layer_eq (C.stepBonds hk σ.region) B c.val
+    SeqDom.ac_mul_norm_localisationRows_le hG D.layer_eq (C.stepBonds hk σ.region) B c.val
 
 local notation "Γ" => wallGraph (ZMod (CubeGrid.num (C.pi n hk.le)))
 local notation "box" => cell (piSide (S := D.T) C.eM n)
@@ -230,7 +230,7 @@ private theorem restrict (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε)
     (hsA : ∀ i ∉ A, s i = 0) :
     (D.solution D.cells s B).val = (D.solution (finT (D.selected A)) s B).val :=
   D.mono ∅ D.cells D.centres.subset D.U D.v D.lie D.skew (D.adm.mono (Set.subset_univ _))
-    (rows B) (D.full.localisationRows_mem _ _ _ _) (fun a _ ↦ D.small hradius hB a)
+    (rows B) (SeqDom.localisationRows_mem _ _ _ _) (fun a _ ↦ D.small hradius hB a)
     (D.selected A) (fun c ↦ s (D.index c)) (fun _ ↦ (norm_le_pi_norm _ _).trans_lt hs)
     (fun _ hc ↦ hsA _ fun h ↦ hc (Finset.mem_filter.2 ⟨Finset.mem_univ _, h⟩))
 
@@ -267,8 +267,8 @@ private theorem agree (hs : ‖s‖ < Real.exp κ) (ht : ‖t‖ < Real.exp κ)
     refine hloc (D.region Y) D.U (fun c ↦ t (D.index c)) D.v D.lie D.skew hadm
       (fun _ ↦ (norm_le_pi_norm _ _).trans_lt ht) (D.split hY)
       ⟨fun _ _ ↦ rfl, fun _ _ _ _ ↦ ⟨rfl, rfl⟩, fun _ _ _ _ _ _ _ ↦ rfl⟩ ?_
-      _ _ (fun c ↦ D.full.localisationRows_mem _ _ _ B c.val)
-      (fun c ↦ D.full.localisationRows_mem _ _ _ B' c.val)
+      _ _ (fun c ↦ SeqDom.localisationRows_mem _ _ _ B c.val)
+      (fun c ↦ SeqDom.localisationRows_mem _ _ _ B' c.val)
       (D.small hradius hB a) (D.small hradius hB' a) ?_
     · rintro c _ ⟨z, hz, hzc⟩
       unfold extendParam
@@ -316,10 +316,10 @@ theorem differentiableAt_and_norm_le (hn : 1 ≤ n) (hs : ‖s‖ < Real.exp κ)
   have h := step_field_i hG (D.pf ∅) D.hC (by omega) (by omega) D.hθ D.hr
     D.cells D.centres.subset D.U (fun c ↦ s (D.index c)) D.v D.lie D.skew
     (D.adm.mono (Set.subset_univ _)) (fun _ ↦ (norm_le_pi_norm _ _).trans_lt hs)
-    _ (fun c ↦ D.full.localisationRows_mem _ _ _ B c.val) (D.small hradius hB D.cells)
+    _ (fun c ↦ SeqDom.localisationRows_mem _ _ _ B c.val) (D.small hradius hB D.cells)
     (fun c _ ↦ ⟨D.full.scale_eq c.val, D.full.sc_eq _⟩)
     (Bb := Real.sqrt N * ‖B‖) (by positivity)
-    (fun c ↦ D.full.ac_mul_norm_localisationRows_le _ _ _ B c.val)
+    (fun c ↦ SeqDom.ac_mul_norm_localisationRows_le _ _ _ B c.val)
   constructor
   · let τ : W →L[ℂ] (D.cells → ℂ) := ContinuousLinearMap.pi fun c ↦
       (ContinuousLinearMap.proj (D.index c)).comp (ContinuousLinearMap.fst ℂ _ _)

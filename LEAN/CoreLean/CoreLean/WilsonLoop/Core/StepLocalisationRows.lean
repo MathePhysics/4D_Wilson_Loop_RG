@@ -1,25 +1,22 @@
 module
 
 public import CoreLean.WilsonLoop.Core.FullSeqLayers
+public import CoreLean.WilsonLoop.Core.LayerRows
 
 /-!
 # The constraint field of a step on the full sequence
 
-## Main definitions
-
-* `IsFull.localisationRows` places a form on the bonds of the step on the single layer of the
-  old sequence, in the units of Core `prop:parameter-field`. The map is complex linear on the
-  whole space of matrices used by `WilsonLoop.LocalisationField`.
+On a full sequence of the order `n` (`Lattices.SeqDom.IsFull`) the single layer is `T^{(n)}`
+(Core `eq:layers`): every bond of the layers has the scale `n` and its first end in `Ω_n = 𝕋`, so
+that the constraint field `Lattices.SeqDom.localisationRows` of a form of `T^{(n)}` is read on the
+bonds of `T^{(n)}` through `IsFull.lbondEquiv`.
 
 ## Main statements
 
-* `IsFull.localisationRows_apply` and `IsFull.ac_mul_norm_localisationRows_le` give the formula
-  on Lie-valued inputs and the bound on arbitrary inputs.
-
-## Implementation notes
-
-The projection is the identity on the complex Lie algebra. On the ambient matrix ball its
-operator norm costs at most `√N` (Core `lem:norms`), independently of the sequence and region.
+* `IsFull.isLevelRow_iff`: on a full sequence a bond of the layers carries a row exactly when its
+  bond of `T^{(n)}` lies in the selection.
+* `IsFull.localisationRows_eq` and `IsFull.localisationRows_apply` give the rows on arbitrary and on
+  Lie-valued inputs.
 
 ## References
 
@@ -44,63 +41,35 @@ variable {N l : ℕ} [NeZero l] {G : GaugeGroup N} (hG : G.LieInput)
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-/-- The constraint field `𝔟` of [WL] `sec:localisation-expansion` for the set of step bonds `E`,
-extended to arbitrary matrices by the complex Lie projection (Core `lem:norms`). -/
-def localisationRows : Form1 N l →L[ℂ] (LBond T → Mat) :=
-  LinearMap.toContinuousLinearMap
-    { toFun := fun B c ↦
-        let b := h.lbondEquiv c
-        if (b.1, b.2.cast hl) ∈ E then
-          (c.ac : ℂ)⁻¹ • piProj hG (B b.1 (b.2.cast hl))
-        else 0
-      map_add' := by
-        intro B B'
-        funext c
-        simp only [Pi.add_apply, proj_add, smul_add]
-        split <;> simp
-      map_smul' := by
-        intro z B
-        funext c
-        simp only [Pi.smul_apply, RingHom.id_apply, proj_smul]
-        split <;> simp [smul_comm z] }
+omit [NeZero l] in
+include h in
+/-- **On a full sequence a bond of the layers carries a row exactly when its bond of `T^{(n)}` lies
+in the selection**: its scale is `n` and its first end lies in `Ω_n = 𝕋`. -/
+theorem isLevelRow_iff (c : LBond T) :
+    c.IsLevelRow hl E ↔ ((h.lbondEquiv c).1, (h.lbondEquiv c).2.cast hl) ∈ E := by
+  rw [LBond.IsLevelRow, h.Ω_eq_univ_of_le le_rfl]
+  exact ⟨fun hc ↦ hc.2.2, fun hc ↦ ⟨h.scale_eq c, Set.mem_univ _, hc⟩⟩
 
+open Classical in
 /-- The row on a layer bond is the projected input in units of `a_c⁻¹` on the selected
 bonds and zero off them ([WL] `sec:localisation-expansion`). -/
 theorem localisationRows_eq (B : Form1 N l) (c : LBond T) :
-    h.localisationRows hG hl E B c =
+    T.localisationRows hG hl E B c =
       if ((h.lbondEquiv c).1, (h.lbondEquiv c).2.cast hl) ∈ E then
         (c.ac : ℂ)⁻¹ • piProj hG (B (h.lbondEquiv c).1 ((h.lbondEquiv c).2.cast hl))
-      else 0 := rfl
+      else 0 := by
+  rw [localisationRows_apply]
+  exact if_congr (h.isLevelRow_iff hl E c) rfl rfl
 
+open Classical in
 /-- On `𝔤^c`, the row is precisely `a_n⁻¹B'(b)` on `E` and zero elsewhere
 ([WL] `sec:localisation-expansion`). -/
 theorem localisationRows_apply [NeZero N] (B : Form1 N l) (hB : ∀ μ x, B μ x ∈ G.lieC)
     (c : LBond T) :
-    h.localisationRows hG hl E B c =
+    T.localisationRows hG hl E B c =
       if ((h.lbondEquiv c).1, (h.lbondEquiv c).2.cast hl) ∈ E then
         (sp T.L T.k n : ℂ)⁻¹ • B (h.lbondEquiv c).1 ((h.lbondEquiv c).2.cast hl)
       else 0 := by
   rw [h.localisationRows_eq, h.ac_eq, RelativeAverage.piProj_self hG (hB _ _)]
-
-/-- Every row belongs to `𝔤^c` as required in Core `prop:parameter-field`(iii). -/
-theorem localisationRows_mem (B : Form1 N l) (c : LBond T) :
-    h.localisationRows hG hl E B c ∈ G.lieC := by
-  rw [h.localisationRows_eq]
-  split
-  · exact (G.lieCSubmodule hG).smul_mem _ (proj_mem hG _)
-  · exact (G.lieCSubmodule hG).zero_mem
-
-/-- The weight of a row cancels the change of units (Core `lem:step-field`(i)).
-Only the extension to the ambient matrices costs `√N`. -/
-theorem ac_mul_norm_localisationRows_le [NeZero N] (B : Form1 N l) (c : LBond T) :
-    c.ac * ‖h.localisationRows hG hl E B c‖ ≤ Real.sqrt N * ‖B‖ := by
-  rw [h.localisationRows_eq]
-  split
-  · rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos c.ac_pos,
-      ← mul_assoc, mul_inv_cancel₀ c.ac_pos.ne', one_mul]
-    exact (opNorm_proj_le hG _).trans (mul_le_mul_of_nonneg_left
-      ((norm_le_pi_norm _ _).trans (norm_le_pi_norm _ _)) (Real.sqrt_nonneg _))
-  · rw [norm_zero, mul_zero]
-    positivity
 
 end CoreLean.Lattices.SeqDom.IsFull

@@ -44,7 +44,7 @@ variable {N L : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
   {D : StepLocalisationChart S hG κ}
 
 local notation "Φ" => Quad.move (S := D.T) D.U D.v
-local notation "rows" => D.full.localisationRows hG D.layer_eq (C.stepBonds hk σ.region)
+local notation "rows" => D.T.localisationRows hG D.layer_eq (C.stepBonds hk σ.region)
 local notation "Coarse" => Form1 N (C.cellNum n)
 local notation "Z" => ZSigma D.hD C.eM n ∅ D.cells
 
@@ -91,12 +91,12 @@ private theorem AtBackground.eventually_solution_one (hD : D.AtBackground W h)
       Real.sqrt N * ‖B‖ := by
     refine (retainedTripleSetLayerNorm_le _ _ _ (by positivity)).2 fun c ↦ ?_
     simpa only [rowsOf, retainedAverageLayerWeight, neg_neg, Real.rpow_one, one_mul] using
-      D.full.ac_mul_norm_localisationRows_le hG D.layer_eq (C.stepBonds hk σ.region) B c.val
+      SeqDom.ac_mul_norm_localisationRows_le hG D.layer_eq (C.stepBonds hk σ.region) B c.val
   obtain ⟨-, hb₅, hb₄, hbr⟩ := hsmall _ (layerNorm_nonneg' _ _) (hb.trans_lt hB)
   obtain ⟨hH, hHid, ⟨I, h₀, hid⟩, hT, hTid⟩ := hD.expands
   exact paramField_one_eq_critical hG (D.pf ∅) hκ D.hmn D.cells D.centres D.U D.v D.lie D.skew
     (D.adm.mono (Set.subset_univ _)) hH hHid I h₀ hid hT hTid hJ hsrc A.projected A.d
-    (rowsOf Z (rows B)) (fun c ↦ D.full.localisationRows_mem _ _ _ B c.val) hb₅ hb₄ hbr hγ.le
+    (rowsOf Z (rows B)) (fun c ↦ SeqDom.localisationRows_mem _ _ _ B c.val) hb₅ hb₄ hbr hγ.le
 
 variable (D) in
 /-- The change of units cancels in the layer norm on complex Lie-valued inputs,
@@ -162,7 +162,7 @@ theorem AtBackground.field_one (hD : D.AtBackground W h) (hn : 1 ≤ n) (hκ : 0
     intro z hz
     have hi : ∀ μ x, i z μ x ∈ G.lieC :=
       fun μ x ↦ (G.lieCSubmodule hG).smul_mem z (hb μ x)
-    have ha := A.analytic (rows (i z)) (D.full.localisationRows_mem _ _ _ _)
+    have ha := A.analytic (rows (i z)) (SeqDom.localisationRows_mem _ _ _ _)
       ((D.layerNorm_rows_le hi).trans (hsmall hz).2.le)
     change AnalyticAt ℂ (retainedCriticalSolution A.d) (j z) at ha
     have hv := (ha.comp (j.analyticAt z)).const_smul (c := (sp D.T.L D.T.k n : ℂ))

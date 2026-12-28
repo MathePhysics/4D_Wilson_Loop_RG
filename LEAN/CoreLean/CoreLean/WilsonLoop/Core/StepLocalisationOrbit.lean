@@ -53,7 +53,7 @@ theorem HistoryTests.BoundaryChangeStep.IsLocalisationSetting.blockData_constrai
     let U := S.background.toConfig.cast ℓ.toDomainSeq.size_eq_N0
     let V := (S.blockData B hB).toLayer ℓ.toDomainSeq
     RetainedNearbyConstraintDefined T V (layerData T U) ∧
-      principalConstraintField T V (layerData T U) = hf.localisationRows hG hl E B := by
+      principalConstraintField T V (layerData T U) = (T).localisationRows hG hl E B := by
   apply hf.constraints_of_move hG hl E hB hb
   intro c
   rw [(h.old_averages hn).1]
@@ -73,10 +73,10 @@ private theorem move_eq_gauge_of_solution
     (hs : C.size = SequenceAverages.N0 Q) (hl : nn (hS Q) Q.mT Q.k n = C.cellNum n)
     (hf : Q.IsFull n) {U : Config N (SequenceAverages.N0 Q)}
     (hu : U = S.background.toConfig.cast hs) {a : ℝ} (A : CriticalBall Q hG U K.a₀v a)
-    (ha : nearbyCriticalLayerNorm Q (hf.localisationRows hG hl E B) ≤ a)
+    (ha : nearbyCriticalLayerNorm Q (Q.localisationRows hG hl E B) ≤ a)
     {Y : Form1 N C.size}
     (hy : Y = Form1.cast hs.symm ((sp Q.L Q.k n : ℂ) • retainedCriticalSolution A.d
-      (fun b ↦ hf.localisationRows hG hl E B b.val))) :
+      (fun b ↦ Q.localisationRows hG hl E B b.val))) :
     ∃ (hm : ∀ μ x, (((C.L : ℂ) ^ n)⁻¹ • Y) μ x ∈ G.lie) (u : GaugeTransform G.carrier C.size),
       S.background.move (((C.L : ℂ) ^ n)⁻¹ • Y) hm = u • S.blockBackground B hB := by
   subst Q U
@@ -86,9 +86,9 @@ private theorem move_eq_gauge_of_solution
   have hnear := A.nearby V ((S.blockData B hB).toLayer_mem _) hdef
   dsimp only at hnear
   rw [show principalConstraintField R V (layerData R (S.background.toConfig.cast hs)) =
-    hf.localisationRows hG hl E B from he] at hnear
+    R.localisationRows hG hl E B from he] at hnear
   obtain ⟨hm, u, hu, hcrit⟩ := hnear ha
-  let X := retainedCriticalSolution A.d (fun b ↦ hf.localisationRows hG hl E B b.val)
+  let X := retainedCriticalSolution A.d (fun b ↦ R.localisationRows hG hl E B b.val)
   have hscale : Form1.cast hs (((C.L : ℂ) ^ n)⁻¹ • Y) = aC R • X := by
     have hη : ((C.L : ℂ) ^ n)⁻¹ * (sp R.L R.k n : ℂ) = aC R := by
       have hp : (C.L : ℂ) ≠ 0 := by exact_mod_cast C.L_pos.ne'
@@ -130,7 +130,7 @@ theorem realisesBlockField_of_criticalBall {r : ℝ}
     (heq : ∀ B : Form1 N (C.cellNum n), (∀ μ x, B μ x ∈ G.lie) → ‖B‖ < min ε a₈ →
       D.field 1 B = Form1.cast D.size_eq.symm ((Lattices.sp D.T.L D.T.k n : ℂ) •
         WalkLocal.retainedCriticalSolution A.d (fun b ↦
-          D.full.localisationRows hG D.layer_eq (C.stepBonds hk σ.region) B b.val))) :
+          D.T.localisationRows hG D.layer_eq (C.stepBonds hk σ.region) B b.val))) :
     D.RealisesBlockField (min ε a₈) := by
   intro B hB hb
   have hb' := (lt_min_iff.mp hb).2
