@@ -34,6 +34,7 @@ stage, together with the one real point of the family.
 * `IsConstructionFamily.hasRealPoint`: **every pair of a family has the real point of the family**
   (Core `lem:real-point`, "All the pairs of a family of `def:evaluation-pairs` have the same real
   point"); `IsConstructionFamily.isConstructionPair`: every pair of a family is a pair of the set.
+* `isForm1Family_movedFormOn`: the canonical fields of the move of two families of small fields.
 * `IsConstructionFamily.isFormationFamily`, `IsConstructionFamily.isForm1Family`: the pairs and the
   fields of the move are holomorphic, and real at the real parameters.
 * `IsConstructionFamily.realPoint`: the common real point is real and lies in the sets.
@@ -104,6 +105,14 @@ abbrev IsForm1Family (G : GaugeGroup N) (F : FormationDomain ι) (A : (ι → �
     Prop :=
   IsFormationFamily id {A : Form1 N n | ∀ μ x, A μ x ∈ G.lie} F A
 
+/-- The values of a family of `1`-forms at a bond are holomorphic. -/
+theorem IsForm1Family.analyticAt [Fintype ι] {A : (ι → ℂ) → Form1 N n} (hA : IsForm1Family G F A)
+    {z : ι → ℂ} (hz : z ∈ F) (μ : Fin 4) (x : Site n) : AnalyticAt ℂ (fun z ↦ A z μ x) z := by
+  have h : AnalyticAt ℂ A z :=
+    hA.differentiableOn.analyticOnNhd_of_finiteDimensional F.isOpen z hz
+  have hμ : AnalyticAt ℂ (fun z ↦ A z μ) z := analyticAt_pi_iff.1 h μ
+  exact analyticAt_pi_iff.1 hμ x
+
 /-- The zero family of `1`-forms. -/
 theorem isForm1Family_zero [Finite ι] : IsForm1Family G F fun _ ↦ (0 : Form1 N n) :=
   isFormationFamily_const (S := {A : Form1 N n | ∀ μ x, A μ x ∈ G.lie}) fun _ _ ↦ G.zero_mem_lie
@@ -115,6 +124,35 @@ theorem IsForm1Family.gauge [Finite ι] {A : (ι → ℂ) → Form1 N n} (hA : I
     (by unfold AdF1 Ad; fun_prop) (fun _ ↦ rfl) fun _ h μ x ↦ GaugeGroup.Ad_mem_lie (u x).2 (h μ x)
 
 variable {X : Finset (Site n)}
+
+/-- **The canonical fields of the move of a family are a family** (Core `def:evaluation-pairs`): for
+families `𝐀` and `𝔄` with `a‖𝐀‖ + a‖𝔄‖ < 1/10` on the bonds of `X`, the logarithms of
+`e^{ia𝐀}e^{ia𝔄}` are holomorphic, and have their values in `𝔤` at the real parameters. -/
+theorem isForm1Family_movedFormOn [Finite ι] (hG : G.LieInput) {a : ℝ} (ha : 0 < a)
+    {A 𝔄 : (ι → ℂ) → Form1 N n} (hA : IsForm1Family G F A) (h𝔄 : IsForm1Family G F 𝔄)
+    (h : ∀ z ∈ F, ∀ b ∈ bondsIn X, a * ‖A z b.1 b.2‖ + a * ‖𝔄 z b.1 b.2‖ < 1 / 10) :
+    IsForm1Family G F fun z ↦ movedFormOn a X (A z) (𝔄 z) := by
+  have := Fintype.ofFinite ι
+  refine ⟨fun z hz ↦ ?_, fun z hz hzr μ x ↦ ?_⟩
+  · have hval (μ : Fin 4) (x : Site n) :
+        AnalyticAt ℂ (fun z ↦ movedFormOn a X (A z) (𝔄 z) μ x) z := by
+      by_cases hb : (μ, x) ∈ bondsIn X
+      · simp only [movedFormOn_of_mem _ _ hb]
+        exact analyticAt_movedForm ha (hA.analyticAt hz μ x) (h𝔄.analyticAt hz μ x)
+          ((h z hz _ hb).trans (by linarith [Real.log_two_gt_d9]))
+      · simp only [movedFormOn_of_notMem _ _ hb]
+        exact analyticAt_const
+    have key : AnalyticAt ℂ (fun z ↦ movedFormOn a X (A z) (𝔄 z)) z :=
+      analyticAt_pi_iff.2 fun μ ↦ analyticAt_pi_iff.2 fun x ↦ hval μ x
+    exact key.differentiableAt.differentiableWithinAt
+  · have hAr : A z μ x ∈ G.lie := hA.mem_of_star_eq z hz hzr μ x
+    have h𝔄r : 𝔄 z μ x ∈ G.lie := h𝔄.mem_of_star_eq z hz hzr μ x
+    change movedFormOn a X (A z) (𝔄 z) μ x ∈ G.lie
+    by_cases hb : (μ, x) ∈ bondsIn X
+    · rw [movedFormOn_of_mem _ _ hb]
+      exact movedForm_mem_lie hG ha hAr h𝔄r (h z hz (μ, x) hb)
+    · rw [movedFormOn_of_notMem _ _ hb]
+      exact G.zero_mem_lie
 
 /-- **The transforms of a family of pairs by a holomorphic family of gauge transformations** with
 values in `G` at the real parameters are a family (Core `def:evaluation-pairs`(v)). -/

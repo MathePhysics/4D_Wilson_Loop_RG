@@ -156,6 +156,16 @@ theorem isFieldOfSizeOn (h : IsTwistableOn C βd T i b m q U A' F lam)
   (isFieldOfSizeOn_twistField (isGField U) hq h.bounds.field h.form_le h.nonneg h.le_one_div_128
     h.twistSize).mono_const (by linarith [h.nonneg])
 
+/-- `a₀‖𝐀‖ ≤ 1/32` at the bonds which begin in `T`. -/
+theorem mul_norm_twistField_le (h : IsTwistableOn C βd T i b m q U A' F lam)
+    (hq : ∀ b ∈ bondsIn X, q.toConfig b.1 b.2 =
+      expU ((I * C.spacing 0) • A' b.1 b.2) * (U.extend 1).toConfig b.1 b.2)
+    {c : Fin 4 × Site C.size} (hc : c ∈ bondsIn X) (hcT : c.2 ∈ T) :
+    C.spacing 0 * ‖twistField (C.spacing 0) q.toConfig lam c.1 c.2‖ ≤ 1 / 32 :=
+  (mul_le_mul_of_nonneg_right (C.spacing_monotone (Nat.zero_le i)) (norm_nonneg _)).trans
+    ((spacing_mul_norm_twistField_le hq h.bounds.field (h.form_le.trans (by norm_num))
+      h.le_one_div_128 h.twistSize hc hcT).trans (by linarith [h.le_one_div_128]))
+
 /-- **The product `e^{ia₀𝐀}e^{ia₀A'} = e^{ia₀A''}`** at a bond which begins in `T`, with `A''` in
 `𝔤^c`. -/
 theorem expU_movedForm [NeZero N] (h : IsTwistableOn C βd T i b m q U A' F lam)
@@ -172,11 +182,8 @@ theorem expU_movedForm [NeZero N] (h : IsTwistableOn C βd T i b m q U A' F lam)
   have h0i := C.spacing_monotone (Nat.zero_le i)
   have h1 : C.spacing i * ‖A' c.1 c.2‖ ≤ 1 / 32 :=
     (h.bounds.field.A_le c hc hcT).trans (h.form_le.trans (by norm_num))
-  have h2 : C.spacing i * ‖twistField (C.spacing 0) q.toConfig lam c.1 c.2‖ ≤ 1 / 32 :=
-    (spacing_mul_norm_twistField_le hq h.bounds.field (h.form_le.trans (by norm_num))
-      h.le_one_div_128 h.twistSize hc hcT).trans (by linarith [h.le_one_div_128])
   have h3 := RetainedSmallField.psi_bond hG (C.spacing_pos 0)
-    ((mul_le_mul_of_nonneg_right h0i (norm_nonneg _)).trans h2)
+    (h.mul_norm_twistField_le hq hc hcT)
     ((mul_le_mul_of_nonneg_right h0i (norm_nonneg _)).trans h1)
     (h.twistField_mem hq hG hA' hlamC hc hcT) (hA' c hc)
   exact ⟨h3.1, h3.2.1⟩
