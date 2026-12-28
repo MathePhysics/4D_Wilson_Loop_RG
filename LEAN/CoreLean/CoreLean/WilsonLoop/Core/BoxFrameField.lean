@@ -180,6 +180,21 @@ theorem gauge_eq_expU_frameForm [NeZero N] (hG : G.LieInput) (hv : v x ∈ G.car
 
 variable {m t : ℝ}
 
+/-- The three factors of the box form in a common background `U` (Core, `eq:box-frame-field`
+and `lem:second-pair-frame`(ii)). Two applications of `lem:product` cost a factor of four. -/
+theorem unitNorm_frameForm_le_of_le (hU : IsGField G U) (ha : S.spacing 0 ≤ a)
+    (h : unitNorm U (AdF1 v Y) a x + unitNorm U (AdF1 v B) a x + unitNorm U A a x ≤ m)
+    (hm : m ≤ 1 / 1024) : unitNorm U (frameForm S v Y B A) a x ≤ 4 * m := by
+  have ha' := (S.spacing_pos 0).le.trans ha
+  have nY : 0 ≤ unitNorm U (AdF1 v Y) a x := unitNorm_nonneg ha'
+  have nB : 0 ≤ unitNorm U (AdF1 v B) a x := unitNorm_nonneg ha'
+  have nA : 0 ≤ unitNorm U A a x := unitNorm_nonneg ha'
+  have k := unitNorm_movedForm_le hU ha (A := AdF1 v B) (A' := A) (x := x)
+    (by linarith) (by linarith)
+  exact (unitNorm_movedForm_le hU ha (A := AdF1 v Y)
+    (A' := movedForm (S.spacing 0) (AdF1 v B) A) (x := x)
+    (by linarith) (by linarith)).trans (by linarith)
+
 /-- **`eq:box-frame-field`** (Core, the proof of `prop:second-configuration`): at a site where
 `U^v = e^{ia₀A}` on the bonds which leave it, `N(𝔞; x) ≤ 4 (N(𝔶₃; x) + N(𝐒₀; x) + 2t)`, with the
 gauge field `U^v` for `𝔞`, if `N(A; x) ≤ t` with the trivial gauge field. -/
@@ -197,13 +212,9 @@ theorem unitNorm_frameForm_le (hU : IsGField G U) (hv : ∀ x, v x ∈ G.carrier
   have nA : 0 ≤ unitNorm 1 A a x := unitNorm_nonneg ha'.le
   have hu : (v x : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ := G.unitary _ (hv x)
   have k₁ := unitNorm_le_of_eq_expU G ha hUA hA (by linarith)
-  have eY := unitNorm_gauge (U := U) (c := Y) a hu
-  have eB := unitNorm_gauge (U := U) (c := B) a hu
-  have k₂ := unitNorm_movedForm_le hV ha (A := AdF1 v B) (A' := A) (x := x) (by linarith)
-    (by linarith)
-  have k₃ := unitNorm_movedForm_le hV ha (A := AdF1 v Y)
-    (A' := movedForm (S.spacing 0) (AdF1 v B) A) (x := x) (by linarith) (by linarith)
-  exact k₃.trans (by linarith)
+  refine unitNorm_frameForm_le_of_le hV ha ?_ hm
+  rw [unitNorm_gauge a hu, unitNorm_gauge a hu]
+  exact add_le_add le_rfl k₁
 
 /-- **`eq:box-frame-holder`** (Core, the proof of `prop:second-configuration`): the first
 differences of `𝔞`, with the gauge field `U^v`, have the modulus `ω` along the shortest paths, if
