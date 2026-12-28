@@ -1020,6 +1020,7 @@ public import CoreLean.WilsonLoop.Core.GridCounts
 public import CoreLean.WilsonLoop.Core.GridParentCentre
 public import CoreLean.WilsonLoop.Core.GridSiteAverage
 public import CoreLean.WilsonLoop.Core.GridSymmetry
+public import CoreLean.WilsonLoop.Core.HaarBlockRest
 public import CoreLean.WilsonLoop.Core.HessianBondStencil
 public import CoreLean.WilsonLoop.Core.HessianContinuous
 public import CoreLean.WilsonLoop.Core.HessianCovariantDerivativeConstantField
@@ -3225,6 +3226,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.BorelSp
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToSphere
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.Pi
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiFactor
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiFactorRest
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiWithDensity
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Function.AEInvariantOfIntegral

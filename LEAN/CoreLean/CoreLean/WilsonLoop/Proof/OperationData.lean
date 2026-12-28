@@ -404,7 +404,7 @@ theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData �
     ⟨⟨_, hN.isChangeOfVariables_componentIntegral hc B hXo hℓ 𝔇.hL _ 1
         (MeasurableSet.univ.prod (hR'm.union hR₀m)),
       fun y hy Rb hRb ↦ hB.nearFields_mem_stageCarrier hXo _ 1 _ hs hcl
-        ⟨Set.mem_univ _, Or.inl (hR'sup y hy)⟩
+        ⟨Set.mem_univ _, Or.inl (hR'sup _ ⟨y, hy, rfl⟩)⟩
         (S.mem_image_stageChain_historyDensity 𝔇 β x hop hx hn i X hXo hRb)⟩,
       S.isOverSlab_componentIntegral_historyDensity 𝔇 β x hn i X hXo B hB
         hc hN hℓ _ 1 (MeasurableSet.univ.prod (hR'm.union hR₀m)),

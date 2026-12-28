@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
 public import CoreLean.WilsonLoop.Core.ComponentNearData
+public import CoreLean.WilsonLoop.Core.HaarBlockRest
 public import CoreLean.WilsonLoop.Core.StageChainEnds
 public import CoreLean.WilsonLoop.Core.StageChainLocalData
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdProdProdComm
@@ -35,8 +36,6 @@ and proves that it is a change of variables.
   Haar field near `X`.
 * `CoreLean.WilsonLoop.MinimiserConstants.IsStageNumbers.componentIntegral`: the integral of the
   component in the coordinates of the stages.
-* `CoreLean.WilsonLoop.DensityTerm.ComponentForm.HaarBlock.IsRestFiniteOn`: the rests of a block
-  lie in a set of finite measure on a set of fields.
 * `CoreLean.WilsonLoop.DensityTerm.ComponentForm.HaarBlock.stageCarrier`: the old fields near `X`
   which the integral reaches: parameters in `R`, data of the stages in the image of the chain.
 
@@ -160,37 +159,6 @@ abbrev stageOtherMeasure [CompactSpace G.carrier] : Measure (ℓ.stageOtherSpace
 end Other
 
 end Label
-
-/-! ### Blocks whose rests are bounded on a set of fields -/
-
-namespace DensityTerm.ComponentForm.HaarBlock
-
-variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] {n : ℕ}
-  {t : CoreTerm C G n} {f : t.ComponentForm} {X : t.label.largeComponents} {κ : Type} [Fintype κ]
-  {bond : κ → C.toScales.Bond}
-
-/-- **The rests of a block lie in a set of finite measure on a set `s` of fields** (Core,
-`def:step-operation`, `thm:r-operation`(v)): the rests of the old fields of `X` at the fields of `s`
-lie in a measurable set of finite measure.  For `s` the support of the integrand of a term of the
-construction, it is the restriction of the outer variables `A'_j`, the coordinates of the rest with
-an infinite measure, to the balls `g_j ‖A'(b)‖ ≤ a_8/2`. -/
-def IsRestFiniteOn (B : f.HaarBlock X κ bond) (s : Set t.Field) : Prop :=
-  ∃ R', MeasurableSet R' ∧ B.factor.restMeasure R' < ⊤ ∧
-    ∀ y ∈ s, (B.factor.equiv ((f.split y).2 X)).2 ∈ R'
-
-variable {B : f.HaarBlock X κ bond} {s s' : Set t.Field}
-
-theorem IsRestFiniteOn.mono (h : B.IsRestFiniteOn s') (hs : s ⊆ s') : B.IsRestFiniteOn s :=
-  let ⟨R', hR'm, hR', hR's⟩ := h
-  ⟨R', hR'm, hR', fun y hy ↦ hR's y (hs hy)⟩
-
-/-- The rests of a block whose rest measure is finite lie in a set of finite measure on every set
-of fields. -/
-theorem isRestFiniteOn_of_isFiniteMeasure [IsFiniteMeasure B.factor.restMeasure]
-    (s : Set t.Field) : B.IsRestFiniteOn s :=
-  ⟨Set.univ, MeasurableSet.univ, measure_lt_top _ _, fun _ _ ↦ Set.mem_univ _⟩
-
-end DensityTerm.ComponentForm.HaarBlock
 
 /-! ### The equivalences of the variables -/
 
