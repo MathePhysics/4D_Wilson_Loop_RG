@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompactPositive
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SingularValueBounds
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SingularValues
 public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.Normed.Operator.Compact.Basic
@@ -21,7 +23,7 @@ theorem for compact self-adjoint operators, with the eigenvalues listed in order
 
 * `ContinuousLinearMap.IsPositive.pow`, `IsCompactOperator.pow`: the powers of a positive operator
   are positive, and the positive powers of a compact operator are compact.
-* `IsCompactOperator.exists_isOrderedEigenvectors` (`sorry`): ordered eigenvectors of a positive
+* `IsCompactOperator.exists_isOrderedEigenvectors`: ordered eigenvectors of a positive
   compact operator on an infinite-dimensional Hilbert space exist.
 
 Mathlib candidates, for `Mathlib/Analysis/InnerProductSpace/Positive.lean` and next to
@@ -75,22 +77,32 @@ theorem IsCompactOperator.pow {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E :
   exact hT.comp_clm _
 
 /-- **Ordered eigenvectors exist** for a positive compact operator `B` on an infinite-dimensional
-Hilbert space.  By the spectral theorem for compact self-adjoint operators
-(`ContinuousLinearMap.orthogonalComplement_iSup_eigenspaces_eq_bot`,
-`ContinuousLinearMap.finite_dimensional_eigenspace`), the positive eigenvalues, with
-multiplicities, are a decreasing sequence `λ_0 ≥ λ_1 ≥ ⋯` (finite, or tending to `0`) with an
-orthonormal family of eigenvectors, and the kernel is the orthogonal complement of their span.  The
-`i`-th approximation number is `λ_i` (and `0` past a finite list): truncating after `i` terms gives
-an operator of rank `i` at distance `λ_i`, and an operator of rank at most `i` vanishes on a unit
-vector of the span of the first `i + 1` eigenvectors, the finite-dimensional case
-`ContinuousLinearMap.singularValues_toLinearMap` (Eckart–Young–Mirsky).  If the list is finite,
-the kernel is infinite-dimensional and supplies the remaining orthonormal vectors.  The hypothesis
-`¬ FiniteDimensional 𝕜 E` is necessary: there is no orthonormal sequence otherwise.  Spectral
-theory; not yet proved. -/
+Hilbert space. Choose a unit eigenvector for the norm of the restriction to the orthogonal
+complement of the preceding vectors. This also works when the restriction vanishes.
+
+The resulting eigenvalues are nonincreasing. Composing `B` with projection onto the span of
+the first `i` vectors bounds the `i`-th approximation number above by the corresponding
+eigenvalue. For the reverse bound, every operator of rank at most `i` kills a nonzero vector
+in the span of the first `i + 1` eigenvectors. -/
 theorem IsCompactOperator.exists_isOrderedEigenvectors {𝕜 : Type*} [RCLike 𝕜] {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [CompleteSpace E] (hE : ¬ FiniteDimensional 𝕜 E)
     {B : E →L[𝕜] E} (hB : IsCompactOperator B) (hpos : B.IsPositive) :
     ∃ v : ℕ → E, B.IsOrderedEigenvectors v := by
-  -- the identification of the approximation numbers in finite dimension
-  have _ := @ContinuousLinearMap.singularValues_toLinearMap.{0, 0, 0}
-  sorry
+  obtain ⟨v, hv, he, hanti, hmax⟩ := hB.exists_orthonormal_eigenvectors hE hpos
+  refine ⟨v, hv, fun i ↦ ?_⟩
+  suffices h : B.singularValues i = ‖B (v i)‖₊ by
+    rw [h]
+    exact he i
+  apply le_antisymm
+  · refine B.singularValues_le_of_bound_orthogonal ?_ (hmax i)
+    have hs := (Set.finite_Iio i).image v
+    have := Module.Finite.span_of_finite 𝕜 hs
+    rw [← Module.finrank_eq_rank, Nat.cast_le, ← Fin.range_val, ← Set.range_comp]
+    exact (finrank_range_le_card _).trans (Fintype.card_fin i).le
+  · have hv' := hv.comp (Fin.val : Fin (i + 1) → ℕ) Fin.val_injective
+    refine B.le_singularValues_of_orthonormal
+      (μ := fun j : Fin (i + 1) ↦ (‖B (v j)‖ : 𝕜)) (by simp) hv' hv'
+      (fun j ↦ he j) ?_
+    intro j
+    rw [RCLike.norm_ofReal, abs_of_nonneg (norm_nonneg _)]
+    exact hanti (Nat.le_of_lt_succ j.isLt)

@@ -2890,6 +2890,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AverageI
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BilinTrace
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BilinearAdjoint
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BorderedInverse
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompactPositive
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ComplexMatrixElements
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
@@ -2938,6 +2939,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Relative
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementMinimum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurDeterminant
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SingularValueBounds
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SingularValues
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.StencilAdjoint
@@ -3001,6 +3003,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Mul
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NormingFamily
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.OrthonormalEigenbasisOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.RealFormBounds
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.SingularValueBounds
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.SingularValues
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceCompression
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLog
