@@ -179,7 +179,7 @@ theorem DomainSeq.exists_norm_plaquetteActionOn_expMul_sub_le (hG : G.LieInput)
       have := hI y (mem_sdiff.2 ⟨mem_siteNbhd.2 ⟨x, hx, hy⟩,
         fun h ↦ hyI (Set.mem_image_of_mem _ h)⟩)
       exact ⟨(Site.cast_mem_image_cast ..).2 this.1, (D.sc_toSeqDom_cast y).trans this.2⟩
-  · rw [hval, hnear, plaqBoundHS_cast_iff, ha0, hsp]
+  · rw [hval, hnear, BlockHolonomies.plaqBoundHS_cast_iff, ha0, hsp]
     exact hPε
   · rintro c ⟨_, ⟨x, hx, rfl⟩, hxc⟩
     refine hbI c ⟨x, hx, ?_⟩
