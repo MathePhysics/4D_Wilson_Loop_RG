@@ -142,7 +142,29 @@ the old fields and the field in the box, and gives the new field in the box the 
   equal one on the support of the soft ones and the weight `w^r_X` is continuous.
 
 The source has no separate statement of the continuity.  It is asked on `topReach (n + 1)` only,
-which is what the step at the next order reads. -/
+which is what the step at the next order reads.  On paper it holds at every field, since no factor
+jumps where the others do not vanish:
+
+* *The new field.*  Every cube of `𝗌_{n+1}` carries a soft test of `V_{n+1}`: those of `Ω_{n+1}` and
+  of `X \ W_n^{∼4}` the tests of the old term, whose cubes `□^{∼4}` miss the box `Λ_X`
+  (`Label.IsSmallOld.disjoint_cubeSupport_treatedBox_of_notMem`), and those of
+  `X^{∼-6} = W_n^{∼4}` the test `χ_{n+1}(X^{∼-6})`.  Where they do not vanish, all the plaquettes of
+  `V_{n+1}` are at most `2 (1 + κ_s) ε_{n+1} ≤ 4 (1 + κ_s) ε̂`, with `ε̂` the bound of `ε_n` in
+  `lem:old-tests` (`CubeTestParams.plaqDev_le_of_testProduct_ne_zero`).  This is below the levels at
+  which a factor can jump, `ε' = 2 L² (1 + κ_s) ε̂` of the regular set and `a^v_1 ≥ 4 B₃ ε'` of the
+  minimisers, so the term vanishes near every field with a plaquette at one of them.
+* *The weight of the box.*  Where the integral over the old fields does not vanish, `V^r_Λ` is
+  defined; where the cut-off of `w^r_X` does not vanish either, the plaquettes in the box are at
+  most `(5 B₈ M⁶ + 4 (1 + κ_s) M₀) ε_{n+1}`, inside the domain of `U_{n+1,X}`
+  (`eq:relic-data-room`).  The quotient `w^r_X / 𝒩^r_X` is bounded (`prop:box-denominator`).
+* *The old fields.*  At fixed coordinates of the stages, the sharp factors of `Π^Θ_X` and those of
+  the label which `prop:preparatory` lists equal one where the soft ones do not vanish.  The
+  frontiers which remain, `‖B'(b)‖ = δ'_{n+1}`, the level `a_⋆` of the data of `χ_{h,1/2}` and
+  the spheres of the coordinates `B_j` and of the fluctuation fields, are null sets of the old
+  fields for every `V_{n+1}`.
+* *The lower orders.*  A plaquette of `V_j` which no test of the order `j` controls has no corner in
+  `Ω_j`, so that its bonds do not move with the field of the next order: whether a minimiser which
+  reads it is defined does not depend on `V_{n+1}`. -/
 theorem hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top
     [ConnectedSpace G.carrier] (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) (hreg : S.HasRegularHistories 𝔇)
