@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Cluster.Occurrences
 public import CoreLean.WilsonLoop.Cluster.TreeGraph
 public import CoreLean.WilsonLoop.Cluster.Ursell
 public import CoreLean.WilsonLoop.Cluster.WeightSums
+public import CoreLean.WilsonLoop.Core.ActionFamily
 public import CoreLean.WilsonLoop.Core.ActionFirstOrder
 public import CoreLean.WilsonLoop.Core.ActionFluctuation
 public import CoreLean.WilsonLoop.Core.ActionFluctuationChart

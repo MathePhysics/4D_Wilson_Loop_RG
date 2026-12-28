@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ActionFamily
 public import CoreLean.WilsonLoop.Core.CellEnergy
 public import CoreLean.WilsonLoop.Core.FamilyNearBounds
 public import CoreLean.WilsonLoop.Core.PairSettingNumbers
@@ -69,6 +70,10 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   (`exists_hasNearBounds_toTermFamily`, Core `prop:near-derivatives`), with constants which depend
   on `α₀`, `α₁` through `min{α₀, α₁, a}`: the lemma asks no smallness of `α₀`, `α₁`, and
   `prop:near-derivatives` asks `α₀, α₁ ≤ a₆`.
+* **The counterterm** is a part of the family.  The functions `β_j A(h_z, ·)` form a family of
+  regular terms on the smaller spaces with `√N α₀ ≤ ½`, and so does the family of the lemma less its
+  counterterm (`RegularFamily.IsRegular.subAction_pairSpace`); the sum of the cell is the sum of the
+  terms of this family (`RegularFamily.cellSum_siteBox_eq_sum_sumIn`).
 * **The step "The moments"** of the proof is `IsCellKernel.norm_pairMoment_le`
   (`Core/TwoPointMoments.lean`).
 
@@ -175,6 +180,9 @@ theorem exists_norm_cellEnergy_le [ConnectedSpace G.carrier] (hsimple : G.IsSimp
   -- the pairs lie in the spaces of pairs near the trivial field, and the terms are holomorphic
   have _ := @RegularFamily.IsRegular.analyticAt_cellSum_expMul
   have _ := @eventually_ofCurrent_zoneE_mem_pairSpace
+  -- the sum of the cell is that of the terms of one family of regular terms
+  have _ := @RegularFamily.cellSum_siteBox_eq_sum_sumIn
+  have _ := @RegularFamily.IsRegular.subAction_pairSpace
   -- the step "The kernel of the cell"
   have _ := @exists_hasNearBounds_toTermFamily
   have _ := @exists_coefficients
