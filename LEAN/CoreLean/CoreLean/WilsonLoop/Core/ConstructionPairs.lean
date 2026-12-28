@@ -239,7 +239,8 @@ which later sections of the Core construct:
 
 For `lem:base-current`(ii), `ConstructionClasses.HasRootCurrents` requires that the second
 entries of the minimiser and chain roots agree with the currents of their configurations
-at the interior bonds. It imposes no condition on the twists.
+at the interior bonds. It imposes no condition on the twists. Once the classes of the Core
+are defined, it remains to prove `HasRootCurrents` for those classes.
 
 **No statement may quantify `∃ 𝓚`** (or use `⊥` or `⊤`) in the place of the classes of the Core.
 The classes form a complete lattice whose extremes are degenerate: with `⊥` the kind (i) is only

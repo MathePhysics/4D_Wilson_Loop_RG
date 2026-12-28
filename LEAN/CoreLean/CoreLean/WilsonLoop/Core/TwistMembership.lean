@@ -23,7 +23,8 @@ same gauge field `U` and with bounds which exceed those of the pair by a multipl
   without (E2).
 * `twistField_spec_of_hasLayerBoundsOn`: part (i) on all layers without (E2).
 * `IsLayerPairRep.twistField_spec`: its specialisation to a pair of several scales.
-* `IsLayerPairRep.pow_mul_norm_gaugeDefect_le`: the bound on the remainder `r` in part (ii).
+* `HasLayerBoundsOn.pow_mul_norm_gaugeDefect_le` and `IsLayerPairRep.pow_mul_norm_gaugeDefect_le`
+  bound the remainder `r` in part (ii) on a set of first sites and on a whole layer.
 * `IsLayerPairRep.twist`: the part (ii), for all the conditions of `IsLayerPairRep`.
 * `IsLayerPairRep.twist_of_forall_mem`: the same with bounds of the pair and of `λ` which depend on
   the site.
@@ -222,6 +223,17 @@ theorem hasLayerBoundsOn [NeZero N] (h : IsTwistableOn C βd T i b m q U A' F la
 
 end IsTwistableOn
 
+/-- **The gauge defect at a bond beginning in `T`** (Core, `lem:membership-twist`(ii)).
+The bound on the forms at these first sites suffices, even when the other end lies outside
+`T`. The factor `64` comes from the estimate on the second entry alone. -/
+theorem HasLayerBoundsOn.pow_mul_norm_gaugeDefect_le [NeZero N]
+    (h : HasLayerBoundsOn C βd T i b q U A' F) (hβ : 0 ≤ βd) (hm : m ≤ 1 / 128)
+    (hlam : IsTwistOfSize C.toScales (U.extend 1).toConfig X T i m lam)
+    {c : Fin 4 × Site C.size} (hc : c ∈ innerBondsIn X) (hx : c.2 ∈ T) :
+    C.spacing i ^ 3 * ‖F.gaugeDefect (C.spacing 0 : ℂ) (U.extend 1).toConfig
+      (fun x ↦ expU (I • lam x)) c.1 c.2‖ ≤ 64 * m * b.size i :=
+  h.size.pow_mul_norm_gaugeDefect_le (IsTwistableOn.isGField U) hβ hm hlam hc hx
+
 /-! ### The pairs of several scales -/
 
 namespace IsLayerPairRep
@@ -232,14 +244,16 @@ theorem toConfig_eq (h : IsLayerPairRep C G βd Br Ω j bd q U A' F) :
       expU ((I * C.spacing 0) • A' b.1 b.2) * (U.extend 1).toConfig b.1 b.2 := fun b hb ↦ by
   rw [PairOn.toConfig_of_mem q hb, h.eq, GField.toConfig_apply, SupportField.extend_of_mem 1 U hb]
 
-/-- A site of `X` lies in a layer. -/
-private theorem exists_mem_layerOf (hΩ : Antitone Ω) (hX : X ⊆ Ω 0) {x : Site C.size}
-    (hx : x ∈ X) : ∃ i ≤ j, x ∈ layerOf Ω j X i := by
-  have := (biUnion_layerOf hΩ j X).symm ▸ mem_inter.2 ⟨hx, hX hx⟩
-  obtain ⟨i, hi, h⟩ := mem_biUnion.1 this
-  exact ⟨i, Nat.lt_succ_iff.1 (mem_range.1 hi), h⟩
-
 end IsLayerPairRep
+
+/-- A site of `X ⊆ Ω₀` lies in a layer of the decreasing sequence `Ω`
+(Core, `def:pair-space-layers`, the pointwise form of `biUnion_layerOf`). -/
+theorem exists_mem_layerOf {n : ℕ} {Ω : ℕ → Finset (Site n)} {X : Finset (Site n)} {j : ℕ}
+    (hΩ : Antitone Ω) (hX : X ⊆ Ω 0) {x : Site n} (hx : x ∈ X) :
+    ∃ i ≤ j, x ∈ layerOf Ω j X i := by
+  have h : x ∈ X ∩ Ω 0 := mem_inter.2 ⟨hx, hX hx⟩
+  rw [← biUnion_layerOf hΩ j] at h
+  simpa only [mem_biUnion, mem_range, Nat.lt_succ_iff] using h
 
 /-- **The field of the transform** (Core `lem:membership-twist`(i)) without the gauges of (E2).
 The field `𝐀 = twistField a₀ 𝐔 λ`, a holomorphic function of `λ` and `A'` (`analyticAt_twistField`),
@@ -262,9 +276,9 @@ theorem twistField_spec_of_hasLayerBoundsOn
   have key (i : ℕ) (hi : i ≤ j) : IsTwistableOn C βd (layerOf Ω j X i) i bd (μ i) q U A' F lam :=
     ⟨hbds i hi, hf i hi, hμ₀ i hi, hμ i hi, hlam i hi⟩
   refine ⟨fun b ↦ ?_, fun b hb ↦ ?_, fun i hi ↦ (key i hi).isFieldOfSizeOn hq⟩
-  · obtain ⟨i, hi, hx⟩ := IsLayerPairRep.exists_mem_layerOf (j := j) hΩ hX (mem_bondsIn.1 b.2).1
+  · obtain ⟨i, hi, hx⟩ := exists_mem_layerOf (j := j) hΩ hX (mem_bondsIn.1 b.2).1
     exact (key i hi).gauge_U hq b hx
-  · obtain ⟨i, hi, hx⟩ := IsLayerPairRep.exists_mem_layerOf (j := j) hΩ hX (mem_bondsIn.1 hb).1
+  · obtain ⟨i, hi, hx⟩ := exists_mem_layerOf (j := j) hΩ hX (mem_bondsIn.1 hb).1
     exact (key i hi).twistField_mem hq hG hA' hlamC hb hx
 
 namespace IsLayerPairRep
@@ -294,9 +308,9 @@ theorem pow_mul_norm_gaugeDefect_le [NeZero N] (h : IsLayerPairRep C G βd Br Ω
       (fun x ↦ expU (I • lam x)) c.1 c.2‖ ≤ 2 ^ 14 * μ i * bd.size i := by
   have hxX := layerOf_subset Ω j X i hx
   have hm := (norm_nonneg _).trans (hlam.norm_le_self hxX hx)
-  have hs := (h.size i hi).nonneg hx hxX
-  refine ((h.size i hi).pow_mul_norm_gaugeDefect_le (IsTwistableOn.isGField U) hβ hμ hlam hc
-    hx).trans ?_
+  have hb := h.hasLayerBoundsOn hi
+  have hs := hb.size.nonneg hx hxX
+  refine (hb.pow_mul_norm_gaugeDefect_le hβ hμ hlam hc hx).trans ?_
   gcongr
   norm_num
 

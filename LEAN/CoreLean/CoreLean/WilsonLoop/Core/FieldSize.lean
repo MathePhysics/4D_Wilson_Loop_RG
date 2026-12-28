@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.DivergenceForm
+public import CoreLean.WilsonLoop.Core.CovariantLinearMaps
 
 /-!
 # The sizes of a field and of a shift — `eq:shift-domain`
@@ -76,16 +76,15 @@ variable (a : ℂ) (U : Config N n) (A A' : Form1 N n) (ψ ψ' : Form0 N n)
 @[simp]
 theorem gradForms_zero : gradForms a U 0 0 = 0 := by
   refine SecondEntryForms.ext ?_ rfl rfl
-  funext μ ν x
-  simp [Dfw, Ad]
+  funext μ ν
+  exact map_zero (DfwLinearMap a U μ)
 
 /-- The forms of a shift are additive in the shift. -/
 theorem gradForms_add :
     gradForms a U (A + A') (ψ + ψ') = gradForms a U A ψ + gradForms a U A' ψ' := by
   refine SecondEntryForms.ext ?_ rfl (by simp)
-  funext μ ν x
-  simp only [gradForms_K, add_K, Pi.add_apply, Dfw, Ad_add, ← smul_add]
-  abel_nf
+  funext μ ν
+  exact map_add (DfwLinearMap a U μ) (A ν) (A' ν)
 
 end SecondEntryForms
 
@@ -127,10 +126,7 @@ theorem add (h : IsFieldOfSize S U X j ρ A) (h' : IsFieldOfSize S U X j ρ' A')
     exact (mul_le_mul_of_nonneg_left (norm_add_le _ _) (S.spacing_pos j).le).trans
       (by rw [mul_add]; exact add_le_add (h.A_le b hb) (h'.A_le b hb))
   grad_le x μ ν hp := by
-    have e := congrFun (congrFun (congrFun (congrArg SecondEntryForms.K
-      (SecondEntryForms.gradForms_add (S.spacing 0 : ℂ) U A A' 0 0)) μ) ν) x
-    simp only [SecondEntryForms.gradForms_K, SecondEntryForms.add_K, Pi.add_apply] at e
-    rw [Pi.add_apply, e]
+    rw [Pi.add_apply, ← DfwLinearMap_apply, map_add, Pi.add_apply]
     exact (mul_le_mul_of_nonneg_left (norm_add_le _ _) (by positivity)).trans
       (by rw [mul_add]; exact add_le_add (h.grad_le x μ ν hp) (h'.grad_le x μ ν hp))
 

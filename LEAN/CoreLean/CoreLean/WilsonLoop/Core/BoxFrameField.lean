@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.CauchyConstituents
 public import CoreLean.WilsonLoop.Core.CellsOn
+public import CoreLean.WilsonLoop.Core.CovariantLinearMaps
 public import CoreLean.WilsonLoop.Core.ProductForm
 public import CoreLean.WilsonLoop.Core.ReferenceFieldLemmas
 public import CoreLean.WilsonLoop.Core.SiteCutoff
@@ -381,9 +382,8 @@ theorem gauge_expMul_innerForm {W : Config N S.size} {μ : Fin 4}
     exact ((((Commute.refl (𝔞 μ x)).smul_left _).smul_left _).smul_right _).neg_left
 
 private theorem gradU_neg (i : Fin 4 × Fin 4) :
-    gradU (S.spacing 0 : ℂ) U (-c) i x = -gradU (S.spacing 0 : ℂ) U c i x := by
-  simp only [gradU, Dfw, Pi.neg_apply, Ad, mul_neg, neg_mul]
-  module
+    gradU (S.spacing 0 : ℂ) U (-c) i x = -gradU (S.spacing 0 : ℂ) U c i x :=
+  congrFun (congrFun (map_neg (gradULinearMap (S.spacing 0) U) c) i) x
 
 /-- `N(-c; x) = N(c; x)`. -/
 theorem unitNorm_neg : unitNorm U (-c) a x = unitNorm U c a x := by

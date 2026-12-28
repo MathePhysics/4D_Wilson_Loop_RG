@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CovariantLinearMaps
 public import CoreLean.WilsonLoop.Core.CurrentLocality
 public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 
@@ -41,21 +42,13 @@ variable {G : GaugeGroup N}
 
 /-- The curl is additive: `D_U(A - A') = D_U A - D_U A'`. -/
 theorem D1_sub (b : ℂ) (U : Config N n) (A A' : Form1 N n) :
-    D1 b U (A - A') = D1 b U A - D1 b U A' := by
-  ext1 μ; ext1 ν; ext1 x
-  simp only [D1, Dfw, Pi.sub_apply, Ad_sub, smul_sub]
-  abel
+    D1 b U (A - A') = D1 b U A - D1 b U A' :=
+  map_sub (D1LinearMap b U) A A'
 
 /-- The divergence of `2`-forms is additive: `D^*_U(K - K') = D^*_U K - D^*_U K'`. -/
 theorem Ds2_sub (b : ℂ) (U : Config N n) (K K' : Form2 N n) :
-    Ds2 b U (K - K') = Ds2 b U K - Ds2 b U K' := by
-  ext1 μ; ext1 x
-  simp only [Ds2, Pi.sub_apply, ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun ν _ ↦ ?_
-  split_ifs
-  · simp only [Dbw, Pi.sub_apply, Ad_sub, smul_sub]
-    abel
-  · simp
+    Ds2 b U (K - K') = Ds2 b U K - Ds2 b U K' :=
+  map_sub (Ds2LinearMap b U) K K'
 
 section On
 

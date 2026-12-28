@@ -2,6 +2,7 @@ module
 
 public import CoreLean.SS4c
 public import CoreLean.ShortestExists
+public import CoreLean.WilsonLoop.Core.CovariantLinearMaps
 public import CoreLean.WilsonLoop.Core.DomSeqNearScales
 public import CoreLean.WilsonLoop.Core.ProductForm
 public import CoreLean.WilsonLoop.Core.ReferenceFieldLemmas
@@ -58,9 +59,8 @@ variable {S : Scales} {G : GaugeGroup N} {U : Config N S.size} {A c c' : Form1 N
 /-! ### The norms of a difference of two fields -/
 
 theorem gradU_sub (b : ℂ) (i : Fin 4 × Fin 4) (x : Site S.size) :
-    gradU b U (c - c') i x = gradU b U c i x - gradU b U c' i x := by
-  simp only [gradU, Dfw, Pi.sub_apply, Ad_sub]
-  module
+    gradU b U (c - c') i x = gradU b U c i x - gradU b U c' i x :=
+  congrFun (congrFun (map_sub (gradULinearMap b U) c c') i) x
 
 /-- `N(c - c'; x) ≤ N(c; x) + N(c'; x)`. -/
 theorem unitNorm_sub_le (ha : 0 ≤ a) :
@@ -88,7 +88,7 @@ theorem gradIncrement_sub_le :
           gradU (S.spacing 0 : ℂ) U c' i x := by
     ext1 i
     simp only [gradU_sub, Ad_sub, Pi.sub_apply]
-    abel
+    exact sub_sub_sub_comm _ _ _ _
   rw [gradIncrement, e]
   exact norm_sub_le _ _
 

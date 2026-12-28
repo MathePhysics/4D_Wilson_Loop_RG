@@ -623,6 +623,7 @@ public import CoreLean.WilsonLoop.Core.CovariantDerivativeVertices
 public import CoreLean.WilsonLoop.Core.CovariantDivergenceHessianConstantField
 public import CoreLean.WilsonLoop.Core.CovariantFamily
 public import CoreLean.WilsonLoop.Core.CovariantInsertion
+public import CoreLean.WilsonLoop.Core.CovariantLinearMaps
 public import CoreLean.WilsonLoop.Core.CoverBoxHull
 public import CoreLean.WilsonLoop.Core.CoverChains
 public import CoreLean.WilsonLoop.Core.CoverGridBox

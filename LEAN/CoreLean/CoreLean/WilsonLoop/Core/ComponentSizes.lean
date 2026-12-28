@@ -44,7 +44,7 @@ namespace CoreLean.WilsonLoop
 
 namespace Cubes
 
-/-- A box of order `j` (Core, `def:component-sizes`(ii)) on a grid of `m` cubes per side.
+/-- The position of a box on a grid of `m` cubes per side (Core, `def:component-sizes`(ii)).
 Its lower corner in units of `s_j` is an arbitrary real position modulo `m`, written as its
 integer part and a fractional part in each direction. -/
 structure RealBox (m : ℕ) where
@@ -72,13 +72,14 @@ def CoversPoints (Z : Finset (Fin 4 → ZMod m)) (B : Finset (RealBox m)) : Prop
 
 /-! ### Closed boxes on the real torus -/
 
-/-- The image of four closed intervals of length `50 s` (Core, `def:component-sizes`(ii)).
-The grid index in `CoreLean.cube` specifies the centre. The offset of a box starts at
-the lower corner of that cube, hence the shift by half a side in each coordinate. -/
-def RealBox.toSet (b : RealBox m) (s : ℝ) : Set (Torus s m) :=
+/-- The image of four closed intervals of length `side * s`. The default side of `50` grid
+units gives a box of order `j` at `s = s_j` (Core, `def:component-sizes`(ii)). The grid index in
+`CoreLean.cube` specifies the centre. The offset starts at the lower corner of that cube,
+hence the shift by half a grid unit in each coordinate. -/
+def RealBox.toSet (b : RealBox m) (s : ℝ) (side : ℝ := 50) : Set (Torus s m) :=
   CoreLean.proj s m '' {x | ∀ μ, x μ ∈ Set.Icc
     (CoreLean.lift s b.corner μ + s * ((b.offset μ : ℝ) - 1 / 2))
-    (CoreLean.lift s b.corner μ + s * ((b.offset μ : ℝ) - 1 / 2) + 50 * s)}
+    (CoreLean.lift s b.corner μ + s * ((b.offset μ : ℝ) - 1 / 2) + side * s)}
 
 /-- Position in a closed cube measured from its lower corner, in grid units. -/
 private noncomputable def cubePoint (s : ℝ) (z : Fin 4 → ZMod m)
@@ -113,18 +114,18 @@ private theorem cube_eq_range_cubePoint [NeZero m] {s : ℝ} (hs : 0 < s)
     constructor <;> linarith [mul_nonneg hs.le (u μ).property.1,
       mul_le_mul_of_nonneg_left (u μ).property.2 hs.le]
 
-private theorem mem_box_interval_iff {s : ℝ} (hs : 0 < s) (x u v : ℝ) :
+private theorem mem_box_interval_iff {s : ℝ} (hs : 0 < s) (x u v side : ℝ) :
     x + s * (v - 1 / 2) ∈ Set.Icc (x + s * (u - 1 / 2))
-      (x + s * (u - 1 / 2) + 50 * s) ↔ u ≤ v ∧ v ≤ u + 50 := by
-  rw [show x + s * (u - 1 / 2) + 50 * s = x + s * (u + 50 - 1 / 2) by ring]
+      (x + s * (u - 1 / 2) + side * s) ↔ u ≤ v ∧ v ≤ u + side := by
+  rw [show x + s * (u - 1 / 2) + side * s = x + s * (u + side - 1 / 2) by ring]
   simp only [Set.mem_Icc, add_le_add_iff_left, mul_le_mul_iff_right₀ hs, sub_le_sub_iff_right]
 
 /-- The integer differences are arbitrary lifts, so a box may wind around the torus. -/
 private theorem cubePoint_mem_toSet_iff [NeZero m] {s : ℝ} (hs : 0 < s)
-    (z : Fin 4 → ZMod m) (u : Fin 4 → Set.Icc (0 : ℝ) 1) (b : RealBox m) :
-    cubePoint s z u ∈ b.toSet s ↔ ∀ μ, ∃ d : ℤ,
+    (z : Fin 4 → ZMod m) (u : Fin 4 → Set.Icc (0 : ℝ) 1) (b : RealBox m) (side : ℝ) :
+    cubePoint s z u ∈ b.toSet s side ↔ ∀ μ, ∃ d : ℤ,
       z μ = b.corner μ + d ∧ (b.offset μ : ℝ) ≤ d + (u μ : ℝ) ∧
-      (d : ℝ) + (u μ : ℝ) ≤ (b.offset μ : ℝ) + 50 := by
+      (d : ℝ) + (u μ : ℝ) ≤ (b.offset μ : ℝ) + side := by
   constructor
   · rintro ⟨x, hx, he⟩ μ
     have hp : (x μ : AddCircle (s * m)) =
@@ -140,13 +141,13 @@ private theorem cubePoint_mem_toSet_iff [NeZero m] {s : ℝ} (hs : 0 < s)
         simp only [CoreLean.lift, d] at hk ⊢
         push_cast
         linear_combination -hk
-      apply (mem_box_interval_iff hs (CoreLean.lift s b.corner μ) _ _).1
+      apply (mem_box_interval_iff hs (CoreLean.lift s b.corner μ) _ _ side).1
       rw [← hd]
       exact hx μ
   · intro h
     choose d hd hlo hhi using h
     refine ⟨fun μ ↦ CoreLean.lift s b.corner μ + s * (d μ + (u μ : ℝ) - 1 / 2),
-      fun μ ↦ (mem_box_interval_iff hs _ _ _).2 ⟨hlo μ, hhi μ⟩, ?_⟩
+      fun μ ↦ (mem_box_interval_iff hs _ _ _ side).2 ⟨hlo μ, hhi μ⟩, ?_⟩
     have he : CoreLean.centre s m z = CoreLean.proj s m
         (CoreLean.lift s b.corner + fun μ ↦ s * (d μ : ℝ)) := by
       rw [show z = b.corner + fun μ ↦ (d μ : ZMod m) from funext hd]
@@ -161,20 +162,20 @@ private theorem cubePoint_mem_toSet_iff [NeZero m] {s : ℝ} (hs : 0 < s)
 This holds for every positive period, even when one box covers the whole torus. -/
 theorem coversPoints_iff [NeZero m] {s : ℝ} (hs : 0 < s)
     {Z : Finset (Fin 4 → ZMod m)} {B : Finset (RealBox m)} :
-    CoversPoints Z B ↔ cubes s m Z ⊆ ⋃ b ∈ B, b.toSet s := by
+    CoversPoints Z B ↔ cubes s m Z ⊆ ⋃ b ∈ B, b.toSet s 50 := by
   constructor
   · intro h x hx
     obtain ⟨z, hz, hzx⟩ := Set.mem_iUnion₂.1 hx
     rw [cube_eq_range_cubePoint hs] at hzx
     obtain ⟨u, rfl⟩ := hzx
     obtain ⟨b, hb, hu⟩ := h z hz u
-    exact Set.mem_iUnion₂.2 ⟨b, hb, (cubePoint_mem_toSet_iff hs z u b).2 hu⟩
+    exact Set.mem_iUnion₂.2 ⟨b, hb, (cubePoint_mem_toSet_iff hs z u b 50).2 hu⟩
   · intro h z hz u
     have hx : cubePoint s z u ∈ cube s m z := by
       rw [cube_eq_range_cubePoint hs]
       exact Set.mem_range_self u
     obtain ⟨b, hb, hu⟩ := Set.mem_iUnion₂.1 (h (Set.mem_iUnion₂.2 ⟨z, hz, hx⟩))
-    exact ⟨b, hb, (cubePoint_mem_toSet_iff hs z u b).1 hu⟩
+    exact ⟨b, hb, (cubePoint_mem_toSet_iff hs z u b 50).1 hu⟩
 
 /-! ### Minimum covers -/
 
