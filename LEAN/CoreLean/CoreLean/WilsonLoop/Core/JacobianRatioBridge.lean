@@ -151,11 +151,7 @@ namespace RetainedUnit
 
 open WilsonLoop
 
-/-- Upstream's `q_c` is invariant under the identification of the lattices. -/
-theorem qc_cast {n n' : ℕ} [NeZero n] [NeZero n'] (e : n = n') (V : Config N n) (y : Site n)
-    (μ : Fin 4) (h : ℕ) : qc (V.cast e) (y.cast e) μ h = qc V y μ h := by
-  subst e
-  rfl
+
 
 namespace CoordSetting.CastsTo
 

@@ -101,7 +101,7 @@ theorem RegularFamily.IsRegularAlong.mono {𝔒 𝔒' : PairSetsOver N π} {E₀
 omit [NeZero N] in
 /-- The sum of two families. -/
 theorem RegularFamily.IsRegularAlong.add {𝔒 : PairSetsOver N π} {E₀ E₀' κ : ℝ} (h : E.IsRegularAlong G 𝔒 E₀ κ) (h' : E'.IsRegularAlong G 𝔒 E₀' κ) :
-    (E.add E').IsRegularAlong G 𝔒 (E₀ + E₀') κ where
+    (E + E').IsRegularAlong G 𝔒 (E₀ + E₀') κ where
   holomorphicAlong X hX z hz U φ h1 h2 h3 := (h.holomorphicAlong X hX z hz U φ h1 h2 h3).add (h'.holomorphicAlong X hX z hz U φ h1 h2 h3)
   interior_local X hX z hz q hq q' hq' he := congrArg₂ (· + ·) (h.interior_local X hX z hz q hq q' hq' he) (h'.interior_local X hX z hz q hq q' hq' he)
   gauge_invariant X hX z hz q hq hr w hw hq' := congrArg₂ (· + ·) (h.gauge_invariant X hX z hz q hq hr w hw hq') (h'.gauge_invariant X hX z hz q hq hr w hw hq')
@@ -160,7 +160,7 @@ theorem RegularFamily.SumCovariant.congr {hG : G.LieInput} {j : ℕ} {hj : j ≤
 omit [NeZero N] in
 /-- The sums of the sum of two families. -/
 theorem RegularFamily.SumCovariant.add {hG : G.LieInput} {j : ℕ} {hj : j ≤ C.k} {a : ℝ} {𝔘 : PairSets N (C.pi j hj)} {E E' : RegularFamily N (C.pi j hj) (C.cells j hj)}
-    (h : E.SumCovariant hG hj a 𝔘) (h' : E'.SumCovariant hG hj a 𝔘) : (E.add E').SumCovariant hG hj a 𝔘 := by
+    (h : E.SumCovariant hG hj a 𝔘) (h' : E'.SumCovariant hG hj a 𝔘) : (E + E').SumCovariant hG hj a 𝔘 := by
   obtain ⟨ε, hε, H⟩ := h
   obtain ⟨ε', hε', H'⟩ := h'
   refine ⟨min ε ε', lt_min hε hε', fun r U U' hU hU' h1 h2 => ?_⟩

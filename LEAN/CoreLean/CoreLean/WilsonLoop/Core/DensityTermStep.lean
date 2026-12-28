@@ -36,8 +36,8 @@ variable {C : CubeSystem} {n : ℕ}
 theorem Label.mem_support_of_block (ℓ : Label C n) {T : SeqDom} (hT : T = ℓ.toDomainSeq.toSeqDom) (e₀ : C.size = SequenceAverages.N0 T) (p : BPt T) {x y : Site C.size}
     (hx : T.ef (x.cast e₀) ∈ T.Δy p.val) (hy : T.ef (y.cast e₀) ∈ T.Δy p.val) (hW : x ∈ ℓ.support) : y ∈ ℓ.support := by
   subst hT
-  have h1 := (ℓ.toDomainSeq.ef_mem_Δy_iff p x).1 hx
-  have h2 := (ℓ.toDomainSeq.ef_mem_Δy_iff p y).1 hy
+  have h1 := (ℓ.toDomainSeq.ef_mem_Δy_iff_cubeOf_eq p x).1 hx
+  have h2 := (ℓ.toDomainSeq.ef_mem_Δy_iff_cubeOf_eq p y).1 hy
   rcases Nat.eq_zero_or_pos p.val.1 with h0 | h0
   · have key : ∀ (m : ℕ) (hm : m ≤ C.k), m = 0 → (C.cells m hm).cubeOf y = (C.cells m hm).cubeOf x → y = x := by
       rintro m hm rfl h

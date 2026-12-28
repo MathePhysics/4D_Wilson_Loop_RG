@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ComponentForm
 public import CoreLean.WilsonLoop.Core.StepField
 public import CoreLean.WilsonLoop.Core.CellCentreDistance
+public import CoreLean.WilsonLoop.Core.StepComponents
 
 @[expose] public section
 
@@ -62,8 +63,7 @@ def compAt (x : Site C.size) : Finset (C.pi n ℓ.ord_le).Idx := Cubes.touchComp
 
 variable {ℓ} {x y : Site C.size}
 
-theorem cubeOf_mem_largeCubes (hx : x ∈ ℓ.Z n) : (C.pi n ℓ.ord_le).cubeOf x ∈ ℓ.largeCubes n ℓ.ord_le :=
-  ℓ.mem_largeCubes.2 ((ℓ.isUnion_Λ n le_rfl).compl x hx)
+
 
 theorem compAt_mem_largeComponents (hx : x ∈ ℓ.Z n) : ℓ.compAt x ∈ ℓ.largeComponents :=
   Cubes.mem_touchComponents.2 ⟨_, cubeOf_mem_largeCubes hx, rfl⟩
@@ -122,17 +122,6 @@ theorem mem_step_Z_of_notMem_region {x : Site C.size} (hx : x ∉ (C.r (n + 1) h
 theorem Z_subset_step_Z : ℓ.Z n ⊆ (ℓ.step σ hLR).Z (n + 1) := fun x hx =>
   mem_step_Z_of_notMem_region σ hLR fun h => mem_compl.1 hx (unionSites_subset_Λ_of_mem_newRegions σ.region.2 h)
 
-/-- The label of a step has no relic regions of its own order. -/
-theorem relicsAt_step : (ℓ.step σ hLR).relicsAt (n + 1) = ∅ :=
-  Finset.eq_empty_of_forall_notMem fun r hr => by
-    obtain ⟨h1, h2⟩ := mem_relicsAt.1 hr
-    have h3 := (ℓ.relic_scale r h1).2
-    omega
-
-/-- **The Haar distributed bonds of the label of a step are the bonds of `𝖼(Ω_{n+1})`.** -/
-theorem haarBonds_step : (ℓ.step σ hLR).haarBonds = (ℓ.stepCoordinateSets hLR σ.region).coarse := by
-  rw [haarBonds_eq_innerBonds _ (relicsAt_step σ hLR), innerBonds, step_Ω_succ, stepCoordinateSets, DomainSeq.coarse_stepCoordinateSets,
-    stepSeq_Ω_succ]
 
 end Label
 

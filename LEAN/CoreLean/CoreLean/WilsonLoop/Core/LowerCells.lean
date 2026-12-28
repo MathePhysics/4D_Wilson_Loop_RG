@@ -20,16 +20,16 @@ reach depends on the layer `i(□)` of the label which contains the centre of `�
 
 * `CoreLean.WilsonLoop.Label.cellLayer`: the index `i(□)`.
 * `CoreLean.WilsonLoop.Label.cellReach`: the number `D_*(□)`.
-* `CoreLean.WilsonLoop.Label.cellCube`: the cube `Q_*(□)`, as a set of sites.
+* `CoreLean.WilsonLoop.Label.lowerCellCube`: the cube `Q_*(□)`, as a set of sites.
 * `CoreLean.WilsonLoop.Label.cellDomain`: the set of the cell in `π_n`, a domain.
 * `CoreLean.WilsonLoop.Label.nearDomains`: the domains of the base point `z` which `T_□` reads.
 * `CoreLean.WilsonLoop.TermAction.cellTerm`: the cell term `T_□`, at a configuration `U`.
 
 ## Main statements
 
-* `Label.unionSites_subset_cellCube`, `Label.plaqCorners_subset_cellCube`: `Q_*(□)` contains the
-  near domains and the plaquettes based in the supports of the functions `h_z`.
-* `Label.cellCube_subset_Λ`: `Q_*(□) ⊆ Λ_j` for `i(□) ≥ j + 2`.
+* `Label.unionSites_subset_lowerCellCube`, `Label.plaqCorners_subset_lowerCellCube`: `Q_*(□)`
+  contains the near domains and the plaquettes based in the supports of the functions `h_z`.
+* `Label.lowerCellCube_subset_Λ`: `Q_*(□) ⊆ Λ_j` for `i(□) ≥ j + 2`.
 * `TermAction.cellTerm_congr`: `T_□` is a function of the pair of `U` on `Q_*(□)`.
 * `TermAction.regularSummand_eq_sum_cellTerm`: the terms of one scale of the effective action are
   the cell terms, the far regular terms, the terms of the second family and their counterterms.
@@ -87,7 +87,7 @@ def cellReach (Q : (C.pi j hj).Idx) : ℕ :=
 
 /-- **The cube `Q_*(□)`** about the centre of the cell, of the side `(2 D_*(□) + 4) M a_j`; the
 *set* of the cell term (Core, `def:lower-cells`(i)). -/
-def cellCube (Q : (C.pi j hj).Idx) : Finset (Site C.size) :=
+def lowerCellCube (Q : (C.pi j hj).Idx) : Finset (Site C.size) :=
   siteBox ((C.pi j hj).centre Q) ((ℓ.cellReach hj Q + 2) * (C.pi j hj).side)
 
 /-- **The set in `π_n` of a cell term** (Core, `def:lower-cells`(i)): the cubes of `π_n` which meet
@@ -139,8 +139,8 @@ theorem mem_nearDomains : X ∈ ℓ.nearDomains hj Q z ↔ Cubes.IsConn X ∧
 
 /-- **`Q_*(□)` contains the near domains** (Core, `def:lower-cells`(i); the step "The near domains"
 of the proof of `lem:cell-smooth`). -/
-theorem unionSites_subset_cellCube (hz : (C.cells j hj).centre z ∈ (C.pi j hj).sites Q)
-    (hX : X ∈ ℓ.nearDomains hj Q z) : (C.pi j hj).unionSites X ⊆ ℓ.cellCube hj Q := by
+theorem unionSites_subset_lowerCellCube (hz : (C.cells j hj).centre z ∈ (C.pi j hj).sites Q)
+    (hX : X ∈ ℓ.nearDomains hj Q z) : (C.pi j hj).unionSites X ⊆ ℓ.lowerCellCube hj Q := by
   obtain ⟨hconn, hzX, -, hsize⟩ := mem_nearDomains.1 hX
   refine CubeGrid.unionSites_subset_siteBox_centre hconn hsize ?_
   rwa [CubeGrid.mem_unionSites, CubeGrid.mem_sites.1 hz] at hzX
@@ -148,9 +148,9 @@ theorem unionSites_subset_cellCube (hz : (C.cells j hj).centre z ∈ (C.pi j hj)
 /-- **`Q_*(□)` contains the plaquettes of the counterterm** (Core, `def:lower-cells`(i)): the
 corners of the plaquettes based in the support of `h_z`, for a base point `z` of the cell, lie in
 `Q_*(□)`. -/
-theorem plaqCorners_subset_cellCube (hz : (C.cells j hj).centre z ∈ (C.pi j hj).sites Q)
+theorem plaqCorners_subset_lowerCellCube (hz : (C.cells j hj).centre z ∈ (C.pi j hj).sites Q)
     {x : Site C.size} (hx : (C.cells j hj).hat z x ≠ 0) (μ ν : Fin 4) :
-    plaqCorners x μ ν ⊆ ℓ.cellCube hj Q := fun y hy ↦ by
+    plaqCorners x μ ν ⊆ ℓ.lowerCellCube hj Q := fun y hy ↦ by
   have h1 := CubeGrid.dinf_lt_of_hat_ne_zero hx
   have h2 := mem_siteBox.1 (CubeGrid.sites_subset_siteBox Q hz)
   have h3 : dinf y x ≤ 2 := by
@@ -173,7 +173,7 @@ theorem plaqCorners_subset_cellCube (hz : (C.cells j hj).centre z ∈ (C.pi j hj
 /-- **`Q_*(□) ⊆ Λ_j` for a cell of a layer `i(□) ≥ j + 2`** (Core, the text after `def:lower-cells`;
 the step "Near and far domains" of the proof of `thm:inductive`(iii)), so that the condition
 `X ⊆ Λ_j` removes no near domain of such a cell. -/
-theorem cellCube_subset_Λ (hQ : j + 2 ≤ ℓ.cellLayer hj Q) : ℓ.cellCube hj Q ⊆ ℓ.Λ j := by
+theorem lowerCellCube_subset_Λ (hQ : j + 2 ≤ ℓ.cellLayer hj Q) : ℓ.lowerCellCube hj Q ⊆ ℓ.Λ j := by
   have hin : ℓ.cellLayer hj Q ≤ n := ℓ.topLayer_le _
   obtain ⟨e, he⟩ : ∃ e, ℓ.cellLayer hj Q = j + 1 + e + 1 := ⟨ℓ.cellLayer hj Q - (j + 2), by omega⟩
   have hmem : (C.pi j hj).centre Q ∈ ℓ.Ω (j + 1 + e + 1) := he ▸ centre_mem_Ω_cellLayer
@@ -197,8 +197,8 @@ theorem cellCube_subset_Λ (hQ : j + 2 ≤ ℓ.cellLayer hj Q) : ℓ.cellCube hj
   exact antitone_nat_of_succ_le ℓ.Ω_succ_subset (Nat.le_add_right _ _) hx'
 
 /-- The union of the cubes of `π_n` of the set of the cell contains `Q_*(□)`. -/
-theorem cellCube_subset_unionSites_cellDomain :
-    ℓ.cellCube hj Q ⊆ (C.pi n ℓ.ord_le).unionSites (ℓ.cellDomain hj Q) :=
+theorem lowerCellCube_subset_unionSites_cellDomain :
+    ℓ.lowerCellCube hj Q ⊆ (C.pi n ℓ.ord_le).unionSites (ℓ.cellDomain hj Q) :=
   CubeGrid.siteBox_subset_unionSites_ballCubes.trans
     (CubeGrid.unionSites_mono (Cubes.subset_enlarge _))
 
@@ -228,17 +228,18 @@ def cellTerm (Q : (C.pi j hj).Idx) (U : Config N C.size) : ℂ :=
 /-- **The cell term is a function of the pair on `Q_*(□)`** (Core, `def:lower-cells`(i)): the cube
 `Q_*(□)` is the set of the term. -/
 theorem cellTerm_congr {Q : (C.pi j hj).Idx} {U V : Config N C.size}
-    (h : PairOn.ofCurrent a hG (ℓ.cellCube hj Q) U = PairOn.ofCurrent a hG (ℓ.cellCube hj Q) V) :
+    (h : PairOn.ofCurrent a hG (ℓ.lowerCellCube hj Q) U =
+      PairOn.ofCurrent a hG (ℓ.lowerCellCube hj Q) V) :
     T.cellTerm D ℓ a hG hj Q U = T.cellTerm D ℓ a hG hj Q V := by
-  have hU : EqOnBondsIn (ℓ.cellCube hj Q) U V := fun b hb ↦
+  have hU : EqOnBondsIn (ℓ.lowerCellCube hj Q) U V := fun b hb ↦
     congrFun (congrArg PairOn.U h) ⟨b, hb⟩
   refine sum_congr rfl fun z hz ↦ ?_
   have hz' := CubeGrid.mem_pointsIn.1 hz
   refine congrArg₂ (· - ·) (if_congr Iff.rfl (sum_congr rfl fun X hX ↦ ?_) rfl)
     (congrArg _ (weightedAction_congr_of_bondsIn hU fun x hx μ ν _ ↦
-      Label.plaqCorners_subset_cellCube hz' (right_ne_zero_of_mul hx) μ ν))
+      Label.plaqCorners_subset_lowerCellCube hz' (right_ne_zero_of_mul hx) μ ν))
   exact congrArg (· - _)
-    ((D.E j hj).congr_ofCurrent a hG (Label.unionSites_subset_cellCube hz' hX) h z)
+    ((D.E j hj).congr_ofCurrent a hG (Label.unionSites_subset_lowerCellCube hz' hX) h z)
 
 /-- **The terms of one scale by cells** (Core, the text after `def:lower-cells`): the regular terms
 of both families and the action of the coupling of the scale `j`, the summand of the regular part

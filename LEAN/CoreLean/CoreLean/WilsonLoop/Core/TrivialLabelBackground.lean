@@ -98,14 +98,7 @@ namespace Label.NoLargeFields
 variable (h : ℓ.NoLargeFields)
 include h
 
-/-- Without large-field regions the support `W⁺` is the torus. -/
-theorem supportPlus_eq_univ : ℓ.supportPlus = Finset.univ := by
-  rcases Nat.eq_zero_or_pos n with h0 | h1
-  · exact ℓ.supportPlus_of_ord_eq_zero h0
-  · have h2 : (C.pi 1 (Nat.le_trans h1 ℓ.ord_le)).inner (ℓ.Ω 1) = Finset.univ := by
-      ext c
-      simp only [CubeGrid.mem_inner, h.Ω_eq_univ h1, Finset.subset_univ, Finset.mem_univ]
-    rw [ℓ.supportPlus_of_one_le h1, h2, Finset.eq_univ_of_forall fun c => Cubes.subset_enlargeIter 2 _ (Finset.mem_univ c), CubeGrid.unionSites_univ]
+
 
 /-- **The background of a label without large-field regions** is a minimal configuration of the sequence `Ω_1 = ⋯ = Ω_n = 𝕋` for the field `V_n`. -/
 theorem minimalField_background [CompactSpace G.carrier] [NeZero N] {r : ℝ} (hr : G.IsLogRadius r) (hRM : 2 * C.L ≤ 27 * C.L ^ C.eM) (hG : G.LieInput)

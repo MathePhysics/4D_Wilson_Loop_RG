@@ -18,7 +18,7 @@ constructions is represented by a datum of upstream's kinds
   (`PairData.Represents.move_of_isMoveBy`);
 * a `G`-transform of a moved pair is represented by the transform of a datum which represents the
   pair (`PairData.Represents.gauge`, which rests on the invariance of upstream's conditions under
-  the `G`-transforms, `PairData.IsExplicit.gauge` and `IsMoveField.gauge`).
+  the `G`-transforms, `PairData.IsExplicit.gauge` and `IsMoveField.gauge_exact`).
 
 So every pair of `𝔈_j(X; ρ)` (of `𝔈_j(X; θρ)`) agrees on `X` with an evaluation pair of upstream's
 of the large (strict) size (`IsConstructionPair.exists_evalPair`,

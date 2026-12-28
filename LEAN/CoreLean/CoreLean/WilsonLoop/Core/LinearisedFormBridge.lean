@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.StepUnitFormSetting
 public import CoreLean.WilsonLoop.Core.TorusMovedField
 public import CoreLean.WilsonLoop.Core.TorusStepMeasurable
 public import CoreLean.WilsonLoop.Core.UnitCovarianceBridge
+public import CoreLean.WilsonLoop.Core.LinearisingLink
 public import CoreLean.WilsonLoop.Lattice.ConfigCastMove
 
 /-!
@@ -143,12 +144,7 @@ theorem bZero_cast (y : Site n) (μ : Fin 4) (h : ℕ) :
   subst e
   rfl
 
-/-- Upstream's `D̃` is invariant under the identification of the lattices. -/
-theorem Dt_cast [NeZero n] [NeZero n'] (V : Config N n) (y : Site n) (μ : Fin 4) (h : ℕ) (a : ℝ)
-    (B : Form1 N n) :
-    Dt (V.cast e) (y.cast e) μ h a (Form1.cast e B) = Dt V y μ h a B := by
-  subst e
-  rfl
+
 
 end Cast
 

@@ -29,9 +29,11 @@ closed under the transforms with values in `G` over a class `𝓡` closed under 
 * `CoreLean.WilsonLoop.LayerGauges.gauge`, `CoreLean.WilsonLoop.ExplicitConditions.gauge`: the
   conditions (E2) and (E1), (E3), (E4) are invariant under the transforms with values in `G`, with
   the transformed forms.
-* `CoreLean.WilsonLoop.PairData.IsExplicit.gauge`, `CoreLean.WilsonLoop.IsMoveField.gauge`: the
-  explicit conditions and the fields of a move are invariant under the transforms with values in
-  `G` (the norms by `Core/SmallFieldNormGauge.lean`).
+* `CoreLean.WilsonLoop.PairData.IsExplicit.gauge`, `CoreLean.WilsonLoop.IsMoveField.gauge_exact`:
+  the explicit conditions and the fields of a move are invariant under the transforms with values
+  in `G` (the norms by `Core/SmallFieldNormGauge.lean`).  Upstream's `IsMoveField.gauge`
+  (`Core/DerivedMoves.lean`) is the version for a gauge field which agrees with `U^u` on the bonds
+  of the set.
 * `CoreLean.WilsonLoop.EvalKind.gauge`, `CoreLean.WilsonLoop.PairData.Represents.gauge`: upstream's
   kinds, and the representation of a datum, pass to the transforms.
 
@@ -196,14 +198,14 @@ theorem PairData.IsExplicit.gauge [NeZero N] {hG : G.LieInput} {Q : PairSetting 
 `eq:shift-domain`): for a gauge transformation `u` with values in `G`, `(Ad_u 𝐀, Ad_u ψ')` is a
 field of a move of the same size at the transformed gauge field `U^u` (the five numbers are
 formed with unitary conjugations and covariant differences and transports). -/
-theorem IsMoveField.gauge [NeZero N] {hG : G.LieInput} {Q : PairSetting hG S} {n : ℕ}
+theorem IsMoveField.gauge_exact [NeZero N] {hG : G.LieInput} {Q : PairSetting hG S} {n : ℕ}
     {X : Set Torus} {U : Config N (SequenceAverages.N0 S)} {h : ℝ} {A : Forms}
     {ψ' : Form0 N (SequenceAverages.N0 S)} (hm : IsMoveField Q n X U h A ψ') {u : Fine → GLN}
     (hu : ∀ x, u x ∈ G.carrier) : IsMoveField Q n X (U.gauge u) h (AdF1 u A) (AdF0 u ψ') :=
   have hu' : ∀ x, (u x : Matrix (Fin N) (Fin N) ℂ) ∈ Matrix.unitaryGroup (Fin N) ℂ :=
     fun x ↦ G.unitary _ (hu x)
   ⟨fun μ x ↦ G.Ad_mem_lieC_of_mem (hu x) (hm.form_mem μ x),
-    fun x ↦ G.Ad_mem_lieC_of_mem (hu x) (hm.fun_mem x), hm.form.gauge hu',
+    fun x ↦ G.Ad_mem_lieC_of_mem (hu x) (hm.fun_mem x), hm.form.gauge_of_unitary hu',
     by rw [sup0On_AdF0 hu']; exact hm.fun_sup, by rw [holder0On_gauge hu']; exact hm.fun_holder⟩
 
 section Kind
@@ -214,7 +216,7 @@ variable [NeZero N] {hG : G.LieInput} {Q : PairSetting hG S} {ρ : StepRadii}
 /-- **Upstream's kinds are closed under the `G`-transforms** (Core `def:evaluation-pairs`(i)) over a
 class `𝓡` closed under them: the transform of a moved datum is the moved datum of the transform
 (`PairData.move_gauge`), whose conditions hold by invariance (`PairData.IsExplicit.gauge`,
-`IsMoveField.gauge`). -/
+`IsMoveField.gauge_exact`). -/
 theorem EvalKind.gauge (hComplex : G.carrier ≤ G.complexified) {u : Fine → GLN}
     (hu : ∀ x, u x ∈ G.carrier)
     (h𝓡 : ∀ P ∈ 𝓡, P.gauge u ∈ 𝓡) {P : PairData S N} (h : EvalKind Q ρ 𝓡 P) :
@@ -223,7 +225,7 @@ theorem EvalKind.gauge (hComplex : G.carrier ≤ G.complexified) {u : Fine → G
   | root hP => exact .root (h𝓡 _ hP)
   | moved _ hE hPj hjn hΩ hX hm ih =>
     rw [← PairData.move_gauge hG (fun x ↦ hComplex (hu x))]
-    exact .moved ih (hE.gauge hComplex hu) hPj hjn hΩ hX (hm.gauge hu)
+    exact .moved ih (hE.gauge hComplex hu) hPj hjn hΩ hX (hm.gauge_exact hu)
 
 /-- **The representation of a datum passes to the `G`-transforms** (Core `def:evaluation-pairs`(i)),
 over a class `𝓡` closed under them. -/

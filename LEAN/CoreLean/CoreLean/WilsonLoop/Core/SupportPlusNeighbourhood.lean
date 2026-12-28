@@ -17,7 +17,7 @@ in `W`.
 
 ## Main statements
 
-* `Label.mem_supportPlus_of_dinf_le`: `W⁺` contains the sites within `M a₁` of `W`.
+* `Label.mem_supportPlus_of_mem_support_of_dinf_le`: `W⁺` contains the sites within `M a₁` of `W`.
 * `Label.retainedBaseNeighbourhood_supportPlus`: `W⁺` is a set `𝒩`.  The sequence may be that of the
   label itself (`Label.toDomainSeq`), or one with smaller domains.
 
@@ -42,7 +42,7 @@ variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n)
 
 /-- **`W⁺` contains the sites within `M a₁` of `W`** (Core, `def:density`(i): `W⁺ = W^∼`, formed
 with the cubes of `π₁`, of the side `M a₁`). -/
-theorem mem_supportPlus_of_dinf_le {x y : Site C.size} (hy : y ∈ ℓ.support)
+theorem mem_supportPlus_of_mem_support_of_dinf_le {x y : Site C.size} (hy : y ∈ ℓ.support)
     (hxy : Blocks.dinf x y ≤ C.M * C.L) : x ∈ ℓ.supportPlus := by
   rcases Nat.eq_zero_or_pos n with h0 | hn
   · rw [ℓ.supportPlus_of_ord_eq_zero h0]
@@ -82,7 +82,7 @@ theorem retainedBaseNeighbourhood_supportPlus {e : ℕ} {he : e ≤ C.mT} (heM :
   have hMcM : C.L ^ e ≤ C.M := Nat.pow_le_pow_right hL₀ heM
   have h28 := PN.twenty_add_five_mul_le_R₂ hL₀
   rcases j with _ | _ | j
-  · refine ℓ.mem_supportPlus_of_dinf_le (hW hv) ?_
+  · refine ℓ.mem_supportPlus_of_mem_support_of_dinf_le (hW hv) ?_
     have h₁ := Blocks.dinf_triangle x y v
     have h₂ := Blocks.dinf_comm y v
     have : (20 + 5 * PN.R₁) * C.L ^ eM₁ + 5 ≤ C.M * C.L := by
@@ -91,7 +91,7 @@ theorem retainedBaseNeighbourhood_supportPlus {e : ℕ} {he : e ≤ C.mT} (heM :
       nlinarith
     simp only [pow_zero, mul_one] at hx
     omega
-  · refine ℓ.mem_supportPlus_of_dinf_le (hΩ₁ hy) (hx.trans ?_)
+  · refine ℓ.mem_supportPlus_of_mem_support_of_dinf_le (hΩ₁ hy) (hx.trans ?_)
     rw [zero_add, pow_one]
     nlinarith
   · refine ℓ.support_subset_supportPlus (hΩ₁ (D.Ω_anti (by omega : 1 ≤ j + 1) ?_))

@@ -14,7 +14,7 @@ Core, `def:density`(iv), `eq:density`, and the proof of `thm:step-density` ("The
 fields at which this function does not vanish and which lie in a set `Q` of almost every field, up to a null set which makes it Borel. On `Q` the function is
 `χ_{n+1}(Ω_{n+1})` times the weights times `e^A`, so that the integrand is `χ_{n+1}(Ω_{n+1}) e^A` on the history set.
 
-* `Label.densityTestRegion_step`, `CoreTerm.testFunction_stepNewTerm`: the test function of the new term is `χ_{n+1}(Ω_{n+1})`.
+* `CoreTerm.testFunction_stepNewTerm` (with `Label.densityTestRegion_step`): the test function of the new term is `χ_{n+1}(Ω_{n+1})`.
 * `CoreTerm.stepNewHistory`, `CoreTerm.stepNewIntegrand`: the set and the integrand.
 * `CoreTerm.stepNewIntegrand_eq`: `eq:density`; `CoreTerm.ae_mem_stepNewHistory`: almost every field with `χ_{n+1}(Ω_{n+1}) ≠ 0` lies in the set;
   `CoreTerm.hasHistory_of_mem_stepNewHistory`: its data have a history.
@@ -33,13 +33,7 @@ namespace WilsonLoop
 
 open Cubes CubeGrid GaugeGroup GaugeGroup.LieSpace
 
-/-- A step forms no relic region, so the test region of the new label is `Ω_{n+1}`. -/
-theorem Label.densityTestRegion_step {C : CubeSystem} {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) :
-    (ℓ.step σ hLR).densityTestRegion = (C.r (n + 1) hk).unionSites σ.region := by
-  rw [Label.densityTestRegion_eq_Ω _ (Finset.eq_empty_of_forall_notMem fun r hr => ?_), Label.step_Ω_succ]
-  obtain ⟨h1, h2⟩ := Label.mem_relicsAt.1 hr
-  have h3 : r.1 ≤ n := (ℓ.relic_scale r h1).2
-  omega
+
 
 namespace CoreTerm
 

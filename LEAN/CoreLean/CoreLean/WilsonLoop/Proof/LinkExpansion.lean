@@ -30,7 +30,7 @@ at the configuration and at the reference data.
 
 * `linkFactor φ φ₀ λ`, `vacuumOccurrenceFactor φ₀ s 𝒞`: the factors `u_λ` and `v_𝒞`.
 * `incSum inc φ T`: `Ψ_≥(T)` for the weights `φ` and the incompatibility `inc`.
-* `IsLink inc 𝔐 λ`: `λ = (T, 𝒞)` is a link of `𝔐`.
+* `IsPolymerLink inc 𝔐 λ`: `λ = (T, 𝒞)` is a link of `𝔐`.
 * `incCount inc 𝔐 𝒞`: the number `s(𝒞)` of the members of `𝔐` incompatible with `𝒞`.
 * `Cubes.ClusterNotSim 𝒞 M`: a polymer of the cluster `𝒞` is incompatible with `M` (`𝒞 ≁ M`).
 
@@ -127,7 +127,7 @@ def incSum {E : Type*} [AddCommMonoid E] [TopologicalSpace E] (φ : ι → E) (T
 
 /-- **A link of a set `𝔐` of marked polymers** ([WL] before `eq:link-factor`): a pair `(T, 𝒞)` of a
 nonempty subset `T ⊆ 𝔐` and a cluster `𝒞` which is incompatible with every member of `T`. -/
-def IsLink (𝔐 : Finset β) (l : Finset β × ι) : Prop :=
+def IsPolymerLink (𝔐 : Finset β) (l : Finset β × ι) : Prop :=
   l.1 ⊆ 𝔐 ∧ l.1.Nonempty ∧ ∀ M ∈ l.1, inc l.2 M
 
 open scoped Classical in
@@ -168,16 +168,16 @@ clusters incompatible with each member of `𝔐`, then `Σ_λ c(T) g(𝒞)` over
 `𝔐` is `Σ_{∅ ≠ T ⊆ 𝔐} c(T) Σ_{𝒞 ≁ T} g(𝒞)`. -/
 theorem hasSum_mul_link {R : Type*} [NormedRing R] [CompleteSpace R] (c : Finset β → R)
     {g : ι → R} (hg : ∀ M ∈ 𝔐, Summable fun 𝒞 ↦ ‖{𝒞 | inc 𝒞 M}.indicator g 𝒞‖) :
-    HasSum (fun l : {l // IsLink inc 𝔐 l} ↦ c l.1.1 * g l.1.2)
+    HasSum (fun l : {l // IsPolymerLink inc 𝔐 l} ↦ c l.1.1 * g l.1.2)
       (∑ T ∈ 𝔐.powerset with T.Nonempty, c T * incSum inc g T) := by
   classical
   have key : ∀ T ∈ 𝔐.powerset.filter Finset.Nonempty,
-      HasSum (fun l : {l // IsLink inc 𝔐 l} ↦ if l.1.1 = T then c T * g l.1.2 else 0)
+      HasSum (fun l : {l // IsPolymerLink inc 𝔐 l} ↦ if l.1.1 = T then c T * g l.1.2 else 0)
         (c T * incSum inc g T) := fun T hT ↦ by
     obtain ⟨hT𝔐, hne⟩ := mem_filter.1 hT
     have hs := (summable_norm_indicator_forall hg (mem_powerset.1 hT𝔐) hne).of_norm
     have h₁ := (hasSum_subtype_iff_indicator.2 hs.hasSum).mul_left (c T)
-    let e : {𝒞 | ∀ M ∈ T, inc 𝒞 M} → {l // IsLink inc 𝔐 l} :=
+    let e : {𝒞 | ∀ M ∈ T, inc 𝒞 M} → {l // IsPolymerLink inc 𝔐 l} :=
       fun 𝒞 ↦ ⟨(T, 𝒞), mem_powerset.1 hT𝔐, hne, 𝒞.2⟩
     have he : Function.Injective e := fun a b h ↦ Subtype.ext (congrArg (·.1.2) h)
     refine (he.hasSum_iff fun l hl ↦ ?_).1 ?_
@@ -201,7 +201,7 @@ sets `𝓛` of links of `𝔐`. -/
 theorem hasSum_prod_linkFactor
     (hφ : ∀ M ∈ 𝔐, Summable fun 𝒞 ↦ ‖{𝒞 | inc 𝒞 M}.indicator φ 𝒞‖)
     (hφ₀ : ∀ M ∈ 𝔐, Summable fun 𝒞 ↦ ‖{𝒞 | inc 𝒞 M}.indicator φ₀ 𝒞‖) :
-    HasSum (fun 𝓛 : Finset {l // IsLink inc 𝔐 l} ↦ ∏ l ∈ 𝓛, linkFactor φ φ₀ l.1)
+    HasSum (fun 𝓛 : Finset {l // IsPolymerLink inc 𝔐 l} ↦ ∏ l ∈ 𝓛, linkFactor φ φ₀ l.1)
       (Complex.exp (∑ T ∈ 𝔐.powerset with T.Nonempty,
         (-1) ^ #T * (incSum inc φ T - incSum inc φ₀ T))) := by
   have hy : ∀ M ∈ 𝔐, Summable fun 𝒞 ↦ ‖{𝒞 | inc 𝒞 M}.indicator (φ - φ₀) 𝒞‖ := fun M hM ↦
@@ -209,7 +209,7 @@ theorem hasSum_prod_linkFactor
       (fun 𝒞 ↦ by rw [Set.indicator_sub', Pi.sub_apply]; exact norm_sub_le _ _)
       ((hφ M hM).add (hφ₀ M hM))
   have ha := hasSum_mul_link (fun T ↦ ((-1) ^ #T : ℂ)) hy
-  have hna : Summable fun l : {l // IsLink inc 𝔐 l} ↦ ‖(-1) ^ #l.1.1 * (φ - φ₀) l.1.2‖ := by
+  have hna : Summable fun l : {l // IsPolymerLink inc 𝔐 l} ↦ ‖(-1) ^ #l.1.1 * (φ - φ₀) l.1.2‖ := by
     have := (hasSum_mul_link (𝔐 := 𝔐) (fun _ ↦ (1 : ℝ)) (g := fun 𝒞 ↦ ‖(φ - φ₀) 𝒞‖)
       fun M hM ↦ by simpa [norm_indicator_eq_indicator_norm] using hy M hM).summable
     simpa using this
@@ -386,7 +386,7 @@ of links `λ = (T, 𝒞)` of `𝔐` converging unconditionally, with
 `u_λ = exp((-1)^{|T|} (φ^T(𝒞) - φ^T_∘(𝒞))) - 1`. -/
 theorem hasSum_linkExpansion {H₀ : P → ℂ} {κ₀ : ℝ} (h₀ : g.IsVacuumBounded κ₀ H₀)
     (hκ₀ : kappaVac ≤ κ₀) (𝔐 : Finset (Finset g.Idx)) :
-    HasSum (fun 𝓛 : Finset {l // IsLink Cubes.ClusterNotSim 𝔐 l} ↦
+    HasSum (fun 𝓛 : Finset {l // IsPolymerLink Cubes.ClusterNotSim 𝔐 l} ↦
         (∏ M ∈ 𝔐, Complex.exp (-Psi P H₀ M)) * Qm P H₀ 𝔐 *
           ∏ l ∈ 𝓛, linkFactor (Cubes.clusterWeight P H) (Cubes.clusterWeight P H₀) l.1)
       ((∏ M ∈ 𝔐, Complex.exp (-Psi P H M)) * Qm P H 𝔐) := by

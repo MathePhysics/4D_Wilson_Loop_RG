@@ -452,7 +452,7 @@ theorem explicitConditions_twist (hG : G.LieInput) (hComplex : G.carrier ≤ G.c
     obtain ⟨h1, h2⟩ := hA1 hx hb
     have g1 := norm_grad_twistForm_le hUg (hsu i) (hdρ i) (hdρ' i) (hm0 i) (hm' i) (hq.rep ν x hb) (hq.rep ν _ hb') (hq.form_sup i x hx ν hb)
       (hq.form_grad i x hx μ ν hP) (hat hx hb) (hat hx hbμ).der (hat' hx hb') ((hsize i x hx x hP.1 (hself i x)).2.2 μ ν hP)
-    have g2 := norm_transport_sub_le (hs0 i) (hq.form_grad i x hx μ ν hP)
+    have g2 := norm_Ad_smul_sub_le_of_gradU (hs0 i) (hq.form_grad i x hx μ ν hP)
     have hqm := hsmall (i := i) (hm0 i) (hm i)
     have h2' := hsmall (i := i) (hdρ i) (hdρ' i)
     have hq2 : (a0 S / sp S.L S.k i) ^ 2 ≤ 1 := pow_le_one₀ (hq0 i) (hq1 i)

@@ -42,6 +42,12 @@ theorem Dt_cast {n n' : ℕ} (e : n = n') (V : Config N n) (y : Site n) (μ : Fi
   subst e
   rfl
 
+/-- The map `q_c` commutes with the identification of the lattices. -/
+theorem qc_cast {n n' : ℕ} (e : n = n') (V : Config N n) (y : Site n) (μ : Fin 4) (h : ℕ) :
+    qc (V.cast e) (y.cast e) μ h = qc V y μ h := by
+  subst e
+  rfl
+
 variable {S : SeqDom} {n : ℕ} {G : GaugeGroup N} {r : ℝ}
 
 namespace CoordSetting

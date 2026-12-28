@@ -91,9 +91,7 @@ theorem abs_fderiv_boundaryRho_apply_le {X : LieSpace hG} (hX : X ≠ 0) (Y : Li
 theorem boundaryRho_zero : boundaryRho hG 0 = 0 :=
   le_antisymm ((boundaryRho_le 0).trans (by simp)) (boundaryRho_nonneg 0)
 
-/-- **The derivative of the cutoff `φ₁` is bounded.** -/
-theorem exists_abs_deriv_boundaryCutoff_le : ∃ M, 0 ≤ M ∧ ∀ t, |deriv boundaryCutoff t| ≤ M :=
-  Real.exists_abs_deriv_smoothStep_le (by norm_num)
+
 
 /-- **`ω_b` vanishes near `0`** at a bond of `𝖳`: there `g ρ/ϑ < 4/3`, since `ρ` is continuous
 and `ρ(0) = 0`. -/

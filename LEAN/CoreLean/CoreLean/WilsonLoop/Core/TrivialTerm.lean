@@ -122,6 +122,7 @@ variable (C : CubeSystem) {n : ℕ} (hk : n < C.k)
 theorem cascadeStart_univ : C.cascadeStart hk univ ∅ = univ := by
   rw [cascadeStart, shrink_univ, meet_empty, enlarge_empty, sdiff_empty]
 
+variable {hk} in
 /-- **The cascade at `Ω_{n+1} = 𝕋` and `𝖱 = ∅` ends at `Λ_{n+1} = 𝕋`** (Core,
 `def:step-regions`(vi)), whatever the failing bonds: it starts at `𝕋`, and no bond is at the
 boundary of `𝕋`. -/
@@ -219,7 +220,7 @@ fields (Core, `def:step-regions`, `eq:step-term`), the only one with `Λ_{n+1} =
 (`existsUnique_stepTermIndex_newΛ_eq_univ`). -/
 def univStepTermIndex (h : ℓ.NoLargeFields) : ℓ.StepTermIndex hk :=
   ⟨univRegion h, ⟨∅, empty_mem_powerset _⟩, ⟨univ,
-    CubeSystem.mem_cascadeRegions.2 ⟨∅, C.cascadeRegion_univ hk ∅⟩⟩⟩
+    CubeSystem.mem_cascadeRegions.2 ⟨∅, C.cascadeRegion_univ ∅⟩⟩⟩
 
 @[simp]
 theorem univStepTermIndex_region (h : ℓ.NoLargeFields) :

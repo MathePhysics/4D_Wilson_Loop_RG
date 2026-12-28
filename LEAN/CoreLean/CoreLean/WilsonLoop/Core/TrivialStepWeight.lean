@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.LabelNoLargeFields
 public import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
 public import CoreLean.WilsonLoop.Core.StepIdentityProof
 public import CoreLean.WilsonLoop.Core.StepTermExchange
+public import CoreLean.WilsonLoop.Core.TrivialTerm
 
 @[expose] public section
 
@@ -231,13 +232,7 @@ theorem fluctIntegrand_nonempty_torusPass (Φ : GField G (C.cellNum n) → E) {R
   · have h3 : fluctPassProduct hk (H.ϑ n) (fluctMagnitude T.g (ℓ.regionFluct Ω A)) univ = 0 := prod_eq_zero (mem_univ c) (ite_eq_right (not_lt.2 h))
     exact smul_eq_zero_of_left h3 _
 
-/-- The cascade which starts at the torus does not remove a cube. -/
-theorem _root_.CoreLean.WilsonLoop.CubeSystem.cascadeRegion_univ (F : Finset (Fin 4 × Site (C.cellNum n))) : C.cascadeRegion hk univ ∅ F = univ := by
-  refine CubeSystem.cascadeRegion_eq_iff_components.2 ⟨fun c _ => ?_, fun X hX => ?_⟩
-  · rw [CubeSystem.cascadeStart, meet_empty, enlarge_empty, sdiff_empty, mem_shrink]
-    exact fun _ _ => mem_univ _
-  · obtain ⟨c, hc, -⟩ := mem_touchComponents.1 hX
-    exact absurd (mem_univ c) (mem_compl.1 hc)
+
 
 include hΩ in
 theorem regionFluctIntegral_univ (t' : ℝ≥0∞) (Φ : GField G (C.cellNum n) → E) :
@@ -246,7 +241,7 @@ theorem regionFluctIntegral_univ (t' : ℝ≥0∞) (Φ : GField G (C.cellNum n) 
   refine integral_congr_ae (Filter.Eventually.of_forall fun A => ?_)
   have h : ∀ a : Fin 4 × Site (C.cellNum n) → ℝ≥0∞, C.regionIndicator hk Ω ∅ t' univ a = 1 := fun a => by
     rw [CubeSystem.regionIndicator, hΩ]
-    exact ite_eq_left (CubeSystem.cascadeRegion_univ _)
+    exact ite_eq_left (CubeSystem.cascadeRegion_univ _ _)
   change C.regionIndicator hk Ω ∅ t' univ _ • _ = _
   rw [h, one_smul]
 

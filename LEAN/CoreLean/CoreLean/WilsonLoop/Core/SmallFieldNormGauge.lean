@@ -22,8 +22,10 @@ norm for unitary `u`, the first differences are covariant, and the transports al
 * `CoreLean.RetainedSmallField.sup0On_AdF0`, `sup1On_AdF1`, `sup2On_AdF2`, `supInteriorOn_AdF1`,
   `supGradOn_gauge`, `holder0On_gauge`, `holder2On_gauge`, `holderGradOn_gauge`: the invariance of
   each norm on a set under a unitary gauge transformation.
-* `CoreLean.RetainedSmallField.FieldBounds.gauge`: the bounds `eq:direct-field` of a form at `U`
-  are those of `Ad_u` of it at `U^u`.
+* `CoreLean.RetainedSmallField.FieldBounds.gauge_of_unitary`: the bounds `eq:direct-field` of a
+  form at `U` are those of `Ad_u` of it at `U^u`, for a unitary `u`.  Upstream's
+  `FieldBounds.gauge` (`CoreLean/LAKGaugeReal.lean`) is the version for a gauge field which agrees
+  with `U^u` on the bonds of the set, for `u` with values in `G`.
 
 ## References
 
@@ -131,8 +133,8 @@ theorem holderGradOn_gauge {u : Fine → GLN} (hu : ∀ x, (u x : Mat) ∈ unita
 
 /-- **The bounds `eq:direct-field` are invariant under a unitary gauge transformation**
 (`cor:direct-terms`): those of `H` at `U` are those of `Ad_u H` at `U^u`. -/
-theorem FieldBounds.gauge {j : ℕ} {U : Cfg} {βd h : ℝ} {H : Form1 N (SequenceAverages.N0 S)}
-    (hF : FieldBounds S X j U βd h H) {u : Fine → GLN}
+theorem FieldBounds.gauge_of_unitary {j : ℕ} {U : Cfg} {βd h : ℝ}
+    {H : Form1 N (SequenceAverages.N0 S)} (hF : FieldBounds S X j U βd h H) {u : Fine → GLN}
     (hu : ∀ x, (u x : Mat) ∈ unitaryGroup (Fin N) ℂ) :
     FieldBounds S X j (U.gauge u) βd h (AdF1 u H) where
   sup := by rw [sup1On_AdF1 hu]; exact hF.sup

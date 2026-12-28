@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ActionExtension
 public import CoreLean.WilsonLoop.Core.NewBoundaryTerm
+public import CoreLean.WilsonLoop.Core.CollectedFamily
 
 @[expose] public section
 
@@ -12,7 +13,6 @@ Core, the proof of `thm:step-density`, "The weight of the action", "The terms of
 constant": the effective action of the old term at the new background, the term `c_{n+1} A(φ_{n+1}, U)`, and a sum over the polymers of the scale `n + 1` add up
 to the effective action of the new term and a constant.
 
-* `RegularFamily.add`: the sum of two families of regular terms.
 * `TermAction.rPart_extend_succ`: the `𝐑`-part of the new action.
 * `TermAction.eval_extend`: the new action in terms of the old one.
 * `TermAction.eval_add_polymers_eq`: the exponent, with the boundary terms `eq:new-boundary-term` and the collected boundary terms.
@@ -28,14 +28,6 @@ namespace CoreLean.WilsonLoop
 open Cubes
 
 variable {N : ℕ} {C : CubeSystem} {P : Type*} {n : ℕ}
-
-/-- The sum of two families of regular terms. -/
-def RegularFamily.add {m : ℕ} [NeZero m] {π c : CubeGrid m} (E E' : RegularFamily N π c) : RegularFamily N π c :=
-  ⟨fun X q z => E X q z + E' X q z⟩
-
-theorem RegularFamily.sumIn_add {m : ℕ} [NeZero m] {π c : CubeGrid m} {G : GaugeGroup N} (E E' : RegularFamily N π c) (a : ℂ) (hG : G.LieInput)
-    (Λ : Finset (Site m)) (U : Config N m) (z : c.Idx) : (E.add E').sumIn a hG Λ U z = E.sumIn a hG Λ U z + E'.sumIn a hG Λ U z :=
-  sum_add_distrib
 
 /-- A collected boundary term vanishes at the domains in `Λ_m^{∼-1}`. -/
 theorem RTermFamily.collectedBoundaryInto_eq_zero {j : ℕ} {hj : j ≤ C.k} (R : RTermFamily N (C.pi j hj)) {n' : ℕ} (ℓ : Label C n') {m D : ℕ} (h : j + D = m)
@@ -118,16 +110,16 @@ theorem eval_add_polymers_eq (hcol : T.IsCollection ℓ ρ) (hsep : ℓ.IsNested
         (T.R (j + 1) (ℓ.succ_le_k j)).collectedInto h' hk X (PairOn.ofCurrent a hG _ V) z else 0)
     (Pt : Finset (C.pi (n + 1) hk).Idx → ℂ)
     (hB : ∀ X ∈ (ℓ.step σ hLR).boundaryDomains (Fin.last n), (B hk X (PairOn.ofCurrent a hG _ U) F p 1 fun i ↦ h (i + 1)) =
-      newBoundaryTerm Pt ((E hk).add Eg) (R hk) a hG ((ℓ.step σ hLR).Λ (n + 1)) ((ℓ.step σ hLR).innerΛ (n + 1) hk) U X +
+      newBoundaryTerm Pt (E hk + Eg) (R hk) a hG ((ℓ.step σ hLR).Λ (n + 1)) ((ℓ.step σ hLR).innerΛ (n + 1) hk) U X +
         ∑ j : Fin n, if h' : (j + 1 : ℕ) + ρ.depth C (j + 1) = n + 1 then
           (T.R (j + 1) (ℓ.succ_le_k j)).collectedBoundaryInto (ℓ.step σ hLR) h' hk X (PairOn.ofCurrent a hG _ U) else 0)
     (hv : ∀ X ∈ domains (C.pi (n + 1) hk).num, X ∉ (ℓ.step σ hLR).boundaryDomains (Fin.last n) →
-      newBoundaryTerm Pt ((E hk).add Eg) (R hk) a hG ((ℓ.step σ hLR).Λ (n + 1)) ((ℓ.step σ hLR).innerΛ (n + 1) hk) U X = 0) :
+      newBoundaryTerm Pt (E hk + Eg) (R hk) a hG ((ℓ.step σ hLR).Λ (n + 1)) ((ℓ.step σ hLR).innerΛ (n + 1) hk) U X = 0) :
     T.eval D ℓ a hG U F p h + (((D.coupling n ^ 2)⁻¹ - (D.coupling (n + 1) ^ 2)⁻¹ - β - βc : ℝ) : ℂ) * weightedAction φ U +
         ∑ X ∈ domains (C.pi (n + 1) hk).num, Pt X =
       (T.extend (ℓ.step σ hLR) ρ φ R B e).eval (D.extend n β βc E Ec) (ℓ.step σ hLR) a hG U F p h +
         ((e : ℂ) - T.const +
-          (∑ z ∈ (C.cells (n + 1) hk).pointsIn ((ℓ.step σ hLR).innerΛ (n + 1) hk), ((E hk).add Eg).sumIn a hG ((ℓ.step σ hLR).Λ (n + 1)) 1 z +
+          (∑ z ∈ (C.cells (n + 1) hk).pointsIn ((ℓ.step σ hLR).innerΛ (n + 1) hk), (E hk + Eg).sumIn a hG ((ℓ.step σ hLR).Λ (n + 1)) 1 z +
             ∑ X ∈ (domains (C.pi (n + 1) hk).num).filter (fun X => (C.pi (n + 1) hk).unionSites X ⊆ (ℓ.step σ hLR).innerΛ (n + 1) hk),
               R hk X (PairOn.ofCurrent a hG _ 1) -
             ∑ j : Fin n, if h' : (j + 1 : ℕ) + ρ.depth C (j + 1) = n + 1 then
@@ -161,11 +153,11 @@ theorem eval_add_polymers_eq (hcol : T.IsCollection ℓ ρ) (hsep : ℓ.IsNested
     · rfl
     · exact sum_const_zero
   have h3 : (D.extend n β βc E Ec).regularAt a hG (n + 1) hk ((ℓ.step σ hLR).Λ (n + 1)) ((ℓ.step σ hLR).innerΛ (n + 1) hk) U =
-      ∑ z ∈ (C.cells (n + 1) hk).pointsIn ((ℓ.step σ hLR).innerΛ (n + 1) hk), ((E hk).add Eg).sumIn a hG ((ℓ.step σ hLR).Λ (n + 1)) U z + ∑ j, cf U j -
-        (∑ z ∈ (C.cells (n + 1) hk).pointsIn ((ℓ.step σ hLR).innerΛ (n + 1) hk), ((E hk).add Eg).sumIn a hG ((ℓ.step σ hLR).Λ (n + 1)) 1 z + ∑ j, cf 1 j) := by
+      ∑ z ∈ (C.cells (n + 1) hk).pointsIn ((ℓ.step σ hLR).innerΛ (n + 1) hk), (E hk + Eg).sumIn a hG ((ℓ.step σ hLR).Λ (n + 1)) U z + ∑ j, cf U j -
+        (∑ z ∈ (C.cells (n + 1) hk).pointsIn ((ℓ.step σ hLR).innerΛ (n + 1) hk), (E hk + Eg).sumIn a hG ((ℓ.step σ hLR).Λ (n + 1)) 1 z + ∑ j, cf 1 j) := by
     unfold DensityCouplings.regularAt
     rw [D.extend_E_self β βc E Ec hk, D.extend_Ec_self β βc E Ec hk, sum_add_distrib, sum_sub_distrib, sum_sub_distrib, h1 U (Or.inl rfl), h1 1 (Or.inr rfl),
-      sum_congr rfl fun z _ => (E hk).sumIn_add Eg a hG _ U z, sum_congr rfl fun z _ => (E hk).sumIn_add Eg a hG _ 1 z, sum_add_distrib, sum_add_distrib]
+      sum_congr rfl fun z _ => (E hk).sumIn_add a hG _ U z Eg, sum_congr rfl fun z _ => (E hk).sumIn_add a hG _ 1 z Eg, sum_add_distrib, sum_add_distrib]
     ring
   -- the collected parts
   have h4 : (∑ j : Fin n, if h' : (j + 1 : ℕ) + ρ.depth C (j + 1) = n + 1 then
@@ -191,7 +183,7 @@ theorem eval_add_polymers_eq (hcol : T.IsCollection ℓ ρ) (hsep : ℓ.IsNested
     exact mem_filter.2 ⟨a1, a2⟩
   have h7 : ∑ X ∈ (ℓ.step σ hLR).boundaryDomains (Fin.last n), (B hk X (PairOn.ofCurrent a hG _ U) F p 1 fun i ↦ h (i + 1)) =
       ∑ X ∈ domains (C.pi (n + 1) hk).num,
-        newBoundaryTerm Pt ((E hk).add Eg) (R hk) a hG ((ℓ.step σ hLR).Λ (n + 1)) ((ℓ.step σ hLR).innerΛ (n + 1) hk) U X + ∑ j, cb U j := by
+        newBoundaryTerm Pt (E hk + Eg) (R hk) a hG ((ℓ.step σ hLR).Λ (n + 1)) ((ℓ.step σ hLR).innerΛ (n + 1) hk) U X + ∑ j, cb U j := by
     rw [sum_congr rfl hB, sum_add_distrib, sum_subset (h6.trans (filter_subset _ _)) hv, sum_comm]
     refine congrArg _ (sum_congr rfl fun j _ => ?_)
     rw [hcb]
@@ -199,7 +191,7 @@ theorem eval_add_polymers_eq (hcol : T.IsCollection ℓ ρ) (hsep : ℓ.IsNested
     split_ifs with h'
     · exact sum_subset h6 fun X hX hX' => (T.R (j + 1) (ℓ.succ_le_k j)).collectedBoundaryInto_eq_zero (ℓ.step σ hLR) h' hk (h5 X hX hX') _
     · exact sum_const_zero
-  have h8 := sum_eq_add_newBoundaryTerm Pt ((E hk).add Eg) (R hk) a hG ((ℓ.step σ hLR).Λ (n + 1)) ((ℓ.step σ hLR).innerΛ (n + 1) hk) U
+  have h8 := sum_eq_add_newBoundaryTerm Pt (E hk + Eg) (R hk) a hG ((ℓ.step σ hLR).Λ (n + 1)) ((ℓ.step σ hLR).innerΛ (n + 1) hk) U
   have h9 : (R hk).sumOver a hG ((domains (C.pi (n + 1) hk).num).filter fun X => (C.pi (n + 1) hk).unionSites X ⊆ (ℓ.step σ hLR).innerΛ (n + 1) hk) U =
       ∑ X ∈ (domains (C.pi (n + 1) hk).num).filter (fun X => (C.pi (n + 1) hk).unionSites X ⊆ (ℓ.step σ hLR).innerΛ (n + 1) hk), R hk X (PairOn.ofCurrent a hG _ U) -
         ∑ X ∈ (domains (C.pi (n + 1) hk).num).filter (fun X => (C.pi (n + 1) hk).unionSites X ⊆ (ℓ.step σ hLR).innerΛ (n + 1) hk), R hk X (PairOn.ofCurrent a hG _ 1) :=

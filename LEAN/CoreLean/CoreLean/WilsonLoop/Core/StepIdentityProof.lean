@@ -23,7 +23,9 @@ public import CoreLean.WilsonLoop.Lattice.GlueIntegral
   `‖B̃‖_∞ ≤ (π/2) C₁₂ ε_n`.
 * `HistoryTests.StepIdentitySetting.sum_stepFluctWeight_eq`: the sum over the sets `𝖱` of the
   weights of the fluctuation is `χ'_n(Ω_{n+1})`.
-* `HistoryTests.integral_labelTest_eq_sum_step`: `thm:step-identity`.
+* `HistoryTests.StepIdentitySetting.integral_groupedWeight_eq_sum_term`: the integral of a region
+  is the sum of its terms.  The theorem `thm:step-identity` itself is
+  `HistoryTests.integral_labelTest_eq_sum_step` (`Core/StepIdentityDecomposition.lean`).
 
 ## References
 
@@ -470,62 +472,6 @@ theorem integral_groupedWeight_eq_sum_term {Φ : GField G (C.cellNum n) → E}
         (T.integrableOn_fluctIntegrand hΦ hΦb Ω R Vout hw).integrable.smul _)
 
 end StepIdentitySetting
-
-/-! ### The theorem -/
-
-/-- **The identity of the step** (Core, `thm:step-identity`, `eq:step-identity`).  In the setting
-of the theorem (`StepIdentitySetting`: the setting of `thm:minimiser`, the numbers of
-`lem:old-tests`, the hypotheses on the parameters, the supports of the new sequences, the data of
-the label, the fixed field `F`, and the case of a step of `thm:fluctuation-coordinates`), let `Φ`
-be a bounded Borel function of the gauge fields of `T^{(n)}`, with values in a real normed space,
-invariant under the gauge transformations of `Label.IsStepGaugeInvariant` on the extensions of `F`
-into the Haar distributed bonds, such that at every field `V_n` at which `χ_n(Ω_n) Φ(V_n) ≠ 0` the
-data of the label with `V_n` satisfy the hypothesis of `lem:old-tests` on their regularity (they
-are regular with the constant `ε' = 2 L² (1 + κ_s) ε̂` on the support of the region of every
-choice of the step; with the hypotheses on the parameters of the setting, this is
-`OldTestsRegular`, `StepIdentitySetting.oldTestsRegular`), and `f` a bounded Borel function of the
-gauge fields of `T^{(n+1)}`.  Then
-
-`∫ f(M(V_n)) χ_n(Ω_n) Φ(V_n) dV_n = Σ_{Ω_{n+1}} Σ_𝖱 stepTerm`,
-
-with `χ_n(Ω_n)` and the factor `χ_n(Ω_n \ Ω^∼_{n+1})` below both with the convention of
-`def:density` (`Label.densityTestRegion`: the cubes of `𝗌_n` in the sets `Y^{∼-6}` of the relic
-regions `(Y, n)` are omitted),
-
-the sums over the regions `Label.newRegions` and over the sets `𝖱` of cubes of `𝗌_{n+1}` in
-`Ω^{∼-1}_{n+1}`, the term (`StepIdentitySetting.term`) being the integral over `V^{out}_n`,
-`W ∈ 𝒲` and the fluctuations `A` on `𝖻^*(Ω_{n+1})` with `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n` of
-
-`f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)} · χ^{(n)}(Ω^{∼-1}_{n+1} \ 𝖱) χ^{(n)c}(𝖱) χ'_n(S_{n+1}) ·
-  ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) e^{-g_n^{-2} 𝐆(Γ_{n+1}, V_n)} · (𝒥 / 𝒥|_{A=0}) Φ(V_n)`
-
-at the field `V_n` of `eq:step-field` (`stepField`).
-
-The proof (Core) inserts the decompositions of unity of the plaquette tests, the gauge fixing and
-the decomposition of the deviation tests, groups the terms by the region, removes the old test
-functions by `lem:old-tests`(i), changes the variables on `𝖻(Ω_{n+1})`
-(`integral_eq_integral_fluctCoord`), and inserts the decomposition of the tests of the
-fluctuation with `lem:old-tests`(iii). -/
-theorem integral_labelTest_eq_sum_step {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NeZero N] {O : OldTestsConstants}
-    {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
-    {ℓ : Label C n} {hk : n < C.k} (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
-    {Φ : GField G (C.cellNum n) → E} (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
-    (hΦu : ℓ.IsStepGaugeInvariant hk T.F Φ)
-    (hreg : ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
-      H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
-        H.StepTestsPass ℓ σ (GField.glue ℓ.haarBonds Vj T.F) → IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites
-          (Function.update T.V n (GField.glue ℓ.haarBonds Vj T.F)) (H.newDataConstant T.ε))
-    {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f) (hfb : ∃ c, ∀ V', |f V'| ≤ c) :
-    ∫ Vj : ℓ.haarBonds → G.carrier,
-        (f (stepAverage C.toScales H.cubeTest.hr n hk (GField.glue ℓ.haarBonds Vj T.F)) *
-          H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F)) • Φ (GField.glue ℓ.haarBonds Vj T.F)
-        ∂(Measure.pi fun _ ↦ haar G) =
-      ∑ Ω : ℓ.newRegions hk,
-        ∑ R ∈ (ℓ.regionInnerCubes Ω).powerset,
-          T.term Ω R f Φ := by
-  rw [T.integral_labelTest_eq_sum_grouped hΦ hΦb hΦu hf hfb]
-  exact sum_congr rfl fun Ω _ ↦ T.integral_groupedWeight_eq_sum_term hΦ hΦb hreg hf hfb Ω
 
 end HistoryTests
 

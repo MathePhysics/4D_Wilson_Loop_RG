@@ -17,6 +17,7 @@ the geometry with which these fields are attached to the connected components of
 For the label `ℓ_{n+1}` of a step:
 
 * `Label.haarBonds_step`: its Haar distributed bonds are `𝖼(Ω_{n+1})`, the bonds of `W`;
+* `Label.densityTestRegion_step`: the region tested by `χ_{n+1}` after a step is `Ω_{n+1}`;
 * `Label.step_Z_of_ne`, `Label.step_largeCubes_of_ne`: a step keeps the regions `Z_j` of large
   fields, and their cubes, for `j ≠ n + 1`;
 * `Label.existsUnique_mem_largeComponents_step`: a component of `Z_n` lies in exactly one component
@@ -81,6 +82,13 @@ theorem haarBonds_step :
     (ℓ.step σ hLR).haarBonds = (ℓ.stepCoordinateSets hLR σ.region).coarse := by
   rw [haarBonds_eq_innerBonds _ (relicsAt_step σ hLR), innerBonds, step_Ω_succ,
     coarse_stepCoordinateSets]
+
+variable (ℓ) in
+/-- **The region of the test function of a label formed by a step is `Ω_{n+1}`** (Core,
+`def:density`): it has no relic region of the order `n + 1` (`relicsAt_step`). -/
+theorem densityTestRegion_step :
+    (ℓ.step σ hLR).densityTestRegion = (C.r (n + 1) hk).unionSites σ.region := by
+  rw [densityTestRegion_eq_Ω _ (relicsAt_step σ hLR), step_Ω_succ]
 
 /-- **A step changes the region of large fields only at its new order**: `Z_j` of the new label is
 that of the old one for `j ≠ n + 1`.

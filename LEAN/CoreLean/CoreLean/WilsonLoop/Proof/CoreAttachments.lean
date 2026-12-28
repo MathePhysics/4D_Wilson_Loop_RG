@@ -350,8 +350,8 @@ theorem coreAttachments : True := by
   -- the pair on the cube `Q_*` of the cell, which contains the near domains, and the terms of one
   -- scale of the regular part are the cell terms, the far terms and those of the second family
   have _ := @Label.centre_notMem_Ω
-  have _ := @Label.cellCube_subset_Λ
-  have _ := @Label.cellCube_subset_unionSites_cellDomain
+  have _ := @Label.lowerCellCube_subset_Λ
+  have _ := @Label.lowerCellCube_subset_unionSites_cellDomain
   have _ := @Label.isConn_cellDomain
   have _ := @TermAction.cellTerm_congr.{0}
   have _ := @TermAction.regularSummand_eq_sum_cellTerm.{0}

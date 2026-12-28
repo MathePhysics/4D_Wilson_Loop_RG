@@ -143,8 +143,8 @@ theorem IsOldTerm.pairFn_gauge (ho : IsOldTerm G X 𝔇 f ϱ) (hinv : RealInvari
     show Ad ((u y)⁻¹ * u y) (H ν y) = H ν y
     rw [inv_mul_cancel, Ad_one]
   have hto : ∀ {H : Form1 N (SequenceAverages.N0 S)} {h : ℝ}, FieldBounds S X n (V₂.gauge v) β h H → FieldBounds S X n V₂ β h (AdF1 u H) :=
-    fun hb => by have h1 := hb.gauge (fun x => G.unitary _ (hu x)); rwa [huv] at h1
-  have hbv : FieldBounds S X n (V₂.gauge v) β h H := by have h1 := hb₂.gauge (fun x => G.unitary _ (hvG x)); rwa [hvu] at h1
+    fun hb => by have h1 := hb.gauge_of_unitary (fun x => G.unitary _ (hu x)); rwa [huv] at h1
+  have hbv : FieldBounds S X n (V₂.gauge v) β h H := by have h1 := hb₂.gauge_of_unitary (fun x => G.unitary _ (hvG x)); rwa [hvu] at h1
   -- a real pair which agrees with `q` on `X`
   obtain ⟨p, hp⟩ : ∃ p : Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S), p = (fun μ y => if y ∈ bondsOf (fineSet S X) μ then q.1 μ y else 1,
     fun μ y => if IsInteriorBond S (fineSet S X) μ y then q.2 μ y else 0) := ⟨_, rfl⟩

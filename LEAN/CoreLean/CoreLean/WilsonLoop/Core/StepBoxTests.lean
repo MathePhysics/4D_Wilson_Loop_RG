@@ -31,7 +31,6 @@ formed the term.  This file names these tests and shows that the weight carries 
 
 ## Main statements
 
-* `Label.densityTestRegion_step`: the region tested by `χ_{n+1}` after a step is `Ω_{n+1}`.
 * `HistoryTests.exists_stepZeta_le_mul_regionTest`,
   `HistoryTests.exists_stepZeta_le_mul_regionTest_freshTestRegion`: `ζ(Ω^c_{n+1})` carries the
   tests of the cubes which no set `𝖯` contains and which lie in `D₁` off `Ω_{n+1}`
@@ -136,14 +135,7 @@ theorem mem_freshTestCubes {P : OperationParams} {c : (C.s n ℓ.ord_le).Idx} :
         c ∉ (C.s n ℓ.ord_le).inner ℓ.densityTestRegion := by
   simp only [freshTestCubes, Finset.mem_sdiff, Finset.mem_biUnion]
 
-omit [CompactSpace G.carrier] [NeZero N] in
-variable {ℓ} in
-/-- **The region of the test function of a label formed by a step is `Ω_{n+1}`** (Core,
-`def:density`): it has no relic region of the order `n + 1` (`relicsAt_step`). -/
-theorem densityTestRegion_step {hk : n < C.k} (σ : ℓ.StepChoice hk)
-    (hLR : 27 < 8 * C.L * C.R (n + 1)) :
-    (ℓ.step σ hLR).densityTestRegion = (C.r (n + 1) hk).unionSites σ.region := by
-  rw [densityTestRegion_eq_Ω _ (relicsAt_step σ hLR), step_Ω_succ]
+
 
 end Label
 
