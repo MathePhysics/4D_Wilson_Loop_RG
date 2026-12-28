@@ -35,8 +35,11 @@ variable {N : ℕ} [NeZero N]
 theorem exists_fluctStep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hsimple : SimpleLie hG) (R₀ : SeqDom)
     (h49 : 49 ≤ R₀.L) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) (hh : 1 ≤ hS R₀)
-    (hPG : GridGood G hG hGc hconn (hS R₀) hh P₀) (βd : ℝ) (hβ0 : 0 < βd) (hβb : βd ≤ P₀.βb) (cJ : ℝ) (hcJ : 0 < cJ) :
-    ∃ (F : ActNums) (mF : ℕ) (cA CA Cr rM : ℝ) (ρ : RefNumbers) (a₆ C₂₀ δ₆ C₁₈ bnp aV0 aV1 B₃ εBF : ℝ) (RW₀ : ℕ),
+    (hPG : GridGood G hG hGc hconn (hS R₀) hh P₀) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a₆) (hρC : 0 < ρ.C₂₀)
+    (hρδ : 0 < ρ.δ₆) (hρt : 0 < ρ.Ct) (hρs : 1 ≤ ρ.Cs)
+    (hPol : Cover.PolarisationProperty G hG R₀ P₀ ρ.a₆ ρ.C₂₀ ρ.δ₆ ρ.Ct)
+    (βd : ℝ) (hβ0 : 0 < βd) (hβb : βd ≤ P₀.βb) (cJ : ℝ) (hcJ : 0 < cJ) :
+    ∃ (F : ActNums) (mF : ℕ) (cA CA Cr rM : ℝ) (a₆ C₂₀ δ₆ C₁₈ bnp aV0 aV1 B₃ εBF : ℝ) (RW₀ : ℕ),
       ActConst F N (Module.finrank ℝ (HS hG)) cA CA Cr ∧ 0 < F.cGam' ∧ F.cGam ≤ cJ ∧
       0 < a₆ ∧ 0 < C₂₀ ∧ 0 < δ₆ ∧ 0 < C₁₈ ∧ 0 < bnp ∧ 1 ≤ B₃ ∧ 0 < aV1 ∧ 0 < εBF ∧
       StepDataExist hG R₀.L aV0 aV1 B₃ εBF ∧ 0 < rM ∧ (∃ r, G.IsLogRadius r ∧ rM ≤ r / (16 * Lr (hS R₀))) ∧
@@ -87,10 +90,10 @@ theorem exists_fluctStep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
   obtain ⟨M₁, a₉, ha₉, HB⟩ := HB (max mA mB) (hmB.trans (le_max_right _ _))
   obtain ⟨cA, CA, Cr, hact⟩ := exists_actConst F N (Module.finrank ℝ (HS hG))
   have h28' : 28 ≤ 2 * hS R₀ + 1 := by rw [← SequenceAverages.L_eq]; exact h28
-  obtain ⟨ρ, a₆, C₂₀, δ₆, C₁₈, bnp, aV0, aV1, B₃, εBF, a₈, RW₀, k1, k2, k3, -, -, -, k4, k5, k6, k7, k8, -, hSD, HL⟩ :=
+  obtain ⟨a₆, C₂₀, δ₆, C₁₈, bnp, aV0, aV1, B₃, εBF, a₈, RW₀, k1, k2, k3, k4, k5, k6, k7, k8, -, hSD, HL⟩ :=
     localised_action G hG hGc hconn hN R₀ h28 P₀ hP₀ h28' rM hrM hsimple hh hPG hLog hrM2
-      βd hβ0 hβb 1 one_pos
-  refine ⟨F, max mA mB, cA, CA, Cr, rM, ρ, a₆, C₂₀, δ₆, C₁₈, bnp, aV0, aV1, B₃, εBF, RW₀, hact, hF1, hFJ, k1, k2, k3, k4, k5, k6,
+      ρ hρ₆ hρC hρδ hρt hρs hPol βd hβ0 hβb 1 one_pos
+  refine ⟨F, max mA mB, cA, CA, Cr, rM, a₆, C₂₀, δ₆, C₁₈, bnp, aV0, aV1, B₃, εBF, RW₀, hact, hF1, hFJ, k1, k2, k3, k4, k5, k6,
     k7, k8, hSD, hrM, ⟨r, hr, hrM2⟩, fun RW hRW₀ => ?_⟩
   obtain ⟨mw₀, HL⟩ := HL RW hRW₀
   refine ⟨mw₀, fun mw hmw => ?_⟩

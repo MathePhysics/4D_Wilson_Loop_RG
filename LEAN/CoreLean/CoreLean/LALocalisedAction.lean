@@ -90,16 +90,12 @@ include hR₀ hN hGc hconn hP₀ h28 hrM in
 theorem localised_action (hsimple : SimpleLie hG) (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) hh P₀) {rL : ℝ}
     (hLog : ∀ W : GLN, W ∈ G.carrier → ‖(W : Mat) - 1‖ ≤ rL → (1 / Complex.I : ℂ) • LogM (W : Mat) ∈ G.lie)
     (hrMG : rM ≤ rL / (16 * Lr (hS R₀))) : LocalisedActionStatement G hG R₀ P₀ rM := by
-  intro βd hβ0 hβb Cot hCot
+  intro ρ hρ₆ hρC hρδ hρt hρs hPol βd hβ0 hβb Cot hCot
   have hβ1 : βd < 1 := hβb.trans_lt P₀.βb_lt_one
   have hL1 : (1 : ℝ) ≤ R₀.L := by exact_mod_cast R₀.Lpos
   have hL28 : (28 : ℝ) ≤ R₀.L := by exact_mod_cast hR₀
   have hL0 : (0 : ℝ) < R₀.L := zero_lt_one.trans_le hL1
-  -- the numbers of the reference coefficients and of the gauges of the boxes
-  obtain ⟨ρ, hρ₆, hρC, hρδ, hρt, hρs, hPol⟩ : ∃ ρ : RefNumbers, 0 < ρ.a₆ ∧ 0 < ρ.C₂₀ ∧ 0 < ρ.δ₆ ∧ 0 < ρ.Ct ∧ 1 ≤ ρ.Cs ∧
-      Cover.PolarisationProperty G hG R₀ P₀ ρ.a₆ ρ.C₂₀ ρ.δ₆ ρ.Ct := by
-    obtain ⟨a, b, c, d, e, h1, h2, h3, h4, h5, h6, -⟩ := Cover.polarisation_covering G hG hGc hconn R₀ P₀ hP₀ hsimple
-    exact ⟨⟨a, b, c, d, e⟩, h1, h2, h3, h4, h5, h6⟩
+  -- the numbers of the gauges of the boxes
   obtain ⟨mB, hBox⟩ := retained_landau_box_at_least R₀ G hG hGc hconn
   obtain ⟨RB, hRB⟩ : ∃ RB : ℕ, RB = 21 * R₀.L := ⟨_, rfl⟩
   have hBox := hBox mB RB le_rfl hRB.ge
@@ -123,8 +119,8 @@ theorem localised_action (hsimple : SimpleLie hG) (hh : 1 ≤ hS R₀) (hPG : Gr
     hβ1.le hSize hBox aV0 aV1 B₃ εs)
   obtain ⟨Cr, csr, hCr, hcsr, HR⟩ := step_background_rep G hG hGc hconn R₀ P₀ hP₀ hSize hBox
   obtain ⟨a₀, CE, δE, q₀, RW₀, ha₀, hCE, hδE, H⟩ := H
-  refine ⟨ρ, a₀, CE, 2 * δE, 1, 1, aV0, aV1, B₃, εs, a₈, max RW₀ (32 * R₀.L + 1), ha₀, hCE, by linarith only [hδE], hρ₆, hρC,
-    hρδ, one_pos, one_pos, hB₃, haV1, hεs, ha₈, hSD, fun RW hRW => ?_⟩
+  refine ⟨a₀, CE, 2 * δE, 1, 1, aV0, aV1, B₃, εs, a₈, max RW₀ (32 * R₀.L + 1), ha₀, hCE, by linarith only [hδE], one_pos,
+    one_pos, hB₃, haV1, hεs, ha₈, hSD, fun RW hRW => ?_⟩
   obtain ⟨cu, mlow, hcu, H⟩ := H RW ((le_max_left _ _).trans hRW)
   obtain ⟨F, mw₀, f1, f2, f3, f4, f5, f6, f7, HP⟩ := exists_stepPot G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM βd hβ0 hβ1
     hβb mB RB RW ((le_max_right _ _).trans hRW) cu hcu mlow
