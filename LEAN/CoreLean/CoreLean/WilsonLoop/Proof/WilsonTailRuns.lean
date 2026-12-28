@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.WilsonTailTerm
+public import CoreLean.WilsonLoop.Proof.BodyCentreNumbers
 public import CoreLean.WilsonLoop.Proof.ChainBackgroundPlaquettes
 public import CoreLean.WilsonLoop.Proof.HistoryDensityIsDensity
 public import CoreLean.WilsonLoop.Proof.OperationTestNumbers
@@ -359,6 +360,9 @@ constants `T` of the terms and all other numbers `R` of the run there are run da
 * of the construction at every setting with the log radius `r` and the numbers `K`
   (`RunFamily.IsWLRun`), with the bounds of `T`;
 * with the numbers which are given, `M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}` and `s = c₉ M^{-10}`;
+* with the numbers `Kd`, `Kc`, `c₀`, `A`, `c`, `a` of the chain for the factor `C₁`
+  (`TubeSetting.HasChainNumbers`) and the bound `C₁a_⋆` of the third link
+  (`TubeSetting.HasThirdLinkBounds`), from which other properties of the chain at the terms follow;
 * at whose terms the two properties hold on the tori which admit the step `k`
   (`TubeSetting.HasWilsonPartTerms`, `TubeSetting.HasWilsonTailTerms`).
 
@@ -366,7 +370,7 @@ There is no hypothesis on the fields but that the integrand of the term `τ_{t,�
 vanish. -/
 def HasWilsonTailRuns (b : K.BoxConstants hr hG eMc) (C : PreCouplingConstants L)
     (O : OldTestsConstants) (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers)
-    (C₂₄ C₀ C₁ aStar : ℝ) : Prop :=
+    (c₀ A c a C₂₄ C₀ C₁ aStar : ℝ) : Prop :=
   ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (T : TermConstants)
     (R : (C.toParameterConstants γ hγ).TubeSetting → RunNumbers),
     ∃ 𝔇 : (C.toParameterConstants γ hγ).RunFamily G,
@@ -377,6 +381,10 @@ def HasWilsonTailRuns (b : K.BoxConstants hr hG eMc) (C : PreCouplingConstants L
         (𝔇.runData S).HasRunNumbers (R S) ∧
         (𝔇.runData S).c.HasOperationNumbers (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar ∧
         (𝔇.runData S).s = b.smallness ((L ^ C.m : ℕ) : ℝ) ∧
+        S.HasChainNumbers (𝔇.runData S) Kd Kc c₀ A c a C₁ ∧
+        S.HasThirdLinkBounds (𝔇.runData S) Kd K.B₃
+          (5 * C₂₄ * (S.cubeSystem.M : ℝ) ^ 7) (5 * b.B₈ * (S.cubeSystem.M : ℝ) ^ 6)
+          (b.C₁₄ * (S.cubeSystem.M : ℝ) ^ 7) C₀ (fun n ↦ C₁ * ((𝔇.runData S).op n).aStar) ∧
         (S.Admits →
           S.HasWilsonPartTerms (𝔇.runData S) Kd Kc K.B₃
             (5 * C₂₄ * (S.cubeSystem.M : ℝ) ^ 7) (5 * b.B₈ * (S.cubeSystem.M : ℝ) ^ 6)
@@ -386,24 +394,26 @@ def HasWilsonTailRuns (b : K.BoxConstants hr hG eMc) (C : PreCouplingConstants L
             (b.C₁₄ * (S.cubeSystem.M : ℝ) ^ 7) C₀)
 
 /-- **`Mmin` is a bound of the block size `M` for the runs with the Wilson tail** (Core,
-`sec:constants`, `eq:a-star`), at numbers `b` of the box and a bound `δ₂` of the rate of
-`lem:old-tests`: there are
+`sec:constants`, `eq:a-star`), at numbers `b` of the box, a bound `δ₂` of the rate of
+`lem:old-tests`, and constants `c₀` and `A(Kd)` which are asked of the numbers of the chain: there
+are
 
-* numbers `Kd`, `Kc` of `thm:background-field` and `lem:critical-expansion` and factors `C₂₄`, `C₀`,
-  `C₁` of the chain;
+* numbers `Kd` of `thm:background-field` with `C'_d ≥ 15N`, `Kc` of `lem:critical-expansion`, `c`
+  and `a` of the chain, for `c₀` and the factor `A(Kd)`, and factors `C₂₄`, `C₀`, `C₁`;
 * a bound `a_∘ > 0` of `a_⋆`
 
 with the following property.  Let `Q` be numbers of a step with the rate `Q.O.δ₂ ≤ δ₂`, and let `C`
 be constants chosen before `γ` which fit `Q`, with `p₀ > 0`, `κ_s ≤ ¼β` (the Core's condition of
 `prop:preparatory-tests`) and `M ≥ Mmin`.  Then for `0 < a_⋆ ≤ a_∘` there are run data as in
 `HasWilsonTailRuns` for all small `γ`, with the smallness `s = c₉M^{-10}` of the box measures. -/
-def IsWilsonTailThreshold (b : K.BoxConstants hr hG eMc) (δ₂ : ℝ) (Mmin : ℕ) : Prop :=
-  ∃ (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers) (C₂₄ C₀ C₁ : ℝ),
-    1 ≤ C₂₄ ∧ 2 * K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧ ∃ aCirc > 0,
+def IsWilsonTailThreshold (b : K.BoxConstants hr hG eMc) (c₀ : ℝ) (A : BackgroundFieldNumbers → ℝ)
+    (δ₂ : ℝ) (Mmin : ℕ) : Prop :=
+  ∃ (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers) (c a C₂₄ C₀ C₁ : ℝ),
+    15 * N ≤ Kd.Cd' ∧ 1 ≤ C₂₄ ∧ 2 * K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧ ∃ aCirc > 0,
     ∀ Q, K.IsStepConstants hr hG eMc Q → Q.O.δ₂ ≤ δ₂ →
       ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q → 0 < C.p₀ →
       C.κs ≤ wlCascadeBeta / 4 → Mmin ≤ L ^ C.m → ∀ aStar : ℝ, 0 < aStar → aStar ≤ aCirc →
-        b.HasWilsonTailRuns C Q.O Kd Kc C₂₄ C₀ C₁ aStar
+        b.HasWilsonTailRuns C Q.O Kd Kc c₀ (A Kd) c a C₂₄ C₀ C₁ aStar
 
 end MinimiserConstants.BoxConstants
 
@@ -416,20 +426,25 @@ is `s = c₉M^{-10}`.  There are functions
 `f` and `δ > 0` of the log radius and of the numbers of `thm:minimiser`, and a function `Mmin` of
 these, of the block size `M_c` and of the numbers `b` of the box, such that for every
 `M_c = L^{eMc}` with `eMc ≥ f` there are numbers of the box, and for all of them `Mmin` is a bound
-of the block size `M` for these runs, with the rate `δ`.
+of the block size `M` for these runs, with the rate `δ`.  The runs have numbers of the chain for any
+given constants `c₀ > 0` and `A > 0`, functions of the log radius, where `A` can depend on the
+numbers of `thm:background-field`.
 
 The block size of `P` is not among the arguments of `Mmin`, so it can be chosen beyond `Mmin`
 (`ZeroCouplingSetting.eventually_le_blockExp`); `eventually_exists_hasWilsonTailRuns` makes all the
 choices together. -/
 theorem ZeroCouplingSetting.exists_eventually_isWilsonTailThreshold (G : GaugeGroup N)
-    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (L : ℕ) :
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (L : ℕ) {c₀ : ℝ → ℝ}
+    {A₀ : ℝ → BackgroundFieldNumbers → ℝ} (hc₀ : ∀ r, G.IsLogRadius r → 0 < c₀ r)
+    (hA₀ : ∀ r, G.IsLogRadius r → ∀ Kd, 0 < A₀ r Kd) :
     ∃ (f : (Σ r, MinimiserConstants G r L) → ℕ) (δ : (Σ r, MinimiserConstants G r L) → ℝ)
       (Mmin : ∀ (σ : Σ r, MinimiserConstants G r L) (hr : G.IsLogRadius σ.1) (eMc : ℕ),
         σ.2.BoxConstants hr G.lieInput_of_compactSpace eMc → ℕ),
       (∀ σ, 0 < δ σ) ∧ ∀ᶠ P in wlRegime G L, ∀ eMc ≥ f ⟨P.r, P.K⟩,
       Nonempty (P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc) ∧
       ∀ b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc,
-        b.IsWilsonTailThreshold (δ ⟨P.r, P.K⟩) (Mmin ⟨P.r, P.K⟩ P.isLogRadius eMc b) := by
+        b.IsWilsonTailThreshold (c₀ P.r) (A₀ P.r) (δ ⟨P.r, P.K⟩)
+          (Mmin ⟨P.r, P.K⟩ P.isLogRadius eMc b) := by
   classical
   by_cases hL : 28 ≤ L
   swap
@@ -440,10 +455,10 @@ theorem ZeroCouplingSetting.exists_eventually_isWilsonTailThreshold (G : GaugeGr
   choose c₂ hc₂ Htail using fun r : {r // G.IsLogRadius r} ↦
     PreCouplingConstants.exists_eventually_hasWilsonTailTerms r.2 G.lieInput_of_compactSpace L
   obtain ⟨f, hf⟩ := exists_eventually_chainRunConstants G L
-    (c₀ := fun r ↦ if hr : G.IsLogRadius r then min (c₁ ⟨r, hr⟩) (c₂ ⟨r, hr⟩) else 1)
-    (A := fun r ↦ if hr : G.IsLogRadius r then A ⟨r, hr⟩ else 1)
-    (fun r ↦ by split_ifs; exacts [lt_min (hc₁ _) (hc₂ _), one_pos])
-    (fun r ↦ by split_ifs; exacts [one_pos.trans_le (hA _), one_pos]) (15 * N)
+    (c₀ := fun r ↦ if hr : G.IsLogRadius r then min (min (c₁ ⟨r, hr⟩) (c₂ ⟨r, hr⟩)) (c₀ r) else 1)
+    (A := fun _ ↦ 1)
+    (fun r ↦ by split_ifs; exacts [lt_min (lt_min (hc₁ _) (hc₂ _)) (hc₀ r ‹_›), one_pos])
+    (fun _ ↦ one_pos) (15 * N)
   -- the rate `δ₂` of `lem:old-tests` for `prop:history-regular`(ii), as a function of `K`
   obtain ⟨δe, hδe, hHc⟩ := exists_eventually_of_orbitRegime_exists_mem
     (s := Set.Ioi (0 : ℝ) ×ˢ Set.univ) (Q := fun r hr K (δe : ℝ × ℕ) ↦ ∀ eMc ≥ δe.2,
@@ -459,24 +474,30 @@ theorem ZeroCouplingSetting.exists_eventually_isWilsonTailThreshold (G : GaugeGr
   -- a bound of `M`, chosen for the numbers of `thm:minimiser`, wherever there is one
   choose Mmin hMmin using fun (σ : Σ r, MinimiserConstants G r L) (hr : G.IsLogRadius σ.1)
       (eMc : ℕ) (b : σ.2.BoxConstants hr G.lieInput_of_compactSpace eMc) ↦
-    show ∃ m, (∃ m', b.IsWilsonTailThreshold (δe σ).1 m') → b.IsWilsonTailThreshold (δe σ).1 m by
-      by_cases h : ∃ m', b.IsWilsonTailThreshold (δe σ).1 m'
+    show ∃ m, (∃ m', b.IsWilsonTailThreshold (c₀ σ.1) (A₀ σ.1) (δe σ).1 m') →
+        b.IsWilsonTailThreshold (c₀ σ.1) (A₀ σ.1) (δe σ).1 m by
+      by_cases h : ∃ m', b.IsWilsonTailThreshold (c₀ σ.1) (A₀ σ.1) (δe σ).1 m'
       · exact h.imp fun _ h _ ↦ h
       · exact ⟨0, fun h' ↦ (h h').elim⟩
   refine ⟨fun σ ↦ max (max (f σ) (f' σ)) (δe σ).2, fun σ ↦ (δe σ).1, Mmin, fun σ ↦ (hδe σ).1, ?_⟩
-  filter_upwards [hf, hHc, hf'] with P ⟨⟨PN, Kd, Kc, c, a, hN, hCd⟩, ⟨Cu, a₂, ha₂, hCu⟩, hf⟩ hHc hf'
-    eMc he
+  filter_upwards [hf, hHc, hf'] with P ⟨⟨PN, Kd, Kc, c', a, hN, hCd⟩, ⟨Cu, a₂, ha₂, hCu⟩, hf⟩ hHc
+    hf' eMc he
   have he₁ := (le_max_left _ _).trans ((le_max_left _ _).trans he)
   obtain ⟨hb, hH, hbox⟩ := hf eMc he₁
   refine ⟨hb, fun b ↦ hMmin ⟨P.r, P.K⟩ P.isLogRadius eMc b ?_⟩
-  rw [dite_eq_left P.isLogRadius, dite_eq_left P.isLogRadius] at hN
+  rw [dite_eq_left P.isLogRadius] at hN
+  -- the numbers of the chain for the factor which is asked, with a smaller number of the stages
+  obtain ⟨c, -, -, hN⟩ := hN.exists_isChainCentreNumbers_factor
+    (lt_max_of_lt_left (one_pos.trans_le (hA ⟨P.r, P.isLogRadius⟩)) :
+      0 < max (A ⟨P.r, P.isLogRadius⟩) (A₀ P.r Kd))
   obtain ⟨C₂₄, hC₂₄, C₀, -, hC₀, C₁, hC₁, a₃, ha₃, M₁, H⟩ := Hrun ⟨P.r, P.isLogRadius⟩
-    (min_le_left _ _) le_rfl P rfl hN hCd hH hbox ha₂ (hCu eMc he₁) b
+    ((min_le_left _ _).trans (min_le_left _ _)) (le_max_left _ _) P rfl hN hCd hH hbox ha₂
+      (hCu eMc he₁) b
   obtain ⟨a₄, ha₄, M₂, Htail⟩ := Htail ⟨P.r, P.isLogRadius⟩ b
     ((hf' eMc ((le_max_right _ _).trans ((le_max_left _ _).trans he))).2 b)
   obtain ⟨a₅, ha₅, hHc⟩ := hHc eMc ((le_max_right _ _).trans he)
-  refine ⟨max M₁ M₂, Kd, Kc, C₂₄, C₀, C₁, hC₂₄, hC₀, hC₁, min (min a₃ a₄) a₅, by positivity,
-    fun Q hQ hQδ C hC hp hκ hM aStar ha ha' ↦ ?_⟩
+  refine ⟨max M₁ M₂, Kd, Kc, c, a, C₂₄, C₀, C₁, hCd, hC₂₄, hC₀, hC₁, min (min a₃ a₄) a₅,
+    by positivity, fun Q hQ hQδ C hC hp hκ hM aStar ha ha' ↦ ?_⟩
   obtain ⟨Hc, -, hHc⟩ := hHc Q hQ hQδ
   simp only [le_min_iff] at ha'
   filter_upwards [(H Q hQ).2 C hC hp aStar ((le_max_left _ _).trans hM) ha ha'.1.1,
@@ -488,10 +509,12 @@ theorem ZeroCouplingSetting.exists_eventually_isWilsonTailThreshold (G : GaugeGr
   obtain ⟨𝔇, hWL, hT, hS⟩ := H hγ T R
   refine ⟨𝔇, fun P' h ↦ (𝔇.isWLRun_congr h).2 hWL, hT, fun S ↦ ?_⟩
   obtain ⟨hnum, hrun, hop, hs, hch, hthird, hpart⟩ := hS S
-  exact ⟨hnum, hrun, hop, hs, fun hAd ↦ ⟨hpart hAd, Htail hγ S _ (𝔇.isRunData S) hnum hop
+  exact ⟨hnum, hrun, hop, hs, hch.mono (min_le_right _ _) (hA₀ _ P.isLogRadius _).le
+    (le_max_right _ _), hthird, fun hAd ↦ ⟨hpart hAd, Htail hγ S _ (𝔇.isRunData S) hnum hop
     (hWL.isOperationNumbers S hAd) (hWL.isStepNumbers S)
-    (hHc hγ S _ (𝔇.isRunData S) hnum hop) hs (hch.mono (min_le_right _ _)
-      (zero_le_one.trans (hA _)) le_rfl) hthird⟩⟩
+    (hHc hγ S _ (𝔇.isRunData S) hnum hop) hs
+      (hch.mono ((min_le_left _ _).trans (min_le_right _ _)) (zero_le_one.trans (hA _))
+        (le_max_left _ _)) hthird⟩⟩
 
 /-- **All the choices of the constants for the runs with the Wilson tail can be made together**
 ([WL] `app:constants`; Core, `sec:constants`): for a simple group, at the settings `P` of the
@@ -502,14 +525,17 @@ properties of `ZeroCouplingSetting.eventually_exists_fitsStepConstants`, among t
 for `0 < a_⋆ ≤ a_∘` and all small `γ` there are run data of the construction, with the smallness
 `s = c₉M^{-10}` of the box measures, at whose terms `lem:wilson-part` and the hypotheses of
 `lem:wilson-tail` hold
-(`MinimiserConstants.BoxConstants.HasWilsonTailRuns`). -/
+(`MinimiserConstants.BoxConstants.HasWilsonTailRuns`).  The runs have numbers of the chain for any
+given constants `c₀ > 0` and `A > 0`, as in `exists_eventually_isWilsonTailThreshold`. -/
 theorem ZeroCouplingSetting.eventually_exists_hasWilsonTailRuns (G : GaugeGroup N)
-    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ) :
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ) {c₀ : ℝ → ℝ}
+    {A₀ : ℝ → BackgroundFieldNumbers → ℝ} (hc₀ : ∀ r, G.IsLogRadius r → 0 < c₀ r)
+    (hA₀ : ∀ r, G.IsLogRadius r → ∀ Kd, 0 < A₀ r Kd) :
     ∀ᶠ P in wlRegime G L, ∃ (eMc eM₂ : ℕ) (Q : StepConstants)
       (b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc)
-      (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers) (C₂₄ C₀ C₁ : ℝ),
+      (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers) (c a C₂₄ C₀ C₁ : ℝ),
       P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q ∧
-      1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧ ∃ aCirc > 0,
+      15 * N ≤ Kd.Cd' ∧ 1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧ ∃ aCirc > 0,
       ∀ CW : ℝ, 0 ≤ CW → ∀ ρ₀ : ℝ, 0 < ρ₀ → ∀ a₀ a₁ aα lam : ℝ, 1 ≤ lam →
         ∃ C : PreCouplingConstants L, C.toConstructionExponents = .wl ∧
           C.toConstructionExponents.IsStageZero ∧
@@ -517,9 +543,9 @@ theorem ZeroCouplingSetting.eventually_exists_hasWilsonTailRuns (G : GaugeGroup 
           C.κs = wlCascadeBeta / 30 ∧ C.CW = CW ∧ a₀ ≤ C.A₀ ∧ a₁ ≤ C.A₁ ∧ C.A₁ ≤ ρ₀ * C.A₀ ∧
           aα ≤ C.Cα₀ ∧ C.Cα₁ = lam * C.Cα₀ ∧ C.FitsStepConstants eMc Q ∧
           ∀ aStar : ℝ, 0 < aStar → aStar ≤ aCirc →
-            b.HasWilsonTailRuns C Q.O Kd Kc C₂₄ C₀ C₁ aStar := by
+            b.HasWilsonTailRuns C Q.O Kd Kc (c₀ P.r) (A₀ P.r Kd) c a C₂₄ C₀ C₁ aStar := by
   classical
-  obtain ⟨f, δ, Mmin, hδ, H⟩ := exists_eventually_isWilsonTailThreshold G L
+  obtain ⟨f, δ, Mmin, hδ, H⟩ := exists_eventually_isWilsonTailThreshold G L hc₀ hA₀
   -- numbers of the box, wherever there are some, and the bound of `M` for them
   let B (σ : Σ r, MinimiserConstants G r L) (eMc : ℕ) : ℕ :=
     if h : ∃ hr : G.IsLogRadius σ.1, Nonempty
@@ -529,8 +555,9 @@ theorem ZeroCouplingSetting.eventually_exists_hasWilsonTailRuns (G : GaugeGroup 
   obtain ⟨hb, H⟩ := H eMc hf
   have hex : ∃ hr : G.IsLogRadius P.r, Nonempty
     (P.K.BoxConstants hr G.lieInput_of_compactSpace eMc) := ⟨P.isLogRadius, hb⟩
-  obtain ⟨Kd, Kc, C₂₄, C₀, C₁, hC₂₄, hC₀, hC₁, aCirc, ha, H⟩ := H hex.snd.some
-  refine ⟨eMc, eM₂, Q, hex.snd.some, Kd, Kc, C₂₄, C₀, C₁, hQ, hC₂₄, hC₀, hC₁, aCirc, ha, ?_⟩
+  obtain ⟨Kd, Kc, c, a, C₂₄, C₀, C₁, hCd, hC₂₄, hC₀, hC₁, aCirc, ha, H⟩ := H hex.snd.some
+  refine ⟨eMc, eM₂, Q, hex.snd.some, Kd, Kc, c, a, C₂₄, C₀, C₁, hQ, hCd, hC₂₄, hC₀, hC₁, aCirc, ha,
+    ?_⟩
   intro CW hCW ρ₀ hρ₀ a₀ a₁ aα lam hlam
   obtain ⟨C, hwl, h₀, hA, hCδ, hm, h₂, hκ, hCW', hA₀, hA₁, hρ, hα₀, hα₁, hfit⟩ :=
     hC CW hCW ρ₀ hρ₀ a₀ a₁ aα lam hlam

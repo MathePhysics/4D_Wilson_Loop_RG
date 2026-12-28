@@ -816,6 +816,9 @@ theorem coreAttachments : True := by
   have _ := @exists_boxGauge_of_isMinimal
   -- with it the conditions of the two configurations have no hypothesis on the box
   have _ := @Label.RChoice.exists_isFirstCentre_isSecondCentre_of_boxGauge
+  -- their conditions on the numbers hold along the runs, where `a_⋆` is chosen after `M`
+  -- (sec:constants)
+  have _ := @ZeroCouplingSetting.eventually_hasBodyCentreNumbers
   -- they hold at the fields of the new term, which satisfy the tests which are asked of the field
   -- after the operation, and the new background has the bound (E1) of its plaquettes there
   -- (prop:history-regular(ii))
