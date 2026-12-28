@@ -158,6 +158,12 @@ theorem coreAttachments : True := by
   have _ := @HasLayerDivergenceConditions.restrict
   have _ := @IsConstructionPair.hasBaseCurrentConditions
   have _ := @IsConstructionPair.hasBaseCurrentConditions_scaled
+  -- The real point of a formation (lem:real-point) supplies the comparison pair for
+  -- lem:component-hypotheses and the bound on the averages for lem:wilson-configurations.
+  have _ := @IsConstructionPair.exists_realPoint
+  have _ := @HasRealPoint.mem_constructionPairs
+  have _ := @HasRealPoint.mem_scaledConstructionPairs
+  have _ := @HasRealPoint.exists_averageBound
   have _ := @mem_scaledConstructionPairs_iff_exists_baseCurrent
   have _ := @PairOn.IsFreeFieldOrTwist.mem_constructionPairs_of_plusBounds
   have _ := @PairOn.IsFreeFieldOrTwist.scaled_iff
@@ -1054,6 +1060,8 @@ theorem coreAttachments : True := by
   have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs_of_baseCurrent
   -- For a parent in the small set, lem:base-current(ii) supplies the base current.
   have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs
+  -- The same real point along the rotations of prop:lumped-rotations(ii).
+  have _ := @IsRotationSetting.hasRealPoint
   have _ := @IsRotationSetting.isReal_gauge
   trivial
 

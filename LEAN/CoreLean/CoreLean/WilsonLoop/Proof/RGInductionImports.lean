@@ -206,6 +206,7 @@ public import CoreLean.WilsonLoop.Core.RareSteps
 public import CoreLean.WilsonLoop.Core.RareStepsDepth
 public import CoreLean.WilsonLoop.Core.RareStepsSmallOld
 public import CoreLean.WilsonLoop.Core.RareStepsWidth
+public import CoreLean.WilsonLoop.Core.RealPointAverages
 public import CoreLean.WilsonLoop.Core.ReblockedFamilies
 public import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
 public import CoreLean.WilsonLoop.Core.RegionStationaryTest
