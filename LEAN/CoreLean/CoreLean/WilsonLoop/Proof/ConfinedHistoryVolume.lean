@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ConnectedRefinement
 public import CoreLean.WilsonLoop.Core.LabelComponents
 public import CoreLean.WilsonLoop.Proof.HistoryVolume
+public import CoreLean.WilsonLoop.Proof.StoppingTerms
 
 /-!
 # The attached weight of a component of a confined label
@@ -24,7 +25,8 @@ such a cube, which is a connected union of cubes of `π_n`, lies in one componen
 
 * `Label.ConfinedRelics.isUnion_r_Z_inter`: `Z_n ∩ X` is a union of cubes of `𝗋_n`.
 * `Label.ConfinedRelics.rCubeCount_mul_eq_pointCount`: `#_n(Z_n ∩ X) (M R_n)⁴ = |Z_n ∩ X|_n`.
-* `Label.ConfinedRelics.attachedWeight_eq_exp_mul_historyVolume`: `ω_A(X) = e^{w P(X)}`.
+* `Label.ConfinedRelics.attachedWeight_eq_exp_mul_historyVolume`: `ω_A(X) = e^{w P(X)}`, and
+  `StoppingTerms.attachedWeight_eq_exp_mul_historyVolume` for the terms at the stopping step.
 
 ## References
 
@@ -96,33 +98,44 @@ theorem rCubeCount_mul_eq_pointCount (h : ℓ.ConfinedRelics)
   · simp
   · exact CubeSystem.rCubeCount_mul_eq_pointCount _ (h.isUnion_r_Z_inter hX hn h1)
 
-/-- **`∑_n C_{A,n} #_n(Z_n ∩ X) = w P(X)` for `C_{A,n} = w L⁴ (M R_n)⁴`**, on a component `X` of the
-region of large fields of a label with confined relic regions. -/
+/-- **`∑_n C_{A,n} #_n(Z_n ∩ X) = w P(X)` if `C_{A,n} = w L⁴ (M R_n)⁴`** for `n ≤ ord`, on a
+component `X` of the region of large fields of a label with confined relic regions. -/
 theorem attachedExponent_eq_mul_historyVolume (h : ℓ.ConfinedRelics)
-    {X : Finset (C.pi ord ℓ.ord_le).Idx} (hX : X ∈ ℓ.largeComponents) (w : ℝ) :
-    ℓ.attachedExponent (fun n ↦ w * (C.L ^ 4 * (C.M * C.R n) ^ 4))
-      ((C.pi ord ℓ.ord_le).unionSites X) =
-        w * ℓ.historyVolume ((C.pi ord ℓ.ord_le).unionSites X) := by
+    {X : Finset (C.pi ord ℓ.ord_le).Idx} (hX : X ∈ ℓ.largeComponents) {c : ℕ → ℝ} {w : ℝ}
+    (hc : ∀ n ≤ ord, c n = w * (C.L ^ 4 * (C.M * C.R n) ^ 4)) :
+    ℓ.attachedExponent c ((C.pi ord ℓ.ord_le).unionSites X) =
+      w * ℓ.historyVolume ((C.pi ord ℓ.ord_le).unionSites X) := by
   rw [attachedExponent, historyVolume, Nat.cast_sum, mul_sum]
   refine sum_congr rfl fun n hn ↦ ?_
-  rw [← h.rCubeCount_mul_eq_pointCount hX (Nat.lt_succ_iff.1 (mem_range.1 hn))]
+  have hn' := Nat.lt_succ_iff.1 (mem_range.1 hn)
+  rw [hc n hn', ← h.rCubeCount_mul_eq_pointCount hX hn']
   push_cast
   ring
 
-/-- **`ω_A(X) = e^{w P(X)}`** ([WL] `eq:attached-weight`, with `w = C_w`): for the constants
-`C_{A,n} = w L⁴ (M R_n)⁴` the weight of the costs collected per cube of side `M R_n` is the weight
-of the source, on every component of the region of large fields of a label with confined relic
-regions. -/
+/-- **`ω_A(X) = e^{w P(X)}`** ([WL] `eq:attached-weight`, with `w = C_w`) if
+`C_{A,n} = w L⁴ (M R_n)⁴` for `n ≤ ord`: the weight of the costs collected per cube of side `M R_n`
+is the weight of the source, on every component of the region of large fields of a label with
+confined relic regions. -/
 theorem attachedWeight_eq_exp_mul_historyVolume (h : ℓ.ConfinedRelics)
-    {X : Finset (C.pi ord ℓ.ord_le).Idx} (hX : X ∈ ℓ.largeComponents) (w : ℝ) :
-    ℓ.attachedWeight (fun n ↦ w * (C.L ^ 4 * (C.M * C.R n) ^ 4))
-      ((C.pi ord ℓ.ord_le).unionSites X) =
-        Real.exp (w * ℓ.historyVolume ((C.pi ord ℓ.ord_le).unionSites X)) :=
-  congrArg Real.exp (h.attachedExponent_eq_mul_historyVolume hX w)
+    {X : Finset (C.pi ord ℓ.ord_le).Idx} (hX : X ∈ ℓ.largeComponents) {c : ℕ → ℝ} {w : ℝ}
+    (hc : ∀ n ≤ ord, c n = w * (C.L ^ 4 * (C.M * C.R n) ^ 4)) :
+    ℓ.attachedWeight c ((C.pi ord ℓ.ord_le).unionSites X) =
+      Real.exp (w * ℓ.historyVolume ((C.pi ord ℓ.ord_le).unionSites X)) :=
+  congrArg Real.exp (h.attachedExponent_eq_mul_historyVolume hX hc)
 
 end ConfinedRelics
 
 end Label
+
+/-- **`ω_A(X) = e^{C_w P(X)}` for the terms at the stopping step** ([WL] `eq:attached-weight`), if
+their costs are `C_{A,n} = C_w L⁴ (M R_n)⁴` for `n ≤ K'`. -/
+theorem StoppingTerms.attachedWeight_eq_exp_mul_historyVolume {W : ℂ} {L K' : ℕ}
+    (T : StoppingTerms W L K') {Cw : ℝ}
+    (hc : ∀ n ≤ K', T.attachedConst n =
+      Cw * (T.cubeSystem.L ^ 4 * (T.cubeSystem.M * T.cubeSystem.R n) ^ 4))
+    (ℓ : T.expansion.Index) (X : T.Component ℓ) :
+    T.attachedWeight ℓ X = Real.exp (Cw * T.historyVolume ℓ X) :=
+  (T.confined ℓ).attachedWeight_eq_exp_mul_historyVolume X.2 hc
 
 end WilsonLoop
 

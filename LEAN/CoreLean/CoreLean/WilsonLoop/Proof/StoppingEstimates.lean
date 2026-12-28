@@ -31,6 +31,7 @@ From these, [WL] proves the uniform bound `thm:uniform-bound`
 * `CoreLean.WilsonLoop.StoppingCombination W A δ`: a presentation of a number `W` as a convex
   combination `∑_ℓ w_ℓ a_ℓ` with a distinguished term `ℓ₀`, under the bounds of `lem:term-bound`
   and `prop:large-field-weight` with the constants `A = e^{B_E + I_*}` and `δ = δ̄_LF`.
+* `CoreLean.WilsonLoop.IsStoppingRate F h`: a factor and a rate of `eq:nonvanishing-quantities`.
 * `CoreLean.WilsonLoop.RGConstruction.StoppingQuantities rg Λ_* m_T q`: the quantities `B_E(𝒞)`,
   `I_*(𝒞)`, `δ̄_LF` and the rates of `eq:nonvanishing-quantities` at the torus size `m_T` and the
   level `q`.
@@ -199,6 +200,44 @@ theorem NonvanishingData.nonempty {γ₀ : ℝ} (hγ : 0 < γ₀) :
     ⟨(max M 1)⁻¹, by positivity, fun g hg hg' ↦
       (le_max_left M 1).trans ((le_inv_comm₀ (by positivity : (0 : ℝ) < max M 1) hg).2 hg')⟩⟩⟩
 
+/-! ### Factors and rates -/
+
+/-- **A factor and a rate of [WL] `eq:nonvanishing-quantities`**: `F(c) ≥ 0` is nondecreasing in
+`c ≥ 0`, and `h(ḡ) ≥ 0` tends to zero as `ḡ → 0⁺`.  The quantities of the stopping step are bounded
+by products `F(c_𝒞) h(ḡ)`: the monotone factor lets a bound at one constant `c` serve all ensembles
+with `c_𝒞 ≤ c`, and the rate makes the bound small with `ḡ`. -/
+structure IsStoppingRate (F h : ℝ → ℝ) : Prop where
+  factor_nonneg : ∀ c, 0 ≤ c → 0 ≤ F c
+  monotoneOn_factor : MonotoneOn F (Ici 0)
+  rate_nonneg : ∀ g, 0 ≤ h g
+  tendsto_rate : Tendsto h (𝓝[>] 0) (𝓝 0)
+
+namespace IsStoppingRate
+
+variable {F₁ F₂ h₁ h₂ : ℝ → ℝ}
+
+/-- The sums of the factors and of the rates are a factor and a rate. -/
+theorem add (H₁ : IsStoppingRate F₁ h₁) (H₂ : IsStoppingRate F₂ h₂) :
+    IsStoppingRate (F₁ + F₂) (h₁ + h₂) where
+  factor_nonneg c hc := add_nonneg (H₁.factor_nonneg c hc) (H₂.factor_nonneg c hc)
+  monotoneOn_factor := H₁.monotoneOn_factor.add H₂.monotoneOn_factor
+  rate_nonneg g := add_nonneg (H₁.rate_nonneg g) (H₂.rate_nonneg g)
+  tendsto_rate := (H₁.tendsto_rate.add H₂.tendsto_rate).trans_eq (by rw [add_zero])
+
+/-- **Two bounds with factors and rates add up**: `F₁(c) h₁(ḡ) s + F₂(c) h₂(ḡ) s ≤
+(F₁ + F₂)(c) (h₁ + h₂)(ḡ) s` for `c, s ≥ 0`. -/
+theorem add_mul_le (H₁ : IsStoppingRate F₁ h₁) (H₂ : IsStoppingRate F₂ h₂) {c s : ℝ} (hc : 0 ≤ c)
+    (g : ℝ) (hs : 0 ≤ s) :
+    F₁ c * h₁ g * s + F₂ c * h₂ g * s ≤ (F₁ + F₂) c * (h₁ + h₂) g * s := by
+  rw [← add_mul]
+  refine mul_le_mul_of_nonneg_right ?_ hs
+  have h₃ := mul_nonneg (H₁.factor_nonneg c hc) (H₂.rate_nonneg g)
+  have h₄ := mul_nonneg (H₂.factor_nonneg c hc) (H₁.rate_nonneg g)
+  simp only [Pi.add_apply]
+  linarith
+
+end IsStoppingRate
+
 /-! ### The estimates at the stopping step of an RG construction -/
 
 namespace RGConstruction
@@ -250,26 +289,16 @@ structure StoppingQuantities (Λstar : ℝ) (mT q : ℕ) where
   insertionTotal_nonneg : ∀ g d, 0 ≤ insertionTotal g d
   /-- `δ̄_LF ≥ 0` ([WL] `prop:large-field-weight`). -/
   largeFieldWeight_nonneg : ∀ g, 0 ≤ largeFieldWeight g
-  /-- `F_E(c) ≥ 0` ([WL] `eq:nonvanishing-quantities`). -/
-  remainderFactor_nonneg : ∀ c, 0 ≤ c → 0 ≤ remainderFactor c
-  /-- `F_I(c) ≥ 0` ([WL] `eq:nonvanishing-quantities`). -/
-  insertionFactor_nonneg : ∀ c, 0 ≤ c → 0 ≤ insertionFactor c
-  /-- `F_E` is nondecreasing ([WL] `eq:nonvanishing-quantities`). -/
-  monotoneOn_remainderFactor : MonotoneOn remainderFactor (Ici 0)
-  /-- `F_I` is nondecreasing ([WL] `eq:nonvanishing-quantities`). -/
-  monotoneOn_insertionFactor : MonotoneOn insertionFactor (Ici 0)
-  /-- `h_E ≥ 0` ([WL] `eq:nonvanishing-quantities`). -/
-  remainderRate_nonneg : ∀ g, 0 ≤ remainderRate g
-  /-- `h_I ≥ 0` ([WL] `eq:nonvanishing-quantities`). -/
-  insertionRate_nonneg : ∀ g, 0 ≤ insertionRate g
+  /-- `F_E ≥ 0` is nondecreasing, `h_E ≥ 0` and `h_E(ḡ) → 0` as `ḡ → 0⁺` ([WL]
+  `eq:nonvanishing-quantities`). -/
+  isStoppingRate_remainder : IsStoppingRate remainderFactor remainderRate
+  /-- `F_I ≥ 0` is nondecreasing, `h_I ≥ 0` and `h_I(ḡ) → 0` as `ḡ → 0⁺` ([WL]
+  `eq:nonvanishing-quantities`). -/
+  isStoppingRate_insertion : IsStoppingRate insertionFactor insertionRate
   /-- `h_y ≥ 0` ([WL] `eq:nonvanishing-quantities`). -/
   flatRate_nonneg : ∀ g, 0 ≤ flatRate g
   /-- `δ̄_LF → 0` as `ḡ → 0⁺` ([WL], the remark after `prop:large-field-weight`). -/
   tendsto_largeFieldWeight : Tendsto largeFieldWeight (𝓝[>] 0) (𝓝 0)
-  /-- `h_E(ḡ) → 0` as `ḡ → 0⁺` ([WL] `eq:nonvanishing-quantities`). -/
-  tendsto_remainderRate : Tendsto remainderRate (𝓝[>] 0) (𝓝 0)
-  /-- `h_I(ḡ) → 0` as `ḡ → 0⁺` ([WL] `eq:nonvanishing-quantities`). -/
-  tendsto_insertionRate : Tendsto insertionRate (𝓝[>] 0) (𝓝 0)
   /-- `h_y(ḡ) → 0` as `ḡ → 0⁺` ([WL] `eq:nonvanishing-quantities`). -/
   tendsto_flatRate : Tendsto flatRate (𝓝[>] 0) (𝓝 0)
   /-- `m_G > 0` ([WL] `lem:flat-holonomy`). -/
@@ -353,10 +382,10 @@ def lengthBound (c g : ℝ) : ℝ :=
   else 0
 
 theorem lengthBound_nonneg {c g : ℝ} (hc : 0 ≤ c) (hg : 0 < g) : 0 ≤ S.lengthBound c g := by
-  have := S.remainderFactor_nonneg c hc
-  have := S.insertionFactor_nonneg c hc
-  have := S.remainderRate_nonneg g
-  have := S.insertionRate_nonneg g
+  have := S.isStoppingRate_remainder.factor_nonneg c hc
+  have := S.isStoppingRate_insertion.factor_nonneg c hc
+  have := S.isStoppingRate_remainder.rate_nonneg g
+  have := S.isStoppingRate_insertion.rate_nonneg g
   have := S.flatRate_nonneg g
   have := S.flatThreshold_pos
   unfold lengthBound
@@ -368,12 +397,12 @@ theorem lengthBound_le_lengthBound {c c' g : ℝ} (hc : 0 ≤ c) (hcc' : c ≤ c
   have hc' := hc.trans hcc'
   unfold lengthBound
   split_ifs with h' h h
-  · have hE := S.monotoneOn_remainderFactor hc hc' hcc'
-    have hI := S.monotoneOn_insertionFactor hc hc' hcc'
-    have := S.remainderFactor_nonneg c hc
-    have := S.insertionFactor_nonneg c hc
-    have := S.remainderRate_nonneg g
-    have := S.insertionRate_nonneg g
+  · have hE := S.isStoppingRate_remainder.monotoneOn_factor hc hc' hcc'
+    have hI := S.isStoppingRate_insertion.monotoneOn_factor hc hc' hcc'
+    have := S.isStoppingRate_remainder.factor_nonneg c hc
+    have := S.isStoppingRate_insertion.factor_nonneg c hc
+    have := S.isStoppingRate_remainder.rate_nonneg g
+    have := S.isStoppingRate_insertion.rate_nonneg g
     have := S.flatRate_nonneg g
     gcongr
   · exact absurd ((rg.constants.qsharp_mono_left c c' g hc hcc' hg hg').trans h') h
@@ -394,12 +423,13 @@ theorem eventually_le_lengthBound {c : ℝ} (hc : 0 ≤ c) (M : ℝ) :
       filter_upwards [hpos] with g hg
       exact Set.mem_Ioi.2 (mul_pos ha (by linarith [hh g]))
     simpa [one_div] using hX.inv_tendsto_nhdsGT_zero.eventually_ge_atTop M
-  have := S.remainderFactor_nonneg c hc
-  have := S.insertionFactor_nonneg c hc
-  filter_upwards [Ioc_mem_nhdsGT hg₁, hlim S.remainderRate_nonneg S.tendsto_remainderRate
+  have := S.isStoppingRate_remainder.factor_nonneg c hc
+  have := S.isStoppingRate_insertion.factor_nonneg c hc
+  filter_upwards [Ioc_mem_nhdsGT hg₁,
+    hlim S.isStoppingRate_remainder.rate_nonneg S.isStoppingRate_remainder.tendsto_rate
       (10 * (S.remainderFactor c + 1)) (by positivity),
-    hlim S.insertionRate_nonneg S.tendsto_insertionRate (20 * (S.insertionFactor c + 1))
-      (by positivity),
+    hlim S.isStoppingRate_insertion.rate_nonneg S.isStoppingRate_insertion.tendsto_rate
+      (20 * (S.insertionFactor c + 1)) (by positivity),
     hlim S.flatRate_nonneg S.tendsto_flatRate (20 * (c + 1)) (by positivity),
     hlim S.flatRate_nonneg S.tendsto_flatRate S.flatThreshold⁻¹ (inv_pos.2 S.flatThreshold_pos)]
     with g hg h₁ h₂ h₃ h₄
@@ -442,10 +472,10 @@ theorem half_le_norm_renormExpect {g : ℝ} (hg : 0 < g) (hg' : g ≤ rg.constan
     linarith
   refine ⟨hlevel, fun K hK ↦ ?_⟩
   rw [lengthBound, ite_eq_left hlevel] at hlen
-  have hFE := S.remainderFactor_nonneg c hc
-  have hFI := S.insertionFactor_nonneg c hc
-  have hhE := S.remainderRate_nonneg g
-  have hhI := S.insertionRate_nonneg g
+  have hFE := S.isStoppingRate_remainder.factor_nonneg c hc
+  have hFI := S.isStoppingRate_insertion.factor_nonneg c hc
+  have hhE := S.isStoppingRate_remainder.rate_nonneg g
+  have hhI := S.isStoppingRate_insertion.rate_nonneg g
   have hhy := S.flatRate_nonneg g
   have hm := S.flatThreshold_pos
   -- `x ≤ 1 / (a X)` gives `X x ≤ 1 / a`

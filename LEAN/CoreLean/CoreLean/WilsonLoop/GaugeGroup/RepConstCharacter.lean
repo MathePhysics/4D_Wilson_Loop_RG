@@ -18,9 +18,11 @@ character are equivalent.  Hence `c_π` is a function of the character `χ_π`: 
 
 ## Main statements
 
-* `Irrep.IsDifferential.mul_eq_mul`: an intertwining matrix `A` intertwines the differentials.
+* `Irrep.IsDifferential.mul_eq_mul_of_intertwining`: an intertwining matrix `A` intertwines the
+  differentials.
 * `Irrep.repConst_eq_of_intertwining`: `c_π = c_σ` if there is a nonzero intertwining matrix.
-* `Irrep.nonempty_equiv_of_character_eq`: representations with the same character are equivalent.
+* `Irrep.character_eq_iff_nonempty_equiv`: representations have the same character if and only if
+  they are equivalent.
 * `Irrep.repConst_eq_of_character_eq`: `c_π = c_σ` if `χ_π = χ_σ`.
 
 ## Implementation notes
@@ -50,7 +52,7 @@ variable {N : ℕ} {G : GaugeGroup N} {π σ : Irrep G} {A : Matrix (Fin σ.dim)
 
 /-- **An intertwining matrix intertwines the differentials**: `A π(g) = σ(g) A` for every `g ∈ G`
 gives `A dπ(X) = dσ(X) A`, the derivative at `t = 0` along `t ↦ e^{tX}`. -/
-theorem IsDifferential.mul_eq_mul
+theorem IsDifferential.mul_eq_mul_of_intertwining
     (hA : ∀ g : G.carrier, A * (π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ) =
       (σ.toHom g : Matrix (Fin σ.dim) (Fin σ.dim) ℂ) * A)
     {X : Matrix (Fin N) (Fin N) ℂ} (hX : X ∈ G.lie)
@@ -95,14 +97,16 @@ theorem IsDifferential.norm_le_of_intertwining
   have : Nonempty (Fin σ.dim) := ⟨⟨0, σ.dim_pos⟩⟩
   have hωn : ‖ω‖ = ‖A‖ * ‖A‖ := by rw [← hn, hω, norm_smul, norm_one, mul_one]
   calc ‖D'‖ * (‖A‖ * ‖A‖) = ‖A * D * Aᴴ‖ := by
-        rw [hD.mul_eq_mul hA hX hD', Matrix.mul_assoc, hω, Matrix.mul_smul, Matrix.mul_one,
-          norm_smul, hωn, mul_comm]
+        rw [hD.mul_eq_mul_of_intertwining hA hX hD', Matrix.mul_assoc, hω, Matrix.mul_smul,
+          Matrix.mul_one, norm_smul, hωn, mul_comm]
     _ ≤ ‖A‖ * ‖D‖ * ‖Aᴴ‖ := (Matrix.l2_opNorm_mul _ _).trans <| by
         gcongr
         exact Matrix.l2_opNorm_mul _ _
     _ = ‖D‖ * (‖A‖ * ‖A‖) := by rw [Matrix.l2_opNorm_conjTranspose]; ring
 
-private theorem repConst_le_of_intertwining
+/-- **`c_σ ≤ c_π` if there is a nonzero matrix `A` with `A π(g) = σ(g) A` for every `g`** ([WL]
+`eq:representation-constant`). -/
+theorem repConst_le_of_intertwining
     (hA : ∀ g : G.carrier, A * (π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ) =
       (σ.toHom g : Matrix (Fin σ.dim) (Fin σ.dim) ℂ) * A) (hA0 : A ≠ 0) :
     σ.repConst ≤ π.repConst := by
@@ -144,6 +148,12 @@ theorem nonempty_equiv_of_character_eq (h : π.character = σ.character) :
   have h0 := integral_character_mul_conj_eq_zero (μ := haar G) (not_nonempty_iff.1 hne)
   rw [← h, integral_character_mul_conj_self] at h0
   exact inv_ne_zero (pow_ne_zero 2 (Nat.cast_ne_zero.2 π.dim_pos.ne')) h0
+
+/-- **Irreducible unitary representations have the same character if and only if they are
+equivalent**. -/
+theorem character_eq_iff_nonempty_equiv :
+    π.character = σ.character ↔ Nonempty (π.toRepresentation.Equiv σ.toRepresentation) :=
+  ⟨nonempty_equiv_of_character_eq, fun ⟨e⟩ ↦ character_eq_of_equiv e⟩
 
 /-- **`c_π` is a function of the character** ([WL] `eq:representation-constant`): `c_π = c_σ` if
 `χ_π = χ_σ`. -/

@@ -232,7 +232,7 @@ theorem exists_eventually_hasStoppingTermBounds_of_hasDensities (G : GaugeGroup 
   -- For the costs `C_{A,n} = C_w L⁴ (M R_n)⁴` the attached weight is the weight `e^{C_w P(X)}` of
   -- eq:attached-weight, so that a bound of the terms with the weights of the source is a bound with
   -- those of `TermBound`.
-  have _ := @Label.ConfinedRelics.attachedWeight_eq_exp_mul_historyVolume
+  have _ := @StoppingTerms.attachedWeight_eq_exp_mul_historyVolume
   -- The bounds on `ℓ₀` and on the other terms are proved with quantities of their own, which are
   -- added; both depend on the ensemble through its data only, since `c_π` is a function of `χ_π`.
   have _ := @RGConstruction.StoppingQuantities.add
