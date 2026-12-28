@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.InsertionGroups
+public import CoreLean.WilsonLoop.Core.FamilyPlaces
 
 /-!
 # The shortest arc around a set of positions, and the arcs between two arcs
@@ -109,10 +109,6 @@ theorem mem_positions_iff_val_sub_lt {x : Fin P} :
   rintro ⟨i, hi, rfl⟩
   rwa [pos_eq_add, add_sub_cancel_left, Fin.val_natCast,
     Nat.mod_eq_of_lt (hi.trans_le a.len_le)]
-
-/-- The start of an arc of positive length lies in it. -/
-theorem start_mem_positions (h : 0 < a.len) : a.start ∈ a.positions :=
-  a.pos_zero ▸ pos_mem_positions h
 
 theorem len_pos_of_mem {x : Fin P} (hx : x ∈ a.positions) : 0 < a.len :=
   (Nat.zero_le _).trans_lt (mem_positions_iff_val_sub_lt.1 hx)
