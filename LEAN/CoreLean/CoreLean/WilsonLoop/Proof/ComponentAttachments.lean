@@ -683,6 +683,7 @@ theorem componentAttachments : True := by
   -- The averages and their transpose in the last part of 𝔧'.
   have _ := @SequenceOperators.exists_retainedAverageLocalBounds
   have _ := @SequenceOperators.norm_QseqStar_apply_le
+  have _ := @Label.exists_isOfUnitSizeOn_pairSource_zero
   trivial
 
 end CoreLean.WilsonLoop
