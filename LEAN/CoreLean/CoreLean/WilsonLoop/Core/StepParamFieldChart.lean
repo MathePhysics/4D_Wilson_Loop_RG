@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Core.LocalisationNumbers
 public import CoreLean.WilsonLoop.Core.StepActionChange
 public import CoreLean.WilsonLoop.Core.StepMoveBprime
 public import CoreLean.WilsonLoop.Core.StepMoveComplex
+public import CoreLean.WilsonLoop.Core.StepMoveReach
 public import CoreLean.WilsonLoop.Core.StepSettingChart
 public import CoreLean.WilsonLoop.Core.TorusComparison
 
@@ -26,7 +27,7 @@ are the branches of `DomainSeq.exists_stepParamField_of_localisationChart`.
 ## Main statements
 
 * `LocalisationChart.field_eq_of_stepMoveReads`: the locality in the moves (the end of "The
-  parameters"); not proved.
+  parameters"), from the margin of `Z(σ)` in `Y(σ)` (`StepMoveReach`).
 * `DomainSeq.exists_isStepMoveField_localisationChart`: the field at the parameters one is a field
   of the moves (`prop:action-fluctuation`, the proof of `lem:remainder-local`(i)); not proved.
 * `DomainSeq.exists_norm_phiBox_localisationChart_le`: the bound `C'M⁴ #(Y)` of the action of the
@@ -82,20 +83,24 @@ variable [NeZero N] {G : GaugeGroup N} {S : Scales} {e : ℕ}
 fluctuation inside the cubes of its parameters** (Balaban Core `prop:parameter-field`(iv) and the
 end of the proof of `lem:remainder-local`, "The parameters"): for the chart of the field with
 parameters on the grid of the old sequence of a step (`StepLocalisationGrid.ofDomainSeq`), with
-the selection of all bonds of `T^{(n)}`, at parameters `s` vanishing outside a union `Y` of cubes of
-`π_n`, the field `𝐇(s, B')` reads `B'` only at the bonds `c` of `T^{(n)}` at which the move of the
-fluctuation reads the fluctuation on the bonds of `Y` (`DomainSeq.stepMoveReads`).  In the Core
+any selection of bonds of `T^{(n)}` (the step takes all of them), at parameters `s` vanishing
+outside a union `Y` of cubes of `π_n`, the field `𝐇(s, B')` reads `B'` only at the bonds `c` of
+`T^{(n)}` at which the move of the fluctuation reads the fluctuation on the bonds of `Y`
+(`DomainSeq.stepMoveReads`).  In the Core
 the field reads the constraint field `𝔟` at the bonds whose first end lies in `Z(σ)`, at a distance
 `5M_w a_n` from the complement of `Y(σ)`, and the move reads the fluctuation within `2La_n` of
 the bond.  The statement holds for every chart on the old sequence of `D`, without the setting of
 the step: the families give `R_w ≥ 12L` (`ParameterFamilies.hR`) and `R_w M_w = RM`
 (`StepLocalisationGrid.ofDomainSeq_separation`), so the separation `RMa_n ≥ 12LM_w a_n` of `D`
 rules out walk cubes of an index below `n` near `𝒪` (Core l. 11313), and `M_w ≥ 12` forces
-`M_w ≥ L`, so that the margin `5M_w a_n ≥ 5La_n` of `Z(σ)` exceeds the reach `2La_n` of the move.
-Not proved. -/
+`M_w ≥ L`, so that the margin `5M_w a_n ≥ 5La_n` of `Z(σ)` exceeds the reach `2La_n` of the move
+(`StepLocalisationGrid.mem_ySigma_of_mem_stepMoveReads`,
+`LocalisationChart.field_eq_of_eqOn_zSigma`).
+-/
 theorem LocalisationChart.field_eq_of_stepMoveReads {D : DomainSeq S e he R} {n w : ℕ}
     (hn : n + 1 ≤ S.k) (hw : w ≤ e)
-    (X : LocalisationChart S e (by omega) (S.grid (e + n) (by omega)) hG κ univ)
+    {E : Finset (Fin 4 × Site (S.cellNum n))}
+    (X : LocalisationChart S e (by omega) (S.grid (e + n) (by omega)) hG κ E)
     (hX : X.toStepLocalisationGrid = StepLocalisationGrid.ofDomainSeq D (by omega) hw (by omega))
     (hradius : Real.exp (112 * κ) * (Real.sqrt N * ε) ≤ X.c₁₂)
     (Y : Finset (S.grid (e + n) (by omega)).Idx) {s : (S.grid (e + n) (by omega)).Idx → ℂ}
@@ -104,11 +109,17 @@ theorem LocalisationChart.field_eq_of_stepMoveReads {D : DomainSeq S e he R} {n 
     (h : ∀ c, D.stepMoveReads n hn c ⊆ ((D.stepFluctGeometry n hn).bondsIn Y : Set _) →
       B₁ c.1 c.2 = B₂ c.1 c.2) :
     X.field s B₁ = X.field s B₂ := by
-  -- the field reads the rows of the constraint field on the selection only, and the nonzero rows
-  -- lie on the layer `n` of the old sequence
-  have _ := @LocalisationChart.field_eq_of_eqOn
-  have _ := @Lattices.SeqDom.scale_eq_and_sc_eq_of_localisationRows_ne_zero
-  sorry
+  -- the field reads the rows of `Z(σ)` only, and the move at such a row reads bonds of `Y`
+  refine X.field_eq_of_eqOn_zSigma hradius hs hB₁ hB₂ hsY fun b hb hz ↦ h _ fun β hβ ↦ ?_
+  obtain ⟨h₁, h₂⟩ := StepLocalisationGrid.mem_ySigma_of_mem_stepMoveReads hn hw hX X.hD hb.1 hz hβ
+  rw [X.mem_ySigma_centresIn_iff, Site.cast_symm_cast] at h₁ h₂
+  rw [Finset.mem_coe, FluctuationGeometry.mem_bondsIn]
+  intro i hi
+  rw [DomainSeq.stepFluctGeometry, FluctuationGeometry.comapBonds_endCubes, Function.comp_apply,
+    Scales.stepGeometry_eq_fluctuationGeometry, Scales.mem_endCubes_fluctuationGeometry] at hi
+  rcases hi with rfl | rfl
+  · exact h₁
+  · exact h₂
 
 end StepChart
 

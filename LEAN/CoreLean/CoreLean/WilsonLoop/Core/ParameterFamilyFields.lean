@@ -32,6 +32,8 @@ zero on the other cubes), and a quadruple `Φ = (U, K, ψ, p)`:
   the quadruple on `Y(σ)`, on the parameters of `σ`, and on the data and the source there, only
   (Core `prop:parameter-field`(iv), (vii); after `def:chain-fields`: "depends on the pair in the
   union of `σ` and of the centre only").
+* `ParameterFamilies.solution_eq_of_eqOn_zSigma`: they read the data at the bonds which begin in
+  `Z(σ)` only.
 * `ParameterFamilies.field_gauge`, `ParameterFamilies.sourceSolution_gauge`: they are covariant
   under the complex gauge transformations between admissible quadruples
   (`prop:parameter-field`(vi), (vii)).
@@ -257,6 +259,30 @@ theorem field_congr (h : E.IsDefinedAt Yc σ s Φ) (h' : E.IsDefinedAt Yc σ s' 
     E.field Yc σ s Φ 𝔟 = E.field Yc σ s' Φ' 𝔟' := by
   rw [field, field, solution_congr h h' hΦ hs h𝔟 h𝔟' hbb,
     solution_congr h h' hΦ hs (h𝔟.zero zero_le_one) (h𝔟'.zero zero_le_one) fun _ _ ↦ rfl]
+
+/-- **The function `𝓗_𝔧(s; 𝔟)` reads the data at the bonds which begin in `Z(σ)` only** (Core
+`def:parameter-operators`(ii): the data `𝔟` enter the fixed-point map as a row of `Z(σ)`).  Unlike
+`sourceSolution_congr`, this needs neither the admissibility of the quadruple nor small data. -/
+theorem sourceSolution_eq_of_eqOn_zSigma
+    (h : ∀ c : LBond T, c.val.2.1 ∈ ZSigma E.hD m n Yc σ → 𝔟 c = 𝔟' c) :
+    E.sourceSolution Yc σ s Φ 𝔧 𝔟 = E.sourceSolution Yc σ s Φ 𝔧 𝔟' := by
+  have : rowsOf (ZSigma E.hD m n Yc σ) 𝔟 = rowsOf (ZSigma E.hD m n Yc σ) 𝔟' :=
+    funext fun c ↦ h c.val c.prop
+  simp only [sourceSolution, this]
+
+/-- **The function `𝓗(s; 𝔟)` reads the data at the bonds which begin in `Z(σ)` only** (Core
+`def:parameter-operators`(ii)). -/
+theorem solution_eq_of_eqOn_zSigma
+    (h : ∀ c : LBond T, c.val.2.1 ∈ ZSigma E.hD m n Yc σ → 𝔟 c = 𝔟' c) :
+    E.solution Yc σ s Φ 𝔟 = E.solution Yc σ s Φ 𝔟' :=
+  sourceSolution_eq_of_eqOn_zSigma h
+
+/-- **The function `𝓗°(s; 𝔟)` reads the data at the bonds which begin in `Z(σ)` only** (Core
+`def:parameter-operators`(ii), `eq:chain-field`). -/
+theorem field_eq_of_eqOn_zSigma
+    (h : ∀ c : LBond T, c.val.2.1 ∈ ZSigma E.hD m n Yc σ → 𝔟 c = 𝔟' c) :
+    E.field Yc σ s Φ 𝔟 = E.field Yc σ s Φ 𝔟' := by
+  rw [field, field, solution_eq_of_eqOn_zSigma h]
 
 private theorem IsDefinedAt.walk_subset (h : E.IsDefinedAt Yc σ s Φ) (i : E.IT)
     (hi : walkParam m n Yc (extendParam σ fun c ↦ s c) (E.ωT i) ≠ 0) :

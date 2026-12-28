@@ -42,6 +42,8 @@ constraint field `𝔟 = a_n⁻¹B'` of a selection `E` of bonds of `T^{(n)}`
   `LocalisationChart.field_eq_of_eqOn`: the support, the locality on the wall components and the
   dependence on `E` only (Core `prop:parameter-field`(iii), (iv); [WL]
   `sec:localisation-expansion` (b)).
+* `LocalisationChart.field_eq_of_eqOn_zSigma`: the field reads the form at the rows which begin in
+  `Z(σ)` only, for the parameter cubes `σ` of the support (`LocalisationChart.centresIn`).
 
 ## Implementation notes
 
@@ -182,22 +184,24 @@ private theorem small {B : Coarse} (hB : ‖B‖ < ε) (A : Finset (TorOf D.T)) 
 local notation "Γ" => wallGraph (ZMod (g.num))
 local notation "box" => cell (piSide (S := D.T) e n)
 
-private def selected (A : Finset Idx) : Finset D.cells :=
-  Finset.univ.filter fun c ↦ D.index c ∈ A
+/-- **The centres of the parameter cubes in a set `A` of cubes of the step grid**: the parameter
+cubes `σ` which parameters supported in `A` carry (Core `prop:parameter-field`(iv)). -/
+def centresIn (A : Finset Idx) : Finset (TorOf D.T) :=
+  finT (Finset.univ.filter fun c : D.cells ↦ D.index c ∈ A)
 
-private theorem mem_selected (A : Finset Idx) (c : TorOf D.T) :
-    c ∈ finT (D.selected A) ↔ c ∈ D.cells ∧ D.index c ∈ A := by
+theorem mem_centresIn {A : Finset Idx} {c : TorOf D.T} :
+    c ∈ D.centresIn A ↔ c ∈ D.cells ∧ D.index c ∈ A := by
   by_cases hc : c ∈ D.cells
-  · rw [mem_finT (D.selected A) (⟨c, hc⟩ : D.cells)]
-    simp [selected, hc]
+  · rw [centresIn, mem_finT _ (⟨c, hc⟩ : D.cells)]
+    simp [hc]
   · exact iff_of_false (fun h ↦ hc (finT_sub _ h)) (fun h ↦ hc h.1)
 
 private def region (A : Finset Idx) : Set (TorOf D.T) :=
-  ⋃ c ∈ finT (D.selected A), box c
+  ⋃ c ∈ D.centresIn A, box c
 
 private theorem mem_region (A : Finset Idx) (x : Site (SequenceAverages.N0 D.T)) :
     D.T.ef x ∈ D.region A ↔ g.cubeOf (x.cast D.size_eq.symm) ∈ A := by
-  simp only [region, Set.mem_iUnion, D.mem_selected]
+  simp only [region, Set.mem_iUnion, D.mem_centresIn]
   constructor
   · rintro ⟨c, ⟨hc, hi⟩, hx⟩
     rwa [← D.fine c hc x hx]
@@ -206,18 +210,24 @@ private theorem mem_region (A : Finset Idx) (x : Site (SequenceAverages.N0 D.T))
     have hc' : c ∈ D.cells := D.centres.superset ⟨hc, fun h ↦ h hx⟩
     exact ⟨c, ⟨hc', (D.fine c hc' x hx).symm ▸ hi⟩, hx⟩
 
+/-- **The sites of `Y(σ)` for the centres in `A` are those in the cubes of `A`.** -/
+theorem mem_ySigma_centresIn_iff {A : Finset Idx} {x : Site (SequenceAverages.N0 D.T)} :
+    x ∈ YSigma (S := D.T) e n ∅ (D.centresIn A) ↔ g.cubeOf (x.cast D.size_eq.symm) ∈ A := by
+  rw [YSigma, Set.mem_preimage, Set.empty_union]
+  exact D.mem_region A x
+
 /-- A wall component is exactly the region reached from its cells (Core
 `prop:parameter-field`(iv)). Use these cells as the centre in `splitBy_reach`. -/
 private theorem split {A Y : Finset Idx} (hY : Y ∈ ((Γ).componentsIn A).parts) :
-    SplitBy (hD := D.hD) (RW := D.RW) (YSigma (S := D.T) e n ∅ (finT (D.selected A)))
+    SplitBy (hD := D.hD) (RW := D.RW) (YSigma (S := D.T) e n ∅ (D.centresIn A))
       (D.T.ef ⁻¹' D.region Y) := by
-  let cs := fun W ↦ (finT (D.selected W) : Set (TorOf D.T))
+  let cs := fun W ↦ (D.centresIn W : Set (TorOf D.T))
   have sub (W) : cs W ⊆ D.cells := fun _ hc ↦ finT_sub _ hc
   have lat (W) : cs W ⊆ Lat (ellT D.T.L D.T.mT) (piSide (S := D.T) e n) :=
     fun c hc ↦ (show c ∈ paramCubes (S := D.T) e n ∅ by
       rw [← D.centres]; exact sub W hc).1
-  have hsub : cs Y ⊆ cs A := fun c hc ↦ (D.mem_selected A c).2
-    ⟨sub Y hc, ((Γ).componentsIn A).le hY ((D.mem_selected Y c).1 hc).2⟩
+  have hsub : cs Y ⊆ cs A := fun c hc ↦ (D.mem_centresIn).2
+    ⟨sub Y hc, ((Γ).componentsIn A).le hY (D.mem_centresIn.1 hc).2⟩
   have hr : reachCells (S := D.T) e n (cs Y) (cs A) = cs Y := by
     unfold reachCells
     rw [Set.union_eq_self_of_subset_left hsub]
@@ -227,9 +237,9 @@ private theorem split {A Y : Finset Idx} (hY : Y ∈ ((Γ).componentsIn A).parts
     induction hp with
     | refl => exact hd
     | @tail u v _ huv ih =>
-      have hu := ((D.mem_selected Y u).1 ih).2
-      have hv := ((D.mem_selected A v).1 huv.2.1).2
-      refine (D.mem_selected Y v).2 ⟨sub A huv.2.1, ?_⟩
+      have hu := (D.mem_centresIn.1 ih).2
+      have hv := (D.mem_centresIn.1 huv.2.1).2
+      refine D.mem_centresIn.2 ⟨sub A huv.2.1, ?_⟩
       rcases D.wall u v (huv.mono (sub A)) with he | he
       · rwa [← he]
       · by_contra h
@@ -253,10 +263,11 @@ variable {s t : g.Idx → ℂ} {B B' : Form1 N (S.cellNum n)}
 include hradius in
 private theorem restrict (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε)
     (hsA : ∀ i ∉ A, s i = 0) :
-    (D.solution D.cells s B).val = (D.solution (finT (D.selected A)) s B).val :=
+    (D.solution D.cells s B).val = (D.solution (D.centresIn A) s B).val :=
   D.mono ∅ D.cells D.centres.subset D.U D.v D.lie D.skew (D.adm.mono (Set.subset_univ _))
     (rows B) (localisationRows_mem _ _ _ _) (fun a _ ↦ D.small hradius hB a)
-    (D.selected A) (fun c ↦ s (D.index c)) (fun _ ↦ (norm_le_pi_norm _ _).trans_lt hs)
+    (Finset.univ.filter fun c : D.cells ↦ D.index c ∈ A) (fun c ↦ s (D.index c))
+    (fun _ ↦ (norm_le_pi_norm _ _).trans_lt hs)
     (fun _ hc ↦ hsA _ fun h ↦ hc (Finset.mem_filter.2 ⟨Finset.mem_univ _, h⟩))
 
 include hradius in
@@ -281,7 +292,7 @@ private theorem agree (hs : ‖s‖ < Real.exp κ) (ht : ‖t‖ < Real.exp κ)
     (hx : g.cubeOf (x.cast D.size_eq.symm) ∈ Y) :
     (D.solution D.cells s B).val μ x = (D.solution D.cells t B').val μ x := by
   rw [D.restrict hradius hs hB hsA, D.restrict hradius ht hB' htA]
-  let a := finT (D.selected A)
+  let a := D.centresIn A
   have ha : (a : Set _) ⊆ paramCubes (S := D.T) e n ∅ :=
     (Finset.coe_subset.mpr (finT_sub _)).trans D.centres.subset
   have hadm := D.adm.mono (Set.subset_univ (YSigma (S := D.T) e n ∅ a))
@@ -306,7 +317,7 @@ private theorem agree (hs : ‖s‖ < Real.exp κ) (ht : ‖t‖ < Real.exp κ)
       split
       · next hb =>
         obtain ⟨c, hc, hbc⟩ := Set.mem_iUnion₂.mp hb
-        obtain ⟨hcell, hi⟩ := (D.mem_selected Y c).mp hc
+        obtain ⟨hcell, hi⟩ := D.mem_centresIn.mp hc
         exact localisationRows_apply_congr fun hr ↦
           hBB _ _ (D.coarse c hcell b.val hr.1 hbc ▸ hi)
       · rfl
@@ -494,6 +505,23 @@ theorem field_eq_of_mem_component (hs' : ‖s‖ < Real.exp κ) (ht' : ‖t‖ <
 theorem field_eq_of_eqOn (s : Idx → ℂ) (h : ∀ b ∈ E, B b.1 b.2 = B' b.1 b.2) :
     D.field s B = D.field s B' := by
   simp only [field, solution, localisationRows_congr h]
+
+include hradius in
+/-- **The field reads the form at the rows which begin in `Z(σ)` only**, for the parameter cubes
+`σ` in the support `A` of the parameters (Core `prop:parameter-field`(iv), and the proof of
+`lem:remainder-local`, "The parameters": the rows enter through `Z(σ)`).  With
+`mem_ySigma_centresIn_iff`, this is the statement which the margin of `Z(σ)` in `Y(σ)` turns into
+the locality of the field. -/
+theorem field_eq_of_eqOn_zSigma (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < ε) (hB' : ‖B'‖ < ε)
+    (hsA : ∀ i ∉ A, s i = 0)
+    (h : ∀ b : LBond D.T, b.IsLevelRow D.layer_eq E → b.val.2.1 ∈ Z (D.centresIn A) →
+      B (b.levelBond D.layer_eq).1 (b.levelBond D.layer_eq).2 =
+        B' (b.levelBond D.layer_eq).1 (b.levelBond D.layer_eq).2) :
+    D.field s B = D.field s B' := by
+  have h' : D.solution (D.centresIn A) s B = D.solution (D.centresIn A) s B' :=
+    ParameterFamilies.solution_eq_of_eqOn_zSigma fun b hb ↦
+      localisationRows_apply_congr fun hr ↦ h b hr hb
+  simp only [field, D.restrict hradius hs hB hsA, D.restrict hradius hs hB' hsA, h']
 
 end LocalisationChart
 

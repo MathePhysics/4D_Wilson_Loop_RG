@@ -2213,6 +2213,7 @@ public import CoreLean.WilsonLoop.Core.StepMoveComplex
 public import CoreLean.WilsonLoop.Core.StepMoveField
 public import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 public import CoreLean.WilsonLoop.Core.StepMoveFieldNumbers
+public import CoreLean.WilsonLoop.Core.StepMoveReach
 public import CoreLean.WilsonLoop.Core.StepMovedFieldLog
 public import CoreLean.WilsonLoop.Core.StepNumbersBound
 public import CoreLean.WilsonLoop.Core.StepOldBackground
