@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.PSeries
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.InvSqrt
+public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 /-!
 # Logarithms, exponentials and geometric sums against powers
@@ -14,6 +15,7 @@ renormalisation group, `g ∈ (0, 1]` a coupling, and for sums over scales `L^m`
 
 * `Real.log_inv_sq_eq_log_zpow`: the other form `log (g ^ 2)⁻¹` of the logarithm.
 * `Real.exists_one_add_log_rpow_mul_rpow_le`: `(1 + log g⁻²)^p g^δ ≤ A` for `p ≥ 0`, `δ > 0`.
+* `Real.tendsto_pow_mul_one_add_log_rpow`: `g^k (1 + log g⁻²)^p → 0` as `g → 0⁺`, for `k ≥ 1`.
 * `Real.exists_sq_mul_one_add_log_rpow_le`: `g² (1 + log g⁻²)^p` is increasing in `g` up to a
   constant: it is at most `A u² (1 + log u⁻²)^p` for `g ≤ C u`; and
   `Real.exists_mul_one_add_log_rpow_le`, the same for `g (1 + log g⁻²)^p`.
@@ -25,7 +27,9 @@ renormalisation group, `g ∈ (0, 1]` a coupling, and for sums over scales `L^m`
 
 public section
 
-open Finset
+open Filter Finset
+
+open scoped Topology
 
 namespace Real
 
@@ -58,6 +62,31 @@ theorem exists_one_add_log_rpow_mul_rpow_le {p δ : ℝ} (hp : 0 ≤ p) (hδ : 0
       _ = A := by rw [mul_assoc, h2, mul_one]
   refine ⟨A, le_trans ?_ (key 1 one_pos le_rfl), key⟩
   simp
+
+/-- `g^k (1 + log g⁻²)^p` tends to zero as `g → 0⁺`, for `k ≥ 1` and `p ≥ 0`. -/
+theorem tendsto_pow_mul_one_add_log_rpow {k : ℕ} (hk : k ≠ 0) {p : ℝ} (hp : 0 ≤ p) :
+    Tendsto (fun g : ℝ ↦ g ^ k * (1 + log (g ^ (-2 : ℤ))) ^ p) (𝓝[>] 0) (𝓝 0) := by
+  obtain ⟨A, -, hA⟩ := exists_one_add_log_rpow_mul_rpow_le hp one_half_pos
+  have h0 : Tendsto (fun g : ℝ ↦ A * g ^ (1 / 2 : ℝ)) (𝓝[>] 0) (𝓝 0) := by
+    have h : Tendsto (fun g : ℝ ↦ A * g ^ (1 / 2 : ℝ)) (𝓝 0) (𝓝 (A * 0 ^ (1 / 2 : ℝ))) :=
+      (Real.continuousAt_rpow_const _ _ (.inr (by norm_num))).tendsto.const_mul A
+    rw [zero_rpow (by norm_num), mul_zero] at h
+    exact h.mono_left nhdsWithin_le_nhds
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h0 ?_ ?_
+  all_goals
+    filter_upwards [Ioc_mem_nhdsGT one_pos] with g hg
+    have hl := log_zpow_neg_two_nonneg hg.1 hg.2
+    have hg0 := hg.1
+  · positivity
+  · have h1 : g ^ k ≤ g := pow_le_of_le_one hg0.le hg.2 hk
+    have h2 : g = g ^ (1 / 2 : ℝ) * g ^ (1 / 2 : ℝ) := by
+      rw [← rpow_add hg0]
+      norm_num
+    calc _ ≤ g * (1 + log (g ^ (-2 : ℤ))) ^ p := by gcongr
+      _ = (1 + log (g ^ (-2 : ℤ))) ^ p * g ^ (1 / 2 : ℝ) * g ^ (1 / 2 : ℝ) := by
+        nth_rewrite 1 [h2]
+        ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right (hA g hg0 hg.2) (by positivity)
 
 /-- **`g² (1 + log g⁻²)^p` is increasing up to a constant**: for `p ≥ 0` and `C` there is `A ≥ 0`
 with `g² (1 + log g⁻²)^p ≤ A u² (1 + log u⁻²)^p` for `g, u ∈ (0, 1]` with `g ≤ C u`. -/

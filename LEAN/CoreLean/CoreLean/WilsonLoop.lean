@@ -3670,6 +3670,7 @@ public import CoreLean.WilsonLoop.Proof.CubesAlongArc
 public import CoreLean.WilsonLoop.Proof.Depth
 public import CoreLean.WilsonLoop.Proof.DeviationQuantity
 public import CoreLean.WilsonLoop.Proof.DoublingSum
+public import CoreLean.WilsonLoop.Proof.DressedAtStopping
 public import CoreLean.WilsonLoop.Proof.DressedLoop
 public import CoreLean.WilsonLoop.Proof.DressedLoopBounds
 public import CoreLean.WilsonLoop.Proof.DressedLoopClass
@@ -3677,6 +3678,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.DressedLoopStep
 public import CoreLean.WilsonLoop.Proof.DressedLoopTail
 public import CoreLean.WilsonLoop.Proof.ElementaryLoops
+public import CoreLean.WilsonLoop.Proof.EnsembleCast
 public import CoreLean.WilsonLoop.Proof.EnsembleDistance
 public import CoreLean.WilsonLoop.Proof.Expectation
 public import CoreLean.WilsonLoop.Proof.FamilyCoefficientChain
@@ -3791,6 +3793,7 @@ public import CoreLean.WilsonLoop.Proof.StepRemainder
 public import CoreLean.WilsonLoop.Proof.StoppingEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingIndex
 public import CoreLean.WilsonLoop.Proof.StoppingQuantitiesAdd
+public import CoreLean.WilsonLoop.Proof.StoppingQuantitiesRate
 public import CoreLean.WilsonLoop.Proof.StoppingRates
 public import CoreLean.WilsonLoop.Proof.StoppingRun
 public import CoreLean.WilsonLoop.Proof.StoppingShells
@@ -3814,6 +3817,7 @@ public import CoreLean.WilsonLoop.Proof.TermRegrouping
 public import CoreLean.WilsonLoop.Proof.TermValidity
 public import CoreLean.WilsonLoop.Proof.ThirdLinkRuns
 public import CoreLean.WilsonLoop.Proof.TorusDist
+public import CoreLean.WilsonLoop.Proof.TrivialTermBounds
 public import CoreLean.WilsonLoop.Proof.TrivialTermValue
 public import CoreLean.WilsonLoop.Proof.Tube
 public import CoreLean.WilsonLoop.Proof.TubeCubes

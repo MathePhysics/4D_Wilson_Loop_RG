@@ -126,6 +126,11 @@ satisfy the clauses.
   `ParameterConstants.TubeSetting.exists_stoppingTermsData_of_isDressed` uses it: its hypothesis is
   explicitly on the terms with `Label.NoLargeFields` only, and of the class it reads only
   `IsDressed.norm_constant_le` (`eq:scalar-bounds`) and `IsDressed.localTerm_eq_zero`.
+  `ZeroCouplingSetting.WLConstruction.IsDressedAtStopping.exists_trivialTermBound` (the bounds on
+  the term `ℓ₀`) uses it for `IsEnsembleDressedAt`: through that theorem and
+  `ParameterConstants.ChainRunSetting.exists_norm_familySum_stoppingIndex_le`, whose hypothesis is
+  `Label.NoLargeFields` too, it reads the class only on terms whose set of attached groups is empty
+  (`IsDressed.attached_eq_empty`).
 * **The local terms** ([WL] (iv)) are indexed by the clusters of the reference gas of the step `j`
   which contain a group that is not interior on the term (`sec:old-regions`: a domain cube in the
   collar `𝒩_m` of `2 q_m` layers of cubes of `π_m` about `Λ_m^c`, or a member of an earlier
