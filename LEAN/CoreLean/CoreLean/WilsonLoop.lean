@@ -2757,6 +2757,7 @@ public import CoreLean.WilsonLoop.Core.ZoneChartOrbit
 public import CoreLean.WilsonLoop.Core.ZoneFullOrbit
 public import CoreLean.WilsonLoop.Core.ZoneRootConditions
 public import CoreLean.WilsonLoop.Counterexamples.BlockMeanTransportsPermute
+public import CoreLean.WilsonLoop.FixedVolumeGap.Bianchi
 public import CoreLean.WilsonLoop.FixedVolumeGap.BoxDecomposition
 public import CoreLean.WilsonLoop.FixedVolumeGap.Cluster
 public import CoreLean.WilsonLoop.FixedVolumeGap.Cochain
@@ -2774,6 +2775,7 @@ public import CoreLean.WilsonLoop.FixedVolumeGap.PartitionLower
 public import CoreLean.WilsonLoop.FixedVolumeGap.Poincare
 public import CoreLean.WilsonLoop.FixedVolumeGap.Sectors
 public import CoreLean.WilsonLoop.FixedVolumeGap.Sheet
+public import CoreLean.WilsonLoop.FixedVolumeGap.SheetMul
 public import CoreLean.WilsonLoop.FixedVolumeGap.Slice
 public import CoreLean.WilsonLoop.FixedVolumeGap.Sparse
 public import CoreLean.WilsonLoop.FixedVolumeGap.SparseBound
