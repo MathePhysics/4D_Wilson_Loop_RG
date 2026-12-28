@@ -37,7 +37,8 @@ quotient (`TwoRunTerms.toPhysicalQuotient`), from which `thm:cauchy` is proved
   and `B` of run B at `K' + 1` ([WL] `lem:matched-decomposition`), with the same labels at the
   shared scales.
 * `StoppingTerms.TrivialPairBound`, `StoppingTerms.Matching.YoungPairBound` split the comparison in
-  [WL] `sec:cauchy-proof` into the all-small-field pair and the other young pairs.
+  [WL] `sec:cauchy-proof` into the all-small-field pair and the other young pairs, those of
+  `StoppingTerms.youngSet` ([WL] `eq:young-old`).
 * `CoreLean.WilsonLoop.TwoRunTerms W W' L K'`: the labelled terms of the two runs, at the stopping
   steps `K'` and `K' + 1`, on shifted cube systems, matched.
 * `ComparisonScales.youngDepth K` is the depth `⌊H/2⌋` of [WL] `eq:young-old`.
@@ -192,6 +193,12 @@ theorem TrivialPairBound.mono {r r' : ℝ} (h : A.TrivialPairBound B r) (hr : r 
   h.trans (mul_le_mul_of_nonneg_right hr (add_nonneg totalMass_nonneg totalMass_nonneg))
 
 variable (A) in
+/-- **The terms of the nontrivial young pairs at the depth `m`** ([WL] `eq:young-old`): the terms of
+run A other than `ℓ₀` whose components are born at the scales `≥ K' - m`. -/
+def youngSet (m : ℕ) : Set A.expansion.Index :=
+  {ℓ | (A.label ℓ).IsYoung (K' - m)} \ {A.trivialTerm}
+
+variable (A) in
 /-- **The matching of the terms of two runs** ([WL] `lem:matched-decomposition`, Supplement
 `S-lem:matched-terms`), for the labelled terms `A` of run A at its stopping step `K'` and `B` of run
 B at its stopping step `K' + 1`: matching the choices at the shared scales is an injection of the
@@ -270,12 +277,12 @@ theorem mem_range_of_Z_one_eq_empty (ℓ : B.expansion.Index) (h : (B.label ℓ)
 /-- **The bound of the nontrivial young pairs** ([WL] `sec:cauchy-proof`, from
 `thm:lf-comparison`, `lem:soft-shells` and Supplement `S-prop:dressed-loops-two-runs`): over the
 pairs other than `ℓ₀` whose term of run A has its components born at the scales `≥ K' - m`
-([WL] `eq:young-old`), the sum of the differences of masses and numerators is at most
+([WL] `eq:young-old`, `youngSet`), the sum of the differences of masses and numerators is at most
 `r (Z_A + Z_B)`.  When `K' ≤ m` the sum includes every nontrivial matched pair.  The earlier depth
 `⌊K'/2⌋` included more pairs than `thm:lf-comparison` covers, and the trivial masses gave a
 stronger requirement than the total masses in the proof of `thm:cauchy`. -/
 def YoungPairBound (m : ℕ) (r : ℝ) : Prop :=
-  ∑' ℓ, ({ℓ | (A.label ℓ).IsYoung (K' - m)} \ {A.trivialTerm}).indicator (fun ℓ ↦
+  ∑' ℓ, (A.youngSet m).indicator (fun ℓ ↦
       |B.mass (M ℓ) - A.mass ℓ| + ‖B.termNumerator (M ℓ) - A.termNumerator ℓ‖) ℓ ≤
     r * (A.totalMass + B.totalMass)
 
@@ -516,7 +523,8 @@ theorem abs_sub_add_norm_sub_le {m : ℕ} {B I Cw Bh CP δ r₀ r : ℝ}
       ‖R.runB.mass (R.toMatching ℓ) - R.runA.mass ℓ‖ +
         ‖R.runB.termNumerator (R.toMatching ℓ) - R.runA.termNumerator ℓ‖) ℓ ≤
       r * (R.runA.totalMass + R.runB.totalMass) := by
-    simpa only [StoppingTerms.Matching.YoungPairBound, Real.norm_eq_abs, TwoRunTerms.IsYoung]
+    simpa only [StoppingTerms.Matching.YoungPairBound, StoppingTerms.youngSet, Real.norm_eq_abs,
+      TwoRunTerms.IsYoung]
       using hy
   -- Only the discarded terms still carry a factor of the trivial mass.
   have hA₀ := mass_le_totalMass (T := R.runA) R.runA.trivialTerm

@@ -167,16 +167,16 @@ the words, the bound `d` of their difference and the bound `σ` of the excesses:
   nontrivial labels, `prop:stopping-shells` with `lem:soft-shells` for `ℓ₀`). -/
 structure Estimate (D β d σ : ℝ) : Prop where
   /-- [WL] `eq:lf-comparison`. -/
-  lfComparison : ∀ᵐ x ∂p.μ, min (p.testA x) (p.testB x) * |p.restB x - p.restA x| ≤
+  lf_comparison : ∀ᵐ x ∂p.μ, min (p.testA x) (p.testB x) * |p.restB x - p.restA x| ≤
     D * (p.testA x * p.restA x + p.testB x * p.restB x)
-  /-- The bound of the words is nonnegative. -/
-  wordBound_nonneg : 0 ≤ β
+  /-- The bound `β` of the words is nonnegative. -/
+  β_nonneg : 0 ≤ β
   /-- [WL] `lem:term-bound` on the term of run A. -/
   norm_wordA_le : ∀ᵐ x ∂p.μ, p.testA x * p.restA x ≠ 0 → ‖p.wordA x‖ ≤ β
   /-- [WL] `lem:term-bound` on the term of run B. -/
   norm_wordB_le : ∀ᵐ x ∂p.μ, p.testB x * p.restB x ≠ 0 → ‖p.wordB x‖ ≤ β
-  /-- The bound of the difference of the words is nonnegative. -/
-  wordDifference_nonneg : 0 ≤ d
+  /-- The bound `d` of the difference of the words is nonnegative. -/
+  d_nonneg : 0 ≤ d
   /-- Supplement `S-prop:dressed-loops-two-runs`, on the common support. -/
   norm_wordB_sub_wordA_le : ∀ᵐ x ∂p.μ, p.testA x * p.restA x ≠ 0 →
     p.testB x * p.restB x ≠ 0 → ‖p.wordB x - p.wordA x‖ ≤ d
@@ -187,8 +187,8 @@ structure Estimate (D β d σ : ℝ) : Prop where
 
 variable {p} {D β d σ : ℝ}
 
-/-- The bound of the excesses is nonnegative. -/
-theorem Estimate.excess_nonneg (h : p.Estimate D β d σ) : 0 ≤ σ := by
+/-- The bound `σ` of the excesses is nonnegative. -/
+theorem Estimate.σ_nonneg (h : p.Estimate D β d σ) : 0 ≤ σ := by
   refine (integral_nonneg_of_ae ?_).trans h.integral_excess_le
   filter_upwards [p.restA_nonneg, p.restB_nonneg] with x hA hB
   exact add_nonneg (mul_nonneg (posPart_nonneg _) hA) (mul_nonneg (posPart_nonneg _) hB)
@@ -202,15 +202,29 @@ theorem Estimate.abs_mass_sub_add_norm_termNumerator_sub_le (h : p.Estimate D β
       (1 + β) * (D * (A.mass ℓ + B.mass ℓ') + σ) + d * B.mass ℓ' := by
   obtain ⟨hZ, hN⟩ := matched_label_comparison p.testA_nonneg p.testB_nonneg p.restA_nonneg
     p.restB_nonneg p.integrable_massA p.integrable_massB p.integrable_numeratorA
-    p.integrable_numeratorB h.lfComparison h.integrable_excess (.of_forall fun x ↦ le_rfl)
-    h.wordBound_nonneg h.norm_wordA_le h.norm_wordB_le h.wordDifference_nonneg
+    p.integrable_numeratorB h.lf_comparison h.integrable_excess (.of_forall fun x ↦ le_rfl)
+    h.β_nonneg h.norm_wordA_le h.norm_wordB_le h.d_nonneg
     h.norm_wordB_sub_wordA_le
   rw [← p.mass_left, ← p.mass_right] at hZ hN
   rw [← p.termNumerator_left, ← p.termNumerator_right] at hN
   have hσ : D * (A.mass ℓ + B.mass ℓ') + ∫ x, p.excess x ∂p.μ ≤ D * (A.mass ℓ + B.mass ℓ') + σ :=
     add_le_add_right h.integral_excess_le _
-  have hβ := h.wordBound_nonneg
+  have hβ := h.β_nonneg
   nlinarith
+
+/-- **The bound of one pair at a rate `r`** (the proof of [WL] `thm:cauchy`, `sec:cauchy-proof`):
+if `(1 + β) D ≤ r` and `d ≤ r`, then `|Z_ℓ' - Z_ℓ| + |N_ℓ' - N_ℓ| ≤ r Z_ℓ + 2 r Z_ℓ' + (1 + β) σ`.
+For the young pairs `r = θ e^{b P}` (`Matching.YoungPairEstimate`), for `ℓ₀` `r = θ`
+(`TrivialPairEstimate`). -/
+theorem Estimate.abs_mass_sub_add_norm_termNumerator_sub_le_of_le {r : ℝ}
+    (h : p.Estimate D β d σ) (hD : (1 + β) * D ≤ r) (hd : d ≤ r) :
+    |B.mass ℓ' - A.mass ℓ| + ‖B.termNumerator ℓ' - A.termNumerator ℓ‖ ≤
+      r * A.mass ℓ + 2 * r * B.mass ℓ' + (1 + β) * σ := by
+  have h₁ := h.abs_mass_sub_add_norm_termNumerator_sub_le
+  have hA := mul_le_mul_of_nonneg_right hD (A.mass_nonneg ℓ)
+  have hB := mul_le_mul_of_nonneg_right hD (B.mass_nonneg ℓ')
+  have hB' := mul_le_mul_of_nonneg_right hd (B.mass_nonneg ℓ')
+  linarith
 
 end PairPresentation
 
@@ -230,39 +244,24 @@ variable {A B}
 /-- The rate of the estimates of the all-small-field pair is nonnegative. -/
 theorem TrivialPairEstimate.nonneg {θ : ℝ} (h : A.TrivialPairEstimate B θ) : 0 ≤ θ := by
   obtain ⟨p, D, β, d, σ, hp, -, hd, -⟩ := h
-  exact hp.wordDifference_nonneg.trans hd
+  exact hp.d_nonneg.trans hd
 
 /-- **The bound of the all-small-field pair from its estimates** ([WL] `sec:cauchy-proof`): the
-bound of one pair (`PairPresentation.Estimate.abs_mass_sub_add_norm_termNumerator_sub_le`) is at
-most `3 θ (Z_A + Z_B)`. -/
+bound of one pair at the rate `θ`
+(`PairPresentation.Estimate.abs_mass_sub_add_norm_termNumerator_sub_le_of_le`) is at most
+`3 θ (Z_A + Z_B)`. -/
 theorem TrivialPairEstimate.trivialPairBound {θ : ℝ} (h : A.TrivialPairEstimate B θ) :
     A.TrivialPairBound B (3 * θ) := by
   have hθ := h.nonneg
   obtain ⟨p, D, β, d, σ, hp, hD, hd, hσ⟩ := h
-  have h₁ := hp.abs_mass_sub_add_norm_termNumerator_sub_le
-  have hA := A.mass_le_totalMass A.trivialTerm
-  have hB := B.mass_le_totalMass B.trivialTerm
-  have hA₀ := A.mass_nonneg A.trivialTerm
-  have hB₀ := B.mass_nonneg B.trivialTerm
-  have hβ := hp.wordBound_nonneg
-  have hD' : (1 + β) * D * (A.mass A.trivialTerm + B.mass B.trivialTerm) ≤
-      θ * (A.totalMass + B.totalMass) :=
-    (mul_le_mul_of_nonneg_right hD (by positivity)).trans
-      (mul_le_mul_of_nonneg_left (by linarith) hθ)
-  have hd' : d * B.mass B.trivialTerm ≤ θ * (A.totalMass + B.totalMass) :=
-    (mul_le_mul_of_nonneg_right hd hB₀).trans
-      (mul_le_mul_of_nonneg_left (by linarith [A.totalMass_nonneg]) hθ)
+  have h₁ := hp.abs_mass_sub_add_norm_termNumerator_sub_le_of_le hD hd
+  have hA := mul_le_mul_of_nonneg_left (A.mass_le_totalMass A.trivialTerm) hθ
+  have hB := mul_le_mul_of_nonneg_left (B.mass_le_totalMass B.trivialTerm) hθ
+  have hA₀ := mul_nonneg hθ A.totalMass_nonneg
   unfold TrivialPairBound
-  nlinarith
+  linarith
 
 /-! ### The other young pairs -/
-
-variable (A) in
-/-- **The terms of the nontrivial young pairs at the depth `m`** ([WL] `eq:young-old`): the terms of
-run A other than `ℓ₀` whose components are born at the scales `≥ K' - m` (as in
-`Matching.YoungPairBound`). -/
-def youngSet (m : ℕ) : Set A.expansion.Index :=
-  {ℓ | (A.label ℓ).IsYoung (K' - m)} \ {A.trivialTerm}
 
 namespace Matching
 
@@ -336,23 +335,16 @@ theorem YoungPairEstimate.youngPairBound {b Bh δA δB θ : ℝ} {m : ℕ}
         Y.indicator (fun ℓ ↦ (1 + β ℓ) * σ ℓ) ℓ := fun ℓ ↦ by
     by_cases hℓ : ℓ ∈ Y
     · obtain ⟨p, hpℓ⟩ := hp ℓ hℓ
-      obtain ⟨h₁, h₃⟩ := hrate ℓ hℓ
-      have hw := M.historyWeight_apply hC b ℓ
-      have h₂ : (1 + β ℓ) * D ℓ ≤ θ * B.historyWeight b (M ℓ) := hw ▸ h₁
-      rw [← hw] at h₃
-      have hne := M.apply_ne_trivialTerm_of_mem_youngSet hℓ
-      have hbound := hpℓ.abs_mass_sub_add_norm_termNumerator_sub_le
+      obtain ⟨hD, hd⟩ := hrate ℓ hℓ
+      have hbound := hpℓ.abs_mass_sub_add_norm_termNumerator_sub_le_of_le hD hd
+      -- the two terms of the pair have the same history factor
+      have hw : θ * A.historyWeight b ℓ * B.mass (M ℓ) =
+          θ * B.historyWeight b (M ℓ) * B.mass (M ℓ) := by
+        rw [M.historyWeight_apply hC]
       simp only [indicator_of_mem hℓ, gB, indicator_of_mem (show M ℓ ∈
-        ({B.trivialTerm}ᶜ : Set B.expansion.Index) from hne), fA]
-      have hmA := A.mass_nonneg ℓ
-      have hmB := B.mass_nonneg (M ℓ)
-      have e₁ : (1 + β ℓ) * D ℓ * A.mass ℓ ≤ θ * A.historyWeight b ℓ * A.mass ℓ :=
-        mul_le_mul_of_nonneg_right h₁ hmA
-      have e₂ : (1 + β ℓ) * D ℓ * B.mass (M ℓ) ≤ θ * B.historyWeight b (M ℓ) * B.mass (M ℓ) :=
-        mul_le_mul_of_nonneg_right h₂ hmB
-      have e₃ : d ℓ * B.mass (M ℓ) ≤ θ * B.historyWeight b (M ℓ) * B.mass (M ℓ) :=
-        mul_le_mul_of_nonneg_right h₃ hmB
-      nlinarith
+        ({B.trivialTerm}ᶜ : Set B.expansion.Index) from M.apply_ne_trivialTerm_of_mem_youngSet hℓ),
+        fA]
+      linarith
     · simp only [indicator_of_notMem hℓ]
       have := hgB₀ (M ℓ)
       have : 0 ≤ (1 : ℝ) := zero_le_one
