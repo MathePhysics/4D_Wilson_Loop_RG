@@ -92,13 +92,8 @@ theorem BoundaryParams.IsOfMinimiser.isRegularData_averages {𝔟 : BoundaryPara
       (plaqDev F (x, ν, κ) : ℝ) ≤ ρ₀ * (C.spacing 0 / C.spacing j) ^ 2)
     (hρa : (C.L : ℝ) ^ 2 * ρ₀ ≤ aStar) (ha : 2 * aStar ≤ 𝔟.a₁v) :
     IsRegularData 𝔟.hr D W (Data.averages 𝔟.hr F) (2 * aStar) := by
-  have ha₀ : 0 ≤ aStar := le_trans (by positivity) hρa
-  have hc : (C.L : ℝ) ^ 2 * ρ₀ ≤ regAvgSmallConst G 𝔟.r C.L := by
-    refine le_trans ?_ HD.a₀v_le
-    have h₁ := K.two_mul_B₃_mul_a₁v_le
-    rw [h𝔟.a₀v_eq]
-    rw [h𝔟.a₁v_eq] at ha
-    nlinarith [K.one_le_B₃, K.a₁v_pos]
+  have hc : (C.L : ℝ) ^ 2 * ρ₀ ≤ regAvgSmallConst G 𝔟.r C.L :=
+    hρa.trans (h𝔟.le_regAvgSmallConst_of_two_mul_le ha)
   exact (WilsonLoop.isRegularData_averages 𝔟.hr D HD.two_mul_L_le HD.hasCollar hρ₀ hc hF).mono
     (by linarith)
 

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LayerRowsFamily
+public import CoreLean.WilsonLoop.Lattice.GaugeTransformMem
 
 /-!
 # The minimiser in the axial gauge at unitary data
@@ -92,9 +93,9 @@ theorem complexAxialMinimiser_mem (h : D.IsComplexAxialMinimiserDefined hG W a�
     (hV : ∀ c, (V c : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ) (μ : Fin 4) (x : Site S.size) :
     D.complexAxialMinimiser hG W V₀ U₀ ρ B₆ V μ x ∈ G.carrier := by
   rw [complexAxialMinimiser, gaugedMove_eq_gauge]
-  refine mul_mem (mul_mem (h.moveGauge_mem hV _) (mul_mem ?_ (U₀ μ x).2))
-    (inv_mem (h.moveGauge_mem hV _))
-  exact expU_I_smul_mem (G.smul_mem_lie (h.complexAxialForm_mem_lie hV μ x) _)
+  exact Config.gauge_apply_mem (h.moveGauge_mem hV _)
+    (mul_mem (expU_I_smul_mem (G.smul_mem_lie (h.complexAxialForm_mem_lie hV μ x) _)) (U₀ μ x).2)
+    (h.moveGauge_mem hV _)
 
 end DomainSeq.IsComplexAxialMinimiserDefined
 

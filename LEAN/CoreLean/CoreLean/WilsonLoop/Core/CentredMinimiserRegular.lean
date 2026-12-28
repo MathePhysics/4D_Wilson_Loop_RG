@@ -18,6 +18,9 @@ to the regularity of its data and of itself.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.DomainSeq.MinimiserUniquenessHyp.restrict_mem_regularFields_of_plaqDev_le`:
+  the minimiser in the axial gauge is as regular as its plaquettes are small.
+
 In the namespace `CoreLean.WilsonLoop.DomainSeq.IsRegularCentre`:
 * `restrict_eq_axialMinimiser`: a gauge field which is the minimiser on the support;
 * `exists_eq_averages_of_centredMinimiser_eq`: the averages are the data;
@@ -94,6 +97,30 @@ theorem IsRegularCentre.exists_eq_averages_of_centredMinimiser_eq {r : ℝ} (hr 
     Scales.complexAverages_of_le _ hi, Scales.complexAverages_of_le _ hi]
   exact Scales.complexAverage_congr fun d hd ↦ hF d (bondsIn_mono hbc hd)
 
+/-- **A minimiser in the axial gauge is as regular as its plaquettes are small** (Core,
+`lem:two-minimisers`(i), `prop:regular-averages`(ii), `thm:minimiser`(i)): let a gauge field `F` be
+on `W` the minimiser in the axial gauge for regular data `V`, with `|F(∂p) - 1| ≤ α (a₀/a_i)²` for
+the plaquettes `p` in `W ∩ Ω_i`, where `2L²α ≤ a^v_1`.  Then `F ∈ 𝔘_W(2L²B₃α)`.  For the averages of
+`F` are regular with `2L²α` (`DomainSeq.isRegularData_averages_of_mem_Ω`), and `F` is the minimiser
+in the axial gauge for them. -/
+theorem MinimiserUniquenessHyp.restrict_mem_regularFields_of_plaqDev_le {r : ℝ}
+    {hr : G.IsLogRadius r} {hG : G.LieInput} {C : CubeSystem} {e : ℕ} {he : e ≤ C.mT} {R : ℕ}
+    [NeZero R] {D : DomainSeq C.toScales e he R} {W : Finset (Site C.size)} {a₀v a₁v B₃ : ℝ}
+    (H : D.MinimiserUniquenessHyp hr W hG a₀v a₁v B₃) (hW : D.HasCollar W)
+    {𝔱 : TransportRule G C.toScales} {V : Data G C.toScales} (hV : IsRegularData hr D W V a₁v)
+    {F : GField G C.size}
+    (hF : SupportField.restrict W F = axialMinimiser hr D W hG 𝔱 a₀v a₁v V) {n : ℕ}
+    (hn : D.Ω (n + 1) = ∅) {α : ℝ} (hα : 0 ≤ α)
+    (hαc : (C.L : ℝ) ^ 2 * α ≤ regAvgSmallConst G r C.L) (hαa : 2 * ((C.L : ℝ) ^ 2 * α) ≤ a₁v)
+    (hp : ∀ i ≤ n, ∀ p ∈ plaquettesIn (W ∩ D.Ω i),
+      (plaqDev F p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2) :
+    SupportField.restrict W F ∈ regularFields D W hG (B₃ * (2 * ((C.L : ℝ) ^ 2 * α))) := by
+  have hreg := isRegularData_averages_of_mem_Ω hr H.two_mul_L_le (fun _ ↦ subset_rfl) hn
+    subset_rfl hW hα hαc hp
+  rw [H.restrict_eq_axialMinimiser_averages hW H hW subset_rfl (fun _ ↦ subset_rfl) hV hF
+    (hreg.mono hαa)]
+  exact H.axialMinimiser_mem_regularFields _ (by positivity) hαa hreg
+
 /-- **A minimiser with small plaquettes is regular, and so are its data** (Core, the proof of
 `lem:component-hypotheses`(ii); `prop:regular-averages`(ii), `thm:minimiser`(i)): there is `c > 0`,
 depending on `G`, `r_G` and `L` only, with the following property.  Let `Z` be a regular centre on
@@ -134,8 +161,8 @@ theorem IsRegularCentre.exists_regular_of_centredMinimiser_eq {r : ℝ} (hr : G.
       hαc.2 hp
   have hV := hdata rfl hmT H hW ha₀.1 hn hZ hB₆ hρ.1 hBρ.1 hdef hF hα hαc.1 hp
   refine ⟨hreg, hV, ?_⟩
-  -- so `F` is the minimal configuration for its averages
-  rw [hZ.restrict_eq_axialMinimiser H hW hV (hreg.mono hαa) hdef hF]
-  exact H.axialMinimiser_mem_regularFields _ (by positivity) hαa hreg
+  -- so `F` is the minimal configuration for regular data
+  exact H.restrict_mem_regularFields_of_plaqDev_le hW (hreg.mono hαa)
+    (hZ.restrict_eq_axialMinimiser H hW hV (hreg.mono hαa) hdef hF) hn hα hαc.2 hαa hp
 
 end CoreLean.WilsonLoop.DomainSeq

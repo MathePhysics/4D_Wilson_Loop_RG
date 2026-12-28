@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.GaugedMoveSequences
 public import CoreLean.WilsonLoop.Core.LinkAverages
 public import CoreLean.WilsonLoop.Core.ReferenceFieldLemmas
 public import CoreLean.WilsonLoop.Core.TopLayerScale
+public import CoreLean.WilsonLoop.Lattice.GaugeTransformMem
 
 /-!
 # The averages of a gauged move with real form, at an outer bond of a link
@@ -19,8 +20,6 @@ sequence `D` of the link.  Both are read where the layers of the two sequences a
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.DomainSeq.exists_moveGauge_mem`: the gauge transformation of a gauged move
-  with real form at a gauge field with small plaquettes has values in `G`.
 * `CoreLean.WilsonLoop.DomainSeq.exists_complexAverage_gaugedMove_real`: the averages.
 * `CoreLean.WilsonLoop.DomainSeq.exists_bondDeviation_linkData_le`: the data of a real link on the
   outer bonds in the last domains.
@@ -44,49 +43,6 @@ namespace CoreLean.WilsonLoop.DomainSeq
 open AverageHolo RetainedGauge RetainedVariational SequenceIndex SupportField WalkLocal
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
-
-/-- **The gauge transformation of a real gauged move has values in `G`** (Core, `def:gauged-move`,
-`lem:gauged-bound`): there is `ρ > 0`, depending on `G` and `L` only, such that for a set `W`
-with a collar, a gauge field `U` whose plaquettes in `W ∩ Ω_i` are at most `α (a₀/a_i)²`, `α ≤ ρ`,
-and a form `A` with values in `𝔤` and `a_j |A(b)| ≤ ρ` at the sites of the scale `a_j`, the gauge
-transformation `g` of `𝒢(A; U) = (e^{ia₀A}U)^g` has values in `G`.
-
-It is `exists_moveGauge_chart_of_plaqDev_le` for real forms, and `exists_moveGauge_one_mem` for a
-base with small plaquettes. -/
-theorem exists_moveGauge_mem (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) :
-    ∃ ρ : ℝ, 0 < ρ ∧ ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-      [NeZero R] {D : DomainSeq S e he R}, 2 * S.L ≤ R * S.L ^ e →
-      ∀ {W : Finset (Site S.size)}, D.HasCollar W → ∀ {U : GField G S.size} {α : ℝ}, 0 ≤ α →
-      α ≤ ρ → (∀ i ≤ S.k, ∀ q ∈ plaquettesIn (W ∩ D.Ω i),
-        (plaqDev U q : ℝ) ≤ α * (S.spacing 0 / S.spacing i) ^ 2) →
-      ∀ {A : Form1 N S.size}, (∀ μ x, A μ x ∈ G.lie) →
-      (∀ μ x, D.spacingAt x * ‖A μ x‖ ≤ ρ) → ∀ x, D.moveGauge A U.toConfig x ∈ G.carrier := by
-  by_cases hL : 1 ≤ (L - 1) / 2
-  swap
-  · exact ⟨1, one_pos, fun {S} hS ↦ absurd S.three_le_L (by omega)⟩
-  obtain ⟨ρ, hρ, H⟩ := principal_gauge_analytic G G.isClosed_mats ((L - 1) / 2) hL
-  have hL₀ : (0 : ℝ) < L := by
-    have : 0 < L := by omega
-    exact_mod_cast this
-  refine ⟨min (ρ / 2) (2 * ρ / L ^ 2), by positivity, ?_⟩
-  intro S hS e he R _ D hRM W hW U α hα hαρ hU A hA hAn x
-  have hα' : (S.L : ℝ) ^ 2 * α ≤ 2 * ρ := by
-    rw [hS]
-    exact (le_div_iff₀' (by positivity)).1 (hαρ.trans (min_le_right _ _))
-  refine (H D.toSeqDom (hS ▸ rfl) (U.toConfig.cast D.size_eq_N0) α hα hα' ?_
-    (determiningBlockPlaquetteChart_of_plaqDev_le hRM hW hα hU)
-    (determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0)) (Form1.cast D.size_eq_N0 A)
-    (fun i y hy _ ↦ ?_) (x.cast D.size_eq_N0)
-    (mem_determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0))).2 fun i y ↦ ?_
-  · rw [← GField.toConfig_cast]
-    exact GField.isGField_toConfig _
-  · rw [← determiningBlock_local_spacing _ _ y hy]
-    obtain ⟨z, rfl⟩ := Site.cast_surjective D.size_eq_N0 y
-    rw [Form1.cast_apply_cast, ← spacingAt_eq_vectorBlockSpacing]
-    exact (hAn i z).trans (min_le_left _ _)
-  · obtain ⟨z, rfl⟩ := Site.cast_surjective D.size_eq_N0 y
-    rw [Form1.cast_apply_cast]
-    exact hA i z
 
 /-- **The averages of a real gauged move at an outer bond** (Core, `def:chain-pair`(iii)–(v), the
 proof of `lem:component-hypotheses`(ii); `lem:gauged-bound`, `prop:relative-average-order`(vi)):
@@ -180,10 +136,11 @@ theorem exists_complexAverage_gaugedMove_real {r : ℝ} (hr : G.IsLogRadius r) (
       exact (mul_le_mul_of_nonneg_right (S.spacing_monotone
         ((D'.toDomSeq.mem_iff x _).1 (D'.mem_toDomSeq_Ω.2 (hbΩ hx)))) (norm_nonneg _)).trans
           (hAn ν x)
-  have hgr := hmem rfl hRM hW hα hα₃ hU₀ hA fun μ x ↦ (hAn μ x).trans ht₃
+  have hgr := hmem rfl hRM hW hα hα₃ hU₀ hA fun μ x ↦
+    (D'.spacingAt_eq_vectorBlockSpacing x) ▸ (hAn μ x).trans ht₃
   have hreal : S.complexAverage j hj (D.gaugedMove H c₀) b.1 b.2 ∈ G.carrier := by
-    rw [hC, gaugedMove_eq_gauge, Scales.complexAverage_gauge, Config.gauge]
-    refine G.carrier.mul_mem (G.carrier.mul_mem (hgr _) ?_) (G.carrier.inv_mem (hgr _))
+    rw [hC, gaugedMove_eq_gauge, Scales.complexAverage_gauge]
+    refine Config.gauge_apply_mem (hgr _) ?_ (hgr _)
     rw [← hV, Scales.complexAverage, ← GField.toConfig_cast]
     exact hval ▸ Subtype.prop _
   refine ⟨⟨_, hreal⟩, rfl, ?_⟩

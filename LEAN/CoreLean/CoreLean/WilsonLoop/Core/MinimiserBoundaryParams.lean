@@ -177,6 +177,12 @@ theorem eM₁_le_eM : K.eM₁ ≤ C.eM :=
 theorem a₁v_le_r : 𝔟.a₁v ≤ 𝔟.r :=
   h.a₁v_eq ▸ K.a₁v_le_r
 
+/-- `x ≤ c₂` for `2x ≤ a^v_1`, the numbers of `𝔟`
+(`MinimiserConstants.le_regAvgSmallConst_of_two_mul_le`). -/
+theorem le_regAvgSmallConst_of_two_mul_le {x : ℝ} (hx : 2 * x ≤ 𝔟.a₁v) :
+    x ≤ regAvgSmallConst G 𝔟.r C.L :=
+  K.le_regAvgSmallConst_of_two_mul_le (hx.trans_eq h.a₁v_eq)
+
 /-- `M₁ ≤ L^{m_𝕋 + k}`: `M₁ ≤ M_c ≤ L^{m_𝕋}`. -/
 theorem eM₁_le : K.eM₁ ≤ C.mT + C.k :=
   h.eM₁_le_eMc.trans (𝔟.heMc.trans (Nat.le_add_right _ _))

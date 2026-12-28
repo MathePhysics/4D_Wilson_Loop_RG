@@ -29,6 +29,9 @@ block, if the plaquettes of `U` in the block are small.
   move of a field of `𝔘_W(α)` by a small complex form is defined, and for a form with values in
   `𝔤^c` its gauge transformation has values in `G^c`; `exists_moveGauge_chart_of_plaqDev_le` is the
   form for a field of which only the plaquettes, not the current, are small.
+* `CoreLean.WilsonLoop.DomainSeq.exists_moveGauge_mem`,
+  `CoreLean.WilsonLoop.DomainSeq.exists_moveGauge_one_mem`: for a form with values in `𝔤` the gauge
+  transformation has values in `G`; the case of the trivial field.
 * `CoreLean.RetainedVariational.exists_move_of_move_chart`: the same on one block for a move of a
   small complex move of a regular field, with charts of any size.
 * `CoreLean.RetainedVariational.exists_norm_principalAdmissibleTransformation_sub_one_le`,
@@ -488,6 +491,66 @@ theorem exists_moveGauge_chart [CompactSpace G.carrier] (hG : G.LieInput) (L : �
   obtain ⟨ρ, hρ, H⟩ := exists_moveGauge_chart_of_plaqDev_le G L
   exact ⟨ρ, hρ, fun hS _ _ _ _ D hRM W hW U α hα hαρ hU ↦
     H hS D hRM W hW U α hα hαρ (restrict_mem_regularFields_iff U |>.1 hU).1⟩
+
+/-- **The gauge transformation of a real gauged move has values in `G`** (Core, `def:gauged-move`,
+`lem:gauged-bound`): there is `ρ > 0`, depending on `G` and `L` only, such that for a set `W`
+with a collar, a gauge field `U` whose plaquettes in `W ∩ Ω_i` are at most `α (a₀/a_i)²`, `α ≤ ρ`,
+and a form `A` with values in `𝔤` and `a_j |A(b)| ≤ ρ` at the sites of the scale `a_j`, the gauge
+transformation `g` of `𝒢(A; U) = (e^{ia₀A}U)^g` has values in `G`.
+
+It is the clause of `exists_moveGauge_chart_of_plaqDev_le` on the values, for real forms. -/
+theorem exists_moveGauge_mem (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) :
+    ∃ ρ : ℝ, 0 < ρ ∧ ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+      [NeZero R] {D : DomainSeq S e he R}, 2 * S.L ≤ R * S.L ^ e →
+      ∀ {W : Finset (Site S.size)}, D.HasCollar W → ∀ {U : GField G S.size} {α : ℝ}, 0 ≤ α →
+      α ≤ ρ → (∀ i ≤ S.k, ∀ q ∈ plaquettesIn (W ∩ D.Ω i),
+        (plaqDev U q : ℝ) ≤ α * (S.spacing 0 / S.spacing i) ^ 2) →
+      ∀ {A : Form1 N S.size}, (∀ μ x, A μ x ∈ G.lie) →
+      (∀ μ x, vectorBlockSpacing D.toSeqDom (x.cast D.size_eq_N0) * ‖A μ x‖ ≤ ρ) →
+      ∀ x, D.moveGauge A U.toConfig x ∈ G.carrier := by
+  by_cases hL : 1 ≤ (L - 1) / 2
+  swap
+  · exact ⟨1, one_pos, fun {S} hS ↦ absurd S.three_le_L (by omega)⟩
+  obtain ⟨ρ, hρ, H⟩ := principal_gauge_analytic G G.isClosed_mats ((L - 1) / 2) hL
+  have hL₀ : (0 : ℝ) < L := by
+    have : 0 < L := by omega
+    exact_mod_cast this
+  refine ⟨min (ρ / 2) (2 * ρ / L ^ 2), by positivity, ?_⟩
+  intro S hS e he R _ D hRM W hW U α hα hαρ hU A hA hAn x
+  have hα' : (S.L : ℝ) ^ 2 * α ≤ 2 * ρ := by
+    rw [hS]
+    exact (le_div_iff₀' (by positivity)).1 (hαρ.trans (min_le_right _ _))
+  refine (H D.toSeqDom (hS ▸ rfl) (U.toConfig.cast D.size_eq_N0) α hα hα' ?_
+    (determiningBlockPlaquetteChart_of_plaqDev_le hRM hW hα hU)
+    (determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0)) (Form1.cast D.size_eq_N0 A)
+    (fun i y hy _ ↦ ?_) (x.cast D.size_eq_N0)
+    (mem_determiningBlockOfFine D.toSeqDom (x.cast D.size_eq_N0))).2 fun i y ↦ ?_
+  · rw [← GField.toConfig_cast]
+    exact GField.isGField_toConfig _
+  · rw [← determiningBlock_local_spacing _ _ y hy]
+    obtain ⟨z, rfl⟩ := Site.cast_surjective D.size_eq_N0 y
+    rw [Form1.cast_apply_cast]
+    exact (hAn i z).trans (min_le_left _ _)
+  · obtain ⟨z, rfl⟩ := Site.cast_surjective D.size_eq_N0 y
+    rw [Form1.cast_apply_cast]
+    exact hA i z
+
+/-- **The gauge transformation of a real move of the trivial field takes its values in `G`** (Core,
+`lem:admissible-explicit`, `eq:gauged-move`): there is a number `ρ > 0`, depending on `G` and `L`
+only, such that this holds for the forms `A` with values in `𝔤` with `a(x)|A(x)| ≤ ρ`, `a(x)` the
+spacing of the block of `x`.  It is `exists_moveGauge_mem` at the base `1`. -/
+theorem exists_moveGauge_one_mem [CompactSpace G.carrier] (hG : G.LieInput) (L : ℕ) :
+    ∃ ρ : ℝ, 0 < ρ ∧ ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+      (D : DomainSeq S e he R), 2 * S.L ≤ R * S.L ^ e →
+      ∀ (A : Form1 N S.size), (∀ μ x, A μ x ∈ G.lie) →
+      (∀ μ x, vectorBlockSpacing D.toSeqDom (x.cast D.size_eq_N0) * ‖A μ x‖ ≤ ρ) →
+      ∀ x, D.moveGauge A 1 x ∈ G.carrier := by
+  obtain ⟨ρ, hρ, H⟩ := exists_moveGauge_mem G L
+  refine ⟨ρ, hρ, fun {S} hS {e he R _} D hRM A hA hAn x ↦ ?_⟩
+  rw [← GField.toConfig_one (G := G)]
+  exact H hS hRM D.hasCollar_univ (U := 1) le_rfl hρ.le
+    ((restrict_mem_regularFields_iff (1 : GField G S.size)).1
+      (one_mem_regularFields (hG := hG) le_rfl)).1 hA hAn x
 
 omit [NeZero N] in
 /-- **The plaquettes in a block of a layer** (Core, `def:support`): if the plaquettes of `U` in

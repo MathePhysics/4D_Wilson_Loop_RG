@@ -201,16 +201,9 @@ theorem ChainHyp.plaqSmallOn_averages {K' : MinimiserConstants G 𝔫.toBoundary
     C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) (2 * ((C.L : ℝ) ^ 2 * α))
       (Data.averages 𝔫.cubeTest.hr U n) := by
   have HU := (H.isOfMinimiser.minimiserHyp_chainNewSeq hK hρ hL).toMinimiserUniquenessHyp
-  have hsmall : (C.L : ℝ) ^ 2 * α ≤ regAvgSmallConst G 𝔫.cubeTest.r C.L := by
-    have h₁ := K'.two_mul_B₃_mul_a₁v_le
-    have h₂ : 𝔫.cubeTest.a₀v ≤ regAvgSmallConst G 𝔫.cubeTest.r C.L := HU.a₀v_le
-    rw [show 𝔫.cubeTest.a₀v = K'.a₀v from H.isOfMinimiser.a₀v_eq] at h₂
-    rw [show 𝔫.cubeTest.a₁v = K'.a₁v from H.isOfMinimiser.a₁v_eq] at hαa
-    have h₃ := le_mul_of_one_le_left K'.a₁v_pos.le K'.one_le_B₃
-    linarith [K'.a₁v_pos]
   have h := isRegularData_averages_extend_of_mem_regularFields 𝔫.cubeTest.hr (hρ.chainNewSeq hL)
     HU.two_mul_L_le (hρ.hasCollar_chainNewSupport hL) (hρ.chainNewSeq hL) (fun _ ↦ subset_rfl)
-    subset_rfl 𝔫.cubeTest.hG hα hsmall hU U
+    subset_rfl 𝔫.cubeTest.hG hα (H.isOfMinimiser.le_regAvgSmallConst_of_two_mul_le hαa) hU U
   rw [SupportField.extend_restrict] at h
   exact h.plaqSmallOn (hρ.unionSites_subset_chainNewSeq_Ω hL hX)
     (by simp [AreSmallOld.chainNewSeq_Ω_succ])

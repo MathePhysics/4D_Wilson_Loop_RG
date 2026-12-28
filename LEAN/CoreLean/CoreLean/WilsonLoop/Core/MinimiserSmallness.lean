@@ -17,6 +17,8 @@ chain (`prop:chain-identities`) follows from (H1).
 ## Main statements
 
 * `CoreLean.WilsonLoop.MinimiserConstants.two_mul_a₁v_le_a₀v`: `2a^v_1 ≤ a^v_0`.
+* `CoreLean.WilsonLoop.MinimiserConstants.le_regAvgSmallConst_of_two_mul_le`: `x ≤ c₂` for
+  `2x ≤ a^v_1`.
 * `CoreLean.WilsonLoop.MinimiserConstants.sqrt_mul_sixteen_mul_a₁v_le`: `√N · 16L²a^v_1 ≤ r_G`.
 * `CoreLean.WilsonLoop.MinimiserConstants.a₁v_le_r`: `a^v_1 ≤ r_G`.
 
@@ -36,6 +38,14 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : �
 /-- `2a^v_1 ≤ 2B₃a^v_1 ≤ a^v_0` (`thm:minimiser`, `B₃ ≥ 1`). -/
 theorem two_mul_a₁v_le_a₀v : 2 * K.a₁v ≤ K.a₀v := by
   nlinarith [K.two_mul_B₃_mul_a₁v_le, K.one_le_B₃, K.a₁v_pos]
+
+/-- **A number `x` with `2x ≤ a^v_1` is small enough for the averages** (`thm:minimiser`,
+`prop:regular-averages`(ii)): `x ≤ c₂`, since `2a^v_1 ≤ a^v_0 ≤ c₂`.  With `x = L²α` it is the
+condition under which a field with plaquettes at most `α(a₀/a_i)²` has averages which are regular
+data with the constant `2L²α ≤ a^v_1`. -/
+theorem le_regAvgSmallConst_of_two_mul_le {x : ℝ} (hx : 2 * x ≤ K.a₁v) :
+    x ≤ regAvgSmallConst G r L := by
+  linarith [K.two_mul_a₁v_le_a₀v, K.a₀v_le_regAvgSmallConst, K.a₁v_pos]
 
 /-- **`√N · 16L²a^v_1 ≤ r_G`** (`thm:minimiser`, `prop:regular-averages`): `2a^v_1 ≤ a^v_0 ≤ c₂`
 and `√N · 8L²c₂ ≤ r_G`. -/

@@ -51,6 +51,11 @@ those which leave its neighbours `x + e_μ`. -/
 def IsInnerSite {m : ℕ} [NeZero m] (Λ : Finset (Site m)) (x : Site m) : Prop :=
   ∀ ν, (ν, x) ∈ bondsIn Λ ∧ ∀ μ, (ν, x + unit m μ) ∈ bondsIn Λ
 
+/-- An inner site of a set is one of every larger set. -/
+theorem IsInnerSite.mono {m : ℕ} [NeZero m] {Λ Λ' : Finset (Site m)} {x : Site m}
+    (h : IsInnerSite Λ' x) (hΛ : Λ' ⊆ Λ) : IsInnerSite Λ x := fun ν ↦
+  ⟨bondsIn_mono hΛ (h ν).1, fun μ ↦ bondsIn_mono hΛ ((h ν).2 μ)⟩
+
 variable {S : Scales} {G : GaugeGroup N} {n : ℕ} {β t : ℝ} {Λ : Finset (Site S.size)}
   {U : Config N S.size} {v : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {A : Form1 N S.size}
 
@@ -95,6 +100,21 @@ structure IsBoxFrame (S : Scales) (G : GaugeGroup N) (n : ℕ) (β t : ℝ) (Λ 
       S.spacing n ^ 2 * gradIncrement 1 A x z γ ≤ t * ((d1 x z : ℝ) / S.L ^ n) ^ β
 
 namespace IsBoxFrame
+
+/-- A frame of a set is one of every smaller set. -/
+theorem mono (h : IsBoxFrame S G n β t Λ U v A) {Λ' : Finset (Site S.size)} (hΛ : Λ' ⊆ Λ) :
+    IsBoxFrame S G n β t Λ' U v A :=
+  ⟨fun x hx ↦ h.gauge_mem x (hΛ hx), fun b hb ↦ h.form_mem b (bondsIn_mono hΛ hb),
+    fun b hb ↦ h.gauge_eq b (bondsIn_mono hΛ hb), fun b hb ↦ h.norm_le b (bondsIn_mono hΛ hb),
+    fun x hx ↦ h.unitNorm_le x (hx.mono hΛ),
+    fun x z γ hx hz ↦ h.gradIncrement_le x z γ (hx.mono hΛ) (hz.mono hΛ)⟩
+
+/-- A frame reads the field on the bonds of the set only. -/
+theorem congr_field (h : IsBoxFrame S G n β t Λ U v A) {U' : Config N S.size}
+    (hU : EqOnBondsIn Λ U U') : IsBoxFrame S G n β t Λ U' v A :=
+  { h with
+    gauge_eq := fun b hb ↦ by
+      rw [← h.gauge_eq b hb, Config.gauge, Config.gauge, hU b hb] }
 
 /-- A constant element of the group changes the frame (Core, the proof of
 `prop:second-configuration`: `v = h₀₃(y_X)v_X(y_X)⁻¹ v_X`). -/

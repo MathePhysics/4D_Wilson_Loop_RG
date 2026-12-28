@@ -459,13 +459,19 @@ structure IsRealPair (G : GaugeGroup N) {n : ℕ} (q : Config N n × Form1 N n) 
   cfg : ∀ μ x, q.1 μ x ∈ G.carrier
   second : ∀ μ x, q.2 μ x ∈ G.lie
 
+/-- `e^{ia𝐀}U` has a value in `G` at a bond where `𝐀` has a value in `𝔤` and `U` one in `G`. -/
+theorem expMul_apply_mem_carrier {n : ℕ} (a : ℝ) {A : Form1 N n} {U : Config N n} {μ : Fin 4}
+    {x : Site n} (hA : A μ x ∈ G.lie) (hU : U μ x ∈ G.carrier) :
+    expMul (a : ℂ) A U μ x ∈ G.carrier := by
+  refine G.carrier.mul_mem ?_ hU
+  have h := RetainedSmallField.expU_mem_of_lie (G.smul_mem_lie hA a)
+  rwa [smul_smul] at h
+
 /-- `e^{ia𝐀}U` has values in `G` for a real field and a gauge field. -/
 theorem expMul_mem_carrier {n : ℕ} [NeZero n] (a : ℝ) {A : Form1 N n} {U : Config N n}
     (hA : ∀ μ x, A μ x ∈ G.lie) (hU : ∀ μ x, U μ x ∈ G.carrier) (μ : Fin 4) (x : Site n) :
-    expMul (a : ℂ) A U μ x ∈ G.carrier := by
-  refine G.carrier.mul_mem ?_ (hU μ x)
-  have h := RetainedSmallField.expU_mem_of_lie (G.smul_mem_lie (hA μ x) a)
-  rwa [smul_smul] at h
+    expMul (a : ℂ) A U μ x ∈ G.carrier :=
+  expMul_apply_mem_carrier a (hA μ x) (hU μ x)
 
 /-- **The pair of a real quintuple is real.** -/
 theorem Quint.isRealPair {n : ℕ} [NeZero n] (hG : G.LieInput) (a : ℝ) {P : Quint N n} (hA : ∀ ν x, P.A ν x ∈ G.lie)

@@ -52,35 +52,6 @@ namespace CoreLean.WilsonLoop
 
 open Blocks Lattices LatticePaths
 
-/-! ### Frames on smaller sets -/
-
-section Frame
-
-variable {N : ℕ} {S : Scales} {G : GaugeGroup N} {n : ℕ} {β t : ℝ} {Λ Λ' : Finset (Site S.size)}
-  {U U' : Config N S.size} {v : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {A : Form1 N S.size}
-
-/-- An inner site of a set is one of every larger set. -/
-theorem IsInnerSite.mono {m : ℕ} [NeZero m] {Λ Λ' : Finset (Site m)} {x : Site m}
-    (h : IsInnerSite Λ' x) (hΛ : Λ' ⊆ Λ) : IsInnerSite Λ x := fun ν ↦
-  ⟨bondsIn_mono hΛ (h ν).1, fun μ ↦ bondsIn_mono hΛ ((h ν).2 μ)⟩
-
-/-- A frame of a set is one of every smaller set. -/
-theorem IsBoxFrame.mono (h : IsBoxFrame S G n β t Λ U v A) (hΛ : Λ' ⊆ Λ) :
-    IsBoxFrame S G n β t Λ' U v A :=
-  ⟨fun x hx ↦ h.gauge_mem x (hΛ hx), fun b hb ↦ h.form_mem b (bondsIn_mono hΛ hb),
-    fun b hb ↦ h.gauge_eq b (bondsIn_mono hΛ hb), fun b hb ↦ h.norm_le b (bondsIn_mono hΛ hb),
-    fun x hx ↦ h.unitNorm_le x (hx.mono hΛ),
-    fun x z γ hx hz ↦ h.gradIncrement_le x z γ (hx.mono hΛ) (hz.mono hΛ)⟩
-
-/-- A frame reads the field on the bonds of the set only. -/
-theorem IsBoxFrame.congr_field (h : IsBoxFrame S G n β t Λ U v A)
-    (hU : EqOnBondsIn Λ U U') : IsBoxFrame S G n β t Λ U' v A :=
-  { h with
-    gauge_eq := fun b hb ↦ by
-      rw [← h.gauge_eq b hb, Config.gauge, Config.gauge, hU b hb] }
-
-end Frame
-
 /-! ### The cube around a union of cubes of a grid -/
 
 /-- **A cube around a union of cubes of a grid**: a nonempty union `A` of cubes of a grid of side

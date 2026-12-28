@@ -211,9 +211,9 @@ theorem exists_isCentreFor (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
   have hWW : W.sites ⊆ 𝒩 := (subset_siteNbhd _ _).trans h𝒩
   have havg : IsRegularData hr D W.sites (Data.averages hr F) (2 * ((S.L : ℝ) ^ 2 * α)) := by
     have h := isRegularData_averages_extend_of_mem_regularFields hr D H.two_mul_L_le H.hasCollar D
-      (fun _ ↦ subset_rfl) hWW hG hα ?_ hF F
-    · rwa [extend_restrict] at h
-    · nlinarith [H.a₀v_le, K.two_mul_B₃_mul_a₁v_le, K.one_le_B₃, K.a₁v_pos]
+      (fun _ ↦ subset_rfl) hWW hG hα
+      (K.le_regAvgSmallConst_of_two_mul_le (hα₂.trans hεa₁)) hF F
+    rwa [extend_restrict] at h
   have hdata : IsRegularData hr D W.sites Z.data ε :=
     (hpert rfl D H.two_mul_L_le W (by have := K.two_le_eM₁; omega)
       (by have := K.twentyOne_mul_le_R₂; have := S.L_pos; omega) hε₁ (hle.trans hεc₀)

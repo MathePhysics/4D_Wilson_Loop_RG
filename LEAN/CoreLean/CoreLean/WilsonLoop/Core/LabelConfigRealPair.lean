@@ -95,6 +95,19 @@ abbrev lastStageDataAt (U : Config N C.size) : ComplexData N C.toScales :=
     (ℓ.boxPairReferenceAt P X 𝔫 (R X) s (𝒵.box X) (C.complexAverages U n)) (f X).box
       (f X).old.toComplex
 
+/-- **The two forms of the data of the last stage are the same** (Core, `def:label-data`(i)): the
+data with the centre `𝒵` of the body are those of `Label.IsSmallOld.lastStageDataAt` at the averages
+of the configuration, if the box of `𝒵` has the centre at `V` and `ε` which that definition
+takes. -/
+theorem lastStageDataAt_eq_of_box_eq {r : ℝ} {L : ℕ} {K : MinimiserConstants G r L}
+    {Kd : BackgroundFieldNumbers} {c₉ B₈ ε : ℝ} {V : GField G (C.cellNum n)}
+    (hbox : 𝒵.box X = ℓ.boxPairCentreAt P X 𝔫 (R X) c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε V)
+    (U : Config N C.size) :
+    h𝒳.lastStageDataAt hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) hX 𝒵 f U =
+      (h𝒳 X hX).lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε (R X) V (C.complexAverages U n) (f X).box
+        (f X).old.toComplex := by
+  rw [lastStageDataAt, hbox, IsSmallOld.lastStageDataAt_eq]
+
 /-- **The box and the label of a component at a configuration are real** (Core, the remarks after
 `def:chain-pair` and `def:box-pair`, `lem:label-data-real`(i), `prop:box-general`(i)): the
 configuration `U^r_0[𝐔]` is on the bonds in `X` the background of the box at a field `V'` of
@@ -270,11 +283,8 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelAt
         rw [h𝒵.coord_eq, sub_self, norm_zero]
         positivity }).2
   have hlast : (h𝒳 X hX).lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε (R X) V (C.complexAverages U n)
-      (f X).box (f X).old.toComplex = W.toComplex := by
-    rw [hdata]
-    unfold Label.AreSmallOld.lastStageDataAt
-    rw [hcentre]
-    rfl
+      (f X).box (f X).old.toComplex = W.toComplex :=
+    (h𝒳.lastStageDataAt_eq_of_box_eq hL 𝔫 R hX 𝒵 f hcentre U).symm.trans hdata.symm
   have key := Hrec h𝔫 h𝔱 (by positivity : 0 ≤ 2 * a) hac₃ (hPa ▸ h𝒵.isRegularCentre) (V := W)
     (B := (𝒵.label X).coord)
     (fun m hm ↦ (hF.norm_coord_le m hm).trans (hδj' _ (Nat.le_add_right _ _) hm))

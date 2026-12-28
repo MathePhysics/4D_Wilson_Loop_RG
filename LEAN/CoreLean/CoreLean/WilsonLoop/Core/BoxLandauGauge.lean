@@ -5,10 +5,10 @@ public import CoreLean.WilsonLoop.Core.BoxAverages
 public import CoreLean.WilsonLoop.Core.FreeHessianBase
 public import CoreLean.WilsonLoop.Core.FreeMinimiserRegular
 public import CoreLean.WilsonLoop.Core.MinimiserSetting
+public import CoreLean.WilsonLoop.Core.MoveGaugeBound
 public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 public import CoreLean.WilsonLoop.Core.SupportComparisonCritical
 public import CoreLean.WilsonLoop.Core.TorusMovedBackground
-public import CoreLean.WilsonLoop.Core.TrivialLandauBase
 
 /-!
 # The Landau gauge of the background of the box, for a pair of regions

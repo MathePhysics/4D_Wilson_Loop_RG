@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BodyCentres
+public import CoreLean.WilsonLoop.Core.CentredMinimiserRegular
 public import CoreLean.WilsonLoop.Core.ChainCentreNumbers
 public import CoreLean.WilsonLoop.Core.ChainNewLabelBackground
 public import CoreLean.WilsonLoop.Core.ChainOperationField
@@ -9,7 +10,6 @@ public import CoreLean.WilsonLoop.Core.ChainSecondMaps
 public import CoreLean.WilsonLoop.Core.WilsonPartFields
 public import CoreLean.WilsonLoop.Core.WilsonTailAtBody
 public import CoreLean.WilsonLoop.Core.LocalReference
-public import CoreLean.WilsonLoop.Core.PairLayerAverages
 
 /-!
 # The new background is the reference field of the first two configurations
@@ -170,23 +170,11 @@ theorem restrict_mem_regularFields_of_plaqDev_le
     restrict (ℓ.chainNewSupport ρ.treated) U ∈ regularFields (hρ.chainNewSeq hL)
       (ℓ.chainNewSupport ρ.treated) 𝔫.toBoundaryParams.hG (K'.B₃ * (2 * ((C.L : ℝ) ^ 2 * α))) := by
   have HU := (H.isOfMinimiser.minimiserHyp_chainNewSeq hK hρ hL).toMinimiserUniquenessHyp
-  have hcollar := hρ.hasCollar_chainNewSupport hL
-  have hα₂ : 0 ≤ (C.L : ℝ) ^ 2 * α := by positivity
-  have hsmall : (C.L : ℝ) ^ 2 * α ≤ regAvgSmallConst G 𝔫.cubeTest.r C.L := by
-    have h₁ := K'.two_mul_B₃_mul_a₁v_le
-    have h₂ : 𝔫.cubeTest.a₀v ≤ regAvgSmallConst G 𝔫.cubeTest.r C.L := HU.a₀v_le
-    rw [show 𝔫.cubeTest.a₀v = K'.a₀v from H.isOfMinimiser.a₀v_eq] at h₂
-    rw [show 𝔫.cubeTest.a₁v = K'.a₁v from H.isOfMinimiser.a₁v_eq] at hαa
-    have h₃ := le_mul_of_one_le_left K'.a₁v_pos.le K'.one_le_B₃
-    linarith
-  have hreg := (hρ.chainNewSeq hL).isRegularData_averages_of_mem_Ω 𝔫.cubeTest.hr
-    HU.two_mul_L_le (fun _ ↦ subset_rfl) AreSmallOld.chainNewSeq_Ω_succ subset_rfl hcollar hα
-      hsmall hplaq
-  have hmin := HU.restrict_eq_axialMinimiser_averages hcollar HU hcollar subset_rfl
-    (fun _ ↦ subset_rfl) (H.isRegularData_new.mono H.ε₁_le_a₁v)
-    (hU.trans (by rw [RChoice.chainNewMember, HU.measurableAxialMinimiser_eq])) (hreg.mono hαa)
-  rw [hmin]
-  exact HU.axialMinimiser_mem_regularFields _ (by positivity) hαa hreg
+  exact HU.restrict_mem_regularFields_of_plaqDev_le (hρ.hasCollar_chainNewSupport hL)
+    (H.isRegularData_new.mono H.ε₁_le_a₁v)
+    (hU.trans (by rw [RChoice.chainNewMember, HU.measurableAxialMinimiser_eq]))
+    AreSmallOld.chainNewSeq_Ω_succ hα (H.isOfMinimiser.le_regAvgSmallConst_of_two_mul_le hαa) hαa
+      hplaq
 
 /-- **The new background is as regular as its plaquettes in the layers are small** (Core,
 `prop:history-regular`(ii), `lem:two-minimisers`(i), `thm:minimiser`(i)):

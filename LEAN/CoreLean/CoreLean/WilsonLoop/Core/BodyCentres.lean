@@ -174,15 +174,11 @@ theorem isRegularCentre_averages_of_support
   have hεa := Kd.le_of_Cd'_mul_le hε₀ hCd'
   have hreg : IsRegularData 𝔟.hr D' W'.sites (Data.averages 𝔟.hr U) ε := by
     have h := isRegularData_averages_extend_of_mem_regularFields 𝔟.hr D'
-      HY.two_mul_L_le HY.hasCollar (hρ.chainNewSeq hL) hΩ hW' 𝔟.hG hα ?_
+      HY.two_mul_L_le HY.hasCollar (hρ.chainNewSeq hL) hΩ hW' 𝔟.hG hα
+      (H.isOfMinimiser.le_regAvgSmallConst_of_two_mul_le (hε.trans hεa))
       (H.restrict_mem_regularFields_of_eq_chainNewMember hK hU) U
-    · rw [extend_restrict] at h
-      exact h.mono hε
-    · have h₁ := K'.two_mul_B₃_mul_a₁v_le
-      have h₂ := HU.a₀v_le
-      rw [H.isOfMinimiser.a₀v_eq] at h₂
-      rw [H.isOfMinimiser.a₁v_eq] at hεa
-      nlinarith [K'.one_le_B₃, K'.a₁v_pos]
+    rw [extend_restrict] at h
+    exact h.mono hε
   have hmin := HU.restrict_eq_axialMinimiser_averages (hρ.hasCollar_chainNewSupport hL)
     HY.toMinimiserUniquenessHyp HY.hasCollar hW' hΩ (H.isRegularData_new.mono H.ε₁_le_a₁v)
     (hU.trans (by rw [RChoice.chainNewMember, HU.measurableAxialMinimiser_eq])) (hreg.mono hεa)

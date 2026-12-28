@@ -157,10 +157,8 @@ theorem IsSecondConfig.exists_gField {k : Site C.size → GLN}
       ((expMul (C.spacing 0 : ℂ) y J.config).gauge k) b.1 b.2 ∈ G.carrier := by
     obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
     have hb' := bondsIn_mono hYX hb
-    refine G.carrier.mul_mem (G.carrier.mul_mem (hk _ h₁) (G.carrier.mul_mem ?_ (hW b hb')))
-      (G.carrier.inv_mem (hk _ h₂))
-    rw [mul_smul]
-    exact GaugeGroup.expU_I_smul_mem (G.smul_mem_lie (hy b hb') _)
+    exact Config.gauge_apply_mem (hk _ h₁) (expMul_apply_mem_carrier _ (hy b hb') (hW b hb'))
+      (hk _ h₂)
   refine ⟨fun μ x ↦ if hb : (μ, x) ∈ bondsIn (𝔖₂).Y then ⟨_, hval _ hb⟩ else 1, ?_, ?_⟩
   · refine h.eq_gauge.trans fun b hb ↦ ?_
     simp [GField.toConfig, hb]
