@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ComponentCredit
 public import CoreLean.WilsonLoop.GaugeGroup.HaarChartVolume
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.RGExistence
+public import CoreLean.WilsonLoop.Proof.RegularValues
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 
 /-!
@@ -184,8 +185,9 @@ small `γ` and the densities of the Core has the bounds
 *Why it does not follow from the hypotheses at hand.*  `HasDensities`
 (`ZeroCouplingSetting.WLConstruction.HasDensities`) contains neither the values of the regular
 terms (`thm:densities`(iii), Core `eq:theorem-two`), which both parts use, nor the factors of the
-components.  The terms are those of the run as Lean defines it (`Proof/StoppingTermEstimates.lean`,
-implementation notes). -/
+components.  The values of the first family are `exists_eventually_hasRegularValues`, for spaces of
+pairs whose numbers do not depend on the torus, which `HasDensities` does not say.  The terms are
+those of the run as Lean defines it (`Proof/StoppingTermEstimates.lean`, implementation notes). -/
 theorem exists_eventually_hasLargeFieldMassBound_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
@@ -202,6 +204,8 @@ theorem exists_eventually_hasLargeFieldMassBound_of_hasDensities (G : GaugeGroup
     @ZeroCouplingSetting.WLConstruction.HasDensities.exists_isHistoryDensities_levelTubeSetting
   have _ := @ParameterConstants.TubeSetting.IsHistoryDensities.isConstructionDensity
   have _ := @ZeroCouplingSetting.WLConstruction.stoppingTerms
+  -- The values of the first family of regular terms at the backgrounds (Core `eq:theorem-two`).
+  have _ := @exists_eventually_hasRegularValues
   -- The history volumes of the components are defined from the labels (`eq:history-quantities`).
   have _ := @StoppingTerms.historyVolume
   sorry
