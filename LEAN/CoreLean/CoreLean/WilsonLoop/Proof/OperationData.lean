@@ -3,13 +3,16 @@ module
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
 public import CoreLean.WilsonLoop.Core.ComponentIntegralConstruction
 public import CoreLean.WilsonLoop.Core.ComponentNearData
+public import CoreLean.WilsonLoop.Core.RLabelFirstClassTest
 public import CoreLean.WilsonLoop.Core.StageChainEnds
 public import CoreLean.WilsonLoop.Core.StageChainImage
 public import CoreLean.WilsonLoop.Core.StageChainLocalData
+public import CoreLean.WilsonLoop.Core.StageChainOpenPos
 public import CoreLean.WilsonLoop.Core.StageComponentIntegral
 public import CoreLean.WilsonLoop.Core.StageComponentIntegralMass
 public import CoreLean.WilsonLoop.Core.StageComponentIntegralSlab
 public import CoreLean.WilsonLoop.Core.StageReadLayerBonds
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdNull
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
 public import CoreLean.WilsonLoop.Proof.RunRestFiniteHaarBlocks
@@ -37,9 +40,12 @@ new terms needs.
   stages lying in the image of the chain of the stages (`mem_image_stageChain_historyDensity`), the
   old fields lying over the field on the slab (`isOverSlab_componentIntegral_historyDensity`), the
   masses bounded (`MinimiserConstants.IsStageNumbers.exists_mass_componentIntegral_le`), and the
-  clause `mass_ne_zero_componentIntegral_historyDensity`, reduced to the debt (`sorry`)
+  clause `mass_ne_zero_componentIntegral_historyDensity`, equivalent to
   `exists_measure_stageChainDomain_ne_zero_historyDensity` that the coordinates reach the domain
-  of the composite of the stages on a set of positive measure;
+  of the composite of the stages on a set of positive measure, which is reduced to the debt
+  (`sorry`) `exists_nonempty_interior_stageChainDomain_historyDensity`: at almost every field at
+  which the test function of the component does not vanish, the rests at which the domain has
+  interior points are not null;
   `ParameterConstants.TubeSetting.hasROperationData_historyDensity`: so the step
   `RunData.next` drops no term of the densities of a history.
 
@@ -228,19 +234,113 @@ theorem mem_image_stageChain_historyDensity (hop : S.IsOperationNumbers 𝔇)
     ⟨Label.IsSmallOld.stageFactor_ne_zero_of_operationProduct_ne_zero hprod hm,
       Label.IsSmallOld.stageDeviationTest_ne_zero_of_operationGaugeProduct_ne_zero hprod hm⟩
 
+/-- **At almost every field off the box at which the test function of the component does not
+vanish, the rests at which the domain of the composite of the stages has interior points are not
+null** (Core, `lem:stage-coordinates`, `prop:preparatory`, `lem:old-tests`; the analytic content of
+`def:density`(iv) for the operation, `exists_measure_stageChainDomain_ne_zero_historyDensity`): for
+some measurable set `R₀` of rests of finite measure, at almost every field `W` on the bonds of `X`
+off its box which some field `V_{n+1}` of the torus at which the test function `χ_{n+1}(X)` of `X`
+does not vanish extends, the rests `r ∈ R₀` such that, at an old field `y` with the Haar field
+`W_near` near `X` and the rest `r`, the variables `o` of the level `n + 1` other than the field on
+the slab at which the composite of the stages at the data of the label is defined (with `W_slab` on
+the slab) have interior points, are not null.
+
+The expected proof: `V_{n+1}` is regular on `X` (`HistoryTests.plaqDev_le_of_regionTest_ne_zero`);
+the averages of the minimiser of the data with `V_{n+1}` on the slab are old fields over `V_{n+1}`
+at which every test of the stages is satisfied with room (`lem:old-tests`, `prop:preparatory`), and
+so are the old fields near them, the coordinates `B_j` near `0` and the rests near the trivial ones
+in the balls `g_j ‖A'(b)‖ ≤ a_8/2` of the outer variables (`def:step-operation`), the expected `R₀`.
+It needs the continuity of the stages in their data (the minimisers, `thm:minimiser`, and the
+coordinates of `thm:fluctuation-coordinates`).
+
+The statement does not read the field of the term off `X` nor the values of the data of the stages
+at which the local data of the composite are taken (`HaarBlock.localData`): it is stated at the
+data of the label at an old field `y` with the given parameters, and the domain there is the domain
+at the local data of these parameters, whatever these values
+(`HaarBlock.IsLocalOn.stageChainDomain_data_eq`).
+
+Tentative: the clause `mass_ne_zero` which this serves is not stated in the Core
+(`Core/ComponentIntegral.lean`, implementation notes); the reduction to interior points and to the
+test function of `X` (in place of that of the new label,
+`exists_measure_stageChainDomain_ne_zero_historyDensity`) is ours.  `sorry`, a debt. -/
+theorem exists_nonempty_interior_stageChainDomain_historyDensity (hR : S.IsRunData 𝔇)
+    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
+    (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
+    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    (i : (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).Index)
+    (X : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.largeComponents)
+    (hS : X.1 ∈ S.historyOldComponents 𝔇 β x n hn i)
+    (hXo : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.IsSmallOld
+      (𝔇.op (n + 1)).toOperationParams X)
+    (B : (𝔇.freshForm (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n) i).HaarBlock X
+      (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.stageHaarIndex (𝔇.op (n + 1)).toOperationParams X)
+      (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.stageHaarBond (𝔇.op (n + 1)).toOperationParams X))
+    (hB : B.IsLocalOn (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.componentLayerBonds X)) {c : ℝ}
+    (hc : 𝔇.c.minimiser.IsStageConstant 𝔇.c.hr 𝔇.c.hG c)
+    (hN : 𝔇.c.minimiser.IsStageNumbers 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc c
+      (𝔇.c.stageNumbers (S.parameterSystem x).coupling) (𝔇.op (n + 1)) (n + 1))
+    (hℓ : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+      (historyCoeff β x n)).term i).label.IsolatedRelics) :
+    ∃ R₀ : Set B.factor.Rest, MeasurableSet R₀ ∧ B.factor.restMeasure R₀ < ⊤ ∧
+      ∀ᵐ W ∂(Measure.pi fun _ : ((𝔇.fresh (S.historyForm 𝔇 β x n
+          (Nat.le_of_succ_le hn)) hn (historyCoeff β x n)).term i).label.offBoxBonds
+            (𝔇.op (n + 1)) X ↦ haar G),
+        ∀ V : GField G (S.cubeSystem.cellNum (n + 1)),
+          GField.restrict (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+            (historyCoeff β x n)).term i).label.offBoxBonds (𝔇.op (n + 1)) X) V = W →
+          (𝔇.c.stageNumbers (S.parameterSystem x).coupling).toHistoryTests.regionTest (n + 1)
+              (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+                (historyCoeff β x n)).term i).label.ord_le)
+              ((S.cubeSystem.pi (n + 1) ((𝔇.fresh (S.historyForm 𝔇 β x n
+                (Nat.le_of_succ_le hn)) hn (historyCoeff β x n)).term i).label.ord_le).unionSites
+                  X) V ≠ 0 →
+            B.factor.restMeasure {r | r ∈ R₀ ∧
+              ∃ y : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+                  (historyCoeff β x n)).term i).Field,
+                B.localParam (𝔇.op (n + 1)) y = ((((𝔇.fresh (S.historyForm 𝔇 β x n
+                  (Nat.le_of_succ_le hn)) hn (historyCoeff β x n)).term i).label.offBoxEquiv
+                    (𝔇.op (n + 1)) X G W).2, r) ∧
+                (interior {o | (hXo.stageSlabEquiv
+                    (𝔇.c.stageNumbers (S.parameterSystem x).coupling).cubeTest.hG hℓ).symm
+                    ((((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+                      (historyCoeff β x n)).term i).label.offBoxEquiv (𝔇.op (n + 1)) X G W).1,
+                      o) ∈
+                  hXo.stageChainDomain 𝔇.hL (𝔇.c.stageNumbers (S.parameterSystem x).coupling)
+                    (((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+                      (historyCoeff β x n)).term i).data y)}).Nonempty} ≠ 0 := by
+  sorry
+
 /-- **The coordinates of the stages reach the domain of their composite on a set of positive
 measure where the new test function does not vanish** (`def:density`(iv), `lem:stage-coordinates`;
-what remains of `mass_ne_zero_componentIntegral_historyDensity` once the density of the composite
-is known to be positive on its domain, `IsStageNumbers.mass_componentIntegral_ne_zero_iff`): with
-the parameters cut off to `univ ×ˢ R₀` for some measurable set `R₀` of rests of finite measure, at
-almost every field `W` off the box of `X` with an extension at which the test function of the new
-label does not vanish, the coordinates `β` whose parameters lie in the cut-off and whose variables
-of the level `n` lie in the domain of the composite of the stages, at the local data of the
-parameters, have positive measure.  The expected `R₀` is the set of the rests whose outer variables
-lie in the Core's balls `g_j ‖A'(b)‖ ≤ a_8/2` (`def:step-operation`).
+equivalent to `mass_ne_zero_componentIntegral_historyDensity`, since the density of the composite is
+positive on its domain, `IsStageNumbers.mass_componentIntegral_ne_zero_iff`): with the parameters
+cut off to `univ ×ˢ R₀` for some measurable set `R₀` of rests of finite measure, at almost every
+field `W` off the box of `X` with an extension at which the test function of the new label does not
+vanish, the coordinates `β` whose parameters lie in the cut-off and whose variables of the level `n`
+lie in the domain of the composite of the stages, at the local data of the parameters, have
+positive measure.
+
+The statement holds for all values `x₀` and `c₀` of the local data (`HaarBlock.localData`): for a
+block in local form, the domain of the composite reads them nowhere
+(`HaarBlock.IsLocalOn.stageChainDomain_data_eq`: the stages read the data on bonds of `𝖣_X` off the
+bonds of the block, `Label.IsSmallOld.stageDataReadBonds_subset`).
+
+Proof: the new test function does not vanish on `X`, a component of the first class
+(`HistoryTests.regionTest_unionSites_ne_zero_of_labelTest_rLabel_ne_zero`); by
+`exists_nonempty_interior_stageChainDomain_historyDensity` the rests whose sections of the domain
+have interior points are not null, and these sections have positive measure
+(`isOpenPosMeasure_fieldOrCoordMeasure`); so has the set, by Tonelli
+(`MeasureTheory.Measure.measure_prod_ne_zero_iff_right`).
 
 Tentative: the clause `mass_ne_zero` is not stated in the Core (`Core/ComponentIntegral.lean`,
-implementation notes).  `sorry`, a debt. -/
+implementation notes). -/
 theorem exists_measure_stageChainDomain_ne_zero_historyDensity (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
     (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n + 1 ≤ S.k)
@@ -271,7 +371,7 @@ theorem exists_measure_stageChainDomain_ne_zero_historyDensity (hR : S.IsRunData
     (c₀ : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (historyCoeff β x n)).term i).label.stageHaarIndex (𝔇.op (n + 1)).toOperationParams X →
       G.carrier) :
-    ∃ R₀ : Set B.factor.Rest, ∃ hR₀ : MeasurableSet R₀, B.factor.restMeasure R₀ < ⊤ ∧
+    ∃ R₀ : Set B.factor.Rest, MeasurableSet R₀ ∧ B.factor.restMeasure R₀ < ⊤ ∧
       ∀ ρ : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
           (historyCoeff β x n)).term i).label.RChoice,
         ρ.TreatsSmallOld (𝔇.op (n + 1)).toOperationParams →
@@ -300,7 +400,25 @@ theorem exists_measure_stageChainDomain_ne_zero_historyDensity (hR : S.IsRunData
                             (B.localData (𝔇.op (n + 1)) x₀ c₀ (B.stageVarEquiv hXo hℓ
                               (𝔇.c.stageNumbers (S.parameterSystem x).coupling).cubeTest.hG
                                 (W, β)).1)} ≠ 0 := by
-  sorry
+  obtain ⟨R₀, hR₀, hfin, h⟩ := S.exists_nonempty_interior_stageChainDomain_historyDensity 𝔇 β x hR
+    hop hx hreg hn hnum i X hS hXo B hB hc hN hℓ
+  have hs := 𝔇.stateLocal_freshForm _ hn (historyCoeff β x n) i
+  have hcl := 𝔇.componentLocal_freshForm (S.componentLocal_historyForm 𝔇 β x n _) hn
+    (historyCoeff β x n) i
+  refine ⟨R₀, hR₀, hfin, fun ρ hρ _ hXf ↦ h.mono fun W hW V hV hT ↦ ?_⟩
+  have hpos := hW V hV (HistoryTests.regionTest_unionSites_ne_zero_of_labelTest_rLabel_ne_zero _ hρ
+    _ hXf hT)
+  refine (Measure.measure_prod_ne_zero_iff_right ?_).2 fun h0 ↦ hpos (measure_mono_null ?_ h0)
+  · exact ((B.stageVarEquiv hXo hℓ _).measurable.comp measurable_prodMk_left)
+      ((measurable_fst (MeasurableSet.univ.prod hR₀)).inter
+        (MeasurableSet.setOf_mem_prod_comp (hN.measurableSet_stageChainDomain_uncurry hc hXo 𝔇.hL)
+          (B.measurable_localData _ x₀ c₀)))
+  -- at the rests of `hpos` the section of the set has interior points, hence positive measure
+  rintro r ⟨hr, y, hy, hint⟩
+  refine (Measure.measure_pos_of_nonempty_interior _ (hint.mono (interior_mono fun o ho ↦ ?_))).ne'
+  refine ⟨⟨Set.mem_univ _, hr⟩, ?_⟩
+  rw [B.stageVarEquiv_apply, ← hy, ← hB.stageChainDomain_data_eq hXo x₀ c₀ hs hcl]
+  exact ho
 
 /-- **The masses of the integral of a component in the coordinates of the stages do not vanish
 where the new test function does not** (`def:density`(iv); `ROperationData.IsConstruction`, clause
@@ -315,8 +433,9 @@ has positive mass at the fields `W` whose new test function does not vanish.
 
 The density of the composite of the stages is positive on its domain, so the mass does not vanish
 iff the coordinates reaching the domain have positive measure
-(`IsStageNumbers.mass_componentIntegral_ne_zero_iff`), the debt
-`exists_measure_stageChainDomain_ne_zero_historyDensity`.  Tentative: the clause is not stated in
+(`IsStageNumbers.mass_componentIntegral_ne_zero_iff`):
+`exists_measure_stageChainDomain_ne_zero_historyDensity`, which rests on the debt (`sorry`)
+`exists_nonempty_interior_stageChainDomain_historyDensity`.  Tentative: the clause is not stated in
 the Core (`Core/ComponentIntegral.lean`, implementation notes). -/
 theorem mass_ne_zero_componentIntegral_historyDensity (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x)
@@ -453,7 +572,7 @@ times `Π^Θ_X` (`HaarBlock.IsLocalOn.nearFields_mem_stageCarrier`), by
 (`isOverSlab_componentIntegral_historyDensity`).  The masses are bounded, since the cut-off has
 finite measure (`IsStageNumbers.exists_mass_componentIntegral_le`).  The last clause is
 `mass_ne_zero_componentIntegral_historyDensity`, which rests on the debt (`sorry`)
-`exists_measure_stageChainDomain_ne_zero_historyDensity`.  Tentative: the clause
+`exists_nonempty_interior_stageChainDomain_historyDensity`.  Tentative: the clause
 `mass_ne_zero` of `IsConstruction` is not stated in the Core (`Core/ComponentIntegral.lean`,
 implementation notes). -/
 theorem exists_isConstruction_rOperationData_historyDensity (hR : S.IsRunData 𝔇)
