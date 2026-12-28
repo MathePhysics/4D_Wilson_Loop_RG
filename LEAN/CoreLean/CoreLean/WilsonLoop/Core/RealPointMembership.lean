@@ -370,7 +370,11 @@ private theorem formation :
 
 /-- Core `lem:real-point`. The real point is real and in the large set with the very
 same gauge field, least order and kind, and with zero field of the move. In the small
-set it retains the smaller bounds if no order-`j` chain occurs. -/
+set it retains the smaller bounds if no order-`j` chain occurs.
+
+The clause of the lemma that all the pairs of a family of `def:evaluation-pairs` have the same real
+point is not stated here: `IsEvaluationFamily` is a condition on the pairs point by point, without a
+common formation. -/
 theorem realPoint :
     p.IsReal G ∧ IsConstructionPair P D R 𝓚 o κ Ω j X p U 0 ∧
       (HasScaledConditions P Ω R κ j q U 𝔄 → (j : ℕ∞) < o → HasScaledConditions P Ω R κ j p U 0) :=
