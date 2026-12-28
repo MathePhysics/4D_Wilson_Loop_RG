@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.CubeUnionTwoGrids
 public import CoreLean.WilsonLoop.Core.LinearSizeBounds
 public import CoreLean.WilsonLoop.Core.LocalDensity
 public import CoreLean.WilsonLoop.Core.SmallOldComponents
+public import CoreLean.WilsonLoop.Core.TouchConnectedParts
 
 /-!
 # Small and old components of labels which agree near them
@@ -43,7 +44,7 @@ theorem AgreeIn.mem_largeComponents {X : Finset (C.pi n ℓ.ord_le).Idx}
     (h : ℓ.AgreeIn ℓ' ((C.r n ℓ.ord_le).unionSites
       (enlargeIter 1 (cover (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) X))))
     (hX : X ∈ ℓ.largeComponents) : X ∈ ℓ'.largeComponents := by
-  refine mem_components_of_forall_mem_enlarge_iff hX fun c hc ↦ h.mem_largeCubes_iff
+  refine mem_touchComponents_of_forall_mem_enlarge_iff hX fun c hc ↦ h.mem_largeCubes_iff
     ((sites_subset_unionSites_iff (C.pi_side_dvd_r ℓ.ord_le)).2 ?_)
   obtain ⟨d, hd, hdc⟩ := mem_enlarge.1 hc
   exact mem_enlargeIter.2 ⟨_, mem_cover.2 ⟨d, hd, rfl⟩,

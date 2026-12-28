@@ -8,6 +8,7 @@ public import CoreLean.StepActDet
 public import CoreLean.StepActGridSet
 public import CoreLean.StepActRep
 public import CoreLean.StepFluct
+public import CoreLean.StepGridCov
 public import CoreLean.StepNewTermsGrid
 public import CoreLean.StepPermCov
 public import CoreLean.WilsonLoop.Core.OldTermData
@@ -115,9 +116,9 @@ def _root_.CoreLean.RetainedUnit.StepCouplings.withoutTerms (𝒞 : StepCoupling
 /-- The couplings without old terms have full families of old terms. -/
 theorem _root_.CoreLean.RetainedUnit.StepCouplings.withoutTerms_isFull
     (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hsimple : SimpleLie hG) (hCt : 0 ≤ ρ.Ct) (hCs : 0 ≤ ρ.Cs)
-    (hE₀ : 0 ≤ E₀) {g : ℝ} (hg : 0 < g) (j : ℕ) :
-    ((𝒞.withoutTerms hsimple hCt hCs hE₀ hg).T j).IsFull :=
-  RegularTerms.isFull _
+    (hE₀ : 0 ≤ E₀) {g : ℝ} (hg : 0 < g) :
+    ∀ j, ((𝒞.withoutTerms hsimple hCt hCs hE₀ hg).T j).IsFull :=
+  fun _ ↦ RegularTerms.isFull _
 
 /-- The cut-off of one bond at all the bonds of a second lattice. -/
 def StepCut.const {Bn : Type*} {εf : ℝ} (c : StepCut Bn εf) (b : Bn) (Bn' : Type*) :
@@ -242,9 +243,9 @@ theorem zero_region {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
   -- the two steps without old terms, with the coupling and a cut-off of the first
   let b₀ : Bd 𝒢.S n := (0, 0)
   let Y : FluctStep 𝔫 𝒢 (𝒞.withoutTerms hsimple hCt hCs X.hE 𝒞.g_pos) :=
-    X.withCouplings _ (bgArgs_of_isFull _ (𝒞.withoutTerms_isFull ..) _) (X.cut.const b₀ _) X.thr₂
+    X.withCouplings _ (bgArgs_of_isFull _ (𝒞.withoutTerms_isFull _ _ _ _ _) _) (X.cut.const b₀ _) X.thr₂
   let Y' : FluctStep 𝔫 𝒢' (𝒞'.withoutTerms hsimple hCt hCs X.hE 𝒞.g_pos) :=
-    X'.withCouplings _ (bgArgs_of_isFull _ (𝒞'.withoutTerms_isFull ..) _) (X.cut.const b₀ _)
+    X'.withCouplings _ (bgArgs_of_isFull _ (𝒞'.withoutTerms_isFull _ _ _ _ _) _) (X.cut.const b₀ _)
       (by rw [StepGrid.L_same 𝒢 𝒢', StepGrid.mM_same 𝒢 𝒢']; exact X.thr₂)
   let m : StepMap Y Y' 𝒱 W :=
     { sub := hW
@@ -283,8 +284,8 @@ theorem zero_region {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hq' : q' ∈ pairSpace₂ (𝒢'.Q.withBr 𝒢.Q.Br hBr) (n + 1) (Y'.gs (m.im W)) α₀ α₁ := by
     obtain ⟨U, A', hrep⟩ := hq
     exact (H₁ Y Y' 𝒱 (le_min_iff.mp hγ).1 hϱ hM m hBr le_rfl hRY q U A' hrep
-      (pairArgs_of_isFull _ (𝒞.withoutTerms_isFull ..) _ _ _) q' hqq
-      (fun _ _ _ _ ↦ pairArgs_of_isFull _ (𝒞'.withoutTerms_isFull ..) _ _ _) hgood₁).1
+      (pairArgs_of_isFull _ (𝒞.withoutTerms_isFull _ _ _ _ _) _ _ _) q' hqq
+      (fun _ _ _ _ ↦ pairArgs_of_isFull _ (𝒞'.withoutTerms_isFull _ _ _ _ _) _ _ _) hgood₁).1
   have hWd' := isLocDomain_gset hj' ((m.im_conn (Finset.Subset.refl W)).2 hWc)
   have hne : (Y'.gs (m.im W)).Nonempty := by
     obtain ⟨c, hc⟩ := hWc.nonempty.image (m.D.φ (n + 1))

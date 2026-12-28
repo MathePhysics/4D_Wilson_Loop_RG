@@ -20,10 +20,10 @@ and operations keep these variables is the plan of the next steps of the constru
 `DensityTerm.ComponentForm.HaarBlock f X κ bond` records it: a product factor
 (`MeasureTheory.Measure.PiFactor`) of the reference measure `τ_X` for the Haar measure, indexed by a
 finite type `κ`, whose coordinate `k` is the datum of the label on the bond `bond k` at every field.
-The densities of the term are in its integrand and its weight, not in `τ_X`.
+The densities of the term are in its integrand, its weight and the densities `w_X` of its component
+form, not in `τ_X`.
 
-The Haar bonds of a term carry the same structure on the whole measure of the term
-(`DensityTerm.ComponentForm.haarFactor`), and the Haar and local forms of a term on a set of bonds
+The Haar and local forms of a term on a set of bonds
 (`ExpansionTerm.IsHaarOn`, `ExpansionTerm.IsLocalOn`) are product factors
 (`ExpansionTerm.isHaarOn_iff`, `ExpansionTerm.isLocalOn_iff`).
 
@@ -34,8 +34,6 @@ The Haar bonds of a term carry the same structure on the whole measure of the te
 * `HaarBlock.empty`, `HaarBlock.reindex`, `HaarBlock.subtype`, `HaarBlock.comap`: the block
   without bonds, along an equivalence of the indices, on a part of the bonds, and along an injective
   map of the indices.
-* `CoreLean.WilsonLoop.DensityTerm.ComponentForm.haarFactor`: the Haar bonds of a term as a product
-  factor of its measure.
 
 ## Main statements
 
@@ -103,27 +101,6 @@ end ExpansionTerm
 namespace DensityTerm.ComponentForm
 
 variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] {n : ℕ}
-
-/-! ### The Haar bonds of a term -/
-
-section haarFactor
-
-variable {t : DensityTerm C G n} (f : t.ComponentForm)
-
-/-- **The Haar bonds of a term as a product factor of its measure** (Core, `def:density`(iv)): the
-splitting of a component form, with the product of the measures `τ_X` of the components as the
-rest. -/
-def haarFactor : t.measure.PiFactor.{0} (haar G) t.haarBonds where
-  Rest := (X : t.label.largeComponents) → f.Φ X
-  restMeasure := Measure.pi fun X ↦ f.τ X
-  equiv := f.split
-  measurePreserving_equiv := f.measurePreserving_split
-
-@[simp]
-theorem haarFactor_equiv : f.haarFactor.equiv = f.split :=
-  rfl
-
-end haarFactor
 
 /-! ### Haar distributed data among the fields of a component -/
 
