@@ -3456,6 +3456,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.OneParamProduct
 public import CoreLean.WilsonLoop.GaugeGroup.Polish
 public import CoreLean.WilsonLoop.GaugeGroup.PreservesLie
 public import CoreLean.WilsonLoop.GaugeGroup.PsiDeriv
+public import CoreLean.WilsonLoop.GaugeGroup.RepConstCharacter
 public import CoreLean.WilsonLoop.GaugeGroup.Representation
 public import CoreLean.WilsonLoop.GaugeGroup.Schur
 public import CoreLean.WilsonLoop.GaugeGroup.SchurOrthogonality
