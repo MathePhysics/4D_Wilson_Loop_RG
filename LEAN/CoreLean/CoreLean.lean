@@ -3,6 +3,7 @@ import CoreLean.Norms
 import CoreLean.OpNorm
 import CoreLean.Lattice
 import CoreLean.Differences
+import CoreLean.CovariantDifferenceBounds
 import CoreLean.Hadamard
 import CoreLean.Algebra
 import CoreLean.Vendor.GaussianIntegral
