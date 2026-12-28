@@ -149,9 +149,11 @@ theorem exists_eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel
   obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩ := hsmall ⟨hρ, hρc⟩
   obtain ⟨hUr, hUc⟩ := hreg ρ hρ.le (by linarith) n m j hj U hU
   refine hterms (P.levelSeqDom n m j hj) (P.levelPairSetting A hM n m j hj) rfl hA.good
-    (A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n m j hj) hM) hA.ϱ_le ?_ hm₁ hMc _
-    (retained_regularField_mono _ _ _ (show ρ ≤ P₀.aV0 by linarith) hUr) hUc ρ hρ hUr h₃ h₄ ?_
-    ?_ ?_ ?_ (j + 1) (Nat.succ_le_succ hj) X ?_ α₀ α₁ hα₀ hα₁
+    (A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n m j hj) hM) hA.ϱ_le ?_ hm₁ hMc
+    (show SupportNear _ univ from fun _ _ _ _ ↦ mem_univ _) _
+    (regularOn_univ haV0.le (retained_regularField_mono _ _ _ (show ρ ≤ P₀.aV0 by linarith) hUr))
+    hUc ρ hρ (regularOn_univ hρ.le hUr) h₃ h₄ ?_ ?_ ?_ ?_ (j + 1) j.succ_pos (Nat.succ_le_succ hj) X
+    ?_ α₀ α₁ hα₀ hα₁
   · have := P.twentySeven_le_R
     change 2 * S₀.L ≤ P.R * S₀.L ^ P.e
     exact Nat.mul_le_mul (by omega) hLe

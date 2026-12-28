@@ -66,7 +66,7 @@ noncomputable section
 
 namespace CoreLean
 
-variable {N : ℕ}
+variable {N : ℕ} [NeZero N]
 
 /-! ### Data of a step at two sets of numbers -/
 
@@ -84,23 +84,14 @@ of data of a step at the second numbers, with the constant `ε`: each of the cla
 `𝔘(a^v_0)` contains the minimiser of the other, so `U` is minimal in the second
 (`MinimalField.mono_class`); that it is critical and in the axial gauge does not depend on the
 numbers. -/
-@[simps -fullyApplied V ε₁ U]
+@[simps! -fullyApplied V ε₁ U]
 def StepData.monoClass (D : StepData hG S a₀ a₁ b εs) (D' : StepData hG S aV0 aV1 B₃ εBF)
     (hV : D'.V = D.V) (hU : RegularField S hG D.U (B₃ * D'.ε₁)) (ha₀ : B₃ * D'.ε₁ ≤ a₀)
-    (haV0 : B₃ * D'.ε₁ ≤ aV0) : StepData hG S aV0 aV1 B₃ εBF where
-  V := D.V
-  ε₁ := D'.ε₁
-  ε₁_nonneg := D'.ε₁_nonneg
-  ε₁_BF := D'.ε₁_BF
-  ε₁_small := D'.ε₁_small
-  V_G := D.V_G
-  regular := hV ▸ D'.regular
-  U := D.U
-  U_regular := hU
-  minimal := D.minimal.mono_class (hV ▸ D'.minimal) (retained_regularField_mono hG S _ haV0 hU)
-    (retained_regularField_mono hG S _ ha₀ D'.U_regular)
-  critical := D.critical
-  axial := D.axial
+    (haV0 : B₃ * D'.ε₁ ≤ aV0) : StepData hG S aV0 aV1 B₃ εBF :=
+  .ofTorus D.V D'.ε₁ D'.ε₁_nonneg D'.ε₁_BF D'.ε₁_small D.V_G (hV ▸ D'.regular) D.U hU
+    (D.minimal.mono_class (hV ▸ D'.minimal) (retained_regularField_mono hG S _ haV0 hU)
+      (retained_regularField_mono hG S _ ha₀ D'.U_regular))
+    D.critical D.axial
 
 /-- **The data of a step exist for all regular data, for large blocks** (Core
 `def:step-setting`(iii), `thm:minimiser`): the conditions of `StepDataExist` on the block size and
@@ -149,7 +140,7 @@ namespace WilsonLoop
 
 open RetainedUnit RetainedGauge RetainedVariational _root_.CoreLean.GaugeGroup
 
-variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
+variable {G : GaugeGroup N} [CompactSpace G.carrier]
 
 /-! ### The background of our setting of a step -/
 

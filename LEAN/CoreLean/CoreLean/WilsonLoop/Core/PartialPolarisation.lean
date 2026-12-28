@@ -161,7 +161,8 @@ theorem exists_hasNearBounds (hG : G.LieInput) (hGc : IsClosed G.mats)
   have key := fun (y : Site (nn (hS S) S.mT S.k j)) (X : Set (Tor (ellT S.L S.mT)))
       (hX : X ∈ polDomains S hj (levelPoint S j y)) ↦
     hterms ((mem_polDomains S hj _ X).1 hX).1 (fun _ _ w hw ↦ absurd (mem_univ w) hw) hα₀' hα₁'
-      (min_le_right _ _) (min_le_right _ _) (T.mono (min_le_left α₀ a₆) (min_le_left α₁ a₆))
+      (min_le_right _ _) (min_le_right _ _)
+      (T.mono (min_le_left α₀ a₆) (min_le_left α₁ a₆)).toOldFamily
       (levelPoint S j y) ⟨levelPoint_mem_lattice S hj y, ((mem_polDomains S hj _ X).1 hX).2⟩
   refine ⟨by positivity, by positivity, fun y X hX B hB ↦ ?_,
     fun y X hX lam B hlam hB W hW ↦ ?_, fun y X hX v i ↦ ?_⟩

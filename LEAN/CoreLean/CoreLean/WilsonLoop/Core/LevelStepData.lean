@@ -142,7 +142,8 @@ variable {K : RegularFamilyNumbers G L} {ν : SettingNumbers}
 /-- **The step `j → j + 1` on the torus `𝕋_m` of the chain as upstream's step** (Core
 `def:step-setting`, `def:old-terms`), for data `D` of the step with `B₃ ε₁ ≤ c_loc`: the sequence of
 the level `j + 1` with its pair setting for the numbers `K`, the old terms on the torus with the
-least `N_t` such that `L^{-N_t} ≤ 𝗆`, the region `Λ = 𝕋` and the bonds `𝖻^*(𝕋)`. -/
+least `N_t` such that `L^{-N_t} ≤ 𝗆`, the region `Λ = 𝕋` and the bonds `𝖻^*(𝕋)`.  The Dirichlet
+domain of the walks and the supports of the minimisers and of the pairs are the whole torus. -/
 def levelStepGeometry (hν : K.A.HasNumbers ν K.κ) (hM : K.A.blockThreshold ≤ L ^ P.e)
     (hmm : 0 < mm) (n m j : ℕ) (hj : j ≤ n)
     (D : StepData G.lieInput_of_compactSpace (P.levelSeqDom n m j hj) aV0 aV1 B₃ εBF)
@@ -161,6 +162,14 @@ def levelStepGeometry (hν : K.A.HasNumbers ν K.κ) (hM : K.A.blockThreshold �
   wide := P.ten_mul_pow_lt_pow m
   Q := P.levelPairSetting K.A hM n m j hj
   numbers := P.hasNumbers_levelPairSetting hν hM n m j hj
+  ΩD := univ
+  isWide := Or.inl rfl
+  grid _ _ _ _ := Or.inl rfl
+  W := univ
+  Wp := univ
+  Wp_sub := subset_rfl
+  support := WalkFamilies.isWalkSupport_univ _ _ ν.mw ν.RW univ
+  near_one _ _ _ _ := mem_univ _
   D := D
   small := hD
   OD := P.levelOldTermData n m j hj (leastScale L mm)
@@ -227,7 +236,7 @@ def levelStepCouplings (hν : K.A.HasNumbers ν K.κ) (hM : K.A.blockThreshold �
     StepCouplings ρ (P.levelStepGeometry hν hM hmm n m j hj D hD) α₀ α₁ E₀ where
   g := g j
   g_pos := hg
-  T := oldRegularTerms hE₀ T
+  T i := (oldRegularTerms hE₀ T i).toOldFamily
   β := β
   ℓr := 32 * gridSide (P.levelSeqDom n m j hj) (L ^ P.e) j
   ℓr_ge := le_rfl
@@ -266,10 +275,13 @@ theorem cont_levelStepCouplings (hν : K.A.HasNumbers ν K.κ) (hM : K.A.blockTh
       fun h ↦ (T h i).E) :
     Couplings.Cont (P.levelStepGeometry hν hM hmm n m j hj D hD) fun h ↦
       P.levelStepCouplings hν hM hmm n m j hj D hD (hg h) hE₀ (T h) (href h) := by
-  refine ⟨hgc, fun i h1 hij ↦ hβc i hij h1, fun i h1 hij X hX z hz q hq hq₁ hq₂ ↦ ?_⟩
+  refine ⟨hgc, fun i h1 hij ↦ hβc i hij h1, fun i h1 hij X hX z hz q hq hq₁ hq₂ ↦ ?_,
+    fun _ _ _ ↦ rfl⟩
   obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.one_le_iff_ne_zero.1 h1)
-  have h := hT ⟨i, hij⟩ X hX z hz q hq hq₁ hq₂
-  refine h.congr fun h ↦ ?_
+  -- the class of the families is the whole space, at every parameter
+  refine continuous_iff_continuousAt.2 fun h₀ ↦ ?_
+  have h := hT ⟨i, hij⟩ X hX z hz q (hq h₀) hq₁ hq₂
+  refine (h.congr fun h ↦ ?_).continuousAt
   exact congrArg (fun T' : RegularTerms (P.levelPairSetting K.A hM n m j hj) (i + 1) α₀ α₁ E₀ K.κ ↦
     T'.E X q z) (oldRegularTerms_succ (hE₀ := hE₀) (T := T h) ⟨i, hij⟩).symm
 

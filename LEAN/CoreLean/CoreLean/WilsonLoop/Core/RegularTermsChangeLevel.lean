@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.DomainPair2
 public import CoreLean.DomainPair4
 public import CoreLean.WilsonLoop.Core.LevelRegularFamily
 
@@ -182,7 +183,8 @@ theorem derivedMinimiser_changeSeq_of_small (D' : DomainSeq S e he R)
     (refSeqDom S.L S.odd_L S.three_le_L) h28 P hP).choose_spec.choose_spec
   have htop : (univSeq T m hm).Ω (m + 2) = ∅ := ite_eq_right (by omega)
   obtain ⟨⟨hne, _⟩, _, _, _, hv⟩ := hLP (univSeq T m hm) m ((Q).toUniv m hm)
-    rfl (.refl _) hϱ hm htop h27 hmc hsize Z hZ α₀ α₁ hα₀ hα₁ hsmall UZ VZ B' hU hB' hV hpl' hb'
+    rfl (.refl _) hϱ hm htop h27 hmc hsize Z hZ Z (layerSupport_self (univSeq T m hm) Z) α₀ α₁
+    hα₀ hα₁ hsmall UZ VZ B' hU hB' hV hpl' hb'
   obtain ⟨d, hd⟩ := derivedMinimiser_localised T Q m hm hmc h27 Z U₀ W hne
   obtain ⟨d', hd'⟩ := derivedMinimiser_localised D'.toSeqDom (A.toPairSetting D'.toSeqDom hM)
     m hm hmc h27 Z U₀ W hne

@@ -110,7 +110,7 @@ variable {S : SeqDom} {Q : PairSetting hG S} {a₆ C₂₀ δ Ct Cs α₀ α₁ 
 
 /-- A reference coefficient is one with any smaller reference length. -/
 theorem IsRefCoefficient.mono {j : ℕ} {hj : j ≤ S.k} {c : ZoneChart S Q univ j hj}
-    {T : RegularTerms Q j α₀ α₁ E₀ κ} {β ℓr ℓr' : ℝ}
+    {T : OldFamily Q j α₀ α₁ E₀ κ} {β ℓr ℓr' : ℝ}
     (h : IsRefCoefficient a₆ C₂₀ δ Ct Cs S Q hj c T β ℓr) (hδ : 0 ≤ δ) (hCt : 0 ≤ Ct)
     (hCs : 0 ≤ Cs) (hE₀ : 0 ≤ E₀) (hℓ : ℓr' ≤ ℓr) :
     IsRefCoefficient a₆ C₂₀ δ Ct Cs S Q hj c T β ℓr' := by
@@ -200,7 +200,7 @@ def HasRefCoefficients (P : ZeroCouplingSetting G L) (ρ : RetainedUnit.RefNumbe
   ∀ i, 1 ≤ i → i ≤ j → ∀ (hi : i ≤ (P.levelSeqDom n m j hj).k)
     (c : ZoneChart (P.levelSeqDom n m j hj) (P.levelPairSetting K.A hM n m j hj) univ i hi),
     IsRefCoefficient ρ.a₆ ρ.C₂₀ ρ.δ₆ ρ.Ct ρ.Cs (P.levelSeqDom n m j hj)
-      (P.levelPairSetting K.A hM n m j hj) hi c (oldRegularTerms hE₀ T i) (β i / N)
+      (P.levelPairSetting K.A hM n m j hj) hi c (oldRegularTerms hE₀ T i).toOldFamily (β i / N)
       (32 * gridSide (P.levelSeqDom n m j hj) (L ^ P.e) j)
 
 /-- **The limits of the moments are reference coefficients of the old families** (Core

@@ -143,7 +143,7 @@ theorem exists_isRefCoefficient_isOldFamilyChain [ConnectedSpace G.carrier] (hL 
               (Nat.succ_le_succ (i.is_lt.le.trans j.is_le))),
             IsRefCoefficient a₆ C₂₀ δ Ct Cs (P.levelSeqDom n (m + l) j j.is_le)
               (P.levelPairSetting K.A hM n (m + l) j j.is_le)
-              (Nat.succ_le_succ (i.is_lt.le.trans j.is_le)) c (T i l) (β (i + 1) / N)
+              (Nat.succ_le_succ (i.is_lt.le.trans j.is_le)) c (T i l).toOldFamily (β (i + 1) / N)
               (ellT L (P.e + (m + l) + 1) / 2) := by
   classical
   obtain ⟨a₆, C₂₀, δ, Ct, Cs, ha₆, hC₂₀, hδ, hCt, hCs, hpol, hinf⟩ :=
