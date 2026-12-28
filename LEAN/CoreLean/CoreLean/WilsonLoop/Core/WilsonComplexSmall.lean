@@ -19,6 +19,8 @@ structure, which holds at every order of every admissible system with small coup
 ## Main statements
 
 * `CoreLean.WilsonLoop.AdmissibleConstants.exists_isWilsonComplexSmall`: they hold for small `γ`.
+* `CoreLean.WilsonLoop.AdmissibleConstants.eventually_mul_depth_succ_le_inv_sq_mul_ε`:
+  `(N + 1)b ≤ g_n⁻²ε_h` at small couplings, for every number `b`.
 
 ## References
 
@@ -43,9 +45,9 @@ the old order `h = n - N` and the radius `rd = r_⋄`. -/
 structure IsWilsonComplexSmall (C : CubeSystem) (P : ROperationParams) (n : ℕ)
     (δ C₂₄ Kc c β g εh rd : ℝ) : Prop where
   /-- The first inequality of `eq:box-general-smallness`. -/
-  pow_sixteen : (C.M : ℝ) ^ 16 * rd ≤ 5 * c
+  boxGeneral_fst : (C.M : ℝ) ^ 16 * rd ≤ 5 * c
   /-- The second inequality of `eq:box-general-smallness`. -/
-  pow_five : (C.M : ℝ) ^ 5 * C.R n * rd ≤ 5 * c
+  boxGeneral_snd : (C.M : ℝ) ^ 5 * C.R n * rd ≤ 5 * c
   /-- The size `t_X` of the real fields, for the bound `r_⋄` of the plaquettes. -/
   size_le : Label.labelDataSize C P n δ rd ≤ c
   /-- The size `t_X` is at most of the order of `r_⋄`. -/
@@ -101,7 +103,7 @@ private theorem eventually_rpow_mul_sqrt_le (s : ℝ) {A c : ℝ} (hA : 0 ≤ A)
 /-- **The threshold of the old order is not much less than the last coupling** (Core,
 `def:admissible`(ii), `lem:component-sizes`): for every number `b` the bound `(N + 1)b ≤ g_n⁻²ε_h`
 holds at small couplings. -/
-private theorem eventually_mul_depth_succ_le (a : AdmissibleConstants) {L : ℕ} (hL : 1 < L)
+theorem eventually_mul_depth_succ_le_inv_sq_mul_ε (a : AdmissibleConstants) {L : ℕ} (hL : 1 < L)
     (b : ℝ) :
     ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃S : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄, S.IsAdmissible a ĝ →
       ĝ S.k ≤ γ → S.L = L → ∀ n ≤ S.k, n - S.depth a ĝ n < n →
@@ -219,7 +221,7 @@ theorem exists_isWilsonComplexSmall (a : AdmissibleConstants) {L : ℕ} (hL : 1 
   have hexp := eventually_mul_exp_le_couplingThreshold aStar 0 one_pos hδ (one_lt_two.trans_le hr)
   obtain ⟨γ₀, hγ₀, hR, hN, hK, hb, hx, ht⟩ := (eventually_mem_nhdsWithin.and
     ((a.eventually_R_oldOrder_succ_le_mul hL).and ((a.eventually_mul_depth_le_rpow hL 1 one_pos).and
-      (hpow.and ((a.eventually_mul_depth_succ_le hL b).and
+      (hpow.and ((a.eventually_mul_depth_succ_le_inv_sq_mul_ε hL b).and
         ((a.eventually_forall_log_ref (eventually_ge_atTop 1)).and
           (a.eventually_forall_ref (hthr.and (hsqrt.and hexp))))))))).exists
   refine ⟨γ₀, hγ₀, fun S ĝ hS hSL hSM hg P hPa n hn hold hdep hd β hβ ↦ ?_⟩

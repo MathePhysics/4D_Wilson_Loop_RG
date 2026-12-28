@@ -257,8 +257,8 @@ theorem HasSupportMovedMinimiser.exists_norm_localWilsonFamily_sub_le
       {B₀ : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG}
       (hF' : hX.IsRealFields hL 𝔫 ε' V F B' B₀) :=
     hreal S.toCubeSystem hL 𝔫 h𝔫 h𝔱 n ℓ P X hX hPa √(ĝ n) hrd
-      (hsm.pow_sixteen.trans (by linarith [(min_le_right c₀ _).trans (min_le_left c₁ cX)]))
-      (hsm.pow_five.trans (by linarith [(min_le_right c₀ _).trans (min_le_left c₁ cX)]))
+      (hsm.boxGeneral_fst.trans (by linarith [(min_le_right c₀ _).trans (min_le_left c₁ cX)]))
+      (hsm.boxGeneral_snd.trans (by linarith [(min_le_right c₀ _).trans (min_le_left c₁ cX)]))
       ((Label.labelDataSize_antitone (min_le_right _ _)).trans
         (hsm.size_le.trans ((min_le_right _ _).trans (min_le_right _ _)))) R V F B' B₀
       { hF' with plaqSmallOn := hF'.plaqSmallOn.mono hε' }

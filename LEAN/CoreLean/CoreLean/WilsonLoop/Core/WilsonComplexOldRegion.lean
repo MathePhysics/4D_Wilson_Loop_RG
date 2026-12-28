@@ -140,7 +140,7 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_box (hL28 : 28 ≤ L)
   beta_reduce
   rw [h₀]
   exact (mul_le_mul_of_nonneg_left h p.lastWeight_nonneg).trans
-    (IsWilsonComplexSmall.boxAction_le hC₂₄ hKc p.κs_nonneg p.εh_nonneg p.β_nonneg p.ε_pos.le
+    (wilsonBoxAction_le hC₂₄ hKc p.κs_nonneg p.εh_nonneg p.β_nonneg p.ε_pos.le
       p.rd_pos p.ρ_pos.le hC₀)
 
 end CoreLean.WilsonLoop

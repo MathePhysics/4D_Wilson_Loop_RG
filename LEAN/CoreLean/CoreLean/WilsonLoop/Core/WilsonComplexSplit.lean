@@ -18,8 +18,6 @@ estimated for `B' = B'_1 + B'_2`, with `B'_1` near `W_h^{∼2}` and `B'_2` away 
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.plaquetteActionOn_eq_add_of_subset`: the action of the plaquettes in a
-  subset and that of the others.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.localWilsonPartInner_eq`: the parts of the local Wilson
   part.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.norm_localWilsonPartInner_sub_le`: its change by the terms
@@ -45,20 +43,6 @@ namespace CoreLean.WilsonLoop
 
 open Blocks _root_.CoreLean.GaugeGroup
 
-/-- **The weighted action as the sum of that of the plaquettes in a subset and that of the
-others.** -/
-theorem plaquetteActionOn_eq_add_of_subset {N m : ℕ} [NeZero m] {Y W : Finset (Site m)} (h : Y ⊆ W)
-    (ζ : Site m × Fin 4 × Fin 4 → ℝ) (U : Config N m) :
-    plaquetteActionOn W ζ U = plaquetteActionOn Y ζ U +
-      plaquetteActionOn W (fun p ↦ if p ∈ plaquettesIn Y then 0 else ζ p) U := by
-  have hYW : plaquettesIn Y ⊆ plaquettesIn W := fun p hp ↦
-    mem_plaquettesIn.2 ⟨(mem_plaquettesIn.1 hp).1, (mem_plaquettesIn.1 hp).2.trans h⟩
-  simp only [plaquetteActionOn]
-  rw [← sum_sdiff hYW, add_comm]
-  congr 1
-  rw [← sum_sdiff hYW, sum_eq_zero (s := plaquettesIn Y) fun p hp ↦ by simp [hp], add_zero]
-  exact sum_congr rfl fun p hp ↦ by rw [ite_eq_right (mem_sdiff.1 hp).2]
-
 namespace Label.IsSmallOld
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
@@ -73,6 +57,14 @@ theorem wilsonInnerWeight_eq_one_of_mem_plaquettesIn (hX : ℓ.IsSmallOld P X)
     ℓ.wilsonInnerWeight X p = 1 :=
   ite_eq_left fun _ hz ↦ (mem_wilsonInnerSites.1 (componentInterior_subset_wilsonInnerSites
     (hX.oldNbhd_oldOrder_three_subset_componentInterior ((mem_plaquettesIn.1 h).2 hz)))).2
+
+/-- `γχ_hχ_in = γχ_h`, as `χ_in = 1` on the plaquettes of `Y_h`. -/
+theorem nearWeight_mul_wilsonInnerWeight (hX : ℓ.IsSmallOld P X) (γ : Site C.size → ℝ)
+    (p : Site C.size × Fin 4 × Fin 4) :
+    ℓ.nearWeight P X γ p * ℓ.wilsonInnerWeight X p = ℓ.nearWeight P X γ p := by
+  by_cases h : p ∈ plaquettesIn (ℓ.oldNbhd X (P.oldOrder n) 3)
+  · rw [hX.wilsonInnerWeight_eq_one_of_mem_plaquettesIn h, mul_one]
+  · rw [nearWeight, ite_eq_right h, zero_mul]
 
 omit [NeZero N] in
 /-- **The parts of the local Wilson part** (Core, `prop:wilson-local-complex`, Step A and Step B):
@@ -94,26 +86,26 @@ theorem localWilsonPartInner_eq (hX : ℓ.IsSmallOld P X) (g : ℕ → ℝ) (φ 
           plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) (ℓ.farWeight P X 1) U₀) := by
   have hY : ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ (C.pi n ℓ.ord_le).unionSites X :=
     hX.oldNbhd_subset_unionSites le_rfl hX.oldOrder_lt (by norm_num)
-  have h₁ : plaquetteActionOn (ℓ.oldNbhd X (P.oldOrder n) 3) (fun p ↦ (g n ^ 2)⁻¹ +
-      (invCouplingSq g φ n p.1 - (g n ^ 2)⁻¹) * ℓ.wilsonInnerWeight X p) c₀ =
-      plaquetteActionOn (ℓ.oldNbhd X (P.oldOrder n) 3) (fun p ↦ invCouplingSq g φ n p.1) c₀ := by
-    refine sum_congr rfl fun p hp ↦ ?_
-    beta_reduce
-    rw [hX.wilsonInnerWeight_eq_one_of_mem_plaquettesIn hp, mul_one, add_sub_cancel]
-  have h₂ : (fun p ↦ if p ∈ plaquettesIn (ℓ.oldNbhd X (P.oldOrder n) 3) then 0 else
-      (g n ^ 2)⁻¹ + (invCouplingSq g φ n p.1 - (g n ^ 2)⁻¹) * ℓ.wilsonInnerWeight X p) =
-      ℓ.farWeight P X (invCouplingSq g φ n) * ℓ.wilsonInnerWeight X +
-        fun p ↦ (g n ^ 2)⁻¹ * (1 - ℓ.wilsonInnerWeight X p) := by
+  have hnear (γ : Site C.size → ℝ) (U : Config N C.size) :
+      plaquetteActionOn (ℓ.oldNbhd X (P.oldOrder n) 3) (fun p ↦ γ p.1) U =
+        plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) (ℓ.nearWeight P X γ) U :=
+    plaquetteActionOn_eq_ite_of_subset _ U hY
+  have h₁ : (fun p ↦ (g n ^ 2)⁻¹ +
+      (invCouplingSq g φ n p.1 - (g n ^ 2)⁻¹) * ℓ.wilsonInnerWeight X p) =
+      ℓ.nearWeight P X (invCouplingSq g φ n) +
+        (ℓ.farWeight P X (invCouplingSq g φ n) * ℓ.wilsonInnerWeight X +
+          fun p ↦ (g n ^ 2)⁻¹ * (1 - ℓ.wilsonInnerWeight X p)) := by
     funext p
-    simp only [Label.farWeight, Pi.add_apply, Pi.mul_apply]
-    split_ifs with h
-    · rw [hX.wilsonInnerWeight_eq_one_of_mem_plaquettesIn h]
-      ring
-    · ring
-  have h₃ : (fun p ↦ if p ∈ plaquettesIn (ℓ.oldNbhd X (P.oldOrder n) 3) then 0 else
-      (1 : Site C.size × Fin 4 × Fin 4 → ℝ) p) = ℓ.farWeight P X 1 := rfl
-  rw [localWilsonPartInner, plaquetteActionOn_eq_add_of_subset hY, h₁, h₂,
-    plaquetteActionOn_add_weight, plaquetteActionOn_eq_add_of_subset hY 1, h₃]
+    simp only [Pi.add_apply, Pi.mul_apply]
+    linear_combination hX.nearWeight_mul_wilsonInnerWeight (invCouplingSq g φ n) p -
+      ℓ.wilsonInnerWeight X p * ℓ.nearWeight_add_farWeight P X (invCouplingSq g φ n) p
+  have h₂ : (1 : Site C.size × Fin 4 × Fin 4 → ℝ) = ℓ.nearWeight P X 1 + ℓ.farWeight P X 1 :=
+    funext fun p ↦ (ℓ.nearWeight_add_farWeight P X 1 p).symm
+  have h₃ := hnear 1 U₀
+  rw [localWilsonPartInner, h₁, hnear, plaquetteActionOn_add_weight, plaquetteActionOn_add_weight]
+  nth_rw 1 [h₂]
+  rw [plaquetteActionOn_add_weight, ← h₃]
+  simp only [Pi.one_def]
   ring
 
 variable [CompactSpace G.carrier] {hG : G.LieInput}
@@ -187,12 +179,15 @@ theorem norm_localWilsonPartInner_sub_le (hX : ℓ.IsSmallOld P X) (hL : 28 ≤ 
       ← plaquetteActionOn_add_weight]
     congr 1
     funext p
-    simp only [Label.farWeight, Pi.add_apply, Pi.mul_apply, Pi.smul_apply, smul_eq_mul,
-      Pi.one_apply]
-    split_ifs with h
-    · rw [hX.wilsonInnerWeight_eq_one_of_mem_plaquettesIn h]
-      ring
-    · ring
+    have h₁ : ℓ.farWeight P X (fun z ↦ γ z - c) p =
+        ℓ.farWeight P X γ p - c * ℓ.farWeight P X 1 p := by
+      simp only [Label.farWeight, Pi.one_apply]
+      split_ifs <;> ring
+    simp only [Pi.add_apply, Pi.mul_apply, Pi.smul_apply, smul_eq_mul, h₁]
+    have h₂ := ℓ.nearWeight_add_farWeight P X 1 p
+    rw [Pi.one_apply] at h₂
+    linear_combination c * (ℓ.wilsonInnerWeight X p - 1) * h₂ -
+      c * hX.nearWeight_mul_wilsonInnerWeight 1 p
   rw [hX.localWilsonPartInner_eq, hX.localWilsonPartInner_eq]
   simp only [hact, ← hγ, ← hc]
   rw [show hX.lumpedAction (hG := hG) hL 𝔫 Z V V₀ F = Φ from hΦ.symm]
@@ -240,7 +235,8 @@ variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : ℓ.Is
 
 omit [NeZero N] in
 /-- **A field of the box is the sum of its parts on the bonds with a property and without it**, and
-both are at most as large in the sup norm. -/
+both are at most as large in the sup norm (Core, `prop:wilson-local-complex`, Step B, (B1), for the
+splitting `B' = B'_1 + B'_2`). -/
 theorem BoxCoordinates.exists_add_eq_of_pred (B' : hX.BoxCoordinates hL hG)
     (q : ∀ i, Fin 4 × Site (C.cellNum i) → Prop) :
     ∃ B₁ B₂ : hX.BoxCoordinates hL hG, B₁ + B₂ = B' ∧ ‖B₁‖ ≤ ‖B'‖ ∧ ‖B₂‖ ≤ ‖B'‖ ∧

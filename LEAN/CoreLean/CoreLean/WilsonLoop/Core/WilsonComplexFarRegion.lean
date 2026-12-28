@@ -161,7 +161,7 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_quadraticTail
     (p.action (p.farInner p.weight)) rfl
   have hS' := hp.lumpedActionBoundOn_le hC₂₄ (hKc₁.trans hKc) hδ hKc₁ hKc hCX
     (by positivity : 0 ≤ 2 * p.lastWeight)
-  have hq := IsWilsonComplexSmall.quadratic_le (C := p.C) (P := p.P) (n := p.n) (δ := δ)
+  have hq := wilsonQuadratic_le (C := p.C) (P := p.P) (n := p.n) (δ := δ)
     (g := p.𝔫.g p.n) hC₂₄ (hKc₁.trans hKc) p.κs_nonneg p.εh_nonneg p.β_nonneg p.ε_pos.le p.rd_pos
     p.ρ_pos.le
   have hrd := p.rd_pos
@@ -221,10 +221,15 @@ theorem WilsonComplexPoint.IsSmall.firstOrder_le {p : WilsonComplexPoint hr hG K
     rw [hθ]
     exact inv_le_one_of_one_le₀ (one_le_pow₀ (by exact_mod_cast p.C.L_pos))
   have hfar := fun {C₀ δ' : ℝ} (hδ' : δ ≤ δ') (hC₀ : 0 ≤ C₀) ↦
-    IsWilsonComplexSmall.wilsonFarBound_le (C := p.C) (P := p.P) (n := p.n)
+    wilsonFarBound_le (C := p.C) (P := p.P) (n := p.n)
       (g := p.𝔫.g p.n) hC₂₄ hKc p.κs_nonneg p.εh_nonneg hβ hε.le hrd hρ.le hδ' hC₀
-  obtain ⟨h₁, -, -, h₄⟩ := le_wilsonComplexBound_one (C := p.C) (P := p.P) (n := p.n) (δ := δ)
-    (g := p.𝔫.g p.n) hC₂₄₀ (by linarith : 0 ≤ Kc) p.κs_nonneg p.εh_nonneg hβ hε.le hrd.le hρ.le
+  have hKc₀ := zero_le_one.trans hKc
+  have h₁ := wilsonOldRegionTerm_le_wilsonComplexBound (C := p.C) (P := p.P) (n := p.n) (δ := δ)
+    (κ := p.𝔫.κs) (g := p.𝔫.g p.n) (εh := p.εh) zero_le_one hC₂₄₀ hKc₀ hβ hε.le hrd.le hρ.le
+  have h₄ := wilsonExpTerm_le_wilsonComplexBound (C := p.C) (P := p.P) (n := p.n) (δ := δ)
+    (g := p.𝔫.g p.n) zero_le_one hC₂₄₀ hKc₀ p.κs_nonneg p.εh_nonneg hβ hε.le hrd.le hρ.le
+  rw [wilsonOldRegionTerm, one_mul] at h₁
+  rw [wilsonExpTerm, one_mul] at h₄
   have t₁ := hfar hδ₂ hC₂
   -- the sites `B'_1` sees
   have t₂ : C₁ * p.lastWeight * (p.hX.stageLocalSeq p.hL p.𝔫 0).scaledSiteCount p.innerSites *
@@ -322,7 +327,7 @@ theorem WilsonComplexPoint.IsSmall.firstOrder_le {p : WilsonComplexPoint hr hG K
       _ ≤ _ := hS
       _ ≤ _ := by
           gcongr
-          exact IsWilsonComplexSmall.decrement_le_bound hC₂₄ hKc p.κs_nonneg p.εh_nonneg hβ hε.le
+          exact wilsonDecrement_le hC₂₄ hKc p.κs_nonneg p.εh_nonneg hβ hε.le
             hrd hρ.le
   rw [← hθ]
   refine (add_le_add (add_le_add (add_le_add (add_le_add t₁ t₂) t₃) t₄) t₅).trans_eq ?_
@@ -442,7 +447,7 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_decrement
       mem_ball_self p.rd_pos⟩).trans ((hp.lumpedActionBoundOn_le hC₂₄ (hKc₁.trans hKc) hδ hKc₁ hKc
         hCX (by positivity)).trans ?_)
     rw [← hA]
-    exact mul_le_mul_of_nonneg_left (IsWilsonComplexSmall.decrement_le_bound (C := p.C) (P := p.P)
+    exact mul_le_mul_of_nonneg_left (wilsonDecrement_le (C := p.C) (P := p.P)
       (n := p.n) hC₂₄ (hKc₁.trans hKc) p.κs_nonneg p.εh_nonneg hβ p.ε_pos.le p.rd_pos p.ρ_pos.le)
       hA₀
   have hpos (z) : p.weight z - p.lastWeight =
@@ -496,7 +501,7 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_far [ConnectedSpace G.carri
     H p.setting p.usesMean hp.aStar_eq (hp.isPairCentre hd₁) p.rd_pos le_rfl
       p.isRealFields_zero (hp.size_le hδ hdX)
       (hp.move_le (by linarith) (by linarith) hKc hd₀) h𝔠
-  have h := IsWilsonComplexSmall.wilsonFarBound_le (C := p.C) (P := p.P) (n := p.n)
+  have h := wilsonFarBound_le (C := p.C) (P := p.P) (n := p.n)
     (g := p.𝔫.g p.n) hC₂₄ (hKc₁.trans hKc) p.κs_nonneg p.εh_nonneg p.β_nonneg p.ε_pos.le p.rd_pos
     p.ρ_pos.le hδ hC₁
   refine (mul_le_mul_of_nonneg_left (add_le_add (key (p.norm_𝔠_le.trans p.ρ_le))

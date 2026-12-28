@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.AverageOrderMoved
 public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiser
 public import CoreLean.WilsonLoop.Core.LocalDeviationTest
+public import CoreLean.WilsonLoop.Lattice.ConfigMoveMove
 
 /-!
 # A small complex move of a configuration on a set of bonds
@@ -19,6 +20,8 @@ with a form `B` with values in `𝔤^c` which is at most `ε`.  Here this relati
 ## Main statements
 
 * `CoreLean.GaugeGroup.IsMoveOn.exists_form`: the matrices `B` as one field on `T`.
+* `CoreLean.GaugeGroup.IsMoveOn.exists_move_between`: two small moves of one configuration differ by
+  a move.
 * `CoreLean.GaugeGroup.IsMoveOn.norm_mul_inv_sub_one_le`: `‖W V⁻¹ - 1‖ ≤ 2 ε` for `ε ≤ 1`.
 * `CoreLean.GaugeGroup.IsMoveOn.bondDeviation_le`: the deviation of a small move of a gauge field.
 * `CoreLean.GaugeGroup.IsMoveOn.norm_sub_one_le`: `‖W - 1‖ ≤ 2 ε + ‖V - 1‖` for a unitary `V`.
@@ -73,6 +76,20 @@ theorem exists_form (h : G.IsMoveOn T V ε W) (hG : G.LieInput) (hε : 0 ≤ ε)
   choose B hB hBε hW using h
   exact ⟨fun b ↦ ⟨B b.1 b.2, hB b.1 b.2⟩,
     (pi_norm_le_iff_of_nonneg hε).2 fun b ↦ hBε b.1 b.2, fun b ↦ hW b.1 b.2⟩
+
+/-- **The quotient of two moves of one configuration** (Core, `lem:product`): if `W₁` and `W₂` are
+moves of `V` by at most `ε₁` and `ε₂` with `ε₁ + ε₂ ≤ 1/256`, then `W₂ = e^{iY}W₁` with
+`‖Y‖ ≤ (5/4)(ε₁ + ε₂)`. -/
+theorem exists_move_between {W₁ W₂ : Config N n} {ε₁ ε₂ : ℝ} (h₁ : G.IsMoveOn T V ε₁ W₁)
+    (h₂ : G.IsMoveOn T V ε₂ W₂) (hε : ε₁ + ε₂ ≤ 1 / 256) {b : Fin 4 × Site n} (hb : b ∈ T) :
+    ∃ Y : Matrix (Fin N) (Fin N) ℂ, ‖Y‖ ≤ 5 / 4 * (ε₁ + ε₂) ∧
+      W₂ b.1 b.2 = expU (Complex.I • Y) * W₁ b.1 b.2 := by
+  obtain ⟨Y₁, -, hY₁, e₁⟩ := h₁ b hb
+  obtain ⟨Y₂, -, hY₂, e₂⟩ := h₂ b hb
+  have hle : ‖Y₂‖ + ‖-Y₁‖ ≤ ε₁ + ε₂ := by rw [norm_neg]; linarith
+  obtain ⟨e, hY⟩ := LatticeKappa.expU_mul_expU_of_add_le (hle.trans hε)
+  refine ⟨_, hY.trans (by gcongr), ?_⟩
+  rw [← e, e₁, e₂, smul_neg, ← expU_inv, mul_assoc, inv_mul_cancel_left]
 
 /-- The quotient of a small move and the configuration is near `1`. -/
 theorem norm_mul_inv_sub_one_le (h : G.IsMoveOn T V ε W) (hε : ε ≤ 1) {b : Fin 4 × Site n}

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoxTests
+public import CoreLean.WilsonLoop.Core.CubeSystemSides
 public import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
 public import CoreLean.WilsonLoop.Core.StepRegionDistance
 
@@ -27,7 +28,9 @@ of the third field of the chain (`def:chain-fields`).
   set which the same operation gives with the cubes of `π_n`.
 * `CoreLean.WilsonLoop.Label.distGE_componentInterior`: `X^{∼-d}` is at the distance `d M R_n a_n`
   from the complement of `X`; `CoreLean.WilsonLoop.Label.distGE_siteNbhd_componentInterior_two`:
-  the points within `a_n` of `X^{∼-2}` are at the distance `(R_n - 1) M a_n` from it.
+  the points within `a_n` of `X^{∼-2}` are at the distance `(R_n - 1) M a_n` from it;
+  `CoreLean.WilsonLoop.Label.le_dinf_centre_of_mem_bondsMeeting_componentInterior_two`: the same
+  for the bonds with an end in `X^{∼-2}`.
 * `CoreLean.WilsonLoop.Label.mem_componentInterior_of_dinf_le`: a site within `M R_n a_n` of
   `X^{∼-(d+1)}` lies in `X^{∼-d}`.
 * `CoreLean.WilsonLoop.Label.componentInterior_subset_minimalDomain`: `X^{∼-1} ⊂ Ω_i(X)`, `i ≤ n`.
@@ -130,6 +133,29 @@ theorem distGE_siteNbhd_componentInterior_two (X : Finset (C.pi n ℓ.ord_le).Id
     _ = C.R n * (C.M * C.L ^ n) := by rw [← add_mul, Nat.sub_add_cancel hR]
     _ ≤ 2 * (C.R n * (C.M * C.L ^ n)) := by omega
     _ = 2 * (C.M * C.R n * C.L ^ n) := by ring
+
+/-- **The bonds with an end in `X^{∼-2}`** (Core, `def:reduced-regions`) of the layers
+`i ≤ n` start at a distance of at least `M R_n a_n` from the complement of `X`. -/
+theorem le_dinf_centre_of_mem_bondsMeeting_componentInterior_two {i : ℕ}
+    {X : Finset (C.pi n ℓ.ord_le).Idx} (hi : i ≤ C.k) (hin : i ≤ n) {b : Fin 4 × Site (C.cellNum i)}
+    (hb : b ∈ C.bondsMeeting i hi (ℓ.componentInterior X 2)) {y : Site C.size}
+    (hy : y ∉ (C.pi n ℓ.ord_le).unionSites X) :
+    C.M * C.R n * C.L ^ n ≤ dinf ((C.cells i hi).centre b.2) y := by
+  have hd {x : Site C.size} (hx : x ∈ ℓ.componentInterior X 2) :
+      2 * (C.M * C.R n * C.L ^ n) ≤ dinf x y :=
+    (distGE_componentInterior X 2 x hx y (mem_compl.2 hy)).trans (Nat.sub_le _ _)
+  rcases Scales.mem_bondsMeeting.1 hb with h | h
+  · have := hd h
+    omega
+  · have h₁ := hd h
+    have h₂ : dinf ((C.cells i hi).centre b.2) ((C.cells i hi).centre (b.2 + unit _ b.1)) ≤
+        C.L ^ i := (C.cells i hi).dinf_centre_add_unit_le b.2 b.1
+    have h₃ := dinf_triangle ((C.cells i hi).centre (b.2 + unit _ b.1))
+      ((C.cells i hi).centre b.2) y
+    rw [dinf_comm] at h₂
+    have h₄ := C.two_mul_pow_le_M_mul_R_mul_pow n n
+    have h₅ := Nat.pow_le_pow_right C.L_pos hin
+    omega
 
 /-- **A site within `M R_n a_n` of `X^{∼-(d+1)}` lies in `X^{∼-d}`**: the complement of `X^{∼-d}` is
 further away, by one layer of cubes of `𝗋_n`. -/

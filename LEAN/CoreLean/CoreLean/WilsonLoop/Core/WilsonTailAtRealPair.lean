@@ -91,7 +91,7 @@ theorem IsWilsonMoveSmall.of_le {C : CubeSystem} {n : ℕ} {P : OperationParams}
     pow_mul_le := h.pow_mul_le.trans (by linarith)
     pow_mul_R_le := h.pow_mul_R_le.trans (by linarith)
     labelMoveSize_le :=
-      (labelMoveSize_mono hKc' hKc hC₂₄ h.rc_pos.le).trans (h.labelMoveSize_le.trans hx) }
+      (labelMoveSize_mono hKc' hKc hC₂₄ h.rc_pos.le le_rfl).trans (h.labelMoveSize_le.trans hx) }
 
 section Main
 

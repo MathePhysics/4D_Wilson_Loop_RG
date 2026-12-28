@@ -199,8 +199,8 @@ theorem ρ_lt : p.ρ < p.rd := by linarith [p.ρ_le, p.rd_pos]
 
 /-- `η_c ≥ 0`. -/
 theorem bound_nonneg {C₂₄ Kc δ : ℝ} (hC₂₄ : 0 ≤ C₂₄) (hKc : 0 ≤ Kc) : 0 ≤ p.bound C₂₄ Kc δ :=
-  le_trans (by positivity) (le_wilsonComplexBound_one hC₂₄ hKc p.κs_nonneg p.εh_nonneg p.β_nonneg
-    p.ε_pos.le p.rd_pos.le p.ρ_pos.le).2.2.2
+  (wilsonExpTerm_nonneg zero_le_one).trans (wilsonExpTerm_le_wilsonComplexBound zero_le_one hC₂₄ hKc
+    p.κs_nonneg p.εh_nonneg p.β_nonneg p.ε_pos.le p.rd_pos.le p.ρ_pos.le)
 
 /-- `‖B'‖_∞ ≤ δ'_n`. -/
 theorem norm_fst_le : ‖p.x.1‖ ≤ p.P.δ' p.n := by
@@ -254,8 +254,8 @@ theorem norm_lt : ‖p.x‖ < p.rd := by
 theorem isPairCentre {c₁₀ : ℝ} (hc : c ≤ c₁₀) :
     p.hX.IsPairCentre p.hL p.𝔫 K Kd p.R c₉ B₈ c₁₀ p.rd (2 * a) p.V p.F.toComplex p.Z where
   pos := p.rd_pos
-  pow_sixteen := h.isWilsonComplexSmall.pow_sixteen.trans (by linarith)
-  pow_five := h.isWilsonComplexSmall.pow_five.trans (by linarith)
+  pow_sixteen := h.isWilsonComplexSmall.boxGeneral_fst.trans (by linarith)
+  pow_five := h.isWilsonComplexSmall.boxGeneral_snd.trans (by linarith)
   plaqSmallOn := p.isRealFields.plaqSmallOn.mono p.ε_le
   data_eq := p.isRealPoint.centre_data
   coord_eq := p.isRealPoint.centre_coord

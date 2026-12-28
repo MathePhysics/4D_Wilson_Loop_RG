@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.LabelDataReal
 public import CoreLean.WilsonLoop.Core.LabelMoveSize
+public import CoreLean.WilsonLoop.Core.OldRegionLabelAction
 public import CoreLean.WilsonLoop.Core.WilsonTermsSmall
 
 /-!
@@ -16,10 +17,15 @@ coupling and is explicit here.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.wilsonOldPlaquetteBound`: the number `β_h`.
-* `CoreLean.WilsonLoop.wilsonComplexBound`: the number `η_c`.
+* `CoreLean.WilsonLoop.wilsonOldRegionTerm`, `CoreLean.WilsonLoop.wilsonDecrementTerm`,
+  `CoreLean.WilsonLoop.wilsonQuadraticTerm`, `CoreLean.WilsonLoop.wilsonExpTerm`: the four summands
+  of `η_c`.
+* `CoreLean.WilsonLoop.wilsonComplexBound`: the number `η_c`, their sum.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.wilsonOldRegionTerm_le_wilsonComplexBound` and the same for the other three
+  summands; `CoreLean.WilsonLoop.mul_wilsonComplexBound_one_le`: `C₀η₁ ≤ η_c`.
 * `AdmissibleConstants.exists_wilsonComplexBound_le` proves that `η_c` tends to zero with the
   coupling at the sizes of the pairs.
 
@@ -60,25 +66,156 @@ def wilsonOldPlaquetteBound (C : CubeSystem) (P : ROperationParams) (n : ℕ)
   (1 + κs) * εh + C₀ * (C₂₄ * (C.M : ℝ) ^ 7 * ε * ((C.L : ℝ) ^ P.depth)⁻¹ + P.δ' n +
     ∑ j ∈ Finset.Ico (P.oldOrder n) n, P.δ' j)
 
+/-- **The first summand of `η_c`** (Core, `prop:wilson-local-complex`), of the plaquettes near the
+old region: `Cg⁻²T⁴((β_h + ϑ_cL^{-N})ϑ_cL^{-N} + δ'_n(ϑ + ϑ_c)L^{-N})`, `T = LMR_{h+1}`. -/
+def wilsonOldRegionTerm (C : CubeSystem) (P : ROperationParams) (n : ℕ)
+    (C₀ C₂₄ κs g εh ε ρ : ℝ) : ℝ :=
+  C₀ * (g ^ 2)⁻¹ * (C.L * C.M * C.R (P.oldOrder n + 1)) ^ 4 *
+    ((wilsonOldPlaquetteBound C P n C₀ C₂₄ κs εh ε +
+        C₂₄ * (C.M : ℝ) ^ 7 * ρ * ((C.L : ℝ) ^ P.depth)⁻¹) *
+        (C₂₄ * (C.M : ℝ) ^ 7 * ρ * ((C.L : ℝ) ^ P.depth)⁻¹) +
+      P.δ' n * (C₂₄ * (C.M : ℝ) ^ 7 * ε + C₂₄ * (C.M : ℝ) ^ 7 * ρ) *
+        ((C.L : ℝ) ^ P.depth)⁻¹)
+
+/-- **The second summand of `η_c`** (Core, `prop:wilson-local-complex`), of the change of the
+coupling: `C(N + 1)β_max(LMR_n)⁴N(t_X + b₀)(t_X + b₀ + δ'_n)`. -/
+def wilsonDecrementTerm (C : CubeSystem) (P : ROperationParams) (n : ℕ)
+    (C₀ δ C₂₄ Kc β ε rd : ℝ) : ℝ :=
+  C₀ * (P.depth + 1) * β * (C.L * C.M * C.R n) ^ 4 * P.depth *
+    (Label.labelDataSize C P n δ ε + labelMoveSize C P.toOperationParams Kc C₂₄ rd) *
+    (Label.labelDataSize C P n δ ε + labelMoveSize C P.toOperationParams Kc C₂₄ rd + P.δ' n)
+
+/-- **The third summand of `η_c`** (Core, `prop:wilson-local-complex`), of the order at least two in
+the fields: `C(LMR_n)⁴NK_⋄^{2N+2}M^{14}g⁻²δ'_n²ρ_c/r_⋄`. -/
+def wilsonQuadraticTerm (C : CubeSystem) (P : ROperationParams) (n : ℕ)
+    (C₀ Kc g rd ρ : ℝ) : ℝ :=
+  C₀ * (C.L * C.M * C.R n) ^ 4 * P.depth * Kc ^ (2 * P.depth + 2) * (C.M : ℝ) ^ 14 *
+    (g ^ 2)⁻¹ * P.δ' n ^ 2 * ρ / rd
+
+/-- **The last summand `ω'` of `η_c`** (Core, `prop:wilson-local-complex`), explicit here:
+`C(N + 1)g⁻²T⁴e^{-δT}`, `T = LMR_{h+1}`. -/
+def wilsonExpTerm (C : CubeSystem) (P : ROperationParams) (n : ℕ) (C₀ δ g : ℝ) : ℝ :=
+  C₀ * (P.depth + 1) * (g ^ 2)⁻¹ * (C.L * C.M * C.R (P.oldOrder n + 1)) ^ 4 *
+    Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1))))
+
 /-- **The number `η_c` of `prop:wilson-local-complex`** (Core), for the coupling `g = g_n`, the
 threshold `εh = ε_h` of the order `h = n - N`, the bound `β = β_max` of the decrements, the bound
 `ε` of the plaquettes of `V`, the radius `rd = r_⋄` and the bound `ρ = ρ_c` of `𝔠`.  The number
 `ρ_⋄` of `cor:label-data-orders` is `2L²B₆b₀`, `b₀` as `labelMoveSize`; its factor is in `C₀`. -/
 def wilsonComplexBound (C : CubeSystem) (P : ROperationParams) (n : ℕ)
     (C₀ δ C₂₄ Kc κs g εh β ε rd ρ : ℝ) : ℝ :=
-  C₀ * (g ^ 2)⁻¹ * (C.L * C.M * C.R (P.oldOrder n + 1)) ^ 4 *
-      ((wilsonOldPlaquetteBound C P n C₀ C₂₄ κs εh ε +
-          C₂₄ * (C.M : ℝ) ^ 7 * ρ * ((C.L : ℝ) ^ P.depth)⁻¹) *
-          (C₂₄ * (C.M : ℝ) ^ 7 * ρ * ((C.L : ℝ) ^ P.depth)⁻¹) +
-        P.δ' n * (C₂₄ * (C.M : ℝ) ^ 7 * ε + C₂₄ * (C.M : ℝ) ^ 7 * ρ) *
-          ((C.L : ℝ) ^ P.depth)⁻¹) +
-    C₀ * (P.depth + 1) * β * (C.L * C.M * C.R n) ^ 4 * P.depth *
-      (Label.labelDataSize C P n δ ε + labelMoveSize C P.toOperationParams Kc C₂₄ rd) *
-      (Label.labelDataSize C P n δ ε + labelMoveSize C P.toOperationParams Kc C₂₄ rd + P.δ' n) +
-    C₀ * (C.L * C.M * C.R n) ^ 4 * P.depth * Kc ^ (2 * P.depth + 2) * (C.M : ℝ) ^ 14 *
-      (g ^ 2)⁻¹ * P.δ' n ^ 2 * ρ / rd +
-    C₀ * (P.depth + 1) * (g ^ 2)⁻¹ * (C.L * C.M * C.R (P.oldOrder n + 1)) ^ 4 *
-      Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1))))
+  wilsonOldRegionTerm C P n C₀ C₂₄ κs g εh ε ρ + wilsonDecrementTerm C P n C₀ δ C₂₄ Kc β ε rd +
+    wilsonQuadraticTerm C P n C₀ Kc g rd ρ + wilsonExpTerm C P n C₀ δ g
+
+/-! ### Each summand is at most `η_c` -/
+
+section Summands
+
+variable {C : CubeSystem} {P : ROperationParams} {n : ℕ} {C₀ δ C₂₄ Kc κ g εh β ε rd ρ : ℝ}
+
+/-- `β_h ≥ 0`. -/
+theorem wilsonOldPlaquetteBound_nonneg (hC₀ : 0 ≤ C₀) (hC₂₄ : 0 ≤ C₂₄) (hκ : 0 ≤ κ)
+    (hεh : 0 ≤ εh) (hε : 0 ≤ ε) : 0 ≤ wilsonOldPlaquetteBound C P n C₀ C₂₄ κ εh ε := by
+  have := (P.δ'_pos n).le
+  have := Finset.sum_nonneg fun j (_ : j ∈ Finset.Ico (P.oldOrder n) n) ↦ (P.δ'_pos j).le
+  unfold wilsonOldPlaquetteBound
+  positivity
+
+/-- The first summand of `η_c` is not negative. -/
+theorem wilsonOldRegionTerm_nonneg (hC₀ : 0 ≤ C₀) (hC₂₄ : 0 ≤ C₂₄) (hκ : 0 ≤ κ) (hεh : 0 ≤ εh)
+    (hε : 0 ≤ ε) (hρ : 0 ≤ ρ) : 0 ≤ wilsonOldRegionTerm C P n C₀ C₂₄ κ g εh ε ρ := by
+  have := (P.δ'_pos n).le
+  have := wilsonOldPlaquetteBound_nonneg (C := C) (P := P) (n := n) hC₀ hC₂₄ hκ hεh hε
+  unfold wilsonOldRegionTerm
+  positivity
+
+/-- The second summand of `η_c` is not negative. -/
+theorem wilsonDecrementTerm_nonneg (hC₀ : 0 ≤ C₀) (hC₂₄ : 0 ≤ C₂₄) (hKc : 0 ≤ Kc) (hβ : 0 ≤ β)
+    (hε : 0 ≤ ε) (hrd : 0 ≤ rd) : 0 ≤ wilsonDecrementTerm C P n C₀ δ C₂₄ Kc β ε rd := by
+  have := (P.δ'_pos n).le
+  have := Label.labelDataSize_nonneg (C := C) (P := P) (n := n) (δ := δ) hε
+  have := labelMoveSize_nonneg (C := C) (P := P.toOperationParams) hKc hC₂₄ hrd
+  unfold wilsonDecrementTerm
+  positivity
+
+/-- The third summand of `η_c` is not negative. -/
+theorem wilsonQuadraticTerm_nonneg (hC₀ : 0 ≤ C₀) (hKc : 0 ≤ Kc) (hrd : 0 ≤ rd) (hρ : 0 ≤ ρ) :
+    0 ≤ wilsonQuadraticTerm C P n C₀ Kc g rd ρ := by
+  unfold wilsonQuadraticTerm
+  positivity
+
+/-- The last summand of `η_c` is not negative. -/
+theorem wilsonExpTerm_nonneg (hC₀ : 0 ≤ C₀) : 0 ≤ wilsonExpTerm C P n C₀ δ g := by
+  unfold wilsonExpTerm
+  positivity
+
+/-- The first summand is at most `η_c`. -/
+theorem wilsonOldRegionTerm_le_wilsonComplexBound (hC₀ : 0 ≤ C₀) (hC₂₄ : 0 ≤ C₂₄) (hKc : 0 ≤ Kc)
+    (hβ : 0 ≤ β) (hε : 0 ≤ ε) (hrd : 0 ≤ rd) (hρ : 0 ≤ ρ) :
+    wilsonOldRegionTerm C P n C₀ C₂₄ κ g εh ε ρ ≤
+      wilsonComplexBound C P n C₀ δ C₂₄ Kc κ g εh β ε rd ρ := by
+  rw [wilsonComplexBound]
+  linarith [wilsonDecrementTerm_nonneg (C := C) (P := P) (n := n) (δ := δ) hC₀ hC₂₄ hKc hβ hε hrd,
+    wilsonQuadraticTerm_nonneg (C := C) (P := P) (n := n) (g := g) hC₀ hKc hrd hρ,
+    wilsonExpTerm_nonneg (C := C) (P := P) (n := n) (δ := δ) (g := g) hC₀]
+
+/-- The second summand is at most `η_c`. -/
+theorem wilsonDecrementTerm_le_wilsonComplexBound (hC₀ : 0 ≤ C₀) (hC₂₄ : 0 ≤ C₂₄) (hKc : 0 ≤ Kc)
+    (hκ : 0 ≤ κ) (hεh : 0 ≤ εh) (hε : 0 ≤ ε) (hrd : 0 ≤ rd) (hρ : 0 ≤ ρ) :
+    wilsonDecrementTerm C P n C₀ δ C₂₄ Kc β ε rd ≤
+      wilsonComplexBound C P n C₀ δ C₂₄ Kc κ g εh β ε rd ρ := by
+  rw [wilsonComplexBound]
+  linarith [wilsonOldRegionTerm_nonneg (C := C) (P := P) (n := n) (g := g) hC₀ hC₂₄ hκ hεh hε hρ,
+    wilsonQuadraticTerm_nonneg (C := C) (P := P) (n := n) (g := g) hC₀ hKc hrd hρ,
+    wilsonExpTerm_nonneg (C := C) (P := P) (n := n) (δ := δ) (g := g) hC₀]
+
+/-- The third summand is at most `η_c`. -/
+theorem wilsonQuadraticTerm_le_wilsonComplexBound (hC₀ : 0 ≤ C₀) (hC₂₄ : 0 ≤ C₂₄) (hKc : 0 ≤ Kc)
+    (hκ : 0 ≤ κ) (hεh : 0 ≤ εh) (hβ : 0 ≤ β) (hε : 0 ≤ ε) (hrd : 0 ≤ rd) (hρ : 0 ≤ ρ) :
+    wilsonQuadraticTerm C P n C₀ Kc g rd ρ ≤
+      wilsonComplexBound C P n C₀ δ C₂₄ Kc κ g εh β ε rd ρ := by
+  rw [wilsonComplexBound]
+  linarith [wilsonOldRegionTerm_nonneg (C := C) (P := P) (n := n) (g := g) hC₀ hC₂₄ hκ hεh hε hρ,
+    wilsonDecrementTerm_nonneg (C := C) (P := P) (n := n) (δ := δ) hC₀ hC₂₄ hKc hβ hε hrd,
+    wilsonExpTerm_nonneg (C := C) (P := P) (n := n) (δ := δ) (g := g) hC₀]
+
+/-- The last summand is at most `η_c`. -/
+theorem wilsonExpTerm_le_wilsonComplexBound (hC₀ : 0 ≤ C₀) (hC₂₄ : 0 ≤ C₂₄) (hKc : 0 ≤ Kc)
+    (hκ : 0 ≤ κ) (hεh : 0 ≤ εh) (hβ : 0 ≤ β) (hε : 0 ≤ ε) (hrd : 0 ≤ rd) (hρ : 0 ≤ ρ) :
+    wilsonExpTerm C P n C₀ δ g ≤ wilsonComplexBound C P n C₀ δ C₂₄ Kc κ g εh β ε rd ρ := by
+  rw [wilsonComplexBound]
+  linarith [wilsonOldRegionTerm_nonneg (C := C) (P := P) (n := n) (g := g) hC₀ hC₂₄ hκ hεh hε hρ,
+    wilsonDecrementTerm_nonneg (C := C) (P := P) (n := n) (δ := δ) hC₀ hC₂₄ hKc hβ hε hrd,
+    wilsonQuadraticTerm_nonneg (C := C) (P := P) (n := n) (g := g) hC₀ hKc hrd hρ]
+
+/-- The first summand grows at least linearly in `C₀ ≥ 1`. -/
+theorem mul_wilsonOldRegionTerm_one_le (hC₀ : 1 ≤ C₀) (hC₂₄ : 0 ≤ C₂₄) (hε : 0 ≤ ε)
+    (hρ : 0 ≤ ρ) : C₀ * wilsonOldRegionTerm C P n 1 C₂₄ κ g εh ε ρ ≤
+      wilsonOldRegionTerm C P n C₀ C₂₄ κ g εh ε ρ := by
+  have hd := (P.δ'_pos n).le
+  have hq' : 0 ≤ ∑ j ∈ Finset.Ico (P.oldOrder n) n, P.δ' j :=
+    Finset.sum_nonneg fun j _ ↦ (P.δ'_pos j).le
+  have hβh : wilsonOldPlaquetteBound C P n 1 C₂₄ κ εh ε ≤
+      wilsonOldPlaquetteBound C P n C₀ C₂₄ κ εh ε := by
+    unfold wilsonOldPlaquetteBound
+    gcongr
+  unfold wilsonOldRegionTerm
+  rw [one_mul, ← mul_assoc, ← mul_assoc]
+  gcongr
+
+/-- `C₀η₁ ≤ η_c`, where `η₁` is the number `η_c` for the constant `1`, if `C₀ ≥ 1`.  The other
+summands are linear in `C₀`. -/
+theorem mul_wilsonComplexBound_one_le (hC₀ : 1 ≤ C₀) (hC₂₄ : 0 ≤ C₂₄) (hε : 0 ≤ ε)
+    (hρ : 0 ≤ ρ) :
+    C₀ * wilsonComplexBound C P n 1 δ C₂₄ Kc κ g εh β ε rd ρ ≤
+      wilsonComplexBound C P n C₀ δ C₂₄ Kc κ g εh β ε rd ρ := by
+  have h := mul_wilsonOldRegionTerm_one_le (C := C) (P := P) (n := n) (κ := κ) (g := g)
+    (εh := εh) hC₀ hC₂₄ hε hρ
+  rw [wilsonComplexBound, wilsonComplexBound, wilsonDecrementTerm, wilsonDecrementTerm,
+    wilsonQuadraticTerm, wilsonQuadraticTerm, wilsonExpTerm, wilsonExpTerm]
+  linear_combination h
+
+end Summands
 
 /-! ### The four terms at one coupling
 
@@ -232,7 +369,8 @@ private theorem wilsonComplexBound_le {C : CubeSystem} {P : ROperationParams} {n
   have hCy := hC.trans hxy
   have hNy := hN.trans hxy
   have hdy := hdx.trans (hscale hu huy)
-  rw [wilsonComplexBound, show 2 * P.depth + 2 = (P.depth + 1) * 2 by omega, pow_mul]
+  rw [wilsonComplexBound, wilsonOldRegionTerm, wilsonDecrementTerm, wilsonQuadraticTerm,
+    wilsonExpTerm, show 2 * P.depth + 2 = (P.depth + 1) * 2 by omega, pow_mul]
   refine add_le_add (add_le_add (add_le_add ?_ ?_) ?_) ?_
   · exact wilsonComplex_old_le hx ht hu hv hw hD hg hC₀ hC (by positivity) hV hκ hκ₁
       hE hEx hd₀ hdx hs hsx (by positivity) hθ (by positivity) hφ

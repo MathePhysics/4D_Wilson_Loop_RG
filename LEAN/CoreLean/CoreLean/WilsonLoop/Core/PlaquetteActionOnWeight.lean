@@ -11,6 +11,8 @@ public import CoreLean.WilsonLoop.Core.PlaquetteActionOn
 
 * `CoreLean.WilsonLoop.plaquetteActionOn_add_weight`, `plaquetteActionOn_sub_weight`,
   `plaquetteActionOn_smul_weight`, `plaquetteAction_sum`.
+* `CoreLean.WilsonLoop.plaquetteActionOn_eq_ite_of_subset`: the action of the plaquettes in
+  a subset.
 * `CoreLean.WilsonLoop.plaquetteActionOn_single`: the weight `1` at one plaquette.
 * `CoreLean.WilsonLoop.plaquetteAction_eq_sum_fiber`: the splitting by the layers.
 
@@ -44,6 +46,18 @@ theorem plaquetteActionOn_sub_weight :
 theorem plaquetteActionOn_smul_weight (g : ℝ) :
     plaquetteActionOn W (g • ζ) U = g * plaquetteActionOn W ζ U := by
   simp only [plaquetteActionOn, Pi.smul_apply, smul_eq_mul, Complex.ofReal_mul, mul_assoc, mul_sum]
+
+omit W ζ' in
+/-- **The weighted action of the plaquettes in a subset** `Y ⊆ W` is the action on `W` with the
+weight cut off to them. -/
+theorem plaquetteActionOn_eq_ite_of_subset {Y W : Finset (Site m)} (h : Y ⊆ W) :
+    plaquetteActionOn Y ζ U =
+      plaquetteActionOn W (fun p ↦ if p ∈ plaquettesIn Y then ζ p else 0) U := by
+  have hYW : plaquettesIn Y ⊆ plaquettesIn W := fun p hp ↦
+    mem_plaquettesIn.2 ⟨(mem_plaquettesIn.1 hp).1, (mem_plaquettesIn.1 hp).2.trans h⟩
+  rw [plaquetteActionOn, plaquetteActionOn, ← sum_subset hYW fun p _ hp ↦ by
+    rw [ite_eq_right hp, Complex.ofReal_zero, zero_mul]]
+  exact sum_congr rfl fun p hp ↦ by rw [ite_eq_left hp]
 
 omit W ζ ζ' U in
 /-- The action on a support with the weight `1` of one of its plaquettes is the term of this

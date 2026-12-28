@@ -15,7 +15,7 @@ label at a complex pair differ from those at the centre.
 ## Main statements
 
 * `CoreLean.WilsonLoop.le_labelMoveSize`: `(1 + C₂₄M⁷)r_⋄ ≤ b₀`.
-* `CoreLean.WilsonLoop.labelMoveSize_mono`: `b₀` increases with `K_⋄`.
+* `CoreLean.WilsonLoop.labelMoveSize_mono`, `CoreLean.WilsonLoop.labelMoveSize_nonneg`.
 
 ## References
 
@@ -40,11 +40,20 @@ theorem le_labelMoveSize {C : CubeSystem} {P : OperationParams} {Kc C₂₄ rc :
     (1 + C₂₄ * (C.M : ℝ) ^ 7) * rc ≤ labelMoveSize C P Kc C₂₄ rc :=
   le_mul_of_one_le_left (by positivity) (one_le_pow₀ hKc)
 
-/-- `b₀` increases with `K_⋄ ≥ 0`. -/
-theorem labelMoveSize_mono {C : CubeSystem} {P : OperationParams} {Kc Kc' C₂₄ rc : ℝ}
-    (hKc : 0 ≤ Kc) (h : Kc ≤ Kc') (hC₂₄ : 0 ≤ C₂₄) (hrc : 0 ≤ rc) :
-    labelMoveSize C P Kc C₂₄ rc ≤ labelMoveSize C P Kc' C₂₄ rc := by
+/-- `labelMoveSize` increases with `K_⋄` and with the radius. -/
+theorem labelMoveSize_mono {C : CubeSystem} {P : OperationParams} {Kc Kc' C₂₄ rd rd' : ℝ}
+    (hKc : 0 ≤ Kc) (hK : Kc ≤ Kc') (hC₂₄ : 0 ≤ C₂₄) (hrd : 0 ≤ rd) (h : rd ≤ rd') :
+    labelMoveSize C P Kc C₂₄ rd ≤
+      labelMoveSize C P Kc' C₂₄ rd' := by
+  have := hKc.trans hK
   unfold labelMoveSize
   gcongr
+
+/-- `b₀ ≥ 0`. -/
+theorem labelMoveSize_nonneg {C : CubeSystem} {P : OperationParams} {Kc C₂₄ rd : ℝ}
+    (hKc : 0 ≤ Kc) (hC₂₄ : 0 ≤ C₂₄) (hrd : 0 ≤ rd) :
+    0 ≤ labelMoveSize C P Kc C₂₄ rd := by
+  unfold labelMoveSize
+  positivity
 
 end CoreLean.WilsonLoop

@@ -5,7 +5,6 @@ public import CoreLean.WilsonLoop.Core.CollarStageAction
 public import CoreLean.WilsonLoop.Core.LumpedActionPair
 public import CoreLean.WilsonLoop.Core.WilsonTailAtData
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
-public import CoreLean.WilsonLoop.Lattice.ConfigMoveMove
 
 /-!
 # The lumped action in the outer collar of a component — `prop:wilson-local-complex`, Step B
@@ -18,7 +17,6 @@ plaquettes with `χ_in = 0` depends on `x` through the exponential `e^{-δMR_n}`
 
 ## Main statements
 
-* `CoreLean.GaugeGroup.IsMoveOn.exists_eq_expU_mul`: the quotient of two moves of one configuration.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.mem_bondsMeeting_of_labelDataFamily_ne` and
   `CoreLean.WilsonLoop.Label.IsSmallOld.le_dinf_of_labelDataFamily_ne`: the bonds at which the data
   depend on `x`, and their distance from the complement of `X`.
@@ -44,50 +42,12 @@ open Blocks _root_.CoreLean.GaugeGroup
 
 variable {N : ℕ} {G : GaugeGroup N}
 
-/-- **The quotient of two moves of one configuration** (Core, `lem:product`): if `W₁` and `W₂` are
-moves of `V` by at most `ε₁` and `ε₂` with `ε₁ + ε₂ ≤ 1/256`, then `W₂ = e^{iY}W₁` with
-`‖Y‖ ≤ (5/4)(ε₁ + ε₂)`. -/
-theorem _root_.CoreLean.GaugeGroup.IsMoveOn.exists_eq_expU_mul [NeZero N] {m : ℕ}
-    {T : Finset (Fin 4 × Site m)} {V W₁ W₂ : Config N m} {ε₁ ε₂ : ℝ} (h₁ : G.IsMoveOn T V ε₁ W₁)
-    (h₂ : G.IsMoveOn T V ε₂ W₂) (hε : ε₁ + ε₂ ≤ 1 / 256) {b : Fin 4 × Site m} (hb : b ∈ T) :
-    ∃ Y : Matrix (Fin N) (Fin N) ℂ, ‖Y‖ ≤ 5 / 4 * (ε₁ + ε₂) ∧
-      W₂ b.1 b.2 = expU (Complex.I • Y) * W₁ b.1 b.2 := by
-  obtain ⟨Y₁, -, hY₁, e₁⟩ := h₁ b hb
-  obtain ⟨Y₂, -, hY₂, e₂⟩ := h₂ b hb
-  have hle : ‖Y₂‖ + ‖-Y₁‖ ≤ ε₁ + ε₂ := by rw [norm_neg]; linarith
-  obtain ⟨e, hY⟩ := LatticeKappa.expU_mul_expU_of_add_le (hle.trans hε)
-  refine ⟨_, hY.trans (by gcongr), ?_⟩
-  rw [← e, e₁, e₂, smul_neg, ← expU_inv, mul_assoc, inv_mul_cancel_left]
-
 namespace Label
 
 /-! ### The bonds at which the data depend on the fields of the component -/
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
   {X : Finset (C.pi n ℓ.ord_le).Idx}
-
-/-- **The bonds with an end in `X^{∼-2}`** of the layers `i ≤ n` start at a distance of at least
-`M R_n a_n` from the complement of `X`. -/
-theorem le_dinf_centre_of_mem_bondsMeeting_componentInterior_two {i : ℕ} (hi : i ≤ C.k)
-    (hin : i ≤ n) {b : Fin 4 × Site (C.cellNum i)}
-    (hb : b ∈ C.bondsMeeting i hi (ℓ.componentInterior X 2)) {y : Site C.size}
-    (hy : y ∉ (C.pi n ℓ.ord_le).unionSites X) :
-    C.M * C.R n * C.L ^ n ≤ dinf ((C.cells i hi).centre b.2) y := by
-  have hd {x : Site C.size} (hx : x ∈ ℓ.componentInterior X 2) :
-      2 * (C.M * C.R n * C.L ^ n) ≤ dinf x y :=
-    (distGE_componentInterior X 2 x hx y (mem_compl.2 hy)).trans (Nat.sub_le _ _)
-  rcases Scales.mem_bondsMeeting.1 hb with h | h
-  · have := hd h
-    omega
-  · have h₁ := hd h
-    have h₂ : dinf ((C.cells i hi).centre b.2) ((C.cells i hi).centre (b.2 + unit _ b.1)) ≤
-        C.L ^ i := (C.cells i hi).dinf_centre_add_unit_le b.2 b.1
-    have h₃ := dinf_triangle ((C.cells i hi).centre (b.2 + unit _ b.1))
-      ((C.cells i hi).centre b.2) y
-    rw [dinf_comm] at h₂
-    have h₄ := C.two_mul_pow_le_M_mul_R_mul_pow n n
-    have h₅ := Nat.pow_le_pow_right C.L_pos hin
-    omega
 
 namespace IsSmallOld
 
@@ -251,7 +211,7 @@ theorem HasSupportMovedMinimiser.exists_norm_lumpedAction_collar_sub_le
         C₁ * (5 / 2) * w₀ * s * (C.L * C.M * C.R n) ^ 4 * Real.exp (-(δ * (C.M * C.R n))) :=
     (H hMc hϱ h𝔫 h𝔱 (by positivity) (by linarith) hZ.isRegularCentre (Nat.zero_le _) hs₀.le
       (by linarith) (κ := 5 / 4 * (s + s)) ⟨by positivity, hmove hzero, hmove hx, fun i hi b hb ↦
-        (hmove hzero i hi).exists_eq_expU_mul (hmove hx i hi) (by linarith) hb⟩ (by linarith)
+        (hmove hzero i hi).exists_move_between (hmove hx i hi) (by linarith) hb⟩ (by linarith)
       (fun i hi b hb hne y hyX ↦ hX.le_dinf_of_labelDataFamily_ne hL 𝔫 Z V _ F (Nat.zero_le _) hi hb
         hne hyX) hw₀ hζ hζc).trans_eq (by ring)
   refine ⟨fun hx ↦ hs ▸ key hx, ?_⟩
