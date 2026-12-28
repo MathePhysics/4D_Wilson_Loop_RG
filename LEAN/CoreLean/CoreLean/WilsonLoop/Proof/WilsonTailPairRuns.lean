@@ -103,7 +103,7 @@ def Label.RChoice.IsWilsonTailPairTerm {r : ℝ} {L : ℕ} {S : ParameterSystem}
     hρ.IsWilsonTailCentreAt hL 𝔫 R hX 𝒵 f K Kd ν c₉ B₈ ϑ₁ aᵥ ε εs (CR * α)
       (BΛ ((1 + ν.βd) / 2) * (S.M * α)) ⟨Data.averages 𝔫.cubeTest.hr U₀, U₀, Kd.Cd * εs, Kd.B₆⟩
       ⟨Data.averages 𝔫.cubeTest.hr U₀, U₀, Kd.Cd * εs, Kd.B₆⟩ U₀ ∧
-    hρ.HasWilsonTailAtRealPairs hL 𝔫 R X 𝒵 f K hr Kd ν c₉ B₈ C₂₄ C₃ ϑ₁ c ε (CR * α)
+    hρ.HasWilsonTailAtRealPairs hL 𝔫 R X 𝒵 f K hr Kd ν c₉ B₈ C₂₄ C₃ ϑ₁ aᵥ c ε (CR * α)
       (BΛ ((1 + ν.βd) / 2) * (S.M * α)) β ⟨Data.averages 𝔫.cubeTest.hr U₀, U₀, Kd.Cd * εs, Kd.B₆⟩
       ⟨Data.averages 𝔫.cubeTest.hr U₀, U₀, Kd.Cd * εs, Kd.B₆⟩ U
 
@@ -137,7 +137,7 @@ theorem Label.RChoice.IsWilsonTailPairTerm.exists_hasWilsonTailAtRealPairs_restr
     ∃ 𝒵 : ℓ.BodyCentre (c'.op n).toOperationParams G 𝔫.cubeTest.hG,
       hρ.IsWilsonTailCentreAt hL 𝔫 R hX 𝒵 f K Kd ν c₉ B₈ ϑ₁ aᵥ ε εs (CR * α)
         (BΛ ((1 + ν.βd) / 2) * (S.M * α)) Zr Zr (Un.extend 1) ∧
-      hρ.HasWilsonTailAtRealPairs hL 𝔫 R X 𝒵 f K hr Kd ν c₉ B₈ C₂₄ C₃ ϑ₁ c ε (CR * α)
+      hρ.HasWilsonTailAtRealPairs hL 𝔫 R X 𝒵 f K hr Kd ν c₉ B₈ C₂₄ C₃ ϑ₁ aᵥ c ε (CR * α)
         (BΛ ((1 + ν.βd) / 2) * (S.M * α)) β Zr Zr (SupportField.restrict Y (Un.extend 1)) :=
   hZr ▸ h hVn hX hY rfl ((SupportField.restrict_extend 1 Un).trans hUn) hf
 

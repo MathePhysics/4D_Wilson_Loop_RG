@@ -487,6 +487,8 @@ theorem componentAttachments : True := by
   -- the fields of the chain at a real pair (lem:kept-anchors(i)), and the case of the trivial pair
   have _ := @Label.AreSmallOld.AreRealBodyFields.spacing_mul_norm_le
   have _ := @Label.AreSmallOld.areRealBodyFields_one
+  -- with it the number ω'_T at the real points of the set `𝔈_n(Y; θρ)`, for small couplings
+  have _ := @MinimiserConstants.exists_hasWilsonBodyOuterBound_of_isWilsonTailBound
   -- the condition of the chain on the full configuration, from the Wilson part and at the new
   -- background
   have _ := @Label.AreSmallOld.IsWilsonTailAt.isRegularMinimiser_full

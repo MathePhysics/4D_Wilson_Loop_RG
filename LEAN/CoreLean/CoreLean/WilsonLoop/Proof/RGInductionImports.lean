@@ -300,6 +300,7 @@ public import CoreLean.WilsonLoop.Core.WilsonTailReal
 public import CoreLean.WilsonLoop.Core.WilsonTailRestriction
 public import CoreLean.WilsonLoop.Core.WilsonBasePlaquettes
 public import CoreLean.WilsonLoop.Core.WilsonBodyOuter
+public import CoreLean.WilsonLoop.Core.WilsonBodyOuterAtConstructionPairs
 public import CoreLean.WilsonLoop.Core.WilsonBodyOuterAtPair
 public import CoreLean.WilsonLoop.Core.WilsonBodyOuterData
 public import CoreLean.WilsonLoop.Core.WilsonPartLocality
