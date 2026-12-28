@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.RepConstCharacter
 public import CoreLean.WilsonLoop.Proof.ConfinedHistoryVolume
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.RGExistence
+public import CoreLean.WilsonLoop.Proof.StoppingQuantitiesAdd
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 
 /-!
@@ -225,7 +226,11 @@ theorem exists_eventually_hasStoppingTermBounds_of_hasDensities (G : GaugeGroup 
   -- eq:attached-weight, so that a bound of the terms with the weights of the source is a bound with
   -- those of `TermBound`.
   have _ := @Label.ConfinedRelics.attachedWeight_eq_exp_mul_historyVolume
-  -- The bounds depend on the ensemble through its data only: `c_π` is a function of `χ_π`.
+  -- The bounds on `ℓ₀` and on the other terms are proved with quantities of their own, which are
+  -- added; both depend on the ensemble through its data only, since `c_π` is a function of `χ_π`.
+  have _ := @RGConstruction.StoppingQuantities.add
+  have _ := @StoppingTerms.TermBound.mono
+  have _ := @StoppingTerms.LeadingWordBound.mono
   have _ := @Irrep.repConst_eq_of_character_eq
   -- the densities `ϱ^h_n` and the numerator `N_n` ([WL] `def:construction`, `sec:two-integrals`),
   -- for the labelled terms of `StoppingTerms`: the step data exist along the run, the factor
