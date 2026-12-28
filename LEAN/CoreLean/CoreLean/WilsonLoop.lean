@@ -1763,6 +1763,7 @@ public import CoreLean.WilsonLoop.Core.LocalFamilyChain
 public import CoreLean.WilsonLoop.Core.LocalFormulaSymbol
 public import CoreLean.WilsonLoop.Core.LocalHaarBlocks
 public import CoreLean.WilsonLoop.Core.LocalHaarBlocksRest
+public import CoreLean.WilsonLoop.Core.LocalPartInequality
 public import CoreLean.WilsonLoop.Core.LocalQuadraticSum
 public import CoreLean.WilsonLoop.Core.LocalReference
 public import CoreLean.WilsonLoop.Core.LocalRegularTerms
@@ -1958,6 +1959,7 @@ public import CoreLean.WilsonLoop.Core.OldOperationComponents
 public import CoreLean.WilsonLoop.Core.OldOperationMarks
 public import CoreLean.WilsonLoop.Core.OldPotentialsAtBackground
 public import CoreLean.WilsonLoop.Core.OldRegionAction
+public import CoreLean.WilsonLoop.Core.OldRegionActionBound
 public import CoreLean.WilsonLoop.Core.OldRegionBoxAction
 public import CoreLean.WilsonLoop.Core.OldRegionCollar
 public import CoreLean.WilsonLoop.Core.OldRegionDistance

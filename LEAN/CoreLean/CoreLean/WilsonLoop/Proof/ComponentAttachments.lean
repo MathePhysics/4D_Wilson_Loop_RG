@@ -302,6 +302,10 @@ theorem componentAttachments : True := by
   -- (step (5) of the local part of prop:lumped-real)
   have _ := @MinimiserConstants.exists_norm_shell_sub_le
   have _ := @HasSupportMovedMinimiser.exists_norm_outerAction_sub_le
+  -- the actions of the old region with the number ω' (steps (2) and (6)), and the inequality of the
+  -- local part from the six steps
+  have _ := @HasSupportMovedMinimiser.exists_norm_oldRegionAction_sub_le
+  have _ := @Label.IsSmallOld.re_localWilsonPartInner_le
   -- lem:wilson-tail at a real pair, for the local part with the inner coupling and with a bound
   -- uniform in `n`, for prop:lumped-real; and for the local part with the coupling of the label
   have _ := @MinimiserConstants.exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds
