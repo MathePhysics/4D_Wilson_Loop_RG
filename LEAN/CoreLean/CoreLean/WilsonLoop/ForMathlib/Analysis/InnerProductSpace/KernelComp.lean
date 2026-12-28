@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.KernelOperator
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.Data.ZMod.Defs
 
 /-!
 # Composition and powers of continuous kernels
@@ -25,6 +26,8 @@ operator of `k` (`MeasureTheory.kernelOperator_kernelPow`).
 * `MeasureTheory.kernelPow_add`: `k^{m + n} = k^m ∘ k^n` for `m, n ≥ 1`.
 * `MeasureTheory.kernelPow_swap`: the powers of a symmetric kernel are symmetric.
 * `MeasureTheory.kernelPow_ofReal`: the powers of a real kernel are real.
+* `MeasureTheory.lintegral_mul_prod_kernel_cycle` (`sorry`): integrating a closed chain weighted by
+  a kernel composes the kernel along its two arcs.
 * `MeasureTheory.kernelOperator_kernelComp`, `MeasureTheory.kernelOperator_kernelPow`: the
   integral operator of a composite (a power) is the composite (the power) of the operators.
 
@@ -42,6 +45,8 @@ on `X × X` measurable for the product σ-algebra, as Fubini's theorem needs.
 noncomputable section
 
 open Function
+
+open scoped ENNReal
 
 namespace MeasureTheory
 
@@ -146,6 +151,20 @@ theorem kernelPow_ofReal {k : C(X × X, ℝ)} {k' : C(X × X, 𝕜)} (h : ∀ p,
     · exact h p
     · simp only [kernelPow_succ μ _ hn, kernelComp_apply, ih, h, ← RCLike.ofReal_mul,
         integral_ofReal]
+
+/-- **Composition of a kernel around a cycle**: for a nonnegative continuous kernel `k`,
+`j, j' ≥ 1` with `j + j' = n` and a measurable `g ≥ 0`, integrating the points of a closed chain
+`x : ℤ/n → X`, weighted by `∏_t k(x_t, x_{t+1})`, composes the kernel along the two arcs from
+`x_0` to `x_j` and back:
+`∫ g(x_0, x_j) ∏_t k(x_t, x_{t+1}) dμ^n(x) = ∫∫ g(x, y) k^j(x, y) k^{j'}(y, x) dμ(x) dμ(y)`.
+By induction on the arcs, with Fubini at each step (`kernelPow_succ`); not yet proved. -/
+theorem lintegral_mul_prod_kernel_cycle {k : C(X × X, ℝ)} (hk : ∀ p, 0 ≤ k p) {n j j' : ℕ}
+    [NeZero n] (hj : j ≠ 0) (hj' : j' ≠ 0) (hn : j + j' = n) {g : X × X → ℝ≥0∞}
+    (hg : Measurable g) :
+    ∫⁻ x : ZMod n → X, g (x 0, x (j : ZMod n)) * ∏ t, ENNReal.ofReal (k (x t, x (t + 1)))
+        ∂(Measure.pi fun _ ↦ μ) =
+      ∫⁻ p, g p * ENNReal.ofReal (kernelPow μ k j p * kernelPow μ k j' p.swap) ∂μ.prod μ := by
+  sorry
 
 /-! ### The integral operators -/
 

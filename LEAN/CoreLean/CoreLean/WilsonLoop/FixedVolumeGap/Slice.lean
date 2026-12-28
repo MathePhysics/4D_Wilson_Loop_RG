@@ -18,6 +18,8 @@ the spatial part of the periods of each four-dimensional flux cocycle.
 
 * `CoreLean.WilsonLoop.TorusSite.cons t x`: the site `(t, x)`.
 * `CoreLean.WilsonLoop.TorusField.slice U t`: the spatial field of `U` on the slice at the time `t`.
+* `CoreLean.WilsonLoop.TorusField.temporal U t`: the temporal bonds from the slice at the time `t`
+  to the next one.
 * `CoreLean.WilsonLoop.TorusCochain.slice w t`: the restriction of a cochain to the spatial cells of
   the slice at the time `t`.
 * `CoreLean.WilsonLoop.CoordinatePlane.succ`: the spatial plane `(μ + 1, ν + 1)` of the plane
@@ -92,6 +94,14 @@ theorem cons_add_unit (t : ZMod n₀) (x : TorusSite m) (i : Fin d) :
     _ = cons t x + cons 0 (unit i) := cons_add _ _ _ _
     _ = cons t x + unit i.succ := congrArg (cons t x + ·) (cons_zero_single i 1)
 
+/-- A unit step in time from the slice at the time `t` lands on the slice at the time `t + 1`. -/
+theorem cons_add_one (t : ZMod n₀) (x : TorusSite m) :
+    cons (t + 1) x = cons t x + unit 0 := by
+  have h : (cons (1 : ZMod n₀) 0 : TorusSite (Fin.cons n₀ m : Fin (d + 1) → ℕ)) = unit 0 :=
+    funext fun μ ↦ Fin.cases (by simp [unit]; rfl)
+      (fun i ↦ by simp [unit, Fin.succ_ne_zero]; rfl) μ
+  rw [← h, ← cons_add, add_zero]
+
 /-- **The time** `t` of a site `(t, x)`. -/
 def time (z : TorusSite (Fin.cons n₀ m : Fin (d + 1) → ℕ)) : ZMod n₀ :=
   z 0
@@ -152,6 +162,23 @@ theorem isMarked_slice {δ : ℝ} (U : TorusField G (Fin.cons n₀ m : Fin (d + 
     (μ ν : Fin d) (x : TorusSite m) :
     (U.slice t).IsMarked δ μ ν x ↔ U.IsMarked δ μ.succ ν.succ (TorusSite.cons t x) := by
   simp [IsMarked, plaq_slice]
+
+/-- **The temporal bonds at the time `t`**: `W_t(x) = U_0(t, x)`, from the site `(t, x)` to
+`(t + 1, x)`. -/
+def temporal (U : TorusField G (Fin.cons n₀ m : Fin (d + 1) → ℕ)) (t : ZMod n₀) :
+    TorusSite m → G.carrier :=
+  fun x ↦ U 0 (TorusSite.cons t x)
+
+@[simp]
+theorem temporal_apply (U : TorusField G (Fin.cons n₀ m : Fin (d + 1) → ℕ)) (t : ZMod n₀)
+    (x : TorusSite m) : U.temporal t x = U 0 (TorusSite.cons t x) :=
+  rfl
+
+/-- The temporal bonds at a fixed time are a continuous function of the field. -/
+@[fun_prop]
+theorem continuous_temporal (t : ZMod n₀) :
+    Continuous fun U : TorusField G (Fin.cons n₀ m : Fin (d + 1) → ℕ) ↦ U.temporal t :=
+  continuous_pi fun _ ↦ continuous_apply _ |>.comp (continuous_apply _)
 
 end TorusField
 
