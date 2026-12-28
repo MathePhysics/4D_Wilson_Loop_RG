@@ -2761,12 +2761,14 @@ public import CoreLean.WilsonLoop.FixedVolumeGap.Gibbs
 public import CoreLean.WilsonLoop.FixedVolumeGap.Limit
 public import CoreLean.WilsonLoop.FixedVolumeGap.Magnetic
 public import CoreLean.WilsonLoop.FixedVolumeGap.MainTheorem
+public import CoreLean.WilsonLoop.FixedVolumeGap.MarkedCells
 public import CoreLean.WilsonLoop.FixedVolumeGap.PartitionLower
 public import CoreLean.WilsonLoop.FixedVolumeGap.Poincare
 public import CoreLean.WilsonLoop.FixedVolumeGap.Sectors
 public import CoreLean.WilsonLoop.FixedVolumeGap.Sheet
 public import CoreLean.WilsonLoop.FixedVolumeGap.Slice
 public import CoreLean.WilsonLoop.FixedVolumeGap.Sparse
+public import CoreLean.WilsonLoop.FixedVolumeGap.SparseBound
 public import CoreLean.WilsonLoop.FixedVolumeGap.Spectrum
 public import CoreLean.WilsonLoop.FixedVolumeGap.Statement
 public import CoreLean.WilsonLoop.FixedVolumeGap.Torus

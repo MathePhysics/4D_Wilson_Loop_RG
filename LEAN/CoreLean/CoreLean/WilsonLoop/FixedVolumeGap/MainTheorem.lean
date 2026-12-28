@@ -46,8 +46,8 @@ in that respect.
   `lem:sparse`, `lem:correction` and [I]);
 * `wlConstructionsAdmit_magneticCommutatorsVanish` — [FV]'s commutator estimate (fv:278), proved
   from the linear growth of the bare couplings (`magneticCommutatorsVanish_of_le`); its open
-  inputs are `lem:sparse` (`exists_torusGibbs_forall_isMarked_le`, needs [I]), the existence half
-  of `lem:correction` (`UniversalCover.fluxClasses_nonempty_of_isSparse`,
+  inputs are the existence half of `lem:correction`
+  (`UniversalCover.fluxClasses_nonempty_of_isSparse`,
   `UniversalCover.fluxClasses_slice_nonempty_of_isSparse`) and the transfer-matrix identity of
   fv:278 (`hilbertSchmidtNormSq_commutator_projection_halfPeriodTransfer`).
 
