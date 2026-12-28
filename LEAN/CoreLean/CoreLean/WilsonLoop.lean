@@ -1000,6 +1000,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.GeneralLinearG
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.PosDef
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.StarDotProduct
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCompress
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiCongr
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiMapsTo
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiScalarPart
