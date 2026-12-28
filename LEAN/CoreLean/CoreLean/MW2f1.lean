@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.MW2e11
+public import CoreLean.WalkProductI
+public import CoreLean.BlockExtensionFinal
+public import CoreLean.MW2e5
 
 @[expose] public section
 

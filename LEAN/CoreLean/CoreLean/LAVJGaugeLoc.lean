@@ -34,8 +34,7 @@ theorem VJQ_gauge_loc {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) 
       (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       22 * S.L ^ mw < S.L ^ S.mM → 3 * S.L ≤ S.L ^ mw →
@@ -63,12 +62,12 @@ theorem VJQ_gauge_loc {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) 
       ∀ (A : Form1 N (nn (hS S) S.mT S.k n)), (∀ ν z, A ν z ∈ G.lieC) →
       (1 + 2 * Lr (hS S) ^ 3 * Cb₁) * ‖(g : ℂ) • A‖ < a7 (hS S) rM →
       (1 + 2 * Lr (hS S) ^ 3 * Cb₂) * ‖(g : ℂ) • A‖ ≤ a7 (hS S) rM →
-      ∀ Φ' : Quad (walkSeq S n mw hmw hC) N, (∀ κ x, x ∈ Ys → x + unit _ κ ∈ Ys → Φ'.U κ x = ((Quad.move U v).gauge u).U κ x) →
+      ∀ Φ' : Quad (walkSeq S n mw hmw hC) N, (∀ κ x, x ∈ Ys ∩ walkZone hD RW → x + unit _ κ ∈ Ys ∩ walkZone hD RW → Φ'.U κ x = ((Quad.move U v).gauge u).U κ x) →
       VJQ S n mw hmw hC hG cset bset rM g Yr Φ' Y (AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A) =
         VJQ S n mw hmw hC hG cset bset rM g Yr (Quad.move U v) Y A := by
   obtain ⟨c, Cb₁, Cb₂, hc, hCb₁, hCb₂, H⟩ := VJQ_gauge G hG hGc hconn hN h h28 rM hrM
   refine ⟨c, Cb₁, Cb₂, hc, hCb₁, hCb₂, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 h22 h3L RW 𝔔 h𝔔 U v u hu cset bset hcO hbO g Yr Y Ys hYs
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 h22 h3L RW 𝔔 h𝔔 U v u hu cset bset hcO hbO g Yr Y Ys hYs
     hYc hYb hadm hadmu A hA hA1 hA2 Φ' hΦ'
   subst hYs
   rw [VJQ_local mw hmw hC hn hlev hD h3L hR8 h22 hG cset bset hcO hbO rM g Yr Y hYc hYb Φ' ((Quad.move U v).gauge u) hΦ'

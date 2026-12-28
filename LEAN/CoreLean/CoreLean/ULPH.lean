@@ -1,10 +1,9 @@
 module
 
-public import CoreLean.ULPG
-public import CoreLean.WalkParameterBridge
+public import CoreLean.BlockWalksTrunc
 public import CoreLean.WalkExpansionParameters
 public import CoreLean.KindSeminorm
-public import CoreLean.DataKindBlockNorm
+public import CoreLean.ULPG
 
 @[expose] public section
 

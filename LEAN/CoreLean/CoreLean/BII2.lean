@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.BlockInverseInst
 public import CoreLean.BIA2
 
 @[expose] public section

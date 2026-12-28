@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.LW1a
+public import CoreLean.BlockWalksI
+public import CoreLean.DW2a
 
 @[expose] public section
 

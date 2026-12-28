@@ -1,9 +1,9 @@
 module
 
-public import CoreLean.CauchyBanach
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.CStarAlgebra.Module.Constructions
+public import CoreLean.GridX0
 public import CoreLean.StepActHolo
 
 @[expose] public section
@@ -119,7 +119,7 @@ namespace ActStep
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
-  (A : ActStep hG rM F hj hmw hC γ CD) {Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD) {Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))}
 
 /-! ### The parts without parameters -/
 
@@ -208,7 +208,7 @@ theorem opT_norm (hSb : Sb ⊆ bStarO S n) {R' R : Set (LBond (TT))} (hR' : ∀ 
   exact h
 
 /-- The small number `ε = C₀e^{16κ}e^{-δ_IM/128}`. -/
-def epsA (_ : ActStep hG rM F hj hmw hC γ CD) (κ : ℝ) : ℝ :=
+def epsA (_ : ActStep hG rM F hj hmw hC ΩD γ CD) (κ : ℝ) : ℝ :=
   F.C₀ N * Real.exp (16 * κ) * Real.exp (-(F.δI / 16 * (1 / 8 * (S.L : ℝ) ^ S.mM)))
 
 lemma epsA_nonneg (κ : ℝ) : 0 ≤ A.epsA κ :=
@@ -349,15 +349,15 @@ end Imag
 /-! ### The form `Q(s)` and the operator `B(s)` -/
 
 /-- The bonds of `S_0` in the layer `n` of the walk sequence. -/
-abbrev u₀ (_ : ActStep hG rM F hj hmw hC γ CD) (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
+abbrev u₀ (_ : ActStep hG rM F hj hmw hC ΩD γ CD) (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
     (Z : Finset (scaleGrid S n).Idx) : Set (LBond (TT)) := ulpS S mw hmw hC (S₀ S n Sb Z)
 
 /-- The bonds of `S_1 = S ∖ S_0`. -/
-abbrev u₁ (_ : ActStep hG rM F hj hmw hC γ CD) (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
+abbrev u₁ (_ : ActStep hG rM F hj hmw hC ΩD γ CD) (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
     (Z : Finset (scaleGrid S n).Idx) : Set (LBond (TT)) := ulpS S mw hmw hC (Sb \ S₀ S n Sb Z)
 
 /-- The bonds of `S`. -/
-abbrev uS (_ : ActStep hG rM F hj hmw hC γ CD) (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) :
+abbrev uS (_ : ActStep hG rM F hj hmw hC ΩD γ CD) (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) :
     Set (LBond (TT)) := ulpS S mw hmw hC Sb
 
 /-- **`Q(s)`** (`def:fluctuation-activities`(iii)), as a symmetric matrix on the functions on `S_0`. -/

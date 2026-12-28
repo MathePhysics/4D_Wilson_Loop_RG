@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.FT3
+public import CoreLean.SS5
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

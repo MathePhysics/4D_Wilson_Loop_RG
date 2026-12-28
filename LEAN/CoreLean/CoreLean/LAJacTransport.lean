@@ -125,8 +125,8 @@ include hcset hsN hsN' in
 lemma cbImg_corr (ν : Fin 4) {w : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)}
     (hw : upN (hS G.T) G.T.mT G.T.k G.n w ∈ G.X)
     (hw' : upN (hS G.T) G.T.mT G.T.k G.n (ofs w (Pi.single ν (-((hS G.T : ℕ) : ℤ)))) ∈ G.X) :
-    (∃ c ∈ cset, cb (hS G.S) G.S.mT G.S.k G.n c = (ν, w)) ↔
-      (∃ c' ∈ cset', cb (hS G.S') G.S'.mT G.S'.k G.n c' = (G.τ.σ ν, G.τn w)) := by
+    (∃ c ∈ cset, RetainedUnit.cb (hS G.S) G.S.mT G.S.k G.n c = (ν, w)) ↔
+      (∃ c' ∈ cset', RetainedUnit.cb (hS G.S') G.S'.mT G.S'.k G.n c' = (G.τ.σ ν, G.τn w)) := by
   set hT : ℤ := ((hS G.T : ℕ) : ℤ) with hhT
   have hT0 : (0 : ℤ) ≤ hT := Int.natCast_nonneg _
   set u := ofs w (Pi.single ν (-hT)) with hu
@@ -207,8 +207,8 @@ lemma frame_box {z : Site (MultiscaleAverages.nn (hS G.T) G.T.mT G.T.k G.n)} (D 
     (∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → ∀ ν,
       ((G.τ.σ ν, ofs (G.τn z) (v ∘ G.τ.σ.symm)) ∈ bStarW cset' bset' ↔ (ν, ofs z v) ∈ bStarW cset bset)) ∧
     (∀ u : Fin 4 → ℤ, (∀ i, |u i| ≤ (R : ℤ)) → ∀ μ,
-      (∃ c ∈ cset, cb (hS G.S) G.S.mT G.S.k G.n c = (μ, ofs z u)) ↔
-        (∃ c' ∈ cset', cb (hS G.S') G.S'.mT G.S'.k G.n c' = (G.τ.σ μ, ofs (G.τn z) (u ∘ G.τ.σ.symm)))) := by
+      (∃ c ∈ cset, RetainedUnit.cb (hS G.S) G.S.mT G.S.k G.n c = (μ, ofs z u)) ↔
+        (∃ c' ∈ cset', RetainedUnit.cb (hS G.S') G.S'.mT G.S'.k G.n c' = (G.τ.σ μ, ofs (G.τn z) (u ∘ G.τ.σ.symm)))) := by
   have hp : (0 : ℤ) ≤ (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) := Int.natCast_nonneg _
   have hRD' : (R : ℤ) ≤ (D : ℤ) := by exact_mod_cast (by omega : R ≤ D)
   have hRhD : (R : ℤ) + ((hS G.T : ℕ) : ℤ) ≤ (D : ℤ) := by exact_mod_cast hRD

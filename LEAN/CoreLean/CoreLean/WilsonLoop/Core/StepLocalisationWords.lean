@@ -190,7 +190,8 @@ fine lattice with representations `π_c`, a number `a ≥ 0` with `(2 + 4L³C_ul
 `Σ_𝔜 w(∅, 𝔜)`, with the transports `π_c(e^{iη𝐇(s, B'(A))}U_{n+1}(b))`.  The step is in the
 coordinate setting at `a` (`isCoordinateStep_div`), and
 `IsLocalisationField.prod_ntrL_hol_oldBackground_eq_sum_of_mem_fluctDomain` applies. -/
-theorem prod_ntrL_hol_oldBackground_eq_sum (hP : P.IsCoordinateThreshold hr hG)
+theorem prod_ntrL_hol_oldBackground_eq_sum {e₀ R₀ : ℕ} (hP : P.IsCoordinateThreshold hr hG e₀ R₀)
+    (hKe : e₀ ≤ K.eM₁) (hKR : R₀ ≤ K.R₂)
     (hS : S.IsLocalisationSetting K hr hG eMc (P.data K eMc) (P.threshold K eMc) κ₁ ε₁)
     (hF : S.IsLocalisationField R ε CH F)
     [DecidablePred (wallGraph (ZMod (C.pi n hk.le).num)).IsComponentFamily]
@@ -209,7 +210,7 @@ theorem prod_ntrL_hol_oldBackground_eq_sum (hP : P.IsCoordinateThreshold hr hG)
           (fun _ W ↦ isEmptyElim W) 𝔜 :=
   h.prod_ntrL_hol_eq_sum_of_word_eq_sum _ π _ _ <|
     hP.word_oldBackground_eq_sum π hγ h
-      (fun _ ↦ isClassFunction_ntrL) 0 0 one_lt_two hS hF hg ha ha₇ haε hA
+      (fun _ ↦ isClassFunction_ntrL) 0 0 one_lt_two hKe hKR hS hF hg ha ha₇ haε hA
       CovariantInsertionFamily.analyticOnMovedPairs_zero
 
 end LocalisationNumbers.IsCoordinateThreshold

@@ -1,10 +1,10 @@
 module
 
 public import CoreLean.CubeAsm7
-public import CoreLean.LAIVBox
-public import CoreLean.LAFieldNear
+public import CoreLean.LACubeGeom
+public import CoreLean.LACubeParts
 public import CoreLean.LAScaleSmall
-public import CoreLean.LABoxTermBg
+public import Mathlib.Topology.UniformSpace.Ascoli
 
 @[expose] public section
 
@@ -46,7 +46,7 @@ theorem KCube_rep_v (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     ∀ (E : ℕ → TermFamily (N := N) D.S) (β : ℕ → ℝ)
       (cZ : ∀ (τ : OldTerm D.S) (hj : τ.scale ≤ D.S.k), ZoneChart D.S D.Q (box D.S n τ) τ.scale hj),
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : ∀ j : ℕ, RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
+    ∀ (T : ∀ j : ℕ, OldFamily (S := D.S) D.Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
       Cct * (D.η + D.γ₀) ≤ 1 → 1 ≤ (D.S.L : ℝ) ^ OD.Nt * min α₀ α₁ →
     ∀ (u : Site (SequenceAverages.N0 D.S) → Matˣ) (U' : SupportedConfig D.S (fineSet D.S (cube0 D.S D.m D.k)) N)
       (A'' : XBonds D.S (cube0 D.S D.m D.k) → Mat), (∀ x, u x ∈ G.complexified) →

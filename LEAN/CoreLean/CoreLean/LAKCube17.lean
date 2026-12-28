@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.CubeHRep
+public import CoreLean.LAFourthConcrete4
 public import CoreLean.LAKCube16
 public import CoreLean.LAIIF32
 public import CoreLean.LAIIF23
@@ -66,14 +66,15 @@ theorem hKC_grid_cube {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg.
       {αt₀ αt₁ : ℝ} (hα₀ : 0 < αt₀) (hα₁ : 0 < αt₁) (hα₀a : αt₀ ≤ a) (hα₁a : αt₁ ≤ a)
       {α₀ α₁ : ℝ} (hαg₀ : 0 ≤ α₀) (hαg₁ : 0 ≤ α₁) (hsmα : (G.S.L : ℝ) ^ G.S.mM * (α₀ + α₁) ≤ c₀)
       (E : ℕ → TermFamily (N := N) G.S) (E' : ℕ → TermFamily (N := N) G.S')
+      (𝒟 : ∀ (_ : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))), Set (PairOn (N := N) G.T X))
       (hE : ∀ (j : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))) (z : Tor (ellT G.T.L G.T.mT)),
         (OldTerm.triple j X z : OldTerm G.S).Mem OD →
         (∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ X → G.T.ef x ∈ centreYc G.S G.n G.mw G.hmw G.hC Y) →
         ∀ (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' (G.domMap j X))
-          (p : PairOn (N := N) G.T X), p ∈ pairSpace₂ Q j X αt₀ αt₁ →
+          (p : PairOn (N := N) G.T X), p ∈ 𝒟 j X →
         E' j (G.domMap j X) (pairPush hXX hXX' p) (G.cellMap z) = E j X p z)
-      (hreg : ∀ j, 1 ≤ j → j ≤ G.n → ∃ (E₀ κ : ℝ) (T : RegularTerms (S := G.S) Q j αt₀ αt₁ E₀ κ)
-        (T' : RegularTerms (S := G.S') Q' j αt₀ αt₁ E₀ κ), E j = T.E ∧ E' j = T'.E)
+      (hreg : ∀ j, 1 ≤ j → j ≤ G.n → ∃ (E₀ κ : ℝ) (T : OldFamily (S := G.S) Q j αt₀ αt₁ E₀ κ)
+        (T' : OldFamily (S := G.S') Q' j αt₀ αt₁ E₀ κ), E j = T.E ∧ E' j = T'.E ∧ ∀ X, T.dom.set X ⊆ 𝒟 j X)
       (β β' : ℕ → ℝ) (hβ : ∀ j, β' j = β j)
       (cZ : ∀ (τ : OldTerm G.S) (hj : τ.scale ≤ G.S.k), ZoneChart G.S Q (box G.S G.n τ) τ.scale hj)
       (cZ' : ∀ (τ : OldTerm G.S') (hj : τ.scale ≤ G.S'.k), ZoneChart G.S' Q' (box G.S' G.n τ) τ.scale hj)
@@ -177,11 +178,11 @@ theorem hKC_grid_cube {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg.
   obtain ⟨c₀B, CB, hc₀B, hCB, hRep⟩ := cube_h_rep Gg hG hGc hN R₀ P₀ hP₀
   refine ⟨a, Cct, min c₀ c₀B, ha, hCct, lt_min hc₀ hc₀B, ?_⟩
   intro G _ hmM hvd hdN hdN' hTM hTM' hmn hmn' hMs hMs' h3s Y hR OD OD' hNt hR27 hΩ2 hL15 hn1 Q hmcS Q' hQ' hSL hSame
-    hϱ hM hβd αt₀ αt₁ hα₀ hα₁ hα₀a hα₁a α₀ α₁ hαg₀ hαg₁ hsmα E E' hE hreg β β' hβ cZ cZ' gg gg' Uc U₀ Fc Uc' U₀' Fc'
+    hϱ hM hβd αt₀ αt₁ hα₀ hα₁ hα₀a hα₁a α₀ α₁ hαg₀ hαg₁ hsmα E E' 𝒟 hE hreg β β' hβ cZ cZ' gg gg' Uc U₀ Fc Uc' U₀' Fc'
     ch ch' hgw hgh hgw' hgh' C₁₇ η hC₁₇ h16 hη hC1 hC2 hdec hb hq hder hUcX hU₀X hFX hT2 hdd hdp hdc
   subst hQ'
   refine hK G hmM hvd hdN hdN' hTM hTM' hmn hmn' hMs hMs' h3s hR OD OD' hNt hR27 hΩ2 hL15 hn1 Q hmcS _ rfl hSL hSame
-    hϱ hM hβd hα₀ hα₁ hα₀a hα₁a hαg₀ hαg₁ (hsmα.trans (min_le_left _ _)) E E' hE hreg β β' hβ cZ cZ' gg gg' Uc U₀
+    hϱ hM hβd hα₀ hα₁ hα₀a hα₁a hαg₀ hαg₁ (hsmα.trans (min_le_left _ _)) E E' 𝒟 hE hreg β β' hβ cZ cZ' gg gg' Uc U₀
     Fc Uc' U₀' Fc' ch ch' hgw hgh hgw' hgh' hC₁₇ h16 hη hC1 hC2 ?_ ?_
   · -- the cubes of setting 1
     intro Y₀ hY₀ c hc

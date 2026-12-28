@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.CubeTerms6
+public import CoreLean.CubeTerms1
 
 @[expose] public section
 

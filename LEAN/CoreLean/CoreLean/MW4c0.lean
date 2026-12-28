@@ -1,6 +1,9 @@
 module
 
-public import CoreLean.MW4b2c
+public import CoreLean.WalkFamilies
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import CoreLean.WalkDirichletHolderGlobalScale
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

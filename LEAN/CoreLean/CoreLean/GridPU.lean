@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.SupW23
+public import CoreLean.GD14
 public import CoreLean.GridRegion
 public import CoreLean.GridPerm
 
@@ -15,8 +17,8 @@ representatives of the coordinate differences between the site and the site belo
 
 The cubes of `𝒟` whose profiles do not vanish at `x` lie in `□̃⁰ ∋ x` (`mem_enl_of_phi_ne`), have the level `n`, and
 correspond under the grid map to those of `𝒟'` at `τx`: injectively (`ciSite_inj`, `GridMap.cubeMap_injOn`), and onto
-(`GridMap.box_image`, `exists_ciSite`, `GridMap.cubeMap_preimage`), with the membership in `𝒟` carried both ways
-(`inD_cubeMap`, `inD_of_cubeMap`). Hence `N'²(τx) = N²(x)` (`N2_map`) and `h'_{τ□}(τx) = h_□(x)` (`hpu_map`). -/
+(`GridMap.box_image`, `exists_ciSite`, `GridMap.cubeMap_preimage`). The partition of unity itself is carried in
+`GridPUL`. -/
 
 noncomputable section
 
@@ -264,54 +266,6 @@ namespace WalkFamilies
 
 open Lattices SeqDom SequenceAverages WalkLocal WalkBridge PartitionUnity RetainedUnit GridMaps
 
-/-- **The converse of `inD_cubeMap`**: a cube of level at most `n + 1`, with its reference site and the site below
-its centre in `X`, whose image belongs to `𝒟'`, has the level `n` and belongs to `𝒟`. -/
-theorem inD_of_cubeMap (S S' : SeqDom) {n : ℕ} (hn : n < S.k) (hn' : n < S'.k) (hk : S'.k = S.k) (hL : S'.L = S.L)
-    (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hmw' : mw ≤ (oldSeq S' n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
-    (hC' : RetainedBaseCells (oldSeq S' n) mw) (hR4 : 4 ≤ S.R) (hR4' : 4 ≤ S'.R)
-    {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
-    {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    {hM' : 12 ≤ (walkSeq S' n mw hmw' hC').L ^ (walkSeq S' n mw hmw' hC').mM}
-    {hR' : 12 * (walkSeq S' n mw hmw' hC').L ≤ (walkSeq S' n mw hmw' hC').R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR Set.univ)
-    (hD' : GridDirichlet (walkSeq S' n mw hmw' hC') hM' hR' Set.univ)
-    {X : Set (Site (SequenceAverages.N0 (walkSeq S n mw hmw hC)))}
-    (τ : GridMap (walkSeq S n mw hmw hC) (walkSeq S' n mw hmw' hC') n X)
-    (hO : ∀ x ∈ X, S.ef x ∈ S.Ω (n + 1)) (hO' : ∀ x ∈ X, S'.ef (τ.map x) ∈ S'.Ω (n + 1))
-    (q : Cube (walkSeq S n mw hmw hC) hM hR) (hq : (q.1 : ℕ) ≤ n + 1)
-    (href : refSite (N := SequenceAverages.N0 (walkSeq S n mw hmw hC)) S.L mw q.1 q.2 ∈ X)
-    (hci : ciSite (T := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) q ∈ X)
-    (hq' : (toDomainsDirichlet _ hM' hR' hD').InD (τ.cubeMap (hM' := hM') (hR' := hR') hk q)) :
-    (q.1 : ℕ) = n ∧ (toDomainsDirichlet _ hM hR hD).InD q := by
-  have hcc := τ.ciSite_cubeMap (hM' := hM') (hR' := hR') hk hL rfl q hq href hci
-  have h0 := ciSite_mem_enl (τ.cubeMap (hM' := hM') (hR' := hR') hk q) 0
-  rw [hcc] at h0
-  have hlev' : ((τ.cubeMap (hM' := hM') (hR' := hR') hk q).1 : ℕ) = n :=
-    index_eq_of_near S' hn' mw hmw' hC' hD' hR4' _ hq' _ h0 (hO' _ hci)
-      (by rw [dist_self]; exact (Lattices.sp_pos (k := S'.k) S'.Lpos n).le)
-  have hlev : (q.1 : ℕ) = n := hlev'
-  refine ⟨hlev, ?_⟩
-  have hq0 := ciSite_mem_enl (T := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) q 0
-  have hd0 : @dist (Tor (ellT S.L S.mT)) _ (S.ef (show Site (SequenceAverages.N0 S) from
-        ciSite (T := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) q))
-      (cubeC (S := walkSeq S n mw hmw hC) hM hR (q := q)) ≤
-      (((0 : ℕ) : ℝ) + 1) * sM (walkSeq S n mw hmw hC) q.1 := hq0
-  have hd : @dist (Tor (ellT S.L S.mT)) _ (cubeC (S := walkSeq S n mw hmw hC) hM hR (q := q))
-      (S.ef (show Site (SequenceAverages.N0 S) from ciSite (T := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) q)) ≤
-      1 * sM (walkSeq S n mw hmw hC) n := by
-    have e : sM (walkSeq S n mw hmw hC) (q.1 : ℕ) = sM (walkSeq S n mw hmw hC) n := congrArg _ hlev
-    refine (dist_comm _ _).le.trans (hd0.trans (le_of_eq ?_))
-    rw [e]; push_cast; ring
-  refine inD_of_near S hn mw hmw hC hD _ hlev (ρ := 1) (hO _ hci) hd ?_
-  have hmM : mw ≤ S.mM := hmw
-  have h1 : (S.L ^ mw : ℕ) ≤ S.L ^ S.mM := Nat.pow_le_pow_right S.Lpos hmM
-  have h2 : 2 * (S.L ^ mw : ℕ) ≤ S.R * S.L ^ S.mM := by
-    have := Nat.mul_le_mul_right (S.L ^ S.mM) hR4
-    omega
-  have h3 : ((2 * S.L ^ mw : ℕ) : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by exact_mod_cast h2
-  push_cast at h3 ⊢
-  linarith
-
 end WalkFamilies
 
 namespace GridMaps
@@ -343,198 +297,4 @@ lemma ite_sq_ne_zero {p : Prop} {_ : Decidable p} {a : ℝ} (h : (if p then a ^ 
 
 end GridMaps
 
-namespace WalkFamilies
-
-open Lattices SeqDom SequenceAverages WalkLocal WalkBridge PartitionUnity RetainedUnit GridMaps
-
-/-- **A grid map carries `N²`**: `N'²(τx) = N²(x)` for `x ∈ X` with the box of the radius `2L^{m_M + n}` around `x`
-in `X`, `8L^{m_M + n} < N₀`. The cubes of `𝒟` whose profiles do not vanish at `x` have the level `n` and correspond
-to those of `𝒟'` at `τx` (`inD_cubeMap`, `inD_of_cubeMap`, `GridMap.cubeMap_preimage`), with the same profiles
-(`GridMap.phi_map`). -/
-theorem N2_map (S S' : SeqDom) {n : ℕ} (hn : n < S.k) (hn' : n < S'.k) (hk : S'.k = S.k) (hL : S'.L = S.L)
-    (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hmw' : mw ≤ (oldSeq S' n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
-    (hC' : RetainedBaseCells (oldSeq S' n) mw) (hR4 : 4 ≤ S.R) (hR4' : 4 ≤ S'.R)
-    {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
-    {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    {hM' : 12 ≤ (walkSeq S' n mw hmw' hC').L ^ (walkSeq S' n mw hmw' hC').mM}
-    {hR' : 12 * (walkSeq S' n mw hmw' hC').L ≤ (walkSeq S' n mw hmw' hC').R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR Set.univ)
-    (hD' : GridDirichlet (walkSeq S' n mw hmw' hC') hM' hR' Set.univ)
-    {X : Set (Site (SequenceAverages.N0 (walkSeq S n mw hmw hC)))}
-    (τ : GridMap (walkSeq S n mw hmw hC) (walkSeq S' n mw hmw' hC') n X)
-    (hO : ∀ x ∈ X, S.ef x ∈ S.Ω (n + 1)) (hO' : ∀ x ∈ X, S'.ef (τ.map x) ∈ S'.Ω (n + 1))
-    {x : Site (SequenceAverages.N0 (walkSeq S n mw hmw hC))} (hx : x ∈ X)
-    (hbox : ∀ z, (∀ ν, |(z ν - x ν).valMinAbs| ≤ 2 * ((S.L ^ (mw + n) : ℕ) : ℤ)) → z ∈ X)
-    (hsm : 8 * S.L ^ (mw + n) < SequenceAverages.N0 (walkSeq S n mw hmw hC))
-    (hsm' : 8 * S.L ^ (mw + n) < SequenceAverages.N0 (walkSeq S' n mw hmw' hC')) :
-    (toDomainsDirichlet _ hM' hR' hD').N2 (WalkBridge.lift _ (τ.map x)) =
-      (toDomainsDirichlet _ hM hR hD).N2 (WalkBridge.lift _ x) := by
-  have hLT : (walkSeq S' n mw hmw' hC').L = (walkSeq S n mw hmw hC).L := hL
-  have hmT : (walkSeq S' n mw hmw' hC').mM = (walkSeq S n mw hmw hC).mM := rfl
-  set P : ℤ := ((S.L ^ (mw + n) : ℕ) : ℤ) with hP
-  have hP1 : (1 : ℤ) ≤ P := by
-    have : 1 ≤ S.L ^ (mw + n) := Nat.one_le_pow _ _ S.Lpos
-    simp only [hP]
-    exact_mod_cast this
-  have hsmZ : 8 * P < (SequenceAverages.N0 (walkSeq S n mw hmw hC) : ℤ) := by simp only [hP]; exact_mod_cast hsm
-  have hsmZ' : 8 * P < (SequenceAverages.N0 (walkSeq S' n mw hmw' hC') : ℤ) := by simp only [hP]; exact_mod_cast hsm'
-  -- the bounds of the enlarged cubes of level `n`
-  have henl : ∀ {Tq : SeqDom} {hMq : 12 ≤ Tq.L ^ Tq.mM} {hRq : 12 * Tq.L ≤ Tq.R}
-      (q : (WalkBridge.toScales Tq hMq hRq).Idx), Tq.L = S.L → Tq.mM = mw → (q.1 : ℕ) = n →
-      ∀ z, z ∈ enl q 0 → ∀ ν, |(z ν - ciSite q ν).valMinAbs| ≤ P := by
-    intro Tq hMq hRq q hTL hTm hlev z hz ν
-    rw [mem_enl_iff_vma, hlev, hTL, hTm] at hz
-    obtain ⟨h1, h2⟩ := hz ν
-    simp only [zero_add, Nat.cast_one, one_mul] at h1 h2
-    rw [← hP] at h1 h2
-    rw [abs_le]
-    constructor <;> omega
-  -- a cube of `𝒟` whose profile does not vanish at `x`
-  have near : ∀ q : (WalkBridge.toScales (walkSeq S n mw hmw hC) hM hR).Idx, (toDomainsDirichlet (walkSeq S n mw hmw hC) hM hR hD).InD q →
-      (WalkBridge.toScales (walkSeq S n mw hmw hC) hM hR).φ q (WalkBridge.lift (walkSeq S n mw hmw hC) x) ≠ 0 → (q.1 : ℕ) = n ∧ enl q 0 ⊆ X := by
-    intro q hq hφ
-    have hxq := mem_enl_of_phi_ne q hφ
-    have hlev : (q.1 : ℕ) = n := index_eq_of_near S hn mw hmw hC hD hR4 q hq x hxq (hO x hx)
-      (by rw [dist_self]; exact (Lattices.sp_pos (k := S.k) S.Lpos n).le)
-    refine ⟨hlev, fun z hz => hbox z fun ν => ?_⟩
-    have hz1 := henl q rfl rfl hlev z hz ν
-    have hx1 := henl q rfl rfl hlev x hxq ν
-    have hx2 : |(-(x ν - ciSite q ν)).valMinAbs| ≤ P := by
-      rw [vma_neg_of_small _ (by omega), abs_neg]; exact hx1
-    have e : z ν - x ν = (z ν - ciSite q ν) + -(x ν - ciSite q ν) := by ring
-    rw [e, vma_add_of_small _ _ hz1 hx2 (by omega)]
-    exact (abs_add_le _ _).trans (by omega)
-  symm
-  unfold PartitionUnity.Domains.N2
-  refine Finset.sum_bij_ne_zero (fun q _ _ => τ.cubeMap (hM' := hM') (hR' := hR') hk q)
-    (fun _ _ _ => Finset.mem_univ _) ?_ ?_ ?_
-  · -- injectivity
-    intro q₁ _ h₁ q₂ _ h₂ h
-    obtain ⟨hq₁, hφ₁⟩ := ite_sq_ne_zero h₁
-    obtain ⟨hq₂, hφ₂⟩ := ite_sq_ne_zero h₂
-    obtain ⟨hl₁, hs₁⟩ := near q₁ hq₁ hφ₁
-    obtain ⟨hl₂, hs₂⟩ := near q₂ hq₂ hφ₂
-    exact τ.cubeMap_injOn hk hLT hmT (by omega) (by omega) (hs₁ (refSite_mem_enl q₁ 0)) (hs₁ (ciSite_mem_enl q₁ 0))
-      (hs₂ (refSite_mem_enl q₂ 0)) (hs₂ (ciSite_mem_enl q₂ 0)) h
-  · -- surjectivity
-    intro q'' _ h''
-    obtain ⟨hq'', hφ''⟩ := ite_sq_ne_zero h''
-    have h0 := mem_enl_of_phi_ne q'' hφ''
-    have hlev'' : (q''.1 : ℕ) = n := index_eq_of_near S' hn' mw hmw' hC' hD' hR4' q'' hq'' _ h0 (hO' x hx)
-      (by rw [dist_self]; exact (Lattices.sp_pos (k := S'.k) S'.Lpos n).le)
-    -- the site below the centre of `q''` is within `P` of `τx`
-    have hc'' : ∀ ν, |(ciSite q'' ν - τ.map x ν).valMinAbs| ≤ (P.toNat : ℤ) := by
-      intro ν
-      have h1 := henl q'' hL rfl hlev'' _ h0 ν
-      have e : ciSite q'' ν - τ.map x ν = -(τ.map x ν - ciSite q'' ν) := by ring
-      rw [e, vma_neg_of_small _ (by omega), abs_neg, Int.toNat_of_nonneg (by omega)]
-      exact h1
-    obtain ⟨y, hyx, hyc⟩ := τ.box_image hx P.toNat
-      (fun z hz => hbox z fun ν => (hz ν).trans (by rw [Int.toNat_of_nonneg (by omega)]; omega))
-      (by have := Int.toNat_of_nonneg (show (0 : ℤ) ≤ P by omega); omega) hc''
-    rw [Int.toNat_of_nonneg (show (0 : ℤ) ≤ P by omega)] at hyx
-    -- the sites within `P` of `y` lie in `X`
-    have hboxy : ∀ z, (∀ ν, |(z ν - y ν).valMinAbs| ≤ P) → z ∈ X := fun z hz => hbox z fun ν => by
-      have e : z ν - x ν = (z ν - y ν) + (y ν - x ν) := by ring
-      have h1 := hz ν
-      have h2 := hyx ν
-      rw [e, vma_add_of_small _ _ h1 h2 (by omega)]
-      exact (abs_add_le _ _).trans (by omega)
-    have hy : y ∈ X := hboxy y fun ν => by rw [sub_self, ZMod.valMinAbs_zero, abs_zero]; omega
-    obtain ⟨q, hqq, hcq⟩ := τ.cubeMap_preimage hk hLT hmT q'' (by omega) hy hyc
-      (fun z hz => hboxy z fun ν => by
-        have := hz ν
-        rwa [show (((walkSeq S n mw hmw hC).L ^ ((walkSeq S n mw hmw hC).mM + (q''.1 : ℕ)) : ℕ) : ℤ) = P by rw [hlev'']; rfl] at this)
-    have hlev : (q.1 : ℕ) = n := by
-      have := congrArg (fun p : (WalkBridge.toScales (walkSeq S' n mw hmw' hC') hM' hR').Idx => (p.1 : ℕ)) hqq
-      exact this.trans hlev''
-    have hsubq : enl q 0 ⊆ X := fun z hz => hboxy z fun ν => by
-      have := henl q rfl rfl hlev z hz ν
-      rwa [hcq] at this
-    have href := hsubq (refSite_mem_enl q 0)
-    have hci : ciSite q ∈ X := by rw [hcq]; exact hy
-    have hInD := (inD_of_cubeMap S S' hn hn' hk hL mw hmw hmw' hC hC' hR4 hR4' hD hD' τ hO hO' q (by omega) href hci
-      (by rw [hqq]; exact hq'')).2
-    have hφ : (WalkBridge.toScales (walkSeq S n mw hmw hC) hM hR).φ q (WalkBridge.lift (walkSeq S n mw hmw hC) x) ≠ 0 := by
-      rw [← τ.phi_map hk hLT hmT q (by omega) href hci hx, hqq]
-      exact hφ''
-    refine ⟨q, Finset.mem_univ _, ?_, hqq⟩
-    simp only [hInD, ite_true]
-    exact pow_ne_zero 2 hφ
-  · -- the terms agree
-    intro q _ h
-    obtain ⟨hq, hφ⟩ := ite_sq_ne_zero h
-    obtain ⟨hl, hs⟩ := near q hq hφ
-    have hq' := (inD_cubeMap S S' hn hn' hk hL mw hmw hmw' hC hC' hR4 hR4' hD hD' τ hO hO' q hq hs).2
-    simp only [hq, hq', ite_true]
-    rw [τ.phi_map hk hLT hmT q (by omega) (hs (refSite_mem_enl q 0))
-      (hs (ciSite_mem_enl q 0)) hx]
-
-
-/-- **A grid map carries the partition of unity**: `h'_{τ□}(τx) = h_□(x)` for a cube of level at most `n + 1` with
-its reference site and the site below its centre in `X`, and `x ∈ X` as in `N2_map`. -/
-theorem hpu_map (S S' : SeqDom) {n : ℕ} (hn : n < S.k) (hn' : n < S'.k) (hk : S'.k = S.k) (hL : S'.L = S.L)
-    (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hmw' : mw ≤ (oldSeq S' n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
-    (hC' : RetainedBaseCells (oldSeq S' n) mw) (hR4 : 4 ≤ S.R) (hR4' : 4 ≤ S'.R)
-    {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
-    {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    {hM' : 12 ≤ (walkSeq S' n mw hmw' hC').L ^ (walkSeq S' n mw hmw' hC').mM}
-    {hR' : 12 * (walkSeq S' n mw hmw' hC').L ≤ (walkSeq S' n mw hmw' hC').R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR Set.univ)
-    (hD' : GridDirichlet (walkSeq S' n mw hmw' hC') hM' hR' Set.univ)
-    {X : Set (Site (SequenceAverages.N0 (walkSeq S n mw hmw hC)))}
-    (τ : GridMap (walkSeq S n mw hmw hC) (walkSeq S' n mw hmw' hC') n X)
-    (hO : ∀ x ∈ X, S.ef x ∈ S.Ω (n + 1)) (hO' : ∀ x ∈ X, S'.ef (τ.map x) ∈ S'.Ω (n + 1))
-    {x : Site (SequenceAverages.N0 (walkSeq S n mw hmw hC))} (hx : x ∈ X)
-    (hbox : ∀ z, (∀ ν, |(z ν - x ν).valMinAbs| ≤ 2 * ((S.L ^ (mw + n) : ℕ) : ℤ)) → z ∈ X)
-    (hsm : 8 * S.L ^ (mw + n) < SequenceAverages.N0 (walkSeq S n mw hmw hC))
-    (hsm' : 8 * S.L ^ (mw + n) < SequenceAverages.N0 (walkSeq S' n mw hmw' hC'))
-    (q : Cube (walkSeq S n mw hmw hC) hM hR) (hq : (q.1 : ℕ) ≤ n + 1)
-    (href : refSite (N := SequenceAverages.N0 (walkSeq S n mw hmw hC)) S.L mw q.1 q.2 ∈ X)
-    (hci : ciSite (T := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) q ∈ X) :
-    (toDomainsDirichlet _ hM' hR' hD').hpu (τ.cubeMap (hM' := hM') (hR' := hR') hk q)
-        (WalkBridge.lift _ (τ.map x)) =
-      (toDomainsDirichlet _ hM hR hD).hpu q (WalkBridge.lift _ x) := by
-  have hN := N2_map S S' hn hn' hk hL mw hmw hmw' hC hC' hR4 hR4' hD hD' τ hO hO' hx hbox hsm hsm'
-  have hφ := τ.phi_map (hM' := hM') (hR' := hR') hk hL rfl q hq href hci hx
-  unfold PartitionUnity.Domains.hpu
-  rw [hN, hφ]
-  by_cases h0 : (WalkBridge.toScales (walkSeq S n mw hmw hC) hM hR).φ q (WalkBridge.lift _ x) = 0
-  · simp only [h0, zero_div, ite_self]
-  · -- the membership in `𝒟` is carried
-    have hxq := mem_enl_of_phi_ne q h0
-    set P : ℤ := ((S.L ^ (mw + n) : ℕ) : ℤ) with hP
-    have hsmZ : 8 * P < (SequenceAverages.N0 (walkSeq S n mw hmw hC) : ℤ) := by simp only [hP]; exact_mod_cast hsm
-    have hiff : (toDomainsDirichlet _ hM' hR' hD').InD (τ.cubeMap (hM' := hM') (hR' := hR') hk q) ↔
-        (toDomainsDirichlet _ hM hR hD).InD q := by
-      refine ⟨fun h => (inD_of_cubeMap S S' hn hn' hk hL mw hmw hmw' hC hC' hR4 hR4' hD hD' τ hO hO' q hq href hci
-        h).2, fun h => ?_⟩
-      have hlev : (q.1 : ℕ) = n := index_eq_of_near S hn mw hmw hC hD hR4 q h x hxq (hO x hx)
-        (by rw [dist_self]; exact (Lattices.sp_pos (k := S.k) S.Lpos n).le)
-      -- the bounds of `□̃⁰`
-      have henl : ∀ z, z ∈ enl q 0 → ∀ ν, |(z ν - ciSite q ν).valMinAbs| ≤ P := by
-        intro z hz ν
-        rw [mem_enl_iff_vma, hlev, show (walkSeq S n mw hmw hC).L = S.L from rfl,
-          show (walkSeq S n mw hmw hC).mM = mw from rfl] at hz
-        obtain ⟨h1, h2⟩ := hz ν
-        simp only [zero_add, Nat.cast_one, one_mul] at h1 h2
-        rw [← hP] at h1 h2
-        rw [abs_le]
-        constructor <;> omega
-      have hsub : enl q 0 ⊆ X := fun z hz => hbox z fun ν => by
-        have hz1 := henl z hz ν
-        have hx1 := henl x hxq ν
-        have hx2 : |(-(x ν - ciSite q ν)).valMinAbs| ≤ P := by
-          rw [vma_neg_of_small _ (by omega), abs_neg]; exact hx1
-        have e : z ν - x ν = (z ν - ciSite q ν) + -(x ν - ciSite q ν) := by ring
-        rw [e, vma_add_of_small _ _ hz1 hx2 (by omega)]
-        exact (abs_add_le _ _).trans (by omega)
-      exact (inD_cubeMap S S' hn hn' hk hL mw hmw hmw' hC hC' hR4 hR4' hD hD' τ hO hO' q h hsub).2
-    by_cases hI : (toDomainsDirichlet _ hM hR hD).InD q
-    · simp only [hI, hiff.2 hI, ite_true]
-    · have hI' : ¬ (toDomainsDirichlet _ hM' hR' hD').InD (τ.cubeMap (hM' := hM') (hR' := hR') hk q) :=
-        fun h => hI (hiff.1 h)
-      simp only [hI, hI', ite_false]
-
-end WalkFamilies
 end CoreLean

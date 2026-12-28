@@ -86,8 +86,9 @@ theorem pair_minimal_of_critical (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
     (fun i x hx => by
       have e : (zoneT S Q univ j hj).Ω i = (fullSeq S j hj).Ω i := zone_univ_Ω_eq S Q hj i
       rw [← e]; exact hx)
-    ((zoneT S Q univ j hj).ef ⁻¹' univ) hcol hRM U (aV0 := Q.P.aV0) (by rw [e0]; exact haV0.le)
-    (retained_regularField_mono hG _ _ (h1.trans e0.ge) hU) hUc horb).1
+    ((zoneT S Q univ j hj).ef ⁻¹' univ) hcol hRM Set.univ (fun _ _ _ _ => Set.mem_univ _) (fun _ _ => Set.mem_univ _) U
+    (aV0 := Q.P.aV0) hU.1 (regularField_baseBounds (fullSeq S j hj) U (by rw [e0]; exact haV0.le)
+      (retained_regularField_mono hG _ _ (h1.trans e0.ge) hU)) hUc horb).1
   have h := minimalField_full_of_zone S (Q := Q) (hj := hj) (by rw [e0]; exact haV0.le) hmin
   exact h
 

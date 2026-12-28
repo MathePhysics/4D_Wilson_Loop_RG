@@ -1,9 +1,7 @@
 module
 
-public import CoreLean.NearActionInv
-public import CoreLean.NearGraphDist
-public import CoreLean.NearComplexInv
 public import CoreLean.PolarisationDef
+public import CoreLean.NearActionV
 
 @[expose] public section
 

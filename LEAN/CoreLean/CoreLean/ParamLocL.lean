@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.ParamLocK
+public import CoreLean.RetainedTripleSetCubicLocality
+public import CoreLean.ParamLocA
 
 @[expose] public section
 

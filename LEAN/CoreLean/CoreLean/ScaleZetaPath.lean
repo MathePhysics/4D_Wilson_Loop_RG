@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.ScaleCubes
 public import CoreLean.ScaleZetaProd
 
 @[expose] public section

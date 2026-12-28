@@ -1,8 +1,10 @@
 module
 
 public import CoreLean.BGA7
-public import CoreLean.LACubeSplit
+public import CoreLean.CubeAsm3
+public import CoreLean.CubeAsm6
 public import CoreLean.ParamLocR
+public import CoreLean.LACubeSplit
 
 @[expose] public section
 
@@ -120,7 +122,7 @@ theorem cube_terms_box_bound (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
     ∀ (cZ : ZoneChart D.S D.Q Z j (hjn.trans (Nat.le_of_succ_le D.hm))) {X : Set (Tor (ellT D.S.L D.S.mT))},
       IsLocDomain D.S j X → (∀ z ∈ X, ∀ w ∉ Z, gridSide D.S (D.S.L ^ D.S.mM) m' / 2 ≤ dist z w) →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ), ∀ z ∈ D.S.TL j ∩ X,
+    ∀ (T : OldFamily (S := D.S) D.Q j α₀ α₁ E₀ κ), ∀ z ∈ D.S.TL j ∩ X,
       Cct * (D.η + D.γ₀) ≤ 1 → Cct * (sp D.S.L D.S.k j / sp D.S.L D.S.k D.m) * (D.η + D.γ₀) ≤ min α₀ α₁ →
     ∀ d : ℝ, (∀ x, D.ζ x ≠ 0 → ∀ y ∈ X, d ≤ dist (D.S.ef x) y) →
       ‖boxInt D.Q Z (hjn.trans (Nat.le_of_succ_le D.hm)) (nearTerm cZ T.E X z) D.h
@@ -146,7 +148,7 @@ theorem cube_terms_near_bounds (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
       (c' : ZoneChart D.S D.Q (cube0 D.S D.m D.k) j (hjn.trans (Nat.le_of_succ_le D.hm)))
       {X : Set (Tor (ellT D.S.L D.S.mT))}, IsLocDomain D.S j X → X ⊆ cube3 D.S D.m D.k →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ), ∀ z ∈ D.S.TL j ∩ X,
+    ∀ (T : OldFamily (S := D.S) D.Q j α₀ α₁ E₀ κ), ∀ z ∈ D.S.TL j ∩ X,
       CM * Real.exp (-(1 / 2) * (P₀.δ / 2) * (D.S.L : ℝ) ^ D.S.mM) ≤ min α₀ α₁ →
       1 ≤ P₀.δ / 4 * (D.S.L : ℝ) ^ D.S.mM →
       Cct * (D.η + D.γ₀) ≤ 1 → Cct * (sp D.S.L D.S.k j / sp D.S.L D.S.k D.m) * (D.η + D.γ₀) ≤ min α₀ α₁ →
@@ -194,7 +196,7 @@ theorem cube_terms_near_function (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ → 0 < E₀ →
       2 ^ 9 * (6 * Real.log 2 + 1) + 3 ≤ κ →
       CM * Real.exp (-(1 / 2) * (P₀.δ / 2) * (D.S.L : ℝ) ^ D.S.mM) ≤ min α₀ α₁ →
-    ∀ (T : RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ) (βj ℓr : ℝ),
+    ∀ (T : OldFamily (S := D.S) D.Q j α₀ α₁ E₀ κ) (βj ℓr : ℝ),
       Cover.IsRefCoefficient a₆p C₂₀p δp Ct Cs D.S D.Q (hjn.trans (Nat.le_of_succ_le D.hm)) c_u T βj ℓr →
       32 * (ngR D.S D.m j * sp D.S.L D.S.k j) ≤ ℓr →
       Cns * (D.η + D.γ₀) ≤ 1 →

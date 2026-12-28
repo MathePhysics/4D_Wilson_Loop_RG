@@ -23,7 +23,7 @@ This file defines these variables and the field, for a region `Ω_{n+1}` of the 
 * `CoreLean.WilsonLoop.Label.stepOutBonds`: the bonds of `V^{out}_n`;
   `Label.stepCoordinateSets`: the sets `𝖼(Ω_{n+1})`, `𝖻(Ω_{n+1})` of the coordinates.
 * `CoreLean.WilsonLoop.Label.IsStepGaugeInvariant`: the invariance of the factor `Φ` of the
-  theorem.
+  theorem, at almost every field and for almost every transformation.
 * `CoreLean.WilsonLoop.HistoryTests.stepNewField`: the field `(W, M(V^{out}_n))` of `T^{(n+1)}`;
   `stepNewData`: the data of `lem:old-tests`(ii) with `W` in the place of `V_{n+1}` on
   `𝖼(Ω_{n+1})`; `stepRegularSet`: the set `𝒲`; `stepEvaluationFieldAt`: the field `V^{(n)}_W`;
@@ -40,8 +40,6 @@ This file defines these variables and the field, for a region `Ω_{n+1}` of the 
 * `Label.stepBonds_subset_haarBonds`: the bonds of `𝖻(Ω_{n+1})` are Haar distributed bonds of
   the label (Core, the proof of `thm:step-identity`: `Ω_{n+1} ⊂ D₂`, and the relic regions are
   not touched).
-* `Label.IsStepGaugeInvariant.gauge_extendOne`: the invariance which the gauge fixing of the step
-  (`TransportRule.integral_eq_integral_gaugeFixingWeight_smul`) asks.
 * `HistoryTests.stepReference_apply_of_mem_fine`, `stepReference_apply_of_notMem_fine`,
   `restrict_fine_stepReference`: the reference field on and off `𝖻(Ω_{n+1})`.
 * `HistoryTests.stepField_apply_of_notMem`, `stepField_apply_of_mem_regionUnitBonds`,
@@ -199,39 +197,30 @@ theorem unitBond_mem_fine_stepCoordinateSets_iff (Ω : ℓ.newRegions hk)
 
 variable {G : GaugeGroup N}
 
+variable [CompactSpace G.carrier]
+
 variable (hk) in
-/-- **The invariance of the factor `Φ` of `thm:step-identity`** (Core): on the gauge fields of
-`T^{(n)}` which equal a fixed field `F` off the Haar distributed bonds of the label
-(`GField.extensions`), `Φ` is invariant under the gauge transformations of `T^{(n)}` which equal
-`id` at the points of `T^{(n+1)}` and at the sites outside the blocks `B¹(y)` of the points `y` of
-`T^{(n+1)}` in `𝕋 \ Z'^{∼5}_n`, that is outside the set `𝖯'` (`Scales.offCentrePoints`) of these
-points (`Label.gaugePoints` at `𝖯 = ∅`, `mem_gaugePoints_empty`). -/
+/-- **The invariance of the factor `Φ` of `thm:step-identity`** (Core): for every set `𝖯` of cubes of `𝗌_{n+1}` and almost every gauge field `V` of
+`T^{(n)}` which equals a fixed field `F` off the Haar distributed bonds of the label (`GField.glue`), `Φ(V^u) = Φ(V)` for almost every gauge
+transformation `u` of `T^{(n)}` which is `id` outside the points `𝖯'` of the blocks of `𝖯¹ = Label.gaugePoints 𝖯`, that is, `id` at the points of
+`T^{(n+1)}` and at the sites outside the blocks of the points of `T^{(n+1)}` in `𝖯¹` (`Scales.extendOne`).
+
+The Core asks the invariance at every field. The proof of the theorem uses it only under the integral over the fields and the transformations, and the
+factor `Φ` of a term is determined up to a null set only, since the history set of a term is. -/
 def IsStepGaugeInvariant {α : Type*} (F : GField G (C.cellNum n))
     (Φ : GField G (C.cellNum n) → α) : Prop :=
-  GField.IsGaugeInvariantOn (C.offCentrePoints n hk (ℓ.gaugePoints hk ∅) : Set (Site (C.cellNum n)))
-    (GField.extensions ℓ.haarBonds F) Φ
+  ∀ P : Finset (C.s (n + 1) hk).Idx, ∀ᵐ Vj ∂(Measure.pi fun _ : ℓ.haarBonds ↦ haar G),
+    ∀ᵐ u ∂(Measure.pi fun _ : C.offCentrePoints n hk (ℓ.gaugePoints hk P) ↦ haar G),
+      Φ ((GField.glue ℓ.haarBonds Vj F).gauge (C.extendOne n hk (ℓ.gaugePoints hk P) u)) = Φ (GField.glue ℓ.haarBonds Vj F)
 
 variable {ℓ}
 
 /-- A gauge-invariant function has the invariance of `thm:step-identity`. -/
 theorem IsStepGaugeInvariant.of_forall {α : Type*} {F : GField G (C.cellNum n)}
     {Φ : GField G (C.cellNum n) → α}
-    (h : ∀ (u : GaugeTransform G.carrier (C.cellNum n)) (V : GField G (C.cellNum n)),
-      Φ (u • V) = Φ V) : ℓ.IsStepGaugeInvariant hk F Φ :=
-  GField.IsGaugeInvariantOn.of_forall h
-
-/-- **The invariance under the gauge fixing of a step** (Core, the proof of `thm:step-identity`):
-for every set `𝖯` of cubes of `𝗌_{n+1}`, `Φ` is invariant on the extensions of `F` into the Haar
-distributed bonds under the gauge transformations `extendOne u`, `id` outside the points `𝖯'¹` of
-the blocks of `𝖯¹ = Label.gaugePoints 𝖯`: the hypothesis of
-`TransportRule.integral_eq_integral_gaugeFixingWeight_smul`. -/
-theorem IsStepGaugeInvariant.gauge_extendOne {α : Type*} {F : GField G (C.cellNum n)}
-    {Φ : GField G (C.cellNum n) → α} (h : ℓ.IsStepGaugeInvariant hk F Φ)
-    (P : Finset (C.s (n + 1) hk).Idx) (u : C.offCentrePoints n hk (ℓ.gaugePoints hk P) → G.carrier)
-    {V : GField G (C.cellNum n)} (hV : V ∈ GField.extensions ℓ.haarBonds F) :
-    Φ (V.gauge (C.extendOne n hk (ℓ.gaugePoints hk P) u)) = Φ V :=
-  h.gauge_eq (fun _ hz ↦ Scales.extendOne_apply_of_notMem u fun hz' ↦
-    hz (Scales.offCentrePoints_mono (ℓ.gaugePoints_subset_gaugePoints_empty P) hz')) hV
+    (h : ∀ (u : Site (C.cellNum n) → G.carrier) (V : GField G (C.cellNum n)),
+      Φ (V.gauge u) = Φ V) : ℓ.IsStepGaugeInvariant hk F Φ :=
+  fun _ ↦ .of_forall fun _ ↦ .of_forall fun _ ↦ h _ _
 
 end Label
 

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.UnitFormAhat
+public import CoreLean.UnitFormLocal
 public import CoreLean.UnitLatticeIIIPos
 public import CoreLean.RetainedUnitFormTrivialReblock
 
@@ -128,16 +129,35 @@ lemma bondHyp_oneC {h m : ℕ} [NeZero m] {rM : ℝ} (hrM : 0 < rM) (hm : 4 * h 
   · show (1 : (Matrix (Fin N) (Fin N) ℂ)ˣ) * 1 * 1⁻¹ = expU (Complex.I • (0 : Form1 N m) ν z)
     simp
 
+omit [NeZero N] in
+/-- The points within `3a_{n+1}` of `Ω_{n+1}` lie in every domain which is wide for the new sequence: for `n ≥ 1` in
+`Ω_n ⊆ Ω₁`, for `n = 0` by the definition of a wide domain. -/
+lemma near_of_isWide {S : SeqDom} {n : ℕ} (hn : n < S.k) (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+    {ΩD : Set (Tor (ellT S.L S.mT))} (h : S.IsWide ΩD) :
+    ∀ z, (∃ Y₀ ∈ S.Ω (n + 1), dist z Y₀ ≤ 3 * sp S.L S.k (n + 1)) → z ∈ ΩD := by
+  rcases h with h | h
+  · exact fun z _ => h ▸ Set.mem_univ z
+  rintro z ⟨y, hy, hd⟩
+  have hs1 := Lattices.sp_pos (k := S.k) S.Lpos 1
+  rcases Nat.eq_zero_or_pos n with rfl | hn0
+  · exact h z ⟨y, hy, hd.trans (by rw [zero_add]; linarith)⟩
+  · have h1 : z ∈ S.Ω n := by simpa using S.layer_bonds_i_four hRM (Nat.succ_le_of_lt hn) hy hd
+    exact h z ⟨z, S.Ω_anti hn0 h1, by rw [dist_self]; positivity⟩
+
 /-- **`Γ_S` at the trivial pair is bounded below** (`lem:unit-form-trivial`, the last statement, through the
 setting `bgSetting` with `b' = 𝖻(𝒪)`): at `𝐉 = 0` the form depends on the setting only through `V^{ref}` and `c'`
 (`unitBil_zero_eq`, `Cmap_eq_CmapV_of`), so that for `μ` with values in `𝔤`,
 `γ_fΣ_{b ∈ 𝖻^*(𝒪)}|R_Sμ(b)|² ≤ re Σ_c ntr(μ(c)(Γ_S(1, 0)μ)(c))`, `γ_f = (120·2^{17}L^{16})^{-1}`. -/
 theorem gammaS_trivial_lower (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (R₀ : SeqDom) :
-    ∃ M₁ R₁ : ℕ, ∃ ϱb : ℝ, ∀ (S : SeqDom) (n : ℕ), n < S.k → S.L = R₀.L → M₁ ≤ S.L ^ S.mM →
+    ∃ M₁ R₁ : ℕ, ∃ ϱb : ℝ, ∀ (S : SeqDom) (n : ℕ), n < S.k → S.L = R₀.L →
+      ∀ mc ≤ S.mM, M₁ ≤ S.L ^ mc →
       6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱb ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 10 * S.L ^ S.mM < S.L ^ S.mT →
       4 * S.L ≤ S.R * S.L ^ S.mM → S.Ω (n + 2) = ∅ →
-      (oldSeq S n).IsWide (Set.univ : Set (Tor (ellT S.L S.mT))) →
+      ∀ ΩD : Set (Tor (ellT S.L S.mT)), S.IsWide ΩD →
+      (ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT S.L S.mT)),
+        C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ mc : ℕ) : ℝ) * sp S.L S.k 0) ∧
+        ΩD = ⋃ c ∈ C, Lattices.cell (((S.L ^ mc : ℕ) : ℝ) * sp S.L S.k 0) c) →
       ∀ {rM r : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n), σ.Vref = RelativeAverage.oneC →
         σ.cset = Finset.univ.filter (· ∈ cO S n) → (∀ b ∈ bStarO S n, b ∈ σ.bStar) →
         1 ≤ hS S → 1 ≤ S.mT → 4 * hS S + 2 ≤ nn (hS S) S.mT S.k n →
@@ -149,11 +169,12 @@ theorem gammaS_trivial_lower (hGc : IsClosed G.mats)
           ((120 : ℝ) * 2 ^ 17 * ((2 * hS S + 1 : ℕ) : ℝ) ^ 16)⁻¹ *
               ∑ b ∈ Finset.univ.filter (· ∈ bStarO S n), hs2 (formOfDataL S n Sb μ b.1 b.2) ≤
             (wpair (fun _ : LBond (oldSeq S n) => (1 : ℂ)) μ
-              (GammaS hG S n Set.univ RelativeAverage.oneC 0 σ Sb μ)).re := by
+              (GammaS hG S n ΩD RelativeAverage.oneC 0 σ Sb μ)).re := by
   obtain ⟨M₁, R₁, ϱb, h⟩ := unit_form_trivial_iii_final hG hGc hconn R₀
-  refine ⟨M₁, R₁, ϱb, fun S n hn hL hmM hRm hϱ h10 hRM4 hΩ2 hW rM r σ hV hc hbs hh hm hlev hlog hrM hrMr Sb hSb
+  refine ⟨M₁, R₁, ϱb, fun S n hn hL mc hmcM hmM hRm hϱ h10 hRM4 hΩ2 ΩD hW hcells rM r σ hV hc hbs hh hm hlev hlog hrM hrMr Sb hSb
     μ hμ => ?_⟩
-  obtain ⟨-, h2⟩ := h S n hn hL hmM hRm hϱ h10 hRM4 hΩ2 Set.univ hW (Or.inl rfl) (fun _ _ => Set.mem_univ _)
+  obtain ⟨-, h2⟩ := h S n hn hL mc hmcM hmM hRm hϱ h10 hRM4 hΩ2 ΩD (isWide_oldSeq n hW) hcells
+    (near_of_isWide hn hRM4 hW)
   -- the setting with `b' = 𝖻(𝒪)` at the trivial configuration
   have hm' : 4 * hS S + 2 ≤ nn (hS S) S.mT S.k n := hlev
   let σ₀ := bgSetting (rM := rM) S n hn (RelativeAverage.oneC (N := N)) (fun _ _ => 1) (fun _ => 0)
@@ -174,15 +195,15 @@ theorem gammaS_trivial_lower (hGc : IsClosed G.mats)
     rw [Cmap_eq_CmapV_of σ hc hbs _ hX, Cmap_eq_CmapV_of σ₀ bgSetting_cset_eq
       (fun b hb => (bgSetting_bStar_iff b).2 hb) _ hX, hV]
     rfl
-  have hform : unitBil hG S n Set.univ RelativeAverage.oneC 0 σ (σ.Cmap (formOfDataL S n Sb μ))
+  have hform : unitBil hG S n ΩD RelativeAverage.oneC 0 σ (σ.Cmap (formOfDataL S n Sb μ))
       (σ.Cmap (formOfDataL S n Sb μ)) =
-      unitForm hG S n Set.univ RelativeAverage.oneC 0 σ₀ (σ₀.Cmap (formOfDataL S n Sb μ)) := by
+      unitForm hG S n ΩD RelativeAverage.oneC 0 σ₀ (σ₀.Cmap (formOfDataL S n Sb μ)) := by
     rw [hC, unitBil_zero_eq, hV, ← unitBil_self, unitBil_zero_eq]
     rfl
   have hsum : ∑ b ∈ Finset.univ.filter (· ∈ σ₀.bStar), hs2 (formOfDataL S n Sb μ b.1 b.2) =
       ∑ b ∈ Finset.univ.filter (· ∈ bStarO S n), hs2 (formOfDataL S n Sb μ b.1 b.2) :=
     Finset.sum_congr (Finset.filter_congr fun b _ => bgSetting_bStar_iff b) fun _ _ => rfl
-  rw [gammaS_zero_pair hG hn Set.univ RelativeAverage.oneC σ hc hbs hSb hμc μ, hform, ← hsum]
+  rw [gammaS_zero_pair hG hn ΩD RelativeAverage.oneC σ hc hbs hSb hμc μ, hform, ← hsum]
   exact key
 
 end WalkFamilies

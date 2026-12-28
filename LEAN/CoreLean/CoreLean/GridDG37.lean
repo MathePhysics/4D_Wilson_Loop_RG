@@ -1,7 +1,23 @@
 module
 
-public import CoreLean.DetPolymers
-public import CoreLean.GridReal
+public import CoreLean.WalkSupportSet
+public import CoreLean.RetainedDerivedMinimiser
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import CoreLean.WilsonLoop.Core.RetainedSupportUniv
+public import CoreLean.P3B8
+public import CoreLean.NearGraph
+public import Mathlib.Algebra.Group.ForwardDiff
+public import Mathlib.Algebra.Lie.Semisimple.Basic
+public import Mathlib.Algebra.Lie.TraceForm
+public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+public import Mathlib.Analysis.Calculus.ImplicitContDiff
+public import Mathlib.Analysis.InnerProductSpace.NormDet
+public import Mathlib.GroupTheory.GroupAction.Blocks
+public import Mathlib.GroupTheory.SemidirectProduct
+public import Mathlib.MeasureTheory.Measure.Complex
+public import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+public import Mathlib.MeasureTheory.Measure.Tilted
+public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
 
 @[expose] public section
 

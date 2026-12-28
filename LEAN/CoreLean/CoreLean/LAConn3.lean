@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LAGoodCubes
 public import CoreLean.LAConstituents
 public import CoreLean.LAConn2
 

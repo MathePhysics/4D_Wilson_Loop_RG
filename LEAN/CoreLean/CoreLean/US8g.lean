@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.US8f
+public import CoreLean.UnitFormCov
+public import CoreLean.US8c
 
 @[expose] public section
 

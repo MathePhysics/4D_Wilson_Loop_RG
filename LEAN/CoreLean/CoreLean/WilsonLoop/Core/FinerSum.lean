@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.WilsonLoop.Core.CauchyPot
-public import CoreLean.WilsonLoop.Core.DomainSum
+public import CoreLean.WilsonLoop.Core.StepGrid
 public import CoreLean.WilsonLoop.Core.LinearSizeBounds
+public import CoreLean.WilsonLoop.Core.DomainSum
 
 @[expose] public section
 

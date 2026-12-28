@@ -1,8 +1,17 @@
 module
 
-public import CoreLean.RemBallCells
-public import CoreLean.RemVJY
-public import CoreLean.RetainedUnitDecouple
+public import CoreLean.RetainedUnitForm
+public import CoreLean.RetainedMinimalSequence
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import Mathlib.Algebra.Order.Archimedean.Real.Hom
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.RingTheory.Etale.Weakly
+public import Mathlib.RingTheory.PicardGroup
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

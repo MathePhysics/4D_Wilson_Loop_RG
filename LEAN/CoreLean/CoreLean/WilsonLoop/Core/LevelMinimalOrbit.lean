@@ -1,11 +1,10 @@
 module
 
-public import CoreLean.ZoneFull
-public import CoreLean.WilsonLoop.Core.LevelRegularFamily
+public import CoreLean.WilsonLoop.Core.ZoneChartMinimiser
+public import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 public import CoreLean.WilsonLoop.Core.LocalRegularTerms
 public import CoreLean.WilsonLoop.Core.TorusDeterminingSet
 public import CoreLean.WilsonLoop.Core.TorusIsometryCells
-public import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 public import CoreLean.WilsonLoop.Core.ZoneFullOrbit
 
 @[expose] public section

@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.BoxTerms3
+public import CoreLean.BoxTerms2
 
 @[expose] public section
 

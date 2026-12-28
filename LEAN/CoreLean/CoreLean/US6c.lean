@@ -1,6 +1,9 @@
 module
 
-public import CoreLean.US6b
+public import CoreLean.AveragingCut
+public import CoreLean.LB1
+public import CoreLean.FamE
+public import CoreLean.PB2
 
 @[expose] public section
 
@@ -27,18 +30,18 @@ namespace WalkFamilies
 open Lattices SeqDom SequenceAverages SequenceIndex WalkLocal SFBounds BlockFormDirichlet WalkBridge PartitionUnity
   SequenceOperators CompressedInverse RetainedUnit ConcretePairing PairConcrete
 
-variable {N : ℕ} [NeZero N] {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
+variable {N : ℕ} [NeZero N] {S : SeqDom} {ΩD : Set (Tor (ellT S.L S.mT))} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
   {G : GaugeGroup N} (hG : G.LieInput)
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 local notation "E" => LBond S → Mat
 local notation "F1" => Form1 N (SequenceAverages.N0 S)
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 
 /-- **`Y + Σ𝒵 + Q(F - G)Q^* = QFQ^* + Σ𝒵`.** -/
-lemma qfq_split (m : ℝ) (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+lemma qfq_split (m : ℝ) (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
     (U : Config N (SequenceAverages.N0 S)) (F : Module.End ℂ F1) :
     yop S hG DD U + zsum hG m hD +
         (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM U)).comp
@@ -72,7 +75,7 @@ lemma inv_of_two_sided {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] {A
 
 section Fam
 
-variable {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+variable {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
 
 /-- **The inverse of the block form `QFQ^*`, `F = cinv π X`**, for families with their expansions on the quadruples
 of `P` (see the module documentation). -/
@@ -86,19 +89,18 @@ theorem block_famx (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R
     (X : Quad S N → Module.End ℂ F1) {Clf θF : ℝ}
     {IQf : Type} {ωQf : IQf → RWalk hD RW} {KQf : IQf → Quad S N → _}
     (hQf : FamE hD RW G 𝔔 (fieldKind1 β') (dataKind S) Clf 1 δ P ωQf KQf
-      (fun Φ => LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM Φ.U)))
+      (fun Φ => (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM Φ.U)).comp (sigF1 N hD)))
     {IFf : Type} {ωFf : IFf → RWalk hD RW} {KFf : IFf → Quad S N → _}
     (hFf : FamE hD RW G 𝔔 sourceKind1 (fieldKind1 β') θF 1 δ P ωFf KFf
       (fun Φ => LinearMap.toContinuousLinearMap
         (cinv (piF1 hG DD) (X Φ) - GsD S hG (fun _ => True) logM Φ.U 1 DD (aC_ne S))))
     {IQsf : Type} {ωQsf : IQsf → RWalk hD RW} {KQsf : IQsf → Quad S N → _}
     (hQsf : FamE hD RW G 𝔔 (dataKind S) sourceKind1 Clf 0 δ P ωQsf KQsf
-      (fun Φ => LinearMap.toContinuousLinearMap (QseqStar S (fun _ => True) logM Φ.U)))
+      (fun Φ => (LinearMap.toContinuousLinearMap (QseqStar S (fun _ => True) logM Φ.U)).comp (sigDat N hD)))
     {IY : Type} {ωY : IY → RWalk hD RW} {bY : IY → ℝ} {KY : IY → Quad S N → E →L[ℂ] E}
     (hY : IsWalkFamily G (dataKind S) (dataKind S) 𝔔Y Cinv (-2) (θΓ / 8) ωY bY KY)
     (hYU : ∀ κ (Φ Φ' : Quad S N), Φ.U = Φ'.U → KY κ Φ = KY κ Φ')
-    (eY : ∀ Φ, P Φ → ∃ YI : E →L[ℂ] E, (yop S hG DD Φ.U + zsum hG γb hD).comp YI = ContinuousLinearMap.id ℂ E ∧
-      YI.comp (yop S hG DD Φ.U + zsum hG γb hD) = ContinuousLinearMap.id ℂ E ∧ IsWalkExpansion KY Φ YI) :
+    (eY : ∀ Φ, P Φ → ∃ YI : E →L[ℂ] E, IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (yop S hG DD Φ.U + zsum hG γb hD) YI ∧ IsWalkExpansion KY Φ YI) :
     let θZ := (S.toContSeq).c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ (1 : ℤ).natAbs * countN2 S.L RW * Clf *
       ((S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ (0 : ℤ).natAbs * countN2 S.L RW * θF * Clf)
     let δD := min (θΓ / 8) (δ / 4)
@@ -115,16 +117,17 @@ theorem block_famx (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R
       8 * Real.log S.L ≤ δD / 2 ^ k * RM) →
     (S.toContSeq).c1 (1 / 2) (δD / 4) * countN2 S.L RW * θZY ≤ 1 / 2 →
     FamE hD RW G 𝔔 (dataKind S) (dataKind S) θZ 2 (δ / 4) P ωZ KZ Zop ∧
-    (∀ Φ, P Φ → IsUnit (B0 Φ) ∧ IsUnit (B0 Φ + Zop Φ) ∧
-      cinv (piFun hG (LBond S)) (Qseq S (fun _ => True) logM Φ.U ∘ₗ cinv (piF1 hG DD) (X Φ) ∘ₗ
+    (∀ Φ, P Φ → (∃ I, IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (B0 Φ) I) ∧
+      (∃ I, IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (B0 Φ + Zop Φ) I) ∧
+      cinv (BlockFormDirichlet.piRet hG S ΩD) (Qseq S (fun _ => True) logM Φ.U ∘ₗ cinv (piF1 hG DD) (X Φ) ∘ₗ
         QseqStar S (fun _ => True) logM Φ.U) =
-        ((Ring.inverse (B0 Φ + Zop Φ) : E →L[ℂ] E) : E →ₗ[ℂ] E) * piFun hG (LBond S)) ∧
+        ((invOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (B0 Φ + Zop Φ) : E →L[ℂ] E) : E →ₗ[ℂ] E) * BlockFormDirichlet.piRet hG S ΩD) ∧
     FamE hD RW G 𝔔 (dataKind S) (dataKind S) (Cinv * (1 + (S.toContSeq).c1 (1 / 4) (δD / 4))) (-2) (δD / 8) P
       (Sum.elim ωY (pbJPW ωY ωZ)) (pbK (ωY := ωY) (ωZ := ωZ) KY KZ)
-      (fun Φ => Ring.inverse (B0 Φ + Zop Φ)) ∧
+      (fun Φ => invOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (B0 Φ + Zop Φ)) ∧
     FamE hD RW G 𝔔 (dataKind S) (dataKind S)
       ((S.toContSeq).c1 (1 / 4) (δD / 4) * (S.L : ℝ) ^ (0 : ℤ).natAbs * countN2 S.L RW * Cinv * (2 * θZY))
-      (-2) (δD / 8) P (pbJPW ωY ωZ) (fun w Φ => pbK (ωY := ωY) (ωZ := ωZ) KY KZ (Sum.inr w) Φ) (fun Φ => Ring.inverse (B0 Φ + Zop Φ) - Ring.inverse (B0 Φ)) := by
+      (-2) (δD / 8) P (pbJPW ωY ωZ) (fun w Φ => pbK (ωY := ωY) (ωZ := ωZ) KY KZ (Sum.inr w) Φ) (fun Φ => invOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (B0 Φ + Zop Φ) - invOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (B0 Φ)) := by
   intro θZ δD θZY Zop B0 ωZ KZ hpar hsmall
   have dk := dataKind_isBlockNorm (N := N) S (CoreLean.WalkFamilies.L_le_RM hR)
   have fk1 := fieldKind1_isBlockNorm (N := N) (S := S) β'
@@ -141,7 +144,9 @@ theorem block_famx (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R
   have fFQ := hFf.prod hsep hQsf dk sk1 fk1 hδ r0.1 hz0 hP
   have hδ2 : 0 < δ / 2 := by positivity
   have fZ := ((hQf.mono_rate fk1.nonneg (half_le_self hδ.le)).prod hsep fFQ dk fk1 dk hδ2 r1.1 hp1 hP).congr rfl (show (1 : ℤ) + (1 + 0) = 2 by norm_num)
-    (show δ / 2 / 2 = δ / 4 by ring) (A' := Zop) fun _ _ => rfl
+    (show δ / 2 / 2 = δ / 4 by ring) (A' := Zop) fun Φ _ =>
+      qgq_sig hG hD _ (cinv (piF1 hG DD) (X Φ) - GsD S hG (fun _ => True) logM Φ.U 1 DD (aC_ne S))
+        (cinv_sub_piF1_supp hG _ _) Φ.U
   refine ⟨fZ, ?_⟩
   obtain ⟨bZ, hZ, eZ⟩ := fZ
   obtain ⟨⟨b', hfam⟩, hx⟩ := perturbed_block_inverse_T (hD := hD) (RW := RW) (G := G) h28 hsep 𝔔 𝔔Y h𝔔
@@ -152,34 +157,29 @@ theorem block_famx (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R
     rintro (κ | w) <;> rfl
   obtain ⟨bP, hfP, hxP⟩ := pbi_split (G := G) h28 hsep 𝔔 𝔔Y h𝔔 Cinv θΓ θZ (δ / 4) hCinv hθΓ
     (by positivity) hpar hsmall ωY bY KY ωZ bZ KZ hY hYU hZ
-  have key : ∀ Φ, P Φ → ∃ YI Inv : E →L[ℂ] E, (B0 Φ).comp YI = ContinuousLinearMap.id ℂ E ∧
-      YI.comp (B0 Φ) = ContinuousLinearMap.id ℂ E ∧ IsWalkExpansion KY Φ YI ∧
-      (B0 Φ + Zop Φ).comp Inv = ContinuousLinearMap.id ℂ E ∧
-      Inv.comp (B0 Φ + Zop Φ) = ContinuousLinearMap.id ℂ E := fun Φ hΦ => by
-    obtain ⟨YI, hY1, hY2, hYx⟩ := eY Φ hΦ
-    obtain ⟨Inv, i1, i2, -⟩ := hx Φ (B0 Φ) YI (Zop Φ) (hP Φ hΦ) hY1 hY2 hYx (eZ Φ hΦ)
-    exact ⟨YI, Inv, hY1, hY2, hYx, i1, i2⟩
+  have key : ∀ Φ, P Φ → ∃ YI Inv : E →L[ℂ] E, IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (B0 Φ) YI ∧ IsWalkExpansion KY Φ YI ∧
+      IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (B0 Φ + Zop Φ) Inv := fun Φ hΦ => by
+    obtain ⟨YI, hYI, hYx⟩ := eY Φ hΦ
+    obtain ⟨Inv, i1, -⟩ := hx (BlockFormDirichlet.retainedLayerBonds S ΩD) Φ (B0 Φ) YI (Zop Φ) (hP Φ hΦ) hYI hYx (eZ Φ hΦ)
+    exact ⟨YI, Inv, hYI, hYx, i1⟩
   refine ⟨fun Φ hΦ => ?_, ⟨b', hfam, fun Φ hΦ => ?_⟩, ⟨bP, hfP, fun Φ hΦ => ?_⟩⟩
-  · obtain ⟨YI, Inv, hY1, hY2, -, i1, i2⟩ := key Φ hΦ
-    obtain ⟨hu0, -⟩ := inv_of_two_sided hY1 hY2
-    obtain ⟨hu1, hinv⟩ := inv_of_two_sided i1 i2
-    refine ⟨hu0, hu1, ?_⟩
+  · obtain ⟨YI, Inv, hYI, -, i1⟩ := key Φ hΦ
+    refine ⟨⟨YI, hYI⟩, ⟨Inv, i1⟩, ?_⟩
     have hs := qfq_split hG γb hD Φ.U (cinv (piF1 hG DD) (X Φ))
     have i1' := i1
-    have i2' := i2
-    simp only [B0, Zop] at i1' i2'
-    rw [hs] at i1' i2'
-    rw [hinv]
-    exact cinv_eq_shifted hG γb hD Φ.U DD (X Φ) (hQlie Φ hΦ) Inv i1' i2'
-  · obtain ⟨YI, hY1, hY2, hYx⟩ := eY Φ hΦ
-    obtain ⟨Inv, i1, i2, iX⟩ := hx Φ (B0 Φ) YI (Zop Φ) (hP Φ hΦ) hY1 hY2 hYx (eZ Φ hΦ)
+    simp only [B0, Zop] at i1'
+    rw [hs] at i1'
+    rw [i1.invOn_eq]
+    exact cinv_eq_shifted hG γb hD Φ.U DD (X Φ) (hQlie Φ hΦ) Inv i1'
+  · obtain ⟨YI, hYI, hYx⟩ := eY Φ hΦ
+    obtain ⟨Inv, i1, iX⟩ := hx (BlockFormDirichlet.retainedLayerBonds S ΩD) Φ (B0 Φ) YI (Zop Φ) (hP Φ hΦ) hYI hYx (eZ Φ hΦ)
     beta_reduce
-    rw [(inv_of_two_sided i1 i2).2]
+    rw [i1.invOn_eq]
     exact iX
-  · obtain ⟨YI, hY1, hY2, hYx⟩ := eY Φ hΦ
-    obtain ⟨Inv, i1, i2, iX⟩ := hxP Φ (B0 Φ) YI (Zop Φ) (hP Φ hΦ) hY1 hY2 hYx (eZ Φ hΦ)
+  · obtain ⟨YI, hYI, hYx⟩ := eY Φ hΦ
+    obtain ⟨Inv, i1, iX⟩ := hxP (BlockFormDirichlet.retainedLayerBonds S ΩD) Φ (B0 Φ) YI (Zop Φ) (hP Φ hΦ) hYI hYx (eZ Φ hΦ)
     beta_reduce
-    rw [(inv_of_two_sided i1 i2).2, (inv_of_two_sided hY1 hY2).2]
+    rw [i1.invOn_eq, hYI.invOn_eq]
     exact iX
 
 end Fam

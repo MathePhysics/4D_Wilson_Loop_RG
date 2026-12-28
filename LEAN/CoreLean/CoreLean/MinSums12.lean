@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.MinSums10
 public import CoreLean.MinSums11
 public import CoreLean.MinSums3
 
@@ -53,7 +54,7 @@ theorem minimal_sums_complete (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClos
     -- (i), (iii) on `𝗌`, (iv)
     (∃ ϱ : ℝ, ϱ = min (κ * min α₀ α₁) (Q.P.C_d * cubeEps S Q) ∧ 0 < ϱ ∧
       (∀ B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG, ‖B‖ < ϱ →
-        ∀ X, currentPair S hG X (zoneE (S := S) c (dataL hG _ B)) ∈ pairSpace₂ Q j X α₀ α₁) ∧
+        ∀ X, InClasses Q j X α₀ α₁ (currentPair S hG X (zoneE (S := S) c (dataL hG _ B)))) ∧
       (∀ B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG, (∀ cb, (B cb : Mat) ∈ G.lie) → ‖B‖ < ϱ →
         MinimalField (fullSeq S j hj) hG Q.P.aV0
           (fun c' => expU (Complex.I • dataL hG _ B ((zoneFullBond S Q hj).symm c')))
@@ -62,8 +63,8 @@ theorem minimal_sums_complete (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClos
         ∀ U : Config N (SequenceAverages.N0 (zoneT S Q univ j hj)),
           MinimalField (fullSeq S j hj) hG Q.P.aV0
             (fun c' => expU (Complex.I • dataL hG _ B ((zoneFullBond S Q hj).symm c'))) U →
-          ∀ X, currentPair S hG X U ∈ pairSpace₂ Q j X α₀ α₁) ∧
-      ∀ {E₀ κ' : ℝ} (F : RegularTerms Q j α₀ α₁ E₀ κ'),
+          ∀ X, InClasses Q j X α₀ α₁ (currentPair S hG X U)) ∧
+      ∀ {E₀ κ' : ℝ} (F : OldFamily Q j α₀ α₁ E₀ κ'),
         (∀ B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG, ‖B‖ < ϱ → AnalyticAt ℂ (polPhi S c F.E) B) ∧
         (∀ B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG, (∀ cb, (B cb : Mat) ∈ G.lie) → ‖B‖ < ϱ →
           ∀ U : Config N (SequenceAverages.N0 (zoneT S Q univ j hj)),
@@ -121,10 +122,10 @@ theorem minimal_sums_complete (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClos
           MinimalField (fullSeq S j hj) hG Q.P.aV0
             (fun c' => expU (Complex.I • dataL hG _ Bj ((zoneFullBond S Q hj).symm c')))
             (zoneE (S := S) cm (dataL hG _ Bm) : Config N (SequenceAverages.N0 (zoneT S Q univ j hj))) ∧
-          (∀ X, currentPair S hG X U ∈ pairSpace₂ Q j X α₀ α₁) ∧
-          ∀ {E₀ κ' : ℝ} (F : RegularTerms Q j α₀ α₁ E₀ κ'),
+          (∀ X, InClasses Q j X α₀ α₁ (currentPair S hG X U)) ∧
+          ∀ {E₀ κ' : ℝ} (F : OldFamily Q j α₀ α₁ E₀ κ'),
             ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j F.E U z = polPhi S c F.E Bj) ∧
-        ∀ (r : TorusIsometry S m) {E₀ κ' : ℝ} (F : RegularTerms Q j α₀ α₁ E₀ κ'),
+        ∀ (r : TorusIsometry S m) {E₀ κ' : ℝ} (F : OldFamily Q j α₀ α₁ E₀ κ'),
           ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j F.E (isometryConfig S r U) z =
             ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j F.E U z := by
   classical

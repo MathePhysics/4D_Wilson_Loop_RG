@@ -1,7 +1,9 @@
 module
 
+public import CoreLean.AveragingCut
+public import CoreLean.GD17
+public import CoreLean.PB1
 public import CoreLean.SecondOperatorWalksI
-public import CoreLean.BlockInverseGeneral
 
 @[expose] public section
 
@@ -34,22 +36,23 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 variable {G : GaugeGroup N} (hG : G.LieInput)
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "E" => LBond S → Mat
 local notation "cl" => LinearMap.toContinuousLinearMap
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 local notation "lgM" => fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Mat)
 
 variable {hG} in
-/-- **`G̃ = G_c - G_cQ^*(QG_cQ^*)^{-1}QG_c`**, with the compressed inverse `(QG_cQ^*)^{-1} = cinv π (QG_cQ^*)`. -/
+/-- **`G̃ = G_c - G_cQ^*(QG_cQ^*)^{-1}QG_c`**, with the inverse `(QG_cQ^*)^{-1} = cinv π (QG_cQ^*)` compressed to the
+bonds of the layers retained in the domain `D`. -/
 def gtD (hG : G.LieInput) (D : Set Fine) (Φ : Quad S N) : Module.End ℂ Forms :=
   gcD hG D Φ - gcD hG D Φ ∘ₗ QseqStar S (fun _ => True) lgM Φ.U ∘ₗ
-    cinv (piFun hG (LBond S)) (Qseq S (fun _ => True) lgM Φ.U ∘ₗ gcD hG D Φ ∘ₗ QseqStar S (fun _ => True) lgM Φ.U) ∘ₗ
+    cinv (BlockFormDirichlet.piRet hG S (S.ef '' D)) (Qseq S (fun _ => True) lgM Φ.U ∘ₗ gcD hG D Φ ∘ₗ QseqStar S (fun _ => True) lgM Φ.U) ∘ₗ
     Qseq S (fun _ => True) lgM Φ.U ∘ₗ gcD hG D Φ
 
 omit [NeZero N] in
@@ -84,13 +87,13 @@ theorem sow_iii_gen {RW : ℕ} (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * 
     (hCf : IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) 𝔔 BGc 1 δ ωC bC KC)
     (eC : ∀ Φ, good Φ → IsWalkExpansion KC Φ (cl (gcD hG DD Φ)))
     (hQf : IsWalkFamily G (fieldKind1 β) (dataKind S) 𝔔 Clf 1 δ ωQ bQ KQ)
-    (eQ : ∀ Φ, good Φ → IsWalkExpansion KQ Φ (cl (Qseq S (fun _ => True) lgM Φ.U)))
+    (eQ : ∀ Φ, good Φ → IsWalkExpansion KQ Φ ((cl (Qseq S (fun _ => True) lgM Φ.U)).comp (sigF1 N hD)))
     (hQsf : IsWalkFamily G (dataKind S) (sourceKind1 (N := N) (S := S)) 𝔔 Clf 0 δ ωQs bQs KQs)
-    (eQs : ∀ Φ, good Φ → IsWalkExpansion KQs Φ (cl (QseqStar S (fun _ => True) lgM Φ.U)))
+    (eQs : ∀ Φ, good Φ → IsWalkExpansion KQs Φ ((cl (QseqStar S (fun _ => True) lgM Φ.U)).comp (sigDat N hD)))
     (hIf : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CI (-2) δ ωI bI KI)
     (eI : ∀ Φ, good Φ → ∃ Inv : E →L[ℂ] E, IsWalkExpansion KI Φ Inv ∧
-      cinv (piFun hG (LBond S)) (Qseq S (fun _ => True) lgM Φ.U ∘ₗ gcD hG DD Φ ∘ₗ QseqStar S (fun _ => True) lgM Φ.U) =
-        (Inv : E →ₗ[ℂ] E) * piFun hG (LBond S))
+      cinv (BlockFormDirichlet.piRet hG S ΩD) (Qseq S (fun _ => True) lgM Φ.U ∘ₗ gcD hG DD Φ ∘ₗ QseqStar S (fun _ => True) lgM Φ.U) =
+        (Inv : E →ₗ[ℂ] E) * BlockFormDirichlet.piRet hG S ΩD)
     {E₁ : Type} [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [FiniteDimensional ℂ E₁]
     (κ₁ : ObjKind (N := N) (S := S) E₁) (hκ₁ : κ₁.IsBlockNorm) (A : Quad S N → E₁ →L[ℂ] Forms) {BR : ℝ}
     {IR : Type} {ωR : IR → RWalk hD RW} {bR : IR → ℝ} {KR : IR → Quad S N → E₁ →L[ℂ] Forms}
@@ -200,29 +203,41 @@ theorem sow_iii_gen {RW : ℕ} (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * 
   obtain ⟨Inv, hIx, hcinv⟩ := eI Φ hg
   have x4 := hP4x Φ _ _ hadm (eC Φ hg) (hP3x Φ _ _ hadm (eQs Φ hg) (hP2x Φ _ _ hadm hIx
     (hP1x Φ _ _ hadm (eQ Φ hg) (eR Φ hg))))
+  rw [comp_qsig_comp hG hD (gcD hG DD Φ) (cinv_piF1_supp hG _).2 Φ.U,
+    qsig_comp hG hD _ ((cl (gcD hG DD Φ)).comp (A Φ)) fun a => (cinv_piF1_supp hG _).1 (A Φ a)] at x4
   have hs := (eR Φ hg).sum x4.neg'
   convert hs using 1
   -- `G̃ = G_c - G_cQ^*·Inv·Q·G_c`: `π` fixes `QG_cx`
   refine ContinuousLinearMap.ext fun x₀ => ?_
   set x := A Φ x₀
-  have hfix : piFun hG (LBond S) (Qseq S (fun _ => True) lgM Φ.U (gcD hG DD Φ x)) =
+  have hfix : BlockFormDirichlet.piRet hG S ΩD (Qseq S (fun _ => True) lgM Φ.U (gcD hG DD Φ x)) =
       Qseq S (fun _ => True) lgM Φ.U (gcD hG DD Φ x) := by
     funext c
     have hP : piF1 hG DD (gcD hG DD Φ x) = gcD hG DD Φ x := P_cinv (piF1_idem hG DD) x
+    by_cases hc : c ∈ BlockFormDirichlet.retainedLayerBonds S ΩD
+    swap
+    · rw [BlockFormDirichlet.piRet_of_notMem hG hc]
+      exact (WalkLocal.retained_landau_Qseq_zero_off_layer hG ΩD
+        ((by omega : 2 * S.L ≤ S.R).trans (Nat.le_mul_of_pos_right _ (pow_pos S.Lpos _))) Fact.out Φ.U _ hP c hc).symm
     have hmem := hQlie Φ hg (gcD hG DD Φ x) c
     rw [hP] at hmem
+    rw [BlockFormDirichlet.piRet_of_mem hG hc]
     exact RelativeAverage.piProj_self hG hmem
-  have hci : cinv (piFun hG (LBond S)) (Qseq S (fun _ => True) lgM Φ.U ∘ₗ gcD hG DD Φ ∘ₗ
+  have hci : cinv (BlockFormDirichlet.piRet hG S ΩD) (Qseq S (fun _ => True) lgM Φ.U ∘ₗ gcD hG DD Φ ∘ₗ
       QseqStar S (fun _ => True) lgM Φ.U) (Qseq S (fun _ => True) lgM Φ.U (gcD hG DD Φ x)) =
       Inv (Qseq S (fun _ => True) lgM Φ.U (gcD hG DD Φ x)) := by
     rw [LinearMap.congr_fun hcinv]
-    show Inv (piFun hG (LBond S) _) = _
+    show Inv (BlockFormDirichlet.piRet hG S ΩD _) = _
     rw [hfix]
-  show gcD hG DD Φ (A Φ x₀) - gcD hG DD Φ (QseqStar S (fun _ => True) lgM Φ.U (cinv (piFun hG (LBond S))
-      (Qseq S (fun _ => True) lgM Φ.U ∘ₗ gcD hG DD Φ ∘ₗ QseqStar S (fun _ => True) lgM Φ.U)
-      (Qseq S (fun _ => True) lgM Φ.U (gcD hG DD Φ x)))) =
+  have hgt : gtD hG DD Φ (A Φ x₀) = gcD hG DD Φ (A Φ x₀) - gcD hG DD Φ (QseqStar S (fun _ => True) lgM Φ.U (cinv (BlockFormDirichlet.piRet hG S ΩD)
+        (Qseq S (fun _ => True) lgM Φ.U ∘ₗ gcD hG DD Φ ∘ₗ QseqStar S (fun _ => True) lgM Φ.U)
+        (Qseq S (fun _ => True) lgM Φ.U (gcD hG DD Φ x)))) := by
+    unfold gtD
+    rw [BlockFormDirichlet.piRet_image]
+    rfl
+  refine hgt.trans (?_ : _ =
     gcD hG DD Φ x + -gcD hG DD Φ (QseqStar S (fun _ => True) lgM Φ.U
-      (Inv (Qseq S (fun _ => True) lgM Φ.U (gcD hG DD Φ x))))
+      (Inv (Qseq S (fun _ => True) lgM Φ.U (gcD hG DD Φ x)))))
   rw [hci, sub_eq_add_neg]
 
 /-- **`lem:second-operator-walks`(iii) on one sequence** (see the module documentation). -/
@@ -242,13 +257,13 @@ theorem sow_iii_perS {RW : ℕ} (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) *
     (hCf : IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) 𝔔 BGc 1 δ ωC bC KC)
     (eC : ∀ Φ, good Φ → IsWalkExpansion KC Φ (cl (gcD hG DD Φ)))
     (hQf : IsWalkFamily G (fieldKind1 β) (dataKind S) 𝔔 Clf 1 δ ωQ bQ KQ)
-    (eQ : ∀ Φ, good Φ → IsWalkExpansion KQ Φ (cl (Qseq S (fun _ => True) lgM Φ.U)))
+    (eQ : ∀ Φ, good Φ → IsWalkExpansion KQ Φ ((cl (Qseq S (fun _ => True) lgM Φ.U)).comp (sigF1 N hD)))
     (hQsf : IsWalkFamily G (dataKind S) (sourceKind1 (N := N) (S := S)) 𝔔 Clf 0 δ ωQs bQs KQs)
-    (eQs : ∀ Φ, good Φ → IsWalkExpansion KQs Φ (cl (QseqStar S (fun _ => True) lgM Φ.U)))
+    (eQs : ∀ Φ, good Φ → IsWalkExpansion KQs Φ ((cl (QseqStar S (fun _ => True) lgM Φ.U)).comp (sigDat N hD)))
     (hIf : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CI (-2) δ ωI bI KI)
     (eI : ∀ Φ, good Φ → ∃ Inv : E →L[ℂ] E, IsWalkExpansion KI Φ Inv ∧
-      cinv (piFun hG (LBond S)) (Qseq S (fun _ => True) lgM Φ.U ∘ₗ gcD hG DD Φ ∘ₗ QseqStar S (fun _ => True) lgM Φ.U) =
-        (Inv : E →ₗ[ℂ] E) * piFun hG (LBond S)) :
+      cinv (BlockFormDirichlet.piRet hG S ΩD) (Qseq S (fun _ => True) lgM Φ.U ∘ₗ gcD hG DD Φ ∘ₗ QseqStar S (fun _ => True) lgM Φ.U) =
+        (Inv : E →ₗ[ℂ] E) * BlockFormDirichlet.piRet hG S ΩD) :
     let c1 := fun (α d : ℝ) => (S.toContSeq).c1 α d
     let N2 := countN2 S.L RW
     let C1 := c1 (1 / 4) δ * (S.L : ℝ) ^ ((1 : ℤ).natAbs) * N2 * Clf * BGc

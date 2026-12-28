@@ -63,7 +63,7 @@ lemma HasFamE.mono_rate1 {B : ℝ} {p : ℤ} {δ δ' : ℝ} {I : Type} {ω : I �
   obtain ⟨b, hf, hx⟩ := h
   exact ⟨b, hf.mono_rate src1_nonneg hδ, hx⟩
 
-variable {hD' : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))}
+variable {ΩD : Set (Tor (ellT S.L S.mT))} {hD' : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)]
 
 omit [NeZero N] in
 /-- The term of a family of one cube of `𝒟`, at a cube of `𝒟`. -/

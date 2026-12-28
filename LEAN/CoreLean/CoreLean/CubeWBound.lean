@@ -1,7 +1,7 @@
 module
 
+public import CoreLean.CubeData
 public import CoreLean.CubeAdBound
-public import CoreLean.RetainedAdmissiblePairComplete
 
 @[expose] public section
 

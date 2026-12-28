@@ -248,10 +248,10 @@ structure IsLayerPairRep (C : CubeSystem) (G : GaugeGroup N) (βd Br β : ℝ)
   /-- (i) The plaquettes of the real part on the layers. -/
   plaq_le : ∀ m ≤ j, ∀ p ∈ plaquettesIn X, p.1 ∈ layerOf Ω j X m →
     (plaqDev (U.extend 1) p : ℝ) ≤ layerFactor β j m * α₀ m * (C.spacing 0 / C.spacing m) ^ 2
-  /-- (i) The plaquettes of the pair on the layers, the positively oriented ones (the Core's
-  convention, as in `IsPairSpaceRep.plaq_pair_le`). -/
-  plaq_pair_le : ∀ m ≤ j, ∀ p ∈ plaquettesIn X, p.1 ∈ layerOf Ω j X m →
-    hs (((plaq q.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) ≤
+  /-- (i) The plaquettes of the pair on the layers, in both orientations (as in
+  `IsPairSpaceRep.plaq_pair_le`). -/
+  plaq_pair_le : ∀ m ≤ j, ∀ x μ ν, μ ≠ ν → plaqCorners x μ ν ⊆ X → x ∈ layerOf Ω j X m →
+    hs (((plaq q.toConfig μ ν x : GLN) : Mat) - 1) ≤
       layerFactor β j m * α₀ m * (C.spacing 0 / C.spacing m) ^ 2
   /-- (i) The five numbers of the forms on the layers. -/
   size : ∀ m ≤ j,
@@ -305,7 +305,7 @@ theorem IsLayerPairRep.mono (h : IsLayerPairRep C G βd Br β Ω j α₀ α₁ q
   J_mem := h.J_mem
   plaq_le m hm p hp hx := (h.plaq_le m hm p hp hx).trans <| mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left (h₀ m hm) (layerFactor_nonneg hβ j m)) (sq_nonneg _)
-  plaq_pair_le m hm p hp hx := (h.plaq_pair_le m hm p hp hx).trans <| mul_le_mul_of_nonneg_right
+  plaq_pair_le m hm x μ ν hμν hp hx := (h.plaq_pair_le m hm x μ ν hμν hp hx).trans <| mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left (h₀ m hm) (layerFactor_nonneg hβ j m)) (sq_nonneg _)
   size m hm := (h.size m hm).mono_const <|
     mul_le_mul_of_nonneg_left (h₀ m hm) (layerFactor_nonneg hβ j m)
@@ -343,7 +343,7 @@ theorem IsLayerPairRep.restrict (h : IsLayerPairRep C G βd Br β Ω j α₀ α�
       forms := (h.forms.restrict hY).congr hU'
       J_mem := fun b ↦ h.J_mem _
       plaq_le := fun m hm p hp hx ↦ ?_
-      plaq_pair_le := fun m hm p hp hx ↦ ?_
+      plaq_pair_le := fun m hm x μ ν hμν hp hx ↦ ?_
       size := fun m hm ↦ ((h.size m hm).mono hY (hL m)).congr hU' (hm.trans hj)
       box_class := fun m hm B hB ↦ ((h.box_class m hm B hB).mono (hsub B)).congr_of_subset hU'
         fun _ hz ↦ hz.2
@@ -356,8 +356,8 @@ theorem IsLayerPairRep.restrict (h : IsLayerPairRep C G βd Br β Ω j α₀ α�
     simp only [SupportField.restrict, SupportField.extend_of_mem 1 U (bondsIn_mono hY b.2)]
   · rw [SupportField.plaqDev_extend_congr 1 (U.extend 1) _ hp, SupportField.extend_restrict]
     exact h.plaq_le m hm p (plaquettesIn_mono hY hp) (hL m hx)
-  · rw [plaq_congr_of_bondsIn (PairOn.toConfig_restrict hY q) (mem_plaquettesIn.1 hp).2]
-    exact h.plaq_pair_le m hm p (plaquettesIn_mono hY hp) (hL m hx)
+  · rw [plaq_congr_of_bondsIn (PairOn.toConfig_restrict hY q) hp]
+    exact h.plaq_pair_le m hm x μ ν hμν (hp.trans hY) (hL m hx)
   · obtain ⟨hx', hxμ, -, -⟩ := plaqCorners_subset_iff.1 hp
     rw [Dfw_congr _ hU _ _ hx' hxμ]
     exact h.grad_le m hm x (hL m hx) μ ν (hp.trans hY)
@@ -396,7 +396,8 @@ theorem IsLayerPairRep.isPairSpaceRep_of_subset (h : IsLayerPairRep C G βd Br �
         simpa using h.form_le j le_rfl b hb (hL _ (mem_bondsIn.1 hb).1)
       grad_le := fun x μ ν hp ↦ by
         simpa using h.grad_le j le_rfl x (hL _ (hp (mem_plaqCorners_self _ _ _))) μ ν hp
-      plaq_pair_le := fun p hp ↦ by simpa using h.plaq_pair_le j le_rfl p hp (hpX p hp)
+      plaq_pair_le := fun x μ ν hμν hp ↦ by
+        simpa using h.plaq_pair_le j le_rfl x μ ν hμν hp (hL _ (hp (mem_plaqCorners_self _ _ _)))
       J_mem := h.J_mem
       size := ⟨F, h.forms, by simpa [hXΩ] using h.size j le_rfl⟩ }
 
@@ -417,7 +418,8 @@ theorem isLayerPairRep_trivial (hβ : β ≤ 1) (hBr : 0 ≤ Br) (h₀ : ∀ m �
       forms := by rw [hJ]; exact SecondEntryForms.isFormOf_zero G _ _ X
       J_mem := fun _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie
       plaq_le := fun m hm p _ _ ↦ by rw [coe_plaqDev, hc, hp]; exact hr m hm
-      plaq_pair_le := fun m hm p _ _ ↦ by rw [PairOn.toConfig_trivial, hp]; exact hr m hm
+      plaq_pair_le := fun m hm x μ ν _ _ _ ↦ by
+        rw [PairOn.toConfig_trivial, hp (x, μ, ν)]; exact hr m hm
       size := fun m hm ↦ SecondEntryForms.IsOfSizeOn.zero _ _ _ _ _
         (mul_nonneg (layerFactor_nonneg hβ j m) (h₀ m hm))
       box_class := fun m hm B _ ↦ by

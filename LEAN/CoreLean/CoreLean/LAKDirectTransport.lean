@@ -3,6 +3,7 @@ module
 public import CoreLean.LAConstituents
 public import CoreLean.LASrcTransport
 public import CoreLean.LAMovedPairPush
+public import CoreLean.UnitLatticeIVIsoPairs
 
 @[expose] public section
 

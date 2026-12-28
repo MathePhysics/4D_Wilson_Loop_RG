@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.LAPairDefEq
+public import CoreLean.LASpaceLayer
+public import CoreLean.LANormDefs
+public import CoreLean.LAPairDef
 
 @[expose] public section
 
@@ -68,8 +70,8 @@ theorem chart_Ad_bound (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
   refine ⟨cdl, hcdl0, ?_⟩
   intro S n Q hSL hSame hϱ hn hΩ2 h27 hmc hM Y hY α₀ α₁ hα₀ hα₁ hsmall Z q hYZ c x W
   obtain ⟨hUG, hA'l, hPl, hA0, hrep⟩ := RetainedSmallField.rep_layer_hyps_S S Q n hn hmc h27 hYZ hα₀.le c.rep
-  obtain ⟨-, hall⟩ := hLP cdl Cdl₀ hcdl0 (min_le_left _ _) le_rfl hprod S n Q hSL hSame hϱ hn hΩ2 h27 hmc hM Y hY
-    α₀ α₁ hα₀ hα₁ hsmall _ _ _ hUG hA'l (funext fun b => (hrep b).symm) hPl hA0
+  obtain ⟨-, hall⟩ := hLP cdl Cdl₀ hcdl0 (min_le_left _ _) le_rfl hprod S n Q hSL hSame hϱ hn hΩ2 h27 hmc hM Y hY Y
+    (RetainedSmallField.layerSupport_self _ Y) α₀ α₁ hα₀ hα₁ hsmall _ _ _ hUG hA'l (funext fun b => (hrep b).symm) hPl hA0
   obtain ⟨-, -, -, -, -, hAd, -⟩ := hall c.chart
   exact hAd x W
 

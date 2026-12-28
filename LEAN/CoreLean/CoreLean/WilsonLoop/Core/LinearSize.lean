@@ -232,6 +232,75 @@ theorem components_eq_singleton (h : IsConn X) : components X = {X} := by
   · rintro rfl
     exact ⟨c0, hc0, hcomp c0 hc0⟩
 
+/-! ### The components for the relation of touching -/
+
+section TouchComponents
+
+variable {X Y Y' : Finset (Fin 4 → ZMod m)} {c c' : Fin 4 → ZMod m}
+
+open Classical in
+/-- **The component of a cube for the relation of touching** (Core, `def:component-weight`(ii)): the cubes of `X` which are joined to `c` by a chain of
+cubes of `X` in which consecutive cubes touch.  (`Cubes.component` joins cubes by common walls.) -/
+noncomputable def touchComponent (X : Finset (Fin 4 → ZMod m)) (c : Fin 4 → ZMod m) : Finset (Fin 4 → ZMod m) :=
+  X.filter (Relation.ReflTransGen (fun u v => Touch u v ∧ u ∈ X ∧ v ∈ X) c)
+
+omit [NeZero m] in
+theorem mem_touchComponent : c' ∈ touchComponent X c ↔ c' ∈ X ∧ Relation.ReflTransGen (fun u v => Touch u v ∧ u ∈ X ∧ v ∈ X) c c' := by
+  classical exact Finset.mem_filter
+
+theorem touchComponent_subset (X : Finset (Fin 4 → ZMod m)) (c : Fin 4 → ZMod m) : touchComponent X c ⊆ X :=
+  fun _ h => (mem_touchComponent.1 h).1
+
+theorem self_mem_touchComponent (hc : c ∈ X) : c ∈ touchComponent X c :=
+  mem_touchComponent.2 ⟨hc, Relation.ReflTransGen.refl⟩
+
+/-- Touching cubes of `X` have the same component. -/
+theorem touchComponent_eq (hc : c ∈ X) (hc' : c' ∈ X) (h : Touch c c') : touchComponent X c' = touchComponent X c := by
+  ext d
+  rw [mem_touchComponent, mem_touchComponent]
+  exact and_congr Iff.rfl ⟨fun h1 => Relation.ReflTransGen.head ⟨h, hc, hc'⟩ h1, fun h1 => Relation.ReflTransGen.head ⟨Near.symm h, hc', hc⟩ h1⟩
+
+/-- The component of a cube is the component of each of its cubes. -/
+theorem touchComponent_eq_of_mem (h : c' ∈ touchComponent X c) : touchComponent X c' = touchComponent X c := by
+  obtain ⟨-, h1⟩ := mem_touchComponent.1 h
+  induction h1 with
+  | refl => rfl
+  | tail h2 h3 ih => exact (touchComponent_eq h3.2.1 h3.2.2 h3.1).trans (ih (mem_touchComponent.2 ⟨h3.2.1, h2⟩))
+
+open Classical in
+/-- **The components of a union of cubes for the relation of touching**: the connected components of the union of the closed cubes. -/
+noncomputable def touchComponents (X : Finset (Fin 4 → ZMod m)) : Finset (Finset (Fin 4 → ZMod m)) := X.image (touchComponent X)
+
+omit [NeZero m] in
+theorem mem_touchComponents : Y ∈ touchComponents X ↔ ∃ c ∈ X, touchComponent X c = Y := by
+  classical exact Finset.mem_image
+
+theorem subset_of_mem_touchComponents (h : Y ∈ touchComponents X) : Y ⊆ X := by
+  obtain ⟨c, -, rfl⟩ := mem_touchComponents.1 h
+  exact touchComponent_subset X c
+
+theorem nonempty_of_mem_touchComponents (h : Y ∈ touchComponents X) : Y.Nonempty := by
+  obtain ⟨c, hc, rfl⟩ := mem_touchComponents.1 h
+  exact ⟨c, self_mem_touchComponent hc⟩
+
+/-- A component is the component of each of its cubes. -/
+theorem touchComponent_eq_of_mem_touchComponents (h : Y ∈ touchComponents X) (hc : c ∈ Y) : touchComponent X c = Y := by
+  obtain ⟨d, -, rfl⟩ := mem_touchComponents.1 h
+  exact touchComponent_eq_of_mem hc
+
+/-- Distinct components are disjoint. -/
+theorem disjoint_of_mem_touchComponents (hY : Y ∈ touchComponents X) (hY' : Y' ∈ touchComponents X) (h : Y ≠ Y') : Disjoint Y Y' :=
+  Finset.disjoint_left.2 fun _ hd hd' => h ((touchComponent_eq_of_mem_touchComponents hY hd).symm.trans (touchComponent_eq_of_mem_touchComponents hY' hd'))
+
+/-- No cube of a component touches a cube of another component. -/
+theorem not_touch_of_mem_touchComponents (hY : Y ∈ touchComponents X) (hY' : Y' ∈ touchComponents X) (h : Y ≠ Y') (hc : c ∈ Y) (hc' : c' ∈ Y') :
+    ¬ Touch c c' := fun h1 =>
+  h ((touchComponent_eq_of_mem_touchComponents hY hc).symm.trans
+    ((touchComponent_eq (subset_of_mem_touchComponents hY hc) (subset_of_mem_touchComponents hY' hc') h1).symm.trans
+      (touchComponent_eq_of_mem_touchComponents hY' hc')))
+
+end TouchComponents
+
 end Cubes
 
 /-! ### The linear size -/

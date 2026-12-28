@@ -1,6 +1,9 @@
 module
 
-public import CoreLean.CubeCovOne2
+public import CoreLean.P3B2
+public import CoreLean.LIIg
+public import CoreLean.WilsonLoop.Core.RetainedSupportUniv
+public import CoreLean.P3B8
 
 @[expose] public section
 

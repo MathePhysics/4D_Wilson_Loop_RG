@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.NearGraph
+public import CoreLean.WalkProductDist
+public import CoreLean.NearGraphCoord
 
 @[expose] public section
 

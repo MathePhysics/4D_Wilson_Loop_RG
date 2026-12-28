@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.SecondEntry19
 public import CoreLean.LAIIFC24
 public import CoreLean.LAIIFC10
 public import CoreLean.LAIIFC23
@@ -73,7 +74,7 @@ theorem h1_family (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     ∃ a₆ c₁₅ cq Cb : ℝ, 0 < a₆ ∧ 0 < c₁₅ ∧ 0 < cq ∧ 0 ≤ Cb ∧
     ∀ (S : SeqDom) (hSh : hS S = h) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
     {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -100,7 +101,7 @@ theorem h1_family (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (cZ : ∀ (τ : RetainedSmallField.OldTerm S) (hj : τ.scale ≤ S.k),
       RetainedSmallField.ZoneChart S Q (RetainedSmallField.box S n τ) τ.scale hj)
     {α₀ α₁ E₀ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a₆) (hα₁a : α₁ ≤ a₆) (hα₁44 : α₁ < 1 / 44)
-    (T' : ∀ j : ℕ, RetainedSmallField.RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T' j).E)
+    (T' : ∀ j : ℕ, RetainedSmallField.OldFamily (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T' j).E)
     {η : ℝ} (hη : 0 < η) (hηc : 6 * η ≤ c₁₅ * min α₀ α₁ / 3) (hββ : β = Q.βd)
     -- the inputs of `fieldQ_fieldBounds_real`
     (hC₁₉ : 0 ≤ C₁₉) (hLT : 2 ≤ (TT).L) (h27T : 27 ≤ (TT).R) (hθ : 0 < θ)
@@ -124,6 +125,9 @@ theorem h1_family (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hcU : ∀ t (ht : t ∈ Vp), (cf t ht).Ux = Ux) (hcK : ∀ t (ht : t ∈ Vp), (cf t ht).K = Kf t)
     (hcψ : ∀ t (ht : t ∈ Vp), (cf t ht).ψ = ψf t) (hcp : ∀ t (ht : t ∈ Vp), (cf t ht).p = pf t)
     (hrep : ∀ t ∈ Vp, ∀ b, (qf t).1 b = expU ((Complex.I * aC S) • A'f t b) * Ux b)
+    -- the restrictions to the domains of the terms treated directly are arguments
+    (hargX : ∀ t ∈ Vp, ∀ j X z, (RetainedSmallField.OldTerm.triple j X z).Mem OD → hatCells S n mw hmw' hC hmn X ⊆ Y →
+      (RetainedSmallField.restrictPairTo S Z X (qf t), RetainedSmallField.restrictRealTo S Z X Ux) ∈ (T' j).dom.arg X)
     (hmem : ∀ t ∈ Vp, ((RetainedSmallField.formValue S Z (A'f t), Kf t, ψf t,
       (repQuad S n mw hmw' hC (qf t) Ux (Kf t) (ψf t) (pf t)).p) : Q4) ∈ lieCQuadSub (S := TT) G hG)
     {t₀ : Ep} (ht₀ : t₀ ∈ Vp) (hcA : (cf t₀ ht₀).A'X = A'f t₀)
@@ -167,11 +171,11 @@ theorem h1_family (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
   obtain ⟨cζ, hcζ, hTG⟩ := RetainedSmallField.term_geometry_v
   obtain ⟨cq, Cb, hcq, hCb, HR⟩ := WalkFamilies.rows_quad_data G hGc hN h h28 rM hrM
   refine ⟨a₆, c₁₅, cq, Cb, ha₆, hc₁₅, hcq, hCb, ?_⟩
-  intro S hSh n mw hmw' hC hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev hR2 hRMr hML hR8 hcO hbO
+  intro S hSh n mw hmw' hC hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev hR2 hRMr hML hR8 hcO hbO
     κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hPF h𝔔 Y Q hSL hSame hϱ hMQ hRS hΩ2 hML2 hβd0 hmc OD T₀ hT₀ E βo cZ
     α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a hα₁44 T' hET η hη hηc hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hβ1 hN4 hNm hRMS hRMT
     sz Mz hsz hMz hpz haz' hYc Z hYZt hZc αl₀ αl₁ hαl₀ hαl₁ h6l h2l Ep _ _ _ qf Vp hVp cf Ux A'f Kf ψf pf hcU hcK hcψ
-    hcp hrep hmem t₀ ht₀ hcA hAn hadm₀ A₀ r₁ hr₁0 hr₁a hr₁s hηB hA₀r K₁₂ hK12 i σ hi Y₀ hY₀Y hCi hσ
+    hcp hrep hargX hmem t₀ ht₀ hcA hAn hadm₀ A₀ r₁ hr₁0 hr₁a hr₁s hηB hA₀r K₁₂ hK12 i σ hi Y₀ hY₀Y hCi hσ
   subst hσ
   -- the admissibility at `t₀` on `Y(σ) ⊂ Y₀ ⊂ Y`
   have hYZ : centreYc S n mw hmw' hC Y ⊆ Z := fun x hx => hYZt (Or.inl hx)
@@ -237,12 +241,12 @@ theorem h1_family (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
       RetainedSmallField.IsInteriorBond S (RetainedSmallField.fineSet S Z) μ x := fun μ x hx =>
     RetainedSmallField.bond_interior_of_tilde S hsz hMz hpz haz' hYc hYZt ⟨hXY hx.1, hXY hx.2⟩
   -- the representatives of the restrictions, with the real part `U|_X`
-  have hrepX : ∀ t (ht : t ∈ Vp), RetainedSmallField.PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2)
+  have hrepX : ∀ t (ht : t ∈ Vp), (T' j).dom.ArgRep X
       (RetainedSmallField.restrictPairTo S Z X (qf t)) (RetainedSmallField.restrictRealTo S Z X Ux)
       (RetainedSmallField.restrictFormTo S Z X (cf t ht).A'X) := fun t ht => by
     have hr := (cf t ht).rep
     rw [hcU t ht] at hr
-    exact RetainedSmallField.direct_terms_iii_rep (Q := Q) hjn hn1 hXZ hZc hαl₀ hαl₁ h6l h2l hr
+    exact ⟨RetainedSmallField.direct_terms_iii_rep (Q := Q) hjn hn1 hXZ hZc hαl₀ hαl₁ h6l h2l hr, hargX t ht j X z ((hT₀ _).1 hτT) hsubX⟩
   have hUU : ∀ μ x, x ∈ SequenceOperators.bondsOf (RetainedSmallField.fineSet S X) μ →
       supportedConfigValue S (RetainedSmallField.fineSet S Z) Ux μ x = supportedConfigValue S
         (RetainedSmallField.fineSet S X) (RetainedSmallField.restrictRealTo S Z X Ux) μ x := fun μ x hx =>
@@ -295,7 +299,7 @@ theorem h1_family (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
       rw [hcA]
       exact (RetainedSmallField.formValue_on S (RetainedSmallField.restrictFormTo S Z X (A'f t₀)) (μ := μ) (x := x)
         hx).symm
-  obtain ⟨hB1, hB2⟩ := pairRep_form_bounds S (hrepX t₀ ht₀) hUU hAX₀
+  obtain ⟨hB1, hB2⟩ := pairRep_form_bounds S (hrepX t₀ ht₀).rep hUU hAX₀
   have hα2 : α₁ / 2 < 1 / 88 := by linarith only [hα₁44]
   -- the open set of quadruples: the bounds at `1/88` on `X`
   have hO := isOpen_formBounds (fun p : lieCQuadSub (S := TT) G hG × Form1 N (nn (hS S) S.mT S.k n) => ((p.1 : Q4)).1)

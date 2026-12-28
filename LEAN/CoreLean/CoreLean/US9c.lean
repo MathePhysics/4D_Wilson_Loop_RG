@@ -1,8 +1,8 @@
 module
 
+public import CoreLean.US9a
 public import CoreLean.US9b
 public import CoreLean.UnitInverseFinB
-public import CoreLean.PresLieBase
 
 @[expose] public section
 
@@ -50,8 +50,8 @@ test of Schur. -/
 theorem second_ii_core (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
     (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD)
+    [Fact (S.IsWide ΩD)] {RW : ℕ}
     (h28 : 28 ≤ (walkSeq S n mw hmw hC).L)
     (hsep : 27 * ((20 + 2 * RW) * (walkSeq S n mw hmw hC).L) ≤ (walkSeq S n mw hmw hC).R)
     (hRMT : 2 * ((walkSeq S n mw hmw hC).L : ℝ) ≤
@@ -63,6 +63,8 @@ theorem second_ii_core (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : m
       (((walkSeq S n mw hmw hC).R * (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM : ℕ) : ℝ))
     (hr2 : ((walkSeq S n mw hmw hC).toContSeq).r1 (1 / 4) (δ / 2) ≤
       (((walkSeq S n mw hmw hC).R * (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM : ℕ) : ℝ))
+    -- the bonds of `𝖻(𝒪)` start in `Ω_D`
+    (hbO : StepInDomain S n ΩD)
     (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) {ωT ωK ωU : DCube hD → RWalk hD RW}
     (hT : IsWalkFamily G (dataKind (walkSeq S n mw hmw hC)) (dataKind (walkSeq S n mw hmw hC)) 𝔔 BT 0 δ ωT
       (fun _ => BT) (fun q Φ => (hMul (hsq hD q.1)).comp (chatT S n (RetainedUnit.Vq (hS S) S.mT S.k Φ.U n))))
@@ -81,19 +83,19 @@ theorem second_ii_core (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : m
     (hSb : Sb ⊆ bStarO S n) (m : ℝ) (P : Quad (walkSeq S n mw hmw hC) N → Prop)
     (hP : ∀ Φ, P Φ → Admissible hD RW 𝔔 Set.univ Φ)
     (Inv₁ Inv₀ : Quad (walkSeq S n mw hmw hC) N → (LBond (walkSeq S n mw hmw hC) → Mat) →L[ℂ] (LBond (walkSeq S n mw hmw hC) → Mat))
-    (hd : ∀ Φ, P Φ → dirichletG1 hG Set.univ Φ.U Φ.J = g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ)
+    (hd : ∀ Φ, P Φ → dirichletG1 hG ΩD Φ.U Φ.J = g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' ΩD) Φ)
     (hQ : ∀ Φ, P Φ → ∀ (x : Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw hC))) (c : LBond (walkSeq S n mw hmw hC)),
-      Qseq (walkSeq S n mw hmw hC) (fun _ => True) logM Φ.U (piF1 hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) x) c ∈ G.lieC)
-    (h₁ : ∀ Φ, P Φ → (Inv₁ Φ).comp (LinearMap.toContinuousLinearMap (Qseq (walkSeq S n mw hmw hC) (fun _ => True) logM Φ.U ∘ₗ
-      g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ ∘ₗ QseqStar (walkSeq S n mw hmw hC) (fun _ => True) logM Φ.U) + zsum hG m hD) = ContinuousLinearMap.id ℂ _)
-    (h₀ : ∀ Φ, P Φ → (Inv₀ Φ).comp (yop (walkSeq S n mw hmw hC) hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ.U + zsum hG m hD) = ContinuousLinearMap.id ℂ _)
-    (hc : ∀ Φ, P Φ → cinv (piFun hG (LBond (walkSeq S n mw hmw hC))) (Qseq (walkSeq S n mw hmw hC) (fun _ => True) logM Φ.U ∘ₗ g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ ∘ₗ
+      Qseq (walkSeq S n mw hmw hC) (fun _ => True) logM Φ.U (piF1 hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' ΩD) x) c ∈ G.lieC)
+    (h₁ : ∀ Φ, P Φ → IsInvOn (retainedLayerBonds (walkSeq S n mw hmw hC) ΩD) (LinearMap.toContinuousLinearMap (Qseq (walkSeq S n mw hmw hC) (fun _ => True) logM Φ.U ∘ₗ
+      g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' ΩD) Φ ∘ₗ QseqStar (walkSeq S n mw hmw hC) (fun _ => True) logM Φ.U) + zsum hG m hD) (Inv₁ Φ))
+    (h₀ : ∀ Φ, P Φ → IsInvOn (retainedLayerBonds (walkSeq S n mw hmw hC) ΩD) (yop (walkSeq S n mw hmw hC) hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' ΩD) Φ.U + zsum hG m hD) (Inv₀ Φ))
+    (hc : ∀ Φ, P Φ → cinv (BlockFormDirichlet.piRet hG (walkSeq S n mw hmw hC) ΩD) (Qseq (walkSeq S n mw hmw hC) (fun _ => True) logM Φ.U ∘ₗ g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' ΩD) Φ ∘ₗ
       QseqStar (walkSeq S n mw hmw hC) (fun _ => True) logM Φ.U) =
         ((Inv₁ Φ : (LBond (walkSeq S n mw hmw hC) → Mat) →L[ℂ] (LBond (walkSeq S n mw hmw hC) → Mat)) : (LBond (walkSeq S n mw hmw hC) → Mat) →ₗ[ℂ] (LBond (walkSeq S n mw hmw hC) → Mat)) *
-          piFun hG (LBond (walkSeq S n mw hmw hC)))
+          BlockFormDirichlet.piRet hG (walkSeq S n mw hmw hC) ΩD)
     (hIe : ∀ Φ, P Φ → IsWalkExpansion KI Φ (Inv₁ Φ - Inv₀ Φ))
     (hJe : ∀ Φ, P Φ → IsWalkExpansion KJ Φ (jop S n (RetainedUnit.Vq (hS S) S.mT S.k Φ.U n)
-      (Inv₁ Φ (Qseq (walkSeq S n mw hmw hC) (fun _ => True) logM Φ.U (g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) Φ Φ.J))))) :
+      (Inv₁ Φ (Qseq (walkSeq S n mw hmw hC) (fun _ => True) logM Φ.U (g1D hG (SeqDom.ef (walkSeq S n mw hmw hC) ⁻¹' ΩD) Φ Φ.J))))) :
     let C := (2 + Real.sqrt N) * 1 *
       (((walkSeq S n mw hmw hC).toContSeq).c1 (1 / 4) (δ / 2) * countN2 (walkSeq S n mw hmw hC).L RW * BT *
         (((walkSeq S n mw hmw hC).toContSeq).c1 (1 / 4) δ * countN2 (walkSeq S n mw hmw hC).L RW *
@@ -119,14 +121,14 @@ theorem second_ii_core (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : m
       ∀ Φ, P Φ → ∀ {rM : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n),
         σ.Vref = RetainedUnit.Vq (hS S) S.mT S.k Φ.U n → σ.cset = Finset.univ.filter (· ∈ cO S n) →
         (∀ b ∈ bStarO S n, b ∈ σ.bStar) →
-        IsWalkExpansion Kf Φ (GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U Φ.J σ Sb -
-          GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U 0 σ Sb) ∧
-        ‖GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U Φ.J σ Sb -
-          GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U 0 σ Sb‖ ≤
+        IsWalkExpansion Kf Φ (GammaS hG S n ΩD Φ.U Φ.J σ Sb -
+          GammaS hG S n ΩD Φ.U 0 σ Sb) ∧
+        ‖GammaS hG S n ΩD Φ.U Φ.J σ Sb -
+          GammaS hG S n ΩD Φ.U 0 σ Sb‖ ≤
           countND RW * C * (4 * ((walkSeq S n mw hmw hC).toContSeq).c1 (1 / 2) (2 * (δ / 2 / 2))) := by
   intro C I ω fT fM fU Kf
   obtain ⟨b, -, hfam, hexp⟩ :=
-    gammaJ_family hG S hn mw hmw hC hD h28 hsep hRMT hRM1 hδ hr1 hr2 Sb (ωK := ωT) hT hU hI hJ
+    gammaJ_family hG S hn mw hmw hC hD h28 hsep hRMT hRM1 hδ hr1 hr2 hbO Sb (ωK := ωT) hT hU hI hJ
   have keyL : ∀ (P B : (LBond (oldSeq S n) → Mat) →L[ℂ] (LBond (oldSeq S n) → Mat)),
       (restrS (N := N) S n Sb).comp (((restrS S n Sb).comp P).comp B) = ((restrS S n Sb).comp P).comp B :=
     fun P B => by rw [← ContinuousLinearMap.comp_assoc, ← ContinuousLinearMap.comp_assoc, restrS_idem]
@@ -139,18 +141,18 @@ theorem second_ii_core (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : m
     fun Φ hΦ rM σ hV hcs hbs => ?_⟩
   have hD' := gammaS_diff_T hG mw hmw hC hn m hD Φ (hd Φ hΦ) (hQ Φ hΦ) (Inv₁ Φ) (Inv₀ Φ) (h₁ Φ hΦ) (h₀ Φ hΦ)
     (hc Φ hΦ) σ hV hcs hbs hSb
-  have he : IsWalkExpansion Kf Φ (GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U Φ.J σ Sb - GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U 0 σ Sb) := by
+  have he : IsWalkExpansion Kf Φ (GammaS hG S n ΩD Φ.U Φ.J σ Sb - GammaS hG S n ΩD Φ.U 0 σ Sb) := by
     rw [hD']
     exact hexp Φ (hP Φ hΦ) _ _ (hIe Φ hΦ) (hJe Φ hΦ)
   refine ⟨he, ?_⟩
-  have hΓl' : (restrS (N := N) S n Sb).comp (GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U Φ.J σ Sb - GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U 0 σ Sb) = (GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U Φ.J σ Sb - GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U 0 σ Sb) := by
+  have hΓl' : (restrS (N := N) S n Sb).comp (GammaS hG S n ΩD Φ.U Φ.J σ Sb - GammaS hG S n ΩD Φ.U 0 σ Sb) = (GammaS hG S n ΩD Φ.U Φ.J σ Sb - GammaS hG S n ΩD Φ.U 0 σ Sb) := by
     refine ContinuousLinearMap.ext fun f => ?_
     have h1 := (he f).mapL (restrS (N := N) S n Sb)
     have e : (fun ι => restrS (N := N) S n Sb (Kf ι Φ f)) = fun ι => Kf ι Φ f :=
       funext fun ι => DFunLike.congr_fun (hKS ι Φ).1 f
     rw [e] at h1
     exact h1.unique (he f)
-  have hΓr' : (GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U Φ.J σ Sb - GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U 0 σ Sb).comp (restrS (N := N) S n Sb) = (GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U Φ.J σ Sb - GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U 0 σ Sb) := by
+  have hΓr' : (GammaS hG S n ΩD Φ.U Φ.J σ Sb - GammaS hG S n ΩD Φ.U 0 σ Sb).comp (restrS (N := N) S n Sb) = (GammaS hG S n ΩD Φ.U Φ.J σ Sb - GammaS hG S n ΩD Φ.U 0 σ Sb) := by
     refine ContinuousLinearMap.ext fun f => ?_
     have h1 := he (restrS (N := N) S n Sb f)
     have e : (fun ι => Kf ι Φ (restrS (N := N) S n Sb f)) = fun ι => Kf ι Φ f :=
@@ -162,7 +164,7 @@ theorem second_ii_core (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : m
   have hc14' := c1_pos (walkSeq S n mw hmw hC) (α := 1 / 4) (δ := δ) (by norm_num) hδ
   have hN2 : 0 ≤ countN2 (walkSeq S n mw hmw hC).L RW := by unfold countN2; positivity
   have hC0 : 0 ≤ C := by positivity
-  exact gammaS_norm_le hsep hC0 (by positivity) hfam Φ (hP Φ hΦ) (GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U Φ.J σ Sb - GammaS hG S n (Set.univ : Set (Tor (ellT S.L S.mT))) Φ.U 0 σ Sb) he
+  exact gammaS_norm_le hsep hC0 (by positivity) hfam Φ (hP Φ hΦ) (GammaS hG S n ΩD Φ.U Φ.J σ Sb - GammaS hG S n ΩD Φ.U 0 σ Sb) he
     (sBondSet S n Sb) hΓl' hΓr'
     (Crow := 4 * ((walkSeq S n mw hmw hC).toContSeq).c1 (1 / 2) (2 * (δ / 2 / 2)))
     (by have := c1_pos (walkSeq S n mw hmw hC) (α := 1 / 2) (δ := 2 * (δ / 2 / 2)) (by norm_num) (by positivity); positivity)

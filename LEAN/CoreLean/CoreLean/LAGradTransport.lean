@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.ParamLocL
+public import CoreLean.GridVWTerms
 public import CoreLean.LAFieldCongrLocal
 public import CoreLean.LASpaceTransport
 

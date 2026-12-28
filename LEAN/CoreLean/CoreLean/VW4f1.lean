@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.VW4e2
+public import CoreLean.GD14
+public import CoreLean.VW1a
+public import CoreLean.VW4d1
 
 @[expose] public section
 
@@ -28,7 +30,7 @@ namespace WalkFamilies
 open Lattices SeqDom SequenceAverages WalkBridge WalkLocal PartitionUnity
 
 variable {N : ℕ} {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-  {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ} {G : GaugeGroup N}
+  {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ} {G : GaugeGroup N}
   {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)}
 
 local notation "Fine" => Site (SequenceAverages.N0 S)

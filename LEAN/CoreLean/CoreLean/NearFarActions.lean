@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.NearCrossTerms
-public import CoreLean.NearFarPairs
+public import CoreLean.PolarisationDecay
+public import CoreLean.NearActionV
 
 @[expose] public section
 

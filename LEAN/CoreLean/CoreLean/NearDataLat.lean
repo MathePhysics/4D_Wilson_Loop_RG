@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.NearDataGeom
+public import CoreLean.NearLocal
 
 @[expose] public section
 

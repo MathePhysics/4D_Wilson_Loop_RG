@@ -53,7 +53,7 @@ theorem polPhi_iso_ball (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
     ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ → Q.P.ϱ ≤ Q.layer.ϱb →
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd ≤ Q.P.βb →
     ∀ {j : ℕ}, 1 ≤ j → ∀ (hj : j ≤ S.k) (c : ZoneChart S Q univ j hj) {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ →
-    ∀ (F : RegularTerms Q j α₀ α₁ E₀ κ) {ϱ : ℝ},
+    ∀ (F : OldFamily Q j α₀ α₁ E₀ κ) {ϱ : ℝ},
       (∀ B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG, ‖B‖ < ϱ → AnalyticAt ℂ (polPhi S c F.E) B) →
     ∀ (P : SignedPerm) {t : Site (SequenceAverages.N0 (zoneT S Q univ j hj))}
       (ht : (zoneT S Q univ j hj).ef t ∈ (zoneT S Q univ j hj).TL j) (B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG),

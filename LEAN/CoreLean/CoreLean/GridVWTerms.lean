@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.GridRDtrans
+public import CoreLean.VW4f2a
 public import CoreLean.GridVWOne
+public import CoreLean.GridRDtrans
 
 @[expose] public section
 
@@ -33,8 +34,8 @@ lemma BoxAgree.refl {α : Type*} {n : ℕ} {f : Site n → α} {z : Site n} {R :
 
 /-- **`h_□²λ` agrees on the boxes** on which `h_□` and `λ` agree. -/
 lemma hhL_box [NeZero N] {S S' : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {hM' : 12 ≤ S'.L ^ S'.mM}
-    {hR' : 12 * S'.L ≤ S'.R} (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
-    (hD' : GridDirichlet S' hM' hR' (Set.univ : Set (Tor (ellT S'.L S'.mT)))) (q : Cube S hM hR) (q' : Cube S' hM' hR')
+    {hR' : 12 * S'.L ≤ S'.R} {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
+    {ΩD' : Set (Tor (ellT S'.L S'.mT))} (hD' : GridDirichlet S' hM' hR' ΩD') (q : Cube S hM hR) (q' : Cube S' hM' hR')
     {σ : Equiv.Perm (Fin 4)} {z : Site (SequenceAverages.N0 S)} {z' : Site (SequenceAverages.N0 S')} {R : ℕ}
     (hh : BoxAgree σ (hWDir S hM hR hD q) (hWDir S' hM' hR' hD' q') z z' R)
     {l : Site (SequenceAverages.N0 S) → Mat} {l' : Site (SequenceAverages.N0 S') → Mat} (hl : BoxAgree σ l l' z z' R) :
@@ -44,7 +45,7 @@ lemma hhL_box [NeZero N] {S S' : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L
 
 /-- `h_□²λ` vanishes on the boxes on which `h_□` vanishes. -/
 lemma hhL_box0 [NeZero N] {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (q : Cube S hM hR)
+    {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (q : Cube S hM hR)
     {z : Site (SequenceAverages.N0 S)} {R : ℕ}
     (h0 : ∀ v : Fin 4 → ℤ, (∀ i, |v i| ≤ (R : ℤ)) → hWDir S hM hR hD q (ofs z v) = 0)
     (l : Site (SequenceAverages.N0 S) → Mat) :

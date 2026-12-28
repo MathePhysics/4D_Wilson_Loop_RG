@@ -4,6 +4,7 @@ public import CoreLean.ParamFinalJ
 public import CoreLean.CubeRepCharts
 public import CoreLean.RetainedPropagatorCorollary
 public import CoreLean.LAStepChart
+public import CoreLean.NearGraph
 
 @[expose] public section
 
@@ -30,14 +31,14 @@ variable {N : ℕ} [NeZero N]
 /-- **Part (i) of `prop:parameter-field`** for the explicit families of `H`, `H₀`, and `G̃` at the sequence `S`. -/
 def ParamFamilies {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
     {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {RW RX : ℕ} (hRW : 2 ≤ RW) (hRXW : RX ≤ RW)
+    {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] {RW RX : ℕ} (hRW : 2 ≤ RW) (hRXW : RX ≤ RW)
     (β γ γb aw ccube cE B δ : ℝ) : Prop :=
     let 𝔔 := QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β
-    let D := S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+    let D := S.ef ⁻¹' ΩD
     let lg := fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ)
     let Gv := fun Φ : Quad S N => GsD S hG (fun _ => True) lg Φ.U 1 D (PairConcrete.aC_ne S)
     let Qsa := fun Φ : Quad S N => LinearMap.toContinuousLinearMap (QseqStar S (fun _ => True) lg Φ.U)
-    let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ aw Φ.U ∧
+    let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S ΩD aw Φ.U ∧
       (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC
     -- the families of `H`, `H₀` (`lem:minimiser-walks`(i), (ii)) and `G̃` (`lem:second-operator-walks`(iv))
     let IH := Trip3 (tωP hD RW hRW) (walkZ hD RW) (tωM hD hRW hRXW)
@@ -57,7 +58,7 @@ def ParamFamilies {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) {hM : 12 ≤
       (∀ j Φ (f f' : LBond S → Matrix (Fin N) (Fin N) ℂ), (∀ c : LBond S, cm c ∈ enl (ωH j).last.1 0 → f c = f' c) →
         KH j Φ f = KH j Φ f') ∧
       (∀ Φ, good Φ → IsWalkExpansion KH Φ (LinearMap.toContinuousLinearMap (hpiD hG D Φ))) ∧
-      ∀ Φ, good Φ → hpiD hG D Φ = dirichletHpi hG Set.univ Φ.U Φ.J) ∧
+      ∀ Φ, good Φ → hpiD hG D Φ = dirichletHpi hG ΩD Φ.U Φ.J) ∧
     -- (i) the family of `H₀`
     (IsWalkFamily G (dataKind S) (fieldKind1 β) 𝔔 B (-1) δ ω0 b0 K0 ∧ LieValued G K0 ∧
       (∀ i Φ f μ x, x ∉ enl (ω0 i).first.1 0 → K0 i Φ f μ x = 0) ∧ (∀ i, (ω0 i).first.2 = 0) ∧
@@ -65,10 +66,9 @@ def ParamFamilies {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) {hM : 12 ≤
         K0 j Φ f = K0 j Φ f') ∧
       (∀ ι (Φ Φ' : Quad S N), Φ.U = Φ'.U → K0 ι Φ = K0 ι Φ') ∧
       ∀ Φ, good Φ → ∃ Inv : (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond S → Matrix (Fin N) (Fin N) ℂ),
-        (yop S hG D Φ.U + zsum hG γb hD).comp Inv = ContinuousLinearMap.id ℂ _ ∧
-        Inv.comp (yop S hG D Φ.U + zsum hG γb hD) = ContinuousLinearMap.id ℂ _ ∧
+        IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (yop S hG D Φ.U + zsum hG γb hD) Inv ∧
         IsWalkExpansion K0 Φ ((LinearMap.toContinuousLinearMap (Gv Φ)).comp ((Qsa Φ).comp Inv)) ∧
-        ∀ ν, dirichletH0 hG Set.univ Φ.U ν = Gv Φ (QseqStar S (fun _ => True) lg Φ.U (Inv (projD hG S ν)))) ∧
+        ∀ ν, dirichletH0 hG ΩD Φ.U ν = Gv Φ (QseqStar S (fun _ => True) lg Φ.U (Inv (projD hG S ν)))) ∧
     -- (i) the family of `G̃` on sources in divergence form
     (IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 B 1 δ ωT bT KT ∧ LieValued G KT ∧
       (∀ i Φ f μ x, x ∉ enl (ωT i).first.1 0 → KT i Φ f μ x = 0) ∧ (∀ i, (ωT i).first.2 = 0 ∧ (ωT i).last.2 = 0) ∧
@@ -78,7 +78,7 @@ def ParamFamilies {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) {hM : 12 ≤
           (K' i Φ).comp (LinearMap.toContinuousLinearMap (piF1 hG Ω)) = K' i Φ) ∧
       (∀ Φ, good Φ → IsWalkExpansion KT Φ ((LinearMap.toContinuousLinearMap (gtD hG D Φ)).comp
         (LinearMap.toContinuousLinearMap (fSource Φ.U)))) ∧
-      ∀ Φ, good Φ → gtD hG D Φ = retainedSecondProjectedGreen hG Set.univ Φ.U Φ.J)
+      ∀ Φ, good Φ → gtD hG D Φ = retainedSecondProjectedGreen hG ΩD Φ.U Φ.J)
 
 /-! ### Smaller local domains -/
 
@@ -86,13 +86,13 @@ section Mono
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 
-theorem admissible_mono_dom {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW RX : ℕ}
+theorem admissible_mono_dom {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW RX : ℕ}
     {ccube cE c' cE' γ β : ℝ} (hc : c' ≤ ccube) (hE : cE' ≤ cE) {Y : Set (Site (SequenceAverages.N0 S))} {Φ : Quad S N}
     (h : Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G c' cE' RX γ β) Y Φ) :
     Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) Y Φ :=
   fun q r hq hr hY => QXT_sub G hc hE le_rfl RX β q r (h q r hq hr hY)
 
-variable {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW RX : ℕ} {m n : ℕ}
+variable {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW RX : ℕ} {m n : ℕ}
   {Yc : Set (Tor (ellT S.L S.mT))} {κp β B δ θ ccube cE c' cE' γ : ℝ} {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
   {KH : IH → Quad S N → (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] Form1 N (SequenceAverages.N0 S)}
   {ω0 : I0 → RWalk hD RW}
@@ -152,9 +152,10 @@ theorem step_families {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mat
       (∀ κp, 0 < R3 κp ∧ 0 < R5 κp) ∧
     ∀ γ : ℝ, 0 < γ → γ ≤ γ₀ →
     ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → 10 * S.L ^ S.mM < S.L ^ S.mT → M₀ ≤ (S.L : ℝ) ^ S.mM →
-    ∀ (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw),
+    ∀ (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) (ΩD : Set (Tor (ellT (TT).L (TT).mT)))
+      [Fact (S.IsWide ΩD)], (∀ hM hR, GridDirichlet (TT) hM hR ΩD) →
     ∃ (hM : 12 ≤ (TT).L ^ (TT).mM) (hR : 12 * (TT).L ≤ (TT).R) (heM : e + 1 ≤ (TT).mM)
-      (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))),
+      (hD : GridDirichlet (TT) hM hR ΩD),
       27 * ((20 + 2 * RW) * S.L) ≤ (TT).R ∧
       ParamFamilies hG (TT) hme heM hD hRW hRXW β γ γb aw ccube cE B δ ∧
       ∀ κp : ℝ, 0 ≤ κp → 2 ^ 14 * κp ≤ δ * (S.L : ℝ) ^ S.mM → γ * Real.exp (112 * κp) ≤ c₁₂ →
@@ -187,7 +188,7 @@ theorem step_families {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mat
       (max (R₀.toContSeq.r1 (1 / 2) (δ / 4))
         (max (4 * 3 * Real.log R₀.L / (δ / 2)) (R₀.toContSeq.r1 (1 / 4) (δ / 2))))),
     B, γ₀, c₁₂, C₁₉, R3, R5, hB, hγ₀, hc₁₂, hC₁₉, hR35, ?_⟩
-  intro γ hγ hγ₀' S n hSL hnk h10 hM₀ hmw' hC
+  intro γ hγ hγ₀' S n hSL hnk h10 hM₀ hmw' hC ΩD hWD hDc
   have hmwS : mw ≤ S.mM := hmw'
   have hLp := S.Lpos
   have hL28 : 28 ≤ S.L := hSL ▸ h28
@@ -235,7 +236,7 @@ theorem step_families {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mat
     by_contra hcon
     have h1 : S.L ^ S.mT ≤ S.L ^ mw := Nat.pow_le_pow_right hLp (by omega)
     omega
-  have hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT))) := Or.inl rfl
+  have hD : GridDirichlet (TT) hM hR ΩD := hDc hM hR
   obtain ⟨bH, b0, bT, hKH, hK0, hKT, hrest⟩ := H γ hγ hγ₀' (TT) hSL rfl hM hR hme heM
     h10w (by omega) hm'm hee hw1
     (by

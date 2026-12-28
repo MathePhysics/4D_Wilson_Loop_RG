@@ -1,6 +1,11 @@
 module
 
 public import CoreLean.ActivityMat
+public import CoreLean.WilsonLoop.Proof.LatticeSymmetry
+public import CoreLean.GridCellBase
+public import CoreLean.WilsonLoop.Core.SequenceSupport
+public import CoreLean.StepUnitParam
+public import CoreLean.StepUnitCoord
 public import CoreLean.StepActOps
 
 @[expose] public section
@@ -52,7 +57,7 @@ namespace ActStep
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
-  (A : ActStep hG rM F hj hmw hC γ CD) {Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD) {Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))}
 
 omit [NeZero N] in
 lemma layer_ulpS {c : LBond (TT)} (hc : c ∈ ulpS S mw hmw hC Sb) : c.1.1 = n := by

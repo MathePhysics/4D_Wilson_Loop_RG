@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.LocalUnitsCommInputs
+public import CoreLean.VWL
 public import CoreLean.VW3d1
 
 @[expose] public section

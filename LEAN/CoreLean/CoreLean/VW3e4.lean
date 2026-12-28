@@ -1,5 +1,9 @@
 module
 
+public import CoreLean.SupW18
+public import CoreLean.WalkEnds0
+public import CoreLean.VW3d3
+public import CoreLean.VW3e1
 public import CoreLean.VW3e3
 
 @[expose] public section
@@ -30,7 +34,7 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 omit [NeZero N] in
 include hD in

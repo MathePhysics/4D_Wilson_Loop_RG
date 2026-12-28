@@ -10,7 +10,7 @@ public import CoreLean.StepActH
 BALABAN_CORE.tex, proof of `thm:fluctuation-integral`, *The numbers* and *The conditions on the threshold*, with
 `ε_V = C₁₀ε^fM^q` and the threshold `𝗍 = ε^f/g` of the data.
 * `cHn`, `c11n`, `gamF`: the numbers `C_H`, `C₁₁`, `γ^f`.
-* `exists_blockThr`: the block size `M'(κ)`.
+* `exists_blockThr_linear`: the block size `M'(κ)`, at most linear in `κ`; `exists_blockThr`.
 * `kappa_le`: `κ ≥ κ_l` gives the lower bounds of `κ` of the activities.
 * `step_threshold`: `ActCond` and `eq:step-activity-constant`. -/
 
@@ -42,26 +42,34 @@ theorem kappa_le {κ : ℝ} (hκ : kappaL ≤ κ) : 10 * (2 ^ 9 * (6 * Real.log 
   norm_num at hκ h ⊢
   constructor <;> linarith only [hκ, h]
 
-/-- **The block size `M'(κ)`.** -/
-theorem exists_blockThr {cA δ : ℝ} (hcA : 0 < cA) (hδ : 0 < δ) (CA κ : ℝ) : ∃ M₀ : ℝ, 1 ≤ M₀ ∧ ∀ M : ℝ, M₀ ≤ M →
+/-- **The block size `M'(κ)` is at most linear in `κ`**: its conditions hold for every `M ≥ C(1 + κ)`. -/
+theorem exists_blockThr_linear {cA δ : ℝ} (hcA : 0 < cA) (hδ : 0 < δ) (CA : ℝ) : ∃ C : ℝ, 1 ≤ C ∧ ∀ κ : ℝ, 0 ≤ κ →
+    ∀ M : ℝ, C * (1 + κ) ≤ M → 2 ^ 17 * (4 * κ + 1) ≤ δ * M ∧
+      CA * Real.exp (32 * (4 * κ + 1)) * Real.exp (-cA * M) ≤ cA * (M ^ (4 : ℕ))⁻¹ := by
+  obtain ⟨D, hD, H⟩ := exists_linear_pow_mul_exp 4 hcA (CA * Real.exp 32 / cA)
+  refine ⟨max (128 * D) (2 ^ 19 / δ), (by linarith only [hD] : 1 ≤ 128 * D).trans (le_max_left _ _), fun κ hκ M hM => ?_⟩
+  have hκ1 : 0 ≤ 1 + κ := by linarith only [hκ]
+  have h1 : 128 * D * (1 + κ) ≤ M := (mul_le_mul_of_nonneg_right (le_max_left _ _) hκ1).trans hM
+  have h2 : 2 ^ 19 / δ * (1 + κ) ≤ M := (mul_le_mul_of_nonneg_right (le_max_right _ _) hκ1).trans hM
+  have hM0 : 0 < M := lt_of_lt_of_le (by have := zero_lt_one.trans_le hD; positivity) h1
+  constructor
+  · have h3 := mul_le_mul_of_nonneg_left h2 hδ.le
+    have h4 : δ * (2 ^ 19 / δ * (1 + κ)) = 2 ^ 19 * (1 + κ) := by field_simp
+    linarith only [h3, h4]
+  · have h5 := H (128 * κ) (by positivity) M (le_trans (by linarith only [hD]) h1)
+    rw [← div_eq_mul_inv, le_div_iff₀ (by positivity)]
+    calc CA * Real.exp (32 * (4 * κ + 1)) * Real.exp (-cA * M) * M ^ (4 : ℕ)
+        = cA * Real.exp (128 * κ) * (CA * Real.exp 32 / cA * (M ^ (4 : ℕ) * Real.exp (-cA * M))) := by
+          rw [show 32 * (4 * κ + 1) = 128 * κ + 32 by ring, Real.exp_add]; field_simp
+      _ ≤ cA * Real.exp (128 * κ) * Real.exp (-(128 * κ)) := mul_le_mul_of_nonneg_left h5 (by positivity)
+      _ = cA := by rw [mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
+
+/-- **The block size `M'(κ)`** exists. -/
+theorem exists_blockThr {cA δ : ℝ} (hcA : 0 < cA) (hδ : 0 < δ) (CA : ℝ) {κ : ℝ} (hκ : 0 ≤ κ) : ∃ M₀ : ℝ, 1 ≤ M₀ ∧ ∀ M : ℝ, M₀ ≤ M →
     2 ^ 17 * (4 * κ + 1) ≤ δ * M ∧
       CA * Real.exp (32 * (4 * κ + 1)) * Real.exp (-cA * M) ≤ cA * (M ^ (4 : ℕ))⁻¹ := by
-  have h1 : Tendsto (fun M : ℝ => CA * Real.exp (32 * (4 * κ + 1)) * (M ^ (4 : ℕ) * Real.exp (-cA * M))) atTop (𝓝 0) := by
-    have h := (((Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 4).comp (tendsto_id.const_mul_atTop hcA)).const_mul
-      ((cA ^ (4 : ℕ))⁻¹)).const_mul (CA * Real.exp (32 * (4 * κ + 1)))
-    rw [mul_zero, mul_zero] at h
-    refine h.congr fun M => ?_
-    simp only [Function.comp, id]
-    rw [mul_pow, neg_mul]
-    field_simp
-  have h2 : ∀ᶠ M : ℝ in atTop, 2 ^ 17 * (4 * κ + 1) ≤ δ * M := (tendsto_id.const_mul_atTop hδ).eventually_ge_atTop _
-  obtain ⟨M₀, hM₀⟩ := eventually_atTop.1 ((h1.eventually_le_const hcA).and h2)
-  refine ⟨max 1 M₀, le_max_left _ _, fun M hM => ?_⟩
-  obtain ⟨h3, h4⟩ := hM₀ M ((le_max_right _ _).trans hM)
-  have hM0 : 0 < M ^ (4 : ℕ) := pow_pos (zero_lt_one.trans_le ((le_max_left _ _).trans hM)) _
-  refine ⟨h4, ?_⟩
-  rw [← div_eq_mul_inv, le_div_iff₀ hM0]
-  linarith only [h3]
+  obtain ⟨C, hC, H⟩ := exists_blockThr_linear hcA hδ CA
+  exact ⟨C * (1 + κ), one_le_mul_of_one_le_of_one_le hC (by linarith only [hκ]), H κ hκ⟩
 
 lemma cHn_ge {cA E₀ κ L M C₁₀ : ℝ} {q : ℕ} (hcA : 0 < cA) (hL : 1 ≤ L) (hM : 1 ≤ M) (hC : 0 ≤ C₁₀) (hκ : 0 ≤ κ) (hE : 0 ≤ E₀) :
     1 ≤ cHn cA E₀ κ L M C₁₀ q ∧ 4 * (C₁₀ * M ^ (q + 8) / cA) ≤ cHn cA E₀ κ L M C₁₀ q := by

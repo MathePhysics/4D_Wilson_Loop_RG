@@ -45,7 +45,7 @@ lemma admissible_reset {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S h
   fun q r hq hr hX => h𝔔 q r Φ (h q r hq hr hX)
 
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-  (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (GG : GaugeGroup N) (hG : GG.LieInput)
+  {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (GG : GaugeGroup N) (hG : GG.LieInput)
   (RW : ℕ) (hRW : 2 ≤ RW) {RX : ℕ} (hRXW : RX ≤ RW) (γb : ℝ)
 
 /-- `Q h_□²` on the walks `(□)`. -/

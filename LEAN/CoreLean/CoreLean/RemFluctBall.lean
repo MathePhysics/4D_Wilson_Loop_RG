@@ -33,10 +33,11 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 open Classical in
 /-- **`𝐏^{(n)}` is holomorphic at `A₀`** with `‖C(gA₀)‖ < a₇`, where `𝖶` is holomorphic at `ΛB'(gA₀)` and the
 gauge-fixing terms and the sum of the Jacobian terms are holomorphic at `A₀`. -/
-theorem fluctRemainder_analyticAt_of (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) {rM : ℝ}
+theorem fluctRemainder_analyticAt_of (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM)
+    {Ω : Set (Tor (ellT (oldSeq (reblockOf S m₁ hm) n).L (oldSeq (reblockOf S m₁ hm) n).mT))} {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆ Ω)
     (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hj : n < S.k) (hrM : 0 < rM) (g : ℝ) (A₀ : Form1 N (nn (hS S) S.mT S.k n))
     (hC : ‖σ.Cmap ((g : ℂ) • A₀)‖ < a7 (hS S) rM)
     (hW : AnalyticAt ℂ (Wfun hG d) (constraintRowL S n (Bprime σ ((g : ℂ) • A₀))))
@@ -45,10 +46,10 @@ theorem fluctRemainder_analyticAt_of (hG : G.LieInput) (S : SeqDom) (n m₁ : �
     (hJ : AnalyticAt ℂ (fun A => ∑ r ∈ σ.cset.disjSum σ.bset, jacR hG σ g r A) A₀) :
     AnalyticAt ℂ (fluctRemainder hG S n m₁ hm σ U d g) A₀ := by
   set Λ := constraintRowL (N := N) S n
-  set H₁ := retainedCriticalLiftOne (S := oldSeq S n) hG U
+  set H₁ := retainedCriticalLiftOne (S := oldSeq S n) (ΩD := Ω) hG U
   set J := current (aC (oldSeq S n)) hG U
   set pr := ConcretePairing.pairForm1 (N := N) (n := SequenceAverages.N0 (oldSeq S n)) (aC (oldSeq S n))
-  set Γ := GammaOp (S := oldSeq S n) hG U
+  set Γ := GammaOp (S := oldSeq S n) hG Ω U
   obtain ⟨ℓ, pA⟩ : ∃ ℓ : Form1 N (nn (hS S) S.mT S.k n) →L[ℂ] ℂ, ∀ X, ℓ X = pr (H₁ (Λ X)) J :=
     ⟨LinearMap.toContinuousLinearMap ((pr.flip J) ∘ₗ (H₁ ∘ₗ Λ.toLinearMap)), fun X => rfl⟩
   obtain ⟨β, pB⟩ : ∃ β : Form1 N (nn (hS S) S.mT S.k n) →L[ℂ] Form1 N (nn (hS S) S.mT S.k n) →L[ℂ] ℂ,
@@ -67,7 +68,7 @@ theorem fluctRemainder_analyticAt_of (hG : G.LieInput) (S : SeqDom) (n m₁ : �
   have hBp : ∀ A, Bprime σ ((g : ℂ) • A) = L A - 𝒟 (L A) := fun A => by
     rw [hL, ← h𝒟B]; rfl
   set Λ' : Form1 N (nn (hS S) S.mT S.k n) →L[ℂ]
-      (retainedLayerBonds (oldSeq (reblockOf S m₁ hm) n) Set.univ → Matrix (Fin N) (Fin N) ℂ) := constraintRowL S n
+      (retainedLayerBonds (oldSeq (reblockOf S m₁ hm) n) Ω → Matrix (Fin N) (Fin N) ℂ) := constraintRowL S n
   have pC : ∀ X, Wfun hG d (Λ' X) = Wfun hG d (constraintRowL S n X) := fun X => rfl
   -- the bracket as a function of `B`, and its first part
   set P1 : Form1 N (nn (hS S) S.mT S.k n) → ℂ := fun B =>

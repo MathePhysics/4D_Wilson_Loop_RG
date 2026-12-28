@@ -1,6 +1,10 @@
 module
 
-public import CoreLean.NearPartBonds
+public import CoreLean.TW12
+public import CoreLean.CubeGaugeDef
+public import CoreLean.P3B8
+public import CoreLean.RetainedNearAnalytic
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

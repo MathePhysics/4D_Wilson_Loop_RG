@@ -34,8 +34,7 @@ theorem jacC_Y {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc : 
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       22 * S.L ^ mw < S.L ^ S.mM →
       ∀ (𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) (N := N)),
@@ -70,7 +69,7 @@ theorem jacC_Y {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc : 
           ((1 + 2 * Lr (hS S) ^ 3 * Cb) * ‖(g : ℂ) • A₀‖)))) := by
   obtain ⟨c, Cb, hc, hCb, HJ⟩ := jacC_quad G hG hGc hN h h28 rM hrM
   refine ⟨c, Cb, hc, hCb, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hML hR8 h22 𝔔 h𝔔 U v W _ _ φ cset bset hcO c₀ hc₀ RW Ys hYs w₀ hadm g A₀
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hML hR8 h22 𝔔 h𝔔 U v W _ _ φ cset bset hcO c₀ hc₀ RW Ys hYs w₀ hadm g A₀
     hA hdet
   obtain ⟨q, hq, hqn, hx0, h9⟩ := cube_of_ball mw hmw hC hn hD (by omega) h22 (lbc hn ⟨c₀, hcO c₀ hc₀⟩)
     (fromBO_lbOf hn _) Ys hYs
@@ -85,8 +84,7 @@ theorem jacB_Y {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc : 
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       22 * S.L ^ mw < S.L ^ S.mM →
@@ -123,7 +121,7 @@ theorem jacB_Y {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc : 
           2 * Lr (hS S) ^ 3 * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ 3 * Cb) * ‖(g : ℂ) • A₀‖) ^ 2)) := by
   obtain ⟨c, Cb, rd, Cd, hc, hCb, hrd, hCd, HB⟩ := jacB_quad G hG hGc hN h h28 rM hrM
   refine ⟨c, Cb, rd, Cd, hc, hCb, hrd, hCd, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 h22 RW' 𝔔 h𝔔 U v W _ _ φ cset bset hcO b hbO RW Ys hYs w₀
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 h22 RW' 𝔔 h𝔔 U v W _ _ φ cset bset hcO b hbO RW Ys hYs w₀
     hadm g A₀ hA hAd
   obtain ⟨q, hq, hqn, hx0, h9⟩ := cube_of_ball mw hmw hC hn hD (by omega) h22 (lbOf hn b hbO)
     (fromBO_lbOf hn hbO) Ys hYs

@@ -1,15 +1,9 @@
 module
 
-public import CoreLean.TW11
-public import CoreLean.BlockInverseIV
-public import CoreLean.BlockWalksIII
-public import CoreLean.WalkScalarDirichletLocality
-public import CoreLean.SFFineLocal
-public import CoreLean.LocalUnitsAverages
-public import CoreLean.WalkUnitsL2WDD
-public import CoreLean.SFHolderGrad
+public import CoreLean.SupW14
 public import CoreLean.FF3
-public import CoreLean.SFFarTerm
+public import CoreLean.BlockInverseIV
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 
@@ -164,7 +158,7 @@ lemma constraint_piece (U : Config N (SequenceAverages.N0 S)) (f : Fine → Mat)
           ‖(((SequenceOperators.aseq 1 S.L j : ℝ) : ℂ) * (((sp S.L S.k j : ℝ) : ℂ) ^ 2)⁻¹)‖) * nrmB S f z := by ring
     _ ≤ 4 * (aB S z ^ 2)⁻¹ * nrmB S f z := by gcongr
 
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 /-- **`h_□` is Lipschitz for `d`** at all pairs of sites. -/
 lemma hW_lip_sites (q : Cube S hM hR) (x x' : Fine) :

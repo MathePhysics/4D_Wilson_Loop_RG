@@ -1,8 +1,10 @@
 module
 
-public import CoreLean.CubeField6
+public import CoreLean.TW12
 public import CoreLean.ContourGauge
+public import CoreLean.DT3
 public import CoreLean.NCPoly
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

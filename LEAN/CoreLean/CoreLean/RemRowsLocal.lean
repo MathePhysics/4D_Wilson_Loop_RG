@@ -1,10 +1,8 @@
 module
 
+public import CoreLean.RemVQuadDef
 public import CoreLean.RemBprimeQLocal
 public import CoreLean.RemRowGeom
-public import CoreLean.RemVQuadDef
-public import CoreLean.ParamBackground
-public import CoreLean.RemRowsSupport
 
 @[expose] public section
 
@@ -101,29 +99,24 @@ lemma row_end_mem (hn : n < S.k) {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).
   push_cast at hd ⊢
   linarith only [hd, h3, h4, hsp, h5]
 
-/-- **The data on the rows of `Z(σ)` are local** on `Y(σ)`, in `A` at the bonds with both ends in `Y(σ)`. -/
-theorem rowsQ_local (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
+/-- **The data on the rows of `Z(σ)` are local**: they read `U` on the bonds of the sets `□^{(9)} ⊂ Y(σ)` of the cubes of
+the walks, and `A` at the bonds with both ends in one of these sets. -/
+theorem rowsQ_local_cubes (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
     {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) (h3L : 3 * S.L ≤ S.L ^ mw)
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] (h3L : 3 * S.L ≤ S.L ^ mw)
     (hR8 : 8 ≤ S.R) (hG : G.LieInput) (cset : Finset (Fin 4 × CoarseL (hS S) S.mT S.k n))
     (bset : Finset (Fin 4 × FineL (hS S) S.mT S.k n)) (hcO : ∀ c ∈ cset, c ∈ cO S n) (rM g : ℝ)
     {m : ℕ} {Yc σ : Set (Tor (ellT (TT).L (TT).mT))} (U₁ U₂ : Config N (SequenceAverages.N0 (TT)))
-    (hU : ∀ κ x, x ∈ YSigma (S := TT) m n Yc σ → x + unit _ κ ∈ YSigma (S := TT) m n Yc σ → U₁ κ x = U₂ κ x)
+    (hU : ∀ q, (toDomainsDirichlet (TT) hM hR hD).InD q → enl (S := TT) q 9 ⊆ YSigma (S := TT) m n Yc σ →
+      ∀ κ x, x ∈ enl (S := TT) q 9 → x + unit _ κ ∈ enl (S := TT) q 9 → U₁ κ x = U₂ κ x)
     (A₁ A₂ : Form1 N (nn (hS S) S.mT S.k n))
-    (hA : ∀ μ z, levelPoint S n z ∈ Yc ∪ ⋃ c ∈ σ, cell (piSide (S := TT) m n) c →
-      levelPoint S n (z + unit _ μ) ∈ Yc ∪ ⋃ c ∈ σ, cell (piSide (S := TT) m n) c → A₁ μ z = A₂ μ z)
+    (hA : ∀ q, (toDomainsDirichlet (TT) hM hR hD).InD q → enl (S := TT) q 9 ⊆ YSigma (S := TT) m n Yc σ →
+      ∀ μ z, levelPoint S n z ∈ (TT).ef '' enl (S := TT) q 9 →
+        levelPoint S n (z + unit _ μ) ∈ (TT).ef '' enl (S := TT) q 9 → A₁ μ z = A₂ μ z)
     (Φ₁ Φ₂ : Quad (TT) N) (h₁ : Φ₁.U = U₁) (h₂ : Φ₂.U = U₂) :
     rowsOf (ZSigma hD m n Yc σ) (rowsQ S n mw hmw' hC hG cset bset rM g Φ₁ A₁) =
       rowsOf (ZSigma hD m n Yc σ) (rowsQ S n mw hmw' hC hG cset bset rM g Φ₂ A₂) := by
   classical
-  have hYC : YSigma (S := TT) m n Yc σ = (TT).ef ⁻¹' (Yc ∪ ⋃ c ∈ σ, cell (piSide (S := TT) m n) c) := rfl
-  -- the bonds whose two blocks lie in `Y(σ)`
-  have hAb : ∀ μ z, blockN S n z ⊆ YSigma (S := TT) m n Yc σ →
-      blockN S n (z + unit _ μ) ⊆ YSigma (S := TT) m n Yc σ → A₁ μ z = A₂ μ z := fun μ z hz hz' => by
-    obtain ⟨x, hx, hxe⟩ := levelPoint_mem_of_block (TT) hn.le z hz
-    obtain ⟨x', hx', hxe'⟩ := levelPoint_mem_of_block (TT) hn.le (z + unit _ μ) hz'
-    rw [hYC] at hx hx'
-    exact hA μ z (hxe ▸ hx) (hxe' ▸ hx')
   funext c
   simp only [rowsOf, rowsQ, rowsAll]
   set B₁ := BprimeW cset bset rM (Vq (hS S) S.mT S.k Φ₁.U n) ((g : ℂ) • A₁) with hB₁
@@ -153,10 +146,11 @@ theorem rowsQ_local (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.m
     have he2 : (cb (hS S) S.mT S.k n c₀).2 = crd S n c.val.val.2.1 := congrArg Prod.snd e
     rw [← he1, ← he2, h₁, h₂]
     refine Bprime_central_local_Q (TT) hn hlev cset bset rM hc₀ (Q := enl (S := TT) q 9)
-      (fun c' hc' hr => ?_) (fun κ x hx1 hx2 => hU κ x (h9 hx1) (h9 hx2))
+      (fun c' hc' hr => ?_) (hU q hq h9)
       (fun μ z hz1 hz2 => by
         show (g : ℂ) • A₁ μ z = (g : ℂ) • A₂ μ z
-        rw [hAb μ z (hz1.trans h9) (hz2.trans h9)])
+        rw [hA q hq h9 μ z (levelPoint_mem_of_block (TT) hn.le z hz1)
+          (levelPoint_mem_of_block (TT) hn.le _ hz2)])
     exact (box_of_lbc_enl mw hmw' hC hn hlev hD h3L (r := 5) (by omega) hq ⟨c', hcO c' hc'⟩
       (hfe c' (hcO c' hc') hr)).trans (CoreLean.WalkFamilies.enl_mono q (by norm_num))
   · rw [h₁, h₂]
@@ -170,14 +164,28 @@ theorem rowsQ_local (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.m
       exact h
     obtain ⟨q, hq, h9, x, hx4, hxe⟩ := hcZ
     have hzc := levelPoint_crd S hn.le hT
-    have hx9 : x ∈ YSigma (S := TT) m n Yc σ := h9 (CoreLean.WalkFamilies.enl_mono q (by norm_num) hx4)
-    have hy9 := h9 (row_end_mem S n mw hmw' hC hn hD h3L hq c.val hsc _ hzc c.val.val.2.2 hx4 hxe)
-    rw [hYC] at hx9 hy9
-    refine hA _ _ ?_ ?_
-    · rw [hzc]; exact hxe ▸ hx9
-    · have e : (TT).ef (SFCov.ups (hS S) S.mT S.k n (crd S n c.val.val.2.1 + unit _ c.val.val.2.2)) =
-          levelPoint S n (crd S n c.val.val.2.1 + unit _ c.val.val.2.2) := levelPoint_ups S hn.le _
-      exact e ▸ hy9
+    have e : (TT).ef (SFCov.ups (hS S) S.mT S.k n (crd S n c.val.val.2.1 + unit _ c.val.val.2.2)) =
+        levelPoint S n (crd S n c.val.val.2.1 + unit _ c.val.val.2.2) := levelPoint_ups S hn.le _
+    exact hA q hq h9 _ _ ⟨x, CoreLean.WalkFamilies.enl_mono q (by norm_num) hx4, hxe.trans hzc.symm⟩
+      ⟨_, row_end_mem S n mw hmw' hC hn hD h3L hq c.val hsc _ hzc c.val.val.2.2 hx4 hxe, e⟩
+
+/-- **The data on the rows of `Z(σ)` are local** on `Y(σ)`, in `U` and in `A` at the bonds with both ends in `Y(σ)`. -/
+theorem rowsQ_local (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
+    {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] (h3L : 3 * S.L ≤ S.L ^ mw)
+    (hR8 : 8 ≤ S.R) (hG : G.LieInput) (cset : Finset (Fin 4 × CoarseL (hS S) S.mT S.k n))
+    (bset : Finset (Fin 4 × FineL (hS S) S.mT S.k n)) (hcO : ∀ c ∈ cset, c ∈ cO S n) (rM g : ℝ)
+    {m : ℕ} {Yc σ : Set (Tor (ellT (TT).L (TT).mT))} (U₁ U₂ : Config N (SequenceAverages.N0 (TT)))
+    (hU : ∀ κ x, x ∈ YSigma (S := TT) m n Yc σ → x + unit _ κ ∈ YSigma (S := TT) m n Yc σ → U₁ κ x = U₂ κ x)
+    (A₁ A₂ : Form1 N (nn (hS S) S.mT S.k n))
+    (hA : ∀ μ z, levelPoint S n z ∈ Yc ∪ ⋃ c ∈ σ, cell (piSide (S := TT) m n) c →
+      levelPoint S n (z + unit _ μ) ∈ Yc ∪ ⋃ c ∈ σ, cell (piSide (S := TT) m n) c → A₁ μ z = A₂ μ z)
+    (Φ₁ Φ₂ : Quad (TT) N) (h₁ : Φ₁.U = U₁) (h₂ : Φ₂.U = U₂) :
+    rowsOf (ZSigma hD m n Yc σ) (rowsQ S n mw hmw' hC hG cset bset rM g Φ₁ A₁) =
+      rowsOf (ZSigma hD m n Yc σ) (rowsQ S n mw hmw' hC hG cset bset rM g Φ₂ A₂) :=
+  rowsQ_local_cubes S n mw hmw' hC hn hlev hD h3L hR8 hG cset bset hcO rM g U₁ U₂
+    (fun _ _ h9 κ x hx hx' => hU κ x (h9 hx) (h9 hx')) A₁ A₂
+    (fun _ _ h9 μ z ⟨_, hx, hxe⟩ ⟨_, hx', hxe'⟩ => hA μ z (hxe ▸ h9 hx) (hxe' ▸ h9 hx')) Φ₁ Φ₂ h₁ h₂
 
 end Quad
 

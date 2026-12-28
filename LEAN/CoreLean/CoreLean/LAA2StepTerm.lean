@@ -208,8 +208,8 @@ theorem cubeFQ_lift (hG : GG.LieInput) {RW : ℕ} {IH I0 IT IH' I0' IT' : Type}
     rw [G.hL, G.hk]
   refine cubeFQ_centre hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' c₄ κ κ' Bc a₅ hmn hmn' k k' _ _
     cset bset cset' bset' rM g (Quad.move U v) (Quad.move U' v') B _ _ hZX hZZ hFP hFP' ha₅ h4
-    (hΦ.qBox4 hmarg hZY) (rows_cubeOK (fun x hx => hmarg x (hZY hx))
-      (fun z hz μ _ => (hΦ.1 z hz).1 μ) (hΦ.2.mono hZY)) hops hB₁ hB₀ hf ?_ hReg (hΦ.qBox4 hmarg hZY).box hζ ha0
+    (hΦ.qBox4 hmarg hZY) (rows_cubeOK (zSigma_cubes G.hD G.S.mM G.n hkY hLY) hmarg
+      (fun z hz μ _ => (hΦ.1 z hz).1 μ) hΦ.2) hops hB₁ hB₀ hf ?_ hReg (hΦ.qBox4 hmarg hZY).box hζ ha0
   exact rowsQ_rows_transport hG hZX hZZ cset bset cset' bset' hbset hcset hsN hsN' rM g _ _ hRn hRn' D hD hsD hsD'
     (fun c hsc => hrowsY c.val (hZY c.prop) hsc) B
 
@@ -389,8 +389,8 @@ theorem cubeFQ_liftR (hG : GG.LieInput) {RW : ℕ} {IH I0 IT IH' I0' IT' : Type}
     rw [G.hL, G.hk]
   refine cubeFQ_centre hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' c₄ κ κ' Bc a₅ hmn hmn' k k' _ _
     cset bset cset' bset' rM g (Quad.move U v) (Quad.move U' v') B _ _ hZX hZZ hFP hFP' ha₅ h4
-    (hΦ.qBox4 hmarg hZY (fun x hx w hw => hRY x (hZY hx) w hw)) (rows_cubeOK (fun x hx => hmarg x (hZY hx))
-      (fun z hz μ _ => (hΦ.1 z hz).1 μ) (hΦ.2.mono hZY)) hops hB₁ hB₀ hf ?_ hReg (hΦ.qBox4 hmarg hZY (fun x hx w hw => hRY x (hZY hx) w hw)).box hζ ha0
+    (hΦ.qBox4 hmarg hZY (fun x hx w hw => hRY x (hZY hx) w hw)) (rows_cubeOK (zSigma_cubes G.hD G.S.mM G.n hkY hLY) hmarg
+      (fun z hz μ _ => (hΦ.1 z hz).1 μ) hΦ.2) hops hB₁ hB₀ hf ?_ hReg (hΦ.qBox4 hmarg hZY (fun x hx w hw => hRY x (hZY hx) w hw)).box hζ ha0
   exact rowsQ_rows_transport hG hZX hZZ cset bset cset' bset' hbset hcset hsN hsN' rM g _ _ hRn hRn' D hD hsD hsD'
     (fun c hsc => hrowsY c.val (hZY c.prop) hsc) B
 

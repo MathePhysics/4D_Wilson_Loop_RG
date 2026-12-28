@@ -31,7 +31,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ (Fine → Mat)
@@ -47,13 +47,13 @@ def gwQ1 {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0
 lemma gwQ1A_apply {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S)) {q : Cube S hM hR}
     (hq : (toDomainsDirichlet S hM hR hD).InD q) (f : Fine → Mat) :
     gwQ1A hme heM hD hG U q f = hmul (chiC hM hR (q := q))
-      (CqD hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U (hmul (inC hM hR (q := q)) f)) := by
+      (CqX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U (hmul (inC hM hR (q := q)) f)) := by
   have hL : blockDirichletLocalInv hM hR hme heM hD hG U q =
       blockSiteInverse hG (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
         (scalarCubeDir (S := S) hM hR hme heM hD q) U := by
     unfold blockDirichletLocalInv; exact dite_eq_left hq
   unfold gwQ1A
-  rw [Module.End.mul_apply, Module.End.mul_apply, hL, scalarCubeDir_univ hM hR hme heM hD hq]
+  rw [Module.End.mul_apply, Module.End.mul_apply, hL]
   rfl
 
 open scoped Classical in
@@ -62,7 +62,7 @@ theorem gwQ1A_HB {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAve
     (hKc : 0 ≤ Kc) (hθ : 0 ≤ θ) {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (hloc : ∀ (b b' : SequenceIndex.BPt (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (Z : Mat),
       hs (blockInvD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hG (fun _ => True)
-          (fun W => LogM (W : Mat)) U 1 (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
+          (fun W => LogM (W : Mat)) U 1 (scalarCubeDir (S := S) hM hR hme heM hD q)
           (Pi.single b' Z) b) ≤
         Kc * (((S.L : ℝ) ^ (4 * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq).sc
           (ptOfBP (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) b))))⁻¹ *
@@ -118,7 +118,7 @@ theorem gwQ1A_HB {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAve
     by_cases hyI : y ∈ chF hM hR (q := q)
     · have h1 := (hBB f y).2 hyI
       change ‖hmul (chiC hM hR (q := q))
-        (CqD hM hR hq' hme heM hG U (hmul (inC hM hR (q := q)) f)) y.1‖ ≤ _ at h1
+        (CqX hM hR hq' hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U (hmul (inC hM hR (q := q)) f)) y.1‖ ≤ _ at h1
       calc _ ≤ Real.sqrt N * Kc * aB S y ^ (-4 : ℤ) *
             ∑ z ∈ inF hM hR (q := q), Real.exp (-(θ * dB S y z)) * nrmD S f z := h1
         _ ≤ Real.sqrt N * Kc * aB S y ^ (-4 : ℤ) * ∑ y' ∈ Finset.univ.filter (fun y' : Bp S => y'.1 ∈ enl q 4),
@@ -127,7 +127,7 @@ theorem gwQ1A_HB {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAve
         _ = _ := by rw [hspace]; ring
     · have h0 := (hBB f y).1 hyI
       change ‖hmul (chiC hM hR (q := q))
-        (CqD hM hR hq' hme heM hG U (hmul (inC hM hR (q := q)) f)) y.1‖ = 0 at h0
+        (CqX hM hR hq' hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U (hmul (inC hM hR (q := q)) f)) y.1‖ = 0 at h0
       rw [h0]
       positivity
 
@@ -138,7 +138,7 @@ theorem gwQ1_HB {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAver
     (hKc : 0 ≤ Kc) (hθ : 0 ≤ θ) {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (hloc : ∀ (b b' : SequenceIndex.BPt (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (Z : Mat),
       hs (blockInvD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hG (fun _ => True)
-          (fun W => LogM (W : Mat)) U 1 (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
+          (fun W => LogM (W : Mat)) U 1 (scalarCubeDir (S := S) hM hR hme heM hD q)
           (Pi.single b' Z) b) ≤
         Kc * (((S.L : ℝ) ^ (4 * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq).sc
           (ptOfBP (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) b))))⁻¹ *

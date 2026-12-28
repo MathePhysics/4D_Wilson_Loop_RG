@@ -56,25 +56,25 @@ lemma G2bil_oneC_im (S : SeqDom) (n : ℕ) {X Y : Form1 N (nn (hS S) S.mT S.k n)
   exact ntr_herm_im (herm_of_lie (btil_oneC_mem_lie hG _ _ _ hX)) (herm_of_lie (btil_oneC_mem_lie hG _ _ _ hY))
 
 /-- **`⟨X, Δ^{(n)}Y⟩` is real at the trivial pair** for `X, Y` with values in `𝔤`. -/
-theorem unitBil_oneC_im (S : SeqDom) (n : ℕ) (hTL : TrivLandau hG (oldSeq S n) Set.univ) {rM : ℝ}
+theorem unitBil_oneC_im (S : SeqDom) (n : ℕ) {ΩD : Set (Tor (ellT S.L S.mT))} (hTL : TrivLandau hG (oldSeq S n) ΩD) {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n) (hV : σ.Vref = RelativeAverage.oneC)
     {X Y : Form1 N (nn (hS S) S.mT S.k n)} (hX : ∀ μ z, X μ z ∈ G.lie) (hY : ∀ μ z, Y μ z ∈ G.lie) :
-    (unitBil hG S n Set.univ RelativeAverage.oneC 0 σ X Y).im = 0 := by
+    (unitBil hG S n ΩD RelativeAverage.oneC 0 σ X Y).im = 0 := by
   have hX' := embB_mem_lie S n hX
   have hY' := embB_mem_lie S n hY
   -- `((QG₁Q^*)^{-1} - 𝖺)a_n^{-1}Y` has values in `𝔤`
-  have hF : ∀ c, firstOp hG S n Set.univ RelativeAverage.oneC 0 (embB S n Y) c ∈ G.lie := by
+  have hF : ∀ c, firstOp hG S n ΩD RelativeAverage.oneC 0 (embB S n Y) c ∈ G.lie := by
     intro c
-    have h1 := L_oneC_mem_lie hG (oldSeq S n) Set.univ hTL.1 hTL.2.2 hY' c
+    have h1 := L_oneC_mem_lie hG (oldSeq S n) ΩD hTL.1 hTL.2.2 hY' c
     have h2 : (((c.ac : ℝ) : ℂ) ^ 2)⁻¹ • embB S n Y c ∈ G.lie := by
       have e : (((c.ac : ℝ) : ℂ) ^ 2)⁻¹ = (((c.ac ^ 2)⁻¹ : ℝ) : ℂ) := by push_cast; rfl
       rw [e]
       exact G.smul_mem_lie (hY' c) _
-    show WalkLocal.retainedLayerInverseL hG Set.univ RelativeAverage.oneC
-      (WalkLocal.dirichletG1 hG Set.univ RelativeAverage.oneC 0) (embB S n Y) c -
+    show WalkLocal.retainedLayerInverseL (S := oldSeq S n) hG ΩD RelativeAverage.oneC
+      (WalkLocal.dirichletG1 (S := oldSeq S n) hG ΩD RelativeAverage.oneC 0) (embB S n Y) c -
         (((c.ac : ℝ) : ℂ) ^ 2)⁻¹ • embB S n Y c ∈ G.lie
     simpa [sub_eq_add_neg] using hG.add_mem _ h1 _ (G.neg_mem_lie h2)
-  have hfirst : (pairLB (oldSeq S n) N (embB S n X) (firstOp hG S n Set.univ RelativeAverage.oneC 0
+  have hfirst : (pairLB (oldSeq S n) N (embB S n X) (firstOp hG S n ΩD RelativeAverage.oneC 0
       (embB S n Y))).im = 0 := by
     change (wpair (fun c : LBond (oldSeq S n) => ((c.ac ^ 4 : ℝ) : ℂ)) _ _).im = 0
     exact CoreLean.BlockFormDirichlet.wpair_real _ _ _ (fun c => herm_of_lie (hX' c)) (fun c => herm_of_lie (hF c))
@@ -102,18 +102,18 @@ lemma formOfDataL_mem_lie (S : SeqDom) (n : ℕ) (Sb : Set (Fin 4 × Site (nn (h
 
 /-- **`Γ_S(1, 0)` maps the functions with values in `𝔤` to such functions** (core l. 10763, `lem:unit-maps`(iv)). -/
 theorem gammaS_oneC_mem_lie (hGc : IsClosed G.mats) (S : SeqDom) (n : ℕ) (hn : n < S.k)
-    (hTL : TrivLandau hG (oldSeq S n) Set.univ) {rM r : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
+    {ΩD : Set (Tor (ellT S.L S.mT))} (hTL : TrivLandau hG (oldSeq S n) ΩD) {rM r : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (hV : σ.Vref = RelativeAverage.oneC) (hh : 1 ≤ hS S) (hm : 1 ≤ S.mT)
     (hLog : ∀ W : (Matrix (Fin N) (Fin N) ℂ)ˣ, W ∈ G.carrier → ‖(W : Mat) - 1‖ ≤ r →
       (1 / Complex.I : ℂ) • LogM (W : Mat) ∈ G.lie)
     (hrM : 0 < rM) (hrMG : rM ≤ r / (16 * Lr (hS S))) (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
     {μ : LBond (oldSeq S n) → Mat} (hμ : ∀ c, μ c ∈ G.lie) (c : LBond (oldSeq S n)) :
-    GammaS hG S n Set.univ RelativeAverage.oneC 0 σ Sb μ c ∈ G.lie := by
+    GammaS hG S n ΩD RelativeAverage.oneC 0 σ Sb μ c ∈ G.lie := by
   classical
   have hreal := isReal_of_oneC σ hV
   have hY : ∀ ν z, σ.Cmap (formOfDataL S n Sb μ) ν z ∈ G.lie :=
     Cmap_mem_lie σ hh hm hn hG hGc hreal hLog hrM hrMG (formOfDataL_mem_lie S n Sb hμ)
-  show GammaSL hG S n Set.univ RelativeAverage.oneC 0 σ Sb μ c ∈ G.lie
+  show GammaSL hG S n ΩD RelativeAverage.oneC 0 σ Sb μ c ∈ G.lie
   unfold GammaSL
   simp only [LinearMap.pi_apply]
   split_ifs with hc
@@ -123,7 +123,7 @@ theorem gammaS_oneC_mem_lie (hGc : IsClosed G.mats) (S : SeqDom) (n : ℕ) (hn :
     have hea : ((hsBasis hG a : ↥(lieSub hG)) : Mat) ∈ G.lie := (hsBasis hG a : ↥(lieSub hG)).2
     have hX : ∀ ν z, σ.Cmap (deltaB hc.choose ((hsBasis hG a : ↥(lieSub hG)) : Mat)) ν z ∈ G.lie :=
       Cmap_mem_lie σ hh hm hn hG hGc hreal hLog hrM hrMG (deltaB_mem_lie' hea _)
-    set z := unitBilL hG S n Set.univ RelativeAverage.oneC 0 σ
+    set z := unitBilL hG S n ΩD RelativeAverage.oneC 0 σ
       (σ.Cmap (deltaB hc.choose ((hsBasis hG a : ↥(lieSub hG)) : Mat))) (CmapL σ (formOfDataL S n Sb μ)) with hz
     have hz0 : z.im = 0 := unitBil_oneC_im hG S n hTL σ hV hX hY
     have hzr : z = ((z.re : ℝ) : ℂ) := Complex.ext rfl (by simp [hz0])

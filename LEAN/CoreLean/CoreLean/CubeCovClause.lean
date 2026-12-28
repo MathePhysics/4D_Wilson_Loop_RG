@@ -1,8 +1,7 @@
 module
 
-public import CoreLean.CubeCovChart
 public import CoreLean.CubeCovData
-public import CoreLean.CubeFactor
+public import CoreLean.CubeCovChart
 
 @[expose] public section
 

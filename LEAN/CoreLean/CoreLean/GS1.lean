@@ -30,18 +30,18 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ (Fine → Mat)
 local notation "a2" => (((SequenceAverages.a0 S : ℝ) : ℂ) ^ 2)
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 
 /-- **`𝒵^{ρ′}_□ = Z_□G_{q}G_{q}𝒬¹_□`**, from data to sources. -/
 def gwZR2 {G : GaugeGroup N} (hG : G.LieInput) {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (U : Config N (SequenceAverages.N0 S)) : Op :=
-  Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-    Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * gwQ1E hme heM hD hG U q
+  Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM hD hq U *
+    Gqaop hM hR hme heM hD hq U * gwQ1E hme heM hD hG U q
 
 /-- **`𝒵^{ρ′}_□f = a₀²Z_□G'_□G'_□𝒬¹_□f`.** -/
 lemma gwZR2_apply {G : GaugeGroup N} (hG : G.LieInput) {q : Cube S hM hR}
@@ -49,10 +49,10 @@ lemma gwZR2_apply {G : GaugeGroup N} (hG : G.LieInput) {q : Cube S hM hR}
     gwZR2 hme heM hD hG hq U f = a2 • Zq hM hR (inD_of_inDdir S hM hR hD hq) hme heM U
       (Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U)
-        (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
+        (scalarCubeDir (S := S) hM hR hme heM hD q)
         (Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
           (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U)
-          (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (gwQ1E hme heM hD hG U q f))) := by
+          (scalarCubeDir (S := S) hM hR hme heM hD q) (gwQ1E hme heM hD hG U q f))) := by
   have ha : a2 ≠ 0 := pow_ne_zero _ (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne')
   unfold gwZR2
   simp only [Module.End.mul_apply, Zop, Gqaop, LinearMap.smul_apply, map_smul, smul_smul]
@@ -83,8 +83,8 @@ lemma gwZR2_single_zero {G : GaugeGroup N} (hG : G.LieInput) {q : Cube S hM hR}
     by_cases hzy : z = y'
     · rw [hzy, h0]; simp
     · rw [Pi.single_eq_of_ne hzy, smul_zero]
-  show (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-      Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U)
+  show (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM hD hq U *
+      Gqaop hM hR hme heM hD hq U)
       (Qsd S U (blockSiteCorner hG S DD (chiq hM hR q (blockDirichletLocalInv hM hR hme heM hD hG U q
         (hmulL (inC hM hR (q := q)) (Pi.single y' Z)))))) = 0
   rw [hz]
@@ -118,7 +118,7 @@ theorem gwZR2_single (hM3 : 3 ≤ S.mM) {G : GaugeGroup N} (hG : G.LieInput) {q 
     {K θ c cT : ℝ} (hK0 : 0 ≤ K) (hθ : 0 ≤ θ) (hc : 0 ≤ c) (hcT : 0 ≤ cT)
     (hloc : ∀ (b b' : SequenceIndex.BPt (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) (Z : Mat),
       hs (blockInvD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hG (fun _ => True)
-          (fun W => LogM (W : Mat)) V 1 (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
+          (fun W => LogM (W : Mat)) V 1 (scalarCubeDir (S := S) hM hR hme heM hD q)
           (Pi.single b' Z) b) ≤
         K * (((S.L : ℝ) ^ (4 * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq).sc
           (ptOfBP (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) b))))⁻¹ *
@@ -129,22 +129,22 @@ theorem gwZR2_single (hM3 : 3 ≤ S.mM) {G : GaugeGroup N} (hG : G.LieInput) {q 
     {α₁ η δ : ℝ}
     (H : ScalarHyp (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
       (truncD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
-        (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) B) α₁
+        (scalarCubeDir (S := S) hM hR hme heM hD q) B) α₁
       (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
         (cfgX (truncD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
-          (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) B))) η
-      (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) δ)
+          (scalarCubeDir (S := S) hM hR hme heM hD q) B))) η
+      (scalarCubeDir (S := S) hM hR hme heM hD q) δ)
     (hGp : Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq V
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) V)
-        (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) =
+        (scalarCubeDir (S := S) hM hR hme heM hD q) =
       SFCov.AdL0 (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) u *
         Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq
           (cfgX (truncD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
-            (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) B))
+            (scalarCubeDir (S := S) hM hR hme heM hD q) B))
           (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
             (cfgX (truncD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
-              (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) B)))
-          (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) *
+              (scalarCubeDir (S := S) hM hR hme heM hD q) B)))
+          (scalarCubeDir (S := S) hM hR hme heM hD q) *
         SFCov.AdL0 (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (fun x => (u x)⁻¹))
     (hθδ : θ ≤ 7 / 8 * δ) (hθd : θ ≤ 7 / 8 * dsf0 S)
     (hsum : ∀ y : Bp S, ∑ z : Bp S, Real.exp (-(θ / 2 * dB S y z)) ≤ c)
@@ -193,7 +193,7 @@ theorem gwZR2_single (hM3 : 3 ≤ S.mM) {G : GaugeGroup N} (hG : G.LieInput) {q 
   have hw := Gq_single V (gwQ1EA hme heM hD hG V q)
     (Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq V
       (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) V)
-      (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) : Op)
+      (scalarCubeDir (S := S) hM hR hme heM hD q) : Op)
     (bc (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq)
     (fun z => (S.L : ℝ) ^ (2 * (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq.sc z))
     (fun z => by positivity) (fun y => dist (S.ef y) (cubeC hM hR (q := q)) ≤ 2 * sM S q.1) (j := q.1) hNear
@@ -204,12 +204,12 @@ theorem gwZR2_single (hM3 : 3 ≤ S.mM) {G : GaugeGroup N} (hG : G.LieInput) {q 
       g y₂.2 hy₂ hgs hsupp hb z')
     (fun z => dF_bc_le S z) hsum y' hy'sc Z
   -- the first `G'_□` takes values in `𝔤^c`
-  have hKT : IsUnit (ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+  have hKT : IsUnit (ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq V
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) V))) := by
-    rw [← scalarCubeDir_univ hM hR hme heM hD hq]; exact hK
+    exact hK
   obtain ⟨hπ1, -⟩ := pi_facts (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hG V
-    (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hUc (fun y hy x _ => hWTc y hy x) hKT
+    (scalarCubeDir (S := S) hM hR hme heM hD q) hUc (fun y hy x _ => hWTc y hy x) hKT
   have hwπ := (hπ1 _).trans (congrArg _ (gwQ1E_pi hme heM hD hG q V (fun y hy x _ => hWSc y hy x)
     (Pi.single y'.1 Z)))
   -- the second `G'_□`
@@ -224,7 +224,7 @@ theorem gwZR2_single (hM3 : 3 ≤ S.mM) {G : GaugeGroup N} (hG : G.LieInput) {q 
   have hw2 := second_local_gen (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
     (Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq V
       (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) V)
-      (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+      (scalarCubeDir (S := S) hM hR hme heM hD q))
     _ S.dF (fun a b c => S.dF_triangle a b c)
     (fun a b => dF_cube_ge hM hR hme heM (inD_of_inDdir S hM hR hD hq) (r := 0) (by norm_num) a b)
     (J := (q.1 : ℕ) + 1) (fun x => CoreLean.WalkLocal.sc_cube_le_succ hM hR (inD_of_inDdir S hM hR hD hq) hme heM x) (y' := y'.1)
@@ -242,9 +242,10 @@ theorem gwZR2_single (hM3 : 3 ≤ S.mM) {G : GaugeGroup N} (hG : G.LieInput) {q 
     (fun y hy x _ Z => hWT y hy x Z) (fun z => dF_bc_le S z)
     (fun z => dF_bcT_le hM hR (inD_of_inDdir S hM hR hD hq) hme heM z)
     (fun z μ => ⟨(dF_nbr_le hRM2 z μ).1.trans (by norm_num), (dF_nbr_le hRM2 z μ).2.trans (by norm_num)⟩) hR1
+    (scalarCubeDir_subset_cube hM hR hme heM hD hq)
     (Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq V
       (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) V)
-      (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
+      (scalarCubeDir (S := S) hM hR hme heM hD q)
       (Qsd S V (gwQ1EA hme heM hD hG V q (Pi.single y'.1 Z))))
     (y' := y'.1) (by linarith) hy'sc hBs2 (mul_nonneg hv' (norm_nonneg Z)) (by linarith : (0 : ℝ) ≤ θ / 2)
     (fun z' => hw2 z') y''

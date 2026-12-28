@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.LAFieldConfig
 public import CoreLean.SA2d
-public import CoreLean.SmallPlaquettes
+public import CoreLean.DT2
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

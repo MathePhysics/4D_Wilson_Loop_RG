@@ -7,7 +7,39 @@ uses of the transport bound are all at such links.
 -/
 module
 
-public import CoreLean.VW3b2
+public import CoreLean.LocalData
+public import CoreLean.VertexWeakBound2
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import BakerCampbellHausdorff.AnalyticLog
+public import BakerCampbellHausdorff.LogExp
+public import HaarChartDensity
+public import HaarChartDensity.ChangeOfVariables
+public import Mathlib.Algebra.CharP.Pi
+public import Mathlib.Algebra.GroupWithZero.Action.Pointwise.Finset
+public import Mathlib.Algebra.Order.Archimedean.Real.Hom
+public import Mathlib.Algebra.Order.Field.GeomSum
+public import Mathlib.Algebra.Ring.Action.Pointwise.Finset
+public import Mathlib.Algebra.Ring.IsFormallyReal
+public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+public import Mathlib.Analysis.Calculus.Rademacher
+public import Mathlib.Analysis.Normed.Module.ContinuousInverse
+public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+public import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Data.Nat.Dist
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Data.Set.Finite.List
+public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.MeasureTheory.Measure.Hausdorff
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+public import Mathlib.NumberTheory.ZetaValues
+public import Mathlib.Order.Interval.Finset.Box
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.RingTheory.Etale.Weakly
+public import Mathlib.RingTheory.PicardGroup
+public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
+public import Mathlib.Topology.Algebra.Star.Unitary
+public import Mathlib.Topology.Homotopy.Lifting
 
 @[expose] public section
 

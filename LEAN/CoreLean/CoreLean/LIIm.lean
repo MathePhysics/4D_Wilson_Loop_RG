@@ -1,6 +1,9 @@
 module
 
-public import CoreLean.LIIl
+public import CoreLean.P3B10
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import CoreLean.RetainedBondProjection
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

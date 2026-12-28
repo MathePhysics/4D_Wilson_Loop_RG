@@ -148,7 +148,7 @@ def PolarisationProperty (G : GaugeGroup N) (hG : G.LieInput) (R₀ : SeqDom) (P
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd ≤ Q.P.βb →
     ∀ {j : ℕ}, 1 ≤ j → ∀ (hj : j ≤ S.k) (c : ZoneChart S Q univ j hj) {α₀ α₁ E₀ κ : ℝ},
       0 < α₀ → 0 < α₁ → 0 < E₀ → 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ →
-      ∀ F : RegularTerms (S := S) Q j α₀ α₁ E₀ κ,
+      ∀ F : OldFamily (S := S) Q j α₀ α₁ E₀ κ,
       ∃ P : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ,
         -- `def:polarisation`(ii): the coefficients, unique
         (∀ B₁ B₂ : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG,
@@ -201,12 +201,12 @@ theorem polarisation_covering (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClos
     ∀ {d : ℕ} (hc : IsCover S S' d) {j : ℕ}, 1 ≤ j → ∀ (hj : j ≤ S.k) (hj' : j ≤ S'.k)
       (c : ZoneChart S Q univ j hj) (c' : ZoneChart S' Q' univ j hj') {α₀ α₁ E₀ κ : ℝ},
       0 < α₀ → 0 < α₁ → 0 < E₀ → 2 ^ 9 * (6 * Real.log 2 + 1) + 2 + 2 ^ 7 ≤ κ →
-      ∀ (F : RegularTerms Q j α₀ α₁ E₀ κ) (F' : RegularTerms Q' j α₀ α₁ E₀ κ),
+      ∀ (F : OldFamily Q j α₀ α₁ E₀ κ) (F' : OldFamily Q' j α₀ α₁ E₀ κ),
       32 * (S.L : ℝ) ^ S.mM * sp S.L S.k j ≤ ellT S.L S.mT →
       (∀ X' : Set (Tor (ellT S'.L S'.mT)), IsLocDomain S' j X' → SmallIn (ellT S'.L S'.mT) (ellT S.L S.mT) X' →
         IsLocDomain S j (torCovT (coverMul hc) '' X') ∧
-        ∀ z' ∈ S'.TL j ∩ X', ∀ q ∈ pairSpace₂ Q j (torCovT (coverMul hc) '' X') α₀ α₁,
-          pullPair hc X' q ∈ pairSpace₂ Q' j X' α₀ α₁ →
+        ∀ z' ∈ S'.TL j ∩ X', ∀ q ∈ F.dom.set (torCovT (coverMul hc) '' X'),
+          pullPair hc X' q ∈ F'.dom.set X' →
           F'.E X' (pullPair hc X' q) z' = F.E (torCovT (coverMul hc) '' X') q (torCovT (coverMul hc) z')) →
       ∀ (P : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ)
         (P' : LBond (zoneT S' Q' univ j hj') → LBond (zoneT S' Q' univ j hj') → ℂ),
@@ -280,12 +280,11 @@ theorem polarisation_covering (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClos
   have hagree' : ∀ X' : Set (Tor (ellT S'.L S'.mT)), IsLocDomain S' j X' →
       SmallIn (ellT S'.L S'.mT) (ellT S.L S.mT) X' →
       IsLocDomain S j (torCovT (coverMul hc) '' X') ∧
-      ∀ z' ∈ S'.TL j ∩ X', ∀ q ∈ pairSpace₂ Q j (torCovT (coverMul hc) '' X') (min α₀ a₆c) (min α₁ a₆c),
-        pullPair hc X' q ∈ pairSpace₂ Q' j X' (min α₀ a₆c) (min α₁ a₆c) →
+      ∀ z' ∈ S'.TL j ∩ X', ∀ q ∈ Fc.dom.set (torCovT (coverMul hc) '' X'),
+        pullPair hc X' q ∈ Fc'.dom.set X' →
         Fc'.E X' (pullPair hc X' q) z' = Fc.E (torCovT (coverMul hc) '' X') q (torCovT (coverMul hc) z') :=
     fun X' hX' hsm => ⟨(hagree X' hX' hsm).1, fun z' hz' q hq hq' =>
-      (hagree X' hX' hsm).2 z' hz' q (pairSpace_mono (min_le_left _ _) (min_le_left _ _) hq)
-        (pairSpace_mono (min_le_left _ _) (min_le_left _ _) hq')⟩
+      (hagree X' hX' hsm).2 z' hz' q hq.1 hq'.1⟩
   have hD2 := hSD S Q hSL hSame hϱ hM hβd S' Q' hSL' hSame' hϱ' hM' hβd' hc hj1 hj hj' c c' hα₀c hα₁c
     ((min_le_right _ _).trans (min_le_left _ _)) ((min_le_right _ _).trans (min_le_left _ _)) Fc Fc' hss hagree'
   obtain ⟨hAn, -⟩ := hWD S Q hSL hSame hϱ hM hβd hj1 hj c hα₀c hα₁c

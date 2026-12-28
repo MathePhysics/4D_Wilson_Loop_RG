@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WalkScalarFrame
 public import CoreLean.WalkScalarDirichletUniformData
+public import CoreLean.WalkWideDomain
 
 @[expose] public section
 
@@ -121,7 +122,7 @@ theorem frame_walk_data (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieIn
         21 * L ≤ S.L ^ (e - m') → 10 * S.L ^ S.mM < S.L ^ S.mT →
         21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
         S.toContSeq.r1 (3 / 8) (dsf0 S) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-        ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+        ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (WideDom S (S.ef ⁻¹' ΩD))]
           (q : (WalkBridge.toScales S hM hR).Idx), (WalkBridge.toDomains S hM hR).InD q →
         ∀ (U : Config N (SequenceAverages.N0 S)) {α α₁ : ℝ}, 0 ≤ α → 0 ≤ α₁ →
           864 * (S.L : ℝ) ^ 6 * (α + α₁) ≤ 1 → 486 * (S.L : ℝ) ^ 6 * (α + α₁) ≤ a →
@@ -133,7 +134,7 @@ theorem frame_walk_data (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieIn
             ∀ y : Bp S, VectorBlockTransports S V y 2 := by
   obtain ⟨m₀, hm₀, a, ha, hF⟩ := clipped_scalar_frame_and_bonds G hGc hG hconn L hL
   refine ⟨m₀, hm₀, a, ha, ?_⟩
-  intro S hSL hM hR e m' hme heM he hm hRe hTor hRM21 hsumRM hD q hq U α α₁ hα hα₁ hc1 hca hU
+  intro S hSL hM hR e m' hme heM he hm hRe hTor hRM21 hsumRM ΩD hD hW q hq U α α₁ hα hα₁ hc1 hca hU
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have hL3 : (3 : ℝ) ≤ S.L := by exact_mod_cast S.three_le_L
   set c := α + α₁ with hc_def
@@ -171,11 +172,12 @@ theorem frame_walk_data (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieIn
   have hVt : V = fun μ x => expU (Complex.I • truncD S (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))) A μ x) *
       U₀ μ x := by
     funext μ x; rw [truncD_univ]; exact hVA μ x
+  -- the field is regular on the torus, so that the transports are bounded with the torus as the domain
   have hHS := retained_vector_hs_transport_truncD S G hwide U₀ hU₀ A hαr0 hαr32 hReg V hVt
   have hM' : 1 ≤ (S.L : ℝ) ^ S.mM := one_le_pow₀ hL1
   have hRM₃ : 3 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) :=
     le_trans (by nlinarith) hRM21
-  have hPath := (retained_walk_transports_truncD G hM hR hme heM hD hwide hRM₃
+  have hPath := (retained_walk_transports_truncD G hM hR hme heM (Or.inl rfl) hwide hRM₃
     (by simpa only [hSL] using hRe) U₀ hU₀ A hαr0 hαrL hReg).1
   have hPath' : ∀ y : Bp S, VectorBlockTransports S V y 2 := by
     rw [hVt]; exact hPath
@@ -198,9 +200,9 @@ theorem frame_walk_data (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieIn
     intro r hr
     have hr' := inD_of_inDdir S hM hR hD hr
     have hsr := hsm r hq hr'
-    have hw := (clipped_cube_data_of_agree hM hR hme heM hD G hG hwide he hr V V
+    have hw := (clipped_cube_data_of_agree hM hR hme heM hD G hG hW.out he hr V V
       (fun _ _ _ => rfl) le_rfl hα₁'0 hsum1 hsr).1
-    exact ⟨hw, hF S hSL hM hR hme heM he hm hRe hD hwide V V (fun _ _ _ => rfl) 0 α₁' le_rfl hα₁'0 hsum1
+    exact ⟨hw, hF S hSL hM hR hme heM he hm hRe hD hW.out V V (fun _ _ _ => rfl) 0 α₁' le_rfl hα₁'0 hsum1
       hsa r hr hsr⟩
   · -- the bonds
     intro bd Z

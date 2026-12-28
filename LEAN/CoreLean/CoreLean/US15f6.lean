@@ -1,10 +1,10 @@
 module
 
-public import CoreLean.US15f5
+public import CoreLean.US15e2
 
 @[expose] public section
 
-/-! # `lem:unit-second-entry` (core l. 10780) on the torus: the statement and its proof
+/-! # `lem:unit-second-entry` (core l. 10780) on a wide Dirichlet domain `Ω_D`: the statement and its proof
 
 `UnitSecondEntryStatementT'` is `UnitSecondEntryStatementT` with the constants `C^U_inv`, `θ_U`, `γ_r` of
 `lem:unit-inverse-walks`(iv) quantified before the thresholds on `m_M` (FINDINGS 9 Dec 2026: part (iii) needs `m_M` large
@@ -49,14 +49,14 @@ abbrev clmLU {X Y : Type} [NormedAddCommGroup X] [NormedSpace ℂ X] [FiniteDime
 /-- `Qh²_□` of `lem:local-units`(ii), on the one-cube walks. -/
 abbrev uaKQ {S : SeqDom} {n mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM} {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) : DCube hD → Quad (walkSeq S n mw hmw hC) N → Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)) →L[ℂ] (LBond (walkSeq S n mw hmw hC) → Mat) :=
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)] : DCube hD → Quad (walkSeq S n mw hmw hC) N → Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)) →L[ℂ] (LBond (walkSeq S n mw hmw hC) → Mat) :=
   fun q Φ => clmLU (Qseq (walkSeq S n mw hmw hC) (fun _ => True)
     (fun W => LogM (W : Mat)) Φ.U ∘ₗ HL (fun x => hWDir (walkSeq S n mw hmw hC) hM hR hD q.1 x ^ 2))
 
 /-- `Q^*h̄²_□` of `lem:local-units`(ii), on the one-cube walks. -/
 abbrev uaKQs {S : SeqDom} {n mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM} {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) : DCube hD → Quad (walkSeq S n mw hmw hC) N → (LBond (walkSeq S n mw hmw hC) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)) :=
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)] : DCube hD → Quad (walkSeq S n mw hmw hC) N → (LBond (walkSeq S n mw hmw hC) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)) :=
   fun q Φ => clmLU (QseqStar (walkSeq S n mw hmw hC) (fun _ => True)
     (fun W => LogM (W : Mat)) Φ.U ∘ₗ mulW (fun c => (((hWDir (walkSeq S n mw hmw hC) hM hR hD q.1
       (BlockFormDirichlet.LayerBump.initialFine (walkSeq S n mw hmw hC) c)) ^ 2 : ℝ) : ℂ)))
@@ -64,46 +64,46 @@ abbrev uaKQs {S : SeqDom} {n mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : Reta
 /-- `Dh²_□` of `lem:local-units`(ii), on the one-cube walks. -/
 abbrev uaKD {S : SeqDom} {n mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM} {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) : DCube hD → Quad (walkSeq S n mw hmw hC) N → (Site (SequenceAverages.N0 (walkSeq S n mw hmw hC)) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)) :=
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)] : DCube hD → Quad (walkSeq S n mw hmw hC) N → (Site (SequenceAverages.N0 (walkSeq S n mw hmw hC)) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)) :=
   fun q Φ => clmLU (D0L (PairConcrete.aC (walkSeq S n mw hmw hC)) Φ.U ∘ₗ
     hmulL (fun x => hWDir (walkSeq S n mw hmw hC) hM hR hD q.1 x ^ 2))
 
 /-- The walks of the family of `𝒫` of `lem:landau-walks`(ii) (the products through `G`). -/
 abbrev uaωPd {S : SeqDom} {n mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM} {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) (RW : ℕ) (hRW2 : 2 ≤ RW) :=
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW2 : 2 ≤ RW) :=
   lwJPW (dwTW hD RW hRW2) (vwTIIW hD RW hRW2) (gwsW hD RW hRW2)
 
 /-- The terms of the family of `𝒫` of `lem:landau-walks`(ii). -/
 abbrev uaKPd {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {n mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM} {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ (walkSeq S n mw hmw hC).mM) (RW : ℕ) (hRW2 : 2 ≤ RW) :=
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)] {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ (walkSeq S n mw hmw hC).mM) (RW : ℕ) (hRW2 : 2 ≤ RW) :=
   lwKP (ωW' := dwTW hD RW hRW2) (ωV := vwTIIW hD RW hRW2) (ωF := gwsW hD RW hRW2) (dwTK hme heM hD G hG RW hRW2)
     (vwTIIK hG hme heM hD RW hRW2) (gwsK hme heM hD G hG RW hRW2)
 
 /-- The walks of the family of `𝒲` of `lem:landau-walks`(ii) (`𝔰 ↦ Gf_𝔰` and the products through it). -/
 abbrev uaωW {S : SeqDom} {n mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM} {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) (RW : ℕ) (hRW2 : 2 ≤ RW) :=
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW2 : 2 ≤ RW) :=
   Sum.elim (dwTW hD RW hRW2) (lwJPW (dwTW hD RW hRW2) (vwTIIW hD RW hRW2) (dwTW hD RW hRW2))
 
 /-- The terms of the family of `𝒲` of `lem:landau-walks`(ii). -/
 abbrev uaKW {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {n mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM} {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ (walkSeq S n mw hmw hC).mM) (RW : ℕ) (hRW2 : 2 ≤ RW) :=
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)] {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ (walkSeq S n mw hmw hC).mM) (RW : ℕ) (hRW2 : 2 ≤ RW) :=
   lwKU (ωW' := dwTW hD RW hRW2) (ωV := vwTIIW hD RW hRW2) (ωF := dwTW hD RW hRW2) (dwTK hme heM hD G hG RW hRW2)
     (vwTIIK hG hme heM hD RW hRW2) (dwTK hme heM hD G hG RW hRW2)
 
 /-- The transposed walk terms `W^T_ω` of `lem:scalar-walk-expansion`(ii). -/
 abbrev uaW3 {S : SeqDom} {n mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM} {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ (walkSeq S n mw hmw hC).mM) : SupIdx hD → Config N (SequenceAverages.N0 (walkSeq S n mw hmw hC)) → Module.End ℂ (Site (SequenceAverages.N0 (walkSeq S n mw hmw hC)) → Mat) :=
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)] {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ (walkSeq S n mw hmw hC).mM) : SupIdx hD → Config N (SequenceAverages.N0 (walkSeq S n mw hmw hC)) → Module.End ℂ (Site (SequenceAverages.N0 (walkSeq S n mw hmw hC)) → Mat) :=
   fun j U => scalarDirichletWalkTLinear hM hR hme heM hD U j.1.1 j.1.2
 
 /-- The terms of the family of `P` of `lem:projection-walks`. -/
 abbrev uaKPP {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {n mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM} {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ (walkSeq S n mw hmw hC).mM) (RW : ℕ) (hRW2 : 2 ≤ RW) :=
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)] {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ (walkSeq S n mw hmw hC).mM) (RW : ℕ) (hRW2 : 2 ≤ RW) :=
   pwPK hG (ωG := supWalk hD RW) (ωC := sbiWT hD RW hRW2) (supKG hme heM hD) (sbiKT hG hme heM hD RW hRW2)
 
 open Classical in
@@ -115,8 +115,7 @@ terms `W^T_ω`, `P` of `lem:projection-walks`, `𝔰 ↦ Gf_𝔰` of `lem:diverg
 def USEAt {S : SeqDom} {n : ℕ} (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
     {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ (walkSeq S n mw hmw hC).mM) (RW RX : ℕ) (hRW2 : 2 ≤ RW)
     (hRXW : RX ≤ RW) (ccube cE cGam cGam' γ β aw rM γr CinvU θU CI δI : ℝ)
     (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) (γb : ℝ) : Prop :=
@@ -132,8 +131,7 @@ def USEAt {S : SeqDom} {n : ℕ} (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC :
 def useAtIn {S : SeqDom} {n : ℕ} (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
     {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ (walkSeq S n mw hmw hC).mM) (RW RX : ℕ) (hRW2 : 2 ≤ RW)
     (hRXW : RX ≤ RW) (γb : ℝ) : USEIn (N := N) mw hmw hC hD RW RX :=
   ⟨hRW2, hRXW, γb, uaKQ hD, uaKQs hD, _, gwsW hD 2 two_le_two_nat, gwsK hme heM hD G hG 2 two_le_two_nat, _, uaωPd hD RW hRW2,
@@ -148,14 +146,13 @@ inputs of `USEAt`). -/
 def useAtFams {S : SeqDom} {n : ℕ} (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
     {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ (walkSeq S n mw hmw hC).mM) (RW RX : ℕ) (hRW2 : 2 ≤ RW)
     (hRXW : RX ≤ RW) (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) (γb : ℝ) : USEFams (N := N) mw hmw hC hD RW :=
   useFams mw hmw hC hG Sb (useAtIn mw hmw hC hG hD hme heM RW RX hRW2 hRXW γb)
 
 open Classical in
-/-- **`lem:unit-second-entry`** (core l. 10780), on the torus, with the constants of `lem:unit-inverse-walks`(iv) before
+/-- **`lem:unit-second-entry`** (core l. 10780), on a wide Dirichlet domain `Ω_D`, with the constants of `lem:unit-inverse-walks`(iv) before
 the thresholds (see the module documentation). -/
 def UnitSecondEntryStatementT' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 →
@@ -176,8 +173,7 @@ def UnitSecondEntryStatementT' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
     (hme : m' + 1 ≤ e) (heM : e + 1 ≤ (walkSeq S n mw' hmw hC).mM),
     WalkSetting R₀ m₀ e₀ mw Mst (walkSeq S n mw' hmw hC) e m' →
     27 * ((20 + 2 * RW) * (walkSeq S n mw' hmw hC).L) ≤ (walkSeq S n mw' hmw hC).R →
-  ∀ (hD : GridDirichlet (walkSeq S n mw' hmw hC) hM hR
-    (Set.univ : Set (Tor (ellT (walkSeq S n mw' hmw hC).L (walkSeq S n mw' hmw hC).mT)))),
+  ∀ {ΩD : Set (Tor (ellT (walkSeq S n mw' hmw hC).L (walkSeq S n mw' hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw' hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
   ∀ Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)), Sb ⊆ bStarO S n →
   USEAt mw' hmw hC hG hD hme heM RW RX (two_le_200L R₀) (by show 50 * R₀.L ≤ 200 * R₀.L; omega)
     ccube cE cGam cGam' γ β aw rM γr CinvU θU CI δI Sb γb

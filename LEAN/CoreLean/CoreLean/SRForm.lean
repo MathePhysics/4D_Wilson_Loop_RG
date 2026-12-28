@@ -1,9 +1,9 @@
 module
 
-public import CoreLean.SRWeight
-public import CoreLean.SRSpec
-public import CoreLean.SRScalar
+public import CoreLean.WalkLemmaStatements
+public import CoreLean.WilsonLoop.Lattice.GaugeTransform
 public import CoreLean.ULPG
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

@@ -73,13 +73,13 @@ structure ReachConstituent (N : ℕ) [NeZero N] (S : SeqDom) (n : ℕ) where
   vanishes : ∀ H : Form1 N (SequenceAverages.N0 S), (∀ μ x, S.ef x ∈ gset S n S₀ → H μ x = 0) → K H = 0
 
 /-- **The function `f_𝔠(s) = K(𝓗°(s))`**, the form at the parameters of the cubes of `Y` outside the centre. -/
-def ReachConstituent.fn (c : ReachConstituent N S n) (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
+def ReachConstituent.fn (c : ReachConstituent N S n) {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
     (q : Quad (TT) N) (g : ℝ) (A : Form1 N (nn (hS S) S.mT S.k n)) (Y : Finset (scaleGrid S n).Idx)
     (s : {Δ // Δ ∈ c.Xᶜ} → ℂ) : ℂ :=
   c.K (rangedField O q g A c.X (Y \ c.X) (extPar s))
 
 /-- **The potential `𝐕(Y)` of the constituents `c_i`, `i ∈ T`** (`prop:boundary-potentials`(iii)). -/
-def reachPot (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
+def reachPot {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
     (q : Quad (TT) N) (g : ℝ) (A : Form1 N (nn (hS S) S.mT S.k n)) {ι : Type*} (T : Finset ι)
     (c : ι → ReachConstituent N S n) (Y : Finset (scaleGrid S n).Idx) : ℂ :=
   rangedPotential (g := stepGrid S hj.le) T (activeCubes S n) (fun i => (c i).X) (fun i => (c i).Yn) (fun i => (c i).Xᶜ)
@@ -87,7 +87,7 @@ def reachPot (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ 
 
 section Lemmata
 
-variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+variable {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {U' : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC))}
   {v : Form1 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
     Form2 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
@@ -180,8 +180,7 @@ theorem reachPot_filter (q : Quad (TT) N) :
   · rfl
   · refine sum_eq_zero fun σ hσ => absurd ?_ hi
     simp only [mem_filter, mem_univ, true_and] at hσ
-    rw [← hσ.2]
-    exact subset_rangedHull (g := stepGrid S hj.le)
+    exact subset_of_mem_rangedHulls (g := stepGrid S hj.le) hσ.2
 
 /-- **The potential vanishes unless `Y` contains a centre.** -/
 theorem reachPot_eq_zero (q : Quad (TT) N) (h : ∀ i ∈ T, ¬ (c i).X ⊆ Y) : reachPot O q g A T c Y = 0 := by
@@ -237,7 +236,7 @@ theorem sum_reachPot (hκ : 1 ≤ κp) (hd : ∀ i ∈ T, FieldData O U' v g A (
     refine sum_congr rfl fun i hi => sum_congr rfl fun σ hσ => ?_
     simp only [mem_filter, mem_univ, true_and] at hσ
     have hsub : WilsonLoop.paramCubes (g := stepGrid S hj.le) σ ⊆ Y := by
-      rw [← hσ.2]; exact paramCubes_subset_rangedHull (g := stepGrid S hj.le)
+      exact paramCubes_subset_of_mem_rangedHulls (g := stepGrid S hj.le) hσ.2
     have hdY : FieldData O U' v g A (c i).X (Y \ (c i).X) := (hd i hi).mono (sdiff_subset_sdiff (subset_univ _) subset_rfl)
     have hpX : WilsonLoop.paramCubes (g := stepGrid S hj.le) σ ⊆ (c i).Xᶜ := fun Δ hΔ => (mem_paramCubes.1 hΔ).choose
     have e1 : WilsonLoop.paramCubes (g := stepGrid S hj.le) σ ∩ (Y \ (c i).X) = WilsonLoop.paramCubes (g := stepGrid S hj.le) σ :=
@@ -259,6 +258,7 @@ theorem sum_reachPot (hκ : 1 ≤ κp) (hd : ∀ i ∈ T, FieldData O U' v g A (
             hpY' Δ fun h => hΔY (mem_sdiff.2 ⟨h, (mem_sdiff.1 hΔ).2⟩)).symm
       rw [e3]
       exact hK i hi _ hp'
+    refine congrArg (HSMul.hSMul _) ?_
     exact term_congr_on _ σ (Real.one_lt_exp_iff.2 (zero_lt_one.trans_le hκ)) ((c i).analyticAt_fn hdY hKY)
       ((c i).analyticAt_fn (hd i hi) (hK i hi)) fun s hs hs0 => by
         show (c i).fn O _ g A Y s = (c i).fn O _ g A univ s

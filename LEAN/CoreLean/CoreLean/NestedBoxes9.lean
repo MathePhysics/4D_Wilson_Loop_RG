@@ -1,7 +1,9 @@
 module
 
+public import CoreLean.BoxFunction4
+public import CoreLean.BoxDivision1
+public import CoreLean.NestedBoxes6
 public import CoreLean.NestedBoxes8
-public import CoreLean.LP4i
 
 @[expose] public section
 
@@ -97,7 +99,7 @@ theorem nested_real (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
       {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
       (∀ z ∈ X, ∀ w ∉ Z, gridSide S (S.L ^ S.mM) m / 2 ≤ dist z w) →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
     ∀ rZ : ℝ, rZ ≤ rB → rZ ≤ cq * min α₀ α₁ →
     ∀ B : LBond (zoneT S Q Z' j (hjn.trans hnk)) → G.lieCSubmodule hG, (∀ cb, (B cb : Mat) ∈ G.lie) →
       ‖B‖ < r₁ → nearSigma Q Z' (hjn.trans hnk) Z n P₀.δ B ≤ cq * min α₀ α₁ →
@@ -278,15 +280,15 @@ theorem nested_real (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
       linarith only [h5, h6, e]
     linarith only [h1, h2, h3]
   have hp₁ : restrictPair S X (zoneE c' (dataL hG _ B)) (current (aC S) hG (zoneE c' (dataL hG _ B))) ∈
-      pairSpace₂ Q j X α₀ α₁ := by
+      T.dom.set X := by
     have hxB' : xNormF S X j Q.βd (liftForm hG (zoneHK c' B)) ≤ c₁₅f * min α₀ α₁ := hxH
-    have h := (hFT S Q hSL hSame hϱ hM hj hα₀.le hα₁.le hα₀f hα₁f T X hXl z hz (zoneHK c' B)
+    have h := (hFT S Q hSL hSame hϱ hM hj hα₀ hα₁ hα₀f hα₁f T X hXl z hz (zoneHK c' B)
       (fieldBounds_of_xNormF S hxB')).1
     rw [zoneE_eq c' hBC]
     exact h
   have hterm := term_gauge_of_bonds S T hXl hz (Wf := S.ef ⁻¹' Z') (zoneE c' (dataL hG _ B))
     (zoneW (S := S) c' (dataL hG _ B)) (zoneGauge c' (dataL hG _ B)) hcG hComplex (fun b _ => rfl)
-    (interior_of_far S Q hM (hj1.trans hjn) hfarX') hp₁
+    (interior_of_far S Q hM (hj1.trans hjn) hfarX') hp₁ (zoneE_pair_real c' X hBC hBl)
   unfold nearTerm
   rw [← hterm]
   exact hbox.symm

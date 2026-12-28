@@ -1,8 +1,10 @@
 module
 
-public import CoreLean.RemRowsLocal
+public import CoreLean.SupportUniv
 public import CoreLean.CubeAsm7
 public import CoreLean.DPA1
+public import CoreLean.RemRowsLocal
+public import CoreLean.LAPairQY
 public import CoreLean.LACritQuad
 public import CoreLean.LAPairRepCongr
 
@@ -48,7 +50,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 
 /-- **The fourth term of the potential at the critical pairs of two real parts** (see the module documentation). -/
 theorem VpairQ_fourth_rep {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -68,7 +70,8 @@ theorem VpairQ_fourth_rep {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (
     (v : Site (SequenceAverages.N0 (TT)) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (hgv : ∀ x, RetainedSmallField.GoodConst G (v x))
     (hle : G.carrier ≤ G.complexified)
     (Yset : Set (Tor (ellT (TT).L (TT).mT))) (Ym : Set (Site (SequenceAverages.N0 (TT))))
-    (hYm : Ym ⊆ (TT).ef ⁻¹' Yset)
+    (hYm : ∀ q r, (toDomainsDirichlet (TT) hM hR hD).InD q → r ≤ RW → enl (S := TT) q (r + 9) ⊆ Ym →
+      enl (S := TT) q (r + 9) ⊆ (TT).ef ⁻¹' Yset)
     (hUY : ∀ μ x, x ∈ (TT).ef ⁻¹' Yset → x + unit _ μ ∈ (TT).ef ⁻¹' Yset → UY' μ x = (UY.gauge v) μ x)
     (hpYv : ∀ μ x, x ∈ (TT).ef ⁻¹' Yset → x + unit _ μ ∈ (TT).ef ⁻¹' Yset → pY' μ x = Ad (v x) (pY μ x))
     (hadmY : WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) Ym (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), pY)))
@@ -124,7 +127,7 @@ theorem VpairQ_fourth_rep {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (
   have hEq : (Quad.move (UY.gauge v) ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (RelativeAverage.AdF v pY))).EqOn (Quad.move UY' ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), pY')) ((TT).ef ⁻¹' Yset) :=
     critQuad_eqOn (fun μ x hx hx' => (hUY μ x hx hx').symm) (fun μ x hx hx' => (hpYv μ x hx hx').symm)
   have hadmg : WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) Ym (Quad.move (UY.gauge v) ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (RelativeAverage.AdF v pY))) :=
-    admissible_QXT_eqOn G ccube cE RX γ β hadmY' (hEq.mono hYm)
+    admissible_QXT_eqOn_cubes G ccube cE RX γ β hadmY' hEq hYm
   refine VpairQ_congr_qY S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g q₁ K₁₂ K₃ Cc Kf₁ Y A
     fun Y₀ hY₀p hY₀e i hi₃ hi₁ hiY => ?_
   have hYs : ∀ σ : Finset (Tor (ellT (TT).L (TT).mT)), σ ⊆ Y₀ → YSigma (S := TT) S.mM n (centreYc S n mw hmw' hC (Cc i)) (σ : Set (Tor (ellT (TT).L (TT).mT))) ⊆ Ym :=
@@ -139,18 +142,19 @@ theorem VpairQ_fourth_rep {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (
         (finT (liftF (centreSigma0 S n mw hmw' hC hmn (Cc i)) (Y₀ \ Cc i)) : Set (Tor (ellT (TT).L (TT).mT))) ⊆ Ym :=
     fun hσ => by rw [hfin hσ]; exact hYs _ Finset.sdiff_subset
   refine consTQ_gauge_loc S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn (Cc i) (hPF (Cc i)) hc₁₂ hκ (Y₀ \ Cc i)
-    cset bset rM g UY (UY.gauge v) UY' _ _ _ hvq hsk hvqg hsk hvq' hsk v hvc hv16 (critQuad_gauge UY pY v) Yset hEq AT _
+    cset bset rM g UY (UY.gauge v) UY' _ _ _ hvq hsk hvqg hsk hvq' hsk v hvc hv16 (critQuad_gauge UY pY v) Yset (hEq.mono Set.inter_subset_left) AT _
     (fun hσ => hadmY.mono (hYsL hσ)) (fun hσ => hadmg.mono (hYsL hσ)) (fun hσ => hadmY'.mono (hYsL hσ))
-    (fun hσ => (hYsL hσ).trans hYm) (fun hσ => hrowG _ _ (hYsL hσ)) (fun hσ => ?_) (fun _ c => rowsProj_mem hG _ _)
+    (fun hσ q hq r hr h => Or.inl (hYm q r hq hr (h.trans (hYsL hσ)))) (fun hσ => hrowG _ _ (hYsL hσ)) (fun hσ => ?_) (fun _ c => rowsProj_mem hG _ _)
     (fun _ c => rowsProj_mem hG _ _) (fun _ c => rowsProj_mem hG _ _) (fun hσ => hsm _ _ (hYsL hσ))
     (fun hσ => hsmg _ _ (hYsL hσ)) (fun hσ => hsm' _ _ (hYsL hσ)) (hCS i hi₃ Y₀ hY₀p hY₀e hiY) (hK' i hi₃)
     (hKK i hi₃ Y₀ hY₀p hY₀e hiY) (fun hσ s hs => hP i hi₃ Y₀ hY₀p hY₀e hiY _ s (hYsL hσ) hs)
   -- the rows at `Φ'` and at `Φ^v` agree on `Y(σ)`
   refine congrArg (rowP _ Yset) ?_
-  refine rowsQ_local S n mw hmw' hC hn hlev hD h3L hR8 hG cset bset hcO rM g _ _ (fun κ x hx hx' => ?_) _ _
-    (fun _ _ _ _ => rfl) _ _ rfl rfl
-  have h1 := hYm (hYsL hσ hx)
-  have h2 := hYm (hYsL hσ hx')
+  refine rowsQ_local_cubes S n mw hmw' hC hn hlev hD h3L hR8 hG cset bset hcO rM g _ _ (fun q hq h9 κ x hx hx' => ?_) _ _
+    (fun _ _ _ _ _ _ _ => rfl) _ _ rfl rfl
+  have h0 := hYm q 0 hq (Nat.zero_le _) (h9.trans (hYsL hσ))
+  have h1 := h0 hx
+  have h2 := h0 hx'
   rw [critQuad_move, critQuad_move]
   exact hUY κ x h1 h2
 

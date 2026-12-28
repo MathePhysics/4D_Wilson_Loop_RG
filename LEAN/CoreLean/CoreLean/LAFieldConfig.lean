@@ -1,6 +1,9 @@
 module
 
-public import CoreLean.LAFieldBounds
+public import CoreLean.TW12
+public import CoreLean.LR2
+public import CoreLean.CubeField3
+public import CoreLean.FieldBoundsCongr
 
 @[expose] public section
 

@@ -1,7 +1,9 @@
 module
 
+public import CoreLean.LACubeHolo
 public import CoreLean.LAKCubeV
 public import CoreLean.LACritPair
+public import CoreLean.WilsonLoop.Lattice.PlaqIn
 
 @[expose] public section
 
@@ -41,7 +43,7 @@ theorem KCube_rep_v_field (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
     ∀ (E : ℕ → TermFamily (N := N) D.S) (β : ℕ → ℝ)
       (cZ : ∀ (τ : OldTerm D.S) (hj : τ.scale ≤ D.S.k), ZoneChart D.S D.Q (box D.S n τ) τ.scale hj),
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : ∀ j : ℕ, RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
+    ∀ (T : ∀ j : ℕ, OldFamily (S := D.S) D.Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
     ∀ (H : Form1 N (SequenceAverages.N0 D.S)) (η : ℝ) (hη : 0 < η) (hHl : ∀ μ x, H μ x ∈ G.lieC)
       (hH : FieldBounds D.S (cube4 D.S D.m D.k) D.m (pairConfig D.S (cubeMkPair D.m D.k D.A' D.U D.J)) D.Q.βd η H),
       Cct * (η + D.γ₀) ≤ 1 → 1 ≤ (D.S.L : ℝ) ^ OD.Nt * min α₀ α₁ →

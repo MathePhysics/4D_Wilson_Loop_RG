@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.RealPoints
 public import CoreLean.WilsonLoop.GaugeGroup.ComplexifiedLogarithm
-public import CoreLean.LAStepRep
+public import CoreLean.LAVIr
+public import CoreLean.LAPairPot
 
 @[expose] public section
 

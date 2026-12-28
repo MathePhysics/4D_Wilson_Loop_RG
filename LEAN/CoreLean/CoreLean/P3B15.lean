@@ -46,13 +46,13 @@ theorem sc_le_of_empty (S : SeqDom) {n : ℕ} (hS2 : S.Ω (n + 2) = ∅) (y : Si
 theorem layerPair_U0_plaq (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set Matˣ)) (S : SeqDom) (n : ℕ)
     (Q : PairSetting hG S) (hn : n < S.k) (hS2 : S.Ω (n + 2) = ∅) (h27 : 27 ≤ S.R) (hmc : Q.mc ≤ S.mM)
-    (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) (Y : Set (Tor (ellT S.L S.mT))) :
+    (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) (Y Ys : Set (Tor (ellT S.L S.mT))) :
     let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
     let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-    let Yf := SeqDom.ef TY ⁻¹' Y
-    let Ym1 := SeqDom.ef TY ⁻¹' tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y
-    ∀ (U V : SupportedConfig TY Yf N) (d : SupportChart hG SY Q.P Q.m₁_le Y U V) {ε₁ : ℝ},
-      RetainedSupportedMinimalOrbitAt hG TY Yf (supportData hG SY Q.P Q.m₁_le Y U) Q.P.aV0 (Q.P.B₃ * ε₁) →
+    let Yf := SeqDom.ef TY ⁻¹' Ys
+    let Ym1 := SeqDom.ef TY ⁻¹' (tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y ∩ Ys)
+    ∀ (U V : SupportedConfig TY Yf N) (d : SupportChart hG SY Q.P Q.m₁_le Ys U V) {ε₁ : ℝ},
+      RetainedSupportedMinimalOrbitAt hG TY Yf (supportData hG SY Q.P Q.m₁_le Ys U) Q.P.aV0 (Q.P.B₃ * ε₁) →
       ∀ μ ν x, μ ≠ ν → PlaqIn Ym1 μ ν x →
         hs ((plaq (supportedConfigValue TY Yf d.U₀) μ ν x : Mat) - 1) ≤
           Q.P.B₃ * ε₁ * (a0 S / plaqUnit S μ ν x) ^ 2 := by
@@ -80,12 +80,12 @@ theorem layerPair_U0_plaq (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
     have hsM := gridSide_pos S S.mM n
     have hM0 : 0 < 2 * S.L ^ (S.mT + S.k - (S.mM + n)) := by have := S.Lpos; positivity
     have hp := ellT_eq_gridSide S (m := S.mM) (j := n) (by have := S.mM_le; omega)
-    refine ⟨tildeNeg_subset S hsM hM0 hp Y hy, ?_⟩
+    refine ⟨hy.2, ?_⟩
     change TY.ef y ∈ localisedDomain S Q.P.m₁ Q.mc (n + 1) Y j₀
     rcases Nat.eq_zero_or_pos j₀ with h0 | hpos
     · rw [h0]; unfold localisedDomain; simp only [if_true]; exact mem_univ _
     · have hyΩ : S.ef y ∈ S.Ω j₀ := S.Ω_anti hjy (S.ef_mem_sc y)
-      exact localised_layer_of_tildeNeg S hn Q.m₁_le hmc hM hy hpos hj₀n hyΩ
+      exact localised_layer_of_tildeNeg S hn Q.m₁_le hmc hM hy.1 hpos hj₀n hyΩ
   have hPI : PlaqIn (Yf ∩ TY.toDomSeq.Ω j₀) μ ν x :=
     ⟨hcorner _ hx.1 ((min_le_left _ _).trans (min_le_left _ _)),
      hcorner _ hx.2.1 ((min_le_left _ _).trans (min_le_right _ _)),

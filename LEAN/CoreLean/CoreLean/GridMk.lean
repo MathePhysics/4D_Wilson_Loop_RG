@@ -1,6 +1,17 @@
 module
 
-public import CoreLean.GridDom1
+public import CoreLean.GridBox
+public import CoreLean.GridSBI2
+public import CoreLean.WilsonLoop.Core.VariationalCovariance
+public import Mathlib.Algebra.Group.ForwardDiff
+public import Mathlib.Algebra.Lie.Semisimple.Basic
+public import Mathlib.Algebra.Lie.TraceForm
+public import Mathlib.Analysis.Calculus.ImplicitContDiff
+public import Mathlib.Analysis.InnerProductSpace.NormDet
+public import Mathlib.GroupTheory.GroupAction.Blocks
+public import Mathlib.GroupTheory.SemidirectProduct
+public import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+public import Mathlib.MeasureTheory.Measure.Tilted
 
 @[expose] public section
 
@@ -128,6 +139,21 @@ open SequenceIndex BlockFormDirichlet.LayerBump Blocks
 variable (S S' : SeqDom) {n : ℕ} (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hmw' : mw ≤ (oldSeq S' n).mM)
   (hC : RetainedBaseCells (oldSeq S n) mw) (hC' : RetainedBaseCells (oldSeq S' n) mw)
 
+omit S S' hmw hmw' hC hC' in
+/-- **A site of `𝒪 = Ω_{n+1}` and its forward neighbours lie in every wide domain**: `𝒪 ⊆ Ω₁`, and the neighbours are
+within `a₀` of the site. -/
+lemma mem_of_isWide {S : SeqDom} {n : ℕ} {ΩD : Set (Tor (ellT S.L S.mT))} (h : S.IsWide ΩD)
+    {x : Site (SequenceAverages.N0 S)} (hx : S.ef x ∈ S.Ω (n + 1)) :
+    S.ef x ∈ ΩD ∧ ∀ μ, S.ef (x + unit _ μ) ∈ ΩD := by
+  rcases h with rfl | h
+  · exact ⟨Set.mem_univ _, fun _ => Set.mem_univ _⟩
+  have h1 : S.ef x ∈ S.Ω 1 := S.Ω_anti (Nat.succ_le_succ (Nat.zero_le n)) hx
+  have h0 : SequenceAverages.a0 S = Lattices.sp S.L S.k 0 := by simp [Lattices.sp]
+  have hs := Lattices.sp_pos (k := S.k) S.Lpos 1
+  refine ⟨h _ ⟨_, h1, by rw [dist_self]; positivity⟩, fun μ => h _ ⟨_, h1, (dist_ef_add_unit x μ).trans ?_⟩⟩
+  rw [h0]
+  linarith [S.sp_mono_one]
+
 /-- **In the region `𝒪` the domains of the two walk sequences correspond**: the points of `Ω_{n+1}` lie in every
 `Ω_i`, `i ≤ n`, and the walk sequences have no domain above `n`. -/
 lemma layersCorr_of_region {X : Set (Site (SequenceAverages.N0 (walkSeq S n mw hmw hC)))}
@@ -191,18 +217,22 @@ def ofCorr (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k) (hL : S'.L
     (hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R)
     (hM' : 12 ≤ (walkSeq S' n mw hmw' hC').L ^ (walkSeq S' n mw hmw' hC').mM)
     (hR' : 12 * (walkSeq S' n mw hmw' hC').L ≤ (walkSeq S' n mw hmw' hC').R)
+    {ΩD : Set (Tor (ellT S.L S.mT))} {ΩD' : Set (Tor (ellT S'.L S'.mT))} (hWd : S.IsWide ΩD) (hWd' : S'.IsWide ΩD')
+    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) (hD' : GridDirichlet (walkSeq S' n mw hmw' hC') hM' hR' ΩD')
     (X : Set (Site (SequenceAverages.N0 (walkSeq S n mw hmw hC))))
     (τ : GridMap (walkSeq S n mw hmw hC) (walkSeq S' n mw hmw' hC') n X)
-    (hcorr : τ.LayersCorr) (hOcorr : ∀ x ∈ X, S'.ef (τ.map x) ∈ S'.Ω (n + 1) ↔ S.ef x ∈ S.Ω (n + 1)) (e m' : ℕ)
+    (hcorr : τ.LayersCorr) (hOcorr : ∀ x ∈ X, S'.ef (τ.map x) ∈ S'.Ω (n + 1) ↔ S.ef x ∈ S.Ω (n + 1))
+    (hDcorr : ∀ x ∈ X, S'.ef (τ.map x) ∈ ΩD' ↔ S.ef x ∈ ΩD)
+    (hDstep : ∀ x ∈ X, ∀ μ : Fin 4, S'.ef (τ.map x + unit _ (τ.σ μ)) ∈ ΩD' ↔ S.ef (x + unit _ μ) ∈ ΩD) (e m' : ℕ)
     (hme : m' + 1 ≤ e) (heM : e + 1 ≤ (walkSeq S n mw hmw hC).mM) (heM' : e + 1 ≤ (walkSeq S' n mw hmw' hC').mM)
     (RW : ℕ) (hRW : 30 ≤ RW) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
     (hT : 10 * S.L ^ S.mM < S.L ^ S.mT) (hsz' : (20 + 2 * RW) * S'.L * S'.L ^ mw ≤ S'.L ^ S'.mM)
     (hT' : 10 * S'.L ^ S'.mM < S'.L ^ S'.mT) (hL5 : 5 ≤ S.L) (hmw4 : 4 ≤ mw)
-    (hpu : ∀ (q : Cube (walkSeq S n mw hmw hC) hM hR), (toDomainsDirichlet _ hM hR (Or.inl rfl)).InD q →
+    (hpu : ∀ (q : Cube (walkSeq S n mw hmw hC) hM hR), (toDomainsDirichlet _ hM hR hD).InD q →
       (q.1 : ℕ) ≤ n → (∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (mkρB S.L mw (q.1 : ℕ) e : ℤ)) →
         LatticePaths.ofs (ciSite (T := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) q) w ∈ X) →
-      ∀ z ∈ X, z ∈ enl q 0 → hWDir (walkSeq S' n mw hmw' hC') hM' hR' (Or.inl rfl)
-        (τ.cubeMap (hM' := hM') (hR' := hR') hk q) (τ.map z) = hWDir (walkSeq S n mw hmw hC) hM hR (Or.inl rfl) q z)
+      ∀ z ∈ X, z ∈ enl q 0 → hWDir (walkSeq S' n mw hmw' hC') hM' hR' hD'
+        (τ.cubeMap (hM' := hM') (hR' := hR') hk q) (τ.map z) = hWDir (walkSeq S n mw hmw hC) hM hR hD q z)
     (hlb : ∀ c : LBond (walkSeq S n mw hmw hC), initialFine (walkSeq S n mw hmw hC) c ∈ X →
       IsLayerBond (walkSeq S' n mw hmw' hC')
         (c.1.1, (walkSeq S' n mw hmw' hC').ef (τ.map (initialFine (walkSeq S n mw hmw hC) c)), τ.σ c.1.2.2))
@@ -244,7 +274,8 @@ def ofCorr (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k) (hL : S'.L
     hMw' := calc 80 * S'.L ^ (mw + 1) = 80 * S'.L * S'.L ^ mw := by ring
         _ ≤ (20 + 2 * RW) * S'.L * S'.L ^ mw := Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
         _ ≤ S'.L ^ S'.mM := hsz'
-    hmw4 := hmw4, hM := hM, hR := hR, hM' := hM', hR' := hR', hD := Or.inl rfl, hD' := Or.inl rfl, X := X, τ := τ,
+    hmw4 := hmw4, hM := hM, hR := hR, hM' := hM', hR' := hR', ΩD := ΩD, ΩD' := ΩD', hWd := hWd, hWd' := hWd',
+    hD := hD, hD' := hD', hDcorr := hDcorr, hDstep := hDstep, X := X, τ := τ,
     hcorr := hcorr
     hOcorr := hOcorr
     hsm := by rw [hN0]; omega
@@ -319,6 +350,8 @@ def ofSetting (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k) (hL : S
     (hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R)
     (hM' : 12 ≤ (walkSeq S' n mw hmw' hC').L ^ (walkSeq S' n mw hmw' hC').mM)
     (hR' : 12 * (walkSeq S' n mw hmw' hC').L ≤ (walkSeq S' n mw hmw' hC').R)
+    {ΩD : Set (Tor (ellT S.L S.mT))} {ΩD' : Set (Tor (ellT S'.L S'.mT))} (hWd : S.IsWide ΩD) (hWd' : S'.IsWide ΩD')
+    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) (hD' : GridDirichlet (walkSeq S' n mw hmw' hC') hM' hR' ΩD')
     (X : Set (Site (SequenceAverages.N0 (walkSeq S n mw hmw hC))))
     (τ : GridMap (walkSeq S n mw hmw hC) (walkSeq S' n mw hmw' hC') n X)
     (hO : ∀ x ∈ X, S.ef x ∈ S.Ω (n + 1)) (hO' : ∀ x ∈ X, S'.ef (τ.map x) ∈ S'.Ω (n + 1)) (e m' : ℕ)
@@ -355,8 +388,13 @@ def ofSetting (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k) (hL : S
     exact Dvd.dvd.mul_left (pow_dvd_pow _ (hkn'.trans (Nat.le_add_left _ _))) _
   have hMk : (walkSeq S n mw hmw hC).L ^ n ∣
       (walkSeq S n mw hmw hC).L ^ ((walkSeq S n mw hmw hC).mM + n + 1) := pow_dvd_pow _ (by omega)
-  ofCorr S S' n hn hk hL mw hmw hmw' hC hC' hR4 hR4' hM hR hM' hR' X τ (layersCorr_of_region S S' mw hmw hmw' hC hC' τ hO hO')
-    (fun x hx => iff_of_true (hO' x hx) (hO x hx)) e m' hme heM heM' RW hRW hsz hT hsz' hT' hL5 hmw4
+  haveI : Fact (S.IsWide ΩD) := ⟨hWd⟩
+  haveI : Fact (S'.IsWide ΩD') := ⟨hWd'⟩
+  ofCorr S S' n hn hk hL mw hmw hmw' hC hC' hR4 hR4' hM hR hM' hR' hWd hWd' hD hD' X τ
+    (layersCorr_of_region S S' mw hmw hmw' hC hC' τ hO hO')
+    (fun x hx => iff_of_true (hO' x hx) (hO x hx))
+    (fun x hx => iff_of_true (mem_of_isWide hWd' (hO' x hx)).1 (mem_of_isWide hWd (hO x hx)).1)
+    (fun x hx μ => iff_of_true ((mem_of_isWide hWd' (hO' x hx)).2 _) ((mem_of_isWide hWd (hO x hx)).2 μ)) e m' hme heM heM' RW hRW hsz hT hsz' hT' hL5 hmw4
   (fun q hq hqn hbox z hzX hz => by
       -- in the region `𝒪` a cube of `𝒟` inside `X` has the level `n`
       have hρq : 3 * S.L ^ (mw + (q.1 : ℕ)) ≤ mkρB S.L mw (q.1 : ℕ) e := by unfold mkρB mkRd; omega
@@ -367,10 +405,10 @@ def ofSetting (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k) (hL : S
         refine hbox _ fun i => (abs_vma_enl_zero q hy i).trans ?_
         show ((S.L ^ (mw + (q.1 : ℕ)) : ℕ) : ℤ) ≤ (mkρB S.L mw (q.1 : ℕ) e : ℤ)
         omega
-      have hlev := (inD_cubeMap (hM := hM) (hR := hR) (hM' := hM') (hR' := hR') S S' hn (by rw [hk]; exact hn) hk hL mw hmw hmw' hC hC' hR4 hR4' (Or.inl rfl)
-        (Or.inl rfl) τ hO hO' q hq h0).1
-      refine hWDir_map_near (hM := hM) (hR := hR) (hM' := hM') (hR' := hR') S S' hn (by rw [hk]; exact hn) hk hL mw hmw hmw' hC hC' hR4 hR4' (Or.inl rfl)
-        (Or.inl rfl) τ hcorr (by rw [hN0]; omega) (by rw [hN0']; omega) q hqn (h0 (refSite_mem_enl q 0))
+      have hlev := level_eq_of_inD (hM := hM) (hR := hR) S hn mw hmw hC hR4 hD q hq (hO _ (h0 (ciSite_mem_enl q 0)))
+      refine hWDir_map_near (hM := hM) (hR := hR) (hM' := hM') (hR' := hR') S S' hn (by rw [hk]; exact hn) hk hL mw hmw hmw' hC hC' hR4 hR4' hD
+        hD' τ hcorr
+        (fun x hx => iff_of_true (mem_of_isWide hWd' (hO' x hx)).1 (mem_of_isWide hWd (hO x hx)).1) (by rw [hN0]; omega) (by rw [hN0']; omega) q hqn (h0 (refSite_mem_enl q 0))
         (h0 (ciSite_mem_enl q 0)) (fun w hw => hbox w fun i => (hw i).trans ?_) hzX hz
       rw [show S.L ^ (mw + n) = S.L ^ (mw + (q.1 : ℕ)) by rw [hlev]]
       exact hρqz)

@@ -1,8 +1,8 @@
 module
 
+public import CoreLean.RemCubeTermLocal
 public import CoreLean.RemCubeDelta
 public import CoreLean.RemCubePlaq
-public import CoreLean.RemPhiCube
 
 @[expose] public section
 
@@ -16,10 +16,10 @@ function `F_{σ'}(s) = Φ_□(ℋ_n(s; 𝔟)|) − Φ_□(ℋ_n(s; 0)|)` is at m
 * `𝐀₀ = ℋ_n(s; 0)`, `‖𝐀₀‖_y ≤ 1/1024` by `PFConclusions`(xi) for `γ` small;
 * `Δ = ℋ_n(s; 𝔟) − ℋ_n(s; 0)`, `‖Δ‖_y ≤ (1/2560)ω^{(n − j(y) − 1)₊}`, `ω = e^{-θRM/4}`, by `cube_delta_bound` for
   `‖𝔟‖` small;
-* at the first corners `x` of the plaquettes of `supp ζ_□`, a cube `q ∋ x` (`exists_inD_enl0`) with `□̃⁹` in the cells
-  of `Y_c(□)` (within `11M_wa_n ≤ Ma_n/6` of `x`, `near_center_of_zeta`, `mem_stepCells_of_near`), so the quadruple is in
-  `QSmall c 9 q` and `cube_plaq_small` gives the transports and the plaquettes (`cube_fun_bound`).
-* `near_center_of_zeta`, `cube_fun_bound`, `cube_term_bound`. -/
+* the two forms vanish outside `Z(σ')` (`PFConclusions`(iii)), so a plaquette with first corner `x` on whose bonds `Δ`
+  does not vanish has a corner in `□̃⁴` of a cube `q ∈ 𝒟(Ω_D)` with `□̃⁹ ⊆ Y(σ')`; the quadruple is in `QSmall c 9 q` and
+  `cube_plaq_small` gives the transports and the plaquettes (`cube_fun_bound`); the others contribute nothing.
+* `cube_fun_bound`, `cube_term_bound`. -/
 
 open scoped Matrix.Norms.L2Operator
 open Filter Topology Metric
@@ -27,33 +27,6 @@ open Filter Topology Metric
 noncomputable section
 
 namespace CoreLean
-namespace StepCubes
-
-open Lattices SeqDom
-
-variable (S : SeqDom)
-
-/-- **The points within `r ≤ a/6` of a site in the support of `ζ_□` are within `⅚a` of the centre.** -/
-theorem near_center_of_zeta {n : ℕ} (k : Fin 4 → Fin (stepQ S n)) (x z : Site (SequenceAverages.N0 S))
-    (hζ : stepZeta S n k x ≠ 0) {r : ℝ} (hz : dist (S.ef z) (S.ef x) ≤ r) (h6 : 6 * r ≤ stepSide S n) (ν : Fin 4) :
-    ‖S.ef z ν - ((stepSide S n * ((k ν : ℕ) + 1 / 2) : ℝ) : AddCircle (ellT S.L S.mT))‖ < 5 / 6 * stepSide S n := by
-  have hp : 0 < ellT S.L S.mT := Fact.out
-  have hs := cubeZeta_support (ellT S.L S.mT) (stepSide S n) (stepSide_pos S n) k (S.ef x) hζ ν
-  set t := S.ef x ν - ((stepSide S n * ((k ν : ℕ) + 1 / 2) : ℝ) : AddCircle (ellT S.L S.mT))
-  have ht : ‖t‖ < 2 / 3 * stepSide S n := by
-    have e : ((rep (ellT S.L S.mT) t : ℝ) : AddCircle (ellT S.L S.mT)) = t := coe_rep _ t
-    rw [← e]
-    exact (norm_coe_le_abs hp _).trans_lt hs
-  have hzx : ‖S.ef z ν - S.ef x ν‖ ≤ r := by
-    rw [← Pi.sub_apply]
-    exact (norm_le_pi_norm (S.ef z - S.ef x) ν).trans (by rw [← dist_eq_norm]; exact hz)
-  calc ‖S.ef z ν - ((stepSide S n * ((k ν : ℕ) + 1 / 2) : ℝ) : AddCircle (ellT S.L S.mT))‖
-      = ‖(S.ef z ν - S.ef x ν) + t‖ := by simp only [t]; congr 1; abel
-    _ ≤ ‖S.ef z ν - S.ef x ν‖ + ‖t‖ := norm_add_le _ _
-    _ < 5 / 6 * stepSide S n := by linarith
-
-end StepCubes
-
 namespace RetainedUnit
 
 open Lattices SeqDom SequenceAverages SequenceIndex RetainedGauge RetainedVariational MultiscaleAverages
@@ -73,7 +46,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 /-- **The centred cube function of a lift is bounded on the polydisc**, by `252·16(10√Nc + 10/512)(1/2560)L^{12}M⁴`,
 for `γ` and the data small. -/
 theorem cube_fun_bound {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}
@@ -85,8 +58,8 @@ theorem cube_fun_bound {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT)
     (hG : G.LieInput) (hn : n < S.k) (hL2 : 2 ≤ S.L) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
     (hRMT : (TT).L ≤ (TT).R * (TT).L ^ (TT).mM) (hθ : 0 < θ)
     (hr : (TT).toContSeq.r1 (1 / 4) θ ≤ (((TT).R * (TT).L ^ (TT).mM : ℕ) : ℝ)) (hC₁₉ : 0 ≤ C₁₉)
-    (hN : 1 ≤ N) (hR2T : 2 * (TT).L ≤ (TT).R) (hM6 : 6 ≤ (oldSeq S n).L ^ (oldSeq S n).mM)
-    (h66 : 66 * S.L ^ mw ≤ S.L ^ S.mM) (hmM1 : 1 ≤ (oldSeq S n).mM)
+    (hN : 1 ≤ N) (_hR2T : 2 * (TT).L ≤ (TT).R) (hM6 : 6 ≤ (oldSeq S n).L ^ (oldSeq S n).mM)
+    (_h66 : 66 * S.L ^ mw ≤ S.L ^ S.mM) (hmM1 : 1 ≤ (oldSeq S n).mM)
     (hRMo : ((oldSeq S n).L : ℝ) < (((oldSeq S n).R * (oldSeq S n).L ^ (oldSeq S n).mM : ℕ) : ℝ))
     (hRM1o : 1 ≤ (oldSeq S n).R * (oldSeq S n).L ^ (oldSeq S n).mM) {c : ℝ} (hc0 : 0 ≤ c)
     (h𝔔 : ∀ q, QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β q 0 ⊆ QSmall G c 9 q)
@@ -152,19 +125,19 @@ theorem cube_fun_bound {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT)
     rw [e] at hm
     exact hm
   -- (xi): the field at the data `0`
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, hxi⟩ := hPF (stepYc S n mw hmw' hC k) (finT σ') hσ' U t v hv hs hadm ht
+  obtain ⟨-, hiii, -, -, -, -, -, -, -, -, hxi⟩ := hPF (stepYc S n mw hmw' hC k) (finT σ') hσ' U t v hv hs hadm ht
+  have h0s : Real.exp (112 * κp) * retainedTripleSetLayerNorm Z (fun _ => 1) (0 : retainedTripleSetRows (S := TT) Z → Mat) ≤
+      c₁₂ := by
+    have h : retainedTripleSetLayerNorm Z (fun _ => 1) (0 : retainedTripleSetRows (S := TT) Z → Mat) ≤ 0 :=
+      (retainedTripleSetLayerNorm_le (S := TT) _ _ _ le_rfl).2 fun c => by simp
+    have h2 := retainedTripleSetLayerNorm_nonneg (S := TT) Z (fun _ => 1) (fun _ => zero_le_one) 𝔟
+    have h3 := (mul_nonneg (Real.exp_pos _).le h2).trans h𝔟
+    have h' := mul_le_mul_of_nonneg_left h (Real.exp_pos (112 * κp)).le
+    linarith only [h', h3]
   have hω0 : 0 < ω := Real.exp_pos _
-  have hside : StepCubes.stepSide (oldSeq S n) n = ((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k n := by
-    simp only [StepCubes.stepSide]; push_cast; rfl
-  have hsMn : 66 * sM (TT) n ≤ StepCubes.stepSide (oldSeq S n) n := by
-    rw [hside]
-    show 66 * (((S.L ^ mw : ℕ) : ℝ) * sp S.L S.k n) ≤ ((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k n
-    have h1 : (66 : ℝ) * ((S.L ^ mw : ℕ) : ℝ) ≤ ((S.L ^ S.mM : ℕ) : ℝ) := by exact_mod_cast h66
-    have := Lattices.sp_pos (k := S.k) S.Lpos n
-    nlinarith
   refine fBox_bound (S := oldSeq S n) hmM1 hRMo hRM1o n k hsc (Quad.move U v).U β ℋ0 (ℋb - ℋ0)
     (ρ := 1 / 512) (α := 10 * c) (η₀ := 1 / 512) (ω := ω) (by norm_num) le_rfl (by linarith) hcN (by norm_num)
-    (by norm_num) hω0 hωL (fun y => ?_) (fun y => ?_) (fun x hζ μ ν _ => ?_)
+    (by norm_num) hω0 hωL (fun y => ?_) (fun y => ?_) (fun x _ μ ν _ => ?_)
   · -- (xi): the field at the data `0`
     have h : yNorm (S := TT) (Quad.move U v).U β ℋ0 y ≤ C₁₉ * Real.exp (112 * κp) *
         (6 * C₁₉ * Real.exp (16 * κp) * (5 * (S.L : ℝ) ^ 4 * (S.L : ℝ) ^ (2 * β) * γ)) := hxi y
@@ -189,44 +162,47 @@ theorem cube_fun_bound {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT)
         _ ≤ 1 / 512 / 5 * ω ^ (n - (TT).toDomSeq.sc y.1 - 1) := mul_le_mul_of_nonneg_right hnb hpow.le
     exact h'
   · -- the configuration at the plaquettes of the support of `ζ_□`
-    obtain ⟨q, hq, hxq⟩ := exists_inD_enl0 hD x
-    have hqn : (q.1 : ℕ) ≤ n := index_le_of_InD S mw hmw' hC hD q hq
-    have hq9 : enl (S := TT) q 9 ⊆ YSigma (S := TT) S.mM n (stepYc S n mw hmw' hC k)
-        ((finT σ' : Finset (Tor (ellT (TT).L (TT).mT))) : Set (Tor (ellT (TT).L (TT).mT))) := by
-      intro z hz
-      have hz' : dist ((TT).ef z) (cubeC hM hR (q := q)) ≤ (((9 : ℕ) : ℝ) + 1) * sM (TT) q.1 := hz
-      have hx' : dist ((TT).ef x) (cubeC hM hR (q := q)) ≤ (((0 : ℕ) : ℝ) + 1) * sM (TT) q.1 := hxq
-      have hmono : sM (TT) q.1 ≤ sM (TT) n := by
-        unfold sM
-        refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
-        simp only [sp]
-        exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by exact_mod_cast S.Lpos) hqn)
-          (eta_pos (k := S.k) S.Lpos).le
-      have hdzx : dist ((TT).ef z) ((TT).ef x) ≤ 11 * sM (TT) n := by
-        have := dist_triangle ((TT).ef z) (cubeC hM hR (q := q)) ((TT).ef x)
-        rw [dist_comm (cubeC hM hR (q := q))] at this
-        push_cast at hz' hx'
-        have h0 := (sM_pos (S := TT) q.1).le
-        linarith
-      have hnear := StepCubes.near_center_of_zeta (oldSeq S n) k x z hζ (r := 11 * sM (TT) n) hdzx
-        (by linarith)
-      obtain ⟨c', hc', hzc⟩ := StepCubes.mem_stepCells_of_near (oldSeq S n) n k ((TT).ef z) hnear
-      show (TT).ef z ∈ stepYc S n mw hmw' hC k ∪ _
+    have hvan : ∀ κ z, (TT).ef z ∉ Z → (ℋb - ℋ0) κ z = 0 := fun κ z hz => by
+      have e1 : ℋb κ z = 0 := (hiii 𝔟 (fun c => rowsProj_mem hG _ _) h𝔟).1 κ z hz
+      have e0 : ℋ0 κ z = 0 := (hiii 0 (fun _ => (G.lieCSubmodule hG).zero_mem) h0s).1 κ z hz
+      rw [Pi.sub_apply, Pi.sub_apply, e1, e0, sub_zero]
+    by_cases hc : ∃ z : Site (SequenceAverages.N0 (TT)), dist ((TT).ef z) ((TT).ef x) ≤ SequenceAverages.a0 (TT) ∧
+        (TT).ef z ∈ Z
+    swap
+    · -- the increment vanishes on the bonds of the plaquette
       left
-      refine Set.mem_iUnion₂.2 ⟨c', hc', ?_⟩
-      rw [piSide_walk S n mw hmw' hC]
-      exact hzc
+      push Not at hc
+      exact ⟨hvan _ _ (hc x (by rw [dist_self]; exact (SequenceAverages.a0_pos (TT)).le)),
+        hvan _ _ (hc _ (dist_ef_add_unit x μ)), hvan _ _ (hc _ (dist_ef_add_unit x ν)),
+        hvan _ _ (hc x (by rw [dist_self]; exact (SequenceAverages.a0_pos (TT)).le))⟩
+    right
+    -- a cube `q` of `𝒟(Ω_D)` with `□̃⁹ ⊆ Y(σ')` and a corner in `□̃⁴`
+    obtain ⟨z, hzx, q, hq, hq9, z', hz', e⟩ := hc
+    have hxq : x ∈ enl q 5 := by
+      have h1 : dist ((TT).ef z') (cubeC hM hR (q := q)) ≤ (((4 : ℕ) : ℝ) + 1) * sM (TT) q.1 := hz'
+      rw [e] at h1
+      have h2 : SequenceAverages.a0 (TT) ≤ sM (TT) q.1 := by
+        have h3 : (1 : ℝ) ≤ (S.L : ℝ) ^ (q.1 : ℕ) := one_le_pow₀ (by exact_mod_cast S.Lpos)
+        have h4 : (1 : ℝ) ≤ (((TT).L ^ (TT).mM : ℕ) : ℝ) := by exact_mod_cast Nat.one_le_pow _ _ (TT).Lpos
+        have h5 := SequenceAverages.a0_pos (TT)
+        have h6 : SequenceAverages.a0 (TT) ≤ sp (TT).L (TT).k (q.1 : ℕ) := le_mul_of_one_le_left h5.le h3
+        exact h6.trans (le_mul_of_one_le_left (h5.le.trans h6) h4)
+      have h3 := dist_triangle ((TT).ef x) ((TT).ef z) (cubeC hM hR (q := q))
+      have h7 : @dist (Tor (ellT (TT).L (TT).mT)) _ ((TT).ef x) ((TT).ef z) ≤ SequenceAverages.a0 (TT) :=
+        (dist_comm _ _).trans_le hzx
+      show dist ((TT).ef x) (cubeC hM hR (q := q)) ≤ (((5 : ℕ) : ℝ) + 1) * sM (TT) q.1
+      push_cast at h1 ⊢
+      linarith only [h1, h2, h3, h7]
     have hΦq : Quad.move U v ∈ QSmall G c 9 q :=
       h𝔔 q (hadm q 0 hq (Nat.zero_le _) (by simpa using hq9))
-    have h1 := cube_plaq_small hN hD hR2T hcN hc4 hq hΦq hxq μ ν
-    have h2 := cube_plaq_small hN hD hR2T hcN hc4 hq hΦq hxq ν μ
+    have h1 := cube_plaq_small hN hD hcN hc4 hq hΦq hxq μ ν
+    have h2 := cube_plaq_small hN hD hcN hc4 hq hΦq hxq ν μ
     exact ⟨h1.1, h2.1, h1.2⟩
-
 
 /-- **The terms of the centred cube function of a lift**: `|t_τ| ≤ F e^{-(κ₁ − 1)#τ}` with the bound `F` of
 `cube_fun_bound`, on the closed polydisc of the radius `e^{κ₁}`, `κ₁ < κ_p` (`norm_term_le`). -/
 theorem cube_term_bound {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}

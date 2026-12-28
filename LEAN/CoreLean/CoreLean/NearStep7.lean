@@ -1,12 +1,8 @@
 module
 
-public import CoreLean.NearStep6
-public import CoreLean.NearSumDs
-public import CoreLean.RegularAverages
-public import CoreLean.CurrentRemainder
+public import CoreLean.NearSum
+public import CoreLean.NearSecondDs
 public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
-public import CoreLean.GU1
-public import CoreLean.AA2b
 
 @[expose] public section
 

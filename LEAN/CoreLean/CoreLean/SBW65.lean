@@ -72,7 +72,7 @@ theorem scalar_block_inverse_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) 
     Real.sqrt N * (Real.sqrt N * (2 / xiC N)), 16 * δ, lt_min haws hawg, lt_min hcws hc, ?_, by positivity, ?_⟩
   · have hN : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
     positivity
-  intro S hSL hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep hD
+  intro S hSL hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep ΩD hD hΩW
   have hhS : hS S = hS R₀ := by unfold SequenceAverages.hS; rw [hSL]
   have hm2 : 2 ≤ m' := by omega
   have h21 : 21 * S.L ≤ S.L ^ (e - m') := by

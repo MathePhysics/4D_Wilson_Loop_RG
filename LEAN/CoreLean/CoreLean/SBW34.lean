@@ -41,10 +41,10 @@ lemma linear_analyticAt {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 
 /-- **`𝒬_□` is analytic along the moves** at a quadruple with the cone conditions near `□` and the two compressed
 kernels of the local sequence invertible. -/

@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.NearRep
+public import CoreLean.NearPairsStatement
 public import CoreLean.NearCauchy
 
 @[expose] public section

@@ -1,8 +1,6 @@
 module
 
-public import CoreLean.CubeField4
-public import CoreLean.ScalePartitionIV
-public import CoreLean.NearGraph
+public import CoreLean.ScaleZetaFactors
 
 @[expose] public section
 

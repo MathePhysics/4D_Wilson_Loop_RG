@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.CubeIdentityAssembly
+public import CoreLean.CubeBase
 
 @[expose] public section
 

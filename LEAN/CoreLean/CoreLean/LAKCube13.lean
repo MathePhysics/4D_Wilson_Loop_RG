@@ -1,7 +1,9 @@
 module
 
+public import CoreLean.BoxFunction5
+public import CoreLean.BoxFunction6
 public import CoreLean.LABoxPairMem
-public import CoreLean.LABox7
+public import CoreLean.LABox6
 
 @[expose] public section
 
@@ -351,8 +353,8 @@ theorem boxInt_map_full_tripleN (hGc : IsClosed Gg.mats) (hconn : IsConnected (G
     (hZ' : IsCubeUnion G.S' (gridSide G.S' (G.S'.L ^ G.S'.mM) (j - 1)) Z')
     {α₀ α₁ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a)
     -- the terms
-    {E₀ κ : ℝ} (T : RegularTerms (S := G.S) Q j α₀ α₁ E₀ κ)
-    (T' : RegularTerms (S := G.S') (Q.transport G.S' G.hL hSmM hmcS) j α₀ α₁ E₀ κ)
+    {E₀ κ : ℝ} (T : OldFamily (S := G.S) Q j α₀ α₁ E₀ κ)
+    (T' : OldFamily (S := G.S') (Q.transport G.S' G.hL hSmM hmcS) j α₀ α₁ E₀ κ)
     (E : ℕ → TermFamily (N := N) G.S) (E' : ℕ → TermFamily (N := N) G.S') (hET : E j = T.E) (hET' : E' j = T'.E)
     {X : Set (Tor (ellT G.S.L G.S.mT))} {X' : Set (Tor (ellT G.S'.L G.S'.mT))}
     (hXl : IsLocDomain G.S j X) (hXl' : IsLocDomain G.S' j X')
@@ -361,7 +363,7 @@ theorem boxInt_map_full_tripleN (hGc : IsClosed Gg.mats) (hconn : IsConnected (G
     (z : Tor (ellT G.S.L G.S.mT)) (z' : Tor (ellT G.S'.L G.S'.mT)) (hz : z ∈ G.S.TL j ∩ X)
     (hz' : z' ∈ G.S'.TL j ∩ X')
     (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' X')
-    (hE : ∀ p : PairOn (N := N) G.T X, p ∈ pairSpace₂ Q j X α₀ α₁ → E' j X' (pairPush hXX hXX' p) z' = E j X p z)
+    (hE : ∀ p : PairOn (N := N) G.T X, p ∈ T.dom.set X → E' j X' (pairPush hXX hXX' p) z' = E j X p z)
     (hX4 : ∀ x ∈ fineSet G.T X, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 4) → ofs x w ∈ G.X)
     -- the forms and their bounds
     (h A δA : Form1 N (SequenceAverages.N0 G.S)) (h' A' δA' : Form1 N (SequenceAverages.N0 G.S'))
@@ -428,9 +430,9 @@ theorem boxInt_map_full_tripleN (hGc : IsClosed Gg.mats) (hconn : IsConnected (G
         hα₁a T' z' hz').1 y (lt_of_le_of_lt hy hρ2)).1.differentiableAt
   exact G.boxInt_map_sized Q hj hj' hSmM hmcS Z Z' hW hWW hΩ hΩX hmM hsm hsm' hrad _ _ (min (Q.P.C_d * cubeEps G.S Q) (2 * cZ * min α₀ α₁))
     (fun y hy hyz => G.boxFn_triple_rowMapN hGc Q hj hj' hSmM hmcS Z Z' c c' hW hWW hΩ hΩX hmM n' hvdN hmn' hsm hsm' hrad hRM hΩDX hΩDD hΩW R hR1 hbox hRN hRN' hRR hRrad hRb hRs hRs' hNbig hNbig' (Or.inl DirFixed.σ_eq) E E' hXX hXX' z z' hX4 y (hy.trans_le (min_le_left _ _)) hyz
-      (hE _ (hZP G.S Q hSL hSame hϱ hM hβd hnk hj1 hjn hZ c hXl hfar hα₀ hα₁ hα₀Z hα₁Z T z hz y
+      (hE _ ((hZP G.S Q hSL hSame hϱ hM hβd hnk hj1 hjn hZ c hXl hfar hα₀ hα₁ hα₀Z hα₁Z T z hz y
         (by rw [← norm_dataL]; exact hy.trans_le (min_le_right _ _))
-        (by rw [← norm_dataL]; exact hy.trans_le (min_le_left _ _)))))
+        (by rw [← norm_dataL]; exact hy.trans_le (min_le_left _ _))))))
     h A δA h' A' δA' hhA (K₀ * (α + γ)) (lt_min hρr hρZ) hB1 hB2 hFd hFd'
 
 

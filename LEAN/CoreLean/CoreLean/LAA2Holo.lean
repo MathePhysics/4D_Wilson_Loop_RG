@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.RemVgLocal
+public import CoreLean.RemVQuadDef
+public import CoreLean.RemCubeTermRows
+public import CoreLean.RemGaugeY
 public import CoreLean.RemUnions
 
 @[expose] public section
@@ -54,8 +56,7 @@ theorem cubeTQ_analyticAt_zero {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : Is
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       ∀ {RW : ℕ} (hG : G.LieInput) {ccube cE γ β : ℝ} {RX : ℕ},
@@ -104,7 +105,7 @@ theorem cubeTQ_analyticAt_zero {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : Is
           (Y \ stepCellsW S n mw hmw hC k) A) 0 := by
   obtain ⟨c₁, Cb₁, hc₁, hCb₁, HCT⟩ := cube_term_rows G hGc hN h h28 rM hrM
   refine ⟨c₁, hc₁, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 RW hG ccube cE γ β RX h𝔔 hloc κp B δ θ IH I0
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 RW hG ccube cE γ β RX h𝔔 hloc κp B δ θ IH I0
     IT ωH KH ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅ hPF hκ hc₁₂ hmn U v hv hs cset bset hcO g Y k hkY hadm
   -- a radius `r₁` of the forms `gA` which makes the data small
   obtain ⟨r₁, hr₁, hr₁a, hr₁s⟩ := exists_small_r (1 + 2 * Lr (hS S) ^ 3 * Cb₁) (Real.exp (112 * κp))
@@ -175,8 +176,7 @@ theorem gaugeYW_analyticAt_zero {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : I
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       22 * S.L ^ mw < S.L ^ S.mM →
@@ -198,7 +198,7 @@ theorem gaugeYW_analyticAt_zero {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : I
       ∀ g : ℝ, AnalyticAt ℂ (gaugeYW S n cset bset rM (Vq (hS S) S.mT S.k (Quad.move U v).U n) g y) 0 := by
   obtain ⟨c₂, Cb₂, c', hc₂, hCb₂, hc', HGY⟩ := gaugeY_Y G hGc hN h h28 rM hrM
   refine ⟨c₂, hc₂, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 h22 RW 𝔔 h𝔔 U v cset bset hcO y hyΓ Y hyY hadm g
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 h22 RW 𝔔 h𝔔 U v cset bset hcO y hyΓ Y hyY hadm g
   have ha7 := a7_pos (h := hS S) hrM
   have H := (HGY S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 h22 (RW' := RW) 𝔔 h𝔔 U v (0 : ℂ →L[ℂ] _) cset bset hcO
     y hyΓ (RW := RW) _ (fun z hz => yUnion_ball S n mw hmw hC y Y hyY z hz) (0 : ℂ) (by simpa using hadm) g 0

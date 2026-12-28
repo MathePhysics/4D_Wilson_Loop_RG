@@ -44,7 +44,7 @@ theorem critKf_analyticAt_F3 (hG : G.LieInput) (hGc : IsClosed G.mats)
     ∃ c₀ a Cct : ℝ, 0 < c₀ ∧ 0 < a ∧ 0 < Cct ∧
     ∀ (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
     {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -111,7 +111,7 @@ theorem critKf_analyticAt_F3 (hG : G.LieInput) (hGc : IsClosed G.mats)
             RetainedSmallField.derivedMinimiser S hG Q.P Q.mc (n + 1) (Nat.succ_le_of_lt hn) Q.mc_le Q.m₁_le
               (RetainedSmallField.cube0 S n k.1) U₀ UY μ x = (UY.gauge g') μ x)
     {α₀ α₁ E₀ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a)
-    (T' : ∀ j : ℕ, RetainedSmallField.RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T' j).E)
+    (T' : ∀ j : ℕ, RetainedSmallField.OldFamily (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T' j).E)
     (hC1 : Cct * (2 * η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ 1)
     (hC2 : 1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁),
     ∀ Y₀ (hY₀ : Y₀ ∈ (lat_piSide_finite (S := TT) hmn).toFinset.powerset.filter
@@ -138,7 +138,7 @@ theorem critKf_analyticAt_F3 (hG : G.LieInput) (hGc : IsClosed G.mats)
           cset bset rM g
           (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
             (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY)) AT p) ∧
-      RetainedSmallField.ParamCont Q α₀ α₁ E₀ κ
+      RetainedSmallField.ParamCont (fun j => (T' j).dom) E₀ κ
         (fun E' β' H => RetainedSmallField.critKf hn Q OD E' β' cZ gg UY U₀ F k H)
         (fieldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn Cc
           (liftF (centreSigma0 S n mw hmw' hC hmn Cc) (Y₀ \ Cc))
@@ -147,7 +147,7 @@ theorem critKf_analyticAt_F3 (hG : G.LieInput) (hGc : IsClosed G.mats)
             (0 : Form0 N (SequenceAverages.N0 (TT))), critP (TT) hG ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) UY)) AT p) := by
   obtain ⟨c₀, a, Cct, hc₀, ha, hCct, hA⟩ := critK_analyticAt_lift hG hGc hconn hN R₀ hL11 P₀ hP₀
   refine ⟨c₀, a, Cct, hc₀, ha, hCct, ?_⟩
-  intro S n mw hmw' hC hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset rM g hn Y κ₁ β B δ θ ccube cE γ RX
+  intro S n mw hmw' hC hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset rM g hn Y κ₁ β B δ θ ccube cE γ RX
     c₁₂ C₁₉ hPF UY hJ hadmY AT hC₁₉ hL h27 hθ hr hc1 hL9 hβ hN hN4 hjY hAdY η hRM hRMT hcO hbO hη0
     Bb hBb0 hηB Q hSL hSame hϱ hM' hβd h10 hM6 hR27 hΩ2 hL15 hββ OD E βo cZ α₀' α₁' hα₀' hα₁' hsm C₁₇ hC₁₇ h16 gg hgg
     U₀ F hUY hqd α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T' hET hC1 hC2 Y₀ hY₀ k hk Cc hCc h𝔟k hBbk p hp

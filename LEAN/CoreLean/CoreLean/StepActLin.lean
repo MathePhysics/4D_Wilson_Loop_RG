@@ -9,7 +9,8 @@ Linearity and symmetry of the activities of the step.
 -/
 module
 
-public import CoreLean.StepActMarkExp
+public import CoreLean.ParamTermLin
+public import CoreLean.StepActIdent
 
 @[expose] public section
 
@@ -131,7 +132,7 @@ local notation "TT" => walkSeq S n mw hmw hC
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
-  (A : ActStep hG rM F hj hmw hC γ CD) {Sb : Set (Bd S n)}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD) {Sb : Set (Bd S n)}
 
 namespace ActStep
 

@@ -1,8 +1,9 @@
 module
 
-public import CoreLean.LAIIFC12
-public import CoreLean.RefCoefBound
+public import CoreLean.LAIIF28
 public import CoreLean.LAStepGridRep
+public import CoreLean.RefCoefBound
+public import CoreLean.LAIIFC12
 public import CoreLean.LAIIFC2
 
 @[expose] public section
@@ -44,8 +45,8 @@ variable {G : GaugeGroup N} {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedCon
   {mw : ℕ} {hmw : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw} {hj : n < 𝒢.S.k}
   {hmw' : mw ≤ (oldSeq 𝒢'.S n).mM} {hC' : RetainedBaseCells (oldSeq 𝒢'.S n) mw} {hj' : n < 𝒢'.S.k}
   {γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ : ℝ}
-  {O : StepObjs hG rM F hj hmw hC 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
-  {O' : StepObjs hG rM F hj' hmw' hC' 𝒢'.Q 𝒢'.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇} {Y Z : Set 𝒢.Tr} {Y' Z' : Set 𝒢'.Tr}
+  {ΩD : Set (Tor (ellT (WalkFamilies.walkSeq 𝒢.S n mw hmw hC).L (WalkFamilies.walkSeq 𝒢.S n mw hmw hC).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw hC ΩD 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+  {ΩD' : Set (Tor (ellT (WalkFamilies.walkSeq 𝒢'.S n mw hmw' hC').L (WalkFamilies.walkSeq 𝒢'.S n mw hmw' hC').mT))} [Fact (𝒢'.S.IsWide ΩD')] {O' : StepObjs hG rM F hj' hmw' hC' ΩD' 𝒢'.Q 𝒢'.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇} {Y Z : Set 𝒢.Tr} {Y' Z' : Set 𝒢'.Tr}
   (D : StepGrid 𝒢 𝒢' O O' Z Z')
 
 include D

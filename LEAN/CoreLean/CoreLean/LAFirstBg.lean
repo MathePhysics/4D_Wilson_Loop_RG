@@ -1,6 +1,9 @@
 module
 
-public import CoreLean.LAPairBgTerm
+public import CoreLean.CoverPolarisation
+public import CoreLean.RemRowsLocal
+public import CoreLean.LAFourthTermLoc
+public import CoreLean.LACritQuad
 
 @[expose] public section
 
@@ -55,7 +58,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 
 /-- **The term of a constituent at two configurations which agree on `Y₀`** (see the module documentation). -/
 theorem consTQ_U_loc {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -126,9 +129,9 @@ theorem consTQ_U_loc {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R
       funext μ x
       show Ad 1 ((Quad.move U₂ v).p μ x) = (Quad.move U₂ v).p μ x
       rw [Ad_one])
-    W hEq A A
+    W (hEq.mono Set.inter_subset_left) A A
     (fun hσ => hadm₂.mono (hYσW hσ)) (fun hσ => hadm₂.mono (hYσW hσ)) (fun hσ => hadm₁.mono (hYσW hσ))
-    hYσW (fun hσ => by funext c; simp [rowAd]) (fun hσ => congrArg (rowP _ W) (hrU hσ))
+    (fun hσ _ _ _ _ hq => Or.inl (hq.trans (hYσW hσ))) (fun hσ => by funext c; simp [rowAd]) (fun hσ => congrArg (rowP _ W) (hrU hσ))
     (fun _ c => rowsProj_mem hG _ _) (fun _ c => rowsProj_mem hG _ _) (fun _ c => rowsProj_mem hG _ _) hsm
     hsm1 (fun hσ => by rw [hrU hσ]; exact hsm1 hσ) hCS hK (P := fun _ => True)
     (fun H _ => by congr 1; funext μ x; simp [AdF1]) (fun _ _ _ => trivial)

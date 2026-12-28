@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.CubeReal
 public import CoreLean.CubeRealData
 public import CoreLean.LIIp
 

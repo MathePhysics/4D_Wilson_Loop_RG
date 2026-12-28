@@ -397,6 +397,7 @@ def toBoundaryChangeStep (σ : ℓ.StepChoice hk) (Vn : GField G (C.cellNum n)) 
   V := T.V
   heM₁ := T.minimiserSetting.eM₁_le
   W := T.support σ
+  ΩD := T.ΩD σ.region
   ε := T.ε
   g := T.g
   a₈ := T.a₈
@@ -557,11 +558,11 @@ theorem oldTestsNewRegular_fibreField (σ : ℓ.StepChoice hk)
 `lem:step-term`: "Proposition `prop:boundary-change`, whose hypotheses on the parameters are among
 ours"): at a choice `σ`, those of the setting (`StepIdentityHyp`, `oldTestsParams`) with the
 hypotheses of the proposition on the numbers (`BoundaryChangeNumbers`), which read no choice, and
-`Λ_n ⊆ W(Ω_{n+1})`. -/
+`Λ_n ⊆ W(Ω_{n+1})`, for `n = 0` with `Ω₁^∼` in the place of `Λ₀` (`Label.stepOuter`). -/
 theorem boundaryChangeParams {B : BoundaryChangeConstants} (hN : H.BoundaryChangeNumbers B O n T.ε)
-    (σ : ℓ.StepChoice hk) (hΛ : ℓ.Λ n ⊆ (T.W σ.region).sites) :
+    (σ : ℓ.StepChoice hk) (hΛ : ℓ.stepOuter σ.region ⊆ (T.W σ.region).sites) :
     H.BoundaryChangeParams B O ℓ σ T.hLR (T.support σ) T.ε T.g T.a₈ :=
-  { T.hyp.toFluctuationScaleHyp, T.oldTestsParams σ, hN with Λ_subset := hΛ }
+  { T.hyp.toFluctuationScaleHyp, T.oldTestsParams σ, hN with Λ_subset := (Label.outerRegion_step σ T.hLR).subset.trans hΛ }
 
 /-- **The step of the fibre of `(W, V^{out}_n)`** (Core, the proof of `lem:step-term`, "The change
 of variables"): the step of `prop:boundary-change` at a choice `σ` and the reference field of the

@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.LAConsts
+public import CoreLean.LALocalI
 public import CoreLean.RemLocalWrap
 public import CoreLean.LAStepSizes
 public import CoreLean.LAStepBg
@@ -48,7 +50,7 @@ theorem step_identity (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
     ∀ (S : SeqDom), hS S = h → ∀ {n : ℕ} (hj : n < S.k) (mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM)
       (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-      (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {θ Cs δs : ℝ}
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {θ Cs δs : ℝ}
       (hsz : StepSizes S n mw hmw' hC θ m₁ R₁ Cs δs) (hRS : 27 ≤ S.R) (h10 : 10 * S.L ^ S.mM < S.L ^ S.mT)
       (hΩ2 : S.Ω (n + 2) = ∅) (hSL : S.L = R₀.L) {RW RX : ℕ} {ccube cE γ β : ℝ}
       (hQS : ∀ q, QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β q 0 ⊆ QSmall G c₀r 9 q)
@@ -84,23 +86,25 @@ theorem step_identity (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
         GoodAt σ.Vref (up (hS S) S.mT S.k n y) (hS S))
       -- the chart
       {md : ℕ} (hmd : md ≤ S.mM) {α₀ C₆ a₅' B₅ : ℝ}
-      (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S md hmd) n) hG U α₀ a₄ B_H C₆)
+      (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S md hmd) n) hG U α₀ a₄ B_H C₆ ΩD)
       (hd : ChartFacts d a₅' B₅)
-      (hW : AnalyticAt ℂ (Wfun hG d) 0 ∧ RetainedPotentialCubic (Wfun hG d))
-      (hcritA : AnalyticAt ℂ (retainedCriticalSolution d) 0)
+      (hW : ChartActionCubic hG d)
+      (hcritA : ChartSolutionAnalytic d)
       (hreal : ∃ r₀ > 0, ∀ A : Form1 N (nn (hS S) S.mT S.k n), (∀ μ x, A μ x ∈ G.lie) → ‖A‖ < r₀ →
-        EfF hG S n md hmd σ U d g A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • A)) +
+        EfF hG S n md hmd σ U d g A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n ΩD σ U (σ.Cmap ((g : ℂ) • A)) +
           ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n md hmd σ U d (σ.Cmap ((g : ℂ) • A)))
       -- the old terms
       (Q : PairSetting hG S) (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
       (hMQ : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) (hPg : Q.P.Good) (hβd : Q.βd ≤ Q.P.βb) (hβd0 : 0 ≤ Q.βd)
       (hββ : β = Q.βd) (OD : OldTermData S n)
       {α₀' α₁' E₀ κ : ℝ} (hα₀ : 0 < α₀') (hα₁ : 0 < α₁') (hα₀a : α₀' ≤ a) (hα₁a : α₁' ≤ a)
-      (Tt : ∀ j : ℕ, RegularTerms (S := S) Q j α₀' α₁' E₀ κ) (βs : ℕ → ℝ)
+      (Tt : ∀ j : ℕ, OldFamily (S := S) Q j α₀' α₁' E₀ κ) (βs : ℕ → ℝ)
       (cZ : ∀ (τ : OldTerm S) (hj : τ.scale ≤ S.k), ZoneChart S Q (box S n τ) τ.scale hj)
       -- the cubes of the background
-      (hreg₀ : RegularField S hG U Q.P.aV0) (hcrit₀ : CriticalField S hG U)
-      {αb C₁₇ : ℝ} (hαb : 0 < αb) (hC₁₇ : 0 ≤ C₁₇) (hregα : RegularField S hG U αb)
+      {W : Set (Site (SequenceAverages.N0 S))} (hWn : SupportNear S W)
+      (hreg₀ : RegularOn S hG W U Q.P.aV0) (hcrit₀ : CriticalField S hG U)
+      (hargs : BgArgs OD Tt U)
+      {αb C₁₇ : ℝ} (hαb : 0 < αb) (hC₁₇ : 0 ≤ C₁₇) (hregα : RegularOn S hG W U αb)
       (hsm : (S.L : ℝ) ^ S.mM * (αb + αb) ≤ c₀) (h16 : 16 * (C₁₇ * ((S.L : ℝ) ^ S.mM * (αb + αb))) ≤ 1)
       (h20 : 20 * (S.L : ℝ) ^ 4 * (S.L : ℝ) ^ S.mM * αb ≤ c₅)
       (hαc : max 1 ((S.L : ℝ) ^ 3 * B₂) * αb ≤ cbt) (hαLc : (S.L : ℝ) ^ 2 * (max 1 ((S.L : ℝ) ^ 3 * B₂) * αb) ≤ cbt)
@@ -142,15 +146,16 @@ theorem step_identity (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
       -- the configuration `U_n` of the old sequence
       (Un : Config N (SequenceAverages.N0 S))
       (hUn : (∀ μ x, (retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d
-            (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG
+            (rowsProj (ι := retainedLayerBonds (oldSeq S n) ΩD) hG
               (constraintRowL S n (Bprime σ ((g : ℂ) • A)))) -
           retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d 0) μ x ∈ G.lie) ∧
         (∃ u : Site (SequenceAverages.N0 S) → Matˣ, (∀ x, u x ∈ G.carrier) ∧
-          Un = (expMul (aC S) (retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d
-              (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG
+          restrictSupport S W Un = restrictSupport S W ((expMul (aC S)
+            (retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d
+              (rowsProj (ι := retainedLayerBonds (oldSeq S n) ΩD) hG
                 (constraintRowL S n (Bprime σ ((g : ℂ) • A)))) -
-            retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d 0) U).gauge u) ∧
-        RegularField (oldSeq S n) hG Un Q.P.aV0 ∧ CriticalField (oldSeq S n) hG Un)
+            retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d 0) U).gauge u)) ∧
+        RetainedBaseFieldBounds (S := oldSeq S n) hG W Un Q.P.aV0 ∧ CriticalField (oldSeq S n) hG Un)
       -- the field vanishes off the unions which meet `Λ`
       (Λ : Set (Tor (ellT S.L S.mT)))
       (hΛ : ∀ Y, IsCubeUnion S (gridSide S (S.L ^ S.mM) n) Y → Y ∩ Λ = ∅ → ∀ μ z, levelPoint S n z ∈ Y → A μ z = 0),
@@ -172,10 +177,10 @@ theorem step_identity (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
     localised_action_i G hG hGc hconn hN R₀ (by omega) P₀ hP₀ hSize hBox
   refine ⟨c₀r, Krl, cm, c₀, a, Cg, ρ, Cct, c₅, B₂, cbt, c₁₅, hc₀r, hK1, hcm, hc₀, ha, hCg, hρ, hCct, hc₅, hB₂, hcbt,
     hc₁₅, ?_⟩
-  intro S hSh n hj mw hmw' hC hM hR hD θ Cs δs hsz hRS h10 hΩ2 hSL RW RX ccube cE γ β hQS hLD κp κ₁ B δ IH I0 IT ωH KH
+  intro S hSh n hj mw hmw' hC hM hR ΩD hD hWD θ Cs δs hsz hRS h10 hΩ2 hSL RW RX ccube cE γ β hQS hLD κp κ₁ B δ IH I0 IT ωH KH
     ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅ hPF hLoc hMono hθ hC₁₉ hc₁₂ ha₃ ha₅ hκ₁ hκp a₄ B_H ha₄ hBH hγ0 hγ hmn g hg U' v U hBG σ
     hh hmT hVref hcO hbO hσ rL hLog hrMG hVgood md hmd α₀ C₆ a₅' B₅ d hd hW hcritA hreal Q hSame hϱ hMQ hPg hβd hβd0
-    hββ OD α₀' α₁' E₀ κ hα₀ hα₁ hα₀a hα₁a Tt βs cZ hreg₀ hcrit₀ αb C₁₇ hαb hC₁₇ hregα hsm h16 h20 hαc hαLc hαBc hadmB
+    hββ OD α₀' α₁' E₀ κ hα₀ hα₁ hα₀a hα₁a Tt βs cZ W hWn hreg₀ hcrit₀ hargs αb C₁₇ hαb hC₁₇ hregα hsm h16 h20 hαc hαLc hαBc hadmB
     haV1 hαbα cc gg hBg η hη hηc ηT hηT hT1 hT2 hNtm hT3 A hA hAr hAη hEB hrow hgood Un hUn Λ hΛ
   have hκp0 : 0 < κp := by linarith only [hκp, hκ₁]
   have hL28' : 28 ≤ S.L := hSL ▸ hL28
@@ -190,10 +195,10 @@ theorem step_identity (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
     hcO hbO hσ hLog hrMG hd.one hd.pot A (fun μ x => G.lie_subset_lieC (hA μ x)) hAr
   -- the old terms
   have e2 := hLA S n mw hmw' hC hmd σ U d hj g hD hPF hLoc hc₁₂.le (κp := κ₁) (by linarith only [hκ₁])
-    (by linarith only [hκp]) hmn U' v hBG.conf hBG.lie hBG.skew hBG.adm hBG.expH hBG.idH Inv hexp0 hH0id hBG.expT hBG.idT
+    (by linarith only [hκp]) hmn hsz.lev U' v hBG.conf hBG.lie hBG.skew hBG.adm hBG.expH hBG.idH Inv hexp0 hH0id hBG.expT hBG.idT
     hBG.curr hBG.src hBG.crit hγ0 hMono hC₁₉ (show 2 ≤ S.L by omega) hsz.R27T hθ hsz.r12 hsz.c1nn (show 9 ≤ S.L by omega)
     hsz.RMT hVref hcO hbO hΩ2 hRS (by omega) hsz.N4 hsz.RM2 h10 hsz.M6 hsz.m₁_le hsz.R₁_le hsz.L2M Q hSL hSame hϱ hMQ
-    hPg hβd hβd0 hββ OD hα₀ hα₁ hα₀a hα₁a Tt _ (fun _ => rfl) βs cZ hreg₀ hcrit₀ hαb hC₁₇ hregα hsm h16 h20 hαc hαLc
+    hPg hβd hβd0 hββ OD hα₀ hα₁ hα₀a hα₁a Tt _ (fun _ => rfl) βs cZ hWn hreg₀ hcrit₀ hargs hαb hC₁₇ hregα hsm h16 h20 hαc hαLc
     hαBc hadmB haV1 hαbα cc gg hBg hη hηc hηT hT1 hT2 hNtm hT3 A hAη hEB Un hUn
   rw [e1, e2]
   -- the sum over the domains

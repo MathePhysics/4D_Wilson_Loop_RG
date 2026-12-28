@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BoundaryCounts
+public import CoreLean.WilsonLoop.Core.FinerSum
 
 @[expose] public section
 

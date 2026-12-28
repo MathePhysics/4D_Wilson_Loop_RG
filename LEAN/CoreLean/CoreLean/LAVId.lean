@@ -1,8 +1,5 @@
 module
 
-public import CoreLean.LAVIc
-public import CoreLean.CubeBall
-public import CoreLean.GridDG29
 public import CoreLean.LAA2FieldReal
 public import CoreLean.LAIII16
 
@@ -43,34 +40,19 @@ local notation "GLN" => Matˣ
 omit [NeZero N] in
 /-- **The bound (b) of (vi) componentwise.** -/
 theorem b_components (S : SeqDom) {Ysh : Set (Tor (ellT S.L S.mT))} {U : Config N (SequenceAverages.N0 S)}
-    {A' : Form1 N (SequenceAverages.N0 S)} {n' : ℝ}
-    (hb : ∀ x ∈ fineSet S Ysh, vectorBlockSpacing S x * ‖fun μ => A' μ x‖ +
-      vectorBlockSpacing S x ^ 2 * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (aC S) U A' q x‖ ≤ n')
+    {A' : Form1 N (SequenceAverages.N0 S)} {n' : ℝ} (hb : WalkFamilies.FormBoundOn S (fineSet S Ysh) U A' n')
     {x : Site (SequenceAverages.N0 S)} (hx : x ∈ fineSet S Ysh) :
     (∀ μ, vectorBlockSpacing S x * ‖A' μ x‖ ≤ n') ∧
-      ∀ μ ν, vectorBlockSpacing S x ^ 2 * ‖Transports.gradU (aC S) U A' (μ, ν) x‖ ≤ n' := by
-  have h := hb x hx
-  have hv := vectorBlockSpacing_pos S x
-  have h1 : 0 ≤ vectorBlockSpacing S x * ‖fun μ => A' μ x‖ := by positivity
-  have h2 : 0 ≤ vectorBlockSpacing S x ^ 2 * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (aC S) U A' q x‖ := by
-    positivity
-  refine ⟨fun μ => ?_, fun μ ν => ?_⟩
-  · have h3 : vectorBlockSpacing S x * ‖A' μ x‖ ≤ vectorBlockSpacing S x * ‖fun μ => A' μ x‖ :=
-      mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun μ => A' μ x) μ) hv.le
-    linarith only [h, h2, h3]
-  · have h3 : vectorBlockSpacing S x ^ 2 * ‖Transports.gradU (aC S) U A' (μ, ν) x‖ ≤
-        vectorBlockSpacing S x ^ 2 * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (aC S) U A' q x‖ :=
-      mul_le_mul_of_nonneg_left
-        (norm_le_pi_norm (fun q : Fin 4 × Fin 4 => Transports.gradU (aC S) U A' q x) (μ, ν)) (by positivity)
-    linarith only [h, h1, h3]
+      ∀ μ ν, PlaqIn (fineSet S Ysh) μ ν x → vectorBlockSpacing S x ^ 2 * ‖Transports.gradU (aC S) U A' (μ, ν) x‖ ≤ n' :=
+  ⟨fun μ => (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun μ => A' μ x) μ) (vectorBlockSpacing_pos S x).le).trans (hb x hx).1,
+    fun μ ν hP => (le_add_of_nonneg_left (mul_nonneg (vectorBlockSpacing_pos S x).le (norm_nonneg _))).trans ((hb x hx).2 μ ν hP)⟩
 
 /-- **The transports and the plaquettes of the pair on a set of sites in `Ω_i`** (see the module documentation). -/
 theorem action_cube_bounds {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) {Ysh Yt Zq : Set (Tor (ellT S.L S.mT))}
     (U : Config N (SequenceAverages.N0 S)) (hUG : ∀ μ x, U μ x ∈ G.carrier) (A' : Form1 N (SequenceAverages.N0 S))
     {t n' : ℝ} (ht : 0 ≤ t) (hn' : 0 ≤ n') (hn88 : n' ≤ 1 / 88) (hsN : Real.sqrt N * t ≤ 1 / 512)
     (hn5 : n' ≤ 1 / 512) (hB : RetainedBaseFieldBounds (S := S) hG (fineSet S Yt) U t)
-    (hb : ∀ x ∈ fineSet S Ysh, vectorBlockSpacing S x * ‖fun μ => A' μ x‖ +
-      vectorBlockSpacing S x ^ 2 * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (aC S) U A' q x‖ ≤ n')
+    (hb : WalkFamilies.FormBoundOn S (fineSet S Ysh) U A' n')
     (q : PairOn (N := N) S Zq) (Ux : SupportedConfig S (fineSet S Zq) N) (Ax : XBonds S Zq → Mat)
     (hUx : ∀ b, Ux b = U b.val.1 b.val.2) (hAx : ∀ b, Ax b = A' b.val.1 b.val.2)
     (hrep : ∀ b, q.1 b = expU ((Complex.I * aC S) • Ax b) * Ux b)
@@ -125,14 +107,14 @@ theorem action_cube_bounds {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) {Ys
       WalkFamilies.sp_le_vectorBlockSpacing S (hCi w hw)
     have hA : ∀ κ w, w ∈ C → sp S.L S.k i * ‖A' κ w‖ ≤ n' := fun κ w hw =>
       (mul_le_mul_of_nonneg_right (hsa w hw) (norm_nonneg _)).trans ((b_components S hb (hCY hw)).1 κ)
-    have hD : ∀ κ ρ, sp S.L S.k i ^ 2 * ‖MovedPlaquette.Dcov U A' (a0 S) κ ρ y‖ ≤ n' := fun κ ρ =>
+    have hD : ∀ κ ρ, PlaqIn C κ ρ y → sp S.L S.k i ^ 2 * ‖MovedPlaquette.Dcov U A' (a0 S) κ ρ y‖ ≤ n' := fun κ ρ hP =>
       (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hsp.le (hsa y hP.1) 2) (norm_nonneg _)).trans
-        ((b_components S hb (hCY hP.1)).2 κ ρ)
+        ((b_components S hb (hCY hP.1)).2 κ ρ ⟨hCY hP.1, hCY hP.2.1, hCY hP.2.2.1, hCY hP.2.2.2⟩)
     have hle : a0 S ≤ sp S.L S.k i := by
       rw [WalkFamilies.sp_eq_a0 i]
       exact le_mul_of_one_le_left ha0.le (one_le_pow₀ (by exact_mod_cast S.Lpos))
     obtain ⟨-, hmv⟩ := MovedPlaquette.moved_plaquette G hN1 U hUG A' μ ν y ha0 hle ht hn' hPU (hA μ y hP.1)
-      (hA ν _ hP.2.1) (hA μ _ hP.2.2.1) (hA ν y hP.1) (hD μ ν) (hD ν μ) hsN hn5
+      (hA ν _ hP.2.1) (hA μ _ hP.2.2.1) (hA ν y hP.1) (hD μ ν hP) (hD ν μ ⟨hP.1, hP.2.2.1, hP.2.1, hνμ⟩) hsN hn5
     have hreal := (opNorm_le_sqrt_mul_hs _).trans (mul_le_mul_of_nonneg_left hPU (Real.sqrt_nonneg N))
     rw [hpl]
     refine (hs_le_opNorm hN1 _).trans ?_
@@ -151,8 +133,7 @@ theorem layer_action_bounds {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) {n
     (U : Config N (SequenceAverages.N0 S)) (hUG : ∀ μ x, U μ x ∈ G.carrier) (A' : Form1 N (SequenceAverages.N0 S))
     {t n' : ℝ} (ht : 0 ≤ t) (hn' : 0 ≤ n') (hn88 : n' ≤ 1 / 88) (hsN : Real.sqrt N * t ≤ 1 / 512)
     (hn5 : n' ≤ 1 / 512) (hB : RetainedBaseFieldBounds (S := S) hG (fineSet S Yt) U t)
-    (hb : ∀ x ∈ fineSet S Ysh, vectorBlockSpacing S x * ‖fun μ => A' μ x‖ +
-      vectorBlockSpacing S x ^ 2 * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (aC S) U A' q x‖ ≤ n')
+    (hb : WalkFamilies.FormBoundOn S (fineSet S Ysh) U A' n')
     (q : PairOn (N := N) S Zq) (Ux : SupportedConfig S (fineSet S Zq) N) (Ax : XBonds S Zq → Mat)
     (hUx : ∀ b, Ux b = U b.val.1 b.val.2) (hAx : ∀ b, Ax b = A' b.val.1 b.val.2)
     (hrep : ∀ b, q.1 b = expU ((Complex.I * aC S) • Ax b) * Ux b)

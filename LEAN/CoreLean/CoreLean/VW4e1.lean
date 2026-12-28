@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.VW3e6
+public import CoreLean.VW3e7
+public import CoreLean.VW4c
 public import CoreLean.VW4d2
 
 @[expose] public section
@@ -35,7 +38,7 @@ local notation "F0" => Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) �
 local notation "F1" => Form1 N (SequenceAverages.N0 S)
 local notation "E3" => Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)
 
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 /-- `(A₂, λ₂) ↦ ½k_μ`. -/
 def kVL (Φ : Quad S N) (μ : Fin 4) : (F1 × F0) →ₗ[ℂ] F0 where
@@ -94,62 +97,69 @@ lemma oneCube_expansion {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [NormedSpa
   rw [ContinuousLinearMap.sum_apply]
   exact hasSum_fintype _
 
-lemma sumM (Φ : Quad S N) (l : F0) :
+lemma sumM (Φ : Quad S N) (l : F0)
+    (hl : ∀ x, S.ef x ∉ ΩD → l x = 0) :
     (∑ q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q},
       LinearMap.toContinuousLinearMap (MopL hD q.1 Φ)) l = MfullL Φ l := by
   rw [ContinuousLinearMap.sum_apply]
   simp only [LinearMap.coe_toContinuousLinearMap']
-  exact sum_lin0 hD (MfullL Φ) l
+  exact sum_lin0 hD (MfullL Φ) l hl
 
-lemma sumN (Φ : Quad S N) (c : ℂ) (l : F0) :
+lemma sumN (Φ : Quad S N) (c : ℂ) (l : F0)
+    (hl : ∀ x, S.ef x ∉ ΩD → l x = 0) :
     (∑ q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q},
       LinearMap.toContinuousLinearMap (NopL hD q.1 Φ c)) l = NfullL Φ c l := by
   rw [ContinuousLinearMap.sum_apply]
   simp only [LinearMap.coe_toContinuousLinearMap']
-  exact sum_lin0 hD (NfullL Φ c) l
+  exact sum_lin0 hD (NfullL Φ c) l hl
 
-lemma sumLmuL (Φ : Quad S N) (μ : Fin 4) (l : F0) :
+lemma sumLmuL (Φ : Quad S N) (μ : Fin 4) (l : F0)
+    (hl : ∀ x, S.ef x ∉ ΩD → l x = 0) :
     (∑ q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q},
       LinearMap.toContinuousLinearMap (LmuLL hD q.1 Φ μ)) l = kVL Φ μ (0, l) := by
   rw [ContinuousLinearMap.sum_apply]
   simp only [LinearMap.coe_toContinuousLinearMap']
-  exact sum_lin0 hD ((kVL Φ μ).comp (LinearMap.inr ℂ F1 F0)) l
+  exact sum_lin0 hD ((kVL Φ μ).comp (LinearMap.inr ℂ F1 F0)) l hl
 
-lemma sumL0L (Φ : Quad S N) (l : F0) :
+lemma sumL0L (Φ : Quad S N) (l : F0)
+    (hl : ∀ x, S.ef x ∉ ΩD → l x = 0) :
     (∑ q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q},
       LinearMap.toContinuousLinearMap (L0LL hD q.1 Φ)) l = k0VL Φ (0, l) := by
   rw [ContinuousLinearMap.sum_apply]
   simp only [LinearMap.coe_toContinuousLinearMap']
-  exact sum_lin0 hD ((k0VL Φ).comp (LinearMap.inr ℂ F1 F0)) l
+  exact sum_lin0 hD ((k0VL Φ).comp (LinearMap.inr ℂ F1 F0)) l hl
 
-lemma sumLmuA (Φ : Quad S N) (μ : Fin 4) (A : F1) :
+lemma sumLmuA (Φ : Quad S N) (μ : Fin 4) (A : F1)
+    (hA : ∀ ν x, S.ef x ∉ ΩD → A ν x = 0) :
     (∑ q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q},
       LinearMap.toContinuousLinearMap (LmuAL hD q.1 Φ μ)) A = kVL Φ μ (A, 0) := by
   rw [ContinuousLinearMap.sum_apply]
   simp only [LinearMap.coe_toContinuousLinearMap']
-  exact sum_lin1 hD ((kVL Φ μ).comp (LinearMap.inl ℂ F1 F0)) A
+  exact sum_lin1 hD ((kVL Φ μ).comp (LinearMap.inl ℂ F1 F0)) A hA
 
-lemma sumL0A (Φ : Quad S N) (A : F1) :
+lemma sumL0A (Φ : Quad S N) (A : F1)
+    (hA : ∀ ν x, S.ef x ∉ ΩD → A ν x = 0) :
     (∑ q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q},
       LinearMap.toContinuousLinearMap (L0AL hD q.1 Φ)) A = k0VL Φ (A, 0) := by
   rw [ContinuousLinearMap.sum_apply]
   simp only [LinearMap.coe_toContinuousLinearMap']
-  exact sum_lin1 hD ((k0VL Φ).comp (LinearMap.inl ℂ F1 F0)) A
+  exact sum_lin1 hD ((k0VL Φ).comp (LinearMap.inl ℂ F1 F0)) A hA
 
-lemma sumC (l : F0) :
+lemma sumC (l : F0)
+    (hl : ∀ x, S.ef x ∉ ΩD → l x = 0) :
     (∑ q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q},
       LinearMap.toContinuousLinearMap (CopL hD q.1)) l =
       ((0 : Form2 N (SequenceAverages.N0 S)), l, (0 : Form1 N (SequenceAverages.N0 S))) := by
   rw [ContinuousLinearMap.sum_apply]
   simp only [LinearMap.coe_toContinuousLinearMap']
-  exact sum_lin0 hD (LinearMap.inr ℂ (Form2 N (SequenceAverages.N0 S)) (F0 × F1) ∘ₗ LinearMap.inl ℂ F0 F1) l
+  exact sum_lin0 hD (LinearMap.inr ℂ (Form2 N (SequenceAverages.N0 S)) (F0 × F1) ∘ₗ LinearMap.inl ℂ F0 F1) l hl
 
-lemma sumSdiv (s : E3) :
+lemma sumSdiv (s : E3) (hs : ∀ x, S.ef x ∉ ΩD → s.2.1 x = 0) :
     (∑ q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q},
       LinearMap.toContinuousLinearMap (SdivL hD q.1)) s = s.2.1 := by
   rw [ContinuousLinearMap.sum_apply]
   simp only [LinearMap.coe_toContinuousLinearMap']
-  have h := partition_site hD s.2.1 (fun x hx => absurd (Set.mem_univ _) hx)
+  have h := partition_site hD s.2.1 hs
   rw [← h]
   refine Finset.sum_congr rfl fun q _ => ?_
   rfl

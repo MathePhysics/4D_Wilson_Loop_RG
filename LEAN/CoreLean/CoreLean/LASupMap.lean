@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.GridDG12
+public import CoreLean.GridBlocks
 public import CoreLean.LALocalPreds
 
 @[expose] public section

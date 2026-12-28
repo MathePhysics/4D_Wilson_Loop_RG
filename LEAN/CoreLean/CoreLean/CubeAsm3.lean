@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.CubeTerms3
+public import CoreLean.CubeTerms5
+public import CoreLean.CubeTerms6
 public import CoreLean.CubeAsm2
 
 @[expose] public section
@@ -66,7 +69,7 @@ theorem cube_terms_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
     ∀ (cZ : ZoneChart S Q Z j (hjn.trans (Nat.le_of_succ_le hn))) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
       (∀ z ∈ X, ∀ w ∉ Z, gridSide S (S.L ^ S.mM) m / 2 ≤ dist z w) →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
       Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ 1 →
       Cct * (sp S.L S.k j / sp S.L S.k n) * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ min α₀ α₁ →
       -- the bound
@@ -88,7 +91,7 @@ theorem cube_terms_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
           (cubeFieldA S (cubeTheta g (cubeMkPair n k p.2 U J) U p.2) ζ p.1)) (H, A') ∧
       -- the data along the segment lie in a polydisc on which the box functions of all terms are holomorphic
       ∃ r : ℝ, 0 < r ∧
-        (∀ T' : RegularTerms (S := S) Q j α₀ α₁ E₀ κ, ∀ B, ‖B‖ < r → AnalyticAt ℂ (nearTerm cZ T'.E X z) B ∧
+        (∀ T' : OldFamily (S := S) Q j α₀ α₁ E₀ κ, ∀ B, ‖B‖ < r → AnalyticAt ℂ (nearTerm cZ T'.E X z) B ∧
           ‖nearTerm cZ T'.E X z B‖ ≤ E₀ * Real.exp (-κ * linearSize S j X)) ∧
         ∀ t ∈ Icc (0 : ℝ) 1, AnalyticAt ℂ (fun p : Form1 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) => boxB Q Z j (hjn.trans (Nat.le_of_succ_le hn)) p.1 p.2)
             (g.h (cubeMkPair n k A' U J) U A', (t : ℂ) • cubeAp S n k (cubeTheta g (cubeMkPair n k A' U J) U A') H) ∧

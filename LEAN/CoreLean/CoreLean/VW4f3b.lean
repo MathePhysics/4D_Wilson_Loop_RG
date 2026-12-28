@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.VW4f2a
 public import CoreLean.VW4f3a
 
 @[expose] public section
@@ -118,12 +119,13 @@ def NpfullL (Φ : Quad S N) (c : ℂ) : F0 →ₗ[ℂ] E3 where
       funext x; simp only [Pi.smul_apply, smul_comm c c'], map_smul]
 
 lemma sumNp {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (Φ : Quad S N) (c : ℂ) (l : F0) :
+    {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (Φ : Quad S N) (c : ℂ) (l : F0)
+    (hl : ∀ x, S.ef x ∉ ΩD → l x = 0) :
     (∑ q : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q},
       LinearMap.toContinuousLinearMap (NpL hG hD q.1 Φ c)) l = NpfullL hG Φ c l := by
   rw [ContinuousLinearMap.sum_apply]
   simp only [NpL_apply]
-  exact sum_lin0 hD (NpfullL hG Φ c) l
+  exact sum_lin0 hD (NpfullL hG Φ c) l hl
 
 /-- **`vwgOp` is `vwiiOp` with `c₃ = c₄ = 1`** where the terms (e) are followed by `π` and `𝒩'` agrees with `𝒩` on
 `λ = ΛA`. -/

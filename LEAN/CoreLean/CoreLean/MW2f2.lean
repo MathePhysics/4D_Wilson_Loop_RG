@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.MW2e7
 public import CoreLean.MW2f1
 
 @[expose] public section

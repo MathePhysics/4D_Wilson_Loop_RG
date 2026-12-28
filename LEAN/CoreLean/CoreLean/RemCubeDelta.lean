@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.RemCubeTermLocal
 public import CoreLean.RemRowsSupport
+public import Mathlib.MeasureTheory.Measure.Tilted
 
 @[expose] public section
 
@@ -40,7 +40,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 /-- **The block norms of `ℋ_n(s; 𝔟) − ℋ_n(s; 0)`** for the data `𝔟 = PΛB'(gA)`: `prop:parameter-field`(v) with
 `𝔟' = 0` and the decay of the sum over the rows of `𝖻(𝒪)` (`rows_decay_le`, `rowsQ_support`). -/
 theorem cube_delta_bound {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}

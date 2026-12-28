@@ -3,6 +3,7 @@ module
 public import CoreLean.LAFieldCongrLocal
 public import CoreLean.LAZGeom
 public import CoreLean.LAFieldCongr
+public import CoreLean.NearGraph
 
 @[expose] public section
 
@@ -46,7 +47,8 @@ theorem paramField_rep_congr {G : GaugeGroup N} (hG : G.LieInput) (hM3 : 3 ≤ S
     {ωT : IT → RWalk hD RW} {KT : IT → Quad S N → Src →L[ℂ] F1}
     (hSEH : GridMaps.SEProper 𝔔 Ok ωH KH) (hSE0 : GridMaps.SEProper 𝔔 Ok ω0 K0)
     (hSET : GridMaps.SEProper 𝔔 Ok ωT KT) (a₃ a₅ : ℝ) (t : σ → ℂ) {Φ Φ' : Quad S N} (hOk : Ok Φ) (hOk' : Ok Φ')
-    (hU : Φ'.U = Φ.U) {W Wa : Set (Site (SequenceAverages.N0 S))} (hYW : YSigma (S := S) m n Yc σ ⊆ W)
+    (hU : Φ'.U = Φ.U) {W Wa : Set (Site (SequenceAverages.N0 S))} (hYW : ∀ q r, (toDomainsDirichlet S hM hR hD).InD q →
+      r ≤ RW → enl q (r + 9) ⊆ YSigma (S := S) m n Yc σ → enl q (r + 9) ⊆ W)
     (hYWa : YSigma (S := S) m n Yc σ ⊆ Wa) (hadm : Admissible hD RW 𝔔 Wa Φ) (hadm' : Admissible hD RW 𝔔 Wa Φ')
     (hJ : ∀ μ x, IsInteriorBond S W μ x → Φ'.J μ x = Φ.J μ x)
     (𝔟 : retainedTripleSetRows (ZSigma hD m n Yc σ) → Mat) :
@@ -58,9 +60,11 @@ theorem paramField_rep_congr {G : GaugeGroup N} (hG : G.LieInput) (hM3 : 3 ≤ S
     fun ω ι hι => by
       have hX := walkParam_sub_YSigma hmn (ω ι) hι
       exact ⟨hadm.mono (hX.trans hYWa), hadm'.mono (hX.trans hYWa),
-        fun μ x hsix => hJ μ x (six_interior (hX.trans hYW) hsix)⟩
+        fun μ x hsix => hJ μ x (six_interior (fun y hy => by
+          obtain ⟨c, hc, hyc⟩ := Set.mem_iUnion₂.1 hy
+          exact hYW c.1 c.2 ((ω ι).mem c hc).1 ((ω ι).mem c hc).2 (fun _ hz => hX (Set.mem_iUnion₂.2 ⟨c, hc, hz⟩)) hyc) hsix)⟩
   exact WalkLocal.paramField_congr_on hG m n Yc σ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ t) hU
-    (fun μ x hx => hJ μ x (Z_bond_interior hM3 hYW hx))
+    (fun μ x hx => hJ μ x (Z_bond_interior_cubes hM3 (fun q hq h => hYW q 0 hq (Nat.zero_le _) h) hx))
     (opParam_congr_proper hSEH m n Yc _ hOk hOk' hU fun ι hι => hgood ωH ι hι)
     (opParam_congr_proper hSE0 m n Yc _ hOk hOk' hU fun ι hι => hgood ω0 ι hι)
     (opParam_congr_proper hSET m n Yc _ hOk hOk' hU fun ι hι => hgood ωT ι hι) 𝔟

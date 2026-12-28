@@ -53,7 +53,7 @@ local notation "gT" => wcells S n mw hmw' hC
 
 section Lemmata
 
-variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+variable {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {U₁ : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC))}
   {v₁ : Form1 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
     Form2 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
@@ -148,7 +148,7 @@ theorem analyticAt_constituentPot (hκ : 0 < κp) {K : E → ι → Form1 N (Seq
     funext fun w => constituentPot_filter _
   rw [e]
   unfold rangedPotential
-  refine Finset.analyticAt_fun_sum _ fun i hi => Finset.analyticAt_fun_sum _ fun σ _ => ?_
+  refine Finset.analyticAt_fun_sum _ fun i hi => Finset.analyticAt_fun_sum _ fun σ _ => analyticAt_const.fun_smul ?_
   obtain ⟨hiT, hiY⟩ : i ∈ T ∧ (c i).X ⊆ Y := Finset.mem_filter.1 hi
   set f : E → ({Δ // Δ ∈ (c i).Xᶜ} → ℂ) → ℂ := fun w s =>
     K w i (rangedField O (Quad.move U₁ (v₁ + φ w)) g (A w) (c i).X (Y \ (c i).X) (extPar s)) with hf

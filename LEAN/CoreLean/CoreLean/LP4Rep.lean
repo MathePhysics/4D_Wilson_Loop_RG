@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.LP4z
+public import CoreLean.LP4a
+public import CoreLean.LP4y
 
 @[expose] public section
 
@@ -119,7 +120,7 @@ theorem cube_pair_rep (hG : G.LieInput) (hComplex : G.carrier ≤ G.complexified
     exact le_trans (le_add_of_nonneg_right (mul_nonneg (pow_nonneg (vectorBlockSpacing_pos S x).le 2) (norm_nonneg _)))
       (hF x hx μ μ)
   · -- `form_grad`
-    refine (cube_form_grad S X hXW hXl U₀ H (mul_nonneg hC hα₁) fun x hx μ ν => ?_).trans
+    refine (cube_form_grad S X hXW hXl U₀ H (mul_nonneg hC hα₁) fun x hx μ ν _ => ?_).trans
       (mul_le_mul_of_nonneg_right hCC hα₁)
     exact le_trans (le_add_of_nonneg_left (mul_nonneg (vectorBlockSpacing_pos S x).le (norm_nonneg _))) (hF x hx μ ν)
   · -- `plaq_bound`

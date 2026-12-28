@@ -40,6 +40,7 @@ namespace RetainedSmallField
 open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators LatticePaths PairConcrete
   RetainedVariational RetainedGauge MultiscaleAverages Logarithm BlockFormDirichlet BlockPaths WalkLocal
   LatticeKappa WalkFamilies
+open SupportCont (Six)
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
@@ -73,16 +74,16 @@ theorem crit_current_arith {β ρ L : ℝ} (hβ : 0 ≤ β) (hρ : 0 ≤ ρ) (hL
 theorem layerPair_TY_facts {hG : G.LieInput} (S : SeqDom) (n : ℕ) (Q : PairSetting hG S)
     (hn : n < S.k) (h27 : 27 ≤ S.R) (hmc : Q.mc ≤ S.mM) (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM)
     (Y : Set (Tor (ellT S.L S.mT))) (hY : IsCubeUnion S (gridSide S (S.L ^ S.mM) n) Y)
-    (hR₂2 : 2 ≤ Q.P.R₂) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) :
+    (Ys : Set (Tor (ellT S.L S.mT))) (hYs : LayerSupport S Y Ys) (hR₂2 : 2 ≤ Q.P.R₂) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) :
     let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
     let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-    let Yf := SeqDom.ef TY ⁻¹' Y
+    let Yf := SeqDom.ef TY ⁻¹' Ys
     SupportCollar TY Yf ∧ 2 * TY.L ≤ TY.R * TY.L ^ TY.mM ∧ 2 ≤ TY.mT ∧ 2 ≤ S.mM := by
   intro SY TY Yf
   obtain ⟨hMesh, -, hmc1, hmcM, -, -⟩ := pairSetting_geometry Q hR₂2 hM hϱ
   have hmM2 : 2 ≤ S.mM := by omega
-  have hWide : RetainedSupportWideCollar SY Q.P.m₁ Q.P.R₂ Y :=
-    localised_wideCollar S hn hmc h27 hmcM hY hMesh
+  have hWide : RetainedSupportWideCollar SY Q.P.m₁ Q.P.R₂ Ys :=
+    LayerSupport.wideCollar hn hmc h27 hmcM hY hYs hMesh
   refine ⟨supportCollar_of_wide SY Q.m₁_le _ hWide hR₂2,
     reblock_two_L_le SY Q.m₁_le _ (by change 2 ≤ 27; norm_num) hmc1, ?_, hmM2⟩
   change 2 ≤ S.mT
@@ -98,19 +99,20 @@ theorem layerPair_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hn : n < S.k) → S.Ω (n + 2) = ∅ →
     (h27 : 27 ≤ S.R) → (hmc : Q.mc ≤ S.mM) → 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM →
   ∀ Y : Set (Tor (ellT S.L S.mT)), IsCubeUnion S (gridSide S (S.L ^ S.mM) n) Y →
+  ∀ Ys : Set (Tor (ellT S.L S.mT)), LayerSupport S Y Ys →
   let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
   let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-  let Yf := SeqDom.ef TY ⁻¹' Y
-  let Ym1 := SeqDom.ef TY ⁻¹' tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y
+  let Yf := SeqDom.ef TY ⁻¹' Ys
+  let Ym1 := SeqDom.ef TY ⁻¹' (tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y ∩ Ys)
   ∀ α₀ α₁ : ℝ, 0 < α₀ → 0 < α₁ → (S.L : ℝ) ^ S.mM * (α₀ + α₁) ≤ cdl →
   ∀ (U V : SupportedConfig TY Yf N) (A' : supportBondSet TY Yf → Mat),
     (∀ b, U b ∈ G.carrier) → (∀ b, A' b ∈ G.lieC) → V = supportMove U A' →
-    (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) μ ν x →
+    (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) μ ν x →
       hs ((plaq (supportedConfigValue TY Yf U) μ ν x : Mat) - 1) ≤ α₀ * (a0 S / sp S.L S.k i) ^ 2) →
-    (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) →
+    (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) →
       sp S.L S.k i * ‖A' b‖ ≤ α₁) →
-    (Nonempty (SupportChart hG SY Q.P Q.m₁_le Y U V) ∧
-      ∀ d : SupportChart hG SY Q.P Q.m₁_le Y U V,
+    (Nonempty (SupportChart hG SY Q.P Q.m₁_le Ys U V) ∧
+      ∀ d : SupportChart hG SY Q.P Q.m₁_le Ys U V,
         let U₀ : Config N (SequenceAverages.N0 TY) := supportedConfigValue TY Yf d.U₀
         (∀ μ x, AnalyticAt ℂ (fun A'' : supportBondSet TY Yf → Mat =>
           ((d.criticalAt (supportMove U A'') μ x : Matˣ) : Mat)) A') ∧
@@ -126,7 +128,7 @@ theorem layerPair_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
         (∀ μ ν x, μ ≠ ν → PlaqIn Ym1 μ ν x →
           hs ((plaq U₀ μ ν x : Mat) - 1) ≤ Cdl * (α₀ + α₁) * (a0 S / plaqUnit S μ ν x) ^ 2 ∧
           hs ((plaq d.critical μ ν x : Mat) - 1) ≤ Cdl * (α₀ + α₁) * (a0 S / plaqUnit S μ ν x) ^ 2) ∧
-        (∀ μ x, x ∈ bondsOf Ym1 μ →
+        (∀ μ x, x ∈ bondsOf Ym1 μ → Six (PlaqIn Yf) μ x →
           bondUnit S μ x ^ 3 * ‖current (aC TY) hG U₀ μ x‖ ≤ Cdl * (α₀ + α₁) ∧
           bondUnit S μ x ^ 3 * ‖current (aC TY) hG d.critical μ x‖ ≤ Cdl * (α₀ + α₁))) := by
   let h := hS R₀
@@ -193,7 +195,7 @@ theorem layerPair_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hCwLK : 0 ≤ Cw * L * Kρ := by positivity
   have hCdl₀ : 0 < Cdl₀ := by positivity
   refine ⟨m / Mx, Cdl₀, div_pos hm hMx, hCdl₀, ?_⟩
-  intro cdl Cdl hcdl hcdl0 hCdl hCc S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY SY TY Yf Ym1 α₀ α₁ hα₀ hα₁ hsmall
+  intro cdl Cdl hcdl hcdl0 hCdl hCc S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY Ys hYs SY TY Yf Ym1 α₀ α₁ hα₀ hα₁ hsmall
     U V A' hUG hA'lie hV hPl0 hA0
   subst hV
   have hSame' := hSame
@@ -202,11 +204,11 @@ theorem layerPair_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hTL : (TY.L : ℝ) = S.L := rfl
   -- the geometry
   have hR₂2 : 2 ≤ Q.P.R₂ := by rw [e_R₂]; omega
-  obtain ⟨hcol, hRM, hmT, hmM2⟩ := layerPair_TY_facts S n Q hn h27 hmc hM Y hY hR₂2 hϱ
+  obtain ⟨hcol, hRM, hmT, hmM2⟩ := layerPair_TY_facts S n Q hn h27 hmc hM Y hY Ys hYs hR₂2 hϱ
   have hTh : hS TY = h := by
     change (S.L - 1) / 2 = (R₀.L - 1) / 2
     rw [hSL]
-  obtain ⟨hPl, hA⟩ := layerPair_hyps S n Q hn h27 hmc Y U A' α₀ α₁ hPl0 hA0
+  obtain ⟨hPl, hA⟩ := layerPair_hyps S n Q hn h27 hmc Y Ys U A' α₀ α₁ hPl0 hA0
   -- the smallness
   set s' : ℝ := (S.L : ℝ) ^ S.mM * (α₀ + α₁) with hs'def
   obtain ⟨hα₀s, hα₁s⟩ := chart_small (by exact_mod_cast S.Lpos : (1 : ℝ) ≤ S.L) hmM2 hα₀.le hα₁.le
@@ -220,14 +222,14 @@ theorem layerPair_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     exact le_mul_of_one_le_left (by positivity) this
   have hα₁c : α₁ ≤ cdl := by linarith only [hss, hsmall, hα₀]
   -- the chart, the deviation and the orbit
-  obtain ⟨hNe, hBn, ε₁, hε₁0, hε₁b, hOrbit⟩ := hEx S n Q hSL hSame hϱ hn h27 hmc hM Y hY α₀ α₁ hα₀ hα₁
+  obtain ⟨hNe, hBn, ε₁, hε₁0, hε₁b, hOrbit⟩ := hEx S n Q hSL hSame hϱ hn h27 hmc hM Y hY Ys hYs α₀ α₁ hα₀ hα₁
     (hsm.trans m1) U A' hUG hPl0 hA0
   have hK19L : K19 * ((TY.L : ℝ) * α₁) < Real.log 2 := by
     rw [hTL]
     have : K19 * ((S.L : ℝ) * α₁) ≤ K19 * s' := mul_le_mul_of_nonneg_left hα₁s hK19
     have h2 := hX K19 hK19 (by simp only [Mx]; linarith only [t1, t2, t3, hK19, hK, hKβ, hKρ])
     linarith only [this, h2, m7, hlog]
-  obtain ⟨-, -, hBlie⟩ := hDev SY Q.P Q.m₁_le Y hTh hcol hRM hmT U hUG A' hA'lie α₀ α₁ hα₀.le hα₁
+  obtain ⟨-, -, hBlie⟩ := hDev SY Q.P Q.m₁_le Ys hTh hcol hRM hmT U hUG A' hA'lie α₀ α₁ hα₀.le hα₁
     (hα₀s.trans (hsm.trans m2)) (hα₁s.trans (hsm.trans m2)) hK19L hPl hA
   refine ⟨hNe, fun d => ?_⟩
   intro U₀
@@ -237,7 +239,7 @@ theorem layerPair_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hreg := hOrbit.regular_of_critical (AverageHolo.carrier_le_complexified G hGc hconn) d.U₀ d.minimal.1
     d.minimal.2.1 hcrit
   -- the two numbers `β = B₃ε₁` and `ρ = C_mm‖B‖`
-  set B := supportDeviation hG SY Q.P Q.m₁_le Y U (supportMove U A') with hBdef
+  set B := supportDeviation hG SY Q.P Q.m₁_le Ys U (supportMove U A') with hBdef
   set β := Q.P.B₃ * ε₁ with hβdef
   set ρ := Q.P.Cmm * ‖B‖ with hρdef
   have hβ0 : 0 ≤ β := by rw [hβdef, e_B₃]; positivity
@@ -333,7 +335,7 @@ theorem layerPair_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
   refine ⟨hcA, htA, hRe, hw, h18, hAd, ?_, ?_, ?_⟩
   · -- the field
     intro x hx μ ν
-    refine (layerPair_field G hG S n Q hn hS2 h27 hmc hM Y U (supportMove U A') d hBlie x hx μ ν).trans ?_
+    refine (layerPair_field G hG S n Q hn hS2 h27 hmc hM Y Ys U (supportMove U A') d hBlie x hx μ ν).trans ?_
     have : 2 * Q.P.Cmm * ‖B‖ ≤ 2 * Kρ * α₁ := by
       have := mul_le_mul_of_nonneg_left hρs (by norm_num : (0 : ℝ) ≤ 2)
       rw [hρdef] at this; linarith only [this]
@@ -346,9 +348,9 @@ theorem layerPair_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     intro μ ν x hμν hx
     have hsq0 : 0 ≤ (a0 S / plaqUnit S μ ν x) ^ 2 := sq_nonneg _
     refine ⟨?_, ?_⟩
-    · exact (layerPair_U0_plaq G hG hGc hconn S n Q hn hS2 h27 hmc hM Y U _ d hOrbit μ ν x hμν hx).trans
+    · exact (layerPair_U0_plaq G hG hGc hconn S n Q hn hS2 h27 hmc hM Y Ys U _ d hOrbit μ ν x hμν hx).trans
         (mul_le_mul_of_nonneg_right hβC hsq0)
-    · refine (layerPair_critical_plaq G hG hGc hconn S n Q hn hS2 h27 hmc hM Y U _ d hOrbit hBlie hβ0
+    · refine (layerPair_critical_plaq G hG hGc hconn S n Q hn hS2 h27 hmc hM Y Ys U _ d hOrbit hBlie hβ0
         (hNβ.trans m9) (by
           have e : 2 * Q.P.Cmm * ‖B‖ ≤ 1 / 512 := by
             rw [show 2 * Q.P.Cmm * ‖B‖ = 2 * ρ by rw [hρdef]; ring]
@@ -358,10 +360,10 @@ theorem layerPair_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
       have : β + 10 * (2 * Q.P.Cmm * ‖B‖) = β + 20 * ρ := by rw [hρdef]; ring
       rw [this]; exact hβρC
   · -- the currents
-    intro μ x hx
-    refine ⟨(layerPair_U0_current G hG hGc hconn S n Q hn hS2 h27 hmc hM Y U _ d hOrbit μ x hx).trans hβC, ?_⟩
-    refine (layerPair_critical_current G hG hGc hconn S n Q hn hS2 h27 hmc hM Y hRM U _ d hOrbit hBlie hβ0
-      (hL2β.trans m8) (hLρ.trans m8) μ x hx).trans ?_
+    intro μ x hx hSix
+    refine ⟨(layerPair_U0_current G hG hGc hconn S n Q hn hS2 h27 hmc hM Y Ys U _ d hOrbit μ x hx hSix).trans hβC, ?_⟩
+    refine (layerPair_critical_current G hG hGc hconn S n Q hn hS2 h27 hmc hM Y Ys hRM U _ d hOrbit hBlie hβ0
+      (hL2β.trans m8) (hLρ.trans m8) μ x hx hSix).trans ?_
     have hρβ : ρ + β ≤ 1 := by linarith only [hρ1, hβ1, m9]
     exact (crit_current_arith hβ0 hρ0 (by exact_mod_cast (Nat.zero_le _)) hρβ).trans hcurC
 

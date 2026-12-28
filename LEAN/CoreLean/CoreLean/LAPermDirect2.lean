@@ -140,13 +140,13 @@ theorem directFnsAgree_perm {GG : GaugeGroup N} (hG : GG.LieInput) (hGc : IsClos
       (hN4 : 4 * (G.T.L ^ G.n + 2) < SequenceAverages.N0 G.T) (hN4' : 4 * (G.T'.L ^ G.n + 2) < SequenceAverages.N0 G.T')
       {αr₀ αr₁ E₀ κr : ℝ} (hαr₀ : 0 < αr₀) (hαr₁ : 0 < αr₁) (hαr₀a : αr₀ ≤ a) (hαr₁a : αr₁ ≤ a)
       (E : ℕ → TermFamily (N := N) G.S) (E' : ℕ → TermFamily (N := N) G.S')
-      (TR : ∀ j : ℕ, RegularTerms (S := G.S) Q j αr₀ αr₁ E₀ κr) (hET : ∀ j, E j = (TR j).E)
-      (TR' : ∀ j : ℕ, RegularTerms (S := G.S') Q' j αr₀ αr₁ E₀ κr) (hET' : ∀ j, E' j = (TR' j).E)
+      (TR : ∀ j : ℕ, OldFamily (S := G.S) Q j αr₀ αr₁ E₀ κr) (hET : ∀ j, E j = (TR j).E)
+      (TR' : ∀ j : ℕ, OldFamily (S := G.S') Q' j αr₀ αr₁ E₀ κr) (hET' : ∀ j, E' j = (TR' j).E)
       (hE : ∀ (j : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))) (z : Tor (ellT G.T.L G.T.mT)),
         (OldTerm.triple j X z : OldTerm G.S).Mem OD →
         (∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ X → G.T.ef x ∈ centreYc G.S G.n G.mw G.hmw G.hC Y) →
         ∀ (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' (G.domMap j X))
-          (p : PairOn (N := N) G.T X), p ∈ pairSpace₂ Q j X αr₀ αr₁ → (∀ b, p.1 b ∈ GG.carrier) → (∀ b, p.2 b ∈ GG.lie) →
+          (p : PairOn (N := N) G.T X), p ∈ (TR j).dom.set X → (∀ b, p.1 b ∈ GG.carrier) → (∀ b, p.2 b ∈ GG.lie) →
         E' j (G.domMap j X) (pairPush hXX hXX' p) (G.cellMap z) = E j X p z)
       {Z : Set (Tor (ellT G.T.L G.T.mT))} {Z' : Set (Tor (ellT G.T'.L G.T'.mT))} (hZZ : fineSet G.T Z ⊆ G.X)
       (hZZ' : G.τ.map '' fineSet G.T Z = fineSet G.T' Z') (q : PairOn (N := N) G.T Z) (hq₁ : ∀ b, q.1 b ∈ GG.carrier)
@@ -157,8 +157,12 @@ theorem directFnsAgree_perm {GG : GaugeGroup N} (hG : GG.LieInput) (hGc : IsClos
       {α₀' α₁' : ℝ} (hα₀'0 : 0 ≤ α₀') (hα₁'0 : 0 ≤ α₁') (h6 : 6 * α₀' ≤ G.S.L * αr₀) (h2 : 2 * α₁' ≤ G.S.L * αr₁)
       (Ux : SupportedConfig G.S (fineSet G.S Z) N) (A' : XBonds G.S Z → Matrix (Fin N) (Fin N) ℂ)
       (hrep : PairSpaceRep Q (G.n + 1) Z α₀' α₁' α₀' q Ux A')
+      (harg : ∀ j X z, (OldTerm.triple j X z).Mem OD → hatCells G.S G.n G.mw G.hmw G.hC hmn X ⊆ Y →
+        (restrictPairTo G.S Z X q, restrictRealTo G.S Z X Ux) ∈ (TR j).dom.arg X)
       (Ux' : SupportedConfig G.S' (fineSet G.S' Z') N) (A'' : XBonds G.S' Z' → Matrix (Fin N) (Fin N) ℂ)
       (hrep' : PairSpaceRep Q' (G.n + 1) Z' α₀' α₁' α₀' (pairPush hZZ hZZ' q) Ux' A'')
+      (harg' : ∀ j X z, (OldTerm.triple j X z).Mem OD' → hatCells G.S' G.n G.mw G.hmw' G.hC' hmn' X ⊆ Y.image G.cellMap →
+        (restrictPairTo G.S' Z' X (pairPush hZZ hZZ' q), restrictRealTo G.S' Z' X Ux') ∈ (TR' j).dom.arg X)
       (U : Config N (SequenceAverages.N0 G.T)) (U' : Config N (SequenceAverages.N0 G.T'))
       (hUG : ∀ μ x, U μ x ∈ GG.carrier) (hUG' : ∀ μ x, U' μ x ∈ GG.carrier)
       (hUZ : ∀ μ x, x ∈ SequenceOperators.bondsOf (fineSet G.S Z) μ → U μ x = supportedConfigValue G.S (fineSet G.S Z) Ux μ x)
@@ -174,7 +178,7 @@ theorem directFnsAgree_perm {GG : GaugeGroup N} (hG : GG.LieInput) (hGc : IsClos
   refine ⟨min a₁ a₂, min c₁ c₂ / 3, lt_min ha₁ ha₂, by positivity, ?_⟩
   intro G hmM hvd hdN hdN' hmn hab' hmn' hMs hMs' hsm hsm' h3s Y hR OD OD' hNt T hT Q Q' hSL hSL' hSame hSame' hϱ hϱ' hMQ hMQ'
     hβd0 hβQ hRS hRS' hΩ2 hΩ2' hML2 hML2' hN4 hN4' αr₀ αr₁ E₀ κr hαr₀ hαr₁ hαr₀a hαr₁a E E' TR hET TR' hET' hE Z Z' hZZ hZZ' q
-    hq₁ hq₂ hZq hYZ hZq' hYZ' α₀' α₁' hα₀'0 hα₁'0 h6 h2 Ux A' hrep Ux' A'' hrep' U U' hUG hUG' hUZ hUZ' hUU η hη j X z i hk H H'
+    hq₁ hq₂ hZq hYZ hZq' hYZ' α₀' α₁' hα₀'0 hα₁'0 h6 h2 Ux A' hrep harg Ux' A'' hrep' harg' U U' hUG hUG' hUZ hUZ' hUU η hη j X z i hk H H'
     hHl hFB hHH
   have hm0 : 0 < min αr₀ αr₁ := lt_min hαr₀ hαr₁
   -- the term and its image
@@ -195,6 +199,8 @@ theorem directFnsAgree_perm {GG : GaugeGroup N} (hG : GG.LieInput) (hGc : IsClos
       fun x hx w hw => hdeep x hx w fun ν => (hw ν).trans (by linarith only [hP0])
   have hcY' : hatCells G.S' G.n G.mw G.hmw' G.hC' hmn' (G.domMap j X) ⊆ Y.image G.cellMap := by
     rw [hcc']; exact Finset.image_subset_image hcc0
+  have hargX := harg j X z hτ hcc0
+  have hargX' := harg' _ _ _ hτ' hcY'
   obtain ⟨hj1, hjn, hzZ, hXl, hzX, hXΛ⟩ := hτ
   obtain ⟨-, -, hzZ', hXl', hzX', hXΛ'⟩ := hτ'
   -- `X ⊂ X̂ ⊂ Y ⊂ Z` and the image
@@ -219,6 +225,7 @@ theorem directFnsAgree_perm {GG : GaugeGroup N} (hG : GG.LieInput) (hGc : IsClos
   have hpush := restrictPairTo_push hZZ hZZ' hXX hfine q
   have hq'' := (congrArg (fun p => PairSpaceRep Q' j (G.domMap j X) (αr₀ / 2) (αr₁ / 2) (αr₀ / 2) p
     (restrictRealTo G.S' Z' (G.domMap j X) Ux') (restrictFormTo G.S' Z' (G.domMap j X) A'')) hpush).mp hq'
+  have hargX'' := (congrArg (fun p => (p, restrictRealTo G.S' Z' (G.domMap j X) Ux') ∈ (TR' j).dom.arg (G.domMap j X)) hpush).mp hargX'
   have hUX : ∀ μ x, x ∈ SequenceOperators.bondsOf (fineSet G.S X) μ →
       U μ x = supportedConfigValue G.S (fineSet G.S X) (restrictRealTo G.S Z X Ux) μ x := fun μ x hx => by
     rw [hUZ μ x ⟨hXZ hx.1, hXZ hx.2⟩]
@@ -309,19 +316,19 @@ theorem directFnsAgree_perm {GG : GaugeGroup N} (hG : GG.LieInput) (hGc : IsClos
       rw [Pi.add_apply]
       have t := abs_add_le (w ν) (w' ν)
       linarith only [t, hw ν, hw' ν, hP4]) i hi)
-    (fun w hw => (congrArg (KMoved hG Q j αr₀ αr₁ i (restrictPairTo G.T Z X q))
+    (fun w hw => (congrArg (KMoved hG (TR j).dom i (restrictPairTo G.T Z X q))
       (formProj_of_mem hG (fieldLine_lieC hG hHl w))).mp
       (hKM G.S G.n Q hSL hSame hϱ hMQ (by omega) hαr₀.le hαr₁.le (hαr₀a.trans (min_le_right _ _)) (hαr₁a.trans (min_le_right _ _))
-        (TR j) hXl hz1 hh hcζ.le hh2 i hζ hq hN2j hN4j hUX hη.le (fieldLine_lieC hG hHl w) (hF w hw)))
-    (fun w hw => (congrArg (KMoved hG Q' j αr₀ αr₁ (gidxMap hmM hvd hdN hdN' hMs hMs' hsm hsm' i) (pairPush hXX hfine (restrictPairTo G.T Z X q)))
+        (TR j) hXl hz1 hh hcζ.le hh2 i hζ ⟨hq, hargX⟩ hN2j hN4j hUX hη.le (fieldLine_lieC hG hHl w) (hF w hw)))
+    (fun w hw => (congrArg (KMoved hG (TR' j).dom (gidxMap hmM hvd hdN hdN' hMs hMs' hsm hsm' i) (pairPush hXX hfine (restrictPairTo G.T Z X q)))
       (formProj_of_mem hG (fieldLine_lieC hG hH1l w))).mp
       (hKM G.S' G.n Q' hSL' hSame' hϱ' hMQ' (by omega) hαr₀.le hαr₁.le (hαr₀a.trans (min_le_right _ _)) (hαr₁a.trans (min_le_right _ _))
-        (TR' j) hXl' hz1' hh hcζ.le hh2 _ hζ' hq'' hN2j' hN4j' hUX' hη.le (fieldLine_lieC hG hH1l w) (hF' w hw)))
+        (TR' j) hXl' hz1' hh hcζ.le hh2 _ hζ' ⟨hq'', hargX''⟩ hN2j' hN4j' hUX' hη.le (fieldLine_lieC hG hH1l w) (hF' w hw)))
     (fun w hw => (KDirectP_analyticAt hDT Q hSL hSame hϱ hMQ (by omega) hαr₀.le hαr₁.le (hαr₀a.trans (min_le_left _ _))
-      (hαr₁a.trans (min_le_left _ _)) (TR j) hXl hz1 hh hcζ.le hh1 i hζ hq hN2j hN4j hβd0 hUG hUX hη0 hη
+      (hαr₁a.trans (min_le_left _ _)) (TR j) hXl hz1 hh hcζ.le hh1 i hζ ⟨hq, hargX⟩ hN2j hN4j hβd0 hUG hUX hη0 hη
       (fieldLine_lieC hG hHl w) (hF w hw)).differentiableAt)
     (fun w hw => (KDirectP_analyticAt hDT Q' hSL' hSame' hϱ' hMQ' (by omega) hαr₀.le hαr₁.le (hαr₀a.trans (min_le_left _ _))
-      (hαr₁a.trans (min_le_left _ _)) (TR' j) hXl' hz1' hh hcζ.le hh1 _ hζ' hq'' hN2j' hN4j' (hβd0.trans_eq hβQ.symm) hUG' hUX' hη0 hη
+      (hαr₁a.trans (min_le_left _ _)) (TR' j) hXl' hz1' hh hcζ.le hh1 _ hζ' ⟨hq'', hargX''⟩ hN2j' hN4j' (hβd0.trans_eq hβQ.symm) hUG' hUX' hη0 hη
       (fieldLine_lieC hG hH1l w) (hF' w hw)).differentiableAt)
 
 end WGrid

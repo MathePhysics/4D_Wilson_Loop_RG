@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.SS3
-public import CoreLean.HolderTelescope
+public import CoreLean.LR2
+public import CoreLean.P3B8
 
 @[expose] public section
 

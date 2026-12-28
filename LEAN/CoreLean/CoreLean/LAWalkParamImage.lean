@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.GridBIW2
 public import CoreLean.GridDG31
 public import CoreLean.LANormTransport
 public import CoreLean.LACellEquiv

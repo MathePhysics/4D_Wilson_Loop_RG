@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.MW3
+public import CoreLean.MW4b2a
 public import CoreLean.US6c
 
 @[expose] public section
@@ -90,50 +92,67 @@ lemma qg1q_symm (D : Set Fine) (Φ : Quad S N) (u v : LBond S → Mat) :
     _ = pairForm1 (aC S) (Qsa u) (G1 (Qsa v)) := pairForm1_symm _ _ _
     _ = pairLB S N u (Qa (G1 (Qsa v))) := QseqStar_spec S _ _ _ _ _
 
-/-- **`(QG₁Q^*)^{-1}` is symmetric** for the pairing of the data on the layers. -/
-lemma qg1qInv_symm (D : Set Fine) (Φ : Quad S N) (u v : LBond S → Mat) :
-    pairLB S N (cinv (piFun hG (LBond S)) (Qseq S (fun _ => True) logM Φ.U ∘ₗ g1D hG D Φ ∘ₗ
+/-- **`(QG₁Q^*)^{-1}` on the bonds of `Ω_D` is symmetric** for the pairing of the data on the layers. -/
+lemma qg1qInv_symm (ΩD : Set (Tor (ellT S.L S.mT))) (D : Set Fine) (Φ : Quad S N) (u v : LBond S → Mat) :
+    pairLB S N (cinv (piRet hG S ΩD) (Qseq S (fun _ => True) logM Φ.U ∘ₗ g1D hG D Φ ∘ₗ
         QseqStar S (fun _ => True) logM Φ.U) u) v =
-      pairLB S N u (cinv (piFun hG (LBond S)) (Qseq S (fun _ => True) logM Φ.U ∘ₗ g1D hG D Φ ∘ₗ
+      pairLB S N u (cinv (piRet hG S ΩD) (Qseq S (fun _ => True) logM Φ.U ∘ₗ g1D hG D Φ ∘ₗ
         QseqStar S (fun _ => True) logM Φ.U) v) :=
-  cinv_symm_all _ (piFun_idem hG _) (fun x y => CriticalSequence.piFun_symm hG _ x y) (fun a b _ _ => qg1q_symm hG D Φ a b) u v
+  cinv_symm_all _ (piRet_idem hG) (fun x y => piRet_symm hG _ x y) (fun a b _ _ => qg1q_symm hG D Φ a b) u v
 
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+variable {ΩD : Set (Tor (ellT S.L S.mT))}
+
+local notation "DD" => S.ef ⁻¹' ΩD
 
 /-- **`⟨H₁x, 𝐉⟩ = ⟨x, Inv₁QG₁𝐉⟩`**, `H₁ = G₁Q^*(QG₁Q^*)^{-1}` with the layer inverse (the operator of the form of the
 unit lattice), where `G₁` of the form is that of the statement, the layer inverse of `QG₁Q^*` is `Inv₁∘π`, the compressed
-inverse is `Inv₁π`, and `Q` maps the compressed forms to `𝔤^c`. -/
-theorem h1_current (Φ : Quad S N) (hd : dirichletG1 hG Set.univ Φ.U Φ.J = g1D hG DD Φ)
+inverse is `Inv₁π`, `Inv₁` is an operator on the bonds of `Ω_D`, and `Q` maps the compressed forms to `𝔤^c`. -/
+theorem h1_current (Φ : Quad S N) (hd : dirichletG1 hG ΩD Φ.U Φ.J = g1D hG DD Φ)
     (Inv₁ : (LBond S → Mat) →L[ℂ] (LBond S → Mat))
-    (hl : ∀ ν, retainedLayerInverseL hG Set.univ Φ.U (g1D hG DD Φ) ν = Inv₁ (projD hG S ν))
-    (hc : cinv (piFun hG (LBond S)) (Qseq S (fun _ => True) logM Φ.U ∘ₗ g1D hG DD Φ ∘ₗ
-      QseqStar S (fun _ => True) logM Φ.U) = (Inv₁ : (LBond S → Mat) →ₗ[ℂ] (LBond S → Mat)) * piFun hG (LBond S))
+    (hs : Inv₁ = (restrBonds (retainedLayerBonds S ΩD)).comp (Inv₁.comp (restrBonds (retainedLayerBonds S ΩD))))
+    (hl : ∀ ν, retainedLayerInverseL hG ΩD Φ.U (g1D hG DD Φ) ν = Inv₁ (projD hG S ν))
+    (hc : cinv (piRet hG S ΩD) (Qseq S (fun _ => True) logM Φ.U ∘ₗ g1D hG DD Φ ∘ₗ
+      QseqStar S (fun _ => True) logM Φ.U) = (Inv₁ : (LBond S → Mat) →ₗ[ℂ] (LBond S → Mat)) * piRet hG S ΩD)
     (hQ : ∀ (x : F1) (c : LBond S), Qseq S (fun _ => True) logM Φ.U (piF1 hG DD x) c ∈ G.lieC)
     (x : LBond S → Mat) :
-    pairForm1 (aC S) (dirichletH1 hG Set.univ Φ.U Φ.J x) Φ.J =
+    pairForm1 (aC S) (dirichletH1 hG ΩD Φ.U Φ.J x) Φ.J =
       pairLB S N x (Inv₁ (Qseq S (fun _ => True) logM Φ.U (g1D hG DD Φ Φ.J))) := by
   set Qa := Qseq S (fun _ => True) logM Φ.U
   set Qsa := QseqStar S (fun _ => True) logM Φ.U
   set G1 := g1D hG DD Φ
-  set C := cinv (piFun hG (LBond S)) (Qa ∘ₗ G1 ∘ₗ Qsa)
+  set C := cinv (piRet hG S ΩD) (Qa ∘ₗ G1 ∘ₗ Qsa)
+  -- `Inv₁` reads the retained bonds only
+  have hr : ∀ y, Inv₁ (restrBonds (retainedLayerBonds S ΩD) y) = Inv₁ y := fun y => by
+    have h1 := DFunLike.congr_fun hs (restrBonds (retainedLayerBonds S ΩD) y)
+    have h2 := DFunLike.congr_fun hs y
+    have h3 : restrBonds (N := N) (retainedLayerBonds S ΩD) (restrBonds (retainedLayerBonds S ΩD) y) =
+        restrBonds (retainedLayerBonds S ΩD) y := funext fun c => by
+      rw [restr_apply, restr_apply]
+      split_ifs <;> rfl
+    refine h1.trans (Eq.trans ?_ h2.symm)
+    exact congrArg (fun z => restrBonds (retainedLayerBonds S ΩD) (Inv₁ z)) h3
+  have hC0 : ∀ ν, C ν = Inv₁ (piRet hG S ΩD ν) := fun ν => LinearMap.congr_fun hc ν
   have hC : ∀ ν, C ν = Inv₁ (projD hG S ν) := fun ν => by
-    show C ν = Inv₁ (piFun hG (LBond S) ν)
-    rw [hc]
-    rfl
-  have e1 : dirichletH1 hG Set.univ Φ.U Φ.J x = G1 (Qsa (C x)) := by
+    rw [hC0, ← hr (projD hG S ν)]
+    refine congrArg Inv₁ (funext fun c => ?_)
+    rw [restr_apply]
+    by_cases hc' : c ∈ retainedLayerBonds S ΩD
+    · rw [if_pos hc', piRet_of_mem hG hc']
+      rfl
+    · rw [if_neg hc', piRet_of_notMem hG hc']
+  have e1 : dirichletH1 hG ΩD Φ.U Φ.J x = G1 (Qsa (C x)) := by
     simp only [dirichletH1, LinearMap.comp_apply, hd, hl, hC]
     rfl
-  have hpi : piFun hG (LBond S) (Qa (G1 Φ.J)) = Qa (G1 Φ.J) :=
-    pi_qf hG Φ.U DD (DeltaAD S hG (fun _ => True) logM Φ.U 1 DD (aC_ne S) - deltaPiD hG DD Φ -
+  have hpi : piRet hG S ΩD (Qa (G1 Φ.J)) = restrBonds (retainedLayerBonds S ΩD) (Qa (G1 Φ.J)) :=
+    pi_qf hG ΩD Φ.U DD (DeltaAD S hG (fun _ => True) logM Φ.U 1 DD (aC_ne S) - deltaPiD hG DD Φ -
       pcalTD hG DD Φ ∘ₗ delta2D hG DD Φ ∘ₗ pcalD hG DD Φ) hQ Φ.J
-  calc pairForm1 (aC S) (dirichletH1 hG Set.univ Φ.U Φ.J x) Φ.J = pairForm1 (aC S) (G1 (Qsa (C x))) Φ.J := by
+  calc pairForm1 (aC S) (dirichletH1 hG ΩD Φ.U Φ.J x) Φ.J = pairForm1 (aC S) (G1 (Qsa (C x))) Φ.J := by
         rw [e1]
     _ = pairForm1 (aC S) (Qsa (C x)) (G1 Φ.J) := g1D_symm hG DD Φ _ _
     _ = pairLB S N (C x) (Qa (G1 Φ.J)) := QseqStar_spec S _ _ _ _ _
-    _ = pairLB S N x (C (Qa (G1 Φ.J))) := qg1qInv_symm hG DD Φ _ _
+    _ = pairLB S N x (C (Qa (G1 Φ.J))) := qg1qInv_symm hG ΩD DD Φ _ _
     _ = pairLB S N x (Inv₁ (Qa (G1 Φ.J))) := by
-        rw [hC]
-        exact congrArg (fun z => pairLB S N x (Inv₁ z)) hpi
+        rw [hC0, hpi, hr]
 
 end WalkFamilies
 end CoreLean

@@ -40,8 +40,7 @@ theorem jacC_quad {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       ∀ (𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) (N := N)),
       (∀ q, 𝔔 q 0 ⊆ QSmall G c 9 q) →
@@ -81,7 +80,7 @@ theorem jacC_quad {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc
   set c := min (min c₁ c₂) (min c₃ (min c₄ c₅)) with hcd
   have hc : 0 < c := lt_min (lt_min hc₁ hc₂) (lt_min hc₃ (lt_min hc₄ hc₅))
   refine ⟨c, Cb, hc, hCb, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hML hR8 𝔔 h𝔔 U v W _ _ φ cset bset hcO c₀ hc₀ q hq hqn w₀ hΦ hbox g A₀
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hML hR8 𝔔 h𝔔 U v W _ _ φ cset bset hcO c₀ hc₀ q hq hqn w₀ hΦ hbox g A₀
     hA hdet
   have hroom : 4 * hS S + 2 ≤ nn (hS S) S.mT S.k n := le_trans (by omega) (hlev n)
   -- the smallness at `□`

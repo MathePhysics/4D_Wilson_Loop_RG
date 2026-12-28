@@ -54,19 +54,33 @@ def CritCubeData {hG : G.LieInput} {S : SeqDom} (Q : PairSetting hG S) {n : ℕ}
         (pairConfig S (restrictPair S (cube0 S m k.1) UY (current (aC S) hG UY))).gauge (cubeTheta g (restrictPair S (cube0 S m k.1) UY (current (aC S) hG UY)) (restrictSupport S (fineSet S (cube0 S m k.1)) U₀) (restrictForm S (cube0 S m k.1) F)) μ x = expU ((Complex.I * aC S) • g.h (restrictPair S (cube0 S m k.1) UY (current (aC S) hG UY)) (restrictSupport S (fineSet S (cube0 S m k.1)) U₀) (restrictForm S (cube0 S m k.1) F) μ x))
 
 /-- **Continuity in a parameter** (`prop:localised-action`(iv)): for every family `y ↦ T(y)` of regular terms with the
-constants `α₀, α₁, E₀, κ`, continuous in `y` at the real pairs of `pairSpace₂`, coefficients `y ↦ β(y)` continuous in
+constants `α₀, α₁, E₀, κ` on the class of pairs `𝔡`, continuous in `y` at the real pairs of the class, coefficients `y ↦ β(y)` continuous in
 `y`, and every continuous family of fields `y ↦ 𝓗(y)` with `𝓗(y₀) = 𝓗₀`, the function `y ↦ K(E(y), β(y), 𝓗(y))` is
-continuous at `y₀`. -/
-def ParamCont {hG : G.LieInput} {S : SeqDom} (Q : PairSetting hG S) (α₀ α₁ E₀ κ : ℝ)
+continuous at `y₀`; and every linear relation between such families and coefficients holds for `K` at `𝓗₀` (`LinRel`). -/
+def ParamCont {hG : G.LieInput} {S : SeqDom} {Q : PairSetting hG S} {α₀ α₁ : ℝ} (𝔡 : ∀ j : ℕ, TermDomain Q j α₀ α₁) (E₀ κ : ℝ)
     (K : (ℕ → TermFamily (N := N) S) → (ℕ → ℝ) → Form1 N (SequenceAverages.N0 S) → ℂ)
     (H₀ : Form1 N (SequenceAverages.N0 S)) : Prop :=
-  ∀ {Y : Type} [TopologicalSpace Y] (Ef : Y → ℕ → TermFamily (N := N) S) (βf : Y → ℕ → ℝ)
-    (Tf : Y → ∀ j : ℕ, RegularTerms (S := S) Q j α₀ α₁ E₀ κ), (∀ y j, Ef y j = (Tf y j).E) →
+  (∀ {Y : Type} [TopologicalSpace Y] (Ef : Y → ℕ → TermFamily (N := N) S) (βf : Y → ℕ → ℝ)
+    (Tf : Y → ∀ j : ℕ, OldFamily (S := S) Q j α₀ α₁ E₀ κ), (∀ y j, Ef y j = (Tf y j).E) → (∀ y j, (Tf y j).dom = 𝔡 j) →
     (∀ j, Continuous fun y => βf y j) →
-    (∀ j X, IsLocDomain S j X → ∀ z, ∀ q ∈ pairSpace₂ Q j X α₀ α₁, (∀ b, q.1 b ∈ G.carrier) →
+    (∀ j X, IsLocDomain S j X → ∀ z, ∀ q, (∀ y, q ∈ (Tf y j).dom.set X) → (∀ b, q.1 b ∈ G.carrier) →
       (∀ b, q.2 b ∈ G.lie) → Continuous fun y => (Tf y j).E X q z) →
     ∀ (Hc : Y → Form1 N (SequenceAverages.N0 S)), Continuous Hc → ∀ y₀, Hc y₀ = H₀ →
-      ContinuousAt (fun y => K (Ef y) (βf y) (Hc y)) y₀
+      ContinuousAt (fun y => K (Ef y) (βf y) (Hc y)) y₀) ∧
+  LinRel 𝔡 E₀ κ (fun E' β' => K E' β' H₀)
+
+/-- **The two properties at a pair `q`**: `ParamCont` if `q` is real, and the linearity in the old terms at every `q`. -/
+def RealCont {hG : G.LieInput} {S : SeqDom} {Q : PairSetting hG S} {X : Set (Tor (ellT S.L S.mT))} (q : PairOn (N := N) S X)
+    {α₀ α₁ : ℝ} (𝔡 : ∀ j : ℕ, TermDomain Q j α₀ α₁) (E₀ κ : ℝ)
+    (K : (ℕ → TermFamily (N := N) S) → (ℕ → ℝ) → Form1 N (SequenceAverages.N0 S) → ℂ)
+    (H₀ : Form1 N (SequenceAverages.N0 S)) : Prop :=
+  ((∀ b, q.1 b ∈ G.carrier) → (∀ b, q.2 b ∈ G.lie) → ParamCont 𝔡 E₀ κ K H₀) ∧ LinRel 𝔡 E₀ κ (fun E' β' => K E' β' H₀)
+
+theorem ParamCont.real {hG : G.LieInput} {S : SeqDom} {Q : PairSetting hG S} {X : Set (Tor (ellT S.L S.mT))}
+    (q : PairOn (N := N) S X) {α₀ α₁ : ℝ} {𝔡 : ∀ j : ℕ, TermDomain Q j α₀ α₁} {E₀ κ : ℝ}
+    {K : (ℕ → TermFamily (N := N) S) → (ℕ → ℝ) → Form1 N (SequenceAverages.N0 S) → ℂ}
+    {H₀ : Form1 N (SequenceAverages.N0 S)} (h : ParamCont 𝔡 E₀ κ K H₀) : RealCont q 𝔡 E₀ κ K H₀ :=
+  ⟨fun _ _ => h, h.2⟩
 
 open Classical in
 /-- **`𝖪_□` at the critical pairs of a holomorphic family is holomorphic** (see the module documentation). -/
@@ -94,7 +108,7 @@ theorem critK_family_analyticAt (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
       {W : Set (Form1 N (SequenceAverages.N0 S))} (hW : IsOpen W)
       (hD : ∀ t ∈ O, CritCubeData Q m hm k C₁₇ g U₀ (AverageHolo.moveC U₀ (aC S • Ff t)) (Ff t))
       {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T' : ∀ j : ℕ, RegularTerms (S := S) Q j α₀ α₁ E₀ κ), (∀ j, E j = (T' j).E) →
+    ∀ (T' : ∀ j : ℕ, OldFamily (S := S) Q j α₀ α₁ E₀ κ), (∀ j, E j = (T' j).E) →
     ∀ (η : ℝ), 0 < η →
       (∀ t ∈ O, ∀ H ∈ W, (∀ μ x, formProj hG H μ x ∈ G.lieC) ∧
         FieldBounds S (cube4 S m k.1) m (pairConfig S (restrictPair S (cube0 S m k.1) (AverageHolo.moveC U₀ (aC S • Ff t)) (current (aC S) hG (AverageHolo.moveC U₀ (aC S • Ff t))))) Q.βd η (formProj hG H)) →
@@ -102,7 +116,7 @@ theorem critK_family_analyticAt (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
     ∀ {t₀ : T} {H₀ : Form1 N (SequenceAverages.N0 S)}, t₀ ∈ O → H₀ ∈ W →
       AnalyticAt ℂ (fun p : T × Form1 N (SequenceAverages.N0 S) =>
         critK Q OD E β m k cZ g (AverageHolo.moveC U₀ (aC S • Ff p.1)) U₀ (Ff p.1) p.2) (t₀, H₀) ∧
-      ParamCont Q α₀ α₁ E₀ κ (fun E' β' H => critK Q OD E' β' m k cZ g (AverageHolo.moveC U₀ (aC S • Ff t₀)) U₀ (Ff t₀) H)
+      ParamCont (fun j => (T' j).dom) E₀ κ (fun E' β' H => critK Q OD E' β' m k cZ g (AverageHolo.moveC U₀ (aC S • Ff t₀)) U₀ (Ff t₀) H)
         H₀ := by
   obtain ⟨c₀, a, Cct, hc₀, ha, hCct, hKP⟩ := critK_pair_differentiable.{0} G hG hGc hconn hN R₀ hL11 P₀ hP₀
   refine ⟨c₀, a, Cct, hc₀, ha, hCct, ?_⟩
@@ -115,12 +129,13 @@ theorem critK_family_analyticAt (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
   refine ⟨(HoloOsgood.analyticOnNhd_of_differentiableOn (hO.prod hW) ?_) (t₀, H₀) ⟨ht₀, hH₀⟩, ?_⟩
   swap
   · -- the continuity at `(t₀, 𝓗₀)`: the last conjunct of `critK_pair_differentiable` at `P𝓗₀`
-    intro Y _ Ef βf Tf hETf hβc hEc Hc hHc y₀ hy₀
     obtain ⟨hq, hh1, hh2, hh3, hland, hgauge⟩ := hD t₀ ht₀
     obtain ⟨hHl, hFB⟩ := hHW t₀ ht₀ H₀ hH₀
-    exact (hKP S Q hSL hSame hϱ hM hβd h10 hM6 hn hR hΩ hL OD E β cZ m hm hm1 k c hα₀' hα₁' hsm C₁₇ g hgw hC₁₇ h16
+    have hP := (hKP S Q hSL hSame hϱ hM hβd h10 hM6 hn hR hΩ hL OD E β cZ m hm hm1 k c hα₀' hα₁' hsm C₁₇ g hgw hC₁₇ h16
       hdec U₀ _ (Ff t₀) rfl hq hh1 hh2 hh3 hland hgauge hα₀ hα₁ hα₀a hα₁a T' hET (formProj hG H₀) η hη hHl hFB hC1
-      hC2).2 Ef βf Tf hETf hβc hEc Hc hHc y₀ (by rw [hy₀])
+      hC2).2
+    exact ⟨fun {Y} _ Ef βf Tf hETf hdom hβc hEc Hc hHc y₀ hy₀ => hP.1 Ef βf Tf hETf hβc hEc Hc hHc y₀ (by rw [hy₀]),
+      hP.2 _ H₀ rfl⟩
   intro p hp
   obtain ⟨ht, hH⟩ := hp
   obtain ⟨hq, hh1, hh2, hh3, hland, hgauge⟩ := hD p.1 ht

@@ -29,12 +29,12 @@ open scoped Classical
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ (Fine → Mat)
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 
 omit [NeZero N] in
 /-- A term `oneCubeT` vanishes off `𝐁` if the operators of the cubes of `𝒟` do. -/
@@ -74,13 +74,13 @@ theorem cube_src_families (he : 2 ≤ e) (hm2 : 2 ≤ m')
     (hHZ1 : ∀ (q : Cube S hM hR) (hq : (toDomainsDirichlet S hM hR hD).InD q) (U : Config N (SequenceAverages.N0 S))
       (α α₁ : ℝ), 0 ≤ α → 0 ≤ α₁ → α + α₁ ≤ c → smallCfg G q.1 (enl q 9) U α α₁ →
       HasBlockBound (pointDataKind (N := N) (S := S)) sourceKind U
-        (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
+        (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM hD hq U *
           Q1op hG hM hR hme heM hD q U : Op) (enl q 6) bZ1 (-4) (θ / 2 / 2))
     (hHZ2 : ∀ (q : Cube S hM hR) (hq : (toDomainsDirichlet S hM hR hD).InD q) (U : Config N (SequenceAverages.N0 S))
       (α α₁ : ℝ), 0 ≤ α → 0 ≤ α₁ → α + α₁ ≤ c → smallCfg G q.1 (enl q 9) U α α₁ →
       HasBlockBound (pointDataKind (N := N) (S := S)) sourceKind U
-        (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-          Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Q1op hG hM hR hme heM hD q U : Op) (enl q 6) bZ2 (-2)
+        (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM hD hq U *
+          Gqaop hM hR hme heM hD hq U * Q1op hG hM hR hme heM hD q U : Op) (enl q 6) bZ2 (-2)
         (θ / 2 / 2))
     (hHE : ∀ (q : Cube S hM hR) (_ : (toDomainsDirichlet S hM hR hD).InD q) (U : Config N (SequenceAverages.N0 S))
       (α α₁ : ℝ), 0 ≤ α → 0 ≤ α₁ → α + α₁ ≤ c → smallCfg G q.1 (enl q 9) U α α₁ →
@@ -92,11 +92,11 @@ theorem cube_src_families (he : 2 ≤ e) (hm2 : 2 ≤ m')
       IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
         bZ1 (-4) (θ / 2 / 2) (cubeWalk hD RW 2 hRW) (fun _ => bZ1)
         (fun q => oneCubeT (hD := hD) (fun q hq U => (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-          Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Q1op hG hM hR hme heM hD q U : Op)) q.1) ∧
+          Gqaop hM hR hme heM hD hq U * Q1op hG hM hR hme heM hD q U : Op)) q.1) ∧
       IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
         bZ2 (-2) (θ / 2 / 2) (cubeWalk hD RW 2 hRW) (fun _ => bZ2)
         (fun q => oneCubeT (hD := hD) (fun q hq U => (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-          Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
+          Gqaop hM hR hme heM hD hq U * Gqaop hM hR hme heM hD hq U *
             Q1op hG hM hR hme heM hD q U : Op)) q.1) ∧
       IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
         bE 0 (θ / 2 / 2) (cubeWalk hD RW 0 (Nat.zero_le _)) (fun _ => bE)

@@ -1,9 +1,8 @@
 module
 
-public import CoreLean.ReblockOps
+public import CoreLean.RAF34
 public import CoreLean.RemJac2
 public import CoreLean.RemGauge
-public import CoreLean.RetainedHaarHolo
 
 @[expose] public section
 
@@ -49,20 +48,21 @@ def gaugeFix (S : SeqDom) (n : ℕ) (V : Config N (nn (hS S) S.mT S.k n)) (B : F
 /-- **`𝐏^{(n)}(g; A)`** (`eq:fluctuation-remainder`) in the setting `σ` of the coordinates at the scale `n`, at the
 pair `(U, current U)` of the old sequence, with the chart `d` of `thm:critical` for the old sequence regarded with the
 block size `M₁ = L^{m₁}`. -/
-def fluctRemainder (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) {rM : ℝ}
+def fluctRemainder (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM)
+    {Ω : Set (Tor (ellT (oldSeq (reblockOf S m₁ hm) n).L (oldSeq (reblockOf S m₁ hm) n).mT))} {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆ Ω)
     (g : ℝ) (A : Form1 N (nn (hS S) S.mT S.k n)) : ℂ :=
   let B := σ.Cmap ((g : ℂ) • A)
   let hD := σ.hmap (Dset σ (a7 (hS S) rM) B)
   let hD3 := σ.hmap (fun c => Dset σ (a7 (hS S) rM) B c - σ.Ct2 B c)
   let B' := B - hD
   let Λ := constraintRowL S n
-  let H₁ := retainedCriticalLiftOne (S := oldSeq S n) hG U
+  let H₁ := retainedCriticalLiftOne (S := oldSeq S n) (ΩD := Ω) hG U
   let J := current (aC (oldSeq S n)) hG U
   let pr := ConcretePairing.pairForm1 (aC (oldSeq S n))
-  let Γ := GammaOp (S := oldSeq S n) hG U
+  let Γ := GammaOp (S := oldSeq S n) hG Ω U
   (∑ c ∈ σ.cset, Jc σ hG B c) + (∑ b ∈ σ.bset, Complex.log (detC hG (B' b.1 b.2))) +
     ((g : ℂ) ^ 2)⁻¹ * (pr (H₁ (Λ hD3)) J + pr (H₁ (Λ B)) (Γ (H₁ (Λ hD))) -
       1 / 2 * pr (H₁ (Λ hD)) (Γ (H₁ (Λ hD)))) -

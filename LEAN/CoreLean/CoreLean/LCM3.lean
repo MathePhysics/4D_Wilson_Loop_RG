@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.LCM2
-public import CoreLean.LP3g
+public import CoreLean.LP3f
+public import CoreLean.LP5e
 
 @[expose] public section
 
@@ -53,7 +53,11 @@ theorem critical_derived_self (hGc : IsClosed G.mats) (hconn : IsConnected (G.ca
     (hNest : ∀ j (x : Site (SequenceAverages.N0 S)),
       (T).ef (retained_comparison_lattice_size S (T) hL hk hmT ▸ x) ∈ (T).Ω j → S.ef x ∈ S.Ω j)
     (hcol : SupportCollar T Yf) (hRM : 2 * (T).L ≤ (T).R * (T).L ^ (T).mM)
-    (U' : Config N (SequenceAverages.N0 S)) (haV0 : 0 ≤ P.aV0) (hReg : RegularField S hG U' P.aV0)
+    (W : Set (Site (SequenceAverages.N0 S))) (hcolW : SupportCollar S W)
+    (hYW : ∀ x : Site (SequenceAverages.N0 T), x ∈ Yf →
+      ((retained_comparison_lattice_size S (T) hL hk hmT).symm ▸ x : Site (SequenceAverages.N0 S)) ∈ W)
+    (U' : Config N (SequenceAverages.N0 S)) (hU : ∀ μ x, U' μ x ∈ G.carrier)
+    (hReg : RetainedBaseFieldBounds (S := S) hG W U' P.aV0)
     (hCrit : CriticalField S hG U') {α : ℝ}
     (hOrb : RetainedSupportedMinimalOrbitAt hG T Yf
       (supportData hG Q P hm Y (restrictSupport T Yf (retained_comparison_lattice_size S (T) hL hk hmT ▸ U')))
@@ -69,7 +73,7 @@ theorem critical_derived_self (hGc : IsClosed G.mats) (hconn : IsConnected (G.ca
       supportData hG Q P hm Y (restrictSupport T Yf (retained_comparison_lattice_size S (T) hL hk hmT ▸ U' : Config N (SequenceAverages.N0 (T)))) c = layerData T (retained_comparison_lattice_size S (T) hL hk hmT ▸ U' : Config N (SequenceAverages.N0 (T))) c :=
     fun c hc => supportSetting_restricted_data T Yf hcol hRM (retained_comparison_lattice_size S (T) hL hk hmT ▸ U' : Config N (SequenceAverages.N0 (T))) c hc
   have hOrb' := orbit_congr hdata hOrb
-  obtain ⟨hMinR, -⟩ := restrict_minimal_of_critical G hG hGc hconn hRMS T hL hk hmT hNest Yf hcol hRM U' haV0 hReg
+  obtain ⟨hMinR, -⟩ := restrict_minimal_of_critical G hG hGc hconn hRMS T hL hk hmT hNest Yf hcol hRM W hcolW hYW U' hU hReg
     hCrit hOrb'
   have hMin0 : SupportedMinimalField T hG Yf P.aV0 (layerData T (retained_comparison_lattice_size S (T) hL hk hmT ▸ U' : Config N (SequenceAverages.N0 (T)))) d.U₀ :=
     (supportedMinimal_congr hdata d.U₀).1 d.minimal

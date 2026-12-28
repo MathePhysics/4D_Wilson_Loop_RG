@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.NearDataStatement
+public import CoreLean.NearHolo
 public import CoreLean.FT1
+public import CoreLean.NearDataStatement
 
 @[expose] public section
 

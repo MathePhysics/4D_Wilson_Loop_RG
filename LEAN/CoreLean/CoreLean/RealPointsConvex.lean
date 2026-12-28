@@ -1,6 +1,22 @@
 module
 
-public import CoreLean.LIIo
+public import CoreLean.SequenceOperators
+public import CoreLean.RealPoints
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import CoreLean.RegionalLevelData
+public import CoreLean.RetainedGaugeTruncation
+public import HaarChartDensity
+public import HaarChartDensity.ChangeOfVariables
+public import Mathlib.Algebra.Order.Archimedean.Real.Hom
+public import Mathlib.Analysis.Normed.Module.ContinuousInverse
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.MeasureTheory.Measure.Hausdorff
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.RingTheory.Etale.Weakly
+public import Mathlib.RingTheory.PicardGroup
+public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

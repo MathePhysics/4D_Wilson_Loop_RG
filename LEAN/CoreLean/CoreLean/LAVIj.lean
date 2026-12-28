@@ -1,6 +1,12 @@
 module
 
-public import CoreLean.LAVIi
+public import CoreLean.LAPairRepInst
+public import CoreLean.LAConsGoodBg
+public import CoreLean.LACritDefs
+public import CoreLean.LAPairKf3
+public import CoreLean.LAChartDefs
+public import CoreLean.PairTerms3
+public import CoreLean.AA3c
 
 @[expose] public section
 
@@ -49,19 +55,18 @@ open RetainedSmallField SequenceOperators in
 the module documentation): the plaquettes of `U` on `Y` in `Ω_i` are at most `t(a₀/a_i)²` by (a), and
 `a_i‖A'(b)‖ ⩽ n'` at the bonds of `Y` in `Ω_i` by (b), the units being at least `a_i` on `Ω_i`. -/
 theorem layer_hyps_vi {hG : G.LieInput} (Q : PairSetting hG S) (hn : n < S.k) (hmc : Q.mc ≤ S.mM)
-    (h27 : 27 ≤ S.R) {Y Yt : Set (Tor (ellT S.L S.mT))} (hYt : Y ⊆ Yt) {U : Config N (SequenceAverages.N0 S)}
+    (h27 : 27 ≤ S.R) {Y Ys Yt : Set (Tor (ellT S.L S.mT))} (hYt : Ys ⊆ Yt) {U : Config N (SequenceAverages.N0 S)}
     {A' : Form1 N (SequenceAverages.N0 S)} {t n' : ℝ} (hU : ∀ μ x, U μ x ∈ G.carrier)
     (ha : RetainedBaseFieldBounds (S := S) hG (fineSet S Yt) U t) (hA'l : ∀ μ x, A' μ x ∈ G.lieC)
-    (hb : ∀ x ∈ fineSet S Y, vectorBlockSpacing S x * ‖fun μ => A' μ x‖ +
-      vectorBlockSpacing S x ^ 2 * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (aC S) U A' q x‖ ≤ n') :
+    (hb : WalkFamilies.FormBoundOn S (fineSet S Ys) U A' n') :
     let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
     let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-    let Yf := SeqDom.ef TY ⁻¹' Y
+    let Yf := SeqDom.ef TY ⁻¹' Ys
     (∀ b, restrictSupport TY Yf U b ∈ G.carrier) ∧ (∀ b : supportBondSet TY Yf, A' b.val.1 b.val.2 ∈ G.lieC) ∧
-    (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) μ ν x →
+    (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) μ ν x →
       hs ((plaq (supportedConfigValue TY Yf (restrictSupport TY Yf U)) μ ν x : Mat) - 1) ≤
         t * (a0 S / sp S.L S.k i) ^ 2) ∧
-    (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) →
+    (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) →
       sp S.L S.k i * ‖A' b.val.1 b.val.2‖ ≤ n') := by
   intro SY TY Yf
   refine ⟨fun b => hU _ _, fun b => hA'l _ _, fun i hi μ ν x hμν hP => ?_, fun i hi b hb' => ?_⟩
@@ -74,19 +79,17 @@ theorem layer_hyps_vi {hG : G.LieInput} (Q : PairSetting hG S) (hn : n < S.k) (h
     exact (ha i (by omega)).1 μ ν x hP'
   · -- the form, by (b) at the first end of the bond, whose unit is at least `a_i`
     have hx := hb'.1
-    have h1 := hb b.val.2 hx.1
+    have h1 := (hb b.val.2 hx.1).1
     have h2 : sp S.L S.k i ≤ vectorBlockSpacing S b.val.2 := sp_le_vectorBlockSpacing S hx.2
     have h3 : ‖A' b.val.1 b.val.2‖ ≤ ‖fun μ => A' μ b.val.2‖ := norm_le_pi_norm (fun μ => A' μ b.val.2) b.val.1
     have h4 := mul_le_mul h2 h3 (norm_nonneg _) (vectorBlockSpacing_pos S _).le
-    have h5 : 0 ≤ vectorBlockSpacing S b.val.2 ^ 2 *
-        ‖fun q : Fin 4 × Fin 4 => Transports.gradU (aC S) U A' q b.val.2‖ := by positivity
-    linarith only [h1, h4, h5]
+    exact h4.trans h1
 
 open RetainedSmallField SequenceOperators in
 /-- **A gauge field with forms satisfying (a)–(c) for a pair on `Y^♯`, with a chart of its restriction** (see the
 module documentation). -/
 structure LayerChoice (hG : G.LieInput) (Q : PairSetting hG S) (hn : n < S.k) (hmc : Q.mc ≤ S.mM)
-    (hRS : 27 ≤ S.R) (c : ℝ) (Y : Finset (Tor (ellT (TT).L (TT).mT)))
+    (hRS : 27 ≤ S.R) (W : Set (Site (SequenceAverages.N0 S))) (c : ℝ) (Y : Finset (Tor (ellT (TT).L (TT).mT)))
     (q : PairOn (N := N) S (centreYc S n mw hmw' hC Y)) where
   /-- The numbers of (a)–(c). -/
   t : ℝ
@@ -106,43 +109,42 @@ structure LayerChoice (hG : G.LieInput) (Q : PairSetting hG S) (hn : n < S.k) (h
   /-- (a) -/
   hU : ∀ μ x, U μ x ∈ G.carrier
   ha : RetainedBaseFieldBounds (S := S) hG
-    (fineSet S (tilde S (gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y))) U t
+    (fineSet S (tilde S (gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y) ∩ latSupport S W)) U t
   /-- (b) -/
   hA'l : ∀ μ x, A' μ x ∈ G.lieC
-  hb : ∀ x ∈ fineSet S (centreYc S n mw hmw' hC Y), vectorBlockSpacing S x * ‖fun μ => A' μ x‖ +
-    vectorBlockSpacing S x ^ 2 * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (aC S) U A' q x‖ ≤ n'
+  hb : WalkFamilies.FormBoundOn S (fineSet S (centreYc S n mw hmw' hC Y ∩ latSupport S W)) U A' n'
   /-- (c), with `K` a `2`-form. -/
   hKl : ∀ μ ν x, K μ ν x ∈ G.lieC
   hψl : ∀ x, ψ x ∈ G.lieC
   hpl : ∀ μ x, p μ x ∈ G.lieC
   skew : ∀ μ ν x, K ν μ x = -K μ ν x
-  hJ : ∀ μ x, IsInteriorBond S (fineSet S (centreYc S n mw hmw' hC Y)) μ x →
+  hJ : ∀ μ x, IsInteriorBond S (fineSet S (centreYc S n mw hmw' hC Y ∩ latSupport S W)) μ x →
     J μ x = Ds2 (aC S) U K μ x + D0 (aC S) U ψ μ x + p μ x
-  hc : LocalSizeAt (tilde S (gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y)) U Q.βd γ₀ K ψ p
+  hc : LocalSizeAt (tilde S (gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y) ∩ latSupport S W) U Q.βd γ₀ K ψ p
   /-- The pair is `(e^{ia₀A'}U, 𝐉)` on the bonds of `Y^♯`. -/
   hq1 : ∀ b, q.1 b = expU ((Complex.I * aC S) • A' b.val.1 b.val.2) * U b.val.1 b.val.2
   hq2 : ∀ b, q.2 b = J b.val.1 b.val.2
   /-- The chart of `lem:layer-pair` of the restrictions to `Y^♯`. -/
   chart : SupportChart hG (localisedSeq S Q.P.m₁ Q.mc (n + 1) (centreYc S n mw hmw' hC Y) hn hmc hRS)
-    Q.P Q.m₁_le (centreYc S n mw hmw' hC Y)
+    Q.P Q.m₁_le (centreYc S n mw hmw' hC Y ∩ latSupport S W)
     (restrictSupport (retainedBaseReblock (localisedSeq S Q.P.m₁ Q.mc (n + 1) (centreYc S n mw hmw' hC Y) hn hmc hRS)
         Q.P.m₁ Q.m₁_le (retained_base_cells
           (S := localisedSeq S Q.P.m₁ Q.mc (n + 1) (centreYc S n mw hmw' hC Y) hn hmc hRS) Q.m₁_le))
       (SeqDom.ef (retainedBaseReblock (localisedSeq S Q.P.m₁ Q.mc (n + 1) (centreYc S n mw hmw' hC Y) hn hmc hRS)
         Q.P.m₁ Q.m₁_le (retained_base_cells
           (S := localisedSeq S Q.P.m₁ Q.mc (n + 1) (centreYc S n mw hmw' hC Y) hn hmc hRS) Q.m₁_le)) ⁻¹'
-        centreYc S n mw hmw' hC Y) U)
+        (centreYc S n mw hmw' hC Y ∩ latSupport S W)) U)
     (restrictSupport (retainedBaseReblock (localisedSeq S Q.P.m₁ Q.mc (n + 1) (centreYc S n mw hmw' hC Y) hn hmc hRS)
         Q.P.m₁ Q.m₁_le (retained_base_cells
           (S := localisedSeq S Q.P.m₁ Q.mc (n + 1) (centreYc S n mw hmw' hC Y) hn hmc hRS) Q.m₁_le))
       (SeqDom.ef (retainedBaseReblock (localisedSeq S Q.P.m₁ Q.mc (n + 1) (centreYc S n mw hmw' hC Y) hn hmc hRS)
         Q.P.m₁ Q.m₁_le (retained_base_cells
           (S := localisedSeq S Q.P.m₁ Q.mc (n + 1) (centreYc S n mw hmw' hC Y) hn hmc hRS) Q.m₁_le)) ⁻¹'
-        centreYc S n mw hmw' hC Y) (pairConfig S q))
+        (centreYc S n mw hmw' hC Y ∩ latSupport S W)) (pairConfig S q))
 
 /-- **The potential of `Y` at a pair in the layers** (see the module documentation). -/
 def VlayerDef {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -153,6 +155,7 @@ def VlayerDef {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
     (a₃ a₅ : ℝ) (hG : G.LieInput) (hmn : S.mM + n ≤ (TT).mT + (TT).k)
     (cset : Finset (Fin 4 × CoarseL (hS S) S.mT S.k n)) (bset : Finset (Fin 4 × FineL (hS S) S.mT S.k n))
     (rM g : ℝ) (Q : RetainedSmallField.PairSetting hG S) (hn : n < S.k) (hmc : Q.mc ≤ S.mM) (hRS : 27 ≤ S.R)
+    (W : Set (Site (SequenceAverages.N0 S)))
     (OD : RetainedSmallField.OldTermData S n) (E : ℕ → RetainedSmallField.TermFamily (N := N) S) (βo : ℕ → ℝ)
     (cZ : ∀ (τ : RetainedSmallField.OldTerm S) (hj : τ.scale ≤ S.k),
       RetainedSmallField.ZoneChart S Q (RetainedSmallField.box S n τ) τ.scale hj)
@@ -163,7 +166,7 @@ def VlayerDef {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
     (K₁₂ : Finset (RetainedSmallField.ConsIdx S n)) (c : ℝ) (Y : Finset (Tor (ellT (TT).L (TT).mT)))
     (q : RetainedSmallField.PairOn (N := N) S (centreYc S n mw hmw' hC Y))
     (A : Form1 N (nn (hS S) S.mT S.k n)) : ℂ :=
-  if h : Nonempty (LayerChoice S n mw hmw' hC hG Q hn hmc hRS c Y q) then
+  if h : Nonempty (LayerChoice S n mw hmw' hC hG Q hn hmc hRS W c Y q) then
     VpairQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g
       (repQuad S n mw hmw' hC q
         (restrictSupport S (RetainedSmallField.fineSet S (centreYc S n mw hmw' hC Y)) h.some.U)
@@ -171,7 +174,7 @@ def VlayerDef {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
       (Quad.move (chartCritical S n mw hmw' hC Q hn hmc hRS (centreYc S n mw hmw' hC Y) h.some.chart)
         ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
           (0 : Form0 N (SequenceAverages.N0 (TT))),
-          (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y))
+          (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y ∩ latSupport S W))
             (chartCritical S n mw hmw' hC Q hn hmc hRS (centreYc S n mw hmw' hC Y) h.some.chart))))
       K₁₂ (RetainedSmallField.consK3 S n) (consCc S n mw hmw' hC hmn)
       (RetainedSmallField.consKfP hG Q OD E βo cZ

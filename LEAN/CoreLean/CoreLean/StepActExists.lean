@@ -28,17 +28,18 @@ variable {N : ℕ} [NeZero N]
 set_option hygiene false in
 local notation "TT" => walkSeq S n mw hmw hC
 
-/-- **The structure `ActStep` exists at every step** with a large block size (see the module documentation). -/
-theorem exists_actStep {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
+/-- **The structure `ActStep` exists at every step** with a large block size, the family of the second entry having the
+constant `C_Iγ` with a number `C_I` which does not depend on `γ` (see the module documentation). -/
+theorem exists_actStep_rate {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (R₀ : SeqDom) (h28 : 28 ≤ R₀.L) :
     ∃ rMax : ℝ, 0 < rMax ∧ ∀ β : ℝ, 0 < β → β < 1 → ∀ rM : ℝ, 0 < rM → rM ≤ rMax → ∀ cJ : ℝ, 0 < cJ →
     ∃ (F : ActNums) (mw₀ : ℕ), F.RW = 200 * R₀.L ∧ F.RX = 50 * R₀.L ∧ F.β = β ∧ 0 < F.cGam' ∧ F.cGam' ≤ F.cGam ∧
       F.cGam ≤ F.cE ∧ F.cE ≤ F.ccube ∧ F.ccube ≤ 1 / 256 ∧ 0 < F.aw ∧ 1 ≤ F.γr ∧ F.cGam ≤ cJ ∧
-    ∀ mw : ℕ, mw₀ ≤ mw → ∃ (γU M₀ : ℝ), 0 < γU ∧ ∀ γ : ℝ, 0 < γ → γ ≤ γU → ∃ CD : ℝ,
+    ∀ mw : ℕ, mw₀ ≤ mw → ∃ (γU M₀ CI : ℝ), 0 < γU ∧ 0 ≤ CI ∧ ∀ γ : ℝ, 0 < γ → γ ≤ γU →
     ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → ∀ hj : n + 1 ≤ S.k, 10 * S.L ^ S.mM < S.L ^ S.mT → 27 ≤ S.R →
-      S.Ω (n + 2) = ∅ → (oldSeq S n).IsWide (Set.univ : Set (Tor (ellT S.L S.mT))) → M₀ ≤ (S.L : ℝ) ^ S.mM →
-    ∀ (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw),
-      ActStep hG rM F hj hmw hC γ CD := by
+      S.Ω (n + 2) = ∅ → M₀ ≤ (S.L : ℝ) ^ S.mM →
+    ∀ (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) (ΩD : Set (Tor (ellT S.L S.mT)))
+      [Fact (S.IsWide ΩD)], (∀ hM hR, GridDirichlet (TT) hM hR ΩD) → ActStep hG rM F hj hmw hC ΩD γ (CI * γ) := by
   have hL1 : 1 < R₀.L := by omega
   have hL0 : (0 : ℝ) < R₀.L := by exact_mod_cast R₀.Lpos
   obtain ⟨rMax, hrMax, H⟩ := unit_step hG hGc hconn R₀ h28
@@ -66,8 +67,8 @@ theorem exists_actStep {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.ma
     by rw [hF]; exact hγr, by rw [hF]; exact hcGJ, fun mw hmw₀ => ?_⟩
   obtain ⟨CI, γU, hCI, hγU, H⟩ := H mw
   refine ⟨min γU (1 / (CI + 1)), ((M₁ + 6 * R₀.L * R₁ * M₁ + (20 + 2 * (200 * R₀.L)) * R₀.L * R₀.L ^ mw : ℕ) : ℝ) + max ϱb 0,
-    lt_min hγU (by positivity), fun γ hγ hγ' => ⟨CI * γ, ?_⟩⟩
-  intro S n hSL hj h10 h27 hΩ hWide hM₀ hmw hC
+    CI, lt_min hγU (by positivity), hCI, fun γ hγ hγ' => ?_⟩
+  intro S n hSL hj h10 h27 hΩ hM₀ hmw hC ΩD hWD hDc
   have hLp := S.Lpos
   have hmwS : mw ≤ S.mM := hmw
   have hTL : (TT).L = R₀.L := hSL
@@ -114,13 +115,13 @@ theorem exists_actStep {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.ma
     ⟨hTL, hT10, by omega, hm'0, by omega, by change mw₁ ≤ mw; omega, by
       rw [Nat.add_sub_cancel_left, hTL, pow_two]; exact Nat.mul_le_mul_right _ (by omega),
       RetainedSmallField.level_size_all (TT) hmT, hRM, hnM (TT) hTL (by change nM ≤ mw; omega)⟩
-  have hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT))) := Or.inl rfl
+  have hD : GridDirichlet (TT) hM hR ΩD := hDc hM hR
   have hSR : 27 ≤ S.R := h27
   have hlarge : LargeFor (S := TT) δI := hn0 (TT) hTL (by change n0 ≤ mw; omega) hRM
   obtain ⟨h1, h2⟩ := H γ hγ (hγ'.trans (min_le_left _ _)) S n hSL (by omega) hSR (by omega)
     (by
       have h3 : 6 * S.L * R₁ * M₁ ≤ S.L ^ S.mM := by rw [hSL] at hN ⊢; omega
-      exact h3.trans (Nat.le_mul_of_pos_left _ (by omega))) hϱ h10 hΩ hWide mw hmw hC rfl hM hR (by omega) heM hWS hsep hD
+      exact h3.trans (Nat.le_mul_of_pos_left _ (by omega))) hϱ h10 hΩ (Or.inl rfl) mw hmw hC rfl hM hR (by omega) heM hWS hsep hD
   have h16 : δI / 8 / 2 = δI / 2 ^ 4 := by ring
   have hCI1 : CI * γ ≤ 1 := by
     have h3 := mul_le_mul_of_nonneg_left (hγ'.trans (min_le_right _ _)) hCI
@@ -139,6 +140,24 @@ theorem exists_actStep {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.ma
       c1' := by
         rw [CoreLean.SFBounds.c1_congr hTL]
         exact (le_add_of_nonneg_left (mul_nonneg (by norm_num) (hc1 _ _))).trans hcS.ge }
+
+/-- **The structure `ActStep` exists at every step** with a large block size (see the module documentation). -/
+theorem exists_actStep {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (R₀ : SeqDom) (h28 : 28 ≤ R₀.L) :
+    ∃ rMax : ℝ, 0 < rMax ∧ ∀ β : ℝ, 0 < β → β < 1 → ∀ rM : ℝ, 0 < rM → rM ≤ rMax → ∀ cJ : ℝ, 0 < cJ →
+    ∃ (F : ActNums) (mw₀ : ℕ), F.RW = 200 * R₀.L ∧ F.RX = 50 * R₀.L ∧ F.β = β ∧ 0 < F.cGam' ∧ F.cGam' ≤ F.cGam ∧
+      F.cGam ≤ F.cE ∧ F.cE ≤ F.ccube ∧ F.ccube ≤ 1 / 256 ∧ 0 < F.aw ∧ 1 ≤ F.γr ∧ F.cGam ≤ cJ ∧
+    ∀ mw : ℕ, mw₀ ≤ mw → ∃ (γU M₀ : ℝ), 0 < γU ∧ ∀ γ : ℝ, 0 < γ → γ ≤ γU → ∃ CD : ℝ,
+    ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → ∀ hj : n + 1 ≤ S.k, 10 * S.L ^ S.mM < S.L ^ S.mT → 27 ≤ S.R →
+      S.Ω (n + 2) = ∅ → M₀ ≤ (S.L : ℝ) ^ S.mM →
+    ∀ (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) (ΩD : Set (Tor (ellT S.L S.mT)))
+      [Fact (S.IsWide ΩD)], (∀ hM hR, GridDirichlet (TT) hM hR ΩD) → ActStep hG rM F hj hmw hC ΩD γ CD := by
+  obtain ⟨rMax, hrMax, H⟩ := exists_actStep_rate hG hGc hconn R₀ h28
+  refine ⟨rMax, hrMax, fun β hβ0 hβ1 rM hrM hrM' cJ hcJ => ?_⟩
+  obtain ⟨F, mw₀, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, H⟩ := H β hβ0 hβ1 rM hrM hrM' cJ hcJ
+  refine ⟨F, mw₀, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, fun mw hmw => ?_⟩
+  obtain ⟨γU, M₀, CI, hγU, -, H⟩ := H mw hmw
+  exact ⟨γU, M₀, hγU, fun γ hγ hγ' => ⟨CI * γ, H γ hγ hγ'⟩⟩
 
 end WalkFamilies
 end CoreLean

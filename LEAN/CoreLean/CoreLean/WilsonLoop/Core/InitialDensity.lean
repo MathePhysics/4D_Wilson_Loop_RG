@@ -161,15 +161,21 @@ theorem isDensityTerm_initialTerm (g : ℕ → ℝ) (c : DensityConstants C G)
   collection := TermAction.isCollection_of_ord_zero _ _
   rTerm j := j.elim0
   boundary j := j.elim0
+  rTerm_open j := j.elim0
+  boundary_pending j := j.elim0
   relic _ hr := by simp at hr
   relic_cube _ hr := by simp at hr
   boundary_readsOn j := j.elim0
   relic_readsOn _ hr := by simp at hr
+  boundary_rotated j := j.elim0
+  relic_rotated _ hr := by simp at hr
+  fluct_eq_zero _ _ _ h1 h0 _ _ _ _ := absurd (h1.trans h0) (by norm_num)
   backgroundIn _ _ _ :=
     { regular := fun j ↦ j.elim0
       rTerm := fun j ↦ j.elim0
       boundary := fun j ↦ j.elim0
       relic := fun _ hr ↦ by simp at hr }
+  boundary_collected j := j.elim0
   real := TermAction.isRealOnReal_zero _ _
   fluct_mem _ _ _ _ _ := G.zero_mem_lie
   boundaryField_mem _ _ _ _ _ := G.zero_mem_lie
@@ -180,7 +186,9 @@ exponent besides the action"), for every choice of numbers and spaces. -/
 theorem isDensity_initial (g : ℕ → ℝ) (c : DensityConstants C G) (S : DensitySpaces N C) :
     (initial (C := C) (G := G) g).IsDensity c S where
   regular _ _ h1 h0 := absurd (h1.trans h0) (by norm_num)
+  regular_sum _ _ h1 h0 := absurd (h1.trans h0) (by norm_num)
   regularC _ _ h1 h0 := absurd (h1.trans h0) (by norm_num)
+  regularC_sum _ _ h1 h0 := absurd (h1.trans h0) (by norm_num)
   real := DensityCouplings.isRealOnReal_zero _ _
   term _ := isDensityTerm_initialTerm g c S
 

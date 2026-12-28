@@ -9,6 +9,7 @@ The Gaussian integral at the background (`lem:fluctuation-identity`(i) of BALABA
 -/
 module
 
+public import CoreLean.SecondEntry22
 public import CoreLean.GaussCondVec
 public import CoreLean.StepActProd
 
@@ -143,17 +144,17 @@ local notation "TT" => walkSeq S n mw hmw hC
 section Ops
 
 variable {G : GaugeGroup N} (hG : G.LieInput) {rM : ℝ} {S : SeqDom} {n : ℕ} {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM}
-  {hC : RetainedBaseCells (oldSeq S n) mw}
+  {hC : RetainedBaseCells (oldSeq S n) mw} (ΩD : Set (Tor (ellT S.L S.mT)))
 
 /-- **The operator `Γ_S` of a quadruple**, on the data of the walk sequence. -/
 def GB (Φ : Quad (TT) N) (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n) (Sb : Set (Bd S n)) :
     (LBond (TT) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond (TT) → Matrix (Fin N) (Fin N) ℂ) :=
-  GammaS hG S n Set.univ Φ.U Φ.J σ Sb
+  GammaS hG S n ΩD Φ.U Φ.J σ Sb
 
 /-- **The Gaussian measure with the covariance `Γ_S⁻¹`** of a quadruple, in the coordinates of the bonds of `S`. -/
 def bgM (Φ : Quad (TT) N) (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n) (Sb : Set (Bd S n)) :
     Measure (EuclideanSpace ℝ (Cix hG (ulpS S mw hmw hC Sb))) :=
-  ProbabilityTheory.multivariateGaussian 0 (mreal hG (ulpS S mw hmw hC Sb) (GB hG Φ σ Sb))⁻¹
+  ProbabilityTheory.multivariateGaussian 0 (mreal hG (ulpS S mw hmw hC Sb) (GB hG ΩD Φ σ Sb))⁻¹
 
 /-- The field with the coordinates `x` on the bonds of `R`. -/
 def fldR (R : Set (LBond (TT))) (x : Cix hG R → ℝ) : Fd N S n := fun μ y =>
@@ -187,17 +188,17 @@ variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqD
 
 /-- **The properties of the background quadruple** which the Gaussian integral uses: it is real and admissible, and its
 operator `Γ_S` is real, symmetric, and positive (`thm:unit-lattice`(i)). -/
-structure ActStep.Bg (A : ActStep hG rM F hj hmw hC γ CD) (Sb : Set (Bd S n)) (Φ : Quad (TT) N)
+structure ActStep.Bg {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD) (Sb : Set (Bd S n)) (Φ : Quad (TT) N)
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n) : Prop where
   good : stGood (G := G) A.hD F.RW (F.dom G γ (T := TT) n (hM := A.hM) (hR := A.hR)) F.aw Φ
   conj : Φ.conj = Φ
   st : stσ Φ σ
-  real : ∀ μ ∈ realOn hG (ulpS S mw hmw hC Sb), ∀ c, GB hG Φ σ Sb μ c ∈ G.lie
+  real : ∀ μ ∈ realOn hG (ulpS S mw hmw hC Sb), ∀ c, GB hG ΩD Φ σ Sb μ c ∈ G.lie
   symm : ∀ μ ∈ realOn hG (ulpS S mw hmw hC Sb), ∀ ν ∈ realOn hG (ulpS S mw hmw hC Sb),
-    formB (GB hG Φ σ Sb μ) ν = formB μ (GB hG Φ σ Sb ν)
-  pos : ∀ μ ∈ realOn hG (ulpS S mw hmw hC Sb), μ ≠ 0 → 0 < formB (GB hG Φ σ Sb μ) μ
+    formB (GB hG ΩD Φ σ Sb μ) ν = formB μ (GB hG ΩD Φ σ Sb ν)
+  pos : ∀ μ ∈ realOn hG (ulpS S mw hmw hC Sb), μ ≠ 0 → 0 < formB (GB hG ΩD Φ σ Sb μ) μ
 
-variable (A : ActStep hG rM F hj hmw hC γ CD) {Sb : Set (Bd S n)} {Φ : Quad (TT) N}
+variable {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD) {Sb : Set (Bd S n)} {Φ : Quad (TT) N}
   {σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n} {κ : ℝ}
 
 lemma cf_unit (Z : Finset (scaleGrid S n).Idx) (ω : RWalk A.hD F.RW) :
@@ -251,20 +252,20 @@ lemma op_unit {I : Type} {ω : I → RWalk A.hD F.RW}
 /-- **At `s = 1` the operators with parameters** are `Γ_S` and `Γ_S^{-1/2}`. -/
 theorem bg_ops (h : A.Bg Sb Φ σ) (hSb : Sb ⊆ bStarO S n) :
     ∃ Sq : (LBond (TT) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond (TT) → Matrix (Fin N) (Fin N) ℂ),
-      (∀ μ ∈ realOn hG (ulpS S mw hmw hC Sb), GB hG Φ σ Sb μ ∈ realOn hG (ulpS S mw hmw hC Sb)) ∧
+      (∀ μ ∈ realOn hG (ulpS S mw hmw hC Sb), GB hG ΩD Φ σ Sb μ ∈ realOn hG (ulpS S mw hmw hC Sb)) ∧
       (∀ μ ∈ realOn hG (ulpS S mw hmw hC Sb), Sq μ ∈ realOn hG (ulpS S mw hmw hC Sb)) ∧
       (∀ μ ∈ realOn hG (ulpS S mw hmw hC Sb), ∀ ν ∈ realOn hG (ulpS S mw hmw hC Sb), formB (Sq μ) ν = formB μ (Sq ν)) ∧
-      (∀ μ ∈ realOn hG (ulpS S mw hmw hC Sb), Sq (Sq (GB hG Φ σ Sb μ)) = μ) ∧
+      (∀ μ ∈ realOn hG (ulpS S mw hmw hC Sb), Sq (Sq (GB hG ΩD Φ σ Sb μ)) = μ) ∧
       ∀ (Z : Finset (scaleGrid S n).Idx) (κ' : ℝ), A.Par Z Finset.univ (A.ext0 Z Finset.univ fun _ => 1) Φ κ' →
         ∀ f : LBond (TT) → Matrix (Fin N) (Fin N) ℂ, (∀ c, f c ∈ G.lieC) →
-          A.opΓ Sb Z (A.ext0 Z Finset.univ fun _ => 1) Φ f = GB hG Φ σ Sb f ∧
+          A.opΓ Sb Z (A.ext0 Z Finset.univ fun _ => 1) Φ f = GB hG ΩD Φ σ Sb f ∧
           A.opT Sb Z (A.ext0 Z Finset.univ fun _ => 1) Φ f = Sq f := by
   obtain ⟨hP, hR'⟩ := A.fam Sb hSb
-  have hexp : IsWalkExpansion (A.KΓ₀ Sb) Φ (GB hG Φ σ Sb) := by
+  have hexp : IsWalkExpansion (A.KΓ₀ Sb) Φ (GB hG ΩD Φ σ Sb) := by
     have h1 := IsWalkExpansion.sum ((hP.expF Φ h.good).2 σ h.st) (hP.expD Φ h.good σ h.st)
     intro f
     convert h1 f using 1
-    exact (add_sub_cancel (GammaS hG S n Set.univ Φ.U 0 σ Sb f) (GammaS hG S n Set.univ Φ.U Φ.J σ Sb f)).symm
+    exact (add_sub_cancel (GammaS hG S n ΩD Φ.U 0 σ Sb f) (GammaS hG S n ΩD Φ.U Φ.J σ Sb f)).symm
   have hres := fun f => restr_of_exp (Sb := Sb) hexp (fun ι => by
     rcases ι with ι | ι
     · exact hP.restrF ι Φ
@@ -310,7 +311,7 @@ include hc hcond hU hSb in
 theorem bg_integral {w : QuadCoord hG (S := TT)} (hw : A.AdmT Finset.univ CA U w) (h : A.Bg Sb (pt hG U w) σ)
     (Z : Finset (scaleGrid S n).Idx) {Ψ : Fd N S n → 𝔸} (hΨm : LieMeas (G := G) Ψ) {K : ℝ}
     (hΨ : ∀ B : Fd N S n, (∀ μ y, B μ y ∈ G.lie) → ‖Ψ B‖ ≤ K) :
-    ∫ x, Ψ (cut (S₀ S n Sb Z) (fldR hG (A.uS Sb) (WithLp.ofLp x))) ∂(bgM hG (pt hG U w) σ Sb) =
+    ∫ x, Ψ (cut (S₀ S n Sb Z) (fldR hG (A.uS Sb) (WithLp.ofLp x))) ∂(bgM hG ΩD (pt hG U w) σ Sb) =
       A.fI Sb Z (A.ext0 Z Finset.univ fun _ => 1) (pt hG U w) 0 Ψ := by
   have hn : n ≤ S.k := Nat.le_of_succ_le hj
   have hκ1 := kap_ge hcond.κ10
@@ -350,7 +351,7 @@ theorem bg_integral {w : QuadCoord hG (S := TT)} (hw : A.AdmT Finset.univ CA U w
     · exact (G.lieCSubmodule hG).zero_mem
   -- the operator of the bonds of `S₀(Z)`
   have h0 : ∀ (i j : Cix hG (A.u₀ Sb Z)), ntr (eb hG i.2 * A.opΓ (S₀ S n Sb Z) Z (A.ext0 Z Finset.univ fun _ => 1) (pt hG U w)
-      (dl hG j.1.1 j.2) i.1.1) = (mreal hG (A.uS Sb) (GB hG (pt hG U w) σ Sb) (e (Sum.inl i)) (e (Sum.inl j)) : ℂ) := fun i j => by
+      (dl hG j.1.1 j.2) i.1.1) = (mreal hG (A.uS Sb) (GB hG ΩD (pt hG U w) σ Sb) (e (Sum.inl i)) (e (Sum.inl j)) : ℂ) := fun i j => by
     rw [mreal_entry hG g1, (he1 i).1, (he1 i).2, (he1 j).1, (he1 j).2, ← (hop _ (hdl _ _)).1]
     have hsS := A.summableΓ p.hW p.hs0 p.hκ p.hκM p.hs p.hΦ hSb
     obtain ⟨K', k1, k2, k3⟩ := A.opΓ_sub (S₀_sub Sb Z)
@@ -365,11 +366,11 @@ theorem bg_integral {w : QuadCoord hG (S := TT)} (hw : A.AdmT Finset.univ CA U w
     rw [k3 ι _ _ hsup _ i.1.2]
   have hsy := mreal_symm hG g1 h.symm
   have hQe : ∀ i j, A.Qs Sb Z (A.ext0 Z Finset.univ fun _ => 1) (pt hG U w) i j =
-      mreal hG (A.uS Sb) (GB hG (pt hG U w) σ Sb) (e (Sum.inl i)) (e (Sum.inl j)) := fun i j => by
+      mreal hG (A.uS Sb) (GB hG ΩD (pt hG U w) σ Sb) (e (Sum.inl i)) (e (Sum.inl j)) := fun i j => by
     rw [Qs_entry, h0, h0, ← congrFun (congrFun hsy (e (Sum.inl j))) (e (Sum.inl i)), Matrix.transpose_apply]
     ring
   have hBe : ∀ i k, A.Bs Sb Z (A.ext0 Z Finset.univ fun _ => 1) (pt hG U w) i k =
-      ((∑ j, mreal hG (A.uS Sb) (GB hG (pt hG U w) σ Sb) (e (Sum.inl i)) (e (Sum.inr j)) *
+      ((∑ j, mreal hG (A.uS Sb) (GB hG ΩD (pt hG U w) σ Sb) (e (Sum.inl i)) (e (Sum.inr j)) *
         mreal hG (A.uS Sb) Sq (e (Sum.inr j)) k : ℝ) : ℂ) := fun i k => by
     rw [Complex.ofReal_sum]
     refine Finset.sum_congr rfl fun j _ => ?_

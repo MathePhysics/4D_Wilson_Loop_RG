@@ -38,12 +38,12 @@ include hq in
 /-- **The block bound of `ν ↦ χ₁X(1 − χ₁)C_□ψ`** from `□` to `□̃¹` for an operator `X` with the block bound
 `(b_X, 4, ρ_□)` in the local sequence: the gain `e^{-(δ/2)M/L³}` of `(1 − χ₁)C_□ψ` there, `lem:composition`, and the
 passage to the given data. -/
-theorem rho1X_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
+theorem rho1X_BB {Ωq : Set (Site (SequenceAverages.N0 S))} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
     (X : Module.End ℂ (Site (SequenceAverages.N0 S) → Mat))
     {Kc θ bXq ρq δ cT : ℝ} (hKc : 0 ≤ Kc) (hbXq : 0 ≤ bXq) (hδ : 0 ≤ δ) (hδθ : δ ≤ θ) (hδq : δ / 2 ≤ ρq)
     (hloc : ∀ (b b' : SequenceIndex.BPt (cubeT hM hR hq hme heM)) (Z : Mat),
       hs (blockInvD (cubeT hM hR hq hme heM) hG (fun _ => True) (fun W => LogM (W : Mat)) U 1
-          (cubeD (S := S) hM hR hq hme heM) (Pi.single b' Z) b) ≤
+          Ωq (Pi.single b' Z) b) ≤
         Kc * (((S.L : ℝ) ^ (4 * ((cubeT hM hR hq hme heM).toDomSeq).sc (ptOfBP (cubeT hM hR hq hme heM) b))))⁻¹ *
           (Real.exp (-(θ * (cubeT hM hR hq hme heM).dF (ptOfBP (cubeT hM hR hq hme heM) b)
             (ptOfBP (cubeT hM hR hq hme heM) b'))) * hs Z))
@@ -55,7 +55,7 @@ theorem rho1X_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (
       Real.exp (-(δ / 8 * dB (cubeT hM hR hq hme heM) y z)) ≤ cT) :
     BB (aB S) (dB S)
       (fun f => hmul (chiC hM hR (q := q)) (X (hmul (fun z => 1 - chiC hM hR (q := q) z)
-        (CqD hM hR hq hme heM hG U (hmul (inC hM hR (q := q)) f)))))
+        (CqX hM hR hq hme heM Ωq hG U (hmul (inC hM hR (q := q)) f)))))
       (nrmD S) (nrmD S) (chF hM hR (q := q)) (inF hM hR (q := q))
       (cT * (S.L : ℝ) ^ 4 * (bXq * (Real.sqrt N * Kc * Real.exp (-(δ / 2 * ((S.L : ℝ) ^ S.mM / (S.L : ℝ) ^ 3))))))
       0 (δ / 4) := by
@@ -95,7 +95,7 @@ theorem rho1X_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (
       Real.exp (-(δ / 2 * ((S.L : ℝ) ^ S.mM / (S.L : ℝ) ^ 3))))) := by positivity
   exact BB_given_of_local hM hR hq hme heM
     (Top := fun g => X (hmul (fun z => 1 - chiC (S := S) hM hR (q := q) z)
-      (CqD hM hR hq hme heM hG U g)))
+      (CqX hM hR hq hme heM Ωq hG U g)))
     (φ := chiC hM hR (q := q)) (ψ := inC hM hR (q := q)) (chiC_near hM hR) (inC_near hM hR) (chiC_abs hM hR) hbig
     (by positivity) hC
 

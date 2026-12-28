@@ -67,7 +67,7 @@ theorem gwC_single_small (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieI
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
         (S.toContSeq).r1 1 (gwCrate S N / 64) ≤ ((S.L ^ e : ℕ) : ℝ) →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {q : Cube S hM hR}
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] {q : Cube S hM hR}
         (hq : (toDomainsDirichlet S hM hR hD).InD q) (V : Config N (SequenceAverages.N0 S)) {α₀ α₁ : ℝ},
         0 ≤ α₀ → 0 ≤ α₁ → α₀ + α₁ ≤ 1 / 32 → 18 * (S.L : ℝ) ^ 2 * (α₀ + α₁) ≤ a →
         SmallOn G S q.1 (tcube S q.1 (cubeC hM hR (q := q)) 5) V α₀ α₁ →
@@ -93,7 +93,7 @@ theorem gwC_single_small (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieI
   obtain ⟨mF, hmF, aF, haF, hFr⟩ := clipped_scalar_frame_and_bonds G hGc hG hconn (2 * h₀ + 1) hL3
   refine ⟨max mV (max mK mF), hmV.trans (le_max_left _ _), min aV (min aK aF), KoW, CW', Koₜ, Cₜ,
     lt_min haV (lt_min haK haF), ?_⟩
-  intro S hSh hM3 hM hR e m' hme heM he hm hRe hr1 hD q hq V α₀ α₁ hα₀ hα₁ h32 ha hsmall hVc hVb hWT C1 hC10 hC1
+  intro S hSh hM3 hM hR e m' hme heM he hm hRe hr1 ΩD hD hWD q hq V α₀ α₁ hα₀ hα₁ h32 ha hsmall hVc hVb hWT C1 hC10 hC1
     J y₀ m hm0 hJ hsupp μ x
   have hSL : S.L = 2 * h₀ + 1 := by rw [L_eq S, hSh]
   have hRe' : 21 * (2 * h₀ + 1) ≤ S.L ^ (e - m') := by rw [← hSL]; exact hRe
@@ -145,7 +145,7 @@ theorem gwC_single_small (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieI
     (CoreLean.WalkLocal.block_sum_of_rate_le (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hη hr hTRM y).trans_eq
       (c1_cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM _ _)
   -- the block inverse `C_□`
-  have hloc := hBlk S hSL hM hR hme heM he hmK' hRe' hD (wideDom_univ S) V V (fun _ _ _ => rfl) α₀ α₁ hα₀ hα₁ h32
+  have hloc := hBlk S hSL hM hR hme heM he hmK' hRe' hD Fact.out V V (fun _ _ _ => rfl) α₀ α₁ hα₀ hα₁ h32
     haK' q hq hsmall
   have hCb := block_site_inverse_bound hG (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
     (scalarCubeDir (S := S) hM hR hme heM hD q) V (KcC_nonneg S N) hloc
@@ -161,7 +161,7 @@ theorem gwC_single_small (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieI
   have hC := BB_rate_mono (dB_nonneg _) (nrmD_nonneg _)
     (fun y _ => mul_nonneg (mul_nonneg (by positivity) hbC) (zpow_pos (aB_pos _ y) _).le) hρθ hCb
   -- the clipped scalar frame and the unit of the local scalar operator
-  obtain ⟨hKV, F, hbond⟩ := hFr S hSL hM hR hme heM he hmF' hRe' hD (wideDom_univ S) V V (fun _ _ _ => rfl) α₀ α₁
+  obtain ⟨hKV, F, hbond⟩ := hFr S hSL hM hR hme heM he hmF' hRe' hD Fact.out V V (fun _ _ _ => rfl) α₀ α₁
     hα₀ hα₁ h32 haF' q hq hsmall
   have hKV' : IsUnit (ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq V
@@ -202,9 +202,8 @@ theorem gwC_single_small (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieI
   have hQ := vector_dirichletDP_BB_of_scalar hG (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) V
     (scalarCubeDir (S := S) hM hR hme heM hD q) hbL hrow
   -- the clipped vector kernel of `G_□`
-  have hker := (hKer S hSL hM hR hme heM he hmV' hRe' hD (wideDom_univ S) V V (fun _ _ _ => rfl) α₀ α₁ hα₀ hα₁ h32
+  have hker := (hKer S hSL hM hR hme heM he hmV' hRe' hD Fact.out V V (fun _ _ _ => rfl) α₀ α₁ hα₀ hα₁ h32
     haV' q hq hsmall).abs
-  rw [scalarCubeDir_univ hM hR hme heM hD hq] at hker
   have hker' : ClippedVectorKernel (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) V
       (vectorCubeGreen hM hR hme heM hD hG V q)
       (gwKv (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) N KoW CW' Koₜ Cₜ (18 * (S.L : ℝ) ^ 2 * (α₀ + α₁)))

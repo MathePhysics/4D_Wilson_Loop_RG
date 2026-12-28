@@ -30,11 +30,11 @@ local notation "Rows" => (retainedLayerBonds S Ω → Mat)
 local notation "Lie[" hG "]" => lieForms (n := SequenceAverages.N0 S) hG
 
 /-- The first fixed point is analytic on the ball, with its equation near each point. -/
-def RetainedFixedOneAnalytic {hG : G.LieInput} {U : Cfg} {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆) : Prop :=
+def RetainedFixedOneAnalytic {hG : G.LieInput} {U : Cfg} {α₀ a₄ B_H C₆ : ℝ} {ΩD : Set (Tor (ellT S.L S.mT))}
+    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆ ΩD) : Prop :=
   ∀ A : Lie[hG], landauFieldNorm U (fun _ => 1) A.val ≤ a₄ →
     AnalyticAt ℂ d.F₁ A ∧
-    ∀ᶠ B in 𝓝 A, retainedDivergenceFixedMapOne hG Ω U (current (aC S) hG U) d.D B
+    ∀ᶠ B in 𝓝 A, retainedDivergenceFixedMapOne hG ΩD U (current (aC S) hG U) d.D B
       (retainedLieProjection hG (d.F₁ B)) = d.F₁ B
 
 /-- Extract the estimates and analytic reconstructions at the physical point-24 chart. -/

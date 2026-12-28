@@ -1,9 +1,10 @@
 module
 
-public import CoreLean.FieldBoundsCongr
-public import CoreLean.SA1c
 public import CoreLean.DetPolymers
+public import CoreLean.FieldBoundsCongr
+public import CoreLean.GridCellBase
 public import CoreLean.PermCov
+public import CoreLean.WilsonLoop.Lattice.PlaqIn
 
 @[expose] public section
 

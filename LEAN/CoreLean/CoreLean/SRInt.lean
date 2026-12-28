@@ -1,9 +1,8 @@
 module
 
-public import CoreLean.ULPF
+public import CoreLean.WalkProductII
 public import CoreLean.AnalyticIntegral
 public import CoreLean.KindSeminorm
-public import CoreLean.DataKindBlockNorm
 public import CoreLean.ParamFieldA
 
 @[expose] public section

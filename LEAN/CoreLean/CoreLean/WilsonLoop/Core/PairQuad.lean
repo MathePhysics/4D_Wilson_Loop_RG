@@ -311,17 +311,17 @@ a pair with two choices of the forms of its second entry, if both are admissible
 (`admissible_pairQuad`) and `X⁻` lies in the pair's set `X` (`CubeGrid.innerSites_cast_subset`). -/
 theorem WalkTermFamily.IsPairFunction.determinantPolymerTerm_pairQuad_eq [NeZero n]
     {G : GaugeGroup N} (hG : G.LieInput) {T : SeqDom} [NeZero (SequenceAverages.N0 T)]
-    {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} {hD : GridDirichlet T hM hR Set.univ} {RW : ℕ}
+    {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} {ΩD : Set (Tor (ellT T.L T.mT))} {hD : GridDirichlet T hM hR ΩD} {RW : ℕ}
     {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)} {F : DataFamily hD RW N}
-    (hF : F.IsPairFunction 𝔔) {g : CubeGrid (SequenceAverages.N0 T)} {ρ : ℕ} (hρ : 1 ≤ ρ)
+    (hF : F.IsPairFunction G 𝔔) {g : CubeGrid (SequenceAverages.N0 T)} {ρ : ℕ} (hρ : 1 ≤ ρ)
     {Sb : Finset (SequenceIndex.LBond T)} {Xc : Finset g.Idx} (h : n = SequenceAverages.N0 T)
     {X : Finset (Site n)} (hX : g.innerSites Xc ⊆ Site.cast h '' (X : Set (Site n)))
-    {q : PairOn N X} {Fm Fm' : SecondEntryForms N n}
-    (hΦ : WalkFamilies.Admissible hD RW 𝔔 (g.innerSites Xc) (pairQuad h q Fm))
+    {q : PairOn N X} {Fm Fm' : SecondEntryForms N n} (hO : VOk G (pairQuad (T := T) h q Fm))
+    (hO' : VOk G (pairQuad (T := T) h q Fm')) (hΦ : WalkFamilies.Admissible hD RW 𝔔 (g.innerSites Xc) (pairQuad h q Fm))
     (hΦ' : WalkFamilies.Admissible hD RW 𝔔 (g.innerSites Xc) (pairQuad h q Fm')) :
     F.determinantPolymerTerm hG (pairQuad h q Fm) g ρ Sb Xc =
       F.determinantPolymerTerm hG (pairQuad h q Fm') g ρ Sb Xc := by
-  refine hF.determinantPolymerTerm_congr hG hρ hΦ hΦ' rfl fun μ y hy ↦ ?_
+  refine hF.determinantPolymerTerm_congr hG hρ hO hO' hΦ hΦ' rfl fun μ y hy ↦ ?_
   obtain ⟨x, rfl⟩ := Site.cast_surjective h y
   have hb : (μ, x) ∈ innerBondsIn X := by
     refine mem_innerBondsIn.2 fun ν hν ↦ ?_

@@ -43,7 +43,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 /-- **The terms of a constituent from a bound of its function at the fields with pointwise bounds** (see the module
 documentation). -/
 theorem consTQ_bound_sites {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -84,7 +84,7 @@ theorem consTQ_bound_sites {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ 
     {Xs : Set (Site (SequenceAverages.N0 (TT)))} {i : ℕ}
     (iX : ℕ) (hj : ∀ x ∈ Xs, i ≤ ((TT).toDomSeq).sc x ∧ ((TT).toDomSeq).sc x ≤ iX)
     {η : ℝ} (hη : 20 * C₁₉ * (TT).toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κ₁) * Bb *
-      Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ^ (n - iX - 1) ≤ η)
+      Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ^ (n - iX - 1) ≤ η)
     -- the bound of the function at the fields with pointwise bounds
     {F₀ : ℝ} (hKB : ∀ H₀ : Form1 N (SequenceAverages.N0 (TT)), (∀ x ∈ Xs,
       sp (TT).L (TT).k (i + 1) * ‖fun μ => H₀ μ x‖ ≤ ((TT).L : ℝ) ^ 2 * η ∧
@@ -101,13 +101,13 @@ theorem consTQ_bound_sites {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ 
   refine consTQ_bound_loc S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn C cset bset rM g U v K A hPF hc₁₂ hκ1 hκ₁
     hv hskew h𝔟 σ hσ hadm h𝔟s CS hK hKan fun p hp => ?_
   have hp' : ∀ c, ‖p c‖ < Real.exp κ₁ := fun c => (hp c).trans (Real.exp_lt_exp.2 hκ₁)
-  set ω := Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) with hωd
+  set ω := Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) with hωd
   set η₀ := 20 * C₁₉ * (TT).toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κ₁) * Bb with hη₀d
   have hL1 : (1 : ℝ) ≤ (TT).L := by exact_mod_cast (TT).Lpos
   have hsp : sp (TT).L (TT).k (i + 1) = ((TT).L : ℝ) * sp (TT).L (TT).k i := by unfold sp; ring
   have hspi := Lattices.sp_pos (k := (TT).k) (TT).Lpos i
   refine hKB _ fun x hx => ?_
-  obtain ⟨h1, h2⟩ := fieldSites_decay hG hPF hC₁₉ hL h27 hθ hr σ hσP U p v hv hskew
+  obtain ⟨h1, h2⟩ := fieldSites_decay hG hPF hC₁₉ hL hθ hr σ hσP U p v hv hskew
     hadm hp' (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) σ)
       (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move U v) A))
     (fun c => h𝔟 c.val) h𝔟s hlayer hBb0 hBb hc1 iX x (hj x hx).1 (hj x hx).2

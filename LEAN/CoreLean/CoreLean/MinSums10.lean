@@ -58,7 +58,7 @@ theorem minimal_sums_iii_sum (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
       ∀ U : Config N (SequenceAverages.N0 (zoneT S Q univ m hm)),
         MinimalField (fullSeq S m hm) hG Q.P.aV0
           (fun c' => expU (Complex.I • dataL hG _ Bm ((zoneFullBond S Q hm).symm c'))) U →
-      ∀ (r : TorusIsometry S m) {E₀ κ : ℝ} (F : RegularTerms Q j α₀ α₁ E₀ κ),
+      ∀ (r : TorusIsometry S m) {E₀ κ : ℝ} (F : OldFamily Q j α₀ α₁ E₀ κ),
         ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j F.E (isometryConfig S r U) z =
           ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j F.E U z := by
   classical
@@ -181,10 +181,12 @@ theorem minimal_sums_iii_sum (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
     funext μ x
     simp only [Config.gauge]
     group
-  have hmemR : ∀ X, currentPair S hG X (P.config (n := SequenceAverages.N0 S) t Ej) ∈ pairSpace₂ Q j X α₀ α₁ := by
+  have hmemR : ∀ X, InClasses Q j X α₀ α₁ (currentPair S hG X (P.config (n := SequenceAverages.N0 S) t Ej)) := by
     intro X
     rw [hrE]
     exact hGPj RB (hRBn.trans_lt hBp) _ (fun x => G.carrier.inv_mem (hw₁G x)) X
+  have hrG : ∀ μ x, P.config (n := SequenceAverages.N0 S) t Ej μ x ∈ G.carrier :=
+    config_isGField P (n := SequenceAverages.N0 S) t (real_of_gauge hv hUj hU.1.1)
   -- `Σ_z𝐄(rU, z) = Σ_z𝐄(rE_j, z)`
   obtain ⟨u, hUeq, huG⟩ : ∃ u : Site (SequenceAverages.N0 S) → Matˣ,
       isometryConfig S r (U : Config N (SequenceAverages.N0 S)) =
@@ -198,11 +200,7 @@ theorem minimal_sums_iii_sum (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
       ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j),
         regularSumAt hG j F.E (P.config (n := SequenceAverages.N0 S) t Ej) z := by
     rw [hUeq]
-    refine finsum_congr fun z => finsum_congr fun hz => ?_
-    unfold regularSumAt
-    refine finsum_congr fun X => finsum_congr fun hX => ?_
-    rw [← currentPair_gauge S hG X _ u fun y => hComplex (huG y)]
-    exact F.gauge_inv X hX.1 z ⟨hz, hX.2⟩ _ (hmemR X) u huG
+    exact finsum_congr fun z => finsum_congr fun hz => F.regularSumAt_gauge hGc hconn hrG hmemR huG hz
   have h2 : ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j),
       regularSumAt hG j F.E (P.config (n := SequenceAverages.N0 S) t Ej) z = polPhi S cj F.E RB := by
     unfold polPhi
@@ -211,8 +209,8 @@ theorem minimal_sums_iii_sum (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
     unfold regularSumAt
     refine finsum_congr fun X => finsum_congr fun hX => ?_
     show _ = F.E X (currentPair S hG X (zoneE (S := S) cj (dataL hG _ RB))) z
-    rw [hcfg, ← currentPair_gauge S hG X _ w₁ fun x => hComplex (hw₁G x)]
-    exact (F.gauge_inv X hX.1 z ⟨hz, hX.2⟩ _ (hmemR X) w₁ hw₁G).symm
+    rw [hcfg]
+    exact (F.gauge_currentPair hGc hconn hX.1 ⟨hz, hX.2⟩ hrG (hmemR X) hw₁G).symm
   -- `𝗌(RB_j) = 𝗌(B_j) = Σ_z𝐄(U, z)`
   have h3 : polPhi S cj F.E RB = polPhi S cj F.E Bj :=
     polPhi_iso_ball G hG hGc hconn R₀ P₀ hP₀ S Q hSL hSame hϱb hM hβd hj1 hj cj hα₀ hα₁ F (hFi F).1 P ht Bj hBi

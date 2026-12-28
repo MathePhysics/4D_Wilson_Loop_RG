@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.LCM5
+public import CoreLean.RegularOn
 
 @[expose] public section
 
@@ -66,8 +67,10 @@ theorem critical_derived_gauge {G : GaugeGroup N} {hG : G.LieInput} (hGc : IsClo
         SupportDeviationDefined hG Q' P hm Y U V → ‖supportDeviation hG Q' P hm Y U V‖ < P.C_d * ε₁ →
         RetainedSupportedMinimalOrbitAt hG T₁ Yf₁ (supportData hG Q' P hm Y U) P.aV0 (P.B₃ * ε₁) →
         ∃ d : SupportChart hG Q' P hm Y U V, d.ε₁ = ε₁)
-    (U : Config N (SequenceAverages.N0 S)) (hReg : RegularField S hG U Q.P.aV0) (hCrit : CriticalField S hG U)
-    {j : ℕ} (hjk : j ≤ S.k) (X : Set (Tor (ellT S.L S.mT))) (hXj : X ⊆ S.Ω j)
+    {W : Set (Site (SequenceAverages.N0 S))} (hcolW : SupportCollar S W)
+    (U : Config N (SequenceAverages.N0 S)) (hU : ∀ μ x, U μ x ∈ G.carrier)
+    (hReg : RetainedBaseFieldBounds (S := S) hG W U Q.P.aV0) (hCrit : CriticalField S hG U)
+    {j : ℕ} (hjk : j ≤ S.k) (X : Set (Tor (ellT S.L S.mT))) (hXj : X ⊆ S.Ω j) (hXW : fineSet S X ⊆ W)
     {α₀ : ℝ} (hα₀ : 0 < α₀) (hαL : α₀ ≤ cL) (hαm : (S.L : ℝ) ^ 2 * α₀ ≤ cmem)
     (hαs : (S.L : ℝ) ^ 2 * (Q.P.B₃ * (2 * α₀)) ≤ cSmall)
     (hadm : Q.P.C_d' * (2 * α₀) ≤ Q.P.aV1') (haV1 : 2 * α₀ ≤ Q.P.aV1)
@@ -113,7 +116,7 @@ theorem critical_derived_gauge {G : GaugeGroup N} {hG : G.LieInput} (hGc : IsClo
       (SeqDom.ef (derivedReblock S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z) ⁻¹' Z)
       (restrictSupport (derivedReblock S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z)
         (SeqDom.ef (derivedReblock S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z) ⁻¹' Z) U)) :=
-    supportedConfigValue_isGField _ G _ _ (fun b => hReg.1 b.val.1 b.val.2)
+    supportedConfigValue_isGField _ G _ _ (fun b => hU b.val.1 b.val.2)
   have hplaqZ : ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef (derivedReblock S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z) ⁻¹' Z) μ ν x →
       hs ((plaq (supportedConfigValue (derivedReblock S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z)
         (SeqDom.ef (derivedReblock S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z) ⁻¹' Z)
@@ -206,7 +209,8 @@ theorem critical_derived_gauge {G : GaugeGroup N} {hG : G.LieInput} (hGc : IsClo
         rw [show (derivedReblock S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z).Ω j' = ∅ from e] at hx
         exact hx.elim
   obtain ⟨u, hu, hfix, hrel⟩ := critical_derived_self (Q := derivedSeq S hG Q.P Q.mc m hmk Q.mc_le Z) (P := Q.P)
-    (hm := Q.m₁_le) (Y := Z) hGc hconn hRMS rfl rfl rfl hNest hcol hRM U haV0.le hReg hCrit
+    (hm := Q.m₁_le) (Y := Z) hGc hconn hRMS rfl rfl rfl hNest hcol hRM W hcolW
+    (fun x hx => hXW (hZX hx)) U hU hReg hCrit
     hOrbV (Classical.choice hD).toSupport
   have hWeq : ∀ μ x, x ∈ bondsOf (fineSet S Z) μ →
       derivedMinimiser S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z U U μ x = (U.gauge u) μ x := by
@@ -233,8 +237,9 @@ theorem critical_membership_rep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
     (hconn : IsConnected (G.carrier : Set GLN)) (h : ℕ) (hh : 1 ≤ h) :
     ∃ c : ℝ, 0 < c ∧ ∀ (S : SeqDom), hS S = h → ∀ (Q : PairSetting hG S), Q.P.Good →
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.P.ϱ ≤ Q.layer.ϱb → 2 * S.L ≤ S.R * S.L ^ S.mM →
-    ∀ (U : Config N (SequenceAverages.N0 S)), RegularField S hG U Q.P.aV0 → CriticalField S hG U →
-    ∀ (j : ℕ), j ≤ S.k → ∀ (X : Set (Tor (ellT S.L S.mT))), X ⊆ S.Ω j →
+    ∀ {W : Set (Site (SequenceAverages.N0 S))}, SupportCollar S W →
+    ∀ (U : Config N (SequenceAverages.N0 S)), RegularOn S hG W U Q.P.aV0 → CriticalField S hG U →
+    ∀ (j : ℕ), j ≤ S.k → ∀ (X : Set (Tor (ellT S.L S.mT))), X ⊆ S.Ω j → fineSet S X ⊆ W →
     ∀ α₀ : ℝ, 0 < α₀ → α₀ ≤ c → (S.L : ℝ) ^ 2 * α₀ ≤ c → (S.L : ℝ) ^ 2 * (Q.P.B₃ * (2 * α₀)) ≤ c →
       Q.P.C_d' * (2 * α₀) ≤ Q.P.aV1' → 2 * α₀ ≤ Q.P.aV1 →
       (∀ μ ν x, μ ≠ ν → PlaqIn (fineSet S X) μ ν x →
@@ -257,7 +262,7 @@ theorem critical_membership_rep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
   obtain ⟨cSmall, hcSmall, hChart⟩ := supportChart_exists_eps G hG hGc hconn h hh
   have hComplex := AverageHolo.carrier_le_complexified G hGc hconn
   refine ⟨min (min cL cmem) cSmall, lt_min (lt_min hcL hcmem) hcSmall, ?_⟩
-  intro S hSh Q hP hM hϱ hRMS U hReg hCrit j hjk X hXj α₀ hα₀ hαc hαLc hαBc hadm haV1 hPl hBox hJ
+  intro S hSh Q hP hM hϱ hRMS W hcolW U hReg hCrit j hjk X hXj hXW α₀ hα₀ hαc hαLc hαBc hadm haV1 hPl hBox hJ
   have hαL : α₀ ≤ cL := hαc.trans ((min_le_left _ _).trans (min_le_left _ _))
   have hαm : (S.L : ℝ) ^ 2 * α₀ ≤ cmem := hαLc.trans ((min_le_left _ _).trans (min_le_right _ _))
   have hαs : (S.L : ℝ) ^ 2 * (Q.P.B₃ * (2 * α₀)) ≤ cSmall := hαBc.trans (min_le_right _ _)
@@ -265,15 +270,16 @@ theorem critical_membership_rep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsCl
   have hMem' := fun T (hT : hS T = hS S) => hMem T (hT.trans hSh)
   have hChart' := fun Q' (hT : hS Q' = hS S) => hChart Q' (hT.trans hSh)
   refine ⟨fun m hm1 hmj hmk Z hZX j' hj' hj'k hZ => (critical_derived_gauge hGc hconn S Q hP hM hϱ hRMS hLCM1'
-    hMem' hChart' U hReg hCrit hjk X hXj hα₀ hαL hαm hαs hadm haV1 hPl hm1 hmj hmk Z hZX hj' hj'k hZ).2,
+    hMem' hChart' hcolW U hReg.1 hReg.2 hCrit hjk X
+      hXj hXW hα₀ hαL hαm hαs hadm haV1 hPl hm1 hmj hmk Z hZX hj' hj'k hZ).2,
     fun α₁ hα₁ => ?_⟩
   have hspj := Lattices.sp_pos (k := S.k) S.Lpos j
   have hJl : ∀ μ x, current (aC S) hG U μ x ∈ G.lieC :=
     fun μ x => current_mem (aC S) hG (fun μ' x' => hComplex (hReg.1 μ' x')) μ x
   have hz : formValue S X (0 : XBonds S X → Mat) = 0 := by
     funext i x; simp [formValue]
-  have hD := derived_bounds_critical hGc hconn hComplex S Q hP hM hϱ hRMS hLCM1' hMem' hChart' U hReg hCrit hjk X
-    hXj hα₀ hαL hαm hαs hadm haV1 hPl hJ
+  have hD := derived_bounds_critical hGc hconn hComplex S Q hP hM hϱ hRMS hLCM1' hMem' hChart' hcolW U hReg.1 hReg.2 hCrit hjk X
+      hXj hXW hα₀ hαL hαm hαs hadm haV1 hPl hJ
   refine
     { second_mem := fun b => hJl b.val.1 b.val.2
       rep := fun b => by simp [restrictPair]
@@ -306,8 +312,9 @@ theorem critical_membership (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
     (hconn : IsConnected (G.carrier : Set GLN)) (h : ℕ) (hh : 1 ≤ h) :
     ∃ c : ℝ, 0 < c ∧ ∀ (S : SeqDom), hS S = h → ∀ (Q : PairSetting hG S), Q.P.Good →
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.P.ϱ ≤ Q.layer.ϱb → 2 * S.L ≤ S.R * S.L ^ S.mM →
-    ∀ (U : Config N (SequenceAverages.N0 S)), RegularField S hG U Q.P.aV0 → CriticalField S hG U →
-    ∀ (j : ℕ), j ≤ S.k → ∀ (X : Set (Tor (ellT S.L S.mT))), X ⊆ S.Ω j →
+    ∀ {W : Set (Site (SequenceAverages.N0 S))}, SupportCollar S W →
+    ∀ (U : Config N (SequenceAverages.N0 S)), RegularOn S hG W U Q.P.aV0 → CriticalField S hG U →
+    ∀ (j : ℕ), j ≤ S.k → ∀ (X : Set (Tor (ellT S.L S.mT))), X ⊆ S.Ω j → fineSet S X ⊆ W →
     ∀ α₀ : ℝ, 0 < α₀ → α₀ ≤ c → (S.L : ℝ) ^ 2 * α₀ ≤ c → (S.L : ℝ) ^ 2 * (Q.P.B₃ * (2 * α₀)) ≤ c →
       Q.P.C_d' * (2 * α₀) ≤ Q.P.aV1' → 2 * α₀ ≤ Q.P.aV1 →
       (∀ μ ν x, μ ≠ ν → PlaqIn (fineSet S X) μ ν x →
@@ -324,8 +331,8 @@ theorem critical_membership (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
             derivedMinimiser S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z U U μ x = (U.gauge u) μ x) ∧
       ∀ α₁ : ℝ, 0 < α₁ → restrictPair S X U (current (aC S) hG U) ∈ pairSpace Q j X α₀ α₁ α₀ := by
   obtain ⟨c, hc, hrep⟩ := critical_membership_rep G hG hGc hconn h hh
-  refine ⟨c, hc, fun S hSh Q hP hM hϱ hRMS U hReg hCrit j hjk X hXj α₀ hα₀ hαc hαLc hαBc hadm haV1 hPl hBox hJ => ?_⟩
-  obtain ⟨h1, h2⟩ := hrep S hSh Q hP hM hϱ hRMS U hReg hCrit j hjk X hXj α₀ hα₀ hαc hαLc hαBc hadm haV1 hPl hBox hJ
+  refine ⟨c, hc, fun S hSh Q hP hM hϱ hRMS W hcolW U hReg hCrit j hjk X hXj hXW α₀ hα₀ hαc hαLc hαBc hadm haV1 hPl hBox hJ => ?_⟩
+  obtain ⟨h1, h2⟩ := hrep S hSh Q hP hM hϱ hRMS hcolW U hReg hCrit j hjk X hXj hXW α₀ hα₀ hαc hαLc hαBc hadm haV1 hPl hBox hJ
   exact ⟨h1, fun α₁ hα₁ => ⟨_, _, h2 α₁ hα₁⟩⟩
 
 end RetainedSmallField

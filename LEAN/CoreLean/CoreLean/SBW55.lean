@@ -31,12 +31,12 @@ open scoped Classical
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ (Fine → Mat)
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 
 omit [NeZero N] in
 lemma neg_sum_mul_apply {ι : Type*} [Fintype ι] (A : ι → Op) (E : Op) (f : Fine → Mat) :
@@ -62,13 +62,13 @@ include hme heM in
 def rcTermAt {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (U : Config N (SequenceAverages.N0 S)) :
     (Fine → Mat) →L[ℂ] (Fine → Mat) :=
-  rcTerm hD q (LinearMap.toContinuousLinearMap (Qd S U * Gaop U))
-    (LinearMap.toContinuousLinearMap (Gaop U))
+  rcTerm hD q (LinearMap.toContinuousLinearMap (Qd S U * Gaop ΩD U))
+    (LinearMap.toContinuousLinearMap (Gaop ΩD U))
     (LinearMap.toContinuousLinearMap (Q1op hG hM hR hme heM hD q U))
     (LinearMap.toContinuousLinearMap (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-      Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Q1op hG hM hR hme heM hD q U))
+      Gqaop hM hR hme heM hD hq U * Q1op hG hM hR hme heM hD q U))
     (LinearMap.toContinuousLinearMap (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-      Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
+      Gqaop hM hR hme heM hD hq U * Gqaop hM hR hme heM hD hq U *
         Q1op hG hM hR hme heM hD q U))
     (LinearMap.toContinuousLinearMap (Ecomm hG hM hR hme heM hD q U))
 
@@ -79,23 +79,23 @@ theorem rcTerm_eq {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q
     (hWS : ∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y, Wf S U y x ∈ G.complexified)
     (hWT : let T := cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM
       ∀ y ∈ detB T.toDomSeq, ∀ x ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y, Wf T U y x ∈ G.complexified)
-    (hΔ : IsUnit (DeltaC S U))
-    (hKT : IsUnit (CompressedInverse.ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    (hΔ : IsUnit (CompressedInverse.ckern (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq U (Wf S U))))
+    (hKT : IsUnit (CompressedInverse.ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U)))) (f : Fine → Mat) :
     rcTermAt hG hme heM hD hq U f = -((rcSummand hG hme heM hD q U * blockSiteCorner hG S DD : Op) f) := by
   unfold rcTermAt rcSummand
-  have hrc := rc_term_eq hG hM hR hme heM hD hq U hUc hWS hWT hΔ hKT
+  have hrc := rc_term_eq hG hM hR hme heM hD Fact.out hq U hUc hWS hWT hΔ hKT
   simp only at hrc
   rw [hrc]
-  have hv : ∀ g, ∀ x, x ∉ detB S.toDomSeq → (Qd S U * Gaop U : Op) g x = 0 := fun g x hx =>
+  have hv : ∀ g, ∀ x, x ∉ detB S.toDomSeq → (Qd S U * Gaop ΩD U : Op) g x = 0 := fun g x hx =>
     Qd_vanish U _ hx
-  have h1 : optR S N (Yout q) ((Qd S U * Gaop U * Gaop U * Q1op hG hM hR hme heM hD q U : Op)
+  have h1 : optR S N (Yout q) ((Qd S U * Gaop ΩD U * Gaop ΩD U * Q1op hG hM hR hme heM hD q U : Op)
       (restCLM S N (⋃ y ∈ {y : Bp S | hWDir S hM hR hD q y.1 ≠ 0}, (blockOf y : Set Fine)) f)) =
-      ((1 - chiq hM hR q) * (Qd S U * Gaop U) * Gaop U * Q1op hG hM hR hme heM hD q U : Op) f := by
-    rw [show (Qd S U * Gaop U * Gaop U * Q1op hG hM hR hme heM hD q U : Op)
+      ((1 - chiq hM hR q) * (Qd S U * Gaop ΩD U) * Gaop ΩD U * Q1op hG hM hR hme heM hD q U : Op) f := by
+    rw [show (Qd S U * Gaop ΩD U * Gaop ΩD U * Q1op hG hM hR hme heM hD q U : Op)
         (restCLM S N (⋃ y ∈ {y : Bp S | hWDir S hM hR hD q y.1 ≠ 0}, (blockOf y : Set Fine)) f) =
-        (Qd S U * Gaop U : Op) (Gaop U (Q1op hG hM hR hme heM hD q U f)) by
+        (Qd S U * Gaop ΩD U : Op) (Gaop ΩD U (Q1op hG hM hR hme heM hD q U f)) by
       simp only [Module.End.mul_apply]
       rw [Q1op_rest hG hme heM hD q U f]]
     rw [optR_chi0 q (hv _)]
@@ -103,24 +103,24 @@ theorem rcTerm_eq {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q
   simp only [rcTerm, prod3op, prod2op, ContinuousLinearMap.sub_apply, ContinuousLinearMap.add_apply,
     ContinuousLinearMap.neg_apply, ContinuousLinearMap.coe_comp', Function.comp_apply,
     LinearMap.coe_toContinuousLinearMap']
-  have h1' : (optR S N (Yout q)) ((Qd S U * Gaop U : Op) ((Gaop U) ((Q1op hG hM hR hme heM hD q U)
+  have h1' : (optR S N (Yout q)) ((Qd S U * Gaop ΩD U : Op) ((Gaop ΩD U) ((Q1op hG hM hR hme heM hD q U)
       ((optR S N (Yh hD q)) f)))) =
-      ((1 - chiq hM hR q) * (Qd S U * Gaop U) * Gaop U * Q1op hG hM hR hme heM hD q U : Op) f := h1
-  have h2 : (optR S N (Yin q)) ((Qd S U * Gaop U : Op) ((Gaop U)
-      ((Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
+      ((1 - chiq hM hR q) * (Qd S U * Gaop ΩD U) * Gaop ΩD U * Q1op hG hM hR hme heM hD q U : Op) f := h1
+  have h2 : (optR S N (Yin q)) ((Qd S U * Gaop ΩD U : Op) ((Gaop ΩD U)
+      ((Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM hD hq U *
         Q1op hG hM hR hme heM hD q U : Op) ((optR S N none) f)))) =
-      (chiq hM hR q * (Qd S U * Gaop U) * Gaop U *
-        (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
+      (chiq hM hR q * (Qd S U * Gaop ΩD U) * Gaop ΩD U *
+        (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM hD hq U *
           Q1op hG hM hR hme heM hD q U) : Op) f := by
     rw [show (optR S N none) f = f from rfl, optR_chi1 q (hv _)]
     rfl
-  have h3 : (optR S N (Yin q)) ((Qd S U * Gaop U : Op)
-      ((Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-        Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Q1op hG hM hR hme heM hD q U : Op)
+  have h3 : (optR S N (Yin q)) ((Qd S U * Gaop ΩD U : Op)
+      ((Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM hD hq U *
+        Gqaop hM hR hme heM hD hq U * Q1op hG hM hR hme heM hD q U : Op)
         ((optR S N none) f))) =
-      (chiq hM hR q * (Qd S U * Gaop U) *
-        (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-          Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Q1op hG hM hR hme heM hD q U) : Op) f := by
+      (chiq hM hR q * (Qd S U * Gaop ΩD U) *
+        (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM hD hq U *
+          Gqaop hM hR hme heM hD hq U * Q1op hG hM hR hme heM hD q U) : Op) f := by
     rw [show (optR S N none) f = f from rfl, optR_chi1 q (hv _)]
     rfl
   rw [h1', h2, h3]
@@ -146,9 +146,9 @@ theorem RE_eq_sum (U : Config N (SequenceAverages.N0 S)) (hUc : ∀ μ x, U μ x
     (hWT : ∀ (q : Cube S hM hR) (hq : (toDomainsDirichlet S hM hR hD).InD q),
       let T := cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM
       ∀ y ∈ detB T.toDomSeq, ∀ x ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y, Wf T U y x ∈ G.complexified)
-    (hΔ : IsUnit (DeltaC S U))
+    (hΔ : IsUnit (CompressedInverse.ckern (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq U (Wf S U))))
     (hKT : ∀ (q : Cube S hM hR) (hq : (toDomainsDirichlet S hM hR hD).InD q),
-      IsUnit (CompressedInverse.ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+      IsUnit (CompressedInverse.ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
         (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
           (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U)))) :
     LinearMap.toContinuousLinearMap ((-∑ q, rcSummand hG hme heM hD q U) * blockSiteCorner hG S DD) =

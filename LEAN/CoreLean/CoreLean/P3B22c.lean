@@ -24,6 +24,7 @@ namespace CoreLean.RetainedSmallField
 open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators LatticePaths PairConcrete
   RetainedVariational RetainedGauge MultiscaleAverages Logarithm BlockFormDirichlet BlockPaths WalkLocal
   LatticeKappa WalkFamilies
+open SupportCont (Six)
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
@@ -146,26 +147,26 @@ theorem mem_pair_finset (T : SeqDom) {x y : Site (SequenceAverages.N0 T)} {ν : 
 theorem layerPair_critical_current (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set Matˣ)) (S : SeqDom) (n : ℕ)
     (Q : PairSetting hG S) (hn : n < S.k) (hS2 : S.Ω (n + 2) = ∅) (h27 : 27 ≤ S.R) (hmc : Q.mc ≤ S.mM)
-    (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) (Y : Set (Tor (ellT S.L S.mT))) :
+    (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) (Y Ys : Set (Tor (ellT S.L S.mT))) :
     let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
     let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-    let Yf := SeqDom.ef TY ⁻¹' Y
-    let Ym1 := SeqDom.ef TY ⁻¹' tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y
+    let Yf := SeqDom.ef TY ⁻¹' Ys
+    let Ym1 := SeqDom.ef TY ⁻¹' (tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y ∩ Ys)
     2 * TY.L ≤ TY.R * TY.L ^ TY.mM →
-    ∀ (U V : SupportedConfig TY Yf N) (d : SupportChart hG SY Q.P Q.m₁_le Y U V) {ε₁ : ℝ},
-      RetainedSupportedMinimalOrbitAt hG TY Yf (supportData hG SY Q.P Q.m₁_le Y U) Q.P.aV0 (Q.P.B₃ * ε₁) →
-      (∀ c, supportDeviation hG SY Q.P Q.m₁_le Y U V c ∈ G.lieC) →
+    ∀ (U V : SupportedConfig TY Yf N) (d : SupportChart hG SY Q.P Q.m₁_le Ys U V) {ε₁ : ℝ},
+      RetainedSupportedMinimalOrbitAt hG TY Yf (supportData hG SY Q.P Q.m₁_le Ys U) Q.P.aV0 (Q.P.B₃ * ε₁) →
+      (∀ c, supportDeviation hG SY Q.P Q.m₁_le Ys U V c ∈ G.lieC) →
       0 ≤ Q.P.B₃ * ε₁ → (S.L : ℝ) ^ 2 * (Q.P.B₃ * ε₁) ≤ 1 / (48 * Real.sqrt N) →
-      (S.L : ℝ) * (Q.P.Cmm * ‖supportDeviation hG SY Q.P Q.m₁_le Y U V‖) ≤ 1 / (48 * Real.sqrt N) →
-      ∀ μ x, x ∈ bondsOf Ym1 μ →
+      (S.L : ℝ) * (Q.P.Cmm * ‖supportDeviation hG SY Q.P Q.m₁_le Ys U V‖) ≤ 1 / (48 * Real.sqrt N) →
+      ∀ μ x, x ∈ bondsOf Ym1 μ → Six (PlaqIn Yf) μ x →
         bondUnit S μ x ^ 3 * ‖current (aC TY) hG d.critical μ x‖ ≤
-          Q.P.B₃ * ε₁ + Q.P.Cmm * ‖supportDeviation hG SY Q.P Q.m₁_le Y U V‖ +
+          Q.P.B₃ * ε₁ + Q.P.Cmm * ‖supportDeviation hG SY Q.P Q.m₁_le Ys U V‖ +
             512 * N * (((S.L : ℝ) + (S.L : ℝ) ^ 2) * (S.L : ℝ) ^ 2 *
-              (Q.P.Cmm * ‖supportDeviation hG SY Q.P Q.m₁_le Y U V‖) *
-              (Q.P.Cmm * ‖supportDeviation hG SY Q.P Q.m₁_le Y U V‖ + Q.P.B₃ * ε₁) +
-              (S.L : ℝ) ^ 3 * (Q.P.Cmm * ‖supportDeviation hG SY Q.P Q.m₁_le Y U V‖) ^ 3) := by
-  intro SY TY Yf Ym1 hRM U V d ε₁ hOrbit hBlie hβ0 hhs hm0s μ x hx
-  set ρ := Q.P.Cmm * ‖supportDeviation hG SY Q.P Q.m₁_le Y U V‖ with hρdef
+              (Q.P.Cmm * ‖supportDeviation hG SY Q.P Q.m₁_le Ys U V‖) *
+              (Q.P.Cmm * ‖supportDeviation hG SY Q.P Q.m₁_le Ys U V‖ + Q.P.B₃ * ε₁) +
+              (S.L : ℝ) ^ 3 * (Q.P.Cmm * ‖supportDeviation hG SY Q.P Q.m₁_le Ys U V‖) ^ 3) := by
+  intro SY TY Yf Ym1 hRM U V d ε₁ hOrbit hBlie hβ0 hhs hm0s μ x hx hSix
+  set ρ := Q.P.Cmm * ‖supportDeviation hG SY Q.P Q.m₁_le Ys U V‖ with hρdef
   set β := Q.P.B₃ * ε₁ with hβdef
   let U₀ : Config N (SequenceAverages.N0 S) := supportedConfigValue TY Yf d.U₀
   let A := d.field
@@ -196,10 +197,10 @@ theorem layerPair_critical_current (G : GaugeGroup N) (hG : G.LieInput) (hGc : I
   obtain ⟨hlie, hFB⟩ := chart_field_bounds d hBlie
   -- the unit of the bond and the units of the star
   set a := bondUnit S μ x with hadef
-  have hsc0 := sc_eq_of_tildeNeg S n Q hn hS2 h27 hmc hM Y x hx.1
+  have hsc0 := sc_eq_of_tildeNeg S n Q hn hS2 h27 hmc hM Y x hx.1.1
   have hsc1 : TY.toDomSeq.sc (x + unit (SequenceAverages.N0 TY) μ) =
       S.toDomSeq.sc (x + unit (SequenceAverages.N0 TY) μ) :=
-    sc_eq_of_tildeNeg S n Q hn hS2 h27 hmc hM Y _ hx.2
+    sc_eq_of_tildeNeg S n Q hn hS2 h27 hmc hM Y _ hx.2.1
   have hvbx : vectorBlockSpacing TY x = vectorBlockSpacing S x := by
     unfold vectorBlockSpacing; rw [hsc0]; rfl
   have hvbx1 : vectorBlockSpacing TY (x + unit _ μ) = vectorBlockSpacing S (x + unit _ μ) := by
@@ -262,15 +263,13 @@ theorem layerPair_critical_current (G : GaugeGroup N) (hG : G.LieInput) (hGc : I
   have hplaq (y : Site (SequenceAverages.N0 S)) (ν : Fin 4)
       (hc : ∀ c : Site (SequenceAverages.N0 S), (c = y ∨ c = y + unit _ ν ∨ c = y + unit _ μ ∨
         c = y + unit _ ν + unit _ μ) →
-        (dist (S.ef c) (S.ef x) ≤ a0 S ∨ dist (S.ef c) (S.ef (x + unit _ μ)) ≤ a0 S)) :
+        (dist (S.ef c) (S.ef x) ≤ a0 S ∨ dist (S.ef c) (S.ef (x + unit _ μ)) ≤ a0 S))
+      (hYp : PlaqIn Yf ν μ y) :
       hs (((plaq U₀ ν μ y : Matˣ) : Mat) - 1) ≤ hgt := by
     let j := jb - 1
     have hcj (c : Site (SequenceAverages.N0 S)) (hcc : dist (S.ef c) (S.ef x) ≤ a0 S ∨
-        dist (S.ef c) (S.ef (x + unit _ μ)) ≤ a0 S) : c ∈ Yf ∩ TY.toDomSeq.Ω j := by
-      refine ⟨?_, ?_⟩
-      · rcases hcc with h | h
-        · exact neighbour_mem_of_tildeNeg S hn.le hmM hx.1 h
-        · exact neighbour_mem_of_tildeNeg S hn.le hmM hx.2 h
+        dist (S.ef c) (S.ef (x + unit _ μ)) ≤ a0 S) (hcY : c ∈ Yf) : c ∈ Yf ∩ TY.toDomSeq.Ω j := by
+      refine ⟨hcY, ?_⟩
       · refine (TY.toDomSeq.mem_iff c j).2 ?_
         rcases hcc with h | h
         · have := sc_le_succ_of_near TY hRM x c h
@@ -288,8 +287,8 @@ theorem layerPair_critical_current (G : GaugeGroup N) (hG : G.LieInput) (hGc : I
       show jb - 1 ≤ S.k
       omega
     have hPI : PlaqIn (Yf ∩ TY.toDomSeq.Ω j) ν μ y :=
-      ⟨hcj _ (hc _ (Or.inl rfl)), hcj _ (hc _ (Or.inr (Or.inl rfl))), hcj _ (hc _ (Or.inr (Or.inr (Or.inl rfl)))),
-        hcj _ (hc _ (Or.inr (Or.inr (Or.inr rfl))))⟩
+      ⟨hcj _ (hc _ (Or.inl rfl)) hYp.1, hcj _ (hc _ (Or.inr (Or.inl rfl))) hYp.2.1,
+        hcj _ (hc _ (Or.inr (Or.inr (Or.inl rfl)))) hYp.2.2.1, hcj _ (hc _ (Or.inr (Or.inr (Or.inr rfl)))) hYp.2.2.2⟩
     have hb := (hreg.2 j hk).1 ν μ y hPI
     refine hb.trans ?_
     -- `(a₀/a_j)² ≤ L²(a₀/a)²`
@@ -327,15 +326,15 @@ theorem layerPair_critical_current (G : GaugeGroup N) (hG : G.LieInput) (hGc : I
     exact (star_dists S x μ ν).2.1
   have hP : ∀ ν, ν ≠ μ → ∀ y ∈ ({x, x - unit _ ν} : Finset (Site (SequenceAverages.N0 S))),
       hs (((plaq U₀ ν μ y : Matˣ) : Mat) - 1) ≤ hgt := by
-    intro ν _ y hy
+    intro ν hν y hy
     rcases hmem ν y hy with rfl | rfl
-    · refine hplaq y ν fun c hc => ?_
+    · refine hplaq y ν (fun c hc => ?_) (hSix ν hν).1
       rcases hc with rfl | rfl | rfl | rfl
       · exact Or.inl (hself _)
       · exact Or.inl (hnb _ ν)
       · exact Or.inr (hself _)
       · exact Or.inr (hnxν ν)
-    · refine hplaq _ ν fun c hc => ?_
+    · refine hplaq _ ν (fun c hc => ?_) (hSix ν hν).2
       rcases hc with rfl | rfl | rfl | rfl
       · exact Or.inl (hnb' x ν)
       · exact Or.inl (star_dists S x μ ν).2.2.1
@@ -377,7 +376,7 @@ theorem layerPair_critical_current (G : GaugeGroup N) (hG : G.LieInput) (hGc : I
     change AverageHolo.moveC U₀ (aC TY • A) ρ' z = expMul (aC TY) A U₀ ρ' z
     simp only [AverageHolo.moveC, expMul, Pi.smul_apply, mul_smul]
   -- the three terms
-  have hcur0 := layerPair_U0_current G hG hGc hconn S n Q hn hS2 h27 hmc hM Y U V d hOrbit μ x hx
+  have hcur0 := layerPair_U0_current G hG hGc hconn S n Q hn hS2 h27 hmc hM Y Ys U V d hOrbit μ x hx hSix
   have hDs : a ^ 3 * ‖Ds2 (aC TY) U₀ (D1 (aC TY) U₀ A) μ x‖ ≤ ρ := by
     have h := (hFB x μ μ).2.2
     have h3 : a ^ 3 ≤ vectorBlockSpacing TY x ^ 3 := pow_le_pow_left₀ hapos.le hax 3

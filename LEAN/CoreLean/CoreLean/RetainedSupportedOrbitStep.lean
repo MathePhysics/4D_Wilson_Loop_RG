@@ -54,7 +54,7 @@ the prescribed fine-scale data agree outside the inner domain. -/
 theorem retained_supported_nearby_relative_eq (S : SeqDom) (hG : G.LieInput) (Ω : Set (Torus[S]))
     (hΩ : S.IsWide Ω) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
     (U : Cfg[S]) (A : Forms[S]) (V : LBond S → Matˣ)
-    (hScale : ∀ c : LBond S, c.scale = 0 → V c = layerData S U c)
+    (hScale : ∀ c ∉ retainedLayerBonds S Ω, V c = layerData S U c)
     (hP : piF1 hG (S.ef ⁻¹' Ω) A = A)
     (hQ : retainedLinearisingConstraint Ω U A =
       fun c : retainedLayerBonds S Ω => constraintField S .mean V (layerData S U) c.val) :
@@ -78,7 +78,7 @@ theorem retained_supported_nearby_relative_eq (S : SeqDom) (hG : G.LieInput) (Ω
   rw [relativeAverage_scale_zero U A c h₀]
   change A c.val.2.2 (initialFine S c) = constraintField S .mean V (layerData S U) c
   rw [retained_critical_projection_zero_off S hG _ A hP _ _ hOff,
-    constraintField_scale_zero .mean V (layerData S U) c h₀, hScale c h₀, mul_inv_cancel, Units.val_one, LogM_one,
+    constraintField_scale_zero .mean V (layerData S U) c h₀, hScale c hc, mul_inv_cancel, Units.val_one, LogM_one,
     smul_zero]
 
 /-- The real nearby problem at a specified continuation, using its
@@ -96,24 +96,41 @@ def RetainedSupportedOrbitSolutionAt (hG : G.LieInput) (S : SeqDom) (W : Set (Fi
       U' ∈ SupportedDataFibre S W V ∧ SupportedRegularField S hG W U' aV0 ∧ SupportedCriticalField S hG W U'
 
 
-/-- A supported critical reconstruction on the inner domain supplies the real
-nearby step on the original support after the principal gauge is applied. -/
-theorem retained_supported_nearby_solution_of_critical_at (hG : G.LieInput) (hGc : IsClosed G.mats)
+/-- **The nearby critical configuration on a support.** Let `𝓗` be the critical solution of the chart on the inner domain at
+the constraint field of the data `V` relative to the averages of `U`. The gauge transform of `e^{ia₀𝓗}U` by the principal
+admissible transformation has the data `V`, and it is regular and critical on the support. The data `V` agree with the
+averages of `U` at the bonds which are not in the inner domain. -/
+theorem retained_supported_nearby_configuration_at (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set Matˣ)) (L : ℕ) (hL : 3 ≤ L) :
     ∃ cChart cCov cMove CMove : ℝ, 0 < cChart ∧ 0 < cCov ∧ 0 < cMove ∧ 1 ≤ CMove ∧
     ∀ S : SeqDom, S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
     ∀ (W : Set (Fine[S])) (Ω : Set (Torus[S])), SupportCollar S W → S.IsWide Ω →
       S.ef ⁻¹' Ω ⊆ W →
-    ∀ α αOp δ ρ aV0 a₄ B_H C₆ a₅ B₅ : ℝ,
-      0 ≤ α → (S.L : ℝ)^2 * α ≤ cChart → 0 ≤ δ → 0 ≤ ρ → 0 ≤ B₅ →
-      480 * (S.L : ℝ) * δ ≤ a₅ → 480 * (S.L : ℝ) * δ < Real.log 2 →
-      B₅ * (αOp + 480 * (S.L : ℝ) * δ) ≤ ρ → ρ ≤ cChart / 4 →
+    ∀ α αOp s ρ aV0 a₅ B₅ : ℝ,
+      0 ≤ α → (S.L : ℝ)^2 * α ≤ cChart → 0 ≤ s → 0 ≤ ρ → 0 ≤ B₅ →
+      s ≤ a₅ → s < Real.log 2 →
+      B₅ * (αOp + s) ≤ ρ → ρ ≤ cChart / 4 →
       Real.sqrt N * α ≤ 1/512 → (S.L : ℝ)^2 * ρ ≤ 1/512 →
       let β := Real.sqrt N * α + 10 * ((S.L : ℝ)^2 * ρ)
       β ≤ cMove → CMove * β ≤ aV0 → aV0 ≤ cCov →
       ∀ U : Cfg[S], IsGField G U → RetainedBaseFieldBounds hG W U α →
-        RetainedPlaquetteCriticalSupportedAt hG Ω U αOp a₄ B_H C₆ a₅ B₅ →
-        RetainedSupportedOrbitSolutionAt hG S W U δ aV0 := by
+      ∀ (D : Forms[S] → retainedLayerBonds S Ω → Mat) (F₀ F₁ : lieForms (n := SequenceAverages.N0 S) hG → Forms[S]),
+        RetainedPlaquetteCriticalSupportedConclusion hG Ω U D F₀ F₁ αOp a₅ B₅ →
+      ∀ V : LBond S → Matˣ, (∀ c ∉ retainedLayerBonds S Ω, V c = layerData S U c) →
+        nearbyCriticalLayerNorm S (constraintField S .mean V (layerData S U)) ≤ s →
+        (∀ c, expU (LogM (constraintDataQuotient S V (layerData S U) c : Mat)) =
+          constraintDataQuotient S V (layerData S U) c) →
+        (∀ c, constraintField S .mean V (layerData S U) c ∈ G.lie) →
+        let A := retainedDivergenceFixedSolution hG Ω U (current (aC S) hG U) D F₀
+          (dirichletH0 hG Ω U ∘ₗ retainedLayerExtendL Ω)
+          (fun c : retainedLayerBonds S Ω => constraintField S .mean V (layerData S U) c.val)
+        let F := AverageHolo.moveC U (aC S • A)
+        let u := principalAdmissibleTransformation S .mean U F
+        let X := gaugeSupportedConfig S W u (restrictSupport S W F)
+        (∀ x, u x ∈ G.carrier) ∧ (∀ i x, A i x ∈ G.lie) ∧ layerData S (F.gauge u) = V ∧
+          RetainedBaseFieldBounds hG W F (CMove * β) ∧ CriticalField S hG F ∧
+          X ∈ SupportedDataFibre S W V ∧ SupportedRegularField S hG W X aV0 ∧ SupportedCriticalField S hG W X ∧
+          InAxialGauge S .mean U (F.gauge u) := by
   let h := (L - 1) / 2
   have hh : 1 ≤ h := by dsimp only [h]; omega
   obtain ⟨cRows, hcRows, hRows⟩ := retained_constraintChart_data_fibre_and_row_identity_of_local_charts G hGc h hh
@@ -123,24 +140,24 @@ theorem retained_supported_nearby_solution_of_critical_at (hG : G.LieInput) (hGc
   let cChart := min cRows cGauge
   have hcChart : 0 < cChart := lt_min hcRows hcGauge
   refine ⟨cChart, cCov, cMove, CMove, hcChart, hcCov, hcMove, hCMove, ?_⟩
-  intro S hSL hRM W Ω hW hΩ hΩW α αOp δ ρ aV0 a₄ B_H C₆ a₅ B₅ hα hαs hδ hρ hB₅
-    hbSize hbSmall hRho hρs hαp hρp β hβMove hβCov haCov U hU hReg hChart
+  intro S hSL hRM W Ω hW hΩ hΩW α αOp s ρ aV0 a₅ B₅ hα hαs hs0 hρ hB₅
+    hbSize hbSmall hRho hρs hαp hρp β hβMove hβCov haCov U hU hReg D F₀ F₁ hSol V hZero hb hExp hLie
   have hRM₂ : 2 * S.L ≤ S.R * S.L ^ S.mM := by omega
   have hRMℝ : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by exact_mod_cast hRM₂
   have hΩCollar : SupportCollar S (S.ef ⁻¹' Ω) :=
     fun x y hy hx => retained_nested_wide_margin Ω hΩ y hy _ hx
   have hS : hS S = h := by simp only [hS, hSL, h]
-  intro V V₀ b₀ hZero hb hExp hLie
-  obtain ⟨_, _, D, F₀, F₁, _, hSol, _, _⟩ := hChart
+  let V₀ := layerData S U
+  let b₀ := constraintField S .mean V V₀
   let b (c : retainedLayerBonds S Ω) := constraintField S .mean V V₀ c.val
   have hbLie (c : retainedLayerBonds S Ω) : b c ∈ G.lie := hLie c.val
-  have hbNorm : retainedLinearisingLayerNorm Ω (fun _ => 1) b ≤ 480 * (S.L : ℝ) * δ := by
+  have hbNorm : retainedLinearisingLayerNorm Ω (fun _ => 1) b ≤ s := by
     apply (retainedLinearisingLayerNorm_le Ω (fun _ => 1) b (by positivity)).2
     intro c
     have h := (nearbyCritical_layer_sample S b₀ c.val).trans hb
     rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg c.val.ac_pos.le] at h
     simpa only [retainedAverageLayerWeight, neg_neg, Real.rpow_one, one_mul, b, b₀] using h
-  obtain ⟨_, hPi, hAReal, _, hQ, hCrit, hNorm⟩ := hSol b hbLie (hbNorm.trans hbSize)
+  obtain ⟨_, hPi, hAReal, _, hQ, hCrit, hNorm⟩ := hSol.1 b hbLie (hbNorm.trans hbSize)
   let J := current (aC S) hG U
   let H₀ := dirichletH0 hG Ω U ∘ₗ retainedLayerExtendL Ω
   let A := retainedDivergenceFixedSolution hG Ω U J D F₀ H₀ b
@@ -187,7 +204,8 @@ theorem retained_supported_nearby_solution_of_critical_at (hG : G.LieInput) (hGc
         ((nearbyCritical_layer_sample S b₀ c).trans hb).trans_lt hbSmall)
   have hCapGauge : landauFieldNorm U (fun _ => 1) A ≤ cGauge / 4 :=
     (hAρ.trans hρs).trans (div_le_div_of_nonneg_right (min_le_right _ _) (by norm_num))
-  have hu := (hGauge S hSL U α hα (hαs.trans (min_le_right _ _)) hU hBlock A hCapGauge).2.2.2.2 hAReal
+  have hGA := hGauge S hSL U α hα (hαs.trans (min_le_right _ _)) hU hBlock A hCapGauge
+  have hu := hGA.2.2.2.2 hAReal
   have hF : IsGField G F := fun i x => G.carrier.mul_mem
     (RelativeAverage.exp_mem_of_lie G (G.smul_mem_lie (hAReal i x) (a0 S))) (hU i x)
   have hBase := hMoved S hSL hRM _ W hΩCollar hΩW U A α ρ hU hAReal hα hρ hAρ
@@ -207,7 +225,39 @@ theorem retained_supported_nearby_solution_of_critical_at (hG : G.LieInput) (hGc
   have hGaugeData : gaugeLayerData S (layerData S F) u = V :=
     (layerData_gauge S F u).symm.trans hData
   rw [hGaugeData] at hMem
-  exact ⟨gaugeSupportedConfig S W u X, hMem.1, hMem.2, hGaugeCrit X ⟨hXF, hXReg⟩ hXC⟩
+  exact ⟨hu, hAReal, hData, hBase, (retained_support_critical_iff S hG (S.ef ⁻¹' Ω) hΩCollar hRM₂ F).mpr hCrit,
+    hMem.1, hMem.2, hGaugeCrit X ⟨hXF, hXReg⟩ hXC, hGA.2.1.1⟩
+
+/-- A supported critical reconstruction on the inner domain supplies the real
+nearby step on the original support after the principal gauge is applied. -/
+theorem retained_supported_nearby_solution_of_critical_at (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set Matˣ)) (L : ℕ) (hL : 3 ≤ L) :
+    ∃ cChart cCov cMove CMove : ℝ, 0 < cChart ∧ 0 < cCov ∧ 0 < cMove ∧ 1 ≤ CMove ∧
+    ∀ S : SeqDom, S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
+    ∀ (W : Set (Fine[S])) (Ω : Set (Torus[S])), SupportCollar S W → S.IsWide Ω →
+      S.ef ⁻¹' Ω ⊆ W →
+    ∀ α αOp δ ρ aV0 a₄ B_H C₆ a₅ B₅ : ℝ,
+      0 ≤ α → (S.L : ℝ)^2 * α ≤ cChart → 0 ≤ δ → 0 ≤ ρ → 0 ≤ B₅ →
+      480 * (S.L : ℝ) * δ ≤ a₅ → 480 * (S.L : ℝ) * δ < Real.log 2 →
+      B₅ * (αOp + 480 * (S.L : ℝ) * δ) ≤ ρ → ρ ≤ cChart / 4 →
+      Real.sqrt N * α ≤ 1/512 → (S.L : ℝ)^2 * ρ ≤ 1/512 →
+      let β := Real.sqrt N * α + 10 * ((S.L : ℝ)^2 * ρ)
+      β ≤ cMove → CMove * β ≤ aV0 → aV0 ≤ cCov →
+      ∀ U : Cfg[S], IsGField G U → RetainedBaseFieldBounds hG W U α →
+        RetainedPlaquetteCriticalSupportedAt hG Ω U αOp a₄ B_H C₆ a₅ B₅ →
+        RetainedSupportedOrbitSolutionAt hG S W U δ aV0 := by
+  obtain ⟨cChart, cCov, cMove, CMove, hcChart, hcCov, hcMove, hCMove, h⟩ :=
+    retained_supported_nearby_configuration_at hG hGc hconn L hL
+  refine ⟨cChart, cCov, cMove, CMove, hcChart, hcCov, hcMove, hCMove, ?_⟩
+  intro S hSL hRM W Ω hW hΩ hΩW α αOp δ ρ aV0 a₄ B_H C₆ a₅ B₅ hα hαs hδ hρ hB₅
+    hbSize hbSmall hRho hρs hαp hρp β hβMove hβCov haCov U hU hReg hChart V V₀ b hZero hb hExp hLie
+  obtain ⟨_, _, D, F₀, F₁, _, hSol⟩ := hChart
+  have hOff : ∀ c ∉ retainedLayerBonds S Ω, V c = layerData S U c := fun c hc => hZero c (by
+    by_contra h0
+    exact hc (retained_of_scale_pos S Ω (by omega) (retained_nested_wide_margin Ω hΩ) c (Nat.pos_of_ne_zero h0)))
+  obtain ⟨-, -, -, -, -, h1, h2, h3, -⟩ := h S hSL hRM W Ω hW hΩ hΩW α αOp (480 * (S.L : ℝ) * δ) ρ aV0 a₅ B₅ hα hαs (by positivity) hρ hB₅
+    hbSize hbSmall hRho hρs hαp hρp hβMove hβCov haCov U hU hReg D F₀ F₁ hSol V hOff hb hExp hLie
+  exact ⟨_, h1, h2, h3⟩
 
 omit [NeZero N] in
 private theorem supported_nearby_quotient_local (S : SeqDom) (V V' V₀ V₀' : LBond S → Matˣ)

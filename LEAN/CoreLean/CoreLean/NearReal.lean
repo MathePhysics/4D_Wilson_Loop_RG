@@ -1,11 +1,10 @@
 module
 
-public import CoreLean.NearOrbit
-public import CoreLean.CubeRealHyps
-public import CoreLean.CubeChartData
-public import CoreLean.LP4s
-public import CoreLean.CubeReal
 public import CoreLean.LP4k
+public import CoreLean.LP4s
+public import CoreLean.CubeRealHyps
+public import CoreLean.NearData
+public import CoreLean.NearOrbit
 
 @[expose] public section
 

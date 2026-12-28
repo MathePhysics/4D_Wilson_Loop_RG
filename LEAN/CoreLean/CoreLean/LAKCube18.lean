@@ -1,7 +1,24 @@
 module
 
+public import CoreLean.ScaleCubes
 public import CoreLean.LIIu
-public import CoreLean.LAKCube17
+public import CoreLean.BGA5
+public import CoreLean.WilsonLoop.Lattice.PlaqIn
+public import Mathlib.Algebra.Group.ForwardDiff
+public import Mathlib.Algebra.Lie.Semisimple.Basic
+public import Mathlib.Algebra.Lie.TraceForm
+public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+public import Mathlib.Analysis.Calculus.ImplicitContDiff
+public import Mathlib.Analysis.InnerProductSpace.NormDet
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+public import Mathlib.GroupTheory.GroupAction.Blocks
+public import Mathlib.GroupTheory.SemidirectProduct
+public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
+public import Mathlib.MeasureTheory.Measure.Complex
+public import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+public import Mathlib.MeasureTheory.Measure.Tilted
+public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
+public import Mathlib.Topology.UniformSpace.Ascoli
 
 @[expose] public section
 
@@ -69,7 +86,7 @@ theorem cube_inputs_layer (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
   refine ⟨_, _, rfl, rfl, hLPs.1, hLPs.2.1, ?_⟩
   have hLP := hLPs.2.2
   intro S n Q hSL hSame hϱ hn hΩ2 h27 hmc hM Y hY SY TY Yf α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'l hV hPl hA0 d k hk h0
-  obtain ⟨-, -, -, hIV, -⟩ := hLP S n Q hSL hSame hϱ hn hΩ2 h27 hmc hM Y hY α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'l hV
+  obtain ⟨-, -, -, hIV, -⟩ := hLP S n Q hSL hSame hϱ hn hΩ2 h27 hmc hM Y hY _ (RetainedSmallField.layerSupport_self _ _) α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'l hV
     hPl hA0
   obtain ⟨h1, h2, -⟩ := hIV (n + 1) (by omega) le_rfl (Nat.succ_le_of_lt hn) _ (isScaleCube_stepCube S n k) hk h0 d
   exact ⟨h1, h2⟩

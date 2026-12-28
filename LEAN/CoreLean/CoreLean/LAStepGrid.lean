@@ -1,14 +1,14 @@
 module
 
-public import CoreLean.LAStepYFam
-public import CoreLean.US1
 public import CoreLean.BondForm
-public import CoreLean.LAConn4
 public import CoreLean.LACubeGaugeMono
-public import CoreLean.LAPairTermsCongr
 public import CoreLean.LAStepCut
+public import CoreLean.LAOpsTransport
 public import CoreLean.LAStepObjs
+public import CoreLean.LAConn4
+public import CoreLean.LAPairTermsCongr
 public import CoreLean.GridClose2
+public import CoreLean.LAStepYFam
 public import CoreLean.GridSupp
 public import CoreLean.GridMk
 public import CoreLean.LAGridExtend
@@ -109,8 +109,8 @@ structure StepGrid (𝒢 𝒢' : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃
     {mw : ℕ} {hmw : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw} {hj : n < 𝒢.S.k}
     {hmw' : mw ≤ (oldSeq 𝒢'.S n).mM} {hC' : RetainedBaseCells (oldSeq 𝒢'.S n) mw} {hj' : n < 𝒢'.S.k}
     {γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ : ℝ}
-    (O : StepObjs hG rM F hj hmw hC 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
-    (O' : StepObjs hG rM F hj' hmw' hC' 𝒢'.Q 𝒢'.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (Z : Set 𝒢.Tr) (Z' : Set 𝒢'.Tr) where
+    {ΩD : Set (Tor (ellT (WalkFamilies.walkSeq 𝒢.S n mw hmw hC).L (WalkFamilies.walkSeq 𝒢.S n mw hmw hC).mT))} [Fact (𝒢.S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw hC ΩD 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
+    {ΩD' : Set (Tor (ellT (WalkFamilies.walkSeq 𝒢'.S n mw hmw' hC').L (WalkFamilies.walkSeq 𝒢'.S n mw hmw' hC').mT))} [Fact (𝒢'.S.IsWide ΩD')] (O' : StepObjs hG rM F hj' hmw' hC' ΩD' 𝒢'.Q 𝒢'.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (Z : Set 𝒢.Tr) (Z' : Set 𝒢'.Tr) where
   τ : GridMaps.GridMap 𝒢.S 𝒢'.S n (GridMaps.nearZ 𝒢.S n Z)
   onto : τ.map '' fineSet 𝒢.S Z = fineSet 𝒢'.S Z'
   sub : ∀ x ∈ GridMaps.nearZ 𝒢.S n Z, 𝒢.S.ef x ∈ stepO 𝒢.S n
@@ -126,8 +126,8 @@ theorem exists_stepGrid (𝒢 𝒢' : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1
     {mw : ℕ} {hmw : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw} {hj : n < 𝒢.S.k}
     {hmw' : mw ≤ (oldSeq 𝒢'.S n).mM} {hC' : RetainedBaseCells (oldSeq 𝒢'.S n) mw} {hj' : n < 𝒢'.S.k}
     {γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ : ℝ}
-    (O : StepObjs hG rM F hj hmw hC 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
-    (O' : StepObjs hG rM F hj' hmw' hC' 𝒢'.Q 𝒢'.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) {Z : Set 𝒢.Tr} {Z' : Set 𝒢'.Tr}
+    {ΩD : Set (Tor (ellT (WalkFamilies.walkSeq 𝒢.S n mw hmw hC).L (WalkFamilies.walkSeq 𝒢.S n mw hmw hC).mT))} [Fact (𝒢.S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw hC ΩD 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
+    {ΩD' : Set (Tor (ellT (WalkFamilies.walkSeq 𝒢'.S n mw hmw' hC').L (WalkFamilies.walkSeq 𝒢'.S n mw hmw' hC').mT))} [Fact (𝒢'.S.IsWide ΩD')] (O' : StepObjs hG rM F hj' hmw' hC' ΩD' 𝒢'.Q 𝒢'.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) {Z : Set 𝒢.Tr} {Z' : Set 𝒢'.Tr}
     (τ : GridMaps.GridMap 𝒢.S 𝒢'.S n (fineSet 𝒢.S Z)) (hτ : MapsOnto 𝒢 𝒢' τ Z Z') (hZ : 𝒢.ZCond Z) (hZ' : 𝒢'.ZCond Z')
     (hRW : 30 ≤ F.RW) (hmw4 : 4 ≤ mw) (hRWM : (20 + 2 * F.RW) * 𝒢.S.L * 𝒢.S.L ^ mw ≤ 𝒢.S.L ^ 𝒢.S.mM)
     (hL : 28 ≤ R₀.L) :
@@ -170,8 +170,8 @@ variable {𝒢 𝒢' : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc
   {mw : ℕ} {hmw : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw} {hj : n < 𝒢.S.k}
   {hmw' : mw ≤ (oldSeq 𝒢'.S n).mM} {hC' : RetainedBaseCells (oldSeq 𝒢'.S n) mw} {hj' : n < 𝒢'.S.k}
   {γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ : ℝ}
-  {O : StepObjs hG rM F hj hmw hC 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
-  {O' : StepObjs hG rM F hj' hmw' hC' 𝒢'.Q 𝒢'.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇} {Z : Set 𝒢.Tr} {Z' : Set 𝒢'.Tr}
+  {ΩD : Set (Tor (ellT (WalkFamilies.walkSeq 𝒢.S n mw hmw hC).L (WalkFamilies.walkSeq 𝒢.S n mw hmw hC).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw hC ΩD 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+  {ΩD' : Set (Tor (ellT (WalkFamilies.walkSeq 𝒢'.S n mw hmw' hC').L (WalkFamilies.walkSeq 𝒢'.S n mw hmw' hC').mT))} [Fact (𝒢'.S.IsWide ΩD')] {O' : StepObjs hG rM F hj' hmw' hC' ΩD' 𝒢'.Q 𝒢'.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇} {Z : Set 𝒢.Tr} {Z' : Set 𝒢'.Tr}
   (D : StepGrid 𝒢 𝒢' O O' Z Z')
 
 include D
@@ -194,7 +194,8 @@ lemma RWM' : (20 + 2 * F.RW) * 𝒢'.S.L * 𝒢'.S.L ^ mw ≤ 𝒢'.S.L ^ 𝒢'.
 /-- The bundled setting of `WGrid.ofSetting`. -/
 def base : GridMaps.WGrid :=
   GridMaps.WGrid.ofSetting 𝒢.S 𝒢'.S n hj (k_same 𝒢 𝒢') (L_same 𝒢 𝒢') mw hmw hmw' hC hC'
-    (le_trans (by norm_num) 𝒢.step.sep) (le_trans (by norm_num) 𝒢'.step.sep) O.hM O.hR O'.hM O'.hR (GridMaps.nearZ 𝒢.S n Z)
+    (le_trans (by norm_num) 𝒢.step.sep) (le_trans (by norm_num) 𝒢'.step.sep) O.hM O.hR O'.hM O'.hR Fact.out Fact.out O.hD O'.hD
+    (GridMaps.nearZ 𝒢.S n Z)
     (walkGridMap hmw hmw' hC hC' D.τ) D.sub D.sub' F.e F.m' F.hme
     O.heM O'.heM F.RW D.RW_ge D.RWM 𝒢.wide D.RWM' 𝒢'.wide (by have := D.L_ge; rw [𝒢.L_eq]; omega) D.mw_ge
 
@@ -222,12 +223,18 @@ def base : GridMaps.WGrid :=
   hR := O.hR
   hM' := O'.hM
   hR' := O'.hR
+  ΩD := ΩD
+  ΩD' := ΩD'
+  hWd := Fact.out
+  hWd' := Fact.out
   hD := O.hD
   hD' := O'.hD
   X := GridMaps.nearZ 𝒢.S n Z
   τ := walkGridMap hmw hmw' hC hC' D.τ
   hcorr := D.base.hcorr
   hOcorr := D.base.hOcorr
+  hDcorr := D.base.hDcorr
+  hDstep := D.base.hDstep
   hsm := D.base.hsm
   hsm' := D.base.hsm'
   hsm40 := D.base.hsm40

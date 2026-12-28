@@ -40,8 +40,8 @@ local notation "TT'" => walkSeq S' n mw hmw' hC'
 /-- **The family of the real version of `Γ_S`** of two steps on the sequences of a grid map (stated for the bundled
 grid, whose fields are not unfolded). -/
 theorem famΓ_grid (W : GridMaps.WGrid) {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {γ CD CD' : ℝ}
-    {hj : W.n + 1 ≤ W.S.k} {hj' : W.n + 1 ≤ W.S'.k} (A : ActStep hG rM F hj W.hmw W.hC γ CD)
-    (A' : ActStep hG rM F hj' W.hmw' W.hC' γ CD') {Sb : Set (Fin 4 × Site (nn (hS W.S) W.S.mT W.S.k W.n))}
+    {hj : W.n + 1 ≤ W.S.k} {hj' : W.n + 1 ≤ W.S'.k} (A : ActStep hG rM F hj W.hmw W.hC W.ΩD γ CD)
+    (A' : ActStep hG rM F hj' W.hmw' W.hC' W.ΩD' γ CD') {Sb : Set (Fin 4 × Site (nn (hS W.S) W.S.mT W.S.k W.n))}
     {Sb' : Set (Fin 4 × Site (nn (hS W.S') W.S'.mT W.S'.k W.n))} (hSb : Sb ⊆ bStarO W.S W.n) (hSb' : Sb' ⊆ bStarO W.S' W.n)
     (hcorr : W.SbCorr Sb Sb') (hO : W.InRegion) (hB : W.Built) (hΩ : W.S.Ω (W.n + 2) = ∅) (hΩ' : W.S'.Ω (W.n + 2) = ∅)
     (hRX : 32 * W.S.L ≤ F.RX) (hRWX : F.RW ≠ F.RX) (hγ : 0 < γ) (hT : 10 * W.S.L ^ W.S.mM < W.S.L ^ W.S.mT)
@@ -55,9 +55,9 @@ theorem famΓ_grid (W : GridMaps.WGrid) {G : GaugeGroup N} {hG : G.LieInput} {rM
   have h2 := A'.size
   -- the terms are long, and the proofs in them are substituted, so that they are not unfolded in a comparison
   have key : ∀ (m' e : ℕ) (_ : W.m' = m') (_ : W.e = e) (hme : m' + 1 ≤ e)
-      (hM : 12 ≤ W.T.L ^ W.T.mM) (hR : 12 * W.T.L ≤ W.T.R) (hD : GridDirichlet W.T hM hR (Set.univ : Set (Tor (ellT W.T.L W.T.mT))))
+      (hM : 12 ≤ W.T.L ^ W.T.mM) (hR : 12 * W.T.L ≤ W.T.R) (hD : GridDirichlet W.T hM hR W.ΩD)
       (heM : e + 1 ≤ W.T.mM) (hM' : 12 ≤ W.T'.L ^ W.T'.mM) (hR' : 12 * W.T'.L ≤ W.T'.R)
-      (hD' : GridDirichlet W.T' hM' hR' (Set.univ : Set (Tor (ellT W.T'.L W.T'.mT)))) (heM' : e + 1 ≤ W.T'.mM)
+      (hD' : GridDirichlet W.T' hM' hR' W.ΩD') (heM' : e + 1 ≤ W.T'.mM)
       (_ : UnitPieces (hmw := W.hmw) (hC := W.hC) (hM := hM) (hR := hR) hG hD hme heM F.RW F.RX F.hRW F.hRXW F.ccube F.cE
         F.cGam F.cGam' F.cGam'U γ F.β F.aw rM F.γr F.γbF F.γbU F.CU F.δU CD F.δI F.CinvU F.γf Sb)
       (_ : UnitPieces (hmw := W.hmw') (hC := W.hC') (hM := hM') (hR := hR') hG hD' hme heM' F.RW F.RX F.hRW F.hRXW F.ccube F.cE
@@ -84,8 +84,8 @@ theorem famΓ_grid (W : GridMaps.WGrid) {G : GaugeGroup N} {hG : G.LieInput} {rM
 /-- **The family of the real version of `Γ_S^{-1/2}`** of two steps on the sequences of a grid map (stated for the bundled
 grid, whose fields are not unfolded). -/
 theorem famT_grid (W : GridMaps.WGrid) {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {γ CD CD' : ℝ}
-    {hj : W.n + 1 ≤ W.S.k} {hj' : W.n + 1 ≤ W.S'.k} (A : ActStep hG rM F hj W.hmw W.hC γ CD)
-    (A' : ActStep hG rM F hj' W.hmw' W.hC' γ CD') {Sb : Set (Fin 4 × Site (nn (hS W.S) W.S.mT W.S.k W.n))}
+    {hj : W.n + 1 ≤ W.S.k} {hj' : W.n + 1 ≤ W.S'.k} (A : ActStep hG rM F hj W.hmw W.hC W.ΩD γ CD)
+    (A' : ActStep hG rM F hj' W.hmw' W.hC' W.ΩD' γ CD') {Sb : Set (Fin 4 × Site (nn (hS W.S) W.S.mT W.S.k W.n))}
     {Sb' : Set (Fin 4 × Site (nn (hS W.S') W.S'.mT W.S'.k W.n))} (hSb : Sb ⊆ bStarO W.S W.n) (hSb' : Sb' ⊆ bStarO W.S' W.n)
     (hcorr : W.SbCorr Sb Sb') (hO : W.InRegion) (hB : W.Built) (hΩ : W.S.Ω (W.n + 2) = ∅) (hΩ' : W.S'.Ω (W.n + 2) = ∅)
     (hRX : 32 * W.S.L ≤ F.RX) (hRWX : F.RW ≠ F.RX) (hγ : 0 < γ) (hγr : 0 < F.γr) (hT : 10 * W.S.L ^ W.S.mM < W.S.L ^ W.S.mT)
@@ -99,9 +99,9 @@ theorem famT_grid (W : GridMaps.WGrid) {G : GaugeGroup N} {hG : G.LieInput} {rM 
   have h2 := A'.size
   -- the terms are long, and the proofs in them are substituted, so that they are not unfolded in a comparison
   have key : ∀ (m' e : ℕ) (_ : W.m' = m') (_ : W.e = e) (hme : m' + 1 ≤ e)
-      (hM : 12 ≤ W.T.L ^ W.T.mM) (hR : 12 * W.T.L ≤ W.T.R) (hD : GridDirichlet W.T hM hR (Set.univ : Set (Tor (ellT W.T.L W.T.mT))))
+      (hM : 12 ≤ W.T.L ^ W.T.mM) (hR : 12 * W.T.L ≤ W.T.R) (hD : GridDirichlet W.T hM hR W.ΩD)
       (heM : e + 1 ≤ W.T.mM) (hM' : 12 ≤ W.T'.L ^ W.T'.mM) (hR' : 12 * W.T'.L ≤ W.T'.R)
-      (hD' : GridDirichlet W.T' hM' hR' (Set.univ : Set (Tor (ellT W.T'.L W.T'.mT)))) (heM' : e + 1 ≤ W.T'.mM)
+      (hD' : GridDirichlet W.T' hM' hR' W.ΩD') (heM' : e + 1 ≤ W.T'.mM)
       (_ : UnitPieces (hmw := W.hmw) (hC := W.hC) (hM := hM) (hR := hR) hG hD hme heM F.RW F.RX F.hRW F.hRXW F.ccube F.cE
         F.cGam F.cGam' F.cGam'U γ F.β F.aw rM F.γr F.γbF F.γbU F.CU F.δU CD F.δI F.CinvU F.γf Sb)
       (_ : UnitPieces (hmw := W.hmw') (hC := W.hC') (hM := hM') (hR := hR') hG hD' hme heM' F.RW F.RX F.hRW F.hRXW F.ccube F.cE
@@ -130,7 +130,7 @@ namespace ActGrid
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S S' : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {hj' : n + 1 ≤ S'.k} {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
   {hmw' : mw ≤ (oldSeq S' n).mM} {hC' : RetainedBaseCells (oldSeq S' n) mw} {γ CD CD' : ℝ}
-  {A : ActStep hG rM F hj hmw hC γ CD} {A' : ActStep hG rM F hj' hmw' hC' γ CD'}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] {A : ActStep hG rM F hj hmw hC ΩD γ CD} {ΩD' : Set (Tor (ellT S'.L S'.mT))} [Fact (S'.IsWide ΩD')] {A' : ActStep hG rM F hj' hmw' hC' ΩD' γ CD'}
   {P : Finset (scaleGrid S (n + 1)).Idx} (D : ActGrid A A' P)
 
 /-- **The transport of the functions on the bonds of the layers** with the first end in the interior of `P`. -/

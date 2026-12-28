@@ -1,8 +1,9 @@
 module
 
-public import CoreLean.ParamFieldN
+public import CoreLean.LocalUnitsStar
 public import CoreLean.MW2f3a
-public import CoreLean.WalkAverageCharts
+public import CoreLean.WilsonLoop.Lattice.GaugeTransform
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

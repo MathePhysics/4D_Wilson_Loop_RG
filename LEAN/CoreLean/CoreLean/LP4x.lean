@@ -1,6 +1,9 @@
 module
 
+public import CoreLean.LP4v
 public import CoreLean.LP4w
+public import CoreLean.LP5p
+public import CoreLean.AA2a
 
 @[expose] public section
 
@@ -39,21 +42,22 @@ theorem layerPair_iv_identity (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClos
       Q.P.SameNumbers P₀ → Q.P.ϱ ≤ Q.layer.ϱb → (hn : n < S.k) → S.Ω (n + 2) = ∅ → (h27 : 27 ≤ S.R) →
       (hmc : Q.mc ≤ S.mM) → 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM →
     ∀ Y : Set (Tor (ellT S.L S.mT)), IsCubeUnion S (gridSide S (S.L ^ S.mM) n) Y →
+  ∀ Ys : Set (Tor (ellT S.L S.mT)), LayerSupport S Y Ys →
     let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
     let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-    let Yf := SeqDom.ef TY ⁻¹' Y
+    let Yf := SeqDom.ef TY ⁻¹' Ys
     ∀ α₀ α₁ : ℝ, 0 < α₀ → 0 < α₁ → (S.L : ℝ) ^ S.mM * (α₀ + α₁) ≤ cdl →
     ∀ (U V : SupportedConfig TY Yf N) (A' : supportBondSet TY Yf → Mat),
       (∀ b, U b ∈ G.carrier) → (∀ b, A' b ∈ G.lieC) → V = supportMove U A' →
-      (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) μ ν x →
+      (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) μ ν x →
         hs ((plaq (supportedConfigValue TY Yf U) μ ν x : Mat) - 1) ≤ α₀ * (a0 S / sp S.L S.k i) ^ 2) →
-      (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) →
+      (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) →
         sp S.L S.k i * ‖A' b‖ ≤ α₁) →
     ∀ (l : ℕ), 1 ≤ l → l ≤ n + 1 → ∀ (hl : l ≤ S.k) (Qc : Set (Tor (ellT S.L S.mT))), IsScaleCube S (l - 1) Qc →
       tildeIter S (gridSide S (S.L ^ S.mM) (l - 1)) 8 Qc ⊆ S.Ω l →
       tildeIter S (gridSide S (S.L ^ S.mM) (l - 1)) 5 Qc ⊆ tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y →
     let Q0 := tildeIter S (gridSide S (S.L ^ S.mM) (l - 1)) 5 Qc
-    ∀ (d : SupportChart hG SY Q.P Q.m₁_le Y U V) (c₀ : ℝ), 0 ≤ c₀ → (S.L : ℝ) ^ 2 * c₀ ≤ cF →
+    ∀ (d : SupportChart hG SY Q.P Q.m₁_le Ys U V) (c₀ : ℝ), 0 ≤ c₀ → (S.L : ℝ) ^ 2 * c₀ ≤ cF →
       (∀ μ ν x, μ ≠ ν → PlaqIn (fineSet S Q0) μ ν x →
         hs ((plaq (supportedConfigValue TY Yf d.U₀) μ ν x : Mat) - 1) ≤ c₀ * (a0 S / sp S.L S.k l) ^ 2) →
       ∀ μ x, x ∈ bondsOf (fineSet S Q0) μ →
@@ -74,21 +78,21 @@ theorem layerPair_iv_identity (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClos
   obtain ⟨cA, K, hcA, hK, hPair⟩ := layerPair_v_pairV G hG hGc hconn R₀ P₀ hP₀ hcax
   have hK1 : (0 : ℝ) < K + 1 := by linarith only [hK]
   refine ⟨min cA (cF / (2 * Lr ^ 2 * Cm * (K + 1))), cF, lt_min hcA (by positivity), hcF, ?_⟩
-  intro S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY SY TY Yf α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'l hV hPl hA'b
+  intro S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY Ys hYs SY TY Yf α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'l hV hPl hA'b
     l hl1 hln hl Qc hQc h8 h5 Q0 d c₀ hc₀ hc₀F hPlU μ x hx
   have e_B₃ : Q.P.B₃ = P₀.B₃ := hSame.2.2.2.2.2.1
   have e_Cmm : Q.P.Cmm = P₀.Cmm := hSame.2.2.2.2.2.2.2.2.2.2.1
   have hSLr : (S.L : ℝ) = Lr := by rw [hLr]; exact_mod_cast hSL
-  obtain ⟨-, -, -, -, hmM2, -⟩ := setting_facts G hG R₀ P₀ hP₀ S n Q hSL hSame hϱ hn h27 hmc hM Y hY
+  obtain ⟨-, -, -, -, hmM2, -⟩ := setting_facts G hG R₀ P₀ hP₀ S n Q hSL hSame hϱ hn h27 hmc hM Y Ys hY hYs
   have hL1' : (1 : ℝ) ≤ (S.L : ℝ) := by rw [hSLr]; exact hL1
   obtain ⟨-, hα₁c⟩ := chart_small hL1' hmM2 hα₀.le hα₁.le hsmall
-  obtain ⟨-, dw, hdwε, hBn, hBl, hMO⟩ := hPair S n Q hSL hSame hϱ hn h27 hmc hM Y hY α₀ α₁ hα₀ hα₁
+  obtain ⟨-, dw, hdwε, hBn, hBl, hMO⟩ := hPair S n Q hSL hSame hϱ hn h27 hmc hM Y hY Ys hYs α₀ α₁ hα₀ hα₁
     (hsmall.trans (min_le_left _ _)) U V A' hUG hA'l hV hPl hA'b
   -- the polydisc
   have hLα : 0 < (S.L : ℝ) * α₁ := by positivity
   set ρ : ℝ := 2 * ((K + 1) * ((S.L : ℝ) * α₁)) with hρdef
   have hρ : 0 < ρ := by positivity
-  have hBρ : ‖supportDeviation hG SY Q.P Q.m₁_le Y U V‖ < ρ := by
+  have hBρ : ‖supportDeviation hG SY Q.P Q.m₁_le Ys U V‖ < ρ := by
     have h1 : K * ((S.L : ℝ) * α₁) < 2 * ((K + 1) * ((S.L : ℝ) * α₁)) := by nlinarith only [hK, hLα]
     exact lt_of_le_of_lt hBn h1
   have hr : 0 < min (Q.P.C_d * d.ε₁) ρ := lt_min (lt_of_le_of_lt (norm_nonneg _) d.small) hρ
@@ -110,7 +114,7 @@ theorem layerPair_iv_identity (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClos
     exact (le_div_iff₀ (by positivity)).1 hα₁'
   refine hFam S Q hSL hSame hϱ hM l hl1 hl Qc hQc (supportedConfigValue TY Yf d.U₀) hUbG c₀ (Cm * ρ) hc₀
     (mul_pos hCm0 hρ) hc₀F hc₁F hPlU TY (min (Q.P.C_d * d.ε₁) ρ) hr (fun z => d.formB z) ?_ ?_ ?_
-    (supportDeviation hG SY Q.P Q.m₁_le Y U V) (lt_min d.small hBρ) hBl μ x hx
+    (supportDeviation hG SY Q.P Q.m₁_le Ys U V) (lt_min d.small hBρ) hBl μ x hx
   · -- holomorphy
     intro z hz hzl
     obtain ⟨-, -, hAll⟩ := d.move
@@ -131,7 +135,7 @@ theorem layerPair_iv_identity (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClos
     have hzd : ‖z‖ < Q.P.C_d * d.ε₁ := lt_of_lt_of_le hz (min_le_left _ _)
     have hzw : ‖z‖ ≤ dw.ε₁ := (hz.le.trans (min_le_right _ _)).trans hρw
     obtain ⟨α, hα, hαc, hO⟩ := hMO z hzw hzr
-    obtain ⟨hAlie, hmin, horb⟩ := hRC S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY U V d l hl1 hln hl Qc hQc h8 h5 z hzd
+    obtain ⟨hAlie, hmin, horb⟩ := hRC S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY Ys hYs U V d l hl1 hln hl Qc hQc h8 h5 z hzd
       hzr α hα (hαc.trans (min_le_left _ _)) hO
     refine ⟨fun ν y _ => hAlie ν y, Q.P.B₃ * (2 * ((S.L : ℝ) ^ 2 * α)),
       mul_nonneg (by rw [e_B₃]; exact hB₃0.le) (by positivity), ?_, hmin, horb⟩

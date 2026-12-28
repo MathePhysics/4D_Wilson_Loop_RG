@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.WalkProductI
+public import CoreLean.ParamFieldA
 public import CoreLean.ParamFieldO
 
 @[expose] public section

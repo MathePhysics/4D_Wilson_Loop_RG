@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.USE2
+public import CoreLean.UIW3
 public import CoreLean.P3V3a
 
 @[expose] public section

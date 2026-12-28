@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.LAPairBg
+public import CoreLean.LAPairBgCube
 public import CoreLean.BGT1
 public import CoreLean.RetainedStepMinimiser
 public import CoreLean.P3B2
@@ -66,7 +68,7 @@ theorem layer_bg :
       {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM}
       {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw}
       {hj : n < 𝒢.S.k} {γ B a₃ a₅ αb C₁₇ αp₀ αp₁ : ℝ}
-      {O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
       {gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
         CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁)
           (baseSite 𝒢.S m k.1)}
@@ -74,7 +76,7 @@ theorem layer_bg :
       (_ : PairStep G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM O gp m₁ R₁ CS δ₀ cQ crl cΓ c₁₁ cdp am α₀ α₁)
       (_ : LayerNums hG hGc hconn R₀ hR₀ P₀ hP₀ 𝒢.S 𝒢.Q mw F.RW cs mm γ cΓ αp₀ αp₁ c),
       cs ≤ cs' → 0 < mm → mm ≤ 1 → cQ ≤ cu → am ≤ a₀ → 0 < am → crl ≤ crl' → 0 ≤ B₃ →
-      RegularField 𝒢.S hG 𝒢.D.U 𝒢.Q.P.aV0 →
+      RegularOn 𝒢.S hG 𝒢.W 𝒢.D.U 𝒢.Q.P.aV0 →
       (∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k})
         (q q' : PairOn (N := N) 𝒢.S (cube0 𝒢.S m k.1)) U A', q.1 = q'.1 →
         (gp m k).h q U A' = (gp m k).h q' U A' ∧ (gp m k).w q U A' = (gp m k).w q' U A') →
@@ -88,7 +90,7 @@ theorem layer_bg :
           (crl * Real.exp (-(128 * (2 ^ (10 : ℕ) * κ)))) x) →
     ∀ (hmc : 𝒢.Q.mc ≤ 𝒢.S.mM) (hRS : 27 ≤ 𝒢.S.R) (hmn : 𝒢.S.mM + n ≤ (TT).mT + (TT).k) (Y : Set 𝒢.Tr),
       IsLocDomain 𝒢.S n Y → (1 + (𝒢.S.L : ℝ) ^ (3 : ℕ)) * (B₃ * 𝒢.D.ε₁) < c →
-      (layerPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ c Y (𝒢.bg Y)).V A =
+      (layerPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ c (𝒞.largs Y (𝒢.bg Y)) Y (𝒢.bg Y)).V A =
         (bgPot O hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ Y).V A := by
   obtain ⟨cl₁, hcl₁, HB⟩ := layerChoice_bg G hG hGc hconn R₀ hR₀ P₀ hP₀
   obtain ⟨cl₂, hcl₂, HK⟩ := layerChoice_bg_chart G hG hGc hconn R₀ hR₀ P₀ hP₀
@@ -114,7 +116,7 @@ theorem layer_bg :
   obtain ⟨crq, hcrqE⟩ : ∃ x, x = crl₀ Kq cmq hG rM R₀ c₁₂ C₁₉ (F.δ / 4) F.β 1 0 := ⟨_, rfl⟩
   have hcrq : 0 < crq := hcrqE ▸ crl₀_pos (zero_le_one.trans hKq) hcmq hG hrM R₀ hc₁₂ hC₁₉ hθ one_pos le_rfl
   refine ⟨crq, hcrq, ?_⟩
-  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 mw hmw' hC hj γ B a₃ a₅ αb C₁₇ αp₀ αp₁ O gp m₁ R₁ CS δ₀ cQ crl cΓ c₁₁ cdp am
+  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 mw hmw' hC hj γ B a₃ a₅ αb C₁₇ αp₀ αp₁ ΩD hWD O gp m₁ R₁ CS δ₀ cQ crl cΓ c₁₁ cdp am
     α₀ α₁ cs c H Wl hcs hmm0 hmm1 hcQ ham ham0 hcrl hB₃ hreg hgJ hgb ρ E₀ 𝒞 hE₀ η hη hηC A hAl Cbc hF hmc hRS hmn Y hY
     hε
   have hsz := H.sizes
@@ -153,15 +155,16 @@ theorem layer_bg :
     field_simp
     ring
   have hB' : RetainedBaseFieldBounds (S := 𝒢.S) hG
-      (fineSet 𝒢.S (tilde 𝒢.S (gridSide 𝒢.S (𝒢.S.L ^ 𝒢.S.mM) n) Yc)) 𝒢.D.U (B₃ * 𝒢.D.ε₁ + s) :=
-    retainedBaseFieldBounds_mono (baseFieldBounds_of_regular_on hG 𝒢.S _ hBε 𝒢.D.U_regular)
+      (fineSet 𝒢.S (tilde 𝒢.S (gridSide 𝒢.S (𝒢.S.L ^ 𝒢.S.mM) n) Yc ∩ latSupport 𝒢.S 𝒢.Wp)) 𝒢.D.U (B₃ * 𝒢.D.ε₁ + s) :=
+    retainedBaseFieldBounds_mono (retainedBaseFieldBounds_subset (fun x (hx : x ∈ fineSet 𝒢.S (tilde 𝒢.S (gridSide 𝒢.S (𝒢.S.L ^ 𝒢.S.mM) n) Yc ∩ latSupport 𝒢.S 𝒢.Wp)) =>
+      𝒢.Wp_sub (ef_mem_latSupport.1 hx.2)) 𝒢.D.field_bounds)
       (by linarith only [hs0])
   obtain ⟨d, -, hdU, hdA, -, hdK, hdψ, hdp⟩ := HB 𝒢.S n mw hmw' hC 𝒢.Q hSL hSN H.ϱ_le hj hΩ2 hRS hmc H.M_ge hmn
-    (by have := hsz.RM2; omega) (cellsOf 𝒢.S n hmn Y) hYL c (hcl.trans (min_le_left _ _)) 𝒢.D.U hreg.1 (B₃ * 𝒢.D.ε₁ + s) s
+    (by have := hsz.RM2; omega) (cellsOf 𝒢.S n hmn Y) 𝒢.nearP hYL c (hcl.trans (min_le_left _ _)) 𝒢.D.U hreg.1 (B₃ * 𝒢.D.ε₁ + s) s
     (by linarith only [hBε, hs0]) hs0 (by linarith only [hsc]) hB' (𝒢.bg Yc) (fun _ => rfl) (fun _ => rfl)
   -- the potential at the datum
   have hbg : restrictPairTo 𝒢.S Y Yc (𝒢.bg Y) = 𝒢.bg Yc := restrictPairTo_currentPair hG hU.le 𝒢.D.U
-  have h1 := layerPot_V O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ c Y (𝒢.bg Y) A
+  have h1 := layerPot_V O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ c (𝒞.largs Y (𝒢.bg Y)) Y (𝒢.bg Y) A
   rw [hbg] at h1
   have h2 := LV_eq G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM H Wl (hcQ.trans hcu4) (hcQ.trans hcu5) ham0 ham 𝒞 hE₀ hη hηC
     hAl hF1 hmc hRS hmn hY d
@@ -169,8 +172,8 @@ theorem layer_bg :
   -- the critical configuration at the background (`lem:layer-pair`(iii))
   have hax : IsAxialGauge 𝒢.S 𝒢.D.U := WalkFamilies.isAxialGauge_of_inAxialGauge_oneC 𝒢.S
     (RetainedVariational.inAxialGauge_oneC_of_axialOnBlock 𝒢.S 𝒢.D.U 𝒢.D.axial)
-  obtain ⟨hF0, hcr, htr⟩ := HK 𝒢.S n mw hmw' hC 𝒢.Q hSL hSN H.ϱ_le hj hΩ2 hRS hmc H.M_ge hmn (cellsOf 𝒢.S n hmn Y) hYL c
-    (hcl.trans (min_le_right _ _)) (𝒢.bg Yc) d 𝒢.D.U hdU hdA hreg 𝒢.D.critical hax
+  obtain ⟨hF0, hcr, htr⟩ := HK 𝒢.S n mw hmw' hC 𝒢.Q hSL hSN H.ϱ_le hj hΩ2 hRS hmc H.M_ge hmn (cellsOf 𝒢.S n hmn Y) 𝒢.nearP hYL c
+    (hcl.trans (min_le_right _ _)) (𝒢.bg Yc) d 𝒢.D.U hdU hdA ⟨hreg.1, retainedBaseFieldBounds_subset 𝒢.Wp_sub hreg.2⟩ (𝒢.critical (by have := hsz.M6; omega) hsz.RM2) hax
   have hUYG := (layer_chart_mem G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM H Wl hmc hRS hmn hY d).2
   -- the background quadruple and the pair of `q₁`
   have hq5 := layer_crit G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM H Wl hF256 hmc hRS hmn hY d
@@ -178,11 +181,11 @@ theorem layer_bg :
   have hcA3 : WalkFamilies.Admissible O.hD F.RW (QXT (hM := O.hM) (hR := O.hR) (N := N) G F.ccube F.cE F.RX γ F.β)
       ((TT).ef ⁻¹' tildeNeg (TT) (piSide (S := TT) 𝒢.S.mM n) 2 Yc)
       (Quad.move (S := TT) (chartCritical 𝒢.S n mw hmw' hC 𝒢.Q hj hmc hRS Yc d.chart) (0, 0, 0,
-        critP (TT) hG ((TT).ef ⁻¹' Yc) (chartCritical 𝒢.S n mw hmw' hC 𝒢.Q hj hmc hRS Yc d.chart))) := by
+        critP (TT) hG ((TT).ef ⁻¹' (Yc ∩ latSupport 𝒢.S 𝒢.Wp)) (chartCritical 𝒢.S n mw hmw' hC 𝒢.Q hj hmc hRS Yc d.chart))) := by
     rw [show Quad.move (S := TT) (chartCritical 𝒢.S n mw hmw' hC 𝒢.Q hj hmc hRS Yc d.chart) (0, 0, 0,
-      critP (TT) hG ((TT).ef ⁻¹' Yc) (chartCritical 𝒢.S n mw hmw' hC 𝒢.Q hj hmc hRS Yc d.chart)) = _ from
+      critP (TT) hG ((TT).ef ⁻¹' (Yc ∩ latSupport 𝒢.S 𝒢.Wp)) (chartCritical 𝒢.S n mw hmw' hC 𝒢.Q hj hmc hRS Yc d.chart)) = _ from
       quad_eq_move (T := TT) ⟨chartCritical 𝒢.S n mw hmw' hC 𝒢.Q hj hmc hRS Yc d.chart, 0, 0, critP (TT) hG
-        ((TT).ef ⁻¹' Yc) (chartCritical 𝒢.S n mw hmw' hC 𝒢.Q hj hmc hRS Yc d.chart)⟩]
+        ((TT).ef ⁻¹' (Yc ∩ latSupport 𝒢.S 𝒢.Wp)) (chartCritical 𝒢.S n mw hmw' hC 𝒢.Q hj hmc hRS Yc d.chart)⟩]
     exact hcA2
   have hadm := layer_adm G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM H Wl hF256 hmc hRS hmn hY d
   have hpU : ∀ μ x, x ∈ (TT).ef ⁻¹' Yc → x + unit _ μ ∈ (TT).ef ⁻¹' Yc →
@@ -211,7 +214,7 @@ theorem layer_bg :
       (2 ^ (10 : ℕ) * κ) := by
     rw [hrsB, hgA]; exact hF1.lt.trans_le hcm
   have hq7 := hloc (pairConfig 𝒢.S (𝒢.bg Yc)) 𝒢.D.U (bgV hG (TT) 𝒢.D.U) (bgV hG (TT) 𝒢.D.U) O.bg.lie O.bg.lie
-    O.bg.skew O.bg.skew O.σ.cset O.σ.bset hcO hbO (cellsOf 𝒢.S n hmn Y) hadmS hadmb hEq A A hgr hgr
+    O.bg.skew O.bg.skew O.σ.cset O.σ.bset hcO hbO (cellsOf 𝒢.S n hmn Y) hadmS hadmb (hEq.mono Set.inter_subset_left) A A hgr hgr
     (fun _ _ _ _ => rfl)
   obtain ⟨e1, e2⟩ := hq7
   -- the rows at the background and at the critical quadruple
@@ -241,7 +244,8 @@ theorem layer_bg :
     (Quad.move (S := TT) 𝒢.D.U (bgV hG (TT) 𝒢.D.U)) _ _ (consK3 𝒢.S n) ?_ _ _ _
     (consKf (S := 𝒢.S) hG 𝒢.Q 𝒢.OD (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ O.cZ 𝒢.D.U
       (bgHc 𝒢.Q (Nat.succ_le_of_lt hj) O.gg 𝒢.D.U) (bgΘc 𝒢.Q (Nat.succ_le_of_lt hj) O.gg 𝒢.D.U)) _ A _ ?_ ?_ ?_ ?_
-    (W := (TT).ef ⁻¹' Yc) (Wa := (TT).ef ⁻¹' Yc) ?_ hadm ?_ subset_rfl subset_rfl ?_ ?_ ?_ ?_) (add_assoc _ _ _)
+    (W := (TT).ef ⁻¹' (Yc ∩ latSupport 𝒢.S 𝒢.Wp)) (Wa := (TT).ef ⁻¹' Yc) ?_ hadm ?_
+    (fun _ _ hq hr h _ hx => ⟨h hx, ef_mem_latSupport.2 (H.support.enl_subset hq hr hx)⟩) subset_rfl ?_ ?_ ?_ ?_) (add_assoc _ _ _)
   · -- `K₃` and `K₁₂` are disjoint
     intro i hi
     obtain ⟨x, -, rfl⟩ := Finset.mem_map.1 hi
@@ -252,7 +256,7 @@ theorem layer_bg :
     refine hcube_bg 𝒢.S n mw hmw' hC O.hD _ _ _ _ _ _ a₃ a₅ hG hmn O.σ.cset O.σ.bset rM 𝒞.g hj hsz.lev hsz.threeL
       (by omega) hcO hκp0 hc₁₂.le (seProper_tKH _ _ _ _ _ _ _ _ _) (seProper_tKH0 _ _ _ _ _ _ _ _ _)
       (seProper_tKGt _ _ _ _ _ _ _ _ _) hmw3 (fun C => O.pf _) 𝒢.Q hRS hΩ2 (by omega) 𝒢.OD _ _ O.cZ gp O.gg hgJ hgb
-      (cellsOf 𝒢.S n hmn Y) _ _ 𝒢.D.U _ hUYG (fun μ x h1 h2 => (hcr μ x h1 h2).1)
+      (cellsOf 𝒢.S n hmn Y) (critRegion_support 𝒢.S n mw hmw' hC O.hD hj.le hsz.mM1 hmn H.support 𝒢.nearP _) _ _ 𝒢.D.U _ hUYG (fun μ x h1 h2 => (hcr μ x h1 h2).1)
       (fun μ x h1 h2 => (hcr μ x h1 h2).2) (fun μ x _ _ => congrFun (congrFun hF0 μ) x) _ ?_ ?_ ?_ ?_ ?_ A _ ?_ ?_ _
     · rw [hbU]
       exact ⟨fun μ x => hle (hreg.1 μ x), fun μ ν x => (neg_zero : -(0 : Mat) = 0).symm⟩
@@ -278,7 +282,9 @@ theorem layer_bg :
   · exact fun μ ν x => (neg_zero : -(0 : Mat) = 0).symm
   · exact hbS ▸ hadmS
   · -- the second entries
-    intro μ x hx
+    intro μ x hxW
+    have hx := RetainedSmallField.interior_mono 𝒢.S (Set.preimage_mono Set.inter_subset_left :
+      fineSet 𝒢.S (Yc ∩ latSupport 𝒢.S 𝒢.Wp) ⊆ fineSet 𝒢.S Yc) hxW
     have h4 : formValue 𝒢.S Yc (𝒢.bg Yc).2 μ x = current (aC 𝒢.S) hG 𝒢.D.U μ x := dite_eq_left hx.1
     have h3 := WalkFamilies.q1_current_interior_eq 𝒢.S (𝒢.bg Yc) (restrictSupport 𝒢.S (fineSet 𝒢.S Yc) d.U) d.K d.ψ d.p μ x
       (by rw [hdK, hdψ, hdp, WalkFamilies.Ds2_zero, WalkFamilies.D0_zero]
@@ -319,37 +325,26 @@ theorem layer_bg :
 
 /-- **The background is a pair in the layers** with (a)–(c), `t = B₃ε₁`, `γ'₀ = L³B₃ε₁`, and every `n' > 0` (see the module
 documentation). -/
-theorem layer_rep_bg (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) (hreg : RegularField 𝒢.S hG 𝒢.D.U 𝒢.Q.P.aV0) (hR2 : 2 ≤ 𝒢.S.R * 𝒢.S.L ^ 𝒢.S.mM)
+theorem layer_rep_bg (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) (hreg : RegularOn 𝒢.S hG 𝒢.W 𝒢.D.U 𝒢.Q.P.aV0) (hR2 : 2 ≤ 𝒢.S.R * 𝒢.S.L ^ 𝒢.S.mM)
     (hBε : 0 ≤ B₃ * 𝒢.D.ε₁) (Y : Set 𝒢.Tr) {n' : ℝ} (hn' : 0 < n') :
     𝒢.LayerRep Y (B₃ * 𝒢.D.ε₁) n' ((𝒢.S.L : ℝ) ^ (3 : ℕ) * (B₃ * 𝒢.D.ε₁)) (𝒢.bg (tilde 𝒢.S 𝒢.side Y))
       (restrictSupport 𝒢.S (fineSet 𝒢.S (tilde 𝒢.S 𝒢.side Y)) 𝒢.D.U) 0 0 0 (current (aC 𝒢.S) hG 𝒢.D.U) := by
   obtain ⟨X, hX⟩ : ∃ X, X = tilde 𝒢.S 𝒢.side Y := ⟨_, rfl⟩
   obtain ⟨V, hV⟩ : ∃ V, V = supportedConfigValue 𝒢.S (fineSet 𝒢.S X) (restrictSupport 𝒢.S (fineSet 𝒢.S X) 𝒢.D.U) := ⟨_, rfl⟩
-  have hB := baseFieldBounds_of_regular_on hG 𝒢.S (fineSet 𝒢.S X) hBε 𝒢.D.U_regular
+  have hB : RetainedBaseFieldBounds (S := 𝒢.S) hG (fineSet 𝒢.S (X ∩ latSupport 𝒢.S 𝒢.Wp)) 𝒢.D.U (B₃ * 𝒢.D.ε₁) :=
+    retainedBaseFieldBounds_subset (fun x (hx : x ∈ fineSet 𝒢.S (X ∩ latSupport 𝒢.S 𝒢.Wp)) =>
+      𝒢.Wp_sub (ef_mem_latSupport.1 hx.2)) 𝒢.D.field_bounds
   have hVU : ∀ μ x, x ∈ fineSet 𝒢.S X → x + unit _ μ ∈ fineSet 𝒢.S X → V μ x = 𝒢.D.U μ x := fun μ x h1 h2 => by
     rw [hV]; exact support_config_value_on 𝒢.S (fineSet 𝒢.S X) 𝒢.D.U μ x ⟨h1, h2⟩
   have hc : ∀ (μ : Fin 4) (x : Site (SequenceAverages.N0 𝒢.S)), current (aC 𝒢.S) hG 𝒢.D.U μ x ∈ G.lieC := fun μ x =>
     current_mem _ hG (fun μ x => carrier_le_complexified G hGc hconn (hreg.1 μ x)) μ x
-  have ha : RetainedBaseFieldBounds (S := 𝒢.S) hG (fineSet 𝒢.S X) V (B₃ * 𝒢.D.ε₁) := by
-    intro j hj
-    obtain ⟨h1, h2⟩ := hB j hj
-    refine ⟨fun μ ν x hP => ?_, fun μ x hx hx' h6 => ?_⟩
-    · have e : plaq V μ ν x = plaq 𝒢.D.U μ ν x := by
-        rw [CoreLean.plaq_eq, CoreLean.plaq_eq, hVU μ x hP.1.1 hP.2.1.1, hVU ν _ hP.2.1.1 hP.2.2.2.1, hVU μ _ hP.2.2.1.1 (by
-          rw [add_right_comm]; exact hP.2.2.2.1), hVU ν x hP.1.1 hP.2.2.1.1]
-      rw [e]; exact h1 μ ν x hP
-    · have hI : RetainedSmallField.IsInteriorBond 𝒢.S (fineSet 𝒢.S X) μ x := by
-        have hs : ∀ ν y, LatticePaths.PlaqIn (fineSet 𝒢.S X) ν μ y → LatticePaths.PlaqIn (fineSet 𝒢.S X) μ ν y :=
-          fun ν y h => ⟨h.1, h.2.2.1, h.2.1, by rw [add_right_comm]; exact h.2.2.2⟩
-        exact ⟨⟨hx.1, hx'.1⟩, fun ν hν => ⟨hs ν _ (h6 ν hν).1, hs ν _ (h6 ν hν).2⟩⟩
-      have e : current (a0 𝒢.S : ℂ) hG V μ x = current (a0 𝒢.S : ℂ) hG 𝒢.D.U μ x :=
-        current_eq_of_interior 𝒢.S hG hVU hI
-      rw [e]; exact h2 μ x hx hx' h6
-  have hcs := localSize_of_p (X := X) V 𝒢.Q.βd (mul_nonneg (by positivity) hBε) (current (aC 𝒢.S) hG 𝒢.D.U)
+  have ha : RetainedBaseFieldBounds (S := 𝒢.S) hG (fineSet 𝒢.S (X ∩ latSupport 𝒢.S 𝒢.Wp)) V (B₃ * 𝒢.D.ε₁) :=
+    retainedBaseFieldBounds_congr hB fun μ x hx => hVU μ x hx.1.1 hx.2.1
+  have hcs := localSize_of_p (X := X ∩ latSupport 𝒢.S 𝒢.Wp) V 𝒢.Q.βd (mul_nonneg (by positivity) hBε) (current (aC 𝒢.S) hG 𝒢.D.U)
     (fun x _ μ hI => (WalkFamilies.baseBounds_argument_regular hG 𝒢.S hR2 hBε hB).2 μ x hI)
   subst hV
   subst hX
-  refine ⟨fun b => hreg.1 _ _, fun _ => CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG, fun b => hc _ _, fun b => ?_, ha, fun x _ => ?_,
+  refine ⟨fun b => hreg.1 _ _, fun _ => CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG, fun b => hc _ _, fun b => ?_, ha, WalkFamilies.FormBoundOn.of_norm fun x _ => ?_,
     fun _ _ _ => CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG, fun _ => CoreLean.RetainedSmallField.SignedPerm.lieC_zero hG, hc, fun _ _ _ => by simp, fun b _ => ?_, hcs⟩
   · show 𝒢.D.U b.val.1 b.val.2 = expU ((Complex.I * aC 𝒢.S) • (0 : Mat)) * 𝒢.D.U b.val.1 b.val.2
     rw [smul_zero, expU_zero, one_mul]

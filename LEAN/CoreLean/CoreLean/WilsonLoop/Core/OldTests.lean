@@ -65,8 +65,6 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.exists_isOldTestsConstants`:
-  `lem:old-tests` (sorried).
 * `OldTestsConstants.Holds.plaquetteTest_le`, `Holds.transport_lt`: (i);
   `Holds.softChi_plaquetteTest_eq_one`: the factors of `χ_n` equal one on the cubes of
   `Ω^∼_{n+1}`.
@@ -85,7 +83,7 @@ axial gauge of a transport rule `𝔱`, which in (ii) and (iii) is `m`.  Then
   `thm:minimiser` (`MinimiserConstants`) are chosen for `G`, `r_G` and `L`, and so is the block
   size `M_c = L^{eMc}` of the minimal sequences of the cubes, which the Core defines as the least
   power of `L` with the conditions of `eq:layer-condition` (rates and numbers which are not
-  formalised): `IsMinimalOrbit.exists_isOldTestsConstants` gives the numbers for every `eMc`
+  formalised): the existence theorem (`OldTestsExist`) gives the numbers for every `eMc`
   beyond a bound.
   The numbers are then uniform in the scales (the cube system `C`, its `k`, the size of the torus
   and the parameters `M`, `M₂`, `R_j`) and in the numbers `κ_s`, `ε_j`, `ϑ_j` and the rule `𝔱` of
@@ -187,7 +185,7 @@ use the lemma (`thm:step-identity`, `prop:boundary-change`) can name it.  The le
 every smaller rate (`OldTestsConstants.Holds.of_δ₂_le`); `prop:boundary-change` uses a rate
 `δ₂' ≤ δ₂` (ledger #513).  The property of the numbers is `OldTestsConstants.Holds` and
 `MinimiserConstants.IsOldTestsConstants`, and their existence is
-`MinimiserConstants.IsMinimalOrbit.exists_isOldTestsConstants`. -/
+proved in `OldTestsExist`. -/
 structure OldTestsConstants where
   /-- The number `c₈` of the smallness conditions. -/
   c₈ : ℝ
@@ -268,6 +266,9 @@ structure OldTestsNumbers (n : ℕ) : Prop where
   fifty_le_R : 50 ≤ C.R (n + 1)
   /-- `C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ≤ ϑ_n / ε_n`. -/
   tailBound_mul_le : ENNReal.ofReal (O.tailBound C (n + 1)) * H.ε n ≤ H.ϑ n
+  /-- The minimisers of the cubes are in the axial gauge of the mean transports. The assertion (i) of the
+  lemma holds for the two rules of the Core, but not for every `TransportRule`. -/
+  usesMean : H.UsesMeanTransports
 
 variable {H O}
 
@@ -577,31 +578,6 @@ def IsOldTestsConstants (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (h
     (eMc : ℕ) (O : OldTestsConstants) : Prop :=
   ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
     H.cubeTest = K.cubeTestParams hr hG C eMc heMc → O.Holds H K.eM₁ K.R₂ K.B₃
-
-/-- **`lem:old-tests`** (Core): for a compact connected group `G` and numbers `K` of
-`thm:minimiser` at which its conclusion holds (`MinimiserConstants.IsMinimalOrbit`), there are, for
-every block size `M_c = L^{eMc}` of the minimal sequences of the cubes beyond a bound, numbers
-`c₈ > 0`, `C₁₂ ≥ 0` and the rate `δ₂ > 0` which are those of the lemma
-(`MinimiserConstants.IsOldTestsConstants`).  The numbers depend on `G`, `r_G`, `L`, `K` and `M_c`
-only.
-
-The numbers `a^v_0`, `a^v_1` of the tests are those of `K`: the "smaller `a^v_1` if necessary" of
-`thm:background-field` is absorbed by the choice of `c₈`.  If the proof needs a smaller `a^v_1` in
-the tests, the statement must change.
-
-The Core's proof: (i) compares, on `□^{∼2}`, the minimiser of a cube `□` of `𝗌_n` with that of the
-cube of `𝗌_{n+1}` containing it (`prop:comparison`, `lem:two-minimisers`), after bounding the
-deviation of `V_n` on the central bonds (`lem:central-bond`, `prop:relative-average-order`(vi))
-and the plaquettes of `V_n` (`prop:regular-averages`(ii)); the transports are bounded by
-`lem:moved-transports`(ii), (iii).  (ii) compares `U_{n+1}` with the minimisers of the cubes of
-`Ω_{n+1}` in the same way (`prop:comparison`, `cor:axial-straight`, `cor:moved-plaquette`,
-`lem:gauged-bound`), and (iii) is `lem:localised-background`(iii) with `Y = □'^{∼4}`. -/
-theorem IsMinimalOrbit.exists_isOldTestsConstants
-    [ConnectedSpace G.carrier] {hr : G.IsLogRadius r} {hG : G.LieInput}
-    {K : MinimiserConstants G r L} (hK : K.IsMinimalOrbit hr hG) :
-    ∃ eMc₀ : ℕ, ∀ eMc : ℕ, eMc₀ ≤ eMc →
-      ∃ O : OldTestsConstants, K.IsOldTestsConstants hr hG eMc O := by
-  sorry
 
 end MinimiserConstants
 

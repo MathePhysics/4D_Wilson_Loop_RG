@@ -1,7 +1,9 @@
 module
 
+public import CoreLean.GridFam
 public import CoreLean.PermCov
 public import CoreLean.SecondEntry1
+public import CoreLean.WilsonLoop.Lattice.PlaqIn
 
 @[expose] public section
 

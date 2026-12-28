@@ -1,8 +1,7 @@
 module
 
-public import CoreLean.NearDerivIIIOrbit
-public import CoreLean.PolarisationChart
-public import CoreLean.PolarisationSeq
+public import CoreLean.NearDerivTrivial
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

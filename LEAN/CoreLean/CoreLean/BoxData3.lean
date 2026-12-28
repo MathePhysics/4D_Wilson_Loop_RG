@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.BoxData2
 public import CoreLean.NearPartLocal
+public import CoreLean.BoxData1
 
 @[expose] public section
 

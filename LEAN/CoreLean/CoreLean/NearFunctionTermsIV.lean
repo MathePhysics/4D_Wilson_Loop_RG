@@ -41,7 +41,7 @@ theorem nf_terms_iv (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     ∀ {n : ℕ} (_ : n + 1 ≤ S.k) (k : Fin 4 → Fin (stepQ S n)) {j : ℕ} (_ : 1 ≤ j) (_ : j ≤ n) (hj : j ≤ S.k)
       (c : ZoneChart S Q (cube0 S n k) j hj), 2 ≤ ngR S n j →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ → c₁₅ * min α₀ α₁ ≤ 1 / 32 →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (βj : ℝ) (i : NFIdx S hj n k),
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ) (βj : ℝ) (i : NFIdx S hj n k),
       C₂₀ * Real.exp (-(1 / 2) * (P₀.δ / 2) * (S.L : ℝ) ^ S.mM) ≤ min α₀ α₁ →
       (∀ B, ‖restrictBonds (nearBonds (zoneT S Q (cube0 S n k) j hj) (nfXt S i) (gridSide S (S.L ^ S.mM) n / 2)) B‖ <
           2 * c₂₀ * min α₀ α₁ → ‖B‖ < 2 * (Q.P.C_d * cubeEps S Q / 4) →

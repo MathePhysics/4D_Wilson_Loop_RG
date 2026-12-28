@@ -128,15 +128,15 @@ end HasFamE
 
 /-- **The terms `a₀D_κG'_ω` and `a₀D_κG'_ωQ'^*`** (`lem:sup-walks` with `𝒟 = D_κ`). -/
 abbrev supKD {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (κ : Fin 4) (rQ : Bool) (j : SupIdx hD)
+    {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (κ : Fin 4) (rQ : Bool) (j : SupIdx hD)
     (Φ : Quad S N) : CL :=
   LinearMap.toContinuousLinearMap (a0c • (diffSel Φ.U (some (false, κ)) * supG hme heM hD j Φ *
     (if rQ then Qsd S Φ.U else 1)))
 
 /-- **The good configurations** of the expansions: admissible, `WalkConfig`, links and transports in `G^c`. -/
-def GoodG {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+def GoodG {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
     (RW : ℕ) (G : GaugeGroup N) (cw aw : ℝ) (Φ : Quad S N) : Prop :=
-  Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw) Set.univ Φ ∧ WalkConfig G S Set.univ aw Φ.U ∧
+  Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw) Set.univ Φ ∧ WalkConfig G S ΩD aw Φ.U ∧
     (∀ μ x, Φ.U μ x ∈ G.complexified) ∧
     (∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y, Wf S Φ.U y x ∈ G.complexified)
 
@@ -179,28 +179,28 @@ theorem gw_global_families (G : GaugeGroup N) (hG : G.LieInput) (hsup : SupWalks
       (∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
       21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       2 * ((5 : ℝ) ^ 4 + 3 ^ 4 + (2 * (S.L : ℝ) + 3) ^ 4) * Cw ≤ (S.L : ℝ) ^ S.mM →
-    ∀ (RW : ℕ) (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (κ : Fin 4),
+    ∀ (RW : ℕ) {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (κ : Fin 4),
       HasFamE G sourceKind sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
         (‖(((SequenceAverages.a0 S : ℝ) : ℂ))‖ * Real.sqrt N * (48 * Cn * Bsf)) 1 (δsf / 2) (GoodG hD RW G cw aw)
         (supWalk hD RW) (fun j Φ => ((((SequenceAverages.a0 S : ℝ) : ℂ)) • piL hG S).comp (supKD hme heM hD κ false j Φ))
-        (fun Φ => LinearMap.toContinuousLinearMap (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop Φ.U))) ∧
+        (fun Φ => LinearMap.toContinuousLinearMap (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop ΩD Φ.U))) ∧
       HasFamE G sourceKind sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw) (Real.sqrt N * (2 * (48 * Cn * Bsf)))
         2 (δsf / 2) (GoodG hD RW G cw aw) (supWalk hD RW) (fun j Φ => ((1 : ℂ) • piL hG S).comp (supKA hme heM hD j Φ))
-        (fun Φ => LinearMap.toContinuousLinearMap (Qd S Φ.U * (piF0 hG Set.univ * Gaop Φ.U))) ∧
+        (fun Φ => LinearMap.toContinuousLinearMap (Qd S Φ.U * (piF0 hG Set.univ * Gaop ΩD Φ.U))) ∧
       HasFamE G sourceKind sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw) (48 * Cn * Bsf) 2 (δsf / 2)
         (GoodG hD RW G cw aw) (supWalk hD RW) (supKG hme heM hD)
-        (fun Φ => LinearMap.toContinuousLinearMap (Gaop Φ.U)) ∧
+        (fun Φ => LinearMap.toContinuousLinearMap (Gaop ΩD Φ.U)) ∧
       HasFamE G sourceKind sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw) (Real.sqrt N * (48 * Cn * Bsf)) 2
         (δsf / 2) (GoodG hD RW G cw aw) (supWalk hD RW) (fun j Φ => ((1 : ℂ) • piL hG S).comp (supKG hme heM hD j Φ))
-        (fun Φ => LinearMap.toContinuousLinearMap (piF0 hG Set.univ * Gaop Φ.U)) ∧
+        (fun Φ => LinearMap.toContinuousLinearMap (piF0 hG Set.univ * Gaop ΩD Φ.U)) ∧
       HasFamE G sourceKind sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
         (‖(((SequenceAverages.a0 S : ℝ) : ℂ))‖ * Real.sqrt N * (2 * (48 * Cn * Bsf))) 1 (δsf / 2)
         (GoodG hD RW G cw aw)
         (supWalk hD RW) (fun j Φ => ((((SequenceAverages.a0 S : ℝ) : ℂ)) • piL hG S).comp (supKD hme heM hD κ true j Φ))
-        (fun Φ => LinearMap.toContinuousLinearMap (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop Φ.U) * Qsd S Φ.U)) := by
+        (fun Φ => LinearMap.toContinuousLinearMap (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop ΩD Φ.U) * Qsd S Φ.U)) := by
   obtain ⟨m₀, e₀, mw, aw, cw, Cn, Bsf, Cw, δsf, haw, hcw, hCn, hBsf, hCw, hδ, h⟩ := hsup R₀ h28
   refine ⟨m₀, e₀, mw, aw, cw, Cn, Bsf, Cw, δsf, haw, hcw, hCn, hBsf, hCw, hδ, ?_⟩
-  intro S hSL hM hR e m' hme heM h1 h2 h3 h4 h5 h6 h7 h8 h9 RW hD κ
+  intro S hSL hM hR e m' hme heM h1 h2 h3 h4 h5 h6 h7 h8 h9 RW ΩD hD hWD κ
   have hsq : 0 ≤ Real.sqrt N := Real.sqrt_nonneg _
   -- `G_a` and `Q'G_a`
   obtain ⟨ωA, hcA, hAfam, hAexp⟩ := (h S hSL hM hR hme heM h1 h2 h3 h4 h5 h6 h7 h8 h9 RW hD none true false).1
@@ -225,11 +225,11 @@ theorem gw_global_families (G : GaugeGroup N) (hG : G.LieInput) (hsup : SupWalks
       simp [diffSel]
   have hAs := famA_src hA1 le_rfl le_rfl
   have hGs := hGfam.congr_params (B' := 48 * Cn * Bsf) (p' := 2) (by norm_num) rfl rfl
-  have hAx : ∀ Φ, GoodG hD RW G cw aw Φ → IsWalkExpansion _ Φ (LinearMap.toContinuousLinearMap (Qd S Φ.U * Gaop Φ.U)) :=
+  have hAx : ∀ Φ, GoodG hD RW G cw aw Φ → IsWalkExpansion _ Φ (LinearMap.toContinuousLinearMap (Qd S Φ.U * Gaop ΩD Φ.U)) :=
     fun Φ hΦ => by
       convert hAexp Φ ⟨hΦ.1, hΦ.2.1⟩ using 2
       simp [Gaop, Gp', diffSel]
-  have hGx : ∀ Φ, GoodG hD RW G cw aw Φ → IsWalkExpansion _ Φ (LinearMap.toContinuousLinearMap (Gaop Φ.U)) :=
+  have hGx : ∀ Φ, GoodG hD RW G cw aw Φ → IsWalkExpansion _ Φ (LinearMap.toContinuousLinearMap (Gaop ΩD Φ.U)) :=
     fun Φ hΦ => by
       convert hGexp Φ ⟨hΦ.1, hΦ.2.1⟩ using 2
       simp [Gaop, Gp', diffSel]
@@ -242,8 +242,8 @@ theorem gw_global_families (G : GaugeGroup N) (hG : G.LieInput) (hsup : SupWalks
   obtain rfl : ωE = supWalk hD RW := funext fun j => RWalk.ext_cubes (hcE j)
   have hDs := hDfam.congr_params (B' := 48 * Cn * Bsf) (p' := 1) (by norm_num) (by simp) rfl
   have hEs := (hEfam.congr_params (B' := 2 * (48 * Cn * Bsf)) (p' := 1) (by norm_num) (by simp) rfl).src_in
-  have hU2 : ∀ U : Config N (SequenceAverages.N0 S), Gaop U = (((SequenceAverages.a0 S : ℝ) : ℂ)) ^ 2 •
-      cinv (piD (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT))))) (DeltaS S.toDomSeq U (Wf S U)) := fun U => rfl
+  have hU2 : ∀ U : Config N (SequenceAverages.N0 S), Gaop ΩD U = (((SequenceAverages.a0 S : ℝ) : ℂ)) ^ 2 •
+      cinv (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq U (Wf S U)) := fun U => rfl
   refine ⟨HasFamE.congrK ⟨_, (cpi_family hG hDs (((SequenceAverages.a0 S : ℝ) : ℂ))).congr_params (by ring) rfl rfl,
       fun Φ hΦ => ?_⟩ (fun j Φ => by simp [supKD]),
     ⟨_, (cpi_family hG hAs 1).congr_params (by simp) rfl rfl, fun Φ hΦ => ?_⟩,
@@ -255,12 +255,12 @@ theorem gw_global_families (G : GaugeGroup N) (hG : G.LieInput) (hsup : SupWalks
   · refine exp_cpi hG _ (hDexp Φ ⟨hΦ.1, hΦ.2.1⟩) ?_
     rw [cpi_toCL]
     refine congrArg LinearMap.toContinuousLinearMap ?_
-    show DdL true Φ.U κ * (piF0 hG Set.univ * Gaop Φ.U) = (((((SequenceAverages.a0 S : ℝ) : ℂ))) •
+    show DdL true Φ.U κ * (piF0 hG Set.univ * Gaop ΩD Φ.U) = (((((SequenceAverages.a0 S : ℝ) : ℂ))) •
       piF0 hG Set.univ : Module.End ℂ (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)) *
         ((((SequenceAverages.a0 S : ℝ) : ℂ)) • (1 * diffSel Φ.U (some (false, κ)) *
-        cinv (piD (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT))))) (DeltaS S.toDomSeq Φ.U (Wf S Φ.U)) * 1))
+        cinv (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq Φ.U (Wf S Φ.U)) * 1))
     have := opD hG Φ.U hΦ.2.2.1 κ (((SequenceAverages.a0 S : ℝ) : ℂ))
-      (cinv (piD (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT))))) (DeltaS S.toDomSeq Φ.U (Wf S Φ.U))) 1
+      (cinv (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq Φ.U (Wf S Φ.U))) 1
     rw [mul_one, mul_one] at this
     rw [hU2, this, one_mul, mul_one, DdL_eq_diffSel]
   · refine exp_cpi hG _ ((hAx Φ hΦ).congrK fun j => by simp [diffSel]) ?_
@@ -271,10 +271,10 @@ theorem gw_global_families (G : GaugeGroup N) (hG : G.LieInput) (hsup : SupWalks
   · refine exp_cpi hG _ (hEexp Φ ⟨hΦ.1, hΦ.2.1⟩) ?_
     rw [cpi_toCL]
     refine congrArg LinearMap.toContinuousLinearMap ?_
-    show DdL true Φ.U κ * (piF0 hG Set.univ * Gaop Φ.U) * Qsd S Φ.U = (((((SequenceAverages.a0 S : ℝ) : ℂ))) •
+    show DdL true Φ.U κ * (piF0 hG Set.univ * Gaop ΩD Φ.U) * Qsd S Φ.U = (((((SequenceAverages.a0 S : ℝ) : ℂ))) •
       piF0 hG Set.univ : Module.End ℂ (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)) *
         ((((SequenceAverages.a0 S : ℝ) : ℂ)) • (1 * diffSel Φ.U (some (false, κ)) *
-        cinv (piD (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT))))) (DeltaS S.toDomSeq Φ.U (Wf S Φ.U)) *
+        cinv (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq Φ.U (Wf S Φ.U)) *
           Qsd S Φ.U))
     rw [hU2, opD hG Φ.U hΦ.2.2.1 κ, one_mul, DdL_eq_diffSel]
 

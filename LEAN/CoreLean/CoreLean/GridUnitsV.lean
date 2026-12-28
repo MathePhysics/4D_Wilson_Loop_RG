@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.DW1
 public import CoreLean.GridUnits
 
 @[expose] public section
@@ -202,9 +203,9 @@ the ball and on `X` agree. -/
 lemma vcg_props [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config N (SequenceAverages.N0 G.T)}
     {U' : Config N (SequenceAverages.N0 G.T')} {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q)
     (g : Form1 N (SequenceAverages.N0 G.T)) :
-    SequenceOperators.piF1 hG (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0))
+    SequenceOperators.piF1 hG (G.cb q ((G.DL q (G.hjT hq)).ρ 0))
         (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q g) = vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q g ∧
-      G.τ.transportF1L (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0))
+      G.τ.transportF1L (G.cb q ((G.DL q (G.hjT hq)).ρ 0))
           (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q g) =
         G.τ.transportF1 G.X (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q g) ∧
       ∀ ν x, vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q g ν x ≠ 0 → G.NearC q (G.Rd q.1 : ℤ) x := by
@@ -218,13 +219,14 @@ lemma vcg_props [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config N 
   · by_contra hfar
     apply hx
     refine G.vectorCubeGreen_supp hG hq g ν fun hxΩ => hfar ?_
-    exact (G.ball_facts hq hxΩ).2.2.2.1
+    exact (G.ball_facts hq (G.cb_ball hxΩ)).2.2.2.1
 
-/-- **`D_𝐔P_□D^*_𝐔` at a site of `□̃⁰`**, on the values of `G_□`. -/
+/-- **`D_𝐔P_□D^*_𝐔` at a bond of `Ω_D` with its first end in `□̃⁰`**, on the values of `G_□`. -/
 lemma projPart_pt [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config N (SequenceAverages.N0 G.T)}
     {U' : Config N (SequenceAverages.N0 G.T')} {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q)
     (hρd : (G.Rd q.1 : ℤ) + 2 * ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) ≤ G.ρB q.1)
-    (g : Form1 N (SequenceAverages.N0 G.T)) {z : Site (SequenceAverages.N0 G.T)} (hz : z ∈ enl q 0) (ν : Fin 4) :
+    (g : Form1 N (SequenceAverages.N0 G.T)) {z : Site (SequenceAverages.N0 G.T)} (hz : z ∈ enl q 0) (ν : Fin 4)
+    (hzD : z ∈ G.T.ef ⁻¹' G.ΩD) (hzeD : z + unit (SequenceAverages.N0 G.T) ν ∈ G.T.ef ⁻¹' G.ΩD) :
     vectorCubeProjectionPart G.hM' G.hR' G.hme G.heM' G.hD' hG U' (G.cm q)
         (G.τ.transportF1 G.X (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q g)) (G.τ.σ ν) (G.τ.map z) =
       vectorCubeProjectionPart G.hM G.hR G.hme G.heM G.hD hG U q
@@ -232,8 +234,10 @@ lemma projPart_pt [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config 
   obtain ⟨hpi, hJΩ, hnear⟩ := G.vcg_props hG hq g
   obtain ⟨pp, pp'⟩ := G.projPart_eq hG hq
   obtain ⟨o1, o2⟩ := G.vectorCubeOp_eq hG hq
-  obtain ⟨hzΩ, hzeΩ⟩ := G.enl0_step_ball hq hz ν
-  obtain ⟨hΩX, -, -⟩ := G.ball_map hq (G.hjT hq)
+  have hzΩ : z ∈ G.cb q ((G.DL q (G.hjT hq)).ρ 0) := ⟨hzD, (G.enl0_step_ball hq hz ν).1⟩
+  have hzeΩ : z + unit (SequenceAverages.N0 G.T) ν ∈ G.cb q ((G.DL q (G.hjT hq)).ρ 0) :=
+    ⟨hzeD, (G.enl0_step_ball hq hz ν).2⟩
+  obtain ⟨hΩX, -, -⟩ := G.cb_map hq (G.hjT hq)
   have hzX := hΩX hzΩ
   set u := vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q g with hudef
   rw [pp, pp']
@@ -248,17 +252,17 @@ lemma projPart_pt [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config 
       vectorCubeOp G.hM G.hR G.hme G.heM G.hD hG U q u ν z := by
     rw [o1, o2]
     have hJ : G.τ.transportF1 G.X u = G.τ.transportF1L
-        (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0))
-        (SequenceOperators.piF1 hG (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0)) u) := by
+        (G.cb q ((G.DL q (G.hjT hq)).ρ 0))
+        (SequenceOperators.piF1 hG (G.cb q ((G.DL q (G.hjT hq)).ρ 0)) u) := by
       rw [hpi]; exact hJΩ.symm
     refine (congrArg (fun B => SFBounds.DeltaAD (G.DL' q (G.hjT' hq)).toSeqDom hG (fun _ => True)
       (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U' 1
-      (ballC (T := G.T') (hM := G.hM') (hR := G.hR') (G.cm q) ((G.DL q (G.hjT hq)).ρ 0))
+      (G.cb' (G.cm q) ((G.DL q (G.hjT hq)).ρ 0))
       (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos (G.DL' q (G.hjT' hq)).toSeqDom).ne') B (G.τ.σ ν) (G.τ.map z))
         hJ).trans ((G.deltaAD_pt hG hq hρd hzΩ u ν hzeΩ).trans ?_)
     exact congrArg (fun B => SFBounds.DeltaAD (G.DL q (G.hjT hq)).toSeqDom hG (fun _ => True)
       (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1
-      (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0))
+      (G.cb q ((G.DL q (G.hjT hq)).ρ 0))
       (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos (G.DL q (G.hjT hq)).toSeqDom).ne') B ν z) hpi
   rw [eA, eD]
 
@@ -281,9 +285,6 @@ lemma inner_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Con
   obtain ⟨hs, hs'⟩ := G.hsuppX hq
   have hP12 := G.P_ge_12 q.1
   have h3 := G.hρB3 _ hq.2.2.1
-  set Ω := ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0) with hΩdef
-  have hΩsub : ∀ z, hWDir _ G.hM G.hR G.hD q z ≠ 0 → z ∈ Ω := fun z hz =>
-    enl_zero_subset_ballC G.hme G.heM q (G.hjT hq) (hWDir_ne_enl G.hD q hz)
   have hin : HL (hWDir _ G.hM' G.hR' G.hD' (G.cm q)) (fSource U' (G.τ.transportSrc G.X s)) =
       G.τ.transportF1 G.X (HL (hWDir _ G.hM G.hR G.hD q) (fSource U s)) := by
     funext ν'
@@ -294,14 +295,44 @@ lemma inner_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Con
     have hzc := G.enl0_near hq (hWDir_ne_enl G.hD q hz)
     exact G.fSource_pt s hzX (G.box_gen hq hzc (r := ((2 : ℕ) : ℤ)) (by omega)) ν
   set w := HL (hWDir _ G.hM G.hR G.hD q) (fSource U s) with hwdef
-  have hwΩ : G.τ.transportF1 G.X w = G.τ.transportF1L Ω w := by
-    funext ν
-    refine (G.τ.transportL_eq_X (w _) fun z hz => ?_).symm
-    show ((hWDir _ G.hM G.hR G.hD q z : ℝ) : ℂ) • fSource U s _ z = 0
-    by_cases h0 : hWDir _ G.hM G.hR G.hD q z = 0
-    · rw [h0]; simp
-    · exact absurd (hΩsub z h0) hz
-  rw [hin, hwΩ, ← G.vectorCubeGreen_transport hG hq hρd w, (G.vcg_props hG hq w).2.1]
+  rw [hin, G.vectorCubeGreen_X hG hq hρd w]
+
+/-- The bonds of the Dirichlet domains correspond at the sites of `X`. -/
+lemma bondsOf_iff {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.X) (ν : Fin 4) :
+    G.τ.map x ∈ SequenceOperators.bondsOf (G.T'.ef ⁻¹' G.ΩD') (G.τ.σ ν) ↔
+      x ∈ SequenceOperators.bondsOf (G.T.ef ⁻¹' G.ΩD) ν :=
+  and_congr (G.hDcorr x hx) (G.hDstep x hx ν)
+
+/-- **The restriction to the bonds of the Dirichlet domain under the transport on `X`.** -/
+lemma restrictBondsL_transport (A : Form1 N (SequenceAverages.N0 G.T)) :
+    restrictBondsL (G.T'.ef ⁻¹' G.ΩD') (G.τ.transportF1 G.X A) =
+      G.τ.transportF1 G.X (restrictBondsL (G.T.ef ⁻¹' G.ΩD) A) := by
+  funext ν' y
+  obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν'
+  rw [GridMap.transportF1_apply]
+  show (SequenceOperators.bondsOf (G.T'.ef ⁻¹' G.ΩD') (G.τ.σ ν)).indicator (G.τ.transportF1 G.X A (G.τ.σ ν)) y =
+    G.τ.transportL G.X ((SequenceOperators.bondsOf (G.T.ef ⁻¹' G.ΩD) ν).indicator (A ν)) y
+  rw [GridMap.transportF1_apply]
+  by_cases hy : ∃ x, x ∈ G.X ∩ G.X ∧ G.τ.map x = y
+  · obtain ⟨x, ⟨hx, -⟩, rfl⟩ := hy
+    rw [G.τ.transportL_map_mem _ hx hx]
+    by_cases hb : x ∈ SequenceOperators.bondsOf (G.T.ef ⁻¹' G.ΩD) ν
+    · rw [Set.indicator_of_mem ((G.bondsOf_iff hx ν).2 hb), Set.indicator_of_mem hb, G.τ.transportL_map_mem _ hx hx]
+    · rw [Set.indicator_of_notMem fun h => hb ((G.bondsOf_iff hx ν).1 h), Set.indicator_of_notMem hb]
+  · rw [G.τ.transportL_nmem _ hy]
+    by_cases hb : y ∈ SequenceOperators.bondsOf (G.T'.ef ⁻¹' G.ΩD') (G.τ.σ ν)
+    · rw [Set.indicator_of_mem hb, G.τ.transportL_nmem _ hy]
+    · rw [Set.indicator_of_notMem hb]
+
+/-- The restriction to the bonds of a set commutes with the multiplications by functions of the first end. -/
+lemma restrictBondsL_HL {S : SeqDom} (D : Set (Site (SequenceAverages.N0 S))) (h : Site (SequenceAverages.N0 S) → ℝ)
+    (A : Form1 N (SequenceAverages.N0 S)) : restrictBondsL D (HL h A) = HL h (restrictBondsL D A) := by
+  funext ν y
+  show (SequenceOperators.bondsOf D ν).indicator (fun z => ((h z : ℝ) : ℂ) • A ν z) y =
+    ((h y : ℝ) : ℂ) • (SequenceOperators.bondsOf D ν).indicator (A ν) y
+  by_cases hb : y ∈ SequenceOperators.bondsOf D ν
+  · rw [Set.indicator_of_mem hb, Set.indicator_of_mem hb]
+  · rw [Set.indicator_of_notMem hb, Set.indicator_of_notMem hb, smul_zero]
 
 /-- **`eq:walk-locality` for `𝒱_□ = K(h_□)G_□h_□f_𝔰 - h_□D_𝐔P_□D^*_𝐔G_□h_□f_𝔰`** (`lem:local-units`(iii)), for
 `R_d + 2P ≤ ρ_B`. -/
@@ -324,19 +355,20 @@ theorem famTransport_luV [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
     have hin := G.inner_transport hG hok (hρd _ hok.2.2.1) s
     set h := hWDir _ G.hM G.hR G.hD q.1 with hhdef
     set h' := hWDir _ G.hM' G.hR' G.hD' (G.cm q.1) with hh'def
-    show restrictBondsL (G.T'.ef ⁻¹' Set.univ)
+    show restrictBondsL (G.T'.ef ⁻¹' G.ΩD')
         ((((HL h' * Asop G.T' hG Φ'.U - Asop G.T' hG Φ'.U * HL h') -
           HL h' * vectorCubeProjectionPart G.hM' G.hR' G.hme G.heM' G.hD' hG Φ'.U (G.cm q.1) :
             Module.End ℂ (Form1 N (SequenceAverages.N0 G.T'))))
           (vectorCubeGreen G.hM' G.hR' G.hme G.heM' G.hD' hG Φ'.U (G.cm q.1)
             (HL h' (fSource Φ'.U (G.τ.transportSrc G.X s))))) =
-      G.τ.transportF1 G.X (restrictBondsL (G.T.ef ⁻¹' Set.univ)
+      G.τ.transportF1 G.X (restrictBondsL (G.T.ef ⁻¹' G.ΩD)
         ((((HL h * Asop G.T hG Φ.U - Asop G.T hG Φ.U * HL h) -
           HL h * vectorCubeProjectionPart G.hM G.hR G.hme G.heM G.hD hG Φ.U q.1 :
             Module.End ℂ (Form1 N (SequenceAverages.N0 G.T)))) u))
-    rw [CoreLean.WalkFamilies.restrictBondsL_univ, CoreLean.WalkFamilies.restrictBondsL_univ, hin]
+    rw [← G.restrictBondsL_transport]
+    rw [hin]
     simp only [LinearMap.sub_apply, mul_apply_eq_comp]
-    rw [G.transportF1_sub, G.transportF1_sub]
+    rw [G.transportF1_sub, G.transportF1_sub, map_sub, map_sub, map_sub, map_sub]
     have hsupp : ∀ z, h z ≠ 0 → z ∈ G.X ∧ z ∈ G.X := fun z hz => ⟨hs z hz, hs z hz⟩
     have e1 : HL h' (Asop G.T' hG Φ'.U (G.τ.transportF1 G.X u)) =
         G.τ.transportF1 G.X (HL h (Asop G.T hG Φ.U u)) := by
@@ -351,14 +383,20 @@ theorem famTransport_luV [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
       refine G.Asop_transport hG hok _ fun μ x hx => hWDir_ne_enl G.hD q.1 fun h0 => hx ?_
       show ((h x : ℝ) : ℂ) • u μ x = 0
       rw [show h x = 0 from h0]; simp
-    have e3 : HL h' (vectorCubeProjectionPart G.hM' G.hR' G.hme G.heM' G.hD' hG Φ'.U (G.cm q.1)
-        (G.τ.transportF1 G.X u)) =
-        G.τ.transportF1 G.X (HL h (vectorCubeProjectionPart G.hM G.hR G.hme G.heM G.hD hG Φ.U q.1 u)) := by
+    have e3 : restrictBondsL (G.T'.ef ⁻¹' G.ΩD') (HL h' (vectorCubeProjectionPart G.hM' G.hR' G.hme G.heM' G.hD' hG Φ'.U
+        (G.cm q.1) (G.τ.transportF1 G.X u))) = restrictBondsL (G.T'.ef ⁻¹' G.ΩD')
+        (G.τ.transportF1 G.X (HL h (vectorCubeProjectionPart G.hM G.hR G.hme G.heM G.hD hG Φ.U q.1 u))) := by
+      rw [G.restrictBondsL_transport, restrictBondsL_HL, restrictBondsL_HL]
       funext ν'
       obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν'
       rw [GridMap.transportF1_apply]
-      exact mul_transport' G.τ _ _ hsupp hs' (fun z hz h1 => G.hmapH hok z hz h1) _ _
-        fun z hzX hz => G.projPart_pt hG hok (hρd _ hok.2.2.1) _ (hWDir_ne_enl G.hD q.1 hz) ν
+      refine mul_transport' G.τ _ _ hsupp hs' (fun z hz h1 => G.hmapH hok z hz h1) _ _ fun z hzX hz => ?_
+      show (SequenceOperators.bondsOf (G.T'.ef ⁻¹' G.ΩD') (G.τ.σ ν)).indicator _ (G.τ.map z) =
+        (SequenceOperators.bondsOf (G.T.ef ⁻¹' G.ΩD) ν).indicator _ z
+      by_cases hb : z ∈ SequenceOperators.bondsOf (G.T.ef ⁻¹' G.ΩD) ν
+      · rw [Set.indicator_of_mem ((G.bondsOf_iff hzX ν).2 hb), Set.indicator_of_mem hb]
+        exact G.projPart_pt hG hok (hρd _ hok.2.2.1) _ (hWDir_ne_enl G.hD q.1 hz) ν hb.1 hb.2
+      · rw [Set.indicator_of_notMem fun h => hb ((G.bondsOf_iff hzX ν).1 h), Set.indicator_of_notMem hb]
     rw [e1, e2, e3]
 
 end WGrid

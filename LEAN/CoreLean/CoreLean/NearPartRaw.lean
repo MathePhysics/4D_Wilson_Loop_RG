@@ -1,9 +1,7 @@
 module
 
-public import CoreLean.NearPartSplitBound
-public import CoreLean.NearPartBound
 public import CoreLean.RetainedJetCancellation
-public import CoreLean.NearFunction
+public import CoreLean.NearPartSplitBound
 
 @[expose] public section
 

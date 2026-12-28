@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.CubeTerms6
+public import CoreLean.CubeNear3
 public import CoreLean.CubeAsm4
 
 @[expose] public section
@@ -94,7 +96,7 @@ theorem cube_terms_iii (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
       (c' : ZoneChart S Q (cube0 S n k) j (hjn.trans (Nat.le_of_succ_le hn)))
       {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X → X ⊆ cube3 S n k →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
       CM * Real.exp (-(1 / 2) * (P₀.δ / 2) * (S.L : ℝ) ^ S.mM) ≤ min α₀ α₁ →
       1 ≤ P₀.δ / 4 * (S.L : ℝ) ^ S.mM →
       Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ 1 →

@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.GridDetLoc5
+public import CoreLean.LAPotTransport
 public import CoreLean.PairTerms10
 public import CoreLean.PairTerms9
 public import CoreLean.LASpaceChoicePush
@@ -46,7 +48,7 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 omit [NeZero N] in
 /-- The term `𝖤^d(X)` for two equal exponents `m` of the cells and equal sets of centres. -/
 lemma Ed_eq_of_m {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-    {hD : WalkBridge.GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ} {m₁ m₂ n : ℕ} (h : m₁ = m₂)
+    {ΩD : Set (Tor (ellT S.L S.mT))} {hD : WalkBridge.GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ} {m₁ m₂ n : ℕ} (h : m₁ = m₂)
     (hmn₁ : m₁ + n ≤ S.mT + S.k) (hmn₂ : m₂ + n ≤ S.mT + S.k) {I : Type} (ω : I → RWalk hD RW)
     (K : I → Quad S N → (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond S → Matrix (Fin N) (Fin N) ℂ))
     (Sset : Finset (LBond S)) {C₁ C₂ : Finset (Tor (ellT S.L S.mT))} (hC : C₁ = C₂) (Φ : Quad S N) :

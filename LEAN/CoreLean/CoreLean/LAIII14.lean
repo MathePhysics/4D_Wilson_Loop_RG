@@ -1,6 +1,8 @@
 module
 
 public import CoreLean.LAIII11
+public import CoreLean.LAIII2
+public import CoreLean.LAIII12
 public import CoreLean.LAIII13
 
 @[expose] public section

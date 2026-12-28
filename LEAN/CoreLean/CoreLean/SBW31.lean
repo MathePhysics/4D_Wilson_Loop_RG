@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.ClippedCubeFineOps
 public import CoreLean.SBW30
 public import CoreLean.SBW18
 
@@ -9,7 +10,7 @@ public import CoreLean.SBW18
 
 BALABAN_CORE.tex, proof of `lem:scalar-block-inverse-walks`, "terms of one cube" (l. 9937). As for `𝒵_□` (`Z1_HB_adm`):
 the frame `V` of `frame_global` agrees with the configuration on `□̃⁵` and has the global data; at `V` the frame of the
-local sequence (`cube_fine_ops_U`) gives the inputs of `local_value`, `clipped_cube_block_kernel` the kernel bound of
+local sequence (`clipped_cube_fine_ops_U`) gives the inputs of `local_value`, `clipped_cube_block_kernel` the kernel bound of
 `C_□`, `clipped_scalar_frame_and_bonds` the clipped frame and the unit of the local operator for the second `G'_□`, and
 `DeltaS_comm_pi` the commutation of `π` with the local `Δ'_𝖺`. The summations at the rate `θ_C/2` in the blocks of the
 sequence and of the local sequence follow from `r₁(1, θ_C/8) ≤ L^e`, which is the condition `r₁ ≤ RM` of the local
@@ -42,7 +43,7 @@ theorem Z2_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
         (S.toContSeq).r1 1 (dirichletBlockRate S N) ≤ ((S.L ^ e : ℕ) : ℝ) →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {q : Cube S hM hR}
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] {q : Cube S hM hR}
         (hq : (toDomainsDirichlet S hM hR hD).InD q),
         2 * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L : ℝ) ≤
           (((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).R *
@@ -56,8 +57,8 @@ theorem Z2_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
         smallCfg G q.1 (enl q 9) U α α₁ →
         HasBlockBound (pointDataKind (N := N) (S := S)) sourceKind U
           (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-            Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-              Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Q1op hG hM hR hme heM hD q U :
+            Gqaop hM hR hme heM hD hq U *
+              Gqaop hM hR hme heM hD hq U * Q1op hG hM hR hme heM hD q U :
               Module.End ℂ (Site (SequenceAverages.N0 S) → Mat)) (enl q 6)
           (z2Const S (Real.sqrt N * Cv S (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4))
             (Real.sqrt N * (Real.sqrt N * (Real.sqrt N * KcC S N * SequenceAverages.a0 S ^ 4)))
@@ -65,7 +66,7 @@ theorem Z2_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
             (Real.sqrt N * max 0 (scalarValueCoeff S N (dsf0 S))) (thetaC S N)) (-2) (thetaC S N / 2 / 2) := by
   have hL3 : 3 ≤ 2 * h₀ + 1 := by omega
   obtain ⟨mK, hmK, aK, haK, hKer⟩ := clipped_cube_block_kernel G hGc hG hconn (2 * h₀ + 1) hL3
-  obtain ⟨mC, hmC, aC, KoW, CW', haC, hcube⟩ := cube_fine_ops_U G hGc hG (NeZero.pos N) hconn (2 * h₀ + 1) hL3
+  obtain ⟨mC, hmC, aC, KoW, CW', haC, hcube⟩ := clipped_cube_fine_ops_U G hGc hG (NeZero.pos N) hconn (2 * h₀ + 1) hL3
   obtain ⟨mF, hmF, aF, haF, hFrame⟩ := clipped_scalar_frame_and_bonds G hGc hG hconn (2 * h₀ + 1) hL3
   obtain ⟨cG, hcG, hGlob⟩ := frame_global G hGc hG hconn h₀ hh₀
   set Lr : ℝ := ((2 * h₀ + 1 : ℕ) : ℝ) with hLr
@@ -73,7 +74,7 @@ theorem Z2_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
   refine ⟨max mK (max mC mF), le_trans hmK (le_max_left _ _),
     min cG (min (1 / 32) (min (aK / (18 * Lr ^ 2)) (min (aC / (18 * Lr ^ 2)) (aF / (18 * Lr ^ 2))))),
     lt_min hcG (lt_min (by norm_num) (lt_min (by positivity) (lt_min (by positivity) (by positivity)))), ?_⟩
-  intro S hSh hM3 hRM hnn hM hR e m' hme heM he hm hRe hlRM hD q hq hRMT hnT U α α₁ hα hα₁ hc hU
+  intro S hSh hM3 hRM hnn hM hR e m' hme heM he hm hRe hlRM ΩD hD hWD q hq hRMT hnT U α α₁ hα hα₁ hc hU
   have hSL : S.L = 2 * h₀ + 1 := by rw [L_eq S, hSh]
   have hLS : Lr = (S.L : ℝ) := by rw [hLr, hSL]
   have hcG' : α + α₁ ≤ cG := hc.trans (min_le_left _ _)
@@ -105,14 +106,14 @@ theorem Z2_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
   have hSmallV : SmallOn G S q.1 (tcube S q.1 (cubeC hM hR (q := q)) 5) V α α₁ :=
     smallOn_congr (hSmallU.mono (tcube_mono S q.1 _ (by norm_num))) hVU
   -- the kernel bound of `C_□` at `V`
-  have hloc := hKer S hSL hM hR hme heM he hmK' hRe' hD (wideDom_univ S)
+  have hloc := hKer S hSL hM hR hme heM he hmK' hRe' hD Fact.out
     V V (fun _ _ _ => rfl) α α₁ hα hα₁ h32 haK' q hq hSmallV
   -- the frame of the local sequence at `V`
-  obtain ⟨B, u, huG, -, -, -, hGp, H, -, -, -⟩ := hcube S hM hR hme heM (r := 0) (inD_of_inDdir S hM hR hD hq)
-    (by norm_num) he hSL hmC' hRe' V α α₁ hα hα₁ h32 haC' hSmallV
+  obtain ⟨B, u, huG, -, -, -, hGp, H, -⟩ := hcube S hM hR hme heM hD Fact.out hq
+    he hSL hmC' hRe' V α α₁ hα hα₁ h32 haC' hSmallV
   have hu : ∀ x, ((u x : GLN) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ := fun x => G.unitary _ (huG x)
   -- the clipped frame and the unit of the local operator at `V`
-  obtain ⟨hKV, hFr⟩ := hFrame S hSL hM hR hme heM he hmF' hRe' hD (wideDom_univ S)
+  obtain ⟨hKV, hFr⟩ := hFrame S hSL hM hR hme heM he hmF' hRe' hD Fact.out
     V V (fun _ _ _ => rfl) α α₁ hα hα₁ h32 haF' q hq hSmallV
   obtain ⟨F, -⟩ := hFr
   have hKV' : IsUnit (ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
@@ -166,8 +167,8 @@ theorem Z2_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
   -- the bound at `V`
   have hHB : HasBlockBound (pointDataKind (N := N) (S := S)) sourceKind V
       (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V *
-        Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V *
-          Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) V * Q1op hG hM hR hme heM hD q V :
+        Gqaop hM hR hme heM hD hq V *
+          Gqaop hM hR hme heM hD hq V * Q1op hG hM hR hme heM hD q V :
           Module.End ℂ (Site (SequenceAverages.N0 S) → Mat)) (enl q 6)
       (z2Const S (Real.sqrt N * Cv (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (dsf0 S) (Csc S N)
           (4 * N * (S.L : ℝ) ^ 4))

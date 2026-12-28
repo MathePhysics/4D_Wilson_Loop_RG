@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.NearSum
+public import CoreLean.WilsonLoop.Lattice.ConfigHol
 public import CoreLean.NearSecondEntry
 public import CoreLean.SS6c
 

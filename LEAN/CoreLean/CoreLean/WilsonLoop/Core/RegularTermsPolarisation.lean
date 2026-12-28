@@ -161,7 +161,7 @@ theorem abs_polarisationMoment_sub_le (hpp : Cover.PolarisationProperty G hG R�
       N * (6 * (polarisationMomentConst a₆ C₂₀ δ Ct α₀ α₁ E₀ ((R₀.L : ℝ) ^ m₀) *
         Real.exp (-(min δ ((R₀.L : ℝ) ^ m₀)⁻¹ / 4) * c / 4))) := by
   obtain ⟨P', hP', huniq, -, -, -, -, -, -, h2⟩ := hpp r.S r.Q r.L_eq r.sameNumbers r.ϱ_le
-    r.blockSize_le r.βd_le r.one_le r.le_k r.chart hα₀ hα₁ hE₀ hκ r.terms
+    r.blockSize_le r.βd_le r.one_le r.le_k r.chart hα₀ hα₁ hE₀ hκ r.terms.toOldFamily
   obtain rfl := huniq P hP
   have hc : ((nn (hS r.S) r.S.mT r.S.k j : ℕ) : ℝ) = c := by exact_mod_cast r.nn_eq
   have h := h2 μ ν κ' l
@@ -210,7 +210,7 @@ theorem polarisation_bondGradient_eq_zero (hGc : IsClosed G.mats)
   obtain ⟨_, _, _, _, -, -, -, -, hpol⟩ :=
     prop_polarisation G hG hGc hconn R₀ P₀ hP₀ (hsimple.simpleLie hG)
   obtain ⟨P, hP, -, -, -, -, hward, -⟩ := hpol r.S r.Q r.L_eq r.sameNumbers r.ϱ_le
-    r.blockSize_le r.βd_le r.one_le r.le_k r.chart hα₀ hα₁ hE₀ hκ r.terms
+    r.blockSize_le r.βd_le r.one_le r.le_k r.chart hα₀ hα₁ hE₀ hκ r.terms.toOldFamily
   exact r.polarisation_bondGradient (r.contDiffAt_polPhi hGc hconn hP₀ hα₀ hα₁) P hP hward l B
 
 end RegularTermsPresentation
@@ -257,7 +257,7 @@ theorem exists_polarisationKernel_bounds (hG : G.LieInput) (hGc : IsClosed G.mat
   refine ⟨N * (|A| + 18 * |E|), δ₄, by positivity, hδ₄, ?_⟩
   intro j c _ f r μ ν
   obtain ⟨P, hP, -, hdec, -, -, -, h0, h1, -⟩ := hpol r.S r.Q r.L_eq r.sameNumbers r.ϱ_le
-    r.blockSize_le r.βd_le r.one_le r.le_k r.chart hα₀ hα₁ hE₀ hκ r.terms
+    r.blockSize_le r.βd_le r.one_le r.le_k r.chart hα₀ hα₁ hE₀ hκ r.terms.toOldFamily
   have hc : ((nn (hS r.S) r.S.mT r.S.k j : ℕ) : ℝ) = c := by exact_mod_cast r.nn_eq
   have hexp : Real.exp (-(δ₄ * c / 4)) = Real.exp (-δ₄ * c / 4) := by ring_nf
   have hdec' := fun μ ν y i ↦ polK_decay r.S r.Q r.le_k P (by positivity) hdec μ ν y i

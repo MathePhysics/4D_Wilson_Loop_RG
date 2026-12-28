@@ -1,7 +1,9 @@
 module
 
-public import CoreLean.KindsData
 public import CoreLean.RetainedUnitPoincare
+public import CoreLean.WalkLemmaStatements
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

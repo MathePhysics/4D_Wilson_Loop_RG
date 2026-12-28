@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.GridDG3
 public import CoreLean.LACritDefs
 
 @[expose] public section
@@ -33,8 +34,7 @@ documentation). -/
 theorem admissible_crit_of_DPA (hG : G.LieInput) (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM)
     (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw' hC).L ^ (walkSeq S n mw hmw' hC).mM}
     {hR : 12 * (walkSeq S n mw hmw' hC).L ≤ (walkSeq S n mw hmw' hC).R}
-    {hD : GridDirichlet (walkSeq S n mw hmw' hC) hM hR (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw' hC).L
-      (walkSeq S n mw hmw' hC).mT)))} {RW : ℕ}
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw' hC).L (walkSeq S n mw hmw' hC).mT))} {hD : GridDirichlet (walkSeq S n mw hmw' hC) hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
     (𝔔 : DomFamily (S := walkSeq S n mw hmw' hC) (hM := hM) (hR := hR) (N := N))
     (Y : Set (Tor (ellT S.L S.mT))) (UY : Config N (SequenceAverages.N0 (walkSeq S n mw hmw' hC)))
     (h : WalkFamilies.Admissible hD RW 𝔔

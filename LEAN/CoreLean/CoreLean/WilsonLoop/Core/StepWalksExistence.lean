@@ -1,7 +1,10 @@
 module
 
-public import CoreLean.USE0
-public import CoreLean.WilsonLoop.Core.StepWalks
+public import CoreLean.ParamExpFace
+public import CoreLean.StepActSecond
+public import CoreLean.StepActBg
+public import CoreLean.StepActExists
+public import CoreLean.WilsonLoop.Core.StepWalksOperators
 
 @[expose] public section
 
@@ -9,33 +12,21 @@ public import CoreLean.WilsonLoop.Core.StepWalks
 # The existence of the walk families of a step — `lem:unit-form-walks`, `lem:unit-second-entry`,
 `lem:square-root-walks`, `lem:logarithm-walks`, `thm:unit-lattice`(v)
 
-The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, §12.3–§13) proves the existence of the walk
-families of a step lemma by lemma, each proof using the families of the earlier lemmas.  This file
-states these lemmas, one theorem for each, in the form of `StepWalks.lean`
-(`IsUnitFormWalks`, `IsSecondEntryWalks`, `IsResolventWalks`, `IsInvSqrtWalks`, `IsLogWalks`),
-with the earlier families as inputs.  They are the independent branches of the skeleton; from them
-`exists_isStepWalks` chooses the families of all steps at once, with no `sorry` of its own.
+The families are those of `WalkFamilies.ActStep`, which exists at every step
+(`exists_actStep_rate`).  This file brings them into the form of `StepWalks.lean`.
 
-## The quantifiers
+## The numbers
 
-The Core fixes its numbers in an order.  The rate bound of `lem:unit-second-entry`, `γ_r` and the
-constants `C_U`, `δ_U`, `δ_I`, `2C^U_{inv}` depend on `L` and `G` only (the lemmas say so).  The
-exponent `β` of the local domains `𝔔^γ_v` comes next: the numbers `c_cube`, `c_E`, `c_Γ`, `c'_Γ`
-of the local domains depend on `L`, `G` and `β` (`lem:block-extension`, l. 10267; the table of the
-numbers, l. 23763), and so do `M_w`, `a_w`, the constants `C_I`, `γ_U`, `C_{1/2}`, `C_{log}` and the
-lower bound of `M`; then come `γ ≤ γ_U` and the step.  Each lemma requires the numbers `M_w` large
-and `c_cube, …, a_w` small enough, and its own constants are uniform in the step.  The theorems
-state this as thresholds: each gives its thresholds (`WalkNumbers.IsSmall`, `mw₀ ≤ mw`,
-`IsWalkStep` with the lower bounds `ϱ` of `M` and `Rw` of the separation), after `β` where `β` is
-in play, and holds for **all** numbers beyond them, so that `exists_isStepWalks` can take the
-numbers beyond the thresholds of all lemmas, and expose its own thresholds to its users.  The
-constants of the earlier families are universally quantified inputs, chosen before the constants
-which depend on them (`γ_r` depends on `C_U` and `δ_U`, `eq:unit-inverse-constants`).
+The numbers `β` (the exponent of the local domains `𝔔^γ_v`) and `r_M` (the radius of the coordinate
+settings) are given first.  Then come `γ_r` and the constants `C_U`, `δ_U`, `δ_I`, `2C^U_{inv}`,
+`C_{1/2}`, `C_{log}`, the thresholds `c`, `a` of the numbers of the local domains and of `thm:walks`,
+and the least exponent of the block size `M_w = L^{m_w}`; then, for each `m_w`, the constants `C_I`,
+`γ_U`, and the lower bound `ϱ` of `M`; and at last `γ ≤ γ_U` and the step.  In the Core `M_w` is fixed
+together with `β`, so that `C_I` and `γ_U` depend on `L`, `G`, and `β` only.
 
-The facts about the setting of a step which are not about the families are separate theorems: the
-existence of the coordinate settings of upstream's `Γ_S` (`exists_isStepCoord`) and the bound
-`‖Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)‖₂ ≤ ½` of `lem:unit-second-entry`(ii)
-(`exists_dataNorm₂_gammaS_sub_le`).
+`ActStep` has the families at one choice of `c_cube`, `c_E`, `c_Γ`, `c'_Γ`, `a_w`.  The local domains
+increase with these numbers (`qGam_subset`, `qGamXT_subset`), so that the same families serve for all
+smaller numbers; the threshold `c` is therefore the smallest of them, `c'_Γ`.
 
 ## Main definitions
 
@@ -46,12 +37,9 @@ existence of the coordinate settings of upstream's `Γ_S` (`exists_isStepCoord`)
 
 ## Main statements
 
-* `exists_isUnitFormWalks` (`lem:unit-form-walks`(i)), `exists_isSecondEntryWalks`
-  (`lem:unit-second-entry`(ii)), `exists_isResolventWalks` (`lem:unit-inverse-walks`(iv),
-  `lem:unit-second-entry`(iii), `thm:unit-lattice`(v)), `exists_isInvSqrtWalks`
-  (`lem:square-root-walks`), `exists_isLogWalks` (`lem:logarithm-walks`): sorried, the branches.
-* `exists_isStepCoord`, `exists_dataNorm₂_gammaS_sub_le`: sorried, about the setting.
-* `exists_isStepWalks`: the walk families of all steps, proved from the branches.
+* `exists_isStepWalks`: the walk families of all steps, with the existence of the coordinate settings
+  (`lem:unit-form-walks`(i)) and the bound `‖Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)‖₂ ≤ ½` of
+  `lem:unit-second-entry`(ii).
 
 ## References
 
@@ -60,12 +48,14 @@ existence of the coordinate settings of upstream's `Γ_S` (`exists_isStepCoord`)
   `lem:square-root-walks`, `lem:logarithm-walks`, `thm:unit-lattice`(v).
 -/
 
+open scoped Matrix.Norms.L2Operator Matrix
+
 noncomputable section
 
 namespace CoreLean.WilsonLoop
 
 open Lattices SeqDom SequenceAverages SequenceIndex WalkBridge WalkLocal WalkFamilies RetainedUnit
-  MultiscaleAverages
+  MultiscaleAverages SFBounds BlockFormDirichlet PartitionUnity ContinuousLinearMap GridMaps
 
 /-! ### The numbers of the walk families and the steps -/
 
@@ -141,10 +131,9 @@ end WalkNumbers
 /-- **The conditions of the Core on a step** (`def:step-setting`, `def:parameter-operators`(i),
 `def:unit-walks`), for the walks with the block size `M_w = L^{m_w}`: the new sequence `S` has the
 size `L`, the scale `n` is below `k` and `Ω_{n+2} = ∅`, the separation is `R ≥ 27`, the block size
-`M = L^{m_M}` is at least `(20 + 2R_W)LM_w` with `R_W = 200L` and at least `ϱ`, and the separation
-`27M/M_w` of the sequence of the walks is at least `R_w`.  (The Core's `20 M_w a_k < ℓ_𝕋` follows
-from the bound on `M` and `m_M ≤ m_𝕋`.) -/
-structure IsWalkStep (L mw : ℕ) (ϱ : ℝ) (Rw : ℕ) (S : SeqDom) (n : ℕ) : Prop where
+`M = L^{m_M}` is at least `(20 + 2R_W)LM_w` with `R_W = 200L` and at least `ϱ`, and the torus has more
+than ten cubes of the side `M a_k` in each direction. -/
+structure IsWalkStep (L mw : ℕ) (ϱ : ℝ) (S : SeqDom) (n : ℕ) : Prop where
   /-- The size of the sequence is `L`. -/
   L_eq : S.L = L
   /-- The scale is below `k`. -/
@@ -157,14 +146,8 @@ structure IsWalkStep (L mw : ℕ) (ϱ : ℝ) (Rw : ℕ) (S : SeqDom) (n : ℕ) :
   walkBlock_le : (20 + 2 * (200 * L)) * L * L ^ mw ≤ L ^ S.mM
   /-- `M ≥ ϱ`. -/
   le_blockSize : ϱ ≤ ((L ^ S.mM : ℕ) : ℝ)
-  /-- The separation `27M/M_w` of the sequence of the walks is at least `R_w`. -/
-  separation : Rw * L ^ mw ≤ 27 * L ^ S.mM
-
-theorem IsWalkStep.mono {L mw : ℕ} {ϱ ϱ' : ℝ} {Rw Rw' : ℕ} {S : SeqDom} {n : ℕ}
-    (h : IsWalkStep L mw ϱ Rw S n) (hϱ : ϱ' ≤ ϱ) (hRw : Rw' ≤ Rw) : IsWalkStep L mw ϱ' Rw' S n :=
-  { h with
-    le_blockSize := hϱ.trans h.le_blockSize
-    separation := (Nat.mul_le_mul_right _ hRw).trans h.separation }
+  /-- `10 M a_k < ℓ_𝕋`. -/
+  lt_torus : 10 * L ^ S.mM < L ^ S.mT
 
 /-- A choice of a witness of an implication: if `p` gives an `a` with `q a`, there is an `a` which
 has `q a` whenever `p` holds. -/
@@ -175,268 +158,361 @@ private theorem exists_imp_of_imp_exists {α : Sort*} [Nonempty α] {p : Prop} {
     exact ⟨a, fun _ ↦ ha⟩
   · exact ⟨Classical.arbitrary α, fun h' ↦ (hp h').elim⟩
 
-/-- Five elements above `y` of a linear order have a common lower bound above `y`. -/
-private theorem exists_gt_le₅ {α : Type*} [LinearOrder α] {y x₁ x₂ x₃ x₄ x₅ : α} (h₁ : y < x₁)
-    (h₂ : y < x₂) (h₃ : y < x₃) (h₄ : y < x₄) (h₅ : y < x₅) :
-    ∃ x, y < x ∧ x ≤ x₁ ∧ x ≤ x₂ ∧ x ≤ x₃ ∧ x ≤ x₄ ∧ x ≤ x₅ :=
-  ⟨min (min x₁ x₂) (min x₃ (min x₄ x₅)), lt_min (lt_min h₁ h₂) (lt_min h₃ (lt_min h₄ h₅)),
-    min_le_of_left_le (min_le_left _ _), min_le_of_left_le (min_le_right _ _),
-    min_le_of_right_le (min_le_left _ _),
-    min_le_of_right_le (min_le_of_right_le (min_le_left _ _)),
-    min_le_of_right_le (min_le_of_right_le (min_le_right _ _))⟩
+/-! ### The local domains increase with their numbers -/
 
-/-- Five elements of a linear order have a common upper bound. -/
-private theorem exists_ge₅ {α : Type*} [LinearOrder α] (x₁ x₂ x₃ x₄ x₅ : α) :
-    ∃ x, x₁ ≤ x ∧ x₂ ≤ x ∧ x₃ ≤ x ∧ x₄ ≤ x ∧ x₅ ≤ x :=
-  ⟨max (max x₁ x₂) (max x₃ (max x₄ x₅)), le_max_of_le_left (le_max_left _ _),
-    le_max_of_le_left (le_max_right _ _), le_max_of_le_right (le_max_left _ _),
-    le_max_of_le_right (le_max_of_le_right (le_max_left _ _)),
-    le_max_of_le_right (le_max_of_le_right (le_max_right _ _))⟩
+section Mono
 
-/-! ### The branches -/
+variable {N : ℕ} {G : GaugeGroup N} {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R}
 
-variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) [CompactSpace G.carrier]
-  [ConnectedSpace G.carrier] {L : ℕ} (hL : 28 ≤ L)
-  {rM : ℝ} (hrM : 0 < rM)
+/-- `𝔔_Γ` increases with `c_cube`, `c_E`, `c_Γ`. -/
+theorem qGam_subset {c c' cE cE' cG cG' : ℝ} (h₁ : c ≤ c') (h₂ : cE ≤ cE') (h₃ : cG ≤ cG') (RX : ℕ)
+    (q : Cube T hM hR) (r : ℕ) :
+    QGam (hM := hM) (hR := hR) (N := N) G c cE RX cG q r ⊆ QGam G c' cE' RX cG' q r := by
+  have hY : ∀ r, QY (hM := hM) (hR := hR) (N := N) G c cE RX q r ⊆ QY G c' cE' RX q r := by
+    intro r Φ hΦ
+    unfold QY at hΦ ⊢
+    split_ifs at hΦ ⊢
+    · exact ⟨qSmall_mono_c h₁ hΦ.1, qSmall_mono_c h₂ hΦ.2⟩
+    · exact qSmall_mono_c h₂ hΦ
+    · trivial
+  intro Φ hΦ
+  unfold QGam at hΦ ⊢
+  split_ifs at hΦ ⊢
+  · exact ⟨hY 0 hΦ.1, qSmall_mono_c h₃ hΦ.2⟩
+  · exact hY r hΦ
 
-include hG hL hrM
+/-- `𝔔_{ΓX}` increases with `c_cube`, `c_E`, `c_Γ`, `c'_Γ`. -/
+theorem qGamXT_subset {c c' cE cE' cG cG' c₁ c₁' : ℝ} (h₁ : c ≤ c') (h₂ : cE ≤ cE') (h₃ : cG ≤ cG')
+    (h₄ : c₁ ≤ c₁') (RX RW n : ℕ) (γ β : ℝ) (q : Cube T hM hR) (r : ℕ) :
+    QGamXT (hM := hM) (hR := hR) (N := N) G c cE RX cG RW n c₁ γ β q r ⊆
+      QGamXT G c' cE' RX cG' RW n c₁' γ β q r := by
+  rintro Φ ⟨hΦ, hv⟩
+  refine ⟨?_, QvT_mono G h₁ γ β q r hv⟩
+  unfold QGam' at hΦ ⊢
+  split_ifs at hΦ ⊢
+  · exact qSmall_mono_c h₄ hΦ
+  · exact qGam_subset h₁ h₂ h₃ RX q r hΦ
 
-/-- **The coordinate settings of the step exist** (Core, `def:unit-form`, `lem:unit-form-walks`(i):
-"the objects of `def:unit-form` exist"): at every pair `(𝐔, 0)` on `T^{(0)}` admissible for `𝔔_Γ`
-whose configuration is as in `thm:walks`, there is a coordinate setting of the step `S` at the scale
-`n` (`IsStepCoord`), for numbers beyond thresholds which depend on `L`, `G` and `rM` only.  With
-`IsWalkQuad.pair_qGam_of_subset_qGam'` and `WalkNumbers.qGamX_subset_qGam'`, it serves the
-quadruples admissible for `𝔔_{ΓX}`. -/
-theorem exists_isStepCoord :
-    ∃ (c a ϱ : ℝ) (mw₀ Rw : ℕ), 0 < c ∧ 0 < a ∧
-      ∀ d : WalkNumbers, d.IsSmall c a → ∀ mw, mw₀ ≤ mw → ∀ S n, IsWalkStep L mw ϱ Rw S n →
-      ∀ hmw hC hM hR (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR
-        Set.univ), ∀ U, IsWalkQuad G hD (200 * S.L) (d.qGam G hM hR) d.aw ⟨U, 0, 0, 0⟩ →
-        ∃ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, IsStepCoord S n rM U σ := by
-  sorry
+end Mono
 
-/-- **`lem:unit-form-walks`(i)**: there are thresholds of the numbers and constants `C_U ≥ 0`,
-`δ_U > 0`, which depend on `L`, `G` and `rM` only, such that for all numbers beyond the thresholds,
-every step as in the Core and every `S ⊆ 𝖻^*(𝒪)` there is a family with `IsUnitFormWalks`, with
-`R_X = 50L`, `R_W = 200L` and the local domains `𝔔_Γ`.  (The lemma does not involve `β`.) -/
-theorem exists_isUnitFormWalks :
-    ∃ (c a CU δU ϱ : ℝ) (mw₀ Rw : ℕ), 0 < c ∧ 0 < a ∧ 0 ≤ CU ∧ 0 < δU ∧
-      ∀ d : WalkNumbers, d.IsSmall c a → ∀ mw, mw₀ ≤ mw → ∀ S n, IsWalkStep L mw ϱ Rw S n →
-      ∀ hmw hC hM hR (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR
-        Set.univ), ∀ Sb ⊆ bStarO S n, ∃ F : DataFamily hD (200 * S.L) N,
-        IsUnitFormWalks hG Sb (50 * S.L) (d.qGam G hM hR) d.aw rM CU δU F := by
-  sorry
+/-! ### The families of a step -/
 
-/-- **`lem:unit-second-entry`(ii)**: there is a rate `δ > 0`, which depends on `L`, `G` and `rM`
-only, and for every `β ∈ (0, 1)` there are thresholds of the numbers and constants `C_I ≥ 0`,
-`γ_U > 0`, which depend on `L`, `G`, `rM` and `β` only, such that for every rate `δ_I ≤ δ` (the
-Core's `δ_I = 2^{-24}min{δ_D, θ_U}` is one; a family with a rate is one with every smaller rate),
-every `γ ≤ γ_U`, all numbers beyond the thresholds, every step as in the Core and every
-`S ⊆ 𝖻^*(𝒪)` there is a family with `IsSecondEntryWalks` with the constants `(C_I γ, 0, δ_I)` and
-the local domains `𝔔_{ΓX}`. -/
-theorem exists_isSecondEntryWalks :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ β : ℝ, 0 < β → β < 1 →
-      ∃ (c a CI γU ϱ : ℝ) (mw₀ Rw : ℕ), 0 < c ∧ 0 < a ∧ 0 ≤ CI ∧ 0 < γU ∧
-      ∀ δI, 0 < δI → δI ≤ δ → ∀ γ, 0 < γ → γ ≤ γU →
-      ∀ d : WalkNumbers, d.IsSmall c a → ∀ mw, mw₀ ≤ mw → ∀ S n, IsWalkStep L mw ϱ Rw S n →
-      ∀ hmw hC hM hR (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR
-        Set.univ), ∀ Sb ⊆ bStarO S n, ∃ F : DataFamily hD (200 * S.L) N,
-        IsSecondEntryWalks hG Sb (d.qGamX G hM hR n γ β) d.aw rM (CI * γ) δI F := by
-  sorry
+section Step
 
-/-- **`lem:unit-inverse-walks`(iv), `lem:unit-second-entry`(iii), `thm:unit-lattice`(v)**: for all
-constants `C_U ≥ 0`, `δ_U > 0` of a family of `Γ_S(𝐔, 0)` there is a number `γ₀ ≥ 1`
-(`eq:unit-inverse-constants`) such that for every `γ_r ≥ γ₀` there are a constant `2C^U_{inv}` and
-a rate `δ ≤ δ_U/4`, and for every `β` thresholds of the numbers, and for every `C_I` a number `γ_U`
-and thresholds of the step, such that for every `δ_I ≤ δ`, every `γ ≤ γ_U`, all numbers beyond the
-thresholds, every step as in the Core and every `S ⊆ 𝖻^*(𝒪)`, from a family with
-`IsUnitFormWalks` (constants `(C_U, 0, δ_U)`) and a family with `IsSecondEntryWalks` (constants
-`(C_I γ, 0, δ_I)`) there is a family with `IsResolventWalks` on `[0, γ_r]` with the constants
-`(2C^U_{inv}, 0, δ_I)`.  The number `γ_U` is uniform in `δ_I ≤ δ` because the conclusion does not
-depend on the input families: the Core's own family at its rate `δ_I` serves every smaller rate,
-whereas the Core's proof run with the given second family would need `γ ≤ γ_U(δ_I)`. -/
-theorem exists_isResolventWalks :
-    ∀ CU δU : ℝ, 0 ≤ CU → 0 < δU → ∃ γ₀ : ℝ, 1 ≤ γ₀ ∧ ∀ γr, γ₀ ≤ γr →
-      ∃ Cinv δ : ℝ, 0 ≤ Cinv ∧ 0 < δ ∧ δ ≤ δU / 4 ∧
-      ∀ β : ℝ, 0 < β → β < 1 → ∃ (c a : ℝ) (mw₀ : ℕ), 0 < c ∧ 0 < a ∧
-      ∀ CI, 0 ≤ CI → ∃ (γU ϱ : ℝ) (Rw : ℕ), 0 < γU ∧
-      ∀ δI, 0 < δI → δI ≤ δ → ∀ γ, 0 < γ → γ ≤ γU →
-      ∀ d : WalkNumbers, d.IsSmall c a → ∀ mw, mw₀ ≤ mw → ∀ S n, IsWalkStep L mw ϱ Rw S n →
-      ∀ hmw hC hM hR (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR
-        Set.univ), ∀ Sb ⊆ bStarO S n, ∀ F₀ F₁ : DataFamily hD (200 * S.L) N,
-        IsUnitFormWalks hG Sb (50 * S.L) (d.qGam G hM hR) d.aw rM CU δU F₀ →
-        IsSecondEntryWalks hG Sb (d.qGamX G hM hR n γ β) d.aw rM (CI * γ) δI F₁ →
-        ∃ F : DataParamFamily hD (200 * S.L) N,
-          IsResolventWalks hG Sb (d.qGamX G hM hR n γ β) d.aw rM γr Cinv δI F := by
-  sorry
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} {n mw : ℕ}
+  {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
+  {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
+  {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)]
+  {hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD} {RW : ℕ}
+  {Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))}
+  {𝔔 𝔔' : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) (N := N)} {B δ : ℝ}
+  {I : Type} {ω : I → RWalk hD RW} {b : I → ℝ}
+  {K : I → Quad (walkSeq S n mw hmw hC) N →
+    (LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
+      (LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ)}
 
-/-- **`lem:square-root-walks`**: for all constants `C_U ≥ 0`, `δ_U > 0` of a family of
-`Γ_S(𝐔, 0)` there is a number `γ₀ ≥ 1` such that for every `γ_r ≥ γ₀`, every `2C^U_{inv} ≥ 0`,
-every rate `δ_I ≤ δ_U/4` and every `β` there are thresholds of the numbers, and for every `C_I` a
-constant `C_{1/2}`, a number `γ_U` and thresholds of the step, such that for every `γ ≤ γ_U`, all
-numbers beyond the thresholds, every step as in the Core and every `S ⊆ 𝖻^*(𝒪)`, from families
-with `IsUnitFormWalks`, `IsSecondEntryWalks` and `IsResolventWalks` there is a family with
-`IsInvSqrtWalks` with the constants `(C_{1/2}, 0, δ_I/8)`. -/
-theorem exists_isInvSqrtWalks :
-    ∀ CU δU : ℝ, 0 ≤ CU → 0 < δU → ∃ γ₀ : ℝ, 1 ≤ γ₀ ∧
-      ∀ γr, γ₀ ≤ γr → ∀ Cinv, 0 ≤ Cinv → ∀ δI, 0 < δI → δI ≤ δU / 4 →
-      ∀ β : ℝ, 0 < β → β < 1 → ∃ (c a : ℝ) (mw₀ : ℕ), 0 < c ∧ 0 < a ∧
-      ∀ CI, 0 ≤ CI → ∃ (Csqrt γU ϱ : ℝ) (Rw : ℕ), 0 ≤ Csqrt ∧ 0 < γU ∧
-      ∀ γ, 0 < γ → γ ≤ γU →
-      ∀ d : WalkNumbers, d.IsSmall c a → ∀ mw, mw₀ ≤ mw → ∀ S n, IsWalkStep L mw ϱ Rw S n →
-      ∀ hmw hC hM hR (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR
-        Set.univ), ∀ Sb ⊆ bStarO S n, ∀ (F₀ F₁ : DataFamily hD (200 * S.L) N)
-        (F₂ : DataParamFamily hD (200 * S.L) N),
-        IsUnitFormWalks hG Sb (50 * S.L) (d.qGam G hM hR) d.aw rM CU δU F₀ →
-        IsSecondEntryWalks hG Sb (d.qGamX G hM hR n γ β) d.aw rM (CI * γ) δI F₁ →
-        IsResolventWalks hG Sb (d.qGamX G hM hR n γ β) d.aw rM γr Cinv δI F₂ →
-        ∃ F : DataFamily hD (200 * S.L) N,
-          IsInvSqrtWalks hG Sb (d.qGamX G hM hR n γ β) d.aw rM Csqrt (δI / 8) F := by
-  sorry
+/-- A family from data to data on `S`, on smaller local domains. -/
+theorem isDataFamilyOn_of_subset (hsub : ∀ q r Φ, Φ ∈ 𝔔' q r → Φ ∈ 𝔔 q r)
+    (hK : IsWalkFamily G (dataKind (walkSeq S n mw hmw hC)) (dataKind (walkSeq S n mw hmw hC)) 𝔔
+      B 0 δ ω b K)
+    (hlie : ∀ ι Φ, PresLie G (K ι Φ))
+    (hres : ∀ ι Φ, (restrS S n Sb).comp (K ι Φ) = K ι Φ ∧ (K ι Φ).comp (restrS S n Sb) = K ι Φ) :
+    IsDataFamilyOn hG Sb 𝔔' B δ (⟨I, ω, b, K⟩ : DataFamily hD RW N) where
+  isFamily := hK.mono_dom hsub
+  mapsToOn := fun ι Φ _ μ hμ ↦ mem_lieCData.2 (hlie ι Φ μ (mem_lieCData.1 hμ))
+  isCompressedBy := hres
 
-/-- **`lem:logarithm-walks`**: as `exists_isInvSqrtWalks`, for a family with `IsLogWalks` with the
-constants `(C_{log}, 0, δ_I/8)`. -/
-theorem exists_isLogWalks :
-    ∀ CU δU : ℝ, 0 ≤ CU → 0 < δU → ∃ γ₀ : ℝ, 1 ≤ γ₀ ∧
-      ∀ γr, γ₀ ≤ γr → ∀ Cinv, 0 ≤ Cinv → ∀ δI, 0 < δI → δI ≤ δU / 4 →
-      ∀ β : ℝ, 0 < β → β < 1 → ∃ (c a : ℝ) (mw₀ : ℕ), 0 < c ∧ 0 < a ∧
-      ∀ CI, 0 ≤ CI → ∃ (Clog γU ϱ : ℝ) (Rw : ℕ), 0 ≤ Clog ∧ 0 < γU ∧
-      ∀ γ, 0 < γ → γ ≤ γU →
-      ∀ d : WalkNumbers, d.IsSmall c a → ∀ mw, mw₀ ≤ mw → ∀ S n, IsWalkStep L mw ϱ Rw S n →
-      ∀ hmw hC hM hR (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR
-        Set.univ), ∀ Sb ⊆ bStarO S n, ∀ (F₀ F₁ : DataFamily hD (200 * S.L) N)
-        (F₂ : DataParamFamily hD (200 * S.L) N),
-        IsUnitFormWalks hG Sb (50 * S.L) (d.qGam G hM hR) d.aw rM CU δU F₀ →
-        IsSecondEntryWalks hG Sb (d.qGamX G hM hR n γ β) d.aw rM (CI * γ) δI F₁ →
-        IsResolventWalks hG Sb (d.qGamX G hM hR n γ β) d.aw rM γr Cinv δI F₂ →
-        ∃ F : DataFamily hD (200 * S.L) N,
-          IsLogWalks hG Sb (d.qGamX G hM hR n γ β) d.aw rM γr Clog (δI / 8) F := by
-  sorry
+/-- **The restriction `1_S𝒦_ι1_S` of a family** is a family from data to data on `S`. -/
+theorem isDataFamilyOn_restr {B' : ℝ} (hB : B ≤ B') (hsub : ∀ q r Φ, Φ ∈ 𝔔' q r → Φ ∈ 𝔔 q r)
+    (hK : IsWalkFamily G (dataKind (walkSeq S n mw hmw hC)) (dataKind (walkSeq S n mw hmw hC)) 𝔔
+      B 0 δ ω b K)
+    (hlie : ∀ ι Φ, PresLie G (K ι Φ)) :
+    IsDataFamilyOn hG Sb 𝔔' B' δ (⟨I, ω, b, fun ι Φ ↦ (restrBonds (ulpS S mw hmw hC Sb)).comp
+      ((K ι Φ).comp (restrBonds (ulpS S mw hmw hC Sb)))⟩ : DataFamily hD RW N) := by
+  have h2 : ∀ f, restrBonds (N := N) (ulpS S mw hmw hC Sb) (restrBonds (ulpS S mw hmw hC Sb) f) =
+      restrBonds (ulpS S mw hmw hC Sb) f := fun f ↦
+    congrArg (fun T ↦ T f) (restr_idem (N := N) (ulpS S mw hmw hC Sb))
+  have h3 : restrS (N := N) S n Sb = restrBonds (ulpS S mw hmw hC Sb) := restrS_eq S n Sb
+  refine isDataFamilyOn_of_subset hsub ((isWalkFamily_restr _ hK).mono_const hB)
+    (fun ι Φ ↦ presLie_comp (presLie_restr hG _) (presLie_comp (hlie ι Φ) (presLie_restr hG _)))
+    fun ι Φ ↦ ?_
+  rw [h3]
+  exact ⟨ContinuousLinearMap.ext fun f ↦ h2 _, ContinuousLinearMap.ext fun f ↦
+    congrArg (fun g ↦ restrBonds (ulpS S mw hmw hC Sb) (K ι Φ g)) (h2 f)⟩
 
-/-- **The bound `‖Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)‖₂ ≤ ½` of `lem:unit-second-entry`(ii)** (Core, the Schur
-test, l. 10810), in the norm `‖μ‖₂` of the data (`dataNorm₂`, formed with upstream's normalised
-`hs2`; the bound does not depend on the scale of the norm), on the data with values in `𝔤^c`, on
-which the Core bounds the operator: for every `β` there are thresholds of the numbers, a number
-`γ_U` and thresholds of the step such that for every `γ ≤ γ_U`, all numbers beyond the thresholds,
-every step as in the Core, every `S ⊆ 𝖻^*(𝒪)`, every quadruple on `T^{(0)}` admissible for
-`𝔔_{ΓX}` whose configuration is as in `thm:walks` and every coordinate setting of the step
-there, `‖(Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)) μ‖₂ ≤ ½ ‖μ‖₂` for the data `μ` with values in `𝔤^c`. -/
-theorem exists_dataNorm₂_gammaS_sub_le :
-    ∀ β : ℝ, 0 < β → β < 1 → ∃ (c a γU ϱ : ℝ) (mw₀ Rw : ℕ), 0 < c ∧ 0 < a ∧ 0 < γU ∧
-      ∀ γ, 0 < γ → γ ≤ γU →
-      ∀ d : WalkNumbers, d.IsSmall c a → ∀ mw, mw₀ ≤ mw → ∀ S n, IsWalkStep L mw ϱ Rw S n →
-      ∀ hmw hC hM hR (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR
-        Set.univ), ∀ Sb ⊆ bStarO S n,
-        ∀ Φ, IsWalkQuad G hD (200 * S.L) (d.qGamX G hM hR n γ β) d.aw Φ →
-        ∀ σ, IsStepCoord S n rM Φ.U σ → ∀ μ ∈ lieCData hG (oldSeq S n),
-          dataNorm₂ ((GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb) μ) ≤
-            1 / 2 * dataNorm₂ μ := by
-  sorry
+omit [NeZero N] in
+/-- The two forms of `lem:second-entry`(i). -/
+theorem isPairFunction_of_seProper (h : SEProper 𝔔 (VOk G) ω K) :
+    (⟨I, ω, b, K⟩ : DataFamily hD RW N).IsPairFunction G 𝔔 := fun ι Φ Φ' hO hO' hΦ hΦ' hs ↦
+  (h ι Φ Φ' hO hO' hΦ hΦ' hs.1.symm fun μ x hx ↦
+    (hs.2 μ x fun ν hν ↦ ⟨(hx ν hν).1.swap, (hx ν hν).2.swap⟩).symm).symm
+
+omit [NeZero N] in
+/-- The property (i) of `lem:second-entry` on smaller local domains. -/
+theorem seProper_of_subset (hsub : ∀ q r Φ, Φ ∈ 𝔔' q r → Φ ∈ 𝔔 q r) (h : SEProper 𝔔 (VOk G) ω K) :
+    SEProper 𝔔' (VOk G) ω K := fun ι Φ Φ' hO hO' hΦ hΦ' hU hJ ↦
+  h ι Φ Φ' hO hO' (hΦ.of_sub hsub) (hΦ'.of_sub hsub) hU hJ
+
+/-- The restriction `1_S𝒦_ι1_S` keeps the property (i) of `lem:second-entry`. -/
+theorem seProper_restr (h : SEProper 𝔔 (VOk G) ω K) (R : Set (LBond (walkSeq S n mw hmw hC))) :
+    SEProper 𝔔 (VOk G) ω fun ι Φ ↦ (restrBonds R).comp ((K ι Φ).comp (restrBonds R)) :=
+  fun ι Φ Φ' hO hO' hΦ hΦ' hU hJ ↦
+    congrArg (fun T ↦ (restrBonds R).comp (T.comp (restrBonds R))) (h ι Φ Φ' hO hO' hΦ hΦ' hU hJ)
+
+/-- The restriction `1_S𝒦_ι1_S` of an expansion of `X = 1_SX1_S` is an expansion of `X`. -/
+theorem isWalkExpansion_restr {Φ : Quad (walkSeq S n mw hmw hC) N}
+    {X : (LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
+      (LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ)} (h : IsWalkExpansion K Φ X)
+    {R : Set (LBond (walkSeq S n mw hmw hC))} (hX : X = (restrBonds R).comp (X.comp (restrBonds R))) :
+    IsWalkExpansion (fun ι Φ ↦ (restrBonds R).comp ((K ι Φ).comp (restrBonds R))) Φ X := fun f ↦ by
+  rw [show X f = restrBonds R (X (restrBonds R f)) from congrArg (fun T ↦ T f) hX]
+  exact (restrBonds (N := N) R).hasSum (h (restrBonds R f))
+
+variable {rM : ℝ} {F : ActNums} {hj : n + 1 ≤ S.k} {γ CI : ℝ}
+
+/-- **The bound `‖Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)‖₂ ≤ ½`** (Core, `lem:unit-second-entry`(ii)), by the test of Schur
+(`coef_image_le`), if the constant of the family of the difference is small. -/
+theorem dataNorm₂_second_le {CD : ℝ} {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD) (hSb : Sb ⊆ bStarO S n)
+    (hsm : √N * (countND F.RW * CD * F.cS) ≤ 1 / 2) {Φ : Quad (walkSeq S n mw hmw hC) N}
+    (hΦ : stGood (G := G) A.hD F.RW
+      (F.dom G γ (T := walkSeq S n mw hmw hC) n (hM := A.hM) (hR := A.hR)) F.aw Φ)
+    {σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n} (hσ : stσ Φ σ)
+    (μ : LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ) :
+    dataNorm₂ ((GammaS hG S n ΩD Φ.U Φ.J σ Sb - GammaS hG S n ΩD Φ.U 0 σ Sb) μ) ≤
+      1 / 2 * dataNorm₂ μ := by
+  classical
+  obtain ⟨P, -⟩ := A.fam Sb hSb
+  obtain ⟨b, hb⟩ := P.famD
+  have hexp := P.expD Φ hΦ σ hσ
+  have hres := restr_of_exp (hmw := hmw) (hC := hC) (Sb := Sb) hexp fun ι ↦ P.restrD ι Φ
+  obtain ⟨D, hDdef⟩ : ∃ D : (LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
+      (LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ), D = GammaS hG S n ΩD Φ.U Φ.J σ Sb - GammaS hG S n ΩD Φ.U 0 σ Sb :=
+    ⟨_, rfl⟩
+  rw [← hDdef] at hexp hres
+  obtain ⟨R, hRdef⟩ : ∃ R, R = ulpS S mw hmw hC Sb := ⟨_, rfl⟩
+  rw [← hRdef] at hres
+  have hRn : ∀ c ∈ R, c.1.1 = n := fun c hc ↦ ActStep.layer_ulpS (hRdef ▸ hc)
+  have hpw : ∀ ι y y', ‖(1 : ℂ)‖ ≤ Real.exp (16 * 0) * Real.exp (F.δI / 2 *
+      ((stFU hG A.hD F.hme A.heM F.RW F.RX F.hRW F.hRXW F.γbU Sb).ω ι).dist y y') := fun ι y y' ↦ by
+    rw [norm_one, mul_zero, Real.exp_zero, one_mul]
+    exact Real.one_le_exp (mul_nonneg (half_pos F.δI_pos).le (RWalk.dist_nonneg _ y y'))
+  have hadm : ∀ ι, (1 : ℂ) ≠ 0 → WalkFamilies.Admissible A.hD F.RW
+      (F.dom G γ (T := walkSeq S n mw hmw hC) n (hM := A.hM) (hR := A.hR))
+      ((stFU hG A.hD F.hme A.heM F.RW F.RX F.hRW F.hRXW F.γbU Sb).ω ι).X Φ := fun ι _ ↦
+    hΦ.1.mono (Set.subset_univ _)
+  have hs := coef_summable A.hsep F.δI_pos hb hpw hadm
+  have hDsum : (∑' ι : (Set.univ : Set _),
+      (1 : ℂ) • (stFU hG A.hD F.hme A.heM F.RW F.RX F.hRW F.hRXW F.γbU Sb).K ι.1 Φ) = D := by
+    rw [tsum_univ fun ι ↦ (1 : ℂ) • (stFU hG A.hD F.hme A.heM F.RW F.RX F.hRW F.hRXW F.γbU Sb).K ι Φ]
+    ext1 f
+    refine (hs.hasSum.mapL (ContinuousLinearMap.apply ℂ _ f)).unique ?_
+    simp only [one_smul]
+    exact hexp f
+  have key := coef_image_le A.hsep A.CD_nonneg F.δI_pos A.r1' hb (cf := fun _ ↦ 1) hpw hadm Set.univ
+    (E := 0) R R hRn hRn (fun c _ c' _ ι _ _ ↦ by rw [mul_zero]; exact RWalk.dist_nonneg _ _ _)
+    (restrBonds R μ) fun c hc ↦ by rw [restr_apply, ite_eq_right hc]
+  rw [hDsum, (hres μ).1, ← sum_hs2_filter R (D μ) fun c hc ↦ by
+    rw [← (hres μ).2, restr_apply, ite_eq_right hc]] at key
+  have hcnt : 0 ≤ countND F.RW := by unfold countND; positivity
+  have hc1 : 0 < ((walkSeq S n mw hmw hC).toContSeq).c1 (1 / 2) (F.δI / 2) :=
+    c1_pos _ (by norm_num) (half_pos F.δI_pos)
+  have h1 : √N * (countND F.RW * CD * Real.exp (16 * 0) * Real.exp (-(F.δI / 2 * 0)) *
+      (4 * ((walkSeq S n mw hmw hC).toContSeq).c1 (1 / 2) (F.δI / 2))) ≤ 1 / 2 := by
+    rw [mul_zero, mul_zero, neg_zero, Real.exp_zero, mul_one, mul_one]
+    exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left A.c1' (mul_nonneg hcnt A.CD_nonneg))
+      (Real.sqrt_nonneg _)).trans hsm
+  have h0 : 0 ≤ √N * (countND F.RW * CD * Real.exp (16 * 0) * Real.exp (-(F.δI / 2 * 0)) *
+      (4 * ((walkSeq S n mw hmw hC).toContSeq).c1 (1 / 2) (F.δI / 2))) := by
+    have := A.CD_nonneg
+    positivity
+  have h2 := pow_le_pow_left₀ h0 h1 2
+  rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg N)] at h2
+  have h3 : ∑ c, hs2 (restrBonds R μ c) ≤ ∑ c, hs2 (μ c) := Finset.sum_le_sum fun c _ ↦ by
+    rw [restr_apply]
+    split_ifs
+    · exact le_rfl
+    · rw [show hs2 (0 : Matrix (Fin N) (Fin N) ℂ) = 0 by simp [hs2, ntr]]
+      exact hs2_nonneg _
+  have h4 := key.trans (mul_le_mul h2 h3 (Finset.sum_nonneg fun c _ ↦ hs2_nonneg _) (by norm_num))
+  rw [← hDdef]
+  unfold dataNorm₂
+  refine (Real.sqrt_le_sqrt h4).trans (le_of_eq ?_)
+  rw [Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
+
+/-- **The walk families of one step** from the families of `ActStep`, for all numbers `d` of the local
+domains below those of `ActStep`, with the existence of the coordinate settings and the bound of the second
+part of the form. -/
+theorem stepWalks_of_actStep {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ (CI * γ)) (hγr : 0 < F.γr)
+    (hRX : 32 * S.L ≤ F.RX + 9) (h₁ : F.cGam' ≤ F.cGam) (h₂ : F.cGam ≤ F.cE) (h₃ : F.cE ≤ F.ccube)
+    (hsm : √N * (countND F.RW * (CI * γ) * F.cS) ≤ 1 / 2)
+    {d : WalkNumbers} (hd : d.IsSmall F.cGam' F.aw) :
+    ∀ RW RX, RW = F.RW → RX = F.RX →
+    (∃ W : StepWalks A.hD RW N (Fin 4 × Site (nn (hS S) S.mT S.k n)),
+      W.IsStepWalks hG RX (QGam G d.ccube d.cE RX d.cGam)
+        (QGamXT G d.ccube d.cE RX d.cGam RW n d.cGam' γ F.β) d.aw rM F.γr γ
+        { CU := F.CU, δU := F.δU, CI := CI, δI := F.δI, Cinv := max (2 * F.CinvU) 0, Csqrt := F.CT,
+          Clog := F.CL }) ∧
+    (∀ U, IsWalkQuad G A.hD RW (QGam G d.ccube d.cE RX d.cGam) d.aw ⟨U, 0, 0, 0⟩ →
+      ∃ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, IsStepCoord S n rM U σ) ∧
+    ∀ Sb ⊆ bStarO S n, ∀ Φ,
+      IsWalkQuad G A.hD RW (QGamXT G d.ccube d.cE RX d.cGam RW n d.cGam' γ F.β) d.aw Φ →
+      ∀ σ, IsStepCoord S n rM Φ.U σ → ∀ μ : LBond (oldSeq S n) → Matrix (Fin N) (Fin N) ℂ,
+        dataNorm₂ ((GammaS hG S n ΩD Φ.U Φ.J σ Sb - GammaS hG S n ΩD Φ.U 0 σ Sb) μ) ≤
+          1 / 2 * dataNorm₂ μ := by
+  rintro _ _ rfl rfl
+  have hd₁ := hd.ccube_le
+  have hd₂ := hd.cE_le.trans hd₁
+  have hd₃ := hd.cGam_le.trans hd₂
+  have hsub₀ : ∀ q r Φ, Φ ∈ QGam (hM := A.hM) (hR := A.hR) (N := N) G d.ccube d.cE F.RX d.cGam q r →
+      Φ ∈ QGam (hM := A.hM) (hR := A.hR) (N := N) G F.ccube F.cE F.RX F.cGam q r := fun q r Φ h ↦
+    qGam_subset (hd₁.trans (h₁.trans (h₂.trans h₃))) (hd₂.trans (h₁.trans h₂)) (hd₃.trans h₁) F.RX q r h
+  have hsub : ∀ q r Φ,
+      Φ ∈ QGamXT (hM := A.hM) (hR := A.hR) (N := N) G d.ccube d.cE F.RX d.cGam F.RW n d.cGam' γ F.β q r →
+      Φ ∈ F.dom G γ (T := walkSeq S n mw hmw hC) n (hM := A.hM) (hR := A.hR) q r := fun q r Φ h ↦
+    qGamXT_subset (hd₁.trans (h₁.trans (h₂.trans h₃))) (hd₂.trans (h₁.trans h₂)) (hd₃.trans h₁)
+      (hd.cGam'_le.trans hd₃) F.RX F.RW n γ F.β q r h
+  have hgood : ∀ Φ, IsWalkQuad G A.hD F.RW
+      (QGamXT G d.ccube d.cE F.RX d.cGam F.RW n d.cGam' γ F.β) d.aw Φ →
+      stGood (G := G) A.hD F.RW (F.dom G γ (T := walkSeq S n mw hmw hC) n (hM := A.hM) (hR := A.hR)) F.aw Φ :=
+    fun Φ h ↦ ⟨h.1.of_sub hsub, walkConfig_mono hd.aw_le h.2.1, h.2.2.1, h.2.2.2⟩
+  refine ⟨?_, fun U hU ↦ ((A.fam ∅ (Set.empty_subset _)).1.expF₀ ⟨U, 0, 0, 0⟩ (hU.1.of_sub hsub₀)
+    (walkConfig_mono hd.aw_le hU.2.1)).1, fun Sb hSb Φ hΦ σ hσ μ ↦
+      dataNorm₂_second_le A hSb hsm (hgood Φ hΦ) hσ μ⟩
+  have key : ∀ Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)),
+      ∃ (F₀ F₁ : DataFamily A.hD F.RW N) (F₂ : DataParamFamily A.hD F.RW N) (F₃ F₄ : DataFamily A.hD F.RW N),
+      Sb ⊆ bStarO S n →
+        IsUnitFormWalks hG Sb F.RX (QGam G d.ccube d.cE F.RX d.cGam) d.aw rM F.CU F.δU F₀ ∧
+        IsSecondEntryWalks hG Sb (QGamXT G d.ccube d.cE F.RX d.cGam F.RW n d.cGam' γ F.β) d.aw rM
+          (CI * γ) F.δI F₁ ∧
+        IsResolventWalks hG Sb (QGamXT G d.ccube d.cE F.RX d.cGam F.RW n d.cGam' γ F.β) d.aw rM F.γr
+          (max (2 * F.CinvU) 0) F.δI F₂ ∧
+        IsInvSqrtWalks hG Sb (QGamXT G d.ccube d.cE F.RX d.cGam F.RW n d.cGam' γ F.β) d.aw rM F.CT
+          (F.δI / 8) F₃ ∧
+        IsLogWalks hG Sb (QGamXT G d.ccube d.cE F.RX d.cGam F.RW n d.cGam' γ F.β) d.aw rM F.γr F.CL
+          (F.δI / 8) F₄ := by
+    intro Sb
+    by_cases hSb : Sb ⊆ bStarO S n
+    swap
+    · let W₀ : StepWalks A.hD F.RW N Unit := (instInhabitedStepWalks A.hD F.RW N Unit).default
+      exact ⟨W₀.form ∅, W₀.form ∅, W₀.resolvent ∅, W₀.form ∅, W₀.form ∅, fun h ↦ (hSb h).elim⟩
+    obtain ⟨P, Q⟩ := A.fam Sb hSb
+    obtain ⟨b₀, hb₀⟩ := P.famF₀
+    obtain ⟨b₁, hb₁⟩ := P.famD
+    obtain ⟨b₂, hb₂⟩ := P.famK
+    obtain ⟨b₃, hb₃⟩ := Q.famT
+    obtain ⟨b₄, hb₄⟩ := Q.famL
+    have H₀ := isDataFamilyOn_of_subset (hG := hG) hsub₀ hb₀ P.lieF P.restrF
+    have H₁ := isDataFamilyOn_of_subset (hG := hG) hsub hb₁ P.lieD P.restrD
+    have H₂ := fun x hx ↦ isDataFamilyOn_restr (hG := hG) (Sb := Sb) (le_max_left (2 * F.CinvU) 0) hsub
+      (hb₂ x hx) (P.lieK x hx)
+    have E₂ := fun x ↦ isPairFunction_of_seProper (b := b₂) (seProper_of_subset hsub (seProper_restr
+      (seProper_stK₁ A.hD F.hme A.heM F.RW F.RX F.hRW F.hRXW hRX hG _ Sb F.ccube F.cE F.cGam F.cGam'U
+        F.γbF F.γbU x) (ulpS S mw hmw hC Sb)))
+    have H₃ := isDataFamilyOn_of_subset (hG := hG) hsub hb₃ Q.lieT Q.restrT
+    have H₄ := isDataFamilyOn_of_subset (hG := hG) hsub hb₄ Q.lieL Q.restrL
+    have E₁ := isPairFunction_of_seProper (b := b₁) (seProper_of_subset hsub
+      (seProper_stFU A.hD F.hme A.heM F.RW F.RX F.hRW F.hRXW hRX hG _ Sb F.γbU))
+    have E₃ := isPairFunction_of_seProper (b := b₃) (seProper_of_subset hsub
+      (seProper_stKT A.hD F.hme A.heM F.RW F.RX F.hRW F.hRXW hRX hG _ Sb F.ccube F.cE F.cGam F.cGam'U
+        F.γbF F.γbU F.γr))
+    have E₄ := isPairFunction_of_seProper (b := b₄) (seProper_of_subset hsub
+      (seProper_stKL A.hD F.hme A.heM F.RW F.RX F.hRW F.hRXW hRX hG _ Sb F.ccube F.cE F.cGam F.cGam'U
+        F.γbF F.γbU F.γr))
+    refine ⟨_, _, ⟨_, _, fun _ ↦ b₂, fun x ι Φ ↦ (restrBonds (ulpS S mw hmw hC Sb)).comp
+      ((stK₁ hG A.hD F.hme A.heM F.RW F.RX F.hRW F.hRXW F.ccube F.cE F.cGam F.cGam'U F.γbF F.γbU Sb x
+        ι Φ).comp (restrBonds (ulpS S mw hmw hC Sb)))⟩, _, _, fun _ ↦
+      ⟨⟨H₀, fun ι Φ Φ' h ↦ (uonly_stKF A.hD F.hme A.heM F.RW F.RX F.hRW F.hRXW hG Sb F.γbF ι Φ Φ'
+          h.symm).symm, P.radF, fun U hU σ hσ ↦ (P.expF₀ ⟨U, 0, 0, 0⟩ (hU.1.of_sub hsub₀)
+            (walkConfig_mono hd.aw_le hU.2.1)).2 σ hσ, fun ι Φ hΦ c c' Z _ ↦ ?_⟩,
+        ⟨H₁, E₁, fun Φ hΦ σ hσ ↦ P.expD Φ (hgood Φ hΦ) σ hσ⟩,
+        ⟨H₂, fun x _ ↦ E₂ x, fun ι Φ ↦ contOn_sandwich _ _ (P.contK ι Φ), fun x hx Φ hΦ σ hσ ↦ ?_⟩,
+        ⟨H₃, E₃, fun Φ hΦ σ hσ hpos ↦ ?_⟩, ⟨H₄, E₄, fun Φ hΦ σ hσ hpos ↦ ?_⟩⟩⟩
+    · have h := entry_le_of_family (L_le_RM A.hR) hb₀ ι Φ (hΦ.of_sub hsub₀) c c' Z
+      rw [zpow_zero, mul_one] at h
+      exact h
+    · obtain ⟨Inv, h1, h2, h3⟩ := P.expK x hx Φ (hgood Φ hΦ) σ hσ
+      refine ⟨Inv, isInverseOn_iff.2 ⟨h1, fun μ hμ ↦ ?_⟩, isWalkExpansion_restr h3 ?_⟩
+      · obtain ⟨h4, h5, h6⟩ := h2 μ (mem_lieCData.1 hμ)
+        exact ⟨mem_lieCData.2 h4, h5, h6⟩
+      · have h4 : restrS (N := N) S n Sb = restrBonds (ulpS S mw hmw hC Sb) := restrS_eq S n Sb
+        rw [← h4]
+        exact h1
+    · obtain ⟨h1, h2, h3⟩ := real_of_isSymmPosDefOn hG hpos
+      obtain ⟨X, h4, h5, h6⟩ := Q.expT Φ (hgood Φ hΦ) σ hσ h1 h2 h3
+      exact ⟨X, isInvSqrtOn_restrS hG h4 fun μ hμ ↦
+        ⟨(h6 μ hμ).1, (h6 μ hμ).2.1, (h6 μ hμ).2.2.2.1, (h6 μ hμ).2.2.2.2⟩, h5⟩
+    · obtain ⟨h1, h2, h3⟩ := real_of_isSymmPosDefOn hG hpos
+      obtain ⟨X, h4, h5, h6, h7⟩ := Q.expL Φ (hgood Φ hΦ) σ hσ h1 h2 h3
+      exact ⟨X, isLogOn_restrS hG hγr hpos h4 h6 h7, h5⟩
+  choose F₀ F₁ F₂ F₃ F₄ h using key
+  exact ⟨⟨F₀, F₁, F₂, F₃, F₄⟩, fun Sb hSb ↦ (h Sb hSb).1, fun Sb hSb ↦ (h Sb hSb).2.1,
+    fun Sb hSb ↦ (h Sb hSb).2.2.1, fun Sb hSb ↦ (h Sb hSb).2.2.2.1, fun Sb hSb ↦ (h Sb hSb).2.2.2.2⟩
+
+end Step
 
 /-! ### The walk families of all steps -/
 
-/-- **The walk families of all steps** (Core, `lem:unit-form-walks`(i),
-`lem:unit-second-entry`(ii),(iii), `lem:square-root-walks`, `lem:logarithm-walks`,
-`thm:unit-lattice`(v)), with the Core's quantifiers:
+/-- **The walk families of all steps** (Core, `lem:unit-form-walks`(i), `lem:unit-second-entry`(ii),
+(iii), `lem:square-root-walks`, `lem:logarithm-walks`, `thm:unit-lattice`(v)), with the quantifiers of the
+module documentation.  At every step as in the Core and for all numbers `d` of the local domains below
+the thresholds:
+* there are families with the properties `StepWalks.IsStepWalks`, with `R_X = 50L` and `R_W = 200L`;
+* at every quadruple admissible for `𝔔_Γ` whose configuration is as in `thm:walks` there is a coordinate
+  setting of the step;
+* at every quadruple admissible for `𝔔_{ΓX}` whose configuration is as in `thm:walks`,
+  `‖Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)‖₂ ≤ ½`. -/
+theorem exists_isStepWalks {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
+    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (R₀ : SeqDom) (h28 : 28 ≤ R₀.L) :
+    ∃ rMax : ℝ, 0 < rMax ∧ ∀ β : ℝ, 0 < β → β < 1 → ∀ rM : ℝ, 0 < rM → rM ≤ rMax →
+    ∃ (c a γr CU δU δI Cinv Csqrt Clog : ℝ) (mw₀ : ℕ), 0 < c ∧ c ≤ 1 / 48 ∧ 0 < a ∧ 1 ≤ γr ∧ 0 ≤ CU ∧
+      0 < δI ∧ δI ≤ δU / 2 ∧ 0 ≤ Cinv ∧ 0 ≤ Csqrt ∧ 0 ≤ Clog ∧
+    ∀ mw, mw₀ ≤ mw → ∃ CI γU ϱ : ℝ, 0 ≤ CI ∧ 0 < γU ∧
+    ∀ d : WalkNumbers, d.IsSmall c a → ∀ γ : ℝ, 0 < γ → γ ≤ γU →
+    ∀ (S : SeqDom) (n : ℕ), IsWalkStep R₀.L mw ϱ S n →
+    ∀ (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) hM hR
+      {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)]
+      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD),
+      (∃ W : StepWalks hD (200 * S.L) N (Fin 4 × Site (nn (hS S) S.mT S.k n)),
+        W.IsStepWalks hG (50 * S.L) (d.qGam G hM hR) (d.qGamX G hM hR n γ β) d.aw rM γr γ
+          { CU := CU, δU := δU, CI := CI, δI := δI, Cinv := Cinv, Csqrt := Csqrt, Clog := Clog }) ∧
+      (∀ U, IsWalkQuad G hD (200 * S.L) (d.qGam G hM hR) d.aw ⟨U, 0, 0, 0⟩ →
+        ∃ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, IsStepCoord S n rM U σ) ∧
+      ∀ Sb ⊆ bStarO S n, ∀ Φ, IsWalkQuad G hD (200 * S.L) (d.qGamX G hM hR n γ β) d.aw Φ →
+        ∀ σ, IsStepCoord S n rM Φ.U σ → ∀ μ : LBond (oldSeq S n) → Matrix (Fin N) (Fin N) ℂ,
+          dataNorm₂ ((GammaS hG S n ΩD Φ.U Φ.J σ Sb - GammaS hG S n ΩD Φ.U 0 σ Sb) μ) ≤
+            1 / 2 * dataNorm₂ μ := by
+  obtain ⟨rMax, hrMax, H⟩ := exists_actStep_rate hG hGc hconn R₀ h28
+  refine ⟨rMax, hrMax, fun β hβ₀ hβ₁ rM hrM hrM' ↦ ?_⟩
+  obtain ⟨F, mw₀, hRW, hRX, hβ, hc, h₁, h₂, h₃, hcc, haw, hγr, -, H⟩ := H β hβ₀ hβ₁ rM hrM hrM' 1 one_pos
+  subst hβ
+  have hγr₀ : 0 < F.γr := zero_lt_one.trans_le hγr
+  refine ⟨F.cGam', F.aw, F.γr, F.CU, F.δU, F.δI, max (2 * F.CinvU) 0, F.CT, F.CL, mw₀, hc,
+    (h₁.trans (h₂.trans (h₃.trans hcc))).trans (by norm_num), haw, hγr, F.CU_nonneg, F.δI_pos, F.δI_le,
+    le_max_right _ _, F.CT_nonneg, F.CL_nonneg, fun mw hmw₀ ↦ ?_⟩
+  obtain ⟨γU, M₀, CI, hγU, hCI, H⟩ := H mw hmw₀
+  obtain ⟨X, hX⟩ : ∃ X, X = √N * (countND F.RW * F.cS) * CI := ⟨_, rfl⟩
+  have hX0 : 0 ≤ X := by
+    have h4 : 0 ≤ countND F.RW := by unfold countND; positivity
+    have h5 := F.cS_nonneg
+    rw [hX]; positivity
+  refine ⟨CI, min γU (1 / (2 * (X + 1))), M₀, hCI, lt_min hγU (by positivity),
+    fun d hd γ hγ hγ' S n hs hmw hC hM hR ΩD _ hD ↦ ?_⟩
+  have hL : S.L = R₀.L := hs.L_eq
+  have A : ActStep hG rM F hs.lt_k hmw hC ΩD γ (CI * γ) := H γ hγ (hγ'.trans (min_le_left _ _)) S n hL
+    hs.lt_k (by have h := hs.lt_torus; rw [← hL] at h; exact h) hs.le_R hs.Ω_eq_empty
+    (by have h := hs.le_blockSize; rw [← hL] at h; exact_mod_cast h) hmw hC ΩD fun _ _ ↦ hD
+  have hRW' : 200 * S.L = F.RW := by rw [hRW, hL]
+  have hRX' : 50 * S.L = F.RX := by rw [hRX, hL]
+  have hsm : √N * (countND F.RW * (CI * γ) * F.cS) ≤ 1 / 2 := by
+    have h4 := mul_le_mul_of_nonneg_left (hγ'.trans (min_le_right _ _)) hX0
+    have h5 : X * (1 / (2 * (X + 1))) ≤ 1 / 2 := by
+      rw [mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
+      linarith only
+    calc √N * (countND F.RW * (CI * γ) * F.cS) = X * γ := by rw [hX]; ring
+      _ ≤ 1 / 2 := h4.trans h5
+  exact stepWalks_of_actStep A hγr₀ (by omega) h₁ h₂ h₃ hsm hd _ _ hRW' hRX'
 
-* `γ_r ≥ 1` (`eq:unit-inverse-constants`) and the constants `C_U`, `δ_U`, `δ_I ≤ δ_U/4` and
-  `2C^U_{inv}` depend on `L` and `G` only (and on the radius `rM` of upstream's coordinate
-  settings);
-* for every `β ∈ (0, 1)` (the exponent of the local domains `𝔔^γ_v`), the thresholds `c`, `a`,
-  `m_{w,0}` of the numbers of the local domains and of `thm:walks`, the constants `C_I`, `γ_U`,
-  `C_{1/2}`, `C_{log}` and the lower bounds `ϱ` of `M` and `R_w` of the separation of the walks
-  depend on `L`, `G` and `β` only;
-* for every exponent `m_w ≥ m_{w,0}` of the block size `M_w = L^{m_w}` of the walks, all
-  numbers `d` below the thresholds and every `γ ∈ (0, γ_U]` there are walk families `W` of all
-  steps such that the families of every step as in the Core (`IsWalkStep`) have the properties of
-  `StepWalks.IsStepWalks`, with `R_X = 50L`, `R_W = 200L` and the local domains `𝔔_Γ` and
-  `𝔔_{ΓX}` of the numbers `d` (`WalkNumbers.qGam`, `WalkNumbers.qGamX`).
-
-The thresholds are exposed, so that users can impose their own conditions on the same numbers.
-The threshold `c` is at most `1/48`, so that the numbers below it satisfy `c_cube ≤ 1/48` of
-`def:unit-walks` (`c'_Γ ≤ c_Γ ≤ c_E ≤ c_cube ≤ c₆ ≤ 1/48`, Core l. 1963, 20581, 20631; upstream's
-`ccube ≤ 1/48` in `UnitWalksStatement`).
-The walk families of a step depend on `m_w`, `d` and `γ` (the constants of the family of
-`lem:unit-second-entry`(ii) are `(C_I γ, 0, δ_I)`); they are chosen at every step and have the
-properties at the steps as in the Core.  Proved from the branches `exists_isUnitFormWalks`,
-`exists_isSecondEntryWalks`, `exists_isResolventWalks`, `exists_isInvSqrtWalks` and
-`exists_isLogWalks`. -/
-theorem exists_isStepWalks :
-    ∃ (γr CU δU δI Cinv : ℝ), 1 ≤ γr ∧ 0 ≤ CU ∧ 0 < δU ∧ 0 < δI ∧ δI ≤ δU / 4 ∧ 0 ≤ Cinv ∧
-    ∀ β : ℝ, 0 < β → β < 1 →
-    ∃ (c a CI γU Csqrt Clog ϱ : ℝ) (mw₀ Rw : ℕ), 0 < c ∧ c ≤ 1 / 48 ∧ 0 < a ∧ 0 ≤ CI ∧
-      0 < γU ∧ 0 ≤ Csqrt ∧ 0 ≤ Clog ∧
-    ∀ mw, mw₀ ≤ mw → ∀ d : WalkNumbers, d.IsSmall c a → ∀ γ : ℝ, 0 < γ → γ ≤ γU →
-    ∃ W : ∀ (S : SeqDom) (n : ℕ) hmw hC hM hR
-        (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR Set.univ),
-        StepWalks hD (200 * S.L) N (Fin 4 × Site (nn (hS S) S.mT S.k n)),
-      ∀ S n, IsWalkStep L mw ϱ Rw S n → ∀ hmw hC hM hR hD,
-        (W S n hmw hC hM hR hD).IsStepWalks hG (50 * S.L) (d.qGam G hM hR)
-          (d.qGamX G hM hR n γ β) d.aw rM γr γ
-          { CU := CU, δU := δU, CI := CI, δI := δI, Cinv := Cinv, Csqrt := Csqrt,
-            Clog := Clog } := by
-  -- The constants which depend on `L` and `G` only.
-  obtain ⟨c₁, a₁, CU, δU, ϱ₁, mw₁, Rw₁, hc₁, ha₁, hCU, hδU, H₁⟩ :=
-    exists_isUnitFormWalks hG hL hrM (N := N)
-  obtain ⟨δ₂, hδ₂, H₂⟩ := exists_isSecondEntryWalks hG hL hrM (N := N)
-  obtain ⟨γ₃, hγ₃, H₃⟩ := exists_isResolventWalks hG hL hrM CU δU hCU hδU
-  obtain ⟨γ₄, -, H₄⟩ := exists_isInvSqrtWalks hG hL hrM CU δU hCU hδU
-  obtain ⟨γ₅, -, H₅⟩ := exists_isLogWalks hG hL hrM CU δU hCU hδU
-  obtain ⟨γr, hγr₃, hγr₄, hγr₅⟩ : ∃ γr : ℝ, γ₃ ≤ γr ∧ γ₄ ≤ γr ∧ γ₅ ≤ γr :=
-    ⟨max γ₃ (max γ₄ γ₅), le_max_left _ _, (le_max_left _ _).trans (le_max_right _ _),
-      (le_max_right _ _).trans (le_max_right _ _)⟩
-  obtain ⟨Cinv, δ₃, hCinv, hδ₃, hδ₃U, H₃⟩ := H₃ γr hγr₃
-  obtain ⟨δI, hδI, hδI₂, hδI₃⟩ : ∃ δI : ℝ, 0 < δI ∧ δI ≤ δ₂ ∧ δI ≤ δ₃ :=
-    ⟨min δ₂ δ₃, lt_min hδ₂ hδ₃, min_le_left _ _, min_le_right _ _⟩
-  have hδIU : δI ≤ δU / 4 := hδI₃.trans hδ₃U
-  refine ⟨γr, CU, δU, δI, Cinv, hγ₃.trans hγr₃, hCU, hδU, hδI, hδIU, hCinv, fun β hβ hβ₁ ↦ ?_⟩
-  -- The thresholds and the constants which depend on `L`, `G` and `β` only.
-  obtain ⟨c₂, a₂, CI, γ₂, ϱ₂, mw₂, Rw₂, hc₂, ha₂, hCI, hγ₂, H₂⟩ := H₂ β hβ hβ₁
-  obtain ⟨c₃, a₃, mw₃, hc₃, ha₃, H₃⟩ := H₃ β hβ hβ₁
-  obtain ⟨γ₃', ϱ₃, Rw₃, hγ₃', H₃⟩ := H₃ CI hCI
-  obtain ⟨c₄, a₄, mw₄, hc₄, ha₄, H₄⟩ := H₄ γr hγr₄ Cinv hCinv δI hδI hδIU β hβ hβ₁
-  obtain ⟨Csqrt, γ₄', ϱ₄, Rw₄, hCsqrt, hγ₄', H₄⟩ := H₄ CI hCI
-  obtain ⟨c₅, a₅, mw₅, hc₅, ha₅, H₅⟩ := H₅ γr hγr₅ Cinv hCinv δI hδI hδIU β hβ hβ₁
-  obtain ⟨Clog, γ₅', ϱ₅, Rw₅, hClog, hγ₅', H₅⟩ := H₅ CI hCI
-  obtain ⟨c, hc, hc₁, hc₂, hc₃, hc₄, hc₅⟩ :=
-    exists_gt_le₅ hc₁ hc₂ hc₃ hc₄ (lt_min hc₅ (by norm_num : (0 : ℝ) < 1 / 48))
-  have hc48 : c ≤ 1 / 48 := hc₅.trans (min_le_right _ _)
-  replace hc₅ : c ≤ c₅ := hc₅.trans (min_le_left _ _)
-  obtain ⟨a, ha, ha₁, ha₂, ha₃, ha₄, ha₅⟩ := exists_gt_le₅ ha₁ ha₂ ha₃ ha₄ ha₅
-  obtain ⟨mw₀, hmw₁, hmw₂, hmw₃, hmw₄, hmw₅⟩ := exists_ge₅ mw₁ mw₂ mw₃ mw₄ mw₅
-  obtain ⟨γU, hγU, hγU₂, hγU₃, hγU₄, hγU₅, -⟩ := exists_gt_le₅ hγ₂ hγ₃' hγ₄' hγ₅' hγ₅'
-  obtain ⟨ϱ, hϱ₁, hϱ₂, hϱ₃, hϱ₄, hϱ₅⟩ := exists_ge₅ ϱ₁ ϱ₂ ϱ₃ ϱ₄ ϱ₅
-  obtain ⟨Rw, hRw₁, hRw₂, hRw₃, hRw₄, hRw₅⟩ := exists_ge₅ Rw₁ Rw₂ Rw₃ Rw₄ Rw₅
-  refine ⟨c, a, CI, γU, Csqrt, Clog, ϱ, mw₀, Rw, hc, hc48, ha, hCI, hγU, hCsqrt, hClog,
-    fun mw hmw d hd γ hγ hγU' ↦ ?_⟩
-  have hd' : ∀ {c' a' : ℝ}, c ≤ c' → a ≤ a' → d.IsSmall c' a' := fun hc' ha' ↦
-    { hd with ccube_le := hd.ccube_le.trans hc', aw_le := hd.aw_le.trans ha' }
-  -- The families of a step, chosen lemma by lemma.
-  have key : ∀ (S : SeqDom) (n : ℕ) hmw hC hM hR
-      (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR Set.univ),
-      ∃ W : StepWalks hD (200 * S.L) N (Fin 4 × Site (nn (hS S) S.mT S.k n)),
-        IsWalkStep L mw ϱ Rw S n → W.IsStepWalks hG (50 * S.L) (d.qGam G hM hR)
-          (d.qGamX G hM hR n γ β) d.aw rM γr γ
-          { CU := CU, δU := δU, CI := CI, δI := δI, Cinv := Cinv, Csqrt := Csqrt,
-            Clog := Clog } := by
-    intro S n hmw' hC hM hR hD
-    refine exists_imp_of_imp_exists fun hs ↦ ?_
-    choose F₀ hF₀ using fun Sb ↦ exists_imp_of_imp_exists
-      (H₁ d (hd' hc₁ ha₁) mw (hmw₁.trans hmw) S n (hs.mono hϱ₁ hRw₁) hmw' hC hM hR hD Sb)
-    choose F₁ hF₁ using fun Sb ↦ exists_imp_of_imp_exists
-      (H₂ δI hδI hδI₂ γ hγ (hγU'.trans hγU₂) d (hd' hc₂ ha₂) mw (hmw₂.trans hmw) S n
-        (hs.mono hϱ₂ hRw₂) hmw' hC hM hR hD Sb)
-    choose F₂ hF₂ using fun Sb ↦ exists_imp_of_imp_exists fun hSb : Sb ⊆ bStarO S n ↦
-      H₃ δI hδI hδI₃ γ hγ (hγU'.trans hγU₃) d (hd' hc₃ ha₃) mw (hmw₃.trans hmw) S n
-        (hs.mono hϱ₃ hRw₃) hmw' hC hM hR hD Sb hSb (F₀ Sb) (F₁ Sb) (hF₀ Sb hSb) (hF₁ Sb hSb)
-    choose F₃ hF₃ using fun Sb ↦ exists_imp_of_imp_exists fun hSb : Sb ⊆ bStarO S n ↦
-      H₄ γ hγ (hγU'.trans hγU₄) d (hd' hc₄ ha₄) mw (hmw₄.trans hmw) S n (hs.mono hϱ₄ hRw₄) hmw'
-        hC hM hR hD Sb hSb (F₀ Sb) (F₁ Sb) (F₂ Sb) (hF₀ Sb hSb) (hF₁ Sb hSb) (hF₂ Sb hSb)
-    choose F₄ hF₄ using fun Sb ↦ exists_imp_of_imp_exists fun hSb : Sb ⊆ bStarO S n ↦
-      H₅ γ hγ (hγU'.trans hγU₅) d (hd' hc₅ ha₅) mw (hmw₅.trans hmw) S n (hs.mono hϱ₅ hRw₅) hmw'
-        hC hM hR hD Sb hSb (F₀ Sb) (F₁ Sb) (F₂ Sb) (hF₀ Sb hSb) (hF₁ Sb hSb) (hF₂ Sb hSb)
-    exact ⟨⟨F₀, F₁, F₂, F₃, F₄⟩, hF₀, hF₁, hF₂, hF₃, hF₄⟩
-  choose W hW using key
-  exact ⟨W, fun S n hs hmw hC hM hR hD ↦ hW S n hmw hC hM hR hD hs⟩
 
 end CoreLean.WilsonLoop

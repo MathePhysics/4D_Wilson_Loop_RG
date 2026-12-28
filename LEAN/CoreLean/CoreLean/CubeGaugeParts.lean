@@ -1,9 +1,6 @@
 module
 
-public import CoreLean.CubeCovClause
-public import CoreLean.CubeGaugeStatement
-public import CoreLean.CubeChartData
-public import CoreLean.CubeHoloReal
+public import CoreLean.CubeIdentity
 
 @[expose] public section
 

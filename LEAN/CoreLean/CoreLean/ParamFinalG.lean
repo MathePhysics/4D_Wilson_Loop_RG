@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.ParamFinalF
+public import CoreLean.ParamFieldG
+public import CoreLean.ParamLocE
+public import CoreLean.ParamFinalA
 
 @[expose] public section
 

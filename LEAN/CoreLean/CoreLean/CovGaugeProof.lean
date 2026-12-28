@@ -52,8 +52,8 @@ theorem covariant_gauge_statement (G : GaugeGroup N) (hG : G.LieInput) (hGc : Is
       hII c₂ hc₂ le_rfl S Q hSL hSame hϱ hM h10 n hn k hα₀ hα₁ hs₂ g q U A' v U' A'' hv hq hq' x hx,
     fun q U A' g' hq hfix hgauge μ x hx =>
       hIII c₃ hc₃ le_rfl S Q hSL hSame hϱ hM h10 n hn k hα₀ hα₁ hs₃ g q U A' g' hq hfix hgauge μ x hx,
-    fun hRMS Uf hReg hCrit X hX0 hXΩ α hα hαc hαLc hαBc hadm haV1 hPl hBox hJ q U A' hq hqU hUU μ x hx =>
-      hIV c₄ hc₄ le_rfl S Q hSL hSame hϱ hM h10 hRMS n hn k hα₀ hα₁ hs₄ Uf hReg hCrit X hX0 hXΩ α hα
+    fun hRMS W hcolW Uf hReg hCrit X hX0 hXΩ α hα hαc hαLc hαBc hadm haV1 hPl hBox hJ q U A' hq hqU hUU μ x hx =>
+      hIV c₄ hc₄ le_rfl S Q hSL hSame hϱ hM h10 hRMS n hn k hα₀ hα₁ hs₄ hcolW Uf hReg hCrit X hX0 hXΩ α hα
         (hαc.trans h₄) (hαLc.trans h₄) (hαBc.trans h₄) hadm haV1 hPl hBox hJ g q U A' hq hqU hUU μ x hx⟩
 
 end RetainedSmallField

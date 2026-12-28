@@ -1,8 +1,9 @@
 module
 
-public import CoreLean.NearHolo
-public import CoreLean.CubeHRep
 public import CoreLean.CubeHoloReal
+public import CoreLean.NearDataDiff
+public import CoreLean.NearIII
+public import CoreLean.NearHolo
 
 @[expose] public section
 

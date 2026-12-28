@@ -1,6 +1,8 @@
 module
 
 public import CoreLean.RemUnions
+public import CoreLean.GridU8
+public import CoreLean.GridU10
 public import CoreLean.GridDG32
 public import CoreLean.LACellEquiv
 public import CoreLean.LABallCells

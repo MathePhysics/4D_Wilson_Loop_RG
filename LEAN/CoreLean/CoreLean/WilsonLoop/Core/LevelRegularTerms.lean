@@ -163,12 +163,12 @@ theorem RegularTermsChain.exists_abs_polarisationBeta_sub_le (hG : G.LieInput)
   -- the polarisations of the families
   choose Pc hPc using fun i ↦ hpol (r.rep i).S (r.rep i).Q (r.rep i).L_eq (r.rep i).sameNumbers
     (r.rep i).ϱ_le (r.rep i).blockSize_le (r.rep i).βd_le (r.rep i).one_le (r.rep i).le_k
-    (r.rep i).chart hα₀ hα₁ hE₀ hκ' (r.rep i).terms
+    (r.rep i).chart hα₀ hα₁ hE₀ hκ' (r.rep i).terms.toOldFamily
   -- upstream's limit `β^∞` of the moments, at the rate `2 C_* M⁶ C₉E₀ e^{-δ₄ ℓ_i/(4 a_j)}`
   obtain ⟨βinf, -, hrate, -⟩ := hinf (fun i ↦ (r.rep i).S) (fun i ↦ (r.rep i).Q)
     (fun i ↦ (r.rep i).L_eq) (fun i ↦ (r.rep i).sameNumbers) (fun i ↦ (r.rep i).ϱ_le)
     (fun i ↦ (r.rep i).blockSize_le) (fun i ↦ (r.rep i).βd_le) r.isCover (r.rep 0).one_le
-    (fun i ↦ (r.rep i).le_k) (fun i ↦ (r.rep i).chart) hα₀ hα₁ hE₀ hκ (fun i ↦ (r.rep i).terms)
+    (fun i ↦ (r.rep i).le_k) (fun i ↦ (r.rep i).chart) hα₀ hα₁ hE₀ hκ (fun i ↦ (r.rep i).terms.toOldFamily)
     r.thirtyTwo_le r.agree Pc fun i ↦ (hPc i).1
   refine ⟨N * βinf.re, fun i ↦ ?_⟩
   set X := Real.exp (-(min δ M⁻¹ / 4) * c i / 4)

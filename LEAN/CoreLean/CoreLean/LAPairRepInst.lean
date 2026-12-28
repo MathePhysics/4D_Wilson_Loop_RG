@@ -55,7 +55,7 @@ def repQuad {Z : Set (Tor (ellT S.L S.mT))} (q : RetainedSmallField.PairOn (N :=
 
 /-- **The first three terms of the potential at two representatives of one pair** (see the module documentation). -/
 theorem VpairQ_rep_indep {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}
@@ -105,7 +105,7 @@ theorem VpairQ_rep_indep {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (T
   have hZm := RetainedSmallField.sites_sub_Zminus S hs hM0 hp ha hYc hYZ
   exact VpairQ_congr_rep S n mw hmw' hC hD hSEH hSE0 hSET hM3 a₃ a₅ hG hmn cset bset rM g qY
     (hOk U K ψ p hskew) (hOk U' K' ψ' p' hskew') rfl hadm hadm' hJ K₁₂ K₃ hdisj Cc Kf₁ Kf₁ Kf₃ Y
-    (fun x hx => (hZm hx).1) hZm (fun _ _ _ => rfl) A AT
+    (fun _ _ _ _ h x hx => (hZm (h hx)).1) hZm (fun _ _ _ => rfl) A AT
 
 end Inst
 

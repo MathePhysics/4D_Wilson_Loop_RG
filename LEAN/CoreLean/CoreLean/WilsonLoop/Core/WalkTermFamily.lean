@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.WalkFamilySum
-public import CoreLean.WalkLemmaStatements
+public import CoreLean.SRFam
+public import CoreLean.RealWalkFamiliesI
+public import CoreLean.SecondEntry12
 
 @[expose] public section
 
@@ -375,18 +376,19 @@ variable {hD : GridDirichlet T hM hR ΩD} {RW : ℕ} {E₁ E₂ : Type*} [Normed
 /-- **The terms depend on the second entry and not on its forms** (Core, `lem:second-entry`(i), for
 a family whose terms have their values in sources, fields or data): at two quadruples on the set
 `X(ω(ι))` of a walk which are admissible for `𝔔` and have the same configuration and the same
-second entry there (`SameSecondEntryOn`), the term is the same. -/
-def IsPairFunction (F : WalkTermFamily hD RW N E₁ E₂)
+second entry there (`SameSecondEntryOn`), the term is the same.  The quadruples are those of the Core:
+the configuration has values in `G^c` and `K` is a `2`-form, `K_{νμ} = -K_{μν}` (`WalkFamilies.VOk`). -/
+def IsPairFunction (F : WalkTermFamily hD RW N E₁ E₂) (G : GaugeGroup N)
     (𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)) : Prop :=
-  ∀ ι Φ Φ', WalkFamilies.Admissible hD RW 𝔔 (F.walk ι).X Φ →
+  ∀ ι Φ Φ', VOk G Φ → VOk G Φ' → WalkFamilies.Admissible hD RW 𝔔 (F.walk ι).X Φ →
     WalkFamilies.Admissible hD RW 𝔔 (F.walk ι).X Φ' → SameSecondEntryOn Φ Φ' (F.walk ι).X →
       F.term ι Φ = F.term ι Φ'
 
 /-- The union of two families whose terms depend on the second entry only depends on the second
 entry only. -/
-theorem IsPairFunction.union {F F' : WalkTermFamily hD RW N E₁ E₂}
-    {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)} (h : F.IsPairFunction 𝔔)
-    (h' : F'.IsPairFunction 𝔔) : (F.union F').IsPairFunction 𝔔 :=
+theorem IsPairFunction.union {F F' : WalkTermFamily hD RW N E₁ E₂} {G : GaugeGroup N}
+    {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)} (h : F.IsPairFunction G 𝔔)
+    (h' : F'.IsPairFunction G 𝔔) : (F.union F').IsPairFunction G 𝔔 :=
   Sum.rec h h'
 
 end WalkTermFamily

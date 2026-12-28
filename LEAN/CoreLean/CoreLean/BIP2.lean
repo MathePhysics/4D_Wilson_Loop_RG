@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.BlockWalksI
 public import CoreLean.BWL2
 
 @[expose] public section

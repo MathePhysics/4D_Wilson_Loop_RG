@@ -42,7 +42,7 @@ theorem polarisation_ward_data (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
     ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ → Q.P.ϱ ≤ Q.layer.ϱb →
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd ≤ Q.P.βb →
     ∀ {j : ℕ} (_ : 1 ≤ j) (hj : j ≤ S.k) (c : ZoneChart S Q univ j hj) {α₀ α₁ E₀ κ : ℝ},
-      0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ → ∀ T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ,
+      0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ → ∀ T : OldFamily (S := S) Q j α₀ α₁ E₀ κ,
       (∀ y : Site (nn (hS S) S.mT S.k j), ∀ X ∈ polDomains S hj (levelPoint S j y),
         ∀ B, ‖B‖ < 2 * c₂₀ * min α₀ α₁ → AnalyticAt ℂ (nearTerm c T.E X (levelPoint S j y)) B) ∧
       ∃ W : Ward.WardData Mat (LBond (zoneT S Q univ j hj)) (Site (SequenceAverages.N0 (zoneT S Q univ j hj))),

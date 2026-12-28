@@ -660,8 +660,8 @@ threshold `c ≤ 1/48` (`WalkNumbers.IsSmall`, as `exists_isStepWalks` provides 
 `R_W = 200L` of the walks, is the setting of `lem:space-admissible` for the constants of the space
 of pairs and the exponents which satisfy its remaining conditions. -/
 theorem IsWalkStep.toSpaceAdmissibleSetting {C : CubeSystem} {he : C.eM ≤ C.mT} {R : ℕ}
-    [NeZero R] {D : DomainSeq C.toScales C.eM he R} {L mw Rw n : ℕ} {ϱ : ℝ} (hL : 28 ≤ L)
-    (hw : IsWalkStep L mw ϱ Rw D.toSeqDom n) {d : WalkNumbers} {c a : ℝ} (hd : d.IsSmall c a)
+    [NeZero R] {D : DomainSeq C.toScales C.eM he R} {L mw n : ℕ} {ϱ : ℝ} (hL : 28 ≤ L)
+    (hw : IsWalkStep L mw ϱ D.toSeqDom n) {d : WalkNumbers} {c a : ℝ} (hd : d.IsSmall c a)
     (hc : c ≤ 1 / 48) {γ β βd Br α₀ α₁ γ₀ : ℝ} (hβ : 0 < β) (hββd : β ≤ βd) (hβd : βd < 1)
     (hBr : 1 ≤ Br) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hγ₀ : 0 < γ₀)
     (hcGam' : 4 * C.M * Br * α₀ + 2 * α₁ < C.L * d.cGam') (hγ : 7 * γ₀ < γ) :
@@ -685,7 +685,8 @@ variable {G : GaugeGroup N} [NeZero N] {C : CubeSystem} {he : C.eM ≤ C.mT} {R 
   {hC : RetainedBaseCells (oldSeq D.toSeqDom n) mw}
   {hM : 12 ≤ (walkSeq D.toSeqDom n mw hmw hC).L ^ (walkSeq D.toSeqDom n mw hmw hC).mM}
   {hR : 12 * (walkSeq D.toSeqDom n mw hmw hC).L ≤ (walkSeq D.toSeqDom n mw hmw hC).R}
-  (hD : GridDirichlet (walkSeq D.toSeqDom n mw hmw hC) hM hR Set.univ)
+  {ΩD : Set (Tor (ellT (walkSeq D.toSeqDom n mw hmw hC).L (walkSeq D.toSeqDom n mw hmw hC).mT))} [Fact (D.toSeqDom.IsWide ΩD)]
+  (hD : GridDirichlet (walkSeq D.toSeqDom n mw hmw hC) hM hR ΩD)
   {ccube cE cGam cGam' γ β : ℝ} {RX : ℕ}
   (hG : G.LieInput) (hs : SpaceAdmissibleSetting D n mw RW ccube cE cGam cGam' γ β βd Br α₀ α₁ γ₀)
   (hF : (C.pi (n + 1) hn).unionSites F ⊆ D.Ω (n + 1))

@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.StepUnitRoot
 public import CoreLean.P3V3b
+public import CoreLean.ULPJ
+public import CoreLean.StepUnitRoot
 
 @[expose] public section
 
@@ -36,7 +37,7 @@ theorem ulpi_body {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
   obtain ⟨m₀, e₀, mw, M₁, R₁, Mst, ϱb, Ch, cGam', -, hcG', h'⟩ := h β hβ hβ1 ccube hcc cE cGam CU δU aw h1 h2 h3 h4 h5
   refine ⟨m₀, e₀, mw, M₁, R₁, Mst, ϱb, cGam', hcG', ?_⟩
   intro rM hrM hrMmax S n hSL hn hR12 hM1 hR1 hϱ h10 hΩ2 hWide mw' hmw hC T
-    hM hR e m' hme heM hWS hsep hD Mw hc1 Sb hSb 𝔔 𝔔' E R goodσ KΓ Sq I ω b K h𝔔 hK hind hrad hRK hπK hexpU
+    hM hR e m' hme heM hWS hsep ΩD hD hWD Mw hc1 Sb hSb 𝔔 𝔔' E R goodσ KΓ Sq I ω b K h𝔔 hK hind hrad hRK hπK hexpU
     hentK hlongK 𝔔X hX hX' I' ω' b' K' CIγ δI hCIγ hδI hδIθ hK' hc2 hc3 hr3 Y hY J J' hJ hJ' hIq Φ hΦ
   obtain ⟨k1, k2, k3, -⟩ := (h' rM hrM hrMmax S n hSL hn hR12 hM1 hR1 hϱ h10 hΩ2 hWide mw' hmw hC hM hR hme heM hWS
     hsep hD hc1 Sb hSb ω b K h𝔔 hK hind hrad hRK hπK hexpU hentK hlongK 𝔔X hX hX' ω' b' K' CIγ δI hCIγ hδI hδIθ hK'
@@ -63,8 +64,7 @@ theorem unit_step {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
       (hme : m' + 1 ≤ e) (heM : e + 1 ≤ (walkSeq S n mw' hmw hC).mM),
       WalkSetting R₀ m₀ e₀ mw Mst (walkSeq S n mw' hmw hC) e m' →
       27 * ((20 + 2 * (200 * R₀.L)) * (walkSeq S n mw' hmw hC).L) ≤ (walkSeq S n mw' hmw hC).R →
-    ∀ (hD : GridDirichlet (walkSeq S n mw' hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw' hmw hC).L (walkSeq S n mw' hmw hC).mT)))),
+    ∀ {ΩD : Set (Tor (ellT (walkSeq S n mw' hmw hC).L (walkSeq S n mw' hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw' hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
     IsLocalDomains G (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE (50 * R₀.L) cGam (200 * R₀.L) n cGam' γ β) ∧
     ∀ Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)), Sb ⊆ bStarO S n →
       UnitPieces hG hD hme heM (200 * R₀.L) (50 * R₀.L) (two_le_200L R₀) (by omega) ccube cE cGam cGam' cGam'U γ β aw rM
@@ -230,7 +230,7 @@ theorem unit_step {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hB10 : 0 ≤ B1 := by rw [hB1]; positivity
   have hB20 : 0 ≤ B2 := by rw [hB2]; positivity
   refine ⟨CI, min γU₀ (min (γf / (B1 + 1)) (1 / 2 / (B2 + 1))), hCI, by positivity, fun γ hγ hγU S n hSL hn hR12 hM1
-    hR1 hϱ h10 hΩ2 hWide mw' hmw hC hTm hM hR e m' hme heM hWS hsep hD => ?_⟩
+    hR1 hϱ h10 hΩ2 hWide mw' hmw hC hTm hM hR e m' hme heM hWS hsep ΩD hD hWD => ?_⟩
   have g1 : B1 * γ ≤ γf := by
     have h := hγU.trans ((min_le_right _ _).trans (min_le_left _ _))
     rw [le_div_iff₀ (by positivity)] at h
@@ -246,6 +246,14 @@ theorem unit_step {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
     qGamXT_localDomains hG hcc4 (hcG'2.trans (hcG3.trans (hcE3.trans hcc4))) _ _ _ _ _
       (qGam_local G hG hcE3 (hcE3.trans hcc4) (hcG3.trans (hcE3.trans hcc4)) _)
   refine ⟨hloc, fun Sb hSb => ?_⟩
+  have hRMS : 2 * S.L ≤ S.R * S.L ^ S.mM := by
+    have h2 : 12 ≤ S.L ^ mw' := hM
+    have hmw1 : 1 ≤ mw' := Nat.one_le_iff_ne_zero.2 fun h0 => by
+      rw [h0, pow_zero] at h2
+      omega
+    have h1 : S.L ^ 1 ≤ S.L ^ S.mM := Nat.pow_le_pow_right S.Lpos (hmw1.trans hmw)
+    rw [pow_one] at h1
+    exact Nat.mul_le_mul (by omega) h1
   have hPc := unit_pieces_perS hG R₀ h28 hrM hrMmax hWS₁ hLUS hF hI hUm hP hrMP hClf hBw hδ₀ hcc2 hcc3 hcc4 ha2 hδ₀1 hδG
     hcE1 hcE3 hcG1 hcG3 hcG'1 hcG'P (hδIdef ▸ hδI) hDθ hCU hδU hγb hCI hγU₀ hγf hCinvU hγfdef hγrdef hκUdef hθUdef
     hCΓUdef hCinvUdef hAUdef hCYdef hK1 hK1def hA hAdef hKI hKIdef hAI hAIdef hn0 hnBs hnBp hnI0 hnP hnI1 hnI2 γ hγ
@@ -261,7 +269,8 @@ theorem unit_step {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
       countN2 R₀.L (200 * R₀.L) * CI * (1 + 2 * CU)) * γ) + (R₀.toContSeq).c1 (1 / 4) (δI / 4) *
       (countN2 R₀.L (200 * R₀.L) * ((R₀.toContSeq).c1 (1 / 4) δI * countN2 R₀.L (200 * R₀.L) * CI * (1 + 2 * CU)) * γ) := by
     rw [hB2]; ring
-  refine ⟨hPc, unit_root_perS hG R₀ hTL h28 hsep ?_ hloc hPc hCU hCUc hδI hIU hγr1 (hγrdef ▸ le_max_right _ _) ?_ ?_ ?_⟩
+  refine ⟨hPc, unit_root_perS hG R₀ hTL h28 hsep ?_
+    (fun b hb => (stepIn_of_isWide hn hRMS Fact.out b (hSb hb).1).1) hloc hPc hCU hCUc hδI hIU hγr1 (hγrdef ▸ le_max_right _ _) ?_ ?_ ?_⟩
   · calc (walkSeq S n mw' hmw hC).L ≤ (walkSeq S n mw' hmw hC).R := by omega
       _ ≤ _ := Nat.le_mul_of_pos_right _ (pow_pos (walkSeq S n mw' hmw hC).Lpos _)
   · refine le_trans (le_of_eq_of_le ?_ (le_add_of_nonneg_right (mul_nonneg c3 hX))) (hB2X ▸ g2)

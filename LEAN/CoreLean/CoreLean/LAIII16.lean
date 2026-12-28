@@ -1,10 +1,9 @@
 module
 
-public import CoreLean.NearActionTerm
-public import CoreLean.ParamLocR
-public import CoreLean.LAConstituents
+public import CoreLean.CoverPolarisation
 public import CoreLean.LAIII2
 public import CoreLean.LAIII12
+public import CoreLean.LAConstituents
 public import CoreLean.LAIII10
 
 @[expose] public section
@@ -272,23 +271,15 @@ theorem scale_pair_le {n : ℕ} (hn : n + 1 ≤ S.k) (hR : 27 ≤ S.R) (D : OldT
   have hlev' := level_ge_of_sub (S := S) (n := n) hR (by omega) (by omega) (by omega) hsub
   omega
 
-/-- **The sites of `X'` lie in `Ω_{j−1}`** for a pair of the old terms: the pair has a site `x₀ ∈ Λ_j ⊂ Ω_j` within `a_j`
-of `z` (`φ_out`, `hBase_ne_zero`), and the separation of `Ω_j` from the complement of `Ω_{j−1}` exceeds `3a_j`. -/
-theorem cubeX_sub_omega {n : ℕ} (hn : n + 1 ≤ S.k) (hR : 27 ≤ S.R) (hML : S.L ^ 2 ≤ S.L ^ S.mM)
-    (D : OldTermData S n) {j : ℕ} {z : Site (SequenceAverages.N0 S)} (hτ : (OldTerm.pair j z).Mem D)
-    {y : Site (SequenceAverages.N0 S)} (hy : y ∈ DirectAction.cubeX S.L j z) : S.ef y ∈ S.Ω (j - 1) := by
+/-- The sites of `X'` lie within `3a_j` of `Ω_j`: the pair has a site `x₀ ∈ Λ_j ⊂ Ω_j` within `a_j` of `z`. -/
+theorem cubeX_near_omega {n : ℕ} (D : OldTermData S n) {j : ℕ} {z : Site (SequenceAverages.N0 S)}
+    (hτ : (OldTerm.pair j z).Mem D) {y : Site (SequenceAverages.N0 S)} (hy : y ∈ DirectAction.cubeX S.L j z) :
+    ∃ x₀, S.ef x₀ ∈ S.Ω j ∧ dist (S.ef y) (S.ef x₀) ≤ 3 * sp S.L S.k j := by
   obtain ⟨hj1, hjn, -, x₀, hx₀⟩ := hτ
   have hφ : D.φ j x₀ ≠ 0 := fun h => hx₀ (by rw [h, zero_mul])
   have hh : hBase S.L j z x₀ ≠ 0 := fun h => hx₀ (by rw [h, mul_zero])
   have hx₀Λ : S.ef x₀ ∈ D.Λ j := by by_contra hno; exact hφ (D.φ_out j x₀ hno)
   have hx₀Ω : S.ef x₀ ∈ S.Ω j := (D.Λ_sub j hj1 hjn).2 hx₀Λ
-  rcases Nat.lt_or_ge j 2 with hj2 | hj2
-  · rw [show j - 1 = 0 by omega, S.Ω_zero]; trivial
-  by_contra hyΩ
-  have hj' : j - 1 + 1 = j := by omega
-  have hsep := S.sep (j - 1) (by omega) (by omega) ⟨_, hyΩ⟩ ⟨S.ef x₀, by rw [hj']; exact hx₀Ω⟩
-  rw [hj'] at hsep
-  have hsd := setDist_le (A := (S.Ω (j - 1))ᶜ) (B := S.Ω j) hyΩ hx₀Ω
   -- `|y − x₀| ⩽ 3a_j`
   have h1 := dist_cubeX S hy
   have h2 : dist (S.ef x₀) (S.ef z) ≤ sp S.L S.k j := by
@@ -296,10 +287,25 @@ theorem cubeX_sub_omega {n : ℕ} (hn : n + 1 ≤ S.k) (hR : 27 ≤ S.R) (hML : 
     have hd : Blocks.dinf x₀ z ≤ S.L ^ j := Finset.sup_le fun μ _ => (hBase_ne_zero S.Lpos hh μ).le
     have hd' : ((Blocks.dinf x₀ z : ℕ) : ℝ) ≤ (S.L : ℝ) ^ j := by exact_mod_cast hd
     exact mul_le_mul_of_nonneg_right hd' (a0_pos S).le
-  have h3 : dist (S.ef y) (S.ef x₀) ≤ 3 * sp S.L S.k j := by
-    calc dist (S.ef y) (S.ef x₀) ≤ dist (S.ef y) (S.ef z) + dist (S.ef z) (S.ef x₀) := dist_triangle _ _ _
-      _ ≤ 2 * sp S.L S.k j + sp S.L S.k j := add_le_add h1 (by rw [dist_comm]; exact h2)
-      _ = 3 * sp S.L S.k j := by ring
+  refine ⟨x₀, hx₀Ω, ?_⟩
+  calc dist (S.ef y) (S.ef x₀) ≤ dist (S.ef y) (S.ef z) + dist (S.ef z) (S.ef x₀) := dist_triangle _ _ _
+    _ ≤ 2 * sp S.L S.k j + sp S.L S.k j := add_le_add h1 (by rw [dist_comm]; exact h2)
+    _ = 3 * sp S.L S.k j := by ring
+
+/-- **The sites of `X'` lie in `Ω_{j−1}`** for a pair of the old terms: the pair has a site `x₀ ∈ Λ_j ⊂ Ω_j` within `a_j`
+of `z` (`φ_out`, `hBase_ne_zero`), and the separation of `Ω_j` from the complement of `Ω_{j−1}` exceeds `3a_j`. -/
+theorem cubeX_sub_omega {n : ℕ} (hn : n + 1 ≤ S.k) (hR : 27 ≤ S.R) (hML : S.L ^ 2 ≤ S.L ^ S.mM)
+    (D : OldTermData S n) {j : ℕ} {z : Site (SequenceAverages.N0 S)} (hτ : (OldTerm.pair j z).Mem D)
+    {y : Site (SequenceAverages.N0 S)} (hy : y ∈ DirectAction.cubeX S.L j z) : S.ef y ∈ S.Ω (j - 1) := by
+  obtain ⟨x₀, hx₀Ω, h3⟩ := cubeX_near_omega S D hτ hy
+  obtain ⟨hj1, hjn, -, -⟩ := hτ
+  rcases Nat.lt_or_ge j 2 with hj2 | hj2
+  · rw [show j - 1 = 0 by omega, S.Ω_zero]; trivial
+  by_contra hyΩ
+  have hj' : j - 1 + 1 = j := by omega
+  have hsep := S.sep (j - 1) (by omega) (by omega) ⟨_, hyΩ⟩ ⟨S.ef x₀, by rw [hj']; exact hx₀Ω⟩
+  rw [hj'] at hsep
+  have hsd := setDist_le (A := (S.Ω (j - 1))ᶜ) (B := S.Ω j) hyΩ hx₀Ω
   -- `3a_j = 3La_{j−1} < RMa_{j−1}`
   have hsp : sp S.L S.k j = (S.L : ℝ) * sp S.L S.k (j - 1) := by
     unfold sp; rw [← mul_assoc, ← pow_succ']; congr 2; omega
@@ -315,6 +321,23 @@ theorem cubeX_sub_omega {n : ℕ} (hn : n + 1 ≤ S.k) (hR : 27 ≤ S.R) (hML : 
     rw [hsp, ← mul_assoc]
     exact mul_lt_mul_of_pos_right hRM hspj
   linarith
+
+/-- **The sites of `X'` lie in the support of the step**, which contains the points within `Ma₁` of `Ω₁`. -/
+theorem cubeX_sub_support {n : ℕ} (hn : n + 1 ≤ S.k) (hR : 27 ≤ S.R) (hML : S.L ^ 2 ≤ S.L ^ S.mM)
+    {W : Set (Site (SequenceAverages.N0 S))} (hW : SupportNear S W)
+    (D : OldTermData S n) {j : ℕ} {z : Site (SequenceAverages.N0 S)} (hτ : (OldTerm.pair j z).Mem D)
+    {y : Site (SequenceAverages.N0 S)} (hy : y ∈ DirectAction.cubeX S.L j z) : y ∈ W := by
+  have hj1 : 1 ≤ j := hτ.1
+  rcases Nat.lt_or_ge j 2 with hj2 | hj2
+  · obtain ⟨x₀, hx₀, h3⟩ := cubeX_near_omega S D hτ hy
+    obtain rfl : j = 1 := by omega
+    refine hW y (S.ef x₀) hx₀ (h3.trans ?_)
+    refine mul_le_mul_of_nonneg_right ?_ (Lattices.sp_pos (k := S.k) S.Lpos 1).le
+    have h1 : 3 ≤ S.L ^ S.mM := (S.three_le_L.trans (Nat.le_self_pow (by norm_num) S.L)).trans hML
+    exact_mod_cast h1
+  · refine hW y (S.ef y) (S.Ω_anti (show 1 ≤ j - 1 by omega) (cubeX_sub_omega S hn hR hML D hτ hy)) ?_
+    rw [dist_self]
+    exact (gridSide_pos S S.mM 1).le
 
 /-- **The cubes of `π_j` with a site of `X'`**: at most `4⁴`, `X'` lying within `2a_j ⩽ Ma_j` of `z`. -/
 theorem card_cells_cubeX_le {j : ℕ} (hjk : j ≤ S.k) (hM2 : 2 ≤ S.L ^ S.mM) (z : Site (SequenceAverages.N0 S))

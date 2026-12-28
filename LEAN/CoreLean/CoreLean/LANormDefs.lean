@@ -1,27 +1,21 @@
 module
 
-public import CoreLean.BGC1
-public import CoreLean.HoloOsgood5
-public import CoreLean.LACentres
-public import CoreLean.LACubeChartConfig
-public import CoreLean.LACubeScaleSites
-public import CoreLean.LACubeSplit
-public import CoreLean.LAFieldCongrLocal
-public import CoreLean.LAFieldNear
-public import CoreLean.LAFieldQBounds
-public import CoreLean.LAIVReal
-public import CoreLean.LAKActionSum
-public import CoreLean.LAKDirectFull
-public import CoreLean.LAPairCurrent
-public import CoreLean.LAPairGeom
-public import CoreLean.LAPairQY
-public import CoreLean.LAScaleSmall
-public import CoreLean.LASmallFamily
-public import CoreLean.LATripleTransport
-public import CoreLean.LAVgCongr
-public import CoreLean.LAZGeom
-public import CoreLean.ParameterContinuity
-public import CoreLean.SecondEntry10
+public import CoreLean.NearDerivChart
+public import Mathlib.Algebra.Group.ForwardDiff
+public import Mathlib.Algebra.Lie.Semisimple.Basic
+public import Mathlib.Algebra.Lie.TraceForm
+public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+public import Mathlib.Analysis.Calculus.ImplicitContDiff
+public import Mathlib.Analysis.InnerProductSpace.NormDet
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+public import Mathlib.GroupTheory.GroupAction.Blocks
+public import Mathlib.GroupTheory.SemidirectProduct
+public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
+public import Mathlib.MeasureTheory.Measure.Complex
+public import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+public import Mathlib.MeasureTheory.Measure.Tilted
+public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
+public import Mathlib.Topology.UniformSpace.Ascoli
 
 @[expose] public section
 

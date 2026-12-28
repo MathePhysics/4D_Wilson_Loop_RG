@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.ULPI
+public import CoreLean.WalkAS7
 public import CoreLean.UIW3
+public import CoreLean.ULPI
 
 @[expose] public section
 
@@ -34,7 +35,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 open Classical in
-/-- **`lem:unit-localised-positivity`** (core l. 10821), on the torus, in the setting of `lem:unit-inverse-walks`
+/-- **`lem:unit-localised-positivity`** (core l. 10821), on a wide Dirichlet domain `Ω_D`, in the setting of `lem:unit-inverse-walks`
 (see the module documentation). -/
 def UnitLocalisedPositivityStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∃ rMax : ℝ, 0 < rMax ∧ ∀ β : ℝ, 0 < β → β < 1 → ∀ ccube : ℝ, 0 < ccube →
@@ -57,7 +58,7 @@ def UnitLocalisedPositivityStatementT (G : GaugeGroup N) (hG : G.LieInput) : Pro
   let T := walkSeq S n mw' hmw hC
   ∀ (hM : 12 ≤ T.L ^ T.mM) (hR : 12 * T.L ≤ T.R) {e m' : ℕ}, m' + 1 ≤ e → e + 1 ≤ T.mM →
     WalkSetting R₀ m₀ e₀ mw Mst T e m' → 27 * ((20 + 2 * RW) * T.L) ≤ T.R →
-  ∀ (hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT T.L T.mT)))),
+  ∀ {ΩD : Set (Tor (ellT T.L T.mT))} (hD : GridDirichlet T hM hR ΩD) [Fact (S.IsWide ΩD)],
   let Mw : ℝ := (T.L : ℝ) ^ T.mM
   4 * Real.sqrt N * ND * CU * c1 (1 / 2) (δU / 2) * Real.exp (-(11 * δU * Mw)) ≤ γf / 8 →
   ∀ Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)), Sb ⊆ bStarO S n →
@@ -79,8 +80,8 @@ def UnitLocalisedPositivityStatementT (G : GaugeGroup N) (hG : G.LieInput) : Pro
     (∀ ι, ∀ c ∈ (ω ι).cubes, c.2 ≤ 2 ∨ c.2 = RX) →
     (∀ ι Φ, R.comp (K ι Φ) = K ι Φ ∧ (K ι Φ).comp R = K ι Φ) →
     (∀ ι Φ, (projD hG T).comp (K ι Φ) = K ι Φ) →
-    (∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → WalkConfig G T Set.univ aw Φ.U → (∃ σ, goodσ Φ σ) ∧
-      ∀ σ, goodσ Φ σ → IsWalkExpansion K Φ (GammaS hG S n Set.univ Φ.U 0 σ Sb)) →
+    (∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → WalkConfig G T ΩD aw Φ.U → (∃ σ, goodσ Φ σ) ∧
+      ∀ σ, goodσ Φ σ → IsWalkExpansion K Φ (GammaS hG S n ΩD Φ.U 0 σ Sb)) →
     (∀ ι Φ, Admissible hD RW 𝔔 (ω ι).X Φ → ∀ c c' Z,
       ‖entry (K ι Φ) c c' Z‖ ≤ b ι * Real.exp (-(δU * (ω ι).dist (cm c) (cm c'))) * ‖Z‖) →
     (∀ q : Cube T hM hR, (toDomainsDirichlet T hM hR hD).InD q → (q.1 : ℕ) = n →
@@ -146,7 +147,7 @@ def UnitLocalisedPositivityStatementT (G : GaugeGroup N) (hG : G.LieInput) : Pro
       Function.Bijective A ∧ ∀ μ : V, (γf / 4) ^ 2 * ∑ c, hs2 ((μ : E) c) ≤ ∑ c, hs2 ((A μ : E) c))
 
 open Classical in
-/-- **`lem:unit-localised-positivity`** (core l. 10821) on the torus, in the setting of `lem:unit-inverse-walks`
+/-- **`lem:unit-localised-positivity`** (core l. 10821) on a wide Dirichlet domain `Ω_D`, in the setting of `lem:unit-inverse-walks`
 (see the module documentation). -/
 theorem unit_localised_positivity_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) : UnitLocalisedPositivityStatementT G hG := by
@@ -157,7 +158,7 @@ theorem unit_localised_positivity_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : 
     h β hβ hβ1 ccube hccube cE cGam CU δU aw hcE hcGam hCU hδU haw
   refine ⟨m₀, e₀, mw, M₁, R₁, Mst, ϱb, Ch, cGam', hCh, hcG', ?_⟩
   intro RX RW γf c1 ND γr κU θU rM hrM hrMmax S n hSL hn hR12 hM1 hR1 hϱ h10 hΩ2 hWide mw' hmw hC T
-    hM hR e m' hme heM hWS hsep hD Mw hc1 Sb hSb 𝔔 𝔔' E R goodσ KΓ Sq I ω b K h𝔔 hK hind hrad hRK hπK hexpU
+    hM hR e m' hme heM hWS hsep ΩD hD hWD Mw hc1 Sb hSb 𝔔 𝔔' E R goodσ KΓ Sq I ω b K h𝔔 hK hind hrad hRK hπK hexpU
     hentK hlongK 𝔔X hX hX' I' ω' b' K' CIγ δI hCIγ hδI hδIθ hK' hc2 hc3 hr3
   obtain ⟨⟨ΓU, hΓU, -⟩, -⟩ := h' rM hrM hrMmax S n hSL hn hR12 hM1 hR1 hϱ h10 hΩ2 hWide mw' hmw hC hM hR hme heM hWS
     hsep hD hc1 Sb hSb ω b K h𝔔 hK hind hrad hRK hπK hexpU hentK hlongK

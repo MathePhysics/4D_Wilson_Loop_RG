@@ -32,22 +32,43 @@ variable (G : WGrid) [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
   (hρd : ∀ j ≤ G.n, (G.Rd j : ℤ) + 2 * ((G.S.L ^ (G.mw + j) : ℕ) : ℤ) ≤ G.ρB j)
   (𝔔 : DomFamily (S := G.T) (hM := G.hM) (hR := G.hR) (N := N)) (RW : ℕ)
 
+omit [NeZero N] in
+/-- **The cut to the sites of `Ω_D` under the transport on `X`**: `1_{Ω_D'}(τ_*B) = τ_*(1_{Ω_D}B)`, since `τ` carries
+the sites of `X` in `Ω_D` to those of `τ(X)` in `Ω_D'`. -/
+lemma HL_indD_transport (B : Form1 N (SequenceAverages.N0 G.T)) :
+    HL (indD G.T' G.ΩD') (G.τ.transportF1 G.X B) = G.τ.transportF1 G.X (HL (indD G.T G.ΩD) B) := by
+  funext ν' y
+  obtain ⟨ν, rfl⟩ := G.τ.σ.surjective ν'
+  show ((indD G.T' G.ΩD' y : ℝ) : ℂ) • G.τ.transportF1 G.X B (G.τ.σ ν) y =
+    G.τ.transportF1 G.X (HL (indD G.T G.ΩD) B) (G.τ.σ ν) y
+  rw [GridMap.transportF1_apply, GridMap.transportF1_apply]
+  by_cases hy : ∃ x, x ∈ G.X ∩ G.X ∧ G.τ.map x = y
+  · obtain ⟨x, ⟨hxX, -⟩, rfl⟩ := hy
+    rw [G.τ.transportL_map_mem _ hxX hxX, G.τ.transportL_map_mem _ hxX hxX]
+    show _ = ((indD G.T G.ΩD x : ℝ) : ℂ) • B ν x
+    have hiff : G.T'.ef (G.τ.map x) ∈ G.ΩD' ↔ G.T.ef x ∈ G.ΩD := G.hDcorr x hxX
+    by_cases hx : G.T.ef x ∈ G.ΩD
+    · rw [indD_of_mem hx, indD_of_mem (hiff.2 hx)]
+    · rw [indD_of_notMem hx, indD_of_notMem (fun h => hx (hiff.1 h))]
+  · rw [G.τ.transportL_nmem _ hy, G.τ.transportL_nmem _ hy, smul_zero]
+
 include hρd in
-/-- **`eq:walk-locality` for the family of one cube of `K(h_□)G_□h_□`** (walks `(□, 0)`). -/
+/-- **`eq:walk-locality` for the family of one cube of `1_{Ω_D}K(h_□)G_□h_□`** (walks `(□, 0)`). -/
 theorem famTransport_gwK :
     FamTransport G.τ G.hk (G.τ.transportF1 (N := N) G.X) (G.τ.transportF1 (N := N) G.X) 𝔔
       (fun ω => ω.X) (fun ω => ω.X) (cubeWalk G.hD RW 0 (Nat.zero_le RW))
       (fun (q : {q : Cube G.T G.hM G.hR // (toDomainsDirichlet _ G.hM G.hR G.hD).InD q}) Φ =>
-        oneCubeG G.hD (fun q _ U => gwK hG G.hM G.hR G.hme G.heM G.hD U q) q.1 Φ)
+        oneCubeG G.hD (fun q _ U => gwKc G.hme G.heM G.hD hG U q) q.1 Φ)
       (cubeWalk G.hD' RW 0 (Nat.zero_le RW))
       (fun (q : {q : Cube G.T' G.hM' G.hR' // (toDomainsDirichlet _ G.hM' G.hR' G.hD').InD q}) Φ =>
-        oneCubeG G.hD' (fun q _ U => gwK hG G.hM' G.hR' G.hme G.heM' G.hD' U q) q.1 Φ) :=
+        oneCubeG G.hD' (fun q _ U => gwKc G.hme G.heM' G.hD' hG U q) q.1 Φ) :=
   G.famTransport_oner _ _ 𝔔 RW 0 (Nat.zero_le RW) (by norm_num) _ _ fun q q' hq' Φ Φ' hok f => by
     obtain ⟨c', hc'⟩ := q'
     simp only at hq'
     subst hq'
     simp only [oneCubeG, dif_pos q.2, dif_pos hc', LinearMap.coe_toContinuousLinearMap']
-    exact G.gwK_transport hG hok (hρd _ hok.2.2.1) f
+    exact (congrArg (HL (indD G.T' G.ΩD')) (G.gwK_transport hG hok (hρd _ hok.2.2.1) f)).trans
+      (G.HL_indD_transport _)
 
 include hρd in
 /-- **`eq:walk-locality` for the family of one cube of `P_{□,1}(h_□)G_□h_□`** (walks `(□, 2)`). -/

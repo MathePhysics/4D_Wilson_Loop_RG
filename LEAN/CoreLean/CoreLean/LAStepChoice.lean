@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.DomainPair13
+public import CoreLean.LASpaceChart
 public import CoreLean.LAStepTop
 
 @[expose] public section

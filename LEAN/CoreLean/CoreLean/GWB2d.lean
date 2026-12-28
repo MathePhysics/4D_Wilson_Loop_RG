@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WalkIsWide
 public import CoreLean.GWB2c
 public import CoreLean.GWG2
 public import CoreLean.SupW14
@@ -33,7 +34,7 @@ variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 open Classical in
 /-- The `1`-form cut off where `h_□` vanishes. -/
@@ -103,14 +104,14 @@ open Classical in
 theorem gwG_HB_of_BB {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
     {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q) {Xo : Finset (Bp S)}
     (hXo : ∀ y ∈ Xo, y.1 ∈ enl q 4) {b κ : ℝ} (hb : 0 ≤ b)
-    (hBB : BB (aB S) (dB S) (gOp hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U (hWDir S hM hR hD q))
+    (hBB : BB (aB S) (dB S) (gOpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U (hWDir S hM hR hD q))
       (nrmB1 S) (nrmB S) Xo Finset.univ b 1 κ) :
     HasBlockBound (sourceKind1 (N := N) (S := S)) sourceKind U (gwG hG hM hR hme heM hD U q) (enl q 4)
       (4 * b / SequenceAverages.a0 S ^ 2) 1 κ := by
   have ha0 := SequenceAverages.a0_pos S
   have hnrm : ∀ J (y : Bp S), (sourceKind (N := N) (S := S)).blk U (gwG hG hM hR hme heM hD U q J) y ≤
       (SequenceAverages.a0 S)⁻¹ *
-        nrmB S (gOp hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U (hWDir S hM hR hD q) (hcut hD q J)) y := by
+        nrmB S (gOpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U (hWDir S hM hR hD q) (hcut hD q J)) y := by
     intro J y
     rw [gwG_HL hme heM hD hG U q (HL_hcut hD q J).symm, gwG_eq_gOp hme heM hD hG U hq]
     refine (sourceKind_le_nrmB U _ y).trans ((nrmB_smul_le _ _ y).trans_eq ?_)
@@ -146,7 +147,7 @@ theorem gwG_HB_of_BB {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (Sequenc
       have hv : 0 ≤ WalkLocal.vectorBlockSpacing S y.1 ^ (1 : ℤ) := by
         rw [zpow_one]; exact (WalkLocal.vectorBlockSpacing_pos S y.1).le
       calc (SequenceAverages.a0 S)⁻¹ *
-            nrmB S (gOp hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U (hWDir S hM hR hD q) (hcut hD q f)) y
+            nrmB S (gOpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U (hWDir S hM hR hD q) (hcut hD q f)) y
           ≤ (SequenceAverages.a0 S)⁻¹ * (b * aB S y ^ (1 : ℤ) *
               ∑ y' ∈ Finset.univ, Real.exp (-(κ * dB S y y')) * nrmB1 S (hcut hD q f) y') :=
             mul_le_mul_of_nonneg_left h1 (inv_nonneg.2 ha0.le)

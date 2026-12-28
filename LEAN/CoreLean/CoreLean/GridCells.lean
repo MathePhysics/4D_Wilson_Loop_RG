@@ -1,9 +1,9 @@
 module
 
-public import CoreLean.GridOps
+public import CoreLean.WalkCubeSeq
 public import CoreLean.GridMaps
-public import CoreLean.GridPerm
-public import CoreLean.ParamLocR
+public import CoreLean.WalkDirichletRemainder
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

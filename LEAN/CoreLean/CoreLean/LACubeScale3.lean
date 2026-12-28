@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.LACubeScale2
+public import CoreLean.LACubeParts
+public import CoreLean.LACubeScale
 
 @[expose] public section
 
@@ -80,7 +81,7 @@ theorem part2_triple_box (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     ∀ (E : ℕ → TermFamily (N := N) D.S) (βw : ℕ → ℝ) {j : ℕ} (hj1 : 1 ≤ j) (hjm : j ≤ D.m)
       (c₀' : ZoneChart D.S D.Q (cube0 D.S D.m D.k) j (hjm.trans (Nat.le_of_succ_le D.hm)))
       {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ), E j = T.E →
+    ∀ (T : OldFamily (S := D.S) D.Q j α₀ α₁ E₀ κ), E j = T.E →
       CM * Real.exp (-(1 / 2) * (P₀.δ / 2) * (D.S.L : ℝ) ^ D.S.mM) ≤ min α₀ α₁ →
       1 ≤ P₀.δ / 4 * (D.S.L : ℝ) ^ D.S.mM →
       Cct * (D.η + D.γ₀) ≤ 1 → Cct * (sp D.S.L D.S.k j / sp D.S.L D.S.k D.m) * (D.η + D.γ₀) ≤ min α₀ α₁ →
@@ -237,7 +238,7 @@ theorem part2_triple_direct (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
       (E : ℕ → TermFamily (N := N) D.S) (βw : ℕ → ℝ) {j : ℕ} (hj1 : 1 ≤ j) (hjm : j ≤ D.m)
       (c₀' : ZoneChart D.S D.Q (cube0 D.S D.m D.k) j (hjm.trans (Nat.le_of_succ_le D.hm)))
       {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ), E j = T.E →
+    ∀ (T : OldFamily (S := D.S) D.Q j α₀ α₁ E₀ κ), E j = T.E →
       CM * Real.exp (-(1 / 2) * (P₀.δ / 2) * (D.S.L : ℝ) ^ D.S.mM) ≤ min α₀ α₁ →
       1 ≤ P₀.δ / 4 * (D.S.L : ℝ) ^ D.S.mM →
       Cct * (D.η + D.γ₀) ≤ 1 → Cct * (sp D.S.L D.S.k j / sp D.S.L D.S.k D.m) * (D.η + D.γ₀) ≤ min α₀ α₁ →

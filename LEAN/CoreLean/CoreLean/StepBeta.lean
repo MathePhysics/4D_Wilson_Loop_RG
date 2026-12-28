@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.NearRemainderProof
 public import CoreLean.StepOldInv
 
 @[expose] public section
@@ -94,7 +95,7 @@ theorem beta_real (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
   refine ⟨a₆, ha₆, ?_⟩
   intro S Q hSL hSame hϱb hM hβd j hj1 hj c α₀ α₁ hα₀ hα₁ hα₀a hα₁a E hE hinv hR
   obtain ⟨⟨ϱ, hϱe, hϱ, hmem, hmin, -, hF⟩, -⟩ := H S Q hSL hSame hϱb hM hβd hj1 hj c hα₀ hα₁ hα₀a hα₁a
-  obtain ⟨-, hU, -⟩ := hF (zeroTerms Q j α₀ α₁)
+  obtain ⟨-, hU, -⟩ := hF (zeroTerms Q j α₀ α₁).toOldFamily
   have hϱr : ϱ ≤ Q.P.C_d * cubeEps S Q := hϱe.trans_le (min_le_right _ _)
   -- the sums at the minimal configurations are values of `𝗌`
   have hsum : ∀ B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG, (∀ cb, (B cb : Mat) ∈ G.lie) → ‖B‖ < ϱ →
@@ -110,12 +111,12 @@ theorem beta_real (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     rw [hUw]
     show E X (currentPair S hG X ((zoneE (S := S) c (dataL hG _ B)).gauge w)) z = _
     rw [← currentPair_gauge S hG X _ w fun x => hComplex (hwG x)]
-    exact hinv X hX.1 z ⟨hz, hX.2⟩ _ (hmem B hB X) w hwG
+    exact hinv X hX.1 z ⟨hz, hX.2⟩ _ (hmem B hB X).1 w hwG
   obtain ⟨ε, hε, hR⟩ := hR
   have h0 : ‖(0 : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG)‖ < ϱ := by rw [norm_zero]; exact hϱ
   have h0l : ∀ cb, ((0 : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG) cb : Mat) ∈ G.lie := fun _ => G.zero_mem_lie
   refine (minimal_sums_iv S c E hϱ (lt_min hε hϱ)
-    (fun B hB => polPhi_analyticAt c hE (hB.trans_le hϱr) (hmem B hB)) fun B' hB' hB'n => ?_).2 hsimple
+    (fun B hB => polPhi_analyticAt c hE (hB.trans_le hϱr) fun X => (hmem B hB X).1) fun B' hB' hB'n => ?_).2 hsimple
   have hm1 := hmin B' hB' (hB'n.trans_le (min_le_right _ _))
   have hm0 := hmin 0 h0l h0
   have e : (fun c' => expU (Complex.I • dataL hG _ (0 : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG)
@@ -124,6 +125,43 @@ theorem beta_real (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     show expU (Complex.I • (0 : Mat)) = 1
     rw [smul_zero, expU_zero]
   rw [← hsum B' hB' (hB'n.trans_le (min_le_right _ _)) _ hm1, ← hsum 0 h0l h0 _ hm0]
+  rw [e] at hm0
+  refine hR (fun c' => dataL hG _ B' ((zoneFullBond S Q hj).symm c')) (fun c' => ?_) (fun c' => ?_) _ _ hm1 hm0
+  · rw [dataL_apply]; exact hB' _
+  · rw [dataL_apply]; exact (norm_le_pi_norm B' _).trans (hB'n.le.trans (min_le_left _ _))
+
+/-- **The reality of the coefficient of a family on a class of pairs** (`thm:collected-step`(iii)): the statement of `beta_real` for a family of old terms, whose
+terms are holomorphic along the families of the pairs of its class. -/
+theorem beta_real_old (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set GLN)) (hsimple : SimpleLie hG) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L)
+    (hP₀ : P₀.Good) :
+    ∃ a₆ : ℝ, 0 < a₆ ∧
+    ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ → Q.P.ϱ ≤ Q.layer.ϱb →
+      2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd ≤ Q.P.βb →
+    ∀ {j : ℕ}, 1 ≤ j → ∀ (hj : j ≤ S.k) (c : ZoneChart S Q univ j hj) {α₀ α₁ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ →
+    ∀ {E₀ κ : ℝ} (F : OldFamily Q j α₀ α₁ E₀ κ), RealSums hG S Q.P.aV0 j hj F.E →
+      ∀ P : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ,
+        (∀ B₁ B₂ : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG,
+          polForm S c F.E B₁ B₂ = ∑ b, ∑ b', P b b' * Matrix.trace ((B₁ b : Mat) * (B₂ b' : Mat))) →
+        (∀ b b', P b b' = P b' b) → (∀ b b', (P b b').im = 0) ∧ (Cover.polBeta S Q hj P).im = 0 := by
+  classical
+  obtain ⟨a₆, κs, K, κ', ρ', ρr, ha₆, -, -, -, -, -, H⟩ := minimal_sums_complete G hG hGc hconn R₀ P₀ hP₀
+  refine ⟨a₆, ha₆, ?_⟩
+  intro S Q hSL hSame hϱb hM hβd j hj1 hj c α₀ α₁ hα₀ hα₁ hα₀a hα₁a E₀ κ F hR
+  obtain ⟨⟨ϱ, -, hϱ, -, hmin, -, hF⟩, -⟩ := H S Q hSL hSame hϱb hM hβd hj1 hj c hα₀ hα₁ hα₀a hα₁a
+  obtain ⟨-, hU, -, hF⟩ := hF F
+  obtain ⟨ε, hε, hR⟩ := hR
+  have h0 : ‖(0 : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG)‖ < ϱ := by rw [norm_zero]; exact hϱ
+  have h0l : ∀ cb, ((0 : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG) cb : Mat) ∈ G.lie := fun _ => G.zero_mem_lie
+  refine (hF (lt_min hε hϱ) fun B' hB' hB'n => ?_).2 hsimple
+  have hm1 := hmin B' hB' (hB'n.trans_le (min_le_right _ _))
+  have hm0 := hmin 0 h0l h0
+  have e : (fun c' => expU (Complex.I • dataL hG _ (0 : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG)
+      ((zoneFullBond S Q hj).symm c'))) = fun _ => (1 : GLN) := funext fun c' => by
+    rw [dataL_apply]
+    show expU (Complex.I • (0 : Mat)) = 1
+    rw [smul_zero, expU_zero]
+  rw [← (hU B' hB' (hB'n.trans_le (min_le_right _ _)) _ hm1).2, ← (hU 0 h0l h0 _ hm0).2]
   rw [e] at hm0
   refine hR (fun c' => dataL hG _ B' ((zoneFullBond S Q hj).symm c')) (fun c' => ?_) (fun c' => ?_) _ _ hm1 hm0
   · rw [dataL_apply]; exact hB' _

@@ -193,7 +193,7 @@ theorem one_le_of_mem {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.treate
 theorem disjoint_unionSites {X X' : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ ρ.treated)
     (hX' : X' ∈ ρ.treated) (h : X ≠ X') :
     Disjoint ((C.pi n ℓ.ord_le).unionSites X) ((C.pi n ℓ.ord_le).unionSites X') := by
-  have hd := Cubes.disjoint_of_mem_components (ρ.treated_subset hX) (ρ.treated_subset hX') h
+  have hd := Cubes.disjoint_of_mem_touchComponents (ρ.treated_subset hX) (ρ.treated_subset hX') h
   exact disjoint_left.2 fun x hx hx' ↦ disjoint_left.1 hd (mem_unionSites.1 hx)
     (mem_unionSites.1 hx')
 

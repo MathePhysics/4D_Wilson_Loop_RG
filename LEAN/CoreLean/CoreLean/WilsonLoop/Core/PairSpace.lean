@@ -315,11 +315,11 @@ structure IsPairSpaceConfigRep (C : CubeSystem) (G : GaugeGroup N) (Br : ℝ) (j
   /-- (ii) `a_j² ‖∇_U A'‖_∞ ≤ α₁` on `X`. -/
   grad_le : ∀ x μ ν, plaqCorners x μ ν ⊆ X →
     C.spacing j ^ 2 * ‖Dfw (C.spacing 0 : ℂ) (U.extend 1).toConfig μ (A' ν) x‖ ≤ α₁
-  /-- (iii) The plaquettes of the pair: the positively oriented plaquettes `p_{μν}(x)`, `μ < ν`,
-  of `X` (`plaquettesIn`), the Core's convention; the plaquette of the opposite orientation of a
-  complex configuration is the inverse, and `|V⁻¹ − 1| ≤ ‖V⁻¹‖ |V − 1|`. -/
-  plaq_pair_le : ∀ p ∈ plaquettesIn X,
-    hs (((plaq q.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) ≤ α₀ * (C.spacing 0 / C.spacing j) ^ 2
+  /-- (iii) The plaquettes of the pair: the plaquettes `p_{μν}(x)`, `μ ≠ ν`, of `X` in both
+  orientations (Core, `def:bonds`); for a complex configuration the plaquette of the opposite
+  orientation is the inverse, whose distance from `1` is not that of the plaquette. -/
+  plaq_pair_le : ∀ x μ ν, μ ≠ ν → plaqCorners x μ ν ⊆ X →
+    hs (((plaq q.toConfig μ ν x : GLN) : Mat) - 1) ≤ α₀ * (C.spacing 0 / C.spacing j) ^ 2
 
 /-- **The conditions (i)–(iii) of `def:pair-space`** for a pair `q = (𝐔, 𝐉)` on the bonds of `X`,
 at the scale `j`, with the constants `α₀`, `α₁`, `γ₀`, the number `B_r` and the Hölder exponent
@@ -444,7 +444,7 @@ theorem IsPairSpaceConfigRep.mono (h : IsPairSpaceConfigRep C G Br j α₀ α₁
   form_mem := h.form_mem
   form_le b hb := (h.form_le b hb).trans h₁
   grad_le x μ ν hp := (h.grad_le x μ ν hp).trans h₁
-  plaq_pair_le p hp := (h.plaq_pair_le p hp).trans (mul_le_mul_of_nonneg_right h₀ (sq_nonneg _))
+  plaq_pair_le x μ ν hμν hp := (h.plaq_pair_le x μ ν hμν hp).trans (mul_le_mul_of_nonneg_right h₀ (sq_nonneg _))
 
 /-- The conditions (i)–(iii) weaken as the constants grow, for `B_r ≥ 0`. -/
 theorem IsPairSpaceRep.mono (h : IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ q U A') (hBr : 0 ≤ Br)
@@ -480,7 +480,7 @@ theorem IsPairSpaceConfigRep.restrict (h : IsPairSpaceConfigRep C G Br j α₀ �
       form_mem := fun b hb ↦ h.form_mem b (bondsIn_mono hY hb)
       form_le := fun b hb ↦ h.form_le b (bondsIn_mono hY hb)
       grad_le := fun x μ ν hp ↦ ?_
-      plaq_pair_le := fun p hp ↦ ?_ }
+      plaq_pair_le := fun x μ ν hμν hp ↦ ?_ }
   · rw [PairOn.restrict_U, h.eq]
     simp only [SupportField.restrict, SupportField.extend_of_mem 1 U (bondsIn_mono hY b.2)]
   · rw [SupportField.plaqDev_extend_congr 1 (U.extend 1) _ hp, SupportField.extend_restrict]
@@ -488,8 +488,8 @@ theorem IsPairSpaceConfigRep.restrict (h : IsPairSpaceConfigRep C G Br j α₀ �
   · obtain ⟨hx, hxμ, -, -⟩ := plaqCorners_subset_iff.1 hp
     rw [Dfw_congr _ hU _ _ hx hxμ]
     exact h.grad_le x μ ν (hp.trans hY)
-  · rw [plaq_congr_of_bondsIn (PairOn.toConfig_restrict hY q) (mem_plaquettesIn.1 hp).2]
-    exact h.plaq_pair_le p (plaquettesIn_mono hY hp)
+  · rw [plaq_congr_of_bondsIn (PairOn.toConfig_restrict hY q) hp]
+    exact h.plaq_pair_le x μ ν hμν (hp.trans hY)
 
 /-- **Restriction at the same scale** (Core, `lem:restriction` for `j' = j`): the restriction to
 `Y ⊆ X` of a representative is a representative on `Y`, with the restricted real part, the same
@@ -533,7 +533,7 @@ theorem isPairSpaceConfigRep_trivial (hBr : 0 ≤ Br) (h₀ : 0 ≤ α₀) (h₁
       form_mem := fun _ _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie
       form_le := fun _ _ ↦ by simpa using h₁
       grad_le := fun x μ ν _ ↦ by simpa [Dfw, Ad] using h₁
-      plaq_pair_le := fun p _ ↦ by rw [PairOn.toConfig_trivial, hp]; exact hr }
+      plaq_pair_le := fun x μ ν _ _ ↦ by rw [PairOn.toConfig_trivial, hp (x, μ, ν)]; exact hr }
   · ext1
     simp
   · rw [coe_plaqDev, hc, hp]

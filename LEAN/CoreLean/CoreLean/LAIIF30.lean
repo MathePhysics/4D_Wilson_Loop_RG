@@ -1,8 +1,11 @@
 module
 
+public import CoreLean.DomainPair8
 public import CoreLean.LACubeSeqBridge
 public import CoreLean.LAIIF29
-public import CoreLean.LASpaceChart
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
+public import Mathlib.Topology.UniformSpace.Ascoli
 
 @[expose] public section
 

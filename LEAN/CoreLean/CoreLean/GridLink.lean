@@ -1,6 +1,9 @@
 module
 
-public import CoreLean.GridRDtrans
+public import CoreLean.GridSupTFam
+public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+public import Mathlib.MeasureTheory.Measure.Complex
+public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
 
 @[expose] public section
 

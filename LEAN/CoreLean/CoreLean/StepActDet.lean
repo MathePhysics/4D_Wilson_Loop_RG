@@ -37,7 +37,7 @@ namespace ActStep
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
-  (A : ActStep hG rM F hj hmw hC γ CD)
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD)
 
 /-- The index set of the family of `log(Γ_S/γ_r)` of a step. -/
 def IL (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) :=
@@ -74,6 +74,8 @@ def pset (Br : ℝ) (hBr : 1 ≤ Br) : PairTerms.Setting where
   hC := X.hC
   hM := X.A.hM
   hR := X.A.hR
+  ΩD := 𝒢.ΩD
+  hWd := 𝒢.isWide
   hD := X.A.hD
   ccube := 𝔫.F.ccube
   cE := 𝔫.F.cE

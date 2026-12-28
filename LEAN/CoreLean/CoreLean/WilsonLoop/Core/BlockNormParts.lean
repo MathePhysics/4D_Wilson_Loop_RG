@@ -31,9 +31,9 @@ times the spacing `a₀a_y`.
 
 * `mem_blockOf_blockPoint`, `mem_blockTilde_blockPoint`: a site lies in the block and in the
   enlarged block of its point of `𝐁`.
-* `supSet_add_le`, `continuous_supSet` (the homogeneity is upstream's `supSet_smul`).
+* `supSet_add_le_add`, `continuous_supSet_of` (the homogeneity is upstream's `supSet_smul`).
 * `localHolder_eq_sSup_image`: the local Hölder modulus as the supremum of a finite family;
-  `localHolder_add_le`, `continuous_localHolder_fun` (the homogeneity is upstream's
+  `localHolder_add_le_add`, `continuous_localHolder_fun` (the homogeneity is upstream's
   `localHolder_smul`).
 * `retainedBlockNorm_field_nonneg`, `retainedBlockNorm_field_add_le`,
   `retainedBlockNorm_field_smul`, `continuous_retainedBlockNorm_field`: `N_y` is a seminorm,
@@ -110,7 +110,7 @@ theorem supSet_eq_sSup_image (F : ι → Fine → Mat) (X : Set Fine) :
   congrArg sSup (Set.setOf_exists_mem_and_eq X _)
 
 /-- `‖F + F'‖_{∞,X} ≤ ‖F‖_{∞,X} + ‖F'‖_{∞,X}`. -/
-theorem supSet_add_le (F F' : ι → Fine → Mat) (X : Set Fine) :
+theorem supSet_add_le_add (F F' : ι → Fine → Mat) (X : Set Fine) :
     supSet (F + F') X ≤ supSet F X + supSet F' X := by
   simp only [supSet_eq_sSup_image]
   exact Real.sSup_image_le_add ((Set.toFinite _).image _).bddAbove
@@ -118,7 +118,7 @@ theorem supSet_add_le (F F' : ι → Fine → Mat) (X : Set Fine) :
     fun x _ ↦ norm_add_le (fun i ↦ F i x) (fun i ↦ F' i x)
 
 /-- **`‖F‖_{∞,X}` is continuous in a parameter** in which the values are continuous. -/
-theorem continuous_supSet {X' : Type*} [TopologicalSpace X'] {F : X' → ι → Fine → Mat}
+theorem continuous_supSet_of {X' : Type*} [TopologicalSpace X'] {F : X' → ι → Fine → Mat}
     (hF : ∀ i x, Continuous fun p ↦ F p i x) (X : Set Fine) :
     Continuous fun p ↦ supSet (F p) X := by
   simp only [supSet_eq_sSup_image]
@@ -163,7 +163,7 @@ theorem localHolder_eq_sSup_image (U : Config N (SequenceAverages.N0 S)) (β : �
     exact ⟨j, x, x', γ, hx, hx', hne, hγ, rfl⟩
 
 /-- **The local Hölder modulus is subadditive**: `[F + F']_{β;y} ≤ [F]_{β;y} + [F']_{β;y}`. -/
-theorem localHolder_add_le [Finite ι] (U : Config N (SequenceAverages.N0 S)) (β : ℝ)
+theorem localHolder_add_le_add [Finite ι] (U : Config N (SequenceAverages.N0 S)) (β : ℝ)
     (F F' : ι → Fine → Mat) (y : Bp S) :
     localHolder U β (F + F') y ≤ localHolder U β F y + localHolder U β F' y := by
   have hfin := (Set.finite_univ (α := ι)).prod (holderTriples_finite y)
@@ -232,7 +232,7 @@ theorem retainedBlockNorm_field_add_le (u u' : Fin k → Fine → Mat) (y : Bp S
     add_add_add_comm]
   refine add_le_add (Real.sSup_image_le_add ((Finset.finite_toSet _).image _).bddAbove
     ((Finset.finite_toSet _).image _).bddAbove (fun x _ ↦ hnn u x) (fun x _ ↦ hnn u' x)
-    fun x _ ↦ ?_) (localHolder_add_le U β _ _ y)
+    fun x _ ↦ ?_) (localHolder_add_le_add U β _ _ y)
   rw [add_add_add_comm, ← mul_add, show (fun j : Fin k × Fin 4 ↦ Dfw (a0 S : ℂ) U j.2
     ((u + u') j.1) x) = (fun j ↦ Dfw (a0 S : ℂ) U j.2 (u j.1) x) +
       fun j ↦ Dfw (a0 S : ℂ) U j.2 (u' j.1) x from funext fun j ↦ congrFun (congrFun hD j) x]

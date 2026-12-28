@@ -72,62 +72,62 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 /-- The bilinear form `(B, B') ↦ ⟨H₁ΛB, ΓH₁ΛB'⟩` at the pair `(U, J(U))` of the old sequence. -/
-def prBil (hG : G.LieInput) (S : SeqDom) (n : ℕ) (U : Config N (SequenceAverages.N0 (oldSeq S n))) :
+def prBil (hG : G.LieInput) (S : SeqDom) (n : ℕ) (Ω : Set (Tor (ellT S.L S.mT))) (U : Config N (SequenceAverages.N0 (oldSeq S n))) :
     Form1 N (nn (hS S) S.mT S.k n) →L[ℂ] Form1 N (nn (hS S) S.mT S.k n) →L[ℂ] ℂ :=
   LinearMap.toContinuousLinearMap ((LinearMap.toContinuousLinearMap :
     (Form1 N (nn (hS S) S.mT S.k n) →ₗ[ℂ] ℂ) ≃ₗ[ℂ] _).toLinearMap ∘ₗ
       (((ConcretePairing.pairForm1 (N := N) (n := SequenceAverages.N0 (oldSeq S n)) (aC (oldSeq S n))).compl₂
-        (GammaOp (S := oldSeq S n) hG U ∘ₗ retainedCriticalLiftOne (S := oldSeq S n) hG U ∘ₗ
+        (GammaOp (S := oldSeq S n) hG Ω U ∘ₗ retainedCriticalLiftOne (S := oldSeq S n) (ΩD := Ω) hG U ∘ₗ
           (constraintRowL (N := N) S n).toLinearMap)) ∘ₗ
-        (retainedCriticalLiftOne (S := oldSeq S n) hG U ∘ₗ (constraintRowL (N := N) S n).toLinearMap)))
+        (retainedCriticalLiftOne (S := oldSeq S n) (ΩD := Ω) hG U ∘ₗ (constraintRowL (N := N) S n).toLinearMap)))
 
-lemma prBil_apply (hG : G.LieInput) (S : SeqDom) (n : ℕ) (U : Config N (SequenceAverages.N0 (oldSeq S n)))
+lemma prBil_apply (hG : G.LieInput) (S : SeqDom) (n : ℕ) (Ω : Set (Tor (ellT S.L S.mT))) (U : Config N (SequenceAverages.N0 (oldSeq S n)))
     (X Y : Form1 N (nn (hS S) S.mT S.k n)) :
-    prBil hG S n U X Y = ConcretePairing.pairForm1 (aC (oldSeq S n))
-      (retainedCriticalLiftOne (S := oldSeq S n) hG U (constraintRowL S n X))
-      (GammaOp (S := oldSeq S n) hG U (retainedCriticalLiftOne (S := oldSeq S n) hG U (constraintRowL S n Y))) := by
+    prBil hG S n Ω U X Y = ConcretePairing.pairForm1 (aC (oldSeq S n))
+      (retainedCriticalLiftOne (S := oldSeq S n) (ΩD := Ω) hG U (constraintRowL S n X))
+      (GammaOp (S := oldSeq S n) hG Ω U (retainedCriticalLiftOne (S := oldSeq S n) (ΩD := Ω) hG U (constraintRowL S n Y))) := by
   simp only [prBil, LinearMap.coe_toContinuousLinearMap', LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
     LinearMap.compl₂_apply, ContinuousLinearMap.coe_coe]
 
 /-- The functional `B ↦ ⟨H₁ΛB, 𝐉⟩` at the pair `(U, J(U))` of the old sequence. -/
-def prCur (hG : G.LieInput) (S : SeqDom) (n : ℕ) (U : Config N (SequenceAverages.N0 (oldSeq S n))) :
+def prCur (hG : G.LieInput) (S : SeqDom) (n : ℕ) (Ω : Set (Tor (ellT S.L S.mT))) (U : Config N (SequenceAverages.N0 (oldSeq S n))) :
     Form1 N (nn (hS S) S.mT S.k n) →L[ℂ] ℂ :=
   LinearMap.toContinuousLinearMap
     (((ConcretePairing.pairForm1 (N := N) (n := SequenceAverages.N0 (oldSeq S n)) (aC (oldSeq S n))).flip
       (current (aC (oldSeq S n)) hG U)) ∘ₗ
-      (retainedCriticalLiftOne (S := oldSeq S n) hG U ∘ₗ (constraintRowL (N := N) S n).toLinearMap))
+      (retainedCriticalLiftOne (S := oldSeq S n) (ΩD := Ω) hG U ∘ₗ (constraintRowL (N := N) S n).toLinearMap))
 
-lemma prCur_apply (hG : G.LieInput) (S : SeqDom) (n : ℕ) (U : Config N (SequenceAverages.N0 (oldSeq S n)))
+lemma prCur_apply (hG : G.LieInput) (S : SeqDom) (n : ℕ) (Ω : Set (Tor (ellT S.L S.mT))) (U : Config N (SequenceAverages.N0 (oldSeq S n)))
     (X : Form1 N (nn (hS S) S.mT S.k n)) :
-    prCur hG S n U X = ConcretePairing.pairForm1 (aC (oldSeq S n))
-      (retainedCriticalLiftOne (S := oldSeq S n) hG U (constraintRowL S n X)) (current (aC (oldSeq S n)) hG U) := rfl
+    prCur hG S n Ω U X = ConcretePairing.pairForm1 (aC (oldSeq S n))
+      (retainedCriticalLiftOne (S := oldSeq S n) (ΩD := Ω) hG U (constraintRowL S n X)) (current (aC (oldSeq S n)) hG U) := rfl
 
 /-- **The unit form at the background** (the right side of `unitForm_eq_gamma`):
 `⟨H₁ΛB, ΓH₁ΛB⟩ − 2⟨H₁ΛhC̃^{(2)}(B), 𝐉⟩ + 𝐆^{(2)}(B)`. -/
-def uQuad (hG : G.LieInput) (S : SeqDom) (n : ℕ) {rM : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
+def uQuad (hG : G.LieInput) (S : SeqDom) (n : ℕ) (Ω : Set (Tor (ellT S.L S.mT))) {rM : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) (B : Form1 N (nn (hS S) S.mT S.k n)) : ℂ :=
   ConcretePairing.pairForm1 (aC (oldSeq S n))
-      (retainedCriticalLiftOne (S := oldSeq S n) hG U (constraintRowL S n B))
-      (GammaOp (S := oldSeq S n) hG U (retainedCriticalLiftOne (S := oldSeq S n) hG U (constraintRowL S n B))) -
+      (retainedCriticalLiftOne (S := oldSeq S n) (ΩD := Ω) hG U (constraintRowL S n B))
+      (GammaOp (S := oldSeq S n) hG Ω U (retainedCriticalLiftOne (S := oldSeq S n) (ΩD := Ω) hG U (constraintRowL S n B))) -
     2 * ConcretePairing.pairForm1 (aC (oldSeq S n))
-      (retainedCriticalLiftOne (S := oldSeq S n) hG U (constraintRowL S n (σ.hmap fun c => σ.Ct2 B c)))
+      (retainedCriticalLiftOne (S := oldSeq S n) (ΩD := Ω) hG U (constraintRowL S n (σ.hmap fun c => σ.Ct2 B c)))
       (current (aC (oldSeq S n)) hG U) +
     G2 S n σ.Vref B
 
 open Classical in
 /-- **The unit form at the background is a quadratic form**: `uQuad(B) = Q(B, B)`. -/
-theorem uQuad_eq_bil (hG : G.LieInput) (S : SeqDom) (n : ℕ) {rM : ℝ}
+theorem uQuad_eq_bil (hG : G.LieInput) (S : SeqDom) {Ω : Set (Tor (ellT S.L S.mT))} (n : ℕ) {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n) (U : Config N (SequenceAverages.N0 (oldSeq S n)))
     (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hj : n < S.k) (hrM : 0 < rM) :
     ∃ Q : Form1 N (nn (hS S) S.mT S.k n) →L[ℂ] Form1 N (nn (hS S) S.mT S.k n) →L[ℂ] ℂ,
-      ∀ B, uQuad hG S n σ U B = Q B B := by
-  set D2 := fderiv ℂ (fderiv ℂ (fun B => prCur hG S n U (σ.hmap (Dset σ (a7 (hS S) rM) B)))) 0
+      ∀ B, uQuad hG S n Ω σ U B = Q B B := by
+  set D2 := fderiv ℂ (fderiv ℂ (fun B => prCur hG S n Ω U (σ.hmap (Dset σ (a7 (hS S) rM) B)))) 0
   set F := Finset.univ.filter (fun y : Site (nn (hS S) S.mT S.k (n + 1)) => levelPoint S (n + 1) y ∈ S.Γ (n + 1))
   set Fx := Finset.univ.filter (fun x : Pts (hS S) => offP (hS S) x ≠ 0)
-  refine ⟨prBil hG S n U - (2 : ℂ) • ((2 : ℂ)⁻¹ • D2) +
+  refine ⟨prBil hG S n Ω U - (2 : ℂ) • ((2 : ℂ)⁻¹ • D2) +
     ∑ y ∈ F, ∑ x ∈ Fx, (trBil (N := N)).bilinearComp (Btil σ.Vref (up (hS S) S.mT S.k n y) (hS S) x)
       (Btil σ.Vref (up (hS S) S.mT S.k n y) (hS S) x), fun B => ?_⟩
-  have hC := secondPart_comp_hD σ hh hmT hj hrM (prCur hG S n U) B
+  have hC := secondPart_comp_hD σ hh hmT hj hrM (prCur hG S n Ω U) B
   rw [prCur_apply] at hC
   unfold uQuad
   rw [← hC, ← prBil_apply]
@@ -137,20 +137,21 @@ theorem uQuad_eq_bil (hG : G.LieInput) (S : SeqDom) (n : ℕ) {rM : ℝ}
 
 /-- **`T₂E_g = −½g⁻²q` and `E_g − T₂E_g = g⁻²·gBracket(gCA)`**: for a function `E_g` of `A` which is
 `−½g⁻²uQuad(gCA) + g⁻²·gBracket(gCA)`, under the hypotheses of `gBracket_cubic`. -/
-theorem Eg_T2 (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) {rM : ℝ}
+theorem Eg_T2 (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM)
+    {Ω : Set (Tor (ellT (oldSeq (reblockOf S m₁ hm) n).L (oldSeq (reblockOf S m₁ hm) n).mT))} {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆ Ω)
     (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hj : n < S.k) (hrM : 0 < rM)
     (hW : AnalyticAt ℂ (Wfun hG d) 0 ∧ RetainedPotentialCubic (Wfun hG d))
     (hgood : ∀ y : Site (nn (hS S) S.mT S.k (n + 1)), levelPoint S (n + 1) y ∈ S.Γ (n + 1) →
       GoodAt σ.Vref (up (hS S) S.mT S.k n y) (hS S))
     (g : ℝ) (Eg : Form1 N (nn (hS S) S.mT S.k n) → ℂ)
-    (hEg : ∀ A, Eg A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • A)) +
+    (hEg : ∀ A, Eg A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n Ω σ U (σ.Cmap ((g : ℂ) • A)) +
       ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n m₁ hm σ U d (σ.Cmap ((g : ℂ) • A))) (A : Form1 N (nn (hS S) S.mT S.k n)) :
-    T2 Eg A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • A)) ∧
+    T2 Eg A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n Ω σ U (σ.Cmap ((g : ℂ) • A)) ∧
       Eg A - T2 Eg A = ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n m₁ hm σ U d (σ.Cmap ((g : ℂ) • A)) := by
-  obtain ⟨Q, hQ⟩ := uQuad_eq_bil hG S n σ U hh hmT hj hrM
+  obtain ⟨Q, hQ⟩ := uQuad_eq_bil (Ω := Ω) hG S n σ U hh hmT hj hrM
   set L : Form1 N (nn (hS S) S.mT S.k n) →L[ℂ] Form1 N (nn (hS S) S.mT S.k n) :=
     (LinearMap.toContinuousLinearMap (CmapL σ)).comp ((g : ℂ) • ContinuousLinearMap.id ℂ _)
   have hL : ∀ A, L A = σ.Cmap ((g : ℂ) • A) := fun A => rfl
@@ -164,7 +165,7 @@ theorem Eg_T2 (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM)
       ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n m₁ hm σ U d (L x) := by
     funext x
     rw [hEg x, ContinuousLinearMap.bilinearComp_apply, ← hQ, hL]
-  have hT : T2 Eg A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • A)) := by
+  have hT : T2 Eg A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n Ω σ U (σ.Cmap ((g : ℂ) • A)) := by
     rw [hE, T2_quad_add_cubic _ hcLd hcL, ContinuousLinearMap.bilinearComp_apply, ← hQ, hL]
   refine ⟨hT, ?_⟩
   rw [hT, hEg A]

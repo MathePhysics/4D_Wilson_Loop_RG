@@ -44,17 +44,17 @@ theorem Bprime_analyticAt_of {h m k j : ℕ} {rM : ℝ} (σ : CoordSetting G (r0
     (L.analyticAt A))
 
 /-- **The layer norm of the rows `PΛB'(gA)` is at most `‖P‖((1 + K)‖gA‖ + K((1 + K)‖gA‖)²)`.** -/
-theorem rows_layerNorm_le (hG : G.LieInput) (S : SeqDom) (n : ℕ) {rM : ℝ}
+theorem rows_layerNorm_le (hG : G.LieInput) (S : SeqDom) (n : ℕ) {Ω : Set (Tor (ellT S.L S.mT))} {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n) (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hj : n < S.k)
     (hrM : 0 < rM) (B : Form1 N (nn (hS S) S.mT S.k n))
     (hB : (1 + 2 * Lr (hS S) ^ 3 * Cul (hS S) rM) * ‖B‖ ≤ a7 (hS S) rM) :
-    retainedLinearisingLayerNorm (S := oldSeq S n) Set.univ (fun _ => 1)
-        (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG (constraintRowL S n (Bprime σ B))) ≤
+    retainedLinearisingLayerNorm (S := oldSeq S n) Ω (fun _ => 1)
+        (rowsProj (ι := retainedLayerBonds (oldSeq S n) Ω) hG (constraintRowL S n (Bprime σ B))) ≤
       ‖(G.lieCSubmodule hG).subtypeL.comp (RetainedSmallField.lieCProj hG)‖ *
         ((1 + 2 * Lr (hS S) ^ 3 * Cul (hS S) rM) * ‖B‖ +
           2 * Lr (hS S) ^ 3 * Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ 3 * Cul (hS S) rM) * ‖B‖) ^ 2) := by
-  have h1 := WalkFamilies.layerNorm_rowsProj_le (S := oldSeq S n) hG (constraintRowL S n (Bprime σ B))
-  have h2 := layerNorm_constraintRow_le S n (Bprime σ B)
+  have h1 := WalkFamilies.layerNorm_rowsProj_le (S := oldSeq S n) hG (constraintRowL S n (ΩD := Ω) (Bprime σ B))
+  have h2 := layerNorm_constraintRow_le S n (Ω := Ω) (Bprime σ B)
   have h3 := norm_Bprime_quad σ hh hmT hj hrM B hB
   refine h1.trans (mul_le_mul_of_nonneg_left (h2.trans h3) (norm_nonneg _))
 

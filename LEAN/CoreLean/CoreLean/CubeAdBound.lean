@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.CubeBase
 public import CoreLean.CubeZGood
 
 @[expose] public section

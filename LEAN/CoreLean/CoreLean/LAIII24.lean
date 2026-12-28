@@ -42,7 +42,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 /-- **The terms of a constituent from a bound of its function at the fields with bounds** (see the module
 documentation). -/
 theorem consTQ_bound_field {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -87,7 +87,7 @@ theorem consTQ_bound_field {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ 
     (iX : ℕ) (hj : ∀ x ∈ RetainedSmallField.fineSet (TT) X,
       i ≤ ((TT).toDomSeq).sc x ∧ 1 ≤ ((TT).toDomSeq).sc x ∧ ((TT).toDomSeq).sc x ≤ iX)
     {η : ℝ} (hη : 20 * C₁₉ * (TT).toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κ₁) * Bb *
-      Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ^ (n - iX - 1) ≤ η)
+      Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ^ (n - iX - 1) ≤ η)
     -- the bound of the function at the fields with bounds
     {F₀ : ℝ} (hKB : ∀ H₀ : Form1 N (SequenceAverages.N0 (TT)), (∀ μ x, H₀ μ x ∈ G.lieC) →
       RetainedSmallField.FieldBounds (TT) X i Ub β η H₀ → ‖K H₀‖ ≤ F₀) :
@@ -111,7 +111,7 @@ theorem consTQ_bound_field {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ 
   refine consTQ_bound S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn C hCL cset bset rM g U v K A hPF hLoc hMono
     hc₁₂ hκ1 hκ₁ hv hskew hadm h𝔟 h𝔟s CS hCS hK hKan fun p hp => ?_
   have hp' : ∀ c, ‖p c‖ < Real.exp κ₁ := fun c => (hp c).trans (Real.exp_lt_exp.2 hκ₁)
-  have hFB := fieldBounds_decay hG hPF hC₁₉ hL h27 hθ hr (centreSigma0 S n mw hmw' hC hmn C) hσ₀P U p v hv hskew hadm hp'
+  have hFB := fieldBounds_decay hG hPF hC₁₉ hL hθ hr (centreSigma0 S n mw hmw' hC hmn C) hσ₀P U p v hv hskew hadm hp'
     (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (centreSigma0 S n mw hmw' hC hmn C))
       (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move U v) A))
     (fun c => h𝔟 c.val) (h𝔟s _ le_rfl) hlayer hBb0 hBb hc1 hL9 hβ hN iX hj hAd

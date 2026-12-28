@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.RealPointsConvex
+public import CoreLean.CubeObjects
 public import CoreLean.CubeBallSet
 
 @[expose] public section

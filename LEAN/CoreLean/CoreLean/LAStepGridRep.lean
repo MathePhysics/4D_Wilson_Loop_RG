@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.SS6d
-public import CoreLean.LAStepRep
+public import CoreLean.LAIIF31
+public import CoreLean.LAIIF26
 public import CoreLean.LASpaceChoicePush
 public import CoreLean.LAStepGridGeo
 public import CoreLean.LAIIF38
@@ -304,8 +304,8 @@ variable {G : GaugeGroup N} {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedCon
   {mw : ℕ} {hmw : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw} {hj : n < 𝒢.S.k}
   {hmw' : mw ≤ (oldSeq 𝒢'.S n).mM} {hC' : RetainedBaseCells (oldSeq 𝒢'.S n) mw} {hj' : n < 𝒢'.S.k}
   {γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ : ℝ}
-  {O : StepObjs hG rM F hj hmw hC 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
-  {O' : StepObjs hG rM F hj' hmw' hC' 𝒢'.Q 𝒢'.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇} {Z : Set 𝒢.Tr} {Z' : Set 𝒢'.Tr}
+  {ΩD : Set (Tor (ellT (WalkFamilies.walkSeq 𝒢.S n mw hmw hC).L (WalkFamilies.walkSeq 𝒢.S n mw hmw hC).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw hC ΩD 𝒢.Q 𝒢.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+  {ΩD' : Set (Tor (ellT (WalkFamilies.walkSeq 𝒢'.S n mw hmw' hC').L (WalkFamilies.walkSeq 𝒢'.S n mw hmw' hC').mT))} [Fact (𝒢'.S.IsWide ΩD')] {O' : StepObjs hG rM F hj' hmw' hC' ΩD' 𝒢'.Q 𝒢'.D.U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇} {Z : Set 𝒢.Tr} {Z' : Set 𝒢'.Tr}
   (D : StepGrid 𝒢 𝒢' O O' Z Z')
 
 include D
@@ -315,6 +315,10 @@ lemma sub_X : fineSet D.W.T Z ⊆ D.W.X := GridMaps.sub_nearZ 𝒢.S n Z
 
 /-- The image of the fine sites of `Z`. -/
 lemma onto_T : D.W.τ.map '' fineSet D.W.T Z = fineSet D.W.T' Z' := D.onto
+
+/-- **The transported pair** of a pair on `Z`, as a pair on `Z'` of the second setting. -/
+def push (q : PairOn (N := N) 𝒢.S Z) : PairOn (N := N) 𝒢'.S Z' :=
+  pairPush (G := D.W) D.sub_X D.onto_T q
 
 omit D in
 /-- The second pair setting is the transport of the first one. -/
@@ -362,8 +366,8 @@ theorem exists_rep (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set
     {U : SupportedConfig 𝒢.S (fineSet 𝒢.S Z) N} {A' : XBonds 𝒢.S Z → Matrix (Fin N) (Fin N) ℂ}
     {K : Form2 N (SequenceAverages.N0 𝒢.S)} {ψ : Form0 N (SequenceAverages.N0 𝒢.S)}
     {p : Form1 N (SequenceAverages.N0 𝒢.S)} (hr : 𝒢.StepRep 𝒢.Q.Br 𝒢.Q.one_le_Br Z α₀ α₁ q U A' K ψ p) :
-    𝒢'.StepRep 𝒢'.Q.Br 𝒢'.Q.one_le_Br Z' α₀ α₁ (pairPush (G := D.W) D.sub_X D.onto_T q)
-      (pairPush (G := D.W) (N := N) D.sub_X D.onto_T (U, A')).1 (pairPush (G := D.W) (N := N) D.sub_X D.onto_T (U, A')).2
+    𝒢'.StepRep 𝒢'.Q.Br 𝒢'.Q.one_le_Br Z' α₀ α₁ (D.push q)
+      (D.push (U, A')).1 (D.push (U, A')).2
       (fun μ ν => D.W.τ.transport (fineSet D.W.T Z) 0 (K (D.W.τ.σ.symm μ) (D.W.τ.σ.symm ν))) (D.W.τ.transport (fineSet D.W.T Z) 0 ψ)
       (fun μ => D.W.τ.transport (fineSet D.W.T Z) 0 (p (D.W.τ.σ.symm μ))) := by
   have hL28 : 28 ≤ 𝒢.S.L := by rw [𝒢.L_eq]; exact D.L_ge

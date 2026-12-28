@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.NearFunctionDef
 public import CoreLean.PolarisationDecayGeom
+public import CoreLean.NearGraphDist
 
 @[expose] public section
 

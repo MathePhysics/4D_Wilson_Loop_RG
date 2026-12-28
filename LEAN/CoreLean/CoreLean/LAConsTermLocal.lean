@@ -1,8 +1,8 @@
 module
 
+public import CoreLean.DetBound
 public import CoreLean.LAConsFQLocal
 public import CoreLean.LAConsTermQuad
-public import CoreLean.ParamTermCongr
 
 @[expose] public section
 
@@ -38,7 +38,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 
 /-- **The function of a constituent is holomorphic in the parameters** (see the module documentation). -/
 theorem consFQ_analyticAt_s {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}
@@ -99,7 +99,7 @@ theorem consFQ_analyticAt_s {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤
 
 /-- **The terms of a constituent are local** (see the module documentation). -/
 theorem consTQ_local {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}
@@ -124,7 +124,8 @@ theorem consTQ_local {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R
       (YSigma (S := TT) S.mM n (centreYc S n mw hmw' hC C) (finT (liftF (centreSigma0 S n mw hmw' hC hmn C) σ) : Set (Tor (ellT (TT).L (TT).mT))))
       (Quad.move U₂ v₂))
     (hEq : (Quad.move U₁ v₁).EqOn (Quad.move U₂ v₂)
-      (YSigma (S := TT) S.mM n (centreYc S n mw hmw' hC C) (finT (liftF (centreSigma0 S n mw hmw' hC hmn C) σ) : Set (Tor (ellT (TT).L (TT).mT)))))
+      (YSigma (S := TT) S.mM n (centreYc S n mw hmw' hC C) (finT (liftF (centreSigma0 S n mw hmw' hC hmn C) σ) : Set (Tor (ellT (TT).L (TT).mT))) ∩
+        walkZone hD RW))
     (A₁ A₂ : Form1 N (nn (hS S) S.mT S.k n))
     (h𝔟₁ : Real.exp (112 * κp) * retainedTripleSetLayerNorm (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (finT (liftF (centreSigma0 S n mw hmw' hC hmn C) σ)))
       (fun _ => 1) (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (finT (liftF (centreSigma0 S n mw hmw' hC hmn C) σ)))

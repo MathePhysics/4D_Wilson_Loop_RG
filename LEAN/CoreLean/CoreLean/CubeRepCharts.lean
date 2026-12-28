@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.CubeWBound
+public import CoreLean.CubeBlockCharts
+public import CoreLean.CubeHRep
 public import CoreLean.CubeDerivedRep
 
 @[expose] public section

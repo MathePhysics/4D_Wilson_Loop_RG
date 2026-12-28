@@ -95,7 +95,7 @@ lemma DeltaS_gauge_T (T : SeqDom) (U : Config N (SequenceAverages.N0 T)) (u : Si
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ (Fine → Mat)
@@ -158,37 +158,38 @@ theorem Z12_gauge {G : GaugeGroup N} (hG : G.LieInput) {q : Cube S hM hR}
     (U : Config N (SequenceAverages.N0 S)) (u : Fine → GLN) (huG : ∀ x, u x ∈ G.complexified)
     (hQU : ConeHyp q U) (hQV : ConeHyp q (U.gauge u)) (f : Fine → Mat) :
     (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) (U.gauge u) *
-        Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) (U.gauge u) *
+        Gqaop hM hR hme heM hD hq (U.gauge u) *
           Q1op hG hM hR hme heM hD q (U.gauge u) : Op) (fun x => Ad (u x) (f x)) =
       (fun x => Ad (u x) ((Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-        Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Q1op hG hM hR hme heM hD q U : Op) f x)) ∧
+        Gqaop hM hR hme heM hD hq U * Q1op hG hM hR hme heM hD q U : Op) f x)) ∧
     (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) (U.gauge u) *
-        Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) (U.gauge u) *
-          Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) (U.gauge u) *
+        Gqaop hM hR hme heM hD hq (U.gauge u) *
+          Gqaop hM hR hme heM hD hq (U.gauge u) *
             Q1op hG hM hR hme heM hD q (U.gauge u) : Op) (fun x => Ad (u x) (f x)) =
       (fun x => Ad (u x) ((Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-        Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
+        Gqaop hM hR hme heM hD hq U * Gqaop hM hR hme heM hD hq U *
           Q1op hG hM hR hme heM hD q U : Op) f x)) := by
   have hn2 : ∀ l, 4 * hS S + 2 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l := fun l => le_trans (by omega) (hnn l)
   have hsupp : ∀ (g : Fine → Mat) (V : Config N (SequenceAverages.N0 S)) x,
       x ∉ cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM →
       Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq V
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) V)
-        (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) g x = 0 :=
+        (scalarCubeDir (S := S) hM hR hme heM hD q) g x = 0 :=
     fun g V x hx => Gp'_supp (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) V
-      (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) g hx
+      (scalarCubeDir (S := S) hM hR hme heM hD q) g
+      (fun h => hx (scalarCubeDir_subset_cube hM hR hme heM hD hq h))
   have hQ1 := Q1op_gauge hme heM hD hG hq he hnn U u huG hQU hQV f
   have hG1 := cubeGp'_gauge hme heM hD hq he hmM U u hQU hQV (Q1op hG hM hR hme heM hD q U f)
   have hG2 := cubeGp'_gauge hme heM hD hq he hmM U u hQU hQV
     (Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
       (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U)
-      (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Q1op hG hM hR hme heM hD q U f))
+      (scalarCubeDir (S := S) hM hR hme heM hD q) (Q1op hG hM hR hme heM hD q U f))
   have h1 := (congrArg (Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (U.gauge u)
     (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (U.gauge u))
-    (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) hQ1).trans hG1
+    (scalarCubeDir (S := S) hM hR hme heM hD q)) hQ1).trans hG1
   have h2 := (congrArg (Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (U.gauge u)
     (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (U.gauge u))
-    (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) h1).trans hG2
+    (scalarCubeDir (S := S) hM hR hme heM hD q)) h1).trans hG2
   have hZ1 := (congrArg (Zq hM hR (inD_of_inDdir S hM hR hD hq) hme heM (U.gauge u)) h1).trans
     (Zq_gauge hme heM hD hq he hmM hn2 U u hQU hQV _ (fun x hx => hsupp _ _ x hx))
   have hZ2 := (congrArg (Zq hM hR (inD_of_inDdir S hM hR hD hq) hme heM (U.gauge u)) h2).trans

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LocalUnitsProof
 public import CoreLean.SA2a
 
 @[expose] public section

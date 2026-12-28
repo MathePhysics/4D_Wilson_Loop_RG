@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LAIIFC28
 public import CoreLean.LALayerCrit
 
 @[expose] public section
@@ -76,7 +77,7 @@ theorem layer_h1 {m₁ R₁ : ℕ} (hSize : 2 ≤ R₁ * R₀.L ^ m₁) (hBox : 
       {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM}
       {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw}
       {hj : n < 𝒢.S.k} {γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ : ℝ}
-      {O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
       {gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
         CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁)
           (baseSite 𝒢.S m k.1)}
@@ -89,7 +90,7 @@ theorem layer_h1 {m₁ R₁ : ℕ} (hSize : 2 ≤ R₁ * R₀.L ^ m₁) (hBox : 
       -- the family of pairs with one gauge field and its data
       {Ep : Type} [NormedAddCommGroup Ep] [NormedSpace ℂ Ep] [FiniteDimensional ℂ Ep]
       (rf : Ep → PairOn (N := N) 𝒢.S Y) {Vp : Set Ep} (hVp : IsOpen Vp) (hrl : ∀ t ∈ Vp, ∀ b, (rf t).2 b ∈ G.lieC)
-      (cf : ∀ t ∈ Vp, LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hj hmc hRS c (cellsOf 𝒢.S n hmn Y) (restrictPairTo 𝒢.S Y Yc (rf t)))
+      (cf : ∀ t ∈ Vp, LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hj hmc hRS 𝒢.Wp c (cellsOf 𝒢.S n hmn Y) (restrictPairTo 𝒢.S Y Yc (rf t)))
       (U : Config N (SequenceAverages.N0 𝒢.S)) (A'f : Ep → XBonds 𝒢.S Yc → Mat)
       (Kf : Ep → Form2 N (SequenceAverages.N0 𝒢.S)) (ψf : Ep → Form0 N (SequenceAverages.N0 𝒢.S))
       (pf : Ep → Form1 N (SequenceAverages.N0 𝒢.S))
@@ -97,6 +98,7 @@ theorem layer_h1 {m₁ R₁ : ℕ} (hSize : 2 ≤ R₁ * R₀.L ^ m₁) (hBox : 
       (hcA : ∀ t (ht : t ∈ Vp), ∀ b : XBonds 𝒢.S Yc, (cf t ht).A' b.val.1 b.val.2 = A'f t b)
       (hcK : ∀ t (ht : t ∈ Vp), (cf t ht).K = Kf t) (hcψ : ∀ t (ht : t ∈ Vp), (cf t ht).ψ = ψf t)
       (hcp : ∀ t (ht : t ∈ Vp), (cf t ht).p = pf t)
+      (hargs : ∀ t ∈ Vp, PairArgs 𝒢.OD 𝒞.T Yc (restrictPairTo 𝒢.S Y Yc (rf t)) Ux)
       (hmem : ∀ t ∈ Vp, ((formValue 𝒢.S Yc (A'f t), Kf t, ψf t,
         (repQuad 𝒢.S n mw hmw' hC (restrictPairTo 𝒢.S Y Yc (rf t)) Ux (Kf t) (ψf t) (pf t)).p) : Q4) ∈
           lieCQuadSub (S := TT) G hG)
@@ -141,9 +143,9 @@ theorem layer_h1 {m₁ R₁ : ℕ} (hSize : 2 ≤ R₁ * R₀.L ^ m₁) (hBox : 
   obtain ⟨cs', hcs', HLT⟩ := layer_terms G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM hSize hBox
   refine hcon ⟨cs', a₆, c₁₅, cq, Cb, hcs', ha₆, hc₁₅, hcq, hCb, ?_⟩
   clear hcon
-  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 F mw hmw' hC hj γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ O gp CS δ₀ cQ crl cΓ c₁₁
+  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 F mw hmw' hC hj γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ ΩD hWD O gp CS δ₀ cQ crl cΓ c₁₁
     cdp am α₀ α₁ cs c H W hcs hcQ ham0 ham ham44 hmm1 hF256 ρ E₀ 𝒞 hE₀ η hη hη6 hmc hRS hmn Y hY Ep _ _ _ rf Vp hVp hrl cf U
-    A'f Kf ψf pf hcU hcA hcK hcψ hcp hmem t₀ ht₀ hAn hadm₀ A₀ r₁ hr0 hra hrs hηB' hA₀r i σ hi Y₀ hY₀Y hCi hσ
+    A'f Kf ψf pf hcU hcA hcK hcψ hcp hargs hmem t₀ ht₀ hAn hadm₀ A₀ r₁ hr0 hra hrs hηB' hA₀r i σ hi Y₀ hY₀Y hCi hσ
   subst hσ
   refine Classical.byContradiction fun hcon => ?_
   have hsz := H.sizes
@@ -216,6 +218,7 @@ theorem layer_h1 {m₁ R₁ : ℕ} (hSize : 2 ≤ R₁ * R₀.L ^ m₁) (hBox : 
     exact h
   have hXY : X ⊆ Yc := (hTm t₀ ht₀).1
   have hrepX := fun t ht => (hTm t ht).2
+  have hargX := fun t ht => (hargs t ht).hat hmn j X z hτ' hsubX
   have hUU : ∀ μ x, x ∈ SequenceOperators.bondsOf (fineSet 𝒢.S X) μ →
       Uc μ x = supportedConfigValue 𝒢.S (fineSet 𝒢.S X) (restrictRealTo 𝒢.S Yc X Ux) μ x := fun μ x hx =>
     (support_config_value_on 𝒢.S (fineSet 𝒢.S X) Uc μ x hx).symm
@@ -226,12 +229,15 @@ theorem layer_h1 {m₁ R₁ : ℕ} (hSize : 2 ≤ R₁ * R₀.L ^ m₁) (hBox : 
     · exact hUG' _ _
     · exact G.carrier.one_mem
   -- the second entries at the interior bonds, and the coordinates of the restrictions cut off
-  have hJ : ∀ t ∈ Vp, ∀ μ x, IsInteriorBond 𝒢.S (fineSet 𝒢.S Yc) μ x →
+  have hXW : fineSet 𝒢.S X ⊆ fineSet 𝒢.S (Yc ∩ latSupport 𝒢.S 𝒢.Wp) := fun y hy => ⟨hXY hy, ef_mem_latSupport.2
+    (𝒢.nearP y _ (𝒢.S.Ω_anti hj1 ((𝒢.OD.Λ_sub j hj1 hjn).2 (hXΛ hy))) (by rw [dist_self]; exact (gridSide_pos 𝒢.S 𝒢.S.mM 1).le))⟩
+  have hJ : ∀ t ∈ Vp, ∀ μ x, IsInteriorBond 𝒢.S (fineSet 𝒢.S (Yc ∩ latSupport 𝒢.S 𝒢.Wp)) μ x →
       formValue 𝒢.S Yc (restrictPairTo 𝒢.S Y Yc (rf t)).2 μ x =
         Ds2 (aC 𝒢.S) U (Kf t) μ x + D0 (aC 𝒢.S) U (ψf t) μ x + pf t μ x := fun t ht μ x hb => by
     have h1 := (cf t ht).hJ μ x hb
     rw [hcU t ht, hcK t ht, hcψ t ht, hcp t ht] at h1
-    exact (dite_eq_left hb.1).trans (((cf t ht).hq2 ⟨(μ, x), hb.1⟩).trans h1)
+    exact (dite_eq_left (⟨hb.1.1.1, hb.1.2.1⟩ : _ ∧ _)).trans
+      (((cf t ht).hq2 ⟨(μ, x), ⟨hb.1.1.1, hb.1.2.1⟩⟩).trans h1)
   have hqf : ∀ e ∈ (Prod.fst ⁻¹' Vp : Set (Ep × 𝒢.Fld)), DifferentiableAt ℂ
       (fun e' : Ep × 𝒢.Fld => pairCoords 𝒢.S (cutSecond 𝒢.S X (restrictPairTo 𝒢.S Yc X (restrictPairTo 𝒢.S Y Yc (rf e'.1))))) e :=
     fun e he => by
@@ -240,7 +246,7 @@ theorem layer_h1 {m₁ R₁ : ℕ} (hSize : 2 ≤ R₁ * R₀.L ^ m₁) (hBox : 
       (Filter.eventually_of_mem (hVp.mem_nhds he) hrep) (analyticAt_pi_iff.1 hA1')
     refine cutSecond_coords_differentiableAt 𝒢.S (fun e' : Ep × 𝒢.Fld => restrictPairTo 𝒢.S Yc X (restrictPairTo 𝒢.S Y Yc (rf e'.1)))
       (fun b => ((hV1 b.val.1 b.val.2).comp analyticAt_fst).differentiableAt (x := e)) fun b hb => ?_
-    have hb' := CoreLean.RetainedSmallField.interior_mono 𝒢.S (show fineSet 𝒢.S X ⊆ fineSet 𝒢.S Yc from fun y hy => hXY hy) hb
+    have hb' := CoreLean.RetainedSmallField.interior_mono 𝒢.S hXW hb
     have hK' : ∀ μ ν x, AnalyticAt ℂ (fun t => Kf t μ ν x) e.1 := fun μ ν x =>
       (analyticAt_pi_iff.1 ((analyticAt_pi_iff.1 ((analyticAt_pi_iff.1 hK1') μ)) ν)) x
     have hψ' : ∀ x, AnalyticAt ℂ (fun t => ψf t x) e.1 := fun x => (analyticAt_pi_iff.1 hψ1') x
@@ -317,7 +323,7 @@ theorem layer_h1 {m₁ R₁ : ℕ} (hSize : 2 ≤ R₁ * R₀.L ^ m₁) (hBox : 
     (by linarith only [hη] : (0 : ℝ) < 6 * η) hcζ.le (by rw [hmin]; exact hη6) ii hζ
     (fun e : Ep × 𝒢.Fld => restrictPairTo 𝒢.S Yc X (restrictPairTo 𝒢.S Y Yc (rf e.1)))
     (hVp.preimage continuous_fst) hqf (Urep := restrictRealTo 𝒢.S Yc X Ux)
-    (fun e he => ⟨_, hrepX e.1 he⟩) (by norm_num : (0 : ℝ) ≤ 1 / 88) le_rfl
+    (fun e he => ⟨_, hrepX e.1 he, hargX e.1 he⟩) (by norm_num : (0 : ℝ) ≤ 1 / 88) le_rfl
     (fun μ y hy hy' => (hwO.1 μ y ⟨hy, hy'⟩).le) (fun μ κ y h1 h2 h3 h4 => (hwO.2 μ κ y ⟨h1, h2, h3, h4⟩).le)
     hN2j (H.βF ▸ F.β_pos.le) H.βF hUG hUU (by linarith only [hη] : 2 * η < 6 * η) (liftExt σL s) hs'
     (show (t, A) ∈ (Prod.fst ⁻¹' Vp : Set (Ep × 𝒢.Fld)) from ht)

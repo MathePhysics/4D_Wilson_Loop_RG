@@ -24,13 +24,13 @@ open scoped Classical
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ (Fine → Mat)
 local notation "CL" => (Fine → Mat) →L[ℂ] (Fine → Mat)
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 
 include hme heM in
 /-- **The global block kernel is invertible at the good quadruples of one sequence**, from the inputs of one cube, the families of `Q'G_a` and
@@ -53,13 +53,13 @@ theorem sbi_per_seq_unit (he : 2 ≤ e) (hm2 : 2 ≤ m')
     (hHZ1 : ∀ (q : Cube S hM hR) (hq : (toDomainsDirichlet S hM hR hD).InD q) (U : Config N (SequenceAverages.N0 S))
       (α α₁ : ℝ), 0 ≤ α → 0 ≤ α₁ → α + α₁ ≤ c → smallCfg G q.1 (enl q 9) U α α₁ →
       HasBlockBound (pointDataKind (N := N) (S := S)) sourceKind U
-        (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
+        (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM hD hq U *
           Q1op hG hM hR hme heM hD q U : Op) (enl q 6) bZ1 (-4) (θ / 2 / 2))
     (hHZ2 : ∀ (q : Cube S hM hR) (hq : (toDomainsDirichlet S hM hR hD).InD q) (U : Config N (SequenceAverages.N0 S))
       (α α₁ : ℝ), 0 ≤ α → 0 ≤ α₁ → α + α₁ ≤ c → smallCfg G q.1 (enl q 9) U α α₁ →
       HasBlockBound (pointDataKind (N := N) (S := S)) sourceKind U
-        (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U *
-          Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Q1op hG hM hR hme heM hD q U : Op) (enl q 6) bZ2 (-2)
+        (Zop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U * Gqaop hM hR hme heM hD hq U *
+          Gqaop hM hR hme heM hD hq U * Q1op hG hM hR hme heM hD q U : Op) (enl q 6) bZ2 (-2)
         (θ / 2 / 2))
     (hHE : ∀ (q : Cube S hM hR) (_ : (toDomainsDirichlet S hM hR hD).InD q) (U : Config N (SequenceAverages.N0 S))
       (α α₁ : ℝ), 0 ≤ α → 0 ≤ α₁ → α + α₁ ≤ c → smallCfg G q.1 (enl q 9) U α α₁ →
@@ -72,16 +72,16 @@ theorem sbi_per_seq_unit (he : 2 ≤ e) (hm2 : 2 ≤ m')
     (hGf : IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
       BG 2 δ ωG bG KG)
     (hAx : ∀ Φ : Quad S N, Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw) Set.univ Φ →
-      WalkConfig G S Set.univ aw Φ.U → IsWalkExpansion KA Φ (LinearMap.toContinuousLinearMap (Qd S Φ.U * Gaop Φ.U)))
+      WalkConfig G S ΩD aw Φ.U → IsWalkExpansion KA Φ (LinearMap.toContinuousLinearMap (Qd S Φ.U * Gaop ΩD Φ.U)))
     (hGx : ∀ Φ : Quad S N, Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw) Set.univ Φ →
-      WalkConfig G S Set.univ aw Φ.U → IsWalkExpansion KG Φ (LinearMap.toContinuousLinearMap (Gaop Φ.U)))
-    (hgood : ∀ U : Config N (SequenceAverages.N0 S), WalkConfig G S Set.univ aw U →
+      WalkConfig G S ΩD aw Φ.U → IsWalkExpansion KG Φ (LinearMap.toContinuousLinearMap (Gaop ΩD Φ.U)))
+    (hgood : ∀ U : Config N (SequenceAverages.N0 S), WalkConfig G S ΩD aw U →
       (∀ μ x, U μ x ∈ G.complexified) ∧
       (∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y, Wf S U y x ∈ G.complexified) ∧
       (∀ (q : Cube S hM hR) (hq : (toDomainsDirichlet S hM hR hD).InD q),
         let T := cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM
         ∀ y ∈ detB T.toDomSeq, ∀ x ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y, Wf T U y x ∈ G.complexified) ∧
-      IsUnit (DeltaC S U))
+      IsUnit (CompressedInverse.ckern (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq U (Wf S U))))
     (hr1 : (S.toContSeq).r1 (1 / 4) δ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (hlog : 4 * 4 * Real.log S.L ≤ δ * ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (hr2 : (S.toContSeq).r1 (1 / 2) (δ / 4 / 2) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
@@ -97,7 +97,7 @@ theorem sbi_per_seq_unit (he : 2 ≤ e) (hm2 : 2 ≤ m')
         ((S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ (4 : ℝ) * countN2 S.L RW) ^ 2 * (BA * BG * bZ1) +
         (S.toContSeq).c1 (1 / 4) δ * (S.L : ℝ) ^ (4 : ℝ) * countN2 S.L RW * (BA * bZ2) + bE) ≤ 1 / 2) :
     ∀ Φ : Quad S N, Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw) Set.univ Φ ∧
-        WalkConfig G S Set.univ aw Φ.U →
+        WalkConfig G S ΩD aw Φ.U →
       IsUnit (ckern (piB S hG DD) (Mop (Gp S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD)
         (Qpseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U)
         (QpseqStar S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U))) := by
@@ -132,7 +132,7 @@ open scoped Classical
 
 variable {N : ℕ} [NeZero N]
 
-/-- **`lem:scalar-block-inverse-walks`** (core l. 9922) at `Ω_D = 𝕋`, with the invertibility of the global block
+/-- **`lem:scalar-block-inverse-walks`** (core l. 9922) on a wide Dirichlet domain `Ω_D`, with the invertibility of the global block
 kernel at the good quadruples, for the same thresholds. -/
 theorem scalar_block_inverse_walks_unit_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) :
@@ -144,24 +144,24 @@ theorem scalar_block_inverse_walks_unit_T (G : GaugeGroup N) (hGc : IsClosed G.m
       (∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
       21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
     27 * ((20 + 2 * RW) * S.L) ≤ S.R →
-    ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
+    ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)],
     (∃ b : SbiIdx hD (supWalk hD RW) (supWalk hD RW) (cubeWalk hD RW 0 (Nat.zero_le _)) (cubeWalk hD RW 2 hRW)
         (cubeWalk hD RW 2 hRW) (cubeWalk hD RW 0 (Nat.zero_le _)) (cubeWalk hD RW 0 (Nat.zero_le _)) → ℝ,
       IsWalkFamily G pointDataKind pointDataKind (Qw (hM := hM) (hR := hR) (N := N) G cw) (2 * Bsf) (-4)
         (δsf / 2 ^ 8) (sbiWalk hD (cubeWalk hD RW 0 (Nat.zero_le _)) (cubeWalk hD RW 0 (Nat.zero_le _))) b
         (sbiOp hG hme heM hD (supKA hme heM hD) (supKG hme heM hD)) ∧
       ∀ Φ, Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw) Set.univ Φ ∧
-        WalkConfig G S Set.univ aw Φ.U → IsWalkExpansion (sbiOp hG hme heM hD (ωA := supWalk hD RW)
+        WalkConfig G S ΩD aw Φ.U → IsWalkExpansion (sbiOp hG hme heM hD (ωA := supWalk hD RW)
           (ωG := supWalk hD RW) (ωQ := cubeWalk hD RW 0 (Nat.zero_le _)) (ωZ1 := cubeWalk hD RW 2 hRW)
           (ωZ2 := cubeWalk hD RW 2 hRW) (ωE := cubeWalk hD RW 0 (Nat.zero_le _))
           (ωI := cubeWalk hD RW 0 (Nat.zero_le _)) (supKA hme heM hD) (supKG hme heM hD)) Φ
-          (LinearMap.toContinuousLinearMap (blockSiteInverse hG S (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT))))
+          (LinearMap.toContinuousLinearMap (blockSiteInverse hG S (S.ef ⁻¹' ΩD)
             Φ.U))) ∧
     ∀ Φ, Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw) Set.univ Φ ∧
-        WalkConfig G S Set.univ aw Φ.U →
-      IsUnit (ckern (piB S hG (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))))
+        WalkConfig G S ΩD aw Φ.U →
+      IsUnit (ckern (piB S hG (S.ef ⁻¹' ΩD))
         (Mop (Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) Φ.U 1
-            (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))))
+            (S.ef ⁻¹' ΩD))
           (Qpseq S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) Φ.U)
           (QpseqStar S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) Φ.U))) := by
   intro R₀ h28 RW hRW
@@ -202,7 +202,7 @@ theorem scalar_block_inverse_walks_unit_T (G : GaugeGroup N) (hGc : IsClosed G.m
     Real.sqrt N * (Real.sqrt N * (2 / xiC N)), 16 * δ, lt_min haws hawg, lt_min hcws hc, ?_, by positivity, ?_⟩
   · have hN : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
     positivity
-  intro S hSL hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep hD
+  intro S hSL hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep ΩD hD hWD
   have hhS : hS S = hS R₀ := by unfold SequenceAverages.hS; rw [hSL]
   have hm2 : 2 ≤ m' := by omega
   have h21 : 21 * S.L ≤ S.L ^ (e - m') := by

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.SS4d
 public import CoreLean.SS4f
 
 @[expose] public section

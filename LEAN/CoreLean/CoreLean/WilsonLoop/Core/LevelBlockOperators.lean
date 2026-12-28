@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
-public import CoreLean.WilsonLoop.Core.PolarisationSum
+public import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
 
 @[expose] public section

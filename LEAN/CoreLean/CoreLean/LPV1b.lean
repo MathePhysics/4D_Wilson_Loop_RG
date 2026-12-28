@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.LPV1a
-public import CoreLean.AA6c
+public import CoreLean.LayerPairMainStatement
+public import CoreLean.AA2d
+public import CoreLean.AA6a
 public import CoreLean.P3B22a
 
 @[expose] public section

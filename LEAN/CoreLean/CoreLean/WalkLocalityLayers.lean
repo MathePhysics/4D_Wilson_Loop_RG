@@ -8,7 +8,7 @@ public import CoreLean.WalkLocalityFams
 
 Two step settings with the old sequences `{Ω_i}_{i ≤ n}`, `{Ω'_i}_{i ≤ n}`, the regions `𝒪`, `𝒪'`, and a grid map `τ̂` of
 a set `X̂` which maps `Ω_i ∩ X̂` onto `Ω'_i ∩ τ̂(X̂)` for `i ≤ n` (`LayersCorr`) and `𝒪 ∩ X̂` onto `𝒪' ∩ τ̂(X̂)`, the
-Dirichlet domains being the tori. On a set `X` whose points have their boxes of the radius `2(R_W + 12)M_wa_n` in `X̂`
+Dirichlet domains `Ω_D`, `Ω'_D` being wide and `Ω_D ∩ X̂` being mapped onto `Ω'_D ∩ τ̂(X̂)`. On a set `X` whose points have their boxes of the radius `2(R_W + 12)M_wa_n` in `X̂`
 the bundled setting `ofLayers` is formed (`WGrid.ofCorr` with the restriction of `τ̂` to `X`): the partition of unity
 corresponds at the points of `X` (step (a) of the proof: a cube at a point of `X` has a side at most `2M_wa_n` and lies
 in `X̂`, `hWDir_map_near` on `X̂`), and a bond of the layers with its first end in `X` has both ends in `X̂`, where the
@@ -115,9 +115,12 @@ def ofLayers (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k) (hL : S'
     (hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R)
     (hM' : 12 ≤ (walkSeq S' n mw hmw' hC').L ^ (walkSeq S' n mw hmw' hC').mM)
     (hR' : 12 * (walkSeq S' n mw hmw' hC').L ≤ (walkSeq S' n mw hmw' hC').R)
+    {ΩD : Set (Tor (ellT S.L S.mT))} {ΩD' : Set (Tor (ellT S'.L S'.mT))} (hWd : S.IsWide ΩD) (hWd' : S'.IsWide ΩD')
+    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) (hD' : GridDirichlet (walkSeq S' n mw hmw' hC') hM' hR' ΩD')
     (Xh : Set (Site (SequenceAverages.N0 (walkSeq S n mw hmw hC))))
     (τh : GridMap (walkSeq S n mw hmw hC) (walkSeq S' n mw hmw' hC') n Xh) (hcorrh : τh.LayersCorr)
     (hOh : ∀ x ∈ Xh, S'.ef (τh.map x) ∈ S'.Ω (n + 1) ↔ S.ef x ∈ S.Ω (n + 1))
+    (hDh : ∀ x ∈ Xh, S'.ef (τh.map x) ∈ ΩD' ↔ S.ef x ∈ ΩD)
     (X : Set (Site (SequenceAverages.N0 (walkSeq S n mw hmw hC)))) (hXs : X ⊆ Xh) (RW : ℕ)
     (hbox : ∀ x ∈ X, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 2 * ((RW : ℤ) + 12) * ((S.L ^ (mw + n) : ℕ) : ℤ)) →
       ofs x w ∈ Xh)
@@ -150,6 +153,13 @@ def ofLayers (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k) (hL : S'
     have : (4 : ℤ) ≤ 2 * ((RW : ℤ) + 12) := by have : (0 : ℤ) ≤ RW := Int.natCast_nonneg _; linarith
     exact mul_le_mul_of_nonneg_right this hP0
   have hkn : n ≤ S.k := hn.le
+  haveI : Fact (S.IsWide ΩD) := ⟨hWd⟩
+  haveI : Fact (S'.IsWide ΩD') := ⟨hWd'⟩
+  have hP1 : (1 : ℤ) ≤ ((S.L ^ (mw + n) : ℕ) : ℤ) := by exact_mod_cast Nat.one_le_pow _ _ S.Lpos
+  -- the forward neighbour of a point of `X` lies in `X̂`
+  have hnb : ∀ x ∈ X, ∀ μ : Fin 4, x + unit _ μ ∈ Xh := fun x hx μ => by
+    rw [add_unit_eq_ofs]
+    exact hbox x hx _ fun i => (abs_single_le_one μ i (c := 1) (by simp)).trans (by linarith)
   -- the scales of the bonds of the layers: `L^j ≤ L^n ≤ M_wa_n`, and `L^j` divides the sides
   have hsc : ∀ j, j ≤ n → ((S.L ^ j : ℕ) : ℤ) ≤ ((S.L ^ (mw + n) : ℕ) : ℤ) ∧
       S.L ^ j ∣ S.L ^ ((walkSeq S n mw hmw hC).mM + n + 1) ∧
@@ -166,8 +176,17 @@ def ofLayers (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k) (hL : S'
       exact (hsc j hj).1
     · rw [Pi.single_eq_of_ne hi, abs_zero]
       exact hP0
-  ofCorr S S' n hn hk hL mw hmw hmw' hC hC' hR4 hR4' hM hR hM' hR' X (τh.restrict hXs)
-    (fun x hx i => hcorrh x (hXs hx) i) (fun x hx => hOh x (hXs hx)) e m' hme heM heM' RW hRW hsz hT hsz' hT' hL5
+  ofCorr S S' n hn hk hL mw hmw hmw' hC hC' hR4 hR4' hM hR hM' hR' hWd hWd' hD hD' X
+    (τh.restrict hXs) (fun x hx i => hcorrh x (hXs hx) i) (fun x hx => hOh x (hXs hx)) (fun x hx => hDh x (hXs hx))
+    (fun x hx μ => by
+      have e : τh.map (x + unit _ μ) = τh.map x + unit _ (τh.σ μ) := by
+        rw [add_unit_eq_ofs, add_unit_eq_ofs, ← single_comp_symm τh.σ μ 1]
+        refine τh.map_ofs (hXs hx) (by rw [← add_unit_eq_ofs]; exact hnb x hx μ) (fun i => ?_) fun i => ?_
+        · have := abs_single_le_one μ i (c := 1) (by simp); linarith
+        · have := abs_single_le_one μ i (c := 1) (by simp); linarith
+      have h := hDh _ (hnb x hx μ)
+      rw [e] at h
+      exact h) e m' hme heM heM' RW hRW hsz hT hsz' hT' hL5
     hmw4
     (fun q _ hqn _ z hzX hz => by
       have hP : ((S.L ^ (mw + (q.1 : ℕ)) : ℕ) : ℤ) ≤ ((S.L ^ (mw + n) : ℕ) : ℤ) := by
@@ -176,8 +195,8 @@ def ofLayers (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k) (hL : S'
         (abs_vma_enl_zero q hz ν).trans hP
       have hz' : ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 2 * ((RW : ℤ) + 12) * ((S.L ^ (mw + n) : ℕ) : ℤ)) → ofs z w ∈ Xh :=
         hbox z hzX
-      refine hWDir_map_near S S' hn (by rw [hk]; exact hn) hk hL mw hmw hmw' hC hC' hR4 hR4' (Or.inl rfl)
-        (Or.inl rfl) τh hcorrh hsm hsm' q hqn ?_ ?_ (fun w hw => ?_) (hXs hzX) hz
+      refine hWDir_map_near S S' hn (by rw [hk]; exact hn) hk hL mw hmw hmw' hC hC' hR4 hR4' hD
+        hD' τh hcorrh hDh hsm hsm' q hqn ?_ ?_ (fun w hw => ?_) (hXs hzX) hz
       · exact mem_of_near hz' (fun ν => (abs_vma_enl_zero q (refSite_mem_enl q 0) ν).trans hP) hzc
           (by linarith) (by linarith)
       · exact mem_of_near hz' (fun ν => (abs_vma_enl_zero q (ciSite_mem_enl q 0) ν).trans hP) hzc
@@ -326,9 +345,12 @@ theorem ofLayers_spec (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k)
     (hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R)
     (hM' : 12 ≤ (walkSeq S' n mw hmw' hC').L ^ (walkSeq S' n mw hmw' hC').mM)
     (hR' : 12 * (walkSeq S' n mw hmw' hC').L ≤ (walkSeq S' n mw hmw' hC').R)
+    {ΩD : Set (Tor (ellT S.L S.mT))} {ΩD' : Set (Tor (ellT S'.L S'.mT))} (hWd : S.IsWide ΩD) (hWd' : S'.IsWide ΩD')
+    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) (hD' : GridDirichlet (walkSeq S' n mw hmw' hC') hM' hR' ΩD')
     (Xh : Set (Site (SequenceAverages.N0 (walkSeq S n mw hmw hC))))
     (τh : GridMap (walkSeq S n mw hmw hC) (walkSeq S' n mw hmw' hC') n Xh) (hcorrh : τh.LayersCorr)
     (hOh : ∀ x ∈ Xh, S'.ef (τh.map x) ∈ S'.Ω (n + 1) ↔ S.ef x ∈ S.Ω (n + 1))
+    (hDh : ∀ x ∈ Xh, S'.ef (τh.map x) ∈ ΩD' ↔ S.ef x ∈ ΩD)
     (X : Set (Site (SequenceAverages.N0 (walkSeq S n mw hmw hC)))) (hXs : X ⊆ Xh) (RW : ℕ)
     (hbox : ∀ x ∈ X, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 2 * ((RW : ℤ) + 12) * ((S.L ^ (mw + n) : ℕ) : ℤ)) →
       ofs x w ∈ Xh)
@@ -337,17 +359,17 @@ theorem ofLayers_spec (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k)
     (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM) (hT : 10 * S.L ^ S.mM < S.L ^ S.mT)
     (hsz' : (20 + 2 * RW) * S'.L * S'.L ^ mw ≤ S'.L ^ S'.mM) (hT' : 10 * S'.L ^ S'.mM < S'.L ^ S'.mT)
     (hL5 : 5 ≤ S.L) (hmw4 : 4 ≤ mw)  :
-    (ofLayers S S' n hn hk hL mw hmw hmw' hC hC' hR4 hR4' hM hR hM' hR' Xh τh hcorrh hOh X hXs RW hbox e m' hme heM heM' hRW hsz hT
+    (ofLayers S S' n hn hk hL mw hmw hmw' hC hC' hR4 hR4' hM hR hM' hR' hWd hWd' hD hD' Xh τh hcorrh hOh hDh X hXs RW hbox e m' hme heM heM' hRW hsz hT
       hsz' hT' hL5 hmw4).X = X ∧
-    (∀ x, (ofLayers S S' n hn hk hL mw hmw hmw' hC hC' hR4 hR4' hM hR hM' hR' Xh τh hcorrh hOh X hXs RW hbox e m' hme heM heM' hRW hsz hT
+    (∀ x, (ofLayers S S' n hn hk hL mw hmw hmw' hC hC' hR4 hR4' hM hR hM' hR' hWd hWd' hD hD' Xh τh hcorrh hOh hDh X hXs RW hbox e m' hme heM heM' hRW hsz hT
       hsz' hT' hL5 hmw4).τ.map x = τh.map x) ∧
-    (ofLayers S S' n hn hk hL mw hmw hmw' hC hC' hR4 hR4' hM hR hM' hR' Xh τh hcorrh hOh X hXs RW hbox e m' hme heM heM' hRW hsz hT
+    (ofLayers S S' n hn hk hL mw hmw hmw' hC hC' hR4 hR4' hM hR hM' hR' hWd hWd' hD hD' Xh τh hcorrh hOh hDh X hXs RW hbox e m' hme heM heM' hRW hsz hT
       hsz' hT' hL5 hmw4).Built ∧
-    ∀ (c : LBond (ofLayers S S' n hn hk hL mw hmw hmw' hC hC' hR4 hR4' hM hR hM' hR' Xh τh hcorrh hOh X hXs RW hbox e m' hme heM heM' hRW hsz hT
+    ∀ (c : LBond (ofLayers S S' n hn hk hL mw hmw hmw' hC hC' hR4 hR4' hM hR hM' hR' hWd hWd' hD hD' Xh τh hcorrh hOh hDh X hXs RW hbox e m' hme heM heM' hRW hsz hT
       hsz' hT' hL5 hmw4).T)
-      (hc : initialFine _ c ∈ (ofLayers S S' n hn hk hL mw hmw hmw' hC hC' hR4 hR4' hM hR hM' hR' Xh τh hcorrh hOh X hXs RW hbox e m' hme heM heM' hRW hsz hT
+      (hc : initialFine _ c ∈ (ofLayers S S' n hn hk hL mw hmw hmw' hC hC' hR4 hR4' hM hR hM' hR' hWd hWd' hD hD' Xh τh hcorrh hOh hDh X hXs RW hbox e m' hme heM heM' hRW hsz hT
       hsz' hT' hL5 hmw4).X),
-      RetainedUnit.FromBO S' n ((ofLayers S S' n hn hk hL mw hmw hmw' hC hC' hR4 hR4' hM hR hM' hR' Xh τh hcorrh hOh X hXs RW hbox e m' hme heM heM' hRW hsz hT
+      RetainedUnit.FromBO S' n ((ofLayers S S' n hn hk hL mw hmw hmw' hC hC' hR4 hR4' hM hR hM' hR' hWd hWd' hD hD' Xh τh hcorrh hOh hDh X hXs RW hbox e m' hme heM heM' hRW hsz hT
       hsz' hT' hL5 hmw4).lbMap c hc) ↔
         RetainedUnit.FromBO S n c := by
   refine ⟨rfl, fun _ => rfl, ⟨fun _ => rfl, fun _ => rfl⟩, ?_⟩
@@ -357,7 +379,7 @@ theorem ofLayers_spec (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k)
       exact_mod_cast Nat.pow_le_pow_right S.Lpos (by omega)
     have h2 : (1 : ℤ) ≤ 2 * ((RW : ℤ) + 12) := by have : (0 : ℤ) ≤ RW := Int.natCast_nonneg _; linarith
     nlinarith
-  exact (ofLayers S S' n hn hk hL mw hmw hmw' hC hC' hR4 hR4' hM hR hM' hR' Xh τh hcorrh hOh X hXs RW hbox e m' hme heM heM' hRW hsz hT
+  exact (ofLayers S S' n hn hk hL mw hmw hmw' hC hC' hR4 hR4' hM hR hM' hR' hWd hWd' hD hD' Xh τh hcorrh hOh hDh X hXs RW hbox e m' hme heM heM' hRW hsz hT
       hsz' hT' hL5 hmw4).hbO_of_ext τh (fun _ => rfl) hXs hOh
     (fun x hx w hw => hbox x hx w fun i => (hw i).trans hn') rfl
 

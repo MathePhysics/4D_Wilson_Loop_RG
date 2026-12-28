@@ -42,9 +42,9 @@ theorem gauge_pairs_mem (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
       α₀ ≤ a₆ → α₁ ≤ a₆ →
       ∀ B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG, ‖B‖ < min (κ * min α₀ α₁) (Q.P.C_d * cubeEps S Q) →
       ∀ w : Site (SequenceAverages.N0 S) → Matˣ, (∀ x, w x ∈ G.carrier) →
-        ∀ X, currentPair S hG X ((zoneE (S := S) c (dataL hG _ B)).gauge w) ∈ pairSpace₂ Q j X α₀ α₁ := by
+        ∀ X, InClasses Q j X α₀ α₁ (currentPair S hG X ((zoneE (S := S) c (dataL hG _ B)).gauge w)) := by
   classical
-  obtain ⟨a₆, c₁₅, ha₆, hc₁₅, hGF⟩ := gauge_field_pair_mem G hG hGc hconn R₀ P₀ hP₀
+  obtain ⟨a₆, c₁₅, ha₆, hc₁₅, hGF⟩ := gauge_field_pair_classes G hG hGc hconn R₀ P₀ hP₀
   have hFL := zone_field_linear G hG hGc hconn R₀ P₀ hP₀
   have hCH := zoneLinC_pos R₀ P₀
   refine ⟨a₆, c₁₅ / zoneLinC R₀ P₀, ha₆, div_pos hc₁₅ hCH, ?_⟩
@@ -76,7 +76,7 @@ theorem minimal_pairs_mem (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
       ∀ U : Config N (SequenceAverages.N0 (zoneT S Q univ j hj)),
         MinimalField (fullSeq S j hj) hG Q.P.aV0
           (fun c' => expU (Complex.I • dataL hG _ B ((zoneFullBond S Q hj).symm c'))) U →
-        ∀ X, currentPair S hG X U ∈ pairSpace₂ Q j X α₀ α₁ := by
+        ∀ X, InClasses Q j X α₀ α₁ (currentPair S hG X U) := by
   classical
   obtain ⟨a₆, κ, ha₆, hκ, hGP⟩ := gauge_pairs_mem G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨r₃, hr₃, hOrb⟩ := zone_minimal_orbit G hG hGc hconn R₀ P₀ hP₀
@@ -104,7 +104,7 @@ theorem minimal_pairs_mem (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
   obtain ⟨w, hwG, hUw⟩ := hOrb S Q hSL hSame hϱb hM hj1 hj c (dataL hG _ B) hBl
     (by rw [norm_dataL]; exact hB₃) hBr' U hUz
   rw [hUw]
-  show currentPair S hG X ((zoneE (S := S) c (dataL hG _ B)).gauge w) ∈ _
+  show InClasses Q j X α₀ α₁ (currentPair S hG X ((zoneE (S := S) c (dataL hG _ B)).gauge w))
   exact hGP S Q hSL hSame hϱb hM hβd hj1 hj c hα₀ hα₁ (hα₀a.trans (min_le_left _ _))
     (hα₁a.trans (min_le_left _ _)) B hB w hwG X
 

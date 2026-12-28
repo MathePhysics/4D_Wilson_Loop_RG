@@ -1,9 +1,10 @@
 module
 
+public import CoreLean.WilsonLoop.Lattice.GaugeTransform
+public import CoreLean.CoverConstants
 public import CoreLean.ActionKerK
 public import CoreLean.CoverMomentsGen
 public import CoreLean.ActionMomentsLine
-public import CoreLean.PolTorusWard
 
 @[expose] public section
 

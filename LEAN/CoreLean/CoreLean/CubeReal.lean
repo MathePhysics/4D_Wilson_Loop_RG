@@ -1,8 +1,7 @@
 module
 
-public import CoreLean.CubeIdentity
 public import CoreLean.LP4g
-public import CoreLean.LP5b
+public import CoreLean.CubeObjects
 
 @[expose] public section
 

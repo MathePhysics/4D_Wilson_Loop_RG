@@ -1,8 +1,9 @@
 module
 
-public import CoreLean.CubeField8
-public import CoreLean.BoxTermsAct3
-public import CoreLean.IntHolo
+public import CoreLean.NearDataGeom
+public import CoreLean.CubeField2
+public import CoreLean.CubeField6
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 @[expose] public section
 

@@ -1,9 +1,8 @@
 module
 
+public import CoreLean.NearData
+public import CoreLean.NearRep
 public import CoreLean.NearGeom
-public import CoreLean.RetainedBackgroundDirection
-public import CoreLean.SFGeometry
-public import CoreLean.NearSecond
 public import CoreLean.NearTaylor
 
 @[expose] public section

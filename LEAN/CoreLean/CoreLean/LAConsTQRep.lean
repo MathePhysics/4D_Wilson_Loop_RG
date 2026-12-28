@@ -38,7 +38,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 /-- **The term of a constituent at two quadruples with one configuration and one second entry** (see the module
 documentation). -/
 theorem consTQ_congr_rep {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}
@@ -56,7 +56,9 @@ theorem consTQ_congr_rep {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (T
     (hadm' : WalkFamilies.Admissible hD RW 𝔔 Wa q₁')
     (hJ : ∀ μ x, RetainedSmallField.IsInteriorBond (TT) W μ x → q₁'.J μ x = q₁.J μ x)
     (Y C σ : Finset (Tor (ellT (TT).L (TT).mT))) (hCY : C ⊆ Y) (hσY : σ ⊆ Y)
-    (hYW : (TT).ef ⁻¹' centreYc S n mw hmw' hC Y ⊆ W) (hYWa : (TT).ef ⁻¹' centreYc S n mw hmw' hC Y ⊆ Wa)
+    (hYW : ∀ q r, (toDomainsDirichlet (TT) hM hR hD).InD q → r ≤ RW →
+      enl (S := TT) q (r + 9) ⊆ (TT).ef ⁻¹' centreYc S n mw hmw' hC Y → enl (S := TT) q (r + 9) ⊆ W)
+    (hYWa : (TT).ef ⁻¹' centreYc S n mw hmw' hC Y ⊆ Wa)
     (K : Form1 N (SequenceAverages.N0 (TT)) → ℂ) (A : Form1 N (nn (hS S) S.mT S.k n)) :
     consTQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn C cset bset rM g q₁' K σ A =
       consTQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn C cset bset rM g q₁ K σ A := by
@@ -68,7 +70,7 @@ theorem consTQ_congr_rep {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (T
       paramField hG S.mM n Yc σ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ t) q₁' 𝔟 =
         paramField hG S.mM n Yc σ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ t) q₁ 𝔟 := fun Yc σ hYc hσ t 𝔟 =>
     paramField_rep_congr hG hM3 hmn Yc σ hSEH hSE0 hSET a₃ a₅ t hOk hOk' hU
-      ((ysigma_sub_centre S n mw hmw' hC hYc hσ).trans hYW) ((ysigma_sub_centre S n mw hmw' hC hYc hσ).trans hYWa)
+      (fun q r hq hr h => hYW q r hq hr (h.trans (ysigma_sub_centre S n mw hmw' hC hYc hσ))) ((ysigma_sub_centre S n mw hmw' hC hYc hσ).trans hYWa)
       hadm hadm' hJ 𝔟
   refine consTQ_congr S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn C cset bset rM g σ A fun hσ s => ?_
   have hYc : centreYc S n mw hmw' hC C ⊆ centreYc S n mw hmw' hC Y := fun x hx => by

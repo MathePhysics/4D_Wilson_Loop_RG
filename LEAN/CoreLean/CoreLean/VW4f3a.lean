@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.VW4e2
 public import CoreLean.VW4f2b
 
 @[expose] public section
@@ -109,7 +110,7 @@ theorem theta_sumA (U : Config N (SequenceAverages.N0 S)) (hU : ∀ μ x, U μ x
 
 /-- **The `1`-form of `𝓜_□λ`** is `½m(h_□²λ)`, a function of `𝐔` and `𝐉`. -/
 lemma fSource_MopL {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (q : Cube S hM hR) (Φ : Quad S N) (l : F0) :
+    {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (q : Cube S hM hR) (Φ : Quad S N) (l : F0) :
     fSource Φ.U ((LinearMap.toContinuousLinearMap (MopL hD q Φ)) l) =
       (1 / 2 : ℂ) • mVert (aC S) Φ.U Φ.J (hhL hD q l) := by
   rw [MopL_apply]

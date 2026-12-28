@@ -74,13 +74,13 @@ theorem old_sums_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
     ∀ B : LBond (fullSeq S (n + 1) hn) → Mat, (∀ c, B c ∈ G.lie) → (∀ c, ‖B c‖ ≤ ρ) →
     ∀ U : Config N (SequenceAverages.N0 S), MinimalField (fullSeq S (n + 1) hn) hG Q.P.aV0 (fun c => expU (Complex.I • B c)) U →
     ∀ (P : SignedPerm) (t : Site (SequenceAverages.N0 S)), S.ef t ∈ S.TL (n + 1) →
-      (∀ j, 1 ≤ j → j ≤ n → ∀ {E₀ κ : ℝ} (F : RegularTerms Q j α₀ α₁ E₀ κ),
+      (∀ j, 1 ≤ j → j ≤ n → ∀ {E₀ κ : ℝ} (F : OldFamily Q j α₀ α₁ E₀ κ),
         ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j F.E (P.config t U) z =
           ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j F.E U z) ∧
       ∀ β : LBond (fullSeq S n (Nat.le_of_succ_le hn)) → Mat, (∀ c, β c ∈ G.lie) → (∀ c, ‖β c‖ ≤ ρ) →
       ∀ Un : Config N (SequenceAverages.N0 S), MinimalField (fullSeq S n (Nat.le_of_succ_le hn)) hG Q.P.aV0
           (fun c => expU (Complex.I • β c) * layerData (fullSeq S n (Nat.le_of_succ_le hn)) U c) Un →
-        ∀ j, 1 ≤ j → ∀ hjn : j ≤ n, ∀ {E₀ κ : ℝ} (F : RegularTerms Q j α₀ α₁ E₀ κ),
+        ∀ j, 1 ≤ j → ∀ hjn : j ≤ n, ∀ {E₀ κ : ℝ} (F : OldFamily Q j α₀ α₁ E₀ κ),
           ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j F.E (P.config t Un) z =
             ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j F.E Un z ∧
           (RealSums hG S Q.P.aV0 j (hjn.trans (Nat.le_of_succ_le hn)) F.E →
@@ -213,6 +213,7 @@ theorem old_sums_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
     rwa [e] at h
   obtain ⟨Bh, hBhl, hBhn, hBhe⟩ := hdat hnk Z hZl (A * ρ) (by positivity) hZn
   rw [← hBhe] at hUh
+  have hUhG : ∀ μ x, (Un.gauge fun x => (w x)⁻¹) μ x ∈ G.carrier := hUh.1.1
   have htn : S.ef t ∈ S.TL n := SignedPerm.TL_anti S (Nat.le_succ n) ht
   obtain ⟨⟨ϱ, hϱe, hϱ0, -, hmin, -, hF⟩, -, HJ⟩ := H S Q hSL hSame hϱ hM hβd hj1 (hjn.trans hnk) c hα₀ hα₁ hα₀a hα₁a
   have Hj := HJ hjn hnk cn
@@ -241,14 +242,14 @@ theorem old_sums_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
       ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j F.E (Un.gauge fun x => (w x)⁻¹) z := by
     refine finsum_congr fun z => finsum_congr fun hz => ?_
     conv_lhs => rw [hUnw]
-    exact F.regularSumAt_gauge hGc hconn (fun X _ => hpU X) hw hz
+    exact F.regularSumAt_gauge hGc hconn hUhG hpU hw hz
   have e2 : ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j F.E (P.config t Un) z =
       ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j F.E (P.config t (Un.gauge fun x => (w x)⁻¹)) z := by
     have e : P.config t Un = (P.config t (Un.gauge fun x => (w x)⁻¹)).gauge (fun y => w (P.inv (y - t))) :=
       (congrArg (P.config t) hUnw).trans (P.config_gauge t _ w)
     refine finsum_congr fun z => finsum_congr fun hz => ?_
     conv_lhs => rw [e]
-    exact F.regularSumAt_gauge hGc hconn (fun X _ => hpR X) (fun y => hw _) hz
+    exact F.regularSumAt_gauge hGc hconn (config_isGField P t hUhG) hpR (fun y => hw _) hz
   refine ⟨by rw [e1, e2]; exact h3, fun hR => ?_⟩
   -- the reality: both sums are values of `𝗌_j` on the ball
   obtain ⟨⟨-, B₃, hB₃, hB₃n, -, -, -, hB₃s⟩, -⟩ := HJ (Nat.le_succ_of_le hjn) hn cm₁ B₁ hB₁ hB₁s U hU'

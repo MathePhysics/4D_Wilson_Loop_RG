@@ -684,7 +684,8 @@ of `𝔅(G)`) is not stated here, and is an open debt. -/
 theorem LocalisationNumbers.IsCoordinateThreshold.word_oldBackground_eq_sum
     {P : LocalisationNumbers G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
     {K : MinimiserConstants G r L} {eMc : ℕ} {σ : ℓ.StepChoice hk}
-    {S : H.BoundaryChangeStep K.eM₁ K.R₂ σ} {κ₁ ε₁ : ℝ} (hP : P.IsCoordinateThreshold hr hG)
+    {S : H.BoundaryChangeStep K.eM₁ K.R₂ σ} {κ₁ ε₁ : ℝ} {e₀ R₀ : ℕ}
+    (hP : P.IsCoordinateThreshold hr hG e₀ R₀) (hKe : e₀ ≤ K.eM₁) (hKR : R₀ ≤ K.R₂)
     (hS : S.IsLocalisationSetting K hr hG eMc (P.data K eMc) (P.threshold K eMc) κ₁ ε₁)
     (hF : S.IsLocalisationField R ε CH F) {a' : ℝ} (hg : 0 ≤ S.g) (ha : 0 ≤ a')
     (ha₇ : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a' ≤
@@ -701,7 +702,7 @@ theorem LocalisationNumbers.IsCoordinateThreshold.word_oldBackground_eq_sum
           (F.moveTransport hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A) π)
           (ℐ.atMovedPairs F a hG ((C.L : ℂ) ^ n)⁻¹ S.background (S.moveField A)) 𝔜 :=
   hF.word_oldBackground_eq_sum_of_mem_fluctDomain hG π hγ h hτ a ℐ hρ
-    (hP.isCoordinateStep_div hS ha₇) hg ha le_rfl haε hA hYa
+    (hP.isCoordinateStep_div hKe hKR hS ha₇) hg ha le_rfl haε hA hYa
 
 /-- **[WL] `lem:word-expansion` at the configuration of integration, for a family with
 insertions, in the setting of `thm:step-identity`** ([WL] `sec:localisation-expansion`; Core, the

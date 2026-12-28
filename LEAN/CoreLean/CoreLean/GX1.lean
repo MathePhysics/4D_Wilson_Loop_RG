@@ -37,7 +37,7 @@ theorem gwA_family_U (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ), 2 ≤ RW → ∀ {cw : ℝ}, cw ≤ c →
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ), 2 ≤ RW → ∀ {cw : ℝ}, cw ≤ c →
       ∃ ω : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → RWalk hD RW,
         (∀ q, (ω q).cubes = [(q.1, 2)]) ∧
         IsWalkFamily G pointDataKind sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
@@ -53,7 +53,7 @@ theorem gwA_family_U (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput
   obtain ⟨m1, hm1, c1, a, hc1, ha, hHBu⟩ := gwA_HB_adm G hGc hG hconn h₀ hh₀ κ
   obtain ⟨m2, hm2, c2, hc2, hInU⟩ := cube_inputs_adm G hGc hG hconn h₀ hh₀
   refine ⟨max m1 m2, le_trans hm1 (le_max_left _ _), min c1 c2, a, lt_min hc1 hc2, ha, ?_⟩
-  intro S hSh hRM21 hnn hM hR e m' hme heM he hm hRe hD RW hRW cw hcw
+  intro S hSh hRM21 hnn hM hR e m' hme heM he hm hRe ΩD hD hWD RW hRW cw hcw
   have hm1' : m1 ≤ m' := le_trans (le_max_left _ _) hm
   have hm2' : m2 ≤ m' := le_trans (le_max_right _ _) hm
   have hmm : 2 ≤ m' := hm1.trans hm1'

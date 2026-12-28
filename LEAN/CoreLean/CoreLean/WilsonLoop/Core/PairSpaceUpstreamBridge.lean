@@ -563,9 +563,8 @@ theorem _root_.CoreLean.RetainedSmallField.PairSpaceRep.isPairSpaceConfigRep
       PairConcrete.aC, D.a0_toSeqDom]
     conv_rhs => rw [hF]
     exact congrArg norm (Dfw_cast D.size_eq_N0 _ _ _ μ ν x).symm
-  plaq_pair_le p hp := by
-    obtain ⟨hlt, hsub⟩ := mem_plaquettesIn.1 hp
-    have := hrep.plaq_bound p.2.1 p.2.2 (p.1.cast D.size_eq_N0) hlt.ne
+  plaq_pair_le x μ ν hμν hsub := by
+    have := hrep.plaq_bound μ ν (x.cast D.size_eq_N0) hμν
       ((plaqIn_fineSet_cast_iff (D.ef_preimage_toTorus X)).2 hsub)
     rwa [pairConfig_eq_cast (D.ef_preimage_toTorus X), plaq_cast, D.a0_toSeqDom,
       D.sp_toSeqDom] at this

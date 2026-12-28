@@ -1,11 +1,9 @@
 module
 
+public import CoreLean.OldTerms
+public import CoreLean.ParamLocR
 public import CoreLean.PhiBox
-public import CoreLean.ParamLocalisationD
-public import CoreLean.MW2e3
-public import CoreLean.SFDiffPre
-public import CoreLean.ScaleCubes
-public import CoreLean.NearActionTerm
+public import CoreLean.ParamFinalA
 
 @[expose] public section
 
@@ -211,6 +209,7 @@ theorem fBox_bound (hmM : 1 ≤ S.mM) (hRM : (S.L : ℝ) < ((S.R * S.L ^ S.mM : 
     (hA₀ : ∀ y : Bp S, yNorm U β A₀ y ≤ ρ / 2)
     (hΔ : ∀ y : Bp S, yNorm U β Δ y ≤ η₀ / 5 * ω ^ (n - S.toDomSeq.sc y.1 - 1))
     (hU : ∀ x : Fine, StepCubes.stepZeta S n k x ≠ 0 → ∀ μ ν : Fin 4, μ < ν →
+      (Δ μ x = 0 ∧ Δ ν (x + unit _ μ) = 0 ∧ Δ μ (x + unit _ ν) = 0 ∧ Δ ν x = 0) ∨
       (∀ Z : Mat, ‖Ad (U μ x) Z‖ ≤ 2 * ‖Z‖) ∧ (∀ Z : Mat, ‖Ad (U ν x) Z‖ ≤ 2 * ‖Z‖) ∧
       hs (((plaq U μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1) ≤ α * (a0 S / plaqUnit x) ^ 2) :
     ‖DirectAction.phiBox (StepCubes.stepZeta S n k) U (a0 S) (A₀ + Δ) -
@@ -242,6 +241,7 @@ theorem fBox_bound (hmM : 1 ≤ S.mM) (hRM : (S.L : ℝ) < ((S.R * S.L ^ S.mM : 
   -- the hypotheses of `phiBox_lipschitz`
   have hx : ∀ x, StepCubes.stepZeta S n k x ≠ 0 → a0 S ≤ plaqUnit x ∧ 0 ≤ α ∧ 0 < d x ∧ 4 * d x ≤ ρ ∧
       Real.sqrt N * α ≤ 1 / 512 ∧ ∀ μ ν : Fin 4, μ < ν →
+        (Δ μ x = 0 ∧ Δ ν (x + unit _ μ) = 0 ∧ Δ μ (x + unit _ ν) = 0 ∧ Δ ν x = 0) ∨
         (∀ Z : Mat, ‖Ad (U μ x) Z‖ ≤ 2 * ‖Z‖) ∧ (∀ Z : Mat, ‖Ad (U ν x) Z‖ ≤ 2 * ‖Z‖) ∧
         hs (((plaq U μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1) ≤ α * (a0 S / plaqUnit x) ^ 2 ∧
         (plaqUnit x * ‖A₀ μ x‖ ≤ ρ / 2 ∧ plaqUnit x * ‖A₀ ν (x + unit _ μ)‖ ≤ ρ / 2 ∧
@@ -252,7 +252,7 @@ theorem fBox_bound (hmM : 1 ≤ S.mM) (hRM : (S.L : ℝ) < ((S.R * S.L ^ S.mM : 
           plaqUnit x ^ 2 * ‖Dcov U Δ (a0 S) μ ν x‖ ≤ 2 * d x ∧ plaqUnit x ^ 2 * ‖Dcov U Δ (a0 S) ν μ x‖ ≤ 2 * d x) := by
     intro x hζ
     refine ⟨le_max_left _ _, hα, hdpos x, by linarith [hdle x], hsm, fun μ ν hμν => ?_⟩
-    obtain ⟨hU1, hU2, hU3⟩ := hU x hζ μ ν hμν
+    refine (hU x hζ μ ν hμν).imp_right fun ⟨hU1, hU2, hU3⟩ => ?_
     obtain ⟨a1, a2, a3, a4, a5, a6⟩ := plaq_bonds_of_yNorm hRM hRM1 U β A₀ x μ ν
     obtain ⟨b1, b2, b3, b4, b5, b6⟩ := plaq_bonds_of_yNorm hRM hRM1 U β Δ x μ ν
     have hd2 : d x ≤ 2 * d x := by linarith [hdpos x]

@@ -98,7 +98,7 @@ new term vanishes. -/
 theorem IsDensityTerm.integral_stepTermIntegrand_ae_eq (ht : t.IsDensityTerm c D S)
     (hΦb : ∃ M, ∀ x, ‖t.expExponent c D x‖ ≤ M) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
-    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.Λ n ⊆ (T.W Ω).sites)
+    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.stepOuter Ω ⊆ (T.W Ω).sites)
     (hR : R ⊆ t.label.regionInnerCubes Ω)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n))
     (F : GField G (C.cellNum (n + 1)) → ℝ)
@@ -108,7 +108,6 @@ theorem IsDensityTerm.integral_stepTermIntegrand_ae_eq (ht : t.IsDensityTerm c D
         (F (t.stepTermToBlock c f T Ω R Λ (φ, q)) : ℂ)
         ∂(Measure.pi fun _ ↦ haar G).prod ((Measure.pi fun _ ↦ haar G).prod volume)) =ᵐ[
       f.componentMeasure] t.regionChangeFibre c D f T hT Ω R t' Λ F := by
-  obtain ⟨M, hM⟩ := hΦb
   filter_upwards [hFint.prod_right_ae] with φ hφ
   rw [integral_prod _ hφ]
   refine integral_congr_ae ?_
@@ -121,7 +120,7 @@ theorem IsDensityTerm.integral_stepTermIntegrand_ae_eq (ht : t.IsDensityTerm c D
     refine (integral_congr_ae (Filter.Eventually.of_forall fun Aout ↦ ?_)).trans
       ((T.componentFibre hT f φ).outerFactor_smul_regionChangeTerm_eq_integral hB hN hΛn hR t'
         Λ hw hϑ (ht.measurable_fibreExpExponent_right f φ).stronglyMeasurable
-        ⟨M, fun _ ↦ hM _⟩ F).symm
+        (f.exists_norm_fibreExpExponent_le hΦb φ) F).symm
     exact (smul_eq_mul _ _).trans ((mul_comm _ _).trans (Complex.real_smul ..).symm)
   · rw [Set.indicator_of_notMem hw]
     exact integral_eq_zero_of_ae (Filter.Eventually.of_forall fun Aout ↦
@@ -152,7 +151,7 @@ change of variables"), if the integrand of the new term is integrable:
 theorem IsDensityTerm.complexIntegral_stepTerm (ht : t.IsDensityTerm c D S)
     (hΦb : ∃ M, ∀ x, ‖t.expExponent c D x‖ ≤ M) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
-    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.Λ n ⊆ (T.W Ω).sites)
+    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.stepOuter Ω ⊆ (T.W Ω).sites)
     (hR : R ⊆ t.label.regionInnerCubes Ω)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n))
     (hm : Measurable (t.stepTermIntegrand c D f T hT Ω R t' Λ))
@@ -172,7 +171,7 @@ the integrand of the new term is (`Integrable.integral_prod_left`,
 theorem IsDensityTerm.integrable_regionChangeFibre (ht : t.IsDensityTerm c D S)
     (hΦb : ∃ M, ∀ x, ‖t.expExponent c D x‖ ≤ M) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
-    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.Λ n ⊆ (T.W Ω).sites)
+    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.stepOuter Ω ⊆ (T.W Ω).sites)
     (hR : R ⊆ t.label.regionInnerCubes Ω)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n))
     (hm : Measurable (t.stepTermIntegrand c D f T hT Ω R t' Λ))
@@ -211,11 +210,11 @@ theorem IsDensityTerm.complexIntegral_eq_sum_complexIntegral_stepTerm (ht : t.Is
     (hf : f.StateLocal) (hint : Integrable t.integrand t.measure)
     (hΦb : ∃ M, ∀ x, ‖t.expExponent c D x‖ ≤ M) (hΦu : f.IsStepGaugeInvariant c D hk)
     (T : c.historyTests.StepIdentitySetting O K hr hG eMc t.label hk)
-    (hT : T.HasReferenceFamilies) (hreg : t.DataRegular c (c.historyTests.newDataConstant T.ε))
-    (hW : ∀ Ω, (T.W Ω).sites ⊆ t.label.supportPlus) {B : BoundaryChangeConstants}
+    (hT : T.HasReferenceFamilies) (hreg : t.DataRegularAtStep c (fun Ω => (T.W Ω).sites) (c.historyTests.newDataConstant T.ε))
+    {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
     (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε)
-    (hΛ : ∀ Ω : t.label.newRegions hk, t.label.Λ n ⊆ (T.W Ω).sites)
+    (hΛ : ∀ Ω : t.label.newRegions hk, t.label.stepOuter Ω ⊆ (T.W Ω).sites)
     (hϑ : c.historyTests.ϑ n ≤ ENNReal.ofReal (c.historyTests.stepRadius O n)) {t' : ℝ≥0∞}
     (ht' : t' ≤ c.historyTests.ϑ n) {F : GField G (C.cellNum (n + 1)) → ℝ} (hF : Measurable F)
     (hFb : ∃ c, ∀ V', |F V'| ≤ c) :
@@ -224,13 +223,13 @@ theorem IsDensityTerm.complexIntegral_eq_sum_complexIntegral_stepTerm (ht : t.Is
         (t.stepTerm c D f T hT Ω R t' Λ
           (t.measurable_stepTermIntegrand c D f T hT Ω R t' Λ ht hB hN (hΛ Ω))).complexIntegral
           (fun V ↦ (F V : ℂ)) := by
-  rw [ht.complexIntegral_eq_integral_regionChangeSum hf hint hΦb hΦu T hT hreg hW hB hN hΛ ht' hF
+  rw [ht.complexIntegral_eq_integral_regionChangeSum hf hint hΦb hΦu T hT hreg hB hN hΛ ht' hF
     hFb]
   have hI : ∀ Ω, ∀ R ∈ (t.label.regionInnerCubes Ω).powerset, ∀ Λ,
       Integrable (t.regionChangeFibre c D f T hT Ω R t' Λ F) f.componentMeasure :=
     fun Ω R hR Λ ↦ ht.integrable_regionChangeFibre hΦb hB hN (hΛ Ω) (mem_powerset.1 hR) hϑ
       (t.measurable_stepTermIntegrand c D f T hT Ω R t' Λ ht hB hN (hΛ Ω))
-      (ht.integrable_stepTermIntegrand hf hint hΦb hΦu T hT hreg hW hB hN hΛ hϑ ht' Ω hR Λ) hF hFb
+      (ht.integrable_stepTermIntegrand hf hint hΦb hΦu T hT hreg hB hN hΛ hϑ ht' Ω hR Λ) hF hFb
   calc ∫ φ, (T.componentFibre hT f φ).regionChangeSum t' F (f.fibreExpExponent c D φ)
           ∂f.componentMeasure
       = ∫ φ, ∑ Ω : t.label.newRegions hk, ∑ R ∈ (t.label.regionInnerCubes Ω).powerset, ∑ Λ,
@@ -245,7 +244,7 @@ theorem IsDensityTerm.complexIntegral_eq_sum_complexIntegral_stepTerm (ht : t.Is
     _ = _ := Finset.sum_congr rfl fun Ω _ ↦ Finset.sum_congr rfl fun R hR ↦
         Finset.sum_congr rfl fun Λ _ ↦ (ht.complexIntegral_stepTerm hΦb hB hN (hΛ Ω)
           (mem_powerset.1 hR) hϑ _
-          (ht.integrable_stepTermIntegrand hf hint hΦb hΦu T hT hreg hW hB hN hΛ hϑ ht' Ω hR Λ) hF
+          (ht.integrable_stepTermIntegrand hf hint hΦb hΦu T hT hreg hB hN hΛ hϑ ht' Ω hR Λ) hF
           hFb).symm
 
 end CoreTerm

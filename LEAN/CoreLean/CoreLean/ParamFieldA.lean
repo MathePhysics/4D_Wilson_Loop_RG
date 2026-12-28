@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.ParamBackground
-public import CoreLean.ParamCanonical
+public import CoreLean.KindsData
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

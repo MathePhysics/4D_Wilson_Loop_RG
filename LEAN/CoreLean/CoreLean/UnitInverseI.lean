@@ -61,9 +61,9 @@ lemma path_adm {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {Ω
 
 include hG in
 /-- **`(1, 0)`, written `(e^{ia₀·0·𝐁}, 0)`, is as in `thm:walks`** on a sequence without domains of the index `n + 2`. -/
-lemma walkConfig_zero {S : SeqDom} {n : ℕ} (hΩ : ∀ x, S.ef x ∉ S.Ω (n + 2)) {B : Form1 N (SequenceAverages.N0 S)}
+lemma walkConfig_zero {S : SeqDom} {ΩD : Set (Tor (ellT S.L S.mT))} {n : ℕ} (hΩ : ∀ x, S.ef x ∉ S.Ω (n + 2)) {B : Form1 N (SequenceAverages.N0 S)}
     (hB : ∀ μ x, B μ x ∈ G.lieC) {aw : ℝ} (haw : 0 < aw) :
-    WalkConfig G S Set.univ aw (AverageHolo.moveC (1 : Config N (SequenceAverages.N0 S)) ((0 : ℂ) • B)) := by
+    WalkConfig G S ΩD aw (AverageHolo.moveC (1 : Config N (SequenceAverages.N0 S)) ((0 : ℂ) • B)) := by
   have h0 : ∀ μ x, ((0 : ℂ) • B) μ x ∈ G.lieC := fun μ x => by
     rw [zero_smul]
     exact (GaugeGroup.mem_lieCSubmodule hG).1 (zero_mem _)
@@ -77,7 +77,7 @@ theorem unit_inverse_pair (hGc : IsClosed G.mats) (hcomp : G.carrier ≤ G.compl
     (hn : n < S.k) {mw : ℕ} (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR Set.univ) {RW RX KΓ : ℕ} (hRW0 : RW ≠ 0) (hRWX : RW ≠ RX)
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW RX KΓ : ℕ} (hRW0 : RW ≠ 0) (hRWX : RW ≠ RX)
     (hKW : KΓ ≤ RW) (hsep : 27 * ((20 + 2 * RW) * (walkSeq S n mw hmw hC).L) ≤ (walkSeq S n mw hmw hC).R)
     {ccube cE cGam cGam' : ℝ} (hcG' : 0 < cGam') (hc32 : cGam' ≤ 1 / 32)
     {CU δU aw : ℝ} (hCU : 0 ≤ CU) (hδU : 0 < δU) (haw : 0 < aw) {I : Type} {ω : I → RWalk hD RW} {b : I → ℝ}
@@ -91,14 +91,14 @@ theorem unit_inverse_pair (hGc : IsClosed G.mats) (hcomp : G.carrier ≤ G.compl
     (hπK : ∀ ι Φ, (projD hG (walkSeq S n mw hmw hC)).comp (K ι Φ) = K ι Φ)
     {rM r : ℝ} (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) (hSb : Sb ⊆ bStarO S n)
     (hexpU : ∀ Φ, Admissible hD RW (QGam (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam) Set.univ Φ →
-      WalkConfig G (walkSeq S n mw hmw hC) Set.univ aw Φ.U →
+      WalkConfig G (walkSeq S n mw hmw hC) ΩD aw Φ.U →
       (∃ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n,
         σ.Vref = RetainedUnit.Vq (hS S) S.mT S.k Φ.U n ∧ (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) ∧
           (∀ b, b ∈ σ.bset ↔ b ∈ bOext S n)) ∧
       ∀ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n,
         (σ.Vref = RetainedUnit.Vq (hS S) S.mT S.k Φ.U n ∧ (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) ∧
           (∀ b, b ∈ σ.bset ↔ b ∈ bOext S n)) →
-        IsWalkExpansion K Φ (GammaS hG S n Set.univ Φ.U 0 σ Sb))
+        IsWalkExpansion K Φ (GammaS hG S n ΩD Φ.U 0 σ Sb))
     (q : Cube (walkSeq S n mw hmw hC) hM hR)
     (hlong : ∀ ι, ¬ (ω ι).X ⊆ enl q KΓ → ∀ Φ, Admissible hD RW
         (QGam (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam) (ω ι).X Φ →
@@ -106,7 +106,7 @@ theorem unit_inverse_pair (hGc : IsClosed G.mats) (hcomp : G.carrier ≤ G.compl
       ∀ c' ∈ {c : LBond (walkSeq S n mw hmw hC) | c ∈ sBondSet S n Sb ∧ cm c ∈ enl q 0}, ∀ Z,
         ‖entry (K ι Φ) c c' Z‖ ≤ b ι * Real.exp (-(11 * δU * ((walkSeq S n mw hmw hC).L : ℝ) ^
           (walkSeq S n mw hmw hC).mM)) * Real.exp (-(δU / 2 * (ω ι).dist (cm c) (cm c'))) * ‖Z‖)
-    (hTL : TrivLandau hG (oldSeq S n) Set.univ) (hh : 1 ≤ hS S) (hm : 1 ≤ S.mT)
+    (hTL : TrivLandau hG (oldSeq S n) ΩD) (hh : 1 ≤ hS S) (hm : 1 ≤ S.mT)
     (hLog : ∀ W : (Matrix (Fin N) (Fin N) ℂ)ˣ, W ∈ G.carrier → ‖(W : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ r →
       (1 / Complex.I : ℂ) • LogM (W : Matrix (Fin N) (Fin N) ℂ) ∈ G.lie)
     (hrM : 0 < rM) (hrMG : rM ≤ r / (16 * Lr (hS S))) {γf : ℝ} (hγf : 0 < γf) (hγf1 : γf ≤ 1)
@@ -115,7 +115,7 @@ theorem unit_inverse_pair (hGc : IsClosed G.mats) (hcomp : G.carrier ≤ G.compl
       ∀ μ : LBond (oldSeq S n) → Matrix (Fin N) (Fin N) ℂ, (∀ c, μ c ∈ G.lie) →
         γf * ∑ b ∈ Finset.univ.filter (· ∈ bStarO S n), hs2 (formOfDataL S n Sb μ b.1 b.2) ≤
           (wpair (fun _ : LBond (oldSeq S n) => (1 : ℂ)) μ
-            (GammaS hG S n Set.univ RelativeAverage.oneC 0 σ Sb μ)).re)
+            (GammaS hG S n ΩD RelativeAverage.oneC 0 σ Sb μ)).re)
     {t₀ : ℝ} (ht₀ : 1 < t₀) (hthr : t₀ * (36 * cGam') ≤ min ccube (min cE cGam))
     (hsmT : 4 * ((walkSeq S n mw hmw hC).toContSeq).c1 (1 / 2) δU * (Real.sqrt N * (2 * (countND RW * CU) / t₀)) ≤
       γf / 8)
@@ -165,7 +165,7 @@ theorem unit_inverse_pair (hGc : IsClosed G.mats) (hcomp : G.carrier ≤ G.compl
       rw [if_neg (by omega)]
     rw [e] at hy
     exact hy
-  have hwc0 := walkConfig_zero hG hΩ hB'c haw
+  have hwc0 := walkConfig_zero (ΩD := ΩD) hG hΩ hB'c haw
   have hadm0 := hpath 0 (by rw [norm_zero]; linarith)
   -- the reference facts at `(1, 0)`
   obtain ⟨hlie0, hpos0⟩ := ref_facts hG hGc S n hn hmw hC hδU.le hK Sb hSb hexpU B' hadm0 hwc0 hTL hh hm hLog

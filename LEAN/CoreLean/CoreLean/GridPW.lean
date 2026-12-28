@@ -10,7 +10,7 @@ public import CoreLean.GridRC
 `lem:walk-locality` (core l. 11060–11094) for the families of `P` and `D_𝐔PD^*_𝐔` of `pw_seq`: the factors are the family
 of `G' = G_aπ` (`famTransport_supKG` composed with `π`, `piL_transport`), the family of `C` followed by `P_𝐁`
 (`famTransport_sbi`, `PB_transport`), and the families `Q'h²`, `Q'^*h²`, `D_𝐔h²`, `D^*_𝐔h²` of one cube
-(`famTransport_luQd`, `famTransport_luQsd`, `famTransport_luD`, `famTransport_luDs`); the products are transported by
+(`famTransport_luQd`, `famTransport_luQsd`, `famTransport_luD`, `famTransport_cutDs`); the products are transported by
 `famTransport_prodW`.
 * `WGrid.famTransport_pwG`, `WGrid.famTransport_pwC`, `WGrid.famTransport_pwP`, `WGrid.famTransport_pwDPD`. -/
 
@@ -88,7 +88,7 @@ theorem famTransport_pwDPD {GG : GaugeGroup N} (hG : GG.LieInput)
       (pwDK hG (supKG G.hme G.heM' G.hD')
         (sbiOp hG G.hme G.heM' G.hD' (supKA G.hme G.heM' G.hD') (supKG G.hme G.heM' G.hD'))) :=
   G.famTransport_prodW (G.famTransport_luD 𝔔 RW)
-    (G.famTransport_prodW (G.famTransport_pwP 𝔔 RW hG hρd hRW) (G.famTransport_luDs 𝔔 RW))
+    (G.famTransport_prodW (G.famTransport_pwP 𝔔 RW hG hρd hRW) (G.famTransport_cutDs 𝔔 RW))
 
 end WGrid
 

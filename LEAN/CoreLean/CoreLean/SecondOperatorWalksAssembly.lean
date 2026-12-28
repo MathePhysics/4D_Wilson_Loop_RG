@@ -1,7 +1,7 @@
 module
 
+public import CoreLean.BlockInverseGeneral
 public import CoreLean.SecondOperatorWalksIII
-public import CoreLean.MW4b2c
 
 @[expose] public section
 
@@ -37,14 +37,14 @@ variable {N : ℕ} [NeZero N]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
+variable {S : SeqDom} {ΩD : Set (Tor (ellT S.L S.mT))} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "E" => LBond S → Mat
 local notation "E3" => Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)
 local notation "cl" => LinearMap.toContinuousLinearMap
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 local notation "lgM" => fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Mat)
 
@@ -55,7 +55,7 @@ lemma div_two_pow_succ (δ : ℝ) (k : ℕ) : δ / 2 ^ k / 2 = δ / 2 ^ (k + 1) 
 /-- **`lem:second-operator-walks` on one sequence** (see the module documentation). -/
 theorem sow_perS {G : GaugeGroup N} (hG : G.LieInput) {RW : ℕ} (h28 : 28 ≤ S.L)
     (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
-    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (β : ℝ)
+    (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (β : ℝ)
     {𝔔 𝔔Y : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)}
     (h𝔔 : ∀ q r Φ, Φ ∈ 𝔔 q r → Quad.ofPair Φ.U 0 ∈ 𝔔Y q r)
     {good : Quad S N → Prop} (hgood : ∀ Φ, good Φ → Admissible hD RW 𝔔 Set.univ Φ)
@@ -76,14 +76,13 @@ theorem sow_perS {G : GaugeGroup N} (hG : G.LieInput) {RW : ℕ} (h28 : 28 ≤ S
     (hΔf : IsWalkFamily G (fieldKind1 β) (sourceKind1 (N := N) (S := S)) 𝔔 CΔ (-1) (δD / 2 ^ 6) ωΔ bΔ KΔ)
     (eΔ : ∀ Φ, good Φ → IsWalkExpansion KΔ Φ (cl (delta2D hG DD Φ)))
     (hQf : IsWalkFamily G (fieldKind1 β) (dataKind S) 𝔔 Clf 1 (δD / 2 ^ 9 * 2 ^ 18 / 4) ωQ bQ KQ)
-    (eQ : ∀ Φ, good Φ → IsWalkExpansion KQ Φ (cl (Qseq S (fun _ => True) lgM Φ.U)))
+    (eQ : ∀ Φ, good Φ → IsWalkExpansion KQ Φ ((cl (Qseq S (fun _ => True) lgM Φ.U)).comp (sigF1 N hD)))
     (hQsf : IsWalkFamily G (dataKind S) (sourceKind1 (N := N) (S := S)) 𝔔 Clf 0 (δD / 2 ^ 9 * 2 ^ 18 / 4) ωQs bQs KQs)
-    (eQs : ∀ Φ, good Φ → IsWalkExpansion KQs Φ (cl (QseqStar S (fun _ => True) lgM Φ.U)))
+    (eQs : ∀ Φ, good Φ → IsWalkExpansion KQs Φ ((cl (QseqStar S (fun _ => True) lgM Φ.U)).comp (sigDat N hD)))
     (hYf : IsWalkFamily G (dataKind S) (dataKind S) 𝔔Y Cinv (-2) (θΓ / 8) ωY bY KY)
     (hYU : ∀ κ (Φ Φ' : Quad S N), Φ.U = Φ'.U → KY κ Φ = KY κ Φ')
     (hYr : ∀ κ Φ (f f' : E), (∀ c : LBond S, cm c ∈ enl (ωY κ).last.1 0 → f c = f' c) → KY κ Φ f = KY κ Φ f')
-    (eY : ∀ Φ, good Φ → ∃ YI : E →L[ℂ] E, (yop S hG DD Φ.U + zsum hG γb hD).comp YI = ContinuousLinearMap.id ℂ E ∧
-      YI.comp (yop S hG DD Φ.U + zsum hG γb hD) = ContinuousLinearMap.id ℂ E ∧ IsWalkExpansion KY Φ YI)
+    (eY : ∀ Φ, good Φ → ∃ YI : E →L[ℂ] E, IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (yop S hG DD Φ.U + zsum hG γb hD) YI ∧ IsWalkExpansion KY Φ YI)
     (hVf : IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 CG 1 (δD / 2 ^ 6) ωV bV KV)
     (eV : ∀ Φ, good Φ → IsWalkExpansion KV Φ
       (cl (GsD S hG (fun _ => True) lgM Φ.U 1 DD (PairConcrete.aC_ne S) ∘ₗ fSource Φ.U)))
@@ -165,11 +164,10 @@ theorem sow_perS {G : GaugeGroup N} (hG : G.LieInput) {RW : ℕ} (h28 : 28 ≤ S
       IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CXI (-2) (δD' / 8) ωI b KI ∧
       (∀ j Φ (f f' : E), (∀ c : LBond S, cm c ∈ enl (ωI j).last.1 0 → f c = f' c) → KI j Φ f = KI j Φ f') ∧
       ∀ Φ, good Φ → ∃ Inv : E →L[ℂ] E,
-        (yop S hG DD Φ.U + zsum hG γb hD + Zop Φ).comp Inv = ContinuousLinearMap.id ℂ E ∧
-        Inv.comp (yop S hG DD Φ.U + zsum hG γb hD + Zop Φ) = ContinuousLinearMap.id ℂ E ∧
+        IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (yop S hG DD Φ.U + zsum hG γb hD + Zop Φ) Inv ∧
         IsWalkExpansion KI Φ Inv ∧
-        cinv (piFun hG (LBond S)) (Qseq S (fun _ => True) lgM Φ.U ∘ₗ gcD hG DD Φ ∘ₗ
-          QseqStar S (fun _ => True) lgM Φ.U) = (Inv : E →ₗ[ℂ] E) * piFun hG (LBond S)) ∧
+        cinv (BlockFormDirichlet.piRet hG S ΩD) (Qseq S (fun _ => True) lgM Φ.U ∘ₗ gcD hG DD Φ ∘ₗ
+          QseqStar S (fun _ => True) lgM Φ.U) = (Inv : E →ₗ[ℂ] E) * BlockFormDirichlet.piRet hG S ΩD) ∧
     -- (iii)
     (∃ b : (IG ⊕ ProdIdx ωC ωG) ⊕ ProdIdx ωB ωF3 → ℝ,
       IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) 𝔔 ((BG + θc') + C4 (BG + θc')) 1
@@ -275,9 +273,9 @@ theorem sow_perS {G : GaugeGroup N} (hG : G.LieInput) {RW : ℕ} (h28 : 28 ≤ S
   have hQsf3 := hQsf.mono_rate dk.nonneg hleQ
   have hIf3 := hIf.congr_params rfl rfl (show δD' / 8 = δ3 by rw [hδD'eq]; simp only [δ3]; ring)
   have eI : ∀ Φ, good Φ → ∃ Inv : E →L[ℂ] E, IsWalkExpansion KI Φ Inv ∧
-      cinv (piFun hG (LBond S)) (Qseq S (fun _ => True) lgM Φ.U ∘ₗ gcD hG DD Φ ∘ₗ
-        QseqStar S (fun _ => True) lgM Φ.U) = (Inv : E →ₗ[ℂ] E) * piFun hG (LBond S) := fun Φ hΦ => by
-    obtain ⟨Inv, -, -, hx, hc⟩ := hIx Φ hΦ
+      cinv (BlockFormDirichlet.piRet hG S ΩD) (Qseq S (fun _ => True) lgM Φ.U ∘ₗ gcD hG DD Φ ∘ₗ
+        QseqStar S (fun _ => True) lgM Φ.U) = (Inv : E →ₗ[ℂ] E) * BlockFormDirichlet.piRet hG S ΩD := fun Φ hΦ => by
+    obtain ⟨Inv, -, hx, hc⟩ := hIx Φ hΦ
     exact ⟨Inv, hx, hc⟩
   obtain ⟨bF, -, -, -, -, -, hFf, hFx⟩ := sow_iii_gen hD hG h28 hsep β hδ3 hr30 hr31 hr32 hr33 hlog3' hgood hQlie
     hBf3 hBx' hQf3 eQ hQsf3 eQs hIf3 eI sourceKind1 sk1 (fun _ => ContinuousLinearMap.id ℂ Forms) hBf3

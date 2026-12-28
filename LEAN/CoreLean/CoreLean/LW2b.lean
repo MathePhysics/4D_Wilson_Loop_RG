@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.VW4g4b
 public import CoreLean.LW2a
 
 @[expose] public section
@@ -137,7 +138,7 @@ theorem landau_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInp
   have hKθ0 : 0 ≤ Kθ := by rw [hKθ]; positivity
   refine ⟨Kθ, 2 * c4 * R₀.L * countN2 R₀.L RW * Kθ * B, B + c4 * R₀.L * B / c2, hKθ0, by positivity,
     by positivity, ?_⟩
-  intro γ hγ hθ S hSL hmM hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep hD 𝔔 D good F1 E3 Gv
+  intro γ hγ hθ S hSL hmM hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep ΩD hD _ 𝔔 D good F1 E3 Gv
   have hL1S : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have hXRM : (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) :=
     le_trans (le_mul_of_one_le_left (by positivity) (by linarith only [hL1S])) hRM
@@ -179,7 +180,7 @@ theorem landau_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInp
   have dk := divKind_isBlockNorm (N := N) (S := S) β
   have fk1 := fieldKind1_isBlockNorm (N := N) (S := S) β
   have hgV : ∀ Φ, good Φ → Admissible hD RW (QvT (hM := hM) (hR := hR) (N := N) G cc₃ γ β) Set.univ Φ ∧
-      WalkConfig G S Set.univ aw₃ Φ.U ∧ (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC := fun Φ hΦ =>
+      WalkConfig G S ΩD aw₃ Φ.U ∧ (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC := fun Φ hΦ =>
     ⟨admissible_sub (QvT_mono G hc3 γ β) hΦ.1, walkConfig_mono ha3 hΦ.2.1, hΦ.2.2.1, hΦ.2.2.2⟩
   obtain ⟨hI, hII, hII', hII'', hIII⟩ := lw_T_S (G := G) (𝔔 := 𝔔) (good := good) hG h28S hsep β hδ₀ hr D
     (fun Φ hΦ => hΦ.1)

@@ -110,7 +110,7 @@ theorem walk_holo (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
       ∀ S : SeqDom, S.L = R.L → ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
         {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM), 3 ≤ S.mM → 2 ≤ e → m₀ ≤ m' →
         21 * R.L ≤ S.L ^ (e - m') →
-        ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (cw : ℝ), 0 < cw →
+        ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] (cw : ℝ), 0 < cw →
           2 * cw ≤ 1 / 32 → 18 * (S.L : ℝ) ^ 2 * (2 * cw) ≤ a →
         ∀ (RW : ℕ) (q : Cube S hM hR) (l : List (Cube S hM hR)) (hq) (hc)
           (U : Config N (SequenceAverages.N0 S))
@@ -121,7 +121,7 @@ theorem walk_holo (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
             Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))),
           (∀ w, LieCQuad G (v + φ w)) →
           Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw)
-            (scalarWalk hD RW (wideDom_univ S) q l hq hc).X (Quad.move U v) →
+            (scalarWalk hD RW Fact.out q l hq hc).X (Quad.move U v) →
           let a0c : ℂ := ((SequenceAverages.a0 S : ℝ) : ℂ)
           let Gl := fun (V : Config N (SequenceAverages.N0 S)) r =>
             cinv (piD (scalarCubeDir (S := S) hM hR hme heM hD r)) (scalarCubeOp hM hR hme heM hD V r)
@@ -134,7 +134,7 @@ theorem walk_holo (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
     scalar_dirichlet_walk_analyticAt_relative (E := ℕ →ᵇ Matrix (Fin N) (Fin N) ℂ) G hGc hG hconn R.L
       R.three_le_L
   refine ⟨m₀, hm₀, a, ha, ?_⟩
-  intro S hSL hM hR e m' hme heM hM₃ he hm hRe hD cw hcw h132 haw RW q l hq hc U v W _ _ φ hφ hΦ a0c Gl Δ
+  intro S hSL hM hR e m' hme heM hM₃ he hm hRe ΩD hD hWD cw hcw h132 haw RW q l hq hc U v W _ _ φ hφ hΦ a0c Gl Δ
   let B₀ : Form1 N (SequenceAverages.N0 S) := a0c • v.1
   let φ1 : W →L[ℂ] Form1 N (SequenceAverages.N0 S) :=
     a0c • ((ContinuousLinearMap.fst ℂ _ _).comp φ)
@@ -159,7 +159,7 @@ theorem walk_holo (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
   have hsmall : ∀ z ∈ q :: l, (toDomainsDirichlet S hM hR hD).InD z →
       SmallOn G S z.1 (tcube S z.1 (cubeC (S := S) hM hR (q := z)) 5) (moveC U B₀) cw cw := by
     intro z hz hzD
-    have hX : enl z (0 + 9) ⊆ (scalarWalk hD RW (wideDom_univ S) q l hq hc).X := by
+    have hX : enl z (0 + 9) ⊆ (scalarWalk hD RW Fact.out q l hq hc).X := by
       intro x hx
       simp only [RWalk.X, Set.mem_iUnion]
       exact ⟨(z, 0), List.mem_map_of_mem (f := fun c => (c, 0)) hz, hx⟩
@@ -187,7 +187,7 @@ theorem walk_holo (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
         ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 4 => Site (SequenceAverages.N0 S) → Mat) μ).comp
           univProj))).analyticAt 0
     have hAc : ∀ p μ x, A p μ x ∈ G.lieC := fun p μ x => hPrC _
-    have h := hRel S hSL hM hR hme heM hM₃ he hm hRe hD (wideDom_univ S) (moveC U B₀) A 0 hA0 hAan hAc
+    have h := hRel S hSL hM hR hme heM hM₃ he hm hRe hD Fact.out (moveC U B₀) A 0 hA0 hAan hAc
       cw cw hcw.le hcw.le (by linarith) (by linarith) q l hsmall
     refine (h.const_smul (c := a0c ^ 2)).congr (Filter.Eventually.of_forall fun p => ?_)
     ext f : 1

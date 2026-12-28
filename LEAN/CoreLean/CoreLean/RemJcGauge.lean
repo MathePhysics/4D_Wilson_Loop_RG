@@ -1,9 +1,8 @@
 module
 
-public import CoreLean.RemJacGauge
 public import CoreLean.RemBprimeMem
-public import CoreLean.RetainedUnitCt2Lie
-public import CoreLean.RetainedUnitLatticeCmap
+public import CoreLean.RemDtGauge
+public import CoreLean.RemJacGauge
 
 @[expose] public section
 

@@ -1,8 +1,7 @@
 module
 
-public import CoreLean.LACubeZeta
-public import CoreLean.CubeAsm10
-public import CoreLean.DomainSum
+public import CoreLean.NearFunctionDef
+public import CoreLean.LAConstituents
 
 @[expose] public section
 

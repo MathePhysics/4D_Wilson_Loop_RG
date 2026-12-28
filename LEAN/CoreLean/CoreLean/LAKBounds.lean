@@ -1,8 +1,10 @@
 module
 
-public import CoreLean.LAConstituents
+public import CoreLean.BoxDivision3
+public import CoreLean.DA4
 public import CoreLean.DT6
 public import CoreLean.FieldBoundsCongr
+public import CoreLean.LAConstituents
 
 @[expose] public section
 
@@ -79,11 +81,11 @@ theorem KDirect_bound {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L} {a₆ 
     (hDT : DirectTermsI G hG R₀ P₀ a₆ c₁₅) (Q : PairSetting hG S) (hSL : S.L = R₀.L)
     (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM)
     {j : ℕ} (hj : j ≤ S.k) {α₀ α₁ : ℝ} (hα₀ : 0 ≤ α₀) (hα₁ : 0 ≤ α₁) (hα₀a : α₀ ≤ a₆) (hα₁a : α₁ ≤ a₆)
-    {E₀ κ : ℝ} (T : RegularTerms Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))} (hX : IsLocDomain S j X)
+    {E₀ κ : ℝ} (T : OldFamily Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))} (hX : IsLocDomain S j X)
     {z : Tor (ellT S.L S.mT)} (hz : z ∈ S.TL j ∩ X) {h c : ℝ} (hh : 0 < h) (hc : 0 ≤ c)
     (hhα : h ≤ c₁₅ * min α₀ α₁ / 3) (i : GIdx S n) (hζ : ZetaBounds S X j c (zetaSite i))
     {q : PairOn (N := N) S X} {U : SupportedConfig S (fineSet S X) N} {A' : XBonds S X → Mat}
-    (hq : PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) q U A') {H : Form1 N (SequenceAverages.N0 S)}
+    (hq : T.dom.ArgRep X q U A') {H : Form1 N (SequenceAverages.N0 S)}
     (hH : ∀ μ x, H μ x ∈ G.lieC) (hF : FieldBounds S X j (supportedConfigValue S (fineSet S X) U) Q.βd h H)
     (hN : 2 * (S.L ^ j + 2) < SequenceAverages.N0 S) :
     ‖KDirect (n := n) hG T.E z i q H‖ ≤
@@ -97,13 +99,13 @@ theorem KDirect_gauge {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L} {a₆ 
     (hDT : DirectTermsI G hG R₀ P₀ a₆ c₁₅) (Q : PairSetting hG S) (hSL : S.L = R₀.L)
     (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM)
     {j : ℕ} (hj : j ≤ S.k) {α₀ α₁ : ℝ} (hα₀ : 0 ≤ α₀) (hα₁ : 0 ≤ α₁) (hα₀a : α₀ ≤ a₆) (hα₁a : α₁ ≤ a₆)
-    {E₀ κ : ℝ} (T : RegularTerms Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))} (hX : IsLocDomain S j X)
+    {E₀ κ : ℝ} (T : OldFamily Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))} (hX : IsLocDomain S j X)
     {z : Tor (ellT S.L S.mT)} (hz : z ∈ S.TL j ∩ X) {h c : ℝ} (hh : 0 < h) (hc : 0 ≤ c)
     (hhα : h ≤ c₁₅ * min α₀ α₁ / 3) (i : GIdx S n) (hζ : ZetaBounds S X j c (zetaSite i))
     {q : PairOn (N := N) S X} {U : SupportedConfig S (fineSet S X) N} {A' : XBonds S X → Mat}
-    (hq : PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) q U A') {H : Form1 N (SequenceAverages.N0 S)}
+    (hq : T.dom.ArgRep X q U A') {H : Form1 N (SequenceAverages.N0 S)}
     (hH : ∀ μ x, H μ x ∈ G.lieC) (hF : FieldBounds S X j (supportedConfigValue S (fineSet S X) U) Q.βd h H)
-    (u : Site (SequenceAverages.N0 S) → Matˣ) (hu : ∀ x, u x ∈ G.carrier)
+    (hinv : T.IsInvariant) (u : Site (SequenceAverages.N0 S) → Matˣ) (hu : ∀ x, u x ∈ G.carrier)
     (hN : 2 * (S.L ^ j + 2) < SequenceAverages.N0 S) :
     KDirect (n := n) hG T.E z i (gaugePair S u q) (AdF1 u H) = KDirect (n := n) hG T.E z i q H := by
   obtain ⟨hpart, -⟩ := hDT S Q hSL hSame hϱ hM hj hα₀ hα₁ hα₀a hα₁a T hX hz hh hc hhα hζ
@@ -114,7 +116,7 @@ theorem KDirect_gauge {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L} {a₆ 
   have ht' : ‖((t : ℝ) : ℂ)‖ ≤ 1 := by
     rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg ht.1]
     exact ht.2
-  exact (hpart hq (restrictH_lie hG hH) (hF.congr hN fun μ x hx => (restrictH_eq H hx).symm) ht').2.2 u hu
+  exact (hpart hq (restrictH_lie hG hH) (hF.congr hN fun μ x hx => (restrictH_eq H hx).symm) ht').2.2 hinv u hu
 
 /-- **`𝖪_𝔠` of the first kind vanishes at `𝓗 = 0`**: the moved pair of `t·0 + τζ0` does not depend on `τ`. -/
 theorem KDirect_zero (E : TermFamily (N := N) S) {X : Set (Tor (ellT S.L S.mT))} (z : Tor (ellT S.L S.mT))

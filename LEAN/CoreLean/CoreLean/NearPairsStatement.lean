@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.CubeGaugeStatement
+public import CoreLean.CubeGaugeChartStatement
 public import CoreLean.CovariantGaugeStatement
 
 @[expose] public section

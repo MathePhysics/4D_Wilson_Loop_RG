@@ -69,7 +69,7 @@ theorem pair_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a�
       {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM}
       {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw}
       {hj : n < 𝒢.S.k} {γ B a₃ a₅ αb αp₀ αp₁ : ℝ}
-      {O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
       {gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
         CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁)
           (baseSite 𝒢.S m k.1)}
@@ -77,7 +77,7 @@ theorem pair_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a�
       (_ : PairStep G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM O gp m₁ R₁ CS P₀.δ cQ crl cΓ c₁₁ cdp am α₀ α₁),
       CS' ≤ CS → cQ ≤ cu → crl ≤ crl' → c₁₁ ≤ c₁₁' → cdp ≤ cdp' → 0 < am → am ≤ a →
     ∀ {Pm : Type} [TopologicalSpace Pm] (𝒞 : Pm → StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀), Couplings.Cont 𝒢 𝒞 →
-    ∀ (x₀ : Pm) (η : ℝ), 0 < η → 6 * η < c₁₅r * mm →
+      ∀ (x₀ : Pm) (η : ℝ), 0 < η → 6 * η < c₁₅r * mm →
       LAc.Cct G hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ (hS R₀) h28 rM hrM * η ≤ 1 / 2 →
       (∀ x : ℝ, 0 ≤ x → x ≤ εf → StepField G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM (F.δ / 4) c₁₂ C₁₉
         (2 ^ (10 : ℕ) * κ + 1 / 2) Cbc Cbr η (crl * Real.exp (-(128 * (2 ^ (10 : ℕ) * κ)))) x) →
@@ -86,10 +86,18 @@ theorem pair_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a�
     ∀ (q' : PairOn (N := N) 𝒢.S Z) (U : SupportedConfig 𝒢.S (fineSet 𝒢.S Z) N)
       (A' : XBonds 𝒢.S Z → Mat) (K : Form2 N (SequenceAverages.N0 𝒢.S)) (ψ : Form0 N (SequenceAverages.N0 𝒢.S))
       (p : Form1 N (SequenceAverages.N0 𝒢.S)),
-      𝒢.StepRep 𝒢.Q.Br 𝒢.Q.one_le_Br Z αp₀ αp₁ q' U A' K ψ p → (∀ b, q'.1 b ∈ G.carrier) → (∀ b, q'.2 b ∈ G.lie) →
+      𝒢.StepRep 𝒢.Q.Br 𝒢.Q.one_le_Br Z αp₀ αp₁ q' U A' K ψ p →
+      (∀ x, (𝒞 x).args Y Z q' U) →
     ∀ A : 𝒢.Fld, (∀ μ x, A μ x ∈ G.lieC) → (𝒞 x₀).g * ‖A‖ < εf →
-      ContinuousAt (fun x => (pairPot O gp hmc hRS hmn (𝒞 x).g (fun j => ((𝒞 x).cutT hE₀ j).E) (𝒞 x).cutβ αp₀ αp₁ Y
-        (restrictPairTo 𝒢.S Z Y q')).V A) x₀ := by
+      ((∀ b, q'.1 b ∈ G.carrier) → (∀ b, q'.2 b ∈ G.lie) →
+      ContinuousAt (fun x => (pairPot O gp hmc hRS hmn (𝒞 x).g (fun j => ((𝒞 x).cutT hE₀ j).E) (𝒞 x).cutβ αp₀ αp₁ ((𝒞 x).args Y) Y
+        (restrictPairTo 𝒢.S Z Y q')).V A) x₀) ∧
+      -- the linearity in the old terms and the coefficients
+      ∀ (s : Finset Pm) (c : Pm → ℂ), (∀ x ∈ s, (𝒞 x).g = (𝒞 x₀).g) → ∑ x ∈ s, c x = 0 →
+        (∀ j, 1 ≤ j → j ≤ n → ∀ X, ∀ q, ∀ z ∈ 𝒢.S.TL j ∩ X, ∑ x ∈ s, c x * ((𝒞 x).T j).E X q z = 0) →
+        (∀ j, 1 ≤ j → j ≤ n → ∑ x ∈ s, c x * ((𝒞 x).β j : ℂ) = 0) →
+        ∑ x ∈ s, c x * (pairPot O gp hmc hRS hmn (𝒞 x).g (fun j => ((𝒞 x).cutT hE₀ j).E) (𝒞 x).cutβ αp₀ αp₁ ((𝒞 x).args Y) Y
+        (restrictPairTo 𝒢.S Z Y q')).V A = 0 := by
   have hLp := R₀.Lpos
   have hL1 : (1 : ℝ) < (R₀.L : ℝ) := by exact_mod_cast (show 1 < R₀.L by omega)
   have hP₀δ : 0 < P₀.δ := P₀.δ_pos
@@ -169,9 +177,9 @@ theorem pair_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a�
     hrs ha7 (by positivity) (by positivity) hc₁₂ hKη0 (lt_min hc₁₅ hc₁₅') hCct.le hCp.le (by positivity) (sq_nonneg _) hmm
   have hCb := refCb_nonneg (C₂₀ := ρ.C₂₀) (mm := mm) hρδ hρt.le (zero_le_one.trans hρs)
   refine ⟨εe / 3, by positivity, ?_⟩
-  intro εf hεf hεfle mM hmM α₀ α₁ E₀ hE₀1 ν aV0 aV1 B₃ εBF cloc k n 𝒢 mw hmw' hC hj γ B a₃ a₅ αb αp₀ αp₁ O gp m₁ R₁ CS cQ crl
+  intro εf hεf hεfle mM hmM α₀ α₁ E₀ hE₀1 ν aV0 aV1 B₃ εBF cloc k n 𝒢 mw hmw' hC hj γ B a₃ a₅ αb αp₀ αp₁ ΩD hWD O gp m₁ R₁ CS cQ crl
     cΓ c₁₁ cdp am H hCS hcQu hcrl1 hc₁₁ hcdp ham0 hama Pm _ 𝒞 hE₀ hCont x₀ η hη hη6 hηC hF hmc hRS hmn Y hYne Z hZ hYI q' U A'
-    K ψ p hrep hq₁r hq₂r A hAl hA
+    K ψ p hrep hargs A hAl hA
   obtain ⟨ε, hεE⟩ : ∃ ε, ε = 3 * εf := ⟨_, rfl⟩
   have hε : 0 < ε := by rw [hεE]; positivity
   obtain ⟨q1, q2, q3, q4, q5, q6, q7, q8⟩ := HE ε hε (by rw [hεE]; linarith only [hεfle])
@@ -202,7 +210,7 @@ theorem pair_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a�
   have hsmall := fun x => (𝒞 x).exists_small hGc hP₀ hsimple hρδ hρt (zero_le_one.trans hρs) hE₀1
     hPol H.ϱ_le H.M_ge hR₀ H.βd_le H.α₀_pos H.α₁_pos H.min_eq has0 has4 hmma (by linarith only [hκ15, hlog1])
   have hm1' := (hsmall x₀).1
-  choose T c_u ℓr hTE hcuR hℓr hβw using fun x => (hsmall x).2
+  choose T c_u ℓr hTE hTd hcuR hℓr hβw using fun x => (hsmall x).2
   have hNtm : 1 ≤ (𝒢.S.L : ℝ) ^ 𝒢.OD.Nt * min (min α₀ as) (min α₁ as) := by
     have h0 : (0 : ℝ) < (𝒢.S.L : ℝ) ^ 𝒢.OD.Nt := pow_pos (by exact_mod_cast 𝒢.S.Lpos) _
     have h := mul_le_mul_of_nonneg_left (𝒢.Nt_least.1 : ((𝒢.S.L : ℝ) ^ 𝒢.OD.Nt)⁻¹ ≤ mm) h0.le
@@ -211,7 +219,7 @@ theorem pair_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a�
   have hBβ : ∀ x j, 1 ≤ j → j ≤ n → |(𝒞 x).cutβ j| ≤ N * refCb ρ.C₂₀ ρ.δ₆ ρ.Ct ρ.Cs mm * ((R₀.L : ℝ) ^ mM) ^ 10 * E₀ :=
     fun x j h1 h2 => by have h := hβw x j h1 h2; rwa [hMe] at h
   -- the continuity of the cut terms and coefficients
-  have hTc : ∀ j X, IsLocDomain 𝒢.S j X → ∀ z, ∀ q' ∈ pairSpace₂ 𝒢.Q j X (min α₀ as) (min α₁ as),
+  have hTc : ∀ j X, IsLocDomain 𝒢.S j X → ∀ z, ∀ q', (∀ x, q' ∈ (T x j).dom.set X) →
       (∀ b, q'.1 b ∈ G.carrier) → (∀ b, q'.2 b ∈ G.lie) → Continuous fun x => (T x j).E X q' z := by
     intro j X hX z q' hq' h1 h2
     have e : (fun x => (T x j).E X q' z) = fun x => ((𝒞 x).cutT hE₀ j).E X q' z := funext fun x => by rw [hTE x j]
@@ -219,9 +227,10 @@ theorem pair_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a�
     by_cases hp : (1 ≤ j ∧ j ≤ n) ∧ z ∈ 𝒢.S.TL j ∩ X
     · have e2 : (fun x => ((𝒞 x).cutT hE₀ j).E X q' z) = fun x => ((𝒞 x).T j).E X q' z := funext fun x => ite_eq_left hp
       rw [e2]
-      exact hCont.2.2 j hp.1.1 hp.1.2 X hX z hp.2 q' (pairSpace_mono (min_le_left _ _) (min_le_left _ _) hq') h1 h2
+      exact hCont.2.2.1 j hp.1.1 hp.1.2 X hX z hp.2 q' (fun x => ((hTd x j) ▸ hq' x : q' ∈ (((𝒞 x).T j).dom.mono (min_le_left α₀ as) (min_le_left α₁ as)).set X).1) h1 h2
     · have e2 : (fun x => ((𝒞 x).cutT hE₀ j).E X q' z) = fun _ => 0 := funext fun x => ite_eq_right hp
       rw [e2]; exact continuous_const
+  have hdom : ∀ x x' j, (T x j).dom = (T x' j).dom := fun x x' j => by rw [hTd x j, hTd x' j, hCont.2.2.2 x x' j]
   have hβc : ∀ j, Continuous fun x => (𝒞 x).cutβ j := by
     intro j
     by_cases hp : 1 ≤ j ∧ j ≤ n
@@ -255,11 +264,13 @@ theorem pair_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a�
     linarith only [h1, h2, hc₁₁s, hc₁₁'0]
   have t2 : C * (Kη * ε + w) ≤ 1 := by linarith only [q7, hw2, hmm1]
   -- the choice of the representative
-  obtain ⟨c, -, -, -, -, -, hcl⟩ := HC (H.mono G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM le_rfl hcdp le_rfl) hmc hRS hmn hZ hYI
+  obtain ⟨c, rfl, -, -, -, -, hcl⟩ := HC (H.mono G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM le_rfl hcdp le_rfl) hmc hRS hmn hZ hYI
     hrep
   obtain ⟨hcJ, hcA, hcT, hcC, hcF⟩ := pair_crit G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM H hF256 hmc hRS hmn hZ hYI c
   have hadm := pair_adm G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM H hF256 hmc hRS hmn hZ hYI c
   have hU : Yc = Y := cubesOf_cellsOf hmn hYI.1.isCubeUnion
+  have hPA : ∀ x, PairArgs 𝒢.OD (T x) Yc q' c.Ux := fun x j X z hτ hX => by
+    rw [hTd x j]; exact hargs x j X z hτ (hX.trans hU.le)
   have hYO : Yc ⊆ 𝒢.S.Ω (n + 1) := hU.le.trans ((Set.subset_union_left.trans hYI.2).trans hZ.2.2.sub)
   have hcO := fun c hc => (O.σ_c c).1 hc
   have hbO := fun b hb => (O.σ_b b).1 hb
@@ -305,10 +316,10 @@ theorem pair_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a�
       (lt_min H.α₀_pos has0) (lt_min H.α₁_pos has0) ((min_le_right _ _).trans has1) ((min_le_right _ _).trans has1)
       ((min_le_right _ _).trans has2) ((min_le_right _ _).trans has2) ((min_le_right _ _).trans has3)
       ((min_le_right _ _).trans has3) (one_pos.trans_le hE₀1)
-      (by have := (min_le_right α₁ as).trans has5; linarith only [this]) T hTE hβc hTc
+      (by have := (min_le_right α₁ as).trans has5; linarith only [this]) T hTE hdom hβc hTc
       (Bβ := N * refCb ρ.C₂₀ ρ.δ₆ ρ.Ct ρ.Cs mm * ((R₀.L : ℝ) ^ mM) ^ 10 * E₀) (by positivity) hBβ
       hZ.2.1.isCubeUnion (hU.le.trans (Set.subset_union_left.trans hYI.2)) q' c.Ux c.A'X c.K c.ψ c.p
-      hr.pos₀.le hr.pos₁.le h6r h2r hr.le1 hr.sq c.rep hcl (fun μ ν x => c.skew ν μ x) hadm
+      hr.pos₀.le hr.pos₁.le h6r h2r hr.le1 hr.sq c.rep (fun x => (hPA x).hat hmn) hcl (fun μ ν x => c.skew ν μ x) hadm
       (chartCritical 𝒢.S n mw hmw' hC 𝒢.Q hj hmc hRS Yc c.chart) hcJ hcA
       (fun hn1 x hx => by
         have h := le_sc_walk 𝒢.S n mw hmw' hC le_rfl (𝒢.S.Ω_anti (Nat.le_succ n) (hYO hx))
@@ -327,18 +338,34 @@ theorem pair_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a�
       (fun j _ hjn => by rw [← hw]; exact box_scale_small 𝒢.S hjn (hm1'.symm ▸ hmm) hNtm t2)
       (by rw [hNtE, hm1', hSLr]; exact hLNt) A
       (transA 𝒢.S n (chartTransport 𝒢.S n mw hmw' hC 𝒢.Q hj hmc hRS Yc c.chart) A) x₀ hXg hXT
-      (Finset.mem_powerset.1 (cellsOf_mem_powerset hmn Y)) hCne (hU.symm ▸ hYI.1) _ (Finset.Subset.refl _) hq₁r hq₂r
-  -- the potential for the couplings near the given ones
-  have hnear : ∀ᶠ x in nhds x₀, (𝒞 x).g * ‖A‖ < εf :=
-    (hCont.1.mul continuous_const).continuousAt.eventually_lt continuousAt_const hA
-  refine h3.congr (hnear.mono fun x hx => ?_)
-  have hx0 : 0 ≤ (𝒞 x).g * ‖A‖ := mul_nonneg (𝒞 x).g_pos.le (norm_nonneg _)
-  have h4 := HREP (H.mono G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM (hcQu.trans hcu1) le_rfl (hama.trans has7))
-    (hcrl1.trans ((min_le_right _ _).trans hcrqE.le)) (𝒞 x) hE₀ η hη hη6 hηC A hAl (hF _ hx0 hx.le) hmc hRS hmn Y Z hZ hYI q' c hcl
-    (fun _ => 1) fun _ => G.carrier.one_mem
-  rw [gaugePair_one, adField_one] at h4
-  exact ((h4.1).trans (PV_eq G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM H (hcQu.trans hcu4) (hcQu.trans hcu5) ham0
-    (hama.trans has6) (𝒞 x) hE₀ hη hηC hAl (hF _ hx0 hx.le) hmc hRS hmn hZ hYI c)).symm
+      (Finset.mem_powerset.1 (cellsOf_mem_powerset hmn Y)) hCne (hU.symm ▸ hYI.1) _ (Finset.Subset.refl _)
+  -- the potential for the couplings with a small field
+  have hval := fun x (hx : (𝒞 x).g * ‖A‖ < εf) => by
+    have hx0 : 0 ≤ (𝒞 x).g * ‖A‖ := mul_nonneg (𝒞 x).g_pos.le (norm_nonneg _)
+    have h4 := HREP (H.mono G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM (hcQu.trans hcu1) le_rfl (hama.trans has7))
+      (hcrl1.trans ((min_le_right _ _).trans hcrqE.le)) (𝒞 x) hE₀ η hη hη6 hηC A hAl (hF _ hx0 hx.le) hmc hRS hmn Y Z hZ hYI q' c hcl
+      (hargs x)
+      (fun _ => 1) (fun _ => G.carrier.one_mem) (Or.inr (Or.inl fun _ => rfl))
+    rw [gaugePair_one, adField_one] at h4
+    exact (h4.1).trans (PV_eq G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM H (hcQu.trans hcu4) (hcQu.trans hcu5) ham0
+      (hama.trans has6) (𝒞 x) hE₀ hη hηC hAl (hF _ hx0 hx.le) hmc hRS hmn hZ hYI c)
+  refine ⟨fun hq₁r hq₂r => ?_, fun s cs hgs hc hrE hrβ => ?_⟩
+  · have hnear : ∀ᶠ x in nhds x₀, (𝒞 x).g * ‖A‖ < εf :=
+      (hCont.1.mul continuous_const).continuousAt.eventually_lt continuousAt_const hA
+    exact (h3.1 hq₁r hq₂r).congr (hnear.mono fun x hx => (hval x hx).symm)
+  · refine (Finset.sum_congr rfl fun x hx => congrArg (cs x * ·) (hval x (by rw [hgs x hx]; exact hA))).trans
+      (h3.2 s cs hgs hc (fun j X q z => ?_) fun j => ?_)
+    · by_cases hp : (1 ≤ j ∧ j ≤ n) ∧ z ∈ 𝒢.S.TL j ∩ X
+      · have e : ∀ x, ((𝒞 x).cutT hE₀ j).E X q z = ((𝒞 x).T j).E X q z := fun x => ite_eq_left hp
+        exact (Finset.sum_congr rfl fun x _ => congrArg (cs x * ·) (e x)).trans (hrE j hp.1.1 hp.1.2 X q z hp.2)
+      · have e : ∀ x, ((𝒞 x).cutT hE₀ j).E X q z = 0 := fun x => ite_eq_right hp
+        exact Finset.sum_eq_zero fun x _ => (congrArg (cs x * ·) (e x)).trans (mul_zero _)
+    · by_cases hp : 1 ≤ j ∧ j ≤ n
+      · have e : ∀ x, (𝒞 x).cutβ j = (𝒞 x).β j := fun x => ite_eq_left hp
+        exact (Finset.sum_congr rfl fun x _ => congrArg (fun a : ℝ => cs x * (a : ℂ)) (e x)).trans (hrβ j hp.1 hp.2)
+      · have e : ∀ x, (𝒞 x).cutβ j = 0 := fun x => ite_eq_right hp
+        refine Finset.sum_eq_zero fun x _ => (congrArg (fun a : ℝ => cs x * (a : ℂ)) (e x)).trans ?_
+        rw [Complex.ofReal_zero, mul_zero]
 
 end RetainedUnit
 end CoreLean

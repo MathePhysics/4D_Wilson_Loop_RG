@@ -99,7 +99,12 @@ theorem retained_critical_supported_at_of_reference_with_reconstructions (hG : G
         RetainedDivergenceFixedOnBall hG U a₄ (retainedDivergenceFixedMapOne hG ΩD U J D A) (F₁ A)) ∧
       RetainedPlaquetteCriticalSupportedConclusion hG ΩD U D F₀ F₁ α' a₅ B₅ ∧
       RetainedSupportedBackgroundFixedChart hG ΩD U Bd (θ/2) c₄ κ κ' a₄ D F₀ ∧
-      RetainedSupportedFirstSolutionAnalyticAt hG ΩD U D F₁ Bd a₄ := by
+      RetainedSupportedFirstSolutionAnalyticAt hG ΩD U D F₁ Bd a₄ ∧
+      RetainedFunctionalAtBackground hG ΩD U J r D ∧
+      RetainedPotentialProperties hG r (fun A : Lie[hG] => retainedPotentialPi hG ΩD U J D A.val) ∧
+      ∀ A : Lie[hG], n[U,A.val] ≤ a₄ → AnalyticAt ℂ F₁ A ∧
+        ∀ᶠ B in nhds A,
+          retainedDivergenceFixedMapOne hG ΩD U J D B (retainedLieProjection hG (F₁ B)) = F₁ B := by
   intro W J P q r C₅ Ψ hr htε hαa hRad hStat hCritical hNorms
   have hRM₂ : 2*S.L ≤ S.R*S.L^S.mM := by omega
   have hrm : 2*(S.L : ℝ) ≤ ((S.R*S.L^S.mM : ℕ) : ℝ) := by exact_mod_cast hRM₂
@@ -107,7 +112,7 @@ theorem retained_critical_supported_at_of_reference_with_reconstructions (hG : G
   have hC₅ : 0 ≤ C₅ := by dsimp only [C₅]; positivity
   have hq : 0 ≤ q := by dsimp only [q,retainedAverageWeightLoss]; positivity
   have hrP : 0 < r := lt_trans (mul_pos (by norm_num) ha₄) hr
-  obtain ⟨D,F₀,F₁,hLin,hPair,hFixed,hReconstruct⟩ :=
+  obtain ⟨D,F₀,F₁,hLin,hPair,hFixed,hFixedAn,hReconstruct⟩ :=
     retained_critical_supported_fixed_reference hG ΩD U p hWF hm hrm hp hCurrent hF
   obtain ⟨hHBound,hLift⟩ := retained_critical_supported_lift_bounds hG ΩD U p hWF hm hrm hp hθ.le hBd hOp
   obtain ⟨hFunc,hPot,hPotPi⟩ := retained_critical_functional_and_potentials_on_domain hG ΩD U D hδ hc₄ hC₃
@@ -143,7 +148,7 @@ theorem retained_critical_supported_at_of_reference_with_reconstructions (hG : G
   have hF₀ : RetainedSupportedBackgroundFixedChart hG ΩD U Bd (θ/2) c₄ κ κ' a₄ D F₀ :=
     ⟨hPair,hLin,fun A hA => (hFixed A hA).1,fun b hb hbn => (hReconstruct b hb hbn).2.2.2.1⟩
   refine ⟨hα',D,F₀,F₁,hLin,hPair,fun b _ => ⟨hLift₀ b,hLift₁ b⟩,hFixed,?_,hF₀,
-    fun b hb hbn => (hReconstruct b hb hbn).2.2.2.2⟩
+    fun b hb hbn => (hReconstruct b hb hbn).2.2.2.2,hFunc,hPotPi,hFixedAn⟩
   refine retained_plaquette_critical_supported_conclusion_at hG ΩD U D F₀ F₁ hRad.a5_le ?_ hConv hZero
   intro b hbr hb₅ A
   let nb := retainedLinearisingLayerNorm ΩD (fun _ => 1) b

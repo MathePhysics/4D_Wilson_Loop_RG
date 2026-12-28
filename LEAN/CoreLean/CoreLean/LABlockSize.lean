@@ -13,7 +13,8 @@ Definition `def:block-size` and satisfies `C₂₀e^{-½δ₆M} ≤ 𝗆`", with
 Both conditions are lower bounds on `M` (`LocCondition.mono`), so `M(κ, 𝗆)` exists for `𝗆 > 0`, `δ₆ > 0`
 (`exists_locCondition`), and every power `M ≥ M(κ, 𝗆)` of `L` satisfies them (`locCondition_of_le`).
 * `kappaL`, `LocCondition`, `exists_locCondition`, `mLoc`, `Mloc`, `Mloc_condition`, `Mloc_le`,
-  `locCondition_of_le`. -/
+  `locCondition_of_le`.
+* `exists_linear_pow_mul_exp`, `exists_pow_between`, `exists_Mstar_linear`: the bound `M_*(κ₁) ≤ CL(1 + κ₁)`. -/
 
 open Real
 
@@ -25,9 +26,65 @@ namespace RetainedSmallField
 /-- `κ_l = 2^{15}`. -/
 def kappaL : ℝ := 2 ^ 15
 
+/-- **A lower bound of `M` which is linear in `s`** makes `AM^pe^{-aM}` smaller than `e^{-s}`: half the exponential rate absorbs the power. -/
+theorem exists_linear_pow_mul_exp (p : ℕ) {a : ℝ} (ha : 0 < a) (A : ℝ) :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ s : ℝ, 0 ≤ s → ∀ M : ℝ, C * (1 + s) ≤ M → A * (M ^ p * Real.exp (-a * M)) ≤ Real.exp (-s) := by
+  obtain ⟨B, hB⟩ : ∃ B : ℝ, B = |A| * ((2 / a) ^ p * (Nat.factorial p : ℝ)) + 1 := ⟨_, rfl⟩
+  have hB1 : 1 ≤ B := by rw [hB]; exact le_add_of_nonneg_left (by positivity)
+  have hB0 : 0 < B := zero_lt_one.trans_le hB1
+  have hlog : 0 ≤ Real.log B := Real.log_nonneg hB1
+  refine ⟨max 1 (2 / a * (1 + Real.log B)), le_max_left _ _, fun s hs M hM => ?_⟩
+  have h1 : 2 / a * (1 + Real.log B) * (1 + s) ≤ M := (mul_le_mul_of_nonneg_right (le_max_right _ _) (by linarith only [hs])).trans hM
+  have hM0 : 0 ≤ M := le_trans (by positivity) h1
+  have hx : 0 ≤ a / 2 * M := by positivity
+  -- the exponent
+  have h2 : Real.log B + s ≤ a / 2 * M := by
+    have h3 := mul_le_mul_of_nonneg_left h1 (half_pos ha).le
+    have h4 : a / 2 * (2 / a * (1 + Real.log B) * (1 + s)) = (1 + Real.log B) * (1 + s) := by field_simp
+    have h5 : 0 ≤ Real.log B * s := mul_nonneg hlog hs
+    linarith only [h3, h4, h5]
+  -- the power
+  have h6 : M ^ p ≤ (2 / a) ^ p * (Nat.factorial p : ℝ) * Real.exp (a / 2 * M) := by
+    have h7 := (div_le_iff₀ (by positivity : (0 : ℝ) < (Nat.factorial p : ℝ))).1 (Real.pow_div_factorial_le_exp (a / 2 * M) hx p)
+    calc M ^ p = (2 / a) ^ p * (a / 2 * M) ^ p := by rw [← mul_pow]; congr 1; field_simp
+      _ ≤ (2 / a) ^ p * (Real.exp (a / 2 * M) * (Nat.factorial p : ℝ)) := mul_le_mul_of_nonneg_left h7 (by positivity)
+      _ = _ := by ring
+  calc A * (M ^ p * Real.exp (-a * M)) ≤ |A| * (M ^ p * Real.exp (-a * M)) := mul_le_mul_of_nonneg_right (le_abs_self A) (by positivity)
+    _ ≤ |A| * ((2 / a) ^ p * (Nat.factorial p : ℝ) * Real.exp (a / 2 * M) * Real.exp (-a * M)) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h6 (Real.exp_pos _).le) (abs_nonneg A)
+    _ = |A| * ((2 / a) ^ p * (Nat.factorial p : ℝ)) * Real.exp (-(a / 2 * M)) := by
+        rw [show -(a / 2 * M) = a / 2 * M + -a * M by ring, Real.exp_add]; ring
+    _ ≤ B * Real.exp (-(a / 2 * M)) := mul_le_mul_of_nonneg_right (by rw [hB]; exact le_add_of_nonneg_right zero_le_one) (Real.exp_pos _).le
+    _ = Real.exp (Real.log B + -(a / 2 * M)) := by rw [Real.exp_add, Real.exp_log hB0]
+    _ ≤ Real.exp (-s) := Real.exp_le_exp.2 (by linarith only [h2])
+
+/-- **Rounding up to a power of `L`** costs a factor `L`. -/
+theorem exists_pow_between {L : ℕ} (hL : 1 < L) {T : ℝ} (hT : 1 ≤ T) : ∃ m : ℕ, T ≤ (L : ℝ) ^ m ∧ (L : ℝ) ^ m ≤ L * T := by
+  obtain ⟨n, h1, h2⟩ := exists_nat_pow_near hT (by exact_mod_cast hL : (1 : ℝ) < L)
+  exact ⟨n + 1, h2.le, by rw [pow_succ']; exact mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg L)⟩
+
 namespace BlockSizeData
 
 variable (D : BlockSizeData)
+
+/-- **The block size `M_*(κ₁)` is at most linear in `κ₁`**: every power of `L` above `C(1 + κ₁)` is at least `M_*(κ₁)`. -/
+theorem exists_Mstar_linear :
+    ∃ C : ℝ, 1 ≤ C ∧ ∀ κ₁ : ℝ, 0 ≤ κ₁ → ∀ m : ℕ, C * (1 + κ₁) ≤ (D.L : ℝ) ^ m → (D.Mstar κ₁ : ℝ) ≤ (D.L : ℝ) ^ m := by
+  have hδ := D.rates.δM_pos
+  obtain ⟨C, hC1, hA, hB, hE, hF⟩ : ∃ C : ℝ, 1 ≤ C ∧ max ((20 + 2 * D.RW) * D.L) D.R₁ * D.Mw ≤ C ∧ (D.L : ℝ) ^ 2 * D.Mc ≤ C ∧
+      blockR1 D.L (1 / 4) D.rates.δM / 27 ≤ C ∧ max (2 ^ 14) (16 * Real.log D.L) / D.rates.δM ≤ C :=
+    ⟨max 1 (max (max ((20 + 2 * D.RW) * D.L) D.R₁ * D.Mw) (max ((D.L : ℝ) ^ 2 * D.Mc) (max (blockR1 D.L (1 / 4) D.rates.δM / 27)
+      (max (2 ^ 14) (16 * Real.log D.L) / D.rates.δM)))), by simp only [le_max_iff, le_refl, true_or, or_true, and_self]⟩
+  refine ⟨C, hC1, fun κ₁ hκ m hm => ?_⟩
+  have h1 : C ≤ C * (1 + κ₁) := le_mul_of_one_le_right (zero_le_one.trans hC1) (by linarith only [hκ])
+  have h2 : D.threshold κ₁ ≤ (D.L : ℝ) ^ m := by
+    refine max_le ((hA.trans h1).trans hm) (max_le ((hB.trans h1).trans hm) (max_le ((hE.trans h1).trans hm) (le_trans ?_ hm)))
+    refine le_trans ?_ (mul_le_mul_of_nonneg_right hF (by linarith only [hκ]))
+    rw [div_mul_eq_mul_div]
+    refine div_le_div_of_nonneg_right (max_le ?_ ?_) hδ.le
+    · exact mul_le_mul (le_max_left _ _) (by linarith only) hκ (le_trans (by norm_num) (le_max_left _ _))
+    · exact (le_max_right _ _).trans (le_mul_of_one_le_right (le_trans (by norm_num) (le_max_left _ _)) (by linarith only [hκ]))
+  exact_mod_cast D.Mstar_le (D.condition_of_threshold_le h2)
 
 /-- The two conditions on `M(κ, mm)`: `M ≥ M_*(2^{10}κ)` and `C₂₀e^{-½δ₆M} ≤ mm`. -/
 def LocCondition (C₂₀ δ₆ κ mm M : ℝ) : Prop :=

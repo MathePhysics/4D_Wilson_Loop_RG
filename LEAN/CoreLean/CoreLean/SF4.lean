@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.SF3
+public import CoreLean.DT2
 public import CoreLean.BGA2
+public import CoreLean.SF3
 
 @[expose] public section
 

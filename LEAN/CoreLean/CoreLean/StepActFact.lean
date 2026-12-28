@@ -10,6 +10,8 @@ nor a wall (the proof of `lem:fluctuation-identity`(iii) of BALABAN_CORE.tex, at
 module
 
 public import CoreLean.GaussFact
+public import CoreLean.StepActInt
+public import CoreLean.StepActGeo
 public import CoreLean.StepActLoc
 
 @[expose] public section
@@ -125,10 +127,10 @@ namespace ActStep
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
-  (A : ActStep hG rM F hj hmw hC γ CD)
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD)
 
 /-- All the cubes of `π_{n+1}` which contain the first end of the bond belong to `Z₁`. -/
-def Ins (_ : ActStep hG rM F hj hmw hC γ CD) (Z₁ : Finset (scaleGrid S (n + 1)).Idx) (c : LBond (TT)) : Prop :=
+def Ins (_ : ActStep hG rM F hj hmw hC ΩD γ CD) (Z₁ : Finset (scaleGrid S (n + 1)).Idx) (c : LBond (TT)) : Prop :=
   ∀ C, (TT).ef (cm c) ∈ cell (gridSide S (S.L ^ S.mM) (n + 1)) (gctr S (n + 1) C) → C ∈ Z₁
 
 /-- The hypotheses on the parameters and the quadruple of an operator with parameters. -/
@@ -156,7 +158,7 @@ lemma ins_disj (hsep : ¬ PolymerGrid.NotSim Z₁ Z₂) {c : LBond (TT)} (h : A.
 lemma ins_u₀ (h : coarseSet S hj Y₁ ⊆ Z₁) {c : LBond (TT)} (hc : c ∈ A.u₀ Sb Y₁) : A.Ins Z₁ c := fun _ hC' =>
   h (coarse_of_mem (ef_ulpS (P := gset S n Y₁) (Sb := S₀ S n Sb Y₁) (fun _ hb => hb.2.1) hc) hC')
 
-lemma Zm_mono (A : ActStep hG rM F hj hmw hC γ CD) (h : Z₁ ⊆ Z) : A.Zm Z₁ ⊆ A.Zm Z :=
+lemma Zm_mono (A : ActStep hG rM F hj hmw hC ΩD γ CD) (h : Z₁ ⊆ Z) : A.Zm Z₁ ⊆ A.Zm Z :=
   fun _ hx => ⟨biUnion_subset_biUnion_left h hx.1, fun y hy => hx.2 y fun hy' => hy (biUnion_subset_biUnion_left h hy')⟩
 
 /-- The parameters `s` on `Z ∖ Y'_0`, zero elsewhere. -/
@@ -211,7 +213,7 @@ lemma one_whole (h : Sep hj Y₁ Y₂ Y Z₁ Z₂ Z) : ∀ ω : RWalk A.hD F.RW,
 lemma one_self : ∀ ω : RWalk A.hD F.RW, A.cls ω ⊆ Z₁ → ∀ C ∈ Z₁, C ∈ A.cls ω → A.cls ω ⊆ Z₁ := fun _ h _ _ _ => h
 
 /-- The operator `Γ(s)` of `S'` as a sum over the walks of the family of `Γ_S`. -/
-lemma opΓ_sub (A : ActStep hG rM F hj hmw hC γ CD) {Sb Sb' : Set (Bd S n)} (hS' : Sb' ⊆ Sb) :
+lemma opΓ_sub (A : ActStep hG rM F hj hmw hC ΩD γ CD) {Sb Sb' : Set (Bd S n)} (hS' : Sb' ⊆ Sb) :
     ∃ K' : A.IΓ Sb → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] (LBond (TT) → Mat),
       (∀ Y s Φ, (Summable fun ι => A.cf Y s (A.ωΓ Sb' ι) • A.KΓ Sb' ι Φ) → Summable fun ι => A.cf Y s (A.ωΓ Sb ι) • K' ι Φ) ∧
       (∀ Y s Φ, A.opΓ Sb' Y s Φ = ∑' ι, A.cf Y s (A.ωΓ Sb ι) • K' ι Φ) ∧

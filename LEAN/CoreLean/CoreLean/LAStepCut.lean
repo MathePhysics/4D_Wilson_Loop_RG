@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.CoverInfinite
+public import CoreLean.OldFamilyFull
 
 @[expose] public section
 
@@ -58,19 +59,19 @@ open Classical in
 /-- **The terms of `T` at the points `z ∈ T^{(j)} ∩ X`, if `p` holds, and `0` elsewhere.** The conditions of
 `def:regular-terms` read the terms at these points only. -/
 def cutTerms {S : SeqDom} {Q : PairSetting hG S} {j : ℕ} {α₀ α₁ E₀ κ : ℝ} (hE₀ : 0 ≤ E₀) (p : Prop)
-    (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ) : RegularTerms (S := S) Q j α₀ α₁ E₀ κ where
+    (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ) : OldFamily (S := S) Q j α₀ α₁ E₀ κ where
+  dom := T.dom
   E := fun X q z => if p ∧ z ∈ S.TL j ∩ X then T.E X q z else 0
-  holo := fun X hX z hz => by
+  holo := fun X hX z hz _ c r f hf U hm => by
     by_cases hp : p
     · simp only [hp, hz, and_self, ite_true]
-      exact T.holo X hX z hz
+      exact T.holo X hX z hz c r f hf U hm
     · simp only [hp, false_and, ite_false]
-      exact ⟨univ, isOpen_univ, fun _ _ => mem_univ _, fun _ _ _ =>
-        ⟨fun _ => 0, analyticAt_const, Filter.Eventually.of_forall fun _ _ _ _ => rfl⟩⟩
-  gauge_inv := fun X hX z hz q hq w hw => by
+      exact differentiableOn_const _
+  gauge_inv := fun X hX z hz q hq h₁ h₂ w hw => by
     by_cases hp : p
     · simp only [hp, hz, and_self, ite_true]
-      exact T.gauge_inv X hX z hz q hq w hw
+      exact T.gauge_inv X hX z hz q hq h₁ h₂ w hw
     · simp only [hp, false_and, ite_false]
   bound := fun X hX z hz q hq => by
     by_cases hp : p
@@ -89,18 +90,18 @@ def cutTerms {S : SeqDom} {Q : PairSetting hG S} {j : ℕ} {α₀ α₁ E₀ κ 
       refine (finsum_congr fun z => finsum_congr fun hz => hs _ z hz).trans ((h r B hB hBε U hU h₁ h₂).trans ?_)
       exact (finsum_congr fun z => finsum_congr fun hz => hs _ z hz).symm
     · exact ⟨1, one_pos, fun _ _ _ _ _ _ _ _ => by simp [regularSumAt, hp]⟩
-  grid_covariant := fun t ht X hX hs z hz q hq hq' => by
+  grid_covariant := fun t ht X hX hs z hz q U hq hq' => by
     by_cases hp : p
     · have hz' : z + S.ef t ∈ S.TL j ∩ (fun z => z + S.ef t) '' X :=
         ⟨add_mem_TL S hz.1 (ef_mem_TL_of S fun ν => isMul_of_dvd (pow_dvd_pow _ (Nat.le_add_left _ _)) (ht ν)), z, hz.2, rfl⟩
       simp only [hp, hz, hz', and_self, ite_true]
-      exact T.grid_covariant t ht X hX hs z hz q hq hq'
+      exact T.grid_covariant t ht X hX hs z hz q U hq hq'
     · simp only [hp, false_and, ite_false]
-  perm_covariant := fun P hP X hX z hz q hq h₁ h₂ hq' => by
+  perm_covariant := fun P hP X hX z hz q U hq h₁ h₂ hq' => by
     by_cases hp : p
     · have hz' : P.applyT z ∈ S.TL j ∩ P.applyT '' X := ⟨applyT_mem_TL S P hz.1, z, hz.2, rfl⟩
       simp only [hp, hz, hz', and_self, ite_true]
-      exact T.perm_covariant P hP X hX z hz q hq h₁ h₂ hq'
+      exact T.perm_covariant P hP X hX z hz q U hq h₁ h₂ hq'
     · simp only [hp, false_and, ite_false]
   interior_local := fun X hX z hz q hq q' hq' h₁ h₂ => by
     by_cases hp : p
@@ -117,7 +118,7 @@ theorem polC9_nonneg {a₆ C₂₀ δ Ct α₀ α₁ E₀ M : ℝ} (hCt : 0 ≤ 
 /-- **`0` is a coefficient of the family `0`** for every reference length `ℓ_r ≤ ℓ_𝕋`. -/
 theorem isRefCoefficient_zero (hsimple : SimpleLie hG) {S : SeqDom} (Q : PairSetting hG S) {j : ℕ} (hj : j ≤ S.k)
     (c : ZoneChart S Q univ j hj) {a₆ C₂₀ δ Ct Cs α₀ α₁ E₀ κ : ℝ} (hCt : 0 ≤ Ct) (hCs : 0 ≤ Cs) (hE₀ : 0 ≤ E₀)
-    (F : RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (hF : F.E = fun _ _ _ => 0) {ℓr : ℝ} (hℓ : ℓr ≤ ellT S.L S.mT) :
+    (F : OldFamily (S := S) Q j α₀ α₁ E₀ κ) (hF : F.E = fun _ _ _ => 0) {ℓr : ℝ} (hℓ : ℓr ≤ ellT S.L S.mT) :
     Cover.IsRefCoefficient a₆ C₂₀ δ Ct Cs S Q hj c F 0 ℓr := by
   refine ⟨hℓ, fun P hP => ?_⟩
   -- the form of the family is `0`
@@ -151,11 +152,20 @@ theorem isRefCoefficient_zero (hsimple : SimpleLie hG) {S : SeqDom} (Q : PairSet
   simp only [Complex.ofReal_zero, sub_zero, norm_zero]
   positivity
 
+theorem OldFamily.IsInvariant.cut {S : SeqDom} {Q : PairSetting hG S} {j : ℕ} {α₀ α₁ E₀ κ : ℝ} (hE₀ : 0 ≤ E₀) (p : Prop)
+    {T : OldFamily (S := S) Q j α₀ α₁ E₀ κ} (h : T.IsInvariant) : (cutTerms hE₀ p T).IsInvariant := fun X hX z hz q hq w hw => by
+  by_cases hp : p
+  · exact (ite_eq_left ⟨hp, hz⟩).trans ((h X hX z hz q hq w hw).trans (ite_eq_left ⟨hp, hz⟩).symm)
+  · exact (ite_eq_right fun h => hp h.1).trans (ite_eq_right fun h => hp h.1).symm
+
+theorem OldFamily.IsFull.cut {S : SeqDom} {Q : PairSetting hG S} {j : ℕ} {α₀ α₁ E₀ κ : ℝ} (hE₀ : 0 ≤ E₀) (p : Prop)
+    {T : OldFamily (S := S) Q j α₀ α₁ E₀ κ} (h : T.IsFull) : (cutTerms hE₀ p T).IsFull := ⟨h.set_eq, h.arg, h.inv.cut hE₀ p⟩
+
 /-- **A coefficient of `T` is one of `cutTerms T`**: the form reads the terms at the points of `T^{(j)}` and the domains
 which contain them. -/
 theorem isRefCoefficient_cutTerms {S : SeqDom} (Q : PairSetting hG S) {j : ℕ} (hj : j ≤ S.k)
     (c : ZoneChart S Q univ j hj) {a₆ C₂₀ δ Ct Cs α₀ α₁ E₀ κ : ℝ} (hE₀ : 0 ≤ E₀) {p : Prop} (hp : p)
-    (F : RegularTerms (S := S) Q j α₀ α₁ E₀ κ) {β ℓr : ℝ}
+    (F : OldFamily (S := S) Q j α₀ α₁ E₀ κ) {β ℓr : ℝ}
     (h : Cover.IsRefCoefficient a₆ C₂₀ δ Ct Cs S Q hj c F β ℓr) :
     Cover.IsRefCoefficient a₆ C₂₀ δ Ct Cs S Q hj c (cutTerms hE₀ p F) β ℓr := by
   have h0 : polPhi S c (cutTerms hE₀ p F).E = polPhi S c F.E := by

@@ -632,7 +632,7 @@ theorem Gs_fw_of_dir [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {X : Fin 4 
             gcongr with ν; exact (hone ν).2.2.trans (by gcongr; exact hMν ν)
         _ = _ := by simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
 
-/-- **`thm:small-field`(viii) in the pointwise form, on the torus**: at `𝐔 = e^{iX}`, `𝖺 = 1`, under `ScalarHyp` at
+/-- **`thm:small-field`(viii) in the pointwise form, on a wide Dirichlet domain `Ω_D`**: at `𝐔 = e^{iX}`, `𝖺 = 1`, under `ScalarHyp` at
 `W_𝐔`, the hypotheses of `decay_U` and the smallness of `α₁` and of the rate `δ₁`, the operator `G` of the concrete
 layer satisfies, for `J`, `K` supported in `Δ̃(y')` with `|J| ≤ F`, `|K_μ| ≤ Γ` and `z ∈ Δ(y)`,
 `|G(J + D^*_𝐔K)(z)| ≤ a₀²C_ve^{-(7/8)δ₁d(y, y')}(a_j²F + a_jΓ)` and `|D_{𝐔,ν}GJ(z)| ≤ a₀C_ge^{-(7/8)δ₁d(y, y')}a_jF`
@@ -711,7 +711,7 @@ theorem Gs_bounds_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGro
   exact ⟨fun {_ _ _} hy hy' hz {_ _ _ _} hF hΓ hJs hKs hJb hKb => Gs_values_of_dir S V hU ha hGs hy hy' hz hF hΓ hJs hKs hJb hKb,
     fun {_ _ _} hy hy' hz {_ _} hF hJs hJb ν => Gs_gradient_of_dir S V hU ha hGs hy hy' hz hF hJs hJb ν⟩
 
-/-- **`thm:small-field`(viii), the interchanged source `G∇K = G(Σ_νD_νK_ν)` on the torus**: with the hypotheses of
+/-- **`thm:small-field`(viii), the interchanged source `G∇K = G(Σ_νD_νK_ν)` on a wide Dirichlet domain `Ω_D`**: with the hypotheses of
 `Gs_bounds_dir`, for `K = (K_ν)` supported in `Δ(y')` and `h` supported in `Δ(y)`, the `L²`-norms of `hG∇K`,
 `h∇G∇K`, and `h∇^*G∇K`, the differences at the spacing `1`. -/
 theorem Gs_fw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :
@@ -776,7 +776,7 @@ theorem Gs_fw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N
   obtain ⟨-, -, -, hGs⟩ := hB S rfl hRM2' hn hGG ΩD H hwide hRMb hRMs4 hsmallTb hXc (lt_of_lt_of_le hαc (min_le_left _ _)) ha
   exact fun {_ _} hy hy' {_} hKs {_ _} hHh hhs hhb => Gs_fw_of_dir S V hU ha hGs hy hy' hKs hHh hhs hhb
 
-/-- **`thm:small-field`(viii) with (v), the interchanged form `‖ζ∇^*(GJ)_{k₀}‖_β` for `G`, on the torus**: with the
+/-- **`thm:small-field`(viii) with (v), the interchanged form `‖ζ∇^*(GJ)_{k₀}‖_β` for `G`, on a wide Dirichlet domain `Ω_D`**: with the
 hypotheses of `Gs_bounds_dir`, for `J` supported in `Δ̃(y')` with `|J| ≤ F` and `ζ` supported in `Δ̃(y)`, the
 backward difference at the spacing `a₀` (`VecHyp.holder_Dbw_K_dir`, `Gs_holder_transfer_bw_dir`). -/
 theorem Gs_holder_Dbw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :
@@ -846,7 +846,7 @@ theorem Gs_holder_Dbw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gaug
   exact Gs_holder_transfer_bw_dir S hU ha hGs J 0 k0 ν ζ (fun v hv hT =>
     V.holder_Dbw_K_dir hy' hF hJs hJb hv hT hβ0 hβ1 k0 ν ζ hZβ hZi hζs hζb hζm ((S.toDomSeq).sc_le y))
 
-/-- **`thm:small-field`(v) for `G`, on the torus** (`(viii)`, componentwise): with the hypotheses of
+/-- **`thm:small-field`(v) for `G`, on a wide Dirichlet domain `Ω_D`** (`(viii)`, componentwise): with the hypotheses of
 `Gs_bounds_dir`, for `ζ` supported in `Δ̃(y)` with the norms `Z_β`, `Z_∞` at the scale `j` and `0 < β < 1`,
 `‖ζD_{𝐔,ν}(GJ)_{k₀}‖_β ≤ a₀(a_k/a_j)^β(Z_β + Z_∞)K_h·16L⁴C_*a_je^{-(7/8)δ₁d(y, y')}F` for `J` supported in `Δ̃(y')`
 with `|J| ≤ F`; `‖ζ(GD^*_𝐔K)_{k₀}‖_β ≤ a₀²(a_k/a_j)^β(Z_β + Z_∞)K_v·16L³C_*a_je^{-(7/8)δ₁d(y, y')}Γ` and
@@ -950,7 +950,7 @@ theorem Gs_holder_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGro
       V.holder_second_K_dir hy' hΓ hΛm hKs hKb hv hT hβ0 hβ1 hmod k0 ν ζ hZβ hZi hζs hζb hζm ((S.toDomSeq).sc_le y))
 
 
-/-- **`thm:small-field`(viii) with (v), the interchanged source `‖ζ(G∇K)_{k₀}‖_β` for `G`, on the torus**: with the
+/-- **`thm:small-field`(viii) with (v), the interchanged source `‖ζ(G∇K)_{k₀}‖_β` for `G`, on a wide Dirichlet domain `Ω_D`**: with the
 hypotheses of `Gs_bounds_dir`, for `K = (K_ν)` supported in `Δ̃(y')` with `|K_ν| ≤ Γ`, `∇K = Σ_νD_{𝐔,ν}K_ν` on the
 components at the spacing `1`, and `ζ` supported in `Δ̃(y)` (the block decomposition of `K`, `DsU_srcFw`, `shift_ref`,
 and `Gs_holder_dir`). -/
@@ -1297,7 +1297,7 @@ theorem Gs_holder_second_bwfw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (
   rw [Finset.sum_const, nsmul_eq_mul]
   exact mul_le_mul_of_nonneg_right (card_Wset S H.hRM8 hR1' y') hT0
 
-/-- **`thm:small-field`(viii) with (v), `eq:propagator-second-holder` for `G` with the source-side `∇`, on the torus**
+/-- **`thm:small-field`(viii) with (v), `eq:propagator-second-holder` for `G` with the source-side `∇`, on a wide Dirichlet domain `Ω_D`**
 (FINDINGS F504; `srcG_fw_decomp`, the third conclusion of `Gs_holder_dir` for each piece). -/
 theorem Gs_holder_second_fw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :
     ∃ c Ko C Ko' C' : ℝ, 0 < c ∧ 0 ≤ Ko ∧ 0 ≤ C ∧
@@ -1398,7 +1398,7 @@ theorem Gs_holder_second_fw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G 
   rw [Finset.sum_const, nsmul_eq_mul]
   exact mul_le_mul_of_nonneg_right (card_Wset S H.hRM8 hR1' y') hT0
 
-/-- **`thm:small-field`(viii), the interchanges, on the torus**: with the hypotheses of `Gs_bounds_dir`,
+/-- **`thm:small-field`(viii), the interchanges, on a wide Dirichlet domain `Ω_D`**: with the hypotheses of `Gs_bounds_dir`,
 `|D^*_{𝐔,ν}GJ(z)| ≤ a₀·2Le^{(7/8)δ₁(L+4)}C_ge^{-(7/8)δ₁d(y, y')}a_jF` and
 `|G(Σ_νD_{𝐔,ν}K_ν)(z)| ≤ a₀²·8e^{(7/8)δ₁(L+2)}C_ve^{-(7/8)δ₁d(y, y')}a_jΓ`. -/
 theorem Gs_interchange_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :
@@ -1471,7 +1471,7 @@ theorem Gs_interchange_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gau
   exact ⟨fun {_ _ _} hy hy' hz {_ _} hF hJs hJb ν => Gs_Dbw_of_dir S V hU ha hGs hy hy' hz hF hJs hJb ν,
     fun {_ _ _} hy hy' hz {_ _} hΓ hKs hKb => Gs_Dfw_src_of_dir S V hU ha hGs hy hy' hz hΓ hKs hKb⟩
 
-/-- **`thm:small-field`(vi), the interchanged first group `‖h∇^*G(J + D^*K)‖₂` for `G`, on the torus**: with the
+/-- **`thm:small-field`(vi), the interchanged first group `‖h∇^*G(J + D^*K)‖₂` for `G`, on a wide Dirichlet domain `Ω_D`**: with the
 hypotheses of `Gs_bounds_dir`, for `J`, `K` supported in `Δ(y')` and `h` supported in `Δ(y)`. -/
 theorem Gs_l2_bw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :
     ∃ c Ko C Ko' C' : ℝ, 0 < c ∧ 0 ≤ Ko ∧ 0 ≤ C ∧
@@ -1534,7 +1534,7 @@ theorem Gs_l2_bw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGrou
   obtain ⟨-, -, -, hGs⟩ := hB S rfl hRM2' hn hGG ΩD H hwide hRMb hRMs4 hsmallTb hXc (lt_of_lt_of_le hαc (min_le_left _ _)) ha
   exact fun {_ _} hy hy' {_ _} hJs hKs {_ _} hHh hhs hhb => Gs_l2_bw_of_dir S V hU ha hGs hy hy' hJs hKs hHh hhs hhb
 
-/-- **`thm:small-field`(vi), the second group with `∇^*` on the left for `G`, on the torus**: with the hypotheses of
+/-- **`thm:small-field`(vi), the second group with `∇^*` on the left for `G`, on a wide Dirichlet domain `Ω_D`**: with the hypotheses of
 `Gs_bounds_dir`, for `J` supported in `Δ(y')` and `h` supported in `Δ(y)`, `‖h∇^*∇GJ‖₂`, `‖h∇∇^*GJ‖₂`,
 `‖h∇^*∇^*GJ‖₂ ≤ ‖h‖_∞K₂^{L²,b}e^{-(7/8)δ₁d(y, y')}‖J‖₂`. -/
 theorem Gs_l2_second_bw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :
@@ -1605,7 +1605,7 @@ theorem Gs_l2_second_bw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Ga
   obtain ⟨-, -, -, hGs⟩ := hB S rfl hRM2' hn hGG ΩD H hwide hRMb hRMs4 hsmallTb hXc (lt_of_lt_of_le hαc (min_le_left _ _)) ha
   exact fun {_ _} hy hy' {_} hJs {_ _} hHh hhs hhb => Gs_l2_second_bw_of_dir S V hU ha hGs hy hy' hJs hHh hhs hhb
 
-/-- **`thm:small-field`(vi), the second group, `‖h∇∇GJ‖₂`, for `G` on the torus**: with the hypotheses of
+/-- **`thm:small-field`(vi), the second group, `‖h∇∇GJ‖₂`, for `G` on a wide Dirichlet domain `Ω_D`**: with the hypotheses of
 `Gs_bounds_dir`, for `J` supported in `Δ(y')` and `h` supported in `Δ(y)`,
 `‖h∇∇GJ‖₂ ≤ ‖h‖_∞K₂^{L²}e^{-(7/8)δ₁d(y, y')}‖J‖₂`, the differences at the spacing `a₀`. -/
 theorem Gs_l2_second_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :
@@ -1668,7 +1668,7 @@ theorem Gs_l2_second_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gauge
   obtain ⟨-, -, -, hGs⟩ := hB S rfl hRM2' hn hGG ΩD H hwide hRMb hRMs4 hsmallTb hXc (lt_of_lt_of_le hαc (min_le_left _ _)) ha
   exact fun {_ _} hy hy' {_} hJs {_ _} hHh hhs hhb => Gs_l2_second_of_dir S V hU ha hGs hy hy' hJs hHh hhs hhb
 
-/-- **`thm:small-field`(vi), first group, for `G`, on the torus**: with the hypotheses of `Gs_bounds_dir`, for `J`,
+/-- **`thm:small-field`(vi), first group, for `G`, on a wide Dirichlet domain `Ω_D`**: with the hypotheses of `Gs_bounds_dir`, for `J`,
 `K` supported in `Δ(y')` and `h` supported in `Δ(y)`, `‖hG(J + D^*K)‖₂ ≤ a₀²a_je^{2δ₁}e^{-δ₁d}‖h‖_∞M₂` and
 `‖h∇G(J + D^*K)‖₂ ≤ a₀²·3Le^{2δ₁}e^{-δ₁d}‖h‖_∞M₂`, `M₂ = C_*e^{2δ₁}(a_{j'}‖J‖₂ + ‖K‖₂)`. -/
 theorem Gs_l2_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :
@@ -1736,7 +1736,7 @@ theorem Gs_l2_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N
   obtain ⟨-, -, -, hGs⟩ := hB S rfl hRM2' hn hGG ΩD H hwide hRMb hRMs4 hsmallTb hXc (lt_of_lt_of_le hαc (min_le_left _ _)) ha
   exact fun {_ _} hy hy' {_ _} hJs hKs {_ _} hHh hhs hhb => Gs_l2_of_dir S V hU ha hGs hy hy' hJs hKs hHh hhs hhb
 
-/-- **`thm:small-field`(v), `eq:propagator-second` for `G`, on the torus**: with the hypotheses of `Gs_bounds_dir`,
+/-- **`thm:small-field`(v), `eq:propagator-second` for `G`, on a wide Dirichlet domain `Ω_D`**: with the hypotheses of `Gs_bounds_dir`,
 for `K` supported in `Δ̃(y')` with `|K_μ| ≤ Γ` and the modulus `Λ_m` of its components at the exponent `β ≤ 1/2` and
 the scale `j'`, and `z ∈ Δ(y)`, `|D_{𝐔,ν}GD^*_𝐔K(z)| ≤ a₀C₂ₙe^{-(7/8)δ₁d(y, y')}(Λ_m + Γ)`. -/
 theorem Gs_second_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :
@@ -1864,7 +1864,7 @@ theorem Gs_second_bw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gauge
     (fun y₁ hy₁ x₁ hx₁ => (hGS S rfl hRM2' hRM18 hRM11 hR1' hn hGG ΩD H hwide hsmallTb hXc hαc hKαc hKαc' hε' hα512 hω hαZ hM hR hRMb hRMs4 hsmallT hsmallT0 hRMθs hRMθc hRMc hRMa hRMq hRMq2 hRMs8 hRMc8 hRMd2 hRMds hRMp2 hRMps hRMsum hRMsum2 hRMss hR1 hRM2 hRMn hcutS hε0 hε hΘ hδ₁0 hδ₁L hδ₁θ hRMs₁ hRM1₁ hRMF hc hc0 ha
       hy₁ hy' hx₁ hΓ hΛm hβ0 hβ1 hKs hKb hmod ν).trans (le_of_eq (by ring))) hy hz
 
-/-- **`thm:small-field`(viii) with (v), `eq:propagator-second` for `G` with the source-side `∇`, on the torus**
+/-- **`thm:small-field`(viii) with (v), `eq:propagator-second` for `G` with the source-side `∇`, on a wide Dirichlet domain `Ω_D`**
 (FINDINGS F504; `srcG_fw_decomp`, `Gs_second_dir` for each piece). -/
 theorem Gs_second_fw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :
     ∃ c Ko C Ko' C' : ℝ, 0 < c ∧ 0 ≤ Ko ∧ 0 ≤ C ∧

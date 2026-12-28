@@ -314,8 +314,7 @@ theorem termCU_holo [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 
     ∃ c : ℝ, 0 < c ∧ ∀ (S : SeqDom), hS S = h → ∀ {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
       (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 3 ≤ S.R →
       ∀ (q : Cube (walkSeq S n mw hmw hC) hM hR), (toDomainsDirichlet _ hM hR hD).InD q →
@@ -329,7 +328,7 @@ theorem termCU_holo [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 
           (chat S n (RetainedUnit.Vq (hS S) S.mT S.k (Quad.move U v').U n))) v := by
   obtain ⟨c, hc, hMB⟩ := RetainedUnit.moved_bond_analytic_small G hGc hN h hh 1 one_pos
   refine ⟨c, hc, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR3 q hq U v hΦ
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR3 q hq U v hΦ
   obtain ⟨α, α₁, hα, hα₁, hαc, U0, B, hUB, hSW⟩ := hΦ
   refine RetainedUnit.clm_analyticAt_of_apply fun f => analyticAt_pi_iff.2 fun c0 => ?_
   show AnalyticAt ℂ (fun v' => ((hsq hD q c0 : ℝ) : ℂ) •
@@ -405,8 +404,7 @@ theorem termCT_holo [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 
     ∃ c : ℝ, 0 < c ∧ ∀ (S : SeqDom), hS S = h → ∀ {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
       (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 3 ≤ S.R →
       ∀ (q : Cube (walkSeq S n mw hmw hC) hM hR), (toDomainsDirichlet _ hM hR hD).InD q →
@@ -420,7 +418,7 @@ theorem termCT_holo [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 
           (chatT S n (RetainedUnit.Vq (hS S) S.mT S.k (Quad.move U v').U n))) v := by
   obtain ⟨c, hc, hMB⟩ := RetainedUnit.moved_bond_analytic_small G hGc hN h hh 1 one_pos
   refine ⟨c, hc, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR3 q hq U v hΦ
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR3 q hq U v hΦ
   obtain ⟨α, α₁, hα, hα₁, hαc, U0, B, hUB, hSW⟩ := hΦ
   have hroom : 4 * hS S + 2 ≤ nn (hS S) S.mT S.k n := by have := hlev n; omega
   refine RetainedUnit.clm_analyticAt_of_apply fun μ => analyticAt_pi_iff.2 fun (c0 : LBond (oldSeq S n)) => ?_
@@ -494,8 +492,7 @@ theorem termKU_holo [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 
     ∃ c : ℝ, 0 < c ∧ ∀ (S : SeqDom), hS S = h → ∀ {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
       (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 3 ≤ S.R →
       ∀ (q : Cube (walkSeq S n mw hmw hC) hM hR), (toDomainsDirichlet _ hM hR hD).InD q →
@@ -509,7 +506,7 @@ theorem termKU_holo [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 
           (ghat S n (RetainedUnit.Vq (hS S) S.mT S.k (Quad.move U v').U n) - restrS S n (bO S n))) v := by
   obtain ⟨c, hc, hMB⟩ := RetainedUnit.moved_bond_analytic_small G hGc hN h hh 1 one_pos
   refine ⟨c, hc, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR3 q hq U v hΦ
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR3 q hq U v hΦ
   obtain ⟨α, α₁, hα, hα₁, hαc, U0, B, hUB, hSW⟩ := hΦ
   have hroom : 4 * hS S + 2 ≤ nn (hS S) S.mT S.k n := by have := hlev n; omega
   refine RetainedUnit.clm_analyticAt_of_apply fun f => analyticAt_pi_iff.2 fun (c0 : LBond (oldSeq S n)) => ?_

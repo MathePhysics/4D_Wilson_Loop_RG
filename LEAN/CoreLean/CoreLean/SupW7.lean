@@ -27,7 +27,7 @@ variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 open Classical in
 /-- **(W1) bound of `fac·𝒟G'_ω`** at a quadruple at which the field norms of the walk term have the bound of
 `walk_fieldNorm_bound` and the first cube has a frame. -/
-lemma supD_bound (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (hM₃ : 3 ≤ S.mM)
+lemma supD_bound {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] (hM₃ : 3 ≤ S.mM)
     (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (hlog : 5 * Real.log S.L ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     {RW : ℕ} (β : ℝ) (𝒟 : Option (Bool × Fin 4)) (q : Cube S hM hR) (l : List (Cube S hM hR))
@@ -41,7 +41,7 @@ lemma supD_bound (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT
           (scalarCubeOp hM hR hme heM hD Φ.U r)) q l f) y ≤
         (SequenceAverages.a0 S)⁻¹ * F * aB S y * t ^ l.length *
           ∑ y' ∈ ptsB hM hR (WalksG.lastCube q l),
-            Real.exp (-(r * (scalarWalk hD RW (wideDom_univ S) q l hq hc).dist y.1 y'.1)) * nrmB S f y')
+            Real.exp (-(r * (scalarWalk hD RW Fact.out q l hq hc).dist y.1 y'.1)) * nrmB S f y')
     (hFr : ∃ V : Config N (SequenceAverages.N0 S),
       (∀ ν x, x ∈ tcube S q.1 (cubeC hM hR (q := q)) 5 →
         x + unit _ ν ∈ tcube S q.1 (cubeC hM hR (q := q)) 5 → Φ.U ν x = V ν x) ∧
@@ -53,7 +53,7 @@ lemma supD_bound (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT
           q l f)) y ≤
       Bs * θ ^ l.length * vectorBlockSpacing S y.1 ^ (supExp 𝒟) *
         ∑ z ∈ Finset.univ.filter (fun z : Bp S => z.1 ∈ enl (WalksG.lastCube q l) (0 + 4)),
-          Real.exp (-(δ * (scalarWalk hD RW (wideDom_univ S) q l hq hc).dist y.1 z.1)) *
+          Real.exp (-(δ * (scalarWalk hD RW Fact.out q l hq hc).dist y.1 z.1)) *
             (sourceKind (N := N) (S := S)).blk Φ.U f z := by
   have hθ0 : 0 ≤ θ := ht0.trans ht
   have hb : 0 ≤ Bw * θ ^ l.length := mul_nonneg (hF0.trans hF) (pow_nonneg hθ0 _)
@@ -78,7 +78,7 @@ lemma supD_bound (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT
     (fun z => (sourceKind_isBlockNorm (N := N) (S := S)).nonneg _ _ _) hT hAd
 
 /-- **(W1) `fac·𝒟G'_ω` vanishes on the blocks of the points of `𝐁` outside `□̃⁴` of the first cube.** -/
-lemma supD_vanish (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (hM₃ : 3 ≤ S.mM)
+lemma supD_vanish {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] (hM₃ : 3 ≤ S.mM)
     (U : Config N (SequenceAverages.N0 S)) (𝒟 : Option (Bool × Fin 4)) (q : Cube S hM hR) (l : List (Cube S hM hR))
     (f : Fine → Mat) {y : Bp S} (hy : y.1 ∉ enl q 4) :
     (sourceKind (N := N) (S := S)).blk U (LinearMap.toContinuousLinearMap (supFac S 𝒟 • (diffSel U 𝒟 *
@@ -93,7 +93,7 @@ lemma supD_vanish (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.m
   rwa [one_smul] at h
 
 /-- **(W1) `fac·𝒟G'_ω` reads its input on `□̃⁴` of the last cube.** -/
-lemma supD_reads_last (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+lemma supD_reads_last {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
     (U : Config N (SequenceAverages.N0 S)) (𝒟 : Option (Bool × Fin 4)) (q : Cube S hM hR) (l : List (Cube S hM hR))
     (f : Fine → Mat) :
     LinearMap.toContinuousLinearMap (supFac S 𝒟 • (diffSel U 𝒟 *
@@ -108,10 +108,10 @@ lemma supD_reads_last (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L
   rw [walkTerm_reads_last hD _ _ q l f]
 
 /-- **(W2) locality of `fac·𝒟G'_ω`**: it depends on the quadruple on `X(ω)` only. -/
-lemma supD_local (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (hM₃ : 3 ≤ S.mM)
+lemma supD_local {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] (hM₃ : 3 ≤ S.mM)
     (hm : 2 ≤ m') (he : 2 ≤ e) (hR₀ : 21 * S.L ≤ S.L ^ (e - m')) (RW : ℕ) (𝒟 : Option (Bool × Fin 4))
     (q : Cube S hM hR) (l : List (Cube S hM hR)) (hq) (hc) (Φ Φ' : Quad S N)
-    (h : Φ.EqOn Φ' (scalarWalk hD RW (wideDom_univ S) q l hq hc).X) :
+    (h : Φ.EqOn Φ' (scalarWalk hD RW Fact.out q l hq hc).X) :
     LinearMap.toContinuousLinearMap (supFac S 𝒟 • (diffSel Φ.U 𝒟 *
       WalksG.walkTerm (DeltaS S.toDomSeq Φ.U (Wf S Φ.U)) (hCDir (N := N) S hM hR hD)
         (fun r => cinv (piD (scalarCubeDir (S := S) hM hR hme heM hD r)) (scalarCubeOp hM hR hme heM hD Φ.U r))
@@ -137,7 +137,7 @@ lemma supD_local (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT
   rwa [one_smul] at h0
 
 /-- **(W2) holomorphy of `fac·𝒟G'_ω`** along `w ↦ Quad.move U (v + φw)`, wherever `a₀²G'_ω` is holomorphic along it. -/
-lemma supD_holo (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (𝒟 : Option (Bool × Fin 4))
+lemma supD_holo {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] (𝒟 : Option (Bool × Fin 4))
     (q : Cube S hM hR) (l : List (Cube S hM hR)) (U : Config N (SequenceAverages.N0 S))
     (v : Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
       Form1 N (SequenceAverages.N0 S))

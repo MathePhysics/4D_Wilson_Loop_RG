@@ -61,14 +61,16 @@ theorem cubeFnsAgree_perm {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed
       {αt₀ αt₁ : ℝ} (hα₀ : 0 < αt₀) (hα₁ : 0 < αt₁) (hα₀a : αt₀ ≤ a) (hα₁a : αt₁ ≤ a)
       {α₀ α₁ : ℝ} (hαg₀ : 0 ≤ α₀) (hαg₁ : 0 ≤ α₁) (hsmα : (G.S.L : ℝ) ^ G.S.mM * (α₀ + α₁) ≤ c₀)
       (E : ℕ → TermFamily (N := N) G.S) (E' : ℕ → TermFamily (N := N) G.S')
+      (𝒟 : ∀ (_ : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))), Set (PairOn (N := N) G.T X))
       (hE : ∀ (j : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))) (z : Tor (ellT G.T.L G.T.mT)),
         (OldTerm.triple j X z : OldTerm G.S).Mem OD →
         (∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ X → G.T.ef x ∈ centreYc G.S G.n G.mw G.hmw G.hC Y) →
         ∀ (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' (G.domMap j X))
-          (p : PairOn (N := N) G.T X), p ∈ pairSpace₂ Q j X αt₀ αt₁ → (∀ b, p.1 b ∈ Gg.carrier) → (∀ b, p.2 b ∈ Gg.lie) →
+          (p : PairOn (N := N) G.T X), p ∈ 𝒟 j X → (∀ b, p.1 b ∈ Gg.carrier) → (∀ b, p.2 b ∈ Gg.lie) →
         E' j (G.domMap j X) (pairPush hXX hXX' p) (G.cellMap z) = E j X p z)
-      {E₀ κ : ℝ} (Tm : ∀ j : ℕ, RegularTerms (S := G.S) Q j αt₀ αt₁ E₀ κ) (hTm : ∀ j, E j = (Tm j).E)
-      (Tm' : ∀ j : ℕ, RegularTerms (S := G.S') Q' j αt₀ αt₁ E₀ κ) (hTm' : ∀ j, E' j = (Tm' j).E)
+      {E₀ κ : ℝ} (Tm : ∀ j : ℕ, OldFamily (S := G.S) Q j αt₀ αt₁ E₀ κ) (hTm : ∀ j, E j = (Tm j).E)
+      (h𝒟 : ∀ j X, (Tm j).dom.set X ⊆ 𝒟 j X)
+      (Tm' : ∀ j : ℕ, OldFamily (S := G.S') Q' j αt₀ αt₁ E₀ κ) (hTm' : ∀ j, E' j = (Tm' j).E)
       (β β' : ℕ → ℝ) (hβ : ∀ j, β' j = β j)
       (cZ : ∀ (τ : OldTerm G.S) (hj : τ.scale ≤ G.S.k), ZoneChart G.S Q (box G.S G.n τ) τ.scale hj)
       (cZ' : ∀ (τ : OldTerm G.S') (hj : τ.scale ≤ G.S'.k), ZoneChart G.S' Q' (box G.S' G.n τ) τ.scale hj)
@@ -121,7 +123,7 @@ theorem cubeFnsAgree_perm {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed
   have hρ3 : ρ ≤ rr := by rw [hρd]; exact (min_le_right _ _).trans (min_le_right _ _)
   refine ⟨min a₁ a₂, C₁ / ρ, c₀, lt_min ha₁ ha₂, div_pos hC₁ hρ, hc₀, ?_⟩
   intro G hmM hvd hdN hdN' hTM hTM' hmn hmn' hMs hMs' h3s Y hR OD OD' hNt hR27 hΩ2 hL15 hn1 Q hmcS Q' hQ' hSL hSame
-    hϱ hM hβd hR27' hΩ2' hnn αt₀ αt₁ hα₀ hα₁ hα₀a hα₁a α₀ α₁ hαg₀ hαg₁ hsmα E E' hE E₀ κ Tm hTm Tm' hTm' β β' hβ cZ cZ' gg gg'
+    hϱ hM hβd hR27' hΩ2' hnn αt₀ αt₁ hα₀ hα₁ hα₀a hα₁a α₀ α₁ hαg₀ hαg₁ hsmα E E' 𝒟 hE E₀ κ Tm hTm h𝒟 Tm' hTm' β β' hβ cZ cZ' gg gg'
     Uc U₀ Fc Uc' U₀' Fc' C₁₇ η hC₁₇ hη h16 hC1 hNtm hgg hgg' hUc hUc' hUcX hFX hreal hT2 hq hq'
   subst hQ'
   intro Y₀ hY₀ c c' hc e H H' hPK hcar
@@ -225,15 +227,15 @@ theorem cubeFnsAgree_perm {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed
       (OldTerm.triple j X z : OldTerm G.S).Mem OD →
       (∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ X → G.T.ef x ∈ centreYc G.S G.n G.mw G.hmw G.hC Y₀) →
       ∀ (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' (G.domMap j X))
-        (p : PairOn (N := N) G.T X), p ∈ pairSpace₂ Q j X αt₀ αt₁ → (∀ b, p.1 b ∈ Gg.carrier) → (∀ b, p.2 b ∈ Gg.lie) →
+        (p : PairOn (N := N) G.T X), p ∈ 𝒟 j X → (∀ b, p.1 b ∈ Gg.carrier) → (∀ b, p.2 b ∈ Gg.lie) →
       E' j (G.domMap j X) (pairPush hXX hXX' p) (G.cellMap z) = E j X p z := fun j X z hMj hXY =>
     hE j X z hMj fun x hx => by
       obtain ⟨d, hd, hxd⟩ := Set.mem_iUnion₂.1 (hXY x hx)
       exact Set.mem_iUnion₂.2 ⟨d, hY₀Y hd, hxd⟩
   subst hH₂
   exact hK G hmM hvd hdN hdN' hTM hTM' hmn hmn' hMs hMs' h3s hR₀' c.1 c.2 hsub hkX hc'1 OD OD' hNt Q hmcS hSL hSame hϱ hM hβd
-    hα₀ hα₁ (hα₀a.trans (min_le_right _ _)) (hα₁a.trans (min_le_right _ _)) E E' hE₀
-    (fun j _ _ => ⟨E₀, κ, Tm j, Tm' j, hTm j, hTm' j⟩) cZ cZ' hnn hR27 hΩ2 hL15 hβ
+    hα₀ hα₁ (hα₀a.trans (min_le_right _ _)) (hα₁a.trans (min_le_right _ _)) E E' 𝒟 hE₀
+    (fun j _ _ => ⟨E₀, κ, Tm j, Tm' j, hTm j, hTm' j, h𝒟 j⟩) cZ cZ' hnn hR27 hΩ2 hL15 hβ
     (pairConfig G.S (cubeCritQ hG G.S G.n Uc c.1)) (pairConfig G.S' (cubeCritQ hG G.S' G.n Uc' (imgIdx hmM hvd hdN hdN' c.1 hkX)))
     _ H _ _ (formProj hG H') _
     (fun μ x hx => ⟨hU x (h4X x hx.1) μ, hcar1 x (h4X x hx.1) μ,

@@ -42,7 +42,7 @@ variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 
 open Classical in
 /-- **(W1) bound of `fac·G'^T_ω𝒟'` at a configuration with frames of the cubes of the walk.** -/
-theorem supT_bound (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (hM₃ : 3 ≤ S.mM)
+theorem supT_bound {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] (hM₃ : 3 ≤ S.mM)
     (hm : 2 ≤ m') (he : 2 ≤ e) (hR₀ : 21 * S.L ≤ S.L ^ (e - m')) {RW : ℕ} {α C₁ C₂ B c J δ Bt θ : ℝ}
     (hC₁ : 0 ≤ C₁)
     (hLip : ∀ x y, |PartitionUnity.prof x - PartitionUnity.prof y| ≤ C₁ * |x - y|)
@@ -67,15 +67,15 @@ theorem supT_bound (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.
       RetainedScalarWalkData S hM hR hme heM hD V α ∧ (∀ y : Bp S, VectorBlockTransports S V y 2) ∧
       CubeFrame hM hR hme heM hD U α z)
     (f : Fine → Mat) (y : Bp S)
-    (hy : y.1 ∈ enl (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).first.1
-      ((scalarWalkRev hD RW (wideDom_univ S) q l hq hc).first.2 + 4)) :
+    (hy : y.1 ∈ enl (scalarWalkRev hD RW Fact.out q l hq hc).first.1
+      ((scalarWalkRev hD RW Fact.out q l hq hc).first.2 + 4)) :
     (sourceKind (N := N) (S := S)).blk U (LinearMap.toContinuousLinearMap (supFac S 𝒟' •
         (scalarDirichletWalkTLinear hM hR hme heM hD U q l * diffSel U 𝒟')) f) y ≤
       Bt * θ ^ l.length * vectorBlockSpacing S y.1 ^ (supExp 𝒟') *
         ∑ y' ∈ Finset.univ.filter (fun y' : Bp S =>
-          y'.1 ∈ enl (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).last.1
-            ((scalarWalkRev hD RW (wideDom_univ S) q l hq hc).last.2 + 4)),
-          Real.exp (-(δ * (scalarWalkRev hD RW (wideDom_univ S) q l hq hc).dist y.1 y'.1)) *
+          y'.1 ∈ enl (scalarWalkRev hD RW Fact.out q l hq hc).last.1
+            ((scalarWalkRev hD RW Fact.out q l hq hc).last.2 + 4)),
+          Real.exp (-(δ * (scalarWalkRev hD RW Fact.out q l hq hc).dist y.1 y'.1)) *
             (sourceKind (N := N) (S := S)).blk U f y' := by
   have hε : 0 ≤ Real.log S.L / ((S.R * S.L ^ S.mM : ℕ) : ℝ) :=
     div_nonneg (Real.log_nonneg (by exact_mod_cast S.Lpos)) S.RMS_pos.le
@@ -91,7 +91,7 @@ theorem supT_bound (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.
     obtain ⟨_, _, _, _, h⟩ := hFr z hz
     exact h
   obtain ⟨Vq, hUVq, hDataq, -, -⟩ := hFr q List.mem_cons_self
-  rw [rev_last (wideDom_univ S) hq hc]
+  rw [rev_last Fact.out hq hc]
   refine (sourceKind_le_nrmB U _ y).trans ?_
   show nrmB S (supFac S 𝒟' • scalarDirichletWalkTLinear hM hR hme heM hD U q l (diffSel U 𝒟' f)) y ≤ _
   refine (nrmB_smul_le _ _ y).trans ?_
@@ -105,10 +105,10 @@ theorem supT_bound (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.
     rcases hl : l.reverse with _ | ⟨qn, m⟩
     · have hl0 : l = [] := List.reverse_eq_nil_iff.1 hl
       subst hl0
-      rw [rev_first_nil (wideDom_univ S) hq hc] at hy
+      rw [rev_first_nil Fact.out hq hc] at hy
       exact supT_case_nil_id hme heM hD hM₃ hm he hR₀ hC₁ hLip hC₂ hSecond hδ0 hδρ hZI U q hq hc
         (hfr_all q List.mem_cons_self) f y (enl4_sub_enl9 hy)
-    · rw [rev_first (wideDom_univ S) hq hc hl] at hy
+    · rw [rev_first Fact.out hq hc hl] at hy
       have hml : ∀ r ∈ qn :: m, r ∈ q :: l := fun r hr =>
         List.mem_cons_of_mem q (List.mem_reverse.1 (by rw [hl]; exact hr))
       exact supT_case_cons_id hme heM hD hM₃ hm he hR₀ hC₁ hLip hC₂ hSecond hB hCoef hρε hsum hδr hθ hPI U q qn
@@ -122,10 +122,10 @@ theorem supT_bound (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.
     rcases hl : l.reverse with _ | ⟨qn, m⟩
     · have hl0 : l = [] := List.reverse_eq_nil_iff.1 hl
       subst hl0
-      rw [rev_first_nil (wideDom_univ S) hq hc] at hy
+      rw [rev_first_nil Fact.out hq hc] at hy
       exact supT_case_nil_D hme heM hD hM₃ hm he hR₀ hC₁ hLip hJ0 hJ hδ0 hδρ hZD U Vq q hq hc hUVq hDataq
         (!b') μ f y (enl4_sub_enl9 hy)
-    · rw [rev_first (wideDom_univ S) hq hc hl] at hy
+    · rw [rev_first Fact.out hq hc hl] at hy
       have hml : ∀ r ∈ qn :: m, r ∈ q :: l := fun r hr =>
         List.mem_cons_of_mem q (List.mem_reverse.1 (by rw [hl]; exact hr))
       exact supT_case_cons_D hme heM hD hM₃ hm he hR₀ hC₁ hLip hC₂ hSecond hB hCoef hJ0 hJ hρε1 hsum1 hδr1 hθ hPD

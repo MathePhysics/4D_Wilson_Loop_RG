@@ -75,7 +75,7 @@ theorem sup_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
   refine ⟨max (max m₀A m₀B) (max m₀F m₀H), e₀A, max (max m_wA 3) mT, awA, cw, Bmax / 24, 1, Cw',
     3 / 8 * dsf0 R₀, hawA, hcw0, by linarith only [hBmax1], one_pos, hCw'pos,
     by have := dsf0_pos R₀; positivity, ?_⟩
-  intro S hSL hM hR e m' hme heM hT he hm he₀ hmw hRe hnn hRM hsize RW hD
+  intro S hSL hM hR e m' hme heM hT he hm he₀ hmw hRe hnn hRM hsize RW ΩD hD hWD
   intro 𝔔 a0c Gloc Δ Gp Jt good Mw 𝒟 lQ rQ p fac Lq Rq κi κo m
   -- the thresholds at `S`
   have hm₀A' : m₀A ≤ m' := le_trans (le_trans (le_max_left m₀A m₀B) (le_max_left _ _)) hm
@@ -148,7 +148,7 @@ theorem sup_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
         Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))),
       (∀ w, LieCQuad G (v + φ w)) →
       Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw)
-        (scalarWalk hD RW (wideDom_univ S) q l hq hc).X (Quad.move U v) →
+        (scalarWalk hD RW Fact.out q l hq hc).X (Quad.move U v) →
       AnalyticAt ℂ (fun w => LinearMap.toContinuousLinearMap
         ((((SequenceAverages.a0 S : ℝ) : ℂ)) ^ 2 • WalksG.walkTerm
           (DeltaS S.toDomSeq (Quad.move U (v + φ w)).U (Wf S (Quad.move U (v + φ w)).U)) (hCDir (N := N) S hM hR hD)
@@ -156,12 +156,12 @@ theorem sup_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
             (scalarCubeOp hM hR hme heM hD (Quad.move U (v + φ w)).U r)) q l)) 0 := by
     intro q l hq hc U v W _ _ φ hφ hadm
     exact hHolo S hSL hM hR hme heM hM₃ he hm₀H' hRe hD cw hcw0 h132 h18S RW q l hq hc U v φ hφ hadm
-  have hSumΦ : ∀ Φ : Quad S N, WalkConfig G S Set.univ awA Φ.U → ∀ f,
+  have hSumΦ : ∀ Φ : Quad S N, WalkConfig G S ΩD awA Φ.U → ∀ f,
       HasSum (fun j : WalkIdx (scalarDirichletAdjacent hM hR hD) (toDomainsDirichlet S hM hR hD).InD =>
         WalksG.walkTerm (DeltaS S.toDomSeq Φ.U (Wf S Φ.U)) (hCDir (N := N) S hM hR hD)
           (fun r => cinv (piD (scalarCubeDir (S := S) hM hR hme heM hD r)) (scalarCubeOp hM hR hme heM hD Φ.U r))
           j.1.1 j.1.2 f)
-        (cinv (piD (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT))))) (DeltaS S.toDomSeq Φ.U (Wf S Φ.U)) f) :=
+        (cinv (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq Φ.U (Wf S Φ.U)) f) :=
     fun Φ hW f => by
       have h := hSum S hSL hM hR hme heM hT he hm₀A' he₀ hmwA' hRe hnn hRM hD Φ.U hW 1 f
       simpa only [one_smul] using h
@@ -238,8 +238,8 @@ theorem sup_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
       (hΦ : Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw) ω.X Φ) (c' : Cube S hM hR × ℕ)
       (hc' : c' ∈ ω.cubes) (hc0 : c'.2 = 0) =>
     hFr S hSL hM hR hme heM he hm₀F' hRe hT hRM hr38 hD cw hcw0 h864S h486FS RW ω Φ hΦ c' hc' hc0
-  refine ⟨⟨fun j => scalarWalk hD RW (wideDom_univ S) j.1.1 j.1.2 j.2.1 j.2.2, fun j => rfl, ?_, ?_⟩,
-    ⟨fun j => scalarWalkRev hD RW (wideDom_univ S) j.1.1 j.1.2 j.2.1 j.2.2, fun j => rfl, ?_, ?_⟩⟩
+  refine ⟨⟨fun j => scalarWalk hD RW Fact.out j.1.1 j.1.2 j.2.1 j.2.2, fun j => rfl, ?_, ?_⟩,
+    ⟨fun j => scalarWalkRev hD RW Fact.out j.1.1 j.1.2 j.2.1 j.2.2, fun j => rfl, ?_, ?_⟩⟩
   · exact supD_cast hme heM (supD_fam hme heM G hD hM₃ hm2 he hR₀' hn2 hnn hRM2 hlog5 RW (1 / 2) cw 𝒟 lQ rQ hN'
       (ffConst_nonneg S N _ C₁ hB₁) hF ht0 ht hr hδ0 hBsS hCw'pos.le hcondS
       (fun q l hq hc Φ hΦ f y hy => hBnd S hSL hM hR hme heM hM₃ he hm₀B' hRe hT hRM hr38 hr716

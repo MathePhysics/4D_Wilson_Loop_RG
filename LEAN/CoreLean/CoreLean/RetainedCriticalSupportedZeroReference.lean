@@ -56,7 +56,7 @@ theorem retained_supported_zero_slice_of_reference_packet (hG : G.LieInput) (hGc
   have hrpos : 0 < r := (mul_pos (by norm_num : (0 : ℝ) < 2) ha₄).trans hr
   have hWF := (retained_landau_wide_domain_conditions Ω hWide).1
   have hRMℝ : 2*(S.L : ℝ) ≤ ((S.R*S.L^S.mM : ℕ) : ℝ) := by exact_mod_cast hRM
-  obtain ⟨D,F₀,F₁,hLin,hPair,hFixed,_⟩ :=
+  obtain ⟨D,F₀,F₁,hLin,hPair,hFixed,_,_⟩ :=
     retained_critical_supported_fixed_reference hG Ω U p hWF hm hRMℝ hp hCurrent hF
   obtain ⟨hHBound,_⟩ := retained_critical_supported_lift_bounds hG Ω U p hWF hm hRMℝ hp hθ.le hBd hOp
   obtain ⟨hFunc,hPot,hPotPi⟩ := retained_critical_functional_and_potentials_on_domain hG Ω U D hδ hc₄ hC₃

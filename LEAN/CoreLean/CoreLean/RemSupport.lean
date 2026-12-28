@@ -1,9 +1,10 @@
 module
 
-public import CoreLean.RemRestrictStar
-public import CoreLean.RemVZero
-public import CoreLean.RemVJLocal
 public import CoreLean.RemVgLocal
+public import CoreLean.RemVJY
+public import CoreLean.RemVZero
+public import CoreLean.RemRestrictStar
+public import CoreLean.RemVJLocal
 
 @[expose] public section
 
@@ -44,8 +45,7 @@ theorem VgQ_support {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.ma
       (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       22 * S.L ^ mw < S.L ^ S.mM → 6 ≤ (oldSeq S n).L ^ (oldSeq S n).mM →
@@ -97,7 +97,7 @@ theorem VgQ_support {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.ma
   obtain ⟨c₁, Cbt, hc₁, hCbt, HCT⟩ := cube_term_rows G hGc hN h h28 rM hrM
   obtain ⟨c₂, Cb₂, c', hc₂, hCb₂, hc', HGY⟩ := gaugeY_Y G hGc hN h h28 rM hrM
   refine ⟨min c₀ (min c₁ c₂), Cb₁, Cb₃, Cbt, Cb₂, c', lt_min hc₀ (lt_min hc₁ hc₂), hCb₁, hCb₃, hCbt, hCb₂, hc', ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 h22 hM6 RW hG ccube cE γ β RX h𝔔 hloc κp B δ θ IH I0
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 h22 hM6 RW hG ccube cE γ β RX h𝔔 hloc κp B δ θ IH I0
     IT ωH KH ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅ hPF hκ hmn U v hv hs cset bset hcO g Yy Y hYy hadm A r₁ hr₁ hr₁a hr₁s hr₃a
     hr₃s hrta hrts hr₂a hr₂c hgA hb
   have h𝔔0 : ∀ q, QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β q 0 ⊆ QSmall G c₀ 9 q := fun q _ hx =>
@@ -222,7 +222,7 @@ theorem VgQ_support {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.ma
   have hEq : (Quad.move U v).EqOn (Quad.move U v) ((walkSeq S n mw hmw hC).ef ⁻¹' (⋃ c ∈ (Y : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))), cell (piSide (S := (walkSeq S n mw hmw hC)) S.mM n) c)) :=
     ⟨fun _ _ => rfl, fun _ _ _ _ => ⟨rfl, rfl⟩, fun _ _ _ _ _ _ _ => rfl⟩
   have hstep2 := HL S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 h22 hM6 (RW := RW) hG h𝔔0 hloc hPF hκ hmn U U v v hv hv
-    hs hs cset bset hcO g Yy Y hYy hadm hadm hEq (restrictStarL (N := N) cset bset A) 0 hr₁a hr₁s hr₃a hr₃s hgRA (by simpa using hr₁)
+    hs hs cset bset hcO g Yy Y hYy hadm hadm (hEq.mono Set.inter_subset_left) (restrictStarL (N := N) cset bset A) 0 hr₁a hr₁s hr₃a hr₃s hgRA (by simpa using hr₁)
     (fun μ z hz _ => by
       show restrictStarW cset bset A μ z = 0
       unfold restrictStarW
@@ -238,7 +238,7 @@ theorem VJQ_support {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (h
     ∃ c : ℝ, 0 < c ∧ ∀ (S : SeqDom), hS S = h → ∀ {n : ℕ} (hn : n < S.k)
       (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM} {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 3 * S.L ≤ S.L ^ mw → 8 ≤ S.R →
       22 * S.L ^ mw < S.L ^ S.mM →
@@ -262,7 +262,7 @@ theorem VJQ_support {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (h
       VJQ S n mw hmw hC hG cset bset rM g Yr (Quad.move U v) Y A = 0 := by
   obtain ⟨c, Cb₁, Cb₂, rd, Cd, hc, -, -, hrd, -, H⟩ := VJQ_Y G hG hGc hN h h28 rM hrM
   refine ⟨c, hc, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML h3L hR8 h22 RW 𝔔 h𝔔 U v cset bset hcO hbO g Yr Y hballC
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML h3L hR8 h22 RW 𝔔 h𝔔 U v cset bset hcO hbO g Yr Y hballC
     hballB hadm A hb
   -- `A` is read through `A|_{𝖻'^*}`, which vanishes at the bonds whose points lie in the cells of `Y`
   have e1 : VJQ S n mw hmw hC hG cset bset rM g Yr (Quad.move U v) Y A =
@@ -270,7 +270,7 @@ theorem VJQ_support {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (h
     VJQ_restrictStar S n mw hmw hC hG cset bset rM g Yr _ Y (restrictStarW_idem cset bset A).symm
   have e2 : VJQ S n mw hmw hC hG cset bset rM g Yr (Quad.move U v) Y (restrictStarW cset bset A) =
       VJQ S n mw hmw hC hG cset bset rM g Yr (Quad.move U v) Y 0 :=
-    VJQ_local mw hmw hC hn hlev hD h3L hR8 h22 hG cset bset hcO hbO rM g Yr Y hballC hballB _ _
+    VJQ_local mw hmw hC hn hlev hD (RW := RW) h3L hR8 h22 hG cset bset hcO hbO rM g Yr Y hballC hballB _ _
       (fun _ _ _ _ => rfl) _ _ (fun μ z hz _ => by
         show restrictStarW cset bset A μ z = 0
         unfold restrictStarW

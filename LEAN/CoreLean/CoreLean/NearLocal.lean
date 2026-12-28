@@ -1,9 +1,7 @@
 module
 
+public import CoreLean.CubeRepCharts
 public import CoreLean.NearSecond
-public import CoreLean.P3B26b
-public import CoreLean.P3B18
-public import CoreLean.P3B19
 
 @[expose] public section
 

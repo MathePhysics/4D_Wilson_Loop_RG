@@ -1,8 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
 public import CoreLean.WilsonLoop.Core.WalkTermFamily
-public import CoreLean.DataKindBlockNorm
-public import CoreLean.UnitWalksStatement
 
 @[expose] public section
 

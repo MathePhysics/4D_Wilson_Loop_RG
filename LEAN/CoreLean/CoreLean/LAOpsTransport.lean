@@ -113,7 +113,8 @@ lemma space_vanish (hG : GG.LieInput) (B : retainedTripleFineSpace (S := G.T) hG
 
 section Ops
 
-variable {RW : ℕ} {hD : GridDirichlet G.T G.hM G.hR Set.univ} {hD' : GridDirichlet G.T' G.hM' G.hR' Set.univ}
+variable {RW : ℕ} {ΩD : Set (Tor (ellT G.T.L G.T.mT))} {ΩD' : Set (Tor (ellT G.T'.L G.T'.mT))}
+  {hD : GridDirichlet G.T G.hM G.hR ΩD} {hD' : GridDirichlet G.T' G.hM' G.hR' ΩD'}
   {IH I0 IT IH' I0' IT' : Type}
   {ωH : IH → RWalk hD RW} {KH : IH → Quad G.T N → (LBond G.T → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] Form1 N (SequenceAverages.N0 G.T)}
   {ω0 : I0 → RWalk hD RW} {K0 : I0 → Quad G.T N → (LBond G.T → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] Form1 N (SequenceAverages.N0 G.T)}

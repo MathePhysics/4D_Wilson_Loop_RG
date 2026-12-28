@@ -39,8 +39,7 @@ theorem gaugeY_quad_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClose
       (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       ∀ {RW : ℕ} (𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) (N := N)),
@@ -73,7 +72,7 @@ theorem gaugeY_quad_gauge {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClose
   obtain ⟨c₄, Cb₁, hc₄, hCb₁, HB⟩ := box_Bprime_cube G hGc hN h h28 rM hrM
   obtain ⟨c₅, Cb₂, hc₅, hCb₂, HC⟩ := central_Bprime_cube_gauge G hGc hN h h28 rM hrM
   refine ⟨min (min c₂ c₃) (min c₄ c₅), Cb₁, Cb₂, c', lt_min (lt_min hc₂ hc₃) (lt_min hc₄ hc₅), hCb₁, hCb₂, hc', ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 RW 𝔔 h𝔔 hG U v u hu cset bset hcO q hq hqn hΦ hΦu yl
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 RW 𝔔 h𝔔 hG U v u hu cset bset hcO q hq hqn hΦ hΦu yl
     hbox g A hA hA1 hA2 hAc
   have hn4 : 4 * hS S + 2 ≤ nn (hS S) S.mT S.k n := by have := hlev n; omega
   have hgA : ∀ ν z, ((g : ℂ) • A) ν z ∈ G.lieC := fun ν z => (G.lieCSubmodule hG).smul_mem _ (hA ν z)

@@ -1,9 +1,6 @@
 module
 
-public import CoreLean.LARowsGaugeC
-public import CoreLean.LAConsTQCongr
-public import CoreLean.LAConsGood
-public import CoreLean.ParamTermCongr
+public import CoreLean.LAField
 public import CoreLean.RemCubeGauge
 
 @[expose] public section
@@ -83,7 +80,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 /-- **The terms of a constituent at two quadruples, two functions, and two forms** which agree at the fields of the
 lifts for the parameters in an open polydisc of a radius `R > 1`. -/
 theorem consTQ_congr_open {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -107,7 +104,7 @@ theorem consTQ_congr_open {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (
 
 /-- **`𝓗°(Φ^u; s; A') = Ad_u𝓗°(Φ; s; A)`** for `‖s‖ < e^{κ₁}` (see the module documentation). -/
 theorem fieldQ_gauge {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -173,7 +170,7 @@ theorem fieldQ_gauge {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R
 `‖Ad_u‖ ⩽ 16`, at quadruples admissible on the sets `Y(σ)` of all lifts, with the rows covariant and small (see the
 module documentation). -/
 theorem consTQ_gauge {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)

@@ -57,39 +57,52 @@ lemma restr_restr {T T' : Set (LBond S)} (h : T ⊆ T') :
     · simp [h1, h h1]
     · simp [h1]
 
-/-- **`Σ_□h̄_□² = 1_S`** where the `h̄_□` vanish off `S` and their squares sum to one on `S`. -/
-lemma sum_hMul_sq {D : Type*} [Fintype D] (hbar : D → LBond S → ℝ) (Sb : Set (LBond S))
-    (hout : ∀ d, ∀ c ∉ Sb, hbar d c = 0) (hsum : ∀ c ∈ Sb, ∑ d, hbar d c ^ 2 = 1) :
-    ∑ d, (hMul (N := N) (hbar d)).comp (hMul (N := N) (hbar d)) = restrBonds (N := N) Sb := by
+/-- **`1_SΣ_□h̄_□² = 1_S`** where the squares of the `h̄_□` sum to one on `S`. -/
+lemma restr_sum_hMul_sq {D : Type*} [Fintype D] (hbar : D → LBond S → ℝ) (Sb : Set (LBond S))
+    (hsum : ∀ c ∈ Sb, ∑ d, hbar d c ^ 2 = 1) :
+    ∑ d, (restrBonds (N := N) Sb).comp ((hMul (N := N) (hbar d)).comp (hMul (N := N) (hbar d))) =
+      restrBonds (N := N) Sb := by
   ext f c
   simp only [ContinuousLinearMap.sum_apply, ContinuousLinearMap.comp_apply, hMul_apply, restr_apply, smul_smul,
     Finset.sum_apply]
-  rw [← Finset.sum_smul]
   split_ifs with hc
-  · rw [show ∑ d, ((hbar d c : ℝ) : ℂ) * ((hbar d c : ℝ) : ℂ) = ((∑ d, hbar d c ^ 2 : ℝ) : ℂ) by
-      push_cast; ring_nf, hsum c hc]
+  · rw [← Finset.sum_smul, show ∑ d, ((hbar d c : ℝ) : ℂ) * ((hbar d c : ℝ) : ℂ) =
+      ((∑ d, hbar d c ^ 2 : ℝ) : ℂ) by push_cast; ring_nf, hsum c hc]
     simp
-  · rw [Finset.sum_eq_zero fun d _ => by rw [hout d c hc]; simp, zero_smul]
+  · simp
 
-/-- **One cube of the identity `eq:parametrix`** (core l. 9878), in a ring: with `Xh = hX`, `𝒜 = P + E'`, `hR = Rh = h`,
-`RΓ = Γ`, `R(X + P)RΓ = R`: `(X + 𝒜)hΓh = h² + (hRE'R + (𝒜h - h𝒜))Γh`. -/
-lemma parametrix_step {Rg : Type*} [Ring Rg] (X A P E' h R Γ : Rg) (hX : X * h = h * X) (hA : A = P + E')
-    (hhR : h * R = h) (hRh : R * h = h) (hRΓ : R * Γ = Γ) (hFΓ : R * ((X + P) * R) * Γ = R) :
-    (X + A) * (h * (Γ * h)) = h * h + (h * (R * (E' * R)) + (A * h - h * A)) * (Γ * h) := by
+/-- The multiplication by a function commutes with the restriction to a set of bonds; if the function vanishes on
+`S ∖ T`, `T ⊂ S`, then `1_Sh̄ = h̄1_T`. -/
+lemma restr_hMul_eq (h : LBond S → ℝ) {T Sb : Set (LBond S)} (hTS : T ⊆ Sb) (hT : ∀ c ∈ Sb, c ∉ T → h c = 0) :
+    (restrBonds (N := N) Sb).comp (hMul (N := N) h) = (hMul (N := N) h).comp (restrBonds (N := N) T) ∧
+      (hMul (N := N) h).comp (restrBonds (N := N) Sb) = (hMul (N := N) h).comp (restrBonds (N := N) T) ∧
+      (restrBonds (N := N) T).comp (hMul (N := N) h) = (hMul (N := N) h).comp (restrBonds (N := N) T) := by
+  refine ⟨?_, ?_, ?_⟩ <;>
+  · ext f c
+    simp only [ContinuousLinearMap.comp_apply, hMul_apply, restr_apply]
+    by_cases h1 : c ∈ T
+    · simp [h1, hTS h1]
+    · by_cases h2 : c ∈ Sb
+      · simp [h1, h2, hT c h2 h1]
+      · simp [h1, h2]
+
+/-- **One cube of the identity `eq:parametrix`** (core l. 9878), in a ring: with `Xh = hX`, `𝒜 = P + E'`, the
+restrictions `R` to `S_□` and `R_S` to `S`, `R_Sh = hR = Rh`, `RΓ = Γ`, `R(X + P)RΓ = R`:
+`R_S(X + 𝒜)hΓh = R_Sh² + R_S(hRE'R + (𝒜h - h𝒜))Γh`. -/
+lemma parametrix_step {Rg : Type*} [Ring Rg] (X A P E' h R RS Γ : Rg) (hX : X * h = h * X) (hA : A = P + E')
+    (hRS : RS * h = h * R) (hRR : R * R = R) (hRΓ : R * Γ = Γ) (hFΓ : R * ((X + P) * R) * Γ = R) :
+    RS * ((X + A) * (h * (Γ * h))) =
+      RS * (h * h) + RS * ((h * (R * (E' * R)) + (A * h - h * A)) * (Γ * h)) := by
   have e1 : (X + A) * (h * (Γ * h)) = h * ((X + A) * (Γ * h)) + (A * h - h * A) * (Γ * h) := by
-    rw [← sub_eq_zero]
-    have : (X + A) * (h * (Γ * h)) - (h * ((X + A) * (Γ * h)) + (A * h - h * A) * (Γ * h)) =
-        (X * h - h * X) * (Γ * h) := by noncomm_ring
-    rw [this, hX, sub_self, zero_mul]
-  have e2 : h * ((X + A) * (Γ * h)) = h * (R * ((X + P) * R) * Γ) * h + h * (R * (E' * R)) * (Γ * h) := by
-    rw [← sub_eq_zero]
-    have : h * ((X + A) * (Γ * h)) - (h * (R * ((X + P) * R) * Γ) * h + h * (R * (E' * R)) * (Γ * h)) =
-        (h - h * R) * ((X + A) * (Γ * h)) + h * R * (X + A) * ((Γ - R * Γ) * h) +
-          h * R * (A - (P + E')) * (R * Γ * h) := by noncomm_ring
-    rw [this, hhR, hRΓ, hA, sub_self, sub_self, sub_self]
+    have : (X + A) * (h * (Γ * h)) = (X * h) * (Γ * h) + A * (h * (Γ * h)) := by noncomm_ring
+    rw [this, hX]
     noncomm_ring
-  rw [e1, e2, hFΓ, hhR]
-  noncomm_ring
+  have e2 : RS * (h * ((X + A) * (Γ * h))) = RS * (h * h) + RS * (h * (R * (E' * R)) * (Γ * h)) := by
+    calc RS * (h * ((X + A) * (Γ * h))) = (RS * h) * ((X + A) * (R * Γ)) * h := by rw [hRΓ]; noncomm_ring
+      _ = h * (R * ((X + P) * R) * Γ) * h + (h * (R * R)) * (E' * R) * (Γ * h) := by rw [hRS, hA, hRR]; noncomm_ring
+      _ = (h * R) * h + (h * R) * (R * (E' * R)) * (Γ * h) := by rw [hFΓ]; noncomm_ring
+      _ = _ := by rw [← hRS]; noncomm_ring
+  rw [e1, mul_add, e2, add_mul, mul_add, add_assoc]
 
 variable {G : GaugeGroup N} {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)}
 
@@ -303,7 +316,7 @@ theorem parametrix_iii_core (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (q : ℤ
     (hθ : 0 < θ) {I : Type} (ω : I → RWalk hD RW) (b : I → ℝ) (Aι : I → Quad S N → Dat)
     (hA : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 A q δ ω b Aι)
     (rs : ℕ) (Sb : Set (LBond S)) (Ssq : Cube S hM hR → Set (LBond S)) (Isq : Cube S hM hR → Set I)
-    (hbar : Cube S hM hR → LBond S → ℝ) (hSsq : ∀ sq, Ssq sq ⊆ Sb) (hhv : ∀ sq c, c ∉ Ssq sq → hbar sq c = 0)
+    (hbar : Cube S hM hR → LBond S → ℝ) (hSsq : ∀ sq, Ssq sq ⊆ Sb) (hhv : ∀ sq, ∀ c ∈ Sb, c ∉ Ssq sq → hbar sq c = 0)
     (hsum : ∀ c ∈ Sb, ∑ d : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq}, hbar d.1 c ^ 2 = 1)
     (x : ℂ) (Γ : Cube S hM hR → Quad S N → Dat)
     (ω₁ : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq} → RWalk hD RW)
@@ -364,72 +377,77 @@ theorem parametrix_iii_core (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (q : ℤ
   obtain ⟨C0, hC0⟩ : ∃ C0 : Dat, C0 = ∑ d : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq},
       hMul (hbar d.1) * (Γ d.1 Φ * hMul (hbar d.1)) := ⟨_, rfl⟩
   obtain ⟨RS, hRS⟩ : ∃ RS : Dat, RS = restrBonds Sb := ⟨_, rfl⟩
-  have hvS : ∀ d c, c ∉ Sb → hbar d c = 0 := fun d c hc => hhv d c fun h' => hc (hSsq d h')
-  have hRSh : ∀ d, RS * hMul (hbar d) = hMul (hbar d) := fun d => by
-    rw [hRS]; exact restr_hMul _ _ (hvS d)
-  have hhRS : ∀ d, hMul (hbar d) * RS = hMul (hbar d) := fun d => by
-    rw [hRS]; exact hMul_restr _ _ (hvS d)
+  -- `1_Sh̄_□ = h̄_□1_{S_□}`, and `Γ_□` lies between the restrictions to `S_□`
+  have hh : ∀ d, RS * hMul (hbar d) = hMul (hbar d) * restrBonds (Ssq d) ∧
+      hMul (hbar d) * RS = hMul (hbar d) * restrBonds (Ssq d) ∧
+      restrBonds (Ssq d) * hMul (hbar d) = hMul (hbar d) * restrBonds (Ssq d) := fun d => by
+    rw [hRS]; exact restr_hMul_eq _ (hSsq d) (hhv d)
+  have hRR : ∀ d, restrBonds (N := N) (Ssq d) * restrBonds (Ssq d) = restrBonds (Ssq d) := fun d =>
+    (restr_restr subset_rfl).1
+  have hΓR : ∀ d : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq},
+      Γ d.1 Φ * restrBonds (Ssq d.1) = Γ d.1 Φ := fun d => (hΓ d).2.2.symm
+  have hRΓ : ∀ d : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq},
+      restrBonds (Ssq d.1) * Γ d.1 Φ = Γ d.1 Φ := fun d => by
+    obtain ⟨hFΓ, hΓF, -⟩ := hΓ d
+    calc restrBonds (Ssq d.1) * Γ d.1 Φ = (Γ d.1 Φ).comp ((restrBonds (Ssq d.1)).comp
+          ((x • ContinuousLinearMap.id ℂ _ + ∑' ι : Isq d.1, Aι ι.1 Φ).comp (restrBonds (Ssq d.1)))) *
+            Γ d.1 Φ := by rw [hΓF]
+      _ = Γ d.1 Φ * (((restrBonds (Ssq d.1)).comp ((x • ContinuousLinearMap.id ℂ _ +
+            ∑' ι : Isq d.1, Aι ι.1 Φ).comp (restrBonds (Ssq d.1)))).comp (Γ d.1 Φ)) := rfl
+      _ = Γ d.1 Φ := by rw [hFΓ]; exact hΓR d
+  have hΓh : ∀ d : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq},
+      Γ d.1 Φ * hMul (hbar d.1) * RS = Γ d.1 Φ * hMul (hbar d.1) := fun d => by
+    rw [mul_assoc, (hh d.1).2.1, ← (hh d.1).2.2, ← mul_assoc, hΓR]
   have hRSRS : RS * RS = RS := by rw [hRS]; exact (restr_restr subset_rfl).1
   have hRSC0 : RS * C0 = C0 := by
     rw [hC0, Finset.mul_sum]
     exact Finset.sum_congr rfl fun d _ => by
       show RS * (hMul (hbar d.1) * (Γ d.1 Φ * hMul (hbar d.1))) = _
-      rw [← mul_assoc, hRSh]
+      rw [← mul_assoc, (hh d.1).1, mul_assoc, ← mul_assoc (restrBonds (Ssq d.1)), hRΓ]
   have hC0RS : C0 * RS = C0 := by
     rw [hC0, Finset.sum_mul]
     exact Finset.sum_congr rfl fun d _ => by
       show hMul (hbar d.1) * (Γ d.1 Φ * hMul (hbar d.1)) * RS = _
-      rw [mul_assoc, mul_assoc, hhRS]
+      rw [mul_assoc, hΓh]
   have hΘRS : Θop * RS = Θop := by
     have hf : ∀ (d : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq}) (f : LBond S → Mat),
-        hMul (hbar d.1) (RS f) = hMul (hbar d.1) f := fun d f => by
-      have := congrArg (fun T : Dat => T f) (hhRS d.1)
+        Γ d.1 Φ (hMul (hbar d.1) (RS f)) = Γ d.1 Φ (hMul (hbar d.1) f) := fun d f => by
+      have := congrArg (fun T : Dat => T f) (hΓh d)
       simpa using this
     ext1 f
     rw [hΘop]
     simp only [ContinuousLinearMap.mul_apply, ContinuousLinearMap.neg_apply, ContinuousLinearMap.sum_apply,
       ContinuousLinearMap.comp_apply, hf]
-  -- `(x + 𝒜)C₀ = 1_S - Θ`
+  -- `1_S(x + 𝒜)C₀ = 1_S(1 - Θ)`
   have hsplit : ∀ d : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq},
       Aop = (∑' ι : Isq d.1, Aι ι.1 Φ) + ∑' ι : ↥(Isq d.1)ᶜ, Aι ι.1 Φ := fun d => by
     rw [← hAeq]
     exact (Summable.tsum_add_tsum_compl (f := fun ι => Aι ι Φ) (s := Isq d.1) (hs.subtype _)
       (hs.subtype _)).symm
   have hstep : ∀ d : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq},
-      (x • 1 + Aop) * (hMul (hbar d.1) * (Γ d.1 Φ * hMul (hbar d.1))) =
-        hMul (hbar d.1) * hMul (hbar d.1) + (hMul (hbar d.1) * (restrBonds (Ssq d.1) *
+      RS * ((x • 1 + Aop) * (hMul (hbar d.1) * (Γ d.1 Φ * hMul (hbar d.1)))) =
+        RS * (hMul (hbar d.1) * hMul (hbar d.1)) + RS * ((hMul (hbar d.1) * (restrBonds (Ssq d.1) *
           ((∑' ι : ↥(Isq d.1)ᶜ, Aι ι.1 Φ) * restrBonds (Ssq d.1))) + (Aop * hMul (hbar d.1) -
-            hMul (hbar d.1) * Aop)) * (Γ d.1 Φ * hMul (hbar d.1)) := fun d => by
-    obtain ⟨hFΓ, hΓF, hΓR⟩ := hΓ d
-    have hRΓ : restrBonds (Ssq d.1) * Γ d.1 Φ = Γ d.1 Φ := by
-      have e : Γ d.1 Φ = Γ d.1 Φ * restrBonds (Ssq d.1) := hΓR
-      calc restrBonds (Ssq d.1) * Γ d.1 Φ = (Γ d.1 Φ).comp ((restrBonds (Ssq d.1)).comp
-            ((x • ContinuousLinearMap.id ℂ _ + ∑' ι : Isq d.1, Aι ι.1 Φ).comp (restrBonds (Ssq d.1)))) *
-              Γ d.1 Φ := by rw [hΓF]
-        _ = Γ d.1 Φ * (((restrBonds (Ssq d.1)).comp ((x • ContinuousLinearMap.id ℂ _ +
-              ∑' ι : Isq d.1, Aι ι.1 Φ).comp (restrBonds (Ssq d.1)))).comp (Γ d.1 Φ)) := rfl
-        _ = Γ d.1 Φ := by rw [hFΓ]; exact e.symm
-    refine parametrix_step _ _ _ _ _ _ _ ?_ (hsplit d) (hMul_restr _ _ (hhv d.1)) (restr_hMul _ _ (hhv d.1))
-      hRΓ hFΓ
+            hMul (hbar d.1) * Aop)) * (Γ d.1 Φ * hMul (hbar d.1))) := fun d => by
+    refine parametrix_step _ _ _ _ _ _ _ _ ?_ (hsplit d) (hh d.1).1 (hRR d.1) (hRΓ d) (hΓ d).1
     ext1 f
     simp only [ContinuousLinearMap.mul_apply, ContinuousLinearMap.smul_apply, ContinuousLinearMap.one_apply,
       map_smul]
   have hsq : ∑ d : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq},
-      (hMul (hbar d.1)).comp (hMul (hbar d.1)) = RS := by
+      RS * (hMul (hbar d.1) * hMul (hbar d.1)) = RS := by
     rw [hRS]
-    have h := sum_hMul_sq (N := N) (D := {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq})
-      (fun d => hbar d.1) Sb (fun d => hvS d.1) hsum
-    exact h
-  have hid : (x • 1 + Aop) * C0 = RS - Θop := by
-    rw [hC0, Finset.mul_sum, Finset.sum_congr rfl fun d _ => hstep d, Finset.sum_add_distrib]
-    simp only [ContinuousLinearMap.mul_def]
-    rw [hsq, hΘop, sub_neg_eq_add]
+    exact restr_sum_hMul_sq (N := N) (D := {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq})
+      (fun d => hbar d.1) Sb hsum
+  have hid : RS * ((x • 1 + Aop) * C0) = RS * (1 - Θop) := by
+    rw [hC0, Finset.mul_sum, Finset.mul_sum, Finset.sum_congr rfl fun d _ => hstep d, Finset.sum_add_distrib, hsq,
+      ← Finset.mul_sum, mul_sub, mul_one, hΘop, mul_neg, sub_neg_eq_add]
+    rfl
   -- the inverse `C₀(I - Θ)⁻¹`
   have hR1' : (1 - Θop) * Inv' = 1 := hR1
   have hL1' : Inv' * (1 - Θop) = 1 := hL1
   obtain ⟨X, hX⟩ : ∃ X : Dat, X = RS * ((x • 1 + Aop) * RS) := ⟨_, rfl⟩
   have hXC0 : X * C0 = RS * (1 - Θop) := by
-    rw [hX, mul_assoc, mul_assoc, hRSC0, hid, mul_sub, hRSRS, mul_sub, mul_one]
+    rw [hX, mul_assoc, mul_assoc, hRSC0, hid]
   have hright : X * (C0 * Inv') = RS := by rw [← mul_assoc, hXC0, mul_assoc, hR1', mul_one]
   have hInvRS : C0 * Inv' * RS = C0 * Inv' := by
     have e : Inv' = 1 + Inv' * Θop := by

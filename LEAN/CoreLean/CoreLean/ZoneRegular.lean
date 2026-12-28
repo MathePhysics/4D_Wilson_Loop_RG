@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.ZoneCritical
+public import CoreLean.ZoneIso
+public import CoreLean.CurrentIso
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

@@ -11,7 +11,7 @@ public import CoreLean.SBW27
 BALABAN_CORE.tex, proof of `lem:g-walks`, "terms of one cube" (l. 9968): the block bound of `𝒢_□ = D^*h_□G_□h_□` is that of
 the step "the factor `V_□`" of `thm:walks` (`g_BB`), whose operator `gOp` uses the unscaled difference `D^*_1` and the
 local Green operator of the local sequence `cubeT` on its Dirichlet domain `cubeD`. Here: `D^*_{a₀} = a₀^{-1}D^*_1`
-(`Ds1_scale`), `G_□ = GsD` of `cubeT` on `cubeD` at `Ω_D = 𝕋` (`vectorCubeGreen_cubeT`), hence `𝒢_□ = a₀^{-1}gOp`
+(`Ds1_scale`), `G_□ = GsD` of `cubeT` on `cubeD` on a wide Dirichlet domain `Ω_D` (`vectorCubeGreen_cubeT`), hence `𝒢_□ = a₀^{-1}gOp`
 (`gwG_eq_gOp`); and the hypothesis of `g_BB` that `h_□` and its backward translates vanish on the blocks centred farther
 than `¾Ma_j` from the centre of `□` (`hW_far`), for `12L² ≤ M_w`.
 * `Ds1_scale`, `vectorCubeGreen_cubeT`, `gwG_eq_gOp`, `hW_far`. -/
@@ -32,14 +32,14 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
 
-/-- **`G_□` is the Green operator of `cubeT` on `cubeD`** at `Ω_D = 𝕋`. -/
+/-- **`G_□` is the Green operator of `cubeT` on `cubeD`** on a wide Dirichlet domain `Ω_D`. -/
 lemma vectorCubeGreen_cubeT {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
     {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q) :
     vectorCubeGreen hM hR hme heM hD hG U q =
       GsD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hG (fun _ => True) (fun W => LogM (W : Mat)) U 1
-        (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
+        (scalarCubeDir (S := S) hM hR hme heM hD q)
         (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)).ne') := by
   have hop : vectorCubeOp hM hR hme heM hD hG U q =
       DeltaAD (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hG (fun _ => True) (fun W => LogM (W : Mat)) U 1
@@ -48,14 +48,14 @@ lemma vectorCubeGreen_cubeT {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (
     unfold vectorCubeOp
     exact dite_eq_left hq
   unfold vectorCubeGreen
-  rw [hop, scalarCubeDir_univ hM hR hme heM hD hq]
+  rw [hop]
   rfl
 
-/-- **`𝒢_□ = a₀^{-1}gOp`** at `Ω_D = 𝕋`. -/
+/-- **`𝒢_□ = a₀^{-1}gOp`** on a wide Dirichlet domain `Ω_D`. -/
 lemma gwG_eq_gOp {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
     {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q) (J : Form1 N (SequenceAverages.N0 S)) :
     gwG hG hM hR hme heM hD U q J =
-      ((SequenceAverages.a0 S : ℝ) : ℂ)⁻¹ • gOp hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U
+      ((SequenceAverages.a0 S : ℝ) : ℂ)⁻¹ • gOpX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U
         (hWDir S hM hR hD q) J := by
   rw [gOp_apply]
   have hGq := vectorCubeGreen_cubeT hme heM hD hG U hq

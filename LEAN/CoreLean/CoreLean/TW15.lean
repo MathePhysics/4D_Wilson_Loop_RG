@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.TW13
 public import CoreLean.TW14
 
 @[expose] public section
@@ -22,7 +23,7 @@ open scoped Matrix.Norms.L2Operator
 variable {N : ℕ} [NeZero N] {S : SeqDom}
 variable {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
@@ -40,14 +41,14 @@ theorem Fop_lap_sum (U : Config N (SequenceAverages.N0 S))
     (q : Cube S hM hR) (hfq : CubeFrame hM hR hme heM hD U α q)
     (hK : (toDomainsDirichlet S hM hR hD).InD q →
       IsUnit (ckern (piD (scalarCubeDir hM hR hme heM hD q)) (scalarCubeOp hM hR hme heM hD U q)))
-    (f : Fine → Mat) :
+    (f : Fine → Mat) (hf : piD (S.ef ⁻¹' ΩD) f = f) :
     Fop hme heM hD U q (Lap 1 U f) = ∑ z ∈ ptsB hM hR q, Fop hme heM hD U q (Lap 1 U (blockPiece f z)) := by
   classical
   have hlin : ∀ g : Fine → Mat, Lap 1 U g = LapM U g := fun _ => rfl
   conv_lhs => rw [← sum_blockPiece f, hlin, map_sum, map_sum]
   simp only [← hlin]
   refine (Finset.sum_subset (Finset.subset_univ _) fun z _ hz => ?_).symm
-  exact mu_zero hme heM hD U hM₃ hm he hR₀ hC₁ hLip hC₂ hSecond hB hCoef q hfq hK f z hz
+  exact mu_zero hme heM hD U hM₃ hm he hR₀ hC₁ hLip hC₂ hSecond hB hCoef q hfq hK f hf z hz
 
 /-- **The bound of a term of positive length of `lem:transposed-walks`(iii)** at a configuration with frames of the
 cubes of the walk, a unit of the compressed local kernel of the first cube, and transports doubling at most the norms
@@ -78,7 +79,7 @@ theorem pos_iii (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^ 3 ≤ ((S.R * 
     {ρ ε : ℝ} (hεdef : ε = Real.log S.L / ((S.R * S.L ^ S.mM : ℕ) : ℝ)) (hρdef : ρ = 7 / 8 * dsf0 S - 3 * ε)
     (hρε : 0 < ρ - ε) (hsum : ∀ x : Bp S, ∑ z : Bp S, Real.exp (-((ρ - ε) / 2 * S.dF x.1 z.1)) ≤ c)
     (s : Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))
-    (y : Bp S) (Dω : Bp S → ℝ)
+    (hs : piD (S.ef ⁻¹' ΩD) s.2.1 = s.2.1) (y : Bp S) (Dω : Bp S → ℝ)
     (hDω : ∀ z ∈ ptsB hM hR q,
       WalksG.IsLow (ptsB hM hR) (fun (x p : Bp S) => S.dF x.1 p.1) (m ++ [q]) y z (Dω z)) :
     (divKind (N := N) (S := S) β).blk U ((0 : Form2 N (SequenceAverages.N0 S)),
@@ -100,19 +101,19 @@ theorem pos_iii (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^ 3 ≤ ((S.R * 
         (WalksG.applyE (fun r w => scalarDirichletTransposeFactor hM hR hme heM hD U r w) m
           (Fop hme heM hD U q (Lap 1 U s.2.1))),
       (0 : Form1 N (SequenceAverages.N0 S))) y ≤ _
-  rw [Fop_lap_sum hme heM hD U hM₃ hm he hR₀ hC₁ hLip hC₂ hSecond hB hCoef q hfq hK1 s.2.1]
+  rw [Fop_lap_sum hme heM hD U hM₃ hm he hR₀ hC₁ hLip hC₂ hSecond hB hCoef q hfq hK1 s.2.1 hs]
   have hρ0 : ρ + ε = 7 / 8 * dsf0 S - 2 * (Real.log S.L / ((S.R * S.L ^ S.mM : ℕ) : ℝ)) := by
     rw [hρdef, ← hεdef]; ring
-  have hP := pos_generic hM hR hme heM hD hLT hRM3 U Vn hM₃ hm he hR₀ (wideDom_univ S)
-    (fun _ => Set.mem_univ _) hC₁ hLip hC₂ hSecond q qn m hfr hUVn hDatan hVTn hβ₀ hβ₁ hB hCoef hK0 hK
+  have hP := pos_generic hM hR hme heM hD hLT hRM3 U Vn hM₃ hm he hR₀ Fact.out
+    hC₁ hLip hC₂ hSecond q qn m hfr hUVn hDatan hVTn hβ₀ hβ₁ hB hCoef hK0 hK
     hεdef hρε hρδ hsum ((-1 : ℂ) ^ l.length)
     (fun z => Fop hme heM hD U q (Lap 1 U (blockPiece s.2.1 z))) hA₀
     (fun z => SequenceAverages.a0 S * (divKind (N := N) (S := S) β).blk U s z)
     (fun z => mul_nonneg ha0.le (divKind_blk_nonneg β U s z))
-    (fun z hz => (mu_profile hme heM hD U hM₃ hm he hR₀ hC₁ hLip hC₂ hSecond hB hCoef q hfq hK1 s.2.1 z hz
+    (fun z hz => (mu_profile hme heM hD U hM₃ hm he hR₀ hC₁ hLip hC₂ hSecond hB hCoef q hfq hK1 s.2.1 hs z hz
       (hW z hz) hρ0).1)
     (fun z hz p hp => by
-      refine ((mu_profile hme heM hD U hM₃ hm he hR₀ hC₁ hLip hC₂ hSecond hB hCoef q hfq hK1 s.2.1 z hz
+      refine ((mu_profile hme heM hD U hM₃ hm he hR₀ hC₁ hLip hC₂ hSecond hB hCoef q hfq hK1 s.2.1 hs z hz
         (hW z hz) hρ0).2 p hp).trans (mul_le_mul_of_nonneg_left ?_ hA₀)
       refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
       have h := nrmB_le_divKind' β U s z

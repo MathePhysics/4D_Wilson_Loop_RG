@@ -5,6 +5,8 @@ public import CoreLean.DT4c
 public import CoreLean.FT4
 public import CoreLean.DT4a
 public import CoreLean.SS6p
+public import CoreLean.LAFieldNear
+public import CoreLean.OldFamilyMoves
 
 @[expose] public section
 
@@ -17,7 +19,7 @@ the set of the `𝐀 ∈ 𝒦` with `‖𝐀‖_X ⩽ α₂` […] and bounded t
 
 The moved pair is taken with `ψ' = 0` for every `𝔤^c`-valued form `𝐀`; the condition `RD^*𝐀 = 0` of `𝒦` serves in the
 core only to make `ψ'` vanish, and is not needed here. Since the terms read the second entry only at the interior bonds
-(`RegularTerms.interior_local`), and the moved pair and the restriction of `(e^{ia₀𝐀}, J(e^{ia₀𝐀}))` agree there
+(`OldFamily.interior_local`), and the moved pair and the restriction of `(e^{ia₀𝐀}, J(e^{ia₀𝐀}))` agree there
 (`moved_second_current`), `F` is the term at the latter restriction (`fieldTerm`), which is the pair of the
 configuration `e^{ia₀𝐀}` with its current, as in the statement of the proposition.
 * `liftForm`, `fieldPair`, `fieldTerm`, `movedTerm`, `fieldPair_coords_analyticAt`, `fieldPair_manifold`,
@@ -126,49 +128,52 @@ theorem field_term_facts (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     (hconn : IsConnected (G.carrier : Set Matˣ)) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
     ∃ a₆ c₁₅ : ℝ, 0 < a₆ ∧ 0 < c₁₅ ∧ ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ →
       Q.P.ϱ ≤ Q.layer.ϱb → 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM →
-    ∀ {j : ℕ}, j ≤ S.k → ∀ {α₀ α₁ E₀ κ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (X : Set (Tor (ellT S.L S.mT))), IsLocDomain S j X →
+    ∀ {j : ℕ}, j ≤ S.k → ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ →
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ) (X : Set (Tor (ellT S.L S.mT))), IsLocDomain S j X →
     ∀ z ∈ S.TL j ∩ X, ∀ A : Fin 4 → Site (SequenceAverages.N0 S) → G.lieCSubmodule hG,
       FieldBounds S X j (fun _ _ => 1) Q.βd (c₁₅ * min α₀ α₁) (liftForm hG A) →
-      fieldPair hG X (liftForm hG A) ∈ pairSpace₂ Q j X α₀ α₁ ∧
+      fieldPair hG X (liftForm hG A) ∈ T.dom.set X ∧
         AnalyticAt ℂ (fieldTerm hG T.E X z) A ∧
         ‖fieldTerm hG T.E X z A‖ ≤ E₀ * Real.exp (-κ * linearSize S j X) ∧
         fieldTerm hG T.E X z A = movedTerm hG T.E X z A := by
   classical
-  obtain ⟨a₆, c₁₅, ha₆, hc₁₅, hSS⟩ := space_stability_ii G hG hGc hconn R₀ P₀ hP₀
-  refine ⟨a₆, c₁₅, ha₆, hc₁₅, ?_⟩
+  obtain ⟨a₆, c₁₅, ha₆, hc₁₅, hMv⟩ := config_move_facts G hG hGc hconn R₀ P₀ hP₀
+  refine ⟨a₆, c₁₅ / 2, ha₆, half_pos hc₁₅, ?_⟩
   intro S Q hSL hSame hϱ hM j hj α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T X hXl z hz A hF
   have hone := one_value (N := N) S X
-  have hrep := trivial_pairSpaceRep G hG hGc hconn R₀ P₀ hP₀ S Q hSL hSame hϱ hM j X (α₀ / 2) (α₁ / 2)
-    (by positivity) (by positivity)
-  have hρ : 0 ≤ c₁₅ * min α₀ α₁ := mul_nonneg hc₁₅.le (le_min hα₀ hα₁)
-  have hsp := Lattices.sp_pos (k := S.k) S.Lpos j
-  have hF' : FieldBounds S X j (supportedConfigValue S (fineSet S X) (restrictSupport S (fineSet S X)
-      (fun _ _ => 1))) Q.βd (c₁₅ * min α₀ α₁) (liftForm hG A) := by rw [hone]; exact hF
-  have hmv := (hSS S Q hSL hSame hϱ hM hj hα₀ hα₁ hα₀a hα₁a hrep (liftForm hG A) (fun μ x => (A μ x).2) 0
-    (fun _ => (G.lieCSubmodule hG).zero_mem) le_rfl hF'.sup hF'.grad hF'.holder
-    (by rw [sup0On_zero, mul_zero]; exact hρ) (by rw [holder0On_zero, mul_zero]; exact hρ)).2
-  -- the pair of `e^{ia₀𝐀}` and the moved pair agree at the first entry and at the interior bonds
-  have h1 : (fieldPair hG X (liftForm hG A)).1 = (movedPair S hG (restrictPair S X (fun _ _ => 1)
-      (current (aC S) hG (fun _ _ => (1 : Matˣ)))) (liftForm hG A) 0).1 := by
-    show restrictSupport S (fineSet S X) (expMul (aC S) (liftForm hG A) (fun _ _ => 1)) =
-      restrictSupport S (fineSet S X) (MovedPlaquette.move (pairConfig S (restrictPair S X (fun _ _ => 1)
-        (current (aC S) hG (fun _ _ => (1 : Matˣ))))) (liftForm hG A) (a0 S))
-    have hpc : pairConfig S (restrictPair S X (fun _ _ => (1 : Matˣ))
-        (current (aC S) hG (fun _ _ => (1 : Matˣ)))) = fun _ _ => 1 := hone
-    rw [hpc, move_one_eq_expMul]
-  have h2 : ∀ b : XBonds S X, IsInteriorBond S (fineSet S X) b.val.1 b.val.2 →
-      (fieldPair hG X (liftForm hG A)).2 b = (movedPair S hG (restrictPair S X (fun _ _ => 1)
-        (current (aC S) hG (fun _ _ => (1 : Matˣ)))) (liftForm hG A) 0).2 b := fun b hb =>
-    (moved_second_current (S := S) hG (X := X) (fun _ _ => 1) (liftForm hG A) b.val.1 b.val.2 hb).symm
-  have hmem : fieldPair hG X (liftForm hG A) ∈ pairSpace₂ Q j X α₀ α₁ :=
-    pairSpace₂_of_interior S hmv h1 h2 (fieldPair_manifold hG X A · |>.2)
-  -- holomorphy, the bound, and the moved pair
-  obtain ⟨O, -, hOm, hFO⟩ := T.holo X hXl z hz
-  refine ⟨hmem, ?_, T.bound X hXl z hz _ hmem, T.interior_local X hXl z hz _ hmem _ hmv h1 h2⟩
-  exact holo_pairs_analyticAt (fun q => T.E X q z) O hFO (fun A' => fieldPair hG X (liftForm hG A')) A
-    (fieldPair_coords_analyticAt hG X A) (Eventually.of_forall fun A' => fieldPair_manifold hG X A')
-    (fieldPair_manifold hG X A) (hOm _ hmem)
+  have hm : 0 < min α₀ α₁ := lt_min hα₀ hα₁
+  have hrep : T.dom.ArgRep X (currentPair S hG X (fun _ _ => 1)) (restrictSupport S (fineSet S X) (fun _ _ => 1)) (fun _ => 0) :=
+    ⟨trivial_pairSpaceRep G hG hGc hconn R₀ P₀ hP₀ S Q hSL hSame hϱ hM j X (α₀ / 2) (α₁ / 2) (half_pos hα₀).le (half_pos hα₁).le,
+      T.dom.trivial_arg X⟩
+  obtain ⟨hfacts, hhol⟩ := hMv S Q hSL hSame hϱ hM hj hα₀.le hα₁.le hα₀a hα₁a T hXl hz (fun _ _ => G.complexified.one_mem) hrep
+  rw [hone] at hfacts hhol
+  have hmem : ∀ A' : Fin 4 → Site (SequenceAverages.N0 S) → G.lieCSubmodule hG,
+      FieldBounds S X j (fun _ _ => 1) Q.βd (c₁₅ * min α₀ α₁) (liftForm hG A') → fieldPair hG X (liftForm hG A') ∈ T.dom.set X ∧
+        fieldTerm hG T.E X z A' = movedTerm hG T.E X z A' := fun A' hF' =>
+    ⟨(hfacts _ (fun μ x => (A' μ x).2) hF').1, (hfacts _ (fun μ x => (A' μ x).2) hF').2.2⟩
+  have hh : c₁₅ / 2 * min α₀ α₁ < c₁₅ * min α₀ α₁ := mul_lt_mul_of_pos_right (half_lt_self hc₁₅) hm
+  obtain ⟨h1, h2⟩ := hmem A ⟨hF.sup.trans hh.le, hF.grad.trans hh.le, hF.holder.trans hh.le⟩
+  -- the forms near `A` have the bounds with the whole constant
+  have hlift : Continuous (fun A' : Fin 4 → Site (SequenceAverages.N0 S) → G.lieCSubmodule hG => liftForm hG A') :=
+    continuous_pi fun μ => continuous_pi fun x => continuous_subtype_val.comp ((continuous_apply x).comp (continuous_apply μ))
+  have hcont : Continuous (fun A' : Fin 4 → Site (SequenceAverages.N0 S) → G.lieCSubmodule hG =>
+      c₁₅ / 2 * min α₀ α₁ + fbConst S j Q.βd * ‖liftForm hG A' - liftForm hG A‖) :=
+    continuous_const.add (continuous_const.mul (hlift.sub continuous_const).norm)
+  have hO : IsOpen {A' : Fin 4 → Site (SequenceAverages.N0 S) → G.lieCSubmodule hG |
+      c₁₅ / 2 * min α₀ α₁ + fbConst S j Q.βd * ‖liftForm hG A' - liftForm hG A‖ < c₁₅ * min α₀ α₁} := isOpen_lt hcont continuous_const
+  have hAO : A ∈ {A' : Fin 4 → Site (SequenceAverages.N0 S) → G.lieCSubmodule hG |
+      c₁₅ / 2 * min α₀ α₁ + fbConst S j Q.βd * ‖liftForm hG A' - liftForm hG A‖ < c₁₅ * min α₀ α₁} := by
+    show c₁₅ / 2 * min α₀ α₁ + fbConst S j Q.βd * ‖liftForm hG A - liftForm hG A‖ < _
+    rw [sub_self, norm_zero, mul_zero, add_zero]; exact hh
+  have hliftL : Differentiable ℂ (fun A' : Fin 4 → Site (SequenceAverages.N0 S) → G.lieCSubmodule hG => liftForm hG A') :=
+    differentiable_pi.2 fun μ => differentiable_pi.2 fun x =>
+      ((G.lieCSubmodule hG).subtypeL.comp ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Site (SequenceAverages.N0 S) => G.lieCSubmodule hG) x).comp
+        (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 4 => Site (SequenceAverages.N0 S) → G.lieCSubmodule hG) μ))).differentiable
+  have hd := hhol hO (liftForm hG) hliftL.differentiableOn fun A' (hA' : _ < _) => by
+    have h3 := hF.of_near (G := G) (H' := liftForm hG A') (fun _ _ => G.carrier.one_mem) Q.βd_pos.le
+    exact ⟨fun μ x => (A' μ x).2, h3.sup.trans hA'.le, h3.grad.trans hA'.le, h3.holder.trans hA'.le⟩
+  exact ⟨h1, HoloOsgood.analyticOnNhd_of_differentiableOn hO hd A hAO,
+    T.bound X hXl z hz _ h1, h2⟩
 
 end RetainedSmallField
 end CoreLean

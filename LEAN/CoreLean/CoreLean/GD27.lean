@@ -32,7 +32,7 @@ section Identity
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 variable {G : GaugeGroup N} (hG : G.LieInput)
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
@@ -85,10 +85,10 @@ theorem gw_cube_units (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInpu
       ∀ S : SeqDom, S.L = L → hS S = h₀ → (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
         2 ≤ e → m₀ ≤ m' → 21 * L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) {cw : ℝ}, cw ≤ c →
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) {cw : ℝ}, cw ≤ c →
       ∀ Φ : Quad S N, Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw) Set.univ Φ →
       ∀ (q : Cube S hM hR) (hq : (toDomainsDirichlet S hM hR hD).InD q),
-        IsUnit (CompressedInverse.ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+        IsUnit (CompressedInverse.ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
           (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq Φ.U
             (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) Φ.U))) ∧
         IsUnit (ckern (piB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hG
@@ -105,7 +105,7 @@ theorem gw_cube_units (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInpu
   have hL0 : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
   refine ⟨max m2 m3, le_trans hm2 (le_max_left _ _), min c2 (min (1 / 32) (a3 / (18 * (L : ℝ) ^ 2))),
     lt_min hc2 (lt_min (by norm_num) (by positivity)), ?_⟩
-  intro S hSL hSh hnn hM hR e m' hme heM he hm hRe hD RW cw hcw Φ hadm q hq
+  intro S hSL hSh hnn hM hR e m' hme heM he hm hRe ΩD hD hWD RW cw hcw Φ hadm q hq
   have hRe' : 21 * S.L ≤ S.L ^ (e - m') := by rw [hSL] at hRe ⊢; exact hRe
   obtain ⟨α, α₁, h1, h2, h3, h4⟩ := qsmall_le hcw (adm_qsmall hq 0 (hadm.mono (Set.subset_univ _)))
   obtain ⟨-, -, hKl, hKT⟩ := hInU S hSh hnn hM hR hme heM he (le_trans (le_max_left _ _) hm) hRe' hD hq Φ.U h1 h2
@@ -118,7 +118,7 @@ theorem gw_cube_units (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInpu
     rw [hSL]
     rw [le_div_iff₀ (by positivity)] at hc
     linarith
-  have hKG := hUG S hSL hM hR hme heM he (le_trans (le_max_right _ _) hm) (by simpa [hSL] using hRe) hD (wideDom_univ S) Φ.U α α₁ h1 h2
+  have hKG := hUG S hSL hM hR hme heM he (le_trans (le_max_right _ _) hm) (by simpa [hSL] using hRe) hD Fact.out Φ.U α α₁ h1 h2
     h32 ha q hq hSmall5
   refine ⟨hKT, hKl, ?_⟩
   have hop : vectorCubeOp hM hR hme heM hD hG Φ.U q =

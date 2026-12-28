@@ -1,9 +1,9 @@
 module
 
-public import CoreLean.TW2
 public import CoreLean.WalkAS5
 public import CoreLean.WalkAS7
-public import CoreLean.WalkTA6e
+public import CoreLean.GD29a
+public import CoreLean.TW2
 
 @[expose] public section
 
@@ -187,7 +187,7 @@ variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 
 open Classical in
 /-- **The walks of `G'` with their Laplacians form a family of walk terms** (`lem:transposed-walks`(i)). -/
-theorem family_iL (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+theorem family_iL (G : GaugeGroup N) {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hM₃ : 3 ≤ S.mM) (hm : 2 ≤ m') (he : 2 ≤ e) (hR₀ : 21 * S.L ≤ S.L ^ (e - m'))
     (hn2 : ∀ l, 4 * SequenceAverages.hS S + 2 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
     (RW : ℕ) (β cw : ℝ) {F Fl t r Bw Cw δ0 : ℝ} {N' : ℕ}
@@ -196,24 +196,24 @@ theorem family_iL (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Set
     (hCw : 0 ≤ Cw) (hcond : 2 * (N' : ℝ) * Cw ≤ (S.L : ℝ) ^ S.mM)
     (hBnd : ∀ (q : Cube S hM hR) (l : List (Cube S hM hR)) (hq : (toDomainsDirichlet S hM hR hD).InD q)
       (hc : List.IsChain (scalarDirichletAdjacent hM hR hD) (q :: l)) (Φ : Quad S N),
-      Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw) (scalarWalk hD RW (wideDom_univ S) q l hq hc).X Φ →
+      Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw) (scalarWalk hD RW Fact.out q l hq hc).X Φ →
       ∀ (f : Fine → Mat) (y : Bp S), y.1 ∈ enl q 4 →
         retainedBlockNorm Φ.U β (.field 1) (fun _ => WalksG.walkTerm (DeltaS S.toDomSeq Φ.U (Wf S Φ.U))
           (hCDir (N := N) S hM hR hD) (fun r => cinv (piD (scalarCubeDir (S := S) hM hR hme heM hD r))
             (scalarCubeOp hM hR hme heM hD Φ.U r)) q l f) y ≤
           (SequenceAverages.a0 S)⁻¹ * F * aB S y * t ^ l.length *
             ∑ y' ∈ ptsB hM hR (WalksG.lastCube q l),
-              Real.exp (-(r * (scalarWalk hD RW (wideDom_univ S) q l hq hc).dist y.1 y'.1)) * nrmB S f y')
+              Real.exp (-(r * (scalarWalk hD RW Fact.out q l hq hc).dist y.1 y'.1)) * nrmB S f y')
     (hLap : ∀ (q : Cube S hM hR) (l : List (Cube S hM hR)) (hq : (toDomainsDirichlet S hM hR hD).InD q)
       (hc : List.IsChain (scalarDirichletAdjacent hM hR hD) (q :: l)) (Φ : Quad S N),
-      Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw) (scalarWalk hD RW (wideDom_univ S) q l hq hc).X Φ →
+      Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw) (scalarWalk hD RW Fact.out q l hq hc).X Φ →
       ∀ (f : Fine → Mat) (y : Bp S), y.1 ∈ enl q 4 →
         nrmB S (Lap 1 Φ.U (WalksG.walkTerm (DeltaS S.toDomSeq Φ.U (Wf S Φ.U))
           (hCDir (N := N) S hM hR hD) (fun r => cinv (piD (scalarCubeDir (S := S) hM hR hme heM hD r))
             (scalarCubeOp hM hR hme heM hD Φ.U r)) q l f)) y ≤
           Fl * t ^ l.length *
             ∑ y' ∈ ptsB hM hR (WalksG.lastCube q l),
-              Real.exp (-(r * (scalarWalk hD RW (wideDom_univ S) q l hq hc).dist y.1 y'.1)) * nrmB S f y')
+              Real.exp (-(r * (scalarWalk hD RW Fact.out q l hq hc).dist y.1 y'.1)) * nrmB S f y')
     (hHolo : ∀ (q : Cube S hM hR) (l : List (Cube S hM hR)) (hq : (toDomainsDirichlet S hM hR hD).InD q)
       (hc : List.IsChain (scalarDirichletAdjacent hM hR hD) (q :: l)) (U : Config N (SequenceAverages.N0 S))
       (v : Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
@@ -223,7 +223,7 @@ theorem family_iL (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Set
         Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))),
       (∀ w, LieCQuad G (v + φ w)) →
       Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw)
-        (scalarWalk hD RW (wideDom_univ S) q l hq hc).X (Quad.move U v) →
+        (scalarWalk hD RW Fact.out q l hq hc).X (Quad.move U v) →
       AnalyticAt ℂ (fun w => LinearMap.toContinuousLinearMap
         ((((SequenceAverages.a0 S : ℝ) : ℂ)) ^ 2 • WalksG.walkTerm
           (DeltaS S.toDomSeq (Quad.move U (v + φ w)).U (Wf S (Quad.move U (v + φ w)).U)) (hCDir (N := N) S hM hR hD)
@@ -235,7 +235,7 @@ theorem family_iL (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Set
     IsWalkFamily G sourceKind (fieldLapKind β) (Qw (hM := hM) (hR := hR) (N := N) G cw) (2 * Bw) 1 (δ0 / 2)
       (fun j : {w : Cube S hM hR × List (Cube S hM hR) // (toDomainsDirichlet S hM hR hD).InD w.1 ∧
         List.IsChain (scalarDirichletAdjacent hM hR hD) (w.1 :: w.2)} =>
-          scalarWalk hD RW (wideDom_univ S) j.1.1 j.1.2 j.2.1 j.2.2)
+          scalarWalk hD RW Fact.out j.1.1 j.1.2 j.2.1 j.2.2)
       (fun j => Bw * (Cw / (S.L : ℝ) ^ S.mM) ^ j.1.2.length)
       (fun j Φ => LinearMap.toContinuousLinearMap
         ((((SequenceAverages.a0 S : ℝ) : ℂ)) ^ 2 • WalksG.walkTerm (DeltaS S.toDomSeq Φ.U (Wf S Φ.U))
@@ -262,7 +262,7 @@ theorem family_iL (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Set
     simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.smul_apply]
     exact fieldLapKind_bound_glue hM₃ Φ.U β _ f y (WalksG.lastCube j.1.1 j.1.2)
       (lastCube_inD j.1.1 j.1.2 j.2.1 j.2.2) j.1.2.length
-      (fun z => (scalarWalk hD RW (wideDom_univ S) j.1.1 j.1.2 j.2.1 j.2.2).dist y.1 z.1)
+      (fun z => (scalarWalk hD RW Fact.out j.1.1 j.1.2 j.2.1 j.2.2).dist y.1 z.1)
       (fun z => CoreLean.WalkFamilies.RWalk.dist_nonneg _ _ _) (hBnd j.1.1 j.1.2 j.2.1 j.2.2 Φ hΦ f y hy)
       (hLap j.1.1 j.1.2 j.2.1 j.2.2 Φ hΦ f y hy) hF0 hFl0 hF ht0 ht hr
   · -- local_quad
@@ -277,7 +277,7 @@ theorem family_iL (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Set
     intro j Φ u _ hΦ hΦu f
     have hIn : ∀ z ∈ j.1.1 :: j.1.2, (toDomainsDirichlet S hM hR hD).InD z :=
       chain_forall (fun a b h => h.2.1) j.2.1 j.2.2
-    have hmem : ∀ z ∈ j.1.1 :: j.1.2, (z, 0) ∈ (scalarWalk hD RW (wideDom_univ S) j.1.1 j.1.2 j.2.1 j.2.2).cubes :=
+    have hmem : ∀ z ∈ j.1.1 :: j.1.2, (z, 0) ∈ (scalarWalk hD RW Fact.out j.1.1 j.1.2 j.2.1 j.2.2).cubes :=
       fun z hz => List.mem_map_of_mem (f := fun c => (c, 0)) hz
     exact walk_cov_glue (β := β) hme heM hD Φ.U u hM₃ he hn2 j.1.1 j.1.2 hIn
       (fun z hz => ⟨hCone _ Φ hΦ z (hmem z hz), hCone _ (Φ.gauge u) hΦu z (hmem z hz)⟩) _ f

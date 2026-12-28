@@ -1,7 +1,9 @@
 module
 
-public import CoreLean.LAConsSum
-public import CoreLean.GridDG29
+public import CoreLean.LAField
+public import CoreLean.LAExpansion2
+public import CoreLean.WilsonLoop.Core.SequenceSupport
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
 public import CoreLean.LAStepSigma
 
 @[expose] public section
@@ -37,7 +39,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 
 /-- **The bound of the terms of a constituent** (see the module documentation). -/
 theorem consTQ_bound {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)

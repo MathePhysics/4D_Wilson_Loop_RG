@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
 public import CoreLean.WilsonLoop.Core.WalkTermFamily
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.LocallyConvex.FiniteDimensional
 

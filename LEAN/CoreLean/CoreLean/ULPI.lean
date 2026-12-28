@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.BlockInverseWalksFinal
+public import CoreLean.GD14
+public import CoreLean.VW4d1
 public import CoreLean.ULPF
 public import CoreLean.ULPH
 
@@ -163,7 +166,7 @@ local notation "WT" => walkSeq S n mw hmw hC
 
 /-- **`lem:unit-localised-positivity`(ii)** (see the module documentation). -/
 theorem unit_localised_positivity_ii (hG : G.LieInput) {hM : 12 ≤ (WT).L ^ (WT).mM} {hR : 12 * (WT).L ≤ (WT).R}
-    (hD : GridDirichlet (WT) hM hR (Set.univ : Set (Tor (ellT (WT).L (WT).mT)))) (hR3 : 3 ≤ S.R) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (WT).L (WT).mT))} (hD : GridDirichlet (WT) hM hR ΩD) [Fact (S.IsWide ΩD)] (hR3 : 3 ≤ S.R) {RW : ℕ}
     (hsep : 27 * ((20 + 2 * RW) * (WT).L) ≤ (WT).R)
     (𝔔 𝔔' 𝔔X : DomFamily (S := WT) (hM := hM) (hR := hR) (N := N))
     (hX : ∀ q r, 𝔔X q r ⊆ 𝔔 q r) (hX' : ∀ q r, 𝔔X q r ⊆ 𝔔' q r)
@@ -363,7 +366,7 @@ theorem unit_localised_positivity_ii (hG : G.LieInput) {hM : 12 ≤ (WT).L ^ (WT
 /-- **The inverse of `lem:unit-localised-positivity`(i)**: the operator `Γ_{J,K'}` is invertible on the functions on
 `S` with values in `𝔤^c`, with an inverse of a norm `‖·‖₂` of at most `4γ_f⁻¹`. -/
 theorem unit_localised_positivity_i_inverse (hG : G.LieInput) {hM : 12 ≤ (WT).L ^ (WT).mM} {hR : 12 * (WT).L ≤ (WT).R}
-    (hD : GridDirichlet (WT) hM hR (Set.univ : Set (Tor (ellT (WT).L (WT).mT)))) (hR3 : 3 ≤ S.R) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (WT).L (WT).mT))} (hD : GridDirichlet (WT) hM hR ΩD) [Fact (S.IsWide ΩD)] (hR3 : 3 ≤ S.R) {RW : ℕ}
     (hsep : 27 * ((20 + 2 * RW) * (WT).L) ≤ (WT).R)
     (𝔔 𝔔' 𝔔X : DomFamily (S := WT) (hM := hM) (hR := hR) (N := N))
     (hX : ∀ q r, 𝔔X q r ⊆ 𝔔 q r) (hX' : ∀ q r, 𝔔X q r ⊆ 𝔔' q r)

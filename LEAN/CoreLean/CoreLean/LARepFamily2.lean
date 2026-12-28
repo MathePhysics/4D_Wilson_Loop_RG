@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.LAFamilyLin
+public import CoreLean.LARepMove
 public import CoreLean.LARepFamily
 
 @[expose] public section

@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.RemBracket
+public import CoreLean.FamE
 public import CoreLean.RemT2Weight
 
 @[expose] public section
@@ -37,31 +37,32 @@ theorem analyticAt_comp_sub {E F : Type*} [NormedAddCommGroup E] [NormedSpace �
   exact AnalyticAt.comp_of_eq (g := f) (f := fun B => Λ (B - P B)) hf hΛΦ h0
 
 /-- **The unit form at the background is holomorphic.** -/
-theorem uQuad_analyticAt (hG : G.LieInput) (S : SeqDom) (n : ℕ) {rM : ℝ}
+theorem uQuad_analyticAt (hG : G.LieInput) (S : SeqDom) {Ω : Set (Tor (ellT S.L S.mT))} (n : ℕ) {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n) (U : Config N (SequenceAverages.N0 (oldSeq S n)))
     (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hj : n < S.k) (hrM : 0 < rM) (B₀ : Form1 N (nn (hS S) S.mT S.k n)) :
-    AnalyticAt ℂ (uQuad hG S n σ U) B₀ := by
-  obtain ⟨Q, hQ⟩ := uQuad_eq_bil hG S n σ U hh hmT hj hrM
-  have e : uQuad hG S n σ U = fun B => Q B B := funext hQ
+    AnalyticAt ℂ (uQuad hG S n Ω σ U) B₀ := by
+  obtain ⟨Q, hQ⟩ := uQuad_eq_bil (Ω := Ω) hG S n σ U hh hmT hj hrM
+  have e : uQuad hG S n Ω σ U = fun B => Q B B := funext hQ
   rw [e]
   exact analyticAt_quad Q B₀
 
 open Classical in
 /-- **The bracket of `g⁻²` is holomorphic at `0`.** -/
-theorem gBracket_analyticAt (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) {rM : ℝ}
+theorem gBracket_analyticAt (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM)
+    {Ω : Set (Tor (ellT (oldSeq (reblockOf S m₁ hm) n).L (oldSeq (reblockOf S m₁ hm) n).mT))} {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆ Ω)
     (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hj : n < S.k) (hrM : 0 < rM)
     (hW : AnalyticAt ℂ (Wfun hG d) 0)
     (hgood : ∀ y : Site (nn (hS S) S.mT S.k (n + 1)), levelPoint S (n + 1) y ∈ S.Γ (n + 1) →
       GoodAt σ.Vref (up (hS S) S.mT S.k n y) (hS S)) :
     AnalyticAt ℂ (gBracket hG S n m₁ hm σ U d) 0 := by
   set Λ := constraintRowL (N := N) S n
-  set H₁ := retainedCriticalLiftOne (S := oldSeq S n) hG U
+  set H₁ := retainedCriticalLiftOne (S := oldSeq S n) (ΩD := Ω) hG U
   set J := current (aC (oldSeq S n)) hG U
   set pr := ConcretePairing.pairForm1 (N := N) (n := SequenceAverages.N0 (oldSeq S n)) (aC (oldSeq S n))
-  set Γ := GammaOp (S := oldSeq S n) hG U
+  set Γ := GammaOp (S := oldSeq S n) hG Ω U
   obtain ⟨ℓ, pA⟩ : ∃ ℓ : Form1 N (nn (hS S) S.mT S.k n) →L[ℂ] ℂ, ∀ X, ℓ X = pr (H₁ (Λ X)) J :=
     ⟨LinearMap.toContinuousLinearMap ((pr.flip J) ∘ₗ (H₁ ∘ₗ Λ.toLinearMap)), fun X => rfl⟩
   obtain ⟨β, pB⟩ : ∃ β : Form1 N (nn (hS S) S.mT S.k n) →L[ℂ] Form1 N (nn (hS S) S.mT S.k n) →L[ℂ] ℂ,
@@ -72,7 +73,7 @@ theorem gBracket_analyticAt (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : 
       simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
         LinearMap.compl₂_apply, ContinuousLinearMap.coe_coe]⟩
   set Λ' : Form1 N (nn (hS S) S.mT S.k n) →L[ℂ]
-      (retainedLayerBonds (oldSeq (reblockOf S m₁ hm) n) Set.univ → Matrix (Fin N) (Fin N) ℂ) := constraintRowL S n
+      (retainedLayerBonds (oldSeq (reblockOf S m₁ hm) n) Ω → Matrix (Fin N) (Fin N) ℂ) := constraintRowL S n
   have pC : ∀ X, Wfun hG d (Λ' X) = Wfun hG d (constraintRowL S n X) := fun X => rfl
   have e : gBracket hG S n m₁ hm σ U d = fun B =>
       (ℓ (σ.hmap fun c => Dset σ (a7 (hS S) rM) B c - σ.Ct2 B c) + β B (σ.hmap (Dset σ (a7 (hS S) rM) B)) -
@@ -111,7 +112,7 @@ theorem gBracket_analyticAt (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : 
   have hΦ : AnalyticAt ℂ (fun B => B - 𝒟 B) 0 := analyticAt_id.sub hDa
   have hΦ0 : (fun B => B - 𝒟 B) 0 = 0 := by simp only [hD0, sub_zero]
   have h4 : AnalyticAt ℂ (fun B => Wfun hG d (Λ' (B - 𝒟 B))) 0 := by
-    exact analyticAt_comp_sub (F := retainedLayerBonds (oldSeq (reblockOf S m₁ hm) n) Set.univ →
+    exact analyticAt_comp_sub (F := retainedLayerBonds (oldSeq (reblockOf S m₁ hm) n) Ω →
       Matrix (Fin N) (Fin N) ℂ) Λ' hDa hD0 hW
   -- the gauge-fixing terms and `𝐆^{(2)}`
   have h5 : AnalyticAt ℂ (fun B => gaugeFix S n σ.Vref (B - 𝒟 B)) 0 := by

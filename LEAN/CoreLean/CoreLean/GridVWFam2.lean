@@ -10,7 +10,7 @@ public import CoreLean.GridVWFam
 
 `eq:walk-locality` for the families of `lem:vertex-walks` at `Ω_D = 𝕋`:
 (i) the family of `RD^*_𝐔` (`vwTRW`, `vwTRK`): `π₀D^*_𝐔h²_□` and `-𝒮_□·PD^*_𝐔h²_□`, from the families of `D^*_𝐔h²_□`
-(`famTransport_luDs`), of `P` (`famTransport_pwP`) and of `𝒮_□` (`famTransport_vwSq`); the family of
+(`famTransport_cutDs`), of `P` (`famTransport_pwP`) and of `𝒮_□` (`famTransport_vwSq`); the family of
 `λ = G_aπ·RD^*_𝐔` (`vwTLW`, `vwTLK`), with the family `a₀²G'_ω` (`famTransport_supKG`);
 (ii) the family of `A ↦ 𝔰_A` (`vwTIIW`, `vwTIIK`): `𝓜_□λ`, the second and third groups, and `-𝒞_□P𝒮_□` after them,
 with `λ` and `P` evaluated at the reset quadruple. The second group is the row of the transposed terms after the
@@ -71,7 +71,7 @@ theorem famTransport_vwPiD :
     FamTransport G.τ G.hk (G.τ.transportF1 (N := N) G.X) (fun f => G.τ.transportL (N := N) G.X f) 𝔔
       (fun ω => ω.X) (fun ω => ω.X) (walkZ G.hD RW) (fun ι Φ => (piL hG G.T).comp (vwTD G.hD ι Φ))
       (walkZ G.hD' RW) (fun ι Φ => (piL hG G.T').comp (vwTD G.hD' ι Φ)) :=
-  (G.famTransport_luDs 𝔔 RW).comp_left (piL hG G.T) (piL hG G.T') fun g => G.piL_transport hG g
+  (G.famTransport_cutDs 𝔔 RW).comp_left (piL hG G.T) (piL hG G.T') fun g => G.piL_transport hG g
 
 /-- The family of `P` (`vwTPK`). -/
 theorem famTransport_vwP (hρd : ∀ j ≤ G.n, (G.Rd j : ℤ) + 2 * ((G.S.L ^ (G.mw + j) : ℕ) : ℤ) ≤ G.ρB j) :
@@ -88,7 +88,7 @@ theorem famTransport_vwSPD (hρd : ∀ j ≤ G.n, (G.Rd j : ℤ) + 2 * ((G.S.L ^
       (prodW (walkZ G.hD' RW) (prodW (vwTPW G.hD' RW hRW) (walkZ G.hD' RW)))
       (prodK (vwSq G.hD') (prodK (vwTPK hG G.hme G.heM' G.hD' RW hRW) (vwTD G.hD'))) :=
   G.famTransport_prodW (G.famTransport_vwSq 𝔔 RW)
-    (G.famTransport_prodW (G.famTransport_vwP hG 𝔔 hRW hρd) (G.famTransport_luDs 𝔔 RW))
+    (G.famTransport_prodW (G.famTransport_vwP hG 𝔔 hRW hρd) (G.famTransport_cutDs 𝔔 RW))
 
 /-- **`eq:walk-locality` for the family of `RD^*_𝐔`** (`lem:vertex-walks`(i)). -/
 theorem famTransport_vwR (hρd : ∀ j ≤ G.n, (G.Rd j : ℤ) + 2 * ((G.S.L ^ (G.mw + j) : ℕ) : ℤ) ≤ G.ρB j) :

@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.BoxTerms1
+public import CoreLean.BoxData3
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 @[expose] public section
 

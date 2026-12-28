@@ -27,7 +27,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Torus" => Tor (ellT S.L S.mT)
-local notation "Ω" => (Set.univ : Set Torus)
+variable {Ω : Set (Tor (ellT S.L S.mT))}
 local notation "Lie[" hG "]" => lieForms (n := SequenceAverages.N0 S) hG
 local notation "logM" => (fun W : Matˣ => LogM (W : Mat))
 
@@ -83,11 +83,12 @@ theorem Gamma_eq (hG : G.LieInput) (U : Cfg) (J Y : Forms) :
   abel
 
 /-- **`⟨𝔊X, ΓH₁ν⟩ = 0`.** -/
-theorem covariance_pair_Gamma_H1 (hG : G.LieInput) {U : Cfg} {B₁ δ₁ : ℝ}
+theorem covariance_pair_Gamma_H1 (hG : G.LieInput) {U : Cfg}
     (hUnits : RetainedPropagatorInvertible hG Ω U)
     (hFine : IsUnit (ckern (piF1 hG (S.ef ⁻¹' Ω)) (dirichletG1Operator hG Ω U (current (aC S) hG U))))
     (hCurrent : RetainedLandauCurrentClauses hG Ω U (current (aC S) hG U))
-    (hFl : RetainedFluctuationClaims hG Ω U 0 (current (aC S) hG U) B₁ δ₁)
+    (hWide : WideDom S (S.ef ⁻¹' Ω)) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (hCQ : retainedFluctuationQ hG Ω U ∘ₗ retainedFluctuationCovariance hG Ω U (current (aC S) hG U) = 0)
     (hQc : ∀ A : Forms, piF1 hG (S.ef ⁻¹' Ω) A = A → ∀ c : retainedLayerBonds S Ω,
       Qseq S (fun _ => True) logM U A c.val ∈ G.lieC) (X : Forms) (ν : LBond S → Mat) :
     pairForm1 (aC S) (retainedFluctuationCovariance hG Ω U (current (aC S) hG U) X)
@@ -103,7 +104,7 @@ theorem covariance_pair_Gamma_H1 (hG : G.LieInput) {U : Cfg} {B₁ δ₁ : ℝ}
   -- (a) the term of `T₁`
   have ha : pairForm1 (aC S) (retainedFluctuationCovariance hG Ω U J X) (T (F Y)) = 0 := by
     rw [covariance_pair_T1 hG hUnits hFine X Y]
-    exact covariance_pair_Qstar hG hFl hQc X _
+    exact covariance_pair_Qstar hG hWide hRM hCQ hQc X _
   -- (b) the term of `DRD^*`
   have hb : RsD S hG (fun _ => True) logM U 1 (S.ef ⁻¹' Ω) (Ds1L (aC S) U (F Y)) = 0 := by
     rw [← hH]
@@ -113,17 +114,18 @@ theorem covariance_pair_Gamma_H1 (hG : G.LieInput) {U : Cfg} {B₁ δ₁ : ℝ}
       (SequenceAverages.constraintOp S (fun _ => True) logM U ((1 : ℝ) : ℂ) (F Y)) = 0 := by
     unfold SequenceAverages.constraintOp
     simp only [LinearMap.comp_apply]
-    exact covariance_pair_Qstar hG hFl hQc X _
+    exact covariance_pair_Qstar hG hWide hRM hCQ hQc X _
   rw [ha, hb, map_zero, map_zero, hc]
   simp
 
 /-- **`⟨𝒜₁, Γ𝔄⟩ = 0`**, for `𝒜₁ = 𝒜₁(A)` the first fixed point and `𝔄 = H₁b`. -/
-theorem fixedOne_pair_Gamma_lift (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ B₁ δ₁ : ℝ}
-    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆)
+theorem fixedOne_pair_Gamma_lift (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ : ℝ}
+    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆ Ω)
     (hUnits : RetainedPropagatorInvertible hG Ω U)
     (hFine : IsUnit (ckern (piF1 hG (S.ef ⁻¹' Ω)) (dirichletG1Operator hG Ω U (current (aC S) hG U))))
     (hCurrent : RetainedLandauCurrentClauses hG Ω U (current (aC S) hG U))
-    (hFl : RetainedFluctuationClaims hG Ω U 0 (current (aC S) hG U) B₁ δ₁)
+    (hWide : WideDom S (S.ef ⁻¹' Ω)) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (hCQ : retainedFluctuationQ hG Ω U ∘ₗ retainedFluctuationCovariance hG Ω U (current (aC S) hG U) = 0)
     (hQc : ∀ A : Forms, piF1 hG (S.ef ⁻¹' Ω) A = A → ∀ c : retainedLayerBonds S Ω,
       Qseq S (fun _ => True) logM U A c.val ∈ G.lieC)
     (A : Lie[hG]) (hA : landauFieldNorm U (fun _ => 1) A.val ≤ a₄) (b : retainedLayerBonds S Ω → Mat) :
@@ -138,8 +140,8 @@ theorem fixedOne_pair_Gamma_lift (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C�
       dirichletH1 hG Ω U (current (aC S) hG U) (retainedLayerExtendL Ω b) := rfl
   rw [hL]
   simp only [LinearMap.map_sub₂, LinearMap.map_neg₂]
-  rw [covariance_pair_Gamma_H1 hG hUnits hFine hCurrent hFl hQc,
-    covariance_pair_Gamma_H1 hG hUnits hFine hCurrent hFl hQc, neg_zero, sub_zero]
+  rw [covariance_pair_Gamma_H1 hG hUnits hFine hCurrent hWide hRM hCQ hQc,
+    covariance_pair_Gamma_H1 hG hUnits hFine hCurrent hWide hRM hCQ hQc, neg_zero, sub_zero]
 
 end
 

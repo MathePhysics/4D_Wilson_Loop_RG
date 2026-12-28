@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.LAStepRep
+public import CoreLean.LAPairStep
 public import CoreLean.LALayerPot
 
 @[expose] public section
@@ -58,7 +58,7 @@ structure StepPot (m₁ R₁ : ℕ) (K : StepNums) {ν : SettingNumbers} {κ mm 
   hj : n < 𝒢.S.k
   hmw' : K.mw ≤ (oldSeq 𝒢.S n).mM
   hC : RetainedBaseCells (oldSeq 𝒢.S n) K.mw
-  O : StepObjs hG rM K.F hj hmw' hC 𝒢.Q 𝒢.D.U γ K.B (2 ^ (10 : ℕ) * κ + 1 / 2) K.c₁₂ K.C₁₉ a₃ a₅ cloc K.C₁₇
+  O : StepObjs hG rM K.F hj hmw' hC 𝒢.ΩD 𝒢.Q 𝒢.D.U γ K.B (2 ^ (10 : ℕ) * κ + 1 / 2) K.c₁₂ K.C₁₉ a₃ a₅ cloc K.C₁₇
   gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
     CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁)
       (baseSite 𝒢.S m k.1)
@@ -67,8 +67,11 @@ structure StepPot (m₁ R₁ : ℕ) (K : StepNums) {ν : SettingNumbers} {κ mm 
   hmc : 𝒢.Q.mc ≤ 𝒢.S.mM
   hRS : 27 ≤ 𝒢.S.R
   hmn : 𝒢.S.mM + n ≤ (walkSeq 𝒢.S n K.mw hmw' hC).mT + (walkSeq 𝒢.S n K.mw hmw' hC).k
-  reg0 : RegularField 𝒢.S hG 𝒢.D.U 𝒢.Q.P.aV0
-  reg : RegularField 𝒢.S hG 𝒢.D.U cloc
+  collar : SupportCollar 𝒢.S 𝒢.W
+  support : IsWalkSupport 𝒢.S n K.mw K.F.RW 𝒢.ΩD 𝒢.W
+  reg0 : RegularOn 𝒢.S hG 𝒢.W 𝒢.D.U 𝒢.Q.P.aV0
+  reg : RegularOn 𝒢.S hG 𝒢.W 𝒢.D.U cloc
+  crit : CriticalField 𝒢.S hG 𝒢.D.U
   cloc_pos : 0 < cloc
   cloc_le : cloc ≤ P₀.aV0
   bg_sm : (R₀.L : ℝ) ^ mM * cloc ≤ K.cα * mm
@@ -93,12 +96,12 @@ def Vb (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀) (Y :
 
 /-- **The potential of a pair of (ii)**, `0` for `Y = ∅`. -/
 def Vp (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀) (Y : Set 𝒢.Tr) (r : PairOn (N := N) 𝒢.S Y) : Potential 𝒢 :=
-  if Y.Nonempty then pairPot D.O D.gp D.hmc D.hRS D.hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ Y r
+  if Y.Nonempty then pairPot D.O D.gp D.hmc D.hRS D.hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ (𝒞.args Y) Y r
   else ⟨0, 0, 0⟩
 
 /-- **The potential of a pair of (vi).** -/
 def Vl (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀) (Y : Set 𝒢.Tr) (r : PairOn (N := N) 𝒢.S Y) : Potential 𝒢 :=
-  layerPot D.O D.gp D.hmc D.hRS D.hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ c Y r
+  layerPot D.O D.gp D.hmc D.hRS D.hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ c (𝒞.largs Y r) Y r
 
 theorem Vb_eq (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀) {Y : Set 𝒢.Tr} (hY : Y.Nonempty) :
     D.Vb 𝒞 hE₀ Y = bgPot D.O D.hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ Y := ite_eq_left hY
@@ -108,11 +111,75 @@ theorem Vb_empty (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ 
 
 theorem Vp_eq (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀) {Y : Set 𝒢.Tr} (hY : Y.Nonempty)
     (r : PairOn (N := N) 𝒢.S Y) :
-    D.Vp 𝒞 hE₀ Y r = pairPot D.O D.gp D.hmc D.hRS D.hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ Y r :=
+    D.Vp 𝒞 hE₀ Y r = pairPot D.O D.gp D.hmc D.hRS D.hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ (𝒞.args Y) Y r :=
   ite_eq_left hY
 
 theorem Vp_empty (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀) {Y : Set 𝒢.Tr} (hY : ¬ Y.Nonempty)
     (r : PairOn (N := N) 𝒢.S Y) : D.Vp 𝒞 hE₀ Y r = ⟨0, 0, 0⟩ := ite_eq_right hY
+
+/-- The quadratic form of the potential of the background does not depend on the old terms. -/
+theorem Vb_Qf {𝒞 𝒞' : StepCouplings ρ 𝒢 α₀ α₁ E₀} (hE₀ : 0 ≤ E₀) (hg : 𝒞'.g = 𝒞.g) (Y : Set 𝒢.Tr) :
+    (D.Vb 𝒞' hE₀ Y).Qf = (D.Vb 𝒞 hE₀ Y).Qf := by
+  by_cases hY : Y.Nonempty
+  · rw [D.Vb_eq 𝒞' hE₀ hY, D.Vb_eq 𝒞 hE₀ hY, hg]
+    rfl
+  · rw [D.Vb_empty 𝒞' hE₀ hY, D.Vb_empty 𝒞 hE₀ hY]
+
+/-- **The potential of a pair of (vi) does not depend on the background**, for objects with the same gauges of the cubes and the same charts of the boxes. -/
+theorem Vl_withBg (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀) (D₁ : StepData hG 𝒢.S aV0 aV1 B₃ εBF 𝒢.W) (hD₁ : B₃ * D₁.ε₁ ≤ cloc)
+    (D' : StepPot G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM m₁ R₁ K (𝒢.withBg D₁ hD₁) a₃ a₅ γ cΓ c αp₀ αp₁ α₀ α₁) (hgp : D'.gp = D.gp) (hcZ : D'.O.cZ = D.O.cZ)
+    (Y : Set 𝒢.Tr) (r : PairOn (N := N) 𝒢.S Y) (A : 𝒢.Fld) : (D'.Vl (𝒞.withBg D₁ hD₁) hE₀ Y r).V A = (D.Vl 𝒞 hE₀ Y r).V A := by
+  have hc : D'.O.σ.cset = D.O.σ.cset := Finset.ext fun c => (D'.O.σ_c c).trans (D.O.σ_c c).symm
+  have hb : D'.O.σ.bset = D.O.σ.bset := Finset.ext fun b => (D'.O.σ_b b).trans (D.O.σ_b b).symm
+  refine (layerPot_V D'.O D'.gp D'.hmc D'.hRS D'.hmn _ _ _ _ _ Y r A).trans (Eq.trans ?_ (layerPot_V D.O D.gp D.hmc D.hRS D.hmn _ _ _ _ _ Y r A).symm)
+  unfold StepObjs.LV
+  have key : ∀ {cs cs' : Finset (Fin 4 × CoarseL (hS 𝒢.S) 𝒢.S.mT 𝒢.S.k n)} {bs bs' : Finset (Fin 4 × FineL (hS 𝒢.S) 𝒢.S.mT 𝒢.S.k n)}
+      {cZ cZ' : ∀ (τ : OldTerm 𝒢.S) (hj : τ.scale ≤ 𝒢.S.k), ZoneChart 𝒢.S 𝒢.Q (box 𝒢.S n τ) τ.scale hj}
+      {gp gp' : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
+        CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt D.hj)) k.1 (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁) (baseSite 𝒢.S m k.1)},
+      cs' = cs → bs' = bs → cZ' = cZ → gp' = gp → ∀ q,
+      layerValue hG rM D.hj K.F D.O.heM D.O.hD a₃ a₅ cs' bs' 𝒢.Q 𝒢.Wp 𝒢.OD cZ' gp' D.hmc D.hRS D.hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ c (cellsOf 𝒢.S n D.hmn Y) q A =
+        layerValue hG rM D.hj K.F D.O.heM D.O.hD a₃ a₅ cs bs 𝒢.Q 𝒢.Wp 𝒢.OD cZ gp D.hmc D.hRS D.hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ c (cellsOf 𝒢.S n D.hmn Y) q A := by
+    rintro _ _ _ _ _ _ _ _ rfl rfl rfl rfl q
+    rfl
+  exact key hc hb hcZ hgp _
+
+/-- The quadratic form of the potential of a pair of (vi) depends on the old terms through their classes only, with which the datum is chosen. -/
+theorem Vl_Qf {𝒞 𝒞' : StepCouplings ρ 𝒢 α₀ α₁ E₀} (hE₀ : 0 ≤ E₀) (hg : 𝒞'.g = 𝒞.g) (hdom : ∀ j, (𝒞'.T j).dom = (𝒞.T j).dom)
+    (Y : Set 𝒢.Tr) (r : PairOn (N := N) 𝒢.S Y) : (D.Vl 𝒞' hE₀ Y r).Qf = (D.Vl 𝒞 hE₀ Y r).Qf := by
+  have hPA : 𝒞'.largs Y r = 𝒞.largs Y r := by
+    funext U
+    simp only [StepCouplings.largs, PairArgs, hdom]
+  unfold Vl
+  rw [hPA, hg]
+  by_cases h : ∃ d : LayerChoice 𝒢.S n K.mw D.hmw' D.hC hG 𝒢.Q D.hj D.hmc D.hRS 𝒢.Wp c (cellsOf 𝒢.S n D.hmn Y)
+      (restrictPairTo 𝒢.S Y (centreYc 𝒢.S n K.mw D.hmw' D.hC (cellsOf 𝒢.S n D.hmn Y)) r), 𝒞.largs Y r d.U
+  · unfold layerPot
+    rw [dite_eq_left h, dite_eq_left h]
+    rfl
+  · unfold layerPot
+    rw [dite_eq_right h, dite_eq_right h]
+
+/-- The quadratic form and the part `𝐕 − 𝐕''` of the potential of a pair of (ii) depend on the old terms through their classes only. -/
+theorem Vp_Qf {𝒞 𝒞' : StepCouplings ρ 𝒢 α₀ α₁ E₀} (hE₀ : 0 ≤ E₀) (hg : 𝒞'.g = 𝒞.g) (hdom : ∀ j, (𝒞'.T j).dom = (𝒞.T j).dom)
+    (Y : Set 𝒢.Tr) (r : PairOn (N := N) 𝒢.S Y) : (D.Vp 𝒞' hE₀ Y r).Qf = (D.Vp 𝒞 hE₀ Y r).Qf ∧
+      ∀ A, (D.Vp 𝒞' hE₀ Y r).V A - (D.Vp 𝒞' hE₀ Y r).V'' A = (D.Vp 𝒞 hE₀ Y r).V A - (D.Vp 𝒞 hE₀ Y r).V'' A := by
+  have hPA : 𝒞'.args Y = 𝒞.args Y := by
+    funext Z q U
+    simp only [StepCouplings.args, PairArgs, hdom]
+  by_cases hY : Y.Nonempty
+  swap
+  · rw [D.Vp_empty 𝒞' hE₀ hY, D.Vp_empty 𝒞 hE₀ hY]
+    exact ⟨rfl, fun _ => rfl⟩
+  rw [D.Vp_eq 𝒞' hE₀ hY, D.Vp_eq 𝒞 hE₀ hY, hPA, hg]
+  by_cases h : Nonempty (PairData hG 𝒢.S n 𝒢.Q D.hj D.hmc D.hRS K.mw D.hmw' D.hC (fun Z => 𝒢.ZCond Z ∧ 𝒢.YIn Y Z) (𝒞.args Y)
+      (cellsOf 𝒢.S n D.hmn Y) Y r αp₀ αp₁)
+  · unfold pairPot
+    rw [dite_eq_left h, dite_eq_left h]
+    exact ⟨rfl, fun A => (sub_sub_cancel _ _).trans (sub_sub_cancel _ _).symm⟩
+  · unfold pairPot
+    rw [dite_eq_right h, dite_eq_right h]
+    exact ⟨rfl, fun _ => rfl⟩
 
 include D in
 theorem mm_pos : 0 < mm := D.step.min_eq ▸ lt_min D.step.α₀_pos D.step.α₁_pos

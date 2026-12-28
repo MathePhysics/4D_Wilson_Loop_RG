@@ -2,6 +2,7 @@ module
 
 public import CoreLean.P3B28b
 public import CoreLean.SS6b
+public import CoreLean.LocalUnitsUnits
 
 @[expose] public section
 

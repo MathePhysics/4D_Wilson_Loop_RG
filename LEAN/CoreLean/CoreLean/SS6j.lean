@@ -1,7 +1,9 @@
 module
 
-public import CoreLean.SS6i
 public import CoreLean.LP4v
+public import CoreLean.SS6b
+public import CoreLean.SS6d
+public import CoreLean.SS6i
 
 @[expose] public section
 

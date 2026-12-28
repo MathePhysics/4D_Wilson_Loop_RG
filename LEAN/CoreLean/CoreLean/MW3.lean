@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.MW2g
+public import CoreLean.GD14
+public import CoreLean.VW4d1
+public import CoreLean.MW2e1
 
 @[expose] public section
 
@@ -153,11 +155,11 @@ lemma qgq_symm {G : GaugeGroup N} (hG : G.LieInput) (D : Set (Site (SequenceAver
 /-- **`(QG_πQ^*)^{-1}` is symmetric** for the pairing of the data on the layers. -/
 lemma qgqInv_symm {G : GaugeGroup N} (hG : G.LieInput) (D : Set (Site (SequenceAverages.N0 S))) (Φ : Quad S N)
     (u v : LBond S → Mat) :
-    pairLB S N (cinv (piFun hG (LBond S)) (Qseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U ∘ₗ gpiD hG D Φ ∘ₗ
+    pairLB S N (cinv (BlockFormDirichlet.piRet hG S (S.ef '' D)) (Qseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U ∘ₗ gpiD hG D Φ ∘ₗ
         QseqStar S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U) u) v =
-      pairLB S N u (cinv (piFun hG (LBond S)) (Qseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U ∘ₗ
+      pairLB S N u (cinv (BlockFormDirichlet.piRet hG S (S.ef '' D)) (Qseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U ∘ₗ
         gpiD hG D Φ ∘ₗ QseqStar S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U) v) :=
-  cinv_symm_all _ (piFun_idem hG _) (fun x y => piFun_symm hG _ x y) (fun a b _ _ => qgq_symm hG D Φ a b) u v
+  cinv_symm_all _ (BlockFormDirichlet.piRet_idem hG) (fun x y => BlockFormDirichlet.piRet_symm hG _ x y) (fun a b _ _ => qgq_symm hG D Φ a b) u v
 
 /-- **The transpose identity** `⟨ν, (QG_πQ^*)^{-1}QG_πA⟩ = ⟨Hν, A⟩` for the actual operators, at every quadruple, in the
 normalisation of `dataFunctional`: `2Σ_ca_c⁴ tr ν(c)((QG_πQ^*)^{-1}QG_πA)(c) = 2⟨H ν, A⟩`. -/
@@ -165,16 +167,26 @@ theorem minimiser_transpose {G : GaugeGroup N} (hG : G.LieInput) (D : Set (Site 
     (Φ : Quad S N) (ν : LBond S → Mat) (A : Form1 N (SequenceAverages.N0 S)) :
     let Qa := Qseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U
     let Qsa := QseqStar S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U
-    dataFunctional ν (cinv (piFun hG (LBond S)) (Qa ∘ₗ gpiD hG D Φ ∘ₗ Qsa) (Qa (gpiD hG D Φ A))) =
+    dataFunctional ν (cinv (BlockFormDirichlet.piRet hG S (S.ef '' D)) (Qa ∘ₗ gpiD hG D Φ ∘ₗ Qsa) (Qa (gpiD hG D Φ A))) =
       2 * pairForm1 (aC S) (hpiD hG D Φ ν) A := by
   intro Qa Qsa
-  set M := cinv (piFun hG (LBond S)) (Qa ∘ₗ gpiD hG D Φ ∘ₗ Qsa)
+  set M := cinv (BlockFormDirichlet.piRet hG S (S.ef '' D)) (Qa ∘ₗ gpiD hG D Φ ∘ₗ Qsa)
   rw [dataFunctional_eq]
   congr 1
   calc pairLB S N ν (M (Qa (gpiD hG D Φ A))) = pairLB S N (M ν) (Qa (gpiD hG D Φ A)) := (qgqInv_symm hG D Φ _ _).symm
     _ = pairForm1 (aC S) (Qsa (M ν)) (gpiD hG D Φ A) := (QseqStar_spec S _ _ _ _ _).symm
     _ = pairForm1 (aC S) (gpiD hG D Φ (Qsa (M ν))) A := (gpiD_symm hG D Φ _ _).symm
     _ = pairForm1 (aC S) (hpiD hG D Φ ν) A := rfl
+
+/-- The transpose identity with the layer bonds of `Ω_D`. -/
+theorem minimiser_transpose_dir {G : GaugeGroup N} (hG : G.LieInput) (ΩD : Set (Tor (ellT S.L S.mT)))
+    (Φ : Quad S N) (ν : LBond S → Mat) (A : Form1 N (SequenceAverages.N0 S)) :
+    let Qa := Qseq S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U
+    let Qsa := QseqStar S (fun _ => True) (fun W => LogM (W : Mat)) Φ.U
+    dataFunctional ν (cinv (BlockFormDirichlet.piRet hG S ΩD) (Qa ∘ₗ gpiD hG (S.ef ⁻¹' ΩD) Φ ∘ₗ Qsa)
+      (Qa (gpiD hG (S.ef ⁻¹' ΩD) Φ A))) = 2 * pairForm1 (aC S) (hpiD hG (S.ef ⁻¹' ΩD) Φ ν) A := by
+  have h := minimiser_transpose hG (S.ef ⁻¹' ΩD) Φ ν A
+  rwa [BlockFormDirichlet.piRet_image hG S ΩD] at h
 
 end WalkFamilies
 

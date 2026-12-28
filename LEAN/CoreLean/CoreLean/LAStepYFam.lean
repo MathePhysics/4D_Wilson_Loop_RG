@@ -37,7 +37,7 @@ theorem yfam_step {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
       10 * S.L ^ S.mM < S.L ^ S.mT → 27 ≤ S.R → (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM →
     ∀ (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) (hM : 12 ≤ (TT).L ^ (TT).mM)
       (hR : 12 * (TT).L ≤ (TT).R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ (TT).mM), mlow ≤ m' → e = m' + 2 →
-    ∀ (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) (ccube : ℝ), ccube ≤ cY →
+    ∀ {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] (ccube : ℝ), ccube ≤ cY →
     ∃ (B δ : ℝ) (b : TripleIdx (walkZ hD RW) (tωG hD hRW) (walkZ hD RW) → ℝ), 0 ≤ δ ∧
       IsWalkFamily G (dataKind (TT)) (dataKind (TT)) (Qu (hM := hM) (hR := hR) (N := N) G ccube) B 2 δ
         (tωYB hD hRW) b (tKYB hme heM hD G hG hRW) := by
@@ -52,7 +52,7 @@ theorem yfam_step {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
   obtain ⟨n0, hn0⟩ := largeFor_thr R₀ hL1' hδ₀
   obtain ⟨nM, hnM⟩ := mM_thr R₀ hL1' Mst₃
   refine ⟨m₁ + m₃ + e₁ + e₃, mw₁ + mw₃ + n0 + nM, min cw₁ cL, lt_min hcw₁ hcL, ?_⟩
-  intro mw hmw S n hSL h10 h27 hsz hmw' hC hM hR e m' hme heM hml he hD ccube hcc
+  intro mw hmw S n hSL h10 h27 hsz hmw' hC hM hR e m' hme heM hml he ΩD hD hWD ccube hcc
   have hLp := S.Lpos
   have hmwS : mw ≤ S.mM := hmw'
   have hTL : (TT).L = R₀.L := hSL
@@ -92,8 +92,15 @@ theorem yfam_step {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hWS3 : WalkSetting R₀ m₃ e₃ mw₃ Mst₃ (TT) e m' :=
     ⟨hTL, hT10, by omega, by omega, by omega, by omega, h21, hnn, hRM, hnM (TT) hTL (by omega)⟩
   obtain ⟨Cu, -, hLUS⟩ := hLU (TT).mM
-  obtain ⟨-, hii, -⟩ := hLUS (TT) rfl hM hR hme heM hWS3 h16 RW hD (Or.inl rfl)
+  obtain ⟨-, hii, -⟩ := hLUS (TT) rfl hM hR hme heM hWS3 h16 RW hD Fact.out
   obtain ⟨-, -, -, ⟨bQ, hQf, hxQ⟩, -, ⟨bQs, hQsf, hxQs⟩⟩ := hii (walkZ hD RW) (fun _ => rfl)
+  -- the expansions of `Q` and `Q^*` cut to `Ω_D`
+  have hxQ' := fun Φ : Quad (TT) N => exp_sigF1
+    (E := LBond (TT) → Matrix (Fin N) (Fin N) ℂ) hD
+    (fun Φ => Qseq (TT) (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) Φ.U) Φ
+  have hxQs' := fun Φ : Quad (TT) N => exp_sigDat
+    (E := Form1 N (SequenceAverages.N0 (TT))) hD
+    (fun Φ => QseqStar (TT) (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) Φ.U) Φ
   have hL0T : LargeFor (S := TT) δ₀ := hn0 (TT) hTL (by omega) hRM
   have hlogT : 0 ≤ Real.log (TT).L := Real.log_nonneg (by exact_mod_cast (TT).Lpos)
   have hBr4 : ((TT).toContSeq).r1 (1 / 4) (δ₀ / 4) ≤ (((TT).R * (TT).L ^ (TT).mM : ℕ) : ℝ) := by
@@ -109,8 +116,8 @@ theorem yfam_step {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
   obtain ⟨bY, hYf, -⟩ := y_family_perS hG (RW := RW) (KQ := tKQ hD) (KQs := tKQs hD)
     (ωG := gwsW hD 2 two_le_two_nat) (KG := gwsK hme heM hD G hG 2 two_le_two_nat) hRW hsep hD hClf hBw hδ₀
     (hcc.trans (min_le_left _ _)) (hcc.trans (min_le_right _ _)) le_rfl le_rfl hδG hBr4 hBr8 hBlog hQf
-    (fun q Φ Φ' h => by simp only [tKQ, h]) (fun Φ hΦ => expOn_univ (field1_rest_univ β) (hxQ Φ hΦ)) hQsf
-    (fun q Φ Φ' h => by simp only [tKQs, h]) (fun Φ hΦ => expOn_univ (fun f => data_rest_univ f) (hxQs Φ hΦ)) hGf
+    (fun q Φ Φ' h => by simp only [tKQ, h]) (fun Φ _ => hxQ' Φ) hQsf
+    (fun q Φ Φ' h => by simp only [tKQs, h]) (fun Φ _ => hxQs' Φ) hGf
     (fun Φ h1 h2 => hGx Φ ⟨h1, h2⟩)
   exact ⟨_, _, bY, by positivity, hYf⟩
 

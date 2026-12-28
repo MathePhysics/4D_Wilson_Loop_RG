@@ -73,7 +73,7 @@ local notation "TT" => walkSeq S n mw hmw hC
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
-  (A : ActStep hG rM F hj hmw hC γ CD) {Λ : Finset (scaleGrid S (n + 1)).Idx} {Sb : Set (Bd S n)}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD) {Λ : Finset (scaleGrid S (n + 1)).Idx} {Sb : Set (Bd S n)}
   {Pr : Type*} [NormedAddCommGroup Pr] [NormedSpace ℂ Pr] [FiniteDimensional ℂ Pr] {𝓛 : Set Pr} {Gm : Type*} {κ E₀ εV t t' : ℝ}
 
 /-- **The activities with the mean zero** are those of `def:fluctuation-activities`. -/

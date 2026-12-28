@@ -1,8 +1,11 @@
 module
 
-public import CoreLean.LAActionFamily
-public import CoreLean.ParamLocE
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Haar
+public import CoreLean.WilsonLoop.Lattice.GaugeTransform
 public import CoreLean.AnalyticIntegral
+public import CoreLean.ParamLocA
+public import CoreLean.LocalUnitsUnits
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 @[expose] public section
 

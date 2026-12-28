@@ -95,17 +95,17 @@ lemma vwgC_smul (S : SeqDom) (RW : ℕ) (δ Bx K γ : ℝ) : vwgC S RW δ Bx (γ
   simp only [vwgC]
   ring
 
-variable {N : ℕ} [NeZero N] {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
+variable {N : ℕ} [NeZero N] {S : SeqDom} {ΩD : Set (Tor (ellT S.L S.mT))} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 local notation "F0" => Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ
 local notation "F1" => Form1 N (SequenceAverages.N0 S)
 local notation "E3" => Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 
-variable {G : GaugeGroup N} (hG : G.LieInput) (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {G : GaugeGroup N} (hG : G.LieInput) (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 /-- The frames of the small configurations on `□̃⁹` (the hypothesis of the families of one cube). -/
 def vwFrameHyp (G : GaugeGroup N) (c : ℝ) : Prop :=
@@ -214,7 +214,7 @@ theorem vw_perS (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GL
     (hP : ∀ Φ, good Φ → Admissible hD RW (QvT (hM := hM) (hR := hR) (N := N) G c γ β) Set.univ Φ)
     (hgood : ∀ Φ, good Φ → (∀ μ x, Φ.U μ x ∈ G.complexified) ∧
       (∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y, Wf S Φ.U y x ∈ G.complexified) ∧
-      IsUnit (DeltaC S Φ.U) ∧ UnitMD S hG (quadData DD Φ) ∧ (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧
+      IsUnit (CompressedInverse.ckern (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq Φ.U (Wf S Φ.U))) ∧ UnitMD S hG (quadData DD Φ) ∧ (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧
       ∀ x, Φ.ψ x ∈ G.lieC)
     (hreset : ∀ Φ, good Φ → good Φ.reset)
     {BD BP BG Bt : ℝ} {ID IP IG : Type}
@@ -224,10 +224,10 @@ theorem vw_perS (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GL
     (hDf : IsWalkFamily G (fieldKind1 β) sourceKind (QvT (hM := hM) (hR := hR) (N := N) G c γ β) BD 0 δ ωD bD KD)
     (hPf : IsWalkFamily G sourceKind (fieldKind β) (QvT (hM := hM) (hR := hR) (N := N) G c γ β) BP (-1) δ ωP bP KP)
     (hGf : IsWalkFamily G sourceKind (fieldLapKind β) (QvT (hM := hM) (hR := hR) (N := N) G c γ β) BG 1 δ ωG bG KG)
-    (eD : ∀ Φ, good Φ → IsWalkExpansion KD Φ (LinearMap.toContinuousLinearMap (Ds1L (aC S) Φ.U)))
+    (eD : ∀ Φ, good Φ → IsWalkExpansion KD Φ (cutDsOp N hD Φ.U))
     (eP : ∀ Φ, good Φ → IsWalkExpansion KP Φ
       (LinearMap.toContinuousLinearMap (PsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD)))
-    (eG : ∀ Φ, good Φ → IsWalkExpansion KG Φ (LinearMap.toContinuousLinearMap (Gaop Φ.U)))
+    (eG : ∀ Φ, good Φ → IsWalkExpansion KG Φ (LinearMap.toContinuousLinearMap (Gaop ΩD Φ.U)))
     {IT : Type} {ωT : IT → RWalk hD RW} (W : IT → Config N (SequenceAverages.N0 S) → Module.End ℂ F0)
     {b2 b4 : IT → ℝ} {b3 : Fin 4 → IT → ℝ}
     (hT2 : IsWalkFamily G sourceKind (divKind β) (QvT (hM := hM) (hR := hR) (N := N) G c γ β) Bt 1 δ ωT b2
@@ -238,7 +238,7 @@ theorem vw_perS (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GL
       (fun j Φ => (embC ((LinearMap.toContinuousLinearMap (W j Φ.U)).comp
         (LinearMap.toContinuousLinearMap (LapM Φ.U)))).comp psiC))
     (eT2 : ∀ Φ, good Φ → IsWalkExpansion (fun j Φ => embC (LinearMap.toContinuousLinearMap (aC S ^ 2 • W j Φ.U))) Φ
-      (embC (LinearMap.toContinuousLinearMap (Gaop Φ.U))))
+      (embC (LinearMap.toContinuousLinearMap (Gaop ΩD Φ.U))))
     (eT3 : ∀ μ Φ, good Φ → IsWalkExpansion
       (fun j Φ => embC (LinearMap.toContinuousLinearMap (aC S • W j Φ.U * DbwL S Φ.U μ))) Φ
       (embC (LinearMap.toContinuousLinearMap (aC S • Gp' S.toDomSeq Φ.U (Wf S Φ.U) DD * DbwL S Φ.U μ))))
@@ -267,7 +267,7 @@ theorem vw_perS (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GL
         (γ * vwgC S RW (δ / 8) (vwBx S RW N δ BD BP BG Bt) (vwKy S N (δ / 8))) (-1) (δ / 2 ^ 8) (vwgW (vwLW ωD ωP ωQ ωG) ωQ ωT ωP) b
         (vwPK hG hD (ωD := ωD) (ωP := ωP) (ωQ := ωQ) (ωG := ωG) (ωT := ωT) KD KP KG W) ∧
       (∀ Φ, good Φ → ∀ A, HasSum (fun ι => (vwPK hG hD (ωD := ωD) (ωP := ωP) (ωQ := ωQ) (ωG := ωG) (ωT := ωT) KD KP KG W) ι Φ A) (sA Φ A)) ∧
-      (∀ Φ, good Φ → ∀ A, fSource Φ.U (sA Φ A) = deltaPiD hG DD Φ A) ∧
+      (∀ Φ, good Φ → ∀ A, piF1 hG DD A = A → fSource Φ.U (sA Φ A) = deltaPiD hG DD Φ A) ∧
       ∀ ι (Φ Φ' : Quad S N), Φ.U = Φ'.U → Φ.J = Φ'.J → (∀ μ x, Φ.U μ x ∈ G.complexified) →
         (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) → (∀ μ ν x, Φ'.K ν μ x = -Φ'.K μ ν x) →
         ∀ A, fSource Φ.U ((vwPK hG hD (ωD := ωD) (ωP := ωP) (ωQ := ωQ) (ωG := ωG) (ωT := ωT) KD KP KG W) ι Φ A) = fSource Φ.U ((vwPK hG hD (ωD := ωD) (ωP := ωP) (ωQ := ωQ) (ωG := ωG) (ωT := ωT) KD KP KG W) ι Φ' A) := by

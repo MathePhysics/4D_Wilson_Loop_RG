@@ -147,74 +147,43 @@ theorem boundaryTransport_eq_psi {m' m um up : GLN} {h : Mat} (hn : ‖((m' * up
 
 /-- The scale of the sizes on the two blocks of a bond: `Lⁿ‖a₀E‖ ≤ c` there. -/
 theorem BondBlocks.scaled_le {S : SeqDom} {n : ℕ} {p₁ p₂ : BPt S} {μ : Fin 4} {y : Level[S, n]}
-    (hb : BondBlocks S n p₁ p₂ μ y) {E : Forms[S]} {c : ℝ} (hE : ∀ ρ x, vectorBlockSpacing S x * ‖E ρ x‖ ≤ c) (ρ : Fin 4)
-    {x : Fine[S]} (hx : x ∈ twoBlocks S p₁ p₂) :
-    sp S.L S.k (n + 1) * ‖E ρ x‖ ≤ c ∧ (S.L : ℝ) ^ n * ‖(aC S • E) ρ x‖ ≤ c := by
-  have hv : vectorBlockSpacing S x = sp S.L S.k (n + 1) := by
-    rcases hx with hx | hx
-    · rw [determiningBlock_local_spacing S p₁ x hx, hb.order₁]
-    · rw [determiningBlock_local_spacing S p₂ x hx, hb.order₂]
-  have h1 : sp S.L S.k (n + 1) * ‖E ρ x‖ ≤ c := hv ▸ hE ρ x
+    (hb : BondBlocks S n p₁ p₂ μ y) {E : Forms[S]} {c : ℝ} {ρ : Fin 4} {x : Fine[S]} (hx : x ∈ twoBlocks S p₁ p₂)
+    (hE : vectorBlockSpacing S x * ‖E ρ x‖ ≤ c) :
+    vectorBlockSpacing S x * ‖E ρ x‖ ≤ c ∧ (S.L : ℝ) ^ n * ‖(aC S • E) ρ x‖ ≤ c := by
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have ha0 : 0 < a0 S := a0_pos S
-  have hsp : sp S.L S.k (n + 1) = (S.L : ℝ) ^ (n + 1) * a0 S := by simp [sp, a0]
+  have hv : ∀ p : BPt S, p.val.1 = n + 1 ∨ p.val.1 = n → S.ef x ∈ S.Δy p.val → (S.L : ℝ) ^ n * a0 S ≤ vectorBlockSpacing S x := fun p hp hx => by
+    rw [determiningBlock_local_spacing S p x hx, show sp S.L S.k p.val.1 = (S.L : ℝ) ^ p.val.1 * a0 S by simp [sp, a0]]
+    exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hL1 (by omega)) ha0.le
   have e : ‖(aC S • E) ρ x‖ = a0 S * ‖E ρ x‖ := by
     show ‖aC S • E ρ x‖ = _
     rw [norm_smul]
     congr 1
     simp [aC, abs_of_pos ha0]
-  refine ⟨h1, ?_⟩
+  refine ⟨hE, ?_⟩
   rw [e, ← mul_assoc]
-  refine (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)).trans h1
-  rw [hsp]
-  exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hL1 (Nat.le_succ n)) ha0.le
+  exact (mul_le_mul_of_nonneg_right (hx.elim (hv p₁ hb.order₁) (hv p₂ hb.order₂)) (norm_nonneg _)).trans hE
 
-/-- The plaquettes of `U₀` on the two blocks of a bond. -/
-theorem SmallMove.plaq_blocks {G : GaugeGroup N} {S : SeqDom} {c : ℝ} {U₀ : Cfg[S]} {A H : Forms[S]} {α : ℝ}
-    (hsm : SmallMove G S c U₀ A H α) {n : ℕ} {p₁ p₂ : BPt S} {μ : Fin 4} {y : Level[S, n]}
-    (hb : BondBlocks S n p₁ p₂ μ y) (ρ ν : Fin 4) (x : Fine[S]) (h0 : x ∈ twoBlocks S p₁ p₂)
-    (h1 : x + unit _ ρ ∈ twoBlocks S p₁ p₂) (h2 : x + unit _ ν ∈ twoBlocks S p₁ p₂)
-    (h3 : x + unit _ ρ + unit _ ν ∈ twoBlocks S p₁ p₂) :
-    hs (((CoreLean.plaq U₀ ρ ν x : GLN) : Mat) - 1) ≤ α * (((S.L : ℝ) ^ 2)⁻¹) ^ n := by
-  have hα := hsm.nonneg
-  have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
-  have ha0 : 0 < a0 S := a0_pos S
-  have hsp : sp S.L S.k (n + 1) = (S.L : ℝ) ^ (n + 1) * a0 S := by simp [sp, a0]
-  have hQΩ : ∀ x ∈ twoBlocks S p₁ p₂, S.ef x ∈ S.Ω (n + 1) := by
-    rintro x (hx | hx)
-    · exact hb.order₁ ▸ RetainedSmallField.Δy_subset_Ω_of_det S p₁ hx
-    · exact hb.order₂ ▸ RetainedSmallField.Δy_subset_Ω_of_det S p₂ hx
-  by_cases hρν : ρ = ν
-  · subst hρν
-    rw [LatticePaths.plaq_self, Units.val_one, sub_self, show CoreLean.hs (0 : Mat) = 0 from SupportCont.hs_zero]
-    positivity
-  · refine (hsm.plaq (n + 1) hb.le ρ ν x hρν ⟨hQΩ _ h0, hQΩ _ h1, hQΩ _ h2, hQΩ _ h3⟩).trans ?_
-    refine mul_le_mul_of_nonneg_left ?_ hα
-    have e : a0 S / sp S.L S.k (n + 1) = ((S.L : ℝ) ^ (n + 1))⁻¹ := by
-      rw [hsp, mul_comm, div_mul_eq_div_div, div_self ha0.ne', one_div]
-    rw [e, inv_pow, inv_pow, ← pow_mul, ← pow_mul]
-    exact inv_anti₀ (by positivity) (pow_le_pow_right₀ hL1 (by omega))
-
-theorem SmallMove.alpha_le {G : GaugeGroup N} {S : SeqDom} {c : ℝ} {U₀ : Cfg[S]} {A H : Forms[S]} {α : ℝ}
-    (hs : SmallMove G S c U₀ A H α) : α ≤ c :=
+theorem GlobalMove.alpha_le {G : GaugeGroup N} {S : SeqDom} {c : ℝ} {U₀ : Cfg[S]} {A H : Forms[S]} {α : ℝ}
+    (hs : GlobalMove G S c U₀ A H α) : α ≤ c :=
   (le_mul_of_one_le_left hs.nonneg (one_le_pow₀ (by exact_mod_cast S.Lpos))).trans hs.le
 
-theorem SmallMove.mono {G : GaugeGroup N} {S : SeqDom} {c c' : ℝ} (hc : c ≤ c') {U₀ : Cfg[S]} {A H : Forms[S]} {α : ℝ}
-    (hs : SmallMove G S c U₀ A H α) : SmallMove G S c' U₀ A H α :=
-  ⟨hs.nonneg, hs.le.trans hc, hs.gauge, hs.plaq, hs.mem, fun μ x => ⟨(hs.size μ x).1.trans hc, (hs.size μ x).2.trans hc⟩⟩
+theorem GlobalMove.mono {G : GaugeGroup N} {S : SeqDom} {c c' : ℝ} (hc : c ≤ c') {U₀ : Cfg[S]} {A H : Forms[S]} {α : ℝ}
+    (hs : GlobalMove G S c U₀ A H α) : GlobalMove G S c' U₀ A H α :=
+  ⟨hs.nonneg, hs.le.trans hc, hs.gauge, hs.chart, hs.mem, fun μ x => ⟨(hs.size μ x).1.trans hc, (hs.size μ x).2.trans hc⟩⟩
 
 /-- **The boundary field along a move lies in `𝔤ᶜ`**, and in `𝔤` for real forms (`lem:boundary-transport`). -/
 theorem exists_fieldTransport_mem [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (h : ℕ) (hh : 1 ≤ h) :
     ∃ c : ℝ, 0 < c ∧ ∀ (S : SeqDom), hS S = h → 11 ≤ S.L → 2 ≤ S.mT →
       2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-      ∀ (U₀ : Cfg[S]) (A H : Forms[S]) (α : ℝ), SmallMove G S c U₀ A H α →
-      ∀ (n : ℕ) (p₁ p₂ : BPt S) (μ : Fin 4) (y : Level[S, n]), BondBlocks S n p₁ p₂ μ y →
+      ∀ (U₀ : Cfg[S]) (A H : Forms[S]) (α : ℝ), GlobalMove G S c U₀ A H α →
+      ∀ (n : ℕ) (p₁ p₂ : BPt S) (μ : Fin 4) (y : Level[S, n]), MoveBlocks S U₀ α Set.univ n p₁ p₂ μ y →
       ∀ b ∈ G.lieC, ‖b‖ ≤ 1 / 16 → fieldTransport S U₀ A H n μ y b ∈ G.lieC ∧
         ((∀ ρ x, A ρ x ∈ G.lie) → (∀ ρ x, H ρ x ∈ G.lie) → b ∈ G.lie → fieldTransport S U₀ A H n μ y b ∈ G.lie) := by
   have hG := GaugeGroup.lieInput_of_isClosed hGc
   obtain ⟨c₀, C, c₄, C₁, C₂, hc₀, hC, hT⟩ := exists_fieldTransport G hGc h hh
   obtain ⟨c₁, hc₁, hReal⟩ := exists_averaged_real G hGc h hh
-  obtain ⟨c₄', c₄'', cSmall, C₁', C₂', -, -, hcS, -, -, -, -, -, hPair⟩ := retained_admissible_pair G hGc h hh
+  obtain ⟨c₄', c₄'', cSmall, C₁', C₂', -, -, hcS, -, -, -, -, -, hPair⟩ := exists_admissiblePair_of_charts G hGc h hh
   obtain ⟨r, hr, hr4, hLog⟩ := log_mem_lie G hGc
   -- the number
   obtain ⟨c, hc, k1, k2, k3, k4, k5, k6⟩ : ∃ c : ℝ, 0 < c ∧ 3 * c ≤ c₀ ∧ 30 * c ≤ c₁ ∧ 12 * c ≤ cSmall ∧ 192 * c ≤ 1 ∧
@@ -248,11 +217,11 @@ theorem exists_fieldTransport_mem [NeZero N] (G : GaugeGroup N) (hGc : IsClosed 
   have ha0 : 0 < a0 S := a0_pos S
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   -- the statement of part (i) with the number `3c`
-  have hField : ∀ A H : Forms[S], SmallMove G S (3 * c) U₀ A H α → _ := fun A H h3 =>
+  have hField : ∀ A H : Forms[S], GlobalMove G S (3 * c) U₀ A H α → _ := fun A H h3 =>
     ((hT S hSh hL hRM U₀ A H α (h3.mono k1)).2 n p₁ p₂ μ y hB (3 * c) (by positivity) k1 fun ρ x hx _ =>
-      (hB.scaled_le (fun ρ x => (h3.size ρ x).2) ρ hx).1)
+      (hB.scaled_le hx (h3.size ρ x).2).1)
   -- the real points
-  have hre : ∀ A H : Forms[S], SmallMove G S (3 * c) U₀ A H α → (∀ ρ x, A ρ x ∈ G.lie) → (∀ ρ x, H ρ x ∈ G.lie) →
+  have hre : ∀ A H : Forms[S], GlobalMove G S (3 * c) U₀ A H α → (∀ ρ x, A ρ x ∈ G.lie) → (∀ ρ x, H ρ x ∈ G.lie) →
       fieldTransport S U₀ A H n μ y 0 ∈ G.lie := by
     intro A H h3 hA hH
     obtain ⟨-, h4⟩ := hField A H h3
@@ -276,13 +245,13 @@ theorem exists_fieldTransport_mem [NeZero N] (G : GaugeGroup N) (hGc : IsClosed 
       have h1 := Real.log_two_gt_d9
       linarith only [gA ρ x, gH ρ x, h1]
     have hα := h3.alpha_le
-    have sA := fun ρ x (hx : x ∈ twoBlocks S p₁ p₂) => (hB.scaled_le (fun ρ x => (h3.size ρ x).1) ρ hx).2
-    have sH := fun ρ x (hx : x ∈ twoBlocks S p₁ p₂) => (hB.scaled_le (fun ρ x => (h3.size ρ x).2) ρ hx).2
+    have sA := fun ρ x (hx : x ∈ twoBlocks S p₁ p₂) => (hB.scaled_le hx (h3.size ρ x).1).2
+    have sH := fun ρ x (hx : x ∈ twoBlocks S p₁ p₂) => (hB.scaled_le hx (h3.size ρ x).2).2
     have m1 := hReal S hSh hmT n hn _ U₀ h3.gauge (aC S • A) α h3.nonneg (by linarith only [hα, k2, hc])
-      (h3.plaq_blocks hB) (rl A hA) (fun ρ x hx _ => (sA ρ x hx).trans (by linarith only [k2, hc])) μ y hbl hbl'
+      hB.plaq (rl A hA) (fun ρ x hx _ => (sA ρ x hx).trans (by linarith only [k2, hc])) μ y hbl hbl'
     have m2 : averaged S (moveC (moveC U₀ (aC S • A)) (aC S • H)) n μ y ∈ G.carrier := by
       rw [moveC_moveC U₀ _ _ hsum]
-      refine hReal S hSh hmT n hn _ U₀ h3.gauge _ α h3.nonneg (by linarith only [hα, k2, hc]) (h3.plaq_blocks hB)
+      refine hReal S hSh hmT n hn _ U₀ h3.gauge _ α h3.nonneg (by linarith only [hα, k2, hc]) hB.plaq
         (fun ρ x => RetainedUnit.psi_mem_lie_ball hGc (rl H hH ρ x) (rl A hA ρ x) (hsum ρ x)) (fun ρ x hx _ => ?_)
         μ y hbl hbl'
       have h1 := CubeSmallField.norm_psi_le9 (X' := (aC S • H) ρ x) (Y' := (aC S • A) ρ x) (by linarith only [gH ρ x])
@@ -323,8 +292,8 @@ theorem exists_fieldTransport_mem [NeZero N] (G : GaugeGroup N) (hGc : IsClosed 
         linarith only [this, h1]
       have h5 := mul_le_mul_of_nonneg_left h4 hv.le
       linarith only [h5, h3]
-    have hline : ∀ t : ℂ, ‖t‖ ≤ 2 → SmallMove G S (3 * c) U₀ (pA t) (pH t) α := fun t ht =>
-      ⟨hs.nonneg, hs.le.trans (by linarith only [hc]), hs.gauge, hs.plaq, fun ρ x =>
+    have hline : ∀ t : ℂ, ‖t‖ ≤ 2 → GlobalMove G S (3 * c) U₀ (pA t) (pH t) α := fun t ht =>
+      ⟨hs.nonneg, hs.le.trans (by linarith only [hc]), hs.gauge, hs.chart, fun ρ x =>
         ⟨(GaugeGroup.lieCSubmodule hG).add_mem (GaugeGroup.lie_subset_lieC (hA₁ ρ x))
             ((GaugeGroup.lieCSubmodule hG).smul_mem t (GaugeGroup.lie_subset_lieC (hA₂ ρ x))),
           (GaugeGroup.lieCSubmodule hG).add_mem (GaugeGroup.lie_subset_lieC (hH₁ ρ x))
@@ -358,8 +327,8 @@ theorem exists_fieldTransport_mem [NeZero N] (G : GaugeGroup N) (hGc : IsClosed 
   have hx := hbl (ups_mem_blockN S hn y)
   obtain ⟨hu1, hu2⟩ := hu _ hx
   set u := pairTransformation S U₀ A H (SFCov.ups (hS S) S.mT S.k n y) with hudef
-  have hcomp : u ∈ G.complexified := (hPair S hSh hL hRM U₀ A H α hs.nonneg (hs.le.trans (by linarith only [k3, hc]))
-    hs.gauge hs.plaq hs.mem fun ρ x => ⟨(hs.size ρ x).1.trans (by linarith only [k3, hc]),
+  have hcomp : u ∈ G.complexified := (hPair S hSh U₀ A H α hs.nonneg (hs.le.trans (by linarith only [k3, hc]))
+    hs.gauge hs.chart hs.mem fun ρ x => ⟨(hs.size ρ x).1.trans (by linarith only [k3, hc]),
       (hs.size ρ x).2.trans (by linarith only [k3, hc])⟩).2 _
   have hAd : Ad u⁻¹ b ∈ G.lieC := GaugeGroup.Ad_mem_lieC_of_mem_lieCStabilizer
     (GaugeGroup.complexified_le_lieCStabilizer hG (G.complexified.inv_mem hcomp)) hb

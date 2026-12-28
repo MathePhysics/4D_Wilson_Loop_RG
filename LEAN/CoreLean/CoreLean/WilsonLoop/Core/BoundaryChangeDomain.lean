@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BoundaryChange
+public import CoreLean.WilsonLoop.Core.BoundaryBondDerivative
+public import CoreLean.WilsonLoop.GaugeGroup.LieL2
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
 
 @[expose] public section
@@ -34,7 +35,7 @@ their elementary properties.
 * `CoreLean.WilsonLoop.mem_boundaryDomain_of_forall_le`: `𝒜` contains the functions with
   `g ‖A‖_∞ ≤ t` for `t < 1/160`.
 * `CoreLean.WilsonLoop.exists_isDiffeomorphOn_boundaryChange`: `prop:boundary-change`(ii), with
-  an absolute constant `K` in the smallness condition `K h ≤ ϑ` on the boundary field (`sorry`).
+  an absolute constant `K` in the smallness condition `K h ≤ ϑ` on the boundary field.
 
 ## Implementation notes
 
@@ -183,18 +184,73 @@ ball `D_b` of the `A'` with `g ‖A'‖ < 1/64`, `ψ_b(A') = g⁻¹ Ψ(g A', -ω
 (`contDiff_boundaryCutoff`, `contDiffAt_boundaryRho`, the analyticity of `Ψ`); by
 `eq:product-lipschitz` and `|Dω_b(A')δ| ≤ (11/10) ‖φ₁'‖_∞ g ‖δ‖/ϑ`,
 `‖Dψ_b(A')δ - δ‖ ≤ (C_Ψ + 11 ‖φ₁'‖_∞/(5 ϑ)) h ‖δ‖ ≤ ‖δ‖/2`, so that `ψ_b` is injective on the
-convex set `D_b` with an invertible derivative, and its image contains the ball of the radius
-`1/(128 g)` about `ψ_b(0)`, a point of norm at most `h/g`, hence the ball `g ‖A‖ < 1/160`.  The
-derivatives of `Ψ` in its two arguments are not in the library: upstream has the derivative in
-the second argument (`CoreLean.RetainedUnit.hasFDerivAt_psiL2`) and the bound `C_Ψ = 256`
-(`CoreLean.psi_lipschitz`), with no bound on the derivatives. -/
+convex set `D_b` with an invertible derivative.  The image of `D_b` contains the ball `g ‖A‖ < 1/160`:
+`X ↦ A - (ψ_b(X) - X)` contracts the closed ball `g ‖X‖ ≤ 1/80` in the operator norm
+(`exists_boundaryBondMap_eq`; the Core uses the ball of the radius `1/(128 g)` about `ψ_b(0)`). -/
 theorem exists_isDiffeomorphOn_boundaryChange :
     ∃ K : ℝ, 0 < K ∧ ∀ {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput} {β : Type u} [Fintype β]
       {g ϑ h : ℝ} {Sb Tb : Set β} {H : β → LieSpace hG}, 0 < g → 0 < ϑ → ϑ ≤ 1 / 64 →
       (∀ b ∈ Sb, ‖val (H b)‖ ≤ h) → K * h ≤ ϑ →
       IsDiffeomorphOn ℝ ∞ (boundaryChange g ϑ Sb Tb H) (boundaryPreDomain g ϑ Sb Tb H)
         (boundaryDomain g) := by
-  sorry
+  obtain ⟨C, hC, hder⟩ := exists_norm_val_fderiv_boundaryShift_weight_sub_le.{u}
+  refine ⟨2 * C + 20, by positivity, fun {N G hG β _ g ϑ h Sb Tb H} hg hϑ hϑ' hH hK => ?_⟩
+  -- the boundary field at a bond
+  have hHK : ∀ b ∈ Sb, (2 * C + 20) * ‖val (H b)‖ ≤ ϑ := fun b hb =>
+    (mul_le_mul_of_nonneg_left (hH b hb) (by positivity)).trans hK
+  have hH1 : ∀ b, b ∈ Sb → ‖val (H b)‖ ≤ 1 / 1280 := fun b hb => by
+    have h1 := hHK b hb
+    have h2 := mul_nonneg hC.le (norm_nonneg (val (H b)))
+    linarith only [h1, h2, hϑ']
+  have hH2 : ∀ b, b ∈ Sb → ‖val (H b)‖ ≤ 1 / 64 := fun b hb => (hH1 b hb).trans (by norm_num)
+  have hD : ∀ b, ∀ X : LieSpace hG, g * ‖val X‖ < 1 / 64 → ∀ Y,
+      ‖val (fderiv ℝ (boundaryBondMap g ϑ Sb Tb H b) X Y - Y)‖ ≤ 1 / 2 * ‖val Y‖ := fun b X hX Y => by
+    by_cases hb : b ∈ Sb
+    · have h1 := hHK b hb
+      have h2 := norm_nonneg (val (H b))
+      have h3 := mul_nonneg hC.le h2
+      rw [show boundaryBondMap g ϑ Sb Tb H b = fun X => boundaryShift hG g (boundaryWeight g ϑ Tb b X) (H b) X from
+        funext fun X => boundaryBondMap_of_mem hb X]
+      refine (hder hg hϑ hϑ' (by linarith only [h1, h2, h3]) hX Y).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
+      rw [div_le_iff₀ hϑ]
+      linarith only [h1, h2]
+    · rw [show boundaryBondMap g ϑ Sb Tb H b = fun X => X from funext fun X => boundaryBondMap_of_notMem hb X, fderiv_id']
+      simp
+  -- the derivative of the product
+  have hF : ∀ A : β → LieSpace hG, (∀ b, g * ‖val (A b)‖ < 1 / 64) → ContDiffAt ℝ ∞ (boundaryChange g ϑ Sb Tb H) A := fun A hA =>
+    contDiffAt_pi.2 fun b => (contDiffAt_boundaryBondMap hg (hH2 b) (hA b) (k := ⊤)).comp A (contDiff_apply ℝ _ b).contDiffAt
+  have hopen : IsOpen {A : β → LieSpace hG | ∀ b, g * ‖val (A b)‖ < 1 / 64} := by
+    rw [Set.setOf_forall]
+    exact isOpen_iInter_of_finite fun b => isOpen_Iio.preimage (continuous_const.mul (continuous_norm_val_apply b))
+  refine ⟨?_, fun A hA => (hF A hA.1).contDiffWithinAt, ?_, ?_, fun A hA => ?_⟩
+  · exact ContinuousOn.isOpen_inter_preimage (fun A hA => (hF A hA).continuousAt.continuousWithinAt) hopen (isOpen_boundaryDomain g)
+  · intro A hA A' hA' hAA
+    exact funext fun b => injOn_boundaryBondMap hg (hH2 b) (hD b) (hA.1 b) (hA'.1 b) (congrFun hAA b)
+  · refine Set.Subset.antisymm (Set.image_subset_iff.2 fun A hA => hA.2) fun A hA => ?_
+    choose X hX hXA using fun b => exists_boundaryBondMap_eq (H := H) (Tb := Tb) (ϑ := ϑ) hg (hH2 b) (hD b) (hH1 b) (hA b)
+    have h1 : boundaryChange g ϑ Sb Tb H X = A := funext hXA
+    exact ⟨X, ⟨hX, by rw [Set.mem_preimage, h1]; exact hA⟩, h1⟩
+  · set D := fderiv ℝ (boundaryChange g ϑ Sb Tb H) A
+    have h0 : ∀ b, HasFDerivAt (boundaryBondMap g ϑ Sb Tb H b) (fderiv ℝ (boundaryBondMap g ϑ Sb Tb H b) (A b)) (A b) := fun b =>
+      ((contDiffAt_boundaryBondMap hg (hH2 b) (hA.1 b) (k := 1)).differentiableAt one_ne_zero).hasFDerivAt
+    have hb : ∀ b, HasFDerivAt (fun A : β → LieSpace hG => boundaryBondMap g ϑ Sb Tb H b (A b))
+        ((fderiv ℝ (boundaryBondMap g ϑ Sb Tb H b) (A b)).comp (ContinuousLinearMap.proj b)) A := fun b =>
+      HasFDerivAt.comp (g := boundaryBondMap g ϑ Sb Tb H b) (f := fun A : β → LieSpace hG => A b) A (h0 b)
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : β => LieSpace hG) b).hasFDerivAt
+    have hDb : ∀ Y b, D Y b = fderiv ℝ (boundaryBondMap g ϑ Sb Tb H b) (A b) (Y b) := fun Y b => by
+      open scoped LieSpace in
+      have h1 : HasFDerivAt (boundaryChange g ϑ Sb Tb H) (ContinuousLinearMap.pi fun b =>
+        (fderiv ℝ (boundaryBondMap g ϑ Sb Tb H b) (A b)).comp (ContinuousLinearMap.proj b)) A := hasFDerivAt_pi.2 hb
+      exact congrFun (DFunLike.congr_fun h1.fderiv Y) b
+    have hinj : Function.Injective D := (injective_iff_map_eq_zero D).2 fun Y hY => funext fun b => by
+      have h2 := hD b (A b) (hA.1 b) (Y b)
+      have h3 : fderiv ℝ (boundaryBondMap g ϑ Sb Tb H b) (A b) (Y b) = 0 := (hDb Y b).symm.trans (congrFun hY b)
+      rw [h3, zero_sub, map_neg, norm_neg] at h2
+      have h4 : ‖val (Y b)‖ = 0 := le_antisymm (by linarith only [h2]) (norm_nonneg _)
+      exact val_injective ((norm_eq_zero.1 h4).trans (map_zero _).symm)
+    refine ⟨(LinearEquiv.ofInjectiveEndo (D : (β → LieSpace hG) →ₗ[ℝ] (β → LieSpace hG)) hinj).toContinuousLinearEquiv, ?_⟩
+    ext Y : 1
+    rfl
 
 end WilsonLoop
 

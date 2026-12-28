@@ -60,14 +60,14 @@ variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {q : (Wal
 local notation "TT" => cubeT hM hR hq hme heM
 
 /-- **The local block bound of `G'_□`** from the kernel bound of the local inverse. -/
-theorem hGT_of [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
-    (hGpT : ∀ v, GpT hM hR hq hme heM hG U v =
+theorem hGT_of {Ωq : Set (Site (SequenceAverages.N0 S))} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
+    (hGpT : ∀ v, GpX hM hR hq hme heM Ωq hG U v =
       ((SequenceAverages.a0 S : ℝ) : ℂ) ^ 2 • piF0 hG Set.univ (Gp' (TT).toDomSeq U (Wf TT U)
-        (cubeD (S := S) hM hR hq hme heM) v))
-    {K δ : ℝ} (hk : ∀ μ (y : Bp TT), nrmB TT (Gp' (TT).toDomSeq U (Wf TT U) (cubeD (S := S) hM hR hq hme heM) μ) y ≤
+        Ωq v))
+    {K δ : ℝ} (hk : ∀ μ (y : Bp TT), nrmB TT (Gp' (TT).toDomSeq U (Wf TT U) Ωq μ) y ≤
       K * ((TT).L : ℝ) ^ (2 * ((TT).toDomSeq).sc y.1) * ∑ y' : Bp TT, Real.exp (-(δ * (TT).dF y.1 y'.1)) *
         nrmB TT μ y') :
-    BB (aB TT) (dB TT) (GpT hM hR hq hme heM hG U) (nrmB TT) (nrmB TT) Finset.univ Finset.univ
+    BB (aB TT) (dB TT) (GpX hM hR hq hme heM Ωq hG U) (nrmB TT) (nrmB TT) Finset.univ Finset.univ
       ((SequenceAverages.a0 S) ^ 2 * Real.sqrt N * K) 2 δ := by
   refine BB_univ_of fun μ y => ?_
   have hsN := Real.sqrt_nonneg (N : ℝ)
@@ -81,21 +81,21 @@ theorem hGT_of [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (Se
   ring
 
 /-- **The local block bound of `D_κG'_□`** from the kernel bound of `D_κ` of the local inverse. -/
-theorem hDGT_of [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
+theorem hDGT_of {Ωq : Set (Site (SequenceAverages.N0 S))} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
     (hU : ∀ μ x, U μ x ∈ G.complexified)
-    (hGpT : ∀ v, GpT hM hR hq hme heM hG U v =
+    (hGpT : ∀ v, GpX hM hR hq hme heM Ωq hG U v =
       ((SequenceAverages.a0 S : ℝ) : ℂ) ^ 2 • piF0 hG Set.univ (Gp' (TT).toDomSeq U (Wf TT U)
-        (cubeD (S := S) hM hR hq hme heM) v))
+        Ωq v))
     (κ : Fin 4) {K δ : ℝ}
-    (hk : ∀ μ (y : Bp TT), nrmB TT (Dfw 1 U κ (Gp' (TT).toDomSeq U (Wf TT U) (cubeD (S := S) hM hR hq hme heM) μ)) y ≤
+    (hk : ∀ μ (y : Bp TT), nrmB TT (Dfw 1 U κ (Gp' (TT).toDomSeq U (Wf TT U) Ωq μ)) y ≤
       K * ((TT).L : ℝ) ^ ((TT).toDomSeq).sc y.1 * ∑ y' : Bp TT, Real.exp (-(δ * (TT).dF y.1 y'.1)) *
         nrmB TT μ y') :
-    BB (aB TT) (dB TT) (fun g => DdL true U κ (GpT hM hR hq hme heM hG U g)) (nrmB TT) (nrmB TT) Finset.univ
+    BB (aB TT) (dB TT) (fun g => DdL true U κ (GpX hM hR hq hme heM Ωq hG U g)) (nrmB TT) (nrmB TT) Finset.univ
       Finset.univ ((SequenceAverages.a0 S) ^ 2 * Real.sqrt N * K) 1 δ := by
   refine BB_univ_of fun μ y => ?_
   have hsN := Real.sqrt_nonneg (N : ℝ)
-  have e : DdL true U κ (GpT hM hR hq hme heM hG U μ) = ((SequenceAverages.a0 S : ℝ) : ℂ) ^ 2 •
-      piF0 hG Set.univ (Dfw 1 U κ (Gp' (TT).toDomSeq U (Wf TT U) (cubeD (S := S) hM hR hq hme heM) μ)) := by
+  have e : DdL true U κ (GpX hM hR hq hme heM Ωq hG U μ) = ((SequenceAverages.a0 S : ℝ) : ℂ) ^ 2 •
+      piF0 hG Set.univ (Dfw 1 U κ (Gp' (TT).toDomSeq U (Wf TT U) Ωq μ)) := by
     rw [DdL_apply, hGpT μ]
     exact (Dd_smul' true U κ _ _).trans (congrArg _ (Dd_comm_pi hG U hU true κ _))
   refine Eq.trans_le (congrArg (fun v => nrmB TT v y) e) ?_

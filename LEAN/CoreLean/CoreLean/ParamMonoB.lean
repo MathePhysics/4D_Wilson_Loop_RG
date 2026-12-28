@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.ParamFinalE
 public import CoreLean.ParamMonoA
 
 @[expose] public section

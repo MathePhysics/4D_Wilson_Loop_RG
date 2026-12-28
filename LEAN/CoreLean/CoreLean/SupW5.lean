@@ -50,7 +50,7 @@ variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 open Classical in
 /-- **The field norms of `a₀²G'_ωf` have the walk profile at every point of `𝐁`**: by the bound of the field norm at
 the points of `□̃⁴` of the first cube (`fieldKind_bound_glue`) and its vanishing elsewhere (`walkTerm_vanishes_first`). -/
-lemma walk_profile_all (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (hM₃ : 3 ≤ S.mM)
+lemma walk_profile_all {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] (hM₃ : 3 ≤ S.mM)
     {RW : ℕ} (β : ℝ) (q : Cube S hM hR) (l : List (Cube S hM hR)) (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (hc : List.IsChain (scalarDirichletAdjacent hM hR hD) (q :: l)) (Φ : Quad S N) {F t r Bw θ δ : ℝ}
     (hF0 : 0 ≤ F) (hF : F ≤ Bw) (ht0 : 0 ≤ t) (ht : t ≤ θ) (hδr : δ ≤ r)
@@ -60,7 +60,7 @@ lemma walk_profile_all (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.
           (scalarCubeOp hM hR hme heM hD Φ.U r)) q l f) y ≤
         (SequenceAverages.a0 S)⁻¹ * F * aB S y * t ^ l.length *
           ∑ y' ∈ ptsB hM hR (WalksG.lastCube q l),
-            Real.exp (-(r * (scalarWalk hD RW (wideDom_univ S) q l hq hc).dist y.1 y'.1)) * nrmB S f y')
+            Real.exp (-(r * (scalarWalk hD RW Fact.out q l hq hc).dist y.1 y'.1)) * nrmB S f y')
     (f : Fine → Mat) (y' : Bp S) :
     retainedBlockNorm Φ.U β (.field 1) (fun _ => (((SequenceAverages.a0 S : ℝ) : ℂ) ^ 2) •
         WalksG.walkTerm (DeltaS S.toDomSeq Φ.U (Wf S Φ.U)) (hCDir (N := N) S hM hR hD)
@@ -68,20 +68,20 @@ lemma walk_profile_all (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.
           q l f) y' ≤
       Bw * θ ^ l.length * vectorBlockSpacing S y'.1 *
         ∑ z ∈ Finset.univ.filter (fun z : Bp S => z.1 ∈ enl (WalksG.lastCube q l) (0 + 4)),
-          Real.exp (-(δ * (scalarWalk hD RW (wideDom_univ S) q l hq hc).dist y'.1 z.1)) *
+          Real.exp (-(δ * (scalarWalk hD RW Fact.out q l hq hc).dist y'.1 z.1)) *
             (sourceKind (N := N) (S := S)).blk Φ.U f z := by
   have hBw0 : 0 ≤ Bw := hF0.trans hF
   have hθ0 : 0 ≤ θ := ht0.trans ht
   have hR0 : 0 ≤ Bw * θ ^ l.length * vectorBlockSpacing S y'.1 *
       ∑ z ∈ Finset.univ.filter (fun z : Bp S => z.1 ∈ enl (WalksG.lastCube q l) (0 + 4)),
-        Real.exp (-(δ * (scalarWalk hD RW (wideDom_univ S) q l hq hc).dist y'.1 z.1)) *
+        Real.exp (-(δ * (scalarWalk hD RW Fact.out q l hq hc).dist y'.1 z.1)) *
           (sourceKind (N := N) (S := S)).blk Φ.U f z :=
     mul_nonneg (mul_nonneg (mul_nonneg hBw0 (pow_nonneg hθ0 _)) (vectorBlockSpacing_pos S y'.1).le)
       (Finset.sum_nonneg fun z _ => mul_nonneg (Real.exp_pos _).le
         ((sourceKind_isBlockNorm (N := N) (S := S)).nonneg _ _ _))
   by_cases hy : y'.1 ∈ enl q 4
   · have h := fieldKind_bound_glue hM₃ Φ.U β _ f y' (WalksG.lastCube q l) (lastCube_inD q l hq hc) l.length
-      (fun z => (scalarWalk hD RW (wideDom_univ S) q l hq hc).dist y'.1 z.1) (fun z => CoreLean.WalkFamilies.RWalk.dist_nonneg _ _ _)
+      (fun z => (scalarWalk hD RW Fact.out q l hq hc).dist y'.1 z.1) (fun z => CoreLean.WalkFamilies.RWalk.dist_nonneg _ _ _)
       (hBnd f y' hy) hF0 hF ht0 ht hδr
     rw [zpow_one] at h
     exact h

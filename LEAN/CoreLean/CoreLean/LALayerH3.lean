@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LAIIFC23
 public import CoreLean.LALayerCrit
 
 @[expose] public section
@@ -61,7 +62,7 @@ theorem layer_h3 :
       {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM}
       {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw}
       {hj : n < 𝒢.S.k} {γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ : ℝ}
-      {O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
       {gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
         CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁)
           (baseSite 𝒢.S m k.1)}
@@ -76,7 +77,7 @@ theorem layer_h3 :
       -- the family of pairs with one gauge field and its critical pairs
       {Ep : Type} [NormedAddCommGroup Ep] [NormedSpace ℂ Ep] [FiniteDimensional ℂ Ep]
       (qf : Ep → PairOn (N := N) 𝒢.S Yc) {Vp : Set Ep} (hVp : IsOpen Vp)
-      (cf : ∀ t ∈ Vp, LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hj hmc hRS c (cellsOf 𝒢.S n hmn Y) (qf t))
+      (cf : ∀ t ∈ Vp, LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hj hmc hRS 𝒢.Wp c (cellsOf 𝒢.S n hmn Y) (qf t))
       (U₁ : Config N (SequenceAverages.N0 𝒢.S)) (Ff : Ep → Form1 N (SequenceAverages.N0 𝒢.S))
       (Trf : Ep → Site (SequenceAverages.N0 (TT)) → GLN)
       (hcR : ∀ t (ht : t ∈ Vp), chartReal 𝒢.S n 𝒢.Q hj hmc hRS Yc (cf t ht).chart = U₁)
@@ -94,11 +95,11 @@ theorem layer_h3 :
       ∀ i ∈ consK3 𝒢.S n, consCc 𝒢.S n mw hmw' hC hmn i ⊆ Y₀ →
       ∀ σ : Finset (Tor (ellT (TT).L (TT).mT)), σ = Y₀ \ consCc 𝒢.S n mw hmw' hC hmn i →
       ∃ OO : Set (lieCQuadSub (S := TT) G hG × 𝒢.Fld), IsOpen OO ∧
-        (⟨_, critVec_mem hG ((TT).ef ⁻¹' Yc) hFl₀ hUYc₀⟩, transA 𝒢.S n (Trf t₀) A₀) ∈ OO ∧
+        (⟨_, critVec_mem hG ((TT).ef ⁻¹' (Yc ∩ latSupport 𝒢.S 𝒢.Wp)) hFl₀ hUYc₀⟩, transA 𝒢.S n (Trf t₀) A₀) ∈ OO ∧
         (GoodQ 𝒢.S n mw hmw' hC O.hD (RW := F.RW) hmn G F.ccube F.cE F.RX γ F.β 𝒞.g r₁)
           (consCc 𝒢.S n mw hmw' hC hmn i) σ
           (Quad.move U₁ ((Ff t₀, (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))),
-            critP (TT) hG ((TT).ef ⁻¹' Yc) (AverageHolo.moveC U₁ (aC (TT) • Ff t₀))) : Q4)) (transA 𝒢.S n (Trf t₀) A₀) ∧
+            critP (TT) hG ((TT).ef ⁻¹' (Yc ∩ latSupport 𝒢.S 𝒢.Wp)) (AverageHolo.moveC U₁ (aC (TT) • Ff t₀))) : Q4)) (transA 𝒢.S n (Trf t₀) A₀) ∧
         ∀ t ∈ V', ∀ (w : lieCQuadSub (S := TT) G hG) (A : 𝒢.Fld), (w, A) ∈ OO →
           (GoodQ 𝒢.S n mw hmw' hC O.hD (RW := F.RW) hmn G F.ccube F.cE F.RX γ F.β 𝒞.g r₁)
             (consCc 𝒢.S n mw hmw' hC hmn i) σ (Quad.move U₁ (w : Q4)) A →
@@ -113,7 +114,7 @@ theorem layer_h3 :
   obtain ⟨cq, Cb, hcq, hCb, HR⟩ := WalkFamilies.rows_quad_data G hGc hN (hS R₀) h28 rM hrM
   refine hcon ⟨c₀, a, Cct, cq, Cb, hc₀, ha, hCct, hcq, hCb, ?_⟩
   clear hcon
-  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 F mw hmw' hC hj γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ O gp m₁ R₁ CS δ₀ cQ crl cΓ c₁₁
+  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 F mw hmw' hC hj γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ ΩD hWD O gp m₁ R₁ CS δ₀ cQ crl cΓ c₁₁
     cdp am α₀ α₁ cs c H W hcQ' hc₁₁ ham0 ham hF256 ρ E₀ 𝒞 hE₀ η hη hC1 hNtm hmc hRS hmn Y hY Ep _ _ _ qf Vp hVp cf U₁ Ff Trf hcR
     hcF t₀ ht₀ hFf hFl₀ hUYc₀ A₀ r₁ hr0 hra hrs hηB' hX₁
   have hsz := H.sizes
@@ -146,7 +147,7 @@ theorem layer_h3 :
   have hadm₀ : WalkFamilies.Admissible O.hD F.RW (QXT (hM := O.hM) (hR := O.hR) (N := N) G F.ccube F.cE F.RX γ F.β)
       ((TT).ef ⁻¹' tildeNeg (TT) (piSide (S := TT) 𝒢.S.mM n) 2 Yc)
       (Quad.move U₁ ((Ff t₀, (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))),
-        critP (TT) hG ((TT).ef ⁻¹' Yc) (AverageHolo.moveC U₁ (aC (TT) • Ff t₀))) : Q4)) := by
+        critP (TT) hG ((TT).ef ⁻¹' (Yc ∩ latSupport 𝒢.S 𝒢.Wp)) (AverageHolo.moveC U₁ (aC (TT) • Ff t₀))) : Q4)) := by
     rw [← critQuad_eq_move (S := TT) U₁ (Ff t₀) _, critQuad_move]
     exact hadmY₀
   -- the neighbourhoods of `critK_family_near`, cube by cube

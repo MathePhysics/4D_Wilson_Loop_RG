@@ -146,14 +146,14 @@ theorem Fsh_transport (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ Sequenc
   -- the series
   set g := restrBonds (biSsq G.hD q) f with hgdef
   have hq1 := hq.1
-  have hsq : sBonds (sq0 (ΩD := Set.univ) q) = biSsq G.hD q := by unfold biSsq; rw [if_pos hq1]
-  have hsq' : sBonds (sq0 (ΩD := Set.univ) (G.cm q)) = biSsq G.hD' (G.cm q) := by
+  have hsq : sBonds (sq0 (ΩD := G.ΩD) q) = biSsq G.hD q := by unfold biSsq; rw [if_pos hq1]
+  have hsq' : sBonds (sq0 (ΩD := G.ΩD') (G.cm q)) = biSsq G.hD' (G.cm q) := by
     unfold biSsq; rw [if_pos hq.2.1]
-  show restrBonds (sBonds (sq0 (ΩD := Set.univ) (G.cm q)))
+  show restrBonds (sBonds (sq0 (ΩD := G.ΩD') (G.cm q)))
       ((∑' ι' : Isq G.hD' RW ωY' (G.cm q), Aterm G.hD' hG m KY' ι'.1 Φ')
-        (restrBonds (sBonds (sq0 (ΩD := Set.univ) (G.cm q))) (G.transportD f))) =
-    G.transportD (restrBonds (sBonds (sq0 (ΩD := Set.univ) q))
-      ((∑' ι : Isq G.hD RW ωY q, Aterm G.hD hG m KY ι.1 Φ) (restrBonds (sBonds (sq0 (ΩD := Set.univ) q)) f)))
+        (restrBonds (sBonds (sq0 (ΩD := G.ΩD') (G.cm q))) (G.transportD f))) =
+    G.transportD (restrBonds (sBonds (sq0 (ΩD := G.ΩD) q))
+      ((∑' ι : Isq G.hD RW ωY q, Aterm G.hD hG m KY ι.1 Φ) (restrBonds (sBonds (sq0 (ΩD := G.ΩD) q)) f)))
   rw [hsq, hsq', G.restrBiS_transport hq, ← hgdef, clm_tsum_apply hs',
     clm_tsum_apply hs, ← eI.tsum_eq]
   have hsg : Summable fun ι : Isq G.hD RW ωY q => Aterm G.hD hG m KY ι.1 Φ g :=
@@ -176,31 +176,31 @@ theorem Γsh_transport (hsm : 2 * (RW + 9 + 1) * G.S.L ^ (G.mw + G.n) ≤ Sequen
     (hs : Summable fun ι : Isq G.hD RW ωY q => Aterm G.hD hG m KY ι.1 Φ)
     (hs' : Summable fun ι' : Isq G.hD' RW ωY' (G.cm q) => Aterm G.hD' hG m KY' ι'.1 Φ') (f : LBond G.T → Mat) :
     Γsh G.hD' RW hG m KY' ωY' (G.cm q) Φ' (G.transportD f) = G.transportD (Γsh G.hD RW hG m KY ωY q Φ f) := by
-  have hsq : sBonds (sq0 (ΩD := Set.univ) q) = biSsq G.hD q := by unfold biSsq; rw [if_pos hq.1]
-  have hsq' : sBonds (sq0 (ΩD := Set.univ) (G.cm q)) = biSsq G.hD' (G.cm q) := by
+  have hsq : sBonds (sq0 (ΩD := G.ΩD) q) = biSsq G.hD q := by unfold biSsq; rw [if_pos hq.1]
+  have hsq' : sBonds (sq0 (ΩD := G.ΩD') (G.cm q)) = biSsq G.hD' (G.cm q) := by
     unfold biSsq; rw [if_pos hq.2.1]
   have hRi : ∀ (A : Set (LBond G.T)) u, restrBonds (N := N) A (restrBonds A u) = restrBonds A u := fun A u =>
     congrArg (fun T => T u) (restr_idem (N := N) A)
   have hRi' : ∀ (A : Set (LBond G.T')) u, restrBonds (N := N) A (restrBonds A u) = restrBonds A u := fun A u =>
     congrArg (fun T => T u) (restr_idem (N := N) A)
-  show gamOf (sBonds (sq0 (ΩD := Set.univ) (G.cm q))) (Fsh G.hD' RW hG m KY' ωY' (G.cm q) Φ') (G.transportDl f) =
-    G.transportDl (gamOf (sBonds (sq0 (ΩD := Set.univ) q)) (Fsh G.hD RW hG m KY ωY q Φ) f)
+  show gamOf (sBonds (sq0 (ΩD := G.ΩD') (G.cm q))) (Fsh G.hD' RW hG m KY' ωY' (G.cm q) Φ') (G.transportDl f) =
+    G.transportDl (gamOf (sBonds (sq0 (ΩD := G.ΩD) q)) (Fsh G.hD RW hG m KY ωY q Φ) f)
   rw [hsq, hsq']
   refine gamOf_transport G.transportDl _ _ _ _ (fun v => (G.restrBiS_transport hq v).symm) (fun v => ?_) (fun w => ?_)
     (fun v => G.Fsh_transport hG m hsm hA hq hg h32 h32' hΦ hE hs hs' v) (fun w hw => G.biS_surj hq w hw)
     (fun u hu h0 => G.biS_inj hq u hu h0) f
-  · show restrBonds (biSsq G.hD q) (restrBonds (sBonds (sq0 (ΩD := Set.univ) q))
+  · show restrBonds (biSsq G.hD q) (restrBonds (sBonds (sq0 (ΩD := G.ΩD) q))
         ((∑' ι : Isq G.hD RW ωY q, Aterm G.hD hG m KY ι.1 Φ)
-          (restrBonds (sBonds (sq0 (ΩD := Set.univ) q)) (restrBonds (biSsq G.hD q) v)))) =
-      restrBonds (sBonds (sq0 (ΩD := Set.univ) q))
-        ((∑' ι : Isq G.hD RW ωY q, Aterm G.hD hG m KY ι.1 Φ) (restrBonds (sBonds (sq0 (ΩD := Set.univ) q)) v))
+          (restrBonds (sBonds (sq0 (ΩD := G.ΩD) q)) (restrBonds (biSsq G.hD q) v)))) =
+      restrBonds (sBonds (sq0 (ΩD := G.ΩD) q))
+        ((∑' ι : Isq G.hD RW ωY q, Aterm G.hD hG m KY ι.1 Φ) (restrBonds (sBonds (sq0 (ΩD := G.ΩD) q)) v))
     rw [hsq, hRi, hRi]
-  · show restrBonds (biSsq G.hD' (G.cm q)) (restrBonds (sBonds (sq0 (ΩD := Set.univ) (G.cm q)))
+  · show restrBonds (biSsq G.hD' (G.cm q)) (restrBonds (sBonds (sq0 (ΩD := G.ΩD') (G.cm q)))
         ((∑' ι' : Isq G.hD' RW ωY' (G.cm q), Aterm G.hD' hG m KY' ι'.1 Φ')
-          (restrBonds (sBonds (sq0 (ΩD := Set.univ) (G.cm q))) (restrBonds (biSsq G.hD' (G.cm q)) w)))) =
-      restrBonds (sBonds (sq0 (ΩD := Set.univ) (G.cm q)))
+          (restrBonds (sBonds (sq0 (ΩD := G.ΩD') (G.cm q))) (restrBonds (biSsq G.hD' (G.cm q)) w)))) =
+      restrBonds (sBonds (sq0 (ΩD := G.ΩD') (G.cm q)))
         ((∑' ι' : Isq G.hD' RW ωY' (G.cm q), Aterm G.hD' hG m KY' ι'.1 Φ')
-          (restrBonds (sBonds (sq0 (ΩD := Set.univ) (G.cm q))) w))
+          (restrBonds (sBonds (sq0 (ΩD := G.ΩD') (G.cm q))) w))
     rw [hsq', hRi', hRi']
 
 end WGrid

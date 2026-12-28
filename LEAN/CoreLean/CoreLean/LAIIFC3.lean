@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.LAFieldNear
+public import CoreLean.DT2
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

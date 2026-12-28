@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CollectedTerms
 public import CoreLean.WilsonLoop.Core.InitialDensity
 
 @[expose] public section
@@ -28,31 +29,30 @@ from `def:density`:
 * `CoreLean.WilsonLoop.Density.HistoryIndexing`: the indices of the terms of a density.
 * `CoreLean.WilsonLoop.TermAction.tildeConst`: the number `Ẽ_t` of `def:local-density`.
 * `CoreLean.WilsonLoop.Density.HistoryIndexing.Glues`: the condition (G₀).
-* `CoreLean.WilsonLoop.Density.HistoryIndexing.SatisfiesL`: the condition (L), partial (see
-  below); `Density.HistoryIndexing.IsLocal`: (L) and (G₀), "local with the width `w`".
+* `CoreLean.WilsonLoop.BoundaryFamily.SameTermAt`, `RTermFamily.collectedDomain`: two boundary terms are the
+  same function; the domain of a collected boundary term.
+* `CoreLean.WilsonLoop.Density.HistoryIndexing.SatisfiesL`: the condition (L);
+  `Density.HistoryIndexing.IsLocal`: (L) and (G₀), "local with the width `w`".
 * `CoreLean.WilsonLoop.CoreTerm.boundaryCount`, `CoreTerm.HasCountableBoundaryTerms`,
   `Density.HasCountableBoundaryTerms`: `eq:countable`.
 
 ## Main results
 
 * `CoreLean.WilsonLoop.Density.HistoryIndexing.label_eq_of_index_eq`: the label of a term is a
-  function of its index; `Density.HistoryIndexing.agreeNear_self`.
+  function of its index.
 * `CoreLean.WilsonLoop.Density.hasCountableBoundaryTerms_initial`,
-  `Density.glues_initialIndexing`: the density `ϱ₀` has countable boundary terms, and its
-  indexing by the empty history satisfies (G₀).
+  `Density.isLocal_initialIndexing`: the density `ϱ₀` has countable boundary terms, and with its
+  indexing by the empty history it is local with every width.
 
 ## Implementation notes
 
-* **The condition (L) is partial** (ledger #112, with a gate: no theorem takes `SatisfiesL` or
-  `IsLocal` as a hypothesis until it is complete).  Stated: the sets `Ω_j`, `Λ_j`, `S_j` agree in
-  `K^{∼(w-1)}`; the components of `Z_n` in `K` are components of both terms with the same measures
-  on the same fields (`DensityTerm.ComponentForm.SameOn`); the `𝐑`-terms with support in `K` are
-  terms of the other, with the same function; the boundary and relic terms with support in `K` are
-  terms of the other, **compared by their supports only**; and `Ẽ_t − Ẽ_{t'}` is a sum of local
-  numbers.  Not stated: that the boundary and relic terms with support in `K` have the same
-  *functions* (they depend on the pending variables of the relic regions, which are a type of each
-  term here, not fields located in their regions), and the clause on the collected boundary terms
-  (`def:collection`(ii), not yet defined; ledger #113).
+* **The condition (L)** compares functions.  A boundary or relic term with support in `K` may depend on the
+  pending variables of the relic regions, which are a type of each term here.  The pending variables of two terms are
+  compared at fields which correspond at the components of `Z_n` in `K`, under one choice of the equivalences of
+  `DensityTerm.ComponentForm.SameOn`: at such fields, in the history sets of the terms, the two boundary terms, and the
+  two relic terms, have the same domain and the same values there, as functions of the pair, of the fluctuation fields, of
+  the rotation, and of the boundary field.  The collected boundary terms of `def:collection`(ii) are functions of the pairs
+  on their domain `X̂`; they are compared where the terms which they collect are defined.
 * The marks form a type with a trivial mark; the Core's marks are a finite set, which the
   definitions here do not use.  That the label of a term is a function of its index
   (`def:local-density`) follows from the injectivity of the indexing.
@@ -172,6 +172,30 @@ theorem tildeConst_of_ord_zero (ℓ : Label C 0) : T.tildeConst D ℓ a hG = T.c
 
 end TermAction
 
+/-! ### Terms with the same function -/
+
+/-- **Two boundary terms are the same function** (Core, `def:local-density`(L): "is a term of the other, with the same
+function"), at the domains `X` and `X'` and at values `p` and `p'` of their pending variables: they have the same support, they
+are defined at the same pairs, rotations, and boundary fields for every fluctuation field, and they have the same values
+there. -/
+def BoundaryFamily.SameTermAt {n : ℕ} [NeZero n] {π : CubeGrid n} {j : ℕ} {P P' : Type*} (B : BoundaryFamily N π j P)
+    (B' : BoundaryFamily N π j P') (X X' : Finset π.Idx) (p : P) (p' : P') : Prop :=
+  ∃ h : B'.support X' = B.support X, ∀ F q r b,
+    ((q, r, b) ∈ B.domain X F p ↔ (q.restrict h.subset, r, b) ∈ B'.domain X' F p') ∧
+      ((q, r, b) ∈ B.domain X F p → B X q F p r b = B' X' (q.restrict h.subset) F p' r b)
+
+theorem BoundaryFamily.SameTermAt.refl {n : ℕ} [NeZero n] {π : CubeGrid n} {j : ℕ} {P : Type*} (B : BoundaryFamily N π j P)
+    (X : Finset π.Idx) (p : P) : B.SameTermAt B X X p p :=
+  ⟨rfl, fun _ _ _ _ ↦ ⟨Iff.rfl, fun _ ↦ rfl⟩⟩
+
+open Classical in
+/-- **The domain of the collected boundary term** of `X̂` (Core, `def:collection`(ii)): the pairs on `X̂` whose restrictions lie in
+the domains of all the terms which are collected into it. -/
+def RTermFamily.collectedDomain {C : CubeSystem} {j : ℕ} {hj : j ≤ C.k} (R : RTermFamily N (C.pi j hj)) {n : ℕ} (ℓ : Label C n)
+    (D : ℕ) (h : j + D ≤ C.k) (Xh : Finset (C.pi (j + D) h).Idx) : Set (PairOn N ((C.pi (j + D) h).unionSites Xh)) :=
+  {q | ∀ X ∈ (CubeSystem.collectedFrom C j D h Xh).filter fun X ↦ (C.pi j hj).unionSites X ⊆ ℓ.innerΛ j hj,
+    ∃ hX : R.sites X ⊆ (C.pi (j + D) h).unionSites Xh, q.restrict hX ∈ R.domain X}
+
 /-! ### The conditions (G₀) and (L) -/
 
 namespace Density
@@ -206,10 +230,9 @@ terms and the local numbers `e`:
 * the sets of the two labels agree in `K^{∼(w-1)}`;
 * the components of `Z_n` in `K` of the first term are components of the second, with the same
   measures on the same fields;
-* the `𝐑`-terms of the first term with support in `K` are terms of the second, with the same
-  function;
-* the boundary terms and the relic terms of the first term with support in `K` are terms of the
-  second, **with the same supports** (partial, ledger #112: the functions are not compared);
+* the `𝐑`-terms, the boundary terms, the relic terms, and the collected boundary terms of the first term
+  with support in `K` are terms of the second, with the same function, the pending variables being those
+  of fields which correspond at the components in `K`;
 * `Ẽ_t − Ẽ_{t'}` is the sum over the slots `(i, □)` with `□ ⊄ K` of
   `e(i, □; 𝔥_t) − e(i, □; 𝔥_{t'})`. -/
 structure AgreeNear (c : DensityConstants C G) (f : ∀ t, (ϱ.term t).ComponentForm) (w : ℕ)
@@ -218,54 +241,55 @@ structure AgreeNear (c : DensityConstants C G) (f : ∀ t, (ϱ.term t).Component
   /-- The sets of the two labels agree in `K^{∼(w-1)}`. -/
   labelSets : (ϱ.term t).label.AgreeIn (ϱ.term t').label
     ((C.r n hn).unionSites (Cubes.enlargeIter (w - 1) K))
-  /-- The components of `Z_n` in `K` are the same, with the same measures on the same fields. -/
-  components : ∀ X ∈ (ϱ.term t).label.largeComponents,
-    (C.pi n hn).unionSites X ⊆ (C.r n hn).unionSites K → Nonempty ((f t).SameOn (f t') X)
   /-- The `𝐑`-terms with support in `K` are terms of the other, with the same function. -/
   rTerm : ∀ (j : Fin n), ∀ X ∈ (ϱ.term t).action.rDomains (ϱ.term t).label j,
     ((ϱ.term t).rFamily j).sites X ⊆ (C.r n hn).unionSites K →
       X ∈ (ϱ.term t').action.rDomains (ϱ.term t').label j ∧
         ((ϱ.term t).rFamily j).SameTermAt ((ϱ.term t').rFamily j) X
-  /-- The boundary terms with support in `K` are terms of the other term, with the same support. -/
+  /-- The domains of the boundary terms with support in `K` are domains of boundary terms of the other term. -/
   boundary : ∀ (j : Fin n), ∀ X ∈ (ϱ.term t).label.boundaryDomains j,
-    ((ϱ.term t).bFamily j).support X ⊆ (C.r n hn).unionSites K →
-      X ∈ (ϱ.term t').label.boundaryDomains j ∧
-        ((ϱ.term t').bFamily j).support X = ((ϱ.term t).bFamily j).support X
-  /-- The relic terms with support in `K` are relic terms of the other term, with the same marked
-  cube and support. -/
+    ((ϱ.term t).bFamily j).support X ⊆ (C.r n hn).unionSites K → X ∈ (ϱ.term t').label.boundaryDomains j
+  /-- The relic regions whose terms have their support in `K` are relic regions of the other term. -/
   relic : ∀ r (hr : r ∈ (ϱ.term t).label.relics),
-    ((ϱ.term t).relicTerm r hr).term.support {((ϱ.term t).relicTerm r hr).cube} ⊆
-        (C.r n hn).unionSites K →
-      ∃ hr' : r ∈ (ϱ.term t').label.relics,
-        ((ϱ.term t').relicTerm r hr').cube = ((ϱ.term t).relicTerm r hr).cube ∧
-          ((ϱ.term t').relicTerm r hr').term.support {((ϱ.term t').relicTerm r hr').cube} =
-            ((ϱ.term t).relicTerm r hr).term.support {((ϱ.term t).relicTerm r hr).cube}
+    ((ϱ.term t).relicTerm r hr).term.support {((ϱ.term t).relicTerm r hr).cube} ⊆ (C.r n hn).unionSites K →
+      r ∈ (ϱ.term t').label.relics
+  /-- The components of `Z_n` in `K` are the same, with the same measures on the same fields; and at fields which
+  correspond at these components the boundary terms and the relic terms with support in `K` are the same functions. -/
+  fields : ∃ s : ∀ X ∈ (ϱ.term t).label.largeComponents,
+      (C.pi n hn).unionSites X ⊆ (C.r n hn).unionSites K → (f t).SameOn (f t') X,
+    ∀ x ∈ (ϱ.term t).history, ∀ x' ∈ (ϱ.term t').history,
+      (∀ X hX hXK, ((f t').split x').2 ⟨X, (s X hX hXK).mem'⟩ = (s X hX hXK).equiv (((f t).split x).2 ⟨X, hX⟩)) →
+        (∀ (j : Fin n), ∀ X ∈ (ϱ.term t).label.boundaryDomains j,
+          ((ϱ.term t).bFamily j).support X ⊆ (C.r n hn).unionSites K →
+            ((ϱ.term t).bFamily j).SameTermAt ((ϱ.term t').bFamily j) X X ((ϱ.term t).pending x) ((ϱ.term t').pending x')) ∧
+        ∀ r (hr : r ∈ (ϱ.term t).label.relics) (hr' : r ∈ (ϱ.term t').label.relics),
+          ((ϱ.term t).relicTerm r hr).term.support {((ϱ.term t).relicTerm r hr).cube} ⊆ (C.r n hn).unionSites K →
+            ((ϱ.term t').relicTerm r hr').cube = ((ϱ.term t).relicTerm r hr).cube ∧
+              ((ϱ.term t).relicTerm r hr).term.SameTermAt ((ϱ.term t').relicTerm r hr').term
+                {((ϱ.term t).relicTerm r hr).cube} {((ϱ.term t').relicTerm r hr').cube} ((ϱ.term t).pending x) ((ϱ.term t').pending x')
+  /-- The collected boundary terms of the domains `X̂` in `K` (Core, `def:collection`(ii)) are collected boundary terms of
+  the other term, with the same function. -/
+  collected : ∀ (j : Fin n) (h : (j : ℕ) + 1 + c.collection.depth C ((j : ℕ) + 1) ≤ n)
+    (Xh : Finset (C.pi ((j : ℕ) + 1 + c.collection.depth C ((j : ℕ) + 1)) (h.trans hn)).Idx),
+    Xh ∈ Cubes.domains (C.pi ((j : ℕ) + 1 + c.collection.depth C ((j : ℕ) + 1)) (h.trans hn)).num →
+    ¬ Disjoint ((C.pi _ (h.trans hn)).unionSites Xh) ((ϱ.term t).label.Ω ((j : ℕ) + 1 + c.collection.depth C ((j : ℕ) + 1))) →
+    (C.pi _ (h.trans hn)).unionSites Xh ⊆ (C.r n hn).unionSites K →
+      ¬ Disjoint ((C.pi _ (h.trans hn)).unionSites Xh) ((ϱ.term t').label.Ω ((j : ℕ) + 1 + c.collection.depth C ((j : ℕ) + 1))) ∧
+        ∀ q, (q ∈ ((ϱ.term t).rFamily j).collectedDomain (ϱ.term t).label _ (h.trans hn) Xh ↔
+            q ∈ ((ϱ.term t').rFamily j).collectedDomain (ϱ.term t').label _ (h.trans hn) Xh) ∧
+          (q ∈ ((ϱ.term t).rFamily j).collectedDomain (ϱ.term t).label _ (h.trans hn) Xh →
+            ((ϱ.term t).rFamily j).collectedBoundary (ϱ.term t).label _ (h.trans hn) Xh q =
+              ((ϱ.term t').rFamily j).collectedBoundary (ϱ.term t').label _ (h.trans hn) Xh q)
   /-- `Ẽ_t − Ẽ_{t'}` is a sum of the local numbers `e` over the slots outside `K`. -/
   tildeConst : (ϱ.term t).action.tildeConst ϱ.couplings (ϱ.term t).label (C.spacing 0) c.hG -
       (ϱ.term t').action.tildeConst ϱ.couplings (ϱ.term t').label (C.spacing 0) c.hG =
     ∑ q ∈ univ.filter fun q : C.HistorySlot n hn ↦ ¬ q.sites ⊆ (C.r n hn).unionSites K,
       (e q (I.index t) - e q (I.index t'))
 
-/-- A term agrees with itself near every union of cubes. -/
-theorem agreeNear_self (c : DensityConstants C G) (f : ∀ t, (ϱ.term t).ComponentForm) (w : ℕ)
-    (e : C.HistorySlot n hn → (C.HistorySlot n hn → A) → ℂ) (K : Finset (C.r n hn).Idx)
-    (t : ϱ.Index) : I.AgreeNear c f w e K t t where
-  labelSets := Label.AgreeIn.refl _ _
-  components _ hX _ := ⟨DensityTerm.ComponentForm.SameOn.refl (f t) hX⟩
-  rTerm _ _ hX _ := ⟨hX, RTermFamily.SameTermAt.refl _ _⟩
-  boundary _ _ hX _ := ⟨hX, rfl⟩
-  relic _ hr _ := ⟨hr, rfl, rfl⟩
-  tildeConst := by simp
-
 /-- **The condition (L) of `def:local-density` with the width `w`** (the Core's `c`), for the
 component forms `f` of the terms: there are numbers `e(i, □; 𝔥)` which depend on the index `𝔥`
 only through its values at the slots with cubes in `□^{∼w}`, such that any two terms whose
-indices agree on `K^{∼w}`, for a union `K` of cubes of `𝗋_n`, agree near `K` (`AgreeNear`).
-
-**Partial** (ledger #112): the boundary and relic terms with support in `K` are compared by their
-supports only, not by their functions, and the clause on the collected boundary terms is missing
-(ledger #113; see the module docstring).  Gate: no theorem takes `SatisfiesL` as a hypothesis
-until it is complete. -/
+indices agree on `K^{∼w}`, for a union `K` of cubes of `𝗋_n`, agree near `K` (`AgreeNear`). -/
 def SatisfiesL (c : DensityConstants C G) (f : ∀ t, (ϱ.term t).ComponentForm) (w : ℕ) : Prop :=
   ∃ e : C.HistorySlot n hn → (C.HistorySlot n hn → A) → ℂ,
     (∀ q 𝔥 𝔥', C.AgreeOn (q.nbhd w) 𝔥 𝔥' → e q 𝔥 = e q 𝔥') ∧
@@ -274,8 +298,7 @@ def SatisfiesL (c : DensityConstants C G) (f : ∀ t, (ϱ.term t).ComponentForm)
           I.AgreeNear c f w e K t t'
 
 /-- **The density is local with the width `w`** (Core, `def:local-density`): `w ≥ 1`, and the
-conditions (L) (`SatisfiesL`, partial: boundary and relic terms compared by their supports only,
-ledger #112) and (G₀) (`Glues`) hold. -/
+conditions (L) (`SatisfiesL`) and (G₀) (`Glues`) hold. -/
 def IsLocal (c : DensityConstants C G) (f : ∀ t, (ϱ.term t).ComponentForm) (w : ℕ) : Prop :=
   1 ≤ w ∧ I.SatisfiesL c f w ∧ I.Glues w
 
@@ -386,6 +409,24 @@ def initialIndexing (g : ℕ → ℝ) (A : Type) (a : A) :
 theorem glues_initialIndexing (g : ℕ → ℝ) (A : Type) (a : A) (w : ℕ) :
     (initialIndexing (C := C) (G := G) g A a).Glues w :=
   fun t₁ _ _ _ ↦ ⟨t₁, funext fun q ↦ q.1.elim0⟩
+
+/-- **The density `ϱ₀` is local with every width `w ≥ 1`**: it has one term, without components, and without terms at the
+scales `j ≥ 1`. -/
+theorem isLocal_initialIndexing [NeZero N] (g : ℕ → ℝ) (A : Type) (a : A) (c : DensityConstants C G)
+    (f : ∀ t, ((initial (C := C) (G := G) g).term t).ComponentForm) {w : ℕ} (hw : 1 ≤ w) :
+    (initialIndexing (C := C) (G := G) g A a).IsLocal c f w := by
+  refine ⟨hw, ⟨fun _ _ ↦ 0, fun _ _ _ _ ↦ rfl, fun K t t' _ ↦ ?_⟩, glues_initialIndexing g A a w⟩
+  have h0 : ((initial (C := C) (G := G) g).term t).label.largeComponents = ∅ :=
+    Label.largeComponents_eq_empty_of_Z_eq_empty ((initial (C := C) (G := G) g).term t).label.Z_zero
+  exact
+  { labelSets := Label.AgreeIn.refl _ _
+    rTerm := fun j ↦ j.elim0
+    boundary := fun j ↦ j.elim0
+    relic := fun _ hr _ ↦ hr
+    fields := ⟨fun X hX ↦ absurd (h0 ▸ hX) (Finset.notMem_empty X), fun _ _ _ _ _ ↦
+      ⟨fun j ↦ j.elim0, fun _ hr ↦ absurd hr (Finset.notMem_empty _)⟩⟩
+    collected := fun j ↦ j.elim0
+    tildeConst := (sub_self _).trans (Finset.sum_eq_zero fun _ _ ↦ sub_self _).symm }
 
 end Density
 

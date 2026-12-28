@@ -1,11 +1,9 @@
 module
 
+public import CoreLean.UnitFormDomains
 public import CoreLean.LPV3d
 public import CoreLean.BGA3
-public import CoreLean.UnitFormDomains
-public import CoreLean.BlockExtensionFinal
-public import CoreLean.LP4a
-public import CoreLean.WalkBondAd
+public import CoreLean.NearDataY
 public import CoreLean.GridTransport
 public import CoreLean.GridRegion
 
@@ -197,25 +195,27 @@ theorem crit_pair_admissible (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
   ∀ hC : RetainedBaseCells (oldSeq S n) mw,
   let T' := walkSeq S n mw hmw hC
   ∀ (hM : 12 ≤ T'.L ^ T'.mM) (hR : 12 * T'.L ≤ T'.R)
-    (hD : GridDirichlet T' hM hR (Set.univ : Set (Tor (ellT T'.L T'.mT)))),
+    {ΩD : Set (Tor (ellT (T').L (T').mT))} (hD : GridDirichlet T' hM hR ΩD) [Fact (S.IsWide ΩD)],
   ∀ (ccube cE cGam cGam' γ β : ℝ) (RX : ℕ), 0 < cGam' → cGam' ≤ cGam → cGam ≤ cE → cE ≤ ccube →
     ccube ≤ 1 / 48 → 0 < γ → 0 < β → β < 1 →
   ∀ Y : Set (Tor (ellT S.L S.mT)), IsCubeUnion S (gridSide S (S.L ^ S.mM) n) Y →
+  ∀ Ys : Set (Tor (ellT S.L S.mT)), LayerSupport S Y Ys →
+  ∀ W : Set (Site (SequenceAverages.N0 S)), IsWalkSupport S n mw RW ΩD W → Y ∩ latSupport S W ⊆ Ys →
   let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
   let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-  let Yf := SeqDom.ef TY ⁻¹' Y
+  let Yf := SeqDom.ef TY ⁻¹' Ys
   ∀ α₀ α₁ : ℝ, 0 < α₀ → 0 < α₁ → (S.L : ℝ) ^ S.mM * (α₀ + α₁) ≤ cdl →
   ∀ (U V : SupportedConfig TY Yf N) (A' : supportBondSet TY Yf → Mat),
     (∀ b, U b ∈ G.carrier) → (∀ b, V b = expU ((Complex.I * aC TY) • A' b) * U b) → (∀ b, A' b ∈ G.lieC) →
-    (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) μ ν x →
+    (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) μ ν x →
       hs ((plaq (supportedConfigValue TY Yf U) μ ν x : Mat) - 1) ≤ α₀ * (a0 S / sp S.L S.k i) ^ 2) →
-    (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) →
+    (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) →
       sp S.L S.k i * ‖A' b‖ ≤ α₁) →
-  ∀ d : SupportChart hG SY Q.P Q.m₁_le Y U V,
+  ∀ d : SupportChart hG SY Q.P Q.m₁_le Ys U V,
   let Ym := SeqDom.ef T' ⁻¹' tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y
   let UY : Config N (SequenceAverages.N0 T') := d.critical
   let pY : Form1 N (SequenceAverages.N0 T') :=
-    fun μ x => if IsInteriorBond T' (SeqDom.ef T' ⁻¹' Y) μ x then current (aC T') hG UY μ x else 0
+    fun μ x => if IsInteriorBond T' (SeqDom.ef T' ⁻¹' Ys) μ x then current (aC T') hG UY μ x else 0
   let Mstar : ℝ := (2 * RW + 20) * S.L * (S.L : ℝ) ^ mw + 2 * (S.L : ℝ) ^ Q.P.m₁
   ∀ cu : ℝ, 0 ≤ cu →
   (∀ q, (toDomainsDirichlet T' hM hR hD).InD q → enl q 9 ⊆ Ym → ∀ (μ : Fin 4) (x : Site (SequenceAverages.N0 T')),
@@ -226,7 +226,7 @@ theorem crit_pair_admissible (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
     WalkFamilies.Admissible hD RW (QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β) Ym
       ⟨UY, 0, 0, pY⟩ ∧
     WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) Ym ⟨UY, 0, 0, pY⟩ ∧
-    ∀ j m : ℕ, m ≤ j → ∀ γ' : List (Bond (SequenceAverages.N0 T')),
+    ∀ j m : ℕ, 1 ≤ j → m ≤ j → ∀ γ' : List (Bond (SequenceAverages.N0 T')),
       (∀ b ∈ γ', SeqDom.ef T' b.site ∈ tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y ∧
         SeqDom.ef T' b.plus ∈ tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y ∧
         SeqDom.ef T' b.site ∈ S.Ω j ∧ SeqDom.ef T' b.plus ∈ S.Ω j) →
@@ -243,17 +243,17 @@ theorem crit_pair_admissible (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
     have : Cdl₀ * cdl ≤ Cdl₀ * (1 / (8 * Cdl₀)) := mul_le_mul_of_nonneg_left h hCdl₀.le
     rwa [show Cdl₀ * (1 / (8 * Cdl₀)) = 1 / 8 by field_simp] at this
   refine ⟨cdl, Cdl₁, c5', B2', ϱs, Cdl₀, hcdl, hCdl₁, hc5', hB2', hCdl₀, ?_⟩
-  intro S n Q hSL hSame hϱ hn hS2 h27 hmc hM2 hT10 mw RW hmw hMw hRW hϱs hC T' hM hR hD ccube cE cGam cGam' γ β RX
-    hc0' hc1' hc2' hc3' hc48 hγ hβ hβ1 Y hY SY TY Yf α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hV hA'lie hPl0 hA0 d Ym UY
+  intro S n Q hSL hSame hϱ hn hS2 h27 hmc hM2 hT10 mw RW hmw hMw hRW hϱs hC T' hM hR ΩD hD hWD ccube cE cGam cGam' γ β RX
+    hc0' hc1' hc2' hc3' hc48 hγ hβ hβ1 Y hY Ys hYs W hWs hYW SY TY Yf α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hV hA'lie hPl0 hA0 d Ym UY
     pY Mstar cu hcu hunit hz1 hz2 hz3 hJγ
   -- the admissibility of the quadruple of `lem:layer-pair`(vi) at `z = 0`
   have hn0 : (1 : ℝ) + ‖(0 : ℂ)‖ = 1 := by rw [norm_zero, add_zero]
   obtain ⟨hAdm, -⟩ := hVI S n Q hSL hSame hϱ hn hS2 h27 hmc hM2 hT10 mw RW hmw hMw hRW hϱs hC hM hR hD ccube cE cGam
-    cGam' γ β RX hc0' hc1' hc2' hc3' hc48 hγ hβ hβ1 Y hY α₀ α₁ hα₀ hα₁ (hsmall.trans hc1) U V A' hUG hV hA'lie hPl0
+    cGam' γ β RX hc0' hc1' hc2' hc3' hc48 hγ hβ hβ1 Y hY Ys hYs W hWs hYW α₀ α₁ hα₀ hα₁ (hsmall.trans hc1) U V A' hUG hV hA'lie hPl0
     hA0 d 0 hz1 (by rw [hn0, mul_one]; exact hz2) (by rw [hn0, mul_one]; exact hz3)
   -- the current bound of `lem:layer-pair`(i) on `Y^{∼−1}`
   have hVeq : V = supportMove U A' := funext hV
-  obtain ⟨-, hall⟩ := hI cdl Cdl₀ hcdl hc0 le_rfl hCc S n Q hSL hSame hϱ hn hS2 h27 hmc hM2 Y hY α₀ α₁ hα₀ hα₁
+  obtain ⟨-, hall⟩ := hI cdl Cdl₀ hcdl hc0 le_rfl hCc S n Q hSL hSame hϱ hn hS2 h27 hmc hM2 Y hY Ys hYs α₀ α₁ hα₀ hα₁
     hsmall U V A' hUG hA'lie hVeq hPl0 hA0
   obtain ⟨-, -, -, -, hCa, -, hfield, -, hcur⟩ := hall d
   -- `Y^{∼−2} ⊂ Y^{∼−1} ⊂ Y`
@@ -262,6 +262,13 @@ theorem crit_pair_admissible (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
   have hp := ellT_eq_gridSide S (m := S.mM) (j := n) (by have := S.mM_le; omega)
   have h21 : ∀ z, z ∈ tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y → z ∈ tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y :=
     fun z hz => tilde_tildeNeg_two S hs hMpos hp Y (Or.inl hz)
+  have hmM1 : 1 ≤ S.mM := by
+    by_contra h0
+    have h00 : S.mM = 0 := by omega
+    rw [h00, pow_zero] at hM2
+    have h1 : 0 < S.L ^ Q.mc := pow_pos S.Lpos _
+    have h2 : 2 * (27 + S.L) ≤ 2 * (27 + S.L) * S.L ^ Q.mc := Nat.le_mul_of_pos_right _ h1
+    omega
   -- the size of the second entry on the cubes of the walks in `Y^{∼−2}`
   have hvx : ∀ q, (toDomainsDirichlet T' hM hR hD).InD q → enl q 9 ⊆ Ym →
       vxSize q β (⟨UY, 0, 0, pY⟩ : Quad T' N) < γ := by
@@ -273,9 +280,19 @@ theorem crit_pair_admissible (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
       refine Real.sSup_le (fun y ⟨a, ha, hya⟩ => ?_) hnn
       rw [← hya]
       obtain ⟨μ, x⟩ := a
-      have hx1 : x ∈ SeqDom.ef TY ⁻¹' tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y := h21 _ (hq9 ha.1)
-      have hx2 : x + unit _ μ ∈ SeqDom.ef TY ⁻¹' tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y := h21 _ (hq9 ha.2)
-      have hJ := (hcur μ x ⟨hx1, hx2⟩).2
+      have hx1 : S.ef x ∈ tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y := h21 _ (hq9 ha.1)
+      have hx2 : S.ef (x + unit _ μ) ∈ tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y := h21 _ (hq9 ha.2)
+      -- the points within `a₀` of the cube lie in `Y ∩ W`
+      have hnear : ∀ z y : Site (SequenceAverages.N0 S), S.ef y ∈ tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y →
+          y ∈ enl q 9 → dist (S.ef z) (S.ef y) ≤ a0 S → S.ef z ∈ Ys := fun z y hy1 hy hd => by
+        exact hYW ⟨neighbour_mem_of_tildeNeg S hn.le hmM1 hy1 hd,
+          ef_mem_latSupport.2 (hWs.near_enl hq (Nat.zero_le _) hy z hd)⟩
+      have hself : ∀ y : Site (SequenceAverages.N0 S), dist (S.ef y) (S.ef y) ≤ a0 S := fun y => by
+        rw [dist_self]; exact (SequenceAverages.a0_pos S).le
+      have h6 : SupportCont.Six (PlaqIn (S.ef ⁻¹' Ys)) μ x :=
+        six_of_near S (hnear x x hx1 ha.1 (hself x)) (hnear _ _ hx2 ha.2 (hself _)) (fun z hz => hnear z x hx1 ha.1 hz)
+          fun z hz => hnear z _ hx2 ha.2 hz
+      have hJ := (hcur μ x ⟨⟨hx1, hnear x x hx1 ha.1 (hself x)⟩, ⟨hx2, hnear _ _ hx2 ha.2 (hself _)⟩⟩ h6).2
       -- `a_j ⩽ c_u·a(b)` at the bonds of the cube
       have hbu : sp S.L S.k q.1 ≤ cu * bondUnit S μ x := hunit q hq hq9 μ x ha.1 ha.2
       have hJ' : ‖current (aC TY) hG d.critical μ x‖ ≤ Cdl₀ * (α₀ + α₁) * cu ^ 3 / sp S.L S.k q.1 ^ 3 := by
@@ -331,7 +348,7 @@ theorem crit_pair_admissible (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
   · obtain ⟨k1, k2⟩ := key q r hq hr hsub
     exact ⟨qGam'_sub_qY G (hc1'.trans hc2') hc3' q r k1, k2⟩
   -- the transports along the paths in `Y^{∼−1} ∩ Ω_j`
-  intro j m hmj γ' hγ' hlen Z
+  intro j m hj1 hmj γ' hγ' hlen Z
   have hU0G : ∀ μ x, supportedConfigValue TY Yf d.U₀ μ x ∈ G.carrier := by
     intro μ x
     unfold supportedConfigValue
@@ -345,7 +362,7 @@ theorem crit_pair_admissible (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
       SeqDom.ef T' x' ∈ tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y → SeqDom.ef T' x' ∈ S.Ω j →
       ‖(aC TY • d.field) μ x'‖ ≤ δ := by
     intro μ x' hx'Y hx'j
-    have hf := hfield x' hx'Y μ μ
+    have hf := hfield x' ⟨hx'Y, hYs.mem_of_omega hj1 (tildeNeg_subset S hs hMpos hp Y hx'Y) hx'j⟩ μ μ
     have hvb : sp S.L S.k j ≤ vectorBlockSpacing S x' := WalkFamilies.sp_le_vectorBlockSpacing S hx'j
     have hF1 : vectorBlockSpacing S x' * ‖d.field μ x'‖ ≤ Cdl₀ * α₁ :=
       (le_add_of_nonneg_right (by positivity)).trans hf
@@ -410,7 +427,7 @@ theorem domain_pair_admissible (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
   ∀ hC : RetainedBaseCells (oldSeq S n) mw,
   let T' := walkSeq S n mw hmw hC
   ∀ (hM : 12 ≤ T'.L ^ T'.mM) (hR : 12 * T'.L ≤ T'.R)
-    (hD : GridDirichlet T' hM hR (Set.univ : Set (Tor (ellT T'.L T'.mT)))),
+    {ΩD : Set (Tor (ellT (T').L (T').mT))} (hD : GridDirichlet T' hM hR ΩD) [Fact (S.IsWide ΩD)],
   ∀ (ccube cE cGam cGam' γ β : ℝ) (RX : ℕ), 0 < cGam' → cGam' ≤ cGam → cGam ≤ cE → cE ≤ ccube →
     ccube ≤ 1 / 48 → 0 < γ → 0 < β → β < 1 →
   ∀ Y : Set (Tor (ellT S.L S.mT)), IsCubeUnion S (gridSide S (S.L ^ S.mM) n) Y → Y ⊆ S.Ω (n + 1) →
@@ -444,7 +461,7 @@ theorem domain_pair_admissible (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
     crit_pair_admissible G hG hGc hconn R₀ hR₀ P₀ hP₀
   have hL0 : (0 : ℝ) < R₀.L := by exact_mod_cast R₀.Lpos
   refine ⟨cdl, Cdl, c5', B2', ϱs, Cj / (R₀.L : ℝ) ^ 3, hcdl, hCdl, hc5', hB2', by positivity, ?_⟩
-  intro S n Q hSL hSame hϱ hn hS2 h27 hmc hM2 hT10 mw RW hmw hMw hRW hϱs hC T' hM hR hD ccube cE cGam cGam' γ β RX
+  intro S n Q hSL hSame hϱ hn hS2 h27 hmc hM2 hT10 mw RW hmw hMw hRW hϱs hC T' hM hR ΩD hD hWD ccube cE cGam cGam' γ β RX
     hc0' hc1' hc2' hc3' hc48 hγ hβ hβ1 Y hY hYO SY TY Yf α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hV hA'lie hPl0 hA0 d Ym UY
     pY Mstar hz1 hz2 hz3 hJγ
   have hSLr : (S.L : ℝ) = R₀.L := by exact_mod_cast hSL
@@ -476,9 +493,10 @@ theorem domain_pair_admissible (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
   have hCj : Cj * ((S.L : ℝ)⁻¹) ^ 3 * (α₀ + α₁) < γ := by
     rw [inv_pow, ← div_eq_mul_inv, hSLr]; exact hJγ
   obtain ⟨h1, h2, h3⟩ := hgen S n Q hSL hSame hϱ hn hS2 h27 hmc hM2 hT10 mw RW hmw hMw hRW hϱs hC hM hR hD ccube cE
-    cGam cGam' γ β RX hc0' hc1' hc2' hc3' hc48 hγ hβ hβ1 Y hY α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hV hA'lie hPl0 hA0 d
+    cGam cGam' γ β RX hc0' hc1' hc2' hc3' hc48 hγ hβ hβ1 Y hY Y (layerSupport_self _ Y) Set.univ
+    (isWalkSupport_univ S n mw RW ΩD) Set.inter_subset_left α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hV hA'lie hPl0 hA0 d
     ((S.L : ℝ)⁻¹) (by positivity) hunit hz1 hz2 hz3 hCj
-  refine ⟨h1, h2, fun γ' hγ' hlen Z => h3 (n + 1) n (Nat.le_succ n) γ' (fun b hb => ⟨(hγ' b hb).1, (hγ' b hb).2,
+  refine ⟨h1, h2, fun γ' hγ' hlen Z => h3 (n + 1) n (Nat.le_add_left 1 n) (Nat.le_succ n) γ' (fun b hb => ⟨(hγ' b hb).1, (hγ' b hb).2,
     hYO (h10 _ (hγ' b hb).1), hYO (h10 _ (hγ' b hb).2)⟩) hlen Z⟩
 
 end RetainedSmallField

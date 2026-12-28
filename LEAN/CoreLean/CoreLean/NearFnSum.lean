@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.NearFunctionDef
 public import CoreLean.NearSumGeom
 
 @[expose] public section

@@ -1,12 +1,13 @@
 module
 
+public import CoreLean.UnitFormFirstOp
+public import CoreLean.VW4e2
 public import CoreLean.PB1
 public import CoreLean.WalkTrip3
-public import CoreLean.UnitFormFirstOp
 
 @[expose] public section
 
-/-! # `cor:landau-block-inverse`: the family of `Q(G_π - G)Q^*`, `𝔔_X` on the torus, and the compressed inverse
+/-! # `cor:landau-block-inverse`: the family of `Q(G_π - G)Q^*`, `𝔔_X` on a wide Dirichlet domain `Ω_D`, and the compressed inverse
 
 BALABAN_CORE.tex, `cor:landau-block-inverse` (l. 10363–10377).
 * `lb_Z`: (i) for families with the constants of `lem:local-units`(ii) (`Qh²`, `Q^*h̄²`, `(C_lf, ·, δ₀/4)`) and of the
@@ -162,30 +163,27 @@ lemma qY_sub_qu {ccube cE : ℝ} {RX : ℕ} (q : Cube S hM hR) (r : ℕ) :
 
 /-! ### The compressed inverse of `QFQ^*` -/
 
-/-- **The ring algebra of the shifted inverse**: if `p` is idempotent, `t = pt = tp`, `z p = p z = 0`, and `i` is a
-two-sided inverse of `t + z`, then `ptp + 1 - p` has the two-sided inverse `pi + 1 - p`, and `p(pi + 1 - p) = ip`. -/
-lemma ckern_inv_ring {R : Type*} [Ring R] {p t z i : R} (hp : p * p = p) (hzp : z * p = 0) (hpz : p * z = 0)
-    (hpt : p * t = t) (htp : t * p = t) (h1 : (t + z) * i = 1) (h2 : i * (t + z) = 1) :
+/-- **The ring algebra of the shifted inverse** on the range of a projection `r`: if `p = pr = rp` is idempotent,
+`t = pt = tp`, `z p = p z = 0`, and `(t + z)i = r = i(t + z)`, then `ptp + 1 - p` has the two-sided inverse
+`pi + 1 - p`, and `p(pi + 1 - p) = ip = pi`. -/
+lemma ckern_inv_ring {R : Type*} [Ring R] {p t z i r : R} (hp : p * p = p) (hpr : p * r = p) (hrp : r * p = p)
+    (hzp : z * p = 0) (hpz : p * z = 0) (hpt : p * t = t) (htp : t * p = t) (h1 : (t + z) * i = r)
+    (h2 : i * (t + z) = r) :
     (p * t * p + (1 - p)) * (p * i + (1 - p)) = 1 ∧ (p * i + (1 - p)) * (p * t * p + (1 - p)) = 1 ∧
-      p * (p * i + (1 - p)) = i * p := by
+      p * (p * i + (1 - p)) = i * p ∧ i * p = p * i := by
   have hap : (t + z) * p = t := by rw [add_mul, htp, hzp, add_zero]
   have hpa : p * (t + z) = t := by rw [mul_add, hpt, hpz, add_zero]
-  have hip : i * p = p * i := by
-    calc i * p = i * p * ((t + z) * i) := by rw [h1, mul_one]
-      _ = i * (p * (t + z)) * i := by simp only [mul_assoc]
-      _ = i * ((t + z) * p) * i := by rw [hpa, hap]
-      _ = (i * (t + z)) * (p * i) := by simp only [mul_assoc]
-      _ = p * i := by rw [h2, one_mul]
+  have hti : t * i = p := by rw [← hpa, mul_assoc, h1, hpr]
+  have hit : i * t = p := by rw [← hap, ← mul_assoc, h2, hrp]
+  have hip : i * p = p * i := by rw [← hti, ← mul_assoc, hit, hti]
   have hptp : p * t * p = t := by rw [hpt, htp]
   have h1p : (1 - p) * p = 0 := by rw [sub_mul, one_mul, hp, sub_self]
   have hp1 : p * (1 - p) = 0 := by rw [mul_sub, mul_one, hp, sub_self]
   have h11 : (1 - p) * (1 - p) = 1 - p := by rw [mul_sub, mul_one, h1p, sub_zero]
   have ht1 : t * (1 - p) = 0 := by rw [mul_sub, mul_one, htp, sub_self]
   have h1t : (1 - p) * t = 0 := by rw [← hpt, ← mul_assoc, h1p, zero_mul]
-  have hti : t * i = p := by rw [← hap, mul_assoc, ← hip, ← mul_assoc, h1, one_mul]
-  have hit : i * t = p := by rw [← hpa, ← mul_assoc, hip, mul_assoc, h2, mul_one]
   have hi1 : i * (1 - p) = (1 - p) * i := by rw [mul_sub, sub_mul, mul_one, one_mul, hip]
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, hip⟩
   · rw [hptp, add_mul, mul_add, mul_add, ← mul_assoc t p, htp, hti, ht1, ← mul_assoc (1 - p) p, h1p, zero_mul, h11]
     abel
   · rw [hptp, add_mul, mul_add, mul_add, mul_assoc p i t, hit, hp, mul_assoc p i (1 - p), hi1, ← mul_assoc p (1 - p),
@@ -210,50 +208,128 @@ lemma qfq_kill (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop) (lg : (Matrix (Fi
     (pairForm1_nondegenerate (a0_pos S)).1 _ hpair
   rw [cinv_of_P_zero _ _ hzero, map_zero]
 
-/-- **The compressed inverse of `QFQ^*` is the shifted inverse after `π`**, `F = cinv π_F X`, on the torus. -/
-theorem cinv_eq_shifted (m : ℝ) (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+/-- **The compressed inverse of `QFQ^*` is the shifted inverse after `π`**, `F = cinv π_F X`, and the shifted inverse
+commutes with `π`: for the inverse `Inv` of `QFQ^* + Σ𝒵` on the layer bonds with both ends in `Ω_D`, and `π` on these
+bonds. -/
+theorem cinv_eq_shifted_and_comm (m : ℝ) {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
     (U : Config N (SequenceAverages.N0 S)) (D : Set (Site (SequenceAverages.N0 S))) (X : Module.End ℂ F1)
     (hQ : ∀ (x : F1) (c : LBond S), Qseq S (fun _ => True) logM U (piF1 hG D x) c ∈ G.lieC)
     (Inv : (LBond S → Mat) →L[ℂ] (LBond S → Mat))
-    (h1 : (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM U ∘ₗ cinv (piF1 hG D) X ∘ₗ
-      QseqStar S (fun _ => True) logM U) + zsum hG m hD).comp Inv = ContinuousLinearMap.id ℂ _)
-    (h2 : Inv.comp (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM U ∘ₗ cinv (piF1 hG D) X ∘ₗ
-      QseqStar S (fun _ => True) logM U) + zsum hG m hD) = ContinuousLinearMap.id ℂ _) :
-    cinv (piFun hG (LBond S)) (Qseq S (fun _ => True) logM U ∘ₗ cinv (piF1 hG D) X ∘ₗ
-      QseqStar S (fun _ => True) logM U) = (Inv : (LBond S → Mat) →ₗ[ℂ] (LBond S → Mat)) * piFun hG (LBond S) := by
-  set p := piFun hG (LBond S)
+    (hInv : IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM U ∘ₗ cinv (piF1 hG D) X ∘ₗ
+      QseqStar S (fun _ => True) logM U) + zsum hG m hD) Inv) :
+    cinv (BlockFormDirichlet.piRet hG S ΩD) (Qseq S (fun _ => True) logM U ∘ₗ cinv (piF1 hG D) X ∘ₗ
+      QseqStar S (fun _ => True) logM U) =
+        (Inv : (LBond S → Mat) →ₗ[ℂ] (LBond S → Mat)) * BlockFormDirichlet.piRet hG S ΩD ∧
+      (Inv : (LBond S → Mat) →ₗ[ℂ] (LBond S → Mat)) * BlockFormDirichlet.piRet hG S ΩD =
+        BlockFormDirichlet.piRet hG S ΩD * (Inv : (LBond S → Mat) →ₗ[ℂ] (LBond S → Mat)) := by
+  set B := BlockFormDirichlet.retainedLayerBonds S ΩD
+  set p := BlockFormDirichlet.piRet hG S ΩD with hpdef
   set t := Qseq S (fun _ => True) logM U ∘ₗ cinv (piF1 hG D) X ∘ₗ QseqStar S (fun _ => True) logM U
   set z : Module.End ℂ (LBond S → Mat) := (zsum hG m hD : (LBond S → Mat) →ₗ[ℂ] (LBond S → Mat))
   set i : Module.End ℂ (LBond S → Mat) := (Inv : (LBond S → Mat) →ₗ[ℂ] (LBond S → Mat))
+  let r : Module.End ℂ (LBond S → Mat) := (restrBonds (N := N) B : (LBond S → Mat) →ₗ[ℂ] (LBond S → Mat))
+  have hr1 : ∀ (f : LBond S → Mat) {c : LBond S}, c ∈ B → r f c = f c := fun f c hc =>
+    (restr_apply B f c).trans (ite_eq_left hc)
+  have hr0 : ∀ (f : LBond S → Mat) {c : LBond S}, c ∉ B → r f c = 0 := fun f c hc =>
+    (restr_apply B f c).trans (ite_eq_right hc)
+  have hp1 : ∀ (f : LBond S → Mat) {c : LBond S}, c ∈ B → p f c = piProj hG (f c) := fun f c hc =>
+    BlockFormDirichlet.piRet_of_mem hG hc f
+  have hp0 : ∀ (f : LBond S → Mat) {c : LBond S}, c ∉ B → p f c = 0 := fun f c hc =>
+    BlockFormDirichlet.piRet_of_notMem hG hc f
   have hmem : ∀ v c, t v c ∈ G.lieC := fun v c => by
     show Qseq S (fun _ => True) logM U (cinv (piF1 hG D) X _) c ∈ G.lieC
     rw [cinv_apply]
     exact hQ _ c
-  have hp : p * p = p := LinearMap.ext fun f => funext fun c => piProj_idem hG (f c)
-  have hpt : p * t = t := LinearMap.ext fun f => funext fun c =>
-    RelativeAverage.piProj_self hG (hmem f c)
-  have htp : t * p = t := LinearMap.ext fun f => by
-    have hk := qfq_kill hG (fun _ => True) logM U D X hQ (f - p f) (fun c => by
-      show piProj hG (f c - piProj hG (f c)) = 0
-      rw [proj_sub' hG, piProj_idem, sub_self])
+  have hpmem : ∀ f c, p f c ∈ G.lieC := fun f c => by
+    by_cases hc : c ∈ B
+    · rw [hp1 f hc]
+      exact proj_mem hG (f c)
+    · rw [hp0 f hc]
+      exact (GaugeGroup.lieCSubmodule hG).zero_mem
+  have hp : p * p = p := LinearMap.ext fun f => (show p (p f) = p f from BlockFormDirichlet.piRet_idem hG f)
+  have hpr : p * r = p := LinearMap.ext fun f => funext fun c => by
+    show p (r f) c = p f c
+    by_cases hc : c ∈ B
+    · rw [hp1 _ hc, hp1 _ hc, hr1 f hc]
+    · rw [hp0 _ hc, hp0 _ hc]
+  have hrp : r * p = p := LinearMap.ext fun f => funext fun c => by
+    show r (p f) c = p f c
+    by_cases hc : c ∈ B
+    · rw [hr1 _ hc]
+    · rw [hr0 _ hc, hp0 _ hc]
+  have hpt : p * (r * (t * r)) = r * (t * r) := LinearMap.ext fun f => funext fun c => by
+    show p (r (t (r f))) c = r (t (r f)) c
+    by_cases hc : c ∈ B
+    · rw [hp1 _ hc, hr1 _ hc, RelativeAverage.piProj_self hG (hmem _ c)]
+    · rw [hp0 _ hc, hr0 _ hc]
+  have htp' : t * p = t * r := LinearMap.ext fun f => by
+    have hk := qfq_kill hG (fun _ => True) logM U D X hQ (r f - p f) (fun c => by
+      show piProj hG (r f c - p f c) = 0
+      by_cases hc : c ∈ B
+      · rw [hr1 _ hc, hp1 _ hc, proj_sub' hG, piProj_idem, sub_self]
+      · rw [hr0 _ hc, hp0 _ hc, sub_zero]
+        simpa using proj_smul hG 0 (0 : Mat))
     rw [map_sub, map_sub, map_sub, sub_eq_zero] at hk
     exact hk.symm
-  have hzp : z * p = 0 := LinearMap.ext fun f =>
-    zsum_of_lieC hG m hD (fun c => proj_mem hG (f c))
-  have hpz : p * z = 0 := LinearMap.ext fun f => funext fun c => by
-    show piProj hG (zsum hG m hD f c) = 0
-    rw [zsum_apply hG m hD f (Set.mem_univ _), proj_smul hG, proj_sub' hG, piProj_idem, sub_self, smul_zero]
-  have h1' : (t + z) * i = 1 := LinearMap.ext fun f => by
-    have := congrArg (fun T => T f) h1
-    simpa [t, z, i] using this
-  have h2' : i * (t + z) = 1 := LinearMap.ext fun f => by
-    have := congrArg (fun T => T f) h2
-    simpa [t, z, i] using this
-  obtain ⟨k1, k2, k3⟩ := ckern_inv_ring hp hzp hpz hpt htp h1' h2'
-  let u : (Module.End ℂ (LBond S → Mat))ˣ := ⟨ckern p t, p * i + (1 - p), k1, k2⟩
+  have htp : r * (t * r) * p = r * (t * r) := by rw [mul_assoc, mul_assoc, hrp, htp']
+  have hzp : r * (z * r) * p = 0 := LinearMap.ext fun f => funext fun c => by
+    rw [mul_assoc, mul_assoc, hrp]
+    show r (z (p f)) c = 0
+    by_cases hc : c ∈ B
+    · rw [hr1 _ hc]
+      exact zsum_of_lieC hG m hD (hpmem f) (cm_mem_of_retained hc)
+    · exact hr0 _ hc
+  have hpz : p * (r * (z * r)) = 0 := LinearMap.ext fun f => funext fun c => by
+    show p (r (z (r f))) c = 0
+    by_cases hc : c ∈ B
+    · rw [hp1 _ hc, hr1 _ hc]
+      show piProj hG (zsum hG m hD (r f) c) = 0
+      rw [zsum_apply hG m hD (r f) (cm_mem_of_retained hc), proj_smul hG, proj_sub' hG, piProj_idem, sub_self, smul_zero]
+    · exact hp0 _ hc
+  have h1' : (r * (t * r) + r * (z * r)) * i = r := LinearMap.ext fun f => by
+    show r (t (r (i f))) + r (z (r (i f))) = r f
+    rw [← map_add]
+    exact congrArg (fun T => T f) hInv.right
+  have h2' : i * (r * (t * r) + r * (z * r)) = r := LinearMap.ext fun f => by
+    show i (r (t (r f)) + r (z (r f))) = r f
+    rw [← map_add]
+    exact congrArg (fun T => T f) hInv.left
+  obtain ⟨k1, k2, k3, k4⟩ := ckern_inv_ring hp hpr hrp hzp hpz hpt htp h1' h2'
+  have hker : ckern p t = p * (r * (t * r)) * p + (1 - p) := by
+    show p * t * p + (1 - p) = _
+    rw [mul_assoc p (r * (t * r)) p, htp, ← mul_assoc p r, hpr, ← mul_assoc p t r, mul_assoc p t p, htp', ← mul_assoc]
+  let u : (Module.End ℂ (LBond S → Mat))ˣ := ⟨ckern p t, p * i + (1 - p), hker ▸ k1, hker ▸ k2⟩
   have hinv : Ring.inverse (ckern p t) = p * i + (1 - p) := Ring.inverse_unit u
+  refine ⟨?_, k4⟩
   show p * Ring.inverse (ckern p t) = i * p
   rw [hinv, k3]
+
+/-- The first statement of `cinv_eq_shifted_and_comm`. -/
+theorem cinv_eq_shifted (m : ℝ) {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
+    (U : Config N (SequenceAverages.N0 S)) (D : Set (Site (SequenceAverages.N0 S))) (X : Module.End ℂ F1)
+    (hQ : ∀ (x : F1) (c : LBond S), Qseq S (fun _ => True) logM U (piF1 hG D x) c ∈ G.lieC)
+    (Inv : (LBond S → Mat) →L[ℂ] (LBond S → Mat))
+    (hInv : IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM U ∘ₗ cinv (piF1 hG D) X ∘ₗ
+      QseqStar S (fun _ => True) logM U) + zsum hG m hD) Inv) :
+    cinv (BlockFormDirichlet.piRet hG S ΩD) (Qseq S (fun _ => True) logM U ∘ₗ cinv (piF1 hG D) X ∘ₗ
+      QseqStar S (fun _ => True) logM U) =
+        (Inv : (LBond S → Mat) →ₗ[ℂ] (LBond S → Mat)) * BlockFormDirichlet.piRet hG S ΩD :=
+  (cinv_eq_shifted_and_comm hG m hD U D X hQ Inv hInv).1
+
+/-- **The inverse on the retained bonds does not distinguish the two projections**: `Inv` reads its argument at the
+retained bonds only, where `π` on these bonds is the projection onto `𝔤^c`. -/
+lemma IsInvOn.app_piRet {ΩD : Set (Tor (ellT S.L S.mT))} {A Inv : (LBond S → Mat) →L[ℂ] (LBond S → Mat)}
+    (hInv : IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) A Inv) (ν : LBond S → Mat) :
+    Inv (BlockFormDirichlet.piRet hG S ΩD ν) = Inv (projD hG S ν) := by
+  set B := BlockFormDirichlet.retainedLayerBonds S ΩD
+  have h : restrBonds (N := N) B (BlockFormDirichlet.piRet hG S ΩD ν) = restrBonds B (projD hG S ν) := by
+    funext c
+    rw [restr_apply, restr_apply]
+    by_cases hc : c ∈ B
+    · rw [ite_eq_left hc, ite_eq_left hc, BlockFormDirichlet.piRet_of_mem hG hc, projD_apply]
+    · rw [ite_eq_right hc, ite_eq_right hc]
+  have e : ∀ x, Inv x = restrBonds B (Inv (restrBonds B x)) := fun x => congrArg (fun T => T x) hInv.supp
+  rw [e, h, ← e]
 
 end WalkFamilies
 end CoreLean

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WalkNearLocal
 public import CoreLean.SBW41
 public import CoreLean.SBW32
 public import CoreLean.SBW31
@@ -57,11 +58,11 @@ lemma pointData_nonneg {S : SeqDom} (U : Config N (SequenceAverages.N0 S)) (f : 
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ (Fine → Mat)
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 
 /-- The cone conditions and the three local kernel units of `cube_inputs_adm` at a configuration. -/
 def CubeIn {G : GaugeGroup N} (hG : G.LieInput) {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q)
@@ -76,54 +77,9 @@ def CubeIn {G : GaugeGroup N} (hG : G.LieInput) {q : Cube S hM hR} (hq : (toDoma
       (Qpseq (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (fun _ => True) (fun W => LogM (W : Mat)) U)
       (QpseqStar (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (fun _ => True)
         (fun W => LogM (W : Mat)) U))) ∧
-  IsUnit (ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+  IsUnit (ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
     (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
       (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U)))
-
-include hme heM in
-omit [NeZero N] in
-/-- `R_T L^{m_T} = L^e` for the local sequence of a cube. -/
-lemma cubeT_RL {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q) :
-    (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).R *
-      (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L ^
-        (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).mM = S.L ^ e := by
-  change S.L ^ (e - m') * S.L ^ m' = S.L ^ e
-  rw [← pow_add]
-  congr 1
-  omega
-
-include hme heM in
-omit [NeZero N] in
-/-- **`2L ≤ R_T L^{m_T}`** for the local sequence of a cube, `e ≥ 2`. -/
-lemma cubeT_RM {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q) (he : 2 ≤ e) :
-    2 * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L : ℝ) ≤
-      (((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).R *
-        (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L ^
-          (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).mM : ℕ) : ℝ) := by
-  rw [cubeT_RL hme heM hD hq]
-  have hL : 3 ≤ S.L := S.three_le_L
-  have h2 : S.L ^ 2 ≤ S.L ^ e := Nat.pow_le_pow_right (by omega) he
-  have h3 : 2 * S.L ≤ S.L ^ 2 := by nlinarith
-  have : 2 * S.L ≤ S.L ^ e := h3.trans h2
-  change 2 * (S.L : ℝ) ≤ ((S.L ^ e : ℕ) : ℝ)
-  exact_mod_cast this
-
-include hme heM in
-omit [NeZero N] in
-/-- `m_T = m'` for the local sequence of a cube, so `2 ≤ m_T` when `2 ≤ m'`. -/
-lemma cubeT_mM {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q) (hm2 : 2 ≤ m') :
-    2 ≤ (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).mM :=
-  hm2
-
-include hme heM in
-omit [NeZero N] in
-/-- The size condition of the torus of the local sequence of a cube, `2 ≤ m'`. -/
-lemma cubeT_nT {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q) (hm2 : 2 ≤ m') :
-    ∀ l, 4 * hS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) + 4 ≤
-      MultiscaleAverages.nn (hS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
-        (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).mT
-        (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).k l :=
-  hn_of_mM _ (cubeT_mM hme heM hD hq hm2)
 
 omit [NeZero N] in
 /-- **A quadruple of `QSmall c_w 9 □` with `c_w ≤ c` is small on `□̃⁹` with `α + α₁ ≤ c`.** -/

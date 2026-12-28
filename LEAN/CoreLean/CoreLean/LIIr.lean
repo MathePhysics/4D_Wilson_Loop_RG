@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.P3B27c
+public import CoreLean.LIIm
+public import CoreLean.LIIp
 public import CoreLean.LIIq
 
 @[expose] public section

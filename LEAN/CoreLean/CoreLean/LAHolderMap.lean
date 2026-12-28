@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.NearDerivDecay
 public import CoreLean.GridDom2
 public import CoreLean.GridDG12
 public import CoreLean.LAPairBoxGeom

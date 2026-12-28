@@ -1,8 +1,7 @@
 module
 
-public import CoreLean.FT4
-public import CoreLean.SequenceOperators
-public import CoreLean.CurrentExpansion
+public import CoreLean.SS5
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

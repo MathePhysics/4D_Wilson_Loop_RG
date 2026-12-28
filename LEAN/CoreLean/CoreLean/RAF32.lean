@@ -1,6 +1,10 @@
 module
 
-public import CoreLean.RAF31
+public import CoreLean.WalkProductSetup
+public import CoreLean.UnitLatticeIVLandau
+public import CoreLean.RAF27
+public import CoreLean.RAF28
+public import CoreLean.SupportActionDifference
 
 @[expose] public section
 
@@ -30,24 +34,26 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Torus" => Tor (ellT S.L S.mT)
-local notation "Ω" => (Set.univ : Set Torus)
+variable {Ω : Set (Tor (ellT S.L S.mT))}
 local notation "Rows" => (retainedLayerBonds S Ω → Mat)
 local notation "Lie[" hG "]" => lieForms (n := SequenceAverages.N0 S) hG
 local notation "logM" => (fun W : Matˣ => LogM (W : Mat))
 
 /-- **The conclusions (a)–(c) of `prop:action-fluctuation`** at the chart `d` of `U`, for the constraint field `b` and a
-minimal configuration `U_n`: `A(U_n) = A(e^{ia₀𝓗(b)}U) = A(U) + ⟨H₁b, J⟩ + ½⟨H₁b, ΓH₁b⟩ + 𝖶(b)`, `𝖶` holomorphic at
-`0` and vanishing to the third order there. -/
+minimal configuration `U_n` of the support `W`: `A(U_n) = A(e^{ia₀𝓗(b)}U) = A(U) + ⟨H₁b, J⟩ + ½⟨H₁b, ΓH₁b⟩ + 𝖶(b)`, with the
+actions of the support, `𝖶` holomorphic at `0` and vanishing to the third order there. -/
 def ActionFluctuationConclusion (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆) (Un : Cfg) (b : Rows) : Prop :=
-  action Un = action (AverageHolo.moveC U (aC S • retainedCriticalSolution d b)) ∧
-  action Un = action U + (linPart hG U b + quadPart hG U b + Wfun hG d b) ∧
+    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆ Ω) (W : Set (Site (SequenceAverages.N0 S))) (Un : Cfg)
+    (b : Rows) : Prop :=
+  actionOn S W Un = actionOn S W (AverageHolo.moveC U (aC S • retainedCriticalSolution d b)) ∧
+  actionOn S W Un = actionOn S W U + (linPart hG U b + quadPart hG U b + Wfun hG d b) ∧
   AnalyticAt ℂ (Wfun hG d) 0 ∧ RetainedPotentialCubic (Wfun hG d)
 
 /-- `𝖶` is holomorphic at `0` and vanishes to the third order there (RAF21 in the form of `Wfun`). -/
 theorem potential_order_chart (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ a₅ B₅ : ℝ}
-    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆)
-    (hConf : RetainedCriticalConfigurationsConclusion d a₅ B₅) (hCrit : CriticalField S hG U)
+    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆ Ω)
+    (hConf : RetainedPlaquetteCriticalSupportedConclusion hG Ω U d.D d.F₀ d.F₁ (α₀) a₅ B₅)
+    (hCrit : SupportedCriticalField S hG (S.ef ⁻¹' Ω) (restrictSupport S (S.ef ⁻¹' Ω) U))
     (hPot : RetainedPotentialProperties hG (retainedLinearisingRadius S.L d.c₄ d.κ d.κ' d.B)
       (fun A : Lie[hG] => retainedPotentialPi hG Ω U (current (aC S) hG U) d.D A.val))
     (hFA : RetainedFixedOneAnalytic d) (ha₄ : 0 < a₄) :
@@ -64,10 +70,10 @@ theorem potential_order_chart (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ a
       linarith
     exact lt_of_le_of_lt h0 h2
   have hWo := fluctuation_potential_order hG d ha₄ hFA (hConf.2.2 hCrit).1 hPot hn0
-    (pairCLM S) (LinearMap.toContinuousLinearMap (GammaOp hG U))
+    (pairCLM S) (LinearMap.toContinuousLinearMap (GammaOp hG Ω U))
   have hWeq : (fun b : Rows =>
       (1 / 2 : ℂ) * pairCLM S (d.F₁ (liftProj hG U b))
-        ((LinearMap.toContinuousLinearMap (GammaOp hG U)) (d.F₁ (liftProj hG U b))) +
+        ((LinearMap.toContinuousLinearMap (GammaOp hG Ω U)) (d.F₁ (liftProj hG U b))) +
       retainedPotentialPi hG Ω U (current (aC S) hG U) d.D
         (d.F₁ (liftProj hG U b) + retainedCriticalLiftOne hG U b)) = Wfun hG d := by
     funext b
@@ -76,9 +82,10 @@ theorem potential_order_chart (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ a
   exact hWo
 
 /-- **`prop:action-fluctuation` (a)–(c) at a fixed chart.** -/
-theorem action_fluctuation_chart_d {hG : G.LieInput} {U : Cfg} {α Cpf a₄ B_H C₆ a₅ B₅ c₄ cb CJ B₁ δ₁ : ℝ}
-    (d : RetainedCriticalSolutionData hG U (Cpf * α) a₄ B_H C₆)
-    (hConf : RetainedCriticalConfigurationsConclusion d a₅ B₅) (hCrit : CriticalField S hG U)
+theorem action_fluctuation_chart_d {hG : G.LieInput} {U : Cfg} {α₀ a₄ B_H C₆ a₅ B₅ : ℝ}
+    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆ Ω)
+    (hConf : RetainedPlaquetteCriticalSupportedConclusion hG Ω U d.D d.F₀ d.F₁ (α₀) a₅ B₅)
+    (hCrit : SupportedCriticalField S hG (S.ef ⁻¹' Ω) (restrictSupport S (S.ef ⁻¹' Ω) U))
     (hFunc : RetainedFunctionalAtBackground hG Ω U (current (aC S) hG U)
       (retainedLinearisingRadius S.L d.c₄ d.κ d.κ' d.B) d.D)
     (hPot : RetainedPotentialProperties hG (retainedLinearisingRadius S.L d.c₄ d.κ d.κ' d.B)
@@ -88,36 +95,33 @@ theorem action_fluctuation_chart_d {hG : G.LieInput} {U : Cfg} {α Cpf a₄ B_H 
     (hFine : IsUnit (ckern (piF1 hG (S.ef ⁻¹' Ω)) (dirichletG1Operator hG Ω U (current (aC S) hG U))))
     (hLayer : IsUnit (kerLin (ι := retainedLayerBonds S Ω) (V := lieCE hG)
       (retainedLayerGreenKernel hG U (dirichletG1 hG Ω U (current (aC S) hG U)) (ΩD := Ω))))
-    (hFl : RetainedFluctuationClaims hG Ω U 0 (current (aC S) hG U) B₁ δ₁)
+    (hWide : WideDom S (S.ef ⁻¹' Ω)) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (hCQ : retainedFluctuationQ hG Ω U ∘ₗ retainedFluctuationCovariance hG Ω U (current (aC S) hG U) = 0)
     (hQc : ∀ A : Forms, piF1 hG (S.ef ⁻¹' Ω) A = A → ∀ c : retainedLayerBonds S Ω,
       Qseq S (fun _ => True) logM U A c.val ∈ G.lieC)
     (hΔ₂ : ∀ A C : Forms, pairForm1 (aC S) (dirichletDelta2 hG Ω U (current (aC S) hG U) A) C =
       pairForm1 (aC S) A (dirichletDelta2 hG Ω U (current (aC S) hG U) C))
-    (hFA : RetainedFixedOneAnalytic d) (ha₄ : 0 < a₄)
-    (hV : NearbyClause hG S d α Cpf a₅ B₅ c₄ cb CJ)
-    (V : LBond S → GLN) (hVG : ∀ c, V c ∈ G.carrier) (hDef : RetainedNearbyConstraintDefined S V (layerData S U))
-    (hb5 : nearbyCriticalLayerNorm S (principalConstraintField S V (layerData S U)) ≤ a₅)
-    (hb4 : B_H * nearbyCriticalLayerNorm S (principalConstraintField S V (layerData S U)) ≤ a₄)
-    (hs1 : (S.L : ℝ) * B₅ * (Cpf * α + nearbyCriticalLayerNorm S (principalConstraintField S V (layerData S U))) < c₄)
-    (hs2 : (1 + 10 * B₅) * (Cpf * α + nearbyCriticalLayerNorm S (principalConstraintField S V (layerData S U))) ≤ cb)
-    (hs3 : 512 * (B₅ + Real.sqrt N * Cpf) *
-      (Cpf * α + nearbyCriticalLayerNorm S (principalConstraintField S V (layerData S U))) ≤ 1)
-    {L m₁ R₂ : ℕ} {aV0 aV1 B₃ ε : ℝ} {CI : ℝ → ℝ} (hOrb : RetainedMinimalOrbitAt hG S L m₁ R₂ aV0 aV1 B₃ ε V CI)
-    (hreg : (1 + CJ) * (1 + 10 * B₅) *
-      (Cpf * α + nearbyCriticalLayerNorm S (principalConstraintField S V (layerData S U))) ≤ aV0)
-    {Un : Cfg} (hUn : MinimalField S hG aV0 V Un) :
-    ActionFluctuationConclusion hG d Un (fun c => principalConstraintField S V (layerData S U) c.val) := by
-  set 𝔟 := principalConstraintField S V (layerData S U) with h𝔟
-  obtain ⟨he, hreal, hconc⟩ := hV V hVG hDef hb5 hs1 hs2 hs3
-  have hA : action Un = action (AverageHolo.moveC U (aC S • retainedCriticalSolution d (fun c => 𝔟 c.val))) := by
-    have h := action_fluctuation_minimiser hOrb hconc hreg hUn
-    rw [h, ← he]
-  have hRow : retainedLinearisingLayerNorm Ω (fun _ => 1) (fun c : retainedLayerBonds S Ω => 𝔟 c.val) =
-      nearbyCriticalLayerNorm S 𝔟 := retained_critical_torus_layer_norm 𝔟
-  have hB := action_fluctuation_at hG d hConf hCrit hFunc hCurrent hUnits hFine hLayer hFl hQc hΔ₂
-    (fun c => 𝔟 c.val) (fun c => hreal c.val) (hRow.trans_le hb5) (by rw [hRow]; exact hb4)
+    (hFA : RetainedFixedOneAnalytic d) (ha₄ : 0 < a₄) (hUG : LatticeKappa.IsGField G U)
+    {W : Set (Site (SequenceAverages.N0 S))}
+    (hW : ∀ x, ∀ y ∈ S.ef ⁻¹' Ω, dist (S.ef x) (S.ef y) ≤ 3 * sp S.L S.k 0 → x ∈ W)
+    (b : Rows) (hb : ∀ c, b c ∈ G.lie) (hb5 : retainedLinearisingLayerNorm Ω (fun _ => 1) b ≤ a₅)
+    (hb4 : B_H * retainedLinearisingLayerNorm Ω (fun _ => 1) b ≤ a₄) {Un : Cfg}
+    (hA : actionOn S W Un = actionOn S W (AverageHolo.moveC U (aC S • retainedCriticalSolution d b))) :
+    ActionFluctuationConclusion hG d W Un b := by
+  obtain ⟨-, hP, hl, -⟩ := hConf.1 b hb hb5
+  have hP' : piF1 hG (S.ef ⁻¹' Ω) (retainedCriticalSolution d b) = retainedCriticalSolution d b := hP
+  have hV : LatticeKappa.IsGField G (AverageHolo.moveC U (aC S • retainedCriticalSolution d b)) := fun μ x => by
+    rw [← expMul_eq_moveC]
+    change expU ((Complex.I * aC S) • retainedCriticalSolution d b μ x) * U μ x ∈ G.carrier
+    exact G.carrier.mul_mem ((hl μ x).2 (a0 S)) (hUG μ x)
+  have hoff : ∀ μ x, x ∉ bondsOf (S.ef ⁻¹' Ω) μ →
+      AverageHolo.moveC U (aC S • retainedCriticalSolution d b) μ x = U μ x := fun μ x hx => by
+    simp only [AverageHolo.moveC, Pi.smul_apply, retained_critical_projection_zero_off S hG _ _ hP' μ x hx, smul_zero,
+      expU_zero, one_mul]
+  have hB := action_fluctuation_at hG d hConf hCrit hFunc hCurrent hUnits hFine hLayer hWide hRM hCQ hQc hΔ₂ b hb hb5 hb4
+  have hD := action_sub_eq_actionOn_sub S hUG hV hW hoff
   refine ⟨hA, ?_, potential_order_chart hG d hConf hCrit hPot hFA ha₄⟩
-  rw [hA, hB, linPart_apply, quadPart, Wfun, GammaOp]
+  rw [hA, ← sub_eq_iff_eq_add', ← hD, hB, linPart_apply, quadPart, Wfun, GammaOp]
   ring
 
 end

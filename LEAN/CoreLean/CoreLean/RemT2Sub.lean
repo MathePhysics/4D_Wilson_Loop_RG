@@ -1,6 +1,11 @@
 module
 
-public import CoreLean.RemSumLocal
+public import CoreLean.RemainderTaylor
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import CoreLean.VW4d1
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
 
 @[expose] public section
 

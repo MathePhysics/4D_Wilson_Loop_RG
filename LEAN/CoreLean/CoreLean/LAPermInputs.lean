@@ -1,9 +1,7 @@
 module
 
-public import CoreLean.LAPermAgree
-public import CoreLean.LAPermChoice
 public import CoreLean.LAPermDirect2
-public import CoreLean.LAIIF36
+public import CoreLean.LAPermChoice
 
 @[expose] public section
 
@@ -68,14 +66,16 @@ theorem perm_inputs (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed Gg.ma
         (WGrid.cubeC Gg hG hGc hconn h hh).1 * Q.P.C_d')
       {α₀ α₁ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a)
       (E : ℕ → TermFamily (N := N) G.S) (E' : ℕ → TermFamily (N := N) G.S')
+      (𝒟 : ∀ (_ : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))), Set (PairOn (N := N) G.T X))
       (hE : ∀ (j : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))) (z : Tor (ellT G.T.L G.T.mT)),
         (OldTerm.triple j X z : OldTerm G.S).Mem OD →
         (∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ X → G.T.ef x ∈ centreYc G.S G.n G.mw G.hmw G.hC Y) →
         ∀ (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' (G.domMap j X))
-          (p : PairOn (N := N) G.T X), p ∈ pairSpace₂ Q j X α₀ α₁ → (∀ b, p.1 b ∈ Gg.carrier) → (∀ b, p.2 b ∈ Gg.lie) →
+          (p : PairOn (N := N) G.T X), p ∈ 𝒟 j X → (∀ b, p.1 b ∈ Gg.carrier) → (∀ b, p.2 b ∈ Gg.lie) →
         E' j (G.domMap j X) (pairPush hXX hXX' p) (G.cellMap z) = E j X p z)
-      {E₀ κr : ℝ} (T : ∀ j : ℕ, RegularTerms (S := G.S) Q j α₀ α₁ E₀ κr) (hET : ∀ j, E j = (T j).E)
-      (T' : ∀ j : ℕ, RegularTerms (S := G.S') Q' j α₀ α₁ E₀ κr) (hET' : ∀ j, E' j = (T' j).E)
+      {E₀ κr : ℝ} (T : ∀ j : ℕ, OldFamily (S := G.S) Q j α₀ α₁ E₀ κr) (hET : ∀ j, E j = (T j).E)
+      (h𝒟 : ∀ j X, (T j).dom.set X ⊆ 𝒟 j X)
+      (T' : ∀ j : ℕ, OldFamily (S := G.S') Q' j α₀ α₁ E₀ κr) (hET' : ∀ j, E' j = (T' j).E)
       (βo βo' : ℕ → ℝ) (hβo : ∀ j, βo' j = βo j)
       (cZ : ∀ (τ : OldTerm G.S) (hj : τ.scale ≤ G.S.k), ZoneChart G.S Q (box G.S G.n τ) τ.scale hj)
       (cZ' : ∀ (τ : OldTerm G.S') (hj : τ.scale ≤ G.S'.k), ZoneChart G.S' Q' (box G.S' G.n τ) τ.scale hj)
@@ -99,6 +99,10 @@ theorem perm_inputs (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed Gg.ma
       (hZc' : IsCubeUnion G.S' (gridSide G.S' (G.S'.L ^ G.S'.mM) (G.n + 1)) Z') (q : PairOn (N := N) G.S Z)
       (hq₁ : ∀ b, q.1 b ∈ Gg.carrier) (hq₂ : ∀ b, q.2 b ∈ Gg.lie)
       (c : SpaceChoice hG G.S G.n Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) q αl₀ αl₁)
+      (harg : ∀ j X z, (OldTerm.triple j X z).Mem OD → hatCells G.S G.n G.mw G.hmw G.hC hmn X ⊆ Y →
+        (restrictPairTo G.S Z X q, restrictRealTo G.S Z X c.Ux) ∈ (T j).dom.arg X)
+      (harg' : ∀ j X z, (OldTerm.triple j X z).Mem OD' → hatCells G.S' G.n G.mw G.hmw' G.hC' hmnS' X ⊆ Y.image G.cellMap →
+        (restrictPairTo G.S' Z' X (pairPush hZq hZq' q), restrictRealTo G.S' Z' X (pairPush (N := N) hZq hZq' (c.Ux, c.A'X)).1) ∈ (T' j).dom.arg X)
       (_ : PairSpaceRep Q' (G.n + 1) Z' αl₀ αl₁ αl₀ (pairPush hZq hZq' q) (pairPush (N := N) hZq hZq' (c.Ux, c.A'X)).1
         (pairPush (N := N) hZq hZq' (c.Ux, c.A'X)).2),
       (1 ≤ G.n → G.CubeFnsAgree hG hmM hvd hdN hdN' h10 h10' hmn hMs hMs' Y OD OD' Q Q' E E' βo βo' cZ cZ'
@@ -115,18 +119,19 @@ theorem perm_inputs (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed Gg.ma
   refine ⟨cs, min a a', Cct, cd, hcs, lt_min ha ha', hCct, hcd, ?_⟩
   intro Cd hCd G hSh hmM hvd hdN hdN' h10 h10' hmn hmnS hMs hMs' h3s Y hYR hYL OD OD' hNt hRS hRS' hΩ2 hΩ2' hLS Q Q' hmcS hQ'
     hSL hSame hϱ hMQ hβd hβd0 hSL' hSame' hϱ' hMQ' hβQ hmnS' hML2 hML2' hN4 hN4' Tc hTc hmc hlev hSz hMeshQ hϱ27 hTorQ hTorQ' hNj
-    hNj' hPCq1 hPCq2 α₀ α₁ hα₀ hα₁ hα₀a hα₁a E E' hE E₀ κr T hET T' hET' βo βo' hβo cZ cZ' αl₀ αl₁ hαl₀ hαl₁ hsm gg gg' C₁₇ η hC₁₇ hη
-    h16 hC1 hNtm hgg hgg' hηd h6 h2 Z Z' hZq hZq' hYZ hYZ' hZc hZc' q hq₁ hq₂ c hrep'
+    hNj' hPCq1 hPCq2 α₀ α₁ hα₀ hα₁ hα₀a hα₁a E E' 𝒟 hE E₀ κr T hET h𝒟 T' hET' βo βo' hβo cZ cZ' αl₀ αl₁ hαl₀ hαl₁ hsm gg gg' C₁₇ η hC₁₇ hη
+    h16 hC1 hNtm hgg hgg' hηd h6 h2 Z Z' hZq hZq' hYZ hYZ' hZc hZc' q hq₁ hq₂ c harg harg' hrep'
   refine ⟨?_, ?_⟩
   · intro hn1
     exact HK Cd hCd G hSh hmM hvd hdN hdN' h10 h10' hmn hmnS hMs hMs' h3s hYR hYL OD OD' hNt hRS hRS' hΩ2 hΩ2' hLS hn1 Q Q' hmcS hQ'
       hSL hSame hϱ hMQ hβd hmc hlev hSz hMeshQ hϱ27 hTorQ hTorQ' hNj hNj' hPCq1 hPCq2 hα₀ hα₁ (hα₀a.trans (min_le_left _ _))
-      (hα₁a.trans (min_le_left _ _)) E E' hE T hET T' hET' βo βo' hβo cZ cZ' hαl₀ hαl₁ hsm gg gg' hC₁₇ hη
+      (hα₁a.trans (min_le_left _ _)) E E' 𝒟 hE T hET h𝒟 T' hET' βo βo' hβo cZ cZ' hαl₀ hαl₁ hsm gg gg' hC₁₇ hη
       h16 hC1 hNtm hgg hgg' hYZ q hq₁ c
   · exact HD G hmM hvd hdN hdN' hmn hmnS hmnS' hMs hMs' (hsm11_of G h10) (hsm11_of' G hmM h10') h3s hYR OD OD' hNt Tc hTc Q Q' hSL hSL'
       hSame hSame' hϱ hϱ' hMQ hMQ' hβd0 hβQ hRS hRS' hΩ2 hΩ2' hML2 hML2' hN4 hN4' hα₀ hα₁ (hα₀a.trans (min_le_right _ _))
-      (hα₁a.trans (min_le_right _ _)) E E' T hET T' hET' hE hZq hZq' q hq₁ hq₂ hZc hYZ hZc' hYZ' hαl₀.le hαl₁.le h6 h2 c.Ux c.A'X
-      c.rep _ _ hrep' _ (supportedConfigValue G.S' (fineSet G.S' Z') (pairPush (N := N) hZq hZq' (c.Ux, c.A'X)).1)
+      (hα₁a.trans (min_le_right _ _)) E E' T hET T' hET'
+      (fun j X z h1 h2 h3 h4 p hp => hE j X z h1 h2 h3 h4 p (h𝒟 j X hp)) hZq hZq' q hq₁ hq₂ hZc hYZ hZc' hYZ' hαl₀.le hαl₁.le h6 h2 c.Ux c.A'X
+      c.rep harg _ _ hrep' harg' _ (supportedConfigValue G.S' (fineSet G.S' Z') (pairPush (N := N) hZq hZq' (c.Ux, c.A'X)).1)
       (supportedConfigValue_isGField G.S Gg (fineSet G.S Z) c.Ux c.rep.real_mem)
       (supportedConfigValue_isGField G.S' Gg (fineSet G.S' Z') _ hrep'.real_mem) (fun _ _ _ => rfl) (fun _ _ _ => rfl)
       (fun μ x hx => pairConfig_push hZq hZq' (c.Ux, c.A'X) hx μ) (by linarith only [hηd])

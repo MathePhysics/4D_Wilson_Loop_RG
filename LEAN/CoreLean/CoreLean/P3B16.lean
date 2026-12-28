@@ -49,20 +49,60 @@ theorem neighbour_mem_of_tildeNeg (S : SeqDom) {n : ℕ} (hnk : n ≤ S.k) (hmM 
     nlinarith
   linarith
 
+/-- `a₀ ⩽ Ma₁`. -/
+theorem a0_le_side_one (S : SeqDom) : a0 S ≤ gridSide S (S.L ^ S.mM) 1 := by
+  have h2 : a0 S ≤ sp S.L S.k 1 := by
+    have := S.sp_mono (Nat.zero_le 1)
+    simpa [sp, a0] using this
+  refine h2.trans (le_mul_of_one_le_left (Lattices.sp_pos (k := S.k) S.Lpos 1).le ?_)
+  exact_mod_cast Nat.one_le_pow _ _ S.Lpos
+
+/-- The star of a bond lies in a set which contains the points within `a₀` of its ends. -/
+theorem six_of_near (S : SeqDom) {A : Set (Tor (ellT S.L S.mT))} {μ : Fin 4} {x : Site (SequenceAverages.N0 S)}
+    (hx : S.ef x ∈ A) (hx' : S.ef (x + unit _ μ) ∈ A) (h : ∀ z, dist (S.ef z) (S.ef x) ≤ a0 S → S.ef z ∈ A)
+    (h' : ∀ z, dist (S.ef z) (S.ef (x + unit _ μ)) ≤ a0 S → S.ef z ∈ A) : Six (PlaqIn (S.ef ⁻¹' A)) μ x := by
+  have hnb (y : Site (SequenceAverages.N0 S)) (ν : Fin 4) : dist (S.ef (y + unit _ ν)) (S.ef y) ≤ a0 S :=
+    support_neighbor_dist S y ν
+  have hnb' (y : Site (SequenceAverages.N0 S)) (ν : Fin 4) : dist (S.ef (y - unit _ ν)) (S.ef y) ≤ a0 S := by
+    have h := support_neighbor_dist S (y - unit _ ν) ν
+    rw [sub_add_cancel, dist_comm] at h
+    exact h
+  intro ν _
+  refine ⟨⟨hx, h _ (hnb x ν), hx', ?_⟩, ⟨h _ (hnb' x ν), ?_, ?_, ?_⟩⟩
+  · rw [add_right_comm]; exact h' _ (hnb _ ν)
+  · rw [sub_add_cancel]; exact hx
+  · have e : x - unit _ ν + unit _ μ = x + unit _ μ - unit _ ν := by abel
+    rw [e]; exact h' _ (hnb' _ ν)
+  · rw [sub_add_cancel]; exact hx'
+
+/-- **The star of a bond of `Y^{∼-1} ∩ Ω₁` lies in the support.** -/
+theorem LayerSupport.six {S : SeqDom} {n : ℕ} (hnk : n ≤ S.k) (hmM : 1 ≤ S.mM) {Y Ys : Set (Tor (ellT S.L S.mT))}
+    (hYs : LayerSupport S Y Ys) {μ : Fin 4} {x : Site (SequenceAverages.N0 S)}
+    (hx : S.ef x ∈ tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y)
+    (hx' : S.ef (x + unit _ μ) ∈ tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y)
+    (h1 : S.ef x ∈ S.Ω 1) (h1' : S.ef (x + unit _ μ) ∈ S.Ω 1) : Six (PlaqIn (S.ef ⁻¹' Ys)) μ x := by
+  have hnear (z y : Site (SequenceAverages.N0 S)) (hy : S.ef y ∈ tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y)
+      (hy1 : S.ef y ∈ S.Ω 1) (hd : dist (S.ef z) (S.ef y) ≤ a0 S) : z ∈ S.ef ⁻¹' Ys :=
+    hYs.2 _ (neighbour_mem_of_tildeNeg S hnk hmM hy hd) _ hy1 (hd.trans (a0_le_side_one S))
+  have hself (y : Site (SequenceAverages.N0 S)) : dist (S.ef y) (S.ef y) ≤ a0 S := by
+    rw [dist_self]; exact (a0_pos S).le
+  exact six_of_near S (hnear x x hx h1 (hself x)) (hnear _ _ hx' h1' (hself _)) (fun z hz => hnear z x hx h1 hz)
+    fun z hz => hnear z _ hx' h1' hz
+
 /-- **The current of `U₀` on `Y^{∼-1}`** (see the module documentation). -/
 theorem layerPair_U0_current (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set Matˣ)) (S : SeqDom) (n : ℕ)
     (Q : PairSetting hG S) (hn : n < S.k) (hS2 : S.Ω (n + 2) = ∅) (h27 : 27 ≤ S.R) (hmc : Q.mc ≤ S.mM)
-    (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) (Y : Set (Tor (ellT S.L S.mT))) :
+    (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) (Y Ys : Set (Tor (ellT S.L S.mT))) :
     let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
     let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-    let Yf := SeqDom.ef TY ⁻¹' Y
-    let Ym1 := SeqDom.ef TY ⁻¹' tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y
-    ∀ (U V : SupportedConfig TY Yf N) (d : SupportChart hG SY Q.P Q.m₁_le Y U V) {ε₁ : ℝ},
-      RetainedSupportedMinimalOrbitAt hG TY Yf (supportData hG SY Q.P Q.m₁_le Y U) Q.P.aV0 (Q.P.B₃ * ε₁) →
-      ∀ μ x, x ∈ bondsOf Ym1 μ →
+    let Yf := SeqDom.ef TY ⁻¹' Ys
+    let Ym1 := SeqDom.ef TY ⁻¹' (tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y ∩ Ys)
+    ∀ (U V : SupportedConfig TY Yf N) (d : SupportChart hG SY Q.P Q.m₁_le Ys U V) {ε₁ : ℝ},
+      RetainedSupportedMinimalOrbitAt hG TY Yf (supportData hG SY Q.P Q.m₁_le Ys U) Q.P.aV0 (Q.P.B₃ * ε₁) →
+      ∀ μ x, x ∈ bondsOf Ym1 μ → Six (PlaqIn Yf) μ x →
         bondUnit S μ x ^ 3 * ‖current (aC TY) hG (supportedConfigValue TY Yf d.U₀) μ x‖ ≤ Q.P.B₃ * ε₁ := by
-  intro SY TY Yf Ym1 U V d ε₁ hOrbit μ x hx
+  intro SY TY Yf Ym1 U V d ε₁ hOrbit μ x hx hSix
   have hcrit : SupportedCriticalField TY hG Yf d.U₀ := by
     obtain ⟨-, -, -, -, hc⟩ := hOrbit
     exact hc d.U₀ d.minimal
@@ -85,39 +125,14 @@ theorem layerPair_U0_current (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClose
   have hp := ellT_eq_gridSide S (m := S.mM) (j := n) (by have := S.mM_le; omega)
   have hcorner (y : Site (SequenceAverages.N0 S)) (hy : y ∈ Ym1) (hjy : j₀ ≤ sc y) :
       y ∈ Yf ∩ TY.toDomSeq.Ω j₀ := by
-    refine ⟨tildeNeg_subset S hsM hM0 hp Y hy, ?_⟩
+    refine ⟨hy.2, ?_⟩
     change TY.ef y ∈ localisedDomain S Q.P.m₁ Q.mc (n + 1) Y j₀
     rcases Nat.eq_zero_or_pos j₀ with h0 | hpos
     · rw [h0]; unfold localisedDomain; simp only [if_true]; exact mem_univ _
     · have hyΩ : S.ef y ∈ S.Ω j₀ := S.Ω_anti hjy (S.ef_mem_sc y)
-      exact localised_layer_of_tildeNeg S hn Q.m₁_le hmc hM hy hpos hj₀n hyΩ
+      exact localised_layer_of_tildeNeg S hn Q.m₁_le hmc hM hy.1 hpos hj₀n hyΩ
   have h0 := hcorner x hx.1 (min_le_left _ _)
   have h1 := hcorner _ hx.2 (min_le_right _ _)
-  -- the six plaquettes of the bond lie in `Y`
-  have hmM : 1 ≤ S.mM := by
-    by_contra h0
-    have h00 : S.mM = 0 := by omega
-    rw [h00, pow_zero] at hM
-    have : 0 < S.L ^ Q.mc := pow_pos S.Lpos _
-    nlinarith
-  have hnear (z y : Site (SequenceAverages.N0 S)) (hy : y ∈ Ym1) (hd : dist (S.ef z) (S.ef y) ≤ a0 S) :
-      z ∈ Yf := neighbour_mem_of_tildeNeg S hn.le hmM hy hd
-  have hnb (y : Site (SequenceAverages.N0 S)) (ν : Fin 4) : dist (S.ef (y + unit _ ν)) (S.ef y) ≤ a0 S :=
-    support_neighbor_dist S y ν
-  have hnb' (y : Site (SequenceAverages.N0 S)) (ν : Fin 4) : dist (S.ef (y - unit _ ν)) (S.ef y) ≤ a0 S := by
-    have h := support_neighbor_dist S (y - unit _ ν) ν
-    rw [sub_add_cancel, dist_comm] at h
-    exact h
-  have hxY : x ∈ Yf := tildeNeg_subset S hsM hM0 hp Y hx.1
-  have hx1Y : x + unit _ μ ∈ Yf := tildeNeg_subset S hsM hM0 hp Y hx.2
-  have hSix : Six (PlaqIn Yf) μ x := by
-    intro ν hν
-    refine ⟨⟨hxY, hnear _ x hx.1 (hnb x ν), hx1Y, ?_⟩, ⟨hnear _ x hx.1 (hnb' x ν), ?_, ?_, ?_⟩⟩
-    · rw [add_right_comm]; exact hnear _ _ hx.2 (hnb _ ν)
-    · rw [sub_add_cancel]; exact hxY
-    · have e : x - unit _ ν + unit _ μ = x + unit _ μ - unit _ ν := by abel
-      rw [e]; exact hnear _ _ hx.2 (hnb' _ ν)
-    · rw [sub_add_cancel]; exact hx1Y
   have hk : j₀ ≤ TY.k := by change j₀ ≤ S.k; omega
   have hb := (hreg.2 j₀ hk).2 μ x h0 h1 hSix
   rw [hunit]

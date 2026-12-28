@@ -68,7 +68,7 @@ theorem layer_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a
       {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM}
       {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw}
       {hj : n < 𝒢.S.k} {γ B a₃ a₅ αb αp₀ αp₁ : ℝ}
-      {O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
       {gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
         CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁)
           (baseSite 𝒢.S m k.1)}
@@ -83,10 +83,10 @@ theorem layer_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a
         (2 ^ (10 : ℕ) * κ + 1 / 2) Cbc Cb η r x) →
     ∀ (hmc : 𝒢.Q.mc ≤ 𝒢.S.mM) (hRS : 27 ≤ 𝒢.S.R) (hmn : 𝒢.S.mM + n ≤ (TT).mT + (TT).k) (Y : Set 𝒢.Tr), 𝒢.YMeets Y →
     ∀ (r₁ : PairOn (N := N) 𝒢.S Y),
-      Nonempty (LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hj hmc hRS c (cellsOf 𝒢.S n hmn Y) (restrictPairTo 𝒢.S Y Yc r₁)) →
+      (∃ d : LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hj hmc hRS 𝒢.Wp c (cellsOf 𝒢.S n hmn Y) (restrictPairTo 𝒢.S Y Yc r₁), ∀ x, (𝒞 x).largs Y r₁ d.U) →
       (∀ b, r₁.1 b ∈ G.carrier) → (∀ b, r₁.2 b ∈ G.lie) →
     ∀ A : 𝒢.Fld, (∀ μ x, A μ x ∈ G.lieC) → (𝒞 x₀).g * ‖A‖ < εf →
-      ContinuousAt (fun x => (layerPot O gp hmc hRS hmn (𝒞 x).g (fun j => ((𝒞 x).cutT hE₀ j).E) (𝒞 x).cutβ c Y r₁).V A)
+      ContinuousAt (fun x => (layerPot O gp hmc hRS hmn (𝒞 x).g (fun j => ((𝒞 x).cutT hE₀ j).E) (𝒞 x).cutβ c ((𝒞 x).largs Y r₁) Y r₁).V A)
         x₀ := by
   have hLp := R₀.Lpos
   have hL1 : (1 : ℝ) < (R₀.L : ℝ) := by exact_mod_cast (show 1 < R₀.L by omega)
@@ -161,7 +161,7 @@ theorem layer_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a
     hrs ha7 (by positivity) (by positivity) hc₁₂ hKη0 (lt_min hc₁₅ hc₁₅') hCct.le hCp.le (by positivity) (sq_nonneg _) hmm
   have hCb := refCb_nonneg (C₂₀ := ρ.C₂₀) (mm := mm) hρδ hρt.le (zero_le_one.trans hρs)
   refine ⟨εe / 3, by positivity, ?_⟩
-  intro εf hεf hεfle mM hmM α₀ α₁ E₀ hE₀1 ν aV0 aV1 B₃ εBF cloc k n 𝒢 mw hmw' hC hj γ B a₃ a₅ αb αp₀ αp₁ O gp CS cQ crl
+  intro εf hεf hεfle mM hmM α₀ α₁ E₀ hE₀1 ν aV0 aV1 B₃ εBF cloc k n 𝒢 mw hmw' hC hj γ B a₃ a₅ αb αp₀ αp₁ ΩD hWD O gp CS cQ crl
     cΓ c₁₁ cdp am cs c H Wl hCS hcQu hcrl1 hc₁₁ ham0 hama hcsm Pm _ 𝒞 hE₀ hCont x₀ η Cbc Cb r hη hηC hF hmc hRS hmn Y hYM r₁
     hne hr₁U hr₁J A hAl hA
   obtain ⟨ε, hεE⟩ : ∃ ε, ε = 3 * εf := ⟨_, rfl⟩
@@ -193,7 +193,7 @@ theorem layer_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a
   have hsmall := fun x => (𝒞 x).exists_small hGc hP₀ hsimple hρδ hρt (zero_le_one.trans hρs) hE₀1
     hPol H.ϱ_le H.M_ge hR₀ H.βd_le H.α₀_pos H.α₁_pos H.min_eq has0 has4 hmma (by linarith only [hκ15, hlog1])
   have hm1' := (hsmall x₀).1
-  choose T c_u ℓr hTE hcuR hℓr hβw using fun x => (hsmall x).2
+  choose T c_u ℓr hTE hTd hcuR hℓr hβw using fun x => (hsmall x).2
   have hNtm : 1 ≤ (𝒢.S.L : ℝ) ^ 𝒢.OD.Nt * min (min α₀ as) (min α₁ as) := by
     have h0 : (0 : ℝ) < (𝒢.S.L : ℝ) ^ 𝒢.OD.Nt := pow_pos (by exact_mod_cast 𝒢.S.Lpos) _
     have h := mul_le_mul_of_nonneg_left (𝒢.Nt_least.1 : ((𝒢.S.L : ℝ) ^ 𝒢.OD.Nt)⁻¹ ≤ mm) h0.le
@@ -202,7 +202,7 @@ theorem layer_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a
   have hBβ : ∀ x j, 1 ≤ j → j ≤ n → |(𝒞 x).cutβ j| ≤ N * refCb ρ.C₂₀ ρ.δ₆ ρ.Ct ρ.Cs mm * ((R₀.L : ℝ) ^ mM) ^ 10 * E₀ :=
     fun x j h1 h2 => by have h := hβw x j h1 h2; rwa [hMe] at h
   -- the continuity of the cut terms and coefficients
-  have hTc : ∀ j X, IsLocDomain 𝒢.S j X → ∀ z, ∀ q' ∈ pairSpace₂ 𝒢.Q j X (min α₀ as) (min α₁ as),
+  have hTc : ∀ j X, IsLocDomain 𝒢.S j X → ∀ z, ∀ q', (∀ x, q' ∈ (T x j).dom.set X) →
       (∀ b, q'.1 b ∈ G.carrier) → (∀ b, q'.2 b ∈ G.lie) → Continuous fun x => (T x j).E X q' z := by
     intro j X hX z q' hq' h1 h2
     have e : (fun x => (T x j).E X q' z) = fun x => ((𝒞 x).cutT hE₀ j).E X q' z := funext fun x => by rw [hTE x j]
@@ -210,9 +210,10 @@ theorem layer_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a
     by_cases hp : (1 ≤ j ∧ j ≤ n) ∧ z ∈ 𝒢.S.TL j ∩ X
     · have e2 : (fun x => ((𝒞 x).cutT hE₀ j).E X q' z) = fun x => ((𝒞 x).T j).E X q' z := funext fun x => ite_eq_left hp
       rw [e2]
-      exact hCont.2.2 j hp.1.1 hp.1.2 X hX z hp.2 q' (pairSpace_mono (min_le_left _ _) (min_le_left _ _) hq') h1 h2
+      exact hCont.2.2.1 j hp.1.1 hp.1.2 X hX z hp.2 q' (fun x => ((hTd x j) ▸ hq' x : q' ∈ (((𝒞 x).T j).dom.mono (min_le_left α₀ as) (min_le_left α₁ as)).set X).1) h1 h2
     · have e2 : (fun x => ((𝒞 x).cutT hE₀ j).E X q' z) = fun _ => 0 := funext fun x => ite_eq_right hp
       rw [e2]; exact continuous_const
+  have hdom : ∀ x x' j, (T x j).dom = (T x' j).dom := fun x x' j => by rw [hTd x j, hTd x' j, hCont.2.2.2 x x' j]
   have hβc : ∀ j, Continuous fun x => (𝒞 x).cutβ j := by
     intro j
     by_cases hp : 1 ≤ j ∧ j ≤ n
@@ -239,7 +240,7 @@ theorem layer_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a
     linarith only [h1, h2, hc₁₁s, hc₁₁'0]
   have t2 : C * (Kη * ε + w) ≤ 1 := by linarith only [q7, hw2, hmm1]
   -- the datum of the pair
-  obtain ⟨d, hd⟩ : ∃ d, d = hne.some := ⟨_, rfl⟩
+  obtain ⟨d, hda⟩ := hne
   have hY := hYM.1
   have hle := carrier_le_complexified G hGc hconn
   have hr₁ : ∀ b, r₁.2 b ∈ G.lieC := fun b => G.lie_subset_lieC (hr₁J b)
@@ -247,6 +248,8 @@ theorem layer_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a
   have hadm := layer_adm G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM H Wl hF256 hmc hRS hmn hY d
   have hU : Yc = Y := cubesOf_cellsOf hmn hY.isCubeUnion
   have hYL := Finset.mem_powerset.1 (cellsOf_mem_powerset hmn Y)
+  have hPA : ∀ x, PairArgs 𝒢.OD (T x) Yc (restrictPairTo 𝒢.S Y Yc r₁) (restrictSupport 𝒢.S (fineSet 𝒢.S Yc) d.U) :=
+    fun x j X z hτ hX => by rw [hTd x j]; exact PairArgs.cells (S := 𝒢.S) hU.le (hda x) j X z hτ hX
   obtain ⟨αb', hαb0, hαb1, hsαa, hTX, hTA⟩ := HT H Wl hcsm hmm hmm1 hF256 hmc hRS hmn hY r₁ hr₁ d (min α₀ as) (min α₁ as)
     (hm1' ▸ min_le_left _ _) (hm1' ▸ min_le_right _ _)
   have hcO := fun c hc => (O.σ_c c).1 hc
@@ -293,10 +296,10 @@ theorem layer_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a
       (lt_min H.α₀_pos has0) (lt_min H.α₁_pos has0) ((min_le_right _ _).trans has1) ((min_le_right _ _).trans has1)
       ((min_le_right _ _).trans has2) ((min_le_right _ _).trans has2) ((min_le_right _ _).trans has3)
       ((min_le_right _ _).trans has3) (one_pos.trans_le hE₀1)
-      (by have := (min_le_right α₁ as).trans has5; linarith only [this]) T hTE hβc hTc
+      (by have := (min_le_right α₁ as).trans has5; linarith only [this]) T hTE hdom hβc hTc
       (Bβ := N * refCb ρ.C₂₀ ρ.δ₆ ρ.Ct ρ.Cs mm * ((R₀.L : ℝ) ^ mM) ^ 10 * E₀) (by positivity) hBβ
       (restrictPairTo 𝒢.S Y Yc r₁) (restrictSupport 𝒢.S (fineSet 𝒢.S Yc) d.U) (fun b => d.A' b.val.1 b.val.2) d.K d.ψ d.p
-      d.hq1 (fun _ => d.hU _ _) hTX (mul_nonneg (sq_nonneg _) hαb0) hsαa hTA (d.lieCQuad hle) (fun μ ν x => d.skew ν μ x) hadm
+      d.hq1 (fun _ => d.hU _ _) (fun x j X z hτ hs => ⟨(hTX j X z hτ hs).1, (hTX j X z hτ hs).2, (hPA x).hat hmn j X z hτ hs⟩) (mul_nonneg (sq_nonneg _) hαb0) hsαa hTA (d.lieCQuad hle) (fun μ ν x => d.skew ν μ x) hadm
       (chartCritical 𝒢.S n mw hmw' hC 𝒢.Q hj hmc hRS Yc d.chart) hcJ hcA
       (fun m k h0 γ' hγ hl X => hol_bound_two (hcT m k h0 γ' hγ hl X)) hαg₀ hαg₁ (hr.cube₁₁.trans (hc₁₁.trans hc₁₁c)) C₁₇ hC₁₇ hr.h16 gp H.gp_of
       (chartReal 𝒢.S n 𝒢.Q hj hmc hRS Yc d.chart) (chartField 𝒢.S n 𝒢.Q hj hmc hRS Yc d.chart) rfl hcC
@@ -330,10 +333,7 @@ theorem layer_cont (hsimple : SimpleLie hG) (ρ : RefNumbers) (hρ₆ : 0 < ρ.a
     (hCont.1.mul continuous_const).continuousAt.eventually_lt continuousAt_const hA
   refine h3.congr (hnear.mono fun x hx => ?_)
   have hx0 : 0 ≤ (𝒞 x).g * ‖A‖ := mul_nonneg (𝒞 x).g_pos.le (norm_nonneg _)
-  have hPE : layerPot O gp hmc hRS hmn (𝒞 x).g (fun j => ((𝒞 x).cutT hE₀ j).E) (𝒞 x).cutβ c Y r₁ =
-      layerPotAt O gp hmc hRS hmn (𝒞 x).g (fun j => ((𝒞 x).cutT hE₀ j).E) (𝒞 x).cutβ c (cellsOf 𝒢.S n hmn Y) _ d := by
-    rw [hd]; exact dite_eq_left hne
-  exact ((congrArg (fun P : Potential 𝒢 => P.V A) hPE).trans (LV_eq G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM H Wl
+  exact ((layerPot_V O gp hmc hRS hmn (𝒞 x).g (fun j => ((𝒞 x).cutT hE₀ j).E) (𝒞 x).cutβ c ((𝒞 x).largs Y r₁) Y r₁ A).trans (LV_eq G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM H Wl
     (hcQu.trans hcu4) (hcQu.trans hcu5) ham0 (hama.trans has6) (𝒞 x) hE₀ hη hηC hAl (hF _ hx0 hx.le) hmc hRS hmn hY d)).symm
 
 end RetainedUnit

@@ -33,8 +33,7 @@ theorem gaugeY_Y {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       22 * S.L ^ mw < S.L ^ S.mM →
@@ -68,7 +67,7 @@ theorem gaugeY_Y {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
         3 * (2 * (hS S : ℝ) + 1) ^ 4 := by
   obtain ⟨c, Cb, c', hc, hCb, hc', HG⟩ := gaugeY_quad G hGc hN h h28 rM hrM
   refine ⟨c, Cb, c', hc, hCb, hc', ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 h22 RW' 𝔔 h𝔔 U v W _ _ φ cset bset hcO y hyΓ RW Ys hYs
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 h22 RW' 𝔔 h𝔔 U v W _ _ φ cset bset hcO y hyΓ RW Ys hYs
     w₀ hadm g A₀ hA hAc
   have hb0 : ((0 : Fin 4), up (hS S) S.mT S.k n y) ∈ bO S n := by
     left

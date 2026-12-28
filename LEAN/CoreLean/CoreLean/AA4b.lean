@@ -2,6 +2,7 @@ module
 
 public import CoreLean.AA4a
 public import CoreLean.SmallPlaquettes
+public import CoreLean.P3B8
 
 @[expose] public section
 

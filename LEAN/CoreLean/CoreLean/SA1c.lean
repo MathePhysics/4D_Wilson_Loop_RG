@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.SA1a
+public import CoreLean.RetainedPairSpace
+public import CoreLean.SA1b
+public import CoreLean.RetainedPairSpaceLayers
 
 @[expose] public section
 

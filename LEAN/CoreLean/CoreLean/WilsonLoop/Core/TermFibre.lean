@@ -82,6 +82,7 @@ builds the objects of that paragraph and proves the Fubini identity.
 -/
 
 open MeasureTheory
+open scoped NNReal ENNReal
 
 noncomputable section
 
@@ -157,17 +158,44 @@ theorem measurable_fibrePoint : Measurable fun p : f.Fields × (t.haarBonds → 
 theorem measurable_fibrePoint_right (φ : f.Fields) : Measurable (f.fibrePoint φ) :=
   f.split.symm.measurable.comp (measurable_id.prodMk measurable_const)
 
+/-- The density of the measure of a term is measurable on the split fields. -/
+theorem measurable_splitWeight : Measurable fun p : (t.haarBonds → G.carrier) × f.Fields ↦
+    f.totalWeight p.2 (GField.glue t.haarBonds p.1 (f.rest p.2)) :=
+  have h : Measurable fun p : (t.haarBonds → G.carrier) × f.Fields ↦ GField.glue t.haarBonds p.1 (f.rest p.2) :=
+    (GField.measurable_glue t.haarBonds).comp (g := fun q : (t.haarBonds → G.carrier) × GField G (C.cellNum n) ↦ GField.glue t.haarBonds q.1 q.2)
+      (f := fun p : (t.haarBonds → G.carrier) × f.Fields ↦ (p.1, f.rest p.2)) (measurable_fst.prodMk (f.measurable_rest.comp measurable_snd))
+  f.measurable_totalWeight.comp (f := fun p : (t.haarBonds → G.carrier) × f.Fields ↦ (p.2, GField.glue t.haarBonds p.1 (f.rest p.2)))
+    (measurable_snd.prodMk h)
+
+/-- The splitting carries the measure of the term to the product measure with the density `totalWeight`. -/
+theorem measurePreserving_splitWeight : MeasurePreserving f.split t.measure
+    (((Measure.pi fun _ ↦ haar G).prod f.componentMeasure).withDensity fun p ↦
+      (f.totalWeight p.2 (GField.glue t.haarBonds p.1 (f.rest p.2)) : ℝ≥0∞)) :=
+  f.measurePreserving_split
+
 /-- **The integral over the fields of a term is the integral over the fields of the components of
-the integral over the Haar bonds** (Fubini's theorem for the product `τ = τ_{V_n} × ∏_X τ_X` of
-`def:density`(iv)), for an integrable function of the fields. -/
+the integral over the Haar bonds** (Fubini's theorem for the product `τ_{V_n} × ∏_X τ_X` of
+`def:density`(iv), with the densities `w_X` of the components in the integrand), for an integrable function of the fields. -/
 theorem integral_eq_integral_fibrePoint {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {F : t.Field → E} (hF : Integrable F t.measure) :
     ∫ x, F x ∂t.measure =
-      ∫ φ, ∫ Vj, F (f.fibrePoint φ Vj) ∂(Measure.pi fun _ ↦ haar G) ∂f.componentMeasure := by
-  have hs := f.measurePreserving_split.symm
-  rw [← hs.integral_comp' (g := F)]
-  refine integral_prod_symm (f := fun p ↦ F (f.split.symm p)) ?_
-  exact (hs.integrable_comp_emb f.split.symm.measurableEmbedding).2 hF
+      ∫ φ, ∫ Vj, f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) • F (f.fibrePoint φ Vj)
+        ∂(Measure.pi fun _ ↦ haar G) ∂f.componentMeasure := by
+  have hs := f.measurePreserving_splitWeight.symm
+  have hm := f.measurable_splitWeight
+  rw [← hs.integral_comp' (g := F), integral_withDensity_eq_integral_smul hm]
+  refine integral_prod_symm (f := fun p ↦ f.totalWeight p.2 (GField.glue t.haarBonds p.1 (f.rest p.2)) • F (f.split.symm p)) ?_
+  exact (integrable_withDensity_iff_integrable_smul hm).1 ((hs.integrable_comp_emb f.split.symm.measurableEmbedding).2 hF)
+
+/-- **What holds at almost every field of a term holds at almost every point of almost every fibre at which the densities of the components do not
+vanish.** -/
+theorem ae_ae_fibrePoint {p : t.Field → Prop} (h : ∀ᵐ x ∂t.measure, p x) :
+    ∀ᵐ φ ∂f.componentMeasure, ∀ᵐ Vj ∂(Measure.pi fun _ : t.haarBonds ↦ haar G),
+      f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) ≠ 0 → p (f.fibrePoint φ Vj) := by
+  have h1 := (ae_withDensity_iff f.measurable_splitWeight.coe_nnreal_ennreal).1 (f.measurePreserving_splitWeight.symm.quasiMeasurePreserving.ae h)
+  have h2 := (Measure.measurePreserving_swap (μ := f.componentMeasure)
+    (ν := Measure.pi fun _ : t.haarBonds ↦ haar G)).quasiMeasurePreserving.ae h1
+  exact (Measure.ae_ae_of_ae_prod h2).mono fun φ hφ ↦ hφ.mono fun Vj hVj h0 ↦ hVj (ENNReal.coe_ne_zero.2 h0)
 
 end DensityTerm.ComponentForm
 
@@ -265,14 +293,20 @@ namespace DensityTerm.ComponentForm
 variable [NeZero N] {t : CoreTerm C G n} (f : t.ComponentForm) (c : DensityConstants C G)
   (D : DensityCouplings N C)
 
+/-- The factor `Φ` of a term (`CoreTerm.expExponent`) at the field of the term with the fields `φ` of the components and the block field `V` on the Haar
+bonds, without the densities of the components. -/
+def fibreTermExp (φ : f.Fields) (V : GField G (C.cellNum n)) : ℂ :=
+  t.expExponent c D (f.fibrePoint φ (GField.restrict t.haarBonds V))
+
 /-- **The function `Φ` of the proof of `lem:step-term` as a function of `V_n`** (Core, "The
-integrand as a function of `V_n`"), at fixed fields `φ` of the components of `Z_n`: `Φ`
+integrand as a function of `V_n`"), at fixed fields `φ` of the components of `Z_n`: the densities `∏_X w_X` of the measures of the components times `Φ`
 (`CoreTerm.expExponent`) at the field of the term with the fields `φ` and the block field `V` on
-the Haar bonds.  It reads `V` on the Haar bonds only; at the fields `V` which are `rest φ` off the
+the Haar bonds ("Take their densities relative to the fixed Haar and Lebesgue measures into `Φ` as well").  It reads `V` on the Haar bonds only; at the fields `V` which are `rest φ` off the
 Haar bonds, the fields of the fibre, it is `Φ` at the field of the term with the block field `V`
 (`fibreExpExponent_glue`). -/
 def fibreExpExponent (φ : f.Fields) (V : GField G (C.cellNum n)) : ℂ :=
-  t.expExponent c D (f.fibrePoint φ (GField.restrict t.haarBonds V))
+  f.totalWeight φ (GField.glue t.haarBonds (GField.restrict t.haarBonds V) (f.rest φ)) •
+    f.fibreTermExp c D φ V
 
 variable {f c D}
 
@@ -282,14 +316,17 @@ whatever `F`. -/
 theorem fibreExpExponent_glue (φ : f.Fields) (Vj : t.haarBonds → G.carrier)
     (F : GField G (C.cellNum n)) :
     f.fibreExpExponent c D φ (GField.glue t.haarBonds Vj F) =
-      t.expExponent c D (f.fibrePoint φ Vj) := by
-  rw [fibreExpExponent, fibrePoint_restrict_glue]
+      f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) • t.expExponent c D (f.fibrePoint φ Vj) := by
+  rw [fibreExpExponent, fibreTermExp, fibrePoint_restrict_glue, GField.restrict_glue]
 
-/-- At the fields of the components and the block field of a field of the term, `Φ` is `Φ` at
-this field. -/
-theorem fibreExpExponent_toBlock (x : t.Field) :
-    f.fibreExpExponent c D (f.split x).2 (t.toBlock x) = t.expExponent c D x := by
-  rw [fibreExpExponent, fibrePoint_restrict_toBlock]
+/-- `Φ` of a fibre is bounded if `Φ` is. -/
+theorem exists_norm_fibreExpExponent_le (hb : ∃ M, ∀ x, ‖t.expExponent c D x‖ ≤ M) (φ : f.Fields) :
+    ∃ M, ∀ V, ‖f.fibreExpExponent c D φ V‖ ≤ M := by
+  obtain ⟨M, hM⟩ := hb
+  obtain ⟨B, hB⟩ := f.exists_totalWeight_le φ
+  refine ⟨B * M, fun V ↦ ?_⟩
+  rw [fibreExpExponent, NNReal.smul_def, norm_smul, NNReal.norm_eq]
+  exact mul_le_mul (hB _) (hM _) (norm_nonneg _) B.2
 
 end DensityTerm.ComponentForm
 
@@ -306,33 +343,38 @@ variable [NeZero N] {t : CoreTerm C G n} {c : DensityConstants C G} {D : Density
 theorem IsDensityTerm.measurable_fibreExpExponent
     (ht : t.IsDensityTerm c D S) (f : t.ComponentForm) :
     Measurable fun p : f.Fields × GField G (C.cellNum n) ↦ f.fibreExpExponent c D p.1 p.2 :=
-  ht.measurable_expExponent.comp <| (f.measurable_fibrePoint).comp <|
-    measurable_fst.prodMk ((GField.measurable_restrict _).comp measurable_snd)
+  have h : Measurable fun p : f.Fields × GField G (C.cellNum n) ↦ GField.restrict t.haarBonds p.2 := (GField.measurable_restrict _).comp measurable_snd
+  have h1 : Measurable fun p : f.Fields × GField G (C.cellNum n) ↦
+      f.totalWeight p.1 (GField.glue t.haarBonds (GField.restrict t.haarBonds p.2) (f.rest p.1)) :=
+    f.measurable_splitWeight.comp (f := fun p : f.Fields × GField G (C.cellNum n) ↦ (GField.restrict t.haarBonds p.2, p.1)) (h.prodMk measurable_fst)
+  have h2 : Measurable fun p : f.Fields × GField G (C.cellNum n) ↦ f.fibrePoint p.1 (GField.restrict t.haarBonds p.2) :=
+    f.measurable_fibrePoint.comp (f := fun p : f.Fields × GField G (C.cellNum n) ↦ (p.1, GField.restrict t.haarBonds p.2)) (measurable_fst.prodMk h)
+  have h3 : Measurable fun p : f.Fields × GField G (C.cellNum n) ↦ f.fibreTermExp c D p.1 p.2 :=
+    ht.measurable_expExponent.comp h2
+  h1.smul h3
 
 /-- **`Φ` is a Borel function of `V_n`** at fixed fields of the components (Core, the proof of
 `lem:step-term`, "The identity of the step": `Φ` is Borel). -/
 theorem IsDensityTerm.measurable_fibreExpExponent_right
     (ht : t.IsDensityTerm c D S) (f : t.ComponentForm) (φ : f.Fields) :
     Measurable (f.fibreExpExponent c D φ) :=
-  (ht.measurable_fibreExpExponent f).comp (measurable_const.prodMk measurable_id)
+  (ht.measurable_fibreExpExponent f).comp (f := fun V : GField G (C.cellNum n) ↦ (φ, V)) measurable_prodMk_left
 
-/-- **The integrand of a term on a fibre is `χ_n(Ω_n) Φ(V_n)`** (Core, the proof of
+/-- The factor `Φ` of a term on a fibre, without the densities of the components, is a Borel function of `V_n`. -/
+theorem IsDensityTerm.measurable_fibreTermExp
+    (ht : t.IsDensityTerm c D S) (f : t.ComponentForm) (φ : f.Fields) : Measurable (f.fibreTermExp c D φ) :=
+  ht.measurable_expExponent.comp ((f.measurable_fibrePoint_right φ).comp (GField.measurable_restrict _))
+
+/-- **The integrand of a term on a fibre times the densities of the components is `χ_n(Ω_n) Φ(V_n)`** (Core, the proof of
 `lem:step-term`: "this function is `χ_n(Ω_n) Φ(V_n)`"), at every field of the fibre. -/
 theorem IsDensityTerm.integrand_fibrePoint
     (ht : t.IsDensityTerm c D S) (f : t.ComponentForm) (φ : f.Fields)
     (Vj : t.haarBonds → G.carrier) :
-    t.integrand (f.fibrePoint φ Vj) =
+    f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) • t.integrand (f.fibrePoint φ Vj) =
       c.historyTests.labelTest t.label (GField.glue t.haarBonds Vj (f.rest φ)) •
         f.fibreExpExponent c D φ (GField.glue t.haarBonds Vj (f.rest φ)) := by
   rw [ht.integrand_eq_testFunction_smul_expExponent, fibreExpExponent_glue, CoreTerm.testFunction,
-    toBlock_fibrePoint]
-
-/-- **The integrand of a term is `χ_n(Ω_n) Φ(V_n)`** at every field, with `Φ` the function
-`fibreExpExponent` of the fields of the components of the field. -/
-theorem IsDensityTerm.integrand_eq_testFunction_smul_fibreExpExponent (ht : t.IsDensityTerm c D S)
-    (f : t.ComponentForm) (x : t.Field) :
-    t.integrand x = t.testFunction c x • f.fibreExpExponent c D (f.split x).2 (t.toBlock x) := by
-  rw [fibreExpExponent_toBlock, ht.integrand_eq_testFunction_smul_expExponent]
+    toBlock_fibrePoint, smul_comm]
 
 /-- **The integral against the complex measure of a term, at fixed fields of the components
 first** (Core, the proof of `lem:step-term`, "The integrand as a function of `V_n`"): for a
@@ -357,9 +399,9 @@ theorem IsDensityTerm.complexIntegral_eq_integral_fibre (ht : t.IsDensityTerm c 
           F (GField.glue t.haarBonds Vj (f.rest φ))
         ∂(Measure.pi fun _ ↦ haar G) ∂f.componentMeasure := by
   rw [ExpansionTerm.complexIntegral, f.integral_eq_integral_fibrePoint hF]
-  simp_rw [ht.integrand_fibrePoint f, toBlock_fibrePoint]
+  simp_rw [← smul_assoc, ht.integrand_fibrePoint f, toBlock_fibrePoint]
 
-/-- **At almost every value of the fields of the components, `Φ(V_n) = e^{𝒲(U_n) − E}` at almost
+/-- **At almost every value of the fields of the components, `Φ(V_n) = ∏_X w_X e^{𝒲(U_n) − E}` at almost
 every `V_n` at which `χ_n(Ω_n) ≠ 0`** (Core, the proof of `lem:step-term`: "`Φ := e^{𝒲(U_n) − E}`
 where `χ_n(Ω_n) ≠ 0` and the data has a history"; `def:density`(iv), last sentence: almost every
 field at which `χ_n(Ω_n)` does not vanish has a history): `IsDensityTerm.ae_expExponent_eq` on the
@@ -370,14 +412,12 @@ theorem IsDensityTerm.ae_ae_fibreExpExponent_eq (ht : t.IsDensityTerm c D S)
     ∀ᵐ φ : f.Fields ∂f.componentMeasure, ∀ᵐ Vj ∂(Measure.pi fun _ : t.haarBonds ↦ haar G),
       c.historyTests.labelTest t.label (GField.glue t.haarBonds Vj (f.rest φ)) ≠ 0 →
         f.fibreExpExponent c D φ (GField.glue t.haarBonds Vj (f.rest φ)) =
-          Complex.exp (t.exponent c D (f.fibrePoint φ Vj)) := by
-  have h := f.measurePreserving_split.symm.quasiMeasurePreserving.ae ht.ae_expExponent_eq
-  have h' := (Measure.measurePreserving_swap (μ := f.componentMeasure)
-    (ν := Measure.pi fun _ : t.haarBonds ↦ haar G)).quasiMeasurePreserving.ae h
-  refine (Measure.ae_ae_of_ae_prod h').mono fun φ hφ ↦ hφ.mono fun Vj hVj hχ ↦ ?_
+          f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) • Complex.exp (t.exponent c D (f.fibrePoint φ Vj)) := by
+  refine (f.ae_ae_fibrePoint ht.ae_expExponent_eq).mono fun φ hφ ↦ hφ.mono fun Vj hVj hχ ↦ ?_
   rw [fibreExpExponent_glue]
-  refine hVj ?_
-  rwa [Prod.swap_prod_mk, ← fibrePoint, CoreTerm.testFunction, toBlock_fibrePoint]
+  rcases eq_or_ne (f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ))) 0 with h0 | h0
+  · rw [h0, zero_smul, zero_smul]
+  · rw [hVj h0 (by rwa [CoreTerm.testFunction, toBlock_fibrePoint])]
 
 end CoreTerm
 
@@ -395,7 +435,10 @@ the other fields of the label): at two fields of the term with the same fields o
 * the data of the label agree on every layer but `n`, and the datum of the layer `n` is the block
   field (so the data on the layers below `n`, which carry the history, are fixed, and `V_n` is the
   field `V_j ∪ rest φ` of the step identity);
-* the fluctuation fields and the pending variables agree.
+* the fluctuation fields and the pending variables agree;
+
+and at two fields with the same fields of one component `Y` of `Z_n` the data below the layer `n` agree at the bonds in `Y` with no end in the next
+domain, which contain the bonds of the layers in `Y` (Core, `def:density`(iv), `def:step-operation`: `𝟏_reg` is a product over the components).
 
 The background and the boundary fields are not constrained: they are functions of the data
 (`IsDensityTerm.background_isMinimal`, `IsDensityTerm.boundaryField_eq`), read by the step at
@@ -415,6 +458,11 @@ structure StateLocal : Prop where
   /-- On a fibre, the data of the label agree off the layer `n`, which is the block field. -/
   data_eq : ∀ x y, (f.split x).2 = (f.split y).2 →
     t.data x = Function.update (t.data y) n (t.toBlock x)
+  /-- Below the layer `n`, the data at the bonds in a component of `Z_n` with no end in the next domain read the fields of the component only. -/
+  data_congr : ∀ (Y : t.label.largeComponents) x y, (f.split x).2 Y = (f.split y).2 Y → ∀ j (hj : j < n), ∀ b : Fin 4 × Site (C.cellNum j),
+    (C.cells j (hj.le.trans t.label.ord_le)).centre b.2 ∈ (C.pi n t.label.ord_le).unionSites Y.1 \ t.label.Ω (j + 1) →
+      (C.cells j (hj.le.trans t.label.ord_le)).centre (b.2 + unit _ b.1) ∈ (C.pi n t.label.ord_le).unionSites Y.1 \ t.label.Ω (j + 1) →
+        t.data x j b.1 b.2 = t.data y j b.1 b.2
   /-- On a fibre, the fluctuation fields agree. -/
   fluct_eq : ∀ x y, (f.split x).2 = (f.split y).2 → t.fluct x = t.fluct y
   /-- On a fibre, the pending variables agree. -/
@@ -502,6 +550,7 @@ theorem stateLocal_initialTerm (g₀ : ℝ) :
       exact Data.ofZero_zero x
     · rw [Function.update_of_ne hj]
       exact (Data.ofZero_of_ne_zero x hj).trans (Data.ofZero_of_ne_zero y hj).symm
+  data_congr _ _ _ _ j hj := absurd hj (Nat.not_lt_zero j)
   fluct_eq _ _ _ := rfl
   pending_eq _ _ _ := rfl
 

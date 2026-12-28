@@ -33,7 +33,7 @@ theorem directTerm_family_differentiableAt {hG : G.LieInput} {R₀ : SeqDom} {P�
     (hDT : DirectTermsI G hG R₀ P₀ a₆ c₁₅) {S : SeqDom} (Q : PairSetting hG S) (hSL : S.L = R₀.L)
     (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM)
     {j : ℕ} (hj : j ≤ S.k) {α₀ α₁ : ℝ} (hα₀ : 0 ≤ α₀) (hα₁ : 0 ≤ α₁) (hα₀a : α₀ ≤ a₆) (hα₁a : α₁ ≤ a₆)
-    {E₀ κ : ℝ} (T : RegularTerms Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))} (hX : IsLocDomain S j X)
+    {E₀ κ : ℝ} (T : OldFamily Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))} (hX : IsLocDomain S j X)
     {z : Tor (ellT S.L S.mT)} (hz : z ∈ S.TL j ∩ X) {h c : ℝ} (hh : 0 < h) (hc : 0 ≤ c)
     (hhα : h ≤ c₁₅ * min α₀ α₁ / 3) {ζ : Site (SequenceAverages.N0 S) → ℝ} (hζ : ZetaBounds S X j c ζ)
     {Wp : Type} [NormedAddCommGroup Wp] [NormedSpace ℂ Wp] [FiniteDimensional ℂ Wp]
@@ -41,8 +41,8 @@ theorem directTerm_family_differentiableAt {hG : G.LieInput} {R₀ : SeqDom} {P�
     (hN : 2 * (S.L ^ j + 2) < SequenceAverages.N0 S)
     {cs : ℝ} (hcs : 0 < cs) {W : Set (Wp × Form1 N (SequenceAverages.N0 S))} (hW : IsOpen W)
     (hqf : ∀ p ∈ W, DifferentiableAt ℂ (fun w => pairCoords S (qf w)) p.1)
-    (hWF : ∀ p ∈ W, ∃ (U : SupportedConfig S (fineSet S X) N) (A' : XBonds S X → Matrix (Fin N) (Fin N) ℂ),
-      PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) (qf p.1) U A' ∧
+    {U : SupportedConfig S (fineSet S X) N} (hWF : ∀ p ∈ W, ∃ A' : XBonds S X → Matrix (Fin N) (Fin N) ℂ,
+      T.dom.ArgRep X (qf p.1) U A' ∧
       FieldBounds S X j (supportedConfigValue S (fineSet S X) U) Q.βd (h / cs) (formProj hG p.2))
     {H' : (Wp × Form1 N (SequenceAverages.N0 S))} (hH' : H' ∈ W) {t' : ℂ} (ht' : ‖t'‖ < cs) :
     DifferentiableAt ℂ (fun p : (Wp × Form1 N (SequenceAverages.N0 S)) × ℂ =>
@@ -81,15 +81,15 @@ theorem directTerm_family_differentiableAt {hG : G.LieInput} {R₀ : SeqDom} {P�
     (fun w => (cs : ℂ) • restrictHL S X (formProj hG (e.symm w).1.2)) (fun w => (e.symm w).2 / cs)
     (fun w hw => (DifferentiableAt.comp (g := fun v => pairCoords S (qf v)) (f := fun w => (e.symm w).1.1) w
       (hqf _ (hpoly hw).1)
-      (((differentiable_fst.comp differentiable_fst).comp e.symm.differentiable) w)).differentiableWithinAt) hHf htf
+      (((differentiable_fst.comp differentiable_fst).comp e.symm.differentiable) w)).differentiableWithinAt) hHf htf U
     (fun w hw => by
       obtain ⟨hW1, hW2⟩ := hpoly hw
-      obtain ⟨U, A', hq, hF⟩ := hWF _ hW1
+      obtain ⟨A', hq, hF⟩ := hWF _ hW1
       have hFr : FieldBounds S X j (supportedConfigValue S (fineSet S X) U) Q.βd (h / cs)
           (restrictH X (formProj hG (e.symm w).1.2)) := hF.congr hN fun μ x hx => (restrictH_eq _ hx).symm
       have hFs := hFr.smul (s := (cs : ℂ)) (ρ := cs) (by rw [Complex.norm_real, Real.norm_of_nonneg hcs.le])
       rw [mul_div_cancel₀ h hcs.ne'] at hFs
-      refine ⟨⟨U, A', hq, by rw [restrictHL_apply]; exact hFs⟩, fun μ x => ?_, ?_⟩
+      refine ⟨⟨A', hq, by rw [restrictHL_apply]; exact hFs⟩, fun μ x => ?_, ?_⟩
       · rw [restrictHL_apply]
         exact (G.lieCSubmodule hG).smul_mem _ (restrictH_lie hG (formProj_mem hG _) μ x)
       · rw [norm_div, Complex.norm_real, Real.norm_of_nonneg hcs.le, div_le_one hcs]
@@ -126,7 +126,7 @@ theorem KDirect_family_analyticAt {hG : G.LieInput} {R₀ : SeqDom} {P₀ : Deri
     (hDT : DirectTermsI G hG R₀ P₀ a₆ c₁₅) {S : SeqDom} (Q : PairSetting hG S) (hSL : S.L = R₀.L)
     (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM)
     {j : ℕ} (hj : j ≤ S.k) {α₀ α₁ : ℝ} (hα₀ : 0 ≤ α₀) (hα₁ : 0 ≤ α₁) (hα₀a : α₀ ≤ a₆) (hα₁a : α₁ ≤ a₆)
-    {E₀ κ : ℝ} (T : RegularTerms Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))} (hX : IsLocDomain S j X)
+    {E₀ κ : ℝ} (T : OldFamily Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))} (hX : IsLocDomain S j X)
     {z : Tor (ellT S.L S.mT)} (hz : z ∈ S.TL j ∩ X) {h c : ℝ} (hh : 0 < h) (hc : 0 ≤ c)
     (hhα : h ≤ c₁₅ * min α₀ α₁ / 3) {n : ℕ} (i : GIdx S n) (hζ : ZetaBounds S X j c (zetaSite i))
     {Wp : Type} [NormedAddCommGroup Wp] [NormedSpace ℂ Wp] [FiniteDimensional ℂ Wp]
@@ -134,8 +134,8 @@ theorem KDirect_family_analyticAt {hG : G.LieInput} {R₀ : SeqDom} {P₀ : Deri
     (hN : 2 * (S.L ^ j + 2) < SequenceAverages.N0 S)
     {cs : ℝ} (hcs : 1 < cs) {W : Set (Wp × Form1 N (SequenceAverages.N0 S))} (hW : IsOpen W)
     (hqf : ∀ p ∈ W, DifferentiableAt ℂ (fun w => pairCoords S (qf w)) p.1)
-    (hWF : ∀ p ∈ W, ∃ (U : SupportedConfig S (fineSet S X) N) (A' : XBonds S X → Matrix (Fin N) (Fin N) ℂ),
-      PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) (qf p.1) U A' ∧
+    {U : SupportedConfig S (fineSet S X) N} (hWF : ∀ p ∈ W, ∃ A' : XBonds S X → Matrix (Fin N) (Fin N) ℂ,
+      T.dom.ArgRep X (qf p.1) U A' ∧
       FieldBounds S X j (supportedConfigValue S (fineSet S X) U) Q.βd (h / cs) (formProj hG p.2))
     {H₀ : (Wp × Form1 N (SequenceAverages.N0 S))} (hH₀ : H₀ ∈ W) :
     AnalyticAt ℂ (fun p : (Wp × Form1 N (SequenceAverages.N0 S)) => KDirect (n := n) hG T.E z i (qf p.1) (formProj hG p.2)) H₀ := by

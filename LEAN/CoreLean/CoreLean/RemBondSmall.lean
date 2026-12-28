@@ -40,8 +40,7 @@ theorem bond_small_of_admissible {N : ℕ} [NeZero N] (G : GaugeGroup N) (S : Se
     (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) (hR2 : 2 * S.L ≤ (walkSeq S n mw hmw hC).R)
     (hRM : 2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ 3 ≤ S.L ^ mw)
     {r : ℕ} (hr8 : r ≤ 8) (hRr : r + 3 ≤ S.R) {c : ℝ} (q : Cube (walkSeq S n mw hmw hC) hM hR)
@@ -71,8 +70,7 @@ theorem Bprime_quad_analyticAt {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : Is
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw →
       ∀ {r : ℕ}, r ≤ 8 → r + 3 ≤ S.R →
@@ -96,7 +94,7 @@ theorem Bprime_quad_analyticAt {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : Is
         (CmapW cset bset (Vq (hS S) S.mT S.k (Quad.move U v).U n) (Bf 0)) < a7 (hS S) rM) →
       AnalyticAt ℂ (fun w => BprimeW cset bset rM (Vq (hS S) S.mT S.k (Quad.move U (v + φ w)).U n) (Bf w)) 0 := by
   obtain ⟨c, hc, hB⟩ := BprimeW_moved_analyticAt G hGc hN h hh rM hrM
-  refine ⟨c, hc, fun S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML r hr8 hRr RW 𝔔 h𝔔 U v W _ _ φ cset bset
+  refine ⟨c, hc, fun S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML r hr8 hRr RW 𝔔 h𝔔 U v W _ _ φ cset bset
     hloc Bf hBf hC0 => ?_⟩
   have hP : ∀ μ z, AnalyticAt ℂ (fun w : W => (((Quad.move U (v + φ w)).U μ z : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
       Matrix (Fin N) (Fin N) ℂ)) 0 := fun μ z => by
@@ -120,8 +118,7 @@ theorem Bprime_quad_central_analyticAt {N : ℕ} [NeZero N] (G : GaugeGroup N) (
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw →
       ∀ {r : ℕ}, r ≤ 8 → r + 3 ≤ S.R →
@@ -149,7 +146,7 @@ theorem Bprime_quad_central_analyticAt {N : ℕ} [NeZero N] (G : GaugeGroup N) (
       AnalyticAt ℂ (fun w => BprimeW cset bset rM (Vq (hS S) S.mT S.k (Quad.move U (v + φ w)).U n) (Bf w)
         (cb (hS S) S.mT S.k n c₀).1 (cb (hS S) S.mT S.k n c₀).2) 0 := by
   obtain ⟨c, hc, hMB⟩ := moved_bond_analytic_small G hGc hN h hh rM hrM
-  refine ⟨c, hc, fun S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML r hr8 hRr RW 𝔔 h𝔔 U v W _ _ φ cset bset c₀
+  refine ⟨c, hc, fun S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML r hr8 hRr RW 𝔔 h𝔔 U v W _ _ φ cset bset c₀
     hc₀ hloc Bf hBf hC0 => ?_⟩
   have hP : ∀ μ z, AnalyticAt ℂ (fun w : W => (((Quad.move U (v + φ w)).U μ z : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
       Matrix (Fin N) (Fin N) ℂ)) 0 := fun μ z => by

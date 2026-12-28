@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.LAPairCrit
+public import CoreLean.LAPairStep
 public import CoreLean.LALayerPot
 
 @[expose] public section
@@ -44,8 +44,8 @@ variable {ν : SettingNumbers} {κ mm aV0 aV1 B₃ εBF cloc : ℝ} {k n mM : �
 /-- The pair of a datum has its configuration in `G^c`. -/
 theorem LayerChoice.mem_complexified {G : GaugeGroup N} {S : SeqDom} {n mw : ℕ} {hmw' : mw ≤ (oldSeq S n).mM}
     {hC : RetainedBaseCells (oldSeq S n) mw} {hG : G.LieInput} (hle : G.carrier ≤ G.complexified) {Q : PairSetting hG S}
-    {hn : n < S.k} {hmc : Q.mc ≤ S.mM} {hRS : 27 ≤ S.R} {c : ℝ} {C : Finset (Tor (ellT S.L S.mT))}
-    {q : PairOn (N := N) S (centreYc S n mw hmw' hC C)} (d : LayerChoice S n mw hmw' hC hG Q hn hmc hRS c C q) (b) :
+    {hn : n < S.k} {hmc : Q.mc ≤ S.mM} {hRS : 27 ≤ S.R} {W : Set (Site (SequenceAverages.N0 S))} {c : ℝ} {C : Finset (Tor (ellT S.L S.mT))}
+    {q : PairOn (N := N) S (centreYc S n mw hmw' hC C)} (d : LayerChoice S n mw hmw' hC hG Q hn hmc hRS W c C q) (b) :
     q.1 b ∈ G.complexified := by
   rw [d.hq1 b]
   exact G.complexified.mul_mem (expU_aC_mem_complexified hG S (d.hA'l _ _)) (hle (d.hU _ _))
@@ -53,8 +53,8 @@ theorem LayerChoice.mem_complexified {G : GaugeGroup N} {S : SeqDom} {n mw : ℕ
 /-- **The forms of the quadruple of a datum lie in `𝔤^c`.** -/
 theorem LayerChoice.lieCQuad {G : GaugeGroup N} {S : SeqDom} {n mw : ℕ} {hmw' : mw ≤ (oldSeq S n).mM}
     {hC : RetainedBaseCells (oldSeq S n) mw} {hG : G.LieInput} (hle : G.carrier ≤ G.complexified) {Q : PairSetting hG S}
-    {hn : n < S.k} {hmc : Q.mc ≤ S.mM} {hRS : 27 ≤ S.R} {c : ℝ} {C : Finset (Tor (ellT S.L S.mT))}
-    {q : PairOn (N := N) S (centreYc S n mw hmw' hC C)} (d : LayerChoice S n mw hmw' hC hG Q hn hmc hRS c C q) :
+    {hn : n < S.k} {hmc : Q.mc ≤ S.mM} {hRS : 27 ≤ S.R} {W : Set (Site (SequenceAverages.N0 S))} {c : ℝ} {C : Finset (Tor (ellT S.L S.mT))}
+    {q : PairOn (N := N) S (centreYc S n mw hmw' hC C)} (d : LayerChoice S n mw hmw' hC hG Q hn hmc hRS W c C q) :
     LieCQuad (S := WalkFamilies.walkSeq S n mw hmw' hC) G
       (formValue S (centreYc S n mw hmw' hC C) (fun b => d.A' b.val.1 b.val.2), d.K, d.ψ,
         (repQuad S n mw hmw' hC q (restrictSupport S (fineSet S (centreYc S n mw hmw' hC C)) d.U) d.K d.ψ d.p).p) := by
@@ -95,7 +95,7 @@ local notation "FY" => chartField 𝒢.S n 𝒢.Q hj hmc hRS Yc d.chart
 /-- **The critical configuration of a pair in the layers of the step** (see the module documentation). -/
 theorem layer_crit {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw}
     {hj : n < 𝒢.S.k} {γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ : ℝ}
-    {O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
     {gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
       CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁)
         (baseSite 𝒢.S m k.1)}
@@ -104,10 +104,10 @@ theorem layer_crit {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM
     (W : LayerNums hG hGc hconn R₀ hR₀ P₀ hP₀ 𝒢.S 𝒢.Q mw F.RW cs mm γ cΓ αp₀ αp₁ c)
     (hFc : F.ccube ≤ 1 / 256) (hmc : 𝒢.Q.mc ≤ 𝒢.S.mM) (hRS : 27 ≤ 𝒢.S.R) (hmn : 𝒢.S.mM + n ≤ (TT).mT + (TT).k)
     {Y : Set 𝒢.Tr} (hY : IsLocDomain 𝒢.S n Y) {q : PairOn (N := N) 𝒢.S Yc}
-    (d : LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hj hmc hRS c (cellsOf 𝒢.S n hmn Y) q) :
+    (d : LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hj hmc hRS 𝒢.Wp c (cellsOf 𝒢.S n hmn Y) q) :
     (∀ μ x, current (aC (TT)) hG UY μ x ∈ G.lieC) ∧
     WalkFamilies.Admissible O.hD F.RW (QXT (hM := O.hM) (hR := O.hR) (N := N) G F.ccube F.cE F.RX γ F.β)
-      ((TT).ef ⁻¹' tildeNeg (TT) (piSide (S := TT) 𝒢.S.mM n) 2 Yc) ⟨UY, 0, 0, critP (TT) hG ((TT).ef ⁻¹' Yc) UY⟩ ∧
+      ((TT).ef ⁻¹' tildeNeg (TT) (piSide (S := TT) 𝒢.S.mM n) 2 Yc) ⟨UY, 0, 0, critP (TT) hG ((TT).ef ⁻¹' (Yc ∩ latSupport 𝒢.S 𝒢.Wp)) UY⟩ ∧
     (∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
       cube0 𝒢.S m k.1 ⊆ tildeNeg (TT) (piSide (S := TT) 𝒢.S.mM n) 2 Yc →
       ∀ γ' : List (Bond (SequenceAverages.N0 (TT))),
@@ -138,7 +138,9 @@ theorem layer_crit {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM
   have hU : Yc = Y := cubesOf_cellsOf hmn hY.isCubeUnion
   have hcu : IsCubeUnion 𝒢.S (gridSide 𝒢.S (𝒢.S.L ^ 𝒢.S.mM) n) Yc := by rw [hU]; exact hY.isCubeUnion
   -- the restriction of the datum to `Y`
-  obtain ⟨hUG, hA'l, h3, h4⟩ := layer_hyps_vi 𝒢.S n 𝒢.Q hj hmc hRS (fun _ hx => Or.inl hx) d.hU d.ha d.hA'l d.hb
+  obtain ⟨hUG, hA'l, h3, h4⟩ := layer_hyps_vi
+    (Yt := RetainedSmallField.tilde 𝒢.S (RetainedSmallField.gridSide 𝒢.S (𝒢.S.L ^ 𝒢.S.mM) n) (Yc) ∩ latSupport 𝒢.S 𝒢.Wp)
+    𝒢.S n 𝒢.Q hj hmc hRS (fun x (hx : x ∈ (Yc) ∩ latSupport 𝒢.S 𝒢.Wp) => ⟨Or.inl hx.1, hx.2⟩) d.hU d.ha d.hA'l d.hb
   have ht : d.t ≤ αp₀ := by linarith only [d.hsum, d.hn', d.hγ₀, W.le₀]
   have hn' : d.n' ≤ αp₁ := by linarith only [d.hsum, d.ht, d.hγ₀, W.le₁]
   have hPl := fun i hi μ ν x hμν hP => (h3 i hi μ ν x hμν hP).trans (mul_le_mul_of_nonneg_right ht (sq_nonneg _))
@@ -146,16 +148,16 @@ theorem layer_crit {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM
   have hrepc := fun b : supportBondSet (retainedBaseReblock (localisedSeq 𝒢.S 𝒢.Q.P.m₁ 𝒢.Q.mc (n + 1) Yc hj hmc hRS)
       𝒢.Q.P.m₁ 𝒢.Q.m₁_le (retained_base_cells (S := localisedSeq 𝒢.S 𝒢.Q.P.m₁ 𝒢.Q.mc (n + 1) Yc hj hmc hRS) 𝒢.Q.m₁_le))
       (SeqDom.ef (retainedBaseReblock (localisedSeq 𝒢.S 𝒢.Q.P.m₁ 𝒢.Q.mc (n + 1) Yc hj hmc hRS) 𝒢.Q.P.m₁ 𝒢.Q.m₁_le
-        (retained_base_cells (S := localisedSeq 𝒢.S 𝒢.Q.P.m₁ 𝒢.Q.mc (n + 1) Yc hj hmc hRS) 𝒢.Q.m₁_le)) ⁻¹' Yc) =>
-    ((dite_eq_left b.2 : pairConfig 𝒢.S q b.val.1 b.val.2 = q.1 ⟨(b.val.1, b.val.2), b.2⟩).trans
-      (d.hq1 ⟨(b.val.1, b.val.2), b.2⟩))
-  obtain ⟨-, hcrit, htr⟩ := hCL 𝒢.S n 𝒢.Q hSL hSN H.ϱ_le hj hRS hmc H.M_ge Yc hcu αp₀ αp₁ hr.pos₀ hr.pos₁ hr.smG
+        (retained_base_cells (S := localisedSeq 𝒢.S 𝒢.Q.P.m₁ 𝒢.Q.mc (n + 1) Yc hj hmc hRS) 𝒢.Q.m₁_le)) ⁻¹' (Yc ∩ latSupport 𝒢.S 𝒢.Wp)) =>
+    ((dite_eq_left (⟨b.2.1.1, b.2.2.1⟩ : _ ∧ _) : pairConfig 𝒢.S q b.val.1 b.val.2 = q.1 ⟨(b.val.1, b.val.2), ⟨b.2.1.1, b.2.2.1⟩⟩).trans
+      (d.hq1 ⟨(b.val.1, b.val.2), ⟨b.2.1.1, b.2.2.1⟩⟩))
+  obtain ⟨-, hcrit, htr⟩ := hCL 𝒢.S n 𝒢.Q hSL hSN H.ϱ_le hj hRS hmc H.M_ge Yc hcu _ (layerSupport_inter 𝒢.S 𝒢.nearP _) αp₀ αp₁ hr.pos₀ hr.pos₁ hr.smG
     _ _ _ hUG hA'l (funext hrepc) hPl hA0 d.chart
-  obtain ⟨hI, -, -, hIV, -⟩ := hLP 𝒢.S n 𝒢.Q hSL hSN H.ϱ_le hj hΩ2 hRS hmc H.M_ge Yc hcu αp₀ αp₁ hr.pos₀ hr.pos₁
+  obtain ⟨hI, -, -, hIV, -⟩ := hLP 𝒢.S n 𝒢.Q hSL hSN H.ϱ_le hj hΩ2 hRS hmc H.M_ge Yc hcu _ (layerSupport_inter 𝒢.S 𝒢.nearP _) αp₀ αp₁ hr.pos₀ hr.pos₁
     (hr.sm.trans (min_le_left _ _)) _ _ _ hUG hA'l (funext hrepc) hPl hA0
   obtain ⟨-, hadm, hAd⟩ := hDPA 𝒢.S n 𝒢.Q hSL hSN H.ϱ_le hj hΩ2 hRS hmc H.M_ge 𝒢.wide mw F.RW hmw' H.Mw_eq H.RW_eq
     W.ϱs hC O.hM O.hR O.hD F.ccube F.cE cΓ cΓ γ F.β F.RX H.cΓ_pos le_rfl H.cΓ_le F.cE_le (hFc.trans (by norm_num))
-    H.γ_pos F.β_pos F.β_lt Yc hcu αp₀ αp₁ hr.pos₀ hr.pos₁ W.dl _ _ _ hUG hrepc hA'l hPl hA0 d.chart (𝒢.S.L : ℝ)
+    H.γ_pos F.β_pos F.β_lt Yc hcu _ (layerSupport_inter 𝒢.S 𝒢.nearP _) 𝒢.Wp H.support Set.Subset.rfl αp₀ αp₁ hr.pos₀ hr.pos₁ W.dl _ _ _ hUG hrepc hA'l hPl hA0 d.chart (𝒢.S.L : ℝ)
     (Nat.cast_nonneg _) (fun _ hq _ _ _ hx0 hx1 => sp_le_L_bondUnit (RW := F.RW) O.hD H.RWM hq hx0 hx1) W.z1 W.z2 W.z3 W.Jγ
   refine ⟨fun μ x => current_mem _ hG hcrit μ x, ?_, ?_,
     fun m k h0 => ?_, fun A hA => ⟨?_, ?_⟩⟩
@@ -172,7 +174,7 @@ theorem layer_crit {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM
         (TT).ef x ∈ tildeNeg 𝒢.S (gridSide 𝒢.S (𝒢.S.L ^ 𝒢.S.mM) n) 1 Yc := fun x hx => by
       rw [GridMaps.gridSide_eq_piSide]
       exact h21 (h0 (h40 hx))
-    exact hAd ((m : ℕ) + 1) m (Nat.le_succ _) γ'
+    exact hAd ((m : ℕ) + 1) m (Nat.succ_le_succ (Nat.zero_le _)) (Nat.le_succ _) γ'
       (fun b hb => ⟨h1 _ (hγ b hb).1, h1 _ (hγ b hb).2, hΩ (hγ b hb).1, hΩ (hγ b hb).2⟩) hlen
   · have h5 : tildeIter 𝒢.S (gridSide 𝒢.S (𝒢.S.L ^ 𝒢.S.mM) m) 5 (stepCube 𝒢.S m k.1) ⊆
         tildeNeg 𝒢.S (gridSide 𝒢.S (𝒢.S.L ^ 𝒢.S.mM) n) 2 Yc := by
@@ -197,7 +199,7 @@ theorem layer_terms {m₁ R₁ : ℕ} (hSize : 2 ≤ R₁ * R₀.L ^ m₁) (hBox
       {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM}
       {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw}
       {hj : n < 𝒢.S.k} {γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ : ℝ}
-      {O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
       {gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
         CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁)
           (baseSite 𝒢.S m k.1)}
@@ -207,7 +209,7 @@ theorem layer_terms {m₁ R₁ : ℕ} (hSize : 2 ≤ R₁ * R₀.L ^ m₁) (hBox
       cs ≤ cs' → 0 < mm → mm ≤ 1 → F.ccube ≤ 1 / 256 →
     ∀ (hmc : 𝒢.Q.mc ≤ 𝒢.S.mM) (hRS : 27 ≤ 𝒢.S.R) (hmn : 𝒢.S.mM + n ≤ (TT).mT + (TT).k) {Y : Set 𝒢.Tr},
       IsLocDomain 𝒢.S n Y → ∀ (r₁ : PairOn (N := N) 𝒢.S Y), (∀ b, r₁.2 b ∈ G.lieC) →
-    ∀ (d : LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hj hmc hRS c (cellsOf 𝒢.S n hmn Y) (restrictPairTo 𝒢.S Y Yc r₁))
+    ∀ (d : LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hj hmc hRS 𝒢.Wp c (cellsOf 𝒢.S n hmn Y) (restrictPairTo 𝒢.S Y Yc r₁))
       (β₀ β₁ : ℝ), mm ≤ β₀ → mm ≤ β₁ →
     ∃ αa : ℝ, 0 ≤ αa ∧ αa ≤ 1 ∧ Real.sqrt N * ((𝒢.S.L : ℝ) ^ 2 * αa) ≤ 1 / 512 ∧
       (∀ j X z, (OldTerm.triple j X z).Mem 𝒢.OD → hatCells 𝒢.S n mw hmw' hC hmn X ⊆ cellsOf 𝒢.S n hmn Y →
@@ -247,7 +249,7 @@ theorem layer_terms {m₁ R₁ : ℕ} (hSize : 2 ≤ R₁ * R₀.L ^ m₁) (hBox
     exact ⟨x, hx0, k1 x hx0.le hx.1, hx.2.2.2.2.1, k2 x hx0.le hx.2.1, hx.2.2.2.2.2, k3 x hx0.le hx.2.2.1,
       k4 x hx0.le hx.2.2.2.1⟩
   refine ⟨cs', hcs0, ?_⟩
-  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 F mw hmw' hC hj γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ O gp CS δ₀ cQ crl cΓ c₁₁ cdp am
+  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 F mw hmw' hC hj γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ ΩD hWD O gp CS δ₀ cQ crl cΓ c₁₁ cdp am
     α₀ α₁ cs c H W hcsm hmm hmm1 hFc hmc hRS hmn Y hY r₁ hr₁ d β₀ β₁ hmA hmB
   have hsz := H.sizes
   have hSL : 𝒢.S.L = R₀.L := 𝒢.L_eq
@@ -277,7 +279,7 @@ theorem layer_terms {m₁ R₁ : ℕ} (hSize : 2 ≤ R₁ * R₀.L ^ m₁) (hBox
     rw [hαb']; linarith only [h1, htc, ht0, hcm, hcs1]
   have hαb1 : αb' ≤ 1 := by linarith only [hαbc, hcsc, hcsd]
   obtain ⟨hTX, hTA⟩ := HT 𝒢.S 𝒢.Q hSL hSN H.ϱ_le hRS hmc H.M_ge hsz.m₁_le hsz.R₁_le hsz.L2M hj mw hmw' hC hmn 𝒢.OD
-    (cellsOf 𝒢.S n hmn Y) hYL ht0 hn0 hg0.le
+    (cellsOf 𝒢.S n hmn Y) hYL _ 𝒢.nearP ht0 hn0 hg0.le
     (by
       have h0 := hMt d.t (by linarith only [htc, hn0])
       rw [hSLr] at h0 ⊢
@@ -326,7 +328,7 @@ local notation "fT" => tKGt F.hme O.heM O.hD G hG F.hRW F.hRXW F.γb
 /-- **The quadruple of a datum is admissible on `Y`** (`layer_hall_named`). -/
 theorem layer_adm {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw}
     {hj : n < 𝒢.S.k} {γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ : ℝ}
-    {O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
     {gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
       CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁)
         (baseSite 𝒢.S m k.1)}
@@ -335,7 +337,7 @@ theorem layer_adm {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM}
     (W : LayerNums hG hGc hconn R₀ hR₀ P₀ hP₀ 𝒢.S 𝒢.Q mw F.RW cs mm γ cΓ αp₀ αp₁ c)
     (hFc : F.ccube ≤ 1 / 256) (hmc : 𝒢.Q.mc ≤ 𝒢.S.mM) (hRS : 27 ≤ 𝒢.S.R) (hmn : 𝒢.S.mM + n ≤ (TT).mT + (TT).k)
     {Y : Set 𝒢.Tr} (hY : IsLocDomain 𝒢.S n Y) {q : PairOn (N := N) 𝒢.S Yc}
-    (d : LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hj hmc hRS c (cellsOf 𝒢.S n hmn Y) q) :
+    (d : LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hj hmc hRS 𝒢.Wp c (cellsOf 𝒢.S n hmn Y) q) :
     WalkFamilies.Admissible O.hD F.RW (QXT (hM := O.hM) (hR := O.hR) (N := N) G F.ccube F.cE F.RX γ F.β)
       ((TT).ef ⁻¹' Yc) (repQuad 𝒢.S n mw hmw' hC q Ud d.K d.ψ d.p) := by
   have hsz := H.sizes
@@ -343,7 +345,8 @@ theorem layer_adm {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM}
   have h := (layer_hall_named G hG hGc hconn R₀ hR₀ P₀ hP₀).2.2.2 𝒢.S n mw hmw' hC 𝒢.Q 𝒢.L_eq 𝒢.numbers.P_eq H.ϱ_le hj
     (𝒢.step.empty (n + 2) (by omega)) hRS hmc H.M_ge 𝒢.wide (le_trans (by have := 𝒢.S.Lpos; omega) hsz.RM2) F.RW H.RWM W.m1
     O.hD F.ccube F.cE cΓ cΓ γ F.RX H.cΓ_pos le_rfl H.cΓ_le F.cE_le (hFc.trans (by norm_num)) H.γ_pos (hβ ▸ F.β_pos)
-    (hβ ▸ F.β_lt) hmn (cellsOf 𝒢.S n hmn Y) (Finset.mem_powerset.1 (cellsOf_mem_powerset hmn Y)) c W.lct W.c5 W.cG W.cγ q
+    (hβ ▸ F.β_lt) hmn (cellsOf 𝒢.S n hmn Y) H.support 𝒢.nearP
+    (Finset.mem_powerset.1 (cellsOf_mem_powerset hmn Y)) c W.lct W.c5 W.cG W.cγ q
     rM 0 0 0 0 le_rfl 0 (by simp [gFormNorm, (a7_pos hrM).le]) (by simp [gFormNorm]) d
   rw [hβ] at h
   exact h.1
@@ -351,7 +354,7 @@ theorem layer_adm {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM}
 /-- **The potential at a datum** `d` of the pair `q` in the layers is the sum of its terms at `d`. -/
 theorem LV_eq {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw}
     {hj : n < 𝒢.S.k} {γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ cs c : ℝ}
-    {O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
     {gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
       CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁)
         (baseSite 𝒢.S m k.1)}
@@ -369,14 +372,14 @@ theorem LV_eq {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC
       (𝒞.g * ‖A‖))
     (hmc : 𝒢.Q.mc ≤ 𝒢.S.mM) (hRS : 27 ≤ 𝒢.S.R) (hmn : 𝒢.S.mM + n ≤ (TT).mT + (TT).k)
     {Y : Set 𝒢.Tr} (hY : IsLocDomain 𝒢.S n Y) {q : PairOn (N := N) 𝒢.S Yc}
-    (d : LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hj hmc hRS c (cellsOf 𝒢.S n hmn Y) q) :
+    (d : LayerChoice 𝒢.S n mw hmw' hC hG 𝒢.Q hj hmc hRS 𝒢.Wp c (cellsOf 𝒢.S n hmn Y) q) :
     O.LV gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ c (cellsOf 𝒢.S n hmn Y) q A =
       VpairQ 𝒢.S n mw hmw' hC O.hD wH fH w0 f0 wT fT a₃ a₅ hG hmn O.σ.cset O.σ.bset rM 𝒞.g
         (repQuad 𝒢.S n mw hmw' hC q Ud d.K d.ψ d.p)
         (Quad.move UY
           ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))),
             (0 : Form0 N (SequenceAverages.N0 (TT))),
-            critP (TT) hG ((TT).ef ⁻¹' Yc) UY))
+            critP (TT) hG ((TT).ef ⁻¹' (Yc ∩ latSupport 𝒢.S 𝒢.Wp)) UY))
         (consK12 𝒢.OD (oldTerms_finite (S := 𝒢.S) (Nat.le_of_lt hj) 𝒢.OD).toFinset) (consK3 𝒢.S n)
         (consCc 𝒢.S n mw hmw' hC hmn)
         (consKfP hG 𝒢.Q 𝒢.OD (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ O.cZ (fun X => restrictPairTo 𝒢.S Yc X q)
@@ -436,7 +439,7 @@ theorem LV_eq {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC
   have k1 := (VlayerDef_eq G hG hGc hconn hN R₀ hR₀ P₀ hP₀ (hS R₀) h28 rM hrM _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl).2.2.2.2.2
     _ _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
   have k2 := k1 𝒢.S n mw hmw' hC hSh (αl₀ := αp₀) (αl₁ := αp₁) O.hD wH fH w0 f0 wT fT a₃ a₅ hmn O.σ.cset O.σ.bset 𝒞.g hj hsz.lev hsz.threeL
-    (by omega) (fun c hc => (O.σ_c c).1 hc) hκp H.c₁₂_pos.le (fun C => O.pf _) (cellsOf 𝒢.S n hmn Y) (UY) (chartTransport 𝒢.S n mw hmw' hC 𝒢.Q hj hmc hRS Yc d.chart) A _ rfl
+    (by omega) (fun c hc => (O.σ_c c).1 hc) hκp H.c₁₂_pos.le (fun C => O.pf _) (cellsOf 𝒢.S n hmn Y) (W := 𝒢.Wp) (UY) (chartTransport 𝒢.S n mw hmw' hC 𝒢.Q hj hmc hRS Yc d.chart) A _ rfl
     (consK12 𝒢.OD (oldTerms_finite (S := 𝒢.S) (Nat.le_of_lt hj) 𝒢.OD).toFinset)
   clear k1
   have k3 := k2 𝒢.Q hSL 𝒢.numbers.P_eq H.ϱ_le H.M_ge H.βd_le 𝒢.wide hsz.M6 hRS (𝒢.step.empty (n + 2) (by omega)) (by omega) hsz.mM1
@@ -463,7 +466,7 @@ theorem LV_eq {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC
       rw [← hy, hSh]
       exact (mul_le_mul_of_nonneg_left hrow (mul_nonneg (by norm_num) (Real.exp_pos _).le)).trans hF.d2) 
   clear k4
-  have k6 := k5 hmc (Finset.mem_powerset.1 (cellsOf_mem_powerset hmn Y)) H.RWM H.Mw_eq H.RW_eq W.ϱs
+  have k6 := k5 hmc H.support 𝒢.nearP (Finset.mem_powerset.1 (cellsOf_mem_powerset hmn Y)) H.RWM H.Mw_eq H.RW_eq W.ϱs
     cΓ cΓ H.cΓ_pos le_rfl H.cΓ_le F.cE_le (hFc.trans (by norm_num)) H.γ_pos F.β_pos F.β_lt hr.pos₀ hr.pos₁
     (le_min (hr.sm.trans (min_le_left _ _)) W.dl) hr.h6
   clear k5
@@ -485,7 +488,7 @@ theorem LV_eq {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC
         linarith only [h2, h3]
       exact h1)
   clear k7
-  unfold StepObjs.LV at hcon
+  unfold StepObjs.LV layerValue at hcon
   exact hcon (by with_unfolding_none exact k9)
 
 end RetainedUnit

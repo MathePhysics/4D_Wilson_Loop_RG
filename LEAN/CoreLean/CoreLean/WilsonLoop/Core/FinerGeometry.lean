@@ -1,9 +1,20 @@
 module
 
-public import CoreLean.WilsonLoop.Core.FinerSum
-public import CoreLean.WilsonLoop.Core.FinerNumbers
+public import CoreLean.PolarisationCoeff
+public import CoreLean.ContractedComps
+public import CoreLean.GridU17
+public import CoreLean.WilsonLoop.Core.LinearGauge
+public import CoreLean.WilsonLoop.Core.LinearSizeBounds
 public import CoreLean.WilsonLoop.Core.WallConnectedSets
-public import CoreLean.NearActionTerm
+public import CoreLean.LAConn5
+public import Mathlib.Analysis.Calculus.ContDiff.RestrictScalars
+public import Mathlib.Analysis.Convex.Continuous
+public import Mathlib.Analysis.InnerProductSpace.Trace
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import Mathlib.RingTheory.Complex
+public import Mathlib.RingTheory.TensorProduct.IsBaseChangeHom
+public import Mathlib.Topology.UniformSpace.Ascoli
 
 @[expose] public section
 

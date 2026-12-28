@@ -1,9 +1,7 @@
 module
 
-public import CoreLean.NearCoeffIdentity
-public import CoreLean.NearTorusKernel
 public import CoreLean.NearTorusIdent
-public import CoreLean.NearGraph
+public import CoreLean.NearDataMapTop
 
 @[expose] public section
 

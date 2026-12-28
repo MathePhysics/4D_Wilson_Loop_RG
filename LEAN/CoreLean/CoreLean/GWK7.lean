@@ -86,11 +86,11 @@ theorem gwK_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) → 12 * S.L ^ 2 ≤ S.L ^ S.mM → 3 ≤ S.mM →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {q : Cube S hM hR}
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] {q : Cube S hM hR}
         (hq : (toDomainsDirichlet S hM hR hD).InD q)
         (U : Config N (SequenceAverages.N0 S)) {α α₁ : ℝ}, 0 ≤ α → 0 ≤ α₁ → α + α₁ ≤ c →
         smallCfg G q.1 (enl q 9) U α α₁ →
-        HasBlockBound (sourceKind1 (N := N) (S := S)) sourceKind1 U (gwK hG hM hR hme heM hD U q) (enl q 4)
+        HasBlockBound (sourceKind1 (N := N) (S := S)) sourceKind1 U (gwKc hme heM hD hG U q) (enl q 4)
           (gwKbS S (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) N KoW CW' Koₜ Cₜ C1 C2
             (18 * (S.L : ℝ) ^ 2 * c)) 0
           (7 / 8 * dsf1 (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) N) := by
@@ -110,7 +110,7 @@ theorem gwK_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
   obtain ⟨c, hcd⟩ : ∃ c : ℝ, c = min cG (min (1 / 32) (μ₀ / (18 * Lr ^ 6))) := ⟨_, rfl⟩
   have hcpos : 0 < c := by rw [hcd]; exact lt_min hcG (lt_min (by norm_num) (by positivity))
   refine ⟨m₀, hm₀, c, hcpos, KoW, CW', Koₜ, Cₜ, C1, C2, hC20, ?_⟩
-  intro S hSh hRM21 hnn hML hM3 hM hR e m' hme heM he hmm hRe hD q hq U α α₁ hα hα₁ hc hU
+  intro S hSh hRM21 hnn hML hM3 hM hR e m' hme heM he hmm hRe ΩD hD hWD q hq U α α₁ hα hα₁ hc hU
   have hSL : S.L = 2 * h₀ + 1 := by rw [L_eq S, hSh]
   have hLS : Lr = (S.L : ℝ) := by rw [hLr, hSL]
   have hL1 : (1 : ℝ) ≤ S.L := hLS ▸ hLr1
@@ -152,9 +152,12 @@ theorem gwK_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
         (18 * (S.L : ℝ) ^ 2 * c) := abs_nonneg _
     unfold gwKbS vectorEllipticConstant
     positivity
-  have hHB := HB_src1_of_single V (gwK hG hM hR hme heM hD V q) (enl q 4) hb0
-    (fun J => gwK_rest hme heM hD hG V q J) (fun J => gwK_cut hme heM hD hG V hq J)
-    (fun J μ x hx => gwK_van hme heM hD hG hML hRMS hnn V hq J μ x hx)
+  have hHB := HB_src1_of_single V (gwKc hme heM hD hG V q) (enl q 4) hb0
+    (fun J => congrArg (HL (indD S ΩD)) (gwK_rest hme heM hD hG V q J))
+    (fun J => congrArg (HL (indD S ΩD)) (gwK_cut hme heM hD hG V hq J))
+    (fun J μ x hx => by
+      show ((indD S ΩD x : ℝ) : ℂ) • gwK hG hM hR hme heM hD V q J μ x = 0
+      rw [gwK_van hme heM hD hG hML hRMS hnn V hq J μ x hx, smul_zero])
     (fun y₀ J m hm hJ hsupp μ x => by
       have h := hK S hSh hM3 hML hRMS hnn hM hR hme heM he hmm hRe hD hq V (α₀ := c - α₁) (α₁ := α₁) (by linarith)
         hα₁ (by rw [hsc]; exact h32) (by rw [hsc]; exact hca) (by rw [hsc]; exact hcQ1) (by rw [hsc]; exact hcQ2)
@@ -162,8 +165,10 @@ theorem gwK_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
         (fun μ z Z => hVl μ z Z) hC10 hC1 hC20 hC2 J y₀ hm hJ hsupp μ x
       rw [hsc] at h
       exact h)
-  rw [gwK_loc5 hme heM hD hG hq he hML hRMS (by omega) (cubeT_RM hme heM hD hq he)
-    (cubeT_nT hme heM hD hq (hm₀.trans hmm)) U V hUV]
+  have hloc : gwKc hme heM hD hG U q = gwKc hme heM hD hG V q :=
+    congrArg (fun T => HL (indD S ΩD) * T) (gwK_loc5 hme heM hD hG hq he hML hRMS (by omega)
+      (cubeT_RM hme heM hD hq he) (cubeT_nT hme heM hD hq (hm₀.trans hmm)) U V hUV)
+  rw [hloc]
   exact hHB
 
 end WalkFamilies

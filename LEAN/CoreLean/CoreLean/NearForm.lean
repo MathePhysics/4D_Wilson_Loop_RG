@@ -1,8 +1,7 @@
 module
 
-public import CoreLean.NearData
 public import CoreLean.CubeLayer
-public import CoreLean.LP4j
+public import CoreLean.NearPairsStatement
 
 @[expose] public section
 

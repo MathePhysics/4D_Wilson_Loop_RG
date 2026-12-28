@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.NearRemainderProof
+public import CoreLean.NearPairsStatement
 
 @[expose] public section
 

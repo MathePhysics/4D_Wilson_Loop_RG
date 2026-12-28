@@ -1,6 +1,9 @@
 module
 
-public import CoreLean.CubeBlockClause
+public import CoreLean.LP4m
+public import CoreLean.CubeObjects
+public import CoreLean.CubeAnalytic
+public import CoreLean.CubePointHelpers
 
 @[expose] public section
 

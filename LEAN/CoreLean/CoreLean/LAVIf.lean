@@ -1,8 +1,12 @@
 module
 
+public import CoreLean.DPA1
 public import CoreLean.LACubeScaleSites
-public import CoreLean.NearDataGeom
-public import CoreLean.LAVIe
+public import CoreLean.GridDG3
+public import CoreLean.RemainderTaylor
+public import CoreLean.RemWeightAlg
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
 
 @[expose] public section
 
@@ -44,7 +48,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 /-- **The transports of the critical pair on the cubes of the step** (see the module documentation). -/
 theorem layer_cube_transport (hn : n < S.k) (Y : Set (Tor (ellT S.L S.mT)))
     (UY : Config N (SequenceAverages.N0 (TT)))
-    (hAd : ∀ j m : ℕ, m ≤ j → ∀ γ' : List (Bond (SequenceAverages.N0 (TT))),
+    (hAd : ∀ j m : ℕ, 1 ≤ j → m ≤ j → ∀ γ' : List (Bond (SequenceAverages.N0 (TT))),
       (∀ b ∈ γ', (TT).ef b.site ∈
           RetainedSmallField.tildeNeg S (RetainedSmallField.gridSide S (S.L ^ S.mM) n) 1 Y ∧
         (TT).ef b.plus ∈ RetainedSmallField.tildeNeg S (RetainedSmallField.gridSide S (S.L ^ S.mM) n) 1 Y ∧
@@ -70,7 +74,7 @@ theorem layer_cube_transport (hn : n < S.k) (Y : Set (Tor (ellT S.L S.mT)))
     intro x hx
     rw [GridMaps.gridSide_eq_piSide]
     exact h21 (h0 (h40 hx))
-  exact RetainedSmallField.hol_bound_two (hAd ((m : ℕ) + 1) m (Nat.le_succ _) γ'
+  exact RetainedSmallField.hol_bound_two (hAd ((m : ℕ) + 1) m (Nat.le_add_left 1 _) (Nat.le_succ _) γ'
     (fun b hb => ⟨h1 _ (hγ b hb).1, h1 _ (hγ b hb).2, hΩ (hγ b hb).1, hΩ (hγ b hb).2⟩) hlen Z)
 
 end Inst

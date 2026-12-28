@@ -94,7 +94,7 @@ agreeing on `□̃⁵` with a frame configuration `V`, and any inputs `w_i`,
 theorem output_stage (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^ 3 ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (U V : Config N (SequenceAverages.N0 S))
     (hM₃ : 3 ≤ S.mM) (hm : 2 ≤ m') (he : 2 ≤ e) (hR₀ : 21 * S.L ≤ S.L ^ (e - m'))
-    (hwide : WideDom S (S.ef ⁻¹' ΩD)) (hΩ : ∀ x : Fine, S.ef x ∈ ΩD)
+    (hwide : WideDom S (S.ef ⁻¹' ΩD))
     {α C₁ C₂ : ℝ} (hC₁ : 0 ≤ C₁)
     (hLip : ∀ x y, |PartitionUnity.prof x - PartitionUnity.prof y| ≤ C₁ * |x - y|)
     (hC₂ : 0 ≤ C₂)
@@ -186,7 +186,7 @@ theorem output_stage (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^ 3 ≤ ((S
     refine (SFBounds.holderNorm_sum_le S s _).trans ?_
     rw [hSw, Finset.mul_sum]
     refine Finset.sum_le_sum fun i _ => ?_
-    refine (output_factor_hold hM hR hme heM hD V V hM₃ hm he hR₀ hwide hΩ hLT hC₁ hLip hC₂ hSecond r
+    refine (output_factor_hold hM hR hme heM hD V V hM₃ hm he hR₀ hwide hLT hC₁ hLip hC₂ hSecond r
       (fun _ _ _ _ => rfl) hData hβ₀ hβ₁ hK0 hK (w i) p).trans ?_
     rw [Finset.mul_sum, Finset.mul_sum]
     refine Finset.sum_le_sum fun q _ => ?_

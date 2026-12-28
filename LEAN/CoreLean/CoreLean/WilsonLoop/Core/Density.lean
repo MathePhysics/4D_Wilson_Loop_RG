@@ -11,7 +11,9 @@ public import CoreLean.WilsonLoop.Core.History
 public import CoreLean.WilsonLoop.Core.LayerPairSpace
 public import CoreLean.WilsonLoop.Core.Minimiser
 public import CoreLean.WilsonLoop.Core.LabelBoundaryField
+public import CoreLean.WilsonLoop.Core.RegularSumCovariant
 public import CoreLean.WilsonLoop.Core.TermState
+public import CoreLean.WilsonLoop.Core.OpenClasses
 
 @[expose] public section
 
@@ -129,26 +131,21 @@ statement about a measure.  The density `ϱ₀` of the order `0` is in
   `derivedBounds_one`).  The independence of the chart picked upstream,
   of its base `U₀` (`def:derived-minimiser`, `thm:minimiser`(ii)) and of the real part `U`
   (`lem:derived-real-part`), is not proved.
-* **The local form** is required on the bonds with an end in `Ω_n` that meet no relic region of
-  the scale `n` (`DensityTerm.HasLocalFormOffRelics`): weaker than the letter of
-  `def:density`(iv), resting on the tentative ledger #79.
+* **The Haar factor** is required on the bonds with an end in `Ω_n` that meet no relic region of
+  the scale `n` (`DensityTerm.haarBonds`), as in `def:density`(iv); the measures of the components have densities
+  which read `V_n` within half a cube of `𝗋_n` of the component (`DensityTerm.ComponentForm`).
 * **The domains of the boundary and relic terms** are read on `X^♮ ∩ W` (Core, `def:label`): the
   pairs of their domains restrict into the spaces of the pairs on `X^♮ ∩ W`
   (`DensitySpaces.layerPairsIn`, for the sequence of domains of the label and the radii
-  `α_{0,n}`, `α_{1,n}`), the families of the relic terms restrict into their classes on `□^♮ ∩ W`
+  `f_R α_{0,i}`, `f_R α_{1,i}`), the families of the relic terms restrict into their classes on `□^♮ ∩ W`
   (`DensitySpaces.relicFamiliesIn`), and the terms depend on the restriction only
   (`BoundaryFamily.ReadsOn`).
 * **The classes of terms** (`IsRegular`, `IsRegularAlong`, `RTermFamily.IsBounded`,
   `BoundaryFamily.IsBounded`, `IsRelicTerm`) state every clause of `def:regular-terms`,
-  `def:derived-terms` and `def:other-terms` except (ledger #85–#88):
-  * the covariance (iv) of the sums at the minimal configurations of the regular families
-    (#85(iv));
-  * the anchor condition `eq:anchor-move` on the pairs of a relic term which depends on its
-    pending variables, which needs the field of the move of `def:evaluation-pairs` (#88, #89);
-  * the anchor conditions `eq:anchor-rotation` of the boundary terms of the later scales
-    `j > m` which depend on the pending variables of a region (with the radius
-    `λ θ^a_m 2^{-(j-m)}`), which need the pending variables of each region (#88, S3g); their
-    invariance under the gauge transformations is asked at all rotations (`Set.univ`).
+  `def:derived-terms` and `def:other-terms`. The covariance (iv) of the sums at the minimal configurations is the clauses
+  `IsDensity.regular_sum` and `IsDensity.regularC_sum`. The pending variables of all the relic regions of a term form one argument of the type `Pending`, so that a term
+  which depends on pending variables is asked to satisfy `eq:anchor-rotation` at the anchors of every region on whose pending variables it
+  may depend (`CoreTerm.boundaryRotations`, `Label.nearRelics`).
 
   The boundary terms read the sets of the label (`Label.boundaryGeometry`: supports, the pieces
   in which the boundary field is read, the bound of the range).  A component of
@@ -337,22 +334,19 @@ variable (N) in
 `𝔘^c_j(Y; α₀, α₁)` of Core `def:pair-space` on every set of sites `Y`, at the scale `j` and the
 radii `α₀`, `α₁`; the spaces `𝔘̃^c_j(Y; α̃₀, α̃₁)` of `def:pair-space-layers` of the boundary and
 relic terms, for a sequence of domains `Ω` and radii `α̃₀`, `α̃₁` (`def:other-terms`(ii)); the sets
-`𝔓_j(X)` and the classes of families of `def:derived-terms`; the classes of families of the relic
+`𝔓_j(X)` of `def:derived-terms`, with the gauge fields of the pairs; the classes of families of the relic
 terms and the numbers `𝒩_X` of the relic regions (`def:other-terms`(iii)).
 
 The Core's spaces are `DensitySpaces.core`, built from `pairSpace` and `layerPairSpace`; the sets
-`𝔓_j` and the classes of families are still parameters of it (ledger #89). -/
+`𝔓_j` and the classes of the families of the relic terms are still parameters of it (ledger #89). -/
 structure DensitySpaces where
   /-- `𝔘^c_j(Y; α₀, α₁)`. -/
   pairs : ℕ → (Y : Finset (Site C.size)) → ℝ → ℝ → Set (PairOn N Y)
   /-- `𝔘̃^c_j(Y; α̃₀, α̃₁)` for the sequence of domains `Ω`. -/
   layerPairs : ℕ → (ℕ → Finset (Site C.size)) → (Y : Finset (Site C.size)) → (ℕ → ℝ) →
     (ℕ → ℝ) → Set (PairOn N Y)
-  /-- `𝔓_j(X)`. -/
-  derived : (j : ℕ) → (hj : j ≤ C.k) → PairSets N (C.pi j hj)
-  /-- The classes of families of the pairs of the constructions. -/
-  families : (j : ℕ) → (hj : j ≤ C.k) → (X : Finset (C.pi j hj).Idx) →
-    Set (PolydiscFamily (PairOn N ((C.pi j hj).unionSites X)))
+  /-- The pairs of `𝔓_j(X)` with their gauge fields. -/
+  derivedOver : (j : ℕ) → (hj : j ≤ C.k) → PairSetsOver N (C.pi j hj)
   /-- The classes of families of the relic terms of the scale `m` with the support `S`. -/
   relicFamilies : (m : ℕ) → (S : Finset (Site C.size)) →
     Set (PolydiscFamily (PairOn N S × (Site C.size → GLN) × (Fin m → Form1 N C.size)))
@@ -362,6 +356,13 @@ structure DensitySpaces where
 namespace DensitySpaces
 
 variable {C} (S : DensitySpaces N C)
+
+/-- The sets `𝔓_j(X)` of the pairs of the constructions (Core, `def:derived-terms`). -/
+def derived (j : ℕ) (hj : j ≤ C.k) : PairSets N (C.pi j hj) := overPairs (S.derivedOver j hj)
+
+/-- The families of the pairs of the constructions: the pairs of a family have one gauge field. -/
+def families (j : ℕ) (hj : j ≤ C.k) (X : Finset (C.pi j hj).Idx) : Set (PolydiscFamily (PairOn N ((C.pi j hj).unionSites X))) :=
+  {φ | ∃ U, ∀ w ∈ φ.domain, (φ.toFun w, U) ∈ S.derivedOver j hj X}
 
 /-- **The pairs on `Y` read on `Y ∩ W`** (Core, `def:label`: for a domain `X` of a term whose
 label has the support `W`, a pair on `X` is a pair on the bonds of `X ∩ W`;
@@ -411,20 +412,16 @@ variable {C G} in
 `pairSpace`, `layerPairs` the spaces `𝔘̃^c_j` of `layerPairSpace`, both with the numbers
 `β_d ∈ (0, 1)`, `B_r ≥ 1`, `β ∈ (0, 1)` and the fixed data `P.setting` of the condition (iv)
 (`CorePairSetting.Derived`), and `relicNumber` the number `𝒩_X` of `relicCount`, with the
-couplings `ĝ`.  Still parameters, each a recorded debt (ledger #89): the sets `𝔓_j(X)` and the
-classes of families of `def:derived-terms`, the classes of families of the relic terms, and the
+couplings `ĝ`.  Still parameters, each a recorded debt (ledger #89): the sets `𝔓_j(X)` of `def:derived-terms`, the classes of families of the relic terms, and the
 couplings `ĝ`. -/
 def DensitySpaces.core [NeZero N] (P : PairSpaceParams N C G) (ĝ : ℕ → ℝ)
-    (derived : (j : ℕ) → (hj : j ≤ C.k) → PairSets N (C.pi j hj))
-    (families : (j : ℕ) → (hj : j ≤ C.k) → (X : Finset (C.pi j hj).Idx) →
-      Set (PolydiscFamily (PairOn N ((C.pi j hj).unionSites X))))
+    (derivedOver : (j : ℕ) → (hj : j ≤ C.k) → PairSetsOver N (C.pi j hj))
     (relicFamilies : (m : ℕ) → (S : Finset (Site C.size)) →
       Set (PolydiscFamily (PairOn N S × (Site C.size → GLN) × (Fin m → Form1 N C.size)))) :
     DensitySpaces N C where
   pairs j Y α₀ α₁ := pairSpace P j Y α₀ α₁ α₀
   layerPairs j Ω Y α₀ α₁ := layerPairSpace P Ω j Y α₀ α₁
-  derived := derived
-  families := families
+  derivedOver := derivedOver
   relicFamilies := relicFamilies
   relicNumber r := relicCount C ĝ r.1
 
@@ -480,7 +477,8 @@ constants of the families of terms: the rate `κ`, the bound `E₀` and the radi
 regular terms, the bounds `E^c_j` of the regular terms on the pairs of the constructions, the
 radii `α_{0,j}`, `α_{1,j}` of the system of parameters, the bounds `ϱ_j` of the `𝐑`-terms and the
 bound `B₀` of the boundary terms; and the radii `ρ`, the number `θ` and the numbers `ρ̄` of
-`def:collection`, which fix the depths `D_j` of the collection (`CollectionRadii`).  The numbers
+`def:collection`, which fix the depths `D_j` of the collection (`CollectionRadii`); and the radii of rotation `θ_i` and of the boundary fields `𝔡_i`
+of the boundary and relic terms, which are the same for the families of all the scales (`prop:boundary-potentials`).  The numbers
 `ρ̄`, `ᾱ^c_0`, `ᾱ^c_1` enter also through the sets `𝔓_j` of `DensitySpaces`.
 
 As in the Core ("here they are independent data, and the relations which the theorems need are
@@ -536,10 +534,17 @@ structure DensityConstants where
   α₀ : ℕ → ℝ
   /-- The radii `α_{1,j}` of the system of parameters. -/
   α₁ : ℕ → ℝ
+  /-- The factor `f_R > 1` by which the terms which a step creates are defined beyond the radii `α_{0,j}`, `α_{1,j}` (Core, `sec:labels`): the
+  domains of the `𝐑`-terms, the boundary terms, and the relic terms lie in the spaces with the radii `f_R α_{0,j}`, `f_R α_{1,j}`. -/
+  fR : ℝ
   /-- The bounds `ϱ_j` of the `𝐑`-terms. -/
   ϱ : ℕ → ℝ
   /-- The bound `B₀` of the boundary terms. -/
   B₀ : ℝ
+  /-- The radii of rotation `θ_i` of the boundary and relic terms, the same for the families of all the scales (Core, `prop:boundary-potentials`). -/
+  rotationRadius : ℕ → ℝ
+  /-- The radii `𝔡_i` of the boundary fields of these terms, the same for the families of all the scales (Core, `prop:boundary-potentials`). -/
+  boundaryFieldRadius : ℕ → ℝ
   /-- The radii `ρ`, the number `θ` and the numbers `ρ̄` of the collection (Core,
   `def:collection`). -/
   collection : CollectionRadii
@@ -648,6 +653,24 @@ def exponent (D : DensityCouplings N C) (x : t.Field) : ℂ :=
 
 /-! ### The density predicate -/
 
+/-- **The sets `Ω_i` in the bound of the rotations of a term at the scale `j`** (Core, `def:other-terms`(ii), `eq:rotation-bound`): the domains `Ω_i`, `i ≤ j`, of the label, and
+`Λ_j^{∼-1}` in the place of `Ω_{j+1}`. The Core asks the bound at the sites of the layer `Ω_j` of a label of the order `j`, and at those of `Ω_j \ Ω_{j+1}` of a label of a higher order,
+the term being a function of the rotated fields `Ad_g F`, which vanish at the bonds with both ends in `Λ_j`. Here the domain of a term is a set of rotations, and a step reads the term
+at rotations which are bounded by the radius of the next scale only on `Ω_{j+1} ⊆ Λ_j^{∼-1}`; so the class of the terms asks no bound on `Λ_j^{∼-1}`, and it is the same for the
+labels of all the later steps (`FINDINGS.md`, F642). -/
+def _root_.CoreLean.WilsonLoop.Label.rotationLayers {ord : ℕ} (ℓ : Label C ord) (j : ℕ) (hj : j ≤ C.k) (i : ℕ) : Finset (Site C.size) :=
+  if i ≤ j then ℓ.Ω i else ℓ.innerΛ j hj
+
+/-- **The admissible rotations of a boundary term at the scale `j + 1` with the domain `X`** (Core, `def:other-terms`(iii),
+`eq:anchor-rotation`): the rotations `r` with `‖r(y)^{±1} - 1‖ ≤ λ θ^a_m 2^{-(j+1-m)}`, `θ^a_m = c_a ρ_{2,m}`, at the anchors `y` of every relic
+region of the scale `m ≤ j + 1` on whose pending variables the term may depend, a region `(X_r, m)` for which the set `X^{∼w}` of the term and `X_r^+` have a point
+in common (`Label.nearRelics`); every rotation if there is no such region. The Core asks this for the regions on whose pending variables the term does depend; the domain of a
+term can always be taken smaller. The condition is on the regions near the set of the term, and not on the function, since a sum of terms can be independent of a variable on
+which its summands depend. -/
+def boundaryRotations (ρ : BoundaryRadii) (j : Fin n) (X : Finset (C.pi (j + 1) (t.label.succ_le_k j)).Idx) : Set (Site C.size → GLN) :=
+  {r | ∀ i ∈ t.label.nearRelics (j + 1) ((C.pi (j + 1) (t.label.succ_le_k j)).unionSites (Cubes.enlargeIter (t.bFamily j).width X)),
+    ∀ y ∈ C.relicAnchors i, AnchorBound (r y) (ρ.margin * (C.anchorConst * c.collection.ρ₂ i.1) * 2⁻¹ ^ ((j : ℕ) + 1 - i.1))}
+
 /-- **A term of a density of the order `n`** (Core, `def:density`) with the data `D` shared by the
 terms of the density, the numbers `c` and the spaces `S`:
 
@@ -662,8 +685,7 @@ terms of the density, the numbers `c` and the spaces `S`:
 * (iv) the datum `V_n` on the bonds with an end in `Ω_n` is the block field; the measure of the
   term is a product over the components of the region `Z_n` of large fields, with the Haar measure
   on the bonds with an end in `Ω_n` off the relic regions of the scale `n`
-  (`DensityTerm.ComponentForm`; ledger #81), so that the term is in local form off these relic
-  regions (`IsDensityTerm.hasLocalFormOffRelics`); almost every field at which `χ_n(Ω_n)` does not
+  (`DensityTerm.ComponentForm`); almost every field at which `χ_n(Ω_n)` does not
   vanish lies in `t.history`;
 * (iii) the domains of the `𝐑`-terms which carry no term of `𝐑_n` are the collected domains of
   `def:collection`, with the depths of `c.collection` (ledger #90);
@@ -688,9 +710,10 @@ Departures, each recorded in the ledger:
   the tentative ledger #79; if #79 is refuted, the Haar factor of `componentForm` reverts to
   `innerBonds`.  The measures `τ_X` are σ-finite (the Core: positive) and free of the background
   (their relic terms are factors of the integrand, `Core/DensityExpansion.lean`).
-* (iii) **misses the last clause of `def:density`(iii)**: the collected boundary terms of the
-  families `𝐑^{(j)}` with `m_j = m` (`def:collection`(ii)) are not yet defined, so they are not
-  placed among the boundary terms of the scale `m` (ledger #113, gate #97).
+* (iii), last clause: the collected boundary terms of the families `𝐑^{(j)}` with `m_j = m` (`RTermFamily.collectedBoundary`) are among the
+  boundary terms of the scale `m`. The boundary term of a domain `X̂` is one function, the sum of the collected ones and of the others, and
+  the difference with the collected ones is a boundary term where these are defined; so the clause asks that they are defined on the domain of
+  the term of `X̂` (`boundary_collected`).
 * (i) asks the background to be minimal, not to be the axial representative; the boundary and
   relic terms are not invariant under a gauge transformation of the background alone, so the
   representative is part of the data of the term (the construction takes the axial one, S3e).
@@ -737,26 +760,41 @@ structure IsDensityTerm (D : DensityCouplings N C) (S : DensitySpaces N C) : Pro
   collection : t.action.IsCollection t.label c.collection
   /-- (iii) The families of `𝐑`-terms. -/
   rTerm : ∀ j : Fin n, (t.rFamily j).IsBounded G
-    (fun X ↦ S.pairs (j + 1) ((t.rFamily j).sites X) (c.α₀ (j + 1)) (c.α₁ (j + 1)))
+    (fun X ↦ S.pairs (j + 1) ((t.rFamily j).sites X) (c.fR * c.α₀ (j + 1)) (c.fR * c.α₁ (j + 1)))
     (C.r (j + 1) (t.label.succ_le_k j)) (c.ϱ (j + 1)) c.κ
-  /-- (iii) The families of boundary terms, with some radii of rotation and of the boundary
-  fields and a margin, inside the spaces of the pairs on `X^♮ ∩ W`. -/
+  /-- The domains of the `𝐑`-terms are open in the set of the pairs with values in `G^c` and `𝔤^c`. -/
+  rTerm_open : ∀ j : Fin n, (t.rFamily j).HasOpenDomains G
+  /-- (iii) The families of boundary terms, with the radii of rotation and of the boundary
+  fields of the density and a margin, inside the spaces of the pairs on `X^♮ ∩ W`; a term which depends on pending variables is defined at the rotations which
+  are close to `1` at the anchors of the regions (`eq:anchor-rotation`, `CoreTerm.boundaryRotations`) only. The domains are open relative to the admissible rotations and
+  boundary fields. -/
   boundary : ∀ j : Fin n, ∃ ρ : BoundaryRadii,
     (t.bFamily j).IsBounded G (t.label.boundaryDomains j)
-      (fun X ↦ S.layerPairsIn (j + 1) t.label.Ω c.α₀ c.α₁ t.label.support
-        ((t.bFamily j).support X)) t.label.Ω ρ
-      (t.label.boundaryGeometry (j + 1) (t.label.succ_le_k j)) t.formation.boundaryBonds Set.univ
-      c.B₀ c.κ
-  /-- (iii) The relic terms, inside the spaces of the pairs on `□^♮ ∩ W`. -/
+      (fun X ↦ S.layerPairsIn (j + 1) t.label.Ω (fun i ↦ c.fR * c.α₀ i) (fun i ↦ c.fR * c.α₁ i) t.label.support
+        ((t.bFamily j).support X)) (t.label.rotationLayers (j + 1) (t.label.succ_le_k j)) ρ
+      (t.label.boundaryGeometry (j + 1) (t.label.succ_le_k j)) t.formation.boundaryBonds
+      (t.boundaryRotations c ρ j) c.B₀ c.κ ∧
+    (∀ X ∈ t.label.boundaryDomains j, ∀ F p, ∀ s ∈ (t.bFamily j).domain X F p, s.2.1 ∈ t.boundaryRotations c ρ j X) ∧
+    (t.bFamily j).HasOpenDomains G (t.label.boundaryDomains j) (t.label.rotationLayers (j + 1) (t.label.succ_le_k j)) ρ (t.label.boundaryGeometry (j + 1) (t.label.succ_le_k j)) t.formation.boundaryBonds
+      (t.boundaryRotations c ρ j) ∧
+    ρ.rotation = c.rotationRadius ∧ ρ.field = c.boundaryFieldRadius
+  /-- (`def:other-terms`(iii)) A boundary term depends on the pending variables of the relic regions `(X_r, m_r)` for which its set
+  `X^{∼w}` and `X_r^+` have a point in common only; it does not depend on pending variables if there is no such region. -/
+  boundary_pending : ∀ j : Fin n, ∀ X ∈ t.label.boundaryDomains j, ¬ (t.bFamily j).PendingFree X →
+    (t.label.nearRelics (j + 1) ((C.pi (j + 1) (t.label.succ_le_k j)).unionSites (Cubes.enlargeIter (t.bFamily j).width X))).Nonempty
+  /-- (iii) The relic terms, with the radii of the density, inside the spaces of the pairs on `□^♮ ∩ W`, with open domains relative to the admissible rotations and boundary fields. -/
   relic : ∀ r (hr : r ∈ t.label.relics), ∃ ρ : BoundaryRadii,
     (t.relicTerm r hr).term.IsRelicTerm G (t.relicTerm r hr).cube
-      (fun X ↦ S.layerPairsIn r.1 t.label.Ω c.α₀ c.α₁ t.label.support
+      (fun X ↦ S.layerPairsIn r.1 t.label.Ω (fun i ↦ c.fR * c.α₀ i) (fun i ↦ c.fR * c.α₁ i) t.label.support
         ((t.relicTerm r hr).term.support X))
-      t.label.Ω ρ (t.label.boundaryGeometry r.1 (t.label.relic_scale_le_k hr))
+      (t.label.rotationLayers r.1 (t.label.relic_scale_le_k hr)) ρ (t.label.boundaryGeometry r.1 (t.label.relic_scale_le_k hr))
       t.formation.boundaryBonds
       (S.relicFamiliesIn r.1 t.label.support
         ((t.relicTerm r hr).term.support {(t.relicTerm r hr).cube}))
-      c.B₀ (S.relicNumber r) (C.relicAnchors r) (C.anchorConst * c.collection.ρ₂ r.1)
+      c.B₀ (S.relicNumber r) (C.relicAnchors r) (C.anchorConst * c.collection.ρ₂ r.1) ∧
+    (t.relicTerm r hr).term.HasOpenDomains G {{(t.relicTerm r hr).cube}} (t.label.rotationLayers r.1 (t.label.relic_scale_le_k hr)) ρ (t.label.boundaryGeometry r.1 (t.label.relic_scale_le_k hr)) t.formation.boundaryBonds
+      (fun X ↦ (t.relicTerm r hr).term.anchoredRotations X (C.relicAnchors r) (ρ.margin * (C.anchorConst * c.collection.ρ₂ r.1))) ∧
+    ρ.rotation = c.rotationRadius ∧ ρ.field = c.boundaryFieldRadius
   /-- (`def:label`) The marked cube of a relic term is the marked cube of its region: the first
   cube of `π_m` in `X`, in the lexicographic order of the coordinates of its centre. -/
   relic_cube : ∀ r (hr : r ∈ t.label.relics),
@@ -767,23 +805,41 @@ structure IsDensityTerm (D : DensityCouplings N C) (S : DensitySpaces N C) : Pro
   /-- (`def:label`) The relic terms read the pairs on `□^♮ ∩ W` only. -/
   relic_readsOn : ∀ r (hr : r ∈ t.label.relics),
     (t.relicTerm r hr).term.ReadsOn {{(t.relicTerm r hr).cube}} t.label.support
+  /-- (`def:other-terms`(ii), (iii)) The boundary terms are functions of the rotated fluctuation fields, and of the rotation at the anchors of the
+  relic regions on whose pending variables they may depend. -/
+  boundary_rotated : ∀ j : Fin n, (t.bFamily j).ReadsRotatedFields G (t.label.boundaryDomains j)
+    fun X ↦ (t.label.nearRelics (j + 1) ((C.pi (j + 1) (t.label.succ_le_k j)).unionSites (Cubes.enlargeIter (t.bFamily j).width X))).biUnion C.relicAnchors
+  /-- (`def:other-terms`(iii)) The relic terms are functions of the rotated fluctuation fields, and of the rotation at the anchors of their region if
+  they depend on pending variables. -/
+  relic_rotated : ∀ r (hr : r ∈ t.label.relics),
+    (t.relicTerm r hr).term.ReadsRotatedFields G {{(t.relicTerm r hr).cube}} fun _ ↦ C.relicAnchors r
+  /-- (`def:label`, `lem:step-term`) The fluctuation field of the scale `i` lies on the bonds of `𝖻^*(Ω_i)` not in `𝖻^*(Λ_i)`, and `𝖻^*(Λ_i)` consists
+  of the bonds of `𝖻^*(Ω_i)` with both ends in `Λ_i`: the field vanishes at the bonds of `T^{(i-1)}` with both ends in `Λ_i`. -/
+  fluct_eq_zero : ∀ x ∈ t.history, ∀ i, 1 ≤ i → i ≤ n → ∀ μ, ∀ y ∈ t.label.Λ i, y + C.L ^ (i - 1) • unit _ μ ∈ t.label.Λ i →
+    t.fluct x i μ y = 0
   /-- (v) At the fields of the term the background lies in the domains of the terms. -/
   backgroundIn : ∀ x ∈ t.history, t.testFunction c x ≠ 0 →
     t.action.BackgroundIn t.label (C.spacing 0) c.hG (S.regularPairs c) S.derived
       (t.backgroundConfig x) (t.fluct x) (t.pending x) (t.boundaryField x)
+  /-- (iii), last clause, `def:collection`(ii): the collected boundary terms of a domain `X̂` at the scale `m` which is not contained in
+  `Λ_m^{∼-1}`, the sums of the terms `𝐑^{(j)}(X, ·)`, `m_j = m`, `X ⊆ Λ_j^{∼-1}`, `X^{(D_j)} = X̂`, are defined on the domain of the boundary
+  term of `X̂`. -/
+  boundary_collected : ∀ (j m : Fin n) (h : c.collection.collectScale C ((j : ℕ) + 1) = (m : ℕ) + 1),
+    ∀ X ∈ Cubes.domains (C.pi (j + 1) (t.label.succ_le_k j)).num,
+      (C.pi (j + 1) (t.label.succ_le_k j)).unionSites X ⊆ t.label.innerΛ (j + 1) (t.label.succ_le_k j) →
+      ∀ Xh ∈ t.label.boundaryDomains m, (C.pi (m + 1) (t.label.succ_le_k m)).unionSites Xh =
+          t.label.collectSites c.collection (h.le.trans m.isLt) X →
+        ¬ (C.pi (m + 1) (t.label.succ_le_k m)).unionSites Xh ⊆ t.label.innerΛ (m + 1) (t.label.succ_le_k m) →
+        ∀ F p, ∀ s ∈ (t.bFamily m).domain Xh F p,
+          ∃ hX : (t.rFamily j).sites X ⊆ (t.bFamily m).support Xh, s.1.restrict hX ∈ (t.rFamily j).domain X
   /-- The families and the relic terms of the term are real at real arguments (ledger #80). -/
-  real : t.action.IsRealOnReal G n
+  real : t.action.IsRealOnReal G n t.label.relics
   /-- The fluctuation fields are real on the history set of the term. -/
   fluct_mem : ∀ x ∈ t.history, ∀ i μ y, t.fluct x i μ y ∈ G.lie
   /-- The boundary fields are real on the history set of the term. -/
   boundaryField_mem : ∀ x ∈ t.history, ∀ i μ y, t.boundaryField x i μ y ∈ G.lie
 
 variable {t c}
-
-/-- A term of a density is in local form off the relic regions of the scale `n`. -/
-theorem IsDensityTerm.hasLocalFormOffRelics {D : DensityCouplings N C} {S : DensitySpaces N C}
-    (ht : t.IsDensityTerm c D S) : t.HasLocalFormOffRelics :=
-  ht.componentForm.some.hasLocalFormOffRelics
 
 /-- On the history set of the term, the integrand is `χ_n(Ω_n) exp(exponent)` (Core,
 `eq:density`). -/
@@ -873,10 +929,18 @@ structure IsDensity (c : DensityConstants C G) (S : DensitySpaces N C) : Prop wh
   `(ᾱ₀, ᾱ₁, E₀, κ)`. -/
   regular : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n →
     (ϱ.couplings.E j hj).IsRegular G (S.regularPairs c j hj) c.E₀ c.κ
+  /-- The sums of the families `𝐄^{(j)}` over the torus are invariant under its isometries at the
+  minimal configurations of the torus for small data (Core, `def:regular-terms`(iv)). -/
+  regular_sum : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n →
+    (ϱ.couplings.E j hj).SumCovariant c.hG hj c.a₀v (S.regularPairs c j hj)
   /-- The families `𝐄^{(j)}_c` are families of regular terms on the pairs of the constructions
   with the bounds `E^c_j` (Core, `def:derived-terms`). -/
   regularC : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n →
-    (ϱ.couplings.Ec j hj).IsRegularAlong G (S.families j hj) (S.derived j hj) (c.Ec j) c.κ
+    (ϱ.couplings.Ec j hj).IsRegularAlong G (S.derivedOver j hj) (c.Ec j) c.κ
+  /-- The sums of the families `𝐄^{(j)}_c` over the torus are invariant under its isometries at the minimal configurations of the torus for small data
+  (Core, `def:derived-terms`(iv)). -/
+  regularC_sum : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n →
+    (ϱ.couplings.Ec j hj).SumCovariant c.hG hj c.a₀v (S.derived j hj)
   /-- The regular families are real at the real pairs (ledger #80). -/
   real : ϱ.couplings.IsRealOnReal G (S.regularPairs c) S.derived n
   /-- Every term is a term of a density. -/

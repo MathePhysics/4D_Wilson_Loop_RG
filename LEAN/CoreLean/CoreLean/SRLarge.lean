@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.SRNeu
-public import CoreLean.SRCore
+public import CoreLean.WalkAS7
 public import CoreLean.UnitInverseIV8
+public import CoreLean.SRNeu
 
 @[expose] public section
 
@@ -34,7 +34,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-  {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+  {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
 
 local notation "E" => (LBond S → Mat)
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
@@ -112,6 +112,7 @@ theorem large_family (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S
     (hθ : (S.toContSeq).c1 (1 / 2) (δI / 4) * countN2 S.L RW *
       ((S.toContSeq).c1 (1 / 4) δI * countN2 S.L RW * CIγ * (1 + 2 * CU)) ≤ 1 / 2)
     (hr : (S.toContSeq).r1 (1 / 4) (δI / 4) ≤ RM) (Sset : Set (LBond S))
+    (hSD : ∀ c ∈ Sset, S.ef (cm c) ∈ ΩD)
     {I : Type} {ω : I → RWalk hD RW} {b : I → ℝ} {Γf : I → Quad S N → E →L[ℂ] E}
     (hΓ : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CU 0 δU ω b Γf)
     {I' : Type} {ω' : I' → RWalk hD RW} {b' : I' → ℝ} {Γ'f : I' → Quad S N → E →L[ℂ] E}
@@ -230,7 +231,7 @@ theorem large_family (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S
     have hRR : R.comp R = R := CoreLean.WalkFamilies.restr_idem Sset
     have hTe : IsWalkExpansion (fun q (_ : Quad S N) => idTerm hD Sset q) Φ R := by
       rw [hRdef, restrBonds_eq_pi]
-      exact isWalkExpansion_id Sset (fun _ _ => Set.mem_univ _) Φ
+      exact isWalkExpansion_id Sset hSD Φ
     obtain ⟨Inv₀, i1, i2, i3, i4⟩ := hFe s hs Φ hΦ R Γ0 hRR hR0l hR0r hTe hΓe
     have hRInv : R.comp Inv₀ = Inv₀ := by
       rw [i1, ← ContinuousLinearMap.comp_assoc, hRR]

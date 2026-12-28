@@ -1,6 +1,9 @@
 module
 
-public import CoreLean.ParamLocalisationD
+public import CoreLean.WalkExpansionParameters
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

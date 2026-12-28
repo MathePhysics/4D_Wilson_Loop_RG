@@ -32,7 +32,7 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ (Fine → Mat)
@@ -42,7 +42,7 @@ local notation "a2" => (((SequenceAverages.a0 S : ℝ) : ℂ) ^ 2)
 /-- **`πG_q`.** -/
 def t5P {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S)) {q : Cube S hM hR}
     (hq : (toDomainsDirichlet S hM hR hD).InD q) : Op :=
-  (piF0 hG Set.univ : Op) * Gqaop hM hR hme heM (inD_of_inDdir S hM hR hD hq) U
+  (piF0 hG Set.univ : Op) * Gqaop hM hR hme heM hD hq U
 
 /-- **`(1 − χ)C_□ + χC_□(1 − χ)`.** -/
 def t5mid {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S)) {q : Cube S hM hR}
@@ -65,7 +65,7 @@ lemma t5P_gauge {G : GaugeGroup N} (hG : G.LieInput) {q : Cube S hM hR} (hq : (t
   have hGp := cubeGp'_gauge hme heM hD hq he hmM U u hQU hQV f
   set w := Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
     (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U)
-    (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) f with hw
+    (scalarCubeDir (S := S) hM hR hme heM hD q) f with hw
   have hpi : (piF0 hG Set.univ : Op) (a2 • fun x => Ad (u x) (w x)) =
       fun x => Ad (u x) ((piF0 hG Set.univ : Op) (a2 • w) x) := by
     funext x
@@ -77,7 +77,7 @@ lemma t5P_gauge {G : GaugeGroup N} (hG : G.LieInput) {q : Cube S hM hR} (hq : (t
     rw [e1, e2, proj_Ad hG (huG x), Ad_smul]
   show (piF0 hG Set.univ : Op) (a2 • Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (U.gauge u)
       (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (U.gauge u))
-      (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (fun x => Ad (u x) (f x))) =
+      (scalarCubeDir (S := S) hM hR hme heM hD q) (fun x => Ad (u x) (f x))) =
     fun x => Ad (u x) ((piF0 hG Set.univ : Op) (a2 • w) x)
   rw [hGp]
   exact hpi

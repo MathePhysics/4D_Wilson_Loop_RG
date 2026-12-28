@@ -54,7 +54,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 /-- **The setting of `lem:pair-terms`** (see the module documentation): the step `n → n + 1` of the sequence `S`, the
-walk sequence of `def:unit-walks` with the block size `M_w = L^{m_w}` and its Dirichlet domain the torus, the constants
+walk sequence of `def:unit-walks` with the block size `M_w = L^{m_w}` and its Dirichlet domain `Ω_D`, the constants
 of the local domains `𝔔_{ΓX}`, the exponent `β_d` of `def:pair-space`, and `B_r ≥ 1`. -/
 structure Setting where
   S : SeqDom
@@ -69,8 +69,10 @@ structure Setting where
   hC : RetainedBaseCells (oldSeq S n) mw
   hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM
   hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R
-  hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-    (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))
+  /-- the Dirichlet domain, wide for the new sequence -/
+  ΩD : Set (Tor (ellT S.L S.mT))
+  hWd : S.IsWide ΩD
+  hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD
   ccube : ℝ
   cE : ℝ
   cGam : ℝ
@@ -95,8 +97,12 @@ namespace Setting
 
 variable (P : Setting)
 
+instance fact_isWide : Fact (P.S.IsWide P.ΩD) := ⟨P.hWd⟩
+
 /-- The walk sequence `T` of the step. -/
 abbrev T : SeqDom := walkSeq P.S P.n P.mw P.hmw P.hC
+
+instance fact_isWideT : Fact (P.T.IsWide P.ΩD) := ⟨WalkFamilies.isWide_oldSeq (S := P.S) P.n P.hWd⟩
 
 /-- **The local domains `𝔔_{ΓX}`** of `lem:space-admissible`. -/
 abbrev Q (G : GaugeGroup N) : DomFamily (S := P.T) (hM := P.hM) (hR := P.hR) (N := N) :=

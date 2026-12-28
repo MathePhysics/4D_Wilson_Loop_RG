@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.GridDG24
 public import CoreLean.GridDG25
 
 @[expose] public section

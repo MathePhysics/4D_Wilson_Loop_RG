@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.DomainPair2
+public import CoreLean.LayerPairMainStatement
+public import CoreLean.LP4i
 
 @[expose] public section
 

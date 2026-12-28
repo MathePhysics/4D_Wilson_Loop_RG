@@ -39,15 +39,16 @@ variable (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : Retaine
 local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 
 /-- **The field with parameters of a centre at the parameters `1`** (see the module documentation). -/
-theorem param_one_centre {md : ℕ} (hmd : md ≤ S.mM) (hG : G.LieInput) {rM : ℝ}
+theorem param_one_centre {md : ℕ} (hmd : md ≤ S.mM)
+    {ΩD : Set (Tor (ellT (oldSeq (reblockOf S md hmd) n).L (oldSeq (reblockOf S md hmd) n).mT))} (hG : G.LieInput) {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S md hmd) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S md hmd) n) hG U α₀ a₄ B_H C₆ ΩD)
     [NeZero (SequenceAverages.N0 (oldSeq S n))]
     (g : ℝ)
     -- the walk sequence and the families of `prop:parameter-field`
     {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}
@@ -58,6 +59,7 @@ theorem param_one_centre {md : ℕ} (hmd : md ≤ S.mM) (hG : G.LieInput) {rM : 
     {κ₁ β B δ θ ccube cE γ : ℝ} {RX : ℕ} {c₁₂ C₁₉ a₃ a₅ : ℝ}
     (hPF : ∀ Yc, PFConclusions hG S.mM n Yc κ₁ β B δ θ ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅)
     {κp : ℝ} (hκ1 : 1 ≤ κp) (hκ₁ : κp < κ₁) (hmn : S.mM + n ≤ (TT).mT + (TT).k)
+    (hnn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
     -- the background quadruple and the expansions of `prop:parameter-field`(i) there
     (U' : Config N (SequenceAverages.N0 (TT)))
     (v : Form1 N (SequenceAverages.N0 (TT)) × Form2 N (SequenceAverages.N0 (TT)) ×
@@ -65,30 +67,30 @@ theorem param_one_centre {md : ℕ} (hmd : md ≤ S.mM) (hG : G.LieInput) {rM : 
     (hUe : (Quad.move U' v).U = U) (hv : LieCQuad G v) (hskew : ∀ μ ν x, v.2.1 μ ν x = -v.2.1 ν μ x)
     (hadm : WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) Set.univ (Quad.move U' v))
     (hexpH : IsWalkExpansion KH (Quad.move U' v)
-      (LinearMap.toContinuousLinearMap (hpiD hG ((TT).ef ⁻¹' Set.univ) (Quad.move U' v))))
-    (hHid : hpiD hG ((TT).ef ⁻¹' Set.univ) (Quad.move U' v) =
-      dirichletHpi hG Set.univ (Quad.move U' v).U (Quad.move U' v).J)
+      (LinearMap.toContinuousLinearMap (hpiD hG ((TT).ef ⁻¹' ΩD) (Quad.move U' v))))
+    (hHid : hpiD hG ((TT).ef ⁻¹' ΩD) (Quad.move U' v) =
+      dirichletHpi (S := TT) hG ΩD (Quad.move U' v).U (Quad.move U' v).J)
     (Inv : (LBond (TT) → Mat) →L[ℂ] (LBond (TT) → Mat))
     (hexp0 : IsWalkExpansion K0 (Quad.move U' v)
       ((LinearMap.toContinuousLinearMap (SFBounds.GsD (TT) hG (fun _ => True)
         (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (Quad.move U' v).U 1
-        ((TT).ef ⁻¹' Set.univ) (PairConcrete.aC_ne (TT)))).comp
+        ((TT).ef ⁻¹' ΩD) (PairConcrete.aC_ne (TT)))).comp
         ((LinearMap.toContinuousLinearMap (QseqStar (TT) (fun _ => True)
           (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (Quad.move U' v).U)).comp
           Inv)))
-    (hH0id : ∀ ν, dirichletH0 hG Set.univ (Quad.move U' v).U ν = SFBounds.GsD (TT) hG (fun _ => True)
+    (hH0id : ∀ ν, dirichletH0 (S := TT) hG ΩD (Quad.move U' v).U ν = SFBounds.GsD (TT) hG (fun _ => True)
       (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (Quad.move U' v).U 1
-      ((TT).ef ⁻¹' Set.univ) (PairConcrete.aC_ne (TT)) (QseqStar (TT) (fun _ => True)
+      ((TT).ef ⁻¹' ΩD) (PairConcrete.aC_ne (TT)) (QseqStar (TT) (fun _ => True)
         (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (Quad.move U' v).U
         (Inv (projD hG (TT) ν))))
     (hexpT : IsWalkExpansion KT (Quad.move U' v)
-      ((LinearMap.toContinuousLinearMap (gtD hG ((TT).ef ⁻¹' Set.univ) (Quad.move U' v))).comp
+      ((LinearMap.toContinuousLinearMap (gtD hG ((TT).ef ⁻¹' ΩD) (Quad.move U' v))).comp
         (LinearMap.toContinuousLinearMap (fSource (Quad.move U' v).U))))
-    (hTid : gtD hG ((TT).ef ⁻¹' Set.univ) (Quad.move U' v) =
-      retainedSecondProjectedGreen hG Set.univ (Quad.move U' v).U (Quad.move U' v).J)
+    (hTid : gtD hG ((TT).ef ⁻¹' ΩD) (Quad.move U' v) =
+      retainedSecondProjectedGreen (S := TT) hG ΩD (Quad.move U' v).U (Quad.move U' v).J)
     (hJ : (Quad.move U' v).J = current (PairConcrete.aC (TT)) hG (Quad.move U' v).U)
     (hsrc : retainedTripleSource (Quad.move U' v).U v.2 = current (PairConcrete.aC (TT)) hG (Quad.move U' v).U)
-    (hcrit : retainedSecondProjectedGreen hG Set.univ (Quad.move U' v).U
+    (hcrit : retainedSecondProjectedGreen (S := TT) hG ΩD (Quad.move U' v).U
       (current (PairConcrete.aC (TT)) hG (Quad.move U' v).U) (current (PairConcrete.aC (TT)) hG (Quad.move U' v).U) = 0)
     (hγ0 : 0 ≤ γ)
     -- the size of the rows (`pf_small_eta`)
@@ -117,10 +119,13 @@ theorem param_one_centre {md : ℕ} (hmd : md ≤ S.mM) (hG : G.LieInput) {rM : 
           (extendParam (centreSigma0 S n mw hmw' hC hmn C) fun _ => 1) (Quad.move U' v)
           (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (centreSigma0 S n mw hmw' hC hmn C)) 0)).val =
         retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d
-            (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG
+            (rowsProj (ι := retainedLayerBonds (oldSeq S n) ΩD) hG
               (constraintRowL S n (Bprime σ ((g : ℂ) • A)))) -
           retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d 0 := by
   classical
+  haveI : Fact ((TT).IsWide ΩD) := ⟨isWide_oldSeq (S := S) n Fact.out⟩
+  have hRMT : 2 * (TT).L ≤ (TT).R * (TT).L ^ (TT).mM :=
+    le_trans (by have := hR; omega) (Nat.le_mul_of_pos_right (TT).R (pow_pos (TT).Lpos (TT).mM))
   obtain ⟨d', hd', -⟩ := critData_cast hG (T := TT) hUe (chartReblock hG S n d mw hmw')
   replace hd' := hd'.trans (criticalSolution_chartReblock hG S n d mw hmw')
   have hRd : min a₃ (2 * a₄) ≤ min a₃ (retainedLinearisingRadius (TT).L d'.c₄ d'.κ d'.κ' d'.B) :=
@@ -139,9 +144,10 @@ theorem param_one_centre {md : ℕ} (hmd : md ≤ S.mM) (hG : G.LieInput) {rM : 
   have hZ : (paramField hG S.mM n (centreYc S n mw hmw' hC C) (centreSigma0 S n mw hmw' hC hmn C) ωH KH ω0 K0 ωT KT
       a₃ a₅ (extendParam (centreSigma0 S n mw hmw' hC hmn C) fun _ => 1) (Quad.move U' v)
       (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (centreSigma0 S n mw hmw' hC hmn C)) (b A))).val =
-      retainedCriticalSolution d' (rA A) := by
+      retainedCriticalSolution d' (rowsProj (ι := retainedLayerBonds (oldSeq S n) ΩD) hG
+        (constraintRowL S n (Bprime σ ((g : ℂ) • A)))) := by
     obtain ⟨-, h5, h4, hr⟩ := hηc _ (hnb A hAρ _).1 (hnb A hAρ _).2
-    exact paramField_one_eq_critical hG (hPF (centreYc S n mw hmw' hC C)) (by linarith only [hκ1, hκ₁]) hmn
+    exact paramField_one_eq_critical hG (hPF (centreYc S n mw hmw' hC C)) (by linarith only [hκ1, hκ₁]) hmn hRMT hnn
       (centreSigma0 S n mw hmw' hC hmn C) hσ₀eq U' v hv hskew (hadm.mono (Set.subset_univ _)) hexpH hHid Inv
       hexp0 hH0id hexpT hTid hJ hsrc hcrit d' _ (fun c => hblie A c.val) h5 h4
       (hr.trans_le hRd) hγ0
@@ -159,7 +165,7 @@ theorem param_one_centre {md : ℕ} (hmd : md ≤ S.mM) (hG : G.LieInput) {rM : 
     have hz := le_antisymm hz0 (layerNorm_nonneg' _ _)
     obtain ⟨-, h5, h4, hr⟩ := hηc _ le_rfl hη
     rw [← hz] at h5 h4 hr
-    exact paramField_one_eq_critical hG (hPF (centreYc S n mw hmw' hC C)) (by linarith only [hκ1, hκ₁]) hmn
+    exact paramField_one_eq_critical hG (hPF (centreYc S n mw hmw' hC C)) (by linarith only [hκ1, hκ₁]) hmn hRMT hnn
       (centreSigma0 S n mw hmw' hC hmn C) hσ₀eq U' v hv hskew (hadm.mono (Set.subset_univ _)) hexpH hHid Inv
       hexp0 hH0id hexpT hTid hJ hsrc hcrit d' _ (fun _ => (GaugeGroup.mem_lieCSubmodule hG).1 (zero_mem _)) h5 h4
       (hr.trans_le hRd) hγ0

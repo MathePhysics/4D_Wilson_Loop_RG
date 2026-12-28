@@ -74,7 +74,8 @@ lemma mixW_bgW (t : ℂ) : mixW hG t (bgW hG U) = bgW hG U := by
 
 end Coord
 
-/-- **`ActStep.Bg` at the background of the step**: for a regular gauge field `U` with a small constant `α`, the quadruple
+/-- **`ActStep.Bg` at the background of the step**: for a gauge field `U`, regular on a support of the step with a small
+constant `α` and equal to `1` off its bonds, the quadruple
 `(U, 0, 0, J(U))` is admissible for all quadruples `q_t`, and it is a background of the Gaussian integral. -/
 theorem step_bg {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (R₀ : SeqDom) (h28 : 28 ≤ R₀.L) {rM : ℝ}
@@ -82,10 +83,12 @@ theorem step_bg {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hcEc : F.cE ≤ F.ccube) :
     ∃ mw₁ : ℕ, ∀ mw : ℕ, mw₁ ≤ mw → ∃ M₁ a₉ : ℝ, 0 < a₉ ∧ ∀ γ : ℝ, 0 < γ →
     ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → ∀ hj : n + 1 ≤ S.k, 10 * S.L ^ S.mM < S.L ^ S.mT → 27 ≤ S.R →
-      S.Ω (n + 2) = ∅ → (oldSeq S n).IsWide (Set.univ : Set (Tor (ellT S.L S.mT))) → M₁ ≤ (S.L : ℝ) ^ S.mM →
+      S.Ω (n + 2) = ∅ → M₁ ≤ (S.L : ℝ) ^ S.mM →
     ∀ (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) (CD : ℝ)
-      (A : ActStep hG rM F hj hmw hC γ CD) (U : Config N (SequenceAverages.N0 S)) (α : ℝ), 0 < α →
-      RegularField S hG U α → (S.L : ℝ) ^ S.mM * α ≤ a₉ * min 1 γ →
+      {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD)
+      {W : Set (Site (SequenceAverages.N0 S))}, IsWalkSupport S n mw F.RW ΩD W →
+    ∀ (U : Config N (SequenceAverages.N0 S)) (α : ℝ), 0 < α → RegularOn S hG W U α →
+      (∀ i x, ¬(x ∈ W ∧ x + unit _ i ∈ W) → U i x = 1) → (S.L : ℝ) ^ S.mM * α ≤ a₉ * min 1 γ →
     ∀ {r : ℝ}, 0 < r →
       (∀ W : (Matrix (Fin N) (Fin N) ℂ)ˣ, W ∈ G.carrier → ‖(W : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ r →
         (1 / Complex.I : ℂ) • LogM (W : Matrix (Fin N) (Fin N) ℂ) ∈ G.lie) → rM ≤ r / (16 * Lr (hS S)) →
@@ -95,19 +98,19 @@ theorem step_bg {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
       (∀ b, b ∈ σ.bset ↔ b ∈ bOext S n) → ∀ Sb : Set (Bd S n), Sb ⊆ bStarO S n →
         σ.IsReal ∧ A.Bg Sb (pt hG U (bgW hG (T := walkSeq S n mw hmw hC) U)) σ := by
   obtain ⟨mw₁, H⟩ := step_background_admΓ G hG hGc hconn R₀ h28 F.RW
-  obtain ⟨M₂, a₂, ha₂, HΓ⟩ := gammaS_background hG hGc hconn R₀ hrM
-  refine ⟨mw₁, fun mw hmw₁ => ?_⟩
-  obtain ⟨M₁, H1⟩ := H mw hmw₁
+  obtain ⟨Mc, M₂, a₂, ha₂, HΓ⟩ := gammaS_background hG hGc hconn R₀ hrM
+  refine ⟨max mw₁ Mc, fun mw hmw₁ => ?_⟩
+  obtain ⟨M₁, H1⟩ := H mw ((le_max_left _ _).trans hmw₁)
   obtain ⟨c, hc, H2⟩ := H1 F.aw F.ccube F.cE F.cGam F.cGam' haw hcG' hcGG hcGE hcEc
   refine ⟨max M₁ M₂, min a₂ c, lt_min ha₂ hc, ?_⟩
-  intro γ hγ S n hSL hj h10 hR hΩ hW hM hmw hC CD A U α hα hU hMα r hr hLog hrMG
+  intro γ hγ S n hSL hj h10 hR hΩ hM hmw hC CD ΩD hWd A W hWs U α hα hU hUW hMα r hr hLog hrMG
   have hm0 : 0 < min 1 γ := lt_min one_pos hγ
   have hM1 : (1 : ℝ) ≤ (S.L : ℝ) ^ S.mM := one_le_pow₀ (by exact_mod_cast S.Lpos)
   have hαc : α ≤ c * min 1 γ := (le_mul_of_one_le_left hα.le hM1).trans
     (hMα.trans (mul_le_mul_of_nonneg_right (min_le_right _ _) hm0.le))
   have hα2 : (S.L : ℝ) ^ S.mM * α ≤ a₂ := hMα.trans
     ((mul_le_of_le_one_right (lt_min ha₂ hc).le (min_le_left _ _)).trans (min_le_left _ _))
-  obtain ⟨had, -, hWC⟩ := H2 γ hγ S n hSL hj h10 ((le_max_left _ _).trans hM) hmw hC A.hM A.hR A.hD F.β F.RX U α hα.le hU hαc
+  obtain ⟨had, -, hWC⟩ := H2 γ hγ S n hSL hj h10 ((le_max_left _ _).trans hM) hmw hC A.hM A.hR A.hD F.β F.RX W hWs U α hα.le hU.1 hU.2 hαc
   have hUG : ∀ μ x, U μ x ∈ G.carrier := hU.1
   have hpt := pt_bgW (T := walkSeq S n mw hmw hC) hG hUG
   have had' : Admissible A.hD F.RW (F.dom G γ (T := walkSeq S n mw hmw hC) n (hM := A.hM) (hR := A.hR)) Set.univ
@@ -115,11 +118,13 @@ theorem step_bg {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
   refine ⟨fun W CA t _ => ?_, fun σ hσ hcs hbs Sb hSb => ?_⟩
   · rw [mixW_bgW (T := walkSeq S n mw hmw hC) hG hUG]
     exact had'.mono (Set.subset_univ _)
-  · obtain ⟨g0, g1, g2, g3⟩ := HΓ S n hSL hj ((le_max_right _ _).trans hM) hR hΩ hW U α hα hU hα2 hr hLog hrMG σ hσ hcs hbs hSb
-    have hΓ : GB hG (pt hG U (bgW hG (T := walkSeq S n mw hmw hC) U)) σ Sb =
-        GammaS hG S n Set.univ U (current (PairConcrete.aC (oldSeq S n)) hG U) σ Sb := by
+  · obtain ⟨g0, g1, g2, g3⟩ := HΓ S n hSL hj ((le_max_right _ _).trans hM) hR hΩ ΩD hWd.out mw hmw
+      ((((le_max_right _ _).trans hmw₁).trans (Nat.lt_pow_self (by have := S.three_le_L; omega : 1 < S.L)).le))
+      (cells_of_gridDirichlet (walkSeq S n mw hmw hC) A.hM A.hR A.hD) hWs U α hα hU hUW hα2 hr hLog hrMG σ hσ hcs hbs hSb
+    have hΓ : GB hG ΩD (pt hG U (bgW hG (T := walkSeq S n mw hmw hC) U)) σ Sb =
+        GammaS hG S n ΩD U (current (PairConcrete.aC (oldSeq S n)) hG U) σ Sb := by
       rw [hpt]
-      exact congrArg (fun J => GammaS hG S n Set.univ U J σ Sb) (quad_J (T := walkSeq S n mw hmw hC) U _)
+      exact congrArg (fun J => GammaS hG S n ΩD U J σ Sb) (quad_J (T := walkSeq S n mw hmw hC) U _)
     refine ⟨g0, ⟨had', ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_⟩
     · rw [hpt]; exact hWC
     · rw [hpt]; exact fun _ _ _ => neg_zero.symm

@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.MW2f3b
+public import CoreLean.US8f
 public import CoreLean.US8g
 
 @[expose] public section
@@ -54,13 +56,13 @@ local notation "E3" => (Form2 N (SequenceAverages.N0 T) × Form0 N (SequenceAver
 /-- **The term of the current** `𝒥_κ(Φ) = 𝒥_{𝒯_κ(Φ)𝔰}` at `Mⁿ(𝐔)`, the second entry restricted to the region read by
 `𝒯_κ`. -/
 def jTerm {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
-    {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW : ℕ}
+    {ΩD : Set (Tor (ellT (T).L (T).mT))} {hD : GridDirichlet T hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
     (ω : RWalk hD RW) (KT : Quad T N → E3 →L[ℂ] Dat) (Φ : Quad T N) : Dat →L[ℂ] Dat :=
   jop S n (RetainedUnit.Vq (hS S) S.mT S.k Φ.U n) (KT Φ (secondRest (enl ω.last.1 (ω.last.2 + 4)) Φ))
 
 /-- At a quadruple at which `𝒯_κ` reads the second entry on its region, the term is the core's. -/
 lemma jTerm_eq_core {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
-    {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW : ℕ}
+    {ΩD : Set (Tor (ellT (T).L (T).mT))} {hD : GridDirichlet T hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
     (β : ℝ) (ω : RWalk hD RW) {KT : Quad T N → E3 →L[ℂ] Dat} {Φ : Quad T N}
     (hread : ∀ s, KT Φ s = KT Φ ((divKind (N := N) (S := T) β).rest (enl ω.last.1 (ω.last.2 + 4)) s)) :
     jTerm mw hmw hC ω KT Φ = jop S n (RetainedUnit.Vq (hS S) S.mT S.k Φ.U n) (KT Φ (Φ.K, Φ.ψ, Φ.p)) := by
@@ -70,7 +72,7 @@ lemma jTerm_eq_core {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
 
 /-- **The terms of the current form a family** on the doubled walks: data to data, exponent `0`, rate `δ_T/4`. -/
 theorem jTerm_family {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
-    {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW : ℕ}
+    {ΩD : Set (Tor (ellT (T).L (T).mT))} {hD : GridDirichlet T hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
     (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
     (hR2 : 2 * S.L ≤ (T).R) (hRM : 2 * (S.L : ℝ) ≤ (((T).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ 3 ≤ S.L ^ mw)
     (hRL : 16 * (T).L ≤ (T).R) (hRM1 : (T).L ≤ (T).R * (T).L ^ (T).mM) (hM3 : 3 ≤ (T).mM)
@@ -216,7 +218,7 @@ theorem jTerm_family {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
 /-- **The sum of the terms of the current** at a quadruple admissible for every walk, where `(𝒯_κ)` expands `T`:
 `Σ_κ𝒥_κ(Φ) = 𝒥_{T(K, ψ, p)}` at `Mⁿ(𝐔)`. -/
 lemma jTerm_expansion {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
-    {hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))} {RW : ℕ}
+    {ΩD : Set (Tor (ellT (T).L (T).mT))} {hD : GridDirichlet T hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
     {G : GaugeGroup N} {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)} (β : ℝ)
     {J : Type} {ωT : J → RWalk hD RW} {bT : J → ℝ} {KT : J → Quad T N → E3 →L[ℂ] Dat} {CT' δT : ℝ} {p : ℤ}
     (hfT : IsWalkFamily G (divKind β) (dataKind T) 𝔔 CT' p δT ωT bT KT) {Φ : Quad T N}

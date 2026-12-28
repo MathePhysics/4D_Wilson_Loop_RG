@@ -616,7 +616,7 @@ and `a_j ‖A'‖, a_j² ‖∇_U A'‖ ≤ α`, `6L³α ≤ 1`, in the unit of 
 `𝓗° = 𝓗_n(s; 𝔟) - 𝓗_n(s; 0)` satisfies the bounds `eq:step-field-pairs` in the unit `a_n` with the
 factor `(L³ω_M)^{max{0, n-i-1}}`, and with the further factor `e^{-δ₅D₀/2}`, `δ₅ = θ/2`, if the weighted
 distances `d(y)` of the points of these blocks from the bonds of `𝔟` are at least
-`D₀ + 27M max{0, n-j-1}`.  For `i = n`, `n` the last order of the sequence, the first factor is one and
+`D₀ + RM max{0, n-j-1}`, where `ω_M = e^{-½δ₅RM}` and `RM` is the separation `27M` of the step on the walk sequence.  For `i = n`, `n` the last order of the sequence, the first factor is one and
 the condition on the scales holds at every site. -/
 theorem step_field_pairs {G : GaugeGroup N} (hG : G.LieInput) {m n : ℕ} {Yc : Set Torus}
     {κp β B δ θ ccube cE γ : ℝ} {RX : ℕ} {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
@@ -624,10 +624,10 @@ theorem step_field_pairs {G : GaugeGroup N} (hG : G.LieInput) {m n : ℕ} {Yc : 
     {K0 : I0 → Quad S N → (SequenceIndex.LBond S → Mat) →L[ℂ] F1}
     {ωT : IT → RWalk hD RW} {KT : IT → Quad S N → Src →L[ℂ] F1} {c₁₂ C₁₉ a₃ a₅ : ℝ}
     (hPF : PFConclusions hG m n Yc κp β B δ θ ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅)
-    (hC : 0 ≤ C₁₉) (hL : 11 ≤ S.L) (h27 : 27 ≤ S.R) (hθ : 0 < θ)
+    (hC : 0 ≤ C₁₉) (hL : 11 ≤ S.L) (hθ : 0 < θ)
     (hr : S.toContSeq.r1 (1 / 2) (θ / 2) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (hc1 : 0 ≤ S.toContSeq.c1 (1 / 2) (θ / 2)) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1)
-    (hLω : (S.L : ℝ) ^ 3 * Real.exp (-(27 / 2 * (θ / 2) * (S.L ^ S.mM : ℕ))) ≤ 1)
+    (hLω : (S.L : ℝ) ^ 3 * Real.exp (-(1 / 2 * (θ / 2) * (S.R * S.L ^ S.mM : ℕ))) ≤ 1)
     (σ : Finset Torus) (hσ : (σ : Set Torus) ⊆ paramCubes (S := S) m n Yc)
     (U₀ : Config N (SequenceAverages.N0 S)) (t : σ → ℂ) (v : Q4) (hv : LieCQuad G v)
     (hanti : ∀ μ ν x, v.2.1 μ ν x = -v.2.1 ν μ x)
@@ -648,13 +648,13 @@ theorem step_field_pairs {G : GaugeGroup N} (hG : G.LieInput) {m n : ℕ} {Yc : 
     (hA2 : ∀ μ κ y, y ∈ X → y + unit _ κ ∈ X → y + unit _ μ ∈ X → y + unit _ κ + unit _ μ ∈ X →
       vectorBlockSpacing S y ^ 2 * ‖Dfw (PairConcrete.aC S) U κ (A' μ) y‖ ≤ α) :
     let η₀ := 20 * C₁₉ * S.toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κp) * Bb
-    let ω := Real.exp (-(27 / 2 * (θ / 2) * (S.L ^ S.mM : ℕ)))
+    let ω := Real.exp (-(1 / 2 * (θ / 2) * (S.R * S.L ^ S.mM : ℕ)))
     let H : Forms := (paramField hG m n Yc σ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ t)
         (Quad.move U₀ v) 𝔟).val -
       (paramField hG m n Yc σ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ t) (Quad.move U₀ v) 0).val
     PairFieldBounds U β (η₀ * (S.L ^ 3 * ω) ^ (n - i - 1)) X n H ∧
       ∀ D₀ : ℝ, 0 ≤ D₀ → (∀ x ∈ X, ∀ c, 𝔟 c ≠ 0 →
-        D₀ + 27 * (S.L ^ S.mM : ℕ) * ((n - S.toDomSeq.sc x - 1 : ℕ) : ℝ) ≤
+        D₀ + (S.R * S.L ^ S.mM : ℕ) * ((n - S.toDomSeq.sc x - 1 : ℕ) : ℝ) ≤
           dB S (layerInitialCenter c.val) (blkPt x)) →
         PairFieldBounds U β (η₀ * Real.exp (-(1 / 2 * (θ / 2) * D₀)) *
           (S.L ^ 3 * ω) ^ (n - i - 1)) X n H := by
@@ -667,7 +667,7 @@ theorem step_field_pairs {G : GaugeGroup N} (hG : G.LieInput) {m n : ℕ} {Yc : 
   refine ⟨fieldBounds_pairs_of_yNorm hL hRM hU A' H hin hβ0 hβ1 hη₀ hω0 hLω hα0 hα hsc hUA hA1 hA2
     fun x _ ↦ ?_, fun D₀ _ hdist ↦ fieldBounds_pairs_of_yNorm hL hRM hU A' H hin hβ0 hβ1
       (mul_nonneg hη₀ (Real.exp_pos _).le) hω0 hLω hα0 hα hsc hUA hA1 hA2 fun x hx ↦ ?_⟩
-  · have h1 := (step_field_i hG hPF hC (by omega) h27 hθ hr σ hσ U₀ t v hv hanti hadm ht 𝔟 h𝔟l h𝔟s
+  · have h1 := (step_field_i hG hPF hC (by omega) hθ hr σ hσ U₀ t v hv hanti hadm ht 𝔟 h𝔟l h𝔟s
       hlayer hBb0 hBb).2.2.2 (blkPt x)
     rw [sc_bcB] at h1
     exact h1
@@ -699,7 +699,7 @@ theorem step_field_pairs {G : GaugeGroup N} (hG : G.LieInput) {m n : ℕ} {Yc : 
       (fun c hc ↦ (hlayer c (Finset.mem_filter.1 hc).2).1) hBb0
       (fun c ↦ by rw [Pi.zero_apply, sub_zero]; exact hBb c) (blkPt x)
       (fun c hc ↦ hdist x hx c (Finset.mem_filter.1 hc).2)
-    have hexp : Real.exp (-(θ / 2 / 2 * (D₀ + 27 * (S.L ^ S.mM : ℕ) *
+    have hexp : Real.exp (-(θ / 2 / 2 * (D₀ + (S.R * S.L ^ S.mM : ℕ) *
         ((n - S.toDomSeq.sc x - 1 : ℕ) : ℝ)))) =
         Real.exp (-(1 / 2 * (θ / 2) * D₀)) * ω ^ (n - S.toDomSeq.sc x - 1) := by
       rw [← Real.exp_nat_mul, ← Real.exp_add]; congr 1; ring

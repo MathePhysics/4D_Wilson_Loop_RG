@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.UnitFormBound
 public import CoreLean.US8a
 
 @[expose] public section

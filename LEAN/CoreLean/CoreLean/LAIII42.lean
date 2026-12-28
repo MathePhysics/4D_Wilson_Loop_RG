@@ -73,13 +73,13 @@ theorem triple_bound_rep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
       (Θc : ∀ (m : Fin (n + 1)) (_ : {k : Fin 4 → Fin (stepQ S m) // IsGood S m k}),
         Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ),
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ →
-    ∀ (T : ∀ j : ℕ, RegularTerms (S := S) Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
+    ∀ (T : ∀ j : ℕ, OldFamily (S := S) Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
     -- the pair
     ∀ {Zq : Set (Tor (ellT S.L S.mT))} (q : PairOn (N := N) S Zq) (Ux : SupportedConfig S (fineSet S Zq) N)
       (A' : XBonds S Zq → Matrix (Fin N) (Fin N) ℂ),
     -- the term, the representative of its space, the index, and the field
     ∀ (j : ℕ) (X : Set (Tor (ellT S.L S.mT))) (z : Tor (ellT S.L S.mT)), (OldTerm.triple j X z).Mem OD →
-      PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) (restrictPairTo S Zq X q) (restrictRealTo S Zq X Ux)
+      (T j).dom.ArgRep X (restrictPairTo S Zq X q) (restrictRealTo S Zq X Ux)
         (restrictFormTo S Zq X A') →
     ∀ (i : GIdx S n) (H₀ : Form1 N (SequenceAverages.N0 S)), (∀ μ x, H₀ μ x ∈ G.lieC) →
     ∀ {h : ℝ}, 0 < h → h ≤ c₁₅ * min α₀ α₁ / 3 →
@@ -135,7 +135,7 @@ theorem triple_bound_pair (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
       (Θc : ∀ (m : Fin (n + 1)) (_ : {k : Fin 4 → Fin (stepQ S m) // IsGood S m k}),
         Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ),
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ →
-    ∀ (T : ∀ j : ℕ, RegularTerms (S := S) Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
+    ∀ (T : ∀ j : ℕ, OldFamily (S := S) Q j α₀ α₁ E₀ κ), (∀ j, E j = (T j).E) →
     -- the representative of the space of `Z`
     ∀ {Zq : Set (Tor (ellT S.L S.mT))}, IsCubeUnion S (gridSide S (S.L ^ S.mM) (n + 1)) Zq →
     ∀ (q : PairOn (N := N) S Zq) (Ux : SupportedConfig S (fineSet S Zq) N) (A' : XBonds S Zq → Matrix (Fin N) (Fin N) ℂ)
@@ -143,6 +143,7 @@ theorem triple_bound_pair (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
       PairSpaceRep Q (n + 1) Zq α₀' α₁' α₀' q Ux A' →
     -- the term, the index, and the field
     ∀ (j : ℕ) (X : Set (Tor (ellT S.L S.mT))) (z : Tor (ellT S.L S.mT)), (OldTerm.triple j X z).Mem OD → X ⊆ Zq →
+      (restrictPairTo S Zq X q, restrictRealTo S Zq X Ux) ∈ (T j).dom.arg X →
     ∀ (i : GIdx S n) (H₀ : Form1 N (SequenceAverages.N0 S)), (∀ μ x, H₀ μ x ∈ G.lieC) →
     ∀ {h : ℝ}, 0 < h → h ≤ c₁₅ * min α₀ α₁ / 3 →
     ∀ (Ub : Config N (SequenceAverages.N0 S)), (∀ μ x, x ∈ bondsOf (fineSet S X) μ →
@@ -153,9 +154,9 @@ theorem triple_bound_pair (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
   obtain ⟨a₆, c₁₅, cζ, ha₆, hc₁₅, hcζ, hTB⟩ := triple_bound_rep G hG hGc hconn R₀ P₀ hP₀
   refine ⟨a₆, c₁₅, cζ, ha₆, hc₁₅, hcζ, ?_⟩
   intro S Q hSL hSame hϱ hM' n hn hR27 hΩ2 hML hN4 OD E βo cZ Uc hc Θc α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET Zq hZq q
-    Ux A' α₀' α₁' hα₀' hα₁' h6 h2 hrep j X z hτ hXZ
+    Ux A' α₀' α₁' hα₀' hα₁' h6 h2 hrep j X z hτ hXZ harg
   exact hTB S Q hSL hSame hϱ hM' hn hR27 hΩ2 hML hN4 OD E βo cZ Uc hc Θc hα₀ hα₁ hα₀a hα₁a T hET q Ux A' j X z hτ
-    (direct_terms_iii_rep (Q := Q) hτ.2.1 hn hXZ hZq hα₀' hα₁' h6 h2 hrep)
+    ⟨direct_terms_iii_rep (Q := Q) hτ.2.1 hn hXZ hZq hα₀' hα₁' h6 h2 hrep, harg⟩
 
 end RetainedSmallField
 end CoreLean

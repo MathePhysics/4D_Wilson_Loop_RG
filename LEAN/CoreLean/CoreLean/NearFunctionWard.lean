@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.NearFunctionA
+public import CoreLean.PolarisationCoefficients
 
 @[expose] public section
 

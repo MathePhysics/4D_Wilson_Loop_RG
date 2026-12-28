@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.GridQ
 public import CoreLean.GridHess
 
 @[expose] public section

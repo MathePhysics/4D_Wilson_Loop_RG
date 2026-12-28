@@ -50,7 +50,7 @@ lemma restr_add_disj (A B : Set (LBond S)) (h : ∀ c, c ∈ A → c ∉ B) :
 
 /-- **The local operator of the parametrix is block-diagonal**: `1_T(x + Γ_sπ + Σ𝒵^U)1_T = F'_{S ∩ T} +
 (x + 1)1_{T \ S}` for `Γ_s = 1_SΓ_s1_S`. -/
-theorem FA_decomp (hΩ : ∀ c : LBond S, S.ef (cm c) ∈ ΩD) (Sbs T : Set (LBond S)) (Γs : Dat)
+theorem FA_decomp (Sbs T : Set (LBond S)) (hΩ : ∀ c ∈ T, S.ef (cm c) ∈ ΩD) (Γs : Dat)
     (hΓs : (restrBonds Sbs).comp Γs = Γs ∧ Γs.comp (restrBonds Sbs) = Γs) (x : ℝ) :
     (restrBonds T).comp ((((x : ℝ) : ℂ) • ContinuousLinearMap.id ℂ (LBond S → Mat) +
         (Γs.comp (projD hG S) + zsumU hG hD Sbs)).comp (restrBonds T)) =
@@ -65,16 +65,17 @@ theorem FA_decomp (hΩ : ∀ c : LBond S, S.ef (cm c) ∈ ΩD) (Sbs T : Set (LBo
     rw [← hΓs.1, ContinuousLinearMap.comp_apply, restr_apply, if_neg hcS]
   simp only [FSqG, ContinuousLinearMap.comp_apply, ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
     ContinuousLinearMap.id_apply, ContinuousLinearMap.sub_apply, key]
-  simp only [restr_apply, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, zsumU_apply hG hD Sbs _ (hΩ c), shiftU,
-    projD_apply, Set.mem_setOf_eq]
   by_cases hcT : c ∈ T
-  · by_cases hcS : c ∈ Sbs
+  · simp only [restr_apply, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, zsumU_apply hG hD Sbs _ (hΩ c hcT), shiftU,
+      projD_apply, Set.mem_setOf_eq]
+    by_cases hcS : c ∈ Sbs
     · simp only [hcT, hcS, and_self, if_true, not_true_eq_false, and_false, if_false, smul_zero, add_zero]
       abel
     · simp only [hcT, hcS, and_false, if_false, not_false_eq_true, and_self, if_true, sub_zero, hc0 _ hcS,
         zero_add, false_and]
       rw [add_smul, one_smul]
-  · simp only [hcT, and_false, false_and, if_false, smul_zero, add_zero]
+  · simp only [restr_apply, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, projD_apply, Set.mem_setOf_eq, hcT, and_false,
+      false_and, if_false, smul_zero, add_zero]
 
 /-- `1_A1_B = 0` for disjoint `A`, `B`. -/
 lemma restr_comp_disj (A B : Set (LBond S)) (h : ∀ c, c ∈ A → c ∉ B) :

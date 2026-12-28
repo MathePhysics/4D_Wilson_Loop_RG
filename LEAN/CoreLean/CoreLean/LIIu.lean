@@ -27,6 +27,7 @@ namespace RetainedSmallField
 
 open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators LatticePaths PairConcrete
   RetainedVariational RetainedGauge MultiscaleAverages Logarithm BlockFormDirichlet BlockPaths WalkLocal
+open SupportCont (Six)
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
@@ -43,21 +44,22 @@ def LayerPairItoVStatementR (hG : G.LieInput) : Prop :=
     (hn : n < S.k) → S.Ω (n + 2) = ∅ →
     (h27 : 27 ≤ S.R) → (hmc : Q.mc ≤ S.mM) → 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM →
   ∀ Y : Set (Tor (ellT S.L S.mT)), IsCubeUnion S (gridSide S (S.L ^ S.mM) n) Y →
+  ∀ Ys : Set (Tor (ellT S.L S.mT)), LayerSupport S Y Ys →
   let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
   let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-  let Yf := SeqDom.ef TY ⁻¹' Y
-  let Ym1 := SeqDom.ef TY ⁻¹' tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y
-  let Ym2 := SeqDom.ef TY ⁻¹' tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y
+  let Yf := SeqDom.ef TY ⁻¹' Ys
+  let Ym1 := SeqDom.ef TY ⁻¹' (tildeNeg S (gridSide S (S.L ^ S.mM) n) 1 Y ∩ Ys)
+  let Ym2 := SeqDom.ef TY ⁻¹' (tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y ∩ Ys)
   ∀ α₀ α₁ : ℝ, 0 < α₀ → 0 < α₁ → (S.L : ℝ) ^ S.mM * (α₀ + α₁) ≤ cdl →
   ∀ (U V : SupportedConfig TY Yf N) (A' : supportBondSet TY Yf → Mat),
     (∀ b, U b ∈ G.carrier) → (∀ b, A' b ∈ G.lieC) → V = supportMove U A' →
-    (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) μ ν x →
+    (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) μ ν x →
       hs ((plaq (supportedConfigValue TY Yf U) μ ν x : Mat) - 1) ≤ α₀ * (a0 S / sp S.L S.k i) ^ 2) →
-    (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) →
+    (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) →
       sp S.L S.k i * ‖A' b‖ ≤ α₁) →
     -- (i)
-    (Nonempty (SupportChart hG SY Q.P Q.m₁_le Y U V) ∧
-      ∀ d : SupportChart hG SY Q.P Q.m₁_le Y U V,
+    (Nonempty (SupportChart hG SY Q.P Q.m₁_le Ys U V) ∧
+      ∀ d : SupportChart hG SY Q.P Q.m₁_le Ys U V,
         let U₀ : Config N (SequenceAverages.N0 TY) := supportedConfigValue TY Yf d.U₀
         (∀ μ x, AnalyticAt ℂ (fun A'' : supportBondSet TY Yf → Mat =>
           ((d.criticalAt (supportMove U A'') μ x : Matˣ) : Mat)) A') ∧
@@ -73,13 +75,13 @@ def LayerPairItoVStatementR (hG : G.LieInput) : Prop :=
         (∀ μ ν x, μ ≠ ν → PlaqIn Ym1 μ ν x →
           hs ((plaq U₀ μ ν x : Mat) - 1) ≤ Cdl * (α₀ + α₁) * (a0 S / plaqUnit S μ ν x) ^ 2 ∧
           hs ((plaq d.critical μ ν x : Mat) - 1) ≤ Cdl * (α₀ + α₁) * (a0 S / plaqUnit S μ ν x) ^ 2) ∧
-        (∀ μ x, x ∈ bondsOf Ym1 μ →
+        (∀ μ x, x ∈ bondsOf Ym1 μ → Six (PlaqIn Yf) μ x →
           bondUnit S μ x ^ 3 * ‖current (aC TY) hG U₀ μ x‖ ≤ Cdl * (α₀ + α₁) ∧
           bondUnit S μ x ^ 3 * ‖current (aC TY) hG d.critical μ x‖ ≤ Cdl * (α₀ + α₁))) ∧
     -- (ii), repaired
     (∀ k : Site (SequenceAverages.N0 TY) → Matˣ, (∀ x, k x ∈ G.carrier) →
-      ∀ (d : SupportChart hG SY Q.P Q.m₁_le Y U V)
-        (dk : SupportChart hG SY Q.P Q.m₁_le Y (supportGauge U k) (supportGauge V k)),
+      ∀ (d : SupportChart hG SY Q.P Q.m₁_le Ys U V)
+        (dk : SupportChart hG SY Q.P Q.m₁_le Ys (supportGauge U k) (supportGauge V k)),
         let u : Site (SequenceAverages.N0 TY) → Matˣ := fun x => (dk.wB x)⁻¹ * blockConst TY k x * d.wB x
         (∀ b : supportBondSet TY Yf, dk.critical b.val.1 b.val.2 = (d.critical.gauge u) b.val.1 b.val.2) ∧
         (∀ μ x, IsInteriorBond TY Yf μ x →
@@ -91,16 +93,17 @@ def LayerPairItoVStatementR (hG : G.LieInput) : Prop :=
           ∀ x, μk x ∈ G.lieC ∧ ‖μk x‖ ≤ 6 * Cdl * α₁ ∧ u x = blockConst TY k x * expU (Complex.I • μk x)) ∧
         ((∀ b, V b ∈ G.carrier) → ∀ x, u x ∈ G.carrier)) ∧
     -- (iii)
-    (∀ U' : Config N (SequenceAverages.N0 S), RetainedGauge.RegularField S hG U' Q.P.aV0 →
+    (∀ (U' : Config N (SequenceAverages.N0 S)) (W : Set (Site (SequenceAverages.N0 S))), SupportNear S W →
+      Yf ⊆ W → RegularOn S hG W U' Q.P.aV0 →
       CriticalField S hG U' → IsAxialGauge S U' → U = restrictSupport TY Yf U' → (∀ b, A' b = 0) →
-      ∀ d : SupportChart hG SY Q.P Q.m₁_le Y U V,
+      ∀ d : SupportChart hG SY Q.P Q.m₁_le Ys U V,
         (∀ μ x, x ∈ bondsOf Ym2 μ → d.critical μ x = U' μ x) ∧ ∀ x ∈ Ym2, d.transport x = 1) ∧
     -- (iv)
     (∀ l : ℕ, 1 ≤ l → l ≤ n + 1 → ∀ (hl : l ≤ S.k) (Qc : Set (Tor (ellT S.L S.mT))), IsScaleCube S (l - 1) Qc →
       tildeIter S (gridSide S (S.L ^ S.mM) (l - 1)) 8 Qc ⊆ S.Ω l →
       tildeIter S (gridSide S (S.L ^ S.mM) (l - 1)) 5 Qc ⊆ tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y →
       let Q0 := tildeIter S (gridSide S (S.L ^ S.mM) (l - 1)) 5 Qc
-      ∀ d : SupportChart hG SY Q.P Q.m₁_le Y U V,
+      ∀ d : SupportChart hG SY Q.P Q.m₁_le Ys U V,
         let U₀ : Config N (SequenceAverages.N0 S) := supportedConfigValue TY Yf d.U₀
         let UY : Config N (SequenceAverages.N0 S) := d.critical
         let W₀ := derivedMinimiser S hG Q.P Q.mc l hl Q.mc_le Q.m₁_le Q0 U₀ UY
@@ -119,11 +122,11 @@ def LayerPairItoVStatementR (hG : G.LieInput) : Prop :=
     -- (v)
     (∀ (U' : SupportedConfig TY Yf N) (A'' : supportBondSet TY Yf → Mat),
       (∀ b, U' b ∈ G.carrier) → (∀ b, A'' b ∈ G.lieC) → V = supportMove U' A'' →
-      (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) μ ν x →
+      (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) μ ν x →
         hs ((plaq (supportedConfigValue TY Yf U') μ ν x : Mat) - 1) ≤ α₀ * (a0 S / sp S.L S.k i) ^ 2) →
-      (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) →
+      (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) →
         sp S.L S.k i * ‖A'' b‖ ≤ α₁) →
-      ∀ (d : SupportChart hG SY Q.P Q.m₁_le Y U V) (d' : SupportChart hG SY Q.P Q.m₁_le Y U' V),
+      ∀ (d : SupportChart hG SY Q.P Q.m₁_le Ys U V) (d' : SupportChart hG SY Q.P Q.m₁_le Ys U' V),
         let v : Site (SequenceAverages.N0 TY) → Matˣ := fun x => (d'.wB x)⁻¹ * d.wB x
         (∀ b : supportBondSet TY Yf, d'.critical b.val.1 b.val.2 = (d.critical.gauge v) b.val.1 b.val.2) ∧
         (∀ μ x, IsInteriorBond TY Yf μ x →
@@ -167,15 +170,15 @@ theorem layerPair_ItoV_R (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
   have g4 : Cdl₄ ≤ Cdl := (le_max_left _ _).trans (le_max_right _ _)
   have g5 : Cdl₅ ≤ Cdl := (le_max_right _ _).trans (le_max_right _ _)
   refine ⟨cdl, Cdl, hc, hC, ?_⟩
-  intro S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY SY TY Yf Ym1 Ym2 α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'l hV' hPl hA'b
-  exact ⟨hI cdl Cdl hc h1 g1 hC8 S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'l hV'
+  intro S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY Ys hYs SY TY Yf Ym1 Ym2 α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'l hV' hPl hA'b
+  exact ⟨hI cdl Cdl hc h1 g1 hC8 S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY Ys hYs α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'l hV'
       hPl hA'b,
-    hII cdl Cdl hc h2 g2 hC128 S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'l hV'
+    hII cdl Cdl hc h2 g2 hC128 S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY Ys hYs α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'l hV'
       hPl hA'b,
-    hIII cdl h3 S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'l hV' hPl hA'b,
-    hIV cdl Cdl hc h4 g4 hCκ S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'l hV'
+    hIII cdl h3 S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY Ys hYs α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'l hV' hPl hA'b,
+    hIV cdl Cdl hc h4 g4 hCκ S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY Ys hYs α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'l hV'
       hPl hA'b,
-    hV cdl Cdl hc h5 g5 hC128 S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'l hV'
+    hV cdl Cdl hc h5 g5 hC128 S n Q hSL hSame hϱ hn hS2 h27 hmc hM Y hY Ys hYs α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'l hV'
       hPl hA'b⟩
 
 end RetainedSmallField

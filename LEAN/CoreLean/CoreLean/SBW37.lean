@@ -45,11 +45,11 @@ lemma corner_gauge {G : GaugeGroup N} (hG : G.LieInput) (T : SeqDom) (D : Set (S
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ (Fine → Mat)
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 
 omit [NeZero N] in
 /-- **`h_□` is covariant.** -/
@@ -132,10 +132,10 @@ lemma cubeGp'_gauge {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD
     (hQU : ConeHyp q U) (hQV : ConeHyp q (U.gauge u)) (f : Fine → Mat) :
     Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (U.gauge u)
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (U.gauge u))
-        (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (fun x => Ad (u x) (f x)) =
+        (scalarCubeDir (S := S) hM hR hme heM hD q) (fun x => Ad (u x) (f x)) =
       fun x => Ad (u x) (Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U)
-        (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) f x) := by
+        (scalarCubeDir (S := S) hM hR hme heM hD q) f x) := by
   have hn := hn_of_mM (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hmM
   have hn2 : ∀ l, 4 * hS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) + 2 ≤
       MultiscaleAverages.nn (hS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
@@ -145,7 +145,7 @@ lemma cubeGp'_gauge {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD
     ⟨SFCov.QChart_of_QGood1 _ _ _ hn2 U _ _ _ (cubeT_pts_good hme heM hD hq he U hQU y),
       SFCov.QChart_of_QGood1 _ _ _ hn2 (U.gauge u) _ _ _ (cubeT_pts_good hme heM hD hq he (U.gauge u) hQV y)⟩
   have hG := Gp'_gauge (S := cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U (U.gauge u) u
-    (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
+    (scalarCubeDir (S := S) hM hR hme heM hD q)
     (SFCov.DeltaP_gauge_chart (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U u hYc 1)
   have h2 := congrArg (fun P => P * SFCov.AdL0 (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) u) hG
   simp only [mul_assoc] at h2

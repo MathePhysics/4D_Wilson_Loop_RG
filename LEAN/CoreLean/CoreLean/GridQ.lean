@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.WalkProjI
-public import CoreLean.GridScalarFam
+public import CoreLean.GridSupT
 
 @[expose] public section
 

@@ -1,9 +1,6 @@
 module
 
-public import CoreLean.NearConj
-public import CoreLean.NearSum
-public import CoreLean.LP4q
-public import CoreLean.LP5k
+public import CoreLean.NearSetting
 
 @[expose] public section
 

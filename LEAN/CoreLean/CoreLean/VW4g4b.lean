@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.PW4
+public import CoreLean.TW24
 public import CoreLean.VW4g4a
 
 @[expose] public section
@@ -39,7 +41,7 @@ def vwCvx (R₀ : SeqDom) (mM RW N : ℕ) (δ BD BP BG Bt : ℝ) : ℝ :=
 
 variable {N : ℕ} [NeZero N]
 
-/-- **`lem:vertex-walks`** (core l. 10172) at `Ω_D = 𝕋`. -/
+/-- **`lem:vertex-walks`** (core l. 10172) on a wide Dirichlet domain. -/
 theorem vertex_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) : VertexWalksStatementT G hG := by
   intro R₀ h28 β hβ0 hβ1 RW hRW
@@ -63,21 +65,20 @@ theorem vertex_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInp
   have hδ1' : δ ≤ δ1 / 2 := hδdef ▸ min_le_left _ _
   have hδ2' : δ ≤ δ2 / 2 := hδdef ▸ (min_le_right _ _).trans (min_le_left _ _)
   have hδ3' : δ ≤ δ3 / 2 ^ 6 := hδdef ▸ (min_le_right _ _).trans (min_le_right _ _)
-  obtain ⟨m₇, e₇, mw₇, Mst, ccLU, cwL, Clf, hccLU, -, -, hLU⟩ :=
-    local_units hG hGc hconn R₀ h28 β hβ0 hβ1 (4 * δ) (by positivity)
+  obtain ⟨Clf, hClf⟩ : ∃ C : ℝ, C = Real.exp (δ * (4 * R₀.L * (R₀.L + 2))) * 8 := ⟨_, rfl⟩
   -- the constants of the domains
   obtain ⟨cF, hcFdef⟩ : ∃ c : ℝ, c = min (1 / (864 * (R₀.L : ℝ) ^ 6)) (a₆ / (486 * (R₀.L : ℝ) ^ 6)) := ⟨_, rfl⟩
   have hcF : 0 < cF := hcFdef ▸ lt_min (by positivity) (by positivity)
-  obtain ⟨cc, hccdef⟩ : ∃ c : ℝ, c = min cw₁ (min cw₂ (min cu₃ (min cw₄ (min ccLU (min (1 / 640) cF))))) :=
+  obtain ⟨cc, hccdef⟩ : ∃ c : ℝ, c = min cw₁ (min cw₂ (min cu₃ (min cw₄ (min (1 / 4) (min (1 / 640) cF))))) :=
     ⟨_, rfl⟩
-  have hcc : 0 < cc := hccdef ▸ lt_min hcw₁ (lt_min hcw₂ (lt_min hcu₃ (lt_min hcw₄ (lt_min hccLU
+  have hcc : 0 < cc := hccdef ▸ lt_min hcw₁ (lt_min hcw₂ (lt_min hcu₃ (lt_min hcw₄ (lt_min (by norm_num)
     (lt_min (by norm_num) hcF)))))
   have hc1 : cc ≤ cw₁ := hccdef ▸ min_le_left _ _
   have hc2 : cc ≤ cw₂ := hccdef ▸ (min_le_right _ _).trans (min_le_left _ _)
   have hc3 : cc ≤ cu₃ := hccdef ▸ (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
   have hc4 : cc ≤ cw₄ := hccdef ▸ (min_le_right _ _).trans ((min_le_right _ _).trans
     ((min_le_right _ _).trans (min_le_left _ _)))
-  have hc5 : cc ≤ ccLU := hccdef ▸ (min_le_right _ _).trans ((min_le_right _ _).trans
+  have hc5 : cc ≤ 1 / 4 := hccdef ▸ (min_le_right _ _).trans ((min_le_right _ _).trans
     ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))))
   have hc6 : cc ≤ 1 / 640 := hccdef ▸ (min_le_right _ _).trans ((min_le_right _ _).trans
     ((min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))))
@@ -95,16 +96,15 @@ theorem vertex_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInp
   -- the thresholds
   obtain ⟨nC, hnC⟩ := pow_unb_R (2 * ((5 : ℝ) ^ 4 + 3 ^ 4 + (2 * (R₀.L : ℝ) + 3) ^ 4) * Cw) hL1
   obtain ⟨nT, hnT⟩ := pow_unb_R (2 * ((5 : ℝ) ^ 4 + 3 ^ 4 + (2 * (R₀.L : ℝ) + 3) ^ 4) * Ct) hL1
-  obtain ⟨nM, hnM⟩ := pow_unb_R Mst hL1
   obtain ⟨nF, hnF⟩ := pow_unb_R ((R₀.toContSeq).r1 (3 / 8) (dsf0 R₀)) hL1
   choose nr hnr using fun k : Fin 8 => pow_unb_R ((R₀.toContSeq).r1 (1 / 4) (δ / 2 ^ (k : ℕ))) hL1
   choose nl hnl using fun k : Fin 8 => pow_unb_R (8 * Real.log R₀.L / (δ / 2 ^ (k : ℕ))) hL1
-  refine ⟨m₁ + m₂ + m₃ + m₄ + m₅ + m₆ + m₇, e₁ + e₂ + e₃ + e₄ + e₇,
-    mw₁ + mw₂ + mw₃ + mw₄ + mw₅ + mw₇ + 3 + nC + nT + nM + nF + ∑ k, nr k + ∑ k, nl k, aw, cc, 2 ^ 6 * δ,
+  refine ⟨m₁ + m₂ + m₃ + m₄ + m₅ + m₆, e₁ + e₂ + e₃ + e₄,
+    mw₁ + mw₂ + mw₃ + mw₄ + mw₅ + 3 + nC + nT + nF + ∑ k, nr k + ∑ k, nl k, aw, cc, 2 ^ 6 * δ,
     haw, hcc, by positivity, ?_⟩
   intro mM
   refine ⟨vwCvx R₀ mM RW N δ Clf CP Ct (max Ct (2 * Bw2)), le_max_left _ _, ?_⟩
-  intro γ hγ S hSL hmM hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep hD 𝔔 D good F1 E3 RDs lam
+  intro γ hγ S hSL hmM hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep ΩD hD hW 𝔔 D good F1 E3 RDs lam
   have hSh : hS S = hS R₀ := by unfold SequenceAverages.hS; rw [hSL]
   have hL1S : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have hXRM : (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) :=
@@ -119,7 +119,6 @@ theorem vertex_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInp
     have h := hnT.le.trans (hpow nT (by omega))
     rw [← hSL] at h
     exact h
-  have hMst : Mst ≤ (S.L : ℝ) ^ S.mM := hnM.le.trans (hpow nM (by omega))
   have hFr0 : S.toContSeq.r1 (3 / 8) (dsf0 S) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
     rw [r1_congrL hSL, dsf0_congr hSL]
     exact (hnF.le.trans (hpow nF (by omega))).trans hXRM
@@ -140,11 +139,6 @@ theorem vertex_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInp
       rw [div_le_iff₀ hpos] at h
       rw [show Real.log S.L = Real.log R₀.L by rw [hSL], mul_comm (δ / 2 ^ k)]
       exact h
-  have h120 : 120 ≤ S.L ^ S.mT := le_trans (Nat.mul_le_mul_left 10 hM) hT10.le
-  have h16 : (16 : ℝ) ≤ ellT S.L S.mT := by
-    have h : (120 : ℝ) ≤ (S.L : ℝ) ^ S.mT := by exact_mod_cast h120
-    show (16 : ℝ) ≤ 2 * (S.L : ℝ) ^ S.mT
-    linarith only [h]
   have hM3 : 3 ≤ S.mM := by omega
   have hL4 : 4 ≤ S.L := by omega
   have hLT : 10 < S.L ^ S.mT := lt_of_le_of_lt (by have := Nat.one_le_pow S.mM S.L S.Lpos; omega) hT10
@@ -169,10 +163,7 @@ theorem vertex_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInp
   obtain ⟨⟨bP, hPf, hPx⟩, -⟩ :=
     hPW S hSL hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hsep hD
   obtain ⟨-, hMD⟩ := hSBI S hSL hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hsep hD
-  obtain ⟨Cu, -, hLUS⟩ := hLU S.mM
-  obtain ⟨-, hii, -⟩ := hLUS S rfl hM hR hme heM
-    ⟨hSL, hT10, he, by omega, by omega, by omega, hRe, hnn, hRM, hMst⟩ h16 RW hD (Or.inl rfl)
-  obtain ⟨-, ⟨bD, hDf, hDx⟩, -⟩ := hii (walkZ hD RW) (fun _ => rfl)
+  have hDf := cutDs_family hD RW (G := G) (N := N) hc5 β hδ.le (walkZ hD RW) fun _ => rfl
   -- the frames
   have hFrame : vwFrameHyp hD G cc := by
     refine vw_frame hD (hme := hme) (heM := heM) (a := a₆) ?_ ?_
@@ -194,7 +185,7 @@ theorem vertex_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInp
   have fk1 := fieldKind1_isBlockNorm (N := N) (S := S) β
   have hgood : ∀ Φ, good Φ → (∀ μ x, Φ.U μ x ∈ G.complexified) ∧
       (∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y, Wf S Φ.U y x ∈ G.complexified) ∧
-      IsUnit (DeltaC S Φ.U) ∧ UnitMD S hG (quadData D Φ) ∧ (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧
+      IsUnit (CompressedInverse.ckern (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq Φ.U (Wf S Φ.U))) ∧ UnitMD S hG (quadData D Φ) ∧ (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧
       ∀ x, Φ.ψ x ∈ G.lieC := fun Φ hΦ => by
     obtain ⟨hUc, hWS, -, hΔ⟩ := hgoodS S hSL hSh hM hR hme heM (by omega) hT10 he (by omega) hRe hRM hnn hD Φ.U
       (walkConfig_mono ha5 hΦ.2.1)
@@ -206,10 +197,10 @@ theorem vertex_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInp
   obtain ⟨hI1, hI2, hII⟩ := vw_perS hG hD hGc hconn h0 β hβ0.le hβ1.le (c := cc) (γ := γ)
     (by linarith) hγ hM3 hLT hRM3 hL4 hsep hδ hr hFrame (ωQ := walkZ hD RW) (fun _ => rfl) (good := good)
     (fun Φ hΦ => hΦ.1) hgood hreset
-    ((hDf.mono (QvT_sub_Qw G hc5 γ β)).congr_params rfl rfl (by ring))
+    ((hDf.mono (QvT_sub_Qw G le_rfl γ β)).congr_params (B' := Clf) (by rw [hClf, hLS]) rfl rfl)
     ((hPf.mono (QvT_sub_Qw G hc3 γ β)).mono_rate sk.nonneg hδ3')
     ((hGf.mono (QvT_sub_Qw G hc2 γ β)).mono_rate sk.nonneg hδ2')
-    (fun Φ hΦ => expOn_univ (field1_rest_univ β) (hDx Φ (admissible_sub (QvT_sub_Qw G hc5 γ β) hΦ.1)))
+    (fun Φ _ => exp_cutDs hD Φ)
     (fun Φ hΦ => hPx Φ ⟨admissible_sub (QvT_sub_Qw G hc3 γ β) hΦ.1, walkConfig_mono ha3 hΦ.2.1⟩)
     (fun Φ hΦ => hGx Φ ⟨admissible_sub (QvT_sub_Qw G hc2 γ β) hΦ.1, walkConfig_mono ha2 hΦ.2.1⟩)
     (fun j U => scalarDirichletWalkTLinear hM hR hme heM hD U j.1.1 j.1.2) (ωT := supWalkRev hD RW)

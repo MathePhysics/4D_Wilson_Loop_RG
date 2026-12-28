@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.LADirFixed
+public import CoreLean.GridVecGreen
 public import CoreLean.LANormTransport
 public import CoreLean.LACubeNorm
 public import CoreLean.LAMinSeqGrid

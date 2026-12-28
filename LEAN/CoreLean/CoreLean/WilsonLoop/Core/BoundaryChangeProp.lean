@@ -51,10 +51,9 @@ and consequently the identity `eq:boundary-change-identity` holds.
   fluctuations of `thm:step-identity` lie in `𝒜` (the last claim of (ii)) and in the domain of
   `thm:fluctuation-coordinates`.
 * `BoundaryChangeConstants.Holds.integral_eq`: `eq:boundary-change-identity`.
-* `MinimiserConstants.IsOldTestsConstants.exists_isBoundaryChangeConstants`: the proposition,
-  from (i) (`exists_normBoundaryFieldLe`, `sorry`: `lem:localised-background`), (ii)
-  (`exists_isDiffeomorphOn_boundaryChange`, `sorry`) and the comparison of the tests of the
-  deviation (`BoundaryChangeConstants.deviationEqOrLe_of_normBoundaryFieldLe`, `sorry`).
+
+The numbers exist by `exists_isBoundaryChangeConstants` (`Core/BoundaryChangeTests.lean`), with the
+proofs of (i) and of the tests of the deviation.
 
 ## Implementation notes
 
@@ -70,7 +69,8 @@ and consequently the identity `eq:boundary-change-identity` holds.
   proof, `c_bc ≤ 1/64` and `C₁₃ ≥ 24` (the Core: `C₁₃ ≥ max{12, 2 C_Ψ + 5 ‖φ₁'‖_∞}` with
   `C_Ψ = 64`; with upstream's `C_Ψ = 256` the move of `ψ_b` is at most `5h`, and `24 h ≤ ϑ_n`
   replaces `12 h ≤ ϑ_n`, `boundaryChange_apply_eq_or`).  The rate of the bound (i) is a rate
-  `δ ≤ δ₂` of `lem:old-tests` (ledger #513): the proposition holds at `O.withδ₂ δ`.
+  `δ ≤ δ₂` of `lem:old-tests` (ledger #513): the proposition holds at numbers `O'` with a smaller
+  `c₈` and a smaller rate.
 * **The boundary field** is the field of a configuration, `Label.stepBoundaryFieldLie`
   (`eq:covariant-boundary-field`) at `U_{n+1}`, the field which the densities read
   (`def:other-terms`(ii)); it is `eq:boundary-field` where the transports are trivial
@@ -109,7 +109,7 @@ variable {N : ℕ}
 /-- **The numbers of `prop:boundary-change`** (Core): `c_bc > 0` and `C₁₃`, which depend on `L`
 and `G` only, with the choices `c_bc ≤ 1/64` and `C₁₃ ≥ 24` of the Core's proof.  Their property
 is `BoundaryChangeConstants.Holds` and `MinimiserConstants.IsBoundaryChangeConstants`, and their
-existence `MinimiserConstants.IsOldTestsConstants.exists_isBoundaryChangeConstants`. -/
+existence `exists_isBoundaryChangeConstants`. -/
 structure BoundaryChangeConstants where
   /-- The bound `c_bc` on `ϑ_n`. -/
   c_bc : ℝ
@@ -264,7 +264,8 @@ the numbers `O` of `lem:old-tests`, at the step of the label `ℓ` with the choi
 `thm:fluctuation-coordinates`: those on the scale of the fluctuation (`FluctuationScaleHyp`), those
 of `lem:old-tests` on the parameters with `ε̂` (`OldTestsParams`), those on the numbers
 (`BoundaryChangeNumbers`: `ϑ_n ≤ c_bc`, `(L + 9) M₂ ≤ M`, `C₁₃² ε̂ e^{-δ₂ M₂ R_{n+1}} ≤ ϑ_n` and
-`12 C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`), and `Λ_n ⊆ W`.
+`12 C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n`), and `Λ_n ⊆ W`, for `n = 0` with `Ω₁^∼` in the place of
+`Λ₀ = 𝕋` (`FINDINGS.md`, F627).
 None of them reads the field `V_n` or the data: the Core's `lem:step-term` asks them once for the
 parameters ("whose hypotheses on the parameters are among ours"), and they move between the
 choices with the same region (`BoundaryChangeParams.of_region_eq`). -/
@@ -274,8 +275,8 @@ structure BoundaryChangeParams (B : BoundaryChangeConstants) (O : OldTestsConsta
     (W : (ℓ.step σ hLR).toDomainSeq.Support eM₁ heM₁ R₂) (ε g a₈ : ℝ) : Prop
     extends H.FluctuationScaleHyp O n g a₈, H.OldTestsParams O ℓ σ hLR W ε,
       H.BoundaryChangeNumbers B O n ε where
-  /-- The support contains `Λ_n`. -/
-  Λ_subset : ℓ.Λ n ⊆ W.sites
+  /-- The support contains `Λ_n`, for `n = 0` the set `Ω₁^∼` formed with the cubes of `𝗋₁` (`Label.outerRegion`). -/
+  Λ_subset : (ℓ.step σ hLR).outerRegion n ⊆ W.sites
 
 /-- **The hypotheses of `prop:boundary-change`** (Core) for the numbers `B` and the numbers `O` of
 `lem:old-tests`, at the step of the label `ℓ` with the choice `σ`, the field `V_n`, the data `V`
@@ -309,7 +310,7 @@ theorem of_region_eq {σ' : ℓ.StepChoice hk} (hσ : σ.region = σ'.region)
     (h : H.BoundaryChangeParams B O ℓ σ hLR W ε g a₈) :
     H.BoundaryChangeParams B O ℓ σ' hLR W' ε g a₈ :=
   { h.toFluctuationScaleHyp, h.toOldTestsParams.of_region_eq hσ hW, h.toBoundaryChangeNumbers with
-    Λ_subset := hW ▸ h.Λ_subset }
+    Λ_subset := by rw [← Label.outerRegion_step_of_region_eq hσ, ← hW]; exact h.Λ_subset }
 
 variable (h : H.BoundaryChangeParams B O ℓ σ hLR W ε g a₈)
 include h
@@ -593,97 +594,6 @@ theorem integral_eq {X R : Finset (C.s (n + 1) hk).Idx} (hX : X ⊆ S.innerCubes
       h.deviationTestProduct_eq hS hA' (hV' _ hF0)]
 
 end BoundaryChangeConstants.Holds
-
-/-! ### The existence of the numbers -/
-
-namespace MinimiserConstants.IsOldTestsConstants
-
-variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
-  {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
-  {O : OldTestsConstants}
-
-/-- **`prop:boundary-change`(i)** (Core): there are a number `C₀` and a rate `0 < δ ≤ δ₂` such
-that the bound (i) holds for all numbers `B` with `C₁₃ ≥ C₀`, at the numbers `O` of
-`lem:old-tests` with the rate `δ`.  `C₀` depends on `L`, `G`, `K` and `M_c` only.
-
-The Core's proof: `lem:localised-background` with `Y = 𝖸` and the localised sequence
-`{Ω_i ∩ Ω_i(𝖸)}_{i ≤ n+1}`, whose data are regular with the constant `ε' = 2L²(1 + κ_s) ε̂` on the
-support `W ⊇ Λ_n ⊇ 𝖸` (the hypothesis `OldTestsNewRegular`, which `lem:old-tests`(ii) gives from
-that of the lemma, `OldTestsConstants.Holds.oldTestsNewRegular`); the bonds
-of `𝖲` are at the weighted distance `2 M₂ R_{n+1}` from the boundary of `𝖸`, so that
-`‖V^{(n)}(b) V^{(n)}_𝖸(b)⁻¹ - 1‖ ≤ 4 K₃ C_c C_s B₃ ε' e^{-δ₂ M₂ R_{n+1}}`, and
-`‖(1/i) log X‖ ≤ (π/2) ‖X - 1‖` (`lem:logarithm`(ii), (iii)) gives (i) with
-`C₁₃ ≥ 12 π K₃ C_c C_s B₃ L²`.  The rate of `lem:localised-background` need not be the rate `δ₂`
-of `lem:old-tests` (ledger #513). -/
-theorem exists_normBoundaryFieldLe (hO : K.IsOldTestsConstants hr hG eMc O) :
-    ∃ C₀ δ : ℝ, ∃ hδ : 0 < δ, δ ≤ O.δ₂ ∧ ∀ B : BoundaryChangeConstants, C₀ ≤ B.C₁₃ →
-      ∀ (C : CubeSystem) (H : HistoryTests C G), C.L = L → ∀ heMc : eMc ≤ C.mT,
-        H.cubeTest = K.cubeTestParams hr hG C eMc heMc →
-        B.NormBoundaryFieldLe (O.withδ₂ δ hδ) H K.eM₁ K.R₂ := by
-  sorry
-
-end MinimiserConstants.IsOldTestsConstants
-
-namespace BoundaryChangeConstants
-
-variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} {H : HistoryTests C G}
-  {B : BoundaryChangeConstants} {O : OldTestsConstants} {eM₁ R₂ : ℕ} {B₃ : ℝ}
-
-/-- **`prop:boundary-change`(iii), the tests of the deviation, from (i)** (Core): if the
-conclusion of `lem:old-tests` holds at `O` and the bound (i) at `B`, `O`, the tested quantities of
-the deviation are equal or both at most `2 ϑ_n`.
-
-The Core's proof, at a bond `b` of `(□''^{∼2})^*` for a cube `□''` of `𝗌_{n+1}` in `S_{n+1}`,
-with `h = C₁₃ ε̂ e^{-δ₂ M₂ R_{n+1}}`, `24 h ≤ ϑ_n`:
-* if `b` has no end in `Ω_{n+1}`, the fluctuation `A'(b)` is `0` (`Scales.fluctOnBonds`), and
-  `V'(b) = V_n(b) = V^{(n)}_𝖸(b)`, the bond being one of the layer `n` of the localised sequence
-  away from the boundary of `𝖸`, with the datum `V_n(b)`;
-* otherwise `b ∈ 𝖲`; if `ω_b(A'(b)) = 1`, `e^{i g A(b)} = e^{i g A'(b)} e^{-i 𝐇(b)}`
-  (`expChart_smul_boundaryShift`) and `e^{-i 𝐇(b)} V^{(n)}(b) = V^{(n)}_𝖸(b)` (`eq:boundary-field`,
-  `lem:boundary-covariance`(ii)), so that `V'(b) = e^{i g A'(b)} V^{(n)}_𝖸(b)`;
-* if `ω_b(A'(b)) < 1`, `b ∈ 𝖳` and `g ‖A'(b)‖ < (5/3) ϑ_n`; `□''^{∼4} ⊂ Ω_{n+1}` by
-  `(L + 9) M₂ ≤ M`, so that `lem:old-tests`(iii) and `12 C₁₂ e^{-¼ δ₂ M₂ R_{n+1}} ε̂ ≤ ϑ_n` give
-  `‖V^{(n)}(b) V^{(n)}_{□''}(b)⁻¹ - 1‖ ≤ ϑ_n/12`, (i) gives
-  `‖V^{(n)}_𝖸(b) V^{(n)}(b)⁻¹ - 1‖ ≤ h`, and `‖e^{iX} - 1‖ ≤ ‖X‖`
-  (`GaugeGroup.LieSpace.norm_expChart_sub_one_le`) with `g ‖A(b) - A'(b)‖ ≤ 5h`
-  (`norm_val_boundaryShift_sub_le`) bounds the two quantities by `(5/3 + 5/24 + 1/12) ϑ_n` and
-  `(5/3 + 1/24 + 1/12) ϑ_n`, both below `2 ϑ_n`. -/
-theorem deviationEqOrLe_of_normBoundaryFieldLe (hO : O.Holds H eM₁ R₂ B₃)
-    (hB : B.NormBoundaryFieldLe O H eM₁ R₂) : B.DeviationEqOrLe O H eM₁ R₂ := by
-  sorry
-
-end BoundaryChangeConstants
-
-namespace MinimiserConstants.IsOldTestsConstants
-
-variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {L : ℕ}
-  {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
-  {O : OldTestsConstants}
-
-/-- **`prop:boundary-change`** (Core): for numbers `O` of `lem:old-tests`, there are a rate
-`0 < δ ≤ δ₂` and numbers `c_bc > 0`, `C₁₃` of the proposition at the numbers `O` with the rate `δ`
-(`MinimiserConstants.IsBoundaryChangeConstants`): `c_bc = 1/64` and `C₁₃` the largest of the
-constant of (i) (`exists_normBoundaryFieldLe`), the constant of (ii)
-(`exists_isDiffeomorphOn_boundaryChange`) and `24`.  The numbers depend on `G`, `r_G`, `L`, `K`
-and `M_c` only. -/
-theorem exists_isBoundaryChangeConstants (hO : K.IsOldTestsConstants hr hG eMc O) :
-    ∃ δ : ℝ, ∃ hδ : 0 < δ, δ ≤ O.δ₂ ∧
-      ∃ B : BoundaryChangeConstants, K.IsBoundaryChangeConstants hr hG eMc (O.withδ₂ δ hδ) B := by
-  obtain ⟨C₀, δ, hδ, hle, hC₀⟩ := hO.exists_normBoundaryFieldLe
-  obtain ⟨K', -, hK'⟩ := exists_isDiffeomorphOn_boundaryChange.{0}
-  let B : BoundaryChangeConstants := ⟨1 / 64, max C₀ (max K' 24), by norm_num, le_rfl,
-    (le_max_right _ _).trans (le_max_right _ _)⟩
-  refine ⟨δ, hδ, hle, B, fun C H hL heMc hP ↦ ?_⟩
-  have hi := hC₀ B (le_max_left _ _) C H hL heMc hP
-  refine ⟨hi, fun n _ _ _ S hS ↦ ?_, BoundaryChangeConstants.deviationEqOrLe_of_normBoundaryFieldLe
-    ((hO C H hL heMc hP).of_δ₂_le hδ hle) hi⟩
-  -- (ii) from (i) and `exists_isDiffeomorphOn_boundaryChange`
-  have hη := B.fieldBound_nonneg (O.withδ₂ δ hδ) C (n + 1) hS.ε_pos.le
-  refine hK' hS.g_pos hS.toReal_ϑ_pos hS.toReal_ϑ_le (fun t ht ↦ hi S hS _ ht) ?_
-  exact (mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (le_max_right _ _)) hη).trans
-    hS.C₁₃_mul_fieldBound_le_toReal
-
-end MinimiserConstants.IsOldTestsConstants
 
 end WilsonLoop
 

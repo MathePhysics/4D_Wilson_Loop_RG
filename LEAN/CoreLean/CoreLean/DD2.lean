@@ -1,6 +1,16 @@
 module
 
-public import CoreLean.DD1b
+public import CoreLean.RetainedRegularTerms
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import CoreLean.WilsonLoop.Core.RetainedSupportUniv
+public import CoreLean.P3B8
+public import HaarChartDensity
+public import HaarChartDensity.ChangeOfVariables
+public import Mathlib.Algebra.Order.Archimedean.Real.Hom
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.RingTheory.Etale.Weakly
+public import Mathlib.RingTheory.PicardGroup
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 
@@ -112,6 +122,14 @@ def PB (X : Set (Tor (ellT S.L S.mT))) : Set (Fin 4 × Site (SequenceAverages.N0
   ⋃ b ∈ supportBondSet S (fineSet S X), nbhd S b
 
 omit [NeZero N] in
+/-- **The pair of a configuration on `X` reads the configuration on `PB X` only.** -/
+theorem currentPair_local (hG : G.LieInput) (X : Set (Tor (ellT S.L S.mT))) {V V' : Config N (SequenceAverages.N0 S)}
+    (h : ∀ c ∈ PB S X, V c.1 c.2 = V' c.1 c.2) : currentPair S hG X V = currentPair S hG X V' := by
+  refine Prod.ext (funext fun b => ?_) (funext fun b => ?_)
+  · exact h b.val (Set.mem_biUnion (x := b.val) b.2 (mem_nbhd_self S b.val))
+  · exact current_local S hG _ _ b.val.1 b.val.2 fun c hc => h c (Set.mem_biUnion (x := b.val) b.2 hc)
+
+omit [NeZero N] in
 /-- **The pair of `e^{ia₀𝐀}U` on `X` reads `𝐀` on `PB X` only.** -/
 theorem pathPair_local (hG : G.LieInput) (X : Set (Tor (ellT S.L S.mT))) (U : Config N (SequenceAverages.N0 S))
     {A A' : Form1 N (SequenceAverages.N0 S)} (h : ∀ c ∈ PB S X, A c.1 c.2 = A' c.1 c.2) :
@@ -119,9 +137,7 @@ theorem pathPair_local (hG : G.LieInput) (X : Set (Tor (ellT S.L S.mT))) (U : Co
   have hE : ∀ c ∈ PB S X, expMul (aC S) A U c.1 c.2 = expMul (aC S) A' U c.1 c.2 := fun c hc => by
     show expU ((Complex.I * aC S) • A c.1 c.2) * U c.1 c.2 = expU ((Complex.I * aC S) • A' c.1 c.2) * U c.1 c.2
     rw [h c hc]
-  refine Prod.ext (funext fun b => ?_) (funext fun b => ?_)
-  · exact hE b.val (Set.mem_biUnion (x := b.val) b.2 (mem_nbhd_self S b.val))
-  · exact current_local S hG _ _ b.val.1 b.val.2 fun c hc => hE c (Set.mem_biUnion (x := b.val) b.2 hc)
+  exact currentPair_local S hG X hE
 
 omit [NeZero N] in
 /-- **The term of `□` vanishes if `ζ_□H` vanishes on the bonds of the plaquettes which contain a bond of `X`.** -/

@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.DT3
 public import CoreLean.LR3
-public import CoreLean.ShortestExists
+public import CoreLean.SS4a
+public import CoreLean.DT2
 
 @[expose] public section
 

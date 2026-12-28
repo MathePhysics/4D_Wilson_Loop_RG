@@ -1,8 +1,8 @@
 module
 
 public import CoreLean.StepOldInv
+public import CoreLean.StepPairMin
 public import CoreLean.StepFullSeq
-public import CoreLean.RetainedBackgroundMovedDataRegular
 public import CoreLean.StepMinIso
 
 @[expose] public section
@@ -33,6 +33,41 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
+/-- **A minimal configuration for small real data**: `W` is a minimal configuration of the sequence whose domains `Ω_1, …, Ω_j` are the torus
+for data `e^{iB}` with `B` real and `‖B‖_∞ ≤ ε`. -/
+def SmallMin {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) (aV0 : ℝ) (j : ℕ) (hj : j ≤ S.k) (ε : ℝ)
+    (W : Config N (SequenceAverages.N0 S)) : Prop :=
+  ∃ B : LBond (fullSeq S j hj) → Mat, (∀ c, B c ∈ G.lie) ∧ (∀ c, ‖B c‖ ≤ ε) ∧
+    MinimalField (fullSeq S j hj) hG aV0 (fun c => expU (Complex.I • B c)) W
+
+theorem SmallMin.mono {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} {aV0 : ℝ} {j : ℕ} {hj : j ≤ S.k} {ε ε' : ℝ} (h : ε ≤ ε')
+    {W : Config N (SequenceAverages.N0 S)} (hW : SmallMin hG S aV0 j hj ε W) : SmallMin hG S aV0 j hj ε' W :=
+  let ⟨B, h1, h2, h3⟩ := hW
+  ⟨B, h1, fun c => (h2 c).trans h, h3⟩
+
+/-- **The pairs of the minimal configurations for small real data lie in every class of pairs** (`lem:minimal-sums`(i)). -/
+theorem smallMin_classes (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set GLN)) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
+    ∃ a₆ : ℝ, 0 < a₆ ∧ ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ → Q.P.ϱ ≤ Q.layer.ϱb →
+      2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd ≤ Q.P.βb →
+    ∀ {j : ℕ}, 1 ≤ j → ∀ (hj : j ≤ S.k) {α₀ α₁ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ →
+    ∃ ε : ℝ, 0 < ε ∧ ∀ W : Config N (SequenceAverages.N0 S), SmallMin hG S Q.P.aV0 j hj ε W →
+      ∀ X, InClasses Q j X α₀ α₁ (currentPair S hG X W) := by
+  obtain ⟨a₆, κ, ha₆, hκ, H⟩ := minimal_pairs_mem G hG hGc hconn R₀ P₀ hP₀
+  refine ⟨a₆, ha₆, fun S Q hSL hSame hϱ hM hβd j hj1 hj α₀ α₁ hα₀ hα₁ hα₀a hα₁a => ?_⟩
+  obtain ⟨c⟩ := zone_chart_univ hG hGc R₀ P₀ hP₀ S Q hSL hSame hϱ hM hj1 hj
+  have hy : 0 < min (κ * min α₀ α₁) (Q.P.C_d * cubeEps S Q) := by
+    have := Q.P.one_le_C_d; have := Q.P.C_d'_pos; have := Q.P.aV1'_pos; have := lt_min hα₀ hα₁
+    unfold cubeEps; positivity
+  refine ⟨_, half_pos hy, fun W ⟨B, hB, hBn, hW⟩ X => ?_⟩
+  have e : (fun c' => expU (Complex.I • dataL hG _ (fun cb => ⟨B (zoneFullBond S Q hj cb), GaugeGroup.lie_subset_lieC (hB _)⟩)
+      ((zoneFullBond S Q hj).symm c'))) = fun c' => expU (Complex.I • B c') := funext fun c' => by
+    rw [dataL_apply]
+    show expU (Complex.I • B (zoneFullBond S Q hj ((zoneFullBond S Q hj).symm c'))) = _
+    rw [Equiv.apply_symm_apply]
+  exact H S Q hSL hSame hϱ hM hβd hj1 hj c hα₀ hα₁ hα₀a hα₁a (fun cb => ⟨B (zoneFullBond S Q hj cb), GaugeGroup.lie_subset_lieC (hB _)⟩)
+    (fun cb => hB _) (((pi_norm_le_iff_of_nonneg (half_pos hy).le).2 fun cb => hBn _).trans_lt (half_lt_self hy)) W (e ▸ hW) X
+
 /-- **The backgrounds along the path of data** (see the module documentation). -/
 theorem data_path (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set GLN)) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good)
@@ -48,7 +83,7 @@ theorem data_path (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     ∃ D : ℝ → StepData hG S aV0 aV1 B₃ εBF, (Continuous fun s => (D s).U) ∧ (∀ s, (D s).ε₁ ≤ e) ∧
       (∀ s, ∃ β : Form1 N (nn (hS S) S.mT S.k (n + 1)), (∀ μ x, β μ x ∈ G.lie) ∧ ‖β‖ ≤ e ∧
         ∀ μ x, averaged S (D s).U (n + 1) μ x = expU (Complex.I • β μ x)) ∧
-      (∀ s X, currentPair S hG X (D s).U ∈ pairSpace₂ Q (n + 1) X α₀ α₁) ∧
+      (∀ s, (∀ X, InClasses Q (n + 1) X α₀ α₁ (currentPair S hG X (D s).U)) ∧ SmallMin hG S Q.P.aV0 (n + 1) hn e (D s).U) ∧
       (∀ U : Config N (SequenceAverages.N0 S),
         MinimalField (fullSeq S (n + 1) hn) hG Q.P.aV0 (fun c => expU (Complex.I • B c)) U →
         ∃ w : Site (SequenceAverages.N0 S) → GLN, (∀ x, w x ∈ G.carrier) ∧ U = (D 1).U.gauge w) ∧
@@ -56,7 +91,8 @@ theorem data_path (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
         ∃ w : Site (SequenceAverages.N0 S) → GLN, (∀ x, w x ∈ G.carrier) ∧ U = (D 0).U.gauge w) ∧
       ∀ (P : SignedPerm) (t : Site (SequenceAverages.N0 S)), S.ef t ∈ S.TL (n + 1) →
         P.config t (D 0).U = (D 0).U ∧
-        ∀ s, (∀ X, currentPair S hG X (P.config t (D s).U) ∈ pairSpace₂ Q (n + 1) X α₀ α₁) ∧
+        ∀ s, ((∀ X, InClasses Q (n + 1) X α₀ α₁ (currentPair S hG X (P.config t (D s).U))) ∧
+            SmallMin hG S Q.P.aV0 (n + 1) hn e (P.config t (D s).U)) ∧
           ∃ D' : StepData hG S aV0 aV1 B₃ εBF, D'.ε₁ ≤ e ∧ D'.U = P.config t (D s).U := by
   classical
   have hB₃ : 0 < B₃ := zero_lt_one.trans_le hB₃1
@@ -257,7 +293,8 @@ theorem data_path (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
       simp only [Config.gauge]
       group
     exact h₂.trans ((hg _).trans (congrArg (fun W : Config N (SequenceAverages.N0 S) => W.gauge fun z => w z * (w₁ z)⁻¹) h₁.symm))
-  refine ⟨D, hcont, fun s => (hDε s).trans_le (hxA.trans hxe), fun s => ?_, fun s X => ?_, fun U hU => ?_, fun U hU => ?_, fun P t ht => ⟨?_, fun s => ⟨fun X => ?_, ?_⟩⟩⟩
+  refine ⟨D, hcont, fun s => (hDε s).trans_le (hxA.trans hxe), fun s => ?_, fun s => ⟨fun X => ?_, Bs s, hBsl s, fun c => (hBsn s c).trans hεe, hfull s⟩,
+    fun U hU => ?_, fun U hU => ?_, fun P t ht => ⟨?_, fun s => ⟨?_, ?_⟩⟩⟩
   · refine ⟨fun μ z => Bs s ⟨_, hbd μ z⟩, fun μ z => hBsl s _, ?_, hlast s⟩
     exact (pi_norm_le_iff_of_nonneg he.le).2 fun μ => (pi_norm_le_iff_of_nonneg he.le).2 fun z => (hBsn s _).trans hεe
   · -- the pairs of `U_s`
@@ -310,7 +347,10 @@ theorem data_path (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
       split_ifs
       · rw [Submodule.coe_smul, neg_one_smul]; exact G.neg_mem_lie (hβl cb)
       · rw [Submodule.coe_smul, one_smul]; exact hβl cb
-    exact hSp _ hRl (((norm_isoData_le _ _ _ β').trans hβn).trans_lt hεϱ) _ h2 X
+    refine ⟨fun X => hSp _ hRl (((norm_isoData_le _ _ _ β').trans hβn).trans_lt hεϱ) _ h2 X, _, fun c' => ?_, fun c' => ?_, h2⟩
+    · rw [dataL_apply]; exact hRl _
+    · rw [dataL_apply]
+      exact (norm_le_pi_norm (isoData P (zoneT S Q univ (n + 1) hn) (zone_isoData S Q hn P ht) β') _).trans (((norm_isoData_le _ _ _ β').trans hβn).trans hεe)
   · -- the step data at `rU_s`
     obtain ⟨-, hu⟩ := hAx S hSL (by omega) hR2 h10 hn hΩ hΩ' (D s).U (regularField_mono (hDr s) (hBx.trans hBa₂)) P t ht
     have hrU : RegularField S hG (P.config t (D s).U) (B₃ * x) := P.regularField_iso hComplex hΩ hΩ' t (hDr s)

@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.WalkEnds0
+public import CoreLean.RAF23
 public import CoreLean.RAF26
 
 @[expose] public section
@@ -28,7 +30,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Torus" => Tor (ellT S.L S.mT)
-local notation "Ω" => (Set.univ : Set Torus)
+variable {Ω : Set (Tor (ellT S.L S.mT))}
 local notation "Rows" => (retainedLayerBonds S Ω → Mat)
 local notation "Lie[" hG "]" => lieForms (n := SequenceAverages.N0 S) hG
 local notation "logM" => (fun W : Matˣ => LogM (W : Mat))
@@ -41,31 +43,32 @@ theorem linPart_apply (hG : G.LieInput) (U : Cfg) (b : Rows) :
     linPart hG U b = pairForm1 (aC S) (retainedCriticalLiftOne hG U b) (current (aC S) hG U) := rfl
 
 /-- `Γ = Δ(U) − Δ'_π − Δ^{(2)}_π`. -/
-def GammaOp (hG : G.LieInput) (U : Cfg) : Module.End ℂ Forms :=
+def GammaOp (hG : G.LieInput) (Ω : Set (Tor (ellT S.L S.mT))) (U : Cfg) : Module.End ℂ Forms :=
   hessLin (aC S) hG (aC_ne S) U - dirichletDeltaPi S hG (retainedFunctionalData Ω U (current (aC S) hG U)) -
     dirichletDelta2pi hG Ω U (current (aC S) hG U)
 
 /-- `𝖶(b) = ½⟨𝒜₁, Γ𝒜₁⟩ + 𝖵_π(𝒜₁ + H₁b)`. -/
-def Wfun (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ : ℝ} (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆)
+def Wfun (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ : ℝ} (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆ Ω)
     (b : Rows) : ℂ :=
   (1 / 2 : ℂ) * pairForm1 (aC S) (d.F₁ (retainedLieProjection hG (retainedCriticalLiftOne hG U b)))
-      (GammaOp hG U (d.F₁ (retainedLieProjection hG (retainedCriticalLiftOne hG U b)))) +
+      (GammaOp hG Ω U (d.F₁ (retainedLieProjection hG (retainedCriticalLiftOne hG U b)))) +
     retainedPotentialPi hG Ω U (current (aC S) hG U) d.D
       (d.F₁ (retainedLieProjection hG (retainedCriticalLiftOne hG U b)) + retainedCriticalLiftOne hG U b)
 
 /-- The quadratic part `b ↦ ½⟨H₁b, ΓH₁b⟩`. -/
 def quadPart (hG : G.LieInput) (U : Cfg) (b : Rows) : ℂ :=
-  (1 / 2 : ℂ) * pairForm1 (aC S) (retainedCriticalLiftOne hG U b) (GammaOp hG U (retainedCriticalLiftOne hG U b))
+  (1 / 2 : ℂ) * pairForm1 (aC S) (retainedCriticalLiftOne hG U b) (GammaOp hG Ω U (retainedCriticalLiftOne hG U b))
 
 /-- `g(b) = ⟨H₁b, J⟩ + ½⟨H₁b, ΓH₁b⟩ + 𝖶(b)`. -/
-def gfun (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ : ℝ} (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆)
+def gfun (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ : ℝ} (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆ Ω)
     (b : Rows) : ℂ :=
   linPart hG U b + quadPart hG U b + Wfun hG d b
 
 /-- **`⟨H₁Λv, J⟩ = 0` at a minimum along `t ↦ Λ(tv) − R(tv)`.** -/
-theorem lift_current_zero_of_min (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ a₅ B₅ B₁ δ₁ : ℝ}
-    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆)
-    (hConf : RetainedCriticalConfigurationsConclusion d a₅ B₅) (hCrit : CriticalField S hG U)
+theorem lift_current_zero_of_min (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ a₅ B₅ : ℝ}
+    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆ Ω)
+    (hConf : RetainedPlaquetteCriticalSupportedConclusion hG Ω U d.D d.F₀ d.F₁ (α₀) a₅ B₅)
+    (hCrit : SupportedCriticalField S hG (S.ef ⁻¹' Ω) (restrictSupport S (S.ef ⁻¹' Ω) U))
     (hFunc : RetainedFunctionalAtBackground hG Ω U (current (aC S) hG U)
       (retainedLinearisingRadius S.L d.c₄ d.κ d.κ' d.B) d.D)
     (hPot : RetainedPotentialProperties hG (retainedLinearisingRadius S.L d.c₄ d.κ d.κ' d.B)
@@ -75,7 +78,8 @@ theorem lift_current_zero_of_min (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C�
     (hFine : IsUnit (ckern (piF1 hG (S.ef ⁻¹' Ω)) (dirichletG1Operator hG Ω U (current (aC S) hG U))))
     (hLayer : IsUnit (kerLin (ι := retainedLayerBonds S Ω) (V := lieCE hG)
       (retainedLayerGreenKernel hG U (dirichletG1 hG Ω U (current (aC S) hG U)) (ΩD := Ω))))
-    (hFl : RetainedFluctuationClaims hG Ω U 0 (current (aC S) hG U) B₁ δ₁)
+    (hWide : WideDom S (S.ef ⁻¹' Ω)) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (hCQ : retainedFluctuationQ hG Ω U ∘ₗ retainedFluctuationCovariance hG Ω U (current (aC S) hG U) = 0)
     (hQc : ∀ A : Forms, piF1 hG (S.ef ⁻¹' Ω) A = A → ∀ c : retainedLayerBonds S Ω,
       Qseq S (fun _ => True) logM U A c.val ∈ G.lieC)
     (hΔ₂ : ∀ A C : Forms, pairForm1 (aC S) (dirichletDelta2 hG Ω U (current (aC S) hG U) A) C =
@@ -106,10 +110,10 @@ theorem lift_current_zero_of_min (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C�
       linarith
     exact lt_of_le_of_lt h0 h2
   have hWo := fluctuation_potential_order hG d ha₄ hFA (hConf.2.2 hCrit).1 hPot hn0
-    (CoreLean.RetainedUnit.pairCLM S) (LinearMap.toContinuousLinearMap (GammaOp hG U))
+    (CoreLean.RetainedUnit.pairCLM S) (LinearMap.toContinuousLinearMap (GammaOp hG Ω U))
   have hWeq : (fun b : Rows =>
       (1 / 2 : ℂ) * CoreLean.RetainedUnit.pairCLM S (d.F₁ (liftProj hG U b))
-        ((LinearMap.toContinuousLinearMap (GammaOp hG U)) (d.F₁ (liftProj hG U b))) +
+        ((LinearMap.toContinuousLinearMap (GammaOp hG Ω U)) (d.F₁ (liftProj hG U b))) +
       retainedPotentialPi hG Ω U (current (aC S) hG U) d.D
         (d.F₁ (liftProj hG U b) + retainedCriticalLiftOne hG U b)) = Wfun hG d := by
     funext b
@@ -122,11 +126,11 @@ theorem lift_current_zero_of_min (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C�
     exact h
   -- `g` has derivative `⟨H₁·, J⟩` at `0`
   have hQd : HasFDerivAt (quadPart hG U) (0 : Rows →L[ℂ] ℂ) 0 := by
-    have h := quad_hasFDerivAt_zero (CoreLean.RetainedUnit.pairCLM S) (LinearMap.toContinuousLinearMap (GammaOp hG U))
+    have h := quad_hasFDerivAt_zero (E := Rows) (CoreLean.RetainedUnit.pairCLM S) (LinearMap.toContinuousLinearMap (GammaOp hG Ω U))
       (LinearMap.toContinuousLinearMap (retainedCriticalLiftOne hG U))
     have e : (fun b : Rows => (1 / 2 : ℂ) * CoreLean.RetainedUnit.pairCLM S
         (LinearMap.toContinuousLinearMap (retainedCriticalLiftOne hG U) b)
-        ((LinearMap.toContinuousLinearMap (GammaOp hG U))
+        ((LinearMap.toContinuousLinearMap (GammaOp hG Ω U))
           (LinearMap.toContinuousLinearMap (retainedCriticalLiftOne hG U) b))) = quadPart hG U := by
       funext b
       simp only [CoreLean.RetainedUnit.pairCLM_apply, LinearMap.coe_toContinuousLinearMap', quadPart]
@@ -150,15 +154,15 @@ theorem lift_current_zero_of_min (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C�
     have hg' : HasFDerivAt (gfun hG d) (linPart hG U) (Λ 0 - Rm 0) := by rw [hP0]; exact hgd
     exact hg'.comp (0 : E) hPd
   have hg0 : gfun hG d 0 = 0 := by
-    have h1 : linPart hG U 0 = 0 := map_zero _
-    have h2 : quadPart hG U 0 = 0 := by
+    have h1 : linPart hG U (0 : Rows) = 0 := map_zero (linPart hG U)
+    have h2 : quadPart hG U (0 : Rows) = 0 := by
       simp only [quadPart, map_zero, LinearMap.zero_apply, mul_zero]
     rw [gfun, h1, h2, hWo.2.1, add_zero, add_zero]
   have hΨ0 : gfun hG d (Λ 0 - Rm 0) = 0 := by rw [hP0, hg0]
   have hmin' : ∀ᶠ t : ℝ in 𝓝 0, 0 ≤ (gfun hG d (Λ ((t : ℂ) • v) - Rm ((t : ℂ) • v))).re ∧
       (gfun hG d (Λ ((t : ℂ) • v) - Rm ((t : ℂ) • v))).im = 0 := by
     filter_upwards [hmin] with t ⟨hl, h5, h4, hre, him, hUim⟩
-    have hA := action_fluctuation_at hG d hConf hCrit hFunc hCurrent hUnits hFine hLayer hFl hQc hΔ₂
+    have hA := action_fluctuation_at hG d hConf hCrit hFunc hCurrent hUnits hFine hLayer hWide hRM hCQ hQc hΔ₂
       (Λ ((t : ℂ) • v) - Rm ((t : ℂ) • v)) hl h5 h4
     have he : gfun hG d (Λ ((t : ℂ) • v) - Rm ((t : ℂ) • v)) =
         action (AverageHolo.moveC U (aC S • retainedCriticalSolution d (Λ ((t : ℂ) • v) - Rm ((t : ℂ) • v)))) -

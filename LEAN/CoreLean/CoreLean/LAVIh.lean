@@ -1,11 +1,13 @@
 module
 
-public import CoreLean.AA2b
-public import CoreLean.AA3b
 public import CoreLean.LAVIa
 public import CoreLean.LAVIc
-public import CoreLean.LAVIf
-public import CoreLean.LAVIg
+public import CoreLean.LAVId
+public import CoreLean.LAVIe
+public import CoreLean.LAConsts
+public import CoreLean.SecondEntry19
+public import CoreLean.LAActionMap
+public import CoreLean.PairTerms3
 
 @[expose] public section
 
@@ -101,8 +103,7 @@ theorem sp_le_L_bondUnit {S : SeqDom} {n mw RW : ℕ} {hmw : mw ≤ (oldSeq S n)
     {hC : RetainedBaseCells (oldSeq S n) mw}
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
     {q : Cube (walkSeq S n mw hmw hC) hM hR} (hq : (toDomainsDirichlet _ hM hR hD).InD q) {μ : Fin 4}
     {x : Site (SequenceAverages.N0 (walkSeq S n mw hmw hC))} (hx0 : x ∈ enl q 9) (hx1 : x + unit _ μ ∈ enl q 9) :
@@ -133,6 +134,7 @@ theorem vi_terms_data (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
     ∀ {n : ℕ}, n < S.k → ∀ (mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       (hmn : S.mM + n ≤ (TT).mT + (TT).k) (OD : OldTermData S n) (Y : Finset (Tor (ellT (TT).L (TT).mT))),
       Y ⊆ (lat_piSide_finite (S := TT) hmn).toFinset →
+    ∀ (W : Set (Site (SequenceAverages.N0 S))), SupportNear S W →
     ∀ {t n' γ₀ : ℝ}, 0 < t → 0 < n' → 0 ≤ γ₀ →
       20 * (S.L : ℝ) ^ 4 * (S.L : ℝ) ^ S.mM * t ≤ c₅ → (S.L : ℝ) ^ S.mM * (t + n') ≤ cdl →
       Real.sqrt N * t ≤ 1 / 512 → n' ≤ 1 / 512 →
@@ -141,16 +143,15 @@ theorem vi_terms_data (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
       -- (a)
       (∀ μ x, U μ x ∈ G.carrier) →
       RetainedBaseFieldBounds (S := S) hG
-        (fineSet S (tilde S (gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y))) U t →
+        (fineSet S (tilde S (gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y) ∩ latSupport S W)) U t →
       -- (b)
       (∀ μ x, A' μ x ∈ G.lieC) →
-      (∀ x ∈ fineSet S (centreYc S n mw hmw' hC Y), vectorBlockSpacing S x * ‖fun μ => A' μ x‖ +
-        vectorBlockSpacing S x ^ 2 * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (aC S) U A' q x‖ ≤ n') →
+      WalkFamilies.FormBoundOn S (fineSet S (centreYc S n mw hmw' hC Y ∩ latSupport S W)) U A' n' →
       -- (c)
       (∀ μ ν x, K μ ν x ∈ G.lieC) → (∀ μ ν x, K ν μ x = -K μ ν x) → (∀ x, ψ x ∈ G.lieC) → (∀ μ x, p μ x ∈ G.lieC) →
-      (∀ μ x, IsInteriorBond S (fineSet S (centreYc S n mw hmw' hC Y)) μ x →
+      (∀ μ x, IsInteriorBond S (fineSet S (centreYc S n mw hmw' hC Y ∩ latSupport S W)) μ x →
         J μ x = Ds2 (aC S) U K μ x + D0 (aC S) U ψ μ x + p μ x) →
-      LocalSizeAt (tilde S (gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y)) U Q.βd γ₀ K ψ p →
+      LocalSizeAt (tilde S (gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y) ∩ latSupport S W) U Q.βd γ₀ K ψ p →
       -- the pair on `Y^♯`
     ∀ (q : PairOn (N := N) S (centreYc S n mw hmw' hC Y))
       (Ux : SupportedConfig S (fineSet S (centreYc S n mw hmw' hC Y)) N)
@@ -171,7 +172,7 @@ theorem vi_terms_data (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
             (S.L : ℝ) ^ 2 * (Real.sqrt N * t + 10 * n') * (a0 S / ((S.L : ℝ) ^ j * a0 S)) ^ 2) := by
   obtain ⟨c₅, cdl, Crm, hc₅, hcdl, hCrm, hTR⟩ := layer_term_rep G hG hGc hconn R₀ hR₀ P₀ hP₀ hSize hBox
   refine ⟨c₅, cdl, Crm, hc₅, hcdl, hCrm, ?_⟩
-  intro S Q hSL hSame hϱ h27 hmc hMQ hm1 hR1 hML n hn mw hmw' hC hmn OD Y hYL t n' γ₀ ht hn' hγ₀ hc5 hcd hsN hn5
+  intro S Q hSL hSame hϱ h27 hmc hMQ hm1 hR1 hML n hn mw hmw' hC hmn OD Y hYL W hWn t n' γ₀ ht hn' hγ₀ hc5 hcd hsN hn5
     U A' J K ψ p hUG hB hA'G hb hKG hKs hψG hpG hJ hLS q Ux Ax hUx hAx hqJ hqG hrep α₀ α₁ hα₀ hα₁ hγα
   -- `Y^♯ ⊂ Y^{♯∼}`
   have hYt : centreYc S n mw hmw' hC Y ⊆ tilde S (gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y) :=
@@ -194,13 +195,36 @@ theorem vi_terms_data (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
             mul_le_mul_of_nonneg_left (SeqDom.sp_mono S hjn) (by positivity)
         _ < ((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k n :=
             mul_lt_mul_of_pos_right (by exact_mod_cast hx) (Lattices.sp_pos (k := S.k) S.Lpos n)
-    exact ⟨hXY, hTR S Q hSL hSame hϱ h27 hmc hMQ hm1 hR1 ht hn' hγ₀ hc5 hcd hsN hn5 (centreYc S n mw hmw' hC Y)
-      (tilde S (gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y)) (centreYc S n mw hmw' hC Y) U A' J K ψ p
-      hUG hB hA'G hb hKG hKs hψG hpG hJ hLS q Ux Ax hUx hAx hqJ hqG hrep (by omega) X hXΩ hXY hXY
-      (extSet_sub_tilde_centre S n mw hmw' hC hn.le hmn hYL hXY hd) (α₀ / 2) (α₁ / 2) (α₀ / 2) hα₀ hα₁ hγα⟩
+    -- the points within `R₁L^{m₁}a_j` of `X ⊂ Ω_j` lie in `W`: for `j = 1` within `Ma₁` of `Ω₁`, else in `Ω_{j−1} ⊂ Ω₁`
+    have hj1 : 1 ≤ j := hτ.1
+    have hnear : extSet S X (((R₁ * S.L ^ m₁ : ℕ) : ℝ) * sp S.L S.k j) ⊆ latSupport S W := fun y hy z hz => by
+      rcases Nat.lt_or_ge j 2 with hj2 | hj2
+      · obtain ⟨v, hv, hyv⟩ := hy
+        obtain rfl : j = 1 := by omega
+        refine hWn z v (hXΩ hv) ?_
+        rw [hz]
+        exact hyv.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hx.le) (Lattices.sp_pos (k := S.k) S.Lpos 1).le)
+      · have hyΩ : y ∈ S.Ω (j - 1) := extSet_subset_Omega S (by omega) hXΩ (by
+          obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
+          have e : sp S.L S.k (i + 1) = (S.L : ℝ) * sp S.L S.k i := by simp only [sp, pow_succ]; ring
+          rw [e, Nat.add_sub_cancel, ← mul_assoc]
+          refine mul_le_mul_of_nonneg_right ?_ (Lattices.sp_pos (k := S.k) S.Lpos i).le
+          rw [mul_comm]
+          exact_mod_cast hR1) hy
+        refine hWn z y (S.Ω_anti (show 1 ≤ j - 1 by omega) hyΩ) ?_
+        rw [hz, dist_self]
+        exact (gridSide_pos S S.mM 1).le
+    have hXW : X ⊆ (centreYc S n mw hmw' hC Y ∩ latSupport S W) := fun y hy => ⟨hXY hy, hnear (subset_extSet S X
+      (mul_nonneg (Nat.cast_nonneg _) (Lattices.sp_pos (k := S.k) S.Lpos j).le) hy)⟩
+    exact ⟨hXY, hTR S Q hSL hSame hϱ h27 hmc hMQ hm1 hR1 ht hn' hγ₀ hc5 hcd hsN hn5 (centreYc S n mw hmw' hC Y ∩ latSupport S W)
+      (tilde S (gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y) ∩ latSupport S W) (centreYc S n mw hmw' hC Y) U A' J K ψ p
+      hUG hB hA'G hb hKG hKs hψG hpG hJ hLS q Ux Ax hUx hAx hqJ hqG hrep (by omega) X hXΩ hXY hXW
+      (fun y hy => ⟨extSet_sub_tilde_centre S n mw hmw' hC hn.le hmn hYL hXY hd hy, hnear hy⟩) (α₀ / 2) (α₁ / 2) (α₀ / 2) hα₀ hα₁ hγα⟩
   · have hcube := actCube_sub_centre S n mw hmw' hC hmn hsub
+    have hcW : ∀ y ∈ DirectAction.cubeX S.L j z, S.ef y ∈ latSupport S W := fun y hy =>
+      ef_mem_latSupport.2 (cubeX_sub_support S hn h27 hML hWn OD hτ hy)
     exact layer_action_bounds hG S hn h27 hML OD U hUG A' ht.le hn'.le (by linarith only [hn5]) hsN hn5 hB hb q Ux
-      Ax hUx hAx hrep hτ hcube (fun y hy => hYt (hcube y hy)) hcube
+      Ax hUx hAx hrep hτ (fun y hy => ⟨hcube y hy, hcW y hy⟩) (fun y hy => ⟨hYt (hcube y hy), hcW y hy⟩) hcube
 
 open RetainedSmallField SequenceOperators in
 /-- **The quadruple of a pair with (a)–(c) is admissible on `Y^♯`** (`prop:localised-action`(vi), proof, "the
@@ -216,23 +240,23 @@ theorem vi_quad_admissible (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
     ∀ (mw RW : ℕ) (hmw' : mw ≤ (oldSeq S n).mM), (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM →
       6 * S.L * (21 * S.L) * S.L ^ m₁ ≤ S.L ^ mw →
     ∀ (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-      (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))),
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)],
     ∀ (ccube cE cGam cGam' γ β βd : ℝ) (RX : ℕ), 0 < cGam' → cGam' ≤ cGam → cGam ≤ cE → cE ≤ ccube →
       ccube ≤ 1 / 48 → 0 < γ → 0 < β → β ≤ βd → βd < 1 →
     ∀ (hmn : S.mM + n ≤ (TT).mT + (TT).k) (Y : Finset (Tor (ellT (TT).L (TT).mT))),
       Y ⊆ (lat_piSide_finite (S := TT) hmn).toFinset →
+    ∀ (W : Set (Site (SequenceAverages.N0 S))), IsWalkSupport S n mw RW ΩD W →
     ∀ (U : Config N (SequenceAverages.N0 S)) (A' : Form1 N (SequenceAverages.N0 S))
       (K : Form2 N (SequenceAverages.N0 S)) (ψ : Form0 N (SequenceAverages.N0 S)) (p : Form1 N (SequenceAverages.N0 S))
       (t n' γ₀ : ℝ), 0 ≤ t →
       (∀ μ x, U μ x ∈ G.carrier) → (∀ μ x, A' μ x ∈ G.lieC) → (∀ μ ν x, K ν μ x = -K μ ν x) →
       -- (a)
       RetainedBaseFieldBounds (S := S) hG
-        (fineSet S (tilde S (gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y))) U t →
+        (fineSet S (tilde S (gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y) ∩ latSupport S W)) U t →
       -- (b)
-      (∀ x ∈ fineSet S (centreYc S n mw hmw' hC Y), vectorBlockSpacing S x * ‖fun μ => A' μ x‖ +
-        vectorBlockSpacing S x ^ 2 * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (aC S) U A' q x‖ ≤ n') →
+      WalkFamilies.FormBoundOn S (fineSet S (centreYc S n mw hmw' hC Y ∩ latSupport S W)) U A' n' →
       -- (c)
-      LocalSizeAt (tilde S (gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y)) U βd γ₀ K ψ p →
+      LocalSizeAt (tilde S (gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y) ∩ latSupport S W) U βd γ₀ K ψ p →
     ∀ (q : PairOn (N := N) S (centreYc S n mw hmw' hC Y))
       (Ux : SupportedConfig S (fineSet S (centreYc S n mw hmw' hC Y)) N)
       (Ax : XBonds S (centreYc S n mw hmw' hC Y) → Mat),
@@ -246,13 +270,14 @@ theorem vi_quad_admissible (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
         ((TT).ef ⁻¹' centreYc S n mw hmw' hC Y) (repQuad S n mw hmw' hC q Ux K ψ p) := by
   obtain ⟨c5', B2', m₁, hc5, hB2, hAA⟩ := argument_admissible_ii_T G hG hGc hconn R₀ hR₀
   refine ⟨c5', B2', m₁, hc5, hB2, ?_⟩
-  intro S n hSL hn hΩ hmT hR2 mw RW hmw' hsz hm1 hC hM hR hD ccube cE cGam cGam' γ β βd RX hcG0 hcG1 hcG2 hcE hc48
-    hγ hβ hββ hβd hmn Y hYL U A' K ψ p t n' γ₀ ht hUG hA'G hK hB hb hLS q Ux Ax hUx hAx hrep h1 h2 h3
+  intro S n hSL hn hΩ hmT hR2 mw RW hmw' hsz hm1 hC hM hR ΩD hD hWD ccube cE cGam cGam' γ β βd RX hcG0 hcG1 hcG2 hcE hc48
+    hγ hβ hββ hβd hmn Y hYL W hWs U A' K ψ p t n' γ₀ ht hUG hA'G hK hB hb hLS q Ux Ax hUx hAx hrep h1 h2 h3
   have hreg := WalkFamilies.baseBounds_argument_regular hG S hR2 ht hB
   have h := (hAA S n hSL hn hΩ hmT mw RW hmw' hsz hm1 hC hM hR hD ccube cE cGam cGam' γ β βd RX hcG0 hcG1 hcG2 hcE
-    hc48 hγ hβ hββ hβd (centreYc S n mw hmw' hC Y) (centreYc_isCubeUnion S n mw hmw' hC hmn hYL) U A' K ψ p
-    ((S.L : ℝ) ^ 3 * t) n' γ₀ hUG hA'G hK hreg.1 hreg.2 hb hLS h1 h2 h3).1
-  exact repQuad_admissible_of_argument S n mw hmw' hC G (hcG1.trans hcG2) hcE U A' K ψ p q Ux Ax hUx hAx hrep h
+    hc48 hγ hβ hββ hβd (centreYc S n mw hmw' hC Y) (centreYc_isCubeUnion S n mw hmw' hC hmn hYL) W hWs U A' K ψ p
+    ((S.L : ℝ) ^ 3 * t) n' γ₀ hUG hA'G hK hreg.1 hreg.2 hb
+    (WalkFamilies.LocalSizeAt.mono (Set.inter_subset_inter_left _ Set.subset_union_left) (hβ.le.trans hββ) hLS) h1 h2 h3).1
+  exact repQuad_admissible_of_argument S n mw hmw' hC G (hcG1.trans hcG2) hcE hWs U A' K ψ p q Ux Ax hUx hAx hrep h
 
 end RetainedUnit
 end CoreLean

@@ -1,8 +1,10 @@
 module
 
+public import CoreLean.LIIk
+public import CoreLean.CubeRealIdentity
+public import CoreLean.NearOrbit
+public import CoreLean.WilsonLoop.Lattice.ConfigHol
 public import CoreLean.NearZone
-public import CoreLean.NearIdentity
-public import CoreLean.NearRep
 
 @[expose] public section
 

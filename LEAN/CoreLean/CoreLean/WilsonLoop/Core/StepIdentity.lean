@@ -21,8 +21,8 @@ points of `T^{(n+1)}` off `Z'^{∼5}_n`, and a bounded Borel function `f` of the
         (𝒥 / 𝒥|_{A=0}) Φ(V_n) dA dW dV^{out}_n`,
 
 where on the right `V_n` is the field `eq:step-field` (`Core/StepField.lean`).  This file defines
-the factors and the terms of the right side, the hypotheses, and states the theorem; its proof is
-the subject of the files which follow.
+the factors and the terms of the right side and the hypotheses; the theorem is
+`HistoryTests.integral_labelTest_eq_sum_step` (`Core/StepIdentityProof.lean`).
 
 ## Main definitions
 
@@ -57,7 +57,6 @@ the subject of the files which follow.
 * `HistoryTests.StepIdentitySetting.aestronglyMeasurable_stepFluctIntegrand`,
   `.aestronglyMeasurable_stepIntegrand`, `.aestronglyMeasurable_stepIntegrand_prod`: the
   integrands are measurable on the domains of the integrals.
-* `HistoryTests.integral_labelTest_eq_sum_step`: **`thm:step-identity`** (`sorry`).
 
 ## Implementation notes
 
@@ -561,6 +560,8 @@ structure StepIdentitySetting [NeZero N] (O : OldTestsConstants) (K : MinimiserC
   /-- A support of the sequence of each region. -/
   W : ∀ Ω : ℓ.newRegions hk,
     (ℓ.stepSeq hyp.numbers.lt_eight_mul_L_mul_R Ω).Support K.eM₁ minimiserSetting.eM₁_le K.R₂
+  /-- The Dirichlet domains `Ω_D` of the operators of the steps to the regions (`def:step-setting`). -/
+  ΩD : ℓ.newRegions hk → Set (Tor (Lattices.ellT C.L C.mT))
   /-- The data of the label on the other layers. -/
   V : Data G C.toScales
   /-- The fixed field. -/
@@ -781,61 +782,6 @@ theorem aestronglyMeasurable_stepIntegrand_prod {f : GField G (C.cellNum (n + 1)
     (ψ := fun p ↦ p) measurable_id' fun _ hp ↦ hp
 
 end StepIdentitySetting
-
-/-! ### The theorem -/
-
-variable {H} in
-/-- **The identity of the step** (Core, `thm:step-identity`, `eq:step-identity`).  In the setting
-of the theorem (`StepIdentitySetting`: the setting of `thm:minimiser`, the numbers of
-`lem:old-tests`, the hypotheses on the parameters, the supports of the new sequences, the data of
-the label, the fixed field `F`, and the case of a step of `thm:fluctuation-coordinates`), let `Φ`
-be a bounded Borel function of the gauge fields of `T^{(n)}`, with values in a real normed space,
-invariant under the gauge transformations of `Label.IsStepGaugeInvariant` on the extensions of `F`
-into the Haar distributed bonds, such that at every field `V_n` at which `χ_n(Ω_n) Φ(V_n) ≠ 0` the
-data of the label with `V_n` satisfy the hypothesis of `lem:old-tests` on their regularity (they
-are regular with the constant `ε' = 2 L² (1 + κ_s) ε̂` on the support of the region of every
-choice of the step; with the hypotheses on the parameters of the setting, this is
-`OldTestsRegular`, `StepIdentitySetting.oldTestsRegular`), and `f` a bounded Borel function of the
-gauge fields of `T^{(n+1)}`.  Then
-
-`∫ f(M(V_n)) χ_n(Ω_n) Φ(V_n) dV_n = Σ_{Ω_{n+1}} Σ_𝖱 stepTerm`,
-
-with `χ_n(Ω_n)` and the factor `χ_n(Ω_n \ Ω^∼_{n+1})` below both with the convention of
-`def:density` (`Label.densityTestRegion`: the cubes of `𝗌_n` in the sets `Y^{∼-6}` of the relic
-regions `(Y, n)` are omitted),
-
-the sums over the regions `Label.newRegions` and over the sets `𝖱` of cubes of `𝗌_{n+1}` in
-`Ω^{∼-1}_{n+1}`, the term (`StepIdentitySetting.term`) being the integral over `V^{out}_n`,
-`W ∈ 𝒲` and the fluctuations `A` on `𝖻^*(Ω_{n+1})` with `g_n ‖A‖_∞ ≤ (π/2) C₁₂ ε_n` of
-
-`f χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)} · χ^{(n)}(Ω^{∼-1}_{n+1} \ 𝖱) χ^{(n)c}(𝖱) χ'_n(S_{n+1}) ·
-  ζ(Ω^c_{n+1}) χ_n(Ω_n \ Ω^∼_{n+1}) e^{-g_n^{-2} 𝐆(Γ_{n+1}, V_n)} · (𝒥 / 𝒥|_{A=0}) Φ(V_n)`
-
-at the field `V_n` of `eq:step-field` (`stepField`).
-
-The proof (Core) inserts the decompositions of unity of the plaquette tests, the gauge fixing and
-the decomposition of the deviation tests, groups the terms by the region, removes the old test
-functions by `lem:old-tests`(i), changes the variables on `𝖻(Ω_{n+1})`
-(`integral_eq_integral_fluctCoord`), and inserts the decomposition of the tests of the
-fluctuation with `lem:old-tests`(iii). -/
-theorem integral_labelTest_eq_sum_step [NeZero N] {O : OldTestsConstants}
-    {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
-    {ℓ : Label C n} {hk : n < C.k} (T : H.StepIdentitySetting O K hr hG eMc ℓ hk)
-    {Φ : GField G (C.cellNum n) → E} (hΦ : StronglyMeasurable Φ) (hΦb : ∃ c, ∀ V', ‖Φ V'‖ ≤ c)
-    (hΦu : ℓ.IsStepGaugeInvariant hk T.F Φ)
-    (hreg : ∀ (σ : ℓ.StepChoice hk) (Vj : ℓ.haarBonds → G.carrier),
-      H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F) • Φ (GField.glue ℓ.haarBonds Vj T.F) ≠ 0 →
-        IsRegularData H.cubeTest.hr ℓ.toDomainSeq (T.support σ).sites
-          (Function.update T.V n (GField.glue ℓ.haarBonds Vj T.F)) (H.newDataConstant T.ε))
-    {f : GField G (C.cellNum (n + 1)) → ℝ} (hf : Measurable f) (hfb : ∃ c, ∀ V', |f V'| ≤ c) :
-    ∫ Vj : ℓ.haarBonds → G.carrier,
-        (f (stepAverage C.toScales H.cubeTest.hr n hk (GField.glue ℓ.haarBonds Vj T.F)) *
-          H.labelTest ℓ (GField.glue ℓ.haarBonds Vj T.F)) • Φ (GField.glue ℓ.haarBonds Vj T.F)
-        ∂(Measure.pi fun _ ↦ haar G) =
-      ∑ Ω : ℓ.newRegions hk,
-        ∑ R ∈ (ℓ.regionInnerCubes Ω).powerset,
-          T.term Ω R f Φ := by
-  sorry
 
 end HistoryTests
 

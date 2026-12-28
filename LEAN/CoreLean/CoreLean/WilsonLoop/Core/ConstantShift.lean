@@ -1,10 +1,8 @@
 module
 
-public import CoreLean.HolomorphicEstimates
-public import CoreLean.CurrentRemainder
 public import CoreLean.UnitFormInverse
+public import CoreLean.VW4e2
 public import CoreLean.SS6c
-public import CoreLean.RetainedPairGeometry
 
 @[expose] public section
 

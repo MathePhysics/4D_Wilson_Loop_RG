@@ -1,10 +1,13 @@
 module
 
+public import CoreLean.BlockInverseWalksFinal
+public import CoreLean.GD14
+public import CoreLean.WalkEnds0
 public import CoreLean.MW4c0
 
 @[expose] public section
 
-/-! # `lem:block-inverse-walks` on the torus with the rate a parameter
+/-! # `lem:block-inverse-walks` on a wide Dirichlet domain `Ω_D` with the rate a parameter
 
 BALABAN_CORE.tex, `lem:block-inverse-walks` (l. 10328). `BlockInverseWalksStatementT` fixes the rate `δ₀ = min(P.rate, 1)`
 existentially (FINDINGS, 9 Dec 2026): its input family of `Y = QGQ^*` must have the rate `δ₀/16` for that `δ₀`, and the family
@@ -31,7 +34,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 open Classical in
-/-- **`lem:block-inverse-walks`** on the torus, for every rate `δ₀ ∈ (0, δ⋆]`. -/
+/-- **`lem:block-inverse-walks`** on a wide Dirichlet domain `Ω_D`, for every rate `δ₀ ∈ (0, δ⋆]`. -/
 def BlockInverseWalksStatementT' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ ccube : ℝ, 0 < ccube → ∀ aw : ℝ, 0 < aw →
   ∃ δs : ℝ, 0 < δs ∧ ∀ δ₀ : ℝ, 0 < δ₀ → δ₀ ≤ δs →
@@ -40,17 +43,17 @@ def BlockInverseWalksStatementT' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   ∀ S : SeqDom, ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
     WalkSetting R₀ m₀ e₀ mw Mst S e m' →
   ∀ (RX RW : ℕ), 32 * S.L ≤ RX → ∀ (hRXW : RX ≤ RW), 27 * ((20 + 2 * RW) * S.L) ≤ S.R →
-  ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
+  ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)],
   let 𝔔u := Qu (hM := hM) (hR := hR) G ccube
   let 𝔔 := QY (hM := hM) (hR := hR) G ccube cE RX
-  let D := S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+  let D := S.ef ⁻¹' ΩD
   let δY := δ₀ / 16
   let Mw : ℝ := (S.L : ℝ) ^ S.mM
   ∀ (CY : ℝ) {I : Type} (ωY : I → RWalk hD RW) (bY : I → ℝ)
     (KY : I → Quad S N → (LBond S → Mat) →L[ℂ] (LBond S → Mat)), 0 ≤ CY →
     IsWalkFamily G (dataKind S) (dataKind S) 𝔔u CY 2 δY ωY bY KY →
     (∀ ι, ∀ c ∈ (ωY ι).cubes, c.2 = 0) → (∀ ι (Φ Φ' : Quad S N), Φ.U = Φ'.U → KY ι Φ = KY ι Φ') →
-    (∀ Φ : Quad S N, Admissible hD RW 𝔔u Set.univ Φ → WalkConfig G S Set.univ aw Φ.U →
+    (∀ Φ : Quad S N, Admissible hD RW 𝔔u Set.univ Φ → WalkConfig G S ΩD aw Φ.U →
       IsWalkExpansion KY Φ (yop S hG D Φ.U)) →
     4 * (S.toContSeq).c1 (1 / 2) (δY / 2) * (Real.sqrt N * ((S.L : ℝ) ^ 7 * (countND RW * CY *
       Real.exp (-(11 * δY * Mw))))) ≤ γb / 8 →
@@ -58,7 +61,7 @@ def BlockInverseWalksStatementT' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   IsLocalDomains G 𝔔 ∧
   -- (i)
   (∀ q Φ, (toDomainsDirichlet S hM hR hD).InD q → Admissible hD RW 𝔔 (enl q (RX + 9)) Φ →
-    let T := sBonds (sq0 (ΩD := Set.univ) q)
+    let T := sBonds (sq0 (ΩD := ΩD) q)
     IsUnit (Fsh hD RW hG γb KY ωY q Φ + compRestr T) ∧
     (Fsh hD RW hG γb KY ωY q Φ).comp (Γsh hD RW hG γb KY ωY q Φ) = restrBonds T ∧
     (Γsh hD RW hG γb KY ωY q Φ).comp (Fsh hD RW hG γb KY ωY q Φ) = restrBonds T ∧
@@ -83,13 +86,12 @@ def BlockInverseWalksStatementT' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
       (∀ j, ∀ c ∈ ((biPW hD hRXW ωY) j).cubes, c.2 = 0 ∨ c.2 = RX) ∧ (∀ j (Φ Φ' : Quad S N), Φ.U = Φ'.U → (biPK hG hD hRXW γb KY ωY) j Φ = (biPK hG hD hRXW γb KY ωY) j Φ') ∧
       IsWalkFamily G (dataKind S) (dataKind S) 𝔔 (8 * Cent * (1 + (S.toContSeq).c1 (1 / 4) (θΓ / 4))) (-2)
         (θΓ / 8) (biPW hD hRXW ωY) b (biPK hG hD hRXW γb KY ωY) ∧
-      ∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → WalkConfig G S Set.univ aw Φ.U →
+      ∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → WalkConfig G S ΩD aw Φ.U →
         ∃ Inv : (LBond S → Mat) →L[ℂ] (LBond S → Mat),
-          (yop S hG D Φ.U + zsum hG γb hD).comp Inv = ContinuousLinearMap.id ℂ _ ∧
-          Inv.comp (yop S hG D Φ.U + zsum hG γb hD) = ContinuousLinearMap.id ℂ _ ∧ IsWalkExpansion (biPK hG hD hRXW γb KY ωY) Φ Inv)
+          IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (yop S hG D Φ.U + zsum hG γb hD) Inv ∧ IsWalkExpansion (biPK hG hD hRXW γb KY ωY) Φ Inv)
 
 open Classical in
-/-- **`lem:block-inverse-walks`** on the torus, for every rate `δ₀ ∈ (0, δ⋆]`. -/
+/-- **`lem:block-inverse-walks`** on a wide Dirichlet domain `Ω_D`, for every rate `δ₀ ∈ (0, δ⋆]`. -/
 theorem block_inverse_walks_T' {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set GLN)) : BlockInverseWalksStatementT' G hG := by
   intro R₀ hL28 β hβ hβ1 ccube hccube aw haw
@@ -113,12 +115,12 @@ theorem block_inverse_walks_T' {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClo
     (max ((R₀.toContSeq).r1 (1 / 2) (δ₀ / 16 / 2)) (max ((R₀.toContSeq).r1 (1 / 4) (θΓ / 2 ^ 3))
       (max ((R₀.toContSeq).r1 (1 / 2) (θΓ / 2 ^ 3)) (8 * 2 ^ 3 * Real.log R₀.L / θΓ))))) with hMst
   refine ⟨m₀, e₀, mw, Mst, cE, γb, θΓ, Cent, hcE, hγb, hδ₀1, hθΓ0, hθΓδ, hCent0, ?_⟩
-  intro S hM hR e m' hme heM hWS RX RW hRX hRXW hsep hD 𝔔u 𝔔 D δY Mw CY I ωY bY KY hCY hY hrad hindep hexp
+  intro S hM hR e m' hme heM hWS RX RW hRX hRXW hsep ΩD hD hWD 𝔔u 𝔔 D δY Mw CY I ωY bY KY hCY hY hrad hindep hexp
     hsmallE
   obtain ⟨hSL, h10, he2, hm0, he0, hmw, h21, hn, hRM21, hMstS⟩ := hWS
   have hWS₀ : WalkSetting R₀ m₀ e₀ mw Mst₀ S e m' :=
     ⟨hSL, h10, he2, hm0, he0, hmw, h21, hn, hRM21, (le_max_left _ _).trans hMstS⟩
-  obtain ⟨⟨h𝔔loc, -⟩, hpairs, -⟩ := hBE S hM hR hme heM hWS₀ RX RW hRX hRXW hsep hD (Or.inl rfl)
+  obtain ⟨⟨h𝔔loc, -⟩, hpairs, -⟩ := hBE S hM hR hme heM hWS₀ RX RW hRX hRXW hsep hD hWD.out
   -- the sizes
   have hSLr : (S.L : ℝ) = R₀.L := by exact_mod_cast hSL
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
@@ -129,7 +131,7 @@ theorem block_inverse_walks_T' {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClo
   have hRM : S.L ≤ S.R * S.L ^ S.mM := L_le_RM hR
   have hR2 : 2 * S.L ≤ S.R := by omega
   have hL28' : 28 ≤ S.L := hSL ▸ hL28
-  have hWide : WideDom S (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))) := fun _ _ _ _ => Set.mem_univ _
+  have hWide : WideDom S (S.ef ⁻¹' ΩD) := Fact.out
   have hδY : 0 < δY := by positivity
   have hδY1 : δY ≤ 1 := by show δ₀ / 16 ≤ 1; linarith
   have hr1 : S.toContSeq.r1 (1 / 2) (P.rate / 8 / 2) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
@@ -140,14 +142,14 @@ theorem block_inverse_walks_T' {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClo
     exact ((le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))).trans hMstRM
   -- (i) at every admissible pair
   have hspecS : ∀ q Φ, (toDomainsDirichlet S hM hR hD).InD q → Admissible hD RW 𝔔 (enl q (RX + 9)) Φ →
-      IsUnit (Fsh hD RW hG γb KY ωY q Φ + compRestr (sBonds (sq0 (ΩD := Set.univ) q))) ∧
-      (Fsh hD RW hG γb KY ωY q Φ).comp (Γsh hD RW hG γb KY ωY q Φ) = restrBonds (sBonds (sq0 (ΩD := Set.univ) q)) ∧
-      (Γsh hD RW hG γb KY ωY q Φ).comp (Fsh hD RW hG γb KY ωY q Φ) = restrBonds (sBonds (sq0 (ΩD := Set.univ) q)) ∧
-      (Γsh hD RW hG γb KY ωY q Φ).comp (restrBonds (sBonds (sq0 (ΩD := Set.univ) q))) =
+      IsUnit (Fsh hD RW hG γb KY ωY q Φ + compRestr (sBonds (sq0 (ΩD := ΩD) q))) ∧
+      (Fsh hD RW hG γb KY ωY q Φ).comp (Γsh hD RW hG γb KY ωY q Φ) = restrBonds (sBonds (sq0 (ΩD := ΩD) q)) ∧
+      (Γsh hD RW hG γb KY ωY q Φ).comp (Fsh hD RW hG γb KY ωY q Φ) = restrBonds (sBonds (sq0 (ΩD := ΩD) q)) ∧
+      (Γsh hD RW hG γb KY ωY q Φ).comp (restrBonds (sBonds (sq0 (ΩD := ΩD) q))) =
         Γsh hD RW hG γb KY ωY q Φ ∧
-      (restrBonds (sBonds (sq0 (ΩD := Set.univ) q))).comp (Γsh hD RW hG γb KY ωY q Φ) =
+      (restrBonds (sBonds (sq0 (ΩD := ΩD) q))).comp (Γsh hD RW hG γb KY ωY q Φ) =
         Γsh hD RW hG γb KY ωY q Φ ∧
-      ∀ (c c' : LBond S), c ∈ sBonds (sq0 (ΩD := Set.univ) q) → c' ∈ sBonds (sq0 (ΩD := Set.univ) q) →
+      ∀ (c c' : LBond S), c ∈ sBonds (sq0 (ΩD := ΩD) q) → c' ∈ sBonds (sq0 (ΩD := ΩD) q) →
         ∀ Z : Mat, ‖entry (Γsh hD RW hG γb KY ωY q Φ) c c' Z‖ ≤
           Real.sqrt N * ((c.ac ^ 3)⁻¹ * c'.ac) *
             (2 / γb * Real.exp (-(θΓ * dB S (layerInitialCenter c) (layerInitialCenter c')))) * ‖Z‖ := by
@@ -163,20 +165,20 @@ theorem block_inverse_walks_T' {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClo
     exact hspec
   -- (i) in the form of `lem:parametrix-walks`
   have hspec' : ∀ q Φ, (toDomainsDirichlet S hM hR hD).InD q → Admissible hD RW 𝔔 (enl q (RX + 9)) Φ →
-      IsUnit (Fsh hD RW hG γb KY ωY q Φ + compRestr (sBonds (sq0 (ΩD := Set.univ) q))) ∧
-      (Fsh hD RW hG γb KY ωY q Φ).comp (Γsh hD RW hG γb KY ωY q Φ) = restrBonds (sBonds (sq0 (ΩD := Set.univ) q)) ∧
-      (Γsh hD RW hG γb KY ωY q Φ).comp (Fsh hD RW hG γb KY ωY q Φ) = restrBonds (sBonds (sq0 (ΩD := Set.univ) q)) ∧
-      (Γsh hD RW hG γb KY ωY q Φ).comp (restrBonds (sBonds (sq0 (ΩD := Set.univ) q))) =
+      IsUnit (Fsh hD RW hG γb KY ωY q Φ + compRestr (sBonds (sq0 (ΩD := ΩD) q))) ∧
+      (Fsh hD RW hG γb KY ωY q Φ).comp (Γsh hD RW hG γb KY ωY q Φ) = restrBonds (sBonds (sq0 (ΩD := ΩD) q)) ∧
+      (Γsh hD RW hG γb KY ωY q Φ).comp (Fsh hD RW hG γb KY ωY q Φ) = restrBonds (sBonds (sq0 (ΩD := ΩD) q)) ∧
+      (Γsh hD RW hG γb KY ωY q Φ).comp (restrBonds (sBonds (sq0 (ΩD := ΩD) q))) =
         Γsh hD RW hG γb KY ωY q Φ ∧
-      (restrBonds (sBonds (sq0 (ΩD := Set.univ) q))).comp (Γsh hD RW hG γb KY ωY q Φ) =
+      (restrBonds (sBonds (sq0 (ΩD := ΩD) q))).comp (Γsh hD RW hG γb KY ωY q Φ) =
         Γsh hD RW hG γb KY ωY q Φ ∧
-      ∀ c c' Z, c ∈ sBonds (sq0 (ΩD := Set.univ) q) → c' ∈ sBonds (sq0 (ΩD := Set.univ) q) →
+      ∀ c c' Z, c ∈ sBonds (sq0 (ΩD := ΩD) q) → c' ∈ sBonds (sq0 (ΩD := ΩD) q) →
         ‖entry (Γsh hD RW hG γb KY ωY q Φ) c c' Z‖ ≤
           Cent * vectorBlockSpacing S (cm c) ^ (-2 : ℤ) * Real.exp (-(θΓ * S.dF (cm c) (cm c'))) * ‖Z‖ := by
     intro q Φ hq hΦ
     obtain ⟨u1, u2, u3, u4, u5, u6⟩ := hspecS q Φ hq hΦ
     refine ⟨u1, u2, u3, u4, u5, fun c c' Z hc hc' => ?_⟩
-    have hsp := spacing_inv_le hD hq hR2 hRM2 (mem_sBonds_sq0_univ.mp hc) (mem_sBonds_sq0_univ.mp hc')
+    have hsp := spacing_inv_le hD hq hR2 hRM2 (mem_sBonds_sq0 hc).2 (mem_sBonds_sq0 hc').2
     have hd : dB S (layerInitialCenter c) (layerInitialCenter c') = S.dF (cm c) (cm c') := by
       rw [dB, layerInitialCenter_val S hRM, layerInitialCenter_val S hRM]
     have he := u6 c c' hc hc' Z

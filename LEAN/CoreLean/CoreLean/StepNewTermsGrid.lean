@@ -48,8 +48,8 @@ lemma refSite_mem_TL (S : SeqDom) (j : ℕ) (c : (scaleGrid S j).Idx) :
 /-- **The family of `log(Γ_S/γ_r)`** of two steps on the sequences of a grid map (stated for the bundled grid, whose fields are
 not unfolded). -/
 theorem famL_grid (W : GridMaps.WGrid) {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {γ CD CD' : ℝ}
-    {hj : W.n + 1 ≤ W.S.k} {hj' : W.n + 1 ≤ W.S'.k} (A : ActStep hG rM F hj W.hmw W.hC γ CD)
-    (A' : ActStep hG rM F hj' W.hmw' W.hC' γ CD') {Sb : Set (Fin 4 × Site (nn (hS W.S) W.S.mT W.S.k W.n))}
+    {hj : W.n + 1 ≤ W.S.k} {hj' : W.n + 1 ≤ W.S'.k} (A : ActStep hG rM F hj W.hmw W.hC W.ΩD γ CD)
+    (A' : ActStep hG rM F hj' W.hmw' W.hC' W.ΩD' γ CD') {Sb : Set (Fin 4 × Site (nn (hS W.S) W.S.mT W.S.k W.n))}
     {Sb' : Set (Fin 4 × Site (nn (hS W.S') W.S'.mT W.S'.k W.n))} (hSb : Sb ⊆ bStarO W.S W.n) (hSb' : Sb' ⊆ bStarO W.S' W.n)
     (hcorr : W.SbCorr Sb Sb') (hO : W.InRegion) (hB : W.Built) (hΩ : W.S.Ω (W.n + 2) = ∅) (hΩ' : W.S'.Ω (W.n + 2) = ∅)
     (hRX : 32 * W.S.L ≤ F.RX) (hRWX : F.RW ≠ F.RX) (hγ : 0 < γ) (hγr : 0 < F.γr) (hT : 10 * W.S.L ^ W.S.mM < W.S.L ^ W.S.mT)
@@ -64,9 +64,9 @@ theorem famL_grid (W : GridMaps.WGrid) {G : GaugeGroup N} {hG : G.LieInput} {rM 
   have h2 := A'.size
   -- the terms are long, and the proofs in them are substituted, so that they are not unfolded in a comparison
   have key : ∀ (m' e : ℕ) (_ : W.m' = m') (_ : W.e = e) (hme : m' + 1 ≤ e)
-      (hM : 12 ≤ W.T.L ^ W.T.mM) (hR : 12 * W.T.L ≤ W.T.R) (hD : GridDirichlet W.T hM hR (Set.univ : Set (Tor (ellT W.T.L W.T.mT))))
+      (hM : 12 ≤ W.T.L ^ W.T.mM) (hR : 12 * W.T.L ≤ W.T.R) (hD : GridDirichlet W.T hM hR W.ΩD)
       (heM : e + 1 ≤ W.T.mM) (hM' : 12 ≤ W.T'.L ^ W.T'.mM) (hR' : 12 * W.T'.L ≤ W.T'.R)
-      (hD' : GridDirichlet W.T' hM' hR' (Set.univ : Set (Tor (ellT W.T'.L W.T'.mT)))) (heM' : e + 1 ≤ W.T'.mM)
+      (hD' : GridDirichlet W.T' hM' hR' W.ΩD') (heM' : e + 1 ≤ W.T'.mM)
       (_ : UnitPieces (hmw := W.hmw) (hC := W.hC) (hM := hM) (hR := hR) hG hD hme heM F.RW F.RX F.hRW F.hRXW F.ccube F.cE
         F.cGam F.cGam' F.cGam'U γ F.β F.aw rM F.γr F.γbF F.γbU F.CU F.δU CD F.δI F.CinvU F.γf Sb)
       (_ : UnitPieces (hmw := W.hmw') (hC := W.hC') (hM := hM') (hR := hR') hG hD' hme heM' F.RW F.RX F.hRW F.hRXW F.ccube F.cE
@@ -92,8 +92,8 @@ theorem famL_grid (W : GridMaps.WGrid) {G : GaugeGroup N} {hG : G.LieInput} {rM 
 
 /-- **`lem:walk-locality` for the family of `log(Γ_S/γ_r)`** (stated for the bundled grid, whose fields are not unfolded). -/
 theorem locL_grid (W : GridMaps.WGrid) {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {γ CD CD' : ℝ}
-    {hj : W.n + 1 ≤ W.S.k} {hj' : W.n + 1 ≤ W.S'.k} (A : ActStep hG rM F hj W.hmw W.hC γ CD)
-    (A' : ActStep hG rM F hj' W.hmw' W.hC' γ CD') {Sb : Set (Fin 4 × Site (nn (hS W.S) W.S.mT W.S.k W.n))}
+    {hj : W.n + 1 ≤ W.S.k} {hj' : W.n + 1 ≤ W.S'.k} (A : ActStep hG rM F hj W.hmw W.hC W.ΩD γ CD)
+    (A' : ActStep hG rM F hj' W.hmw' W.hC' W.ΩD' γ CD') {Sb : Set (Fin 4 × Site (nn (hS W.S) W.S.mT W.S.k W.n))}
     {Sb' : Set (Fin 4 × Site (nn (hS W.S') W.S'.mT W.S'.k W.n))} (hT : 10 * W.S.L ^ W.S.mM < W.S.L ^ W.S.mT)
     (hT' : 10 * W.S'.L ^ W.S'.mM < W.S'.L ^ W.S'.mT)
     (hF : FamTransport W.inn.τ W.inn.hk W.inn.transportD W.inn.transportD (F.dom G γ (T := W.T) W.n (hM := A.hM) (hR := A.hR))
@@ -110,7 +110,7 @@ namespace ActGrid
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S S' : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {hj' : n + 1 ≤ S'.k} {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
   {hmw' : mw ≤ (oldSeq S' n).mM} {hC' : RetainedBaseCells (oldSeq S' n) mw} {γ CD CD' : ℝ}
-  {A : ActStep hG rM F hj hmw hC γ CD} {A' : ActStep hG rM F hj' hmw' hC' γ CD'}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] {A : ActStep hG rM F hj hmw hC ΩD γ CD} {ΩD' : Set (Tor (ellT S'.L S'.mT))} [Fact (S'.IsWide ΩD')] {A' : ActStep hG rM F hj' hmw' hC' ΩD' γ CD'}
   {P : Finset (scaleGrid S (n + 1)).Idx} (D : ActGrid A A' P)
 
 include D in
@@ -206,6 +206,9 @@ def ptGrid (Br : ℝ) (hBr : 1 ≤ Br) : PairTerms.PTGrid (X.pset Br hBr) (X.gs 
     rwa [show 𝒢.S.mM + n + 1 = 𝒢.S.mM + 1 + n by omega] at h1
   hO := m.E.sub
   hO' := m.E.sub'
+  ΩD' := 𝒢'.ΩD
+  hWd' := 𝒢'.isWide
+  hD' := X'.A.hD
 
 /-- The bonds of the family of the determinant are the bonds of `S`. -/
 lemma mem_det_Sset (Y : FluctStep 𝔫 𝒢 𝒞) (Br : ℝ) (hBr : 1 ≤ Br) (b : LBond (walkSeq 𝒢.S n 𝔫.mw Y.hmw Y.hC)) :
@@ -252,7 +255,7 @@ end StepMap
 
 /-- **`thm:small-field-step`(ii), the terms in a region.** Let `m` be a grid map `τ` between two steps with the same numbers on a
 polymer `W ⊆ Λ`, with `τ(W) ⊆ Λ'` and with corresponding terms of the old action, and let `q` be a pair of the space of `W` and `q'` its
-transport. Then `q'` belongs to the space of `τ(W)`; the sum of the terms `𝐄^{(n+1)}(W, q, z)` over the points `z` of `T^{(n+1)}` in `W`
+transport, both arguments of the classes of the old terms. Then `q'` belongs to the space of `τ(W)`; the sum of the terms `𝐄^{(n+1)}(W, q, z)` over the points `z` of `T^{(n+1)}` in `W`
 is the sum of the three terms of the second step at `(τ(W), q')`; and the terms of the families of the two steps agree. -/
 theorem new_terms_region {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hN : 1 ≤ N) (R₀ : SeqDom) (hR₀ : 28 ≤ R₀.L)
@@ -264,8 +267,8 @@ theorem new_terms_region {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.
       𝔫.F.cGam ≤ c₀ → 𝔫.γ ≤ γ₀ → P₀.ϱ ≤ ν.layer.ϱb → 2 * (27 + R₀.L) * R₀.L ^ ν.mc ≤ R₀.L ^ mM →
       ∀ {W : Finset (scaleGrid 𝒢.S (n + 1)).Idx} (m : StepMap X X' 𝒱 W), (scaleGrid 𝒢.S (n + 1)).Conn W →
       ∀ {Br : ℝ} (hBr : 1 ≤ Br), Br ≤ 𝒢.Q.Br → ∀ {a₀ a₁ : ℝ}, X.SpaceRadii Br a₀ a₁ →
-      ∀ q ∈ pairSpace₂ (𝒢.Q.withBr Br hBr) (n + 1) (X.gs W) a₀ a₁, ∀ q' : PairOn (N := N) 𝒢'.S (X'.gs (m.im W)),
-      PairCorr 𝒢 𝒢' m.τ q q' → m.PairGood q → m.DetGood Br hBr q →
+      ∀ q U A', PairSpaceRep (𝒢.Q.withBr Br hBr) (n + 1) (X.gs W) a₀ a₁ a₀ q U A' → PairArgs 𝒢.OD 𝒞.T (X.gs W) q U →
+      ∀ q' : PairOn (N := N) 𝒢'.S (X'.gs (m.im W)), PairCorr 𝒢 𝒢' m.τ q q' → ArgsCarried 𝒞' m.τ (X'.gs (m.im W)) q U → m.PairGood q → m.DetGood Br hBr q →
       q' ∈ pairSpace₂ (𝒢'.Q.withBr Br hBr) (n + 1) (X'.gs (m.im W)) a₀ a₁ ∧
       ∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1) ∩ X.gs W), X.newE 𝒱 Br hBr (X.gs W) q z =
         X'.stepSum 𝒱 Br hBr (X'.gs (m.im W)) q' ∧
@@ -273,14 +276,15 @@ theorem new_terms_region {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.
   obtain ⟨c₀, hc₀, r, hr, H₂⟩ := det_terms hG hGc hconn hN R₀ hR₀
   obtain ⟨γ₀, hγ₀, H₁⟩ := activity_locality hG hGc hconn R₀ P₀ hP₀ hh hPG
   refine ⟨c₀, hc₀, min γ₀ (Real.log (1 + r) / 3), lt_min hγ₀ (div_pos (Real.log_pos (by linarith only [hr.pos])) (by norm_num)), ?_⟩
-  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀ 𝔫 𝒢 𝒢' 𝒞 𝒞' X X' 𝒱 hc hγ hϱ hM W m hWc Br hBr hQ a₀ a₁ hR q hq q' hqq hgood hgoodD
+  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀ 𝔫 𝒢 𝒢' 𝒞 𝒞' X X' 𝒱 hc hγ hϱ hM W m hWc Br hBr hQ a₀ a₁ hR q U A' hrep ha q' hqq hca hgood hgoodD
+  have hq : q ∈ pairSpace₂ (𝒢.Q.withBr Br hBr) (n + 1) (X.gs W) a₀ a₁ := ⟨U, A', hrep⟩
   have hR' : X'.SpaceRadii Br a₀ a₁ :=
     ⟨hR.pos₀, hR.pos₁, by rw [StepGrid.L_same 𝒢 𝒢', StepGrid.mM_same 𝒢 𝒢']; exact hR.sum, hR.seven, hR.three, hR.five⟩
   have hj : n + 1 ≤ 𝒢.S.k := 𝒢.step.lt_k
   have hj' : n + 1 ≤ 𝒢'.S.k := 𝒢'.step.lt_k
   have hW := Finset.Subset.refl W
   have hγr := hγ.trans (min_le_right _ _)
-  obtain ⟨hq'm, -, hEp⟩ := H₁ X X' 𝒱 (hγ.trans (min_le_left _ _)) hϱ hM m hBr hQ hR q hq q' hqq hgood
+  obtain ⟨hq'm, -, hEp⟩ := H₁ X X' 𝒱 (hγ.trans (min_le_left _ _)) hϱ hM m hBr hQ hR q U A' hrep ha q' hqq hca hgood
   have hWd : IsLocDomain 𝒢.S (n + 1) (X.gs W) := isLocDomain_gset hj hWc
   have hWd' : IsLocDomain 𝒢'.S (n + 1) (X'.gs (m.im W)) := isLocDomain_gset hj' ((m.im_conn hW).2 hWc)
   have hWn : W.Nonempty := by

@@ -1,11 +1,12 @@
 module
 
+public import CoreLean.SecondOperatorWalksIII
 public import CoreLean.SOWFamilies
 
 @[expose] public section
 
 /-!
-# `cor:landau-block-inverse` and `lem:second-operator-walks` on the torus: the statement
+# `cor:landau-block-inverse` and `lem:second-operator-walks` on a wide Dirichlet domain `Ω_D`: the statement
 
 BALABAN_CORE.tex, `cor:landau-block-inverse` (l. 10363) and `lem:second-operator-walks` (l. 10439), the top-level
 statement in the setting of `MinimiserWalksStatementX`, with the constants of the core: after the block size `M_w`
@@ -33,7 +34,7 @@ open Classical in
 /-- **The conclusions of `cor:landau-block-inverse` and `lem:second-operator-walks`** on one sequence `S` of the torus
 with the Dirichlet data `hD`, at the constants of the statement. -/
 def SOWConclusion (G : GaugeGroup N) (hG : G.LieInput) {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW RX : ℕ)
+    {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW RX : ℕ)
     (β γ ccube cE aw δ₀ θΓ γb CQ Cπ Kπ Clf Cinv Bw' CG : ℝ)
     {IG IΔ IY IV IP IPd : Type} (ωG : IG → RWalk hD RW) (KG : IG → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ] Form1 N (SequenceAverages.N0 S))
     (ωΔ : IΔ → RWalk hD RW) (KΔ : IΔ → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ] Form1 N (SequenceAverages.N0 S))
@@ -43,7 +44,7 @@ def SOWConclusion (G : GaugeGroup N) (hG : G.LieInput) {S : SeqDom} {hM : 12 ≤
     (ωP : IP → RWalk hD RW) (KP : IP → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ] Form1 N (SequenceAverages.N0 S))
     (ωPd : IPd → RWalk hD RW) (KPd : IPd → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ] Form1 N (SequenceAverages.N0 S)) : Prop :=
   let 𝔔 := QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β
-  let D := S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+  let D := S.ef ⁻¹' ΩD
   let E := LBond S → Mat
   let F1 := Form1 N (SequenceAverages.N0 S)
   let E3 := Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)
@@ -78,7 +79,7 @@ def SOWConclusion (G : GaugeGroup N) (hG : G.LieInput) {S : SeqDom} {hM : 12 ≤
   let Gv := fun Φ : Quad S N => GsD S hG (fun _ => True) lg Φ.U 1 D (PairConcrete.aC_ne S)
   let Zπ := fun Φ : Quad S N => (Qa Φ).comp ((LinearMap.toContinuousLinearMap (gpiD hG D Φ - Gv Φ)).comp (Qsa Φ))
   let Zc := fun Φ : Quad S N => (Qa Φ).comp ((LinearMap.toContinuousLinearMap (gcD hG D Φ - Gv Φ)).comp (Qsa Φ))
-  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ aw Φ.U ∧
+  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S ΩD aw Φ.U ∧
     (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC
   -- the families of `cor:landau-block-inverse` (`𝒵_π = Q(G_π - G)Q^*` and `(Y + 𝒵 + 𝒵_π)^{-1}`)
   let ωZπ := trip3W (walkZ hD RW) ωPd (walkZ hD RW)
@@ -124,11 +125,10 @@ def SOWConclusion (G : GaugeGroup N) (hG : G.LieInput) {S : SeqDom} {hM : 12 ≤
     IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CXinv (-2) (δD / 8) ωIπ b KIπ ∧
     (∀ j Φ (f f' : E), (∀ c : LBond S, cm c ∈ enl (ωIπ j).last.1 0 → f c = f' c) → KIπ j Φ f = KIπ j Φ f') ∧
     ∀ Φ, good Φ → ∃ Inv : E →L[ℂ] E,
-      (yop S hG D Φ.U + zsum hG γb hD + Zπ Φ).comp Inv = ContinuousLinearMap.id ℂ E ∧
-      Inv.comp (yop S hG D Φ.U + zsum hG γb hD + Zπ Φ) = ContinuousLinearMap.id ℂ E ∧
+      IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (yop S hG D Φ.U + zsum hG γb hD + Zπ Φ) Inv ∧
       IsWalkExpansion KIπ Φ Inv ∧
-      cinv (piFun hG (LBond S)) (Qseq S (fun _ => True) lg Φ.U ∘ₗ gpiD hG D Φ ∘ₗ QseqStar S (fun _ => True) lg Φ.U) =
-        (Inv : E →ₗ[ℂ] E) * piFun hG (LBond S)) ∧
+      cinv (BlockFormDirichlet.piRet hG S ΩD) (Qseq S (fun _ => True) lg Φ.U ∘ₗ gpiD hG D Φ ∘ₗ QseqStar S (fun _ => True) lg Φ.U) =
+        (Inv : E →ₗ[ℂ] E) * BlockFormDirichlet.piRet hG S ΩD) ∧
   -- `lem:second-operator-walks`(i)
   (∀ Φ, good Φ → IsUnit (ckern (piF1 hG D)
     (DeltaAD S hG (fun _ => True) lg Φ.U 1 D (PairConcrete.aC_ne S) - delta2D hG D Φ))) ∧
@@ -146,11 +146,10 @@ def SOWConclusion (G : GaugeGroup N) (hG : G.LieInput) {S : SeqDom} {hM : 12 ≤
     IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CXI (-2) (δDc / 8) ωI b KI ∧
     (∀ j Φ (f f' : E), (∀ c : LBond S, cm c ∈ enl (ωI j).last.1 0 → f c = f' c) → KI j Φ f = KI j Φ f') ∧
     ∀ Φ, good Φ → ∃ Inv : E →L[ℂ] E,
-      (yop S hG D Φ.U + zsum hG γb hD + Zc Φ).comp Inv = ContinuousLinearMap.id ℂ E ∧
-      Inv.comp (yop S hG D Φ.U + zsum hG γb hD + Zc Φ) = ContinuousLinearMap.id ℂ E ∧
+      IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (yop S hG D Φ.U + zsum hG γb hD + Zc Φ) Inv ∧
       IsWalkExpansion KI Φ Inv ∧
-      cinv (piFun hG (LBond S)) (Qseq S (fun _ => True) lg Φ.U ∘ₗ gcD hG D Φ ∘ₗ QseqStar S (fun _ => True) lg Φ.U) =
-        (Inv : E →ₗ[ℂ] E) * piFun hG (LBond S)) ∧
+      cinv (BlockFormDirichlet.piRet hG S ΩD) (Qseq S (fun _ => True) lg Φ.U ∘ₗ gcD hG D Φ ∘ₗ QseqStar S (fun _ => True) lg Φ.U) =
+        (Inv : E →ₗ[ℂ] E) * BlockFormDirichlet.piRet hG S ΩD) ∧
   -- (iii)
   (∃ b : (IG ⊕ ProdIdx ωC ωG) ⊕ ProdIdx ωB ωF3 → ℝ,
     IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) 𝔔 ((Bw' + θc') + C4 (Bw' + θc')) 1
@@ -189,8 +188,7 @@ def SOWConclusion (G : GaugeGroup N) (hG : G.LieInput) {S : SeqDom} {hM : 12 ≤
     IsWalkFamily G (dataKind S) (fieldKind1 β) 𝔔 CH0 (-1) (θΓ / 2 ^ 5) (trip3W ωG (walkZ hD RW) ωY) b KH0 ∧
     (∀ ι (Φ Φ' : Quad S N), Φ.U = Φ'.U → KH0 ι Φ = KH0 ι Φ') ∧
     ∀ Φ, good Φ → ∃ Inv : E →L[ℂ] E,
-      (yop S hG D Φ.U + zsum hG γb hD).comp Inv = ContinuousLinearMap.id ℂ E ∧
-      Inv.comp (yop S hG D Φ.U + zsum hG γb hD) = ContinuousLinearMap.id ℂ E ∧
+      IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (yop S hG D Φ.U + zsum hG γb hD) Inv ∧
       IsWalkExpansion KH0 Φ ((LinearMap.toContinuousLinearMap (Gv Φ)).comp ((Qsa Φ).comp Inv))
 
 open Classical in
@@ -208,7 +206,7 @@ def SOWmBody (G : GaugeGroup N) (hG : G.LieInput) (R₀ : SeqDom) (β : ℝ) (RW
     21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
     27 * ((20 + 2 * RW) * S.L) ≤ S.R →
   ∀ (RX : ℕ), 32 * S.L ≤ RX → ∀ (hRXW : RX ≤ RW),
-  ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
+  ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)],
     -- the families of `G` (lifted, reset), `Y⁻¹`, `(QG_πQ^* + 𝒵)^{-1}`, `𝒯` and `Δ^{(2)}` on the families of the
     -- inputs (`gwsW`, `gwsK`, `tKQ`, `tKQs`, `tωPd`, `tKPd`, `tωW`, `tKW`), by their names in `SOWFamilies`
     SOWConclusion G hG hD RW RX β γ ccube cE aw δ₀ θΓ γb CQ Cπ Kπ Clf Cinv Bw' CG (tωG hD hRW) (tKG hme heM hD G hG)
@@ -217,7 +215,7 @@ def SOWmBody (G : GaugeGroup N) (hG : G.LieInput) (R₀ : SeqDom) (β : ℝ) (RW
       (tKP hme heM hD G hG RW hRW) (tωPd hD RW hRW) (tKPd hme heM hD G hG RW hRW)
 
 open Classical in
-/-- **`cor:landau-block-inverse` and `lem:second-operator-walks`** on the torus (see the module documentation). -/
+/-- **`cor:landau-block-inverse` and `lem:second-operator-walks`** on a wide Dirichlet domain `Ω_D` (see the module documentation). -/
 def SecondOperatorWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ) (hRW : 2 ≤ RW),
   ∃ (m₀ e₀ mw : ℕ) (aw ccube cE δ₀ θΓ γb : ℝ), 0 < aw ∧ 0 < ccube ∧ 0 < cE ∧ cE ≤ ccube ∧ ccube ≤ 1 / 256 ∧

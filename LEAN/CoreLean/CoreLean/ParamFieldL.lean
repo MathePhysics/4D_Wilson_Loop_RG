@@ -1,11 +1,8 @@
 module
 
+public import CoreLean.SA2b
+public import CoreLean.ParamBackground
 public import CoreLean.ParamFieldK
-public import CoreLean.DW2a
-public import CoreLean.GWG2
-public import CoreLean.SupW2
-public import CoreLean.ContourGauge
-public import CoreLean.LocalUnitsEnvelopes
 
 @[expose] public section
 

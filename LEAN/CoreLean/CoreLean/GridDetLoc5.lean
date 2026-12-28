@@ -90,10 +90,10 @@ lemma Ω_succ_empty' : G.T'.Ω (G.n + 1) = ∅ := by
   rw [walkSeq_Ω, RetainedUnit.oldSeq_Ω_gt G.S' (Nat.lt_succ_self _)]
   rfl
 
-/-- **In the region `𝒪` a good cube has the level `n`** (`inD_cubeMap`). -/
+/-- **In the region `𝒪` a good cube has the level `n`** (`level_eq_of_inD`). -/
 lemma good_level_eq (hO : G.InRegion) {c : Cube G.T G.hM G.hR} (hc : G.Good c) : (c.1 : ℕ) = G.n :=
-  (inD_cubeMap G.S G.S' G.hn G.hn' G.hk G.hL G.mw G.hmw G.hmw' G.hC G.hC' G.hR4 G.hR4' G.hD G.hD' G.τ hO
-    (fun x hx => (G.hOcorr x hx).2 (hO x hx)) c hc.1 fun x hx => hc.2 (enl_mono c (by norm_num) hx)).1
+  level_eq_of_inD G.S G.hn G.mw G.hmw G.hC G.hR4 G.hD c hc.1
+    (hO _ (hc.2 (enl_mono c (by norm_num) (ciSite_mem_enl c 0))))
 
 /-- **`cor:determinant-locality`**, in the hypotheses of the core, at a quadruple `Φ` admissible on a set `W ⊂ X`
 which contains `X(ω)` for every walk with `X⁺(ω)` in the cells of `X`, and whose image contains `X(ω')` for every walk

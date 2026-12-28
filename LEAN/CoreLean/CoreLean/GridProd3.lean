@@ -1,6 +1,10 @@
 module
 
-public import CoreLean.GridHess
+public import CoreLean.SBW51
+public import CoreLean.GridFam
+public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+public import Mathlib.MeasureTheory.Measure.Complex
+public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
 
 @[expose] public section
 

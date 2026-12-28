@@ -188,7 +188,7 @@ theorem cubeOK_of_region {N : ℕ} (U : Config N (SequenceAverages.N0 G.T)) (U' 
   have hPn : G.S.L ^ (G.mw + (c.1 : ℕ)) ≤ G.S.L ^ (G.mw + G.n) := Nat.pow_le_pow_right G.S.Lpos (by omega)
   have hsm := G.hsm
   have hsm' := G.hsm'
-  have hc' := (G.τ.inD_cubeMap_iff G.hk G.hL rfl G.hD G.hD' G.hcorr c (by omega) h0
+  have hc' := (G.τ.inD_cubeMap_iff G.hk G.hL rfl G.hD G.hD' G.hcorr G.hDcorr c (by omega) h0
     (by show 2 * G.S.L ^ (G.mw + (c.1 : ℕ)) < _; omega) (by show 2 * G.S.L ^ (G.mw + (c.1 : ℕ)) < _; omega)).2 hc
   refine ⟨hc, hc', hlev, hsub (refSite_mem_enl c 9), hsub (ciSite_mem_enl c 9), fun w hw => ?_⟩
   have hP : ((G.T.L ^ (G.T.mM + (c.1 : ℕ)) : ℕ) : ℤ) = ((G.S.L ^ (G.mw + (c.1 : ℕ)) : ℕ) : ℤ) := rfl
@@ -321,7 +321,7 @@ theorem pre_cube (c' : Cube G.T' G.hM' G.hR') (hc' : (toDomainsDirichlet _ G.hM'
   have hsm' := G.hsm'
   have h0c : enl c 0 ⊆ G.X := fun z hz => hsub (enl_mono c (by norm_num) hz)
   have hPc' : G.S.L ^ (G.mw + (c.1 : ℕ)) ≤ G.S.L ^ (G.mw + G.n) := by rw [hlevc]; exact hPn
-  refine ⟨c, hcc, (G.τ.inD_cubeMap_iff G.hk G.hL rfl G.hD G.hD' G.hcorr c (by omega) h0c
+  refine ⟨c, hcc, (G.τ.inD_cubeMap_iff G.hk G.hL rfl G.hD G.hD' G.hcorr G.hDcorr c (by omega) h0c
     (by show 2 * G.S.L ^ (G.mw + (c.1 : ℕ)) < _; omega) (by show 2 * G.S.L ^ (G.mw + (c.1 : ℕ)) < _; omega)).1
     (by rw [show G.τ.cubeMap G.hk c = c' from hcc]; exact hc'), hsub⟩
 

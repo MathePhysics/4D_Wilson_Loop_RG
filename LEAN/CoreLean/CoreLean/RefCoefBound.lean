@@ -37,7 +37,7 @@ theorem ref_abs_le (hG : G.LieInput) {R₀ : SeqDom} {P₀ : DerivedConstants hG
     (S : SeqDom) (Q : PairSetting hG S) (hSL : S.L = R₀.L) (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
     (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) (hβd : Q.βd ≤ Q.P.βb) {j : ℕ} (hj1 : 1 ≤ j) (hj : j ≤ S.k)
     (c : ZoneChart S Q univ j hj) {α₀ α₁ E₀ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a₆) (hα₁a : α₁ ≤ a₆)
-    (hE₀ : 0 < E₀) (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ) (T : RegularTerms Q j α₀ α₁ E₀ κ) {β ℓr : ℝ}
+    (hE₀ : 0 < E₀) (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ) (T : OldFamily Q j α₀ α₁ E₀ κ) {β ℓr : ℝ}
     (hℓr : 0 ≤ ℓr) (hRef : IsRefCoefficient a₆ C₂₀ δ Ct Cs S Q hj c T β ℓr) :
     |β| ≤ refCb C₂₀ δ Ct Cs (min α₀ α₁) * ((S.L : ℝ) ^ S.mM) ^ 10 * E₀ := by
   have hsp := sp_pos' (S := S) j

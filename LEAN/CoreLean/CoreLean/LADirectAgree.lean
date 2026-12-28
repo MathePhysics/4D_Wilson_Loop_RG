@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.LAIIF5
+public import CoreLean.LAKfCarried
 
 @[expose] public section
 

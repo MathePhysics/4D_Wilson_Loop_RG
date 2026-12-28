@@ -8,6 +8,7 @@ the activities have the property (i) of `lem:second-entry`.
 -/
 module
 
+public import CoreLean.SecondEntry21
 public import CoreLean.SecondEntry22
 public import CoreLean.SecondEntry20
 public import CoreLean.SecondEntry23
@@ -32,7 +33,7 @@ variable {N : ℕ} [NeZero N]
 section UIP
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {G : GaugeGroup N} (hG : G.LieInput)
-  (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {RW : ℕ}
+  {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
 
 /-- **The family of the parametrix of a family which reads the configuration only** reads the configuration only, on local
 domains which do so. -/
@@ -78,7 +79,7 @@ set_option hygiene false in
 local notation "WT" => walkSeq S n mw hmw hC
 
 variable {hM : 12 ≤ (WT).L ^ (WT).mM} {hR : 12 * (WT).L ≤ (WT).R}
-  (hD : GridDirichlet (WT) hM hR (Set.univ : Set (Tor (ellT (WT).L (WT).mT)))) {e m' : ℕ} (hme : m' + 1 ≤ e)
+  {ΩD : Set (Tor (ellT (WT).L (WT).mT))} (hD : GridDirichlet (WT) hM hR ΩD) [Fact (S.IsWide ΩD)] {e m' : ℕ} (hme : m' + 1 ≤ e)
   (heM : e + 1 ≤ (WT).mM) (RW RX : ℕ) (hRW2 : 2 ≤ RW) (hRXW : RX ≤ RW) (hRX : 32 * (WT).L ≤ RX + 9)
   {G : GaugeGroup N} (hG : G.LieInput) (𝔔 : DomFamily (S := WT) (hM := hM) (hR := hR) (N := N))
   (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
@@ -186,7 +187,7 @@ local notation "TT" => walkSeq S n mw hmw hC
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
-  (A : ActStep hG rM F hj hmw hC γ CD) (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD) (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
   (hRX : 32 * S.L ≤ F.RX + 9)
 
 include hRX

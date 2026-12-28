@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.CoverExtend
 public import CoreLean.PolarisationDecay
+public import CoreLean.CoverFibre
 
 @[expose] public section
 
@@ -84,7 +84,7 @@ theorem decay_large (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd ≤ Q.P.βb →
     ∀ {j : ℕ} (_ : 1 ≤ j) (hj : j ≤ S.k) (c : ZoneChart S Q univ j hj) {α₀ α₁ E₀ κ : ℝ},
       0 < α₀ → 0 < α₁ → 0 < E₀ → 2 ^ 9 * (6 * Real.log 2 + 1) + 2 + 2 ^ 7 ≤ κ →
-      ∀ T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ, ∀ ℓ₀ : ℝ, 0 < ℓ₀ →
+      ∀ T : OldFamily (S := S) Q j α₀ α₁ E₀ κ, ∀ ℓ₀ : ℝ, 0 < ℓ₀ →
       ∀ (B₁ B₂ : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG) (b b' : LBond (zoneT S Q univ j hj)),
         (∀ cb, B₁ cb ≠ 0 → cb = b) → (∀ cb, B₂ cb ≠ 0 → cb = b') →
         ‖iteratedFDeriv ℂ 2 (polPhiLg S c T.E ℓ₀) 0 ![B₁, B₂]‖ ≤

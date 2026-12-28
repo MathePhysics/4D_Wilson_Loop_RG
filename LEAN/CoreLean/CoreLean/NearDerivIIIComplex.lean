@@ -1,8 +1,6 @@
 module
 
-public import CoreLean.NearDerivIIIOrbit
-public import CoreLean.RealPoints
-public import CoreLean.ChartLog
+public import CoreLean.NearDerivChart
 
 @[expose] public section
 

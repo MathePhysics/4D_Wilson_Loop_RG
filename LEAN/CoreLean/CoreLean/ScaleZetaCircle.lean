@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.NearGraphCoord
 public import CoreLean.ScaleZetaLine
 
 @[expose] public section

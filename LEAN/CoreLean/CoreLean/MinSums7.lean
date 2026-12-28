@@ -1,10 +1,9 @@
 module
 
-public import CoreLean.MinSums6
-public import CoreLean.P3B19
-public import CoreLean.LP5l
-public import CoreLean.P3B13a
-public import CoreLean.NestedBoxes2
+public import CoreLean.PolarisationChart
+public import CoreLean.ZoneFull
+public import CoreLean.NearDerivatives
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 @[expose] public section
 

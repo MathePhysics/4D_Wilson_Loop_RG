@@ -59,7 +59,7 @@ theorem critK_family_near (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
       (hFf : AnalyticAt ℂ Ff t₀)
       (hD : ∀ t ∈ V, CritCubeData Q m hm k C₁₇ g U₀ (AverageHolo.moveC U₀ (aC S • Ff t)) (Ff t))
       {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T' : ∀ j : ℕ, RegularTerms (S := S) Q j α₀ α₁ E₀ κ), (∀ j, E j = (T' j).E) →
+    ∀ (T' : ∀ j : ℕ, OldFamily (S := S) Q j α₀ α₁ E₀ κ), (∀ j, E j = (T' j).E) →
     ∀ (η : ℝ), 0 < η →
       Cct * (3 * η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ 1 → 1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁ →
     ∃ V' ∈ 𝓝 t₀, ∃ ρ > 0, ∀ t ∈ V', ∀ F' H₁ : Form1 N (SequenceAverages.N0 S), ‖F' - Ff t₀‖ < ρ →

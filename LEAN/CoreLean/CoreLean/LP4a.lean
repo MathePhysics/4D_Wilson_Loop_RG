@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.AA2a
+public import CoreLean.LPV1b
 public import CoreLean.LP5p
 
 @[expose] public section
@@ -104,7 +106,7 @@ theorem cube_form_sup (hXW : fineSet S X ⊆ W) (hXl : ∀ x ∈ fineSet S X, S.
 /-- **`a_l²‖∇_{U₀}𝓗‖ ≤ c₁` on `□₀`.** -/
 theorem cube_form_grad (hXW : fineSet S X ⊆ W) (hXl : ∀ x ∈ fineSet S X, S.ef x ∈ S.Ω l) (U : Cfg[S])
     (H : Form1 N (SequenceAverages.N0 S)) {c₁ : ℝ} (hc₁ : 0 ≤ c₁)
-    (hH : ∀ x ∈ W, ∀ μ ν, vectorBlockSpacing S x ^ 2 *
+    (hH : ∀ x ∈ W, ∀ μ ν, PlaqIn (fineSet S X) ν μ x → vectorBlockSpacing S x ^ 2 *
       ‖(((SequenceAverages.a0 S : ℝ) : ℂ))⁻¹ • (Ad (U ν x) (H μ (x + unit _ ν)) - H μ x)‖ ≤ c₁) :
     sp S.L S.k l ^ 2 * supGradOn S X (supportedConfigValue S (fineSet S X) (restrictSupport S (fineSet S X) U))
       (formValue S X (restrictForm S X H)) ≤ c₁ := by
@@ -122,7 +124,7 @@ theorem cube_form_grad (hXW : fineSet S X ⊆ W) (hXl : ∀ x ∈ fineSet S X, S
     simp only [Transports.gradU, Dfw, formValue, dif_pos hb1, dif_pos hb2, restrictForm, hU]
     rw [le_div_iff₀ hl2]
     have h1 := WalkFamilies.sp_le_vectorBlockSpacing S (x := x) (hXl _ h0)
-    have h2 := hH x (hXW h0) ν μ
+    have h2 := hH x (hXW h0) ν μ ⟨h0, hμ, hν, hμν⟩
     have hv := vectorBlockSpacing_pos S x
     have h12 : sp S.L S.k l ^ 2 ≤ vectorBlockSpacing S x ^ 2 := pow_le_pow_left₀ hl.le h1 2
     calc ‖(aC S)⁻¹ • (Ad (U μ x) (H ν (x + unit _ μ)) - H ν x)‖ * sp S.L S.k l ^ 2

@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.SBW65
+public import CoreLean.GD29d
 public import CoreLean.PW3
 
 @[expose] public section
@@ -35,7 +37,7 @@ def pwCP (T : SeqDom) (RW N : ℕ) (δ BG BC Clf : ℝ) : ℝ :=
 /-- The constant of the family of `D_𝐔PD^*_𝐔` (`pw_seq`). -/
 def pwCDPD (T : SeqDom) (RW N : ℕ) (δ BG BC Clf : ℝ) : ℝ :=
   let c := fun k : ℕ => (T.toContSeq).c1 (1 / 4) (δ / 2 ^ k) * countN2 T.L RW
-  c 5 * (T.L : ℝ) * Clf * (c 4 * pwCP T RW N δ BG BC Clf * Clf)
+  c 5 * (T.L : ℝ) * Clf * (c 4 * pwCP T RW N δ BG BC Clf * (Real.exp (δ * (4 * T.L * (T.L + 2))) * 8))
 
 lemma pwCP_congr {S T : SeqDom} (h : S.L = T.L) (RW N : ℕ) (δ BG BC Clf : ℝ) :
     pwCP S RW N δ BG BC Clf = pwCP T RW N δ BG BC Clf := by
@@ -50,7 +52,7 @@ lemma pwCDPD_congr {S T : SeqDom} (h : S.L = T.L) (RW N : ℕ) (δ BG BC Clf : �
 
 variable {N : ℕ} [NeZero N]
 
-/-- **`lem:projection-walks`** (core l. 10062) at `Ω_D = 𝕋`. -/
+/-- **`lem:projection-walks`** (core l. 10062) on a wide Dirichlet domain. -/
 theorem projection_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) : ProjectionWalksStatementT G hG := by
   intro R₀ h28 β hβ0 hβ1 RW hRW
@@ -76,10 +78,10 @@ theorem projection_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Li
   obtain ⟨CPR, hCPR⟩ : ∃ C : ℝ, C = max (pwCP R₀ RW N δ (2 * Bw) (2 * Bs) Clf)
       (pwCDPD R₀ RW N δ (2 * Bw) (2 * Bs) Clf) := ⟨_, rfl⟩
   refine ⟨m₁ + m₂ + m0c + m₃, e₁ + e₂ + e₃, mw₁ + mw₂ + mwc + mw₃ + nC + nM + ∑ k, nr k + ∑ k, nl k,
-    min aw₁ (min aw₂ awc), min cw₁ (min cw₂ ccube), CPR, 4 * δ,
-    (by simp only [lt_min_iff]; exact ⟨haw₁, haw₂, hawc⟩), (by simp only [lt_min_iff]; exact ⟨hcw₁, hcw₂, hcc⟩),
+    min aw₁ (min aw₂ awc), min cw₁ (min cw₂ (min ccube (1 / 4))), CPR, 4 * δ,
+    (by simp only [lt_min_iff]; exact ⟨haw₁, haw₂, hawc⟩), (by simp only [lt_min_iff]; exact ⟨hcw₁, hcw₂, hcc, by norm_num⟩),
     mul_pos (by norm_num) hδ, ?_⟩
-  intro S hSL hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep hD 𝔔 D a good Pop
+  intro S hSL hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep ΩD hD hW 𝔔 D a good Pop
   have hSh : hS S = hS R₀ := by unfold SequenceAverages.hS; rw [hSL]
   have hL1S : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have hXRM : (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) :=
@@ -121,27 +123,30 @@ theorem projection_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Li
     show (16 : ℝ) ≤ 2 * (S.L : ℝ) ^ S.mT
     linarith only [h]
   obtain ⟨-, hii, -⟩ := hLUS S rfl hM hR hme heM
-    ⟨hSL, hT10, he, by omega, by omega, by omega, hRe, hnn, hRM, hMst⟩ h16 RW hD (Or.inl rfl)
-  obtain ⟨⟨bD, hDf, hxD⟩, ⟨bDs, hDsf, hxDs⟩, ⟨bQ, hQf, hxQ⟩, -, ⟨bQs, hQsf, hxQs⟩, -⟩ :=
+    ⟨hSL, hT10, he, by omega, by omega, by omega, hRe, hnn, hRM, hMst⟩ h16 RW hD Fact.out
+  obtain ⟨⟨bD, hDf, -⟩, -, ⟨bQ, hQf, -⟩, -, ⟨bQs, hQsf, -⟩, -⟩ :=
     hii (walkZ hD RW) (fun _ => rfl)
-  have hc1 : min cw₁ (min cw₂ ccube) ≤ cw₁ := min_le_left _ _
-  have hc2 : min cw₁ (min cw₂ ccube) ≤ cw₂ := (min_le_right _ _).trans (min_le_left _ _)
-  have hc3 : min cw₁ (min cw₂ ccube) ≤ ccube := (min_le_right _ _).trans (min_le_right _ _)
+  have hc1 : min cw₁ (min cw₂ (min ccube (1 / 4))) ≤ cw₁ := min_le_left _ _
+  have hc2 : min cw₁ (min cw₂ (min ccube (1 / 4))) ≤ cw₂ := (min_le_right _ _).trans (min_le_left _ _)
+  have hc3 : min cw₁ (min cw₂ (min ccube (1 / 4))) ≤ ccube :=
+    (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hc4 : min cw₁ (min cw₂ (min ccube (1 / 4))) ≤ 1 / 4 :=
+    (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
   have ha1 : min aw₁ (min aw₂ awc) ≤ aw₁ := min_le_left _ _
   have ha2 : min aw₁ (min aw₂ awc) ≤ aw₂ := (min_le_right _ _).trans (min_le_left _ _)
   have ha3 : min aw₁ (min aw₂ awc) ≤ awc := (min_le_right _ _).trans (min_le_right _ _)
   have hPg : ∀ Φ, good Φ → (∀ μ x, Φ.U μ x ∈ G.complexified) ∧
       (∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y, Wf S Φ.U y x ∈ G.complexified) ∧
-      IsUnit (DeltaC S Φ.U) := fun Φ hΦ => by
+      IsUnit (ckern (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq Φ.U (Wf S Φ.U))) := fun Φ hΦ => by
     obtain ⟨hUc, hWS, -, hΔ⟩ := hgoodS S hSL hSh hM hR hme heM (by omega) hT10 he (by omega) hRe hRM hnn hD Φ.U
       (walkConfig_mono ha3 hΦ.2)
     exact ⟨hUc, hWS, hΔ⟩
   obtain ⟨⟨b1, h1, x1⟩, b2, h2, x2⟩ :=
     pw_seq hG β hsep hδ hr good (fun Φ h => h.1) hPg hGf hc1 hδG
       (fun Φ hΦ => hGx Φ ⟨admissible_Qw_mono hc1 hΦ.1, walkConfig_mono ha1 hΦ.2⟩)
-      hC0 hc2 hδC (fun Φ hΦ => hxC Φ ⟨admissible_Qw_mono hc2 hΦ.1, walkConfig_mono ha2 hΦ.2⟩) hc3
-      (hDf.congr_params rfl rfl (by ring)) hxD (hDsf.congr_params rfl rfl (by ring)) hxDs
-      (hQf.congr_params rfl rfl (by ring)) hxQ (hQsf.congr_params rfl rfl (by ring)) hxQs
+      hC0 hc2 hδC (fun Φ hΦ => hxC Φ ⟨admissible_Qw_mono hc2 hΦ.1, walkConfig_mono ha2 hΦ.2⟩) hc3 hc4
+      (hDf.congr_params rfl rfl (by ring)) (hQf.congr_params rfl rfl (by ring))
+      (hQsf.congr_params rfl rfl (by ring))
   refine ⟨⟨b1, (h1.mono_const ?_).congr_params rfl rfl (by ring), x1⟩,
     b2, (h2.mono_const ?_).congr_params rfl rfl (by ring), x2⟩
   · show pwCP S RW N δ (2 * Bw) (2 * Bs) Clf ≤ CPR

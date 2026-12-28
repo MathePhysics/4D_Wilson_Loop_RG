@@ -1,7 +1,7 @@
 module
 
+public import CoreLean.CubeAsm7
 public import CoreLean.LASmallFamily
-public import CoreLean.RAF2
 public import CoreLean.LACubeBoxBg
 
 @[expose] public section
@@ -53,6 +53,32 @@ def OldTerm.value (hG : G.LieInput) {n : ℕ} (OD : OldTermData S n) (E : ℕ �
     OldTerm S → Config N (SequenceAverages.N0 S) → ℂ
   | .triple j X z, U => E j X (restrictPair S X U (current (aC S) hG U)) z
   | .pair j z, U => -(β j : ℂ) * actionW (fun x => OD.φ j x * hBase S.L j z x) U
+
+/-- **An old term reads the configuration on the bonds of the support only**: its set lies in a layer `Ω_j`, `j ≥ 1`, whose
+plaquettes lie in the support. -/
+theorem OldTerm.value_congr (hG : G.LieInput) {n : ℕ} (hn : n ≤ S.k) (OD : OldTermData S n)
+    (E : ℕ → TermFamily (N := N) S) (β : ℕ → ℝ) {W : Set (Site (SequenceAverages.N0 S))} (hW : SupportCollar S W)
+    {U V : Config N (SequenceAverages.N0 S)} (hUV : ∀ μ x, x ∈ bondsOf W μ → V μ x = U μ x) {τ : OldTerm S}
+    (hτ : τ.Mem OD) : OldTerm.value hG OD E β τ V = OldTerm.value hG OD E β τ U := by
+  rcases τ with ⟨j, X, z⟩ | ⟨j, z⟩
+  · obtain ⟨hj1, hjn, -, -, -, hXΛ⟩ := hτ
+    have hXΩ : X ⊆ S.Ω j := fun w hw => (OD.Λ_sub j hj1 hjn).2 (hXΛ hw)
+    have h1 : restrictSupport S (fineSet S X) V = restrictSupport S (fineSet S X) U :=
+      restrictSupport_congr fun μ x hx => hUV μ x ⟨hW.mem hj1 (hXΩ hx.1), hW.mem hj1 (hXΩ hx.2)⟩
+    have h2 : restrictForm S X (current (aC S) hG V) = restrictForm S X (current (aC S) hG U) :=
+      funext fun b => RetainedUnit.current_eq_of_interior S hG (fun ν y hy hy' => hUV ν y ⟨hy, hy'⟩)
+        (hW.interior hj1 (hXΩ b.2.1) (hXΩ b.2.2))
+    show E j X (restrictPair S X V (current (aC S) hG V)) z = E j X (restrictPair S X U (current (aC S) hG U)) z
+    unfold restrictPair
+    rw [h1, h2]
+  · obtain ⟨hj1, hjn, -, -⟩ := hτ
+    show -(β j : ℂ) * actionW (fun x => OD.φ j x * hBase S.L j z x) V =
+      -(β j : ℂ) * actionW (fun x => OD.φ j x * hBase S.L j z x) U
+    rw [actionW_eq_of_plaq _ U V fun x hx μ ν => ?_]
+    have hΛ : S.ef x ∈ OD.Λ j := by
+      by_contra h
+      exact hx (by rw [OD.φ_out j x h, zero_mul])
+    exact plaq_congr_in hUV (hW.plaqIn hj1 ((OD.Λ_sub j hj1 hjn).2 hΛ) μ ν)
 
 open Classical in
 /-- **The summand of a term in `𝖪_□`** (`eq:cube-constituent`). -/
@@ -124,6 +150,21 @@ theorem regular_oldSeq {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} {n : �
       exact hx
 
 omit [NeZero N] in
+/-- A field which is regular on a support for the new sequence is regular there for the old one. -/
+theorem regularOn_oldSeq {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} {n : ℕ}
+    {W : Set (Site (SequenceAverages.N0 S))} {U : Config N (SequenceAverages.N0 S)} {α : ℝ}
+    (hU : RegularOn S hG W U α) : RegularOn (oldSeq S n) hG W U α :=
+  ⟨hU.1, WalkFamilies.baseFieldBounds_oldSeq hG S n hU.2⟩
+
+/-- A collar of `Ω₁` is one for the old sequence. -/
+theorem supportCollar_oldSeq {S : SeqDom} {n : ℕ} {W : Set (Site (SequenceAverages.N0 S))} (hW : SupportCollar S W) :
+    SupportCollar (oldSeq S n) W := fun x y hy h => by
+  have hy' : y ∈ (if 1 ≤ n then S.Ω 1 else ∅) := hy
+  split_ifs at hy' with h1
+  · exact hW x y hy' h
+  · exact absurd hy' (Set.notMem_empty _)
+
+omit [NeZero N] in
 /-- **The functions of the cubes at scale `0` vanish on the box of a term treated by its box.** -/
 theorem zeta_zero_box {n : ℕ} (hn : n + 1 ≤ S.k) (hR : 27 ≤ S.R) (hΩ : S.Ω (n + 2) = ∅) (hL : 15 ≤ S.L)
     (OD : OldTermData S n) {τ : OldTerm S} (hτ : τ.Mem OD) (hbox : TreatedByBox S OD τ) (m : Fin (n + 1))
@@ -146,9 +187,10 @@ theorem box_term_identity_triple (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
       Q.βd ≤ Q.P.βb → 6 ≤ S.L ^ S.mM → 2 * S.L ≤ S.R * S.L ^ S.mM →
     ∀ {n : ℕ} (hn : n + 1 ≤ S.k), 27 ≤ S.R → S.Ω (n + 2) = ∅ → 15 ≤ S.L →
       4 * (S.L ^ n + 2) < SequenceAverages.N0 S →
+    ∀ {W : Set (Site (SequenceAverages.N0 S))}, SupportCollar S W →
     ∀ (OD : OldTermData S n) (U₀ U₁ : Config N (SequenceAverages.N0 S)),
-      RegularField S hG U₀ Q.P.aV0 → CriticalField S hG U₀ →
-      RegularField (oldSeq S n) hG U₁ Q.P.aV0 → CriticalField (oldSeq S n) hG U₁ →
+      RegularOn S hG W U₀ Q.P.aV0 → CriticalField S hG U₀ →
+      RegularOn (oldSeq S n) hG W U₁ Q.P.aV0 → CriticalField (oldSeq S n) hG U₁ →
     ∀ (H : Form1 N (SequenceAverages.N0 S)) (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ),
       (∀ x, u x ∈ G.carrier) → (∀ μ x, H μ x ∈ G.lie) → U₁ = (expMul (aC S) H U₀).gauge u →
     ∀ (αb C₁₇ η : ℝ), 0 < αb → 0 ≤ C₁₇ → 0 < η →
@@ -162,7 +204,7 @@ theorem box_term_identity_triple (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
       (∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (stepQ S m) // IsGood S m k}), 1 ≤ (m : ℕ) →
         FieldBounds S (cube4 S m k.1) m U₀ Q.βd η H) →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : ∀ j : ℕ, RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (E : ℕ → TermFamily (N := N) S), (∀ j, E j = (T j).E) →
+    ∀ (T : ∀ j : ℕ, OldFamily (S := S) Q j α₀ α₁ E₀ κ) (E : ℕ → TermFamily (N := N) S), (∀ j, E j = (T j).E) →
     ∀ (β : ℕ → ℝ) (cZ : ∀ (τ : OldTerm S) (hj : τ.scale ≤ S.k), ZoneChart S Q (box S n τ) τ.scale hj),
       Cg * (η + C₁₇ * (S.L : ℝ) ^ S.mM * αb) < ρ * min α₀ α₁ →
     ∀ (j : ℕ) (X : Set (Tor (ellT S.L S.mT))) (z : Tor (ellT S.L S.mT)),
@@ -188,7 +230,7 @@ theorem box_term_identity_triple (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
   have hρ : 0 < ρ := lt_min (lt_min hc'₁ hc'₂) (lt_min (lt_min (by positivity) (by positivity)) (lt_min one_pos
     (by positivity)))
   refine ⟨c₀, a, max Cct Cr, ρ, hc₀, ha, lt_max_of_lt_left hCct, hρ, ?_⟩
-  intro S Q hSL hSame hϱ hM h10 hβd hM6 hRMS n hn hR hΩ hL hN4 OD U₀ U₁ hreg₀ hcrit₀ hreg₁ hcrit₁ H u hu hHr hU₁
+  intro S Q hSL hSame hϱ hM h10 hβd hM6 hRMS n hn hR hΩ hL hN4 W hcolW OD U₀ U₁ hreg₀ hcrit₀ hreg₁ hcrit₁ H u hu hHr hU₁
     αb C₁₇ η hαb hC₁₇ hη hsm h16 cc gg hBg hF α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T E hET β cZ hsmall j X z hτ hbox
   -- the numbers
   set γ₀ := C₁₇ * (S.L : ℝ) ^ S.mM * αb with hγ₀def
@@ -287,7 +329,8 @@ theorem box_term_identity_triple (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
     (hα₁a.trans ((min_le_left _ _).trans (min_le_left _ _))) (T j) z hzT (oldSeq S n) rfl rfl rfl hRMS
     (fun x hx => by
       show S.ef x ∈ (if j ≤ n then S.Ω j else ∅)
-      rw [if_pos (show j ≤ n from (OldTerm.scale_mem hτ').2)]; exact hZΩ x hx) U₀ U₁ (regular_oldSeq hreg₀)
+      rw [if_pos (show j ≤ n from (OldTerm.scale_mem hτ').2)]; exact hZΩ x hx) (supportCollar_oldSeq hcolW) U₀ U₁
+    (regularOn_oldSeq hreg₀)
     (critical_oldSeq hG S (by omega) hΩ hRMS hcrit₀) hreg₁ hcrit₁ H u hu hU₁ ζ hζ1 rZ hrB₁ hrc₁ hsf
   show E j X (restrictPair S X U₁ (current (aC S) hG U₁)) z - E j X (restrictPair S X U₀ (current (aC S) hG U₀)) z = _
   rw [hET j]
@@ -358,9 +401,10 @@ theorem box_term_identity_pair (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
       Q.βd ≤ Q.P.βb → 6 ≤ S.L ^ S.mM → 2 * S.L ≤ S.R * S.L ^ S.mM →
     ∀ {n : ℕ} (hn : n + 1 ≤ S.k), 27 ≤ S.R → S.Ω (n + 2) = ∅ → 15 ≤ S.L →
       4 * (S.L ^ n + 2) < SequenceAverages.N0 S →
+    ∀ {W : Set (Site (SequenceAverages.N0 S))}, SupportCollar S W →
     ∀ (OD : OldTermData S n) (U₀ U₁ : Config N (SequenceAverages.N0 S)),
-      RegularField S hG U₀ Q.P.aV0 → CriticalField S hG U₀ →
-      RegularField (oldSeq S n) hG U₁ Q.P.aV0 → CriticalField (oldSeq S n) hG U₁ →
+      RegularOn S hG W U₀ Q.P.aV0 → CriticalField S hG U₀ →
+      RegularOn (oldSeq S n) hG W U₁ Q.P.aV0 → CriticalField (oldSeq S n) hG U₁ →
     ∀ (H : Form1 N (SequenceAverages.N0 S)) (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ),
       (∀ x, u x ∈ G.carrier) → (∀ μ x, H μ x ∈ G.lie) → U₁ = (expMul (aC S) H U₀).gauge u →
     ∀ (αb C₁₇ η : ℝ), 0 < αb → 0 ≤ C₁₇ → 0 < η →
@@ -400,7 +444,7 @@ theorem box_term_identity_pair (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
   have hρ : 0 < ρ := lt_min hc'₁ (lt_min (lt_min (by positivity) (by positivity)) (lt_min one_pos
     (by positivity)))
   refine ⟨c₀, a, max Cct Cr, ρ, hc₀, ha, lt_max_of_lt_left hCct, hρ, ?_⟩
-  intro S Q hSL hSame hϱ hM h10 hβd hM6 hRMS n hn hR hΩ hL hN4 OD U₀ U₁ hreg₀ hcrit₀ hreg₁ hcrit₁ H u hu hHr hU₁
+  intro S Q hSL hSame hϱ hM h10 hβd hM6 hRMS n hn hR hΩ hL hN4 W hcolW OD U₀ U₁ hreg₀ hcrit₀ hreg₁ hcrit₁ H u hu hHr hU₁
     αb C₁₇ η hαb hC₁₇ hη hsm h16 cc gg hBg hF α₀ α₁ hα₀ hα₁ hα₀a hα₁a E β cZ hsmall j z hτ hbox
   -- the numbers
   set γ₀ := C₁₇ * (S.L : ℝ) ^ S.mM * αb with hγ₀def
@@ -503,7 +547,8 @@ theorem box_term_identity_pair (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
     (hα₁a.trans ((min_le_left _ _).trans (min_le_left _ _))) (β j) (OD.φ j) hφ (oldSeq S n) rfl rfl rfl hRMS
     (fun x hx => by
       show S.ef x ∈ (if j ≤ n then S.Ω j else ∅)
-      rw [if_pos (show j ≤ n from (OldTerm.scale_mem hτ').2)]; exact hZΩ x hx) U₀ U₁ (regular_oldSeq hreg₀)
+      rw [if_pos (show j ≤ n from (OldTerm.scale_mem hτ').2)]; exact hZΩ x hx) (supportCollar_oldSeq hcolW) U₀ U₁
+    (regularOn_oldSeq hreg₀)
     (critical_oldSeq hG S (by omega) hΩ hRMS hcrit₀) hreg₁ hcrit₁ H u hu hU₁ ζ hζ1 rZ hrB₁ hrc₁ hsf
   show -(β j : ℂ) * actionW (fun x => OD.φ j x * hBase S.L j z x) U₁ -
     -(β j : ℂ) * actionW (fun x => OD.φ j x * hBase S.L j z x) U₀ = _

@@ -1,8 +1,7 @@
 module
 
+public import CoreLean.DomainPair2
 public import CoreLean.DomainPair4
-public import CoreLean.NearZoneDerived
-public import CoreLean.LP5o
 
 @[expose] public section
 
@@ -76,7 +75,7 @@ theorem domainPair_critical_bounds (G : GaugeGroup N) (hG : G.LieInput) (hGc : I
     funext fun b => (hVeq b).symm
   have hΩ2 : (univSeq S n hn).Ω (n + 2) = ∅ := ite_eq_right_of_eq_false _ _ (eq_false (by omega))
   obtain ⟨⟨hNE, hI⟩, -, -, -, hV⟩ := hLP (univSeq S n hn) n (Q.toUniv n hn) hSL hSame hϱ hn hΩ2 h27 hmc hM
-    Y hY α₀ α₁ hα₀ hα₁ (hsmall.trans (min_le_left _ _)) U V (fun b => formValue S X A'X b.val.1 b.val.2) hUG hA'l
+    Y hY Y (layerSupport_self (univSeq S n hn) Y) α₀ α₁ hα₀ hα₁ (hsmall.trans (min_le_left _ _)) U V (fun b => formValue S X A'X b.val.1 b.val.2) hUG hA'l
     hVeq' hPl hA'b
   obtain ⟨-, -, -, hw, hw8, -⟩ := hI d
   -- the derived minimiser is `c.critical.gauge c.wB`
@@ -99,7 +98,7 @@ theorem domainPair_critical_bounds (G : GaugeGroup N) (hG : G.LieInput) (hGc : I
     group
   -- the constants
   obtain ⟨d', hd'⟩ := chart_cast_exists hVeq' d
-  have hwc0 := ((hVP (univSeq S n hn) n (Q.toUniv n hn) hSL hSame hϱ hn h27 hmc hM Y hY α₀ α₁ hα₀ hα₁
+  have hwc0 := ((hVP (univSeq S n hn) n (Q.toUniv n hn) hSL hSame hϱ hn h27 hmc hM Y hY Y (layerSupport_self (univSeq S n hn) Y) α₀ α₁ hα₀ hα₁
     (hsmall.trans (min_le_right _ _)) U (fun b => formValue S X A'X b.val.1 b.val.2) hUG hA'l hPl hA'b).1 d').2.1
   have hwc : ∀ z, d.wB z ∈ G.complexified := fun z => by
     convert hwc0 z using 1

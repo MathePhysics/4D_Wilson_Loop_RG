@@ -6,7 +6,7 @@ public import CoreLean.GWalksStatementT
 
 @[expose] public section
 
-/-! # `lem:g-walks` at `Ω_D = 𝕋`
+/-! # `lem:g-walks` on a wide Dirichlet domain `Ω_D`
 
 BALABAN_CORE.tex, `lem:g-walks` (l. 9951–9988). The families of the factors (`GD29b`, `GD29c`, `gw_global_families`,
 `scalar_block_inverse_walks_unit_T`) are taken at the common rate `δ`, the minimum of their rates, and at the common
@@ -148,25 +148,25 @@ theorem g_walks_seq
       (∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
       21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       2 * ((5 : ℝ) ^ 4 + 3 ^ 4 + (2 * (S.L : ℝ) + 3) ^ 4) * Cw ≤ (S.L : ℝ) ^ S.mM →
-      ∀ (RW : ℕ) (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (κ : Fin 4),
+      ∀ (RW : ℕ) {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (κ : Fin 4),
         HasFamE G sourceKind sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cwg)
           (‖(((SequenceAverages.a0 S : ℝ) : ℂ))‖ * Real.sqrt N * (48 * Cn * Bsf)) 1 (δsf / 2) (GoodG hD RW G cwg awg)
           (supWalk hD RW) (fun j Φ => ((((SequenceAverages.a0 S : ℝ) : ℂ)) • piL hG S).comp (supKD hme heM hD κ false j Φ))
-          (fun Φ => LinearMap.toContinuousLinearMap (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop Φ.U))) ∧
+          (fun Φ => LinearMap.toContinuousLinearMap (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop ΩD Φ.U))) ∧
         HasFamE G sourceKind sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cwg) (Real.sqrt N * (2 * (48 * Cn * Bsf)))
           2 (δsf / 2) (GoodG hD RW G cwg awg) (supWalk hD RW) (fun j Φ => ((1 : ℂ) • piL hG S).comp (supKA hme heM hD j Φ))
-          (fun Φ => LinearMap.toContinuousLinearMap (Qd S Φ.U * (piF0 hG Set.univ * Gaop Φ.U))) ∧
+          (fun Φ => LinearMap.toContinuousLinearMap (Qd S Φ.U * (piF0 hG Set.univ * Gaop ΩD Φ.U))) ∧
         HasFamE G sourceKind sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cwg) (48 * Cn * Bsf) 2 (δsf / 2)
           (GoodG hD RW G cwg awg) (supWalk hD RW) (supKG hme heM hD)
-          (fun Φ => LinearMap.toContinuousLinearMap (Gaop Φ.U)) ∧
+          (fun Φ => LinearMap.toContinuousLinearMap (Gaop ΩD Φ.U)) ∧
         HasFamE G sourceKind sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cwg) (Real.sqrt N * (48 * Cn * Bsf)) 2
           (δsf / 2) (GoodG hD RW G cwg awg) (supWalk hD RW) (fun j Φ => ((1 : ℂ) • piL hG S).comp (supKG hme heM hD j Φ))
-          (fun Φ => LinearMap.toContinuousLinearMap (piF0 hG Set.univ * Gaop Φ.U)) ∧
+          (fun Φ => LinearMap.toContinuousLinearMap (piF0 hG Set.univ * Gaop ΩD Φ.U)) ∧
         HasFamE G sourceKind sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cwg)
           (‖(((SequenceAverages.a0 S : ℝ) : ℂ))‖ * Real.sqrt N * (2 * (48 * Cn * Bsf))) 1 (δsf / 2)
           (GoodG hD RW G cwg awg)
           (supWalk hD RW) (fun j Φ => ((((SequenceAverages.a0 S : ℝ) : ℂ)) • piL hG S).comp (supKD hme heM hD κ true j Φ))
-          (fun Φ => LinearMap.toContinuousLinearMap (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop Φ.U) * Qsd S Φ.U)))
+          (fun Φ => LinearMap.toContinuousLinearMap (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop ΩD Φ.U) * Qsd S Φ.U)))
     (m₀s : ℕ)
     (e₀s : ℕ)
     (mws : ℕ)
@@ -181,24 +181,24 @@ theorem g_walks_seq
       (∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
       21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       27 * ((20 + 2 * RW) * S.L) ≤ S.R →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∃ b : SbiIdx hD (supWalk hD RW) (supWalk hD RW) (cubeWalk hD RW 0 (Nat.zero_le _)) (cubeWalk hD RW 2 hRW)
           (cubeWalk hD RW 2 hRW) (cubeWalk hD RW 0 (Nat.zero_le _)) (cubeWalk hD RW 0 (Nat.zero_le _)) → ℝ,
         IsWalkFamily G pointDataKind pointDataKind (Qw (hM := hM) (hR := hR) (N := N) G cws) (2 * Bss) (-4)
           (δss / 2 ^ 8) (sbiWalk hD (cubeWalk hD RW 0 (Nat.zero_le _)) (cubeWalk hD RW 0 (Nat.zero_le _))) b
           (sbiOp hG hme heM hD (supKA hme heM hD) (supKG hme heM hD)) ∧
         ∀ Φ, Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cws) Set.univ Φ ∧
-          WalkConfig G S Set.univ aws Φ.U → IsWalkExpansion (sbiOp hG hme heM hD (ωA := supWalk hD RW)
+          WalkConfig G S ΩD aws Φ.U → IsWalkExpansion (sbiOp hG hme heM hD (ωA := supWalk hD RW)
             (ωG := supWalk hD RW) (ωQ := cubeWalk hD RW 0 (Nat.zero_le _)) (ωZ1 := cubeWalk hD RW 2 hRW)
             (ωZ2 := cubeWalk hD RW 2 hRW) (ωE := cubeWalk hD RW 0 (Nat.zero_le _))
             (ωI := cubeWalk hD RW 0 (Nat.zero_le _)) (supKA hme heM hD) (supKG hme heM hD)) Φ
-            (LinearMap.toContinuousLinearMap (blockSiteInverse hG S (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT))))
+            (LinearMap.toContinuousLinearMap (blockSiteInverse hG S (S.ef ⁻¹' ΩD)
               Φ.U))) ∧
       ∀ Φ, Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cws) Set.univ Φ ∧
-          WalkConfig G S Set.univ aws Φ.U →
-        IsUnit (ckern (piB S hG (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))))
+          WalkConfig G S ΩD aws Φ.U →
+        IsUnit (ckern (piB S hG (S.ef ⁻¹' ΩD))
           (Mop (Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) Φ.U 1
-              (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))))
+              (S.ef ⁻¹' ΩD))
             (Qpseq S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) Φ.U)
             (QpseqStar S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) Φ.U))))
     (m0c : ℕ)
@@ -209,23 +209,23 @@ theorem g_walks_seq
       m0c ≤ m' → 21 * R₀.L ≤ S.L ^ (e - m') →
       21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
-      (U : Config N (SequenceAverages.N0 S)), WalkConfig G S Set.univ awc U →
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
+      (U : Config N (SequenceAverages.N0 S)), WalkConfig G S ΩD awc U →
       (∀ μ x, U μ x ∈ G.complexified) ∧
       (∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y, Wf S U y x ∈ G.complexified) ∧
       (∀ (q : Cube S hM hR) (hq : (toDomainsDirichlet S hM hR hD).InD q),
       let T := cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM
       ∀ y ∈ detB T.toDomSeq, ∀ x ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y, Wf T U y x ∈ G.complexified) ∧
-      IsUnit (DeltaC S U))
+      IsUnit (CompressedInverse.ckern (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq U (Wf S U))))
     (m₀u : ℕ)
     (cu : ℝ)
     (hunits : ∀ S : SeqDom, S.L = R₀.L → hS S = (hS R₀) → (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
       2 ≤ e → m₀u ≤ m' → 21 * R₀.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) {cw : ℝ}, cw ≤ cu →
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) {cw : ℝ}, cw ≤ cu →
       ∀ Φ : Quad S N, Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw) Set.univ Φ →
       ∀ (q : Cube S hM hR) (hq : (toDomainsDirichlet S hM hR hD).InD q),
-      IsUnit (CompressedInverse.ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+      IsUnit (CompressedInverse.ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq Φ.U
       (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) Φ.U))) ∧
       IsUnit (ckern (piB (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hG
@@ -246,7 +246,7 @@ theorem g_walks_seq
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
       2 ≤ e → (m₀A κ) ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW),
       ∀ {cw δ : ℝ}, cw ≤ (cA κ) → δ ≤ 7 / 8 * dsf0 R₀ →
       ∃ b : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → ℝ,
       IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
@@ -261,7 +261,7 @@ theorem g_walks_seq
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
       2 ≤ e → (m₀B κ) ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW),
       ∀ {cw δ : ℝ}, cw ≤ (cB κ) → δ ≤ thetaC R₀ N / 2 →
       (S.toContSeq).r1 (1 / 2) (thetaC R₀ N / 2) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       4 * (Real.log S.L / ((S.R * S.L ^ S.mM : ℕ) : ℝ)) ≤ 1 / 2 * thetaC R₀ N / 2 →
@@ -278,7 +278,7 @@ theorem g_walks_seq
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
       2 ≤ e → m₀ZP ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW),
       ∀ {cw δ : ℝ}, cw ≤ cZP → δ ≤ 7 / 8 * dsf0 R₀ / 2 →
       ∃ b : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → ℝ,
       IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
@@ -293,7 +293,7 @@ theorem g_walks_seq
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
       2 ≤ e → m₀Q ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW),
       ∀ {cw δ : ℝ}, cw ≤ cQ → δ ≤ thetaC R₀ N →
       ∃ b : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → ℝ,
       IsWalkFamily G (sourceKind (N := N) (S := S)) sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
@@ -308,7 +308,7 @@ theorem g_walks_seq
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
       2 ≤ e → m₀ZR ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW),
       ∀ {cw δ : ℝ}, cw ≤ cZR → δ ≤ thetaC R₀ N / 2 / 2 →
       (R₀.toContSeq).r1 1 (dirichletBlockRate R₀ N) ≤ ((S.L ^ e : ℕ) : ℝ) →
       ∃ b : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → ℝ,
@@ -324,7 +324,7 @@ theorem g_walks_seq
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
       2 ≤ e → m₀ZR2 ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW),
       ∀ {cw δ : ℝ}, cw ≤ cZR2 → δ ≤ thetaC R₀ N / 2 / 2 →
       (R₀.toContSeq).r1 1 (dirichletBlockRate R₀ N) ≤ ((S.L ^ e : ℕ) : ℝ) →
       ∃ b : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → ℝ,
@@ -340,7 +340,7 @@ theorem g_walks_seq
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
       2 ≤ e → m₀Rho ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW),
       ∀ {cw δ : ℝ}, cw ≤ cRho → δ ≤ thetaC R₀ N / 4 →
       (R₀.toContSeq).r1 1 (dirichletBlockRate R₀ N) ≤ ((S.L ^ e : ℕ) : ℝ) →
       4 * (Real.log S.L / ((S.L ^ e : ℕ) : ℝ)) ≤ thetaC R₀ N / 8 →
@@ -357,7 +357,7 @@ theorem g_walks_seq
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
       2 ≤ e → m₀ZU ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW),
       ∀ {cw δ : ℝ}, cw ≤ cZU → δ ≤ thZU N R₀ / 2 / 2 →
       (S.toContSeq).r1 (1 / 2) (thZU N R₀) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       ∃ b : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → ℝ,
@@ -372,7 +372,7 @@ theorem g_walks_seq
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
       2 ≤ e → (m₀T κ) ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW),
       ∀ {cw δ : ℝ}, cw ≤ (cT κ) → δ ≤ rhoT N R₀ / 2 / 2 / 2 / 2 / 2 →
       (S.toContSeq).r1 (1 / 2) (rhoT N R₀ / 16) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       (R₀.toContSeq).r1 1 (rhoT N R₀ / 16) ≤ ((S.L ^ e : ℕ) : ℝ) →
@@ -390,7 +390,7 @@ theorem g_walks_seq
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
       2 ≤ e → m₀GG ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW),
       ∀ {cw δ : ℝ}, cw ≤ cGG → δ ≤ 7 / 8 * dsf1 R₀ N →
       ∃ b : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → ℝ,
       IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
@@ -404,12 +404,12 @@ theorem g_walks_seq
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
       2 ≤ e → m₀K ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW),
       ∀ {cw δ : ℝ}, cw ≤ cK → δ ≤ 7 / 8 * dsf1 R₀ N →
       ∃ b : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → ℝ,
       IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind1 (Qw (hM := hM) (hR := hR) (N := N) G cw)
       (nK / (S.L : ℝ) ^ S.mM) 0 δ (cubeWalk hD RW 0 (Nat.zero_le RW)) b
-      (fun q Φ => oneCubeG hD (fun q _ U => gwK hG hM hR hme heM hD U q) q.1 Φ))
+      (fun q Φ => oneCubeG hD (fun q _ U => gwKc hme heM hD hG U q) q.1 Φ))
     (m₀Cf : ℕ)
     (cCf : ℝ)
     (nCf : ℝ)
@@ -418,7 +418,7 @@ theorem g_walks_seq
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
       2 ≤ e → m₀Cf ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW),
       ∀ {cw δ : ℝ}, cw ≤ cCf → δ ≤ gwCrate R₀ N / 4 / 4 →
       (R₀.toContSeq).r1 1 (gwCrate R₀ N / 64) ≤ ((S.L ^ e : ℕ) : ℝ) →
       ∃ b : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → ℝ,
@@ -433,7 +433,7 @@ theorem g_walks_seq
       (∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l) →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
       2 ≤ e → m₀F ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ) (hRW : 2 ≤ RW),
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ) (hRW : 2 ≤ RW),
       ∀ {cw δ : ℝ}, cw ≤ cF → δ ≤ 7 / 8 * dsf1 R₀ N / 2 →
       10 * S.L ^ S.mM < S.L ^ S.mT → S.toContSeq.r1 (3 / 8) (dsf0 R₀) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       ∃ b : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → ℝ,
@@ -539,12 +539,12 @@ theorem g_walks_seq
     (hnn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
     (hRM : 21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
-    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) :
+    {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] :
   let 𝔔 := Qw (hM := hM) (hR := hR) (N := N) G cw
-  let D := S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+  let D := S.ef ⁻¹' ΩD
   let Gv := fun U : Config N (SequenceAverages.N0 S) => LinearMap.toContinuousLinearMap
     (SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1 D (PairConcrete.aC_ne S))
-  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ (min awg (min aws awc)) Φ.U
+  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S ΩD (min awg (min aws awc)) Φ.U
   ∃ b : gwsIdx hD RW hRW → ℝ,
     (∀ ι, (gwsW hD RW hRW ι).first.2 = 0) ∧ LieValued G (gwsK hme heM hD G hG RW hRW) ∧
     (∀ i Φ f μ x, x ∉ enl (gwsW hD RW hRW i).first.1 0 → (gwsK hme heM hD G hG RW hRW) i Φ f μ x = 0) ∧
@@ -630,7 +630,7 @@ theorem g_walks_seq
         (SequenceAverages.a0 S * (Real.sqrt N * (48 * Cn * Bsf))) 1 δ (supWalk hD RW) b
         (fun j Φ => ((((SequenceAverages.a0 S : ℝ) : ℂ)) • piL hG S).comp (supKD hme heM hD κ false j Φ)) ∧
       ∀ Φ, good Φ → IsWalkExpansion (fun j Φ => ((((SequenceAverages.a0 S : ℝ) : ℂ)) • piL hG S).comp (supKD hme heM hD κ false j Φ)) Φ (LinearMap.toContinuousLinearMap
-        (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop Φ.U))) := fun κ => by
+        (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop ΩD Φ.U))) := fun κ => by
     obtain ⟨b, hf, hx⟩ := (hglobS κ).1
     exact ⟨b, ((hf.mono (Qw_mono G hcw_cwg)).mono_rate sn hδ_g).congr_params (by rw [hnorm]; ring) rfl rfl,
       fun Φ hΦ => hx Φ (hgoodG Φ hΦ)⟩
@@ -639,7 +639,7 @@ theorem g_walks_seq
         (SequenceAverages.a0 S * (Real.sqrt N * (2 * (48 * Cn * Bsf)))) 1 δ (supWalk hD RW) b
         (fun j Φ => ((((SequenceAverages.a0 S : ℝ) : ℂ)) • piL hG S).comp (supKD hme heM hD κ true j Φ)) ∧
       ∀ Φ, good Φ → IsWalkExpansion (fun j Φ => ((((SequenceAverages.a0 S : ℝ) : ℂ)) • piL hG S).comp (supKD hme heM hD κ true j Φ)) Φ (LinearMap.toContinuousLinearMap
-        (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop Φ.U) * Qsd S Φ.U)) := fun κ => by
+        (DdL true Φ.U κ * (piF0 hG Set.univ * Gaop ΩD Φ.U) * Qsd S Φ.U)) := fun κ => by
     obtain ⟨b, hf, hx⟩ := (hglobS κ).2.2.2.2
     exact ⟨b, ((hf.mono (Qw_mono G hcw_cwg)).mono_rate sn hδ_g).congr_params (by rw [hnorm]; ring) rfl rfl,
       fun Φ hΦ => hx Φ (hgoodG Φ hΦ)⟩
@@ -745,7 +745,7 @@ theorem g_walks_seq
     · ring
   · with_reducible exact fun Φ hΦ => hexp Φ hΦ
 
-/-- **`lem:g-walks`** (core l. 9951) at `Ω_D = 𝕋`. -/
+/-- **`lem:g-walks`** (core l. 9951) on a wide Dirichlet domain `Ω_D`. -/
 theorem g_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) : GWalksStatementT G hG := by
   intro R₀ h28 β hβ0 hβ1 RW hRW
@@ -843,7 +843,7 @@ theorem g_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
       m₀GG + m₀K + m₀Cf + m₀F, e₀g + e₀s + (ne0 + ne1 + ne2 + ne3 + ne4), mwg + mws + mwc + (nX0 + nX1 + nX2 + nX3 + nX4 + nX5 + nX6 + nX7 + nX8 + nX9 + nX10 + nX11 + nX12 + nX13) + 3, min awg (min aws awc), cw,
     max nF 0 + 1, 128 * δ, (by simp only [lt_min_iff]; exact ⟨hawg, haws, hawc⟩), hcw,
     add_pos_of_nonneg_of_pos (le_max_right nF 0) one_pos, mul_pos (by norm_num) hδ, ?_⟩
-  intro S hSL hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep hD
+  intro S hSL hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep ΩD hD hWD
   exact g_walks_seq G hGc hG hconn R₀ h28 β hβ0 hβ1 RW hRW m₀g e₀g mwg awg cwg Cn Bsf Cw δsf hCn hBsf hglob m₀s e₀s mws aws cws Bss δss hBss hsbi m0c mwc awc hgoodS m₀u cu hunits m₀A cA nA hnA hA m₀B cB nB hnB hB m₀ZP cZP nZP hnZP hZP m₀Q cQ nQ hnQ hQ m₀ZR cZR nZR hnZR hZR m₀ZR2 cZR2 nZR2 hnZR2 hZR2 m₀Rho cRho nRho hnRho hRho m₀ZU cZU nZU hnZU hZU m₀T cT nT hT m₀GG cGG nGG hnGG hGG m₀K cK nK hK m₀Cf cCf nCf hCf m₀F cF nF hF δ hδ hδ_g hδ_s hδ_d0 hδ_th hδ_d1 hδ_cr hδ_zu hδ_rt cAm cBm cTm hcAk hcBk hcTk cw hcw_cwg hcw_cws hcw_cu hcw_cAm hcw_cBm hcw_cZP hcw_cQ hcw_cZR hcw_cZR2 hcw_cRho hcw_cZU hcw_cTm hcw_cGG hcw_cK hcw_cCf hcw_cF Kθ hKθ nX0 hnX0 nX1 hnX1 nX2 hnX2 nX3 hnX3 nX4 hnX4 nX5 hnX5 nX6 hnX6 nX7 hnX7 nX8 hnX8 nX9 hnX9 nX10 hnX10 nX11 hnX11 nX12 hnX12 nX13 hnX13 ne0 hne0 ne1 hne1 ne2 hne2 ne3 hne3 ne4 hne4 S hSL hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep hD
 
 end WalkFamilies

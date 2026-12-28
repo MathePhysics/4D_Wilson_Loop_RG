@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.VW4g1
 public import CoreLean.SecondEntry5
 
 @[expose] public section
@@ -101,7 +102,7 @@ theorem thA_eq_loc {IT IQ : Type} (W : IT → Config N (SequenceAverages.N0 S) �
     · simp
   rw [e Φ hc hK, e Φ₂ (hU ▸ hc) hK₂, ← hU, hθ]
 
-variable {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))}
+variable {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)]
 
 omit [NeZero N] in
 /-- `h_□²λ` vanishes off `□̃⁰`. -/

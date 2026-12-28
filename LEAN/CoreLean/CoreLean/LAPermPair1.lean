@@ -90,10 +90,10 @@ theorem pair_critical_real (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
   refine ⟨min (min cA rf) (min (rdev / (K + 1)) creal), lt_min (lt_min hcA hrf) (lt_min (by positivity) hcreal), ?_⟩
   intro S n Q hSL hSame hϱ hn h27 hmc hM Y hY SY TY Yf α₀ α₁ hα₀ hα₁ hsmall U A' hUG hA'l hPl hA'b V hVeq hVG d
   subst hVeq
-  obtain ⟨hcol, hRM, hTh, -, hmM2, -⟩ := setting_facts G hG R₀ P₀ hP₀ S n Q hSL hSame hϱ hn h27 hmc hM Y hY
+  obtain ⟨hcol, hRM, hTh, -, hmM2, -⟩ := setting_facts G hG R₀ P₀ hP₀ S n Q hSL hSame hϱ hn h27 hmc hM Y Y hY (layerSupport_self _ _)
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   obtain ⟨hα₀c, hα₁c⟩ := chart_small hL1 hmM2 hα₀.le hα₁.le hsmall
-  obtain ⟨-, dw, hdw, hBn, hBl, hOrb⟩ := hPair S n Q hSL hSame hϱ hn h27 hmc hM Y hY α₀ α₁ hα₀ hα₁
+  obtain ⟨-, dw, hdw, hBn, hBl, hOrb⟩ := hPair S n Q hSL hSame hϱ hn h27 hmc hM Y hY _ (RetainedSmallField.layerSupport_self _ _) α₀ α₁ hα₀ hα₁
     (hsmall.trans ((min_le_left _ _).trans (min_le_left _ _))) U A' hUG hA'l hPl hA'b
   -- the form is real
   have hA1 : α₁ ≤ (S.L : ℝ) * α₁ := le_mul_of_one_le_left hα₁.le hL1
@@ -105,7 +105,7 @@ theorem pair_critical_real (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
     have h1 : sp S.L S.k 0 = a0 S := by unfold sp a0; rw [pow_zero, one_mul]
     rw [h1] at h0
     linarith only [h0, hA1, hα₁c, (min_le_left (min cA rf) (min (rdev / (K + 1)) creal)).trans (min_le_right cA rf)]
-  obtain ⟨hPlT, hAT⟩ := layerPair_hyps S n Q hn h27 hmc Y U A' α₀ α₁ hPl hA'b
+  obtain ⟨hPlT, hAT⟩ := layerPair_hyps S n Q hn h27 hmc Y Y U A' α₀ α₁ hPl hA'b
   have hmT : 2 ≤ TY.mT := by change 2 ≤ S.mT; exact hmM2.trans S.mM_le
   have hTL' : ((TY.L : ℕ) : ℝ) = S.L := rfl
   have hcr := (min_le_right (min cA rf) (min (rdev / (K + 1)) creal)).trans (min_le_right _ _)

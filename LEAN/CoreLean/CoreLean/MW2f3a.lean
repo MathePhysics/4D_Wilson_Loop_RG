@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.MW2f2
+public import CoreLean.PairDirichletQuadraticAnalytic
+public import CoreLean.WalkAverageCharts
+public import CoreLean.UnitLatticeIVSecond
 
 @[expose] public section
 

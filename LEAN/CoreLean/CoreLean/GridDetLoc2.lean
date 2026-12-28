@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.DetEntry
 public import CoreLean.GridCellsMeet
 public import CoreLean.WalkLocality
 public import CoreLean.PermAvg

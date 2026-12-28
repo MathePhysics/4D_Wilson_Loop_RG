@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.BoxFunction2
+public import CoreLean.NearDerivatives
+public import CoreLean.BoxFunction1
 public import CoreLean.NearTorusCube2
 
 @[expose] public section

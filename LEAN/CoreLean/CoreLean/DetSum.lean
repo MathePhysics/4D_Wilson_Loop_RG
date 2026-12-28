@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.DetVanish
+public import CoreLean.OldTerms
+public import CoreLean.DetBound
 public import CoreLean.ParamTermCongr
 public import CoreLean.DetTrace
 
@@ -35,7 +36,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-  {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+  {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Torus" => Tor (ellT S.L S.mT)
@@ -148,7 +149,7 @@ theorem sum_lb_one (h4L : 4 < S.L) (hMw : (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S
   have hκp : 0 ≤ κ₁ + 1 := by linarith
   have hlt : Real.exp κ₁ < Real.exp (κ₁ + 1) := Real.exp_lt_exp.2 (by linarith)
   have h1R : 1 < Real.exp κ₁ := by have := Real.add_one_le_exp κ₁; linarith
-  have hΦY : ∀ b (σ : Finset (Pb hmn b)), Admissible hD RW 𝔔 (Yminus (S := S) (S.ef ⁻¹' Set.univ)) Φ :=
+  have hΦY : ∀ b (σ : Finset (Pb hmn b)), Admissible hD RW 𝔔 (Yminus (S := S) (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT))))) Φ :=
     fun _ _ => hΦ.mono (Set.subset_univ _)
   have hYu : ∀ b (σ : Finset (Pb hmn b)), Ysig hmn b σ ⊆ Set.univ := fun _ _ => Set.subset_univ _
   have hana : ∀ b (σ : Finset (Pb hmn b)) (p : Pb hmn b → ℂ), (∀ i, ‖p i‖ < Real.exp (κ₁ + 1)) →

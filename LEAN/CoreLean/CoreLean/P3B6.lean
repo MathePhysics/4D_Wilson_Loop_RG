@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LayerSupport
 public import CoreLean.P3B5
 
 @[expose] public section
@@ -58,6 +59,31 @@ theorem localised_wideCollar (S : SeqDom) {n m₁ mc R₂ : ℕ} (hnk : n < S.k)
     RetainedSupportWideCollar (localisedSeq S m₁ mc (n + 1) Y hnk hmc h27) m₁ R₂ Y :=
   localised_support_collar S (by omega) (by have := S.mM_le; omega) hnk hmc h27
     (cubeUnion_localised S hnk hmc1 hY) hMc
+
+/-- **The wide collar of a support of the localised sequence.** -/
+theorem LayerSupport.wideCollar {S : SeqDom} {n m₁ mc R₂ : ℕ} (hnk : n < S.k) (hmc : mc ≤ S.mM) (h27 : 27 ≤ S.R)
+    (hmc1 : mc + 1 ≤ S.mM) {Y Ys : Set (Tor (ellT S.L S.mT))}
+    (hY : IsCubeUnion S (gridSide S (S.L ^ S.mM) n) Y) (hYs : LayerSupport S Y Ys)
+    (hMc : S.L * R₂ * S.L ^ m₁ ≤ S.L ^ mc) :
+    RetainedSupportWideCollar (localisedSeq S m₁ mc (n + 1) Y hnk hmc h27) m₁ R₂ Ys := by
+  intro x hx y hy
+  by_cases hxY : x ∈ Y
+  · by_contra hle
+    have hy1 : y ∈ S.Ω 1 := by
+      change y ∈ localisedDomain S m₁ mc (n + 1) Y 1 at hy
+      unfold localisedDomain at hy
+      rw [if_neg one_ne_zero, if_pos (by omega)] at hy
+      obtain ⟨c, hc, hyc⟩ := mem_iUnion₂.1 hy
+      exact hc.1.2 hyc
+    refine hx (hYs.2 x hxY y hy1 ((not_lt.1 hle).trans ?_))
+    refine mul_le_mul_of_nonneg_right ?_ (Lattices.sp_pos (k := S.k) S.Lpos 1).le
+    have h1 : R₂ * S.L ^ m₁ ≤ S.L ^ S.mM :=
+      calc R₂ * S.L ^ m₁ ≤ S.L * (R₂ * S.L ^ m₁) := Nat.le_mul_of_pos_left _ S.Lpos
+        _ = S.L * R₂ * S.L ^ m₁ := (mul_assoc _ _ _).symm
+        _ ≤ S.L ^ mc := hMc
+        _ ≤ S.L ^ S.mM := Nat.pow_le_pow_right S.Lpos hmc
+    exact_mod_cast h1
+  · exact localised_wideCollar S hnk hmc h27 hmc1 hY hMc x hxY y hy
 
 /-- **The collar of the reblocked sequence** from the wide collar. -/
 theorem supportCollar_of_wide (Q : SeqDom) {m R₂ : ℕ} (hm : m ≤ Q.mM) (hC : RetainedBaseCells Q m)

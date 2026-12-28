@@ -5,7 +5,7 @@ public import CoreLean.UnitFormWalksII
 
 @[expose] public section
 
-/-! # `lem:unit-form-walks` (core l. 10673), on the torus: the proof
+/-! # `lem:unit-form-walks` (core l. 10673), on a wide Dirichlet domain `Ω_D`: the proof
 
 `unit_form_walks_T : UnitFormWalksStatementT G hG`. The numbers: `h = (L - 1)/2`; the smallness numbers `c` of the three
 one-cube families (`termCU_family`, `termCT_family`, `termKU_family`) and of the setting (`setting_exists`), `c_Γ` their
@@ -121,8 +121,7 @@ not), and `1_S` fixes them on both sides. -/
 lemma uf_props {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) {n : ℕ} (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
     (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) {JI Ig : Type}
     (KI : JI → Quad (walkSeq S n mw hmw hC) N →
       (LBond (walkSeq S n mw hmw hC) → Mat) →L[ℂ] (LBond (walkSeq S n mw hmw hC) → Mat))
@@ -170,7 +169,7 @@ lemma uf_props {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) {n : ℕ} (mw :
     (projD_comp_self hG _) (projD_restrS hG S mw hmw hC Sb) _⟩
 
 open Classical in
-/-- **`lem:unit-form-walks`** (core l. 10673), on the torus. -/
+/-- **`lem:unit-form-walks`** (core l. 10673), on a wide Dirichlet domain `Ω_D`. -/
 theorem unit_form_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set GLN)) : UnitFormWalksStatementT G hG := by
   intro R₀ hL28 β hβ hβ1 ccube hccube rM hrM
@@ -213,7 +212,7 @@ theorem unit_form_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G
   have hcGam : 0 < cGam := lt_min (lt_min hcU (lt_min hcT hcK)) (lt_min hcS (by norm_num))
   refine ⟨m₀, e₀, mw, Mst', a, cE, γb, δ₀, θΓ, Cent, cGam, CU, δ / 2 / 2, ha, hcE, hγb, hδ₀, hθΓ, hCent, hcGam,
     hCU0, by positivity, ?_⟩
-  intro RX RW S n hSL hn hR12 mw' hmw hC T hM hR e m' hme heM hWS hsep hD 𝔔u 𝔔 D δY Mw CY J ωY bY KY hCY hY hrad
+  intro RX RW S n hSL hn hR12 mw' hmw hC T hM hR e m' hme heM hWS hsep ΩD hD hWD 𝔔u 𝔔 D δY Mw CY J ωY bY KY hCY hY hrad
     hind hexpY hsmallE hsmall Sb hSb E R good goodσ KΓ
   -- the walk setting
   obtain ⟨hTL, h10, he2, hm0, he0, hmwT, h21, hlevT, hRM21, hMstT⟩ := hWS
@@ -283,7 +282,7 @@ theorem unit_form_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G
   rw [CoreLean.SFBounds.c1_congr hTL] at hKI'
   -- the family of `Γ_S(𝐔, 0)`
   obtain ⟨bg, hcub, hfam, hexpG⟩ := gamma_family hG S hn mw' hmw hC hD h28T hsep hRMT hRM1
-    hδ hr1 hr2 Sb hFT' hFK' hFU' hKI'
+    hδ hr1 hr2 (stepIn_walk hmw hC hn hR) Sb hFT' hFK' hFU' hKI'
   let Ig := ProdIdx ω1 (prodW (Sum.elim ωI ω1) ω1)
   let ωg := prodW ω1 (prodW (Sum.elim ωI ω1) ω1)
   let fT := fun ι : Ig => ι.1.1
@@ -316,11 +315,11 @@ theorem unit_form_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G
               (fun (q : DCube hD) (Φ : Quad T N) => (hMul (hsq hD q.1)).comp
                 (ghat S n (RetainedUnit.Vq (hS S) S.mT S.k Φ.U n) - restrS S n (bO S n))) (fM ι) Φ').comp
               ((hMul (hsq hD (fU ι).1)).comp (chat S n (RetainedUnit.Vq (hS S) S.mT S.k Φ'.U n))))).comp
-            (restrS S n Sb))) Φ (GammaS hG S n Set.univ Φ.U 0 σ Sb) := by
+            (restrS S n Sb))) Φ (GammaS hG S n ΩD Φ.U 0 σ Sb) := by
     intro Φ hgood σ hσ
     obtain ⟨hΦ, hWC⟩ := hgood
     obtain ⟨hV, hcs, hbs⟩ := hσ
-    obtain ⟨Inv, -, i2, iexp⟩ := hInvE Φ (fun q r hq hr hsub => h𝔔Y q r (hΦ q r hq hr hsub)) hWC
+    obtain ⟨Inv, i2, iexp⟩ := hInvE Φ (fun q r hq hr hsub => h𝔔Y q r (hΦ q r hq hr hsub)) hWC
     have hQ := hQa T hTL h21T hlevT a le_rfl Φ.U hWC
     obtain ⟨hc, hbs'⟩ := setting_hyps hcs hbs
     exact hexpG γb Φ hΦ Inv i2 iexp hQ σ hV hc hbs' hSb

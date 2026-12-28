@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.ActionUpperBound
 public import CoreLean.ActionLowerBound
 
 @[expose] public section

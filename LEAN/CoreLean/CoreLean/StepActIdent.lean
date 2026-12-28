@@ -32,14 +32,14 @@ local notation "TT" => walkSeq S n mw hmw hC
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
-  (A : ActStep hG rM F hj hmw hC γ CD) {Λ : Finset (scaleGrid S (n + 1)).Idx} {Sb : Set (Bd S n)}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD) {Λ : Finset (scaleGrid S (n + 1)).Idx} {Sb : Set (Bd S n)}
   {Pr : Type*} [NormedAddCommGroup Pr] [NormedSpace ℂ Pr] {𝓛 : Set Pr} {𝔸 : Type*} [NormedCommRing 𝔸] [NormedAlgebra ℂ 𝔸]
   {Gm : Type*} {κ E₀ εV t : ℝ} (d : FluctData G S n Λ Sb 𝓛 𝔸 Gm κ E₀ εV t)
 
 /-- **The fluctuation integral** with the marked factors of `𝔊'`, for the Gaussian measure with the covariance `Γ_S⁻¹` of
 the quadruple `Φ`. -/
 def ActStep.bgInt (𝔊' : Finset Gm) (Φ : Quad (TT) N) (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n) (l : Pr) : 𝔸 :=
-  ∫ x, d.full 𝔊' l (fldR hG (A.uS Sb) (WithLp.ofLp x)) ∂(bgM hG Φ σ Sb)
+  ∫ x, d.full 𝔊' l (fldR hG (A.uS Sb) (WithLp.ofLp x)) ∂(bgM hG ΩD Φ σ Sb)
 
 lemma fldR_measurable (R : Set (LBond (TT))) : Measurable (fldR hG R : (Cix hG R → ℝ) → Fd N S n) := by
   refine measurable_pi_iff.2 fun μ => measurable_pi_iff.2 fun y => Matrix.measurable_iff.2 fun a b => ?_
@@ -60,8 +60,8 @@ lemma fldR_measurable (R : Set (LBond (TT))) : Measurable (fldR hG R : (Cix hG R
   · exact measurable_const
   · exact measurable_const
 
-instance (Φ : Quad (TT) N) (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n) (Sb : Set (Bd S n)) :
-    IsProbabilityMeasure (bgM hG Φ σ Sb) := by unfold bgM; infer_instance
+instance (ΩD : Set (Tor (ellT S.L S.mT))) (Φ : Quad (TT) N) (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n) (Sb : Set (Bd S n)) :
+    IsProbabilityMeasure (bgM hG ΩD Φ σ Sb) := by unfold bgM; infer_instance
 
 variable [NormOneClass 𝔸] [CompleteSpace 𝔸] [FiniteDimensional ℂ Pr] {cA CA Cr : ℝ}
   (hc : ActConst F N (Module.finrank ℝ (HS hG)) cA CA Cr)
@@ -82,7 +82,7 @@ theorem bgInt_eq (h : A.Bg Sb (pt hG U (w l)) σ) (𝔊' : Finset Gm) :
     d.actTerm_meas hcond.t0 𝔊' hl (hmem p hp).1 (d.cutF_factor hcond.t0 hg₂ 𝔊' p.1 p.2)
   -- the integral of a pair
   have hint : ∀ p ∈ d.allp 𝔊', Integrable (fun x : EuclideanSpace ℝ (Cix hG (A.uS Sb)) =>
-      d.actTerm 𝔊' l p.1 (d.cutF 𝔊' p.1 p.2) (fldR hG (A.uS Sb) (WithLp.ofLp x))) (bgM hG (pt hG U (w l)) σ Sb) := fun p hp => by
+      d.actTerm 𝔊' l p.1 (d.cutF 𝔊' p.1 p.2) (fldR hG (A.uS Sb) (WithLp.ofLp x))) (bgM hG ΩD (pt hG U (w l)) σ Sb) := fun p hp => by
     obtain ⟨Φ', h1, h2⟩ := hmeas p hp
     obtain ⟨K, hK⟩ := d.actTerm_bdd hcond.t0 𝔊' hl (hmem p hp).1 p.2
     refine Integrable.of_bound ?_ K (Eventually.of_forall fun x => hK _ (fldR_lie _))
@@ -92,7 +92,7 @@ theorem bgInt_eq (h : A.Bg Sb (pt hG U (w l)) σ) (𝔊' : Finset Gm) :
     rw [e]
     exact (h1.comp_measurable ((fldR_measurable (A.uS Sb)).comp (PiLp.continuous_ofLp 2 _).measurable)).aestronglyMeasurable
   have hval : ∀ p ∈ d.allp 𝔊', ∫ x, d.actTerm 𝔊' l p.1 (d.cutF 𝔊' p.1 p.2) (fldR hG (A.uS Sb) (WithLp.ofLp x))
-      ∂(bgM hG (pt hG U (w l)) σ Sb) = ∑ Z ∈ Finset.univ.filter fun Z => Covers hj (d.Z0 𝔊' p.1 p.2) Z,
+      ∂(bgM hG ΩD (pt hG U (w l)) σ Sb) = ∑ Z ∈ Finset.univ.filter fun Z => Covers hj (d.Z0 𝔊' p.1 p.2) Z,
         ParamExp.term Finset.univ.toList (Z \ coarseSet S hj (d.Z0 𝔊' p.1 p.2))
           (A.fPair d 𝔊' Z (d.cutF 𝔊') (fun _ _ _ => 0) (pt hG U (w l)) l p.1 p.2) 0 := fun p hp => by
     have hP := fun b hb => ((hmem p hp).2 b hb).1
@@ -104,7 +104,7 @@ theorem bgInt_eq (h : A.Bg Sb (pt hG U (w l)) σ) (𝔊' : Finset Gm) :
   unfold ActStep.bgInt
   simp only [d.full_eq]
   have hint' : ∀ p ∈ d.allp 𝔊', Integrable (fun x : EuclideanSpace ℝ (Cix hG (A.uS Sb)) => (-1 : ℂ) ^ p.2.card •
-      d.actTerm 𝔊' l p.1 (d.cutF 𝔊' p.1 p.2) (fldR hG (A.uS Sb) (WithLp.ofLp x))) (bgM hG (pt hG U (w l)) σ Sb) := fun p hp =>
+      d.actTerm 𝔊' l p.1 (d.cutF 𝔊' p.1 p.2) (fldR hG (A.uS Sb) (WithLp.ofLp x))) (bgM hG ΩD (pt hG U (w l)) σ Sb) := fun p hp =>
     (hint p hp).smul ((-1 : ℂ) ^ p.2.card)
   refine (integral_finsetSum _ hint').trans ?_
   simp only [integral_smul]

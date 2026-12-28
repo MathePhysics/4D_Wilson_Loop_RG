@@ -51,8 +51,7 @@ theorem VJQ_iii {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc :
       (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       22 * S.L ^ mw < S.L ^ S.mM →
@@ -90,7 +89,7 @@ theorem VJQ_iii {N : ℕ} [NeZero N] (G : GaugeGroup N) (hG : G.LieInput) (hGc :
           Cd * ((1 + 2 * Lr (hS S) ^ 3 * Cb₂) + 2 * Lr (hS S) ^ 3 * Cul (hS S) rM * (1 + 2 * Lr (hS S) ^ 3 * Cb₂) ^ 2)) * ‖(g : ℂ) • A₀‖ := by
   obtain ⟨c, Cb₁, Cb₂, rd, Cd, hc, hCb₁, hCb₂, hrd, hCd, H⟩ := VJQ_Y G hG hGc hN h h28 rM hrM
   refine ⟨c, Cb₁, Cb₂, rd, Cd, hc, hCb₁, hCb₂, hrd, hCd, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 h22 RW 𝔔 h𝔔 U v cset bset hcO hbO g Yr Y Ys hYc hYb
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 h22 RW 𝔔 h𝔔 U v cset bset hcO hbO g Yr Y Ys hYc hYb
     hadm A₀ h1 h2 h3 h4 hx1 hcnt
   have hb := (H S hSh hn mw hmw hC hD hlev hR2 hRM hML hR8 h22 𝔔 h𝔔 U v (0 : ℂ →L[ℂ] _) cset bset hcO hbO g Yr Y Ys
     hYc hYb 0 (by simpa only [ContinuousLinearMap.zero_apply, add_zero] using hadm) A₀ h1 h2 h3 h4).2

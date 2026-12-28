@@ -29,12 +29,12 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Torus" => Tor (ellT S.L S.mT)
-local notation "Ω" => (Set.univ : Set Torus)
+variable {Ω : Set (Tor (ellT S.L S.mT))}
 local notation "Lie[" hG "]" => lieForms (n := SequenceAverages.N0 S) hG
 
 /-- **`𝒜₁(0) = 0`.** -/
 theorem fixedOne_zero (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆) (ha : 0 ≤ a₄)
+    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆ Ω) (ha : 0 ≤ a₄)
     (hGJ : retainedFluctuationCovariance hG Ω U (current (aC S) hG U) (current (aC S) hG U) = 0)
     (hN : retainedPotentialGradient hG
       (fun A : Lie[hG] => retainedPotentialPi hG Ω U (current (aC S) hG U) d.D A.val) 0 = 0) :
@@ -50,7 +50,7 @@ theorem fixedOne_zero (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ : ℝ}
 
 /-- **The equation of the first fixed point near `0`**: `d.F₁ B = −𝔊∇𝖵_π(proj d.F₁ B + B)`. -/
 theorem fixedOne_eq_near_zero (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆) (ha : 0 ≤ a₄) (hFA : RetainedFixedOneAnalytic d)
+    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆ Ω) (ha : 0 ≤ a₄) (hFA : RetainedFixedOneAnalytic d)
     (hGJ : retainedFluctuationCovariance hG Ω U (current (aC S) hG U) (current (aC S) hG U) = 0) :
     ∀ᶠ B in 𝓝 (0 : Lie[hG]), d.F₁ B = -retainedFluctuationCovariance hG Ω U (current (aC S) hG U)
       (retainedPotentialGradient hG
@@ -71,7 +71,7 @@ theorem fixedOne_eq_near_zero (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ :
 
 /-- **`𝒜₁'(0) = 0`.** -/
 theorem fixedOne_fderiv_zero (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆) (ha : 0 ≤ a₄) (hFA : RetainedFixedOneAnalytic d)
+    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆ Ω) (ha : 0 ≤ a₄) (hFA : RetainedFixedOneAnalytic d)
     (hGJ : retainedFluctuationCovariance hG Ω U (current (aC S) hG U) (current (aC S) hG U) = 0)
     (hN0 : retainedPotentialGradient hG
       (fun A : Lie[hG] => retainedPotentialPi hG Ω U (current (aC S) hG U) d.D A.val) 0 = 0)

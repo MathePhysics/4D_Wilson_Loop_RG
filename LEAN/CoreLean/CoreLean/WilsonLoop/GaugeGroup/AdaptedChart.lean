@@ -566,20 +566,21 @@ theorem map_withDensity_chartJacobian :
 
 /-- **The change of variables to adapted coordinates** (Core, `thm:fluctuation-coordinates`(iii),
 `eq:fluctuation-jacobian`, for any map `M`): for a bounded Borel function `f` of the gauge fields
-on `κ` and a bounded Borel function `F` of the gauge fields on `β` which vanishes off the image of
+on `κ` and a bounded Borel function `F` of the gauge fields on `β`, with values in a real normed space, which vanishes off the image of
 `Ψ`,
 
-`∫ f(M(V)) F(V) dV = ∫_𝒲 f(W) ∫_𝔅 F(Ψ(W, B)) 𝒥(W, B) dB dW`.
+`∫ f(M(V)) F(V) dV = ∫_𝒲 f(W) ∫_𝔅 𝒥(W, B) F(Ψ(W, B)) dB dW`.
 
 The Jacobian `𝒥 = chartJacobian hG e Ψ D` is `∏ haarDensity(B(s)) / |det ∂_κ M|` in the
 exponential charts centred at `Ψ(W, B)` and at `M(Ψ(W, B))`; it is neither the formula
 `eq:jacobian` nor `eq:central-change` of the Core, and on the lattice its equality with
 `fluctJacobian` (`eq:jacobian`) is `chartJacobian_eq_fluctJacobian`. -/
-theorem integral_eq {f : (κ → G.carrier) → ℝ} (hf : Measurable f) (hfb : ∃ C, ∀ W, |f W| ≤ C)
-    {F : (β → G.carrier) → ℝ} (hF : Measurable F) (hFb : ∃ C, ∀ V, |F V| ≤ C)
+theorem integral_smul_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : (κ → G.carrier) → ℝ} (hf : Measurable f) (hfb : ∃ C, ∀ W, |f W| ≤ C)
+    {F : (β → G.carrier) → E} (hF : StronglyMeasurable F) (hFb : ∃ C, ∀ V, ‖F V‖ ≤ C)
     (hF0 : ∀ V, V ∉ uncurry Ψ '' 𝒲 ×ˢ 𝔅 → F V = 0) :
-    ∫ V, f (M V) * F V ∂(Measure.pi fun _ ↦ haar G) =
-      ∫ W in 𝒲, f W * ∫ B in 𝔅, F (Ψ W B) * chartJacobian hG e Ψ D W B
+    ∫ V, f (M V) • F V ∂(Measure.pi fun _ ↦ haar G) =
+      ∫ W in 𝒲, f W • ∫ B in 𝔅, chartJacobian hG e Ψ D W B • F (Ψ W B)
         ∂volume ∂(Measure.pi fun _ ↦ haar G) := by
   set Img := uncurry Ψ '' 𝒲 ×ˢ 𝔅
   have h𝒲𝔅 := hΨ.measurableSet_base.prod hΨ.measurableSet_fiber
@@ -597,42 +598,52 @@ theorem integral_eq {f : (κ → G.carrier) → ℝ} (hf : Measurable f) (hfb : 
   have hMc : ContinuousOn M Img := by
     rintro _ ⟨⟨W, B⟩, ⟨hW, hB⟩, rfl⟩
     exact (hΨ.continuousAt W hW B hB).continuousWithinAt
-  have hh : AEStronglyMeasurable (fun V ↦ f (M V) * F V) ((μ.withDensity d).map (uncurry Ψ)) := by
+  have hh : AEStronglyMeasurable (fun V ↦ f (M V) • F V) ((μ.withDensity d).map (uncurry Ψ)) := by
     rw [hmap]
-    exact ((hf.comp_aemeasurable (hMc.aemeasurable hΨ.measurableSet_image)).mul
-      hF.aemeasurable).aestronglyMeasurable
+    exact (hf.comp_aemeasurable
+      (hMc.aemeasurable hΨ.measurableSet_image)).aestronglyMeasurable.smul hF.aestronglyMeasurable
   obtain ⟨Cf, hCf⟩ := hfb
   obtain ⟨CF, hCF⟩ := hFb
-  have hint : Integrable (fun V ↦ f (M V) * F V) ((μ.withDensity d).map (uncurry Ψ)) := by
+  have hint : Integrable (fun V ↦ f (M V) • F V) ((μ.withDensity d).map (uncurry Ψ)) := by
     rw [hmap] at hh ⊢
     refine .of_bound hh (Cf * CF) (Filter.Eventually.of_forall fun V ↦ ?_)
-    rw [Real.norm_eq_abs, abs_mul]
-    exact mul_le_mul (hCf _) (hCF _) (abs_nonneg _) ((abs_nonneg _).trans (hCf (M V)))
+    rw [norm_smul, Real.norm_eq_abs]
+    exact mul_le_mul (hCf _) (hCF _) (norm_nonneg _) ((abs_nonneg _).trans (hCf (M V)))
   have hI := (integrable_withDensity_iff_integrable_smul₀' hd hd_lt).1
     ((integrable_map_measure hh hΨm).1 hint)
   -- on `𝒲 × 𝔅`, the integrand is `f(W) F(Ψ(W, B)) 𝒥(W, B)`
-  have hEq : ∀ p ∈ 𝒲 ×ˢ 𝔅, (d p).toReal • ((fun V ↦ f (M V) * F V) ∘ uncurry Ψ) p =
-      f p.1 * (F (Ψ p.1 p.2) * chartJacobian hG e Ψ D p.1 p.2) := fun ⟨W, B⟩ hp ↦ by
-    simp only [d, ENNReal.toReal_ofReal (chartJacobian_nonneg hG e Ψ D _ _), smul_eq_mul,
+  have hEq : ∀ p ∈ 𝒲 ×ˢ 𝔅, (d p).toReal • ((fun V ↦ f (M V) • F V) ∘ uncurry Ψ) p =
+      f p.1 • chartJacobian hG e Ψ D p.1 p.2 • F (Ψ p.1 p.2) := fun ⟨W, B⟩ hp ↦ by
+    simp only [d, ENNReal.toReal_ofReal (chartJacobian_nonneg hG e Ψ D _ _),
       Function.comp_apply, uncurry_apply_pair, hΨ.apply_chart_eq W hp.1 B hp.2]
-    ring
-  calc ∫ V, f (M V) * F V ∂(Measure.pi fun _ ↦ haar G)
-        = ∫ V in Img, f (M V) * F V ∂(Measure.pi fun _ ↦ haar G) :=
+    exact smul_comm _ _ _
+  calc ∫ V, f (M V) • F V ∂(Measure.pi fun _ ↦ haar G)
+        = ∫ V in Img, f (M V) • F V ∂(Measure.pi fun _ ↦ haar G) :=
           (setIntegral_eq_integral_of_forall_compl_eq_zero fun V hV ↦ by
-            rw [hF0 V hV, mul_zero]).symm
-      _ = ∫ p, (d p).toReal • ((fun V ↦ f (M V) * F V) ∘ uncurry Ψ) p ∂μ := by
+            rw [hF0 V hV, smul_zero]).symm
+      _ = ∫ p, (d p).toReal • ((fun V ↦ f (M V) • F V) ∘ uncurry Ψ) p ∂μ := by
           rw [← hmap, MeasureTheory.integral_map hΨm hh,
             integral_withDensity_eq_integral_toReal_smul₀ hd hd_lt]
           rfl
-      _ = ∫ p, f p.1 * (F (Ψ p.1 p.2) * chartJacobian hG e Ψ D p.1 p.2) ∂μ :=
+      _ = ∫ p, f p.1 • chartJacobian hG e Ψ D p.1 p.2 • F (Ψ p.1 p.2) ∂μ :=
           setIntegral_congr_fun h𝒲𝔅 hEq
       _ = _ := by
-          have hI' : Integrable (fun p ↦ f p.1 * (F (Ψ p.1 p.2) * chartJacobian hG e Ψ D p.1 p.2))
+          have hI' : Integrable (fun p ↦ f p.1 • chartJacobian hG e Ψ D p.1 p.2 • F (Ψ p.1 p.2))
               (((Measure.pi fun _ ↦ haar G).restrict 𝒲).prod (volume.restrict 𝔅)) := by
             rw [Measure.prod_restrict]
             exact hI.congr ((ae_restrict_mem h𝒲𝔅).mono hEq)
           rw [hμ, ← Measure.prod_restrict, integral_prod _ hI']
-          simp_rw [integral_const_mul]
+          simp_rw [integral_smul]
+
+/-- `integral_smul_eq` for a real function `F`. -/
+theorem integral_eq {f : (κ → G.carrier) → ℝ} (hf : Measurable f) (hfb : ∃ C, ∀ W, |f W| ≤ C)
+    {F : (β → G.carrier) → ℝ} (hF : Measurable F) (hFb : ∃ C, ∀ V, |F V| ≤ C)
+    (hF0 : ∀ V, V ∉ uncurry Ψ '' 𝒲 ×ˢ 𝔅 → F V = 0) :
+    ∫ V, f (M V) * F V ∂(Measure.pi fun _ ↦ haar G) =
+      ∫ W in 𝒲, f W * ∫ B in 𝔅, F (Ψ W B) * chartJacobian hG e Ψ D W B
+        ∂volume ∂(Measure.pi fun _ ↦ haar G) := by
+  simpa only [smul_eq_mul, mul_comm (chartJacobian _ _ _ _ _ _)] using
+    hΨ.integral_smul_eq hf hfb hF.stronglyMeasurable hFb hF0
 
 end IsAdaptedChart
 

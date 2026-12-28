@@ -10,8 +10,8 @@
 -/
 module
 
+public import CoreLean.LARepFamily
 public import CoreLean.LAStepRep
-public import CoreLean.LABgCons
 public import CoreLean.StepActGauge
 public import CoreLean.StepActRep
 
@@ -95,13 +95,15 @@ structure RepFam (Z : Finset (scaleGrid 𝒢.S (n + 1)).Idx) (m : ℕ) (O : Set 
   hψ : AnalyticOnNhd ℂ ψ O
   hp : AnalyticOnNhd ℂ p O
   rep : ∀ z ∈ O, 𝒢.StepRep Br hBr (X.gs Z) a₀ a₁ (q z) U (A' z) (K z) (ψ z) (p z)
+  /-- the restrictions of the pairs, with `U` as the real part, are arguments of the classes of the old terms -/
+  args : ∀ z ∈ O, PairArgs 𝒢.OD 𝒞.T (X.gs Z) (q z) U
 
 /-- The family of one representative. -/
 def RepFam.one {Z : Finset (scaleGrid 𝒢.S (n + 1)).Idx} {Br : ℝ} (hBr : 1 ≤ Br) (hQ : Br ≤ 𝒢.Q.Br) {a₀ a₁ : ℝ}
     (hr : X.Radii Br a₀ a₁) {q : PairOn (N := N) 𝒢.S (X.gs Z)} {U : SupportedConfig 𝒢.S (RetainedSmallField.fineSet 𝒢.S (X.gs Z)) N}
     {A' : XBonds 𝒢.S (X.gs Z) → Matrix (Fin N) (Fin N) ℂ} {K : Form2 N (SequenceAverages.N0 𝒢.S)}
     {ψ : Form0 N (SequenceAverages.N0 𝒢.S)} {p : Form1 N (SequenceAverages.N0 𝒢.S)}
-    (h : 𝒢.StepRep Br hBr (X.gs Z) a₀ a₁ q U A' K ψ p) : X.RepFam Z 0 Set.univ where
+    (h : 𝒢.StepRep Br hBr (X.gs Z) a₀ a₁ q U A' K ψ p) (ha : PairArgs 𝒢.OD 𝒞.T (X.gs Z) q U) : X.RepFam Z 0 Set.univ where
   isOpen := isOpen_univ
   Br := Br
   hBr := hBr
@@ -120,6 +122,7 @@ def RepFam.one {Z : Finset (scaleGrid 𝒢.S (n + 1)).Idx} {Br : ℝ} (hBr : 1 �
   hψ := analyticOnNhd_const
   hp := analyticOnNhd_const
   rep := fun _ _ => h
+  args := fun _ _ => ha
 
 section Data
 
@@ -148,7 +151,7 @@ theorem Vp_cont {z : Fin m → ℂ} (hz : z ∈ O) (hZC : 𝒢.ZCond (X.gs Z)) {
   have hO' : IsOpen {v | 𝒞.g * ‖Af v‖ < 𝔫.εf} := isOpen_lt (continuous_const.mul Af.continuous.norm) continuous_const
   have h1 := (((𝒱.clauses 𝒢).2.2.1 𝒞 f.Br f.hBr f.le_Br f.a₀ f.a₁ (f.radii.loc f.hBr) (X.gs Z) hZC Y hY).2.1 _ _ hO' f.U
     (fun _ => f.q z) (fun _ => f.A' z) (fun _ => f.K z) (fun _ => f.ψ z) (fun _ => f.p z) (fun v => Af v) analyticOnNhd_const
-    analyticOnNhd_const analyticOnNhd_const analyticOnNhd_const (fun v _ => Af.analyticAt v) fun v hv =>
+    analyticOnNhd_const analyticOnNhd_const analyticOnNhd_const (fun v _ => Af.analyticAt v) (fun _ _ => (f.args z hz).anti (subset_union_left.trans hY.2)) fun v hv =>
       ⟨f.rep z hz, by rw [hAf]; exact (e.symm v).2.1, fun μ x => by
         have h2 := (e.symm v).2.2 μ x
         rw [hAf]; exact (GaugeGroup.mem_lieCSubmodule hG).1 h2, hv⟩).1.continuousOn
@@ -174,7 +177,7 @@ def RepFam.data : FluctData G 𝒢.S n X.ΛF 𝒢.bs O ℂ PEmpty.{1} κ E₀
       unfold Wp
       split_ifs with hY
       · exact (((𝒱.clauses 𝒢).2.2.1 𝒞 f.Br f.hBr f.le_Br f.a₀ f.a₁ (f.radii.loc f.hBr) (X.gs Z) (X.zcond hZ hZc) _ hY).1
-          _ _ _ _ _ _ (f.rep z hz) B hB.1).1
+          _ _ _ _ _ _ (f.rep z hz) ((f.args z hz).anti (subset_union_left.trans hY.2)) B hB.1).1
       · have h1 := X.C₁₀_pos.le
         have h2 := X.εf_pos.le
         have h3 := X.hE
@@ -196,7 +199,7 @@ def RepFam.data : FluctData G 𝒢.S n X.ΛF 𝒢.bs O ℂ PEmpty.{1} κ E₀
       split_ifs with hY
       · exact (((𝒱.clauses 𝒢).2.2.1 𝒞 f.Br f.hBr f.le_Br f.a₀ f.a₁ (f.radii.loc f.hBr) (X.gs Z) (X.zcond hZ hZc) _ hY).2.1
           m O f.isOpen f.U f.q f.A' f.K f.ψ f.p (fun _ => A) f.hA f.hK f.hψ f.hp analyticOnNhd_const
-          fun z hz => ⟨f.rep z hz, hA.1⟩).1
+          (fun z hz => (f.args z hz).anti (subset_union_left.trans hY.2)) fun z hz => ⟨f.rep z hz, hA.1⟩).1
       · exact analyticOnNhd_const)
 
 /-- The quadruple of the family at `z`. -/
@@ -248,12 +251,12 @@ lemma yIn_of_covers {Y : Finset (scaleGrid 𝒢.S n).Idx} {Z₀ : Finset (scaleG
 
 /-- **The integrands of two data without marked factors agree** at `Ad_uB` and `B`, if the potentials of the domains `Y`
 with `Y^∼ ⊆ Z` do at the real fields. -/
-lemma actTerm_gauge {m₁ m₂ : ℕ} {O₁ : Set (Fin m₁ → ℂ)} {O₂ : Set (Fin m₂ → ℂ)}
-    (d₁ : FluctData G 𝒢.S n X.ΛF 𝒢.bs O₁ ℂ PEmpty.{1} κ E₀ (𝔫.C₁₀ * 𝔫.εf * ((𝒢.S.L : ℝ) ^ 𝒢.S.mM) ^ 𝔫.q) (𝔫.εf / 𝒞.g))
-    (d₂ : FluctData G 𝒢.S n X.ΛF 𝒢.bs O₂ ℂ PEmpty.{1} κ E₀ (𝔫.C₁₀ * 𝔫.εf * ((𝒢.S.L : ℝ) ^ 𝒢.S.mM) ^ 𝔫.q) (𝔫.εf / 𝒞.g))
+lemma actTerm_gauge {Pr₁ Pr₂ : Type*} [NormedAddCommGroup Pr₁] [NormedSpace ℂ Pr₁] [NormedAddCommGroup Pr₂] [NormedSpace ℂ Pr₂]
+    {O₁ : Set Pr₁} {O₂ : Set Pr₂} {E₁ E₂ ε₁ ε₂ t₁ t₂ : ℝ} (d₁ : FluctData G 𝒢.S n X.ΛF 𝒢.bs O₁ ℂ PEmpty.{1} κ E₁ ε₁ t₁)
+    (d₂ : FluctData G 𝒢.S n X.ΛF 𝒢.bs O₂ ℂ PEmpty.{1} κ E₂ ε₂ t₂)
     (hχ₁ : d₁.χ = fun b X' => X.cut.χ b (𝒞.g * ‖X'‖)) (hχ₂ : d₂.χ = fun b X' => X.cut.χ b (𝒞.g * ‖X'‖))
-    {u : Site (SequenceAverages.N0 𝒢.S) → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hu : ∀ x, u x ∈ G.carrier) {z₁ : Fin m₁ → ℂ}
-    {z₂ : Fin m₂ → ℂ} (hV : ∀ Y, 𝒢.YIn (gset 𝒢.S n Y) (X.gs Z) → ∀ B, 𝒢.IsRealField 𝒞.g 𝔫.εf B →
+    {u : Site (SequenceAverages.N0 𝒢.S) → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hu : ∀ x, u x ∈ G.carrier) {z₁ : Pr₁}
+    {z₂ : Pr₂} (hV : ∀ Y, 𝒢.YIn (gset 𝒢.S n Y) (X.gs Z) → ∀ B, 𝒢.IsRealField 𝒞.g 𝔫.εf B →
       d₁.V Y z₁ (𝒢.adField u B) = d₂.V Y z₂ B)
     {p : Finset (Finset (scaleGrid 𝒢.S n).Idx) × Finset (Bd 𝒢.S n)} (hp : p ∈ d₁.pairs 𝒢.step.lt_k ∅ Z) (B : 𝒢.Fld)
     (hB : ∀ μ y, B μ y ∈ G.lie) :
@@ -333,9 +336,10 @@ lemma Zm_interior (Z : Finset (scaleGrid 𝒢.S (n + 1)).Idx) {μ : Fin 4} {x : 
       ⟨X.Zm_fine Z h2.1, X.Zm_fine Z h2.2.1, X.Zm_fine Z h2.2.2.1, X.Zm_fine Z h2.2.2.2⟩⟩
 
 /-- **The activities at a pair and at its transform** by a gauge transformation with values in `G` agree, whatever
-representatives are chosen. -/
+representatives are chosen, if the old terms are invariant, or the pair is real, or the transformation is trivial. -/
 theorem RepFam.val_gauge {m₂ : ℕ} {O₂ : Set (Fin m₂ → ℂ)} (f₂ : X.RepFam Z m₂ O₂) {z : Fin m → ℂ} (hz : z ∈ O) {z₂ : Fin m₂ → ℂ}
     (hz₂ : z₂ ∈ O₂) {u : Site (SequenceAverages.N0 𝒢.S) → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hu : ∀ x, u x ∈ G.carrier)
+    (hinv : ((∀ j, (𝒞.T j).IsInvariant) ∨ 𝒢.PairReal (f.q z)) ∨ ∀ x, u x = 1)
     (h : f₂.q z₂ = gaugePair 𝒢.S u (f.q z)) : f₂.val 𝒱 hZ hZc z₂ = f.val 𝒱 hZ hZc z := by
   have r₁ := f.rep z hz
   have r₂ := f₂.rep z₂ hz₂
@@ -361,8 +365,16 @@ theorem RepFam.val_gauge {m₂ : ℕ} {O₂ : Set (Fin m₂ → ℂ)} (f₂ : X.
   show (X.Wp 𝒱 Z (f₂.q z₂) Y).V _ = (X.Wp 𝒱 Z (f.q z) Y).V B'
   unfold Wp
   rw [ite_eq_left hY, ite_eq_left hY, h]
+  rcases hinv with hinv | h1
+  swap
+  · obtain rfl : u = fun _ => 1 := funext h1
+    have e : 𝒢.adField (fun _ => 1) B' = B' := by
+      funext μ y
+      show Ad 1 (B' μ y) = B' μ y
+      simp [Ad]
+    rw [e, gaugePair_one]
   exact ((((𝒱.clauses 𝒢).2.2.1 𝒞 f.Br f.hBr f.le_Br f.a₀ f.a₁ (f.radii.loc f.hBr) (X.gs Z) (X.zcond hZ hZc) _ hY).1
-    _ _ _ _ _ _ r₁ B' hB'.1).2.2.1 u hu (hB'.1.adField hu X.lieC)).1
+    _ _ _ _ _ _ r₁ ((f.args z hz).anti (subset_union_left.trans hY.2)) B' hB'.1).2.2.1 hinv u hu (hB'.1.adField hu X.lieC)).1
 
 end Data
 
@@ -372,12 +384,14 @@ section Pair
 
 variable {Z : Finset (scaleGrid 𝒢.S (n + 1)).Idx} (hZ : Z ⊆ X.ΛF) (hZc : (scaleGrid 𝒢.S (n + 1)).Conn Z)
 
-/-- A representative of a pair which `u`, with values in `G`, maps to `q'`. -/
+/-- A representative of a pair which `u`, with values in `G`, maps to `q'`; the transformation is trivial if the old terms are not
+invariant at all pairs. -/
 structure PairDat (Z : Finset (scaleGrid 𝒢.S (n + 1)).Idx) (q' : PairOn (N := N) 𝒢.S (X.gs Z)) where
   f : X.RepFam Z 0 Set.univ
   u : Site (SequenceAverages.N0 𝒢.S) → (Matrix (Fin N) (Fin N) ℂ)ˣ
   hu : ∀ x, u x ∈ G.carrier
   rel : gaugePair 𝒢.S u (f.q 0) = q'
+  inv : (∀ j, (𝒞.T j).IsInvariant) ∨ ∀ x, u x = 1
 
 /-- **The activity `𝖧(Z; q')` at a pair** (`thm:fluctuation-integral`(ii)). -/
 def Hp (q' : PairOn (N := N) 𝒢.S (X.gs Z)) : ℂ :=
@@ -393,13 +407,17 @@ lemma gaugePair_left {S : SeqDom} {W : Set (Tor (ellT S.L S.mT))} (q : PairOn (N
 
 /-- **The value of `𝖧(Z; ·)`** at the transform of a pair with a representative. -/
 theorem Hp_eq {m : ℕ} {O : Set (Fin m → ℂ)} (f : X.RepFam Z m O) {z : Fin m → ℂ} (hz : z ∈ O)
-    {u : Site (SequenceAverages.N0 𝒢.S) → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hu : ∀ x, u x ∈ G.carrier) :
+    {u : Site (SequenceAverages.N0 𝒢.S) → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hu : ∀ x, u x ∈ G.carrier)
+    (hinv : (∀ j, (𝒞.T j).IsInvariant) ∨ ∀ x, u x = 1) :
     X.Hp 𝒱 hZ hZc (gaugePair 𝒢.S u (f.q z)) = f.val 𝒱 hZ hZc z := by
   have h : Nonempty (X.PairDat Z (gaugePair 𝒢.S u (f.q z))) :=
-    ⟨⟨FluctStep.RepFam.one X f.hBr f.le_Br f.radii (f.rep z hz), u, hu, rfl⟩⟩
+    ⟨⟨FluctStep.RepFam.one X f.hBr f.le_Br f.radii (f.rep z hz) (f.args z hz), u, hu, rfl, hinv⟩⟩
   rw [Hp, dite_eq_left h]
   refine RepFam.val_gauge 𝒱 f hZ hZc h.some.f hz (mem_univ _) (u := fun x => (h.some.u x)⁻¹ * u x)
-    (fun x => G.carrier.mul_mem (G.carrier.inv_mem (h.some.hu x)) (hu x)) ?_
+    (fun x => G.carrier.mul_mem (G.carrier.inv_mem (h.some.hu x)) (hu x)) ?_ ?_
+  · rcases hinv with hi | h1
+    · exact .inl (.inl hi)
+    · exact h.some.inv.imp .inl fun h2 x => by rw [h1 x, h2 x, _root_.inv_one, one_mul]
   have e := gaugePair_left (h.some.f.q 0) h.some.u
   rw [h.some.rel, gaugePair_gaugePair] at e
   exact e.symm
@@ -407,23 +425,31 @@ theorem Hp_eq {m : ℕ} {O : Set (Fin m → ℂ)} (f : X.RepFam Z m O) {z : Fin 
 /-- The value at a pair with a representative. -/
 theorem Hp_rep {m : ℕ} {O : Set (Fin m → ℂ)} (f : X.RepFam Z m O) {z : Fin m → ℂ} (hz : z ∈ O) :
     X.Hp 𝒱 hZ hZc (f.q z) = f.val 𝒱 hZ hZc z := by
-  have h := X.Hp_eq 𝒱 hZ hZc f hz (u := fun _ => 1) fun _ => G.carrier.one_mem
+  have h := X.Hp_eq 𝒱 hZ hZc f hz (u := fun _ => 1) (fun _ => G.carrier.one_mem) (.inr fun _ => rfl)
   rwa [gaugePair_one] at h
 
-/-- **`𝖧(Z; ·)` is invariant under the gauge transformations with values in `G`.** -/
-theorem Hp_gauge (q' : PairOn (N := N) 𝒢.S (X.gs Z)) {w : Site (SequenceAverages.N0 𝒢.S) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+/-- **`𝖧(Z; ·)` is invariant under the gauge transformations with values in `G`**, if the old terms are invariant at all pairs. -/
+theorem Hp_gauge (hi : ∀ j, (𝒞.T j).IsInvariant) (q' : PairOn (N := N) 𝒢.S (X.gs Z)) {w : Site (SequenceAverages.N0 𝒢.S) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (hw : ∀ x, w x ∈ G.carrier) : X.Hp 𝒱 hZ hZc (gaugePair 𝒢.S w q') = X.Hp 𝒱 hZ hZc q' := by
   by_cases h : Nonempty (X.PairDat Z q')
   · obtain ⟨d⟩ := h
-    have h1 := X.Hp_eq 𝒱 hZ hZc d.f (mem_univ 0) (u := fun x => w x * d.u x) fun x => G.carrier.mul_mem (hw x) (d.hu x)
-    have h2 := X.Hp_eq 𝒱 hZ hZc d.f (mem_univ 0) d.hu
+    have h1 := X.Hp_eq 𝒱 hZ hZc d.f (mem_univ 0) (u := fun x => w x * d.u x) (fun x => G.carrier.mul_mem (hw x) (d.hu x)) (.inl hi)
+    have h2 := X.Hp_eq 𝒱 hZ hZc d.f (mem_univ 0) d.hu (.inl hi)
     rw [← gaugePair_gaugePair, d.rel] at h1
     rw [d.rel] at h2
     exact h1.trans h2.symm
   · have h' : ¬ Nonempty (X.PairDat Z (gaugePair 𝒢.S w q')) := fun ⟨d⟩ => h ⟨⟨d.f, fun x => (w x)⁻¹ * d.u x,
       fun x => G.carrier.mul_mem (G.carrier.inv_mem (hw x)) (d.hu x), by
-        rw [← gaugePair_gaugePair, d.rel, gaugePair_left]⟩⟩
+        rw [← gaugePair_gaugePair, d.rel, gaugePair_left], .inl hi⟩⟩
     rw [Hp, Hp, dite_eq_right h, dite_eq_right h']
+
+/-- **`𝖧(Z; ·)` takes the same value at a real pair and at its transform** with values in `G`, if both have representatives with arguments of
+the classes. -/
+theorem Hp_gauge_real {m m₂ : ℕ} {O : Set (Fin m → ℂ)} {O₂ : Set (Fin m₂ → ℂ)} (f : X.RepFam Z m O) (f₂ : X.RepFam Z m₂ O₂) {z : Fin m → ℂ}
+    (hz : z ∈ O) {z₂ : Fin m₂ → ℂ} (hz₂ : z₂ ∈ O₂) (hq : 𝒢.PairReal (f.q z)) {w : Site (SequenceAverages.N0 𝒢.S) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hw : ∀ x, w x ∈ G.carrier) (h : f₂.q z₂ = gaugePair 𝒢.S w (f.q z)) : X.Hp 𝒱 hZ hZc (f₂.q z₂) = X.Hp 𝒱 hZ hZc (f.q z) := by
+  rw [X.Hp_rep 𝒱 hZ hZc f hz, X.Hp_rep 𝒱 hZ hZc f₂ hz₂]
+  exact RepFam.val_gauge 𝒱 f hZ hZc f₂ hz hz₂ hw (.inl (.inr hq)) h
 
 /-- **(iii) on the space**: `|𝖧(Z; q)| ≤ C₁₁ε^fe^{-(1 + δ_L)κd_{n+1}(Z)}`. -/
 theorem Hp_le (q' : PairOn (N := N) 𝒢.S (X.gs Z)) :
@@ -445,9 +471,15 @@ theorem Hp_bg {Br : ℝ} (hBr : 1 ≤ Br) (hQ : Br ≤ 𝒢.Q.Br) {a₀ a₁ : �
     {U : SupportedConfig 𝒢.S (RetainedSmallField.fineSet 𝒢.S (X.gs Z)) N} {K : Form2 N (SequenceAverages.N0 𝒢.S)}
     {ψ : Form0 N (SequenceAverages.N0 𝒢.S)} {p : Form1 N (SequenceAverages.N0 𝒢.S)}
     (h : 𝒢.StepRep Br hBr (X.gs Z) a₀ a₁ (𝒢.bg (X.gs Z)) U 0 K ψ p) : X.Hp 𝒱 hZ hZc (𝒢.bg (X.gs Z)) = X.H 𝒱 Z := by
-  have h1 := X.Hp_rep 𝒱 hZ hZc (RepFam.one X hBr hQ hr h) (mem_univ 0)
+  have ha : PairArgs 𝒢.OD 𝒞.T (X.gs Z) (𝒢.bg (X.gs Z)) U := by
+    obtain rfl : U = RetainedVariational.restrictSupport 𝒢.S (RetainedSmallField.fineSet 𝒢.S (X.gs Z)) 𝒢.D.U := funext fun b => by
+      have h1 := h.rep.rep b
+      rw [Pi.zero_apply, smul_zero, expU_zero, one_mul] at h1
+      exact h1.symm
+    exact X.bgArgs.pair subset_rfl
+  have h1 := X.Hp_rep 𝒱 hZ hZc (RepFam.one X hBr hQ hr h ha) (mem_univ 0)
   refine h1.trans ?_
-  have hUG : ∀ μ x, 𝒢.D.U μ x ∈ G.carrier := 𝒢.D.U_regular.1
+  have hUG : ∀ μ x, 𝒢.D.U μ x ∈ G.carrier := 𝒢.D.U_G
   have hqb : X.qBg = ⟨𝒢.D.U, 0, 0, current (PairConcrete.aC 𝒢.S) hG 𝒢.D.U⟩ :=
     pt_bgW (T := walkSeq 𝒢.S n 𝔫.mw X.hmw X.hC) hG hUG
   have hs : X.A.SamePair Z X.qBg (X.repQ (𝒢.bg (X.gs Z)) U K ψ p) := by
@@ -462,13 +494,13 @@ theorem Hp_bg {Br : ℝ} (hBr : 1 ≤ Br) (hQ : Br ≤ 𝒢.Q.Br) {a₀ a₁ : �
       exact ((X.J_rep h hI).trans (currentPair_values hG (S := 𝒢.S) 𝒢.D.U (W := X.gs Z) hI.1).2).trans
         (congrFun (congrFun (quad_J (T := walkSeq 𝒢.S n 𝔫.mw X.hmw X.hC) 𝒢.D.U
           (current (PairConcrete.aC 𝒢.S) hG 𝒢.D.U)) μ) x).symm
-  refine actH_pair_two X.hRX hs X.bs_sub (X.dBg 𝒱) (RepFam.data 𝒱 (RepFam.one X hBr hQ hr h) hZ hZc) rfl
+  refine actH_pair_two X.hRX hs X.bs_sub (X.dBg 𝒱) (RepFam.data 𝒱 (RepFam.one X hBr hQ hr h ha) hZ hZc) rfl
     (fun q' hq' B hB => ?_) |>.symm
   have e : 𝒢.adField (fun _ => 1) B = B := by
     funext μ y
     show Ad 1 (B μ y) = B μ y
     simp [Ad]
-  have h3 := actTerm_gauge (Z := Z) (X := X) (X.dBg 𝒱) (RepFam.data 𝒱 (RepFam.one X hBr hQ hr h) hZ hZc) rfl rfl (z₁ := 0)
+  have h3 := actTerm_gauge (Z := Z) (X := X) (X.dBg 𝒱) (RepFam.data 𝒱 (RepFam.one X hBr hQ hr h ha) hZ hZc) rfl rfl (z₁ := 0)
     (z₂ := 0) (u := fun _ => 1) (fun _ => G.carrier.one_mem) (fun Y hY B' hB' => ?_) hq' B hB
   · rw [e] at h3; exact h3
   · show (𝒱.Vb 𝒢 𝒞 (gset 𝒢.S n Y)).V (𝒢.adField (fun _ => 1) B') = (X.Wp 𝒱 Z (𝒢.bg (X.gs Z)) Y).V B'
@@ -476,7 +508,7 @@ theorem Hp_bg {Br : ℝ} (hBr : 1 ≤ Br) (hQ : Br ≤ 𝒢.Q.Br) {a₀ a₁ : �
       funext μ y
       show Ad 1 (B' μ y) = B' μ y
       simp [Ad]
-    have h4 := ((𝒱.clauses 𝒢).2.2.1 𝒞 Br hBr hQ a₀ a₁ (hr.loc hBr) (X.gs Z) (X.zcond hZ hZc) _ hY).2.2 U K ψ p h B' hB'
+    have h4 := ((𝒱.clauses 𝒢).2.2.1 𝒞 Br hBr hQ a₀ a₁ (hr.loc hBr) (X.gs Z) (X.zcond hZ hZc) _ hY).2.2 U K ψ p h (ha.anti (subset_union_left.trans hY.2)) B' hB'
     have hYZ : gset 𝒢.S n Y ⊆ X.gs Z := subset_union_left.trans hY.2
     unfold Wp
     rw [e', ite_eq_left hY, show restrictPairTo 𝒢.S (X.gs Z) (gset 𝒢.S n Y) (𝒢.bg (X.gs Z)) = 𝒢.bg (gset 𝒢.S n Y) from

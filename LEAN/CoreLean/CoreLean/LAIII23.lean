@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.GridWalkScalar
 public import CoreLean.LAConsGoodBg
 
 @[expose] public section

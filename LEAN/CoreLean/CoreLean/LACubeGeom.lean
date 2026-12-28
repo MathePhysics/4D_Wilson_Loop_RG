@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.LACubeSplit
+public import CoreLean.TermGeometry3
 public import CoreLean.GridCellBase
+public import CoreLean.LACubeSplit
 
 @[expose] public section
 

@@ -1,9 +1,9 @@
 module
 
-public import CoreLean.LADivRestrict
+public import CoreLean.LAPairRepInst
 public import CoreLean.LAQuadSub
-public import CoreLean.LAPairDef
 public import CoreLean.SecondEntry25
+public import Mathlib.Topology.UniformSpace.Ascoli
 
 @[expose] public section
 

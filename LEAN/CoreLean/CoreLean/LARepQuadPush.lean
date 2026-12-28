@@ -1,11 +1,10 @@
 module
 
-public import CoreLean.DomainPair8
-public import CoreLean.LASpaceLayer
-public import CoreLean.LAConsts
+public import CoreLean.LAPairRepInst
 public import CoreLean.LASrcTransport
 public import CoreLean.LAPairPush
 public import CoreLean.LADivMap
+public import Mathlib.Topology.UniformSpace.Ascoli
 
 @[expose] public section
 

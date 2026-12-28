@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.LAPairGeom
-public import CoreLean.RegularTermsMono
+public import CoreLean.LAKCube20
+public import CoreLean.LABgPot
+public import CoreLean.LAPairGaugeZ
 public import CoreLean.LAPairPot
 public import CoreLean.LAPairNums
 public import CoreLean.LABgDefs
@@ -50,7 +51,7 @@ local notation "TT" => WalkFamilies.walkSeq 𝒢.S n mw hmw' hC
 the radii of the layer pairs, and the radii `α'₀`, `α'₁` of the representatives, for old terms with the radii `α₀`, `α₁`. -/
 structure PairStep {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw}
     {hj : n < 𝒢.S.k} {γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ : ℝ}
-    (O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇)
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇)
     (gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
       CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁)
         (baseSite 𝒢.S m k.1))
@@ -63,6 +64,8 @@ structure PairStep {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM
   Mw_eq : 𝒢.Q.layer.Mw = (𝒢.S.L : ℝ) ^ mw
   RW_eq : 𝒢.Q.layer.RW = F.RW
   ϱs_le : LAc.ϱs G hG hGc hconn R₀ hR₀ P₀ hP₀ ≤ (𝒢.S.L : ℝ) ^ mw
+  /-- The walks of the domain `Ω_D` stay in the support `W` of the setting. -/
+  support : WalkFamilies.IsWalkSupport 𝒢.S n mw F.RW ΩD 𝒢.Wp
   RWM : (20 + 2 * F.RW) * 𝒢.S.L * 𝒢.S.L ^ mw ≤ 𝒢.S.L ^ 𝒢.S.mM
   κ_ge : 2 ≤ κ
   γ_pos : 0 < γ
@@ -90,14 +93,15 @@ theorem pairPot_rep :
       {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM}
       {F : WalkNums} {mw : ℕ} {hmw' : mw ≤ (oldSeq 𝒢.S n).mM} {hC : RetainedBaseCells (oldSeq 𝒢.S n) mw}
       {hj : n < 𝒢.S.k} {γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ : ℝ}
-      {O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇}
       {gp : ∀ (m : Fin (n + 1)) (k : {k : Fin 4 → Fin (StepCubes.stepQ 𝒢.S m) // IsGood 𝒢.S m k}),
         CubeGauge 𝒢.Q m (Nat.lt_of_lt_of_le m.2 (Nat.succ_le_of_lt hj)) k.1 (2 * Cdl * (αp₀ + αp₁)) (Cdl * αp₁)
           (baseSite 𝒢.S m k.1)}
       {m₁ R₁ : ℕ} {CS δ₀ crl cΓ c₁₁ cdp α₀ α₁ : ℝ}
       (_ : PairStep G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM O gp m₁ R₁ CS δ₀ cQ crl cΓ c₁₁ cdp am α₀ α₁),
       crl ≤ crl₀ Kf cmf hG rM R₀ c₁₂ C₁₉ (F.δ / 4) F.β 1 0 →
-    ∀ {ρ : RefNumbers} {E₀ : ℝ} (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀) (η : ℝ), 0 < η → 6 * η < c₁₅ * mm →
+    ∀ {ρ : RefNumbers} {E₀ : ℝ} (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀),
+      ∀ (η : ℝ), 0 < η → 6 * η < c₁₅ * mm →
       LAc.Cct G hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ (hS R₀) h28 rM hrM * η ≤ 1 / 2 →
     ∀ (A : 𝒢.Fld), (∀ μ x, A μ x ∈ G.lieC) →
       StepField G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM (F.δ / 4) c₁₂ C₁₉ (2 ^ (10 : ℕ) * κ + 1 / 2) Cbc Cb η
@@ -105,12 +109,14 @@ theorem pairPot_rep :
     ∀ (hmc : 𝒢.Q.mc ≤ 𝒢.S.mM) (hRS : 27 ≤ 𝒢.S.R) (hmn : 𝒢.S.mM + n ≤ (TT).mT + (TT).k) (Y Z : Set 𝒢.Tr), 𝒢.ZCond Z →
       𝒢.YIn Y Z → ∀ (q : PairOn (N := N) 𝒢.S Z)
       (c : SpaceChoice hG 𝒢.S n 𝒢.Q hj hmc hRS (centreYc 𝒢.S n mw hmw' hC (cellsOf 𝒢.S n hmn Y)) q αp₀ αp₁),
-      LieCQuad G (formValue 𝒢.S Z c.A'X, c.K, c.ψ, (repQuad 𝒢.S n mw hmw' hC q c.Ux c.K c.ψ c.p).p) →
+      LieCQuad G (formValue 𝒢.S Z c.A'X, c.K, c.ψ, (repQuad 𝒢.S n mw hmw' hC q c.Ux c.K c.ψ c.p).p) → 𝒞.args Y Z q c.Ux →
     ∀ w : Site (SequenceAverages.N0 𝒢.S) → GLN, (∀ x, w x ∈ G.carrier) →
-      (pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ Y
+      -- the terms are invariant, or the transformation is trivial, or the pair is real
+      ((∀ j, (𝒞.T j).IsInvariant) ∨ (∀ x, w x = 1) ∨ (∀ b, q.1 b ∈ G.carrier) ∧ ∀ b, q.2 b ∈ G.lie) →
+      (pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ (𝒞.args Y) Y
         (restrictPairTo 𝒢.S Z Y (gaugePair 𝒢.S w q))).V (𝒢.adField w A) =
         O.PV gp hmc hRS 𝒢.OD hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ (cellsOf 𝒢.S n hmn Y) q αp₀ αp₁ A ∧
-      (pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ Y
+      (pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ (𝒞.args Y) Y
         (restrictPairTo 𝒢.S Z Y (gaugePair 𝒢.S w q))).V'' (𝒢.adField w A) =
         O.PV gp hmc hRS 𝒢.OD hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ (cellsOf 𝒢.S n hmn Y) q αp₀ αp₁ A -
           O.PVg hmn 𝒞.g (cellsOf 𝒢.S n hmn Y) (repQuad 𝒢.S n mw hmw' hC q c.Ux c.K c.ψ c.p) A := by
@@ -138,8 +144,8 @@ theorem pairPot_rep :
     ⟨min _ (min a₆ (1 / 44)), lt_min ha (lt_min ha₆ (by norm_num)), min_le_left _ _,
       (min_le_right _ _).trans (min_le_left _ _), (min_le_right _ _).trans (min_le_right _ _)⟩
   refine ⟨cQ, Kf, cmf, am, c₁₅, Cbc, Cb, hcQ, hKf, hcmf, ham, hc₁₅, hCbc, hCb, ?_⟩
-  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 F mw hmw' hC hj γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ O gp m₁ R₁ CS δ₀ crl cΓ c₁₁
-    cdp α₀ α₁ H hcrl ρ E₀ 𝒞 hE₀ η hη hη6 hηC A hAl hF hmc hRS hmn Y Z hZ hY q c hvl w hw
+  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM 𝒢 F mw hmw' hC hj γ B c₁₂ C₁₉ a₃ a₅ αb C₁₇ αp₀ αp₁ ΩD hWD O gp m₁ R₁ CS δ₀ crl cΓ c₁₁
+    cdp α₀ α₁ H hcrl ρ E₀ 𝒞 hE₀ η hη hη6 hηC A hAl hF hmc hRS hmn Y Z hZ hY q c hvl harg w hw hinv
   -- the sequence
   have hSL : 𝒢.S.L = R₀.L := 𝒢.L_eq
   have hSLr : (𝒢.S.L : ℝ) = (R₀.L : ℝ) := by rw [hSL]
@@ -189,14 +195,19 @@ theorem pairPot_rep :
     rw [mul_min_of_nonneg _ _ (Nat.cast_nonneg _)]
     exact le_min H.two (hSLr ▸ hr.le₁)
   -- the data chosen in the definition of the potential
-  have hne : Nonempty (PairData hG 𝒢.S n 𝒢.Q hj hmc hRS mw hmw' hC (fun Z => 𝒢.ZCond Z ∧ 𝒢.YIn Y Z) (cellsOf 𝒢.S n hmn Y) Y
-      (restrictPairTo 𝒢.S Z Y (gaugePair 𝒢.S w q)) αp₀ αp₁) := ⟨⟨Z, ⟨hZ, hY⟩, q, w, hw, rfl, c, hvl⟩⟩
-  obtain ⟨D, hD⟩ : ∃ D, D = hne.some := ⟨_, rfl⟩
+  have hne : Nonempty (PairData hG 𝒢.S n 𝒢.Q hj hmc hRS mw hmw' hC (fun Z => 𝒢.ZCond Z ∧ 𝒢.YIn Y Z) (𝒞.args Y) (cellsOf 𝒢.S n hmn Y) Y
+      (restrictPairTo 𝒢.S Z Y (gaugePair 𝒢.S w q)) αp₀ αp₁) := ⟨⟨Z, ⟨hZ, hY⟩, q, w, hw, rfl, c, hvl, harg⟩⟩
+  obtain ⟨D, hD⟩ : ∃ D, D = PairData.pick hne := ⟨_, rfl⟩
   have hYZ' : Y ⊆ D.Z := Set.subset_union_left.trans D.hZ.2.2
   have hrel := restrictPairTo_rel hYZ hYZ' D.hq.symm
   have hrel' : ∀ Y', Y' = Y → restrictPairTo 𝒢.S Z Y' (gaugePair 𝒢.S (fun x => (D.u x)⁻¹ * w x) q) =
       restrictPairTo 𝒢.S D.Z Y' D.q := by rintro _ rfl; exact hrel
   have hDu : ∀ x, (D.u x)⁻¹ * w x ∈ G.carrier := fun x => G.carrier.mul_mem (G.carrier.inv_mem (D.hu x)) (hw x)
+  -- for a trivial transformation the data are chosen with a trivial one
+  have hinv' : (∀ j, (((𝒞.cutT hE₀ j).mono (min_le_left _ am) (min_le_left _ am))).IsInvariant) ∨ (∀ x, (D.u x)⁻¹ * w x = 1) ∨
+      (∀ b, q.1 b ∈ G.carrier) ∧ ∀ b, q.2 b ∈ G.lie := by
+    refine hinv.imp (fun h j => ((h j).cut hE₀ _).mono (min_le_left _ _) (min_le_left _ _)) fun h => h.imp (fun h x => ?_) id
+    rw [hD, PairData.pick_u hne ⟨Z, ⟨hZ, hY⟩, q, w, hw, rfl, c, hvl, harg⟩ h x, h x, _root_.inv_one, one_mul]
   have hAd : 𝒢.adField (fun x => (D.u x)⁻¹) (𝒢.adField w A) = 𝒢.adField (fun x => (D.u x)⁻¹ * w x) A :=
     funext fun μ => funext fun x => (Ad_mul _ _ _).symm
   -- the representative of `q` is admissible on the sites of `Y`
@@ -276,11 +287,12 @@ theorem pairPot_rep :
     (by rw [hc1T]; exact hF.ηb) (by have := hsz.N4; omega) hsz.L2M ((min_le_right _ _).trans ham2)
     ((min_le_right _ _).trans ham2) (by have := (min_le_right α₁ am).trans ham3; linarith only [this])
     (ηh := c₁₅ * mm / 3) (by linarith only [hη6, hη]) (by rw [hmin]) (by linarith only [hη6]) h6r h2r
+    hinv' (fun j X z hτ hX => harg j X z hτ (hX.trans hU.le))
     (fun q => qXT_zero_sub (H.ccube_le.trans hcQ2) q) (by rw [hgA, hSh]; exact hF.C1) (by rw [hgA, hSh]; exact hF.C2)
     (fun i _ hi => (mul_le_mul_of_nonneg_left (hrow _ _ _ hQ1 hadm _ _ hi (GridMaps.finT_liftF_sub.trans Finset.sdiff_subset))
       hE2).trans hF.b2)
     (fun i _ hi c₂ => (layerNorm_ge _ _ c₂).trans (hrow _ _ _ hQ1 hadm _ _ hi (GridMaps.finT_liftF_sub.trans Finset.sdiff_subset)))
-  have hpp : pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ Y
+  have hpp : pairPot O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ αp₀ αp₁ (𝒞.args Y) Y
       (restrictPairTo 𝒢.S Z Y (gaugePair 𝒢.S w q)) =
       (pairPotAt O gp hmc hRS hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ (cellsOf 𝒢.S n hmn Y) D.q D.c).rotate
         (fun x => (D.u x)⁻¹) := by

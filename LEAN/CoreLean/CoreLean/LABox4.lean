@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.CubeTerms2
+public import CoreLean.BoxTerms5
+public import CoreLean.BoxTerms7
+public import CoreLean.LABox2
 public import CoreLean.LABox3
 
 @[expose] public section

@@ -49,7 +49,7 @@ theorem localised_action_rl (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
     ∀ (S : SeqDom), hS S = h → ∀ {n : ℕ} (_hj : n < S.k) (mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM)
       (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-      (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))),
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)],
     -- the sizes of `remainder_local` and of `rows_quad_data`
     (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (TT).R →
     2 * (S.L : ℝ) ≤ (((TT).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R → 22 * S.L ^ mw < S.L ^ S.mM →
@@ -141,7 +141,7 @@ theorem localised_action_rl (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
     remainder_local G hG hGc hconn hN h h28 rM hrM
   obtain ⟨cr, Cb, hcr, hCb, HD⟩ := WalkFamilies.rows_quad_data G hGc hN h h28 rM hrM
   refine ⟨c₀r, Krl, cm, cQ, CJ₁, CJ₂, CdJ, cr, Cb, hc₀r, hcm, hcQ, hCJ₁, hCJ₂, hCdJ, hK1, hcr, hCb, ?_⟩
-  intro S hSh n hj mw hmw' hC hM hR hD hlev hR2 hRM hML3w hR8 h22 RW ccube cE γ RX hQS hQSr hLD κp B δ θ IH I0 IT ωH
+  intro S hSh n hj mw hmw' hC hM hR ΩD hD hWD hlev hR2 hRM hML3w hR8 h22 RW ccube cE γ RX hQS hQSr hLD κp B δ θ IH I0 IT ωH
     KH ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅ hPF hκp0 hL2 hRMS hRMT hθ hr14 hC₁₉ hM6o h66 hmMo hLRo hRLo hexpθ κ₁ hκ₁2 hκp
     hc₁₂ a₄ B_H ha₄ hBH hγ hmn g hg cset bset hcO hbO Y U v hv hskew hadm₁ κ hκ0 hκ4 qM hqM ε hε hεr ha7ε A hA hYL
     hYne hYd

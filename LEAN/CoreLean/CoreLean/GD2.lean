@@ -26,12 +26,12 @@ namespace WalkFamilies
 open Lattices SeqDom SequenceAverages SFBounds WalkBridge WalkLocal PartitionUnity SmallFieldBlocks SequenceOperators
 open scoped Classical
 
-variable {N : ℕ} [NeZero N] {S : SeqDom}
+variable {N : ℕ} [NeZero N] {S : SeqDom} {ΩD : Set (Tor (ellT S.L S.mT))}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 
 variable {G : GaugeGroup N} (hG : G.LieInput)
 
@@ -52,7 +52,7 @@ lemma PB_comp_Cinv (U : Config N (SequenceAverages.N0 S)) :
   · rw [if_pos hx]
   · rw [if_neg hx, blockSiteInverse_off hG U f hx]
 
-variable {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {ΩD : Set (Tor (ellT S.L S.mT))}
+variable {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
   {hD : GridDirichlet S hM hR ΩD} {RW : ℕ}
   {B : ℝ} {p : ℤ} {δ : ℝ} {I : Type*} {ω : I → RWalk hD RW} {b : I → ℝ}
 

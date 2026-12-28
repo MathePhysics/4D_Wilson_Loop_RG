@@ -1,9 +1,10 @@
 module
 
-public import CoreLean.PolarisationChart
-public import CoreLean.BGA7
-public import CoreLean.LACubeSplit
-public import CoreLean.ParamLocR
+public import CoreLean.WilsonLoop.Lattice.ConfigHol
+public import CoreLean.NearDerivBase
+public import CoreLean.BGA5
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

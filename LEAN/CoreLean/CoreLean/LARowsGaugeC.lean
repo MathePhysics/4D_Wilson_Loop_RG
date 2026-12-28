@@ -1,6 +1,11 @@
 module
 
-public import CoreLean.RemCentralGauge
+public import CoreLean.RemRowGeom
+public import CoreLean.RemBprimeBound
+public import CoreLean.RemBondHypQuad
+public import CoreLean.RemBprimeMem
+public import CoreLean.RemDtGauge
+public import CoreLean.RemRowsGauge
 
 @[expose] public section
 
@@ -89,8 +94,7 @@ theorem central_Bprime_cube_gauge_C {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       ∀ {RW : ℕ} (𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) (N := N)),
@@ -127,7 +131,7 @@ theorem central_Bprime_cube_gauge_C {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc
       (1 / Complex.I : ℂ) • LogM (W : Matrix (Fin N) (Fin N) ℂ) ∈ G.lie := fun W hW hWr =>
     (hL W hW rl hWr le_rfl).1
   refine ⟨min c₂ c₃, Cb, lt_min hc₂ hc₃, hCb, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 RW 𝔔 h𝔔 hG U v u K hK hu cset bset hcO c₀ hc₀ q hq hΦ hΦu
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 RW 𝔔 h𝔔 hG U v u K hK hu cset bset hcO c₀ hc₀ q hq hΦ hΦu
     hfe Bt hBt hBa hBa2
   have hn4 : 4 * hS S + 2 ≤ nn (hS S) S.mT S.k n := by have := hlev n; omega
   have hQ3 : ∀ Ψ ∈ 𝔔 q 0, Ψ ∈ QSmall G c₃ 9 q := fun Ψ hΨ => qSmall_mono_c (min_le_right _ _) (h𝔔 q hΨ)
@@ -178,7 +182,7 @@ theorem rows_quad_gauge_C {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClose
     ∃ c Cb : ℝ, 0 < c ∧ 0 ≤ Cb ∧ ∀ (S : SeqDom), hS S = h → ∀ {n : ℕ} (hn : n < S.k) (mw : ℕ)
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM} {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ ((((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ)) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       ∀ {RW : ℕ} (𝔔 : DomFamily (S := (walkSeq S n mw hmw hC)) (hM := hM) (hR := hR) (N := N)),
@@ -201,7 +205,7 @@ theorem rows_quad_gauge_C {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClose
           (rowsOf (ZSigma (S := (walkSeq S n mw hmw hC)) hD m n Yc σ) (rowsQ S n mw hmw hC hG cset bset rM g (Quad.move U v) A)) := by
   obtain ⟨c, Cb, hc, hCb, H⟩ := central_Bprime_cube_gauge_C G hGc hN h h28 rM hrM
   refine ⟨c, Cb, hc, hCb, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 RW 𝔔 h𝔔 hG m Yc σ U v u hGC K hK hu hadm hadmu cset bset hcO g A
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 RW 𝔔 h𝔔 hG m Yc σ U v u hGC K hK hu hadm hadmu cset bset hcO g A
     hA hAs hAs2
   have hgA : ∀ ν z, ((g : ℂ) • A) ν z ∈ G.lieC := fun ν z => (G.lieCSubmodule hG).smul_mem _ (hA ν z)
   have hsm : (g : ℂ) • AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A = AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) ((g : ℂ) • A) :=

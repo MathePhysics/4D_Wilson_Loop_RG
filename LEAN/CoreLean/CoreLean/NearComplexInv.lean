@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.NearDerivatives
+public import CoreLean.NearDerivIIIComplex
+public import CoreLean.RetainedWard
 
 @[expose] public section
 

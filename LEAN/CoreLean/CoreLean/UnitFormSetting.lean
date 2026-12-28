@@ -147,8 +147,7 @@ theorem setting_exists [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 3 ≤ S.R →
       ∀ {RW : ℕ} (𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) (N := N)),
@@ -158,7 +157,7 @@ theorem setting_exists [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN
           (∀ b, b ∈ σ.bset ↔ b ∈ bOext S n) := by
   obtain ⟨c, hc, hBH⟩ := RetainedUnit.bondHyp_small G hGc hN h hh hrM
   refine ⟨c, hc, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR3 RW 𝔔 h𝔔 Φ hΦ
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR3 RW 𝔔 h𝔔 Φ hΦ
   have hex : ∀ c' : Fin 4 × Site (nn (hS S) S.mT S.k (n + 1)), ∃ (u : Site (nn (hS S) S.mT S.k n) → GLN)
       (A : Form1 N (nn (hS S) S.mT S.k n)), c' ∈ cO S n →
         BondHyp G (hS S) rM (RetainedUnit.cm (hS S) S.mT S.k n c') c'.1
@@ -172,7 +171,7 @@ theorem setting_exists [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN
         by_contra hall
         push_neg at hall
         have hs := hWDir_sum_D hD (x := LayerBump.initialFine (oldSeq S n) (lbOf hn (centralBond S n c') hb))
-          (Set.mem_univ _)
+          (cm_mem_of_retained (retained_of_fromBO hn (stepIn_walk hmw hC hn hR) (fromBO_lbOf hn hb)))
         rw [Finset.sum_eq_zero (fun q _ => by rw [hall q]; ring)] at hs
         exact zero_ne_one hs
       have hcB : FromBO S n (lbOf hn (centralBond S n c') hb) := fromBO_lbOf hn hb

@@ -29,42 +29,42 @@ variable {N : ℕ} [NeZero N]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-variable {S : SeqDom}
+variable {S : SeqDom} {ΩD : Set (Tor (ellT S.L S.mT))}
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "cl" => LinearMap.toContinuousLinearMap
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 
 section Pi
 
-variable {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {ΩD : Set (Tor (ellT S.L S.mT))}
+variable {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
   {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {G : GaugeGroup N} (hG : G.LieInput)
   {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {P : Quad S N → Prop}
 
 /-- **`π` before an explicit family of `1`-forms.** -/
 lemma HasFamE.pi_left {B : ℝ} {p : ℤ} {δ : ℝ} {I : Type} {ω : I → RWalk hD RW} {K : I → Quad S N → Forms →L[ℂ] Forms}
     {A : Quad S N → Forms →L[ℂ] Forms} (h : HasFamE G sourceKind1 sourceKind1 𝔔 B p δ P ω K A) :
-    HasFamE G sourceKind1 sourceKind1 𝔔 (Real.sqrt N * B) p δ P ω (fun ι Φ => (piL1 hG S).comp (K ι Φ))
-      (fun Φ => (piL1 hG S).comp (A Φ)) := by
+    HasFamE G sourceKind1 sourceKind1 𝔔 (Real.sqrt N * B) p δ P ω (fun ι Φ => (piL1 hG S ΩD).comp (K ι Φ))
+      (fun Φ => (piL1 hG S ΩD).comp (A Φ)) := by
   obtain ⟨b, hf, hx⟩ := h
-  exact ⟨_, hf.comp_left (piL1 hG S) (Real.sqrt_nonneg _) (pi1_blk hG) src1_nonneg
-    (fun u hu J => pi1_act hG u hu J), fun Φ hΦ => (hx Φ hΦ).comp_left _⟩
+  exact ⟨_, hf.comp_left (piL1 hG S ΩD) (Real.sqrt_nonneg _) (pi1_blk hG ΩD) src1_nonneg
+    (fun u hu J => pi1_act hG ΩD u hu J), fun Φ hΦ => (hx Φ hΦ).comp_left _⟩
 
 /-- **`π` after an explicit family of `1`-forms.** -/
 lemma HasFamE.pi_right {B : ℝ} {p : ℤ} {δ : ℝ} {I : Type} {ω : I → RWalk hD RW} {K : I → Quad S N → Forms →L[ℂ] Forms}
     {A : Quad S N → Forms →L[ℂ] Forms} (h : HasFamE G sourceKind1 sourceKind1 𝔔 B p δ P ω K A) :
-    HasFamE G sourceKind1 sourceKind1 𝔔 (Real.sqrt N * B) p δ P ω (fun ι Φ => (K ι Φ).comp (piL1 hG S))
-      (fun Φ => (A Φ).comp (piL1 hG S)) := by
+    HasFamE G sourceKind1 sourceKind1 𝔔 (Real.sqrt N * B) p δ P ω (fun ι Φ => (K ι Φ).comp (piL1 hG S ΩD))
+      (fun Φ => (A Φ).comp (piL1 hG S ΩD)) := by
   obtain ⟨b, hf, hx⟩ := h
-  exact ⟨_, hf.comp_right (piL1 hG S) (Real.sqrt_nonneg _) (pi1_blk hG) (fun X J => pi1_rest hG X J)
-    (fun u hu J => pi1_act hG u hu J), fun Φ hΦ => (hx Φ hΦ).comp_right _⟩
+  exact ⟨_, hf.comp_right (piL1 hG S ΩD) (Real.sqrt_nonneg _) (pi1_blk hG ΩD) (fun X J => pi1_rest hG ΩD X J)
+    (fun u hu J => pi1_act hG ΩD u hu J), fun Φ hΦ => (hx Φ hΦ).comp_right _⟩
 
 end Pi
 
 variable {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 variable {G : GaugeGroup N} (hG : G.LieInput)
 
 set_option quotPrecheck false in
@@ -77,13 +77,13 @@ kernel invertible. -/
 def GwGood (U : Config N (SequenceAverages.N0 S)) : Prop :=
   (∀ μ x, U μ x ∈ G.complexified) ∧
   (∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y, Wf S U y x ∈ G.complexified) ∧
-  IsUnit (DeltaC S U) ∧
+  IsUnit (CompressedInverse.ckern (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq U (Wf S U))) ∧
   IsUnit (ckern (piB S hG DD) (Mop (Gp S hG (fun _ => True) (fun W => LogM (W : Mat)) U 1 DD)
     (Qpseq S (fun _ => True) (fun W => LogM (W : Mat)) U) (QpseqStar S (fun _ => True) (fun W => LogM (W : Mat)) U))) ∧
   ∀ (q : Cube S hM hR) (hq : (toDomainsDirichlet S hM hR hD).InD q),
     (let T := cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM
       ∀ y ∈ detB T.toDomSeq, ∀ x ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y, Wf T U y x ∈ G.complexified) ∧
-    IsUnit (CompressedInverse.ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    IsUnit (CompressedInverse.ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U))) ∧
     (let T := cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM
@@ -128,25 +128,45 @@ theorem RG_eq_sum (U : Config N (SequenceAverages.N0 S)) (hU : GwGood hme heM hD
     Function.comp_apply]
   rw [h]
 
+/-- **`π1_{Ω_D} = π`**: behind the projection onto the bonds of `Ω_D` the cut of the commutator term is not seen. -/
+lemma piL1_gwKc (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR) :
+    (piL1 hG S ΩD).comp (cl (gwKc hme heM hD hG U q)) = (piL1 hG S ΩD).comp (cl (gwK hG hM hR hme heM hD U q)) := by
+  refine ContinuousLinearMap.ext fun J => funext fun μ => funext fun x => ?_
+  show piL1 hG S ΩD (gwKc hme heM hD hG U q J) μ x = piL1 hG S ΩD (gwK hG hM hR hme heM hD U q J) μ x
+  rw [piL1_apply, piL1_apply]
+  by_cases hx : x ∈ bondsOf (S.ef ⁻¹' ΩD) μ
+  · rw [Set.indicator_of_mem hx, Set.indicator_of_mem hx, gwKc_of_mem hme heM hD hG U q J μ hx.1]
+  · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hx]
+
 /-- **The family of `πR_Gπ`**, from a family of `Σ_□(K(h_□)G_□h_□ + P_{□,1}(h_□)G_□h_□ + D gwTerms 𝒢_□)` at the
 configurations of the identity. -/
 theorem gw_R_family {RW : ℕ} {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {P : Quad S N → Prop}
     {B δ : ℝ} {I : Type} {ω : I → RWalk hD RW} {K : I → Quad S N → Forms →L[ℂ] Forms}
-    (hF : HasFamE G sourceKind1 sourceKind1 𝔔 B 0 δ P ω K (fun Φ => ∑ q : QD, (cl (gwK hG hM hR hme heM hD Φ.U q.1) +
+    (hF : HasFamE G sourceKind1 sourceKind1 𝔔 B 0 δ P ω K (fun Φ => ∑ q : QD, (cl (gwKc hme heM hD hG Φ.U q.1) +
       cl (gwC hG hM hR hme heM hD Φ.U q.1) + (cl (D0L a0c Φ.U)).comp ((cl (gwTerms hG hM hR hme heM hD Φ.U q.2)).comp
         (cl (gwG hG hM hR hme heM hD Φ.U q.1))))))
     (hPg : ∀ Φ, P Φ → GwGood hme heM hD hG Φ.U) :
     HasFamE G sourceKind1 sourceKind1 𝔔 (Real.sqrt N * (Real.sqrt N * B)) 0 δ P ω
-      (fun ι Φ => (piL1 hG S).comp ((K ι Φ).comp (piL1 hG S))) (fun Φ => cl ((piF1 hG DD *
+      (fun ι Φ => (piL1 hG S ΩD).comp ((K ι Φ).comp (piL1 hG S ΩD))) (fun Φ => cl ((piF1 hG DD *
       WalkIdentities.RG (Asop S hG Φ.U) (Asop S hG Φ.U - DeltaAD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD
         (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne'))
       (vectorCubeProjectionPart hM hR hme heM hD hG Φ.U) (fun q => HL (hWDir S hM hR hD q))
       (vectorCubeGreen hM hR hme heM hD hG Φ.U)) * piF1 hG DD)) := by
   refine ((hF.pi_right hG).pi_left hG).congr rfl fun Φ hΦ => ?_
-  rw [← RG_eq_sum hme heM hD hG Φ.U (hPg Φ hΦ)]
+  have hcut : (piL1 hG S ΩD).comp (∑ q : QD, (cl (gwKc hme heM hD hG Φ.U q.1) + cl (gwC hG hM hR hme heM hD Φ.U q.1) +
+        (cl (D0L a0c Φ.U)).comp ((cl (gwTerms hG hM hR hme heM hD Φ.U q.2)).comp
+          (cl (gwG hG hM hR hme heM hD Φ.U q.1))))) =
+      (piL1 hG S ΩD).comp (∑ q : QD, (cl (gwK hG hM hR hme heM hD Φ.U q.1) +
+        cl (gwC hG hM hR hme heM hD Φ.U q.1) + (cl (D0L a0c Φ.U)).comp
+          ((cl (gwTerms hG hM hR hme heM hD Φ.U q.2)).comp (cl (gwG hG hM hR hme heM hD Φ.U q.1))))) := by
+    rw [ContinuousLinearMap.comp_finsetSum, ContinuousLinearMap.comp_finsetSum]
+    refine Finset.sum_congr rfl fun q _ => ?_
+    rw [ContinuousLinearMap.comp_add, ContinuousLinearMap.comp_add, ContinuousLinearMap.comp_add,
+      ContinuousLinearMap.comp_add, piL1_gwKc hme heM hD hG Φ.U q.1]
+  rw [← ContinuousLinearMap.comp_assoc, hcut, ← RG_eq_sum hme heM hD hG Φ.U (hPg Φ hΦ)]
   refine ContinuousLinearMap.ext fun J => ?_
   simp only [ContinuousLinearMap.coe_comp', Function.comp_apply, LinearMap.coe_toContinuousLinearMap',
-    Module.End.mul_apply, piL1, Set.preimage_univ]
+    Module.End.mul_apply, piL1]
 
 end WalkFamilies
 end CoreLean

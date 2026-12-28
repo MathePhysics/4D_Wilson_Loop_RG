@@ -444,7 +444,7 @@ theorem GamR_eq_toMatrix' :
   ext i j
   rw [GamR, Matrix.map_apply, GamC_eq_unitForm hblock hH1 hσ hΛ, QuadraticForm.toMatrix',
     LinearMap.toMatrix₂'_apply, QuadraticMap.associated_comp, LinearMap.compl₁₂_apply,
-    unitRealForm, associated_lieQuadForm isSymm_unitForm]
+    unitRealForm, associated_lieQuadForm (UnitFormData.forms hG _).isSymm]
   rfl
 
 /-- **`GamR` is the matrix of `Γ_T`** (Core, `def:unit-walks`(iii)) in upstream's coordinates,

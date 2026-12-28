@@ -2,6 +2,8 @@ module
 
 public import CoreLean.LAIIFC6
 public import CoreLean.LAIIFC10
+public import CoreLean.LATransBound
+public import CoreLean.LADirectAgree
 public import CoreLean.LAIIF28
 public import CoreLean.LAIIF38
 public import CoreLean.LAIIF33
@@ -10,7 +12,6 @@ public import CoreLean.LAIIFC2
 public import CoreLean.LAIIFC7
 public import CoreLean.LAIIFC11
 public import CoreLean.LAIIFC14
-public import CoreLean.LADirectAgree
 
 @[expose] public section
 
@@ -166,11 +167,12 @@ theorem VpairQ_grid_crit3R_KR (hG : GG.LieInput)
     (E : ℕ → TermFamily (N := N) G.S)
     (E' : ℕ → TermFamily (N := N) G.S')
     {αr₀ αr₁ : ℝ}
+    (𝒟 : ∀ (_ : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))), Set (PairOn (N := N) G.T X))
     (hE : G.τ.σ = 1 → ∀ (j : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))) (z : Tor (ellT G.T.L G.T.mT)),
       (OldTerm.triple j X z : OldTerm G.S).Mem OD →
       (∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ X → G.T.ef x ∈ centreYc G.S G.n G.mw G.hmw G.hC Y) →
       ∀ (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' (G.domMap j X))
-        (p : PairOn (N := N) G.T X), p ∈ pairSpace₂ Q j X αr₀ αr₁ →
+        (p : PairOn (N := N) G.T X), p ∈ 𝒟 j X →
       E' j (G.domMap j X) (pairPush hXX hXX' p) (G.cellMap z) = E j X p z)
     (β β' : ℕ → ℝ)
     (hβ : ∀ j, β' j = β j)
@@ -288,8 +290,9 @@ theorem VpairQ_grid_crit3R_KR (hG : GG.LieInput)
               (cube0 G.S' G.n k.1) U₀' UY' μ x = (UY'.gauge g') μ x)
     -- the old terms are regular terms
     {E₀ κr : ℝ} (hαr₀ : 0 < αr₀) (hαr₁ : 0 < αr₁) (hαr₀a : αr₀ ≤ aF) (hαr₁a : αr₁ ≤ aF)
-    (TR : ∀ j : ℕ, RegularTerms (S := G.S) Q j αr₀ αr₁ E₀ κr) (hET : ∀ j, E j = (TR j).E)
-    (TR' : ∀ j : ℕ, RegularTerms (S := G.S') Q' j αr₀ αr₁ E₀ κr) (hET' : ∀ j, E' j = (TR' j).E)
+    (TR : ∀ j : ℕ, OldFamily (S := G.S) Q j αr₀ αr₁ E₀ κr) (hET : ∀ j, E j = (TR j).E)
+    (h𝒟 : ∀ j X, (TR j).dom.set X ⊆ 𝒟 j X)
+    (TR' : ∀ j : ℕ, OldFamily (S := G.S') Q' j αr₀ αr₁ E₀ κr) (hET' : ∀ j, E' j = (TR' j).E)
     (hC1 : CctF * (2 * η + C₁₇ * (G.S.L : ℝ) ^ G.S.mM * α₀) ≤ 1)
     (hC2 : 1 ≤ (G.S.L : ℝ) ^ OD.Nt * min αr₀ αr₁)
     (hC1' : CctF * (2 * η + C₁₇ * (G.S'.L : ℝ) ^ G.S'.mM * α₀) ≤ 1)
@@ -306,6 +309,8 @@ theorem VpairQ_grid_crit3R_KR (hG : GG.LieInput)
     (Uxa : SupportedConfig G.S (fineSet G.S Zq) N) (A'a : XBonds G.S Zq → Matrix (Fin N) (Fin N) ℂ)
     {α₀' α₁' : ℝ} (hα₀'0 : 0 ≤ α₀') (hα₁'0 : 0 ≤ α₁') (h6a : 6 * α₀' ≤ G.S.L * αr₀) (h2a : 2 * α₁' ≤ G.S.L * αr₁)
     (hrepa : PairSpaceRep Q (G.n + 1) Zq α₀' α₁' α₀' q Uxa A'a)
+    (harga : ∀ j X z, (OldTerm.triple j X z).Mem OD → hatCells G.S G.n G.mw G.hmw G.hC hmn X ⊆ Y →
+      (restrictPairTo G.S Zq X q, restrictRealTo G.S Zq X Uxa) ∈ (TR j).dom.arg X)
     (hUGa : ∀ μ x, U μ x ∈ GG.carrier)
     (hUZa : ∀ μ x, x ∈ SequenceOperators.bondsOf (fineSet G.S Zq) μ →
       U μ x = supportedConfigValue G.S (fineSet G.S Zq) Uxa μ x)
@@ -315,6 +320,8 @@ theorem VpairQ_grid_crit3R_KR (hG : GG.LieInput)
     (Uxb : SupportedConfig G.S' (fineSet G.S' Zq') N) (A'b : XBonds G.S' Zq' → Matrix (Fin N) (Fin N) ℂ)
     (h6b : 6 * α₀' ≤ G.S'.L * αr₀) (h2b : 2 * α₁' ≤ G.S'.L * αr₁)
     (hrepb : PairSpaceRep Q' (G.n + 1) Zq' α₀' α₁' α₀' (pairPush hZq hZq' q) Uxb A'b)
+    (hargb : ∀ j X z, (OldTerm.triple j X z).Mem OD' → hatCells G.S' G.n G.mw G.hmw' G.hC' hmn' X ⊆ Y.image G.cellMap →
+      (restrictPairTo G.S' Zq' X (pairPush hZq hZq' q), restrictRealTo G.S' Zq' X Uxb) ∈ (TR' j).dom.arg X)
     (hUGb : ∀ μ x, U' μ x ∈ GG.carrier)
     (hUZb : ∀ μ x, x ∈ SequenceOperators.bondsOf (fineSet G.S' Zq') μ →
       U' μ x = supportedConfigValue G.S' (fineSet G.S' Zq') Uxb μ x)
@@ -531,8 +538,8 @@ theorem VpairQ_grid_crit3R_KR (hG : GG.LieInput)
     haveI : G.DirFixed := ⟨hσ⟩
     exact HKS G hmM hvd hdN hdN' hTM hTM' hmn (by rw [← hmM]; exact hmn') hMs hMs' h3s hR OD OD'
       hNt hRS hΩ2 hLS hn Q hmcS Q' hQ' hSL hSame hϱ hMQ hβd hmc hαr₀ hαr₁ hαr₀K hαr₁K hαl₀ hαl₁
-      (hsml.trans_eq (hcdlE.trans hcdl₃.symm)) hα₀e hα₁e E E' (hE hσ)
-      (fun j _ _ => ⟨E₀, κr, TR j, TR' j, hET j, hET' j⟩) β β' hβ cZ cZ' gg gg' UY U₀ Fc UY' U₀' Fc' hC₁₇ hη
+      (hsml.trans_eq (hcdlE.trans hcdl₃.symm)) hα₀e hα₁e E E' 𝒟 (hE hσ)
+      (fun j _ _ => ⟨E₀, κr, TR j, TR' j, hET j, hET' j, h𝒟 j⟩) β β' hβ cZ cZ' gg gg' UY U₀ Fc UY' U₀' Fc' hC₁₇ hη
       hx hηs hC2 hgg hgg' Uch Vch A'ch hUGc hA'c hVc hPlc hA0c d hUd hU₀d hFd (fun y hy μ => (congrArg (fun a => UY' a (G.τ.map y)) (G.σ_fix μ)).symm.trans (hUcX y hy μ))
       (fun y hy μ => (congrArg (fun a => U₀' a (G.τ.map y)) (G.σ_fix μ)).symm.trans (hU₀X y hy μ))
       (fun y hy μ => (congrArg (fun a => Fc' a (G.τ.map y)) (G.σ_fix μ)).symm.trans (hFX y hy μ)) hT2
@@ -551,13 +558,13 @@ theorem VpairQ_grid_crit3R_KR (hG : GG.LieInput)
     cset bset rM g U v A Y (fun _ => hPF _) hv hs hadmQ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hβ1 hRMS hRMT hcO hbO
     hBb0 hηB hN4 hN2n Q hSL hSame hϱ hMQ hnk hRS hΩ2
     hML2 hβd0 hββ OD T hT E β cZ (pairConfig G.T q) hc Θc hαr₀ hαr₁ hαr₀6 hαr₁6 hα88 TR hET hηh0 hηhα hηh hZqa hYZa
-    q Uxa A'a hα₀'0 hα₁'0 h6a h2a hrepa hUGa hUZa hAZa
+    q Uxa A'a hα₀'0 hα₁'0 h6a h2a hrepa harga hUGa hUZa hAZa
   have hG2 := HF G.S' G.n G.mw G.hmw' G.hC' G.hD' ωH' KH' ω0' K0' ωT' KT' (retainedLinearisingRadius G.T.L c₄ κ κ' Bc)
     a₅ hmn' cset' bset' rM g U' v' (G.transportNL A) (Y.image G.cellMap) (fun _ => hPF' _) hv' hs' hadmQ' hC₁₉ hLT'
     h27T' hθ hr' hc1' hL9' hβ0 hβ1 hRMS' hRMT' hcO' hbO' hBb0
     hηB2 hN4' hN2n' Q' hSL' hSame' hϱ' hMQ' hnk' hRS' hΩ2' hML2' hβd0' hββ' OD' T' hT' E' β' cZ'
     (pairConfig G.T' (pairPush hZq hZq' q)) hc' Θc' hαr₀ hαr₁ hαr₀6 hαr₁6 hα88 TR' hET' hηh0 hηhα hηh hZqb hYZb
-    (pairPush hZq hZq' q) Uxb A'b hα₀'0 hα₁'0 h6b h2b hrepb hUGb hUZb hAZb
+    (pairPush hZq hZq' q) Uxb A'b hα₀'0 hα₁'0 h6b h2b hrepb hargb hUGb hUZb hAZb
   have hK1 := hKan₁_grid hG ωH KH ω0 K0 ωT KT ωH' KH' ω0' K0' ωT' KT' hmM hvd hdN hdN' hmn hmn' hTM hTM' cset bset cset'
     bset' rM g U v U' v' hR hMs hMs' h3s OD OD' hNt T T' hT hT' Q Q' E E' β β' cZ cZ' hc Θc hc' Θc' hZq hZq' q A
     (fun k hk hnp Cc hCc h𝔟 p hp => (hG1 k hk hnp Cc hCc h𝔟
@@ -572,10 +579,12 @@ theorem VpairQ_grid_crit3R_KR (hG : GG.LieInput)
       (p : centreSigma0 G.S G.n G.mw G.hmw G.hC hmn (consCc G.S G.n G.mw G.hmw G.hC hmn k) → ℂ)
       (hp : ∀ i, ‖p i‖ < Real.exp κp) (H' : Form1 N (SequenceAverages.N0 G.T')) hH' => hK1σ.elim (fun hσ =>
     consKfP_consMap_Y hmM hvd hdN hdN' hmn (by rw [← hmM]; exact hmn') hMs hMs' (hsm11_of G hTM) (hsm11_of' G hmM hTM')
-      h3s hG hR OD OD' hNt T hT Q Q' E E' (fun j X => pairSpace₂ Q j X αr₀ αr₁) (hE hσ) β β' hβ cZ cZ' hc Θc hc' Θc' hZq hZq'
-      q hk _ H' hH' fun j X z i he => (hG1 k hk (fun j' z' i' h => absurd (he.symm.trans h) (by simp)) _ rfl
-        (hRBo.1 k hk) (hRA (ySigma_sub_cells (T := G.T) G.S.mM G.n (Finset.mem_filter.1 hk).2
-          (finT_liftF_sub.trans Finset.sdiff_subset))) p hp).2.2 j X z i he |>.1)
+      h3s hG hR OD OD' hNt T hT Q Q' E E' 𝒟 (hE hσ) β β' hβ cZ cZ' hc Θc hc' Θc' hZq hZq'
+      q hk _ H' hH' fun j X z i he t ht =>
+        have ⟨_, hV⟩ := ((hG1 k hk (fun j' z' i' h => absurd (he.symm.trans h) (by simp)) _ rfl
+          (hRBo.1 k hk) (hRA (ySigma_sub_cells (T := G.T) G.S.mM G.n (Finset.mem_filter.1 hk).2
+            (finT_liftF_sub.trans Finset.sdiff_subset))) p hp).2.2 j X z i he).1
+        (hV t ht).mono fun _ hm => h𝒟 j X ((TR j).dom.over_set X _ _ hm))
     (fun hD => consKfP_consMap_D hmM hvd hdN hdN' hmn (by rw [← hmM]; exact hmn') hMs hMs' (hsm11_of G hTM) (hsm11_of' G hmM hTM')
       h3s hG hR OD OD' hNt T hT Q Q' E E' β β' hβ cZ cZ' hc Θc hc' Θc' hZq hZq'
       q hk _ H' hH' U Q.βd (2 * η) hD fun j X z i he => (hG1 k hk (fun j' z' i' h => absurd (he.symm.trans h) (by simp)) _ rfl

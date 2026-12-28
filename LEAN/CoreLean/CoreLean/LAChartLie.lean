@@ -1,9 +1,10 @@
 module
 
-public import CoreLean.LP5p
 public import CoreLean.LP4Gb
-public import CoreLean.P3B30b
+public import CoreLean.LP4Rep
+public import CoreLean.LACritDefs
 public import CoreLean.LAChartDefs
+public import CoreLean.WilsonLoop.Lattice.GFieldConfig
 
 @[expose] public section
 
@@ -39,17 +40,18 @@ theorem chart_lieC (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
       Q.P.SameNumbers P₀ → Q.P.ϱ ≤ Q.layer.ϱb → (hn : n < S.k) → (h27 : 27 ≤ S.R) → (hmc : Q.mc ≤ S.mM) →
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM →
     ∀ Y : Set (Tor (ellT S.L S.mT)), IsCubeUnion S (gridSide S (S.L ^ S.mM) n) Y →
+    ∀ Ys : Set (Tor (ellT S.L S.mT)), LayerSupport S Y Ys →
     let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
     let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-    let Yf := SeqDom.ef TY ⁻¹' Y
+    let Yf := SeqDom.ef TY ⁻¹' Ys
     ∀ α₀ α₁ : ℝ, 0 < α₀ → 0 < α₁ → (S.L : ℝ) ^ S.mM * (α₀ + α₁) ≤ cG →
     ∀ (U V : SupportedConfig TY Yf N) (A' : supportBondSet TY Yf → Mat),
       (∀ b, U b ∈ G.carrier) → (∀ b, A' b ∈ G.lieC) → V = supportMove U A' →
-      (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) μ ν x →
+      (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) μ ν x →
         hs ((plaq (supportedConfigValue TY Yf U) μ ν x : Mat) - 1) ≤ α₀ * (a0 S / sp S.L S.k i) ^ (2 : ℕ)) →
-      (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) →
+      (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) →
         sp S.L S.k i * ‖A' b‖ ≤ α₁) →
-    ∀ d : SupportChart hG SY Q.P Q.m₁_le Y U V,
+    ∀ d : SupportChart hG SY Q.P Q.m₁_le Ys U V,
       (∀ μ x, d.field μ x ∈ G.lieC) ∧ (∀ μ x, d.critical μ x ∈ G.complexified) ∧
         ∀ x, d.transport x ∈ G.complexified := by
   have hh : 1 ≤ hS R₀ := by
@@ -59,9 +61,9 @@ theorem chart_lieC (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
   obtain ⟨cA, K, hcA, -, hPair⟩ := layerPair_v_pairV G hG hGc hconn R₀ P₀ hP₀ (cax := 1) one_pos
   obtain ⟨cW, hcW, hWG⟩ := supported_W_Gc G hG hGc hComplex (hS R₀) hh
   refine ⟨min cA cW, lt_min hcA hcW, ?_⟩
-  intro S n Q hSL hSame hϱ hn h27 hmc hM Y hY SY TY Yf α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'l hV hPl0 hA0 d
+  intro S n Q hSL hSame hϱ hn h27 hmc hM Y hY Ys hYs SY TY Yf α₀ α₁ hα₀ hα₁ hsmall U V A' hUG hA'l hV hPl0 hA0 d
   -- the deviation, `w_B`, and the field
-  obtain ⟨hw, -, -, -, hBl, -⟩ := hPair S n Q hSL hSame hϱ hn h27 hmc hM Y hY α₀ α₁ hα₀ hα₁
+  obtain ⟨hw, -, -, -, hBl, -⟩ := hPair S n Q hSL hSame hϱ hn h27 hmc hM Y hY Ys hYs α₀ α₁ hα₀ hα₁
     (hsmall.trans (min_le_left _ _)) U V A' hUG hA'l hV hPl0 hA0
   have hHl : ∀ μ x, d.field μ x ∈ G.lieC := by
     obtain ⟨-, -, hAll⟩ := d.move
@@ -77,11 +79,11 @@ theorem chart_lieC (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hP₀' := hP₀
   obtain ⟨-, -, hR₂, -⟩ := hP₀'
   have hR₂2 : 2 ≤ Q.P.R₂ := by rw [e_R₂]; omega
-  obtain ⟨hcol, hRM, hmT, hmM2⟩ := layerPair_TY_facts S n Q hn h27 hmc hM Y hY hR₂2 hϱ
+  obtain ⟨hcol, hRM, hmT, hmM2⟩ := layerPair_TY_facts S n Q hn h27 hmc hM Y hY Ys hYs hR₂2 hϱ
   have hTh : hS TY = hS R₀ := by
     change (S.L - 1) / 2 = (R₀.L - 1) / 2
     rw [hSL]
-  obtain ⟨hPl, hA⟩ := layerPair_hyps S n Q hn h27 hmc Y U A' α₀ α₁ hPl0 hA0
+  obtain ⟨hPl, hA⟩ := layerPair_hyps S n Q hn h27 hmc Y Ys U A' α₀ α₁ hPl0 hA0
   obtain ⟨hc1, hc2⟩ := chart_small (by exact_mod_cast S.Lpos : (1 : ℝ) ≤ S.L) hmM2 hα₀.le hα₁.le
     (hsmall.trans (min_le_right _ _))
   subst hV

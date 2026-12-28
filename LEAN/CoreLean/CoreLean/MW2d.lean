@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.MW2c
-public import CoreLean.RetainedCubePairOperatorLocality
+public import CoreLean.WalkLocalTransports
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

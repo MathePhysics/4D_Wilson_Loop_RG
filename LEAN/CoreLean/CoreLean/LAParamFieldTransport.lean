@@ -30,8 +30,9 @@ namespace WGrid
 variable {G : WGrid} {N : ℕ} [NeZero N] {GG : GaugeGroup N}
 
 /-- **The field with parameters is carried** (see the module documentation). -/
-theorem paramField_transport (hG : GG.LieInput) {RW : ℕ} {hD : GridDirichlet G.T G.hM G.hR Set.univ}
-    {hD' : GridDirichlet G.T' G.hM' G.hR' Set.univ} (m n m' n' : ℕ) (Yc : Set (Tor (ellT G.T.L G.T.mT)))
+theorem paramField_transport (hG : GG.LieInput) {RW : ℕ}
+    {ΩD : Set (Tor (ellT G.T.L G.T.mT))} {ΩD' : Set (Tor (ellT G.T'.L G.T'.mT))}
+    {hD : GridDirichlet G.T G.hM G.hR ΩD} {hD' : GridDirichlet G.T' G.hM' G.hR' ΩD'} (m n m' n' : ℕ) (Yc : Set (Tor (ellT G.T.L G.T.mT)))
     (Yc' : Set (Tor (ellT G.T'.L G.T'.mT))) (σ : Finset (Tor (ellT G.T.L G.T.mT)))
     (σ' : Finset (Tor (ellT G.T'.L G.T'.mT)))
     {IH I0 IT IH' I0' IT' : Type} (ωH : IH → RWalk hD RW)

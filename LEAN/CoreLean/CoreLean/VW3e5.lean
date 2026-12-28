@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.VW3d4
 public import CoreLean.VW3e4
 
 @[expose] public section
@@ -29,7 +30,7 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 omit [NeZero N] in
 lemma hhL_add (q : Cube S hM hR) (l l' : Fine → Mat) : hhL hD q (l + l') = hhL hD q l + hhL hD q l' := by

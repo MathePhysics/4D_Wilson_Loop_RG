@@ -137,17 +137,16 @@ def piL (S : SeqDom) : (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) 
     (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) :=
   LinearMap.toContinuousLinearMap (piF0 hG Set.univ)
 
-/-- **`π` on `1`-forms** as a continuous linear map. -/
-def piL1 (S : SeqDom) : Form1 N (SequenceAverages.N0 S) →L[ℂ] Form1 N (SequenceAverages.N0 S) :=
-  LinearMap.toContinuousLinearMap (piF1 hG Set.univ)
+/-- **`π` on the `1`-forms on the bonds of `Ω_D`** as a continuous linear map. -/
+def piL1 (S : SeqDom) (ΩD : Set (Tor (ellT S.L S.mT))) : Form1 N (SequenceAverages.N0 S) →L[ℂ] Form1 N (SequenceAverages.N0 S) :=
+  LinearMap.toContinuousLinearMap (piF1 hG (S.ef ⁻¹' ΩD))
 
 lemma piL_apply (g : Fine → Mat) (x : Fine) : piL hG S g x = piProj hG (g x) := by
   change (Set.univ : Set Fine).indicator (fun z => piProj hG (g z)) x = _
   rw [Set.indicator_of_mem (Set.mem_univ x)]
 
-lemma piL1_apply (J : Forms) (μ : Fin 4) (x : Fine) : piL1 hG S J μ x = piProj hG (J μ x) := by
-  change (bondsOf (Set.univ : Set Fine) μ).indicator (fun z => piProj hG (J μ z)) x = _
-  rw [Set.indicator_of_mem (show x ∈ bondsOf (Set.univ : Set Fine) μ from ⟨Set.mem_univ _, Set.mem_univ _⟩)]
+lemma piL1_apply (ΩD : Set (Tor (ellT S.L S.mT))) (J : Forms) (μ : Fin 4) (x : Fine) :
+    piL1 hG S ΩD J μ x = (bondsOf (S.ef ⁻¹' ΩD) μ).indicator (fun z => piProj hG (J μ z)) x := rfl
 
 lemma piProj_zero : piProj hG (0 : Mat) = 0 := by simpa using proj_smul hG 0 (0 : Mat)
 
@@ -159,15 +158,18 @@ lemma pi_blk (U : Config N (SequenceAverages.N0 S)) (g : Fine → Mat) (y : Bp S
     exact WalkGSeries.norm_piProj_le hG _
 
 /-- **`‖πJ‖_{∞,Δ(y)} ≤ √N‖J‖_{∞,Δ(y)}`.** -/
-lemma pi1_blk (U : Config N (SequenceAverages.N0 S)) (J : Forms) (y : Bp S) :
-    (sourceKind1 (N := N) (S := S)).blk U (piL1 hG S J) y ≤
+lemma pi1_blk (ΩD : Set (Tor (ellT S.L S.mT))) (U : Config N (SequenceAverages.N0 S)) (J : Forms) (y : Bp S) :
+    (sourceKind1 (N := N) (S := S)).blk U (piL1 hG S ΩD J) y ≤
       Real.sqrt N * (sourceKind1 (N := N) (S := S)).blk U J y := by
   rw [src1_eq, src1_eq]
   exact supSet_comp_le _ _ _ (Real.sqrt_nonneg _) fun x _ => by
     refine (pi_norm_le_iff_of_nonneg (mul_nonneg (Real.sqrt_nonneg _) (norm_nonneg _))).mpr fun i => ?_
-    rw [piL1_apply]
-    exact (WalkGSeries.norm_piProj_le hG _).trans
-      (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i => J i x) i) (Real.sqrt_nonneg _))
+    by_cases hx : x ∈ bondsOf (S.ef ⁻¹' ΩD) i
+    · rw [piL1_apply, Set.indicator_of_mem hx]
+      exact (WalkGSeries.norm_piProj_le hG _).trans
+        (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i => J i x) i) (Real.sqrt_nonneg _))
+    · rw [piL1_apply, Set.indicator_of_notMem hx, norm_zero]
+      exact mul_nonneg (Real.sqrt_nonneg _) (norm_nonneg _)
 
 lemma pi_rest (X : Set Fine) (g : Fine → Mat) :
     (sourceKind (N := N) (S := S)).rest X (piL hG S g) = piL hG S ((sourceKind (N := N) (S := S)).rest X g) := by
@@ -177,14 +179,17 @@ lemma pi_rest (X : Set Fine) (g : Fine → Mat) :
   rw [piL_apply, piL_apply]
   by_cases hx : x ∈ X <;> simp [hx, piProj_zero]
 
-lemma pi1_rest (X : Set Fine) (J : Forms) :
-    (sourceKind1 (N := N) (S := S)).rest X (piL1 hG S J) =
-      piL1 hG S ((sourceKind1 (N := N) (S := S)).rest X J) := by
+lemma pi1_rest (ΩD : Set (Tor (ellT S.L S.mT))) (X : Set Fine) (J : Forms) :
+    (sourceKind1 (N := N) (S := S)).rest X (piL1 hG S ΩD J) =
+      piL1 hG S ΩD ((sourceKind1 (N := N) (S := S)).rest X J) := by
   classical
   funext μ x
-  change (if x ∈ X then piL1 hG S J μ x else 0) = piL1 hG S (fun μ x => if x ∈ X then J μ x else 0) μ x
+  change (if x ∈ X then piL1 hG S ΩD J μ x else 0) = piL1 hG S ΩD (fun μ x => if x ∈ X then J μ x else 0) μ x
   rw [piL1_apply, piL1_apply]
-  by_cases hx : x ∈ X <;> simp [hx, piProj_zero]
+  by_cases hb : x ∈ bondsOf (S.ef ⁻¹' ΩD) μ
+  · rw [Set.indicator_of_mem hb, Set.indicator_of_mem hb]
+    by_cases hx : x ∈ X <;> simp [hx, piProj_zero]
+  · rw [Set.indicator_of_notMem hb, Set.indicator_of_notMem hb, ite_self]
 
 lemma pi_act (u : Fine → GLN) (hu : ∀ x, u x ∈ G.complexified) (g : Fine → Mat) :
     piL hG S ((sourceKind (N := N) (S := S)).act u g) = (sourceKind (N := N) (S := S)).act u (piL hG S g) := by
@@ -192,11 +197,15 @@ lemma pi_act (u : Fine → GLN) (hu : ∀ x, u x ∈ G.complexified) (g : Fine �
   change piL hG S (fun x => Ad (u x) (g x)) x = Ad (u x) (piL hG S g x)
   rw [piL_apply, piL_apply, proj_Ad hG (hu x)]
 
-lemma pi1_act (u : Fine → GLN) (hu : ∀ x, u x ∈ G.complexified) (J : Forms) :
-    piL1 hG S ((sourceKind1 (N := N) (S := S)).act u J) = (sourceKind1 (N := N) (S := S)).act u (piL1 hG S J) := by
+lemma pi1_act (ΩD : Set (Tor (ellT S.L S.mT))) (u : Fine → GLN) (hu : ∀ x, u x ∈ G.complexified) (J : Forms) :
+    piL1 hG S ΩD ((sourceKind1 (N := N) (S := S)).act u J) = (sourceKind1 (N := N) (S := S)).act u (piL1 hG S ΩD J) := by
   funext μ x
-  change piL1 hG S (fun μ x => Ad (u x) (J μ x)) μ x = Ad (u x) (piL1 hG S J μ x)
-  rw [piL1_apply, piL1_apply, proj_Ad hG (hu x)]
+  change piL1 hG S ΩD (fun μ x => Ad (u x) (J μ x)) μ x = Ad (u x) (piL1 hG S ΩD J μ x)
+  rw [piL1_apply, piL1_apply]
+  by_cases hb : x ∈ bondsOf (S.ef ⁻¹' ΩD) μ
+  · rw [Set.indicator_of_mem hb, Set.indicator_of_mem hb, proj_Ad hG (hu x)]
+  · rw [Set.indicator_of_notMem hb, Set.indicator_of_notMem hb]
+    simp [Ad]
 
 end WalkFamilies
 end CoreLean

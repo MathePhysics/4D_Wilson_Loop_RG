@@ -1,7 +1,9 @@
 module
 
+public import CoreLean.SRFam
+public import CoreLean.DetHolo
+public import CoreLean.RemRowsData
 public import CoreLean.LAConsTermQuad
-public import CoreLean.RemCubeTermRows
 
 @[expose] public section
 
@@ -32,8 +34,7 @@ theorem cons_term_rows {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 8 ≤ S.R →
       ∀ {RW : ℕ} (hG : G.LieInput) {ccube cE γ β : ℝ} {RX : ℕ},
@@ -102,7 +103,7 @@ theorem cons_term_rows {N : ℕ} [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G
             0).val)) 0) (w₀, A₀) := by
   obtain ⟨c, Cb, hc, hCb, hRD⟩ := rows_quad_data G hGc hN h h28 rM hrM
   refine ⟨c, Cb, hc, hCb, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR8 RW hG ccube cE γ β RX h𝔔 hloc m Yc κp B δ θ IH I0 IT
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR8 RW hG ccube cE γ β RX h𝔔 hloc m Yc κp B δ θ IH I0 IT
     ωH KH ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅ hPF hκ σ hσ U v W _ _ _ φ hφ hφs cset bset hcO g r₁ hr₁a hr₁s ι _ _ ρ hρ
     O' hO' F hF l σ' w₀ A₀ hw₀ hA₀ hO'₀
   have hL0 : 0 ≤ Lr (hS S) := (Lr_pos (hS S)).le

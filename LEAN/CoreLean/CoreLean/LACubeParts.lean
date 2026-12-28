@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LACubeTerms
 public import CoreLean.LABoxGeom
 public import CoreLean.LACubeCount
 
@@ -47,7 +48,7 @@ theorem part3_term_bound (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
       {X : Set (Tor (ellT D.S.L D.S.mT))}, IsLocDomain D.S j X → Zl D.S lv X ⊆ cube4 D.S D.m D.k →
     ∀ (cZ : ZoneChart D.S D.Q (Zl D.S lv X) j (hjn.trans (Nat.le_of_succ_le D.hm))),
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ), ∀ z ∈ D.S.TL j ∩ X,
+    ∀ (T : OldFamily (S := D.S) D.Q j α₀ α₁ E₀ κ), ∀ z ∈ D.S.TL j ∩ X,
       Cct * (D.η + D.γ₀) ≤ 1 → Cct * (sp D.S.L D.S.k j / sp D.S.L D.S.k D.m) * (D.η + D.γ₀) ≤ min α₀ α₁ →
       (∀ x, D.ζ x ≠ 0 → ∀ p ∈ X, stepSide D.S D.m ≤ dist (D.S.ef x) p) →
       ‖boxInt D.Q (Zl D.S lv X) (hjn.trans (Nat.le_of_succ_le D.hm)) (nearTerm cZ T.E X z) D.h
@@ -72,7 +73,7 @@ theorem part12_term_bounds (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
       (c' : ZoneChart D.S D.Q (cube0 D.S D.m D.k) j (hjn.trans (Nat.le_of_succ_le D.hm)))
       {X : Set (Tor (ellT D.S.L D.S.mT))}, IsLocDomain D.S j X → X ⊆ cube3 D.S D.m D.k →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ), ∀ z ∈ D.S.TL j ∩ X,
+    ∀ (T : OldFamily (S := D.S) D.Q j α₀ α₁ E₀ κ), ∀ z ∈ D.S.TL j ∩ X,
       CM * Real.exp (-(1 / 2) * (P₀.δ / 2) * (D.S.L : ℝ) ^ D.S.mM) ≤ min α₀ α₁ →
       1 ≤ P₀.δ / 4 * (D.S.L : ℝ) ^ D.S.mM →
       Cct * (D.η + D.γ₀) ≤ 1 → Cct * (sp D.S.L D.S.k j / sp D.S.L D.S.k D.m) * (D.η + D.γ₀) ≤ min α₀ α₁ →

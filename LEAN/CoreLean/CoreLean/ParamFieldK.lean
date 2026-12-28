@@ -1,5 +1,10 @@
 module
 
+public import CoreLean.LB1
+public import CoreLean.WalkExpansionParameters
+public import CoreLean.ParamZ
+public import CoreLean.KindSeminorm
+public import CoreLean.ParamFieldI
 public import CoreLean.ParamFieldJ
 
 @[expose] public section

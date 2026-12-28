@@ -1,8 +1,10 @@
 module
 
+public import CoreLean.WalkTA7d
+public import CoreLean.WalkTA8a
+public import CoreLean.SupW19
+public import CoreLean.SupW20
 public import CoreLean.TW10
-public import CoreLean.WalkAS6
-public import CoreLean.SupW21
 
 @[expose] public section
 
@@ -41,7 +43,7 @@ lemma walkT_id_eq {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR 
 open Classical in
 /-- **The terms `k ↦ (0, a₀²G'^T_ωk, 0)` of the reversed walks form a family of walk terms** from sources to sources in
 divergence form (`lem:transposed-walks`(ii)). -/
-theorem family_ii_id (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+theorem family_ii_id (G : GaugeGroup N) {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^ 3 ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (hM₃ : 3 ≤ S.mM) (hm : 2 ≤ m') (he : 2 ≤ e) (hR₀ : 21 * S.L ≤ S.L ^ (e - m'))
     (hn2 : ∀ l, 4 * SequenceAverages.hS S + 2 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
@@ -89,7 +91,7 @@ theorem family_ii_id (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : 
         Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))),
       (∀ w, LieCQuad G (v + φ w)) →
       Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw)
-        (scalarWalk hD RW (wideDom_univ S) q l hq hc).X (Quad.move U v) →
+        (scalarWalk hD RW Fact.out q l hq hc).X (Quad.move U v) →
       AnalyticAt ℂ (fun w => LinearMap.toContinuousLinearMap
         ((((SequenceAverages.a0 S : ℝ) : ℂ)) ^ 2 • WalksG.walkTerm
           (DeltaS S.toDomSeq (Quad.move U (v + φ w)).U (Wf S (Quad.move U (v + φ w)).U)) (hCDir (N := N) S hM hR hD)
@@ -101,7 +103,7 @@ theorem family_ii_id (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : 
     IsWalkFamily G sourceKind (divKind β) (Qw (hM := hM) (hR := hR) (N := N) G cw) (2 * Bw) 1 (δ0 / 2)
       (fun j : {w : Cube S hM hR × List (Cube S hM hR) // (toDomainsDirichlet S hM hR hD).InD w.1 ∧
         List.IsChain (scalarDirichletAdjacent hM hR hD) (w.1 :: w.2)} =>
-          scalarWalkRev hD RW (wideDom_univ S) j.1.1 j.1.2 j.2.1 j.2.2)
+          scalarWalkRev hD RW Fact.out j.1.1 j.1.2 j.2.1 j.2.2)
       (fun j => Bw * (Cw / (S.L : ℝ) ^ S.mM) ^ j.1.2.length)
       (fun j Φ => (0 : (Fine → Mat) →L[ℂ] Form2 N (SequenceAverages.N0 S)).prod
         ((LinearMap.toContinuousLinearMap ((((SequenceAverages.a0 S : ℝ) : ℂ)) ^ 2 •
@@ -133,10 +135,10 @@ theorem family_ii_id (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : 
     · have hl0 : j.1.2 = [] := List.reverse_eq_nil_iff.1 hl
       have hy' := hy
       simp only [hl0] at hy' ⊢
-      rw [rev_first_nil (wideDom_univ S) j.2.1 (hl0 ▸ j.2.2)] at hy'
+      rw [rev_first_nil Fact.out j.2.1 (hl0 ▸ j.2.2)] at hy'
       rw [walkT_nil_eq hM hR hme heM hD]
       exact divKind_blk_eq_zero_of_far (hD := hD) hM₃ β Φ.U j.1.1 _ _ hy'
-    · rw [rev_first (wideDom_univ S) j.2.1 j.2.2 hl] at hy
+    · rw [rev_first Fact.out j.2.1 j.2.2 hl] at hy
       rw [walkT_cons_eq hM hR hme heM hD Φ.U j.1.1 qn j.1.2 m hl, smul_smul, transposeFactor_eq hme heM hD]
       exact divKind_blk_eq_zero_of_far (hD := hD) hM₃ β Φ.U qn _ _ hy
   · -- bound
@@ -165,7 +167,7 @@ theorem family_ii_id (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : 
     have hIn : ∀ z ∈ j.1.1 :: j.1.2, (toDomainsDirichlet S hM hR hD).InD z :=
       chain_forall (fun a b h => h.2.1) j.2.1 j.2.2
     have hmem : ∀ z ∈ j.1.1 :: j.1.2,
-        (z, 0) ∈ (scalarWalkRev hD RW (wideDom_univ S) j.1.1 j.1.2 j.2.1 j.2.2).cubes :=
+        (z, 0) ∈ (scalarWalkRev hD RW Fact.out j.1.1 j.1.2 j.2.1 j.2.2).cubes :=
       fun z hz => List.mem_reverse.2 (List.mem_map_of_mem (f := fun c => (c, 0)) hz)
     have h1 := supT_cov hme heM hD Φ.U u hM₃ he hn2 j.1.1 j.1.2 hIn
       (fun z hz => ⟨hCone _ Φ hΦ z (hmem z hz), hCone _ (Φ.gauge u) hΦu z (hmem z hz)⟩) none f
@@ -176,6 +178,6 @@ theorem family_ii_id (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : 
     ext <;> simp [divKind, sourceKind, Ad]
   · -- majorant
     intro q r s hs
-    exact transposed_majorant hD (wideDom_univ S) hN' hBw0 hCw hMpos hcond q r s hs
+    exact transposed_majorant hD Fact.out hN' hBw0 hCw hMpos hcond q r s hs
 
 end CoreLean.WalkFamilies

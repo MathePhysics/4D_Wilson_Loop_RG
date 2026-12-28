@@ -165,9 +165,10 @@ def Holds (hr : G.IsLogRadius r) (hG : G.LieInput) : Prop :=
 with the numbers `P`, the step is in the coordinate setting at `a_8` for every number `ε̂` with
 `ε₁ ≤ ε' = 2L²(1 + κ_s)ε̂ ≤ c(K, eMc)` and every `a_8` with `(2 + 4L³C_ul)a_8 ≤ a_7`
 (`HistoryTests.BoundaryChangeStep.IsCoordinateStep`).  Numbers with this property and
-`LocalisationNumbers.Holds` exist (`exists_localisationNumbers_isCoordinateThreshold`). -/
-def IsCoordinateThreshold (hr : G.IsLogRadius r) (hG : G.LieInput) : Prop :=
-  ∀ (K : MinimiserConstants G r L) (eMc : ℕ) {C : CubeSystem} {H : HistoryTests C G} {n : ℕ}
+`LocalisationNumbers.Holds` exist (`exists_localisationNumbers_isCoordinateThreshold`). The numbers
+`M₁`, `R₂` of `K` have lower bounds `L^{e₀}`, `R₀`. -/
+def IsCoordinateThreshold (hr : G.IsLogRadius r) (hG : G.LieInput) (e₀ R₀ : ℕ) : Prop :=
+  ∀ (K : MinimiserConstants G r L), e₀ ≤ K.eM₁ → R₀ ≤ K.R₂ → ∀ (eMc : ℕ) {C : CubeSystem} {H : HistoryTests C G} {n : ℕ}
     {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk} (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ)
     {κ₁ ε₁ : ℝ}, S.IsLocalisationSetting K hr hG eMc (P.data K eMc) (P.threshold K eMc) κ₁ ε₁ →
       ∀ ⦃ε a₈ : ℝ⦄, ε₁ ≤ H.newDataConstant ε → H.newDataConstant ε ≤ P.threshold K eMc →
@@ -202,24 +203,26 @@ theorem Holds.exists_isLocalisationField (h : P.Holds hr hG)
   h K eMc S hS
 
 /-- **A step in the setting is in the coordinate setting** (`IsCoordinateThreshold`). -/
-theorem IsCoordinateThreshold.isCoordinateStep (h : P.IsCoordinateThreshold hr hG)
+theorem IsCoordinateThreshold.isCoordinateStep {e₀ R₀ : ℕ} (h : P.IsCoordinateThreshold hr hG e₀ R₀)
+    (hKe : e₀ ≤ K.eM₁) (hKR : R₀ ≤ K.R₂)
     (hS : S.IsLocalisationSetting K hr hG eMc (P.data K eMc) (P.threshold K eMc) κ₁ ε₁) {ε a₈ : ℝ}
     (hε₁ : ε₁ ≤ H.newDataConstant ε) (hε : H.newDataConstant ε ≤ P.threshold K eMc)
     (ha₈ : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a₈ ≤ unitFixedRadius H.cubeTest.r C.L) :
     S.IsCoordinateStep ε a₈ :=
-  h K eMc S hS hε₁ hε ha₈
+  h K hKe hKR eMc S hS hε₁ hε ha₈
 
 /-- **A step in the setting is in the coordinate setting at the number `ε̂ = ε₁/(2L²(1 + κ_s))`**
 (`HistoryTests.newDataFactor`), for which `ε' = ε₁` (`HistoryTests.newDataConstant_div_eq`, with
 `κ_s ≥ 0`), below the threshold
 (`IsLocalisationSetting.le_threshold`): in the Core the data are regular with the constant
 `ε₁ = ε'` of `lem:old-tests`. -/
-theorem IsCoordinateThreshold.isCoordinateStep_div (h : P.IsCoordinateThreshold hr hG)
+theorem IsCoordinateThreshold.isCoordinateStep_div {e₀ R₀ : ℕ} (h : P.IsCoordinateThreshold hr hG e₀ R₀)
+    (hKe : e₀ ≤ K.eM₁) (hKR : R₀ ≤ K.R₂)
     (hS : S.IsLocalisationSetting K hr hG eMc (P.data K eMc) (P.threshold K eMc) κ₁ ε₁) {a₈ : ℝ}
     (ha₈ : (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a₈ ≤ unitFixedRadius H.cubeTest.r C.L) :
     S.IsCoordinateStep (ε₁ / H.newDataFactor) a₈ :=
   have he := H.newDataConstant_div_eq (by linarith [hS.κs_nonneg]) ε₁
-  h.isCoordinateStep hS he.ge (he.trans_le (hS.le_threshold (P.threshold_pos K eMc).le)) ha₈
+  h.isCoordinateStep hKe hKR hS he.ge (he.trans_le (hS.le_threshold (P.threshold_pos K eMc).le)) ha₈
 
 end LocalisationNumbers
 
@@ -265,17 +268,19 @@ setting has the setting of `thm:minimiser` and the mean transports, which give t
 (`def:step-setting`(iii)), hence `M(V_n) ∈ 𝒲`
 (`HistoryTests.BoundaryChangeStep.coarseField_mem_stepRegularSet_of_isStepSetting`). -/
 theorem exists_isCoordinateStep_of_isLocalisationSetting [NeZero N] [ConnectedSpace G.carrier]
-    {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput) :
-    ∃ c > (0 : ℝ), ∀ {eMc : ℕ} {D : RetainedSmallField.BlockSizeData} {C : CubeSystem}
+    {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ e₀ R₀ : ℕ, ∀ K : MinimiserConstants G r L, ∃ c > (0 : ℝ), e₀ ≤ K.eM₁ → R₀ ≤ K.R₂ → ∀ {eMc : ℕ} {D : RetainedSmallField.BlockSizeData} {C : CubeSystem}
       {H : HistoryTests C G} {n : ℕ} {ℓ : Label C n} {hk : n < C.k} {σ : ℓ.StepChoice hk}
       (S : H.BoundaryChangeStep K.eM₁ K.R₂ σ) {c' κ₁ ε₁ : ℝ},
       S.IsLocalisationSetting K hr hG eMc D c' κ₁ ε₁ → ∀ ⦃ε a₈ : ℝ⦄, ε₁ ≤ H.newDataConstant ε →
         H.newDataConstant ε ≤ c →
         (2 + 4 * C.L ^ 3 * unitConst H.cubeTest.r C.L) * a₈ ≤ unitFixedRadius H.cubeTest.r C.L →
         S.IsCoordinateStep ε a₈ := by
-  obtain ⟨c, hc, hS⟩ := HistoryTests.exists_isCoordinateStep K hr hG
-  refine ⟨c, hc, fun {eMc _ C H n _ _ _} S _ _ _ hset ε a₈ hε₁ hε ha₈ ↦ ?_⟩
-  exact hS H hset.minimiserSetting hset.usesMeanTransports S hε
+  obtain ⟨e₀, R₀, h⟩ := HistoryTests.exists_isCoordinateStep hr hG L
+  refine ⟨e₀, R₀, fun K ↦ ?_⟩
+  obtain ⟨c, hc, hS⟩ := h K
+  refine ⟨c, hc, fun he hR {eMc _ C H n _ _ _} S _ _ _ hset ε a₈ hε₁ hε ha₈ ↦ ?_⟩
+  exact hS he hR H hset.minimiserSetting hset.usesMeanTransports S hε
     (S.coarseField_mem_stepRegularSet_iff.1
       (S.coarseField_mem_stepRegularSet_of_isStepSetting hset.isStepSetting hε₁)) ha₈
 
@@ -288,12 +293,12 @@ which the field exists (`LocalisationNumbers.Holds`) and whose threshold gives t
 setting (`LocalisationNumbers.IsCoordinateThreshold`). -/
 theorem exists_localisationNumbers_isCoordinateThreshold [NeZero N] [ConnectedSpace G.carrier]
     {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ} (hL : 28 ≤ L) :
-    ∃ P : LocalisationNumbers G r L, P.Holds hr hG ∧ P.IsCoordinateThreshold hr hG := by
+    ∃ (P : LocalisationNumbers G r L) (e₀ R₀ : ℕ), P.Holds hr hG ∧ P.IsCoordinateThreshold hr hG e₀ R₀ := by
   obtain ⟨P, hP⟩ := exists_stepLocalisationField hr hG hL
-  choose c hc hcoord using fun K : MinimiserConstants G r L ↦
-    exists_isCoordinateStep_of_isLocalisationSetting K hr hG
-  exact ⟨P.capThreshold c hc, hP.capThreshold hc, fun K _ _ _ _ _ _ _ S _ _ hS _ _ hε₁ hε ha₈ ↦
-    hcoord K S hS hε₁ (hε.trans (min_le_right _ _)) ha₈⟩
+  obtain ⟨e₀, R₀, h⟩ := exists_isCoordinateStep_of_isLocalisationSetting hr hG L
+  choose c hc hcoord using h
+  exact ⟨P.capThreshold c hc, e₀, R₀, hP.capThreshold hc, fun K he hR _ _ _ _ _ _ _ S _ _ hS _ _ hε₁ hε ha₈ ↦
+    hcoord K he hR S hS hε₁ (hε.trans (min_le_right _ _)) ha₈⟩
 
 end WilsonLoop
 

@@ -48,7 +48,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 
 /-- **The potential at the restriction of the background** (see the module documentation). -/
 theorem VpairQ_background {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}
@@ -80,7 +80,9 @@ theorem VpairQ_background {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (
     (hadm' : WalkFamilies.Admissible hD RW 𝔔 Wa q₁)
     (hJ : ∀ μ x, RetainedSmallField.IsInteriorBond (TT) W μ x →
       q₁.J μ x = (⟨q₁.U, qb.K, qb.ψ, qb.p⟩ : Quad (TT) N).J μ x)
-    (hYW : (TT).ef ⁻¹' centreYc S n mw hmw' hC Y ⊆ W) (hYWa : (TT).ef ⁻¹' centreYc S n mw hmw' hC Y ⊆ Wa)
+    (hYW : ∀ q r, (toDomainsDirichlet (TT) hM hR hD).InD q → r ≤ RW →
+      enl (S := TT) q (r + 9) ⊆ (TT).ef ⁻¹' centreYc S n mw hmw' hC Y → enl (S := TT) q (r + 9) ⊆ W)
+    (hYWa : (TT).ef ⁻¹' centreYc S n mw hmw' hC Y ⊆ Wa)
     (hKf : ∀ i ∈ K₁₂, Cc i ⊆ Y → Kf₁ i = Kf i)
     (hVg : VgQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g (yUnion S n)
       (⟨q₁.U, qb.K, qb.ψ, qb.p⟩ : Quad (TT) N) Y A =

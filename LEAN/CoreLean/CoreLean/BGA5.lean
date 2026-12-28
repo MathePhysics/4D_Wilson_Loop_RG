@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.BGA4
-public import CoreLean.RetainedBasePairSetting
+public import CoreLean.SA1a
 
 @[expose] public section
 
@@ -11,7 +10,7 @@ A box of the cells of the side `wp` (`w`, `p` odd) is the box of the cells of th
 along each side: with `w = 2b + 1` and `p = 2a + 1`, `(wp)/2 = 2ab + a + b`, so the first cell `f` becomes `pf - a`.
 The cubes of the wide class of the walk sequence are boxes of the grid of the side `L^{m_w + j}`; the gauge of
 `prop:landau-variants` is on the boxes of the grid of the side `L^{m₁ + j}`, `m₁ ≤ m_w`.
-* `CoverGridBox.refine`, `fineSites_refine`. -/
+* `CoverGridBox.refine`, `fineSites_refine`, `fineSites_close`. -/
 
 noncomputable section
 
@@ -49,6 +48,34 @@ theorem fineSites_refine (B : CoverGridBox) {w p : ℕ} (hw : Odd w) (hpo : Odd 
     · nlinarith [h1]
     · nlinarith [h2]
 
+/-- A site of the box enlarged by the margin `d` lies within `d` of a site of the box. -/
+theorem fineSites_close (B : CoverGridBox) {w d : ℕ}
+    {x : CoverSite} (hx : x ∈ B.fineSites w d) :
+    ∃ y ∈ B.fineSites w 0, Blocks.supZ x y ≤ d := by
+  let lo (μ : Fin 4) := (w : ℤ) * B.firstCell μ - (w / 2 : ℕ)
+  let hi (μ : Fin 4) := (w : ℤ) * (B.firstCell μ + B.cells μ - 1) + (w / 2 : ℕ)
+  have hle (μ) : lo μ ≤ hi μ := by
+    have hCells : (1 : ℤ) ≤ (B.cells μ : ℤ) := by exact_mod_cast B.cells_pos μ
+    have hp : 0 ≤ (w : ℤ) * ((B.cells μ : ℤ) - 1) :=
+      mul_nonneg (Nat.cast_nonneg _) (sub_nonneg.mpr hCells)
+    have hHalf : (0 : ℤ) ≤ (w / 2 : ℕ) := Nat.cast_nonneg _
+    dsimp only [lo, hi]
+    nlinarith only [hp, hHalf]
+  let y (μ : Fin 4) := max (lo μ) (min (hi μ) (x μ))
+  refine ⟨y, ?_, ?_⟩
+  · intro μ
+    change lo μ - (0 : ℕ) ≤ y μ ∧ y μ ≤ hi μ + (0 : ℕ)
+    simpa only [Nat.cast_zero, sub_zero, add_zero] using
+      And.intro (le_max_left (lo μ) (min (hi μ) (x μ)))
+        (max_le (hle μ) (min_le_left (hi μ) (x μ)))
+  · unfold Blocks.supZ
+    refine Finset.sup_le fun μ _ => ?_
+    have hClamp (l h z : ℤ) (hlh : l ≤ h) (hl : l - (d : ℤ) ≤ z) (hu : z ≤ h + (d : ℤ)) :
+        (z - max l (min h z)).natAbs ≤ d := by
+      simp only [max_def, min_def]
+      split_ifs <;> omega
+    exact hClamp (lo μ) (hi μ) (x μ) (hle μ) (hx μ).1 (hx μ).2
+
 end RetainedGauge
 end CoreLean
 
@@ -59,46 +86,6 @@ open Lattices SeqDom SequenceAverages SequenceIndex WalkLocal LatticePaths PairC
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-omit [NeZero N] in
-/-- A field regular for the new sequence is regular for the walk sequence, whose domains are those of the new
-sequence up to `n` and empty above. -/
-theorem regularField_walkSeq {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) (n mw : ℕ)
-    (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) {U : Config N (SequenceAverages.N0 S)}
-    {α : ℝ} (hreg : RegularField S hG U α) : RegularField (walkSeq S n mw hmw hC) hG U α := by
-  refine ⟨hreg.1, fun j hj => ⟨fun μ ν x hμν hP => ?_, fun μ x hx hx' => ?_⟩⟩
-  · by_cases hjn : j ≤ n
-    · have e : (walkSeq S n mw hmw hC).Ω j = S.Ω j := by rw [walkSeq_Ω, oldSeq_Ω_le S hjn]
-      rw [e] at hP
-      exact (hreg.2 j hj).1 μ ν x hμν hP
-    · exfalso
-      have e : (walkSeq S n mw hmw hC).Ω j = ∅ := by rw [walkSeq_Ω, oldSeq_Ω_gt S (by omega)]; rfl
-      have := hP.1
-      simp only [Set.mem_preimage, e] at this
-      exact this
-  · by_cases hjn : j ≤ n
-    · have e : (walkSeq S n mw hmw hC).Ω j = S.Ω j := by rw [walkSeq_Ω, oldSeq_Ω_le S hjn]
-      rw [e] at hx hx'
-      exact (hreg.2 j hj).2 μ x hx hx'
-    · exfalso
-      have e : (walkSeq S n mw hmw hC).Ω j = ∅ := by rw [walkSeq_Ω, oldSeq_Ω_gt S (by omega)]; rfl
-      rw [e] at hx
-      exact hx
-
-omit [NeZero N] in
-/-- A regular field satisfies the field bounds of the base setting on the whole lattice. -/
-theorem baseFieldBounds_of_regular {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom)
-    {U : Config N (SequenceAverages.N0 S)} {α : ℝ} (hα : 0 ≤ α) (hreg : RegularField S hG U α) :
-    RetainedBaseFieldBounds (S := S) hG Set.univ U α := by
-  intro j hj
-  refine ⟨fun μ ν x hP => ?_, fun μ x hx hx' _ => ?_⟩
-  · by_cases hμν : μ = ν
-    · subst hμν
-      rw [LatticePaths.plaq_self, Units.val_one, sub_self, CoreLean.SupportCont.hs_zero]
-      have := Lattices.sp_pos S.Lpos (k := S.k) j
-      positivity
-    exact (hreg.2 j hj).1 μ ν x hμν ⟨hP.1.2, hP.2.1.2, hP.2.2.1.2, hP.2.2.2.2⟩
-  · exact (hreg.2 j hj).2 μ x hx.2 hx'.2
 
 end WalkFamilies
 end CoreLean

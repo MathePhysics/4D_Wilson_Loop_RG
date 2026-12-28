@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.CubeChartData
+public import CoreLean.CubeData
 public import CoreLean.RetainedSupportedBackgroundDirection
 
 @[expose] public section

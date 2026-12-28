@@ -1,6 +1,10 @@
 module
 
-public import CoreLean.P3V1
+public import CoreLean.WalkFamilySum
+public import CoreLean.AveragingCut
+public import CoreLean.UnitFormLocal
+public import CoreLean.WalkEnds0
+public import CoreLean.MW4c0
 
 @[expose] public section
 
@@ -32,8 +36,7 @@ theorem ulv_combine {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) (n mw' : �
     (hC : RetainedBaseCells (oldSeq S n) mw')
     {hM : 12 ≤ (walkSeq S n mw' hmw hC).L ^ (walkSeq S n mw' hmw hC).mM}
     {hR : 12 * (walkSeq S n mw' hmw hC).L ≤ (walkSeq S n mw' hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw' hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw' hmw hC).L (walkSeq S n mw' hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw' hmw hC).L (walkSeq S n mw' hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw' hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     (RW : ℕ) (rM aw : ℝ) (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
     (𝔔 𝔔F : DomFamily (S := walkSeq S n mw' hmw hC) (hM := hM) (hR := hR) (N := N))
     (hsub : ∀ q r Φ, Φ ∈ 𝔔 q r → Φ ∈ 𝔔F q r)
@@ -44,65 +47,65 @@ theorem ulv_combine {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) (n mw' : �
     (hfamF : IsWalkFamily G (dataKind (walkSeq S n mw' hmw hC)) (dataKind (walkSeq S n mw' hmw hC)) 𝔔F CU 0 δU
       ωF bF KF)
     (hexpF : ∀ Φ : Quad (walkSeq S n mw' hmw hC) N, Admissible hD RW 𝔔F Set.univ Φ →
-      WalkConfig G (walkSeq S n mw' hmw hC) Set.univ aw Φ.U →
+      WalkConfig G (walkSeq S n mw' hmw hC) ΩD aw Φ.U →
       (∃ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, σ.Vref = Vq (hS S) S.mT S.k Φ.U n ∧
         (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bOext S n)) ∧
       ∀ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, (σ.Vref = Vq (hS S) S.mT S.k Φ.U n ∧
         (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bOext S n)) →
-        IsWalkExpansion KF Φ (GammaS hG S n Set.univ Φ.U 0 σ Sb))
+        IsWalkExpansion KF Φ (GammaS hG S n ΩD Φ.U 0 σ Sb))
     {ID : Type} {ωD : ID → RWalk hD RW} {bD : ID → ℝ} {KD : ID → Quad (walkSeq S n mw' hmw hC) N →
       (LBond (walkSeq S n mw' hmw hC) → Mat) →L[ℂ] (LBond (walkSeq S n mw' hmw hC) → Mat)}
     (hfamD : IsWalkFamily G (dataKind (walkSeq S n mw' hmw hC)) (dataKind (walkSeq S n mw' hmw hC)) 𝔔 CD 0 δI
       ωD bD KD)
     (hexpD : ∀ Φ : Quad (walkSeq S n mw' hmw hC) N, (Admissible hD RW 𝔔 Set.univ Φ ∧
-      WalkConfig G (walkSeq S n mw' hmw hC) Set.univ aw Φ.U ∧
+      WalkConfig G (walkSeq S n mw' hmw hC) ΩD aw Φ.U ∧
       (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC) →
       ∀ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, (σ.Vref = Vq (hS S) S.mT S.k Φ.U n ∧
         (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bOext S n)) →
-        IsWalkExpansion KD Φ (GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb))
+        IsWalkExpansion KD Φ (GammaS hG S n ΩD Φ.U Φ.J σ Sb - GammaS hG S n ΩD Φ.U 0 σ Sb))
     {IK : Type} {ωK : IK → RWalk hD RW} {bK : IK → ℝ} {K : ℝ → IK → Quad (walkSeq S n mw' hmw hC) N →
       (LBond (walkSeq S n mw' hmw hC) → Mat) →L[ℂ] (LBond (walkSeq S n mw' hmw hC) → Mat)}
     (hfamK : ∀ x ∈ Set.Icc (0 : ℝ) γr, IsWalkFamily G (dataKind (walkSeq S n mw' hmw hC))
       (dataKind (walkSeq S n mw' hmw hC)) 𝔔 CK 0 δI ωK bK (K x))
     (hcontK : ∀ ι Φ, ContinuousOn (fun x => K x ι Φ) (Set.Icc 0 γr))
     (hInvK : ∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ Φ : Quad (walkSeq S n mw' hmw hC) N,
-      (Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G (walkSeq S n mw' hmw hC) Set.univ aw Φ.U ∧
+      (Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G (walkSeq S n mw' hmw hC) ΩD aw Φ.U ∧
         (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC) →
       ∀ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, (σ.Vref = Vq (hS S) S.mT S.k Φ.U n ∧
         (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bOext S n)) →
         ∃ Inv : (LBond (walkSeq S n mw' hmw hC) → Mat) →L[ℂ] (LBond (walkSeq S n mw' hmw hC) → Mat),
           Inv = (restrS (N := N) S n Sb).comp (Inv.comp (restrS (N := N) S n Sb)) ∧
           (∀ μ : LBond (walkSeq S n mw' hmw hC) → Mat, (∀ c, μ c ∈ G.lieC) → (∀ c, Inv μ c ∈ G.lieC) ∧
-            ((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) (Inv μ) =
+            ((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n ΩD Φ.U Φ.J σ Sb) (Inv μ) =
               restrS (N := N) S n Sb μ ∧
-            Inv (((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) μ) =
+            Inv (((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n ΩD Φ.U Φ.J σ Sb) μ) =
               restrS (N := N) S n Sb μ) ∧
           IsWalkExpansion (K x) Φ Inv) :
     (∃ b : IF ⊕ ID → ℝ,
       IsWalkFamily G (dataKind (walkSeq S n mw' hmw hC)) (dataKind (walkSeq S n mw' hmw hC)) 𝔔 B 0 δ
         (Sum.elim ωF ωD) b (Sum.elim KF KD) ∧
       ∀ Φ : Quad (walkSeq S n mw' hmw hC) N, (Admissible hD RW 𝔔 Set.univ Φ ∧
-        WalkConfig G (walkSeq S n mw' hmw hC) Set.univ aw Φ.U ∧
+        WalkConfig G (walkSeq S n mw' hmw hC) ΩD aw Φ.U ∧
         (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC) →
         (∃ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, σ.Vref = Vq (hS S) S.mT S.k Φ.U n ∧
           (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bOext S n)) ∧
         ∀ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, (σ.Vref = Vq (hS S) S.mT S.k Φ.U n ∧
           (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bOext S n)) →
-          IsWalkExpansion (Sum.elim KF KD) Φ (GammaS hG S n Set.univ Φ.U Φ.J σ Sb)) ∧
+          IsWalkExpansion (Sum.elim KF KD) Φ (GammaS hG S n ΩD Φ.U Φ.J σ Sb)) ∧
     ((∀ x ∈ Set.Icc (0 : ℝ) γr, IsWalkFamily G (dataKind (walkSeq S n mw' hmw hC))
         (dataKind (walkSeq S n mw' hmw hC)) 𝔔 B 0 δ ωK bK (K x)) ∧
       (∀ ι Φ, ContinuousOn (fun x => K x ι Φ) (Set.Icc 0 γr)) ∧
       ∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ Φ : Quad (walkSeq S n mw' hmw hC) N,
-        (Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G (walkSeq S n mw' hmw hC) Set.univ aw Φ.U ∧
+        (Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G (walkSeq S n mw' hmw hC) ΩD aw Φ.U ∧
           (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC) →
         ∀ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n, (σ.Vref = Vq (hS S) S.mT S.k Φ.U n ∧
           (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bOext S n)) →
           ∃ Inv : (LBond (walkSeq S n mw' hmw hC) → Mat) →L[ℂ] (LBond (walkSeq S n mw' hmw hC) → Mat),
             Inv = (restrS (N := N) S n Sb).comp (Inv.comp (restrS (N := N) S n Sb)) ∧
             (∀ μ : LBond (walkSeq S n mw' hmw hC) → Mat, (∀ c, μ c ∈ G.lieC) → (∀ c, Inv μ c ∈ G.lieC) ∧
-              ((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) (Inv μ) =
+              ((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n ΩD Φ.U Φ.J σ Sb) (Inv μ) =
                 restrS (N := N) S n Sb μ ∧
-              Inv (((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) μ) =
+              Inv (((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n ΩD Φ.U Φ.J σ Sb) μ) =
                 restrS (N := N) S n Sb μ) ∧
             IsWalkExpansion (K x) Φ Inv) := by
   have dk := dataKind_isBlockNorm (N := N) (walkSeq S n mw' hmw hC) (L_le_RM hR)

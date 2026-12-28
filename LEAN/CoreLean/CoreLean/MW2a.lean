@@ -1,6 +1,9 @@
 module
 
-public import CoreLean.MW1
+public import CoreLean.WalkLemmaStatements
+public import CoreLean.WalkProductDist
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

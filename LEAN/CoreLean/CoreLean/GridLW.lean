@@ -1,13 +1,14 @@
 module
 
-public import CoreLean.GridDW
+public import CoreLean.LW2a
 public import CoreLean.GridVWFam2
+public import CoreLean.GridDW
 
 @[expose] public section
 
 /-! # The families of `lem:landau-walks` under grid maps
 
-`eq:walk-locality` for the families of `lem:landau-walks` at `Ω_D = 𝕋` on the domains `𝔔^γ_v`:
+`eq:walk-locality` for the families of `lem:landau-walks` on a wide Dirichlet domain `Ω_D` on the domains `𝔔^γ_v`:
 (i) `(ℛ_ι) = (W'_ι₁𝒱_ι₂)` (`lwTRW`, `lwTRK`), the products of the families of `lem:divergence-walks` and of
 `lem:vertex-walks`(ii);
 (ii) the products `ℛ_{ι₁}⋯ℛ_{ιₙ}F_κ` (`lwJPW`, `lwKP`) and their unions with `(F_κ)` (`lwKU`), for the families `F`
@@ -30,7 +31,7 @@ variable {N : ℕ}
 section Reindex
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-  {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+  {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
 
 /-- The chains of the walks `ω_{W'}ω_V` are the chains of `(ℛ_ι)`. -/
 lemma lw_chain_linked_rev {IW' IV : Type} (ωW' : IW' → RWalk hD RW) (ωV : IV → RWalk hD RW)

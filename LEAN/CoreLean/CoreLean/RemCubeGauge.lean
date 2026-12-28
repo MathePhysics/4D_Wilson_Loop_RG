@@ -1,8 +1,6 @@
 module
 
-public import CoreLean.RemRowsGauge
-public import CoreLean.DA4
-public import CoreLean.PhiBox
+public import CoreLean.RemVQuadDef
 
 @[expose] public section
 
@@ -103,7 +101,7 @@ theorem phiBox_step_gauge (k : Fin 4 → Fin (StepCubes.stepQ (oldSeq S n) n)) (
 /-- **The centred cube function is invariant** under `(Φ, A) ↦ (Φ^u, A')` where the data are covariant,
 `𝔟(Φ^u; A') = Ad_u𝔟(Φ; A)` on the rows of `Z(σ')`, and `ℋ` at the data and at `0` is covariant (at `0` with `rowAd u 0 = 0`). -/
 theorem cubeFQ_gauge {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)

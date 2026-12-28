@@ -1,10 +1,10 @@
 module
 
-public import CoreLean.ParamLocalisationD
-public import CoreLean.RemCubeParam
-public import CoreLean.RemRowsAll
-public import CoreLean.RemPolyBound
 public import CoreLean.RemCubeDiff
+public import CoreLean.RemCubeParam
+public import CoreLean.RemPolyBound
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
 
 @[expose] public section
 

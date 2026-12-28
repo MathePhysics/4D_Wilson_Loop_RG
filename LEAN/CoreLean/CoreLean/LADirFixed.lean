@@ -1,11 +1,7 @@
 module
 
-public import CoreLean.LASpaceTransport
-public import CoreLean.GridDG9
 public import CoreLean.GridDG12
-public import CoreLean.GridDG16
-public import CoreLean.GridQData
-public import CoreLean.GridVecGreen
+public import CoreLean.LASpaceTransport
 
 @[expose] public section
 

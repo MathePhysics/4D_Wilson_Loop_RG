@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.GD14
 public import CoreLean.LB2
 
 @[expose] public section
@@ -30,7 +31,7 @@ local notation "Dat" => (LBond S → Mat) →L[ℂ] (LBond S → Mat)
 
 /-- **`lem:block-inverse-walks`(iii), (iv)** as `block_inverse_iv`, with the support of the outputs: the output of a term
 vanishes at the bonds `c` with `c₋ ∉ □̃⁰`, `□` the first cube of its walk (the first factor is `h̄_□`). -/
-theorem block_inverse_iv_supp (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {RW RX : ℕ}
+theorem block_inverse_iv_supp {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] {RW RX : ℕ}
     (hL28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (hRX : 32 * S.L ≤ RX) (hRXW : RX ≤ RW)
     (hRM2 : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)) (h𝔔 : IsLocalDomains G 𝔔)
@@ -39,14 +40,14 @@ theorem block_inverse_iv_supp (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (
     {KY : I → Quad S N → Dat} (hY : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CY 2 δY ωY bY KY)
     (hrad : ∀ ι, ∀ c ∈ (ωY ι).cubes, c.2 = 0) (hind : ∀ ι (Φ Φ' : Quad S N), Φ.U = Φ'.U → KY ι Φ = KY ι Φ')
     (hspec : ∀ q Φ, (toDomainsDirichlet S hM hR hD).InD q → Admissible hD RW 𝔔 (enl q (RX + 9)) Φ →
-      IsUnit (Fsh hD RW hG γb KY ωY q Φ + compRestr (sBonds (sq0 (ΩD := Set.univ) q))) ∧
-      (Fsh hD RW hG γb KY ωY q Φ).comp (Γsh hD RW hG γb KY ωY q Φ) = restrBonds (sBonds (sq0 (ΩD := Set.univ) q)) ∧
-      (Γsh hD RW hG γb KY ωY q Φ).comp (Fsh hD RW hG γb KY ωY q Φ) = restrBonds (sBonds (sq0 (ΩD := Set.univ) q)) ∧
-      (Γsh hD RW hG γb KY ωY q Φ).comp (restrBonds (sBonds (sq0 (ΩD := Set.univ) q))) =
+      IsUnit (Fsh hD RW hG γb KY ωY q Φ + compRestr (sBonds (sq0 (ΩD := ΩD) q))) ∧
+      (Fsh hD RW hG γb KY ωY q Φ).comp (Γsh hD RW hG γb KY ωY q Φ) = restrBonds (sBonds (sq0 (ΩD := ΩD) q)) ∧
+      (Γsh hD RW hG γb KY ωY q Φ).comp (Fsh hD RW hG γb KY ωY q Φ) = restrBonds (sBonds (sq0 (ΩD := ΩD) q)) ∧
+      (Γsh hD RW hG γb KY ωY q Φ).comp (restrBonds (sBonds (sq0 (ΩD := ΩD) q))) =
         Γsh hD RW hG γb KY ωY q Φ ∧
-      (restrBonds (sBonds (sq0 (ΩD := Set.univ) q))).comp (Γsh hD RW hG γb KY ωY q Φ) =
+      (restrBonds (sBonds (sq0 (ΩD := ΩD) q))).comp (Γsh hD RW hG γb KY ωY q Φ) =
         Γsh hD RW hG γb KY ωY q Φ ∧
-      ∀ c c' Z, c ∈ sBonds (sq0 (ΩD := Set.univ) q) → c' ∈ sBonds (sq0 (ΩD := Set.univ) q) →
+      ∀ c c' Z, c ∈ sBonds (sq0 (ΩD := ΩD) q) → c' ∈ sBonds (sq0 (ΩD := ΩD) q) →
         ‖entry (Γsh hD RW hG γb KY ωY q Φ) c c' Z‖ ≤
           Cent * vectorBlockSpacing S (cm c) ^ (-2 : ℤ) * Real.exp (-(θ * S.dF (cm c) (cm c'))) * ‖Z‖)
     (hMc : ∀ k : ℕ, k ≤ 3 → (S.toContSeq).r1 (1 / 4) (θ / 2 ^ k) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) ∧
@@ -62,8 +63,7 @@ theorem block_inverse_iv_supp (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (
       IsWalkFamily G (dataKind S) (dataKind S) 𝔔 (8 * Cent * (1 + (S.toContSeq).c1 (1 / 4) (θ / 4))) (-2)
         (θ / 8) (biPW hD hRXW ωY) b (biPK hG hD hRXW γb KY ωY) ∧
       ∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → ∀ Yop : Dat, IsWalkExpansion KY Φ Yop →
-        ∃ Inv : Dat, (Yop + zsum hG γb hD).comp Inv = ContinuousLinearMap.id ℂ _ ∧
-          Inv.comp (Yop + zsum hG γb hD) = ContinuousLinearMap.id ℂ _ ∧ IsWalkExpansion (biPK hG hD hRXW γb KY ωY) Φ Inv := by
+        ∃ Inv : Dat, IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (Yop + zsum hG γb hD) Inv ∧ IsWalkExpansion (biPK hG hD hRXW γb KY ωY) Φ Inv := by
   have hRM : S.L ≤ S.R * S.L ^ S.mM := L_le_RM hR
   have hsepR : (27 * ((20 + 2 * RW) * S.L) : ℝ) ≤ S.R := by exact_mod_cast hsep
   have hL0 : (0 : ℝ) < S.L := by exact_mod_cast S.Lpos
@@ -79,26 +79,28 @@ theorem block_inverse_iv_supp (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (
   -- the sets `S_□` and the functions `h̄_□`
   let Ssq : Cube S hM hR → Set (LBond S) := biSsq hD
   let hbar : Cube S hM hR → LBond S → ℝ := biHbar hD
-  have hSsq : ∀ sq, Ssq sq ⊆ Set.univ ∧ ∀ c ∈ Ssq sq, cm c ∈ enl sq (RX + 4) := fun sq => by
-    refine ⟨Set.subset_univ _, fun c hc => ?_⟩
-    simp only [Ssq, biSsq] at hc
-    split_ifs at hc with hq
-    · exact CoreLean.WalkFamilies.enl_mono sq (by omega) (mem_sBonds_sq0_univ.mp hc)
-    · exact absurd hc (Set.notMem_empty c)
-  have hbar01 : ∀ sq c, 0 ≤ hbar sq c ∧ hbar sq c ≤ 1 ∧ (c ∉ Ssq sq → hbar sq c = 0) := fun sq c => by
+  have hSsq : ∀ sq, Ssq sq ⊆ BlockFormDirichlet.retainedLayerBonds S ΩD ∧ ∀ c ∈ Ssq sq, cm c ∈ enl sq (RX + 4) := fun sq => by
+    have h : ∀ c ∈ Ssq sq, c ∈ BlockFormDirichlet.retainedLayerBonds S ΩD ∧ cm c ∈ enl sq 0 := fun c hc => by
+      simp only [Ssq, biSsq] at hc
+      split_ifs at hc with hq
+      · exact mem_sBonds_sq0 hc
+      · exact absurd hc (Set.notMem_empty c)
+    exact ⟨fun c hc => (h c hc).1, fun c hc => CoreLean.WalkFamilies.enl_mono sq (by omega) (h c hc).2⟩
+  have hbar01 : ∀ sq c, 0 ≤ hbar sq c ∧ hbar sq c ≤ 1 ∧
+      (c ∈ BlockFormDirichlet.retainedLayerBonds S ΩD → c ∉ Ssq sq → hbar sq c = 0) := fun sq c => by
     have h := (toDomainsDirichlet S hM hR hD).pu_mem sq (WalkBridge.lift S (cm c))
     have h' : 0 ≤ hWDir S hM hR hD sq (cm c) ∧ hWDir S hM hR hD sq (cm c) ≤ 1 := h
-    refine ⟨h'.1, h'.2, fun hc => ?_⟩
+    refine ⟨h'.1, h'.2, fun hcD hc => ?_⟩
     simp only [Ssq, biSsq] at hc
     split_ifs at hc with hq
-    · exact hWDir_zero_of_not_mem0 hD (fun h0 => hc (mem_sBonds_sq0_univ.mpr h0))
+    · exact hWDir_zero_of_not_mem0 hD (fun h0 => hc ⟨hcD, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩⟩)
     · exact CoreLean.WalkFamilies.hWDir_eq_zero hD hq _
-  have hsum : ∀ c ∈ (Set.univ : Set (LBond S)), ∑ sq ∈ Finset.univ.filter
-      (fun sq => (toDomainsDirichlet S hM hR hD).InD sq), hbar sq c ^ 2 = 1 := fun c _ => by
+  have hsum : ∀ c ∈ BlockFormDirichlet.retainedLayerBonds S ΩD, ∑ sq ∈ Finset.univ.filter
+      (fun sq => (toDomainsDirichlet S hM hR hD).InD sq), hbar sq c ^ 2 = 1 := fun c hc => by
     rw [Finset.sum_filter_of_ne (fun sq _ h => by
       by_contra hq
       exact h (by simp only [hbar, biHbar, CoreLean.WalkFamilies.hWDir_eq_zero hD hq]; ring))]
-    exact hWDir_sum S hM hR hD (Set.mem_univ _)
+    exact hWDir_sum S hM hR hD (cm_mem_of_retained hc)
   have hLip : ∀ sq c c', |hbar sq c - hbar sq c'| ≤
       (Cpu S.L * (S.L : ℝ) ^ 2) * S.L * S.dF (cm c) (cm c') / (S.L : ℝ) ^ S.mM :=
     fun sq c c' => hWDir_lip_all hD sq c c'
@@ -120,8 +122,8 @@ theorem block_inverse_iv_supp (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (
       have := zpow_pos (vectorBlockSpacing_pos S (cm c)) (2 : ℤ)
       positivity
     by_cases hq : (toDomainsDirichlet S hM hR hD).InD sq
-    · have hS : Ssq sq = sBonds (sq0 (ΩD := Set.univ) sq) := if_pos hq
-      have hT : ∀ c ∈ Ssq sq, cm c ∈ enl sq 0 := fun c hc => mem_sBonds_sq0_univ.mp (hS ▸ hc)
+    · have hS : Ssq sq = sBonds (sq0 (ΩD := ΩD) sq) := if_pos hq
+      have hT : ∀ c ∈ Ssq sq, cm c ∈ enl sq 0 := fun c hc => (mem_sBonds_sq0 (hS ▸ hc)).2
       rcases ι with i | q'
       · exact long_restr_entry_le hRM hsepR hδY.le hY hrad hq (Ssq sq) hT i hι Φ hΦ c c' Z
       · have hout : ¬ enl q'.1 9 ⊆ enl sq (32 * S.L) := by
@@ -151,7 +153,7 @@ theorem block_inverse_iv_supp (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (
       have h0 : (0 : ℂ) • ContinuousLinearMap.id ℂ (LBond S → Mat) = 0 := by ext; simp
       simp only [F, h0, zero_add]
     by_cases hq : (toDomainsDirichlet S hM hR hD).InD sq
-    · have hS : Ssq sq = sBonds (sq0 (ΩD := Set.univ) sq) := if_pos hq
+    · have hS : Ssq sq = sBonds (sq0 (ΩD := ΩD) sq) := if_pos hq
       have hG' : Γ' sq Φ = Γsh hD RW hG γb KY ωY sq Φ := if_pos hq
       obtain ⟨-, a1, a2, a3, -, -⟩ := hspec sq Φ hq hΦ
       rw [hF, hS, hG']
@@ -174,7 +176,7 @@ theorem block_inverse_iv_supp (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (
   rw [e1] at fam1
   rw [e2] at fam2
   -- `lem:parametrix-walks`
-  have hP := parametrix_walks (hD := hD) (RW := RW) G hL28 hsep 𝔔 Set.univ 2 δY θ (CY + CZ) (8 * Cent)
+  have hP := parametrix_walks (hD := hD) (RW := RW) G hL28 hsep 𝔔 (BlockFormDirichlet.retainedLayerBonds S ΩD) 2 δY θ (CY + CZ) (8 * Cent)
     (Real.exp (-(11 * δY * (S.L : ℝ) ^ S.mM))) (Cpu S.L * (S.L : ℝ) ^ 2) RX 0 hδY hδY1 hθ hθδ
     (by positivity) (by positivity) (Real.exp_pos _).le hCh hRXW (Awalk hD RW ωY) (Sum.elim bY (fun _ => CZ))
     (Aterm hD hG γb KY) hA hAent Ssq (Isq hD RW ωY) hbar hSsq hbar01 hsum hLip hEent Γ' hΓ
@@ -228,10 +230,10 @@ theorem block_inverse_iv_supp (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (
     change ((hbar w.1.1.1 c : ℝ) : ℂ) • (_ : Matrix (Fin N) (Fin N) ℂ) = 0
     rw [h0, Complex.ofReal_zero, zero_smul]
   have hexp := IsWalkExpansion.sum hYop (zop_expansion hG γb hD Φ)
-  obtain ⟨Inv, i1, i2, -, i4⟩ := hiii Φ (Yop + zsum hG γb hD) hΦ hexp
+  obtain ⟨Inv, i1, i2, i3, i4⟩ := hiii Φ (Yop + zsum hG γb hD) hΦ hexp
   have h0 : (0 : ℂ) • ContinuousLinearMap.id ℂ (LBond S → Mat) = 0 := by ext; simp
-  simp only [restr_univ, h0, zero_add, ContinuousLinearMap.comp_id, ContinuousLinearMap.id_comp] at i1 i2
-  exact ⟨Inv, i1, i2, i4⟩
+  simp only [h0, zero_add] at i1 i2
+  exact ⟨Inv, ⟨i1, i2, i3⟩, i4⟩
 
 end WalkFamilies
 end CoreLean

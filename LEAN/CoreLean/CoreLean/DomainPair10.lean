@@ -81,10 +81,10 @@ theorem layerPair_iv_identity_base (G : GaugeGroup N) (hG : G.LieInput) (hGc : I
   have e_B₃ : (Q₀.toUniv n hn₀).P.B₃ = P₀.B₃ := hSame.2.2.2.2.2.1
   have e_Cmm : (Q₀.toUniv n hn₀).P.Cmm = P₀.Cmm := hSame.2.2.2.2.2.2.2.2.2.2.1
   have hSLr : ((univSeq S₀ n hn₀).L : ℝ) = Lr := by rw [hLr]; exact_mod_cast hSL
-  obtain ⟨-, -, -, -, hmM2, -⟩ := setting_facts G hG R₀ P₀ hP₀ (univSeq S₀ n hn₀) n (Q₀.toUniv n hn₀) hSL hSame hϱ hn h27 hmc hM Y hY
+  obtain ⟨-, -, -, -, hmM2, -⟩ := setting_facts G hG R₀ P₀ hP₀ (univSeq S₀ n hn₀) n (Q₀.toUniv n hn₀) hSL hSame hϱ hn h27 hmc hM Y Y hY (layerSupport_self _ Y)
   have hL1' : (1 : ℝ) ≤ ((univSeq S₀ n hn₀).L : ℝ) := by rw [hSLr]; exact hL1
   obtain ⟨-, hα₁c⟩ := chart_small hL1' hmM2 hα₀.le hα₁.le hsmall
-  obtain ⟨-, dw, hdwε, hBn, hBl, hMO⟩ := hPair (univSeq S₀ n hn₀) n (Q₀.toUniv n hn₀) hSL hSame hϱ hn h27 hmc hM Y hY α₀ α₁ hα₀ hα₁
+  obtain ⟨-, dw, hdwε, hBn, hBl, hMO⟩ := hPair (univSeq S₀ n hn₀) n (Q₀.toUniv n hn₀) hSL hSame hϱ hn h27 hmc hM Y hY Y (layerSupport_self _ Y) α₀ α₁ hα₀ hα₁
     (hsmall.trans (min_le_left _ _)) U V A' hUG hA'l hV hPl hA'b
   -- the polydisc
   have hLα : 0 < ((univSeq S₀ n hn₀).L : ℝ) * α₁ := by positivity
@@ -133,7 +133,7 @@ theorem layerPair_iv_identity_base (G : GaugeGroup N) (hG : G.LieInput) (hGc : I
     have hzd : ‖z‖ < (Q₀.toUniv n hn₀).P.C_d * d.ε₁ := lt_of_lt_of_le hz (min_le_left _ _)
     have hzw : ‖z‖ ≤ dw.ε₁ := (hz.le.trans (min_le_right _ _)).trans hρw
     obtain ⟨α, hα, hαc, hO⟩ := hMO z hzw hzr
-    obtain ⟨hAlie, hmin, horb⟩ := hRC (univSeq S₀ n hn₀) n (Q₀.toUniv n hn₀) hSL hSame hϱ hn hS2 h27 hmc hM Y hY U V d l hl1 hln hl Qc hQc h8 h5 z hzd
+    obtain ⟨hAlie, hmin, horb⟩ := hRC (univSeq S₀ n hn₀) n (Q₀.toUniv n hn₀) hSL hSame hϱ hn hS2 h27 hmc hM Y hY Y (layerSupport_self _ Y) U V d l hl1 hln hl Qc hQc h8 h5 z hzd
       hzr α hα (hαc.trans (min_le_left _ _)) hO
     refine ⟨fun ν y _ => hAlie ν y, (Q₀.toUniv n hn₀).P.B₃ * (2 * (((univSeq S₀ n hn₀).L : ℝ) ^ 2 * α)),
       mul_nonneg (by rw [e_B₃]; exact hB₃0.le) (by positivity), ?_,

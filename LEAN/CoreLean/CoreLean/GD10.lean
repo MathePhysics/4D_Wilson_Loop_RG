@@ -32,7 +32,7 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 variable {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {RW : ℕ}
 
 /-- **The restriction `1_{Y(□)}` is a family of one cube** with the constants `(1, 0, δ)` and the walks `((□, r))`. -/
-theorem ind_family {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} (G : GaugeGroup N) (r : ℕ)
+theorem ind_family {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] (G : GaugeGroup N) (r : ℕ)
     (hr : r ≤ RW) (cw δ : ℝ) (hδ : 0 < δ) (Y : Cube S hM hR → Set (Bp S))
     (hY : ∀ q y, y ∈ Y q → (blockOf y : Set Fine) ⊆ enl q (r + 4)) :
     ∃ ω : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → RWalk hD RW,

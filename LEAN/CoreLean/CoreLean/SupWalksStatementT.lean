@@ -4,11 +4,11 @@ public import CoreLean.WalkLemmaStatements
 
 @[expose] public section
 
-/-! # The statement of `lem:sup-walks` at `Ω_D = 𝕋`
+/-! # The statement of `lem:sup-walks` on a wide Dirichlet domain `Ω_D`
 
-BALABAN_CORE.tex, l. 9912–9914. `SupWalksStatementT` is `SupWalksStatement` (`WalkLemmaStatements.lean`) with the
-torus as the Dirichlet domain (decision (A) of the plan of §10, as for `ScalarWalkExpansionStatementT`): the hypothesis
-`WideDom S (S.ef ⁻¹' Ω_D)` holds there and is dropped, and `G'` is the inverse compressed to all sites. The walks are
+BALABAN_CORE.tex, l. 9912–9914. `SupWalksStatementT` is `SupWalksStatement` (`WalkLemmaStatements.lean`) with a
+wide Dirichlet domain `Ω_D` (`IsWide`), as for `ScalarWalkExpansionStatementT`; `G'` is the inverse compressed to the
+sites of `Ω_D`. The walks are
 sequences of cubes of `𝒟` (core l. 9815): the first cube of an index lies in `𝒟`, the others do by the adjacency. -/
 
 open scoped Matrix.Norms.L2Operator
@@ -23,7 +23,7 @@ open Lattices SeqDom SequenceAverages WalkBridge WalkLocal PartitionUnity SmallF
 variable {N : ℕ} [NeZero N]
 
 open Classical in
-/-- **`lem:sup-walks`** (core l. 9912) at `Ω_D = 𝕋`: `SupWalksStatement` for the Dirichlet domain `Set.univ`, with the
+/-- **`lem:sup-walks`** (core l. 9912) on a wide Dirichlet domain `Ω_D`: `SupWalksStatement` for the Dirichlet domain `Set.univ`, with the
 walks indexed by the sequences of adjacent cubes whose first cube lies in `𝒟`. -/
 def SupWalksStatementT (G : GaugeGroup N) : Prop :=
   ∀ R₀ : SeqDom, 28 ≤ R₀.L →
@@ -34,17 +34,17 @@ def SupWalksStatementT (G : GaugeGroup N) : Prop :=
     (∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
     21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
     2 * ((5 : ℝ) ^ 4 + 3 ^ 4 + (2 * (S.L : ℝ) + 3) ^ 4) * Cw ≤ (S.L : ℝ) ^ S.mM →
-  ∀ (RW : ℕ) (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
+  ∀ (RW : ℕ) {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))],
   let 𝔔 := Qw (hM := hM) (hR := hR) (N := N) G cw
   let a0c : ℂ := ((SequenceAverages.a0 S : ℝ) : ℂ)
   let Gloc := fun (U : Config N (SequenceAverages.N0 S)) (q : Cube S hM hR) =>
     cinv (piD (scalarCubeDir (S := S) hM hR hme heM hD q)) (scalarCubeOp hM hR hme heM hD U q)
   let Δ := fun U : Config N (SequenceAverages.N0 S) => DeltaS S.toDomSeq U (SFBounds.Wf S U)
   let Glat := fun U : Config N (SequenceAverages.N0 S) =>
-    cinv (piD (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT))))) (Δ U)
+    cinv (piD (S.ef ⁻¹' ΩD)) (Δ U)
   let J := {w : Cube S hM hR × List (Cube S hM hR) // (toDomainsDirichlet S hM hR hD).InD w.1 ∧
     List.IsChain (scalarDirichletAdjacent hM hR hD) (w.1 :: w.2)}
-  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ aw Φ.U
+  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S ΩD aw Φ.U
   let Mw : ℝ := (S.L : ℝ) ^ S.mM
   ∀ (𝒟 : Option (Bool × Fin 4)) (lQ rQ : Bool),
   let p : ℤ := if 𝒟 = none then 2 else 1

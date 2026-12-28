@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.ParamFinalG
 public import CoreLean.ParamLocalisationD
 
 @[expose] public section

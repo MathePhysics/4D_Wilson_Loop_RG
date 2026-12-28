@@ -147,8 +147,7 @@ lemma consFQ_dep {N : ℕ} [NeZero N] {GG : GaugeGroup N} (S : SeqDom) (n mw : �
     (hC : RetainedBaseCells (oldSeq S n) mw)
     {hM : 12 ≤ (WalkFamilies.walkSeq S n mw hmw' hC).L ^ (WalkFamilies.walkSeq S n mw hmw' hC).mM}
     {hR : 12 * (WalkFamilies.walkSeq S n mw hmw' hC).L ≤ (WalkFamilies.walkSeq S n mw hmw' hC).R}
-    (hD : GridDirichlet (WalkFamilies.walkSeq S n mw hmw' hC) hM hR
-      (Set.univ : Set (Tor (ellT (WalkFamilies.walkSeq S n mw hmw' hC).L (WalkFamilies.walkSeq S n mw hmw' hC).mT))))
+    {ΩD : Set (Tor (ellT (WalkFamilies.walkSeq S n mw hmw' hC).L (WalkFamilies.walkSeq S n mw hmw' hC).mT))} (hD : GridDirichlet (WalkFamilies.walkSeq S n mw hmw' hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     {RW : ℕ} {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (WalkFamilies.walkSeq S n mw hmw' hC) N →
       (LBond (WalkFamilies.walkSeq S n mw hmw' hC) → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]

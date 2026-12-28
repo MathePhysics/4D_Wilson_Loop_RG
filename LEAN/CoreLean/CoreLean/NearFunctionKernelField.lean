@@ -1,7 +1,9 @@
 module
 
-public import CoreLean.NearFunctionSigma
 public import CoreLean.NearFunctionKernel
+public import CoreLean.NearFunctionArith2
+public import CoreLean.NearFunctionArith4
+public import CoreLean.NearFunctionSigma
 
 @[expose] public section
 

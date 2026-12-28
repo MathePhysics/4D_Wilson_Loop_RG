@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.VW4e2
 public import CoreLean.VW4f1
 
 @[expose] public section
@@ -114,7 +115,7 @@ lemma val_mem_of_links {Q : Set Fine} {U : Config N (SequenceAverages.N0 S)}
 section Np
 
 variable {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Dv" => Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)
 

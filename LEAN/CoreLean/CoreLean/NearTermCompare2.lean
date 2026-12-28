@@ -112,7 +112,7 @@ theorem term_compare (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
     ∀ {n : ℕ} (_ : n + 1 ≤ S.k) (k : Fin 4 → Fin (stepQ S n)) {j : ℕ} (_ : 1 ≤ j) (_ : j ≤ n) (hj : j ≤ S.k)
       (c_u : ZoneChart S Q univ j hj) (c : ZoneChart S Q (cube0 S n k) j hj)
       {α₀ α₁ E₀ κ' : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ') {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ') {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
       X ⊆ cube2 S n k → ∀ z ∈ S.TL j ∩ X,
     ∀ B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG, ‖B‖ < min r₀ (κ * min α₀ α₁) →
       nearTerm c T.E X z (projL hG (calB (k := k) c_u B)) = nearTerm c_u T.E X z B := by
@@ -197,16 +197,16 @@ theorem term_compare (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
     obtain ⟨w, hwG, hYW⟩ := hCTG S Q hSL hSame hϱ hM' hβd hn k hj1 hjn hj c_u c B hBl (hBr.trans_le hrG')
     -- the pair of the torus configuration on `X`
     have hp₁ : restrictPair S X (zoneE c_u (dataL hG _ B)) (current (aC S) hG (zoneE c_u (dataL hG _ B))) ∈
-        pairSpace₂ Q j X α₀ α₁ := by
+        T.dom.set X := by
       have hxB := hx B (hBr.trans_le hr2)
       have hxB' : xNormF S X j Q.βd (liftForm hG (zoneHK c_u B)) ≤ c₁₅f * mn :=
         hxB.trans (by rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hqc hmn0.le)
-      have h := (hFT S Q hSL hSame hϱ hM' hj hα₀.le hα₁.le hα₀f hα₁f T X hXl z hz (zoneHK c_u B)
+      have h := (hFT S Q hSL hSame hϱ hM' hj hα₀ hα₁ hα₀f hα₁f T X hXl z hz (zoneHK c_u B)
         (fieldBounds_of_xNormF S hxB')).1
       rw [zoneE_eq c_u hBC]
       exact h
     have hterm := term_gauge_of_bonds S T hXl hz (zoneE c_u (dataL hG _ B)) (zoneE c (calB (k := k) c_u B)) w hwG
-      hComplex hYW (interior_of_far S Q hM' (hj1.trans hjn) hfar) hp₁
+      hComplex hYW (interior_of_far S Q hM' (hj1.trans hjn) hfar) hp₁ (zoneE_pair_real c_u X hBC hBl)
     have hdl : dataL hG _ (projL hG (calB (k := k) c_u B)) = calB (k := k) c_u B := by
       rw [dataL_eq_liftL, liftL_projL hG hmem]
     unfold nearTerm

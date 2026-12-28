@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.NearPartBound
 public import CoreLean.NearPartRaw
 
 @[expose] public section

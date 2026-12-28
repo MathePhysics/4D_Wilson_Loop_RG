@@ -92,14 +92,15 @@ theorem hKC_grid {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg.mats)
       {αt₀ αt₁ : ℝ} (hα₀ : 0 < αt₀) (hα₁ : 0 < αt₁) (hα₀a : αt₀ ≤ a) (hα₁a : αt₁ ≤ a)
       {α₀ α₁ : ℝ} (hαg₀ : 0 ≤ α₀) (hαg₁ : 0 ≤ α₁) (hsmα : (G.S.L : ℝ) ^ G.S.mM * (α₀ + α₁) ≤ c₀)
       (E : ℕ → TermFamily (N := N) G.S) (E' : ℕ → TermFamily (N := N) G.S')
+      (𝒟 : ∀ (_ : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))), Set (PairOn (N := N) G.T X))
       (hE : ∀ (j : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))) (z : Tor (ellT G.T.L G.T.mT)),
         (OldTerm.triple j X z : OldTerm G.S).Mem OD →
         (∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ X → G.T.ef x ∈ centreYc G.S G.n G.mw G.hmw G.hC Y) →
         ∀ (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' (G.domMap j X))
-          (p : PairOn (N := N) G.T X), p ∈ pairSpace₂ Q j X αt₀ αt₁ →
+          (p : PairOn (N := N) G.T X), p ∈ 𝒟 j X →
         E' j (G.domMap j X) (pairPush hXX hXX' p) (G.cellMap z) = E j X p z)
-      (hreg : ∀ j, 1 ≤ j → j ≤ G.n → ∃ (E₀ κ : ℝ) (T : RegularTerms (S := G.S) Q j αt₀ αt₁ E₀ κ)
-        (T' : RegularTerms (S := G.S') Q' j αt₀ αt₁ E₀ κ), E j = T.E ∧ E' j = T'.E)
+      (hreg : ∀ j, 1 ≤ j → j ≤ G.n → ∃ (E₀ κ : ℝ) (T : OldFamily (S := G.S) Q j αt₀ αt₁ E₀ κ)
+        (T' : OldFamily (S := G.S') Q' j αt₀ αt₁ E₀ κ), E j = T.E ∧ E' j = T'.E ∧ ∀ X, T.dom.set X ⊆ 𝒟 j X)
       (β β' : ℕ → ℝ) (hβ : ∀ j, β' j = β j)
       (cZ : ∀ (τ : OldTerm G.S) (hj : τ.scale ≤ G.S.k), ZoneChart G.S Q (box G.S G.n τ) τ.scale hj)
       (cZ' : ∀ (τ : OldTerm G.S') (hj : τ.scale ≤ G.S'.k), ZoneChart G.S' Q' (box G.S' G.n τ) τ.scale hj)
@@ -181,7 +182,7 @@ theorem hKC_grid {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg.mats)
   obtain ⟨c₀T, hc₀T, hTG⟩ := cube_theta_Gc Gg hG hGc hconn hN R₀ P₀ hP₀
   refine ⟨a, Cct, min c₀S c₀T, ha, hCct, lt_min hc₀S hc₀T, ?_⟩
   intro G _ hmM hvd hdN hdN' hTM hTM' hmn hmn' hMs hMs' h3s Y hR OD OD' hNt hR27 hΩ2 hL15 hn1 Q hmcS Q' hQ' hSL hSame
-    hϱ hM hβd αt₀ αt₁ hα₀ hα₁ hα₀a hα₁a α₀ α₁ hαg₀ hαg₁ hsmα E E' hE hreg β β' hβ cZ cZ' gg gg' Uc U₀ Fc Uc' U₀' Fc' ch ch' hgw hgh
+    hϱ hM hβd αt₀ αt₁ hα₀ hα₁ hα₀a hα₁a α₀ α₁ hαg₀ hαg₁ hsmα E E' 𝒟 hE hreg β β' hβ cZ cZ' gg gg' Uc U₀ Fc Uc' U₀' Fc' ch ch' hgw hgh
     hgw' hgh' C₁₇ η hC₁₇ h16 hη hC1 hC2 hcube hcube'
   subst hQ'
   intro Y₀ hY₀ c c' hc e H H' hPK hC
@@ -235,13 +236,13 @@ theorem hKC_grid {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg.mats)
       (OldTerm.triple j X z : OldTerm G.S).Mem OD →
       (∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ X → G.T.ef x ∈ centreYc G.S G.n G.mw G.hmw G.hC Y₀) →
       ∀ (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' (G.domMap j X))
-        (p : PairOn (N := N) G.T X), p ∈ pairSpace₂ Q j X αt₀ αt₁ →
+        (p : PairOn (N := N) G.T X), p ∈ 𝒟 j X →
       E' j (G.domMap j X) (pairPush hXX hXX' p) (G.cellMap z) = E j X p z := fun j X z hMj hXY =>
     hE j X z hMj fun x hx => by
       obtain ⟨d, hd, hxd⟩ := Set.mem_iUnion₂.1 (hXY x hx)
       exact Set.mem_iUnion₂.2 ⟨d, hY₀Y hd, hxd⟩
   exact hK G hmM hvd hdN hdN' hTM hTM' hmn hmn' hMs hMs' h3s hR₀ c.1 c.2 hsub hkX hc'1 OD OD' hNt hR27 hΩ2 hL15
-    Q hmcS hSL hSame hϱ hM hβd hα₀ hα₁ hα₀a hα₁a E E' hE₀ hreg cZ cZ' hβ (ch c) (ch' ⟨imgIdx hmM hvd hdN hdN' c.1 hkX, hc'1⟩)
+    Q hmcS hSL hSame hϱ hM hβd hα₀ hα₁ hα₀a hα₁a E E' 𝒟 hE₀ hreg cZ cZ' hβ (ch c) (ch' ⟨imgIdx hmM hvd hdN hdN' c.1 hkX, hc'1⟩)
     (cubeCritQ hG G.S G.n Uc c.1) (cubeCritQ hG G.S' G.n Uc' (imgIdx hmM hvd hdN hdN' c.1 hkX)) hU hB hBl
     (gg (Fin.last G.n) c) (gg' (Fin.last G.n) ⟨imgIdx hmM hvd hdN hdN' c.1 hkX, hc'1⟩) (hgw c) (hgw' ⟨imgIdx hmM hvd hdN hdN' c.1 hkX, hc'1⟩) (hgh c) (hgh' ⟨imgIdx hmM hvd hdN hdN' c.1 hkX, hc'1⟩)
     (cubeCritU G.S G.n U₀ c.1) (cubeCritU G.S' G.n U₀' (imgIdx hmM hvd hdN hdN' c.1 hkX))

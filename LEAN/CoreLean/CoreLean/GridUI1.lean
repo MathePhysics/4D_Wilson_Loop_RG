@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.UnitInverseIV6
+public import CoreLean.WilsonLoop.Core.SupportBridge
 public import CoreLean.GridU17
 
 @[expose] public section
@@ -54,7 +55,7 @@ lemma restrBonds_tr {A : Set (LBond G.T)} {A' : Set (LBond G.T')}
 omit [NeZero N] in
 /-- `S'_□` is the set `S_□` of the parametrix of the block inverse. -/
 lemma SsqU_eq {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (q : Cube S hM hR) :
+    {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (q : Cube S hM hR) :
     SsqU hD q = biSsq hD q := rfl
 
 variable {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}

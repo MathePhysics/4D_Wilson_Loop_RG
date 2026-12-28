@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LAClaimPair
 public import CoreLean.LAClaimGrid
 public import CoreLean.LAClaimLayer
 public import CoreLean.LAStepExists
@@ -89,7 +90,7 @@ include hR₀ hN hGc hconn hP₀ h28 hrM in
 /-- **`prop:localised-action`.** -/
 theorem localised_action (hsimple : SimpleLie hG) (hh : 1 ≤ hS R₀) (hPG : GridGood G hG hGc hconn (hS R₀) hh P₀) {rL : ℝ}
     (hLog : ∀ W : GLN, W ∈ G.carrier → ‖(W : Mat) - 1‖ ≤ rL → (1 / Complex.I : ℂ) • LogM (W : Mat) ∈ G.lie)
-    (hrMG : rM ≤ rL / (16 * Lr (hS R₀))) : LocalisedActionStatement G hG R₀ P₀ rM := by
+    (hrMG : rM ≤ rL / (16 * Lr (hS R₀))) {ā : ℝ} (hā : 0 < ā) (C : ℝ) : LocalisedActionStatement G hG R₀ P₀ rM ā C := by
   intro ρ hρ₆ hρC hρδ hρt hρs hPol βd hβ0 hβb Cot hCot
   have hβ1 : βd < 1 := hβb.trans_lt P₀.βb_lt_one
   have hL1 : (1 : ℝ) ≤ R₀.L := by exact_mod_cast R₀.Lpos
@@ -102,8 +103,8 @@ theorem localised_action (hsimple : SimpleLie hG) (hh : 1 ≤ hS R₀) (hPG : Gr
   have hSize : 2 ≤ RB * R₀.L ^ mB :=
     (show 2 ≤ RB by omega).trans (Nat.le_mul_of_pos_right _ (pow_pos R₀.Lpos _))
   -- the clauses
-  obtain ⟨aV0, aV1, B₃, εs, a₈, haV1, hB₃, hεs, ha₈, hSD, H⟩ := bg_claim G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM mB RB hsimple
-    hρ₆ hρC hρδ hρt hρs hPol hβ0 hβb hβ1.le hLog hrMG
+  obtain ⟨aV0, aV1, B₃, εs, a₈, haV1, hB₃, hεs, ha₈, hbd, hSD, hFE, H⟩ := bg_claim G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM mB RB hsimple
+    hρ₆ hρC hρδ hρt hρs hPol hβ0 hβb hβ1.le hLog hrMG hā C
   have H := H.and (bg_cont_claim G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM mB RB hsimple hρ₆ hρC hρδ hρt hρs hPol hβ0 hβb
     hβ1.le aV0 aV1 B₃ εs)
   have H := H.and (pair_claim G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM mB RB hsimple hρ₆ hρC hρδ hρt hρs hPol hβ0 hβb
@@ -119,8 +120,8 @@ theorem localised_action (hsimple : SimpleLie hG) (hh : 1 ≤ hS R₀) (hPG : Gr
     hβ1.le hSize hBox aV0 aV1 B₃ εs)
   obtain ⟨Cr, csr, hCr, hcsr, HR⟩ := step_background_rep G hG hGc hconn R₀ P₀ hP₀ hSize hBox
   obtain ⟨a₀, CE, δE, q₀, RW₀, ha₀, hCE, hδE, H⟩ := H
-  refine ⟨a₀, CE, 2 * δE, 1, 1, aV0, aV1, B₃, εs, a₈, max RW₀ (32 * R₀.L + 1), ha₀, hCE, by linarith only [hδE], one_pos,
-    one_pos, hB₃, haV1, hεs, ha₈, hSD, fun RW hRW => ?_⟩
+  refine ⟨a₀, CE, 2 * δE, 1, 1, aV0, aV1, B₃, εs, a₈, max RW₀ (32 * R₀.L + 1), ha₀, hCE, by linarith only [hδE],
+    one_pos, one_pos, hB₃, haV1, hεs, ha₈, hbd, hSD, hFE, fun RW hRW => ?_⟩
   obtain ⟨cu, mlow, hcu, H⟩ := H RW ((le_max_left _ _).trans hRW)
   obtain ⟨F, mw₀, f1, f2, f3, f4, f5, f6, f7, HP⟩ := exists_stepPot G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM βd hβ0 hβ1
     hβb mB RB RW ((le_max_right _ _).trans hRW) cu hcu mlow
@@ -130,7 +131,7 @@ theorem localised_action (hsimple : SimpleLie hG) (hh : 1 ≤ hS R₀) (hPG : Gr
   obtain ⟨CS, crl₀, c₁₁, cdp, cs, cα, X, hcrl₀, hc₁₁, hcdp, hcs, hcα, H⟩ :=
     H mw ((le_max_right _ _).trans hmw) c₁₂ C₁₉ C₁₇ hc₁₂ hC₁₉ hC₁₇
   have hcrl : 0 < min crl₀ c₀ := lt_min hcrl₀ hc₀
-  obtain ⟨c₁, X', hc₁, HP⟩ := HP CS (min crl₀ c₀) c₁₁ cdp a₀ cs cα hcrl (min_le_right _ _) hc₁₁ hcdp ha₀ hcs hcα
+  obtain ⟨c₁, X', _, hc₁, HP⟩ := HP CS (min crl₀ c₀) c₁₁ cdp a₀ cs cα hcrl (min_le_right _ _) hc₁₁ hcdp ha₀ hcs hcα
   have H := H ⟨F, mw, B, c₁₂, C₁₉, C₁₇, CS, cu, min crl₀ c₀, c₁₁, cdp, a₀, cs, cα⟩ rfl rfl rfl rfl rfl le_rfl ha₀ le_rfl
     le_rfl hcrl (min_le_left _ _) le_rfl le_rfl le_rfl le_rfl
   -- the numbers `δ₁` and `c'_loc = c''_loc`
@@ -221,7 +222,7 @@ theorem localised_action (hsimple : SimpleLie hG) (hh : 1 ≤ hS R₀) (hPG : Gr
   have hκ2 : (2 : ℝ) ≤ κ := le_trans (by norm_num) hκ15
   obtain ⟨εf₀, hεf₀, H⟩ := H q₀ le_rfl (max C₀ 1) (le_max_left _ _) mM (hMe ▸ hexp) (hMe ▸ hTX.trans hTM)
     (R3 (2 ^ (10 : ℕ) * κ + 1 / 2)) (R5 (2 ^ (10 : ℕ) * κ + 1 / 2)) γ (hR35 _).1 (hR35 _).2 hγ hγle
-  refine ⟨εf₀, hεf₀, fun εf hεf hεfle α₀ α₁ E₀ hα₀ hα₁ hmin _ hE₀ k n => ?_⟩
+  refine ⟨εf₀, hεf₀, fun α₀ α₁ E₀ hα₀ hα₁ hmin _ hE₀ k n => ?_⟩
   have hE0 : 0 ≤ E₀ := zero_le_one.trans hE₀
   have hm₀ : mm ≤ α₀ := hmin ▸ min_le_left _ _
   have hm₁ : mm ≤ α₁ := hmin ▸ min_le_right _ _
@@ -256,24 +257,31 @@ theorem localised_action (hsimple : SimpleLie hG) (hh : 1 ≤ hS R₀) (hPG : Gr
     topBr_le hαt₀
   have hc₁l : cl ≤ c₁ := by linarith only [l1, hcl]
   -- the objects of the step at every setting
-  obtain ⟨D⟩ : Nonempty (∀ 𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εs cloc k n mM,
+  obtain ⟨D, hD⟩ : ∃ D : ∀ 𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εs cloc k n mM,
       StepPot G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h28 rM hrM mB RB
         ⟨F, mw, B, c₁₂, C₁₉, C₁₇, CS, cu, min crl₀ c₀, c₁₁, cdp, a₀, cs, cα⟩ (𝒢.withBr (topBr 𝒢.Q.Br csp αt₀) (hBt 𝒢))
-        (R3 (2 ^ (10 : ℕ) * κ + 1 / 2)) (R5 (2 ^ (10 : ℕ) * κ + 1 / 2)) γ cΓ cly αt₀ αt₁ α₀ α₁) := by
-    refine ⟨fun 𝒢 => Classical.choice (HP (𝒢.withBr (topBr 𝒢.Q.Br csp αt₀) (hBt 𝒢)) γ cΓ cly αt₀ αt₁ α₀ α₁ n1 n2 n3 nϱ hκ2
-      (hMe ▸ hTX'.trans hTM) (hMe ▸ hFM) hmm hα₀ hα₁ hmin hγ hγle hcΓ hcΓ1 hcΓE hcl0 ?_ hclα₁ hcy0 ?_
-      hcyα₀ hcyα₁ hsix htwo ?_)⟩
-    · rw [← hMe]; exact hMcl'.trans (mul_le_mul_of_nonneg_right hc₁l hb0.le)
-    · rw [← hMe]; exact hMcy'.trans (mul_le_mul_of_nonneg_right hc₁l hb0.le)
-    · rw [← hMe]
+        (R3 (2 ^ (10 : ℕ) * κ + 1 / 2)) (R5 (2 ^ (10 : ℕ) * κ + 1 / 2)) γ cΓ cly αt₀ αt₁ α₀ α₁,
+      -- the gauges and the charts are the same for all backgrounds
+      ∀ 𝒢 D₁ hD₁, (D (𝒢.withBg D₁ hD₁)).gp = (D 𝒢).gp ∧ (D (𝒢.withBg D₁ hD₁)).O.cZ = (D 𝒢).O.cZ := by
+    have k1 : (R₀.L : ℝ) ^ mM * cloc ≤ c₁ * min mm (min γ cΓ) := by
+      rw [← hMe]; exact hMcl'.trans (mul_le_mul_of_nonneg_right hc₁l hb0.le)
+    have k2 : (R₀.L : ℝ) ^ mM * cly ≤ c₁ * min mm (min γ cΓ) := by
+      rw [← hMe]; exact hMcy'.trans (mul_le_mul_of_nonneg_right hc₁l hb0.le)
+    have k3 : ∀ 𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εs cloc k n mM, (R₀.L : ℝ) ^ mM * (topBr 𝒢.Q.Br csp αt₀ * αt₀ + αt₁) ≤ c₁ * min γ cΓ := fun 𝒢 => by
+      rw [← hMe]
       have h1 : topBr 𝒢.Q.Br csp αt₀ * αt₀ + αt₁ ≤ 2 * csp := by
         have h2 : topBr 𝒢.Q.Br csp αt₀ * αt₀ ≤ csp := (topBr_mul hαt₀).trans_le (min_le_left _ _)
         linarith only [h2, hts₁]
       have h3 := mul_le_mul_of_nonneg_left h1 hM0.le
       have h4 := mul_le_mul_of_nonneg_right l1 ha0.le
-      change M * (topBr 𝒢.Q.Br csp αt₀ * αt₀ + αt₁) ≤ _
       linarith only [h3, h4, hMcs']
-  have H := fun 𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εs cloc k n mM =>
+    have HP' := fun 𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εs cloc k n mM => HP (𝒢.withBr (topBr 𝒢.Q.Br csp αt₀) (hBt 𝒢)) γ cΓ cly αt₀ αt₁ α₀ α₁ n1 n2 n3 nϱ hκ2
+      (hMe ▸ hTX'.trans hTM) (hMe ▸ hFM) hmm hα₀ hα₁ hmin hγ hγle hcΓ hcΓ1 hcΓE hcl0 k1 hclα₁ hcy0 k2
+      hcyα₀ hcyα₁ hsix htwo (k3 𝒢)
+    have hs := fun 𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εs cloc k n mM => ((HP' 𝒢).2 (HP' 𝒢).1.choose (HP' 𝒢).1.choose_spec).choose_spec
+    exact ⟨fun 𝒢 => ((HP' 𝒢).2 (HP' 𝒢).1.choose (HP' 𝒢).1.choose_spec).choose, fun 𝒢 D₁ hD₁ =>
+      ⟨(hs (𝒢.withBg D₁ hD₁)).1.trans (hs 𝒢).1.symm, (hs (𝒢.withBg D₁ hD₁)).2.trans (hs 𝒢).2.symm⟩⟩
+  have H := fun (εf : ℝ) (hεf : 0 < εf) (hεfle : εf ≤ εf₀) (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εs cloc k n mM) =>
     H εf hεf hεfle E₀ hE₀ ν cloc k n (𝒢.withBr (topBr 𝒢.Q.Br csp αt₀) (hBt 𝒢)) cΓ cly αt₀ αt₁ α₀ α₁ (D 𝒢)
   -- a representative of (ii) is one at the radii `α*₀`, `α*₁` in the setting with `B*`
   have hT : ∀ (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εs cloc k n mM) {Br : ℝ} {hBr : 1 ≤ Br}, Br ≤ 𝒢.Q.Br →
@@ -287,7 +295,8 @@ theorem localised_action (hsimple : SimpleLie hG) (hh : 1 ≤ hS R₀) (hPG : Gr
     exact h.withBr_mono t1 (eαt₁ ▸ t2) t3
   refine ⟨fun 𝒢 𝒞 Y => ((D 𝒢).Vb (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 Y).ofBr,
     fun 𝒢 𝒞 Y r => ((D 𝒢).Vp (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 Y r).ofBr,
-    fun 𝒢 𝒞 Y r => ((D 𝒢).Vl (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 Y r).ofBr, fun 𝒢 => ?_⟩
+    fun 𝒢 𝒞 Y r => ((D 𝒢).Vl (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 Y r).ofBr, fun εf hεf hεfle 𝒢 => ?_⟩
+  have H := H εf hεf hεfle
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := H 𝒢
   have hS := (D 𝒢).step.sizes
   have hL3 : (0 : ℝ) < (𝒢.S.L : ℝ) ^ (3 : ℕ) := pow_pos (by exact_mod_cast 𝒢.S.Lpos) _
@@ -297,9 +306,11 @@ theorem localised_action (hsimple : SimpleLie hG) (hh : 1 ≤ hS R₀) (hPG : Gr
     refine h.trans (le_of_eq ?_)
     rw [hcly, hdl, 𝒢.L_eq]; ring
   have hlt' : (1 + (𝒢.S.L : ℝ) ^ (3 : ℕ)) * (B₃ * 𝒢.D.ε₁) < cly := hlt.trans_lt (half_lt_self hcy0)
-  refine ⟨fun 𝒞 => ⟨identityAt_ofBr (h1 (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0).1, fun Y hY => ?_, fun Y hY A hA => ?_⟩, fun {Pm} _ 𝒞 hC h₀ A hA => ⟨?_, ?_, ?_⟩,
+  refine ⟨fun 𝒞 hargs => ⟨identityAt_ofBr (h1 (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 hargs).1, fun Y hY => ?_, fun Y hY A hA => ?_⟩, fun {Pm} _ 𝒞 hC h₀ A hA => ⟨?_, ?_, ?_⟩,
     fun 𝒞 Br hBr hle α₀' α₁' hr Z hZ Y hY => ⟨?_, ?_, ?_⟩, fun _ 𝒞 t n' γ₀' ht hn' hγ' hs Y hY => ⟨?_, ?_⟩,
-    fun _ Y hY => ⟨fun hε n' hn' => ?_, fun 𝒞 A hA => ?_⟩, fun j _ hj X _ hX Br hBr α₀' α₁' h h' => ?_⟩
+    fun _ Y hY => ⟨fun hε n' hn' => ?_, fun 𝒞 A hA => ?_⟩, fun j hj1 hj X _ hX Br hBr α₀' α₁' h h' => ?_,
+    ⟨fun 𝒞 𝒞' hg => ⟨fun Y => (D 𝒢).Vb_Qf (𝒞 := 𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) (𝒞' := 𝒞'.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 hg Y, fun hdom Y r =>
+      (D 𝒢).Vl_Qf (𝒞 := 𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) (𝒞' := 𝒞'.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 hg (fun j => congrArg (·.withBr (hBt 𝒢) (hBl 𝒢)) (hdom j)) Y r⟩, ?_, ?_⟩⟩
   · -- the potential at the background is the one of the layers, which is holomorphic in the field
     obtain ⟨h8a, h8b⟩ := h8 (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 Y hY
     refine ContinuousOn.congr ?_ fun A hA => (h8b hlt' A (isRealField_withBr hA)).symm
@@ -315,51 +326,77 @@ theorem localised_action (hsimple : SimpleLie hG) (hh : 1 ≤ hS R₀) (hPG : Gr
       restrictPairTo_currentPair hG Set.subset_union_left 𝒢.D.U
     refine (continuousOn_of_holo G 𝒢 (g := 𝒞.g) (εf := εf) _ fun m O hO A hA hz => ?_).mono fun A hA => hA.1
     have h := h8c m O hO _ (fun _ => 𝒢.bg (tilde 𝒢.S 𝒢.side Y)) (fun _ => 0) (fun _ => 0) (fun _ => 0)
-      (fun _ => current (aC 𝒢.S) hG 𝒢.D.U) A analyticOnNhd_const analyticOnNhd_const analyticOnNhd_const analyticOnNhd_const hA
+      (fun _ => current (aC 𝒢.S) hG 𝒢.D.U) A analyticOnNhd_const analyticOnNhd_const analyticOnNhd_const analyticOnNhd_const hA (fun _ _ => hargs.pair subset_union_left)
       fun z hzO => ⟨layerRep_withBr hrep, isField_withBr (hz z hzO)⟩
     have e : (fun z => ((D 𝒢).Vl (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 Y
         (restrictPairTo 𝒢.S (tilde 𝒢.S 𝒢.side Y) Y (𝒢.bg (tilde 𝒢.S 𝒢.side Y)))).V (A z)) =
         fun z => ((D 𝒢).Vl (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 Y (𝒢.bg Y)).V (A z) := funext fun z =>
       congrArg (fun q : PairOn (N := N) 𝒢.S Y => ((D 𝒢).Vl (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 Y q).V (A z)) hres
     exact (congrArg (fun F => AnalyticOnNhd ℂ F O) e).mp h
-  · have h := (h1 (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0).2 Y hY A (isRealField_withBr hA)
+  · have h := (h1 (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 hargs).2 Y hY A (isRealField_withBr hA)
     exact ⟨h.1.ofBr, fun A' hA' hAA => h.2 A' (isRealField_withBr hA') hAA⟩
-  · exact fun Y hY => h2 (fun p => (𝒞 p).withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 (cont_withBr (hBl 𝒢) hC) h₀ A hA.1.small Y hY
-  · exact fun Br hBr hle α₀' α₁' hr Z hZ Y hY q' U A' K ψ p hrep h' h'' =>
-      h4 (fun p => (𝒞 p).withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 (cont_withBr (hBl 𝒢) hC) h₀ A (isField_withBr hA.1) Z hZ Y hY q' U A' K ψ p (hT 𝒢 hle hr hrep) h' h''
-  · exact fun _ t n' γ₀' ht hn' hγ' hs Y hY q' U A' K ψ p hr h' h'' =>
+  · exact fun hargs Y hY => h2 (fun p => (𝒞 p).withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 (cont_withBr (hBl 𝒢) hC) hargs h₀ A hA.1.small Y hY
+  · exact fun Br hBr hle α₀' α₁' hr Z hZ Y hY q' U A' K ψ p hrep ha h' h'' =>
+      h4 (fun p => (𝒞 p).withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 (cont_withBr (hBl 𝒢) hC) h₀ A (isField_withBr hA.1) Z hZ Y hY q' U A' K ψ p (hT 𝒢 hle hr hrep) ha |>.1 h' h''
+  · exact fun _ t n' γ₀' ht hn' hγ' hs Y hY q' U A' K ψ p hr ha h' h'' =>
       h9 (fun p => (𝒞 p).withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 (cont_withBr (hBl 𝒢) hC) h₀ A (isField_withBr hA.1) t n' γ₀' ht hn' hγ' hs Y hY q' U A' K ψ p
-        (layerRep_withBr hr) h' h''
-  · intro q' U A' K ψ p hrep A hA
-    have h := h3 (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 Z hZ Y hY q' U A' K ψ p (hT 𝒢 hle hr hrep)
+        (layerRep_withBr hr) ha h' h''
+  · intro q' U A' K ψ p hrep ha A hA
+    have h := h3 (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 Z hZ Y hY q' U A' K ψ p (hT 𝒢 hle hr hrep) ha
     obtain ⟨p1, p2, p3⟩ := h A (isField_withBr hA)
-    refine ⟨p1.ofBr, fun A₁ hA₁ hAA => p2 A₁ (isField_withBr hA₁) hAA, fun w hw _ => p3 w hw, ?_⟩
-    intro 𝒢' 𝒞' hg hβ hBr' τ Z' Y' hσ hZ' hY' hτZ hτY hTc q'' hq A'' hA'' hAA
+    refine ⟨p1.ofBr, fun A₁ hA₁ hAA => p2 A₁ (isField_withBr hA₁) hAA, fun hinv w hw _ => p3 (hinv.imp (fun h j => (h j).withBr (hBt 𝒢) (hBl 𝒢)) id) w hw, ?_⟩
+    intro 𝒢' 𝒞' hg hβ hBr' τ Z' Y' hσ hZ' hY' hτZ hτY hTc q'' hq hargs' A'' hA'' hAA
     obtain ⟨⟨⟨⟨⟨⟨⟨-, h3'⟩, -⟩, -⟩, -⟩, -⟩, -⟩, -⟩ := H 𝒢'
-    exact h7 _ (D 𝒢') (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) (𝒞'.withBr _ (hBt 𝒢') (hBl 𝒢')) hE0 hg hβ
+    exact h7 _ (D 𝒢') (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) (𝒞'.withBr _ (hBt 𝒢') (hBl 𝒢')) hE0
+      hg hβ
       (congrArg (fun x => topBr x csp αt₀) hBr') hZ hZ' hY hY' τ hτZ hτY (termsCorr_withBr (hBl 𝒢) (hBl 𝒢') hTc) hσ hq
-      (hT 𝒢 hle hr hrep) (fun A A₁ hA hA₁ hAA => ((h A hA).2.1 A₁ hA₁ hAA).1)
-      (fun U₁ A₁' K₁ ψ₁ p₁ hr₁ A A₁ hA hA₁ hAA =>
-        ((h3' (𝒞'.withBr _ (hBt 𝒢') (hBl 𝒢')) hE0 Z' hZ' Y' hY' q'' U₁ A₁' K₁ ψ₁ p₁ hr₁ A hA).2.1 A₁ hA₁ hAA).1)
+      (hT 𝒢 hle hr hrep) ha hargs' (fun A A₁ hA hA₁ hAA => ((h A hA).2.1 A₁ hA₁ hAA).1)
+      (fun U₁ A₁' K₁ ψ₁ p₁ hr₁ ha₁ A A₁ hA hA₁ hAA =>
+        ((h3' (𝒞'.withBr _ (hBt 𝒢') (hBl 𝒢')) hE0 Z' hZ' Y' hY' q'' U₁ A₁' K₁ ψ₁ p₁ hr₁
+          ha₁ A hA).2.1 A₁ hA₁ hAA).1)
       (isField_withBr hA) (isField_withBr hA'') hAA
-  · exact fun m O hO U q' A' K ψ p A a1 a2 a3 a4 a5 hz => h5 _ hE0 Z hZ Y hY m O hO U q' A' K ψ p A a1 a2 a3 a4 a5
+  · exact fun m O hO U q' A' K ψ p A a1 a2 a3 a4 a5 ha hz => h5 _ hE0 Z hZ Y hY m O hO U q' A' K ψ p A a1 a2 a3 a4 a5 ha
       fun z hzO => ⟨hT 𝒢 hle hr (hz z hzO).1, isField_withBr (hz z hzO).2⟩
-  · exact fun U K ψ p hrep A hA => h6 _ hE0 Z hZ Y hY U K ψ p (hT 𝒢 hle hr hrep) A (isRealField_withBr hA)
-  · intro q' U A' K ψ p hr A hA
-    have h := ((h8 (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 Y hY).1 t n' γ₀' ht hn' hγ' hs).1 q' U A' K ψ p (layerRep_withBr hr) A
+  · exact fun U K ψ p hrep ha A hA => h6 (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 Z hZ Y hY U K ψ p (hT 𝒢 hle hr hrep) ha A (isRealField_withBr hA)
+  · intro q' U A' K ψ p hr ha A hA
+    have h := ((h8 (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 Y hY).1 t n' γ₀' ht hn' hγ' hs).1 q' U A' K ψ p (layerRep_withBr hr) ha A
       (isField_withBr hA)
-    exact ⟨h.1.ofBr, fun w hw _ => h.2 w hw⟩
-  · exact fun m O hO U q' A' K ψ p A a1 a2 a3 a4 a5 hz =>
-      ((h8 (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 Y hY).1 t n' γ₀' ht hn' hγ' hs).2 m O hO U q' A' K ψ p A a1 a2 a3 a4 a5
+    exact ⟨h.1.ofBr, fun hinv w hw _ => h.2.1 (hinv.imp (fun h j => (h j).withBr (hBt 𝒢) (hBl 𝒢)) id) w hw,
+      fun w hw hinv q'' U₂ A₂ K₂ ψ₂ p₂ hr₂ hag => h.2.2 w hw (hinv.imp (fun h j => (h j).withBr (hBt 𝒢) (hBl 𝒢)) id) q'' U₂ A₂ K₂ ψ₂
+        p₂ (layerRep_withBr hr₂) hag⟩
+  · exact fun m O hO U q' A' K ψ p A a1 a2 a3 a4 a5 ha hz =>
+      ((h8 (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 Y hY).1 t n' γ₀' ht hn' hγ' hs).2 m O hO U q' A' K ψ p A a1 a2 a3 a4 a5 ha
         fun z hzO => ⟨layerRep_withBr (hz z hzO).1, isField_withBr (hz z hzO).2⟩
   · exact layer_rep_bg G hG R₀ P₀ (𝒢 := 𝒢) hGc hconn (D 𝒢).reg0 ((show 2 ≤ 2 * 𝒢.S.L by have := 𝒢.S.Lpos; omega).trans hS.RM2)
       (mul_nonneg (zero_le_one.trans hB₃) hε.le) Y hn'
   · exact (h8 (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 Y hY).2 hlt' A (isRealField_withBr hA)
   · refine HR 𝒢 (D 𝒢).hj (D 𝒢).step.M_ge (D 𝒢).step.ϱ_le hS.RM2 hS.m₁_le hS.R₁_le (D 𝒢).reg0 hcl0 ?_
-      (hCotcl Cr (zero_lt_one.trans_le hCr) l4) j hj X hX Br hBr α₀' α₁' h h'
+      (hCotcl Cr (zero_lt_one.trans_le hCr) l4) j hj1 hj X hX Br hBr α₀' α₁' h h'
     rw [𝒢.pow_eq, ← hMe]
     have h2 := mul_le_of_le_one_right hcl.le (hba.trans ha1)
     linarith only [hMcl', h2, l5]
+  · -- the linearity in the old terms, at the families in the discrete topology
+    intro ι _ c 𝒞 hc hg hdom hE hβ
+    have hQ := fun i i' Y r => (D 𝒢).Vp_Qf (𝒞 := (𝒞 i').withBr _ (hBt 𝒢) (hBl 𝒢)) (𝒞' := (𝒞 i).withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 (hg i i')
+      (fun j => congrArg (·.withBr (hBt 𝒢) (hBl 𝒢)) (hdom i i' j)) Y r
+    refine ⟨fun i i' Y r => (hQ i i' Y r).1, fun Br hBr hle α₀' α₁' hr Z hZ Y hY q' U A' K ψ p hrep ha A hA => ?_⟩
+    rcases isEmpty_or_nonempty ι with hι | ⟨⟨i₀⟩⟩
+    · exact ⟨Finset.sum_of_isEmpty _, Finset.sum_of_isEmpty _⟩
+    letI : TopologicalSpace ι := ⊥
+    haveI : DiscreteTopology ι := ⟨rfl⟩
+    have hC : Couplings.Cont 𝒢 𝒞 := ⟨continuous_of_discreteTopology, fun _ _ _ => continuous_of_discreteTopology,
+      fun _ _ _ _ _ _ _ _ _ _ _ => continuous_of_discreteTopology, hdom⟩
+    have hV := (h4 (fun p => (𝒞 p).withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 (cont_withBr (hBl 𝒢) hC) i₀ A (isField_withBr (hA i₀)) Z hZ Y hY q' U A' K ψ p
+      (hT 𝒢 hle hr hrep) ha).2 Finset.univ c (fun x _ => hg x i₀) hc hE hβ
+    refine ⟨hV, ?_⟩
+    -- `𝐕'' = 𝐕 − (𝐕 − 𝐕'')`, and the second part is the same for all the families
+    obtain ⟨w, hw⟩ : ∃ w : ℂ, ∀ i, ((D 𝒢).Vp ((𝒞 i).withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 Y (restrictPairTo 𝒢.S Z Y q')).V'' A =
+        ((D 𝒢).Vp ((𝒞 i).withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 Y (restrictPairTo 𝒢.S Z Y q')).V A - w :=
+      ⟨_, fun i => (sub_sub_cancel _ _).symm.trans (congrArg (_ - ·) ((hQ i i₀ Y (restrictPairTo 𝒢.S Z Y q')).2 A))⟩
+    refine (Finset.sum_congr rfl fun i _ => (congrArg (c i * ·) (hw i)).trans (mul_sub _ _ _)).trans ?_
+    rw [Finset.sum_sub_distrib, ← Finset.sum_mul, hc, zero_mul, sub_zero]
+    exact hV
+  · exact fun D₁ hD₁ 𝒞 Y r A => (D 𝒢).Vl_withBg (𝒞.withBr _ (hBt 𝒢) (hBl 𝒢)) hE0 D₁ hD₁ (D (𝒢.withBg D₁ hD₁)) (hD 𝒢 D₁ hD₁).1 (hD 𝒢 D₁ hD₁).2 Y r A
 
 end RetainedUnit
 end CoreLean

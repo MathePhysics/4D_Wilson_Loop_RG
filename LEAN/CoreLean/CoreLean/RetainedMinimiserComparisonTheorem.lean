@@ -25,7 +25,10 @@ local notation "Torus[" S "]" => Tor (ellT (SeqDom.L S) (SeqDom.mT S))
 local notation "RM[" S "]" => ((SeqDom.R S * SeqDom.L S ^ SeqDom.mM S : ℕ) : ℝ)
 
 /-- The comparison proposition and the two-move lemma on the same
-supported minimiser, with the uniform constants of its moved chart. -/
+supported minimiser, with the uniform constants of its moved chart. The last
+clause is the orbit of the minimal configurations for the moved data, which
+gives the uniqueness of the moved minimiser in an axial gauge, and the values
+of the form in the Lie algebra and of the transformation in the group. -/
 theorem retained_minimiser_comparison_and_two_moves (R : SeqDom) (hG : G.LieInput)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ)) (mMin : ℕ)
     {C_d : ℝ} (hC_d : 1 ≤ C_d) :
@@ -52,7 +55,12 @@ theorem retained_minimiser_comparison_and_two_moves (R : SeqDom) (hG : G.LieInpu
       RetainedBaseNeighbourhood T m₁ R₁ Ω Z ∧
       C_d * ε ≤ r ∧
       RetainedSupportComparisonAt T hG W₀ W₁' m₁ R₁ Ω hΩ U' U₀ V₀ D F₀ aV0 (B₃ * ε) r δ B₆ ∧
-      RetainedSupportTwoMovesAt hG W Ω hΩ U₀ V₀ D F₀ r δ (B₆ + 48 * Real.exp (4 * δ)) Ctm := by
+      RetainedSupportTwoMovesAt hG W Ω hΩ U₀ V₀ D F₀ r δ (B₆ + 48 * Real.exp (4 * δ)) Ctm ∧
+      ∀ B : LBond T → Mat, ‖B‖ ≤ r → (∀ c, B c ∈ G.lie) →
+        (∃ α : ℝ, RetainedSupportedMinimalOrbitAt hG T W (retainedBackgroundMovedData V₀ B) aV0 α) ∧
+        (∀ i x, retainedSupportMovedForm hG W Ω hΩ U₀ V₀ D F₀ B i x ∈ G.lie) ∧
+        ∀ x, principalAdmissibleTransformation T .mean U₀
+          (AverageHolo.moveC U₀ (aC T • retainedSupportMovedForm hG W Ω hΩ U₀ V₀ D F₀ B)) x ∈ G.carrier := by
   let L := R.L
   have hL : 3 ≤ L := R.three_le_L
   have hLp : 0 < (L : ℝ) := by exact_mod_cast R.Lpos
@@ -76,7 +84,7 @@ theorem retained_minimiser_comparison_and_two_moves (R : SeqDom) (hG : G.LieInpu
     (le_mul_of_one_le_left hεBar.le (by linarith only [hCData])).trans (hDataCut.trans (min_le_left _ _))
   obtain ⟨rMove,hrMove,hrMove₀,hJoin⟩ := retained_support_moved_background_uniform_continued
     hG hGc hconn L hL (lt_min hr₀ hεBar) ht haV0 hB₆
-  obtain ⟨αMax,r,ϱTwo,Ctm,hαMax,hr,_,hCtm,hTwo⟩ :=
+  obtain ⟨αMax,r,ϱTwo,Ctm,hαMax,hr,hrLt,hCtm,hTwo⟩ :=
     retained_support_two_moves_of_minimiser_comparison hG hGc hComplex L hL
       hrMove hδ hB₆ (by positivity : 0 ≤ B₆ + 50)
   let εMax := min (min ε₀ εBar) (min (min rMove (min αMax aV0) / B₃) (r / C_d))
@@ -196,12 +204,15 @@ theorem retained_minimiser_comparison_and_two_moves (R : SeqDom) (hG : G.LieInpu
     have hRegQ' := retained_supported_regularField_mono hG T W _ (heSmall.trans (min_le_left _ _)) hRegQ
     exact ⟨D,F₀,hJoin T hTL hSize hRM5 W Ω hΩ hCollar (Set.preimage_mono hΩW)
       Q V₀ D F₀ δ (1/2) B₆' hQ hRegQ' hSmallInner hMovedOrbit⟩
-  obtain ⟨Ω,Z,Q,hΩ,D,F₀,hRegion,_,_,_,_,hCompare,hMoves⟩ :=
+  obtain ⟨Ω,Z,Q,hΩ,D,F₀,hRegion,_,_,_,hMoved,hCompare,hMoves⟩ :=
     hTwo S T hTL hLST hk hT ((le_max_right _ _).trans hϱ) m₁ R₁ R₂ hm₂ hM hRgeom hSep
       W₁ W₀ hW hW₁ hCollar hGrid U hRM₁ aV0 (B₃*ε) (1/2) B₆' (by positivity)
       (heSmall.trans ((min_le_right _ _).trans (min_le_left _ _)))
       hReg hCrit hNest hSub hOrbitBase hChart
-  exact ⟨Ω,Z,Q,hΩ,D,F₀,hRegion,hCdBall,hCompare,hMoves⟩
+  exact ⟨Ω,Z,Q,hΩ,D,F₀,hRegion,hCdBall,hCompare,hMoves,
+    fun B hB hLie => by
+      have hReal := (hMoved.2.2 B (hB.trans_lt hrLt) fun c => G.lie_subset_lieC (hLie c)).2.2.2.2.2.2.2.2.1 hLie
+      exact ⟨hMovedOrbit B (hB.trans_lt hrLt) hLie, hReal.1, hReal.2.1⟩⟩
 
 end
 

@@ -1,8 +1,9 @@
 module
 
-public import CoreLean.LAPermAgree
+public import CoreLean.LAConsts
+public import CoreLean.LAIIF28
 public import CoreLean.LAPermPair2
-public import CoreLean.LAIIF36
+public import CoreLean.LAPermAgree
 
 @[expose] public section
 
@@ -62,14 +63,16 @@ theorem choice_cubeFnsAgree (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClos
         (WGrid.cubeC Gg hG hGc hconn h hh).1 * Q.P.C_d')
       {α₀ α₁ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a)
       (E : ℕ → TermFamily (N := N) G.S) (E' : ℕ → TermFamily (N := N) G.S')
+      (𝒟 : ∀ (_ : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))), Set (PairOn (N := N) G.T X))
       (hE : ∀ (j : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))) (z : Tor (ellT G.T.L G.T.mT)),
         (OldTerm.triple j X z : OldTerm G.S).Mem OD →
         (∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ X → G.T.ef x ∈ centreYc G.S G.n G.mw G.hmw G.hC Y) →
         ∀ (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' (G.domMap j X))
-          (p : PairOn (N := N) G.T X), p ∈ pairSpace₂ Q j X α₀ α₁ → (∀ b, p.1 b ∈ Gg.carrier) → (∀ b, p.2 b ∈ Gg.lie) →
+          (p : PairOn (N := N) G.T X), p ∈ 𝒟 j X → (∀ b, p.1 b ∈ Gg.carrier) → (∀ b, p.2 b ∈ Gg.lie) →
         E' j (G.domMap j X) (pairPush hXX hXX' p) (G.cellMap z) = E j X p z)
-      {E₀ κr : ℝ} (T : ∀ j : ℕ, RegularTerms (S := G.S) Q j α₀ α₁ E₀ κr) (hET : ∀ j, E j = (T j).E)
-      (T' : ∀ j : ℕ, RegularTerms (S := G.S') Q' j α₀ α₁ E₀ κr) (hET' : ∀ j, E' j = (T' j).E)
+      {E₀ κr : ℝ} (T : ∀ j : ℕ, OldFamily (S := G.S) Q j α₀ α₁ E₀ κr) (hET : ∀ j, E j = (T j).E)
+      (h𝒟 : ∀ j X, (T j).dom.set X ⊆ 𝒟 j X)
+      (T' : ∀ j : ℕ, OldFamily (S := G.S') Q' j α₀ α₁ E₀ κr) (hET' : ∀ j, E' j = (T' j).E)
       (βo βo' : ℕ → ℝ) (hβo : ∀ j, βo' j = βo j)
       (cZ : ∀ (τ : OldTerm G.S) (hj : τ.scale ≤ G.S.k), ZoneChart G.S Q (box G.S G.n τ) τ.scale hj)
       (cZ' : ∀ (τ : OldTerm G.S') (hj : τ.scale ≤ G.S'.k), ZoneChart G.S' Q' (box G.S' G.n τ) τ.scale hj)
@@ -102,7 +105,7 @@ theorem choice_cubeFnsAgree (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClos
   subst hCgE hrgE
   refine ⟨min (min cA cdl) (min (cg / (2 * Cdl)) (c₀ / (3 * Cdl))), a, Cct, by positivity, ha, hCct, ?_⟩
   intro Cd hCd G hSh hmM hvd hdN hdN' h10 h10' hmn hmnS hMs hMs' h3s Y hYR hYL OD OD' hNt hRS hRS' hΩ2 hΩ2' hLS hn1 Q Q' hmcS hQ'
-    hSL hSame hϱ hMQ hβd hmc hlev hSz hMeshQ hϱ27 hTorQ hTorQ' hNj hNj' hPCq1 hPCq2 α₀ α₁ hα₀ hα₁ hα₀a hα₁a E E' hE E₀ κr T hET T'
+    hSL hSame hϱ hMQ hβd hmc hlev hSz hMeshQ hϱ27 hTorQ hTorQ' hNj hNj' hPCq1 hPCq2 α₀ α₁ hα₀ hα₁ hα₀a hα₁a E E' 𝒟 hE E₀ κr T hET h𝒟 T'
     hET' βo βo' hβo cZ cZ' αl₀ αl₁ hαl₀ hαl₁ hsm gg gg' C₁₇ η hC₁₇ hη h16 hC1 hNtm hgg hgg' Z hYZ q hq₁ c
   obtain rfl : Cd = Cdl := hCd.trans hCdlE.symm
   -- the smallness of the pair
@@ -155,7 +158,7 @@ theorem choice_cubeFnsAgree (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClos
     (by exact_mod_cast (show 2 * (11 * G.S.L ^ (G.S.mM + G.n)) < _ by omega)) hYR hT2.1 hT2.2 (by positivity) (by positivity) hc0 hc1
     _ _ _ hqd1
   exact HA G hmM hvd hdN hdN' h10 h10' hmn hmnS hMs hMs' h3s hYR OD OD' hNt hRS hΩ2 hLS hn1 Q hmcS Q' hQ' hSL hSame hϱ hMQ hβd hRS' hΩ2'
-    (Or.inr hlev) hα₀ hα₁ hα₀a hα₁a (by positivity) (by positivity) hc2 E E' hE T hET T' hET' βo βo' hβo cZ cZ' gg gg' _ _ _ _ _ _
+    (Or.inr hlev) hα₀ hα₁ hα₀a hα₁a (by positivity) (by positivity) hc2 E E' 𝒟 hE T hET h𝒟 T' hET' βo βo' hβo cZ cZ' gg gg' _ _ _ _ _ _
     hC₁₇ hη h16 hC1 hNtm hgg hgg' rfl (cfgT_moveC _ _) (fun _ hy μ => cfgT_map _ hy μ) (fun _ hy _ => transportF1_apply_map hy hy)
     (fun μ x _ => ⟨hcr μ x, hfr μ x⟩) hT2.1 hqd1 hCQ
 

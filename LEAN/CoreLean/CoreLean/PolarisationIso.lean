@@ -95,7 +95,7 @@ theorem polForm_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ → Q.P.ϱ ≤ Q.layer.ϱb →
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd ≤ Q.P.βb →
     ∀ {j : ℕ}, 1 ≤ j → ∀ (hj : j ≤ S.k) (c : ZoneChart S Q univ j hj) {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ →
-    ∀ (F : RegularTerms Q j α₀ α₁ E₀ κ) (P : SignedPerm) {t : Site (SequenceAverages.N0 (zoneT S Q univ j hj))}
+    ∀ (F : OldFamily Q j α₀ α₁ E₀ κ) (P : SignedPerm) {t : Site (SequenceAverages.N0 (zoneT S Q univ j hj))}
       (ht : (zoneT S Q univ j hj).ef t ∈ (zoneT S Q univ j hj).TL j) (B₁ B₂ : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG),
       polForm S c F.E (isoData P (zoneT S Q univ j hj) (zone_isoData S Q hj P ht) B₁) (isoData P (zoneT S Q univ j hj) (zone_isoData S Q hj P ht) B₂) =
         polForm S c F.E B₁ B₂ := by

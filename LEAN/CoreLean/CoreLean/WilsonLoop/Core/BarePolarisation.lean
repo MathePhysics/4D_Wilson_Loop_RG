@@ -1,10 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
-public import CoreLean.WilsonLoop.Core.InfiniteVolumeAtMomentum
+public import CoreLean.WilsonLoop.Core.LevelLift
 public import CoreLean.WilsonLoop.Core.OneLoopTotal
-public import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
-public import CoreLean.WilsonLoop.Core.WindowIdentity
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Curl
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.Annihilates
 

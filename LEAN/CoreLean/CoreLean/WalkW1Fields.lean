@@ -46,15 +46,15 @@ lemma walkTerm_eq_first_mul {R : Type*} [Ring R] {D : Type*} (Δ : R) (h G : D �
 variable {N : ℕ} {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 
 /-- **The last cube of the walk of an index.** -/
-lemma scalarWalk_last {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+lemma scalarWalk_last {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] {RW : ℕ}
     (q : Cube S hM hR) (l : List (Cube S hM hR)) (hq) (hc) :
-    (scalarWalk hD RW (wideDom_univ S) q l hq hc).last = (WalksG.lastCube q l, 0) := by
+    (scalarWalk hD RW Fact.out q l hq hc).last = (WalksG.lastCube q l, 0) := by
   simp only [RWalk.last, scalarWalk, CoreLean.WalkLocal.lastCube_eq_getLast, List.getLast_map]
 
 /-- **The first cube of the walk of an index.** -/
-lemma scalarWalk_first {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+lemma scalarWalk_first {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] {RW : ℕ}
     (q : Cube S hM hR) (l : List (Cube S hM hR)) (hq) (hc) :
-    (scalarWalk hD RW (wideDom_univ S) q l hq hc).first = (q, 0) := by
+    (scalarWalk hD RW Fact.out q l hq hc).first = (q, 0) := by
   simp [RWalk.first, scalarWalk]
 
 open Classical in

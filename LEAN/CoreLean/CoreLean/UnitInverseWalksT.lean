@@ -6,7 +6,7 @@ public import CoreLean.PresLieBase
 
 @[expose] public section
 
-/-! # `lem:unit-inverse-walks` (core l. 10740), on the torus: the statement
+/-! # `lem:unit-inverse-walks` (core l. 10740), on a wide Dirichlet domain `Ω_D`: the statement
 
 The statement of the core for `Ω_D = 𝕋`, for the family `(Γ_ι)` of `lem:unit-form-walks`(i), (ii): here any family
 with the conclusions of `UnitFormWalksStatementT` for given numbers `c_E`, `c_Γ`, `C_U`, `δ_U` and `a_w` (the constants of
@@ -52,7 +52,7 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 open Classical in
-/-- **`lem:unit-inverse-walks`** (core l. 10740), on the torus (see the module documentation). -/
+/-- **`lem:unit-inverse-walks`** (core l. 10740), on a wide Dirichlet domain `Ω_D` (see the module documentation). -/
 def UnitInverseWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ ccube : ℝ, 0 < ccube →
   ∀ cE cGam CU δU aw : ℝ, 0 < cE → 0 < cGam → 0 ≤ CU → 0 < δU → 0 < aw →
@@ -77,7 +77,7 @@ def UnitInverseWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   let T := walkSeq S n mw' hmw hC
   ∀ (hM : 12 ≤ T.L ^ T.mM) (hR : 12 * T.L ≤ T.R) {e m' : ℕ}, m' + 1 ≤ e → e + 1 ≤ T.mM →
     WalkSetting R₀ m₀ e₀ mw Mst T e m' → 27 * ((20 + 2 * RW) * T.L) ≤ T.R →
-  ∀ (hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT T.L T.mT)))),
+  ∀ {ΩD : Set (Tor (ellT T.L T.mT))} (hD : GridDirichlet T hM hR ΩD) [Fact (S.IsWide ΩD)],
   let Mw : ℝ := (T.L : ℝ) ^ T.mM
   let θΘU := 8 * c1 (1 / 4) θU * countN2 R₀.L RW * CΓU * AU * Ch * R₀.L * ((δU * Mw)⁻¹ + Real.exp (-(11 * δU * Mw)))
   4 * Real.sqrt N * ND * CU * c1 (1 / 2) (δU / 2) * Real.exp (-(11 * δU * Mw)) ≤ γf / 8 →
@@ -102,8 +102,8 @@ def UnitInverseWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
     (∀ ι, ∀ c ∈ (ω ι).cubes, c.2 = 0 ∨ c.2 = RX) →
     (∀ ι Φ, R.comp (K ι Φ) = K ι Φ ∧ (K ι Φ).comp R = K ι Φ) →
     (∀ ι Φ, (projD hG T).comp (K ι Φ) = K ι Φ) →
-    (∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → WalkConfig G T Set.univ aw Φ.U → (∃ σ, goodσ Φ σ) ∧
-      ∀ σ, goodσ Φ σ → IsWalkExpansion K Φ (GammaS hG S n Set.univ Φ.U 0 σ Sb)) →
+    (∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → WalkConfig G T ΩD aw Φ.U → (∃ σ, goodσ Φ σ) ∧
+      ∀ σ, goodσ Φ σ → IsWalkExpansion K Φ (GammaS hG S n ΩD Φ.U 0 σ Sb)) →
     (∀ ι Φ, Admissible hD RW 𝔔 (ω ι).X Φ → ∀ c c' Z,
       ‖entry (K ι Φ) c c' Z‖ ≤ b ι * Real.exp (-(δU * (ω ι).dist (cm c) (cm c'))) * ‖Z‖) →
     (∀ q : Cube T hM hR, (toDomainsDirichlet T hM hR hD).InD q → (q.1 : ℕ) = n →
@@ -140,12 +140,12 @@ def UnitInverseWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
       (∀ x ∈ Set.Icc (0 : ℝ) γr, IsWalkFamily G (dataKind T) (dataKind T) 𝔔' CinvU 0 (θU / 8) ω' b' (K' x)) ∧
       (∀ j Φ, ContinuousOn (fun x => K' x j Φ) (Set.Icc 0 γr)) ∧
       (∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ j Φ, PresLie G (K' x j Φ)) ∧
-      ∀ Φ, Admissible hD RW 𝔔' Set.univ Φ → WalkConfig G T Set.univ aw Φ.U → ∀ σ, goodσ Φ σ →
-        ‖GammaS hG S n Set.univ Φ.U 0 σ Sb‖ ≤ γr - 1 ∧
+      ∀ Φ, Admissible hD RW 𝔔' Set.univ Φ → WalkConfig G T ΩD aw Φ.U → ∀ σ, goodσ Φ σ →
+        ‖GammaS hG S n ΩD Φ.U 0 σ Sb‖ ≤ γr - 1 ∧
         ∀ x ∈ Set.Icc (0 : ℝ) γr, ∃ Inv : E →L[ℂ] E, Inv = R.comp (Inv.comp R) ∧
           (∀ μ : E, (∀ c, μ c ∈ G.lieC) → (∀ c, Inv μ c ∈ G.lieC) ∧
-            ((x : ℂ) • R + GammaS hG S n Set.univ Φ.U 0 σ Sb) (Inv μ) = R μ ∧
-            Inv (((x : ℂ) • R + GammaS hG S n Set.univ Φ.U 0 σ Sb) μ) = R μ) ∧
+            ((x : ℂ) • R + GammaS hG S n ΩD Φ.U 0 σ Sb) (Inv μ) = R μ ∧
+            Inv (((x : ℂ) • R + GammaS hG S n ΩD Φ.U 0 σ Sb) μ) = R μ) ∧
           IsWalkExpansion (K' x) Φ Inv)
 
 end WalkFamilies

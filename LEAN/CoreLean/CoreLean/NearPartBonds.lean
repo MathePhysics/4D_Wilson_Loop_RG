@@ -1,10 +1,7 @@
 module
 
-public import CoreLean.NearPartLocal
-public import CoreLean.NearDataStatement
-public import CoreLean.NearDataDeriv
-public import CoreLean.SFComponentsFine
-public import CoreLean.TW12
+public import CoreLean.NearGeom
+public import CoreLean.NearGraph
 
 @[expose] public section
 

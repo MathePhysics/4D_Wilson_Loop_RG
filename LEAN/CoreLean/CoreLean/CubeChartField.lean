@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.CubeData
 public import CoreLean.CubeFieldNorm
 
 @[expose] public section

@@ -196,9 +196,10 @@ variable {n : ℕ}
 
 /-- **The set is the image, under the projection onto the torus, of a set which lies in a cube of
 a side of less than half the period** (Core, `def:regular-terms`(v), `def:other-terms`(i)): its
-sites lie in a box `x + [0, d]⁴` of the lattice with `2d < n`. -/
+sites lie in a box `x + [0, d]⁴` of the lattice with `2(d + 1) < n`; the closed union of the cells
+of these sites lies in a cube of the side `d + 1` in units of the spacing. -/
 def FitsHalfTorus (S : Finset (Site n)) : Prop :=
-  ∃ (x : Site n) (d : ℕ), 2 * d < n ∧ ∀ y ∈ S, ∀ μ, ((y - x) μ).val ≤ d
+  ∃ (x : Site n) (d : ℕ), 2 * (d + 1) < n ∧ ∀ y ∈ S, ∀ μ, ((y - x) μ).val ≤ d
 
 /-- A subset of a set which fits in half the torus fits in half the torus. -/
 theorem FitsHalfTorus.mono {S S' : Finset (Site n)} (h : FitsHalfTorus S') (hS : S ⊆ S') :

@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.CubeRealHyps
-public import CoreLean.LP5i
+public import CoreLean.CubeDerivedAxial
 
 @[expose] public section
 

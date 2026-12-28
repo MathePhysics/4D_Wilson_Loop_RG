@@ -1,8 +1,10 @@
 module
 
-public import CoreLean.LAPairPotential
-public import CoreLean.LAVgCongr
+public import CoreLean.BGA5
 public import CoreLean.LAConsTQCongr
+public import CoreLean.LAPairPotential
+public import CoreLean.WilsonLoop.Core.VariationalCovariance
+public import CoreLean.LAVgCongr
 public import CoreLean.LAFieldRepCongr
 
 @[expose] public section
@@ -56,7 +58,7 @@ theorem ysigma_sub_centre {Yc : Set (Tor (ellT (TT).L (TT).mT))} {σ Y : Finset 
 /-- **The first three terms of the potential at a pair at two quadruples of one pair** (see the module
 documentation). -/
 theorem VpairQ_congr_rep {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}
@@ -74,7 +76,8 @@ theorem VpairQ_congr_rep {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (T
     (hadm' : WalkFamilies.Admissible hD RW 𝔔 Wa q₁') (hJ : ∀ μ x, RetainedSmallField.IsInteriorBond (TT) W μ x → q₁'.J μ x = q₁.J μ x)
     {ι : Type*} (K₁₂ K₃ : Finset ι) (hdisj : ∀ i ∈ K₃, i ∉ K₁₂) (Cc : ι → Finset (Tor (ellT (TT).L (TT).mT)))
     (Kf₁ Kf₁' Kf₃ : ι → Form1 N (SequenceAverages.N0 (TT)) → ℂ)
-    (Y : Finset (Tor (ellT (TT).L (TT).mT))) (hYW : (TT).ef ⁻¹' centreYc S n mw hmw' hC Y ⊆ W)
+    (Y : Finset (Tor (ellT (TT).L (TT).mT))) (hYW : ∀ q r, (toDomainsDirichlet (TT) hM hR hD).InD q → r ≤ RW →
+      enl (S := TT) q (r + 9) ⊆ (TT).ef ⁻¹' centreYc S n mw hmw' hC Y → enl (S := TT) q (r + 9) ⊆ W)
     (hYWa : (TT).ef ⁻¹' centreYc S n mw hmw' hC Y ⊆ Wa)
     (hKf : ∀ i ∈ K₁₂, Cc i ⊆ Y → Kf₁' i = Kf₁ i) (A AT : Form1 N (nn (hS S) S.mT S.k n)) :
     VpairQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g q₁' qY K₁₂ K₃ Cc Kf₁' Kf₃ Y A AT =
@@ -88,7 +91,7 @@ theorem VpairQ_congr_rep {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (T
       paramField hG S.mM n Yc σ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ t) q₁' 𝔟 =
         paramField hG S.mM n Yc σ ωH KH ω0 K0 ωT KT a₃ a₅ (extendParam σ t) q₁ 𝔟 := fun Yc σ hYc hσ t 𝔟 =>
     paramField_rep_congr hG hM3 hmn Yc σ hSEH hSE0 hSET a₃ a₅ t hOk hOk' hU
-      ((ysigma_sub_centre S n mw hmw' hC hYc hσ).trans hYW) ((ysigma_sub_centre S n mw hmw' hC hYc hσ).trans hYWa)
+      (fun q r hq hr h => hYW q r hq hr (h.trans (ysigma_sub_centre S n mw hmw' hC hYc hσ))) ((ysigma_sub_centre S n mw hmw' hC hYc hσ).trans hYWa)
       hadm hadm' hJ 𝔟
   refine VpairQ_congr_q1 S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g qY K₁₂ K₃ hdisj Cc
     Kf₁ Kf₁' Kf₃ Y A AT hU ?_ ?_

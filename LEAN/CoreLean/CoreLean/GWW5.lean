@@ -6,7 +6,7 @@ public import CoreLean.GWW4
 
 /-! # `lem:g-walks`: the identity of `R_G`, one cube, in the operators of the families
 
-BALABAN_CORE.tex, proof of `lem:g-walks`, "the identity" (l. 9958–9966), at `Ω_D = 𝕋`: at a configuration whose links and
+BALABAN_CORE.tex, proof of `lem:g-walks`, "the identity" (l. 9958–9966), on a wide Dirichlet domain `Ω_D`: at a configuration whose links and
 transports lie in `G^c`, with `Δ'_𝖺(𝐔)`, the local operator of `□`, and the block kernels of the sequence and of the local
 sequence of `□` invertible, the summand `W_□G_□h_□J` of `R_G` is
 `K(h_□)G_□h_□J + P_{□,1}(h_□)G_□h_□J + D(gwTerms)(𝒢_□J)`, where `gwTerms` is the sum of
@@ -47,12 +47,12 @@ theorem gw_assemble {V : Type*} [AddCommGroup V] [Module ℂ V]
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ (Fine → Mat)
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 local notation "π0" => (piF0 hG Set.univ : Op)
 
 /-- **The five terms** `T₁ + T₂ + T₃ + T₄ - T₅` of a cube `□` of `𝒟`, in the operators of the families. -/
@@ -61,8 +61,8 @@ def gwTerms (U : Config N (SequenceAverages.N0 S)) {q : Cube S hM hR} (hq : (toD
   let hq' := inD_of_inDdir S hM hR hD hq
   let T := cubeT hM hR hq' hme heM
   let Dl := scalarCubeDir (S := S) hM hR hme heM hD q
-  let Ga := Gaop U
-  let Gq := Gqaop hM hR hme heM hq' U
+  let Ga := Gaop ΩD U
+  let Gq := Gqaop hM hR hme heM hD hq U
   let Z := Zop hM hR hme heM hq' U
   let χ : Op := hmulL (inC hM hR (q := q))
   let χ₁ : Op := chiq hM hR q
@@ -83,14 +83,14 @@ def gwTerms (U : Config N (SequenceAverages.N0 S)) {q : Cube S hM hR} (hq : (toD
     (π0 * Ga) * Qsd S U * ((1 - χ) * Cb + χ * Cb * (1 - χ)) * Qd S U * (π0 * Ga) -
     (π0 * Gq) * Qsl * ((1 - χ) * Cl + χ * Cl * (1 - χ)) * Ql * (π0 * Gq)
 
-/-- **The identity of `R_G`, one cube** (core l. 9958–9966), at `Ω_D = 𝕋`. -/
+/-- **The identity of `R_G`, one cube** (core l. 9958–9966), on a wide Dirichlet domain `Ω_D`. -/
 theorem gw_cube (U : Config N (SequenceAverages.N0 S)) {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q)
     (hUc : ∀ μ x, U μ x ∈ G.complexified)
     (hWS : ∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y, Wf S U y x ∈ G.complexified)
     (hWT : let T := cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM
       ∀ y ∈ detB T.toDomSeq, ∀ x ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y, Wf T U y x ∈ G.complexified)
-    (hΔ : IsUnit (DeltaC S U))
-    (hKT : IsUnit (CompressedInverse.ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    (hΔ : IsUnit (CompressedInverse.ckern (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq U (Wf S U))))
+    (hKT : IsUnit (CompressedInverse.ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq U
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U))))
     (hKb : IsUnit (ckern (piB S hG DD) (Mop (Gp S hG (fun _ => True) (fun W => LogM (W : Mat)) U 1 DD)
@@ -120,18 +120,17 @@ theorem gw_cube (U : Config N (SequenceAverages.N0 S)) {q : Cube S hM hR} (hq : 
   let Qsl : Op := Qsd T U
   let Ql : Op := Qd T U
   let χ : Op := hmulL (inC hM hR (q := q))
-  let Fq : Op := π0 * Gqaop hM hR hme heM hq' U
+  let Fq : Op := π0 * Gqaop hM hR hme heM hD hq U
   have hFl : Fl = Fq := by
     change (Gp (cubeT hM hR hq' hme heM) hG (fun _ => True) (fun W => LogM (W : Mat)) U 1
       (scalarCubeDir (S := S) hM hR hme heM hD q) : Op) = _
-    rw [scalarCubeDir_univ hM hR hme heM hD hq]
-    exact (Gp_T_eq hG hM hR hme heM hq' U hUc hWT hKT).1
+    exact (Gp_T_eq hG hM hR hme heM hD hq U hUc hWT hKT).1
   have k1 := gw_T1 hG hM hR hme heM hD U hq hΔ hKT
   have k2 := gw_T2 hG hM hR hme heM hD U hq hUc hWS hWT hΔ hKT hKb hKl
   have k3 := gw_T3 hG hM hR hme heM hD U hq hΔ hKT (Fq * Qsd S U * (χ * Cl * χ) * Qd S U) J
   dsimp only at k1 k2 k3
   have key := gw_assemble (Gp S hG (fun _ => True) (fun W => LogM (W : Mat)) U 1 DD) Fl
-    (Qsd S U) (Qd S U) χ (blockSiteInverse hG S DD U) Cl Qsl Ql (π0 * Gaop U) Fq _ _ _
+    (Qsd S U) (Qd S U) χ (blockSiteInverse hG S DD U) Cl Qsl Ql (π0 * Gaop ΩD U) Fq _ _ _
     (gwG hG hM hR hme heM hD U q J) (Gp_S_eq hG U hUc hWS hΔ).1 hFl k1 k2 k3
   rw [hid]
   refine congrArg (fun v => gwK hG hM hR hme heM hD U q J + gwC hG hM hR hme heM hD U q J +

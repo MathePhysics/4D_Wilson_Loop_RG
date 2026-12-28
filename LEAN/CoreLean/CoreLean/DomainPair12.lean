@@ -1,11 +1,10 @@
 module
 
-public import CoreLean.DomainPair11
 public import CoreLean.DomainPair5
 public import CoreLean.DomainPair6
-public import CoreLean.LP4Iv
-public import CoreLean.LCM4
 public import CoreLean.RegMem1
+public import CoreLean.DomainPair10
+public import CoreLean.DomainPair11
 
 @[expose] public section
 
@@ -129,10 +128,10 @@ theorem domainPair_iv (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
     funext fun b => (hVeq b).symm
   have hΩ2 : (univSeq S n hn).Ω (n + 2) = ∅ := ite_eq_right_of_eq_false _ _ (eq_false (by omega))
   obtain ⟨⟨-, hI⟩, -, -, hIV, -⟩ := hLP (univSeq S n hn) n (Q.toUniv n hn) hSL hSame hϱ hn hΩ2 h27 hmc hM
-    Y hY α₀ α₁ hα₀ hα₁ (hsmall.trans k1) U V (fun b => formValue S X A'X b.val.1 b.val.2) hUG hA'l hVeq' hPl hA'b
+    Y hY Y (layerSupport_self (univSeq S n hn) Y) α₀ α₁ hα₀ hα₁ (hsmall.trans k1) U V (fun b => formValue S X A'X b.val.1 b.val.2) hUG hA'l hVeq' hPl hA'b
   obtain ⟨-, -, -, hw, hw8, -, hfield, -, -⟩ := hI d
   obtain ⟨-, -, -, -, hmM2, -⟩ := setting_facts G hG R₀ P₀ hP₀ (univSeq S n hn) n (Q.toUniv n hn) hSL hSame hϱ hn h27
-    hmc hM Y hY
+    hmc hM Y Y hY (layerSupport_self (univSeq S n hn) Y)
   -- the smallness
   have hL1 : (1 : ℝ) ≤ (S.L : ℝ) := by exact_mod_cast S.Lpos
   have hLM : (S.L : ℝ) ^ 2 ≤ (S.L : ℝ) ^ S.mM := pow_le_pow_right₀ hL1 hmM2
@@ -178,7 +177,7 @@ theorem domainPair_iv (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
       hs ((plaq U₀ μ ν x : Mat) - 1) ≤ α₀ * (a0 S / sp S.L S.k (n + 1)) ^ 2 := fun μ ν x hμν hP =>
     hU0P μ ν x hμν ⟨hsub2 _ hP.1, hsub2 _ hP.2.1, hsub2 _ hP.2.2.1, hsub2 _ hP.2.2.2⟩
   -- the field
-  obtain ⟨-, dw, -, -, hBl, -⟩ := hPair (univSeq S n hn) n (Q.toUniv n hn) hSL hSame hϱ hn h27 hmc hM Y hY α₀ α₁
+  obtain ⟨-, dw, -, -, hBl, -⟩ := hPair (univSeq S n hn) n (Q.toUniv n hn) hSL hSame hϱ hn h27 hmc hM Y hY Y (layerSupport_self (univSeq S n hn) Y) α₀ α₁
     hα₀ hα₁ (hsmall.trans kA) U V (fun b => formValue S X A'X b.val.1 b.val.2) hUG hA'l hVeq' hPl hA'b
   have hHl : ∀ μ x, d.field μ x ∈ G.lieC := by
     obtain ⟨-, -, hAll⟩ := d.move
@@ -186,7 +185,7 @@ theorem domainPair_iv (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mat
   have hHb : ∀ μ x, x ∈ bondsOf (fineSet S (cube0 S n k)) μ →
       d.field μ x ∈ G.lieC ∧ sp S.L S.k (n + 1) * ‖d.field μ x‖ ≤ Cdl * α₁ := fun μ x hx => by
     refine ⟨hHl μ x, ?_⟩
-    have h1 := hfield x (hsub1 x hx.1) μ μ
+    have h1 := hfield x ⟨hsub1 x hx.1, tildeNeg_subset S hgs hMpos hp Y (hsub1 x hx.1)⟩ μ μ
     have e : vectorBlockSpacing (univSeq S n hn) x = sp S.L S.k (n + 1) := vectorBlockSpacing_univSeq S n hn x
     exact (le_of_eq (congrArg (fun t => t * ‖d.field μ x‖) e.symm)).trans
       ((le_add_of_nonneg_right (by positivity)).trans h1)

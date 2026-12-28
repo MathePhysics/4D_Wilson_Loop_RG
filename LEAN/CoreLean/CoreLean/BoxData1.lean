@@ -1,8 +1,7 @@
 module
 
-public import CoreLean.BoxDivision3
-public import CoreLean.NearData
-public import CoreLean.RetainedAdmissiblePrincipalLog
+public import CoreLean.NearDerivatives
+public import CoreLean.NearDataF
 
 @[expose] public section
 

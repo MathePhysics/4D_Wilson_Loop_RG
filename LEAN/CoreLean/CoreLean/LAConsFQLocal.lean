@@ -37,7 +37,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 
 /-- **The function of a constituent is local on `Y(σ')`** (see the module documentation). -/
 theorem consFQ_local {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}
@@ -64,7 +64,7 @@ theorem consFQ_local {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R
       (YSigma (S := TT) S.mM n (centreYc S n mw hmw' hC C) (finT σ' : Set (Tor (ellT (TT).L (TT).mT))))
       (Quad.move U₂ v₂))
     (hEq : (Quad.move U₁ v₁).EqOn (Quad.move U₂ v₂)
-      (YSigma (S := TT) S.mM n (centreYc S n mw hmw' hC C) (finT σ' : Set (Tor (ellT (TT).L (TT).mT)))))
+      (YSigma (S := TT) S.mM n (centreYc S n mw hmw' hC C) (finT σ' : Set (Tor (ellT (TT).L (TT).mT))) ∩ walkZone hD RW))
     (A₁ A₂ : Form1 N (nn (hS S) S.mT S.k n))
     (h𝔟₁ : Real.exp (112 * κp) * retainedTripleSetLayerNorm (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (finT σ'))
       (fun _ => 1) (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (finT σ'))
@@ -94,7 +94,6 @@ theorem consFQ_local {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R
   have hYC : YSigma (S := TT) S.mM n (centreYc S n mw hmw' hC C) (finT σ' : Set (Tor (ellT (TT).L (TT).mT))) =
       (TT).ef ⁻¹' C' := rfl
   have ht : ∀ c, ‖restrLift σ' s c‖ < Real.exp κp := fun c => hs _
-  obtain ⟨-, -, -, hiv, -⟩ := hPF (centreYc S n mw hmw' hC C) (finT σ') hσ' U₁ (restrLift σ' s) v₁ hv₁ hs₁ hadm₁ ht
   have hsplit : SplitBy (hD := hD) (RW := RW)
       (YSigma (S := TT) S.mM n (centreYc S n mw hmw' hC C) (finT σ' : Set (Tor (ellT (TT).L (TT).mT))))
       ((TT).ef ⁻¹' C') := fun q _ r _ hq => Or.inl (hYC ▸ hq)
@@ -115,15 +114,17 @@ theorem consFQ_local {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R
     have h' := mul_le_mul_of_nonneg_left h (Real.exp_pos (112 * κp)).le
     linarith only [h', hc₁₂]
   -- the parts of the two fields on `Y(σ')` agree, for the data and for `0`
-  have e𝔟 := hiv C' U₂ (restrLift σ' s) v₂ hv₂ hs₂ hadm₂ ht hsplit hEq (fun _ _ _ => rfl)
-    (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (finT σ'))
+  have hloc := fun {𝔟 𝔟'} => PFConclusions.local_zone (𝔟 := 𝔟) (𝔟' := 𝔟') (hPF (centreYc S n mw hmw' hC C)) hσ' hv₁ hs₁ hv₂ hs₂ hadm₁ hadm₂
+    ht ht hsplit hEq fun _ _ _ => rfl
+  have e𝔟 := hloc
+    (𝔟 := rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (finT σ'))
       (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move U₁ v₁) A₁))
-    (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (finT σ'))
+    (𝔟' := rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (finT σ'))
       (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move U₂ v₂) A₂))
     (fun c => rowsProj_mem hG _ _) (fun c => rowsProj_mem hG _ _) h𝔟₁ h𝔟₂ hrow
-  have e0 := hiv C' U₂ (restrLift σ' s) v₂ hv₂ hs₂ hadm₂ ht hsplit hEq (fun _ _ _ => rfl)
-    (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (finT σ')) (0 : LBond (TT) → Mat))
-    (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (finT σ')) (0 : LBond (TT) → Mat)) h0L h0L h0s h0s rfl
+  have e0 := hloc
+    (𝔟 := rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (finT σ')) (0 : LBond (TT) → Mat))
+    (𝔟' := rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) (finT σ')) (0 : LBond (TT) → Mat)) h0L h0L h0s h0s rfl
   -- the fields of the constituent agree on the centre, which lies in `Y(σ')`
   unfold consFQ fieldQ
   refine hK _ _ (funext fun μ => funext fun x => ?_)

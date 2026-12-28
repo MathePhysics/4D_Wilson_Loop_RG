@@ -137,7 +137,7 @@ theorem new_terms {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
       {α₀ α₁ E₀ : ℝ} {𝔫 : FluctNums} {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM}
       {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀} (X : FluctStep 𝔫 𝒢 𝒞)
       (𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀),
-      𝔫.F.cGam ≤ c₀ → 𝔫.γ ≤ γ₀ → P₀.ϱ ≤ ν.layer.ϱb → 2 * (27 + R₀.L) * R₀.L ^ ν.mc ≤ R₀.L ^ mM →
+      (∀ j, (𝒞.T j).IsFull) → 𝔫.F.cGam ≤ c₀ → 𝔫.γ ≤ γ₀ → P₀.ϱ ≤ ν.layer.ϱb → 2 * (27 + R₀.L) * R₀.L ^ ν.mc ≤ R₀.L ^ mM →
       ∀ {Br : ℝ} (hBr : 1 ≤ Br), Br ≤ 𝒢.Q.Br → ∀ {a₀ a₁ : ℝ}, X.SpaceRadii Br a₀ a₁ →
       ∀ Z : Set 𝒢.Tr, IsLocDomain 𝒢.S (n + 1) Z → Z ⊆ 𝒢.Λ → ∀ z ∈ 𝒢.S.TL (n + 1) ∩ Z,
       HolomorphicOnPairs 𝒢.S G (fun q => X.newE 𝒱 Br hBr Z q z) (pairSpace₂ (𝒢.Q.withBr Br hBr) (n + 1) Z a₀ a₁) ∧
@@ -152,7 +152,7 @@ theorem new_terms {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
   obtain ⟨c₀, hc₀, r, hr, H₂⟩ := det_terms hG hGc hconn hN R₀ hR₀
   obtain ⟨γ₀, hγ₀, H₁⟩ := fluctuation_space hG hGc hconn R₀ P₀ hP₀
   refine ⟨c₀, hc₀, min γ₀ (Real.log (1 + r) / 3), lt_min hγ₀ (div_pos (Real.log_pos (by linarith only [hr.pos])) (by norm_num)), ?_⟩
-  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀ 𝔫 𝒢 𝒞 X 𝒱 hc hγ hϱ hM Br hBr hQ a₀ a₁ hR Z hZ hZΛ z hz
+  intro ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀ 𝔫 𝒢 𝒞 X 𝒱 hful hc hγ hϱ hM Br hBr hQ a₀ a₁ hR Z hZ hZΛ z hz
   have hj : n + 1 ≤ 𝒢.S.k := 𝒢.step.lt_k
   -- the domain as a union of cubes in `Λ`
   obtain ⟨W, hW, rfl⟩ : ∃ W : Finset (scaleGrid 𝒢.S (n + 1)).Idx, W ⊆ X.ΛF ∧ Z = X.gs W := by
@@ -161,7 +161,7 @@ theorem new_terms {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
     rw [e, X.gset_ΛF]
     exact hZΛ
   obtain ⟨⟨dh, zh⟩, dinv, -, dbd, dzero⟩ := H₂ X hc (hγ.trans (min_le_right _ _)) hBr hR _ hZΛ hZ ⟨z, hz.2⟩
-  obtain ⟨eh, einv, -, -, ebd⟩ := H₁ X 𝒱 (hγ.trans (min_le_left _ _)) hϱ hM hW hBr hQ hR _ rfl _ _ _ (Or.inr ⟨rfl, rfl, rfl⟩)
+  obtain ⟨eh, einv, -, -, ebd⟩ := H₁ X 𝒱 hful (hγ.trans (min_le_left _ _)) hϱ hM hW hBr hQ hR _ rfl _ _ _ (Or.inr ⟨rfl, rfl, rfl⟩)
   rw [← X.Et_gs 𝒱 hW] at eh einv ebd
   have hN1 : (1 : ℝ) ≤ ((𝒢.S.TL (n + 1) ∩ X.gs W).ncard : ℝ) := by
     exact_mod_cast (ncard_pos ((𝒢.S.finite_TL hj).inter_of_left _)).2 ⟨z, hz⟩

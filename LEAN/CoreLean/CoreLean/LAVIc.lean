@@ -4,6 +4,8 @@ public import CoreLean.LAVIb
 public import CoreLean.RegMem7
 public import CoreLean.LP4a
 public import CoreLean.LR5
+public import CoreLean.RegularOn
+public import CoreLean.AA3c
 
 @[expose] public section
 
@@ -18,7 +20,7 @@ pair of `𝔘^c_j(X; α₀, α₁)` with the deviation `A'|_X` and the real part
 * (b): the form and its gradient at scale `j` on `X`, from the bound at each site of `Y^♯` with the unit `a(x) ⩾ a_j`
   (`cube_form_sup`, `cube_form_grad`, the component at most the norm of the vector);
 * (c): `𝐉` is of the size `γ₀` at scale `j` on `X` (`isOfSize_of_localSize`).
-* `retainedBaseFieldBounds_subset`, `layer_term_rep`. -/
+* `layer_term_rep`. -/
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -33,16 +35,6 @@ open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators LatticePat
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-omit [NeZero N] in
-/-- **The bounds `eq:base-field-bounds` restrict to subsets.** -/
-theorem retainedBaseFieldBounds_subset {G : GaugeGroup N} {S : SeqDom} {hG : G.LieInput}
-    {Z Z' : Set (Site (SequenceAverages.N0 S))} (hZ : Z' ⊆ Z) {U : Config N (SequenceAverages.N0 S)} {α : ℝ}
-    (h : RetainedBaseFieldBounds (S := S) hG Z U α) : RetainedBaseFieldBounds (S := S) hG Z' U α := fun j hj => by
-  obtain ⟨h1, h2⟩ := h j hj
-  have hZj : Z' ∩ S.toDomSeq.Ω j ⊆ Z ∩ S.toDomSeq.Ω j := inter_subset_inter_left _ hZ
-  refine ⟨fun μ ν x hP => h1 μ ν x (plaqIn_mono S hZj hP), fun μ x hx hx' h6 =>
-    h2 μ x (hZj hx) (hZj hx') fun ν hν => ⟨plaqIn_mono S hZ (h6 ν hν).1, plaqIn_mono S hZ (h6 ν hν).2⟩⟩
 
 /-- **The constituents of the first kind of (vi) are representatives of pairs** (see the module documentation). -/
 theorem layer_term_rep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
@@ -62,8 +54,7 @@ theorem layer_term_rep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
       (∀ μ x, U μ x ∈ G.carrier) → RetainedBaseFieldBounds (S := S) hG (fineSet S Yt) U t →
       -- (b)
       (∀ μ x, A' μ x ∈ G.lieC) →
-      (∀ x ∈ fineSet S Ysh, vectorBlockSpacing S x * ‖fun μ => A' μ x‖ +
-        vectorBlockSpacing S x ^ 2 * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (aC S) U A' q x‖ ≤ n') →
+      WalkFamilies.FormBoundOn S (fineSet S Ysh) U A' n' →
       -- (c)
       (∀ μ ν x, K μ ν x ∈ G.lieC) → (∀ μ ν x, K ν μ x = -K μ ν x) → (∀ x, ψ x ∈ G.lieC) → (∀ μ x, p μ x ∈ G.lieC) →
       (∀ μ x, IsInteriorBond S (fineSet S Ysh) μ x →
@@ -126,28 +117,12 @@ theorem layer_term_rep (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
     show formValue S Zq Ax b.val.1 b.val.2 ∈ G.lieC
     rw [formValue_on S Ax (bond_mem_of_subset S hXZ b), hAx]
     exact hA'l _ _
-  have hbs : ∀ x ∈ fineSet S Ysh, ∀ μ, vectorBlockSpacing S x * ‖A' μ x‖ ≤ n' := fun x hx μ => by
-    have h := hb x hx
-    have hv := vectorBlockSpacing_pos S x
-    have h1 : vectorBlockSpacing S x * ‖A' μ x‖ ≤ vectorBlockSpacing S x * ‖fun μ => A' μ x‖ :=
-      mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun μ => A' μ x) μ) hv.le
-    have h2 : 0 ≤ vectorBlockSpacing S x ^ 2 *
-        ‖fun q : Fin 4 × Fin 4 => Transports.gradU (aC S) U A' q x‖ := by positivity
-    linarith only [h, h1, h2]
-  have hbg : ∀ x ∈ fineSet S Ysh, ∀ μ ν, vectorBlockSpacing S x ^ 2 *
-      ‖(((SequenceAverages.a0 S : ℝ) : ℂ))⁻¹ • (Ad (U ν x) (A' μ (x + unit _ ν)) - A' μ x)‖ ≤ n' :=
-    fun x hx μ ν => by
-      have h := hb x hx
-      have hv := vectorBlockSpacing_pos S x
-      have e : Transports.gradU (aC S) U A' (ν, μ) x =
-          (((SequenceAverages.a0 S : ℝ) : ℂ))⁻¹ • (Ad (U ν x) (A' μ (x + unit _ ν)) - A' μ x) := rfl
-      have h1 : vectorBlockSpacing S x ^ 2 * ‖Transports.gradU (aC S) U A' (ν, μ) x‖ ≤
-          vectorBlockSpacing S x ^ 2 * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (aC S) U A' q x‖ :=
-        mul_le_mul_of_nonneg_left
-          (norm_le_pi_norm (fun q : Fin 4 × Fin 4 => Transports.gradU (aC S) U A' q x) (ν, μ)) (by positivity)
-      have h2 : 0 ≤ vectorBlockSpacing S x * ‖fun μ => A' μ x‖ := by positivity
-      rw [e] at h1
-      linarith only [h, h1, h2]
+  have hbs : ∀ x ∈ fineSet S Ysh, ∀ μ, vectorBlockSpacing S x * ‖A' μ x‖ ≤ n' := fun x hx μ =>
+    (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun μ => A' μ x) μ) (vectorBlockSpacing_pos S x).le).trans (hb x hx).1
+  have hbg : ∀ x ∈ fineSet S Ysh, ∀ μ ν, PlaqIn (fineSet S X) ν μ x → vectorBlockSpacing S x ^ 2 *
+      ‖(((SequenceAverages.a0 S : ℝ) : ℂ))⁻¹ • (Ad (U ν x) (A' μ (x + unit _ ν)) - A' μ x)‖ ≤ n' := fun x hx μ ν hP =>
+    (le_add_of_nonneg_left (mul_nonneg (vectorBlockSpacing_pos S x).le (norm_nonneg _))).trans
+      ((hb x hx).2 ν μ ⟨hfXY hP.1, hfXY hP.2.1, hfXY hP.2.2.1, hfXY hP.2.2.2⟩)
   have hsup : sp S.L S.k j * sup1On S X (formValue S X (restrictFormTo S Zq X Ax)) ≤ n' :=
     (mul_le_mul_of_nonneg_left (sup1On_restrict S subset_rfl hAX) hspj.le).trans
       (cube_form_sup S X hfXY hXl A' hn'.le hbs)

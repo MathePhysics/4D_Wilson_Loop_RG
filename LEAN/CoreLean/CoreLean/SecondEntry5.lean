@@ -1,5 +1,9 @@
 module
 
+public import CoreLean.VW3e3
+public import CoreLean.VW4f2b
+public import CoreLean.BGA5
+public import CoreLean.WilsonLoop.Core.Localisation
 public import CoreLean.SecondEntry1
 
 @[expose] public section
@@ -111,7 +115,7 @@ end Pointwise
 section Grouped
 
 variable {N : ℕ} [NeZero N] {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-  {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+  {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
 
 local notation "F0" => Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ
 local notation "F1" => Form1 N (SequenceAverages.N0 S)

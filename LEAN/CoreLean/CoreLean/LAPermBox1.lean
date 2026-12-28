@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.LAKCube13
-public import CoreLean.BoxDivision1
+public import CoreLean.LABox6
 
 @[expose] public section
 

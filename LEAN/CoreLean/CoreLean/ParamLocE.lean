@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.NearDerivComp
+public import CoreLean.WalkExpansionParameters
 public import CoreLean.ParamLocD
 
 @[expose] public section

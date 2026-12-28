@@ -69,12 +69,12 @@ theorem cover_small_D2 (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
     ∀ {d : ℕ} (hc : IsCover S S' d) {j : ℕ}, 1 ≤ j → ∀ (hj : j ≤ S.k) (hj' : j ≤ S'.k)
       (c : ZoneChart S Q univ j hj) (c' : ZoneChart S' Q' univ j hj') {α₀ α₁ E₀ κ E₀' κ' : ℝ},
       0 < α₀ → 0 < α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ →
-      ∀ (F : RegularTerms Q j α₀ α₁ E₀ κ) (F' : RegularTerms Q' j α₀ α₁ E₀' κ'),
+      ∀ (F : OldFamily Q j α₀ α₁ E₀ κ) (F' : OldFamily Q' j α₀ α₁ E₀' κ'),
       gridSide S (S.L ^ S.mM) j < ellT S.L S.mT / 2 →
       (∀ X' : Set (Tor (ellT S'.L S'.mT)), IsLocDomain S' j X' → SmallIn (ellT S'.L S'.mT) (ellT S.L S.mT) X' →
         IsLocDomain S j (torCovT (coverMul hc) '' X') ∧
-        ∀ z' ∈ S'.TL j ∩ X', ∀ q ∈ pairSpace₂ Q j (torCovT (coverMul hc) '' X') α₀ α₁,
-          pullPair hc X' q ∈ pairSpace₂ Q' j X' α₀ α₁ →
+        ∀ z' ∈ S'.TL j ∩ X', ∀ q ∈ F.dom.set (torCovT (coverMul hc) '' X'),
+          pullPair hc X' q ∈ F'.dom.set X' →
           F'.E X' (pullPair hc X' q) z' = F.E (torCovT (coverMul hc) '' X') q (torCovT (coverMul hc) z')) →
     ∀ B₁ B₂ : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG,
       iteratedFDeriv ℂ 2 (polPhiSm S' c' F'.E (ellT S.L S.mT)) 0

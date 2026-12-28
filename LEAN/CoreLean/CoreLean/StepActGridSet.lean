@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.CoverSetting
+public import CoreLean.GridDetLoc5
 public import CoreLean.GridCubeIso
 public import CoreLean.StepActLoc
 public import CoreLean.WalkLocalityFams
@@ -87,7 +88,7 @@ images lie in the regions of the steps. -/
 structure ActGrid {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S S' : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
     {hj' : n + 1 ≤ S'.k} {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
     {hmw' : mw ≤ (oldSeq S' n).mM} {hC' : RetainedBaseCells (oldSeq S' n) mw} {γ CD CD' : ℝ}
-    (A : ActStep hG rM F hj hmw hC γ CD) (A' : ActStep hG rM F hj' hmw' hC' γ CD')
+    {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD) {ΩD' : Set (Tor (ellT S'.L S'.mT))} [Fact (S'.IsWide ΩD')] (A' : ActStep hG rM F hj' hmw' hC' ΩD' γ CD')
     (P : Finset (scaleGrid S (n + 1)).Idx) where
   hk : S'.k = S.k
   hL : S'.L = S.L
@@ -114,7 +115,7 @@ namespace ActGrid
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S S' : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {hj' : n + 1 ≤ S'.k} {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
   {hmw' : mw ≤ (oldSeq S' n).mM} {hC' : RetainedBaseCells (oldSeq S' n) mw} {γ CD CD' : ℝ}
-  {A : ActStep hG rM F hj hmw hC γ CD} {A' : ActStep hG rM F hj' hmw' hC' γ CD'}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] {A : ActStep hG rM F hj hmw hC ΩD γ CD} {ΩD' : Set (Tor (ellT S'.L S'.mT))} [Fact (S'.IsWide ΩD')] {A' : ActStep hG rM F hj' hmw' hC' ΩD' γ CD'}
   {P : Finset (scaleGrid S (n + 1)).Idx} (D : ActGrid A A' P)
 
 /-- The grid map of the walk sequences. -/
@@ -136,7 +137,8 @@ def τw : GridMap (TT) (TT') n (gfine S (n + 1) P) where
 
 /-- The bundled setting of `WGrid.ofSetting`. -/
 def base : WGrid :=
-  WGrid.ofSetting S S' n hj D.hk D.hL mw hmw hmw' hC hC' D.R4 D.R4' A.hM A.hR A'.hM A'.hR (gfine S (n + 1) P) D.τw
+  WGrid.ofSetting S S' n hj D.hk D.hL mw hmw hmw' hC hC' D.R4 D.R4' A.hM A.hR A'.hM A'.hR Fact.out Fact.out A.hD A'.hD
+    (gfine S (n + 1) P) D.τw
     D.sub D.sub' F.e F.m' F.hme A.heM A'.heM F.RW D.RW_ge A.size D.wide A'.size D.wide' (by have := A.h28; omega) D.mw_ge
 
 /-- **The bundled setting of the two walk sequences**, with its data written out. -/
@@ -163,12 +165,18 @@ def base : WGrid :=
   hR := A.hR
   hM' := A'.hM
   hR' := A'.hR
+  ΩD := ΩD
+  ΩD' := ΩD'
+  hWd := Fact.out
+  hWd' := Fact.out
   hD := A.hD
   hD' := A'.hD
   X := gfine S (n + 1) P
   τ := D.τw
   hcorr := D.base.hcorr
   hOcorr := D.base.hOcorr
+  hDcorr := D.base.hDcorr
+  hDstep := D.base.hDstep
   hsm := D.base.hsm
   hsm' := D.base.hsm'
   hsm40 := D.base.hsm40

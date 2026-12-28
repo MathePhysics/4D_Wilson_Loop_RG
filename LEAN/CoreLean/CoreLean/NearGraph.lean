@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.CubeLayer
+public import CoreLean.NearDerivBase
 public import CoreLean.NearGraphCoord
 
 @[expose] public section

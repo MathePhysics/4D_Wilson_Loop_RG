@@ -1,10 +1,6 @@
 module
 
-public import CoreLean.DomainSum
 public import CoreLean.NearDerivDecay
-public import CoreLean.LatticeExpCount
-public import CoreLean.RetainedUnitLatticeInverse
-public import CoreLean.LocalUnitsCubeGeom
 
 @[expose] public section
 

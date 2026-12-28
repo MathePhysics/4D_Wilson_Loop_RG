@@ -2,6 +2,7 @@ module
 
 public import CoreLean.LADirectHolo
 public import CoreLean.LAFieldNear
+public import CoreLean.LAFieldConfig
 public import CoreLean.LAIVReal
 public import CoreLean.LAScaleSmall
 public import CoreLean.ParameterContinuity
@@ -96,11 +97,11 @@ theorem KDirectP_analyticAt {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedCon
     (hDT : DirectTermsI G hG R₀ P₀ a₆ c₁₅) {S : SeqDom} (Q : PairSetting hG S) (hSL : S.L = R₀.L)
     (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM)
     {j : ℕ} (hj : j ≤ S.k) {α₀ α₁ : ℝ} (hα₀ : 0 ≤ α₀) (hα₁ : 0 ≤ α₁) (hα₀a : α₀ ≤ a₆) (hα₁a : α₁ ≤ a₆)
-    {E₀ κ : ℝ} (T : RegularTerms Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))} (hX : IsLocDomain S j X)
+    {E₀ κ : ℝ} (T : OldFamily Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))} (hX : IsLocDomain S j X)
     {z : Tor (ellT S.L S.mT)} (hz : z ∈ S.TL j ∩ X) {h c : ℝ} (hh : 0 < h) (hc : 0 ≤ c)
     (hhα : h ≤ c₁₅ * min α₀ α₁ / 3) {n : ℕ} (i : GIdx S n) (hζ : ZetaBounds S X j c (zetaSite i))
     {q : PairOn (N := N) S X} {U : SupportedConfig S (fineSet S X) N} {A' : XBonds S X → Matrix (Fin N) (Fin N) ℂ}
-    (hq : PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) q U A') (hN : 2 * (S.L ^ j + 2) < SequenceAverages.N0 S)
+    (hq : T.dom.ArgRep X q U A') (hN : 2 * (S.L ^ j + 2) < SequenceAverages.N0 S)
     (hN4 : 4 * (S.L ^ j + 2) < SequenceAverages.N0 S) (hβd : 0 ≤ Q.βd)
     {Ub : Config N (SequenceAverages.N0 S)} (hUbG : ∀ μ x, Ub μ x ∈ G.carrier)
     (hUU : ∀ μ x, x ∈ bondsOf (fineSet S X) μ → Ub μ x = supportedConfigValue S (fineSet S X) U μ x)

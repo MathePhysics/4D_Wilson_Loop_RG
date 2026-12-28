@@ -1,7 +1,10 @@
 module
 
+public import CoreLean.RetainedRegularTerms
+public import CoreLean.WalkProductSetup
+public import CoreLean.RAF2
+public import CoreLean.RAF4
 public import CoreLean.RAF5
-public import CoreLean.RetainedStraddlingRegularity
 
 @[expose] public section
 
@@ -10,7 +13,7 @@ public import CoreLean.RetainedStraddlingRegularity
 Proof of `prop:action-fluctuation`, *the data*: `V_o` differs from `V^{(n)}_o` on the bonds of `𝖻(𝒪)` only, by the factors
 `e^{iB'(b)}`; a data plaquette of the old sequence at scale `n` with a bond of `𝖻(𝒪)` has a corner in `Ω_{n+1}`, so that
 its corners lie in `Ω_n` (`lem:layer-bonds`(i)), its bonds are those of `M^n(U)` (`data_edge_eq_averaged`) and in `G`
-(`retained_average_mem_G_on_domain_bond`), and it changes by at most `8‖B'‖_∞` (`hs_plaq_moved_le`); the data plaquettes
+(`ParentAveragingChart.bond`), and it changes by at most `8‖B'‖_∞` (`hs_plaq_moved_le`); the data plaquettes
 of the scales `j < n` do not change (`dataAtLevel_congr`), and there are none of the scales `j > n`.
 * `regularData_moved`. -/
 
@@ -27,17 +30,16 @@ variable {N : ℕ}
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-/-- **The moved data of the old sequence are regular** with `ε + 8b`. -/
-theorem regularData_moved {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) (S : SeqDom) {n : ℕ} (hn : n < S.k)
-    (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) (U : Config N (SequenceAverages.N0 S)) {εr α₀ : ℝ}
-    (hRegional : RetainedRegionalRegularAverages.RegionalAveragesAt G (hS S) εr)
-    (hU : RegularField S hG U α₀) (hα₀ : 0 ≤ α₀) (hαε : (S.L : ℝ) ^ 2 * α₀ ≤ εr)
-    {ε : ℝ} (hD : RegularData (oldSeq S n) (layerData (oldSeq S n) U) ε)
+/-- **The moved data of the old sequence are regular on the support** with `ε + 8b`. -/
+theorem regularData_moved {G : GaugeGroup N} [NeZero N] (S : SeqDom) {n : ℕ} (hn : n < S.k)
+    (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) (U : Config N (SequenceAverages.N0 S)) {α₀ : ℝ}
+    (hU : RetainedStraddlingRegularity.ParentAveragingChart S G U α₀) {W : Set (Site (SequenceAverages.N0 S))}
+    {ε : ℝ} (hD : SupportedRegularData (oldSeq S n) W (layerData (oldSeq S n) U) ε)
     (B' : Form1 N (nn (hS S) S.mT S.k n)) (hBl : ∀ μ x, B' μ x ∈ G.lie) {b : ℝ}
     (hb : ∀ μ x, ‖B' μ x‖ ≤ b) (hb1 : b ≤ 1)
     (hBO : ∀ μ x, B' μ x ≠ 0 →
       levelPoint S n x ∈ S.Ω (n + 1) ∨ levelPoint S n (x + unit _ μ) ∈ S.Ω (n + 1)) :
-    RegularData (oldSeq S n) (oldData S n (layerData S U) (AverageHolo.moveC (averaged S U n) B'))
+    SupportedRegularData (oldSeq S n) W (oldData S n (layerData S U) (AverageHolo.moveC (averaged S U n) B'))
       (ε + 8 * b) := by
   classical
   have hnk : n ≤ S.k := hn.le
@@ -60,7 +62,7 @@ theorem regularData_moved {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) (S : S
       · exact Or.inr (S.Ω_succ n h1)
     · change _ ∉ (oldSeq S n).Ω (n + 1); rw [oldSeq_Ω_gt S (by omega)]; exact Set.notMem_empty _
     · change _ ∉ (oldSeq S n).Ω (n + 1); rw [oldSeq_Ω_gt S (by omega)]; exact Set.notMem_empty _
-  intro j μ ν x hp
+  intro j μ ν x hp hpW
   rcases lt_trichotomy j n with hj | hjn | hj
   · -- the scales `j < n`
     have e : dataAtLevel (oldSeq S n) (oldData S n (layerData S U) (AverageHolo.moveC (averaged S U n) B')) j =
@@ -71,12 +73,12 @@ theorem regularData_moved {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) (S : S
       unfold oldData
       rw [dif_pos hlt, dif_pos hlt]
     rw [e]
-    linarith [hD j μ ν x hp]
+    linarith only [hD j μ ν x hp hpW, hb0]
   · -- the scale `n` (here `j = n`)
     subst hjn
     rw [dataAtLevel_oldData_moved S hnk _ _ B' hB0, hR5]
     set D := dataAtLevel (oldSeq S j) (layerData (oldSeq S j) U) j with hDdef
-    have h0 := hD j μ ν x hp
+    have h0 := hD j μ ν x hp hpW
     have hsplit : hs (((plaq (AverageHolo.moveC D B') μ ν x : GLN) : Mat) - 1) ≤
         hs (((plaq D μ ν x : GLN) : Mat) - 1) +
           hs (((plaq (AverageHolo.moveC D B') μ ν x : GLN) : Mat) - ((plaq D μ ν x : GLN) : Mat)) := by
@@ -149,8 +151,7 @@ theorem regularData_moved {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) (S : S
         have hn1 : dist (levelPoint S j (z + unit _ ρ)) (levelPoint S j z) ≤ sp S.L S.k j := by
           rw [dist_comm]; exact dist_levelPoint_succ S hnk z ρ
         have e := CoreLean.RetainedVariational.criticalRegular_near_data_edge (oldSeq S j) U hRM2 hnk ρ z (hO z) (hO _) hy hn0 hn1
-        have hm := RetainedStraddlingRegularity.retained_average_mem_G_on_domain_bond S hG U hRegional hU hα₀ hαε
-          hRM hnk z ρ (Or.inl hz')
+        have hm := hU.bond hnk z ρ (Or.inl hz')
         have hDz : D ρ z = averaged S U j ρ z := e
         rw [hDz]
         exact hm

@@ -1,9 +1,7 @@
 module
 
-public import CoreLean.LAConsGoodBg
-public import CoreLean.LAConsZero
-public import CoreLean.LAPotTransport
 public import CoreLean.LAA2Lift
+public import CoreLean.StepActH
 public import CoreLean.StepActGridInt
 public import CoreLean.StepActGridSum
 
@@ -94,7 +92,7 @@ namespace ActGrid
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S S' : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {hj' : n + 1 ≤ S'.k} {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
   {hmw' : mw ≤ (oldSeq S' n).mM} {hC' : RetainedBaseCells (oldSeq S' n) mw} {γ CD CD' : ℝ}
-  {A : ActStep hG rM F hj hmw hC γ CD} {A' : ActStep hG rM F hj' hmw' hC' γ CD'}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] {A : ActStep hG rM F hj hmw hC ΩD γ CD} {ΩD' : Set (Tor (ellT S'.L S'.mT))} [Fact (S'.IsWide ΩD')] {A' : ActStep hG rM F hj' hmw' hC' ΩD' γ CD'}
   {P : Finset (scaleGrid S (n + 1)).Idx} (D : ActGrid A A' P)
 
 /-! ### The cubes -/

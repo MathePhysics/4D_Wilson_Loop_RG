@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.BoxTerms5
 public import CoreLean.BoxTerms7
 
 @[expose] public section

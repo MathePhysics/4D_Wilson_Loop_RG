@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.ParamLocE
 public import CoreLean.ParamLocalisationA
 
 @[expose] public section

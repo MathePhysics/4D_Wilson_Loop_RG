@@ -166,7 +166,7 @@ namespace ActStep
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
-  {A : ActStep hG rM F hj hmw hC γ CD} {Sb : Set (Bd S n)} {Z : Finset (scaleGrid S n).Idx}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] {A : ActStep hG rM F hj hmw hC ΩD γ CD} {Sb : Set (Bd S n)} {Z : Finset (scaleGrid S n).Idx}
   {P : Finset (scaleGrid S (n + 1)).Idx} {s : (scaleGrid S (n + 1)).Idx → ℂ} {Φ : Quad (TT) N} {κ : ℝ}
 
 /-- The bonds of `S_0` have their first ends in the interior of `P`. -/
@@ -224,7 +224,8 @@ namespace ActGrid
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S S' : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {hj' : n + 1 ≤ S'.k} {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
   {hmw' : mw ≤ (oldSeq S' n).mM} {hC' : RetainedBaseCells (oldSeq S' n) mw} {γ CD CD' : ℝ}
-  {A : ActStep hG rM F hj hmw hC γ CD} {A' : ActStep hG rM F hj' hmw' hC' γ CD'}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)]
+  {A : ActStep hG rM F hj hmw hC ΩD γ CD} {ΩD' : Set (Tor (ellT S'.L S'.mT))} [Fact (S'.IsWide ΩD')] {A' : ActStep hG rM F hj' hmw' hC' ΩD' γ CD'}
   {P : Finset (scaleGrid S (n + 1)).Idx} (D : ActGrid A A' P)
 
 /-- **Corresponding data of two activities**: the centres, the parameters, and the quadruples (`Corr`), the bounds of the

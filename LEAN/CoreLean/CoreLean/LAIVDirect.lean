@@ -3,6 +3,7 @@ module
 public import CoreLean.LAIVReal
 public import CoreLean.LAKBounds
 public import CoreLean.LAFieldNear
+public import CoreLean.LAFieldConfig
 public import CoreLean.FT1
 public import CoreLean.ParameterContinuity
 public import CoreLean.LADirectHolo
@@ -44,38 +45,6 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 /-! ### The three quantities of `eq:shift-domain` are seminorms -/
-
-/-- **`FieldBounds` add.** -/
-theorem FieldBounds.add {S : SeqDom} {X : Set (Tor (ellT S.L S.mT))} {j : ℕ} {U : Config N (SequenceAverages.N0 S)}
-    {βd h₁ h₂ : ℝ} {H₁ H₂ : Form1 N (SequenceAverages.N0 S)} (hF₁ : FieldBounds S X j U βd h₁ H₁)
-    (hF₂ : FieldBounds S X j U βd h₂ H₂) : FieldBounds S X j U βd (h₁ + h₂) (H₁ + H₂) := by
-  have hsj := Lattices.sp_pos (k := S.k) S.Lpos j
-  have hg : Transports.gradU (aC S) U (H₁ + H₂) =
-      fun i y => Transports.gradU (aC S) U H₁ i y + Transports.gradU (aC S) U H₂ i y :=
-    funext fun i => funext fun y => by
-      have h := gradU_add_smul (aC S) U H₁ H₂ 1 i y
-      rwa [one_smul, one_smul] at h
-  refine ⟨?_, ?_, ?_⟩
-  · have hle : sup1On S X (H₁ + H₂) ≤ sup1On S X H₁ + sup1On S X H₂ :=
-      supOn_add_le (fun q : Fin 4 × _ => H₁ q.1 q.2) (fun q : Fin 4 × _ => H₂ q.1 q.2)
-    have m := mul_le_mul_of_nonneg_left hle hsj.le
-    rw [mul_add] at m
-    linarith only [m, hF₁.sup, hF₂.sup]
-  · have hle : supGradOn S X U (H₁ + H₂) ≤ supGradOn S X U H₁ + supGradOn S X U H₂ := by
-      unfold supGradOn
-      rw [hg]
-      exact supOn_add_le (fun q : Fin 4 × Fin 4 × _ => Transports.gradU (aC S) U H₁ (q.1, q.2.1) q.2.2)
-        (fun q : Fin 4 × Fin 4 × _ => Transports.gradU (aC S) U H₂ (q.1, q.2.1) q.2.2)
-    have m := mul_le_mul_of_nonneg_left hle (sq_nonneg (sp S.L S.k j))
-    rw [mul_add] at m
-    linarith only [m, hF₁.grad, hF₂.grad]
-  · have hle : holderGradOn S X j U βd (H₁ + H₂) ≤ holderGradOn S X j U βd H₁ + holderGradOn S X j U βd H₂ := by
-      unfold holderGradOn
-      rw [hg]
-      exact holderNormOn_add_le
-    have m := mul_le_mul_of_nonneg_left hle (sq_nonneg (sp S.L S.k j))
-    rw [mul_add] at m
-    linarith only [m, hF₁.holder, hF₂.holder]
 
 omit [NeZero N] in
 /-- **Every field has `FieldBounds` at the sum of its three quantities.** -/
@@ -211,13 +180,13 @@ theorem supportedConfigValue_mem_G {W : Set (Site (SequenceAverages.N0 S))} {U :
 
 /-- **The fields of the domain give quadruples of the shift domain** with `ψ' = 0`. -/
 theorem quads_of_shiftDom {hG : G.LieInput} (hGc : IsClosed G.mats) (Q : PairSetting hG S) {j : ℕ}
-    {X : Set (Tor (ellT S.L S.mT))} {α₀ α₁ c : ℝ} {q : PairOn (N := N) S X} {U : SupportedConfig S (fineSet S X) N}
-    {A' : XBonds S X → Mat} (hrep : PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) q U A') {w : BondField S G hGc}
+    {X : Set (Tor (ellT S.L S.mT))} {α₀ α₁ c : ℝ} {𝔡 : TermDomain Q j α₀ α₁} {q : PairOn (N := N) S X} {U : SupportedConfig S (fineSet S X) N}
+    {A' : XBonds S X → Mat} (hrep : 𝔡.ArgRep X q U A') {w : BondField S G hGc}
     (hw : w ∈ shiftDom S hGc X j (supportedConfigValue S (fineSet S X) U) Q.βd c) :
-    (q, toForm S hGc w, (0 : Form0 N (SequenceAverages.N0 S))) ∈ shiftQuads Q j X α₀ α₁ c := by
+    (q, toForm S hGc w, (0 : Form0 N (SequenceAverages.N0 S))) ∈ shiftQuadsAt 𝔡 X U c := by
   obtain ⟨ρ, hρ, hF⟩ := hw
   have hρ0 := hF.nonneg
-  refine ⟨U, A', hrep, toForm_mem S hGc w, fun _ => (G.lieCSubmodule hG).zero_mem, ρ, hρ.le,
+  refine ⟨A', hrep, toForm_mem S hGc w, fun _ => (G.lieCSubmodule hG).zero_mem, ρ, hρ.le,
     hF.sup, hF.grad, hF.holder, ?_, ?_⟩
   · rw [sup0On_zero, mul_zero]; exact hρ0
   · rw [holder0On_zero, mul_zero]; exact hρ0
@@ -225,21 +194,21 @@ theorem quads_of_shiftDom {hG : G.LieInput} (hGc : IsClosed G.mats) (Q : PairSet
 /-- **The derivative of the term at the moved pair is continuous in the parameter and the field**
 (`lem:parameter-continuity` with `m = 1` for `F_h(𝐀) = 𝐄_h(X, (e^{ia₀𝐀}𝐔, 𝐉 + D^*_𝐔D_𝐔𝐀 + 𝐅(𝐔, 𝐀)), z)`). -/
 theorem moved_deriv_continuous {P : Type*} [TopologicalSpace P] (hG : G.LieInput) (hGc : IsClosed G.mats)
-    (Q : PairSetting hG S) {j : ℕ} {X : Set (Tor (ellT S.L S.mT))} {α₀ α₁ c : ℝ} (hc : 0 < c)
+    (Q : PairSetting hG S) {j : ℕ} {X : Set (Tor (ellT S.L S.mT))} {α₀ α₁ c : ℝ} {𝔡 : TermDomain Q j α₀ α₁} (hc : 0 < c)
     {q : PairOn (N := N) S X} {U : SupportedConfig S (fineSet S X) N} {A' : XBonds S X → Mat}
-    (hrep : PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) q U A') (hq₁ : ∀ b, q.1 b ∈ G.carrier)
+    (hrep : 𝔡.ArgRep X q U A') (hq₁ : ∀ b, q.1 b ∈ G.carrier)
     (hq₂ : ∀ b, q.2 b ∈ G.lie) (hβ : 0 ≤ Q.βd) (E : P → TermFamily (N := N) S) (z₀ : Tor (ellT S.L S.mT)) {K : ℝ}
-    (hbd : ∀ p, ∀ x ∈ shiftQuads Q j X α₀ α₁ c, movedPair S hG x.1 x.2.1 x.2.2 ∈ pairSpace₂ Q j X α₀ α₁ ∧
+    (hbd : ∀ p, ∀ x ∈ shiftQuads 𝔡 X c, movedPair S hG x.1 x.2.1 x.2.2 ∈ 𝔡.set X ∧
       ‖E p X (movedPair S hG x.1 x.2.1 x.2.2) z₀‖ ≤ K)
     (hhol : ∀ p, ∀ {O : Set (BondField S G hGc)}, IsOpen O → ∀ Af : BondField S G hGc → Form1 N (SequenceAverages.N0 S),
-      DifferentiableOn ℂ Af O → (∀ w ∈ O, (q, Af w, (0 : Form0 N (SequenceAverages.N0 S))) ∈ shiftQuads Q j X α₀ α₁ c) →
+      DifferentiableOn ℂ Af O → (∀ w ∈ O, (q, Af w, (0 : Form0 N (SequenceAverages.N0 S))) ∈ shiftQuadsAt 𝔡 X U c) →
       DifferentiableOn ℂ (fun w => E p X (movedPair S hG q (Af w) 0) z₀) O)
-    (hE : ∀ q' ∈ pairSpace₂ Q j X α₀ α₁, (∀ b, q'.1 b ∈ G.carrier) → (∀ b, q'.2 b ∈ G.lie) →
+    (hE : ∀ q' ∈ 𝔡.set X, (∀ b, q'.1 b ∈ G.carrier) → (∀ b, q'.2 b ∈ G.lie) →
       Continuous (fun p => E p X q' z₀)) :
     Continuous (fun x : P × shiftDom S hGc X j (supportedConfigValue S (fineSet S X) U) Q.βd c =>
       iteratedFDeriv ℂ 1 (fun w => E x.1 X (movedPair S hG q (toForm S hGc w) 0) z₀) x.2.val) := by
   set D := shiftDom S hGc X j (supportedConfigValue S (fineSet S X) U) Q.βd c with hD
-  have hDo : IsOpen D := isOpen_shiftDom S hGc X j (supportedConfigValue_mem_G hrep.real_mem) hβ c
+  have hDo : IsOpen D := isOpen_shiftDom S hGc X j (supportedConfigValue_mem_G hrep.rep.real_mem) hβ c
   have hDc : Convex ℝ D := convex_shiftDom S hGc X j _ Q.βd c
   -- the real points
   set V : Set (BondField S G hGc) := {w | w ∈ D ∧ ∀ i, w.val i ∈ G.lie} with hV
@@ -255,11 +224,11 @@ theorem moved_deriv_continuous {P : Type*} [TopologicalSpace P] (hG : G.LieInput
     HoloOsgood.analyticOnNhd_of_differentiableOn hDo (hhol p hDo (toForm S hGc)
       (toForm S hGc).differentiable.differentiableOn fun w hw => quads_of_shiftDom hGc Q hrep hw)
   have hb : ∀ p, ∀ w ∈ D, ‖E p X (movedPair S hG q (toForm S hGc w) 0) z₀‖ ≤ max K 0 := fun p w hw =>
-    ((hbd p _ (quads_of_shiftDom hGc Q hrep hw)).2).trans (le_max_left _ _)
+    ((hbd p _ ⟨U, quads_of_shiftDom hGc Q hrep hw⟩).2).trans (le_max_left _ _)
   have hreal : ∀ w ∈ V, Continuous (fun p => E p X (movedPair S hG q (toForm S hGc w) 0) z₀) := by
     rintro w ⟨hw, hwr⟩
     refine continuous_iff_continuousAt.2 fun p => ?_
-    have hmem := (hbd p _ (quads_of_shiftDom hGc Q hrep hw)).1
+    have hmem := (hbd p _ ⟨U, quads_of_shiftDom hGc Q hrep hw⟩).1
     obtain ⟨r1, r2⟩ := movedPair_real S hG hq₁ hq₂ (A := toForm S hGc w) fun μ x => hwr (μ, x)
     exact (hE _ hmem r1 r2).continuousAt
   exact (parameter_continuity (D := D) (V := V) G hGc hDo hDc (fun w hw => hw.1) (fun w hw => hw.2) hVne hVo hF (le_max_right K 0) hb
@@ -293,23 +262,23 @@ theorem directTerm_eq_fderiv (hG : G.LieInput) (hGc : IsClosed G.mats) (E : Term
 /-- **A constituent of the first kind is continuous in the parameter and the field**: `(h, 𝓗) ↦ ∫₀¹ D_{X,ζ}(t) dt` at
 the restriction of the projected field to `X` is continuous where that restriction lies in the domain. -/
 theorem directInt_param_continuousOn {P : Type*} [TopologicalSpace P] (hG : G.LieInput) (hGc : IsClosed G.mats)
-    (Q : PairSetting hG S) {j : ℕ} {X : Set (Tor (ellT S.L S.mT))} {α₀ α₁ c : ℝ} (hc : 0 < c)
+    (Q : PairSetting hG S) {j : ℕ} {X : Set (Tor (ellT S.L S.mT))} {α₀ α₁ c : ℝ} {𝔡 : TermDomain Q j α₀ α₁} (hc : 0 < c)
     {q : PairOn (N := N) S X} {U : SupportedConfig S (fineSet S X) N} {A' : XBonds S X → Mat}
-    (hrep : PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) q U A') (hq₁ : ∀ b, q.1 b ∈ G.carrier)
+    (hrep : 𝔡.ArgRep X q U A') (hq₁ : ∀ b, q.1 b ∈ G.carrier)
     (hq₂ : ∀ b, q.2 b ∈ G.lie) (hβ : 0 ≤ Q.βd) (E : P → TermFamily (N := N) S) (z₀ : Tor (ellT S.L S.mT)) {K : ℝ}
-    (hbd : ∀ p, ∀ x ∈ shiftQuads Q j X α₀ α₁ c, movedPair S hG x.1 x.2.1 x.2.2 ∈ pairSpace₂ Q j X α₀ α₁ ∧
+    (hbd : ∀ p, ∀ x ∈ shiftQuads 𝔡 X c, movedPair S hG x.1 x.2.1 x.2.2 ∈ 𝔡.set X ∧
       ‖E p X (movedPair S hG x.1 x.2.1 x.2.2) z₀‖ ≤ K)
     (hhol : ∀ p, ∀ {O : Set (BondField S G hGc)}, IsOpen O → ∀ Af : BondField S G hGc → Form1 N (SequenceAverages.N0 S),
-      DifferentiableOn ℂ Af O → (∀ w ∈ O, (q, Af w, (0 : Form0 N (SequenceAverages.N0 S))) ∈ shiftQuads Q j X α₀ α₁ c) →
+      DifferentiableOn ℂ Af O → (∀ w ∈ O, (q, Af w, (0 : Form0 N (SequenceAverages.N0 S))) ∈ shiftQuadsAt 𝔡 X U c) →
       DifferentiableOn ℂ (fun w => E p X (movedPair S hG q (Af w) 0) z₀) O)
-    (hE : ∀ q' ∈ pairSpace₂ Q j X α₀ α₁, (∀ b, q'.1 b ∈ G.carrier) → (∀ b, q'.2 b ∈ G.lie) →
+    (hE : ∀ q' ∈ 𝔡.set X, (∀ b, q'.1 b ∈ G.carrier) → (∀ b, q'.2 b ∈ G.lie) →
       Continuous (fun p => E p X q' z₀)) (ζ : Site (SequenceAverages.N0 S) → ℝ) :
     ContinuousOn (fun x : P × Form1 N (SequenceAverages.N0 S) =>
         ∫ t in (0 : ℝ)..1, directTerm S hG (E x.1) z₀ q (restrictH X (formProj hG x.2)) ζ t)
       (univ ×ˢ {H | ofForm S hG hGc (restrictH X (formProj hG H)) ∈
         shiftDom S hGc X j (supportedConfigValue S (fineSet S X) U) Q.βd c}) := by
   set D := shiftDom S hGc X j (supportedConfigValue S (fineSet S X) U) Q.βd c with hD
-  have hDo : IsOpen D := isOpen_shiftDom S hGc X j (supportedConfigValue_mem_G hrep.real_mem) hβ c
+  have hDo : IsOpen D := isOpen_shiftDom S hGc X j (supportedConfigValue_mem_G hrep.rep.real_mem) hβ c
   have hcont := moved_deriv_continuous hG hGc Q hc hrep hq₁ hq₂ hβ E z₀ hbd hhol hE
   set W : Set (P × Form1 N (SequenceAverages.N0 S)) :=
     univ ×ˢ {H | ofForm S hG hGc (restrictH X (formProj hG H)) ∈ D} with hW

@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.CubeObjects
-public import CoreLean.LACubeMoved
+public import CoreLean.GridDG25
 public import CoreLean.LACubeU
 
 @[expose] public section

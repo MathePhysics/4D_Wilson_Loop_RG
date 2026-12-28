@@ -2,7 +2,6 @@ module
 
 public import CoreLean.LAPermPair2
 public import CoreLean.LAPermAxial
-public import CoreLean.LAIIF36
 
 @[expose] public section
 

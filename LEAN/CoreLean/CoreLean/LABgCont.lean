@@ -47,14 +47,14 @@ theorem bg_cont (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     ∀ α₀ α₁ E₀ : ℝ, 0 < α₀ → 0 < α₁ → min α₀ α₁ = mm → 1 ≤ E₀ →
     ∀ (ν : SettingNumbers), ν.βd = βd → P₀.ϱ ≤ ν.layer.ϱb →
     ∀ (aV0 aV1 B₃ εBF cloc : ℝ) (k n : ℕ) (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM) (αb : ℝ),
-      0 < αb → (R₀.L : ℝ) ^ mM * αb ≤ cα * mm → RegularField 𝒢.S hG 𝒢.D.U αb → αb ≤ P₀.aV0 →
+      0 < αb → (R₀.L : ℝ) ^ mM * αb ≤ cα * mm → RegularOn 𝒢.S hG 𝒢.W 𝒢.D.U αb → αb ≤ P₀.aV0 →
       2 * (27 + 𝒢.S.L) * 𝒢.S.L ^ 𝒢.Q.mc ≤ 𝒢.S.L ^ 𝒢.S.mM →
     ∀ (hj : n < 𝒢.S.k) (mw : ℕ) (hmw' : mw ≤ (oldSeq 𝒢.S n).mM) (hC : RetainedBaseCells (oldSeq 𝒢.S n) mw) (B a₃ a₅ : ℝ)
-      (O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇),
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇),
       StepSizes 𝒢.S n mw hmw' hC (F.δ / 4) m₁ R₁ CS P₀.δ →
     ∀ (hmn : 𝒢.S.mM + n ≤ (TT).mT + (TT).k) {Pm : Type} [TopologicalSpace Pm] (𝒞 : Pm → StepCouplings ρ 𝒢 α₀ α₁ E₀)
       (hE₀ : 0 ≤ E₀), Couplings.Cont 𝒢 𝒞 → ∀ (x₀ : Pm) (A : 𝒢.Fld),
-      (𝒞 x₀).g * ‖A‖ < εf → ∀ Y : Set 𝒢.Tr, IsLocDomain 𝒢.S n Y → Y.Nonempty →
+      (𝒞 x₀).g * ‖A‖ < εf → (∀ x, BgArgs 𝒢.OD (𝒞 x).T 𝒢.D.U) → ∀ Y : Set 𝒢.Tr, IsLocDomain 𝒢.S n Y → Y.Nonempty →
       ContinuousAt (fun x => (bgPot O hmn (𝒞 x).g (fun j => ((𝒞 x).cutT hE₀ j).E) (𝒞 x).cutβ Y).V A) x₀ := by
   have hLp := R₀.Lpos
   have hL1 : (1 : ℝ) < (R₀.L : ℝ) := by exact_mod_cast (show 1 < R₀.L by omega)
@@ -113,7 +113,7 @@ theorem bg_cont (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hCb := refCb_nonneg (C₂₀ := ρ.C₂₀) (mm := mm) hρδ hρt.le (zero_le_one.trans hρs)
   refine ⟨εf₀, hεf₀, ?_⟩
   intro εf hεf hεfle γ hγ mM hmM α₀ α₁ E₀ hα₀ hα₁ hmin hE₀1 ν hνβ hνϱ aV0 aV1 B₃ εBF cloc k n 𝒢 αb hαb hαM hreg hαaV hMQ
-    hj mw hmw' hC B a₃ a₅ O hsz hmn Pm _ 𝒞 hE₀ hCont x₀ A hA Y hY hYne
+    hj mw hmw' hC B a₃ a₅ ΩD hWD O hsz hmn Pm _ 𝒞 hE₀ hCont x₀ A hA hargs Y hY hYne
   obtain ⟨q1, q2, q3, q4, q5, q6, q7, q8⟩ := HE εf hεf hεfle
   have hSL : 𝒢.S.L = R₀.L := 𝒢.L_eq
   have hSLr : (𝒢.S.L : ℝ) = (R₀.L : ℝ) := by rw [hSL]
@@ -141,7 +141,7 @@ theorem bg_cont (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hsmall := fun x => (𝒞 x).exists_small hGc hP₀ hsimple hρδ hρt (zero_le_one.trans hρs) hE₀1
     hPol hϱ hMQ h28 hβbQ hα₀ hα₁ hmin ham0 hmρ hmma (by linarith only [hκ15, hlog1])
   have hm1' := (hsmall x₀).1
-  choose T c_u ℓr hTE hcu hℓr hβw using fun x => (hsmall x).2
+  choose T c_u ℓr hTE hTd hcu hℓr hβw using fun x => (hsmall x).2
   have hα₀m : mm ≤ min α₀ am := hm1' ▸ min_le_left _ _
   have hAC := HA 𝒢.S 𝒢.Q hSL hSN αb mm (min α₀ am) hαb hmm hmm1 hα₀m (by rw [hMe]; exact hα'.1)
   -- the cells of `Y`
@@ -180,7 +180,7 @@ theorem bg_cont (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hBβ : ∀ x j, 1 ≤ j → j ≤ n → |(𝒞 x).cutβ j| ≤ N * refCb ρ.C₂₀ ρ.δ₆ ρ.Ct ρ.Cs mm * ((R₀.L : ℝ) ^ mM) ^ 10 * E₀ :=
     fun x j h1 h2 => by have h := hβw x j h1 h2; rwa [hMe] at h
   -- the continuity of the cut terms and coefficients
-  have hTc : ∀ j X, IsLocDomain 𝒢.S j X → ∀ z, ∀ q' ∈ pairSpace₂ 𝒢.Q j X (min α₀ am) (min α₁ am),
+  have hTc : ∀ j X, IsLocDomain 𝒢.S j X → ∀ z, ∀ q', (∀ x, q' ∈ (T x j).dom.set X) →
       (∀ b, q'.1 b ∈ G.carrier) → (∀ b, q'.2 b ∈ G.lie) → Continuous fun x => (T x j).E X q' z := by
     intro j X hX z q' hq' h1 h2
     have e : (fun x => (T x j).E X q' z) = fun x => ((𝒞 x).cutT hE₀ j).E X q' z := funext fun x => by rw [hTE x j]
@@ -188,9 +188,10 @@ theorem bg_cont (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     by_cases hp : (1 ≤ j ∧ j ≤ n) ∧ z ∈ 𝒢.S.TL j ∩ X
     · have e2 : (fun x => ((𝒞 x).cutT hE₀ j).E X q' z) = fun x => ((𝒞 x).T j).E X q' z := funext fun x => ite_eq_left hp
       rw [e2]
-      exact hCont.2.2 j hp.1.1 hp.1.2 X hX z hp.2 q' (pairSpace_mono (min_le_left _ _) (min_le_left _ _) hq') h1 h2
+      exact hCont.2.2.1 j hp.1.1 hp.1.2 X hX z hp.2 q' (fun x => ((hTd x j) ▸ hq' x : q' ∈ (((𝒞 x).T j).dom.mono (min_le_left α₀ am) (min_le_left α₁ am)).set X).1) h1 h2
     · have e2 : (fun x => ((𝒞 x).cutT hE₀ j).E X q' z) = fun _ => 0 := funext fun x => ite_eq_right hp
       rw [e2]; exact continuous_const
+  have hdom : ∀ x x' j, (T x j).dom = (T x' j).dom := fun x x' j => by rw [hTd x j, hTd x' j, hCont.2.2.2 x x' j]
   have hβc : ∀ j, Continuous fun x => (𝒞 x).cutβ j := by
     intro j
     by_cases hp : 1 ≤ j ∧ j ≤ n
@@ -209,8 +210,9 @@ theorem bg_cont (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     𝒢.Q hSL hSN hϱ hMQ hPg hβQ hβb hβbQ (hFβ.trans hβQ.symm) 𝒢.OD
     (lt_min hα₀ ham0) (lt_min hα₁ ham0) ((min_le_right _ _).trans hm₆) ((min_le_right _ _).trans hm₆)
     ((min_le_right _ _).trans hma) ((min_le_right _ _).trans hma) ((min_le_right _ _).trans hm₂)
-    ((min_le_right _ _).trans hm₂) (one_pos.trans_le hE₀1) T (fun x j => ((𝒞 x).cutT hE₀ j).E) hTE hTc (fun x => (𝒞 x).cutβ) hβc O.cZ
-    (regularField_mono hreg (haV0Q ▸ hαaV)) 𝒢.D.critical hαb hC₁₇ hreg hAC.sm (by rw [hMe]; exact p1) hAC.h16 hAC.h20 hAC.c
+    ((min_le_right _ _).trans hm₂) (one_pos.trans_le hE₀1) T (fun x j => ((𝒞 x).cutT hE₀ j).E) hTE hdom hTc (fun x => (𝒞 x).cutβ) hβc O.cZ
+    𝒢.near (hreg.mono (haV0Q ▸ hαaV)) (𝒢.critical (by have := hsz.M6; omega) hsz.RM2)
+    (fun x j X z hτ => by rw [hTd x j]; exact hargs x j X z hτ) hαb hC₁₇ hreg hAC.sm (by rw [hMe]; exact p1) hAC.h16 hAC.h20 hAC.c
     hAC.Lc hAC.Bc hAC.adm hAC.aV1 hAC.α (by rw [hSLr]; exact p2) O.cc O.gg (fun m k _ => O.cube m k) O.c₀ c_u hsz.C_le
     hsz.rate hsz.ng hsz.half (by linarith only [hκ15, hlog1])
     (by rw [hm1', hMe]; refine le_trans (le_of_eq ?_) hmM; ring_nf) (fun x j => (𝒞 x).cutβ j / N) ℓr hcu hℓr

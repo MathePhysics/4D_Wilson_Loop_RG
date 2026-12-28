@@ -38,7 +38,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 /-- **The terms of a constituent from a bound of its function at the fields with bounds with respect to the real
 part** (see the module documentation). -/
 theorem consTQ_bound_field_loc_real {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -92,7 +92,7 @@ theorem consTQ_bound_field_loc_real {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (T
       y + unit _ κ + unit _ μ ∈ RetainedSmallField.fineSet (TT) X →
       sp (TT).L (TT).k i ^ 2 * ‖Dfw ((a0 (TT) : ℝ) : ℂ) U κ (v.1 μ) y‖ ≤ α)
     {η : ℝ} (hη : 2 * (20 * C₁₉ * (TT).toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κ₁) * Bb *
-      Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ^ (n - iX - 1)) ≤ η)
+      Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ^ (n - iX - 1)) ≤ η)
     -- the bound of the function at the fields with bounds with respect to the real part
     {F₀ : ℝ} (hKB : ∀ H₀ : Form1 N (SequenceAverages.N0 (TT)), (∀ μ x, H₀ μ x ∈ G.lieC) →
       RetainedSmallField.FieldBounds (TT) X i U β η H₀ → ‖K H₀‖ ≤ F₀) :
@@ -112,7 +112,7 @@ theorem consTQ_bound_field_loc_real {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (T
   refine consTQ_bound_loc S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn C cset bset rM g U v K A hPF hc₁₂ hκ1 hκ₁
     hv hskew h𝔟 σ hσ hadm h𝔟s CS hK hKan fun t ht => ?_
   have ht' : ∀ c, ‖t c‖ < Real.exp κ₁ := fun c => (ht c).trans (Real.exp_lt_exp.2 hκ₁)
-  have hFB := fieldBounds_decay_real hG hPF hC₁₉ hL h27 hθ hr σ hσP U t v hv hskew hadm ht'
+  have hFB := fieldBounds_decay_real hG hPF hC₁₉ hL hθ hr σ hσP U t v hv hskew hadm ht'
     (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC C) σ)
       (rowsQ S n mw hmw' hC hG cset bset rM g (Quad.move U v) A))
     (fun c => h𝔟 c.val) h𝔟s hlayer hBb0 hBb hc1 hL9 hβ (fun x hx => ⟨(hj x hx).1, (hj x hx).2.1⟩) hAd hU hβ1 hα0
@@ -123,7 +123,7 @@ theorem consTQ_bound_field_loc_real {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (T
 
 /-- **The constituents of the first kind at a pair** (see the module documentation). -/
 theorem first_kind_pair_le {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -203,14 +203,14 @@ theorem first_kind_pair_le {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ 
       ¬ RetainedSmallField.TreatedByBox S OD (.triple j X z) → hatCells S n mw hmw' hC hmn X ⊆ Y →
       ∀ (i : RetainedSmallField.GIdx S n) (H₀ : Form1 N (SequenceAverages.N0 (TT))), (∀ μ x, H₀ μ x ∈ G.lieC) →
       RetainedSmallField.FieldBounds (TT) X j U β
-        (η₁ * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ^ (n - topX S n X - 1)) H₀ →
+        (η₁ * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ^ (n - topX S n X - 1)) H₀ →
       ‖Kf (Sum.inl (RetainedSmallField.OldTerm.triple j X z, i)) H₀‖ ≤
-        Fd * η₁ * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ^ (n - topX S n X - 1) *
+        Fd * η₁ * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ^ (n - topX S n X - 1) *
           Real.exp (-(κ * RetainedSmallField.linearSize S j X)))
     -- the numbers of the sum over the terms
     (hκ : 0 < κ) (hκp : 15 * κ + 1 ≤ κp - 1) (hκ20 : 2 + 2 ^ 8 ≤ κ / 20)
     (hκd : 2 ^ 9 * (6 * Real.log 2 + 1) ≤ κ / 10)
-    (hLω : (S.L : ℝ) ^ 4 * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ≤ 1 / 2) :
+    (hLω : (S.L : ℝ) ^ 4 * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ≤ 1 / 2) :
     ∑ τ ∈ T.filter (IsDirectIn S n mw hmw' hC hmn OD Y),
         ∑ i, ‖consTQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn (consCc S n mw hmw' hC hmn (Sum.inl (τ, i)))
           cset bset rM g (Quad.move U v) (Kf (Sum.inl (τ, i)))
@@ -218,7 +218,7 @@ theorem first_kind_pair_le {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ 
       ((2 * (2 * S.L ^ 2 + 3) ^ 4 + 1 : ℕ) : ℝ) * (Fd * η₁) * ((S.L ^ S.mM + 1) ^ 4 : ℕ) *
         (2 ^ 18 * Real.exp (2 ^ 9)) * Cdom * (16 * (3 * (S.L : ℝ) ^ 4) * ThetaC OD.Nt κ S.L) *
         Real.exp (-(4 / 5 * κ * RetainedSmallField.linearSize S n (centreYc S n mw hmw' hC Y))) := by
-  have hω0 : 0 ≤ Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) := (Real.exp_pos _).le
+  have hω0 : 0 ≤ Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) := (Real.exp_pos _).le
   refine first_terms_le S n mw hmw' hC hmn OD T hT Y hYL hYd hn hRS hΩ hML
     (fun k σ => consTQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn (consCc S n mw hmw' hC hmn k) cset bset rM g
       (Quad.move U v) (Kf k) σ A)
@@ -240,8 +240,8 @@ theorem first_kind_pair_le {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ 
     have h := le_sc_walk S n mw hmw' hC hjn ((OD.Λ_sub j hj1 hjn).2 (hXΛ hx))
     exact ⟨h, le_trans hj1 h, sc_walk_le_topX S n mw hmw' hC hx⟩
   have hη : 2 * (20 * C₁₉ * (TT).toContSeq.c1 (1 / 2) (θ / 2) * Real.exp (112 * κ₁) * Bb *
-      Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ^ (n - topX S n X - 1)) ≤
-      η₁ * Real.exp (-(27 / 2 * (θ / 2) * ((TT).L ^ (TT).mM : ℕ))) ^ (n - topX S n X - 1) := by
+      Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ^ (n - topX S n X - 1)) ≤
+      η₁ * Real.exp (-(1 / 2 * (θ / 2) * ((TT).R * (TT).L ^ (TT).mM : ℕ))) ^ (n - topX S n X - 1) := by
     rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hη₁ (pow_nonneg hω0 _)
   have hN2 : 4 * ((TT).L ^ j + 2) < SequenceAverages.N0 (TT) := by
     have h1 : S.L ^ j ≤ S.L ^ n := Nat.pow_le_pow_right S.Lpos hjn

@@ -60,7 +60,7 @@ local notation "gT" => wcells S n mw hmw' hC
 
 section Continuity
 
-variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+variable {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {U' : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC))}
   {v : Form1 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
     Form2 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
@@ -134,7 +134,7 @@ theorem continuous_constituentPot_data (hκ : 0 < κp) {c : ι → StepConstitue
     Continuous fun y => constituentPot O (Quad.move U' v) g (a y) T c Y := by
   rw [funext fun y => constituentPot_filter (O := O) (g := g) (A := a y) (T := T) (c := c) (Y := Y) (Quad.move U' v)]
   unfold constituentPot rangedPotential
-  refine continuous_finsetSum _ fun i hi => continuous_finsetSum _ fun σ _ => ?_
+  refine continuous_finsetSum _ fun i hi => continuous_finsetSum _ fun σ _ => Continuous.fun_const_smul ?_ _
   obtain ⟨hiT, hiY⟩ : i ∈ T ∧ (c i).X ⊆ Y := Finset.mem_filter.1 hi
   exact continuous_term_ranged hκ (fun y => hrow y i hiT hiY) (fun y => hd y i hiT hiY) (fun y => hK y i hiT hiY) σ
 
@@ -148,7 +148,7 @@ theorem continuous_reachPot_data (hκ : 0 < κp) {c : ι → ReachConstituent N 
     Continuous fun y => reachPot O (Quad.move U' v) g (a y) T c Y := by
   rw [funext fun y => reachPot_filter (O := O) (g := g) (A := a y) (T := T) (c := c) (Y := Y) (Quad.move U' v)]
   unfold reachPot rangedPotential
-  refine continuous_finsetSum _ fun i hi => continuous_finsetSum _ fun σ _ => ?_
+  refine continuous_finsetSum _ fun i hi => continuous_finsetSum _ fun σ _ => Continuous.fun_const_smul ?_ _
   obtain ⟨hiT, hiY⟩ : i ∈ T ∧ (c i).X ⊆ Y := Finset.mem_filter.1 hi
   exact continuous_term_ranged hκ (fun y => hrow y i hiT hiY) (fun y => hd y i hiT hiY) (fun y => hK y i hiT hiY) σ
 
@@ -163,7 +163,7 @@ theorem reachPot_congr_data (h3L : 3 * S.L ≤ S.L ^ mw) (hR8 : 8 ≤ S.R)
   unfold reachPot rangedPotential
   refine Finset.sum_congr rfl fun i hi => Finset.sum_congr rfl fun σ _ => ?_
   have hX := (Finset.mem_filter.1 hi).2
-  refine congrArg (fun F => term (E := ℂ) Finset.univ.toList σ F 0) (funext fun s => ?_)
+  refine congrArg (fun F => _ • term (E := ℂ) Finset.univ.toList σ F 0) (funext fun s => ?_)
   refine congrArg (c i).K (rangedField_congr_data h3L hR8 hlev q (fun μ z hz hz' => ?_) _)
   rw [Finset.union_sdiff_of_subset hX] at hz hz'
   exact hA μ z hz hz'

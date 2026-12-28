@@ -427,7 +427,7 @@ private theorem measurable_fluctFactor_indicator (ht : t.IsDensityTerm c D S)
     measurable_subtype_coe.comp (measurable_fst.comp measurable_subtype_coe)
   have hΦ : Measurable (Function.uncurry fun p : s ↦
       f.fibreExpExponent c D (stepTermFibre p.1.1.1)) :=
-    (ht.measurable_fibreExpExponent f).comp
+    (ht.measurable_fibreExpExponent f).comp (f := fun q : s × GField G (C.cellNum n) ↦ (stepTermFibre q.1.1.1.1, q.2))
       (((measurable_stepTermFibre.comp hval).comp measurable_fst).prodMk measurable_snd)
   have hfam' : ∀ p : s, c.historyTests.IsStepReferenceFamily t.label T.hLR Ω (T.W Ω).sites
       (f.fibreData (stepTermFibre p.1.1.1)) T.ε (stepTermOutField p.1.1.1) :=
@@ -474,7 +474,7 @@ the factors are Borel in the data of the fibre and its reference field
 `measurable_regionInnerIntegral_comp`). -/
 theorem measurable_domRestrict_stepTermIntegrand (ht : t.IsDensityTerm c D S)
     {B : BoundaryChangeConstants} (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
-    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.Λ n ⊆ (T.W Ω).sites) :
+    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.stepOuter Ω ⊆ (T.W Ω).sites) :
     Measurable ((t.stepTermSupport c f T hT Ω R Λ).domRestrict
       (t.stepTermIntegrand c D f T hT Ω R t' Λ)) := by
   set P := t.stepTermSupport c f T hT Ω R Λ
@@ -549,7 +549,7 @@ support (`stepTermIntegrand_eq_zero_of_notMem`), a Borel set (`measurableSet_ste
 which it is Borel (`measurable_domRestrict_stepTermIntegrand`). -/
 theorem measurable_stepTermIntegrand (ht : t.IsDensityTerm c D S) {B : BoundaryChangeConstants}
     (hB : K.IsBoundaryChangeConstants hr hG eMc O B)
-    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.Λ n ⊆ (T.W Ω).sites) :
+    (hN : c.historyTests.BoundaryChangeNumbers B O n T.ε) (hΛn : t.label.stepOuter Ω ⊆ (T.W Ω).sites) :
     Measurable (t.stepTermIntegrand c D f T hT Ω R t' Λ) :=
   measurable_of_restrict_of_restrict_compl (t.measurableSet_stepTermSupport c f T hT Ω R Λ)
     (measurable_domRestrict_stepTermIntegrand ht hB hN hΛn)

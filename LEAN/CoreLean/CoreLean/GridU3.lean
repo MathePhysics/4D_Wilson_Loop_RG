@@ -1,9 +1,9 @@
 module
 
-public import CoreLean.RetainedUnitCircSum
-public import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
 public import CoreLean.GridBox
+public import CoreLean.GridQData
 public import CoreLean.GridHess
+public import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
 
 @[expose] public section
 

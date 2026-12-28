@@ -1,7 +1,9 @@
 module
 
-public import CoreLean.SRForm
+public import CoreLean.ParametrixIII
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 public import CoreLean.JacReal
+public import CoreLean.SRForm
 
 @[expose] public section
 

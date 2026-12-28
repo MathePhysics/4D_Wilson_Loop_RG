@@ -1,8 +1,7 @@
 module
 
-public import CoreLean.LAIII2
-public import CoreLean.PolarisationSum
-public import CoreLean.LAIII12
+public import CoreLean.GridU17
+public import CoreLean.LAIII9
 
 @[expose] public section
 

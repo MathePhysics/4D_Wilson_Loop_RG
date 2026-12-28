@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.MinSums6
 public import CoreLean.MinSums8
 
 @[expose] public section
@@ -66,8 +67,8 @@ theorem minimal_sums_ii (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
           MinimalField (fullSeq S j hj) hG Q.P.aV0
             (fun c' => expU (Complex.I • dataL hG _ Bj ((zoneFullBond S Q hj).symm c')))
             (zoneE (S := S) cm (dataL hG _ Bm) : Config N (SequenceAverages.N0 (zoneT S Q univ j hj))) ∧
-          (∀ X, currentPair S hG X U ∈ pairSpace₂ Q j X α₀ α₁) ∧
-          ∀ {E₀ κ : ℝ} (F : RegularTerms Q j α₀ α₁ E₀ κ),
+          (∀ X, InClasses Q j X α₀ α₁ (currentPair S hG X U)) ∧
+          ∀ {E₀ κ : ℝ} (F : OldFamily Q j α₀ α₁ E₀ κ),
             ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j F.E U z = polPhi S cj F.E Bj := by
   classical
   obtain ⟨a₆i, κi, ha₆i, hκi, hI⟩ := minimal_sums_i G hG hGc hconn R₀ P₀ hP₀
@@ -151,7 +152,7 @@ theorem minimal_sums_ii (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
     simp only [Config.gauge, mul_inv_rev, mul_assoc]
   have hww : ∀ x, w x * w' x ∈ G.carrier := fun x => G.carrier.mul_mem (hwG x) (hw'G x)
   refine ⟨fun X => ?_, fun {E₀ κ} F => ?_⟩
-  · show currentPair S hG X (U : Config N (SequenceAverages.N0 S)) ∈ _
+  · show InClasses Q j X α₀ α₁ (currentPair S hG X (U : Config N (SequenceAverages.N0 S)))
     rw [hUj]
     exact hP Bj hBjp _ hww X
   · unfold polPhi
@@ -160,8 +161,8 @@ theorem minimal_sums_ii (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
     unfold regularSumAt
     refine finsum_congr fun X => finsum_congr fun hX => ?_
     show F.E X (currentPair S hG X (U : Config N (SequenceAverages.N0 S))) z = _
-    rw [hUj, ← currentPair_gauge S hG X _ _ fun x => hComplex (hww x)]
-    exact F.gauge_inv X hX.1 z ⟨hz, hX.2⟩ _ (hmemi Bj hBji X) _ hww
+    rw [hUj]
+    exact F.gauge_currentPair hGc hconn hX.1 ⟨hz, hX.2⟩ (real_of_gauge hww hUj hU.1.1) (hmemi Bj hBji X) hww
 
 end RetainedSmallField
 end CoreLean

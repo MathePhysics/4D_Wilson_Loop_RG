@@ -62,14 +62,14 @@ theorem critK_analyticAt (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
       (hgh : ∀ q U A', g.h q U A' = c.h q) (U₀ : Config N (SequenceAverages.N0 S)) (F : Form1 N (SequenceAverages.N0 S))
       (hD : CritCubeData Q m hm k C₁₇ g U₀ (AverageHolo.moveC U₀ (aC S • F)) F)
       {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T' : ∀ j : ℕ, RegularTerms (S := S) Q j α₀ α₁ E₀ κ), (∀ j, E j = (T' j).E) →
+    ∀ (T' : ∀ j : ℕ, OldFamily (S := S) Q j α₀ α₁ E₀ κ), (∀ j, E j = (T' j).E) →
     ∀ (H₀ : Form1 N (SequenceAverages.N0 S)) (η : ℝ), 0 < η → (∀ μ x, H₀ μ x ∈ G.lieC) →
       FieldBounds S (cube4 S m k.1) m (pairConfig S (restrictPair S (cube0 S m k.1) (AverageHolo.moveC U₀ (aC S • F))
         (current (aC S) hG (AverageHolo.moveC U₀ (aC S • F))))) Q.βd η H₀ →
       Cct * (2 * η + C₁₇ * (S.L : ℝ) ^ S.mM * α₀') ≤ 1 → 1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁ →
       AnalyticAt ℂ (fun H : Form1 N (SequenceAverages.N0 S) =>
         critK Q OD E β m k cZ g (AverageHolo.moveC U₀ (aC S • F)) U₀ F H) H₀ ∧
-      ParamCont Q α₀ α₁ E₀ κ (fun E' β' H => critK Q OD E' β' m k cZ g (AverageHolo.moveC U₀ (aC S • F)) U₀ F H) H₀ := by
+      ParamCont (fun j => (T' j).dom) E₀ κ (fun E' β' H => critK Q OD E' β' m k cZ g (AverageHolo.moveC U₀ (aC S • F)) U₀ F H) H₀ := by
   obtain ⟨c₀, a, Cct, hc₀, ha, hCct, hFam⟩ := critK_family_analyticAt G hG hGc hconn hN R₀ hL11 P₀ hP₀
   refine ⟨c₀, a, Cct, hc₀, ha, hCct, ?_⟩
   intro S Q hSL hSame hϱ hM hβd hβd0 h10 hM6 n hn hR hΩ hL OD E β cZ m hm hm1 k c α₀' α₁' hα₀' hα₁' hsm C₁₇ g hgw

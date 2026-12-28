@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.US11g
+public import CoreLean.MW4b1
+public import CoreLean.US7b
+public import CoreLean.US11a
 
 @[expose] public section
 
@@ -26,19 +28,19 @@ namespace WalkFamilies
 open Lattices SeqDom SequenceAverages SequenceIndex WalkLocal SFBounds BlockFormDirichlet WalkBridge PartitionUnity
   SequenceOperators CompressedInverse RetainedUnit ConcretePairing PairConcrete
 
-variable {N : ℕ} [NeZero N] {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {RW : ℕ}
+variable {N : ℕ} [NeZero N] {S : SeqDom} {ΩD : Set (Tor (ellT S.L S.mT))} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {RW : ℕ}
   {G : GaugeGroup N} (hG : G.LieInput)
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 local notation "E" => LBond S → Mat
 local notation "F1" => Form1 N (SequenceAverages.N0 S)
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 
 /-- **The inputs of `second_ii_from`** from the families of its factors. -/
 theorem second_ii_inputs (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
-    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (β : ℝ)
+    (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (β : ℝ)
     {δ₀ θΓ Cinv γb Clf θF Cπ : ℝ} (hδ₀ : 0 < δ₀) (hθΓ : 0 < θΓ) (hCinv : 0 ≤ Cinv)
     (hLD : LargeFor (S := S) (min (θΓ / 8) (δ₀ / 2 ^ 18 / 4))) (hL0 : LargeFor (S := S) δ₀)
     (hr : ∀ k : ℕ, k ≤ 1 → (S.toContSeq).r1 (1 / 4) (δ₀ / 2 ^ 18 / 2 ^ k) ≤ RM ∧
@@ -57,13 +59,13 @@ theorem second_ii_inputs (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) �
     (hQlie : ∀ Φ, P Φ → ∀ (x : F1) (c : LBond S), Qseq S (fun _ => True) logM Φ.U (piF1 hG DD x) c ∈ G.lieC)
     {IQf : Type} {ωQf : IQf → RWalk hD RW} {KQf : IQf → Quad S N → _}
     (hQf : FamE hD RW G 𝔔 (fieldKind1 β) (dataKind S) Clf 1 (δ₀ / 4) P ωQf KQf
-      (fun Φ => LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM Φ.U)))
+      (fun Φ => (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM Φ.U)).comp (sigF1 N hD)))
     {IFf : Type} {ωFf : IFf → RWalk hD RW} {KFf : IFf → Quad S N → _}
     (hFf : FamE hD RW G 𝔔 sourceKind1 (fieldKind1 β) θF 1 (δ₀ / 2 ^ 18) P ωFf KFf
       (fun Φ => LinearMap.toContinuousLinearMap (g1D hG DD Φ - GsD S hG (fun _ => True) logM Φ.U 1 DD (aC_ne S))))
     {IQsf : Type} {ωQsf : IQsf → RWalk hD RW} {KQsf : IQsf → Quad S N → _}
     (hQsf : FamE hD RW G 𝔔 (dataKind S) sourceKind1 Clf 0 (δ₀ / 4) P ωQsf KQsf
-      (fun Φ => LinearMap.toContinuousLinearMap (QseqStar S (fun _ => True) logM Φ.U)))
+      (fun Φ => (LinearMap.toContinuousLinearMap (QseqStar S (fun _ => True) logM Φ.U)).comp (sigDat N hD)))
     {IW : Type} {ωW : IW → RWalk hD RW} {KW : IW → Quad S N → _}
     (hW : FamE hD RW G 𝔔 (divKind β) (fieldKind1 β) Cπ 1 (δ₀ / 2 ^ 18) P ωW KW
       (fun Φ => LinearMap.toContinuousLinearMap (g1D hG DD Φ ∘ₗ fSource Φ.U)))
@@ -71,8 +73,7 @@ theorem second_ii_inputs (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) �
     {IY : Type} {ωY : IY → RWalk hD RW} {bY : IY → ℝ} {KY : IY → Quad S N → E →L[ℂ] E}
     (hY : IsWalkFamily G (dataKind S) (dataKind S) 𝔔Y Cinv (-2) (θΓ / 8) ωY bY KY)
     (hYU : ∀ κ (Φ Φ' : Quad S N), Φ.U = Φ'.U → KY κ Φ = KY κ Φ')
-    (eY : ∀ Φ, P Φ → ∃ YI : E →L[ℂ] E, (yop S hG DD Φ.U + zsum hG γb hD).comp YI = ContinuousLinearMap.id ℂ E ∧
-      YI.comp (yop S hG DD Φ.U + zsum hG γb hD) = ContinuousLinearMap.id ℂ E ∧ IsWalkExpansion KY Φ YI)
+    (eY : ∀ Φ, P Φ → ∃ YI : E →L[ℂ] E, IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (yop S hG DD Φ.U + zsum hG γb hD) YI ∧ IsWalkExpansion KY Φ YI)
     {RX : ℕ} (hYs : ∀ κ Φ f (c : LBond S), cm c ∉ enl (ωY κ).first.1 0 → KY κ Φ f c = 0)
     (hYr : ∀ κ, (ωY κ).first.2 = 0 ∨ (ωY κ).first.2 = RX) :
     let δD := min (θΓ / 8) (δ₀ / 2 ^ 18 / 4)
@@ -81,8 +82,8 @@ theorem second_ii_inputs (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) �
     let Zop := fun Φ : Quad S N => (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM Φ.U)).comp
       ((LinearMap.toContinuousLinearMap (cinv (piF1 hG DD) (X₁ Φ) - GsD S hG (fun _ => True) logM Φ.U 1 DD
         (aC_ne S))).comp (LinearMap.toContinuousLinearMap (QseqStar S (fun _ => True) logM Φ.U)))
-    let Inv₁ := fun Φ : Quad S N => Ring.inverse (yop S hG DD Φ.U + zsum hG γb hD + Zop Φ)
-    let Inv₀ := fun Φ : Quad S N => Ring.inverse (yop S hG DD Φ.U + zsum hG γb hD)
+    let Inv₁ := fun Φ : Quad S N => invOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (yop S hG DD Φ.U + zsum hG γb hD + Zop Φ)
+    let Inv₀ := fun Φ : Quad S N => invOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (yop S hG DD Φ.U + zsum hG γb hD)
     let θZ := (S.toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 18 / 2) * (S.L : ℝ) ^ (1 : ℤ).natAbs * countN2 S.L RW * Clf *
       ((S.toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 18) * (S.L : ℝ) ^ (0 : ℤ).natAbs * countN2 S.L RW * θF * Clf)
     let θZY := (S.toContSeq).c1 (1 / 4) δD * (S.L : ℝ) ^ 2 * countN2 S.L RW * Cinv * θZ
@@ -95,11 +96,11 @@ theorem second_ii_inputs (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) �
     let ω₁ := Sum.elim ωY (pbJPW ωY ωZ)
     let K₁ := pbK (ωY := ωY) (ωZ := ωZ) KY KZ
     (∀ Φ, P Φ →
-      (Inv₁ Φ).comp (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM Φ.U ∘ₗ g1D hG DD Φ ∘ₗ
-        QseqStar S (fun _ => True) logM Φ.U) + zsum hG γb hD) = ContinuousLinearMap.id ℂ E ∧
-      (Inv₀ Φ).comp (yop S hG DD Φ.U + zsum hG γb hD) = ContinuousLinearMap.id ℂ E ∧
-      cinv (piFun hG (LBond S)) (Qseq S (fun _ => True) logM Φ.U ∘ₗ g1D hG DD Φ ∘ₗ
-        QseqStar S (fun _ => True) logM Φ.U) = ((Inv₁ Φ : E →L[ℂ] E) : E →ₗ[ℂ] E) * piFun hG (LBond S)) ∧
+      IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM Φ.U ∘ₗ g1D hG DD Φ ∘ₗ
+        QseqStar S (fun _ => True) logM Φ.U) + zsum hG γb hD) (Inv₁ Φ) ∧
+      IsInvOn (BlockFormDirichlet.retainedLayerBonds S ΩD) (yop S hG DD Φ.U + zsum hG γb hD) (Inv₀ Φ) ∧
+      cinv (BlockFormDirichlet.piRet hG S ΩD) (Qseq S (fun _ => True) logM Φ.U ∘ₗ g1D hG DD Φ ∘ₗ
+        QseqStar S (fun _ => True) logM Φ.U) = ((Inv₁ Φ : E →L[ℂ] E) : E →ₗ[ℂ] E) * BlockFormDirichlet.piRet hG S ΩD) ∧
     (∃ bD : pbJP ωY ωZ → ℝ,
       IsWalkFamily G (dataKind S) (dataKind S) 𝔔
         ((S.toContSeq).c1 (1 / 4) (δD / 4) * (S.L : ℝ) ^ (0 : ℤ).natAbs * countN2 S.L RW * Cinv * (2 * θZY))
@@ -134,19 +135,20 @@ theorem second_ii_inputs (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) �
   -- the inverses at the quadruples of `P`
   have hdata : ∀ Φ, P Φ → _ := fun Φ hΦ =>
     block_inv_data hG γb hD Φ.U (cinv (piF1 hG DD) (X₁ Φ)) (hU Φ hΦ).1 (hU Φ hΦ).2.1
-  refine ⟨fun Φ hΦ => ⟨?_, (hdata Φ hΦ).2.2.1, (hU Φ hΦ).2.2⟩, ?_, ?_⟩
+  refine ⟨fun Φ hΦ => ⟨?_, (hdata Φ hΦ).2.1, (hU Φ hΦ).2.2⟩, ?_, ?_⟩
   · have h := (hdata Φ hΦ).1
-    rw [(hdata Φ hΦ).2.2.2.2.1] at h
+    rw [(hdata Φ hΦ).2.2.1] at h
     exact h
   · exact hDf
   · refine ⟨bT, hfT, fun t => ?_, hvanT, fun Φ hΦ => ?_⟩
     · rw [CoreLean.WalkFamilies.rw_last_app (a := ωW t.1.2.2) (l := (ω₁ t.1.1).cubes ++ (ωQf t.1.2.1).cubes) (hcT t)]
       exact hWl _
-    · obtain ⟨Inv, hI1, hI2, hIe, -⟩ := e₁ Φ hΦ
-      have hInv : Inv = Inv₁ Φ := ((hdata Φ hΦ).2.2.2.2.2 Inv hI1 hI2).trans (hdata Φ hΦ).2.2.2.2.1
-      have h := eT Φ Inv (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM Φ.U))
-        (LinearMap.toContinuousLinearMap (g1D hG DD Φ ∘ₗ fSource Φ.U)) (hP Φ hΦ) hIe (eQ Φ hΦ) (eW Φ hΦ)
-        (Φ.K, Φ.ψ, Φ.p)
+    · obtain ⟨Inv, hI, hIe, -⟩ := e₁ Φ hΦ
+      have hInv : Inv = Inv₁ Φ := ((hdata Φ hΦ).2.2.2 Inv hI).trans (hdata Φ hΦ).2.2.1
+      have h := ((eT Φ Inv _ (LinearMap.toContinuousLinearMap (g1D hG DD Φ ∘ₗ fSource Φ.U)) (hP Φ hΦ) hIe (eQ Φ hΦ)
+        (eW Φ hΦ)).of_eq (congrArg (fun Y => Inv.comp Y)
+          (qsig_comp hG hD (LinearMap.toContinuousLinearMap (Qseq S (fun _ => True) logM Φ.U)) _
+            fun a => (cinv_piF1_supp hG _).1 (fSource Φ.U a)))) (Φ.K, Φ.ψ, Φ.p)
       rw [← hInv]
       convert h using 1
       show Inv (Qseq S (fun _ => True) logM Φ.U (g1D hG DD Φ Φ.J)) =

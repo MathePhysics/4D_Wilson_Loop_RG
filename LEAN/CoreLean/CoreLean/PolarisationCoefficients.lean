@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.PolarisationPhiWard
 public import CoreLean.PolarisationDecay
 
 @[expose] public section
@@ -73,7 +74,7 @@ theorem polarisation_coefficients (G : GaugeGroup N) (hG : G.LieInput) (hGc : Is
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd ≤ Q.P.βb →
     ∀ {j : ℕ} (_ : 1 ≤ j) (hj : j ≤ S.k) (c : ZoneChart S Q univ j hj) {α₀ α₁ E₀ κ : ℝ},
       0 < α₀ → 0 < α₁ → 0 < E₀ → 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ →
-      ∀ T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ,
+      ∀ T : OldFamily (S := S) Q j α₀ α₁ E₀ κ,
       ∃ P : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ,
         -- `def:polarisation`(ii)
         (∀ B₁ B₂ : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG,

@@ -1,9 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LabelBoundaryTerm
-public import CoreLean.WilsonLoop.Core.BoundaryMoveSize
-public import CoreLean.WilsonLoop.Core.SequenceTruncate
-public import CoreLean.WilsonLoop.Core.RegularDataBridge
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 
 @[expose] public section
 
@@ -13,7 +11,7 @@ public import CoreLean.WilsonLoop.Core.RegularDataBridge
 The set `X_τ` of `prop:boundary-potentials` (Core, `BALABAN_CORE.tex`): the union of the blocks of the points of the old sequence, the
 sequence up to the order `n`, which contain a site of the support `X^♮` of a term.
 
-* `DomainSeq.blockHull`: the set; `subset_blockHull`.
+* `DomainSeq.blockHull`: the set; `subset_blockHull`, `blockHull_mono`.
 * `cubeOf_eq_of_mem_blockHull`, `dinf_le_of_mem_blockHull`: its sites lie in the cubes of `π_n` which meet the support, within the
   distance `a_n` of it.
 * `mem_blockHull_of_mem_Δy`: it contains the blocks of upstream's old sequence which meet the support.
@@ -52,6 +50,10 @@ def blockHull (n : ℕ) (A : Finset (Site C.size)) : Finset (Site C.size) :=
 def topLayer (n : ℕ) (A : Finset (Site C.size)) : ℕ := A.sup (D.oldLayer n)
 
 variable {D}
+
+theorem blockHull_mono {A A' : Finset (Site C.size)} (h : A ⊆ A') : D.blockHull n A ⊆ D.blockHull n A' := fun x hx =>
+  have ⟨_, y, hy, e⟩ := Finset.mem_filter.1 hx
+  Finset.mem_filter.2 ⟨Finset.mem_univ _, y, h hy, e⟩
 
 theorem subset_blockHull (A : Finset (Site C.size)) : A ⊆ D.blockHull n A := fun x hx =>
   Finset.mem_filter.2 ⟨Finset.mem_univ _, x, hx, rfl⟩

@@ -3,9 +3,10 @@ module
 public import CoreLean.LAPairGeom
 public import CoreLean.LAPairQY
 public import CoreLean.LAVgCongr
-public import CoreLean.PairTerms6
+public import CoreLean.GridDetLoc2
 public import CoreLean.LAFieldRepCongr
 public import CoreLean.LAStepCells
+public import CoreLean.PairTerms6
 public import CoreLean.PairTerms5
 
 @[expose] public section

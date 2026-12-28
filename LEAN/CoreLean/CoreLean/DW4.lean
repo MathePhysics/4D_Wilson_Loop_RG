@@ -1,11 +1,12 @@
 module
 
+public import CoreLean.DW3
 public import CoreLean.MW2a
 public import CoreLean.UnitCompress
 
 @[expose] public section
 
-/-! # `lem:divergence-walks` at `Ω_D = 𝕋`, with the radii of the last cubes
+/-! # `lem:divergence-walks` on a wide Dirichlet domain `Ω_D`, with the radii of the last cubes
 
 `DivergenceWalksStatementT'` is `DivergenceWalksStatementT` with the clause that the last cube of every walk of the
 family has the radius `0`: the last factor of every term is a unit `𝒰_□` or `𝒱_□` of `lem:local-units`(iii), with the
@@ -23,7 +24,7 @@ namespace WalkFamilies
 open Lattices SeqDom SequenceAverages WalkBridge WalkLocal PartitionUnity
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-  {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+  {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
 
 local notation "F1" => Form1 N (SequenceAverages.N0 S)
 local notation "E3" => Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
@@ -158,7 +159,7 @@ open SequenceOperators ConcretePairing SFBounds
 variable {N : ℕ} [NeZero N]
 
 open Classical in
-/-- **`lem:divergence-walks`** (core l. 10078) at `Ω_D = 𝕋`. -/
+/-- **`lem:divergence-walks`** (core l. 10078) on a wide Dirichlet domain `Ω_D`. -/
 def DivergenceWalksStatementT' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ) (hRW : 2 ≤ RW),
   ∃ (m₀ e₀ mw : ℕ) (au cu δ₀ : ℝ), 0 < au ∧ 0 < cu ∧ 0 < δ₀ ∧
@@ -169,10 +170,10 @@ def DivergenceWalksStatementT' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
     (∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
     21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
     27 * ((20 + 2 * RW) * S.L) ≤ S.R →
-  ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
+  ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)],
   let 𝔔 := Qu (hM := hM) (hR := hR) (N := N) G cu
-  let D := S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
-  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ au Φ.U
+  let D := S.ef ⁻¹' ΩD
+  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S ΩD au Φ.U
   let Gv := fun U : Config N (SequenceAverages.N0 S) =>
     SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1 D (PairConcrete.aC_ne S)
   ∃ b : dwTI hD RW hRW → ℝ,
@@ -182,7 +183,7 @@ def DivergenceWalksStatementT' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
     ∀ Φ, good Φ → IsWalkExpansion (dwTK hme heM hD G hG RW hRW) Φ (LinearMap.toContinuousLinearMap (Gv Φ.U ∘ₗ fSource Φ.U))
 
 open Classical in
-/-- **`lem:divergence-walks`** (core l. 10078) at `Ω_D = 𝕋`, with the radius `0` of the first and of the last cubes
+/-- **`lem:divergence-walks`** (core l. 10078) on a wide Dirichlet domain `Ω_D`, with the radius `0` of the first and of the last cubes
 of the walks (`prop:parameter-field`(i)). -/
 def DivergenceWalksStatementT'' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ) (hRW : 2 ≤ RW),
@@ -194,10 +195,10 @@ def DivergenceWalksStatementT'' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
     (∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
     21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
     27 * ((20 + 2 * RW) * S.L) ≤ S.R →
-  ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
+  ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)],
   let 𝔔 := Qu (hM := hM) (hR := hR) (N := N) G cu
-  let D := S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
-  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ au Φ.U
+  let D := S.ef ⁻¹' ΩD
+  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S ΩD au Φ.U
   let Gv := fun U : Config N (SequenceAverages.N0 S) =>
     SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1 D (PairConcrete.aC_ne S)
   ∃ b : dwTI hD RW hRW → ℝ,
@@ -211,7 +212,7 @@ def DivergenceWalksStatementT'' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
       (dwTK hme heM hD G hG RW hRW) ∧
     ∀ Φ, good Φ → IsWalkExpansion (dwTK hme heM hD G hG RW hRW) Φ (LinearMap.toContinuousLinearMap (Gv Φ.U ∘ₗ fSource Φ.U))
 
-/-- **`lem:divergence-walks`** (core l. 10078) at `Ω_D = 𝕋`. -/
+/-- **`lem:divergence-walks`** (core l. 10078) on a wide Dirichlet domain `Ω_D`. -/
 theorem divergence_walks_T'' (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) : DivergenceWalksStatementT'' G hG := by
   classical
@@ -242,7 +243,7 @@ theorem divergence_walks_T'' (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
   intro mM
   obtain ⟨Cu, -, hLUS⟩ := hLU mM
   refine ⟨dwCG R₀ RW δ (2 * Bw) CP Cu, ?_⟩
-  intro S hSL hmM hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep hD 𝔔 D good Gv
+  intro S hSL hmM hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep ΩD hD hWD 𝔔 D good Gv
   have hSh : hS S = hS R₀ := by unfold SequenceAverages.hS; rw [hSL]
   have hL1S : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have hXRM : (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) :=
@@ -278,7 +279,7 @@ theorem divergence_walks_T'' (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
   obtain ⟨-, bP, hPf, hPx⟩ :=
     hPW S hSL hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hsep hD
   obtain ⟨-, -, hiii⟩ := hLUS S hmM hM hR hme heM
-    ⟨hSL, hT10, he, by omega, by omega, by omega, hRe, hnn, hRM, hMst⟩ h16 RW hD (Or.inl rfl)
+    ⟨hSL, hT10, he, by omega, by omega, by omega, hRe, hnn, hRM, hMst⟩ h16 RW hD Fact.out
   obtain ⟨⟨bU, hUf⟩, bV, hVf⟩ := hiii (walkZ hD RW) (fun _ => rfl)
   have hc1 : min cw₁ (min cu₂ (min ccube c₄)) ≤ cw₁ := min_le_left _ _
   have hc2 : min cw₁ (min cu₂ (min ccube c₄)) ≤ cu₂ := (min_le_right _ _).trans (min_le_left _ _)
@@ -300,7 +301,7 @@ theorem divergence_walks_T'' (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
     (fun q Φ => LinearMap.toContinuousLinearMap (HL (hWDir S hM hR hD q.1) ∘ₗ
       vectorCubeGreen hM hR hme heM hD hG Φ.U q.1 ∘ₗ HL (hWDir S hM hR hD q.1)))
     (fun q Φ => ContinuousLinearMap.ext fun _ => rfl)
-    (fun q Φ => LinearMap.toContinuousLinearMap (restrictBondsL (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))) ∘ₗ
+    (fun q Φ => LinearMap.toContinuousLinearMap (restrictBondsL (S.ef ⁻¹' ΩD) ∘ₗ
       ((HL (hWDir S hM hR hD q.1) * WalkLocal.Asop S hG Φ.U - WalkLocal.Asop S hG Φ.U * HL (hWDir S hM hR hD q.1)) -
         HL (hWDir S hM hR hD q.1) * vectorCubeProjectionPart hM hR hme heM hD hG Φ.U q.1) ∘ₗ
       vectorCubeGreen hM hR hme heM hD hG Φ.U q.1 ∘ₗ HL (hWDir S hM hR hD q.1)))
@@ -365,7 +366,7 @@ theorem divergence_walks_T'' (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
   rw [hid]
   abel
 
-/-- **`lem:divergence-walks`** (core l. 10078) at `Ω_D = 𝕋`, from `divergence_walks_T''`. -/
+/-- **`lem:divergence-walks`** (core l. 10078) on a wide Dirichlet domain `Ω_D`, from `divergence_walks_T''`. -/
 theorem divergence_walks_T' (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) : DivergenceWalksStatementT' G hG := by
   intro R₀ h28 β hβ0 hβ1 RW hRW
@@ -373,7 +374,7 @@ theorem divergence_walks_T' (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.L
   refine ⟨m₀, e₀, mw, au, cu, δ₀, h1, h2, h3, fun mM => ?_⟩
   obtain ⟨CG, hC⟩ := h mM
   refine ⟨CG, ?_⟩
-  intro S hSL hmM hM hR e m' hme heM a1 a2 a3 a4 a5 a6 a7 a8 a9 hD
+  intro S hSL hmM hM hR e m' hme heM a1 a2 a3 a4 a5 a6 a7 a8 a9 ΩD hD hWD
   obtain ⟨b, -, -, hl, -, -, f, x⟩ := hC S hSL hmM hM hR hme heM a1 a2 a3 a4 a5 a6 a7 a8 a9 hD
   exact ⟨b, hl, f, x⟩
 

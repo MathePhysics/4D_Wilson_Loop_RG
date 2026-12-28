@@ -207,6 +207,60 @@ lemma plaqIn_swap {n : ℕ} {R : Set (Site n)} {a b : Fin 4} {y : Site n} (h : L
     LatticePaths.PlaqIn R b a y :=
   ⟨h.1, h.2.2.1, h.2.1, by have := h.2.2.2; rwa [add_right_comm] at this⟩
 
+/-- **A background which is regular near `Ω_{n+1}`**: its values lie in `G`, the bounds `eq:base-field-bounds` hold on a set
+`W`, and `W` contains the sites at distance less than `5a_{n+1}` from `Ω_{n+1}`. -/
+structure RegularNear (S : SeqDom) (n : ℕ) (W : Set (Site (SequenceAverages.N0 S)))
+    (U : Config N (SequenceAverages.N0 S)) (α : ℝ) : Prop where
+  gauge : LatticeKappa.IsGField G U
+  bounds : RetainedBaseFieldBounds (S := S) hG W U α
+  near : ∀ z, ∀ Y ∈ S.Ω (n + 1), dist (S.ef z) Y < 5 * sp S.L S.k (n + 1) → z ∈ W
+
+omit [NeZero N] in
+/-- A field which is regular on the torus is regular near every layer. -/
+theorem regularNear_of_regularField {S : SeqDom} (n : ℕ) {U : Config N (SequenceAverages.N0 S)} {α : ℝ} (hα : 0 ≤ α)
+    (hU : RetainedGauge.RegularField S hG U α) : RegularNear hG S n Set.univ U α :=
+  ⟨hU.1, RetainedSmallField.regularField_baseBounds S U hα hU, fun _ _ _ _ => Set.mem_univ _⟩
+
+/-- **The averages near `Ω_{n+1}` have values in `G`**: at a bond of `T^{(n)}` whose level point lies within `D` of a point of
+`Ω_{n+1}`, `D + (3/2)a_n < 5a_{n+1}`. -/
+theorem averaged_mem_G_near [NeZero N] {S : SeqDom} {n : ℕ} {W : Set (Site (SequenceAverages.N0 S))}
+    {U : Config N (SequenceAverages.N0 S)} {α₀ ε : ℝ} (hU : RegularNear hG S n W U α₀)
+    (hRegional : RetainedRegionalRegularAverages.RegionalAveragesAt G (hS S) ε) (hα₀ : 0 ≤ α₀)
+    (hαε : (S.L : ℝ) ^ 2 * α₀ ≤ ε) (hRM5 : (5 : ℝ) * S.L ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)) (hn : n < S.k)
+    (z : Site (nn (hS S) S.mT S.k n)) (ρ : Fin 4) {Y : Tor (ellT S.L S.mT)} (hY : Y ∈ S.Ω (n + 1))
+    (hd : dist (RetainedGauge.levelPoint S n z) Y + 3 / 2 * sp S.L S.k n < 5 * sp S.L S.k (n + 1)) :
+    RetainedGauge.averaged S U n ρ z ∈ G.carrier := by
+  cases n with
+  | zero => exact hU.gauge ρ z
+  | succ j =>
+    have hj : j < S.k := (Nat.lt_succ_self j).trans hn
+    refine (RetainedStraddlingRegularity.retained_parent_region_regular_at_scale_of_local_plaquettes S hG U hRegional hU.gauge
+      hα₀ hαε hj z ρ (Nat.le_succ j) (W ∩ S.ef ⁻¹' S.Ω (j + 1)) (fun x hx => ?_)
+      (fun ν κ x _ hP => (hU.bounds (j + 1) hn.le).1 ν κ x hP)).1
+    have h1 := RetainedStraddlingRegularity.parentRegionSite_distance S hj ρ z x hx
+    have h2 := dist_triangle (S.ef (RetainedStraddlingRegularity.parentRegionSite S j z x))
+      (RetainedGauge.levelPoint S (j + 1) z) Y
+    have h3 : dist (S.ef (RetainedStraddlingRegularity.parentRegionSite S j z x)) Y < 5 * sp S.L S.k (j + 1 + 1) := by
+      linarith only [h1, h2, hd]
+    exact ⟨hU.near _ Y hY h3, by simpa using S.layer_bonds_i hRM5 (Nat.succ_le_of_lt hn) hY h3⟩
+
+omit [NeZero N] in
+/-- A plaquette containing a bond lies within `2a₀` of the first end of the bond. -/
+lemma contains_in_ball (S : SeqDom) {x : Site (SequenceAverages.N0 S)} {μ μ' ν' : Fin 4} {y : Site (SequenceAverages.N0 S)}
+    (hc : CoreLean.Contains μ' ν' y μ x) :
+    LatticePaths.PlaqIn {z | dist (S.ef z) (S.ef x) ≤ 2 * a0 S} μ' ν' y := by
+  rcases hc with ⟨-, hy | hy⟩ | ⟨-, hy | hy⟩
+  · subst hy
+    exact RetainedGauge.current_stencil_in_ball y ν' μ' (Finset.mem_insert_self _ _)
+  · have e : y = x - unit _ ν' := by rw [← hy]; simp
+    subst e
+    exact plaqIn_swap (RetainedGauge.current_stencil_in_ball x μ' ν' (by simp))
+  · have e : y = x - unit _ μ' := by rw [← hy]; simp
+    subst e
+    exact RetainedGauge.current_stencil_in_ball x ν' μ' (by simp)
+  · subst hy
+    exact plaqIn_swap (RetainedGauge.current_stencil_in_ball y μ' ν' (Finset.mem_insert_self _ _))
+
 omit [NeZero N] in
 /-- A plaquette containing a bond whose first end lies in `Ω_j` lies in `Ω_{j−1}` (`4L ≤ RM`). -/
 lemma contains_in_previous (S : SeqDom) (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) {j : ℕ} (hj : j ≤ S.k)
@@ -228,20 +282,24 @@ lemma contains_in_previous (S : SeqDom) (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) {j 
 
 omit [NeZero N] in
 /-- **The plaquette bounds of `hessP_l2_le`** from the regularity of `U`: every plaquette containing the bond `(μ, x)`
-satisfies `‖U(p) − 1‖ ≤ 1/2` and `|U(p) − 1| ≤ L²α(a₀/a(x))²`, `a(x)` the spacing of the layer of `x`. -/
+satisfies `‖U(p) − 1‖ ≤ 1/2` and `|U(p) − 1| ≤ L²α(a₀/a(x))²`, `a(x)` the spacing of the layer of `x`. The bounds hold on
+`W`, and `W` contains the sites within `2a₀` of `x`. -/
 theorem hPl_of_regular (S : SeqDom) (U : Config N (SequenceAverages.N0 S)) {α : ℝ}
-    (hU : RetainedGauge.RegularField S hG U α) (hα : 0 ≤ α) (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+    {W E : Set (Site (SequenceAverages.N0 S))} (hU : RetainedBaseFieldBounds (S := S) hG W U α)
+    (hE : ∀ x ∈ E, ∀ z, dist (S.ef z) (S.ef x) ≤ 2 * a0 S → z ∈ W) (hα : 0 ≤ α) (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
     (hsm : Real.sqrt N * α ≤ 1 / 2) :
-    ∀ (μ : Fin 4) (x : Site (SequenceAverages.N0 S)) μ' ν' y, μ' < ν' → CoreLean.Contains μ' ν' y μ x →
+    ∀ (μ : Fin 4) (x : Site (SequenceAverages.N0 S)), x ∈ E → ∀ μ' ν' y, μ' < ν' → CoreLean.Contains μ' ν' y μ x →
       ‖(plaq U μ' ν' y : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 1 / 2 ∧
         hs ((plaq U μ' ν' y : Matrix (Fin N) (Fin N) ℂ) - 1) ≤
           ((S.L : ℝ) ^ 2 * α) * (a0 S / vectorBlockSpacing S x) ^ 2 := by
-  intro μ x μ' ν' y hlt hc
+  intro μ x hxE μ' ν' y hlt hc
   have hj : S.toDomSeq.sc x ≤ S.k := S.toDomSeq.sc_le x
   have hj' : S.toDomSeq.sc x - 1 ≤ S.k := (Nat.sub_le _ _).trans hj
   have hx : S.ef x ∈ S.Ω (S.toDomSeq.sc x) := S.ef_mem_sc x
   have hP := contains_in_previous S hRM hj hx hc
-  have hb := (hU.2 (S.toDomSeq.sc x - 1) hj').1 μ' ν' y (ne_of_lt hlt) hP
+  have hB := contains_in_ball S hc
+  have hb := (hU (S.toDomSeq.sc x - 1) hj').1 μ' ν' y ⟨⟨hE x hxE _ hB.1, hP.1⟩, ⟨hE x hxE _ hB.2.1, hP.2.1⟩,
+    ⟨hE x hxE _ hB.2.2.1, hP.2.2.1⟩, ⟨hE x hxE _ hB.2.2.2, hP.2.2.2⟩⟩
   have hsp : 0 < sp S.L S.k (S.toDomSeq.sc x - 1) := Lattices.sp_pos S.Lpos _
   have ha : vectorBlockSpacing S x ≤ (S.L : ℝ) * sp S.L S.k (S.toDomSeq.sc x - 1) := by
     have h := S.sp_mono (show S.toDomSeq.sc x ≤ (S.toDomSeq.sc x - 1) + 1 by omega)
@@ -327,6 +385,24 @@ lemma sum_dB_weighted_le (T : SeqDom) {δ : ℝ} (hδ : 0 < δ)
         mul_le_mul_of_nonneg_left (sum_dB_le T (by linarith) hRM q) (by positivity)
     _ = _ := by ring
 
+/-- The bounds of a regular field for the new sequence are bounds for the old sequence, whose domains are those of the
+new sequence up to `n` and empty above. -/
+theorem _root_.CoreLean.WalkFamilies.baseFieldBounds_oldSeq {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) (n : ℕ)
+    {W : Set (Site (SequenceAverages.N0 S))} {U : Config N (SequenceAverages.N0 S)} {α : ℝ}
+    (hreg : RetainedBaseFieldBounds (S := S) hG W U α) : RetainedBaseFieldBounds (S := oldSeq S n) hG W U α := by
+  intro j hj
+  by_cases hjn : j ≤ n
+  · have e : (oldSeq S n).toDomSeq.Ω j = S.toDomSeq.Ω j := by
+      change S.ef ⁻¹' (oldSeq S n).Ω j = S.ef ⁻¹' S.Ω j
+      rw [oldSeq_Ω_le S hjn]
+    rw [e]
+    exact hreg j hj
+  · have e : ∀ x, x ∉ (oldSeq S n).toDomSeq.Ω j := fun x hx => by
+      change S.ef x ∈ (oldSeq S n).Ω j at hx
+      rw [oldSeq_Ω_gt S (by omega)] at hx
+      exact hx
+    exact ⟨fun μ ν x hP => absurd hP.1.2 (e x), fun μ x hx => absurd hx.2 (e x)⟩
+
 omit [NeZero N] in
 /-- **Regularity for the old sequence** (the remark after `def:step-setting`): the domains of `oldSeq S n` are those
 of `S` up to the index `n` and empty above, so the bounds of `RegularField S` contain those of `RegularField
@@ -351,12 +427,15 @@ lemma box_in_previous (S : SeqDom) (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) {n : ℕ
     (y : Site (nn (hS S) S.mT S.k n)) {w : Tor (ellT S.L S.mT)} (hw : w ∈ S.Ω n)
     (hwy : dist (RetainedGauge.levelPoint S n y) w ≤ sp S.L S.k n) (m : Fin 4 → ℤ)
     (hm : ∀ σ, (m σ).natAbs ≤ 3 * Hs (hS S) n + 2) :
-    S.ef (LatticePaths.ofs (SFCov.ups (hS S) S.mT S.k n y) m) ∈ S.Ω (n - 1) := by
-  refine S.layer_bonds_i_four hRM hn hw ((dist_triangle _ (RetainedGauge.levelPoint S n y) w).trans ?_)
+    S.ef (LatticePaths.ofs (SFCov.ups (hS S) S.mT S.k n y) m) ∈ S.Ω (n - 1) ∧
+      dist (S.ef (LatticePaths.ofs (SFCov.ups (hS S) S.mT S.k n y) m)) (RetainedGauge.levelPoint S n y) ≤
+        2 * sp S.L S.k n := by
   have e0 : S.ef (SFCov.ups (hS S) S.mT S.k n y) = RetainedGauge.levelPoint S n y :=
     RetainedGauge.levelPoint_ups S hn y
   suffices hb : dist (S.ef (LatticePaths.ofs (SFCov.ups (hS S) S.mT S.k n y) m))
-      (RetainedGauge.levelPoint S n y) ≤ 2 * sp S.L S.k n by linarith
+      (RetainedGauge.levelPoint S n y) ≤ 2 * sp S.L S.k n from
+    ⟨S.layer_bonds_i_four hRM hn hw ((dist_triangle _ (RetainedGauge.levelPoint S n y) w).trans
+      (by linarith only [hb, hwy, Lattices.sp_pos (k := S.k) S.Lpos n])), hb⟩
   rw [← e0, dist_eq_norm, Lattices.norm_emb_sub S.Lpos (SequenceAverages.N0_eq S)]
   have hd : Blocks.dinf (LatticePaths.ofs (SFCov.ups (hS S) S.mT S.k n y) m) (SFCov.ups (hS S) S.mT S.k n y) ≤
       3 * Hs (hS S) n + 2 := by
@@ -405,8 +484,9 @@ omit [NeZero N] in
 /-- **The plaquettes of a box `R(p')`** (the hypothesis of `plaq_gauge_hyps`): for a site `y` of the level `n` whose
 level point lies in `Ω_n`, every plaquette with corners in `R(p')` satisfies `|U(p) − 1| ≤ α(a₀/a_{n−1})²`. -/
 lemma box_plaq_bound (S : SeqDom) (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) {n : ℕ} (hn : n ≤ S.k)
-    {U : Config N (SequenceAverages.N0 S)} {α : ℝ} (hU : RetainedGauge.RegularField S hG U α) (hα : 0 ≤ α)
-    (y : Site (nn (hS S) S.mT S.k n)) {w : Tor (ellT S.L S.mT)} (hw : w ∈ S.Ω n)
+    {U : Config N (SequenceAverages.N0 S)} {α : ℝ} {W : Set (Site (SequenceAverages.N0 S))}
+    (hU : RetainedBaseFieldBounds (S := S) hG W U α) (hα : 0 ≤ α) (y : Site (nn (hS S) S.mT S.k n))
+    (hW : ∀ z, dist (S.ef z) (RetainedGauge.levelPoint S n y) ≤ 2 * sp S.L S.k n → z ∈ W) {w : Tor (ellT S.L S.mT)} (hw : w ∈ S.Ω n)
     (hwy : dist (RetainedGauge.levelPoint S n y) w ≤ sp S.L S.k n) (μ ν : Fin 4) :
     ∀ μ' ν' x, LatticePaths.PlaqIn (LatticePaths.boxR (SFCov.ups (hS S) S.mT S.k n y) (loR (Hs (hS S) n))
         (hiR (Hs (hS S) n) μ ν)) μ' ν' x →
@@ -420,13 +500,13 @@ lemma box_plaq_bound (S : SeqDom) (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) {n : ℕ}
       simp [hs, hs2, ntr]
     rw [h0]; positivity
   have hin : ∀ z ∈ LatticePaths.boxR (SFCov.ups (hS S) S.mT S.k n y) (loR (Hs (hS S) n)) (hiR (Hs (hS S) n) μ ν),
-      z ∈ S.ef ⁻¹' S.Ω (n - 1) := by
+      z ∈ W ∩ S.ef ⁻¹' S.Ω (n - 1) := by
     rintro z ⟨m, hm, rfl⟩
-    refine box_in_previous S hRM hn y hw hwy m fun σ => ?_
+    refine (fun h => ⟨hW _ h.2, h.1⟩) (box_in_previous S hRM hn y hw hwy m fun σ => ?_)
     have h := hm σ
     simp only [loR, hiR] at h
     split_ifs at h <;> omega
-  exact (hU.2 (n - 1) ((Nat.sub_le _ _).trans hn)).1 μ' ν' x hμν
+  exact (hU (n - 1) ((Nat.sub_le _ _).trans hn)).1 μ' ν' x
     ⟨hin _ hP.1, hin _ hP.2.1, hin _ hP.2.2.1, hin _ hP.2.2.2⟩
 
 omit [NeZero N] in
@@ -470,8 +550,8 @@ theorem hcirc_step (h : ℕ) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh1 : 1 ≤
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 4 * S.L ≤ S.R * S.L ^ S.mM →
       ∀ (ΩD : Set (Tor (ellT (oldSeq S n).L (oldSeq S n).mT))),
       (∀ z, (∃ Y₀ ∈ S.Ω (n + 1), dist z Y₀ ≤ 3 * sp S.L S.k (n + 1)) → z ∈ ΩD) →
-      ∀ (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α : ℝ}, 0 ≤ α →
-      RetainedGauge.RegularField S hG U α → α ≤ c₀ →
+      ∀ (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α : ℝ} {W : Set (Site (SequenceAverages.N0 S))}, 0 ≤ α →
+      RegularNear hG S n W U α → α ≤ c₀ →
       (∀ c : LBond (oldSeq S n),
         SFCov.QGood1 (hS S) S.mT S.k U c.scale c.1.2.2 (crd S c.scale c.1.2.1)) →
       ∀ (B : Form1 N (nn (hS S) S.mT S.k n)) (A : Form1 N (SequenceAverages.N0 (oldSeq S n))),
@@ -490,7 +570,7 @@ theorem hcirc_step (h : ℕ) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh1 : 1 ≤
   have hCt0 : 0 ≤ Ct := by rw [hCt]; positivity
   refine ⟨min (c / (Ct + 1)) (rA / (4 * Real.sqrt N * Lh ^ 2 + 1)), K * Ct ^ 2,
     lt_min (by positivity) (by positivity), by positivity, ?_⟩
-  intro S hSh n hn hnl hRM ΩD hΩD U α hα hU hαc hQG B A hB0 hQA hA
+  intro S hSh n hn hnl hRM ΩD hΩD U α W hα hU hαc hQG B A hB0 hQA hA
   subst hSh
   have hLS : Lh = (S.L : ℝ) := by rw [hLh]; exact CoreLean.SFBounds.Lr_hS S
   have hLS0 : (0 : ℝ) < S.L := by exact_mod_cast S.Lpos
@@ -538,7 +618,22 @@ theorem hcirc_step (h : ℕ) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh1 : 1 ≤
     have hμν : p.1 ≠ p.2.1 := by
       simp only [PsetC, Finset.mem_filter, Finset.mem_univ, true_and] at hp; exact hp.1
     obtain ⟨w, hw, hwy⟩ := retBond_near S ΩD (retBond_PsetC S hn hRM ΩD hΩD p hp p.1 p.2.2 (plaqBond_1 _ _ _))
-    have hbp := box_plaq_bound hG S hRM hn.le hU hα p.2.2 hw hwy p.1 p.2.1
+    -- the box lies near `Ω_{n+1}`
+    obtain ⟨_, hzD⟩ := retBond_PsetC S hn hRM {z | ∃ Y₀ ∈ S.Ω (n + 1), dist z Y₀ ≤ 3 * sp S.L S.k (n + 1)}
+      (fun _ h => h) p hp p.1 p.2.2 (plaqBond_1 _ _ _)
+    obtain ⟨Y₀, hY₀, hd₀⟩ : ∃ Y₀ ∈ S.Ω (n + 1), dist (RetainedGauge.levelPoint S n p.2.2) Y₀ ≤ 3 * sp S.L S.k (n + 1) :=
+      hzD.1
+    have hnearW : ∀ z, dist (S.ef z) (RetainedGauge.levelPoint S n p.2.2) ≤ 2 * sp S.L S.k n → z ∈ W := fun z hz =>
+      hU.near z Y₀ hY₀ (by
+        have h1 := dist_triangle (S.ef z) (RetainedGauge.levelPoint S n p.2.2) Y₀
+        have h2 : sp S.L S.k n < sp S.L S.k (n + 1) := by
+          have h3 : sp S.L S.k (n + 1) = (S.L : ℝ) * sp S.L S.k n := by unfold sp; rw [pow_succ]; ring
+          have h4 : (3 : ℝ) ≤ S.L := by exact_mod_cast S.three_le_L
+          have h5 := Lattices.sp_pos (k := S.k) S.Lpos n
+          have h6 := mul_le_mul_of_nonneg_right h4 h5.le
+          linarith only [h3, h5, h6]
+        linarith only [h1, h2, hz, hd₀])
+    have hbp := box_plaq_bound hG S hRM hn.le hU.bounds hα p.2.2 hnearW hw hwy p.1 p.2.1
     have hsz : (8 * (Hs (hS S) n : ℝ) + 2) * (α * (a0 S / sp S.L S.k (n - 1)) ^ 2) ≤
         4 * Lh ^ 2 * (Lh ^ n)⁻¹ * α := by nlinarith [mul_le_mul_of_nonneg_right hbox hα]
     have hr : Real.sqrt N * (8 * Hs (hS S) n + 2) * (α * (a0 S / sp S.L S.k (n - 1)) ^ 2) ≤ rA := by
@@ -555,12 +650,12 @@ theorem hcirc_step (h : ℕ) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh1 : 1 ≤
       rw [hCt]
       push_cast at e1 ⊢
       nlinarith [e1]
-    exact hgau S.mT S.k n hn.le U hU.1 p.1 p.2.1 hμν p.2.2 (α * (a0 S / sp S.L S.k (n - 1)) ^ 2) (Ct * α) h4
+    exact hgau S.mT S.k n hn.le U hU.gauge p.1 p.2.1 hμν p.2.2 (α * (a0 S / sp S.L S.k (n - 1)) ^ 2) (Ct * α) h4
       (by positivity) hbp hr hb
   choose! X hX using hgauge
   have hmain := hcirc S rfl hn hnl hRM ΩD hΩD U B A X
     (fun p => axialUR U (SFCov.ups (hS S) S.mT S.k n p.2.2) (Hs (hS S) n)) (Ct * α) hB0 hQA
-    (fun μ x => G.unitary _ (hU.1 μ x)) hA (fun p hp x => (hX p hp).1 x)
+    (fun μ x => G.unitary _ (hU.gauge μ x)) hA (fun p hp x => (hX p hp).1 x)
     (fun p hp κ z hb => by
       refine ⟨(hX p hp).2.1 κ z hb, ?_⟩
       obtain ⟨hlay, -⟩ := retBond_PsetC S hn hRM ΩD hΩD p hp κ z hb
@@ -615,10 +710,12 @@ theorem hcur_step (S : SeqDom) (n : ℕ) (hn : n < S.k) (ΩD : Set (Tor (ellT S.
       (1 / Complex.I : ℂ) • LogM (W : Matrix (Fin N) (Fin N) ℂ) ∈ G.lie)
     (hrM : 0 < rM) (B : Form1 N (nn (hS S) S.mT S.k n)) (hB : ∀ μ x, B μ x ∈ G.lie)
     (hB0 : ∀ σ z, (σ, z) ∉ bO S n → B σ z = 0)
-    {δ B₀ ε c : ℝ} {Bβ : ℝ → ℝ} (hB₀ : 0 ≤ B₀) (hε : 0 ≤ ε) (hc : 0 ≤ c)
-    (hK : WalkLocal.RetainedLandauMinimiserKernelBounds (S := oldSeq S n) (G := G) ΩD U U
-      (WalkLocal.dirichletH1 (S := oldSeq S n) hG ΩD U (current (aC (oldSeq S n)) hG U)) δ B₀ Bβ)
-    (hJ : ∀ i x, WalkLocal.vectorBlockSpacing (oldSeq S n) x ^ 3 * ‖current (aC (oldSeq S n)) hG U i x‖ ≤ ε)
+    {δ B₀ ε c : ℝ} (hB₀ : 0 ≤ B₀) (hε : 0 ≤ ε) (hc : 0 ≤ c)
+    (hcol : ∀ (p : BlockFormDirichlet.retainedLayerBonds (oldSeq S n) ΩD) (Z : Matrix (Fin N) (Fin N) ℂ), Z ∈ G.lieC →
+      ∀ (y : WalkLocal.Bp (oldSeq S n)) (x : Site (SequenceAverages.N0 (oldSeq S n))), x ∈ blockC (oldSeq S n) y → ∀ i,
+      ‖WalkLocal.dirichletH1 (S := oldSeq S n) hG ΩD U (current (aC (oldSeq S n)) hG U) (Pi.single p.val Z) i x‖ ≤
+        B₀ * Real.exp (-(δ / 2 * WalkLocal.dB (oldSeq S n) y (WalkLocal.layerInitialCenter p.val))) * ‖Z‖)
+    (hJ : ∀ i x, x ∈ bondsOf ((oldSeq S n).ef ⁻¹' ΩD) i → WalkLocal.vectorBlockSpacing (oldSeq S n) x ^ 3 * ‖current (aC (oldSeq S n)) hG U i x‖ ≤ ε)
     (hsum : ∀ q : WalkLocal.Bp (oldSeq S n), ∑ y : WalkLocal.Bp (oldSeq S n),
       Real.exp (-(δ / 2 * WalkLocal.dB (oldSeq S n) y q)) * WalkLocal.aB (oldSeq S n) y ≤
         c * WalkLocal.aB (oldSeq S n) q) :
@@ -628,80 +725,8 @@ theorem hcur_step (S : SeqDom) (n : ℕ) (hn : n < S.k) (ΩD : Set (Tor (ellT S.
       (64 * N * B₀ * c * (16 * Lr (hS S) ^ 3 / r0 (hS S) rM ^ 2)) * ε *
         ∑ b ∈ Finset.univ.filter (· ∈ bO S n), hs2 (B b.1 b.2) :=
   hcur_of_current S n B hB0 hB₀ hε hc
-    (unit_current_le hG S n hn ΩD U U (current (aC (oldSeq S n)) hG U) σ hh hm hrM B hB₀ hε hK
+    (unit_current_le_of_columns hG S n hn ΩD U (current (aC (oldSeq S n)) hG U) σ hh hm hrM B hB₀ hε hcol
       (hnu_step hG S n hn σ hh hm hGc hr hLog hrM B hB) hJ hsum)
-
-omit [NeZero N] in
-include hG in
-/-- **The plaquettes of `V^{(n)}` on the enlarged box of a bond of `𝖼(𝒪)`** (L9c): every plaquette of
-`V^{(n)} = M^n(U)` with corners in `B¹(c)` enlarged by one layer is at most `2α₀`, for `U` regular with the
-constant `α₀`. The blocks of order `n` of the corners of such a plaquette lie within `(5h + 9/2)a_n < 5a_{n+1}` of
-an end of `c` in `Ω_{n+1}`, hence in `Ω_n` (`5L ≤ RM`), where the plaquettes of `U` are at most `α₀(a₀/a_n)²`;
-`prop:regular-averages`(ii) at the plaquette (`plaq_average_at`). -/
-lemma enlarged_box_plaq [NeZero N] (S : SeqDom) {U : Config N (SequenceAverages.N0 S)} {α₀ ε : ℝ}
-    (hRegional : RetainedRegionalRegularAverages.RegionalPlaqAveragesAt G (hS S) ε)
-    (hU : RetainedGauge.RegularField S hG U α₀) (hα₀ : 0 ≤ α₀) (hαε : α₀ ≤ ε)
-    (hRM5 : (5 : ℝ) * S.L ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)) {n : ℕ} (hn : n < S.k)
-    (c : Fin 4 × Site (nn (hS S) S.mT S.k (n + 1))) (hc : c ∈ cO S n) :
-    ∀ μ' ν' x, LatticePaths.PlaqIn (LatticePaths.boxR (up (hS S) S.mT S.k n c.2) (loE (hS S)) (hiE (hS S) c.1))
-        μ' ν' x →
-      hs (((plaq (RetainedGauge.averaged S U n) μ' ν' x : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
-        Matrix (Fin N) (Fin N) ℂ) - 1) ≤ 2 * α₀ := by
-  intro μ' ν' z hP
-  obtain ⟨w, hw, hz⟩ := hP.1
-  subst hz
-  have hsp := Lattices.sp_pos (k := S.k) S.Lpos n
-  have hb : ∀ σ, |((w σ : ℤ) : ℝ)| ≤ 3 * (hS S : ℝ) + 2 := by
-    intro σ
-    have h1 := hw σ
-    simp only [loE, hiE] at h1
-    rw [abs_le]
-    have h2 : -(3 * (hS S : ℤ) + 2) ≤ w σ ∧ w σ ≤ 3 * (hS S : ℤ) + 2 := by
-      split_ifs at h1 <;> constructor <;> omega
-    constructor <;> exact_mod_cast (by first | exact h2.1 | exact h2.2)
-  have hd2 : dist (RetainedGauge.levelPoint S n (LatticePaths.ofs (up (hS S) S.mT S.k n c.2) w))
-      (RetainedGauge.levelPoint S (n + 1) c.2) ≤ (3 * (hS S : ℝ) + 2) * sp S.L S.k n := by
-    rw [← RetainedGauge.levelPoint_up S hn c.2, RetainedGauge.levelPoint_ofs S hn.le, dist_eq_norm,
-      add_sub_cancel_left]
-    refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun σ => ?_
-    refine (Lattices.norm_coe_le _).trans ?_
-    rw [abs_mul, abs_of_pos hsp]
-    exact mul_le_mul_of_nonneg_right (hb σ) hsp.le
-  have hspL : sp S.L S.k (n + 1) = (S.L : ℝ) * sp S.L S.k n := by unfold sp; rw [pow_succ]; ring
-  have hL : (S.L : ℝ) = 2 * (hS S : ℝ) + 1 := by exact_mod_cast SequenceAverages.L_eq S
-  have hh0 : (0 : ℝ) ≤ hS S := Nat.cast_nonneg _
-  refine RetainedStraddlingRegularity.plaq_average_at S U hRegional hU.1 hα₀ hαε hn.le
-    (LatticePaths.ofs (up (hS S) S.mT S.k n c.2) w) μ' ν' (S.ef ⁻¹' S.Ω n) ?_ ?_
-  · intro x hx
-    have hd1 := RetainedStraddlingRegularity.plaqRegion_dist S hn.le
-      (LatticePaths.ofs (up (hS S) S.mT S.k n c.2) w) x hx
-    have key : ∀ Y ∈ S.Ω (n + 1), dist (S.ef (RetainedStraddlingRegularity.plaqRegionSite S n
-        (LatticePaths.ofs (up (hS S) S.mT S.k n c.2) w) x)) Y < 5 * sp S.L S.k (n + 1) →
-        S.ef (RetainedStraddlingRegularity.plaqRegionSite S n
-          (LatticePaths.ofs (up (hS S) S.mT S.k n c.2) w) x) ∈ S.Ω n := fun Y hY hd => by
-      have := S.layer_bonds_i hRM5 (Nat.succ_le_of_lt hn) hY hd
-      simpa using this
-    rcases hc with hc | hc
-    · refine key _ hc ?_
-      have ht := dist_triangle (S.ef (RetainedStraddlingRegularity.plaqRegionSite S n
-        (LatticePaths.ofs (up (hS S) S.mT S.k n c.2) w) x))
-        (RetainedGauge.levelPoint S n (LatticePaths.ofs (up (hS S) S.mT S.k n c.2) w))
-        (RetainedGauge.levelPoint S (n + 1) c.2)
-      rw [hspL, hL]
-      nlinarith
-    · refine key _ hc ?_
-      have he := dist_ends_le S hn c.2 c.1
-      have ht := dist_triangle (S.ef (RetainedStraddlingRegularity.plaqRegionSite S n
-        (LatticePaths.ofs (up (hS S) S.mT S.k n c.2) w) x))
-        (RetainedGauge.levelPoint S n (LatticePaths.ofs (up (hS S) S.mT S.k n c.2) w))
-        (RetainedGauge.levelPoint S (n + 1) c.2)
-      have ht2 := dist_triangle (S.ef (RetainedStraddlingRegularity.plaqRegionSite S n
-        (LatticePaths.ofs (up (hS S) S.mT S.k n c.2) w) x))
-        (RetainedGauge.levelPoint S (n + 1) c.2) (RetainedGauge.levelPoint S (n + 1) (c.2 + unit _ c.1))
-      rw [hspL, hL] at he ⊢
-      nlinarith
-  · intro ν' κ x hne hP'
-    exact (hU.2 n hn.le).1 ν' κ x hne hP'
 
 omit [NeZero N] in
 /-- The level point of `ofs z₀ v` is within `D·a_n` of that of `z₀` when `|v_σ| ≤ D`. -/
@@ -727,25 +752,27 @@ omit [NeZero N] in
 include hG in
 /-- **The plaquettes of `V^{(n)}` near `Ω_{n+1}`**: at a site of `T^{(n)}` whose level point is within `D` of a point
 of `Ω_{n+1}`, with `D + (3/2)a_n < 5a_{n+1}`, every plaquette of `V^{(n)} = M^n(U)` is at most `2α₀`. -/
-lemma near_plaq [NeZero N] (S : SeqDom) {U : Config N (SequenceAverages.N0 S)} {α₀ ε : ℝ}
+lemma near_plaq [NeZero N] (S : SeqDom) {U : Config N (SequenceAverages.N0 S)} {α₀ ε : ℝ} {n : ℕ}
+    {W : Set (Site (SequenceAverages.N0 S))}
     (hRegional : RetainedRegionalRegularAverages.RegionalPlaqAveragesAt G (hS S) ε)
-    (hU : RetainedGauge.RegularField S hG U α₀) (hα₀ : 0 ≤ α₀) (hαε : α₀ ≤ ε)
-    (hRM5 : (5 : ℝ) * S.L ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)) {n : ℕ} (hn : n < S.k)
+    (hU : RegularNear hG S n W U α₀) (hα₀ : 0 ≤ α₀) (hαε : α₀ ≤ ε)
+    (hRM5 : (5 : ℝ) * S.L ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)) (hn : n < S.k)
     (z : Site (nn (hS S) S.mT S.k n)) {Y : Tor (ellT S.L S.mT)} (hY : Y ∈ S.Ω (n + 1))
     (hd : dist (RetainedGauge.levelPoint S n z) Y + 3 / 2 * sp S.L S.k n < 5 * sp S.L S.k (n + 1))
     (μ' ν' : Fin 4) :
     hs (((plaq (RetainedGauge.averaged S U n) μ' ν' z : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
       Matrix (Fin N) (Fin N) ℂ) - 1) ≤ 2 * α₀ := by
-  refine RetainedStraddlingRegularity.plaq_average_at S U hRegional hU.1 hα₀ hαε hn.le z μ' ν'
-    (S.ef ⁻¹' S.Ω n) ?_ ?_
+  refine RetainedStraddlingRegularity.plaq_average_at S U hRegional hU.gauge hα₀ hαε hn.le z μ' ν'
+    (W ∩ S.ef ⁻¹' S.Ω n) ?_ ?_
   · intro x hx
     have hd1 := RetainedStraddlingRegularity.plaqRegion_dist S hn.le z x hx
-    refine near_in_Ωn S hRM5 hn hY ?_
     have ht := dist_triangle (S.ef (RetainedStraddlingRegularity.plaqRegionSite S n z x))
       (RetainedGauge.levelPoint S n z) Y
-    linarith
-  · intro ν'' κ x hne hP'
-    exact (hU.2 n hn.le).1 ν'' κ x hne hP'
+    have hlt := (show dist (S.ef (RetainedStraddlingRegularity.plaqRegionSite S n z x)) Y < 5 * sp S.L S.k (n + 1) by
+      linarith only [ht, hd1, hd])
+    exact ⟨hU.near _ Y hY hlt, near_in_Ωn S hRM5 hn hY hlt⟩
+  · intro ν'' κ x _ hP'
+    exact (hU.bounds n hn.le).1 ν'' κ x hP'
 
 omit [NeZero N] in
 /-- The plaquettes of `gExt V` are those of `V` where the four bonds have values in `G`. -/
@@ -779,12 +806,13 @@ on the bonds of the enlarged box of `c`. The axial gauge is that of `enlarged_ax
 agrees with `V^{(n)}` on the box (its bonds have an end in `Ω_n`), the plaquettes there being at most `2α₀`
 (`near_plaq`); `A` is taken zero off the bonds of the box. -/
 theorem pair_gauge_step [NeZero N] (hGc : IsClosed G.mats) :
-    ∃ rA : ℝ, 0 < rA ∧ ∀ (S : SeqDom) {U : Config N (SequenceAverages.N0 S)} {α₀ ε ε₂ : ℝ},
+    ∃ rA : ℝ, 0 < rA ∧ ∀ (S : SeqDom) {U : Config N (SequenceAverages.N0 S)} {α₀ ε ε₂ : ℝ} {n : ℕ}
+      {W : Set (Site (SequenceAverages.N0 S))},
       RetainedRegionalRegularAverages.RegionalPlaqAveragesAt G (hS S) ε →
       RetainedRegionalRegularAverages.RegionalAveragesAt G (hS S) ε₂ →
-      RetainedGauge.RegularField S hG U α₀ → 0 ≤ α₀ → α₀ ≤ ε → (S.L : ℝ) ^ 2 * α₀ ≤ ε₂ →
+      RegularNear hG S n W U α₀ → 0 ≤ α₀ → α₀ ≤ ε → (S.L : ℝ) ^ 2 * α₀ ≤ ε₂ →
       4 * S.L ≤ S.R * S.L ^ S.mM → (5 : ℝ) * S.L ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-      ∀ {n : ℕ}, n < S.k → 4 * hS S + 8 ≤ nn (hS S) S.mT S.k n →
+      n < S.k → 4 * hS S + 8 ≤ nn (hS S) S.mT S.k n →
       Real.sqrt N * (6 * hS S + 5) * (2 * α₀) ≤ rA →
       ∀ c ∈ cO S n, ∃ (u : Site (nn (hS S) S.mT S.k n) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
         (A : Form1 N (nn (hS S) S.mT S.k n)),
@@ -796,7 +824,7 @@ theorem pair_gauge_step [NeZero N] (hGc : IsClosed G.mats) :
   classical
   obtain ⟨rA, hrA, hax⟩ := enlarged_axial_gauge G hGc
   refine ⟨rA, hrA, ?_⟩
-  intro S U α₀ ε ε₂ hReg hReg2 hU hα₀ hαε hαε₂ hRM4 hRM5 n hn hn8 hr c hc
+  intro S U α₀ ε ε₂ n W hReg hReg2 hU hα₀ hαε hαε₂ hRM4 hRM5 hn hn8 hr c hc
   set V := RetainedGauge.averaged S U n with hV
   set y := up (hS S) S.mT S.k n c.2 with hy
   obtain ⟨Y, hY, hdY⟩ := cO_near S hn hc
@@ -826,10 +854,10 @@ theorem pair_gauge_step [NeZero N] (hGc : IsClosed G.mats) :
   have hGbond : ∀ m : Fin 4 → ℤ, (∀ σ, |((m σ : ℤ) : ℝ)| ≤ 3 * (hS S : ℝ) + 2) →
       ∀ ρ, V ρ (LatticePaths.ofs y m) ∈ G.carrier := by
     intro m hm ρ
-    have hin : RetainedGauge.levelPoint S n (LatticePaths.ofs y m) ∈ S.Ω n :=
-      near_in_Ωn S hRM5 hn hY (by rw [hspL]; nlinarith [hnear m hm])
-    exact RetainedStraddlingRegularity.retained_average_mem_G_on_domain_bond S hG U hReg2 hU hα₀ hαε₂ hRM4 hn.le
-      _ ρ (Or.inl hin)
+    have h1 : (1 : ℝ) ≤ hS S := by
+      exact_mod_cast (by have := S.three_le_L; have := SequenceAverages.L_eq S; omega : 1 ≤ hS S)
+    have h2 := mul_le_mul_of_nonneg_right h1 hsp.le
+    exact averaged_mem_G_near hG hU hReg2 hα₀ hαε₂ hRM5 hn _ ρ hY (by rw [hspL]; linarith only [hnear m hm, h2, hsp])
   -- the plaquettes of `gExt V` on the enlarged box
   have hplaq : ∀ μ' ν' x, LatticePaths.PlaqIn (LatticePaths.boxR y (loE (hS S)) (hiE (hS S) c.1)) μ' ν' x →
       hs (((plaq (gExt G V) μ' ν' x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ 2 * α₀ := by
@@ -875,12 +903,13 @@ in `Ω_{n+1}`; the bonds of `V^{(n)}` near the block have values in `G`, so `B̃
 (`trans_local`), whose quotients are small by `quotG_small` (plaquettes at most `2α₀`, `near_plaq`), and
 `Btil_mem_lie` applies. The number `c₀` depends on `L` and `G` only. -/
 theorem Btil_real_step [NeZero N] (hGc : IsClosed G.mats) (h : ℕ) :
-    ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ (S : SeqDom), hS S = h → ∀ {U : Config N (SequenceAverages.N0 S)} {α₀ ε ε₂ : ℝ},
+    ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ (S : SeqDom), hS S = h → ∀ {U : Config N (SequenceAverages.N0 S)} {α₀ ε ε₂ : ℝ} {n : ℕ}
+      {W : Set (Site (SequenceAverages.N0 S))},
       RetainedRegionalRegularAverages.RegionalPlaqAveragesAt G (hS S) ε →
       RetainedRegionalRegularAverages.RegionalAveragesAt G (hS S) ε₂ →
-      RetainedGauge.RegularField S hG U α₀ → 0 ≤ α₀ → α₀ ≤ ε → (S.L : ℝ) ^ 2 * α₀ ≤ ε₂ →
+      RegularNear hG S n W U α₀ → 0 ≤ α₀ → α₀ ≤ ε → (S.L : ℝ) ^ 2 * α₀ ≤ ε₂ →
       4 * S.L ≤ S.R * S.L ^ S.mM → (5 : ℝ) * S.L ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-      ∀ {n : ℕ}, n < S.k → 4 * hS S + 4 ≤ nn (hS S) S.mT S.k n → α₀ ≤ c₀ →
+      n < S.k → 4 * hS S + 4 ≤ nn (hS S) S.mT S.k n → α₀ ≤ c₀ →
       ∀ B : Form1 N (nn (hS S) S.mT S.k n), (∀ μ z, B μ z ∈ G.lie) →
       (∀ σ z, (σ, z) ∉ bO S n → B σ z = 0) →
       ∀ w x, Btil (RetainedGauge.averaged S U n) (up (hS S) S.mT S.k n w) (hS S) x B ∈ G.lie := by
@@ -888,7 +917,7 @@ theorem Btil_real_step [NeZero N] (hGc : IsClosed G.mats) (h : ℕ) :
   obtain ⟨r, hr, hBt⟩ := Btil_mem_lie G hGc
   obtain ⟨cq, hcq, hQs⟩ := RelativeAverage.quotG_small (N := N) (half_pos hr) h 0
   refine ⟨cq / 2, by positivity, ?_⟩
-  intro S hSh U α₀ ε ε₂ hReg hReg2 hU hα₀ hαε hαε₂ hRM4 hRM5 n hn hnn hαc B hB hB0 w x
+  intro S hSh U α₀ ε ε₂ n W hReg hReg2 hU hα₀ hαε hαε₂ hRM4 hRM5 hn hnn hαc B hB hB0 w x
   subst hSh
   set V := RetainedGauge.averaged S U n with hV
   have hn2 : 4 * hS S + 2 ≤ nn (hS S) S.mT S.k n := by omega
@@ -929,10 +958,10 @@ theorem Btil_real_step [NeZero N] (hGc : IsClosed G.mats) (h : ℕ) :
     have hGb : ∀ v : Fin 4 → ℤ, (∀ σ, |((v σ : ℤ) : ℝ)| ≤ 3 * (hS S : ℝ) + 2) →
         ∀ ρ', V ρ' (LatticePaths.ofs y v) ∈ G.carrier := by
       intro v hv ρ'
-      have hin : RetainedGauge.levelPoint S n (LatticePaths.ofs y v) ∈ S.Ω n :=
-        near_in_Ωn S hRM5 hn hY (by rw [hspL]; nlinarith [hnear v hv])
-      exact RetainedStraddlingRegularity.retained_average_mem_G_on_domain_bond S hG U hReg2 hU hα₀ hαε₂ hRM4 hn.le
-        _ ρ' (Or.inl hin)
+      have h1 : (1 : ℝ) ≤ hS S := by
+        exact_mod_cast (by have := S.three_le_L; have := SequenceAverages.L_eq S; omega : 1 ≤ hS S)
+      have h2 := mul_le_mul_of_nonneg_right h1 hsp.le
+      exact averaged_mem_G_near hG hU hReg2 hα₀ hαε₂ hRM5 hn _ ρ' hY (by rw [hspL]; linarith only [hnear v hv, h2, hsp])
     have hBm3 : ∀ z', AxialReference.Bm y (hS S) z' →
         ∀ σ, |((AxialReference.rep y (hS S) z' σ : ℤ) : ℝ)| ≤ 3 * (hS S : ℝ) + 2 := fun z' hz' σ =>
       (hBmb z' hz' σ).trans (by linarith)
@@ -995,12 +1024,13 @@ regular with the constant `α₀ ≤ c₀` and `B` with values in `𝔤`, vanish
 `γ' = 1/(30·2¹⁷L¹⁶)`, `K = 1024NC_err/30` (`pairs_sum`, with the gauges `pair_gauge_step` and `B̃ ∈ 𝔤`
 `Btil_real_step`). The number `c₀` depends on `L` and `G` only. -/
 theorem hpairs_step [NeZero N] (hGc : IsClosed G.mats) (h : ℕ) (hh1 : 1 ≤ h) :
-    ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ (S : SeqDom), hS S = h → ∀ {U : Config N (SequenceAverages.N0 S)} {α₀ ε ε₂ : ℝ},
+    ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ (S : SeqDom), hS S = h → ∀ {U : Config N (SequenceAverages.N0 S)} {α₀ ε ε₂ : ℝ} {n : ℕ}
+      {W : Set (Site (SequenceAverages.N0 S))},
       RetainedRegionalRegularAverages.RegionalPlaqAveragesAt G (hS S) ε →
       RetainedRegionalRegularAverages.RegionalAveragesAt G (hS S) ε₂ →
-      RetainedGauge.RegularField S hG U α₀ → 0 ≤ α₀ → α₀ ≤ ε → (S.L : ℝ) ^ 2 * α₀ ≤ ε₂ →
+      RegularNear hG S n W U α₀ → 0 ≤ α₀ → α₀ ≤ ε → (S.L : ℝ) ^ 2 * α₀ ≤ ε₂ →
       4 * S.L ≤ S.R * S.L ^ S.mM → (5 : ℝ) * S.L ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-      ∀ {n : ℕ}, n < S.k → 4 * hS S + 8 ≤ nn (hS S) S.mT S.k n → S.Ω (n + 2) = ∅ → α₀ ≤ c₀ →
+      n < S.k → 4 * hS S + 8 ≤ nn (hS S) S.mT S.k n → S.Ω (n + 2) = ∅ → α₀ ≤ c₀ →
       ∀ B : Form1 N (nn (hS S) S.mT S.k n), (∀ μ z, B μ z ∈ G.lie) →
       (∀ σ z, (σ, z) ∉ bO S n → B σ z = 0) →
       (∀ c ∈ cO S n, Qt (RetainedGauge.averaged S U n) (up (hS S) S.mT S.k n c.2) c.1 (hS S) B = 0) →
@@ -1019,7 +1049,7 @@ theorem hpairs_step [NeZero N] (hGc : IsClosed G.mats) (h : ℕ) (hh1 : 1 ≤ h)
     simp only [hm, lt_min_iff]
     exact ⟨⟨by norm_num, by positivity⟩, by unfold Lr; positivity, one_pos⟩
   refine ⟨min (min cB (rA / (2 * K₀ + 1))) (m / (Real.pi * K₀ + 1)), by positivity, ?_⟩
-  intro S hSh U α₀ ε ε₂ hReg hReg2 hU hα₀ hαε hαε₂ hRM4 hRM5 n hn hn8 hΩ2 hαc B hB hB0 hQ
+  intro S hSh U α₀ ε ε₂ n W hReg hReg2 hU hα₀ hαε hαε₂ hRM4 hRM5 hn hn8 hΩ2 hαc B hB hB0 hQ
   subst hSh
   have hαB : α₀ ≤ cB := hαc.trans ((min_le_left _ _).trans (min_le_left _ _))
   have hαr : α₀ ≤ rA / (2 * K₀ + 1) := hαc.trans ((min_le_left _ _).trans (min_le_right _ _))

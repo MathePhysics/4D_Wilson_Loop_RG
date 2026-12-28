@@ -10,9 +10,10 @@
 -/
 module
 
+public import CoreLean.LARepMove
 public import CoreLean.LADivRestrict
-public import CoreLean.LAPairCurrent
-public import CoreLean.SA2l
+public import CoreLean.LARestrForms
+public import CoreLean.LAGeom1
 public import CoreLean.GaussOrth
 public import CoreLean.StepActPairCongr
 public import CoreLean.StepFluct

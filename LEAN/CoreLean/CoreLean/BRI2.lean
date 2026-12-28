@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.BlockInverseRefInst
 public import CoreLean.BIP2
 public import CoreLean.BWT2
 

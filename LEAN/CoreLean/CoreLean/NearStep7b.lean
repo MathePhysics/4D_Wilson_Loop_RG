@@ -1,7 +1,7 @@
 module
 
+public import CoreLean.NearSumDs
 public import CoreLean.NearStep7
-public import CoreLean.QLieC
 
 @[expose] public section
 

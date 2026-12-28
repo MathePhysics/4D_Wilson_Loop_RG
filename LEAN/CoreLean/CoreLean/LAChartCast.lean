@@ -25,28 +25,28 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 
 variable {hG : G.LieInput} (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM)
   (hC : RetainedBaseCells (oldSeq S n) mw) (Q : RetainedSmallField.PairSetting hG S) (hn : n < S.k)
-  (hmc : Q.mc ≤ S.mM) (hRS : 27 ≤ S.R) (Yt : Set (Tor (ellT S.L S.mT)))
+  (hmc : Q.mc ≤ S.mM) (hRS : 27 ≤ S.R) (Yt : Set (Tor (ellT S.L S.mT))) {Ys : Set (Tor (ellT S.L S.mT))}
 
 local notation "SYc" => RetainedSmallField.localisedSeq S Q.P.m₁ Q.mc (n + 1) Yt hn hmc hRS
 local notation "TYc" => retainedBaseReblock (SYc) Q.P.m₁ Q.m₁_le (retained_base_cells (S := SYc) Q.m₁_le)
 
-theorem chartCritical_cast {U V V' : SupportedConfig (TYc) (SeqDom.ef (TYc) ⁻¹' Yt) N} (h : V' = V)
-    (d : RetainedSmallField.SupportChart hG (SYc) Q.P Q.m₁_le Yt U V') :
+theorem chartCritical_cast {U V V' : SupportedConfig (TYc) (SeqDom.ef (TYc) ⁻¹' Ys) N} (h : V' = V)
+    (d : RetainedSmallField.SupportChart hG (SYc) Q.P Q.m₁_le Ys U V') :
     chartCritical S n mw hmw' hC Q hn hmc hRS Yt (h ▸ d) = chartCritical S n mw hmw' hC Q hn hmc hRS Yt d := by
   subst h; rfl
 
-theorem chartTransport_cast {U V V' : SupportedConfig (TYc) (SeqDom.ef (TYc) ⁻¹' Yt) N} (h : V' = V)
-    (d : RetainedSmallField.SupportChart hG (SYc) Q.P Q.m₁_le Yt U V') :
+theorem chartTransport_cast {U V V' : SupportedConfig (TYc) (SeqDom.ef (TYc) ⁻¹' Ys) N} (h : V' = V)
+    (d : RetainedSmallField.SupportChart hG (SYc) Q.P Q.m₁_le Ys U V') :
     chartTransport S n mw hmw' hC Q hn hmc hRS Yt (h ▸ d) = chartTransport S n mw hmw' hC Q hn hmc hRS Yt d := by
   subst h; rfl
 
-theorem chartReal_cast {U V V' : SupportedConfig (TYc) (SeqDom.ef (TYc) ⁻¹' Yt) N} (h : V' = V)
-    (d : RetainedSmallField.SupportChart hG (SYc) Q.P Q.m₁_le Yt U V') :
+theorem chartReal_cast {U V V' : SupportedConfig (TYc) (SeqDom.ef (TYc) ⁻¹' Ys) N} (h : V' = V)
+    (d : RetainedSmallField.SupportChart hG (SYc) Q.P Q.m₁_le Ys U V') :
     chartReal S n Q hn hmc hRS Yt (h ▸ d) = chartReal S n Q hn hmc hRS Yt d := by
   subst h; rfl
 
-theorem chartField_cast {U V V' : SupportedConfig (TYc) (SeqDom.ef (TYc) ⁻¹' Yt) N} (h : V' = V)
-    (d : RetainedSmallField.SupportChart hG (SYc) Q.P Q.m₁_le Yt U V') :
+theorem chartField_cast {U V V' : SupportedConfig (TYc) (SeqDom.ef (TYc) ⁻¹' Ys) N} (h : V' = V)
+    (d : RetainedSmallField.SupportChart hG (SYc) Q.P Q.m₁_le Ys U V') :
     chartField S n Q hn hmc hRS Yt (h ▸ d) = chartField S n Q hn hmc hRS Yt d := by
   subst h; rfl
 

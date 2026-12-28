@@ -64,13 +64,13 @@ theorem sp_mul_cutForm_le {Z : Set (Tor (ellT S.L S.mT))} {W : Set (Fin 4 × Fin
   · rw [norm_zero, mul_zero]; positivity
 
 /-- **The move is small** (`prop:boundary-potentials`(i)). -/
-theorem smallMove_cutForm {c α : ℝ} {U₀ : Cfg[oldSeq S n]} {A : Forms[oldSeq S n]} (hbase : SmallMove G (oldSeq S n) c U₀ A 0 α)
+theorem smallMove_cutForm {c α : ℝ} {U₀ : Cfg[oldSeq S n]} {A : Forms[oldSeq S n]} {𝔅 : Set (BPt (oldSeq S n))} (hbase : SmallMove G (oldSeq S n) c U₀ A 0 α 𝔅)
     {Z : Set (Tor (ellT S.L S.mT))} {W : Set (Fin 4 × Fine[S])}
     (hW : ∀ b ∈ W, b.2 ∈ fineSet S Z ∧ b.2 + unit _ b.1 ∈ fineSet S Z) {V : Cfg[S]} {β t : ℝ} {H : Forms[S]}
     (hHm : ∀ ν x, H ν x ∈ G.lieC) (hH : FieldBounds S Z n V β t H) (htc : t ≤ c) :
-    SmallMove G (oldSeq S n) c U₀ A (cutForm W H) α := by
+    SmallMove G (oldSeq S n) c U₀ A (cutForm W H) α 𝔅 := by
   have ht := hH.nonneg
-  refine ⟨hbase.nonneg, hbase.le, hbase.gauge, hbase.plaq, fun μ x => ⟨(hbase.mem μ x).1, ?_⟩, fun μ x => ⟨(hbase.size μ x).1, ?_⟩⟩
+  refine ⟨hbase.nonneg, hbase.le, hbase.gauge, hbase.chart, fun μ x => ⟨(hbase.mem μ x).1, ?_⟩, fun μ x hx hx' => ⟨(hbase.size μ x hx hx').1, ?_⟩⟩
   · unfold cutForm
     split_ifs
     · exact hHm μ x
@@ -107,27 +107,27 @@ theorem exists_block_of_layer {i : ℕ} (hi : i ≤ n) {x : Fine[oldSeq S n]} (h
 
 /-- **`prop:boundary-potentials`(i), the arguments of the term**: for a form with numbers at most `t < t_*` on the domain and at most
 `tE` on the inner set, which contains the bonds of `W` in the blocks of the bonds of the boundary field, the function `u_𝐇⁻¹r` is a
-rotation for the term and `𝒯_𝐇h` is a boundary field for it, if `r` and `h` are for a term at scale `n + 1` with the margin `1`. -/
+rotation for the term and `𝒯_𝐇h` is a boundary field for it, if `r` is for a term at scale `n + 1` with a margin of at most `9/8` and `h` with the margin `1`. -/
 theorem rotation_field_of_fieldBounds {h₀ : ℕ} {c C α : ℝ} (K : MoveConst G h₀ c C) (hS : MoveSeq h₀ (oldSeq S n))
-    {U₀ : Cfg[oldSeq S n]} {A : Forms[oldSeq S n]} (hbase : SmallMove G (oldSeq S n) c U₀ A 0 α)
+    {U₀ : Cfg[oldSeq S n]} {A : Forms[oldSeq S n]} {𝔅 : Set (BPt (oldSeq S n))} (hbase : SmallMove G (oldSeq S n) c U₀ A 0 α 𝔅)
     {Z Zs : Set (Tor (ellT S.L S.mT))} {W : Set (Fin 4 × Fine[S])}
     (hW : ∀ b ∈ W, b.2 ∈ fineSet S Z ∧ b.2 + unit _ b.1 ∈ fineSet S Z) {V : Cfg[S]} {β t ts E : ℝ} (hts : ts ≤ c) (hE : 0 ≤ E)
     (hE1 : E ≤ 1) {H : Forms[S]} (hHm : ∀ ν x, H ν x ∈ G.lieC) (ht : t < ts) (hH : FieldBounds S Z n V β t H)
     (hHs : FieldBounds S Zs n V β (t * E) H) {j : ℕ} (hjn : j ≤ n) {ρ : BoundaryRadii} (hρ : ρ.IsValid j)
-    (hd : ∀ i, ρ.field i ≤ 1 / 16) {Ω : ℕ → Finset Fine[oldSeq S n]} (hΩ : ∀ i x, x ∈ Ω i ↔ S.ef x ∈ S.Ω i)
-    {Y : Finset Fine[oldSeq S n]} {Sb : ℕ → Set (Fin 4 × Fine[oldSeq S n])}
+    (hd : ∀ i, ρ.field i ≤ 1 / 16) {Ω : ℕ → Finset Fine[oldSeq S n]} (hΩ : ∀ i ≤ n + 1, ∀ x, x ∈ Ω i ↔ S.ef x ∈ S.Ω i)
+    {Y : Finset Fine[oldSeq S n]} (hY : ∀ x ∈ Y, x ∈ blockSet (oldSeq S n) 𝔅) {Sb : ℕ → Set (Fin 4 × Fine[oldSeq S n])}
     (hSb : ∀ (i : Fin j) μ x, (μ, x) ∈ Sb (i + 1) → ∃ p₁ p₂ : BPt (oldSeq S n),
-      BondBlocks (oldSeq S n) i p₁ p₂ μ (crd (oldSeq S n) i ((oldSeq S n).ef x)) ∧ ∀ ν z, (ν, z) ∈ W →
+      MoveBlocks (oldSeq S n) U₀ α 𝔅 i p₁ p₂ μ (crd (oldSeq S n) i ((oldSeq S n).ef x)) ∧ ∀ ν z, (ν, z) ∈ W →
         z ∈ twoBlocks (oldSeq S n) p₁ p₂ → z + unit _ ν ∈ twoBlocks (oldSeq S n) p₁ p₂ →
           z ∈ fineSet S Zs ∧ z + unit _ ν ∈ fineSet S Zs)
     (hrot : ∀ i, 1 ≤ i → i ≤ j → 16 * (C * (ts / (S.L : ℝ) ^ (n - i))) ≤ ρ.rotation i * 2⁻¹ ^ (n - i))
     (hfield : ∀ i, i + 1 ≤ j → 8 * (C * (ts * E / (S.L : ℝ) ^ (n - (i + 1)))) ≤
       3 * (ρ.field (i + 1) * 2⁻¹ ^ (n + 1 - (i + 1))))
-    {r : Fine[oldSeq S n] → GLN} (hr : IsRotation G Ω ⟨ρ.rotation, 1, ρ.field⟩ (n + 1) Y r) {h : Fin j → Forms[oldSeq S n]}
+    {lam : ℝ} (hlam : lam ≤ 9 / 8) {r : Fine[oldSeq S n] → GLN} (hr : IsRotation G Ω ⟨ρ.rotation, lam, ρ.field⟩ (n + 1) Y r) {h : Fin j → Forms[oldSeq S n]}
     (hh : ∀ (i : Fin j) μ x, (μ, x) ∈ Sb (i + 1) → h i μ x ∈ G.lieC ∧
       ‖h i μ x‖ < ρ.field (i + 1) * (1 + 1 * 2⁻¹ ^ (n + 1 - (i + 1))) / 2) :
-    SmallMove G (oldSeq S n) c U₀ A (cutForm W H) α ∧
-      IsRotation G Ω ρ j Y (moveRotation (oldSeq S n) U₀ A (cutForm W H) r) ∧
+    SmallMove G (oldSeq S n) c U₀ A (cutForm W H) α 𝔅 ∧
+      IsRotation G Ω ρ j Y (moveRotation (oldSeq S n) U₀ A (cutForm W H) Y r) ∧
         IsBoundaryField G ρ j Sb (moveField (oldSeq S n) U₀ A (cutForm W H) Sb h) := by
   have ht0 := hH.nonneg
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
@@ -135,22 +135,30 @@ theorem rotation_field_of_fieldBounds {h₀ : ℕ} {c C α : ℝ} (K : MoveConst
   have hs := smallMove_cutForm hbase hW hHm hH (ht.le.trans hts)
   have hmono : ∀ (a b : ℝ) (m : ℕ), a ≤ b → C * (a / (S.L : ℝ) ^ m) ≤ C * (b / (S.L : ℝ) ^ m) := fun a b m hab =>
     mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hab (by positivity)) hC.le
-  refine ⟨hs, isRotation_moveRotation K hS hs hjn hρ ?_ hr, isBoundaryField_moveField K hS hs hjn hρ hd ?_ hh⟩
+  refine ⟨hs, isRotation_moveRotation K hS hs hjn hρ hY ?_ (fun x _ hx1 => ?_) hlam hr, isBoundaryField_moveField K hS hs hjn hρ hd ?_ hh⟩
   · intro x hx i hi hij hxi hxi'
-    obtain ⟨p, hp, hxp⟩ := exists_block_of_layer (hij.trans hjn) ((hΩ i x).1 hxi) fun _ => fun h1 => hxi' ((hΩ _ x).2 h1)
+    obtain ⟨p, hp, hxp⟩ := exists_block_of_layer (hij.trans hjn) ((hΩ i (by omega) x).1 hxi) fun _ => fun h1 => hxi' ((hΩ _ (by omega) x).2 h1)
     refine ⟨p, t / (S.L : ℝ) ^ (n - i), hp ▸ hi, hxp, by positivity, ?_, ?_, ?_⟩
     · exact (div_le_self ht0 (one_le_pow₀ hL1)).trans (ht.le.trans hts)
     · intro ν z _ _
       rw [hp]
       exact sp_mul_cutForm_le (W := W) hH ht0 (hij.trans hjn) fun h1 => hW _ h1
     · exact (mul_le_mul_of_nonneg_left (hmono t ts (n - i) ht.le) (by norm_num)).trans (hrot i hi hij)
+  · obtain ⟨p, hp, hxp⟩ := exists_block_of_layer (S := S) (x := x) (Nat.zero_le n) (by rw [S.Ω_zero]; exact Set.mem_univ _) fun _ => fun h1 => hx1 ((hΩ _ (by omega) x).2 h1)
+    exact pairTransformation_scale_zero (oldSeq S n) U₀ A (cutForm W H) p hp x hxp
   · intro i μ x hx
     obtain ⟨p₁, p₂, hB, hin⟩ := hSb i μ x hx
     have htE : 0 ≤ t * E := mul_nonneg ht0 hE
     refine ⟨p₁, p₂, t * E / (S.L : ℝ) ^ (n - (i + 1)), hB, by positivity, ?_, ?_, ?_⟩
     · exact (div_le_self htE (one_le_pow₀ hL1)).trans ((mul_le_of_le_one_right ht0 hE1).trans (ht.le.trans hts))
     · intro ν z h0 h1
-      exact sp_mul_cutForm_le (W := W) hHs htE (Nat.succ_le_iff.2 (i.2.trans_le hjn)) fun h2 => hin ν z h2 h0 h1
+      have hi : (i : ℕ) + 1 ≤ n := Nat.succ_le_iff.2 (i.2.trans_le hjn)
+      have key : ∀ p : BPt (oldSeq S n), p.val.1 = i + 1 ∨ p.val.1 = i → (oldSeq S n).ef z ∈ (oldSeq S n).Δy p.val →
+          vectorBlockSpacing (oldSeq S n) z * ‖cutForm W H ν z‖ ≤ t * E / (S.L : ℝ) ^ (n - (i + 1)) := fun p hp hz => by
+        rw [determiningBlock_local_spacing (oldSeq S n) p z hz]
+        refine (sp_mul_cutForm_le (W := W) hHs htE (by omega : p.val.1 ≤ n) fun h2 => hin ν z h2 h0 h1).trans ?_
+        exact div_le_div_of_nonneg_left htE (by positivity) (pow_le_pow_right₀ hL1 (by omega))
+      exact h0.elim (key p₁ hB.order₁) (key p₂ hB.order₂)
     · exact (mul_le_mul_of_nonneg_left (hmono _ _ _ (mul_le_mul_of_nonneg_right ht.le hE)) (by norm_num)).trans
         (hfield i (Nat.succ_le_iff.2 i.2))
 

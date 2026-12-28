@@ -1,9 +1,8 @@
 module
 
-public import CoreLean.LAQuadSub
+public import CoreLean.WilsonLoop.Lattice.GaugeTransform
 public import CoreLean.SS6c
-public import CoreLean.CubicCauchy
-public import CoreLean.AverageHoloLogRel
+public import CoreLean.LAQuadSub
 public import CoreLean.LACritDefs
 
 @[expose] public section

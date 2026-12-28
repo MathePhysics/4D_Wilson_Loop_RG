@@ -1,10 +1,7 @@
 module
 
 public import CoreLean.LAKCube2
-public import CoreLean.LAKCube17
 public import CoreLean.LADivMap
-public import CoreLean.LASupMap
-public import CoreLean.LAHolderMap
 
 @[expose] public section
 

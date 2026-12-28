@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.CubeAnalytic
 public import CoreLean.LP4m
-public import CoreLean.LP5b
+public import CoreLean.CubeReal
+public import CoreLean.CubeAnalytic
 
 @[expose] public section
 

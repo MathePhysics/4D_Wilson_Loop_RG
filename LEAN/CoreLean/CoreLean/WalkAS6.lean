@@ -29,7 +29,7 @@ variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 
 open Classical in
 /-- **The transposed walk terms form a family of walk terms.** -/
-theorem family_ii (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+theorem family_ii (G : GaugeGroup N) {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
     (hLT : 10 < S.L ^ S.mT) (hRM3 : 8 * (S.L : ℝ) ^ 3 ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (hM₃ : 3 ≤ S.mM) (hm : 2 ≤ m') (he : 2 ≤ e) (hR₀ : 21 * S.L ≤ S.L ^ (e - m'))
     (hn2 : ∀ l, 4 * SequenceAverages.hS S + 2 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
@@ -74,7 +74,7 @@ theorem family_ii (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Set
         Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))),
       (∀ w, LieCQuad G (v + φ w)) →
       Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw)
-        (scalarWalk hD RW (wideDom_univ S) q l hq hc).X (Quad.move U v) →
+        (scalarWalk hD RW Fact.out q l hq hc).X (Quad.move U v) →
       AnalyticAt ℂ (fun w => LinearMap.toContinuousLinearMap
         ((((SequenceAverages.a0 S : ℝ) : ℂ)) ^ 2 • WalksG.walkTerm
           (DeltaS S.toDomSeq (Quad.move U (v + φ w)).U (Wf S (Quad.move U (v + φ w)).U)) (hCDir (N := N) S hM hR hD)
@@ -86,7 +86,7 @@ theorem family_ii (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Set
     IsWalkFamily G sourceKind (divKind β) (Qw (hM := hM) (hR := hR) (N := N) G cw) (2 * Bw) 0 (δ0 / 2)
       (fun j : {w : Cube S hM hR × List (Cube S hM hR) // (toDomainsDirichlet S hM hR hD).InD w.1 ∧
         List.IsChain (scalarDirichletAdjacent hM hR hD) (w.1 :: w.2)} =>
-          scalarWalkRev hD RW (wideDom_univ S) j.1.1 j.1.2 j.2.1 j.2.2)
+          scalarWalkRev hD RW Fact.out j.1.1 j.1.2 j.2.1 j.2.2)
       (fun j => Bw * (Cw / (S.L : ℝ) ^ S.mM) ^ j.1.2.length)
       (fun j Φ => (0 : (Fine → Mat) →L[ℂ] Form2 N (SequenceAverages.N0 S)).prod
         ((LinearMap.toContinuousLinearMap (((SequenceAverages.a0 S : ℝ) : ℂ) •
@@ -133,12 +133,12 @@ theorem family_ii (G : GaugeGroup N) (hD : GridDirichlet S hM hR (Set.univ : Set
     have hIn : ∀ z ∈ j.1.1 :: j.1.2, (toDomainsDirichlet S hM hR hD).InD z :=
       chain_forall (fun a b h => h.2.1) j.2.1 j.2.2
     have hmem : ∀ z ∈ j.1.1 :: j.1.2,
-        (z, 0) ∈ (scalarWalkRev hD RW (wideDom_univ S) j.1.1 j.1.2 j.2.1 j.2.2).cubes :=
+        (z, 0) ∈ (scalarWalkRev hD RW Fact.out j.1.1 j.1.2 j.2.1 j.2.2).cubes :=
       fun z hz => List.mem_reverse.2 (List.mem_map_of_mem (f := fun c => (c, 0)) hz)
     exact transposed_cov_glue hme heM hD Φ.U u hM₃ he hn2 j.1.1 j.1.2 hIn
       (fun z hz => ⟨hCone _ Φ hΦ z (hmem z hz), hCone _ (Φ.gauge u) hΦu z (hmem z hz)⟩) β _ μ f
   · -- majorant
     intro q r s hs
-    exact transposed_majorant hD (wideDom_univ S) hN' hBw0 hCw hMpos hcond q r s hs
+    exact transposed_majorant hD Fact.out hN' hBw0 hCw hMpos hcond q r s hs
 
 end CoreLean.WalkFamilies

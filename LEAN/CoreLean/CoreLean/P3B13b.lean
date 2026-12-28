@@ -109,14 +109,14 @@ theorem chart_small {Lr : ℝ} (hL : 1 ≤ Lr) {mM : ℕ} (hm : 2 ≤ mM) {α₀
 /-- The hypotheses of `lem:layer-pair` on the localised sequence `T_Y`: its domains lie in those of `S` and are empty
 beyond `n + 1`. -/
 theorem layerPair_hyps {G : GaugeGroup N} {hG : G.LieInput} (S : SeqDom) (n : ℕ) (Q : PairSetting hG S)
-    (hn : n < S.k) (h27 : 27 ≤ S.R) (hmc : Q.mc ≤ S.mM) (Y : Set (Tor (ellT S.L S.mT))) :
+    (hn : n < S.k) (h27 : 27 ≤ S.R) (hmc : Q.mc ≤ S.mM) (Y Ys : Set (Tor (ellT S.L S.mT))) :
     let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
     let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-    let Yf := SeqDom.ef TY ⁻¹' Y
+    let Yf := SeqDom.ef TY ⁻¹' Ys
     ∀ (U : SupportedConfig TY Yf N) (A' : supportBondSet TY Yf → Mat) (α₀ α₁ : ℝ),
-      (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) μ ν x →
+      (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) μ ν x →
         hs ((plaq (supportedConfigValue TY Yf U) μ ν x : Mat) - 1) ≤ α₀ * (a0 S / sp S.L S.k i) ^ 2) →
-      (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) →
+      (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) →
         sp S.L S.k i * ‖A' b‖ ≤ α₁) →
       (∀ i μ ν x, μ ≠ ν → PlaqIn (TY.ef ⁻¹' TY.Ω i ∩ Yf) μ ν x →
         hs ((plaq (supportedConfigValue TY Yf U) μ ν x : Mat) - 1) ≤ α₀ * (a0 TY / sp TY.L TY.k i) ^ 2) ∧
@@ -126,7 +126,7 @@ theorem layerPair_hyps {G : GaugeGroup N} {hG : G.LieInput} (S : SeqDom) (n : �
   constructor
   · intro i μ ν x hμν hx
     by_cases hi : i ≤ n + 1
-    · have hsub : TY.ef ⁻¹' TY.Ω i ∩ Yf ⊆ SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i) := fun z hz =>
+    · have hsub : TY.ef ⁻¹' TY.Ω i ∩ Yf ⊆ SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i) := fun z hz =>
         ⟨hz.2, localisedDomain_subset S Q.P.m₁ Q.mc (n + 1) Y i hz.1⟩
       exact hPl0 i hi μ ν x hμν ⟨hsub hx.1, hsub hx.2.1, hsub hx.2.2.1, hsub hx.2.2.2⟩
     · have hE : TY.Ω i = ∅ := localisedDomain_empty S Q.P.m₁ Q.mc (n + 1) Y (by omega)
@@ -135,7 +135,7 @@ theorem layerPair_hyps {G : GaugeGroup N} {hG : G.LieInput} (S : SeqDom) (n : �
       exact absurd h1 (Set.notMem_empty _)
   · intro i b hb
     by_cases hi : i ≤ n + 1
-    · have hsub : TY.ef ⁻¹' TY.Ω i ∩ Yf ⊆ SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i) := fun z hz =>
+    · have hsub : TY.ef ⁻¹' TY.Ω i ∩ Yf ⊆ SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i) := fun z hz =>
         ⟨hz.2, localisedDomain_subset S Q.P.m₁ Q.mc (n + 1) Y i hz.1⟩
       exact hA0 i hi b ⟨hsub hb.1, hsub hb.2⟩
     · have hE : TY.Ω i = ∅ := localisedDomain_empty S Q.P.m₁ Q.mc (n + 1) Y (by omega)
@@ -151,20 +151,21 @@ theorem layerPair_chart_exists (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
       Q.P.SameNumbers P₀ → Q.P.ϱ ≤ Q.layer.ϱb → (hn : n < S.k) → (h27 : 27 ≤ S.R) →
       (hmc : Q.mc ≤ S.mM) → 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM →
     ∀ Y : Set (Tor (ellT S.L S.mT)), IsCubeUnion S (gridSide S (S.L ^ S.mM) n) Y →
+  ∀ Ys : Set (Tor (ellT S.L S.mT)), LayerSupport S Y Ys →
     let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
     let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-    let Yf := SeqDom.ef TY ⁻¹' Y
+    let Yf := SeqDom.ef TY ⁻¹' Ys
     ∀ α₀ α₁ : ℝ, 0 < α₀ → 0 < α₁ → (S.L : ℝ) ^ S.mM * (α₀ + α₁) ≤ cdl →
     ∀ (U : SupportedConfig TY Yf N) (A' : supportBondSet TY Yf → Mat),
       (∀ b, U b ∈ G.carrier) →
-      (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) μ ν x →
+      (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) μ ν x →
         hs ((plaq (supportedConfigValue TY Yf U) μ ν x : Mat) - 1) ≤ α₀ * (a0 S / sp S.L S.k i) ^ 2) →
-      (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) →
+      (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) →
         sp S.L S.k i * ‖A' b‖ ≤ α₁) →
-      Nonempty (SupportChart hG SY Q.P Q.m₁_le Y U (supportMove U A')) ∧
-        ‖supportDeviation hG SY Q.P Q.m₁_le Y U (supportMove U A')‖ ≤ K * ((S.L : ℝ) * α₁) ∧
+      Nonempty (SupportChart hG SY Q.P Q.m₁_le Ys U (supportMove U A')) ∧
+        ‖supportDeviation hG SY Q.P Q.m₁_le Ys U (supportMove U A')‖ ≤ K * ((S.L : ℝ) * α₁) ∧
         ∃ ε₁ : ℝ, 0 ≤ ε₁ ∧ ε₁ ≤ (2 + 2 * (K + 1)) * ((S.L : ℝ) ^ 2 * α₀ + (S.L : ℝ) * α₁) ∧
-          RetainedSupportedMinimalOrbitAt hG TY Yf (supportData hG SY Q.P Q.m₁_le Y U) Q.P.aV0 (Q.P.B₃ * ε₁) := by
+          RetainedSupportedMinimalOrbitAt hG TY Yf (supportData hG SY Q.P Q.m₁_le Ys U) Q.P.aV0 (Q.P.B₃ * ε₁) := by
   classical
   let h := hS R₀
   have hh : 1 ≤ h := by
@@ -199,7 +200,7 @@ theorem layerPair_chart_exists (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
     · exact (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_right _ _))
     · exact (min_le_right _ _).trans (min_le_right _ _)
   refine ⟨cdl, K, hcdl, hK, ?_⟩
-  intro S n Q hSL hSame hϱ hn h27 hmc hM Y hY SY TY Yf α₀ α₁ hα₀ hα₁ hsmall U A' hUG hPl0 hA0
+  intro S n Q hSL hSame hϱ hn h27 hmc hM Y hY Ys hYs SY TY Yf α₀ α₁ hα₀ hα₁ hsmall U A' hUG hPl0 hA0
   obtain ⟨e_m₁, e_R₁, e_R₂, e_aV0, e_aV1, e_B₃, e_Cd, e_Cd', -, e_aV1', -, -, -, -, -⟩ := hSame
   have hSLr : (S.L : ℝ) = L := by rw [hLdef]; exact_mod_cast hSL
   -- the conditions on the block sizes
@@ -208,8 +209,8 @@ theorem layerPair_chart_exists (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
   have hϱ27 : Q.P.ϱ ≤ ((SY.R * SY.L ^ SY.mM : ℕ) : ℝ) := hϱ27'
   have hmM2 : 2 ≤ S.mM := by omega
   -- the collars
-  have hWide : RetainedSupportWideCollar SY Q.P.m₁ Q.P.R₂ Y :=
-    localised_wideCollar S hn hmc h27 hmcM hY hMesh
+  have hWide : RetainedSupportWideCollar SY Q.P.m₁ Q.P.R₂ Ys :=
+    LayerSupport.wideCollar hn hmc h27 hmcM hY hYs hMesh
   have hcol : SupportCollar TY Yf := supportCollar_of_wide SY Q.m₁_le _ hWide hR₂2
   have hRM : 2 * TY.L ≤ TY.R * TY.L ^ TY.mM :=
     reblock_two_L_le SY Q.m₁_le _ (by change 2 ≤ 27; norm_num) hmc1
@@ -217,7 +218,7 @@ theorem layerPair_chart_exists (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
     change (S.L - 1) / 2 = (R₀.L - 1) / 2
     rw [hSL]
   -- the hypotheses on the localised sequence
-  obtain ⟨hPl, hA⟩ := layerPair_hyps S n Q hn h27 hmc Y U A' α₀ α₁ hPl0 hA0
+  obtain ⟨hPl, hA⟩ := layerPair_hyps S n Q hn h27 hmc Y Ys U A' α₀ α₁ hPl0 hA0
   -- the smallness
   obtain ⟨hα₀c, hα₁c⟩ := chart_small (by exact_mod_cast S.Lpos : (1 : ℝ) ≤ S.L) hmM2 hα₀.le hα₁.le hsmall
   have hTL : (TY.L : ℝ) = S.L := rfl
@@ -231,7 +232,7 @@ theorem layerPair_chart_exists (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
       rw [show (K + 1) * (Real.log 2 / (2 * (K + 1))) = Real.log 2 / 2 by field_simp] at this
       exact this
     linarith
-  obtain ⟨hdef, hBn⟩ := hDev hG SY Q.P Q.m₁_le Y hTh hcol hRM U hUG A' α₀ α₁ hα₀.le hα₁.le
+  obtain ⟨hdef, hBn⟩ := hDev hG SY Q.P Q.m₁_le Ys hTh hcol hRM U hUG A' α₀ α₁ hα₀.le hα₁.le
     (hα₀c.trans k2) (hα₁c.trans k2) hlogK hPl hA
   -- the data
   have hU0 : LatticeKappa.IsGField G (supportedConfigValue TY Yf U) := by
@@ -240,7 +241,7 @@ theorem layerPair_chart_exists (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
     split_ifs
     · exact hUG _
     · exact G.carrier.one_mem
-  have hdata_mem : ∀ c, supportData hG SY Q.P Q.m₁_le Y U c ∈ G.carrier :=
+  have hdata_mem : ∀ c, supportData hG SY Q.P Q.m₁_le Ys U c ∈ G.carrier :=
     hMem TY hTh Yf hcol hRM _ hU0 α₀ hα₀.le (hα₀c.trans k3) hPl
   have hdata2 := hReg TY hTh Yf hcol hRM _ hU0 α₀ hα₀.le (hα₀c.trans k1) hPl
   let ε₁ : ℝ := 2 * ((S.L : ℝ) ^ 2 * α₀) + 2 * (K + 1) * ((S.L : ℝ) * α₁)
@@ -251,14 +252,14 @@ theorem layerPair_chart_exists (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
       mul_le_mul_of_nonneg_left hα₁c (by positivity)
     change _ ≤ (2 + 2 * (K + 1)) * cdl
     linarith
-  have hdata : SupportedRegularData TY Yf (supportData hG SY Q.P Q.m₁_le Y U) ε₁ := by
+  have hdata : SupportedRegularData TY Yf (supportData hG SY Q.P Q.m₁_le Ys U) ε₁ := by
     intro j μ ν x hp hw
     refine (hdata2 j μ ν x hp hw).trans ?_
     rw [hTL]
     have : 0 ≤ 2 * (K + 1) * ((S.L : ℝ) * α₁) := by positivity
     change _ ≤ 2 * ((S.L : ℝ) ^ 2 * α₀) + _
     linarith
-  have hsmallB : ‖supportDeviation hG SY Q.P Q.m₁_le Y U (supportMove U A')‖ < Q.P.C_d * ε₁ := by
+  have hsmallB : ‖supportDeviation hG SY Q.P Q.m₁_le Ys U (supportMove U A')‖ < Q.P.C_d * ε₁ := by
     refine hBn.trans_lt ?_
     rw [hTL]
     have hSLpos : (0 : ℝ) < S.L := by exact_mod_cast S.Lpos
@@ -293,14 +294,14 @@ theorem layerPair_chart_exists (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClo
   have hTorTY : 10 * TY.L ^ TY.mM < TY.L ^ TY.mT := by
     change 10 * S.L ^ Q.P.m₁ < S.L ^ S.mT
     exact lt_of_le_of_lt (Nat.mul_le_mul_left 10 (Nat.pow_le_pow_right S.Lpos Q.m₁_le)) hTor
-  have hWideTY : RetainedSupportWideCollar TY P₀.m₁ P₀.R₂ Y := by
+  have hWideTY : RetainedSupportWideCollar TY P₀.m₁ P₀.R₂ Ys := by
     rw [← e_m₁, ← e_R₂]; exact hWide
-  have hOrbit := hOrb TY (hSL) (by rw [← e_m₁]; rfl) hR₂TY hTorTY Y hWideTY
-    (supportData hG SY Q.P Q.m₁_le Y U) ε₁ hε₁0 hεa hdata_mem hdata
+  have hOrbit := hOrb TY (hSL) (by rw [← e_m₁]; rfl) hR₂TY hTorTY Ys hWideTY
+    (supportData hG SY Q.P Q.m₁_le Ys U) ε₁ hε₁0 hεa hdata_mem hdata
   rw [← e_aV0, ← e_B₃] at hOrbit
   have h27' : 27 ≤ SY.R := by change 27 ≤ 27; exact le_rfl
   have hB₃Q : 0 ≤ Q.P.B₃ := by rw [e_B₃]; linarith
-  refine ⟨hChart SY hTh Q.P Q.m₁_le Y hMesh h27' hϱ27 (by change 10 * S.L ^ Q.mc < S.L ^ S.mT; exact hTor)
+  refine ⟨hChart SY hTh Q.P Q.m₁_le Ys hMesh h27' hϱ27 (by change 10 * S.L ^ Q.mc < S.L ^ S.mT; exact hTor)
     hWide hcol hRM U (supportMove U A') hε₁0 hadm hcs hB₃Q hdata_mem hdata hdef hsmallB hOrbit,
     by rw [← hTL]; exact hBn, ε₁, hε₁0, ?_, hOrbit⟩
   have ha : 0 ≤ (S.L : ℝ) ^ 2 * α₀ := by positivity

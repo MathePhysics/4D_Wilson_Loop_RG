@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.CubeField8
+public import CoreLean.CubeTerms1
 public import CoreLean.CubeAsm1
 
 @[expose] public section

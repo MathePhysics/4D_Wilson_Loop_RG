@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.ActionLowerRem
 public import CoreLean.ActionUpper
 public import CoreLean.ActionQuadratic
 

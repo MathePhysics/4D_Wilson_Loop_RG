@@ -74,11 +74,11 @@ theorem directTerm_differentiableAt {hG : G.LieInput} {R₀ : SeqDom} {P₀ : De
     (hDT : DirectTermsI G hG R₀ P₀ a₆ c₁₅) {S : SeqDom} (Q : PairSetting hG S) (hSL : S.L = R₀.L)
     (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM)
     {j : ℕ} (hj : j ≤ S.k) {α₀ α₁ : ℝ} (hα₀ : 0 ≤ α₀) (hα₁ : 0 ≤ α₁) (hα₀a : α₀ ≤ a₆) (hα₁a : α₁ ≤ a₆)
-    {E₀ κ : ℝ} (T : RegularTerms Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))} (hX : IsLocDomain S j X)
+    {E₀ κ : ℝ} (T : OldFamily Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))} (hX : IsLocDomain S j X)
     {z : Tor (ellT S.L S.mT)} (hz : z ∈ S.TL j ∩ X) {h c : ℝ} (hh : 0 < h) (hc : 0 ≤ c)
     (hhα : h ≤ c₁₅ * min α₀ α₁ / 3) {ζ : Site (SequenceAverages.N0 S) → ℝ} (hζ : ZetaBounds S X j c ζ)
     {q : PairOn (N := N) S X} {U : SupportedConfig S (fineSet S X) N} {A' : XBonds S X → Matrix (Fin N) (Fin N) ℂ}
-    (hq : PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) q U A') (hN : 2 * (S.L ^ j + 2) < SequenceAverages.N0 S)
+    (hq : T.dom.ArgRep X q U A') (hN : 2 * (S.L ^ j + 2) < SequenceAverages.N0 S)
     {cs : ℝ} (hcs : 0 < cs) {W : Set (Form1 N (SequenceAverages.N0 S))} (hW : IsOpen W)
     (hWF : ∀ H ∈ W, FieldBounds S X j (supportedConfigValue S (fineSet S X) U) Q.βd (h / cs) (formProj hG H))
     {H' : Form1 N (SequenceAverages.N0 S)} (hH' : H' ∈ W) {t' : ℂ} (ht' : ‖t'‖ < cs) :
@@ -116,7 +116,7 @@ theorem directTerm_differentiableAt {hG : G.LieInput} {R₀ : SeqDom} {P₀ : De
     exact (h1.const_smul ((cs : ℂ)⁻¹)).differentiableOn
   have hd := hholo (e (H', t')) (fun _ => r) (fun _ => q)
     (fun w => (cs : ℂ) • restrictHL S X (formProj hG (e.symm w).1)) (fun w => (e.symm w).2 / cs)
-    (differentiableOn_const _) hHf htf
+    (differentiableOn_const _) hHf htf U
     (fun w hw => by
       obtain ⟨hW1, hW2⟩ := hpoly hw
       have hF := hWF _ hW1
@@ -124,7 +124,7 @@ theorem directTerm_differentiableAt {hG : G.LieInput} {R₀ : SeqDom} {P₀ : De
           (restrictH X (formProj hG (e.symm w).1)) := hF.congr hN fun μ x hx => (restrictH_eq _ hx).symm
       have hFs := hFr.smul (s := (cs : ℂ)) (ρ := cs) (by rw [Complex.norm_real, Real.norm_of_nonneg hcs.le])
       rw [mul_div_cancel₀ h hcs.ne'] at hFs
-      refine ⟨⟨U, A', hq, by rw [restrictHL_apply]; exact hFs⟩, fun μ x => ?_, ?_⟩
+      refine ⟨⟨A', hq, by rw [restrictHL_apply]; exact hFs⟩, fun μ x => ?_, ?_⟩
       · rw [restrictHL_apply]
         exact (G.lieCSubmodule hG).smul_mem _ (restrictH_lie hG (formProj_mem hG _) μ x)
       · rw [norm_div, Complex.norm_real, Real.norm_of_nonneg hcs.le, div_le_one hcs]
@@ -160,11 +160,11 @@ theorem KDirect_analyticAt {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedCons
     (hDT : DirectTermsI G hG R₀ P₀ a₆ c₁₅) {S : SeqDom} (Q : PairSetting hG S) (hSL : S.L = R₀.L)
     (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM)
     {j : ℕ} (hj : j ≤ S.k) {α₀ α₁ : ℝ} (hα₀ : 0 ≤ α₀) (hα₁ : 0 ≤ α₁) (hα₀a : α₀ ≤ a₆) (hα₁a : α₁ ≤ a₆)
-    {E₀ κ : ℝ} (T : RegularTerms Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))} (hX : IsLocDomain S j X)
+    {E₀ κ : ℝ} (T : OldFamily Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))} (hX : IsLocDomain S j X)
     {z : Tor (ellT S.L S.mT)} (hz : z ∈ S.TL j ∩ X) {h c : ℝ} (hh : 0 < h) (hc : 0 ≤ c)
     (hhα : h ≤ c₁₅ * min α₀ α₁ / 3) {n : ℕ} (i : GIdx S n) (hζ : ZetaBounds S X j c (zetaSite i))
     {q : PairOn (N := N) S X} {U : SupportedConfig S (fineSet S X) N} {A' : XBonds S X → Matrix (Fin N) (Fin N) ℂ}
-    (hq : PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) q U A') (hN : 2 * (S.L ^ j + 2) < SequenceAverages.N0 S)
+    (hq : T.dom.ArgRep X q U A') (hN : 2 * (S.L ^ j + 2) < SequenceAverages.N0 S)
     {cs : ℝ} (hcs : 1 < cs) {W : Set (Form1 N (SequenceAverages.N0 S))} (hW : IsOpen W)
     (hWF : ∀ H ∈ W, FieldBounds S X j (supportedConfigValue S (fineSet S X) U) Q.βd (h / cs) (formProj hG H))
     {H₀ : Form1 N (SequenceAverages.N0 S)} (hH₀ : H₀ ∈ W) :

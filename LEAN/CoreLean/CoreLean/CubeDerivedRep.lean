@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.CubeHRep
+public import CoreLean.CubeIdentityRep
 
 @[expose] public section
 

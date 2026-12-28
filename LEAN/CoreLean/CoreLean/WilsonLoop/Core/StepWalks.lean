@@ -1,8 +1,9 @@
 module
 
+public import CoreLean.WilsonLoop.Core.Pairs
+public import CoreLean.WilsonLoop.Core.SequenceSupport
 public import CoreLean.WilsonLoop.Core.StepData
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
-public import CoreLean.ConcretePairing
 
 @[expose] public section
 
@@ -34,11 +35,9 @@ step at the scale `n` (`def:step-setting`), its old sequence `RetainedUnit.oldSe
 the block size `M_w = L^{m_w}` of the walks (`retainedBaseReblock`, `def:parameter-operators`(i)),
 the cubes `𝒟` of the walks of that sequence with the radii `r ≤ R_W` (`WalkFamilies.RWalk`), the
 quadruples `(𝐔, K, ψ, p)` on `T^{(0)}` (`WalkFamilies.Quad`), and the data on the layers
-`LBond T → M_N(ℂ)` with their block norm (`WalkFamilies.dataKind`).  **The Dirichlet domain is the
-torus**: the old sequence of a step is `𝕋 ⊃ Ω_1 ⊃ ⋯ ⊃ Ω_n` (`def:step-setting`), so the families
-of the step are those of upstream's torus form (`ΩD = Set.univ`).  Other Dirichlet domains serve
-the walk expansions of `def:walk-expansion` in general (l. 9734), the local sequences of the cubes
-in the proof of `thm:walks`, and the settings compared by `lem:walk-locality-layers` (l. 11056).
+`LBond T → M_N(ℂ)` with their block norm (`WalkFamilies.dataKind`).  **The Dirichlet domain**
+`Ω_D` is a union of the cubes of the walks which is wide for the new sequence (`SeqDom.IsWide`), as
+in the supported step (Core l. 7578); the torus is one of them.
 
 **The fields of `StepWalks`**, for every set `S ⊆ 𝖻^*(𝒪)` of bonds of `T^{(n)}`, all from data
 to data (`WalkTermFamily`):
@@ -83,7 +82,7 @@ pair `(𝐔, 0)` of `𝔔_Γ` (`IsWalkQuad.pair_qGam_of_subset_qGam'`).  The exi
 and
 the bound `‖Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)‖₂ ≤ ½` of `lem:unit-second-entry`(ii) on the data with values in
 `𝔤^c`, are facts about the step and not about the families; they are separate theorems
-(`exists_isStepCoord`, `exists_dataNorm₂_gammaS_sub_le`).
+(`exists_isStepWalks`).
 
 The operators of the expansions are characterised, not computed: the inverse of `x + Γ_S` on the
 data on `S` with values in `𝔤^c` (`ContinuousLinearMap.IsInverseOn`, as in upstream's
@@ -265,37 +264,41 @@ end StepCoord
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {n mw : ℕ}
   {hmw : mw ≤ S.mM} {hC : RetainedBaseCells (oldSeq S n) mw}
-  {hM : 12 ≤ (retainedBaseReblock (oldSeq S n) mw hmw hC).L ^
-    (retainedBaseReblock (oldSeq S n) mw hmw hC).mM}
-  {hR : 12 * (retainedBaseReblock (oldSeq S n) mw hmw hC).L ≤
-    (retainedBaseReblock (oldSeq S n) mw hmw hC).R}
-  (hD : GridDirichlet (retainedBaseReblock (oldSeq S n) mw hmw hC) hM hR Set.univ) (RW : ℕ)
+  {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^
+    (walkSeq S n mw hmw hC).mM}
+  {hR : 12 * (walkSeq S n mw hmw hC).L ≤
+    (walkSeq S n mw hmw hC).R}
+  {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) (RW : ℕ)
 
 /-! ### The quadruples of the expansions -/
 
 variable (G) in
 /-- **A quadruple on `T^{(0)}` which is admissible for `𝔔` and whose configuration is as in
 `thm:walks`** (Core, `lem:unit-form-walks`(i), `lem:unit-second-entry`(i)), with the number `a_w`
-of `thm:walks` (upstream's `WalkConfig` on the torus). -/
-def IsWalkQuad (𝔔 : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw hC) (hM := hM)
-    (hR := hR) (N := N)) (aw : ℝ) (Φ : Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N) :
+of `thm:walks` (upstream's `WalkConfig`).  As in the Core, `K` is a `2`-form,
+`K_{νμ} = -K_{μν}`, and `ψ` has values in `𝔤^c`. -/
+def IsWalkQuad (𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM)
+    (hR := hR) (N := N)) (aw : ℝ) (Φ : Quad (walkSeq S n mw hmw hC) N) :
     Prop :=
   WalkFamilies.Admissible hD RW 𝔔 Set.univ Φ ∧
-    WalkConfig G (retainedBaseReblock (oldSeq S n) mw hmw hC) Set.univ aw Φ.U
+    WalkConfig G (walkSeq S n mw hmw hC) ΩD aw Φ.U ∧
+    (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC
 
 omit [NeZero N] in
 variable {hD RW} in
 /-- **A quadruple as in `thm:walks` admissible for a family inside `𝔔'_Γ` gives such a pair
 `(𝐔, 0)` for `𝔔_Γ`** (`admissible_qGam_of_subset_qGam'`), if `R_W ∉ {0, R_X}`; with
-`exists_isStepCoord`, there is a coordinate setting of the step at it. -/
+`exists_isStepWalks`, there is a coordinate setting of the step at it. -/
 theorem IsWalkQuad.pair_qGam_of_subset_qGam' {ccube cE : ℝ} {RX : ℕ} {cGam cGam' aw : ℝ}
     (hRW₀ : RW ≠ 0) (hRWX : RW ≠ RX)
-    {𝔔 : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw hC) (hM := hM) (hR := hR)
+    {𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR)
       (N := N)}
     (h𝔔 : ∀ q r, 𝔔 q r ⊆ QGam' (hM := hM) (hR := hR) G ccube cE RX cGam RW n cGam' q r)
-    {Φ : Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N} (h : IsWalkQuad G hD RW 𝔔 aw Φ) :
+    {Φ : Quad (walkSeq S n mw hmw hC) N} (h : IsWalkQuad G hD RW 𝔔 aw Φ) :
     IsWalkQuad G hD RW (QGam (hM := hM) (hR := hR) G ccube cE RX cGam) aw ⟨Φ.U, 0, 0, 0⟩ :=
-  ⟨admissible_qGam_of_subset_qGam' hD hRW₀ hRWX h𝔔 h.1, h.2⟩
+  ⟨admissible_qGam_of_subset_qGam' hD hRW₀ hRWX h𝔔 h.1, h.2.1,
+    fun _ _ _ ↦ (neg_zero (G := Matrix (Fin N) (Fin N) ℂ)).symm,
+    fun _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie⟩
 
 /-! ### The properties of the families -/
 
@@ -308,12 +311,12 @@ terms map the data with values in `𝔤^c` to such data at the quadruples admiss
 their walks, whose outputs vanish off `S` and which read their inputs on `S` (`1_S` is upstream's
 `restrS`). -/
 structure IsDataFamilyOn (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
-    (𝔔 : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw hC) (hM := hM) (hR := hR)
+    (𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR)
       (N := N)) (B δ : ℝ)
     (F : DataFamily hD RW N) : Prop where
   /-- (W1)–(W3) with the constants `(B, 0, δ)`. -/
-  isFamily : F.IsFamily G (dataKind (retainedBaseReblock (oldSeq S n) mw hmw hC))
-    (dataKind (retainedBaseReblock (oldSeq S n) mw hmw hC)) 𝔔 B 0 δ
+  isFamily : F.IsFamily G (dataKind (walkSeq S n mw hmw hC))
+    (dataKind (walkSeq S n mw hmw hC)) 𝔔 B 0 δ
   /-- The terms map the data with values in `𝔤^c` to such data. -/
   mapsToOn : F.MapsToOn 𝔔 (SetLike.coe (lieCData hG (oldSeq S n)))
     (SetLike.coe (lieCData hG (oldSeq S n)))
@@ -322,23 +325,23 @@ structure IsDataFamilyOn (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
 
 /-- **`lem:unit-form-walks`(i)**: a family on `𝔔_Γ` from data to data with the constants
 `(C_U, 0, δ_U)` (`IsDataFamilyOn`), whose terms do not depend on the second entry, whose walks
-have the radii `0` and `R_X`, which at every pair `(𝐔, 0)` on `T^{(0)}` admissible for `𝔔_Γ`
+have radii at most `2` or equal to `R_X`, which at every pair `(𝐔, 0)` on `T^{(0)}` admissible for `𝔔_Γ`
 whose configuration is as in `thm:walks` is an expansion of `Γ_S(𝐔, 0)` (at every coordinate
 setting of the step there), and whose entries satisfy
 `‖Γ_ι[c, c'] Z‖ ≤ b_ι e^{-δ_U d_{ω(ι)}(c₋, c'₋)} ‖Z‖` for `Z ∈ 𝔤^c`. -/
 structure IsUnitFormWalks (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) (RX : ℕ)
-    (𝔔 : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw hC) (hM := hM) (hR := hR)
+    (𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR)
       (N := N)) (aw rM CU δU : ℝ)
     (F : DataFamily hD RW N) : Prop extends IsDataFamilyOn hG Sb 𝔔 CU δU F where
   /-- The terms do not depend on the second entry. -/
   term_eq : ∀ ι Φ Φ', Φ.U = Φ'.U → F.term ι Φ = F.term ι Φ'
-  /-- The walks have the radii `0` and `R_X`. -/
-  radius : ∀ ι, ∀ q ∈ (F.walk ι).cubes, q.2 = 0 ∨ q.2 = RX
+  /-- The walks have radii at most `2` or equal to `R_X`. -/
+  radius : ∀ ι, ∀ q ∈ (F.walk ι).cubes, q.2 ≤ 2 ∨ q.2 = RX
   /-- At the admissible pairs `(𝐔, 0)` as in `thm:walks`, the family is an expansion of
   `Γ_S(𝐔, 0)`. -/
   isExpansion : ∀ U, IsWalkQuad G hD RW 𝔔 aw ⟨U, 0, 0, 0⟩ →
     ∀ σ, IsStepCoord S n rM U σ →
-      F.IsExpansion ⟨U, 0, 0, 0⟩ (GammaS hG S n Set.univ U 0 σ Sb)
+      F.IsExpansion ⟨U, 0, 0, 0⟩ (GammaS hG S n ΩD U 0 σ Sb)
   /-- `‖Γ_ι[c, c'] Z‖ ≤ b_ι e^{-δ_U d_{ω(ι)}(c₋, c'₋)} ‖Z‖` for `Z ∈ 𝔤^c`. -/
   entry_le : ∀ ι Φ, WalkFamilies.Admissible hD RW 𝔔 (F.walk ι).X Φ → ∀ c c', ∀ Z ∈ G.lieC,
     ‖entry (F.term ι Φ) c c' Z‖ ≤
@@ -348,16 +351,16 @@ structure IsUnitFormWalks (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) (RX 
 `(C_I γ, 0, δ_I)` (`IsDataFamilyOn`), with `lem:second-entry`(i), which at every quadruple on
 `T^{(0)}` admissible for `𝔔_{ΓX}` whose configuration is as in `thm:walks` is an expansion of
 `Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)`.  The bound `‖Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)‖₂ ≤ ½` is
-`exists_dataNorm₂_gammaS_sub_le`. -/
+part of `exists_isStepWalks`. -/
 structure IsSecondEntryWalks (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
-    (𝔔 : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw hC) (hM := hM) (hR := hR)
+    (𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR)
       (N := N)) (aw rM B δ : ℝ)
     (F : DataFamily hD RW N) : Prop extends IsDataFamilyOn hG Sb 𝔔 B δ F where
   /-- `lem:second-entry`(i). -/
-  isPairFunction : F.IsPairFunction 𝔔
+  isPairFunction : F.IsPairFunction G 𝔔
   /-- The family is an expansion of `Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)`. -/
   isExpansion : ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ → ∀ σ, IsStepCoord S n rM Φ.U σ →
-    F.IsExpansion Φ (GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb)
+    F.IsExpansion Φ (GammaS hG S n ΩD Φ.U Φ.J σ Sb - GammaS hG S n ΩD Φ.U 0 σ Sb)
 
 /-- **`lem:unit-second-entry`(iii), `thm:unit-lattice`(v)**: for `x ∈ [0, γ_r]`, a family on
 `𝔔_{ΓX}` from data to data with the constants `(2C^U_{inv}, 0, δ_I)` (`IsDataFamilyOn`), with
@@ -365,13 +368,13 @@ structure IsSecondEntryWalks (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
 `𝔔_{ΓX}` whose configuration is as in `thm:walks` is an expansion of `(x + Γ_S(𝐔, 𝐉))^{-1}`, the
 operator `x + Γ_S(𝐔, 𝐉)` being invertible on the data on `S` with values in `𝔤^c`. -/
 structure IsResolventWalks (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
-    (𝔔 : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw hC) (hM := hM) (hR := hR)
+    (𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR)
       (N := N)) (aw rM γr B δ : ℝ)
     (F : DataParamFamily hD RW N) : Prop where
   /-- For `x ∈ [0, γ_r]`, a family with the constants `(2C^U_{inv}, 0, δ_I)`. -/
   isDataFamilyOn : ∀ x ∈ Set.Icc (0 : ℝ) γr, IsDataFamilyOn hG Sb 𝔔 B δ (F.eval x)
   /-- `lem:second-entry`(i). -/
-  isPairFunction : ∀ x ∈ Set.Icc (0 : ℝ) γr, (F.eval x).IsPairFunction 𝔔
+  isPairFunction : ∀ x ∈ Set.Icc (0 : ℝ) γr, (F.eval x).IsPairFunction G 𝔔
   /-- The terms are continuous in `x`. -/
   continuousOn : ∀ ι Φ, ContinuousOn (fun x ↦ F.term x ι Φ) (Set.Icc 0 γr)
   /-- `x + Γ_S(𝐔, 𝐉)` is invertible on the data on `S` with values in `𝔤^c`, and the family is
@@ -379,7 +382,7 @@ structure IsResolventWalks (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
   isExpansion : ∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ →
     ∀ σ, IsStepCoord S n rM Φ.U σ →
       ∃ X, IsInverseOn (restrS S n Sb) (lieCData hG (oldSeq S n) : Set _)
-      ((x : ℂ) • restrS S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) X ∧
+      ((x : ℂ) • restrS S n Sb + GammaS hG S n ΩD Φ.U Φ.J σ Sb) X ∧
       (F.eval x).IsExpansion Φ X
 
 /-- **`lem:square-root-walks`**: a family on `𝔔_{ΓX}` from data to data with the constants
@@ -388,17 +391,17 @@ structure IsResolventWalks (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
 `Γ_S(𝐔, 𝐉)` is symmetric and positive definite on the data with values in `𝔤` is an expansion of
 `Γ_S(𝐔, 𝐉)^{-1/2}`. -/
 structure IsInvSqrtWalks (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
-    (𝔔 : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw hC) (hM := hM) (hR := hR)
+    (𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR)
       (N := N)) (aw rM B δ : ℝ)
     (F : DataFamily hD RW N) : Prop extends IsDataFamilyOn hG Sb 𝔔 B δ F where
   /-- `lem:second-entry`(i). -/
-  isPairFunction : F.IsPairFunction 𝔔
+  isPairFunction : F.IsPairFunction G 𝔔
   /-- The family is an expansion of `Γ_S(𝐔, 𝐉)^{-1/2}`. -/
   isExpansion : ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ → ∀ σ, IsStepCoord S n rM Φ.U σ →
     IsSymmPosDefOn (restrS S n Sb) (lieData G (oldSeq S n)) (ConcretePairing.wpair 1)
-        (GammaS hG S n Set.univ Φ.U Φ.J σ Sb) →
+        (GammaS hG S n ΩD Φ.U Φ.J σ Sb) →
       ∃ X, IsInvSqrtOn (restrS S n Sb) (lieData G (oldSeq S n)) (ConcretePairing.wpair 1)
-        (GammaS hG S n Set.univ Φ.U Φ.J σ Sb) X ∧ F.IsExpansion Φ X
+        (GammaS hG S n ΩD Φ.U Φ.J σ Sb) X ∧ F.IsExpansion Φ X
 
 /-- **`lem:logarithm-walks`**: a family on `𝔔_{ΓX}` from data to data with the constants
 `(C_{log}, 0, δ_I/8)` (`IsDataFamilyOn`), with `lem:second-entry`(i), which at every quadruple on
@@ -406,17 +409,17 @@ structure IsInvSqrtWalks (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
 `Γ_S(𝐔, 𝐉)` is symmetric and positive definite on the data with values in `𝔤` is an expansion of
 `log(Γ_S(𝐔, 𝐉)/γ_r)`. -/
 structure IsLogWalks (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)))
-    (𝔔 : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw hC) (hM := hM) (hR := hR)
+    (𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR)
       (N := N)) (aw rM γr B δ : ℝ)
     (F : DataFamily hD RW N) : Prop extends IsDataFamilyOn hG Sb 𝔔 B δ F where
   /-- `lem:second-entry`(i). -/
-  isPairFunction : F.IsPairFunction 𝔔
+  isPairFunction : F.IsPairFunction G 𝔔
   /-- The family is an expansion of `log(Γ_S(𝐔, 𝐉)/γ_r)`. -/
   isExpansion : ∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ → ∀ σ, IsStepCoord S n rM Φ.U σ →
     IsSymmPosDefOn (restrS S n Sb) (lieData G (oldSeq S n)) (ConcretePairing.wpair 1)
-        (GammaS hG S n Set.univ Φ.U Φ.J σ Sb) →
+        (GammaS hG S n ΩD Φ.U Φ.J σ Sb) →
       ∃ X, IsLogOn (restrS S n Sb) (lieData G (oldSeq S n)) (ConcretePairing.wpair 1)
-        ((γr⁻¹ : ℂ) • GammaS hG S n Set.univ Φ.U Φ.J σ Sb) X ∧ F.IsExpansion Φ X
+        ((γr⁻¹ : ℂ) • GammaS hG S n ΩD Φ.U Φ.J σ Sb) X ∧ F.IsExpansion Φ X
 
 namespace StepWalks
 
@@ -449,7 +452,7 @@ with the radius `R_X`, the local domains `𝔔_Γ` and `𝔔_{ΓX}`, the number 
 radius `rM` of upstream's coordinate settings, the number `γ_r`, the number `γ` of the local
 domains and the constants `C`. -/
 structure IsStepWalks (W : StepWalks hD RW N (Fin 4 × Site (nn (hS S) S.mT S.k n))) (RX : ℕ)
-    (𝔔Γ 𝔔ΓX : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw hC) (hM := hM) (hR := hR)
+    (𝔔Γ 𝔔ΓX : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR)
       (N := N)) (aw rM γr γ : ℝ) (C : Constants) : Prop where
   /-- `lem:unit-form-walks`(i). -/
   form : ∀ Sb ⊆ bStarO S n, IsUnitFormWalks hG Sb RX 𝔔Γ aw rM C.CU C.δU (W.form Sb)

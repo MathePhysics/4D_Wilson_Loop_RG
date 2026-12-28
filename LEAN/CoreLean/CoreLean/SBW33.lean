@@ -69,7 +69,7 @@ theorem scalar_delta_analyticAt_of_Ad {E : Type*} [NormedAddCommGroup E] [Normed
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
 
 include hme heM in
 /-- **`G'_□` is analytic along the moves** at a quadruple with the cone conditions near `□` and the compressed kernel
@@ -80,13 +80,13 @@ theorem cubeGp'_analyticAt {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR 
     (v : Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
       Form1 N (SequenceAverages.N0 S))
     (hQG : ConeHyp q (Quad.move U v).U)
-    (hK : IsUnit (ckern (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM))
+    (hK : IsUnit (ckern (piD (scalarCubeDir (S := S) hM hR hme heM hD q))
       (DeltaS (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (Quad.move U v).U
         (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Quad.move U v).U))))
     (f : Site (SequenceAverages.N0 S) → Mat) :
     AnalyticAt ℂ (fun v' => Gp' (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).toDomSeq (Quad.move U v').U
       (Wf (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) (Quad.move U v').U)
-      (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) f) v := by
+      (scalarCubeDir (S := S) hM hR hme heM hD q) f) v := by
   have hn := hn_of_mM (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM) hmM
   have hPts := cubeT_pts_good hme heM hD hq he _ hQG
   have hT := scalar_delta_analyticAt_of_Ad (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
@@ -94,7 +94,7 @@ theorem cubeGp'_analyticAt {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR 
     v (move_val_analyticAt U v)
     (fun y hy x hx Z => Ad_Wf_analyticAt (S := cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
       (fun v' => (Quad.move U v').U) (move_val_analyticAt U v) hn hy hx (hPts (toBP _ y hy)) Z)
-  exact cinv_analyticAt (piD (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM)) hT hK f
+  exact cinv_analyticAt (piD (scalarCubeDir (S := S) hM hR hme heM hD q)) hT hK f
 
 end WalkFamilies
 end CoreLean

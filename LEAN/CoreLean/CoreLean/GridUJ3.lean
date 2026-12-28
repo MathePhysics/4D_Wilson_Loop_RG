@@ -1,9 +1,10 @@
 module
 
-public import CoreLean.GridUnitsV
+public import CoreLean.US8a
 public import CoreLean.GridU11
 public import CoreLean.GridU12
 public import CoreLean.GridU13
+public import CoreLean.GridUnitsV
 public import CoreLean.GridUJ2
 
 @[expose] public section

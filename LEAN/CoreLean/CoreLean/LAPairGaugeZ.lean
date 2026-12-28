@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.LARepMove
+public import CoreLean.PairArgsHat
+public import CoreLean.PairSpaceGauge
 public import CoreLean.LAPairIndepZ
 public import CoreLean.LAVIr
 
@@ -63,7 +66,7 @@ theorem VspaceDef_gaugeZ (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     Cbd = LAc.Cbd G hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ h h28 rM hrM →
     ∀ (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) (hSh : hS S = h) {αl₀ αl₁ : ℝ}
  {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
- (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+ {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
  {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
  (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
  (ω0 : I0 → RWalk hD RW)
@@ -123,7 +126,7 @@ theorem VspaceDef_gaugeZ (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
  (U₀ : Config N (SequenceAverages.N0 S)) (F : Form1 N (SequenceAverages.N0 S))
  -- the old terms are regular terms, and the field bounds at the critical quadruple
  {α₀ α₁ E₀ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a)
- (T : ∀ j : ℕ, RetainedSmallField.RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T j).E)
+ (T : ∀ j : ℕ, RetainedSmallField.OldFamily (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T j).E)
  (η : ℝ) (hη : 0 < η) (hC1 : Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * (2 * Cdl * (αl₀ + αl₁))) ≤ 1)
  (hC2 : 1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁)
  (hββ : β = Q.βd) (hC₁₉ : 0 ≤ C₁₉) (hLT : 2 ≤ (TT).L) (h27T : 27 ≤ (TT).R) (hθ : 0 < θ)
@@ -205,6 +208,7 @@ theorem VspaceDef_gaugeZ (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     (hα₀6 : α₀ ≤ a₆) (hα₁6 : α₁ ≤ a₆) (hα₁88 : α₁ / 2 ≤ 1 / 88)
     {ηh : ℝ} (hηh0 : 0 < ηh) (hηhα : ηh ≤ c₁₅ * min α₀ α₁ / 3) (hηη : 2 * η < ηh)
     (h6r : 6 * αl₀ ≤ S.L * α₀) (h2r : 2 * αl₁ ≤ S.L * α₁)
+    (hinv : (∀ j, (T j).IsInvariant) ∨ (∀ x, u x = 1) ∨ (∀ b, q.1 b ∈ G.carrier) ∧ ∀ b, q.2 b ∈ G.lie) (harg : RetainedSmallField.PairArgs OD T (centreYc S n mw hmw' hC Y) q c.Ux)
     (h𝔔c : ∀ q₀, (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) q₀ 0 ⊆ QSmall G crc 9 q₀)
     (hsC1 : (1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbc) * ‖(g : ℂ) • A‖ ≤ a7 (hS S) rM)
     (hsC2 : Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbc) * ‖(g : ℂ) • A‖) ^ (2 : ℕ) ≤ a7 (hS S) rM)
@@ -218,11 +222,13 @@ theorem VspaceDef_gaugeZ (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
       VgQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g (yUnion S n) (repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p) Y A := by
   obtain ⟨c₀f, Kf, cmf, hc₀f, hcmf, hKf, HF2⟩ := first_two_gauge G hG hGc hconn hN h h28 rM hrM
   obtain ⟨a₆, c₁₅, crc, Cbc, ha₆, hc₁₅, hcrc, hCbc, HCL⟩ := cons_layer_gauge hG hGc hconn R₀ P₀ hP₀ hN h h28 rM hrM
-  refine ⟨c₀f, Kf, cmf, a₆, c₁₅, crc, Cbc, hc₀f, hcmf, hKf, ha₆, hc₁₅, hcrc, hCbc, ?_⟩
+  obtain ⟨cgt, hcgt, HPG⟩ := RetainedSmallField.pairSpaceRep_gauge G hG hGc hconn R₀ P₀ hP₀
+  have hLR : (1 : ℝ) ≤ R₀.L := by exact_mod_cast R₀.Lpos
+  refine ⟨c₀f, Kf, cmf, min a₆ (cgt / (R₀.L : ℝ) ^ (2 : ℕ)), c₁₅, crc, Cbc, hc₀f, hcmf, hKf, lt_min ha₆ (by positivity), hc₁₅, hcrc, hCbc, ?_⟩
   intro ct ctg cG cdl Cdl cdl₂ Cdl₂ c5' B2' ϱs Cj c₀ a Cct cr Cbr cd Cbd hctE hctgE hcGE hcdlE hCdlE hcdl₂E hCdl₂E hc5E hB2E hϱsE hCjE hc₀E haE hCctE hcrE hCbrE hcdE hCbdE
   have hgau := VspaceDef_gauge G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h h28 rM hrM ct ctg cG cdl Cdl cdl₂ Cdl₂ c5' B2' ϱs Cj c₀ a Cct cr Cbr cd Cbd hctE hctgE hcGE hcdlE hCdlE hcdl₂E hCdl₂E hc5E hB2E hϱsE hCjE hc₀E haE hCctE hcrE hCbrE hcdE hCbdE
-  intro S n mw hmw' hC hSh αl₀ αl₁ hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y UY Tr A AT hAT K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ F α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hηB hR2 hRMr hML hcc hs1A hs2A hd1A hd2A hmc SY TY Yf hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ q c Z' hYZ' q' c' hz1 hz2 hz3 hJγ hUYd hTrd hU₀d hFd hAl hsmG hSEH hSE0 hSET hM3 hdisj sz Mz hsz hMz hpz haz hYc hYZt hYZt' hsmT hRWM hZΩ hZc hZΩ' hZc' hsa1 hsa2
-    hsmTg u hu hq hvl h22 h𝔔0 hloc hlocΓ κp hPFr hκp hL2 hr14 h6o h66 hmMo hLRo hRLo hexpθ κr hκr hκpr hc₁₂p a₄ B_H ha₄ hBH hγr hg hgA Tf hTf hK₁₂ Bb hBb0 hηb hN2n hML2 hα₀6 hα₁6 hα₁88 ηh hηh0 hηhα hηη h6r h2r h𝔔c hsC1 hsC2 hrows hrowsB
+  intro S n mw hmw' hC hSh αl₀ αl₁ hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y UY Tr A AT hAT K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ F α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hηB hR2 hRMr hML hcc hs1A hs2A hd1A hd2A hmc SY TY Yf hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ q c Z' hYZ' q' c' hz1 hz2 hz3 hJγ hUYd hTrd hU₀d hFd hAl hsmG hSEH hSE0 hSET hM3 hdisj sz Mz hsz hMz hpz haz hYc hYZt hYZt' hsmT hRWM hZΩ hZc hZΩ' hZc' hsa1 hsa2
+    hsmTg u hu hq hvl h22 h𝔔0 hloc hlocΓ κp hPFr hκp hL2 hr14 h6o h66 hmMo hLRo hRLo hexpθ κr hκr hκpr hc₁₂p a₄ B_H ha₄ hBH hγr hg hgA Tf hTf hK₁₂ Bb hBb0 hηb hN2n hML2 hα₀6 hα₁6 hα₁88 ηh hηh0 hηhα hηη h6r h2r hinv harg h𝔔c hsC1 hsC2 hrows hrowsB
   have hle := AverageHolo.carrier_le_complexified G hGc hconn
   have hL28 : 28 ≤ S.L := hSL ▸ hR₀
   -- the configurations and the second entries of `q'` on the bonds of `Y` are the transforms of those of `q`
@@ -287,9 +293,38 @@ theorem VspaceDef_gaugeZ (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
   -- the first two terms (`first_two_gauge`)
   have hFT := HF2 S hSh hn mw hmw' hC hD hlev hR2 hRMr hML hR8 h22 h𝔔0 hloc hPFr hκp hL2 hRMS hRMT hθ hr14 hC₁₉ h6o h66
     hmMo hLRo hRLo hexpθ hκr hκpr hc₁₂p ha₄ hBH hγr hmn g hg cset bset hcO hbO Y (repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p) (⟨(repQuad S n mw hmw' hC q' c'.Ux c'.K c'.ψ c'.p).U, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge u).K, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge u).ψ, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge u).p⟩ : Quad (TT) N) u hu hvΦ hskΦ hvΨ hskΨ
-    hXΦ hXΨ hEq A hAl hgA
+    hXΦ hXΨ (hEq.mono Set.inter_subset_left) A hAl hgA
   -- the third term (`cons_layer_gauge`), at `q₁ = (U)_{(A', K, ψ, p″)}` (`repQuad_eq_move`); the functions of the
   -- constituents in `Y` read the restriction of the pair to `Y` (`consKfP_congr_restrict`)
+  have hXZ : ∀ j X z, (RetainedSmallField.OldTerm.triple j X z).Mem OD → hatCells S n mw hmw' hC hmn X ⊆ Y →
+      j ≤ n ∧ X ⊆ Z ∧ X ⊆ centreYc S n mw hmw' hC Y := fun j X z hτ hsubX => by
+    obtain ⟨-, hjn, -, hXl, -, -⟩ := hτ
+    have hXc : RetainedSmallField.IsCubeUnion (TT) (piSide (S := TT) S.mM j) X := by
+      have h0 := hXl.isCubeUnion
+      rw [GridMaps.gridSide_eq_piSide] at h0
+      exact h0
+    have hmono : centreYc S n mw hmw' hC (hatCells S n mw hmw' hC hmn X) ⊆ centreYc S n mw hmw' hC Y :=
+      Set.biUnion_subset_biUnion_left fun x hx => hsubX hx
+    have hXY := (cubeUnion_sub_centre_hat_le S n mw hmw' hC hmn hjn hXc).trans hmono
+    exact ⟨hjn, hXY.trans hYZ, hXY⟩
+  -- a transform of a real pair is real, and it is a pair of the spaces of the terms (`pairSpaceRep_gauge`)
+  have hinv' : (∀ j, (T j).IsInvariant) ∨ (∀ x, u x = 1) ∨ ∀ j X z, (RetainedSmallField.OldTerm.triple j X z).Mem OD →
+      hatCells S n mw hmw' hC hmn X ⊆ Y → RetainedSmallField.RealTransform Q j X α₀ α₁ (RetainedSmallField.restrictPairTo S Z X q)
+        (RetainedSmallField.restrictRealTo S Z X c.Ux) u := by
+    refine hinv.imp id fun h => h.imp id fun hr j X z hτ hsubX => ?_
+    obtain ⟨hjn, hX, -⟩ := hXZ j X z hτ hsubX
+    have hL2 : (0 : ℝ) < (R₀.L : ℝ) ^ (2 : ℕ) := by positivity
+    have hb : ∀ α : ℝ, 0 < α → α ≤ min a₆ (cgt / (R₀.L : ℝ) ^ (2 : ℕ)) →
+        (S.L : ℝ) ^ (2 : ℕ) * (α / 2) ≤ cgt ∧ (S.L : ℝ) * (α / 2) ≤ cgt := fun α hα h => by
+      have h1 := (le_div_iff₀ hL2).1 (h.trans (min_le_right _ _))
+      have h2 : (R₀.L : ℝ) * α ≤ (R₀.L : ℝ) ^ (2 : ℕ) * α := mul_le_mul_of_nonneg_right (le_self_pow₀ hLR two_ne_zero) hα.le
+      have h3 : 0 < (R₀.L : ℝ) * α := mul_pos (zero_lt_one.trans_le hLR) hα
+      rw [hSL]
+      constructor <;> linarith only [h1, h2, h3]
+    exact ⟨restrictPairTo_fst_mem hr.1, restrictPairTo_snd_mem G.zero_mem_lie hr.2, _, _,
+      HPG S Q hSL hSame hϱ hMQ (hjn.trans hn.le) (half_pos hα₀).le (half_pos hα₁) (hb α₀ hα₀ hα₀6).1 (hb α₁ hα₁ hα₁6).2
+        (RetainedSmallField.direct_terms_iii_rep (Q := Q) hjn (Nat.succ_le_of_lt hn) hX hZc hαl₀.le hαl₁.le h6r h2r c.rep) u hu,
+      fun μ x hx => support_config_value_on S _ _ μ x hx⟩
   have hQ1 : (repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p) = Quad.move (S := TT) (supportedConfigValue S (RetainedSmallField.fineSet S Z) c.Ux)
       (RetainedSmallField.formValue S Z c.A'X, c.K, c.ψ, (repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).p) :=
     repQuad_eq_move S n mw hmw' hC q c.Ux c.A'X c.rep.rep c.K c.ψ c.p
@@ -301,24 +336,17 @@ theorem VspaceDef_gaugeZ (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
       hvl (fun μ ν x => c.skew ν μ x)
       ((congrArg (fun Φ0 : Quad (TT) N => WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) Φ0) hQ1).mp hXΦ)
       hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hβ1.le hRMS hRMT hcO hbO hBb0 hηb hN4 hN2n Q hSL hSame hϱ hMQ (Nat.succ_le_of_lt hn)
-      hRS hΩ2 hML2 (hββ ▸ hβ0) hββ OD Tf hTf E βo cZ hα₀ hα₁ hα₀6 hα₁6 hα₁88 T hET hηh0 hηhα hηη q c.Ux c.A'X
+      hRS hΩ2 hML2 (hββ ▸ hβ0) hββ OD Tf hTf E βo cZ hα₀ hα₁ (hα₀6.trans (min_le_left _ _)) (hα₁6.trans (min_le_left _ _)) hα₁88 T hET hηh0 hηhα hηη q c.Ux c.A'X
       (fun j X z hτ hsubX => by
-        obtain ⟨-, hjn, -, hXl, -, -⟩ := hτ
-        have hXc : RetainedSmallField.IsCubeUnion (TT) (piSide (S := TT) S.mM j) X := by
-          have h0 := hXl.isCubeUnion
-          rw [GridMaps.gridSide_eq_piSide] at h0
-          exact h0
-        have hmono : centreYc S n mw hmw' hC (hatCells S n mw hmw' hC hmn X) ⊆ centreYc S n mw hmw' hC Y :=
-          Set.biUnion_subset_biUnion_left fun x hx => hsubX hx
-        have hXZ : X ⊆ Z := fun y hy => hYZ (hmono (cubeUnion_sub_centre_hat_le S n mw hmw' hC hmn hjn hXc hy))
-        exact ⟨hXZ, RetainedSmallField.direct_terms_iii_rep (Q := Q) hjn (Nat.succ_le_of_lt hn) hXZ hZc hαl₀.le hαl₁.le h6r
-          h2r c.rep⟩)
+        obtain ⟨hjn, hX, hXY⟩ := hXZ j X z hτ hsubX
+        exact ⟨hX, RetainedSmallField.direct_terms_iii_rep (Q := Q) hjn (Nat.succ_le_of_lt hn) hX hZc hαl₀.le hαl₁.le h6r
+          h2r c.rep, harg j X z hτ hXY⟩)
       (fun μ x => by
         unfold supportedConfigValue
         split_ifs
         exacts [c.rep.real_mem _, G.carrier.one_mem])
-      (fun _ _ _ => rfl) (fun _ _ _ => rfl) hn hlev hR2 hRMr hML hR8 h3L h𝔔c hκ hc₁₂ hYZ (⟨(repQuad S n mw hmw' hC q' c'.Ux c'.K c'.ψ c'.p).U, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge u).K, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge u).ψ, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge u).p⟩ : Quad (TT) N) u hu hvΨ hskΨ
-      ((congrArg (fun Φ0 : Quad (TT) N => (⟨(repQuad S n mw hmw' hC q' c'.Ux c'.K c'.ψ c'.p).U, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge u).K, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge u).ψ, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge u).p⟩ : Quad (TT) N).EqOn (Φ0.gauge u) ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y))) hQ1).mp hEq) hXΨ hAl hsC1 hsC2
+      (fun _ _ _ => rfl) (fun _ _ _ => rfl) hn hlev hR2 hRMr hML hR8 h3L h𝔔c hκ hc₁₂ hYZ (⟨(repQuad S n mw hmw' hC q' c'.Ux c'.K c'.ψ c'.p).U, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge u).K, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge u).ψ, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge u).p⟩ : Quad (TT) N) u hu hinv' hvΨ hskΨ
+      ((congrArg (fun Φ0 : Quad (TT) N => (⟨(repQuad S n mw hmw' hC q' c'.Ux c'.K c'.ψ c'.p).U, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge u).K, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge u).ψ, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge u).p⟩ : Quad (TT) N).EqOn (Φ0.gauge u) ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y) ∩ walkZone hD RW)) hQ1).mp (hEq.mono Set.inter_subset_left)) hXΨ hAl hsC1 hsC2
       ((congrArg (fun Φ0 : Quad (TT) N => ∀ i ∈ RetainedSmallField.consK12 OD Tf, (consCc S n mw hmw' hC hmn i) ⊆ Y → 16 * Real.exp (112 * κ₁) *
         retainedTripleSetLayerNorm (S := (TT)) (ZSigma hD S.mM n (centreYc S n mw hmw' hC (consCc S n mw hmw' hC hmn i)) (finT (liftF (centreSigma0 S n mw hmw' hC hmn (consCc S n mw hmw' hC hmn i)) (Y \ (consCc S n mw hmw' hC hmn i))))) (fun _ => 1) (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC (consCc S n mw hmw' hC hmn i)) (finT (liftF (centreSigma0 S n mw hmw' hC hmn (consCc S n mw hmw' hC hmn i)) (Y \ (consCc S n mw hmw' hC hmn i))))) (rowsQ S n mw hmw' hC hG cset bset rM g Φ0 A)) ≤ c₁₂) hQ1).mp hrows)
       ((congrArg (fun Φ0 : Quad (TT) N => ∀ i ∈ RetainedSmallField.consK12 OD Tf, (consCc S n mw hmw' hC hmn i) ⊆ Y → ∀ c₂, c₂.val.ac *
@@ -331,13 +359,13 @@ theorem VspaceDef_gaugeZ (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     funext b
     show RetainedSmallField.pairConfig S q' b.val.1 b.val.2 = ((RetainedSmallField.pairConfig S q).gauge u) b.val.1 b.val.2
     exact (hcf b.val.1 b.val.2 b.2.1 b.2.2).symm
-  have key := @hgau S n mw hmw' hC hSh αl₀ αl₁ hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y UY Tr A AT hAT K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ F α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hηB hR2 hRMr hML hcc hs1A hs2A hd1A hd2A hmc hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ q c Z' hYZ' q' c' u hu hVV _ _ _ _ rfl rfl rfl rfl hz1 hz2 hz3 hJγ hUYd hTrd hU₀d hFd hAl hsmG hSEH hSE0 hSET hM3 hdisj sz Mz hsz hMz hpz haz hYc hYZt hYZt' hsmT hRWM hZΩ hZc hZΩ' hZc' hsa1 hsa2
+  have key := @hgau S n mw hmw' hC hSh αl₀ αl₁ hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y UY Tr A AT hAT K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ F α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hηB hR2 hRMr hML hcc hs1A hs2A hd1A hd2A hmc hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ q c Z' hYZ' q' c' u hu hVV _ _ _ _ rfl rfl rfl rfl hz1 hz2 hz3 hJγ hUYd hTrd hU₀d hFd hAl hsmG hSEH hSE0 hSET hM3 hdisj sz Mz hsz hMz hpz haz hYc hYZt hYZt' hsmT hRWM hZΩ hZc hZΩ' hZc' hsa1 hsa2
     hsmTg hOk' ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) hadmS hadm' hJ subset_rfl subset_rfl hFT.1 hFT.2 hcons
   refine ⟨key, Eq.trans ?_ hFT.1⟩
   -- `𝐕_g` at the two quadruples with the configuration of `q'`: the first three terms without constituents
   have h0 := VpairQ_congr_rep S n mw hmw' hC hD hSEH hSE0 hSET hM3 a₃ a₅ hG hmn cset bset rM g (repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p)
     (q₁ := (⟨(repQuad S n mw hmw' hC q' c'.Ux c'.K c'.ψ c'.p).U, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge u).K, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge u).ψ, ((repQuad S n mw hmw' hC q c.Ux c.K c.ψ c.p).gauge u).p⟩ : Quad (TT) N)) (q₁' := (repQuad S n mw hmw' hC q' c'.Ux c'.K c'.ψ c'.p)) ⟨hOk'.1, fun μ ν x => (hskΨ ν μ x)⟩ hOk' rfl hadmS hadm' hJ (∅ : Finset Unit) ∅
-    (fun _ h => absurd h (Finset.notMem_empty _)) (fun _ => ∅) (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0) Y subset_rfl
+    (fun _ h => absurd h (Finset.notMem_empty _)) (fun _ => ∅) (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0) Y (fun _ _ _ _ h => h)
     subset_rfl (fun _ h => absurd h (Finset.notMem_empty _)) (RelativeAverage.AdF (u ∘ SFCov.ups (hS S) S.mT S.k n) A) 0
   unfold VpairQ Vcons at h0
   simp only [Finset.filter_empty, Finset.sum_empty, Finset.sum_const_zero, add_zero] at h0

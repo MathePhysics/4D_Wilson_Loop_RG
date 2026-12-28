@@ -70,7 +70,7 @@ lemma vec_site_grad (T : SeqDom) (U : Config N (SequenceAverages.N0 T))
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
 
 /-- The source `h_□J` of a source in one block: zero if the block is centred farther than `¾Ma_j` from the centre. -/
 lemma HL_src_far (hML : 12 * S.L ^ 2 ≤ S.L ^ S.mM) {q : Cube S hM hR} (hq : (toDomainsDirichlet S hM hR hD).InD q)

@@ -40,7 +40,7 @@ theorem gwZU_family_U (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInpu
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
       ∀ {θ c' : ℝ}, 0 < θ → θ ≤ 7 / 8 * dsf1 S N → θ ≤ 7 / 8 * dsf0 S →
         (∀ y : Bp S, ∑ z : Bp S, Real.exp (-(θ / 2 * dB S y z)) ≤ c') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (RW : ℕ), 2 ≤ RW → ∀ {cw : ℝ}, cw ≤ c →
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (RW : ℕ), 2 ≤ RW → ∀ {cw : ℝ}, cw ≤ c →
       ∃ ω : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → RWalk hD RW,
         (∀ q, (ω q).cubes = [(q.1, 2)]) ∧
         IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind (Qw (hM := hM) (hR := hR) (N := N) G cw)
@@ -70,7 +70,7 @@ theorem gwZU_family_U (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInpu
     rw [hcd]; exact lt_min hc1 (lt_min hc2 (lt_min hc4 (lt_min (by norm_num) (by positivity))))
   refine ⟨max m1 (max m2 (max m3 m4)), le_trans hm1 (le_max_left _ _), c, c1, hcpos, KoW, CW', Koₜ, Cₜ, KoW₂,
     CW'₂, Koₜ₂, Cₜ₂, C, hC, ?_⟩
-  intro S hSh hM3 hRM21 hnn hML hM hR e m' hme heM he hm hRe θ c' hθ hθκ hθδ hsum hD RW hRW cw hcw
+  intro S hSh hM3 hRM21 hnn hML hM hR e m' hme heM he hm hRe θ c' hθ hθκ hθδ hsum ΩD hD hWD RW hRW cw hcw
   have hSL : S.L = 2 * h₀ + 1 := by rw [L_eq S, hSh]
   have hLS : Lr = (S.L : ℝ) := by rw [hLr, hSL]
   have hm1' : m1 ≤ m' := le_trans (le_max_left _ _) hm
@@ -127,7 +127,7 @@ theorem gwZU_family_U (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInpu
     obtain ⟨hCone, hKF, hKM, -⟩ := hInU S hSh hnn hM hR hme heM he hm2' hRe hD hq U hα hα₁ (hac.trans hc2') hs
     have hSmall5 : SmallOn G S q.1 (tcube S q.1 (cubeC hM hR (q := q)) 5) U α α₁ :=
       (smallOn_of_smallCfg hs).mono (tcube_mono S q.1 _ (by norm_num))
-    have hKG := hUG S hSL hM hR hme heM he hm3' hRe' hD (wideDom_univ S) U α α₁ hα hα₁ (hac.trans h32)
+    have hKG := hUG S hSL hM hR hme heM he hm3' hRe' hD Fact.out U α α₁ hα hα₁ (hac.trans h32)
       ((mul_le_mul_of_nonneg_left hac (by positivity)).trans hca) q hq hSmall5
     exact ⟨hCone, hKF, hKM, hKG⟩
   · intro q hq U α α₁ hα hα₁ hac hs

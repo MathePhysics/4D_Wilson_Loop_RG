@@ -1,7 +1,8 @@
 module
 
+public import CoreLean.WalkSupportSet
+public import CoreLean.AA3c
 public import CoreLean.AA4e
-public import CoreLean.SA2b
 
 @[expose] public section
 
@@ -28,17 +29,16 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 /-- The move `a₀A'` at a site of `Y^♯` with `a_j ≤ La` is at most `L²n'/L^j`. -/
-theorem move_bound_near {S : SeqDom} {Ysh : Set (Tor (ellT S.L S.mT))} (U : Config N (SequenceAverages.N0 S))
+theorem move_bound_near {S : SeqDom} {Ysh : Set (Tor (ellT S.L S.mT))} {W : Set (Site (SequenceAverages.N0 S))} {U : Config N (SequenceAverages.N0 S)}
     (A' : Form1 N (SequenceAverages.N0 S)) {n' : ℝ} (hn'0 : 0 ≤ n')
-    (hn' : ∀ x ∈ fineSet S Ysh, vectorBlockSpacing S x * ‖fun μ => A' μ x‖ +
-      vectorBlockSpacing S x ^ 2 * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (PairConcrete.aC S) U A' q x‖ ≤ n')
-    {j : ℕ} (μ : Fin 4) {x : Site (SequenceAverages.N0 S)} (hx : x ∈ fineSet S Ysh)
+    (hn' : FormBoundOn S (fineSet S (Ysh ∩ latSupport S W)) U A' n')
+    {j : ℕ} (μ : Fin 4) {x : Site (SequenceAverages.N0 S)} (hx : x ∈ fineSet S (Ysh ∩ latSupport S W))
     (hu : sp S.L S.k j ≤ (S.L : ℝ) * vectorBlockSpacing S x) :
     ‖(PairConcrete.aC S • A') μ x‖ ≤ (S.L : ℝ) ^ 2 * n' / (S.L : ℝ) ^ j := by
   have hsp : sp S.L S.k j = (S.L : ℝ) ^ j * SequenceAverages.a0 S := by
     simp only [Lattices.sp, SequenceAverages.a0]
   rw [hsp] at hu
-  have h := formB_value S A' U hn'0 hu (hn' x hx) μ
+  have h := formB_value S A' hn'0 hu (hn' x hx).1 μ
   rw [le_div_iff₀ (by have := S.Lpos; positivity), mul_comm]
   exact h
 

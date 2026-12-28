@@ -91,7 +91,8 @@ lemma walkConfig_of_bounds [NeZero N] (G : GaugeGroup N) {n : ℕ} (hΩ : ∀ x,
     (fun μ x h => absurd (Set.mem_univ x) h) hv1 (fun μ ν x => hv2 μ ν x)
   have hm0 : 0 ≤ max ((S.L : ℝ) * b₁) ((S.L : ℝ) ^ 2 * b₂) := le_max_of_le_left (by positivity)
   refine ⟨1, 0, B, max ((S.L : ℝ) * b₁) ((S.L : ℝ) ^ 2 * b₂), le_rfl, fun _ _ => G.carrier.one_mem,
-    regWide_one G _ _, fun μ x _ => hB μ x, hm0, hreg, fun μ x _ => rfl, ?_⟩
+    regWide_one G _ _, fun μ x _ => hB μ x, hm0, hreg, fun μ x _ => rfl, ?_,
+    fun μ x => G.complexified.mul_mem (Subgroup.subset_closure ⟨B μ x, hB μ x, rfl⟩) G.complexified.one_mem⟩
   rw [mul_zero, zero_add]
   refine (max_le ?_ ?_).trans haw
   · have : (0 : ℝ) ≤ (S.L : ℝ) ^ 2 * b₂ := by positivity

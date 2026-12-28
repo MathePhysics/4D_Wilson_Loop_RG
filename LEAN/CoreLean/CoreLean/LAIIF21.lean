@@ -1,14 +1,9 @@
 module
 
-public import CoreLean.LAA2Holo
-public import CoreLean.LAConsTermLocal
-public import CoreLean.LACubeTQTransport
-public import CoreLean.LAStepTerms
-public import CoreLean.LAVpairSplit
-public import CoreLean.LAConsGoodBg
-public import CoreLean.LAConsZero
-public import CoreLean.LACritDefs
-public import CoreLean.LAIIF10
+public import CoreLean.LAGradTransport
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
+public import Mathlib.Topology.UniformSpace.Ascoli
 
 @[expose] public section
 

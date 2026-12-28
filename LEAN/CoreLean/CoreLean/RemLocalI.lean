@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.RemSumLocal
 public import CoreLean.RemEgT2
 public import CoreLean.RemCubeLift
 
@@ -37,10 +38,11 @@ def cubeT {β : Type*} [DecidableEq β] {W : Type*} (σ₀ : Finset β) (P : Fin
   liftT σ₀ P (fun σ' => term l σ' (F A) 0) σ
 
 /-- **`lem:remainder-local`(i) from the expansions of the cubes.** -/
-theorem remainder_local_i_core (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM) {rM : ℝ}
+theorem remainder_local_i_core (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm : m₁ ≤ S.mM)
+    {Ω : Set (Tor (ellT (oldSeq (reblockOf S m₁ hm) n).L (oldSeq (reblockOf S m₁ hm) n).mT))} {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆)
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S m₁ hm) n) hG U α₀ a₄ B_H C₆ Ω)
     (hh : 1 ≤ hS S) (hmT : 1 ≤ S.mT) (hj : n < S.k) (hrM : 0 < rM)
     (hW : AnalyticAt ℂ (Wfun hG d) 0 ∧ RetainedPotentialCubic (Wfun hG d))
     (hgood : ∀ y : Site (nn (hS S) S.mT S.k (n + 1)), levelPoint S (n + 1) y ∈ S.Γ (n + 1) →
@@ -64,7 +66,7 @@ theorem remainder_local_i_core (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm
     (hone : ∀ A : Form1 N (nn (hS S) S.mT S.k n), A ∈ lieForms hG → ‖A‖ < r →
       -((g : ℂ) ^ 2)⁻¹ * ((∑ k ∈ K, F k A (fun _ => 1)) + (∑ y ∈ Py, Gy y A) - c₀) = Ef A)
     (hEt : ∀ A : Form1 N (nn (hS S) S.mT S.k n), A ∈ lieForms hG → ‖A‖ < r →
-      Ef A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n σ U (σ.Cmap ((g : ℂ) • A)) +
+      Ef A = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ * uQuad hG S n Ω σ U (σ.Cmap ((g : ℂ) • A)) +
         ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n m₁ hm σ U d (σ.Cmap ((g : ℂ) • A)))
     (A : Form1 N (nn (hS S) S.mT S.k n)) (hA : A ∈ lieForms hG) (hAr : ‖A‖ < r)
     (hJ : ∑ q ∈ R, Jr q A = (∑ c ∈ σ.cset, Jc σ hG (σ.Cmap ((g : ℂ) • A)) c) +
@@ -108,7 +110,7 @@ theorem remainder_local_i_core (hG : G.LieInput) (S : SeqDom) (n m₁ : ℕ) (hm
   rw [hι] at hT2
   have hloc : ∀ᶠ w : ↥(lieForms (n := nn (hS S) S.mT S.k n) hG) in 𝓝 0,
       Ef (w : Form1 N _) = -(1 / 2) * ((g : ℂ) ^ 2)⁻¹ *
-        uQuad hG S n σ U (σ.Cmap ((g : ℂ) • (w : Form1 N _))) +
+        uQuad hG S n Ω σ U (σ.Cmap ((g : ℂ) • (w : Form1 N _))) +
         ((g : ℂ) ^ 2)⁻¹ * gBracket hG S n m₁ hm σ U d (σ.Cmap ((g : ℂ) • (w : Form1 N _))) := by
     filter_upwards [ball_mem_nhds (0 : ↥(lieForms (n := nn (hS S) S.mT S.k n) hG)) hr] with w hw
     rw [mem_ball_zero_iff] at hw

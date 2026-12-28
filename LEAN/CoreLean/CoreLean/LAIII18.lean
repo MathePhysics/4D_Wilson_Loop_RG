@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.CubeGaugeDef
-public import CoreLean.LAIII17
+public import CoreLean.LAIII12
 
 @[expose] public section
 

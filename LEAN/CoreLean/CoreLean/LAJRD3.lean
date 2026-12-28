@@ -1,8 +1,6 @@
 module
 
-public import CoreLean.RetainedFluctuationPropagator
-public import CoreLean.DetPolymers
-public import CoreLean.GridDom1
+public import CoreLean.GridU17
 public import CoreLean.LAJTransport
 
 @[expose] public section

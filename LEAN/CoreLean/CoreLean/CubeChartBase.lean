@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.CubeData
 public import CoreLean.LP5c
 
 @[expose] public section

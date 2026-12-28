@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.ClippedCubeFineOps
 public import CoreLean.GB3
 
 @[expose] public section
@@ -8,7 +9,7 @@ public import CoreLean.GB3
 
 BALABAN_CORE.tex, proof of `lem:g-walks`, "terms of one cube" (l. 9968). At a configuration small on `□̃⁹` the frame `V` of
 `frame_global` agrees with it on `□̃⁵` and has links in `G^c` and transports at most doubling the norms; at `V` the frame
-of the local sequence (`cube_fine_ops_U`) and the kernel bound of `C_□` at the rate `θ_C ≤ (7/8)δ_sf,0`
+of the local sequence (`clipped_cube_fine_ops_U`) and the kernel bound of `C_□` at the rate `θ_C ≤ (7/8)δ_sf,0`
 (`clipped_cube_block_kernel`, `thetaC_le_dsf0`) give the inputs of `gwB_HB_frame` with `δ_c = θ_C`; the summation of
 `e^{-(θ_C/4)d}` and `4 log L/(R L^{M}) ≤ θ_C/4` are hypotheses. `C_g` is increasing in its last argument, so the constant
 is the one at `α₁ = a`. The family follows from `one_cube_family` with the radius `2`, sources to sources.
@@ -56,7 +57,7 @@ theorem gwB_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
       4 * (Real.log S.L / ((S.R * S.L ^ S.mM : ℕ) : ℝ)) ≤ 1 / 2 * thetaC S N / 2 →
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
         2 ≤ e → m₀ ≤ m' → 21 * S.L ≤ S.L ^ (e - m') →
-      ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {q : Cube S hM hR}
+      ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] {q : Cube S hM hR}
         (hq : (toDomainsDirichlet S hM hR hD).InD q),
         2 * ((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).L : ℝ) ≤
           (((cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM).R *
@@ -75,14 +76,14 @@ theorem gwB_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
           (-3) (thetaC S N / 2) := by
   have hL3 : 3 ≤ 2 * h₀ + 1 := by omega
   obtain ⟨mK, hmK, aK, haK, hKer⟩ := clipped_cube_block_kernel G hGc hG hconn (2 * h₀ + 1) hL3
-  obtain ⟨mC, hmC, aC, KoW, CW', haC, hcube⟩ := cube_fine_ops_U G hGc hG (NeZero.pos N) hconn (2 * h₀ + 1) hL3
+  obtain ⟨mC, hmC, aC, KoW, CW', haC, hcube⟩ := clipped_cube_fine_ops_U G hGc hG (NeZero.pos N) hconn (2 * h₀ + 1) hL3
   obtain ⟨cG, hcG, hGlob⟩ := frame_global G hGc hG hconn h₀ hh₀
   set Lr : ℝ := ((2 * h₀ + 1 : ℕ) : ℝ) with hLr
   have hLr1 : (1 : ℝ) ≤ Lr := by rw [hLr]; push_cast; have : (0 : ℝ) ≤ h₀ := Nat.cast_nonneg h₀; linarith
   refine ⟨max mK mC, le_trans hmK (le_max_left _ _),
     min cG (min (1 / 32) (min (aK / (18 * Lr ^ 2)) (aC / (18 * Lr ^ 2)))), aC,
     lt_min hcG (lt_min (by norm_num) (lt_min (by positivity) (by positivity))), haC.le, ?_⟩
-  intro S hSh hRM hnn c hsum hεp hM hR e m' hme heM he hm hRe hD q hq hRMT hnT U α α₁ hα hα₁ hc hU
+  intro S hSh hRM hnn c hsum hεp hM hR e m' hme heM he hm hRe ΩD hD hWD q hq hRMT hnT U α α₁ hα hα₁ hc hU
   have hSL : S.L = 2 * h₀ + 1 := by rw [L_eq S, hSh]
   have hLS : Lr = (S.L : ℝ) := by rw [hLr, hSL]
   have hcG' : α + α₁ ≤ cG := hc.trans (min_le_left _ _)
@@ -101,11 +102,10 @@ theorem gwB_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
   obtain ⟨V, hVU, hVc, -, hWSf, -⟩ := hGlob S hSh hRM hnn hM hR hme heM hD hq U hα hα₁ hcG' hU
   have hSmallV : SmallOn G S q.1 (tcube S q.1 (cubeC hM hR (q := q)) 5) V α α₁ :=
     smallOn_congr (hSmallU.mono (tcube_mono S q.1 _ (by norm_num))) hVU
-  have hloc := hKer S hSL hM hR hme heM he (le_trans (le_max_left _ _) hm) hRe' hD (wideDom_univ S)
+  have hloc := hKer S hSL hM hR hme heM he (le_trans (le_max_left _ _) hm) hRe' hD Fact.out
     V V (fun _ _ _ => rfl) α α₁ hα hα₁ h32 haK' q hq hSmallV
-  rw [scalarCubeDir_univ hM hR hme heM hD hq] at hloc
-  obtain ⟨B, u, huG, -, -, -, hGp, H, -, -, hbond⟩ := hcube S hM hR hme heM (r := 0)
-    (inD_of_inDdir S hM hR hD hq) (by norm_num) he hSL (le_trans (le_max_right _ _) hm) hRe' V α α₁ hα hα₁ h32 haC'
+  obtain ⟨B, u, huG, -, -, -, hGp, H, hbond⟩ := hcube S hM hR hme heM hD Fact.out hq
+    he hSL (le_trans (le_max_right _ _) hm) hRe' V α α₁ hα hα₁ h32 haC'
     hSmallV
   have hu : ∀ x, ((u x : GLN) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ := fun x => G.unitary _ (huG x)
   have hWS2 : ∀ y ∈ detB S.toDomSeq, ∀ x (Z : Mat), ‖Ad (Wf S V y x) Z‖ ≤ 2 * ‖Z‖ ∧ ‖Ad (Wf S V y x)⁻¹ Z‖ ≤ 2 * ‖Z‖ :=
@@ -147,7 +147,7 @@ theorem gwB_HB_adm (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 open scoped Classical in
 /-- **The family of `ℬ_{□,κ}`** with the radius `2`, sources → sources. -/

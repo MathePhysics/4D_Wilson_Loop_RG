@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LAKCube17
 public import CoreLean.LAKCube18
 
 @[expose] public section
@@ -59,14 +60,15 @@ theorem hKC_grid_layer {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg
       {αl₀ αl₁ : ℝ} (hαl₀ : 0 < αl₀) (hαl₁ : 0 < αl₁) (hsml : (G.S.L : ℝ) ^ G.S.mM * (αl₀ + αl₁) ≤ cdl)
       {α₀ α₁ : ℝ} (hα₀e : α₀ = 2 * Cdl * (αl₀ + αl₁)) (hα₁e : α₁ = Cdl * αl₁)
       (E : ℕ → TermFamily (N := N) G.S) (E' : ℕ → TermFamily (N := N) G.S')
+      (𝒟 : ∀ (_ : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))), Set (PairOn (N := N) G.T X))
       (hE : ∀ (j : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))) (z : Tor (ellT G.T.L G.T.mT)),
         (OldTerm.triple j X z : OldTerm G.S).Mem OD →
         (∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ X → G.T.ef x ∈ centreYc G.S G.n G.mw G.hmw G.hC Y) →
         ∀ (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' (G.domMap j X))
-          (p : PairOn (N := N) G.T X), p ∈ pairSpace₂ Q j X αt₀ αt₁ →
+          (p : PairOn (N := N) G.T X), p ∈ 𝒟 j X →
         E' j (G.domMap j X) (pairPush hXX hXX' p) (G.cellMap z) = E j X p z)
-      (hreg : ∀ j, 1 ≤ j → j ≤ G.n → ∃ (E₀ κ : ℝ) (T : RegularTerms (S := G.S) Q j αt₀ αt₁ E₀ κ)
-        (T' : RegularTerms (S := G.S') Q' j αt₀ αt₁ E₀ κ), E j = T.E ∧ E' j = T'.E)
+      (hreg : ∀ j, 1 ≤ j → j ≤ G.n → ∃ (E₀ κ : ℝ) (T : OldFamily (S := G.S) Q j αt₀ αt₁ E₀ κ)
+        (T' : OldFamily (S := G.S') Q' j αt₀ αt₁ E₀ κ), E j = T.E ∧ E' j = T'.E ∧ ∀ X, T.dom.set X ⊆ 𝒟 j X)
       (β β' : ℕ → ℝ) (hβ : ∀ j, β' j = β j)
       (cZ : ∀ (τ : OldTerm G.S) (hj : τ.scale ≤ G.S.k), ZoneChart G.S Q (box G.S G.n τ) τ.scale hj)
       (cZ' : ∀ (τ : OldTerm G.S') (hj : τ.scale ≤ G.S'.k), ZoneChart G.S' Q' (box G.S' G.n τ) τ.scale hj)
@@ -192,7 +194,7 @@ theorem hKC_grid_layer {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg
   obtain ⟨cdl, Cdl, hcdlE, hCdlE, hcdl, hCdl, hIL⟩ := cube_inputs_layer Gg hG hGc hconn R₀ hR₀ P₀ hP₀
   refine ⟨a, Cct, c₀, cdl, Cdl, ha, hCct, hc₀, hcdl, hCdl, hcdlE, hCdlE, ?_⟩
   intro G _ hmM hvd hdN hdN' hTM hTM' hmn hmn' hMs hMs' h3s Y hR OD OD' hNt hR27 hΩ2 hL15 hn1 Q hmcS Q' hQ' hSL hSame
-    hϱ hM hβd hmc αt₀ αt₁ hα₀ hα₁ hα₀a hα₁a αl₀ αl₁ hαl₀ hαl₁ hsml α₀ α₁ hα₀e hα₁e E E' hE hreg β β' hβ cZ cZ' gg gg'
+    hϱ hM hβd hmc αt₀ αt₁ hα₀ hα₁ hα₀a hα₁a αl₀ αl₁ hαl₀ hαl₁ hsml α₀ α₁ hα₀e hα₁e E E' 𝒟 hE hreg β β' hβ cZ cZ' gg gg'
     Uc U₀ Fc Uc' U₀' Fc' ch ch' hgw hgh hgw' hgh' C₁₇ η hC₁₇ hη hx hηs hNtm hdec hb U V A' hUG hA'l hV hPl hA0 d hUc hU₀
     hFc hUcX hU₀X hFX hT2 hdd hdp hdc
   subst hα₀e hα₁e hUc hU₀ hFc
@@ -206,7 +208,7 @@ theorem hKC_grid_layer {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed Gg
       cube0 G.S G.n c.1 ⊆ tildeNeg G.S (gridSide G.S (G.S.L ^ G.S.mM) G.n) 2 (centreYc G.S G.n G.mw G.hmw G.hC Y) :=
     fun c h0 => by rw [GridMaps.gridSide_eq_piSide]; exact h0
   exact hK G hmM hvd hdN hdN' hTM hTM' hmn hmn' hMs hMs' h3s hR OD OD' hNt hR27 hΩ2 hL15 hn1 Q hmcS Q' hQ' hSL hSame
-    hϱ hM hβd hα₀ hα₁ hα₀a hα₁a (by positivity) (by positivity) hs1 E E' hE hreg β β' hβ cZ cZ' gg gg' _ _ _ Uc' U₀'
+    hϱ hM hβd hα₀ hα₁ hα₀a hα₁a (by positivity) (by positivity) hs1 E E' 𝒟 hE hreg β β' hβ cZ cZ' gg gg' _ _ _ Uc' U₀'
     Fc' ch ch' hgw hgh hgw' hgh' hC₁₇ hs2 hη hs3 hNtm hdec hb
     (fun c h0 => (hIL G.S G.n Q hSL hSame hϱ G.hn hΩ2 hR27 hmc hM _ hYc αl₀ αl₁ hαl₀ hαl₁ hsml U V A' hUG hA'l hV hPl
       hA0 d c.1 c.2 (h0' c h0)).1)

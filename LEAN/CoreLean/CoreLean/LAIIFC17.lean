@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.LAIIFC16
 public import CoreLean.LAIIFC4
+public import CoreLean.LAIIFC15
+public import CoreLean.LAIIFC16
 
 @[expose] public section
 

@@ -148,7 +148,7 @@ theorem coarseAverage_stepEvaluationFieldAt (hS : H.MinimiserSetting K hr hG eMc
 /-- **`W ↦ V^{(n)}_W` on `𝖻(Ω_{n+1})` is continuous on `𝒲`** (Core, the proof of
 `thm:fluctuation-coordinates`, the case of a step, from `thm:background-field`(iii)), for
 `ε' ≤ a^v_1` in the setting of `thm:minimiser`, if the minimiser is continuous on the data regular
-with the constant `ε'` (`MinimiserConstants.IsMinimalOrbit.exists_continuousOn_axialMinimiser`).
+with the constant `ε'` (`MinimiserConstants.exists_continuousOn_axialMinimiser`).
 At a bond of `𝖻(Ω_{n+1})`, `M^n(U_{n+1})` reads `U_{n+1}` on the blocks of order `n` of the bond,
 which lie in `W ∩ Ω_{n-1}`, where `U_{n+1} ∈ 𝔘(B_3 ε')` has the plaquettes of the domain of the
 averages (`mem_fineAvgDomainOn_of_plaqDev_le_of_cells`, for `B_3 ε' < a^v_0 ≤ c₂`), on which the
@@ -190,7 +190,7 @@ theorem continuousOn_restrict_stepEvaluationFieldAt (hS : H.MinimiserSetting K h
     rfl
 
 /-- **The case of a step of `thm:fluctuation-coordinates`** (Core, the last paragraph of the
-theorem and its proof): for numbers `K` of `thm:minimiser` there is a number `c > 0`, depending on
+theorem and its proof): for numbers `K` of `thm:minimiser` with `M₁`, `R₂` large there is a number `c > 0`, depending on
 `K` (and so on `L` and `G`) only, such that in the setting of `thm:minimiser`
 (`MinimiserSetting`) with the mean transports (`UsesMeanTransports`), for every step of the order
 `n` to a region `Ω_{n+1}`, every support `W` of the new sequence, the data `V` of the label, every
@@ -208,23 +208,25 @@ The number `c` stands for the Core's conditions on `ε₁ = ε'`: `thm:backgroun
 `ε₁` and `4 B_3 ε₁ ≤ a^v_1` (`def:step-setting`(iii)), with `2 B_3 a^v_1 ≤ α_ul`
 (`prop:unit-linearising`(iv)).  A Borel subset of `𝒲` carries a reference family as well
 (`IsReferenceFamily.mono`). -/
-theorem exists_isStepReferenceFamily [ConnectedSpace G.carrier] (K : MinimiserConstants G r L)
-    (hr : G.IsLogRadius r) (hG : G.LieInput) :
-    ∃ c > (0 : ℝ), ∀ {eMc : ℕ} {C : CubeSystem} (H : HistoryTests C G),
+theorem exists_isStepReferenceFamily [ConnectedSpace G.carrier]
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ e₀ R₀ : ℕ, ∀ K : MinimiserConstants G r L, ∃ c > (0 : ℝ), e₀ ≤ K.eM₁ → R₀ ≤ K.R₂ → ∀ {eMc : ℕ} {C : CubeSystem} (H : HistoryTests C G),
       H.MinimiserSetting K hr hG eMc → H.UsesMeanTransports →
       ∀ {n : ℕ} (ℓ : Label C n) {hk : n < C.k} (hLR : 27 < 8 * C.L * C.R (n + 1))
         (Ω : ℓ.newRegions hk) {heM₁ : K.eM₁ ≤ C.mT + C.k}
         (W : (ℓ.stepSeq hLR Ω).Support K.eM₁ heM₁ K.R₂) (V : Data G C.toScales) {ε : ℝ}
         (Vo : GField G (C.cellNum n)), H.newDataConstant ε ≤ c →
         H.IsStepReferenceFamily ℓ hLR Ω W.sites V ε Vo := by
-  by_cases hK : K.IsMinimalOrbit hr hG
+  obtain ⟨e₀, R₀, hcont⟩ := MinimiserConstants.exists_continuousOn_axialMinimiser hr hG L
+  refine ⟨e₀, R₀, fun K ↦ ?_⟩
+  by_cases hK : K.IsMinimalOrbit hr hG ∧ e₀ ≤ K.eM₁ ∧ R₀ ≤ K.R₂
   swap
-  · exact ⟨1, one_pos, fun H hS ↦ absurd hS.isMinimalOrbit hK⟩
-  obtain ⟨c₀, hc₀, hcont⟩ := hK.exists_continuousOn_axialMinimiser
+  · exact ⟨1, one_pos, fun he hR _ _ H hS ↦ absurd ⟨hS.isMinimalOrbit, he, hR⟩ hK⟩
+  obtain ⟨c₀, hc₀, hcont⟩ := hcont K hK.1 hK.2.1 hK.2.2
   obtain ⟨β, hβ, hset⟩ := DomainSeq.exists_isCoordinateSetting_fieldAverage G r L
   refine ⟨min (min K.a₁v (β / K.B₃)) c₀,
     lt_min (lt_min K.a₁v_pos (div_pos hβ K.B₃_pos)) hc₀,
-    fun {eMc C} H hS hm n ℓ hk hLR Ω heM₁ W V ε Vo hε ↦ ?_⟩
+    fun _ _ {eMc C} H hS hm n ℓ hk hLR Ω heM₁ W V ε Vo hε ↦ ?_⟩
   have hK' := hS.fits (by norm_num) (ℓ.stepSeq hLR Ω)
   have hε₁ : H.newDataConstant ε ≤ H.cubeTest.a₁v :=
     hS.a₁v_eq ▸ hε.trans ((min_le_left _ _).trans (min_le_left _ _))

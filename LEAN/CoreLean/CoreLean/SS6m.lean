@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.SS6j
+public import CoreLean.SS6k
 public import CoreLean.SS6l
 
 @[expose] public section

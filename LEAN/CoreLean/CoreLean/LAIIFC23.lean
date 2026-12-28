@@ -49,7 +49,7 @@ def DiscQ (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : Retain
 /-- The good quadruples and functions of a lift: admissible on `Y(σ)`, `‖gA‖ < r₁`. -/
 def GoodQ (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
     {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     (hmn : S.mM + n ≤ (TT).mT + (TT).k) (G : GaugeGroup N) (ccube cE : ℝ) (RX : ℕ) (γ β g r₁ : ℝ)
     (C σ : Finset (Tor (ellT (TT).L (TT).mT))) (Φ : Quad (TT) N) (A : Form1 N (nn (hS S) S.mT S.k n)) : Prop :=
   WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β)
@@ -59,7 +59,7 @@ def GoodQ (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : Retain
 /-- The field of a lift at parameters `t`: `ℋ(t; 𝔟(Φ; A)) − ℋ(t; 0)`. -/
 def fldQ (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
     {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
     (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
     (ω0 : I0 → RWalk hD RW)
@@ -104,7 +104,7 @@ theorem VspaceDef_family_analyticAt_h3 (G : GaugeGroup N) (hG : G.LieInput) (hGc
     Cbd = LAc.Cbd G hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ h h28 rM hrM →
     ∀ (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) (hSh : hS S = h) {αl₀ αl₁ : ℝ}
  {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
- (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+ {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
  {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
  (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
  (ω0 : I0 → RWalk hD RW)
@@ -161,7 +161,7 @@ theorem VspaceDef_family_analyticAt_h3 (G : GaugeGroup N) (hG : G.LieInput) (hGc
  (U₀ : Config N (SequenceAverages.N0 S))
  -- the old terms are regular terms, and the field bounds at the critical quadruple
  {α₀ α₁ E₀ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a)
- (T : ∀ j : ℕ, RetainedSmallField.RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T j).E)
+ (T : ∀ j : ℕ, RetainedSmallField.OldFamily (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T j).E)
  (η : ℝ) (hη : 0 < η) (hC1 : Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * (2 * Cdl * (αl₀ + αl₁))) ≤ 1)
  (hC2 : 1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁)
  (hββ : β = Q.βd) (hC₁₉ : 0 ≤ C₁₉) (hLT : 2 ≤ (TT).L) (h27T : 27 ≤ (TT).R) (hθ : 0 < θ)
@@ -286,7 +286,7 @@ theorem VspaceDef_family_analyticAt_h3 (G : GaugeGroup N) (hG : G.LieInput) (hGc
   have H := VspaceDef_family_analyticAt_Y G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h h28 rM hrM
   refine ⟨c₀', a', Cct', cq, Cb', hc₀', ha', hCct', hcq, hCb', ?_⟩
   intro ct cG cdl Cdl cdl₂ Cdl₂ c5' B2' ϱs Cj c₀ a Cct cr Cbr cd Cbd hctE hcGE hcdlE hCdlE hcdl₂E hCdl₂E hc5E hB2E hϱsE hCjE hc₀E haE hCctE hcrE hCbrE hcdE hCbdE
-  intro S n mw hmw' hC hSh αl₀ αl₁ hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hR2 hRMr hML hcc hmc SY TY Yf hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ Ep inst1 inst2 inst3 qf Vp hVp cf Ux A'f Kf ψf pf Ff Trf hcU hcK hcψ hcp hcR hcF hcT hrep hmem t₀ ht₀ hAf hKf hψf hpf hFl hUYc hFf hTr A₀ OA hOA hA₀ hcond Adm r hHol hadm hAr r₁ hT h₁ hz1 hz2 hz3 hJγ hsmG hSEH hSE0 hSET hM3 hdisj sz Mz hsz hMz hpz haz hYc hYZt hsmT hRWM hZΩ hZc hgg hsm' hα₀a' hα₁a' hC1' hC2' h𝔔' hr₁0 hr₁a hr₁s hηB' hAT₀ hNm hsa1 hsa2
+  intro S n mw hmw' hC hSh αl₀ αl₁ hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hR2 hRMr hML hcc hmc SY TY Yf hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ Ep inst1 inst2 inst3 qf Vp hVp cf Ux A'f Kf ψf pf Ff Trf hcU hcK hcψ hcp hcR hcF hcT hrep hmem t₀ ht₀ hAf hKf hψf hpf hFl hUYc hFf hTr A₀ OA hOA hA₀ hcond Adm r hHol hadm hAr r₁ hT h₁ hz1 hz2 hz3 hJγ hsmG hSEH hSE0 hSET hM3 hdisj sz Mz hsz hMz hpz haz hYc hYZt hsmT hRWM hZΩ hZc hgg hsm' hα₀a' hα₁a' hC1' hC2' h𝔔' hr₁0 hr₁a hr₁s hηB' hAT₀ hNm hsa1 hsa2
   obtain ⟨hcdl, hCdl, hLP⟩ :=
     LAc.choose2' (RetainedSmallField.layerPair_ItoV_R G hG hGc hconn R₀ hR₀ P₀ hP₀) hcdlE hCdlE
   obtain ⟨hcdl₂, hCdl₂, hc5', hB2', hCj, hDPA⟩ :=
@@ -311,7 +311,7 @@ theorem VspaceDef_family_analyticAt_h3 (G : GaugeGroup N) (hG : G.LieInput) (hGc
         (AverageHolo.moveC U₀ (aC S • Ff t)) (Ff t) := by
     intro t ht k h0
     obtain ⟨hUG, hA'l, hPl, hA0, hrepc⟩ := hlayer t ht
-    obtain ⟨-, -, -, hIV, -⟩ := hLP S n Q hSL hSame hϱ hn hΩ2 hRS hmc hMQ (centreYc S n mw hmw' hC Y) hYcube αl₀ αl₁
+    obtain ⟨-, -, -, hIV, -⟩ := hLP S n Q hSL hSame hϱ hn hΩ2 hRS hmc hMQ (centreYc S n mw hmw' hC Y) hYcube _ (RetainedSmallField.layerSupport_self _ _) αl₀ αl₁
       hαl₀ hαl₁ (hsmall.trans (min_le_left _ _)) _ _ _ hUG hA'l (funext fun b => (hrepc b).symm) hPl hA0
     have h5 : RetainedSmallField.tildeIter S (RetainedSmallField.gridSide S (S.L ^ S.mM) n) 5
         (RetainedSmallField.stepCube S n k.1) ⊆
@@ -360,7 +360,7 @@ theorem VspaceDef_family_analyticAt_h3 (G : GaugeGroup N) (hG : G.LieInput) (hGc
     (A₀ : Form1 N (nn (hS S) S.mT S.k n)) hr₁0 hr₁a hr₁s hηB' hAT₀ (hUYe t₀ ht₀) hadm₀
   obtain ⟨O, hOs, hOo, ht₀O⟩ := _root_.mem_nhds_iff.1 hV'
   set Vp' := Vp ∩ O with hVp'
-  exact @H ct cG cdl Cdl cdl₂ Cdl₂ c5' B2' ϱs Cj c₀ a Cct cr Cbr cd Cbd hctE hcGE hcdlE hCdlE hcdl₂E hCdl₂E hc5E hB2E hϱsE hCjE hc₀E haE hCctE hcrE hCbrE hcdE hCbdE S n mw hmw' hC hSh αl₀ αl₁ hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hR2 hRMr hML hcc hmc hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ Ep inst1 inst2 inst3 qf Vp' (hVp.inter hOo) (fun t ht => cf t ht.1) Ux A'f Kf ψf pf Ff Trf (fun t ht => hcU t ht.1) (fun t ht => hcK t ht.1) (fun t ht => hcψ t ht.1) (fun t ht => hcp t ht.1) (fun t ht => hcR t ht.1) (fun t ht => hcF t ht.1) (fun t ht => hcT t ht.1) (fun t ht => hrep t ht.1) (fun t ht => hmem t ht.1) t₀ ⟨ht₀, ht₀O⟩ hAf hKf hψf hpf (fun t ht => hFl t ht.1) (fun t ht => hUYc t ht.1) hFf hTr A₀ OA hOA hA₀ (fun t ht => hcond t ht.1) Adm r hHol hadm hAr (fun C σ => finT (liftF (centreSigma0 S n mw hmw' hC hmn C) σ) → ℂ) (GoodQ S n mw hmw' hC hD (RW := RW) hmn G ccube cE RX γ β g r₁) (fldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g) (DiscQ S n mw hmw' hC hmn κ₁) hT (fun i σ hi Y₀ hY₀Y hCi hσ => by
+  exact @H ct cG cdl Cdl cdl₂ Cdl₂ c5' B2' ϱs Cj c₀ a Cct cr Cbr cd Cbd hctE hcGE hcdlE hCdlE hcdl₂E hCdl₂E hc5E hB2E hϱsE hCjE hc₀E haE hCctE hcrE hCbrE hcdE hCbdE S n mw hmw' hC hSh αl₀ αl₁ hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hR2 hRMr hML hcc hmc hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ Ep inst1 inst2 inst3 qf Vp' (hVp.inter hOo) (fun t ht => cf t ht.1) Ux A'f Kf ψf pf Ff Trf (fun t ht => hcU t ht.1) (fun t ht => hcK t ht.1) (fun t ht => hcψ t ht.1) (fun t ht => hcp t ht.1) (fun t ht => hcR t ht.1) (fun t ht => hcF t ht.1) (fun t ht => hcT t ht.1) (fun t ht => hrep t ht.1) (fun t ht => hmem t ht.1) t₀ ⟨ht₀, ht₀O⟩ hAf hKf hψf hpf (fun t ht => hFl t ht.1) (fun t ht => hUYc t ht.1) hFf hTr A₀ OA hOA hA₀ (fun t ht => hcond t ht.1) Adm r hHol hadm hAr (fun C σ => finT (liftF (centreSigma0 S n mw hmw' hC hmn C) σ) → ℂ) (GoodQ S n mw hmw' hC hD (RW := RW) hmn G ccube cE RX γ β g r₁) (fldQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g) (DiscQ S n mw hmw' hC hmn κ₁) hT (fun i σ hi Y₀ hY₀Y hCi hσ => by
     obtain ⟨Ob, hOb, hb0, hgood, hF⟩ := h₁ i σ hi Y₀ hY₀Y hCi hσ
     exact ⟨Ob, hOb, hb0, hgood, fun t ht => hF t ht.1⟩) (fun Y₀ hY₀ hYe i hi hCi h12 σ hσ => by
     obtain ⟨Ob, hOb, hb0, hgood, hF⟩ := H3' Y₀ hY₀ hYe i hi hCi h12 σ hσ

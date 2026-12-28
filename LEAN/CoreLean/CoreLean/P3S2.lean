@@ -1,7 +1,8 @@
 module
 
+public import CoreLean.WalkSupportSet
+public import CoreLean.USE0
 public import CoreLean.P3S1
-public import CoreLean.AA0
 
 @[expose] public section
 
@@ -43,26 +44,28 @@ def LayerPairVIStatementT (hG : G.LieInput) : Prop :=
   ∀ hC : RetainedBaseCells (oldSeq S n) mw,
   let T' := walkSeq S n mw hmw hC
   ∀ (hM : 12 ≤ T'.L ^ T'.mM) (hR : 12 * T'.L ≤ T'.R)
-    (hD : GridDirichlet T' hM hR (Set.univ : Set (Tor (ellT T'.L T'.mT)))),
+    {ΩD : Set (Tor (ellT (T').L (T').mT))} (hD : GridDirichlet T' hM hR ΩD) [Fact (S.IsWide ΩD)],
   ∀ (ccube cE cGam cGam' γ β : ℝ) (RX : ℕ), 0 < cGam' → cGam' ≤ cGam → cGam ≤ cE → cE ≤ ccube →
     ccube ≤ 1 / 48 → 0 < γ → 0 < β → β < 1 →
   ∀ Y : Set (Tor (ellT S.L S.mT)), IsCubeUnion S (gridSide S (S.L ^ S.mM) n) Y →
+  ∀ Ys : Set (Tor (ellT S.L S.mT)), LayerSupport S Y Ys →
+  ∀ W : Set (Site (SequenceAverages.N0 S)), IsWalkSupport S n mw RW ΩD W → Y ∩ latSupport S W ⊆ Ys →
   let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
   let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-  let Yf := SeqDom.ef TY ⁻¹' Y
+  let Yf := SeqDom.ef TY ⁻¹' Ys
   ∀ α₀ α₁ : ℝ, 0 < α₀ → 0 < α₁ → (S.L : ℝ) ^ S.mM * (α₀ + α₁) ≤ cdl →
   ∀ (U V : SupportedConfig TY Yf N) (A' : supportBondSet TY Yf → Mat),
     (∀ b, U b ∈ G.carrier) → (∀ b, V b = expU ((Complex.I * aC TY) • A' b) * U b) → (∀ b, A' b ∈ G.lieC) →
-    (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) μ ν x →
+    (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) μ ν x →
       hs ((plaq (supportedConfigValue TY Yf U) μ ν x : Mat) - 1) ≤ α₀ * (a0 S / sp S.L S.k i) ^ 2) →
-    (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) →
+    (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) →
       sp S.L S.k i * ‖A' b‖ ≤ α₁) →
-  ∀ d : SupportChart hG SY Q.P Q.m₁_le Y U V,
+  ∀ d : SupportChart hG SY Q.P Q.m₁_le Ys U V,
   let Ym := SeqDom.ef T' ⁻¹' tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y
   let UY : Config N (SequenceAverages.N0 T') := d.critical
   let p'' : Form1 N (SequenceAverages.N0 T') := by
     classical
-    exact fun μ x => if IsInteriorBond T' Ym μ x then current (aC T') hG UY μ x else 0
+    exact fun μ x => if IsInteriorBond T' (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) n) 2 Y ∩ latSupport S W)) μ x then current (aC T') hG UY μ x else 0
   let Mstar : ℝ := (2 * RW + 20) * S.L * (S.L : ℝ) ^ mw + 2 * (S.L : ℝ) ^ Q.P.m₁
   let 𝔔 := QGamXT (hM := hM) (hR := hR) (N := N) G ccube cE RX cGam RW n cGam' γ β
   ∀ z : ℂ, Mstar * Cdl * (α₀ + α₁) ≤ c5' → 16 * (S.L : ℝ) ^ 3 * (1 + ‖z‖) * Cdl * (α₀ + α₁) < γ →

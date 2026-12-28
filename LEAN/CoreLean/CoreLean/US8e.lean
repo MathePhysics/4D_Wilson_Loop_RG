@@ -74,7 +74,7 @@ omit [NeZero N] in
 /-- **A box whose central bond starts in `□̃⁰` lies in `□̃⁴`.** -/
 lemma box_of_lbc (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
     {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
-    (hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))) (hR2 : 2 * S.L ≤ (T).R)
+    {ΩD : Set (Tor (ellT (T).L (T).mT))} (hD : GridDirichlet T hM hR ΩD) [Fact (S.IsWide ΩD)] (hR2 : 2 * S.L ≤ (T).R)
     (hRM : 2 * (S.L : ℝ) ≤ (((T).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ 3 ≤ S.L ^ mw)
     {q : Cube T hM hR} (hq : (toDomainsDirichlet _ hM hR hD).InD q) (c : Cc)
     (hx0 : LayerBump.initialFine (oldSeq S n) (lbc hn c) ∈ enl (S := T) q 0) :
@@ -176,7 +176,7 @@ lemma formOfData_normC_le (hn : n < S.k) (hRM1 : (T).L ≤ (T).R * (T).L ^ (T).m
 /-- **The bound (W1) of a term of the current.** -/
 theorem jop_blk_le (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
     {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
-    (hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))) (hR2 : 2 * S.L ≤ (T).R)
+    {ΩD : Set (Tor (ellT (T).L (T).mT))} (hD : GridDirichlet T hM hR ΩD) [Fact (S.IsWide ΩD)] (hR2 : 2 * S.L ≤ (T).R)
     (hRM : 2 * (S.L : ℝ) ≤ (((T).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ 3 ≤ S.L ^ mw)
     (hRL : 16 * (T).L ≤ (T).R) (hRM1 : (T).L ≤ (T).R * (T).L ^ (T).mM)
     {RW : ℕ} (ω : RWalk hD RW) (hq : (toDomainsDirichlet _ hM hR hD).InD ω.first.1)
@@ -305,7 +305,7 @@ local notation "T" => walkSeq S n mw hmw hC
 /-- **The output of a term of the current vanishes off `□̃₀⁴`.** -/
 theorem jop_blk_zero (hn : n < S.k) (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
     {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
-    (hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))) (hR2 : 2 * S.L ≤ (T).R)
+    {ΩD : Set (Tor (ellT (T).L (T).mT))} (hD : GridDirichlet T hM hR ΩD) [Fact (S.IsWide ΩD)] (hR2 : 2 * S.L ≤ (T).R)
     (hRM : 2 * (S.L : ℝ) ≤ (((T).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ 3 ≤ S.L ^ mw)
     (hRM1 : (T).L ≤ (T).R * (T).L ^ (T).mM)
     {q : Cube T hM hR} (hq : (toDomainsDirichlet _ hM hR hD).InD q)

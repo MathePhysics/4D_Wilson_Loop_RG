@@ -51,8 +51,10 @@ theorem background_cubes (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ →
       Q.P.ϱ ≤ Q.layer.ϱb → 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → 10 * S.L ^ S.mM < S.L ^ S.mT →
       2 * S.L ≤ S.R * S.L ^ S.mM →
-    ∀ (U : Config N (SequenceAverages.N0 S)), RegularField S hG U Q.P.aV0 → CriticalField S hG U →
-    ∀ αb : ℝ, 0 < αb → RegularField S hG U αb →
+    ∀ {W : Set (Site (SequenceAverages.N0 S))}, SupportCollar S W →
+    ∀ (U : Config N (SequenceAverages.N0 S)), (∀ μ x, U μ x ∈ G.carrier) →
+      RetainedBaseFieldBounds (S := S) hG W U Q.P.aV0 → CriticalField S hG U →
+    ∀ αb : ℝ, 0 < αb → RetainedBaseFieldBounds (S := S) hG W U αb →
       (S.L : ℝ) ^ S.mM * (αb + αb) ≤ c → αb ≤ c → (S.L : ℝ) ^ 2 * αb ≤ c →
       (S.L : ℝ) ^ 2 * (Q.P.B₃ * (2 * αb)) ≤ c → Q.P.C_d' * (2 * αb) ≤ Q.P.aV1' → 2 * αb ≤ Q.P.aV1 →
     ∀ (m : ℕ) (hn : m + 1 ≤ S.k) (k : Fin 4 → Fin (stepQ S m)), IsGood S m k →
@@ -101,7 +103,7 @@ theorem background_cubes (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
   have hc₁' : c ≤ c₁ := (min_le_right _ _).trans (min_le_left _ _)
   have hc₂' : c ≤ c₂ := (min_le_right _ _).trans (min_le_right _ _)
   refine ⟨c, hcpos, ?_⟩
-  intro S Q hSL hSame hϱ hM h10 hRMS U hRegV hCrit αb hαb hReg hsm hαc hαLc hαBc hadm haV1 m hn k hgood
+  intro S Q hSL hSame hϱ hM h10 hRMS W hcolW U hUG hRegV hCrit αb hαb hReg hsm hαc hαLc hαBc hadm haV1 m hn k hgood
   have hSh : hS S = hS R₀ := by
     change (S.L - 1) / 2 = (R₀.L - 1) / 2
     rw [hSL]
@@ -114,21 +116,23 @@ theorem background_cubes (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
   have hXΩ : X ⊆ S.Ω (m + 1) := fun y hy => hgood (tildeIter_mono S _ _ (by norm_num) hy)
   have hjk : m + 1 ≤ S.k := hn
   have hspj := Lattices.sp_pos (k := S.k) S.Lpos (m + 1)
+  have hXW : fineSet S X ⊆ W := fun y hy => hcolW.mem le_add_self (hXΩ hy)
   -- the plaquettes and the current at the index `l`
+  have hlay := layer_of_support hcolW hReg (j := m + 1) le_add_self hjk
   have hPl : ∀ μ ν x, μ ≠ ν → PlaqIn (fineSet S X) μ ν x →
       hs ((plaq U μ ν x : Mat) - 1) ≤ αb * (a0 S / sp S.L S.k (m + 1)) ^ 2 := fun μ ν x hμν hP =>
-    (hReg.2 (m + 1) hjk).1 μ ν x hμν ⟨hXΩ hP.1, hXΩ hP.2.1, hXΩ hP.2.2.1, hXΩ hP.2.2.2⟩
+    hlay.1 μ ν x ⟨hXΩ hP.1, hXΩ hP.2.1, hXΩ hP.2.2.1, hXΩ hP.2.2.2⟩
   have hJ : ∀ μ x, x ∈ bondsOf (fineSet S X) μ → sp S.L S.k (m + 1) ^ 3 * ‖current (aC S) hG U μ x‖ ≤ αb := by
     intro μ x hx
-    have h := (hReg.2 (m + 1) hjk).2 μ x (hXΩ hx.1) (hXΩ hx.2)
+    have h := hlay.2 μ x (hXΩ hx.1) (hXΩ hx.2)
     have hp : 0 < sp S.L S.k (m + 1) ^ 3 := by positivity
     rw [le_div_iff₀ hp] at h
     linarith only [h]
   have hJl : ∀ μ x, current (aC S) hG U μ x ∈ G.lieC :=
-    fun μ x => current_mem (aC S) hG (fun μ' x' => hComplex (hRegV.1 μ' x')) μ x
+    fun μ x => current_mem (aC S) hG (fun μ' x' => hComplex (hUG μ' x')) μ x
   -- the condition (iv): the derived bounds of the critical field
-  have hD := derived_bounds_critical hGc hconn hComplex S Q hP hM hϱ hRMS hLCM1' hMem' hChart' U hRegV hCrit hjk X
-    hXΩ hαb (hαc.trans hcL') (hαLc.trans hcm') (hαBc.trans hcS') hadm haV1 hPl hJ
+  have hD := derived_bounds_critical hGc hconn hComplex S Q hP hM hϱ hRMS hLCM1' hMem' hChart' hcolW U hUG hRegV hCrit hjk X
+    hXΩ hXW hαb (hαc.trans hcL') (hαLc.trans hcm') (hαBc.trans hcS') hadm haV1 hPl hJ
   set q := restrictPair S X U (current (aC S) hG U) with hqdef
   set U' := restrictSupport S (fineSet S X) U with hU'def
   have hval : ∀ μ x, x ∈ bondsOf (fineSet S X) μ → supportedConfigValue S (fineSet S X) U' μ x = U μ x :=
@@ -145,7 +149,7 @@ theorem background_cubes (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     refine
       { second_mem := fun b => hJl b.val.1 b.val.2
         rep := fun b => by simp [hqdef, hU'def, restrictPair]
-        real_mem := fun b => hReg.1 b.val.1 b.val.2
+        real_mem := fun b => hUG b.val.1 b.val.2
         real_plaq := fun μ ν x hne hPq => by
           rw [plaq_restrict_eq (S := S) (X := X) U hPq]; exact hPl μ ν x hne hPq
         form_mem := fun _ => (G.lieCSubmodule hG).zero_mem
@@ -173,8 +177,8 @@ theorem background_cubes (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
         (supOn_le_iff le_rfl).2 fun _ _ => by simp [Transports.gradU, Dfw, Ad]
       nlinarith [sq_nonneg (sp S.L S.k (m + 1))]
   -- the derived minimiser: `critical_derived_gauge` on `Z = □₀`
-  obtain ⟨-, u, huG, hfix, hu⟩ := critical_derived_gauge hGc hconn S Q hP hM hϱ hRMS hLCM1' hMem' hChart' U hRegV
-    hCrit hjk X hXΩ hαb (hαc.trans hcL') (hαLc.trans hcm') (hαBc.trans hcS') hadm haV1 hPl (m := m + 1)
+  obtain ⟨-, u, huG, hfix, hu⟩ := critical_derived_gauge hGc hconn S Q hP hM hϱ hRMS hLCM1' hMem' hChart' hcolW U hUG hRegV
+    hCrit hjk X hXΩ hXW hαb (hαc.trans hcL') (hαLc.trans hcm') (hαBc.trans hcS') hadm haV1 hPl (m := m + 1)
     le_add_self le_rfl hjk X subset_rfl (j' := m + 1) le_add_self (by have := Q.mc_le; omega)
     (cube0_isCubeUnion_fine hn (mc_lt_mM S hM) k)
   have hfix' : ∀ y : BPt (derivedSeq S hG Q.P Q.mc (m + 1) hn Q.mc_le X), u (crd S 0 y.val.2) = 1 :=

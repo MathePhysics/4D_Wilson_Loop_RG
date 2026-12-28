@@ -33,7 +33,7 @@ local notation "TT" => walkSeq S n mw hmw hC
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
-  (A : ActStep hG rM F hj hmw hC γ CD) {Λ : Finset (scaleGrid S (n + 1)).Idx} {Sb : Set (Bd S n)}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD) {Λ : Finset (scaleGrid S (n + 1)).Idx} {Sb : Set (Bd S n)}
   {Pr : Type*} [NormedAddCommGroup Pr] [NormedSpace ℂ Pr] {𝓛 : Set Pr} {𝔸 : Type*} [NormedCommRing 𝔸] [NormedAlgebra ℂ 𝔸]
   {Gm : Type*} {κ E₀ εV εV' t : ℝ}
 
@@ -43,7 +43,7 @@ def ActStep.mS (Sb : Set (Bd S n)) (m : Fd N S n) : Cix hG (A.uS Sb) → ℝ := 
 /-- **The Gaussian measure with the mean `-m`** and the covariance `Γ_S⁻¹` of a quadruple. -/
 def ActStep.bgMm (Φ : Quad (TT) N) (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n) (Sb : Set (Bd S n)) (m : Fd N S n) :
     Measure (EuclideanSpace ℝ (Cix hG (A.uS Sb))) :=
-  ProbabilityTheory.multivariateGaussian (-(WithLp.toLp 2 (A.mS Sb m))) (mreal hG (ulpS S mw hmw hC Sb) (GB hG Φ σ Sb))⁻¹
+  ProbabilityTheory.multivariateGaussian (-(WithLp.toLp 2 (A.mS Sb m))) (mreal hG (ulpS S mw hmw hC Sb) (GB hG ΩD Φ σ Sb))⁻¹
 
 /-- **The fluctuation integral with the mean `m`** (`eq:data-mean-integral`). -/
 def ActStep.meanInt {t' : ℝ} (d : FluctData G S n Λ Sb 𝓛 𝔸 Gm κ E₀ εV t') (𝔊' : Finset Gm) (Φ : Quad (TT) N)
@@ -106,7 +106,7 @@ theorem meanInt_eq (hSb : Sb ⊆ bStarO S n) (d : FluctData G S n Λ Sb 𝓛 �
     (Φ : Quad (TT) N) (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n) (l : Pr) :
     A.meanInt d 𝔊' Φ σ l μ = A.bgInt (d.shiftD hG ht hχ hμ hμt hbd) 𝔊' Φ σ l := by
   obtain ⟨v, hv⟩ : ∃ v : EuclideanSpace ℝ (Cix hG (A.uS Sb)), v = WithLp.toLp 2 (A.mS Sb μ) := ⟨_, rfl⟩
-  have hmap : A.bgMm Φ σ Sb μ = (bgM hG Φ σ Sb).map (MeasurableEquiv.addLeft (-v)) := by
+  have hmap : A.bgMm Φ σ Sb μ = (bgM hG ΩD Φ σ Sb).map (MeasurableEquiv.addLeft (-v)) := by
     unfold ActStep.bgMm bgM ProbabilityTheory.multivariateGaussian
     rw [Measure.map_map (MeasurableEquiv.measurable _) (by fun_prop), ← hv]
     refine congrArg (fun f => Measure.map f _) (funext fun x => ?_)

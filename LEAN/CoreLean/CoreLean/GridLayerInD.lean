@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.OldTerms
 public import CoreLean.GridWalks
 public import CoreLean.GridCellBase
 
@@ -12,8 +13,8 @@ A cube of the side `2M_wa_j` belongs to `𝒟_j` iff one of its `2⁴` sub-cubes
 `w_ε ∈ {0, L^{m_M+j}}⁴` (`gcSite`, `qT_gc`), and the sub-cube lies in `Ω_i` iff the fine sites within `L^{m_M+j}/2` of
 its centre do (`gcube_sub_iff`, from `cell_sub_iff`, the domains being unions of cubes of odd grids); these sites lie in
 `□̃⁰` (`ball_gcSite_sub_enl`). A grid map carries the centres (`GridMap.gcSite_cubeMap`) and the fine balls about them
-(`GridMap.ball_iff`); so, where the domains of the two settings correspond at the sites of its set
-(`GridMap.LayersCorr`), a cube of any level whose `□̃⁰` lies in the set belongs to `𝒟` iff its image belongs to `𝒟'`
+(`GridMap.ball_iff`); so, where the layers and the Dirichlet domains of the two settings correspond at the sites of its
+set (`GridMap.LayersCorr`), a cube of any level whose `□̃⁰` lies in the set belongs to `𝒟` iff its image belongs to `𝒟'`
 (`GridMap.inD_cubeMap_iff`). This is the first step of the proof of `lem:walk-locality-layers`.
 * `coe_val_natCast_mul`, `gcOfs`, `gcSite`, `qT_gc`, `sM_eq_odd`, `gcube_sub_iff`, `ball_gcSite_sub_enl`,
   `gcSite_mem_enl`, `GridMap.LayersCorr`, `GridMap.gcSite_cubeMap`, `GridMap.inD_cubeMap_iff`. -/
@@ -74,17 +75,18 @@ lemma sM_eq_odd (j : ℕ) : sM T j = (((2 * Blocks.half T.L (T.mM + j) + 1 : ℕ
   rw [Blocks.two_half_add_one T.L_odd]
   simp only [sM, sp, SequenceAverages.a0, pow_add]; push_cast; ring
 
-/-- **A sub-cube of a walk cube lies in `Ω_i` iff the fine sites within `L^{m_M+j}/2` of its centre do.** -/
-lemma gcube_sub_iff (q : (WalkBridge.toScales T hM hR).Idx) (ε : Fin 4 → Bool) (i : ℕ) :
-    gcube (WalkBridge.toScales T hM hR) q.1 (gc (WalkBridge.toScales T hM hR) q.1 q.2 ε) ⊆
-        (WalkBridge.toDomains T hM hR).Ω i ↔
-      ∀ y, Blocks.dinf y (gcSite q ε) ≤ Blocks.half T.L (T.mM + (q.1 : ℕ)) → T.ef y ∈ T.Ω i := by
+/-- **A sub-cube of a walk cube lies in a union `A` of cells of the side `Ma_i` iff the fine sites within `L^{m_M+j}/2`
+of its centre do.** -/
+lemma gcube_sub_iff_cells (q : (WalkBridge.toScales T hM hR).Idx) (ε : Fin 4 → Bool) (i : ℕ)
+    {A C : Set (Tor (ellT T.L T.mT))} (hC : C ⊆ Lat (ellT T.L T.mT) (sM T i)) (hA : A = ⋃ x ∈ C, cell (sM T i) x) :
+    gcube (WalkBridge.toScales T hM hR) q.1 (gc (WalkBridge.toScales T hM hR) q.1 q.2 ε) ⊆ qT (ellT T.L T.mT) ⁻¹' A ↔
+      ∀ y, Blocks.dinf y (gcSite q ε) ≤ Blocks.half T.L (T.mM + (q.1 : ℕ)) → T.ef y ∈ A := by
   obtain ⟨hGl, -, hiff⟩ := walk_gridCell hM hR q ε
   set G := qT (ellT T.L T.mT) (gc (WalkBridge.toScales T hM hR) q.1 q.2 ε) with hG
   have hGe : G = T.ef (gcSite q ε) := qT_gc q ε
   -- the sub-cube as a cell of the torus
   have hcell : gcube (WalkBridge.toScales T hM hR) q.1 (gc (WalkBridge.toScales T hM hR) q.1 q.2 ε) ⊆
-      (WalkBridge.toDomains T hM hR).Ω i ↔ cell (sM T q.1) G ⊆ T.Ω i := by
+      qT (ellT T.L T.mT) ⁻¹' A ↔ cell (sM T q.1) G ⊆ A := by
     constructor
     · intro h p hp
       choose y hy using fun ν => QuotientAddGroup.mk_surjective (p ν)
@@ -96,28 +98,53 @@ lemma gcube_sub_iff (q : (WalkBridge.toScales T hM hR).Idx) (ε : Fin 4 → Bool
   rw [hcell]
   have hGl' : G ∈ Lat (ellT T.L T.mT) (((2 * Blocks.half T.L (T.mM + (q.1 : ℕ)) + 1 : ℕ) : ℝ) *
       SequenceAverages.a0 T) := by rw [← sM_eq_odd]; exact hGl
+  have hC' : C ⊆ Lat (ellT T.L T.mT) (((2 * Blocks.half T.L (T.mM + i) + 1 : ℕ) : ℝ) * SequenceAverages.a0 T) := by
+    rw [← sM_eq_odd]; exact hC
+  have hA' : A = RetainedSmallField.cubesOf T (((2 * Blocks.half T.L (T.mM + i) + 1 : ℕ) : ℝ) *
+      SequenceAverages.a0 T) C := by
+    rw [hA, ← sM_eq_odd]; rfl
+  rw [hA', sM_eq_odd, cell_sub_iff hC' hGl', hGe, crd_ef0]
+
+/-- **A sub-cube of a walk cube lies in `Ω_i` iff the fine sites within `L^{m_M+j}/2` of its centre do.** -/
+lemma gcube_sub_iff (q : (WalkBridge.toScales T hM hR).Idx) (ε : Fin 4 → Bool) (i : ℕ) :
+    gcube (WalkBridge.toScales T hM hR) q.1 (gc (WalkBridge.toScales T hM hR) q.1 q.2 ε) ⊆
+        (WalkBridge.toDomains T hM hR).Ω i ↔
+      ∀ y, Blocks.dinf y (gcSite q ε) ≤ Blocks.half T.L (T.mM + (q.1 : ℕ)) → T.ef y ∈ T.Ω i := by
   rcases Nat.eq_zero_or_pos i with h0 | hi1
   · subst h0
+    change _ ⊆ qT (ellT T.L T.mT) ⁻¹' T.Ω 0 ↔ _
     rw [T.Ω_zero]
     exact ⟨fun _ _ _ => Set.mem_univ _, fun _ => Set.subset_univ _⟩
   by_cases hik : i ≤ T.k
   · obtain ⟨C, hC, hΩ⟩ := T.cubes i hi1 hik
-    have hC' : C ⊆ Lat (ellT T.L T.mT) (((2 * Blocks.half T.L (T.mM + i) + 1 : ℕ) : ℝ) * SequenceAverages.a0 T) := by
-      rw [← sM_eq_odd]; exact hC
-    have hΩ' : T.Ω i = RetainedSmallField.cubesOf T (((2 * Blocks.half T.L (T.mM + i) + 1 : ℕ) : ℝ) *
-        SequenceAverages.a0 T) C := by
-      rw [hΩ, ← sM_eq_odd]; rfl
-    rw [hΩ', sM_eq_odd, cell_sub_iff hC' hGl', hGe, crd_ef0]
+    exact gcube_sub_iff_cells q ε i hC hΩ
   · push Not at hik
+    change _ ⊆ qT (ellT T.L T.mT) ⁻¹' T.Ω i ↔ _
     rw [T.Ω_top i hik]
     constructor
     · intro h
-      exact absurd (h (Metric.mem_closedBall_self (div_nonneg (WalkLocal.sM_pos _).le zero_le_two))) (Set.notMem_empty _)
+      exact absurd (h (((walk_gridCell hM hR q ε).2.2 _).1
+        (Metric.mem_closedBall_self (div_nonneg (WalkLocal.sM_pos _).le zero_le_two)))) (Set.notMem_empty _)
     · intro h
       exact absurd (h (gcSite q ε) (by
         have h0 : Blocks.dinf (gcSite q ε) (gcSite q ε) = 0 :=
           Nat.le_zero.1 (Finset.sup_le fun ν _ => by rw [sub_self, Blocks.cd_zero])
         rw [h0]; exact Nat.zero_le _)) (Set.notMem_empty _)
+
+/-- **A sub-cube of a walk cube lies in `Ω_D` iff the fine sites within `L^{m_M+j}/2` of its centre do.** -/
+lemma gcube_sub_iff_dirichlet {ΩD : Set (Tor (ellT T.L T.mT))} (hD : GridDirichlet T hM hR ΩD)
+    (q : (WalkBridge.toScales T hM hR).Idx) (ε : Fin 4 → Bool) :
+    gcube (WalkBridge.toScales T hM hR) q.1 (gc (WalkBridge.toScales T hM hR) q.1 q.2 ε) ⊆
+        (toDomainsDirichlet T hM hR hD).ΩD ↔
+      ∀ y, Blocks.dinf y (gcSite q ε) ≤ Blocks.half T.L (T.mM + (q.1 : ℕ)) → T.ef y ∈ ΩD := by
+  rcases id hD with h | h
+  · change _ ⊆ qT (ellT T.L T.mT) ⁻¹' ΩD ↔ _
+    simp only [h, Set.preimage_univ, Set.subset_univ, Set.mem_univ, implies_true]
+  · refine gcube_sub_iff_cells q ε 0
+      (C := {x | x ∈ Lat (ellT T.L T.mT) (sM T 0) ∧ cell (sM T 0) x ⊆ ΩD}) (fun x hx => hx.1)
+      (Set.Subset.antisymm (fun y hy => ?_) (Set.iUnion₂_subset fun x hx => hx.2))
+    obtain ⟨g, hyc, hsub⟩ := h y hy
+    exact Set.mem_iUnion₂.2 ⟨_, ⟨fun ν => ⟨g ν, rfl⟩, hsub⟩, hyc⟩
 
 /-- **The fine ball of the radius `L^{m_M+j}/2` about the centre of a sub-cube lies in `□̃⁰`.** -/
 lemma ball_gcSite_sub_enl (q : (WalkBridge.toScales T hM hR).Idx) (ε : Fin 4 → Bool)
@@ -199,7 +226,9 @@ the correspondence of the domains, `τ□ ∈ 𝒟'` iff `□ ∈ 𝒟` (the fir
 which are conditions on the fine sites of the sub-cubes, `gcube_sub_iff`, and the grid map carries these sites,
 `GridMap.gcSite_cubeMap`, `GridMap.ball_iff`). -/
 theorem GridMap.inD_cubeMap_iff (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL : T'.L = T.L) (hmM : T'.mM = T.mM)
-    (hD : GridDirichlet T hM hR Set.univ) (hD' : GridDirichlet T' hM' hR' Set.univ) (hcorr : τ.LayersCorr)
+    {ΩD : Set (Tor (ellT T.L T.mT))} (hD : GridDirichlet T hM hR ΩD) [Fact (T.IsWide ΩD)] 
+    {ΩD' : Set (Tor (ellT T'.L T'.mT))} (hD' : GridDirichlet T' hM' hR' ΩD') (hcorr : τ.LayersCorr)
+    (hDcorr : ∀ x ∈ X, T'.ef (τ.map x) ∈ ΩD' ↔ T.ef x ∈ ΩD)
     (q : (WalkBridge.toScales T hM hR).Idx) (hq : (q.1 : ℕ) ≤ n + 1) (hX : enl q 0 ⊆ X)
     (h2P : 2 * T.L ^ (T.mM + (q.1 : ℕ)) < SequenceAverages.N0 T)
     (h2P' : 2 * T.L ^ (T.mM + (q.1 : ℕ)) < SequenceAverages.N0 T') :
@@ -208,38 +237,43 @@ theorem GridMap.inD_cubeMap_iff (τ : GridMap T T' n X) (hk : T'.k = T.k) (hL : 
   set h : ℕ := Blocks.half T.L (T.mM + (q.1 : ℕ)) with hh
   have hhP : 2 * h < 2 * T.L ^ (T.mM + (q.1 : ℕ)) := by
     have := Blocks.two_half_add_one T.L_odd (T.mM + (q.1 : ℕ)); omega
-  have key : ∀ (ε : Fin 4 → Bool) (i : ℕ),
-      gcube (WalkBridge.toScales T' hM' hR') (τ.cubeMap (hM' := hM') (hR' := hR') hk q).1
-          (gc (WalkBridge.toScales T' hM' hR') (τ.cubeMap (hM' := hM') (hR' := hR') hk q).1
-            (τ.cubeMap (hM' := hM') (hR' := hR') hk q).2 (ε ∘ τ.σ.symm)) ⊆ (WalkBridge.toDomains T' hM' hR').Ω i ↔
-        gcube (WalkBridge.toScales T hM hR) q.1 (gc (WalkBridge.toScales T hM hR) q.1 q.2 ε) ⊆
-          (WalkBridge.toDomains T hM hR).Ω i := by
-    intro ε i
+  have key : ∀ (ε : Fin 4 → Bool) {A : Set (Tor (ellT T.L T.mT))} {A' : Set (Tor (ellT T'.L T'.mT))},
+      (∀ x ∈ X, T'.ef (τ.map x) ∈ A' ↔ T.ef x ∈ A) →
+      ((∀ y, Blocks.dinf y (gcSite (τ.cubeMap (hM' := hM') (hR' := hR') hk q) (ε ∘ τ.σ.symm)) ≤
+          Blocks.half T'.L (T'.mM + ((τ.cubeMap (hM' := hM') (hR' := hR') hk q).1 : ℕ)) → T'.ef y ∈ A') ↔
+        ∀ y, Blocks.dinf y (gcSite q ε) ≤ Blocks.half T.L (T.mM + (q.1 : ℕ)) → T.ef y ∈ A) := by
+    intro ε A A' hA
     have e : Blocks.half T'.L (T'.mM + ((τ.cubeMap (hM' := hM') (hR' := hR') hk q).1 : ℕ)) = h := by
       rw [τ.cubeMap_level, hL, hmM]
-    rw [gcube_sub_iff, gcube_sub_iff, τ.gcSite_cubeMap hk hL hmM q hq hX h2P h2P' ε, e]
+    rw [τ.gcSite_cubeMap hk hL hmM q hq hX h2P h2P' ε, e]
     set x₀ := gcSite q ε
     have hx₀ : x₀ ∈ X := hX (gcSite_mem_enl q ε h2P)
     have hballX : ∀ y, Blocks.dinf y x₀ ≤ h → y ∈ X := fun y hy => hX (ball_gcSite_sub_enl q ε h2P hy)
     have hbX := τ.ball_iff (subset_refl X) hx₀ (R := h) (by omega) (by omega)
-    let A : Set (Site (SequenceAverages.N0 T)) := {y | y ∈ X ∧ T.ef y ∈ T.Ω i}
-    have hb := τ.ball_iff (A := A) (fun y hy => hy.1) hx₀ (R := h) (by omega) (by omega)
+    let B : Set (Site (SequenceAverages.N0 T)) := {y | y ∈ X ∧ T.ef y ∈ A}
+    have hb := τ.ball_iff (A := B) (fun y hy => hy.1) hx₀ (R := h) (by omega) (by omega)
     constructor
     · intro H y hy
-      have : ∀ y', Blocks.dinf y' (τ.map x₀) ≤ h → y' ∈ τ.map '' A := fun y' hy' => by
+      have : ∀ y', Blocks.dinf y' (τ.map x₀) ≤ h → y' ∈ τ.map '' B := fun y' hy' => by
         obtain ⟨z, hz, rfl⟩ := hbX.1 hballX y' hy'
-        exact ⟨z, ⟨hz, (hcorr z hz i).1 (H _ hy')⟩, rfl⟩
+        exact ⟨z, ⟨hz, (hA z hz).1 (H _ hy')⟩, rfl⟩
       exact (hb.2 this y hy).2
     · intro H y' hy'
       obtain ⟨z, ⟨hzX, hzΩ⟩, rfl⟩ := hb.1 (fun y hy => ⟨hballX y hy, H y hy⟩) y' hy'
-      exact (hcorr z hzX i).2 hzΩ
+      exact (hA z hzX).2 hzΩ
+  have kΩ := fun (ε : Fin 4 → Bool) (i : ℕ) =>
+    (gcube_sub_iff (τ.cubeMap (hM' := hM') (hR' := hR') hk q) (ε ∘ τ.σ.symm) i).trans
+      ((key ε fun x hx => hcorr x hx i).trans (gcube_sub_iff q ε i).symm)
+  have kD := fun (ε : Fin 4 → Bool) =>
+    (gcube_sub_iff_dirichlet hD' (τ.cubeMap (hM' := hM') (hR' := hR') hk q) (ε ∘ τ.σ.symm)).trans
+      ((key ε hDcorr).trans (gcube_sub_iff_dirichlet hD q ε).symm)
   constructor
-  · rintro ⟨ε', h1, h2, -⟩
+  · rintro ⟨ε', h1, h2, h4⟩
     obtain ⟨ε, rfl⟩ : ∃ ε, ε' = ε ∘ τ.σ.symm :=
       ⟨ε' ∘ τ.σ, by rw [Function.comp_assoc, Equiv.self_comp_symm, Function.comp_id]⟩
-    exact ⟨ε, (key ε _).1 h1, fun h3 => h2 ((key ε _).2 h3), fun _ _ _ => trivial⟩
-  · rintro ⟨ε, h1, h2, -⟩
-    exact ⟨ε ∘ τ.σ.symm, (key ε _).2 h1, fun h3 => h2 ((key ε _).1 h3), fun _ _ _ => trivial⟩
+    exact ⟨ε, (kΩ ε _).1 h1, fun h3 => h2 ((kΩ ε _).2 h3), fun h0 => (kD ε).1 (h4 h0)⟩
+  · rintro ⟨ε, h1, h2, h4⟩
+    exact ⟨ε ∘ τ.σ.symm, (kΩ ε _).2 h1, fun h3 => h2 ((kΩ ε _).1 h3), fun h0 => (kD ε).2 (h4 h0)⟩
 
 end Map
 

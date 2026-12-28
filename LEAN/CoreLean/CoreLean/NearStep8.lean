@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.NearStep7b
+public import CoreLean.NearStep7
 
 @[expose] public section
 

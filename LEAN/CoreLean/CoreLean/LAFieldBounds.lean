@@ -1,8 +1,8 @@
 module
 
+public import CoreLean.NearDerivDecay
 public import CoreLean.FieldBoundsCongr
 public import CoreLean.SF4
-public import CoreLean.LR2
 
 @[expose] public section
 

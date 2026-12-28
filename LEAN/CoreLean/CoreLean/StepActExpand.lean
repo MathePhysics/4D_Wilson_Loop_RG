@@ -9,6 +9,7 @@ BALABAN_CORE.tex, at the step).
 module
 
 public import CoreLean.FluctuationIdentityAlg
+public import CoreLean.StepActMean
 public import CoreLean.StepActProd
 
 @[expose] public section

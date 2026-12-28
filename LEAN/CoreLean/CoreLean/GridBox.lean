@@ -1,9 +1,7 @@
 module
 
-public import CoreLean.GridOps
 public import CoreLean.GridPerm
-public import CoreLean.VertexWeak
-public import CoreLean.GridFam
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

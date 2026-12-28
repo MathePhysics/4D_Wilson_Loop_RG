@@ -94,7 +94,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 theorem StepObjs.lift {hG : G.LieInput} {rM : ℝ} {F : WalkNums} {S : SeqDom} {n : ℕ} {hj : n < S.k} {mw : ℕ}
     {hmw' : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {Q : PairSetting hG S}
     {U : Config N (SequenceAverages.N0 S)} {γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ : ℝ}
-    (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (h28 : 28 ≤ S.L) (h27 : 27 ≤ S.R)
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (h28 : 28 ≤ S.L) (h27 : 27 ≤ S.R)
     (hγ : 0 ≤ γ) (hcc : F.ccube ≤ 1 / 256) (hRWM : (20 + 2 * F.RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
     (hcells : S.mM + n ≤ (TT).mT + (TT).k) {c₄ κ κ' : ℝ}
     (hr : retainedLinearisingRadius S.L c₄ κ κ' (C₁₉ * Real.exp (16 * κp)) = a₃) {γ₂ : ℝ}

@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.GWC2
+public import CoreLean.PW1
+public import CoreLean.VW2b
 public import CoreLean.VW4g1
 
 @[expose] public section
@@ -25,15 +28,15 @@ namespace WalkFamilies
 open Lattices SeqDom SequenceAverages WalkBridge WalkLocal PartitionUnity SequenceOperators SFBounds PairConcrete
 open SmallFieldDecay CompressedInverse SmallFieldBlocks SequenceSymmetry BlockFormDirichlet
 
-variable {N : ℕ} [NeZero N] {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
+variable {N : ℕ} [NeZero N] {S : SeqDom} {ΩD : Set (Tor (ellT S.L S.mT))} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "F0" => Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ
 local notation "F1" => Form1 N (SequenceAverages.N0 S)
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 
-variable {G : GaugeGroup N} (hG : G.LieInput) (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {G : GaugeGroup N} (hG : G.LieInput) (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 /-- `Σ_□h_□²`. -/
 def vwSum : F0 →L[ℂ] F0 :=
@@ -41,10 +44,10 @@ def vwSum : F0 →L[ℂ] F0 :=
     LinearMap.toContinuousLinearMap (hmulL (h2D hD q.1))
 
 omit [NeZero N] in
-lemma vwSum_apply (g : F0) : vwSum (N := N) hD g = g := by
+lemma vwSum_apply (g : F0) (hg : ∀ x, S.ef x ∉ ΩD → g x = 0) : vwSum (N := N) hD g = g := by
   rw [vwSum, ContinuousLinearMap.sum_apply]
   simp only [LinearMap.coe_toContinuousLinearMap']
-  exact partition_site hD g (fun x hx => absurd (Set.mem_univ _) hx)
+  exact partition_site hD g hg
 
 omit [NeZero N] in
 /-- The finite family `(h²_□)_□` is an expansion of `Σ_□h²_□`. -/
@@ -54,33 +57,41 @@ lemma vwSum_exp (Φ : Quad S N) :
   rw [vwSum, ContinuousLinearMap.sum_apply]
   exact hasSum_fintype _
 
-/-- **`RD^*_𝐔 = πD^*_𝐔 - (Σ_□h²_□)PD^*_𝐔`** on `Ω_D = 𝕋`. -/
+/-- **`RD^*_𝐔 = π1_{Ω_D}D^*_𝐔 - (Σ_□h²_□)P1_{Ω_D}D^*_𝐔`.** -/
 lemma vw_rds_eq (U : Config N (SequenceAverages.N0 S)) :
     LinearMap.toContinuousLinearMap
         (SFBounds.RsD S hG (fun _ => True) (fun W => LogM (W : Mat)) U 1 DD ∘ₗ Ds1L (aC S) U) =
-      (piL hG S).comp (LinearMap.toContinuousLinearMap (Ds1L (aC S) U)) +
+      (piL hG S).comp (cutDsOp N hD U) +
         (-ContinuousLinearMap.id ℂ F0).comp ((vwSum (N := N) hD).comp
           ((LinearMap.toContinuousLinearMap (PsD S hG (fun _ => True) (fun W => LogM (W : Mat)) U 1 DD)).comp
-            (LinearMap.toContinuousLinearMap (Ds1L (aC S) U)))) := by
+            (cutDsOp N hD U))) := by
   refine ContinuousLinearMap.ext fun A => ?_
-  simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap',
-    LinearMap.comp_apply, vwSum_apply, ContinuousLinearMap.neg_apply, ContinuousLinearMap.id_apply]
+  have hP : ∀ f x, S.ef x ∉ ΩD → PsD S hG (fun _ => True) (fun W => LogM (W : Mat)) U 1 DD f x = 0 := fun f x hx =>
+    PsD_zero_off hG S U DD f (show x ∉ DD from hx)
   show (piF0 hG DD - PsD S hG (fun _ => True) (fun W => LogM (W : Mat)) U 1 DD) (Ds1L (aC S) U A) =
-    piF0 hG Set.univ (Ds1L (aC S) U A) + -(PsD S hG (fun _ => True) (fun W => LogM (W : Mat)) U 1 DD
-      (Ds1L (aC S) U A))
-  rw [Set.preimage_univ, LinearMap.sub_apply, sub_eq_add_neg]
+    piL hG S (cutDsOp N hD U A) + -(vwSum (N := N) hD (PsD S hG (fun _ => True) (fun W => LogM (W : Mat)) U 1 DD
+      (cutDsOp N hD U A)))
+  rw [vwSum_apply hD _ (hP _), cutDsOp_apply, PsD_cut, LinearMap.sub_apply, sub_eq_add_neg]
+  congr 1
+  funext x
+  rw [piL_apply]
+  show (DD).indicator (fun x => piProj hG (Ds1L (aC S) U A x)) x = _
+  by_cases hx : x ∈ DD
+  · rw [Set.indicator_of_mem hx, Set.indicator_of_mem hx]
+  · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hx]
+    exact (show piProj hG (0 : Mat) = 0 by simpa using proj_smul hG 0 (0 : Mat)).symm
 
 /-- **`λ_A = G_aπRD^*_𝐔A`** at a configuration in `G^c` with transports in `G^c` and `Δ'` invertible. -/
 lemma vw_lam_eq (Φ : Quad S N) (hUc : ∀ μ x, Φ.U μ x ∈ G.complexified)
     (hWS : ∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y, Wf S Φ.U y x ∈ G.complexified)
-    (hΔ : IsUnit (DeltaC S Φ.U)) :
+    (hΔ : IsUnit (CompressedInverse.ckern (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq Φ.U (Wf S Φ.U)))) :
     LinearMap.toContinuousLinearMap (lamD hG DD Φ) =
-      ((LinearMap.toContinuousLinearMap (Gaop Φ.U)).comp (piL hG S)).comp
-        ((piL hG S).comp (LinearMap.toContinuousLinearMap (Ds1L (aC S) Φ.U)) +
+      ((LinearMap.toContinuousLinearMap (Gaop ΩD Φ.U)).comp (piL hG S)).comp
+        ((piL hG S).comp (cutDsOp N hD Φ.U) +
           (-ContinuousLinearMap.id ℂ F0).comp ((vwSum (N := N) hD).comp
             ((LinearMap.toContinuousLinearMap
               (PsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD)).comp
-              (LinearMap.toContinuousLinearMap (Ds1L (aC S) Φ.U))))) := by
+              (cutDsOp N hD Φ.U)))) := by
   rw [← vw_rds_eq hG hD Φ.U]
   obtain ⟨-, h2⟩ := Gp_S_eq hG Φ.U hUc hWS hΔ
   have h1 := (Gp_S_eq hG Φ.U hUc hWS hΔ).1
@@ -88,7 +99,7 @@ lemma vw_lam_eq (Φ : Quad S N) (hUc : ∀ μ x, Φ.U μ x ∈ G.complexified)
   simp only [ContinuousLinearMap.comp_apply, LinearMap.coe_toContinuousLinearMap']
   show Gp S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD
       (SFBounds.RsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD (Ds1L (aC S) Φ.U A)) =
-    Gaop Φ.U (piF0 hG Set.univ
+    Gaop ΩD Φ.U (piF0 hG Set.univ
       (SFBounds.RsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD (Ds1L (aC S) Φ.U A)))
   rw [h1, h2]
   rfl
@@ -100,7 +111,7 @@ theorem vw_i_perS {RW : ℕ} {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N
     {good : Quad S N → Prop} (hP : ∀ Φ, good Φ → Admissible hD RW 𝔔 Set.univ Φ)
     (hgood : ∀ Φ, good Φ → (∀ μ x, Φ.U μ x ∈ G.complexified) ∧
       (∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y, Wf S Φ.U y x ∈ G.complexified) ∧
-      IsUnit (DeltaC S Φ.U))
+      IsUnit (CompressedInverse.ckern (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq Φ.U (Wf S Φ.U))))
     {BD BP BG : ℝ} {ID IP IG : Type}
     {ωD : ID → RWalk hD RW} {bD : ID → ℝ} {KD : ID → Quad S N → F1 →L[ℂ] F0}
     {ωP : IP → RWalk hD RW} {bP : IP → ℝ} {KP : IP → Quad S N → F0 →L[ℂ] F0}
@@ -110,10 +121,10 @@ theorem vw_i_perS {RW : ℕ} {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N
     (hDf : IsWalkFamily G (fieldKind1 β) sourceKind 𝔔 BD 0 δ ωD bD KD)
     (hPf : IsWalkFamily G sourceKind (fieldKind β) 𝔔 BP (-1) δ ωP bP KP)
     (hGf : IsWalkFamily G sourceKind (fieldLapKind β) 𝔔 BG 1 δ ωG bG KG)
-    (eD : ∀ Φ, good Φ → IsWalkExpansion KD Φ (LinearMap.toContinuousLinearMap (Ds1L (aC S) Φ.U)))
+    (eD : ∀ Φ, good Φ → IsWalkExpansion KD Φ (cutDsOp N hD Φ.U))
     (eP : ∀ Φ, good Φ → IsWalkExpansion KP Φ
       (LinearMap.toContinuousLinearMap (PsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD)))
-    (eG : ∀ Φ, good Φ → IsWalkExpansion KG Φ (LinearMap.toContinuousLinearMap (Gaop Φ.U))) :
+    (eG : ∀ Φ, good Φ → IsWalkExpansion KG Φ (LinearMap.toContinuousLinearMap (Gaop ΩD Φ.U))) :
     let c := fun k : ℕ => (S.toContSeq).c1 (1 / 4) (δ / 2 ^ k) * countN2 S.L RW
     let CR := Real.sqrt N * BD + 1 * (c 1 * (S.L : ℝ) * 1 * (c 0 * BP * BD))
     let CL := c 2 * (Real.sqrt N * BG) * CR

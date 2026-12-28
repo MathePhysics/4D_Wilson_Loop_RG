@@ -1,9 +1,7 @@
 module
 
-public import CoreLean.GP1
 public import CoreLean.GU2
-public import CoreLean.GR1
-public import CoreLean.GS1
+public import CoreLean.SBW59
 public import CoreLean.GridUnitsV
 public import CoreLean.GridGW
 
@@ -112,10 +110,10 @@ theorem gwZP_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)} {U' :
       exact h)]
     simp)
   show Zop G.hM' G.hR' G.hme G.heM' (inD_of_inDdir _ G.hM' G.hR' G.hD' hq₂) U'
-      (Gqaop G.hM' G.hR' G.hme G.heM' (inD_of_inDdir _ G.hM' G.hR' G.hD' hq₂) U'
+      (Gqaop G.hM' G.hR' G.hme G.heM' G.hD' hq₂ U'
         (Qsd G.T' U' (hmulL (inC G.hM' G.hR' (q := G.cm q)) (G.τ.transportL G.X f)))) =
     G.τ.transportL G.X (Zop G.hM G.hR G.hme G.heM (inD_of_inDdir _ G.hM G.hR G.hD hq₁) U
-      (Gqaop G.hM G.hR G.hme G.heM (inD_of_inDdir _ G.hM G.hR G.hD hq₁) U
+      (Gqaop G.hM G.hR G.hme G.heM G.hD hq₁ U
         (Qsd G.T U (hmulL (inC G.hM G.hR (q := q)) f))))
   rw [G.inC_transport hq, G.Qsd_transport hq _ hsupp]
   exact G.ZG_transport hq hρd _
@@ -129,10 +127,10 @@ theorem gwZU_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Co
     gwZU G.hme G.heM' G.hD' hG hq₂ U' (G.τ.transportF1 G.X u) =
       G.τ.transportL G.X (gwZU G.hme G.heM G.hD hG hq₁ U u) := by
   show Zop G.hM' G.hR' G.hme G.heM' (inD_of_inDdir _ G.hM' G.hR' G.hD' hq₂) U'
-      (Gqaop G.hM' G.hR' G.hme G.heM' (inD_of_inDdir _ G.hM' G.hR' G.hD' hq₂) U'
+      (Gqaop G.hM' G.hR' G.hme G.heM' G.hD' hq₂ U'
         (gwG hG G.hM' G.hR' G.hme G.heM' G.hD' U' (G.cm q) (G.τ.transportF1 G.X u))) =
     G.τ.transportL G.X (Zop G.hM G.hR G.hme G.heM (inD_of_inDdir _ G.hM G.hR G.hD hq₁) U
-      (Gqaop G.hM G.hR G.hme G.heM (inD_of_inDdir _ G.hM G.hR G.hD hq₁) U (gwG hG G.hM G.hR G.hme G.heM G.hD U q u)))
+      (Gqaop G.hM G.hR G.hme G.heM G.hD hq₁ U (gwG hG G.hM G.hR G.hme G.heM G.hD U q u)))
   rw [G.gwG_transport hG hq hρd u]
   exact G.ZG_transport hq hρd _
 
@@ -275,10 +273,10 @@ theorem gwZR_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Co
     (f : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ) :
     gwZR G.hme G.heM' G.hD' hG hq₂ U' (G.τ.transportL G.X f) = G.τ.transportL G.X (gwZR G.hme G.heM G.hD hG hq₁ U f) := by
   show Zop G.hM' G.hR' G.hme G.heM' (inD_of_inDdir _ G.hM' G.hR' G.hD' hq₂) U'
-      (Gqaop G.hM' G.hR' G.hme G.heM' (inD_of_inDdir _ G.hM' G.hR' G.hD' hq₂) U'
+      (Gqaop G.hM' G.hR' G.hme G.heM' G.hD' hq₂ U'
         (gwQ1E G.hme G.heM' G.hD' hG U' (G.cm q) (G.τ.transportL G.X f))) =
     G.τ.transportL G.X (Zop G.hM G.hR G.hme G.heM (inD_of_inDdir _ G.hM G.hR G.hD hq₁) U
-      (Gqaop G.hM G.hR G.hme G.heM (inD_of_inDdir _ G.hM G.hR G.hD hq₁) U (gwQ1E G.hme G.heM G.hD hG U q f)))
+      (Gqaop G.hM G.hR G.hme G.heM G.hD hq₁ U (gwQ1E G.hme G.heM G.hD hG U q f)))
   rw [G.gwQ1E_transport hG hq f]
   exact G.ZG_transport hq hρd _
 
@@ -291,12 +289,12 @@ theorem gwZR2_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : C
     gwZR2 G.hme G.heM' G.hD' hG hq₂ U' (G.τ.transportL G.X f) =
       G.τ.transportL G.X (gwZR2 G.hme G.heM G.hD hG hq₁ U f) := by
   show Zop G.hM' G.hR' G.hme G.heM' (inD_of_inDdir _ G.hM' G.hR' G.hD' hq₂) U'
-      (Gqaop G.hM' G.hR' G.hme G.heM' (inD_of_inDdir _ G.hM' G.hR' G.hD' hq₂) U'
-        (Gqaop G.hM' G.hR' G.hme G.heM' (inD_of_inDdir _ G.hM' G.hR' G.hD' hq₂) U'
+      (Gqaop G.hM' G.hR' G.hme G.heM' G.hD' hq₂ U'
+        (Gqaop G.hM' G.hR' G.hme G.heM' G.hD' hq₂ U'
           (gwQ1E G.hme G.heM' G.hD' hG U' (G.cm q) (G.τ.transportL G.X f)))) =
     G.τ.transportL G.X (Zop G.hM G.hR G.hme G.heM (inD_of_inDdir _ G.hM G.hR G.hD hq₁) U
-      (Gqaop G.hM G.hR G.hme G.heM (inD_of_inDdir _ G.hM G.hR G.hD hq₁) U
-        (Gqaop G.hM G.hR G.hme G.heM (inD_of_inDdir _ G.hM G.hR G.hD hq₁) U (gwQ1E G.hme G.heM G.hD hG U q f))))
+      (Gqaop G.hM G.hR G.hme G.heM G.hD hq₁ U
+        (Gqaop G.hM G.hR G.hme G.heM G.hD hq₁ U (gwQ1E G.hme G.heM G.hD hG U q f))))
   rw [G.gwQ1E_transport hG hq f]
   exact G.ZGG_transport hq hρd _
 
@@ -308,22 +306,7 @@ theorem GHL_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput)
     vectorCubeGreen G.hM' G.hR' G.hme G.heM' G.hD' hG U' (G.cm q)
         (HL (hWDir _ G.hM' G.hR' G.hD' (G.cm q)) (G.τ.transportF1 G.X u)) =
       G.τ.transportF1 G.X (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q (HL (hWDir _ G.hM G.hR G.hD q) u)) := by
-  set Ω := ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0) with hΩdef
-  have hΩsub : ∀ z, hWDir _ G.hM G.hR G.hD q z ≠ 0 → z ∈ Ω := fun z hz =>
-    enl_zero_subset_ballC G.hme G.heM q (G.hjT hq) (hWDir_ne_enl G.hD q hz)
-  set w := HL (hWDir _ G.hM G.hR G.hD q) u with hwdef
-  have hwΩ : G.τ.transportF1 G.X w = G.τ.transportF1L Ω w := by
-    funext ν
-    refine (G.τ.transportL_eq_X (w _) fun z hz => ?_).symm
-    show ((hWDir _ G.hM G.hR G.hD q z : ℝ) : ℂ) • u _ z = 0
-    by_cases h0 : hWDir _ G.hM G.hR G.hD q z = 0
-    · rw [h0]; simp
-    · exact absurd (hΩsub z h0) hz
-  have hGΩ : G.τ.transportF1L Ω (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q w) =
-      G.τ.transportF1 G.X (vectorCubeGreen G.hM G.hR G.hme G.heM G.hD hG U q w) := by
-    funext ν
-    exact G.τ.transportL_eq_X _ fun z hz => G.vectorCubeGreen_supp hG hq w _ hz
-  rw [G.HL_transport hq, hwΩ, ← G.vectorCubeGreen_transport hG hq hρd w, hGΩ]
+  rw [G.HL_transport hq, G.vectorCubeGreen_X hG hq hρd]
 
 /-- `h_□` times a form vanishes off `□̃⁰`. -/
 lemma HL_supp_enl {q : Cube G.T G.hM G.hR} (B : Form1 N (SequenceAverages.N0 G.T)) :
@@ -370,11 +353,11 @@ lemma D0_ball_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)} {U' 
     {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q)
     (hρd : (G.Rd q.1 : ℤ) + 2 * ((G.S.L ^ (G.mw + (q.1 : ℕ)) : ℕ) : ℤ) ≤ G.ρB q.1) (a : ℂ)
     (h : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ)
-    (hh : ∀ z, z ∉ ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0) → h z = 0) :
-    D0 a U' (G.τ.transportL (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0)) h) =
+    (hh : ∀ z, z ∉ G.cb q ((G.DL q (G.hjT hq)).ρ 0) → h z = 0) :
+    D0 a U' (G.τ.transportL (G.cb q ((G.DL q (G.hjT hq)).ρ 0)) h) =
       G.τ.transportF1 G.X (D0 a U h) := by
-  obtain ⟨hΩX, -, -⟩ := G.ball_map hq (G.hjT hq)
-  set Ω := ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0) with hΩdef
+  obtain ⟨hΩX, -, -⟩ := G.cb_map hq (G.hjT hq)
+  set Ω := G.cb q ((G.DL q (G.hjT hq)).ρ 0) with hΩdef
   have hNB := G.hNB _ hq.2.2.1
   have hNB' := G.hNB' _ hq.2.2.1
   have hP12 := G.P_ge_12 q.1
@@ -389,7 +372,7 @@ lemma D0_ball_transport [NeZero N] {U : Config N (SequenceAverages.N0 G.T)} {U' 
   -- the boxes of the radius `1` about the sites of the ball
   have hbox : ∀ z ∈ Ω, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 1) → ofs z w ∈ G.X ∧
       G.τ.CorrAt U U' (ofs z w) := fun z hz =>
-    G.box_gen hq (G.ball_facts hq hz).2.2.2.1 (by omega)
+    G.box_gen hq (G.ball_facts hq (G.cb_ball hz)).2.2.2.1 (by omega)
   have hmo : ∀ z ∈ G.X, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 1) → ofs z w ∈ G.X →
       G.τ.map (ofs z w) = ofs (G.τ.map z) (w ∘ G.τ.σ.symm) := fun z hz w hw1 hzw =>
     G.τ.map_ofs hz hzw (fun i => by have := hw1 i; omega) (fun i => by have := hw1 i; omega)
@@ -480,15 +463,16 @@ lemma PsD_supp [NeZero N] (S : SeqDom) {GG : GaugeGroup N} (hG : GG.LieInput)
 theorem PsD_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Config N (SequenceAverages.N0 G.T)}
     {U' : Config N (SequenceAverages.N0 G.T')} {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q)
     (g : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ) :
-    G.τ.transportL (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0))
+    G.τ.transportL (G.cb q ((G.DL q (G.hjT hq)).ρ 0))
       (SFBounds.PsD (G.DL q (G.hjT hq)).toSeqDom hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U 1
-        (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0)) g) =
+        (G.cb q ((G.DL q (G.hjT hq)).ρ 0)) g) =
     SFBounds.PsD (G.DL' q (G.hjT' hq)).toSeqDom hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) U' 1
-        (ballC (T := G.T') (hM := G.hM') (hR := G.hR') (G.cm q) ((G.DL q (G.hjT hq)).ρ 0))
-      (G.τ.transportL (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0)) g) := by
-  obtain ⟨hΩX, hΩmap, hΩ'⟩ := G.ball_map hq (G.hjT hq)
-  obtain ⟨hfac, hRN, hRN', hGp⟩ := G.loc_ingr hG hq
-  have hBD := fun y (hy : y ∈ ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0)) =>
+        (G.cb' (G.cm q) ((G.DL q (G.hjT hq)).ρ 0))
+      (G.τ.transportL (G.cb q ((G.DL q (G.hjT hq)).ρ 0)) g) := by
+  obtain ⟨hΩX, hΩmap, hΩ'⟩ := G.cb_map hq (G.hjT hq)
+  obtain ⟨hfac₀, hRN, hRN', hGp⟩ := G.loc_ingr hG hq
+  have hfac := fun y (hy : y ∈ G.cb q ((G.DL q (G.hjT hq)).ρ 0)) => hfac₀ y (G.cb_ball hy)
+  have hBD := fun y (hy : y ∈ G.cb q ((G.DL q (G.hjT hq)).ρ 0)) =>
     G.inBD_iff hq hy
   obtain ⟨hsurj, hinj⟩ := PBs_surj_inj hG G.τ (G.DL q (G.hjT hq)) (G.DL' q (G.hjT' hq)) hΩX hΩmap hΩ' hBD
   have e : ∀ {S : SeqDom} (Ω₀ : Set (Site (SequenceAverages.N0 S))) (U₀ : Config N (SequenceAverages.N0 S))
@@ -502,8 +486,8 @@ theorem PsD_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Con
     fun Ω₀ U₀ f => by
       unfold SFBounds.PsD
       rw [Xop_site]
-  set Ω := ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0) with hΩdef
-  set Ω' := ballC (T := G.T') (hM := G.hM') (hR := G.hR') (G.cm q) ((G.DL q (G.hjT hq)).ρ 0) with hΩ'def
+  set Ω := G.cb q ((G.DL q (G.hjT hq)).ρ 0) with hΩdef
+  set Ω' := G.cb' (G.cm q) ((G.DL q (G.hjT hq)).ρ 0) with hΩ'def
   refine (congrArg (G.τ.transportL Ω) (e (S := (G.DL q (G.hjT hq)).toSeqDom) Ω U g)).trans (Eq.trans ?_
     (e (S := (G.DL' q (G.hjT' hq)).toSeqDom) Ω' U' (G.τ.transportL Ω g)).symm)
   exact Xop_transport_gen (G.τ.transportL Ω) (PB := PBs (G.DL q (G.hjT hq)).toSeqDom hG Ω)
@@ -530,20 +514,20 @@ theorem gwQ_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Con
   obtain ⟨hd1, -, hd3, -⟩ := G.dir_op_eq hq
   have eQ : gwQ hG G.hM G.hR G.hme G.heM G.hD U q =
       vectorDirichletDP hG (G.DL q (G.hjT hq)).toSeqDom U
-        (ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0)) := by
+        (G.cb q ((G.DL q (G.hjT hq)).ρ 0)) := by
     unfold gwQ
     refine (dite_eq_left_of_eq_true (eq_true hq.1)).trans ?_
     exact congrArg (vectorDirichletDP hG (G.DL q (G.hjT hq)).toSeqDom U) hd1
   have eQ' : gwQ hG G.hM' G.hR' G.hme G.heM' G.hD' U' (G.cm q) =
       vectorDirichletDP hG (G.DL' q (G.hjT' hq)).toSeqDom U'
-        (ballC (T := G.T') (hM := G.hM') (hR := G.hR') (G.cm q) ((G.DL q (G.hjT hq)).ρ 0)) := by
+        (G.cb' (G.cm q) ((G.DL q (G.hjT hq)).ρ 0)) := by
     unfold gwQ
     refine (dite_eq_left_of_eq_true (eq_true hq.2.1)).trans ?_
     exact congrArg (vectorDirichletDP hG (G.DL' q (G.hjT' hq)).toSeqDom U') hd3
   rw [eQ, eQ']
-  obtain ⟨hΩX, hΩmap, hΩ'⟩ := G.ball_map hq (G.hjT hq)
-  set Ω := ballC (T := G.T) (hM := G.hM) (hR := G.hR) q ((G.DL q (G.hjT hq)).ρ 0) with hΩdef
-  set Ω' := ballC (T := G.T') (hM := G.hM') (hR := G.hR') (G.cm q) ((G.DL q (G.hjT hq)).ρ 0) with hΩ'def
+  obtain ⟨hΩX, hΩmap, hΩ'⟩ := G.cb_map hq (G.hjT hq)
+  set Ω := G.cb q ((G.DL q (G.hjT hq)).ρ 0) with hΩdef
+  set Ω' := G.cb' (G.cm q) ((G.DL q (G.hjT hq)).ρ 0) with hΩ'def
   have hNB := G.hNB _ hq.2.2.1
   have hNB' := G.hNB' _ hq.2.2.1
   have hP12 := G.P_ge_12 q.1
@@ -561,7 +545,7 @@ theorem gwQ_transport [NeZero N] {GG : GaugeGroup N} (hG : GG.LieInput) {U : Con
   rw [ha0]
   -- `D^*` at the sites of the ball
   have hDs : ∀ z ∈ Ω, Ds1 a U' (G.τ.transportF1 G.X B) (G.τ.map z) = Ds1 a U B z := fun z hz => by
-    obtain ⟨hzX, -, -, hzc, -⟩ := G.ball_facts hq hz
+    obtain ⟨hzX, -, -, hzc, -⟩ := G.ball_facts hq (G.cb_ball hz)
     have hbz := G.box_gen hq hzc (r := ((2 : ℕ) : ℤ)) (by omega)
     refine Ds1_agreeP a (G.τ.agreeP_of_box hzX hbz (by omega) (by omega)) fun w hw ρ => ?_
     have hw2 : ∀ i, |w i| ≤ ((2 : ℕ) : ℤ) := fun i => (hw i).trans (by norm_num)

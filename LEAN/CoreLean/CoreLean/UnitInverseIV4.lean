@@ -62,7 +62,7 @@ theorem unit_inverse_par (hRM : S.L ≤ S.R * S.L ^ S.mM)
     {CU δU : ℝ} (hδU : 0 ≤ δU) {I : Type} {ω : I → RWalk hD RW} {b : I → ℝ}
     {K : I → Quad S N → (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond S → Matrix (Fin N) (Fin N) ℂ)}
     (hK : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CU 0 δU ω b K) {KΓ : ℕ} (hKW : KΓ ≤ RW + 9)
-    (Sbs : Set (LBond S)) (T : Cube S hM hR → Set (LBond S)) (hTR : ∀ q, T q ⊆ retainedLayerBonds S ΩD)
+    (Sbs : Set (LBond S)) (T : Cube S hM hR → Set (LBond S)) (hTR : ∀ q, T q ⊆ retainedLayerBonds S (Set.univ : Set (Tor (ellT S.L S.mT))))
     (hT0 : ∀ q c, c ∈ T q → cm c ∈ enl q 0) {x : ℝ} (hx : 0 ≤ x) {Cent θ : ℝ} (hCent : 1 ≤ Cent) (hθ : 0 ≤ θ)
     (hpair : ∀ q Φ, (toDomainsDirichlet S hM hR hD).InD q → {c | c ∈ Sbs ∧ c ∈ T q}.Nonempty →
       Admissible hD RW 𝔔' (enl q (RW + 9)) Φ →

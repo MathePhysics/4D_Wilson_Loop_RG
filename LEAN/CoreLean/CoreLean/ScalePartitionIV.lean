@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.NearDerivComp
 public import CoreLean.ScaleZetaFactors
 
 @[expose] public section

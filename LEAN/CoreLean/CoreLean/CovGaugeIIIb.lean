@@ -64,7 +64,8 @@ theorem cube_theta_gauge_critical (G : GaugeGroup N) (hG : G.LieInput) (hGc : Is
       2 * S.L ≤ S.R * S.L ^ S.mM →
     ∀ (n : ℕ) (hn : n + 1 ≤ S.k) (k : Fin 4 → Fin (stepQ S n)) {α₀ α₁ : ℝ},
       0 ≤ α₀ → 0 ≤ α₁ → (S.L : ℝ) ^ S.mM * (α₀ + α₁) ≤ c₁₁ →
-    ∀ (Uf : Config N (SequenceAverages.N0 S)), RegularField S hG Uf Q.P.aV0 → CriticalField S hG Uf →
+    ∀ {W : Set (Site (SequenceAverages.N0 S))}, SupportCollar S W →
+    ∀ (Uf : Config N (SequenceAverages.N0 S)), RegularOn S hG W Uf Q.P.aV0 → CriticalField S hG Uf →
     ∀ (X : Set (Tor (ellT S.L S.mT))), cube0 S n k ⊆ X → X ⊆ S.Ω (n + 1) →
     ∀ α : ℝ, 0 < α → α ≤ c₀ → (S.L : ℝ) ^ 2 * α ≤ c₀ → (S.L : ℝ) ^ 2 * (Q.P.B₃ * (2 * α)) ≤ c₀ →
       Q.P.C_d' * (2 * α) ≤ Q.P.aV1' → 2 * α ≤ Q.P.aV1 →
@@ -87,7 +88,7 @@ theorem cube_theta_gauge_critical (G : GaugeGroup N) (hG : G.LieInput) (hGc : Is
   obtain ⟨c₁, hc₁, hIII⟩ := cube_theta_gauge G hG hGc hconn hN R₀ hL11 P₀ hP₀
   obtain ⟨c₂, hc₂, hCM⟩ := critical_membership G hG hGc hconn (hS R₀) hh
   refine ⟨min c₁ c₂, lt_min hc₁ hc₂, ?_⟩
-  intro c₁₁ hc₁₁ hc₁₁₀ S Q hSL hSame hϱ hM h10 hRMS n hn k α₀ α₁ hα₀ hα₁ hsm Uf hReg hCrit X hX0 hXΩ α hα
+  intro c₁₁ hc₁₁ hc₁₁₀ S Q hSL hSame hϱ hM h10 hRMS n hn k α₀ α₁ hα₀ hα₁ hsm W hcolW Uf hReg hCrit X hX0 hXΩ α hα
     hαc hαLc hαBc hadm haV1 hPl hBox hJ xb g q U A' hq hqU hUU
   have hc₂' : min c₁ c₂ ≤ c₂ := min_le_right _ _
   have hSh : hS S = hS R₀ := by
@@ -95,7 +96,8 @@ theorem cube_theta_gauge_critical (G : GaugeGroup N) (hG : G.LieInput) (hGc : Is
     rw [hSL]
   have hP : Q.P.Good := DerivedConstants.good_of_sameNumbers hSL hSame hP₀
   -- `lem:critical-membership` at `m = n + 1` and `Z = □₀`
-  obtain ⟨hDer, -⟩ := hCM S hSh Q hP hM hϱ hRMS Uf hReg hCrit (n + 1) hn X hXΩ α hα (hαc.trans hc₂')
+  obtain ⟨hDer, -⟩ := hCM S hSh Q hP hM hϱ hRMS hcolW Uf hReg hCrit (n + 1) hn X hXΩ
+    (fun _ hx => hcolW.mem (Nat.succ_pos n) (hXΩ hx)) α hα (hαc.trans hc₂')
     (hαLc.trans hc₂') (hαBc.trans hc₂') hadm haV1 hPl hBox hJ
   obtain ⟨u, -, hfix, hu⟩ := hDer (n + 1) (by omega) le_rfl hn (cube0 S n k) hX0 (n + 1) (by omega)
     (by have := Q.mc_le; omega) (cube0_isCubeUnion_fine hn (mc_lt_mM S hM) k)

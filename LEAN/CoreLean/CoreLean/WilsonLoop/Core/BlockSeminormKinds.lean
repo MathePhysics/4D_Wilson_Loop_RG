@@ -224,7 +224,7 @@ theorem dataKind_isContinuousBlockSeminorm :
 `max_{x ∈ Δ(y)}|f(x)|`). -/
 theorem sourceKind1_isBlockSeminorm : (sourceKind1 (N := N) (S := S)).IsBlockSeminorm where
   toIsBlockNorm := sourceKind1_isBlockNorm
-  add_le _ f g y := supSet_add_le f g (blockOf y)
+  add_le _ f g y := supSet_add_le_add f g (blockOf y)
 
 theorem sourceKind1_isContinuousBlockSeminorm :
     (sourceKind1 (N := N) (S := S)).IsContinuousBlockSeminorm :=
@@ -238,7 +238,7 @@ theorem sourceKind_isBlockSeminorm : (sourceKind (N := N) (S := S)).IsBlockSemin
   dominates _ := (sourceKind_isPointwise.isUniformlyDominating (fun _ _ _ ↦ supSet_nonneg' _ _)
     (fun _ ↦ 1) fun _ f x ↦ ⟨blockPoint x, by
       rw [one_mul]; exact le_supSet (fun _ : Unit ↦ f) _ () (mem_blockOf_blockPoint x)⟩).dominates _
-  add_le _ f g y := supSet_add_le (fun _ : Unit ↦ f) (fun _ ↦ g) _
+  add_le _ f g y := supSet_add_le_add (fun _ : Unit ↦ f) (fun _ ↦ g) _
 
 theorem sourceKind_isContinuousBlockSeminorm :
     (sourceKind (N := N) (S := S)).IsContinuousBlockSeminorm :=
@@ -328,7 +328,7 @@ theorem fieldLapKind_isBlockSeminorm : (fieldLapKind (N := N) (S := S) β).IsBlo
         (fun _ ↦ Lap (PairConcrete.aC S) U u) + fun _ ↦ Lap (PairConcrete.aC S) U u' from rfl,
       add_add_add_comm, ← mul_add]
     exact add_le_add (retainedBlockNorm_field_add_le U β (fun _ ↦ u) (fun _ ↦ u') y)
-      (mul_le_mul_of_nonneg_left (supSet_add_le _ _ _) (mul_pos (a0_pos S) (aB_pos S y)).le)
+      (mul_le_mul_of_nonneg_left (supSet_add_le_add _ _ _) (mul_pos (a0_pos S) (aB_pos S y)).le)
 
 theorem fieldLapKind_isContinuousBlockSeminorm :
     (fieldLapKind (N := N) (S := S) β).IsContinuousBlockSeminorm :=
@@ -388,12 +388,12 @@ theorem divKind_isBlockSeminorm : (divKind (N := N) (S := S) β).IsBlockSeminorm
       show (fun i : Fin 4 × Fin 4 ↦ (s + s').1 i.1 i.2) =
         (fun i : Fin 4 × Fin 4 ↦ s.1 i.1 i.2) + fun i : Fin 4 × Fin 4 ↦ s'.1 i.1 i.2 from rfl]
     have hw := inv_nonneg.2 (mul_pos (a0_pos S) (aB_pos S y)).le
-    have := supSet_add_le s.2.2 s'.2.2 (blockOf y)
+    have := supSet_add_le_add s.2.2 s'.2.2 (blockOf y)
     have := mul_le_mul_of_nonneg_left (add_le_add (add_le_add (add_le_add
-      (supSet_add_le (fun i : Fin 4 × Fin 4 ↦ s.1 i.1 i.2) (fun i ↦ s'.1 i.1 i.2) (blockTilde y))
-      (localHolder_add_le U β (fun i : Fin 4 × Fin 4 ↦ s.1 i.1 i.2) (fun i ↦ s'.1 i.1 i.2) y))
-      (supSet_add_le (fun _ : Unit ↦ s.2.1) (fun _ ↦ s'.2.1) (blockTilde y)))
-      (localHolder_add_le U β (fun _ : Unit ↦ s.2.1) (fun _ ↦ s'.2.1) y)) hw
+      (supSet_add_le_add (fun i : Fin 4 × Fin 4 ↦ s.1 i.1 i.2) (fun i ↦ s'.1 i.1 i.2) (blockTilde y))
+      (localHolder_add_le_add U β (fun i : Fin 4 × Fin 4 ↦ s.1 i.1 i.2) (fun i ↦ s'.1 i.1 i.2) y))
+      (supSet_add_le_add (fun _ : Unit ↦ s.2.1) (fun _ ↦ s'.2.1) (blockTilde y)))
+      (localHolder_add_le_add U β (fun _ : Unit ↦ s.2.1) (fun _ ↦ s'.2.1) y)) hw
     linarith
 
 theorem divKind_isContinuousBlockSeminorm :
@@ -433,7 +433,7 @@ theorem fieldLapKind_isLocallyUniform (β : ℝ) :
     (fieldLapKind (N := N) (S := S) β).IsLocallyUniform :=
   (fieldLapKind_isBlockSeminorm β).isLocallyUniform_of_continuous
     (fun u y ↦ (continuous_retainedBlockNorm_field β (fun _ ↦ u) y).add (continuous_const.mul
-      (continuous_supSet (fun _ x ↦ continuous_Lap _ u x) _)))
+      (continuous_supSet_of (fun _ x ↦ continuous_Lap _ u x) _)))
     (fieldLapKind_isUniformlyDominating β)
 
 /-- **The block norms of the sources in divergence form have locally uniform constants**: only

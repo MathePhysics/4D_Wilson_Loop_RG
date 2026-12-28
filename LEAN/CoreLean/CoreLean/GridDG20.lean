@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.GridDetLoc5
-public import CoreLean.GridDG19
+public import CoreLean.GridDG18
 
 @[expose] public section
 

@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LB1
 public import CoreLean.USE0
 
 @[expose] public section

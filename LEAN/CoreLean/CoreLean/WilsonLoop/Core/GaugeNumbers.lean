@@ -1,9 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.FlatNumbers
-public import CoreLean.WilsonLoop.Core.LinearGauge
-public import CoreLean.SmallPlaquettes
-public import CoreLean.DT3
+public import CoreLean.WilsonLoop.Core.ConstantShift
 
 @[expose] public section
 

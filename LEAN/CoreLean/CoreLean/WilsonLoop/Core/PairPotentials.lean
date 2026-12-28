@@ -77,9 +77,9 @@ structure MoveNums.GoodPair (m : MoveNums) : Prop where
   Λ_pos : 0 < m.Λ
 
 /-- **The hypotheses (b), (c) of `prop:r-potentials-pairs` on a term** `(j, X)` with the function `f`, at the pair `q`: on the domain
-`q` is the pair of the forms `P` over the gauge field `V`, with numbers at most `t_J` at the scale `n` if `j < n`; near the domain `V`
-has the gauge of the cubes; and `f` is holomorphic and bounded by `ϱ` along the family of `PairFam` and has at the scales `j < n` the
-properties of `prop:finer-second-order`. -/
+`q` is the pair of the forms `P` over the gauge field `V`; near the domain `V` has the gauge of the cubes; and `f` is holomorphic along a family of
+moved pairs through `q` (`PairFam`), with numbers at most `3t_J` at the scale `n` if `j < n`, bounded by `ϱ` at the moved pairs over `q`, and has at the
+scales `j < n` the properties of `prop:finer-second-order`. -/
 structure PairTerm (hG : G.LieInput) (V : Config N (SequenceAverages.N0 S))
     (q : Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)) (β : ℝ) (m : MoveNums) (i : FinerIdx hn)
     (P : BaseForms N S) (𝔇 : Set (Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)))
@@ -89,8 +89,7 @@ structure PairTerm (hG : G.LieInput) (V : Config N (SequenceAverages.N0 S))
   reads : ReadsOn i.dom f
   cfg : ∀ μ, ∀ x ∈ bondsOf (fineSet S i.dom) μ, q.1 μ x = P.cfg V μ x
   second : ∀ μ x, IsInteriorBond S (fineSet S i.dom) μ x → q.2 μ x = P.second V μ x
-  nums : ∃ t, BaseNums G S i.dom n β t V P ∧ ((i.1 : ℕ) < n → t ≤ m.tJ)
-  fam : PairFam hG S i.dom n β V P m.ts 𝔇 f ϱ
+  fam : ∃ t₁, ((i.1 : ℕ) < n → t₁ ≤ 3 * m.tJ) ∧ PairFam hG S i.dom n β V P t₁ m.ts 𝔇 f ϱ
   triv : (i.1 : ℕ) < n → ∃ w : QWeights, w.Le N m.Λ ∧ TrivTerm hG i.dom i.1 β w 𝔇 f ϱ
   gauge : (i.1 : ℕ) < n → ∀ c : (stepGrid S hn).Idx,
     (∃ x ∈ RetainedSmallField.fineSet S i.dom, (stepGrid S hn).cubeOf x ∈ octant c) →
@@ -119,38 +118,26 @@ variable {V : Config N (SequenceAverages.N0 S)} {q : Config N (SequenceAverages.
   {𝔇 : Set (Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))}
   {f : Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) → ℂ} {ϱ : ℝ}
 
-/-- The pair lies on the line through the Hermitian parts of its forms. -/
-theorem line_I (h : PairTerm hG V q β m i P 𝔇 f ϱ) : P.line Complex.I = P := by
-  obtain ⟨t, ht, -⟩ := h.nums
-  obtain ⟨A, K, ψ, p⟩ := P
-  have e1 : (fun μ x => matLine (A μ x) Complex.I) = A := funext fun μ => funext fun x => matLine_I hG (ht.A_mem μ x)
-  have e2 : (fun μ ν x => matLine (K μ ν x) Complex.I) = K := funext fun μ => funext fun ν => funext fun x =>
-    matLine_I hG (ht.K_mem μ ν x)
-  have e3 : (fun x => matLine (ψ x) Complex.I) = ψ := funext fun x => matLine_I hG (ht.ψ_mem x)
-  have e4 : (fun μ x => matLine (p μ x) Complex.I) = p := funext fun μ => funext fun x => matLine_I hG (ht.p_mem μ x)
-  show BaseForms.mk _ _ _ _ = _
-  rw [e1, e2, e3, e4]
-
 theorem pairFn_eq (h : PairTerm hG V q β m i P 𝔇 f ϱ) (H : Form1 N (SequenceAverages.N0 S)) :
-    pairFn hG q f H = f (pairMove hG ((P.line Complex.I).cfg V, (P.line Complex.I).second V) (projF hG S H)) := by
-  rw [h.line_I]
-  exact h.reads.pairMove h.cfg h.second fun _ _ _ => rfl
+    pairFn hG q f H = f (pairMove hG (P.cfg V, P.second V) (projF hG S H)) :=
+  h.reads.pairMove h.cfg h.second fun _ _ _ => rfl
 
 theorem formReads (h : PairTerm hG V q β m i P 𝔇 f ϱ) : FormReads i.dom (pairFn hG q f) := fun H H' hH =>
   h.reads.pairMove (fun _ _ _ => rfl) (fun _ _ _ => rfl) fun μ x hx => by rw [projF_apply, projF_apply, hH μ x hx.1]
 
-lemma norm_I_lt : ‖Complex.I‖ < 2 := by rw [Complex.norm_I]; norm_num
-
 theorem formFam (h : PairTerm hG V q β m i P 𝔇 f ϱ) : FormFam hG S i.dom n β V m.ts (pairFn hG q f) ϱ where
   holo H hH h' hh hb := by
-    have h1 := h.fam.holo H hH h' hh hb Complex.I norm_I_lt
+    obtain ⟨t₁, -, ⟨ε, Pf, hB, ha, -⟩, -, -⟩ := h.fam
+    have h1 := ha H hH h' hh hb Complex.I (I_mem_segNhd hB.pos)
     have h2 : AnalyticAt ℂ (fun H : Form1 N (SequenceAverages.N0 S) => (H, Complex.I)) H := analyticAt_id.prod analyticAt_const
     have h3 : pairFn hG q f = (fun e : Form1 N (SequenceAverages.N0 S) × ℂ =>
-        f (pairMove hG ((P.line e.2).cfg V, (P.line e.2).second V) (projF hG S e.1))) ∘ fun H => (H, Complex.I) :=
-      funext h.pairFn_eq
+        f (pairMove hG ((Pf e.2).cfg V, (Pf e.2).second V) (projF hG S e.1))) ∘ fun H => (H, Complex.I) := funext fun H => by
+      show _ = f (pairMove hG ((Pf Complex.I).cfg V, (Pf Complex.I).second V) (projF hG S H))
+      rw [hB.at_I]; exact h.pairFn_eq H
     rw [h3]; exact AnalyticAt.comp h1 h2
   bound H hH h' hh hb := by
-    rw [h.pairFn_eq, projF_of_mem hH]; exact h.fam.bound H hH h' hh hb Complex.I norm_I_lt
+    obtain ⟨t₁, -, h2⟩ := h.fam
+    rw [h.pairFn_eq, projF_of_mem hH]; exact h2.bound H hH h' hh hb
 
 /-- **The change of the term at the moved pairs**, at a scale `j < n`, if the domain is small against the cubes of `π_n`. -/
 theorem norm_sub_le (h : PairTerm hG V q β m i P 𝔇 f ϱ) (hsimple : G.IsSimple) (hL : 3 ≤ S.L) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1)
@@ -163,9 +150,8 @@ theorem norm_sub_le (h : PairTerm hG V q β m i P 𝔇 f ϱ) (hsimple : G.IsSimp
     ‖pairFn hG q f A - f (1, 0)‖ ≤
       32 * ϱ * (m.Λ * (finerLam S * (1 + i.size)) * m.T) ^ 2 / ((S.L : ℝ) ^ (n - i.1)) ^ 4 := by
   obtain ⟨w, hw, hf⟩ := h.triv hjn
-  obtain ⟨t, ht, ht'⟩ := h.nums
+  obtain ⟨t, ht', hF⟩ := h.fam
   have htJ := ht' hjn
-  have ht0 := ht.nonneg
   obtain ⟨δ, x₀, crd, v, A₀, hδ0, hδle, hbox, hv⟩ := i.exists_box h.isConn h.one_le hL hjn hc₃ (h.gauge hjn)
   have hT0 := hm.T_pos
   have hΛ := hm.Λ_pos
@@ -173,8 +159,8 @@ theorem norm_sub_le (h : PairTerm hG V q β m i P 𝔇 f ϱ) (hsimple : G.IsSimp
     refine ⟨hT0, hm.T_le, le_trans ?_ hc₁, le_trans ?_ hc₂⟩
     · exact mul_le_mul_of_nonneg_right hδle (by positivity)
     · exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hδle (by positivity)) (by positivity)
-  have h5 := h.fam.norm_sub_le hsimple hjn.le hn hβ0 hβ1 hw hf hbox ht hv (by linarith only [htJ, hm.tJ_le]) hm.tA_le hm.ts_le
-    (by linarith only [htJ, hm.sum_le]) hcond hA hh hAb norm_I_lt
+  have h5 := hF.norm_sub_le hsimple hjn.le hn hβ0 hβ1 hw hf hbox hv (by linarith only [htJ, hm.tJ_le]) hm.tA_le hm.ts_le
+    (by linarith only [htJ, hm.sum_le]) hcond hA hh hAb
   rw [h.pairFn_eq, projF_of_mem hA]
   refine h5.trans ?_
   have hϱ : 0 ≤ ϱ := hf.bound_nonneg
@@ -232,7 +218,7 @@ local notation "TT" => WalkFamilies.walkSeq S n mw hmw' hC
 /-- The pair `(𝐔, 𝐉)` of a quadruple. -/
 def quadPair (q : Quad (TT) N) : Config N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) := (q.U, q.J)
 
-variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+variable {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {U' : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC))}
   {v : Form1 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
     Form2 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
@@ -247,7 +233,7 @@ variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅
 
 /-- **The hypotheses of `prop:r-potentials-pairs`** at a quadruple `q = Quad.move U' v` whose configuration is `e^{ia₀A'}V` on the
 domains, and at a union of cubes `Y`. The domains lie in the blocks of the scales up to `n`, so that no factor of the layers enters. -/
-structure PairPotSetting (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
+structure PairPotSetting (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇)
     (U' : Config N (SequenceAverages.N0 (TT)))
     (v : Form1 N (SequenceAverages.N0 (TT)) × Form2 N (SequenceAverages.N0 (TT)) ×
       Form0 N (SequenceAverages.N0 (TT)) × Form1 N (SequenceAverages.N0 (TT))) (g : ℝ)

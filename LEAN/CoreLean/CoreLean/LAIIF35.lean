@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.OldFamilyFull
+public import CoreLean.LAConstsT
 public import CoreLean.LAIIF20
 public import CoreLean.LAIIF39
 
@@ -112,8 +114,8 @@ theorem VspaceDef_grid_c (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
         (baseSite G.S' m k.1))
     -- the old terms are regular terms
     {α₀ α₁ E₀ κr : ℝ}
-    (T : ∀ j : ℕ, RegularTerms (S := G.S) Q j α₀ α₁ E₀ κr) 
-    (T' : ∀ j : ℕ, RegularTerms (S := G.S') Q' j α₀ α₁ E₀ κr)
+    (T : ∀ j : ℕ, OldFamily (S := G.S) Q j α₀ α₁ E₀ κr) 
+    (T' : ∀ j : ℕ, OldFamily (S := G.S') Q' j α₀ α₁ E₀ κr)
     (hββ : β = Q.βd)    
     -- the smallness of the function `A` in the two settings
     (hmc : Q.mc ≤ G.S.mM) (hmc' : Q'.mc ≤ G.S'.mM)
@@ -185,7 +187,7 @@ theorem VspaceDef_grid_c (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
       (OldTerm.triple j X z : OldTerm G.S).Mem OD →
       (∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ X → G.T.ef x ∈ centreYc G.S G.n G.mw G.hmw G.hC Y) →
       ∀ (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' (G.domMap j X))
-        (p : PairOn (N := N) G.T X), p ∈ pairSpace₂ Q j X α₀ α₁ →
+        (p : PairOn (N := N) G.T X), p ∈ (T j).dom.set X →
       E' j (G.domMap j X) (pairPush hXX hXX' p) (G.cellMap z) = E j X p z)
     (hO2 : ∀ x ∈ G.X, (G.S.ef x ∈ G.S.Ω (G.n + 2) ↔ G.S'.ef (G.τ.map x) ∈ G.S'.Ω (G.n + 2)))
     (hDP : (((2 * hS G.T + 1) ^ G.n : ℕ) : ℤ) * ((28 * hS G.S + 7 : ℕ) : ℤ) ≤ 2 * ((G.S.L ^ (G.S.mM + G.n) : ℕ) : ℤ))
@@ -235,6 +237,8 @@ theorem VspaceDef_grid_c (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
     (hα₁ : 0 < α₁)
     (hET : ∀ j, E j = (T j).E)
     (hET' : ∀ j, E' j = (T' j).E)
+    (harg : ∀ j X z, (OldTerm.triple j X z).Mem OD → hatCells G.S G.n G.mw G.hmw G.hC hmn X ⊆ Y →
+      (restrictPairTo G.S Z X q, restrictRealTo G.S Z X c.Ux) ∈ (T j).dom.arg X)
     (hββ' : β = Q'.βd)
     (η : ℝ)
     (hη : 0 < η)
@@ -285,6 +289,8 @@ theorem VspaceDef_grid_c (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
     (hC2F' : 1 ≤ (G.S'.L : ℝ) ^ OD'.Nt * min α₀ α₁)
     (c' : SpaceChoice hG G.S' G.n Q' G.hn' hmc' hRS' (centreYc G.S' G.n G.mw G.hmw' G.hC' (Y.image G.cellMap))
       (pairPush hZq hZq' q) αl₀ αl₁)
+    (harg' : ∀ j X z, (OldTerm.triple j X z).Mem OD' → hatCells G.S' G.n G.mw G.hmw' G.hC' hmn' X ⊆ Y.image G.cellMap →
+      (restrictPairTo G.S' Z' X (pairPush hZq hZq' q), restrictRealTo G.S' Z' X c'.Ux) ∈ (T' j).dom.arg X)
     (hc'U : c'.Ux = (pairPush hZq hZq' ((c.Ux, c.A'X) : PairOn (N := N) G.T Z)).1)
     (hc'K : c'.K = (fun μ ν => G.τ.transport (fineSet G.T Z) 0 (c.K (G.τ.σ.symm μ) (G.τ.σ.symm ν))))
     (hc'ψ : c'.ψ = G.τ.transport (fineSet G.T Z) 0 c.ψ) (hc'p : c'.p = (fun μ => G.τ.transport (fineSet G.T Z) 0 (c.p (G.τ.σ.symm μ))))
@@ -394,10 +400,10 @@ theorem VspaceDef_grid_c (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
   have hPl := hRL.2.2.1
   have hA0 := hRL.2.2.2.1
   have hrep := hRL.2.2.2.2
-  have hCL1 := hCL G.S G.n Q hSL hSame hϱ G.hn hRS hmc hMQ _ hYcube αl₀ αl₁ hαl₀ hαl₁ hsmG _ _ _ hUG
+  have hCL1 := hCL G.S G.n Q hSL hSame hϱ G.hn hRS hmc hMQ _ hYcube _ (RetainedSmallField.layerSupport_self _ _) αl₀ αl₁ hαl₀ hαl₁ hsmG _ _ _ hUG
     hA'l (funext fun b => (hrep b).symm) hPl hA0 c.chart
   have hcritG := hCL1.2.1
-  have hLP1 := hLP G.S G.n Q hSL hSame hϱ G.hn hΩ2 hRS hmc hMQ _ hYcube αl₀ αl₁ hαl₀ hαl₁
+  have hLP1 := hLP G.S G.n Q hSL hSame hϱ G.hn hΩ2 hRS hmc hMQ _ hYcube _ (RetainedSmallField.layerSupport_self _ _) αl₀ αl₁ hαl₀ hαl₁
     (hsmall.trans (min_le_left _ _)) _ _ _ hUG hA'l (funext fun b => (hrep b).symm) hPl hA0
   have hIV := hLP1.2.2.2.1
   -- the admissibility of the critical quadruples and the holonomy bounds (`domain_pair_admissible`)
@@ -533,7 +539,7 @@ theorem VspaceDef_grid_c (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
     (hs' := fun μ ν x => c'.skew ν μ x) (R := fineSet G.T Z) (hΦ := hΦr) (Y := Y) (hR := hYR)
     (hRY := fun x hx w hw => hYZt (mem_tilde_of_near G.S hsz hMz hpz hYc hx ((BlockFormDirichlet.LayerBump.dist_ofs_le G.S x (j := 1) (fun i => by rw [pow_one]; exact LAc.natAbs_le_two_mul (hw i) hLS)).trans_lt hsz4)))
     (hadmQ := hSA.2) (hadm𝔔 := hSA.1) (hMs := hMs) (hMs' := hMs') (h3s := h3s) (OD := OD) (OD' := OD') (hNt := hNt)
-    (T := Tc) (T' := Tc') (hT := hTc) (hT' := hTc') (Q := Q) (Q' := Q') (E := E) (E' := E') (hE := hE) (β := βo)
+    (T := Tc) (T' := Tc') (hT := hTc) (hT' := hTc') (Q := Q) (Q' := Q') (E := E) (E' := E') (𝒟 := fun j X => (T j).dom.set X) (hE := hE) (β := βo)
     (β' := βo') (hβ := hβo) (cZ := cZ) (cZ' := cZ') (hc := fun _ _ => 0) (Θc := fun _ _ _ => 1) (hc' := fun _ _ => 0)
     (Θc' := fun _ _ _ => 1) (hZq := hZq) (hZq' := hZq') (q := q) (A := A) (hO2 := hO2) (hDP := hDP)
     (UY := (chartCritical G.S G.n G.mw G.hmw G.hC Q G.hn hmc hRS (centreYc G.S G.n G.mw G.hmw G.hC Y) c.chart))
@@ -559,7 +565,7 @@ theorem VspaceDef_grid_c (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
     (hββ' := hββ') (hα₀g := hα₀') (hα₁g := ht0) (hsmF := hsmF) (hsmF' := hsmF') (C₁₇ := C₁₇) (hC₁₇ := hC₁₇)
     (h16 := h16) (h16' := h16') (hgg := hgg) (hgg' := hgg')
     (hqd := hqd1) (hqd' := (fun k h0 => hCQ k h0)) (αr₀ := α₀) (αr₁ := α₁) (hαr₀ := hα₀) (hαr₁ := hα₁) (hαr₀a := hα₀F)
-    (hαr₁a := hα₁F) (TR := T) (hET := hET) (TR' := T') (hET' := hET') (hC1 := hC1F) (hC2 := hC2F) (hC1' := hC1F')
+    (hαr₁a := hα₁F) (TR := T) (hET := hET) (h𝒟 := fun _ _ => subset_rfl) (TR' := T') (hET' := hET') (hC1 := hC1F) (hC2 := hC2F) (hC1' := hC1F')
     (hC2' := hC2F') (hlev := hlev) (hR8 := hR8) (hR2 := hR2) (hR2' := hR2') (hRMr := hRMr) (hRMr' := hRMr')
     (hML := hML) (hML' := hML') (h𝔔b := h𝔔b) (h𝔔b' := h𝔔b') (hsmP := hsmP) (hsmP' := hsmP') (hsmw := hsmw)
     (hsmw' := hsmw') (hsm3 := hsm3) (hsm3' := hsm3') (hYRR := (fun x hx => hYZ hx)) (hT2 := hT2.1) (hT2X := hT2.2)
@@ -570,9 +576,9 @@ theorem VspaceDef_grid_c (Gg : GaugeGroup N) (hG : Gg.LieInput) (hGc : IsClosed 
     (hML2 := hML2) (hML2' := hML2') (hβd0 := hββ ▸ hβp.le) (hβd0' := hββ' ▸ hβp.le) (hαr₀6 := hα₀6) (hαr₁6 := hα₁6)
     (hα88 := hα88) (hηh0 := hηh0) (hηhα := hηhα) (hηh := hηh) (Zq := Z) (Zq' := Z')
     (hZqa := hZc) (hYZa := hYZ) (Uxa := c.Ux) (A'a := c.A'X) (α₀' := αl₀) (α₁' := αl₁) (hα₀'0 := hαl₀.le)
-    (hα₁'0 := hαl₁.le) (h6a := h6a) (h2a := h2a) (hrepa := c.rep) (hUGa := hUGx) (hUZa := fun _ _ _ => rfl)
+    (hα₁'0 := hαl₁.le) (h6a := h6a) (h2a := h2a) (hrepa := c.rep) (harga := harg) (hUGa := hUGx) (hUZa := fun _ _ _ => rfl)
     (hAZa := fun _ _ _ => rfl) (hZqb := hZc') (hYZb := hYZ') (Uxb := c'.Ux) (A'b := c'.A'X) (h6b := h6b) (h2b := h2b)
-    (hrepb := c'.rep) (hUGb := hUGx') (hUZb := fun _ _ _ => rfl) (hAZb := fun _ _ _ => rfl)
+    (hrepb := c'.rep) (hargb := harg') (hUGb := hUGx') (hUZb := fun _ _ _ => rfl) (hAZb := fun _ _ _ => rfl)
     -- the fixed points of the lifts
     (hH1 := hH1) (hH2 := hH2) (hKσ := hKσ) (hK1σ := hK1σ) (hεg := hεg)
     (hAg := (le_mul_of_one_le_left hgA (by norm_num : (1 : ℝ) ≤ 3)).trans hAg)

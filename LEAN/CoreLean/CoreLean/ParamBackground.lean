@@ -1,15 +1,10 @@
 module
 
-public import CoreLean.ParamTripleInst
-public import CoreLean.BlockInverseSpacing
-public import CoreLean.MovedPlaquette
 public import CoreLean.LB1
+public import CoreLean.WilsonLoop.Lattice.GaugeTransform
+public import CoreLean.NearDerivComp
 public import CoreLean.CubeField7
-public import CoreLean.LocalUnitsField
-public import CoreLean.ShortestPaths
-public import CoreLean.VW1a
-public import CoreLean.LocalUnitsProof
-public import CoreLean.VW3b2
+public import CoreLean.ParamTripleInst
 
 @[expose] public section
 

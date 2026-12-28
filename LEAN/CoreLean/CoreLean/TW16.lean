@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.TW15
-public import CoreLean.WalkTA5
+public import CoreLean.TW12
 
 @[expose] public section
 
@@ -155,7 +154,7 @@ lemma rpow_ratio_le {t β : ℝ} (ht0 : 0 < t) (ht8 : t ≤ 8) (hβ0 : 0 ≤ β)
       _ ≤ 8 := ht8
 
 variable {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 /-- **The term `h_□²f`** (`lem:transposed-walks`(iii)(e)): `[(0, h_□²f, 0)]_y ≤ (2 + 8C_h)[s]_y` with
 `C_h = 6C_{pu}L⁵/M_w` for every source `s` in divergence form with `0`-form component `f`. -/

@@ -28,7 +28,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Torus" => Tor (ellT S.L S.mT)
-local notation "Ω" => (Set.univ : Set Torus)
+variable {Ω : Set (Tor (ellT S.L S.mT))}
 local notation "Rows" => (retainedLayerBonds S Ω → Mat)
 local notation "Lie[" hG "]" => lieForms (n := SequenceAverages.N0 S) hG
 local notation "LiftL[" hG "," U "]" => (LinearMap.toContinuousLinearMap (retainedCriticalLiftOne hG U))
@@ -58,7 +58,7 @@ theorem bilinear_analyticAt {E F : Type*} [NormedAddCommGroup E] [NormedSpace �
 
 /-- `𝒜₁(b) = 𝒜₁(proj H₁b)` is analytic at `0`, vanishes there, and has derivative `0` there. -/
 theorem fixedLift_facts (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆) (ha : 0 ≤ a₄) (hFA : RetainedFixedOneAnalytic d)
+    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆ Ω) (ha : 0 ≤ a₄) (hFA : RetainedFixedOneAnalytic d)
     (hGJ : retainedFluctuationCovariance hG Ω U (current (aC S) hG U) (current (aC S) hG U) = 0)
     (hN0 : retainedPotentialGradient hG
       (fun A : Lie[hG] => retainedPotentialPi hG Ω U (current (aC S) hG U) d.D A.val) 0 = 0)
@@ -66,7 +66,7 @@ theorem fixedLift_facts (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ : ℝ}
       (fun A : Lie[hG] => retainedPotentialPi hG Ω U (current (aC S) hG U) d.D A.val)) 0)
     (hN1 : fderiv ℂ (retainedPotentialGradient hG
       (fun A : Lie[hG] => retainedPotentialPi hG Ω U (current (aC S) hG U) d.D A.val)) 0 = 0) :
-    AnalyticAt ℂ (fun b : Rows => d.F₁ (liftProj hG U b)) 0 ∧ d.F₁ (liftProj hG U 0) = 0 ∧
+    AnalyticAt ℂ (fun b : Rows => d.F₁ (liftProj hG U b)) 0 ∧ d.F₁ (liftProj hG U (0 : Rows)) = 0 ∧
       fderiv ℂ (fun b : Rows => d.F₁ (liftProj hG U b)) 0 = 0 := by
   have hn : landauFieldNorm U (fun _ => 1) ((0 : Lie[hG]) : Forms) = 0 := by
     rw [← retainedDivergenceFixedFieldEquiv_norm hG U, ContinuousLinearEquiv.map_zero, norm_zero]
@@ -82,7 +82,7 @@ theorem fixedLift_facts (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ : ℝ}
 
 /-- Near `0`, `𝖵_π(𝒜₁ + 𝔄) = f(proj(𝒜₁ + 𝔄))`. -/
 theorem potential_part_eq (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆) (ha : 0 < a₄) :
+    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆ Ω) (ha : 0 < a₄) :
     (fun b : Rows => retainedPotentialPi hG Ω U (current (aC S) hG U) d.D
         (d.F₁ (liftProj hG U b) + retainedCriticalLiftOne hG U b)) =ᶠ[𝓝 0]
       fun b => (fun A : Lie[hG] => retainedPotentialPi hG Ω U (current (aC S) hG U) d.D A.val)
@@ -109,7 +109,7 @@ theorem potential_part_eq (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ : ℝ
 
 /-- **`𝖶` is holomorphic at `0` and vanishes to the third order.** -/
 theorem fluctuation_potential_order (hG : G.LieInput) {U : Cfg} {α₀ a₄ B_H C₆ r : ℝ}
-    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆) (ha : 0 < a₄) (hFA : RetainedFixedOneAnalytic d)
+    (d : RetainedCriticalSolutionData hG U α₀ a₄ B_H C₆ Ω) (ha : 0 < a₄) (hFA : RetainedFixedOneAnalytic d)
     (hGJ : retainedFluctuationCovariance hG Ω U (current (aC S) hG U) (current (aC S) hG U) = 0)
     (hPot : RetainedPotentialProperties hG r
       (fun A : Lie[hG] => retainedPotentialPi hG Ω U (current (aC S) hG U) d.D A.val))

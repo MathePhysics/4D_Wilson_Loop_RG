@@ -28,13 +28,13 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 variable {G : GaugeGroup N} (hG : G.LieInput)
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "cl" => LinearMap.toContinuousLinearMap
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 set_option quotPrecheck false in
 local notation "QD" => {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q}
 local notation "a0c" => (((SequenceAverages.a0 S : ℝ) : ℂ))
@@ -49,8 +49,8 @@ abbrev godK {RW : ℕ} {I0 : Type} {Id : Fin 4 → Type} {ω0 : I0 → RWalk hD 
     {ωK ωC : QD → RWalk hD RW} (K0 : I0 → Quad S N → Forms →L[ℂ] Forms)
     (Kd : ∀ κ, Id κ → Quad S N → Forms →L[ℂ] (Fine → Mat)) :=
   gwGK (ω0 := ω0) (ωR := rgW (hD' := hD) (RW := RW) ωd ωK ωC) K0
-    (fun ι Φ => (piL1 hG S).comp ((rgK (G := G) (hme := hme) (heM := heM) (hD' := hD) (hG := hG) Kd ι Φ).comp
-      (piL1 hG S)))
+    (fun ι Φ => (piL1 hG S ΩD).comp ((rgK (G := G) (hme := hme) (heM := heM) (hD' := hD) (hG := hG) Kd ι Φ).comp
+      (piL1 hG S ΩD)))
 
 /-- **The family of `G`** from the families of the directions (exponent `0`), of (G1), (G2), and of `G_0`. -/
 theorem gw_G_of_dir {RW : ℕ} (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {cw : ℝ}
@@ -61,7 +61,7 @@ theorem gw_G_of_dir {RW : ℕ} (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * 
       (cl (DdL true Φ.U κ * gwTerms hG hM hR hme heM hD Φ.U q.2)).comp (cl (gwG hG hM hR hme heM hD Φ.U q.1))))
     {ωK : QD → RWalk hD RW} {bK : QD → ℝ} {BK : ℝ}
     (hKf : IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind1 (Qw (hM := hM) (hR := hR) (N := N) G cw) BK 0 δ
-      ωK bK (fun q Φ => oneCubeG hD (fun q _ U => gwK hG hM hR hme heM hD U q) q.1 Φ))
+      ωK bK (fun q Φ => oneCubeG hD (fun q _ U => gwKc hme heM hD hG U q) q.1 Φ))
     {ωC : QD → RWalk hD RW} {bC : QD → ℝ} {BC : ℝ}
     (hCf : IsWalkFamily G (sourceKind1 (N := N) (S := S)) sourceKind1 (Qw (hM := hM) (hR := hR) (N := N) G cw) BC 0 δ
       ωC bC (fun q Φ => oneCubeG hD (fun q _ U => gwC hG hM hR hme heM hD U q) q.1 Φ))

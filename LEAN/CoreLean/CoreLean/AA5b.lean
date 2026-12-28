@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.AA4f2
 public import CoreLean.AA5a
 
 @[expose] public section
@@ -31,25 +32,23 @@ theorem vx_of_argument_mix (G : GaugeGroup N) {S : SeqDom} {n mw RW : ℕ} {hmw 
     {hC : RetainedBaseCells (oldSeq S n) mw}
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hnk : n < S.k) (hT10 : 10 * S.L ^ S.mM < S.L ^ S.mT) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
-    {Ysh : Set (Tor (ellT S.L S.mT))} (hY : IsCubeUnion S (gridSide S (S.L ^ S.mM) n) Ysh)
+    {Ysh : Set (Tor (ellT S.L S.mT))} {W : Set (Site (SequenceAverages.N0 S))} (hWs : IsWalkSupport S n mw RW ΩD W) (hY : IsCubeUnion S (gridSide S (S.L ^ S.mM) n) Ysh)
     {q : Cube (walkSeq S n mw hmw hC) hM hR} (hq : (toDomainsDirichlet _ hM hR hD).InD q)
-    (hsub : enl q 9 ⊆ fineSet S Ysh)
+    (hsub : enl q 9 ⊆ fineSet S (Ysh ∩ latSupport S W))
     (U : Config N (SequenceAverages.N0 S)) (hU : ∀ μ x, U μ x ∈ G.carrier) (A' : Form1 N (SequenceAverages.N0 S))
     {n' : ℝ} (hn'0 : 0 ≤ n')
-    (hn' : ∀ x ∈ fineSet S Ysh, vectorBlockSpacing S x * ‖fun μ => A' μ x‖ +
-      vectorBlockSpacing S x ^ 2 * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (PairConcrete.aC S) U A' q x‖ ≤ n')
+    (hn' : FormBoundOn S (fineSet S (Ysh ∩ latSupport S W)) U A' n')
     (z : ℂ) (hn'L : (S.L : ℝ) ^ 2 * ((1 + ‖z‖) * n') ≤ 1 / 48)
     (K : Form2 N (SequenceAverages.N0 S)) (ψ : Form0 N (SequenceAverages.N0 S)) (p : Form1 N (SequenceAverages.N0 S))
     (hKa : ∀ μ ν x, K ν μ x = -K μ ν x)
     {β βd γ₀ : ℝ} (hβ0 : 0 ≤ β) (hββ : β ≤ βd) (hβd1 : βd ≤ 1)
-    (h : LocalSizeAt (tilde S (gridSide S (S.L ^ S.mM) n) Ysh) U βd γ₀ K ψ p) (hγ₀ : 0 ≤ γ₀) (hL4 : 4 ≤ S.L) :
+    (h : LocalSizeAt (Ysh ∩ latSupport S W) U βd γ₀ K ψ p) (hγ₀ : 0 ≤ γ₀) (hL4 : 4 ≤ S.L) :
     let Ub := moveC U (PairConcrete.aC S • A')
     let aC := PairConcrete.aC S
     let p'' : Form1 N (SequenceAverages.N0 S) := fun μ x =>
-      if IsInteriorBond S (fineSet S Ysh) μ x then
+      if IsInteriorBond S (fineSet S (Ysh ∩ latSupport S W)) μ x then
         p μ x + (Ds2 aC U K μ x - Ds2 aC Ub K μ x) + (D0 aC U ψ μ x - D0 aC Ub ψ μ x)
       else 0
     vxSize q β (Quad.mix (S := walkSeq S n mw hmw hC) U A' K ψ p'' z) ≤ 6 * (S.L : ℝ) ^ 3 * ((1 + ‖z‖) * γ₀) := by
@@ -67,15 +66,13 @@ theorem vx_of_argument_mix (G : GaugeGroup N) {S : SeqDom} {n mw RW : ℕ} {hmw 
   set pz : Form1 N (SequenceAverages.N0 S) := fun μ y => mixMat z (p μ y) with hpz
   have hKaz : ∀ μ ν x, Kz ν μ x = -Kz μ ν x := fun μ ν x => by
     simp only [hKz, hKa μ ν x, mixMat_neg]
-  have hz : LocalSizeAt (tilde S (gridSide S (S.L ^ S.mM) n) Ysh) U βd ((1 + ‖z‖) * γ₀) Kz ψz pz :=
+  have hz : LocalSizeAt (Ysh ∩ latSupport S W) U βd ((1 + ‖z‖) * γ₀) Kz ψz pz :=
     localSize_mix G hU hγ₀ h z
   have hγz : 0 ≤ (1 + ‖z‖) * γ₀ := by positivity
   have hn''0 : 0 ≤ (1 + ‖z‖) * n' := by positivity
-  have hn'' : ∀ x ∈ fineSet S Ysh, vectorBlockSpacing S x * ‖fun μ => A'' μ x‖ + vectorBlockSpacing S x ^ 2 *
-      ‖fun q : Fin 4 × Fin 4 => Transports.gradU (PairConcrete.aC S) U A'' q x‖ ≤ (1 + ‖z‖) * n' :=
-    fun x hx => formBound_mix G hU A' z x (hn' x hx)
-  obtain ⟨hF, hbox⟩ := enl9_facts hD hnk hT10 hsz hY hq hsub
-  have hQ' : ∀ x ∈ enl q 9, x ∈ fineSet S (tilde S (gridSide S (S.L ^ S.mM) n) Ysh) ∧
+  have hn'' : FormBoundOn S (fineSet S (Ysh ∩ latSupport S W)) U A'' ((1 + ‖z‖) * n') := formBound_mix G hU A' z hn'
+  obtain ⟨hF, hbox⟩ := enl9_facts hD hnk hT10 hsz hWs hY hq hsub
+  have hQ' : ∀ x ∈ enl q 9, x ∈ fineSet S (Ysh ∩ latSupport S W) ∧
       sp S.L S.k q.1 ≤ (S.L : ℝ) * vectorBlockSpacing S x := fun x hx => ⟨(hF x hx).1, (hF x hx).2.2⟩
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have hL4' : (4 : ℝ) ≤ S.L := by exact_mod_cast hL4
@@ -92,7 +89,7 @@ theorem vx_of_argument_mix (G : GaugeGroup N) {S : SeqDom} {n mw RW : ℕ} {hmw 
   have hLε : 6 * ((S.L : ℝ) ^ (q.1 : ℕ) * ε) ≤ 1 / 2 := by rw [hLjε]; linarith
   have hY9 : ∀ t : Bond (SequenceAverages.N0 S), t.site ∈ enl q 9 → t.plus ∈ enl q 9 →
       ‖Yb U (PairConcrete.aC S • A'') t‖ ≤ ε :=
-    norm_Yb_le G hU _ fun μ y hy _ => move_bound_near U A'' hn''0 hn'' μ (hsub hy) (hF y hy).2.2
+    norm_Yb_le G hU _ fun μ y hy _ => move_bound_near A'' hn''0 hn'' μ (hsub hy) (hF y hy).2.2
   have hUv : ∀ t : Bond (SequenceAverages.N0 S), t.site ∈ enl q 9 → t.plus ∈ enl q 9 → U.val t ∈ G.carrier := by
     intro t _ _
     unfold Config.val
@@ -130,7 +127,7 @@ theorem vx_of_argument_mix (G : GaugeGroup N) {S : SeqDom} {n mw RW : ℕ} {hmw 
   -- `p''`
   have hp0 : ∀ μ x, bondIn (enl q 9) μ x → sp S.L S.k q.1 ^ 3 * ‖p'' μ x‖ ≤
       (S.L : ℝ) ^ 3 * γ₀ + (S.L : ℝ) ^ 2 * γ₀ := fun μ x hx => by
-      by_cases hI : IsInteriorBond S (fineSet S Ysh) μ x
+      by_cases hI : IsInteriorBond S (fineSet S (Ysh ∩ latSupport S W)) μ x
       · have e : p'' μ x = p μ x + (Ds2 (PairConcrete.aC S) U K μ x -
             Ds2 (PairConcrete.aC S) (moveC U (PairConcrete.aC S • A')) K μ x) +
             (D0 (PairConcrete.aC S) U ψ μ x - D0 (PairConcrete.aC S) (moveC U (PairConcrete.aC S • A')) ψ μ x) := by

@@ -59,7 +59,7 @@ end Walks
 
 /-- **The error terms of the parametrix of `(Y + 𝒵)^{-1}`** (`biPK`). -/
 abbrev biErrK {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {GG : GaugeGroup N} (hG : GG.LieInput)
-    (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {RW RX : ℕ} (hRXW : RX ≤ RW)
+    {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] {RW RX : ℕ} (hRXW : RX ≤ RW)
     (γb : ℝ) {I : Type} (KY : I → Quad S N → (LBond S → Matrix (Fin N) (Fin N) ℂ) →L[ℂ]
       (LBond S → Matrix (Fin N) (Fin N) ℂ)) (ωY : I → RWalk hD RW) :
     ErrIdx (Awalk hD RW ωY) (Isq hD RW ωY) RX → Quad S N →

@@ -1,9 +1,9 @@
 module
 
-public import CoreLean.LAPermBox1
-public import CoreLean.LAIVNear
-public import CoreLean.LAIVReal
 public import CoreLean.LACubeBoxBg
+public import CoreLean.LAIVNear
+public import CoreLean.LAKCube13
+public import CoreLean.LAPermBox1
 
 @[expose] public section
 
@@ -106,8 +106,8 @@ theorem boxF_full_triple {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed 
     (hZ' : IsCubeUnion G.S' (gridSide G.S' (G.S'.L ^ G.S'.mM) (j - 1)) Z')
     {α₀ α₁ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a)
     -- the terms
-    {E₀ κ : ℝ} (T : RegularTerms (S := G.S) Q j α₀ α₁ E₀ κ)
-    (T' : RegularTerms (S := G.S') (Q.transport G.S' G.hL hSmM hmcS) j α₀ α₁ E₀ κ)
+    {E₀ κ : ℝ} (T : OldFamily (S := G.S) Q j α₀ α₁ E₀ κ)
+    (T' : OldFamily (S := G.S') (Q.transport G.S' G.hL hSmM hmcS) j α₀ α₁ E₀ κ)
     (E : ℕ → TermFamily (N := N) G.S) (E' : ℕ → TermFamily (N := N) G.S') (hET : E j = T.E) (hET' : E' j = T'.E)
     {X : Set (Tor (ellT G.S.L G.S.mT))} {X' : Set (Tor (ellT G.S'.L G.S'.mT))}
     (hXl : IsLocDomain G.S j X) (hXl' : IsLocDomain G.S' j X')
@@ -116,7 +116,7 @@ theorem boxF_full_triple {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed 
     (z : Tor (ellT G.S.L G.S.mT)) (z' : Tor (ellT G.S'.L G.S'.mT)) (hz : z ∈ G.S.TL j ∩ X)
     (hz' : z' ∈ G.S'.TL j ∩ X')
     (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' X')
-    (hE : ∀ p : PairOn (N := N) G.T X, p ∈ pairSpace₂ Q j X α₀ α₁ → (∀ b, p.1 b ∈ Gg.carrier) → (∀ b, p.2 b ∈ Gg.lie) →
+    (hE : ∀ p : PairOn (N := N) G.T X, p ∈ T.dom.set X → (∀ b, p.1 b ∈ Gg.carrier) → (∀ b, p.2 b ∈ Gg.lie) →
       E' j X' (pairPush hXX hXX' p) z' = E j X p z)
     (hX4 : ∀ x ∈ fineSet G.T X, ∀ w : Fin 4 → ℤ, (∀ i, |w i| ≤ 4) → ofs x w ∈ G.X)
     (hnn : G.τ.σ = 1 ∨ ∀ l, 4 * SequenceAverages.hS G.T + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS G.T) G.T.mT G.T.k l)
@@ -160,9 +160,9 @@ theorem boxF_full_triple {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed 
   have hyC : ‖y‖ < Q.P.C_d * cubeEps G.S Q := by rw [← norm_dataL]; exact hy.trans_le hrC
   obtain ⟨hr₁, hr₂⟩ := zoneE_real c hyC hyr
   exact G.boxFn_triple_rowMapN hGc Q hj hj' hSmM hmcS Z Z' c c' hW hWW hΩ hΩX hmM n' hvdN hmn' hsm hsm' hrad hRM hΩDX hΩDD hΩW R hR1 hbox hRN hRN' hRR hRrad hRb hRs hRs' hNbig hNbig' hnn E E' hXX hXX' z z' hX4 y (hy.trans_le hrC) hyz
-    (hE _ (hZP G.S Q hSL hSame hϱ hM hβd hnk hj1 hjn hZ c hXl hfar hα₀ hα₁ (hα₀a.trans (min_le_right _ _))
+    (hE _ ((hZP G.S Q hSL hSame hϱ hM hβd hnk hj1 hjn hZ c hXl hfar hα₀ hα₁ (hα₀a.trans (min_le_right _ _))
       (hα₁a.trans (min_le_right _ _)) T z hz y
-      (by rw [← norm_dataL]; exact hy.trans_le (hrZ2.trans (mul_le_mul_of_nonneg_right (min_le_right _ _) hm0))) hyC)
+      (by rw [← norm_dataL]; exact hy.trans_le (hrZ2.trans (mul_le_mul_of_nonneg_right (min_le_right _ _) hm0))) hyC))
       (fun b => hr₁ _ _) (fun b => hr₂ _ _))
 
 /-- **The functions `F^Z` of an action term `(j, z)` and of its image agree** (see the module documentation). -/

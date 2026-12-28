@@ -17,9 +17,9 @@ For real data `B` near `0` and the transported data `B'`, `B'(rc) = ±B(c)`, wit
   (`config_expMul`, `config_oneC`) with `‖r_*𝐀‖ ⩽ ‖𝐀‖` (`isoForm_oneC_norm_le`);
 * `E(B)` is minimal for its data `V'(B) = e^{iB̂}`, `B̂ ∈ 𝔤` small (`zone_self_minimal`, `zoneData_near`,
   `zoneData_log`), as a configuration of the sequence `Ω₁ = ⋯ = Ω_j = 𝕋` (`minimalField_full_of_zone`), so that
-  `Σ_z 𝐄(rE(B), z) = Σ_z 𝐄(E(B), z)` by Definition `def:regular-terms`(iv) (`RegularTerms.sum_covariant`);
+  `Σ_z 𝐄(rE(B), z) = Σ_z 𝐄(E(B), z)` by Definition `def:regular-terms`(iv) (`OldFamily.sum_covariant`);
 * `E(B') = (rE(B))^w` with `w` with values in `G` (`zone_iso_orbit`), so that the terms at `E(B')` and at `rE(B)`
-  agree by Definition `def:regular-terms`(ii) (`currentPair_gauge`, `RegularTerms.gauge_inv`).
+  agree by Definition `def:regular-terms`(ii) (`currentPair_gauge`, `OldFamily.gauge_inv`).
 * `zone_sum_iso`. -/
 
 open Set Filter Topology Metric
@@ -43,7 +43,7 @@ theorem zone_sum_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
     ∃ a₆ : ℝ, 0 < a₆ ∧ ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ →
       Q.P.ϱ ≤ Q.layer.ϱb → 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd ≤ Q.P.βb →
     ∀ {j : ℕ}, 1 ≤ j → ∀ (hj : j ≤ S.k) (c : ZoneChart S Q univ j hj) {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ →
-      α₀ ≤ a₆ → α₁ ≤ a₆ → ∀ F : RegularTerms Q j α₀ α₁ E₀ κ,
+      α₀ ≤ a₆ → α₁ ≤ a₆ → ∀ F : OldFamily Q j α₀ α₁ E₀ κ,
     ∃ ε : ℝ, 0 < ε ∧ ∀ (P : SignedPerm) {t : Site (SequenceAverages.N0 (zoneT S Q univ j hj))} (ht : (zoneT S Q univ j hj).ef t ∈ (zoneT S Q univ j hj).TL j)
       (B B' : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG), (∀ cb, (B cb : Mat) ∈ G.lie) → (∀ cb, (B' cb : Mat) ∈ G.lie) →
       ‖B‖ < ε → ‖B'‖ < ε →
@@ -52,7 +52,7 @@ theorem zone_sum_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
       ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j F.E (zoneE (S := S) c (dataL hG _ B')) z =
         ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j F.E (zoneE (S := S) c (dataL hG _ B)) z := by
   classical
-  obtain ⟨a₆, c₁₅, ha₆, hc₁₅, hFPM⟩ := field_pair_mem G hG hGc hconn R₀ P₀ hP₀
+  obtain ⟨a₆, c₁₅, ha₆, hc₁₅, hFPM⟩ := field_pair_mem_dom G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨r₃, hr₃, hOrb⟩ := zone_iso_orbit G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨rL, hrL, -, hLog⟩ := zoneData_log (N := N) (G := G) hGc
   have hComplex := AverageHolo.carrier_le_complexified G hGc hconn
@@ -108,14 +108,14 @@ theorem zone_sum_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
   have hβ0 : 0 ≤ Q.βd := Q.βd_pos.le
   have hβ1 : Q.βd ≤ 1 := Q.βd_lt_one.le
   have hmemE : ∀ {B : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG}, ‖B‖ < Q.P.C_d * cubeEps S Q → ‖B‖ < δH →
-      ∀ X, currentPair S hG X (zoneE (S := S) c (dataL hG _ B)) ∈ pairSpace₂ Q j X α₀ α₁ := fun {B} hBr hBH X => by
+      ∀ X, IsLocDomain S j X → currentPair S hG X (zoneE (S := S) c (dataL hG _ B)) ∈ F.dom.set X := fun {B} hBr hBH X hX => by
     rw [zoneE_eq c hBr]
-    refine hFPM S Q hSL hSame hϱ hM hj hα₀.le hα₁.le hα₀a hα₁a X (zoneHK c B) (fieldBounds_of_xNormF S ?_)
+    refine hFPM S Q hSL hSame hϱ hM hj hα₀.le hα₁.le hα₀a hα₁a F.dom X (zoneHK c B) (fieldBounds_of_xNormF S ?_) |>.2 hX
     refine (xNormF_le_norm S X j hβ0 hβ1 _).trans ?_
     exact (mul_le_mul_of_nonneg_left (norm_liftForm_le S hG (zoneHK c B)) hK0).trans (hsmall hBH)
-  have hmemR : ∀ X, currentPair S hG X (P.config (n := SequenceAverages.N0 S) t (zoneE (S := S) c (dataL hG _ B))) ∈
-      pairSpace₂ Q j X α₀ α₁ := by
-    intro X
+  have hmemR : ∀ X, IsLocDomain S j X → currentPair S hG X (P.config (n := SequenceAverages.N0 S) t (zoneE (S := S) c (dataL hG _ B))) ∈
+      F.dom.set X := by
+    intro X hX
     set A := zoneHK c B with hA
     have hAC : ∀ μ x, liftForm hG A μ x ∈ G.lieC := fun μ x => (A μ x).2
     have hiso := P.isoForm_lieC (n := SequenceAverages.N0 S) hG t (RelativeAverage.oneC (N := N))
@@ -131,7 +131,7 @@ theorem zone_sum_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
         P.config_expMul (n := SequenceAverages.N0 S) (aC S) 1 t RelativeAverage.oneC (liftForm hG A),
         P.config_oneC (n := SequenceAverages.N0 S) t, one_smul, one_smul]
     rw [hconf]
-    refine hFPM S Q hSL hSame hϱ hM hj hα₀.le hα₁.le hα₀a hα₁a X A' (fieldBounds_of_xNormF S ?_)
+    refine hFPM S Q hSL hSame hϱ hM hj hα₀.le hα₁.le hα₀a hα₁a F.dom X A' (fieldBounds_of_xNormF S ?_) |>.2 hX
     refine (xNormF_le_norm S X j hβ0 hβ1 _).trans ?_
     rw [hA']
     refine (mul_le_mul_of_nonneg_left ((P.isoForm_oneC_norm_le (n := SequenceAverages.N0 S) t _).trans (norm_liftForm_le S hG A)) hK0).trans ?_
@@ -152,7 +152,7 @@ theorem zone_sum_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
       fun c' => expU (Complex.I • Bh ((zoneFullBond S Q hj).symm c')) := funext fun c' => ((hlog _).2.2).symm
   rw [hdata] at hfull
   have hcov' := hcov ⟨P, t, ht⟩ (fun c' => Bh ((zoneFullBond S Q hj).symm c')) (fun c' => (hlog _).1)
-    (fun c' => (hlog _).2.1.trans hρc) _ hfull (fun X _ => hmemE h₂ h₆ X) (fun X _ => hmemR X)
+    (fun c' => (hlog _).2.1.trans hρc) _ hfull (fun X hX => hmemE h₂ h₆ X hX) (fun X hX => hmemR X hX)
   -- `E(B') = (rE(B))^w`
   obtain ⟨w, hwG, hw⟩ := hOrb S Q hSL hSame hϱ hM hj1 hj c Bm (dataL hG _ B') hBml hB'l
     (by rw [hBmn]; exact h₁.le) (by rw [norm_dataL]; exact h₁'.le) (by rw [hBmn]; exact h₂)
@@ -169,7 +169,12 @@ theorem zone_sum_iso (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
   show F.E X (currentPair S hG X (zoneE (S := S) c (dataL hG _ B'))) z =
     F.E X (currentPair S hG X (P.config (n := SequenceAverages.N0 S) t (zoneE (S := S) c Bm))) z
   rw [hcfg, ← currentPair_gauge S hG X _ w fun x => hComplex (hwG x)]
-  exact F.gauge_inv X hX.1 z ⟨hz, hX.2⟩ _ (hmemR X) w hwG
+  have hEG : ∀ μ x, (zoneE (S := S) c Bm : Config N (SequenceAverages.N0 S)) μ x ∈ G.carrier := fun μ x => by
+    rw [hBm, zoneE_eq c h₂]
+    exact expMul_mem_carrier' (fun _ _ => G.carrier.one_mem) (fun μ x => zoneHK_mem_lie c h₂ hBl μ x) μ x
+  obtain ⟨r1, r2⟩ := currentPair_real hG X (S := S) (U := P.config (n := SequenceAverages.N0 S) t (zoneE (S := S) c Bm))
+    (config_isGField P t hEG)
+  exact F.gauge_inv X hX.1 z ⟨hz, hX.2⟩ _ (hmemR X hX.1) r1 r2 w hwG
 
 end RetainedSmallField
 end CoreLean

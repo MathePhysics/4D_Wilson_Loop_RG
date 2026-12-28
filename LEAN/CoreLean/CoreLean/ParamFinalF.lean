@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.ParamFinalE
-public import CoreLean.ParamFieldM
 public import CoreLean.ParamFieldL
+public import CoreLean.ParamFieldX
+public import CoreLean.ParamFinalE
 
 @[expose] public section
 

@@ -143,7 +143,7 @@ theorem famTransport_supGen [NeZero N] {E₁ E₂ E₁' E₂' : Type*} [NormedAd
     simp only [List.map_reverse, List.map_map, List.map_cons, Function.comp_def]
   · have hgood := G.goods ι
     have hωX : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, enl c 9 ⊆ (G.ω RW ι.1).X :=
-      (walkX_sub_iff (wideDom_univ G.T) _ _ ι.1.2.1 ι.1.2.2 _).1 subset_rfl
+      (walkX_sub_iff Fact.out _ _ ι.1.2.1 ι.1.2.2 _).1 subset_rfl
     have hU : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, ∀ z ∈ enl c 9, ∀ μ, z + CoreLean.unit _ μ ∈ enl c 9 →
         Φ'.U (G.τ.σ μ) (G.τ.map z) = Φ.U μ z := fun c hc z hz μ hzμ => by
       have hz1 := hωX c hc hz
@@ -263,7 +263,7 @@ lemma transportSrc_zero :
 /-- The transposed terms of the second group: `a₀²G'^T_ω`, `a₀G'^T_ωD^*_{𝐔,μ}`, `G'^T_ωΔ_𝐔ψ'`, embedded in the
 sources (`vwiiK`). -/
 abbrev vwRowK (S : SeqDom) {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {e m' : ℕ} (hme : m' + 1 ≤ e)
-    (heM : e + 1 ≤ S.mM) (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (j : SupIdx hD)
+    (heM : e + 1 ≤ S.mM) {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)] (j : SupIdx hD)
     (Φ : Quad S N) :=
   rowOp (embC (S := S) (N := N) (LinearMap.toContinuousLinearMap (PairConcrete.aC S ^ 2 •
       scalarDirichletWalkTLinear hM hR hme heM hD Φ.U j.1.1 j.1.2)))

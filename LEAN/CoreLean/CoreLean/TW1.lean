@@ -1,6 +1,8 @@
 module
 
-public import CoreLean.PW4
+public import CoreLean.WalkFirstLocal
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

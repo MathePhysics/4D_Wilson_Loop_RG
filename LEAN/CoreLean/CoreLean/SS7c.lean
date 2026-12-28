@@ -1,6 +1,8 @@
 module
 
+public import CoreLean.SS6p
 public import CoreLean.SS7b
+public import CoreLean.OldFamily
 
 @[expose] public section
 
@@ -13,12 +15,12 @@ these quadruples and bounded there by `E₀e^{−κd_j(X)}`." Proof, "The term":
 holomorphic on the set of these quadruples and bounded there by `E₀e^{−κd_j(X)}`." The quadruples are those of (ii)
 (`shiftQuads`: a representative of `𝔘^c_j(X; ½α₀, ½α₁)` with its real part, `𝐀` and `ψ'` with values in `𝔤^c`, and
 `eq:shift-domain` with some `ρ ≤ c₁₅ min{α₀, α₁}`). Their moved pairs lie in `𝔘^c_j(X; α₀, α₁)` (`space_stability_ii`),
-which gives the bound (`RegularTerms.bound`), and in the manifold of pairs (`pairSpace₂_manifold`). Holomorphy is
+which gives the bound (`OldFamily.bound`), and in the manifold of pairs (`pairSpace₂_manifold`). Holomorphy is
 holomorphy along the families of quadruples, differentiable maps on an open subset of a complex normed space (the open
 polydiscs of `ℂ^m` of `def:pair-families`, or an open set of forms `𝐀`): along such a family the coordinates of the
 moved pairs are differentiable (SS7b), and the term agrees near every point with an analytic function of the
-coordinates (`RegularTerms.holo`), so the composition is differentiable (`shifted_term`).
-* `isOpen_polydisc`, `pairSpace₂_manifold`, `shiftQuads`, `shifted_term`. -/
+coordinates (`OldFamily.holo`), so the composition is differentiable (`shifted_term`).
+* `pairSpace₂_manifold`, `shiftQuads`, `shifted_term`. -/
 
 open Set Filter
 open scoped Matrix.Norms.L2Operator Topology
@@ -34,12 +36,6 @@ open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators LatticePat
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-theorem isOpen_polydisc {m : ℕ} (c : Fin m → ℂ) (r : Fin m → ℝ) : IsOpen (polydisc c r) := by
-  have e : polydisc c r = ⋂ i, {z : Fin m → ℂ | ‖z i - c i‖ < r i} := by ext z; simp [polydisc]
-  rw [e]
-  exact isOpen_iInter_of_finite fun i =>
-    isOpen_lt (((continuous_apply i).sub continuous_const).norm) continuous_const
-
 /-- The pairs of `𝔘^c_j(X; α₀, α₁)` lie in the manifold `(G^c)^𝖻 × (𝔤^c)^𝖻`. -/
 theorem pairSpace₂_manifold {G : GaugeGroup N} {hG : G.LieInput} (hComplex : G.carrier ≤ G.complexified)
     {S : SeqDom} {Q : PairSetting hG S} {j : ℕ} {X : Set (Tor (ellT S.L S.mT))} {α₀ α₁ : ℝ}
@@ -52,12 +48,12 @@ theorem pairSpace₂_manifold {G : GaugeGroup N} {hG : G.LieInput} (hComplex : G
     (Subgroup.subset_closure ⟨aC S • A' b, (G.lieCSubmodule hG).smul_mem _ (h.form_mem b), rfl⟩)
     (hComplex (h.real_mem b))
 
-/-- **The quadruples `(𝐔, 𝐉, 𝐀, ψ')` of (ii)** with `ρ ≤ ρ₀`. -/
-def shiftQuads {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} (Q : PairSetting hG S) (j : ℕ)
-    (X : Set (Tor (ellT S.L S.mT))) (α₀ α₁ ρ₀ : ℝ) :
+/-- **The quadruples `(𝐔, 𝐉, 𝐀, ψ')` of (ii)** with `ρ ≤ ρ₀` and the gauge field `U` of the argument. -/
+def shiftQuadsAt {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} {Q : PairSetting hG S} {j : ℕ} {α₀ α₁ : ℝ}
+    (𝔡 : TermDomain Q j α₀ α₁) (X : Set (Tor (ellT S.L S.mT))) (U : SupportedConfig S (fineSet S X) N) (ρ₀ : ℝ) :
     Set (PairOn (N := N) S X × Form1 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S)) :=
-  {p | ∃ (U : SupportedConfig S (fineSet S X) N) (A' : XBonds S X → Mat),
-    PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) p.1 U A' ∧ (∀ μ x, p.2.1 μ x ∈ G.lieC) ∧
+  {p | ∃ A' : XBonds S X → Mat,
+    𝔡.ArgRep X p.1 U A' ∧ (∀ μ x, p.2.1 μ x ∈ G.lieC) ∧
     (∀ y, p.2.2 y ∈ G.lieC) ∧ ∃ ρ : ℝ, ρ ≤ ρ₀ ∧
       sp S.L S.k j * sup1On S X p.2.1 ≤ ρ ∧
       sp S.L S.k j ^ 2 * supGradOn S X (supportedConfigValue S (fineSet S X) U) p.2.1 ≤ ρ ∧
@@ -65,46 +61,52 @@ def shiftQuads {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} (Q : PairSettin
       sp S.L S.k j ^ 2 * sup0On S X p.2.2 ≤ ρ ∧
       sp S.L S.k j ^ 2 * holder0On S X j (supportedConfigValue S (fineSet S X) U) Q.βd p.2.2 ≤ ρ}
 
+/-- The quadruples of (ii) with any gauge field. -/
+def shiftQuads {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} {Q : PairSetting hG S} {j : ℕ} {α₀ α₁ : ℝ}
+    (𝔡 : TermDomain Q j α₀ α₁) (X : Set (Tor (ellT S.L S.mT))) (ρ₀ : ℝ) :
+    Set (PairOn (N := N) S X × Form1 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S)) :=
+  {p | ∃ U, p ∈ shiftQuadsAt 𝔡 X U ρ₀}
+
 /-- **The shifted term `eq:shifted-term`** (see the module documentation). -/
 theorem shifted_term (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set Matˣ)) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
     ∃ a₆ c₁₅ : ℝ, 0 < a₆ ∧ 0 < c₁₅ ∧ ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ →
       Q.P.ϱ ≤ Q.layer.ϱb → 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM →
     ∀ {j : ℕ}, j ≤ S.k → ∀ {α₀ α₁ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ →
-    ∀ {E₀ κ : ℝ} (T : RegularTerms Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
+    ∀ {E₀ κ : ℝ} (T : OldFamily Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
     ∀ {z : Tor (ellT S.L S.mT)}, z ∈ S.TL j ∩ X →
-      (∀ p ∈ shiftQuads Q j X α₀ α₁ (c₁₅ * min α₀ α₁),
-        movedPair S hG p.1 p.2.1 p.2.2 ∈ pairSpace₂ Q j X α₀ α₁ ∧
+      (∀ p ∈ shiftQuads T.dom X (c₁₅ * min α₀ α₁),
+        movedPair S hG p.1 p.2.1 p.2.2 ∈ T.dom.set X ∧
         ‖T.E X (movedPair S hG p.1 p.2.1 p.2.2) z‖ ≤ E₀ * Real.exp (-κ * linearSize S j X)) ∧
-      ∀ {F : Type} [NormedAddCommGroup F] [NormedSpace ℂ F] {O : Set F}, IsOpen O →
+      (∀ {F : Type} [NormedAddCommGroup F] [NormedSpace ℂ F] [FiniteDimensional ℂ F] {O : Set F}, IsOpen O →
         ∀ (qf : F → PairOn (N := N) S X) (Af : F → Form1 N (SequenceAverages.N0 S))
         (ψf : F → Form0 N (SequenceAverages.N0 S)),
         DifferentiableOn ℂ (fun w => pairCoords S (qf w)) O → DifferentiableOn ℂ Af O → DifferentiableOn ℂ ψf O →
-        (∀ w ∈ O, (qf w, Af w, ψf w) ∈ shiftQuads Q j X α₀ α₁ (c₁₅ * min α₀ α₁)) →
-        DifferentiableOn ℂ (fun w => T.E X (movedPair S hG (qf w) (Af w) (ψf w)) z) O := by
+        ∀ U, (∀ w ∈ O, (qf w, Af w, ψf w) ∈ shiftQuadsAt T.dom X U (c₁₅ * min α₀ α₁)) →
+        DifferentiableOn ℂ (fun w => T.E X (movedPair S hG (qf w) (Af w) (ψf w)) z) O) ∧
+      ∀ U, ∀ p ∈ shiftQuadsAt T.dom X U (c₁₅ * min α₀ α₁), (movedPair S hG p.1 p.2.1 p.2.2, U) ∈ T.dom.over X := by
   obtain ⟨a₆, c₁₅, ha₆, hc₁₅, hSS⟩ := space_stability_ii G hG hGc hconn R₀ P₀ hP₀
   have hComplex := AverageHolo.carrier_le_complexified G hGc hconn
-  refine ⟨a₆, c₁₅, ha₆, hc₁₅, ?_⟩
+  refine ⟨a₆, min c₁₅ 1, ha₆, lt_min hc₁₅ one_pos, ?_⟩
   intro S Q hSL hSame hϱ hM j hjk α₀ α₁ hα₀ hα₁ hα₀a hα₁a E₀ κ T X hX z hz
-  have hmem : ∀ p ∈ shiftQuads Q j X α₀ α₁ (c₁₅ * min α₀ α₁),
-      movedPair S hG p.1 p.2.1 p.2.2 ∈ pairSpace₂ Q j X α₀ α₁ := by
-    rintro p ⟨U, A', hrep, hAl, hψl, ρ, hρ, h1, h2, h3, h4, h5⟩
-    exact (hSS S Q hSL hSame hϱ hM hjk hα₀ hα₁ hα₀a hα₁a hrep p.2.1 hAl p.2.2 hψl hρ h1 h2 h3 h4 h5).2
-  refine ⟨fun p hp => ⟨hmem p hp, T.bound X hX z hz _ (hmem p hp)⟩, ?_⟩
-  intro F _ _ O hopen qf Af ψf hq hA hψ hin w hw
-  have hmem' : ∀ w' ∈ O, movedPair S hG (qf w') (Af w') (ψf w') ∈ pairSpace₂ Q j X α₀ α₁ :=
-    fun w' hw' => hmem (qf w', Af w', ψf w') (hin w' hw')
-  have hn := hopen.mem_nhds hw
-  have hg := movedPair_coords_differentiableAt hG qf Af ψf (hq.differentiableAt hn) (hA.differentiableAt hn)
-    (hψ.differentiableAt hn)
-  have hp₀ := hmem' w hw
-  obtain ⟨O, -, hOmem, hF⟩ := T.holo X hX z hz
-  obtain ⟨F, hFan, hev⟩ := hF _ (pairSpace₂_manifold hComplex hp₀) (hOmem _ hp₀)
-  have hEv : (fun w' => T.E X (movedPair S hG (qf w') (Af w') (ψf w')) z) =ᶠ[𝓝 w]
-      F ∘ (fun w' => pairCoords S (movedPair S hG (qf w') (Af w') (ψf w'))) := by
-    filter_upwards [hg.continuousAt.tendsto.eventually hev, hn] with w' h1 h2
-    exact h1 (movedPair S hG (qf w') (Af w') (ψf w')) (pairSpace₂_manifold hComplex (hmem' w' h2)) rfl
-  exact ((hFan.differentiableAt.comp w hg).congr_of_eventuallyEq hEv).differentiableWithinAt
+  have hm0 := le_min hα₀ hα₁
+  have hov : ∀ U, ∀ p ∈ shiftQuadsAt T.dom X U (min c₁₅ 1 * min α₀ α₁), (movedPair S hG p.1 p.2.1 p.2.2, U) ∈ T.dom.over X := by
+    rintro U p ⟨A', hrep, hAl, hψl, ρ, hρ, h1, h2, h3, h4, h5⟩
+    have hρ1 := hρ.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) hm0)
+    have hρ2 := (hρ.trans (mul_le_mul_of_nonneg_right (min_le_right _ _) hm0)).trans_eq (one_mul _)
+    exact T.dom.move_mem X hX p.1 U hrep.arg A' hrep.rep p.2.1 p.2.2 hAl hψl ⟨h1.trans hρ2, h2.trans hρ2, h3.trans hρ2⟩ (h4.trans hρ2) (h5.trans hρ2)
+      _ (hSS S Q hSL hSame hϱ hM hjk hα₀ hα₁ hα₀a hα₁a hrep.rep p.2.1 hAl p.2.2 hψl hρ1 h1 h2 h3 h4 h5).1
+  have hmem : ∀ p ∈ shiftQuads T.dom X (min c₁₅ 1 * min α₀ α₁), movedPair S hG p.1 p.2.1 p.2.2 ∈ T.dom.set X := fun p ⟨U, hp⟩ =>
+    T.dom.over_set X _ U (hov U p hp)
+  refine ⟨fun p hp => ⟨hmem p hp, T.bound X hX z hz _ (hmem p hp)⟩, ?_, hov⟩
+  intro F _ _ _ O hopen qf Af ψf hq hA hψ U hin w hw
+  have hmem' : ∀ w' ∈ O, (movedPair S hG (qf w') (Af w') (ψf w'), U) ∈ T.dom.over X ∧ movedPair S hG (qf w') (Af w') (ψf w') ∈ PairManifold S G X :=
+    fun w' hw' =>
+    have h1 := hov U (qf w', Af w', ψf w') (hin w' hw')
+    ⟨h1, pairSpace₂_manifold hComplex (T.dom.set_sub X (T.dom.over_set X _ U h1))⟩
+  exact (T.analyticAt_comp hX hz ((hopen.eventually_mem hw).mono fun v hv => movedPair_coords_differentiableAt hG qf Af ψf
+    (hq.differentiableAt (hopen.mem_nhds hv)) (hA.differentiableAt (hopen.mem_nhds hv)) (hψ.differentiableAt (hopen.mem_nhds hv)))
+    ((hopen.eventually_mem hw).mono hmem')).differentiableAt.differentiableWithinAt
 
 end RetainedSmallField
 end CoreLean

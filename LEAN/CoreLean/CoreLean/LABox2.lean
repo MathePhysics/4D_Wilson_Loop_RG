@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.LACubeH
+public import CoreLean.LACubeMoved
 public import CoreLean.LABox1
 
 @[expose] public section

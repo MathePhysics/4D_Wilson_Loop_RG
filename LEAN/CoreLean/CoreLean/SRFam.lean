@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.BlockInverseIV
+public import CoreLean.WilsonLoop.Lattice.GaugeTransform
+public import CoreLean.NearDerivComp
 public import CoreLean.SRInt
 
 @[expose] public section

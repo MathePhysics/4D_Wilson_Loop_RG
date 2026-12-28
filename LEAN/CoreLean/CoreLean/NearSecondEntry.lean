@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.NearIII
-public import CoreLean.LCM4
+public import CoreLean.LPV1b
 
 @[expose] public section
 

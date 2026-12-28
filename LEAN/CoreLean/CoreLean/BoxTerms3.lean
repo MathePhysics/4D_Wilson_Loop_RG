@@ -1,7 +1,9 @@
 module
 
-public import CoreLean.BoxTerms2
 public import CoreLean.BoxFunction5
+public import CoreLean.BoxDivision1
+public import CoreLean.BoxData2
+public import CoreLean.BoxTerms2
 
 @[expose] public section
 
@@ -49,7 +51,7 @@ theorem box_terms_ii (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
     ∀ (c : ZoneChart S Q Z j (hjn.trans hnk)) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
       (∀ z ∈ X, ∀ w ∉ Z, gridSide S (S.L ^ S.mM) n / 2 ≤ dist z w) →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
     ∀ (h A δA : Form1 N (SequenceAverages.N0 S)), (∀ μ x, A μ x ∈ G.lieC) → (∀ μ x, δA μ x ∈ G.lieC) →
       (∀ μ x, h μ x ∈ G.lieC) →
     ∀ {α γ α' : ℝ}, 0 ≤ γ → 0 < α' → α' ≤ α → α + γ ≤ c₀ → K₀ * (α + γ) ≤ c₂₀ * min α₀ α₁ →

@@ -29,7 +29,7 @@ open Lattices SeqDom SequenceAverages SFBounds WalkBridge SequenceOperators Walk
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))]
 variable {N : ℕ} [NeZero N]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
@@ -179,11 +179,13 @@ lemma DeltaS_S_loc (he : 1 ≤ e) {q : Cube S hM hR} (hq : (toDomainsDirichlet S
     (hUU : ∀ μ x, x ∈ enl q 5 → x + unit _ μ ∈ enl q 5 → U μ x = U' μ x) (w : Fine → Mat)
     (hw : ∀ x, x ∉ cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM → w x = 0) :
     DeltaS S.toDomSeq U (Wf S U) w = DeltaS S.toDomSeq U' (Wf S U') w := by
-  have hCs := scalarCubeDir_univ hM hR hme heM hD hq
+  -- the ball `cubeD` is the local Dirichlet domain of `□` on the torus
+  have hq₀ := inDdir_univ hD hq
+  have hCs := scalarCubeDir_univ hM hR hme heM (Or.inl rfl) hq₀
   refine DeltaS_S_loc_gen hnn U U' hUU (fun y x' hy hxy => ?_) (fun p hp z hz => cubeD_ball hme heM hD he hq hp z hz)
     w hw
   rw [← hCs] at hy
-  exact nearD_cubeDir_mem hme heM hD hq S hy hxy
+  exact nearD_cubeDir_mem hme heM _ hq₀ S hy hxy
 
 end WalkFamilies
 end CoreLean

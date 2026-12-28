@@ -1,6 +1,15 @@
 module
 
-public import CoreLean.LR3
+public import CoreLean.LR1
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import CoreLean.WilsonLoop.Core.RetainedSupportUniv
+public import HaarChartDensity
+public import HaarChartDensity.ChangeOfVariables
+public import Mathlib.Algebra.Order.Archimedean.Real.Hom
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.RingTheory.Etale.Weakly
+public import Mathlib.RingTheory.PicardGroup
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

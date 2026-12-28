@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.PairNear
+public import CoreLean.PairTerms8
 public import CoreLean.WilsonLoop.Core.PairSpaceChart
+public import CoreLean.PairNear
 public import CoreLean.StepActSpace
 
 @[expose] public section
@@ -353,7 +354,8 @@ theorem SpaceRadii.exists_stepRep {X : FluctStep 𝔫 𝒢 𝒞} {Br a₀ a₁ :
 
 variable {Z : Finset (scaleGrid 𝒢.S (n + 1)).Idx} (hZ : Z ⊆ X.ΛF) (hZc : (scaleGrid 𝒢.S (n + 1)).Conn Z)
 
-/-- **`𝖧(Z; ·)` is holomorphic in the coordinates `(A', 𝐉)`** near a representative. -/
+/-- **`𝖧(Z; ·)` is holomorphic along a family of pairs over one gauge field**, given in the coordinates `(A', 𝐉)`, near a representative, if
+the pairs of the family are arguments of the classes of the old terms. -/
 theorem Hp_analyticAt {Br : ℝ} (hBr : 1 ≤ Br) (hQ : Br ≤ 𝒢.Q.Br) {a₀ a₁ : ℝ} (hr : X.SpaceRadii Br a₀ a₁)
     {q : PairOn (N := N) 𝒢.S (X.gs Z)} {U : SupportedConfig 𝒢.S (RetainedSmallField.fineSet 𝒢.S (X.gs Z)) N}
     {A' : XBonds 𝒢.S (X.gs Z) → Matrix (Fin N) (Fin N) ℂ} {K : Form2 N (SequenceAverages.N0 𝒢.S)}
@@ -363,13 +365,17 @@ theorem Hp_analyticAt {Br : ℝ} (hBr : 1 ≤ Br) (hQ : Br ≤ 𝒢.Q.Br) {a₀ 
       (q₂ : PairOn (N := N) 𝒢.S (X.gs Z)), (∀ b, A₂ b ∈ G.lieC) → (∀ b, ‖A₂ b - A' b‖ ≤ r) →
       (∀ b, q₂.1 b = expU ((Complex.I * PairConcrete.aC 𝒢.S) • A₂ b) * U b) →
       DerivedBounds 𝒢.S 𝒢.Q.P 𝒢.Q.mc 𝒢.Q.mc_le 𝒢.Q.m₁_le (n + 1) (X.gs Z) (a₀ + δ)
-        (supportedConfigValue 𝒢.S (RetainedSmallField.fineSet 𝒢.S (X.gs Z)) U) (pairConfig 𝒢.S q₂)) :
-    AnalyticAt ℂ (fun z => X.Hp 𝒱 hZ hZc (PairTerms.mkPair hG 𝒢.S U z)) h.rep.coord := by
+        (supportedConfigValue 𝒢.S (RetainedSmallField.fineSet 𝒢.S (X.gs Z)) U) (pairConfig 𝒢.S q₂))
+    {V : Type} [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V] {e : V → PairTerms.PCX hG 𝒢.S (X.gs Z)} {v₀ : V}
+    (he : AnalyticAt ℂ e v₀) (he₀ : e v₀ = h.rep.coord)
+    (ha : ∀ᶠ v in 𝓝 v₀, PairArgs 𝒢.OD 𝒞.T (X.gs Z) (PairTerms.mkPair hG 𝒢.S U (e v)) U) :
+    AnalyticAt ℂ (fun v => X.Hp 𝒱 hZ hZc (PairTerms.mkPair hG 𝒢.S U (e v))) v₀ := by
   obtain ⟨ε, hε, hR⟩ := hr.room hBr
-  obtain ⟨W, hW, hWo, hWc⟩ := eventually_nhds_iff.1 (StepGeometry.stepRep_eventually h hε (hD ε hε))
-  let E : (Fin (Module.finrank ℂ (PairTerms.PCX hG 𝒢.S (X.gs Z))) → ℂ) ≃L[ℂ] PairTerms.PCX hG 𝒢.S (X.gs Z) :=
+  obtain ⟨W, hW, hWo, hWc⟩ := eventually_nhds_iff.1 (he.eventually_analyticAt.and
+    ((he.continuousAt.eventually (he₀ ▸ StepGeometry.stepRep_eventually h hε (hD ε hε))).and ha))
+  let E : (Fin (Module.finrank ℂ V) → ℂ) ≃L[ℂ] V :=
     ContinuousLinearEquiv.ofFinrankEq (Module.finrank_fin_fun ℂ)
-  have hE : ∀ y, AnalyticAt ℂ (fun y => E y) y := fun y => E.toContinuousLinearMap.analyticAt y
+  have hE : ∀ y, E y ∈ W → AnalyticAt ℂ (fun y => e (E y)) y := fun y hy => (hW _ hy).1.comp (E.toContinuousLinearMap.analyticAt y)
   let f : X.RepFam Z _ (E ⁻¹' W) :=
     { isOpen := hWo.preimage E.continuous
       Br := Br
@@ -379,27 +385,29 @@ theorem Hp_analyticAt {Br : ℝ} (hBr : 1 ≤ Br) (hQ : Br ≤ 𝒢.Q.Br) {a₀ 
       a₁ := a₁ + ε
       radii := hR
       U := U
-      q := fun y => PairTerms.mkPair hG 𝒢.S U (E y)
-      A' := fun y => PairTerms.coordA hG 𝒢.S (X.gs Z) (E y)
+      q := fun y => PairTerms.mkPair hG 𝒢.S U (e (E y))
+      A' := fun y => PairTerms.coordA hG 𝒢.S (X.gs Z) (e (E y))
       K := fun _ => K
       ψ := fun _ => ψ
-      p := fun y => p + (formValue 𝒢.S (X.gs Z) (PairTerms.coordJ hG 𝒢.S (X.gs Z) (E y)) - formValue 𝒢.S (X.gs Z) q.2)
-      hA := fun y _ => ((PairTerms.coordA hG 𝒢.S (X.gs Z)).analyticAt _).comp (hE y)
+      p := fun y => p + (formValue 𝒢.S (X.gs Z) (PairTerms.coordJ hG 𝒢.S (X.gs Z) (e (E y))) - formValue 𝒢.S (X.gs Z) q.2)
+      hA := fun y hy => ((PairTerms.coordA hG 𝒢.S (X.gs Z)).analyticAt _).comp (hE y hy)
       hK := fun _ _ => analyticAt_const
       hψ := fun _ _ => analyticAt_const
-      hp := fun y _ => analyticAt_const.add ((((PairTerms.formValueL 𝒢.S (X.gs Z)).comp
-        (PairTerms.coordJ hG 𝒢.S (X.gs Z))).analyticAt _).comp (hE y) |>.sub analyticAt_const)
-      rep := fun y hy => hW _ hy }
-  have h1 := X.Hp_holo 𝒱 hZ hZc f (E.symm h.rep.coord) (show E (E.symm h.rep.coord) ∈ W by rw [E.apply_symm_apply]; exact hWc)
-  have h2 := h1.comp_of_eq (E.symm.toContinuousLinearMap.analyticAt h.rep.coord) rfl
+      hp := fun y hy => analyticAt_const.add ((((PairTerms.formValueL 𝒢.S (X.gs Z)).comp
+        (PairTerms.coordJ hG 𝒢.S (X.gs Z))).analyticAt _).comp (hE y hy) |>.sub analyticAt_const)
+      rep := fun y hy => (hW _ hy).2.1
+      args := fun y hy => (hW _ hy).2.2 }
+  have h1 := X.Hp_holo 𝒱 hZ hZc f (E.symm v₀) (show E (E.symm v₀) ∈ W by rw [E.apply_symm_apply]; exact hWc)
+  have h2 := h1.comp_of_eq (E.symm.toContinuousLinearMap.analyticAt v₀) rfl
   refine h2.congr (Eventually.of_forall fun z => ?_)
-  show X.Hp 𝒱 hZ hZc (PairTerms.mkPair hG 𝒢.S U (E (E.symm z))) = _
+  show X.Hp 𝒱 hZ hZc (PairTerms.mkPair hG 𝒢.S U (e (E (E.symm z)))) = _
   rw [E.apply_symm_apply]
 
 end FluctStep
 
 /-- **`thm:fluctuation-integral`(ii), the holomorphy in the coordinates**: for a small number `γ` of the walks the activities
-`𝖧(Z; ·)` are holomorphic in `(A', 𝐉)` at the pairs of the space `𝔘^c_{n+1}(Z; α'₀, α'₁)`, and the forms `A'` are small. -/
+`𝖧(Z; ·)` are holomorphic along the families `v ↦ (A', 𝐉)(v)` of arguments of the old terms over one gauge field at the pairs of the space
+`𝔘^c_{n+1}(Z; α'₀, α'₁)`, and the forms `A'` are small. -/
 theorem Hp_coords (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L)
     (hP₀ : P₀.Good) : ∃ γ₀ : ℝ, 0 < γ₀ ∧ ∀ {ν : SettingNumbers} {κ mm aV0 aV1 B₃ εBF cloc : ℝ} {k n mM : ℕ} {ρ : RefNumbers}
@@ -413,7 +421,9 @@ theorem Hp_coords (hG : G.LieInput) (hGc : IsClosed G.mats)
         {A' : XBonds 𝒢.S (X.gs Z) → Matrix (Fin N) (Fin N) ℂ}
         (h : PairSpaceRep (𝒢.Q.withBr Br hBr) (n + 1) (X.gs Z) a₀ a₁ a₀ q U A'),
       (∀ b, ‖PairConcrete.aC 𝒢.S • A' b‖ ≤ 1 / 1024) ∧
-        AnalyticAt ℂ (fun z => X.Hp 𝒱 hZ hZc (PairTerms.mkPair hG 𝒢.S U z)) h.coord := by
+        ∀ {V : Type} [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V] {e : V → PairTerms.PCX hG 𝒢.S (X.gs Z)} {v₀ : V},
+          AnalyticAt ℂ e v₀ → e v₀ = h.coord → (∀ᶠ v in 𝓝 v₀, PairArgs 𝒢.OD 𝒞.T (X.gs Z) (PairTerms.mkPair hG 𝒢.S U (e v)) U) →
+          AnalyticAt ℂ (fun v => X.Hp 𝒱 hZ hZc (PairTerms.mkPair hG 𝒢.S U (e v))) v₀ := by
   haveI := RetainedUnit.compactSpace_carrier G hGc
   obtain ⟨a, ha, Hd⟩ := derived_near G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨r, hr⟩ := GaugeGroup.exists_isLogRadius G
@@ -429,7 +439,7 @@ theorem Hp_coords (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hBa : a₀ ≤ Br * a₀ := le_mul_of_one_le_left h0.le hBr
   have hs1 := (hR.le_gamma hBr).2
   obtain ⟨K, ψ, p, h⟩ := hR.exists_stepRep hBr hr hγr hrep
-  refine ⟨hR.form_small hBr hγ1 hrep, X.Hp_analyticAt 𝒱 hZ hZc hBr hQ hR h ?_⟩
+  refine ⟨hR.form_small hBr hγ1 hrep, fun {V} _ _ _ {e v₀} he he₀ ha => X.Hp_analyticAt 𝒱 hZ hZc hBr hQ hR h ?_ he he₀ ha⟩
   intro δ hδ
   have hL := 𝒢.L_eq
   have hmM := 𝒢.mM_eq

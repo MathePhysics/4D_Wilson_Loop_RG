@@ -1,8 +1,9 @@
 module
 
+public import CoreLean.DPA1
+public import CoreLean.SF4
 public import CoreLean.LAA2StepIII
 public import CoreLean.LAFieldConfig
-public import CoreLean.DPA1
 
 @[expose] public section
 

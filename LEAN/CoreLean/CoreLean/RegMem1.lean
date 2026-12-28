@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.DomainPair6
+public import CoreLean.DomainPair1
 
 @[expose] public section
 

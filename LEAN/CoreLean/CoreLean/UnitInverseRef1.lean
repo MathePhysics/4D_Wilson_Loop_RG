@@ -30,7 +30,7 @@ theorem ref_facts (hGc : IsClosed G.mats) (S : SeqDom) (n : ℕ) (hn : n < S.k) 
     (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    {hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR Set.univ} {RW : ℕ}
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} {hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
     {𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) (N := N)}
     {CU δU aw : ℝ} (hδU : 0 ≤ δU) {I : Type} {ω : I → RWalk hD RW} {b : I → ℝ}
     {K : I → Quad (walkSeq S n mw hmw hC) N →
@@ -38,21 +38,21 @@ theorem ref_facts (hGc : IsClosed G.mats) (S : SeqDom) (n : ℕ) (hn : n < S.k) 
         (LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ)}
     (hK : IsWalkFamily G (dataKind _) (dataKind _) 𝔔 CU 0 δU ω b K)
     {rM r : ℝ} (Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n))) (hSb : Sb ⊆ bStarO S n)
-    (hexpU : ∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → WalkConfig G (walkSeq S n mw hmw hC) Set.univ aw Φ.U →
+    (hexpU : ∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → WalkConfig G (walkSeq S n mw hmw hC) ΩD aw Φ.U →
       (∃ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n,
         σ.Vref = RetainedUnit.Vq (hS S) S.mT S.k Φ.U n ∧ (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) ∧
           (∀ b, b ∈ σ.bset ↔ b ∈ bOext S n)) ∧
       ∀ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n,
         (σ.Vref = RetainedUnit.Vq (hS S) S.mT S.k Φ.U n ∧ (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) ∧
           (∀ b, b ∈ σ.bset ↔ b ∈ bOext S n)) →
-        IsWalkExpansion K Φ (GammaS hG S n Set.univ Φ.U 0 σ Sb))
+        IsWalkExpansion K Φ (GammaS hG S n ΩD Φ.U 0 σ Sb))
     (B' : Form1 N (SequenceAverages.N0 (walkSeq S n mw hmw hC)))
     (hadm0 : Admissible hD RW 𝔔 Set.univ
       (Quad.ofPair (AverageHolo.moveC (1 : Config N (SequenceAverages.N0 (walkSeq S n mw hmw hC))) ((0 : ℂ) • B'))
         0))
-    (hwc0 : WalkConfig G (walkSeq S n mw hmw hC) Set.univ aw
+    (hwc0 : WalkConfig G (walkSeq S n mw hmw hC) ΩD aw
       (AverageHolo.moveC (1 : Config N (SequenceAverages.N0 (walkSeq S n mw hmw hC))) ((0 : ℂ) • B')))
-    (hTL : TrivLandau hG (oldSeq S n) Set.univ) (hh : 1 ≤ hS S) (hm : 1 ≤ S.mT)
+    (hTL : TrivLandau hG (oldSeq S n) ΩD) (hh : 1 ≤ hS S) (hm : 1 ≤ S.mT)
     (hLog : ∀ W : (Matrix (Fin N) (Fin N) ℂ)ˣ, W ∈ G.carrier → ‖(W : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ r →
       (1 / Complex.I : ℂ) • LogM (W : Matrix (Fin N) (Fin N) ℂ) ∈ G.lie)
     (hrM : 0 < rM) (hrMG : rM ≤ r / (16 * Lr (hS S))) {γf : ℝ}
@@ -61,7 +61,7 @@ theorem ref_facts (hGc : IsClosed G.mats) (S : SeqDom) (n : ℕ) (hn : n < S.k) 
       ∀ μ : LBond (oldSeq S n) → Matrix (Fin N) (Fin N) ℂ, (∀ c, μ c ∈ G.lie) →
         γf * ∑ b ∈ Finset.univ.filter (· ∈ bStarO S n), hs2 (formOfDataL S n Sb μ b.1 b.2) ≤
           (wpair (fun _ : LBond (oldSeq S n) => (1 : ℂ)) μ
-            (GammaS hG S n Set.univ RelativeAverage.oneC 0 σ Sb μ)).re) :
+            (GammaS hG S n ΩD RelativeAverage.oneC 0 σ Sb μ)).re) :
     (∀ f : LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ, (∀ c, f c ∈ G.lie) →
       ∀ c, (∑' ι, K ι (Quad.ofPair (AverageHolo.moveC 1 ((0 : ℂ) • B')) 0)) f c ∈ G.lie) ∧
     ∀ f : LBond (walkSeq S n mw hmw hC) → Matrix (Fin N) (Fin N) ℂ, (∀ c, f c ∈ G.lie) →
@@ -78,7 +78,7 @@ theorem ref_facts (hGc : IsClosed G.mats) (S : SeqDom) (n : ℕ) (hn : n < S.k) 
     rfl
   obtain ⟨⟨σ, hσV, hσc, hσb⟩, hexp⟩ := hexpU Φ₀ hadm0 hwc0
   have hs := family_clm_summable hRM hδU hK Φ₀ hadm0
-  have hΓ : ∑' ι, K ι Φ₀ = GammaS hG S n Set.univ Φ₀.U 0 σ Sb := by
+  have hΓ : ∑' ι, K ι Φ₀ = GammaS hG S n ΩD Φ₀.U 0 σ Sb := by
     ext1 f
     rw [clm_tsum_apply hs]
     exact (hexp σ ⟨hσV, hσc, hσb⟩ f).tsum_eq

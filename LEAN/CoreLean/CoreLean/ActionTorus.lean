@@ -1,9 +1,8 @@
 module
 
-public import CoreLean.ActionReal
-public import CoreLean.SFOneLayerFine
-public import CoreLean.BlockFormBumpAverage
-public import CoreLean.MomentumTorus
+public import CoreLean.ActionQuadratic
+public import CoreLean.UnitLatticeIVIsoPairs
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 @[expose] public section
 

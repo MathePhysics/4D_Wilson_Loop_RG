@@ -46,14 +46,23 @@ structure WGrid where
   hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R
   hM' : 12 ≤ (walkSeq S' n mw hmw' hC').L ^ (walkSeq S' n mw hmw' hC').mM
   hR' : 12 * (walkSeq S' n mw hmw' hC').L ≤ (walkSeq S' n mw hmw' hC').R
-  hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR Set.univ
-  hD' : GridDirichlet (walkSeq S' n mw hmw' hC') hM' hR' Set.univ
+  /-- the Dirichlet domains of the two settings, wide in the walk sequences -/
+  ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))
+  ΩD' : Set (Tor (ellT (walkSeq S' n mw hmw' hC').L (walkSeq S' n mw hmw' hC').mT))
+  hWd : S.IsWide ΩD
+  hWd' : S'.IsWide ΩD'
+  hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD
+  hD' : GridDirichlet (walkSeq S' n mw hmw' hC') hM' hR' ΩD'
   X : Set (Site (SequenceAverages.N0 (walkSeq S n mw hmw hC)))
   τ : GridMap (walkSeq S n mw hmw hC) (walkSeq S' n mw hmw' hC') n X
   /-- the domains `Ω_i` of the two walk sequences correspond at the sites of `X` (`lem:walk-locality-layers`) -/
   hcorr : τ.LayersCorr
   /-- the region `𝒪 = Ω_{n+1}` of the two settings corresponds at the sites of `X` -/
   hOcorr : ∀ x ∈ X, S'.ef (τ.map x) ∈ S'.Ω (n + 1) ↔ S.ef x ∈ S.Ω (n + 1)
+  /-- the Dirichlet domains correspond at the sites of `X` -/
+  hDcorr : ∀ x ∈ X, S'.ef (τ.map x) ∈ ΩD' ↔ S.ef x ∈ ΩD
+  /-- and at the forward neighbours of these sites -/
+  hDstep : ∀ x ∈ X, ∀ μ : Fin 4, S'.ef (τ.map x + unit _ (τ.σ μ)) ∈ ΩD' ↔ S.ef (x + unit _ μ) ∈ ΩD
   hsm : 8 * S.L ^ (mw + n) < SequenceAverages.N0 (walkSeq S n mw hmw hC)
   hsm' : 8 * S.L ^ (mw + n) < SequenceAverages.N0 (walkSeq S' n mw hmw' hC')
   hsm40 : 40 * S.L ^ (mw + n) < SequenceAverages.N0 (walkSeq S n mw hmw hC)
@@ -113,8 +122,23 @@ variable (G : WGrid)
 /-- The first walk sequence. -/
 abbrev T : SeqDom := walkSeq G.S G.n G.mw G.hmw G.hC
 
+instance instWide : Fact (G.S.IsWide G.ΩD) := ⟨G.hWd⟩
+
+instance instWide' : Fact (G.S'.IsWide G.ΩD') := ⟨G.hWd'⟩
+
+instance instWideT : Fact ((walkSeq G.S G.n G.mw G.hmw G.hC).IsWide G.ΩD) := ⟨isWide_oldSeq G.n G.hWd⟩
+
+instance instWideT' : Fact ((walkSeq G.S' G.n G.mw G.hmw' G.hC').IsWide G.ΩD') := ⟨isWide_oldSeq G.n G.hWd'⟩
+
 /-- The second walk sequence. -/
 abbrev T' : SeqDom := walkSeq G.S' G.n G.mw G.hmw' G.hC'
+
+/-- The Dirichlet domains are wide in the walk sequences, as sets of fine sites. -/
+theorem wideDom : SFBounds.WideDom G.T (G.T.ef ⁻¹' G.ΩD) :=
+  WalkLocal.retainedFluctuation_wideDom_of_isWide (isWide_oldSeq G.n G.hWd)
+
+theorem wideDom' : SFBounds.WideDom G.T' (G.T'.ef ⁻¹' G.ΩD') :=
+  WalkLocal.retainedFluctuation_wideDom_of_isWide (isWide_oldSeq G.n G.hWd')
 
 /-- The image of a cube. -/
 abbrev cm (q : Cube G.T G.hM G.hR) : Cube G.T' G.hM' G.hR' := G.τ.cubeMap (hM' := G.hM') (hR' := G.hR') G.hk q
@@ -152,21 +176,43 @@ lemma ball_map {N : ℕ} {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N
   exact G.τ.ballC_map G.hk G.hL rfl q (by omega) href hci (G.Rd q.1) (G.hRd q hj hqn)
     (fun w hw => (hbig w fun i => (hw i).trans (by omega)).1) (by have := G.hNB _ hqn; omega)
 
+/-- The Dirichlet set of a cube of the first setting: the part in `Ω_D` of a ball. -/
+def cb (q : Cube G.T G.hM G.hR) (r : ℝ) : Set (Site (SequenceAverages.N0 G.T)) :=
+  G.T.ef ⁻¹' G.ΩD ∩ ballC (T := G.T) (hM := G.hM) (hR := G.hR) q r
+
+/-- The Dirichlet set of a cube of the second setting. -/
+def cb' (q : Cube G.T' G.hM' G.hR') (r : ℝ) : Set (Site (SequenceAverages.N0 G.T')) :=
+  G.T'.ef ⁻¹' G.ΩD' ∩ ballC (T := G.T') (hM := G.hM') (hR := G.hR') q r
+
+lemma cb_ball {q : Cube G.T G.hM G.hR} {r : ℝ} {x : Site (SequenceAverages.N0 G.T)} (hx : x ∈ G.cb q r) :
+    x ∈ ballC (T := G.T) (hM := G.hM) (hR := G.hR) q r := hx.2
+
+/-- The Dirichlet set of `G'_□` maps onto that of the image cube, for a cube with `CubeOK`. -/
+lemma cb_map {N : ℕ} {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
+    {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q) (hj : (q.1 : ℕ) ≤ G.T.k) :
+    G.cb q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 hj (cubeC G.hM G.hR (q := q))).ρ 0) ⊆ G.X ∧
+      (∀ x ∈ G.cb q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 hj (cubeC G.hM G.hR (q := q))).ρ 0),
+        G.τ.map x ∈ G.cb' (G.cm q) ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 hj (cubeC G.hM G.hR (q := q))).ρ 0)) ∧
+      ∀ y ∈ G.cb' (G.cm q) ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 hj (cubeC G.hM G.hR (q := q))).ρ 0),
+        ∃ x ∈ G.cb q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 hj (cubeC G.hM G.hR (q := q))).ρ 0),
+          G.τ.map x = y :=
+  G.τ.clip_map (G.ball_map hq hj) G.hDcorr
+
 /-- **The local operators of a cube with `CubeOK` and of its image agree at the sites of the ball and their
 images** on the functions supported in the ball and their transports. -/
 theorem cube_pt {N : ℕ} {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
     {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q) (hj : (q.1 : ℕ) ≤ G.T.k) (hj' : (q.1 : ℕ) ≤ G.T'.k)
-    {x : Site (SequenceAverages.N0 G.T)}
+    {x : Site (SequenceAverages.N0 G.T)} {Ω : Set (Site (SequenceAverages.N0 G.T))}
     (hx : x ∈ ballC q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 hj (cubeC G.hM G.hR (q := q))).ρ 0))
     (v : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ) :
     DeltaS ((cubeSpec G.T' G.e G.m' 0 G.hme G.heM' q.1 hj' (cubeC G.hM' G.hR' (q := G.cm q))).toSeqDom).toDomSeq U'
         (SFBounds.Wf (cubeSpec G.T' G.e G.m' 0 G.hme G.heM' q.1 hj' (cubeC G.hM' G.hR' (q := G.cm q))).toSeqDom U')
-        (G.τ.transportL (ballC q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 hj (cubeC G.hM G.hR (q := q))).ρ 0))
-          (piD (ballC q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 hj (cubeC G.hM G.hR (q := q))).ρ 0)) v))
+        (G.τ.transportL Ω
+          (piD Ω v))
         (G.τ.map x) =
       DeltaS ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 hj (cubeC G.hM G.hR (q := q))).toSeqDom).toDomSeq U
         (SFBounds.Wf (cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 hj (cubeC G.hM G.hR (q := q))).toSeqDom U)
-        (piD (ballC q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 hj (cubeC G.hM G.hR (q := q))).ρ 0)) v) x := by
+        (piD Ω v) x := by
   have hB := G.ball_map hq hj
   obtain ⟨hInD, -, hqn, href, hci, hbig⟩ := hq
   have hxX := hB.1 hx
@@ -214,28 +260,28 @@ lemma hjT' {N : ℕ} {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (Se
 /-- **The compressed kernel of the image cube is invertible.** -/
 theorem hK' {N : ℕ} {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
     {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q)
-    (hK : IsUnit (ckern (piD (ballC q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq)
+    (hK : IsUnit (ckern (piD (G.cb q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq)
         (cubeC G.hM G.hR (q := q))).ρ 0)))
       (DeltaS ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).toSeqDom).toDomSeq U
         (SFBounds.Wf (cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).toSeqDom U)))) :
-    IsUnit (ckern (piD (ballC (hM := G.hM') (hR := G.hR') (G.cm q)
+    IsUnit (ckern (piD (G.cb' (G.cm q)
         ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).ρ 0)))
       (DeltaS ((cubeSpec G.T' G.e G.m' 0 G.hme G.heM' q.1 (G.hjT' hq)
           (cubeC G.hM' G.hR' (q := G.cm q))).toSeqDom).toDomSeq U'
         (SFBounds.Wf (cubeSpec G.T' G.e G.m' 0 G.hme G.heM' q.1 (G.hjT' hq)
           (cubeC G.hM' G.hR' (q := G.cm q))).toSeqDom U'))) := by
-  obtain ⟨hBX, hBmap, hB'⟩ := G.ball_map hq (G.hjT hq)
-  exact G.τ.ckern_isUnit_map hBX hBmap hB' (fun x hx v => G.cube_pt hq (G.hjT hq) (G.hjT' hq) hx v) hK
+  obtain ⟨hBX, hBmap, hB'⟩ := G.cb_map hq (G.hjT hq)
+  exact G.τ.ckern_isUnit_map hBX hBmap hB' (fun x hx v => G.cube_pt hq (G.hjT hq) (G.hjT' hq) (G.cb_ball hx) v) hK
 
 /-- The Dirichlet set and the operator of `G'_□` of a cube with `CubeOK`, and of its image. -/
 lemma dir_op_eq {N : ℕ} {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
     {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q) :
     scalarCubeDir G.hM G.hR G.hme G.heM G.hD q =
-        ballC q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).ρ 0) ∧
+        G.cb q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).ρ 0) ∧
       scalarCubeOp G.hM G.hR G.hme G.heM G.hD U q =
         DeltaS ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).toSeqDom).toDomSeq U
           (SFBounds.Wf (cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).toSeqDom U) ∧
-      scalarCubeDir G.hM' G.hR' G.hme G.heM' G.hD' (G.cm q) = ballC (hM := G.hM') (hR := G.hR') (G.cm q)
+      scalarCubeDir G.hM' G.hR' G.hme G.heM' G.hD' (G.cm q) = G.cb' (G.cm q)
         ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).ρ 0) ∧
       scalarCubeOp G.hM' G.hR' G.hme G.heM' G.hD' U' (G.cm q) =
         DeltaS ((cubeSpec G.T' G.e G.m' 0 G.hme G.heM' q.1 (G.hjT' hq)
@@ -247,27 +293,27 @@ lemma dir_op_eq {N : ℕ} {U : Config N (SequenceAverages.N0 G.T)} {U' : Config 
     have := cubeSpec_rhoI (T := G.T) (T' := G.T') G.hk G.hL rfl G.hme G.heM G.heM' (G.hjT hq) (G.hjT' hq)
       (cubeC G.hM G.hR (q := q)) (cubeC G.hM' G.hR' (q := G.cm q)) (r := 0) 0
     simpa [rhoI] using this
-  refine ⟨scalarCubeDir_univ G.hme G.heM G.hD q hq.1 _, scalarCubeOp_univ G.hme G.heM G.hD U q hq.1 _, ?_,
-    scalarCubeOp_univ G.hme G.heM' G.hD' U' (G.cm q) hq.2.1 (G.hjT' hq)⟩
+  refine ⟨scalarCubeDir_eq G.hme G.heM G.hD q hq.1 _, scalarCubeOp_eq G.hme G.heM G.hD U q hq.1 _, ?_,
+    scalarCubeOp_eq G.hme G.heM' G.hD' U' (G.cm q) hq.2.1 (G.hjT' hq)⟩
   rw [← hρ']
-  exact scalarCubeDir_univ G.hme G.heM' G.hD' (G.cm q) hq.2.1 (G.hjT' hq)
+  exact scalarCubeDir_eq G.hme G.heM' G.hD' (G.cm q) hq.2.1 (G.hjT' hq)
 
 /-- The compressed kernels of a cube with `CubeOK` and of its image are invertible together. -/
 lemma hK_iff {N : ℕ} {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
     {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q) :
-    IsUnit (ckern (piD (ballC (hM := G.hM') (hR := G.hR') (G.cm q)
+    IsUnit (ckern (piD (G.cb' (G.cm q)
         ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).ρ 0)))
       (DeltaS ((cubeSpec G.T' G.e G.m' 0 G.hme G.heM' q.1 (G.hjT' hq)
           (cubeC G.hM' G.hR' (q := G.cm q))).toSeqDom).toDomSeq U'
         (SFBounds.Wf (cubeSpec G.T' G.e G.m' 0 G.hme G.heM' q.1 (G.hjT' hq)
           (cubeC G.hM' G.hR' (q := G.cm q))).toSeqDom U'))) →
-    IsUnit (ckern (piD (ballC q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq)
+    IsUnit (ckern (piD (G.cb q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq)
         (cubeC G.hM G.hR (q := q))).ρ 0)))
       (DeltaS ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).toSeqDom).toDomSeq U
         (SFBounds.Wf (cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).toSeqDom U))) :=
   fun h => by
-    obtain ⟨hBX, hBmap, hB'⟩ := G.ball_map hq (G.hjT hq)
-    exact G.τ.ckern_isUnit_map_rev hBX hBmap hB' (fun x hx v => G.cube_pt hq (G.hjT hq) (G.hjT' hq) hx v) h
+    obtain ⟨hBX, hBmap, hB'⟩ := G.cb_map hq (G.hjT hq)
+    exact G.τ.ckern_isUnit_map_rev hBX hBmap hB' (fun x hx v => G.cube_pt hq (G.hjT hq) (G.hjT' hq) (G.cb_ball hx) v) h
 
 /-- **The set of the grid map lies in the region of the step** `𝒪 = Ω_{n+1}` (the setting of `lem:walk-locality`). -/
 def InRegion : Prop := ∀ x ∈ G.X, G.S.ef x ∈ G.S.Ω (G.n + 1)
@@ -283,14 +329,14 @@ theorem F {N : ℕ} [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
       G.τ.transportL G.X (hCDir (N := N) _ G.hM G.hR G.hD q
         (cinv (piD (scalarCubeDir G.hM G.hR G.hme G.heM G.hD q)) (scalarCubeOp G.hM G.hR G.hme G.heM G.hD U q)
           (hCDir (N := N) _ G.hM G.hR G.hD q v))) := by
-  by_cases hK : IsUnit (ckern (piD (ballC q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq)
+  by_cases hK : IsUnit (ckern (piD (G.cb q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq)
         (cubeC G.hM G.hR (q := q))).ρ 0)))
       (DeltaS ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).toSeqDom).toDomSeq U
         (SFBounds.Wf (cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).toSeqDom U)))
   · obtain ⟨h1, h2, hqn, href, hci, hbig⟩ := hq
     have hq : G.CubeOK U U' q := ⟨h1, h2, hqn, href, hci, hbig⟩
     exact scalarF_transport G.S G.S' G.hn G.hn' G.hk G.hL G.mw G.hmw G.hmw' G.hC G.hC' G.hR4 G.hR4' G.hD G.hD'
-      G.τ G.hcorr G.hsm G.hsm' G.hme G.heM U U' q h1 h2 hqn G.hjk href hci (G.ρB q.1) (G.Rd q.1) (G.R q.1) hbig
+      G.τ G.hcorr G.hDcorr G.hsm G.hsm' G.hme G.heM U U' q h1 h2 hqn G.hjk href hci (G.ρB q.1) (G.Rd q.1) (G.R q.1) hbig
       (G.hρB _ hqn) (G.hpu q h1 hqn fun w hw => (hbig w hw).1) (G.hNB _ hqn) (G.hNB' _ hqn) (G.hjT hq) (G.hjT' hq) (G.hsmall q _ hqn) (G.hsmall' q _ hqn)
       (G.hRd q _ hqn) (fun j' hj => G.hRR _ hqn j' hj) hK (G.hK' hq hK) v
   · obtain ⟨e1, e2, e3, e4⟩ := G.dir_op_eq hq
@@ -305,14 +351,14 @@ theorem E {N : ℕ} [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
     (v : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ) :
     scalarDirichletTransposeFactor G.hM' G.hR' G.hme G.heM' G.hD' U' (G.cm q) (G.τ.transportL G.X v) =
       G.τ.transportL G.X (scalarDirichletTransposeFactor G.hM G.hR G.hme G.heM G.hD U q v) := by
-  by_cases hK : IsUnit (ckern (piD (ballC q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq)
+  by_cases hK : IsUnit (ckern (piD (G.cb q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq)
         (cubeC G.hM G.hR (q := q))).ρ 0)))
       (DeltaS ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).toSeqDom).toDomSeq U
         (SFBounds.Wf (cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).toSeqDom U)))
   · obtain ⟨h1, h2, hqn, href, hci, hbig⟩ := hq
     have hq : G.CubeOK U U' q := ⟨h1, h2, hqn, href, hci, hbig⟩
     exact scalarE_transport G.S G.S' G.hn G.hn' G.hk G.hL G.mw G.hmw G.hmw' G.hC G.hC' G.hR4 G.hR4' G.hD G.hD'
-      G.τ G.hcorr G.hsm G.hsm' G.hme G.heM U U' q h1 h2 hqn G.hjk href hci (G.ρB q.1) (G.Rd q.1) (G.R q.1) hbig
+      G.τ G.hcorr G.hDcorr G.hsm G.hsm' G.hme G.heM U U' q h1 h2 hqn G.hjk href hci (G.ρB q.1) (G.Rd q.1) (G.R q.1) hbig
       (G.hρB _ hqn) (G.hpu q h1 hqn fun w hw => (hbig w hw).1) (G.hNB _ hqn) (G.hNB' _ hqn) (G.hjT hq) (G.hjT' hq) (G.hsmall q _ hqn) (G.hsmall' q _ hqn)
       (G.hRd q _ hqn) (fun j' hj => G.hRR _ hqn j' hj) hK (G.hK' hq hK) v
   · obtain ⟨e1, e2, e3, e4⟩ := G.dir_op_eq hq

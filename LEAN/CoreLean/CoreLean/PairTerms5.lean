@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.BlockHolonomies
+public import CoreLean.WardCentre
 public import CoreLean.PairTerms4
 
 @[expose] public section

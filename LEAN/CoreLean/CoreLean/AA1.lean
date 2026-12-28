@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.AA0
 public import CoreLean.SA1a
 
 @[expose] public section
@@ -41,8 +40,7 @@ theorem sc_ge_near_walk {S : SeqDom} {n mw RW : ℕ} {hmw : mw ≤ (oldSeq S n).
     {hC : RetainedBaseCells (oldSeq S n) mw}
     {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
     {q : Cube (walkSeq S n mw hmw hC) hM hR} (hq : (toDomainsDirichlet _ hM hR hD).InD q)
     {x : Site (SequenceAverages.N0 (walkSeq S n mw hmw hC))}
@@ -51,7 +49,7 @@ theorem sc_ge_near_walk {S : SeqDom} {n mw RW : ℕ} {hmw : mw ≤ (oldSeq S n).
     (q.1 : ℕ) ≤ S.toDomSeq.sc x + 1 := by
   rcases Nat.eq_zero_or_pos (q.1 : ℕ) with h0 | hpos
   · omega
-  have hW := isWalkCube_of_InD hM hR hq
+  have hW := isWalkCube_of_InD hM hR (inD_of_inDdir _ hM hR hD hq)
   have hRT := walkSeq_R_ge S n mw RW hmw hC hsz
   have hR' : (((RW : ℝ) + 12) + 1) * (walkSeq S n mw hmw hC).L ≤ ((walkSeq S n mw hmw hC).R : ℝ) := by
     have : (((RW : ℝ) + 12) + 1) * (walkSeq S n mw hmw hC).L ≤ (((20 + 2 * RW) * S.L : ℕ) : ℝ) := by

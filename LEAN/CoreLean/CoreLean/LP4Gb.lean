@@ -1,6 +1,8 @@
 module
 
+public import CoreLean.P3B24d
 public import CoreLean.LP4Ga
+public import CoreLean.RetainedBondProjection
 
 @[expose] public section
 

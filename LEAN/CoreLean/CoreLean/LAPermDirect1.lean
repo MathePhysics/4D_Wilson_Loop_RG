@@ -32,23 +32,13 @@ open Lattices WalkFamilies SequenceAverages SequenceIndex LatticePaths StepCubes
 
 /-- **A regular term is differentiable along the moved pairs** at a parameter near which these lie in its space. -/
 theorem term_line_differentiableAt {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} (hComplex : G.carrier ≤ G.complexified)
-    {S : SeqDom} {Q : PairSetting hG S} {j : ℕ} {α₀ α₁ E₀ κ : ℝ} (T : RegularTerms Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))} (hX : IsLocDomain S j X)
+    {S : SeqDom} {Q : PairSetting hG S} {j : ℕ} {α₀ α₁ E₀ κ : ℝ} (T : OldFamily Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))} (hX : IsLocDomain S j X)
     {z : Tor (ellT S.L S.mT)} (hz : z ∈ S.TL j ∩ X) (q : PairOn (N := N) S X) (A B : Form1 N (SequenceAverages.N0 S))
-    (hmv : ∀ᶠ τ : ℂ in 𝓝 0, movedPair S hG q (A + τ • B) 0 ∈ pairSpace₂ Q j X α₀ α₁) :
-    DifferentiableAt ℂ (fun τ : ℂ => T.E X (movedPair S hG q (A + τ • B) 0) z) 0 := by
-  obtain ⟨O, -, hsub, h⟩ := T.holo X hX z hz
-  have h𝔇 : ∀ {p : PairOn (N := N) S X}, p ∈ pairSpace₂ Q j X α₀ α₁ → p ∈ PairManifold S G X :=
-    fun hp => pairSpace₂_manifold hComplex hp
-  have h0 := hmv.self_of_nhds
-  obtain ⟨F, hF, hev⟩ := h _ (h𝔇 h0) (hsub _ h0)
-  have hc : DifferentiableAt ℂ (fun τ : ℂ => pairCoords S (movedPair S hG q (A + τ • B) 0)) 0 :=
-    movedPair_coords_differentiableAt hG (fun _ : ℂ => q) (fun τ : ℂ => A + τ • B) (fun _ => 0) (differentiableAt_const _)
-      (by fun_prop) (differentiableAt_const _)
-  have h1 : DifferentiableAt ℂ (fun τ : ℂ => F (pairCoords S (movedPair S hG q (A + τ • B) 0))) 0 :=
-    DifferentiableAt.comp (g := F) (0 : ℂ) hF.differentiableAt hc
-  refine h1.congr_of_eventuallyEq ?_
-  filter_upwards [hc.continuousAt.eventually hev, hmv] with τ hτ hm
-  exact hτ _ (h𝔇 hm) rfl
+    {U : RetainedVariational.SupportedConfig S (fineSet S X) N} (hmv : ∀ᶠ τ : ℂ in 𝓝 0, (movedPair S hG q (A + τ • B) 0, U) ∈ T.dom.over X) :
+    DifferentiableAt ℂ (fun τ : ℂ => T.E X (movedPair S hG q (A + τ • B) 0) z) 0 :=
+  (T.analyticAt_comp hX hz (Eventually.of_forall fun τ => movedPair_coords_differentiableAt hG (fun _ : ℂ => q) (fun τ : ℂ => A + τ • B)
+    (fun _ => 0) (differentiableAt_const _) (by fun_prop) (differentiableAt_const _))
+    (hmv.mono fun _ h => ⟨h, pairSpace₂_manifold hComplex (T.dom.set_sub X (T.dom.over_set X _ _ h))⟩)).differentiableAt
 
 /-- Two functions which are complex differentiable at `0` and agree at the real numbers near `0` have the same derivative there. -/
 lemma deriv_eq_of_real {f g : ℂ → ℂ} (hf : DifferentiableAt ℂ f 0) (hg : DifferentiableAt ℂ g 0)
@@ -131,11 +121,11 @@ theorem KDirect_grid_real {GG : GaugeGroup N} (hG : GG.LieInput) {n : ℕ} (E : 
 include hXX hXX' in
 /-- **The direct parts agree at a real pair and a `𝔤^c`-valued field** (see the module documentation). -/
 theorem KDirect_grid_line {GG : GaugeGroup N} (hG : GG.LieInput) (hComplex : GG.carrier ≤ GG.complexified) {Q : PairSetting hG G.S} {Q' : PairSetting hG G.S'} {j n : ℕ}
-    {α₀ α₁ E₀ κ E₀' κ' : ℝ} (T : RegularTerms Q j α₀ α₁ E₀ κ) (T' : RegularTerms Q' j α₀ α₁ E₀' κ')
+    {α₀ α₁ E₀ κ E₀' κ' : ℝ} (T : OldFamily Q j α₀ α₁ E₀ κ) (T' : OldFamily Q' j α₀ α₁ E₀' κ')
     (hX : IsLocDomain G.S j X) (hX' : IsLocDomain G.S' j X') {z : Tor (ellT G.T.L G.T.mT)} {z' : Tor (ellT G.T'.L G.T'.mT)}
     (hz : z ∈ G.S.TL j ∩ X) (hz' : z' ∈ G.S'.TL j ∩ X')
-    (hE : ∀ p : PairOn (N := N) G.T X, (∀ b, p.1 b ∈ GG.carrier) → (∀ b, p.2 b ∈ GG.lie) → p ∈ pairSpace₂ Q j X α₀ α₁ →
-      pairPush hXX hXX' p ∈ pairSpace₂ Q' j X' α₀ α₁ → T'.E X' (pairPush hXX hXX' p) z' = T.E X p z)
+    (hE : ∀ p : PairOn (N := N) G.T X, (∀ b, p.1 b ∈ GG.carrier) → (∀ b, p.2 b ∈ GG.lie) → p ∈ T.dom.set X →
+      pairPush hXX hXX' p ∈ T'.dom.set X' → T'.E X' (pairPush hXX hXX' p) z' = T.E X p z)
     (i : GIdx G.S n) (i' : GIdx G.S' n) (q : PairOn (N := N) G.T X) (hq₁ : ∀ b, q.1 b ∈ GG.carrier) (hq₂ : ∀ b, q.2 b ∈ GG.lie)
     (H : Form1 N (SequenceAverages.N0 G.T)) (H' : Form1 N (SequenceAverages.N0 G.T')) (hHl : ∀ μ x, H μ x ∈ GG.lieC)
     (hHl' : ∀ μ x, H' μ x ∈ GG.lieC)
@@ -143,8 +133,8 @@ theorem KDirect_grid_line {GG : GaugeGroup N} (hG : GG.LieInput) (hComplex : GG.
     (hreg : ∀ x ∈ fineSet G.T X, ∀ w : Fin 4 → ℤ, (∀ k, |w k| ≤ 4) → ofs x w ∈ G.X)
     (hζ : ∀ x ∈ fineSet G.T X, ∀ w : Fin 4 → ℤ, (∀ k, |w k| ≤ 4) →
       zetaSite (S := G.S') i' (G.τ.map (ofs x w)) = zetaSite (S := G.S) i (ofs x w))
-    (hmv : ∀ w : ℂ, ‖w‖ < 2 → KMoved hG Q j α₀ α₁ i q (fieldLine H w))
-    (hmv' : ∀ w : ℂ, ‖w‖ < 2 → KMoved hG Q' j α₀ α₁ i' (pairPush hXX hXX' q) (fieldLine H' w))
+    (hmv : ∀ w : ℂ, ‖w‖ < 2 → KMoved hG T.dom i q (fieldLine H w))
+    (hmv' : ∀ w : ℂ, ‖w‖ < 2 → KMoved hG T'.dom i' (pairPush hXX hXX' q) (fieldLine H' w))
     (hd : ∀ w : ℂ, ‖w‖ < 2 → DifferentiableAt ℂ (fun H => KDirect (S := G.S) hG T.E z i q (formProj hG H)) (fieldLine H w))
     (hd' : ∀ w : ℂ, ‖w‖ < 2 →
       DifferentiableAt ℂ (fun H => KDirect (S := G.S') hG T'.E z' i' (pairPush hXX hXX' q) (formProj hG H)) (fieldLine H' w)) :
@@ -152,11 +142,14 @@ theorem KDirect_grid_line {GG : GaugeGroup N} (hG : GG.LieInput) (hComplex : GG.
   have hr : ∀ t : ℝ, ‖(t : ℂ)‖ < 2 →
       KDirect (S := G.S') hG T'.E z' i' (pairPush hXX hXX' q) (fieldLine H' t) = KDirect (S := G.S) hG T.E z i q (fieldLine H t) := by
     intro t ht2
-    have hd1 := fun (s : ℝ) hs => term_line_differentiableAt hComplex T hX hz _ _ _ (hmv t ht2 s hs)
-    have hd2 := fun (s : ℝ) hs => term_line_differentiableAt hComplex T' hX' hz' _ _ _ (hmv' t ht2 s hs)
-    exact KDirect_grid_real hXX hXX' hG T.E T'.E z z' (pairSpace₂ Q j X α₀ α₁) (pairSpace₂ Q' j X' α₀ α₁) hE i i' q hq₁ hq₂
+    obtain ⟨V, hV⟩ := hmv t ht2
+    obtain ⟨V', hV'⟩ := hmv' t ht2
+    have hd1 := fun (s : ℝ) hs => term_line_differentiableAt hComplex T hX hz _ _ _ (hV s hs)
+    have hd2 := fun (s : ℝ) hs => term_line_differentiableAt hComplex T' hX' hz' _ _ _ (hV' s hs)
+    exact KDirect_grid_real hXX hXX' hG T.E T'.E z z' (T.dom.set X) (T'.dom.set X')
+      hE i i' q hq₁ hq₂
       (fieldLine H t) (fieldLine H' t) (fieldLine_real hG hHl t) (fun μ y hy => fieldLine_congr (hH μ y hy) _) hreg hζ
-      (hmv t ht2) (hmv' t ht2) hd1 hd2
+      (fun s hs => (hV s hs).mono fun _ h => T.dom.over_set X _ _ h) (fun s hs => (hV' s hs).mono fun _ h => T'.dom.over_set X' _ _ h) hd1 hd2
   have key := eq_of_real_line (E := ℂ) (F := ℂ)
     (fun w => KDirect (S := G.S') hG T'.E z' i' (pairPush hXX hXX' q) (formProj hG (fieldLine H' w)))
     (fun w => KDirect (S := G.S) hG T.E z i q (formProj hG (fieldLine H w))) id (by norm_num : (1 : ℝ) < 2)

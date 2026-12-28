@@ -1,8 +1,8 @@
 module
 
+public import CoreLean.PolarisationChart
+public import CoreLean.NearDerivIIIOrbit
 public import CoreLean.NearChartOrbit
-public import CoreLean.RetainedSupportMinimiserComparison
-public import CoreLean.CubeGaugeDef
 
 @[expose] public section
 

@@ -1,8 +1,9 @@
 module
 
-public import CoreLean.CubeField5
 public import CoreLean.NearGeom
+public import CoreLean.NearGraph
 public import CoreLean.TermGeometry2
+public import CoreLean.CubeField5
 
 @[expose] public section
 

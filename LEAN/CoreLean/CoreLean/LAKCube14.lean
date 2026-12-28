@@ -129,14 +129,15 @@ theorem KCube_cube_grid {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed G
       (hM : 2 * (27 + G.S.L) * G.S.L ^ Q.mc ≤ G.S.L ^ G.S.mM) (hβd : Q.βd ≤ Q.P.βb)
       {α₀ α₁ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a)
       (E : ℕ → TermFamily (N := N) G.S) (E' : ℕ → TermFamily (N := N) G.S')
+      (𝒟 : ∀ (_ : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))), Set (PairOn (N := N) G.T X))
       (hE : ∀ (j : ℕ) (X : Set (Tor (ellT G.T.L G.T.mT))) (z : Tor (ellT G.T.L G.T.mT)),
         (OldTerm.triple j X z : OldTerm G.S).Mem OD →
         (∀ x : Site (SequenceAverages.N0 G.T), G.T.ef x ∈ X → G.T.ef x ∈ centreYc G.S G.n G.mw G.hmw G.hC Y) →
         ∀ (hXX : fineSet G.T X ⊆ G.X) (hXX' : G.τ.map '' fineSet G.T X = fineSet G.T' (G.domMap j X))
-          (p : PairOn (N := N) G.T X), p ∈ pairSpace₂ Q j X α₀ α₁ →
+          (p : PairOn (N := N) G.T X), p ∈ 𝒟 j X →
         E' j (G.domMap j X) (pairPush hXX hXX' p) (G.cellMap z) = E j X p z)
-      (hreg : ∀ j, 1 ≤ j → j ≤ G.n → ∃ (E₀ κ : ℝ) (T : RegularTerms (S := G.S) Q j α₀ α₁ E₀ κ)
-        (T' : RegularTerms (S := G.S') (Q.transport G.S' G.hL hmM hmcS) j α₀ α₁ E₀ κ), E j = T.E ∧ E' j = T'.E)
+      (hreg : ∀ j, 1 ≤ j → j ≤ G.n → ∃ (E₀ κ : ℝ) (T : OldFamily (S := G.S) Q j α₀ α₁ E₀ κ)
+        (T' : OldFamily (S := G.S') (Q.transport G.S' G.hL hmM hmcS) j α₀ α₁ E₀ κ), E j = T.E ∧ E' j = T'.E ∧ ∀ X, T.dom.set X ⊆ 𝒟 j X)
       (cZ : ∀ (τ : OldTerm G.S) (hj : τ.scale ≤ G.S.k), ZoneChart G.S Q (box G.S G.n τ) τ.scale hj)
       (cZ' : ∀ (τ : OldTerm G.S') (hj : τ.scale ≤ G.S'.k),
         ZoneChart G.S' (Q.transport G.S' G.hL hmM hmcS) (box G.S' G.n τ) τ.scale hj)
@@ -165,7 +166,7 @@ theorem KCube_cube_grid {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed G
     rw [hε₀def]; positivity
   refine ⟨a, 3 / c₀ + 3 * K₀ / c₂₀ + 6 * K₀ / ε₀ + 1, ha, by positivity, ?_⟩
   intro G _ hmM hvd hdN hdN' h10 h10' hab hab' hMs hMs' h3s Y hR k hk hsub hkX hk' OD OD' hNt hR27 hΩ2 hL15 Q hmcS
-    hSL hSame hϱ hM hβd α₀ α₁ hα₀ hα₁ hα₀a hα₁a E E' hE hreg cZ cZ' β β' hβ h Θ H h' Θ' H' hcar U βd η γ₀ hFS hGS
+    hSL hSame hϱ hM hβd α₀ α₁ hα₀ hα₁ hα₀a hα₁a E E' 𝒟 hE hreg cZ cZ' β β' hβ h Θ H h' Θ' H' hcar U βd η γ₀ hFS hGS
     hΘC' hhl' hHl' hη hC1 hC2
   set Cct := 3 / c₀ + 3 * K₀ / c₂₀ + 6 * K₀ / ε₀ + 1 with hCctdef
   have hmk : G.n ≤ G.S.k := by have := G.hjk; omega
@@ -242,7 +243,7 @@ theorem KCube_cube_grid {Gg : GaugeGroup N} {hG : Gg.LieInput} (hGc : IsClosed G
     rw [hwdef]; linarith only [e1, e2, hγ₀]
   have hKs : K₀ * (3 * r * η + r * γ₀) ≤ K₀ * (3 * w) := mul_le_mul_of_nonneg_left hs3 hK₀
   exact hB G hmM hvd hdN hdN' h10 h10' hab hab' hMs hMs' h3s hR k hk hsub hkX hk' OD OD' hNt Q hmcS hSL hSame hϱ
-    hM hβd hα₀ hα₁ hα₀a hα₁a E E' hE hreg cZ cZ' τ hτ hτ.2.2.1 hτ'.2.2.1 h _ _ h' _ _ (fun μ x hx hx' => hcar μ x hx hx')
+    hM hβd hα₀ hα₁ hα₀a hα₁a E E' 𝒟 hE hreg cZ cZ' τ hτ hτ.2.2.1 hτ'.2.2.1 h _ _ h' _ _ (fun μ x hx hx' => hcar μ x hx hx')
     hAl hhl hAl' hhl' (mul_nonneg hr0.le hγ₀) hα (by linarith only [hs3, h3w]) (fun μ x _ => hAb μ x) hhb
     (by linarith only [hKr, mul_pos hc₂₀ hm0]) (by rw [hCdQ]; linarith only [hKs, hKε, hε₀])
 

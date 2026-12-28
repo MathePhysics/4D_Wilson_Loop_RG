@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.LB1
-public import CoreLean.LABgPot
-public import CoreLean.LAVconsLocalA
+public import CoreLean.LALocalI
+public import CoreLean.PairTerms3
+public import CoreLean.LAStepObjs
 
 @[expose] public section
 
@@ -48,13 +48,13 @@ variable {rM : ℝ} {F : WalkNums} {S : SeqDom} {n : ℕ} {hj : n < S.k} {mw : �
   {γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇ : ℝ}
 
 /-- **The rows of the data `𝔟(A)` are at most `c₁₂`** at the background, in the norm of every set `Z`. -/
-def StepObjs.RowsLe (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (g : ℝ)
+def StepObjs.RowsLe {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (g : ℝ)
     (A : Form1 N (nn (hS S) S.mT S.k n)) : Prop :=
   ∀ Z : Set (Tor (ellT (TT).L (TT).mT)), Real.exp (112 * κp) * retainedTripleSetLayerNorm Z (fun _ => 1)
     (rowsOf Z (rowsQ S n mw hmw' hC hG O.σ.cset O.σ.bset rM g (Quad.move (S := TT) U (bgV hG (TT) U)) A)) ≤ c₁₂
 
 /-- **The constituents have the properties `ConsGood`** at the background and at `A`. -/
-def StepObjs.TermsGood (O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (OD : OldTermData S n)
+def StepObjs.TermsGood {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇) (OD : OldTermData S n)
     (hmn : S.mM + n ≤ (TT).mT + (TT).k) (g : ℝ) (E : ℕ → TermFamily (N := N) S) (β : ℕ → ℝ) (κ₁ : ℝ)
     (A : Form1 N (nn (hS S) S.mT S.k n)) : Prop :=
   ∀ i ∈ consK12 OD (oldTerms_finite (S := S) (Nat.le_of_lt hj) OD).toFinset ∪ consK3 S n,

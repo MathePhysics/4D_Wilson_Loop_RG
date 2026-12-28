@@ -1,7 +1,9 @@
 module
 
-public import CoreLean.TransposedWalksStatementT
 public import CoreLean.WalkAS9
+public import CoreLean.TransposedWalksStatementT
+public import CoreLean.TW3
+public import CoreLean.TW6
 public import CoreLean.TW21
 
 @[expose] public section

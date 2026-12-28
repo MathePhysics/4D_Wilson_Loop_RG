@@ -39,6 +39,7 @@ noncomputable section
 namespace CoreLean
 namespace RetainedUnit
 
+open RetainedSmallField (SupportNear RegularOn)
 open Lattices SeqDom SequenceAverages SequenceIndex RetainedGauge RetainedVariational MultiscaleAverages
   LatticePaths RelativeAverage AxialReference WalkLocal BlockFormDirichlet PairConcrete RemainderLocal BlockPaths
   AverageHolo ParamExp WalkFamilies WalkBridge
@@ -86,12 +87,13 @@ theorem localised_action_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
     {md : ℕ} (hmd : md ≤ S.mM) {rM : ℝ}
     (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n)
     (U : Config N (SequenceAverages.N0 (oldSeq S n))) {α₀ a₄ B_H C₆ : ℝ}
-    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S md hmd) n) hG U α₀ a₄ B_H C₆)
+    {ΩD : Set (Tor (ellT (oldSeq (reblockOf S md hmd) n).L (oldSeq (reblockOf S md hmd) n).mT))}
+    (d : RetainedCriticalSolutionData (S := oldSeq (reblockOf S md hmd) n) hG U α₀ a₄ B_H C₆ ΩD)
     [NeZero (SequenceAverages.N0 (oldSeq S n))]
     (hj : n < S.k) (g : ℝ)
     -- the walk sequence and the families of `prop:parameter-field`
     {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}
@@ -103,6 +105,7 @@ theorem localised_action_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
     (hPF : ∀ Yc, PFConclusions hG S.mM n Yc κ₁ β B δ θ ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ C₁₉ a₃ a₅)
     (hLoc : ∀ Yc, PFLocalisation hG S.mM n Yc κ₁ β ccube cE γ RX ωH KH ω0 K0 ωT KT c₁₂ a₃ a₅)
     (hc₁₂ : 0 ≤ c₁₂) {κp : ℝ} (hκ1 : 1 ≤ κp) (hκ₁ : κp < κ₁) (hmn : S.mM + n ≤ (TT).mT + (TT).k)
+    (hnn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
     -- the background quadruple and the expansions of `prop:parameter-field`(i) there
     (U' : Config N (SequenceAverages.N0 (TT)))
     (v : Form1 N (SequenceAverages.N0 (TT)) × Form2 N (SequenceAverages.N0 (TT)) ×
@@ -110,30 +113,30 @@ theorem localised_action_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
     (hUe : (Quad.move U' v).U = U) (hv : LieCQuad G v) (hskew : ∀ μ ν x, v.2.1 μ ν x = -v.2.1 ν μ x)
     (hadm : WalkFamilies.Admissible hD RW (QXT (hM := hM) (hR := hR) (N := N) G ccube cE RX γ β) Set.univ (Quad.move U' v))
     (hexpH : IsWalkExpansion KH (Quad.move U' v)
-      (LinearMap.toContinuousLinearMap (hpiD hG ((TT).ef ⁻¹' Set.univ) (Quad.move U' v))))
-    (hHid : hpiD hG ((TT).ef ⁻¹' Set.univ) (Quad.move U' v) =
-      dirichletHpi hG Set.univ (Quad.move U' v).U (Quad.move U' v).J)
+      (LinearMap.toContinuousLinearMap (hpiD hG ((TT).ef ⁻¹' ΩD) (Quad.move U' v))))
+    (hHid : hpiD hG ((TT).ef ⁻¹' ΩD) (Quad.move U' v) =
+      dirichletHpi (S := TT) hG ΩD (Quad.move U' v).U (Quad.move U' v).J)
     (Inv : (LBond (TT) → Mat) →L[ℂ] (LBond (TT) → Mat))
     (hexp0 : IsWalkExpansion K0 (Quad.move U' v)
       ((LinearMap.toContinuousLinearMap (SFBounds.GsD (TT) hG (fun _ => True)
         (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (Quad.move U' v).U 1
-        ((TT).ef ⁻¹' Set.univ) (PairConcrete.aC_ne (TT)))).comp
+        ((TT).ef ⁻¹' ΩD) (PairConcrete.aC_ne (TT)))).comp
         ((LinearMap.toContinuousLinearMap (QseqStar (TT) (fun _ => True)
           (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (Quad.move U' v).U)).comp
           Inv)))
-    (hH0id : ∀ ν, dirichletH0 hG Set.univ (Quad.move U' v).U ν = SFBounds.GsD (TT) hG (fun _ => True)
+    (hH0id : ∀ ν, dirichletH0 (S := TT) hG ΩD (Quad.move U' v).U ν = SFBounds.GsD (TT) hG (fun _ => True)
       (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (Quad.move U' v).U 1
-      ((TT).ef ⁻¹' Set.univ) (PairConcrete.aC_ne (TT)) (QseqStar (TT) (fun _ => True)
+      ((TT).ef ⁻¹' ΩD) (PairConcrete.aC_ne (TT)) (QseqStar (TT) (fun _ => True)
         (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (Quad.move U' v).U
         (Inv (projD hG (TT) ν))))
     (hexpT : IsWalkExpansion KT (Quad.move U' v)
-      ((LinearMap.toContinuousLinearMap (gtD hG ((TT).ef ⁻¹' Set.univ) (Quad.move U' v))).comp
+      ((LinearMap.toContinuousLinearMap (gtD hG ((TT).ef ⁻¹' ΩD) (Quad.move U' v))).comp
         (LinearMap.toContinuousLinearMap (fSource (Quad.move U' v).U))))
-    (hTid : gtD hG ((TT).ef ⁻¹' Set.univ) (Quad.move U' v) =
-      retainedSecondProjectedGreen hG Set.univ (Quad.move U' v).U (Quad.move U' v).J)
+    (hTid : gtD hG ((TT).ef ⁻¹' ΩD) (Quad.move U' v) =
+      retainedSecondProjectedGreen (S := TT) hG ΩD (Quad.move U' v).U (Quad.move U' v).J)
     (hJ : (Quad.move U' v).J = current (PairConcrete.aC (TT)) hG (Quad.move U' v).U)
     (hsrc : retainedTripleSource (Quad.move U' v).U v.2 = current (PairConcrete.aC (TT)) hG (Quad.move U' v).U)
-    (hcrit : retainedSecondProjectedGreen hG Set.univ (Quad.move U' v).U
+    (hcrit : retainedSecondProjectedGreen (S := TT) hG ΩD (Quad.move U' v).U
       (current (PairConcrete.aC (TT)) hG (Quad.move U' v).U) (current (PairConcrete.aC (TT)) hG (Quad.move U' v).U) = 0)
     (hγ0 : 0 ≤ γ)
     -- the parameter field: monotonicity in the cubes, and the numbers of its bounds
@@ -154,13 +157,15 @@ theorem localised_action_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
     (hβd : Q.βd ≤ Q.P.βb) (hβd0 : 0 ≤ Q.βd) (hββ : β = Q.βd)
     (OD : RetainedSmallField.OldTermData S n)
     {α₀' α₁' E₀ κ : ℝ} (hα₀ : 0 < α₀') (hα₁ : 0 < α₁') (hα₀a : α₀' ≤ a) (hα₁a : α₁' ≤ a)
-    (Tt : ∀ j : ℕ, RetainedSmallField.RegularTerms (S := S) Q j α₀' α₁' E₀ κ)
+    (Tt : ∀ j : ℕ, RetainedSmallField.OldFamily (S := S) Q j α₀' α₁' E₀ κ)
     (E : ℕ → RetainedSmallField.TermFamily (N := N) S) (hET : ∀ j, E j = (Tt j).E) (βs : ℕ → ℝ)
     (cZ : ∀ (τ : RetainedSmallField.OldTerm S) (hj : τ.scale ≤ S.k),
       RetainedSmallField.ZoneChart S Q (RetainedSmallField.box S n τ) τ.scale hj)
     -- the background `U = U_{n+1}` and its cubes
-    (hreg₀ : RegularField S hG U Q.P.aV0) (hcrit₀ : CriticalField S hG U)
-    {αb C₁₇ : ℝ} (hαb : 0 < αb) (hC₁₇ : 0 ≤ C₁₇) (hregα : RegularField S hG U αb)
+    {W : Set (Site (SequenceAverages.N0 S))} (hWn : SupportNear S W)
+    (hreg₀ : RegularOn S hG W U Q.P.aV0) (hcrit₀ : CriticalField S hG U)
+    (hargs : RetainedSmallField.BgArgs OD Tt U)
+    {αb C₁₇ : ℝ} (hαb : 0 < αb) (hC₁₇ : 0 ≤ C₁₇) (hregα : RegularOn S hG W U αb)
     (hsm : (S.L : ℝ) ^ S.mM * (αb + αb) ≤ c₀) (h16 : 16 * (C₁₇ * ((S.L : ℝ) ^ S.mM * (αb + αb))) ≤ 1)
     (h20 : 20 * (S.L : ℝ) ^ 4 * (S.L : ℝ) ^ S.mM * αb ≤ c₅)
     (hαc : max 1 ((S.L : ℝ) ^ 3 * B₂) * αb ≤ cbt) (hαLc : (S.L : ℝ) ^ 2 * (max 1 ((S.L : ℝ) ^ 3 * B₂) * αb) ≤ cbt)
@@ -195,15 +200,16 @@ theorem localised_action_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
         (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG (constraintRowL S n (Bprime σ ((g : ℂ) • A)))) ≤ ηT)
     (Un : Config N (SequenceAverages.N0 S))
     (hUn : (∀ μ x, (retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d
-          (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG
+          (rowsProj (ι := retainedLayerBonds (oldSeq S n) ΩD) hG
             (constraintRowL S n (Bprime σ ((g : ℂ) • A)))) -
         retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d 0) μ x ∈ G.lie) ∧
       (∃ u : Site (SequenceAverages.N0 S) → Matˣ, (∀ x, u x ∈ G.carrier) ∧
-        Un = (expMul (aC S) (retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d
-            (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG
+        restrictSupport S W Un = restrictSupport S W ((expMul (aC S)
+          (retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d
+            (rowsProj (ι := retainedLayerBonds (oldSeq S n) ΩD) hG
               (constraintRowL S n (Bprime σ ((g : ℂ) • A)))) -
-          retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d 0) U).gauge u) ∧
-      RegularField (oldSeq S n) hG Un Q.P.aV0 ∧ CriticalField (oldSeq S n) hG Un),
+          retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d 0) U).gauge u)) ∧
+      RetainedBaseFieldBounds (S := oldSeq S n) hG W Un Q.P.aV0 ∧ CriticalField (oldSeq S n) hG Un),
     ∑ τ ∈ (RetainedSmallField.oldTerms_finite (S := S) (Nat.le_of_lt hj) OD).toFinset,
         (RetainedSmallField.OldTerm.value hG OD E βs τ Un - RetainedSmallField.OldTerm.value hG OD E βs τ U) =
       ∑ Y ∈ (lat_piSide_finite (S := TT) hmn).toFinset.powerset,
@@ -219,22 +225,22 @@ theorem localised_action_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
     RetainedSmallField.direct_term_bg G hG hGc hconn R₀ P₀ hP₀ hSize hBox
   refine ⟨min c₀₁ c₀₂, min (min a₁ a₂) a₆, Cg, ρ, Cct, c₅, B₂, cbt, c₁₅, lt_min hc₀₁ hc₀₂, lt_min (lt_min ha₁ ha₂) ha₆,
     hCg, hρ, hCct, hc₅, hB₂, hcbt, hc₁₅, ?_⟩
-  intro S n mw hmw' hC md hmd rM σ U α₀ a₄ B_H C₆ d inst0 hj g hM hR hD
-    RW IH I0 IT ωH KH ω0 K0 ωT KT κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ a₃ a₅ hPF hLoc hc₁₂ κp hκ1 hκ₁ hmn U' v hUe hv
+  intro S n mw hmw' hC md hmd rM σ U α₀ a₄ B_H C₆ ΩD d inst0 hj g hM hR hD hWD
+    RW IH I0 IT ωH KH ω0 K0 ωT KT κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ a₃ a₅ hPF hLoc hc₁₂ κp hκ1 hκ₁ hmn hnn U' v hUe hv
     hskew hadm hexpH hHid Inv hexp0 hH0id hexpT hTid hJ hsrc hcrit hγ0 hMono hC₁₉
     hL2T h27T hθ hr1 hc1 hL9T hRMT hVref hcO hbO hΩ2 hRS hLS hN4 hRMS h10 hM6S hm₁ hRM₁ hML Q hSL hSame hϱ hMQ hPg
-    hβd hβd0 hββ OD α₀' α₁' E₀ κ hα₀ hα₁ hα₀a hα₁a Tt E hET βs cZ hreg₀ hcrit₀ αb C₁₇ hαb hC₁₇ hregα hsm h16 h20
+    hβd hβd0 hββ OD α₀' α₁' E₀ κ hα₀ hα₁ hα₀a hα₁a Tt E hET βs cZ W hWn hreg₀ hcrit₀ hargs αb C₁₇ hαb hC₁₇ hregα hsm h16 h20
     hαc hαLc hαBc hadmB haV1 hαbα cc gg hBg η hη hηc ηT hηT hT1 hT2 hNtm hT3 A hAη hEB Un hUn
   classical
   have hn : n + 1 ≤ S.k := Nat.succ_le_of_lt hj
   -- the field with parameters of every centre at the parameters `1`
-  obtain ⟨h𝔟l, h𝔟s, hcentre⟩ := param_one_centre S n mw hmw' hC hmd hG σ U d g hD hPF hκ1 hκ₁ hmn U'
+  obtain ⟨h𝔟l, h𝔟s, hcentre⟩ := param_one_centre S n mw hmw' hC hmd hG σ U d g hD hPF hκ1 hκ₁ hmn hnn U'
     v hUe hv hskew hadm hexpH hHid Inv hexp0 hH0id hexpT hTid hJ hsrc hcrit hγ0 hη hηc A hAη
   have hκ₁0 : 0 < κ₁ := by linarith only [hκ1, hκ₁]
   -- the field `𝓗_n` and the configuration `U_n`
-  obtain ⟨hHnl, ⟨u, hu, hUnA⟩, hreg₁, hcrit₁⟩ := hUn
+  obtain ⟨hHnl, ⟨u, hu, hUnW⟩, hregn, hcritn⟩ := hUn
   set Hn : Form1 N (SequenceAverages.N0 S) := retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d
-      (rowsProj (ι := retainedLayerBonds (oldSeq S n) Set.univ) hG (constraintRowL S n (Bprime σ ((g : ℂ) • A)))) -
+      (rowsProj (ι := retainedLayerBonds (oldSeq S n) ΩD) hG (constraintRowL S n (Bprime σ ((g : ℂ) • A)))) -
     retainedCriticalSolution (S := oldSeq (reblockOf S md hmd) n) d 0 with hHnd
   have hHnc : ∀ μ x, Hn μ x ∈ G.lieC := fun μ x => GaugeGroup.lie_subset_lieC (hHnl μ x)
   -- the rows
@@ -258,6 +264,18 @@ theorem localised_action_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
       exact rowsQ_support S n mw hmw' hC hj hRMS hRMT hG σ.cset σ.bset hcO hbO rM g (Quad.move U' v) A c h
   -- the bounds of `𝓗_n` on a set of sites of scales at least `i` (`fieldBounds_uniform` at the centre `∅`)
   have hUG : ∀ μ x, U μ x ∈ G.carrier := fun μ x => hreg₀.1 μ x
+  -- the configuration `U⁺ = (e^{ia₀𝓗_n}U)^u`, which agrees with `U_n` on the bonds of the support
+  have hcol : SupportCollar S W := hWn.collar (by omega)
+  obtain ⟨Up, hUnA⟩ : ∃ Up, Up = (expMul (aC S) Hn U).gauge u := ⟨_, rfl⟩
+  have hUpW : ∀ μ x, x ∈ SequenceOperators.bondsOf W μ → Up μ x = Un μ x := fun μ x hx => by
+    rw [hUnA]; exact (congrFun hUnW ⟨(μ, x), hx⟩).symm
+  have hUpG : LatticeKappa.IsGField G Up := fun μ x => by
+    rw [hUnA]
+    exact G.carrier.mul_mem (G.carrier.mul_mem (hu _) (RetainedSmallField.expMul_mem_carrier' hUG hHnl μ x)) (G.carrier.inv_mem (hu _))
+  have hreg₁ : RetainedSmallField.RegularOn (oldSeq S n) hG W Up Q.P.aV0 := 
+    ⟨hUpG, RetainedSmallField.retainedBaseFieldBounds_congr hregn hUpW⟩
+  have hcrit₁ : CriticalField (oldSeq S n) hG Up :=
+    RetainedSmallField.criticalField_congr (RetainedSmallField.supportCollar_oldSeq hcol) hRMS hcritn hUpW
   have hFBH : ∀ (X : Set (Tor (ellT S.L S.mT))) (i : ℕ),
       (∀ x ∈ RetainedSmallField.fineSet (WalkFamilies.walkSeq S n mw hmw' hC) X,
         i ≤ ((WalkFamilies.walkSeq S n mw hmw' hC).toDomSeq).sc x ∧
@@ -273,7 +291,7 @@ theorem localised_action_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
         rw [hUe]; exact WalkFamilies.hol_mem_G G fun t _ => WalkFamilies.val_mem_G G hUG t
       rw [SmallPlaquettes.norm_Ad_unitary G hW]
       linarith [norm_nonneg Z]
-    have hFB := WalkFamilies.fieldBounds_uniform hG (hPF (centreYc S n mw hmw' hC ∅)) hC₁₉ hL2T h27T hθ hr1
+    have hFB := WalkFamilies.fieldBounds_uniform hG (hPF (centreYc S n mw hmw' hC ∅)) hC₁₉ hL2T hθ hr1
       (centreSigma0 S n mw hmw' hC hmn ∅) (centreSigma0_coe S n mw hmw' hC hmn ∅).le U' (fun _ => 1) v hv hskew
       (hadm.mono (Set.subset_univ _)) (fun _ => by rw [norm_one]; exact Real.one_lt_exp_iff.2 hκ₁0)
       (rowsOf (ZSigma hD S.mM n (centreYc S n mw hmw' hC ∅) (centreSigma0 S n mw hmw' hC hmn ∅)) rows)
@@ -311,22 +329,24 @@ theorem localised_action_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
     exact ⟨h, le_trans hm1 h⟩
   -- (d) the old terms: `Σ_τ(𝐄_τ(U_n) − 𝐄_τ(U)) = Σ_𝔠 𝖪_𝔠(𝓗_n)`
   have hDBi := fun j X z (hτ : (RetainedSmallField.OldTerm.triple j X z).Mem OD) =>
-    hDB S Q hSL hSame hϱ hMQ hPg hRMS hβd0 hm₁ hRM₁ hRS hML hn hΩ2 OD U Un hreg₀ hcrit₀ αb hαb hregα h20 hαc
+    hDB S Q hSL hSame hϱ hMQ hPg hRMS hβd0 hm₁ hRM₁ hRS hML hn hΩ2 hWn OD U Up hreg₀ hcrit₀ αb hαb hregα h20 hαc
       hαLc hαBc hadmB haV1 Hn u hu hHnl hUnA hα₀ hα₁ (hα₀a.trans (min_le_right _ _)) (hα₁a.trans (min_le_right _ _))
-      hαbα Tt E hET βs j X z hτ ηT hηT hT3.le
+      hαbα Tt E hET βs j X z hτ (hargs j X z hτ) ηT hηT hT3.le
       (hFBH X j (hsitesX j X z hτ) (hNle j (by obtain ⟨-, h, -⟩ := hτ; exact h)).1)
       (hNle j (by obtain ⟨-, h, -⟩ := hτ; exact h)).2
-  have hEq := hOD S Q hSL hSame hϱ hMQ h10 hβd hM6S hRMS hn hRS hΩ2 hLS hN4 OD U Un hreg₀ hcrit₀ hreg₁ hcrit₁
+  have hEq := hOD S Q hSL hSame hϱ hMQ h10 hβd hM6S hRMS hn hRS hΩ2 hLS hN4 hcol OD U Up hreg₀ hcrit₀ hreg₁ hcrit₁
     Hn u hu hHnl hUnA αb C₁₇ ηT hαb hC₁₇ hηT (hsm.trans (min_le_left _ _)) h16 cc gg hBg
     (fun m k hm1 => hFBH _ _ (hsites4 m k hm1) (hNle m (Nat.lt_succ_iff.1 m.2)).1) hα₀ hα₁
     (hα₀a.trans ((min_le_left _ _).trans (min_le_left _ _))) (hα₁a.trans ((min_le_left _ _).trans (min_le_left _ _)))
     Tt E hET βs cZ hT1 fun j X z hτ _ => (hDBi j X z hτ).1
   have hcons := RetainedSmallField.old_div_cons hn hRS hΩ2 hLS hG Q OD E βs cZ U (bgHc Q hn gg U) (bgΘc Q hn gg U)
     (RetainedSmallField.oldTerms_finite (S := S) (Nat.le_of_lt hj) OD).toFinset Hn hHnc
-  have hOld := hEq.trans hcons
-  -- (e) the constituent parts: `Σ_Y 𝐕_c(Y; A) = Σ_𝔠 𝖪_𝔠(𝓗_n)`
   have hT : ∀ τ ∈ (RetainedSmallField.oldTerms_finite (S := S) (Nat.le_of_lt hj) OD).toFinset, τ.Mem OD :=
     fun τ hτ => (Set.Finite.mem_toFinset _).1 hτ
+  have hOld := (Finset.sum_congr rfl fun τ hτ => congrArg (· - RetainedSmallField.OldTerm.value hG OD E βs τ U)
+    (RetainedSmallField.OldTerm.value_congr hG (Nat.le_of_lt hj) OD E βs hcol hUpW (hT τ hτ)).symm).trans
+    (hEq.trans hcons)
+  -- (e) the constituent parts: `Σ_Y 𝐕_c(Y; A) = Σ_𝔠 𝖪_𝔠(𝓗_n)`
   have h𝔟Q : ∀ c, rowsQ S n mw hmw' hC hG σ.cset σ.bset rM g (Quad.move U' v) A c ∈ G.lieC := by
     rw [hrowsQ]; exact h𝔟l
   have hβ0 : 0 ≤ β := hββ ▸ hβd0
@@ -335,11 +355,11 @@ theorem localised_action_i (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed 
     (by rw [hrowsQ]; exact hlayerZ) hBb0 (by rw [hrowsQ]; exact hBbZ) hc1 hL9T hβ0 hN4 Q OD E βs cZ
     (bgHc Q hn gg U) (bgΘc Q hn gg U) hn hRS hΩ2 hLS _ hT hEB hEB
     (fun j X z hτ _ i H₀ hH₀ hF => (hDBi j X z hτ).2.1 i H₀ ηT hηT.le hT3 hH₀ (hββ ▸ hF))
-    (fun x hm1 _ H₀ hH₀ hF => (hKA S Q hSL hSame hϱ hMQ h10 hβd hβd0 hM6S U hUG αb C₁₇ hαb hC₁₇
+    (fun x hm1 _ H₀ hH₀ hF => ((hKA S Q hSL hSame hϱ hMQ h10 hβd hβd0 hM6S U hUG αb C₁₇ hαb hC₁₇
       (hsm.trans (min_le_right _ _)) h16 x.1 (Nat.lt_of_lt_of_le x.1.2 hn) hm1 x.2.1 x.2.2 (cc x.1 x.2) (gg x.1 x.2)
       (hBg x.1 x.2 hm1) H₀ ηT ηT hηT hηT hH₀ (hNle x.1 (Nat.lt_succ_iff.1 x.1.2)).2 (hββ ▸ hF) hn hRS hΩ2 hLS OD
       x.1.2 E βs cZ hα₀ hα₁ (hα₀a.trans ((min_le_left _ _).trans (min_le_right _ _)))
-      (hα₁a.trans ((min_le_left _ _).trans (min_le_right _ _))) Tt hET hT2 hNtm))
+      (hα₁a.trans ((min_le_left _ _).trans (min_le_right _ _))) Tt hET hT2 hNtm)).imp_right fun h => ⟨fun {_} _ Ef βf Tf hE _ => h.1 Ef βf Tf hE, h.2 _⟩)
   have hCc : ∀ i, consCc S n mw hmw' hC hmn i ⊆ (lat_piSide_finite (S := WalkFamilies.walkSeq S n mw hmw' hC) hmn).toFinset := by
     intro i
     rcases i with ⟨⟨j, X, z⟩ | ⟨j, z⟩, i'⟩ | ⟨m, k⟩ <;> exact hatCells_sub S n mw hmw' hC hmn _

@@ -57,7 +57,7 @@ theorem walk_fieldNorm_bound (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
         S.toContSeq.r1 (3 / 8) (dsf0 S) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
         S.toContSeq.r1 (7 / 16) (dsf0 S) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
         ∀ {c : ℝ}, (∀ x : Bp S, ∑ z : Bp S, Real.exp (-(3 / 8 * dsf0 S / 2 * S.dF x.1 z.1)) ≤ c) →
-        ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (cw : ℝ), 0 < cw →
+        ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] (cw : ℝ), 0 < cw →
           864 * (S.L : ℝ) ^ 6 * (2 * cw) ≤ 1 → 486 * (S.L : ℝ) ^ 6 * (2 * cw) ≤ a →
         ∀ {B : ℝ}, 0 ≤ B →
           let α' := 18 * (S.L : ℝ) ^ 2 * (0 + 27 * (S.L : ℝ) ^ 4 * (2 * cw))
@@ -69,7 +69,7 @@ theorem walk_fieldNorm_bound (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
           (hq : (toDomainsDirichlet S hM hR hD).InD q)
           (hc : List.IsChain (scalarDirichletAdjacent hM hR hD) (q :: l)) (Φ : Quad S N),
           Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw)
-            (scalarWalk hD RW (wideDom_univ S) q l hq hc).X Φ →
+            (scalarWalk hD RW Fact.out q l hq hc).X Φ →
         ∀ (f : Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) (y : Bp S), y.1 ∈ enl q 4 →
           let Δ := DeltaS S.toDomSeq Φ.U (Wf S Φ.U)
           let H := hCDir (N := N) S hM hR hD
@@ -79,15 +79,15 @@ theorem walk_fieldNorm_bound (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
             (SequenceAverages.a0 S)⁻¹ * ffConst S N α' C₁ B₁ * aB S y *
               ((B / (S.L : ℝ) ^ S.mM) * c) ^ l.length *
               ∑ y' ∈ ptsB hM hR (WalksG.lastCube q l),
-                Real.exp (-(3 / 8 * dsf0 S / 2 * (scalarWalk hD RW (wideDom_univ S) q l hq hc).dist y.1 y'.1)) *
+                Real.exp (-(3 / 8 * dsf0 S / 2 * (scalarWalk hD RW Fact.out q l hq hc).dist y.1 y'.1)) *
                   nrmB S f y' := by
   obtain ⟨m₀, hm₀, a, ha, hFr⟩ := frames_of_admissible (N := N) G hGc hG hconn R.L R.three_le_L
   obtain ⟨B₁, hB₁, hFF⟩ := first_factor_local (N := N) R hC₁ hLip hC₂ hSecond hC_w hβ0 hβ1
   refine ⟨m₀, hm₀, a, ha, B₁, hB₁, ?_⟩
-  intro S hSL hM hR e m' hme heM hM₃ he hm hRe hTor hRM21 hr38 hr716 c hsumc hD cw hcw h864 h486 B hB α' hCoef
+  intro S hSL hM hR e m' hme heM hM₃ he hm hRe hTor hRM21 hr38 hr716 c hsumc ΩD hD hWD cw hcw h864 h486 B hB α' hCoef
     hc1 hc2 hc3 RW q l hq hc Φ hΦ f y hy
   intro Δ H Gl
-  have hwide := wideDom_univ S
+  have hwide : WideDom S (S.ef ⁻¹' ΩD) := hWD.out
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have hm2 : 2 ≤ m' := hm₀.trans hm
   have hR₀ : 21 * S.L ≤ S.L ^ (e - m') := by have h := hRe; rw [← hSL] at h; exact h
@@ -107,8 +107,8 @@ theorem walk_fieldNorm_bound (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
   -- the frames of the cubes of the walk
   have hfr := fun c' hc' hc0 =>
     hFr S hSL hM hR hme heM he hm hRe hTor hRM21 hr38 hD cw hcw h864 h486 RW
-      (scalarWalk hD RW (wideDom_univ S) q l hq hc) Φ hΦ c' hc' hc0
-  have hmem : ∀ z ∈ q :: l, (z, 0) ∈ (scalarWalk hD RW (wideDom_univ S) q l hq hc).cubes := fun z hz =>
+      (scalarWalk hD RW Fact.out q l hq hc) Φ hΦ c' hc' hc0
+  have hmem : ∀ z ∈ q :: l, (z, 0) ∈ (scalarWalk hD RW Fact.out q l hq hc).cubes := fun z hz =>
     List.mem_map_of_mem (f := fun c => (c, 0)) hz
   have hcube : ∀ z ∈ q :: l, CubeFrame hM hR hme heM hD Φ.U α' z := fun z hz => by
     obtain ⟨_, _, _, _, h⟩ := hfr (z, 0) (hmem z hz) rfl
@@ -119,7 +119,7 @@ theorem walk_fieldNorm_bound (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
       (aB_pos S y).le
   -- the walk term is the first factor applied to the chain of the others
   let P : Module.End ℂ (Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) :=
-    piD (S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT))))
+    piD (S.ef ⁻¹' ΩD)
   have hw : WalksG.walkTerm Δ H Gl q l f = (H q * Gl q * H q)
       (WalksG.applyE (fun r g => (P *
         (WalksG.Kp Δ (H r) * Gl r * H r)) g) l f) :=
@@ -143,11 +143,11 @@ theorem walk_fieldNorm_bound (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
     have hsum := sum_cubeRestrict hM hR q f (fun z => Real.exp (-(3 / 8 * dsf0 S * S.dF y.1 z.1)))
       (fun z => (Real.exp_pos _).le)
     have hterm : ∀ z ∈ ptsB hM hR q, Real.exp (-(3 / 8 * dsf0 S * S.dF y.1 z.1)) * nrmB S f z ≤
-        Real.exp (-(3 / 8 * dsf0 S / 2 * (scalarWalk hD RW (wideDom_univ S) q [] hq hc).dist y.1 z.1)) *
+        Real.exp (-(3 / 8 * dsf0 S / 2 * (scalarWalk hD RW Fact.out q [] hq hc).dist y.1 z.1)) *
           nrmB S f z := by
       intro z _
       refine mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) (nrmB_nonneg _ _)
-      have h1 := dist_single_le (ω := scalarWalk hD RW (wideDom_univ S) q [] hq hc) (by rfl) hy9 z.1
+      have h1 := dist_single_le (ω := scalarWalk hD RW Fact.out q [] hq hc) (by rfl) hy9 z.1
       have h2 := S.dF_nonneg y.1 z.1
       nlinarith
     simp only [List.length_nil, pow_zero, mul_one]
@@ -168,8 +168,8 @@ theorem walk_fieldNorm_bound (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
     have hch := chain_rate hM hR hme heM hD Φ.U hM₃ hm2 he hR₀ hwide hC₁ hLip hC₂ hSecond hB hCoef
       (r := 3 / 8 * dsf0 S) (c := c) (by positivity) (by linarith) hsumc q1 l'
       (fun z hz => hcube z (List.mem_cons_of_mem q hz)) f y
-      (fun y' => (scalarWalk hD RW (wideDom_univ S) q (q1 :: l') hq hc).dist y.1 y'.1)
-      (fun z _ => scalarWalk_isLow (wideDom_univ S) hM₃ (q1 :: l') q hq hc y z hy9)
+      (fun y' => (scalarWalk hD RW Fact.out q (q1 :: l') hq hc).dist y.1 y'.1)
+      (fun z _ => scalarWalk_isLow Fact.out hM₃ (q1 :: l') q hq hc y z hy9)
     have e1 : (q1 :: l').length = l'.length + 1 := rfl
     rw [e1, mul_assoc ((SequenceAverages.a0 S)⁻¹ * ffConst S N α' C₁ B₁ * aB S y)]
     exact mul_le_mul_of_nonneg_left hch hK0

@@ -29,7 +29,7 @@ open Lattices SeqDom SequenceAverages WalkBridge WalkLocal PartitionUnity Sequen
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine" => Site (SequenceAverages.N0 S)
@@ -140,9 +140,9 @@ lemma gwRho1_apply (U : Config N (SequenceAverages.N0 S)) {q : Cube S hM hR}
     (hq : (toDomainsDirichlet S hM hR hD).InD q) (f : Fine → Mat) :
     gwRho1 hG hM hR hme heM hD U q f = hmul (chiC hM hR (q := q))
       (blockSiteOp hG (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
-        (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U
+        (scalarCubeDir (S := S) hM hR hme heM hD q) U
         (hmul (fun z => 1 - chiC hM hR (q := q) z)
-          (CqD hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U (hmul (inC hM hR (q := q)) f)))) := by
+          (CqX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U (hmul (inC hM hR (q := q)) f)))) := by
   have hL : blockDirichletLocalInv hM hR hme heM hD hG U q =
       blockSiteInverse hG (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
         (scalarCubeDir (S := S) hM hR hme heM hD q) U := by
@@ -152,8 +152,7 @@ lemma gwRho1_apply (U : Config N (SequenceAverages.N0 S)) {q : Cube S hM hR}
         (scalarCubeDir (S := S) hM hR hme heM hD q) U := by
     unfold blockDirichletLocalOp; exact dite_eq_left hq
   unfold gwRho1
-  rw [Module.End.mul_apply, Module.End.mul_apply, Module.End.mul_apply, Module.End.mul_apply, hL, hX,
-    scalarCubeDir_univ hM hR hme heM hD hq]
+  rw [Module.End.mul_apply, Module.End.mul_apply, Module.End.mul_apply, Module.End.mul_apply, hL, hX]
   rfl
 
 omit [NeZero N] in
@@ -176,9 +175,9 @@ theorem gwRho1_HB_of_BB (U : Config N (SequenceAverages.N0 S)) {q : Cube S hM hR
     (hq : (toDomainsDirichlet S hM hR hD).InD q) {b θ : ℝ} (hb : 0 ≤ b)
     (hBB : BB (aB S) (dB S)
       (fun f => hmul (chiC hM hR (q := q)) (blockSiteOp hG (cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM)
-        (cubeD (S := S) hM hR (inD_of_inDdir S hM hR hD hq) hme heM) U
+        (scalarCubeDir (S := S) hM hR hme heM hD q) U
         (hmul (fun z => 1 - chiC hM hR (q := q) z)
-          (CqD hM hR (inD_of_inDdir S hM hR hD hq) hme heM hG U (hmul (inC hM hR (q := q)) f)))))
+          (CqX hM hR (inD_of_inDdir S hM hR hD hq) hme heM (scalarCubeDir (S := S) hM hR hme heM hD q) hG U (hmul (inC hM hR (q := q)) f)))))
       (nrmD S) (nrmD S) (chF hM hR (q := q)) (inF hM hR (q := q)) b 0 θ) :
     HasBlockBound (pointDataKind (N := N) (S := S)) pointDataKind U (gwRho1 hG hM hR hme heM hD U q) (enl q 4)
       b 0 θ := by

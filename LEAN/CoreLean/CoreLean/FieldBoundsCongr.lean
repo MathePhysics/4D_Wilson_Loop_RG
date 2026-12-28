@@ -1,7 +1,8 @@
 module
 
+public import CoreLean.SA1c
 public import CoreLean.DT2
-public import CoreLean.NearDerivDecay
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

@@ -1,11 +1,10 @@
 module
 
-public import CoreLean.ParamFieldH
-public import CoreLean.KindsNorms
-public import CoreLean.MW2e9
 public import CoreLean.LocalUnitsIIIFamily
+public import CoreLean.WalkAS7
+public import CoreLean.MW2e9
 public import CoreLean.KindsWeightedT
-public import CoreLean.WalkUnitsL2WDD
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
 
 @[expose] public section
 

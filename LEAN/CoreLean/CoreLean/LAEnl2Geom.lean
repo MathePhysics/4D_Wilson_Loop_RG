@@ -3,6 +3,7 @@ module
 public import CoreLean.LAVcons
 public import CoreLean.NearCubeGeom
 public import CoreLean.GridDG31
+public import CoreLean.WilsonLoop.Lattice.PlaqIn
 
 @[expose] public section
 

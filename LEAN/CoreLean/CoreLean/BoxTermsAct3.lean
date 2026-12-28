@@ -1,7 +1,8 @@
 module
 
+public import CoreLean.BoxTerms6
+public import CoreLean.BoxTerms8
 public import CoreLean.BoxTermsAct2
-public import CoreLean.BoxTerms9
 
 @[expose] public section
 

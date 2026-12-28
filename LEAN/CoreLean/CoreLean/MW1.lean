@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.BIS1
+public import CoreLean.WalkEnds0
+public import CoreLean.LW1b
 public import CoreLean.WalkTrip3
 
 @[expose] public section

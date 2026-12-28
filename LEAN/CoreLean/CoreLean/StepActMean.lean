@@ -491,10 +491,10 @@ namespace ActStep
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
-  (A : ActStep hG rM F hj hmw hC γ CD) {Sb : Set (Bd S n)} {Z₀ : Finset (scaleGrid S n).Idx}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD) {Sb : Set (Bd S n)} {Z₀ : Finset (scaleGrid S n).Idx}
 
 /-- A function on the bonds of `T^{(n)}` as a function on the bonds of the layers. -/
-def lif (_ : ActStep hG rM F hj hmw hC γ CD) (a : Fd N S n) : LBond (TT) → Mat := fun c =>
+def lif (_ : ActStep hG rM F hj hmw hC ΩD γ CD) (a : Fd N S n) : LBond (TT) → Mat := fun c =>
   ∑ b : Bd S n, if key S n b = c.1 then a b.1 b.2 else 0
 
 lemma lif_of_key (a : Fd N S n) {b : Bd S n} {c : LBond (TT)} (h : key S n b = c.1) : A.lif a c = a b.1 b.2 := by
@@ -678,7 +678,7 @@ section Main
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {rM : ℝ} {F : ActNums} {S : SeqDom} {n : ℕ} {hj : n + 1 ≤ S.k}
   {mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw} {γ CD : ℝ}
-  (A : ActStep hG rM F hj hmw hC γ CD) {Λ : Finset (scaleGrid S (n + 1)).Idx} {Sb : Set (Bd S n)}
+  {ΩD : Set (Tor (ellT S.L S.mT))} [Fact (S.IsWide ΩD)] (A : ActStep hG rM F hj hmw hC ΩD γ CD) {Λ : Finset (scaleGrid S (n + 1)).Idx} {Sb : Set (Bd S n)}
   {Pr : Type*} [NormedAddCommGroup Pr] [NormedSpace ℂ Pr] {𝓛 : Set Pr} {𝔸 : Type*} [NormedCommRing 𝔸] [NormedAlgebra ℂ 𝔸]
   {Gm : Type*} {κ E₀ εV εV' t : ℝ}
 

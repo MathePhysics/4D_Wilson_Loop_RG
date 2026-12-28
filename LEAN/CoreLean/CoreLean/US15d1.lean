@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.US15a
 public import CoreLean.US15c
 
 @[expose] public section
@@ -23,7 +24,7 @@ open Lattices SeqDom SequenceAverages WalkBridge WalkLocal PartitionUnity Sequen
 open Classical
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
-variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
+variable {S : SeqDom} {ΩD : Set (Tor (ellT S.L S.mT))} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine" => Site (SequenceAverages.N0 S)
@@ -31,11 +32,11 @@ local notation "F0" => Fine → Mat
 local notation "F1" => Form1 N (SequenceAverages.N0 S)
 local notation "E3" => Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
-local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+local notation "DD" => S.ef ⁻¹' ΩD
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 
 /-- **Part (i) on the local domains of the statement.** -/
-theorem use_i_target {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+theorem use_i_target {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
     {𝔔X : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {PX : Quad S N → Prop}
     (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (β : ℝ) {δu : ℝ} (hδu : 0 < δu)
     (hr : ∀ k : ℕ, k ≤ 3 → (S.toContSeq).r1 (1 / 4) (δu / 2 ^ k) ≤ RM ∧ (S.toContSeq).r1 (1 / 2) (δu / 2 ^ k) ≤ RM ∧
@@ -47,12 +48,16 @@ theorem use_i_target {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L 
     (hK : ∀ Φ, PX Φ → IsUnit (ckern (piF1 hG DD) (DeltaAD S hG (fun _ => True) logM Φ.U 1 DD (aC_ne S))))
     (hcfg : ∀ Φ, PX Φ → (∀ μ x, Φ.U μ x ∈ G.complexified) ∧
       (∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y, Wf S Φ.U y x ∈ G.complexified) ∧
-      IsUnit (DeltaC S Φ.U))
-    {θR BD2 BD BL Bt BP BC BG BF : ℝ}
+      IsUnit (CompressedInverse.ckern (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq Φ.U (Wf S Φ.U))))
+    (h2 : ∀ Φ, PX Φ → ∀ c ∈ BlockFormDirichlet.retainedLayerBonds S (S.ef '' (S.ef ⁻¹' ΩD)),
+      ContDiffAt ℂ 2 (remMap S (fun _ => True) logM Φ.U c) 0)
+    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    {θR BD2 BD BL Bt BP BC BG BF : ℝ} {Rop : Quad S N → F1 →L[ℂ] F1}
     -- `GΔ'_π` and `Δ^{(2)}` at `δ_u`
     {IRf : Type} {ωRf : IRf → RWalk hD RW} {KRf : IRf → Quad S N → _}
     (hRf : FamE hD RW G 𝔔X (fieldKind1 β) (fieldKind1 β) θR 0 δu PX ωRf KRf
-      (fun Φ => LinearMap.toContinuousLinearMap (gvD hG Φ ∘ₗ deltaPiD hG DD Φ)))
+      (fun Φ => Rop Φ))
+    (hRop : ∀ Φ, PX Φ → ∀ A, piF1 hG DD A = A → Rop Φ A = gvD hG ΩD Φ (deltaPiD hG DD Φ A))
     {ID2 : Type} {ωD2 : ID2 → RWalk hD RW} {KD2 : ID2 → Quad S N → _}
     (hD2 : FamE hD RW G 𝔔X sourceKind1 sourceKind1 BD2 (-2) δu PX ωD2 KD2
       (fun Φ => LinearMap.toContinuousLinearMap (delta2D hG DD Φ)))
@@ -60,7 +65,8 @@ theorem use_i_target {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L 
     {ID IL : Type} {ωD : ID → RWalk hD RW} {bD : ID → ℝ} {KD : ID → Quad S N → F0 →L[ℂ] F1}
     {ωL : IL → RWalk hD RW} {bL : IL → ℝ} {KL : IL → Quad S N → F1 →L[ℂ] F0}
     (hDf : IsWalkFamily G (fieldKind β) sourceKind1 𝔔X BD 0 (2 * δu) ωD bD KD)
-    (eD : ∀ Φ, PX Φ → IsWalkExpansion KD Φ (LinearMap.toContinuousLinearMap (D0L (aC S) Φ.U)))
+    (eD : ∀ Φ, PX Φ → IsWalkExpansion KD Φ
+      ((LinearMap.toContinuousLinearMap (D0L (aC S) Φ.U)).comp (sigD0 N hD)))
     (hLf : IsWalkFamily G (fieldKind1 β) (fieldLapKind β) 𝔔X BL 1 (2 * δu) ωL bL KL)
     (eL : ∀ Φ, PX Φ → IsWalkExpansion KL Φ (LinearMap.toContinuousLinearMap (lamD hG DD Φ)))
     -- the scalar walks (ii), `PX`, `𝒞_□` at `32δ_u`
@@ -81,9 +87,9 @@ theorem use_i_target {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L 
     {IW IW' : Type} {ωW : IW → RWalk hD RW} {bW : IW → ℝ} {KW : IW → Quad S N → F1 →L[ℂ] F1}
     {ωW' : IW' → RWalk hD RW} {bW' : IW' → ℝ} {KW' : IW' → Quad S N → E3 →L[ℂ] F1}
     (hW : IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔X BG 1 (2 * δu) ωW bW KW)
-    (eW : ∀ Φ, PX Φ → IsWalkExpansion KW Φ (LinearMap.toContinuousLinearMap (gvD hG Φ)))
+    (eW : ∀ Φ, PX Φ → IsWalkExpansion KW Φ (LinearMap.toContinuousLinearMap (gvD hG ΩD Φ)))
     (hW' : IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔X BF 1 (2 * δu) ωW' bW' KW') (hW'l : ∀ i, (ωW' i).last.2 = 0)
-    (eW' : ∀ Φ, PX Φ → IsWalkExpansion KW' Φ (LinearMap.toContinuousLinearMap (gvD hG Φ ∘ₗ fSource Φ.U)))
+    (eW' : ∀ Φ, PX Φ → IsWalkExpansion KW' Φ (LinearMap.toContinuousLinearMap (gvD hG ΩD Φ ∘ₗ fSource Φ.U)))
     {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} (h𝔔X : ∀ q r Φ, Φ ∈ 𝔔 q r → Φ ∈ 𝔔X q r)
     {P : Quad S N → Prop} (hPP : ∀ Φ, P Φ → PX Φ) {CI γ δI : ℝ} (hδI : δI ≤ δu / 16) :
     let BGP := gptB S N RW (32 * δu) Bt BP BC BG BF
@@ -115,26 +121,26 @@ theorem use_i_target {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L 
       ∀ Φ, P Φ →
         IsUnit (ckern (piF1 hG DD) (DeltaAD S hG (fun _ => True) logM Φ.U 1 DD (aC_ne S) -
           deltaPiD hG DD Φ - pcalTD hG DD Φ ∘ₗ delta2D hG DD Φ ∘ₗ pcalD hG DD Φ)) ∧
-        IsWalkExpansion KW Φ (LinearMap.toContinuousLinearMap (gvD hG Φ)) ∧
-        IsWalkExpansion KW' Φ (LinearMap.toContinuousLinearMap (gvD hG Φ ∘ₗ fSource Φ.U)) ∧
-        IsWalkExpansion KO Φ (LinearMap.toContinuousLinearMap (g1D hG DD Φ - gvD hG Φ)) ∧
-        IsWalkExpansion KO' Φ (LinearMap.toContinuousLinearMap ((g1D hG DD Φ - gvD hG Φ) ∘ₗ fSource Φ.U))) ∧
+        IsWalkExpansion KW Φ (LinearMap.toContinuousLinearMap (gvD hG ΩD Φ)) ∧
+        IsWalkExpansion KW' Φ (LinearMap.toContinuousLinearMap (gvD hG ΩD Φ ∘ₗ fSource Φ.U)) ∧
+        IsWalkExpansion KO Φ (LinearMap.toContinuousLinearMap (g1D hG DD Φ - gvD hG ΩD Φ)) ∧
+        IsWalkExpansion KO' Φ (LinearMap.toContinuousLinearMap ((g1D hG DD Φ - gvD hG ΩD Φ) ∘ₗ fSource Φ.U))) ∧
     FamE hD RW G 𝔔 sourceKind1 (fieldKind1 β) BO 1 (δu / 16) P ωO KO
-      (fun Φ => LinearMap.toContinuousLinearMap (g1D hG DD Φ - gvD hG Φ)) ∧
+      (fun Φ => LinearMap.toContinuousLinearMap (g1D hG DD Φ - gvD hG ΩD Φ)) ∧
     FamE hD RW G 𝔔 (divKind β) (fieldKind1 β) (BF + BO') 1 (δu / 16) P (Sum.elim ωW' ωO') (Sum.elim KW' KO')
       (fun Φ => LinearMap.toContinuousLinearMap (g1D hG DD Φ ∘ₗ fSource Φ.U)) ∧
     ∀ i, (Sum.elim ωW' ωO' i).last.2 = 0 := by
-  intro BGP BPc θ₁ BO BO' ωGP KGP ωPc KPc ωR1 KR1 ωO KO ωO' KO' hθ h1 h2 h3 h4
+  intro BGP BPc θ₁ BO BO' ωGP KGP ωPc KPc ωR1 KR1 ωO KO ωO' KO' hθ h1 hOγ h3 h4
   have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
   have dk := divKind_isBlockNorm (N := N) (S := S) β
   have hθ' : (S.toContSeq).c1 (1 / 2) (δu / 2 ^ 3) * countN2 S.L RW * θ₁ ≤ 1 / 2 := hθ
   obtain ⟨bO, bO', hO, hO', hO'l, ⟨b1, hU1⟩, ⟨b2, hU2⟩, hx⟩ :=
-    use_i_fams hG h28 hsep β hδu hr hr2 hlog2 hr32 hP hK hcfg hRf hD2 hDf eD hLf eL W hT3 eT3 hPf eP hCf hW eW hW'
+    use_i_fams hG h28 hsep β hδu hr hr2 hlog2 hr32 hP hK hcfg h2 hn hRf hRop hD2 hDf eD hLf eL W hT3 eT3 hPf eP hCf hW eW hW'
       hW'l eW' hθ'
   have r1 : δI ≤ δu / 16 := hδI
   refine ⟨⟨bO, bO',
     ((hO.mono_dom h𝔔X).mono_rate sk1.nonneg r1).mono_const h1,
-    ((hO'.mono_dom h𝔔X).mono_rate dk.nonneg r1).mono_const h2,
+    ((hO'.mono_dom h𝔔X).mono_rate dk.nonneg r1).mono_const hOγ,
     ⟨b1, ((hU1.mono_dom h𝔔X).mono_rate sk1.nonneg r1).mono_const h3⟩,
     ⟨b2, ((hU2.mono_dom h𝔔X).mono_rate dk.nonneg r1).mono_const h4⟩,
     fun Φ hΦ => ⟨(hx Φ (hPP Φ hΦ)).1, eW Φ (hPP Φ hΦ), eW' Φ (hPP Φ hΦ), (hx Φ (hPP Φ hΦ)).2.2.2.1,

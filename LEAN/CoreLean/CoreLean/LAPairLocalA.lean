@@ -2,6 +2,7 @@ module
 
 public import CoreLean.LAPairPotential
 public import CoreLean.LACritDefs
+public import CoreLean.LAPairKf3
 public import CoreLean.LAVconsLocalA
 
 @[expose] public section
@@ -92,7 +93,7 @@ theorem transA_agree (Tr : Site (SequenceAverages.N0 S) → Matˣ) {A₁ A₂ : 
 /-- **The potential of a pair depends on `A` on the bonds of `Y` only** (see the module documentation): the data of the
 terms are those of `localised_action_iii_pair`. -/
 theorem VpairQ_congr_A {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
-    (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+    {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
     {IH I0 IT : Type} {ωH : IH → RWalk hD RW}
     {KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT))}
     {ω0 : I0 → RWalk hD RW}

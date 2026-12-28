@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.SS7c
 public import CoreLean.FT1
 public import CoreLean.FarTerms
 
@@ -36,7 +37,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 theorem line_quads {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} {Q : PairSetting hG S} {j : ℕ}
     {X : Set (Tor (ellT S.L S.mT))} {α₀ α₁ α₂ : ℝ} (hα₂ : 0 ≤ α₂) {q : PairOn (N := N) S X}
     {U : SupportedConfig S (fineSet S X) N} {A' : XBonds S X → Mat}
-    (hq : PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) q U A')
+    {𝔡 : TermDomain Q j α₀ α₁} (hq : 𝔡.ArgRep X q U A')
     {A₀ δA : Form1 N (SequenceAverages.N0 S)} (hA₀ : ∀ μ x, A₀ μ x ∈ G.lieC) (hδA : ∀ μ x, δA μ x ∈ G.lieC)
     {ψ₀ δψ : Form0 N (SequenceAverages.N0 S)} (hψ₀ : ∀ y, ψ₀ y ∈ G.lieC) (hδψ : ∀ y, δψ y ∈ G.lieC) {r : ℝ}
     (hr : 0 < r)
@@ -52,11 +53,11 @@ theorem line_quads {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} {Q : PairSe
     (k4 : sp S.L S.k j ^ 2 * sup0On S X (((r : ℝ) : ℂ) • δψ) ≤ α₂ / 3)
     (k5 : sp S.L S.k j ^ 2 * holder0On S X j (supportedConfigValue S (fineSet S X) U) Q.βd (((r : ℝ) : ℂ) • δψ) ≤
       α₂ / 3) :
-    ∀ t : ℂ, ‖t‖ < 2 * r → (q, A₀ + t • δA, ψ₀ + t • δψ) ∈ shiftQuads Q j X α₀ α₁ α₂ := by
+    ∀ t : ℂ, ‖t‖ < 2 * r → (q, A₀ + t • δA, ψ₀ + t • δψ) ∈ shiftQuadsAt 𝔡 X U α₂ := by
   intro t ht
   obtain ⟨l1, l2, l3, l4, l5⟩ := shift_domain_line S (supportedConfigValue S (fineSet S X) U) Q.βd A₀ δA ψ₀ δψ hr
     h1 h2 h3 h4 h5 k1 k2 k3 k4 k5 t
-  refine ⟨U, A', hq, fun μ x => (G.lieCSubmodule hG).add_mem (hA₀ μ x) ((G.lieCSubmodule hG).smul_mem t (hδA μ x)),
+  refine ⟨A', hq, fun μ x => (G.lieCSubmodule hG).add_mem (hA₀ μ x) ((G.lieCSubmodule hG).smul_mem t (hδA μ x)),
     fun y => (G.lieCSubmodule hG).add_mem (hψ₀ y) ((G.lieCSubmodule hG).smul_mem t (hδψ y)),
     α₂ / 3 + ‖t‖ * (α₂ / 3) / r, ?_, l1, l2, l3, l4, l5⟩
   have : ‖t‖ * (α₂ / 3) / r ≤ 2 * (α₂ / 3) := by
@@ -71,10 +72,10 @@ theorem far_term_bound (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
     ∃ a₆ c₁₅ : ℝ, 0 < a₆ ∧ 0 < c₁₅ ∧ ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ →
       Q.P.ϱ ≤ Q.layer.ϱb → 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM →
     ∀ {j : ℕ}, j ≤ S.k → ∀ {α₀ α₁ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ → α₀ ≤ a₆ → α₁ ≤ a₆ →
-    ∀ {E₀ κ : ℝ} (T : RegularTerms Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
+    ∀ {E₀ κ : ℝ} (T : OldFamily Q j α₀ α₁ E₀ κ) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
     ∀ {z : Tor (ellT S.L S.mT)}, z ∈ S.TL j ∩ X →
     ∀ {q : PairOn (N := N) S X} {U : SupportedConfig S (fineSet S X) N} {A' : XBonds S X → Mat},
-      PairSpaceRep Q j X (α₀ / 2) (α₁ / 2) (α₀ / 2) q U A' →
+      T.dom.ArgRep X q U A' →
     ∀ (A₀ δA : Form1 N (SequenceAverages.N0 S)), (∀ μ x, A₀ μ x ∈ G.lieC) → (∀ μ x, δA μ x ∈ G.lieC) →
     ∀ (ψ₀ δψ : Form0 N (SequenceAverages.N0 S)), (∀ y, ψ₀ y ∈ G.lieC) → (∀ y, δψ y ∈ G.lieC) →
     ∀ {r : ℝ}, 0 < r →
@@ -98,7 +99,7 @@ theorem far_term_bound (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
   refine ⟨a₆, c₁₅, ha₆, hc₁₅, ?_⟩
   intro S Q hSL hSame hϱ hM j hjk α₀ α₁ hα₀ hα₁ hα₀a hα₁a E₀ κ T X hX z hz q U A' hq A₀ δA hA₀ hδA ψ₀ δψ hψ₀ hδψ r
     hr h1 h2 h3 h4 h5 k1 k2 k3 k4 k5
-  obtain ⟨hB, hH⟩ := hST S Q hSL hSame hϱ hM hjk hα₀ hα₁ hα₀a hα₁a T hX hz
+  obtain ⟨hB, hH, -⟩ := hST S Q hSL hSame hϱ hM hjk hα₀ hα₁ hα₀a hα₁a T hX hz
   have hα₂ : 0 ≤ c₁₅ * min α₀ α₁ := mul_nonneg hc₁₅.le (le_min hα₀ hα₁)
   -- the quadruples of the disc `|t| < 2r`
   have hquad := line_quads hα₂ hq hA₀ hδA hψ₀ hδψ hr h1 h2 h3 h4 h5 k1 k2 k3 k4 k5
@@ -106,7 +107,7 @@ theorem far_term_bound (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
   have hpd := hH (isOpen_polydisc (m := 1) (fun _ => 0) (fun _ => 2 * r)) (fun _ => q) (fun w => A₀ + w 0 • δA)
     (fun w => ψ₀ + w 0 • δψ) (differentiableOn_const _)
     ((differentiable_const _).add ((differentiable_apply 0).smul_const δA)).differentiableOn
-    ((differentiable_const _).add ((differentiable_apply 0).smul_const δψ)).differentiableOn
+    ((differentiable_const _).add ((differentiable_apply 0).smul_const δψ)).differentiableOn U
     (fun w hw => hquad (w 0) (by simpa using hw 0))
   have hdisc : DifferentiableOn ℂ (fun t : ℂ => T.E X (movedPair S hG q (A₀ + t • δA) (ψ₀ + t • δψ)) z)
       (ball 0 (2 * r)) := by
@@ -123,7 +124,7 @@ theorem far_term_bound (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.ma
     exact closedBall_subset_ball (by linarith only [hr])
   refine FarTerms.far_term hr hcl fun t ht => ?_
   have hts : ‖t‖ = r := by simpa using ht
-  exact (hB _ (hquad t (by rw [hts]; linarith only [hr]))).2
+  exact (hB _ ⟨U, hquad t (by rw [hts]; linarith only [hr])⟩).2
 
 end RetainedSmallField
 end CoreLean

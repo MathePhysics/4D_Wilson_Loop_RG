@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LACubeMoved
 public import CoreLean.LACubeB
 
 @[expose] public section

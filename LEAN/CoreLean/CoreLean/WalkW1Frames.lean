@@ -48,7 +48,7 @@ theorem frames_of_admissible (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
         21 * L ≤ S.L ^ (e - m') → 10 * S.L ^ S.mM < S.L ^ S.mT →
         21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
         S.toContSeq.r1 (3 / 8) (dsf0 S) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-        ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) (cw : ℝ), 0 < cw →
+        ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (SFBounds.WideDom S (S.ef ⁻¹' ΩD))] (cw : ℝ), 0 < cw →
           864 * (S.L : ℝ) ^ 6 * (2 * cw) ≤ 1 → 486 * (S.L : ℝ) ^ 6 * (2 * cw) ≤ a →
         ∀ (RW : ℕ) (ω : RWalk hD RW) (Φ : Quad S N),
           Admissible hD RW (Qw (hM := hM) (hR := hR) (N := N) G cw) ω.X Φ →
@@ -61,7 +61,7 @@ theorem frames_of_admissible (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
             CubeFrame hM hR hme heM hD Φ.U (18 * (S.L : ℝ) ^ 2 * (0 + 27 * (S.L : ℝ) ^ 4 * (2 * cw))) c.1 := by
   obtain ⟨m₀, hm₀, a, ha, hF⟩ := frame_walk_data (N := N) G hGc hG hconn L hL
   refine ⟨m₀, hm₀, a, ha, ?_⟩
-  intro S hSL hM hR e m' hme heM he hm hRe hTor hRM21 hsumRM hD cw hcw h1 h2 RW ω Φ hΦ c hc hc0
+  intro S hSL hM hR e m' hme heM he hm hRe hTor hRM21 hsumRM ΩD hD hW cw hcw h1 h2 RW ω Φ hΦ c hc hc0
   obtain ⟨hcD, -⟩ := ω.mem c hc
   have hX : enl c.1 (0 + 9) ⊆ ω.X := by
     intro x hx

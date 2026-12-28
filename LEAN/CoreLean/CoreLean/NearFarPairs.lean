@@ -52,7 +52,7 @@ theorem far_pairs_bound (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM → Q.βd ≤ Q.P.βb →
     ∀ {j : ℕ} (_ : 1 ≤ j) (hj : j ≤ S.k) (c : ZoneChart S Q univ j hj) {α₀ α₁ E₀ κ : ℝ},
       0 < α₀ → 0 < α₁ → 0 < E₀ → 2 ^ 9 * (6 * Real.log 2 + 1) + 3 ≤ κ →
-      ∀ T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ,
+      ∀ T : OldFamily (S := S) Q j α₀ α₁ E₀ κ,
       ∀ (Far : Set (Tor (ellT S.L S.mT)) → Prop) [DecidablePred Far] (Rr : ℝ),
       ∀ (B₁ B₂ : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG) (b b' : LBond (zoneT S Q univ j hj)),
         (∀ cb, B₁ cb ≠ 0 → cb = b) → (∀ cb, B₂ cb ≠ 0 → cb = b') →

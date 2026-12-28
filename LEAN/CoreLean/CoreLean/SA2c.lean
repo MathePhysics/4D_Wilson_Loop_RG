@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.SA2b
+public import CoreLean.WalkFamilies
+public import CoreLean.SA1d
 
 @[expose] public section
 

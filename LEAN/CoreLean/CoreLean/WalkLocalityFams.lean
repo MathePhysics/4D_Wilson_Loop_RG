@@ -51,6 +51,8 @@ lemma ofSetting_built (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k)
     (hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R)
     (hM' : 12 ≤ (walkSeq S' n mw hmw' hC').L ^ (walkSeq S' n mw hmw' hC').mM)
     (hR' : 12 * (walkSeq S' n mw hmw' hC').L ≤ (walkSeq S' n mw hmw' hC').R)
+    {ΩD : Set (Tor (ellT S.L S.mT))} {ΩD' : Set (Tor (ellT S'.L S'.mT))} (hWd : S.IsWide ΩD) (hWd' : S'.IsWide ΩD')
+    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) (hD' : GridDirichlet (walkSeq S' n mw hmw' hC') hM' hR' ΩD')
     (X : Set (Site (SequenceAverages.N0 (walkSeq S n mw hmw hC))))
     (τ : GridMap (walkSeq S n mw hmw hC) (walkSeq S' n mw hmw' hC') n X)
     (hO : ∀ x ∈ X, S.ef x ∈ S.Ω (n + 1)) (hO' : ∀ x ∈ X, S'.ef (τ.map x) ∈ S'.Ω (n + 1)) (e m' : ℕ)
@@ -58,7 +60,7 @@ lemma ofSetting_built (S S' : SeqDom) (n : ℕ) (hn : n < S.k) (hk : S'.k = S.k)
     (RW : ℕ) (hRW : 30 ≤ RW) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
     (hT : 10 * S.L ^ S.mM < S.L ^ S.mT) (hsz' : (20 + 2 * RW) * S'.L * S'.L ^ mw ≤ S'.L ^ S'.mM)
     (hT' : 10 * S'.L ^ S'.mM < S'.L ^ S'.mT) (hL5 : 5 ≤ S.L) (hmw4 : 4 ≤ mw) :
-    (ofSetting S S' n hn hk hL mw hmw hmw' hC hC' hR4 hR4' hM hR hM' hR' X τ hO hO' e m' hme heM heM' RW hRW hsz hT
+    (ofSetting S S' n hn hk hL mw hmw hmw' hC hC' hR4 hR4' hM hR hM' hR' hWd hWd' hD hD' X τ hO hO' e m' hme heM heM' RW hRW hsz hT
       hsz' hT' hL5 hmw4).Built :=
   ⟨fun _ => rfl, fun _ => rfl⟩
 

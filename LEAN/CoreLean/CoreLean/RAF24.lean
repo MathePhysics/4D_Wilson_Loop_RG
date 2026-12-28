@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.RAF23
+public import CoreLean.RAF2
 public import CoreLean.UnitLatticeIVIso
+public import CoreLean.RAF23
 
 @[expose] public section
 

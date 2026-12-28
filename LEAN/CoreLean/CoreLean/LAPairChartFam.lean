@@ -1,9 +1,8 @@
 module
 
-public import CoreLean.P3B26c
-public import CoreLean.SS6b
+public import CoreLean.LIIu
 public import CoreLean.LASpaceLayer
-public import CoreLean.LAStepChoice
+public import CoreLean.LAPairDef
 
 @[expose] public section
 
@@ -76,9 +75,9 @@ theorem exists_chart_family (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
     obtain ⟨-, -, e, -⟩ := hSame
     obtain ⟨-, -, h, -⟩ := hP₀
     rw [e]; omega
-  obtain ⟨hcol, hRM, hmT, hmM2⟩ := layerPair_TY_facts S n Q hn hRS hmc hMQ Y hY hR₂2 hϱ
+  obtain ⟨hcol, hRM, hmT, hmM2⟩ := layerPair_TY_facts S n Q hn hRS hmc hMQ Y hY _ (layerSupport_self _ _) hR₂2 hϱ
   obtain ⟨hUG, hA'l, hPl, hA0, hrepc⟩ := rep_layer_hyps_S S Q n hn hmc hRS hYZ hα₀.le c.rep
-  obtain ⟨hPl', hA0'⟩ := layerPair_hyps S n Q hn hRS hmc Y _ _ α₀ α₁ hPl hA0
+  obtain ⟨hPl', hA0'⟩ := layerPair_hyps S n Q hn hRS hmc Y Y _ _ α₀ α₁ hPl hA0
   have hTh : hS (TY) = hS R₀ := by
     change (S.L - 1) / 2 = (R₀.L - 1) / 2; rw [hSL]
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
@@ -95,7 +94,7 @@ theorem exists_chart_family (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed
   have hDan := HD _ hTh hmT _ hcol hRM _ hUG _ hA'l α₀ α₁ hα₀.le hα₁ sD0 sD1 hPl' hA0'
   obtain ⟨-, -, hBlie⟩ := HB (SY) Q.P Q.m₁_le Y hTh hcol hRM hmT _ hUG _ hA'l α₀ α₁ hα₀.le hα₁ sB0 sB1 hK2 hPl' hA0'
   have hV : restrictSupport (TY) (SeqDom.ef (TY) ⁻¹' Y) (pairConfig S q) = supportMove _ _ := funext fun b => (hrepc b).symm
-  obtain ⟨-, hL2⟩ := (HL S n Q hSL hSame hϱ hn hΩ2 hRS hmc hMQ Y hY α₀ α₁ hα₀ hα₁ hsm1 _ _ _ hUG hA'l hV hPl hA0).1
+  obtain ⟨-, hL2⟩ := (HL S n Q hSL hSame hϱ hn hΩ2 hRS hmc hMQ Y hY _ (layerSupport_self _ _) α₀ α₁ hα₀ hα₁ hsm1 _ _ _ hUG hA'l hV hPl hA0).1
   obtain ⟨-, hTan, -⟩ := hL2 c.chart
   have hBan := chart_deviation_analyticAt c.chart _ hV hDan
   have hFan := chart_field_analyticAt c.chart _ hV (hV ▸ hBlie) hBan

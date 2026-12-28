@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.NearTheta
 public import CoreLean.LP4Gb
+public import CoreLean.NearIdentity
+public import CoreLean.NearTheta
 
 @[expose] public section
 

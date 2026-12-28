@@ -1,6 +1,9 @@
 module
 
-public import CoreLean.BIW3
+public import CoreLean.BlockWalksLong
+public import CoreLean.BlockExtensionFinal
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

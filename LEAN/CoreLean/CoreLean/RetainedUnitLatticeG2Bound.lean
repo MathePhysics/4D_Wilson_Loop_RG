@@ -262,7 +262,7 @@ theorem near_gauge_step [NeZero N] (hGc : IsClosed G.mats) :
     have g3 : V μ' (x + unit _ ν') ∈ G.carrier := by rw [e2]; exact hGbond m2 (hboxm m2 hm2) μ'
     have g4 : V ν' x ∈ G.carrier := by rw [e0]; exact hGbond m0 (hboxm m0 hm0) ν'
     rw [gExt_plaq_eq V μ' ν' x g1 g2 g3 g4, e0]
-    refine near_plaq hG S hReg hU hα₀ hαε hRM5 hn _ hY ?_ μ' ν'
+    refine near_plaq hG S hReg (regularNear_of_regularField hG n hα₀ hU) hα₀ hαε hRM5 hn _ hY ?_ μ' ν'
     rw [hspL]
     nlinarith [hnear m0 (hboxm m0 hm0)]
   obtain ⟨A, hA, huG, -⟩ := hax (gExt G V) (gExt_isG G V) y κ (2 * α₀) hn8 (by positivity) hplaq hr

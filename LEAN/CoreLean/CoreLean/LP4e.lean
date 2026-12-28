@@ -1,6 +1,9 @@
 module
 
-public import CoreLean.LP4d
+public import CoreLean.LayerPairMainStatement
+public import CoreLean.P3B1
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

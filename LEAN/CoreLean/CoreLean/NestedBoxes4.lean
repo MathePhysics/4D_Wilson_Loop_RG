@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.NestedBoxes3
 public import CoreLean.NearSum
+public import CoreLean.BoxData1
 
 @[expose] public section
 

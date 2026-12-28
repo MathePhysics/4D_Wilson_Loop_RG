@@ -29,7 +29,7 @@ variable {N : ℕ} [NeZero N]
 section Reindex
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-  {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+  {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
 
 /-- The link of `ω_Y(κ)` with a chain of `ω_𝒵ω_Y` is the link with the first walk `ω_𝒵`. -/
 lemma pb_chain_link {IY IZ : Type} (ωY : IY → RWalk hD RW) (ωZ : IZ → RWalk hD RW) (κ : IY)

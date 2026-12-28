@@ -3,6 +3,7 @@ module
 public import CoreLean.DA3
 public import CoreLean.LAConstituents
 public import CoreLean.LAPhiBoxTransport
+public import CoreLean.UnitLatticeIVIsoPairs
 
 @[expose] public section
 

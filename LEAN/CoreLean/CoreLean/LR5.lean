@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.LR4
 public import CoreLean.LP4a
+public import CoreLean.LR3
+public import CoreLean.LR4
 
 @[expose] public section
 

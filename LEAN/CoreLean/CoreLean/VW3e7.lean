@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.VW3e6
+public import CoreLean.WalkTA6f
+public import CoreLean.VW1b
 
 @[expose] public section
 

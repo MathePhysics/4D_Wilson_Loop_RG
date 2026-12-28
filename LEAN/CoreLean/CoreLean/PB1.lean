@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.LW2b
+public import CoreLean.VW4f1
+public import CoreLean.LW1c
 
 @[expose] public section
 
@@ -189,11 +190,9 @@ def PerturbedBlockInverseStatementT : Prop :=
     (fun w Φ => (KY w.1.1 Φ).comp (w.1.2.foldr (fun t T => (KW t Φ).comp T) (ContinuousLinearMap.id ℂ E)))
   (∃ b' : IY ⊕ JP → ℝ, IsWalkFamily G (dataKind S) (dataKind S) 𝔔
       (Cinv * (1 + (S.toContSeq).c1 (1 / 4) (δD / 4))) (-2) (δD / 8) (Sum.elim ωY (pbJPW ωY ωZ)) b' Kfam) ∧
-    ∀ (Φ : Quad S N) (Yop Yinv Zop : E →L[ℂ] E), Admissible hD RW 𝔔 Set.univ Φ →
-      Yop.comp Yinv = ContinuousLinearMap.id ℂ E → Yinv.comp Yop = ContinuousLinearMap.id ℂ E →
-      IsWalkExpansion KY Φ Yinv → IsWalkExpansion KZ Φ Zop →
-      ∃ Inv : E →L[ℂ] E, (Yop + Zop).comp Inv = ContinuousLinearMap.id ℂ E ∧
-        Inv.comp (Yop + Zop) = ContinuousLinearMap.id ℂ E ∧ IsWalkExpansion Kfam Φ Inv
+    ∀ (T : Set (SequenceIndex.LBond S)) (Φ : Quad S N) (Yop Yinv Zop : E →L[ℂ] E), Admissible hD RW 𝔔 Set.univ Φ →
+      IsInvOn T Yop Yinv → IsWalkExpansion KY Φ Yinv → IsWalkExpansion KZ Φ Zop →
+      ∃ Inv : E →L[ℂ] E, IsInvOn T (Yop + Zop) Inv ∧ IsWalkExpansion Kfam Φ Inv
 
 section Neg
 
@@ -238,17 +237,78 @@ lemma pb_small {c x : ℝ} (hc : 1 ≤ c) (h : c * x ≤ 1 / 2) : x ≤ 1 / 2 :=
       _ ≤ 1 / 2 := h
   · linarith
 
-/-- The algebra of the inverse: `(Y + 𝒵)⁻¹ = Y⁻¹(1 + 𝒵Y⁻¹)⁻¹`, two-sided. -/
-lemma pb_inverse {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {Yop Yinv Zop Inv' : E →L[ℂ] E}
-    (hYY1 : Yop * Yinv = 1) (hYY2 : Yinv * Yop = 1) (h1 : (1 - -(Zop * Yinv)) * Inv' = 1)
-    (h2 : Inv' * (1 - -(Zop * Yinv)) = 1) :
-    (Yop + Zop) * (Yinv * Inv') = 1 ∧ (Yinv * Inv') * (Yop + Zop) = 1 := by
-  rw [sub_neg_eq_add] at h1 h2
-  refine ⟨?_, ?_⟩
-  · rw [← mul_assoc, add_mul, hYY1]
-    exact h1
-  · have hYZ : Yop + Zop = (1 + Zop * Yinv) * Yop := by rw [add_mul, one_mul, mul_assoc, hYY2, mul_one]
-    rw [hYZ, mul_assoc, ← mul_assoc Inv', h2, one_mul, hYY2]
+/-- The algebra of the inverse on the range of a projection `r`: if `y'` is the inverse of `ryr` there, then
+`y'(1 + zy')⁻¹` is the inverse of `r(y + z)r` there. -/
+lemma pb_inverse_on {R : Type*} [Ring R] {r y y' z w : R} (hr : r * r = r) (h1 : r * (y * r) * y' = r)
+    (h2 : y' * (r * (y * r)) = r) (h3 : y' = r * (y' * r)) (w1 : (1 - -(z * y')) * w = 1)
+    (w2 : w * (1 - -(z * y')) = 1) :
+    r * ((y + z) * r) * (y' * w) = r ∧ y' * w * (r * ((y + z) * r)) = r ∧ y' * w = r * (y' * w * r) := by
+  rw [sub_neg_eq_add] at w1 w2
+  have hl : r * y' = y' := by rw [h3, ← mul_assoc, hr]
+  have hrr : y' * r = y' := by rw [h3, mul_assoc, mul_assoc, hr]
+  -- `w(1 - r) = 1 - r`, hence `y'wr = y'w`
+  have hw : w * (1 - r) = 1 - r := by
+    have h : (1 + z * y') * (1 - r) = 1 - r := by
+      rw [add_mul, one_mul, mul_assoc, mul_sub, mul_one, hrr, sub_self, mul_zero, add_zero]
+    calc w * (1 - r) = w * ((1 + z * y') * (1 - r)) := by rw [h]
+      _ = 1 - r := by rw [← mul_assoc, w2, one_mul]
+  have hyw : y' * w * r = y' * w := by
+    have h : y' * (w * (1 - r)) = 0 := by rw [hw, mul_sub, mul_one, hrr, sub_self]
+    rw [mul_sub, mul_one, mul_sub, sub_eq_zero, ← mul_assoc] at h
+    exact h.symm
+  refine ⟨?_, ?_, ?_⟩
+  · calc r * ((y + z) * r) * (y' * w) = (r * (y * r) * y' + r * (z * (r * y'))) * w := by noncomm_ring
+      _ = r * ((1 + z * y') * w) := by rw [h1, hl]; noncomm_ring
+      _ = r := by rw [w1, mul_one]
+  · have h : (1 + z * y') * (r * (y * r)) = r * (y * r) + z * r := by rw [add_mul, one_mul, mul_assoc, h2]
+    calc y' * w * (r * ((y + z) * r)) = y' * w * r * ((y + z) * r) := by rw [mul_assoc (y' * w) r]
+      _ = y' * w * r * (r * (y * r) + z * r) := by
+          rw [add_mul, mul_add, mul_add, mul_assoc (y' * w) r (r * (y * r)), ← mul_assoc r r, hr,
+            mul_assoc (y' * w) r (y * r)]
+      _ = y' * (w * ((1 + z * y') * (r * (y * r)))) := by rw [hyw, h, mul_assoc]
+      _ = r := by rw [← mul_assoc w, w2, one_mul, h2]
+  · rw [hyw, ← mul_assoc, hl]
+
+/-- **The inverse on a set of bonds is stable under a perturbation**: `Y⁻¹(1 + 𝒵Y⁻¹)⁻¹` is the inverse of `Y + 𝒵` there. -/
+lemma IsInvOn.perturb {T : Set (SequenceIndex.LBond S)}
+    {Yop Yinv Zop Inv' : (SequenceIndex.LBond S → Mat) →L[ℂ] (SequenceIndex.LBond S → Mat)} (h : IsInvOn T Yop Yinv)
+    (h1 : (1 - -(Zop * Yinv)) * Inv' = 1) (h2 : Inv' * (1 - -(Zop * Yinv)) = 1) :
+    IsInvOn T (Yop + Zop) (Yinv.comp Inv') := by
+  obtain ⟨k1, k2, k3⟩ := pb_inverse_on (r := restrBonds (N := N) T) (y := Yop) (y' := Yinv) (z := Zop) (w := Inv')
+    (restr_restr subset_rfl).1 h.right h.left h.supp h1 h2
+  exact ⟨k1, k2, k3⟩
+
+/-- **The inverse of an operator on the functions on a set of bonds**, zero on the functions off it. -/
+def invOn (T : Set (SequenceIndex.LBond S)) (A : (SequenceIndex.LBond S → Mat) →L[ℂ] (SequenceIndex.LBond S → Mat)) :
+    (SequenceIndex.LBond S → Mat) →L[ℂ] (SequenceIndex.LBond S → Mat) :=
+  Ring.inverse (restrBonds T * (A * restrBonds T) + (1 - restrBonds T)) * restrBonds T
+
+/-- `invOn T A` is the inverse in the sense of `IsInvOn`, if there is one. -/
+lemma IsInvOn.invOn_eq {T : Set (SequenceIndex.LBond S)}
+    {A Inv : (SequenceIndex.LBond S → Mat) →L[ℂ] (SequenceIndex.LBond S → Mat)} (h : IsInvOn T A Inv) :
+    invOn T A = Inv := by
+  set r := restrBonds (N := N) T
+  have hr : r * r = r := (restr_restr subset_rfl).1
+  have h1 : r * (A * r) * Inv = r := h.right
+  have h2 : Inv * (r * (A * r)) = r := h.left
+  have h3 : Inv = r * (Inv * r) := h.supp
+  have hl : r * Inv = Inv := by rw [h3, ← mul_assoc, hr]
+  have hrr : Inv * r = Inv := by rw [h3, mul_assoc, mul_assoc, hr]
+  have h11 : (1 - r) * (1 - r) = 1 - r := by rw [mul_sub, mul_one, sub_mul, one_mul, hr, sub_self, sub_zero]
+  have k1 : (r * (A * r) + (1 - r)) * (Inv + (1 - r)) = 1 := by
+    have e1 : r * (A * r) * (1 - r) = 0 := by rw [mul_sub, mul_one, mul_assoc, mul_assoc A, hr, sub_self]
+    have e2 : (1 - r) * Inv = 0 := by rw [sub_mul, one_mul, hl, sub_self]
+    rw [add_mul, mul_add, mul_add, h1, e1, e2, h11]
+    abel
+  have k2 : (Inv + (1 - r)) * (r * (A * r) + (1 - r)) = 1 := by
+    have e1 : Inv * (1 - r) = 0 := by rw [mul_sub, mul_one, hrr, sub_self]
+    have e2 : (1 - r) * (r * (A * r)) = 0 := by rw [← mul_assoc, sub_mul, one_mul, hr, sub_self, zero_mul]
+    rw [add_mul, mul_add, mul_add, h2, e1, e2, h11]
+    abel
+  let u : ((SequenceIndex.LBond S → Mat) →L[ℂ] (SequenceIndex.LBond S → Mat))ˣ := ⟨_, _, k1, k2⟩
+  have hu : Ring.inverse (r * (A * r) + (1 - r)) = Inv + (1 - r) := Ring.inverse_unit u
+  show Ring.inverse (r * (A * r) + (1 - r)) * r = Inv
+  rw [hu, add_mul, hrr, sub_mul, one_mul, hr, sub_self, add_zero]
 
 /-- **`lem:perturbed-block-inverse`** (core l. 10355), repaired. -/
 theorem perturbed_block_inverse_T : PerturbedBlockInverseStatementT hD RW G := by
@@ -334,14 +394,13 @@ theorem perturbed_block_inverse_T : PerturbedBlockInverseStatementT hD RW G := b
       show (ωY w.1.1).cubes ++ _ = _
       congr 2
       exact List.map_congr_left fun t _ => hcW t
-  · intro Φ Yop Yinv Zop hΦ hYY1 hYY2 hYx hZx
+  · intro T Φ Yop Yinv Zop hΦ hYY hYx hZx
     have hWx : IsWalkExpansion KW Φ (-(Zop.comp Yinv)) := fun f => by
       have := (hxW Φ Zop Yinv hΦ hZx hYx f).neg
       simpa only [KW, ContinuousLinearMap.neg_apply] using this
     obtain ⟨Inv', h1, h2, hprod⟩ := hx3 Φ _ hΦ hWx
     have hPx := (hxP Φ Yinv _ hΦ hYx hprod).equiv e
-    obtain ⟨i1, i2⟩ := pb_inverse (Yop := Yop) (Yinv := Yinv) (Zop := Zop) (Inv' := Inv') hYY1 hYY2 h1 h2
-    refine ⟨Yinv.comp Inv', i1, i2, ?_⟩
+    refine ⟨Yinv.comp Inv', hYY.perturb h1 h2, ?_⟩
     have hsum := hYx.sum hPx
     have heq : Yinv + Yinv.comp (Inv' - ContinuousLinearMap.id ℂ E) = Yinv.comp Inv' := by
       rw [ContinuousLinearMap.comp_sub, ContinuousLinearMap.comp_id]

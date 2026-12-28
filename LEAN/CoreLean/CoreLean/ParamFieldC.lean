@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.ParamBackground
 public import CoreLean.ParamFieldB
 
 @[expose] public section

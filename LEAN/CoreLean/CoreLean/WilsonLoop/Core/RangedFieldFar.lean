@@ -55,7 +55,7 @@ local notation "fT" => tKGt F.hme O.heM O.hD G hG F.hRW F.hRXW F.γb
 set_option hygiene false in
 local notation "gT" => wcells S n mw hmw' hC
 
-variable {O : StepObjs hG rM F hj hmw' hC Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
+variable {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (S.IsWide ΩD)] {O : StepObjs hG rM F hj hmw' hC ΩD Q U γ B κp c₁₂ C₁₉ a₃ a₅ αb C₁₇}
   {U' : Config N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC))}
   {v : Form1 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
     Form2 N (SequenceAverages.N0 (WalkFamilies.walkSeq S n mw hmw' hC)) ×
@@ -201,7 +201,7 @@ theorem rangedField_pairBounds_far {X₀ Z₀ : Finset (scaleGrid S n).Idx} {V :
   have hsp : sp S.L S.k n = (S.L : ℝ) ^ n * eta S.L S.k := rfl
   have key : ∀ x ∈ RetainedSmallField.fineSet S W, ∀ c : LBond (TT),
       rowsQ S n mw hmw' hC hG O.σ.cset O.σ.bset rM g (Quad.move U' v) A c ≠ 0 →
-      (d₀ : ℝ) / (S.L : ℝ) ^ n + 27 * ((TT).L ^ (TT).mM : ℕ) * ((n - (TT).toDomSeq.sc x - 1 : ℕ) : ℝ) ≤
+      (d₀ : ℝ) / (S.L : ℝ) ^ n + ((TT).R * (TT).L ^ (TT).mM : ℕ) * ((n - (TT).toDomSeq.sc x - 1 : ℕ) : ℝ) ≤
         dB (TT) (layerInitialCenter c) (blkPt x) := fun x hx c hc => by
     -- the first end of the bond lies within `a_n` of a point of `Ω_{n+1}`
     obtain ⟨b, hb, hbe⟩ := fromBO_center (hmw' := hmw') (hC := hC) hnum.RMT (rowsQ_fromBO hj hG O.σ.cset O.σ.bset
@@ -248,18 +248,15 @@ theorem rangedField_pairBounds_far {X₀ Z₀ : Finset (scaleGrid S n).Idx} {V :
     have hge := (TT).dF_ge_ball_add_layers hΩs hj.le (y := SmallFieldBlocks.bc (TT).toDomSeq x) (z := z₀) (r := d₀)
       (fun w hw => by rw [hΩn]; exact hin' w hw) (by rw [hΩn]; exact hz₀n) hyz
     rw [show dB (TT) (layerInitialCenter c) (blkPt x) = (TT).dF (SmallFieldBlocks.bc (TT).toDomSeq x) z₀ from (TT).dF_comm _ _]
-    refine le_trans (add_le_add le_rfl ?_) hge
     have hscb : (TT).toDomSeq.sc (SmallFieldBlocks.bc (TT).toDomSeq x) = (TT).toDomSeq.sc x := sc_bcB (S := TT) x
-    rw [hscb]
-    refine mul_le_mul_of_nonneg_right ?_ (Nat.cast_nonneg _)
-    have := hnum.R27
-    exact_mod_cast Nat.mul_le_mul_right _ this
-  have hF := (step_field_pairs hG (O.pf _) hnum.C₁₉_nonneg hL hnum.R27 (div_pos hnum.δ_pos (by norm_num)) hnum.r1 hnum.c1
+    rw [hscb] at hge
+    exact hge
+  have hF := (step_field_pairs hG (O.pf _) hnum.C₁₉_nonneg hL (div_pos hnum.δ_pos (by norm_num)) hnum.r1 hnum.c1
     hnum.β_nonneg hβ1 hLω (gT Z₀) h.gcells_subset U' (fun c => p (Function.invFun (gctr S n) c.1)) v h.lie h.skew hadm
     (fun c => hp _) _ (fun c => rowsProj_mem hG _ _) (h.small Z₀ subset_rfl)
     (rowsQ_support S n mw hmw' hC hj hnum.RM hnum.RMT hG O.σ.cset O.σ.bset (fun c hc => (O.σ_c c).1 hc)
       (fun b hb => (O.σ_b b).1 hb) rM g _ A)
-    hnum.Bb_nonneg (hnum.data _) hV A' (X := RetainedSmallField.fineSet S W) hin hsc hα0 hα hp'.eq hp'.sup hp'.grad).2
+    hnum.Bb_nonneg (hnum.data X₀ Z₀ h.adm) hV A' (X := RetainedSmallField.fineSet S W) hin hsc hα0 hα hp'.eq hp'.sup hp'.grad).2
     ((d₀ : ℝ) / (S.L : ℝ) ^ n) (by positivity) fun x hx c hc => key x hx c.val hc
   refine PairFieldBounds.toFieldBounds hj.le (mul_nonneg (mul_nonneg hη₀ (Real.exp_pos _).le) (pow_nonneg
       (mul_nonneg (by positivity) (Real.exp_pos _).le) _)) ⟨hF.form, hF.grad, hF.holder⟩

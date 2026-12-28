@@ -1,7 +1,9 @@
 module
 
-public import CoreLean.NearFarActions
+public import CoreLean.NearTorusIdent
+public import CoreLean.NearFnSplit
 public import CoreLean.NearDataMapDecomp
+public import CoreLean.NearFarActions
 
 @[expose] public section
 

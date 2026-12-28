@@ -1,11 +1,8 @@
 module
 
-public import CoreLean.BlockExtensionFinal
-public import CoreLean.BlockWalksLong
-public import CoreLean.WalkProductII
-public import CoreLean.WilsonLoop.Core.BlockSeminorm
-public import CoreLean.WilsonLoop.Core.WalkParameterBound
 public import Mathlib.Tactic.Monotonicity.Lemmas
+public import CoreLean.GridU17
+public import CoreLean.WilsonLoop.Core.BlockSeminorm
 
 @[expose] public section
 

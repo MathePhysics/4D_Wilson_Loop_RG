@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.VW3c7
 public import CoreLean.VW3d2
 
 @[expose] public section
@@ -34,7 +35,7 @@ variable {N : ℕ} [NeZero N] {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-variable (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)]
 
 /-- `h_□²A`, component by component. -/
 def hhA (q : Cube S hM hR) (A : Form1 N (SequenceAverages.N0 S)) : Form1 N (SequenceAverages.N0 S) :=

@@ -10,10 +10,11 @@ public import CoreLean.RetainedUnitCurrent
 
 BALABAN_CORE.tex, proof of `lem:step-field`(i): the bonds `c'` on which `𝔟` does not vanish are bonds of the layer `n`
 whose first ends are points of the layer `n`, `a_n‖𝔟(c')‖ ≤ ‖𝔟‖_{∞,(−1)}`; by `lem:distance`(ii) the weighted distance of
-such a first end from a point `y` at scale `j` is at least `RM·max{0, n − j − 1} ≥ 27M·max{0, n − j − 1}`
+such a first end from a point `y` at scale `j` is at least `RM·max{0, n − j − 1}`
 (`pow_sc_le_dF`); splitting `e^{−δ₅d} = e^{−½δ₅d}e^{−½δ₅d}` and summing one factor by `eq:summation` (`block_summation`),
 a point being the first end of at most four bonds of the layer `n` (`fiber_scale_card_le`), the right side of
-`eq:parameter-decay` is at most `4C₁₉c₁(½, δ₅)e^{112κ₁}‖𝔟‖_{∞,(−1)}ω_M^{max{0, n−j−1}}`, `ω_M = e^{−(27/2)δ₅M}`.
+`eq:parameter-decay` is at most `4C₁₉c₁(½, δ₅)e^{112κ₁}‖𝔟‖_{∞,(−1)}ω^{max{0, n−j−1}}`, `ω = e^{−½δ₅RM}`. The walk sequence has the
+separation `27M/M_w` and the block size `M_w`, so that there `ω = ω_M = e^{−(27/2)δ₅M}`, with the block size `M` of the step.
 * `fiber_scale_card_le`, `dB_ge_layers`, `step_field_sum_le`. -/
 
 open scoped Matrix.Norms.L2Operator
@@ -74,7 +75,7 @@ lemma dB_ge_layers (hL : 2 ≤ S.L) (y y' : Bp S) :
 open Classical in
 /-- **The sum of `eq:parameter-decay` for a function on the bonds of the layer `n`** (see the module
 documentation). -/
-theorem step_field_sum_le (hL : 2 ≤ S.L) (hRM : S.L ≤ S.R * S.L ^ S.mM) (h27 : 27 ≤ S.R) {δ₅ : ℝ} (hδ : 0 < δ₅)
+theorem step_field_sum_le (hL : 2 ≤ S.L) (hRM : S.L ≤ S.R * S.L ^ S.mM) {δ₅ : ℝ} (hδ : 0 < δ₅)
     (hr : S.toContSeq.r1 (1 / 2) δ₅ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)) {ι : Type*} [Fintype ι] (bond : ι → LBond S)
     (hinj : Function.Injective bond) (n : ℕ) (g : ι → ℝ) (hg : ∀ i, 0 ≤ g i)
     (hlayer : ∀ i, g i ≠ 0 → (bond i).scale = n ∧ (S.toDomSeq).sc (layerInitialCenter (bond i)).1 = n)
@@ -82,16 +83,12 @@ theorem step_field_sum_le (hL : 2 ≤ S.L) (hRM : S.L ≤ S.R * S.L ^ S.mM) (h27
     ∑ i ∈ Finset.univ.filter (fun i => g i ≠ 0),
         Real.exp (-(δ₅ * dB S (layerInitialCenter (bond i)) y)) * (bond i).ac * g i ≤
       4 * S.toContSeq.c1 (1 / 2) δ₅ * Bi *
-        Real.exp (-(27 / 2 * δ₅ * (S.L ^ S.mM : ℕ))) ^ (n - (S.toDomSeq).sc y.1 - 1) := by
+        Real.exp (-(1 / 2 * δ₅ * (S.R * S.L ^ S.mM : ℕ))) ^ (n - (S.toDomSeq).sc y.1 - 1) := by
   set m := n - (S.toDomSeq).sc y.1 - 1 with hm
-  set ω := Real.exp (-(27 / 2 * δ₅ * (S.L ^ S.mM : ℕ))) with hω
+  set ω := Real.exp (-(1 / 2 * δ₅ * (S.R * S.L ^ S.mM : ℕ))) with hω
   set F := Finset.univ.filter (fun i => g i ≠ 0) with hF
-  have hRM0 : (27 : ℝ) * (S.L ^ S.mM : ℕ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
-    push_cast; have : (27 : ℝ) ≤ S.R := by exact_mod_cast h27
-    have h0 : (0 : ℝ) ≤ (S.L : ℝ) ^ S.mM := by positivity
-    nlinarith only [this, h0]
   -- the distance from the layer `n`
-  have hd : ∀ i ∈ F, 27 * ((S.L ^ S.mM : ℕ) : ℝ) * m ≤ dB S (layerInitialCenter (bond i)) y := by
+  have hd : ∀ i ∈ F, ((S.R * S.L ^ S.mM : ℕ) : ℝ) * m ≤ dB S (layerInitialCenter (bond i)) y := by
     intro i hi
     have hgi := (Finset.mem_filter.mp hi).2
     have hsc := (hlayer i hgi).2
@@ -104,10 +101,7 @@ theorem step_field_sum_le (hL : 2 ≤ S.L) (hRM : S.L ≤ S.R * S.L ^ S.mM) (h27
     · have hm' : (m : ℝ) = (n : ℝ) - (S.toDomSeq).sc y.1 - 1 := by
         rw [hm]; push_cast [Nat.sub_sub, Nat.cast_sub hnj]; ring
       rw [hm']
-      have hpos : (0 : ℝ) ≤ (n : ℝ) - (S.toDomSeq).sc y.1 - 1 := by
-        have : ((S.toDomSeq).sc y.1 : ℝ) + 1 ≤ n := by exact_mod_cast hnj
-        linarith
-      nlinarith only [h1, hRM0, hpos]
+      exact h1
     · have : m = 0 := by rw [hm]; omega
       rw [this, Nat.cast_zero, mul_zero]; exact hd0
   -- the split of the exponential
@@ -122,8 +116,8 @@ theorem step_field_sum_le (hL : 2 ≤ S.L) (hRM : S.L ≤ S.R * S.L ^ S.mM) (h27
     have hω : Real.exp (-(δ₅ / 2 * d)) ≤ ω ^ m := by
       rw [hω, ← Real.exp_nat_mul]
       apply Real.exp_le_exp.2
-      have := hd i hi
-      nlinarith only [this, hδ]
+      have := mul_le_mul_of_nonneg_left (hd i hi) (half_pos hδ).le
+      linarith only [this]
     have hab : (bond i).ac * g i ≤ Bi := hB i
     have hab0 : 0 ≤ (bond i).ac * g i := mul_nonneg (bond i).ac_pos.le (hg i)
     rw [e]

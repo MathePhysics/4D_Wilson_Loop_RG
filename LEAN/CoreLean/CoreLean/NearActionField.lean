@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.NearActionBound
-public import CoreLean.NearDerivatives
+public import CoreLean.NearDerivNorm
 public import CoreLean.RAF14
+public import CoreLean.NearActionBound
 
 @[expose] public section
 

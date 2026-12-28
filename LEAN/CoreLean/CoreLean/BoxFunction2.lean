@@ -1,10 +1,9 @@
 module
 
+public import CoreLean.NearDerivatives
 public import CoreLean.BoxFunction1
 public import CoreLean.BoxRetainedOrbit
 public import CoreLean.NearActionInv
-public import CoreLean.NearFunctionDef
-public import CoreLean.NearTermCompare2
 
 @[expose] public section
 
@@ -67,7 +66,7 @@ theorem invReal_term (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
     ∀ (c : ZoneChart S Q Z j (hjn.trans hnk)) {X : Set (Tor (ellT S.L S.mT))}, IsLocDomain S j X →
       (∀ z ∈ X, ∀ w ∉ Z, gridSide S (S.L ^ S.mM) n / 2 ≤ dist z w) →
     ∀ {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-    ∀ (T : RegularTerms (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
+    ∀ (T : OldFamily (S := S) Q j α₀ α₁ E₀ κ), ∀ z ∈ S.TL j ∩ X,
       InvReal Q Z j (hjn.trans hnk) (min rI (cI * min α₀ α₁)) (nearTerm c T.E X z) := by
   classical
   obtain ⟨a₆, c₁₅, c₂₀, C₂₀, ha₆, hc₁₅, hc₂₀, -, hND⟩ := near_derivatives G hG hGc hconn R₀ P₀ hP₀
@@ -124,15 +123,16 @@ theorem invReal_term (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats
     hα'6 hα'6 (fun _ => 0) (fun _ _ => ⟨analyticAt_const, by simp⟩)
   rw [min_self] at hx
   have hp₁ : restrictPair S X (zoneE c (dataL hG _ B₁)) (current (aC S) hG (zoneE c (dataL hG _ B₁))) ∈
-      pairSpace₂ Q j X α₀ α₁ := by
+      T.dom.set X := by
     have hxB' : xNormF S X j Q.βd (liftForm hG (zoneHK c B₁)) ≤ c₁₅f * min α₀ α₁ :=
       (hx B₁ hq₁).trans (by rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right hqc hmn0.le)
-    have h := (hFT S Q hSL hSame hϱ hM (hjn.trans hnk) hα₀.le hα₁.le hα₀f hα₁f T X hXl z hz (zoneHK c B₁)
+    have h := (hFT S Q hSL hSame hϱ hM (hjn.trans hnk) hα₀ hα₁ hα₀f hα₁f T X hXl z hz (zoneHK c B₁)
       (fieldBounds_of_xNormF S hxB')).1
     rw [zoneE_eq c (by rw [hCdQ]; exact hr₁.trans_le (min_le_right _ _))]
     exact h
   exact term_gauge_of_bonds S T hXl hz (zoneE c (dataL hG _ B₁)) (zoneE c (dataL hG _ B₂)) w hwG hComplex hYW
     (interior_of_far S Q hM (hj1.trans hjn) hfar) hp₁
+    (zoneE_pair_real c X (by rw [hCdQ]; exact hr₁.trans_le (min_le_right _ _)) hB₁)
 
 open Classical in
 /-- **The invariance of the action terms** (see the module documentation). -/

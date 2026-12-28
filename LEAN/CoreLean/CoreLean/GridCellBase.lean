@@ -2,6 +2,7 @@ module
 
 public import CoreLean.ParamLocR
 public import CoreLean.GridMaps
+public import CoreLean.NearGraph
 
 @[expose] public section
 

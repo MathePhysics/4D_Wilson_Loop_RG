@@ -136,7 +136,7 @@ theorem Gs_lap_of_dir [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {X : Fin 4
   simp only [e]
   exact key
 
-/-- **`thm:small-field`(viii) for `Δ_𝐔G`, on the torus**: with the hypotheses of `Gs_bounds_dir`,
+/-- **`thm:small-field`(viii) for `Δ_𝐔G`, on a wide Dirichlet domain `Ω_D`**: with the hypotheses of `Gs_bounds_dir`,
 `|Δ_𝐔GJ(z)| ≤ C_Δe^{-(7/8)δ₁d(y, y')}F` for `J` supported in `Δ̃(y')`, `|J| ≤ F`, `z ∈ Δ(y)`, with
 `C_* = CsV + 81C_𝒵α₁L⁴ + 6912NL²`. -/
 theorem Gs_lap_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :

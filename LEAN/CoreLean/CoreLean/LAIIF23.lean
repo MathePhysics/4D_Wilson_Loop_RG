@@ -1,6 +1,9 @@
 module
 
-public import CoreLean.LAIIF21
+public import CoreLean.LASpaceTransport
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
+public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
+public import Mathlib.Topology.UniformSpace.Ascoli
 
 @[expose] public section
 

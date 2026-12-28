@@ -5,10 +5,10 @@ public import CoreLean.SBW61
 
 @[expose] public section
 
-/-! # The statement of `lem:scalar-block-inverse-walks` at `Ω_D = 𝕋`
+/-! # The statement of `lem:scalar-block-inverse-walks` on a wide Dirichlet domain `Ω_D`
 
 BALABAN_CORE.tex, l. 9922–9928. `ScalarBlockInverseWalksStatementT` is the first clause of `WalkStructureStatement`
-(`WalkLemmaStatements.lean`) with the torus as the Dirichlet domain (decision (A) of the plan of §10, as for
+(`WalkLemmaStatements.lean`) with a wide Dirichlet domain (`IsWide`, as for
 `SupWalksStatementT`), in the setting of `lem:scalar-walk-expansion` as `SupWalksStatementT` states it:
 * the hypothesis `c₁N''θ_C ≤ ½`, which the core states to hold "for `M_w` larger than a number which depends on `L` and
   `G` only", is the threshold `m_w ≤ m_M` of the block size `M_w = L^{m_M}`; since `N''` grows with `R_W`, the radius
@@ -32,7 +32,7 @@ open Lattices SeqDom SequenceAverages WalkBridge WalkLocal PartitionUnity SmallF
 variable {N : ℕ} [NeZero N]
 
 open Classical in
-/-- **`lem:scalar-block-inverse-walks`** (core l. 9922) at `Ω_D = 𝕋`: the family of walk terms on `𝔔_w`, as maps of
+/-- **`lem:scalar-block-inverse-walks`** (core l. 9922) on a wide Dirichlet domain `Ω_D`: the family of walk terms on `𝔔_w`, as maps of
 data, of the proof (the walks `sbiWalk`, the terms `sbiOp` formed with the families `supKA`, `supKG` of
 `lem:sup-walks` and the walks `(□, 0)`, `(□, 2)` of one cube), with the constants `(2B_sf, -4, 2^{-8}δ_sf)`, is an
 expansion of `(Q'G'²Q'^*)^{-1}` at every admissible quadruple on `T^{(0)}` whose configuration is as in `thm:walks`. -/
@@ -45,12 +45,12 @@ def ScalarBlockInverseWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Pro
     (∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
     21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
   27 * ((20 + 2 * RW) * S.L) ≤ S.R →
-  ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
+  ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD) [Fact (S.IsWide ΩD)],
   let 𝔔 := Qw (hM := hM) (hR := hR) (N := N) G cw
-  let D := S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+  let D := S.ef ⁻¹' ΩD
   let Cinv := fun U : Config N (SequenceAverages.N0 S) =>
     LinearMap.toContinuousLinearMap (blockSiteInverse hG S D U)
-  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ aw Φ.U
+  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S ΩD aw Φ.U
   ∃ b : SbiIdx hD (supWalk hD RW) (supWalk hD RW) (cubeWalk hD RW 0 (Nat.zero_le _)) (cubeWalk hD RW 2 hRW)
       (cubeWalk hD RW 2 hRW) (cubeWalk hD RW 0 (Nat.zero_le _)) (cubeWalk hD RW 0 (Nat.zero_le _)) → ℝ,
     IsWalkFamily G pointDataKind pointDataKind 𝔔 (2 * Bsf) (-4) (δsf / 2 ^ 8)

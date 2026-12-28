@@ -50,15 +50,14 @@ def UnitSecondEntryStatementT'' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
     (hme : m' + 1 ≤ e) (heM : e + 1 ≤ (walkSeq S n mw' hmw hC).mM),
     WalkSetting R₀ m₀ e₀ mw Mst (walkSeq S n mw' hmw hC) e m' →
     27 * ((20 + 2 * RW) * (walkSeq S n mw' hmw hC).L) ≤ (walkSeq S n mw' hmw hC).R →
-  ∀ (hD : GridDirichlet (walkSeq S n mw' hmw hC) hM hR
-    (Set.univ : Set (Tor (ellT (walkSeq S n mw' hmw hC).L (walkSeq S n mw' hmw hC).mT)))),
+  ∀ {ΩD : Set (Tor (ellT (walkSeq S n mw' hmw hC).L (walkSeq S n mw' hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw' hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
   ∀ Sb : Set (Fin 4 × Site (nn (hS S) S.mT S.k n)), Sb ⊆ bStarO S n →
   USEAt mw' hmw hC hG hD hme heM RW RX (two_le_200L R₀) (by show 50 * R₀.L ≤ 200 * R₀.L; omega)
     ccube cE cGam cGam' γ β aw rM γr CinvU θU CI δI Sb γb
 
 
 open Classical in
-/-- **`lem:unit-second-entry`** (core l. 10780) on the torus. -/
+/-- **`lem:unit-second-entry`** (core l. 10780) on a wide Dirichlet domain `Ω_D`. -/
 theorem unit_second_entry_T'' {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) : UnitSecondEntryStatementT'' G hG := by
   intro R₀ h28 β hβ0 hβ1

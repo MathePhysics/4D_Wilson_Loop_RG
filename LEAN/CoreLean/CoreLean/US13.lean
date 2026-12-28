@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.US12d
+public import CoreLean.UnitFormGammaFamily
+public import CoreLean.US10b
 
 @[expose] public section
 
@@ -77,7 +78,7 @@ local notation "T" => walkSeq S n mw hmw hC
 
 /-- **Part (iii) on one sequence** from the family of (ii) and that of `(x + Γ_S(𝐔, 0))^{-1}`. -/
 theorem second_iii_perS {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L ^ (T).mM} {hR : 12 * (T).L ≤ (T).R}
-    (hD : GridDirichlet (T) hM hR (Set.univ : Set (Tor (ellT (T).L (T).mT)))) {RW : ℕ} (h28 : 28 ≤ (T).L)
+    {ΩD : Set (Tor (ellT (T).L (T).mT))} (hD : GridDirichlet (T) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ} (h28 : 28 ≤ (T).L)
     (hsep : 27 * ((20 + 2 * RW) * (T).L) ≤ (T).R) (hRM : (T).L ≤ (T).R * (T).L ^ (T).mM)
     {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)} {θ₁ C₀ δ γr : ℝ} (hδ : 0 < δ) (hC₀ : 0 ≤ C₀)
     (hγr : 0 ≤ γr)
@@ -98,12 +99,12 @@ theorem second_iii_perS {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L 
     {rM : ℝ} (good : Quad T N → Prop) (goodσ : Quad T N → CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n → Prop)
     (hP : ∀ Φ, good Φ → Admissible hD RW 𝔔 Set.univ Φ)
     (hDx : ∀ Φ, good Φ → ∀ σ, goodσ Φ σ → IsWalkExpansion K₁ Φ
-      (GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb))
+      (GammaS hG S n ΩD Φ.U Φ.J σ Sb - GammaS hG S n ΩD Φ.U 0 σ Sb))
     (hI₀ : ∀ Φ, good Φ → ∀ σ, goodσ Φ σ → ∀ x ∈ Set.Icc (0 : ℝ) γr, ∃ Inv : Dat →L[ℂ] Dat,
       Inv = (restrS S n Sb).comp (Inv.comp (restrS S n Sb)) ∧
       (∀ μ : Dat, (∀ c, μ c ∈ G.lieC) → (∀ c, Inv μ c ∈ G.lieC) ∧
-        ((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n Set.univ Φ.U 0 σ Sb) (Inv μ) = restrS S n Sb μ ∧
-        Inv (((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n Set.univ Φ.U 0 σ Sb) μ) = restrS S n Sb μ) ∧
+        ((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n ΩD Φ.U 0 σ Sb) (Inv μ) = restrS S n Sb μ ∧
+        Inv (((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n ΩD Φ.U 0 σ Sb) μ) = restrS S n Sb μ) ∧
       IsWalkExpansion (K₀ x) Φ Inv) :
     -- the family: the terms of `(x + Γ_S(𝐔, 0))^{-1}` and their products with the chains of `-Γ'·(x + Γ_S(𝐔, 0))^{-1}`
     let ωS := serW (prodW ω₁ ω₀)
@@ -118,8 +119,8 @@ theorem second_iii_perS {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L 
       ∀ x ∈ Set.Icc (0 : ℝ) γr, ∀ Φ, good Φ → ∀ σ, goodσ Φ σ → ∃ Inv : Dat →L[ℂ] Dat,
         Inv = (restrS S n Sb).comp (Inv.comp (restrS S n Sb)) ∧
         (∀ μ : Dat, (∀ c, μ c ∈ G.lieC) → (∀ c, Inv μ c ∈ G.lieC) ∧
-          ((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) (Inv μ) = restrS S n Sb μ ∧
-          Inv (((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n Set.univ Φ.U Φ.J σ Sb) μ) = restrS S n Sb μ) ∧
+          ((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n ΩD Φ.U Φ.J σ Sb) (Inv μ) = restrS S n Sb μ ∧
+          Inv (((x : ℂ) • restrS (N := N) S n Sb + GammaS hG S n ΩD Φ.U Φ.J σ Sb) μ) = restrS S n Sb μ) ∧
         IsWalkExpansion (Kx x) Φ Inv := by
   intro ωS Kx
   obtain ⟨b, hfam, hcont, hpres, hx⟩ := second_iii_core hG h28 hsep hRM hδ hC₀ hr1 hr2 hr3 hθ hsm hK₁
@@ -127,18 +128,18 @@ theorem second_iii_perS {G : GaugeGroup N} (hG : G.LieInput) {hM : 12 ≤ (T).L 
   refine ⟨b, hfam, hcont, hpres, fun x hxX Φ hΦ σ hσ => ?_⟩
   obtain ⟨Inv₀, hI0R, hI0, hI0x⟩ := hI₀ Φ hΦ σ hσ x hxX
   set R := restrS (N := N) S n Sb
-  set Dop := GammaS hG S n Set.univ Φ.U Φ.J σ Sb - GammaS hG S n Set.univ Φ.U 0 σ Sb
+  set Dop := GammaS hG S n ΩD Φ.U Φ.J σ Sb - GammaS hG S n ΩD Φ.U 0 σ Sb
   have hRD := restr_of_expansion R Dop (hK₁R · Φ) (hDx Φ hΦ σ hσ)
   have hlie : ∀ ν c, Dop ν c ∈ G.lieC := fun ν c => by
     rw [← GaugeGroup.mem_lieCSubmodule hG]
-    show (GammaS hG S n Set.univ Φ.U Φ.J σ Sb ν - GammaS hG S n Set.univ Φ.U 0 σ Sb ν) c ∈ _
+    show (GammaS hG S n ΩD Φ.U Φ.J σ Sb ν - GammaS hG S n ΩD Φ.U 0 σ Sb ν) c ∈ _
     rw [Pi.sub_apply]
     exact Submodule.sub_mem _ ((GaugeGroup.mem_lieCSubmodule hG).2 (gammaS_mem_lieC hG S n _ _ _ σ Sb ν c))
       ((GaugeGroup.mem_lieCSubmodule hG).2 (gammaS_mem_lieC hG S n _ _ _ σ Sb ν c))
-  obtain ⟨Inv, h1, h2, h3⟩ := hx x hxX Φ (hP Φ hΦ) R Dop ((x : ℂ) • R + GammaS hG S n Set.univ Φ.U 0 σ Sb) Inv₀
+  obtain ⟨Inv, h1, h2, h3⟩ := hx x hxX Φ (hP Φ hΦ) R Dop ((x : ℂ) • R + GammaS hG S n ΩD Φ.U 0 σ Sb) Inv₀
     (restrS_idem S n Sb) hRD.1 hRD.2 hlie (hDx Φ hΦ σ hσ) hI0R hI0 hI0x
-  have e : (x : ℂ) • R + GammaS hG S n Set.univ Φ.U 0 σ Sb + Dop =
-      (x : ℂ) • R + GammaS hG S n Set.univ Φ.U Φ.J σ Sb := by
+  have e : (x : ℂ) • R + GammaS hG S n ΩD Φ.U 0 σ Sb + Dop =
+      (x : ℂ) • R + GammaS hG S n ΩD Φ.U Φ.J σ Sb := by
     simp only [Dop]
     abel
   refine ⟨Inv, h1, fun μ hμ => ?_, h3⟩

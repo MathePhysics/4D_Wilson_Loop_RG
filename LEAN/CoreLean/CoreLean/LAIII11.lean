@@ -1,8 +1,9 @@
 module
 
+public import CoreLean.TermGeometry2
+public import CoreLean.GridDG3
 public import CoreLean.LAIII3
 public import CoreLean.LACentres
-public import CoreLean.GridDG3
 public import CoreLean.LAGoodCubes
 
 @[expose] public section

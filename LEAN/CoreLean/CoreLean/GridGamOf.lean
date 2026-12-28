@@ -1,7 +1,13 @@
 module
 
-public import CoreLean.BlockInverseIV
-public import CoreLean.GridVWFam2
+public import CoreLean.BlockInverseGamOf
+public import Mathlib.Tactic.Monotonicity.Lemmas
+public import CoreLean.LocalUnitsUnits
+public import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+public import Mathlib.MeasureTheory.Integral.TorusIntegral
+public import Mathlib.MeasureTheory.Measure.Complex
+public import Mathlib.MeasureTheory.VectorMeasure.WithDensity
+public import Mathlib.Topology.Algebra.Star.Unitary
 
 @[expose] public section
 

@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.UnitInverseIV6
+public import CoreLean.UFW2b
 public import CoreLean.SecondEntry17
 
 @[expose] public section
@@ -30,7 +32,7 @@ variable {N : ℕ} [NeZero N]
 section UIP
 
 variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
-  {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+  {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} [Fact (S.IsWide ΩD)] {RW : ℕ}
   {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {Ok : Quad S N → Prop}
   {G : GaugeGroup N} (hG : G.LieInput)
 
@@ -121,8 +123,7 @@ section UFW
 variable {S : SeqDom} {n mw : ℕ} {hmw : mw ≤ (oldSeq S n).mM} {hC : RetainedBaseCells (oldSeq S n) mw}
   {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
   {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-  {hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-    (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))} {RW RX : ℕ}
+  {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} {hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD} [Fact (S.IsWide ΩD)] {RW RX : ℕ}
   {𝔔 : DomFamily (S := walkSeq S n mw hmw hC) (hM := hM) (hR := hR) (N := N)}
   {Ok : Quad (walkSeq S n mw hmw hC) N → Prop} {G : GaugeGroup N} (hG : G.LieInput)
 

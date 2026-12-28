@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.PairArgsHat
 public import CoreLean.SA2l
 public import CoreLean.LAPairGeom
 public import CoreLean.LAIIFC28
@@ -64,7 +65,7 @@ theorem VspaceDef_family_analyticAt_h13 (G : GaugeGroup N) (hG : G.LieInput) (hG
     Cbd = LAc.Cbd G hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ h h28 rM hrM →
     ∀ (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) (hSh : hS S = h) {αl₀ αl₁ : ℝ}
  {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
- (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+ {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
  {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
  (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
  (ω0 : I0 → RWalk hD RW)
@@ -121,7 +122,7 @@ theorem VspaceDef_family_analyticAt_h13 (G : GaugeGroup N) (hG : G.LieInput) (hG
  (U₀ : Config N (SequenceAverages.N0 S))
  -- the old terms are regular terms, and the field bounds at the critical quadruple
  {α₀ α₁ E₀ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a)
- (T : ∀ j : ℕ, RetainedSmallField.RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T j).E)
+ (T : ∀ j : ℕ, RetainedSmallField.OldFamily (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T j).E)
  (η : ℝ) (hη : 0 < η) (hC1 : Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * (2 * Cdl * (αl₀ + αl₁))) ≤ 1)
  (hC2 : 1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁)
  (hββ : β = Q.βd) (hC₁₉ : 0 ≤ C₁₉) (hLT : 2 ≤ (TT).L) (h27T : 27 ≤ (TT).R) (hθ : 0 < θ)
@@ -159,6 +160,7 @@ theorem VspaceDef_family_analyticAt_h13 (G : GaugeGroup N) (hG : G.LieInput) (hG
     (hcF : ∀ t (ht : t ∈ Vp), chartField S n Q hn hmc hRS (centreYc S n mw hmw' hC Y) (cf t ht).chart = Ff t)
     (hcT : ∀ t (ht : t ∈ Vp), chartTransport S n mw hmw' hC Q hn hmc hRS (centreYc S n mw hmw' hC Y) (cf t ht).chart = Trf t)
     (hrep : ∀ t ∈ Vp, ∀ b, (qf t).1 b = expU ((Complex.I * aC S) • A'f t b) * Ux b)
+    (hargs : ∀ t ∈ Vp, RetainedSmallField.PairArgs OD T (centreYc S n mw hmw' hC Y) (qf t) Ux)
     (hmem : ∀ t ∈ Vp, ((RetainedSmallField.formValue S Z (A'f t), Kf t, ψf t,
       (repQuad S n mw hmw' hC (qf t) Ux (Kf t) (ψf t) (pf t)).p) : Form1 N (SequenceAverages.N0 (TT)) × Form2 N (SequenceAverages.N0 (TT)) × Form0 N (SequenceAverages.N0 (TT)) × Form1 N (SequenceAverages.N0 (TT))) ∈ lieCQuadSub (S := TT) G hG)
     {t₀ : Ep} (ht₀ : t₀ ∈ Vp) (hAf : AnalyticAt ℂ A'f t₀) (hKf : AnalyticAt ℂ Kf t₀) (hψf : AnalyticAt ℂ ψf t₀)
@@ -253,7 +255,7 @@ theorem VspaceDef_family_analyticAt_h13 (G : GaugeGroup N) (hG : G.LieInput) (hG
   obtain ⟨a₆, c₁₅, cq₁, Cb₁, ha₆, hc₁₅, hcq₁, hCb₁, HF1⟩ := h1_family G hG hGc hconn hN R₀ P₀ hP₀ h h28 rM hrM
   refine ⟨c₀', a', Cct', cq, Cb', a₆, c₁₅, cq₁, Cb₁, hc₀', ha', hCct', hcq, hCb', ha₆, hc₁₅, hcq₁, hCb₁, ?_⟩
   intro ct cG cdl Cdl cdl₂ Cdl₂ c5' B2' ϱs Cj c₀ a Cct cr Cbr cd Cbd hctE hcGE hcdlE hCdlE hcdl₂E hCdl₂E hc5E hB2E hϱsE hCjE hc₀E haE hCctE hcrE hCbrE hcdE hCbdE
-  intro S n mw hmw' hC hSh αl₀ αl₁ hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hR2 hRMr hML hcc hmc SY TY Yf hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ Ep inst1 inst2 inst3 qf Vp hVp cf Ux A'f Kf ψf pf Ff Trf hcU hcK hcψ hcp hcR hcF hcT hrep hmem t₀ ht₀ hAf hKf hψf hpf hFl hUYc hFf hTr A₀ OA hOA hA₀ hcond Adm r hHol hadm hAr r₁ hT hz1 hz2 hz3 hJγ hsmG hSEH hSE0 hSET hM3 hdisj sz Mz hsz hMz hpz haz hYc hYZt hsmT hRWM hZΩ hZc hgg hsm' hα₀a' hα₁a' hC1' hC2' h𝔔' hr₁0 hr₁a hr₁s hηB' hAT₀ hNm T₀ hT₀ hK12 hα₀a₆ hα₁a₆ hα₁44 hηc hML2 haz' hA₀r h6l h2l hcA h𝔔₁ hr₁a₁ hr₁s₁ hηB₁ hsa1 hsa2
+  intro S n mw hmw' hC hSh αl₀ αl₁ hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hR2 hRMr hML hcc hmc SY TY Yf hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ Ep inst1 inst2 inst3 qf Vp hVp cf Ux A'f Kf ψf pf Ff Trf hcU hcK hcψ hcp hcR hcF hcT hrep hargs hmem t₀ ht₀ hAf hKf hψf hpf hFl hUYc hFf hTr A₀ OA hOA hA₀ hcond Adm r hHol hadm hAr r₁ hT hz1 hz2 hz3 hJγ hsmG hSEH hSE0 hSET hM3 hdisj sz Mz hsz hMz hpz haz hYc hYZt hsmT hRWM hZΩ hZc hgg hsm' hα₀a' hα₁a' hC1' hC2' h𝔔' hr₁0 hr₁a hr₁s hηB' hAT₀ hNm T₀ hT₀ hK12 hα₀a₆ hα₁a₆ hα₁44 hηc hML2 haz' hA₀r h6l h2l hcA h𝔔₁ hr₁a₁ hr₁s₁ hηB₁ hsa1 hsa2
   -- a neighbourhood of `t₀` on which the forms of the representatives are holomorphic
   obtain ⟨O₁, hO₁s, hO₁o, ht₀O₁⟩ := _root_.mem_nhds_iff.1
     (((hAf.eventually_analyticAt.and hKf.eventually_analyticAt).and hψf.eventually_analyticAt).and
@@ -272,10 +274,10 @@ theorem VspaceDef_family_analyticAt_h13 (G : GaugeGroup N) (hG : G.LieInput) (hG
     Y Q hSL hSame hϱ hMQ hRS hΩ2 hML2 (hββ ▸ hβp.le) hmc OD T₀ hT₀ E βo cZ hα₀ hα₁ hα₀a₆ hα₁a₆ hα₁44 T hET hη hηc hββ
     hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hβ1.le hN4 hNm hRMS hRMT hsz hMz hpz haz' hYc Z hYZt hZc hαl₀.le hαl₁.le h6l h2l
     qf (hVp.inter hO₁o) (fun t ht => cf t ht.1) Ux A'f Kf ψf pf (fun t ht => hcU t ht.1) (fun t ht => hcK t ht.1)
-    (fun t ht => hcψ t ht.1) (fun t ht => hcp t ht.1) (fun t ht => hrep t ht.1) (fun t ht => hmem t ht.1)
-    ⟨ht₀, ht₀O₁⟩ hcA (fun t ht => ⟨(hO₁s ht.2).1.1.1, (hO₁s ht.2).1.1.2, (hO₁s ht.2).1.2, (hO₁s ht.2).2⟩) hadm₀
+    (fun t ht => hcψ t ht.1) (fun t ht => hcp t ht.1) (fun t ht => hrep t ht.1) (fun t ht => (hargs t ht.1).hat hmn)
+    (fun t ht => hmem t ht.1) ⟨ht₀, ht₀O₁⟩ hcA (fun t ht => ⟨(hO₁s ht.2).1.1.1, (hO₁s ht.2).1.1.2, (hO₁s ht.2).1.2, (hO₁s ht.2).2⟩) hadm₀
     (A₀ : Form1 N (nn (hS S) S.mT S.k n)) hr₁0 hr₁a₁ hr₁s₁ hηB₁ hA₀r K₁₂ hK12
-  exact @H ct cG cdl Cdl cdl₂ Cdl₂ c5' B2' ϱs Cj c₀ a Cct cr Cbr cd Cbd hctE hcGE hcdlE hCdlE hcdl₂E hCdl₂E hc5E hB2E hϱsE hCjE hc₀E haE hCctE hcrE hCbrE hcdE hCbdE S n mw hmw' hC hSh αl₀ αl₁ hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hR2 hRMr hML hcc hmc hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ Ep inst1 inst2 inst3 qf Vp' (hVp.inter hO₁o) (fun t ht => cf t ht.1) Ux A'f Kf ψf pf Ff Trf (fun t ht => hcU t ht.1) (fun t ht => hcK t ht.1) (fun t ht => hcψ t ht.1) (fun t ht => hcp t ht.1) (fun t ht => hcR t ht.1) (fun t ht => hcF t ht.1) (fun t ht => hcT t ht.1) (fun t ht => hrep t ht.1) (fun t ht => hmem t ht.1) t₀ ⟨ht₀, ht₀O₁⟩ hAf hKf hψf hpf (fun t ht => hFl t ht.1) (fun t ht => hUYc t ht.1) hFf hTr A₀ OA hOA hA₀ (fun t ht => hcond t ht.1) Adm r hHol hadm hAr r₁ hT H1 hz1 hz2 hz3 hJγ hsmG hSEH hSE0 hSET hM3 hdisj sz Mz hsz hMz hpz haz hYc hYZt hsmT hRWM hZΩ hZc hgg hsm' hα₀a' hα₁a' hC1' hC2' h𝔔' hr₁0 hr₁a hr₁s hηB' hAT₀ hNm hsa1 hsa2
+  exact @H ct cG cdl Cdl cdl₂ Cdl₂ c5' B2' ϱs Cj c₀ a Cct cr Cbr cd Cbd hctE hcGE hcdlE hCdlE hcdl₂E hCdl₂E hc5E hB2E hϱsE hCjE hc₀E haE hCctE hcrE hCbrE hcdE hCbdE S n mw hmw' hC hSh αl₀ αl₁ hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y K₁₂ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hjY hRMS hRMT hbO hR2 hRMr hML hcc hmc hYL hYO hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 Z hYZ Ep inst1 inst2 inst3 qf Vp' (hVp.inter hO₁o) (fun t ht => cf t ht.1) Ux A'f Kf ψf pf Ff Trf (fun t ht => hcU t ht.1) (fun t ht => hcK t ht.1) (fun t ht => hcψ t ht.1) (fun t ht => hcp t ht.1) (fun t ht => hcR t ht.1) (fun t ht => hcF t ht.1) (fun t ht => hcT t ht.1) (fun t ht => hrep t ht.1) (fun t ht => hmem t ht.1) t₀ ⟨ht₀, ht₀O₁⟩ hAf hKf hψf hpf (fun t ht => hFl t ht.1) (fun t ht => hUYc t ht.1) hFf hTr A₀ OA hOA hA₀ (fun t ht => hcond t ht.1) Adm r hHol hadm hAr r₁ hT H1 hz1 hz2 hz3 hJγ hsmG hSEH hSE0 hSET hM3 hdisj sz Mz hsz hMz hpz haz hYc hYZt hsmT hRWM hZΩ hZc hgg hsm' hα₀a' hα₁a' hC1' hC2' h𝔔' hr₁0 hr₁a hr₁s hηB' hAT₀ hNm hsa1 hsa2
 
 end RetainedUnit
 end CoreLean

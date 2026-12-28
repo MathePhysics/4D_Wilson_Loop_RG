@@ -89,18 +89,13 @@ lemma dF_near_le {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R} {
     _ = 4 * K * S.L := by field_simp
 
 open scoped Classical in
-/-- `h̄_□² ≤ 1` on the torus (`Σ_□h_□² = 1`). -/
+/-- `h̄_□² ≤ 1`: the cut-offs take values in `[0, 1]`. -/
 lemma hsq_le_one {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R}
-    (hD : GridDirichlet T hM hR (Set.univ : Set (Tor (ellT T.L T.mT)))) {q : Cube T hM hR}
+    {ΩD : Set (Tor (ellT T.L T.mT))} (hD : GridDirichlet T hM hR ΩD) [Fact (T.IsWide ΩD)] {q : Cube T hM hR}
     (hq : (toDomainsDirichlet T hM hR hD).InD q) (c : LBond T) : hsq hD q c ≤ 1 := by
-  have h1 := hWDir_sum_D hD (x := cm c) (Set.mem_univ _)
-  calc hsq hD q c = hWDir T hM hR hD (⟨q, hq⟩ : {q : Cube T hM hR // (toDomainsDirichlet T hM hR hD).InD q}).1
-        (cm c) ^ 2 := rfl
-    _ ≤ ∑ q' : {q : Cube T hM hR // (toDomainsDirichlet T hM hR hD).InD q}, hWDir T hM hR hD q'.1 (cm c) ^ 2 :=
-        Finset.single_le_sum (f := fun q' : {q : Cube T hM hR // (toDomainsDirichlet T hM hR hD).InD q} =>
-          hWDir T hM hR hD q'.1 (cm c) ^ 2) (fun q' _ => sq_nonneg _)
-          (Finset.mem_univ (⟨q, hq⟩ : {q : Cube T hM hR // (toDomainsDirichlet T hM hR hD).InD q}))
-    _ = 1 := h1
+  have h : 0 ≤ hWDir T hM hR hD q (cm c) ∧ hWDir T hM hR hD q (cm c) ≤ 1 :=
+    (toDomainsDirichlet T hM hR hD).pu_mem q (WalkBridge.lift T (cm c))
+  exact pow_le_one₀ h.1 h.2
 
 /-- `𝔔_small(c)` grows with `c`. -/
 lemma qsmall_mono {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} {G : GaugeGroup N} {c c' : ℝ}
@@ -138,8 +133,7 @@ lemma box_dist_le (S : SeqDom) {n : ℕ} (hn : n ≤ S.k) {y z₁ z₂ : Site (n
 lemma walk_dist_box_le (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
     (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hRL : 16 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R)
     (q : Cube (walkSeq S n mw hmw hC) hM hR) (hq : (toDomainsDirichlet _ hM hR hD).InD q) (hqn : (q.1 : ℕ) = n)
     {RW : ℕ} {ω : RWalk hD RW} (hω : ω.cubes = [(q, 0)]) {y : Site (nn (hS S) S.mT S.k n)}
@@ -172,8 +166,7 @@ walk distance at most `12L²` from `c₋` (`walk_dist_box_le`); `h̄_□² ≤ 1
 lemma termCU_blk_le [NeZero N] (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
     (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) (hR2 : 2 * S.L ≤ (walkSeq S n mw hmw hC).R)
     (hRM : 2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ 3 ≤ S.L ^ mw)
     (hR3 : 3 ≤ S.R) (hRL : 16 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R)
@@ -271,8 +264,7 @@ theorem termCU_family [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN 
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 3 ≤ S.R →
       16 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R →
@@ -288,7 +280,7 @@ theorem termCU_family [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN 
   obtain ⟨c₁, hc₁, hHolo⟩ := termCU_holo G hGc hN h hh
   obtain ⟨c₂, Cb, hc₂, hCb, hUB⟩ := unit_bounds_small G hGc hN h hh h28
   refine ⟨min c₁ c₂, Cb, lt_min hc₁ hc₂, hCb, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR3 hRL hRM1 RW 𝔔 h𝔔 ω hω δ hδ
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR3 hRL hRM1 RW 𝔔 h𝔔 ω hω δ hδ
   subst hSh
   have hb0 : 0 ≤ 1 + 2 * Lr (hS S) ^ 3 * Cb := by have := Lr_pos (hS S); positivity
   have hQs : ∀ (q : {q : Cube (walkSeq S n mw hmw hC) hM hR // (toDomainsDirichlet _ hM hR hD).InD q})
@@ -377,8 +369,7 @@ the bonds `c''` with `(Ĉδ_cZ)(c'') ≠ 0` (`chat_single_support`), which lie w
 lemma termCT_blk_le [NeZero N] (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
     (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) (hR2 : 2 * S.L ≤ (walkSeq S n mw hmw hC).R)
     (hRM : 2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ 3 ≤ S.L ^ mw)
     (hR3 : 3 ≤ S.R) (hRL : 16 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R)
@@ -467,8 +458,7 @@ theorem termCT_family [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN 
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 3 ≤ S.R →
       16 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R →
@@ -484,7 +474,7 @@ theorem termCT_family [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN 
   obtain ⟨c₁, hc₁, hHolo⟩ := termCT_holo G hGc hN h hh
   obtain ⟨c₂, Cb, hc₂, hCb, hUB⟩ := unit_bounds_small G hGc hN h hh h28
   refine ⟨min c₁ c₂, Cb, lt_min hc₁ hc₂, hCb, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR3 hRL hRM1 RW 𝔔 h𝔔 ω hω δ hδ
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR3 hRL hRM1 RW 𝔔 h𝔔 ω hω δ hδ
   subst hSh
   have hb0 : 0 ≤ (N : ℝ) * (1 + 16 * Lr (hS S) ^ 3 * Cb) := by have := Lr_pos (hS S); positivity
   have hQs : ∀ (q : {q : Cube (walkSeq S n mw hmw hC) hM hR // (toDomainsDirichlet _ hM hR hD).InD q})
@@ -537,8 +527,7 @@ walk distance at most `12L²` from `c₋` (`walk_dist_box_le`); `‖1_{𝖻(𝒪
 lemma termKU_blk_le [NeZero N] (S : SeqDom) {n : ℕ} (hn : n < S.k) (mw : ℕ) (hmw : mw ≤ (oldSeq S n).mM)
     (hC : RetainedBaseCells (oldSeq S n) mw) {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-    (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-      (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
+    {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)]
     (hlev : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) (hR2 : 2 * S.L ≤ (walkSeq S n mw hmw hC).R)
     (hRM : 2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ)) (hML : S.L ^ 3 ≤ S.L ^ mw)
     (hR3 : 3 ≤ S.R) (hRL : 16 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R)
@@ -641,8 +630,7 @@ theorem termKU_family [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN 
       (hmw : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw)
       {hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM}
       {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
-      (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
-        (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT)))),
+      {ΩD : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))} (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR ΩD) [Fact (S.IsWide ΩD)],
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) → 2 * S.L ≤ (walkSeq S n mw hmw hC).R →
       2 * (S.L : ℝ) ≤ (((walkSeq S n mw hmw hC).R * S.L ^ mw : ℕ) : ℝ) → S.L ^ 3 ≤ S.L ^ mw → 3 ≤ S.R →
       16 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R →
@@ -662,7 +650,7 @@ theorem termKU_family [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN 
   obtain ⟨c₂, Cb, hc₂, hCb, hUB⟩ := unit_bounds_small G hGc hN h hh h28
   obtain ⟨c₃, hc₃, hCov⟩ := termKU_cov G hGc hN h hh
   refine ⟨min (min c₁ c₃) c₂, Cb, lt_min (lt_min hc₁ hc₃) hc₂, hCb, ?_⟩
-  intro S hSh n hn mw hmw hC hM hR hD hlev hR2 hRM hML hR3 hRL hRM1 RW 𝔔 h𝔔 ω hω δ hδ
+  intro S hSh n hn mw hmw hC hM hR ΩD hD hWD hlev hR2 hRM hML hR3 hRL hRM1 RW 𝔔 h𝔔 ω hω δ hδ
   subst hSh
   have hb0 : 0 ≤ (N : ℝ) * (8 * (Fintype.card (BlockPaths.Pts (hS S)) : ℝ) * Cb ^ 2) + 1 := by positivity
   have hQs : ∀ (q : {q : Cube (walkSeq S n mw hmw hC) hM hR // (toDomainsDirichlet _ hM hR hD).InD q})

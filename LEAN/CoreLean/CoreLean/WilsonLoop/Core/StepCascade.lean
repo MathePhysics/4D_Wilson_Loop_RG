@@ -397,7 +397,8 @@ private theorem linked_box_to_origin {m : ℕ} [NeZero m] {a : Fin 4 → ZMod m}
       omega
     exact Relation.ReflTransGen.head ⟨hadj, hc, hc'⟩ (ih c' hc' hsum)
 
-private theorem linked_box {m : ℕ} [NeZero m] {a : Fin 4 → ZMod m} {l : Fin 4 → ℕ}
+/-- Two cubes of a box are joined by a chain of cubes of the box in which consecutive cubes share a wall. -/
+theorem linked_box {m : ℕ} [NeZero m] {a : Fin 4 → ZMod m} {l : Fin 4 → ℕ}
     {c d : Fin 4 → ZMod m} (hc : c ∈ box a l) (hd : d ∈ box a l) : Linked (box a l) c d :=
   (linked_box_to_origin hc).trans (linked_box_to_origin hd).symm
 

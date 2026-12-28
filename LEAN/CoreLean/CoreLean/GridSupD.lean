@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.FamE
 public import CoreLean.GridSupTFam
 
 @[expose] public section
@@ -69,12 +70,12 @@ theorem G_map {N : ℕ} {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N 
     (g : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ) :
     cinv (piD (scalarCubeDir G.hM' G.hR' G.hme G.heM' G.hD' (G.cm q)))
         (scalarCubeOp G.hM' G.hR' G.hme G.heM' G.hD' U' (G.cm q))
-        (G.τ.transportL (ballC q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq)
+        (G.τ.transportL (G.cb q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq)
           (cubeC G.hM G.hR (q := q))).ρ 0)) g) =
-      G.τ.transportL (ballC q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).ρ 0))
+      G.τ.transportL (G.cb q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).ρ 0))
         (cinv (piD (scalarCubeDir G.hM G.hR G.hme G.heM G.hD q)) (scalarCubeOp G.hM G.hR G.hme G.heM G.hD U q) g) := by
   obtain ⟨e1, e2, e3, e4⟩ := G.dir_op_eq hq
-  by_cases hK : IsUnit (ckern (piD (ballC q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq)
+  by_cases hK : IsUnit (ckern (piD (G.cb q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq)
         (cubeC G.hM G.hR (q := q))).ρ 0)))
       (DeltaS ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).toSeqDom).toDomSeq U
         (SFBounds.Wf (cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).toSeqDom U)))
@@ -83,7 +84,7 @@ theorem G_map {N : ℕ} {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N 
     have := G.hρB _ hqn
     have hR0 : (0 : ℤ) ≤ (G.R q.1 : ℤ) := by positivity
     have hG := Gcube_map G.τ G.hk G.hL rfl G.hme G.heM G.heM' q (by omega)
-      (by have := G.hjk; show (q.1 : ℕ) + 1 ≤ G.S.k; omega) (G.hjT hq) (G.hjT' hq) href hci U U'
+      (by have := G.hjk; show (q.1 : ℕ) + 1 ≤ G.S.k; omega) (G.hjT hq) (G.hjT' hq) href hci G.hDcorr U U'
       (fun x hx i _ _ => G.hcorr x ((G.ball_map hq (G.hjT hq)).1 hx) i)
       (G.hsmall q _ hqn) (G.hsmall' q _ hqn) (G.Rd q.1) (G.R q.1) (G.hRd q _ hqn) (fun j' hj => G.hRR _ hqn j' hj)
       (cubeSpec_sc_le G.hD G.hme G.heM h1 (G.hjT hq))
@@ -98,6 +99,53 @@ theorem G_map {N : ℕ} {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N 
     have z' := (congrArg₂ cinv (congrArg piD e3) e4).trans (cinv_of_not_isUnit (fun h => hK (G.hK_iff hq h)))
     rw [z, z']
     simp only [LinearMap.zero_apply, map_zero]
+
+/-- **The local Green function of a cube with `CubeOK` under the transport on a set which contains its Dirichlet set**:
+the operator reads its argument on this set and has its values there. -/
+theorem G_map_of_subset {N : ℕ} {U : Config N (SequenceAverages.N0 G.T)} {U' : Config N (SequenceAverages.N0 G.T')}
+    {q : Cube G.T G.hM G.hR} (hq : G.CubeOK U U' q) {B : Set (Site (SequenceAverages.N0 G.T))}
+    (hB : G.cb q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).ρ 0) ⊆ B)
+    (g : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ) :
+    cinv (piD (scalarCubeDir G.hM' G.hR' G.hme G.heM' G.hD' (G.cm q)))
+        (scalarCubeOp G.hM' G.hR' G.hme G.heM' G.hD' U' (G.cm q)) (G.τ.transportL B g) =
+      G.τ.transportL B
+        (cinv (piD (scalarCubeDir G.hM G.hR G.hme G.heM G.hD q)) (scalarCubeOp G.hM G.hR G.hme G.heM G.hD U q) g) := by
+  obtain ⟨e1, -, e3, -⟩ := G.dir_op_eq hq
+  obtain ⟨hcX, -, hc'⟩ := G.cb_map hq (G.hjT hq)
+  have hG := G.G_map hq g
+  generalize G.cb q ((cubeSpec G.T G.e G.m' 0 G.hme G.heM q.1 (G.hjT hq) (cubeC G.hM G.hR (q := q))).ρ 0) = D at hB e1 hcX hc' hG
+  -- the two transports of `g` agree on the Dirichlet set of the image cube
+  have h1 : piD (scalarCubeDir G.hM' G.hR' G.hme G.heM' G.hD' (G.cm q)) (G.τ.transportL B g) =
+      piD (scalarCubeDir G.hM' G.hR' G.hme G.heM' G.hD' (G.cm q)) (G.τ.transportL D g) := by
+    rw [e3]
+    funext y
+    rw [piD_apply, piD_apply]
+    split_ifs with hy
+    · obtain ⟨x, hx, rfl⟩ := hc' y hy
+      rw [G.τ.transportL_map_mem _ (hcX hx) (hB hx), G.τ.transportL_map_mem _ (hcX hx) hx]
+    · rfl
+  -- the two transports of a function which vanishes off the Dirichlet set are equal
+  have h2 : ∀ w : Site (SequenceAverages.N0 G.T) → Matrix (Fin N) (Fin N) ℂ, (∀ z, z ∉ D → w z = 0) →
+      G.τ.transportL D w = G.τ.transportL B w := fun w hw => by
+    funext y
+    by_cases hy : ∃ x ∈ G.X, G.τ.map x = y
+    · obtain ⟨x, hx, rfl⟩ := hy
+      by_cases hxD : x ∈ D
+      · rw [G.τ.transportL_map_mem _ hx hxD, G.τ.transportL_map_mem _ hx (hB hxD)]
+      · rw [G.τ.transportL_map_nmem _ hx hxD]
+        by_cases hxB : x ∈ B
+        · rw [G.τ.transportL_map_mem _ hx hxB, hw x hxD]
+        · rw [G.τ.transportL_map_nmem _ hx hxB]
+    · rw [G.τ.transportL_nmem _ fun ⟨x, hx, h⟩ => hy ⟨x, hx.2, h⟩,
+        G.τ.transportL_nmem _ fun ⟨x, hx, h⟩ => hy ⟨x, hx.2, h⟩]
+  have h3 := congrArg (cinv (piD (scalarCubeDir G.hM' G.hR' G.hme G.heM' G.hD' (G.cm q)))
+    (scalarCubeOp G.hM' G.hR' G.hme G.heM' G.hD' U' (G.cm q))) h1
+  rw [cinv_P (piD_idem _), cinv_P (piD_idem _)] at h3
+  refine h3.trans (hG.trans (h2 _ fun z hz => ?_))
+  have h4 := congrFun (P_cinv (T := scalarCubeOp G.hM G.hR G.hme G.heM G.hD U q)
+    (piD_idem (scalarCubeDir G.hM G.hR G.hme G.heM G.hD q)) g) z
+  rw [← h4, piD_apply]
+  exact ite_eq_right_of_eq_false _ _ (eq_false (e1 ▸ hz))
 
 end WGrid
 
@@ -158,8 +206,8 @@ theorem E_near {N : ℕ} [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
         G.τ.transportL B (mulOp (hWDir _ G.hM G.hR G.hD c) v) :=
       mul_transport G.τ (Y₁ := G.X) (Y₂ := B) _ _ (fun z hz => ⟨hBX (hsupp z hz), hsupp z hz, hBX (hsupp z hz)⟩)
         hsupp' hmap v
-    rw [hCDir_eq_mulOp, hCDir_eq_mulOp, hm]
-    exact G.G_map hc _
+    rw [hCDir_eq_mulOp G.hD', hCDir_eq_mulOp G.hD, hm]
+    exact G.G_map_of_subset hc (fun x hx => hx.2) _
   set g := cinv (piD (scalarCubeDir G.hM G.hR G.hme G.heM G.hD c)) (scalarCubeOp G.hM G.hR G.hme G.heM G.hD U c)
     (hCDir (N := N) _ G.hM G.hR G.hD c v) with hgdef
   -- `g` vanishes off the ball
@@ -167,7 +215,7 @@ theorem E_near {N : ℕ} [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
     have h1 := congrFun (P_cinv (T := scalarCubeOp G.hM G.hR G.hme G.heM G.hD U c)
       (piD_idem (scalarCubeDir G.hM G.hR G.hme G.heM G.hD c)) (hCDir (N := N) _ G.hM G.hR G.hD c v)) p
     rw [← hgdef, piD_apply, e1] at h1
-    rw [← h1, ite_eq_right_of_eq_false _ _ (eq_false hp)]
+    rw [← h1, ite_eq_right_of_eq_false _ _ (eq_false fun h => hp h.2)]
   -- the transport of `g` at the sites of `X`
   have hJg : ∀ p ∈ G.X, G.τ.transportL B g (G.τ.map p) = g p := fun p hp => by
     by_cases hpB : p ∈ B
@@ -192,7 +240,7 @@ theorem E_near {N : ℕ} [NeZero N] {U : Config N (SequenceAverages.N0 G.T)}
       rw [hJg _ (hbox w hw).1, hmulp _ (hbox w hw).1]) hRz (by omega) (by omega)
   simp only [mul_apply_eq_comp, WalksG.Kp, LinearMap.sub_apply]
   rw [hg, ← hgdef]
-  simp only [hCDir_eq_mulOp, Pi.sub_apply]
+  simp only [hCDir_eq_mulOp G.hD', hCDir_eq_mulOp G.hD, Pi.sub_apply]
   rw [hΔ2]
   simp only [mulOp]
   rw [hΔ1, hmulp z hzX]
@@ -313,7 +361,7 @@ theorem prodE_transport {N : ℕ} [NeZero N] (U : Config N (SequenceAverages.N0 
     have hp := hok p List.mem_cons_self
     obtain ⟨hs, hs'⟩ := G.hsuppX hp
     rw [List.map_nil, List.map_nil, List.prod_nil, List.map_nil, List.prod_nil, one_apply_eq_self,
-      one_apply_eq_self, hCDir_eq_mulOp, hCDir_eq_mulOp]
+      one_apply_eq_self, hCDir_eq_mulOp G.hD', hCDir_eq_mulOp G.hD]
     exact mul_transport G.τ _ _ (fun z hz => ⟨hs z hz, hs z hz, hs z hz⟩) hs' (G.hmapH hp) w
   | c :: l, p, hok, w => by
     have hp := hok p List.mem_cons_self
@@ -325,13 +373,13 @@ theorem prodE_transport {N : ℕ} [NeZero N] (U : Config N (SequenceAverages.N0 
     have hread : hCDir (N := N) _ G.hM' G.hR' G.hD' (G.cm c) (((l.map G.cm).map (G.EF' U')).prod
         (G.τ.transportL G.X w)) =
         hCDir (N := N) _ G.hM' G.hR' G.hD' (G.cm c) (G.τ.transportL G.X ((l.map (G.EF U)).prod w)) := by
-      rw [ih, hCDir_eq_mulOp, hCDir_eq_mulOp]
+      rw [ih, hCDir_eq_mulOp G.hD', hCDir_eq_mulOp G.hD]
       exact (mul_transport G.τ _ _ (fun z hz => ⟨hsc z hz, hsc z hz, hsc z hz⟩) hsc' (G.hmapH hc) _).symm
     have hE : G.EF' U' (G.cm c) (((l.map G.cm).map (G.EF' U')).prod (G.τ.transportL G.X w)) =
         G.EF' U' (G.cm c) (G.τ.transportL G.X ((l.map (G.EF U)).prod w)) := by
       rw [EF'_apply, EF'_apply, hread]
     rw [List.map_cons, List.map_cons, List.map_cons, List.prod_cons, List.prod_cons, mul_apply_eq_comp,
-      mul_apply_eq_comp, hE, hCDir_eq_mulOp, hCDir_eq_mulOp]
+      mul_apply_eq_comp, hE, hCDir_eq_mulOp G.hD', hCDir_eq_mulOp G.hD]
     exact mul_transport' G.τ (hWDir _ G.hM G.hR G.hD p) (hWDir _ G.hM' G.hR' G.hD' (G.cm p))
       (fun z hz => ⟨hs z hz, hs z hz⟩) hs' (G.hmapH hp) (G.EF U c ((l.map (G.EF U)).prod w))
       (G.EF' U' (G.cm c) (G.τ.transportL G.X ((l.map (G.EF U)).prod w))) fun z hzX hz =>
@@ -530,7 +578,7 @@ theorem supD_term [NeZero N] (U : Config N (SequenceAverages.N0 G.T)) (U' : Conf
     obtain ⟨hs, hs'⟩ := G.hsuppX hq
     have hh : hCDir (N := N) _ G.hM' G.hR' G.hD' (G.cm q) (G.τ.transportL G.X ((l.map (G.EF U)).prod v)) =
         G.τ.transportL G.X (hCDir (N := N) _ G.hM G.hR G.hD q ((l.map (G.EF U)).prod v)) := by
-      rw [hCDir_eq_mulOp, hCDir_eq_mulOp]
+      rw [hCDir_eq_mulOp G.hD', hCDir_eq_mulOp G.hD]
       exact mul_transport G.τ _ _ (fun z hz => ⟨hs z hz, hs z hz, hs z hz⟩) hs' (G.hmapH hq) _
     rw [e1, e2, G.prodE_transport U U' l q hc v, ← hh]
     exact G.F hq _
@@ -539,7 +587,7 @@ theorem supD_term [NeZero N] (U : Config N (SequenceAverages.N0 G.T)) (U' : Conf
       (fun r => cinv (piD (scalarCubeDir G.hM G.hR G.hme G.heM G.hD r))
         (scalarCubeOp G.hM G.hR G.hme G.heM G.hD U r)) q l v x ≠ 0 → x ∈ enl q 0 := fun x hx => by
     refine hWDir_ne_enl G.hD q fun h0 => hx ?_
-    rw [e2, hCDir_eq_mulOp]
+    rw [e2, hCDir_eq_mulOp G.hD]
     show ((hWDir _ G.hM G.hR G.hD q x : ℝ) : ℂ) • _ = 0
     rw [h0, Complex.ofReal_zero, zero_smul]
   rw [LinearMap.smul_apply, LinearMap.smul_apply, mul_apply_eq_comp, mul_apply_eq_comp, hsf, map_smul, hw,
@@ -564,11 +612,11 @@ open scoped Matrix.Norms.L2Operator
 variable (G : WGrid)
 
 /-- The walks of the indices. -/
-abbrev ωD (RW : ℕ) (j : G.Ix) : RWalk G.hD RW := scalarWalk G.hD RW (wideDom_univ G.T) j.1.1 j.1.2 j.2.1 j.2.2
+abbrev ωD (RW : ℕ) (j : G.Ix) : RWalk G.hD RW := scalarWalk G.hD RW G.wideDom j.1.1 j.1.2 j.2.1 j.2.2
 
 /-- The walks of the second indices. -/
 abbrev ωD' (RW : ℕ) (j : G.Ix') : RWalk G.hD' RW :=
-  scalarWalk G.hD' RW (wideDom_univ G.T') j.1.1 j.1.2 j.2.1 j.2.2
+  scalarWalk G.hD' RW G.wideDom' j.1.1 j.1.2 j.2.1 j.2.2
 
 /-- **The bijection of the indices whose walks lie in the regions**, for the walks in their order. -/
 def eIxD (RW : ℕ) : {ι : G.Ix // (G.ωD RW ι).X ⊆ G.X} ≃ {ι' : G.Ix' // (G.ωD' RW ι').X ⊆ G.τ.map '' G.X} :=
@@ -612,7 +660,7 @@ theorem famTransport_supD {N : ℕ} [NeZero N] (𝔔 : DomFamily (S := G.T) (hM 
     have hgood := G.goods ⟨ι.1, hX⟩
     -- the region of the walk and the configurations on it
     have hωX : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, enl c 9 ⊆ (G.ωD RW ι.1).X :=
-      (walkX_sub_iff (RW := RW) (wideDom_univ G.T) _ _ ι.1.2.1 ι.1.2.2 _).1 (walkX_eq_rev _ _ _ _ _).symm.subset
+      (walkX_sub_iff (RW := RW) G.wideDom _ _ ι.1.2.1 ι.1.2.2 _).1 (walkX_eq_rev _ _ _ _ _).symm.subset
     have hU : ∀ c ∈ ι.1.1.1 :: ι.1.1.2, ∀ z ∈ enl c 9, ∀ μ, z + CoreLean.unit _ μ ∈ enl c 9 →
         Φ'.U (G.τ.σ μ) (G.τ.map z) = Φ.U μ z := fun c hc z hz μ hzμ => by
       have hz1 := hωX c hc hz

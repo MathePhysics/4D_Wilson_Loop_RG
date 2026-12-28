@@ -1,9 +1,9 @@
 module
 
+public import CoreLean.ParametrixEntries
+public import CoreLean.WalkExpansionParameters
 public import CoreLean.ParamTriple
 public import CoreLean.KindSeminorm
-public import CoreLean.WalkExpansionParameters
-public import CoreLean.KindsBlockNorm
 
 @[expose] public section
 

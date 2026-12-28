@@ -1,7 +1,11 @@
 module
 
-public import CoreLean.LAKCubeHolo
 public import CoreLean.LACubeReal
+public import CoreLean.LACubeGeom
+public import CoreLean.LACubeParts
+public import CoreLean.LACubeScale
+public import CoreLean.LAScaleSmall
+public import Mathlib.Topology.UniformSpace.Ascoli
 
 @[expose] public section
 
@@ -39,7 +43,7 @@ theorem cube_real_facts (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.m
     ∀ (E : ℕ → TermFamily (N := N) D.S)
       (cZ : ∀ (τ : OldTerm D.S) (hj : τ.scale ≤ D.S.k), ZoneChart D.S D.Q (box D.S n τ) τ.scale hj),
     ∀ {α₀ α₁ : ℝ}, 0 < α₀ → 0 < α₁ → α₀ ≤ a → α₁ ≤ a →
-      (∀ j, 1 ≤ j → j ≤ n → ∃ (E₀ κ : ℝ) (T : RegularTerms (S := D.S) D.Q j α₀ α₁ E₀ κ), E j = T.E) →
+      (∀ j, 1 ≤ j → j ≤ n → ∃ (E₀ κ : ℝ) (T : OldFamily (S := D.S) D.Q j α₀ α₁ E₀ κ), E j = T.E) →
       1 ≤ (D.S.L : ℝ) ^ OD.Nt * min α₀ α₁ →
     ∀ ρ : ℝ, 0 < ρ → ρ ≤ ρ₀ → Cct * (D.η + D.γ₀) ≤ ρ →
     ∀ (τ : OldTerm D.S) (hτ : InKCube OD ⟨D.m, hDm⟩ ⟨D.k, hgood⟩ τ),

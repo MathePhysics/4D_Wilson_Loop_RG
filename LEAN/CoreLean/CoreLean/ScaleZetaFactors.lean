@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.ScaleZetaMulti
 public import CoreLean.ScaleZetaPath
 
 @[expose] public section

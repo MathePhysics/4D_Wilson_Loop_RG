@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.LPV3a
+public import CoreLean.LP5j
+public import CoreLean.LP5k
 public import CoreLean.LP5n
 
 @[expose] public section
@@ -37,26 +40,27 @@ theorem layerPair_v_pair (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
       Q.P.SameNumbers P₀ → Q.P.ϱ ≤ Q.layer.ϱb → (hn : n < S.k) → (h27 : 27 ≤ S.R) → (hmc : Q.mc ≤ S.mM) →
       2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM →
     ∀ Y : Set (Tor (ellT S.L S.mT)), IsCubeUnion S (gridSide S (S.L ^ S.mM) n) Y →
+  ∀ Ys : Set (Tor (ellT S.L S.mT)), LayerSupport S Y Ys →
     let SY := localisedSeq S Q.P.m₁ Q.mc (n + 1) Y hn hmc h27
     let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-    let Yf := SeqDom.ef TY ⁻¹' Y
+    let Yf := SeqDom.ef TY ⁻¹' Ys
     ∀ α₀ α₁ : ℝ, 0 < α₀ → 0 < α₁ → (S.L : ℝ) ^ S.mM * (α₀ + α₁) ≤ cA →
     ∀ (U : SupportedConfig TY Yf N) (A' : supportBondSet TY Yf → Mat),
       (∀ b, U b ∈ G.carrier) → (∀ b, A' b ∈ G.lieC) →
-      (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) μ ν x →
+      (∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) μ ν x →
         hs ((plaq (supportedConfigValue TY Yf U) μ ν x : Mat) - 1) ≤ α₀ * (a0 S / sp S.L S.k i) ^ 2) →
-      (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Y ∩ S.Ω i)) →
+      (∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' (Ys ∩ S.Ω i)) →
         sp S.L S.k i * ‖A' b‖ ≤ α₁) →
-      (∀ d : SupportChart hG SY Q.P Q.m₁_le Y U (supportMove U A'),
+      (∀ d : SupportChart hG SY Q.P Q.m₁_le Ys U (supportMove U A'),
         (∀ x, (-Complex.I) • LogM ((d.wB x : Matˣ) : Mat) ∈ G.lieC) ∧ (∀ x, d.wB x ∈ G.complexified) ∧
         ((∀ b, A' b ∈ G.lie) → ∀ x, d.wB x ∈ G.carrier)) ∧
-      ∃ dw : SupportChart hG SY Q.P Q.m₁_le Y U (supportMove U A'),
+      ∃ dw : SupportChart hG SY Q.P Q.m₁_le Ys U (supportMove U A'),
         dw.ε₁ = 2 * ((S.L : ℝ) ^ 2 * α₀) + 16 * (K + 1) * ((S.L : ℝ) * α₁) ∧
-        ‖supportDeviation hG SY Q.P Q.m₁_le Y U (supportMove U A')‖ ≤ K * ((S.L : ℝ) * α₁) ∧
-        (∀ c, supportDeviation hG SY Q.P Q.m₁_le Y U (supportMove U A') c ∈ G.lieC) ∧
+        ‖supportDeviation hG SY Q.P Q.m₁_le Ys U (supportMove U A')‖ ≤ K * ((S.L : ℝ) * α₁) ∧
+        (∀ c, supportDeviation hG SY Q.P Q.m₁_le Ys U (supportMove U A') c ∈ G.lieC) ∧
         ∀ B : LBond TY → Mat, ‖B‖ ≤ dw.ε₁ → (∀ c, B c ∈ G.lie) → ∃ α : ℝ, 0 ≤ α ∧
           ((TY.L : ℕ) : ℝ) ^ 2 * α ≤ cax ∧ RetainedSupportedMinimalOrbitAt hG TY Yf
-            (retainedBackgroundMovedData (supportData hG SY Q.P Q.m₁_le Y U) B) Q.P.aV0 α := by
+            (retainedBackgroundMovedData (supportData hG SY Q.P Q.m₁_le Ys U) B) Q.P.aV0 α := by
   classical
   have hh : 1 ≤ hS R₀ := by
     change 1 ≤ (R₀.L - 1) / 2
@@ -91,13 +95,13 @@ theorem layerPair_v_pair (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
         hcreal)))
     exact div_pos (lt_min (by norm_num) hrG) (by positivity)
   refine ⟨cA, K, hcA, hK, ?_⟩
-  intro S n Q hSL hSame hϱ hn h27 hmc hM Y hY SY TY Yf α₀ α₁ hα₀ hα₁ hsmall U A' hUG hA'l hPl hA'b
+  intro S n Q hSL hSame hϱ hn h27 hmc hM Y hY Ys hYs SY TY Yf α₀ α₁ hα₀ hα₁ hsmall U A' hUG hA'l hPl hA'b
   have e_R₂ : Q.P.R₂ = P₀.R₂ := hSame.2.2.1
   have e_aV1 : Q.P.aV1 = P₀.aV1 := hSame.2.2.2.2.1
   have e_B₃ : Q.P.B₃ = P₀.B₃ := hSame.2.2.2.2.2.1
   have e_Cmm : Q.P.Cmm = P₀.Cmm := hSame.2.2.2.2.2.2.2.2.2.2.1
   obtain ⟨hcol, hRM, hTh, hWideT, hmM2, -, -, -, -, -, hOrbC⟩ :=
-    setting_facts G hG R₀ P₀ hP₀ S n Q hSL hSame hϱ hn h27 hmc hM Y hY
+    setting_facts G hG R₀ P₀ hP₀ S n Q hSL hSame hϱ hn h27 hmc hM Y Ys hY hYs
   have hSLr : (S.L : ℝ) = L := by rw [hLdef]; exact_mod_cast hSL
   have hTL : ((TY.L : ℕ) : ℝ) = L := hSLr
   have hL1' : (1 : ℝ) ≤ S.L := by rw [hSLr]; exact hL1
@@ -120,13 +124,13 @@ theorem layerPair_v_pair (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
   have k10 : cA ≤ creal :=
     (min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _)))
   -- the wide chart
-  obtain ⟨⟨dw, hdw⟩, hBn, -⟩ := hW S n Q hSL hSame hϱ hn h27 hmc hM Y hY α₀ α₁ hα₀ hα₁ (hsmall.trans k1) U A'
+  obtain ⟨⟨dw, hdw⟩, hBn, -⟩ := hW S n Q hSL hSame hϱ hn h27 hmc hM Y hY Ys hYs α₀ α₁ hα₀ hα₁ (hsmall.trans k1) U A'
     hUG hPl hA'b
   have hR₂2 : 2 ≤ Q.P.R₂ := by
     rw [e_R₂]
     obtain ⟨-, -, h, -⟩ := hP₀
     exact le_trans (by norm_num) (le_trans (Nat.le_add_left 6 _) h)
-  have hBl := hDevL S n Q hSL hR₂2 hϱ hn h27 hmc hM Y hY α₀ α₁ hα₀ hα₁ (hsmall.trans k2) U A' hUG hA'l hPl hA'b
+  have hBl := hDevL S n Q hSL hR₂2 hϱ hn h27 hmc hM Y hY Ys hYs α₀ α₁ hα₀ hα₁ (hsmall.trans k2) U A' hUG hA'l hPl hA'b
   have hεw0 : 0 ≤ dw.ε₁ := dw.nonneg
   have hεwE : dw.ε₁ ≤ Ew * cA := by
     rw [hdw]
@@ -166,7 +170,7 @@ theorem layerPair_v_pair (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left k6 hEw.le) hB
       _ = 2 * rLam := by field_simp
   -- the orbit of the data
-  have hOrbV₀ := hOrbC (supportData hG SY Q.P Q.m₁_le Y U) dw.ε₁ hεw0 hεaV1 dw.data_mem dw.data
+  have hOrbV₀ := hOrbC (supportData hG SY Q.P Q.m₁_le Ys U) dw.ε₁ hεw0 hεaV1 dw.data_mem dw.data
   have hB₃Q : 0 ≤ Q.P.B₃ := by rw [e_B₃]; exact hB₃0.le
   refine ⟨fun d => ⟨?_, ?_, ?_⟩, dw, hdw, hBn, hBl, ?_⟩
   · -- `−i log w_B ∈ 𝔤^c`
@@ -175,7 +179,7 @@ theorem layerPair_v_pair (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     have hLa : (0 : ℝ) < (S.L : ℝ) * α₁ := mul_pos hSL0 hα₁
     set ρ₂ : ℝ := 2 * ((K + 1) * ((S.L : ℝ) * α₁)) with hρ₂
     have hρ₂0 : 0 < ρ₂ := by rw [hρ₂]; positivity
-    have hBρ₂ : ‖supportDeviation hG SY Q.P Q.m₁_le Y U (supportMove U A')‖ < ρ₂ := by
+    have hBρ₂ : ‖supportDeviation hG SY Q.P Q.m₁_le Ys U (supportMove U A')‖ < ρ₂ := by
       have hKx := mul_nonneg hK hLa.le
       rw [hρ₂]
       linarith only [hBn, hKx, hLa]
@@ -207,12 +211,12 @@ theorem layerPair_v_pair (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     exact ((hAll _ d.small hBl).2.2.1 x).2
   · -- `w_B ∈ G` for real `A'`
     intro hreal x
-    obtain ⟨hPlT, hAT⟩ := layerPair_hyps S n Q hn h27 hmc Y U A' α₀ α₁ hPl hA'b
+    obtain ⟨hPlT, hAT⟩ := layerPair_hyps S n Q hn h27 hmc Y Ys U A' α₀ α₁ hPl hA'b
     have hmT : 2 ≤ TY.mT := by change 2 ≤ S.mT; exact hmM2.trans S.mM_le
     have hTL' : ((TY.L : ℕ) : ℝ) = S.L := rfl
     have hVG := hDataReal TY hTh hmT Yf hcol hRM U hUG A' hA'l α₀ α₁ hα₀.le hα₁
       (by rw [hTL']; linarith) (by rw [hTL']; linarith) hPlT hAT hreal
-    have hBr : ‖supportDeviation hG SY Q.P Q.m₁_le Y U (supportMove U A')‖ ≤ rdev := by
+    have hBr : ‖supportDeviation hG SY Q.P Q.m₁_le Ys U (supportMove U A')‖ ≤ rdev := by
       have h1 : K * ((S.L : ℝ) * α₁) ≤ (K + 1) * cA :=
         (mul_le_mul_of_nonneg_left hα₁c hK).trans (mul_le_mul_of_nonneg_right (by linarith) hcA.le)
       have h2 := mul_le_mul_of_nonneg_left k9 (by linarith : (0 : ℝ) ≤ K + 1)
@@ -224,7 +228,7 @@ theorem layerPair_v_pair (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.
     exact (hR hBlie).2.1 x
   · -- the orbits of the moved data
     intro B'' hB'' hr
-    obtain ⟨hmem, hreg⟩ := hMD TY hSL hRM Y hWideT (supportData hG SY Q.P Q.m₁_le Y U) dw.ε₁ hεw0 hεrMD dw.data
+    obtain ⟨hmem, hreg⟩ := hMD TY hSL hRM Ys hWideT (supportData hG SY Q.P Q.m₁_le Ys U) dw.ε₁ hεw0 hεrMD dw.data
       dw.data_mem B'' hB'' hr
     exact ⟨Q.P.B₃ * (CMD * dw.ε₁), mul_nonneg hB₃Q (mul_nonneg hCMD0.le hεw0), hcaxε,
       hOrbC _ (CMD * dw.ε₁) (mul_nonneg hCMD0.le hεw0) hCMDa hmem hreg⟩

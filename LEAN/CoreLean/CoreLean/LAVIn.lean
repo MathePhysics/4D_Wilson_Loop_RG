@@ -64,7 +64,7 @@ theorem VpairQ_fourth_gauge_rep_layer (G : GaugeGroup N) (hG : G.LieInput) (hGc 
     Cbd = LAc.Cbd G hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ h h28 rM hrM →
     ∀ (S : SeqDom) (n mw : ℕ) (hmw' : mw ≤ (oldSeq S n).mM) (hC : RetainedBaseCells (oldSeq S n) mw) (hSh : hS S = h) {αl₀ αl₁ : ℝ}
  {hM : 12 ≤ (TT).L ^ (TT).mM} {hR : 12 * (TT).L ≤ (TT).R}
- (hD : GridDirichlet (TT) hM hR (Set.univ : Set (Tor (ellT (TT).L (TT).mT)))) {RW : ℕ}
+ {ΩD : Set (Tor (ellT (TT).L (TT).mT))} (hD : GridDirichlet (TT) hM hR ΩD) [Fact (S.IsWide ΩD)] {RW : ℕ}
  {IH I0 IT : Type} (ωH : IH → RWalk hD RW)
  (KH : IH → Quad (TT) N → (LBond (TT) → Mat) →L[ℂ] Form1 N (SequenceAverages.N0 (TT)))
  (ω0 : I0 → RWalk hD RW)
@@ -79,7 +79,7 @@ theorem VpairQ_fourth_gauge_rep_layer (G : GaugeGroup N) (hG : G.LieInput) (hGc 
  {κ₁ β B δ θ ccube cE γ : ℝ} {RX : ℕ} {c₁₂ C₁₉ : ℝ} (hκ : 0 < κ₁) (hc₁₂ : 0 ≤ c₁₂)
  (hPF : ∀ C : Finset (Tor (ellT (TT).L (TT).mT)), PFConclusions hG S.mM n (centreYc S n mw hmw' hC C) κ₁ β B δ θ ccube cE γ RX ωH KH ω0 K0 ωT
  KT c₁₂ C₁₉ a₃ a₅)
- (Y : Finset (Tor (ellT (TT).L (TT).mT)))
+ (Y : Finset (Tor (ellT (TT).L (TT).mT))) {W : Set (Site (SequenceAverages.N0 S))}
  (UY UY' : Config N (SequenceAverages.N0 (TT))) (Tr Tr' : Site (SequenceAverages.N0 (TT)) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
  (A : Form1 N (nn (hS S) S.mT S.k n)) (AT : Form1 N (nn (hS S) S.mT S.k n))
     (hAT : AT = transA S n Tr A)
@@ -124,7 +124,7 @@ theorem VpairQ_fourth_gauge_rep_layer (G : GaugeGroup N) (hG : G.LieInput) (hGc 
  (U₀ U₀' : Config N (SequenceAverages.N0 S)) (F F' : Form1 N (SequenceAverages.N0 S))
  -- the old terms are regular terms, and the field bounds at the critical quadruple
  {α₀ α₁ E₀ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hα₀a : α₀ ≤ a) (hα₁a : α₁ ≤ a)
- (T : ∀ j : ℕ, RetainedSmallField.RegularTerms (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T j).E)
+ (T : ∀ j : ℕ, RetainedSmallField.OldFamily (S := S) Q j α₀ α₁ E₀ κ) (hET : ∀ j, E j = (T j).E)
  (η : ℝ) (hη : 0 < η) (hC1 : Cct * (η + C₁₇ * (S.L : ℝ) ^ S.mM * (2 * Cdl * (αl₀ + αl₁))) ≤ 1)
  (hC2 : 1 ≤ (S.L : ℝ) ^ OD.Nt * min α₀ α₁)
  (hββ : β = Q.βd) (hC₁₉ : 0 ≤ C₁₉) (hLT : 2 ≤ (TT).L) (h27T : 27 ≤ (TT).R) (hθ : 0 < θ)
@@ -142,9 +142,9 @@ theorem VpairQ_fourth_gauge_rep_layer (G : GaugeGroup N) (hG : G.LieInput) (hGc 
  (hd2A : 16 * Real.exp (112 * κ₁) * ((lieCProjNorm hG) * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * (3 * gFormNorm S n g A) + 2 * Lr (hS S) ^ (3 : ℕ) * (Cul (hS S) rM * ((1 + 2 * Lr (hS S) ^ (3 : ℕ) * Cbd) * (3 * gFormNorm S n g A)) ^ (2 : ℕ)))) ≤ c₁₂) (hmc : Q.mc ≤ S.mM),
     let SY := RetainedSmallField.localisedSeq S Q.P.m₁ Q.mc (n + 1) (centreYc S n mw hmw' hC Y) hn hmc hRS
     let TY := retainedBaseReblock SY Q.P.m₁ Q.m₁_le (retained_base_cells (S := SY) Q.m₁_le)
-    let Yf := SeqDom.ef TY ⁻¹' (centreYc S n mw hmw' hC Y)
+    let Yf := SeqDom.ef TY ⁻¹' (centreYc S n mw hmw' hC Y ∩ latSupport S W)
     ∀ (k : Site (SequenceAverages.N0 TY) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (hk : ∀ x, k x ∈ G.carrier)
-    (hYL : Y ⊆ (lat_piSide_finite (S := TT) hmn).toFinset) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
+    (hWs : IsWalkSupport S n mw RW ΩD W) (hWn : RetainedSmallField.SupportNear S W) (hYL : Y ⊆ (lat_piSide_finite (S := TT) hmn).toFinset) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
     (hMw : Q.layer.Mw = (S.L : ℝ) ^ mw) (hRW : Q.layer.RW = RW) (hϱs : ϱs ≤ (S.L : ℝ) ^ mw)
     (cGam cGam' : ℝ) (hcG0 : 0 < cGam') (hcG1 : cGam' ≤ cGam) (hcG2 : cGam ≤ cE) (hcE : cE ≤ ccube)
     (hc48 : ccube ≤ 1 / 48) (hγ0 : 0 < γ) (hβp : 0 < β) (hβ1 : β < 1)
@@ -152,18 +152,18 @@ theorem VpairQ_fourth_gauge_rep_layer (G : GaugeGroup N) (hG : G.LieInput) (hGc 
     (h6 : 6 * Cdl * αl₁ ≤ 1 / 8)
     (U V U' : SupportedConfig TY Yf N) (A' A'' : supportBondSet TY Yf → Mat)
     (hUG : ∀ b, U b ∈ G.carrier) (hA'l : ∀ b, A' b ∈ G.lieC) (hV : V = RetainedSmallField.supportMove U A')
-    (hPl : ∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' ((centreYc S n mw hmw' hC Y) ∩ S.Ω i)) μ ν x →
+    (hPl : ∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' ((centreYc S n mw hmw' hC Y ∩ latSupport S W) ∩ S.Ω i)) μ ν x →
       hs ((plaq (supportedConfigValue TY Yf U) μ ν x : Mat) - 1) ≤ αl₀ * (a0 S / sp S.L S.k i) ^ (2 : ℕ))
-    (hA0 : ∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' ((centreYc S n mw hmw' hC Y) ∩ S.Ω i)) →
+    (hA0 : ∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' ((centreYc S n mw hmw' hC Y ∩ latSupport S W) ∩ S.Ω i)) →
       sp S.L S.k i * ‖A' b‖ ≤ αl₁)
     (hUG' : ∀ b, U' b ∈ G.carrier) (hA''l : ∀ b, A'' b ∈ G.lieC)
     (hV' : RetainedSmallField.supportGauge V k = RetainedSmallField.supportMove U' A'')
-    (hPl' : ∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' ((centreYc S n mw hmw' hC Y) ∩ S.Ω i)) μ ν x →
+    (hPl' : ∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' ((centreYc S n mw hmw' hC Y ∩ latSupport S W) ∩ S.Ω i)) μ ν x →
       hs ((plaq (supportedConfigValue TY Yf U') μ ν x : Mat) - 1) ≤ αl₀ * (a0 S / sp S.L S.k i) ^ (2 : ℕ))
-    (hA0' : ∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' ((centreYc S n mw hmw' hC Y) ∩ S.Ω i)) →
+    (hA0' : ∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf, b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' ((centreYc S n mw hmw' hC Y ∩ latSupport S W) ∩ S.Ω i)) →
       sp S.L S.k i * ‖A'' b‖ ≤ αl₁)
-    (d : RetainedSmallField.SupportChart hG SY Q.P Q.m₁_le (centreYc S n mw hmw' hC Y) U V)
-    (d' : RetainedSmallField.SupportChart hG SY Q.P Q.m₁_le (centreYc S n mw hmw' hC Y) U' (RetainedSmallField.supportGauge V k))
+    (d : RetainedSmallField.SupportChart hG SY Q.P Q.m₁_le (centreYc S n mw hmw' hC Y ∩ latSupport S W) U V)
+    (d' : RetainedSmallField.SupportChart hG SY Q.P Q.m₁_le (centreYc S n mw hmw' hC Y ∩ latSupport S W) U' (RetainedSmallField.supportGauge V k))
     (hz1 : ((2 * RW + 20) * S.L * (S.L : ℝ) ^ mw + 2 * (S.L : ℝ) ^ Q.P.m₁) * Cdl₂ * (αl₀ + αl₁) ≤ c5')
     (hz2 : 16 * (S.L : ℝ) ^ (3 : ℕ) * Cdl₂ * (αl₀ + αl₁) < γ)
     (hz3 : 2 * (S.L : ℝ) ^ (2 : ℕ) * B2' * ((2 * RW + 20) * S.L * (S.L : ℝ) ^ mw + 2 * (S.L : ℝ) ^ Q.P.m₁) * Cdl₂ *
@@ -175,8 +175,8 @@ theorem VpairQ_fourth_gauge_rep_layer (G : GaugeGroup N) (hG : G.LieInput) (hGc 
     (hFd : F = chartField S n Q hn hmc hRS (centreYc S n mw hmw' hC Y) d) (hFd' : F' = chartField S n Q hn hmc hRS (centreYc S n mw hmw' hC Y) d')
     (hAl : ∀ ν z, A ν z ∈ G.lieC) (hsmG : (S.L : ℝ) ^ S.mM * (αl₀ + αl₁) ≤ cG)
     (hsmT : (S.L : ℝ) ^ S.mM * (αl₀ + αl₁) ≤ ct),
-    VpairQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g q₁ (Quad.move UY' ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) UY'))) K₁₂ (RetainedSmallField.consK3 S n) (consCc S n mw hmw' hC hmn) Kf₁ (RetainedSmallField.critKf hn Q OD E βo cZ gg UY' U₀' F') Y A₁ (transA S n Tr' (RelativeAverage.AdF (k ∘ SFCov.ups (hS S) S.mT S.k n) A)) =
-      VpairQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g q₁ (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y)) UY))) K₁₂ (RetainedSmallField.consK3 S n) (consCc S n mw hmw' hC hmn) Kf₁ (RetainedSmallField.critKf hn Q OD E βo cZ gg UY U₀ F) Y A₁ (AT) := by
+    VpairQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g q₁ (Quad.move UY' ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y ∩ latSupport S W)) UY'))) K₁₂ (RetainedSmallField.consK3 S n) (consCc S n mw hmw' hC hmn) Kf₁ (RetainedSmallField.critKf hn Q OD E βo cZ gg UY' U₀' F') Y A₁ (transA S n Tr' (RelativeAverage.AdF (k ∘ SFCov.ups (hS S) S.mT S.k n) A)) =
+      VpairQ S n mw hmw' hC hD ωH KH ω0 K0 ωT KT a₃ a₅ hG hmn cset bset rM g q₁ (Quad.move UY ((0 : Form1 N (SequenceAverages.N0 (TT))), (0 : Form2 N (SequenceAverages.N0 (TT))), (0 : Form0 N (SequenceAverages.N0 (TT))), (critP (TT) hG ((TT).ef ⁻¹' (centreYc S n mw hmw' hC Y ∩ latSupport S W)) UY))) K₁₂ (RetainedSmallField.consK3 S n) (consCc S n mw hmw' hC hmn) Kf₁ (RetainedSmallField.critKf hn Q OD E βo cZ gg UY U₀ F) Y A₁ (AT) := by
   intro ct cG cdl Cdl cdl₂ Cdl₂ c5' B2' ϱs Cj c₀ a Cct cr Cbr cd Cbd hctE hcGE hcdlE hCdlE hcdl₂E hCdl₂E hc5E hB2E hϱsE hCjE hc₀E haE hCctE hcrE hCbrE hcdE hCbdE
   obtain ⟨hc₀, ha, hCct, hcr, hCbr, hcd, hCbd, -⟩ :=
     LAc.choose7' (VpairQ_fourth_concrete4 G hG hGc hconn hN R₀ (Nat.le_trans (Nat.le_of_ble_eq_true rfl) hR₀) P₀ hP₀ h h28 rM hrM)
@@ -189,7 +189,7 @@ theorem VpairQ_fourth_gauge_rep_layer (G : GaugeGroup N) (hG : G.LieInput) (hGc 
       hcGE
   have hLay := (VpairQ_fourth_layer_vi G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h h28 rM hrM cdl₂ Cdl₂ c5' B2' ϱs Cj hcdl₂E hCdl₂E hc5E hB2E hϱsE hCjE).2.2.2.2.2 cdl Cdl c₀ a Cct cr Cbr cd Cbd hcdlE hCdlE hc₀E haE hCctE hcrE hCbrE hcdE hCbdE
   have hGau := (VpairQ_fourth_gauge_layer G hG hGc hconn hN R₀ hR₀ P₀ hP₀ h h28 rM hrM cdl₂ Cdl₂ c5' B2' ϱs Cj hcdl₂E hCdl₂E hc5E hB2E hϱsE hCjE).2.2.2.2.2 cdl Cdl c₀ a Cct cr Cbr cd Cbd hcdlE hCdlE hc₀E haE hCctE hcrE hCbrE hcdE hCbdE
-  intro S n mw hmw' hC hSh αl₀ αl₁ hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y UY UY' Tr Tr' A AT hAT q₁ K₁₂ Kf₁ A₁ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ U₀' F F' α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hRMS hRMT hbO hηB hR2 hRMr hML hcc hs1A hs2A hd1A hd2A hmc SY TY Yf k hk hYL hsz hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 U V U' A' A'' hUG hA'l hV hPl hA0 hUG' hA''l hV' hPl' hA0' d d' hz1 hz2 hz3 hJγ hUYd hUYd' hTrd hTrd' hU₀d hU₀d' hFd hFd' hAl hsmG hsmT
+  intro S n mw hmw' hC hSh αl₀ αl₁ hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y W UY UY' Tr Tr' A AT hAT q₁ K₁₂ Kf₁ A₁ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb U₀ U₀' F F' α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hRMS hRMT hbO hηB hR2 hRMr hML hcc hs1A hs2A hd1A hd2A hmc SY TY Yf k hk hWs hWn hYL hsz hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 U V U' A' A'' hUG hA'l hV hPl hA0 hUG' hA''l hV' hPl' hA0' d d' hz1 hz2 hz3 hJγ hUYd hUYd' hTrd hTrd' hU₀d hU₀d' hFd hFd' hAl hsmG hsmT
   subst hAT hUYd hUYd' hTrd hTrd' hU₀d hU₀d' hFd hFd'
   have hYcube : RetainedSmallField.IsCubeUnion S (RetainedSmallField.gridSide S (S.L ^ S.mM) n) (centreYc S n mw hmw' hC Y) := by
     rw [GridMaps.gridSide_eq_piSide]
@@ -202,25 +202,25 @@ theorem VpairQ_fourth_gauge_rep_layer (G : GaugeGroup N) (hG : G.LieInput) (hGc 
     rw [RetainedSmallField.supportGauge_apply]
     exact G.carrier.mul_mem (G.carrier.mul_mem (hk _) (hUG b)) (G.carrier.inv_mem (hk _))
   have hAkl : ∀ b, (RetainedSmallField.adK TY k A') b ∈ G.lieC := fun b => GaugeGroup.Ad_mem_lieC hG (hComplex (hk _)) (hA'l b)
-  have hPlk : ∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' ((centreYc S n mw hmw' hC Y) ∩ S.Ω i)) μ ν x →
+  have hPlk : ∀ i ≤ n + 1, ∀ μ ν x, μ ≠ ν → PlaqIn (SeqDom.ef TY ⁻¹' ((centreYc S n mw hmw' hC Y ∩ latSupport S W) ∩ S.Ω i)) μ ν x →
       hs ((plaq (supportedConfigValue TY Yf (RetainedSmallField.supportGauge U k)) μ ν x : Mat) - 1) ≤ αl₀ * (a0 S / sp S.L S.k i) ^ 2 :=
     fun i hi μ ν x hμν hP => by
-      have hsub : SeqDom.ef TY ⁻¹' ((centreYc S n mw hmw' hC Y) ∩ S.Ω i) ⊆ Yf := fun z hz => hz.1
+      have hsub : SeqDom.ef TY ⁻¹' ((centreYc S n mw hmw' hC Y ∩ latSupport S W) ∩ S.Ω i) ⊆ Yf := fun z hz => hz.1
       rw [RetainedSmallField.supportGauge_plaq_hs TY hsub U k hP (hk x)]
       exact hPl i hi μ ν x hμν hP
   have hAkb : ∀ i ≤ n + 1, ∀ b : supportBondSet TY Yf,
-      b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' ((centreYc S n mw hmw' hC Y) ∩ S.Ω i)) → sp S.L S.k i * ‖(RetainedSmallField.adK TY k A') b‖ ≤ αl₁ :=
+      b.val ∈ supportBondSet TY (SeqDom.ef TY ⁻¹' ((centreYc S n mw hmw' hC Y ∩ latSupport S W) ∩ S.Ω i)) → sp S.L S.k i * ‖(RetainedSmallField.adK TY k A') b‖ ≤ αl₁ :=
     fun i hi b hb => by
       rw [RetainedSmallField.adK, GaugeGroup.opNorm_Ad (hk _)]
       exact hA0 i hi b hb
   -- a chart of the transformed restriction, the transports, and the charts in `G^c`
-  obtain ⟨-, hAdd, hkF⟩ := hCF S n Q hSL hSame hϱ hn hΩ2 hRS hmc hMQ (centreYc S n mw hmw' hC Y) hYcube αl₀ αl₁ hαl₀ hαl₁ hsmT U V A' hUG hA'l hV hPl hA0
+  obtain ⟨-, hAdd, hkF⟩ := hCF S n Q hSL hSame hϱ hn hΩ2 hRS hmc hMQ (centreYc S n mw hmw' hC Y) hYcube _ (layerSupport_inter S hWn _) αl₀ αl₁ hαl₀ hαl₁ hsmT U V A' hUG hA'l hV hPl hA0
   obtain ⟨⟨dk⟩, htrk⟩ := hkF k hk
-  obtain ⟨-, hAdd', -⟩ := hCF S n Q hSL hSame hϱ hn hΩ2 hRS hmc hMQ (centreYc S n mw hmw' hC Y) hYcube αl₀ αl₁ hαl₀ hαl₁ hsmT U' (RetainedSmallField.supportGauge V k) A'' hUG' hA''l hV' hPl' hA0'
-  obtain ⟨-, hAdk, -⟩ := hCF S n Q hSL hSame hϱ hn hΩ2 hRS hmc hMQ (centreYc S n mw hmw' hC Y) hYcube αl₀ αl₁ hαl₀ hαl₁ hsmT (RetainedSmallField.supportGauge U k) (RetainedSmallField.supportGauge V k) (RetainedSmallField.adK TY k A') hUkG hAkl hVk hPlk hAkb
-  obtain ⟨-, hcrit, htr⟩ := hCL S n Q hSL hSame hϱ hn hRS hmc hMQ (centreYc S n mw hmw' hC Y) hYcube αl₀ αl₁ hαl₀ hαl₁ hsmG U V A' hUG hA'l hV hPl hA0 d
-  obtain ⟨-, hcrit', htr'⟩ := hCL S n Q hSL hSame hϱ hn hRS hmc hMQ (centreYc S n mw hmw' hC Y) hYcube αl₀ αl₁ hαl₀ hαl₁ hsmG U' (RetainedSmallField.supportGauge V k) A'' hUG' hA''l hV' hPl' hA0' d'
-  obtain ⟨-, hcritk, -⟩ := hCL S n Q hSL hSame hϱ hn hRS hmc hMQ (centreYc S n mw hmw' hC Y) hYcube αl₀ αl₁ hαl₀ hαl₁ hsmG (RetainedSmallField.supportGauge U k) (RetainedSmallField.supportGauge V k) (RetainedSmallField.adK TY k A') hUkG hAkl hVk hPlk hAkb dk
+  obtain ⟨-, hAdd', -⟩ := hCF S n Q hSL hSame hϱ hn hΩ2 hRS hmc hMQ (centreYc S n mw hmw' hC Y) hYcube _ (layerSupport_inter S hWn _) αl₀ αl₁ hαl₀ hαl₁ hsmT U' (RetainedSmallField.supportGauge V k) A'' hUG' hA''l hV' hPl' hA0'
+  obtain ⟨-, hAdk, -⟩ := hCF S n Q hSL hSame hϱ hn hΩ2 hRS hmc hMQ (centreYc S n mw hmw' hC Y) hYcube _ (layerSupport_inter S hWn _) αl₀ αl₁ hαl₀ hαl₁ hsmT (RetainedSmallField.supportGauge U k) (RetainedSmallField.supportGauge V k) (RetainedSmallField.adK TY k A') hUkG hAkl hVk hPlk hAkb
+  obtain ⟨-, hcrit, htr⟩ := hCL S n Q hSL hSame hϱ hn hRS hmc hMQ (centreYc S n mw hmw' hC Y) hYcube _ (layerSupport_inter S hWn _) αl₀ αl₁ hαl₀ hαl₁ hsmG U V A' hUG hA'l hV hPl hA0 d
+  obtain ⟨-, hcrit', htr'⟩ := hCL S n Q hSL hSame hϱ hn hRS hmc hMQ (centreYc S n mw hmw' hC Y) hYcube _ (layerSupport_inter S hWn _) αl₀ αl₁ hαl₀ hαl₁ hsmG U' (RetainedSmallField.supportGauge V k) A'' hUG' hA''l hV' hPl' hA0' d'
+  obtain ⟨-, hcritk, -⟩ := hCL S n Q hSL hSame hϱ hn hRS hmc hMQ (centreYc S n mw hmw' hC Y) hYcube _ (layerSupport_inter S hWn _) αl₀ αl₁ hαl₀ hαl₁ hsmG (RetainedSmallField.supportGauge U k) (RetainedSmallField.supportGauge V k) (RetainedSmallField.adK TY k A') hUkG hAkl hVk hPlk hAkb dk
   have hAsl : ∀ ν z, (RelativeAverage.AdF (k ∘ SFCov.ups (hS S) S.mT S.k n) A) ν z ∈ G.lieC := fun ν z => GaugeGroup.Ad_mem_lieC hG (hComplex (hk _)) (hAl ν z)
   -- `A^T` at the three charts is at most `3‖gA‖` (`norm_transA_le`, `gFormNorm_AdF_le`)
   have hAk := gFormNorm_AdF_le G S n hk g A
@@ -260,9 +260,9 @@ theorem VpairQ_fourth_gauge_rep_layer (G : GaugeGroup N) (hG : G.LieInput) (hGc 
       (mul_le_mul_of_nonneg_left hX hbd).trans hd1A, (small_mono_three hP hbd hb2 hCul he16 h0 hX).trans hd2A,
       (small_mono_three hP hbd hb2 hCul he h0 hX).trans hd2A'⟩
   -- the chart `d'` of the transformed pair and the chart `dk` of the transformed restriction (`lem:layer-pair`(v))
-  have e1 := @hLay S n mw hmw' hC hSh αl₀ αl₁ hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y d'.critical dk.critical d'.transport dk.transport (fun x => (dk.wB x)⁻¹ * d'.wB x) (RelativeAverage.AdF (k ∘ SFCov.ups (hS S) S.mT S.k n) A) (transA S n d'.transport (RelativeAverage.AdF (k ∘ SFCov.ups (hS S) S.mT S.k n) A)) (transA S n dk.transport (RelativeAverage.AdF (k ∘ SFCov.ups (hS S) S.mT S.k n) A)) rfl rfl q₁ K₁₂ Kf₁ A₁ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb (supportedConfigValue TY Yf d'.U₀) (supportedConfigValue TY Yf dk.U₀) d'.field dk.field α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hRMS hRMT hbO (hsη _ hN') hR2 hRMr hML hcc (hsm _ hN').1 (hsm _ hN').2.1 (hsm _ hN').2.2.1 (hsm _ hNk).2.2.1 (hsm _ hN').2.2.2.1 (hsm _ hNk).2.2.2.2 hmc hYL hsz hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 U' (RetainedSmallField.supportGauge V k) (RetainedSmallField.supportGauge U k) A'' (RetainedSmallField.adK TY k A') hUG' hA''l hV' hPl' hA0' hUkG hAkl hVk hPlk hAkb d' dk hz1 hz2 hz3 hJγ rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun μ x => current_mem _ hG hcrit' μ x) (fun μ x => current_mem _ hG hcritk μ x) (transA_mem_lieC hG S n htr' hAsl)
+  have e1 := @hLay S n mw hmw' hC hSh αl₀ αl₁ hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y W d'.critical dk.critical d'.transport dk.transport (fun x => (dk.wB x)⁻¹ * d'.wB x) (RelativeAverage.AdF (k ∘ SFCov.ups (hS S) S.mT S.k n) A) (transA S n d'.transport (RelativeAverage.AdF (k ∘ SFCov.ups (hS S) S.mT S.k n) A)) (transA S n dk.transport (RelativeAverage.AdF (k ∘ SFCov.ups (hS S) S.mT S.k n) A)) rfl rfl q₁ K₁₂ Kf₁ A₁ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb (supportedConfigValue TY Yf d'.U₀) (supportedConfigValue TY Yf dk.U₀) d'.field dk.field α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hRMS hRMT hbO (hsη _ hN') hR2 hRMr hML hcc (hsm _ hN').1 (hsm _ hN').2.1 (hsm _ hN').2.2.1 (hsm _ hNk).2.2.1 (hsm _ hN').2.2.2.1 (hsm _ hNk).2.2.2.2 hmc hWs hWn hYL hsz hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 U' (RetainedSmallField.supportGauge V k) (RetainedSmallField.supportGauge U k) A'' (RetainedSmallField.adK TY k A') hUG' hA''l hV' hPl' hA0' hUkG hAkl hVk hPlk hAkb d' dk hz1 hz2 hz3 hJγ rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun μ x => current_mem _ hG hcrit' μ x) (fun μ x => current_mem _ hG hcritk μ x) (transA_mem_lieC hG S n htr' hAsl)
   -- the chart `dk` and the chart `d` (`lem:layer-pair`(ii), `lem:cube-terms`(v))
-  have e2 := @hGau S n mw hmw' hC hSh αl₀ αl₁ hM hR hD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y d.critical dk.critical d.transport (fun x => (fun x => (dk.wB x)⁻¹ * RetainedSmallField.blockConst TY k x * d.wB x) x * d.transport x) (fun x => (dk.wB x)⁻¹ * RetainedSmallField.blockConst TY k x * d.wB x) A (transA S n d.transport A) (transA S n (fun x => (fun x => (dk.wB x)⁻¹ * RetainedSmallField.blockConst TY k x * d.wB x) x * d.transport x) A) rfl rfl q₁ K₁₂ Kf₁ A₁ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb (supportedConfigValue TY Yf d.U₀) (supportedConfigValue TY Yf dk.U₀) d.field dk.field α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hRMS hRMT hbO (hsη _ hNd) hR2 hRMr hML hcc (hsm _ hNd).1 (hsm _ hNd).2.1 (hsm _ hNd).2.2.1 (hsm _ hNm).2.2.1 (hsm _ hNd).2.2.2.1 (hsm _ hNm).2.2.2.2 hmc hYL hsz hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 U V A' hUG hA'l hV hPl hA0 k hk d dk hz1 hz2 hz3 hJγ rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun μ x => current_mem _ hG hcrit μ x) (fun μ x => current_mem _ hG hcritk μ x) (transA_mem_lieC hG S n htr hAl)
+  have e2 := @hGau S n mw hmw' hC hSh αl₀ αl₁ hM hR ΩD hD hWD RW IH I0 IT ωH KH ω0 K0 ωT KT a₃ a₅ hmn cset bset g hn hlev h3L hR8 hcO κ₁ β B δ θ ccube cE γ RX c₁₂ C₁₉ hκ hc₁₂ hPF Y W d.critical dk.critical d.transport (fun x => (fun x => (dk.wB x)⁻¹ * RetainedSmallField.blockConst TY k x * d.wB x) x * d.transport x) (fun x => (dk.wB x)⁻¹ * RetainedSmallField.blockConst TY k x * d.wB x) A (transA S n d.transport A) (transA S n (fun x => (fun x => (dk.wB x)⁻¹ * RetainedSmallField.blockConst TY k x * d.wB x) x * d.transport x) A) rfl rfl q₁ K₁₂ Kf₁ A₁ Q hSL hSame hϱ hMQ hβd h10 hM6 hRS hΩ2 hLS hmM OD E βo cZ hsmc C₁₇ hC₁₇ h16 cc gg hgw hdec hb (supportedConfigValue TY Yf d.U₀) (supportedConfigValue TY Yf dk.U₀) d.field dk.field α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a T hET η hη hC1 hC2 hββ hC₁₉ hLT h27T hθ hr hc1 hL9 hβ0 hN hN4 hRMS hRMT hbO (hsη _ hNd) hR2 hRMr hML hcc (hsm _ hNd).1 (hsm _ hNd).2.1 (hsm _ hNd).2.2.1 (hsm _ hNm).2.2.1 (hsm _ hNd).2.2.2.1 (hsm _ hNm).2.2.2.2 hmc hWs hWn hYL hsz hMw hRW hϱs cGam cGam' hcG0 hcG1 hcG2 hcE hc48 hγ0 hβp hβ1 hαl₀ hαl₁ hsmall h6 U V A' hUG hA'l hV hPl hA0 k hk d dk hz1 hz2 hz3 hJγ rfl rfl rfl rfl rfl rfl rfl rfl rfl (fun μ x => current_mem _ hG hcrit μ x) (fun μ x => current_mem _ hG hcritk μ x) (transA_mem_lieC hG S n htr hAl)
   rw [hmid] at e2
   exact e1.symm.trans e2
 

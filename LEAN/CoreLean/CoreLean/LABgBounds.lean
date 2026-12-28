@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.LAIII38
 public import CoreLean.LABgDefs
 public import CoreLean.LABgNumbers
 public import CoreLean.LABgTerms
@@ -47,13 +48,13 @@ theorem bg_bounds (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     ∀ α₀ α₁ E₀ : ℝ, 0 < α₀ → 0 < α₁ → min α₀ α₁ = mm → 1 ≤ E₀ →
     ∀ (ν : SettingNumbers), ν.βd = βd → P₀.ϱ ≤ ν.layer.ϱb →
     ∀ (aV0 aV1 B₃ εBF cloc : ℝ) (k n : ℕ) (𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM) (αb : ℝ),
-      0 < αb → (R₀.L : ℝ) ^ mM * αb ≤ cα * mm → RegularField 𝒢.S hG 𝒢.D.U αb → αb ≤ P₀.aV0 →
+      0 < αb → (R₀.L : ℝ) ^ mM * αb ≤ cα * mm → RegularOn 𝒢.S hG 𝒢.W 𝒢.D.U αb → αb ≤ P₀.aV0 →
       2 * (27 + 𝒢.S.L) * 𝒢.S.L ^ 𝒢.Q.mc ≤ 𝒢.S.L ^ 𝒢.S.mM →
     ∀ (hj : n < 𝒢.S.k) (mw : ℕ) (hmw' : mw ≤ (oldSeq 𝒢.S n).mM) (hC : RetainedBaseCells (oldSeq 𝒢.S n) mw) (B a₃ a₅ : ℝ)
-      (O : StepObjs hG rM F hj hmw' hC 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇),
+      {ΩD : Set (Tor (ellT (TT).L (TT).mT))} [Fact (𝒢.S.IsWide ΩD)] (O : StepObjs hG rM F hj hmw' hC ΩD 𝒢.Q 𝒢.D.U γ B (2 ^ (10 : ℕ) * κ + 1 / 2) c₁₂ C₁₉ a₃ a₅ αb C₁₇),
       StepSizes 𝒢.S n mw hmw' hC (F.δ / 4) m₁ R₁ CS P₀.δ →
     ∀ (hmn : 𝒢.S.mM + n ≤ (TT).mT + (TT).k) (𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀) (hE₀ : 0 ≤ E₀) (A : 𝒢.Fld),
-      𝒞.g * ‖A‖ < εf → ∀ Y : Set 𝒢.Tr, IsLocDomain 𝒢.S n Y → Y.Nonempty →
+      𝒞.g * ‖A‖ < εf → BgArgs 𝒢.OD 𝒞.T 𝒢.D.U → ∀ Y : Set 𝒢.Tr, IsLocDomain 𝒢.S n Y → Y.Nonempty →
       O.RowsLe 𝒞.g A ∧ O.TermsGood 𝒢.OD hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ (2 ^ (10 : ℕ) * κ) A ∧
       (∀ b b', ‖(bgPot O hmn 𝒞.g (fun j => (𝒞.cutT hE₀ j).E) 𝒞.cutβ Y).Qf A b b'‖ ≤
         C₁₀ * εf * ((R₀.L : ℝ) ^ mM) ^ q * Real.exp (-2 * κ * (linearSize 𝒢.S n Y + 𝒢.card Y))) ∧
@@ -131,7 +132,7 @@ theorem bg_bounds (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hCQ0 : 0 < CQ := by rw [hCQ]; positivity
   refine ⟨CQ + CV, εf₀, by positivity, hεf₀, ?_⟩
   intro εf hεf hεfle γ hγ mM hmM α₀ α₁ E₀ hα₀ hα₁ hmin hE₀1 ν hνβ hνϱ aV0 aV1 B₃ εBF cloc k n 𝒢 αb hαb hαM hreg hαaV hMQ
-    hj mw hmw' hC B a₃ a₅ O hsz hmn 𝒞 hE₀ A hA Y hY hYne
+    hj mw hmw' hC B a₃ a₅ ΩD hWD O hsz hmn 𝒞 hE₀ A hA hargs Y hY hYne
   obtain ⟨q1, q2, q3, q4, q5, q6, q7, q8⟩ := HE εf hεf hεfle
   have hSL : 𝒢.S.L = R₀.L := 𝒢.L_eq
   have hSLr : (𝒢.S.L : ℝ) = (R₀.L : ℝ) := by rw [hSL]
@@ -156,7 +157,7 @@ theorem bg_bounds (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
       hαM.trans (mul_le_mul_of_nonneg_right (min_le_right _ _) hmm.le)⟩
   obtain ⟨p1, p2, p3, p4, p5⟩ := HA' _ mm αb hM1 hmm hmm1 hαb hα'.2
   -- the old terms
-  obtain ⟨hm1', T, c_u, ℓr, hTE, hcu, hℓr, hβw⟩ := 𝒞.exists_small hGc hP₀ hsimple hρδ hρt (zero_le_one.trans hρs) hE₀1
+  obtain ⟨hm1', T, c_u, ℓr, hTE, hTd, hcu, hℓr, hβw⟩ := 𝒞.exists_small hGc hP₀ hsimple hρδ hρt (zero_le_one.trans hρs) hE₀1
     hPol hϱ hMQ h28 hβbQ hα₀ hα₁ hmin ham0 hmρ hmma (by linarith only [hκ15, hlog1])
   have hα₀m : mm ≤ min α₀ am := hm1' ▸ min_le_left _ _
   have hAC := HA 𝒢.S 𝒢.Q hSL hSN αb mm (min α₀ am) hαb hmm hmm1 hα₀m (by rw [hMe]; exact hα'.1)
@@ -212,7 +213,8 @@ theorem bg_bounds (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (lt_min hα₀ ham0) (lt_min hα₁ ham0) ((min_le_right _ _).trans hm₆) ((min_le_right _ _).trans hm₆)
     ((min_le_right _ _).trans hma) ((min_le_right _ _).trans hma) ((min_le_right _ _).trans hm₂)
     ((min_le_right _ _).trans hm₂) (one_pos.trans_le hE₀1) T (fun j => (𝒞.cutT hE₀ j).E) hTE 𝒞.cutβ O.cZ
-    (regularField_mono hreg (haV0Q ▸ hαaV)) 𝒢.D.critical hαb hC₁₇ hreg hAC.sm (by rw [hMe]; exact p1) hAC.h16 hAC.h20 hAC.c
+    𝒢.near (hreg.mono (haV0Q ▸ hαaV)) (𝒢.critical (by have := hsz.M6; omega) hsz.RM2)
+    (fun j X z hτ => by rw [hTd j]; exact hargs j X z hτ) hαb hC₁₇ hreg hAC.sm (by rw [hMe]; exact p1) hAC.h16 hAC.h20 hAC.c
     hAC.Lc hAC.Bc hAC.adm hAC.aV1 hAC.α (by rw [hSLr]; exact p2) O.cc O.gg (fun m k _ => O.cube m k) O.c₀ c_u hsz.C_le
     hsz.rate hsz.ng hsz.half (by linarith only [hκ15, hlog1])
     (by rw [hm1', hMe]; refine le_trans (le_of_eq ?_) hmM; ring_nf) (fun j => 𝒞.cutβ j / N) ℓr hcu hℓr
