@@ -313,20 +313,19 @@ theorem gauge_eq_expMul_secondFrameForm [NeZero N] {hG : G.LieInput} {βd τ₀ 
 
 /-! ### The plaquettes and the current of `U'` -/
 
-/-- **The two kinds of sites of `Y₂ ∖ 𝒲₂`** (Core, the proof of `lem:second-pair-frame`(ii)): on the
-bonds which leave the sites next to `x` the field `U'` is `U^ṽ`; or these sites lie in the interior
-of a box, and the unit of the old sequence at `x` is `a_h`. -/
-theorem secondFrameField_eq_gauge_or_isInnerSite
+/-- **The two kinds of sites of `Y₂ ∖ 𝒲₂`** (Core, the proof of `lem:second-pair-frame`(ii)): the
+form `θ_♭A` vanishes on the bonds which leave the sites next to `x`; or these sites lie in the
+interior of a box, and the unit of the old sequence at `x` is `a_h`. -/
+theorem scaleForm_secondBoxForm_eq_zero_or_isInnerSite
     (hθ : IsSiteCutoff C.toScales (P.oldOrder n) r₀ r₁ (ℓ.chainNbhd P.toOperationParams 𝒳 2) θ)
     (hr₁ : r₁ ≤ 10 * C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n) (heMc : 1 ≤ 𝔟.eMc)
-    (U : Config N C.size) {x : Site C.size} (hx : x ∈ (𝔖₂).Y) :
-    (∀ μ p, dinf x p ≤ 1 → ℓ.secondFrameField P 𝒳 Y θ v A U μ p =
-      U.gauge (ℓ.secondFrameGauge P 𝒳 Y v) μ p) ∨
+    {x : Site C.size} (hx : x ∈ (𝔖₂).Y) :
+    (∀ μ p, dinf x p ≤ 1 → scaleForm (fun z ↦ (θ z : ℂ)) (ℓ.secondBoxForm P 𝒳 Y A) μ p = 0) ∨
     ((𝔖₂).D.toDomSeq.sc x = P.oldOrder n ∧ ∃ X ∈ 𝒳, X ⊆ Y ∧
       ∀ p, dinf x p ≤ 1 → IsInnerSite (ℓ.treatedBox P.toOperationParams X) p) := by
   by_cases hfar : ∀ μ p, dinf x p ≤ 1 →
       scaleForm (fun z ↦ (θ z : ℂ)) (ℓ.secondBoxForm P 𝒳 Y A) μ p = 0
-  · exact .inl fun μ p hp ↦ trivialisedField_of_eq_zero (hfar μ p hp)
+  · exact .inl hfar
   push Not at hfar
   obtain ⟨μ, p, hxp, hp⟩ := hfar
   have hpW : p ∈ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2)
@@ -356,6 +355,20 @@ theorem secondFrameField_eq_gauge_or_isInnerSite
     (Nat.add_le_add (h₁ σ) (dinf_self_add_unit _ κ))
   exact ⟨mem_bondsIn.2 ⟨(hbox (hz.trans (by omega))).1, (hbox ((h₁ ν).trans (by omega))).1⟩,
     fun μ ↦ mem_bondsIn.2 ⟨(hbox ((h₁ μ).trans (by omega))).1, (hbox (h₂ μ ν)).1⟩⟩
+
+/-- The two kinds of sites of `Y₂ ∖ 𝒲₂` for the field `U'`: on the bonds which leave the sites next
+to `x` it is `U^ṽ`; or these sites lie in the interior of a box, and the unit of the old sequence at
+`x` is `a_h`. -/
+theorem secondFrameField_eq_gauge_or_isInnerSite
+    (hθ : IsSiteCutoff C.toScales (P.oldOrder n) r₀ r₁ (ℓ.chainNbhd P.toOperationParams 𝒳 2) θ)
+    (hr₁ : r₁ ≤ 10 * C.L ^ 𝔟.eMc * C.L ^ P.oldOrder n) (heMc : 1 ≤ 𝔟.eMc)
+    (U : Config N C.size) {x : Site C.size} (hx : x ∈ (𝔖₂).Y) :
+    (∀ μ p, dinf x p ≤ 1 → ℓ.secondFrameField P 𝒳 Y θ v A U μ p =
+      U.gauge (ℓ.secondFrameGauge P 𝒳 Y v) μ p) ∨
+    ((𝔖₂).D.toDomSeq.sc x = P.oldOrder n ∧ ∃ X ∈ 𝒳, X ⊆ Y ∧
+      ∀ p, dinf x p ≤ 1 → IsInnerSite (ℓ.treatedBox P.toOperationParams X) p) :=
+  (scaleForm_secondBoxForm_eq_zero_or_isInnerSite hθ hr₁ heMc hx).imp_left
+    fun h μ p hp ↦ trivialisedField_of_eq_zero (h μ p hp)
 
 variable [NeZero N] {hG : G.LieInput}
 

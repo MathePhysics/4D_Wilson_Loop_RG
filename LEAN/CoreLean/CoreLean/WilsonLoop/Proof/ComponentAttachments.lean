@@ -591,7 +591,7 @@ theorem componentAttachments : True := by
   have _ := @SecondEntryForms.isOfUnitSizeOn_iff_forall_layerOf
   have _ := @SecondEntryForms.IsOfUnitSizeOn.of_Ω_subset
   -- The pair of the second configuration in its frame, lem:second-pair-frame: the function θ_♭, the
-  -- gauge field U', the form 𝔞'', and the plaquettes and the current of U' in (ii).
+  -- gauge field U', the form 𝔞'', and (ii); and eq:link-field-holder, which (iii) uses.
   have _ := @IsHoleCutoff.isSiteCutoff
   have _ := @Label.AreSmallOld.exists_isSiteCutoff_chainNbhd
   have _ := @Label.secondFrameGauge_eq_one
@@ -601,6 +601,8 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.gauge_eq_expMul_secondFrameForm
   have _ := @Label.AreSmallOld.hs_plaq_secondFrameField_sub_one_le_spacingAt
   have _ := @Label.AreSmallOld.norm_current_secondFrameField_le_spacingAt
+  have _ := @Label.AreSmallOld.unitNorm_secondFrameForm_le_of_isCollarFlow
+  have _ := @LocalisedSetting.IsCollarFlow.unitNorm_add_unitHolder_le
   trivial
 
 end CoreLean.WilsonLoop
