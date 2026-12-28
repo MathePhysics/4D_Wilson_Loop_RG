@@ -68,15 +68,15 @@ This is the form in which a result of [FV] "for the tuning of [W]" is a property
 constructions of [WL]: the estimates which prove it hold for the constructions which the proof of
 [WL] provides.
 
-**It is a universal statement.**  Since `Q` is arbitrary and sees the whole construction, the
-predicate is equivalent to: for every choice of the constants `C` (with `C_W` and the stage 0
-inequalities), `M_c`, `O`, `Hc` and `γ_♯` for which constructions of [WL] with `Y` exist at all
-small `γ`, every construction at `P` with these constants at every small `γ` which has `Y` has
-`X` (the hypothesis of `ZeroCouplingSetting.WLConstructionsAt.and_of_eventually`).  One direction
-is `and_of_eventually`; for the other, if constructions with `Y` and without `X` existed at
-arbitrarily small `γ`, the property `Q` "`Y`, and not `X` if a construction with `Y` and without
-`X` exists at the same `γ`" would contradict the predicate (a construction records `C` and `γ`
-in its constants `w.PC`).  So the six leaves below assert `X`
+**It is a universal statement** (`wlConstructionsAdmit_iff`).  Since `Q` is arbitrary and sees
+the whole construction, the predicate is equivalent to: for every choice of the constants `C`
+(with the stage 0 inequalities), `M_c`, `O`, `Hc` and `γ_♯` for which constructions of [WL] with
+`Y` exist at all small `γ`, every construction at `P` with these constants at every small `γ`
+which has `Y` has `X` (the hypothesis of `ZeroCouplingSetting.WLConstructionsAt.and_of_eventually`).
+One direction is `and_of_eventually`; for the other, if constructions with `Y` and without `X`
+existed at arbitrarily small `γ`, the property `Q` "these constants, `Y`, and not `X` if a
+construction with the same constants, `Y` and without `X` exists" would contradict the predicate
+(a construction records `C` and `γ` in its constants `w.PC`).  So the six leaves below assert `X`
 of every construction of [WL] with `Y`, and `X` depends only on the bare couplings
 `rg.bareCoupling`.  This is true if `RGConstruction.IsWLConstruction` determines the tuning of [W]
 as far as the estimates of [FV] use it (tentative: not yet checked against [FV]
@@ -85,6 +85,59 @@ def WLConstructionsAdmit [NeZero N] (L : ℕ) [NeZero L] (Y X : RGConstruction G
   ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∀ (T : TermConstants) (CW : ℝ)
     (Q : P.WLConstruction T → Prop), (∀ w, Q w → Y w.rg) →
       P.ExistsWLConstruction T CW Q → P.ExistsWLConstruction T CW fun w ↦ Q w ∧ X w.rg
+
+open scoped Topology in
+/-- **`WLConstructionsAdmit` is a universal statement** (the argument of its docstring): `Y`
+admits `X` exactly when, at the settings `P` of `ZeroCouplingSetting.wlRegime` (eventually), for
+all constants `T`, `C` (with the stage 0 inequalities), `M_c`, `O`, `Hc` and `γ_♯` for which
+constructions of [WL] with `Y` exist at all small `γ`, every construction at `P` with these
+constants at every small `γ` which has `Y` has `X`.  For the converse, the property `Q` "the
+constants are these, `Y`, and not `X` if a construction with the same constants, `Y` and not `X`
+exists" is admitted at every `γ`; a construction records `C` and `γ` in its constants `w.PC`. -/
+theorem wlConstructionsAdmit_iff [NeZero N] {L : ℕ} [NeZero L] {Y X : RGConstruction G L → Prop} :
+    WLConstructionsAdmit G L Y X ↔ ∀ᶠ P in ZeroCouplingSetting.wlRegime G L,
+      ∀ (T : TermConstants) (C : PreCouplingConstants L) (eMc : ℕ) (O : OldTestsConstants)
+        (Hc : HistoryPlaquetteConstants) (γs : StoppingCouplingBound),
+        C.toConstructionExponents.IsStageZero →
+        P.WLConstructionsAt T C eMc O Hc γs (fun w ↦ Y w.rg) →
+        ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ w : P.WLConstruction T, w.HasConstants C eMc O Hc γ →
+          w.γsharp = γs → Y w.rg → X w.rg := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · filter_upwards [h] with P hP T C eMc O Hc γs hst hY
+    by_contra hne
+    -- a construction with these constants, `Y`, and not `X` if a construction with the same
+    -- constants, `Y` and not `X` exists
+    let Q : P.WLConstruction T → Prop := fun w ↦ (∃ γ, w.HasConstants C eMc O Hc γ) ∧
+      w.γsharp = γs ∧ Y w.rg ∧ (¬ X w.rg ∨ ∀ w' : P.WLConstruction T, w'.PC = w.PC →
+        w'.eMc = eMc → w'.O = O → w'.Hc = Hc → w'.γsharp = γs → Y w'.rg → X w'.rg)
+    have hQ : P.ExistsWLConstruction T C.CW Q := by
+      refine ⟨C, eMc, O, Hc, γs, rfl, hst, ?_⟩
+      filter_upwards [hY] with γ ⟨w, hw, hws, hYw⟩
+      by_cases hbad : ∃ w' : P.WLConstruction T, w'.HasConstants C eMc O Hc γ ∧
+          w'.γsharp = γs ∧ Y w'.rg ∧ ¬ X w'.rg
+      · obtain ⟨w', hw', hws', hY', hX'⟩ := hbad
+        exact ⟨w', hw', hws', ⟨γ, hw'⟩, hws', hY', Or.inl hX'⟩
+      · refine ⟨w, hw, hws, ⟨γ, hw⟩, hws, hYw, Or.inr fun w' hPC heMc hO hHc hγs hY' ↦ ?_⟩
+        by_contra hX'
+        obtain ⟨hγ, hPCw⟩ := hw.exists_PC_eq
+        exact hbad ⟨w', ⟨⟨hγ, hPC.trans hPCw⟩, heMc, hO, hHc⟩, hγs, hY', hX'⟩
+    obtain ⟨C', eMc', O', Hc', γs', -, -, hC'⟩ := hP T C.CW Q (fun w hw ↦ hw.2.2.1) hQ
+    obtain ⟨γ, hbad, w, hw, -, ⟨⟨γ₁, hw₁⟩, -, -, hor⟩, hX⟩ :=
+      (Filter.not_eventually.1 hne).and_eventually hC' |>.exists
+    push Not at hbad
+    obtain ⟨w', hw', hws', hY', hX'⟩ := hbad
+    obtain ⟨hγ, hPC⟩ := hw.exists_PC_eq
+    obtain ⟨hγ₁, hPC₁⟩ := hw₁.exists_PC_eq
+    obtain ⟨hγ', hPC'⟩ := hw'.exists_PC_eq
+    have hγγ₁ : γ = γ₁ := by
+      simpa using congrArg ParameterConstants.γ (hPC.symm.trans hPC₁)
+    subst hγγ₁
+    refine hX' (hor.resolve_left (not_not.2 hX) w' (hPC'.trans hPC₁.symm) hw'.eMc_eq hw'.O_eq
+      hw'.Hc_eq hws' hY')
+  · filter_upwards [h] with P hP T CW Q hQY ⟨C, eMc, O, Hc, γs, hCW, hst, hC⟩
+    exact ⟨C, eMc, O, Hc, γs, hCW, hst, hC.and_of_eventually
+      ((hP T C eMc O Hc γs hst (hC.mono fun w hw ↦ hQY w hw)).mono
+        fun γ hγ w hw hws hQw ↦ hγ w hw hws (hQY w hQw))⟩
 
 section Predicates
 
