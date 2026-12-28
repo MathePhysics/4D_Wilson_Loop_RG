@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.LocalisationNumbers
 public import CoreLean.WilsonLoop.Core.StepActionChange
 public import CoreLean.WilsonLoop.Core.StepMoveBprime
 public import CoreLean.WilsonLoop.Core.StepMoveComplex
+public import CoreLean.WilsonLoop.Core.StepSettingChart
 public import CoreLean.WilsonLoop.Core.TorusComparison
 
 /-!
@@ -298,8 +299,11 @@ a general sequence of domains the operators with parameters live on the layers o
 The constraint field `𝔟` is defined on the layer `n` of any sequence
 (`Lattices.SeqDom.localisationRows`), and the chart `LocalisationChart`, on the grid
 `StepLocalisationGrid.ofDomainSeq` of any old sequence, carries the field with its holomorphy, its
-bounds in the units of the layer `n` and its locality; what is left is to build the chart from
-`D.IsStepSetting` and to identify its value at one with the moves.  The setting of the
+bounds in the units of the layer `n` and its locality.  The chart exists in the setting of a step
+(`LocalisationWalkConstants.Supplies.exists_localisationChart`), at a block size of
+`def:block-size` and with the numbers of `eq:background-admissible`, which the choice of `M_*(κ₁)`
+and `ε₀` has to supply; what is left is that choice and the identification of the value of the
+field at one with the moves.  The setting of the
 localisation expansion `HistoryTests.BoundaryChangeStep.IsLocalisationSetting` is a setting of a
 step of the tests without large fields, so that the general setting of a step does not reduce to
 it. -/
@@ -326,6 +330,9 @@ theorem exists_stepParamField [NeZero N] [ConnectedSpace G.carrier] (hG : G.LieI
   have _ := @StepLocalisationGrid.ofDomainSeq
   have _ := @LocalisationChart.vectorBlockSpacing_mul_norm_field_apply_le
   have _ := @LocalisationChart.field_eq_of_eqOn
+  -- the chart in the setting of a step, at the background of the step, given the block size of
+  -- `def:block-size` and the numbers of `eq:background-admissible`
+  have _ := @LocalisationWalkConstants.Supplies.exists_localisationChart
   -- on the old sequence the rows at the bonds `𝖻(𝒪)` are the source's `𝔟`, and the full bound
   -- `eq:step-field-block` of `lem:step-field`(i) with its decay
   have _ := @DomainSeq.isLevelRow_walkSeq_iff

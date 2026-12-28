@@ -1,0 +1,132 @@
+module
+
+public import CoreLean.WilsonLoop.Core.LocalisationGrid
+public import CoreLean.WilsonLoop.Core.LocalisationFamilies
+public import CoreLean.WilsonLoop.Core.StepSettingWalks
+
+/-!
+# The chart of the field with parameters in the setting of a step
+
+In the setting of a step of a sequence of domains (`DomainSeq.IsStepSetting`, Core
+`def:step-setting`), the families of Core `prop:parameter-field` supplied by constants of the walks
+(`LocalisationWalkConstants.Supplies`) give a chart of the field with parameters
+(`LocalisationChart`) on the grid `π_n` of side `M a_n`, over the old sequence of the step regarded
+with the block size `M_w` of the walks (`StepLocalisationGrid.ofDomainSeq`), at the quadruple
+`(U_{n+1}, 0, 0, J(U_{n+1}))` of the background of the step (Core `lem:background-admissible`).
+This is the construction of `LocalisationWalkConstants.Supplies.exists_chart` for a general
+sequence of domains, without the hypothesis that the label before the step has no large fields.
+
+## Main definitions
+
+* `LocalisationChart.AtBackground`: the rate, the constants, the quadruple and the expansions of a
+  chart at a background, for given constants of the walks.
+
+## Main statements
+
+* `LocalisationWalkConstants.Supplies.exists_localisationChart`: the chart exists, for every
+  selection `E` of bonds of `T^{(n)}`.
+
+## Implementation notes
+
+The numerical conditions of the step are explicit hypotheses: the block size `M = L^e` is a block
+size of Core `def:block-size` for the data of the walks (`IsBlockSize`), the background is regular
+with a constant below the threshold `c` of `lem:background-admissible`, and the radius `γ` of the
+second entry is chosen as in `eq:background-admissible`.  The setting of a step gives only
+`M_c ≤ M`; the choice of `M_*(κ₁)` and of the bound `ε₀` which yield these conditions belongs to
+`DomainSeq.exists_stepParamField`.
+
+## References
+
+* Core `def:step-setting`, `def:parameter-operators`, `def:block-size`,
+  `lem:background-admissible`, `eq:background-admissible`, `prop:parameter-field`(i).
+* [WL] `sec:localisation-expansion`.
+-/
+
+@[expose] public section
+
+open scoped Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+open Lattices WalkBridge WalkLocal WalkFamilies RetainedUnit SequenceAverages
+
+variable {N L : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput}
+
+/-- **A chart at a background** (Core `prop:parameter-field`(i), `lem:background-admissible`, with
+the constants of `LocalisationWalkConstants`): the rate `θ = δ/4`, so `δ₅ = θ/2`, the constants
+`c₁₂` and `C₁₉` of the walks, the moved quadruple `(U, 0, 0, J(U))` of a configuration `U` of the
+fine lattice, and the expansions of `H`, `H₀` and `G̃` at it. -/
+structure LocalisationChart.AtBackground {S : Scales} {e n : ℕ} {hn : n ≤ S.k}
+    {g : CubeGrid S.size} {κ : ℝ} {E : Finset (Fin 4 × Site (S.cellNum n))}
+    (X : LocalisationChart S e hn g hG κ E) (W : LocalisationWalkConstants L)
+    (U : Config N S.size) : Prop where
+  /-- The chart rate `θ = δ/4`, so `δ₅ = θ/2`. -/
+  rate : X.θ = W.δ / 4
+  /-- The radius coefficient `c₁₂` of Core `prop:parameter-field`. -/
+  radius : X.c₁₂ = W.c₁₂
+  /-- The field bound `C₁₉` of Core `eq:parameter-field`. -/
+  bound : X.C₁₉ = W.C₁₉
+  /-- The moved quadruple is `(U, 0, 0, J(U))`. -/
+  quad : Quad.move (S := X.T) X.U X.v =
+    Quad.ofPair (U.cast X.size_eq) (current (PairConcrete.aC X.T) hG (U.cast X.size_eq))
+  /-- The expansions of `H`, `H₀` and `G̃` at this quadruple. -/
+  expands : X.toParameterFieldData.Expands
+
+variable [CompactSpace G.carrier] {r : ℝ} {hr : G.IsLogRadius r} {S : Scales} {e : ℕ}
+  {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {a₀v a₁v B₃ ε₁ c : ℝ}
+  {Mc n eMc : ℕ} {V : Data G S}
+
+/-- **The chart of the field with parameters in the setting of a step** (Core `def:step-setting`,
+`def:parameter-operators`, `lem:background-admissible`, `prop:parameter-field`; [WL]
+`sec:localisation-expansion`): for constants of the walks which supply the families
+(`LocalisationWalkConstants.Supplies`) and admit the background with the threshold `c`
+(`LocalisationWalkConstants.AdmitsBackground`), in the setting of a step of the order `n < k` with
+`L ≤ M_c`, at a block size `M = L^e` of `def:block-size` for `κ ≥ 1`, with the regularity constant
+`max(B₃, 0) ε₁ ≤ c` of the background and a radius `γ` of the second entry as in
+`eq:background-admissible`, there is, for every selection `E` of bonds of `T^{(n)}`, a chart of the
+field with parameters on the grid `π_n` of side `M a_n`, whose grid is that of the old sequence at
+the block size `M_w` of the walks (`StepLocalisationGrid.ofDomainSeq`), at the background
+`U_{n+1}` of the step for the transport rule `𝔱` (`LocalisationChart.AtBackground`). -/
+theorem LocalisationWalkConstants.Supplies.exists_localisationChart [ConnectedSpace G.carrier]
+    {W : LocalisationWalkConstants L} (hf : W.Supplies hG) (ha : W.AdmitsBackground hG c)
+    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hL : S.L = L) (hn : n < S.k)
+    (hLMc : S.L ≤ Mc) (𝔱 : TransportRule G S) {κ : ℝ} (hκ : 1 ≤ κ)
+    (hblock : (W.data eMc).IsBlockSize κ (L ^ e)) (hc : max B₃ 0 * ε₁ ≤ c) {γ : ℝ}
+    (hγ : 0 < γ) (hγ₀ : γ ≤ W.γ₀) (hγc : γ * Real.exp (112 * κ) ≤ W.c₁₂)
+    (hγb : (L : ℝ) ^ 3 * (max B₃ 0 * ε₁) < γ) (E : Finset (Fin 4 × Site (S.cellNum n))) :
+    ∃ (hw : W.w ≤ e) (X : LocalisationChart S e hn.le (S.grid (e + n) (by omega)) hG κ E),
+      X.toStepLocalisationGrid = StepLocalisationGrid.ofDomainSeq D hn.le hw (by omega) ∧
+      X.AtBackground W (D.stepBackground hr hG 𝔱 a₀v a₁v V) := by
+  let A := D.reblock (e - 1) (Nat.sub_le e 1)
+  have hb := W.walkBlock_mul_le hblock
+  have hs := hset.isWalkStep_reblock hL hn hb
+  have hw : W.w ≤ e - 1 := hs.mw_le_mM
+  let g := StepLocalisationGrid.ofDomainSeq A hn.le hw (p := e) (by omega)
+  have hg : g = StepLocalisationGrid.ofDomainSeq D hn.le (hw.trans (Nat.sub_le e 1)) (by omega) :=
+    StepLocalisationGrid.ofDomainSeq_reblock D hn.le _ (Nat.sub_le e 1) hw
+  have hprod : 27 * L ^ e ≤ g.T.R * g.T.L ^ g.T.mM := by
+    have h := StepLocalisationGrid.ofDomainSeq_separation D hn.le (hw.trans (Nat.sub_le e 1))
+      (p := e) (by omega)
+    rw [← hg] at h
+    change _ ≤ g.T.R * S.L ^ W.w
+    rw [h, ← hL]
+    exact Nat.mul_le_mul_right _ hset.twentySeven_le_R
+  have hRsf : W.P.size.R_sf ≤ g.T.R := hs.le_walkR hw (retained_base_cells hw)
+  have hest := W.estimates (T := g.T) hL rfl hRsf hprod hκ hblock
+  have hM : 12 ≤ g.T.L ^ g.T.mM := W.twelve_le_walkSeq hs hw
+  have hR : 12 * g.T.L ≤ g.T.R := W.twelve_mul_le_walkSeq_R hs hw
+  have hD : GridDirichlet g.T hM hR Set.univ := Or.inl rfl
+  obtain ⟨hu, hadm⟩ := hset.walkConfig_admissible_stepBackground_reblock hL hn hLMc 𝔱 ha hb hc
+    hγb hw hM hR hD
+  have hreg := hset.regularField_stepBackground_reblock hLMc 𝔱 (Nat.sub_le e 1)
+  have hJ := current_lieC_of_G (hG := hG) g.T G.isClosed_mats G.isConnected_carrier hreg.1
+  obtain ⟨X, hθ, hc₁₂, hC, hΦ, hexp⟩ := hf hs hw hest g.hmn (zero_le_one.trans hκ) hγ hγ₀ hγc
+    hM hR hD _ _ hJ hu hadm
+  exact ⟨hw.trans (Nat.sub_le e 1), { toStepLocalisationGrid := g, toParameterFieldData := X },
+    hg, hθ, hc₁₂, hC, hΦ, hexp⟩
+
+end CoreLean.WilsonLoop
+
+end

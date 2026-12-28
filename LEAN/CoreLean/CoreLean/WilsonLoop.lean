@@ -2195,6 +2195,7 @@ public import CoreLean.WilsonLoop.Core.StepRemainderLocal
 public import CoreLean.WilsonLoop.Core.StepRunInvariance
 public import CoreLean.WilsonLoop.Core.StepSeqLayers
 public import CoreLean.WilsonLoop.Core.StepSetting
+public import CoreLean.WilsonLoop.Core.StepSettingChart
 public import CoreLean.WilsonLoop.Core.StepSettingNumbers
 public import CoreLean.WilsonLoop.Core.StepSettingWalks
 public import CoreLean.WilsonLoop.Core.StepSiteStencil
