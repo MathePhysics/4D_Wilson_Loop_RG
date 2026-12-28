@@ -3,8 +3,10 @@ module
 public import CoreLean.WilsonLoop.Core.CubeUnionTwoGrids
 public import CoreLean.WilsonLoop.Core.DomainTerms
 public import CoreLean.WilsonLoop.Core.FieldNearBounds
+public import CoreLean.WilsonLoop.Core.PairHolomorphicNear
 public import CoreLean.WilsonLoop.Core.PairSpaceNearTrivial
 public import CoreLean.WilsonLoop.Core.RegularDataBridge
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 
 /-!
 # The near derivatives of a family of regular terms — Core `prop:near-derivatives`
@@ -152,7 +154,7 @@ variable {C : CubeSystem} {j : ℕ} {hj : j + 1 ≤ C.k}
 theorem IsRegular.mono {n : ℕ} [NeZero n] {π c : CubeGrid n} {E : RegularFamily N π c}
     {G : GaugeGroup N} {𝔘 𝔘' : PairSets N π} {E₀ κ : ℝ} (hE : E.IsRegular G 𝔘 E₀ κ)
     (h : ∀ X, 𝔘' X ⊆ 𝔘 X) : E.IsRegular G 𝔘' E₀ κ where
-  holomorphicOn X hX z hz := (hE.holomorphicOn X hX z hz).mono (h X)
+  holomorphicNear X hX z hz := PairOn.HolomorphicNear.mono (hE.holomorphicNear X hX z hz) (h X)
   gauge_invariant X hX z hz q hq := hE.gauge_invariant X hX z hz q (h X hq)
   norm_le X hX z hz q hq := hE.norm_le X hX z hz q (h X hq)
   translationCovariant := hE.translationCovariant.mono h
@@ -358,7 +360,7 @@ theorem exists_hasFieldBounds_toTermFamily (hG : G.LieInput) (R₀ : SeqDom)
       funext fun A ↦ E.fieldTerm_toTermFamily hF z A]
     obtain ⟨V, hV, hVo, hAV⟩ := eventually_nhds_iff.1
       (eventually_xNorm_lt P.βd_pos.le P.βd_lt_one.le (hlt hA))
-    have h := (hE.holomorphicOn F hF z hz).differentiableOn_comp (U := V)
+    have h := (PairOn.HolomorphicNear.holomorphicOn (hE.holomorphicNear F hF z hz)).differentiableOn_comp (U := V)
       (fun A' _ ↦ (C.analyticAt_toAmbient_ofLiftForm _ A').differentiableAt.differentiableWithinAt)
       fun A' hA' ↦ ⟨hmem F A' (hV A' hA'), PairOn.memComplexified_ofCurrent _ _ <|
         expMul_mem_complexified hG (fun _ _ ↦ G.complexified.one_mem)

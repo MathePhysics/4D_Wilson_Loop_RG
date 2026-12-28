@@ -2050,6 +2050,7 @@ public import CoreLean.WilsonLoop.Core.PairFamilies
 public import CoreLean.WilsonLoop.Core.PairFamiliesOpen
 public import CoreLean.WilsonLoop.Core.PairFrameGauge
 public import CoreLean.WilsonLoop.Core.PairGridGood
+public import CoreLean.WilsonLoop.Core.PairHolomorphicNear
 public import CoreLean.WilsonLoop.Core.PairInvariance
 public import CoreLean.WilsonLoop.Core.PairLayerAverages
 public import CoreLean.WilsonLoop.Core.PairLocality

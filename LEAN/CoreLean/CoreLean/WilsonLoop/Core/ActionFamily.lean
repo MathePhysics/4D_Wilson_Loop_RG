@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.CellEnergy
 public import CoreLean.WilsonLoop.Core.CollectedFamily
 public import CoreLean.WilsonLoop.Core.CubeAction
 public import CoreLean.WilsonLoop.Core.LinearSizeCard
+public import CoreLean.WilsonLoop.Core.PairHolomorphicNear
 public import CoreLean.WilsonLoop.Core.PairSpaceGauge
 public import CoreLean.WilsonLoop.Core.ScalesPlaquetteFactor
 public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
@@ -305,11 +306,11 @@ theorem isRegular_actionFamily [NeZero N] (hπ : c.side ≤ π.side) {𝔘 : Pai
       plaqCorners x μ ν ⊆ π.unionSites X →
       ‖((plaq q.toConfig μ ν x : GLN) : Mat) - 1‖ ≤ ε / (c.side : ℝ) ^ 2) :
     (actionFamily N π c).IsRegular G 𝔘 (96 * ε ^ 2 * Real.exp (80 * κ)) κ where
-  holomorphicOn X _ z _ := by
+  holomorphicNear X _ z _ := by
     simp only [actionFamily_apply]
     split_ifs
-    · exact PairOn.holomorphicOn_weightedAction _
-    · exact holomorphicOnSet_const 0
+    · exact (PairOn.holomorphicOn_weightedAction _).holomorphicNear
+    · exact PairOn.holomorphicNear_const 0
   gauge_invariant X _ z _ q _ w _ := by
     simp only [actionFamily_apply]
     split_ifs with h
@@ -367,7 +368,7 @@ variable {E E' : RegularFamily N π c} {𝔘 : PairSets N π} {E₀ E₀' κ : �
 /-- The sum of two families of regular terms. -/
 theorem add (h : E.IsRegular G 𝔘 E₀ κ) (h' : E'.IsRegular G 𝔘 E₀' κ) :
     (E + E').IsRegular G 𝔘 (E₀ + E₀') κ where
-  holomorphicOn X hX z hz := (h.holomorphicOn X hX z hz).add (h'.holomorphicOn X hX z hz)
+  holomorphicNear X hX z hz := (h.holomorphicNear X hX z hz).add (h'.holomorphicNear X hX z hz)
   gauge_invariant X hX z hz q hq w hw := congrArg₂ (· + ·) (h.gauge_invariant X hX z hz q hq w hw)
     (h'.gauge_invariant X hX z hz q hq w hw)
   norm_le X hX z hz q hq := (norm_add_le _ _).trans <|
@@ -382,7 +383,7 @@ theorem add (h : E.IsRegular G 𝔘 E₀ κ) (h' : E'.IsRegular G 𝔘 E₀' κ)
 
 /-- A multiple of a family of regular terms. -/
 theorem smul (h : E.IsRegular G 𝔘 E₀ κ) (r : ℂ) : (r • E).IsRegular G 𝔘 (‖r‖ * E₀) κ where
-  holomorphicOn X hX z hz := (holomorphicOnSet_const r).mul (h.holomorphicOn X hX z hz)
+  holomorphicNear X hX z hz := (h.holomorphicNear X hX z hz).const_mul r
   gauge_invariant X hX z hz q hq w hw := congrArg (r • ·) (h.gauge_invariant X hX z hz q hq w hw)
   norm_le X hX z hz q hq := by
     rw [smul_apply, norm_smul, mul_assoc]

@@ -272,7 +272,7 @@ theorem isStepGaugeInvariant_of_setting (ht : t.IsDensityTerm c D S) (hE : ∀ j
     (hbare : 2 * (c.historyTests.ε 0).toReal ≤ ε) (hreg : 1 ≤ n → t.DataRegular c ε) (hk : n < C.k) : f.IsStepGaugeInvariant c hk := by
   have heM : c.minimiser.eM₁ ≤ C.eM := (c.minimiser.eM₁_le_of_mul_le hS.R₂_mul_M₁_le).trans ((Nat.le_add_right _ 2).trans c.eMc_add_two_le)
   have hRM : c.minimiser.R₂ * C.L ^ c.minimiser.eM₁ ≤ C.M := hS.R₂_mul_M₁_le.trans (Nat.pow_le_pow_right C.L_pos ((Nat.le_add_right _ 2).trans c.eMc_add_two_le))
-  have hyp := hS.minimiserHyp t.label.toDomainSeq (t.label.supportPlusSupport hS.eM₁_le heM hRM)
+  have hyp := hS.minimiserHyp hS.eMc_le_eM t.label.toDomainSeq (t.label.supportPlusSupport hS.eM₁_le heM hRM)
   exact ht.isStepGaugeInvariant hE hEc hf hax hw1 hyp.containsLayerBlocks hyp.minimalOrbit (fun hn x hx hχ => (hreg hn x hx hχ).mono hε₁)
     (hK.backgroundField _ rfl t c rfl rfl rfl rfl rfl hax hyp.containsLayerBlocks hyp.minimalOrbit hε hε₀ hreg fun _ => bareRegular ht hS hO hnum hbare) hk
 

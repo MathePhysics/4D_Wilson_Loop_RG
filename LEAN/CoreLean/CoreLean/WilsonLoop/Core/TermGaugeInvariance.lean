@@ -442,8 +442,8 @@ theorem IsDensityTerm.isStepGaugeInvariant (ht : t.IsDensityTerm c D S)
     have h1 := hfar y hy y (mem_compl.2 hΛ)
     rw [Blocks.dinf_self] at h1
     exact Nat.not_lt_zero _ h1
-  rw [expExponent_of_mem hx h0, expExponent_of_mem hx' h0', hw1, Pi.one_apply, NNReal.coe_one,
-    Complex.ofReal_one, one_mul, one_mul]
+  rw [expExponent_of_mem hx h0, expExponent_of_mem hx' h0']
+  simp only [hw1, Pi.one_apply, NNReal.coe_one, Complex.ofReal_one, one_mul]
   refine congrArg Complex.exp (ht.exponent_eq_of_gauge hE hEc hx h0 hx' h0' (hf.fluct_fibrePoint φ _ _) (hf.pending_fibrePoint φ _ _) _ hfar hU
     fun i μ y hy ↦ ?_)
   rw [ht.boundaryField_eq, ht.boundaryField_eq, hU]
