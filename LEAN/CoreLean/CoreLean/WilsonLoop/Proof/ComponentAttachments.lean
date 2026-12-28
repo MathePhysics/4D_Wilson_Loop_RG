@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ExpansionDomains
+public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -390,7 +390,17 @@ theorem componentAttachments : True := by
   have _ := @Cubes.pieceDomain_eq_expansionDomain.{0}
   have _ := @Label.AreSmallOld.expansionDomain_bodyInner
   have _ := @Label.AreSmallOld.expansionDomain_bodyCubes_empty
-  have _ := @ParamExp.stagesCoeff_empty.{0, 0}
+  -- the chain on any four domains with its fields, that of the pieces of a term, is on the domains
+  -- of a body that of the Wilson part, and the piece of a body without outer parameters is the
+  -- value there at the parameters `1` (def:term-pieces(iii), def:wilson-part, lem:wilson-part)
+  have _ := @Label.pieceRegions_pair
+  have _ := @Label.unionSites_subset_fineEnlarge
+  have _ := @Label.pieceOf.{0}
+  have _ := @Label.ChainRegions.isChainParameters
+  have _ := @Label.AreSmallOld.glueOldFields_apply
+  have _ := @Label.AreSmallOld.regionConfig_bodyRegions
+  have _ := @Label.AreSmallOld.areRegionFrames_bodyRegions
+  have _ := @Label.AreSmallOld.bodyPieceOf_empty.{0}
   -- the fields with parameters vanish off the cubes on which they are formed (def:chain-fields)
   have _ := @DomainSeq.paramCubeField_apply_eq_zero
   have _ := @DomainSeq.paramCubeSourceField_apply_eq_zero
